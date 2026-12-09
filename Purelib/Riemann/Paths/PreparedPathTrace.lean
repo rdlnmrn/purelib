@@ -24,7 +24,6 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Mathlib.Order.Basic

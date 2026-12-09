@@ -5,6 +5,7 @@ public import Purelib.LinearAlgebra.Matrix.Arithmetic
 public import Purelib.Data.Vector.Scan
 import Purelib.LinearAlgebra.Matrix.Rectangular.Identity
 import Purelib.Data.Fin
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 

@@ -3,7 +3,7 @@ module
 public import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
 public import Purelib.Geometry.Rational.Plane.Turn.Lifted.Sum
 public import Purelib.Data.Fin.Bijection.Basic
-public import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 public import Purelib.Geometry.Plane.Quadrant
 import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Sector
 import Purelib.Data.Fin.Bijection.Enumeration

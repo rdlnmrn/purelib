@@ -677,34 +677,34 @@ This branch has strictly ordered physical outer endpoints.
 -/
 def interval_chain_output_equivalent_ofObservations {Item : Type} {curve : RationalCurve} {first last : Rational}
     (prepared : Prepared curve first last) (parameter reciprocal : Rational)
-    (reciprocalOriginal : reciprocal = (last - first)⁻¹) (proper : first < last)
     (physical : Item → SourceInterval)
     (pieces : (item : Item) → Prepared curve (physical item).start (physical item).finish)
-    (source : RefinementProgram) (sourceAdmitted : source.Admits (prepared.turningCoefficient parameter))
-    (programs : Item → RefinementProgram)
-    (admitted : ∀ item, (programs item).Admits ((pieces item).turningCoefficient parameter))
-    (items : List Item) (chain : SourceInterval.Chain first last (items.map physical))
-    (within : ∀ item ∈ items, (physical item).Within first last)
-    (normalized : List SourceInterval) (occurrences : Fin normalized.length → Item)
-    (inventory : items = List.ofFn occurrences)
-    (normalizedOriginal : ∀ index : Fin normalized.length, normalized[index.val]'index.isLt =
-      Partition.Affine.normalize ⟨first, last⟩ reciprocal reciprocalOriginal (physical (occurrences index)))
-    (word : List RefinementProgram) (wordOriginal : word = items.map programs)
-    (heads : Item → CoherentNamed) (headsOriginal : ∀ item, heads item = (programs item).output)
-    (before after : CoherentNamed) (beforeOriginal : before = source.output)
-    (afterOriginal : after = RefinementProgram.outputSum word)
-    (beforeGeometric afterGeometric : Geometric.GeometricApproximation)
-    (beforeGeometricOriginal : beforeGeometric = source.geometric)
-    (afterGeometricOriginal : afterGeometric = RefinementProgram.geometricSum word) :
+    (source : RefinementProgram) (programs : Item → RefinementProgram)
+    (items : List Item) (normalized : List SourceInterval) (occurrences : Fin normalized.length → Item)
+    (word : List RefinementProgram) (heads : Item → CoherentNamed)
+    (before after : CoherentNamed) (beforeGeometric afterGeometric : Geometric.GeometricApproximation) :
+    (reciprocalOriginal : reciprocal = (last - first)⁻¹) → first < last →
+    source.Admits (prepared.turningCoefficient parameter) →
+    (∀ item, (programs item).Admits ((pieces item).turningCoefficient parameter)) →
+    SourceInterval.Chain first last (items.map physical) →
+    (∀ item ∈ items, (physical item).Within first last) →
+    items = List.ofFn occurrences →
+    (∀ index : Fin normalized.length, normalized[index.val]'index.isLt =
+      Partition.Affine.normalize ⟨first, last⟩ reciprocal reciprocalOriginal (physical (occurrences index))) →
+    word = items.map programs → (∀ item, heads item = (programs item).output) →
+    before = source.output → after = RefinementProgram.outputSum word →
+    beforeGeometric = source.geometric → afterGeometric = RefinementProgram.geometricSum word →
     Equivalence.NamedEquivalent before.name after.name :=
-  normalized_interval_chain_output_equivalent_ofObservations prepared parameter reciprocal reciprocalOriginal
-    (Purelib.Data.Rat.Fraction.Order.Arithmetic.sub_pos_direct proper).ne' physical pieces source sourceAdmitted
-    programs admitted items chain (fun item member =>
-      Partition.Affine.normalize_within ⟨first, last⟩ reciprocal reciprocalOriginal proper
-        (physical item) (within item member))
-    normalized occurrences inventory normalizedOriginal word wordOriginal heads headsOriginal
-    before after beforeOriginal afterOriginal beforeGeometric afterGeometric
-    beforeGeometricOriginal afterGeometricOriginal
+  fun reciprocalOriginal proper sourceAdmitted admitted chain within inventory normalizedOriginal
+      wordOriginal headsOriginal beforeOriginal afterOriginal beforeGeometricOriginal afterGeometricOriginal =>
+    normalized_interval_chain_output_equivalent_ofObservations prepared parameter reciprocal reciprocalOriginal
+      (Purelib.Data.Rat.Fraction.Order.Arithmetic.sub_pos_direct proper).ne' physical pieces source sourceAdmitted
+      programs admitted items chain (fun item member =>
+        Partition.Affine.normalize_within ⟨first, last⟩ reciprocal reciprocalOriginal proper
+          (physical item) (within item member))
+      normalized occurrences inventory normalizedOriginal word wordOriginal heads headsOriginal
+      before after beforeOriginal afterOriginal beforeGeometric afterGeometric
+      beforeGeometricOriginal afterGeometricOriginal
 
 /-- Genuine descending physical intervals reassemble their retained original observations.
 
@@ -959,7 +959,7 @@ the actual model-sample discrepancy. Only its middle geometric comparison
 is constructed; the whole Observation controller and supplied fold relation
 remain the exact retained factors in their original order.
 -/
-def partition_output_equivalent_ofObservedFold : NamedEquivalent whole.output.name fold.1.name :=
+def partition_output_equivalent_ofObservedFold : NamedEquivalent whole.output.name fold.value.name :=
   RefinementProgram.whole_word_output_equivalent_ofObservedFold source programs positions word wordOriginal
     whole observations fold (RefinementProgram.Admits.restrictionScale source.errorScale word)
     (RefinementProgram.Admits.restrictionScale_nonneg _ source.errorScale_nonneg _) (by
@@ -1027,7 +1027,7 @@ private def normalized_interval_chain_output_equivalent_ofObservedFold
     (word : List RefinementProgram) (wordOriginal : word = items.map programs)
     (whole : source.Observation) (observations : ∀ item, (programs item).Observation)
     (fold : Sum.ObservedFold (fun item => (observations item).output)
-      (fun item => (observations item).geometric) items) : NamedEquivalent whole.output.name fold.1.name :=
+      (fun item => (observations item).geometric) items) : NamedEquivalent whole.output.name fold.value.name :=
   RefinementProgram.whole_word_output_equivalent_ofObservedFold source programs items word wordOriginal.symm
     whole observations fold (RefinementProgram.Admits.restrictionScale source.errorScale word)
     (RefinementProgram.Admits.restrictionScale_nonneg _ source.errorScale_nonneg _) (by
@@ -1063,7 +1063,7 @@ def interval_chain_output_equivalent_ofObservedFold
     (word : List RefinementProgram) (wordOriginal : word = items.map programs)
     (whole : source.Observation) (observations : ∀ item, (programs item).Observation)
     (fold : Sum.ObservedFold (fun item => (observations item).output)
-      (fun item => (observations item).geometric) items) : NamedEquivalent whole.output.name fold.1.name :=
+      (fun item => (observations item).geometric) items) : NamedEquivalent whole.output.name fold.value.name :=
   normalized_interval_chain_output_equivalent_ofObservedFold prepared parameter reciprocal reciprocalOriginal
     (Arithmetic.sub_pos_direct proper).ne' physical pieces source sourceAdmitted programs admitted items chain
     (fun item member => Partition.Affine.normalize_within ⟨first, last⟩ reciprocal reciprocalOriginal proper
@@ -1096,7 +1096,7 @@ def descending_interval_chain_output_equivalent_ofObservedFold
     (word : List RefinementProgram) (wordOriginal : word = items.map programs)
     (whole : source.Observation) (observations : ∀ item, (programs item).Observation)
     (fold : Sum.ObservedFold (fun item => (observations item).output)
-      (fun item => (observations item).geometric) items) : NamedEquivalent whole.output.name fold.1.name := by
+      (fun item => (observations item).geometric) items) : NamedEquivalent whole.output.name fold.value.name := by
   have nonzero : last - first ≠ 0 := by
     have positive := Arithmetic.sub_pos_direct proper
     intro zero

@@ -93,4 +93,17 @@ public theorem keys_eq_of_mem_zip {A : Type u} {B : Type v} {Key : Type w} (firs
       · cases same; exact (List.cons.inj equal).1
       · exact keys_eq_of_mem_zip first last xs ys (List.cons.inj equal).2 pair member
 
+/-- Pairing an original list with its cached pointwise readings is one pointwise map over that same list.
+
+Each supplied reading remains attached to its original source entry.
+Structural recursion preserves the complete order and both retained heads.
+-/
+public theorem zipWith_self_map {Alpha : Type u} {Beta : Type v} {Gamma : Type w}
+    (combine : Alpha → Beta → Gamma) (reading : Alpha → Beta) :
+    ∀ values : List Alpha,
+      List.zipWith combine values (values.map reading) = values.map (fun value => combine value (reading value))
+  | [] => rfl
+  | first :: remaining => congrArg (List.cons (combine first (reading first)))
+      (zipWith_self_map combine reading remaining)
+
 end Purelib.Data.List.Zip

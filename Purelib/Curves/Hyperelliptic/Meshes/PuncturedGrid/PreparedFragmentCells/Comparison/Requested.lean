@@ -50,28 +50,57 @@ variable {request : LocalRequest parent count target} {fragment : PrimitiveFragm
 variable {location : RegularLocation faces.regulars fragment.cell}
 variable {sample : ContinuedNeighborhood.Point request.neighborhood fragment.first}
 
+set_option genInjectivity false in
+/-- Defining factory equalities and finite payment bound for one regular-leaf primitive request cache. -/
+structure RequestedLaws (compared : RegularComparison domains request fragment location sample)
+    (budgets : CommonMeshes.FaceMeshBudgets differential points tolerance domains)
+    (numerics : PrimitiveData.FacePrimitiveBank differential index domains)
+    (budget : CommonMeshes.DomainMeshBudget compared.domain differential points tolerance)
+    (data : PrimitiveData.DomainPrimitives compared.domain differential index)
+    (values : List Canonical) (source : Canonical) (charges : List Rational) (bound : Rational) : Prop where
+  /-- The stored budget is the whole original shared cache lookup. -/
+  budget_eq : budget = compared.budget budgets
+  /-- The stored numerical data are the whole original shared cache lookup. -/
+  data_eq : data = compared.data numerics
+  /-- The stored values use the same complete retained primitive data and exact ordered analytic pieces. -/
+  values_eq : values = compared.split.pieces.map fun piece =>
+    data.primitives.value piece.column piece.row piece.lastPoint -
+      data.primitives.value piece.column piece.row piece.firstPoint
+  /-- The stored old increment uses the original request polynomial and original oriented leaf endpoints. -/
+  source_eq : source = request.request.model.primitive.value.eval fragment.last -
+    request.request.model.primitive.value.eval fragment.first
+  /-- The stored charges use the same retained original budget and piece order. -/
+  charges_eq : charges = compared.split.pieces.map fun piece =>
+    request.facePieceCharge compared.domain budget.bounds piece index
+  /-- The exact retained count and actual charge sum define the stored bound. -/
+  bound_eq : bound = (compared.split.pieces.length : Rational) * coordinateSum charges
+  /-- The same actual cellwise increment list differs from the same old scalar by the computed finite payment. -/
+  accurate : normSq (gaussianSum values - source) ≤ bound
+
+set_option genInjectivity false in
 /-- Retain the original shared budget/data and exact finite numerical payment on this same regular leaf.
 
 The old scalar is the existing request polynomial's oriented endpoint
 increment. The left values remain an ordered list of cellwise primitive
 increments; this cache does not claim their canonical or global attachment.
 -/
-@[expose] def Requested (compared : RegularComparison domains request fragment location sample)
+structure Requested (compared : RegularComparison domains request fragment location sample)
     (budgets : CommonMeshes.FaceMeshBudgets differential points tolerance domains)
-    (numerics : PrimitiveData.FacePrimitiveBank differential index domains) :=
-  Σ budget : {value : CommonMeshes.DomainMeshBudget compared.domain differential points tolerance //
-    value = compared.budget budgets},
-  Σ data : {value : PrimitiveData.DomainPrimitives compared.domain differential index //
-    value = compared.data numerics},
-  Σ values : {value : List Canonical // value = compared.split.pieces.map fun piece =>
-    data.val.primitives.value piece.column piece.row piece.lastPoint -
-      data.val.primitives.value piece.column piece.row piece.firstPoint},
-  Σ source : {value : Canonical // value = request.request.model.primitive.value.eval fragment.last -
-    request.request.model.primitive.value.eval fragment.first},
-  Σ charges : {value : List Rational // value = compared.split.pieces.map fun piece =>
-    request.facePieceCharge compared.domain budget.val.bounds piece index},
-  {bound : Rational // bound = (compared.split.pieces.length : Rational) * coordinateSum charges.val ∧
-    normSq (gaussianSum values.val - source.val) ≤ bound}
+    (numerics : PrimitiveData.FacePrimitiveBank differential index domains) where
+  /-- The complete original shared budget retained on this actual leaf. -/
+  budget : CommonMeshes.DomainMeshBudget compared.domain differential points tolerance
+  /-- The complete original numerical cache, including its unchanged primitive constants, anchors and offsets. -/
+  data : PrimitiveData.DomainPrimitives compared.domain differential index
+  /-- The same ordered list of actual local-cell primitive increments. -/
+  values : List Canonical
+  /-- The same old original-request primitive endpoint increment. -/
+  source : Canonical
+  /-- The complete ordered actual analytic-charge list. -/
+  charges : List Rational
+  /-- The exact retained count-times-charge-sum payment. -/
+  bound : Rational
+  /-- Defining factory equalities and accuracy law for this leaf payment cache. -/
+  laws : RequestedLaws compared budgets numerics budget data values source charges bound
 
 namespace Requested
 
@@ -95,54 +124,39 @@ def build (compared : RegularComparison domains request fragment location sample
   let bound := (compared.split.pieces.length : Rational) * coordinateSum charges
   have paid := compared.split_le budgets numerics
   change normSq (gaussianSum values - source) ≤ bound at paid
-  exact ⟨⟨budget, rfl⟩, ⟨data, rfl⟩, ⟨values, rfl⟩, ⟨source, rfl⟩, ⟨charges, rfl⟩, ⟨bound, rfl, paid⟩⟩
+  exact ⟨budget, data, values, source, charges, bound, ⟨rfl, rfl, rfl, rfl, rfl, rfl, paid⟩⟩
 
-variable (retained : Requested compared budgets numerics)
-
-/-- Read the complete original shared budget retained on this actual leaf. -/
-@[expose] def budget : CommonMeshes.DomainMeshBudget compared.domain differential points tolerance := retained.1.val
-
-/-- Read the complete original numerical cache, including its unchanged primitive constants, anchors and offsets. -/
-@[expose] def data : PrimitiveData.DomainPrimitives compared.domain differential index := retained.2.1.val
-
-/-- Read the same ordered list of actual local-cell primitive increments. -/
-@[expose] def values : List Canonical := retained.2.2.1.val
-
-/-- Read the same old original-request primitive endpoint increment. -/
-@[expose] def source : Canonical := retained.2.2.2.1.val
-
-/-- Read the complete ordered actual analytic-charge list. -/
-@[expose] def charges : List Rational := retained.2.2.2.2.1.val
-
-/-- Read the exact retained count-times-charge-sum payment. -/
-@[expose] def bound : Rational := retained.2.2.2.2.2.val
+variable (requested : Requested compared budgets numerics)
 
 /-- The stored budget is the whole original shared cache lookup. -/
-theorem budget_eq : retained.budget = compared.budget budgets := retained.1.property
+theorem budget_eq : requested.budget = compared.budget budgets := requested.laws.budget_eq
 
 /-- The stored numerical data are the whole original shared cache lookup. -/
-theorem data_eq : retained.data = compared.data numerics := retained.2.1.property
+theorem data_eq : requested.data = compared.data numerics := requested.laws.data_eq
 
 /-- The stored values use the same complete retained primitive data and exact ordered analytic pieces. -/
-theorem values_eq : retained.values = compared.split.pieces.map fun piece =>
-    retained.data.primitives.value piece.column piece.row piece.lastPoint -
-      retained.data.primitives.value piece.column piece.row piece.firstPoint := retained.2.2.1.property
+theorem values_eq : requested.values = compared.split.pieces.map fun piece =>
+    requested.data.primitives.value piece.column piece.row piece.lastPoint -
+      requested.data.primitives.value piece.column piece.row piece.firstPoint :=
+  requested.laws.values_eq
 
 /-- The stored old increment uses the original request polynomial and original oriented leaf endpoints. -/
-theorem source_eq : retained.source = request.request.model.primitive.value.eval fragment.last -
-    request.request.model.primitive.value.eval fragment.first := retained.2.2.2.1.property
+theorem source_eq : requested.source = request.request.model.primitive.value.eval fragment.last -
+    request.request.model.primitive.value.eval fragment.first :=
+  requested.laws.source_eq
 
 /-- The stored charges use the same retained original budget and piece order. -/
-theorem charges_eq : retained.charges = compared.split.pieces.map fun piece =>
-    request.facePieceCharge compared.domain retained.budget.bounds piece index := retained.2.2.2.2.1.property
+theorem charges_eq : requested.charges = compared.split.pieces.map fun piece =>
+    request.facePieceCharge compared.domain requested.budget.bounds piece index :=
+  requested.laws.charges_eq
 
 /-- The exact retained count and actual charge sum define the stored bound. -/
-theorem bound_eq : retained.bound = (compared.split.pieces.length : Rational) * coordinateSum retained.charges :=
-  retained.2.2.2.2.2.property.1
+theorem bound_eq : requested.bound = (compared.split.pieces.length : Rational) * coordinateSum requested.charges :=
+  requested.laws.bound_eq
 
 /-- The same actual cellwise increment list differs from the same old scalar by the computed finite payment. -/
-theorem accurate : normSq (gaussianSum retained.values - retained.source) ≤ retained.bound :=
-  retained.2.2.2.2.2.property.2
+theorem accurate : normSq (gaussianSum requested.values - requested.source) ≤ requested.bound :=
+  requested.laws.accurate
 
 end Requested
 

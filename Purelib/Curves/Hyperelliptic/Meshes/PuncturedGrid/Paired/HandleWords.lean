@@ -45,7 +45,7 @@ import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Topology.Surface.Word.NormalForm
 import Purelib.Topology.Surface.Word.PairedWord
 import Purelib.Topology.Surface.Word.Surgery
-public import Purelib.LinearAlgebra.Alternating.Reduction.Reconstruction
+import Purelib.LinearAlgebra.Alternating.Reduction.Reconstruction
 
 open Purelib
 

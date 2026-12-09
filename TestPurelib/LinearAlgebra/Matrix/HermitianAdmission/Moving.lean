@@ -204,7 +204,7 @@ public def checkPathMesh : IO Unit := do
 
 /-- Check two rectangle scans against the same original spectrum and root index. -/
 private def checkCorridorOverlap {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fraction.Rational}
-    (spectrum : RationalSpectrum piece t) (firstBox secondBox : Geometry.Rational.Box) : IO Unit := do
+    (spectrum : BoxSpectrum piece t) (firstBox secondBox : Geometry.Rational.Box) : IO Unit := do
   let firstScans := rectangleInventory spectrum firstBox 1
   let secondScans := rectangleInventory spectrum secondBox 1
   let first : OwnerFibre spectrum firstBox 1 := ⟨firstScans, rfl⟩
@@ -261,7 +261,8 @@ public def checkMovingCorridor : IO Unit := do
       let rectangle := spectralRectangle (-2) 2 1 (by decide) (by decide)
       let parameters := parameterBox cell.lower cell.upper cell.ordered
       let sourceClearance := rectangleClearance (by decide : (-2 : Data.Rat.Fraction.Rational) ≤ 2) 1
-        (by decide) prepared.leftBoundary leftClear leftPaid prepared.rightBoundary rightClear rightPaid
+        (by decide) prepared.leftBoundary.toBoundaryWitness leftClear leftPaid
+        prepared.rightBoundary.toBoundaryWitness rightClear rightPaid
         cell.lower ⟨le_rfl, cell.ordered⟩
       let sourcePoint : Canonical := ⟨cell.lower, 0⟩
       let targetPoint : Canonical := ⟨cell.upper, 0⟩
@@ -283,7 +284,7 @@ public def checkMovingCorridor : IO Unit := do
       else
         report "stage: distinct characteristic specializations retain unpaid local variation"
     | _ => throw (IO.userError "moving corridor lost its paid boundaries")
-    checkCorridorOverlap (RationalSpectrum.prepare movingScalarPiece cell.upper)
+    checkCorridorOverlap (BoxSpectrum.prepare movingScalarPiece cell.upper)
       (spectralRectangle (-2) 2 1 (by decide) (by decide))
       (spectralRectangle (-1) 1 1 (by decide) (by decide))
   | _ => throw (IO.userError "moving scalar Hermitian path validation failed")
@@ -325,7 +326,7 @@ public def checkMovingCluster : IO Unit := do
         let target := atParameter movingClusterPiece.entries ⟨cell.upper, 0⟩
         have same := characteristicWinding_eq_on_cell (left := -2) (right := 2)
           (by decide) 1 (by decide) (by constructor <;> decide +kernel)
-          left leftClear leftPaid right rightClear rightPaid
+          left.toBoundaryWitness leftClear leftPaid right.toBoundaryWitness rightClear rightPaid
           (first := cell.lower) (second := cell.upper) ⟨le_rfl, cell.ordered⟩ ⟨cell.ordered, le_rfl⟩
         unless @decide _ (Int.decEq
             (Winding.Box.Basic.quadrupledBoxWinding source rectangle)

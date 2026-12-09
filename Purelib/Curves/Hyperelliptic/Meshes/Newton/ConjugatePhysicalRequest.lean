@@ -338,34 +338,42 @@ variable {prepared} {newSheet : Fin 2} {excision :
 
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.ConjugatePhysicalRequest in
 set_option genInjectivity false in
+/-- Exact readback and scalar defining equations for `PairRequest.Sample`. -/
+structure SampleLaws (request : PairRequest prepared newSheet excision first second error floor)
+    (regular : PairedRegularRequests.ConjugateSamples left right leftSurface rightSurface pair request.regular)
+    (branch : PairedBranchRequests.ConjugateSamples left right leftSurface rightSurface pair request.branch)
+    (correction exterior area : Gaussian) : Prop where
+  /-- The retained regular sample is exactly the readback of the cached regular requests. -/
+  regular_eq : regular = ConjugateSamples.build left right leftSurface rightSurface pair request.regular
+  /-- The retained branch sample is exactly the readback of the cached branch requests. -/
+  branch_eq : branch = ConjugateSamples.build left right leftSurface rightSurface pair request.branch
+  /-- The correction cache is exactly the sum of the two retained correction readbacks. -/
+  correction_eq : correction = regular.corrections + branch.corrections
+  /-- The exterior cache is exactly the original physical exterior term on these edge readings. -/
+  exterior_eq : exterior = ConjugatePhysicalRequest.exterior (paired := paired) newSheet
+    (edgeValuation current.mesh left.values) (edgeValuation current.mesh right.values)
+  /-- The area cache is exactly the original physical comparison on the retained edge readings. -/
+  area_eq : area = physical prepared newSheet
+    (edgeValuation current.mesh left.values) (edgeValuation current.mesh right.values)
+
+open Purelib.Curves.Hyperelliptic.Meshes.Newton.ConjugatePhysicalRequest in
+set_option genInjectivity false in
 /-- The actual regular and branch readbacks and cached scalars for a retained conjugate request.
 
 Every cache is tied by an equality to the supplied shared readings and their original sewn-surface pair. -/
-structure Sample (request :
-  PairRequest prepared newSheet
-  excision first second error floor) where
-  /-- The actual conjugate samples of the retained regular-region requests. -/ regular :
-    PairedRegularRequests.ConjugateSamples left right leftSurface rightSurface pair request.regular
-  /-- The retained regular sample is exactly the readback of the cached regular requests. -/ regular_eq : regular =
-    ConjugateSamples.build left right leftSurface rightSurface pair request.regular
-  /-- The actual conjugate samples of the retained branch-region requests. -/ branch :
-    PairedBranchRequests.ConjugateSamples left right leftSurface rightSurface pair request.branch
-  /-- The retained branch sample is exactly the readback of the cached branch requests. -/ branch_eq : branch =
-    ConjugateSamples.build left right leftSurface rightSurface pair request.branch
-  /-- The cached sum of the actual regular and branch cut corrections. -/ correction : Data.Gaussian.Basic.Canonical
-  /-- The correction cache is exactly the sum of the two retained correction readbacks. -/ correction_eq : correction =
-    regular.corrections + branch.corrections
-  /-- The cached original physical exterior contribution. -/ exterior : Data.Gaussian.Basic.Canonical
-  /-- The exterior cache is exactly the original physical exterior term on these edge readings. -/ exterior_eq :
-    exterior = ConjugatePhysicalRequest.exterior (paired :=
-    paired) newSheet
-    (CanonicalEdgeValues.edgeValuation current.mesh left.values) (CanonicalEdgeValues.edgeValuation current.mesh
-      right.values)
-  /-- The cached complete conjugate physical comparison value. -/ area : Data.Gaussian.Basic.Canonical
-  /-- The area cache is exactly the original physical comparison on the retained edge readings. -/ area_eq : area =
-    physical prepared newSheet
-    (CanonicalEdgeValues.edgeValuation current.mesh left.values)
-    (CanonicalEdgeValues.edgeValuation current.mesh right.values)
+structure Sample (request : PairRequest prepared newSheet excision first second error floor) where
+  /-- The actual conjugate samples of the retained regular-region requests. -/
+  regular : PairedRegularRequests.ConjugateSamples left right leftSurface rightSurface pair request.regular
+  /-- The actual conjugate samples of the retained branch-region requests. -/
+  branch : PairedBranchRequests.ConjugateSamples left right leftSurface rightSurface pair request.branch
+  /-- The cached sum of the actual regular and branch cut corrections. -/
+  correction : Gaussian
+  /-- The cached original physical exterior contribution. -/
+  exterior : Gaussian
+  /-- The cached complete conjugate physical comparison value. -/
+  area : Gaussian
+  /-- Exact readback and scalar defining equations for the retained sample caches. -/
+  laws : SampleLaws left right leftSurface rightSurface pair request regular branch correction exterior area
 
 constructive_injectivity Sample
 
@@ -385,17 +393,48 @@ open Purelib.Curves.Hyperelliptic.Meshes.Newton.ConjugatePhysicalRequest in
   let secondValue := CanonicalEdgeValues.edgeValuation current.mesh right.values
   let exterior := ConjugatePhysicalRequest.exterior (paired
     := paired) newSheet firstValue secondValue
-  ⟨regular, rfl, branch, rfl, regular.corrections + branch.corrections, rfl, exterior, rfl,
+  ⟨regular, branch, regular.corrections + branch.corrections, exterior,
     NewtonConjugatePeriodReadback.conjugateResplitPeriodArea prepared grid.shrunk.included current.edges
       current.vertices newSheet firstValue secondValue + exterior,
-    (physical_split prepared
-      newSheet firstValue secondValue).symm⟩
+    ⟨rfl, rfl, rfl, rfl, (physical_split prepared newSheet firstValue secondValue).symm⟩⟩
 
 end Sample
 
 variable {left right leftSurface rightSurface pair}
 
 namespace Sample
+
+/-- The retained regular sample is exactly the readback of the cached regular requests. -/
+theorem regular_eq {request : PairRequest prepared newSheet excision first second error floor}
+    (sample : Sample left right leftSurface rightSurface pair request) :
+    sample.regular = ConjugateSamples.build left right leftSurface rightSurface pair request.regular :=
+  sample.laws.regular_eq
+
+/-- The retained branch sample is exactly the readback of the cached branch requests. -/
+theorem branch_eq {request : PairRequest prepared newSheet excision first second error floor}
+    (sample : Sample left right leftSurface rightSurface pair request) :
+    sample.branch = ConjugateSamples.build left right leftSurface rightSurface pair request.branch :=
+  sample.laws.branch_eq
+
+/-- The correction cache is exactly the sum of the two retained correction readbacks. -/
+theorem correction_eq {request : PairRequest prepared newSheet excision first second error floor}
+    (sample : Sample left right leftSurface rightSurface pair request) :
+    sample.correction = sample.regular.corrections + sample.branch.corrections :=
+  sample.laws.correction_eq
+
+/-- The exterior cache is exactly the original physical exterior term on these edge readings. -/
+theorem exterior_eq {request : PairRequest prepared newSheet excision first second error floor}
+    (sample : Sample left right leftSurface rightSurface pair request) :
+    sample.exterior = ConjugatePhysicalRequest.exterior (paired := paired) newSheet
+      (edgeValuation current.mesh left.values) (edgeValuation current.mesh right.values) :=
+  sample.laws.exterior_eq
+
+/-- The area cache is exactly the original physical comparison on the retained edge readings. -/
+theorem area_eq {request : PairRequest prepared newSheet excision first second error floor}
+    (sample : Sample left right leftSurface rightSurface pair request) :
+    sample.area = ConjugatePhysicalRequest.physical prepared newSheet
+      (edgeValuation current.mesh left.values) (edgeValuation current.mesh right.values) :=
+  sample.laws.area_eq
 
 /-- The actual retained correction and physical caches satisfy the original request at every paid stage. -/
 theorem accurate {request :

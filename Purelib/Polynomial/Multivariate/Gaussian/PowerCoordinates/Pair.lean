@@ -128,37 +128,79 @@ inductive PairOutcome {arity : Nat} {bindings : Fin arity → CoherentNamed} {or
 constructive_injectivity PairOutcome
 
 set_option genInjectivity false in
+/-- Exact input-provenance equalities for a cached degree-two pair inspection. -/
+structure PairCheckLaws {arity : Nat} {bindings : Fin arity → CoherentNamed} {original : CoherentNamed}
+    (normalized : Gaussian.Normalized bindings original)
+    (requestedIndex : Fin arity) (requestedParameter : Rational)
+    (source : Gaussian.Normalized bindings original) (index : Fin arity)
+    (generator : CoherentNamed) (parameter : Rational) : Prop where
+  /-- The retained source is the entire original input normalization. -/
+  source_eq : source = normalized
+  /-- The retained position is the requested original index. -/
+  index_eq : index = requestedIndex
+  /-- The retained generator is exactly the selected original binding channel. -/
+  generator_eq : generator = bindings index
+  /-- The parameter is the one supplied by the caller. -/
+  parameter_eq : parameter = requestedParameter
+
+set_option genInjectivity false in
 /-- A pair inspection retaining its actual source normalization, requested index, original generator and parameter. -/
 structure PairCheck {arity : Nat} {bindings : Fin arity → CoherentNamed} {original : CoherentNamed}
     (normalized : Gaussian.Normalized bindings original)
     (requestedIndex : Fin arity) (requestedParameter : Rational) where
   /-- The same actual cached source normalization used by the procedure. -/
   source : Gaussian.Normalized bindings original
-  /-- The retained source is the entire original input normalization. -/
-  source_eq : source = normalized
   /-- The actual selected original variable position. -/
   index : Fin arity
-  /-- The retained position is the requested original index. -/
-  index_eq : index = requestedIndex
   /-- The original coherent generator read at this actual source index. -/
   generator : CoherentNamed
-  /-- The retained generator is exactly the selected original binding channel. -/
-  generator_eq : generator = bindings index
   /-- The retained rational square parameter used for the original pair's negative parameter convention. -/
   parameter : Rational
-  /-- The parameter is the one supplied by the caller. -/
-  parameter_eq : parameter = requestedParameter
   /-- The cached successful pair or all unresolved conditions at these same retained inputs. -/
   outcome : PairOutcome source generator index parameter
+  /-- Exact provenance equalities for the retained source, index, generator, and parameter. -/
+  laws : PairCheckLaws normalized requestedIndex requestedParameter source index generator parameter
 
 constructive_injectivity PairCheck
+
+namespace PairCheck
+
+/-- The retained source is the entire original input normalization. -/
+theorem source_eq {arity : Nat} {bindings : Fin arity → CoherentNamed} {original : CoherentNamed}
+    {normalized : Gaussian.Normalized bindings original} {index : Fin arity} {parameter : Rational}
+    (check : PairCheck normalized index parameter) :
+    check.source = normalized :=
+  check.laws.source_eq
+
+/-- The retained position is the requested original index. -/
+theorem index_eq {arity : Nat} {bindings : Fin arity → CoherentNamed} {original : CoherentNamed}
+    {normalized : Gaussian.Normalized bindings original} {index : Fin arity} {parameter : Rational}
+    (check : PairCheck normalized index parameter) :
+    check.index = index :=
+  check.laws.index_eq
+
+/-- The retained generator is exactly the selected original binding channel. -/
+theorem generator_eq {arity : Nat} {bindings : Fin arity → CoherentNamed} {original : CoherentNamed}
+    {normalized : Gaussian.Normalized bindings original} {index : Fin arity} {parameter : Rational}
+    (check : PairCheck normalized index parameter) :
+    check.generator = bindings check.index :=
+  check.laws.generator_eq
+
+/-- The parameter is the one supplied by the caller. -/
+theorem parameter_eq {arity : Nat} {bindings : Fin arity → CoherentNamed} {original : CoherentNamed}
+    {normalized : Gaussian.Normalized bindings original} {index : Fin arity} {parameter : Rational}
+    (check : PairCheck normalized index parameter) :
+    check.parameter = parameter :=
+  check.laws.parameter_eq
+
+end PairCheck
 
 /-- Transport the retained outcome to its original source, requested index, generator and parameter. -/
 def PairCheck.result {arity : Nat} {bindings : Fin arity → CoherentNamed} {original : CoherentNamed}
     {normalized : Gaussian.Normalized bindings original} {index : Fin arity} {parameter : Rational}
     (check : PairCheck normalized index parameter) : PairOutcome normalized (bindings index) index parameter := by
-  rcases check with ⟨source, source_eq, actualIndex, index_eq, generator, generator_eq,
-    actualParameter, parameter_eq, outcome⟩
+  rcases check with ⟨source, actualIndex, generator, actualParameter, outcome,
+    ⟨source_eq, index_eq, generator_eq, parameter_eq⟩⟩
   cases source_eq
   cases index_eq
   cases generator_eq
@@ -200,7 +242,18 @@ def PairCheck.result {arity : Nat} {bindings : Fin arity → CoherentNamed} {ori
             let channel := Pair.Gaussian.denoteRational generator value
             let equivalent := NamedEquivalent.trans normalized.toForm (rational.equivalentPair (-parameter) bindings)
             PairOutcome.pair powers rational value rfl channel rfl equivalent
-  ⟨normalized, rfl, index, rfl, generator, rfl, parameter, rfl, outcome⟩
+  { source := normalized
+    index
+    generator
+    parameter
+    outcome
+    laws := by
+      exact {
+        source_eq := rfl
+        index_eq := rfl
+        generator_eq := rfl
+        parameter_eq := rfl
+      } }
 
 /-- The pair-value projection consumes the same retained coefficient inspections.
 

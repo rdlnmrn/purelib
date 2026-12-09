@@ -206,14 +206,16 @@ margins, the source threshold, displacement budget and Taylor remainder bound. -
   exact
     { point := point
       radius := radius
-      radiusPositive := radiusPositive
-      leftMargin := leftMargin
-      rightMargin := rightMargin
-      bottomMargin := bottomMargin
-      topMargin := topMargin
-      residual := by simpa only [lipschitz] using residualSource
-      threshold := by simpa only [lipschitz] using sourceThreshold
-      displacementBudget := residualDisplacement
-      taylorSmall := taylorSmall }
+      margins :=
+        { radiusPositive := radiusPositive
+          leftMargin := leftMargin
+          rightMargin := rightMargin
+          bottomMargin := bottomMargin
+          topMargin := topMargin }
+      budgets :=
+        { residual := by simpa only [lipschitz] using residualSource
+          threshold := by simpa only [lipschitz] using sourceThreshold
+          displacementBudget := residualDisplacement
+          taylorSmall := taylorSmall } }
 
 end Purelib.RootIsolation.Newton.Restart.Anchored.Prepare

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Rational.Polygon.Vertical.Separation
-public import Purelib.Data.List.Permutation
+import Purelib.Data.List.Permutation
 import Purelib.Data.Fin.Check
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Append

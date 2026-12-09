@@ -1,6 +1,7 @@
 module
 public import Purelib.Geometry.Plane.Metric.Connection.Transport.Step.Coframe
 
+public import Purelib.Geometry.Plane.Metric.Connection.Transport.Word.Source.Based
 public import Purelib.Geometry.Plane.Metric.Connection.Transport.Word.Source.Frames
 import Purelib.Integration.Program.Gaussian.Admission
 
@@ -91,6 +92,42 @@ private theorem half_sign (frozen width : Rational) : -(frozen * width / 2) = (-
   ring1
 
 set_option genInjectivity false in
+/-- Retained midpoint coordinate polynomials, their derivatives and quotient bounds. -/
+structure CoordinatesData where
+  /-- The retained midpoint pivot polynomial. -/
+  pivot : DensePolynomial Rational
+  /-- The retained midpoint transverse polynomial. -/
+  transverse : DensePolynomial Rational
+  /-- Formal derivative of the retained pivot polynomial. -/
+  pivotDerivative : DensePolynomial Rational
+  /-- Formal derivative of the retained transverse polynomial. -/
+  transverseDerivative : DensePolynomial Rational
+  /-- Completed original quotient bounds on the four retained polynomial arrays. -/
+  values : Quotient.Values transverse pivot transverseDerivative pivotDerivative
+    (⟨0, 1, by decide⟩ : Interval.Bounds)
+
+set_option genInjectivity false in
+/-- Exact factory equations certifying retained chord midpoint coordinate caches. -/
+structure CoordinatesLaws {curve : RationalCurve} {parameter : Rational}
+    (prepared : Prepared curve 0 1) (action : Pair Rational parameter)
+    (data : CoordinatesData) : Prop where
+  /-- The pivot polynomial retains its exact original linear combination. -/
+  pivot_eq : data.pivot =
+    DensePolynomial.scale action.re prepared.edge.realPart +
+      DensePolynomial.scale (-parameter * action.im) prepared.edge.imagPart
+  /-- The transverse polynomial retains its exact original linear combination. -/
+  transverse_eq : data.transverse =
+    DensePolynomial.scale action.re prepared.edge.imagPart +
+      DensePolynomial.scale action.im prepared.edge.realPart
+  /-- The pivot derivative retains its exact polynomial derivative equation. -/
+  pivotDerivative_eq : data.pivotDerivative = Derivative.derivative data.pivot
+  /-- The transverse derivative retains its exact polynomial derivative equation. -/
+  transverseDerivative_eq : data.transverseDerivative = Derivative.derivative data.transverse
+  /-- The quotient bounds retain their exact original constructor equation. -/
+  values_eq : data.values = Quotient.Values.ofPolynomials
+    data.transverse data.pivot data.transverseDerivative data.pivotDerivative ⟨0, 1, by decide⟩
+
+set_option genInjectivity false in
 /-- A retained chord preparation and constant action determine their actual midpoint coordinate caches.
 
 The original preparation and multiplier index all four polynomial arrays
@@ -98,32 +135,86 @@ and the six quotient bounds, each with its exact constructor equation.
 -/
 structure Coordinates {curve : RationalCurve} {parameter : Rational}
     (prepared : Prepared curve 0 1) (action : Pair Rational parameter) where
-  /-- The retained midpoint pivot polynomial. -/
-  pivot : DensePolynomial Rational
-  /-- The pivot polynomial retains its exact original linear combination. -/
-  pivot_original : pivot =
-    DensePolynomial.scale action.re prepared.edge.realPart +
-      DensePolynomial.scale (-parameter * action.im) prepared.edge.imagPart
-  /-- The retained midpoint transverse polynomial. -/
-  transverse : DensePolynomial Rational
-  /-- The transverse polynomial retains its exact original linear combination. -/
-  transverse_original : transverse =
-    DensePolynomial.scale action.re prepared.edge.imagPart +
-      DensePolynomial.scale action.im prepared.edge.realPart
-  /-- Formal derivative of the retained pivot polynomial. -/
-  pivotDerivative : DensePolynomial Rational
-  /-- The pivot derivative retains its exact polynomial derivative equation. -/
-  pivotDerivative_original : pivotDerivative = Derivative.derivative pivot
-  /-- Formal derivative of the retained transverse polynomial. -/
-  transverseDerivative : DensePolynomial Rational
-  /-- The transverse derivative retains its exact polynomial derivative equation. -/
-  transverseDerivative_original : transverseDerivative = Derivative.derivative transverse
-  /-- Completed original quotient bounds on the four retained polynomial arrays. -/
-  values : Quotient.Values transverse pivot transverseDerivative pivotDerivative
-    (⟨0, 1, by decide⟩ : Interval.Bounds)
-  /-- The quotient bounds retain their exact original constructor equation. -/
-  values_original : values = Quotient.Values.ofPolynomials
-    transverse pivot transverseDerivative pivotDerivative ⟨0, 1, by decide⟩
+  /-- The five retained midpoint coordinate polynomials and quotient bounds. -/
+  data : CoordinatesData
+  /-- The exact constructor equations for the retained coordinate caches. -/
+  laws : CoordinatesLaws prepared action data
+
+namespace Coordinates
+
+/-- The retained midpoint pivot polynomial. -/
+abbrev pivot {curve : RationalCurve} {parameter : Rational}
+    {prepared : Prepared curve 0 1} {action : Pair Rational parameter}
+    (coordinates : Coordinates prepared action) : DensePolynomial Rational :=
+  coordinates.data.pivot
+
+/-- The retained midpoint transverse polynomial. -/
+abbrev transverse {curve : RationalCurve} {parameter : Rational}
+    {prepared : Prepared curve 0 1} {action : Pair Rational parameter}
+    (coordinates : Coordinates prepared action) : DensePolynomial Rational :=
+  coordinates.data.transverse
+
+/-- Formal derivative of the retained pivot polynomial. -/
+abbrev pivotDerivative {curve : RationalCurve} {parameter : Rational}
+    {prepared : Prepared curve 0 1} {action : Pair Rational parameter}
+    (coordinates : Coordinates prepared action) : DensePolynomial Rational :=
+  coordinates.data.pivotDerivative
+
+/-- Formal derivative of the retained transverse polynomial. -/
+abbrev transverseDerivative {curve : RationalCurve} {parameter : Rational}
+    {prepared : Prepared curve 0 1} {action : Pair Rational parameter}
+    (coordinates : Coordinates prepared action) : DensePolynomial Rational :=
+  coordinates.data.transverseDerivative
+
+/-- Completed original quotient bounds on the four retained polynomial arrays. -/
+abbrev values {curve : RationalCurve} {parameter : Rational}
+    {prepared : Prepared curve 0 1} {action : Pair Rational parameter}
+    (coordinates : Coordinates prepared action) :
+    Quotient.Values coordinates.transverse coordinates.pivot coordinates.transverseDerivative
+      coordinates.pivotDerivative (⟨0, 1, by decide⟩ : Interval.Bounds) :=
+  coordinates.data.values
+
+/-- The pivot polynomial retains its exact original linear combination. -/
+theorem pivot_original {curve : RationalCurve} {parameter : Rational}
+    {prepared : Prepared curve 0 1} {action : Pair Rational parameter}
+    (coordinates : Coordinates prepared action) :
+    coordinates.pivot =
+      DensePolynomial.scale action.re prepared.edge.realPart +
+        DensePolynomial.scale (-parameter * action.im) prepared.edge.imagPart :=
+  coordinates.laws.pivot_eq
+
+/-- The transverse polynomial retains its exact original linear combination. -/
+theorem transverse_original {curve : RationalCurve} {parameter : Rational}
+    {prepared : Prepared curve 0 1} {action : Pair Rational parameter}
+    (coordinates : Coordinates prepared action) :
+    coordinates.transverse =
+      DensePolynomial.scale action.re prepared.edge.imagPart +
+        DensePolynomial.scale action.im prepared.edge.realPart :=
+  coordinates.laws.transverse_eq
+
+/-- The pivot derivative retains its exact polynomial derivative equation. -/
+theorem pivotDerivative_original {curve : RationalCurve} {parameter : Rational}
+    {prepared : Prepared curve 0 1} {action : Pair Rational parameter}
+    (coordinates : Coordinates prepared action) :
+    coordinates.pivotDerivative = Derivative.derivative coordinates.pivot :=
+  coordinates.laws.pivotDerivative_eq
+
+/-- The transverse derivative retains its exact polynomial derivative equation. -/
+theorem transverseDerivative_original {curve : RationalCurve} {parameter : Rational}
+    {prepared : Prepared curve 0 1} {action : Pair Rational parameter}
+    (coordinates : Coordinates prepared action) :
+    coordinates.transverseDerivative = Derivative.derivative coordinates.transverse :=
+  coordinates.laws.transverseDerivative_eq
+
+/-- The quotient bounds retain their exact original constructor equation. -/
+theorem values_original {curve : RationalCurve} {parameter : Rational}
+    {prepared : Prepared curve 0 1} {action : Pair Rational parameter}
+    (coordinates : Coordinates prepared action) :
+    coordinates.values = Quotient.Values.ofPolynomials coordinates.transverse coordinates.pivot
+      coordinates.transverseDerivative coordinates.pivotDerivative ⟨0, 1, by decide⟩ :=
+  coordinates.laws.values_eq
+
+end Coordinates
 
 /-- Compute each genuinely missing action table, its formal derivative and quotient bounds once.
 
@@ -139,7 +230,7 @@ def prepareCoordinates {curve : RationalCurve} {parameter : Rational}
   let pivotDerivative := Derivative.derivative pivot
   let transverseDerivative := Derivative.derivative transverse
   let values := Quotient.Values.ofPolynomials transverse pivot transverseDerivative pivotDerivative ⟨0, 1, by decide⟩
-  ⟨pivot, rfl, transverse, rfl, pivotDerivative, rfl, transverseDerivative, rfl, values, rfl⟩
+  ⟨⟨pivot, transverse, pivotDerivative, transverseDerivative, values⟩, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
 
 /-- The complete coordinate factory retains its exact supplied preparation, action and all six constructed caches. -/
 theorem prepareCoordinates_original {curve : RationalCurve} {parameter : Rational}
@@ -153,7 +244,7 @@ theorem prepareCoordinates_original {curve : RationalCurve} {parameter : Rationa
       let transverseDerivative := Derivative.derivative transverse
       let values := Quotient.Values.ofPolynomials transverse pivot transverseDerivative pivotDerivative
         ⟨0, 1, by decide⟩
-      (⟨pivot, rfl, transverse, rfl, pivotDerivative, rfl, transverseDerivative, rfl, values, rfl⟩ :
+      (⟨⟨pivot, transverse, pivotDerivative, transverseDerivative, values⟩, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩ :
         Coordinates prepared action) := by
   rfl
 

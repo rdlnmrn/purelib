@@ -1,4 +1,5 @@
 module
+import Purelib.Data.List.Attach
 meta import Purelib.Elab.ConstructiveInjectivity
 public import Purelib.Integration.Partition.Unit.Common
 public import Purelib.Integration.Partition.Length

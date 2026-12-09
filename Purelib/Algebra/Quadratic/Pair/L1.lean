@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Algebra.Quadratic.Pair.Basic
-public import Purelib.Data.Rat.Fraction.Field
+import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Arithmetic

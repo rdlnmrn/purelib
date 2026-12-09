@@ -15,32 +15,15 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
-open Purelib.Data.Nat.Positive (RootDegree)
-open Purelib.Geometry.Gaussian.UnitCircle.Basic (UnitVertex)
+/-! Unit-circle parameter chains and step budgets for `Z^d - w`. -/
 
-open Purelib.Data
-
-open Purelib
-
-open Purelib.RootIsolation
-
-section
 public section
 
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
+open Purelib.Data.Nat.Positive (RootDegree)
+open Purelib.Geometry.Gaussian.UnitCircle.Basic (UnitVertex)
+open Purelib.Data
+open Purelib
+open Purelib.RootIsolation
 
 namespace Purelib.RootIsolation.Power.Unit.Chain.Basic
 
@@ -65,30 +48,10 @@ constructive_injectivity UnitChain
 
 end Purelib.RootIsolation.Power.Unit.Chain.Basic
 
-end
-
-section
-public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
 namespace Purelib.RootIsolation.Power.Unit.Chain.Basic
+namespace UnitChain
 
 open Purelib.Data.Gaussian
-namespace UnitChain
 
 /-- Concatenate the two original finite unit-move chains at their shared dependent endpoint. -/
 @[expose] def append {degree :
@@ -100,33 +63,6 @@ namespace UnitChain
   match first with
   | .nil _ => second
   | .cons small remaining => .cons small (remaining.append second)
-end UnitChain
-end Purelib.RootIsolation.Power.Unit.Chain.Basic
-
-end
-
-section
-public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Chain.Basic
-
-open Purelib.Data.Gaussian
-namespace UnitChain
 
 /-- Transport a retained chain along equality of its finish vertex. -/
 @[expose] def castFinish {degree :
@@ -136,33 +72,6 @@ namespace UnitChain
     Power.Unit.Chain.Basic.UnitChain degree degreeAtLeastTwo start right := by
   subst right
   exact chain
-end UnitChain
-end Purelib.RootIsolation.Power.Unit.Chain.Basic
-
-end
-
-section
-public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Chain.Basic
-
-open Purelib.Data.Gaussian
-namespace UnitChain
 
 /-- Transport a retained chain along equality of its start vertex. -/
 @[expose] def castStart {degree :
@@ -172,33 +81,6 @@ namespace UnitChain
     Power.Unit.Chain.Basic.UnitChain degree degreeAtLeastTwo left finish := by
   subst right
   exact chain
-end UnitChain
-end Purelib.RootIsolation.Power.Unit.Chain.Basic
-
-end
-
-section
-public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Chain.Basic
-
-open Purelib.Data.Gaussian
-namespace UnitChain
 
 /-- Join two differently packaged unit vertices whose displayed Gaussian
 values are equal.  The inserted move has exact squared distance zero. -/
@@ -219,6 +101,7 @@ values are equal.  The inserted move has exact squared distance zero. -/
           (Fraction.Cast.Order.natCast_pos_direct
             (n := 128) (by decide)).le }
     (.nil right)
+
 end UnitChain
 end Purelib.RootIsolation.Power.Unit.Chain.Basic
 

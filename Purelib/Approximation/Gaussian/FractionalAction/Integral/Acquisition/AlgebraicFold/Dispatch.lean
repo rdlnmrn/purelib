@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.AlgebraicFold.Head
-public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.AlgebraicFold.Combined
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.AlgebraicFold.Combined
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.AlgebraicFold.Tick
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -219,29 +219,27 @@ suffixes return no transition. -/
 /-- Every retained transition's next cursor is the original combined inspection. -/
 private theorem combinedTransition_agrees {tau : CoherentNamed} {matrix : IntegralMatrix}
     {remaining : List IntegralMatrix} (payload : CombinedPayload tau matrix remaining)
-    (transition : Step.CombinedTransition tau matrix remaining payload.1 payload.2.1 payload.2.2) :
-    transition.2.2.val =
-      (Step.inspectCombined tau matrix remaining payload.1 payload.2.1 payload.2.2).2.2.val := by
+    (transition : Step.CombinedTransition tau matrix remaining payload.head payload.tail payload.search) :
+    transition.next =
+      (Step.inspectCombined tau matrix remaining payload.head payload.tail payload.search).next := by
   have unique (first second :
-      Step.CombinedTransition tau matrix remaining payload.1 payload.2.1 payload.2.2) :
-      first.2.2.val = second.2.2.val := by
-    rcases first with ⟨⟨firstSearch, firstSearchEq⟩,
-      ⟨⟨firstResult, firstResultEq⟩, ⟨firstNext, firstNextEq⟩⟩⟩
-    rcases second with ⟨⟨secondSearch, secondSearchEq⟩,
-      ⟨⟨secondResult, secondResultEq⟩, ⟨secondNext, secondNextEq⟩⟩⟩
+      Step.CombinedTransition tau matrix remaining payload.head payload.tail payload.search) :
+      first.next = second.next := by
+    rcases first with ⟨firstSearch, firstSearchEq, firstResult, firstResultEq, firstNext, firstNextEq⟩
+    rcases second with ⟨secondSearch, secondSearchEq, secondResult, secondResultEq, secondNext, secondNextEq⟩
     cases firstSearchEq
     cases secondSearchEq
     exact firstNextEq.trans ((congrArg
-      (Step.combinedNext tau matrix remaining payload.1 payload.2.1 payload.2.2)
+      (Step.combinedNext tau matrix remaining payload.head payload.tail payload.search)
       (firstResultEq.trans secondResultEq.symm)).trans secondNextEq.symm)
   exact unique transition
-    (Step.inspectCombined tau matrix remaining payload.1 payload.2.1 payload.2.2)
+    (Step.inspectCombined tau matrix remaining payload.head payload.tail payload.search)
 
 /-- The shared combined inspection is the original scheduler's selected tick. -/
 private theorem combined_step_agrees {tau : CoherentNamed} {matrix : IntegralMatrix}
     {remaining : List IntegralMatrix} (payload : CombinedPayload tau matrix remaining)
     (original : State.Cursor tau (matrix :: remaining)) (same : original = .combined payload) :
-    (Step.inspectCombined tau matrix remaining payload.1 payload.2.1 payload.2.2).2.2.val =
+    (Step.inspectCombined tau matrix remaining payload.head payload.tail payload.search).next =
       Step.step tau (matrix :: remaining) original := by
   cases same
   rfl
@@ -262,8 +260,8 @@ private theorem combined_step_agrees {tau : CoherentNamed} {matrix : IntegralMat
     {input : Provenance.Algebraic.Sidecar tau} {matrix : IntegralMatrix} {remaining : List IntegralMatrix}
     (retained : Cursor input (matrix :: remaining)) (payload : CombinedPayload tau matrix remaining)
     (original_eq : retained.original = .combined payload)
-    (transition : Step.CombinedTransition tau matrix remaining payload.1 payload.2.1 payload.2.2)
-    (agree : transition.2.2.val = Step.step tau (matrix :: remaining) retained.original) :
+    (transition : Step.CombinedTransition tau matrix remaining payload.head payload.tail payload.search)
+    (agree : transition.next = Step.step tau (matrix :: remaining) retained.original) :
     Option { next : Cursor input (matrix :: remaining) // next.source = retained.source ∧
       next.original = Step.step tau (matrix :: remaining) retained.original } := by
   cases retained with
@@ -296,14 +294,14 @@ agrees with the original one-tick step. Unattached work remains unresolved. -/
     match observed : observeCombined cursor with
     | none => exact none
     | some observation =>
-        let retained := observation.1.val
-        let payload := observation.2.1.val
-        let transition := observation.2.2
-        have agree : transition.2.2.val = Step.step tau (matrix :: remaining) retained.original := by
+        let retained := observation.retained
+        let payload := observation.payload
+        let transition := observation.transition
+        have agree : transition.next = Step.step tau (matrix :: remaining) retained.original := by
           have selected := combinedTransition_agrees payload transition
-          exact selected.trans (combined_step_agrees payload retained.original observation.2.1.property)
-        let next := advanceCombinedSelected retained payload observation.2.1.property transition agree
-        exact observation.1.property ▸ next
+          exact selected.trans (combined_step_agrees payload retained.original observation.payload_eq)
+        let next := advanceCombinedSelected retained payload observation.payload_eq transition agree
+        exact observation.retained_eq ▸ next
   else exact none
 
 /-- The unresolved stage of a nonempty fold head.
@@ -333,8 +331,8 @@ stage carries the corresponding original work and its precise head obligation. -
     (outcome : Run.Preflight.Outcome observed) (work : Work.PreflightWork observed outcome) :
     Work input (matrix :: remaining) := by
   cases outcome with
-  | inl ready => exact work.val
-  | inr pending => exact work.val
+  | ready _ _ _ _ => exact work.val
+  | progressed _ _ _ _ _ => exact work.val
 
 /-- Perform one available head transition, retaining the actual decision and work.
 
@@ -356,7 +354,7 @@ spending a work unit. -/
           | none =>
               let selected := chooseHead cursor
               match selected.2 with
-              | .inl ⟨_, entry⟩ => exact .inl (Work.PreflightWork.work _ entry.2.2.2)
+              | .inl ⟨_, entry⟩ => exact .inl (Work.PreflightWork.work _ entry.preflight.work)
               | .inr noHead =>
                   have absent : cursor.headSearch? = none := by
                     rw [← selected.1.property]
@@ -366,8 +364,9 @@ spending a work unit. -/
       let decision := (progressedRequest progressed).decide
       let advanced := decision.advance
       match advanced.2 with
-      | .inl ⟨_, _, next⟩ => exact .inl (.active next.val)
-      | .inr zero => exact .inr (.inl (.head observed progressed advanced.1.val zero))
+      | .ready _ _ next _ _ => exact .inl (.active next)
+      | .zero obstruction selected =>
+          exact .inr (.inl (.head observed progressed advanced.1.val ⟨obstruction, selected⟩))
   | .tailHead .. => exact .inr (.inr ⟨()⟩)
   | .tailPrepared .. => exact .inr (.inr ⟨()⟩)
 
@@ -608,7 +607,6 @@ the exact retained work or completed preparation. -/
     (work : Work input matrices) (fuel : Nat) :
     { result : { result : Nat × BoundedResult input matrices // result.1 ≤ fuel } //
       result = attemptBody work fuel } := ⟨attemptBody work fuel, rfl⟩
-
 
 /-- A finished cursor returns the same preparation and all its supplied fuel. -/
 private theorem attemptBody_ready_value {tau : CoherentNamed} {input : Algebraic.Sidecar tau}

@@ -8,7 +8,7 @@ public import Purelib.Algebra.Galois.SolvableSeries
 public import Purelib.Data.Rat.Fraction
 public import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Polynomial.Dense.Basic
-public import Purelib.Polynomial.Dense.Division.Basic
+import Purelib.Polynomial.Dense.Division.Basic
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.Galois.NormalBasis
 import Purelib.Algebra.NatCast

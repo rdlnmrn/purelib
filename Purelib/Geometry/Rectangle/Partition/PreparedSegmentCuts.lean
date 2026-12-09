@@ -1,5 +1,5 @@
 module
-import Purelib.Data.Gaussian.Basic
+public import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Field
@@ -7,13 +7,13 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Rational.Affine
 
-public import Purelib.Riemann.Normalization.InverseRootPolynomial
+public import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
-import Purelib.Data.Rat.Fraction
+public import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
@@ -39,29 +39,27 @@ open Purelib.Data.List
 open Purelib.Data.Rat.Fraction.Field (mul_right_cancel_of_ne div_mul_cancel_of_ne)
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Rectangle.Partition
-open Purelib.Riemann.Normalization
-
-open Purelib.Riemann.Integration
-open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian Box)
+open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions (Interval)
 open Purelib.Data.Gaussian.Basic (add_re add_im mul_re mul_im sub_re sub_im)
 open Purelib.Data.Rat.Fraction.Order
 
 /-- Evaluate the affine segment between two Gaussian rational endpoints. -/
-@[expose] def point (first last : Gaussian) (parameter : Coordinate) :
-  Gaussian :=
+@[expose] def point (first last : Canonical) (parameter : Rational) :
+  Canonical :=
   ⟨first.re + parameter * (last.re - first.re), first.im + parameter * (last.im - first.im)⟩
 
 /-- The segment at parameter zero is its first endpoint. -/
-theorem point_zero (first last : Gaussian) : point first last 0 = first := by
+theorem point_zero (first last : Canonical) : point first last 0 = first := by
   apply Gaussian.Basic.ext <;> change _ + 0 * _ = _ <;> ring1
 
 /-- The segment at parameter one is its last endpoint. -/
-theorem point_one (first last : Gaussian) : point first last 1 = last := by
+theorem point_one (first last : Canonical) : point first last 1 = last := by
   apply Gaussian.Basic.ext <;> change _ + 1 * (_ - _) = _ <;> ring1
 
-/-- The coordinate segment agrees with the Gaussian affine-line expression. -/
-theorem point_eq_line (first last : Gaussian) (parameter : Coordinate) :
+/-- The coordinate segment agrees with the Canonical affine-line expression. -/
+theorem point_eq_line (first last : Canonical) (parameter : Rational) :
     point first last parameter = Affine.line first (last - first) parameter := by
   apply Gaussian.Basic.ext <;>
     simp only [point, Affine.line, Gaussian.Cast.ofCoordinate_re,
@@ -69,8 +67,8 @@ theorem point_eq_line (first last : Gaussian) (parameter : Coordinate) :
         mul_im, sub_re, sub_im] <;> ring1
 
 /-- Restricting the parameter interval agrees with the segment between its evaluated endpoints. -/
-theorem point_affine (first last : Gaussian) (lower upper parameter :
-  Coordinate) :
+theorem point_affine (first last : Canonical) (lower upper parameter :
+  Rational) :
     point first last (lower + parameter * (upper - lower)) =
       point (point first last lower) (point first last
         upper) parameter := by
@@ -80,16 +78,16 @@ theorem point_affine (first last : Gaussian) (lower upper parameter :
 
 A stationary coordinate returns an empty crossing list; moving coordinates retain every supplied cut through exact
 rational division. -/
-@[expose] def crossings (start velocity : Coordinate) (cuts : List
-  Coordinate) : List Coordinate :=
+@[expose] def crossings (start velocity : Rational) (cuts : List
+  Rational) : List Rational :=
   if velocity = 0 then [] else cuts.map fun cut => (cut - start) / velocity
 
 /-- The crossing list has no more entries than its cut list.
 
 A stationary coordinate returns no entries; for a moving coordinate the original map contributes exactly one crossing
 per supplied cut. -/
-theorem crossings_length (start velocity : Coordinate) (cuts : List
-  Coordinate) :
+theorem crossings_length (start velocity : Rational) (cuts : List
+  Rational) :
     (crossings start velocity cuts).length ≤ cuts.length := by
   unfold crossings
   split
@@ -100,8 +98,8 @@ theorem crossings_length (start velocity : Coordinate) (cuts : List
 
 A stationary velocity has no crossings. Otherwise each original cut witness is transferred to the larger cut list while
 its exact division readback remains unchanged. -/
-theorem crossings_mono (start velocity : Coordinate) {first last : List
-  Coordinate}
+theorem crossings_mono (start velocity : Rational) {first last : List
+  Rational}
     (included : ∀ cut ∈ first, cut ∈ last) :
     ∀ parameter ∈ crossings start velocity first, parameter ∈ crossings start
       velocity last := by
@@ -115,7 +113,7 @@ theorem crossings_mono (start velocity : Coordinate) {first last : List
     exact Map.mem_map.mpr ⟨cut, included cut present, equal⟩
 
 /-- A computed crossing parameter evaluates exactly to its coordinate cut. -/
-theorem crossing_eq (start velocity cut : Coordinate) (nonzero : velocity ≠ 0) :
+theorem crossing_eq (start velocity cut : Rational) (nonzero : velocity ≠ 0) :
     start + ((cut - start) / velocity) * velocity = cut := by
   rw [Rat.Fraction.Field.div_mul_cancel_of_ne _ _ nonzero]
   ring1
@@ -126,17 +124,17 @@ theorem midpoint_bounds (interval : Interval) :
       (interval.lower + interval.upper) / 2 < interval.upper := by
   have ordered : interval.lower < interval.upper := interval.ordered
   constructor
-  · apply (Field.lt_div_iff_pos (by decide : (0 : Coordinate) < 2)).mpr
+  · apply (Field.lt_div_iff_pos (by decide : (0 : Rational) < 2)).mpr
     exact (show interval.lower * 2 = interval.lower + interval.lower by ring1).trans_lt
       (Arithmetic.add_lt_add_left_direct ordered interval.lower)
-  · apply (Field.div_lt_iff_pos (by decide : (0 : Coordinate) < 2)).mpr
+  · apply (Field.div_lt_iff_pos (by decide : (0 : Rational) < 2)).mpr
     exact (Arithmetic.add_lt_add_right_direct ordered interval.upper).trans_eq
       (show interval.upper + interval.upper = interval.upper * 2 by ring1)
 
 /-- For positive velocity, midpoint containment and absence of boundary crossings imply containment of both endpoints.
 
 The supplied crossing equations and outside disjunctions retain the exact lower and upper cell boundaries. -/
-private theorem increasing_bounds {start velocity lower upper lowCut highCut : Coordinate}
+private theorem increasing_bounds {start velocity lower upper lowCut highCut : Rational}
     (positive : 0 < velocity) (interval : Interval)
     (lowEq : start + lowCut * velocity = lower) (highEq : start + highCut * velocity = upper)
     (lowOutside : lowCut ≤ interval.lower ∨ interval.upper ≤ lowCut)
@@ -172,9 +170,9 @@ private theorem increasing_bounds {start velocity lower upper lowCut highCut : C
 Every crossing of either original cell boundary belongs to the retained cut
 list, so the partition excludes internal boundary crossings. Stationary and
 both signed velocity cases preserve those exact boundaries and parameters. -/
-theorem coordinate_bounds {cuts : List Coordinate}
+theorem coordinate_bounds {cuts : List Rational}
     (partition : AxisPartition 0 1 cuts) {interval : Interval}
-    (member : interval ∈ partition.intervals) (start velocity lower upper : Coordinate)
+    (member : interval ∈ partition.intervals) (start velocity lower upper : Rational)
     (included : ∀ cut ∈ [lower, upper], ∀ parameter ∈ crossings start velocity [cut], parameter ∈
       cuts)
     (middleInside : lower ≤ start + ((interval.lower + interval.upper) / 2) * velocity ∧
@@ -182,14 +180,14 @@ theorem coordinate_bounds {cuts : List Coordinate}
     (lower ≤ start + interval.lower * velocity ∧ start + interval.lower * velocity ≤ upper) ∧
       (lower ≤ start + interval.upper * velocity ∧ start + interval.upper * velocity ≤ upper) := by
   if zero : velocity = 0 then
-    have scalar (parameter : Coordinate) : start + parameter * velocity = start := by
+    have scalar (parameter : Rational) : start + parameter * velocity = start := by
       rewrite [zero]
-      exact show start + parameter * (0 : Coordinate) = start from by ring1
+      exact show start + parameter * (0 : Rational) = start from by ring1
     rewrite [scalar] at middleInside
     rewrite [scalar, scalar]
     exact ⟨middleInside, middleInside⟩
   else
-    have outside (cut : Coordinate) (present : cut ∈ [lower, upper]) :
+    have outside (cut : Rational) (present : cut ∈ [lower, upper]) :
         (cut - start) / velocity ≤ interval.lower ∨ interval.upper ≤ (cut - start) / velocity := by
       apply partition.cut_outside member
       apply included cut present
@@ -203,7 +201,7 @@ theorem coordinate_bounds {cuts : List Coordinate}
         lower zero)
         (crossing_eq start velocity upper zero) low high middleInside
     · exact (zero equal.symm).elim
-    · have reflected (parameter : Coordinate) :
+    · have reflected (parameter : Rational) :
           -start + parameter * (-velocity) = -(start + parameter * velocity) := by ring1
       have lowEq : -start + ((upper - start) / velocity) * (-velocity) = -upper :=
         (reflected _).trans (congrArg Neg.neg (crossing_eq start velocity upper zero))
@@ -216,7 +214,7 @@ theorem coordinate_bounds {cuts : List Coordinate}
           Arithmetic.neg_le_neg_direct middleInside.1⟩
       have positive : 0 < -velocity := by
         have flipped := Arithmetic.neg_lt_neg_direct negative
-        have zeroNeg : -(0 : Coordinate) = 0 := by ring1
+        have zeroNeg : -(0 : Rational) = 0 := by ring1
         rewrite [zeroNeg] at flipped
         exact flipped
       have reversed := increasing_bounds positive interval lowEq highEq high low negativeMiddle
@@ -227,11 +225,11 @@ theorem coordinate_bounds {cuts : List Coordinate}
           (Arithmetic.neg_le_neg_iff_direct _ _).mp reversed.2.1⟩⟩
 
 /-- Absence of the actual zero crossing preserves a nonnegative midpoint sign throughout a closed cell. -/
-private theorem nonnegative_of_root (interval : Interval) (start velocity root : Coordinate)
+private theorem nonnegative_of_root (interval : Interval) (start velocity root : Rational)
     (nonzero : velocity ≠ 0) (rootEq : start + root * velocity = 0)
     (outside : root ≤ interval.lower ∨ interval.upper ≤ root)
     (middle : 0 ≤ start + ((interval.lower + interval.upper) / 2) * velocity)
-    (parameter : Coordinate) (inside : interval.lower ≤ parameter ∧ parameter ≤ interval.upper) :
+    (parameter : Rational) (inside : interval.lower ≤ parameter ∧ parameter ≤ interval.upper) :
     0 ≤ start + parameter * velocity := by
   have midpoint := midpoint_bounds interval
   rcases lt_trichotomy 0 velocity with positive | zero | negative
@@ -247,7 +245,7 @@ private theorem nonnegative_of_root (interval : Interval) (start velocity root :
         (Arithmetic.mul_lt_mul_of_pos_right_direct (before.trans_lt midpoint.1)
           (show 0 < -velocity from by
             have opposite := Arithmetic.neg_lt_neg_direct negative
-            rewrite [show -(0 : Coordinate) = 0 by ring1] at opposite
+            rewrite [show -(0 : Rational) = 0 by ring1] at opposite
             exact opposite))
       have left : -(((interval.lower + interval.upper) / 2) * (-velocity)) =
           ((interval.lower + interval.upper) / 2) * velocity := by ring1
@@ -264,14 +262,14 @@ The only possible zero parameter is the original computed crossing. Its
 membership in the supplied partition cuts excludes an interior sign change.
 Stationary coordinates retain their original constant value.
 -/
-theorem coordinate_nonnegative {cuts : List Coordinate} (partition : AxisPartition 0 1 cuts)
-    {interval : Interval} (member : interval ∈ partition.intervals) (start velocity : Coordinate)
+theorem coordinate_nonnegative {cuts : List Rational} (partition : AxisPartition 0 1 cuts)
+    {interval : Interval} (member : interval ∈ partition.intervals) (start velocity : Rational)
     (included : ∀ parameter ∈ crossings start velocity [0], parameter ∈ cuts)
     (middle : 0 ≤ start + ((interval.lower + interval.upper) / 2) * velocity)
-    (parameter : Coordinate) (inside : interval.lower ≤ parameter ∧ parameter ≤ interval.upper) :
+    (parameter : Rational) (inside : interval.lower ≤ parameter ∧ parameter ≤ interval.upper) :
     0 ≤ start + parameter * velocity := by
   if zero : velocity = 0 then
-    have constant (time : Coordinate) : start + time * velocity = start := by rewrite [zero]; ring1
+    have constant (time : Rational) : start + time * velocity = start := by rewrite [zero]; ring1
     rewrite [constant] at middle
     rewrite [constant]
     exact middle
@@ -289,14 +287,14 @@ theorem coordinate_nonnegative {cuts : List Coordinate} (partition : AxisPartiti
 Negating its actual scalar readings uses the same original crossing and the
 same partition occurrence; no reflected cut list or partition is rebuilt.
 -/
-theorem coordinate_nonpositive {cuts : List Coordinate} (partition : AxisPartition 0 1 cuts)
-    {interval : Interval} (member : interval ∈ partition.intervals) (start velocity : Coordinate)
+theorem coordinate_nonpositive {cuts : List Rational} (partition : AxisPartition 0 1 cuts)
+    {interval : Interval} (member : interval ∈ partition.intervals) (start velocity : Rational)
     (included : ∀ parameter ∈ crossings start velocity [0], parameter ∈ cuts)
     (middle : start + ((interval.lower + interval.upper) / 2) * velocity ≤ 0)
-    (parameter : Coordinate) (inside : interval.lower ≤ parameter ∧ parameter ≤ interval.upper) :
+    (parameter : Rational) (inside : interval.lower ≤ parameter ∧ parameter ≤ interval.upper) :
     start + parameter * velocity ≤ 0 := by
   if zero : velocity = 0 then
-    have constant (time : Coordinate) : start + time * velocity = start := by rewrite [zero]; ring1
+    have constant (time : Rational) : start + time * velocity = start := by rewrite [zero]; ring1
     rewrite [constant] at middle
     rewrite [constant]
     exact middle
@@ -306,23 +304,23 @@ theorem coordinate_nonpositive {cuts : List Coordinate} (partition : AxisPartiti
       dsimp only [crossings]
       rewrite [ite_eq_right zero]
       exact Map.mem_map.mpr ⟨0, List.mem_cons_self, rfl⟩
-    have reflected (time : Coordinate) : -start + time * (-velocity) = -(start + time * velocity) := by ring1
+    have reflected (time : Rational) : -start + time * (-velocity) = -(start + time * velocity) := by ring1
     have negativeNonzero : -velocity ≠ 0 := by
       intro equal
       have original := congrArg Neg.neg equal
-      rewrite [show -(-velocity) = velocity by ring1, show -(0 : Coordinate) = 0 by ring1] at original
+      rewrite [show -(-velocity) = velocity by ring1, show -(0 : Rational) = 0 by ring1] at original
       exact zero original
     have root := (reflected ((0 - start) / velocity)).trans
       (congrArg Neg.neg (crossing_eq start velocity 0 zero))
-    rewrite [show -(0 : Coordinate) = 0 by ring1] at root
+    rewrite [show -(0 : Rational) = 0 by ring1] at root
     have middleReflected := Arithmetic.neg_le_neg_direct middle
-    rewrite [show -(0 : Coordinate) = 0 by ring1, ← reflected] at middleReflected
+    rewrite [show -(0 : Rational) = 0 by ring1, ← reflected] at middleReflected
     have bound := nonnegative_of_root interval (-start) (-velocity) _ negativeNonzero root
       (partition.cut_outside member present) middleReflected parameter inside
     rewrite [reflected] at bound
     have original := Arithmetic.neg_le_neg_direct bound
     rewrite [show -(-(start + parameter * velocity)) = start + parameter * velocity by ring1,
-      show -(0 : Coordinate) = 0 by ring1] at original
+      show -(0 : Rational) = 0 by ring1] at original
     exact original
 
 /-- A zero of a nontrivial original affine coordinate occurs in its actual computed zero-crossing list.
@@ -331,8 +329,8 @@ The nontriviality condition excludes a stationary zero coordinate. The
 actual vanishing reading identifies the same rational root materialized
 by the original crossing procedure.
 -/
-theorem mem_crossings_of_zero (start velocity : Coordinate) (active : start ≠ 0 ∨ velocity ≠ 0)
-    (parameter : Coordinate) (vanished : start + parameter * velocity = 0) :
+theorem mem_crossings_of_zero (start velocity : Rational) (active : start ≠ 0 ∨ velocity ≠ 0)
+    (parameter : Rational) (vanished : start + parameter * velocity = 0) :
     parameter ∈ crossings start velocity [0] := by
   by_cases stationary : velocity = 0
   · have constant : start + parameter * velocity = start := by rewrite [stationary]; ring1
@@ -345,7 +343,7 @@ theorem mem_crossings_of_zero (start velocity : Coordinate) (active : start ≠ 
       rewrite [div_mul_cancel_of_ne _ _ stationary]
       calc
         parameter * velocity = (start + parameter * velocity) - start := by ring1
-        _ = 0 - start := congrArg (fun value : Coordinate => value - start) vanished
+        _ = 0 - start := congrArg (fun value : Rational => value - start) vanished
     dsimp only [crossings]
     rewrite [ite_eq_right stationary]
     exact Map.mem_map.mpr ⟨0, List.mem_cons_self, original.symm⟩
@@ -356,10 +354,10 @@ The actual original crossing list is included among the retained cuts. A
 moving zero would therefore be an excluded interior cut, while the
 stationary case retains the supplied nonzero original constant.
 -/
-theorem coordinate_ne_zero {cuts : List Coordinate} (partition : AxisPartition 0 1 cuts)
-    {interval : Interval} (member : interval ∈ partition.intervals) (start velocity : Coordinate)
+theorem coordinate_ne_zero {cuts : List Rational} (partition : AxisPartition 0 1 cuts)
+    {interval : Interval} (member : interval ∈ partition.intervals) (start velocity : Rational)
     (included : ∀ parameter ∈ crossings start velocity [0], parameter ∈ cuts)
-    (active : start ≠ 0 ∨ velocity ≠ 0) (parameter : Coordinate)
+    (active : start ≠ 0 ∨ velocity ≠ 0) (parameter : Rational)
     (inside : interval.lower < parameter ∧ parameter < interval.upper) :
     start + parameter * velocity ≠ 0 := by
   intro vanished

@@ -16,6 +16,7 @@ import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Approximation.Gaussian.Exponential.Horner.Bounds
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
+import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Gaussian.Scale
 import Purelib.Data.List.Map
 import Purelib.Data.List.Range.Basic
@@ -24,9 +25,9 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.NumberTheory.Transcendence.PolynomialIntegralBound
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
+import Purelib.Data.Rat.Grid.Uniform
 
 /-!
 # Rational Cayley curve and finite exponential product telescoping
@@ -55,7 +56,7 @@ open Purelib.Data.Gaussian.RationalEmbedding (realPoint)
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
-open Purelib.NumberTheory.Transcendence.PolynomialIntegralBound (normSq_add_le_weighted)
+open Purelib.Data.Gaussian.Norm.Bounds (normSq_add_le_weighted)
 
 private theorem natCast_pos {n : Nat} (hn : 0 < n) : (0 : Rational) < (n : Rational) :=
   Fraction.Cast.Order.natCast_pos_direct hn
@@ -88,7 +89,20 @@ private theorem normSq_add_le_sq {u v : Canonical} {A B : Rational}
     (hu : normSq u ≤ A ^ 2) (hv : normSq v ≤ B ^ 2) :
     normSq (u + v) ≤ (A + B) ^ 2 := by
   have hδ : 0 < B / A := Field.div_pos_direct hB hA
-  have hw := normSq_add_le_weighted u v hδ
+  have hw0 := normSq_add_le_weighted (B / A) hδ u v
+  have hwEq : (B / A + 1) * normSq u + ((B / A + 1) / (B / A)) * normSq v =
+      (1 + B / A) * normSq u + (1 + 1 / (B / A)) * normSq v := by
+    have hcoeff : (B / A + 1) / (B / A) = 1 + 1 / (B / A) := by
+      rw [Fraction.Field.div_eq_mul_inv_direct (B / A + 1), Fraction.Field.div_eq_mul_inv_direct 1]
+      have hne : (B / A) * (B / A)⁻¹ = 1 := Fraction.Field.mul_inv_cancel (B / A) hδ.ne'
+      calc
+        (B / A + 1) * (B / A)⁻¹ = (B / A) * (B / A)⁻¹ + 1 * (B / A)⁻¹ := by ring1
+        _ = 1 + 1 * (B / A)⁻¹ := by rw [hne]
+    rw [hcoeff]
+    ring1
+  have hw : normSq (u + v) ≤ (1 + B / A) * normSq u + (1 + 1 / (B / A)) * normSq v := by
+    rw [← hwEq]
+    exact hw0
   have h1pos : 0 ≤ 1 + B / A :=
     (Arithmetic.add_pos_of_pos_of_nonneg_direct (by decide +kernel) hδ.le).le
   have h2pos : 0 ≤ 1 + 1 / (B / A) :=
@@ -953,7 +967,7 @@ theorem two_mul_partialAngleSum_eq_upperIntegral (extra : Nat) :
       2 * partialAngleSum (extra + 1) j =
         ((List.range j).map (fun index =>
           (1 / ((extra + 1 : Nat) : Rational)) *
-            Source.value (Purelib.Integration.Partition.Uniform.Grid.point (extra + 1) index))).sum := by
+            Source.value (Grid.Uniform.point (extra + 1) index))).sum := by
     intro j
     induction j with
     | zero =>
@@ -964,12 +978,12 @@ theorem two_mul_partialAngleSum_eq_upperIntegral (extra : Nat) :
           list_sum_append]
         change 2 * (partialAngleSum (extra + 1) j + stepAngle (extra + 1) j) =
           _ + ((1 / ((extra + 1 : Nat) : Rational)) *
-            Source.value (Purelib.Integration.Partition.Uniform.Grid.point (extra + 1) j) + 0)
+            Source.value (Grid.Uniform.point (extra + 1) j) + 0)
         have hstep : 2 * stepAngle (extra + 1) j =
             (1 / ((extra + 1 : Nat) : Rational)) *
-              Source.value (Purelib.Integration.Partition.Uniform.Grid.point (extra + 1) j) := by
+              Source.value (Grid.Uniform.point (extra + 1) j) := by
           unfold stepAngle Source.value Source.denominator
-            Purelib.Integration.Partition.Uniform.Grid.point
+            Grid.Uniform.point
           rw [Fraction.Field.div_eq_mul_inv_direct 2, Fraction.Field.div_eq_mul_inv_direct 4]
           ring1
         rw [← ih, ← hstep]

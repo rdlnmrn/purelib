@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Space.Sphere.Stereographic.Cells.Dissection.Partition
-public import Purelib.Geometry.Space.Sphere.Stereographic.Cells.Dissection.CrossFace
+import Purelib.Geometry.Space.Sphere.Stereographic.Cells.Dissection.CrossFace
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Map.Differential
 
 /-! # Global multiplicity of the original sphere cells

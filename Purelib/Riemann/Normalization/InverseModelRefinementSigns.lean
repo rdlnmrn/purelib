@@ -4,7 +4,7 @@ import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
-public import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
 
@@ -140,7 +140,7 @@ def stepAlignment (model : Model polynomial box) (point : Gaussian) (inside : bo
       -(model.value.eval point * (half * model.residual.eval point)) := by ring1
   rw [difference, normSq_neg, normSq_mul, normSq_mul, show normSq half =
     (1 / 4 : Coordinate) by decide]
-  have residual := (model.residualBound point inside).trans model.bound_small
+  have residual := (model.residualBound point inside).trans model.bound_sixteenth
   calc
     _ ≤ normSq (model.value.eval point) * ((1 / 4) * (1 / 16)) :=
       Arithmetic.mul_le_mul_of_nonneg_left_direct

@@ -1,13 +1,16 @@
 module
 
 public import Purelib.LinearAlgebra.Symplectic.Lagrangian
-public import Purelib.LinearAlgebra.SpectralFlow.Cayley
+public import Purelib.Polynomial.Winding.Path
+import Purelib.LinearAlgebra.SpectralFlow.Cayley
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Basic
 import Purelib.Polynomial.Dense.Rational.Pair.Product
 import Purelib.Tactic.Ring
+import Purelib.LinearAlgebra.Matrix.Determinant.Block
+import Purelib.LinearAlgebra.Matrix.Determinant.Schur
 
 /-! Constructive finite Maslov index for piecewise-polynomial Lagrangian paths over `ℚ(i)`
 via the exact rational unitary Souriau map `W(t) = (X(t) - i Y(t))(X(t) + i Y(t))^{-1}`,
@@ -898,6 +901,13 @@ def closedMaslovIndex {n : Nat} {piece : LagrangianPiece n} {tail : List (Lagran
     (hClosed : souriauRay path.stopX path.stopY = souriauRay path.startX path.startY) : Int :=
   (closedMaslovLoop path hClosed).winding
 
+/-- The closed index reads the original Souriau chain's raw Cauchy index divided by four. -/
+theorem closedMaslovIndex_eq_rawIndex {n : Nat} {p : LagrangianPiece n} {tail : List (LagrangianPiece n)}
+    (path : LagrangianPath (p :: tail))
+    (close : souriauRay path.stopX path.stopY = souriauRay path.startX path.startY) :
+    closedMaslovIndex path close = (pathSouriauChain path).rawIndex / 4 :=
+  congrArg (fun k : Int => k / 4) (transportStop_rawIndex close (pathSouriauChain path))
+
 /-- On any closed loop whose endpoint caps share the same Souriau ray (including periodic frames
 `(X, Y) → (X, Y)` and antiperiodic frames `(X, Y) → (-X, -Y)`) and are transverse to `Λ_vert`,
 `maslovIndex` equals `closedMaslovIndex`. -/
@@ -1002,7 +1012,7 @@ theorem maslovIndexRel_eq {n : Nat} {piece : LagrangianPiece n} {tail : List (La
 /-! ## Synchronization helpers for homotopy comparisons -/
 
 /-- Synchronize two `pathSouriauChain`s along a `SameMesh` witness. -/
-def syncPathSouriauChains {m n : Nat}
+@[expose] def syncPathSouriauChains {m n : Nat}
     {p1 : LagrangianPiece m} {t1 : List (LagrangianPiece m)}
     {p2 : LagrangianPiece n} {t2 : List (LagrangianPiece n)}
     {path1 : LagrangianPath (p1 :: t1)} {path2 : LagrangianPath (p2 :: t2)}

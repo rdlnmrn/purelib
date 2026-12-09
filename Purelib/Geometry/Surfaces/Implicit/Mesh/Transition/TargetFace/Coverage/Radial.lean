@@ -45,14 +45,26 @@ public abbrev RadialClips (saved : Coverage rows) (original : CurvatureObservati
 
 /-- Materialize the clips on the retained atoms, without rechecking their original overlay placement. -/
 public def clipRadial (saved : Coverage rows) (original : CurvatureObservation seed spatial extra quarter)
-    (row column : Fin original.cells.length) : RadialClips saved original row column :=
-  DependentVector.ofFn fun atom =>
-    HalfspaceClip.build (Radial.cellLines (original.parameterBox row column)) (saved.cover.work.leaves.get atom)
+    (row column : Fin original.cells.length) : RadialClips saved original row column := by
+  let leavesList := saved.cover.work.leavesFast
+  have hleaves : leavesList = saved.cover.work.leaves := saved.cover.work.leavesFast_eq
+  let leaves := leavesList.toArray
+  let lines := Radial.cellLines (original.parameterBox row column)
+  let clips : DependentVector (fun atom : Fin leavesList.length =>
+      HalfspaceClip lines (leavesList.get atom)) :=
+    DependentVector.ofFn fun atom => HalfspaceClip.build lines (leaves[atom.val]'atom.isLt)
+  unfold RadialClips
+  exact hleaves ▸ clips
 
 /-- Read the exact existing original child assignment of this retained cover atom. -/
 public def radialAtomOwner (saved : Coverage rows) (atom : Fin saved.cover.work.leaves.length) :
     {owner : Fin count // VerticesIn (saved.cover.work.leaves.get atom) (triangle (rows owner))} :=
   (saved.cover.placements.get atom).sourceIndex (saved.covered atom)
+
+/-- The retained atom owner reads the placement's source index directly. -/
+public theorem radialAtomOwner_eq (saved : Coverage rows) (atom : Fin saved.cover.work.leaves.length) :
+    saved.radialAtomOwner atom = (saved.cover.placements.get atom).sourceIndex (saved.covered atom) := by
+  rfl
 
 /-- The original dyadic parameter rectangle is inside the same original unit radial square. -/
 private theorem parameter_inside {coordinate : Point Rational}

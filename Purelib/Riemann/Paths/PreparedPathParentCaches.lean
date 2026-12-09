@@ -1,6 +1,5 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain
 import Purelib.Riemann.Integration.PreparedDyadicRefinements
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
@@ -661,18 +660,24 @@ end RequestRows
 
 end ParentCaches
 
+set_option genInjectivity false in
 /-- The entire supplied covered-block chain with its actual parent caches and original paid primitive-sum request.
 
-This exact Sigma view retains existing owners and request types. Every local
+This exact nominal view retains existing owners and request types. Every local
 patch, indexed primitive, ordered child block, numerical integral and aggregate
 budget belongs to the same original parent bank; no success premise is added.
 -/
-@[expose] def PrimitiveRequest {start finish : Canonical} {source : Owner (curve.polynomial.eval start)}
+structure PrimitiveRequest {start finish : Canonical} {source : Owner (curve.polynomial.eval start)}
     {target : Owner (curve.polynomial.eval finish)} (blocks : Blocks curve.polynomial start source finish target)
-    (differential : Differential genus) (sheet : Fin 2) (accuracy : Fraction.Rational) : Type 2 :=
-  Σ retained : {retained : Blocks curve.polynomial start source finish target // retained = blocks},
-  Σ caches : ParentCaches differential sheet retained.val,
-    PrimitiveSumRequest caches.parents genus accuracy
+    (differential : Differential genus) (sheet : Fin 2) (accuracy : Fraction.Rational) : Type 2 where
+  /-- The retained covered-block chain. -/
+  retained : Blocks curve.polynomial start source finish target
+  /-- The retained block chain equals the supplied original block chain. -/
+  retained_eq : retained = blocks
+  /-- The parent caches built for the retained block chain. -/
+  caches : ParentCaches differential sheet retained
+  /-- The original paid primitive-sum request on those cached parents. -/
+  sumRequest : PrimitiveSumRequest caches.parents genus accuracy
 
 /-- Acquire the original finite primitive request from internally derived coverage and properness of these same Blocks.
 
@@ -686,7 +691,7 @@ cells. The original request computes all local refinement and error budgets.
     PrimitiveRequest blocks differential sheet accuracy :=
   let caches := ParentCaches.build differential sheet blocks
   let request := PrimitiveSumRequest.acquire caches.covered caches.proper accuracy positive
-  ⟨⟨blocks, rfl⟩, caches, request⟩
+  ⟨blocks, rfl, caches, request⟩
 
 namespace PrimitiveRequest
 
@@ -704,10 +709,11 @@ whole original aggregate remains the runtime owner of its cached scalar;
 this proof does not assemble a per-block aggregate or reevaluate its data.
 -/
 theorem primitiveSum_eq_rows (request : PrimitiveRequest blocks differential sheet accuracy) :
-    request.2.2.primitiveSum = gaussianSum
-      (ParentCaches.mapRequests (fun _ _ row => gaussianSum row.increments) request.2.1 request.2.2.requests) :=
-  (request.2.2.primitiveSum_eq.trans (congrArg gaussianSum request.2.2.increments_eq)).trans
-    (ParentCaches.mapRequests_increments request.2.1 request.2.2.requests).symm
+    request.sumRequest.primitiveSum = gaussianSum
+      (ParentCaches.mapRequests (fun _ _ row => gaussianSum row.increments)
+        request.caches request.sumRequest.requests) :=
+  (request.sumRequest.primitiveSum_eq.trans (congrArg gaussianSum request.sumRequest.increments_eq)).trans
+    (ParentCaches.mapRequests_increments request.caches request.sumRequest.requests).symm
 
 /-- The retained global integral cache equals the ordered integrals of those same stored child-block rows.
 
@@ -716,13 +722,14 @@ uses their retained readbacks and the original polynomial path append law,
 including empty rows and stationary handoffs.
 -/
 theorem integralSample_eq_rows (request : PrimitiveRequest blocks differential sheet accuracy) :
-    request.2.2.integralSample = gaussianSum
+    request.sumRequest.integralSample = gaussianSum
       (ParentCaches.mapRequests (fun _ _ row =>
-        (PathModel.mk (row.blocks.children.map CenteredEdge.model)).integralSample) request.2.1 request.2.2.requests) :=
-  (request.2.2.integralSample_eq.trans
+        (PathModel.mk (row.blocks.children.map CenteredEdge.model)).integralSample)
+          request.caches request.sumRequest.requests) :=
+  (request.sumRequest.integralSample_eq.trans
     (congrArg (fun childBlocks => (PathModel.mk (childBlocks.children.map CenteredEdge.model)).integralSample)
-      request.2.2.blocks_eq)).trans
-        (ParentCaches.mapRequests_integralSample request.2.1 request.2.2.requests).symm
+      request.sumRequest.blocks_eq)).trans
+        (ParentCaches.mapRequests_integralSample request.caches request.sumRequest.requests).symm
 
 end PrimitiveRequest
 

@@ -126,6 +126,47 @@ early return after running the action. A return inside the action ends only that
 action; check the relevant early-return modes, saved artifacts and generator
 markers.
 
+## Compact record design
+
+Keep `structure` definitions and `inductive` constructors small (≤ 8 fields for
+new structures with a zero-exception hard kernel cap of ≤ 10, ≤ 15 header
+binders, ≤ 3 `*_original` witnesses, and ≤ 3 uncached `(x, x_eq)` pairs per
+`structure`; ≤ 15 binders per `inductive` constructor; ≤ 12 total flattened
+fields on `extends`; enforced by `purelib.source.structure-limits` and
+`BuiltinLint`—see
+[structure limits](linting.md#structure-and-declaration-size-limits)):
+
+- **Carry provenance by parent reference and `Purelib.Data.Cached`.** Store
+  `parent : Parent` (or `source : Source`) and read `parent.x` directly rather
+  than copying parent fields alongside `x_original : x = parent.x` equality
+  witnesses. For independent newly computed caches whose reuse must be proved
+  downstream, use `Purelib.Data.Cached spec` (`value : α`, `eq : value = spec`)
+  instead of doubling every field into `x` + `x_eq`. Avoid chaining several
+  dependent `Cached` fields in one `structure` (where later `Cached` specs
+  depend on earlier fields' `.value`), since `noConfusion` elaboration expands
+  dependent `Type` chains; for multi-stage caches, store plain non-dependent
+  sub-records plus one companion `Prop` `*Laws` bundle and expose `@[expose]`
+  `Cached` accessors if needed.
+- **Separate executable data (`Type`) from `Prop` invariant/certificate
+  bundles.** Put the compact executable payload in one `structure` (or a small
+  tree of domain-grouped sub-records—e.g. geometry, weights, window, errors)
+  and place `Prop` laws/certificates in a separate companion `structure` (or
+  grouped `Prop` sub-records). Keeping `Type` data separate from large law
+  bundles keeps executable reduction fast and record types compact.
+- **Prefer composition over `extends`, and nominal `structure`s over anonymous
+  tuples or wide `inductive` constructors.** Hold an explicit field `base : Parent`
+  instead of flattening parent fields with `extends`; reserve single-parent
+  `extends` (≤ 8 own fields) for narrow algebraic hierarchies. Replace nested
+  `Sigma`/`PSigma` and ≥ 4-way `Prod` (`×`) type aliases with nominal
+  `structure`s, decompose flat SoA records into AoS per-cell/per-edge
+  sub-records or `Fin k`-indexed families, bundle wide `inductive` constructor
+  arguments into compact payload `structure`s (keeping recursive children
+  directly on the constructor), and bundle repeated `variable`/declaration
+  parameter telescopes into compact context `structure`s. Use named field
+  projections (never `.1`, `.2`, ...) on named `structure`s (enforced by
+  `linter.style.numericStructProj`). Put `set_option genInjectivity false in` on
+  new `structure`s where default constructor injectivity is not needed.
+
 ## Constructive proof techniques
 
 Use the authoritative axiom audit to check retained dependencies, including

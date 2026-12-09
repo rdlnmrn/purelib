@@ -11,7 +11,7 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
-public import Purelib.Riemann.Branches.PreparedPolynomialSheetPropagation
+import Purelib.Riemann.Branches.PreparedPolynomialSheetPropagation
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Normalization.RectangularInverseModels

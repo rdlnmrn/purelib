@@ -129,7 +129,6 @@ theorem integralSample_zero {request : Request cache floor target} (cells : Cell
     (upperLeft_inside sheet) (lowerLeft_inside sheet)
   .cons lower (.cons right (.cons upper (.cons left (.nil _))))
 
-
 end Cells
 
 /-- The original count-weighted sum of the four retained geometric squared displacements. -/
@@ -213,6 +212,25 @@ theorem program_model {floors : Nat → Nat} {targets : Nat → Rational} {sourc
   rfl
 
 set_option genInjectivity false in
+/-- Retained pair of refinement programs (for basis coordinates `0` and `1`) sharing one stage cache. -/
+structure ChannelPair {floors : Nat → Nat} {targets : Nat → Rational} {sources : Sources cache floors targets}
+    (cells : StageCells sources)
+    (sourceZero : Nat → Coefficients)
+    (projectionZero : (index : Nat) → Cells.Projection (sources index) (quarterRadius 1 index) (sourceZero index))
+    (sourceOne : Nat → Coefficients)
+    (projectionOne : (index : Nat) → Cells.Projection (sources index) (quarterRadius 1 index) (sourceOne index)) where
+  /-- The retained program for basis coordinate `0`. -/
+  zero : RefinementProgram
+  /-- The coordinate-`0` program consumes the shared stage cache and coordinate-`0` projection. -/
+  zero_eq : zero = program cells sourceZero projectionZero
+  /-- The retained program for basis coordinate `1`. -/
+  one : RefinementProgram
+  /-- The coordinate-`1` program consumes the shared stage cache and coordinate-`1` projection. -/
+  one_eq : one = program cells sourceOne projectionOne
+
+constructive_injectivity ChannelPair
+
+set_option genInjectivity false in
 /-- Six retained refinement programs consuming the same original four-side caches at every source stage.
 
 The actual common source requests remain indexed. Each program's defining
@@ -221,36 +239,18 @@ stage cache; both labelled sheets use their original lifted cycle. -/
 structure Programs {floors : Nat → Nat} {targets : Nat → Rational} (sources : Sources cache floors targets) where
   /-- The actual shared side caches of every retained original source request. -/
   cells : StageCells sources
-  /-- The original first value-channel program. -/
-  valueZero : RefinementProgram
-  /-- The program consumes the actual original first value coefficients. -/
-  valueZero_eq : valueZero = program cells (fun index => (sources index).models.valueZero)
-    (fun _ {_ _} models => models.valueZero)
-  /-- The original second value-channel program. -/
-  valueOne : RefinementProgram
-  /-- This program consumes the same original side caches and second value coefficients. -/
-  valueOne_eq : valueOne = program cells (fun index => (sources index).models.valueOne)
-    (fun _ {_ _} models => models.valueOne)
-  /-- The original first first-derivative-channel program. -/
-  firstZero : RefinementProgram
-  /-- The program consumes the actual original first derivative coefficients. -/
-  firstZero_eq : firstZero = program cells (fun index => (sources index).models.firstZero)
-    (fun _ {_ _} models => models.firstZero)
-  /-- The original second first-derivative-channel program. -/
-  firstOne : RefinementProgram
-  /-- The program consumes the retained weighted first derivative coefficients. -/
-  firstOne_eq : firstOne = program cells (fun index => (sources index).models.firstOne)
-    (fun _ {_ _} models => models.firstOne)
-  /-- The original first second-derivative-channel program. -/
-  secondZero : RefinementProgram
-  /-- The program consumes the actual original first second derivative coefficients. -/
-  secondZero_eq : secondZero = program cells (fun index => (sources index).models.secondZero)
-    (fun _ {_ _} models => models.secondZero)
-  /-- The original second second-derivative-channel program. -/
-  secondOne : RefinementProgram
-  /-- The program consumes the retained weighted second derivative coefficients. -/
-  secondOne_eq : secondOne = program cells (fun index => (sources index).models.secondOne)
-    (fun _ {_ _} models => models.secondOne)
+  /-- The retained pair of value-channel refinement programs. -/
+  valueChannels : ChannelPair cells
+    (fun index => (sources index).models.valueZero.value) (fun _ {_ _} models => models.valueZero)
+    (fun index => (sources index).models.valueOne.value) (fun _ {_ _} models => models.valueOne)
+  /-- The retained pair of first-derivative-channel refinement programs. -/
+  firstChannels : ChannelPair cells
+    (fun index => (sources index).models.firstZero.value) (fun _ {_ _} models => models.firstZero)
+    (fun index => (sources index).models.firstOne.value) (fun _ {_ _} models => models.firstOne)
+  /-- The retained pair of second-derivative-channel refinement programs. -/
+  secondChannels : ChannelPair cells
+    (fun index => (sources index).models.secondZero.value) (fun _ {_ _} models => models.secondZero)
+    (fun index => (sources index).models.secondOne.value) (fun _ {_ _} models => models.secondOne)
 
 constructive_injectivity Programs
 
@@ -260,19 +260,19 @@ variable {floors : Nat → Nat} {targets : Nat → Rational} {sources : Sources 
 
 /-- Construct all six actual programs from the same retained original side caches. -/
 def build (cells : StageCells sources) : Programs sources :=
-  let valueZero := program cells (fun index => (sources index).models.valueZero)
+  let valueZero := program cells (fun index => (sources index).models.valueZero.value)
     (fun _ {_ _} models => models.valueZero)
-  let valueOne := program cells (fun index => (sources index).models.valueOne)
+  let valueOne := program cells (fun index => (sources index).models.valueOne.value)
     (fun _ {_ _} models => models.valueOne)
-  let firstZero := program cells (fun index => (sources index).models.firstZero)
+  let firstZero := program cells (fun index => (sources index).models.firstZero.value)
     (fun _ {_ _} models => models.firstZero)
-  let firstOne := program cells (fun index => (sources index).models.firstOne)
+  let firstOne := program cells (fun index => (sources index).models.firstOne.value)
     (fun _ {_ _} models => models.firstOne)
-  let secondZero := program cells (fun index => (sources index).models.secondZero)
+  let secondZero := program cells (fun index => (sources index).models.secondZero.value)
     (fun _ {_ _} models => models.secondZero)
-  let secondOne := program cells (fun index => (sources index).models.secondOne)
+  let secondOne := program cells (fun index => (sources index).models.secondOne.value)
     (fun _ {_ _} models => models.secondOne)
-  ⟨cells, valueZero, rfl, valueOne, rfl, firstZero, rfl, firstOne, rfl, secondZero, rfl, secondOne, rfl⟩
+  ⟨cells, ⟨valueZero, rfl, valueOne, rfl⟩, ⟨firstZero, rfl, firstOne, rfl⟩, ⟨secondZero, rfl, secondOne, rfl⟩⟩
 
 /-- The constructor retains the exact supplied original stage caches. -/
 theorem build_cells (cells : StageCells sources) : (build cells).cells = cells := by
@@ -281,32 +281,36 @@ theorem build_cells (cells : StageCells sources) : (build cells).cells = cells :
 
 /-- Select an original retained value-channel program at the displayed basis coordinate. -/
 @[expose] def value (programs : Programs sources) (coordinate : Fin 2) : RefinementProgram :=
-  if coordinate = 0 then programs.valueZero else programs.valueOne
+  if coordinate = 0 then programs.valueChannels.zero else programs.valueChannels.one
 
 /-- Select an original retained first-derivative-channel program at that basis coordinate. -/
 @[expose] def first (programs : Programs sources) (coordinate : Fin 2) : RefinementProgram :=
-  if coordinate = 0 then programs.firstZero else programs.firstOne
+  if coordinate = 0 then programs.firstChannels.zero else programs.firstChannels.one
 
 /-- Select an original retained second-derivative-channel program at that basis coordinate. -/
 @[expose] def second (programs : Programs sources) (coordinate : Fin 2) : RefinementProgram :=
-  if coordinate = 0 then programs.secondZero else programs.secondOne
+  if coordinate = 0 then programs.secondChannels.zero else programs.secondChannels.one
 
 /-- Every retained original value-channel model follows the actual four-edge lifted cycle. -/
 theorem value_follows (programs : Programs sources) (coordinate : Fin 2) (index : Nat) :
     LiftedPath.FollowedBy ((programs.value coordinate).model index).cells (loop sheet).path := by
   by_cases zero : coordinate = 0
-  · rewrite (config := {transparency := .default}) [value, ite_eq_left zero, programs.valueZero_eq, program_model]
+  · rewrite (config := {transparency := .default})
+      [value, ite_eq_left zero, programs.valueChannels.zero_eq, program_model]
     exact (programs.cells index).follows (fun {_ _} models => models.valueZero)
-  · rewrite (config := {transparency := .default}) [value, ite_eq_right zero, programs.valueOne_eq, program_model]
+  · rewrite (config := {transparency := .default})
+      [value, ite_eq_right zero, programs.valueChannels.one_eq, program_model]
     exact (programs.cells index).follows (fun {_ _} models => models.valueOne)
 
 /-- Every retained first-derivative model follows that same original nonempty lifted cycle. -/
 theorem first_follows (programs : Programs sources) (coordinate : Fin 2) (index : Nat) :
     LiftedPath.FollowedBy ((programs.first coordinate).model index).cells (loop sheet).path := by
   by_cases zero : coordinate = 0
-  · rewrite (config := {transparency := .default}) [first, ite_eq_left zero, programs.firstZero_eq, program_model]
+  · rewrite (config := {transparency := .default})
+      [first, ite_eq_left zero, programs.firstChannels.zero_eq, program_model]
     exact (programs.cells index).follows (fun {_ _} models => models.firstZero)
-  · rewrite (config := {transparency := .default}) [first, ite_eq_right zero, programs.firstOne_eq, program_model]
+  · rewrite (config := {transparency := .default})
+      [first, ite_eq_right zero, programs.firstChannels.one_eq, program_model]
     exact (programs.cells index).follows (fun {_ _} models => models.firstOne)
 
 /-- Every retained second-derivative model follows the same original nonempty lifted cycle. -/
@@ -314,28 +318,32 @@ theorem second_follows (programs : Programs sources) (coordinate : Fin 2) (index
     LiftedPath.FollowedBy ((programs.second coordinate).model index).cells (loop sheet).path := by
   by_cases zero : coordinate = 0
   · rewrite (config := {transparency := .default})
-      [second, ite_eq_left zero, programs.secondZero_eq, program_model]
+      [second, ite_eq_left zero, programs.secondChannels.zero_eq, program_model]
     exact (programs.cells index).follows (fun {_ _} models => models.secondZero)
   · rewrite (config := {transparency := .default})
-      [second, ite_eq_right zero, programs.secondOne_eq, program_model]
+      [second, ite_eq_right zero, programs.secondChannels.one_eq, program_model]
     exact (programs.cells index).follows (fun {_ _} models => models.secondOne)
 
 /-- Every original value-channel sample is zero by the source polynomial antiderivative telescope. -/
 theorem value_integralSample_zero (programs : Programs sources) (coordinate : Fin 2) (index : Nat) :
     ((programs.value coordinate).model index).integralSample = 0 := by
   by_cases zero : coordinate = 0
-  · rewrite (config := {transparency := .default}) [value, ite_eq_left zero, programs.valueZero_eq, program_model]
+  · rewrite (config := {transparency := .default})
+      [value, ite_eq_left zero, programs.valueChannels.zero_eq, program_model]
     exact (programs.cells index).integralSample_zero (fun {_ _} models => models.valueZero)
-  · rewrite (config := {transparency := .default}) [value, ite_eq_right zero, programs.valueOne_eq, program_model]
+  · rewrite (config := {transparency := .default})
+      [value, ite_eq_right zero, programs.valueChannels.one_eq, program_model]
     exact (programs.cells index).integralSample_zero (fun {_ _} models => models.valueOne)
 
 /-- Every original first-derivative sample is zero by the same source-owned telescope. -/
 theorem first_integralSample_zero (programs : Programs sources) (coordinate : Fin 2) (index : Nat) :
     ((programs.first coordinate).model index).integralSample = 0 := by
   by_cases zero : coordinate = 0
-  · rewrite (config := {transparency := .default}) [first, ite_eq_left zero, programs.firstZero_eq, program_model]
+  · rewrite (config := {transparency := .default})
+      [first, ite_eq_left zero, programs.firstChannels.zero_eq, program_model]
     exact (programs.cells index).integralSample_zero (fun {_ _} models => models.firstZero)
-  · rewrite (config := {transparency := .default}) [first, ite_eq_right zero, programs.firstOne_eq, program_model]
+  · rewrite (config := {transparency := .default})
+      [first, ite_eq_right zero, programs.firstChannels.one_eq, program_model]
     exact (programs.cells index).integralSample_zero (fun {_ _} models => models.firstOne)
 
 /-- Every original second-derivative sample is zero by the original finite antiderivative telescope. -/
@@ -343,10 +351,10 @@ theorem second_integralSample_zero (programs : Programs sources) (coordinate : F
     ((programs.second coordinate).model index).integralSample = 0 := by
   by_cases zero : coordinate = 0
   · rewrite (config := {transparency := .default})
-      [second, ite_eq_left zero, programs.secondZero_eq, program_model]
+      [second, ite_eq_left zero, programs.secondChannels.zero_eq, program_model]
     exact (programs.cells index).integralSample_zero (fun {_ _} models => models.secondZero)
   · rewrite (config := {transparency := .default})
-      [second, ite_eq_right zero, programs.secondOne_eq, program_model]
+      [second, ite_eq_right zero, programs.secondChannels.one_eq, program_model]
     exact (programs.cells index).integralSample_zero (fun {_ _} models => models.secondOne)
 
 end Programs

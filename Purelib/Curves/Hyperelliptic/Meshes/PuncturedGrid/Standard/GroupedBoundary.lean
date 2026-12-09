@@ -135,7 +135,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 program strictly within the paid target. -/
 theorem a_boundary_error_of_routes
     (readings : BoundaryReadings.StandardBoundaryReadings row differential minimum target domains extraPoints)
-    (same : readings.a.value = readings.aRoutes.sum)
+    (same : readings.aSide.mesh.readings.value = readings.aSide.routing.routes.sum)
     (stage : Nat) (later : readings.original.comparison.stage ≤ stage) :
     Basic.normSq (Sum.Basic.gaussianSum
       (row.pair.aFaces.geometry.values fun _ route => route.sourceEdge.increment readings.triangles.values) -
@@ -168,7 +168,7 @@ theorem a_boundary_error_ofPeriod
 program strictly within the paid target. -/
 theorem b_boundary_error_of_routes
     (readings : BoundaryReadings.StandardBoundaryReadings row differential minimum target domains extraPoints)
-    (same : readings.b.value = readings.bRoutes.sum)
+    (same : readings.bSide.mesh.readings.value = readings.bSide.routing.routes.sum)
     (stage : Nat) (later : readings.original.comparison.stage ≤ stage) :
     Basic.normSq (Sum.Basic.gaussianSum
       (row.pair.bFaces.geometry.values fun _ route => route.sourceEdge.increment readings.triangles.values) -

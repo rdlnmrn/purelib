@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Rational.Box.Dimensions
-public import Purelib.Integration.Energy.AffineTriangle
+public import Purelib.Geometry.Triangles.SignedArea
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
@@ -15,7 +15,7 @@ open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Geometry.Rational (Box)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-- The difference of two points in a closed rational interval is bounded by its width. -/
 private theorem interval_difference (lo hi x y : Rational)

@@ -44,6 +44,22 @@ variable {parameter increment : Canonical} {frame : Paths.Frame parameter} {basi
     (admitted : Norm.Basic.normSq increment ≤ range.shiftedBound)
     (strip : Norm.Basic.normSq increment ≤ range.stripBound) (width : AccuracyRequest)
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation
+open Purelib.Data.Rat
+
+attribute [local irreducible]
+  Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Fraction.square
+  CoherentRoot.StateCache.Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+  Fraction.mul Fraction.add Fraction.sub
+
+set_option genInjectivity false in
 /-- Actual endpoint Steps, shifted acquisition, trace and comparisons with their once-built geometric and root chains.
 
 The source preparation and its exact old allocation remain nominal inputs.
@@ -51,19 +67,33 @@ All root Owners are the original retained occurrences. The new two chains
 consume that same actual acquisition and comparison cache, preserving
 complete factory equations without locally preparing any shifted sources.
 -/
-@[expose] def Linked :=
-  (first : Variation.Point.Step source.firstSample increment) ×
-  (_last : Variation.Point.Step source.lastSample increment) ×
-  (shifted : ShiftedAcquisition (covered := covered) range target admitted first width) ×
-  (actual : { path : OwnerPath (Fibre.frameCurve target).polynomial (startPoint parent).coordinate first.owner
-    (finishPoint parent).coordinate shifted.acquired.traced.finishOwner //
-    path = shifted.acquired.traced.trace.get }) ×
-  (comparison : RootComparison shifted strip actual.val actual.property) ×
-  (_geometry : { value : CenteredPathChain shifted.parents.covered.parents
-    (start := startPoint parent) (finish := finishPoint parent) // value = shifted.parents.covered.chain }) ×
-  { roots : RootChain shifted.parents.covered.parents (ownerRootName first.owner.parameterNonzero first.owner)
-    (ownerRootName shifted.acquired.traced.finishOwner.parameterNonzero shifted.acquired.traced.finishOwner) //
-    roots = shifted.parents.rootChain comparison.paths.rootViews }
+structure Linked where
+  /-- The same independently retained source-endpoint parameter Step. -/
+  first : Variation.Point.Step source.firstSample increment
+  /-- The same independently retained finish-endpoint parameter Step. -/
+  last : Variation.Point.Step source.lastSample increment
+  /-- The same original full shifted acquisition, including its actual centers and covering patches. -/
+  shifted : ShiftedAcquisition (covered := covered) range target admitted first width
+  /-- The actual already materialized trace and its original complete factory identity. -/
+  actual :
+    { path : OwnerPath (Fibre.frameCurve target).polynomial (startPoint parent).coordinate first.owner
+        (finishPoint parent).coordinate shifted.acquired.traced.finishOwner //
+      path = shifted.acquired.traced.trace.get }
+  /-- The same retained original strip/reference/root comparison cache. -/
+  comparison : RootComparison shifted strip actual.val actual.property
+  /-- The once-retained geometric chain on the exact original covered centered list. -/
+  geometry : CenteredPathChain shifted.parents.covered.parents
+    (start := startPoint parent) (finish := finishPoint parent)
+  /-- The whole cached geometric chain uses the identical actual acquired subdivision and covered centers. -/
+  geometry_eq : geometry = shifted.parents.covered.chain
+  /-- The once-retained cache-aware open root chain of those identical actual parents. -/
+  roots : RootChain shifted.parents.covered.parents
+    (ownerRootName first.owner.parameterNonzero first.owner)
+    (ownerRootName shifted.acquired.traced.finishOwner.parameterNonzero shifted.acquired.traced.finishOwner)
+  /-- The complete cached root chain consumes this SAME actual comparison cache and Parents centers. -/
+  roots_eq : roots = shifted.parents.rootChain comparison.paths.rootViews
+
+end
 
 namespace Linked
 
@@ -79,46 +109,9 @@ def ofRetained (first : Variation.Point.Step source.firstSample increment)
     (comparison : RootComparison shifted strip actual actual_eq) : Linked source range target admitted strip width :=
   let geometry := shifted.parents.covered.chain
   let roots := shifted.parents.rootChain comparison.paths.rootViews
-  ⟨first, last, shifted, ⟨actual, actual_eq⟩, comparison, ⟨geometry, rfl⟩, ⟨roots, rfl⟩⟩
+  ⟨first, last, shifted, ⟨actual, actual_eq⟩, comparison, geometry, rfl, roots, rfl⟩
 
 variable (linked : Linked source range target admitted strip width)
-
-/-- Read the same independently retained source-endpoint parameter Step. -/
-@[expose] def first : Variation.Point.Step source.firstSample increment := linked.1
-
-/-- Read the same independently retained finish-endpoint parameter Step. -/
-@[expose] def last : Variation.Point.Step source.lastSample increment := linked.2.1
-
-/-- Read the same original full shifted acquisition, including its actual centers and covering patches. -/
-@[expose] def shifted : ShiftedAcquisition (covered := covered) range target admitted linked.first width :=
-  linked.2.2.1
-
-/-- Read the actual already materialized trace and its original complete factory identity. -/
-@[expose] def actual :
-    { path : OwnerPath (Fibre.frameCurve target).polynomial (startPoint parent).coordinate linked.first.owner
-        (finishPoint parent).coordinate linked.shifted.acquired.traced.finishOwner //
-      path = linked.shifted.acquired.traced.trace.get } := linked.2.2.2.1
-
-/-- Read the same retained original strip/reference/root comparison cache. -/
-@[expose] def comparison : RootComparison linked.shifted strip linked.actual.val linked.actual.property :=
-  linked.2.2.2.2.1
-
-/-- Read the once-retained geometric chain on the exact original covered centered list. -/
-@[expose] def geometry : CenteredPathChain linked.shifted.parents.covered.parents
-    (start := startPoint parent) (finish := finishPoint parent) := linked.2.2.2.2.2.1.val
-
-/-- The whole cached geometric chain uses the identical actual acquired subdivision and covered centers. -/
-theorem geometry_eq : linked.geometry = linked.shifted.parents.covered.chain := linked.2.2.2.2.2.1.property
-
-/-- Read the once-retained cache-aware open root chain of those identical actual parents. -/
-@[expose] def roots : RootChain linked.shifted.parents.covered.parents
-    (ownerRootName linked.first.owner.parameterNonzero linked.first.owner)
-    (ownerRootName linked.shifted.acquired.traced.finishOwner.parameterNonzero
-      linked.shifted.acquired.traced.finishOwner) := linked.2.2.2.2.2.2.val
-
-/-- The complete cached root chain consumes this SAME actual comparison cache and Parents centers. -/
-theorem roots_eq : linked.roots = linked.shifted.parents.rootChain linked.comparison.paths.rootViews :=
-  linked.2.2.2.2.2.2.property
 
 /-- The SAME actual covered acquisition has at least one original centered parent, even for zero displacement. -/
 theorem parents_ne_nil : linked.shifted.parents.covered.parents ≠ [] := by

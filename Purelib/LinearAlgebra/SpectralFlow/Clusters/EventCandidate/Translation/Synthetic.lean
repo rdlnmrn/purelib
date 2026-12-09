@@ -1,7 +1,7 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventCandidate.Translation
-public import Purelib.Polynomial.Dense.Division.Synthetic
+import Purelib.Polynomial.Dense.Division.Synthetic
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Approximation.Gaussian.Division.Prepared.Factor
@@ -20,6 +20,7 @@ import Purelib.Data.Gaussian.Natural
 import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Tactic.QuotientFreeOmega
+import Purelib.Data.List.Append
 
 /-! Synthetic division of the retained coherent coefficient readings. -/
 

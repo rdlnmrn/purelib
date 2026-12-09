@@ -328,6 +328,22 @@ theorem evalPolyRing_id {K : Type*} [CommRing K] (p : DensePolynomial K) (x : K)
   change (p.coeffs.map (fun t => t)).foldl (fun acc c => acc * x + c) 0 = _
   rw [hMapId]
 
+/-- Evaluating at an embedded scalar preserves the original polynomial value. -/
+theorem evalPolyRing_at_scalar {K L : Type*} [CommRing K] [CommRing L]
+    (embedding : RingMap K L) (polynomial : DensePolynomial K) (x : K) :
+    evalPolyRing embedding polynomial (embedding.toFun x) = embedding.toFun (polynomial.eval x) := by
+  have mapped := evalPolyRing_comp embedding (RingMap.id K) polynomial x
+  rw [evalPolyRing_id] at mapped
+  exact mapped.symm
+
+/-- A scalar is a root after an injective coefficient embedding exactly when it was a root before embedding. -/
+theorem evalPolyRing_at_scalar_zero_iff {K L : Type*} [CommRing K] [CommRing L]
+    (embedding : RingMap K L) (injective : Function.Injective embedding.toFun) (polynomial : DensePolynomial K)
+    (x : K) : evalPolyRing embedding polynomial (embedding.toFun x) = 0 ↔ polynomial.eval x = 0 := by
+  rw [evalPolyRing_at_scalar]
+  exact ⟨fun zero => injective (zero.trans embedding.map_zero.symm),
+    fun zero => (congrArg embedding.toFun zero).trans embedding.map_zero⟩
+
 theorem evalPolyRing_eval_congr {K W : Type*} [ExplicitField K] [DecidableEq K] [CommRing W]
     (hK : CharZeroField K) (φ : RingMap K W) {p q : DensePolynomial K} (x : W)
     (hEq : ∀ t : K, p.eval t = q.eval t) :

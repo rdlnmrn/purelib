@@ -1,4 +1,5 @@
 module
+
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Curves.Plane.Conic.Basic
 import Purelib.Geometry.Plane.Point.Basic
@@ -7,30 +8,20 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
 
+/-! Coefficient scaling and quotient-free coefficient-scale witnesses for plane conics. -/
+
 open Purelib
-
 open Purelib.Curves.Plane
-
 open Purelib.Geometry
 
-section
-@[expose] public section
-
-/-!
-# Divine Proportions, Exercises 15.8 and 15.9
-
-This module constructs a parabola's axis from its focus and directrix, proves
-that equation preservation characterizes that axis up to the project's
-quotient-free line equivalence, and constructs the unique vertex as the
-midpoint of the focus and its altitude foot on the directrix.
--/
+public section
 
 namespace Purelib.Curves.Plane.Conic
 
 variable {K : Type*} [Purelib.Algebra.Field.ExplicitField K]
 
 /-- Multiply every displayed conic coefficient by one explicit nonzero scale. -/
-def scaleConic (scale : K) (scaleNonzero : scale ≠ 0)
+@[expose] def scaleConic (scale : K) (scaleNonzero : scale ≠ 0)
     (conic : Conic K) : Conic K where
   d := scale * conic.d
   e := scale * conic.e
@@ -54,20 +45,10 @@ theorem scaleConic_evaluate (scale : K) (scaleNonzero : scale ≠ 0)
   unfold Conic.scaleConic Conic.evaluate
   ring1
 
-end Purelib.Curves.Plane.Conic
-
-end
-
-section
-@[expose] public section
-
-namespace Purelib.Curves.Plane.Conic.Scale
-
-variable {K : Type*} [Purelib.Algebra.Field.ExplicitField K]
+namespace Scale
 
 /-- An explicit quotient-free witness that two displayed conic coefficient records represent the same six-proportion. -/
-structure CoefficientScale (source target : Conic K) (scale : K) :
-  Prop where
+structure CoefficientScale (source target : Conic K) (scale : K) : Prop where
   /-- The source x-squared coefficient equals the specified scale times its target coefficient. -/ d : source.d = scale
     * target.d
   /-- The source mixed coefficient equals the specified scale times its target coefficient. -/ e : source.e = scale *
@@ -90,6 +71,8 @@ theorem CoefficientScale.evaluate
   rw [scaled.d, scaled.e, scaled.f, scaled.a, scaled.b, scaled.c]
   ring1
 
-end Purelib.Curves.Plane.Conic.Scale
+end Scale
+
+end Purelib.Curves.Plane.Conic
 
 end

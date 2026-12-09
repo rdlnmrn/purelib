@@ -2,6 +2,7 @@ module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Affine.Segment
 import Purelib.Geometry.Rational.Polygon.Chain
+public import Purelib.Geometry.Rational.Polygon.Chain.Edges
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Path.Segment
 public import Purelib.Polynomial.Winding.Edge.Product
@@ -47,6 +48,18 @@ public inductive ChainProductFormula (p q : CoefficientPolynomial) :
         start (finish - start) 0 1)
       (tail : Product.ChainProductFormula p q finish remaining) :
       Product.ChainProductFormula p q start (finish :: remaining)
+
+/-- Construct the ordered product telescope from formulas on every original directed edge. -/
+public theorem ChainProductFormula.ofEdges (p q : CoefficientPolynomial) (start : Gaussian.Basic.Canonical)
+    (vertices : List Gaussian.Basic.Canonical)
+    (formulas : ∀ edge, edge ∈ Polygon.Chain.edges start vertices →
+      Edge.Product.LineProductFormula p q edge.1 (edge.2 - edge.1) 0 1) :
+    ChainProductFormula p q start vertices := by
+  induction vertices generalizing start with
+  | nil => exact .nil start
+  | cons next remaining ih =>
+      exact .cons (formulas (start, next) (List.Mem.head _))
+        (ih next (fun edge member => formulas edge (List.Mem.tail _ member)))
 
 /-- Append edge product certificates along two consecutive polygonal chains.
 

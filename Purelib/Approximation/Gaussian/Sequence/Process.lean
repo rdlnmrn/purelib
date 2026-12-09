@@ -44,18 +44,20 @@ def toProcess (approximation :
   Possible := approximation.Possible
   witness index := ⟨approximation.sample index,
     approximation.sample_possible index⟩
-  possible_inside := by
-    intro index value possible
-    exact approximation.possible_inside possible
   refine := approximation.refineIndex
-  refine_persists := by
-    intro current target positive value possible
-    exact approximation.possible_persists
-      (approximation.refineIndex_ge current target positive) possible
-  accurate := approximation.refineIndex_accurate
   centerBound := approximation.centerBound
-  centerBound_nonneg := approximation.centerBound_nonneg
-  center_bounded := approximation.sample_bounded
+  laws := by
+    exact
+      { possible_inside := by
+          intro index value possible
+          exact approximation.possible_inside possible
+        refine_persists := by
+          intro current target positive value possible
+          exact approximation.possible_persists
+            (approximation.refineIndex_ge current target positive) possible
+        accurate := approximation.refineIndex_accurate
+        centerBound_nonneg := approximation.centerBound_nonneg
+        center_bounded := approximation.sample_bounded }
 
 /-- The original finite sequence index has executable equality as a process state. -/
 instance stateDecidableEq (approximation : ApproximationData) : DecidableEq approximation.toProcess.State := by

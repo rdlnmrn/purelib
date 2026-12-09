@@ -28,7 +28,6 @@ import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Filling.Source
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Expression.Source.Path
 import Purelib.Approximation.Gaussian.Coherent.Additive
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement.Source
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint.Observation
@@ -55,16 +54,13 @@ public import Purelib.Geometry.Plane.Metric.Curvature.Values
 import Purelib.Geometry.Plane.Metric.Euclidean
 import Purelib.Geometry.Plane.Metric.Field.Pullback
 public import Purelib.Geometry.Plane.Metric.Field
-import Purelib.Geometry.Plane.Metric.Gram
 public import Purelib.Geometry.Plane.Point.Basic
 public import Purelib.Geometry.Plane.Point.RationalMap
 import Purelib.Polynomial.Multivariate.Sparse
 public import Purelib.RationalFunctions.Multivariate.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
 import Purelib.Geometry.Rational.Box.Polynomial.Integral
-import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Polynomial.Multivariate.Evaluation
 import Purelib.Geometry.Rational.Box.Polynomial.Rational.Source
 import Purelib.Approximation.Gaussian.Name.Coherent

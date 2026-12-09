@@ -1,25 +1,29 @@
 module
 
+public import Purelib.Data.Rat.Fraction
+public import Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Signed
+public import Purelib.Geometry.Plane.Point.Basic
+public import Purelib.RationalFunctions.Curve.Basic
 import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Sources.Cover
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Triangle
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Geometry.Space.Sphere.Stereographic.Curvature
 import Purelib.Geometry.Plane.Metric.Connection.Scaled
-import Purelib.Geometry.Plane.Metric.Connection.Transport.Step
+public import Purelib.Geometry.Plane.Metric.Connection.Transport.Step
 import Purelib.RationalFunctions.Curve.Turning.Map
 import Purelib.Geometry.Rational.Plane.Turn.Path.Cut
 import Purelib.Algebra.Quadratic.Pair.Scale
 import Purelib.Data.Sign.Pair.Cut
 import Purelib.Topology.Chain.PathBoundary
-import Purelib.RationalFunctions.Multivariate.Basic
+public import Purelib.RationalFunctions.Multivariate.Basic
 
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Boundaries
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Basic
 import Purelib.Geometry.Plane.Point.RationalMap.Composition
 import Purelib.RationalFunctions.Multivariate.Composition.Realization
 import Purelib.Geometry.Plane.Point.RationalMap
-import Purelib.Geometry.Plane.RationalForm.Curve
+public import Purelib.Geometry.Plane.RationalForm.Curve
 import Purelib.Integration.Program.Gaussian.Scale
 import Purelib.RationalFunctions.Curve.Substitution
 import Purelib.Geometry.Rational.Box.Polynomial.Rational.Source
@@ -31,7 +35,7 @@ import Purelib.Algebra.Quadratic.Pair.Norm
 import Purelib.Polynomial.Clearance.Pair.Basic
 import Purelib.Geometry.Plane.Metric.Connection.Scaled.FrameChange.Curve
 import Purelib.Geometry.Plane.Metric.Field
-import Purelib.RationalFunctions.Curve.Turning
+public import Purelib.RationalFunctions.Curve.Turning
 import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Path.Trace
 import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Frame.Denominator
 import Purelib.Integration.Program.Gaussian.Combination
@@ -57,13 +61,13 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Gaussian.Field
 import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Frame
-import Purelib.Data.Gaussian.Basic
+public import Purelib.Data.Gaussian.Basic
 import Purelib.Integration.Program.Gaussian.Admission
 import Purelib.RationalFunctions.Curve.Scale
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
 import Purelib.Approximation.Gaussian.Coherent.Additive
-import Purelib.RationalFunctions.Curve.Differential
-import Purelib.Geometry.Plane.Quadrant
+public import Purelib.RationalFunctions.Curve.Differential
+public import Purelib.Geometry.Plane.Quadrant
 import Purelib.Data.Rat.Fraction.Arithmetic
 
 import Purelib.Geometry.Rational.Plane.Turn.Path.Cover
@@ -73,14 +77,14 @@ import Purelib.Geometry.Plane.Point.RationalMap.Curve
 import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Polynomial.Multivariate.Evaluation
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Geometry.Space.Sphere.Stereographic
+public import Purelib.Geometry.Space.Sphere.Stereographic
 import Purelib.Geometry.Plane.Metric.Field.DeterminantFactor.Frame
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Geometry.Space.Sphere.Stereographic.Transition
 import Purelib.Integration.Program.Gaussian.Arithmetic
 
-public import Purelib.Examples.Geometry.Sphere.Reference.Seams.CutMaps
+import Purelib.Examples.Geometry.Sphere.Reference.Seams.CutMaps
 
 /-!
 # Reference Curved Curvature Boundary on the original stereographic sphere
@@ -136,7 +140,8 @@ private abbrev GaugeChord (quarter : Quadrant) :=
   (prepared : Prepared (SideSources.reversedChords quarter) 0 1) ×
     { trace : FrameChange.Trace change prepared //
       prepared.differential = SideSources.reversedDifferentials.get quarter ∧
-        trace.outputCurve = trace.horizontal.curve ∧ trace.coordinateComposition.isSome = true }
+        trace.output.outputCurve = trace.output.horizontal.curve ∧
+        trace.coordinate.coordinateComposition.isSome = true }
 
 /-- Adopt a complete original path cache before constructing its missing preparation or trace.
 
@@ -192,14 +197,14 @@ The same original frame trace then supplies its signed angular coefficient
 on the whole original unit interval. No scanner count is an input.
 -/
 private theorem gauge_chord_admitted (quarter : Quadrant) (path : GaugeChord quarter) :
-    gaugeProgram.Admits (path.2.val.outputPrepared.turningCoefficient 1) := by
+    gaugeProgram.Admits (path.2.val.output.outputPrepared.turningCoefficient 1) := by
   apply (gauge_admitted quarter).congr
   intro time _ _
   have domains := gauge_chord_domains quarter path time
   have phase := path.2.val.signed_coefficient_eq_of_coordinates time 1 (gauge_chord_defined quarter time)
     domains.1 domains.2.ne'
   change (1 : Canonical) * RationalForm.coefficient change.forms (SideSources.reversedChords quarter)
-    path.1.differential time = (1 : Canonical) * path.2.val.outputPrepared.turningCoefficient 1 time at phase
+    path.1.differential time = (1 : Canonical) * path.2.val.output.outputPrepared.turningCoefficient 1 time at phase
   rewrite [Basic.one_mul, Basic.one_mul] at phase
   have source := congrArg
     (fun data => RationalForm.coefficient change.forms (SideSources.reversedChords quarter) data time)
@@ -208,7 +213,7 @@ private theorem gauge_chord_admitted (quarter : Quadrant) (path : GaugeChord qua
 
 /-- The genuine original overlap frame excludes a zero value on the same retained gauge path. -/
 private theorem gauge_chord_nonzero (quarter : Quadrant) (path : GaugeChord quarter) (time : Rational) :
-    path.2.val.outputPrepared.position 1 time ≠ 0 := by
+    path.2.val.output.outputPrepared.position 1 time ≠ 0 := by
   have overlap : Transition.Overlap (path.1.chartPoint time) := reversed_overlap quarter time
   let retained := Transition.differential (path.1.chartPoint time) overlap
   let target := Field.Differential.ofPoint metricPartials retained.image (metric_admitted retained.image)
@@ -232,14 +237,14 @@ all times on the genuine overlap. This is a geometric readback of the
 original Trace, not a replacement polynomial or scanner owner.
 -/
 private theorem gauge_chord_position (quarter : Quadrant) (path : GaugeChord quarter) (time : Rational) :
-    path.2.val.outputPrepared.position 1 time =
+    path.2.val.output.outputPrepared.position 1 time =
       let point := path.1.chartPoint time
       Pair.scale (density.eval (Point.environment point))
         (⟨point.y * point.y - point.x * point.x, 2 * point.x * point.y⟩ :
           Pair Rational 1) := by
   let point := path.1.chartPoint time
   have overlap : Transition.Overlap point := reversed_overlap quarter time
-  have actual : path.2.val.outputPrepared.position 1 time =
+  have actual : path.2.val.output.outputPrepared.position 1 time =
       (⟨(change.coordinates.eval point).x, (change.coordinates.eval point).y⟩ : Pair Rational 1) :=
     path.2.val.position time (gauge_chord_defined quarter time) (gauge_chord_domains quarter path time).1
   exact actual.trans (gauge_coordinates point overlap)
@@ -281,7 +286,7 @@ private theorem gauge_chord_radius (quarter : Quadrant) (path : GaugeChord quart
 
 /-- The actual retained gauge-position norm has its original density and squared-radius factors. -/
 private theorem gauge_chord_norm (quarter : Quadrant) (path : GaugeChord quarter) (time : Rational) :
-    (path.2.val.outputPrepared.position 1 time).norm =
+    (path.2.val.output.outputPrepared.position 1 time).norm =
       density.eval (Point.environment (path.1.chartPoint time)) ^ 2 *
         radiusSquared.eval (Point.environment (path.1.chartPoint time)) ^ 2 := by
   rewrite [gauge_chord_position, radiusSquared_eval]
@@ -317,7 +322,7 @@ private theorem gauge_chord_density (quarter : Quadrant) (path : GaugeChord quar
 /-- The original positive density and independently certified chord radius give the actual gauge norm floor. -/
 private theorem gauge_chord_norm_lower (quarter : Quadrant) (path : GaugeChord quarter) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
-    (1 / 4 : Rational) ≤ (path.2.val.outputPrepared.position 1 time).norm := by
+    (1 / 4 : Rational) ≤ (path.2.val.output.outputPrepared.position 1 time).norm := by
   have radius := gauge_chord_radius quarter path time lower upper
   have densityFloor := gauge_chord_density quarter path time lower upper
   have first := Arithmetic.pow_le_pow_direct (by decide : (0 : Rational) ≤ 1) densityFloor 2
@@ -384,24 +389,24 @@ its constructor or replacing its curve owner.
 private theorem gauge_chord_image_denominator (quarter : Quadrant) (path : GaugeChord quarter)
     (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
     (((1 / 2 : Rational) ^ 20) * ((1 / 2 : Rational) ^ 18)) ^ 2 ≤
-      (path.2.val.outputCurve.denominatorAt time).normSq := by
+      (path.2.val.output.outputCurve.denominatorAt time).normSq := by
   rewrite [path.2.property.2.1]
   let trace := path.2.val
   let input : Point Rational := ⟨time, 0⟩
   have original := gauge_chord_defined quarter time
   have sourceLower : ∀ axis, (1 : Rational) ≤
-      (Point.environment trace.source axis).denominator.eval (Point.environment input) := by
+      (Point.environment trace.coordinate.source axis).denominator.eval (Point.environment input) := by
     intro axis
-    rewrite [trace.source_eq, path.1.rationalMap_denominator]
+    rewrite [trace.coordinate.source_eq, path.1.rationalMap_denominator]
     change (1 : Rational) ≤ ((SideSources.reversedChords quarter).denominatorAt time).normSq
     rewrite [gauge_chord_denominator]
     decide
   have reading (polynomial : Sparse Rational 2) :
-      polynomial.eval (fun axis => (Point.environment trace.source axis).eval (Point.environment input)) =
+      polynomial.eval (fun axis => (Point.environment trace.coordinate.source axis).eval (Point.environment input)) =
         polynomial.eval (Point.environment (path.1.chartPoint time)) := by
     have pointwise := polynomial.eval_congr
-      (fun axis => (Point.environment trace.source axis).eval (Point.environment input))
-      (Point.environment (trace.source.eval input)) (by
+      (fun axis => (Point.environment trace.coordinate.source axis).eval (Point.environment input))
+      (Point.environment (trace.coordinate.source.eval input)) (by
         intro axis
         have cases : ∀ value : Fin 2, value = 0 ∨ value = 1 := by decide
         rcases cases axis with rfl | rfl <;> rfl)
@@ -409,29 +414,29 @@ private theorem gauge_chord_image_denominator (quarter : Quadrant) (path : Gauge
       (trace.source_eval time original))
   have floors := gauge_chord_coordinate_floors quarter path time lower upper
   have first : (1 / 2 : Rational) ^ 20 ≤ change.coordinates.x.denominator.eval
-      (fun axis => (Point.environment trace.source axis).eval (Point.environment input)) :=
+      (fun axis => (Point.environment trace.coordinate.source axis).eval (Point.environment input)) :=
     floors.1.trans_eq (reading change.coordinates.x.denominator).symm
   have last : (1 / 2 : Rational) ^ 18 ≤ change.coordinates.y.denominator.eval
-      (fun axis => (Point.environment trace.source axis).eval (Point.environment input)) :=
+      (fun axis => (Point.environment trace.coordinate.source axis).eval (Point.environment input)) :=
     floors.2.trans_eq (reading change.coordinates.y.denominator).symm
   have firstPositive := Arithmetic.pow_pos_direct (by decide : (0 : Rational) < 1 / 2) 20
   have lastPositive := Arithmetic.pow_pos_direct (by decide : (0 : Rational) < 1 / 2) 18
-  let composition := trace.coordinateComposition.get path.2.property.2.2
+  let composition := trace.coordinate.coordinateComposition.get path.2.property.2.2
   have firstBound := composition.first.denominator_lower (Point.environment input) sourceLower
     (firstPositive.le.trans first)
   have lastBound := composition.second.denominator_lower (Point.environment input) sourceLower
     (lastPositive.le.trans last)
-  exact trace.horizontal.denominator_lower time ((1 / 2 : Rational) ^ 20) ((1 / 2 : Rational) ^ 18)
+  exact trace.output.horizontal.denominator_lower time ((1 / 2 : Rational) ^ 20) ((1 / 2 : Rational) ^ 18)
     firstPositive.le lastPositive.le (first.trans firstBound) (last.trans lastBound)
 
 /-- The same original complex gauge curve has the retained frame-position norm floor. -/
 private theorem gauge_chord_point_lower (quarter : Quadrant) (path : GaugeChord quarter)
     (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    (1 / 4 : Rational) ≤ (path.2.val.outputCurve.point time).normSq := by
+    (1 / 4 : Rational) ≤ (path.2.val.output.outputCurve.point time).normSq := by
   have original := gauge_chord_norm_lower quarter path time lower upper
   change (1 / 4 : Rational) ≤
-    (path.2.val.outputCurve.point time).re * (path.2.val.outputCurve.point time).re +
-      1 * (path.2.val.outputCurve.point time).im * (path.2.val.outputCurve.point time).im at original
+    (path.2.val.output.outputCurve.point time).re * (path.2.val.output.outputCurve.point time).re +
+      1 * (path.2.val.output.outputCurve.point time).im * (path.2.val.output.outputCurve.point time).im at original
   rewrite [Fraction.Field.one_mul] at original
   exact original
 
@@ -447,9 +452,9 @@ private theorem gaugeChordDenominatorFloor_positive : 0 < gaugeChordDenominatorF
 
 /-- The independently prepared gauge edge has the original proper unit span. -/
 private theorem gauge_chord_proper (quarter : Quadrant) (path : GaugeChord quarter) :
-    path.2.val.outputPrepared.edge.start < path.2.val.outputPrepared.edge.stop :=
-  path.2.val.outputPrepared.edge_start.trans_lt
-    ((by decide : (0 : Rational) < 1).trans_eq path.2.val.outputPrepared.edge_stop.symm)
+    path.2.val.output.outputPrepared.edge.start < path.2.val.output.outputPrepared.edge.stop :=
+  path.2.val.output.outputPrepared.edge_start.trans_lt
+    ((by decide : (0 : Rational) < 1).trans_eq path.2.val.output.outputPrepared.edge_stop.symm)
 
 /-- The same original gauge edge receives actual uniform curve-domain, denominator and position clearance.
 
@@ -458,19 +463,19 @@ edge endpoints transport the true unit-time domain. The certificate keeps
 the full unreduced coefficient tables and no proposed winding or count.
 -/
 private def gaugeChordClearance (quarter : Quadrant) (path : GaugeChord quarter)
-    (proper : path.2.val.outputPrepared.edge.start < path.2.val.outputPrepared.edge.stop) :
-    Clearance.Pair.Basic.Certificate path.2.val.outputPrepared.edge.realPart
-      path.2.val.outputPrepared.edge.imagPart
-        ⟨path.2.val.outputPrepared.edge.start, path.2.val.outputPrepared.edge.stop, proper.le⟩ :=
-  path.2.val.outputPrepared.clearance
-    ⟨path.2.val.outputPrepared.edge.start, path.2.val.outputPrepared.edge.stop, proper.le⟩
+    (proper : path.2.val.output.outputPrepared.edge.start < path.2.val.output.outputPrepared.edge.stop) :
+    Clearance.Pair.Basic.Certificate path.2.val.output.outputPrepared.edge.realPart
+      path.2.val.output.outputPrepared.edge.imagPart
+        ⟨path.2.val.output.outputPrepared.edge.start, path.2.val.output.outputPrepared.edge.stop, proper.le⟩ :=
+  path.2.val.output.outputPrepared.clearance
+    ⟨path.2.val.output.outputPrepared.edge.start, path.2.val.output.outputPrepared.edge.stop, proper.le⟩
     gaugeChordDenominatorFloor (1 / 4) gaugeChordDenominatorFloor_positive (by decide)
     (fun time _ => path.2.val.defined time (gauge_chord_defined quarter time)
       (gauge_chord_domains quarter path time).1)
     (fun time inside => gauge_chord_image_denominator quarter path time
-      (path.2.val.outputPrepared.edge_start ▸ inside.1) (path.2.val.outputPrepared.edge_stop ▸ inside.2))
+      (path.2.val.output.outputPrepared.edge_start ▸ inside.1) (path.2.val.output.outputPrepared.edge_stop ▸ inside.2))
     (fun time inside => gauge_chord_point_lower quarter path time
-      (path.2.val.outputPrepared.edge_start ▸ inside.1) (path.2.val.outputPrepared.edge_stop ▸ inside.2))
+      (path.2.val.output.outputPrepared.edge_start ▸ inside.1) (path.2.val.output.outputPrepared.edge_stop ▸ inside.2))
 
 /-- Adopt the same independent scan before any missing clearance or event-resolution construction.
 
@@ -479,18 +484,18 @@ original full coefficient tables and genuine uniform clearance. No source
 programme, observation, desired count or period is queried.
 -/
 private def prepareGaugeChordScan (quarter : Quadrant) (path : GaugeChord quarter)
-    (cached : Option (Comparison path.2.val.outputPrepared.edge (1 : Rational)) := none) :
-    Comparison path.2.val.outputPrepared.edge (1 : Rational) :=
+    (cached : Option (Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) := none) :
+    Comparison path.2.val.output.outputPrepared.edge (1 : Rational) :=
   match cached with
   | some saved => saved
   | none =>
     let proper := gauge_chord_proper quarter path
     let clearance := gaugeChordClearance quarter path proper
-    Comparison.scan path.2.val.outputPrepared.edge (by decide) proper clearance
+    Comparison.scan path.2.val.output.outputPrepared.edge (by decide) proper clearance
 
 /-- A supplied complete independent comparison is returned without rescanning or replaying its cache. -/
 private theorem prepareGaugeChordScan_some (quarter : Quadrant) (path : GaugeChord quarter)
-    (saved : Comparison path.2.val.outputPrepared.edge (1 : Rational)) :
+    (saved : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) :
     prepareGaugeChordScan quarter path (some saved) = saved := by rfl
 
 /-- The complete missing scan factory retains the same actual edge, proper span and original clearance. -/
@@ -498,7 +503,7 @@ private theorem prepareGaugeChordScan_none (quarter : Quadrant) (path : GaugeCho
     prepareGaugeChordScan quarter path none =
       let proper := gauge_chord_proper quarter path
       let clearance := gaugeChordClearance quarter path proper
-      Comparison.scan path.2.val.outputPrepared.edge (by decide) proper clearance := by rfl
+      Comparison.scan path.2.val.output.outputPrepared.edge (by decide) proper clearance := by rfl
 
 /-- The first original descending manifold chord reads its two actual source coordinates at every time. -/
 private theorem gauge_chord_zero_source (path : GaugeChord 0) (time : Rational) :
@@ -511,7 +516,7 @@ private theorem gauge_chord_zero_source (path : GaugeChord 0) (time : Rational) 
 
 /-- The actual first gauge position has its positive original density times the genuine quadratic phase. -/
 private theorem gauge_chord_zero_position (path : GaugeChord 0) (time : Rational) :
-    path.2.val.outputPrepared.position 1 time =
+    path.2.val.output.outputPrepared.position 1 time =
       Pair.scale (density.eval (Point.environment (path.1.chartPoint time)))
         (⟨1 - 2 * time, 2 * time * (1 - time)⟩ : Pair Rational 1) := by
   have phase := congrArg (fun point : Point Rational =>
@@ -528,30 +533,30 @@ private theorem gauge_chord_zero_position (path : GaugeChord 0) (time : Rational
 
 /-- The actual clearing and original density multiply to the same time-dependent positive gauge scale. -/
 private abbrev gaugeChordScale (path : GaugeChord 0) (time : Rational) : Rational :=
-  (path.2.val.outputCurve.denominatorAt time).normSq *
+  (path.2.val.output.outputCurve.denominatorAt time).normSq *
     density.eval (Point.environment (path.1.chartPoint time))
 
 /-- The same actual quotient domain and positive density make the retained gauge scale positive. -/
 private theorem gaugeChordScale_positive (path : GaugeChord 0) (time : Rational) :
     0 < gaugeChordScale path time :=
-  Arithmetic.mul_pos_direct (path.2.val.outputPrepared.scale_positive time
+  Arithmetic.mul_pos_direct (path.2.val.output.outputPrepared.scale_positive time
     (path.2.val.defined time (gauge_chord_defined 0 time) (gauge_chord_domains 0 path time).1))
     (density_positive (path.1.chartPoint time))
 
 /-- The first independent polynomial owner reads the same original quadratic phase with its genuine positive scale. -/
 private theorem gauge_chord_zero_value (path : GaugeChord 0) (time : Rational) :
-    Turn.Path.value path.2.val.outputPrepared.edge 1 time =
+    Turn.Path.value path.2.val.output.outputPrepared.edge 1 time =
       Pair.scale (gaugeChordScale path time) (⟨1 - 2 * time, 2 * time * (1 - time)⟩ : Pair Rational 1) := by
-  have original := path.2.val.outputPrepared.value_eq 1 time
+  have original := path.2.val.output.outputPrepared.value_eq 1 time
     (path.2.val.defined time (gauge_chord_defined 0 time) (gauge_chord_domains 0 path time).1)
   rewrite [gauge_chord_zero_position] at original
   exact original.trans (Pair.scale_scale _ _ _)
 
 /-- The same actual cleared imaginary table stays nonnegative on its original complete unit interval. -/
 private theorem gauge_chord_zero_imaginary (path : GaugeChord 0) (time : Rational)
-    (lower : 0 ≤ time) (upper : time ≤ 1) : 0 ≤ path.2.val.outputPrepared.edge.imagPart.eval time := by
+    (lower : 0 ≤ time) (upper : time ≤ 1) : 0 ≤ path.2.val.output.outputPrepared.edge.imagPart.eval time := by
   have original := congrArg Pair.im (gauge_chord_zero_value path time)
-  change path.2.val.outputPrepared.edge.imagPart.eval time =
+  change path.2.val.output.outputPrepared.edge.imagPart.eval time =
     gaugeChordScale path time * (2 * time * (1 - time)) at original
   exact (Arithmetic.mul_nonneg_direct (gaugeChordScale_positive path time).le
     (Arithmetic.mul_nonneg_direct
@@ -560,38 +565,38 @@ private theorem gauge_chord_zero_imaginary (path : GaugeChord 0) (time : Rationa
 
 /-- The original independent first gauge scan begins at its true retained East phase. -/
 private theorem gauge_chord_zero_initial (path : GaugeChord 0)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) :
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) :
     scan.traversal.initial.direction = Turn.Direction.one := by
   apply scan.traversal.initial.direction_eq_of_scale (gaugeChordScale path 0)
     (gaugeChordScale_positive path 0) Turn.Direction.one
-  have endpoint := scan.start_eq.trans path.2.val.outputPrepared.edge_start
+  have endpoint := scan.start_eq.trans path.2.val.output.outputPrepared.edge_start
   have phase : (⟨1 - 2 * (0 : Rational), 2 * 0 * (1 - 0)⟩ : Pair Rational 1) =
       (Turn.Direction.one : Turn.Direction 1).value := by decide
-  exact (congrArg (fun time : Rational => Turn.Path.value path.2.val.outputPrepared.edge 1 time) endpoint).trans
+  exact (congrArg (fun time : Rational => Turn.Path.value path.2.val.output.outputPrepared.edge 1 time) endpoint).trans
     ((gauge_chord_zero_value path 0).trans (congrArg (Pair.scale (gaugeChordScale path 0)) phase))
 
 /-- The same first gauge scan terminates at the actual opposite phase, with its original density factor retained. -/
 private theorem gauge_chord_zero_terminal (path : GaugeChord 0)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) :
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) :
     scan.traversal.terminal.direction = Turn.Direction.one.opposite := by
   apply scan.traversal.terminal.direction_eq_of_scale (gaugeChordScale path 1)
     (gaugeChordScale_positive path 1) Turn.Direction.one.opposite
-  have endpoint := scan.stop_eq.trans path.2.val.outputPrepared.edge_stop
+  have endpoint := scan.stop_eq.trans path.2.val.output.outputPrepared.edge_stop
   have phase : (⟨1 - 2 * (1 : Rational), 2 * 1 * (1 - 1)⟩ : Pair Rational 1) =
       (Turn.Direction.one : Turn.Direction 1).opposite.value := by decide
-  exact (congrArg (fun time : Rational => Turn.Path.value path.2.val.outputPrepared.edge 1 time) endpoint).trans
+  exact (congrArg (fun time : Rational => Turn.Path.value path.2.val.output.outputPrepared.edge 1 time) endpoint).trans
     ((gauge_chord_zero_value path 1).trans (congrArg (Pair.scale (gaugeChordScale path 1)) phase))
 
 /-- The genuine upper-half-plane geometry determines zero cuts in the same independently retained first gauge scan. -/
 private theorem gauge_chord_zero_crossings (path : GaugeChord 0)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) :
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) :
     scan.traversal.crossings = 0 := by
   apply scan.traversal.crossings_eq.trans
   apply scan.traversal.cover.crossings_of_imaginary_nonnegative
   intro time inside
   exact gauge_chord_zero_imaginary path time
-    ((scan.start_eq.trans path.2.val.outputPrepared.edge_start) ▸ inside.1)
-    ((scan.stop_eq.trans path.2.val.outputPrepared.edge_stop) ▸ inside.2)
+    ((scan.start_eq.trans path.2.val.output.outputPrepared.edge_start) ▸ inside.1)
+    ((scan.stop_eq.trans path.2.val.output.outputPrepared.edge_stop) ▸ inside.2)
 
 /-- Remove only the one-entry ordered integer-fold zeros, keeping raw and phase values scalar. -/
 private theorem gauge_raw_scalar (raw first last count : Int)
@@ -600,8 +605,8 @@ private theorem gauge_raw_scalar (raw first last count : Int)
 
 /-- The same original open gauge raw index retains both actual endpoint phases and its independently scanned count. -/
 private theorem gauge_chord_zero_raw_open (path : GaugeChord 0)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) :
-    path.2.val.outputPrepared.edge.doubledWinding =
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) :
+    path.2.val.output.outputPrepared.edge.doubledWinding =
       Cut.quarterPhase (Sign.ofCoordinate scan.traversal.terminal.direction.value.re)
         (Sign.ofCoordinate scan.traversal.terminal.direction.value.im) -
       Cut.quarterPhase (Sign.ofCoordinate scan.traversal.initial.direction.value.re)
@@ -611,14 +616,14 @@ private theorem gauge_chord_zero_raw_open (path : GaugeChord 0)
       scan.traversal.initial.direction scan.traversal.terminal.direction :=
     PathEndpoints.cons (.nil _)
   have original := Comparison.sum_raw_of_path (fun _ : Unit => scan) [()] incidence
-  change (0 : Int) + path.2.val.outputPrepared.edge.doubledWinding = _ - _ +
+  change (0 : Int) + path.2.val.output.outputPrepared.edge.doubledWinding = _ - _ +
     4 * (0 + scan.traversal.crossings) at original
   exact gauge_raw_scalar _ _ _ _ original
 
 /-- Genuine East-to-opposite endpoint phases and upper-half-plane geometry give raw index two on the same gauge edge. -/
 private theorem gauge_chord_zero_raw (path : GaugeChord 0)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) :
-    path.2.val.outputPrepared.edge.doubledWinding = 2 := by
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) :
+    path.2.val.output.outputPrepared.edge.doubledWinding = 2 := by
   have endpointValue :
       Cut.quarterPhase (Sign.ofCoordinate scan.traversal.terminal.direction.value.re)
         (Sign.ofCoordinate scan.traversal.terminal.direction.value.im) -
@@ -631,7 +636,7 @@ private theorem gauge_chord_zero_raw (path : GaugeChord 0)
 
 /-- The same open gauge displacement retains its actual endpoint branch carry instead of a closure assumption. -/
 private theorem gauge_chord_zero_winding (path : GaugeChord 0)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) :
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) :
     scan.traversal.turn.winding +
       Turn.Direction.branchCarry (Turn.Direction.one : Turn.Direction 1) Turn.Direction.one.opposite = 0 := by
   have original := scan.crossings_eq_winding_add_cut
@@ -640,7 +645,7 @@ private theorem gauge_chord_zero_winding (path : GaugeChord 0)
 
 /-- The first original gauge path and its independent scan share the same retained edge. -/
 private abbrev GaugeStart := (path : GaugeChord 0) ×
-  Comparison path.2.val.outputPrepared.edge (1 : Rational)
+  Comparison path.2.val.output.outputPrepared.edge (1 : Rational)
 
 /-- Adopt the original first path and scan, or construct each missing cache once. -/
 private def prepareGaugeStart (cached : Option GaugeStart := none) : GaugeStart :=
@@ -789,7 +794,7 @@ Only afterward is the integer transported to the same independent scan's
 proved zero cut count; the path is not replaced by a constant path.
 -/
 private def gauge_chord_zero_reading (path : GaugeChord 0)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational))
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational))
     (prefixView : GeometricApproximation)
     (prefixOriginal : prefixView = gaugeWestAnchor.initial.program.geometric) :
     Endpoint.Reading gaugeObservation.output Links.anchor.fold.1
@@ -870,8 +875,8 @@ private theorem firstGaugeReading_original (start : GaugeStart) : (firstGaugeRea
 
 /-- The actual retained first path has its old source programme admission and independently computed raw index two. -/
 private theorem firstGauge_meaning (start : GaugeStart) :
-    gaugeProgram.Admits ((start.1).2.val.outputPrepared.turningCoefficient 1) ∧
-      (start.2).traversal.crossings = 0 ∧ (start.1).2.val.outputPrepared.edge.doubledWinding = 2 :=
+    gaugeProgram.Admits ((start.1).2.val.output.outputPrepared.turningCoefficient 1) ∧
+      (start.2).traversal.crossings = 0 ∧ (start.1).2.val.output.outputPrepared.edge.doubledWinding = 2 :=
   ⟨gauge_chord_admitted 0 (start.1), gauge_chord_zero_crossings (start.1) (start.2),
     gauge_chord_zero_raw (start.1) (start.2)⟩
 
@@ -939,21 +944,21 @@ private theorem gauge_rotated_phase (quarter : Quadrant) (time : Rational) :
 
 /-- The same retained quotient denominator and sphere density define its actual positive scalar clearing. -/
 private abbrev quarterGaugeScale {quarter : Quadrant} (path : GaugeChord quarter) (time : Rational) : Rational :=
-  (path.2.val.outputCurve.denominatorAt time).normSq *
+  (path.2.val.output.outputCurve.denominatorAt time).normSq *
     density.eval (Point.environment (path.1.chartPoint time))
 
 /-- The original quotient domain and actual sphere density make each same-path clearing strictly positive. -/
 private theorem quarterGaugeScale_positive (quarter : Quadrant) (path : GaugeChord quarter) (time : Rational) :
     0 < quarterGaugeScale path time :=
-  Arithmetic.mul_pos_direct (path.2.val.outputPrepared.scale_positive time
+  Arithmetic.mul_pos_direct (path.2.val.output.outputPrepared.scale_positive time
     (path.2.val.defined time (gauge_chord_defined quarter time) (gauge_chord_domains quarter path time).1))
     (density_positive (path.1.chartPoint time))
 
 /-- Every original gauge edge reads its same true quadrant phase through its own positive clearing. -/
 private theorem gauge_quarter_value (quarter : Quadrant) (path : GaugeChord quarter) (time : Rational) :
-    Turn.Path.value path.2.val.outputPrepared.edge 1 time = Pair.scale (quarterGaugeScale path time)
+    Turn.Path.value path.2.val.output.outputPrepared.edge 1 time = Pair.scale (quarterGaugeScale path time)
       ((FramePath.axis quarter).opposite.value * ⟨1 - 2 * time, 2 * time * (1 - time)⟩) := by
-  have original := path.2.val.outputPrepared.value_eq 1 time
+  have original := path.2.val.output.outputPrepared.value_eq 1 time
     (path.2.val.defined time (gauge_chord_defined quarter time) (gauge_chord_domains quarter path time).1)
   have phase := congrArg (fun point : Point Rational =>
     (⟨point.y * point.y - point.x * point.x, 2 * point.x * point.y⟩ : Pair Rational 1))
@@ -967,7 +972,7 @@ private theorem gauge_quarter_value (quarter : Quadrant) (path : GaugeChord quar
 
 /-- The supplied independent scan begins at the actual opposite of its original retained frame axis. -/
 private theorem gauge_quarter_initial (quarter : Quadrant) (path : GaugeChord quarter)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) :
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) :
     scan.traversal.initial.direction = (FramePath.axis quarter).opposite := by
   apply scan.traversal.initial.direction_eq_of_scale (quarterGaugeScale path 0)
     (quarterGaugeScale_positive quarter path 0) (FramePath.axis quarter).opposite
@@ -976,13 +981,13 @@ private theorem gauge_quarter_initial (quarter : Quadrant) (path : GaugeChord qu
         (FramePath.axis quarter).opposite.value := by
     apply Pair.ext
     all_goals simp only [Pair.mul_re, Pair.mul_im]; ring1
-  exact (congrArg (fun time : Rational => Turn.Path.value path.2.val.outputPrepared.edge 1 time)
-    (scan.start_eq.trans path.2.val.outputPrepared.edge_start)).trans
+  exact (congrArg (fun time : Rational => Turn.Path.value path.2.val.output.outputPrepared.edge 1 time)
+    (scan.start_eq.trans path.2.val.output.outputPrepared.edge_start)).trans
       ((gauge_quarter_value quarter path 0).trans (congrArg (Pair.scale (quarterGaugeScale path 0)) phase))
 
 /-- The same independently retained scan terminates at its genuine original frame axis. -/
 private theorem gauge_quarter_terminal (quarter : Quadrant) (path : GaugeChord quarter)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) :
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) :
     scan.traversal.terminal.direction = FramePath.axis quarter := by
   apply scan.traversal.terminal.direction_eq_of_scale (quarterGaugeScale path 1)
     (quarterGaugeScale_positive quarter path 1) (FramePath.axis quarter)
@@ -993,13 +998,13 @@ private theorem gauge_quarter_terminal (quarter : Quadrant) (path : GaugeChord q
     all_goals
       simp only [Pair.mul_re, Pair.mul_im, Turn.Direction.opposite, Pair.neg_re, Pair.neg_im]
       ring1
-  exact (congrArg (fun time : Rational => Turn.Path.value path.2.val.outputPrepared.edge 1 time)
-    (scan.stop_eq.trans path.2.val.outputPrepared.edge_stop)).trans
+  exact (congrArg (fun time : Rational => Turn.Path.value path.2.val.output.outputPrepared.edge 1 time)
+    (scan.stop_eq.trans path.2.val.output.outputPrepared.edge_stop)).trans
       ((gauge_quarter_value quarter path 1).trans (congrArg (Pair.scale (quarterGaugeScale path 1)) phase))
 
 /-- The two independently retained scans cover the same original proper unit interval. -/
 private theorem gauge_quarter_interval (start : GaugeStart) (quarter : Quadrant) (path : GaugeChord quarter)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) : scan.interval = (start.2).interval := by
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) : scan.interval = (start.2).interval := by
   have equal (left right : Interval.Bounds) (lower : left.lower = right.lower)
       (upper : left.upper = right.upper) : left = right := by
     rcases left with ⟨a, b, before⟩
@@ -1009,10 +1014,10 @@ private theorem gauge_quarter_interval (start : GaugeStart) (quarter : Quadrant)
     cases lower
     cases upper
     rfl
-  exact equal _ _ ((scan.start_eq.trans path.2.val.outputPrepared.edge_start).trans
-    ((start.2).start_eq.trans (start.1).2.val.outputPrepared.edge_start).symm)
-    ((scan.stop_eq.trans path.2.val.outputPrepared.edge_stop).trans
-      ((start.2).stop_eq.trans (start.1).2.val.outputPrepared.edge_stop).symm)
+  exact equal _ _ ((scan.start_eq.trans path.2.val.output.outputPrepared.edge_start).trans
+    ((start.2).start_eq.trans (start.1).2.val.output.outputPrepared.edge_start).symm)
+    ((scan.stop_eq.trans path.2.val.output.outputPrepared.edge_stop).trans
+      ((start.2).stop_eq.trans (start.1).2.val.output.outputPrepared.edge_stop).symm)
 
 /-- The two equal actual endpoint product corrections cancel while both raw readings stay opaque. -/
 private theorem gauge_raw_correction (actual original correction : Int)
@@ -1027,29 +1032,30 @@ actual endpoint branch carries. Neither comparison is identified with the
 other and no target scan or count is supplied as an equality premise.
 -/
 private theorem gauge_quarter_scan (start : GaugeStart) (quarter : Quadrant) (path : GaugeChord quarter)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) :
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) :
     scan.traversal.turn = (start.2).traversal.turn ∧
       scan.traversal.crossings - (start.2).traversal.crossings =
         Turn.Direction.branchCarry scan.traversal.initial.direction scan.traversal.terminal.direction -
           Turn.Direction.branchCarry (start.2).traversal.initial.direction
             (start.2).traversal.terminal.direction ∧
-      path.2.val.outputPrepared.edge.doubledWinding = (start.1).2.val.outputPrepared.edge.doubledWinding := by
+      path.2.val.output.outputPrepared.edge.doubledWinding =
+        (start.1).2.val.output.outputPrepared.edge.doubledWinding := by
   let factor := fun time => quarterGaugeScale path time / gaugeChordScale (start.1) time
   have positive (time : Rational) (_inside : (start.2).interval.Contains time) : 0 < factor time :=
     Field.div_pos_direct (quarterGaugeScale_positive quarter path time)
       (gaugeChordScale_positive (start.1) time)
   have values (time : Rational) (_inside : (start.2).interval.Contains time) :
-      Turn.Path.value path.2.val.outputPrepared.edge 1 time = Pair.scale (factor time)
+      Turn.Path.value path.2.val.output.outputPrepared.edge 1 time = Pair.scale (factor time)
         ((FramePath.axis quarter).opposite.value *
-          Turn.Path.value (start.1).2.val.outputPrepared.edge 1 time) := by
+          Turn.Path.value (start.1).2.val.output.outputPrepared.edge 1 time) := by
     rewrite [gauge_quarter_value, gauge_chord_zero_value, Pair.mul_scale, Pair.scale_scale]
     exact congrArg (fun scalar : Rational => Pair.scale scalar
       ((FramePath.axis quarter).opposite.value * (⟨1 - 2 * time, 2 * time * (1 - time)⟩ : Pair Rational 1)))
         (Fraction.Field.div_mul_cancel_of_ne _ _ (gaugeChordScale_positive (start.1) time).ne').symm
   have proper : (start.2).interval.lower < (start.2).interval.upper := by
-    exact ((start.2).start_eq.trans (start.1).2.val.outputPrepared.edge_start).trans_lt
+    exact ((start.2).start_eq.trans (start.1).2.val.output.outputPrepared.edge_start).trans_lt
       ((by decide : (0 : Rational) < 1).trans_eq
-        ((start.2).stop_eq.trans (start.1).2.val.outputPrepared.edge_stop).symm)
+        ((start.2).stop_eq.trans (start.1).2.val.output.outputPrepared.edge_stop).symm)
   have reading := (start.2).similarity_readings scan ((gauge_quarter_interval start) quarter path scan) proper
     (FramePath.axis quarter).opposite.value (FramePath.axis quarter).opposite.nonzero factor positive values
   have imaginary : (FramePath.axis quarter).opposite.value.im = 0 :=
@@ -1069,7 +1075,7 @@ private theorem gauge_quarter_carry (quarter : Quadrant) :
 
 /-- Each independent gauge scan has its genuine quadrant cut count, with no programme-scale inference. -/
 private theorem gauge_quarter_crossings (start : GaugeStart) (quarter : Quadrant) (path : GaugeChord quarter)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) :
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) :
     scan.traversal.crossings = if quarter.val = 0 ∨ quarter.val = 2 then 0 else 1 := by
   have original := ((gauge_quarter_scan start) quarter path scan).2.1
   rewrite [gauge_quarter_initial, gauge_quarter_terminal, gauge_quarter_carry,
@@ -1083,8 +1089,8 @@ private theorem gauge_quarter_crossings (start : GaugeStart) (quarter : Quadrant
 
 /-- Every original independently scanned quadrant chord has raw index two through its genuine scalar product law. -/
 private theorem gauge_quarter_raw (start : GaugeStart) (quarter : Quadrant) (path : GaugeChord quarter)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) :
-    path.2.val.outputPrepared.edge.doubledWinding = 2 :=
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) :
+    path.2.val.output.outputPrepared.edge.doubledWinding = 2 :=
   ((gauge_quarter_scan start) quarter path scan).2.2.trans (gauge_chord_zero_raw (start.1) (start.2))
 
 open Purelib.Data.Vector (DependentVector)
@@ -1119,7 +1125,7 @@ private theorem prepareGaugeChords_first (start : GaugeStart) :
 
 /-- An independent comparison retains the exact original quadrant and supplied path column. -/
 private abbrev GaugeScanAt (paths : GaugeChords) (quarter : Quadrant) :=
-  Comparison (paths.get quarter).2.val.outputPrepared.edge (1 : Rational)
+  Comparison (paths.get quarter).2.val.output.outputPrepared.edge (1 : Rational)
 
 /-- The independent scan column remains indexed by the same complete original path caches. -/
 private abbrev GaugeScans (paths : GaugeChords) := DependentVector (GaugeScanAt paths)
@@ -1166,7 +1172,7 @@ private theorem gaugeChords_first (start : GaugeStart) : (gaugeChords start).get
 /-- Adopt the original first independent scan at its supplied cached-path index. -/
 private def gaugeFirstScan (start : GaugeStart) (paths : GaugeChords)
     (first : paths.get 0 = start.1) : GaugeScanAt paths 0 :=
-  Eq.mpr (congrArg (fun path : GaugeChord 0 => Comparison path.2.val.outputPrepared.edge (1 : Rational))
+  Eq.mpr (congrArg (fun path : GaugeChord 0 => Comparison path.2.val.output.outputPrepared.edge (1 : Rational))
     first) start.2
 
 /-- Complete the independent scans using the supplied retained path column. -/
@@ -1210,8 +1216,8 @@ or phase equality, and no transported-vector field is identified with this
 frame-correction path.
 -/
 private theorem cap_gauge_position_incidence (quarter : Quadrant) (path : GaugeChord quarter) :
-    (traces.get quarter).outputPrepared.position 1 1 = path.2.val.outputPrepared.position 1 0 ∧
-      path.2.val.outputPrepared.position 1 1 = (traces.get quarter).outputPrepared.position 1 0 := by
+    (traces.get quarter).output.outputPrepared.position 1 1 = path.2.val.output.outputPrepared.position 1 0 ∧
+      path.2.val.output.outputPrepared.position 1 1 = (traces.get quarter).output.outputPrepared.position 1 0 := by
   let coordinate := fun point : Point Rational =>
     (⟨(change.coordinates.eval point).x, (change.coordinates.eval point).y⟩ : Pair Rational 1)
   have source := cap_gauge_source_incidence quarter path
@@ -1233,7 +1239,7 @@ private theorem gauge_axis_next (quarter : Quadrant) :
 
 /-- The two independent original cap scans meet at their true retained frame phase and return to their first phase. -/
 private theorem cap_gauge_scan_incidence (quarter : Quadrant) (path : GaugeChord quarter)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) :
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) :
     (quotientComparisons.get quarter).traversal.terminal.direction = scan.traversal.initial.direction ∧
       scan.traversal.terminal.direction = (quotientComparisons.get quarter).traversal.initial.direction :=
   ⟨(FramePath.quotient_terminal_direction (preparations.get quarter) (traces.get quarter)
@@ -1245,11 +1251,11 @@ private theorem cap_gauge_scan_incidence (quarter : Quadrant) (path : GaugeChord
 
 /-- The actual cap correction keeps its original arc edge followed by the original reversed-chord edge. -/
 private def capGaugeEdge (quarter : Quadrant) (path : GaugeChord quarter) (side : Bool) : PolynomialEdge :=
-  if side then path.2.val.outputPrepared.edge else (traces.get quarter).outputPrepared.edge
+  if side then path.2.val.output.outputPrepared.edge else (traces.get quarter).output.outputPrepared.edge
 
 /-- Read the same two independent comparisons without constructing or replaying either scan. -/
 private def capGaugeComparison (quarter : Quadrant) (path : GaugeChord quarter)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) (side : Bool) :
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) (side : Bool) :
     Comparison (capGaugeEdge quarter path side) 1 :=
   match side with
   | false => quotientComparisons.get quarter
@@ -1257,7 +1263,7 @@ private def capGaugeComparison (quarter : Quadrant) (path : GaugeChord quarter)
 
 /-- The actual ordered two-edge cap correction is a closed path on its original normalized samples. -/
 private theorem cap_gauge_path (quarter : Quadrant) (path : GaugeChord quarter)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) :
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) :
     PathEndpoints (fun side => (capGaugeComparison quarter path scan side).traversal.initial.direction)
       (fun side => (capGaugeComparison quarter path scan side).traversal.terminal.direction)
       [false, true] (quotientComparisons.get quarter).traversal.initial.direction
@@ -1271,7 +1277,7 @@ private theorem cap_gauge_path (quarter : Quadrant) (path : GaugeChord quarter)
 
 /-- The actual cap's two independently scanned signed cut counts cancel in their original order. -/
 private theorem cap_gauge_crossings (start : GaugeStart) (quarter : Quadrant) (path : GaugeChord quarter)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) :
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) :
     ([false, true].map (fun side => (capGaugeComparison quarter path scan side).traversal.crossings)).foldl
       Int.add 0 = 0 := by
   change (0 + (quotientComparisons.get quarter).traversal.crossings) + scan.traversal.crossings = 0
@@ -1290,7 +1296,7 @@ true endpoint incidence cancels them. This is the nonconstant old arc
 followed by the genuine reversed chord, not a constant replacement path.
 -/
 private theorem cap_gauge_raw (start : GaugeStart) (quarter : Quadrant) (path : GaugeChord quarter)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) :
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) :
     ([false, true].map (fun side => (capGaugeEdge quarter path side).doubledWinding)).foldl Int.add 0 = 0 := by
   have original := Comparison.closed_sum_raw (capGaugeComparison quarter path scan) [false, true]
     (cap_gauge_path quarter path scan)
@@ -1488,7 +1494,7 @@ private def gaugeQuarterReadings (start : GaugeStart) : GaugeQuarterReadings :=
 
 /-- The actual chord source Reading is indexed by that same retained independent scan's signed cut count. -/
 private def gauge_quarter_reading (start : GaugeStart) (quarter : Quadrant) (path : GaugeChord quarter)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) (reading : GaugeQuarterReading quarter) :
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) (reading : GaugeQuarterReading quarter) :
     Endpoint.Reading gaugeObservation.output (Realized.Canonical.terminals.get quarter).fold.1
       (Realized.Canonical.initials.get quarter).fold.1 Realized.Canonical.canonicalFolds.1
         scan.traversal.crossings :=
@@ -1523,7 +1529,7 @@ scan. Exact scan counts, actual path incidence and the original endpoint
 arithmetic give zero; no desired source balance is an input.
 -/
 private def cap_gauge_pair_zero (start : GaugeStart) (quarter : Quadrant) (path : GaugeChord quarter)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) (source : GaugeQuarterReading quarter) :
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) (source : GaugeQuarterReading quarter) :
     NamedEquivalent (capGaugePairs quarter).name (CoherentNamed.Coherence.exact 0).name := by
   let pair := capGaugePairs quarter
   have pairOriginal : NamedEquivalent pair.name
@@ -1593,7 +1599,7 @@ private def cap_gauge_output_pair (quarter : Quadrant) :
 
 /-- The genuine old complete cap correction has zero output through its original source Readings and scans. -/
 private def cap_gauge_output_zero (start : GaugeStart) (quarter : Quadrant) (path : GaugeChord quarter)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) (source : GaugeQuarterReading quarter) :
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) (source : GaugeQuarterReading quarter) :
     NamedEquivalent (capGaugeOutputs quarter).name (CoherentNamed.Coherence.exact 0).name :=
   (cap_gauge_output_pair quarter).trans ((cap_gauge_pair_zero start) quarter path scan source)
 
@@ -1646,17 +1652,17 @@ private def prepareCapTargetComparisons (cached : Option GaugeStart := none) :=
 
 /-- Adopt the complete original arc-terminal observation at the same independent chord scan's initial phase. -/
 private def gaugeQuarterInitial (quarter : Quadrant) (path : GaugeChord quarter)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) :=
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) :=
   (Realized.Canonical.terminals.get quarter).cast (cap_gauge_scan_incidence quarter path scan).1
 
 /-- Adopt the complete original arc-initial observation at the same independent chord scan's terminal phase. -/
 private def gaugeQuarterTerminal (quarter : Quadrant) (path : GaugeChord quarter)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) :=
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) :=
   (Realized.Canonical.initials.get quarter).cast (cap_gauge_scan_incidence quarter path scan).2.symm
 
 /-- Both exact scanner-index views preserve their complete original normalized endpoint fold tuples. -/
 private theorem gaugeQuarterAnchors_original (quarter : Quadrant) (path : GaugeChord quarter)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) :
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) :
     (gaugeQuarterInitial quarter path scan).fold = (Realized.Canonical.terminals.get quarter).fold ∧
       (gaugeQuarterTerminal quarter path scan).fold = (Realized.Canonical.initials.get quarter).fold :=
   ⟨Endpoint.Observation.cast_fold (cap_gauge_scan_incidence quarter path scan).1
@@ -1666,7 +1672,7 @@ private theorem gaugeQuarterAnchors_original (quarter : Quadrant) (path : GaugeC
 
 /-- The same complete source Reading adopts both independently scanned endpoint observations by erased transport. -/
 private def gaugeQuarterScanReading (start : GaugeStart) (quarter : Quadrant) (path : GaugeChord quarter)
-    (scan : Comparison path.2.val.outputPrepared.edge (1 : Rational)) (source : GaugeQuarterReading quarter) :
+    (scan : Comparison path.2.val.output.outputPrepared.edge (1 : Rational)) (source : GaugeQuarterReading quarter) :
     Endpoint.Reading gaugeObservation.output (gaugeQuarterInitial quarter path scan).fold.1
       (gaugeQuarterTerminal quarter path scan).fold.1 Realized.Canonical.canonicalFolds.1
         scan.traversal.crossings :=
@@ -1688,7 +1694,7 @@ private theorem gauge_chord_source_meeting (left right : Quadrant) (first : Gaug
 /-- The same retained frame-coordinate map identifies the actual adjacent quotient Gauge positions. -/
 private theorem gauge_chord_position_meeting (left right : Quadrant) (first : GaugeChord left)
     (last : GaugeChord right) (adjacent : Quadrant.next right = left) :
-    first.2.val.outputPrepared.position 1 1 = last.2.val.outputPrepared.position 1 0 := by
+    first.2.val.output.outputPrepared.position 1 1 = last.2.val.output.outputPrepared.position 1 0 := by
   have source := gauge_chord_source_meeting left right first last adjacent
   have beforeDomain := (gauge_chord_domains left first 1).1
   have afterDomain := (gauge_chord_domains right last 0).1
@@ -1700,8 +1706,8 @@ private theorem gauge_chord_position_meeting (left right : Quadrant) (first : Ga
 
 /-- The true original index incidence gives the same independently normalized chord endpoint directions. -/
 private theorem gauge_chord_scan_meeting (left right : Quadrant) (first : GaugeChord left)
-    (last : GaugeChord right) (before : Comparison first.2.val.outputPrepared.edge (1 : Rational))
-    (after : Comparison last.2.val.outputPrepared.edge (1 : Rational))
+    (last : GaugeChord right) (before : Comparison first.2.val.output.outputPrepared.edge (1 : Rational))
+    (after : Comparison last.2.val.output.outputPrepared.edge (1 : Rational))
     (adjacent : Quadrant.next right = left) :
     before.traversal.terminal.direction = after.traversal.initial.direction :=
   (gauge_quarter_terminal left first before).trans
@@ -1710,10 +1716,10 @@ private theorem gauge_chord_scan_meeting (left right : Quadrant) (first : GaugeC
 
 /-- The original four-chord boundary has all actual quotient Gauge endpoint incidences, including closure. -/
 private theorem gauge_chord_word_positions (paths : GaugeChords) :
-    (paths.get 0).2.val.outputPrepared.position 1 1 = (paths.get 3).2.val.outputPrepared.position 1 0 ∧
-      (paths.get 3).2.val.outputPrepared.position 1 1 = (paths.get 2).2.val.outputPrepared.position 1 0 ∧
-      (paths.get 2).2.val.outputPrepared.position 1 1 = (paths.get 1).2.val.outputPrepared.position 1 0 ∧
-      (paths.get 1).2.val.outputPrepared.position 1 1 = (paths.get 0).2.val.outputPrepared.position 1 0 :=
+    (paths.get 0).2.val.output.outputPrepared.position 1 1 = (paths.get 3).2.val.output.outputPrepared.position 1 0 ∧
+      (paths.get 3).2.val.output.outputPrepared.position 1 1 = (paths.get 2).2.val.output.outputPrepared.position 1 0 ∧
+      (paths.get 2).2.val.output.outputPrepared.position 1 1 = (paths.get 1).2.val.output.outputPrepared.position 1 0 ∧
+      (paths.get 1).2.val.output.outputPrepared.position 1 1 = (paths.get 0).2.val.output.outputPrepared.position 1 0 :=
   ⟨gauge_chord_position_meeting 0 3 (paths.get 0) (paths.get 3) (by decide),
     gauge_chord_position_meeting 3 2 (paths.get 3) (paths.get 2) (by decide),
     gauge_chord_position_meeting 2 1 (paths.get 2) (paths.get 1) (by decide),
@@ -1758,7 +1764,7 @@ chord have zero combined count. Neither statement asserts transported-W
 closure or a global curvature/holonomy identity.
 -/
 private theorem gauge_chord_word_raw (start : GaugeStart) (paths : GaugeChords) (scans : GaugeScans paths) :
-    (gaugeChordWord.map (fun quarter => (paths.get quarter).2.val.outputPrepared.edge.doubledWinding)).foldl
+    (gaugeChordWord.map (fun quarter => (paths.get quarter).2.val.output.outputPrepared.edge.doubledWinding)).foldl
       Int.add 0 = 8 := by
   have original := Comparison.closed_sum_raw (fun quarter => scans.get quarter) gaugeChordWord
     (gauge_chord_word_path paths scans)
@@ -1986,11 +1992,19 @@ private theorem capStep_chord_terminal (quarter : Quadrant) (step : CapStep quar
     · exact coordinates.2.trans (by decide)
   exact actual.trans (position.trans closed)
 
+set_option genInjectivity false in
 /-- The two actual original-source steps and one missing chronological image curve retain their genuine caches. -/
-@[expose] public def CapContinuation (quarter : Quadrant) : Type :=
-  (steps : CapStep quarter 1 × CapStep quarter 2) ×
-    (continued : { value : RationalCurve // value = steps.2.2.curve.scale (steps.1.2.curve.point 1) }) ×
-      Differential continued.val
+public structure CapContinuation (quarter : Quadrant) : Type where
+  /-- The retained cap arc step cache. -/
+  arc : CapStep quarter 1
+  /-- The retained descending chord step cache. -/
+  chord : CapStep quarter 2
+  /-- The chronologically continued curve obtained by scaling the descending curve by the arc terminal value. -/
+  continued : RationalCurve
+  /-- The continued curve equals the scaled descending multiplier curve. -/
+  continued_eq : continued = chord.2.curve.scale (arc.2.curve.point 1)
+  /-- The retained formal differential of the continued curve. -/
+  differential : Differential continued
 
 /-- Adopt a whole continuation and supplied steps before constructing the missing scaled curve and jet. -/
 public def prepareCapContinuation (quarter : Quadrant) (cached : Option (CapContinuation quarter) := none)
@@ -2002,7 +2016,7 @@ public def prepareCapContinuation (quarter : Quadrant) (cached : Option (CapCont
     let arc := prepareCapStep quarter 1 arc
     let chord := prepareCapStep quarter 2 chord
     let continued := chord.2.curve.scale (arc.2.curve.point 1)
-    ⟨⟨arc, chord⟩, ⟨continued, rfl⟩, Differential.ofCurve continued⟩
+    ⟨arc, chord, continued, rfl, Differential.ofCurve continued⟩
 
 /-- Whole-cache adoption preserves the original continuation before any per-source callback or factory. -/
 private theorem prepareCapContinuation_some (quarter : Quadrant) (cached : CapContinuation quarter)
@@ -2011,25 +2025,25 @@ private theorem prepareCapContinuation_some (quarter : Quadrant) (cached : CapCo
 
 /-- Chronological continuation uses exactly the retained arc endpoint and the same descending multiplier curve. -/
 public theorem capContinuation_point (quarter : Quadrant) (cached : CapContinuation quarter) (time : Rational) :
-    cached.2.1.val.point time = cached.1.1.2.curve.point 1 * cached.1.2.2.curve.point time := by
-  rewrite [cached.2.1.property]
+    cached.continued.point time = cached.arc.2.curve.point 1 * cached.chord.2.curve.point time := by
+  rewrite [cached.continued_eq]
   exact RationalCurve.scale_point _ _ _
 
 /-- The continuing W field genuinely meets the arc W field at the original cap seam. -/
 public theorem capContinuation_meeting (quarter : Quadrant) (cached : CapContinuation quarter) :
-    cached.2.1.val.point 0 = cached.1.1.2.curve.point 1 := by
+    cached.continued.point 0 = cached.arc.2.curve.point 1 := by
   rewrite [capContinuation_point, capStep_chord_initial, mul_one]
   rfl
 
 /-- The continued finite field retains its true open terminal product, rather than inheriting source-point closure. -/
 public theorem capContinuation_terminal (quarter : Quadrant) (cached : CapContinuation quarter) :
-    cached.2.1.val.point 1 = (⟨4 / 5, 3 / 5⟩ : Canonical) := by
+    cached.continued.point 1 = (⟨4 / 5, 3 / 5⟩ : Canonical) := by
   rewrite [capContinuation_point, capStep_arc_terminal, capStep_chord_terminal]
   apply Canonical.ext <;> decide
 
 /-- The same actual finite field is open even though the original cap source boundary closes. -/
 private theorem capContinuation_open (quarter : Quadrant) (cached : CapContinuation quarter) :
-    cached.2.1.val.point 1 ≠ cached.1.1.2.curve.point 0 := by
+    cached.continued.point 1 ≠ cached.arc.2.curve.point 0 := by
   rewrite [capContinuation_terminal, capStep_arc_initial]
   intro same
   have imaginary := congrArg Canonical.im same
@@ -2109,45 +2123,45 @@ public theorem capStep_defined (quarter : Quadrant) (side : Fin 4) (step : CapSt
 
 /-- The continuing W quotient retains the same descending multiplier domain under its actual constant prefix. -/
 public theorem capContinuation_defined (quarter : Quadrant) (cached : CapContinuation quarter) (time : Rational) :
-    cached.2.1.val.denominatorAt time ≠ 0 := by
-  rewrite [cached.2.1.property]
-  exact RationalCurve.scale_defined _ _ time (capStep_defined quarter 2 cached.1.2 time)
+    cached.continued.denominatorAt time ≠ 0 := by
+  rewrite [cached.continued_eq]
+  exact RationalCurve.scale_defined _ _ time (capStep_defined quarter 2 cached.chord time)
 
 /-- The continuation's saved quotient jet is the same original descending jet multiplied by its retained prefix. -/
 public theorem capContinuation_tangent (quarter : Quadrant) (cached : CapContinuation quarter) (time : Rational) :
-    cached.2.2.tangent time = cached.1.1.2.curve.point 1 * cached.1.2.2.differential.tangent time := by
-  have actual := cached.1.2.2.differential.tangent_scale (cached.1.1.2.curve.point 1)
-    (cached.2.2.cast cached.2.1.property) time
+    cached.differential.tangent time = cached.arc.2.curve.point 1 * cached.chord.2.differential.tangent time := by
+  have actual := cached.chord.2.differential.tangent_scale (cached.arc.2.curve.point 1)
+    (cached.differential.cast cached.continued_eq) time
   rewrite [Differential.cast_tangent] at actual
   exact actual
 
 /-- The actual continued W field keeps unit sphere quadrance at the same descending source point. -/
 private theorem capContinuation_metric (quarter : Quadrant) (cached : CapContinuation quarter) (time : Rational) :
-    density.eval (Point.environment (cached.1.2.1.val.chartPoint time)) *
-      (cached.2.1.val.point time).normSq = 1 := by
+    density.eval (Point.environment (cached.chord.1.val.chartPoint time)) *
+      (cached.continued.point time).normSq = 1 := by
   have normProduct (first second : Canonical) : (first * second).normSq = first.normSq * second.normSq := by
     dsimp only [Canonical.normSq]
     simp only [mul_re, mul_im]
     ring1
-  have firstNorm : (cached.1.1.2.curve.point 1).normSq = 1 := by
+  have firstNorm : (cached.arc.2.curve.point 1).normSq = 1 := by
     rewrite [capStep_arc_terminal]
     decide
-  have actual := capStep_metric quarter 2 cached.1.2 time
+  have actual := capStep_metric quarter 2 cached.chord time
   rewrite [capContinuation_point, normProduct, firstNorm]
-  exact (show density.eval (Point.environment (cached.1.2.1.val.chartPoint time)) *
-      (1 * (cached.1.2.2.curve.point time).normSq) =
-    density.eval (Point.environment (cached.1.2.1.val.chartPoint time)) *
-      (cached.1.2.2.curve.point time).normSq by ring1).trans actual
+  exact (show density.eval (Point.environment (cached.chord.1.val.chartPoint time)) *
+      (1 * (cached.chord.2.curve.point time).normSq) =
+    density.eval (Point.environment (cached.chord.1.val.chartPoint time)) *
+      (cached.chord.2.curve.point time).normSq by ring1).trans actual
 
 /-- The continuation is nonzero on its actual source metric domain without an endpoint or output premise. -/
 private theorem capContinuation_nonzero (quarter : Quadrant) (cached : CapContinuation quarter) (time : Rational) :
-    cached.2.1.val.point time ≠ 0 := by
+    cached.continued.point time ≠ 0 := by
   intro zero
   have actual := capContinuation_metric quarter cached time
-  have zeroNorm : (cached.2.1.val.point time).normSq = 0 :=
+  have zeroNorm : (cached.continued.point time).normSq = 0 :=
     (congrArg Canonical.normSq zero).trans (by decide)
   rewrite [zeroNorm] at actual
-  have scalar : density.eval (Point.environment (cached.1.2.1.val.chartPoint time)) * 0 = 0 := by
+  have scalar : density.eval (Point.environment (cached.chord.1.val.chartPoint time)) * 0 = 0 := by
     ring1
   exact (by decide : (0 : Rational) ≠ 1) (scalar.symm.trans actual)
 
@@ -2161,7 +2175,7 @@ private theorem prepareCapContinuation_original (quarter : Quadrant)
       let arc := prepareCapStep quarter 1 arc
       let chord := prepareCapStep quarter 2 chord
       let continued := chord.2.curve.scale (arc.2.curve.point 1)
-      ⟨⟨arc, chord⟩, ⟨continued, rfl⟩, Differential.ofCurve continued⟩ := by rfl
+      ⟨arc, chord, continued, rfl, Differential.ofCurve continued⟩ := by rfl
 
 /-- The actual original sphere Gram form reads its retained density times the same coordinate quadrance. -/
 public theorem capMetric_quadrance (point : Point Rational) (vector : Canonical) :
@@ -2176,15 +2190,15 @@ public theorem capMetric_quadrance (point : Point Rational) (vector : Canonical)
 
 /-- The continued W field preserves the same original metric form on its genuine descending source curve. -/
 private theorem capContinuation_quadrance (quarter : Quadrant) (cached : CapContinuation quarter)
-    (time : Rational) : (metric.formAt (cached.1.2.1.val.chartPoint time)).quadrance
-      ⟨(cached.2.1.val.point time).re, (cached.2.1.val.point time).im⟩ = 1 :=
+    (time : Rational) : (metric.formAt (cached.chord.1.val.chartPoint time)).quadrance
+      ⟨(cached.continued.point time).re, (cached.continued.point time).im⟩ = 1 :=
   (capMetric_quadrance _ _).trans (capContinuation_metric quarter cached time)
 
 /-- One genuine first-cap realization retains its original arc, descending source and both physical caches once. -/
 @[expose] public def firstCapTransport : CapContinuation 0 := prepareCapContinuation 0
 
 /-- The actual retained first-cap realization has the same proved open finite endpoint. -/
-private theorem firstCapTransport_terminal : firstCapTransport.2.1.val.point 1 =
+private theorem firstCapTransport_terminal : firstCapTransport.continued.point 1 =
     (⟨4 / 5, 3 / 5⟩ : Canonical) :=
   capContinuation_terminal 0 firstCapTransport
 
@@ -2201,7 +2215,8 @@ private theorem prepareCapStep_original (quarter : Quadrant) (side : Fin 4)
 /-- Supplied arc and descending caches remain the complete original pair inside a newly continued field. -/
 private theorem prepareCapContinuation_steps (quarter : Quadrant) (arc : CapStep quarter 1)
     (chord : CapStep quarter 2) :
-    (prepareCapContinuation quarter none (some arc) (some chord)).1 = (arc, chord) := by rfl
+    (prepareCapContinuation quarter none (some arc) (some chord)).arc = arc ∧
+      (prepareCapContinuation quarter none (some arc) (some chord)).chord = chord := ⟨rfl, rfl⟩
 
 /-- The original cap arc preparation reads the same source position as its retained sector boundary. -/
 private theorem capStep_arc_position (quarter : Quadrant) (step : CapStep quarter 1) (time : Rational) :
@@ -2230,12 +2245,12 @@ come from their actual cap/sector endpoint laws, independently of the W
 multiplier product, source programmes and Gauge correction.
 -/
 private theorem capContinuation_source_incidence (quarter : Quadrant) (cached : CapContinuation quarter) :
-    cached.1.1.1.val.chartPoint 1 = cached.1.2.1.val.chartPoint 0 ∧
-      cached.1.2.1.val.chartPoint 1 = cached.1.1.1.val.chartPoint 0 :=
-  ⟨(capStep_arc_position quarter cached.1.1 1).trans
-      ((boundaries.arc_endpoints quarter).2.trans (capStep_chord_endpoints quarter cached.1.2).1.symm),
-    (capStep_chord_endpoints quarter cached.1.2).2.trans
-      ((boundaries.arc_endpoints quarter).1.symm.trans (capStep_arc_position quarter cached.1.1 0).symm)⟩
+    cached.arc.1.val.chartPoint 1 = cached.chord.1.val.chartPoint 0 ∧
+      cached.chord.1.val.chartPoint 1 = cached.arc.1.val.chartPoint 0 :=
+  ⟨(capStep_arc_position quarter cached.arc 1).trans
+      ((boundaries.arc_endpoints quarter).2.trans (capStep_chord_endpoints quarter cached.chord).1.symm),
+    (capStep_chord_endpoints quarter cached.chord).2.trans
+      ((boundaries.arc_endpoints quarter).1.symm.trans (capStep_arc_position quarter cached.arc 0).symm)⟩
 
 end Boundary
 

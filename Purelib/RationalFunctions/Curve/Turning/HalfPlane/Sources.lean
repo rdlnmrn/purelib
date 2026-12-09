@@ -43,67 +43,139 @@ open Purelib.Geometry.Rational.Plane.Turn
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Polynomial
 
-variable {count : Nat}
-variable (curves : Fin count → Fin 2 → RationalCurve) (spans : Fin count → Fin 2 → Interval.Bounds)
-variable (prepared : ∀ index side, Prepared (curves index side)
-  (spans index side).lower (spans index side).upper)
-variable (cells : ∀ index, Path.HalfPlane (prepared index 0).edge (spans index 0))
-variable (first last : Fin count → Canonical)
-variable (axes : VectorData Bool count)
-variable (pivots transverses pivotDerivatives transverseDerivatives :
-  VectorData (VectorData CoordinatePolynomial 2) count)
+variable
+  {count : Nat}
+  (curves : Fin count → Fin 2 → RationalCurve) (spans : Fin count → Fin 2 → Interval.Bounds)
+  (prepared : ∀ index side, Prepared (curves index side)
+    (spans index side).lower (spans index side).upper)
+  (cells : ∀ index, Path.HalfPlane (prepared index 0).edge (spans index 0))
+  (first last : Fin count → Canonical)
+  (axes : VectorData Bool count)
+  (pivots transverses pivotDerivatives transverseDerivatives :
+    VectorData (VectorData CoordinatePolynomial 2) count)
+
+namespace SlopeSources
+
+set_option genInjectivity false in
+/-- Exact provenance equations for retained slope-kernel input tables and computed stage caches. -/
+structure Laws
+    (values : DependentVector fun index : Fin count => DependentVector fun side : Fin 2 =>
+      Quotient.Values ((transverses index) side) ((pivots index) side)
+        ((transverseDerivatives index) side) ((pivotDerivatives index) side) (spans index side))
+    (floors : VectorData (VectorData Rational 2) count)
+    (radii factors : VectorData Rational count) : Prop where
+  /-- Each chosen axis matches the strict source cell. -/
+  axes_eq : ∀ index, axes index = (cells index).axis
+  /-- Each pivot table matches its chosen edge coordinate. -/
+  pivots_eq : ∀ index side, (pivots index) side =
+    if axes index then (prepared index side).edge.imagPart else (prepared index side).edge.realPart
+  /-- Each transverse table matches its chosen edge coordinate. -/
+  transverses_eq : ∀ index side, (transverses index) side =
+    if axes index then -(prepared index side).edge.realPart else (prepared index side).edge.imagPart
+  /-- Each pivot derivative matches the formal derivative of the pivot table. -/
+  pivotDerivatives_eq : ∀ index side,
+    (pivotDerivatives index) side = Dense.Derivative.derivative ((pivots index) side)
+  /-- Each transverse derivative matches the formal derivative of the transverse table. -/
+  transverseDerivatives_eq : ∀ index side,
+    (transverseDerivatives index) side = Dense.Derivative.derivative ((transverses index) side)
+  /-- The source floor remains the original strict certificate's actual squared reading. -/
+  cellFloor_eq : ∀ index, (floors index) 0 = (cells index).pivotCertificate.squaredFloor
+  /-- The target floor retains the actual chosen-coordinate endpoint minimum. -/
+  chordFloor_eq : ∀ index, (floors index) 1 =
+    min ((if axes index then (first index).im else (first index).re) ^ 2)
+      ((if axes index then (last index).im else (last index).re) ^ 2)
+  /-- Each stored radius is derived from the same retained source quotient bound and floor. -/
+  radius_eq : ∀ index, radii index =
+    Path.HalfPlane.ratioRadius ((values.get index).get 0).numeratorBounds ((floors index) 0)
+  /-- Each stored normalization factor is the reciprocal of twice that same radius. -/
+  factor_eq : ∀ index, factors index = 1 / (2 * radii index)
+
+end SlopeSources
 
 set_option genInjectivity false in
 /-- Original slope tables own one ordered bank of genuine quotient bounds and common kernel sources.
 
-The structure retains five computed stages. Its original prepared curves,
-strict source cells, selected coefficient and derivative tables remain
-indices with their actual provenance. Every finite bound and source is
-constructed on those same tables; no output or count relation is a field.
+The structure retains five computed stages together with their exact provenance
+equations in `laws`. Its original prepared curves, strict source cells,
+selected coefficient and derivative tables remain indices with their actual
+provenance. Every finite bound and source is constructed on those same tables;
+no output or count relation is a field.
 -/
 structure SlopeSources where
   /-- The same retained four-Horner/two-Taylor bank without refolding its input tables. -/
   values : DependentVector fun index : Fin count => DependentVector fun side : Fin 2 =>
     Quotient.Values ((transverses index) side) ((pivots index) side)
       ((transverseDerivatives index) side) ((pivotDerivatives index) side) (spans index side)
-  /-- Each chosen axis matches the strict source cell. -/
-  axes_original : ∀ index, axes index = (cells index).axis
-  /-- Each pivot table matches its chosen edge coordinate. -/
-  pivots_original : ∀ index side, (pivots index) side = if axes index then (prepared index side).edge.imagPart else
-    (prepared index side).edge.realPart
-  /-- Each transverse table matches its chosen edge coordinate. -/
-  transverses_original : ∀ index side, (transverses index) side =
-    if axes index then -(prepared index side).edge.realPart else (prepared index side).edge.imagPart
-  /-- Each pivot derivative matches the formal derivative of the pivot table. -/
-  pivotDerivatives_original : ∀ index side,
-    (pivotDerivatives index) side = Dense.Derivative.derivative ((pivots index) side)
-  /-- Each transverse derivative matches the formal derivative of the transverse table. -/
-  transverseDerivatives_original : ∀ index side,
-    (transverseDerivatives index) side = Dense.Derivative.derivative ((transverses index) side)
   /-- The original source/chord floor table from its retained computed stage. -/
   floors : VectorData (VectorData Rational 2) count
-  /-- The source floor remains the original strict certificate's actual squared reading. -/
-  sourceFloor_original : ∀ index, (floors index) 0 = (cells index).pivotCertificate.squaredFloor
-  /-- The target floor retains the actual chosen-coordinate endpoint minimum. -/
-  targetFloor_original : ∀ index, (floors index) 1 =
-    min ((if axes index then (first index).im else (first index).re) ^ 2)
-      ((if axes index then (last index).im else (last index).re) ^ 2)
   /-- The source-derived common radius table without repeating bound arithmetic. -/
   radii : VectorData Rational count
-  /-- Each stored radius is derived from the same retained source quotient bound and floor. -/
-  radius_original : ∀ index, radii index =
-    Path.HalfPlane.ratioRadius ((values.get index).get 0).numeratorBounds ((floors index) 0)
   /-- The same cached reciprocal normalization factors. -/
   factors : VectorData Rational count
-  /-- Each stored normalization factor is the reciprocal of twice that same radius. -/
-  factor_original : ∀ index, factors index = 1 / (2 * radii index)
   /-- The retained original symmetric circle sources on their actual cached signed endpoints. -/
   sources : DependentVector fun index : Fin count => RefinementProgram.AffineSource Circle.kernel
     ⟨-radii index, radii index⟩ 1
     (1 + 2 * ((-radii index) ^ 2 + (radii index - -radii index) ^ 2))
     (4 * (radii index - -radii index) ^ 2)
+  /-- Exact provenance equations for every retained input table and computed stage cache. -/
+  laws : SlopeSources.Laws curves spans prepared cells first last axes pivots transverses
+    pivotDerivatives transverseDerivatives values floors radii factors
 
 namespace SlopeSources
+
+section Projections
+
+variable {curves spans prepared cells first last axes pivots transverses
+  pivotDerivatives transverseDerivatives}
+  (actual : SlopeSources curves spans prepared cells first last axes pivots transverses
+    pivotDerivatives transverseDerivatives)
+
+include actual
+
+/-- Each chosen axis matches the strict source cell. -/
+theorem axes_original : ∀ index, axes index = (cells index).axis :=
+  actual.laws.axes_eq
+
+/-- Each pivot table matches its chosen edge coordinate. -/
+theorem pivots_original : ∀ index side, (pivots index) side =
+    if axes index then (prepared index side).edge.imagPart else (prepared index side).edge.realPart :=
+  actual.laws.pivots_eq
+
+/-- Each transverse table matches its chosen edge coordinate. -/
+theorem transverses_original : ∀ index side, (transverses index) side =
+    if axes index then -(prepared index side).edge.realPart else (prepared index side).edge.imagPart :=
+  actual.laws.transverses_eq
+
+/-- Each pivot derivative matches the formal derivative of the pivot table. -/
+theorem pivotDerivatives_original : ∀ index side,
+    (pivotDerivatives index) side = Dense.Derivative.derivative ((pivots index) side) :=
+  actual.laws.pivotDerivatives_eq
+
+/-- Each transverse derivative matches the formal derivative of the transverse table. -/
+theorem transverseDerivatives_original : ∀ index side,
+    (transverseDerivatives index) side = Dense.Derivative.derivative ((transverses index) side) :=
+  actual.laws.transverseDerivatives_eq
+
+/-- The source floor remains the original strict certificate's actual squared reading. -/
+theorem sourceFloor_original : ∀ index, (actual.floors index) 0 = (cells index).pivotCertificate.squaredFloor :=
+  actual.laws.cellFloor_eq
+
+/-- The target floor retains the actual chosen-coordinate endpoint minimum. -/
+theorem targetFloor_original : ∀ index, (actual.floors index) 1 =
+    min ((if axes index then (first index).im else (first index).re) ^ 2)
+      ((if axes index then (last index).im else (last index).re) ^ 2) :=
+  actual.laws.chordFloor_eq
+
+/-- Each stored radius is derived from the same retained source quotient bound and floor. -/
+theorem radius_original : ∀ index, actual.radii index =
+    Path.HalfPlane.ratioRadius ((actual.values.get index).get 0).numeratorBounds ((actual.floors index) 0) :=
+  actual.laws.radius_eq
+
+/-- Each stored normalization factor is the reciprocal of twice that same radius. -/
+theorem factor_original : ∀ index, actual.factors index = 1 / (2 * actual.radii index) :=
+  actual.laws.factor_eq
+
+end Projections
 
 /-- Construct only the missing quotient, floor, radius, factor and symmetric-source stages once.
 
@@ -138,10 +210,10 @@ def ofCaches
     Path.HalfPlane.ratioRadius ((values.get index).get 0).numeratorBounds ((floors index) 0))
   let factors := vectorOfFn (fun index : Fin count => 1 / (2 * radii index))
   let sources := DependentVector.ofFn (fun index : Fin count => Circle.Source.interval (-radii index) (radii index))
-  refine ⟨values, axesOriginal, pivotsOriginal, transversesOriginal,
-    pivotDerivativesOriginal, transverseDerivativesOriginal, floors, ?_, ?_,
-    radii, fun index => vectorOfFn_apply _ index,
-    factors, fun index => vectorOfFn_apply _ index, sources⟩
+  refine ⟨values, floors, radii, factors, sources,
+    ⟨axesOriginal, pivotsOriginal, transversesOriginal, pivotDerivativesOriginal,
+      transverseDerivativesOriginal, ?_, ?_, fun index => vectorOfFn_apply _ index,
+      fun index => vectorOfFn_apply _ index⟩⟩
   · intro index
     dsimp only [floors]
     rewrite [vectorOfFn_apply, vectorOfFn_apply, ite_eq_left (rfl : (0 : Fin 2) = 0)]
@@ -159,26 +231,27 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Geometry.Rectangle (AxisPartition)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial (CellPrograms cuts)
 
-variable {curve : RationalCurve} {interval : Interval.Bounds}
-variable (original : Prepared curve interval.lower interval.upper)
-variable (cell : Path.HalfPlane original.edge interval)
-variable (firstPoint lastPoint : Canonical)
-variable (firstOriginal : firstPoint = curve.point interval.lower)
-variable (lastOriginal : lastPoint = curve.point interval.upper)
-variable (domain : ∀ time, interval.Contains time → curve.denominatorAt time ≠ 0)
-variable (target : RationalCurve) (targetOriginal : target = Line.segment firstPoint lastPoint)
-variable (chord : Prepared target 0 1) (pivot : CoordinatePolynomial)
-variable (pivotOriginal : pivot = if cell.axis then chord.edge.imagPart else chord.edge.realPart)
-variable (minimum ceiling : Rational)
-variable (minimumOriginal : minimum = min
-  ((if cell.axis then firstPoint.im else firstPoint.re) ^ 2)
-  ((if cell.axis then lastPoint.im else lastPoint.re) ^ 2))
-variable (ceilingOriginal : ceiling = firstPoint.normSq + lastPoint.normSq)
-variable (reciprocal : Rational) (block : Nat)
-variable (reciprocalOriginal : reciprocal = ceiling⁻¹)
-variable (blockOriginal : block = Purelib.Data.Rat.Geometric.Contraction.block minimum ceiling)
-variable (partition : AxisPartition 0 1 (cuts firstPoint lastPoint))
-variable (targetView : { value : RationalCurve // value = target })
+variable
+  {curve : RationalCurve} {interval : Interval.Bounds}
+  (original : Prepared curve interval.lower interval.upper)
+  (cell : Path.HalfPlane original.edge interval)
+  (firstPoint lastPoint : Canonical)
+  (firstOriginal : firstPoint = curve.point interval.lower)
+  (lastOriginal : lastPoint = curve.point interval.upper)
+  (domain : ∀ time, interval.Contains time → curve.denominatorAt time ≠ 0)
+  (target : RationalCurve) (targetOriginal : target = Line.segment firstPoint lastPoint)
+  (chord : Prepared target 0 1) (pivot : CoordinatePolynomial)
+  (pivotOriginal : pivot = if cell.axis then chord.edge.imagPart else chord.edge.realPart)
+  (minimum ceiling : Rational)
+  (minimumOriginal : minimum = min
+    ((if cell.axis then firstPoint.im else firstPoint.re) ^ 2)
+    ((if cell.axis then lastPoint.im else lastPoint.re) ^ 2))
+  (ceilingOriginal : ceiling = firstPoint.normSq + lastPoint.normSq)
+  (reciprocal : Rational) (block : Nat)
+  (reciprocalOriginal : reciprocal = ceiling⁻¹)
+  (blockOriginal : block = Purelib.Data.Rat.Geometric.Contraction.block minimum ceiling)
+  (partition : AxisPartition 0 1 (cuts firstPoint lastPoint))
+  (targetView : { value : RationalCurve // value = target })
 
 /-- Genuine source-cell geometry constructs radial programs on the same retained physical endpoint chord.
 
@@ -231,40 +304,41 @@ open Purelib.Polynomial.Ascending.Rational.Basic renaming CoefficientPolynomial 
 open Purelib.Polynomial.Ascending.Rational
 open Purelib.Data.Rat.Geometric
 
-variable (sourceCurves : Fin count → RationalCurve) (sourceIntervals : Fin count → Interval.Bounds)
-variable (originals : ∀ index, Prepared (sourceCurves index)
-  (sourceIntervals index).lower (sourceIntervals index).upper)
-variable (sourceCells : ∀ index, Path.HalfPlane (originals index).edge (sourceIntervals index))
-variable (firstPoints lastPoints : Fin count → Canonical)
-variable (firstOriginal : ∀ index, firstPoints index = (sourceCurves index).point (sourceIntervals index).lower)
-variable (lastOriginal : ∀ index, lastPoints index = (sourceCurves index).point (sourceIntervals index).upper)
-variable (domains : ∀ index time, (sourceIntervals index).Contains time →
-  (sourceCurves index).denominatorAt time ≠ 0)
-variable (targetCurves : Fin count → RationalCurve)
-variable (targetOriginal : ∀ index, targetCurves index = Line.segment (firstPoints index) (lastPoints index))
-variable (chords : ∀ index, Prepared (targetCurves index) 0 1)
-variable (targetPivots : Fin count → CoordinatePolynomial)
-variable (pivotOriginal : ∀ index, targetPivots index =
-  if (sourceCells index).axis then (chords index).edge.imagPart else (chords index).edge.realPart)
-variable (minima ceilings : Fin count → Rational)
-variable (minimumOriginal : ∀ index, minima index = min
-  ((if (sourceCells index).axis then (firstPoints index).im else (firstPoints index).re) ^ 2)
-  ((if (sourceCells index).axis then (lastPoints index).im else (lastPoints index).re) ^ 2))
-variable (ceilingOriginal : ∀ index, ceilings index = (firstPoints index).normSq + (lastPoints index).normSq)
-variable (expressions : Fin count → RationalPolynomial)
-variable (expressionOriginal : ∀ index, expressions index =
-  Line.turningExpression (firstPoints index) (lastPoints index) 1 0 1)
-variable (numeratorBounds : Fin count → Rational)
-variable (numeratorOriginal : ∀ index, numeratorBounds index =
-  ((1 - 0) * ((firstPoints index).re * (lastPoints index).im - (firstPoints index).im * (lastPoints index).re)) ^ 2)
-variable (reciprocals : Fin count → Rational) (reciprocalOriginal : ∀ index, reciprocals index = (ceilings index)⁻¹)
-variable (scaledNumerators residuals : Fin count → ScalarPolynomial)
-variable (scaledOriginal : ∀ index, scaledNumerators index = Basic.scale (reciprocals index)
-  (expressions index).numerator)
-variable (residualOriginal : ∀ index, residuals index = Reciprocal.residual
-  (expressions index).denominator (reciprocals index))
-variable (blocks : Fin count → Nat)
-variable (blockOriginal : ∀ index, blocks index = Contraction.block (minima index) (ceilings index))
+variable
+  (sourceCurves : Fin count → RationalCurve) (sourceIntervals : Fin count → Interval.Bounds)
+  (originals : ∀ index, Prepared (sourceCurves index)
+    (sourceIntervals index).lower (sourceIntervals index).upper)
+  (sourceCells : ∀ index, Path.HalfPlane (originals index).edge (sourceIntervals index))
+  (firstPoints lastPoints : Fin count → Canonical)
+  (firstOriginal : ∀ index, firstPoints index = (sourceCurves index).point (sourceIntervals index).lower)
+  (lastOriginal : ∀ index, lastPoints index = (sourceCurves index).point (sourceIntervals index).upper)
+  (domains : ∀ index time, (sourceIntervals index).Contains time →
+    (sourceCurves index).denominatorAt time ≠ 0)
+  (targetCurves : Fin count → RationalCurve)
+  (targetOriginal : ∀ index, targetCurves index = Line.segment (firstPoints index) (lastPoints index))
+  (chords : ∀ index, Prepared (targetCurves index) 0 1)
+  (targetPivots : Fin count → CoordinatePolynomial)
+  (pivotOriginal : ∀ index, targetPivots index =
+    if (sourceCells index).axis then (chords index).edge.imagPart else (chords index).edge.realPart)
+  (minima ceilings : Fin count → Rational)
+  (minimumOriginal : ∀ index, minima index = min
+    ((if (sourceCells index).axis then (firstPoints index).im else (firstPoints index).re) ^ 2)
+    ((if (sourceCells index).axis then (lastPoints index).im else (lastPoints index).re) ^ 2))
+  (ceilingOriginal : ∀ index, ceilings index = (firstPoints index).normSq + (lastPoints index).normSq)
+  (expressions : Fin count → RationalPolynomial)
+  (expressionOriginal : ∀ index, expressions index =
+    Line.turningExpression (firstPoints index) (lastPoints index) 1 0 1)
+  (numeratorBounds : Fin count → Rational)
+  (numeratorOriginal : ∀ index, numeratorBounds index =
+    ((1 - 0) * ((firstPoints index).re * (lastPoints index).im - (firstPoints index).im * (lastPoints index).re)) ^ 2)
+  (reciprocals : Fin count → Rational) (reciprocalOriginal : ∀ index, reciprocals index = (ceilings index)⁻¹)
+  (scaledNumerators residuals : Fin count → ScalarPolynomial)
+  (scaledOriginal : ∀ index, scaledNumerators index = Basic.scale (reciprocals index)
+    (expressions index).numerator)
+  (residualOriginal : ∀ index, residuals index = Reciprocal.residual
+    (expressions index).denominator (reciprocals index))
+  (blocks : Fin count → Nat)
+  (blockOriginal : ∀ index, blocks index = Contraction.block (minima index) (ceilings index))
 
 set_option genInjectivity false in
 /-- The original ordered whole-chord programs, source views and completed heads share their actual provenance.
@@ -280,31 +354,37 @@ structure SegmentSources where
   programs : VectorData RefinementProgram count
   /-- Each whole program retains its original physical-cell constructor and all actual cached quotient arguments. -/
   program_original : ∀ index,
-    segmentProgramOriginal (originals index) (sourceCells index) (firstPoints index) (lastPoints index)
-      (firstOriginal index) (lastOriginal index) (domains index) (targetCurves index) (targetOriginal index)
-      (chords index) (targetPivots index) (pivotOriginal index) (minima index) (ceilings index)
-      (minimumOriginal index) (ceilingOriginal index) (expressions index) (expressionOriginal index)
-      (numeratorBounds index) (numeratorOriginal index)
-      (reciprocals index) (reciprocalOriginal index) (scaledNumerators index) (residuals index)
-      (scaledOriginal index) (residualOriginal index) (blocks index) (blockOriginal index) (programs index)
+    segmentProgramOriginal (originals index) (sourceCells index)
+      ⟨⟨firstPoints index, lastPoints index, targetCurves index, chords index,
+          targetPivots index, minima index⟩,
+        ⟨firstOriginal index, lastOriginal index, domains index, targetOriginal index,
+          pivotOriginal index, minimumOriginal index⟩⟩
+      ⟨ceilings index, ceilingOriginal index, expressions index, expressionOriginal index,
+        numeratorBounds index, numeratorOriginal index⟩
+      ⟨⟨reciprocals index, scaledNumerators index, residuals index, blocks index⟩,
+        ⟨reciprocalOriginal index, scaledOriginal index, residualOriginal index, blockOriginal index⟩⟩
+      (programs index)
   /-- The complete original RationalSource views without rebuilding their programs or quotient fields. -/
   sources : DependentVector fun index : Fin count =>
     RefinementProgram.RationalSource (expressions index) (minima index) (ceilings index) (numeratorBounds index)
-      (halfPlane_segment_bounds (originals index) (sourceCells index) (firstPoints index) (lastPoints index)
-      (firstOriginal index) (lastOriginal index) (domains index) (targetCurves index) (targetOriginal index)
-      (chords index) (targetPivots index) (pivotOriginal index) (minima index) (ceilings index)
-      (minimumOriginal index) (ceilingOriginal index) (expressions index) (expressionOriginal index)
-      (numeratorBounds index) (numeratorOriginal index))
+      (halfPlane_segment_bounds (originals index) (sourceCells index)
+        ⟨⟨firstPoints index, lastPoints index, targetCurves index, chords index,
+            targetPivots index, minima index⟩,
+          ⟨firstOriginal index, lastOriginal index, domains index, targetOriginal index,
+            pivotOriginal index, minimumOriginal index⟩⟩
+        ⟨ceilings index, ceilingOriginal index, expressions index, expressionOriginal index,
+          numeratorBounds index, numeratorOriginal index⟩)
   /-- Each original source view retains the complete source-adopter construction on the same saved program. -/
   source_original : ∀ index, sources.get index = halfPlane_segment_source (originals index) (sourceCells index)
-    (firstPoints index) (lastPoints index)
-      (firstOriginal index) (lastOriginal index) (domains index) (targetCurves index) (targetOriginal index)
-      (chords index) (targetPivots index) (pivotOriginal index) (minima index) (ceilings index)
-      (minimumOriginal index) (ceilingOriginal index) (expressions index) (expressionOriginal index)
-      (numeratorBounds index) (numeratorOriginal index)
-      (reciprocals index) (reciprocalOriginal index) (scaledNumerators index) (residuals index)
-      (scaledOriginal index) (residualOriginal index) (blocks index) (blockOriginal index) (programs index)
-        (program_original index)
+    ⟨⟨firstPoints index, lastPoints index, targetCurves index, chords index,
+        targetPivots index, minima index⟩,
+      ⟨firstOriginal index, lastOriginal index, domains index, targetOriginal index,
+        pivotOriginal index, minimumOriginal index⟩⟩
+    ⟨ceilings index, ceilingOriginal index, expressions index, expressionOriginal index,
+      numeratorBounds index, numeratorOriginal index⟩
+    ⟨⟨reciprocals index, scaledNumerators index, residuals index, blocks index⟩,
+      ⟨reciprocalOriginal index, scaledOriginal index, residualOriginal index, blockOriginal index⟩⟩
+    (programs index) (program_original index)
   /-- The retained original head vector without requesting another output. -/
   heads : VectorData CoherentNamed count
   /-- Every saved head keeps its actual original program-output provenance. -/
@@ -314,30 +394,35 @@ namespace SegmentSources
 
 /-- Adopt all three completed original arrays in their original field order without any factory replay. -/
 def ofCaches (programs : VectorData RefinementProgram count)
-    (programsOriginal : ∀ index, segmentProgramOriginal (originals index) (sourceCells index) (firstPoints index)
-      (lastPoints index)
-        (firstOriginal index) (lastOriginal index) (domains index) (targetCurves index) (targetOriginal index)
-        (chords index) (targetPivots index) (pivotOriginal index) (minima index) (ceilings index)
-        (minimumOriginal index) (ceilingOriginal index) (expressions index) (expressionOriginal index)
-        (numeratorBounds index) (numeratorOriginal index)
-        (reciprocals index) (reciprocalOriginal index) (scaledNumerators index) (residuals index)
-        (scaledOriginal index) (residualOriginal index) (blocks index) (blockOriginal index) (programs index))
+    (programsOriginal : ∀ index, segmentProgramOriginal (originals index) (sourceCells index)
+      ⟨⟨firstPoints index, lastPoints index, targetCurves index, chords index,
+          targetPivots index, minima index⟩,
+        ⟨firstOriginal index, lastOriginal index, domains index, targetOriginal index,
+          pivotOriginal index, minimumOriginal index⟩⟩
+      ⟨ceilings index, ceilingOriginal index, expressions index, expressionOriginal index,
+        numeratorBounds index, numeratorOriginal index⟩
+      ⟨⟨reciprocals index, scaledNumerators index, residuals index, blocks index⟩,
+        ⟨reciprocalOriginal index, scaledOriginal index, residualOriginal index, blockOriginal index⟩⟩
+      (programs index))
     (sources : DependentVector fun index : Fin count =>
       RefinementProgram.RationalSource (expressions index) (minima index) (ceilings index) (numeratorBounds index)
-        (halfPlane_segment_bounds (originals index) (sourceCells index) (firstPoints index) (lastPoints index)
-        (firstOriginal index) (lastOriginal index) (domains index) (targetCurves index) (targetOriginal index)
-        (chords index) (targetPivots index) (pivotOriginal index) (minima index) (ceilings index)
-        (minimumOriginal index) (ceilingOriginal index) (expressions index) (expressionOriginal index)
-        (numeratorBounds index) (numeratorOriginal index)))
+        (halfPlane_segment_bounds (originals index) (sourceCells index)
+          ⟨⟨firstPoints index, lastPoints index, targetCurves index, chords index,
+              targetPivots index, minima index⟩,
+            ⟨firstOriginal index, lastOriginal index, domains index, targetOriginal index,
+              pivotOriginal index, minimumOriginal index⟩⟩
+          ⟨ceilings index, ceilingOriginal index, expressions index, expressionOriginal index,
+            numeratorBounds index, numeratorOriginal index⟩))
     (sourcesOriginal : ∀ index, sources.get index = halfPlane_segment_source (originals index) (sourceCells index)
-      (firstPoints index) (lastPoints index)
-        (firstOriginal index) (lastOriginal index) (domains index) (targetCurves index) (targetOriginal index)
-        (chords index) (targetPivots index) (pivotOriginal index) (minima index) (ceilings index)
-        (minimumOriginal index) (ceilingOriginal index) (expressions index) (expressionOriginal index)
-        (numeratorBounds index) (numeratorOriginal index)
-        (reciprocals index) (reciprocalOriginal index) (scaledNumerators index) (residuals index)
-        (scaledOriginal index) (residualOriginal index) (blocks index) (blockOriginal index) (programs index)
-          (programsOriginal index))
+      ⟨⟨firstPoints index, lastPoints index, targetCurves index, chords index,
+          targetPivots index, minima index⟩,
+        ⟨firstOriginal index, lastOriginal index, domains index, targetOriginal index,
+          pivotOriginal index, minimumOriginal index⟩⟩
+      ⟨ceilings index, ceilingOriginal index, expressions index, expressionOriginal index,
+        numeratorBounds index, numeratorOriginal index⟩
+      ⟨⟨reciprocals index, scaledNumerators index, residuals index, blocks index⟩,
+        ⟨reciprocalOriginal index, scaledOriginal index, residualOriginal index, blockOriginal index⟩⟩
+      (programs index) (programsOriginal index))
     (heads : VectorData CoherentNamed count) (headsOriginal : ∀ index, heads index = (programs index).output) :
     SegmentSources sourceCurves sourceIntervals originals sourceCells firstPoints lastPoints firstOriginal
       lastOriginal domains
@@ -358,23 +443,26 @@ def prepare : SegmentSources sourceCurves sourceIntervals originals sourceCells 
       targetCurves targetOriginal chords targetPivots pivotOriginal minima ceilings minimumOriginal ceilingOriginal
       expressions expressionOriginal numeratorBounds numeratorOriginal reciprocals reciprocalOriginal
       scaledNumerators residuals scaledOriginal residualOriginal blocks blockOriginal := by
-  let programs := vectorOfFn (fun index : Fin count => halfPlane_segment_program (originals index) (sourceCells
-    index) (firstPoints index) (lastPoints index)
-        (firstOriginal index) (lastOriginal index) (domains index) (targetCurves index) (targetOriginal index)
-        (chords index) (targetPivots index) (pivotOriginal index) (minima index) (ceilings index)
-        (minimumOriginal index) (ceilingOriginal index) (expressions index) (expressionOriginal index)
-        (numeratorBounds index) (numeratorOriginal index)
-        (reciprocals index) (reciprocalOriginal index) (scaledNumerators index) (residuals index)
-        (scaledOriginal index) (residualOriginal index) (blocks index) (blockOriginal index))
+  let programs := vectorOfFn (fun index : Fin count => halfPlane_segment_program (originals index) (sourceCells index)
+    ⟨⟨firstPoints index, lastPoints index, targetCurves index, chords index,
+        targetPivots index, minima index⟩,
+      ⟨firstOriginal index, lastOriginal index, domains index, targetOriginal index,
+        pivotOriginal index, minimumOriginal index⟩⟩
+    ⟨ceilings index, ceilingOriginal index, expressions index, expressionOriginal index,
+      numeratorBounds index, numeratorOriginal index⟩
+    ⟨⟨reciprocals index, scaledNumerators index, residuals index, blocks index⟩,
+      ⟨reciprocalOriginal index, scaledOriginal index, residualOriginal index, blockOriginal index⟩⟩)
   let sources := DependentVector.ofFn (fun index : Fin count => halfPlane_segment_source (originals index)
-    (sourceCells index) (firstPoints index) (lastPoints index)
-        (firstOriginal index) (lastOriginal index) (domains index) (targetCurves index) (targetOriginal index)
-        (chords index) (targetPivots index) (pivotOriginal index) (minima index) (ceilings index)
-        (minimumOriginal index) (ceilingOriginal index) (expressions index) (expressionOriginal index)
-        (numeratorBounds index) (numeratorOriginal index)
-        (reciprocals index) (reciprocalOriginal index) (scaledNumerators index) (residuals index)
-        (scaledOriginal index) (residualOriginal index) (blocks index) (blockOriginal index) (programs index)
-          (vectorOfFn_apply _ index))
+    (sourceCells index)
+    ⟨⟨firstPoints index, lastPoints index, targetCurves index, chords index,
+        targetPivots index, minima index⟩,
+      ⟨firstOriginal index, lastOriginal index, domains index, targetOriginal index,
+        pivotOriginal index, minimumOriginal index⟩⟩
+    ⟨ceilings index, ceilingOriginal index, expressions index, expressionOriginal index,
+      numeratorBounds index, numeratorOriginal index⟩
+    ⟨⟨reciprocals index, scaledNumerators index, residuals index, blocks index⟩,
+      ⟨reciprocalOriginal index, scaledOriginal index, residualOriginal index, blockOriginal index⟩⟩
+    (programs index) (vectorOfFn_apply _ index))
   let heads := vectorOfFn (fun index : Fin count => (programs index).output)
   exact ofCaches sourceCurves sourceIntervals originals sourceCells firstPoints lastPoints firstOriginal
     lastOriginal domains
@@ -398,24 +486,28 @@ variable (actual : SegmentSources sourceCurves sourceIntervals originals sourceC
 /-- The source view's program is the same original saved whole-chord program. -/
 theorem source_program (index : Fin count) : (actual.sources.get index).program = actual.programs index := by
   rewrite [actual.source_original index]
-  exact halfPlane_segment_source_program (originals index) (sourceCells index) (firstPoints index) (lastPoints index)
-        (firstOriginal index) (lastOriginal index) (domains index) (targetCurves index) (targetOriginal index)
-        (chords index) (targetPivots index) (pivotOriginal index) (minima index) (ceilings index)
-        (minimumOriginal index) (ceilingOriginal index) (expressions index) (expressionOriginal index)
-        (numeratorBounds index) (numeratorOriginal index)
-        (reciprocals index) (reciprocalOriginal index) (scaledNumerators index) (residuals index)
-        (scaledOriginal index) (residualOriginal index) (blocks index) (blockOriginal index) (actual.programs index)
-          (actual.program_original index)
+  exact halfPlane_segment_source_program (originals index) (sourceCells index)
+    ⟨⟨firstPoints index, lastPoints index, targetCurves index, chords index,
+        targetPivots index, minima index⟩,
+      ⟨firstOriginal index, lastOriginal index, domains index, targetOriginal index,
+        pivotOriginal index, minimumOriginal index⟩⟩
+    ⟨ceilings index, ceilingOriginal index, expressions index, expressionOriginal index,
+      numeratorBounds index, numeratorOriginal index⟩
+    ⟨⟨reciprocals index, scaledNumerators index, residuals index, blocks index⟩,
+      ⟨reciprocalOriginal index, scaledOriginal index, residualOriginal index, blockOriginal index⟩⟩
+    (actual.programs index) (actual.program_original index)
 
 /-- Genuine retained source bounds and original derivatives derive each whole-chord admission internally. -/
 theorem admitted (index : Fin count) :
     (actual.programs index).Admits ((chords index).turningCoefficient 1) := by
-  have meaning := halfPlane_segment_source_admitted (originals index) (sourceCells index) (firstPoints index)
-    (lastPoints index)
-        (firstOriginal index) (lastOriginal index) (domains index) (targetCurves index) (targetOriginal index)
-        (chords index) (targetPivots index) (pivotOriginal index) (minima index) (ceilings index)
-        (minimumOriginal index) (ceilingOriginal index) (expressions index) (expressionOriginal index)
-        (numeratorBounds index) (numeratorOriginal index) (actual.sources.get index)
+  have meaning := halfPlane_segment_source_admitted (originals index) (sourceCells index)
+    ⟨⟨firstPoints index, lastPoints index, targetCurves index, chords index,
+        targetPivots index, minima index⟩,
+      ⟨firstOriginal index, lastOriginal index, domains index, targetOriginal index,
+        pivotOriginal index, minimumOriginal index⟩⟩
+    ⟨ceilings index, ceilingOriginal index, expressions index, expressionOriginal index,
+      numeratorBounds index, numeratorOriginal index⟩
+    (actual.sources.get index)
   rewrite [actual.source_program index] at meaning
   exact meaning
 
@@ -426,30 +518,35 @@ views and completed head vector are the original inputs, without any source,
 output or array factory in this readback.
 -/
 theorem ofCaches_original (programs : VectorData RefinementProgram count)
-    (programsOriginal : ∀ index, segmentProgramOriginal (originals index) (sourceCells index) (firstPoints index)
-      (lastPoints index)
-        (firstOriginal index) (lastOriginal index) (domains index) (targetCurves index) (targetOriginal index)
-        (chords index) (targetPivots index) (pivotOriginal index) (minima index) (ceilings index)
-        (minimumOriginal index) (ceilingOriginal index) (expressions index) (expressionOriginal index)
-        (numeratorBounds index) (numeratorOriginal index)
-        (reciprocals index) (reciprocalOriginal index) (scaledNumerators index) (residuals index)
-        (scaledOriginal index) (residualOriginal index) (blocks index) (blockOriginal index) (programs index))
+    (programsOriginal : ∀ index, segmentProgramOriginal (originals index) (sourceCells index)
+      ⟨⟨firstPoints index, lastPoints index, targetCurves index, chords index,
+          targetPivots index, minima index⟩,
+        ⟨firstOriginal index, lastOriginal index, domains index, targetOriginal index,
+          pivotOriginal index, minimumOriginal index⟩⟩
+      ⟨ceilings index, ceilingOriginal index, expressions index, expressionOriginal index,
+        numeratorBounds index, numeratorOriginal index⟩
+      ⟨⟨reciprocals index, scaledNumerators index, residuals index, blocks index⟩,
+        ⟨reciprocalOriginal index, scaledOriginal index, residualOriginal index, blockOriginal index⟩⟩
+      (programs index))
     (sources : DependentVector fun index : Fin count =>
       RefinementProgram.RationalSource (expressions index) (minima index) (ceilings index) (numeratorBounds index)
-        (halfPlane_segment_bounds (originals index) (sourceCells index) (firstPoints index) (lastPoints index)
-        (firstOriginal index) (lastOriginal index) (domains index) (targetCurves index) (targetOriginal index)
-        (chords index) (targetPivots index) (pivotOriginal index) (minima index) (ceilings index)
-        (minimumOriginal index) (ceilingOriginal index) (expressions index) (expressionOriginal index)
-        (numeratorBounds index) (numeratorOriginal index)))
+        (halfPlane_segment_bounds (originals index) (sourceCells index)
+          ⟨⟨firstPoints index, lastPoints index, targetCurves index, chords index,
+              targetPivots index, minima index⟩,
+            ⟨firstOriginal index, lastOriginal index, domains index, targetOriginal index,
+              pivotOriginal index, minimumOriginal index⟩⟩
+          ⟨ceilings index, ceilingOriginal index, expressions index, expressionOriginal index,
+            numeratorBounds index, numeratorOriginal index⟩))
     (sourcesOriginal : ∀ index, sources.get index = halfPlane_segment_source (originals index) (sourceCells index)
-      (firstPoints index) (lastPoints index)
-        (firstOriginal index) (lastOriginal index) (domains index) (targetCurves index) (targetOriginal index)
-        (chords index) (targetPivots index) (pivotOriginal index) (minima index) (ceilings index)
-        (minimumOriginal index) (ceilingOriginal index) (expressions index) (expressionOriginal index)
-        (numeratorBounds index) (numeratorOriginal index)
-        (reciprocals index) (reciprocalOriginal index) (scaledNumerators index) (residuals index)
-        (scaledOriginal index) (residualOriginal index) (blocks index) (blockOriginal index) (programs index)
-          (programsOriginal index))
+      ⟨⟨firstPoints index, lastPoints index, targetCurves index, chords index,
+          targetPivots index, minima index⟩,
+        ⟨firstOriginal index, lastOriginal index, domains index, targetOriginal index,
+          pivotOriginal index, minimumOriginal index⟩⟩
+      ⟨ceilings index, ceilingOriginal index, expressions index, expressionOriginal index,
+        numeratorBounds index, numeratorOriginal index⟩
+      ⟨⟨reciprocals index, scaledNumerators index, residuals index, blocks index⟩,
+        ⟨reciprocalOriginal index, scaledOriginal index, residualOriginal index, blockOriginal index⟩⟩
+      (programs index) (programsOriginal index))
     (heads : VectorData CoherentNamed count) (headsOriginal : ∀ index, heads index = (programs index).output) :
     let adopted := ofCaches sourceCurves sourceIntervals originals sourceCells firstPoints lastPoints firstOriginal
       lastOriginal domains
@@ -475,31 +572,32 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Geometry.Rectangle (AxisPartition)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial (CellPrograms cuts)
 
-variable {curve : RationalCurve} {interval : Interval.Bounds}
-variable (original : Prepared curve interval.lower interval.upper)
-variable (cell : Path.HalfPlane original.edge interval)
-variable (firstPoint lastPoint : Canonical)
-variable (firstOriginal : firstPoint = curve.point interval.lower)
-variable (lastOriginal : lastPoint = curve.point interval.upper)
-variable (domain : ∀ time, interval.Contains time → curve.denominatorAt time ≠ 0)
-variable (target : RationalCurve) (targetOriginal : target = Line.segment firstPoint lastPoint)
-variable (chord : Prepared target 0 1) (pivot : CoordinatePolynomial)
-variable (pivotOriginal : pivot = if cell.axis then chord.edge.imagPart else chord.edge.realPart)
-variable (minimum : Rational)
-variable (minimumOriginal : minimum = min
-  ((if cell.axis then firstPoint.im else firstPoint.re) ^ 2)
-  ((if cell.axis then lastPoint.im else lastPoint.re) ^ 2))
-variable (parameter : Rational) (positive : 0 < parameter)
-variable (ceiling : Rational)
-variable (ceilingOriginal : ceiling =
-  (⟨firstPoint.re, firstPoint.im⟩ : Pair Rational parameter).norm +
-    (⟨lastPoint.re, lastPoint.im⟩ : Pair Rational parameter).norm)
-variable (reciprocal : Rational) (block : Nat)
-variable (reciprocalOriginal : reciprocal = ceiling⁻¹)
-variable (blockOriginal : block =
-  Purelib.Data.Rat.Geometric.Contraction.block (min 1 parameter * minimum) ceiling)
-variable (partition : AxisPartition 0 1 (cuts firstPoint lastPoint))
-variable (targetView : { value : RationalCurve // value = target })
+variable
+  {curve : RationalCurve} {interval : Interval.Bounds}
+  (original : Prepared curve interval.lower interval.upper)
+  (cell : Path.HalfPlane original.edge interval)
+  (firstPoint lastPoint : Canonical)
+  (firstOriginal : firstPoint = curve.point interval.lower)
+  (lastOriginal : lastPoint = curve.point interval.upper)
+  (domain : ∀ time, interval.Contains time → curve.denominatorAt time ≠ 0)
+  (target : RationalCurve) (targetOriginal : target = Line.segment firstPoint lastPoint)
+  (chord : Prepared target 0 1) (pivot : CoordinatePolynomial)
+  (pivotOriginal : pivot = if cell.axis then chord.edge.imagPart else chord.edge.realPart)
+  (minimum : Rational)
+  (minimumOriginal : minimum = min
+    ((if cell.axis then firstPoint.im else firstPoint.re) ^ 2)
+    ((if cell.axis then lastPoint.im else lastPoint.re) ^ 2))
+  (parameter : Rational) (positive : 0 < parameter)
+  (ceiling : Rational)
+  (ceilingOriginal : ceiling =
+    (⟨firstPoint.re, firstPoint.im⟩ : Pair Rational parameter).norm +
+      (⟨lastPoint.re, lastPoint.im⟩ : Pair Rational parameter).norm)
+  (reciprocal : Rational) (block : Nat)
+  (reciprocalOriginal : reciprocal = ceiling⁻¹)
+  (blockOriginal : block =
+    Purelib.Data.Rat.Geometric.Contraction.block (min 1 parameter * minimum) ceiling)
+  (partition : AxisPartition 0 1 (cuts firstPoint lastPoint))
+  (targetView : { value : RationalCurve // value = target })
 
 /-- Adopt a complete radial-cell bank or construct its missing positive-parameter sources from the original strict cell.
 
@@ -524,8 +622,10 @@ def quadratic_halfPlane_segment_cellPrograms
         min 1 parameter * minimum ≤ (chord.position parameter time).norm ∧
           (chord.position parameter time).norm ≤ ceiling := by
       rewrite [ceilingOriginal]
-      exact quadratic_halfPlane_segment_norm original cell firstPoint lastPoint firstOriginal lastOriginal domain
-        target targetOriginal chord pivot pivotOriginal minimum minimumOriginal parameter positive time lower upper
+      exact quadratic_halfPlane_segment_norm original cell
+        ⟨⟨firstPoint, lastPoint, target, chord, pivot, minimum⟩,
+          ⟨firstOriginal, lastOriginal, domain, targetOriginal, pivotOriginal, minimumOriginal⟩⟩
+        parameter positive time lower upper
     exact CellPrograms.ofBounds target firstPoint lastPoint targetOriginal parameter partition targetView chord
       (min 1 parameter * minimum) ceiling reciprocal block floorPositive norms reciprocalOriginal blockOriginal
 
@@ -569,7 +669,7 @@ theorem quadratic_halfPlane_segment_cellPrograms_factory
 theorem quadratic_halfPlane_segment_cellPrograms_physical (entry : Fin partition.count) :
     ((quadratic_halfPlane_segment_cellPrograms original cell firstPoint lastPoint firstOriginal lastOriginal domain
       target targetOriginal chord pivot pivotOriginal minimum minimumOriginal parameter positive ceiling ceilingOriginal
-      reciprocal block reciprocalOriginal blockOriginal partition targetView none).get entry).1 =
+      reciprocal block reciprocalOriginal blockOriginal partition targetView none).get entry).physical =
       chord.restrict (Line.Radial.cellAt partition entry).lower (Line.Radial.cellAt partition entry).upper := by
   apply CellPrograms.ofBounds_physical
 

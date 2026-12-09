@@ -4,8 +4,6 @@ import Purelib.Data.Prod.Equality
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Components.Basic
-public import Purelib.Data.List.Attach
-import Purelib.Data.List.Flatten
 import Purelib.Data.List.Map
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
@@ -13,6 +11,7 @@ import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
+public import Purelib.Polynomial.Geometry.Grid.EdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.RootIsolation.SquareRoot.Grid.RootEdges
 import Purelib.Riemann.RootContinuation.RootPathTransport
@@ -185,26 +184,10 @@ variable {frames : RootFrames grid}
 The horizontal and vertical materializers retain their finite grid order
 and endpoint memberships. Both endpoint frames come from the same stored bank. -/
 @[expose] def build (frames : RootFrames grid) : RootEdgeBank
-  frames := open Purelib in by
-  let horizontal := grid.xIntervals.attach.flatMap fun interval =>
-    grid.horizontal.attach.map fun line => RootEdgeEntry.build frames (.horizontal
-      interval.val interval.property line.val line.property)
-  let vertical := grid.yIntervals.attach.flatMap fun interval =>
-    grid.vertical.attach.map fun line => RootEdgeEntry.build frames (.vertical interval.val
-      interval.property line.val line.property)
-  refine ⟨horizontal ++ vertical, ?_, ?_⟩
-  · intro interval adjacent line member
-    apply Data.List.Map.mem_map.mpr
-    refine ⟨RootEdgeEntry.build frames (.horizontal interval adjacent line member), Data.List.Membership.mem_append.mpr
-      (Or.inl ?_), rfl⟩
-    exact Data.List.Flatten.mem_flatMap.mpr ⟨⟨interval, adjacent⟩, Data.List.Attach.mem_attach _ _,
-      Data.List.Map.mem_map.mpr ⟨⟨line, member⟩, Data.List.Attach.mem_attach _ _, rfl⟩⟩
-  · intro interval adjacent line member
-    apply Data.List.Map.mem_map.mpr
-    refine ⟨RootEdgeEntry.build frames (.vertical interval adjacent line member), Data.List.Membership.mem_append.mpr
-      (Or.inr ?_), rfl⟩
-    exact Data.List.Flatten.mem_flatMap.mpr ⟨⟨interval, adjacent⟩, Data.List.Attach.mem_attach _ _,
-      Data.List.Map.mem_map.mpr ⟨⟨line, member⟩, Data.List.Attach.mem_attach _ _, rfl⟩⟩
+  frames :=
+  let retained := Geometry.Grid.EdgeBank.build grid RootEdgeEntry.key
+    (fun edge => RootEdgeEntry.build frames edge) (fun _ => rfl)
+  ⟨retained.entries, retained.horizontal, retained.vertical⟩
 
 /-- The actual prepared-frame prefix followed by original missing-frame extension preserves every old frame. -/
 private theorem extended_frameAt {fine : Geometry.Grid.ClearGrid polynomial ambient}

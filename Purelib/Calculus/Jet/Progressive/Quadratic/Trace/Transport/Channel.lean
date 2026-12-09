@@ -486,34 +486,38 @@ def transportOfChannels {increment : Nat
       slopeBound, remainderBound⟩
   exact
     { errorScale := scale
-      errorScale_nonneg := scaleNonnegative
-      increment_later_close := fun order => by
-        simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using (incrementField.later_close order).trans
-          (quarterRadius_scale_mono incrementScale _)
-      base_later_close := fun order => by
-        simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using (baseField.later_close order).trans
-          (quarterRadius_scale_mono baseScale _)
-      output_later_close := fun order => by
-        simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using (outputField.later_close order).trans
-          (quarterRadius_scale_mono outputScale _)
-      slope_later_close := fun order => by
-        simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using (slopeField.later_close order).trans
-          (quarterRadius_scale_mono slopeScale _)
-      remainder_later_close := fun order => by
-        simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using (remainderField.later_close order).trans
-          (quarterRadius_scale_mono remainderScale _)
       centerBound := bound
-      centerBound_nonneg := boundNonnegative
-      increment_bounded := fun index => by
-        simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using (incrementField.bounded index).trans incrementBound
-      base_bounded := fun index => by
-        simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using (baseField.bounded index).trans baseBound
-      output_bounded := fun index => by
-        simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using (outputField.bounded index).trans outputBound
-      slope_bounded := fun index => by
-        simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using (slopeField.bounded index).trans slopeBound
-      remainder_bounded := fun index => by
-        simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using (remainderField.bounded index).trans remainderBound }
+      closeness :=
+        { errorScale_nonneg := scaleNonnegative
+          increment_later_close := fun order => by
+            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using (incrementField.later_close order).trans
+              (quarterRadius_scale_mono incrementScale _)
+          base_later_close := fun order => by
+            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using (baseField.later_close order).trans
+              (quarterRadius_scale_mono baseScale _)
+          output_later_close := fun order => by
+            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using (outputField.later_close order).trans
+              (quarterRadius_scale_mono outputScale _)
+          slope_later_close := fun order => by
+            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using (slopeField.later_close order).trans
+              (quarterRadius_scale_mono slopeScale _)
+          remainder_later_close := fun order => by
+            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using (remainderField.later_close order).trans
+              (quarterRadius_scale_mono remainderScale _) }
+      bounds :=
+        { centerBound_nonneg := boundNonnegative
+          increment_bounded := fun index => by
+            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using
+              (incrementField.bounded index).trans incrementBound
+          base_bounded := fun index => by
+            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using (baseField.bounded index).trans baseBound
+          output_bounded := fun index => by
+            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using (outputField.bounded index).trans outputBound
+          slope_bounded := fun index => by
+            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using (slopeField.bounded index).trans slopeBound
+          remainder_bounded := fun index => by
+            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using
+              (remainderField.bounded index).trans remainderBound } }
 
 end Calculus.Jet.Progressive.Quadratic.Trace.Transport.Channel
 

@@ -21,7 +21,6 @@ import Purelib.Geometry.Plane.Point.RationalMap.ThirdDerivatives
 import Purelib.Polynomial.Multivariate.Sparse.Ring
 import Purelib.Geometry.Plane.Point.RationalMap.Composition
 import Purelib.Geometry.Plane.Metric.Connection.Scaled.FrameChange.Source
-import Purelib.RationalFunctions.Curve.Canonical.Line.Radial
 import Purelib.Geometry.Space.Face.Chart
 import Purelib.Geometry.Plane.Metric.Positive
 import Purelib.Topology.Surface.Triangulation.Link.Path
@@ -67,12 +66,10 @@ import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Source.Occurrences
 import Purelib.RationalFunctions.Curve.Turning.Map.Differential
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.List.OfFn.Basic
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Source
 import Purelib.RationalFunctions.Curve.Canonical.Line.Segment
 import Purelib.Algebra.Quadratic.Pair.Basic
 import Purelib.Geometry.Rational.Polygon.Turning.Realization.Source.Observation
 import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement.Source
-import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint.Observation
 import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
 import Purelib.Integration.Program.Gaussian.Rational.Affine
 import Purelib.Data.List.Flatten
@@ -83,7 +80,6 @@ import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Data.List.Path
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Geometry.Space.Sphere.Stereographic.Cells
-import Purelib.Geometry.Surfaces.Triangulation.Turning.Expression.Source.Path
 import Purelib.Geometry.Plane.Point.Vector
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Quarter
 import Purelib.Polynomial.Ascending.Rational.Evaluation
@@ -105,8 +101,6 @@ import Purelib.Geometry.Space.Sphere.Stereographic.Sector
 import Purelib.RationalFunctions.Curve.Canonical.Line.Program
 import Purelib.RationalFunctions.Curve.Differential
 import Purelib.Geometry.Plane.Quadrant
-import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
-import Purelib.Geometry.Projective.Homography.Parameter
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Contraction
 
@@ -138,6 +132,7 @@ import Purelib.Integration.Program.Gaussian.Arithmetic
 import Purelib.RationalFunctions.Ascending.Rational.Evaluation
 
 public import Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Signed
+public import Purelib.Examples.Geometry.Sphere.Reference.Seams.ReferenceFrames.Chords.CornerInputs.Readings
 
 /-!
 # Reference Seams CutMaps on the original stereographic sphere
@@ -1579,15 +1574,15 @@ private def rowComparison (quarter : Quadrant) : Sum.OutputComparison ((arcRows.
       ((frame_reading quarter).trans (Arithmetic.Add.coherentAdd_zero_right _).symm)
   let first := Eq.ndrec (motive := fun head : CoherentNamed => NamedEquivalent head.name
     (Sum.sumList ((frameRows.get quarter).map Windows.Observations.outputs.get)).name)
-    geometry retained.2.2.property.1.symm
-  let actual := Eq.ndrec (motive := fun head : CoherentNamed => NamedEquivalent retained.1.name head.name)
-    first retained.2.2.property.2.symm
-  exact ⟨retained.1, retained.2.1, ⟨actual, retained.2.2.property⟩⟩
+    geometry retained.source_eq.symm
+  let actual := Eq.ndrec (motive := fun head : CoherentNamed => NamedEquivalent retained.first.name head.name)
+    first retained.target_eq.symm
+  exact ⟨retained.first, retained.last, actual, retained.source_eq, retained.target_eq⟩
 
 /-- The geometric row constructor retains both complete original head fields exactly. -/
 private theorem rowComparison_heads (quarter : Quadrant) :
-    (rowComparison quarter).1 = (arc_frame_rows.get quarter).1 ∧
-      (rowComparison quarter).2.1 = (arc_frame_rows.get quarter).2.1 := ⟨rfl, rfl⟩
+    (rowComparison quarter).first = (arc_frame_rows.get quarter).first ∧
+      (rowComparison quarter).last = (arc_frame_rows.get quarter).last := ⟨rfl, rfl⟩
 
 /-- Retain all four new geometric comparisons outside the ordered fold operation. -/
 private def rowComparisons := DependentVector.ofFn rowComparison
@@ -1601,14 +1596,14 @@ private def folded := Sum.flatMap_ofObservations arcRows frameRows sideHead
   Windows.Observations.outputs.get rowComparisons [0, 1, 2, 3] pairedArcs frameOutput rfl frameOutput_original
 
 /-- Both original whole observations remain the complete supplied fields of the new geometric fold. -/
-private theorem folded_original : folded.1 = pairedArcs ∧ folded.2.1 = frameOutput :=
+private theorem folded_original : folded.first = pairedArcs ∧ folded.last = frameOutput :=
   Sum.flatMap_ofObservations_original arcRows frameRows sideHead Windows.Observations.outputs.get
     rowComparisons [0, 1, 2, 3] pairedArcs frameOutput rfl frameOutput_original
 
 /-- The genuine original side incidence and new geometric rows retain the whole nonzero frame observation. -/
 public def side_rows : NamedEquivalent sideOutput.name frameOutput.name := by
-  let first := Eq.ndrec (motive := fun head : CoherentNamed => NamedEquivalent head.name folded.2.1.name)
-    folded.2.2.val folded_original.1
+  let first := Eq.ndrec (motive := fun head : CoherentNamed => NamedEquivalent head.name folded.last.name)
+    folded.comparison folded_original.1
   let actual := Eq.ndrec (motive := fun head : CoherentNamed => NamedEquivalent pairedArcs.name head.name)
     first folded_original.2
   exact side_sewing.trans (arcs_pair_reading.trans actual)
@@ -1619,7 +1614,7 @@ public def window_reading : NamedEquivalent frameOutput.name quotientOutput.name
     Windows.Observations.outputs.get Windows.Observations.heads.get frame_window_rows [0, 1, 2, 3]
     frameOutput quotientOutput frameOutput_original frame_whole_heads
   let first := Eq.ndrec (motive := fun head : CoherentNamed =>
-    NamedEquivalent head.name frame_window_flattened.2.1.name) frame_window_flattened.2.2.val original.1
+    NamedEquivalent head.name frame_window_flattened.last.name) frame_window_flattened.comparison original.1
   exact Eq.ndrec (motive := fun head : CoherentNamed => NamedEquivalent frameOutput.name head.name)
     first original.2
 
@@ -1664,7 +1659,7 @@ private def residual_to_filling : NamedEquivalent PhysicalSources.residual.name 
   let tail := CoherentNamed.add (CoherentNamed.neg Fold.correctedInterior) (CoherentNamed.Coherence.exact 0)
   have middle := coherentAdd_respects PhysicalSources.output quotientOutput tail tail area_windows
     (NamedEquivalent.refl _)
-  have actual := coherentAdd_respects Links.balance.1.1 Links.balance.1.1
+  have actual := coherentAdd_respects Links.balance.folds.1 Links.balance.folds.1
     (CoherentNamed.add PhysicalSources.output tail) (CoherentNamed.add quotientOutput tail)
     (NamedEquivalent.refl _) middle
   change NamedEquivalent PhysicalSources.residual.name Fold.residual.name at actual
@@ -1776,10 +1771,10 @@ private theorem native_head_word {base : Direction 1} {entries : List (Corner Oc
 
 /-- The complete saved native output retains its actual original star word and original native head owners. -/
 private theorem native_original (vertex : Fin 6) :
-    ((Selected.Weighted.completed.get vertex).2.2.2.1.val) =
+    ((Selected.Weighted.completed.get vertex).2.output) =
       Sum.sumList ((word vertex).map Euler.heads) :=
   (NativeWord.native_output vertex).trans
-    ((native_head_word (Selected.banks.get vertex).2.1.val).trans
+    ((native_head_word (Selected.banks.get vertex).cornersLeaf.1.val).trans
       (congrArg (fun entries => Sum.sumList (entries.map Euler.heads)) (word_original vertex).symm))
 
 /-- Construct only the missing physical and complementary whole arithmetic folds in the same retained star order. -/
@@ -1805,14 +1800,14 @@ private theorem phase_original (vertex : Fin 6) : (folds.get vertex).2 =
 /-- Genuine cut-source comparisons derive the complementary difference in each original closed-star occurrence word. -/
 private def difference (vertex : Fin 6) : NamedEquivalent (folds.get vertex).2.name
     (CoherentNamed.add (folds.get vertex).1
-      (CoherentNamed.neg ((Selected.Weighted.completed.get vertex).2.2.2.1.val))).name :=
+      (CoherentNamed.neg ((Selected.Weighted.completed.get vertex).2.output))).name :=
   Sum.difference_ofObservations SourceWords.unitHead Euler.heads SourceWords.Native.phaseHead
     (fun corner first last phase firstOriginal lastOriginal phaseOriginal => by
       cases firstOriginal
       cases lastOriginal
       cases phaseOriginal
       exact SourceWords.Native.localDifference corner)
-    (word vertex) (folds.get vertex).1 ((Selected.Weighted.completed.get vertex).2.2.2.1.val)
+    (word vertex) (folds.get vertex).1 ((Selected.Weighted.completed.get vertex).2.output)
     (folds.get vertex).2 (physical_original vertex) (native_original vertex) (phase_original vertex)
 
 /-- Retain each newly derived cut-word comparison once before later per-star or global callbacks. -/
@@ -1843,10 +1838,10 @@ banks are retained. The actual signed derivative/common-refinement laws
 supply the native interpretation before this original paid word transport.
 -/
 private def negative (vertex : Fin 6) :
-    NamedEquivalent ((Selected.banks.get vertex).2.2).folds.1.name
+    NamedEquivalent ((Selected.banks.get vertex).cornersLeaf.2).folds.1.name
       (CoherentNamed.add (CoherentNamed.neg (folds.get vertex).1) (folds.get vertex).2).name :=
   (NativeWord.meaning vertex).trans
-    (negativeNative ((Selected.Weighted.completed.get vertex).2.2.2.1.val)
+    (negativeNative ((Selected.Weighted.completed.get vertex).2.output)
       (folds.get vertex).1 (folds.get vertex).2 (differences.get vertex))
 
 open Purelib.Geometry.Surfaces.Triangulation.Turning.Seam (Filling)
@@ -1857,13 +1852,13 @@ open Purelib.Examples.Geometry.Sphere.QuotientTrace
 private theorem filling_native_original (vertex : Fin 6) : Matched.Fold.lastHead vertex =
     Sum.sumList ((word vertex).map Euler.heads) :=
   (Matched.Fold.lastHead_original vertex).trans
-    (((Matched.weightedBanks.get vertex).2.2.2.1.property.trans (referenceOutput_original (corners vertex))).trans
+    (((Matched.weightedBanks.get vertex).2.output_eq.trans (referenceOutput_original (corners vertex))).trans
       ((native_head_word (corners vertex)).trans
         (congrArg (fun entries => Sum.sumList (entries.map Euler.heads)) (word_original vertex).symm)))
 
 /-- Both genuine source-index views read the exact same complete original head word, without reducing either bank. -/
 private theorem last_head (vertex : Fin 6) : Matched.Fold.lastHead vertex =
-    ((Selected.Weighted.completed.get vertex).2.2.2.1.val) :=
+    ((Selected.Weighted.completed.get vertex).2.output) :=
   (filling_native_original vertex).trans (native_original vertex).symm
 
 /-- The same per-star physical/complementary comparison adopts the filling's exact original native operand. -/
@@ -1926,11 +1921,11 @@ private def correction_meaning : NamedEquivalent Matched.Fold.correctedInterior.
     (CoherentNamed.neg filled) (NamedEquivalent.refl _) (coherentNeg_respects _ _ filled_target_meaning)
 
 /-- Retain the complete original boundary and nonlinear frame/gauge source beside the physical interior correction. -/
-private def residual := Sum.sumList [Links.balance.1.1, quotientOutput, CoherentNamed.neg correction]
+private def residual := Sum.sumList [Links.balance.folds.1, quotientOutput, CoherentNamed.neg correction]
 
 /-- Only the interior source operand changes in the original three-field filling residual. -/
 private def residual_meaning : NamedEquivalent Matched.Fold.residual.name residual.name :=
-  Matched.Fold.atResidualHeads Links.balance.1.1 quotientOutput Matched.Fold.correctedInterior correction
+  Matched.Fold.atResidualHeads Links.balance.folds.1 quotientOutput Matched.Fold.correctedInterior correction
     Matched.Fold.residual residual Matched.Fold.residual_original rfl correction_meaning
 
 /-- The original filling source balance has the derived physical corner/phase words and its full retained frame term. -/
@@ -2225,7 +2220,7 @@ private def tangent_row (quarter : Quadrant) :
       ((Surface.Programs.targetRows quarter).map Surface.Programs.targetHead) := by
   let original := Ordinary.Incidence.ordinary quarter
   let before := CoherentNamed.add original (CoherentNamed.Coherence.exact 0)
-  refine ⟨before, original, ⟨Add.coherentAdd_zero_right original, ?_, tangent_head_word quarter⟩⟩
+  refine ⟨before, original, Add.coherentAdd_zero_right original, ?_, tangent_head_word quarter⟩
   dsimp only [Surface.Programs.groupRows]
   rewrite [vectorOfFn_apply]
   rfl
@@ -2257,8 +2252,8 @@ private def tangent_grouped := Sum.flatMap_ofObservations Surface.Programs.group
   Total.ordinaryWhole Surface.Programs.doubledCircle tangent_whole_word boundary_whole_word
 
 /-- The actual tangent and boundary source operands retain their complete original whole owners. -/
-private theorem tangent_grouped_original : tangent_grouped.1 = Total.ordinaryWhole ∧
-    tangent_grouped.2.1 = Surface.Programs.doubledCircle :=
+private theorem tangent_grouped_original : tangent_grouped.first = Total.ordinaryWhole ∧
+    tangent_grouped.last = Surface.Programs.doubledCircle :=
   Sum.flatMap_ofObservations_original Surface.Programs.groupRows Surface.Programs.targetRows
     Ordinary.Incidence.ordinary Surface.Programs.targetHead tangent_rows Surface.Programs.occurrences
     Total.ordinaryWhole Surface.Programs.doubledCircle tangent_whole_word boundary_whole_word
@@ -2266,11 +2261,11 @@ private theorem tangent_grouped_original : tangent_grouped.1 = Total.ordinaryWho
 /-- True programme/head provenance gives the tangent whole its original paid boundary-source meaning. -/
 private def tangent_boundary : NamedEquivalent Total.ordinaryWhole.name
     Surface.Programs.doubledCircle.name := by
-  have original := tangent_grouped.2.2.val
+  have original := tangent_grouped.comparison
   have first := tangent_grouped_original.1
   have last := tangent_grouped_original.2
   let before := Eq.ndrec (motive := fun value : CoherentNamed =>
-    NamedEquivalent value.name tangent_grouped.2.1.name) original first
+    NamedEquivalent value.name tangent_grouped.last.name) original first
   exact Eq.ndrec (motive := fun value : CoherentNamed =>
     NamedEquivalent Total.ordinaryWhole.name value.name) before last
 
@@ -2365,7 +2360,7 @@ private def complementary_row (vertex : Fin 6) :
     Eq.ndrec (motive := fun first : CoherentNamed => NamedEquivalent first.name last.name)
       (cyclic_word SourceWords.Native.phaseHead vertex) (PhysicalWord.phase_original vertex).symm
   refine ⟨CoherentNamed.add original (CoherentNamed.Coherence.exact 0), last,
-    ⟨(Add.coherentAdd_zero_right original).trans shifted, ?_, rfl⟩⟩
+    (Add.coherentAdd_zero_right original).trans shifted, ?_, rfl⟩
   dsimp only [starRows]
   rewrite [vectorOfFn_apply]
   rfl
@@ -2402,8 +2397,8 @@ private def complementary_grouped := Sum.flatMap_ofObservations starRows cornerR
   complementary_whole_word complementary_vertices_word
 
 /-- Both complementary whole operands remain the supplied original shifted and unshifted source folds. -/
-private theorem complementary_grouped_original : complementary_grouped.1 = PhysicalWord.whole.2 ∧
-    complementary_grouped.2.1 = complementaryVertices :=
+private theorem complementary_grouped_original : complementary_grouped.first = PhysicalWord.whole.2 ∧
+    complementary_grouped.last = complementaryVertices :=
   Sum.flatMap_ofObservations_original starRows cornerRows
     (fun vertex => (PhysicalWord.folds.get vertex).2) SourceWords.Native.phaseHead complementary_rows
     Octahedron.surface.interiorVertices PhysicalWord.whole.2 complementaryVertices
@@ -2411,9 +2406,9 @@ private theorem complementary_grouped_original : complementary_grouped.1 = Physi
 
 /-- The shifted filling source adopts its original unshifted complementary word through the paid cyclic controllers. -/
 private def complementary_ordered : NamedEquivalent PhysicalWord.whole.2.name complementaryVertices.name := by
-  have original := complementary_grouped.2.2.val
+  have original := complementary_grouped.comparison
   let before := Eq.ndrec (motive := fun value : CoherentNamed =>
-    NamedEquivalent value.name complementary_grouped.2.1.name) original complementary_grouped_original.1
+    NamedEquivalent value.name complementary_grouped.last.name) original complementary_grouped_original.1
   exact Eq.ndrec (motive := fun value : CoherentNamed =>
     NamedEquivalent PhysicalWord.whole.2.name value.name)
       before complementary_grouped_original.2
@@ -2459,7 +2454,7 @@ remain distinct. The complementary word is replaced only through the
 genuine shifted-word, native-cut and actual tangent-window controllers;
 the varying quotient/frame word remains an explicit independent operand.
 -/
-private def tangentResidual := Sum.sumList [Links.balance.1.1, quotientOutput,
+private def tangentResidual := Sum.sumList [Links.balance.folds.1, quotientOutput,
   CoherentNamed.neg (CoherentNamed.add Matched.Fold.interiorFolds.1
     (CoherentNamed.neg (CoherentNamed.add Matched.Fold.firstWhole
       (CoherentNamed.add (CoherentNamed.neg PhysicalWord.whole.1) Total.ordinaryWhole))))]
@@ -2484,7 +2479,7 @@ private def residual_tangent_meaning : NamedEquivalent Matched.Fold.residual.nam
       (coherentAdd_respects Matched.Fold.interiorFolds.1 Matched.Fold.interiorFolds.1
         (CoherentNamed.neg PhysicalWord.filled) (CoherentNamed.neg filled)
         (NamedEquivalent.refl _) (coherentNeg_respects _ _ filledMeaning))
-  exact Matched.Fold.atResidualHeads Links.balance.1.1 quotientOutput Matched.Fold.correctedInterior correction
+  exact Matched.Fold.atResidualHeads Links.balance.folds.1 quotientOutput Matched.Fold.correctedInterior correction
     Matched.Fold.residual tangentResidual Matched.Fold.residual_original rfl correctionMeaning
 
 /-- The actual retained filling balance reads the complete tangent/physical-corner residual with its original signs. -/

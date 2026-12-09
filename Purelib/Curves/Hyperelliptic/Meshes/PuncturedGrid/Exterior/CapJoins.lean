@@ -36,7 +36,6 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSwitchedRefinements
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Paths.PreparedPathDecomposition

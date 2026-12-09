@@ -4,7 +4,6 @@ import Purelib.Topology.Chain.PathBoundary
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleAdjacentFaces
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideNeighborConsistency
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid

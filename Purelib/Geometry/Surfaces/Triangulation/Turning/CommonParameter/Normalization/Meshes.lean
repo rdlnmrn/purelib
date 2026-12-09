@@ -171,16 +171,27 @@ theorem slots_selected (fillings : Fillings common segments actual)
       Reversal (source common segments index).edge.reverse parameter //
     ∀ index, bank.get index = Reversal.ofComparison (source common segments index).comparison}
 
-/-- The exact completed mesh/side fields remain a dependent tuple of their original owners. -/
-@[expose] def Meshes : Type _ :=
-  (fillings : Fillings common segments actual) ×
-  (decompositions : Decompositions common segments actual) ×
-  (codes : Codes common segments actual decompositions) ×
-  Slots common segments actual fillings decompositions codes ×
-  MeshComparisons common segments actual fillings ×
-  (edges : ExteriorEdges common segments actual) ×
-  ExteriorComparisons common segments actual edges ×
-  StripComparisons common segments actual × Backwards common segments
+set_option genInjectivity false in
+/-- The exact completed mesh/side fields remain a nominal record of their original owners. -/
+structure Meshes where
+  /-- The same complete original filling bank. -/
+  fillings : Fillings common segments actual
+  /-- The same stored-depth decomposition bank and its original equations. -/
+  decompositions : Decompositions common segments actual
+  /-- The same ordered side-code word banks and their original equations. -/
+  codes : Codes common segments actual decompositions
+  /-- The same checked side-slot words and their original incidence lookup. -/
+  slots : Slots common segments actual fillings decompositions codes
+  /-- The same target-D mesh comparison banks on the original path owners. -/
+  meshComparisons : MeshComparisons common segments actual fillings
+  /-- The same original right/top exterior edge banks. -/
+  exteriorEdges : ExteriorEdges common segments actual
+  /-- The same independently owned right/top comparison banks. -/
+  exteriorComparisons : ExteriorComparisons common segments actual exteriorEdges
+  /-- The same target-D strip comparison banks, keeping their original leaf/path parents. -/
+  stripComparisons : StripComparisons common segments actual
+  /-- The same original raw-reversal views and complete source-comparison provenance. -/
+  backwards : Backwards common segments
 
 /-- Exact seed fields select original whole caches at their retained preparation/mesh/edge parents. -/
 @[expose] def MeshConstructor : Type _ :=
@@ -339,31 +350,31 @@ theorem fill_some (original : Meshes common segments actual) :
     fill common segments actual (some original) = original := fill_original common segments actual (some original)
 
 /-- Read the SAME complete original filling bank. -/
-abbrev fillings (meshes : Meshes common segments actual) := meshes.1
+abbrev fillings (meshes : Meshes common segments actual) := Meshes.fillings meshes
 
 /-- Read the SAME stored-depth decomposition bank and its original equations. -/
-abbrev decompositions (meshes : Meshes common segments actual) := meshes.2.1
+abbrev decompositions (meshes : Meshes common segments actual) := Meshes.decompositions meshes
 
 /-- Read the SAME ordered side-code word banks and their original equations. -/
-abbrev codes (meshes : Meshes common segments actual) := meshes.2.2.1
+abbrev codes (meshes : Meshes common segments actual) := Meshes.codes meshes
 
 /-- Read the SAME checked side-slot words and their original incidence lookup. -/
-abbrev slots (meshes : Meshes common segments actual) := meshes.2.2.2.1
+abbrev slots (meshes : Meshes common segments actual) := Meshes.slots meshes
 
 /-- Read the SAME target-D mesh comparison banks on the original path owners. -/
-abbrev meshComparisons (meshes : Meshes common segments actual) := meshes.2.2.2.2.1
+abbrev meshComparisons (meshes : Meshes common segments actual) := Meshes.meshComparisons meshes
 
 /-- Read the SAME original right/top exterior edge banks. -/
-abbrev exteriorEdges (meshes : Meshes common segments actual) := meshes.2.2.2.2.2.1
+abbrev exteriorEdges (meshes : Meshes common segments actual) := Meshes.exteriorEdges meshes
 
 /-- Read the SAME independently owned right/top comparison banks. -/
-abbrev exteriorComparisons (meshes : Meshes common segments actual) := meshes.2.2.2.2.2.2.1
+abbrev exteriorComparisons (meshes : Meshes common segments actual) := Meshes.exteriorComparisons meshes
 
 /-- Read the SAME target-D strip comparison banks, keeping their original leaf/path parents. -/
-abbrev stripComparisons (meshes : Meshes common segments actual) := meshes.2.2.2.2.2.2.2.1
+abbrev stripComparisons (meshes : Meshes common segments actual) := Meshes.stripComparisons meshes
 
 /-- Read the SAME original raw-reversal views and complete source-comparison provenance. -/
-abbrev backwards (meshes : Meshes common segments actual) := meshes.2.2.2.2.2.2.2.2
+abbrev backwards (meshes : Meshes common segments actual) := Meshes.backwards meshes
 
 end Normalization
 

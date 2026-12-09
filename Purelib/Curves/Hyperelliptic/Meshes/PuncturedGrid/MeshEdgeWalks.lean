@@ -26,7 +26,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.FromStates
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Tactic.QuotientFreeOmega
 

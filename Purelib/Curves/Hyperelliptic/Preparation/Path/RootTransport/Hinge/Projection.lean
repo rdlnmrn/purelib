@@ -73,7 +73,7 @@ variable {start finish : Rational} {parts : List Partition.Interval}
 public def firstChart (charts : Projected budget count trace fibre) : Option source.EndpointChart :=
   match charts with
   | .nil _ => none
-  | .cons _ _ cell paid _ => some (cell.sourceChart paid)
+  | .cons _ proj _ => some (proj.cell.sourceChart proj.payment)
 
 /-- Read the last paid chart, keeping the incoming chart if there are no later cells. -/
 private def lastFrom {start finish : Rational} {parts : List Partition.Interval}
@@ -83,26 +83,26 @@ private def lastFrom {start finish : Rational} {parts : List Partition.Interval}
     trace.terminal.EndpointChart :=
   match charts with
   | .nil _ => Eq.mpr (congrArg (fun frame => frame.EndpointChart) (RootFamilyTrace.terminal_nil source)) incoming
-  | .cons (startInside := startInside) (paid := paidStep) (step := step) (rest := rest) _ _ cell paid tail =>
+  | .cons (startInside := startInside) (paid := paidStep) (step := step) (rest := rest) _ proj tail =>
     have terminalEq := RootFamilyTrace.terminal_cons (startInside := startInside) (paid := paidStep) step rest
     Eq.mpr (congrArg (fun frame : budget.Family finish count => frame.EndpointChart) terminalEq)
-      (lastFrom tail (cell.targetChart paid))
+      (lastFrom tail (proj.cell.targetChart proj.payment))
 
 /-- Read the last original paid chart at the literal terminal family. -/
 public def lastChart (charts : Projected budget count trace fibre) : Option trace.terminal.EndpointChart :=
   match charts with
   | .nil _ => none
-  | .cons (startInside := startInside) (paid := paidStep) (step := step) (rest := rest) _ _ cell paid tail =>
+  | .cons (startInside := startInside) (paid := paidStep) (step := step) (rest := rest) _ proj tail =>
     have terminalEq := RootFamilyTrace.terminal_cons (startInside := startInside) (paid := paidStep) step rest
     some (Eq.mpr (congrArg (fun frame : budget.Family finish count => frame.EndpointChart) terminalEq)
-      (lastFrom tail (cell.targetChart paid)))
+      (lastFrom tail (proj.cell.targetChart proj.payment)))
 
 /-- A retained nonempty cell trace has its original first chart. -/
 public theorem firstChart_present (charts : Projected budget count trace fibre) (nonempty : parts ≠ []) :
     charts.firstChart ≠ none := by
   cases charts with
   | nil _ => exact (nonempty rfl).elim
-  | cons _ _ _ _ _ =>
+  | cons _ _ _ =>
     unfold firstChart
     exact Option.some_ne_none _
 
@@ -111,7 +111,7 @@ public theorem lastChart_present (charts : Projected budget count trace fibre) (
     charts.lastChart ≠ none := by
   cases charts with
   | nil _ => exact (nonempty rfl).elim
-  | cons _ _ _ _ _ =>
+  | cons _ _ _ =>
     unfold lastChart
     exact Option.some_ne_none _
 

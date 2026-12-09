@@ -1,7 +1,8 @@
 module
 
+public import Purelib.Polynomial.Multivariate.Rational.Dense
 public import Purelib.Geometry.Surfaces.Implicit.Boundary
-public import Purelib.Polynomial.Multivariate.Rational.Dense.Kronecker
+import Purelib.Polynomial.Multivariate.Rational.Dense.Kronecker
 import Purelib.Data.Fin.Check
 import Purelib.Data.List.Filter
 import Purelib.Data.List.Flatten

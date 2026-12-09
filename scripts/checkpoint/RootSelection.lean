@@ -46,6 +46,8 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.RootIsolation.Newton.Restart
 open Purelib.System.FilePath (join)
+open Purelib.Geometry.Rational.Box.Band.Basic (BandBox)
+open Purelib.Polynomial.Dense.Gaussian.Newton.Box.Anchor (anchorNewtonCenter)
 
 variable {polynomial : GaussianPolynomial} {input : FTA.Squarefree.Input polynomial}
   {source : Geometric.GeometricApproximation}
@@ -79,35 +81,71 @@ abbrev Assigned (preparation : Preparation input source) {current : Nat} {target
     (Preparation.localizationRadius target) preparation.boxes.isolation
 
 set_option genInjectivity false in
+/-- Seed, band, state and track-equality laws for `SeedCache`. -/
+structure SeedCacheLaws (preparation : Preparation input source) {current : Nat} {target : Rational}
+    (request : Request preparation current target)
+    (seed : OriginalSeed preparation request)
+    (band : BandBox (anchorNewtonCenter polynomial seed.source) seed.radius)
+    (state : WindingOneState polynomial (RootRadius.Box.largeSquareBox polynomial))
+    (track : WindingOneTrack polynomial (RootRadius.Box.largeSquareBox polynomial)) : Prop where
+  /-- This seed is the original localization request's seed. -/
+  seed_eq : seed = Global.Assignment.insideSeed input input.elimination
+    (preparation.source.sample request.index) (preparation.request_inside request)
+    (Preparation.localizationRadius_positive target) (preparation.request_residualSmall request)
+  /-- The supplied band is the actual seed's original band. -/
+  band_eq : band = seed.band
+  /-- The supplied state retains the complete original seed result. -/
+  state_eq : state = seed.state input.degreeAtLeastTwo
+  /-- The actual track retains the complete original seed track. -/
+  track_eq : track = seed.track input.degreeAtLeastTwo
+
+set_option genInjectivity false in
 /-- An actual seed, its eight checked lines, and the original complete state and track. -/
 structure SeedCache (preparation : Preparation input source) {current : Nat} {target : Rational}
     (request : Request preparation current target) where
   /-- The original sample's anchored seed, before any line construction. -/
   seed : OriginalSeed preparation request
-  /-- This seed is the original localization request's seed. -/
-  seed_eq : seed = Global.Assignment.insideSeed input input.elimination
-    (preparation.source.sample request.index) (preparation.request_inside request)
-    (Preparation.localizationRadius_positive target) (preparation.request_residualSmall request)
   /-- The exact original selected band used by all eight retained lines. -/
-  band : Geometry.Rational.Box.Band.Basic.BandBox
-    (Dense.Gaussian.Newton.Box.Anchor.anchorNewtonCenter polynomial seed.source) seed.radius
-  /-- The supplied band is the actual seed's original band. -/
-  band_eq : band = seed.band
+  band : BandBox (anchorNewtonCenter polynomial seed.source) seed.radius
   /-- Four original columns supply both current and ambient sides. -/
   lines : Newton.Band.Prepare.Lines input.elimination
     (Global.Assignment.largeSquareProtectedAmbient input.degreePositive).box
     (RootRadius.Box.largeSquareBox polynomial)
-    (Dense.Gaussian.Newton.Box.Anchor.anchorNewtonCenter polynomial seed.source) seed.radiusPositive
+    (anchorNewtonCenter polynomial seed.source) seed.radiusPositive
   /-- The original winding-one state assembled from those actual retained lines. -/
   state : WindingOneState polynomial (RootRadius.Box.largeSquareBox polynomial)
-  /-- The supplied state retains the complete original seed result. -/
-  state_eq : state = seed.state input.degreeAtLeastTwo
   /-- The original track assembled from the supplied state. -/
   track : WindingOneTrack polynomial (RootRadius.Box.largeSquareBox polynomial)
-  /-- The actual track retains the complete original seed track. -/
-  track_eq : track = seed.track input.degreeAtLeastTwo
+  /-- Seed, band, state and track-equality laws. -/
+  laws : SeedCacheLaws preparation request seed band state track
 
 constructive_injectivity SeedCache
+
+/-- This seed is the original localization request's seed. -/
+theorem SeedCache.seed_eq {preparation : Preparation input source} {current : Nat} {target : Rational}
+    {request : Request preparation current target} (cache : SeedCache preparation request) :
+    cache.seed = Global.Assignment.insideSeed input input.elimination
+      (preparation.source.sample request.index) (preparation.request_inside request)
+      (Preparation.localizationRadius_positive target) (preparation.request_residualSmall request) :=
+  cache.laws.seed_eq
+
+/-- The supplied band is the actual seed's original band. -/
+theorem SeedCache.band_eq {preparation : Preparation input source} {current : Nat} {target : Rational}
+    {request : Request preparation current target} (cache : SeedCache preparation request) :
+    cache.band = cache.seed.band :=
+  cache.laws.band_eq
+
+/-- The supplied state retains the complete original seed result. -/
+theorem SeedCache.state_eq {preparation : Preparation input source} {current : Nat} {target : Rational}
+    {request : Request preparation current target} (cache : SeedCache preparation request) :
+    cache.state = cache.seed.state input.degreeAtLeastTwo :=
+  cache.laws.state_eq
+
+/-- The actual track retains the complete original seed track. -/
+theorem SeedCache.track_eq {preparation : Preparation input source} {current : Nat} {target : Rational}
+    {request : Request preparation current target} (cache : SeedCache preparation request) :
+    cache.track = cache.seed.track input.degreeAtLeastTwo :=
+  cache.laws.track_eq
 
 set_option genInjectivity false in
 /-- A complete assignment and owner-side paid request retained before reading its nearby result. -/
@@ -293,7 +331,7 @@ def nearby (inputControl : WindingCheckpoint.Control IO) {α : Type} (preparatio
       have state_eq := seed.stateFromLines_eq input.degreeAtLeastTwo band rfl lines
       let track := seed.trackFromState input.degreeAtLeastTwo state state_eq
       have track_eq := seed.trackFromState_eq input.degreeAtLeastTwo state state_eq
-      let cached : SeedCache preparation request := ⟨seed, rfl, band, rfl, lines, state, state_eq, track, track_eq⟩
+      let cached : SeedCache preparation request := ⟨seed, band, lines, state, track, ⟨rfl, rfl, state_eq, track_eq⟩⟩
       let radius := Exact.Ownership.Radius.assignmentRadius polynomial
         (RootRadius.Box.largeSquareBox polynomial) preparation.boxes.isolation
       have radiusPositive := Exact.Ownership.Radius.assignmentRadius_pos polynomial
@@ -894,7 +932,7 @@ def compareSidecars {α : Type} {first second : Name.Coherent.CoherentNamed}
           cases same
           rfl
         let intrinsic : Intrinsic left right firstStart secondStart :=
-          ⟨inputs.1, inputs.2, ⟨prepared.val, actual⟩⟩
+          ⟨inputs.1, inputs.2, prepared.val, actual⟩
         let result := Sidecar.Compared.ofIntrinsic left right firstStart secondStart intrinsic inspectBound
         have original : result =
             left.compare right firstStart secondStart inspectInitial inspectLocal inspectBound := by

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.GreenWindow
-public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Uniform.Partition
+import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Uniform.Partition
 -- Read the original chart, its retained strip and the actual affine interval transport.
 import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.ContactTube.FillBank
 import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.ContactTube.FillChart

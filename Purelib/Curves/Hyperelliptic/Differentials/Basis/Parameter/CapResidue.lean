@@ -33,9 +33,9 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {jet : Jet curve}
 /-- The scaled remainder retains the original even affine coefficient bound. -/
 private theorem even_remainder_scaled_small (reduced : Reduced curve jet preparation input)
     (even : curve.polynomial.natDegree = 2 * genus + 2) :
-    let remainder := reduced.2.1.val.remainder
+    let remainder := reduced.degree.remainder
     (remainder.numerator.scale remainder.scale).degreeCount ≤ 2 * genus + 1 := by
-  let degree := reduced.2.1.val
+  let degree := reduced.degree
   have original := degree.remainder_small
   rewrite [even] at original
   exact (degreeCount_le_coeffs_length _).trans ((coeffs_length_scale_le _ _).trans
@@ -49,10 +49,10 @@ by the coordinate decomposition.
 -/
 theorem Reduced.even_cap_residue_zero_iff (reduced : Reduced curve jet preparation input)
     (even : curve.polynomial.natDegree = 2 * genus + 2) (origin : Canonical) (originNonzero : origin ≠ 0) :
-    let remainder := reduced.2.1.val.remainder
+    let remainder := reduced.degree.remainder
     OddPower.signedResidue remainder genus jet.val origin = 0 ↔
       infinityCoefficient curve jet (remainder.numerator.scale remainder.scale) = 0 := by
-  let degree := reduced.2.1.val
+  let degree := reduced.degree
   exact OddPower.signedResidue_even_reduced_zero_iff degree.remainder even degree.remainder_pairs jet
     (even_remainder_scaled_small reduced even) origin originNonzero
 
@@ -65,7 +65,7 @@ and their retained primitive.
 -/
 theorem Reduced.even_cap_residue_zero_iff_representable (reduced : Reduced curve jet preparation input)
     (even : curve.polynomial.natDegree = 2 * genus + 2) (origin : Canonical) (originNonzero : origin ≠ 0) :
-    OddPower.signedResidue reduced.2.1.val.remainder genus jet.val origin = 0 ↔
+    OddPower.signedResidue reduced.degree.remainder genus jet.val origin = 0 ↔
       ∃ coordinates : Purelib.Data.Vector Canonical (2 * genus),
         ∃ primitive : Expression curve.polynomial, primitive.denominator.isZero = false ∧
           input.coefficient.Equal ((differential curve jet coordinates).coefficient.add primitive.derivative) :=
@@ -74,7 +74,7 @@ theorem Reduced.even_cap_residue_zero_iff_representable (reduced : Reduced curve
 /-- Successful coordinates are recovered from the same retained remainder with zero signed even cap residue. -/
 def CoordinateReduction.ofEvenCapResidueZero (reduced : Reduced curve jet preparation input)
     (even : curve.polynomial.natDegree = 2 * genus + 2) (origin : Canonical) (originNonzero : origin ≠ 0)
-    (zero : OddPower.signedResidue reduced.2.1.val.remainder genus jet.val origin = 0) :
+    (zero : OddPower.signedResidue reduced.degree.remainder genus jet.val origin = 0) :
     CoordinateReduction curve jet preparation input :=
   ofInfinityZero reduced ((reduced.even_cap_residue_zero_iff even origin originNonzero).mp zero)
 
@@ -142,16 +142,16 @@ The genus-order jet is included along with the actual sizes of each retained
 primitive, derivative, intermediate input and final remainder.
 -/
 def Reduced.capResidueOrder (reduced : Reduced curve jet preparation input) : Nat :=
-  let degree := reduced.2.1.val
-  genus + chainCapOrder reduced.1 + reduced.1.remainder.numerator.natDegree +
+  let degree := reduced.degree
+  genus + chainCapOrder reduced.chain + reduced.chain.remainder.numerator.natDegree +
     degree.remainder.numerator.natDegree + degree.primitive.numerator.natDegree +
     degree.specification.differential.numerator.natDegree
 
 /-- The reduction's cap order contains the original genus-order prefix. -/
 theorem Reduced.genus_le_capResidueOrder (reduced : Reduced curve jet preparation input) :
     genus ≤ reduced.capResidueOrder := by
-  let degree := reduced.2.1.val
-  change genus ≤ genus + chainCapOrder reduced.1 + reduced.1.remainder.numerator.natDegree +
+  let degree := reduced.degree
+  change genus ≤ genus + chainCapOrder reduced.chain + reduced.chain.remainder.numerator.natDegree +
     degree.remainder.numerator.natDegree + degree.primitive.numerator.natDegree +
     degree.specification.differential.numerator.natDegree
   omega0
@@ -172,9 +172,9 @@ theorem Reduced.logarithmicCoefficient_even_source (reduced : Reduced curve jet 
     OddPower.logarithmicCoefficient input reduced.capResidueOrder reduced.capResidueJet.val =
       coefficient (InfinityCoefficients.radicand curve) 0 ^ input.denominatorPairs *
         (-infinityCoefficient curve jet
-          (reduced.2.1.val.remainder.numerator.scale reduced.2.1.val.remainder.scale)) := by
-  let chain := reduced.1
-  let degree := reduced.2.1.val
+          (reduced.degree.remainder.numerator.scale reduced.degree.remainder.scale)) := by
+  let chain := reduced.chain
+  let degree := reduced.degree
   let order := reduced.capResidueOrder
   let table := reduced.capResidueJet
   have orderExact : order = genus + chainCapOrder chain + chain.remainder.numerator.natDegree +
@@ -216,7 +216,7 @@ def CoordinateReduction.ofEvenSourceResidueZero (reduced : Reduced curve jet pre
     have sourceZero : OddPower.logarithmicCoefficient input reduced.capResidueOrder reduced.capResidueJet.val = 0 :=
       (OddPower.logarithmicCoefficient_even_prefix input even order agreement bound).trans zero
     let obstruction := infinityCoefficient curve jet
-      (reduced.2.1.val.remainder.numerator.scale reduced.2.1.val.remainder.scale)
+      (reduced.degree.remainder.numerator.scale reduced.degree.remainder.scale)
     let leading := coefficient (InfinityCoefficients.radicand curve) 0 ^ input.denominatorPairs
     have leadingNonzero := ExplicitField.pow_ne_zero_of_ne_zero
       (InfinityCoefficients.radicand_zero_nonzero curve) input.denominatorPairs
@@ -236,8 +236,8 @@ theorem Reduced.logarithmicCoefficient_even_source_eq_remainder (reduced : Reduc
     (even : curve.polynomial.natDegree = 2 * genus + 2) :
     OddPower.logarithmicCoefficient input reduced.capResidueOrder reduced.capResidueJet.val =
       coefficient (InfinityCoefficients.radicand curve) 0 ^ input.denominatorPairs *
-        OddPower.logarithmicCoefficient reduced.2.1.val.remainder genus jet.val := by
-  let degree := reduced.2.1.val
+        OddPower.logarithmicCoefficient reduced.degree.remainder genus jet.val := by
+  let degree := reduced.degree
   have readback := OddPower.logarithmicCoefficient_even_reduced degree.remainder even degree.remainder_pairs jet
     (even_remainder_scaled_small reduced even)
   rewrite [reduced.logarithmicCoefficient_even_source even]
@@ -268,10 +268,10 @@ theorem Reduced.signedResidue_even_source_eq_remainder (reduced : Reduced curve 
     (origin : Canonical) (originNonzero : origin ≠ 0)
     (originSquare : origin ^ 2 = coefficient (InfinityCoefficients.radicand curve) 0) :
     OddPower.signedResidue input reduced.capResidueOrder reduced.capResidueJet.val origin =
-      OddPower.signedResidue reduced.2.1.val.remainder genus jet.val origin := by
-  let degree := reduced.2.1.val
+      OddPower.signedResidue reduced.degree.remainder genus jet.val origin := by
+  let degree := reduced.degree
   have exponent : degree.remainder.denominatorExponent = 1 := by
-    change reduced.2.1.val.remainder.denominatorExponent = 1
+    change reduced.degree.remainder.denominatorExponent = 1
     rewrite [OddPowerDifferential.denominatorExponent, degree.remainder_pairs]
     rfl
   rewrite [OddPower.signedResidue, OddPower.signedResidue, reduced.logarithmicCoefficient_even_source_eq_remainder even,
@@ -298,7 +298,7 @@ theorem Reduced.signedResidue_even_source_zero_iff_representable (reduced : Redu
       ∃ coordinates : Purelib.Data.Vector Canonical (2 * genus),
         ∃ primitive : Expression curve.polynomial, primitive.denominator.isZero = false ∧
           input.coefficient.Equal ((differential curve jet coordinates).coefficient.add primitive.derivative) := by
-  let degree := reduced.2.1.val
+  let degree := reduced.degree
   let value := infinityCoefficient curve jet (degree.remainder.numerator.scale degree.remainder.scale)
   let leading := coefficient (InfinityCoefficients.radicand curve) 0 ^ input.denominatorPairs
   let signed := origin⁻¹ ^ input.denominatorExponent

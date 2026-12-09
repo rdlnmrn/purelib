@@ -111,38 +111,39 @@ theorem evalIn_unique {V : Type*} (R : RingEval V) {arity : Nat} (env : Fin arit
   induction h1 generalizing v2 with
   | const c v1 hc1 =>
       cases h2 with
-      | const _ _ hc2 => exact R.eqv_trans hc1 (R.eqv_symm hc2)
+      | const _ _ hc2 => exact R.equivalence.eqv_trans hc1 (R.equivalence.eqv_symm hc2)
   | var i v1 hi1 =>
       cases h2 with
-      | var _ _ hi2 => exact R.eqv_trans hi1 (R.eqv_symm hi2)
+      | var _ _ hi2 => exact R.equivalence.eqv_trans hi1 (R.equivalence.eqv_symm hi2)
   | add _ _ hAdd1 ihL ihR =>
       cases h2 with
       | add hl2 hr2 hAdd2 =>
-          exact R.eqv_trans hAdd1
-            (R.eqv_trans (R.add_congr (ihL hl2) (ihR hr2)) (R.eqv_symm hAdd2))
+          exact R.equivalence.eqv_trans hAdd1
+            (R.equivalence.eqv_trans (R.equivalence.add_congr (ihL hl2) (ihR hr2)) (R.equivalence.eqv_symm hAdd2))
   | neg _ hNeg1 ih =>
       cases h2 with
       | neg he2 hNeg2 =>
-          exact R.eqv_trans hNeg1 (R.eqv_trans (R.neg_congr (ih he2)) (R.eqv_symm hNeg2))
+          exact R.equivalence.eqv_trans hNeg1 (R.equivalence.eqv_trans (R.equivalence.neg_congr (ih he2))
+            (R.equivalence.eqv_symm hNeg2))
   | sub _ _ hSub1 ihL ihR =>
       cases h2 with
       | sub hl2 hr2 hSub2 =>
-          exact R.eqv_trans hSub1
-            (R.eqv_trans (R.sub_congr (ihL hl2) (ihR hr2)) (R.eqv_symm hSub2))
+          exact R.equivalence.eqv_trans hSub1
+            (R.equivalence.eqv_trans (R.equivalence.sub_congr (ihL hl2) (ihR hr2)) (R.equivalence.eqv_symm hSub2))
   | mul _ _ hMul1 ihL ihR =>
       cases h2 with
       | mul hl2 hr2 hMul2 =>
-          exact R.eqv_trans hMul1
-            (R.eqv_trans (R.mul_congr (ihL hl2) (ihR hr2)) (R.eqv_symm hMul2))
+          exact R.equivalence.eqv_trans hMul1
+            (R.equivalence.eqv_trans (R.equivalence.mul_congr (ihL hl2) (ihR hr2)) (R.equivalence.eqv_symm hMul2))
   | div _ _ hDenNz1 hDiv1 ihNum ihDen =>
       cases h2 with
       | div hNum2 hDen2 _ hDiv2 =>
           have hD := ihDen hDen2
           have hN := ihNum hNum2
           have hEqMul :=
-            R.eqv_trans hDiv1
-              (R.eqv_trans hN (R.eqv_trans (R.eqv_symm hDiv2)
-                (R.mul_congr (R.eqv_refl _) (R.eqv_symm hD))))
+            R.equivalence.eqv_trans hDiv1
+              (R.equivalence.eqv_trans hN (R.equivalence.eqv_trans (R.equivalence.eqv_symm hDiv2)
+                (R.equivalence.mul_congr (R.equivalence.eqv_refl _) (R.equivalence.eqv_symm hD))))
           exact R.eqv_of_mul_cancel_right hDenNz1 hEqMul
 
 /-- `EvalIn` is invariant under `R.eqv`-equivalent environments and values. -/
@@ -152,19 +153,23 @@ theorem evalIn_congr {V : Type*} (R : RingEval V) {arity : Nat}
     (h1 : e.EvalIn R.toEvalStructure env1 v1) :
     e.EvalIn R.toEvalStructure env2 v2 := by
   induction h1 generalizing v2 with
-  | const c _ hc => exact .const c v2 (R.eqv_trans (R.eqv_symm hv) hc)
-  | var i _ hi => exact .var i v2 (R.eqv_trans (R.eqv_symm hv) (R.eqv_trans hi (hEnv i)))
+  | const c _ hc => exact .const c v2 (R.equivalence.eqv_trans (R.equivalence.eqv_symm hv) hc)
+  | var i _ hi => exact .var i v2 (R.equivalence.eqv_trans (R.equivalence.eqv_symm hv) (R.equivalence.eqv_trans hi
+      (hEnv i)))
   | add _ _ hAdd ihL ihR =>
-      exact .add (ihL (R.eqv_refl _)) (ihR (R.eqv_refl _)) (R.eqv_trans (R.eqv_symm hv) hAdd)
+      exact .add (ihL (R.equivalence.eqv_refl _)) (ihR (R.equivalence.eqv_refl _)) (R.equivalence.eqv_trans
+        (R.equivalence.eqv_symm hv) hAdd)
   | neg _ hNeg ih =>
-      exact .neg (ih (R.eqv_refl _)) (R.eqv_trans (R.eqv_symm hv) hNeg)
+      exact .neg (ih (R.equivalence.eqv_refl _)) (R.equivalence.eqv_trans (R.equivalence.eqv_symm hv) hNeg)
   | sub _ _ hSub ihL ihR =>
-      exact .sub (ihL (R.eqv_refl _)) (ihR (R.eqv_refl _)) (R.eqv_trans (R.eqv_symm hv) hSub)
+      exact .sub (ihL (R.equivalence.eqv_refl _)) (ihR (R.equivalence.eqv_refl _)) (R.equivalence.eqv_trans
+        (R.equivalence.eqv_symm hv) hSub)
   | mul _ _ hMul ihL ihR =>
-      exact .mul (ihL (R.eqv_refl _)) (ihR (R.eqv_refl _)) (R.eqv_trans (R.eqv_symm hv) hMul)
+      exact .mul (ihL (R.equivalence.eqv_refl _)) (ihR (R.equivalence.eqv_refl _)) (R.equivalence.eqv_trans
+        (R.equivalence.eqv_symm hv) hMul)
   | div _ _ hNz hDiv ihN ihD =>
-      exact .div (ihN (R.eqv_refl _)) (ihD (R.eqv_refl _)) hNz
-        (R.eqv_trans (R.mul_congr (R.eqv_symm hv) (R.eqv_refl _)) hDiv)
+      exact .div (ihN (R.equivalence.eqv_refl _)) (ihD (R.equivalence.eqv_refl _)) hNz
+        (R.equivalence.eqv_trans (R.equivalence.mul_congr (R.equivalence.eqv_symm hv) (R.equivalence.eqv_refl _)) hDiv)
 
 private def evalMonomialRing {V : Type*} (R : RingEval V) :
     {k : Nat} → Monomial k → (Fin k → V) → V
@@ -174,10 +179,11 @@ private def evalMonomialRing {V : Type*} (R : RingEval V) :
 
 private theorem evalMonomialRing_zero {V : Type*} (R : RingEval V) :
     (k : Nat) → (env : Fin k → V) → R.eqv (evalMonomialRing R (Monomial.zero k) env) (R.ofGaussian 1)
-  | 0, _ => R.eqv_refl _
+  | 0, _ => R.equivalence.eqv_refl _
   | k + 1, env =>
-      R.eqv_trans (R.mul_congr (R.pow_zero (env 0)) (evalMonomialRing_zero R k (fun i => env i.succ)))
-        (R.one_mul _)
+      R.equivalence.eqv_trans (R.equivalence.mul_congr (R.arithmetic.pow_zero (env 0)) (evalMonomialRing_zero R k
+        (fun i => env i.succ)))
+        (R.arithmetic.one_mul _)
 
 private theorem evalMonomialRing_atom {V : Type*} (R : RingEval V) :
     {k : Nat} → (idx : Fin k) → (env : Fin k → V) →
@@ -187,32 +193,36 @@ private theorem evalMonomialRing_atom {V : Type*} (R : RingEval V) :
       refine Fin.cases ?_ ?_ idx
       · change R.eqv (R.mul (R.pow (env 0) 1) (evalMonomialRing R (Monomial.zero k) _)) (env 0)
         have hP1 : R.eqv (R.pow (env 0) 1) (env 0) :=
-          R.eqv_trans (R.pow_succ (env 0) 0)
-            (R.eqv_trans (R.mul_congr (R.pow_zero (env 0)) (R.eqv_refl _)) (R.one_mul _))
-        exact R.eqv_trans (R.mul_congr hP1 (evalMonomialRing_zero R k _)) (R.mul_one _)
+          R.equivalence.eqv_trans (R.arithmetic.pow_succ (env 0) 0)
+            (R.equivalence.eqv_trans (R.equivalence.mul_congr (R.arithmetic.pow_zero (env 0))
+              (R.equivalence.eqv_refl _)) (R.arithmetic.one_mul _))
+        exact R.equivalence.eqv_trans (R.equivalence.mul_congr hP1 (evalMonomialRing_zero R k _)) (R.mul_one _)
       · intro j
         change R.eqv (R.mul (R.pow (env 0) 0) (evalMonomialRing R (Monomial.atom k j) _)) (env j.succ)
-        exact R.eqv_trans (R.mul_congr (R.pow_zero (env 0)) (evalMonomialRing_atom R j _)) (R.one_mul _)
+        exact R.equivalence.eqv_trans (R.equivalence.mul_congr (R.arithmetic.pow_zero (env 0))
+          (evalMonomialRing_atom R j _)) (R.arithmetic.one_mul _)
 
 private theorem ringEval_mul_mul_comm {V : Type*} (R : RingEval V) (a b c d : V) :
     R.eqv (R.mul (R.mul a b) (R.mul c d)) (R.mul (R.mul a c) (R.mul b d)) := by
-  have u1 := R.mul_assoc a b (R.mul c d)
+  have u1 := R.arithmetic.mul_assoc a b (R.mul c d)
   have u2 : R.eqv (R.mul b (R.mul c d)) (R.mul c (R.mul b d)) :=
-    R.eqv_trans (R.eqv_symm (R.mul_assoc b c d))
-      (R.eqv_trans (R.mul_congr (R.mul_comm b c) (R.eqv_refl d)) (R.mul_assoc c b d))
-  exact R.eqv_trans u1 (R.eqv_trans (R.mul_congr (R.eqv_refl a) u2) (R.eqv_symm (R.mul_assoc a c _)))
+    R.equivalence.eqv_trans (R.equivalence.eqv_symm (R.arithmetic.mul_assoc b c d))
+      (R.equivalence.eqv_trans (R.equivalence.mul_congr (R.arithmetic.mul_comm b c) (R.equivalence.eqv_refl d))
+        (R.arithmetic.mul_assoc c b d))
+  exact R.equivalence.eqv_trans u1 (R.equivalence.eqv_trans (R.equivalence.mul_congr (R.equivalence.eqv_refl a) u2)
+    (R.equivalence.eqv_symm (R.arithmetic.mul_assoc a c _)))
 
 private theorem evalMonomialRing_add {V : Type*} (R : RingEval V) :
     {k : Nat} → (m1 m2 : Monomial k) → (env : Fin k → V) →
       R.eqv (evalMonomialRing R (Monomial.add m1 m2) env)
         (R.mul (evalMonomialRing R m1 env) (evalMonomialRing R m2 env))
-  | 0, .nil, .nil, _ => R.eqv_symm (R.one_mul _)
+  | 0, .nil, .nil, _ => R.equivalence.eqv_symm (R.arithmetic.one_mul _)
   | _ + 1, .cons e1 t1, .cons e2 t2, env => by
       change R.eqv (R.mul (R.pow (env 0) (e1 + e2)) (evalMonomialRing R (Monomial.add t1 t2) _))
         (R.mul (R.mul (R.pow (env 0) e1) (evalMonomialRing R t1 _))
           (R.mul (R.pow (env 0) e2) (evalMonomialRing R t2 _)))
-      have s1 := R.mul_congr (R.pow_add (env 0) e1 e2) (evalMonomialRing_add R t1 t2 (fun i => env i.succ))
-      exact R.eqv_trans s1 (ringEval_mul_mul_comm R _ _ _ _)
+      have s1 := R.equivalence.mul_congr (R.pow_add (env 0) e1 e2) (evalMonomialRing_add R t1 t2 (fun i => env i.succ))
+      exact R.equivalence.eqv_trans s1 (ringEval_mul_mul_comm R _ _ _ _)
 
 private def evalTermRing {V : Type*} (R : RingEval V) {k : Nat} (env : Fin k → V)
     (t : Term Canonical k) : V :=
@@ -223,9 +233,9 @@ private theorem evalTermRing_product {V : Type*} (R : RingEval V) {k : Nat} (env
     R.eqv (evalTermRing R env ⟨Monomial.add t1.monomial t2.monomial, t1.coefficient * t2.coefficient⟩)
       (R.mul (evalTermRing R env t1) (evalTermRing R env t2)) := by
   unfold evalTermRing
-  have s1 := R.mul_congr (R.ofGaussian_mul t1.coefficient t2.coefficient)
+  have s1 := R.equivalence.mul_congr (R.embedding.ofGaussian_mul t1.coefficient t2.coefficient)
     (evalMonomialRing_add R t1.monomial t2.monomial env)
-  exact R.eqv_trans s1 (ringEval_mul_mul_comm R _ _ _ _)
+  exact R.equivalence.eqv_trans s1 (ringEval_mul_mul_comm R _ _ _ _)
 
 private def evalTermsRing {V : Type*} (R : RingEval V) {k : Nat} (env : Fin k → V) :
     List (Term Canonical k) → V
@@ -243,17 +253,18 @@ private theorem evalTermsRing_insert {V : Type*} (R : RingEval V) {k : Nat} (env
       · rename_i hZ
         change R.eqv (R.ofGaussian 0) (R.add (R.mul (R.ofGaussian t.coefficient) _) (R.ofGaussian 0))
         rw [hZ]
-        exact R.eqv_symm (R.eqv_trans (R.add_zero _) (R.zero_mul _))
-      · exact R.eqv_refl _
+        exact R.equivalence.eqv_symm (R.equivalence.eqv_trans (R.add_zero _) (R.zero_mul _))
+      · exact R.equivalence.eqv_refl _
   | cons hd tl ih =>
       unfold Terms.insert
       split
       · rename_i hZ
         have hTZ : R.eqv (evalTermRing R env t) (R.ofGaussian 0) := by
           unfold evalTermRing; rw [hZ]; exact R.zero_mul _
-        exact R.eqv_symm (R.eqv_trans (R.add_congr hTZ (R.eqv_refl _)) (R.zero_add _))
+        exact R.equivalence.eqv_symm (R.equivalence.eqv_trans (R.equivalence.add_congr hTZ (R.equivalence.eqv_refl _))
+          (R.arithmetic.zero_add _))
       · split
-        · exact R.eqv_refl _
+        · exact R.equivalence.eqv_refl _
         · split
           · rename_i hSame
             split
@@ -261,14 +272,17 @@ private theorem evalTermsRing_insert {V : Type*} (R : RingEval V) {k : Nat} (env
               have hSum0 : R.eqv (R.add (evalTermRing R env t) (evalTermRing R env hd)) (R.ofGaussian 0) := by
                 unfold evalTermRing
                 rw [hSame]
-                have s1 := R.eqv_symm (R.right_distrib (R.ofGaussian t.coefficient)
+                have s1 := R.equivalence.eqv_symm (R.right_distrib (R.ofGaussian t.coefficient)
                   (R.ofGaussian hd.coefficient) (evalMonomialRing R hd.monomial env))
-                have s2 := R.mul_congr (R.eqv_symm (R.ofGaussian_add t.coefficient hd.coefficient))
-                  (R.eqv_refl (evalMonomialRing R hd.monomial env))
+                have s2 := R.equivalence.mul_congr (R.equivalence.eqv_symm
+                  (R.embedding.ofGaussian_add t.coefficient hd.coefficient))
+                  (R.equivalence.eqv_refl (evalMonomialRing R hd.monomial env))
                 rw [hCancel] at s2
-                exact R.eqv_trans s1 (R.eqv_trans s2 (R.zero_mul _))
-              exact R.eqv_symm (R.eqv_trans (R.eqv_symm (R.add_assoc _ _ _))
-                (R.eqv_trans (R.add_congr hSum0 (R.eqv_refl _)) (R.zero_add _)))
+                exact R.equivalence.eqv_trans s1 (R.equivalence.eqv_trans s2 (R.zero_mul _))
+              exact R.equivalence.eqv_symm (R.equivalence.eqv_trans (R.equivalence.eqv_symm
+                (R.arithmetic.add_assoc _ _ _))
+                (R.equivalence.eqv_trans (R.equivalence.add_congr hSum0 (R.equivalence.eqv_refl _))
+                  (R.arithmetic.zero_add _)))
             · change R.eqv (R.add (R.mul (R.ofGaussian (t.coefficient + hd.coefficient))
                 (evalMonomialRing R hd.monomial env)) (evalTermsRing R env tl))
                 (R.add (evalTermRing R env t) (R.add (evalTermRing R env hd) (evalTermsRing R env tl)))
@@ -276,77 +290,83 @@ private theorem evalTermsRing_insert {V : Type*} (R : RingEval V) {k : Nat} (env
                   (evalMonomialRing R hd.monomial env))
                   (R.add (evalTermRing R env t) (evalTermRing R env hd)) := by
                 unfold evalTermRing; rw [hSame]
-                exact R.eqv_trans (R.mul_congr (R.ofGaussian_add t.coefficient hd.coefficient) (R.eqv_refl _))
+                exact R.equivalence.eqv_trans (R.equivalence.mul_congr
+                  (R.embedding.ofGaussian_add t.coefficient hd.coefficient) (R.equivalence.eqv_refl _))
                   (R.right_distrib _ _ _)
-              exact R.eqv_trans (R.add_congr hComb (R.eqv_refl _)) (R.add_assoc _ _ _)
+              exact R.equivalence.eqv_trans (R.equivalence.add_congr hComb (R.equivalence.eqv_refl _))
+                (R.arithmetic.add_assoc _ _ _)
           · change R.eqv (R.add (evalTermRing R env hd) (evalTermsRing R env (Terms.insert t tl)))
               (R.add (evalTermRing R env t) (R.add (evalTermRing R env hd) (evalTermsRing R env tl)))
-            exact R.eqv_trans (R.add_congr (R.eqv_refl _) ih)
-              (R.eqv_trans (R.eqv_symm (R.add_assoc _ _ _))
-                (R.eqv_trans (R.add_congr (R.add_comm _ _) (R.eqv_refl _)) (R.add_assoc _ _ _)))
+            exact R.equivalence.eqv_trans (R.equivalence.add_congr (R.equivalence.eqv_refl _) ih)
+              (R.equivalence.eqv_trans (R.equivalence.eqv_symm (R.arithmetic.add_assoc _ _ _))
+                (R.equivalence.eqv_trans (R.equivalence.add_congr (R.arithmetic.add_comm _ _)
+                  (R.equivalence.eqv_refl _)) (R.arithmetic.add_assoc _ _ _)))
 
 private theorem evalTermsRing_accumulate {V : Type*} (R : RingEval V) {k : Nat} (env : Fin k → V)
     (input result : List (Term Canonical k)) :
     R.eqv (evalTermsRing R env (Terms.accumulate input result))
       (R.add (evalTermsRing R env input) (evalTermsRing R env result)) := by
   induction input generalizing result with
-  | nil => exact R.eqv_symm (R.zero_add _)
+  | nil => exact R.equivalence.eqv_symm (R.arithmetic.zero_add _)
   | cons hd tl ih =>
       change R.eqv (evalTermsRing R env (Terms.accumulate tl (Terms.insert hd result)))
         (R.add (R.add (evalTermRing R env hd) (evalTermsRing R env tl)) (evalTermsRing R env result))
-      have s1 := R.eqv_trans (ih (Terms.insert hd result))
-        (R.add_congr (R.eqv_refl _) (evalTermsRing_insert R env hd result))
+      have s1 := R.equivalence.eqv_trans (ih (Terms.insert hd result))
+        (R.equivalence.add_congr (R.equivalence.eqv_refl _) (evalTermsRing_insert R env hd result))
       have s2 : R.eqv (R.add (evalTermsRing R env tl) (R.add (evalTermRing R env hd) (evalTermsRing R env result)))
           (R.add (R.add (evalTermRing R env hd) (evalTermsRing R env tl)) (evalTermsRing R env result)) :=
-        R.eqv_trans (R.eqv_symm (R.add_assoc _ _ _))
-          (R.add_congr (R.add_comm _ _) (R.eqv_refl _))
-      exact R.eqv_trans s1 s2
+        R.equivalence.eqv_trans (R.equivalence.eqv_symm (R.arithmetic.add_assoc _ _ _))
+          (R.equivalence.add_congr (R.arithmetic.add_comm _ _) (R.equivalence.eqv_refl _))
+      exact R.equivalence.eqv_trans s1 s2
 
 private theorem evalTermsRing_multiplyTerm {V : Type*} (R : RingEval V) {k : Nat} (env : Fin k → V)
     (t : Term Canonical k) (input result : List (Term Canonical k)) :
     R.eqv (evalTermsRing R env (Terms.multiplyTerm t input result))
       (R.add (R.mul (evalTermRing R env t) (evalTermsRing R env input)) (evalTermsRing R env result)) := by
   induction input generalizing result with
-  | nil => exact R.eqv_symm (R.eqv_trans (R.add_congr (R.mul_zero _) (R.eqv_refl _)) (R.zero_add _))
+  | nil => exact R.equivalence.eqv_symm (R.equivalence.eqv_trans (R.equivalence.add_congr (R.mul_zero _)
+      (R.equivalence.eqv_refl _)) (R.arithmetic.zero_add _))
   | cons hd tl ih =>
       change R.eqv (evalTermsRing R env (Terms.multiplyTerm t tl (Terms.insert _ result)))
         (R.add (R.mul (evalTermRing R env t) (R.add (evalTermRing R env hd) (evalTermsRing R env tl)))
           (evalTermsRing R env result))
-      have s1 := R.eqv_trans (ih _)
-        (R.add_congr (R.eqv_refl _)
-          (R.eqv_trans (evalTermsRing_insert R env _ result)
-            (R.add_congr (evalTermRing_product R env t hd) (R.eqv_refl _))))
+      have s1 := R.equivalence.eqv_trans (ih _)
+        (R.equivalence.add_congr (R.equivalence.eqv_refl _)
+          (R.equivalence.eqv_trans (evalTermsRing_insert R env _ result)
+            (R.equivalence.add_congr (evalTermRing_product R env t hd) (R.equivalence.eqv_refl _))))
       have s2 : R.eqv (R.add (R.mul (evalTermRing R env t) (evalTermsRing R env tl))
             (R.add (R.mul (evalTermRing R env t) (evalTermRing R env hd)) (evalTermsRing R env result)))
           (R.add (R.mul (evalTermRing R env t) (R.add (evalTermRing R env hd) (evalTermsRing R env tl)))
             (evalTermsRing R env result)) :=
-        R.eqv_trans (R.eqv_symm (R.add_assoc _ _ _))
-          (R.add_congr
-            (R.eqv_trans (R.add_comm _ _) (R.eqv_symm (R.left_distrib _ _ _)))
-            (R.eqv_refl _))
-      exact R.eqv_trans s1 s2
+        R.equivalence.eqv_trans (R.equivalence.eqv_symm (R.arithmetic.add_assoc _ _ _))
+          (R.equivalence.add_congr
+            (R.equivalence.eqv_trans (R.arithmetic.add_comm _ _) (R.equivalence.eqv_symm
+              (R.arithmetic.left_distrib _ _ _)))
+            (R.equivalence.eqv_refl _))
+      exact R.equivalence.eqv_trans s1 s2
 
 private theorem evalTermsRing_multiply {V : Type*} (R : RingEval V) {k : Nat} (env : Fin k → V)
     (left right result : List (Term Canonical k)) :
     R.eqv (evalTermsRing R env (Terms.multiply left right result))
       (R.add (R.mul (evalTermsRing R env left) (evalTermsRing R env right)) (evalTermsRing R env result)) := by
   induction left generalizing result with
-  | nil => exact R.eqv_symm (R.eqv_trans (R.add_congr (R.zero_mul _) (R.eqv_refl _)) (R.zero_add _))
+  | nil => exact R.equivalence.eqv_symm (R.equivalence.eqv_trans (R.equivalence.add_congr (R.zero_mul _)
+      (R.equivalence.eqv_refl _)) (R.arithmetic.zero_add _))
   | cons hd tl ih =>
       change R.eqv (evalTermsRing R env (Terms.multiply tl right (Terms.multiplyTerm hd right result)))
         (R.add (R.mul (R.add (evalTermRing R env hd) (evalTermsRing R env tl)) (evalTermsRing R env right))
           (evalTermsRing R env result))
-      have s1 := R.eqv_trans (ih _)
-        (R.add_congr (R.eqv_refl _) (evalTermsRing_multiplyTerm R env hd right result))
+      have s1 := R.equivalence.eqv_trans (ih _)
+        (R.equivalence.add_congr (R.equivalence.eqv_refl _) (evalTermsRing_multiplyTerm R env hd right result))
       have s2 : R.eqv (R.add (R.mul (evalTermsRing R env tl) (evalTermsRing R env right))
             (R.add (R.mul (evalTermRing R env hd) (evalTermsRing R env right)) (evalTermsRing R env result)))
           (R.add (R.mul (R.add (evalTermRing R env hd) (evalTermsRing R env tl)) (evalTermsRing R env right))
             (evalTermsRing R env result)) :=
-        R.eqv_trans (R.eqv_symm (R.add_assoc _ _ _))
-          (R.add_congr
-            (R.eqv_trans (R.add_comm _ _) (R.eqv_symm (R.right_distrib _ _ _)))
-            (R.eqv_refl _))
-      exact R.eqv_trans s1 s2
+        R.equivalence.eqv_trans (R.equivalence.eqv_symm (R.arithmetic.add_assoc _ _ _))
+          (R.equivalence.add_congr
+            (R.equivalence.eqv_trans (R.arithmetic.add_comm _ _) (R.equivalence.eqv_symm (R.right_distrib _ _ _)))
+            (R.equivalence.eqv_refl _))
+      exact R.equivalence.eqv_trans s1 s2
 
 private theorem evalTermsRing_negated {V : Type*} (R : RingEval V) {k : Nat} (env : Fin k → V)
     (ts : List (Term Canonical k)) :
@@ -355,7 +375,7 @@ private theorem evalTermsRing_negated {V : Type*} (R : RingEval V) {k : Nat} (en
   induction ts with
   | nil =>
       have h0 : (-0 : Canonical) = 0 := by decide +kernel
-      have hEq := R.ofGaussian_neg 0
+      have hEq := R.embedding.ofGaussian_neg 0
       rw [h0] at hEq
       exact hEq
   | cons hd tl ih =>
@@ -363,8 +383,9 @@ private theorem evalTermsRing_negated {V : Type*} (R : RingEval V) {k : Nat} (en
         (evalTermsRing R env (tl.map _))) (R.neg (R.add (evalTermRing R env hd) (evalTermsRing R env tl)))
       have hHd : R.eqv (R.mul (R.ofGaussian (-hd.coefficient)) (evalMonomialRing R hd.monomial env))
           (R.neg (evalTermRing R env hd)) :=
-        R.eqv_trans (R.mul_congr (R.ofGaussian_neg hd.coefficient) (R.eqv_refl _)) (R.neg_mul _ _)
-      exact R.eqv_trans (R.add_congr hHd ih) (R.eqv_symm (R.neg_add _ _))
+        R.equivalence.eqv_trans (R.equivalence.mul_congr (R.embedding.ofGaussian_neg hd.coefficient)
+          (R.equivalence.eqv_refl _)) (R.neg_mul _ _)
+      exact R.equivalence.eqv_trans (R.equivalence.add_congr hHd ih) (R.equivalence.eqv_symm (R.neg_add _ _))
 
 /-- Evaluate a sparse polynomial over `Canonical` inside any `RingEval V`. -/
 private def evalSparseRing {V : Type*} (R : RingEval V) {k : Nat} (env : Fin k → V)
@@ -374,13 +395,14 @@ private def evalSparseRing {V : Type*} (R : RingEval V) {k : Nat} (env : Fin k �
 private theorem evalSparseRing_eq {V : Type*} (R : RingEval V) {k : Nat} (env : Fin k → V)
     {p q : Sparse Canonical k} (h : p = q) :
     R.eqv (evalSparseRing R env p) (evalSparseRing R env q) := by
-  rw [h]; exact R.eqv_refl _
+  rw [h]; exact R.equivalence.eqv_refl _
 
 private theorem ringEval_ofGaussian_sub {V : Type*} (R : RingEval V) (a b : Canonical) :
     R.eqv (R.ofGaussian (a - b)) (R.sub (R.ofGaussian a) (R.ofGaussian b)) := by
   rw [sub_eq_add_neg]
-  exact R.eqv_trans (R.ofGaussian_add a (-b))
-    (R.eqv_trans (R.add_congr (R.eqv_refl _) (R.ofGaussian_neg b)) (R.eqv_symm (R.sub_eq_add_neg _ _)))
+  exact R.equivalence.eqv_trans (R.embedding.ofGaussian_add a (-b))
+    (R.equivalence.eqv_trans (R.equivalence.add_congr (R.equivalence.eqv_refl _) (R.embedding.ofGaussian_neg b))
+      (R.equivalence.eqv_symm (R.arithmetic.sub_eq_add_neg _ _)))
 
 private theorem sparse_const_neg {k : Nat} (a : Canonical) :
     (Sparse.constant (-a) : Sparse Canonical k) = -Sparse.constant a := by
@@ -421,51 +443,63 @@ private theorem basePoly_eval_neg {n : Nat} (a : Fin n → Canonical) (p : BaseP
 private theorem evalSparseRing_ofTerms {V : Type*} (R : RingEval V) {k : Nat} (env : Fin k → V)
     (ts : List (Term Canonical k)) :
     R.eqv (evalSparseRing R env (Sparse.ofTerms ts)) (evalTermsRing R env ts) :=
-  R.eqv_trans (evalTermsRing_accumulate R env ts []) (R.add_zero _)
+  R.equivalence.eqv_trans (evalTermsRing_accumulate R env ts []) (R.add_zero _)
 
 private theorem evalSparseRing_constant {V : Type*} (R : RingEval V) {k : Nat} (env : Fin k → V)
     (c : Canonical) : R.eqv (evalSparseRing R env (Sparse.constant c)) (R.ofGaussian c) :=
-  R.eqv_trans (evalSparseRing_ofTerms R env [⟨Monomial.zero k, c⟩])
-    (R.eqv_trans (R.add_zero _)
-      (R.eqv_trans (R.mul_congr (R.eqv_refl _) (evalMonomialRing_zero R k env)) (R.mul_one _)))
+  R.equivalence.eqv_trans (evalSparseRing_ofTerms R env [⟨Monomial.zero k, c⟩])
+    (R.equivalence.eqv_trans (R.add_zero _)
+      (R.equivalence.eqv_trans (R.equivalence.mul_congr (R.equivalence.eqv_refl _) (evalMonomialRing_zero R k env))
+        (R.mul_one _)))
 
 private theorem evalSparseRing_atom {V : Type*} (R : RingEval V) {k : Nat} (env : Fin k → V)
     (i : Fin k) : R.eqv (evalSparseRing R env (Sparse.atom i)) (env i) :=
-  R.eqv_trans (evalSparseRing_ofTerms R env [⟨Monomial.atom k i, 1⟩])
-    (R.eqv_trans (R.add_zero _)
-      (R.eqv_trans (R.one_mul _) (evalMonomialRing_atom R i env)))
+  R.equivalence.eqv_trans (evalSparseRing_ofTerms R env [⟨Monomial.atom k i, 1⟩])
+    (R.equivalence.eqv_trans (R.add_zero _)
+      (R.equivalence.eqv_trans (R.arithmetic.one_mul _) (evalMonomialRing_atom R i env)))
 
 private theorem evalSparseRing_add {V : Type*} (R : RingEval V) {k : Nat} (env : Fin k → V)
     (p q : Sparse Canonical k) :
-    R.eqv (evalSparseRing R env (p + q)) (R.add (evalSparseRing R env p) (evalSparseRing R env q)) :=
-  evalTermsRing_accumulate R env p.terms q.terms
+    R.eqv (evalSparseRing R env (p + q)) (R.add (evalSparseRing R env p) (evalSparseRing R env q)) := by
+  change R.eqv (evalTermsRing R env (Terms.merge p.terms q.terms)) _
+  rw [Terms.merge_eq_accumulate p.canonical q.canonical]
+  exact evalTermsRing_accumulate R env p.terms q.terms
 
 private theorem evalSparseRing_neg {V : Type*} (R : RingEval V) {k : Nat} (env : Fin k → V)
     (p : Sparse Canonical k) :
     R.eqv (evalSparseRing R env (-p)) (R.neg (evalSparseRing R env p)) :=
-  R.eqv_trans (evalSparseRing_ofTerms R env _) (evalTermsRing_negated R env p.terms)
+  R.equivalence.eqv_trans (evalSparseRing_ofTerms R env _) (evalTermsRing_negated R env p.terms)
 
 private theorem evalSparseRing_sub {V : Type*} (R : RingEval V) {k : Nat} (env : Fin k → V)
     (p q : Sparse Canonical k) :
     R.eqv (evalSparseRing R env (p - q)) (R.sub (evalSparseRing R env p) (evalSparseRing R env q)) :=
-  R.eqv_trans (evalSparseRing_add R env p (-q))
-    (R.eqv_trans (R.add_congr (R.eqv_refl _) (evalSparseRing_neg R env q))
-      (R.eqv_symm (R.sub_eq_add_neg _ _)))
+  R.equivalence.eqv_trans (evalSparseRing_add R env p (-q))
+    (R.equivalence.eqv_trans (R.equivalence.add_congr (R.equivalence.eqv_refl _) (evalSparseRing_neg R env q))
+      (R.equivalence.eqv_symm (R.arithmetic.sub_eq_add_neg _ _)))
 
 private theorem evalSparseRing_mul {V : Type*} (R : RingEval V) {k : Nat} (env : Fin k → V)
     (p q : Sparse Canonical k) :
-    R.eqv (evalSparseRing R env (p * q)) (R.mul (evalSparseRing R env p) (evalSparseRing R env q)) :=
-  R.eqv_trans (evalTermsRing_multiply R env p.terms q.terms []) (R.add_zero _)
+    R.eqv (evalSparseRing R env (p * q)) (R.mul (evalSparseRing R env p) (evalSparseRing R env q)) := by
+  change R.eqv (evalTermsRing R env (Terms.multiplyBalanced p.terms q.terms)) _
+  have bal : R.eqv (evalTermsRing R env (Terms.multiplyBalanced p.terms q.terms))
+      (evalTermsRing R env (Terms.multiply p.terms q.terms [])) :=
+    Terms.multiplyBalanced_hom R.eqv (R.ofGaussian 0) R.add R.equivalence.eqv_refl R.equivalence.eqv_symm
+      R.equivalence.eqv_trans R.equivalence.add_congr R.add_zero R.arithmetic.add_assoc R.arithmetic.add_comm
+      (evalTermsRing R env) (R.equivalence.eqv_refl _) (evalTermsRing_accumulate R env)
+      (fun t rs => R.mul (evalTermRing R env t) (evalTermsRing R env rs))
+      (evalTermsRing_multiplyTerm R env) p.terms q.terms q.canonical
+  exact R.equivalence.eqv_trans bal
+    (R.equivalence.eqv_trans (evalTermsRing_multiply R env p.terms q.terms []) (R.add_zero _))
 
 private theorem evalSparseRing_pow {V : Type*} (R : RingEval V) {k : Nat} (env : Fin k → V)
     (p : Sparse Canonical k) : (m : Nat) →
     R.eqv (evalSparseRing R env (p ^ m)) (R.pow (evalSparseRing R env p) m)
-  | 0 => R.eqv_trans (evalSparseRing_constant R env 1) (R.eqv_symm (R.pow_zero _))
+  | 0 => R.equivalence.eqv_trans (evalSparseRing_constant R env 1) (R.equivalence.eqv_symm (R.arithmetic.pow_zero _))
   | m + 1 => by
       rw [_root_.pow_succ]
-      exact R.eqv_trans (evalSparseRing_mul R env (p ^ m) p)
-        (R.eqv_trans (R.mul_congr (evalSparseRing_pow R env p m) (R.eqv_refl _))
-          (R.eqv_symm (R.pow_succ _ m)))
+      exact R.equivalence.eqv_trans (evalSparseRing_mul R env (p ^ m) p)
+        (R.equivalence.eqv_trans (R.equivalence.mul_congr (evalSparseRing_pow R env p m) (R.equivalence.eqv_refl _))
+          (R.equivalence.eqv_symm (R.arithmetic.pow_succ _ m)))
 
 private theorem evalSparseRing_ofGaussian {V : Type*} (R : RingEval V) {k : Nat}
     (a : Fin k → Canonical) (p : Sparse Canonical k) :
@@ -474,54 +508,55 @@ private theorem evalSparseRing_ofGaussian {V : Type*} (R : RingEval V) {k : Nat}
       R.eqv (evalMonomialRing R mon (fun i => R.ofGaussian (b i))) (R.ofGaussian (mon.eval b)) := by
     intro m mon
     induction mon with
-    | nil => intro _; exact R.eqv_refl _
+    | nil => intro _; exact R.equivalence.eqv_refl _
     | cons e tail ih =>
         intro b
         change R.eqv (R.mul (R.pow (R.ofGaussian (b 0)) e) _) (R.ofGaussian (b 0 ^ e * tail.eval _))
-        exact R.eqv_trans
-          (R.mul_congr (R.eqv_symm (R.ofGaussian_pow (b 0) e)) (ih (fun i => b i.succ)))
-          (R.eqv_symm (R.ofGaussian_mul _ _))
+        exact R.equivalence.eqv_trans
+          (R.equivalence.mul_congr (R.equivalence.eqv_symm (R.ofGaussian_pow (b 0) e)) (ih (fun i => b i.succ)))
+          (R.equivalence.eqv_symm (R.embedding.ofGaussian_mul _ _))
   unfold evalSparseRing Sparse.eval
   induction p.terms with
-  | nil => exact R.eqv_refl _
+  | nil => exact R.equivalence.eqv_refl _
   | cons hd tl ih =>
       change R.eqv (R.add (R.mul (R.ofGaussian hd.coefficient) (evalMonomialRing R hd.monomial _)) _)
         (R.ofGaussian (hd.coefficient * hd.monomial.eval a + Terms.eval a tl))
-      exact R.eqv_trans
-        (R.add_congr
-          (R.eqv_trans (R.mul_congr (R.eqv_refl _) (hMon hd.monomial a)) (R.eqv_symm (R.ofGaussian_mul _ _)))
+      exact R.equivalence.eqv_trans
+        (R.equivalence.add_congr
+          (R.equivalence.eqv_trans (R.equivalence.mul_congr (R.equivalence.eqv_refl _) (hMon hd.monomial a))
+            (R.equivalence.eqv_symm (R.embedding.ofGaussian_mul _ _)))
           ih)
-        (R.eqv_symm (R.ofGaussian_add _ _))
+        (R.equivalence.eqv_symm (R.embedding.ofGaussian_add _ _))
 
 private theorem esr_add {V : Type*} (R : RingEval V) {k : Nat} (env : Fin k → V)
     {p q : Sparse Canonical k} {vp vq : V}
     (hp : R.eqv (evalSparseRing R env p) vp) (hq : R.eqv (evalSparseRing R env q) vq) :
     R.eqv (evalSparseRing R env (p + q)) (R.add vp vq) :=
-  R.eqv_trans (evalSparseRing_add R env p q) (R.add_congr hp hq)
+  R.equivalence.eqv_trans (evalSparseRing_add R env p q) (R.equivalence.add_congr hp hq)
 
 private theorem esr_sub {V : Type*} (R : RingEval V) {k : Nat} (env : Fin k → V)
     {p q : Sparse Canonical k} {vp vq : V}
     (hp : R.eqv (evalSparseRing R env p) vp) (hq : R.eqv (evalSparseRing R env q) vq) :
     R.eqv (evalSparseRing R env (p - q)) (R.sub vp vq) :=
-  R.eqv_trans (evalSparseRing_sub R env p q) (R.sub_congr hp hq)
+  R.equivalence.eqv_trans (evalSparseRing_sub R env p q) (R.equivalence.sub_congr hp hq)
 
 private theorem esr_neg {V : Type*} (R : RingEval V) {k : Nat} (env : Fin k → V)
     {p : Sparse Canonical k} {vp : V}
     (hp : R.eqv (evalSparseRing R env p) vp) :
     R.eqv (evalSparseRing R env (-p)) (R.neg vp) :=
-  R.eqv_trans (evalSparseRing_neg R env p) (R.neg_congr hp)
+  R.equivalence.eqv_trans (evalSparseRing_neg R env p) (R.equivalence.neg_congr hp)
 
 private theorem esr_mul {V : Type*} (R : RingEval V) {k : Nat} (env : Fin k → V)
     {p q : Sparse Canonical k} {vp vq : V}
     (hp : R.eqv (evalSparseRing R env p) vp) (hq : R.eqv (evalSparseRing R env q) vq) :
     R.eqv (evalSparseRing R env (p * q)) (R.mul vp vq) :=
-  R.eqv_trans (evalSparseRing_mul R env p q) (R.mul_congr hp hq)
+  R.equivalence.eqv_trans (evalSparseRing_mul R env p q) (R.equivalence.mul_congr hp hq)
 
 private theorem esr_pow {V : Type*} (R : RingEval V) {k : Nat} (env : Fin k → V)
     {p : Sparse Canonical k} {vp : V}
     (hp : R.eqv (evalSparseRing R env p) vp) (m : Nat) :
     R.eqv (evalSparseRing R env (p ^ m)) (R.pow vp m) :=
-  R.eqv_trans (evalSparseRing_pow R env p m) (R.pow_congr hp m)
+  R.equivalence.eqv_trans (evalSparseRing_pow R env p m) (R.pow_congr hp m)
 
 attribute [local irreducible] evalSparseRing Sparse.add Sparse.sub Sparse.neg Sparse.mul Sparse.pow
   Sparse.ofTerms Sparse.constant Sparse.atom
@@ -565,7 +600,7 @@ theorem RatExpr.evalIn_liftArity {V : Type*} (R : RingEval V) {a b : Nat} (h : a
     (RatExpr.liftArity h e).EvalIn R.toEvalStructure envB v := by
   induction he with
   | const c v hc => exact .const c v hc
-  | var i v hi => exact .var ⟨i.val, Nat.lt_of_lt_of_le i.isLt h⟩ v (R.eqv_trans hi (hAgree i))
+  | var i v hi => exact .var ⟨i.val, Nat.lt_of_lt_of_le i.isLt h⟩ v (R.equivalence.eqv_trans hi (hAgree i))
   | add _ _ hAdd ihL ihR => exact .add ihL ihR hAdd
   | neg _ hNeg ih => exact .neg ih hNeg
   | sub _ _ hSub ihL ihR => exact .sub ihL ihR hSub
@@ -575,17 +610,17 @@ theorem RatExpr.evalIn_liftArity {V : Type*} (R : RingEval V) {a b : Nat} (h : a
 theorem RatExpr.evalIn_pow {V : Type*} (R : RingEval V) {arity : Nat} (env : Fin arity → V)
     {e : RatExpr arity} {v : V} (he : e.EvalIn R.toEvalStructure env v) :
     (k : Nat) → (RatExpr.pow e k).EvalIn R.toEvalStructure env (R.pow v k)
-  | 0 => .const 1 (R.pow v 0) (R.pow_zero v)
-  | k + 1 => .mul (RatExpr.evalIn_pow R env he k) he (R.pow_succ v k)
+  | 0 => .const 1 (R.pow v 0) (R.arithmetic.pow_zero v)
+  | k + 1 => .mul (RatExpr.evalIn_pow R env he k) he (R.arithmetic.pow_succ v k)
 
 theorem RatExpr.evalIn_sumFin {V : Type*} (R : RingEval V) {arity : Nat} (env : Fin arity → V) :
     {m : Nat} → {f : Fin m → RatExpr arity} → {vals : Fin m → V} →
     (∀ i, (f i).EvalIn R.toEvalStructure env (vals i)) →
     (RatExpr.sumFin f).EvalIn R.toEvalStructure env (R.sumFin vals)
-  | 0, _, _, _ => .const 0 (R.ofGaussian 0) (R.eqv_refl _)
+  | 0, _, _, _ => .const 0 (R.ofGaussian 0) (R.equivalence.eqv_refl _)
   | _ + 1, f, vals, hf =>
       .add (hf 0) (RatExpr.evalIn_sumFin R env (f := fun i => f i.succ) (vals := fun i => vals i.succ)
-        (fun i => hf i.succ)) (R.eqv_refl _)
+        (fun i => hf i.succ)) (R.equivalence.eqv_refl _)
 
 theorem RatExpr.evalIn_subst {V : Type*} (R : RingEval V) {a b : Nat}
     (subExpr : Fin a → RatExpr b) (envA : Fin a → V) (envB : Fin b → V)
@@ -594,7 +629,7 @@ theorem RatExpr.evalIn_subst {V : Type*} (R : RingEval V) {a b : Nat}
     (RatExpr.subst subExpr e).EvalIn R.toEvalStructure envB v := by
   induction he with
   | const c v hc => exact .const c v hc
-  | var i v hi => exact evalIn_congr R (fun _ => R.eqv_refl _) (R.eqv_symm hi) (hSub i)
+  | var i v hi => exact evalIn_congr R (fun _ => R.equivalence.eqv_refl _) (R.equivalence.eqv_symm hi) (hSub i)
   | add _ _ hAdd ihL ihR => exact .add ihL ihR hAdd
   | neg _ hNeg ih => exact .neg ih hNeg
   | sub _ _ hSubE ihL ihR => exact .sub ihL ihR hSubE
@@ -643,7 +678,7 @@ theorem PureRadicalTower.toRatExpr_evalIn {V : Type*} (R : RingEval V) :
     (T : PureRadicalTower Rational h rank A) → (u : Fin h → V) → (e : AlgElem A) →
     (PureRadicalTower.toRatExpr T e).EvalIn R.toEvalStructure (combineEnv Fin.elim0 u)
       (PureRadicalTower.evalAlgElem R T u e)
-  | 0, 1, _, .nil, _, e => .const _ _ (R.eqv_refl _)
+  | 0, 1, _, .nil, _, e => .const _ _ (R.equivalence.eqv_refl _)
   | j + 1, _, _, .snoc base deg _ _, u, e => by
       unfold PureRadicalTower.toRatExpr PureRadicalTower.evalAlgElem
       apply RatExpr.evalIn_sumFin R (combineEnv Fin.elim0 u)
@@ -668,15 +703,15 @@ theorem PureRadicalTower.toRatExpr_evalIn {V : Type*} (R : RingEval V) :
             have hR := combineEnv_right (V := V) Fin.elim0 u ⟨i.val, hLtJ1⟩
             rwa [← hIdx] at hR
           rw [hEqL, hEqR]
-          exact R.eqv_refl _
+          exact R.equivalence.eqv_refl _
         · exact PureRadicalTower.toRatExpr_evalIn R base (fun i => u i.castSucc) (radicalSlot e k)
       have hVar : (RatExpr.var ⟨0 + j, Nat.lt_succ_self (0 + j)⟩ : RatExpr (0 + (j + 1))).EvalIn
           R.toEvalStructure (combineEnv Fin.elim0 u) (u ⟨j, Nat.lt_succ_self j⟩) := by
         refine .var ⟨0 + j, Nat.lt_succ_self (0 + j)⟩ _ ?_
         have hR := combineEnv_right (V := V) Fin.elim0 u ⟨j, Nat.lt_succ_self j⟩
         rw [hR]
-        exact R.eqv_refl _
-      exact .mul hLift (RatExpr.evalIn_pow R _ hVar k.val) (R.eqv_refl _)
+        exact R.equivalence.eqv_refl _
+      exact .mul hLift (RatExpr.evalIn_pow R _ hVar k.val) (R.equivalence.eqv_refl _)
 
 private theorem ringEval_sumFin_of_algSumFin {V : Type*} (R : RingEval V)
     {d : Nat} {B : FinAlgebra Rational d} (φ : AlgElem B → V)
@@ -687,15 +722,16 @@ private theorem ringEval_sumFin_of_algSumFin {V : Type*} (R : RingEval V)
   | 0, _ => hZero
   | _ + 1, f => by
       rw [Purelib.Algebra.FiniteSum.Fin.sumFin_succ]
-      exact R.eqv_trans (hAdd (f 0) _)
-        (R.add_congr (R.eqv_refl _) (ringEval_sumFin_of_algSumFin R φ hZero hAdd fun i => f i.succ))
+      exact R.equivalence.eqv_trans (hAdd (f 0) _)
+        (R.equivalence.add_congr (R.equivalence.eqv_refl _) (ringEval_sumFin_of_algSumFin R φ hZero hAdd fun i =>
+          f i.succ))
 
 /-- `PureRadicalTower.evalAlgElem` respects `0`. -/
 theorem PureRadicalTower.evalAlgElem_zero {V : Type*} (R : RingEval V) :
     {h rank : Nat} → {A : FinAlgebra Rational rank} →
     (T : PureRadicalTower Rational h rank A) → (u : Fin h → V) →
     R.eqv (PureRadicalTower.evalAlgElem R T u 0) (R.ofGaussian 0)
-  | 0, 1, _, .nil, _ => R.eqv_refl _
+  | 0, 1, _, .nil, _ => R.equivalence.eqv_refl _
   | j + 1, _, _, .snoc (A := B) base deg hDeg rad, u => by
       have hp1 : 1 ≤ deg := Nat.le_trans (Nat.le_succ 1) hDeg
       unfold PureRadicalTower.evalAlgElem
@@ -708,9 +744,10 @@ theorem PureRadicalTower.evalAlgElem_zero {V : Type*} (R : RingEval V) :
           change rowSlice (0 : AlgElem (radicalStepAlg B deg hp1 rad)).val k i = (0 : AlgElem B).val i
           rw [rowSlice_apply, AlgElem.zero_val, AlgElem.zero_val, vecZero_apply, vecZero_apply]
         rw [hSl]
-        exact R.eqv_trans (R.mul_congr (evalAlgElem_zero R base (fun i => u i.castSucc)) (R.eqv_refl _))
+        exact R.equivalence.eqv_trans (R.equivalence.mul_congr (evalAlgElem_zero R base (fun i => u i.castSucc))
+          (R.equivalence.eqv_refl _))
           (R.zero_mul _)
-      exact R.eqv_trans (R.sumFin_congr hTerm) (R.sumFin_zero deg)
+      exact R.equivalence.eqv_trans (R.sumFin_congr hTerm) (R.sumFin_zero deg)
 
 /-- `PureRadicalTower.evalAlgElem` respects `1`. -/
 theorem PureRadicalTower.evalAlgElem_one {V : Type*} (R : RingEval V) :
@@ -721,7 +758,7 @@ theorem PureRadicalTower.evalAlgElem_one {V : Type*} (R : RingEval V) :
       unfold PureRadicalTower.evalAlgElem
       have h1 : (1 : AlgElem (baseAlg Rational)).val ⟨0, Nat.zero_lt_one⟩ = 1 :=
         PureRadicalTower.one_zero_eq_one .nil
-      rw [h1]; exact R.eqv_refl _
+      rw [h1]; exact R.equivalence.eqv_refl _
   | j + 1, _, _, .snoc (A := B) base deg hDeg rad, u => by
       have hp1 : 1 ≤ deg := Nat.le_trans (Nat.le_succ 1) hDeg
       unfold PureRadicalTower.evalAlgElem
@@ -742,15 +779,15 @@ theorem PureRadicalTower.evalAlgElem_one {V : Type*} (R : RingEval V) :
         by_cases hk : k = ⟨0, hp1⟩
         · subst hk
           rw [ite_eq_left rfl, ite_eq_left rfl]
-          exact R.eqv_trans
-            (R.mul_congr (evalAlgElem_one R base (fun i => u i.castSucc)) (R.pow_zero _))
-            (R.one_mul _)
+          exact R.equivalence.eqv_trans
+            (R.equivalence.mul_congr (evalAlgElem_one R base (fun i => u i.castSucc)) (R.arithmetic.pow_zero _))
+            (R.arithmetic.one_mul _)
         · have hk0 : k.val ≠ 0 := fun h0 => hk (Fin.ext h0)
           rw [ite_eq_right hk0, ite_eq_right hk]
-          exact R.eqv_trans
-            (R.mul_congr (evalAlgElem_zero R base (fun i => u i.castSucc)) (R.eqv_refl _))
+          exact R.equivalence.eqv_trans
+            (R.equivalence.mul_congr (evalAlgElem_zero R base (fun i => u i.castSucc)) (R.equivalence.eqv_refl _))
             (R.zero_mul _)
-      exact R.eqv_trans (R.sumFin_congr hTerm) (R.sumFin_single ⟨0, hp1⟩ (R.ofGaussian 1))
+      exact R.equivalence.eqv_trans (R.sumFin_congr hTerm) (R.sumFin_single ⟨0, hp1⟩ (R.ofGaussian 1))
 
 /-- `PureRadicalTower.evalAlgElem` respects addition. -/
 theorem PureRadicalTower.evalAlgElem_add {V : Type*} (R : RingEval V) :
@@ -763,7 +800,7 @@ theorem PureRadicalTower.evalAlgElem_add {V : Type*} (R : RingEval V) :
       have hAdd : (x + y).val ⟨0, Nat.zero_lt_one⟩ = x.val ⟨0, Nat.zero_lt_one⟩ + y.val ⟨0, Nat.zero_lt_one⟩ :=
         vecAdd_apply x.val y.val ⟨0, Nat.zero_lt_one⟩
       rw [hAdd, ratToGaussian_add]
-      exact R.ofGaussian_add _ _
+      exact R.embedding.ofGaussian_add _ _
   | j + 1, _, _, .snoc (A := B) base deg hDeg rad, u, x, y => by
       unfold PureRadicalTower.evalAlgElem
       have hTerm : ∀ k : Fin deg,
@@ -780,10 +817,10 @@ theorem PureRadicalTower.evalAlgElem_add {V : Type*} (R : RingEval V) :
           rw [rowSlice_apply, AlgElem.add_val, AlgElem.add_val, vecAdd_apply, vecAdd_apply,
             rowSlice_apply, rowSlice_apply]
         rw [hSl]
-        exact R.eqv_trans
-          (R.mul_congr (evalAlgElem_add R base (fun i => u i.castSucc) _ _) (R.eqv_refl _))
+        exact R.equivalence.eqv_trans
+          (R.equivalence.mul_congr (evalAlgElem_add R base (fun i => u i.castSucc) _ _) (R.equivalence.eqv_refl _))
           (R.right_distrib _ _ _)
-      exact R.eqv_trans (R.sumFin_congr hTerm) (R.sumFin_add _ _)
+      exact R.equivalence.eqv_trans (R.sumFin_congr hTerm) (R.sumFin_add _ _)
 
 /-- `PureRadicalTower.evalAlgElem` respects scalar multiplication `AlgElem.smul q x`. -/
 theorem PureRadicalTower.evalAlgElem_smul {V : Type*} (R : RingEval V) :
@@ -796,7 +833,7 @@ theorem PureRadicalTower.evalAlgElem_smul {V : Type*} (R : RingEval V) :
       have hSm : (AlgElem.smul q x).val ⟨0, Nat.zero_lt_one⟩ = q * x.val ⟨0, Nat.zero_lt_one⟩ :=
         vecSmul_apply q x.val ⟨0, Nat.zero_lt_one⟩
       rw [hSm, ratToGaussian_mul]
-      exact R.ofGaussian_mul _ _
+      exact R.embedding.ofGaussian_mul _ _
   | j + 1, _, _, .snoc (A := B) base deg hDeg rad, u, q, x => by
       unfold PureRadicalTower.evalAlgElem
       have hTerm : ∀ k : Fin deg,
@@ -810,18 +847,18 @@ theorem PureRadicalTower.evalAlgElem_smul {V : Type*} (R : RingEval V) :
           unfold radicalSlot
           rw [rowSlice_apply, AlgElem.smul_val, AlgElem.smul_val, vecSmul_apply, vecSmul_apply, rowSlice_apply]
         rw [hSl]
-        exact R.eqv_trans
-          (R.mul_congr (evalAlgElem_smul R base (fun i => u i.castSucc) q _) (R.eqv_refl _))
-          (R.mul_assoc _ _ _)
-      exact R.eqv_trans (R.sumFin_congr hTerm) (R.sumFin_mul_left _ _)
+        exact R.equivalence.eqv_trans
+          (R.equivalence.mul_congr (evalAlgElem_smul R base (fun i => u i.castSucc) q _) (R.equivalence.eqv_refl _))
+          (R.arithmetic.mul_assoc _ _ _)
+      exact R.equivalence.eqv_trans (R.sumFin_congr hTerm) (R.sumFin_mul_left _ _)
 
 /-- `PureRadicalTower.evalAlgElem` respects `AlgElem.scalar q`. -/
 theorem PureRadicalTower.evalAlgElem_scalar {V : Type*} (R : RingEval V)
     {h rank : Nat} {A : FinAlgebra Rational rank}
     (T : PureRadicalTower Rational h rank A) (u : Fin h → V) (q : Rational) :
     R.eqv (PureRadicalTower.evalAlgElem R T u (AlgElem.scalar q)) (R.ofGaussian (ratToGaussian q)) :=
-  R.eqv_trans (evalAlgElem_smul R T u q 1)
-    (R.eqv_trans (R.mul_congr (R.eqv_refl _) (evalAlgElem_one R T u)) (R.mul_one _))
+  R.equivalence.eqv_trans (evalAlgElem_smul R T u q 1)
+    (R.equivalence.eqv_trans (R.equivalence.mul_congr (R.equivalence.eqv_refl _) (evalAlgElem_one R T u)) (R.mul_one _))
 
 /-- `PureRadicalTower.evalAlgElem` respects multiplication on every valid radical branch. -/
 theorem PureRadicalTower.evalAlgElem_mul {V : Type*} (R : RingEval V) :
@@ -838,7 +875,7 @@ theorem PureRadicalTower.evalAlgElem_mul {V : Type*} (R : RingEval V) :
         change (baseAlg Rational).mul x.val y.val ⟨0, Nat.zero_lt_one⟩ = _
         unfold baseAlg; dsimp only; exact Purelib.Data.Vector.Basic.vectorOfFn_apply _ _
       rw [hMul, ratToGaussian_mul]
-      exact R.ofGaussian_mul _ _
+      exact R.embedding.ofGaussian_mul _ _
   | j + 1, _, _, .snoc (A := B) base deg hDeg rad, u, hValid, x, y => by
       have hp1 : 1 ≤ deg := Nat.le_trans (Nat.le_succ 1) hDeg
       let uInit : Fin j → V := fun i => u i.castSucc
@@ -847,7 +884,7 @@ theorem PureRadicalTower.evalAlgElem_mul {V : Type*} (R : RingEval V) :
       obtain ⟨hValidBase, rVal, hrEval, hPowEq⟩ := hValid
       have hrMatch : R.eqv rVal (φ rad) :=
         evalIn_unique R _ hrEval (PureRadicalTower.toRatExpr_evalIn R base uInit rad)
-      have hUjPow : R.eqv (R.pow uj deg) (φ rad) := R.eqv_trans hPowEq hrMatch
+      have hUjPow : R.eqv (R.pow uj deg) (φ rad) := R.equivalence.eqv_trans hPowEq hrMatch
       have hφZero : R.eqv (φ 0) (R.ofGaussian 0) := evalAlgElem_zero R base uInit
       have hφAdd : ∀ a b, R.eqv (φ (a + b)) (R.add (φ a) (φ b)) := evalAlgElem_add R base uInit
       have hφMul : ∀ a b, R.eqv (φ (a * b)) (R.mul (φ a) (φ b)) :=
@@ -867,30 +904,33 @@ theorem PureRadicalTower.evalAlgElem_mul {V : Type*} (R : RingEval V) :
           change rowSlice ((radicalStepAlg B deg hp1 rad).mul x.val y.val) m = _
           rw [radicalStepAlg_mul, rowSlice_unflattenVec]
         rw [hSl]; unfold radicalSlotMul
-        refine R.eqv_trans (R.mul_congr (ringEval_sumFin_of_algSumFin R φ hφZero hφAdd _) (R.eqv_refl _)) ?_
-        refine R.eqv_trans (R.eqv_symm (R.sumFin_mul_right (R.pow uj m.val) _)) ?_
+        refine R.equivalence.eqv_trans (R.equivalence.mul_congr (ringEval_sumFin_of_algSumFin R φ hφZero hφAdd _)
+          (R.equivalence.eqv_refl _)) ?_
+        refine R.equivalence.eqv_trans (R.equivalence.eqv_symm (R.sumFin_mul_right (R.pow uj m.val) _)) ?_
         apply R.sumFin_congr; intro a
-        refine R.eqv_trans (R.mul_congr (ringEval_sumFin_of_algSumFin R φ hφZero hφAdd _) (R.eqv_refl _)) ?_
-        refine R.eqv_trans (R.eqv_symm (R.sumFin_mul_right (R.pow uj m.val) _)) ?_
+        refine R.equivalence.eqv_trans (R.equivalence.mul_congr (ringEval_sumFin_of_algSumFin R φ hφZero hφAdd _)
+          (R.equivalence.eqv_refl _)) ?_
+        refine R.equivalence.eqv_trans (R.equivalence.eqv_symm (R.sumFin_mul_right (R.pow uj m.val) _)) ?_
         apply R.sumFin_congr; intro b
         dsimp only [cell]
         by_cases h1 : a.val + b.val = m.val
         · rw [ite_eq_left h1, ite_eq_left h1]
-          exact R.mul_congr (hφMul (radicalSlot x a) (radicalSlot y b)) (R.eqv_refl _)
+          exact R.equivalence.mul_congr (hφMul (radicalSlot x a) (radicalSlot y b)) (R.equivalence.eqv_refl _)
         · rw [ite_eq_right h1, ite_eq_right h1]
           by_cases h2 : a.val + b.val = m.val + deg
           · rw [ite_eq_left h2, ite_eq_left h2]
-            exact R.mul_congr
-              (R.eqv_trans (hφMul rad _) (R.mul_congr (R.eqv_refl _) (hφMul (radicalSlot x a) (radicalSlot y b))))
-              (R.eqv_refl _)
+            exact R.equivalence.mul_congr
+              (R.equivalence.eqv_trans (hφMul rad _) (R.equivalence.mul_congr (R.equivalence.eqv_refl _) (hφMul
+                (radicalSlot x a) (radicalSlot y b))))
+              (R.equivalence.eqv_refl _)
           · rw [ite_eq_right h2, ite_eq_right h2]
-            exact R.eqv_trans (R.mul_congr hφZero (R.eqv_refl _)) (R.zero_mul _)
+            exact R.equivalence.eqv_trans (R.equivalence.mul_congr hφZero (R.equivalence.eqv_refl _)) (R.zero_mul _)
       have hLHS : R.eqv (PureRadicalTower.evalAlgElem R (.snoc base deg hDeg rad) u (x * y))
           (R.sumFin fun a : Fin deg => R.sumFin fun b : Fin deg =>
             R.sumFin fun m : Fin deg => cell m a b) := by
         unfold PureRadicalTower.evalAlgElem
-        refine R.eqv_trans (R.sumFin_congr hStep1) ?_
-        refine R.eqv_trans (R.sumFin_swap _) ?_
+        refine R.equivalence.eqv_trans (R.sumFin_congr hStep1) ?_
+        refine R.equivalence.eqv_trans (R.sumFin_swap _) ?_
         apply R.sumFin_congr; intro a
         exact R.sumFin_swap (fun m b => cell m a b)
       have hCellSum : ∀ a b : Fin deg,
@@ -906,14 +946,14 @@ theorem PureRadicalTower.evalAlgElem_mul {V : Type*} (R : RingEval V) :
             by_cases hm : m = m0
             · subst hm
               rw [ite_eq_left rfl, ite_eq_left rfl]
-              exact R.eqv_trans
-                (R.mul_congr (R.eqv_refl _) (R.pow_add uj a.val b.val))
+              exact R.equivalence.eqv_trans
+                (R.equivalence.mul_congr (R.equivalence.eqv_refl _) (R.pow_add uj a.val b.val))
                 (ringEval_mul_mul_comm R _ _ _ _)
             · have hNe1 : a.val + b.val ≠ m.val := fun e => hm (Fin.ext e.symm)
               have hNe2 : a.val + b.val ≠ m.val + deg := by omega0
               rw [ite_eq_right hNe1, ite_eq_right hNe2, ite_eq_right hm]
-              exact R.eqv_refl _
-          exact R.eqv_trans (R.sumFin_congr hAt) (R.sumFin_single m0 _)
+              exact R.equivalence.eqv_refl _
+          exact R.equivalence.eqv_trans (R.sumFin_congr hAt) (R.sumFin_single m0 _)
         · let m0 : Fin deg := ⟨a.val + b.val - deg, by omega0⟩
           have hAt : ∀ m : Fin deg, R.eqv (cell m a b)
               (if m = m0 then R.mul (R.mul (φ (radicalSlot x a)) (R.pow uj a.val))
@@ -927,27 +967,30 @@ theorem PureRadicalTower.evalAlgElem_mul {V : Type*} (R : RingEval V) :
               have hPow : R.eqv (R.mul (R.pow uj deg) (R.pow uj (a.val + b.val - deg)))
                   (R.mul (R.pow uj a.val) (R.pow uj b.val)) := by
                 have hAdd : deg + (a.val + b.val - deg) = a.val + b.val := by omega0
-                exact R.eqv_trans (R.eqv_symm (R.pow_add uj deg (a.val + b.val - deg)))
+                exact R.equivalence.eqv_trans (R.equivalence.eqv_symm (R.pow_add uj deg (a.val + b.val - deg)))
                   (by rw [hAdd]; exact R.pow_add uj a.val b.val)
-              have s1 := R.mul_congr
-                (R.mul_congr (R.eqv_symm hUjPow) (R.eqv_refl (R.mul (φ (radicalSlot x a)) (φ (radicalSlot y b)))))
-                (R.eqv_refl (R.pow uj (a.val + b.val - deg)))
+              have s1 := R.equivalence.mul_congr
+                (R.equivalence.mul_congr (R.equivalence.eqv_symm hUjPow) (R.equivalence.eqv_refl (R.mul (φ
+                  (radicalSlot x a)) (φ (radicalSlot y b)))))
+                (R.equivalence.eqv_refl (R.pow uj (a.val + b.val - deg)))
               have s2 : R.eqv (R.mul (R.mul (R.pow uj deg) (R.mul (φ (radicalSlot x a)) (φ (radicalSlot y b))))
                   (R.pow uj (a.val + b.val - deg)))
                   (R.mul (R.mul (φ (radicalSlot x a)) (φ (radicalSlot y b)))
                     (R.mul (R.pow uj deg) (R.pow uj (a.val + b.val - deg)))) :=
-                R.eqv_trans (R.mul_congr (R.mul_comm _ _) (R.eqv_refl _)) (R.mul_assoc _ _ _)
-              exact R.eqv_trans s1
-                (R.eqv_trans s2 (R.eqv_trans (R.mul_congr (R.eqv_refl _) hPow)
+                R.equivalence.eqv_trans (R.equivalence.mul_congr (R.arithmetic.mul_comm _ _)
+                  (R.equivalence.eqv_refl _)) (R.arithmetic.mul_assoc _ _ _)
+              exact R.equivalence.eqv_trans s1
+                (R.equivalence.eqv_trans s2 (R.equivalence.eqv_trans (R.equivalence.mul_congr
+                  (R.equivalence.eqv_refl _) hPow)
                   (ringEval_mul_mul_comm R _ _ _ _)))
             · have hNe1 : a.val + b.val ≠ m.val := by omega0
               have hNe2 : a.val + b.val ≠ m.val + deg := fun e => hm (Fin.ext (by dsimp only [m0]; omega0))
               rw [ite_eq_right hNe1, ite_eq_right hNe2, ite_eq_right hm]
-              exact R.eqv_refl _
-          exact R.eqv_trans (R.sumFin_congr hAt) (R.sumFin_single m0 _)
-      refine R.eqv_trans hLHS ?_
-      refine R.eqv_trans (R.sumFin_congr fun a => R.sumFin_congr fun b => hCellSum a b) ?_
-      refine R.eqv_trans (R.sumFin_congr fun a => R.sumFin_mul_left _ _) ?_
+              exact R.equivalence.eqv_refl _
+          exact R.equivalence.eqv_trans (R.sumFin_congr hAt) (R.sumFin_single m0 _)
+      refine R.equivalence.eqv_trans hLHS ?_
+      refine R.equivalence.eqv_trans (R.sumFin_congr fun a => R.sumFin_congr fun b => hCellSum a b) ?_
+      refine R.equivalence.eqv_trans (R.sumFin_congr fun a => R.sumFin_mul_left _ _) ?_
       exact R.sumFin_mul_right _ _
 
 /-- `PureRadicalTower.evalAlgElem` respects natural powers on every valid radical branch. -/
@@ -956,12 +999,12 @@ theorem PureRadicalTower.evalAlgElem_pow {V : Type*} (R : RingEval V)
     (T : PureRadicalTower Rational h rank A) (u : Fin h → V)
     (hValid : (PureRadicalTower.toRadicalTower T).ValidIn R.toEvalStructure Fin.elim0 u) (x : AlgElem A) :
     (k : Nat) → R.eqv (PureRadicalTower.evalAlgElem R T u (x ^ k)) (R.pow (PureRadicalTower.evalAlgElem R T u x) k)
-  | 0 => R.eqv_trans (evalAlgElem_one R T u) (R.eqv_symm (R.pow_zero _))
+  | 0 => R.equivalence.eqv_trans (evalAlgElem_one R T u) (R.equivalence.eqv_symm (R.arithmetic.pow_zero _))
   | k + 1 => by
       rw [_root_.pow_succ]
-      exact R.eqv_trans (evalAlgElem_mul R T u hValid (x ^ k) x)
-        (R.eqv_trans (R.mul_congr (evalAlgElem_pow R T u hValid x k) (R.eqv_refl _))
-          (R.eqv_symm (R.pow_succ _ k)))
+      exact R.equivalence.eqv_trans (evalAlgElem_mul R T u hValid (x ^ k) x)
+        (R.equivalence.eqv_trans (R.equivalence.mul_congr (evalAlgElem_pow R T u hValid x k) (R.equivalence.eqv_refl _))
+          (R.equivalence.eqv_symm (R.arithmetic.pow_succ _ k)))
 
 /-- Evaluate a descending rational polynomial coefficient list inside any `RingEval V` via Horner's rule. -/
 @[expose] def evalPolyCoeffsRing {V : Type*} (R : RingEval V) (cs : List Rational) (v : V) : V :=
@@ -982,8 +1025,8 @@ theorem evalDensePolyRing_congr {V : Type*} (R : RingEval V) (f : DensePolynomia
     | nil => intro _ _ hAcc; exact hAcc
     | cons c rest ih =>
         intro acc1 acc2 hAcc
-        exact ih _ _ (R.add_congr (R.mul_congr hAcc hv) (R.eqv_refl _))
-  exact hFold f.coeffs (R.ofGaussian 0) (R.ofGaussian 0) (R.eqv_refl _)
+        exact ih _ _ (R.equivalence.add_congr (R.equivalence.mul_congr hAcc hv) (R.equivalence.eqv_refl _))
+  exact hFold f.coeffs (R.ofGaussian 0) (R.ofGaussian 0) (R.equivalence.eqv_refl _)
 
 /-- `PureRadicalTower.evalAlgElem` intertwines `evalPolyAlg` with `evalDensePolyRing`. -/
 theorem PureRadicalTower.evalAlgElem_evalPolyAlg {V : Type*} (R : RingEval V)
@@ -1004,9 +1047,10 @@ theorem PureRadicalTower.evalAlgElem_evalPolyAlg {V : Type*} (R : RingEval V)
     | cons c rest ih =>
         intro accA accV hAcc
         apply ih
-        exact R.eqv_trans (evalAlgElem_add R T u _ _)
-          (R.add_congr
-            (R.eqv_trans (evalAlgElem_mul R T u hValid accA e) (R.mul_congr hAcc (R.eqv_refl _)))
+        exact R.equivalence.eqv_trans (evalAlgElem_add R T u _ _)
+          (R.equivalence.add_congr
+            (R.equivalence.eqv_trans (evalAlgElem_mul R T u hValid accA e) (R.equivalence.mul_congr hAcc
+              (R.equivalence.eqv_refl _)))
             (evalAlgElem_scalar R T u c))
   exact hFold f.coeffs 0 (R.ofGaussian 0) (evalAlgElem_zero R T u)
 
@@ -1030,11 +1074,11 @@ theorem PureRadicalTower.toRadicalFormula_universal_branch_soundness {h rank : N
   refine ⟨⟨PureRadicalTower.evalAlgElem R T u e, PureRadicalTower.toRatExpr_evalIn R T u e⟩, fun val hEval => ?_⟩
   have hEq : R.eqv val (PureRadicalTower.evalAlgElem R T u e) :=
     evalIn_unique R _ hEval (PureRadicalTower.toRatExpr_evalIn R T u e)
-  apply (R.isZero_iff _).mpr
+  apply (R.equivalence.isZero_iff _).mpr
   have h1 := evalDensePolyRing_congr R f hEq
-  have h2 := R.eqv_symm (PureRadicalTower.evalAlgElem_evalPolyAlg R T u hValid f e)
+  have h2 := R.equivalence.eqv_symm (PureRadicalTower.evalAlgElem_evalPolyAlg R T u hValid f e)
   rw [hRoot] at h2
-  exact R.eqv_trans h1 (R.eqv_trans h2 (evalAlgElem_zero R T u))
+  exact R.equivalence.eqv_trans h1 (R.equivalence.eqv_trans h2 (evalAlgElem_zero R T u))
 
 private theorem validIn_congr_u {V : Type*} (R : RingEval V) {n : Nat} :
     {h : Nat} → (tw : RadicalTower n h) → (a : Fin n → V) →
@@ -1049,26 +1093,26 @@ private theorem validIn_congr_u {V : Type*} (R : RingEval V) {n : Nat} :
         · have h1 := combineEnv_left (V := V) a (fun k => u1 k.castSucc) ⟨i.val, hi⟩
           have h2 := combineEnv_left (V := V) a (fun k => u2 k.castSucc) ⟨i.val, hi⟩
           have hIdx : i = ⟨i.val, Nat.lt_of_lt_of_le hi (Nat.le_add_right n j)⟩ := Fin.ext rfl
-          rw [hIdx, h1, h2]; exact R.eqv_refl _
+          rw [hIdx, h1, h2]; exact R.equivalence.eqv_refl _
         · have hSub : i.val - n < j := by omega0
           have h1 := combineEnv_right (V := V) a (fun k => u1 k.castSucc) ⟨i.val - n, hSub⟩
           have h2 := combineEnv_right (V := V) a (fun k => u2 k.castSucc) ⟨i.val - n, hSub⟩
           have hIdx : i = ⟨n + (i.val - n), Nat.add_lt_add_left hSub n⟩ := Fin.ext (by dsimp only; omega0)
           rw [hIdx, h1, h2]; exact hUInit ⟨i.val - n, hSub⟩
       refine ⟨validIn_congr_u R base a hUInit hBase, r,
-        evalIn_congr R hEnv (R.eqv_refl r) hrEval,
-        R.eqv_trans (R.pow_congr (R.eqv_symm (hU ⟨j, Nat.lt_succ_self j⟩)) stage.degree) hPow⟩
+        evalIn_congr R hEnv (R.equivalence.eqv_refl r) hrEval,
+        R.equivalence.eqv_trans (R.pow_congr (R.equivalence.eqv_symm (hU ⟨j, Nat.lt_succ_self j⟩)) stage.degree) hPow⟩
 
 private theorem evalAlgElem_congr_u {V : Type*} (R : RingEval V) :
     {h rank : Nat} → {A : FinAlgebra Rational rank} →
     (T : PureRadicalTower Rational h rank A) →
     {u1 u2 : Fin h → V} → (∀ i, R.eqv (u1 i) (u2 i)) → (e : AlgElem A) →
     R.eqv (PureRadicalTower.evalAlgElem R T u1 e) (PureRadicalTower.evalAlgElem R T u2 e)
-  | 0, 1, _, .nil, _, _, _, _ => R.eqv_refl _
+  | 0, 1, _, .nil, _, _, _, _ => R.equivalence.eqv_refl _
   | j + 1, _, _, .snoc base _ _ _, u1, u2, hU, e => by
       unfold PureRadicalTower.evalAlgElem
       apply R.sumFin_congr; intro k
-      exact R.mul_congr (evalAlgElem_congr_u R base (fun i => hU i.castSucc) (radicalSlot e k))
+      exact R.equivalence.mul_congr (evalAlgElem_congr_u R base (fun i => hU i.castSucc) (radicalSlot e k))
         (R.pow_congr (hU ⟨j, Nat.lt_succ_self j⟩) k.val)
 
 /-- **Constructive Branch Existence from a `ℚ`-Algebra Homomorphism**:
@@ -1099,7 +1143,7 @@ theorem PureRadicalTower.exists_branch_of_hom {V : Type*} (R : RingEval V) :
         rw [vecSmul_apply]
         have h1 : (baseAlg Rational).one ⟨0, Nat.zero_lt_one⟩ = 1 := PureRadicalTower.one_zero_eq_one .nil
         rw [h1, mul_one]
-      have hEq := R.eqv_symm (hScalar (e.val ⟨0, Nat.zero_lt_one⟩))
+      have hEq := R.equivalence.eqv_symm (hScalar (e.val ⟨0, Nat.zero_lt_one⟩))
       rw [← hSc] at hEq
       exact hEq
   | j + 1, _, _, .snoc (A := B) base deg hDeg rad, ψ, hZero, hOne, hAdd, hMul, hScalar => by
@@ -1129,42 +1173,46 @@ theorem PureRadicalTower.exists_branch_of_hom {V : Type*} (R : RingEval V) :
       have hPowG : ∀ k : Nat, R.eqv (ψ (g ^ k)) (R.pow (ψ g) k) := by
         intro k
         induction k with
-        | zero => rw [_root_.pow_zero]; exact R.eqv_trans hOne (R.eqv_symm (R.pow_zero _))
+        | zero =>
+            rw [_root_.pow_zero]
+            exact R.equivalence.eqv_trans hOne (R.equivalence.eqv_symm (R.arithmetic.pow_zero _))
         | succ k ihk =>
             rw [_root_.pow_succ]
-            exact R.eqv_trans (hMul (g ^ k) g)
-              (R.eqv_trans (R.mul_congr ihk (R.eqv_refl _)) (R.eqv_symm (R.pow_succ _ k)))
+            exact R.equivalence.eqv_trans (hMul (g ^ k) g)
+              (R.equivalence.eqv_trans (R.equivalence.mul_congr ihk (R.equivalence.eqv_refl _)) (R.equivalence.eqv_symm
+                (R.arithmetic.pow_succ _ k)))
       have hValidU : (PureRadicalTower.toRadicalTower (.snoc base deg hDeg rad)).ValidIn
           R.toEvalStructure Fin.elim0 u := by
         refine ⟨validIn_congr_u R (PureRadicalTower.toRadicalTower base) Fin.elim0
-            (fun i => by rw [hUInit i]; exact R.eqv_refl _) hValidBase,
+            (fun i => by rw [hUInit i]; exact R.equivalence.eqv_refl _) hValidBase,
           PureRadicalTower.evalAlgElem R base (fun i => u i.castSucc) rad,
           PureRadicalTower.toRatExpr_evalIn R base (fun i => u i.castSucc) rad, ?_⟩
         change R.eqv (R.pow (u ⟨j, Nat.lt_succ_self j⟩) deg) _
         rw [hULast]
         have hGdeg : R.eqv (R.pow (ψ g) deg) (ψB rad) := by
-          have h1 := R.eqv_symm (hPowG deg)
+          have h1 := R.equivalence.eqv_symm (hPowG deg)
           rw [radicalGen_pow_eq B deg hDeg rad] at h1
           exact h1
         have hEvRad : R.eqv (ψB rad) (PureRadicalTower.evalAlgElem R base (fun i => u i.castSucc) rad) :=
-          R.eqv_trans (R.eqv_symm (hEvalBase rad))
-            (evalAlgElem_congr_u R base (fun i => by rw [hUInit i]; exact R.eqv_refl _) rad)
-        exact R.eqv_trans hGdeg hEvRad
+          R.equivalence.eqv_trans (R.equivalence.eqv_symm (hEvalBase rad))
+            (evalAlgElem_congr_u R base (fun i => by rw [hUInit i]; exact R.equivalence.eqv_refl _) rad)
+        exact R.equivalence.eqv_trans hGdeg hEvRad
       refine ⟨u, hValidU, fun e => ?_⟩
       unfold PureRadicalTower.evalAlgElem
       have hDecomp := radicalStep_eq_sumFin B deg hDeg rad e
       have hSumPsi : R.eqv (ψ e) (R.sumFin fun k : Fin deg => ψ (incl.toFun (radicalSlot e k) * g ^ k.val)) := by
         conv_lhs => rw [hDecomp]
         exact ringEval_sumFin_of_algSumFin R ψ hZero hAdd _
-      refine R.eqv_trans ?_ (R.eqv_symm hSumPsi)
+      refine R.equivalence.eqv_trans ?_ (R.equivalence.eqv_symm hSumPsi)
       apply R.sumFin_congr; intro k
       rw [hULast]
       have hBaseK : R.eqv (PureRadicalTower.evalAlgElem R base (fun i => u i.castSucc) (radicalSlot e k))
           (ψ (incl.toFun (radicalSlot e k))) :=
-        R.eqv_trans (evalAlgElem_congr_u R base (fun i => by rw [hUInit i]; exact R.eqv_refl _) (radicalSlot e k))
+        R.equivalence.eqv_trans
+          (evalAlgElem_congr_u R base (fun i => by rw [hUInit i]; exact R.equivalence.eqv_refl _) (radicalSlot e k))
           (hEvalBase (radicalSlot e k))
-      exact R.eqv_trans (R.mul_congr hBaseK (R.eqv_symm (hPowG k.val)))
-        (R.eqv_symm (hMul (incl.toFun (radicalSlot e k)) (g ^ k.val)))
+      exact R.equivalence.eqv_trans (R.equivalence.mul_congr hBaseK (R.equivalence.eqv_symm (hPowG k.val)))
+        (R.equivalence.eqv_symm (hMul (incl.toFun (radicalSlot e k)) (g ^ k.val)))
 
 /-- **End-to-End Solvable-Galois to `RadicalFormula` Compiler**:
 Given any finite solvable Galois extension `(L, G)` over `ℚ` and any root `r ∈ L` of `f ∈ ℚ[X]`,
@@ -1197,8 +1245,8 @@ def solvable_galois_to_radicalFormula {N : Nat} (L : FinFieldExt Rational N)
 theorem prodFinRing_congr {V : Type*} (R : RingEval V) :
     {m : Nat} → {f g : Fin m → V} → (∀ i, R.eqv (f i) (g i)) →
     R.eqv (prodFinRing R f) (prodFinRing R g)
-  | 0, _, _, _ => R.eqv_refl _
-  | _ + 1, _, _, h => R.mul_congr (h 0) (prodFinRing_congr R fun i => h i.succ)
+  | 0, _, _, _ => R.equivalence.eqv_refl _
+  | _ + 1, _, _, h => R.equivalence.mul_congr (h 0) (prodFinRing_congr R fun i => h i.succ)
 
 private theorem prodFinRing_eq_zero_of_factor {V : Type*} (R : RingEval V) :
     {m : Nat} → (f : Fin m → V) → (j : Fin m) → R.eqv (f j) (R.ofGaussian 0) →
@@ -1208,10 +1256,10 @@ private theorem prodFinRing_eq_zero_of_factor {V : Type*} (R : RingEval V) :
       cases j using Fin.cases with
       | zero =>
           unfold prodFinRing
-          exact R.eqv_trans (R.mul_congr hj (R.eqv_refl _)) (R.zero_mul _)
+          exact R.equivalence.eqv_trans (R.equivalence.mul_congr hj (R.equivalence.eqv_refl _)) (R.zero_mul _)
       | succ j' =>
           unfold prodFinRing
-          exact R.eqv_trans (R.mul_congr (R.eqv_refl _)
+          exact R.equivalence.eqv_trans (R.equivalence.mul_congr (R.equivalence.eqv_refl _)
             (prodFinRing_eq_zero_of_factor R (fun k => f k.succ) j' hj)) (R.mul_zero _)
 
 /-- `PureRadicalTower.evalAlgElem` respects negation. -/
@@ -1225,10 +1273,10 @@ theorem PureRadicalTower.evalAlgElem_neg {V : Type*} (R : RingEval V)
     rw [AlgElem.neg_val, vecNeg_apply, AlgElem.smul_val, vecSmul_apply]; ring1
   rw [hEq]
   have hNeg1 : R.eqv (R.ofGaussian (ratToGaussian (-1))) (R.neg (R.ofGaussian 1)) := by
-    rw [ratToGaussian_neg, ratToGaussian_one]; exact R.ofGaussian_neg 1
-  exact R.eqv_trans (evalAlgElem_smul R T u (-1) x)
-    (R.eqv_trans (R.mul_congr hNeg1 (R.eqv_refl _))
-      (R.eqv_trans (R.neg_mul _ _) (R.neg_congr (R.one_mul _))))
+    rw [ratToGaussian_neg, ratToGaussian_one]; exact R.embedding.ofGaussian_neg 1
+  exact R.equivalence.eqv_trans (evalAlgElem_smul R T u (-1) x)
+    (R.equivalence.eqv_trans (R.equivalence.mul_congr hNeg1 (R.equivalence.eqv_refl _))
+      (R.equivalence.eqv_trans (R.neg_mul _ _) (R.equivalence.neg_congr (R.arithmetic.one_mul _))))
 
 /-- `PureRadicalTower.evalAlgElem` respects subtraction. -/
 theorem PureRadicalTower.evalAlgElem_sub {V : Type*} (R : RingEval V)
@@ -1237,9 +1285,9 @@ theorem PureRadicalTower.evalAlgElem_sub {V : Type*} (R : RingEval V)
     R.eqv (PureRadicalTower.evalAlgElem R T u (x - y))
       (R.sub (PureRadicalTower.evalAlgElem R T u x) (PureRadicalTower.evalAlgElem R T u y)) := by
   rw [sub_eq_add_neg]
-  exact R.eqv_trans (evalAlgElem_add R T u x (-y))
-    (R.eqv_trans (R.add_congr (R.eqv_refl _) (evalAlgElem_neg R T u y))
-      (R.eqv_symm (R.sub_eq_add_neg _ _)))
+  exact R.equivalence.eqv_trans (evalAlgElem_add R T u x (-y))
+    (R.equivalence.eqv_trans (R.equivalence.add_congr (R.equivalence.eqv_refl _) (evalAlgElem_neg R T u y))
+      (R.equivalence.eqv_symm (R.arithmetic.sub_eq_add_neg _ _)))
 
 /-- `PureRadicalTower.evalAlgElem` respects finite products on every valid branch. -/
 theorem PureRadicalTower.evalAlgElem_prodFin {V : Type*} (R : RingEval V)
@@ -1252,8 +1300,8 @@ theorem PureRadicalTower.evalAlgElem_prodFin {V : Type*} (R : RingEval V)
   | 0, _ => evalAlgElem_one R T u
   | _ + 1, f => by
       unfold prodFin prodFinRing
-      exact R.eqv_trans (evalAlgElem_mul R T u hValid (f 0) _)
-        (R.mul_congr (R.eqv_refl _) (evalAlgElem_prodFin R T u hValid fun i => f i.succ))
+      exact R.equivalence.eqv_trans (evalAlgElem_mul R T u hValid (f 0) _)
+        (R.equivalence.mul_congr (R.equivalence.eqv_refl _) (evalAlgElem_prodFin R T u hValid fun i => f i.succ))
 
 private def evalRingCoeffsV {V : Type*} (R : RingEval V) (cs : List V) (x : V) : V :=
   cs.foldl (fun acc c => R.add (R.mul acc x) c) (R.ofGaussian 0)
@@ -1264,7 +1312,8 @@ private theorem evalRingCoeffsV_foldl_congr {V : Type*} (R : RingEval V) (x : V)
         (cs.foldl (fun acc c => R.add (R.mul acc x) c) acc2)
   | [], _, _, hAcc => hAcc
   | c :: rest, _, _, hAcc =>
-      evalRingCoeffsV_foldl_congr R x rest (R.add_congr (R.mul_congr hAcc (R.eqv_refl x)) (R.eqv_refl c))
+      evalRingCoeffsV_foldl_congr R x rest (R.equivalence.add_congr (R.equivalence.mul_congr hAcc
+        (R.equivalence.eqv_refl x)) (R.equivalence.eqv_refl c))
 
 private theorem evalRingCoeffsV_add {V : Type*} (R : RingEval V) (x : V) :
     ∀ (cs : List V) (acc1 acc2 : V),
@@ -1272,24 +1321,27 @@ private theorem evalRingCoeffsV_add {V : Type*} (R : RingEval V) (x : V) :
         (R.add (cs.foldl (fun acc c => R.add (R.mul acc x) c) acc1)
           (R.mul acc2 (R.pow x cs.length)))
   | [], acc1, acc2 =>
-      R.eqv_symm (R.add_congr (R.eqv_refl acc1)
-        (R.eqv_trans (R.mul_congr (R.eqv_refl acc2) (R.pow_zero x)) (R.mul_one acc2)))
+      R.equivalence.eqv_symm (R.equivalence.add_congr (R.equivalence.eqv_refl acc1)
+        (R.equivalence.eqv_trans (R.equivalence.mul_congr (R.equivalence.eqv_refl acc2) (R.arithmetic.pow_zero x))
+          (R.mul_one acc2)))
   | c :: rest, acc1, acc2 => by
       change R.eqv (rest.foldl _ (R.add (R.mul (R.add acc1 acc2) x) c))
         (R.add (rest.foldl _ (R.add (R.mul acc1 x) c)) (R.mul acc2 (R.pow x (rest.length + 1))))
       have hStep : R.eqv (R.add (R.mul (R.add acc1 acc2) x) c)
           (R.add (R.add (R.mul acc1 x) c) (R.mul acc2 x)) :=
-        R.eqv_trans (R.add_congr (R.right_distrib acc1 acc2 x) (R.eqv_refl c))
-          (R.eqv_trans (R.add_assoc _ _ _)
-            (R.eqv_trans (R.add_congr (R.eqv_refl _) (R.add_comm _ _)) (R.eqv_symm (R.add_assoc _ _ _))))
-      have h1 := R.eqv_trans (evalRingCoeffsV_foldl_congr R x rest hStep)
+        R.equivalence.eqv_trans (R.equivalence.add_congr (R.right_distrib acc1 acc2 x) (R.equivalence.eqv_refl c))
+          (R.equivalence.eqv_trans (R.arithmetic.add_assoc _ _ _)
+            (R.equivalence.eqv_trans (R.equivalence.add_congr (R.equivalence.eqv_refl _) (R.arithmetic.add_comm _ _))
+              (R.equivalence.eqv_symm (R.arithmetic.add_assoc _ _ _))))
+      have h1 := R.equivalence.eqv_trans (evalRingCoeffsV_foldl_congr R x rest hStep)
         (evalRingCoeffsV_add R x rest (R.add (R.mul acc1 x) c) (R.mul acc2 x))
       have hPow : R.eqv (R.mul (R.mul acc2 x) (R.pow x rest.length))
           (R.mul acc2 (R.pow x (rest.length + 1))) :=
-        R.eqv_trans (R.mul_assoc acc2 x (R.pow x rest.length))
-          (R.mul_congr (R.eqv_refl acc2)
-            (R.eqv_trans (R.mul_comm x (R.pow x rest.length)) (R.eqv_symm (R.pow_succ x rest.length))))
-      exact R.eqv_trans h1 (R.add_congr (R.eqv_refl _) hPow)
+        R.equivalence.eqv_trans (R.arithmetic.mul_assoc acc2 x (R.pow x rest.length))
+          (R.equivalence.mul_congr (R.equivalence.eqv_refl acc2)
+            (R.equivalence.eqv_trans (R.arithmetic.mul_comm x (R.pow x rest.length)) (R.equivalence.eqv_symm
+              (R.arithmetic.pow_succ x rest.length))))
+      exact R.equivalence.eqv_trans h1 (R.equivalence.add_congr (R.equivalence.eqv_refl _) hPow)
 
 private theorem evalRingCoeffsV_cons {V : Type*} (R : RingEval V) (c : V) (cs : List V) (x : V) :
     R.eqv (evalRingCoeffsV R (c :: cs) x)
@@ -1297,9 +1349,9 @@ private theorem evalRingCoeffsV_cons {V : Type*} (R : RingEval V) (c : V) (cs : 
   unfold evalRingCoeffsV
   change R.eqv (cs.foldl _ (R.add (R.mul (R.ofGaussian 0) x) c)) _
   have hInit : R.eqv (R.add (R.mul (R.ofGaussian 0) x) c) (R.add (R.ofGaussian 0) c) :=
-    R.add_congr (R.zero_mul x) (R.eqv_refl c)
-  exact R.eqv_trans (evalRingCoeffsV_foldl_congr R x cs hInit)
-    (R.eqv_trans (evalRingCoeffsV_add R x cs (R.ofGaussian 0) c) (R.add_comm _ _))
+    R.equivalence.add_congr (R.zero_mul x) (R.equivalence.eqv_refl c)
+  exact R.equivalence.eqv_trans (evalRingCoeffsV_foldl_congr R x cs hInit)
+    (R.equivalence.eqv_trans (evalRingCoeffsV_add R x cs (R.ofGaussian 0) c) (R.arithmetic.add_comm _ _))
 
 private theorem evalRingCoeffsV_dropWhile_zero {V : Type*} (R : RingEval V)
     {rank : Nat} {A : FinAlgebra Rational rank} (φ : AlgElem A → V)
@@ -1307,7 +1359,7 @@ private theorem evalRingCoeffsV_dropWhile_zero {V : Type*} (R : RingEval V)
     R.eqv (evalRingCoeffsV R ((cs.dropWhile (fun c => decide (c = 0))).map φ) x)
       (evalRingCoeffsV R (cs.map φ) x) := by
   induction cs with
-  | nil => exact R.eqv_refl _
+  | nil => exact R.equivalence.eqv_refl _
   | cons c rest ih =>
       by_cases hc : c = 0
       · subst hc
@@ -1320,15 +1372,17 @@ private theorem evalRingCoeffsV_dropWhile_zero {V : Type*} (R : RingEval V)
         rw [hDrop, List.map_cons]
         have hHead0 : R.eqv (R.add (R.mul (φ 0) (R.pow x (rest.map φ).length))
             (evalRingCoeffsV R (rest.map φ) x)) (evalRingCoeffsV R (rest.map φ) x) :=
-          R.eqv_trans (R.add_congr (R.eqv_trans (R.mul_congr hZero (R.eqv_refl _)) (R.zero_mul _))
-            (R.eqv_refl _)) (R.zero_add _)
-        exact R.eqv_trans ih (R.eqv_trans (R.eqv_symm hHead0) (R.eqv_symm (evalRingCoeffsV_cons R _ _ x)))
+          R.equivalence.eqv_trans (R.equivalence.add_congr (R.equivalence.eqv_trans (R.equivalence.mul_congr hZero
+            (R.equivalence.eqv_refl _)) (R.zero_mul _))
+            (R.equivalence.eqv_refl _)) (R.arithmetic.zero_add _)
+        exact R.equivalence.eqv_trans ih (R.equivalence.eqv_trans (R.equivalence.eqv_symm hHead0)
+          (R.equivalence.eqv_symm (evalRingCoeffsV_cons R _ _ x)))
       · have hDrop : (c :: rest).dropWhile (fun y => decide (y = 0)) = c :: rest := by
           change (match decide (c = 0) with
             | true => rest.dropWhile (fun y => decide (y = 0))
             | false => c :: rest) = _
           rw [decide_eq_false hc]
-        rw [hDrop]; exact R.eqv_refl _
+        rw [hDrop]; exact R.equivalence.eqv_refl _
 
 private theorem evalRingCoeffsV_map_scalar {V : Type*} (R : RingEval V)
     {h rank : Nat} {A : FinAlgebra Rational rank}
@@ -1344,8 +1398,9 @@ private theorem evalRingCoeffsV_map_scalar {V : Type*} (R : RingEval V)
     | nil => intro _ _ hAcc; exact hAcc
     | cons c rest ih =>
         intro acc1 acc2 hAcc
-        exact ih _ _ (R.add_congr (R.mul_congr hAcc (R.eqv_refl x)) (PureRadicalTower.evalAlgElem_scalar R T u c))
-  exact hGo cs (R.ofGaussian 0) (R.ofGaussian 0) (R.eqv_refl _)
+        exact ih _ _ (R.equivalence.add_congr (R.equivalence.mul_congr hAcc (R.equivalence.eqv_refl x))
+          (PureRadicalTower.evalAlgElem_scalar R T u c))
+  exact hGo cs (R.ofGaussian 0) (R.ofGaussian 0) (R.equivalence.eqv_refl _)
 
 private theorem evalRingCoeffsV_scale {V : Type*} (R : RingEval V)
     {h rank : Nat} {A : FinAlgebra Rational rank}
@@ -1356,7 +1411,7 @@ private theorem evalRingCoeffsV_scale {V : Type*} (R : RingEval V)
       (R.mul (R.ofGaussian (ratToGaussian lead))
         (evalRingCoeffsV R (cs.map (PureRadicalTower.evalAlgElem R T u)) x)) := by
   induction cs with
-  | nil => exact R.eqv_symm (R.mul_zero _)
+  | nil => exact R.equivalence.eqv_symm (R.mul_zero _)
   | cons c rest ih =>
       rw [List.map_cons, List.map_cons, List.map_cons]
       have hLen : ((rest.map (AlgElem.scalar lead * ·)).map (PureRadicalTower.evalAlgElem R T u)).length =
@@ -1364,17 +1419,19 @@ private theorem evalRingCoeffsV_scale {V : Type*} (R : RingEval V)
         rw [Purelib.Data.List.Map.length_map, Purelib.Data.List.Map.length_map, Purelib.Data.List.Map.length_map]
       have hMulC : R.eqv (PureRadicalTower.evalAlgElem R T u (AlgElem.scalar lead * c))
           (R.mul (R.ofGaussian (ratToGaussian lead)) (PureRadicalTower.evalAlgElem R T u c)) :=
-        R.eqv_trans (PureRadicalTower.evalAlgElem_mul R T u hValid _ _)
-          (R.mul_congr (PureRadicalTower.evalAlgElem_scalar R T u lead) (R.eqv_refl _))
+        R.equivalence.eqv_trans (PureRadicalTower.evalAlgElem_mul R T u hValid _ _)
+          (R.equivalence.mul_congr (PureRadicalTower.evalAlgElem_scalar R T u lead) (R.equivalence.eqv_refl _))
       have hL := evalRingCoeffsV_cons R
         (PureRadicalTower.evalAlgElem R T u (AlgElem.scalar lead * c))
         ((rest.map (AlgElem.scalar lead * ·)).map (PureRadicalTower.evalAlgElem R T u)) x
       rw [hLen] at hL
       have hR := evalRingCoeffsV_cons R (PureRadicalTower.evalAlgElem R T u c)
         (rest.map (PureRadicalTower.evalAlgElem R T u)) x
-      refine R.eqv_trans hL ?_
-      refine R.eqv_trans (R.add_congr (R.eqv_trans (R.mul_congr hMulC (R.eqv_refl _)) (R.mul_assoc _ _ _)) ih) ?_
-      exact R.eqv_trans (R.eqv_symm (R.left_distrib _ _ _)) (R.mul_congr (R.eqv_refl _) (R.eqv_symm hR))
+      refine R.equivalence.eqv_trans hL ?_
+      refine R.equivalence.eqv_trans (R.equivalence.add_congr (R.equivalence.eqv_trans (R.equivalence.mul_congr hMulC
+        (R.equivalence.eqv_refl _)) (R.arithmetic.mul_assoc _ _ _)) ih) ?_
+      exact R.equivalence.eqv_trans (R.equivalence.eqv_symm (R.arithmetic.left_distrib _ _ _)) (R.equivalence.mul_congr
+        (R.equivalence.eqv_refl _) (R.equivalence.eqv_symm hR))
 
 private theorem evalRingCoeffsV_mulLinearCoeffs_go {V : Type*} (R : RingEval V)
     {h rank : Nat} {A : FinAlgebra Rational rank}
@@ -1391,18 +1448,19 @@ private theorem evalRingCoeffsV_mulLinearCoeffs_go {V : Type*} (R : RingEval V)
   | prev, [] => by
       let φ := PureRadicalTower.evalAlgElem R T u
       have hHead : R.eqv (φ (-(r * prev))) (R.neg (R.mul (φ r) (φ prev))) :=
-        R.eqv_trans (PureRadicalTower.evalAlgElem_neg R T u _)
-          (R.neg_congr (PureRadicalTower.evalAlgElem_mul R T u hValid r prev))
+        R.equivalence.eqv_trans (PureRadicalTower.evalAlgElem_neg R T u _)
+          (R.equivalence.neg_congr (PureRadicalTower.evalAlgElem_mul R T u hValid r prev))
       have hL := evalRingCoeffsV_cons R (φ (-(r * prev))) [] x
       have hL' : R.eqv (evalRingCoeffsV R [φ (-(r * prev))] x) (R.neg (R.mul (φ r) (φ prev))) :=
-        R.eqv_trans hL (R.eqv_trans (R.add_zero _)
-          (R.eqv_trans (R.mul_congr hHead (R.pow_zero x)) (R.mul_one _)))
+        R.equivalence.eqv_trans hL (R.equivalence.eqv_trans (R.add_zero _)
+          (R.equivalence.eqv_trans (R.equivalence.mul_congr hHead (R.arithmetic.pow_zero x)) (R.mul_one _)))
       have hR : R.eqv (R.sub (R.mul (R.ofGaussian 0) (R.sub x (φ r)))
           (R.mul (R.mul (φ r) (φ prev)) (R.pow x 0))) (R.neg (R.mul (φ r) (φ prev))) :=
-        R.eqv_trans (R.sub_congr (R.zero_mul _)
-          (R.eqv_trans (R.mul_congr (R.eqv_refl _) (R.pow_zero x)) (R.mul_one _)))
-          (R.eqv_trans (R.sub_eq_add_neg _ _) (R.zero_add _))
-      exact R.eqv_trans hL' (R.eqv_symm hR)
+        R.equivalence.eqv_trans (R.equivalence.sub_congr (R.zero_mul _)
+          (R.equivalence.eqv_trans (R.equivalence.mul_congr (R.equivalence.eqv_refl _) (R.arithmetic.pow_zero x))
+            (R.mul_one _)))
+          (R.equivalence.eqv_trans (R.arithmetic.sub_eq_add_neg _ _) (R.arithmetic.zero_add _))
+      exact R.equivalence.eqv_trans hL' (R.equivalence.eqv_symm hR)
   | prev, c :: rest => by
       let φ := PureRadicalTower.evalAlgElem R T u
       have hLenGo : ((mulLinearCoeffs.go r c rest).map φ).length = rest.length + 1 := by
@@ -1417,8 +1475,8 @@ private theorem evalRingCoeffsV_mulLinearCoeffs_go {V : Type*} (R : RingEval V)
               rw [ih hd]
         exact hGL c rest
       have hCSub : R.eqv (φ (c - r * prev)) (R.sub (φ c) (R.mul (φ r) (φ prev))) :=
-        R.eqv_trans (PureRadicalTower.evalAlgElem_sub R T u _ _)
-          (R.sub_congr (R.eqv_refl _) (PureRadicalTower.evalAlgElem_mul R T u hValid r prev))
+        R.equivalence.eqv_trans (PureRadicalTower.evalAlgElem_sub R T u _ _)
+          (R.equivalence.sub_congr (R.equivalence.eqv_refl _) (PureRadicalTower.evalAlgElem_mul R T u hValid r prev))
       have hIH := evalRingCoeffsV_mulLinearCoeffs_go R T u hValid r x c rest
       have hL := evalRingCoeffsV_cons R (φ (c - r * prev)) ((mulLinearCoeffs.go r c rest).map φ) x
       rw [hLenGo] at hL
@@ -1457,21 +1515,26 @@ private theorem evalRingCoeffsV_mulLinearCoeffs_go {V : Type*} (R : RingEval V)
       have hLHSMap : R.eqv (evalSparseRing R env ((vc - vr * vp) * (vxn * vx) + (ve * (vx - vr) - vr * vc * vxn)))
           (evalRingCoeffsV R ((mulLinearCoeffs.go r prev (c :: rest)).map φ) x) := by
         have h1 := esr_mul R env (esr_sub R env ha0 (esr_mul R env ha1 ha2))
-          (R.eqv_trans (esr_mul R env ha5 ha3) (R.eqv_symm (R.pow_succ x rest.length)))
+          (R.equivalence.eqv_trans (esr_mul R env ha5 ha3) (R.equivalence.eqv_symm
+            (R.arithmetic.pow_succ x rest.length)))
         have h2 := esr_sub R env (esr_mul R env ha4 (esr_sub R env ha3 ha1))
           (esr_mul R env (esr_mul R env ha1 ha0) ha5)
-        exact R.eqv_trans (esr_add R env h1 h2)
-          (R.eqv_trans (R.add_congr (R.mul_congr (R.eqv_symm hCSub) (R.eqv_refl _)) (R.eqv_symm hIH))
-            (R.eqv_symm hL))
+        exact R.equivalence.eqv_trans (esr_add R env h1 h2)
+          (R.equivalence.eqv_trans (R.equivalence.add_congr (R.equivalence.mul_congr (R.equivalence.eqv_symm hCSub)
+            (R.equivalence.eqv_refl _)) (R.equivalence.eqv_symm hIH))
+            (R.equivalence.eqv_symm hL))
       have hRHSMap : R.eqv (evalSparseRing R env ((vc * vxn + ve) * (vx - vr) - vr * vp * (vxn * vx)))
           (R.sub (R.mul (evalRingCoeffsV R ((c :: rest).map φ) x) (R.sub x (φ r)))
             (R.mul (R.mul (φ r) (φ prev)) (R.pow x (rest.length + 1)))) := by
-        have h1 := esr_mul R env (R.eqv_trans (esr_add R env (esr_mul R env ha0 ha5) ha4) (R.eqv_symm hRCons))
+        have h1 := esr_mul R env (R.equivalence.eqv_trans (esr_add R env (esr_mul R env ha0 ha5) ha4)
+          (R.equivalence.eqv_symm hRCons))
           (esr_sub R env ha3 ha1)
         have h2 := esr_mul R env (esr_mul R env ha1 ha2)
-          (R.eqv_trans (esr_mul R env ha5 ha3) (R.eqv_symm (R.pow_succ x rest.length)))
+          (R.equivalence.eqv_trans (esr_mul R env ha5 ha3) (R.equivalence.eqv_symm
+            (R.arithmetic.pow_succ x rest.length)))
         exact esr_sub R env h1 h2
-      exact R.eqv_trans (R.eqv_symm hLHSMap) (R.eqv_trans (evalSparseRing_eq R env hPolyEq) hRHSMap)
+      exact R.equivalence.eqv_trans (R.equivalence.eqv_symm hLHSMap) (R.equivalence.eqv_trans
+        (evalSparseRing_eq R env hPolyEq) hRHSMap)
 
 private theorem evalRingCoeffsV_prodLinearCoeffs {V : Type*} (R : RingEval V)
     {h rank : Nat} {A : FinAlgebra Rational rank}
@@ -1484,8 +1547,9 @@ private theorem evalRingCoeffsV_prodLinearCoeffs {V : Type*} (R : RingEval V)
   | zero =>
       unfold prodLinearCoeffs prodFinRing
       have h1 := evalRingCoeffsV_cons R (PureRadicalTower.evalAlgElem R T u 1) [] x
-      exact R.eqv_trans h1 (R.eqv_trans (R.add_zero _)
-        (R.eqv_trans (R.mul_congr (PureRadicalTower.evalAlgElem_one R T u) (R.pow_zero x)) (R.mul_one _)))
+      exact R.equivalence.eqv_trans h1 (R.equivalence.eqv_trans (R.add_zero _)
+        (R.equivalence.eqv_trans (R.equivalence.mul_congr (PureRadicalTower.evalAlgElem_one R T u)
+          (R.arithmetic.pow_zero x)) (R.mul_one _)))
   | succ m ih =>
       unfold prodLinearCoeffs prodFinRing mulLinearCoeffs
       have hGo := evalRingCoeffsV_mulLinearCoeffs_go R T u hValid (rs 0) x 0
@@ -1493,17 +1557,19 @@ private theorem evalRingCoeffsV_prodLinearCoeffs {V : Type*} (R : RingEval V)
       have hZeroTerm : R.eqv (R.mul (R.mul (PureRadicalTower.evalAlgElem R T u (rs 0))
           (PureRadicalTower.evalAlgElem R T u 0))
           (R.pow x (prodLinearCoeffs fun i => rs i.succ).length)) (R.ofGaussian 0) :=
-        R.eqv_trans (R.mul_congr (R.eqv_trans (R.mul_congr (R.eqv_refl _)
-          (PureRadicalTower.evalAlgElem_zero R T u)) (R.mul_zero _)) (R.eqv_refl _)) (R.zero_mul _)
+        R.equivalence.eqv_trans (R.equivalence.mul_congr (R.equivalence.eqv_trans (R.equivalence.mul_congr
+          (R.equivalence.eqv_refl _)
+          (PureRadicalTower.evalAlgElem_zero R T u)) (R.mul_zero _)) (R.equivalence.eqv_refl _)) (R.zero_mul _)
       have hSub0 : ∀ a : V, R.eqv (R.sub a (R.ofGaussian 0)) a := fun a =>
-        R.eqv_trans (R.sub_eq_add_neg a (R.ofGaussian 0))
-          (R.eqv_trans (R.add_congr (R.eqv_refl a)
-            (R.eqv_trans (R.eqv_symm (R.ofGaussian_neg 0))
-              (by rw [show (-0 : Canonical) = 0 by decide +kernel]; exact R.eqv_refl _)))
+        R.equivalence.eqv_trans (R.arithmetic.sub_eq_add_neg a (R.ofGaussian 0))
+          (R.equivalence.eqv_trans (R.equivalence.add_congr (R.equivalence.eqv_refl a)
+            (R.equivalence.eqv_trans (R.equivalence.eqv_symm (R.embedding.ofGaussian_neg 0))
+              (by rw [show (-0 : Canonical) = 0 by decide +kernel]; exact R.equivalence.eqv_refl _)))
             (R.add_zero a))
-      refine R.eqv_trans hGo ?_
-      refine R.eqv_trans (R.sub_congr (R.mul_congr (ih fun i => rs i.succ) (R.eqv_refl _)) hZeroTerm) ?_
-      exact R.eqv_trans (hSub0 _) (R.mul_comm _ _)
+      refine R.equivalence.eqv_trans hGo ?_
+      refine R.equivalence.eqv_trans (R.equivalence.sub_congr (R.equivalence.mul_congr (ih fun i => rs i.succ)
+        (R.equivalence.eqv_refl _)) hZeroTerm) ?_
+      exact R.equivalence.eqv_trans (hSub0 _) (R.arithmetic.mul_comm _ _)
 
 /-- **Universal Simultaneous Splitting Soundness for Compiled Pure Radical Towers**:
 Given a purely rational `PureRadicalTower` `T`, a rational polynomial `f`, leading scalar `lead`,
@@ -1552,16 +1618,21 @@ theorem PureRadicalTower.toRadicalFormula_splits_universal {h rank n : Nat}
     have h5 := evalRingCoeffsV_prodLinearCoeffs R T u hValid roots x
     have h6 : R.eqv (prodFinRing R fun i => R.sub x (φ (roots i)))
         (prodFinRing R fun i => R.sub x (vals i)) :=
-      prodFinRing_congr R fun i => R.sub_congr (R.eqv_refl x) (R.eqv_symm (hMatch i))
-    exact R.eqv_trans (R.eqv_symm h0)
-      (R.eqv_trans (R.eqv_symm h1)
-        (by rw [h2]; exact R.eqv_trans h3 (R.eqv_trans h4 (R.mul_congr (R.eqv_refl _) (R.eqv_trans h5 h6)))))
+      prodFinRing_congr R fun i => R.equivalence.sub_congr (R.equivalence.eqv_refl x) (R.equivalence.eqv_symm
+        (hMatch i))
+    exact R.equivalence.eqv_trans (R.equivalence.eqv_symm h0)
+      (R.equivalence.eqv_trans (R.equivalence.eqv_symm h1)
+        (by
+          rw [h2]
+          exact R.equivalence.eqv_trans h3 (R.equivalence.eqv_trans h4
+            (R.equivalence.mul_congr (R.equivalence.eqv_refl _) (R.equivalence.eqv_trans h5 h6)))))
   refine ⟨hFactor, fun i => ?_⟩
-  apply (R.isZero_iff _).mpr
+  apply (R.equivalence.isZero_iff _).mpr
   have hSelf0 : R.eqv (R.sub (vals i) (vals i)) (R.ofGaussian 0) :=
-    R.eqv_trans (R.sub_eq_add_neg (vals i) (vals i)) (R.add_neg_cancel (vals i))
-  exact R.eqv_trans (hFactor (vals i))
-    (R.eqv_trans (R.mul_congr (R.eqv_refl _) (prodFinRing_eq_zero_of_factor R _ i hSelf0)) (R.mul_zero _))
+    R.equivalence.eqv_trans (R.arithmetic.sub_eq_add_neg (vals i) (vals i)) (R.add_neg_cancel (vals i))
+  exact R.equivalence.eqv_trans (hFactor (vals i))
+    (R.equivalence.eqv_trans (R.equivalence.mul_congr (R.equivalence.eqv_refl _)
+      (prodFinRing_eq_zero_of_factor R _ i hSelf0)) (R.mul_zero _))
 
 /-- **End-to-End Simultaneous Splitting Compiler for Solvable Galois Extensions**:
 Given any finite solvable Galois extension `(L, G)` over `ℚ` in which `f ∈ ℚ[X]` splits pointwise
@@ -1636,12 +1707,12 @@ private theorem esrB_pow {k : Nat} (env : Fin k → BallValue) {p : Sparse Canon
 private theorem esrB_mulG {k : Nat} (env : Fin k → BallValue) {p q : Sparse Canonical k} {cp cq : Canonical}
     (hp : ApproxEq (esrB env p) (ofGaussian cp)) (hq : ApproxEq (esrB env q) (ofGaussian cq)) :
     ApproxEq (esrB env (p * q)) (ofGaussian (cp * cq)) :=
-  approxEq_trans (esrB_mul env hp hq) (approxEq_symm (ringEval.ofGaussian_mul cp cq))
+  approxEq_trans (esrB_mul env hp hq) (approxEq_symm (ringEval.embedding.ofGaussian_mul cp cq))
 
 private theorem esrB_addG {k : Nat} (env : Fin k → BallValue) {p q : Sparse Canonical k} {cp cq : Canonical}
     (hp : ApproxEq (esrB env p) (ofGaussian cp)) (hq : ApproxEq (esrB env q) (ofGaussian cq)) :
     ApproxEq (esrB env (p + q)) (ofGaussian (cp + cq)) :=
-  approxEq_trans (esrB_add env hp hq) (approxEq_symm (ringEval.ofGaussian_add cp cq))
+  approxEq_trans (esrB_add env hp hq) (approxEq_symm (ringEval.embedding.ofGaussian_add cp cq))
 
 private theorem esrB_subG {k : Nat} (env : Fin k → BallValue) {p q : Sparse Canonical k} {cp cq : Canonical}
     (hp : ApproxEq (esrB env p) (ofGaussian cp)) (hq : ApproxEq (esrB env q) (ofGaussian cq)) :
@@ -1651,7 +1722,7 @@ private theorem esrB_subG {k : Nat} (env : Fin k → BallValue) {p q : Sparse Ca
 private theorem esrB_negG {k : Nat} (env : Fin k → BallValue) {p : Sparse Canonical k} {cp : Canonical}
     (hp : ApproxEq (esrB env p) (ofGaussian cp)) :
     ApproxEq (esrB env (-p)) (ofGaussian (-cp)) :=
-  approxEq_trans (esrB_neg env hp) (approxEq_symm (ringEval.ofGaussian_neg cp))
+  approxEq_trans (esrB_neg env hp) (approxEq_symm (ringEval.embedding.ofGaussian_neg cp))
 
 private theorem esrB_powG {k : Nat} (env : Fin k → BallValue) {p : Sparse Canonical k} {cp : Canonical}
     (hp : ApproxEq (esrB env p) (ofGaussian cp)) (m : Nat) :
@@ -1659,14 +1730,14 @@ private theorem esrB_powG {k : Nat} (env : Fin k → BallValue) {p : Sparse Cano
   approxEq_trans (esrB_pow env hp m) (approxEq_symm (ringEval.ofGaussian_pow cp m))
 
 private theorem ball_sub_zero (x : BallValue) : ApproxEq (sub x zero) x :=
-  approxEq_trans (ringEval.sub_eq_add_neg x zero)
+  approxEq_trans (ringEval.arithmetic.sub_eq_add_neg x zero)
     (approxEq_trans (BallValue.add_congr (approxEq_refl x)
-      (approxEq_trans (approxEq_symm (ringEval.ofGaussian_neg 0))
+      (approxEq_trans (approxEq_symm (ringEval.embedding.ofGaussian_neg 0))
         (by rw [show (-0 : Canonical) = 0 by decide +kernel]; exact approxEq_refl zero)))
       (ringEval.add_zero x))
 
 private theorem ball_sub_self (x : BallValue) : IsZero (sub x x) :=
-  approxEq_trans (ringEval.sub_eq_add_neg x x) (ringEval.add_neg_cancel x)
+  approxEq_trans (ringEval.arithmetic.sub_eq_add_neg x x) (ringEval.add_neg_cancel x)
 
 private theorem esrB_mulZ_left {k : Nat} (env : Fin k → BallValue) {p q : Sparse Canonical k}
     (hp : IsZero (esrB env p)) : IsZero (esrB env (p * q)) :=
@@ -1678,7 +1749,7 @@ private theorem esrB_mulZ_right {k : Nat} (env : Fin k → BallValue) {p q : Spa
 
 private theorem esrB_addZ {k : Nat} (env : Fin k → BallValue) {p q : Sparse Canonical k}
     (hp : IsZero (esrB env p)) (hq : IsZero (esrB env q)) : IsZero (esrB env (p + q)) :=
-  approxEq_trans (esrB_add env hp hq) (ringEval.zero_add zero)
+  approxEq_trans (esrB_add env hp hq) (ringEval.arithmetic.zero_add zero)
 
 private theorem esrB_subZ {k : Nat} (env : Fin k → BallValue) {p q : Sparse Canonical k}
     (hp : IsZero (esrB env p)) (hq : IsZero (esrB env q)) : IsZero (esrB env (p - q)) :=
@@ -1686,14 +1757,15 @@ private theorem esrB_subZ {k : Nat} (env : Fin k → BallValue) {p q : Sparse Ca
 
 private theorem ball_pow_zero_term (c : Canonical) (z : BallValue) :
     ApproxEq (add zero (mul (ofGaussian c) (pow z 0))) (ofGaussian c) :=
-  approxEq_trans (ringEval.zero_add _)
-    (approxEq_trans (BallValue.mul_congr (approxEq_refl _) (ringEval.pow_zero z)) (ringEval.mul_one _))
+  approxEq_trans (ringEval.arithmetic.zero_add _)
+    (approxEq_trans (BallValue.mul_congr (approxEq_refl _) (ringEval.arithmetic.pow_zero z)) (ringEval.mul_one _))
 
 private theorem ball_pow_one_term (c : Canonical) (z : BallValue) :
     ApproxEq (mul (ofGaussian c) (pow z 1)) (mul (ofGaussian c) z) :=
   BallValue.mul_congr (approxEq_refl _)
-    (approxEq_trans (ringEval.pow_succ z 0)
-      (approxEq_trans (BallValue.mul_congr (ringEval.pow_zero z) (approxEq_refl z)) (ringEval.one_mul z)))
+    (approxEq_trans (ringEval.arithmetic.pow_succ z 0)
+      (approxEq_trans (BallValue.mul_congr (ringEval.arithmetic.pow_zero z) (approxEq_refl z))
+        (ringEval.arithmetic.one_mul z)))
 
 private def envOfList {α : Type*} (d : α) : List α → Nat → α
   | [], _ => d
@@ -1791,7 +1863,7 @@ private def existsDthRoot_canonical (d : Nat) (hd : 2 ≤ d) (c : Canonical) :
       rw [hc]
       cases d with
       | zero => exact False.elim (Nat.not_succ_le_zero 1 hd)
-      | succ k => exact approxEq_trans (ringEval.pow_succ zero k) (ringEval.mul_zero _)⟩
+      | succ k => exact approxEq_trans (ringEval.arithmetic.pow_succ zero k) (ringEval.mul_zero _)⟩
   else
     let tab := allDthRoots d (Nat.le_trans (by decide) hd) (ofGaussian c)
       (normSq_pos hc) (ofGaussian c).one_le_bound
@@ -1819,7 +1891,7 @@ private theorem ofGaussian_inv_cancel {c : Canonical} (hc : c ≠ 0) :
     ApproxEq (mul (ofGaussian c⁻¹) (ofGaussian c)) one := by
   have hEq : c⁻¹ * c = 1 := by
     rw [_root_.mul_comm]; exact Purelib.Data.Gaussian.Basic.Canonical.mul_inv_cancel c hc
-  exact approxEq_trans (approxEq_symm (ringEval.ofGaussian_mul c⁻¹ c)) (by rw [hEq]; exact approxEq_refl one)
+  exact approxEq_trans (approxEq_symm (ringEval.embedding.ofGaussian_mul c⁻¹ c)) (by rw [hEq]; exact approxEq_refl one)
 
 /-- Global Zariski-open root representation implies `RepresentsLocalRootBranch` on every ball. -/
 theorem representsLocalRootBranch_of_zariski {n h : Nat} (Phi : RadicalFormula n h)
@@ -1856,9 +1928,10 @@ theorem linearFormula_global_solves (a : Fin 1 → Canonical) :
     exact approxEq_refl _
   · change IsZero (add (pow val 1) (add zero (mul (ofGaussian a0) (pow val 0))))
     have hP1 : ApproxEq (pow val 1) val :=
-      approxEq_trans (ringEval.pow_succ val 0)
-        (approxEq_trans (BallValue.mul_congr (ringEval.pow_zero val) (approxEq_refl val)) (ringEval.one_mul val))
-    exact approxEq_trans (BallValue.add_congr hP1 (ball_pow_zero_term a0 val)) (ringEval.neg_add_cancel _)
+      approxEq_trans (ringEval.arithmetic.pow_succ val 0)
+        (approxEq_trans (BallValue.mul_congr (ringEval.arithmetic.pow_zero val) (approxEq_refl val))
+          (ringEval.arithmetic.one_mul val))
+    exact approxEq_trans (BallValue.add_congr hP1 (ball_pow_zero_term a0 val)) (ringEval.arithmetic.neg_add_cancel _)
 
 /-! ### Degree 2: Quadratic formula `z = (-a_1 + √(a_1^2 - 4 a_0)) / 2` -/
 
@@ -1896,7 +1969,7 @@ private theorem quadratic_root_zero (a : Fin 2 → Canonical) (u0 val : BallValu
         (approxEq_trans (BallValue.add_comm _ _)
           (approxEq_trans (approxEq_symm (BallValue.add_assoc _ _ _))
             (approxEq_trans (BallValue.add_congr (ringEval.add_neg_cancel _) (approxEq_refl _))
-              (ringEval.zero_add _))))
+              (ringEval.arithmetic.zero_add _))))
     exact approxEq_trans s1 (approxEq_trans (BallValue.sub_congr s2 (approxEq_refl _)) (ball_sub_self u0))
   have hDiscZ : IsZero (esrB env (Xu0 ^ 2 - (Xa1 ^ 2 - Sparse.constant 4 * Xa0))) := by
     have hD0 := esrB_subG env (esrB_powG env (esrB_atom env ⟨1, by decide⟩) 2)
@@ -1916,7 +1989,8 @@ private theorem quadratic_root_zero (a : Fin 2 → Canonical) (u0 val : BallValu
   have hProd := esrB_mul env (esrB_const env 4) (approxEq_trans hPoly (evalGenericMonic_deg2 a val))
   have hLHSZ : IsZero (mul (ofGaussian 4) (evalGenericMonic ringEval a val)) :=
     approxEq_trans (approxEq_symm hProd) (approxEq_trans hEv hRHSZ)
-  exact BallValue.zero_of_mul_zero_of_ne_zero (ringEval.ofGaussian_ne_zero (by decide : (4 : Canonical) ≠ 0)) hLHSZ
+  exact BallValue.zero_of_mul_zero_of_ne_zero (ringEval.embedding.ofGaussian_ne_zero (by decide :
+    (4 : Canonical) ≠ 0)) hLHSZ
 
 /-- Generic degree-2 quadratic formula (height `1`). -/
 @[expose] def quadraticFormula : RadicalFormula 2 1 where
@@ -1955,7 +2029,7 @@ theorem quadraticFormula_global_solves (a : Fin 2 → Canonical) :
       rw [combineEnv_left (fun k => ofGaussian (a k)) _ ⟨1, by decide⟩]; exact approxEq_refl _
     refine .sub (.mul hV1 hV1 (approxEq_refl _)) (.mul (ratExpr_const_eval 4 _) hV0 (approxEq_refl _)) ?_
     exact approxEq_trans (ringEval_ofGaussian_sub ringEval _ _)
-      (BallValue.sub_congr (ringEval.ofGaussian_mul a1 a1) (ringEval.ofGaussian_mul 4 a0))
+      (BallValue.sub_congr (ringEval.embedding.ofGaussian_mul a1 a1) (ringEval.embedding.ofGaussian_mul 4 a0))
   · have hV1 : (RatExpr.var ⟨1, by decide⟩ : RatExpr 3).EvalIn ringEval.toEvalStructure
         (combineEnv (fun k => ofGaussian (a k)) u) (ofGaussian a1) := by
       refine .var ⟨1, by decide⟩ _ ?_
@@ -1966,7 +2040,7 @@ theorem quadraticFormula_global_solves (a : Fin 2 → Canonical) :
       have hR := combineEnv_right (fun k => ofGaussian (a k)) u ⟨0, by decide⟩
       exact hR ▸ approxEq_refl u0
     exact .div (.add (.neg hV1 (approxEq_refl _)) hU0 (approxEq_refl _))
-      (ratExpr_const_eval 2 _) (ringEval.ofGaussian_ne_zero hTwoNe) hTwoVal
+      (ratExpr_const_eval 2 _) (ringEval.embedding.ofGaussian_ne_zero hTwoNe) hTwoVal
 
 /-! ### Degree 3: Cardano cubic formula (height `2`) -/
 
@@ -2164,7 +2238,7 @@ private theorem cardano_depressed_zero (p q : Canonical) (u0 u1 vTerm : BallValu
       (esrB_addZ env5 (esrB_mulZ_left env5 hr1Z) (esrB_mulZ_left env5 hr2Z))
       (esrB_mulZ_right env5 hr3Z)))
   have hFacNz : ¬ IsZero (mul (ofGaussian 27) (pow u1 3)) :=
-    ringEval.mul_ne_zero (ringEval.ofGaussian_ne_zero (by decide : (27 : Canonical) ≠ 0))
+    ringEval.mul_ne_zero (ringEval.embedding.ofGaussian_ne_zero (by decide : (27 : Canonical) ≠ 0))
       (ringEval.pow_ne_zero hu1Nz 3)
   exact BallValue.zero_of_mul_zero_of_ne_zero hFacNz hProdZ
 
@@ -2257,8 +2331,8 @@ private theorem eval_cardanoPExpr {m : Nat} (hm : 3 ≤ m) (a : Fin 3 → Canoni
   rw [pow_two]
   exact approxEq_trans (ringEval_ofGaussian_sub ringEval _ _)
     (BallValue.sub_congr (approxEq_refl _)
-      (approxEq_trans (ringEval.ofGaussian_mul _ _)
-        (BallValue.mul_congr (approxEq_refl _) (ringEval.ofGaussian_mul _ _))))
+      (approxEq_trans (ringEval.embedding.ofGaussian_mul _ _)
+        (BallValue.mul_congr (approxEq_refl _) (ringEval.embedding.ofGaussian_mul _ _))))
 
 private theorem eval_cardanoQExpr {m : Nat} (hm : 3 ≤ m) (a : Fin 3 → Canonical) (env : Fin m → BallValue)
     (hAg : ∀ k : Fin 3, ApproxEq (env ⟨k.val, Nat.lt_of_lt_of_le k.isLt hm⟩) (ofGaussian (a k))) :
@@ -2280,16 +2354,16 @@ private theorem eval_cardanoQExpr {m : Nat} (hm : 3 ≤ m) (a : Fin 3 → Canoni
   have hAssoc : cRat (1 / 3) * a ⟨2, by decide⟩ * a ⟨1, by decide⟩ =
       cRat (1 / 3) * (a ⟨2, by decide⟩ * a ⟨1, by decide⟩) := by ring1
   rw [hCu, hAssoc]
-  exact approxEq_trans (ringEval.ofGaussian_add _ _)
+  exact approxEq_trans (ringEval.embedding.ofGaussian_add _ _)
     (BallValue.add_congr
       (approxEq_trans (ringEval_ofGaussian_sub ringEval _ _)
         (BallValue.sub_congr
-          (approxEq_trans (ringEval.ofGaussian_mul _ _)
+          (approxEq_trans (ringEval.embedding.ofGaussian_mul _ _)
             (BallValue.mul_congr (approxEq_refl _)
-              (approxEq_trans (ringEval.ofGaussian_mul _ _)
-                (BallValue.mul_congr (approxEq_refl _) (ringEval.ofGaussian_mul _ _)))))
-          (approxEq_trans (ringEval.ofGaussian_mul _ _)
-            (BallValue.mul_congr (approxEq_refl _) (ringEval.ofGaussian_mul _ _)))))
+              (approxEq_trans (ringEval.embedding.ofGaussian_mul _ _)
+                (BallValue.mul_congr (approxEq_refl _) (ringEval.embedding.ofGaussian_mul _ _)))))
+          (approxEq_trans (ringEval.embedding.ofGaussian_mul _ _)
+            (BallValue.mul_congr (approxEq_refl _) (ringEval.embedding.ofGaussian_mul _ _)))))
       (approxEq_refl _))
 
 private theorem ratExpr_liftArity_refl {k : Nat} (e : RatExpr k) :
@@ -2372,7 +2446,8 @@ theorem cardanoFormula_global_solves (a : Fin 3 → Canonical)
             (approxEq_trans (BallValue.mul_congr (approxEq_refl _) hU1Inv) (ringEval.mul_one _))))
     exact approxEq_trans (BallValue.mul_assoc _ _ _)
       (approxEq_trans (BallValue.mul_congr (approxEq_refl _) s1)
-        (approxEq_trans (approxEq_symm (ringEval.ofGaussian_mul _ _)) (by rw [h3Third]; exact approxEq_refl _)))
+        (approxEq_trans (approxEq_symm (ringEval.embedding.ofGaussian_mul _ _))
+          (by rw [h3Third]; exact approxEq_refl _)))
   refine ⟨u, val, ?_, ?_,
     cardano_undepress_zero a y (cardano_depressed_zero p q u0 u1 vTerm hu0 hu1Pow hu1Nz hV3)⟩
   · refine ⟨⟨trivial, ofGaussian delta, ?_, hu0⟩, w1, ?_, hu1Pow⟩
@@ -2387,14 +2462,14 @@ theorem cardanoFormula_global_solves (a : Fin 3 → Canonical)
       have hQ2 : q ^ 2 = q * q := pow_two q
       have hP3 : p ^ 3 = p * (p * p) := by ring1
       dsimp only [delta]; rw [hQ2, hP3]
-      exact approxEq_trans (ringEval.ofGaussian_add _ _)
+      exact approxEq_trans (ringEval.embedding.ofGaussian_add _ _)
         (BallValue.add_congr
-          (approxEq_trans (ringEval.ofGaussian_mul _ _)
-            (BallValue.mul_congr (approxEq_refl _) (ringEval.ofGaussian_mul _ _)))
-          (approxEq_trans (ringEval.ofGaussian_mul _ _)
+          (approxEq_trans (ringEval.embedding.ofGaussian_mul _ _)
+            (BallValue.mul_congr (approxEq_refl _) (ringEval.embedding.ofGaussian_mul _ _)))
+          (approxEq_trans (ringEval.embedding.ofGaussian_mul _ _)
             (BallValue.mul_congr (approxEq_refl _)
-              (approxEq_trans (ringEval.ofGaussian_mul _ _)
-                (BallValue.mul_congr (approxEq_refl _) (ringEval.ofGaussian_mul _ _))))))
+              (approxEq_trans (ringEval.embedding.ofGaussian_mul _ _)
+                (BallValue.mul_congr (approxEq_refl _) (ringEval.embedding.ofGaussian_mul _ _))))))
     · have hAg : ∀ k : Fin 3, ApproxEq (combineEnv (fun j => ofGaussian (a j))
           (fun i : Fin 1 => u i.castSucc) ⟨k.val, Nat.lt_of_lt_of_le k.isLt (by decide)⟩)
           (ofGaussian (a k)) := fun k => by
@@ -2419,7 +2494,7 @@ theorem cardanoFormula_global_solves (a : Fin 3 → Canonical)
         (combineEnv (fun j => ofGaussian (a j)) u) (ofGaussian a2) :=
       .var ⟨2, by decide⟩ _ (approxEq_symm (hAg ⟨2, by decide⟩))
     have hDenNz : ¬ IsZero (mul (ofGaussian 3) u1) :=
-      ringEval.mul_ne_zero (ringEval.ofGaussian_ne_zero (by decide : (3 : Canonical) ≠ 0)) hu1Nz
+      ringEval.mul_ne_zero (ringEval.embedding.ofGaussian_ne_zero (by decide : (3 : Canonical) ≠ 0)) hu1Nz
     exact .sub (.sub hU1 (.div hP2 (.mul (ratExpr_const_eval 3 _) hU1 (approxEq_refl _)) hDenNz
       (approxEq_trans (BallValue.mul_comm _ _) hV3)) (approxEq_refl _))
       (.mul (ratExpr_const_eval _ _) hA2 (approxEq_refl _)) (approxEq_refl _)
@@ -3030,7 +3105,7 @@ private theorem ferrari_depressed_zero (p q r : Canonical) (mVal u2 u2Inv u3 : B
         (esrB_mulZ_left env7 (esrB_mulZ_right env7 hRU2)))
       (esrB_mulZ_left env7 (esrB_mulZ_right env7 hRInv))))
   have hFacNz : ¬ IsZero (mul (ofGaussian 4) (pow u2 2)) :=
-    ringEval.mul_ne_zero (ringEval.ofGaussian_ne_zero (by decide : (4 : Canonical) ≠ 0))
+    ringEval.mul_ne_zero (ringEval.embedding.ofGaussian_ne_zero (by decide : (4 : Canonical) ≠ 0))
       (ringEval.pow_ne_zero hu2Nz 2)
   exact BallValue.zero_of_mul_zero_of_ne_zero hFacNz hProdZ
 
@@ -3124,8 +3199,8 @@ private theorem eval_ferrariPQR {k : Nat} (hk : 4 ≤ k) (a : Fin 4 → Canonica
     rw [hPVal]
     exact approxEq_trans (ringEval_ofGaussian_sub ringEval _ _)
       (BallValue.sub_congr (approxEq_refl _)
-        (approxEq_trans (ringEval.ofGaussian_mul _ _)
-          (BallValue.mul_congr (approxEq_refl _) (ringEval.ofGaussian_mul _ _))))
+        (approxEq_trans (ringEval.embedding.ofGaussian_mul _ _)
+          (BallValue.mul_congr (approxEq_refl _) (ringEval.embedding.ofGaussian_mul _ _))))
   · unfold ferrariQExpr RatExpr.liftArity
     refine .add (.sub
       (.mul (ratExpr_const_eval _ _)
@@ -3135,16 +3210,16 @@ private theorem eval_ferrariPQR {k : Nat} (hk : 4 ≤ k) (a : Fin 4 → Canonica
         (.mul (hV ⟨3, by decide⟩) (hV ⟨2, by decide⟩) (approxEq_refl _)) (approxEq_refl _))
       (approxEq_refl _)) (hV ⟨1, by decide⟩) ?_
     rw [hQVal]
-    exact approxEq_trans (ringEval.ofGaussian_add _ _)
+    exact approxEq_trans (ringEval.embedding.ofGaussian_add _ _)
       (BallValue.add_congr
         (approxEq_trans (ringEval_ofGaussian_sub ringEval _ _)
           (BallValue.sub_congr
-            (approxEq_trans (ringEval.ofGaussian_mul _ _)
+            (approxEq_trans (ringEval.embedding.ofGaussian_mul _ _)
               (BallValue.mul_congr (approxEq_refl _)
-                (approxEq_trans (ringEval.ofGaussian_mul _ _)
-                  (BallValue.mul_congr (approxEq_refl _) (ringEval.ofGaussian_mul _ _)))))
-            (approxEq_trans (ringEval.ofGaussian_mul _ _)
-              (BallValue.mul_congr (approxEq_refl _) (ringEval.ofGaussian_mul _ _)))))
+                (approxEq_trans (ringEval.embedding.ofGaussian_mul _ _)
+                  (BallValue.mul_congr (approxEq_refl _) (ringEval.embedding.ofGaussian_mul _ _)))))
+            (approxEq_trans (ringEval.embedding.ofGaussian_mul _ _)
+              (BallValue.mul_congr (approxEq_refl _) (ringEval.embedding.ofGaussian_mul _ _)))))
         (approxEq_refl _))
   · unfold ferrariRExpr RatExpr.liftArity
     refine .add (.sub (.add
@@ -3159,24 +3234,24 @@ private theorem eval_ferrariPQR {k : Nat} (hk : 4 ≤ k) (a : Fin 4 → Canonica
         (.mul (hV ⟨3, by decide⟩) (hV ⟨1, by decide⟩) (approxEq_refl _)) (approxEq_refl _))
       (approxEq_refl _)) (hV ⟨0, by decide⟩) ?_
     rw [hRVal]
-    exact approxEq_trans (ringEval.ofGaussian_add _ _)
+    exact approxEq_trans (ringEval.embedding.ofGaussian_add _ _)
       (BallValue.add_congr
         (approxEq_trans (ringEval_ofGaussian_sub ringEval _ _)
           (BallValue.sub_congr
-            (approxEq_trans (ringEval.ofGaussian_add _ _)
+            (approxEq_trans (ringEval.embedding.ofGaussian_add _ _)
               (BallValue.add_congr
-                (approxEq_trans (ringEval.ofGaussian_mul _ _)
+                (approxEq_trans (ringEval.embedding.ofGaussian_mul _ _)
                   (BallValue.mul_congr (approxEq_refl _)
-                    (approxEq_trans (ringEval.ofGaussian_mul _ _)
+                    (approxEq_trans (ringEval.embedding.ofGaussian_mul _ _)
                       (BallValue.mul_congr (approxEq_refl _)
-                        (approxEq_trans (ringEval.ofGaussian_mul _ _)
-                          (BallValue.mul_congr (approxEq_refl _) (ringEval.ofGaussian_mul _ _)))))))
-                (approxEq_trans (ringEval.ofGaussian_mul _ _)
+                        (approxEq_trans (ringEval.embedding.ofGaussian_mul _ _)
+                          (BallValue.mul_congr (approxEq_refl _) (ringEval.embedding.ofGaussian_mul _ _)))))))
+                (approxEq_trans (ringEval.embedding.ofGaussian_mul _ _)
                   (BallValue.mul_congr (approxEq_refl _)
-                    (approxEq_trans (ringEval.ofGaussian_mul _ _)
-                      (BallValue.mul_congr (approxEq_refl _) (ringEval.ofGaussian_mul _ _)))))))
-            (approxEq_trans (ringEval.ofGaussian_mul _ _)
-              (BallValue.mul_congr (approxEq_refl _) (ringEval.ofGaussian_mul _ _)))))
+                    (approxEq_trans (ringEval.embedding.ofGaussian_mul _ _)
+                      (BallValue.mul_congr (approxEq_refl _) (ringEval.embedding.ofGaussian_mul _ _)))))))
+            (approxEq_trans (ringEval.embedding.ofGaussian_mul _ _)
+              (BallValue.mul_congr (approxEq_refl _) (ringEval.embedding.ofGaussian_mul _ _)))))
         (approxEq_refl _))
 
 /-- `ferrariFormula` solves `G_4(z, a) = z^4 + a_3 z^3 + a_2 z^2 + a_1 z + a_0 = 0` at every
@@ -3299,18 +3374,18 @@ theorem ferrariFormula_global_solves (a : Fin 4 → Canonical)
         rw [hEq]
         exact approxEq_trans (ringEval_ofGaussian_sub ringEval _ _)
           (BallValue.sub_congr
-            (approxEq_trans (ringEval.ofGaussian_mul _ _)
-              (BallValue.mul_congr (approxEq_refl _) (ringEval.ofGaussian_mul _ _)))
-            (approxEq_trans (ringEval.ofGaussian_mul _ _)
-              (BallValue.mul_congr (approxEq_refl _) (ringEval.ofGaussian_mul _ _))))
+            (approxEq_trans (ringEval.embedding.ofGaussian_mul _ _)
+              (BallValue.mul_congr (approxEq_refl _) (ringEval.embedding.ofGaussian_mul _ _)))
+            (approxEq_trans (ringEval.embedding.ofGaussian_mul _ _)
+              (BallValue.mul_congr (approxEq_refl _) (ringEval.embedding.ofGaussian_mul _ _))))
     | ⟨1, _⟩ =>
         change (RatExpr.neg (RatExpr.liftArity hk ferrariRExpr)).EvalIn
           ringEval.toEvalStructure env (ofGaussian (-r))
-        exact .neg hER (ringEval.ofGaussian_neg r)
+        exact .neg hER (ringEval.embedding.ofGaussian_neg r)
     | ⟨2, _⟩ =>
         change (RatExpr.mul (.const (cRat (-(1 / 2)))) (RatExpr.liftArity hk ferrariPExpr)).EvalIn
           ringEval.toEvalStructure env (ofGaussian (cRat (-(1 / 2)) * p))
-        exact .mul (ratExpr_const_eval _ _) hEP (ringEval.ofGaussian_mul _ _)
+        exact .mul (ratExpr_const_eval _ _) hEP (ringEval.embedding.ofGaussian_mul _ _)
   have hEvalM : ∀ {k : Nat} (hk : 6 ≤ k) (env : Fin k → BallValue),
       (∀ i : Fin 4, ApproxEq (env ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.le_trans (by decide) hk)⟩)
         (ofGaussian (a i))) →
@@ -3474,26 +3549,31 @@ theorem low_degree_represents_local_root_branch {n : Nat} (h1 : 1 ≤ n) (h4 : n
   same _ _ := trivial
 
 set_option genInjectivity false in
+/-- A pair of indices in `Fin 4`, representing half of a `Fin 4 → Fin 4` map. -/
+private structure Pair4 where
+  /-- First entry of the pair. -/ first : Fin 4
+  /-- Second entry of the pair. -/ second : Fin 4
+
+set_option genInjectivity false in
 /-- A 4-tuple of indices in `Fin 4`, representing a map `Fin 4 → Fin 4`. -/
 private structure Vec4 where
-  /-- Image of `0`. -/ v0 : Fin 4
-  /-- Image of `1`. -/ v1 : Fin 4
-  /-- Image of `2`. -/ v2 : Fin 4
-  /-- Image of `3`. -/ v3 : Fin 4
+  /-- Images of `0` and `1`. -/ lo : Pair4
+  /-- Images of `2` and `3`. -/ hi : Pair4
 
 private def vec4Apply (v : Vec4) (i : Fin 4) : Fin 4 :=
   match i.val with
-  | 0 => v.v0
-  | 1 => v.v1
-  | 2 => v.v2
-  | _ => v.v3
+  | 0 => v.lo.first
+  | 1 => v.lo.second
+  | 2 => v.hi.first
+  | _ => v.hi.second
 
 private def vec4OfBij (p : Bijection 4 4) : Vec4 :=
-  ⟨p.forward ⟨0, by decide⟩, p.forward ⟨1, by decide⟩,
-   p.forward ⟨2, by decide⟩, p.forward ⟨3, by decide⟩⟩
+  ⟨⟨p.forward ⟨0, by decide⟩, p.forward ⟨1, by decide⟩⟩,
+   ⟨p.forward ⟨2, by decide⟩, p.forward ⟨3, by decide⟩⟩⟩
 
 private def vec4Comp (q p : Vec4) : Vec4 :=
-  ⟨vec4Apply q p.v0, vec4Apply q p.v1, vec4Apply q p.v2, vec4Apply q p.v3⟩
+  ⟨⟨vec4Apply q p.lo.first, vec4Apply q p.lo.second⟩,
+   ⟨vec4Apply q p.hi.first, vec4Apply q p.hi.second⟩⟩
 
 private def fin4Eq (a b : Fin 4) : Bool := Nat.beq a.val b.val
 
@@ -3510,7 +3590,8 @@ private theorem eq_of_fin4Eq {a b : Fin 4} (h : fin4Eq a b = true) : a = b :=
   Fin.ext (Nat.eq_of_beq_eq_true h)
 
 private def vec4Eq (a b : Vec4) : Bool :=
-  fin4Eq a.v0 b.v0 && fin4Eq a.v1 b.v1 && fin4Eq a.v2 b.v2 && fin4Eq a.v3 b.v3
+  fin4Eq a.lo.first b.lo.first && fin4Eq a.lo.second b.lo.second &&
+    fin4Eq a.hi.first b.hi.first && fin4Eq a.hi.second b.hi.second
 
 private theorem bool_and_left {a b : Bool} (h : (a && b) = true) : a = true := by
   cases a with | false => exact Bool.noConfusion h | true => rfl
@@ -3519,8 +3600,8 @@ private theorem bool_and_right {a b : Bool} (h : (a && b) = true) : b = true := 
   cases a with | false => exact Bool.noConfusion h | true => exact h
 
 private theorem eq_of_vec4Eq {a b : Vec4} (h : vec4Eq a b = true) : a = b := by
-  rcases a with ⟨a0, a1, a2, a3⟩
-  rcases b with ⟨b0, b1, b2, b3⟩
+  rcases a with ⟨⟨a0, a1⟩, ⟨a2, a3⟩⟩
+  rcases b with ⟨⟨b0, b1⟩, ⟨b2, b3⟩⟩
   have h012 := bool_and_left h
   have h3 := eq_of_fin4Eq (bool_and_right h)
   have h01 := bool_and_left h012
@@ -3546,36 +3627,36 @@ private theorem mem_of_memVec4 {v : Vec4} : ∀ {xs : List Vec4}, memVec4 v xs =
 
 private def vec4Inv (v : Vec4) : Vec4 :=
   let find (k : Fin 4) : Fin 4 :=
-    if fin4Eq v.v0 k then ⟨0, by decide⟩
-    else if fin4Eq v.v1 k then ⟨1, by decide⟩
-    else if fin4Eq v.v2 k then ⟨2, by decide⟩
+    if fin4Eq v.lo.first k then ⟨0, by decide⟩
+    else if fin4Eq v.lo.second k then ⟨1, by decide⟩
+    else if fin4Eq v.hi.first k then ⟨2, by decide⟩
     else ⟨3, by decide⟩
-  ⟨find ⟨0, by decide⟩, find ⟨1, by decide⟩, find ⟨2, by decide⟩, find ⟨3, by decide⟩⟩
+  ⟨⟨find ⟨0, by decide⟩, find ⟨1, by decide⟩⟩, ⟨find ⟨2, by decide⟩, find ⟨3, by decide⟩⟩⟩
 
 private def vec4Comm (a b : Vec4) : Vec4 :=
   vec4Comp (vec4Inv b) (vec4Comp (vec4Inv a) (vec4Comp b a))
 
 private def isPerm4 (v : Vec4) : Bool :=
-  !(fin4Eq v.v0 v.v1) && !(fin4Eq v.v0 v.v2) && !(fin4Eq v.v0 v.v3) &&
-  !(fin4Eq v.v1 v.v2) && !(fin4Eq v.v1 v.v3) && !(fin4Eq v.v2 v.v3)
+  !(fin4Eq v.lo.first v.lo.second) && !(fin4Eq v.lo.first v.hi.first) && !(fin4Eq v.lo.first v.hi.second) &&
+  !(fin4Eq v.lo.second v.hi.first) && !(fin4Eq v.lo.second v.hi.second) && !(fin4Eq v.hi.first v.hi.second)
 
 private def isEven4 (v : Vec4) : Bool :=
-  let b01 := Nat.blt v.v1.val v.v0.val
-  let b02 := Nat.blt v.v2.val v.v0.val
-  let b03 := Nat.blt v.v3.val v.v0.val
-  let b12 := Nat.blt v.v2.val v.v1.val
-  let b13 := Nat.blt v.v3.val v.v1.val
-  let b23 := Nat.blt v.v3.val v.v2.val
+  let b01 := Nat.blt v.lo.second.val v.lo.first.val
+  let b02 := Nat.blt v.hi.first.val v.lo.first.val
+  let b03 := Nat.blt v.hi.second.val v.lo.first.val
+  let b12 := Nat.blt v.hi.first.val v.lo.second.val
+  let b13 := Nat.blt v.hi.second.val v.lo.second.val
+  let b23 := Nat.blt v.hi.second.val v.hi.first.val
   !(xor b01 (xor b02 (xor b03 (xor b12 (xor b13 b23)))))
 
 private def isV4 (v : Vec4) : Bool :=
-  vec4Eq v ⟨⟨0, by decide⟩, ⟨1, by decide⟩, ⟨2, by decide⟩, ⟨3, by decide⟩⟩ ||
-  vec4Eq v ⟨⟨1, by decide⟩, ⟨0, by decide⟩, ⟨3, by decide⟩, ⟨2, by decide⟩⟩ ||
-  vec4Eq v ⟨⟨2, by decide⟩, ⟨3, by decide⟩, ⟨0, by decide⟩, ⟨1, by decide⟩⟩ ||
-  vec4Eq v ⟨⟨3, by decide⟩, ⟨2, by decide⟩, ⟨1, by decide⟩, ⟨0, by decide⟩⟩
+  vec4Eq v ⟨⟨⟨0, by decide⟩, ⟨1, by decide⟩⟩, ⟨⟨2, by decide⟩, ⟨3, by decide⟩⟩⟩ ||
+  vec4Eq v ⟨⟨⟨1, by decide⟩, ⟨0, by decide⟩⟩, ⟨⟨3, by decide⟩, ⟨2, by decide⟩⟩⟩ ||
+  vec4Eq v ⟨⟨⟨2, by decide⟩, ⟨3, by decide⟩⟩, ⟨⟨0, by decide⟩, ⟨1, by decide⟩⟩⟩ ||
+  vec4Eq v ⟨⟨⟨3, by decide⟩, ⟨2, by decide⟩⟩, ⟨⟨1, by decide⟩, ⟨0, by decide⟩⟩⟩
 
 private def isId4 (v : Vec4) : Bool :=
-  vec4Eq v ⟨⟨0, by decide⟩, ⟨1, by decide⟩, ⟨2, by decide⟩, ⟨3, by decide⟩⟩
+  vec4Eq v ⟨⟨⟨0, by decide⟩, ⟨1, by decide⟩⟩, ⟨⟨2, by decide⟩, ⟨3, by decide⟩⟩⟩
 
 private def allFin4 : List (Fin 4) :=
   [⟨0, by decide⟩, ⟨1, by decide⟩, ⟨2, by decide⟩, ⟨3, by decide⟩]
@@ -3585,7 +3666,7 @@ private def allPerms4 : List Vec4 :=
     allFin4.flatMap fun b =>
       allFin4.flatMap fun c =>
         allFin4.filterMap fun d =>
-          let v : Vec4 := ⟨a, b, c, d⟩
+          let v : Vec4 := ⟨⟨a, b⟩, ⟨c, d⟩⟩
           if isPerm4 v then some v else none
 
 private def allEven4 : List Vec4 := allPerms4.filter isEven4
@@ -3609,7 +3690,7 @@ private theorem list_all_elim {α : Type*} {p : α → Bool} :
 
 private theorem mem_allPerms4_of_isPerm4 (v : Vec4) (hv : isPerm4 v = true) : v ∈ allPerms4 := by
   have hCheck : allFin4.all (fun a => allFin4.all fun b => allFin4.all fun c => allFin4.all fun d =>
-      !(isPerm4 ⟨a, b, c, d⟩) || memVec4 ⟨a, b, c, d⟩ allPerms4) = true := by
+      !(isPerm4 ⟨⟨a, b⟩, ⟨c, d⟩⟩) || memVec4 ⟨⟨a, b⟩, ⟨c, d⟩⟩ allPerms4) = true := by
     decide +kernel
   have hIn : ∀ x : Fin 4, x ∈ allFin4 := fun x => by
     rcases x with ⟨k, hk⟩
@@ -3619,7 +3700,7 @@ private theorem mem_allPerms4_of_isPerm4 (v : Vec4) (hv : isPerm4 v = true) : v 
     | 2 => exact List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))
     | 3 => exact List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))
     | m + 4 => exact False.elim (by omega0)
-  rcases v with ⟨a, b, c, d⟩
+  rcases v with ⟨⟨a, b⟩, ⟨c, d⟩⟩
   have hOr := list_all_elim
     (list_all_elim (list_all_elim (list_all_elim hCheck a (hIn a)) b (hIn b)) c (hIn c)) d (hIn d)
   rw [hv] at hOr
@@ -3693,12 +3774,12 @@ private theorem vec4OfBij_isPerm4 (p : Bijection 4 4) : isPerm4 (vec4OfBij p) = 
 private theorem vec4OfBij_comp (q p : Bijection 4 4) :
     vec4OfBij (Bijection.comp q p) = vec4Comp (vec4OfBij q) (vec4OfBij p) := by
   unfold vec4Comp
-  change (⟨q.forward (p.forward ⟨0, by decide⟩), q.forward (p.forward ⟨1, by decide⟩),
-    q.forward (p.forward ⟨2, by decide⟩), q.forward (p.forward ⟨3, by decide⟩)⟩ : Vec4) =
-    ⟨vec4Apply (vec4OfBij q) (p.forward ⟨0, by decide⟩),
-     vec4Apply (vec4OfBij q) (p.forward ⟨1, by decide⟩),
-     vec4Apply (vec4OfBij q) (p.forward ⟨2, by decide⟩),
-     vec4Apply (vec4OfBij q) (p.forward ⟨3, by decide⟩)⟩
+  change (⟨⟨q.forward (p.forward ⟨0, by decide⟩), q.forward (p.forward ⟨1, by decide⟩)⟩,
+    ⟨q.forward (p.forward ⟨2, by decide⟩), q.forward (p.forward ⟨3, by decide⟩)⟩⟩ : Vec4) =
+    ⟨⟨vec4Apply (vec4OfBij q) (p.forward ⟨0, by decide⟩),
+      vec4Apply (vec4OfBij q) (p.forward ⟨1, by decide⟩)⟩,
+     ⟨vec4Apply (vec4OfBij q) (p.forward ⟨2, by decide⟩),
+      vec4Apply (vec4OfBij q) (p.forward ⟨3, by decide⟩)⟩⟩
   rw [vec4Apply_ofBij, vec4Apply_ofBij, vec4Apply_ofBij, vec4Apply_ofBij]
 
 private theorem vec4OfBij_reverse (p : Bijection 4 4) :
@@ -3821,18 +3902,18 @@ theorem fullSymmetricAction_four_solvable :
           (list_all_elim s4_id_comm_v4_all _ (mem_allV4 _ (vec4OfBij_isPerm4 _) (hStage2 hL)))
           _ (mem_allV4 _ (vec4OfBij_isPerm4 _) (hStage2 hR))
     | reverse _ ih =>
-        have hEq : vec4OfBij _ = ⟨⟨0, by decide⟩, ⟨1, by decide⟩, ⟨2, by decide⟩, ⟨3, by decide⟩⟩ :=
+        have hEq : vec4OfBij _ = ⟨⟨⟨0, by decide⟩, ⟨1, by decide⟩⟩, ⟨⟨2, by decide⟩, ⟨3, by decide⟩⟩⟩ :=
           eq_of_vec4Eq ih
         rw [vec4OfBij_reverse, hEq]; decide +kernel
     | comp _ _ ihL ihR =>
-        have hEqL : vec4OfBij _ = ⟨⟨0, by decide⟩, ⟨1, by decide⟩, ⟨2, by decide⟩, ⟨3, by decide⟩⟩ :=
+        have hEqL : vec4OfBij _ = ⟨⟨⟨0, by decide⟩, ⟨1, by decide⟩⟩, ⟨⟨2, by decide⟩, ⟨3, by decide⟩⟩⟩ :=
           eq_of_vec4Eq ihL
-        have hEqR : vec4OfBij _ = ⟨⟨0, by decide⟩, ⟨1, by decide⟩, ⟨2, by decide⟩, ⟨3, by decide⟩⟩ :=
+        have hEqR : vec4OfBij _ = ⟨⟨⟨0, by decide⟩, ⟨1, by decide⟩⟩, ⟨⟨2, by decide⟩, ⟨3, by decide⟩⟩⟩ :=
           eq_of_vec4Eq ihR
         rw [vec4OfBij_comp, hEqL, hEqR]; decide +kernel
     | same _ hSame ih => rw [← vec4OfBij_same hSame]; exact ih
   intro p hp i
-  have hEq : vec4OfBij p = ⟨⟨0, by decide⟩, ⟨1, by decide⟩, ⟨2, by decide⟩, ⟨3, by decide⟩⟩ :=
+  have hEq : vec4OfBij p = ⟨⟨⟨0, by decide⟩, ⟨1, by decide⟩⟩, ⟨⟨2, by decide⟩, ⟨3, by decide⟩⟩⟩ :=
     eq_of_vec4Eq (hStage3 hp)
   have hApp := congrArg (fun v => vec4Apply v i) hEq
   rw [vec4Apply_ofBij] at hApp
@@ -3963,11 +4044,11 @@ theorem degree_zero_no_local_root_branch {h : Nat} (Phi : RadicalFormula 0 h)
   obtain ⟨_, val, _, _, hZero⟩ := hRep pt.val (fun j => Fin.elim0 j) pt.property.2
   have hEq1 : ApproxEq (evalGenericMonic ringEval pt.val val) (ofGaussian 1) := by
     unfold evalGenericMonic evalGenericMonicAux
-    exact approxEq_trans (ringEval.add_congr (ringEval.pow_zero val) (approxEq_refl _))
+    exact approxEq_trans (ringEval.equivalence.add_congr (ringEval.arithmetic.pow_zero val) (approxEq_refl _))
       (ringEval.add_zero _)
-  have h1Zero : IsZero (ofGaussian 1) := (ringEval.isZero_iff _).mpr
-    (approxEq_trans (approxEq_symm hEq1) ((ringEval.isZero_iff _).mp hZero))
-  exact ringEval.ofGaussian_ne_zero (by decide +kernel : (1 : Canonical) ≠ 0) h1Zero
+  have h1Zero : IsZero (ofGaussian 1) := (ringEval.equivalence.isZero_iff _).mpr
+    (approxEq_trans (approxEq_symm hEq1) ((ringEval.equivalence.isZero_iff _).mp hZero))
+  exact ringEval.embedding.ofGaussian_ne_zero (by decide +kernel : (1 : Canonical) ≠ 0) h1Zero
 
 /-- **Complete Generic Radical-Solvability Biconditional (Local Ball, All Degrees `n : Nat`)**:
 For every degree `n : Nat` (with no `1 ≤ n` guard), there exists a finite radical formula

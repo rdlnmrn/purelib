@@ -163,7 +163,8 @@ public theorem calibratedFrame_position (jet : EdgeJet layout corner) {partials 
   have pointRead := (framed.point_of_domains time defined
     (layout.edgeMap_defined corner time lower upper) admitted densityRead.1).2
   let matrix := Matrix.RationalFunctions.eval (environment point) (DeterminantFactor.frameExpressions metric density)
-  have read : framed.action.2.1.curve.point time = ⟨(transform matrix velocity).x, (transform matrix velocity).y⟩ := by
+  have read : framed.action.horizontal.curve.point time =
+      ⟨(transform matrix velocity).x, (transform matrix velocity).y⟩ := by
     exact pointRead.trans (congrArg (fun direction : Point Rational =>
       (⟨(transform matrix direction).x, (transform matrix direction).y⟩ : Canonical)) (jet.tangentSource_point time))
   have matrixRead : matrix =

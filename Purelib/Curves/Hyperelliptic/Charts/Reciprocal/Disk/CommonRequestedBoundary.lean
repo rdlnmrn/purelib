@@ -123,34 +123,55 @@ theorem blockComparisonScale_le_joined :
     (chartInsertionScale_nonnegative common)).trans doubled
 
 set_option genInjectivity false in
+/-- Block-scale and allowance allocation laws for `BoundaryRequest`. -/
+structure BoundaryAllocationLaws (requested blockScale allowance : Coordinate) : Prop where
+  /-- The cached scale equals the original joined block scale. -/
+  blockScale_eq : blockScale = joinedBlockScale common
+  /-- The retained block scale is nonnegative. -/
+  blockScale_nonnegative : 0 ≤ blockScale
+  /-- The allowance is the minimum of the original target fraction and weighted block allocation. -/
+  allowance_eq : allowance = min (requested / 32) (Rational.Budget.Weighted.allowance (requested / 2) blockScale)
+  /-- The retained common allowance is positive. -/
+  positive : 0 < allowance
+
+set_option genInjectivity false in
+/-- Spatial refinement depth and chart-preparation laws for `BoundaryRequest`. -/
+structure BoundaryDepthLaws (floor : Nat)
+    (preparation : CommonChartPreparation.ChartPreparation regular common)
+    (allowance : Coordinate) (depth : Nat)
+    (request : CommonChartBank.ChartRequest regular common depth allowance floor) : Prop where
+  /-- The depth is the original finite quarter-radius search result. -/
+  depth_eq :
+    depth = Search.firstQuarterBelow
+      (max preparation.scale (16 * (max data.sourceSlope otherData.sourceSlope)^2)) floor allowance
+  /-- The retained depth is at least the original required minimum. -/
+  minimum_le : floor ≤ depth
+  /-- The original geometric quarter-radius charge meets the local allowance. -/
+  accurate : quarterRadius preparation.scale depth < allowance
+  /-- The original source-slope quarter-radius charge meets the local allowance. -/
+  source_accurate : quarterRadius (16 * (max data.sourceSlope otherData.sourceSlope)^2) depth < allowance
+  /-- The actual chart request retains exactly the original preparation. -/
+  preparation_eq : request.preparation = preparation
+
+set_option genInjectivity false in
 /-- A common boundary request retaining its original preparation, paid block allowance and one sufficient spatial depth.
 
 The actual chart request uses that same preparation and depth, with separate source and geometric error certificates. -/
 structure BoundaryRequest (requested : Coordinate) (floor : Nat) where
-  /-- The original boundary preparation retained by this request. -/ preparation :
-    CommonChartPreparation.ChartPreparation regular common
-  /-- The cached original joined block comparison scale. -/ blockScale : Coordinate
-  /-- The cached scale equals the original joined block scale. -/ blockScale_eq : blockScale =
-    joinedBlockScale common
-  /-- The retained block scale is nonnegative. -/ blockScale_nonnegative : 0 ≤ blockScale
-  /-- The retained positive common local comparison allowance. -/ allowance :
-    Coordinate
-  /-- The allowance is the minimum of the original target fraction and weighted block allocation. -/ allowance_eq :
-    allowance = min (requested / 32) (Rational.Budget.Weighted.allowance (requested / 2) blockScale)
-  /-- The retained common allowance is positive. -/ positive : 0 < allowance
-  /-- The cached sufficient spatial refinement depth. -/ depth : Nat
-  /-- The depth is the original finite quarter-radius search result. -/ depth_eq : depth =
-    Search.firstQuarterBelow
-    (max preparation.scale (16 * (max data.sourceSlope otherData.sourceSlope)^2)) floor allowance
-  /-- The retained depth is at least the original required minimum. -/ minimum_le : floor ≤ depth
-  /-- The original geometric quarter-radius charge meets the local allowance. -/ accurate :
-    quarterRadius preparation.scale depth < allowance
-  /-- The original source-slope quarter-radius charge meets the local allowance. -/ source_accurate :
-    quarterRadius (16 * (max data.sourceSlope otherData.sourceSlope)^2) depth < allowance
-  /-- The actual common chart request at the retained depth. -/ request :
-    CommonChartBank.ChartRequest regular common depth allowance floor
-  /-- The actual chart request retains exactly the original preparation. -/ preparation_eq : request.preparation =
-    preparation
+  /-- The original boundary preparation retained by this request. -/
+  preparation : CommonChartPreparation.ChartPreparation regular common
+  /-- The cached original joined block comparison scale. -/
+  blockScale : Coordinate
+  /-- The retained positive common local comparison allowance. -/
+  allowance : Coordinate
+  /-- The cached sufficient spatial refinement depth. -/
+  depth : Nat
+  /-- The actual common chart request at the retained depth. -/
+  request : CommonChartBank.ChartRequest regular common depth allowance floor
+  /-- The block-scale and allowance allocation laws. -/
+  allocationLaws : BoundaryAllocationLaws common requested blockScale allowance
+  /-- The spatial refinement depth and chart-preparation laws. -/
+  depthLaws : BoundaryDepthLaws regular common floor preparation allowance depth request
 
 constructive_injectivity BoundaryRequest
 
@@ -181,13 +202,62 @@ namespace BoundaryRequest
     rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
     exact Arithmetic.mul_le_mul_of_nonneg_right_direct bounded
       (Arithmetic.pow_nonneg_direct (by decide) depth)
-  ⟨preparation, blockScale, rfl, blockNonnegative, allowance, rfl, allowancePositive, depth, rfl,
-    Search.firstQuarterBelow_ge _ _ _,
-    scaleBound (Basic.le_max_left _ _), scaleBound (Basic.le_max_right _ _),
+  ⟨preparation, blockScale, allowance, depth,
     CommonChartBank.ChartRequest.build regular common preparation depth allowance
-      allowancePositive floor, rfl⟩
+      allowancePositive floor,
+    ⟨rfl, blockNonnegative, rfl, allowancePositive⟩,
+    ⟨rfl, Search.firstQuarterBelow_ge _ _ _,
+      scaleBound (Basic.le_max_left _ _), scaleBound (Basic.le_max_right _ _), rfl⟩⟩
 
-variable {regular common} {requested : Coordinate} {floor index : Nat}
+variable {regular common} {requested : Coordinate} {floor : Nat}
+
+/-- The cached scale equals the original joined block scale. -/
+theorem blockScale_eq (planned : BoundaryRequest regular common requested floor) :
+    planned.blockScale = joinedBlockScale common :=
+  planned.allocationLaws.blockScale_eq
+
+/-- The retained block scale is nonnegative. -/
+theorem blockScale_nonnegative (planned : BoundaryRequest regular common requested floor) :
+    0 ≤ planned.blockScale :=
+  planned.allocationLaws.blockScale_nonnegative
+
+/-- The allowance is the minimum of the original target fraction and weighted block allocation. -/
+theorem allowance_eq (planned : BoundaryRequest regular common requested floor) :
+    planned.allowance = min (requested / 32) (Rational.Budget.Weighted.allowance (requested / 2) planned.blockScale) :=
+  planned.allocationLaws.allowance_eq
+
+/-- The retained common allowance is positive. -/
+theorem positive (planned : BoundaryRequest regular common requested floor) :
+    0 < planned.allowance :=
+  planned.allocationLaws.positive
+
+/-- The depth is the original finite quarter-radius search result. -/
+theorem depth_eq (planned : BoundaryRequest regular common requested floor) :
+    planned.depth = Search.firstQuarterBelow
+      (max planned.preparation.scale (16 * (max data.sourceSlope otherData.sourceSlope)^2)) floor planned.allowance :=
+  planned.depthLaws.depth_eq
+
+/-- The retained depth is at least the original required minimum. -/
+theorem minimum_le (planned : BoundaryRequest regular common requested floor) :
+    floor ≤ planned.depth :=
+  planned.depthLaws.minimum_le
+
+/-- The original geometric quarter-radius charge meets the local allowance. -/
+theorem accurate (planned : BoundaryRequest regular common requested floor) :
+    quarterRadius planned.preparation.scale planned.depth < planned.allowance :=
+  planned.depthLaws.accurate
+
+/-- The original source-slope quarter-radius charge meets the local allowance. -/
+theorem source_accurate (planned : BoundaryRequest regular common requested floor) :
+    quarterRadius (16 * (max data.sourceSlope otherData.sourceSlope)^2) planned.depth < planned.allowance :=
+  planned.depthLaws.source_accurate
+
+/-- The actual chart request retains exactly the original preparation. -/
+theorem preparation_eq (planned : BoundaryRequest regular common requested floor) :
+    planned.request.preparation = planned.preparation :=
+  planned.depthLaws.preparation_eq
+
+variable {index : Nat}
   (planned : BoundaryRequest regular common
     requested floor)
   (evaluated : planned.request.Evaluation index)
@@ -202,31 +272,94 @@ variable {regular common} {requested : Coordinate} {floor index : Nat}
   (evaluated := evaluated)
 
 set_option genInjectivity false in
+/-- Retained arc comparison, ceiling and geometric error certificates for a boundary certificate. -/
+structure CertificateArcs where
+  /-- The original arc comparison on that joining. -/
+  comparison : planned.ArcComparison evaluated
+  /-- The retained arc ceiling certificate. -/
+  ceiling : CommonChartCoordinateSteps.Evaluation.PreparedArcBound (evaluated := evaluated)
+    comparison
+  /-- The original geometric arc error certificate. -/
+  geometric : CommonChartGeometricError.GeometricArcBound (evaluated := evaluated) ceiling
+
+set_option genInjectivity false in
+/-- Arc, block and open-boundary accuracy laws for a boundary certificate. -/
+structure CertificateLaws (fanRequest : CommonChartFanBank.FanBankRequest evaluated planned.allowance floor)
+    (arcs : CertificateArcs planned evaluated)
+    (blocks : CommonChartBlockComparison.BlockBank evaluated)
+    (area : Gaussian.Basic.Canonical) : Prop where
+  /-- The actual retained arc error meets its local allowance. -/
+  arc_accurate : arcs.geometric.bound < planned.allowance
+  /-- The actual block error meets the whole-boundary target. -/
+  blocks_accurate : blocks.error < requested
+  /-- The cached area is exactly the original source open boundary. -/
+  area_eq : area = CommonChartArcComparison.sourceOpenBoundary evaluated fanRequest.fan.depth
+  /-- The cached original boundary area meets the requested comparison target. -/
+  accurate : Gaussian.Norm.Basic.normSq area < requested
+
+set_option genInjectivity false in
 /-- The retained fan, joined arcs and block comparison with a cached original source boundary area and its requested
 accuracy. -/
 structure Certificate where
-  /-- The actual retained fan request. -/ fanRequest :
-    CommonChartFanBank.FanBankRequest evaluated planned.allowance floor
-  /-- The original fan acquisition at a sufficient stage. -/ fans : fanRequest.Bank
-  /-- The actual joining of the retained acquired fans. -/ joined :
-    CommonChartJoinedFans.FanBankRequest.Joined fanRequest fans
-  /-- The original arc comparison on that joining. -/ comparison : planned.ArcComparison evaluated
-  /-- The retained arc ceiling certificate. -/ ceiling :
-    CommonChartCoordinateSteps.Evaluation.PreparedArcBound (evaluated := evaluated)
-    comparison
-  /-- The original geometric arc error certificate. -/ geometric :
-    CommonChartGeometricError.GeometricArcBound (evaluated := evaluated) ceiling
-  /-- The actual retained arc error meets its local allowance. -/ arc_accurate : geometric.bound < planned.allowance
-  /-- The retained block comparison on the same original boundary. -/ blocks :
-    CommonChartBlockComparison.BlockBank evaluated
-  /-- The actual block error meets the whole-boundary target. -/ blocks_accurate : blocks.error < requested
-  /-- The cached original source open-boundary area. -/ area : Gaussian.Basic.Canonical
-  /-- The cached area is exactly the original source open boundary. -/ area_eq : area =
-    CommonChartArcComparison.sourceOpenBoundary evaluated fanRequest.fan.depth
-  /-- The cached original boundary area meets the requested comparison target. -/ accurate :
-    Gaussian.Norm.Basic.normSq area < requested
+  /-- The actual retained fan request. -/
+  fanRequest : CommonChartFanBank.FanBankRequest evaluated planned.allowance floor
+  /-- The original fan acquisition at a sufficient stage. -/
+  fans : fanRequest.Bank
+  /-- The actual joining of the retained acquired fans. -/
+  joined : CommonChartJoinedFans.FanBankRequest.Joined fanRequest fans
+  /-- The retained arc comparison, ceiling and geometric error certificates. -/
+  arcs : CertificateArcs planned evaluated
+  /-- The retained block comparison on the same original boundary. -/
+  blocks : CommonChartBlockComparison.BlockBank evaluated
+  /-- The cached original source open-boundary area. -/
+  area : Gaussian.Basic.Canonical
+  /-- Arc, block and open-boundary accuracy laws for the boundary certificate. -/
+  laws : CertificateLaws planned evaluated fanRequest arcs blocks area
 
 constructive_injectivity Certificate
+
+namespace Certificate
+
+variable {planned evaluated}
+
+/-- The original arc comparison on that joining. -/
+abbrev comparison (certified : Certificate planned evaluated) :
+    planned.ArcComparison evaluated :=
+  certified.arcs.comparison
+
+/-- The retained arc ceiling certificate. -/
+abbrev ceiling (certified : Certificate planned evaluated) :
+    CommonChartCoordinateSteps.Evaluation.PreparedArcBound (evaluated := evaluated)
+      certified.comparison :=
+  certified.arcs.ceiling
+
+/-- The original geometric arc error certificate. -/
+abbrev geometric (certified : Certificate planned evaluated) :
+    CommonChartGeometricError.GeometricArcBound (evaluated := evaluated) certified.ceiling :=
+  certified.arcs.geometric
+
+/-- The actual retained arc error meets its local allowance. -/
+theorem arc_accurate (certified : Certificate planned evaluated) :
+    certified.geometric.bound < planned.allowance :=
+  certified.laws.arc_accurate
+
+/-- The actual block error meets the whole-boundary target. -/
+theorem blocks_accurate (certified : Certificate planned evaluated) :
+    certified.blocks.error < requested :=
+  certified.laws.blocks_accurate
+
+/-- The cached area is exactly the original source open boundary. -/
+theorem area_eq (certified : Certificate planned evaluated) :
+    certified.area =
+      CommonChartArcComparison.sourceOpenBoundary evaluated certified.fanRequest.fan.depth :=
+  certified.laws.area_eq
+
+/-- The cached original boundary area meets the requested comparison target. -/
+theorem accurate (certified : Certificate planned evaluated) :
+    Gaussian.Norm.Basic.normSq certified.area < requested :=
+  certified.laws.accurate
+
+end Certificate
 
 /-- The actual retained geometric arc comparison meets the allocated local allowance. -/
 theorem arc_accurate (comparison : planned.ArcComparison evaluated)
@@ -306,11 +439,19 @@ The geometric preparation was fixed before this bank's stage was chosen. -/
       (Arithmetic.add_le_add_direct le_rfl arcAccurate.le) (by decide))) (by decide)
   have accurate := bound.trans_le (replaced.trans
     (paid planned))
-  exact ⟨fanRequest, fans, joined, comparison, ceiling, geometric, arcAccurate, blocks,
-    blocks_accurate planned
-    evaluated blocks,
-    CommonChartArcComparison.sourceOpenBoundary evaluated fanRequest.fan.depth,
-      rfl, accurate⟩
+  exact
+    { fanRequest
+      fans
+      joined
+      arcs := { comparison, ceiling, geometric }
+      blocks
+      area := CommonChartArcComparison.sourceOpenBoundary evaluated fanRequest.fan.depth
+      laws := by
+        exact
+          { arc_accurate := arcAccurate
+            blocks_accurate := blocks_accurate planned evaluated blocks
+            area_eq := rfl
+            accurate } }
 
 end BoundaryRequest
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonRequestedBoundary

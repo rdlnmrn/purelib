@@ -54,7 +54,7 @@ stated rational lower bound. -/
 private theorem root_lower {box : Box} {model : Model polynomial box}
     (channel : RootChannel model point) (index : Nat) :
     normSq (polynomial.eval point) / (3 * (channel.samples.bound + 1)) ≤ normSq (channel.samples.sample index) := by
-  have normalized := normalized_value_lower ((residual_small channel index).trans (model.refine index).bound_small)
+  have normalized := normalized_value_lower ((residual_small channel index).trans (model.refine index).bound_sixteenth)
   have oneLe : (1 : Coordinate) ≤ 3 * (normSq (polynomial.eval point) * normSq ((model.refine index).value.eval point) ^
     2) :=
     (by decide : (1 : Coordinate) = 3 * (1 / 3)).trans_le
@@ -136,7 +136,7 @@ theorem equivalent_flip (first : RootChannel left point) (last : RootChannel rig
       ((right.refine compared.rightIndex).value.eval point)).flip = false :=
     (SignAlignment.build _ _).flip_unique aligned (residual_small first compared.leftIndex) (residual_small last
       compared.rightIndex)
-      (left.refine compared.leftIndex).bound_small (right.refine compared.rightIndex).bound_small
+      (left.refine compared.leftIndex).bound_sixteenth (right.refine compared.rightIndex).bound_sixteenth
   let initial := InverseModelOverlap.OverlapSample.build left right point
   have initialFalse : initial.alignment.flip = false :=
     (InverseModelRefinementSigns.OverlapSample.refine_flip initial first.inside last.inside first.small

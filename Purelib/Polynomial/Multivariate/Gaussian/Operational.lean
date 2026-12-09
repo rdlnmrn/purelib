@@ -1,6 +1,8 @@
 module
 
 public import Purelib.Polynomial.Multivariate.Sparse
+import Purelib.Polynomial.Multivariate.Sparse.Coefficients
+import Purelib.Polynomial.Multivariate.Sparse.WeightedSum
 public import Purelib.Data.Gaussian.Basic
 public import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Approximation.Gaussian.Equivalence
@@ -403,11 +405,28 @@ def denote_atom {arity : Nat} (environment : Fin arity → CoherentNamed) (index
       (NamedEquivalent.trans (Mul.coherentMul_one_left ((Monomial.atom arity index).denote environment))
         (Monomial.denote_atom arity index environment)))
 
+/-- Balanced convolution produces the exact same canonical Gaussian term list as sequential convolution. -/
+private theorem multiplyBalanced_eq_multiply {arity : Nat} (left right : Sparse Gaussian arity) :
+    Terms.multiplyBalanced left.terms right.terms = Terms.multiply left.terms right.terms [] := by
+  let lhs : Sparse Gaussian arity := left.mul right
+  let rhs : Sparse Gaussian arity := ⟨Terms.multiply left.terms right.terms [],
+    Terms.multiply_canonical left.terms right.terms [] True.intro⟩
+  have same : lhs = rhs := Sparse.ext_weightedSum fun weight => by
+    change Sparse.weightedSum weight (left.mul right) =
+      Terms.weightedSum weight (Terms.multiply left.terms right.terms [])
+    rw [Sparse.weightedSum_mul, Terms.weightedSum_multiply]
+    change _ = _ + (0 : Gaussian)
+    rw [add_zero]
+    rfl
+  exact congrArg Sparse.terms same
+
 /-- Canonical addition preserves the original two operational polynomial readings. -/
 def denote_add {arity : Nat} (environment : Fin arity → CoherentNamed) (left right : Sparse Gaussian arity) :
     NamedEquivalent (denote environment (add left right)).name
-      (CoherentNamed.add (denote environment left) (denote environment right)).name :=
-  Terms.denote_accumulate environment left.terms right.terms
+      (CoherentNamed.add (denote environment left) (denote environment right)).name := by
+  change NamedEquivalent (Terms.denote environment (Terms.merge left.terms right.terms)).name _
+  rw [Terms.merge_eq_accumulate left.canonical right.canonical]
+  exact Terms.denote_accumulate environment left.terms right.terms
 
 /-- Canonical coefficient negation preserves actual negation of the retained polynomial channel. -/
 def denote_neg {arity : Nat} (environment : Fin arity → CoherentNamed) (input : Sparse Gaussian arity) :
@@ -430,8 +449,10 @@ def denote_sub {arity : Nat} (environment : Fin arity → CoherentNamed) (left r
 /-- Complete canonical convolution preserves the actual product of both original polynomial channels. -/
 def denote_mul {arity : Nat} (environment : Fin arity → CoherentNamed) (left right : Sparse Gaussian arity) :
     NamedEquivalent (denote environment (mul left right)).name
-      (CoherentNamed.mul (denote environment left) (denote environment right)).name :=
-  NamedEquivalent.trans (Terms.denote_multiply environment left.terms right.terms [])
+      (CoherentNamed.mul (denote environment left) (denote environment right)).name := by
+  change NamedEquivalent (Terms.denote environment (Terms.multiplyBalanced left.terms right.terms)).name _
+  rw [multiplyBalanced_eq_multiply left right]
+  exact NamedEquivalent.trans (Terms.denote_multiply environment left.terms right.terms [])
     (Add.coherentAdd_zero_right (CoherentNamed.mul (denote environment left) (denote environment right)))
 
 /-- Canonical finite powers preserve the original operational repeated-multiplication channel. -/

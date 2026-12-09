@@ -1,4 +1,5 @@
 module
+import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Program
 
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Comparison
 public import Purelib.Approximation.Rational.Budget.Weighted

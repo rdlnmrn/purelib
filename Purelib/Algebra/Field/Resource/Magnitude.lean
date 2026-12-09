@@ -6,7 +6,7 @@ public import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.Group.Negation
 
 import Mathlib.Order.Basic
-public import Mathlib.Data.Nat.Basic
+import Mathlib.Data.Nat.Basic
 import Mathlib.Order.RelClasses
 meta import Purelib.Elab.ConstructiveInjectivity
 

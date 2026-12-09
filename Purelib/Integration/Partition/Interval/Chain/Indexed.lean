@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Integration.Partition.Interval.Chain
+public import Purelib.Data.Rat.Interval.Partition.Chain
 public import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.List.OfFn.Basic
 public import Purelib.Data.Rat.Fraction.Field
@@ -38,7 +38,7 @@ theorem sum_widths {count : Nat} (intervals : Fin count → Interval) {start fin
       ring1
   | succ count previous =>
       rewrite [OfFn.Basic.ofFn_succ] at chain
-      have first_eq : (intervals 0).start = start := chain.start_eq (Nat.zero_lt_succ _)
+      have first_eq : (intervals 0).start = start := chain.first_start (Nat.zero_lt_succ _)
       have remaining := chain.tail
       rewrite [FiniteSum.Fin.sumFin_succ,
         previous (fun index => intervals index.succ) remaining, first_eq]

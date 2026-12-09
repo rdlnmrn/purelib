@@ -112,7 +112,7 @@ private def jet := InfinityCoefficients.prepare curve
 private def remainder := jet.property.remainder
 
 /-- The principal convolution consumes the same original padded numerator and scale. -/
-private def principal := jet.principal data.1.val differential.scale
+private def principal := jet.principal data.padded.val differential.scale
 
 /-- The actual substituted table is retained independently of every later circuit radius. -/
 private def table : { value : CoefficientPolynomial // value = Primitives.parameterPolynomial principal } :=
@@ -232,19 +232,72 @@ private abbrev AnchorComparison (cap : ReciprocalInnerInverse.Data curve collar)
     (Name.Sampling.approximation (Name.Coherent.CoherentNamed.Coherence.exact (cap.polynomial.eval 0)).name)
     0 0 (anchorTarget cap cached radius)
 
+set_option genInjectivity false in
+/-- Radius, comparison, sampler and index laws for `AnchorRequest`. -/
+private structure AnchorRequestLaws (cap : ReciprocalInnerInverse.Data curve collar)
+    (cached : OriginPreparation cap) (radius : Fraction.Rational)
+    (compared : AnchorComparison cap cached radius) (source : Sequence.ApproximationData)
+    (index : Nat) : Prop where
+  /-- Identification with the canonical anchor radius. -/
+  radius_eq : radius = anchorRadius cap cached
+  /-- Identification with the canonical sampled-square comparison. -/
+  compared_eq : compared =
+    (SquareRootProvenance.sampled_square cached.certificate.square).compare 0 0 (anchorTarget cap cached radius)
+      (anchorTarget_positive cap cached radius (by
+        rewrite [radius_eq]
+        exact anchorRadius_positive cap cached))
+  /-- Identification with the canonical named sampling approximation. -/
+  source_eq : source = Name.Sampling.approximation cached.certificate.value.name
+  /-- Identification with the canonical refinement index computation. -/
+  index_eq : index = source.refineIndex compared.leftIndex
+    (cached.certificate.apart.certificate.lowerSq / 8)
+    (Fraction.Order.Field.div_pos_direct cached.certificate.apart.certificate.positive (by decide +kernel))
+
+set_option genInjectivity false in
 /-- The request cache consists solely of exact views of the original radius, comparison, sampler and selected index. -/
-private abbrev AnchorRequest (cap : ReciprocalInnerInverse.Data curve collar) (cached : OriginPreparation cap) :=
-  (radius : { value : Fraction.Rational // value = anchorRadius cap cached }) ×
-    (compared : { value : AnchorComparison cap cached radius.val // value =
-      (SquareRootProvenance.sampled_square cached.certificate.square).compare 0 0 (anchorTarget cap cached radius.val)
-        (anchorTarget_positive cap cached radius.val (by
-          rewrite [radius.property]
-          exact anchorRadius_positive cap cached)) }) ×
-    (source : { value : Sequence.ApproximationData //
-      value = Name.Sampling.approximation cached.certificate.value.name }) ×
-      { index : Nat // index = source.val.refineIndex compared.val.leftIndex
-          (cached.certificate.apart.certificate.lowerSq / 8)
-          (Fraction.Order.Field.div_pos_direct cached.certificate.apart.certificate.positive (by decide +kernel)) }
+private structure AnchorRequest (cap : ReciprocalInnerInverse.Data curve collar)
+    (cached : OriginPreparation cap) where
+  /-- The retained anchor radius. -/
+  radius : Fraction.Rational
+  /-- The retained finite comparison for the sampled square at the anchor radius. -/
+  compared : AnchorComparison cap cached radius
+  /-- The retained approximation sampler for the cached certificate value. -/
+  source : Sequence.ApproximationData
+  /-- The selected refinement index for the anchor sample. -/
+  index : Nat
+  /-- Radius, comparison, sampler and index laws. -/
+  laws : AnchorRequestLaws cap cached radius compared source index
+
+/-- Identification with the canonical anchor radius. -/
+private theorem AnchorRequest.radius_eq {cap : ReciprocalInnerInverse.Data curve collar}
+    {cached : OriginPreparation cap} (request : AnchorRequest cap cached) :
+    request.radius = anchorRadius cap cached :=
+  request.laws.radius_eq
+
+/-- Identification with the canonical sampled-square comparison. -/
+private theorem AnchorRequest.compared_eq {cap : ReciprocalInnerInverse.Data curve collar}
+    {cached : OriginPreparation cap} (request : AnchorRequest cap cached) :
+    request.compared =
+      (SquareRootProvenance.sampled_square cached.certificate.square).compare 0 0
+        (anchorTarget cap cached request.radius)
+        (anchorTarget_positive cap cached request.radius (by
+          rewrite [request.radius_eq]
+          exact anchorRadius_positive cap cached)) :=
+  request.laws.compared_eq
+
+/-- Identification with the canonical named sampling approximation. -/
+private theorem AnchorRequest.source_eq {cap : ReciprocalInnerInverse.Data curve collar}
+    {cached : OriginPreparation cap} (request : AnchorRequest cap cached) :
+    request.source = Name.Sampling.approximation cached.certificate.value.name :=
+  request.laws.source_eq
+
+/-- Identification with the canonical refinement index computation. -/
+private theorem AnchorRequest.index_eq {cap : ReciprocalInnerInverse.Data curve collar}
+    {cached : OriginPreparation cap} (request : AnchorRequest cap cached) :
+    request.index = request.source.refineIndex request.compared.leftIndex
+      (cached.certificate.apart.certificate.lowerSq / 8)
+      (Fraction.Order.Field.div_pos_direct cached.certificate.apart.certificate.positive (by decide +kernel)) :=
+  request.laws.index_eq
 
 /-- Complete the original anchor request and final index before entering its separate sample-reading continuation. -/
 @[noinline] private def withAnchorRequest (cap : ReciprocalInnerInverse.Data curve collar)
@@ -256,17 +309,26 @@ private abbrev AnchorRequest (cap : ReciprocalInnerInverse.Data curve collar) (c
   let source := Name.Sampling.approximation cached.certificate.value.name
   let index := source.refineIndex compared.leftIndex (cached.certificate.apart.certificate.lowerSq / 8)
     (Fraction.Order.Field.div_pos_direct cached.certificate.apart.certificate.positive (by decide +kernel))
-  next ⟨⟨radius, rfl⟩, ⟨compared, rfl⟩, ⟨source, rfl⟩, ⟨index, rfl⟩⟩
+  next
+    { radius := radius
+      compared := compared
+      source := source
+      index := index
+      laws :=
+        { radius_eq := rfl
+          compared_eq := rfl
+          source_eq := rfl
+          index_eq := rfl } }
 
 /-- Read the actual cached sampler/index and retain the complete original attachment anchor. -/
 @[noinline] private def withAnchorSample (cap : ReciprocalInnerInverse.Data curve collar)
     (cached : OriginPreparation cap) (request : AnchorRequest cap cached)
     (next : OriginAnchor cap cached → IO Unit) : IO Unit := by
   let original := SquareRootChannelOwnership.Anchor.build cached.certificate
-  let index := request.2.2.2.val
-  let value := request.2.2.1.val.sample index
+  let index := request.index
+  let value := request.source.sample index
   have index_eq : index = original.index := by
-    rcases request with ⟨⟨radius, radius_eq⟩, ⟨compared, compared_eq⟩, ⟨source, source_eq⟩, ⟨index, index_eq⟩⟩
+    rcases request with ⟨radius, compared, source, index, ⟨radius_eq, compared_eq, source_eq, index_eq⟩⟩
     cases radius_eq
     exact index_eq.trans
       ((congrArg (fun retained : Sequence.ApproximationData =>
@@ -280,26 +342,27 @@ private abbrev AnchorRequest (cap : ReciprocalInnerInverse.Data curve collar) (c
             (Fraction.Order.Field.div_pos_direct cached.certificate.apart.certificate.positive
               (by decide +kernel))) compared_eq))
   have value_eq : value = original.value := by
-    change request.2.2.1.val.sample index = original.value
-    rewrite [request.2.2.1.property, index_eq]
+    change request.source.sample index = original.value
+    rewrite [request.source_eq, index_eq]
     rfl
   exact next
-    { nonzero := original.nonzero
-      lower := cached.certificate.apart.certificate.lowerSq
-      positive := cached.certificate.apart.certificate.positive
-      radius := request.1.val
-      radiusPositive := by rewrite [request.1.property]; exact original.radiusPositive
-      radiusSmall := by rewrite [request.1.property]; exact original.radiusSmall
+    { lower := cached.certificate.apart.certificate.lowerSq
+      radius := request.radius
       index := index
       value := value
-      value_eq := congrArg (fun source : Sequence.ApproximationData => source.sample index) request.2.2.1.property
-      tailNear := by
-        intro later order
-        rewrite [index_eq] at order
-        rewrite [value_eq]
-        exact original.tailNear later order
-      inside := by rewrite [value_eq]; exact original.inside
-      residual := by rewrite [value_eq, request.1.property]; exact original.residual }
+      laws :=
+        { nonzero := original.nonzero
+          positive := cached.certificate.apart.certificate.positive
+          radiusPositive := by rewrite [request.radius_eq]; exact original.radiusPositive
+          radiusSmall := by rewrite [request.radius_eq]; exact original.radiusSmall
+          value_eq := congrArg (fun source : Sequence.ApproximationData => source.sample index) request.source_eq
+          tailNear := by
+            intro later order
+            rewrite [index_eq] at order
+            rewrite [value_eq]
+            exact original.tailNear later order
+          inside := by rewrite [value_eq]; exact original.inside
+          residual := by rewrite [value_eq, request.radius_eq]; exact original.residual } }
 
 /-- Splitting request and sample preserves the complete original attachment-anchor continuation. -/
 private theorem splitAnchor_eq (cap : ReciprocalInnerInverse.Data curve collar) (cached : OriginPreparation cap)
@@ -459,9 +522,9 @@ public def checkAnchorRequest (sheet : Fin 2) : IO Unit := do
       Purelib.System.IO.println "CAP_ANCHOR_REQUEST_BEGIN"
       (← IO.getStdout).flush
       withAnchorRequest cap cached fun request => do
-        Purelib.System.IO.println s!"CAP_ANCHOR_REQUEST_PASS left={request.2.1.val.leftIndex}"
-        Purelib.System.IO.println s!"CAP_ANCHOR_REQUEST_RIGHT {request.2.1.val.rightIndex}"
-        Purelib.System.IO.println s!"CAP_ANCHOR_SAMPLE_INDEX {request.2.2.2.val}"
+        Purelib.System.IO.println s!"CAP_ANCHOR_REQUEST_PASS left={request.compared.leftIndex}"
+        Purelib.System.IO.println s!"CAP_ANCHOR_REQUEST_RIGHT {request.compared.rightIndex}"
+        Purelib.System.IO.println s!"CAP_ANCHOR_SAMPLE_INDEX {request.index}"
         (← IO.getStdout).flush
 
 /-- Read the original anchor sample only after the actual retained request/index cache has completed. -/
@@ -471,9 +534,9 @@ public def checkAnchorSample (sheet : Fin 2) : IO Unit := do
       Purelib.System.IO.println "CAP_ANCHOR_REQUEST_BEGIN"
       (← IO.getStdout).flush
       withAnchorRequest cap cached fun request => do
-        Purelib.System.IO.println s!"CAP_ANCHOR_REQUEST_PASS left={request.2.1.val.leftIndex}"
-        Purelib.System.IO.println s!"CAP_ANCHOR_REQUEST_RIGHT {request.2.1.val.rightIndex}"
-        Purelib.System.IO.println s!"CAP_ANCHOR_SAMPLE_INDEX {request.2.2.2.val}"
+        Purelib.System.IO.println s!"CAP_ANCHOR_REQUEST_PASS left={request.compared.leftIndex}"
+        Purelib.System.IO.println s!"CAP_ANCHOR_REQUEST_RIGHT {request.compared.rightIndex}"
+        Purelib.System.IO.println s!"CAP_ANCHOR_SAMPLE_INDEX {request.index}"
         (← IO.getStdout).flush
         Purelib.System.IO.println "CAP_ANCHOR_SAMPLE_BEGIN"
         (← IO.getStdout).flush
@@ -710,20 +773,20 @@ private theorem actual_affine_possible {cap : ReciprocalInnerInverse.Data curve 
     (possible : (actualPrepared seed parameter nonzero inside).certificate.value.name.process.Possible
       state candidate) : candidate = affineValue seed parameter := by
   let prepared := actualPrepared seed parameter nonzero inside
-  have reciprocal : ∀ (state : prepared.2.1.certificate.value.name.process.State) {value : Canonical},
-      prepared.2.1.certificate.value.name.process.Possible state value →
+  have reciprocal : ∀ (state : prepared.reciprocal.certificate.value.name.process.State) {value : Canonical},
+      prepared.reciprocal.certificate.value.name.process.Possible state value →
         value = parameter ^ HyperellipticReciprocal.originOrder curve * seed.val.value := by
     intro state value possible
     exact scaled_prepared_possible (parameter ^ HyperellipticReciprocal.originOrder curve)
-      (ExplicitField.pow_ne_zero_of_ne_zero nonzero _) prepared.1.certificate.value
-      prepared.1.certificate.apart seed.val.value
+      (ExplicitField.pow_ne_zero_of_ne_zero nonzero _) prepared.regular.certificate.value
+      prepared.regular.certificate.apart seed.val.value
       (supplied_prepared_possible seed (Primitives.point curve parameter) inside) state possible
   have pointNonzero : Primitives.point curve parameter ≠ 0 :=
     ExplicitField.pow_ne_zero_of_ne_zero nonzero (Primitives.degree curve)
   exact scaled_prepared_possible (((Primitives.point curve parameter)⁻¹) ^ (0 + 1))
     (ExplicitField.pow_ne_zero_of_ne_zero
-      (ExplicitField.inv_ne_zero pointNonzero) _) prepared.2.1.certificate.value
-    prepared.2.1.certificate.apart
+      (ExplicitField.inv_ne_zero pointNonzero) _) prepared.reciprocal.certificate.value
+    prepared.reciprocal.certificate.apart
     (parameter ^ HyperellipticReciprocal.originOrder curve * seed.val.value) reciprocal state possible
 
 /-- The exact original full-form coefficient cache at this supplied numerical presentation. -/
@@ -995,29 +1058,29 @@ private theorem actual_quarter_sample {cap : ReciprocalInnerInverse.Data curve c
     let quarterValue := (Circle.Loop.programs (differential := differential)
       (cap := suppliedCap seed) (unitBound := unitBound) (collarBound := collarBound)
       entries cached pairs degreeBound bounds edges).get quarter
-    (quarterValue.2.2.stage index).sample =
+    (quarterValue.program.stage index).sample =
       canonicalSample seed (Integral.quarterBase base (Integral.quarters[quarter.val]'quarter.isLt))
         (Integral.quarterBase_ne_zero base nonzero _) ((Integral.quarterBase_normSq base _).trans_le unitBound)
         ((Integral.quarterBase_normSq base _).trans_le collarBound) (entries.get quarter).1 index
         Circle.Loop.start Circle.Loop.finish
         (quarterRadius 1 index)
         (quarterRadius_pos (by decide) index)
-        (some ⟨quarterValue.2.1.val.val * quarterRadius 1 index,
-          Data.Rat.Fraction.Order.Arithmetic.mul_nonneg_direct quarterValue.2.1.val.property
+        (some ⟨quarterValue.budget.val.val * quarterRadius 1 index,
+          Data.Rat.Fraction.Order.Arithmetic.mul_nonneg_direct quarterValue.budget.val.property
             (quarterRadius_nonneg (by decide) index)⟩) := by
   let quarterKind := Circle.Loop.QuarterProgram (differential := differential)
     (cap := suppliedCap seed) (unitBound := unitBound) (collarBound := collarBound)
     cached bounds (Integral.quarters[quarter.val]'quarter.isLt) (entries.get quarter) edges
   let sampleReadback := fun value : quarterKind =>
-    (value.2.2.stage index).sample =
+    (value.program.stage index).sample =
       canonicalSample seed (Integral.quarterBase base (Integral.quarters[quarter.val]'quarter.isLt))
         (Integral.quarterBase_ne_zero base nonzero _) ((Integral.quarterBase_normSq base _).trans_le unitBound)
         ((Integral.quarterBase_normSq base _).trans_le collarBound) (entries.get quarter).1 index
         Circle.Loop.start Circle.Loop.finish
         (quarterRadius 1 index)
         (quarterRadius_pos (by decide) index)
-        (some ⟨value.2.1.val.val * quarterRadius 1 index,
-          Data.Rat.Fraction.Order.Arithmetic.mul_nonneg_direct value.2.1.val.property
+        (some ⟨value.budget.val.val * quarterRadius 1 index,
+          Data.Rat.Fraction.Order.Arithmetic.mul_nonneg_direct value.budget.val.property
             (quarterRadius_nonneg (by decide) index)⟩)
   have whole := Programs.get_programs (differential := differential)
     (cap := suppliedCap seed) (unitBound := unitBound) (collarBound := collarBound)
@@ -1054,10 +1117,10 @@ private theorem loop_sample_zero {cap : ReciprocalInnerInverse.Data curve collar
   let second : Fin Integral.quarters.length := ⟨1, by decide +kernel⟩
   let third : Fin Integral.quarters.length := ⟨2, by decide +kernel⟩
   let fourth : Fin Integral.quarters.length := ⟨3, by decide +kernel⟩
-  let firstValue := ((stored.get first).2.2.stage index).sample
-  let secondValue := ((stored.get second).2.2.stage index).sample
-  let thirdValue := ((stored.get third).2.2.stage index).sample
-  let fourthValue := ((stored.get fourth).2.2.stage index).sample
+  let firstValue := ((stored.get first).program.stage index).sample
+  let secondValue := ((stored.get second).program.stage index).sample
+  let thirdValue := ((stored.get third).program.stage index).sample
+  let fourthValue := ((stored.get fourth).program.stage index).sample
   have firstReadback := actual_quarter_sample seed base nonzero unitBound collarBound bounds
     entries cached edges first index
   have secondReadback := actual_quarter_sample seed base nonzero unitBound collarBound bounds
@@ -1079,8 +1142,8 @@ private theorem loop_sample_zero {cap : ReciprocalInnerInverse.Data curve collar
   have precisionPositive : 0 < precision :=
     quarterRadius_pos (by decide) index
   let allowance := fun quarter : Fin Integral.quarters.length =>
-    (some ⟨(stored.get quarter).2.1.val.val * precision,
-      Data.Rat.Fraction.Order.Arithmetic.mul_nonneg_direct (stored.get quarter).2.1.val.property
+    (some ⟨(stored.get quarter).budget.val.val * precision,
+      Data.Rat.Fraction.Order.Arithmetic.mul_nonneg_direct (stored.get quarter).budget.val.property
         precisionPositive.le⟩ : Option { value : Rational // 0 ≤ value })
   have upper := opposite_quarter_sample seed _ _ thirdBase
     (Integral.quarterBase_ne_zero base nonzero _) (Integral.quarterBase_ne_zero base nonzero _)
@@ -1247,8 +1310,8 @@ public def checkExactSeedAnchor (sheet : Fin 2) : IO Unit := do
             (← IO.getStdout).flush
             withAnchorRequest supplied cached fun request => do
               Purelib.System.IO.println
-                s!"CAP_EXACT_SEED_ANCHOR_REQUEST {request.2.1.val.leftIndex},{request.2.1.val.rightIndex}"
-              Purelib.System.IO.println s!"CAP_EXACT_SEED_ANCHOR_INDEX {request.2.2.2.val}"
+                s!"CAP_EXACT_SEED_ANCHOR_REQUEST {request.compared.leftIndex},{request.compared.rightIndex}"
+              Purelib.System.IO.println s!"CAP_EXACT_SEED_ANCHOR_INDEX {request.index}"
               (← IO.getStdout).flush
               Purelib.System.IO.println "CAP_EXACT_SEED_ANCHOR_SAMPLE_BEGIN"
               (← IO.getStdout).flush
@@ -1273,7 +1336,7 @@ public def checkExactSeedAssignment (sheet : Fin 2) : IO Unit := do
             Purelib.System.IO.println s!"CAP_EXACT_SEED_MODEL_INITIAL {sampleText cached.samples.initial}"
             (← IO.getStdout).flush
             withAnchorRequest supplied cached fun request => do
-              Purelib.System.IO.println s!"CAP_EXACT_SEED_ANCHOR_INDEX {request.2.2.2.val}"
+              Purelib.System.IO.println s!"CAP_EXACT_SEED_ANCHOR_INDEX {request.index}"
               (← IO.getStdout).flush
               withAnchorSample supplied cached request fun anchor => do
                 Purelib.System.IO.println s!"CAP_EXACT_SEED_ANCHOR_PASS {sampleText anchor.value}"
@@ -1644,7 +1707,7 @@ private theorem physicalZero_of_seed {cap : ReciprocalInnerInverse.Data curve co
         ⟨RootCoordinates.prepareJetFactors origin jet root bounds jetBounds anchor, rfl⟩
       Purelib.System.IO.println "CAP_PHASE_ERROR_BOUNDS"
       (← IO.getStdout).flush
-      let errorBounds := Circle.Readings.Jets.prepareErrorBound origin jet remainder data.1
+      let errorBounds := Circle.Readings.Jets.prepareErrorBound origin jet remainder data.padded
       Purelib.System.IO.println "CAP_PHASE_FULL_FORM_REQUEST"
       (← IO.getStdout).flush
       let retained := Programs.Normalization.request
@@ -1703,7 +1766,7 @@ private theorem physicalZero_of_seed {cap : ReciprocalInnerInverse.Data curve co
         ⟨RootCoordinates.prepareJetFactors origin jet root bounds jetBounds anchor, rfl⟩
       Purelib.System.IO.println "CAP_PHASE_ERROR_BOUNDS"
       (← IO.getStdout).flush
-      let errorBounds := Circle.Readings.Jets.prepareErrorBound origin jet remainder data.1
+      let errorBounds := Circle.Readings.Jets.prepareErrorBound origin jet remainder data.padded
       Purelib.System.IO.println "CAP_PHASE_FULL_FORM_REQUEST"
       (← IO.getStdout).flush
       let retained := Programs.Normalization.request
@@ -1783,7 +1846,7 @@ private def formerRun (sheet : Fin 2) : IO Unit := do
           ⟨RootCoordinates.prepareJetFactors origin jet root bounds jetBounds anchor, rfl⟩
         Purelib.System.IO.println "CAP_PHASE_ERROR_BOUNDS"
         (← IO.getStdout).flush
-        let errorBounds := Circle.Readings.Jets.prepareErrorBound origin jet remainder data.1
+        let errorBounds := Circle.Readings.Jets.prepareErrorBound origin jet remainder data.padded
         Purelib.System.IO.println "CAP_PHASE_FULL_FORM_REQUEST"
         (← IO.getStdout).flush
         let retained := Programs.Normalization.request

@@ -1,5 +1,8 @@
 module
-public import Purelib.Algebra.Group.Negation
+import Purelib.LinearAlgebra.Bilinear.Integral
+import Purelib.LinearAlgebra.Bilinear.Matrix.Basic
+import Purelib.LinearAlgebra.Vector.IntCast
+import Purelib.Algebra.Group.Negation
 import Purelib.Data.List.Map
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Algebra.FiniteSum.Fin
@@ -217,6 +220,72 @@ theorem cycle_value (bank : Sewing.ChordCycleBank word) (integral : IntegralPair
         value (OrientedEdge.map labels (word.alphabet.generators column))) := by
   rw [bank.cycles_eq, CutBoundaryWord.ChordCoordinate.cycle_value (bank.coordinates index) bank.anchor integral value
     anti, bank.indices_eq]
+
+section
+
+open Purelib.LinearAlgebra
+open Purelib.LinearAlgebra.Vector
+
+/-- The same cached chord cycles evaluate the original integral form when every generator is paired.
+
+The supplied structural reading vector belongs to those same projected
+original generators. The physical rows vanish pointwise by their original
+paired-column law, without deleting any chord or coefficient occurrence.
+-/
+theorem chain_value_eq_pairing (bank : Sewing.ChordCycleBank word) (integral : IntegralPairing word)
+    (paired : ∀ column, word.alphabet.oneSided column = false)
+    (weights : Data.Vector Int word.alphabet.count)
+    (value : Stokes.OrientedEdge target → Gaussian.Basic.Canonical)
+    (anti : ∀ edge, value edge.reverse = -value edge)
+    (readings : Data.Vector Gaussian.Basic.Canonical word.alphabet.count)
+    (readings_eq : ∀ column, readings column = value (OrientedEdge.map labels (word.alphabet.generators column))) :
+    WordCoordinates.combine weights
+      (fun index => SewingRetraction.wordValue value (bank.cycles index).path.surfaceEdges) =
+        Bilinear.Integral.pairing integral.paired (IntCast.castVector weights) readings := by
+  have physical (row : Fin word.alphabet.count) :
+      WordCoordinates.combine (CutBoundaryWord.ChordCoordinate.physicalRow (bank.coordinates row))
+        (fun column => value (OrientedEdge.map labels (word.alphabet.generators column))) = 0 := by
+    apply (sumFin_congr ?_).trans sumFin_zero
+    intro column
+    rw [CutBoundaryWord.ChordCoordinate.physicalRow_paired_zero (bank.coordinates row) column (paired column),
+      Ring.IntCast.cast_zero, zero_mul]
+  unfold WordCoordinates.combine Bilinear.Integral.pairing Bilinear.Matrix.Basic.bilinear
+  apply sumFin_congr
+  intro row
+  change (weights row : Gaussian.Basic.Canonical) *
+    SewingRetraction.wordValue value (bank.cycles row).path.surfaceEdges = _
+  rw [cycle_value bank integral value anti row, physical row, add_zero]
+  change (weights row : Gaussian.Basic.Canonical) *
+    sumFin (fun column => (integral.paired row column : Gaussian.Basic.Canonical) *
+      value (OrientedEdge.map labels (word.alphabet.generators column))) = _
+  rw [← sumFin_mul_left]
+  apply sumFin_congr
+  intro column
+  rw [IntCast.castVector_apply, readings_eq]
+  ring1
+
+/-- Read an actual cached chain through its same bank-and-weight identity.
+
+Only the scalar edge reading is transported through the retained chain
+identity. The actual original chain, chord paths and reading vector remain
+supplied values; no alternative path or source bank is prepared.
+-/
+theorem retained_chain_value (bank : Sewing.ChordCycleBank word) (integral : IntegralPairing word)
+    (paired : ∀ column, word.alphabet.oneSided column = false)
+    (chain : CutCycleChains.CutCycleChain labels (edges.map (OrientedEdge.map labels)))
+    (weights : Data.Vector Int word.alphabet.count)
+    (same : chain = ⟨word.alphabet.count, bank.cycles, weights⟩)
+    (value : OrientedEdge target → Gaussian.Basic.Canonical)
+    (anti : ∀ edge, value edge.reverse = -value edge)
+    (readings : Data.Vector Gaussian.Basic.Canonical word.alphabet.count)
+    (readings_eq : ∀ column, readings column = value (OrientedEdge.map labels (word.alphabet.generators column))) :
+    Spanning.CutCycleChain.edgeValue chain value =
+      Bilinear.Integral.pairing integral.paired (IntCast.castVector weights) readings :=
+  (congrArg (fun actual : CutCycleChains.CutCycleChain labels (edges.map (OrientedEdge.map labels)) =>
+    Spanning.CutCycleChain.edgeValue actual value) same).trans
+      (chain_value_eq_pairing bank integral paired weights value anti readings readings_eq)
+
+end
 
 end ChordCycleBank
 

@@ -1,5 +1,5 @@
 module
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 public import Purelib.Topology.Knot.Braid.ThreeStrand.Word
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 import Purelib.Approximation.Gaussian.Equivalence
@@ -11,7 +11,7 @@ import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.From
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 public import Purelib.Control.FiniteRunner.Basic
-import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Dual
+public import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Dual
 import Init.Core
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Division.Partial.Requirement
@@ -54,7 +54,8 @@ state. The transport proof is shared by both construction routes.
 -/
 
 namespace Purelib.Curves.Legendre.Acquisition.Automatic.Basic
-open Purelib.Riemann.Integration.LegendreModularMonodromy (fractionalDenominator fractionalLinear fractionalNumerator
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
+  (fractionalDenominator fractionalLinear fractionalNumerator
   denominator_mul_fractionalLinear)
 
 /-- A cached braid-word period matrix and its exact fractional-denominator search state.

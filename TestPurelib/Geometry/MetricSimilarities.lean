@@ -1,4 +1,5 @@
 module
+import Purelib.Geometry.Plane.Metric.Similarity
 
 import Purelib.Geometry.Triangles.Metric.Similarity
 import Purelib.Geometry.Triangles.Metric.Reversal

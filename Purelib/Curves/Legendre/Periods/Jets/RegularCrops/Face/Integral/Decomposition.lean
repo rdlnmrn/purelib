@@ -230,13 +230,13 @@ theorem physicalPiece_controlled_analytic_lt {coefficientTarget : Rational} {min
     let face := bank.entry kept budgets tolerance positive index position
     ∀ piece : Riemann.Paths.RectangularSegmentSplitting.SegmentPiece
       actual.compared.domain.geometry fragment.first fragment.last,
-      2 * (requests.get index).facePieceCharge actual.compared.domain face.1.shared.bounds piece
-        face.1.budget.grid.index < (actual.compared.scalarBudget budgets).certificate.perFragment / 2 := by
+      2 * (requests.get index).facePieceCharge actual.compared.domain face.prepared.shared.bounds piece
+        face.prepared.budget.grid.index < (actual.compared.scalarBudget budgets).certificate.perFragment / 2 := by
   dsimp only
   intro piece
   have stage := (physicalSplit_controlled_stages kept budgets controlled sameRequests index position).2
   exact physicalPiece_analytic_lt
-    (prepared := (bank.entry kept budgets tolerance positive index position).1) stage piece
+    (prepared := (bank.entry kept budgets tolerance positive index position).prepared) stage piece
 
 /-- The complete retained physical residual meets its original early scalar target.
 
@@ -251,22 +251,22 @@ theorem physicalBound_controlled_lt {scalarTarget coefficientTarget : Rational} 
     (controlled : ControlledParents parents localCount target coefficientTarget (max minimum scalarBank.index))
     (sameRequests : requests = controlled.requests) (index : Fin parents.length)
     (position : Fin (splits.partitionAt index).intervals.length) :
-    (faceBank.entry kept scalarBank tolerance positive index position).2.2.2.bound < scalarTarget := by
+    (faceBank.entry kept scalarBank tolerance positive index position).jumps.bound < scalarTarget := by
   have stages := physicalSplit_controlled_stages kept scalarBank controlled sameRequests index position
-  exact (faceBank.entry kept scalarBank tolerance positive index position).2.2.2.bound_lt stages.1 stages.2
+  exact (faceBank.entry kept scalarBank tolerance positive index position).jumps.bound_lt stages.1 stages.2
 
 /-- The actual numerical face replacement sum in the original occurrence order. -/
 @[expose] def faceIntegral : Canonical := sumFin (fun index : Fin parents.length =>
   sumFin (fun position : Fin (splits.partitionAt index).intervals.length =>
     let face := bank.entry kept budgets tolerance positive index position
-    face.2.1.lowerRequest.integralSample + face.2.1.upperRequest.integralSample))
+    face.requested.lowerRequest.integralSample + face.requested.upperRequest.integralSample))
 
 /-- The actual common primitive increment at one retained crop occurrence. -/
 @[expose] def commonIncrement (index : Fin parents.length)
     (position : Fin (splits.partitionAt index).intervals.length) : Canonical :=
   let face := bank.entry kept budgets tolerance positive index position
   let fragment := (located.fragmentsAt index).fragmentAt position
-  atPoint face.2.2.1.shared.readings fragment.last - atPoint face.2.2.1.shared.readings fragment.first
+  atPoint face.observed.shared.readings fragment.last - atPoint face.observed.shared.readings fragment.first
 
 /-- The original physical primitive increment at one retained crop occurrence. -/
 @[expose] def physicalIncrement (_bank : FaceBank kept budgets tolerance positive) (index : Fin parents.length)
@@ -279,10 +279,10 @@ theorem physicalBound_controlled_lt {scalarTarget coefficientTarget : Rational} 
 theorem physicalIncrement_eq (index : Fin parents.length)
     (position : Fin (splits.partitionAt index).intervals.length) :
     bank.physicalIncrement kept budgets tolerance positive index position =
-      (bank.entry kept budgets tolerance positive index position).2.2.2.source +
+      (bank.entry kept budgets tolerance positive index position).jumps.source +
         bank.commonIncrement kept budgets tolerance positive index position +
-        (bank.entry kept budgets tolerance positive index position).2.2.2.target := by
-  exact (bank.entry kept budgets tolerance positive index position).2.2.2.physical_increment
+        (bank.entry kept budgets tolerance positive index position).jumps.target := by
+  exact (bank.entry kept budgets tolerance positive index position).jumps.physical_increment
 
 /-- Sum the original physical primitive increments in retained parent and crop order. -/
 @[expose] def physicalIncrements : Canonical := sumFin (fun index : Fin parents.length =>
@@ -292,9 +292,9 @@ theorem physicalIncrement_eq (index : Fin parents.length)
 /-- Sum the actual common increments and the two separate primitive mismatches in crop order. -/
 @[expose] def decomposedIncrements : Canonical := sumFin (fun index : Fin parents.length =>
   sumFin (fun position : Fin (splits.partitionAt index).intervals.length =>
-    (bank.entry kept budgets tolerance positive index position).2.2.2.source +
+    (bank.entry kept budgets tolerance positive index position).jumps.source +
       bank.commonIncrement kept budgets tolerance positive index position +
-      (bank.entry kept budgets tolerance positive index position).2.2.2.target))
+      (bank.entry kept budgets tolerance positive index position).jumps.target))
 
 /-- The complete ordered physical increment fold retains both actual endpoint mismatches at every crop. -/
 theorem physicalIncrements_eq : bank.physicalIncrements kept budgets tolerance positive =
@@ -424,7 +424,6 @@ theorem valueZeroIntegral_later_le {firstStage lastStage firstFloor lastFloor : 
     _ = PreparedParents.errorScale parents * common.localBound := by unfold PreparedParents.errorScale; ring1
     _ ≤ _ := common.mul_localBound_le_quarterRadius
       (PreparedParents.errorScale parents) (PreparedParents.errorScale_nonnegative parents)
-
 
 end FaceBank
 

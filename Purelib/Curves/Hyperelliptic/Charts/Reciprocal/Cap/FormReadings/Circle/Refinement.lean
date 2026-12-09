@@ -527,13 +527,18 @@ theorem comparisonAllowance_le (scale : { value : Fraction.Rational // 0 ≤ val
 
 namespace EvenNegative
 
+set_option genInjectivity false in
 /-- One pair of whole original observations with their actual same-root coefficient comparison. -/
-private abbrev Pair (differential reference : OddPowerDifferential curve.polynomial)
+private structure Pair (differential reference : OddPowerDifferential curve.polynomial)
     (parameter : Canonical) (inside : collar.box.Contains (Primitives.point curve parameter))
-    (target : Fraction.Rational) :=
-  (source : Reading reference cap parameter inside target) ×
-  (negative : Reading differential cap parameter inside target (-1)) ×
-    Approximation.Gaussian.Equivalence.NamedEquivalent negative.2.1.channel.name source.2.1.channel.name
+    (target : Fraction.Rational) where
+  /-- The retained original source reading on the reference differential. -/
+  source : Reading reference cap parameter inside target
+  /-- The retained negative-sheet reading on the target differential. -/
+  negative : Reading differential cap parameter inside target (-1)
+  /-- The operational comparison between the negative-sheet and source coefficient channels. -/
+  equivalent : Approximation.Gaussian.Equivalence.NamedEquivalent
+    negative.cached.channel.name source.cached.channel.name
 
 variable {reference : OddPowerDifferential curve.polynomial}
   {depth : Nat} {left right : Endpoint} {target : Fraction.Rational}
@@ -551,7 +556,7 @@ private def pairs
     (fun index source negative sameSource _ =>
       let same := sameSource.trans (Readings.get_eq original index).symm
       let compared := Approximation.Gaussian.Equivalence.NamedEquivalent.transport rfl
-        (congrArg (fun value : Reading reference cap _ _ target => value.2.1.channel.name) same.symm) negative.2
+        (congrArg (fun value : Reading reference cap _ _ target => value.cached.channel.name) same.symm) negative.2
       ⟨source, negative.1, compared⟩)
 
 /-- The paired cache retains the complete original source reading at the same bounded occurrence. -/
@@ -559,7 +564,7 @@ private theorem pairs_source
     (retained :
       EvenNegative differential reference cap base unitBound collarBound actual depth left right target original)
     (index : Fin (dyadicEdges depth left right).length) :
-    (DependentProduct.get (dyadicEdges depth left right) (pairs retained) index).1 = original.get index := by
+    (DependentProduct.get (dyadicEdges depth left right) (pairs retained) index).source = original.get index := by
   unfold pairs
   rewrite [DependentProduct.get_zipWith]
   exact (Readings.get_eq original index).symm
@@ -569,7 +574,7 @@ private theorem pairs_negative
     (retained :
       EvenNegative differential reference cap base unitBound collarBound actual depth left right target original)
     (index : Fin (dyadicEdges depth left right).length) :
-    (DependentProduct.get (dyadicEdges depth left right) (pairs retained) index).2.1 =
+    (DependentProduct.get (dyadicEdges depth left right) (pairs retained) index).negative =
       (get retained index).1 := by
   unfold pairs
   rewrite [DependentProduct.get_zipWith]
@@ -581,19 +586,19 @@ private def partition (edge : ParameterEdge)
       (point_inside base unitBound collarBound actual edge.left.parameter) target)
     (sourceAllowance : Option { value : Fraction.Rational // 0 ≤ value }) :
     PathModel.ConstantPartitionCertificate
-      (readingCell reference cap base unitBound collarBound actual target edge entry.1 none sourceAllowance)
-      (PathModel.mk [readingCell differential cap base unitBound collarBound actual target edge entry.2.1 none
+      (readingCell reference cap base unitBound collarBound actual target edge entry.source none sourceAllowance)
+      (PathModel.mk [readingCell differential cap base unitBound collarBound actual target edge entry.negative none
         (some ⟨272 * target, Arithmetic.mul_nonneg_direct
           (by decide +kernel : (0 : Fraction.Rational) ≤ 272)
-      entry.1.request.positive.le⟩)]) := by
-  let first := entry.1.request.reading.value
-  let last := entry.2.1.request.reading.value
+      entry.source.request.positive.le⟩)]) := by
+  let first := entry.source.request.reading.value
+  let last := entry.negative.request.reading.value
   let tangent := velocity base edge.left.parameter
   let error := tangent * (last - first)
-  have positive := entry.1.request.positive
-  let compared := entry.2.2.compare 0 0 target positive
+  have positive := entry.source.request.positive
+  let compared := entry.equivalent.compare 0 0 target positive
   have distance := Approximation.Gaussian.Equivalence.Observation.Request.distance_le
-    entry.2.1.request entry.1.request compared
+    entry.negative.request entry.source.request compared
   have speed : Norm.Basic.normSq tangent ≤ 4 :=
     (velocity_normSq_le base edge.left.parameter).trans
       ((Arithmetic.mul_le_mul_of_nonneg_left_direct unitBound (by decide)).trans_eq
@@ -647,13 +652,13 @@ def refinement
       (point_inside base unitBound collarBound actual
         ((dyadicEdges depth left right)[index.val]'index.isLt).left.parameter) target) =>
     readingCell reference cap base unitBound collarBound actual target
-      ((dyadicEdges depth left right)[index.val]'index.isLt) entry.1 none sourceAllowance
+      ((dyadicEdges depth left right)[index.val]'index.isLt) entry.source none sourceAllowance
   let child := fun (index : Fin (dyadicEdges depth left right).length) (entry : Pair differential reference
       (actual.val.point ((dyadicEdges depth left right)[index.val]'index.isLt).left.parameter)
       (point_inside base unitBound collarBound actual
         ((dyadicEdges depth left right)[index.val]'index.isLt).left.parameter) target) =>
     readingCell differential cap base unitBound collarBound actual target
-      ((dyadicEdges depth left right)[index.val]'index.isLt) entry.2.1 none (some allowance)
+      ((dyadicEdges depth left right)[index.val]'index.isLt) entry.negative none (some allowance)
   let certified := PathModel.ConstantPathRefinement.ofSingletons (dyadicEdges depth left right)
     entries parent child (fun index entry =>
       partition ((dyadicEdges depth left right)[index.val]'index.isLt) entry sourceAllowance)

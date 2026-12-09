@@ -130,7 +130,8 @@ private def interiorOfGates (base first last point : Point Rational)
     rw [one_mul, one_mul] at combination
     exact combination.symm
   let witness : InteriorPoint first last base :=
-    ⟨x, y, result, firstPositive, lastPositive, rootPositive, by dsimp only [result]; ring1, point, exactPoint⟩
+    ⟨⟨x, firstPositive⟩, ⟨y, lastPositive⟩, ⟨result, rootPositive⟩,
+      by dsimp only [result]; ring1, point, exactPoint⟩
   ⟨witness.rotate.rotate, rfl⟩
 
 /-- Strictly increasing vanishing original barycentric gates produce a common finite source-chart interior interval.

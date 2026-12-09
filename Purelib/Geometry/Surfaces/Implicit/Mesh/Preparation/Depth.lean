@@ -4,16 +4,42 @@ public import Purelib.Geometry.Surfaces.Implicit.Mesh.Preparation
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Partition.Perturbation.Depth
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.FaceValueRange.SparseQuadratic
 import Purelib.Data.Nat.Order
+import Purelib.Approximation.Rational.Geometric.Search
+import Purelib.Data.Rat.Dyadic
+import Purelib.Data.Rat.Fraction.Field
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Geometric.QuarterRadius
 
 /-! # A sufficient depth for the actual generated implicit section preparation -/
 
 namespace Purelib.Geometry.Surfaces.Implicit.SectionInput
 
-open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Data.Rat
+open Fraction (Rational)
+open Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction renaming abs → ratAbs
 open Purelib.Geometry.Space (Box)
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Data.Nat
+
+open Purelib.Approximation.Rational.Geometric in
+/-- Choose a complete subdivision depth beyond which the production perturbation lies in the unit scale. -/
+public def perturbationUnitDepth (box : Box) : Nat :=
+  Search.firstQuarterBelow (shortestWidth box ^ 2) 0 1
+
+open Fraction.Order Purelib.Approximation.Rational.Geometric in
+/-- At any depth beyond its scale cutoff, the actual production tolerance is at most one. -/
+public theorem perturbationTolerance_le_one (box : Box) {depth : Nat} (enough : perturbationUnitDepth box ≤ depth) :
+    perturbationTolerance box depth ≤ 1 := by
+  let scale := shortestWidth box ^ 2
+  have nonnegative : 0 ≤ scale := Arithmetic.sq_nonneg_direct _
+  have paid := (quarterRadius_antitone nonnegative enough).trans
+    (Search.firstQuarterBelow_accurate scale nonnegative 0 1 (by decide +kernel)).le
+  apply (perturbationTolerance_le_shortest box depth).trans
+  apply Arithmetic.nonnegative_le_of_sq_le_sq (by decide +kernel : (0 : Rational) ≤ 1)
+  rw [Fraction.Field.mul_pow_direct, Dyadic.half_pow_sq, show (1 : Rational) ^ 2 = 1 by decide +kernel]
+  rw [quarterRadius_eq_mul_pow, mul_comm] at paid
+  exact paid
 
 /-- The common depth for the original enclosure, variation and perturbation-scale requests. -/
 private def marginDepth (box : Box) (equation : Sparse Rational 3)

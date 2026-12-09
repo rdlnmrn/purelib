@@ -87,6 +87,19 @@ public theorem foldr_append (function : Alpha → Beta → Beta) :
         function value (values.foldr function (right.foldr function initial))
       rw [foldr_append function values right initial]
 
+/-- Mapping retained entries before a right fold transports the same accumulator action.
+
+Each original head supplies its mapped value after the unchanged tail has
+been folded. Structural congruence preserves the original ordered spine.
+-/
+public theorem foldr_map (mapper : Alpha → Gamma) (function : Gamma → Beta → Beta) :
+    ∀ (values : List Alpha) (initial : Beta),
+      (values.map mapper).foldr function initial =
+        values.foldr (fun value state => function (mapper value) state) initial
+  | [], _ => rfl
+  | head :: tail, initial =>
+      congrArg (function (mapper head)) (foldr_map mapper function tail initial)
+
 /-- Folding a retained reversal suffix first folds the reversed original list.
 
 The original reversal accumulator retains the suffix unchanged. Structural

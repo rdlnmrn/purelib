@@ -9,7 +9,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.GaussianInt.Embedding
 import Purelib.Data.GaussianInt.Fraction.Basic
 import Purelib.Data.Rat.SignedFraction.Arithmetic
-import Purelib.Data.Rat.SignedFraction.Normalization
+public import Purelib.Data.Rat.SignedFraction.Normalization
 public import Purelib.Examples.Data.GaussianInt.Fraction.WorkedExamples
 import Purelib.Data.CCL.Encoding.Block.Basic
 import Purelib.Data.List.BinaryPrefix.Basic

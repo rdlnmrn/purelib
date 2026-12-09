@@ -16,12 +16,12 @@ import scripts.checkpoint.Integration
 import Purelib.CCL.Progressive.IntegrationQueries
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
-public import Purelib.Integration.Program.Gaussian.Exact
+import Purelib.Integration.Program.Gaussian.Exact
 import Purelib.Polynomial.Ascending.Gaussian.Basic
 
 import Purelib.Integration.CertifiedProgram
 
-public import scripts.checkpoint.Integration.Import
+import scripts.checkpoint.Integration.Import
 import Init.Util
 import all Init.Util
 import Init.Control.Except
@@ -69,7 +69,7 @@ open Purelib.Data (Json)
 open Purelib.System.IO
 open scoped Purelib.Data.List
 
-public section
+section
 
 /-! Short native checkpoint regression: no Riemann preparation, generated
 banks or expanded Lean limits.  Run it under an explicit SIGKILL timeout and
@@ -104,16 +104,16 @@ example (value : Purelib.Data.Rat.Fraction.Rational) :
   IntegrationCheckpoint.fractionData_denominator value
 
 /-- The exact cached integration program for the constant polynomial one on the unit segment. -/
-@[expose] def source : CachedProgram :=
+def source : CachedProgram :=
   (RefinementProgram.exactPolynomial 0 1 (Basic.constant 1)).certifiedView.program
 
 /-- The original index-zero observation request with target one. -/
-@[expose] def request : Request := ⟨0, 1, by decide⟩
+def request : Request := ⟨0, 1, by decide⟩
 
 /-- Check typed rejection of malformed fractions, cells and cached replies.
 
 Retain a positive control showing that a valid exact local observation is accepted. -/
-@[expose] def unitChecks : IO Unit := do
+def unitChecks : IO Unit := do
   let zero := fractionData 0
   let one := fractionData 1
   match decodeFraction ⟨"1", "0"⟩ with
@@ -145,7 +145,7 @@ Retain a positive control showing that a valid exact local observation is accept
   println "Typed malformed-data and valid local-observation checks passed."
 
 /-- Generate and source-free replay the eight-bit checkpoint fixture. -/
-@[expose] def generate (directory : System.FilePath) : IO Unit := do
+def generate (directory : System.FilePath) : IO Unit := do
   unitChecks
   let retained := Thunk.mk fun _ => source
   observe directory "checkpoint regression: integral of 1 on [0,1]" retained
@@ -156,14 +156,14 @@ Retain a positive control showing that a valid exact local observation is accept
 
 The original completed checkpoints supply all requested replies. Any callback
 would fail the action, so success certifies that the retained replay reused them. -/
-@[expose] def resumeWithoutSource (directory : System.FilePath) : IO Unit := do
+def resumeWithoutSource (directory : System.FilePath) : IO Unit := do
   let retained := Thunk.mk fun _ => source
   observe directory "checkpoint regression: integral of 1 on [0,1]" retained
     (fun _ => throw (IO.userError "restart unexpectedly invoked source generation")) .numericalOnly request 8
   println "Restart passed without calling the source generator."
 
 /-- Evaluate the original source constructor with its diagnostic marker. -/
-@[expose, noinline] def markedSource (token : Unit) : CachedProgram :=
+@[noinline] def markedSource (token : Unit) : CachedProgram :=
   match token with
   | () =>
       dbg_trace "CHECKPOINT_ORIGINAL_CONSTRUCTOR_FORCED"
@@ -171,7 +171,7 @@ would fail the action, so success certifies that the retained replay reused them
 
 /-- The traced constructor is definitionally the original source, but the native marker detects any accidental runtime
 reconstruction. -/
-@[expose] def phasedChild (directory : System.FilePath) (diskOnly : Bool := false) : IO Unit := do
+def phasedChild (directory : System.FilePath) (diskOnly : Bool := false) : IO Unit := do
   let retained := Thunk.mk fun _ => markedSource ()
   let prepare : IO (Preparation retained.get) := do
     let seeds : List (KnownReply retained.get) := (List.range 16).map fun index =>
@@ -197,7 +197,7 @@ reconstruction. -/
 The original marker calibration and two child requests distinguish native source
 reconstruction from retained prepared work. Their captured output and exit codes
 must satisfy the same marker and replay checks. -/
-@[expose] def phasedSelfTest (directory : System.FilePath) : IO Unit := do
+def phasedSelfTest (directory : System.FilePath) : IO Unit := do
   let executable := (← IO.appPath).toString
   let hasMarker (output : IO.Process.Output) :=
     ((Purelib.Data.String.splitOn (output.stdout ++ output.stderr) "CHECKPOINT_ORIGINAL_CONSTRUCTOR_FORCED")).length > 1
@@ -300,7 +300,7 @@ def interruptPublishedChild (arguments : Array String) (published : IO Bool)
   | .exited _ => throw (IO.userError ("checkpoint child exited before readiness\n" ++ stdout ++ stderr))
 
 /-- Construct one adjacent exact constant-one cell with its per-index generation marker. -/
-@[expose, noinline] def markedCell (index : Nat) : CellModel :=
+@[noinline] def markedCell (index : Nat) : CellModel :=
   dbg_trace s!"CHECKPOINT_CELL_FORCED_{index}"
   .exact (index : Gaussian) ((index + 1 : Nat) : Gaussian)
     (Basic.constant 1)
@@ -310,7 +310,7 @@ def interruptPublishedChild (arguments : Array String) (published : IO Bool)
 The original mode determines the retained ordered cell requests. The crash mode
 signals this child only after the first complete checkpoint has been published,
 so later reuse preserves its data and numerical verification boundary. -/
-@[expose] def cellsChild (directory : System.FilePath) (mode : String) : IO Unit := do
+def cellsChild (directory : System.FilePath) (mode : String) : IO Unit := do
   openStore directory "incremental checkpoint regression: two adjacent constant-one cells"
   let work := [Thunk.mk fun _ => markedCell 0] ++
     (if sameText mode "prefix" || sameText mode "crash" then [] else [Thunk.mk fun _ => markedCell 1])
@@ -333,7 +333,7 @@ so later reuse preserves its data and numerical verification boundary. -/
 The original fresh, interrupted and resumed process requests retain their marker
 checks and exit codes. The saved first cell must survive interruption without
 forcing its generator during resumed materialization. -/
-@[expose] def cellsSelfTest (directory : System.FilePath) : IO Unit := do
+def cellsSelfTest (directory : System.FilePath) : IO Unit := do
   let executable := (← IO.appPath).toString
   let hasMarker (output : IO.Process.Output) (index : Nat) :=
     ((Purelib.Data.String.splitOn (output.stdout ++ output.stderr) s!"CHECKPOINT_CELL_FORCED_{index}")).length > 1
@@ -369,7 +369,7 @@ forcing its generator during resumed materialization. -/
 The retained per-index cached cells carry exact equations to their original
 source cells. Crash mode publishes its certified prefix before interruption;
 the other modes retain the same checked source identity. -/
-@[expose] def certifiedCellsChild (directory : System.FilePath) (mode : String) : IO Unit := do
+def certifiedCellsChild (directory : System.FilePath) (mode : String) : IO Unit := do
   openStore directory "source-certified incremental cell regression"
   let indices := if sameText mode "crash" then [0] else [0, 1]
   let tasks := indices.map fun index =>
@@ -391,7 +391,7 @@ the other modes retain the same checked source identity. -/
 The original crash, resume and replay requests retain their captured outcomes.
 A saved cell is reused only with its source equation; equal numerical integrals
 do not justify replacing its original polynomial. -/
-@[expose] def certifiedCellsSelfTest (directory : System.FilePath) : IO Unit := do
+def certifiedCellsSelfTest (directory : System.FilePath) : IO Unit := do
   if ← directory.pathExists then throw (IO.userError "certified-cell regression requires a fresh directory")
   let executable := (← IO.appPath).toString
   let child := fun mode =>
@@ -444,7 +444,7 @@ constructive_injectivity HighState
 
 New requests retain their computed updates. Disk reuse preserves that state
 without invoking a completed generator or inventing a new source equation. -/
-@[expose] def stateful (directory : System.FilePath) : IO Unit := do
+def stateful (directory : System.FilePath) : IO Unit := do
   openStore directory "state-threaded acquisition regression"
   let retained := Thunk.mk fun _ => source
   let generate : ModelGenerator retained.get HighState := fun {_} index state done =>
@@ -465,7 +465,7 @@ without invoking a completed generator or inventing a new source equation. -/
 
 /-- Exercise the complete observation through saved control and whole-model cache hits. The original source, preparation
 and model generators are all forbidden on reload; only the independent finite restored data are available. -/
-@[expose] def certifiedObservationChild (directory : System.FilePath) (mode : String) : IO Unit := do
+def certifiedObservationChild (directory : System.FilePath) (mode : String) : IO Unit := do
   let identity := "source-certified whole observation reload regression"
   openStore directory identity
   let retained := Thunk.mk fun _ => markedSource ()
@@ -507,7 +507,7 @@ and model generators are all forbidden on reload; only the independent finite re
 
 Preserve historical numerical receipts and reject numerically valid substitutes that lack the original source identity.
 -/
-@[expose] def certifiedObservationSelfTest (directory : System.FilePath) : IO Unit := do
+def certifiedObservationSelfTest (directory : System.FilePath) : IO Unit := do
   if ← directory.pathExists then throw (IO.userError "source-observation regression requires a fresh directory")
   IO.FS.createDirAll directory
   let executable := (← IO.appPath).toString
@@ -580,7 +580,7 @@ Preserve historical numerical receipts and reject numerically valid substitutes 
 
 Fresh controller preparation supplies its own source equations. It does not
 identify previously saved cells with original source cells without comparison. -/
-@[expose] def partialReply (directory : System.FilePath) : IO Unit := do
+def partialReply (directory : System.FilePath) : IO Unit := do
   let identity := "partial-model source-boundary regression"
   openStore directory identity
   let retained := Thunk.mk fun _ => source
@@ -609,20 +609,20 @@ identify previously saved cells with original source cells without comparison. -
 
 The original model checkpoint is checked independently of a complete observation
 receipt. An interrupted enclosing observation does not invalidate completed data. -/
-@[expose] def checkModel (directory : System.FilePath) (index : Nat) : IO Unit := do
+def checkModel (directory : System.FilePath) (index : Nat) : IO Unit := do
   profile directory s!"BEGIN source-free checked model {index}"
   let reply ← loadReply directory index
   profile directory s!"PASS source-free checked model {index}; cells={reply.model.cells.length}"
   println "Numerical model consistency only; no source ownership reconstruction or complete observation claimed."
 
 /-- Require the supplied regression action to fail. -/
-@[expose] public def expectImportFailure (description : String) (action : IO Unit) : IO Unit := do
+private def expectImportFailure (description : String) (action : IO Unit) : IO Unit := do
   let failed ← try action; pure false catch _ => pure true
   unless failed do throw (IO.userError s!"{description}: unexpected success")
 
 /-- Only regression fixtures are retagged. Production import preserves the original fingerprint and writes a separate
 destination provenance record. -/
-@[expose] public def retagImportFixture (directory : System.FilePath) : IO Unit := do
+private def retagImportFixture (directory : System.FilePath) : IO Unit := do
   let manifest : Manifest ← loadJson ((Purelib.System.FilePath.join directory (System.FilePath.mk ("manifest.json"))))
   saveJson ((Purelib.System.FilePath.join directory (System.FilePath.mk ("manifest.json"))))
     { manifest with binarySha256 := "different-executable-regression-fixture" }
@@ -630,7 +630,7 @@ destination provenance record. -/
 /-- Check explicit numerical import across executable identities and interruption recovery.
 
 Preserve the original store, retain validated cell prefixes and avoid importing source-ownership claims. -/
-@[expose] def importSelfTest (directory : System.FilePath) : IO Unit := do
+def importSelfTest (directory : System.FilePath) : IO Unit := do
   -- Exercise the actual filename recognizers, including the decimal parser's
   -- accepted separators which the canonical round trip subsequently rejects.
   for (name, expected) in [("model-0.cells.jsonl", some 0), ("model-12.reply.json", some 12),
@@ -810,7 +810,7 @@ Preserve the original store, retain validated cell prefixes and avoid importing 
     throw (IO.userError s!"shared JSON changed checkpoint bytes at {path}")
 
 /-- Check real UTF8 byte fixtures and preserve the first file or codec failure. -/
-@[expose] def readerSelfTest (directory : System.FilePath) : IO Unit := do
+def readerSelfTest (directory : System.FilePath) : IO Unit := do
   IO.FS.createDirAll directory
   let path := Purelib.System.FilePath.join directory (System.FilePath.mk "input ü.json")
   let valid := "[\"é\",\"𝄞\",\"\\u0000\"]\n".toUTF8
@@ -863,7 +863,7 @@ Preserve the original store, retain validated cell prefixes and avoid importing 
 
 Check exact-path selection, legacy fallback and ordered failures with real journal
 bytes, including invalid UTF-8 and a matching entry without counters. -/
-@[expose] def countsSelfTest (directory : System.FilePath) : IO Unit := do
+def countsSelfTest (directory : System.FilePath) : IO Unit := do
   IO.FS.createDirAll directory
   let path := Purelib.System.FilePath.join directory "counts.json"
   let other := Purelib.System.FilePath.join directory "other.json"
@@ -908,7 +908,7 @@ bytes, including invalid UTF-8 and a matching entry without counters. -/
 
 /-- Interrupt after publishing the first record. Subsequent processes must reuse it; a missing completed record fails
 instead of invoking its producer. -/
-@[expose] def sharedJsonChild (directory : System.FilePath) (mode : String) : IO Unit := do
+def sharedJsonChild (directory : System.FilePath) (mode : String) : IO Unit := do
   IO.FS.createDirAll directory
   let objects := (Purelib.System.FilePath.join directory (System.FilePath.mk ("objects")))
   let first := (Purelib.System.FilePath.join directory (System.FilePath.mk ("first.json")))
@@ -931,7 +931,7 @@ instead of invoking its producer. -/
 /-- Check immutable JSON sharing, collision handling and interrupted atomic-write recovery.
 
 Verify unchanged retained objects, safe adoption and independent appendable logs. -/
-@[expose] def sharedJsonSelfTest (directory : System.FilePath) : IO Unit := do
+def sharedJsonSelfTest (directory : System.FilePath) : IO Unit := do
   if ← directory.pathExists then
     throw (IO.userError "shared JSON self-test requires a fresh directory")
   let executable := (← IO.appPath).toString
@@ -994,7 +994,7 @@ Verify unchanged retained objects, safe adoption and independent appendable logs
       adoption and independent append logs."
 
 /-- Run the checkpoint persistence, exact source-boundary and state-threading regression suite. -/
-@[expose] def selfTest (directory : System.FilePath) : IO Unit := do
+def selfTest (directory : System.FilePath) : IO Unit := do
   if ← directory.pathExists then
     throw (IO.userError "checkpoint self-test requires a fresh directory")
   readerSelfTest (Purelib.System.FilePath.join directory (System.FilePath.mk "reader"))
@@ -1022,7 +1022,7 @@ end IntegrationCheckpointHarness
 
 open scoped Purelib.Data.Int.Decimal in
 /-- Dispatch the requested checkpoint generation, replay, import or regression phase. -/
-@[expose] def main (arguments : List String) : IO Unit :=
+public def main (arguments : List String) : IO Unit :=
   match arguments with
   | ["generate", directory] => IntegrationCheckpointHarness.generate directory
   | ["resume-without-source", directory] => IntegrationCheckpointHarness.resumeWithoutSource directory

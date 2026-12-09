@@ -50,6 +50,40 @@ theorem parameter_displacement_le (lower upper value : Rational)
   rw [same]
   exact bound
 
+/-- The coefficient slope on a single box bounds variation between any two of its real parameters. -/
+theorem RawPiece.variationMatrix_le_displacement {n : Nat} (piece : RawPiece n)
+    {box : Box} {first last : Rational} (firstInside : box.Contains (⟨first, 0⟩ : Canonical))
+    (lastInside : box.Contains (⟨last, 0⟩ : Canonical)) :
+    Norm.matrix (piece.variationMatrix first last) ≤
+      piece.variationSlope box * normSq ((⟨first, 0⟩ : Canonical) - ⟨last, 0⟩) := by
+  unfold Norm.matrix Norm.vector RawPiece.variationMatrix RawPiece.variationSlope
+  calc
+    _ ≤ sumFin (fun row : Fin n => sumFin fun column : Fin n =>
+        denseLipschitzBound (piece.entries row column) box * normSq ((⟨first, 0⟩ : Canonical) - ⟨last, 0⟩)) := by
+      apply sumFin_le
+      intro row
+      apply sumFin_le
+      intro column
+      rw [SquareMatrix.matrixOfFn, Purelib.Data.Vector.Basic.vectorOfFn_apply,
+        Purelib.Data.Vector.Basic.vectorOfFn_apply]
+      change normSq (PolynomialMatrix.Evaluation.evalMatrix ⟨first, 0⟩ piece.entries row column -
+        PolynomialMatrix.Evaluation.evalMatrix ⟨last, 0⟩ piece.entries row column) ≤ _
+      rw [PolynomialMatrix.Evaluation.evalMatrix_apply, PolynomialMatrix.Evaluation.evalMatrix_apply]
+      exact normSq_eval_sub_eval_le_denseLipschitzBound _ firstInside lastInside
+    _ = sumFin (fun row : Fin n =>
+        (sumFin fun column : Fin n => denseLipschitzBound (piece.entries row column) box) *
+          normSq ((⟨first, 0⟩ : Canonical) - ⟨last, 0⟩)) := by
+      apply Purelib.Algebra.FiniteSum.Fin.sumFin_congr
+      intro row
+      exact sumFin_mul_right _ _
+    _ = _ := sumFin_mul_right _ _
+
+/-- Every coefficient in the sum defining the squared variation slope is nonnegative. -/
+theorem RawPiece.variationSlope_nonneg {n : Nat} (piece : RawPiece n) (box : Box) : 0 ≤ piece.variationSlope box :=
+  Purelib.Algebra.FiniteSum.Rational.Order.weight_sum_nonnegative _ (fun row =>
+    Purelib.Algebra.FiniteSum.Rational.Order.weight_sum_nonnegative _ (fun col =>
+      (denseLipschitzBound_pos (piece.entries row col) box).le))
+
 /-- The original matrix's squared variation is bounded uniformly on the parameter cell.
 
 Each entry contributes its own computed polynomial Lipschitz multiplier on
@@ -63,28 +97,8 @@ theorem RawPiece.variationMatrix_le {n : Nat} (piece : RawPiece n)
   let box := parameterBox lower upper ordered
   have lowerInside : box.Contains (⟨lower, 0⟩ : Canonical) := ⟨le_rfl, ordered, le_rfl, le_rfl⟩
   have valueInside : box.Contains (⟨value, 0⟩ : Canonical) := ⟨inside.1, inside.2, le_rfl, le_rfl⟩
-  have distance := parameter_displacement_le lower upper value inside
-  unfold Norm.matrix Norm.vector RawPiece.variationMatrix RawPiece.variationSlope
-  calc
-    _ ≤ sumFin (fun row : Fin n => sumFin fun column : Fin n =>
-        denseLipschitzBound (piece.entries row column) box * (upper - lower) ^ 2) := by
-      apply sumFin_le
-      intro row
-      apply sumFin_le
-      intro column
-      rw [SquareMatrix.matrixOfFn, Purelib.Data.Vector.Basic.vectorOfFn_apply,
-        Purelib.Data.Vector.Basic.vectorOfFn_apply]
-      change normSq (PolynomialMatrix.Evaluation.evalMatrix ⟨lower, 0⟩ piece.entries row column -
-        PolynomialMatrix.Evaluation.evalMatrix ⟨value, 0⟩ piece.entries row column) ≤ _
-      rw [PolynomialMatrix.Evaluation.evalMatrix_apply, PolynomialMatrix.Evaluation.evalMatrix_apply]
-      exact (normSq_eval_sub_eval_le_denseLipschitzBound _ lowerInside valueInside).trans
-        (mul_le_mul_of_nonneg_left_direct distance (denseLipschitzBound_pos _ _).le)
-    _ = sumFin (fun row : Fin n =>
-        (sumFin fun column : Fin n => denseLipschitzBound (piece.entries row column) box) *
-          (upper - lower) ^ 2) := by
-      apply Purelib.Algebra.FiniteSum.Fin.sumFin_congr
-      intro row
-      exact sumFin_mul_right _ _
-    _ = _ := sumFin_mul_right _ _
+  exact (piece.variationMatrix_le_displacement lowerInside valueInside).trans
+    (mul_le_mul_of_nonneg_left_direct (parameter_displacement_le lower upper value inside)
+      (piece.variationSlope_nonneg box))
 
 end Purelib.LinearAlgebra.Matrix.Hermitian.Path

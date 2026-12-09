@@ -17,8 +17,6 @@ import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Posi
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Matrix.Operational.Integral.Action
 import Purelib.Curves.Legendre.Periods.Fibre
-import Purelib.LinearAlgebra.Matrix.Basic
-import Purelib.Riemann.Integration.LegendreModularMonodromy
 import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Dual
 
 open Purelib

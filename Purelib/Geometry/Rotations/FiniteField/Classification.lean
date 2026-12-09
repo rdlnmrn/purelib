@@ -2675,207 +2675,458 @@ theorem parabolicCount_formula :
       congrArg (fun count => count - 1) added
 
 set_option genInjectivity false in
-/-- A single executable package for the completed finite counting clauses of Problem 69. It stores the carrier, the
-value-by-value classifier, the quadrance-class switch, and the canonical preimage function alongside the closed count
-and completeness certificates. -/
-structure ProblemSixtyNineSolution where
-  /-- The complete duplicate-free executable rotation carrier. -/ rotationCarrier :
-    RotationEnumeration (K := K)
-  /-- The retained rotation carrier is exactly the canonical enumeration. -/ rotationCarrierCanonical :
-    rotationCarrier.values = presentation.rotationEnumeration.values
-  /-- The complete duplicate-free executable matrix carrier. -/ rotationMatrixCarrier :
-    RotationMatrixEnumeration (K := K)
-  /-- The retained matrix carrier is exactly the canonical enumeration. -/ rotationMatrixCarrierCanonical :
-    rotationMatrixCarrier.values =
-      presentation.rotationMatrixEnumeration.values
-  /-- The finite-list bijection between canonical proportions and rotations. -/ projectiveRotationEquivalence :
-    ListBijection
-    presentation.nonNullProjectiveRepresentatives presentation.rotations
+/-- Complete executable rotation and matrix carriers together with projective and scale-orbit bijections. -/
+structure ProblemSixtyNineCarriers where
+  /-- The complete duplicate-free executable rotation carrier. -/
+  rotationCarrier : RotationEnumeration (K := K)
+  /-- The retained rotation carrier is exactly the canonical enumeration. -/
+  rotationCarrierCanonical : rotationCarrier.values = presentation.rotationEnumeration.values
+  /-- The complete duplicate-free executable matrix carrier. -/
+  rotationMatrixCarrier : RotationMatrixEnumeration (K := K)
+  /-- The retained matrix carrier is exactly the canonical enumeration. -/
+  rotationMatrixCarrierCanonical : rotationMatrixCarrier.values = presentation.rotationMatrixEnumeration.values
+  /-- The finite-list bijection between canonical proportions and rotations. -/
+  projectiveRotationEquivalence : ListBijection presentation.nonNullProjectiveRepresentatives presentation.rotations
   /-- The finite-list bijection between raw non-null proportions and canonical scale coordinates. -/
-    rawScaleOrbitEquivalence : ListBijection
-    presentation.allNonNullProportionRepresentatives
-      presentation.scaleOrbitCoordinates
-  /-- The raw proportion count includes the q minus one nonzero scales per canonical rotation. -/ rawProportionCount :
+  rawScaleOrbitEquivalence :
+    ListBijection presentation.allNonNullProportionRepresentatives presentation.scaleOrbitCoordinates
+  /-- The raw proportion count includes the q minus one nonzero scales per canonical rotation. -/
+  rawProportionCount :
     presentation.allNonNullProportionRepresentatives.length =
       (presentation.carrier.length - 1) *
         (presentation.carrier.length *
           (presentation.carrier.length * presentation.carrier.length - 1))
-  /-- The retained rotation list has q times q squared minus one elements. -/ rotationCarrierCount :
+  /-- The retained rotation list has q times q squared minus one elements. -/
+  rotationCarrierCount :
     presentation.rotations.length =
-    presentation.carrier.length *
-      (presentation.carrier.length * presentation.carrier.length - 1)
-  /-- An executable identity, parabolic, half-turn or semisimple classification of each rotation. -/ classifyStratum : ∀
-    rotation : Rotation K,
-    presentation.RotationStratum rotation
-  /-- Each non-half-turn fiber is explicitly bijective with its affine ternary quadric. -/ affineFiberQuadricEquivalence
-    : ∀ value : K, value ≠ 1 →
+      presentation.carrier.length *
+        (presentation.carrier.length * presentation.carrier.length - 1)
+
+set_option genInjectivity false in
+/-- Rotation stratum classification and half-spread fiber equivalences for Problem 69. -/
+structure ProblemSixtyNineStrata where
+  /-- An executable identity, parabolic, half-turn or semisimple classification of each rotation. -/
+  classifyStratum : ∀ rotation : Rotation K, presentation.RotationStratum rotation
+  /-- Each non-half-turn fiber is explicitly bijective with its affine ternary quadric. -/
+  affineFiberQuadricEquivalence : ∀ value : K, value ≠ 1 →
     ListBijection (presentation.halfSpreadFiber value)
-      (presentation.affineQuadricRepresentatives
-        (value / (1 - value)))
+      (presentation.affineQuadricRepresentatives (value / (1 - value)))
   /-- The half-turn fiber is explicitly bijective with the non-null projective axes. -/
-    halfTurnProjectiveAxisEquivalence : ListBijection
-    (presentation.halfSpreadFiber 1)
-      presentation.projectiveNonNullAxisRepresentatives
+  halfTurnProjectiveAxisEquivalence :
+    ListBijection (presentation.halfSpreadFiber 1) presentation.projectiveNonNullAxisRepresentatives
   /-- The origin of the zero-fiber affine quadric corresponds exactly to the identity rotation. -/
-    zeroFiberIdentityPoint : ∀ proportion : NonNullProportion K,
+  zeroFiberIdentityPoint : ∀ proportion : NonNullProportion K,
     proportion ∈ presentation.halfSpreadFiber 0 →
       ((NonNullProportion.rotation proportion).matrix = Matrix3.identity ↔
         proportion.vector = Coordinates3.Vector.zero)
-  /-- A non-endpoint half-spread fiber contains only semisimple rotations. -/ middleFiberSemisimple : ∀ value : K, value
-    ≠ 0 → value ≠ 1 →
+  /-- A non-endpoint half-spread fiber contains only semisimple rotations. -/
+  middleFiberSemisimple : ∀ value : K, value ≠ 0 → value ≠ 1 →
     ∀ proportion : NonNullProportion K,
       proportion ∈ presentation.halfSpreadFiber value →
         Spread.halfSpread (NonNullProportion.rotation proportion) ≠ 0 ∧
           Spread.halfSpread (NonNullProportion.rotation proportion) ≠ 1
-  /-- The efficient total counter has value q times q squared minus one. -/ totalCount : presentation.rotationCount =
-    presentation.carrier.length *
-    (presentation.carrier.length * presentation.carrier.length - 1)
-  /-- The zero-half-spread fiber has q squared elements. -/ zeroFiberCount : presentation.halfSpreadFiberCount 0 =
-    presentation.carrier.length * presentation.carrier.length
-  /-- The half-turn fiber has q squared elements. -/ halfTurnFiberCount : presentation.halfSpreadFiberCount 1 =
-    presentation.carrier.length * presentation.carrier.length
   /-- An executable square-discriminant classification and exact count for each non-endpoint fiber. -/
-    middleFiberClassification : ∀ value : K, value ≠ 0 → value ≠ 1 →
+  middleFiberClassification : ∀ value : K, value ≠ 0 → value ≠ 1 →
     presentation.MiddleHalfSpreadFiberCountClassification value
-  /-- Summing all displayed half-spread fiber counts gives the total count. -/ halfSpreadFiberCountSum :
-    (presentation.carrier.map presentation.halfSpreadFiberCount).foldr
-      Nat.add 0 = presentation.rotationCount
-  /-- The retained square-class and cardinality classification for minus one. -/ minusOneCardinalityClassification :
-    (FiniteOddFieldPresentation.MinusOneCardinalityClassification presentation)
-  /-- There are q plus one canonical projective null directions. -/ nullDirectionCount :
-    presentation.nullDirectionRepresentatives.length =
-    presentation.carrier.length + 1
-  /-- Every canonical null direction supports q minus one listed parabolic rotations. -/ parabolicDirectionFiberCount :
-    ∀ direction : Coordinates3.Vector K,
+
+set_option genInjectivity false in
+/-- Total rotation count, endpoint fiber counts, fiber-count sum and minus-one cardinality classification. -/
+structure ProblemSixtyNineCounts where
+  /-- The efficient total counter has value q times q squared minus one. -/
+  totalCount : presentation.rotationCount =
+    presentation.carrier.length *
+      (presentation.carrier.length * presentation.carrier.length - 1)
+  /-- The zero-half-spread fiber has q squared elements. -/
+  zeroFiberCount : presentation.halfSpreadFiberCount 0 =
+    presentation.carrier.length * presentation.carrier.length
+  /-- The half-turn fiber has q squared elements. -/
+  halfTurnFiberCount : presentation.halfSpreadFiberCount 1 =
+    presentation.carrier.length * presentation.carrier.length
+  /-- Summing all displayed half-spread fiber counts gives the total count. -/
+  halfSpreadFiberCountSum :
+    (presentation.carrier.map presentation.halfSpreadFiberCount).foldr Nat.add 0 = presentation.rotationCount
+  /-- The retained square-class and cardinality classification for minus one. -/
+  minusOneCardinalityClassification :
+    FiniteOddFieldPresentation.MinusOneCardinalityClassification presentation
+
+set_option genInjectivity false in
+/-- Null-direction counts, parabolic coordinate recovery and completeness certificates for Problem 69. -/
+structure ProblemSixtyNineParabolic where
+  /-- There are q plus one canonical projective null directions. -/
+  nullDirectionCount : presentation.nullDirectionRepresentatives.length = presentation.carrier.length + 1
+  /-- Every canonical null direction supports q minus one listed parabolic rotations. -/
+  parabolicDirectionFiberCount : ∀ direction : Coordinates3.Vector K,
     ∀ member : direction ∈ presentation.nullDirectionRepresentatives,
       (presentation.parabolicRotationsOverDirection direction member).length =
         presentation.carrier.length - 1
   /-- Recover canonical direction and scalar coordinates from a nonidentity zero-half-spread rotation. -/
-    parabolicCoordinates : ∀ rotation : Rotation K,
+  parabolicCoordinates : ∀ rotation : Rotation K,
     ∀ _spreadZero : Spread.halfSpread rotation = 0,
     ∀ _nonidentity : rotation.matrix ≠ Matrix3.identity,
       presentation.ParabolicDirectionCoordinates rotation
-  /-- The unipotent characteristic polynomial is equivalent to half spread zero. -/ characteristicParabolicEquivalence :
-    ∀ rotation : Rotation K,
-    (∀ X : K,
-      Matrix3.characteristicValue rotation.matrix X = (X - 1) ^ 3) ↔
-        Spread.halfSpread rotation = 0
+  /-- The unipotent characteristic polynomial is equivalent to half spread zero. -/
+  characteristicParabolicEquivalence : ∀ rotation : Rotation K,
+    (∀ X : K, Matrix3.characteristicValue rotation.matrix X = (X - 1) ^ 3) ↔
+      Spread.halfSpread rotation = 0
   /-- Recover parabolic coordinates from the characteristic polynomial and nonidentity evidence. -/
-    parabolicCoordinatesFromCharacteristic : ∀ rotation : Rotation K,
-    (∀ X : K,
-      Matrix3.characteristicValue rotation.matrix X = (X - 1) ^ 3) →
+  parabolicCoordinatesFromCharacteristic : ∀ rotation : Rotation K,
+    (∀ X : K, Matrix3.characteristicValue rotation.matrix X = (X - 1) ^ 3) →
     rotation.matrix ≠ Matrix3.identity →
       presentation.ParabolicDirectionCoordinates rotation
-  /-- The nonidentity parabolic count is q squared minus one. -/ parabolicAnchorCount : presentation.parabolicCount =
+  /-- The nonidentity parabolic count is q squared minus one. -/
+  parabolicAnchorCount : presentation.parabolicCount =
     presentation.carrier.length * presentation.carrier.length - 1
-  /-- Every nonidentity zero-half-spread rotation has a displayed nonzero null cap anchor. -/ parabolicComplete : ∀
-    rotation : Rotation K,
+  /-- Every nonidentity zero-half-spread rotation has a displayed nonzero null cap anchor. -/
+  parabolicComplete : ∀ rotation : Rotation K,
     Spread.halfSpread rotation = 0 → rotation.matrix ≠ Matrix3.identity →
       ∃ vector : Coordinates3.Vector K, ∃ null : vector.quadrance = 0,
         vector ≠ Coordinates3.Vector.zero ∧
         vector ∈ presentation.nonzeroNullVectors ∧
           rotation = presentation.parabolicRotation vector null
   /-- Every nonidentity rotation with the unipotent characteristic polynomial has a displayed null cap anchor. -/
-    parabolicCompleteFromCharacteristic : ∀ rotation : Rotation K,
-    (∀ X : K,
-      Matrix3.characteristicValue rotation.matrix X = (X - 1) ^ 3) →
+  parabolicCompleteFromCharacteristic : ∀ rotation : Rotation K,
+    (∀ X : K, Matrix3.characteristicValue rotation.matrix X = (X - 1) ^ 3) →
     rotation.matrix ≠ Matrix3.identity →
       ∃ vector : Coordinates3.Vector K, ∃ null : vector.quadrance = 0,
         vector ≠ Coordinates3.Vector.zero ∧
         vector ∈ presentation.nonzeroNullVectors ∧
           rotation = presentation.parabolicRotation vector null
-  /-- The excluded affine null-norm quadric has q squared plus q elements. -/ excludedAffineCount :
-    presentation.excludedAnchorQuadric.length =
-    presentation.carrier.length * presentation.carrier.length +
-      presentation.carrier.length
-  /-- The excluded projective null-norm quadric has the square of q plus one elements. -/ excludedProjectiveCount :
-    presentation.excludedProjectiveQuadricCount =
-    (presentation.carrier.length + 1) *
-      (presentation.carrier.length + 1)
-  /-- Compute a rotation representing any displayed nonzero square class. -/ quadranceClassPreimage :
-    SquareClassRepresentative K → Rotation K
-  /-- The computed rotation realizes its requested square-class representative. -/ quadranceClassPreimageRealizes : ∀
-    target : SquareClassRepresentative K,
+
+set_option genInjectivity false in
+/-- Excluded null-norm quadric counts, quadrance-class preimage and kernel-fiber switch for Problem 69. -/
+structure ProblemSixtyNineQuadrance where
+  /-- The excluded affine null-norm quadric has q squared plus q elements. -/
+  excludedAffineCount : presentation.excludedAnchorQuadric.length =
+    presentation.carrier.length * presentation.carrier.length + presentation.carrier.length
+  /-- The excluded projective null-norm quadric has the square of q plus one elements. -/
+  excludedProjectiveCount : presentation.excludedProjectiveQuadricCount =
+    (presentation.carrier.length + 1) * (presentation.carrier.length + 1)
+  /-- Compute a rotation representing any displayed nonzero square class. -/
+  quadranceClassPreimage : SquareClassRepresentative K → Rotation K
+  /-- The computed rotation realizes its requested square-class representative. -/
+  quadranceClassPreimageRealizes : ∀ target : SquareClassRepresentative K,
     letI : DecidableEq K := presentation.eqDecidable
     (RotationQuadranceClass.ofRotation
       (quadranceClassPreimage target) presentation.twoNonzero).Equivalent target
-  /-- An explicit finite-list bijection exchanges the two quadrance-class fibers. -/ quadranceClassFiberSwitch :
-    ListBijection
-    presentation.quadranceClassKernel
-    presentation.quadranceClassNontrivialFiber
+  /-- An explicit finite-list bijection exchanges the two quadrance-class fibers. -/
+  quadranceClassFiberSwitch :
+    ListBijection presentation.quadranceClassKernel presentation.quadranceClassNontrivialFiber
   /-- The square-norm kernel consists exactly of canonical proportions with unit representatives. -/
-    quadranceClassKernelCharacterization : ∀ proportion : NonNullProportion K,
+  quadranceClassKernelCharacterization : ∀ proportion : NonNullProportion K,
     proportion ∈ presentation.quadranceClassKernel ↔
       proportion ∈ presentation.nonNullProjectiveRepresentatives ∧
-        (QuaternionObstruction.HasUnitRepresentative proportion)
-  /-- The kernel has half the total number of rotations. -/ quadranceClassKernelCount :
-    presentation.quadranceClassKernelCount =
+        QuaternionObstruction.HasUnitRepresentative proportion
+  /-- The kernel has half the total number of rotations. -/
+  quadranceClassKernelCount : presentation.quadranceClassKernelCount =
     (presentation.carrier.length *
       (presentation.carrier.length * presentation.carrier.length - 1)) / 2
 
+set_option genInjectivity false in
+/-- A single executable package for the completed finite counting clauses of Problem 69. It stores the carrier, the
+value-by-value classifier, the quadrance-class switch, and the canonical preimage function alongside the closed count
+and completeness certificates. -/
+structure ProblemSixtyNineSolution where
+  /-- Complete executable rotation and matrix carriers and projective bijections. -/
+  carriers : presentation.ProblemSixtyNineCarriers
+  /-- Stratum classification and half-spread fiber equivalences. -/
+  strata : presentation.ProblemSixtyNineStrata
+  /-- Total rotation count, endpoint fiber counts and minus-one cardinality classification. -/
+  counts : presentation.ProblemSixtyNineCounts
+  /-- Parabolic null-direction counts, coordinate recovery and completeness certificates. -/
+  parabolic : presentation.ProblemSixtyNineParabolic
+  /-- Excluded null-norm quadric counts, quadrance-class preimage and kernel switch. -/
+  quadrance : presentation.ProblemSixtyNineQuadrance
+
 constructive_injectivity ProblemSixtyNineSolution
+
+namespace ProblemSixtyNineSolution
+
+section
+
+variable {presentation : FiniteOddFieldPresentation K}
+
+/-- The complete duplicate-free executable rotation carrier. -/
+abbrev rotationCarrier (solution : presentation.ProblemSixtyNineSolution) :
+    RotationEnumeration (K := K) :=
+  solution.carriers.rotationCarrier
+
+/-- The retained rotation carrier is exactly the canonical enumeration. -/
+theorem rotationCarrierCanonical (solution : presentation.ProblemSixtyNineSolution) :
+    solution.rotationCarrier.values = presentation.rotationEnumeration.values :=
+  solution.carriers.rotationCarrierCanonical
+
+/-- The complete duplicate-free executable matrix carrier. -/
+abbrev rotationMatrixCarrier (solution : presentation.ProblemSixtyNineSolution) :
+    RotationMatrixEnumeration (K := K) :=
+  solution.carriers.rotationMatrixCarrier
+
+/-- The retained matrix carrier is exactly the canonical enumeration. -/
+theorem rotationMatrixCarrierCanonical (solution : presentation.ProblemSixtyNineSolution) :
+    solution.rotationMatrixCarrier.values = presentation.rotationMatrixEnumeration.values :=
+  solution.carriers.rotationMatrixCarrierCanonical
+
+/-- The finite-list bijection between canonical proportions and rotations. -/
+abbrev projectiveRotationEquivalence (solution : presentation.ProblemSixtyNineSolution) :
+    ListBijection presentation.nonNullProjectiveRepresentatives presentation.rotations :=
+  solution.carriers.projectiveRotationEquivalence
+
+/-- The finite-list bijection between raw non-null proportions and canonical scale coordinates. -/
+abbrev rawScaleOrbitEquivalence (solution : presentation.ProblemSixtyNineSolution) :
+    ListBijection presentation.allNonNullProportionRepresentatives presentation.scaleOrbitCoordinates :=
+  solution.carriers.rawScaleOrbitEquivalence
+
+/-- The raw proportion count includes the q minus one nonzero scales per canonical rotation. -/
+theorem rawProportionCount (solution : presentation.ProblemSixtyNineSolution) :
+    presentation.allNonNullProportionRepresentatives.length =
+      (presentation.carrier.length - 1) *
+        (presentation.carrier.length *
+          (presentation.carrier.length * presentation.carrier.length - 1)) :=
+  solution.carriers.rawProportionCount
+
+/-- The retained rotation list has q times q squared minus one elements. -/
+theorem rotationCarrierCount (solution : presentation.ProblemSixtyNineSolution) :
+    presentation.rotations.length =
+      presentation.carrier.length *
+        (presentation.carrier.length * presentation.carrier.length - 1) :=
+  solution.carriers.rotationCarrierCount
+
+/-- An executable identity, parabolic, half-turn or semisimple classification of each rotation. -/
+abbrev classifyStratum (solution : presentation.ProblemSixtyNineSolution) :
+    ∀ rotation : Rotation K, presentation.RotationStratum rotation :=
+  solution.strata.classifyStratum
+
+/-- Each non-half-turn fiber is explicitly bijective with its affine ternary quadric. -/
+abbrev affineFiberQuadricEquivalence (solution : presentation.ProblemSixtyNineSolution) :
+    ∀ value : K, value ≠ 1 →
+      ListBijection (presentation.halfSpreadFiber value)
+        (presentation.affineQuadricRepresentatives (value / (1 - value))) :=
+  solution.strata.affineFiberQuadricEquivalence
+
+/-- The half-turn fiber is explicitly bijective with the non-null projective axes. -/
+abbrev halfTurnProjectiveAxisEquivalence (solution : presentation.ProblemSixtyNineSolution) :
+    ListBijection (presentation.halfSpreadFiber 1) presentation.projectiveNonNullAxisRepresentatives :=
+  solution.strata.halfTurnProjectiveAxisEquivalence
+
+/-- The origin of the zero-fiber affine quadric corresponds exactly to the identity rotation. -/
+theorem zeroFiberIdentityPoint (solution : presentation.ProblemSixtyNineSolution) :
+    ∀ proportion : NonNullProportion K,
+      proportion ∈ presentation.halfSpreadFiber 0 →
+        ((NonNullProportion.rotation proportion).matrix = Matrix3.identity ↔
+          proportion.vector = Coordinates3.Vector.zero) :=
+  solution.strata.zeroFiberIdentityPoint
+
+/-- A non-endpoint half-spread fiber contains only semisimple rotations. -/
+theorem middleFiberSemisimple (solution : presentation.ProblemSixtyNineSolution) :
+    ∀ value : K, value ≠ 0 → value ≠ 1 →
+      ∀ proportion : NonNullProportion K,
+        proportion ∈ presentation.halfSpreadFiber value →
+          Spread.halfSpread (NonNullProportion.rotation proportion) ≠ 0 ∧
+            Spread.halfSpread (NonNullProportion.rotation proportion) ≠ 1 :=
+  solution.strata.middleFiberSemisimple
+
+/-- The efficient total counter has value q times q squared minus one. -/
+theorem totalCount (solution : presentation.ProblemSixtyNineSolution) :
+    presentation.rotationCount =
+      presentation.carrier.length *
+        (presentation.carrier.length * presentation.carrier.length - 1) :=
+  solution.counts.totalCount
+
+/-- The zero-half-spread fiber has q squared elements. -/
+theorem zeroFiberCount (solution : presentation.ProblemSixtyNineSolution) :
+    presentation.halfSpreadFiberCount 0 =
+      presentation.carrier.length * presentation.carrier.length :=
+  solution.counts.zeroFiberCount
+
+/-- The half-turn fiber has q squared elements. -/
+theorem halfTurnFiberCount (solution : presentation.ProblemSixtyNineSolution) :
+    presentation.halfSpreadFiberCount 1 =
+      presentation.carrier.length * presentation.carrier.length :=
+  solution.counts.halfTurnFiberCount
+
+/-- An executable square-discriminant classification and exact count for each non-endpoint fiber. -/
+abbrev middleFiberClassification (solution : presentation.ProblemSixtyNineSolution) :
+    ∀ value : K, value ≠ 0 → value ≠ 1 →
+      presentation.MiddleHalfSpreadFiberCountClassification value :=
+  solution.strata.middleFiberClassification
+
+/-- Summing all displayed half-spread fiber counts gives the total count. -/
+theorem halfSpreadFiberCountSum (solution : presentation.ProblemSixtyNineSolution) :
+    (presentation.carrier.map presentation.halfSpreadFiberCount).foldr Nat.add 0 =
+      presentation.rotationCount :=
+  solution.counts.halfSpreadFiberCountSum
+
+/-- The retained square-class and cardinality classification for minus one. -/
+abbrev minusOneCardinalityClassification (solution : presentation.ProblemSixtyNineSolution) :
+    FiniteOddFieldPresentation.MinusOneCardinalityClassification presentation :=
+  solution.counts.minusOneCardinalityClassification
+
+/-- There are q plus one canonical projective null directions. -/
+theorem nullDirectionCount (solution : presentation.ProblemSixtyNineSolution) :
+    presentation.nullDirectionRepresentatives.length = presentation.carrier.length + 1 :=
+  solution.parabolic.nullDirectionCount
+
+/-- Every canonical null direction supports q minus one listed parabolic rotations. -/
+theorem parabolicDirectionFiberCount (solution : presentation.ProblemSixtyNineSolution) :
+    ∀ direction : Coordinates3.Vector K,
+      ∀ member : direction ∈ presentation.nullDirectionRepresentatives,
+        (presentation.parabolicRotationsOverDirection direction member).length =
+          presentation.carrier.length - 1 :=
+  solution.parabolic.parabolicDirectionFiberCount
+
+/-- Recover canonical direction and scalar coordinates from a nonidentity zero-half-spread rotation. -/
+abbrev parabolicCoordinates (solution : presentation.ProblemSixtyNineSolution) :
+    ∀ rotation : Rotation K,
+      ∀ _spreadZero : Spread.halfSpread rotation = 0,
+      ∀ _nonidentity : rotation.matrix ≠ Matrix3.identity,
+        presentation.ParabolicDirectionCoordinates rotation :=
+  solution.parabolic.parabolicCoordinates
+
+/-- The unipotent characteristic polynomial is equivalent to half spread zero. -/
+theorem characteristicParabolicEquivalence (solution : presentation.ProblemSixtyNineSolution) :
+    ∀ rotation : Rotation K,
+      (∀ X : K, Matrix3.characteristicValue rotation.matrix X = (X - 1) ^ 3) ↔
+        Spread.halfSpread rotation = 0 :=
+  solution.parabolic.characteristicParabolicEquivalence
+
+/-- Recover parabolic coordinates from the characteristic polynomial and nonidentity evidence. -/
+abbrev parabolicCoordinatesFromCharacteristic (solution : presentation.ProblemSixtyNineSolution) :
+    ∀ rotation : Rotation K,
+      (∀ X : K, Matrix3.characteristicValue rotation.matrix X = (X - 1) ^ 3) →
+      rotation.matrix ≠ Matrix3.identity →
+        presentation.ParabolicDirectionCoordinates rotation :=
+  solution.parabolic.parabolicCoordinatesFromCharacteristic
+
+/-- The nonidentity parabolic count is q squared minus one. -/
+theorem parabolicAnchorCount (solution : presentation.ProblemSixtyNineSolution) :
+    presentation.parabolicCount =
+      presentation.carrier.length * presentation.carrier.length - 1 :=
+  solution.parabolic.parabolicAnchorCount
+
+/-- Every nonidentity zero-half-spread rotation has a displayed nonzero null cap anchor. -/
+theorem parabolicComplete (solution : presentation.ProblemSixtyNineSolution) :
+    ∀ rotation : Rotation K,
+      Spread.halfSpread rotation = 0 → rotation.matrix ≠ Matrix3.identity →
+        ∃ vector : Coordinates3.Vector K, ∃ null : vector.quadrance = 0,
+          vector ≠ Coordinates3.Vector.zero ∧
+          vector ∈ presentation.nonzeroNullVectors ∧
+            rotation = presentation.parabolicRotation vector null :=
+  solution.parabolic.parabolicComplete
+
+/-- Every nonidentity rotation with the unipotent characteristic polynomial has a displayed null cap anchor. -/
+theorem parabolicCompleteFromCharacteristic (solution : presentation.ProblemSixtyNineSolution) :
+    ∀ rotation : Rotation K,
+      (∀ X : K, Matrix3.characteristicValue rotation.matrix X = (X - 1) ^ 3) →
+      rotation.matrix ≠ Matrix3.identity →
+        ∃ vector : Coordinates3.Vector K, ∃ null : vector.quadrance = 0,
+          vector ≠ Coordinates3.Vector.zero ∧
+          vector ∈ presentation.nonzeroNullVectors ∧
+            rotation = presentation.parabolicRotation vector null :=
+  solution.parabolic.parabolicCompleteFromCharacteristic
+
+/-- The excluded affine null-norm quadric has q squared plus q elements. -/
+theorem excludedAffineCount (solution : presentation.ProblemSixtyNineSolution) :
+    presentation.excludedAnchorQuadric.length =
+      presentation.carrier.length * presentation.carrier.length + presentation.carrier.length :=
+  solution.quadrance.excludedAffineCount
+
+/-- The excluded projective null-norm quadric has the square of q plus one elements. -/
+theorem excludedProjectiveCount (solution : presentation.ProblemSixtyNineSolution) :
+    presentation.excludedProjectiveQuadricCount =
+      (presentation.carrier.length + 1) * (presentation.carrier.length + 1) :=
+  solution.quadrance.excludedProjectiveCount
+
+/-- Compute a rotation representing any displayed nonzero square class. -/
+abbrev quadranceClassPreimage (solution : presentation.ProblemSixtyNineSolution) :
+    SquareClassRepresentative K → Rotation K :=
+  solution.quadrance.quadranceClassPreimage
+
+/-- The computed rotation realizes its requested square-class representative. -/
+theorem quadranceClassPreimageRealizes (solution : presentation.ProblemSixtyNineSolution) :
+    ∀ target : SquareClassRepresentative K,
+      letI : DecidableEq K := presentation.eqDecidable
+      (RotationQuadranceClass.ofRotation
+        (solution.quadranceClassPreimage target) presentation.twoNonzero).Equivalent target :=
+  solution.quadrance.quadranceClassPreimageRealizes
+
+/-- An explicit finite-list bijection exchanges the two quadrance-class fibers. -/
+abbrev quadranceClassFiberSwitch (solution : presentation.ProblemSixtyNineSolution) :
+    ListBijection presentation.quadranceClassKernel presentation.quadranceClassNontrivialFiber :=
+  solution.quadrance.quadranceClassFiberSwitch
+
+/-- The square-norm kernel consists exactly of canonical proportions with unit representatives. -/
+theorem quadranceClassKernelCharacterization (solution : presentation.ProblemSixtyNineSolution) :
+    ∀ proportion : NonNullProportion K,
+      proportion ∈ presentation.quadranceClassKernel ↔
+        proportion ∈ presentation.nonNullProjectiveRepresentatives ∧
+          QuaternionObstruction.HasUnitRepresentative proportion :=
+  solution.quadrance.quadranceClassKernelCharacterization
+
+/-- The kernel has half the total number of rotations. -/
+theorem quadranceClassKernelCount (solution : presentation.ProblemSixtyNineSolution) :
+    presentation.quadranceClassKernelCount =
+      (presentation.carrier.length *
+        (presentation.carrier.length * presentation.carrier.length - 1)) / 2 :=
+  solution.quadrance.quadranceClassKernelCount
+
+end
+
+end ProblemSixtyNineSolution
 
 /-- Assemble the general odd-finite-field solution from the independently checked finite carriers and bijections. -/
 @[expose] public def problemSixtyNineSolution :
     presentation.ProblemSixtyNineSolution where
-  rotationCarrier := presentation.rotationEnumeration
-  rotationCarrierCanonical := rfl
-  rotationMatrixCarrier := presentation.rotationMatrixEnumeration
-  rotationMatrixCarrierCanonical := rfl
-  projectiveRotationEquivalence := presentation.projectiveRotationBijection
-  rawScaleOrbitEquivalence := presentation.nonNullScaleOrbitBijection
-  rawProportionCount :=
-    presentation.allNonNullProportionRepresentatives_count_formula
-  rotationCarrierCount :=
-    presentation.rotationCarrierCount_formula_via_projectiveBijection
-  classifyStratum := presentation.classifyRotationStratum
-  affineFiberQuadricEquivalence := fun value notOne =>
-    presentation.affineHalfSpreadFiberBijection value notOne
-  halfTurnProjectiveAxisEquivalence :=
-    presentation.halfTurnProjectiveAxisBijection
-  zeroFiberIdentityPoint := fun proportion member =>
-    presentation.zeroFiber_rotation_identity_iff_vector_eq_zero
-      proportion member
-  middleFiberSemisimple := fun _value valueNonzero notOne proportion member =>
-    presentation.middleFiber_rotation_semisimple valueNonzero notOne
-      proportion member
-  totalCount := presentation.rotationCount_formula
-  zeroFiberCount := presentation.halfSpreadFiberCount_zero
-  halfTurnFiberCount := presentation.halfSpreadFiberCount_one
-  middleFiberClassification := fun value valueNonzero notOne =>
-    presentation.classifyMiddleHalfSpreadFiberCount value valueNonzero notOne
-  halfSpreadFiberCountSum := presentation.halfSpreadFiberCounts_sum
-  minusOneCardinalityClassification :=
-    (FiniteOddFieldPresentation.classifyMinusOneCardinality presentation)
-  nullDirectionCount := presentation.nullDirectionRepresentatives_length
-  parabolicDirectionFiberCount := fun direction member =>
-    presentation.parabolicRotationsOverDirection_length direction member
-  parabolicCoordinates := fun rotation spreadZero nonidentity =>
-    presentation.parabolicDirectionCoordinates rotation spreadZero nonidentity
-  characteristicParabolicEquivalence := fun rotation =>
-    Spread.characteristicUnipotent_iff_halfSpread_eq_zero rotation
-      presentation.twoNonzero
-  parabolicCoordinatesFromCharacteristic :=
-    fun rotation characteristic nonidentity =>
-      presentation.parabolicDirectionCoordinatesOfCharacteristic rotation
-        characteristic nonidentity
-  parabolicAnchorCount := presentation.parabolicCount_formula
-  parabolicComplete := fun rotation spreadZero nonidentity =>
-    presentation.parabolicRotation_complete rotation spreadZero nonidentity
-  parabolicCompleteFromCharacteristic :=
-    fun rotation characteristic nonidentity =>
-      presentation.parabolicRotation_complete_of_characteristic rotation
-        characteristic nonidentity
-  excludedAffineCount := presentation.excludedAnchorQuadric_length
-  excludedProjectiveCount :=
-    presentation.excludedProjectiveQuadricCount_formula
-  quadranceClassPreimage := presentation.quadranceClassPreimageRotation
-  quadranceClassPreimageRealizes := fun target =>
-    presentation.quadranceClassPreimage_realizes target
-  quadranceClassFiberSwitch := presentation.quadranceClassFiberBijection
-  quadranceClassKernelCharacterization := fun proportion =>
-    presentation.mem_quadranceClassKernel_iff_hasUnitRepresentative proportion
-  quadranceClassKernelCount := presentation.quadranceClassKernelCount_formula
+  carriers :=
+    { rotationCarrier := presentation.rotationEnumeration
+      rotationCarrierCanonical := rfl
+      rotationMatrixCarrier := presentation.rotationMatrixEnumeration
+      rotationMatrixCarrierCanonical := rfl
+      projectiveRotationEquivalence := presentation.projectiveRotationBijection
+      rawScaleOrbitEquivalence := presentation.nonNullScaleOrbitBijection
+      rawProportionCount := presentation.allNonNullProportionRepresentatives_count_formula
+      rotationCarrierCount := presentation.rotationCarrierCount_formula_via_projectiveBijection }
+  strata :=
+    { classifyStratum := presentation.classifyRotationStratum
+      affineFiberQuadricEquivalence := fun value notOne =>
+        presentation.affineHalfSpreadFiberBijection value notOne
+      halfTurnProjectiveAxisEquivalence := presentation.halfTurnProjectiveAxisBijection
+      zeroFiberIdentityPoint := fun proportion member =>
+        presentation.zeroFiber_rotation_identity_iff_vector_eq_zero proportion member
+      middleFiberSemisimple := fun _value valueNonzero notOne proportion member =>
+        presentation.middleFiber_rotation_semisimple valueNonzero notOne proportion member
+      middleFiberClassification := fun value valueNonzero notOne =>
+        presentation.classifyMiddleHalfSpreadFiberCount value valueNonzero notOne }
+  counts :=
+    { totalCount := presentation.rotationCount_formula
+      zeroFiberCount := presentation.halfSpreadFiberCount_zero
+      halfTurnFiberCount := presentation.halfSpreadFiberCount_one
+      halfSpreadFiberCountSum := presentation.halfSpreadFiberCounts_sum
+      minusOneCardinalityClassification :=
+        FiniteOddFieldPresentation.classifyMinusOneCardinality presentation }
+  parabolic :=
+    { nullDirectionCount := presentation.nullDirectionRepresentatives_length
+      parabolicDirectionFiberCount := fun direction member =>
+        presentation.parabolicRotationsOverDirection_length direction member
+      parabolicCoordinates := fun rotation spreadZero nonidentity =>
+        presentation.parabolicDirectionCoordinates rotation spreadZero nonidentity
+      characteristicParabolicEquivalence := fun rotation =>
+        Spread.characteristicUnipotent_iff_halfSpread_eq_zero rotation presentation.twoNonzero
+      parabolicCoordinatesFromCharacteristic := fun rotation characteristic nonidentity =>
+        presentation.parabolicDirectionCoordinatesOfCharacteristic rotation characteristic nonidentity
+      parabolicAnchorCount := presentation.parabolicCount_formula
+      parabolicComplete := fun rotation spreadZero nonidentity =>
+        presentation.parabolicRotation_complete rotation spreadZero nonidentity
+      parabolicCompleteFromCharacteristic := fun rotation characteristic nonidentity =>
+        presentation.parabolicRotation_complete_of_characteristic rotation characteristic nonidentity }
+  quadrance :=
+    { excludedAffineCount := presentation.excludedAnchorQuadric_length
+      excludedProjectiveCount := presentation.excludedProjectiveQuadricCount_formula
+      quadranceClassPreimage := presentation.quadranceClassPreimageRotation
+      quadranceClassPreimageRealizes := fun target =>
+        presentation.quadranceClassPreimage_realizes target
+      quadranceClassFiberSwitch := presentation.quadranceClassFiberBijection
+      quadranceClassKernelCharacterization := fun proportion =>
+        presentation.mem_quadranceClassKernel_iff_hasUnitRepresentative proportion
+      quadranceClassKernelCount := presentation.quadranceClassKernelCount_formula }
 
 end
 

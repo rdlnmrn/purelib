@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Triangles.ClippedTriangle.Planar.ExposedDisjoint
-public import Purelib.Geometry.Triangles.ClippedTriangle.Planar.ExposedOrientation
+import Purelib.Geometry.Triangles.ClippedTriangle.Planar.ExposedOrientation
 public import Purelib.Geometry.Triangles.ClippedTriangle.Planar.SideFlux
 public import Purelib.Geometry.Triangles.BoxRefinement.CornerClosure
 public import Purelib.Geometry.Triangles.ClippedTriangle.Planar.ZeroFaceBoundary
@@ -9,6 +9,7 @@ public import Purelib.Geometry.Triangles.ClippedTriangle.Planar.LocatedSide
 import Purelib.Data.List.Filter
 import Purelib.Data.List.Nodup
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Crossing of a selected original side
 
@@ -27,7 +28,7 @@ open Purelib.Geometry.Rational.Box.Gaussian
 open Purelib.Geometry.Triangles
 open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.Crossing
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open Purelib.Data.List
 

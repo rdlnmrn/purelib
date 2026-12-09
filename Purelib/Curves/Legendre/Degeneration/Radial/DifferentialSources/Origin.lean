@@ -54,32 +54,66 @@ attribute [local irreducible] coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
 attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
+open Purelib.Riemann.RootContinuation
+
+attribute [local irreducible]
+  Purelib.Curves.Legendre.Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+
+set_option genInjectivity false in
+/-- The selected fine Piece, endpoint query, source Owner and retained Layer Block for an Origin. -/
+structure OriginBlock where
+  /-- The identical original Piece selected by this exact retained fine Block occurrence. -/
+  piece : Piece data actual accuracy
+  /-- The SAME original target endpoint of this selected fine Block. -/
+  target : Endpoint
+  /-- The SAME target Reading and QueryCache without performing the query. -/
+  queried : { reading : ReadingAt actual target // QueryCache actual target reading }
+  /-- The exact original supplied source Owner, including prior actual finish-owner handoffs. -/
+  sourceOwner : OwnerAt site parameter quarter positive piece.lowerEndpoint
+  /-- The SAME original source agreement attached to that literal source Owner. -/
+  agreement : Steps.Acquisition.InitialAgreement piece.lowerEndpoint piece.source sourceOwner
+  /-- The whole original Layer Block with its same Geometry, Route and paid acquisition. -/
+  block : Block (regular := regular) piece queried sourceOwner agreement
+
+set_option genInjectivity false in
 /-- A literal fine Piece, its unchanged Block/source parents and the exact retained physical source occurrence.
 
-Existing Sigma/subtype containers expose the selected mathematical parents
-hidden by the Entry's varying Piece index. The final incidence is equality
-of the entire original centered parent. No root relation, numerical bound,
-replacement Owner, runtime identifier or execution callback is stored.
+This structure exposes the selected mathematical parents hidden by the Entry's
+varying Piece index. The final incidence is equality of the entire original
+centered parent. No root relation, numerical bound, replacement Owner, runtime
+identifier or execution callback is stored.
 -/
-@[expose] def Origin (pieces : List (Piece data actual accuracy))
-    (parent : CenteredEdge (Fibre.frameCurve frame) basis) :=
-  Σ piece : { value : Piece data actual accuracy // value ∈ pieces },
-    Σ target : Endpoint,
-      Σ queried : { reading : ReadingAt actual target // QueryCache actual target reading },
-        Σ sourceOwner : OwnerAt site parameter quarter positive piece.val.lowerEndpoint,
-          Σ agreement : Steps.Acquisition.InitialAgreement
-              piece.val.lowerEndpoint piece.val.source sourceOwner,
-            Σ block : Block (regular := regular) piece.val queried sourceOwner agreement,
-              Σ kept : Spine.Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
-                  (sheet := sheet) (targets := sourceTargets)
-                  (fun {_start _finish} segment => widthRequest block.paid.anchor segment)
-                  block.geometry.route.path block.geometry.route.within sourceOwner block.paid.paid.spine,
-                Σ index : Fin (Spine.Sources.assemble
-                    (fun {_start _finish} segment => widthRequest block.paid.anchor segment)
-                    block.geometry.route.path block.geometry.route.within sourceOwner
-                    block.paid.paid.spine kept).geometry.parents.length,
-                  { retained : Steps.Acquisition.Block.SourceOccurrence block.paid kept index //
-                    retained.parent = parent }
+structure Origin (pieces : List (Piece data actual accuracy))
+    (parent : CenteredEdge (Fibre.frameCurve frame) basis) where
+  /-- The selected fine Piece, target query, source Owner and whole Layer Block. -/
+  selected : OriginBlock (data := data) (actual := actual) (accuracy := accuracy) (regular := regular)
+  /-- The selected Piece belongs to the original actual head/tail list, including its final span. -/
+  member : selected.piece ∈ pieces
+  /-- Its SAME original physical source family, including the actual previous-corner caches. -/
+  sources : Spine.Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
+    (sheet := sheet) (targets := sourceTargets)
+    (fun {_start _finish} segment => widthRequest selected.block.paid.anchor segment)
+    selected.block.geometry.route.path selected.block.geometry.route.within selected.sourceOwner
+    selected.block.paid.paid.spine
+  /-- The literal bounded original source occurrence inside that SAME selected Block. -/
+  index : Fin (Spine.Sources.assemble
+    (fun {_start _finish} segment => widthRequest selected.block.paid.anchor segment)
+    selected.block.geometry.route.path selected.block.geometry.route.within selected.sourceOwner
+    selected.block.paid.paid.spine sources).geometry.parents.length
+  /-- The whole original physical locator and SourceAt cache pair acquired by the readonly origin factory. -/
+  occurrence : Steps.Acquisition.Block.SourceOccurrence selected.block.paid sources index
+  /-- The selected source occurrence retains the SAME entire original centered parent. -/
+  parent_eq : occurrence.parent = parent
+
+end
 
 namespace Origin
 
@@ -107,59 +141,33 @@ def ofOccurrence (piece : Piece data actual accuracy) (member : piece ∈ pieces
     (same : observed.parent = parent) :
     Origin (regular := regular) (frame := frame) (basis := basis) (count := count) (floor := floor)
       (sheet := sheet) (sourceTargets := sourceTargets) pieces parent :=
-  ⟨⟨piece, member⟩, target, queried, sourceOwner, agreement, block, kept, index, ⟨observed, same⟩⟩
+  ⟨⟨piece, target, queried, sourceOwner, agreement, block⟩, member, kept, index, observed, same⟩
 
 variable (retained : Origin (regular := regular) (frame := frame) (basis := basis) (count := count)
   (floor := floor) (sheet := sheet) (sourceTargets := sourceTargets) pieces parent)
 
-/-- Read the identical original Piece selected by this exact retained fine Block occurrence. -/
-@[expose] def piece : Piece data actual accuracy := retained.1.val
+/-- The identical original Piece selected by this exact retained fine Block occurrence. -/
+abbrev piece : Piece data actual accuracy := retained.selected.piece
 
-/-- The selected Piece belongs to the original actual head/tail list, including its final span. -/
-theorem member : retained.piece ∈ pieces := retained.1.property
+/-- The SAME original target endpoint of this selected fine Block. -/
+abbrev target : Endpoint := retained.selected.target
 
-/-- Read the SAME original target endpoint of this selected fine Block. -/
-@[expose] def target : Endpoint := retained.2.1
+/-- The SAME target Reading and QueryCache without performing the query. -/
+abbrev queried : { reading : ReadingAt actual retained.target // QueryCache actual retained.target reading } :=
+  retained.selected.queried
 
-/-- Read the SAME target Reading and QueryCache without performing the query. -/
-@[expose] def queried :
-    { reading : ReadingAt actual retained.target // QueryCache actual retained.target reading } :=
-  retained.2.2.1
+/-- The exact original supplied source Owner, including prior actual finish-owner handoffs. -/
+abbrev sourceOwner : OwnerAt site parameter quarter positive retained.piece.lowerEndpoint :=
+  retained.selected.sourceOwner
 
-/-- Read the exact original supplied source Owner, including prior actual finish-owner handoffs. -/
-@[expose] def sourceOwner : OwnerAt site parameter quarter positive retained.piece.lowerEndpoint :=
-  retained.2.2.2.1
+/-- The SAME original source agreement attached to that literal source Owner. -/
+abbrev agreement : Steps.Acquisition.InitialAgreement retained.piece.lowerEndpoint
+    retained.piece.source retained.sourceOwner :=
+  retained.selected.agreement
 
-/-- Read the SAME original source agreement attached to that literal source Owner. -/
-@[expose] def agreement : Steps.Acquisition.InitialAgreement
-    retained.piece.lowerEndpoint retained.piece.source retained.sourceOwner := retained.2.2.2.2.1
-
-/-- Read the whole original Layer Block with its same Geometry, Route and paid acquisition. -/
-@[expose] def block :
-    Block (regular := regular) retained.piece retained.queried retained.sourceOwner retained.agreement :=
-  retained.2.2.2.2.2.1
-
-/-- Read its SAME original physical source family, including the actual previous-corner caches. -/
-@[expose] def sources : Spine.Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
-    (sheet := sheet) (targets := sourceTargets)
-    (fun {_start _finish} segment => widthRequest retained.block.paid.anchor segment)
-    retained.block.geometry.route.path retained.block.geometry.route.within
-    retained.sourceOwner retained.block.paid.paid.spine := retained.2.2.2.2.2.2.1
-
-/-- Read the literal bounded original source occurrence inside that SAME selected Block. -/
-@[expose] def index : Fin (Spine.Sources.assemble
-    (fun {_start _finish} segment => widthRequest retained.block.paid.anchor segment)
-    retained.block.geometry.route.path retained.block.geometry.route.within
-    retained.sourceOwner retained.block.paid.paid.spine retained.sources).geometry.parents.length :=
-  retained.2.2.2.2.2.2.2.1
-
-/-- Read the whole original physical locator and SourceAt cache pair acquired by the readonly origin factory. -/
-@[expose] def occurrence :
-    Steps.Acquisition.Block.SourceOccurrence retained.block.paid retained.sources retained.index :=
-  retained.2.2.2.2.2.2.2.2.val
-
-/-- The selected source occurrence retains the SAME entire original centered parent. -/
-theorem parent_eq : retained.occurrence.parent = parent := retained.2.2.2.2.2.2.2.2.property
+/-- The whole original Layer Block with its same Geometry, Route and paid acquisition. -/
+abbrev block : Block (regular := regular) retained.piece retained.queried retained.sourceOwner retained.agreement :=
+  retained.selected.block
 
 /-- Transport only the complete original parent index of the SAME retained source occurrence and its whole caches. -/
 @[expose] def castParent {next : CenteredEdge (Fibre.frameCurve frame) basis} (same : parent = next) :
@@ -178,7 +186,8 @@ theorem castParent_heq {next : CenteredEdge (Fibre.frameCurve frame) basis} (sam
 @[expose] def prepend (first : Piece data actual accuracy) :
     Origin (regular := regular) (frame := frame) (basis := basis) (count := count) (floor := floor)
       (sheet := sheet) (sourceTargets := sourceTargets) (first :: pieces) parent :=
-  ⟨⟨retained.piece, List.Mem.tail first retained.member⟩, retained.2⟩
+  ⟨retained.selected, List.Mem.tail first retained.member, retained.sources, retained.index,
+    retained.occurrence, retained.parent_eq⟩
 
 /-- Membership extension preserves the literal whole original source occurrence unchanged. -/
 theorem prepend_occurrence_heq (first : Piece data actual accuracy) :

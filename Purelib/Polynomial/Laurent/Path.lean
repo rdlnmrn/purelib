@@ -212,39 +212,83 @@ public abbrev BoundsBank (terms : List Term) :=
   List.ofFn (fun index => (List.DependentProduct.get terms entries index).bounds.slope)
 
 set_option genInjectivity false in
+/-- Exact construction equalities for a prepared Laurent coefficient path. -/
+public structure PreparedLaws (path : Path) (shift : Nat) (entries : BoundsBank path.terms)
+    (slopeTable : List Rational) (slopeSum coefficient : Rational) : Prop where
+  /-- The common shift uses the original raw-shift constructor. -/
+  shift_eq : shift = path.shape.rawShift
+  /-- The bank is the original materialization of the coefficient-bound constructor. -/
+  entries_eq : entries = List.DependentProduct.ofFn path.terms (fun index => (path.terms.get index).prepare)
+  /-- The slope table only reads the retained original bound entries. -/
+  slopeTable_eq : slopeTable = slopes path.terms entries
+  /-- The sum consumes the same retained ordered table. -/
+  slopeSum_eq : slopeSum = Squares.coordinateSum slopeTable
+  /-- Finite Cauchy--Schwarz pays the original term count times the slope sum. -/
+  coefficient_eq : coefficient = (path.terms.length : Rational) * slopeSum
+
+set_option genInjectivity false in
 /-- A prepared coefficient path retaining the original folds and a common finite variation coefficient. -/
 public structure Prepared (path : Path) where
   /-- The same displayed exponent syntax determines the common polynomializing shift. -/
   shift : Nat
-  /-- The common shift uses the original raw-shift constructor. -/
-  shift_eq : shift = path.shape.rawShift
   /-- Every coefficient occurrence retains its once-computed original Horner fold. -/
   entries : BoundsBank path.terms
-  /-- The bank is the original materialization of the coefficient-bound constructor. -/
-  entries_eq : entries = List.DependentProduct.ofFn path.terms (fun index => (path.terms.get index).prepare)
   /-- The once-materialized ordered slope table from the same stored bank. -/
   slopeTable : List Rational
-  /-- The slope table only reads the retained original bound entries. -/
-  slopeTable_eq : slopeTable = slopes path.terms entries
   /-- The original finite scalar sum of those retained slopes. -/
   slopeSum : Rational
-  /-- The sum consumes the same retained ordered table. -/
-  slopeSum_eq : slopeSum = Squares.coordinateSum slopeTable
   /-- The cached coefficient multiplying squared parameter differences. -/
   coefficient : Rational
-  /-- Finite Cauchy--Schwarz pays the original term count times the slope sum. -/
-  coefficient_eq : coefficient = (path.terms.length : Rational) * slopeSum
+  /-- Exact construction equalities for the cached folds and variation payment. -/
+  laws : PreparedLaws path shift entries slopeTable slopeSum coefficient
 
 constructive_injectivity Prepared
+
+namespace Prepared
+
+/-- The common shift uses the original raw-shift constructor. -/
+public theorem shift_eq {path : Path} (prepared : Prepared path) :
+    prepared.shift = path.shape.rawShift :=
+  prepared.laws.shift_eq
+
+/-- The bank is the original materialization of the coefficient-bound constructor. -/
+public theorem entries_eq {path : Path} (prepared : Prepared path) :
+    prepared.entries = List.DependentProduct.ofFn path.terms (fun index => (path.terms.get index).prepare) :=
+  prepared.laws.entries_eq
+
+/-- The slope table only reads the retained original bound entries. -/
+public theorem slopeTable_eq {path : Path} (prepared : Prepared path) :
+    prepared.slopeTable = slopes path.terms prepared.entries :=
+  prepared.laws.slopeTable_eq
+
+/-- The sum consumes the same retained ordered table. -/
+public theorem slopeSum_eq {path : Path} (prepared : Prepared path) :
+    prepared.slopeSum = Squares.coordinateSum prepared.slopeTable :=
+  prepared.laws.slopeSum_eq
+
+/-- Finite Cauchy--Schwarz pays the original term count times the slope sum. -/
+public theorem coefficient_eq {path : Path} (prepared : Prepared path) :
+    prepared.coefficient = (path.terms.length : Rational) * prepared.slopeSum :=
+  prepared.laws.coefficient_eq
+
+end Prepared
 
 /-- Prepare every original coefficient-path bound once and retain its common variation payment. -/
 @[expose] public def prepare (path : Path) : Prepared path :=
   let entries := List.DependentProduct.ofFn path.terms (fun index => (path.terms.get index).prepare)
   let slopeTable := slopes path.terms entries
   let slopeSum := Squares.coordinateSum slopeTable
-  { shift := path.shape.rawShift, shift_eq := rfl, entries, entries_eq := rfl
-    slopeTable, slopeTable_eq := rfl, slopeSum, slopeSum_eq := rfl
-    coefficient := (path.terms.length : Rational) * slopeSum, coefficient_eq := rfl }
+  { shift := path.shape.rawShift
+    entries, slopeTable, slopeSum
+    coefficient := (path.terms.length : Rational) * slopeSum
+    laws := by
+      exact {
+        shift_eq := rfl
+        entries_eq := rfl
+        slopeTable_eq := rfl
+        slopeSum_eq := rfl
+        coefficient_eq := rfl
+      } }
 
 /-- Reading a nonempty retained slope table exposes its same cached head and tail. -/
 private theorem slopes_cons (head : Term) (tail : List Term) (entries : BoundsBank (head :: tail)) :

@@ -1,4 +1,5 @@
 module
+import Purelib.Polynomial.Geometry.Grid.CellBoundary
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Curves.Hyperelliptic.Basic
@@ -23,7 +24,6 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.HoleAdjacentFace
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CrossingSheetPermutation
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideNeighborConsistency
 import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 import Purelib.Polynomial.Dense.Basic

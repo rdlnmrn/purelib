@@ -32,39 +32,156 @@ open Purelib.Data.List.Rat.Linear
 open Purelib.Integration.Partition
 
 set_option genInjectivity false in
+/-- Retained accuracy request, regular variation budget, exceptional regions and region count. -/
+structure PreparationBudgets where
+  /-- The original positive accuracy request. -/
+  request : AccuracyRequest
+  /-- The positive regular variation budget. -/
+  variation : Fraction.Rational
+  /-- The requested total length of the original exceptional regions. -/
+  regionBudget : Fraction.Rational
+  /-- The actual finite regions selected by the original source modulus. -/
+  regions : List Partition.Interval
+  /-- The rational reading of the actual finite region count. -/
+  count : Fraction.Rational
+
+set_option genInjectivity false in
+/-- Retained scale, mesh widths and normalized rational grid derived from a region preparation. -/
+structure PreparationMesh where
+  /-- The positive magnitude-and-count scale. -/
+  scale : Fraction.Rational
+  /-- The exceptional mesh limit computed from that scale. -/
+  regionMesh : Fraction.Rational
+  /-- The selected mesh is the minimum of the regular and exceptional limits. -/
+  mesh : Fraction.Rational
+  /-- The actual normalized rational grid selected by the mesh. -/
+  partition : Unit.Normalized
+
+set_option genInjectivity false in
+/-- Defining budget, region, scale, mesh and grid equations for `Preparation`. -/
+structure PreparationLaws {source : Fraction.Rational → Fraction.Rational}
+    (modulus : Modulus source) (budgets : PreparationBudgets) (grid : PreparationMesh) : Prop where
+  /-- The variation is one eighth of the request. -/
+  variation_eq : budgets.variation = budgets.request.tolerance / 8
+  /-- The region budget is scaled by the original magnitude. -/
+  regionBudget_eq : budgets.regionBudget = budgets.variation / (4 * (modulus.magnitude + 1))
+  /-- The regions are exactly those selected by the retained region budget. -/
+  regions_eq : budgets.regions = modulus.regions budgets.regionBudget
+  /-- The count retains every region occurrence. -/
+  count_eq : budgets.count = budgets.regions.length
+  /-- The scale retains the original magnitude and count. -/
+  scale_eq : grid.scale = (modulus.magnitude + 1) * (budgets.count + 1)
+  /-- The mesh limit is the variation divided by four times the scale. -/
+  regionMesh_eq : grid.regionMesh = budgets.variation / (4 * grid.scale)
+  /-- The mesh preserves both original computed radii. -/
+  mesh_eq : grid.mesh = min (modulus.radius budgets.regionBudget budgets.variation) grid.regionMesh
+  /-- The partition is exactly the original grid for the retained mesh. -/
+  partition_eq : grid.partition = Uniform.Grid.forWidth grid.mesh
+
+set_option genInjectivity false in
 /-- A request with its computed region budget, original regions and actual grid.
 
 The original source modulus remains the owner. Every cached region, count,
 scale and mesh is linked to the exact request and the same prior computations. -/
 structure Preparation {source : Fraction.Rational → Fraction.Rational}
     (modulus : Modulus source) where
-  /-- The original positive accuracy request. -/ request : AccuracyRequest
-  /-- The positive regular variation budget. -/ variation : Fraction.Rational
-  /-- The variation is one eighth of the request. -/ variation_eq : variation = request.tolerance / 8
-  /-- The requested total length of the original exceptional regions. -/ regionBudget : Fraction.Rational
-  /-- The region budget is scaled by the original magnitude. -/ regionBudget_eq :
-    regionBudget = variation / (4 * (modulus.magnitude + 1))
-  /-- The actual finite regions selected by the original source modulus. -/ regions : List Partition.Interval
-  /-- The regions are exactly those selected by the retained region budget. -/ regions_eq :
-    regions = modulus.regions regionBudget
-  /-- The rational reading of the actual finite region count. -/ count : Fraction.Rational
-  /-- The count retains every region occurrence. -/ count_eq : count = regions.length
-  /-- The positive magnitude-and-count scale. -/ scale : Fraction.Rational
-  /-- The scale retains the original magnitude and count. -/ scale_eq :
-    scale = (modulus.magnitude + 1) * (count + 1)
-  /-- The exceptional mesh limit computed from that scale. -/ regionMesh : Fraction.Rational
-  /-- The mesh limit is the variation divided by four times the scale. -/ regionMesh_eq :
-    regionMesh = variation / (4 * scale)
-  /-- The selected mesh is the minimum of the regular and exceptional limits. -/ mesh : Fraction.Rational
-  /-- The mesh preserves both original computed radii. -/ mesh_eq :
-    mesh = min (modulus.radius regionBudget variation) regionMesh
-  /-- The actual normalized rational grid selected by the mesh. -/ partition : Unit.Normalized
-  /-- The partition is exactly the original grid for the retained mesh. -/ partition_eq :
-    partition = Uniform.Grid.forWidth mesh
+  /-- Retained accuracy request, regular variation budget, selected regions and count. -/
+  budgets : PreparationBudgets
+  /-- Retained scale, mesh limits and normalized rational grid. -/
+  grid : PreparationMesh
+  /-- Defining equations linking the retained budgets, regions and grid to the source modulus. -/
+  laws : PreparationLaws modulus budgets grid
 
 constructive_injectivity Preparation
 
 namespace Preparation
+
+/-- The original positive accuracy request. -/
+abbrev request {source : Fraction.Rational → Fraction.Rational} {modulus : Modulus source}
+    (prepared : Preparation modulus) : AccuracyRequest :=
+  prepared.budgets.request
+
+/-- The positive regular variation budget. -/
+abbrev variation {source : Fraction.Rational → Fraction.Rational} {modulus : Modulus source}
+    (prepared : Preparation modulus) : Fraction.Rational :=
+  prepared.budgets.variation
+
+/-- The variation is one eighth of the request. -/
+theorem variation_eq {source : Fraction.Rational → Fraction.Rational} {modulus : Modulus source}
+    (prepared : Preparation modulus) : prepared.variation = prepared.request.tolerance / 8 :=
+  prepared.laws.variation_eq
+
+/-- The requested total length of the original exceptional regions. -/
+abbrev regionBudget {source : Fraction.Rational → Fraction.Rational} {modulus : Modulus source}
+    (prepared : Preparation modulus) : Fraction.Rational :=
+  prepared.budgets.regionBudget
+
+/-- The region budget is scaled by the original magnitude. -/
+theorem regionBudget_eq {source : Fraction.Rational → Fraction.Rational} {modulus : Modulus source}
+    (prepared : Preparation modulus) :
+    prepared.regionBudget = prepared.variation / (4 * (modulus.magnitude + 1)) :=
+  prepared.laws.regionBudget_eq
+
+/-- The actual finite regions selected by the original source modulus. -/
+abbrev regions {source : Fraction.Rational → Fraction.Rational} {modulus : Modulus source}
+    (prepared : Preparation modulus) : List Partition.Interval :=
+  prepared.budgets.regions
+
+/-- The regions are exactly those selected by the retained region budget. -/
+theorem regions_eq {source : Fraction.Rational → Fraction.Rational} {modulus : Modulus source}
+    (prepared : Preparation modulus) : prepared.regions = modulus.regions prepared.regionBudget :=
+  prepared.laws.regions_eq
+
+/-- The rational reading of the actual finite region count. -/
+abbrev count {source : Fraction.Rational → Fraction.Rational} {modulus : Modulus source}
+    (prepared : Preparation modulus) : Fraction.Rational :=
+  prepared.budgets.count
+
+/-- The count retains every region occurrence. -/
+theorem count_eq {source : Fraction.Rational → Fraction.Rational} {modulus : Modulus source}
+    (prepared : Preparation modulus) : prepared.count = prepared.regions.length :=
+  prepared.laws.count_eq
+
+/-- The positive magnitude-and-count scale. -/
+abbrev scale {source : Fraction.Rational → Fraction.Rational} {modulus : Modulus source}
+    (prepared : Preparation modulus) : Fraction.Rational :=
+  prepared.grid.scale
+
+/-- The scale retains the original magnitude and count. -/
+theorem scale_eq {source : Fraction.Rational → Fraction.Rational} {modulus : Modulus source}
+    (prepared : Preparation modulus) : prepared.scale = (modulus.magnitude + 1) * (prepared.count + 1) :=
+  prepared.laws.scale_eq
+
+/-- The exceptional mesh limit computed from that scale. -/
+abbrev regionMesh {source : Fraction.Rational → Fraction.Rational} {modulus : Modulus source}
+    (prepared : Preparation modulus) : Fraction.Rational :=
+  prepared.grid.regionMesh
+
+/-- The mesh limit is the variation divided by four times the scale. -/
+theorem regionMesh_eq {source : Fraction.Rational → Fraction.Rational} {modulus : Modulus source}
+    (prepared : Preparation modulus) : prepared.regionMesh = prepared.variation / (4 * prepared.scale) :=
+  prepared.laws.regionMesh_eq
+
+/-- The selected mesh is the minimum of the regular and exceptional limits. -/
+abbrev mesh {source : Fraction.Rational → Fraction.Rational} {modulus : Modulus source}
+    (prepared : Preparation modulus) : Fraction.Rational :=
+  prepared.grid.mesh
+
+/-- The mesh preserves both original computed radii. -/
+theorem mesh_eq {source : Fraction.Rational → Fraction.Rational} {modulus : Modulus source}
+    (prepared : Preparation modulus) :
+    prepared.mesh = min (modulus.radius prepared.regionBudget prepared.variation) prepared.regionMesh :=
+  prepared.laws.mesh_eq
+
+/-- The actual normalized rational grid selected by the mesh. -/
+abbrev partition {source : Fraction.Rational → Fraction.Rational} {modulus : Modulus source}
+    (prepared : Preparation modulus) : Unit.Normalized :=
+  prepared.grid.partition
+
+/-- The partition is exactly the original grid for the retained mesh. -/
+theorem partition_eq {source : Fraction.Rational → Fraction.Rational} {modulus : Modulus source}
+    (prepared : Preparation modulus) : prepared.partition = Uniform.Grid.forWidth prepared.mesh :=
+  prepared.laws.partition_eq
 
 /-- Compute the original finite regions and normalized grid from one positive request. -/
 @[expose] def prepare {source : Fraction.Rational → Fraction.Rational}
@@ -77,23 +194,26 @@ namespace Preparation
   let regionMesh := variation / (4 * scale)
   let mesh := min (modulus.radius regionBudget variation) regionMesh
   let partition := Uniform.Grid.forWidth mesh
-  { request := request
-    variation := variation
-    variation_eq := rfl
-    regionBudget := regionBudget
-    regionBudget_eq := rfl
-    regions := regions
-    regions_eq := rfl
-    count := count
-    count_eq := rfl
-    scale := scale
-    scale_eq := rfl
-    regionMesh := regionMesh
-    regionMesh_eq := rfl
-    mesh := mesh
-    mesh_eq := rfl
-    partition := partition
-    partition_eq := rfl }
+  { budgets :=
+      { request := request
+        variation := variation
+        regionBudget := regionBudget
+        regions := regions
+        count := count }
+    grid :=
+      { scale := scale
+        regionMesh := regionMesh
+        mesh := mesh
+        partition := partition }
+    laws :=
+      { variation_eq := rfl
+        regionBudget_eq := rfl
+        regions_eq := rfl
+        count_eq := rfl
+        scale_eq := rfl
+        regionMesh_eq := rfl
+        mesh_eq := rfl
+        partition_eq := rfl } }
 
 /-- The retained variation budget is positive. -/
 theorem variationPositive {source : Fraction.Rational → Fraction.Rational}

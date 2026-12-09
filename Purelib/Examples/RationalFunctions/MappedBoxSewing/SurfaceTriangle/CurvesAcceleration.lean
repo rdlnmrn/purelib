@@ -185,9 +185,9 @@ velocity equality is differentiated.
 private theorem pushforward (side : Fin 4) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
     let velocity := (sourcePreparations.get side).chartTangent time
     let acceleration : Point Rational :=
-      ⟨((((Traces.retained.get side).sourcePartials.get 0).get 0).derivative 0).eval
+      ⟨((((Traces.retained.get side).coordinate.sourcePartials.get 0).get 0).derivative 0).eval
           (Point.environment (⟨time, 0⟩ : Point Rational)),
-        ((((Traces.retained.get side).sourcePartials.get 0).get 1).derivative 0).eval
+        ((((Traces.retained.get side).coordinate.sourcePartials.get 0).get 1).derivative 0).eval
           (Point.environment (⟨time, 0⟩ : Point Rational))⟩
     (⟨((derivatives.get side).tangent time).re, ((derivatives.get side).tangent time).im⟩ : Point Rational) =
       (unitMapData side time lower upper).pushforwardDerivative velocity velocity acceleration := by
@@ -231,7 +231,6 @@ public theorem admitted (side : Fin 4) : (PhysicalSources.source false side).pro
 private theorem angular_original (side : Fin 4) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
     coefficient side time = (Side.prepared side).turningCoefficient 1 time :=
   (coefficient_original side time lower upper).trans (Relative.Geodesic.coefficient_original side time lower upper)
-
 
 end Jacobian.Boundary.SurfaceReference.Triangle.Curves.Acceleration
 

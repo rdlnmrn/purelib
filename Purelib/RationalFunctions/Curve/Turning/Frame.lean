@@ -367,7 +367,7 @@ theorem canonical_frame_position {metric : Field} {parameter : Rational}
     (alongOriginal : along = Matrix.map
       (fun coefficient => coefficient.compose (Point.environment position))
       (DeterminantFactor.frameExpressions metric density))
-    (image : MatrixImage first along) (second : Prepared image.2.1.curve targetStart targetStop)
+    (image : MatrixImage first along) (second : Prepared image.horizontal.curve targetStart targetStop)
     (time : Rational) (sourceDefined : curve.denominatorAt time ≠ 0)
     (positionDefined : position.Defined (⟨time, 0⟩ : Point Rational))
     (admitted : metric.Admitted (position.eval (⟨time, 0⟩ : Point Rational)))
@@ -379,14 +379,14 @@ theorem canonical_frame_position {metric : Field} {parameter : Rational}
     (change : Pair.ParameterMap Rational data.form.determinant parameter)
     (factorOriginal : change.factor = densityValue)
     (frame : Gram.Frame data.form change (⟨1, 0⟩ : Point Rational)) :
-    image.2.1.curve.denominatorAt time ≠ 0 ∧ second.position parameter time =
+    image.horizontal.curve.denominatorAt time ≠ 0 ∧ second.position parameter time =
       (let vector := Point.Vector.transform frame.map.matrix (first.chartPoint time)
        (⟨vector.x, vector.y⟩ : Pair Rational parameter)) := by
   have matrixDefined := frame_along_defined factor position along alongOriginal time 0 positionDefined admitted inside
-  have imageDefined := (image.2.1.defined_iff time).mp (image.defined time sourceDefined matrixDefined)
+  have imageDefined := (image.horizontal.defined_iff time).mp (image.defined time sourceDefined matrixDefined)
   exact Purelib.RationalFunctions.Curve.RationalCurve.Turning.Prepared.canonical_frame_position
-    factor first position image.1.val image.1.property along alongOriginal
-    (RationalMap.matrixAction along image.1.val) 0 image.2.1 second (by rfl) (by rfl)
+    factor first position image.coordinates.val image.coordinates.property along alongOriginal
+    (RationalMap.matrixAction along image.coordinates.val) 0 image.horizontal second (by rfl) (by rfl)
     time sourceDefined positionDefined imageDefined admitted inside data densityValue densityOriginal change
     factorOriginal frame
 
@@ -407,7 +407,7 @@ theorem canonical_frame_readings {metric : Field} {parameter : Rational}
     (alongOriginal : along = Matrix.map
       (fun coefficient => coefficient.compose (Point.environment position))
       (DeterminantFactor.frameExpressions metric density))
-    (image : MatrixImage first along) (second : Prepared image.2.1.curve targetStart targetStop)
+    (image : MatrixImage first along) (second : Prepared image.horizontal.curve targetStart targetStop)
     (sourceComparison : Comparison first.edge parameter) (targetComparison : Comparison second.edge parameter)
     (interval : targetComparison.interval = sourceComparison.interval)
     (proper : sourceComparison.interval.lower < sourceComparison.interval.upper)
@@ -501,8 +501,8 @@ theorem canonical_frame_tangent {metric : Field} {parameter : Rational}
     (image : MatrixImage prepared along)
     (imagePartials : RationalMap.FirstDerivatives)
     (imageEquations : RationalMap.FirstDerivatives.Equations
-      (RationalMap.matrixAction along image.1.val) imagePartials)
-    (imagePrepared : Prepared image.2.1.curve targetStart targetStop)
+      (RationalMap.matrixAction along image.coordinates.val) imagePartials)
+    (imagePrepared : Prepared image.horizontal.curve targetStart targetStop)
     (time : Rational) (defined : curve.denominatorAt time ≠ 0)
     (baseDefined : base.Defined (⟨time, 0⟩ : Point Rational))
     (admitted : metric.Admitted (base.eval (⟨time, 0⟩ : Point Rational)))
@@ -565,7 +565,8 @@ theorem canonical_frame_tangent {metric : Field} {parameter : Rational}
     · exact RationalFunction.eval_constant _ _
     · rfl
   rewrite [matrixPartial, matrixValue] at actual
-  have derivative := (imagePrepared.differential.tangent_readback time).trans (image.2.2.tangent_readback time).symm
+  have derivative := (imagePrepared.differential.tangent_readback time).trans
+    (image.differential.tangent_readback time).symm
   exact (congrArg (fun value : Canonical => (⟨value.re, value.im⟩ : Pair Rational parameter)) derivative).trans
     (congrArg (fun value : Point Rational => (⟨value.x, value.y⟩ : Pair Rational parameter)) actual)
 
@@ -580,8 +581,9 @@ variable {sourceCurve targetCurve : RationalCurve}
 /-- The actual retained image and its true Differential read a stationary coefficient matrix. -/
 private theorem stationary_coordinates (prepared : Prepared curve start stop)
     {matrix : Matrix (RationalFunction 2)} (image : MatrixImage prepared matrix)
-    (result : Prepared image.2.1.curve start stop) (partials : RationalMap.FirstDerivatives)
-    (equations : RationalMap.FirstDerivatives.Equations (RationalMap.matrixAction matrix image.1.val) partials)
+    (result : Prepared image.horizontal.curve start stop) (partials : RationalMap.FirstDerivatives)
+    (equations : RationalMap.FirstDerivatives.Equations
+      (RationalMap.matrixAction matrix image.coordinates.val) partials)
     (numeric : Matrix Rational) (time : Rational) (defined : curve.denominatorAt time ≠ 0)
     (matrixDefined : Matrix.RationalFunctions.Defined matrix (Point.environment (⟨time, 0⟩ : Point Rational)))
     (value : Matrix.RationalFunctions.eval (Point.environment (⟨time, 0⟩ : Point Rational)) matrix = numeric)
@@ -597,7 +599,7 @@ private theorem stationary_coordinates (prepared : Prepared curve start stop)
   have tangent := image.tangent prepared.differential partials equations time defined matrixDefined
   rewrite [value] at point
   rewrite [value, stationary] at tangent
-  have same := (result.differential.tangent_readback time).trans (image.2.2.tangent_readback time).symm
+  have same := (result.differential.tangent_readback time).trans (image.differential.tangent_readback time).symm
   constructor
   · exact Pair.ext (congrArg Point.x point) (congrArg Point.y point)
   · apply Pair.ext
@@ -622,13 +624,13 @@ theorem isometry_turningCoefficient (first : Prepared sourceCurve start stop) (l
     (sourcePositive : 0 < sourceChange.factor) (targetPositive : 0 < targetChange.factor)
     {sourceMatrix targetMatrix : Matrix (RationalFunction 2)}
     (sourceImage : MatrixImage first sourceMatrix) (targetImage : MatrixImage last targetMatrix)
-    (sourceResult : Prepared sourceImage.2.1.curve start stop)
-    (targetResult : Prepared targetImage.2.1.curve start stop)
+    (sourceResult : Prepared sourceImage.horizontal.curve start stop)
+    (targetResult : Prepared targetImage.horizontal.curve start stop)
     (sourcePartials targetPartials : RationalMap.FirstDerivatives)
     (sourceEquations : RationalMap.FirstDerivatives.Equations
-      (RationalMap.matrixAction sourceMatrix sourceImage.1.val) sourcePartials)
+      (RationalMap.matrixAction sourceMatrix sourceImage.coordinates.val) sourcePartials)
     (targetEquations : RationalMap.FirstDerivatives.Equations
-      (RationalMap.matrixAction targetMatrix targetImage.1.val) targetPartials)
+      (RationalMap.matrixAction targetMatrix targetImage.coordinates.val) targetPartials)
     (geometry : ∀ time, 0 ≤ time → time ≤ 1 →
       let original := start + (stop - start) * time
       sourceCurve.denominatorAt original ≠ 0 ∧ targetCurve.denominatorAt original ≠ 0 ∧

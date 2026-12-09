@@ -1,6 +1,5 @@
 module
 import Purelib.Data.List.Membership
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedDyadicRefinements
 import Purelib.Riemann.Paths.PreparedClearPathModels
 import Purelib.Riemann.Paths.PreparedPathParentCaches
@@ -45,6 +44,7 @@ import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
 import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-!
 # Angular orientation inherited by the actual exterior parents
@@ -210,7 +210,8 @@ open Purelib.Polynomial.Geometry.Grid
 open Purelib.Riemann.Integration
 open Purelib.Data.List
 
-open Purelib.Integration.Energy.AffineTriangle (crossEnergy coordinateTriangleArea)
+open Purelib.Integration.Energy.AffineTriangle (crossEnergy)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open _root_.Purelib.Polynomial.Geometry (ClearPath)
 open _root_.Purelib.Polynomial.Geometry.ClearPath (GaussianPolynomial)
 open Purelib.Geometry.Rational (Box)
@@ -219,8 +220,8 @@ open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
 
 /-- Angular cross energy equals the coordinate triangle area based at zero. -/
 private theorem origin_area (first last : Data.Gaussian.Basic.Canonical) : AffineTriangle.crossEnergy first last =
-  AffineTriangle.coordinateTriangleArea 0 first last := by
-  simp only [AffineTriangle.crossEnergy, AffineTriangle.coordinateTriangleArea, Data.Gaussian.Basic.conj,
+  coordinateTriangleArea 0 first last := by
+  simp only [AffineTriangle.crossEnergy, coordinateTriangleArea, Data.Gaussian.Basic.conj,
     Data.Gaussian.Basic.mul_im, Data.Gaussian.Basic.zero_re,
     Data.Gaussian.Basic.zero_im, Fraction.Field.div_eq_mul_inv_direct]
   ring1
@@ -229,7 +230,7 @@ private theorem origin_area (first last : Data.Gaussian.Basic.Canonical) : Affin
 theorem positiveAngular {polynomial : ClearPath.GaussianPolynomial} {ambient : Rational.Box} {grid :
   ClearGrid polynomial ambient} :
     {first last : Data.Gaussian.Basic.Canonical} → (walk : Walks.Walk grid first last) →
-    walk.Edgewise (fun first last => 0 < AffineTriangle.coordinateTriangleArea 0 first last) → walk.path.PositiveAngular
+    walk.Edgewise (fun first last => 0 < coordinateTriangleArea 0 first last) → walk.path.PositiveAngular
   | _, _, .nil _, _ => trivial
   | _, _, .cons _ tail, oriented => ⟨(Polynomial.Geometry.Grid.Walks.Walk.origin_area _ _).trans_gt oriented.1,
     positiveAngular tail oriented.2⟩

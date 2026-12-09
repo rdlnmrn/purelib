@@ -81,6 +81,7 @@ import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
+import Purelib.Integration.Program.Gaussian.Admission.Conjugate
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 
@@ -944,21 +945,21 @@ private def middleLeafWholeComparison :
     Equivalence.NamedEquivalent middleWholeOutput.name middleLeafOutput.name :=
   middlePrepared.cover_affineSources_output_equivalent_ofObservations
     (positive := Rat.Fraction.Cast.Order.natCast_pos_direct (n := 1) (Nat.zero_lt_succ 0))
-    middleScan.interval (middleScan.start_eq.trans middlePrepared.edge_start)
-    (middleScan.stop_eq.trans middlePrepared.edge_stop) (by decide)
-    middleScan.traversal.cover middleLeaves rfl middleLeafInterval (fun _ => rfl)
-    (fun index => middleLeafPreparations.get index) middlePartials rfl middleRaw rfl
-    _ _ _ middleWhole (fun _ _ _ => Circle.circle_denominator_ne 1 _)
+    middleScan.interval middleScan.traversal.cover middleLeaves middleLeafInterval
+    (fun index => middleLeafPreparations.get index) middlePartials middleRaw _ _ _ middleWhole
     (fun _ => middleFloor) (fun _ => middleRealBounds.value + middleImaginaryBounds.value)
     (fun index => ((middleLeafInterval index).finish - (middleLeafInterval index).start) ^ 2 *
       ((middleRealBounds.value + middleImaginaryBounds.value) *
         (middleRealDerivativeBounds.value + middleImaginaryDerivativeBounds.value)))
-    (fun index => middleLeafSources.get index) middlePhysicalReciprocal rfl middleLeafPositions rfl
+    (fun index => middleLeafSources.get index) middlePhysicalReciprocal middleLeafPositions
     middleNormalizedLeaves (fun index => Fin.cast middleNormalizedLength index)
+    middleLeafWord middleLeafHeads middleWholeOutput middleLeafOutput middleWholeGeometric middleLeafGeometric
+    (middleScan.start_eq.trans middlePrepared.edge_start)
+    (middleScan.stop_eq.trans middlePrepared.edge_stop) (by decide) rfl (fun _ => rfl) rfl rfl
+    (fun _ _ _ => Circle.circle_denominator_ne 1 _) rfl rfl
     (ofFn_cast middleNormalizedLength (fun index => index)).symm
     (fun index => getElem_ofFn _ (Fin.cast middleNormalizedLength index) index.isLt)
-    middleLeafWord rfl middleLeafHeads middleLeafHeadOriginal middleWholeOutput middleLeafOutput rfl
-    middleLeafOutputOriginal middleWholeGeometric middleLeafGeometric rfl rfl
+    rfl middleLeafHeadOriginal rfl middleLeafOutputOriginal rfl rfl
 /-- Genuine finite primitive bounds identify the physical leaf fold with the same saved anchored middle output. -/
 private def middleLeafAnchored : Equivalence.NamedEquivalent middleLeafOutput.name middleRealOutput.name :=
   middleLeafWholeComparison.symm.trans middleWholeOutputComparison
@@ -1111,16 +1112,17 @@ private theorem middleChordAdmitted (index : Fin middleLeaves.length) :
 /-- The retained chord program has its exact original physical-cell factory and coefficient caches. -/
 private theorem middleChordProgramOriginal (index : Fin middleLeaves.length) :
     Turning.Prepared.segmentProgramOriginal (middleLeafPreparations.get index) (middleSourceCells.get index)
-      (middleChordFirst index) (middleChordLast index) (middleChordFirstOriginal index) (middleChordLastOriginal index)
-      (fun time _ => Circle.circle_denominator_ne 1 time)
-      (middleChords index) (middleChordOriginal index) (middleChordPreparations.get index)
-      (middleChordPivots index) (vectorOfFn_apply _ index)
-      (middleChordFloors index) (middleChordCeilings index) (vectorOfFn_apply _ index) (vectorOfFn_apply _ index)
-      (middleChordExpressions index) (vectorOfFn_apply _ index)
-      (middleChordNumeratorBounds index) (vectorOfFn_apply _ index)
-      (middleChordReciprocals index) (vectorOfFn_apply _ index)
-      (middleChordScaledNumerators index) (middleChordResiduals index)
-      (vectorOfFn_apply _ index) (vectorOfFn_apply _ index) (middleChordBlocks index) (vectorOfFn_apply _ index)
+      ⟨⟨middleChordFirst index, middleChordLast index, middleChords index, middleChordPreparations.get index,
+          middleChordPivots index, middleChordFloors index⟩,
+        ⟨middleChordFirstOriginal index, middleChordLastOriginal index,
+          fun time _ => Circle.circle_denominator_ne 1 time, middleChordOriginal index,
+          vectorOfFn_apply _ index, vectorOfFn_apply _ index⟩⟩
+      ⟨middleChordCeilings index, vectorOfFn_apply _ index, middleChordExpressions index, vectorOfFn_apply _ index,
+        middleChordNumeratorBounds index, vectorOfFn_apply _ index⟩
+      ⟨⟨middleChordReciprocals index, middleChordScaledNumerators index,
+          middleChordResiduals index, middleChordBlocks index⟩,
+        ⟨vectorOfFn_apply _ index, vectorOfFn_apply _ index, vectorOfFn_apply _ index,
+          vectorOfFn_apply _ index⟩⟩
       (middleChordPrograms index) := middleSegmentSources.program_original index
 
 /-- Retain the actual missing chord source heads once from their original materialized program bank. -/
@@ -1392,88 +1394,64 @@ private def MiddleChordComparison :=
   { actual : RefinementProgram.OutputSumComparison middleLeafWord middleChordWord //
     actual.first = middleLeafOutput ∧ actual.last = middleChordOutput }
 
-/-- Genuine leaf/chord coordinate bounds and a shared finite kernel primitive derive the actual source comparison.
+/-- Bundled per-occurrence charts, laws, endpoints and programs for the middle-arc leaf/chord word. -/
+private def middleWordEntries (index : Fin middleLeaves.length) : Turning.Prepared.SegmentOccurrence :=
+  ⟨⟨middlePairCurves index, middlePairIntervals index, middlePairPreparations index, middlePairAxes index,
+      fun side => (middlePairPartials index) side, middlePairPartialsOriginal index,
+      fun side => (middlePairPivots index) side, fun side => (middlePairTransverses index) side,
+      fun side => (middlePairPivotDerivatives index) side,
+      fun side => (middlePairTransverseDerivatives index) side⟩,
+    ⟨⟨middlePairRadii index, middlePairFactors index,
+        fun side => (middlePairValues.get index).get side, fun side => (middlePairFloors index) side⟩,
+      ⟨middlePairPivotsOriginal index, middlePairTransversesOriginal index,
+        middlePairPivotDerivativesOriginal index, middlePairTransverseDerivativesOriginal index,
+        middleSlopeSources.factor_original index,
+        by rewrite [show middlePairRadii index = _ from middleSlopeSources.radius_original index];
+           exact Basic.le_refl _⟩⟩,
+    ⟨⟨middleSourceCells.get index, middleChordFirst index, middleChordLast index⟩,
+      ⟨middleChordFirstOriginal index, middleChordLastOriginal index,
+        fun time _ => Circle.circle_denominator_ne 1 time, middleChordOriginal index, rfl,
+        middleTargetFloorOriginal index⟩⟩,
+    ⟨middlePairPrograms index, middlePairCommon index, middleLeafHeads index, middleChordHeads index,
+      middleLeafHeadOriginal index, middleChordHeadOriginal index⟩⟩
 
-All geometry, original source and target programs, output heads, quotient
-bounds and common circle sources are retained actual caches. Only the
-missing local comparison vector and original proper-tail presentations are
-constructed here; neither a source-output equality nor a winding count is
-an input. The same supplied whole folds are adopted directly.
--/
+/-- Retained source-cell readbacks for the middle-arc leaf/chord word. -/
+private theorem middleWordReadbacks (index : Fin middleLeaves.length) :
+    Turning.Prepared.SegmentOccurrenceCellReadback (middleWordEntries index).charts
+      (middleWordEntries index).laws (middleWordEntries index).endpoints :=
+  ⟨middleSourcePivotOriginal index, middleSourceTransverseOriginal index, middleSourceFloorOriginal index⟩
+
+/-- Retained per-occurrence geometric observations for the middle-arc leaf/chord word. -/
+private def middleWordGeometrics (index : Fin middleLeaves.length) :
+    Turning.Prepared.SegmentOccurrenceGeometrics (middleWordEntries index).programs :=
+  ⟨middleSourceGeometries index, middleChordGeometries index, vectorOfFn_apply _ index, vectorOfFn_apply _ index⟩
+
+/-- Retained affine, chord and symmetric circle-kernel source bundles for the middle-arc leaf/chord word. -/
+private def middleWordSources (index : Fin middleLeaves.length) :
+    Turning.Prepared.SegmentOccurrenceSourceBundle (middleWordEntries index).charts
+      (middleWordEntries index).laws (middleWordEntries index).endpoints (middleWordEntries index).programs :=
+  ⟨⟨middleRaw, middlePairRawOriginal index, middleFloor, middleRealBounds.value + middleImaginaryBounds.value,
+      ((middleLeafInterval index).finish - (middleLeafInterval index).start) ^ 2 *
+        ((middleRealBounds.value + middleImaginaryBounds.value) *
+          (middleRealDerivativeBounds.value + middleImaginaryDerivativeBounds.value)),
+      middleLeafSources.get index, rfl⟩,
+    ⟨middleChordPreparations.get index, middleChordPivots index, vectorOfFn_apply _ index,
+      middleChordFloors index, vectorOfFn_apply _ index,
+      ⟨middleChordCeilings index, vectorOfFn_apply _ index, middleChordExpressions index, vectorOfFn_apply _ index,
+        middleChordNumeratorBounds index, vectorOfFn_apply _ index⟩,
+      ⟨⟨middleChordReciprocals index, middleChordScaledNumerators index,
+          middleChordResiduals index, middleChordBlocks index⟩,
+        ⟨vectorOfFn_apply _ index, vectorOfFn_apply _ index, vectorOfFn_apply _ index,
+          vectorOfFn_apply _ index⟩⟩,
+      middleChordProgramOriginal index⟩,
+    ⟨_, _, _, middlePairCircleSources.get index, vectorOfFn_apply _ index⟩⟩
+
 private def middleLeafChordComparison : MiddleChordComparison :=
   let actual := Turning.Prepared.segment_word_compare_ofSources
-    middlePairCurves middlePairIntervals middlePairPreparations middlePairAxes
-    (fun index side => (middlePairPartials index) side) middlePairPartialsOriginal
-    (fun index side => (middlePairPivots index) side) (fun index side => (middlePairTransverses index) side)
-    (fun index side => (middlePairPivotDerivatives index) side)
-    (fun index side => (middlePairTransverseDerivatives index) side)
-    middlePairPivotsOriginal middlePairTransversesOriginal
-    middlePairPivotDerivativesOriginal middlePairTransverseDerivativesOriginal
-    middlePairRadii middlePairFactors middleSlopeSources.factor_original
-    (fun index => middleSourceCells.get index) middleSourcePivotOriginal middleSourceTransverseOriginal
-    middleChordFirst middleChordLast middleChordFirstOriginal middleChordLastOriginal
-    (fun _ time _ => Circle.circle_denominator_ne 1 time) middleChordOriginal (fun _ => rfl)
-    (fun index side => (middlePairValues.get index).get side) (fun index side => (middlePairFloors index) side)
-    middleSourceFloorOriginal middleTargetFloorOriginal (fun index => by
-      rewrite [show middlePairRadii index = _ from middleSlopeSources.radius_original index]
-      exact Basic.le_refl _)
-    middlePairPrograms middlePairCommon
-    middleLeafHeads middleChordHeads middleSourceGeometries middleChordGeometries
-    middleLeafHeadOriginal middleChordHeadOriginal
-    (fun index => vectorOfFn_apply _ index) (fun index => vectorOfFn_apply _ index)
-    (fun _ => middleRaw) middlePairRawOriginal
-    (fun _ => middleFloor) (fun _ => middleRealBounds.value + middleImaginaryBounds.value)
-    (fun index => ((middleLeafInterval index).finish - (middleLeafInterval index).start) ^ 2 *
-      ((middleRealBounds.value + middleImaginaryBounds.value) *
-        (middleRealDerivativeBounds.value + middleImaginaryDerivativeBounds.value)))
-    (fun index => middleLeafSources.get index) (fun _ => rfl)
-    (fun index => middleChordPreparations.get index) middleChordPivots (fun index => vectorOfFn_apply _ index)
-    middleChordFloors middleChordCeilings (fun index => vectorOfFn_apply _ index)
-    (fun index => vectorOfFn_apply _ index)
-    middleChordExpressions (fun index => vectorOfFn_apply _ index)
-    middleChordNumeratorBounds (fun index => vectorOfFn_apply _ index)
-    middleChordReciprocals (fun index => vectorOfFn_apply _ index)
-    middleChordScaledNumerators middleChordResiduals (fun index => vectorOfFn_apply _ index)
-    (fun index => vectorOfFn_apply _ index) middleChordBlocks (fun index => vectorOfFn_apply _ index)
-    middleChordProgramOriginal _ _ _ (fun index => middlePairCircleSources.get index)
-    (fun index => vectorOfFn_apply _ index)
+    middleWordEntries middleWordReadbacks middleWordGeometrics middleWordSources
     middleLeafPositions middleLeafOutput middleChordOutput middleLeafOutputOriginal middleChordOutputOriginal
   ⟨actual, Turning.Prepared.segment_word_compare_ofSources_original
-    middlePairCurves middlePairIntervals middlePairPreparations middlePairAxes
-    (fun index side => (middlePairPartials index) side) middlePairPartialsOriginal
-    (fun index side => (middlePairPivots index) side) (fun index side => (middlePairTransverses index) side)
-    (fun index side => (middlePairPivotDerivatives index) side)
-    (fun index side => (middlePairTransverseDerivatives index) side)
-    middlePairPivotsOriginal middlePairTransversesOriginal
-    middlePairPivotDerivativesOriginal middlePairTransverseDerivativesOriginal
-    middlePairRadii middlePairFactors middleSlopeSources.factor_original
-    (fun index => middleSourceCells.get index) middleSourcePivotOriginal middleSourceTransverseOriginal
-    middleChordFirst middleChordLast middleChordFirstOriginal middleChordLastOriginal
-    (fun _ time _ => Circle.circle_denominator_ne 1 time) middleChordOriginal (fun _ => rfl)
-    (fun index side => (middlePairValues.get index).get side) (fun index side => (middlePairFloors index) side)
-    middleSourceFloorOriginal middleTargetFloorOriginal (fun index => by
-      rewrite [show middlePairRadii index = _ from middleSlopeSources.radius_original index]
-      exact Basic.le_refl _)
-    middlePairPrograms middlePairCommon
-    middleLeafHeads middleChordHeads middleSourceGeometries middleChordGeometries
-    middleLeafHeadOriginal middleChordHeadOriginal
-    (fun index => vectorOfFn_apply _ index) (fun index => vectorOfFn_apply _ index)
-    (fun _ => middleRaw) middlePairRawOriginal
-    (fun _ => middleFloor) (fun _ => middleRealBounds.value + middleImaginaryBounds.value)
-    (fun index => ((middleLeafInterval index).finish - (middleLeafInterval index).start) ^ 2 *
-      ((middleRealBounds.value + middleImaginaryBounds.value) *
-        (middleRealDerivativeBounds.value + middleImaginaryDerivativeBounds.value)))
-    (fun index => middleLeafSources.get index) (fun _ => rfl)
-    (fun index => middleChordPreparations.get index) middleChordPivots (fun index => vectorOfFn_apply _ index)
-    middleChordFloors middleChordCeilings (fun index => vectorOfFn_apply _ index)
-    (fun index => vectorOfFn_apply _ index)
-    middleChordExpressions (fun index => vectorOfFn_apply _ index)
-    middleChordNumeratorBounds (fun index => vectorOfFn_apply _ index)
-    middleChordReciprocals (fun index => vectorOfFn_apply _ index)
-    middleChordScaledNumerators middleChordResiduals (fun index => vectorOfFn_apply _ index)
-    (fun index => vectorOfFn_apply _ index) middleChordBlocks (fun index => vectorOfFn_apply _ index)
-    middleChordProgramOriginal _ _ _ (fun index => middlePairCircleSources.get index)
-    (fun index => vectorOfFn_apply _ index)
+    middleWordEntries middleWordReadbacks middleWordGeometrics middleWordSources
     middleLeafPositions middleLeafOutput middleChordOutput middleLeafOutputOriginal middleChordOutputOriginal⟩
 
 /-- Read the same actual source/chord comparison on the two retained whole-output owners. -/
@@ -1574,10 +1552,11 @@ private def middleComparisonCells : DependentVector (fun index : Fin middleLeave
 /-- Construct actual whole-chord clearance from original source certificates and the already-saved endpoint minima. -/
 private def middleChordClearances := DependentVector.ofFn (fun index : Fin middleLeaves.length =>
   Turning.Prepared.halfPlane_segment_clearance (middleLeafPreparations.get index) (middleSourceCells.get index)
-    (middleChordFirst index) (middleChordLast index) (middleChordFirstOriginal index) (middleChordLastOriginal index)
-    (fun time _ => Circle.circle_denominator_ne 1 time) (middleChords index) (middleChordOriginal index)
-    (middleChordPreparations.get index) (middleChordPivots index) (vectorOfFn_apply _ _)
-    (middleChordFloors index) (vectorOfFn_apply _ _))
+    ⟨⟨middleChordFirst index, middleChordLast index, middleChords index, middleChordPreparations.get index,
+        middleChordPivots index, middleChordFloors index⟩,
+      ⟨middleChordFirstOriginal index, middleChordLastOriginal index,
+        fun time _ => Circle.circle_denominator_ne 1 time, middleChordOriginal index,
+        vectorOfFn_apply _ _, vectorOfFn_apply _ _⟩⟩)
 
 /-- Each missing target resolution is independently scanned once on the SAME cached physical chord. -/
 private def middleChordResolutions := DependentVector.ofFn (fun index : Fin middleLeaves.length =>
@@ -1763,7 +1742,7 @@ private theorem middleChordCellBankOriginal (index : Fin middleLeaves.length) :
 
 /-- Exact original preparation ownership survives the geometry-derived radial source supplier. -/
 example (index : Fin middleLeaves.length) (cell : Fin (middleChordPartitions.get index).count) :
-    ((middleChordCellBanks.get index).get cell).1 =
+    ((middleChordCellBanks.get index).get cell).physical =
       (middleChordPreparations.get index).restrict
         (Line.Radial.cellAt (middleChordPartitions.get index) cell).lower
         (Line.Radial.cellAt (middleChordPartitions.get index) cell).upper := by
@@ -1846,75 +1825,11 @@ two saved whole geometric observations and creates no per-head geometry.
 -/
 private def middleLeafChordWholeComparison : MiddleChordComparison :=
   let actual := Turning.Prepared.segment_word_compare_ofSourcesAndWholeObservations
-    middlePairCurves middlePairIntervals middlePairPreparations middlePairAxes
-    (fun index side => (middlePairPartials index) side) middlePairPartialsOriginal
-    (fun index side => (middlePairPivots index) side) (fun index side => (middlePairTransverses index) side)
-    (fun index side => (middlePairPivotDerivatives index) side)
-    (fun index side => (middlePairTransverseDerivatives index) side)
-    middlePairPivotsOriginal middlePairTransversesOriginal
-    middlePairPivotDerivativesOriginal middlePairTransverseDerivativesOriginal
-    middlePairRadii middlePairFactors middleSlopeSources.factor_original
-    (fun index => middleSourceCells.get index) middleSourcePivotOriginal middleSourceTransverseOriginal
-    middleChordFirst middleChordLast middleChordFirstOriginal middleChordLastOriginal
-    (fun _ time _ => Circle.circle_denominator_ne 1 time) middleChordOriginal (fun _ => rfl)
-    (fun index side => (middlePairValues.get index).get side) (fun index side => (middlePairFloors index) side)
-    middleSourceFloorOriginal middleTargetFloorOriginal (fun index => by
-      rewrite [show middlePairRadii index = _ from middleSlopeSources.radius_original index]
-      exact Basic.le_refl _)
-    middlePairPrograms middlePairCommon
-    middleLeafHeads middleChordHeads middleLeafHeadOriginal middleChordHeadOriginal
-    (fun _ => middleRaw) middlePairRawOriginal
-    (fun _ => middleFloor) (fun _ => middleRealBounds.value + middleImaginaryBounds.value)
-    (fun index => ((middleLeafInterval index).finish - (middleLeafInterval index).start) ^ 2 *
-      ((middleRealBounds.value + middleImaginaryBounds.value) *
-        (middleRealDerivativeBounds.value + middleImaginaryDerivativeBounds.value)))
-    (fun index => middleLeafSources.get index) (fun _ => rfl)
-    (fun index => middleChordPreparations.get index) middleChordPivots (fun index => vectorOfFn_apply _ index)
-    middleChordFloors middleChordCeilings (fun index => vectorOfFn_apply _ index)
-    (fun index => vectorOfFn_apply _ index)
-    middleChordExpressions (fun index => vectorOfFn_apply _ index)
-    middleChordNumeratorBounds (fun index => vectorOfFn_apply _ index)
-    middleChordReciprocals (fun index => vectorOfFn_apply _ index)
-    middleChordScaledNumerators middleChordResiduals (fun index => vectorOfFn_apply _ index)
-    (fun index => vectorOfFn_apply _ index) middleChordBlocks (fun index => vectorOfFn_apply _ index)
-    middleChordProgramOriginal _ _ _ (fun index => middlePairCircleSources.get index)
-    (fun index => vectorOfFn_apply _ index)
+    middleWordEntries middleWordReadbacks middleWordSources
     middleLeafPositions middleLeafOutput middleChordOutput middleLeafOutputOriginal middleChordOutputOriginal
     middleLeafGeometric middleChordWholeGeometric rfl rfl
   ⟨actual, Turning.Prepared.segment_word_compare_ofSourcesAndWholeObservations_original
-    middlePairCurves middlePairIntervals middlePairPreparations middlePairAxes
-    (fun index side => (middlePairPartials index) side) middlePairPartialsOriginal
-    (fun index side => (middlePairPivots index) side) (fun index side => (middlePairTransverses index) side)
-    (fun index side => (middlePairPivotDerivatives index) side)
-    (fun index side => (middlePairTransverseDerivatives index) side)
-    middlePairPivotsOriginal middlePairTransversesOriginal
-    middlePairPivotDerivativesOriginal middlePairTransverseDerivativesOriginal
-    middlePairRadii middlePairFactors middleSlopeSources.factor_original
-    (fun index => middleSourceCells.get index) middleSourcePivotOriginal middleSourceTransverseOriginal
-    middleChordFirst middleChordLast middleChordFirstOriginal middleChordLastOriginal
-    (fun _ time _ => Circle.circle_denominator_ne 1 time) middleChordOriginal (fun _ => rfl)
-    (fun index side => (middlePairValues.get index).get side) (fun index side => (middlePairFloors index) side)
-    middleSourceFloorOriginal middleTargetFloorOriginal (fun index => by
-      rewrite [show middlePairRadii index = _ from middleSlopeSources.radius_original index]
-      exact Basic.le_refl _)
-    middlePairPrograms middlePairCommon
-    middleLeafHeads middleChordHeads middleLeafHeadOriginal middleChordHeadOriginal
-    (fun _ => middleRaw) middlePairRawOriginal
-    (fun _ => middleFloor) (fun _ => middleRealBounds.value + middleImaginaryBounds.value)
-    (fun index => ((middleLeafInterval index).finish - (middleLeafInterval index).start) ^ 2 *
-      ((middleRealBounds.value + middleImaginaryBounds.value) *
-        (middleRealDerivativeBounds.value + middleImaginaryDerivativeBounds.value)))
-    (fun index => middleLeafSources.get index) (fun _ => rfl)
-    (fun index => middleChordPreparations.get index) middleChordPivots (fun index => vectorOfFn_apply _ index)
-    middleChordFloors middleChordCeilings (fun index => vectorOfFn_apply _ index)
-    (fun index => vectorOfFn_apply _ index)
-    middleChordExpressions (fun index => vectorOfFn_apply _ index)
-    middleChordNumeratorBounds (fun index => vectorOfFn_apply _ index)
-    middleChordReciprocals (fun index => vectorOfFn_apply _ index)
-    middleChordScaledNumerators middleChordResiduals (fun index => vectorOfFn_apply _ index)
-    (fun index => vectorOfFn_apply _ index) middleChordBlocks (fun index => vectorOfFn_apply _ index)
-    middleChordProgramOriginal _ _ _ (fun index => middlePairCircleSources.get index)
-    (fun index => vectorOfFn_apply _ index)
+    middleWordEntries middleWordReadbacks middleWordSources
     middleLeafPositions middleLeafOutput middleChordOutput middleLeafOutputOriginal middleChordOutputOriginal
     middleLeafGeometric middleChordWholeGeometric rfl rfl⟩
 
@@ -2368,197 +2283,70 @@ private theorem middleRadialProgramsRead (index : Fin middleLeaves.length)
   rewrite [DependentVector.ofFn_get, vectorOfFn_apply]
   rfl
 
-/-- The general physical-cover facade consumes the same original completed leaf, chord and radial controllers.
+/-- Retained radial chord vertices and whole-chord preparations for the middle-arc canonical word. -/
+private def middleWordVertices :
+    Turning.Prepared.RadialWordVertices (Vertex := Fin (middlePhysicalIntervals.length + 1)) middleWordEntries :=
+  ⟨⟨middleCutPoints, middleChordStarts, middleChordFinishes, middleChords, middleChordPreparations,
+      middleChordPrograms⟩,
+    ⟨fun _ => rfl, fun _ => rfl, middleChordOriginal, fun _ => rfl⟩⟩
 
-The exhaustive original compared-leaf inventory supplies the integer.
-All existing source programs, heads, full folds, endpoint prefixes and
-independent scans remain the original caches; no stage is constructed again.
--/
+/-- Retained radial partition cell-program bank for the middle-arc canonical word. -/
+private def middleRadialBank : Turning.Prepared.RadialCellBank middleCutPoints middleChordStarts middleChordFinishes
+    middleChords :=
+  ⟨middleChordPartitions, middleChordCellBanks, middleRadialPhysical, middleRadialPhysicalRead,
+    middleRadialPrograms, middleRadialProgramsRead⟩
+
+/-- Retained radial scans, matrices, restrictions, floors and projected preparations for the middle-arc word. -/
+private def middleRadialProjections : Turning.Prepared.RadialProjectionBank middleWordVertices middleRadialBank :=
+  ⟨middleChordComparisons, middleRadialMatrices, middleRadialRestricted, middleRadialMinimum,
+    middleRadialMatrixOriginal, middleRadialRestrictedOriginal, middleRadialMinimumOriginal, middleRadialProjected⟩
+
+/-- Retained output folds and radial cell inventory for the middle-arc canonical word. -/
+private def middleWordFolds : Turning.Prepared.WordFoldOutputs middleWordEntries middleWordVertices middleRadialBank :=
+  ⟨middleLeafPositions, middleLeafOutput, middleChordOutput, middleRadialOutput,
+    middleLeafOutputOriginal, middleChordOutputOriginal, middleRadialOccurrences, rfl, middleRadialOutputOriginal⟩
+
+/-- Retained head banks, radial rows and whole geometric folds for the middle-arc canonical word. -/
+private def middleWordHeads : Turning.Prepared.WordFoldHeads middleWordVertices middleRadialBank middleWordFolds :=
+  ⟨⟨middleChordHeads, middleRadialHeads, middleRadialRows, middleChordWholeGeometric, middleRadialGeometric⟩,
+    ⟨middleChordHeadOriginal, middleRadialHeadsOriginal, fun index => vectorOfFn_apply _ index, rfl, rfl⟩⟩
+
+/-- Retained canonical period source, path endpoints and endpoint prefix folds for the middle-arc word. -/
+private def middleEndpointContext : Turning.Prepared.CanonicalEndpointContext middleWordVertices middleWordFolds :=
+  ⟨⟨middleCanonical, middleCanonicalPeriod, rfl, middleCanonicalHeads, fun entry => vectorOfFn_apply _ entry⟩,
+    ⟨0, Fin.last middlePhysicalIntervals.length, middleChordPath, middleFirstPhase, middleLastPhase,
+      middleFirstPrefix, middleLastPrefix,
+      ⟨middleFirstNonzero, middleLastNonzero, middleFirstPhaseOriginal, middleLastPhaseOriginal⟩⟩,
+    ⟨⟨middleFirstRaw, middleLastRaw, middleCanonicalFolds, middleFirstEndpoint, middleLastEndpoint⟩,
+      ⟨Source.Endpoint.folds_geometric _ _ _ _ _, Source.Endpoint.folds_geometric _ _ _ _ _, rfl, rfl, rfl⟩⟩,
+    ⟨middleFirstPrefixOutput, middleLastPrefixOutput, rfl, rfl,
+      Source.Endpoint.folds_output _ _ _ _ _ (fun entry => vectorOfFn_apply _ entry) rfl,
+      Source.Endpoint.folds_output _ _ _ _ _ (fun entry => vectorOfFn_apply _ entry) rfl,
+      middleCanonicalOutputOriginal⟩⟩
+
 private def middleRetainedLeafMeaning : Equivalence.NamedEquivalent middleLeafOutput.name
     MiddleReverse.forwardReading.name :=
   Turning.Prepared.cover_segment_canonical_ofObservations
-    (count := middleLeaves.length)
-    (curves := middlePairCurves)
-    (intervals := middlePairIntervals)
-    (preparations := middlePairPreparations)
-    (imaginary := middlePairAxes)
-    (partials := (fun index side => (middlePairPartials index) side))
-    (partials_original := middlePairPartialsOriginal)
-    (pivots := (fun index side => (middlePairPivots index) side))
-    (transverses := (fun index side => (middlePairTransverses index) side))
-    (pivotDerivatives := (fun index side => (middlePairPivotDerivatives index) side))
-    (transverseDerivatives := (fun index side => (middlePairTransverseDerivatives index) side))
-    (pivots_original := middlePairPivotsOriginal)
-    (transverses_original := middlePairTransversesOriginal)
-    (pivotDerivatives_original := middlePairPivotDerivativesOriginal)
-    (transverseDerivatives_original := middlePairTransverseDerivativesOriginal)
-    (radii := middlePairRadii)
-    (factors := middlePairFactors)
-    (factors_original := middleSlopeSources.factor_original)
-    (cells := (fun index => middleSourceCells.get index))
-    (sourcePivots_original := middleSourcePivotOriginal)
-    (sourceTransverses_original := middleSourceTransverseOriginal)
-    (firstPoints := middleChordFirst)
-    (lastPoints := middleChordLast)
-    (firstPoints_original := middleChordFirstOriginal)
-    (lastPoints_original := middleChordLastOriginal)
-    (defined := (fun _ time _ => Circle.circle_denominator_ne 1 time))
-    (chords_original := middleChordOriginal)
-    (chordIntervals_original := (fun _ => rfl))
-    (values := (fun index side => (middlePairValues.get index).get side))
-    (floors := (fun index side => (middlePairFloors index) side))
-    (sourceFloors_original := middleSourceFloorOriginal)
-    (chordFloors_original := middleTargetFloorOriginal)
-    (radiusBounds := (fun index => by
-      rewrite [show middlePairRadii index = _ from middleSlopeSources.radius_original index]
-      exact Basic.le_refl _))
-    (programs := middlePairPrograms)
-    (common := middlePairCommon)
-    (sourceHeads := middleLeafHeads)
-    (targetHeads := middleChordHeads)
-    (sourceGeometric := middleSourceGeometries)
-    (targetGeometric := middleChordGeometries)
-    (sourceHeads_original := middleLeafHeadOriginal)
-    (targetHeads_original := middleChordHeadOriginal)
-    (sourceGeometric_original := (fun index => vectorOfFn_apply _ index))
-    (targetGeometric_original := (fun index => vectorOfFn_apply _ index))
-    (raw := (fun _ => middleRaw))
-    (rawOriginal := middlePairRawOriginal)
-    (lower := (fun _ => middleFloor))
-    (upper := (fun _ => middleRealBounds.value + middleImaginaryBounds.value))
-    (numeratorBound := (fun index => ((middleLeafInterval index).finish - (middleLeafInterval index).start) ^ 2 *
-      ((middleRealBounds.value + middleImaginaryBounds.value) *
-        (middleRealDerivativeBounds.value + middleImaginaryDerivativeBounds.value))))
-    (sources := (fun index => middleLeafSources.get index))
-    (sourceProgramsOriginal := (fun _ => rfl))
-    (chords := (fun index => middleChordPreparations.get index))
-    (chordPivots := middleChordPivots)
-    (chordPivotsOriginal := (fun index => vectorOfFn_apply _ index))
-    (chordMinimum := middleChordFloors)
-    (chordCeiling := middleChordCeilings)
-    (chordMinimumOriginal := (fun index => vectorOfFn_apply _ index))
-    (chordCeilingOriginal := (fun index => vectorOfFn_apply _ index))
-    (chordExpressions := middleChordExpressions)
-    (chordExpressionsOriginal := (fun index => vectorOfFn_apply _ index))
-    (chordNumeratorBound := middleChordNumeratorBounds)
-    (chordNumeratorBoundOriginal := (fun index => vectorOfFn_apply _ index))
-    (chordReciprocal := middleChordReciprocals)
-    (chordReciprocalOriginal := (fun index => vectorOfFn_apply _ index))
-    (chordScaled := middleChordScaledNumerators)
-    (chordResidual := middleChordResiduals)
-    (chordScaledOriginal := (fun index => vectorOfFn_apply _ index))
-    (chordResidualOriginal := (fun index => vectorOfFn_apply _ index))
-    (chordBlock := middleChordBlocks)
-    (chordBlockOriginal := (fun index => vectorOfFn_apply _ index))
-    (chordConstructorOriginal := middleChordProgramOriginal)
-    (commonLower := _)
-    (commonUpper := _)
-    (commonBound := _)
-    (commonSources := (fun index => middlePairCircleSources.get index))
-    (commonOriginal := (fun index => vectorOfFn_apply _ index))
-    (Vertex := Fin (middlePhysicalIntervals.length + 1))
-    (point := middleCutPoints)
-    (starts := middleChordStarts)
-    (finishes := middleChordFinishes)
-    (pointFirstOriginal := (fun _ => rfl))
-    (pointLastOriginal := (fun _ => rfl))
-    (radialCurves := middleChords)
-    (radialCurvesOriginal := middleChordOriginal)
-    (radialWhole := middleChordPreparations)
-    (radialScans := middleChordComparisons)
-    (radialPartitions := middleChordPartitions)
-    (radialBanks := middleChordCellBanks)
-    (radialPhysical := middleRadialPhysical)
-    (radialPhysicalOriginal := middleRadialPhysicalRead)
-    (radialPrograms := middleRadialPrograms)
-    (radialProgramsOriginal := middleRadialProgramsRead)
-    (chordPrograms := middleChordPrograms)
-    (chordProgramsOriginal := (fun _ => rfl))
-    (word := middleLeafPositions)
-    (sourceOutput := middleLeafOutput)
-    (chordOutput := middleChordOutput)
-    (radialOutput := middleRadialOutput)
-    (sourceOutputOriginal := middleLeafOutputOriginal)
-    (chordOutputOriginal := middleChordOutputOriginal)
-    (radialOccurrences := middleRadialOccurrences)
-    (radialInventory := rfl)
-    (radialOutputOriginal := middleRadialOutputOriginal)
-    (chordHeads := middleChordHeads)
-    (chordHeadsOriginal := middleChordHeadOriginal)
-    (radialHeads := middleRadialHeads)
-    (radialHeadsOriginal := middleRadialHeadsOriginal)
-    (radialRows := middleRadialRows)
-    (radialRowsOriginal := (fun index => vectorOfFn_apply _ index))
-    (chordGeometric := middleChordWholeGeometric)
-    (radialGeometric := middleRadialGeometric)
-    (chordGeometricOriginal := rfl)
-    (radialGeometricOriginal := rfl)
-    (canonical := middleCanonical)
-    (period := middleCanonicalPeriod)
-    (periodOriginal := rfl)
-    (radialMatrices := middleRadialMatrices)
-    (radialRestricted := middleRadialRestricted)
-    (radialMinimum := middleRadialMinimum)
-    (radialMatricesOriginal := middleRadialMatrixOriginal)
-    (radialRestrictedOriginal := middleRadialRestrictedOriginal)
-    (radialMinimumOriginal := middleRadialMinimumOriginal)
-    (radialProjected := middleRadialProjected)
-    (firstVertex := 0)
-    (lastVertex := Fin.last middlePhysicalIntervals.length)
-    (path := middleChordPath)
-    (firstPhase := middleFirstPhase)
-    (lastPhase := middleLastPhase)
-    (initial := middleFirstPrefix)
-    (terminal := middleLastPrefix)
-    (firstNonzero := middleFirstNonzero)
-    (lastNonzero := middleLastNonzero)
-    (firstOriginal := middleFirstPhaseOriginal)
-    (lastOriginal := middleLastPhaseOriginal)
-    (firstRaw := middleFirstRaw)
-    (lastRaw := middleLastRaw)
-    (periodFold := middleCanonicalFolds)
-    (firstFold := middleFirstEndpoint)
-    (lastFold := middleLastEndpoint)
-    (firstRawOriginal := (Source.Endpoint.folds_geometric _ _ _ _ _))
-    (lastRawOriginal := (Source.Endpoint.folds_geometric _ _ _ _ _))
-    (periodGeometricOriginal := rfl)
-    (firstFoldOriginal := rfl)
-    (lastFoldOriginal := rfl)
-    (quarterHeads := middleCanonicalHeads)
-    (quarterHeadsOriginal := (fun entry => vectorOfFn_apply _ entry))
-    (firstHead := middleFirstPrefixOutput)
-    (lastHead := middleLastPrefixOutput)
-    (firstHeadOriginal := rfl)
-    (lastHeadOriginal := rfl)
-    (firstRawOutput := (Source.Endpoint.folds_output _ _ _ _ _ (fun entry => vectorOfFn_apply _ entry) rfl))
-    (lastRawOutput := (Source.Endpoint.folds_output _ _ _ _ _ (fun entry => vectorOfFn_apply _ entry) rfl))
-    (periodOutputOriginal := middleCanonicalOutputOriginal)
-    (sourceComparison := middleLeafChordComparison.val)
-    (sourceComparisonOriginal := rfl)
-    (radialComparison := middleChordRadialComparison.val)
-    (radialComparisonOriginal := rfl)
-    (canonicalComparison := middleCanonicalMeaning)
-    (_canonicalComparisonOriginal := rfl)
-    (root := middlePrepared)
-    (rootScan := middleScan)
-    (entries := middleComparedEntries)
+    middleWordEntries middleWordReadbacks middleWordSources middleWordVertices middleRadialBank
+    middleWordFolds middleRadialProjections middleWordHeads middleEndpointContext
+    ⟨middleLeafChordComparison.val, middleChordRadialComparison.val, rfl, middleCanonicalMeaning, rfl⟩
+    middleWordGeometrics rfl
+    (root := middlePrepared) (rootScan := middleScan) (entries := middleComparedEntries)
     (entriesOriginal := middleComparedEntriesOriginal)
-    (scanStarts := (fun index => (middleLeafInterval index).start))
-    (scanStops := (fun index => (middleLeafInterval index).finish))
-    (sourceScanPreparations := middleLeafPreparations)
-    (sourceScanEdges := middleComparedEdge)
+    (scanStarts := fun index => (middleLeafInterval index).start)
+    (scanStops := fun index => (middleLeafInterval index).finish)
+    (sourceScanPreparations := middleLeafPreparations) (sourceScanEdges := middleComparedEdge)
     (sourceScans := middleSourceComparisons)
-    (sourceScansOriginal := (fun index => DependentVector.ofFn_get _ index))
+    (sourceScansOriginal := fun index => DependentVector.ofFn_get _ index)
     (sourceScanCells := middleComparisonCells)
-    (sourceScanDefined := (fun _ time _ => Circle.circle_denominator_ne 1 time))
-    (sourceScanFirst := (fun index => (middleChordFirstOriginal index).trans
+    (sourceScanDefined := fun _ time _ => Circle.circle_denominator_ne 1 time)
+    (sourceScanFirst := fun index => (middleChordFirstOriginal index).trans
       (congrArg (fun time => (Circle.circle 1).point time)
-        (congrArg Rat.Interval.Bounds.lower (middleSourceComparisonInterval index)).symm)))
-    (sourceScanLast := (fun index => (middleChordLastOriginal index).trans
+        (congrArg Rat.Interval.Bounds.lower (middleSourceComparisonInterval index)).symm))
+    (sourceScanLast := fun index => (middleChordLastOriginal index).trans
       (congrArg (fun time => (Circle.circle 1).point time)
-        (congrArg Rat.Interval.Bounds.upper (middleSourceComparisonInterval index)).symm)))
-    (wordOriginal := rfl)
-    (scanReading := MiddleReverse.forwardReading) (scanReadingOriginal := rfl)
+        (congrArg Rat.Interval.Bounds.upper (middleSourceComparisonInterval index)).symm))
+    (wordOriginal := rfl) (scanReading := MiddleReverse.forwardReading) (scanReadingOriginal := rfl)
 
 /-- The same saved whole-cover controller joins its canonical leaf controller without repeating either stage.
 
@@ -2570,183 +2358,25 @@ actual anchored angular head inherits this whole-source reading.
 private def middleRetainedWholeMeaning : Equivalence.NamedEquivalent middleWholeOutput.name
     MiddleReverse.forwardReading.name :=
   Turning.Prepared.cover_whole_canonical_ofWholeObservations
-    (count := middleLeaves.length)
-    (curves := middlePairCurves)
-    (intervals := middlePairIntervals)
-    (preparations := middlePairPreparations)
-    (imaginary := middlePairAxes)
-    (partials := (fun index side => (middlePairPartials index) side))
-    (partials_original := middlePairPartialsOriginal)
-    (pivots := (fun index side => (middlePairPivots index) side))
-    (transverses := (fun index side => (middlePairTransverses index) side))
-    (pivotDerivatives := (fun index side => (middlePairPivotDerivatives index) side))
-    (transverseDerivatives := (fun index side => (middlePairTransverseDerivatives index) side))
-    (pivots_original := middlePairPivotsOriginal)
-    (transverses_original := middlePairTransversesOriginal)
-    (pivotDerivatives_original := middlePairPivotDerivativesOriginal)
-    (transverseDerivatives_original := middlePairTransverseDerivativesOriginal)
-    (radii := middlePairRadii)
-    (factors := middlePairFactors)
-    (factors_original := middleSlopeSources.factor_original)
-    (cells := (fun index => middleSourceCells.get index))
-    (sourcePivots_original := middleSourcePivotOriginal)
-    (sourceTransverses_original := middleSourceTransverseOriginal)
-    (firstPoints := middleChordFirst)
-    (lastPoints := middleChordLast)
-    (firstPoints_original := middleChordFirstOriginal)
-    (lastPoints_original := middleChordLastOriginal)
-    (defined := (fun _ time _ => Circle.circle_denominator_ne 1 time))
-    (chords_original := middleChordOriginal)
-    (chordIntervals_original := (fun _ => rfl))
-    (values := (fun index side => (middlePairValues.get index).get side))
-    (floors := (fun index side => (middlePairFloors index) side))
-    (sourceFloors_original := middleSourceFloorOriginal)
-    (chordFloors_original := middleTargetFloorOriginal)
-    (radiusBounds := (fun index => by
-      rewrite [show middlePairRadii index = _ from middleSlopeSources.radius_original index]
-      exact Basic.le_refl _))
-    (programs := middlePairPrograms)
-    (common := middlePairCommon)
-    (sourceHeads := middleLeafHeads)
-    (targetHeads := middleChordHeads)
-    (sourceHeads_original := middleLeafHeadOriginal)
-    (targetHeads_original := middleChordHeadOriginal)
-    (raw := (fun _ => middleRaw))
-    (rawOriginal := middlePairRawOriginal)
-    (lower := (fun _ => middleFloor))
-    (upper := (fun _ => middleRealBounds.value + middleImaginaryBounds.value))
-    (numeratorBound := (fun index => ((middleLeafInterval index).finish - (middleLeafInterval index).start) ^ 2 *
-      ((middleRealBounds.value + middleImaginaryBounds.value) *
-        (middleRealDerivativeBounds.value + middleImaginaryDerivativeBounds.value))))
-    (sources := (fun index => middleLeafSources.get index))
-    (sourceProgramsOriginal := (fun _ => rfl))
-    (chords := (fun index => middleChordPreparations.get index))
-    (chordPivots := middleChordPivots)
-    (chordPivotsOriginal := (fun index => vectorOfFn_apply _ index))
-    (chordMinimum := middleChordFloors)
-    (chordCeiling := middleChordCeilings)
-    (chordMinimumOriginal := (fun index => vectorOfFn_apply _ index))
-    (chordCeilingOriginal := (fun index => vectorOfFn_apply _ index))
-    (chordExpressions := middleChordExpressions)
-    (chordExpressionsOriginal := (fun index => vectorOfFn_apply _ index))
-    (chordNumeratorBound := middleChordNumeratorBounds)
-    (chordNumeratorBoundOriginal := (fun index => vectorOfFn_apply _ index))
-    (chordReciprocal := middleChordReciprocals)
-    (chordReciprocalOriginal := (fun index => vectorOfFn_apply _ index))
-    (chordScaled := middleChordScaledNumerators)
-    (chordResidual := middleChordResiduals)
-    (chordScaledOriginal := (fun index => vectorOfFn_apply _ index))
-    (chordResidualOriginal := (fun index => vectorOfFn_apply _ index))
-    (chordBlock := middleChordBlocks)
-    (chordBlockOriginal := (fun index => vectorOfFn_apply _ index))
-    (chordConstructorOriginal := middleChordProgramOriginal)
-    (commonLower := _)
-    (commonUpper := _)
-    (commonBound := _)
-    (commonSources := (fun index => middlePairCircleSources.get index))
-    (commonOriginal := (fun index => vectorOfFn_apply _ index))
-    (Vertex := Fin (middlePhysicalIntervals.length + 1))
-    (point := middleCutPoints)
-    (starts := middleChordStarts)
-    (finishes := middleChordFinishes)
-    (pointFirstOriginal := (fun _ => rfl))
-    (pointLastOriginal := (fun _ => rfl))
-    (radialCurves := middleChords)
-    (radialCurvesOriginal := middleChordOriginal)
-    (radialWhole := middleChordPreparations)
-    (radialScans := middleChordComparisons)
-    (radialPartitions := middleChordPartitions)
-    (radialBanks := middleChordCellBanks)
-    (radialPhysical := middleRadialPhysical)
-    (radialPhysicalOriginal := middleRadialPhysicalRead)
-    (radialPrograms := middleRadialPrograms)
-    (radialProgramsOriginal := middleRadialProgramsRead)
-    (chordPrograms := middleChordPrograms)
-    (chordProgramsOriginal := (fun _ => rfl))
-    (word := middleLeafPositions)
-    (sourceOutput := middleLeafOutput)
-    (chordOutput := middleChordOutput)
-    (radialOutput := middleRadialOutput)
-    (sourceOutputOriginal := middleLeafOutputOriginal)
-    (chordOutputOriginal := middleChordOutputOriginal)
-    (radialOccurrences := middleRadialOccurrences)
-    (radialInventory := rfl)
-    (radialOutputOriginal := middleRadialOutputOriginal)
-    (chordHeads := middleChordHeads)
-    (chordHeadsOriginal := middleChordHeadOriginal)
-    (radialHeads := middleRadialHeads)
-    (radialHeadsOriginal := middleRadialHeadsOriginal)
-    (radialRows := middleRadialRows)
-    (radialRowsOriginal := (fun index => vectorOfFn_apply _ index))
-    (chordGeometric := middleChordWholeGeometric)
-    (radialGeometric := middleRadialGeometric)
-    (chordGeometricOriginal := rfl)
-    (radialGeometricOriginal := rfl)
-    (canonical := middleCanonical)
-    (period := middleCanonicalPeriod)
-    (periodOriginal := rfl)
-    (radialMatrices := middleRadialMatrices)
-    (radialRestricted := middleRadialRestricted)
-    (radialMinimum := middleRadialMinimum)
-    (radialMatricesOriginal := middleRadialMatrixOriginal)
-    (radialRestrictedOriginal := middleRadialRestrictedOriginal)
-    (radialMinimumOriginal := middleRadialMinimumOriginal)
-    (radialProjected := middleRadialProjected)
-    (firstVertex := 0)
-    (lastVertex := Fin.last middlePhysicalIntervals.length)
-    (path := middleChordPath)
-    (firstPhase := middleFirstPhase)
-    (lastPhase := middleLastPhase)
-    (initial := middleFirstPrefix)
-    (terminal := middleLastPrefix)
-    (firstNonzero := middleFirstNonzero)
-    (lastNonzero := middleLastNonzero)
-    (firstOriginal := middleFirstPhaseOriginal)
-    (lastOriginal := middleLastPhaseOriginal)
-    (firstRaw := middleFirstRaw)
-    (lastRaw := middleLastRaw)
-    (periodFold := middleCanonicalFolds)
-    (firstFold := middleFirstEndpoint)
-    (lastFold := middleLastEndpoint)
-    (firstRawOriginal := (Source.Endpoint.folds_geometric _ _ _ _ _))
-    (lastRawOriginal := (Source.Endpoint.folds_geometric _ _ _ _ _))
-    (periodGeometricOriginal := rfl)
-    (firstFoldOriginal := rfl)
-    (lastFoldOriginal := rfl)
-    (quarterHeads := middleCanonicalHeads)
-    (quarterHeadsOriginal := (fun entry => vectorOfFn_apply _ entry))
-    (firstHead := middleFirstPrefixOutput)
-    (lastHead := middleLastPrefixOutput)
-    (firstHeadOriginal := rfl)
-    (lastHeadOriginal := rfl)
-    (firstRawOutput := (Source.Endpoint.folds_output _ _ _ _ _ (fun entry => vectorOfFn_apply _ entry) rfl))
-    (lastRawOutput := (Source.Endpoint.folds_output _ _ _ _ _ (fun entry => vectorOfFn_apply _ entry) rfl))
-    (periodOutputOriginal := middleCanonicalOutputOriginal)
-    (sourceComparison := middleLeafChordWholeComparison.val)
-    (radialComparison := middleChordRadialComparison.val)
-    (radialComparisonOriginal := rfl)
-    (canonicalComparison := middleCanonicalMeaning)
-    (_canonicalComparisonOriginal := rfl)
-    (root := middlePrepared)
-    (rootScan := middleScan)
-    (entries := middleComparedEntries)
+    middleWordEntries middleWordReadbacks middleWordSources middleWordVertices middleRadialBank
+    middleWordFolds middleRadialProjections middleWordHeads middleEndpointContext
+    ⟨middleLeafChordWholeComparison.val, middleChordRadialComparison.val, rfl, middleCanonicalMeaning, rfl⟩
+    (root := middlePrepared) (rootScan := middleScan) (entries := middleComparedEntries)
     (entriesOriginal := middleComparedEntriesOriginal)
-    (scanStarts := (fun index => (middleLeafInterval index).start))
-    (scanStops := (fun index => (middleLeafInterval index).finish))
-    (sourceScanPreparations := middleLeafPreparations)
-    (sourceScanEdges := middleComparedEdge)
+    (scanStarts := fun index => (middleLeafInterval index).start)
+    (scanStops := fun index => (middleLeafInterval index).finish)
+    (sourceScanPreparations := middleLeafPreparations) (sourceScanEdges := middleComparedEdge)
     (sourceScans := middleSourceComparisons)
-    (sourceScansOriginal := (fun index => DependentVector.ofFn_get _ index))
+    (sourceScansOriginal := fun index => DependentVector.ofFn_get _ index)
     (sourceScanCells := middleComparisonCells)
-    (sourceScanDefined := (fun _ time _ => Circle.circle_denominator_ne 1 time))
-    (sourceScanFirst := (fun index => (middleChordFirstOriginal index).trans
+    (sourceScanDefined := fun _ time _ => Circle.circle_denominator_ne 1 time)
+    (sourceScanFirst := fun index => (middleChordFirstOriginal index).trans
       (congrArg (fun time => (Circle.circle 1).point time)
-        (congrArg Rat.Interval.Bounds.lower (middleSourceComparisonInterval index)).symm)))
-    (sourceScanLast := (fun index => (middleChordLastOriginal index).trans
+        (congrArg Rat.Interval.Bounds.lower (middleSourceComparisonInterval index)).symm))
+    (sourceScanLast := fun index => (middleChordLastOriginal index).trans
       (congrArg (fun time => (Circle.circle 1).point time)
-        (congrArg Rat.Interval.Bounds.upper (middleSourceComparisonInterval index)).symm)))
-    (wordOriginal := rfl)
-    (scanReading := MiddleReverse.forwardReading) (scanReadingOriginal := rfl)
+        (congrArg Rat.Interval.Bounds.upper (middleSourceComparisonInterval index)).symm))
+    (wordOriginal := rfl) (scanReading := MiddleReverse.forwardReading) (scanReadingOriginal := rfl)
 
     (wholeProper := (by decide))
     (wholeLeaves := middleLeaves) (wholeLeavesOriginal := rfl)
@@ -2829,40 +2459,54 @@ private theorem chain (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1
   (Cell.Oriented.angularCoefficient_logarithmic prepared middleOriented time lower upper).symm.trans
     (middleKernelChain time lower upper)
 
+set_option genInjectivity false in
 /-- One genuine kernel model, original singleton cell and primitive are shared at this requested stage. -/
-private def ReferenceStage (stage : Nat) : Type :=
-  Σ model : { actual : PathModel // actual = Circle.Source.program.model stage },
-    Σ cell : { actual : CellModel // model.val.cells = [actual] },
-      { actual : DensePrimitive (Primitive.displacedPolynomial cell.val) Primitive.unitBox //
-        actual = DensePrimitive.ofPolynomial (Primitive.displacedPolynomial cell.val) Primitive.unitBox }
+private structure ReferenceStage (stage : Nat) : Type where
+  /-- The retained source path model at the requested stage. -/
+  model : PathModel
+  /-- Identification with the canonical circle source program model. -/
+  model_eq : model = Circle.Source.program.model stage
+  /-- The singleton cell extracted from the retained model. -/
+  cell : CellModel
+  /-- Proof that the retained model consists solely of this singleton cell. -/
+  cells_eq : model.cells = [cell]
+  /-- The dense primitive built from the displaced singleton cell polynomial. -/
+  primitive : DensePrimitive (Primitive.displacedPolynomial cell) Primitive.unitBox
+  /-- Identification with the canonical dense primitive constructor. -/
+  primitive_eq : primitive = DensePrimitive.ofPolynomial (Primitive.displacedPolynomial cell) Primitive.unitBox
 
 /-- Materialize the missing reference model/cell/primitive once, retaining the original source occurrences. -/
 private def referenceStage (stage : Nat) : ReferenceStage stage :=
   let model := Circle.Source.program.model stage
   let cell := Circle.Source.admitted.cellOfModel stage model rfl
   let primitive := DensePrimitive.ofPolynomial (Primitive.displacedPolynomial cell) Primitive.unitBox
-  ⟨⟨model, rfl⟩, ⟨cell, Circle.Source.admitted.cellOfModel_original stage model rfl⟩, ⟨primitive, rfl⟩⟩
+  { model := model
+    model_eq := rfl
+    cell := cell
+    cells_eq := Circle.Source.admitted.cellOfModel_original stage model rfl
+    primitive := primitive
+    primitive_eq := rfl }
 
 /-- The retained kernel cell has its original model provenance, without requesting another model. -/
 private theorem original (stage : Nat) (cache : ReferenceStage stage) :
-    (Circle.Source.program.model stage).cells = [cache.2.1.val] :=
-  (congrArg PathModel.cells cache.1.property.symm).trans cache.2.1.property
+    (Circle.Source.program.model stage).cells = [cache.cell] :=
+  (congrArg PathModel.cells cache.model_eq.symm).trans cache.cells_eq
 
 /-- The actual original kernel admission pays precisely the already-retained singleton cell. -/
 private theorem paid (stage : Nat) (cache : ReferenceStage stage) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
-    Gaussian.Norm.Basic.normSq (cache.2.1.val.displacement *
-      Evaluation.eval cache.2.1.val.polynomial (Gaussian.Cast.Path.ofCoordinate time) -
-        kernelCoefficient time) ≤ cache.2.1.val.weightedAllowance := by
-  have actual := Circle.Source.admitted.cellOfModel_paid stage cache.1.val cache.1.property time lower upper
-  rewrite [Circle.Source.admitted.cellOfModel_eq stage cache.1.val cache.1.property cache.2.1.val cache.2.1.property]
+    Gaussian.Norm.Basic.normSq (cache.cell.displacement *
+      Evaluation.eval cache.cell.polynomial (Gaussian.Cast.Path.ofCoordinate time) -
+        kernelCoefficient time) ≤ cache.cell.weightedAllowance := by
+  have actual := Circle.Source.admitted.cellOfModel_paid stage cache.model cache.model_eq time lower upper
+  rewrite [Circle.Source.admitted.cellOfModel_eq stage cache.model cache.model_eq cache.cell cache.cells_eq]
     at actual
   exact actual
 
 /-- The genuine nonzero original middle source reads one retained kernel primitive directly, with no angular target. -/
 private theorem sample_le (stage : Nat) (cache : ReferenceStage stage) :
-    Gaussian.Norm.Basic.normSq (cache.2.2.val.value.eval (⟨2 / 3, 0⟩ : Canonical) -
-      cache.2.2.val.value.eval (⟨1 / 3, 0⟩ : Canonical) -
+    Gaussian.Norm.Basic.normSq (cache.primitive.value.eval (⟨2 / 3, 0⟩ : Canonical) -
+      cache.primitive.value.eval (⟨1 / 3, 0⟩ : Canonical) -
         (⟨(middleEdge.program.model stage).integralSample.im, 0⟩ : Canonical)) ≤
       quarterRadius (4 * (64 * Circle.Source.program.errorScale + middleEdge.program.errorScale)) stage := by
   have actual := source_admitted.imaginary_reparameterization_cell_sample_le
@@ -2878,19 +2522,19 @@ private theorem sample_le (stage : Nat) (cache : ReferenceStage stage) :
       (by decide) (by decide) (by decide) (by decide) xLower xUpper yLower yUpper)
     (fun _ _ xLower xUpper yLower yUpper => Circle.Parameter.window_remainder
       (by decide) (by decide) (by decide) (by decide) xLower xUpper yLower yUpper)
-    chain stage cache.2.1.val (original stage cache) (paid stage cache)
+    chain stage cache.cell (original stage cache) (paid stage cache)
   dsimp only at actual
   have primitiveOriginal := congrArg
-    (fun primitive : DensePrimitive (Primitive.displacedPolynomial cache.2.1.val) Primitive.unitBox => primitive.value)
-    cache.2.2.property
+    (fun primitive : DensePrimitive (Primitive.displacedPolynomial cache.cell) Primitive.unitBox => primitive.value)
+    cache.primitive_eq
   rewrite [← primitiveOriginal, Circle.Parameter.window_zero, Circle.Parameter.window_one,
     show ((1 / 3 : Rational) + 3 / 11) / (1 - (1 / 3) * (3 / 11)) = 2 / 3 by decide] at actual
   exact actual
 
 /-- The actual stage builder consumes the same original nonzero source sample and retained kernel program. -/
 example (stage : Nat) :
-    Gaussian.Norm.Basic.normSq ((referenceStage stage).2.2.val.value.eval (⟨2 / 3, 0⟩ : Canonical) -
-      (referenceStage stage).2.2.val.value.eval (⟨1 / 3, 0⟩ : Canonical) -
+    Gaussian.Norm.Basic.normSq ((referenceStage stage).primitive.value.eval (⟨2 / 3, 0⟩ : Canonical) -
+      (referenceStage stage).primitive.value.eval (⟨1 / 3, 0⟩ : Canonical) -
         (⟨(middleEdge.program.model stage).integralSample.im, 0⟩ : Canonical)) ≤
       quarterRadius (4 * (64 * Circle.Source.program.errorScale + middleEdge.program.errorScale)) stage :=
   sample_le stage (referenceStage stage)

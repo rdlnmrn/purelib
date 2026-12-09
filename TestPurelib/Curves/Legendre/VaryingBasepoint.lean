@@ -31,11 +31,11 @@ example (sheet : Fin 2) (index : Nat) :
 
 example (sheet : Fin 2) :
     (Rotated.representatives (schedule sheet) 0).base.original =
-      ((schedule sheet).banks 0).lowerLeft.original := Rotated.representatives_initial_base (schedule sheet)
+      ((schedule sheet).banks 0).lowerLeft.found.original := Rotated.representatives_initial_base (schedule sheet)
 
 example (sheet : Fin 2) (index : Nat) :
     (Rotated.representatives (schedule sheet) (index + 1)).base.original =
-      ((schedule sheet).banks (index + 1)).lowerRight.original :=
+      ((schedule sheet).banks (index + 1)).lowerRight.found.original :=
   Rotated.representatives_later_base (schedule sheet) index
 
 example (sheet : Fin 2) (index : Nat) :

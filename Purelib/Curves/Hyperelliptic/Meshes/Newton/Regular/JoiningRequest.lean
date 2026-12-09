@@ -63,6 +63,8 @@ public section
 /-! A positive error request for the regular Newton-to-cap joining comparison. -/
 namespace Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.JoiningRequest
 
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.PolarizedExterior (PolarizedExteriorRequest)
+
 open Purelib.Curves
 open Purelib.Data
 open Purelib.Data.Rat
@@ -105,6 +107,35 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
       regular domains (Periods.PeriodMatrix.standardDifferential secondIndex)) error floor
 
 set_option genInjectivity false in
+/-- Factor readback, cap-budget and common-stage laws for `RegularJoiningRequest`. -/
+structure RegularJoiningRequestLaws (regular : Charts.Reciprocal.Disk.RegularBounds.Data cap)
+    (first : Face.MagnitudeBank.FaceMagnitudeBank domains
+      (Periods.PeriodMatrix.standardDifferential firstIndex))
+    (second : Face.MagnitudeBank.FaceMagnitudeBank domains
+      (Periods.PeriodMatrix.standardDifferential secondIndex))
+    (error : Fraction.Rational) (floor : Nat)
+    (factor capTarget : Fraction.Rational)
+    (lap : Exterior.LapRequest.ExteriorLapRequest first second (error / 8))
+    (caps : JoiningCapRequest regular domains firstIndex secondIndex capTarget floor)
+    (index : Nat) : Prop where
+  /-- The cached factor is the maximum of the original two magnitude-bank factor bounds. -/
+  factor_eq : factor = max
+    (PolarizedExteriorRequest.factorBound (paired :=
+    paired) grid.shrunk.included first)
+    (PolarizedExteriorRequest.factorBound (paired :=
+      paired) grid.shrunk.included second)
+  /-- The cached exterior factor is nonnegative. -/
+  factor_nonnegative : 0 ≤ factor
+  /-- The retained cap target is strictly positive. -/
+  cap_positive : 0 < capTarget
+  /-- The retained cap target is at most one. -/
+  cap_small : capTarget ≤ 1
+  /-- The factor-weighted cap target is paid by one eighth of the total error. -/
+  cap_paid : (16 * factor + 5) * capTarget ≤ error / 8
+  /-- The common stage is the maximum of the caller floor, both magnitude banks and both retained requests. -/
+  index_eq : index = max floor (max first.index (max second.index (max lap.index caps.index)))
+
+set_option genInjectivity false in
 /-- A paid regular Newton-to-cap joining request on the original two magnitude banks.
 
 Its retained factor, lap request, automatic cap request and common stage pay the complete requested joining error. -/
@@ -113,26 +144,18 @@ structure RegularJoiningRequest (regular : Charts.Reciprocal.Disk.RegularBounds.
       (Periods.PeriodMatrix.standardDifferential firstIndex))
     (second : Face.MagnitudeBank.FaceMagnitudeBank domains
       (Periods.PeriodMatrix.standardDifferential secondIndex)) (error : Fraction.Rational) (floor : Nat) where
-  /-- The cached common polarized exterior factor bound. -/ factor : Fraction.Rational
-  /-- The cached factor is the maximum of the original two magnitude-bank factor bounds. -/ factor_eq : factor = max
-    (Inclusion.PolarizedExterior.PolarizedExteriorRequest.factorBound (paired :=
-    paired) grid.shrunk.included first)
-    (Inclusion.PolarizedExterior.PolarizedExteriorRequest.factorBound (paired :=
-      paired) grid.shrunk.included second)
-  /-- The cached exterior factor is nonnegative. -/ factor_nonnegative : 0 ≤ factor
-  /-- The retained positive cap-comparison target. -/ capTarget : Fraction.Rational
-  /-- The retained cap target is strictly positive. -/ cap_positive : 0 < capTarget
-  /-- The retained cap target is at most one. -/ cap_small : capTarget ≤ 1
-  /-- The factor-weighted cap target is paid by one eighth of the total error. -/ cap_paid : (16 * factor + 5) *
-    capTarget ≤ error / 8
-  /-- The retained exterior lap request at one eighth of the total error. -/ lap :
-    Exterior.LapRequest.ExteriorLapRequest first second (error / 8)
-  /-- The paired cap request on the same automatic preparations and retained cap target. -/ caps :
-    JoiningCapRequest regular domains firstIndex secondIndex
-    capTarget floor
-  /-- The cached common evaluation stage. -/ index : Nat
-  /-- The common stage is the maximum of the caller floor, both magnitude banks and both retained requests. -/ index_eq
-    : index = max floor (max first.index (max second.index (max lap.index caps.index)))
+  /-- The cached common polarized exterior factor bound. -/
+  factor : Fraction.Rational
+  /-- The retained positive cap-comparison target. -/
+  capTarget : Fraction.Rational
+  /-- The retained exterior lap request at one eighth of the total error. -/
+  lap : Exterior.LapRequest.ExteriorLapRequest first second (error / 8)
+  /-- The paired cap request on the same automatic preparations and retained cap target. -/
+  caps : JoiningCapRequest regular domains firstIndex secondIndex capTarget floor
+  /-- The cached common evaluation stage. -/
+  index : Nat
+  /-- Factor readback, cap-budget and common-stage laws for this joining request. -/
+  laws : RegularJoiningRequestLaws (paired := paired) regular first second error floor factor capTarget lap caps index
 
 constructive_injectivity RegularJoiningRequest
 
@@ -186,12 +209,12 @@ The stored index includes both magnitude banks, both requests and the caller flo
       RegularJoiningRequest (paired := paired) regular first second
       error floor := by
   let factor : Rational := max
-    (Inclusion.PolarizedExterior.PolarizedExteriorRequest.factorBound (paired :=
+    (PolarizedExteriorRequest.factorBound (paired :=
     paired) grid.shrunk.included first)
-    (Inclusion.PolarizedExterior.PolarizedExteriorRequest.factorBound (paired :=
+    (PolarizedExteriorRequest.factorBound (paired :=
       paired) grid.shrunk.included second)
   have nonnegative : 0 ≤ factor :=
-    (Inclusion.PolarizedExterior.PolarizedExteriorRequest.factorBound_nonnegative
+    (PolarizedExteriorRequest.factorBound_nonnegative
     (paired := paired)
     grid.shrunk.included first).trans (Basic.le_max_left _ _)
   have partPositive : 0 < error / 8 := Field.div_pos_direct positive (by decide)
@@ -207,11 +230,39 @@ The stored index includes both magnitude banks, both requests and the caller flo
     capTarget floor :=
     cast (congrArg₂ (fun first last => Exterior.PairedCapRequest
       first last capTarget floor) first_eq last_eq) acquired
-  exact ⟨factor, rfl, nonnegative, capTarget, budget.1, budget.2.1, budget.2.2, lap, caps,
-    max floor (max first.index (max second.index (max lap.index caps.index))), rfl⟩
+  exact ⟨factor, capTarget, lap, caps,
+    max floor (max first.index (max second.index (max lap.index caps.index))),
+    ⟨rfl, nonnegative, budget.1, budget.2.1, budget.2.2, rfl⟩⟩
 
 variable (request : RegularJoiningRequest (paired := paired)
   regular first second error floor)
+
+/-- The cached factor is the maximum of the original two magnitude-bank factor bounds. -/
+theorem factor_eq : request.factor = max
+    (PolarizedExteriorRequest.factorBound (paired := paired) grid.shrunk.included first)
+    (PolarizedExteriorRequest.factorBound (paired := paired) grid.shrunk.included second) :=
+  request.laws.factor_eq
+
+/-- The cached exterior factor is nonnegative. -/
+theorem factor_nonnegative : 0 ≤ request.factor :=
+  request.laws.factor_nonnegative
+
+/-- The retained cap target is strictly positive. -/
+theorem cap_positive : 0 < request.capTarget :=
+  request.laws.cap_positive
+
+/-- The retained cap target is at most one. -/
+theorem cap_small : request.capTarget ≤ 1 :=
+  request.laws.cap_small
+
+/-- The factor-weighted cap target is paid by one eighth of the total error. -/
+theorem cap_paid : (16 * request.factor + 5) * request.capTarget ≤ error / 8 :=
+  request.laws.cap_paid
+
+/-- The common stage is the maximum of the caller floor, both magnitude banks and both retained requests. -/
+theorem index_eq :
+    request.index = max floor (max first.index (max second.index (max request.lap.index request.caps.index))) :=
+  request.laws.index_eq
 
 /-- The common request stage dominates the supplied minimum floor. -/
 theorem floor_le : floor ≤ request.index := by rw [request.index_eq]; exact Nat.Order.le_max_left _ _

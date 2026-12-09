@@ -18,36 +18,17 @@ import Purelib.RootIsolation.Owner.Local.Basic
 import Purelib.RootIsolation.Progressive.Chamber.Frame
 import Purelib.RootIsolation.State.WindingOne.Basic
 
+/-! Lifted root vertices along small unit-circle power-family moves. -/
+
+public section
+
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.RootIsolation.Power.Unit.Move.Budget (UnitMoveSmall)
-
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
-
 open Purelib.Data
-
 open Purelib
-
 open Purelib.Geometry.Rational
-
 open Purelib.RootIsolation
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
 
 namespace Purelib.RootIsolation.Progressive.Power.Unit.Lift.Vertices
 
@@ -74,35 +55,11 @@ theorem unitMoveBridgeAnchor_inside_sourceRobustBox
         index).box.contains_anchor
   rw [Frame.robustChamberFrame_owner_box] at inside
   exact inside
-end Purelib.RootIsolation.Progressive.Power.Unit.Lift.Vertices
 
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Lift.Vertices
-
-open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 
 /-- Read the exact source robust owner anchor used as the lifted move's base point. -/
-def unitMoveLiftBase
+@[expose] def unitMoveLiftBase
     {source target : Basic.Canonical}
     (sourceUnit : normSq source = 1) (_targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
@@ -112,31 +69,6 @@ def unitMoveLiftBase
   ((Frame.robustChamberFrame (Norm.Nonzero.nonzero_of_normSq_eq_one sourceUnit)
     sourceUnit degree
     degreeAtLeastTwo).owner index).box.anchor
-end Purelib.RootIsolation.Progressive.Power.Unit.Lift.Vertices
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Lift.Vertices
-
-open Purelib.Data.Gaussian
 
 /-- The lifted move's retained base anchor lies strictly inside its source robust box. -/
 theorem unitMoveLiftBase_inside_sourceRobustBox
@@ -155,35 +87,9 @@ theorem unitMoveLiftBase_inside_sourceRobustBox
     Rebase.Geometry.unitMoveSourceDegreeIndexFromFrame
   rw [Frame.robustChamberFrame_owner_box]
   exact Box.contains_anchor _
-end Purelib.RootIsolation.Progressive.Power.Unit.Lift.Vertices
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Lift.Vertices
-
-open Purelib.Data.Gaussian
-open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 
 /-- List the original bridge anchor, overlap point and target anchor in lifted path order. -/
-def unitMoveLiftVertices
+@[expose] def unitMoveLiftVertices
     {source target : Basic.Canonical}
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
@@ -199,31 +105,6 @@ def unitMoveLiftVertices
       degreeAtLeastTwo
       (Rebase.Geometry.unitMoveTargetDegreeIndexFromSource sourceUnit targetUnit degree
         degreeAtLeastTwo small index)).anchor]
-end Purelib.RootIsolation.Progressive.Power.Unit.Lift.Vertices
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Lift.Vertices
-
-open Purelib.Data.Gaussian
 
 /-- The retained overlap point lies strictly inside the source robust box used by the lifted move. -/
 theorem unitMoveOverlapPoint_inside_sourceRobustBox
@@ -244,62 +125,11 @@ theorem unitMoveOverlapPoint_inside_sourceRobustBox
     degree degreeAtLeastTwo small index
   rw [Frame.robustChamberFrame_owner_box] at inside
   exact inside
-end Purelib.RootIsolation.Progressive.Power.Unit.Lift.Vertices
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Lift.Vertices
-
-open Purelib.Data.Gaussian
-open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 
 /-- List the three retained target-parameter vertices paired with the lifted move edges. -/
-def unitMoveParameterVertices (target :
+@[expose] def unitMoveParameterVertices (target :
   Basic.Canonical) : List Gaussian :=
   [target, target, target]
-end Purelib.RootIsolation.Progressive.Power.Unit.Lift.Vertices
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Lift.Vertices
-
-open Purelib.Data.Gaussian
 
 /-- The retained target anchor lies strictly inside its assigned target robust box. -/
 theorem unitMoveTargetAnchor_inside_targetRobustBox
@@ -319,6 +149,7 @@ theorem unitMoveTargetAnchor_inside_targetRobustBox
         (Rebase.Geometry.unitMoveTargetDegreeIndexFromSource sourceUnit targetUnit degree
           degreeAtLeastTwo small index)).anchor :=
   Box.contains_anchor _
+
 end Purelib.RootIsolation.Progressive.Power.Unit.Lift.Vertices
 
 end

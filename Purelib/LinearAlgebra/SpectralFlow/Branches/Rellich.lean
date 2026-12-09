@@ -45,33 +45,17 @@ open Purelib.LinearAlgebra.SpectralFlow.Crossings
 /-! ## 1. Isolated collision cluster with certified collar clearances -/
 
 set_option genInjectivity false in
-/-- An isolated eigenvalue collision cluster `(lamLo, lamHi)` around `lam` on `[tLeft, tRight]`
-whose upper and lower collar thresholds carry `IntervalClearance`, guaranteeing constant cluster
-multiplicity `m ≥ 1` throughout `[tLeft, tRight]`. -/
-structure CollisionCluster {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
-    (tLeft tColl tRight : Rational) : Type where
+/-- Parameter ordering, collar-level ordering and cluster-multiplicity laws for a collision cluster. -/
+structure CollisionClusterLaws {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
+    (tLeft tColl tRight lamLo lam lamHi : Rational) (clusterMult : Nat) : Prop where
   /-- Left parameter precedes collision parameter. -/
   left_le_coll : tLeft ≤ tColl
   /-- Collision parameter precedes right parameter. -/
   coll_le_right : tColl ≤ tRight
-  /-- Lower collar threshold `λ_* - δ_1`. -/
-  lamLo : Rational
-  /-- Collision eigenvalue level `λ_*`. -/
-  lam : Rational
-  /-- Upper collar threshold `λ_* + δ_2`. -/
-  lamHi : Rational
   /-- Strict ordering `lamLo < lam`. -/
   lo_lt_lam : lamLo < lam
   /-- Strict ordering `lam < lamHi`. -/
   lam_lt_hi : lam < lamHi
-  /-- Certified clearance at the lower collar `H(t) - lamLo I` across `[tLeft, tRight]`. -/
-  lowerClear : IntervalClearance (shiftScalarPiece piece lamLo)
-    (shiftScalarPiece_hermitian hermitian lamLo) tLeft tRight (left_le_coll.trans coll_le_right)
-  /-- Certified clearance at the upper collar `H(t) - lamHi I` across `[tLeft, tRight]`. -/
-  upperClear : IntervalClearance (shiftScalarPiece piece lamHi)
-    (shiftScalarPiece_hermitian hermitian lamHi) tLeft tRight (left_le_coll.trans coll_le_right)
-  /-- Number of eigenvalues in the colliding cluster (positive). -/
-  clusterMult : Nat
   /-- Positivity of `clusterMult`. -/
   clusterMult_pos : 0 < clusterMult
   /-- Exact inertia jump across `(lamLo, lamHi)` at `tLeft` (hence throughout `[tLeft, tRight]`). -/
@@ -79,9 +63,69 @@ structure CollisionCluster {n : Nat} (piece : RawPiece n) (hermitian : Coefficie
     negInertiaAt (piece.eval tLeft) (piece.eval_hermitian hermitian tLeft) lamHi -
       negInertiaAt (piece.eval tLeft) (piece.eval_hermitian hermitian tLeft) lamLo = clusterMult
 
+set_option genInjectivity false in
+/-- An isolated eigenvalue collision cluster `(lamLo, lamHi)` around `lam` on `[tLeft, tRight]`
+whose upper and lower collar thresholds carry `IntervalClearance`, guaranteeing constant cluster
+multiplicity `m ≥ 1` throughout `[tLeft, tRight]`. -/
+structure CollisionCluster {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
+    (tLeft tColl tRight : Rational) : Type where
+  /-- Lower collar threshold `λ_* - δ_1`. -/
+  lamLo : Rational
+  /-- Collision eigenvalue level `λ_*`. -/
+  lam : Rational
+  /-- Upper collar threshold `λ_* + δ_2`. -/
+  lamHi : Rational
+  /-- Number of eigenvalues in the colliding cluster (positive). -/
+  clusterMult : Nat
+  /-- Parameter ordering, collar ordering and cluster-multiplicity laws. -/
+  laws : CollisionClusterLaws piece hermitian tLeft tColl tRight lamLo lam lamHi clusterMult
+  /-- Certified clearance at the lower collar `H(t) - lamLo I` across `[tLeft, tRight]`. -/
+  lowerClear : IntervalClearance (shiftScalarPiece piece lamLo)
+    (shiftScalarPiece_hermitian hermitian lamLo) tLeft tRight (laws.left_le_coll.trans laws.coll_le_right)
+  /-- Certified clearance at the upper collar `H(t) - lamHi I` across `[tLeft, tRight]`. -/
+  upperClear : IntervalClearance (shiftScalarPiece piece lamHi)
+    (shiftScalarPiece_hermitian hermitian lamHi) tLeft tRight (laws.left_le_coll.trans laws.coll_le_right)
+
 constructive_injectivity CollisionCluster
 
 namespace CollisionCluster
+
+/-- Left parameter precedes collision parameter. -/
+theorem left_le_coll {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
+    {tLeft tColl tRight : Rational} (cl : CollisionCluster piece hermitian tLeft tColl tRight) :
+    tLeft ≤ tColl :=
+  cl.laws.left_le_coll
+
+/-- Collision parameter precedes right parameter. -/
+theorem coll_le_right {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
+    {tLeft tColl tRight : Rational} (cl : CollisionCluster piece hermitian tLeft tColl tRight) :
+    tColl ≤ tRight :=
+  cl.laws.coll_le_right
+
+/-- Strict ordering `lamLo < lam`. -/
+theorem lo_lt_lam {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
+    {tLeft tColl tRight : Rational} (cl : CollisionCluster piece hermitian tLeft tColl tRight) :
+    cl.lamLo < cl.lam :=
+  cl.laws.lo_lt_lam
+
+/-- Strict ordering `lam < lamHi`. -/
+theorem lam_lt_hi {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
+    {tLeft tColl tRight : Rational} (cl : CollisionCluster piece hermitian tLeft tColl tRight) :
+    cl.lam < cl.lamHi :=
+  cl.laws.lam_lt_hi
+
+/-- Positivity of `clusterMult`. -/
+theorem clusterMult_pos {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
+    {tLeft tColl tRight : Rational} (cl : CollisionCluster piece hermitian tLeft tColl tRight) :
+    0 < cl.clusterMult :=
+  cl.laws.clusterMult_pos
+
+/-- Exact inertia jump across `(lamLo, lamHi)` at `tLeft` (hence throughout `[tLeft, tRight]`). -/
+theorem clusterMult_eq {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
+    {tLeft tColl tRight : Rational} (cl : CollisionCluster piece hermitian tLeft tColl tRight) :
+    negInertiaAt (piece.eval tLeft) (piece.eval_hermitian hermitian tLeft) cl.lamHi -
+      negInertiaAt (piece.eval tLeft) (piece.eval_hermitian hermitian tLeft) cl.lamLo = cl.clusterMult :=
+  cl.laws.clusterMult_eq
 
 /-- Interval ordering `tLeft ≤ tRight`. -/
 theorem ordered {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
@@ -215,61 +259,94 @@ theorem BandMerged.trans {cLo cHi : Rational} {a b c : EigenvalueCandidate}
       | inr in2 => exact Or.inr ⟨in1.1, in1.2.1, in2.2.2.1, in2.2.2.2⟩
 
 set_option genInjectivity false in
+/-- A strictly positive count of separated cluster sub-windows inside a collision collar. -/
+structure PositiveBandCount : Type where
+  /-- Number of separated cluster sub-windows. -/
+  count : Nat
+  /-- Positivity of `count`. -/
+  pos : 0 < count
+
+constructive_injectivity PositiveBandCount
+
+set_option genInjectivity false in
+/-- Band-count decomposition around an isolated collision collar: outer bands strictly below
+`lamLo` and strictly above `lamHi`, together with positive incoming and outgoing cluster
+sub-window counts inside `[lamLo, lamHi]`. -/
+structure CollisionBandCounts : Type where
+  /-- Number of outer bands strictly below `lamLo`. -/
+  belowOuter : Nat
+  /-- Number of outer bands strictly above `lamHi`. -/
+  aboveOuter : Nat
+  /-- Incoming cluster sub-window count inside `[lamLo, lamHi]` at `tLeft`. -/
+  incoming : PositiveBandCount
+  /-- Outgoing cluster sub-window count inside `[lamLo, lamHi]` at `tRight`. -/
+  outgoing : PositiveBandCount
+
+constructive_injectivity CollisionBandCounts
+
+set_option genInjectivity false in
+/-- Length decompositions, outer-band equalities, and inner-cluster inclusions witnessing that
+`leftPart`, `midPart`, and `rightPart` match around the isolated collision collar `cl` according
+to `counts`. -/
+structure CollisionBandAgreement {n : Nat} (piece : RawPiece n)
+    (hermitian : CoefficientHermitian piece) (tLeft tColl tRight : Rational)
+    (cl : CollisionCluster piece hermitian tLeft tColl tRight)
+    (leftPart : SpectralPartition (piece.eval tLeft) (piece.eval_hermitian hermitian tLeft))
+    (midPart : SpectralPartition (piece.eval tColl) (piece.eval_hermitian hermitian tColl))
+    (rightPart : SpectralPartition (piece.eval tRight) (piece.eval_hermitian hermitian tRight))
+    (counts : CollisionBandCounts) : Prop where
+  /-- Length decomposition of `leftPart`. -/
+  leftLen : leftPart.windows.length = counts.belowOuter + counts.incoming.count + counts.aboveOuter
+  /-- Length decomposition of `midPart`. -/
+  midLen : midPart.windows.length = counts.belowOuter + 1 + counts.aboveOuter
+  /-- Length decomposition of `rightPart`. -/
+  rightLen :
+    rightPart.windows.length = counts.belowOuter + counts.outgoing.count + counts.aboveOuter
+  /-- Lower outer bands match across `leftPart` and `midPart`. -/
+  lowerOuter_left_mid : ∀ (i : Nat) (hi : i < counts.belowOuter),
+    (leftPart.windows[i]'(by omega0)).candidate = (midPart.windows[i]'(by omega0)).candidate
+  /-- Lower outer bands match across `midPart` and `rightPart`. -/
+  lowerOuter_mid_right : ∀ (i : Nat) (hi : i < counts.belowOuter),
+    (midPart.windows[i]'(by omega0)).candidate = (rightPart.windows[i]'(by omega0)).candidate
+  /-- Upper outer bands match across `leftPart` and `midPart`. -/
+  upperOuter_left_mid : ∀ (j : Nat) (hj : j < counts.aboveOuter),
+    (leftPart.windows[counts.belowOuter + counts.incoming.count + j]'(by omega0)).candidate =
+      (midPart.windows[counts.belowOuter + 1 + j]'(by omega0)).candidate
+  /-- Upper outer bands match across `midPart` and `rightPart`. -/
+  upperOuter_mid_right : ∀ (j : Nat) (hj : j < counts.aboveOuter),
+    (midPart.windows[counts.belowOuter + 1 + j]'(by omega0)).candidate =
+      (rightPart.windows[counts.belowOuter + counts.outgoing.count + j]'(by omega0)).candidate
+  /-- The collision window at `tColl` sits at index `belowOuter` and equals `cl.clusterCandidate`. -/
+  midCluster_eq :
+    (midPart.windows[counts.belowOuter]'(by omega0)).candidate = cl.clusterCandidate
+  /-- Every incoming cluster sub-window at `tLeft` lies inside `[lamLo, lamHi]`. -/
+  leftCluster_inside : ∀ (k : Nat) (hk : k < counts.incoming.count),
+    cl.lamLo ≤ (leftPart.windows[counts.belowOuter + k]'(by omega0)).candidate.lower ∧
+      (leftPart.windows[counts.belowOuter + k]'(by omega0)).candidate.upper ≤ cl.lamHi
+  /-- Every outgoing cluster sub-window at `tRight` lies inside `[lamLo, lamHi]`. -/
+  rightCluster_inside : ∀ (k : Nat) (hk : k < counts.outgoing.count),
+    cl.lamLo ≤ (rightPart.windows[counts.belowOuter + k]'(by omega0)).candidate.lower ∧
+      (rightPart.windows[counts.belowOuter + k]'(by omega0)).candidate.upper ≤ cl.lamHi
+
+set_option genInjectivity false in
 /-- Matched spectral partitions at `tLeft`, `tColl`, and `tRight` around an isolated collision collar
 `[lamLo, lamHi]`: outer bands outside the collar match identically, `midPart` merges the colliding
-eigenvalues into one cluster window at index `leftOuter`, and `leftPart`/`rightPart` display the
-separated sub-windows on either side. -/
+eigenvalues into one cluster window at index `counts.belowOuter`, and `leftPart`/`rightPart` display
+the separated sub-windows on either side. -/
 structure CollisionSplitPartitions {n : Nat} (piece : RawPiece n)
     (hermitian : CoefficientHermitian piece) (tLeft tColl tRight : Rational)
     (cl : CollisionCluster piece hermitian tLeft tColl tRight) : Type where
   /-- Partition at `tLeft` displaying the incoming sub-windows. -/
   leftPart : SpectralPartition (piece.eval tLeft) (piece.eval_hermitian hermitian tLeft)
-  /-- Partition at `tColl` displaying the single merged collision cluster at index `leftOuter`. -/
+  /-- Partition at `tColl` displaying the single merged collision cluster at index `counts.belowOuter`. -/
   midPart : SpectralPartition (piece.eval tColl) (piece.eval_hermitian hermitian tColl)
   /-- Partition at `tRight` displaying the outgoing sub-windows. -/
   rightPart : SpectralPartition (piece.eval tRight) (piece.eval_hermitian hermitian tRight)
-  /-- Number of outer bands strictly below `lamLo`. -/
-  leftOuter : Nat
-  /-- Number of outer bands strictly above `lamHi`. -/
-  rightOuter : Nat
-  /-- Number of sub-windows inside `[lamLo, lamHi]` at `tLeft`. -/
-  leftClusterCount : Nat
-  /-- Positivity of `leftClusterCount`. -/
-  leftClusterCount_pos : 0 < leftClusterCount
-  /-- Number of sub-windows inside `[lamLo, lamHi]` at `tRight`. -/
-  rightClusterCount : Nat
-  /-- Positivity of `rightClusterCount`. -/
-  rightClusterCount_pos : 0 < rightClusterCount
-  /-- Length decomposition of `leftPart`. -/
-  leftLen : leftPart.windows.length = leftOuter + leftClusterCount + rightOuter
-  /-- Length decomposition of `midPart`. -/
-  midLen : midPart.windows.length = leftOuter + 1 + rightOuter
-  /-- Length decomposition of `rightPart`. -/
-  rightLen : rightPart.windows.length = leftOuter + rightClusterCount + rightOuter
-  /-- Lower outer bands match across `leftPart` and `midPart`. -/
-  lowerOuter_left_mid : ∀ (i : Nat) (hi : i < leftOuter),
-    (leftPart.windows[i]'(by omega0)).candidate = (midPart.windows[i]'(by omega0)).candidate
-  /-- Lower outer bands match across `midPart` and `rightPart`. -/
-  lowerOuter_mid_right : ∀ (i : Nat) (hi : i < leftOuter),
-    (midPart.windows[i]'(by omega0)).candidate = (rightPart.windows[i]'(by omega0)).candidate
-  /-- Upper outer bands match across `leftPart` and `midPart`. -/
-  upperOuter_left_mid : ∀ (j : Nat) (hj : j < rightOuter),
-    (leftPart.windows[leftOuter + leftClusterCount + j]'(by omega0)).candidate =
-      (midPart.windows[leftOuter + 1 + j]'(by omega0)).candidate
-  /-- Upper outer bands match across `midPart` and `rightPart`. -/
-  upperOuter_mid_right : ∀ (j : Nat) (hj : j < rightOuter),
-    (midPart.windows[leftOuter + 1 + j]'(by omega0)).candidate =
-      (rightPart.windows[leftOuter + rightClusterCount + j]'(by omega0)).candidate
-  /-- The collision window at `tColl` sits at index `leftOuter` and equals `cl.clusterCandidate`. -/
-  midCluster_eq : (midPart.windows[leftOuter]'(by omega0)).candidate = cl.clusterCandidate
-  /-- Every incoming cluster sub-window at `tLeft` lies inside `[lamLo, lamHi]`. -/
-  leftCluster_inside : ∀ (k : Nat) (hk : k < leftClusterCount),
-    cl.lamLo ≤ (leftPart.windows[leftOuter + k]'(by omega0)).candidate.lower ∧
-      (leftPart.windows[leftOuter + k]'(by omega0)).candidate.upper ≤ cl.lamHi
-  /-- Every outgoing cluster sub-window at `tRight` lies inside `[lamLo, lamHi]`. -/
-  rightCluster_inside : ∀ (k : Nat) (hk : k < rightClusterCount),
-    cl.lamLo ≤ (rightPart.windows[leftOuter + k]'(by omega0)).candidate.lower ∧
-      (rightPart.windows[leftOuter + k]'(by omega0)).candidate.upper ≤ cl.lamHi
+  /-- Outer and cluster window counts across the three partitions. -/
+  counts : CollisionBandCounts
+  /-- Length decompositions, outer-band equalities, and inner-cluster inclusions. -/
+  agreement : CollisionBandAgreement piece hermitian tLeft tColl tRight cl
+    leftPart midPart rightPart counts
 
 constructive_injectivity CollisionSplitPartitions
 
@@ -283,101 +360,145 @@ the single merged collision cluster at `tColl` (`Relation.Refinement`). -/
     (sp : CollisionSplitPartitions piece hermitian tLeft tColl tRight cl) :
     Refinement sp.leftPart.toPathFibre sp.midPart.toPathFibre (BandMerged cl.lamLo cl.lamHi) where
   continues oldIdx :=
-    if hLo : oldIdx.val < sp.leftOuter then
-      [⟨oldIdx.val, by have hM := sp.midLen; change oldIdx.val < sp.midPart.windows.length; omega0⟩]
-    else if hCl : oldIdx.val < sp.leftOuter + sp.leftClusterCount then
-      [⟨sp.leftOuter, by have hM := sp.midLen; change sp.leftOuter < sp.midPart.windows.length; omega0⟩]
+    if hLo : oldIdx.val < sp.counts.belowOuter then
+      [⟨oldIdx.val, by
+        have hM := sp.agreement.midLen
+        change oldIdx.val < sp.midPart.windows.length
+        omega0⟩]
+    else if hCl : oldIdx.val < sp.counts.belowOuter + sp.counts.incoming.count then
+      [⟨sp.counts.belowOuter, by
+        have hM := sp.agreement.midLen
+        change sp.counts.belowOuter < sp.midPart.windows.length
+        omega0⟩]
     else
-      [⟨oldIdx.val - sp.leftClusterCount + 1, by
-        have hL := sp.leftLen; have hM := sp.midLen; have ho := oldIdx.isLt
+      [⟨oldIdx.val - sp.counts.incoming.count + 1, by
+        have hL := sp.agreement.leftLen
+        have hM := sp.agreement.midLen
+        have ho := oldIdx.isLt
         change oldIdx.val < sp.leftPart.windows.length at ho
-        change oldIdx.val - sp.leftClusterCount + 1 < sp.midPart.windows.length
+        change oldIdx.val - sp.counts.incoming.count + 1 < sp.midPart.windows.length
         omega0⟩]
   covers midIdx :=
-    if hLo : midIdx.val < sp.leftOuter then
+    if hLo : midIdx.val < sp.counts.belowOuter then
       ⟨⟨midIdx.val, by
-          have hL := sp.leftLen; change midIdx.val < sp.leftPart.windows.length; omega0⟩,
+          have hL := sp.agreement.leftLen
+          change midIdx.val < sp.leftPart.windows.length
+          omega0⟩,
         by
           dsimp only
           rw [dite_eq_left hLo]
           exact List.Mem.head _⟩
-    else if hMid : midIdx.val = sp.leftOuter then
-      ⟨⟨sp.leftOuter, by
-          have hL := sp.leftLen; have hP := sp.leftClusterCount_pos
-          change sp.leftOuter < sp.leftPart.windows.length; omega0⟩,
+    else if hMid : midIdx.val = sp.counts.belowOuter then
+      ⟨⟨sp.counts.belowOuter, by
+          have hL := sp.agreement.leftLen
+          have hP := sp.counts.incoming.pos
+          change sp.counts.belowOuter < sp.leftPart.windows.length
+          omega0⟩,
         by
           dsimp only
-          rw [dite_eq_right (Nat.lt_irrefl sp.leftOuter),
-            dite_eq_left (by have hP := sp.leftClusterCount_pos; omega0)]
-          have hEq : midIdx = ⟨sp.leftOuter, by
-              have hM := sp.midLen; change sp.leftOuter < sp.midPart.windows.length; omega0⟩ :=
+          rw [dite_eq_right (Nat.lt_irrefl sp.counts.belowOuter),
+            dite_eq_left (by have hP := sp.counts.incoming.pos; omega0)]
+          have hEq : midIdx = ⟨sp.counts.belowOuter, by
+              have hM := sp.agreement.midLen
+              change sp.counts.belowOuter < sp.midPart.windows.length
+              omega0⟩ :=
             Fin.ext hMid
           rw [hEq]
           exact List.Mem.head _⟩
     else
-      ⟨⟨midIdx.val - 1 + sp.leftClusterCount, by
-          have hL := sp.leftLen; have hM := sp.midLen; have hm := midIdx.isLt
+      ⟨⟨midIdx.val - 1 + sp.counts.incoming.count, by
+          have hL := sp.agreement.leftLen
+          have hM := sp.agreement.midLen
+          have hm := midIdx.isLt
           change midIdx.val < sp.midPart.windows.length at hm
-          change midIdx.val - 1 + sp.leftClusterCount < sp.leftPart.windows.length
+          change midIdx.val - 1 + sp.counts.incoming.count < sp.leftPart.windows.length
           omega0⟩,
         by
           dsimp only
-          have hGe : sp.leftOuter + 1 ≤ midIdx.val := by omega0
-          have hN1 : ¬ midIdx.val - 1 + sp.leftClusterCount < sp.leftOuter := by omega0
-          have hN2 : ¬ midIdx.val - 1 + sp.leftClusterCount < sp.leftOuter + sp.leftClusterCount := by omega0
+          have hGe : sp.counts.belowOuter + 1 ≤ midIdx.val := by omega0
+          have hN1 : ¬ midIdx.val - 1 + sp.counts.incoming.count < sp.counts.belowOuter := by
+            omega0
+          have hN2 :
+              ¬ midIdx.val - 1 + sp.counts.incoming.count <
+                sp.counts.belowOuter + sp.counts.incoming.count := by
+            omega0
           rw [dite_eq_right hN1, dite_eq_right hN2]
-          have hEq : midIdx = ⟨midIdx.val - 1 + sp.leftClusterCount - sp.leftClusterCount + 1, by
-              have hL := sp.leftLen; have hM := sp.midLen; have hm := midIdx.isLt
-              change midIdx.val < sp.midPart.windows.length at hm
-              change midIdx.val - 1 + sp.leftClusterCount - sp.leftClusterCount + 1 < sp.midPart.windows.length
-              omega0⟩ :=
-            Fin.ext (show midIdx.val = midIdx.val - 1 + sp.leftClusterCount - sp.leftClusterCount + 1 by omega0)
+          have hEq : midIdx =
+              ⟨midIdx.val - 1 + sp.counts.incoming.count - sp.counts.incoming.count + 1, by
+                have hL := sp.agreement.leftLen
+                have hM := sp.agreement.midLen
+                have hm := midIdx.isLt
+                change midIdx.val < sp.midPart.windows.length at hm
+                change
+                  midIdx.val - 1 + sp.counts.incoming.count - sp.counts.incoming.count + 1 <
+                    sp.midPart.windows.length
+                omega0⟩ :=
+            Fin.ext (show midIdx.val =
+                midIdx.val - 1 + sp.counts.incoming.count - sp.counts.incoming.count + 1 by
+              omega0)
           exact Membership.mem_singleton.mpr hEq⟩
   persists oldIdx midIdx hMem := by
-    by_cases hLo : oldIdx.val < sp.leftOuter
+    by_cases hLo : oldIdx.val < sp.counts.belowOuter
     · rw [dite_eq_left hLo] at hMem
       have hEq := Membership.mem_singleton.mp hMem
       subst hEq
-      exact Or.inl (sp.lowerOuter_left_mid oldIdx.val hLo)
+      exact Or.inl (sp.agreement.lowerOuter_left_mid oldIdx.val hLo)
     · rw [dite_eq_right hLo] at hMem
-      by_cases hCl : oldIdx.val < sp.leftOuter + sp.leftClusterCount
+      by_cases hCl : oldIdx.val < sp.counts.belowOuter + sp.counts.incoming.count
       · rw [dite_eq_left hCl] at hMem
         have hEq := Membership.mem_singleton.mp hMem
         subst hEq
-        have hk : oldIdx.val - sp.leftOuter < sp.leftClusterCount := by omega0
-        have hIn := sp.leftCluster_inside (oldIdx.val - sp.leftOuter) hk
-        have hIdxEq : sp.leftOuter + (oldIdx.val - sp.leftOuter) = oldIdx.val := by omega0
-        have hCandEq : (sp.leftPart.windows[sp.leftOuter + (oldIdx.val - sp.leftOuter)]'(by
-              have hL := sp.leftLen; omega0)).candidate =
+        have hk : oldIdx.val - sp.counts.belowOuter < sp.counts.incoming.count := by omega0
+        have hIn := sp.agreement.leftCluster_inside (oldIdx.val - sp.counts.belowOuter) hk
+        have hIdxEq : sp.counts.belowOuter + (oldIdx.val - sp.counts.belowOuter) = oldIdx.val := by
+          omega0
+        have hCandEq :
+            (sp.leftPart.windows[sp.counts.belowOuter + (oldIdx.val - sp.counts.belowOuter)]'(by
+              have hL := sp.agreement.leftLen; omega0)).candidate =
             (sp.leftPart.windows[oldIdx.val]'oldIdx.isLt).candidate := by
           congr 1; congr 1
         rw [hCandEq] at hIn
-        have hMidEq : (sp.midPart.windows[sp.leftOuter]'(by
-              have hM := sp.midLen; omega0)).candidate = cl.clusterCandidate := sp.midCluster_eq
+        have hMidEq : (sp.midPart.windows[sp.counts.belowOuter]'(by
+              have hM := sp.agreement.midLen; omega0)).candidate = cl.clusterCandidate :=
+          sp.agreement.midCluster_eq
         refine Or.inr ⟨hIn.1, hIn.2, ?_, ?_⟩
-        · change cl.lamLo ≤ (sp.midPart.windows[sp.leftOuter]'(by have hM := sp.midLen; omega0)).candidate.lower
+        · change cl.lamLo ≤ (sp.midPart.windows[sp.counts.belowOuter]'(by
+              have hM := sp.agreement.midLen; omega0)).candidate.lower
           rw [hMidEq]; exact _root_.le_refl _
-        · change (sp.midPart.windows[sp.leftOuter]'(by have hM := sp.midLen; omega0)).candidate.upper ≤ cl.lamHi
+        · change (sp.midPart.windows[sp.counts.belowOuter]'(by
+              have hM := sp.agreement.midLen; omega0)).candidate.upper ≤ cl.lamHi
           rw [hMidEq]; exact _root_.le_refl _
       · rw [dite_eq_right hCl] at hMem
         have hEq := Membership.mem_singleton.mp hMem
         subst hEq
         have ho := oldIdx.isLt
         change oldIdx.val < sp.leftPart.windows.length at ho
-        have hL := sp.leftLen
-        have hM := sp.midLen
-        have hj : oldIdx.val - (sp.leftOuter + sp.leftClusterCount) < sp.rightOuter := by omega0
-        have hOut := sp.upperOuter_left_mid (oldIdx.val - (sp.leftOuter + sp.leftClusterCount)) hj
-        have hLIdx : sp.leftOuter + sp.leftClusterCount + (oldIdx.val - (sp.leftOuter + sp.leftClusterCount)) =
-            oldIdx.val := by omega0
-        have hMIdx : sp.leftOuter + 1 + (oldIdx.val - (sp.leftOuter + sp.leftClusterCount)) =
-            oldIdx.val - sp.leftClusterCount + 1 := by omega0
-        have hLC : (sp.leftPart.windows[sp.leftOuter + sp.leftClusterCount +
-              (oldIdx.val - (sp.leftOuter + sp.leftClusterCount))]'(by omega0)).candidate =
+        have hL := sp.agreement.leftLen
+        have hM := sp.agreement.midLen
+        have hj :
+            oldIdx.val - (sp.counts.belowOuter + sp.counts.incoming.count) <
+              sp.counts.aboveOuter := by
+          omega0
+        have hOut := sp.agreement.upperOuter_left_mid
+          (oldIdx.val - (sp.counts.belowOuter + sp.counts.incoming.count)) hj
+        have hLIdx :
+            sp.counts.belowOuter + sp.counts.incoming.count +
+              (oldIdx.val - (sp.counts.belowOuter + sp.counts.incoming.count)) = oldIdx.val := by
+          omega0
+        have hMIdx :
+            sp.counts.belowOuter + 1 +
+              (oldIdx.val - (sp.counts.belowOuter + sp.counts.incoming.count)) =
+              oldIdx.val - sp.counts.incoming.count + 1 := by
+          omega0
+        have hLC : (sp.leftPart.windows[sp.counts.belowOuter + sp.counts.incoming.count +
+              (oldIdx.val - (sp.counts.belowOuter + sp.counts.incoming.count))]'(by
+              omega0)).candidate =
             (sp.leftPart.windows[oldIdx.val]'ho).candidate := by congr 1; congr 1
-        have hMC : (sp.midPart.windows[sp.leftOuter + 1 +
-              (oldIdx.val - (sp.leftOuter + sp.leftClusterCount))]'(by omega0)).candidate =
-            (sp.midPart.windows[oldIdx.val - sp.leftClusterCount + 1]'(by omega0)).candidate := by
+        have hMC : (sp.midPart.windows[sp.counts.belowOuter + 1 +
+              (oldIdx.val - (sp.counts.belowOuter + sp.counts.incoming.count))]'(by
+              omega0)).candidate =
+            (sp.midPart.windows[oldIdx.val - sp.counts.incoming.count + 1]'(by
+              omega0)).candidate := by
           congr 1; congr 1
         rw [hLC, hMC] at hOut
         exact Or.inl hOut
@@ -390,83 +511,108 @@ full list of outgoing sub-windows at `tRight` (`Relation.Refinement`). -/
     (sp : CollisionSplitPartitions piece hermitian tLeft tColl tRight cl) :
     Refinement sp.midPart.toPathFibre sp.rightPart.toPathFibre (BandMerged cl.lamLo cl.lamHi) where
   continues midIdx :=
-    if hLo : midIdx.val < sp.leftOuter then
-      [⟨midIdx.val, by have hR := sp.rightLen; change midIdx.val < sp.rightPart.windows.length; omega0⟩]
-    else if hMid : midIdx.val = sp.leftOuter then
-      finRangeSlice sp.rightPart.toPathFibre.count sp.leftOuter sp.rightClusterCount (by
-        have hR := sp.rightLen
-        change sp.leftOuter + sp.rightClusterCount ≤ sp.rightPart.windows.length
-        omega0)
+    if hLo : midIdx.val < sp.counts.belowOuter then
+      [⟨midIdx.val, by
+        have hR := sp.agreement.rightLen
+        change midIdx.val < sp.rightPart.windows.length
+        omega0⟩]
+    else if hMid : midIdx.val = sp.counts.belowOuter then
+      finRangeSlice sp.rightPart.toPathFibre.count sp.counts.belowOuter
+        sp.counts.outgoing.count (by
+          have hR := sp.agreement.rightLen
+          change sp.counts.belowOuter + sp.counts.outgoing.count ≤ sp.rightPart.windows.length
+          omega0)
     else
-      [⟨midIdx.val - 1 + sp.rightClusterCount, by
-        have hM := sp.midLen; have hR := sp.rightLen; have hm := midIdx.isLt
+      [⟨midIdx.val - 1 + sp.counts.outgoing.count, by
+        have hM := sp.agreement.midLen
+        have hR := sp.agreement.rightLen
+        have hm := midIdx.isLt
         change midIdx.val < sp.midPart.windows.length at hm
-        change midIdx.val - 1 + sp.rightClusterCount < sp.rightPart.windows.length
+        change midIdx.val - 1 + sp.counts.outgoing.count < sp.rightPart.windows.length
         omega0⟩]
   covers rightIdx :=
-    if hLo : rightIdx.val < sp.leftOuter then
+    if hLo : rightIdx.val < sp.counts.belowOuter then
       ⟨⟨rightIdx.val, by
-          have hM := sp.midLen; change rightIdx.val < sp.midPart.windows.length; omega0⟩,
+          have hM := sp.agreement.midLen
+          change rightIdx.val < sp.midPart.windows.length
+          omega0⟩,
         by
           dsimp only
           rw [dite_eq_left hLo]
           exact List.Mem.head _⟩
-    else if hCl : rightIdx.val < sp.leftOuter + sp.rightClusterCount then
-      ⟨⟨sp.leftOuter, by
-          have hM := sp.midLen; change sp.leftOuter < sp.midPart.windows.length; omega0⟩,
-        by
-          dsimp only
-          rw [dite_eq_right (Nat.lt_irrefl sp.leftOuter), dite_eq_left rfl]
-          exact (mem_finRangeSlice (by
-              have hR := sp.rightLen
-              change sp.leftOuter + sp.rightClusterCount ≤ sp.rightPart.windows.length; omega0)
-            rightIdx).mpr ⟨Nat.le_of_not_lt hLo, hCl⟩⟩
-    else
-      ⟨⟨rightIdx.val - sp.rightClusterCount + 1, by
-          have hM := sp.midLen; have hR := sp.rightLen; have hr := rightIdx.isLt
-          change rightIdx.val < sp.rightPart.windows.length at hr
-          change rightIdx.val - sp.rightClusterCount + 1 < sp.midPart.windows.length
+    else if hCl : rightIdx.val < sp.counts.belowOuter + sp.counts.outgoing.count then
+      ⟨⟨sp.counts.belowOuter, by
+          have hM := sp.agreement.midLen
+          change sp.counts.belowOuter < sp.midPart.windows.length
           omega0⟩,
         by
           dsimp only
-          have hN1 : ¬ rightIdx.val - sp.rightClusterCount + 1 < sp.leftOuter := by omega0
-          have hN2 : rightIdx.val - sp.rightClusterCount + 1 ≠ sp.leftOuter := by omega0
-          rw [dite_eq_right hN1, dite_eq_right hN2]
-          have hEq : rightIdx = ⟨rightIdx.val - sp.rightClusterCount + 1 - 1 + sp.rightClusterCount, by
-              have hM := sp.midLen; have hR := sp.rightLen; have hr := rightIdx.isLt
-              change rightIdx.val < sp.rightPart.windows.length at hr
-              change rightIdx.val - sp.rightClusterCount + 1 - 1 + sp.rightClusterCount <
+          rw [dite_eq_right (Nat.lt_irrefl sp.counts.belowOuter), dite_eq_left rfl]
+          exact (mem_finRangeSlice (by
+              have hR := sp.agreement.rightLen
+              change sp.counts.belowOuter + sp.counts.outgoing.count ≤
                 sp.rightPart.windows.length
-              omega0⟩ :=
-            Fin.ext (show rightIdx.val = rightIdx.val - sp.rightClusterCount + 1 - 1 + sp.rightClusterCount
+              omega0)
+            rightIdx).mpr ⟨Nat.le_of_not_lt hLo, hCl⟩⟩
+    else
+      ⟨⟨rightIdx.val - sp.counts.outgoing.count + 1, by
+          have hM := sp.agreement.midLen
+          have hR := sp.agreement.rightLen
+          have hr := rightIdx.isLt
+          change rightIdx.val < sp.rightPart.windows.length at hr
+          change rightIdx.val - sp.counts.outgoing.count + 1 < sp.midPart.windows.length
+          omega0⟩,
+        by
+          dsimp only
+          have hN1 : ¬ rightIdx.val - sp.counts.outgoing.count + 1 < sp.counts.belowOuter := by
+            omega0
+          have hN2 : rightIdx.val - sp.counts.outgoing.count + 1 ≠ sp.counts.belowOuter := by
+            omega0
+          rw [dite_eq_right hN1, dite_eq_right hN2]
+          have hEq : rightIdx =
+              ⟨rightIdx.val - sp.counts.outgoing.count + 1 - 1 + sp.counts.outgoing.count, by
+                have hM := sp.agreement.midLen
+                have hR := sp.agreement.rightLen
+                have hr := rightIdx.isLt
+                change rightIdx.val < sp.rightPart.windows.length at hr
+                change
+                  rightIdx.val - sp.counts.outgoing.count + 1 - 1 + sp.counts.outgoing.count <
+                    sp.rightPart.windows.length
+                omega0⟩ :=
+            Fin.ext (show rightIdx.val =
+                rightIdx.val - sp.counts.outgoing.count + 1 - 1 + sp.counts.outgoing.count
               by omega0)
           exact Membership.mem_singleton.mpr hEq⟩
   persists midIdx rightIdx hMem := by
-    by_cases hLo : midIdx.val < sp.leftOuter
+    by_cases hLo : midIdx.val < sp.counts.belowOuter
     · rw [dite_eq_left hLo] at hMem
       have hEq := Membership.mem_singleton.mp hMem
       subst hEq
-      exact Or.inl (sp.lowerOuter_mid_right midIdx.val hLo)
+      exact Or.inl (sp.agreement.lowerOuter_mid_right midIdx.val hLo)
     · rw [dite_eq_right hLo] at hMem
-      by_cases hMid : midIdx.val = sp.leftOuter
+      by_cases hMid : midIdx.val = sp.counts.belowOuter
       · rw [dite_eq_left hMid] at hMem
         have hRange := (mem_finRangeSlice (by
-            have hR := sp.rightLen
-            change sp.leftOuter + sp.rightClusterCount ≤ sp.rightPart.windows.length; omega0)
+            have hR := sp.agreement.rightLen
+            change sp.counts.belowOuter + sp.counts.outgoing.count ≤ sp.rightPart.windows.length
+            omega0)
           rightIdx).mp hMem
-        have hk : rightIdx.val - sp.leftOuter < sp.rightClusterCount := by omega0
-        have hIn := sp.rightCluster_inside (rightIdx.val - sp.leftOuter) hk
-        have hIdxEq : sp.leftOuter + (rightIdx.val - sp.leftOuter) = rightIdx.val := by omega0
-        have hRC : (sp.rightPart.windows[sp.leftOuter + (rightIdx.val - sp.leftOuter)]'(by
-              have hR := sp.rightLen; omega0)).candidate =
+        have hk : rightIdx.val - sp.counts.belowOuter < sp.counts.outgoing.count := by omega0
+        have hIn := sp.agreement.rightCluster_inside (rightIdx.val - sp.counts.belowOuter) hk
+        have hIdxEq : sp.counts.belowOuter + (rightIdx.val - sp.counts.belowOuter) = rightIdx.val := by
+          omega0
+        have hRC :
+            (sp.rightPart.windows[sp.counts.belowOuter + (rightIdx.val - sp.counts.belowOuter)]'(by
+              have hR := sp.agreement.rightLen; omega0)).candidate =
             (sp.rightPart.windows[rightIdx.val]'rightIdx.isLt).candidate := by
           congr 1; congr 1
         rw [hRC] at hIn
         have hMC : (sp.midPart.windows[midIdx.val]'midIdx.isLt).candidate = cl.clusterCandidate := by
           have h1 : (sp.midPart.windows[midIdx.val]'midIdx.isLt).candidate =
-              (sp.midPart.windows[sp.leftOuter]'(by have hM := sp.midLen; omega0)).candidate := by
+              (sp.midPart.windows[sp.counts.belowOuter]'(by
+                have hM := sp.agreement.midLen; omega0)).candidate := by
             congr 1; congr 1
-          exact h1.trans sp.midCluster_eq
+          exact h1.trans sp.agreement.midCluster_eq
         refine Or.inr ⟨?_, ?_, hIn.1, hIn.2⟩
         · change cl.lamLo ≤ (sp.midPart.windows[midIdx.val]'midIdx.isLt).candidate.lower
           rw [hMC]; exact _root_.le_refl _
@@ -477,18 +623,26 @@ full list of outgoing sub-windows at `tRight` (`Relation.Refinement`). -/
         subst hEq
         have hm := midIdx.isLt
         change midIdx.val < sp.midPart.windows.length at hm
-        have hM := sp.midLen
-        have hR := sp.rightLen
-        have hj : midIdx.val - (sp.leftOuter + 1) < sp.rightOuter := by omega0
-        have hOut := sp.upperOuter_mid_right (midIdx.val - (sp.leftOuter + 1)) hj
-        have hMIdx : sp.leftOuter + 1 + (midIdx.val - (sp.leftOuter + 1)) = midIdx.val := by omega0
-        have hRIdx : sp.leftOuter + sp.rightClusterCount + (midIdx.val - (sp.leftOuter + 1)) =
-            midIdx.val - 1 + sp.rightClusterCount := by omega0
-        have hMC : (sp.midPart.windows[sp.leftOuter + 1 + (midIdx.val - (sp.leftOuter + 1))]'(by
-              omega0)).candidate = (sp.midPart.windows[midIdx.val]'hm).candidate := by congr 1; congr 1
-        have hRC : (sp.rightPart.windows[sp.leftOuter + sp.rightClusterCount +
-              (midIdx.val - (sp.leftOuter + 1))]'(by omega0)).candidate =
-            (sp.rightPart.windows[midIdx.val - 1 + sp.rightClusterCount]'(by omega0)).candidate := by
+        have hM := sp.agreement.midLen
+        have hR := sp.agreement.rightLen
+        have hj : midIdx.val - (sp.counts.belowOuter + 1) < sp.counts.aboveOuter := by omega0
+        have hOut := sp.agreement.upperOuter_mid_right (midIdx.val - (sp.counts.belowOuter + 1)) hj
+        have hMIdx :
+            sp.counts.belowOuter + 1 + (midIdx.val - (sp.counts.belowOuter + 1)) = midIdx.val := by
+          omega0
+        have hRIdx :
+            sp.counts.belowOuter + sp.counts.outgoing.count +
+              (midIdx.val - (sp.counts.belowOuter + 1)) =
+              midIdx.val - 1 + sp.counts.outgoing.count := by
+          omega0
+        have hMC :
+            (sp.midPart.windows[sp.counts.belowOuter + 1 +
+              (midIdx.val - (sp.counts.belowOuter + 1))]'(by omega0)).candidate =
+            (sp.midPart.windows[midIdx.val]'hm).candidate := by congr 1; congr 1
+        have hRC : (sp.rightPart.windows[sp.counts.belowOuter + sp.counts.outgoing.count +
+              (midIdx.val - (sp.counts.belowOuter + 1))]'(by omega0)).candidate =
+            (sp.rightPart.windows[midIdx.val - 1 + sp.counts.outgoing.count]'(by
+              omega0)).candidate := by
           congr 1; congr 1
         rw [hMC, hRC] at hOut
         exact Or.inl hOut
@@ -503,31 +657,36 @@ while outer labels remain singleton-tracked. -/
     Refinement sp.leftPart.toPathFibre sp.rightPart.toPathFibre (BandMerged cl.lamLo cl.lamHi) :=
   Refinement.compose sp.mergeRefinement sp.splitRefinement BandMerged.trans
 
-/-- Every incoming cluster label branches multivaluedly to all `rightClusterCount` outgoing
+/-- Every incoming cluster label branches multivaluedly to all `counts.outgoing.count` outgoing
 cluster labels under `sp.composedRefinement`. -/
 theorem composedRefinement_cluster_branch {n : Nat} {piece : RawPiece n}
     {hermitian : CoefficientHermitian piece} {tLeft tColl tRight : Rational}
     {cl : CollisionCluster piece hermitian tLeft tColl tRight}
     (sp : CollisionSplitPartitions piece hermitian tLeft tColl tRight cl)
     (i : Fin sp.leftPart.toPathFibre.count)
-    (hGe : sp.leftOuter ≤ i.val) (hLt : i.val < sp.leftOuter + sp.leftClusterCount) :
+    (hGe : sp.counts.belowOuter ≤ i.val)
+    (hLt : i.val < sp.counts.belowOuter + sp.counts.incoming.count) :
     sp.composedRefinement.continues i =
-      finRangeSlice sp.rightPart.toPathFibre.count sp.leftOuter sp.rightClusterCount (by
-        have hR := sp.rightLen
-        change sp.leftOuter + sp.rightClusterCount ≤ sp.rightPart.windows.length
-        omega0) := by
+      finRangeSlice sp.rightPart.toPathFibre.count sp.counts.belowOuter
+        sp.counts.outgoing.count (by
+          have hR := sp.agreement.rightLen
+          change sp.counts.belowOuter + sp.counts.outgoing.count ≤ sp.rightPart.windows.length
+          omega0) := by
   change (sp.mergeRefinement.continues i).flatMap sp.splitRefinement.continues = _
   have hMerge : sp.mergeRefinement.continues i =
-      [⟨sp.leftOuter, by have hM := sp.midLen; change sp.leftOuter < sp.midPart.windows.length; omega0⟩] := by
-    change (if hLo : i.val < sp.leftOuter then _
-      else if hCl : i.val < sp.leftOuter + sp.leftClusterCount then _ else _) = _
+      [⟨sp.counts.belowOuter, by
+        have hM := sp.agreement.midLen
+        change sp.counts.belowOuter < sp.midPart.windows.length
+        omega0⟩] := by
+    change (if hLo : i.val < sp.counts.belowOuter then _
+      else if hCl : i.val < sp.counts.belowOuter + sp.counts.incoming.count then _ else _) = _
     rw [dite_eq_right (Nat.not_lt.mpr hGe), dite_eq_left hLt]
   rw [hMerge]
-  change sp.splitRefinement.continues ⟨sp.leftOuter, _⟩ ++ [] = _
+  change sp.splitRefinement.continues ⟨sp.counts.belowOuter, _⟩ ++ [] = _
   rw [Append.append_nil]
-  change (if hLo : sp.leftOuter < sp.leftOuter then _
-    else if hMid : sp.leftOuter = sp.leftOuter then _ else _) = _
-  rw [dite_eq_right (Nat.lt_irrefl sp.leftOuter), dite_eq_left rfl]
+  change (if hLo : sp.counts.belowOuter < sp.counts.belowOuter then _
+    else if hMid : sp.counts.belowOuter = sp.counts.belowOuter then _ else _) = _
+  rw [dite_eq_right (Nat.lt_irrefl sp.counts.belowOuter), dite_eq_left rfl]
 
 end CollisionSplitPartitions
 
@@ -656,7 +815,7 @@ structure RellichSplit {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHe
   crossingModel : HigherOrderModel (shiftScalarPiece piece cluster.lam)
     (shiftScalarPiece_hermitian hermitian cluster.lam) tLeft tRight cluster.ordered
   /-- The vanishing Schur block dimension matches the cluster multiplicity. -/
-  multiplicity_eq : crossingModel.multiplicity = cluster.clusterMult
+  multiplicity_eq : crossingModel.schur.multiplicity = cluster.clusterMult
   /-- Local leading-term branch descriptor for each colliding eigenvalue in the cluster. -/
   branches : Fin cluster.clusterMult → RellichBranchSpec
   /-- Left-endpoint cluster count below `λ_*` matches the branch descriptors. -/
@@ -785,7 +944,7 @@ and `model`; only the odd-order complement check is needed when `model.order % 2
     (cl : CollisionCluster piece hermitian tLeft tColl tRight)
     (model : HigherOrderModel (shiftScalarPiece piece cl.lam)
       (shiftScalarPiece_hermitian hermitian cl.lam) tLeft tRight cl.ordered)
-    (hMult : model.multiplicity = cl.clusterMult)
+    (hMult : model.schur.multiplicity = cl.clusterMult)
     (hOddLeft : model.order % 2 = 1 → cl.clusterMult - cl.rightBelow = cl.leftBelow) :
     RellichSplit piece hermitian tLeft tColl tRight where
   cluster := cl

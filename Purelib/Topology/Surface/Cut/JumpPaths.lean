@@ -237,6 +237,12 @@ open Purelib.Topology.Surface.Cut.JumpPaths
       labels start finish :=
   ⟨cutEdges, cutEdges.map (OrientedEdge.map labels), rfl, path⟩
 
+/-- The cached surface projection retains the original projected endpoints. -/
+theorem surface_endpoints (path : CutPath.Projected labels start finish) :
+    PathEndpoints OrientedEdge.start OrientedEdge.finish path.surfaceEdges (labels start) (labels finish) := by
+  rewrite [path.projection_eq]
+  exact SewingProjection.pathEndpoints_map labels path.endpoints
+
 /-- Equal projected endpoint labels make the retained projected path closed. -/
 theorem closed (path : CutPath.Projected labels start finish) (same : labels finish = labels start) :
     PathBoundary.PathEndpoints OrientedEdge.start OrientedEdge.finish path.surfaceEdges (labels start) (labels start) :=

@@ -46,7 +46,7 @@ private def radial : Norm.Radial.Request 1 parameters.rootBoundTotal 1 (1/2) :=
     parameters.rootBoundTotal_nonnegative (by decide +kernel) (by decide +kernel)
 
 /-- The independently calculated fixed radial cap is one over one hundred twenty-eight. -/
-private theorem radial_data : radial.cap = 1/128 ∧ radial.ceiling = 3/4 := by decide +kernel
+private theorem radial_data : radial.cap = 1/128 ∧ radial.collar.ceiling = 3/4 := by decide +kernel
 
 /-- The original scalar-leading invariant follows from this same normalized monic linear source. -/
 private theorem leading : Tower.Leading tower id 1 :=
@@ -113,7 +113,7 @@ private theorem terminal_correction :
 /-- The new all-input composition puts that corrected original formal-root reading below the fixed inside ceiling. -/
 private theorem inside_transfer :
     Norm.Basic.normSq (sampled.realization.finalReading.read (tower.blocks[0]'(by decide +kernel)).point) ≤
-      radial.ceiling :=
+      radial.collar.ceiling :=
   sampled.inside radial ⟨0, by decide +kernel⟩ (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 end TestPurelib.Polynomial.Dense.Roots.Tower.Reading.Radial

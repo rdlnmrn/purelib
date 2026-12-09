@@ -2,6 +2,8 @@ module
 
 import Purelib.Examples.LinearAlgebra.SpectralFlow
 import TestPurelib.LinearAlgebra.SpectralFlow
+import TestPurelib.LinearAlgebra.SpectralFlow.AlgebraicMatrix
+import TestPurelib.LinearAlgebra.SpectralFlow.MaslovAlgebraic
 import TestPurelib.Polynomial.Laurent.Crossing
 import Purelib.System.IO
 
@@ -89,6 +91,8 @@ private def checkSuccess {n : Nat} (label : String) (pieces : List (RawPiece n))
 
 /-- Entry point executing all 13 `SF-6` regression suites. -/
 public def main : IO Unit := do
+  AlgebraicMatrix.check
+  MaslovAlgebraic.check
   -- 1. Upward [t] and downward [-t] on [-1, 1]
   checkSuccess "1a-upward-t" linearUpPath 1 1 1 0
   checkSuccess "1b-downward-neg-t" linearDownPath (-1) 1 0 1

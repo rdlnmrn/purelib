@@ -238,16 +238,24 @@ def possibleApart : Process.Apart.Possible.PossibleApart channel.val.name.proces
 
 end Stream
 
+set_option genInjectivity false in
 /-- A signed root stream retains its query rule, root approximation, original name and division preparation. -/
-@[expose] def Stream (side : original.track.initial.box.OutsideSide 0) : Type _ :=
-  (queries : { value : (index : Nat) → Sample budget radicand within separated index //
-    value = fun index => sample budget radicand within separated index }) ×
-  (retained : { value : GeometricApproximation //
-    value = approximation budget radicand within separated side queries.val }) ×
-  (channel : { value : CoherentNamed // value = ofApproximation retained.val.toApproximation }) ×
-  NamedEquivalent (channel.val.mul channel.val).name (ofApproximation radicand.toApproximation).name ×
-  (apart : Process.Apart.Possible.PossibleApart channel.val.name.process) ×
-  { prepared : Division.Prepared.DenominatorPreparation channel.val //
+structure Stream (side : original.track.initial.box.OutsideSide 0) where
+  /-- The retained sample-query rule and its factory equality. -/
+  queries : { value : (index : Nat) → Sample budget radicand within separated index //
+    value = fun index => sample budget radicand within separated index }
+  /-- The retained geometric root approximation and its factory equality. -/
+  retained : { value : GeometricApproximation //
+    value = approximation budget radicand within separated side queries.val }
+  /-- The retained coherent root channel and its factory equality. -/
+  channel : { value : CoherentNamed // value = ofApproximation retained.val.toApproximation }
+  /-- The operational square equivalence of the retained root channel with the radicand stream. -/
+  squareEquivalent : NamedEquivalent (channel.val.mul channel.val).name
+    (ofApproximation radicand.toApproximation).name
+  /-- The outside-side apartness proof for the retained root process. -/
+  apart : Process.Apart.Possible.PossibleApart channel.val.name.process
+  /-- The apartified denominator preparation for the retained root channel and its factory equality. -/
+  prepared : { prepared : Division.Prepared.DenominatorPreparation channel.val //
     prepared = Division.Prepared.DenominatorPreparation.ofPossibleApart channel.val apart }
 
 /-- Construct one signed root query rule and retain the original process plus its actual apartified denominator. -/

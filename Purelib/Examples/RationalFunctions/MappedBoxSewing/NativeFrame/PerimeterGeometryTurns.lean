@@ -25,7 +25,6 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.PhysicalSources.Side
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.PhysicalSources.Normalized
 
 import Purelib.Geometry.Rational.Polygon.Turning.Realization
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 import Purelib.Geometry.Rational.Plane.Turn.Lifted.Sum
 import Purelib.Data.List.Permutation
@@ -39,12 +38,9 @@ import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Plane.Metric.Gram
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate
 import Purelib.Data.List.Path
 public import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
-import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Data.Gaussian.Basic

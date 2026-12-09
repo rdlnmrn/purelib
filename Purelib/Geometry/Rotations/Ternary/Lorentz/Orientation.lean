@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Rotations.Ternary.Lorentz.Projective
 import Purelib.Geometry.Rotations.Ternary.Lorentz.Anchor
-public import Purelib.Geometry.Quadratic.Ternary.Lorentz.Ordered
+import Purelib.Geometry.Quadratic.Ternary.Lorentz.Ordered
 import Purelib.Geometry.Rotations.Ternary.Basic
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.LinearAlgebra.Coordinates3.Matrix

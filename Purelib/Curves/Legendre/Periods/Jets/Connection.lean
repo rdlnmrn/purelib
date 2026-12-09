@@ -16,7 +16,7 @@ import Purelib.Approximation.Schedule.Common
 import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Legendre.Periods.Jets.Basic
 public import Purelib.Curves.Legendre.Periods.Jets.Subdivision
-import Purelib.Curves.Legendre.PicardFuchs.Clearance
+public import Purelib.Curves.Legendre.PicardFuchs.Clearance.Path
 public import Purelib.Curves.Legendre.PicardFuchs.Connection
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Integration.Program.Gaussian.Name
@@ -101,7 +101,7 @@ open Purelib.Data.Fin
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 
-/-- The canonical symbolic reduction selected by a row of the genus-one period vector. -/
+/-- The symbolic reduction selected by the differential row on the one common cycle. -/
 def connectionReduction (parameter :
   Data.Gaussian.Basic.Canonical) (coordinate : Fin 2) :
     Connection.ConnectionReduction parameter :=
@@ -418,6 +418,8 @@ structure ConnectionCertificate {parameter :
   Data.Gaussian.Basic.Canonical}
     {frame : Paths.Frame parameter}
     (jet : Basic.SynchronizedPeriodJet frame) where
+  /-- The retained explicit clearance of the original Legendre parameter from zero and one. -/ clearance :
+    ParameterClearance parameter
   /-- The retained closed primitive boundary for each original connection coordinate. -/ primitive : Fin 2 ->
     ClosedPrimitiveBoundary
   /-- The retained common finite schedule for the original target and comparison programs. -/ schedule :
@@ -446,12 +448,6 @@ structure ConnectionCertificate {parameter :
 constructive_injectivity ConnectionCertificate
 
 namespace ConnectionCertificate
-
-/-- Compute parameter clearance from this certificate's original jet frame. -/
-def clearance {parameter : Data.Gaussian.Basic.Canonical}
-    {frame : Paths.Frame parameter} {jet : Basic.SynchronizedPeriodJet frame}
-    (_certificate : ConnectionCertificate jet) : Clearance.ParameterClearance parameter :=
-  ParameterClearance.ofFrame frame
 
 /-- Construct the ordered common subdivision from this certificate's original jet programs. -/
 def subdivision {parameter : Data.Gaussian.Basic.Canonical}
@@ -513,7 +509,8 @@ def ofJet {parameter : Data.Gaussian.Basic.Canonical} {frame : Paths.Frame param
     · cases one
       exact Common.CommonSchedule.comparison_le_join_right _ _ request
   exact
-    { primitive := primitive
+    { clearance := ParameterClearance.ofFrame frame
+      primitive := primitive
       schedule := schedule
       budget := budget
       comparisons := comparisons

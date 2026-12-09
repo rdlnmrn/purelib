@@ -77,12 +77,14 @@ private theorem split_sum (value : Box → Rational) {bank :
   | _, .regular face tail => by
       change (value face.cell.box + _) + _ = value face.cell.box + _
       rw [← split_sum value tail]
-      dsimp only [FaceSplit.regulars, FaceSplit.holes]
+      dsimp only [FaceSplit.regulars, FaceSplit.holes,
+        Geometry.Grid.Punctures.Split.regulars, Geometry.Grid.Punctures.Split.holes]
       ring1
   | _, .hole hole tail => by
       change _ + (value hole.cell.box + _) = value hole.cell.box + _
       rw [← split_sum value tail]
-      dsimp only [FaceSplit.regulars, FaceSplit.holes]
+      dsimp only [FaceSplit.regulars, FaceSplit.holes,
+        Geometry.Grid.Punctures.Split.regulars, Geometry.Grid.Punctures.Split.holes]
       ring1
 
 section

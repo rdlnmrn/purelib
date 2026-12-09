@@ -314,49 +314,156 @@ theorem boundary_sum (entries : List
 end ArcEnergy
 
 set_option genInjectivity false in
+/-- Cached radial boundary area and total local energy error for `RequestedEnergy`. -/
+structure RequestedEnergySummary where
+  /-- The cached sum of actual retained radial boundary areas. -/
+  area : Gaussian
+  /-- The cached sum of actual retained local energy errors. -/
+  error : Coordinate
+
+set_option genInjectivity false in
+/-- Segment-projection, triangle-count, area-sum and error-sum readback laws for `RequestedEnergy`. -/
+structure RequestedEnergyReadbackLaws (evaluated : Evaluation charts original stage)
+    (energyTarget : Coordinate) (energyFloor : Nat)
+    (bounds : EnergyBounds capSample domain)
+    (energyRequest : EnergyRequest bounds evaluated.vertices.path.segments.length energyTarget energyFloor)
+    (energyParameters : Parameters energyRequest.depth)
+    (entries : List (ArcEnergy evaluated energyParameters energyRequest.radius))
+    (triangleCount : Nat) (summary : RequestedEnergySummary) : Prop where
+  /-- The retained entries project exactly to the original ordered segment list. -/
+  segments_eq : entries.map ArcEnergy.segment = evaluated.vertices.path.segments
+  /-- The cached count equals the actual entry count times the retained refinement leaf count. -/
+  count_eq :
+    triangleCount =
+      entries.length * (PreparedBoxTriangulation.boxTriangles energyParameters.mesh.partition.leaves).length
+  /-- The cached count is the original segment count times the explicit doubled fourth-power subdivision count. -/
+  count_refined :
+    triangleCount = evaluated.vertices.path.segments.length * (2 * 4 ^ energyRequest.depth)
+  /-- The area cache equals the Gaussian sum of these exact entries' boundary areas. -/
+  area_eq :
+    summary.area = gaussianSum (entries.map (fun entry => entry.polynomial.surface.boundaryArea))
+  /-- The error cache equals the coordinate sum of these exact local error budgets. -/
+  error_eq :
+    summary.error = coordinateSum (entries.map (fun entry => entry.polynomial.surface.errorBudget))
+
+set_option genInjectivity false in
+/-- Paid error-budget, imaginary-area lower bound and radial boundary-sum laws for `RequestedEnergy`. -/
+structure RequestedEnergyBoundLaws (evaluated : Evaluation charts original stage)
+    (energyTarget : Coordinate) (energyFloor : Nat)
+    (bounds : EnergyBounds capSample domain)
+    (energyRequest : EnergyRequest bounds evaluated.vertices.path.segments.length energyTarget energyFloor)
+    (energyParameters : Parameters energyRequest.depth)
+    (entries : List (ArcEnergy evaluated energyParameters energyRequest.radius))
+    (summary : RequestedEnergySummary) : Prop where
+  /-- The actual cached error is at most the retained request's total error budget. -/
+  error_le : summary.error ≤ energyRequest.total
+  /-- The cached total error is strictly below the original requested energy target. -/
+  error_lt : summary.error < energyTarget
+  /-- The negative original energy target strictly bounds one quarter of the cached area's imaginary part. -/
+  lower : -energyTarget < summary.area.im / 4
+  /-- The cached radial boundary sum equals the actual path arc sum plus its retained last-minus-first radial
+    correction. -/
+  boundary :
+    summary.area =
+      gaussianSum (entries.map (fun entry =>
+        arcArea capSample.primitive.value.eval energyRequest.depth
+          entry.segment.last.root.coordinate entry.segment.first.root.coordinate)) +
+      radialArea capSample.primitive.value.eval energyRequest.depth evaluated.vertices.last.root.coordinate -
+      radialArea capSample.primitive.value.eval energyRequest.depth evaluated.vertices.first.root.coordinate
+
+set_option genInjectivity false in
 /-- A paid finite radial-energy evaluation on every actual segment of the original chart path.
 
 The request retains its coefficient bounds, refinement parameters and complete entry list; exact count, area and error
 caches include the endpoint radial correction. -/
-structure RequestedEnergy (evaluated : Evaluation charts original stage) (energyTarget :
-  Coordinate) (energyFloor : Nat) where
-  /-- The cached coefficient and model bounds on the original cap radial domain. -/ bounds : EnergyBounds
-    capSample domain
-  /-- The retained accuracy request using the actual segment count, target and stage floor. -/ request :
-    EnergyRequest bounds evaluated.vertices.path.segments.length energyTarget energyFloor
-  /-- The cached radial-triangle parameters at the retained request depth. -/ parameters : Parameters
-    request.depth
-  /-- The ordered cached energy samples on the actual original path segments. -/ entries : List
-    (ArcEnergy evaluated parameters
-    request.radius)
-  /-- The retained entries project exactly to the original ordered segment list. -/ segments_eq : entries.map
-    ArcEnergy.segment =
-    evaluated.vertices.path.segments
-  /-- The cached total number of retained radial triangles. -/ count : Nat
-  /-- The cached count equals the actual entry count times the retained refinement leaf count. -/ count_eq : count =
-    entries.length * (PreparedBoxTriangulation.boxTriangles parameters.mesh.partition.leaves).length
-  /-- The cached count is the original segment count times the explicit doubled fourth-power subdivision count. -/
-    count_refined : count = evaluated.vertices.path.segments.length * (2 * 4 ^ request.depth)
-  /-- The cached sum of actual retained radial boundary areas. -/ area : Gaussian
-  /-- The area cache equals the Gaussian sum of these exact entries' boundary areas. -/ area_eq : area =
-    gaussianSum (entries.map (fun entry => entry.polynomial.surface.boundaryArea))
-  /-- The cached sum of actual retained local energy errors. -/ error : Coordinate
-  /-- The error cache equals the coordinate sum of these exact local error budgets. -/ error_eq : error =
-    coordinateSum (entries.map (fun entry => entry.polynomial.surface.errorBudget))
-  /-- The actual cached error is at most the retained request's total error budget. -/ error_le : error ≤ request.total
-  /-- The cached total error is strictly below the original requested energy target. -/ error_lt : error < energyTarget
-  /-- The negative original energy target strictly bounds one quarter of the cached area's imaginary part. -/ lower :
-    -energyTarget < area.im / 4
-  /-- The cached radial boundary sum equals the actual path arc sum plus its retained last-minus-first radial
-    correction. -/ boundary : area = gaussianSum (entries.map (fun entry =>
-    arcArea capSample.primitive.value.eval request.depth
-      entry.segment.last.root.coordinate entry.segment.first.root.coordinate)) +
-    radialArea capSample.primitive.value.eval request.depth evaluated.vertices.last.root.coordinate -
-    radialArea capSample.primitive.value.eval request.depth evaluated.vertices.first.root.coordinate
+structure RequestedEnergy (evaluated : Evaluation charts original stage)
+    (energyTarget : Coordinate) (energyFloor : Nat) where
+  /-- The cached coefficient and model bounds on the original cap radial domain. -/
+  bounds : EnergyBounds capSample domain
+  /-- The retained accuracy request using the actual segment count, target and stage floor. -/
+  request : EnergyRequest bounds evaluated.vertices.path.segments.length energyTarget energyFloor
+  /-- The cached radial-triangle parameters at the retained request depth. -/
+  parameters : Parameters request.depth
+  /-- The ordered cached energy samples on the actual original path segments. -/
+  entries : List (ArcEnergy evaluated parameters request.radius)
+  /-- The cached total number of retained radial triangles. -/
+  count : Nat
+  /-- The cached sum of actual retained radial boundary areas and local energy errors. -/
+  summary : RequestedEnergySummary
+  /-- The segment-projection, triangle-count, area-sum and error-sum readback laws. -/
+  readbackLaws : RequestedEnergyReadbackLaws evaluated energyTarget energyFloor bounds request parameters entries
+    count summary
+  /-- The paid error-budget, imaginary-area lower bound and radial boundary-sum laws. -/
+  boundLaws : RequestedEnergyBoundLaws evaluated energyTarget energyFloor bounds request parameters entries summary
 
 constructive_injectivity RequestedEnergy
 
 namespace RequestedEnergy
+
+section
+variable {energyTarget : Coordinate} {energyFloor : Nat}
+
+/-- The cached sum of actual retained radial boundary areas. -/
+abbrev area (energy : RequestedEnergy evaluated energyTarget energyFloor) : Gaussian :=
+  energy.summary.area
+
+/-- The cached sum of actual retained local energy errors. -/
+abbrev error (energy : RequestedEnergy evaluated energyTarget energyFloor) : Coordinate :=
+  energy.summary.error
+
+/-- The retained entries project exactly to the original ordered segment list. -/
+theorem segments_eq (energy : RequestedEnergy evaluated energyTarget energyFloor) :
+    energy.entries.map ArcEnergy.segment = evaluated.vertices.path.segments :=
+  energy.readbackLaws.segments_eq
+
+/-- The cached count equals the actual entry count times the retained refinement leaf count. -/
+theorem count_eq (energy : RequestedEnergy evaluated energyTarget energyFloor) :
+    energy.count =
+      energy.entries.length * (PreparedBoxTriangulation.boxTriangles energy.parameters.mesh.partition.leaves).length :=
+  energy.readbackLaws.count_eq
+
+/-- The cached count is the original segment count times the explicit doubled fourth-power subdivision count. -/
+theorem count_refined (energy : RequestedEnergy evaluated energyTarget energyFloor) :
+    energy.count = evaluated.vertices.path.segments.length * (2 * 4 ^ energy.request.depth) :=
+  energy.readbackLaws.count_refined
+
+/-- The area cache equals the Gaussian sum of these exact entries' boundary areas. -/
+theorem area_eq (energy : RequestedEnergy evaluated energyTarget energyFloor) :
+    energy.area = gaussianSum (energy.entries.map (fun entry => entry.polynomial.surface.boundaryArea)) :=
+  energy.readbackLaws.area_eq
+
+/-- The error cache equals the coordinate sum of these exact local error budgets. -/
+theorem error_eq (energy : RequestedEnergy evaluated energyTarget energyFloor) :
+    energy.error = coordinateSum (energy.entries.map (fun entry => entry.polynomial.surface.errorBudget)) :=
+  energy.readbackLaws.error_eq
+
+/-- The actual cached error is at most the retained request's total error budget. -/
+theorem error_le (energy : RequestedEnergy evaluated energyTarget energyFloor) :
+    energy.error ≤ energy.request.total :=
+  energy.boundLaws.error_le
+
+/-- The cached total error is strictly below the original requested energy target. -/
+theorem error_lt (energy : RequestedEnergy evaluated energyTarget energyFloor) :
+    energy.error < energyTarget :=
+  energy.boundLaws.error_lt
+
+/-- The negative original energy target strictly bounds one quarter of the cached area's imaginary part. -/
+theorem lower (energy : RequestedEnergy evaluated energyTarget energyFloor) :
+    -energyTarget < energy.area.im / 4 :=
+  energy.boundLaws.lower
+
+/-- The cached radial boundary sum equals the actual path arc sum plus its retained last-minus-first radial
+  correction. -/
+theorem boundary (energy : RequestedEnergy evaluated energyTarget energyFloor) :
+    energy.area =
+      gaussianSum (energy.entries.map (fun entry =>
+        arcArea capSample.primitive.value.eval energy.request.depth
+          entry.segment.last.root.coordinate entry.segment.first.root.coordinate)) +
+      radialArea capSample.primitive.value.eval energy.request.depth evaluated.vertices.last.root.coordinate -
+      radialArea capSample.primitive.value.eval energy.request.depth evaluated.vertices.first.root.coordinate :=
+  energy.boundLaws.boundary
+
+end
 
 /-- Reuse the supplied energy bounds, paid request and refinement parameters to cache all actual segment samples and
 their exact finite sums. -/
@@ -395,12 +502,13 @@ their exact finite sums. -/
   have countEq : entries.length * (PreparedBoxTriangulation.boxTriangles parameters.mesh.partition.leaves).length =
       evaluated.vertices.path.segments.length * (2 * 4 ^ request.depth) := by
     rw [length, parameters.mesh.faceCount_eq]
-  exact ⟨bounds, request, parameters, entries, segments,
-    entries.length * (PreparedBoxTriangulation.boxTriangles parameters.mesh.partition.leaves).length, rfl, countEq,
-      area, rfl, error, rfl,
-    bounded, accurate, (Fraction.Order.Arithmetic.neg_lt_neg_direct accurate).trans_le
+  exact ⟨bounds, request, parameters, entries,
+    entries.length * (PreparedBoxTriangulation.boxTriangles parameters.mesh.partition.leaves).length,
+    ⟨area, error⟩,
+    ⟨segments, rfl, countEq, rfl, rfl⟩,
+    ⟨bounded, accurate, (Fraction.Order.Arithmetic.neg_lt_neg_direct accurate).trans_le
       (ArcEnergy.sum_lower entries),
-    ArcEnergy.boundary_sum entries chain⟩
+      ArcEnergy.boundary_sum entries chain⟩⟩
 
 /-- Construct the radial refinement from the actual retained segment coordinates and certify its polynomial energy
 sample using their original bounds. -/

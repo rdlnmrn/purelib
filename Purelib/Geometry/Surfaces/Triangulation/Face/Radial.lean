@@ -755,7 +755,7 @@ def interiorAt (parameter : Point Rational)
     InteriorPoint (data.points 0) (data.points 1) (data.points 2) :=
   let weights := weightsAt parameter 0
   let positive := weightsAt_positive parameter scalePositive scaleUpper timePositive timeUpper
-  ⟨weights.1, weights.2.1, weights.2.2, positive.1, positive.2.1, positive.2.2,
+  ⟨⟨weights.1, positive.1⟩, ⟨weights.2.1, positive.2.1⟩, ⟨weights.2.2, positive.2.2⟩,
     weightsAt_normalized parameter 0, map.eval parameter,
     (weightsAt_image data matrixOriginal linearOriginal mapOriginal parameter 0).symm⟩
 
@@ -1112,7 +1112,7 @@ include matrixOriginal linearOriginal in
 /-- The same retained affine map sends the original positive coordinate pair to its original native point. -/
 theorem interior_linear (interior : InteriorPoint (data.points 0) (data.points 1) (data.points 2)) :
     linear.eval ⟨interior.secondWeight, interior.thirdWeight⟩ = interior.point := by
-  have first : interior.firstWeight = 1 - interior.secondWeight - interior.thirdWeight := by
+  have first : interior.firstEntry.value = 1 - interior.secondEntry.value - interior.thirdEntry.value := by
     calc
       _ = (interior.firstWeight + interior.secondWeight + interior.thirdWeight) -
         interior.secondWeight - interior.thirdWeight := by ring1
@@ -1258,8 +1258,8 @@ theorem interiorBox_strict
   have recovered : linear.eval (inverse.eval point) = point := by
     rewrite [linearOriginal, inverseOriginal]
     exact RationalMap.Affine.after_inverse originalMatrix (data.points 0) point
-  refine ⟨⟨1 - (inverse.eval point).x - (inverse.eval point).y,
-    (inverse.eval point).x, (inverse.eval point).y, positive.1, positive.2.1, positive.2.2,
+  refine ⟨⟨⟨1 - (inverse.eval point).x - (inverse.eval point).y, positive.1⟩,
+    ⟨(inverse.eval point).x, positive.2.1⟩, ⟨(inverse.eval point).y, positive.2.2⟩,
     by ring1, point, ?_⟩, rfl⟩
   exact recovered.symm.trans (by
     rewrite [linearOriginal, RationalMap.Affine.eval, matrixOriginal, matrix_value]

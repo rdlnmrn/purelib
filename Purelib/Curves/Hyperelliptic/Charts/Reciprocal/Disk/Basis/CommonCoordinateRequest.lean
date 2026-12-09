@@ -132,34 +132,100 @@ theorem nonnegative : {intervals : List (BasisCommonInterval cover covers)} →
 end BasisCommonCoordinateBounds
 
 set_option genInjectivity false in
+/-- Specification equalities and coordinate-clearance bounds for a common coordinate request. -/
+structure BasisCommonCoordinateRequestLaws (regular : RegularBounds.Data cap)
+    (intervals : List (BasisCommonInterval cover covers)) (minimum : Nat)
+    (bounds : BasisCommonCoordinateBounds regular intervals)
+    (depth : Nat) (tolerance : Coordinate) : Prop where
+  /-- The shared depth is the deterministic first-quarter search for the retained maximum slope and clearance target. -/
+  depth_eq : depth = firstQuarterBelow (2 * bounds.maximum) minimum ((collar.coordinateBound / 20) / 2)
+  /-- The selected depth respects the requested minimum. -/
+  minimum_le : minimum ≤ depth
+  /-- The tolerance is the minimum of the unit, padded-square and two collar allowances. -/
+  tolerance_eq :
+    tolerance = min 1 (min regular.padded.squareTolerance
+      (min (collar.coordinateBound / 4) (((collar.coordinateBound / 20) / 2) / 8)))
+  /-- The shared reading tolerance is strictly positive. -/
+  positive : 0 < tolerance
+  /-- The shared reading tolerance is at most one. -/
+  small : tolerance ≤ 1
+  /-- The tolerance fits the retained padded square allowance. -/
+  padded : tolerance ≤ regular.padded.squareTolerance
+  /-- The tolerance fits one quarter of the collar coordinate bound. -/
+  clearance : tolerance ≤ collar.coordinateBound / 4
+  /-- The combined spatial and reading error fits one twentieth of the collar coordinate bound. -/
+  paid : 2 * (quarterRadius bounds.maximum depth + 4 * tolerance) ≤ collar.coordinateBound / 20
+
+set_option genInjectivity false in
 /-- A common spatial depth and reading tolerance paying coordinate clearance on every retained interval.
 
 The depth respects the supplied floor, and the tolerance fits the padded square, unit and collar constraints before
 polynomial acquisition. -/
 structure BasisCommonCoordinateRequest (regular : RegularBounds.Data cap)
     (intervals : List (BasisCommonInterval cover covers)) (minimum : Nat) where
-  /-- The retained coordinate-bound bank on the actual common intervals. -/ bounds :
-    BasisCommonCoordinateBounds regular
-    intervals
-  /-- The selected shared spatial depth. -/ depth : Nat
-  /-- The shared depth is the deterministic first-quarter search for the retained maximum slope and clearance target. -/
-    depth_eq : depth = firstQuarterBelow (2 * bounds.maximum) minimum ((collar.coordinateBound / 20) / 2)
-  /-- The selected depth respects the requested minimum. -/ minimum_le : minimum ≤ depth
-  /-- The shared positive root-reading tolerance. -/ tolerance : Coordinate
-  /-- The tolerance is the minimum of the unit, padded-square and two collar allowances. -/ tolerance_eq : tolerance =
-    min 1 (min regular.padded.squareTolerance
-    (min (collar.coordinateBound / 4) (((collar.coordinateBound / 20) / 2) / 8)))
-  /-- The shared reading tolerance is strictly positive. -/ positive : 0 < tolerance
-  /-- The shared reading tolerance is at most one. -/ small : tolerance ≤ 1
-  /-- The tolerance fits the retained padded square allowance. -/ padded : tolerance ≤ regular.padded.squareTolerance
-  /-- The tolerance fits one quarter of the collar coordinate bound. -/ clearance : tolerance ≤ collar.coordinateBound /
-    4
-  /-- The combined spatial and reading error fits one twentieth of the collar coordinate bound. -/ paid : 2 *
-    (quarterRadius bounds.maximum depth + 4 * tolerance) ≤ collar.coordinateBound / 20
+  /-- The retained coordinate-bound bank on the actual common intervals. -/
+  bounds : BasisCommonCoordinateBounds regular intervals
+  /-- The selected shared spatial depth. -/
+  depth : Nat
+  /-- The shared positive root-reading tolerance. -/
+  tolerance : Coordinate
+  /-- Specification equalities and coordinate-clearance bounds for the request. -/
+  laws : BasisCommonCoordinateRequestLaws regular intervals minimum bounds depth tolerance
 
 constructive_injectivity BasisCommonCoordinateRequest
 
 namespace BasisCommonCoordinateRequest
+
+/-- The shared depth is the deterministic first-quarter search for the retained maximum slope and clearance target. -/
+theorem depth_eq {intervals : List (BasisCommonInterval cover covers)} {minimum : Nat}
+    (request : BasisCommonCoordinateRequest regular intervals minimum) :
+    request.depth =
+      firstQuarterBelow (2 * request.bounds.maximum) minimum ((collar.coordinateBound / 20) / 2) :=
+  request.laws.depth_eq
+
+/-- The selected depth respects the requested minimum. -/
+theorem minimum_le {intervals : List (BasisCommonInterval cover covers)} {minimum : Nat}
+    (request : BasisCommonCoordinateRequest regular intervals minimum) :
+    minimum ≤ request.depth :=
+  request.laws.minimum_le
+
+/-- The tolerance is the minimum of the unit, padded-square and two collar allowances. -/
+theorem tolerance_eq {intervals : List (BasisCommonInterval cover covers)} {minimum : Nat}
+    (request : BasisCommonCoordinateRequest regular intervals minimum) :
+    request.tolerance = min 1 (min regular.padded.squareTolerance
+      (min (collar.coordinateBound / 4) (((collar.coordinateBound / 20) / 2) / 8))) :=
+  request.laws.tolerance_eq
+
+/-- The shared reading tolerance is strictly positive. -/
+theorem positive {intervals : List (BasisCommonInterval cover covers)} {minimum : Nat}
+    (request : BasisCommonCoordinateRequest regular intervals minimum) :
+    0 < request.tolerance :=
+  request.laws.positive
+
+/-- The shared reading tolerance is at most one. -/
+theorem small {intervals : List (BasisCommonInterval cover covers)} {minimum : Nat}
+    (request : BasisCommonCoordinateRequest regular intervals minimum) :
+    request.tolerance ≤ 1 :=
+  request.laws.small
+
+/-- The tolerance fits the retained padded square allowance. -/
+theorem padded {intervals : List (BasisCommonInterval cover covers)} {minimum : Nat}
+    (request : BasisCommonCoordinateRequest regular intervals minimum) :
+    request.tolerance ≤ regular.padded.squareTolerance :=
+  request.laws.padded
+
+/-- The tolerance fits one quarter of the collar coordinate bound. -/
+theorem clearance {intervals : List (BasisCommonInterval cover covers)} {minimum : Nat}
+    (request : BasisCommonCoordinateRequest regular intervals minimum) :
+    request.tolerance ≤ collar.coordinateBound / 4 :=
+  request.laws.clearance
+
+/-- The combined spatial and reading error fits one twentieth of the collar coordinate bound. -/
+theorem paid {intervals : List (BasisCommonInterval cover covers)} {minimum : Nat}
+    (request : BasisCommonCoordinateRequest regular intervals minimum) :
+    2 * (quarterRadius request.bounds.maximum request.depth + 4 * request.tolerance) ≤
+      collar.coordinateBound / 20 :=
+  request.laws.paid
 
 /-- Search for a shared spatial depth and choose a positive reading tolerance paying all retained coordinate
 constraints.
@@ -196,18 +262,30 @@ collar allowances. -/
     simp only [quarterRadius, Fraction.Field.div_eq_mul_inv_direct]; ring1
   change quarterRadius (2 * bounds.maximum) depth < half at spatial
   rw [spatialEq] at spatial
-  refine ⟨bounds, depth, rfl, firstQuarterBelow_ge _ _ _, tolerance, rfl, positive,
-    Fraction.Order.Basic.min_le_left _ _,
-    (Fraction.Order.Basic.min_le_right _ _).trans (Fraction.Order.Basic.min_le_left _ _),
-    (Fraction.Order.Basic.min_le_right _ _).trans ((Fraction.Order.Basic.min_le_right _ _).trans
-      (Fraction.Order.Basic.min_le_left _ _)), ?_⟩
-  have halves : half + half = collar.coordinateBound / 20 := by
-    change ((collar.coordinateBound / 20) / 2) + ((collar.coordinateBound / 20) / 2) = _
-    exact (show _ = ((collar.coordinateBound / 20) / 2) * 2 by ring1).trans
-      (Fraction.Field.div_mul_cancel_of_ne _ _ (by decide))
-  exact (show 2 * (quarterRadius bounds.maximum depth + 4 * tolerance) =
-    2 * quarterRadius bounds.maximum depth + 8 * tolerance by ring1).trans_le
-    ((Fraction.Order.Arithmetic.add_le_add_direct spatial.le numerical).trans_eq halves)
+  have paid :
+      2 * (quarterRadius bounds.maximum depth + 4 * tolerance) ≤ collar.coordinateBound / 20 := by
+    have halves : half + half = collar.coordinateBound / 20 := by
+      change ((collar.coordinateBound / 20) / 2) + ((collar.coordinateBound / 20) / 2) = _
+      exact (show _ = ((collar.coordinateBound / 20) / 2) * 2 by ring1).trans
+        (Fraction.Field.div_mul_cancel_of_ne _ _ (by decide))
+    exact (show 2 * (quarterRadius bounds.maximum depth + 4 * tolerance) =
+      2 * quarterRadius bounds.maximum depth + 8 * tolerance by ring1).trans_le
+      ((Fraction.Order.Arithmetic.add_le_add_direct spatial.le numerical).trans_eq halves)
+  exact
+    { bounds
+      depth
+      tolerance
+      laws := by
+        exact
+          { depth_eq := rfl
+            minimum_le := firstQuarterBelow_ge _ _ _
+            tolerance_eq := rfl
+            positive
+            small := Fraction.Order.Basic.min_le_left _ _
+            padded := (Fraction.Order.Basic.min_le_right _ _).trans (Fraction.Order.Basic.min_le_left _ _)
+            clearance := (Fraction.Order.Basic.min_le_right _ _).trans
+              ((Fraction.Order.Basic.min_le_right _ _).trans (Fraction.Order.Basic.min_le_left _ _))
+            paid } }
 
 /-- Additional spatial refinement and a smaller angular tolerance preserve the already selected coordinate clearance. -/
 theorem paid_later {intervals : List (BasisCommonInterval cover covers)} {minimum laterDepth : Nat}

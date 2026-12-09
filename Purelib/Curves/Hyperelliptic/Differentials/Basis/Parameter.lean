@@ -29,30 +29,35 @@ variable {genus : Nat} (curve : HyperellipticCurve genus) (jet : InfinityCoeffic
 variable (preparation : Preparation curve.polynomial curve.squarefree)
 variable (input : OddPowerDifferential curve.polynomial)
 
+set_option genInjectivity false in
 /-- The original exact primitives and finite infinity decomposition of one derivative differential.
 
 The denominator chain retains its original squarefree curve and input.
 The degree reduction consumes the chain's own zero-pair remainder.
 The last component is indexed by that same reduced and scaled numerator.
 -/
-abbrev Reduced :=
-  (chain : Chain curve.polynomial input input.denominatorPairs) ×
-  (degree : {value : Reduction.Numerator.Reduced preparation chain.remainder //
-    value = Reduction.Numerator.ofChain preparation chain}) ×
-  Decomposition curve jet (degree.val.remainder.numerator.scale degree.val.remainder.scale)
+structure Reduced where
+  /-- The retained denominator-lowering chain of the original input differential. -/
+  chain : Chain curve.polynomial input input.denominatorPairs
+  /-- The retained numerator degree reduction consuming the chain's zero-pair remainder. -/
+  degree : Reduction.Numerator.Reduced preparation chain.remainder
+  /-- The degree reduction is literally the `ofChain` reduction of the retained chain. -/
+  degree_eq : degree = Reduction.Numerator.ofChain preparation chain
+  /-- The finite infinity decomposition of the reduced and scaled numerator. -/
+  decomposition : Decomposition curve jet (degree.remainder.numerator.scale degree.remainder.scale)
 
 /-- A retained reduction with the successful coordinates of its own finite decomposition. -/
 abbrev CoordinateReduction :=
   (reduced : Reduced curve jet preparation input) ×
     {coordinates : {value // combination curve jet value =
-      (reduced.2.1.val.remainder.numerator.scale reduced.2.1.val.remainder.scale).normalize} //
-      reduced.2.2 = .inl coordinates}
+      (reduced.degree.remainder.numerator.scale reduced.degree.remainder.scale).normalize} //
+      reduced.decomposition = .inl coordinates}
 
 /-- Reduce the given original odd-power differential with the shared curve preparation and infinity table. -/
 @[expose] def reduce : Reduced curve jet preparation input :=
   let chain := Chain.build preparation input.denominatorPairs input rfl
   let degree := Reduction.Numerator.ofChain preparation chain
-  ⟨chain, ⟨degree, rfl⟩, decomposeReduced curve jet preparation chain.remainder degree⟩
+  ⟨chain, degree, rfl, decomposeReduced curve jet preparation chain.remainder degree⟩
 
 /-- Compare the original coefficient with its retained basis and exact primitive terms.
 
@@ -62,23 +67,23 @@ numerator of that retained degree reduction.
 -/
 theorem coefficient_eq (reduced : Reduced curve jet preparation input)
     (coordinates : {value // combination curve jet value =
-      (reduced.2.1.val.remainder.numerator.scale reduced.2.1.val.remainder.scale).normalize})
+      (reduced.degree.remainder.numerator.scale reduced.degree.remainder.scale).normalize})
     (point : Canonical) :
     (input.scale * input.numerator.eval point) * curve.polynomial.eval point =
       (combination curve jet coordinates.val).eval point * curve.polynomial.eval point ^ (input.denominatorPairs + 1) +
-        (reduced.2.1.val.specification.differential.scale *
-          reduced.2.1.val.specification.differential.numerator.eval point) *
+        (reduced.degree.specification.differential.scale *
+          reduced.degree.specification.differential.numerator.eval point) *
           curve.polynomial.eval point ^ input.denominatorPairs +
-        reduced.1.exactCoefficient point * curve.polynomial.eval point := by
-  let chain := reduced.1
-  let degree := reduced.2.1
+        reduced.chain.exactCoefficient point * curve.polynomial.eval point := by
+  let chain := reduced.chain
+  let degree := reduced.degree
   have identity := Reduction.Numerator.ofChain_coefficient_eq preparation chain point
-  rewrite [← degree.property] at identity
+  rewrite [← reduced.degree_eq] at identity
   have evaluated := congrArg (fun candidate => candidate.eval point) coordinates.property
   rewrite [eval_normalize, eval_scale] at evaluated
   exact identity.trans (congrArg (fun coefficient : Canonical =>
     coefficient * curve.polynomial.eval point ^ (input.denominatorPairs + 1) +
-      (degree.val.specification.differential.scale * degree.val.specification.differential.numerator.eval point) *
+      (degree.specification.differential.scale * degree.specification.differential.numerator.eval point) *
         curve.polynomial.eval point ^ input.denominatorPairs +
       chain.exactCoefficient point * curve.polynomial.eval point) evaluated.symm)
 

@@ -27,7 +27,7 @@ open Purelib.Polynomial.Dense.Gaussian.Roots.Certificate (ExactRoot)
     (index : Fin incidences.occurrences.length) : IO Unit := do
   let fibres : Option (OwnerFibre (incidences.prepared index).leftBoundary.spectrum
       (spectralRectangle (-2) 2 1 (by decide) (by decide)) 0 ×
-      ((upper : RationalSpectrum ([first, next].get (incidences.occurrences.get index).1)
+      ((upper : BoxSpectrum ([first, next].get (incidences.occurrences.get index).1)
           (incidences.occurrences.get index).cell.upper) ×
         OwnerFibre upper (spectralRectangle (-2) 2 1 (by decide) (by decide)) 0)) :=
     incidences.endpointFibres (epsilon := 1) (by decide) 0 (left := -2) (right := 2)
@@ -95,7 +95,7 @@ open Purelib.Polynomial.Dense.Gaussian.Roots.Certificate (ExactRoot)
     (index : Fin incidences.occurrences.length) : IO Unit := do
   let fibres : Option (OwnerFibre (incidences.prepared index).leftBoundary.spectrum
       (spectralRectangle (-2) 2 1 (by decide) (by decide)) 1 ×
-      ((upper : RationalSpectrum ([first, next].get (incidences.occurrences.get index).1)
+      ((upper : BoxSpectrum ([first, next].get (incidences.occurrences.get index).1)
           (incidences.occurrences.get index).cell.upper) ×
         OwnerFibre upper (spectralRectangle (-2) 2 1 (by decide) (by decide)) 1)) :=
     incidences.endpointFibres (epsilon := 1) (by decide) 1 (left := -2) (right := 2)
@@ -110,7 +110,7 @@ open Purelib.Polynomial.Dense.Gaussian.Roots.Certificate (ExactRoot)
       for lastEntry in lastFibre.val do
         have coverage := incidences.endpointFibres_covers (epsilon := 1) (by decide) 1
           (left := -2) (right := 2) (by decide) 1 (by decide) (by constructor <;> decide +kernel)
-          index firstFibre upper lastFibre reading firstEntry.1 lastEntry.1
+          index firstFibre upper lastFibre firstEntry.1 lastEntry.1
         let _ := coverage
     pure ()
 
@@ -139,7 +139,7 @@ open Purelib.Polynomial.Dense.Gaussian.Roots.Certificate (ExactRoot)
                 slot inventory observed index root degree branch real atValue
               let spectralIndex := event.location.index
               let sample := (resultReal event.spectrum.result event.spectrum.readbacks spectralIndex).sample 0
-              unless event.factorIndex.val == index.val && event.root.point == root.point &&
+              unless event.selected.factorIndex.val == index.val && event.selected.root.point == root.point &&
                   resultMultiplicity event.spectrum.result spectralIndex == 1 &&
                   decide (sample.re = 0 ∧ sample.im = 0) do
                 throw (IO.userError "event zero did not retain its original spectral root")

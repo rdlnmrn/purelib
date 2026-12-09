@@ -10,6 +10,7 @@ import Purelib.Data.List.Filter
 import Purelib.Data.List.Map
 import Purelib.Data.List.Append
 import Purelib.Tactic.QuotientFreeOmega
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Axis cuts of ordered triangle fans
 
@@ -26,7 +27,7 @@ open Purelib.Geometry.Plane (Point)
 open Purelib.Geometry.Triangles
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open Purelib.Geometry.Polygons.SignedArea
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open ClippedTriangle
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Gaussian.Basic (Canonical)

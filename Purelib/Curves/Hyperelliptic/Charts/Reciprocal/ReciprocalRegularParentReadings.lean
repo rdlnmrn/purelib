@@ -29,7 +29,6 @@ import Purelib.Integration.Path.JoinedTraceIncrements
 import Purelib.Integration.Path.PairedAreaBlocks
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Integration.Path.PairedIncrementComparison
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
@@ -142,9 +141,9 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential other :
     (fun i => (entries.get i).sourceCenteredArea - (entries.get i).chartCenteredArea)
     request.allowance (fun i => (entries.get i).centered_bounded.le)
   rw [sumFin_sub] at centered
-  exact ⟨firstCap, otherCap, entries, shared,
-    sourceArea, rfl, chartArea, rfl, correction, rfl, estimate.trans_lt paid,
-    sourceCenteredArea, rfl, chartCenteredArea, rfl, centered.trans_lt paid⟩
+  exact ⟨firstCap, otherCap, entries,
+    ⟨sourceArea, chartArea, correction, sourceCenteredArea, chartCenteredArea⟩,
+    ⟨shared, rfl, rfl, rfl, estimate.trans_lt paid, rfl, rfl, centered.trans_lt paid⟩⟩
 
 /-- Every actual first endpoint stage in the reread bank is above the requested reading floor. -/
 theorem Evaluation.atReadingFloor_firstStage (evaluated : request.Evaluation) (floor : Nat)

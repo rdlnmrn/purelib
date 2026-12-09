@@ -37,7 +37,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
   {data : Polynomials differential} {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
   {origin : Owners.Point cap 0} {jet : InfinityCoefficients.Jet curve}
   {remainder : InverseSquareRoot.ResidualFactor (InfinityCoefficients.radicand curve) genus jet.val}
-  {retained : jet.Principal data.1.val differential.scale}
+  {retained : jet.Principal data.padded.val differential.scale}
   {primitive : Antiderivative.ReciprocalPrimitive retained.val genus}
 
 /-- The original local expansion result on the same supplied quarter curve and its actual total-form programme. -/
@@ -47,8 +47,8 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
     (edges : DyadicEdges 0 start finish)
     (source : QuarterProgram (unitBound := unitBound) (collarBound := collarBound)
       cached bounds quarter entry edges) :=
-  Readings.Jets.Preparation (source := source.2.2) (origin := origin) (jet := jet) (remainder := remainder)
-    (polynomial := data.1) (retained := retained) (primitive := primitive)
+  Readings.Jets.Preparation (source := source.program) (origin := origin) (jet := jet) (remainder := remainder)
+    (polynomial := data.padded) (retained := retained) (primitive := primitive)
 
 /-- The four original expansion preparations keep their exact supplied source programmes and curve-bank parents. -/
 @[expose] def Expansions {entries : Integral.Entries base nonzero} {cached : data.Bounds base}
@@ -66,7 +66,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
     {edges : DyadicEdges 0 start finish}
     (stored : Programs (unitBound := unitBound) (collarBound := collarBound) entries cached bounds edges)
     (index : Fin Integral.quarters.length) :=
-  Readings.Jets.Model (stored.get index).2.2 origin jet remainder data.1 retained primitive
+  Readings.Jets.Model (stored.get index).program origin jet remainder data.padded retained primitive
 
 /-- Sampling operations retain the original source programme and its same finite expansion parents at a quarter. -/
 @[expose] def expandedOperations {entries : Integral.Entries base nonzero} {cached : data.Bounds base}
@@ -76,8 +76,8 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
     (index : Fin Integral.quarters.length) :
     CertifiedProgram.ModelOperations (ExpandedModel (origin := origin) (jet := jet) (remainder := remainder)
       (retained := retained) (primitive := primitive) stored index) :=
-  Readings.Jets.operations (source := (stored.get index).2.2) (origin := origin) (jet := jet)
-    (remainder := remainder) (polynomial := data.1) (retained := retained) (primitive := primitive)
+  Readings.Jets.operations (source := (stored.get index).program) (origin := origin) (jet := jet)
+    (remainder := remainder) (polynomial := data.padded) (retained := retained) (primitive := primitive)
 
 /-- An actual expanded programme retains its same source programme and actual output comparison.
 
@@ -92,7 +92,7 @@ their supplied source and curve parents.
     (index : Fin Integral.quarters.length) :=
   (produced : CertifiedProgram.Program (expandedOperations (origin := origin) (jet := jet)
     (remainder := remainder) (retained := retained) (primitive := primitive) stored index)) ×
-    NamedEquivalent (stored.get index).2.2.output.name produced.output.name
+    NamedEquivalent (stored.get index).program.output.name produced.output.name
 
 /-- The original dependent product retains four complete expansion results at their same supplied source occurrences. -/
 @[expose] def Expanded {entries : Integral.Entries base nonzero} {cached : data.Bounds base}
@@ -122,10 +122,10 @@ theorem stage_index {entries : Integral.Entries base nonzero} {cached : data.Bou
     {edges : DyadicEdges 0 start finish}
     (stored : Built (unitBound := unitBound) (collarBound := collarBound)
       entries cached pairs degreeBound bounds edges) (index : Fin Integral.quarters.length) (depth : Nat) :
-    (((stored.val.get index).2.2.stage depth).model).1 = depth := by
+    (((stored.val.get index).program.stage depth).model).1 = depth := by
   have whole := congrArg (fun bank : Programs (unitBound := unitBound) (collarBound := collarBound)
     entries cached bounds edges => bank.get index) stored.property
-  exact (congrArg (fun value => ((value.2.2.stage depth).model).1) whole).trans
+  exact (congrArg (fun value => ((value.program.stage depth).model).1) whole).trans
     (get_programs_stage_index entries cached pairs degreeBound bounds edges index depth)
 
 end Built
@@ -166,9 +166,9 @@ private theorem moved_index (index : Fin Integral.quarters.length)
     (source : QuarterProgram (unitBound := unitBound) (collarBound := collarBound)
       cached bounds (Integral.quarters[index.val]'index.isLt) (entries.get index) edges)
     (sourceSame : source = stored.val.get index) (depth : Nat) :
-    (((moveQuarter entries cached bounds edges index entry same source).2.2.stage depth).model).1 = depth := by
+    (((moveQuarter entries cached bounds edges index entry same source).program.stage depth).model).1 = depth := by
   cases same
-  exact (congrArg (fun value => ((value.2.2.stage depth).model).1) sourceSame).trans
+  exact (congrArg (fun value => ((value.program.stage depth).model).1) sourceSame).trans
     (stored.stage_index index depth)
 
 /-- The exact moved result type returns to its original supplied whole source programme and curve occurrence. -/
@@ -199,8 +199,8 @@ private def expandQuarter (index : Fin Integral.quarters.length)
       (origin := origin) (jet := jet) (remainder := remainder) (retained := retained) (primitive := primitive)
       cached bounds (Integral.quarters[index.val]'index.isLt) (entries.get index) edges (stored.val.get index) :=
   let source := moveQuarter entries cached bounds edges index entry entryOrigin supplied
-  let produced := Readings.Jets.prepare (source := source.2.2) (origin := origin) (jet := jet)
-    (remainder := remainder) (polynomial := data.1) (retained := retained) (primitive := primitive)
+  let produced := Readings.Jets.prepare (source := source.program) (origin := origin) (jet := jet)
+    (remainder := remainder) (polynomial := data.padded) (retained := retained) (primitive := primitive)
     (Integral.quarterBase_ne_zero base nonzero _) pairs degreeBound
     (moved_index entries cached pairs degreeBound bounds edges stored index entry entryOrigin supplied sourceOrigin)
     root bounds jetBounds anchor setup
@@ -227,8 +227,8 @@ def expand : Expansions (origin := origin) (jet := jet) (remainder := remainder)
 theorem get_expand (index : Fin Integral.quarters.length) :
     DependentProduct.get Integral.quarters
       (expand entries cached pairs degreeBound bounds edges stored jetBounds anchor setup) index =
-    Readings.Jets.prepare (source := (stored.val.get index).2.2) (origin := origin) (jet := jet)
-      (remainder := remainder) (polynomial := data.1) (retained := retained) (primitive := primitive)
+    Readings.Jets.prepare (source := (stored.val.get index).program) (origin := origin) (jet := jet)
+      (remainder := remainder) (polynomial := data.padded) (retained := retained) (primitive := primitive)
       (Integral.quarterBase_ne_zero base nonzero _) pairs degreeBound
       (stored.stage_index index) root bounds jetBounds anchor setup := by
   unfold expand
@@ -247,8 +247,8 @@ theorem get_expand_radius (index : Fin Integral.quarters.length) :
       cached bounds (Integral.quarters[index.val]'index.isLt) (entries.get index) edges (stored.val.get index) =>
       value.1)
     (get_expand entries cached pairs degreeBound bounds edges stored jetBounds anchor setup index)).trans
-      (Readings.Jets.prepare_radius (source := (stored.val.get index).2.2)
-        (origin := origin) (jet := jet) (remainder := remainder) (polynomial := data.1)
+      (Readings.Jets.prepare_radius (source := (stored.val.get index).program)
+        (origin := origin) (jet := jet) (remainder := remainder) (polynomial := data.padded)
         (retained := retained) (primitive := primitive) (Integral.quarterBase_ne_zero base nonzero _)
         pairs degreeBound (stored.stage_index index) root bounds jetBounds anchor setup)
 
@@ -311,19 +311,19 @@ theorem realize_stage_index
     (index : Fin Integral.quarters.length) (depth : Nat) :
     ((DependentProduct.get Integral.quarters
       (realize entries cached pairs degreeBound bounds edges stored jetBounds anchor setup prepared near)
-      index).1.stage depth).model.1 = depth := by
+      index).1.stage depth).model.index = depth := by
   let actual := DependentProduct.get Integral.quarters prepared.val index
   let Indexed := fun (value : PreparedQuarter (unitBound := unitBound) (collarBound := collarBound)
     (origin := origin) (jet := jet) (remainder := remainder) (retained := retained) (primitive := primitive)
     cached bounds (Integral.quarters[index.val]'index.isLt) (entries.get index) edges (stored.val.get index)) =>
-    ∀ paid current, ((value.2 paid).1.stage current).model.1 = current
+    ∀ paid current, ((value.2 paid).1.stage current).model.index = current
   have whole := (congrArg (fun bank : Expansions (origin := origin) (jet := jet) (remainder := remainder)
     (retained := retained) (primitive := primitive) stored.val =>
     DependentProduct.get Integral.quarters bank index) prepared.property).trans
       (get_expand entries cached pairs degreeBound bounds edges stored jetBounds anchor setup index)
   have canonical : Indexed actual := Eq.mp (congrArg Indexed whole.symm)
-    (Readings.Jets.prepare_stage_index (source := (stored.val.get index).2.2)
-      (origin := origin) (jet := jet) (remainder := remainder) (polynomial := data.1)
+    (Readings.Jets.prepare_stage_index (source := (stored.val.get index).program)
+      (origin := origin) (jet := jet) (remainder := remainder) (polynomial := data.padded)
       (retained := retained) (primitive := primitive) (Integral.quarterBase_ne_zero base nonzero _)
       pairs degreeBound (stored.stage_index index) root bounds jetBounds anchor setup)
   unfold realize
@@ -388,15 +388,15 @@ def concatenate (expanded : Expanded (origin := origin) (jet := jet) (remainder 
   let fourth := get expanded ⟨3, by decide +kernel⟩
   let produced := first.1.addFour second.1 third.1 fourth.1
   let earlier := Name.Coherent.Arithmetic.Sum.Congruence.coherentAdd_respects
-    (stored.get ⟨0, by decide +kernel⟩).2.2.output first.1.output
-    (stored.get ⟨1, by decide +kernel⟩).2.2.output second.1.output first.2 second.2
+    (stored.get ⟨0, by decide +kernel⟩).program.output first.1.output
+    (stored.get ⟨1, by decide +kernel⟩).program.output second.1.output first.2 second.2
   let later := Name.Coherent.Arithmetic.Sum.Congruence.coherentAdd_respects
-    (stored.get ⟨2, by decide +kernel⟩).2.2.output third.1.output
-    (stored.get ⟨3, by decide +kernel⟩).2.2.output fourth.1.output third.2 fourth.2
+    (stored.get ⟨2, by decide +kernel⟩).program.output third.1.output
+    (stored.get ⟨3, by decide +kernel⟩).program.output fourth.1.output third.2 fourth.2
   let compared := Name.Coherent.Arithmetic.Sum.Congruence.coherentAdd_respects
-    ((stored.get ⟨0, by decide +kernel⟩).2.2.output.add (stored.get ⟨1, by decide +kernel⟩).2.2.output)
+    ((stored.get ⟨0, by decide +kernel⟩).program.output.add (stored.get ⟨1, by decide +kernel⟩).program.output)
     (first.1.output.add second.1.output)
-    ((stored.get ⟨2, by decide +kernel⟩).2.2.output.add (stored.get ⟨3, by decide +kernel⟩).2.2.output)
+    ((stored.get ⟨2, by decide +kernel⟩).program.output.add (stored.get ⟨3, by decide +kernel⟩).program.output)
     (third.1.output.add fourth.1.output) earlier later
   let names := congrArg (fun value : Name.Coherent.CoherentNamed => value.name) (Programs.channels_eq stored)
   let comparedChannels := NamedEquivalent.transport names.symm rfl (compared.trans produced.2)

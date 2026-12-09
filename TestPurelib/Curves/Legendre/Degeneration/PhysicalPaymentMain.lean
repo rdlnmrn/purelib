@@ -1,6 +1,7 @@
 module
 
 import Purelib.Examples.Curves.Legendre.Degeneration.PhysicalPayment
+import Purelib.Examples.Curves.Legendre.Degeneration.PhysicalPayment.Inspection
 
 /-! # Native physical crop and original-programme comparison -/
 

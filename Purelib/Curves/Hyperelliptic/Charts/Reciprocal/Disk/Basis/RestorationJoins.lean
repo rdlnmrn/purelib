@@ -118,30 +118,57 @@ open Purelib.Data.Rat.Fraction.Compatibility
 variable {bounds : ReciprocalPaddedInverse.UniformBounds regular.padded}
 
 set_option genInjectivity false in
+/-- Positivity, caching specification equalities and endpoint budget payment for a basis restoration request. -/
+structure BasisRestorationRequestLaws (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
+    (joined : ArcOwners.Join first last)
+    (target : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat)
+    (endpointTarget : Normalization.InverseRootPolynomial.Coordinate)
+    (radial : JunctionRequests.BasisRequest basis joined target floor)
+    (scale budget : Normalization.InverseRootPolynomial.Coordinate)
+    (comparison : Gaussian.Equivalence.Comparison
+      (Gaussian.Name.Sampling.approximation first.coordinates.coordinate.prepared.denominator.name)
+      (Gaussian.Name.Sampling.approximation last.coordinates.coordinate.prepared.denominator.name)
+      floor floor budget)
+    (stage : Nat) : Prop where
+  /-- The whole restoration target is positive. -/
+  positive : 0 < target
+  /-- The endpoint allowance is one sixteenth of the original target. -/
+  endpoint_eq : endpointTarget = target / 16
+  /-- The scale is twice the original basis coefficient bound. -/
+  scale_eq : scale = 2 * basis.coefficient
+  /-- The coordinate comparison allowance is positive. -/
+  budget_positive : 0 < budget
+  /-- The scaled coordinate allowance fits the retained endpoint target. -/
+  paid : scale * budget ≤ endpointTarget
+  /-- The common stage is exactly the maximum of all retained comparison indices. -/
+  index_eq : stage = max radial.index (max comparison.leftIndex comparison.rightIndex)
+
+set_option genInjectivity false in
 /-- A shared request for the actual joined root coordinates, endpoint gaps and radial-potential restoration.
 
 It retains separate endpoint and radial allowances and one sufficient stage before coefficient-dependent evaluation. -/
 structure BasisRestorationRequest (basis : ReciprocalPaddedBasisBounds.BasisBounds
   bounds) (joined : ArcOwners.Join first last)
     (target : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat) where
-  /-- The whole restoration target is positive. -/ positive : 0 < target
-  /-- The retained local endpoint-gap allowance. -/ endpointTarget : Normalization.InverseRootPolynomial.Coordinate
-  /-- The endpoint allowance is one sixteenth of the original target. -/ endpoint_eq : endpointTarget = target / 16
-  /-- The actual retained homogeneous radial comparison request. -/ radial :
-    JunctionRequests.BasisRequest basis joined target floor
-  /-- The cached endpoint comparison coefficient scale. -/ scale : Normalization.InverseRootPolynomial.Coordinate
-  /-- The scale is twice the original basis coefficient bound. -/ scale_eq : scale = 2 * basis.coefficient
-  /-- The retained original root-coordinate comparison allowance. -/ budget :
-    Normalization.InverseRootPolynomial.Coordinate
-  /-- The coordinate comparison allowance is positive. -/ budget_positive : 0 < budget
-  /-- The scaled coordinate allowance fits the retained endpoint target. -/ paid : scale * budget ≤ endpointTarget
-  /-- The actual comparison of the two original prepared denominator root names. -/ comparison :
+  /-- The retained local endpoint-gap allowance. -/
+  endpointTarget : Normalization.InverseRootPolynomial.Coordinate
+  /-- The actual retained homogeneous radial comparison request. -/
+  radial : JunctionRequests.BasisRequest basis joined target floor
+  /-- The cached endpoint comparison coefficient scale. -/
+  scale : Normalization.InverseRootPolynomial.Coordinate
+  /-- The retained original root-coordinate comparison allowance. -/
+  budget : Normalization.InverseRootPolynomial.Coordinate
+  /-- The actual comparison of the two original prepared denominator root names. -/
+  comparison :
     Gaussian.Equivalence.Comparison
-    (Gaussian.Name.Sampling.approximation first.coordinates.coordinate.prepared.denominator.name)
-    (Gaussian.Name.Sampling.approximation last.coordinates.coordinate.prepared.denominator.name) floor floor budget
-  /-- The cached sufficient stage for radial and coordinate comparisons. -/ index : Nat
-  /-- The common stage is exactly the maximum of all retained comparison indices. -/ index_eq : index = max radial.index
-    (max comparison.leftIndex comparison.rightIndex)
+      (Gaussian.Name.Sampling.approximation first.coordinates.coordinate.prepared.denominator.name)
+      (Gaussian.Name.Sampling.approximation last.coordinates.coordinate.prepared.denominator.name)
+      floor floor budget
+  /-- The cached sufficient stage for radial and coordinate comparisons. -/
+  index : Nat
+  /-- Positivity, caching specification equalities and endpoint budget payment for the request. -/
+  laws : BasisRestorationRequestLaws basis joined target floor endpointTarget radial scale budget
+    comparison index
 
 constructive_injectivity BasisRestorationRequest
 
@@ -162,9 +189,21 @@ namespace BasisRestorationRequest
   let budget := Rational.Budget.Weighted.allowance endpointTarget scale
   have budgetPositive := Rational.Budget.Weighted.allowance_positive endpointPositive nonnegative
   let comparison := joined.coordinate.compare floor floor budget budgetPositive
-  exact ⟨positive, endpointTarget, rfl, radial, scale, rfl, budget, budgetPositive,
-    Rational.Budget.Weighted.mul_allowance_le endpointPositive.le nonnegative, comparison,
-    max radial.index (max comparison.leftIndex comparison.rightIndex), rfl⟩
+  exact
+    { endpointTarget
+      radial
+      scale
+      budget
+      comparison
+      index := max radial.index (max comparison.leftIndex comparison.rightIndex)
+      laws := by
+        exact
+          { positive
+            endpoint_eq := rfl
+            scale_eq := rfl
+            budget_positive := budgetPositive
+            paid := Rational.Budget.Weighted.mul_allowance_le endpointPositive.le nonnegative
+            index_eq := rfl } }
 
 variable {basis : ReciprocalPaddedBasisBounds.BasisBounds bounds} {joined :
   ArcOwners.Join first last} {target :
@@ -173,6 +212,36 @@ variable {basis : ReciprocalPaddedBasisBounds.BasisBounds bounds} {joined :
   {capSample : Cap.Primitives.Sample cap differential index box}
   {left : Coordinates.Overlap.Endpoint first.coordinates capSample}
   {right : Coordinates.Overlap.Endpoint last.coordinates capSample}
+
+/-- The whole restoration target is positive. -/
+theorem positive (request : BasisRestorationRequest basis joined target floor) : 0 < target :=
+  request.laws.positive
+
+/-- The endpoint allowance is one sixteenth of the original target. -/
+theorem endpoint_eq (request : BasisRestorationRequest basis joined target floor) :
+    request.endpointTarget = target / 16 :=
+  request.laws.endpoint_eq
+
+/-- The scale is twice the original basis coefficient bound. -/
+theorem scale_eq (request : BasisRestorationRequest basis joined target floor) :
+    request.scale = 2 * basis.coefficient :=
+  request.laws.scale_eq
+
+/-- The coordinate comparison allowance is positive. -/
+theorem budget_positive (request : BasisRestorationRequest basis joined target floor) :
+    0 < request.budget :=
+  request.laws.budget_positive
+
+/-- The scaled coordinate allowance fits the retained endpoint target. -/
+theorem paid (request : BasisRestorationRequest basis joined target floor) :
+    request.scale * request.budget ≤ request.endpointTarget :=
+  request.laws.paid
+
+/-- The common stage is exactly the maximum of all retained comparison indices. -/
+theorem index_eq (request : BasisRestorationRequest basis joined target floor) :
+    request.index =
+      max request.radial.index (max request.comparison.leftIndex request.comparison.rightIndex) :=
+  request.laws.index_eq
 
 /-- The finite squared Gaussian coefficient norm is nonnegative. -/
 private theorem norm_nonnegative (coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus) : 0 ≤

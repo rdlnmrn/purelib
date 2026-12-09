@@ -121,11 +121,21 @@ same depth. -/
       request.cap.endpoints energyTarget energyFloor)
     (branch : HyperellipticReciprocal.originOrder curve = 1) (sameDepth : energy.depth = energyDepth) :
     EnergyEnds sample readingIndex energyDepth target prepared :=
-  ⟨evaluated.first, evaluated.firstReading, evaluated.last, evaluated.lastReading,
-    evaluated.cap.firstValue, evaluated.first_value, evaluated.cap.joined.lastValue, evaluated.last_value,
-    energy.firstPotential, terminalPotential energy.blocks energy.firstPotential,
-    ChartReplacement.energy_first_endpoint chart energy branch sameDepth, ChartReplacement.energy_last_endpoint chart
-      energy branch sameDepth⟩
+  { first := evaluated.first
+    firstReading := evaluated.firstReading
+    last := evaluated.last
+    lastReading := evaluated.lastReading
+    values :=
+      { firstValue := evaluated.cap.firstValue
+        lastValue := evaluated.cap.joined.lastValue
+        firstPotential := energy.firstPotential
+        lastPotential := terminalPotential energy.blocks energy.firstPotential }
+    laws := by
+      exact
+        { first_value := evaluated.first_value
+          last_value := evaluated.last_value
+          first_bound := ChartReplacement.energy_first_endpoint chart energy branch sameDepth
+          last_bound := ChartReplacement.energy_last_endpoint chart energy branch sameDepth } }
 
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.EnergyEndReadback.ChartReplacement
 

@@ -51,15 +51,22 @@ open Purelib.RationalFunctions.Curve.Canonical.Circle.Integral (circleBox circle
 variable {genus : Nat} {curve : HyperellipticCurve genus}
   {collar : ReciprocalExteriorCollar.Data curve} {cap : ReciprocalInnerInverse.Data curve collar}
 
+set_option genInjectivity false in
 /-- The original padded numerator and both actual polynomial tables of the same cap-parameter scalar quotient. -/
-abbrev Polynomials (differential : OddPowerDifferential curve.polynomial) :=
-  (padded : { value : Basic.CanonicalCoefficients.CoefficientPolynomial //
-    value = Reciprocal.padded differential.numerator (2 * genus) }) ×
-  (_numerator : { value : Basic.CanonicalCoefficients.CoefficientPolynomial //
-    value = (Substitution.Power.substitute padded.val (Primitives.degree curve)).scale
-      ((Primitives.degree curve : Canonical) * (-differential.scale)) }) ×
-    { value : Basic.CanonicalCoefficients.CoefficientPolynomial //
-      value = DensePolynomial.shift (Primitives.degree curve * (genus + 1)) (DensePolynomial.constant 1) }
+structure Polynomials (differential : OddPowerDifferential curve.polynomial) where
+  /-- The retained padded numerator table at its original curve and differential indices. -/
+  padded : { value : Basic.CanonicalCoefficients.CoefficientPolynomial //
+    value = Reciprocal.padded differential.numerator (2 * genus) }
+  /-- The actual retained polynomial numerator at its original curve and differential indices. -/
+  numerator : Basic.CanonicalCoefficients.CoefficientPolynomial
+  /-- The retained polynomial numerator matches the substituted and scaled padded table. -/
+  numerator_eq : numerator = (Substitution.Power.substitute padded.val (Primitives.degree curve)).scale
+    ((Primitives.degree curve : Canonical) * (-differential.scale))
+  /-- The same retained monomial denominator of the original cap-parameter scalar quotient. -/
+  denominator : Basic.CanonicalCoefficients.CoefficientPolynomial
+  /-- The retained monomial denominator matches the shifted unit polynomial. -/
+  denominator_eq : denominator =
+    DensePolynomial.shift (Primitives.degree curve * (genus + 1)) (DensePolynomial.constant 1)
 
 /-- Retain the original padded table and compute its substituted numerator and monomial denominator once. -/
 def polynomials (differential : OddPowerDifferential curve.polynomial)
@@ -69,7 +76,7 @@ def polynomials (differential : OddPowerDifferential curve.polynomial)
   let numerator := (Substitution.Power.substitute padded.val (Primitives.degree curve)).scale
     ((Primitives.degree curve : Canonical) * (-differential.scale))
   let denominator := DensePolynomial.shift (Primitives.degree curve * (genus + 1)) (DensePolynomial.constant 1)
-  ⟨padded, ⟨numerator, rfl⟩, ⟨denominator, rfl⟩⟩
+  ⟨padded, numerator, rfl, denominator, rfl⟩
 
 namespace Polynomials
 
@@ -77,27 +84,17 @@ open Purelib.Data.Rat.Fraction.Order
 
 variable {differential : OddPowerDifferential curve.polynomial}
 
-/-- Read the actual retained polynomial numerator at its original curve and differential indices. -/
-@[expose] def numerator (data : Polynomials differential) : Basic.CanonicalCoefficients.CoefficientPolynomial :=
-  data.2.1.val
-
-/-- Read the same retained monomial denominator of the original cap-parameter scalar quotient. -/
-@[expose] def denominator (data : Polynomials differential) : Basic.CanonicalCoefficients.CoefficientPolynomial :=
-  data.2.2.val
-
 /-- The retained polynomial numerator evaluates to the same actual padded coefficient on the original cap power map. -/
 theorem numerator_eval (data : Polynomials differential) (parameter : Canonical) :
     data.numerator.eval parameter = (Primitives.degree curve : Canonical) *
-      (-differential.scale * data.1.val.eval (Primitives.point curve parameter)) := by
-  change data.2.1.val.eval parameter = _
-  rewrite [data.2.1.property, DensePolynomial.eval_scale, Substitution.Power.eval_substitute]
+      (-differential.scale * data.padded.val.eval (Primitives.point curve parameter)) := by
+  rewrite [data.numerator_eq, DensePolynomial.eval_scale, Substitution.Power.eval_substitute]
   exact Gaussian.Basic.mul_assoc _ _ _
 
 /-- The actual monomial denominator evaluates to the same finite cap power at the original parameter. -/
 theorem denominator_eval (data : Polynomials differential) (parameter : Canonical) :
     data.denominator.eval parameter = parameter ^ (Primitives.degree curve * (genus + 1)) := by
-  change data.2.2.val.eval parameter = _
-  rewrite [data.2.2.property, DensePolynomial.eval_shift, DensePolynomial.eval_constant, Gaussian.Basic.one_mul]
+  rewrite [data.denominator_eq, DensePolynomial.eval_shift, DensePolynomial.eval_constant, Gaussian.Basic.one_mul]
   rfl
 
 /-- The positive scalar denominator floor computed from the same actual circle base. -/
@@ -122,7 +119,7 @@ theorem numerator_ratio {parameter : Canonical}
     (cached : Coefficient differential prepared) (nonzero : parameter ≠ 0)
     (bound : differential.numerator.natDegree ≤ 2 * genus) :
     cached.numerator = data.numerator.eval parameter / data.denominator.eval parameter := by
-  rewrite [cached.numerator_padded nonzero bound data.1, numerator_eval, denominator_eval]
+  rewrite [cached.numerator_padded nonzero bound data.padded, numerator_eval, denominator_eval]
   rewrite [Primitives.point, pow_mul]
   rfl
 
@@ -366,9 +363,9 @@ theorem quotientSeparation_le {base : Canonical} (unitBound : Norm.Basic.normSq 
     (numeratorDifference : Norm.Basic.normSq (lastNumerator - firstNumerator) ≤
       numeratorSlope * Norm.Basic.normSq (actual.val.point last - actual.val.point first))
     (numeratorMagnitude : Norm.Basic.normSq firstNumerator ≤ numeratorUpper)
-    (firstLower : rootLower (cap := cap) ≤ firstPrepared.1.prepared.apart.certificate.lowerSq)
-    (lastLower : rootLower (cap := cap) ≤ lastPrepared.1.prepared.apart.certificate.lowerSq)
-    (samplerBound : (Name.Sampling.approximation firstPrepared.1.certificate.value.name).centerBound ≤
+    (firstLower : rootLower (cap := cap) ≤ firstPrepared.regular.prepared.apart.certificate.lowerSq)
+    (lastLower : rootLower (cap := cap) ≤ lastPrepared.regular.prepared.apart.certificate.lowerSq)
+    (samplerBound : (Name.Sampling.approximation firstPrepared.regular.certificate.value.name).centerBound ≤
       rootCeiling bounds)
     (accuracy : Fraction.Rational) (accuracyNonnegative : 0 ≤ accuracy) :
     Coefficient.quotientSeparationBound bounds firstPrepared lastPrepared firstNumerator lastNumerator accuracy ≤
@@ -425,7 +422,7 @@ theorem quotientSeparation_le {base : Canonical} (unitBound : Norm.Basic.normSq 
         numeratorMagnitude) (by decide)
   have commonLower : rootLower (cap := cap) ≤
       Name.Coherent.Division.SampleEquivalence.commonLower
-        lastPrepared.1.certificate.apart firstPrepared.1.certificate.apart :=
+        lastPrepared.regular.certificate.apart firstPrepared.regular.certificate.apart :=
     Fraction.Order.Basic.le_min lastLower firstLower
   have numeratorRequestNonnegative :
       0 ≤ Norm.Basic.normSq (lastNumerator - firstNumerator) + accuracy :=
@@ -440,13 +437,13 @@ theorem quotientSeparation_le {base : Canonical} (unitBound : Norm.Basic.normSq 
   have firstStage := Quotient.quotientBound_antitone_lowerSq (numeratorSlope := 1)
     (by decide : (0 : Fraction.Rational) ≤ 1)
     (Name.Sampling.approximation (Coherence.exact firstNumerator).name).centerBound_nonneg
-    (Name.Sampling.approximation firstPrepared.1.certificate.value.name).centerBound_nonneg
+    (Name.Sampling.approximation firstPrepared.regular.certificate.value.name).centerBound_nonneg
     numeratorRequestNonnegative rootRequestNonnegative (rootLower_positive (cap := cap)) commonLower
   have secondStage := Quotient.quotientBound_mono (slope := 1) (by decide : (0 : Fraction.Rational) ≤ 1)
     (Name.Sampling.approximation (Coherence.exact firstNumerator).name).centerBound_nonneg
     numeratorRequestNonnegative rootRequestNonnegative (rootLower_positive (cap := cap))
     numeratorSampler samplerBound numeratorMovement rootMovement
-    (Name.Sampling.approximation firstPrepared.1.certificate.value.name).centerBound_nonneg
+    (Name.Sampling.approximation firstPrepared.regular.certificate.value.name).centerBound_nonneg
   have estimate := Arithmetic.add_le_add_direct
     (Arithmetic.mul_le_mul_of_nonneg_left_direct (firstStage.trans secondStage)
       (Fraction.Cast.Order.natCast_pos_direct (n := 16) (by decide)).le) (Fraction.Order.Basic.le_refl accuracy)
@@ -482,9 +479,9 @@ theorem separation_le {data : Polynomials differential} {base : Canonical}
     {lastPrepared : Preparation cap (actual.val.point last) lastInside}
     (firstCoefficient : Coefficient differential firstPrepared)
     (lastCoefficient : Coefficient differential lastPrepared)
-    (firstLower : rootLower (cap := cap) ≤ firstPrepared.1.prepared.apart.certificate.lowerSq)
-    (lastLower : rootLower (cap := cap) ≤ lastPrepared.1.prepared.apart.certificate.lowerSq)
-    (samplerBound : (Name.Sampling.approximation firstPrepared.1.certificate.value.name).centerBound ≤
+    (firstLower : rootLower (cap := cap) ≤ firstPrepared.regular.prepared.apart.certificate.lowerSq)
+    (lastLower : rootLower (cap := cap) ≤ lastPrepared.regular.prepared.apart.certificate.lowerSq)
+    (samplerBound : (Name.Sampling.approximation firstPrepared.regular.certificate.value.name).centerBound ≤
       rootCeiling bounds)
     (accuracy : Fraction.Rational) (accuracyNonnegative : 0 ≤ accuracy) :
     Coefficient.separationBound bounds firstCoefficient lastCoefficient accuracy ≤

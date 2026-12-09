@@ -2,7 +2,7 @@ module
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 
-public import Purelib.Integration.Path.IncrementArea
+import Purelib.Integration.Path.IncrementArea
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -17,7 +17,7 @@ open Purelib
 
 open Purelib.Integration.Path
 
-@[expose] public section
+section
 
 /-! Exact coordinate regression for the odd reciprocal chart w = t².
 The identity primitive evaluated at t and at w gives different closed polygon

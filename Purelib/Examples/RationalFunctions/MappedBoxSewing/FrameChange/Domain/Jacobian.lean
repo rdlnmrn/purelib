@@ -399,8 +399,8 @@ private theorem terminal_trace (side : Fin 4) (time : Rational) (lower : 0 ≤ t
     Grid.image ((contractions.get side).coordinates 0) ((contractions.get side).coordinates 1) ⟨1, time⟩ =
       Point.Vector.scale
         ((contractions.get side).source.denominator.eval (Point.environment (⟨1, time⟩ : Point Rational)) ^ 2)
-        (⟨((Traces.retained.get side).horizontal.curve.point time).re,
-          ((Traces.retained.get side).horizontal.curve.point time).im⟩ : Point Rational) := by
+        (⟨((Traces.retained.get side).output.horizontal.curve.point time).re,
+          ((Traces.retained.get side).output.horizontal.curve.point time).im⟩ : Point Rational) := by
   have actual := (contractions.get side).terminal_image time
     (slope_defined (Affine.line (starts.get side) (finishes.get side - starts.get side) time))
   have reading := column (⟨(Affine.line (starts.get side) (finishes.get side - starts.get side) time).re,
@@ -417,7 +417,7 @@ private theorem terminal_trace (side : Fin 4) (time : Rational) (lower : 0 ≤ t
 private theorem terminal_value (side : Fin 4) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
     Path.value (terminalEdges.get side) (1 : Rational) time = Pair.scale
       ((contractions.get side).source.denominator.eval (Point.environment (⟨1, time⟩ : Point Rational)) ^ 2)
-      ((Traces.retained.get side).outputPrepared.position 1 time) := by
+      ((Traces.retained.get side).output.outputPrepared.position 1 time) := by
   rewrite [terminal_original side, Grid.segment_value]
   have parameter : Affine.line (⟨1, 0⟩ : Canonical) (⟨1, 1⟩ - ⟨1, 0⟩) time = ⟨1, time⟩ := by
     apply Canonical.ext
@@ -426,8 +426,8 @@ private theorem terminal_value (side : Fin 4) (time : Rational) (lower : 0 ≤ t
       simp only [add_re, add_im, sub_re, sub_im, mul_re, mul_im, ofCoordinate_re, ofCoordinate_im]
       ring1
   rewrite [parameter]
-  change _ = Pair.scale _ ⟨((Traces.retained.get side).outputCurve.point time).re,
-    ((Traces.retained.get side).outputCurve.point time).im⟩
+  change _ = Pair.scale _ ⟨((Traces.retained.get side).output.outputCurve.point time).re,
+    ((Traces.retained.get side).output.outputCurve.point time).im⟩
   rewrite [Traces.output_curve_original side]
   exact congrArg (fun value : Point Rational => (⟨value.x, value.y⟩ : Pair Rational 1))
     (terminal_trace side time lower upper)
@@ -443,7 +443,7 @@ private theorem scaleAt_positive (side : Fin 4) (time : Rational) : 0 < scaleAt 
 
 /-- The original Trace position is the same complete terminal polynomial path times its true positive inverse square. -/
 private theorem position_scale (side : Fin 4) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    (Traces.retained.get side).outputPrepared.position 1 time =
+    (Traces.retained.get side).output.outputPrepared.position 1 time =
       Pair.scale (scaleAt side time) (Path.value (terminalEdges.get side) (1 : Rational) time) := by
   have actual := congrArg (Pair.scale (scaleAt side time)) (terminal_value side time lower upper)
   dsimp only [scaleAt] at actual
@@ -473,23 +473,23 @@ public theorem terminal_readings (side : Fin 4) :
         (terminalScans.get side).traversal.terminal.direction ∧
     (Traces.Sources.scans.get side).traversal.turn = (terminalScans.get side).traversal.turn ∧
     (Traces.Sources.scans.get side).traversal.crossings = (terminalScans.get side).traversal.crossings ∧
-    (Traces.retained.get side).outputPrepared.edge.doubledWinding = (terminalEdges.get side).doubledWinding := by
+    (Traces.retained.get side).output.outputPrepared.edge.doubledWinding = (terminalEdges.get side).doubledWinding := by
   have interval := (terminal_interval side).trans (Traces.Sources.scan_interval side).symm
   have domains time (inside : (terminalScans.get side).interval.Contains time) :
-      (Traces.retained.get side).outputCurve.denominatorAt time ≠ 0 := by
+      (Traces.retained.get side).output.outputCurve.denominatorAt time ≠ 0 := by
     rewrite [Traces.output_curve_original side]
     exact Traces.defined side time (terminal_inside side time inside).1 (terminal_inside side time inside).2
   have positive time (_inside : (terminalScans.get side).interval.Contains time) := scaleAt_positive side time
   have positions time (inside : (terminalScans.get side).interval.Contains time) :=
     position_scale side time (terminal_inside side time inside).1 (terminal_inside side time inside).2
-  have endpoints := (Traces.retained.get side).outputPrepared.directions_eq_of_position_scale
+  have endpoints := (Traces.retained.get side).output.outputPrepared.directions_eq_of_position_scale
     (terminalScans.get side) (Traces.Sources.scans.get side) interval (scaleAt side) domains positive positions
   exact ⟨endpoints.1, endpoints.2,
-    (Traces.retained.get side).outputPrepared.turn_eq_of_position_scale
+    (Traces.retained.get side).output.outputPrepared.turn_eq_of_position_scale
       (terminalScans.get side) (Traces.Sources.scans.get side) interval (scaleAt side) domains positive positions,
-    (Traces.retained.get side).outputPrepared.crossings_eq_of_position_scale
+    (Traces.retained.get side).output.outputPrepared.crossings_eq_of_position_scale
       (terminalScans.get side) (Traces.Sources.scans.get side) interval (scaleAt side) domains positive positions,
-    (Traces.retained.get side).outputPrepared.raw_eq_of_position_scale
+    (Traces.retained.get side).output.outputPrepared.raw_eq_of_position_scale
       (terminalScans.get side) (Traces.Sources.scans.get side) interval (scaleAt side) domains positive positions⟩
 
 /-- The old complete endpoint anchors have the same actual terminal-grid sample phases.

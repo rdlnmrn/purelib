@@ -5,7 +5,6 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Geometry.Grid.FromStates
 
-import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Riemann.Paths.OwnerLoopMonodromy

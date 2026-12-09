@@ -69,30 +69,33 @@ private def squareFaceError (face : Fin 2) :
       (squareVertex (Triangulation.genusOneCommutatorFaces face).first)
       (squareVertex (Triangulation.genusOneCommutatorFaces face).second)
       (squareVertex (Triangulation.genusOneCommutatorFaces face).third) where
-  firstBudget := 0
-  secondBudget := 0
-  mixedBudget := 0
-  firstBudget_nonnegative := Fraction.Order.Basic.le_refl 0
-  secondBudget_nonnegative := Fraction.Order.Basic.le_refl 0
-  mixedBudget_nonnegative := Fraction.Order.Basic.le_refl 0
-  firstProductBound := by
-    refine Data.Fin.cases_induction ?_ (fun index => ?_) face
-    · decide
-    · refine Data.Fin.cases_induction ?_ (fun empty => ?_) index
-      · decide
-      · exact Fin.elim0 empty
-  secondProductBound := by
-    refine Data.Fin.cases_induction ?_ (fun index => ?_) face
-    · decide
-    · refine Data.Fin.cases_induction ?_ (fun empty => ?_) index
-      · decide
-      · exact Fin.elim0 empty
-  mixedProductBound := by
-    refine Data.Fin.cases_induction ?_ (fun index => ?_) face
-    · decide
-    · refine Data.Fin.cases_induction ?_ (fun empty => ?_) index
-      · decide
-      · exact Fin.elim0 empty
+  first :=
+    { budget := 0
+      nonnegative := Fraction.Order.Basic.le_refl 0
+      productBound := by
+        refine Data.Fin.cases_induction ?_ (fun index => ?_) face
+        · decide
+        · refine Data.Fin.cases_induction ?_ (fun empty => ?_) index
+          · decide
+          · exact Fin.elim0 empty }
+  second :=
+    { budget := 0
+      nonnegative := Fraction.Order.Basic.le_refl 0
+      productBound := by
+        refine Data.Fin.cases_induction ?_ (fun index => ?_) face
+        · decide
+        · refine Data.Fin.cases_induction ?_ (fun empty => ?_) index
+          · decide
+          · exact Fin.elim0 empty }
+  mixed :=
+    { budget := 0
+      nonnegative := Fraction.Order.Basic.le_refl 0
+      productBound := by
+        refine Data.Fin.cases_induction ?_ (fun index => ?_) face
+        · decide
+        · refine Data.Fin.cases_induction ?_ (fun empty => ?_) index
+          · decide
+          · exact Fin.elim0 empty }
 
 /-- A two-face sample with exact cached sums. -/
 private def squareSample : PreparedSurfaceCoercivity.AffineSurfaceSample 4 2
@@ -102,14 +105,16 @@ private def squareSample : PreparedSurfaceCoercivity.AffineSurfaceSample 4 2
   primitiveValue := squareVertex
   faceCoefficient := fun _ => 1
   faceError := squareFaceError
-  affineEnergy := 1
-  affineEnergy_eq := by decide
-  errorBudget := 0
-  errorBudget_eq := by
-    change (0 : Fraction.Rational) = 0 + (0 + 0)
-    decide
-  boundaryArea := ⟨0, 4⟩
-  boundaryArea_eq := by decide
+  aggregates :=
+    { affineEnergy := 1
+      errorBudget := 0
+      boundaryArea := ⟨0, 4⟩ }
+  laws :=
+    { affineEnergy_eq := by decide
+      errorBudget_eq := by
+        change (0 : Fraction.Rational) = 0 + (0 + 0)
+        decide
+      boundaryArea_eq := by decide }
 
 /-- The retained local squared radius one thirty-second is strictly positive. -/
 private theorem squareRadius_positive : (0 : Fraction.Rational) < 1 / 32 :=

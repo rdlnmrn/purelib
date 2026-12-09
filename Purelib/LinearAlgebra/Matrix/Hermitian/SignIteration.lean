@@ -1,4 +1,5 @@
 module
+public import Purelib.LinearAlgebra.Matrix.Hermitian.QuadraticForm
 
 public import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Rat.Fraction
@@ -6,12 +7,11 @@ public import Purelib.Data.Rat.Fraction.Order.Basic
 public import Purelib.LinearAlgebra.Gaussian.Norm
 public import Purelib.LinearAlgebra.Matrix.Arithmetic
 public import Purelib.LinearAlgebra.Matrix.Hermitian
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization.Gap
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Gram
+public import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization.Inverse
+import Purelib.LinearAlgebra.Matrix.Hermitian.Gram
 public import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Basic
 public import Purelib.LinearAlgebra.Matrix.Multiplication
 import Purelib.Algebra.FiniteSum.Fin
-import Purelib.Algebra.FiniteSum.Gaussian
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Scale
 import Purelib.Data.Rat.Fraction.Field
@@ -45,9 +45,8 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Rat.Fraction.Order.Arithmetic
 open Purelib.Data.Rat.Fraction.Order.Field
 open Purelib.Algebra.FiniteSum.Fin
-  (sumFin sumFin_congr sumFin_add sumFin_sub sumFin_mul_left sumFin_ite_eq sumFin_swap
+  (sumFin sumFin_congr sumFin_add sumFin_mul_left sumFin_ite_eq
     sumFin_succ sumFin_zero map_sumFin)
-open Purelib.Algebra.FiniteSum.Gaussian (conj_sumFin)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.LinearAlgebra renaming Matrix → SquareMatrix
 open Purelib.LinearAlgebra.Gaussian
@@ -140,56 +139,6 @@ private theorem matrixVector_scale_canon {n : Nat} (c : Canonical)
   apply sumFin_congr
   intro k
   rw [scale_matrix_apply]; ring0
-
-private theorem matrixVector_sub_apply {n : Nat} (A B : SquareMatrix Canonical n)
-    (v : Data.Vector Canonical n) (i : Fin n) :
-    matrixVector (Arithmetic.add A (neg B)) v i = matrixVector A v i - matrixVector B v i := by
-  rw [matrixVector_apply, matrixVector_apply, matrixVector_apply, ← sumFin_sub]
-  apply sumFin_congr
-  intro k
-  rw [Arithmetic.add_apply, Arithmetic.neg_apply]; ring0
-
-private theorem matrixVector_add_apply {n : Nat} (A B : SquareMatrix Canonical n)
-    (v : Data.Vector Canonical n) (i : Fin n) :
-    matrixVector (Arithmetic.add A B) v i = matrixVector A v i + matrixVector B v i := by
-  rw [matrixVector_apply, matrixVector_apply, matrixVector_apply, ← sumFin_add]
-  apply sumFin_congr
-  intro k
-  rw [Arithmetic.add_apply]; ring0
-
-private theorem quadraticForm_add {n : Nat} (A B : SquareMatrix Canonical n)
-    (v : Data.Vector Canonical n) :
-    quadraticForm (Arithmetic.add A B) v = quadraticForm A v + quadraticForm B v := by
-  unfold quadraticForm dot
-  rw [← sumFin_add]
-  apply sumFin_congr
-  intro i
-  rw [matrixVector_add_apply]; ring0
-
-private theorem quadraticForm_neg {n : Nat} (A : SquareMatrix Canonical n)
-    (v : Data.Vector Canonical n) :
-    quadraticForm (neg A) v = -quadraticForm A v := by
-  have hsum : ∀ {m : Nat} (f : Fin m → Canonical), sumFin (fun i => -f i) = -sumFin f := by
-    intro m f
-    induction m with
-    | zero => change (0 : Canonical) = -0; ring0
-    | succ r ih =>
-        rw [sumFin_succ, sumFin_succ, ih (fun i => f i.succ)]
-        ring0
-  unfold quadraticForm dot
-  rw [← hsum]
-  apply sumFin_congr
-  intro i
-  rw [neg_matrix_eq_scale, matrixVector_scale_canon]; ring0
-
-private theorem quadraticForm_scale {n : Nat} (c : Canonical) (A : SquareMatrix Canonical n)
-    (v : Data.Vector Canonical n) :
-    quadraticForm (Arithmetic.scale c A) v = c * quadraticForm A v := by
-  unfold quadraticForm dot
-  rw [← sumFin_mul_left]
-  apply sumFin_congr
-  intro i
-  rw [matrixVector_scale_canon]; ring0
 
 private theorem quadraticForm_scaleIdentity_re {n : Nat} (r : Rational)
     (v : Data.Vector Canonical n) :
@@ -289,68 +238,6 @@ private theorem matrixVector_scale_real_norm {n : Nat} (r : Rational)
     intro i
     rw [matrixVector_scale_canon, vectorOfFn_apply]
   rw [h, norm_vector_scale_real]
-
-private theorem quadraticForm_linear_comb_re {n : Nat} {A : SquareMatrix Canonical n}
-    (hA : IsHermitian A) (x y : Data.Vector Canonical n) (t : Rational) :
-    (quadraticForm A (vectorOfFn fun i => x i - ⟨t, 0⟩ * y i)).re =
-      (quadraticForm A x).re -
-        2 * t * (dot (conjugateVector x) (matrixVector A y)).re +
-        t ^ 2 * (quadraticForm A y).re := by
-  have hmv : ∀ i, matrixVector A (vectorOfFn fun k => x k - ⟨t, 0⟩ * y k) i =
-      matrixVector A x i - ⟨t, 0⟩ * matrixVector A y i := by
-    intro i
-    rw [matrixVector_apply, matrixVector_apply, matrixVector_apply, ← sumFin_mul_left, ← sumFin_sub]
-    apply sumFin_congr
-    intro k
-    rw [vectorOfFn_apply]; ring0
-  have hCross : dot (conjugateVector y) (matrixVector A x) =
-      conj (dot (conjugateVector x) (matrixVector A y)) := by
-    unfold dot
-    rw [conj_sumFin]
-    calc
-      sumFin (fun i => conjugateVector y i * matrixVector A x i) =
-          sumFin (fun i => sumFin (fun j => conj (y i) * (A i j * x j))) := by
-        apply sumFin_congr
-        intro i
-        rw [conjugateVector_apply, matrixVector_apply, ← sumFin_mul_left]
-      _ = sumFin (fun j => sumFin (fun i => conj (y i) * (A i j * x j))) :=
-        sumFin_swap _
-      _ = sumFin (fun j => conj (conjugateVector x j * matrixVector A y j)) := by
-        apply sumFin_congr
-        intro j
-        rw [conj_mul, conjugateVector_apply, conj_conj, matrixVector_apply,
-          conj_sumFin, ← sumFin_mul_left]
-        apply sumFin_congr
-        intro i
-        rw [conj_mul, ← hA i j]; ring0
-  have hQuad : quadraticForm A (vectorOfFn fun i => x i - ⟨t, 0⟩ * y i) =
-      quadraticForm A x -
-        ⟨t, 0⟩ * dot (conjugateVector x) (matrixVector A y) -
-        ⟨t, 0⟩ * dot (conjugateVector y) (matrixVector A x) +
-        ⟨t, 0⟩ * ⟨t, 0⟩ * quadraticForm A y := by
-    unfold quadraticForm dot
-    rw [← sumFin_mul_left, ← sumFin_mul_left, ← sumFin_mul_left, ← sumFin_sub, ← sumFin_sub,
-      ← sumFin_add]
-    apply sumFin_congr
-    intro i
-    rw [conjugateVector_apply, vectorOfFn_apply, hmv i]
-    have hconjSub : conj (x i - ⟨t, 0⟩ * y i) = conj (x i) - ⟨t, 0⟩ * conj (y i) := by
-      have h1 : x i - ⟨t, 0⟩ * y i = x i + -(⟨t, 0⟩ * y i) := by ring0
-      rw [h1, conj_add]
-      have h2 : conj (-(⟨t, 0⟩ * y i)) = -conj (⟨t, 0⟩ * y i) := by
-        apply Gaussian.Basic.ext <;> rfl
-      rw [h2, conj_mul, conj_real]; ring0
-    rw [hconjSub, conjugateVector_apply, conjugateVector_apply]; ring0
-  rw [hQuad, hCross]
-  set qx := quadraticForm A x
-  set qy := quadraticForm A y
-  set c := dot (conjugateVector x) (matrixVector A y)
-  change (qx - ⟨t, 0⟩ * c - ⟨t, 0⟩ * conj c + ⟨t, 0⟩ * ⟨t, 0⟩ * qy).re =
-    qx.re - 2 * t * c.re + t ^ 2 * qy.re
-  change qx.re - (t * c.re - 0 * c.im) - (t * c.re - 0 * (-c.im)) +
-      ((t * t - 0 * 0) * qy.re - (t * 0 + 0 * t) * qy.im) =
-    qx.re - 2 * t * c.re + t ^ 2 * qy.re
-  ring0
 
 /-! ## Elementary Cauchy–Schwarz inequality for bounded PSD Hermitian matrices -/
 
@@ -592,7 +479,7 @@ theorem robertsStep_action_ge_one {n : Nat} {S : SquareMatrix Canonical n}
     (v : Data.Vector Canonical n) :
     Norm.vector v ≤ Norm.vector (matrixVector (robertsStep S Sinv) v) := by
   have hpsd := robertsStep_sq_sub_identity_psd hS Sinv hUnit v
-  rw [quadraticForm_add, quadraticForm_neg] at hpsd
+  rw [quadraticForm_add_arith, quadraticForm_neg_mat] at hpsd
   have h1 : (quadraticForm (mul (robertsStep S Sinv) (robertsStep S Sinv)) v +
       -quadraticForm (scaleIdentity 1) v).re =
       Norm.vector (matrixVector (robertsStep S Sinv) v) - Norm.vector v := by
@@ -642,7 +529,7 @@ theorem robertsStep_initial_bound {n : Nat} {S : SquareMatrix Canonical n}
         Arithmetic.add_apply, Arithmetic.add_apply, scale_matrix_apply, scale_matrix_apply,
         scale_matrix_apply, Arithmetic.neg_apply]
       ring0
-    rw [hSqEq, quadraticForm_add, quadraticForm_add, quadraticForm_add, quadraticForm_neg]
+    rw [hSqEq, quadraticForm_add_arith, quadraticForm_add_arith, quadraticForm_add_arith, quadraticForm_neg_mat]
     have h1 := quadraticForm_hermitian_sq_re hS v
     have h2 := quadraticForm_hermitian_sq_re hInvHerm v
     have h3 := quadraticForm_identity_re v
@@ -725,7 +612,7 @@ theorem robertsStep_contraction {n : Nat} {S : SquareMatrix Canonical n}
       rw [matrixVector_scaleIdentity, vectorOfFn_apply, one_mul]
     rw [← hSu, ← quadraticForm_hermitian_sq_re hS u]
     dsimp only [A]
-    rw [quadraticForm_add, quadraticForm_neg]
+    rw [quadraticForm_add_arith, quadraticForm_neg_mat]
     have hid := quadraticForm_identity_re u
     change (quadraticForm (mul S S) u).re =
       Norm.vector u + ((quadraticForm (mul S S) u).re + -(quadraticForm (scaleIdentity 1) u).re)
@@ -958,7 +845,7 @@ namespace CertifiedIterate
 theorem action_ge_one {n : Nat} (it : CertifiedIterate n) (v : Data.Vector Canonical n) :
     Norm.vector v ≤ Norm.vector (matrixVector it.matrix v) := by
   have hpsd := it.sq_sub_id_psd v
-  rw [quadraticForm_add, quadraticForm_neg] at hpsd
+  rw [quadraticForm_add_arith, quadraticForm_neg_mat] at hpsd
   have h1 : (quadraticForm (mul it.matrix it.matrix) v +
       -quadraticForm (scaleIdentity 1) v).re =
       Norm.vector (matrixVector it.matrix v) - Norm.vector v := by
@@ -1073,6 +960,14 @@ theorem initial_bound_clamped {n : Nat} {S : SquareMatrix Canonical n}
   (robertsStep_initial_bound hS Sinv hUnit hd hLower hUpper v).trans
     (mul_le_mul_of_nonneg_right_direct (le_clampNonneg _) (Norm.vector_nonnegative v))
 
+private theorem scale_inv_one {n : Nat} (H : SquareMatrix Canonical n) :
+    Arithmetic.scale (⟨(1 : Rational)⁻¹, 0⟩ : Canonical) H = H := by
+  apply matrix_ext
+  intro i j
+  rw [scale_matrix_apply]
+  have h1 : (⟨(1 : Rational)⁻¹, 0⟩ : Canonical) = 1 := by decide +kernel
+  rw [h1, one_mul]
+
 /-- Initialize a certified Roberts iterate at depth `extraSteps + 1` from any Hermitian matrix `H`
 with gap/upper bounds `d ‖v‖² ≤ ‖H v‖² ≤ m ‖v‖²` (`0 < d`, `0 < c` scale factor). -/
 @[expose] def iterate {n : Nat} (H : SquareMatrix Canonical n) (hH : IsHermitian H)
@@ -1080,21 +975,29 @@ with gap/upper bounds `d ‖v‖² ≤ ‖H v‖² ≤ m ‖v‖²` (`0 < d`, `0
     (hLower : ∀ v, d * Norm.vector v ≤ Norm.vector (matrixVector H v))
     (hUpper : ∀ v, Norm.vector (matrixVector H v) ≤ m * Norm.vector v)
     (extraSteps : Nat) : CertifiedIterate n :=
-  let S0 := Arithmetic.scale ⟨c⁻¹, 0⟩ H
-  let inv0 := invertOfActionGap S0 (scale_real_isHermitian c⁻¹ hH)
-    (δ := d * (c⁻¹ * c⁻¹)) (scaled_gap_pos hc hd) (scaled_action_lower H hLower)
+  let S0 := if c = 1 then H else Arithmetic.scale ⟨c⁻¹, 0⟩ H
+  have hS0 : S0 = Arithmetic.scale ⟨c⁻¹, 0⟩ H := by
+    by_cases hc1 : c = 1
+    · change (if c = 1 then H else Arithmetic.scale ⟨c⁻¹, 0⟩ H) = _
+      rw [ite_eq_left hc1, hc1, scale_inv_one]
+    · change (if c = 1 then H else Arithmetic.scale ⟨c⁻¹, 0⟩ H) = _
+      rw [ite_eq_right hc1]
+  have hS0Herm : IsHermitian S0 := hS0 ▸ scale_real_isHermitian c⁻¹ hH
+  have hS0Lower : ∀ v, (d * (c⁻¹ * c⁻¹)) * Norm.vector v ≤ Norm.vector (matrixVector S0 v) :=
+    hS0 ▸ scaled_action_lower H hLower
+  have hS0Upper : ∀ v, Norm.vector (matrixVector S0 v) ≤ (m * (c⁻¹ * c⁻¹)) * Norm.vector v :=
+    hS0 ▸ scaled_action_upper H hUpper
+  let inv0 := invertOfActionGap S0 hS0Herm (δ := d * (c⁻¹ * c⁻¹)) (scaled_gap_pos hc hd) hS0Lower
   let init : CertifiedIterate n :=
     { matrix := robertsStep S0 inv0.val
-      isHermitian := robertsStep_isHermitian (scale_real_isHermitian c⁻¹ hH) inv0.val inv0.property
+      isHermitian := robertsStep_isHermitian hS0Herm inv0.val inv0.property
       errorBound := clampNonneg ((m * (c⁻¹ * c⁻¹) + (d * (c⁻¹ * c⁻¹))⁻¹ - 2) / 4)
       errorBound_nonneg := clampNonneg_nonneg _
-      sq_sub_id_psd :=
-        robertsStep_sq_sub_identity_psd (scale_real_isHermitian c⁻¹ hH) inv0.val inv0.property
+      sq_sub_id_psd := robertsStep_sq_sub_identity_psd hS0Herm inv0.val inv0.property
       sq_sub_id_upper :=
-        initial_bound_clamped (scale_real_isHermitian c⁻¹ hH) inv0.val inv0.property
+        initial_bound_clamped hS0Herm inv0.val inv0.property
           (d := d * (c⁻¹ * c⁻¹)) (m := m * (c⁻¹ * c⁻¹))
-          (scaled_gap_pos hc hd) (scaled_action_lower H hLower)
-          (scaled_action_upper H hUpper) }
+          (scaled_gap_pos hc hd) hS0Lower hS0Upper }
   init.iterateFrom extraSteps
 
 /-! ## Certified low-height rational rounding for Hermitian matrices -/

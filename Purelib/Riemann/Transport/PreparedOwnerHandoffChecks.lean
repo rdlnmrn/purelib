@@ -9,7 +9,6 @@ public import Purelib.Geometry.Rational.Box.Separation.Certificate
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Riemann.Paths.PreparedPathGluing
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Curves.Hyperelliptic.Basic

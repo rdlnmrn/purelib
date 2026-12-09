@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Integration.Path.Primitive.Cells
+import Purelib.Integration.Path.Primitive.Cells
 public import Purelib.Integration.Path.Primitive.Cells.Targets
 public import Purelib.Topology.Chain.PathBoundary
 import Purelib.Data.Rat.Fraction.Cast

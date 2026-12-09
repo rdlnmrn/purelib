@@ -123,9 +123,15 @@ variable {original : CoordinateTriangle}
 
 /-- Cut the original target triangle and check its retained children once in their original order. -/
 public def inspect (source : Fin count → CoordinateTriangle) (original : CoordinateTriangle) :
-    TriangleScan source original :=
+    TriangleScan source original := by
   let work := LineSequence.build (sourceLines source) [original]
-  ⟨work, DependentVector.ofFn fun child => ChildPlacement.inspect source (work.leaves.get child)⟩
+  let leavesList := work.leavesFast
+  have hleaves : leavesList = work.leaves := work.leavesFast_eq
+  let leaves := leavesList.toArray
+  let placements : DependentVector (fun child : Fin leavesList.length =>
+      ChildPlacement source (leavesList.get child)) :=
+    DependentVector.ofFn fun child => ChildPlacement.inspect source (leaves[child.val]'child.isLt)
+  exact ⟨work, hleaves ▸ placements⟩
 
 /-- The existing exact cutting refinements preserve coverage of every original target triangle point. -/
 public theorem existsChild (scan : TriangleScan source original) (query : Canonical)
@@ -163,9 +169,23 @@ public inductive Outcome (scan : TriangleScan source original) where
   /-- The indicated original cut child has no accepted placement. -/
   | unresolved (child : Fin scan.work.leaves.length) (missing : ¬ (scan.placements.get child).Complete)
 
+/-- Verify every cached placement in one linear pass along the dependent vector spine. -/
+private def checkPlacements {n : Nat} {children : Fin n → CoordinateTriangle}
+    (placements : DependentVector (fun child : Fin n => ChildPlacement source (children child))) :
+    FiniteCheck (fun child => (placements.get child).Complete) :=
+  match placements with
+  | .nil => .valid fun child => Fin.elim0 child
+  | .cons head tail =>
+      match head with
+      | .placed index checked =>
+          match checkPlacements tail with
+          | .valid rest => .valid fun child => Fin.cases (by change True; trivial) rest child
+          | .invalid child missing => .invalid child.succ missing
+      | .unresolved missing => .invalid 0 (by intro h; exact h)
+
 /-- Check the existing cached placements, retaining the first unresolved original cut child. -/
 public def verify (scan : TriangleScan source original) : Outcome scan :=
-  match FiniteCheck.check (fun child => (scan.placements.get child).Complete) with
+  match checkPlacements scan.placements with
   | .valid complete => .covered complete
   | .invalid child missing => .unresolved child missing
 
@@ -231,10 +251,10 @@ public inductive Outcome (scans : Scans source target) where
 
 /-- Verify both cached halves and retain the first unresolved original occurrence if there is one. -/
 public def verify (scans : Scans source target) : Outcome scans :=
-  match FiniteCheck.check (fun index => ((scans false).placements.get index).Complete) with
+  match TriangleScan.checkPlacements (scans false).placements with
   | .invalid child missing => .unresolved false child missing
   | .valid lower =>
-    match FiniteCheck.check (fun index => ((scans true).placements.get index).Complete) with
+    match TriangleScan.checkPlacements (scans true).placements with
     | .invalid child missing => .unresolved true child missing
     | .valid upper => .covered (fun | false => lower | true => upper)
 

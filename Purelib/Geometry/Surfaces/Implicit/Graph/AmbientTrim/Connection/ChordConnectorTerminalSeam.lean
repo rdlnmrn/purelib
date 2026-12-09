@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.ChordConnectorTerminalGreen
-public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.GreenCartesian
+import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.GreenCartesian
 -- Compare original physical terminal vertices, side intervals, and directed folds literally.
 import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.ContactTube.FillTerminal
 import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.ContactTube.FillTerminalSides

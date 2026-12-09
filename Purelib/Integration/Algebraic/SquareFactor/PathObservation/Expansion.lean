@@ -2,7 +2,7 @@ module
 
 public import Purelib.Integration.Algebraic.SquareFactor.PathObservation
 public import Purelib.Integration.Algebraic.SquareFactor.IntegrationProgram.Observation
-public import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Expansion
+import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Expansion
 
 open Purelib.CCL.Progressive
 

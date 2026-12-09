@@ -35,14 +35,15 @@ jump on both streams. -/
 theorem chaosStream_contract {P : CoordinatePolynomial} (fc : StrictRatFibonacciCover P)
     (k : Nat) :
     let cs := rationalChaosStream fc
-    (cs.bracketX k).width = cs.w0 / (2 : Rational) ^ k ∧
-      (cs.bracketY k).width = cs.w0 / (2 : Rational) ^ k ∧
-      ∀ x y : Rational, (cs.streamX (k + 1)).Contains x → (cs.streamY (k + 1)).Contains y →
+    (cs.first.bracket k).width = cs.w0 / (2 : Rational) ^ k ∧
+      (cs.second.bracket k).width = cs.w0 / (2 : Rational) ^ k ∧
+      ∀ x y : Rational, (cs.first.stream (k + 1)).Contains x →
+        (cs.second.stream (k + 1)).Contains y →
         fc.toFib.gap ≤ absDiff ((iterPoly P (avoidTime k)).eval x)
           ((iterPoly P (avoidTime k + (k + 1))).eval x) ∧
         fc.toFib.gap ≤ absDiff ((iterPoly P (avoidTime k)).eval y)
           ((iterPoly P (avoidTime k + (k + 1))).eval y) :=
-  ⟨(rationalChaosStream fc).widthX k, (rationalChaosStream fc).widthY k,
+  ⟨(rationalChaosStream fc).first.width k, (rationalChaosStream fc).second.width k,
    fun x y hx hy => (rationalChaosStream fc).avoidJump k x y hx hy⟩
 
 /-- Quantified bridge from any `StrictRatThreeCover P` (`P(a) ≤ b`, `c < P(b)`, `P(c) ≤ a`)
@@ -60,19 +61,19 @@ theorem finiteHorizonLiYorke_contract {P : CoordinatePolynomial}
     let ly := finiteHorizonLiYorke fc eps hEps kMax avoid
     fc.toFib.hull.Contains ly.x ∧ fc.toFib.hull.Contains ly.y ∧
       ∀ (i : Nat) (hi : i < avoid.length),
-        (ly.avoidRefined i hi).bracket.Refines (avoid[i]'hi).orb.bracket :=
-  ⟨(finiteHorizonLiYorke fc eps hEps kMax avoid).xInHull,
-   (finiteHorizonLiYorke fc eps hEps kMax avoid).yInHull,
-   (finiteHorizonLiYorke fc eps hEps kMax avoid).avoidRefined_refines⟩
+        (ly.avoidance.refined i hi).bracket.Refines (avoid[i]'hi).orb.bracket :=
+  ⟨(finiteHorizonLiYorke fc eps hEps kMax avoid).laws.xInHull,
+   (finiteHorizonLiYorke fc eps hEps kMax avoid).laws.yInHull,
+   (finiteHorizonLiYorke fc eps hEps kMax avoid).avoidance.refined_refines⟩
 
 /-- Runtime verification of `quad29Over16` chaos stream and literal-`ℚ` finite-horizon pair. -/
 public def check : IO Unit := do
   let cs := quad29Over16_chaosStream
   for k in [0, 1] do
-    unless (cs.bracketX k).width * (2 : Rational) ^ k = cs.w0 do
-      throw (IO.userError s!"quad29Over16 chaosStream widthX mismatch at k={k}")
-    unless (cs.bracketY k).width * (2 : Rational) ^ k = cs.w0 do
-      throw (IO.userError s!"quad29Over16 chaosStream widthY mismatch at k={k}")
+    unless (cs.first.bracket k).width * (2 : Rational) ^ k = cs.w0 do
+      throw (IO.userError s!"quad29Over16 chaosStream first width mismatch at k={k}")
+    unless (cs.second.bracket k).width * (2 : Rational) ^ k = cs.w0 do
+      throw (IO.userError s!"quad29Over16 chaosStream second width mismatch at k={k}")
   let eps : Rational := 7 / 8
   let gap := quad29Over16_strictFibCover.toFib.gap
   let p1 := quad29Over16_orbit 1 (by decide)
@@ -87,7 +88,7 @@ public def check : IO Unit := do
     throw (IO.userError "quad29Over16 finiteHorizonLiYorke failed proximal check")
   unless gap ≤ dDiv do
     throw (IO.userError "quad29Over16 finiteHorizonLiYorke failed distal check")
-  let refAv := ly.avoidRefined 0 (by decide)
+  let refAv := ly.avoidance.refined 0 (by decide)
   unless p1.bracket.lower ≤ refAv.bracket.lower &&
       refAv.bracket.upper ≤ p1.bracket.upper do
     throw (IO.userError "quad29Over16 finiteHorizonLiYorke avoidRefined escaped p1 bracket")

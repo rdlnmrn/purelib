@@ -1,4 +1,5 @@
 module
+import Purelib.Data.List.Membership
 
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Filling.SideSewing
 -- Read back the established source refinement without replacing its physical intervals.

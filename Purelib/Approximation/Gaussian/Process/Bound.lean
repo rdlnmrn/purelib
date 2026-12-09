@@ -48,25 +48,28 @@ the computed rational gap target and retains its original resulting state.
     (process.bound state).Contains candidate ∧ value = RationalEmbedding.realPoint candidate
   witness state := ⟨RationalEmbedding.realPoint (process.bound state).sample,
     (process.bound state).sample, (process.bound state).sample_contains, rfl⟩
-  possible_inside := by
-    intro state value possible
-    obtain ⟨candidate, inside, original⟩ := possible
-    cases original
-    exact RationalInterval.ballOfBound_contains inside
   refine state target positive := process.request state (Square.gapTarget target) (Square.gapTarget_pos positive)
-  refine_persists := by
-    intro state target positive value possible
-    obtain ⟨candidate, inside, original⟩ := possible
-    exact ⟨candidate, (process.request_refines state _ (Square.gapTarget_pos positive)).contains inside, original⟩
-  accurate state target positive := Square.square_lt_target_of_gap_lt
-    (process.bound (process.request state (Square.gapTarget target) (Square.gapTarget_pos positive))).width_nonneg
-    positive (process.accurate state (Square.gapTarget target) (Square.gapTarget_pos positive))
   centerBound := 2 * (Norm.Basic.normSq (RationalEmbedding.realPoint (process.bound process.initial).sample) +
     (process.bound process.initial).width ^ 2)
-  centerBound_nonneg := Arithmetic.mul_nonneg_direct (by decide)
-    ((show (0 : Rational) = 0 + 0 by decide).trans_le
-      (Arithmetic.add_le_add_direct (Norm.Basic.normSq_nonneg _) (Arithmetic.sq_nonneg_direct _)))
-  center_bounded state := RationalInterval.ballOfBound_center_bounded (process.refinesInitial state)
+  laws := by
+    exact
+      { possible_inside := by
+          intro state value possible
+          obtain ⟨candidate, inside, original⟩ := possible
+          cases original
+          exact RationalInterval.ballOfBound_contains inside
+        refine_persists := by
+          intro state target positive value possible
+          obtain ⟨candidate, inside, original⟩ := possible
+          exact ⟨candidate, (process.request_refines state _ (Square.gapTarget_pos positive)).contains inside,
+            original⟩
+        accurate := fun state target positive => Square.square_lt_target_of_gap_lt
+          (process.bound (process.request state (Square.gapTarget target) (Square.gapTarget_pos positive))).width_nonneg
+          positive (process.accurate state (Square.gapTarget target) (Square.gapTarget_pos positive))
+        centerBound_nonneg := Arithmetic.mul_nonneg_direct (by decide)
+          ((show (0 : Rational) = 0 + 0 by decide).trans_le
+            (Arithmetic.add_le_add_direct (Norm.Basic.normSq_nonneg _) (Arithmetic.sq_nonneg_direct _)))
+        center_bounded := fun state => RationalInterval.ballOfBound_center_bounded (process.refinesInitial state) }
 
 /-- The realization reads the rational ball of the same retained original bound at the supplied state. -/
 theorem toGaussian_ball (process : BoundProcess) (state : process.State) :

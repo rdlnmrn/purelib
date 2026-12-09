@@ -80,10 +80,10 @@ private meta def checkSchedules : IO Unit := do
   let sumComparison := ChannelCursor.compareSchedules sourceSum translatedSum
     (BitLaw.ofEquivalent (leftRoundTrip.add_equivalent rightRoundTrip))
     [⟨1, by decide +kernel, 2⟩] [⟨1, by decide +kernel, 3⟩]
-  unless sumComparison.sourceLeft.cursor.machine.emitted.length = 1 ∧
-      sumComparison.sourceRight.cursor.machine.emitted.length = 2 ∧
-      sumComparison.outputLeft.cursor.machine.emitted.length = 3 ∧
-      sumComparison.outputRight.cursor.machine.emitted.length = 5 do
+  unless sumComparison.leftExecution.source.cursor.machine.emitted.length = 1 ∧
+      sumComparison.rightExecution.source.cursor.machine.emitted.length = 2 ∧
+      sumComparison.leftExecution.output.cursor.machine.emitted.length = 3 ∧
+      sumComparison.rightExecution.output.cursor.machine.emitted.length = 5 do
     throw (IO.userError "translated sum discarded original prefixes or requests")
   let sourceProduct := (ChannelCursor.initial (CoherentNamed.mul leftSource rightSource)).request 1
     (by decide +kernel) 2
@@ -92,10 +92,10 @@ private meta def checkSchedules : IO Unit := do
   let productComparison := ChannelCursor.compareSchedules sourceProduct translatedProduct
     (BitLaw.ofEquivalent (leftRoundTrip.mul_equivalent rightRoundTrip))
     [⟨1, by decide +kernel, 1⟩] [⟨1, by decide +kernel, 2⟩]
-  unless productComparison.sourceLeft.cursor.machine.emitted.length = 2 ∧
-      productComparison.sourceRight.cursor.machine.emitted.length = 1 ∧
-      productComparison.outputLeft.cursor.machine.emitted.length = 3 ∧
-      productComparison.outputRight.cursor.machine.emitted.length = 3 do
+  unless productComparison.leftExecution.source.cursor.machine.emitted.length = 2 ∧
+      productComparison.rightExecution.source.cursor.machine.emitted.length = 1 ∧
+      productComparison.leftExecution.output.cursor.machine.emitted.length = 3 ∧
+      productComparison.rightExecution.output.cursor.machine.emitted.length = 3 do
     throw (IO.userError "translated product discarded original prefixes or requests")
 
 #eval checkSchedules

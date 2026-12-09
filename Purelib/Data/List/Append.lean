@@ -1,6 +1,5 @@
 module
 public import Batteries.Data.List.Basic
-public import Purelib.Polynomial.Dense.Basic
 
 namespace Purelib.Data.List.Append
 
@@ -89,7 +88,7 @@ public theorem getElem_append_right {Alpha : Type u} (left right : List Alpha)
       exact (getElem_congr rfl shift combinedBound).trans (retained tailBound)
 
 /-- Taking a list-concatenation prefix splits at the exact original first-list length. -/
-public theorem take_append_direct {α : Type*} (first second : List α) (count : Nat) :
+public theorem take_append_direct {α : Type u} (first second : List α) (count : Nat) :
     (first ++ second).take count =
       first.take count ++ second.take (count - first.length) := by
   induction first generalizing count with
@@ -143,7 +142,7 @@ public theorem head?_append {Alpha : Type u} (first second : List Alpha) :
 The nonempty right spine supplies the final retained occurrence. Structural recursion removes only the original left
 heads and leaves that right list unchanged. -/
 public theorem getLast_append_nonempty
-    {α : Type*} (left : List α) {right : List α} (nonempty : right ≠ []) :
+    {α : Type u} (left : List α) {right : List α} (nonempty : right ≠ []) :
     (left ++ right).getLast? = right.getLast? := by
   induction left with
   | nil => rfl
@@ -190,17 +189,12 @@ public theorem forall₂_split_right {Alpha : Type u} {Beta : Type v} {relation 
 end Purelib.Data.List.Append
 
 namespace Purelib.Data.List
-open Purelib.Polynomial.Dense
 
-/-- Prepend one retained coefficient list to another by structural recursion.
+/-- Prepend one retained list to another by structural recursion.
 
 The empty prefix returns the existing list. A nonempty prefix retains its head
-and recursively prepends its remaining entries, preserving order and the
-original exact coefficient-polynomial carrier. -/
-@[expose] public def prependConditions :
-    List Polynomial.Dense.BoundaryFactorization.CoefficientPolynomial →
-      List Polynomial.Dense.BoundaryFactorization.CoefficientPolynomial →
-      List Polynomial.Dense.BoundaryFactorization.CoefficientPolynomial
+and recursively prepends its remaining entries, preserving order. -/
+@[expose] public def prependConditions {α : Type u} : List α → List α → List α
   | [], existing => existing
   | condition :: remaining, existing =>
       condition :: Purelib.Data.List.prependConditions remaining existing

@@ -84,6 +84,19 @@ theorem denominator_derivative_table (value : Horizontal map ordinate) :
     rfl
 
 set_option genInjectivity false in
+/-- Formal derivatives of one retained horizontal coordinate's converted numerator and denominator tables. -/
+structure CoordinateDerivative {expression : Purelib.RationalFunctions.Multivariate.RationalFunction 2}
+    {ordinate : Rational} (coord : Coordinate expression ordinate) where
+  /-- Formal derivative of the retained numerator table. -/
+  numerator : DensePolynomial Canonical
+  /-- The numerator derivative retains its original table. -/
+  numerator_eq : numerator = Gaussian.Derivative.derivative coord.numerator
+  /-- Formal derivative of the retained denominator table. -/
+  denominator : DensePolynomial Canonical
+  /-- The denominator derivative retains its original table. -/
+  denominator_eq : denominator = Gaussian.Derivative.derivative coord.denominator
+
+set_option genInjectivity false in
 /-- The original horizontal curve with all four actual converted-table derivatives and its combined differential.
 
 Each derivative is tied to the same retained coordinate table. The curve
@@ -91,34 +104,58 @@ differential is indexed by the original curve and consumes those four caches
 in its actual numerator and denominator derivative tables.
 -/
 structure Differential (value : Horizontal map ordinate) where
-  /-- Formal derivative of the retained first numerator table. -/
-  firstNumerator : DensePolynomial Canonical
-  /-- The first numerator derivative retains its original table. -/
-  firstNumerator_eq : firstNumerator = Gaussian.Derivative.derivative value.firstNumerator
-  /-- Formal derivative of the retained first denominator table. -/
-  firstDenominator : DensePolynomial Canonical
-  /-- The first denominator derivative retains its original table. -/
-  firstDenominator_eq : firstDenominator = Gaussian.Derivative.derivative value.firstDenominator
-  /-- Formal derivative of the retained second numerator table. -/
-  secondNumerator : DensePolynomial Canonical
-  /-- The second numerator derivative retains its original table. -/
-  secondNumerator_eq : secondNumerator = Gaussian.Derivative.derivative value.secondNumerator
-  /-- Formal derivative of the retained second denominator table. -/
-  secondDenominator : DensePolynomial Canonical
-  /-- The second denominator derivative retains its original table. -/
-  secondDenominator_eq : secondDenominator = Gaussian.Derivative.derivative value.secondDenominator
+  /-- Formal derivatives of the retained first-coordinate tables. -/
+  firstCoord : CoordinateDerivative value.firstCoord
+  /-- Formal derivatives of the retained second-coordinate tables. -/
+  secondCoord : CoordinateDerivative value.secondCoord
   /-- The actual original quotient curve differential. -/
   curve : value.curve.Differential
   /-- The curve numerator derivative consumes the four retained derivatives. -/
   curve_numerator : curve.numeratorDerivative =
-    (firstNumerator * value.secondDenominator + value.firstNumerator * secondDenominator) +
+    (firstCoord.numerator * value.secondDenominator + value.firstNumerator * secondCoord.denominator) +
       DensePolynomial.scale (⟨0, 1⟩ : Canonical)
-        (secondNumerator * value.firstDenominator + value.secondNumerator * firstDenominator)
+        (secondCoord.numerator * value.firstDenominator + value.secondNumerator * firstCoord.denominator)
   /-- The curve denominator derivative consumes the retained denominator derivatives. -/
   curve_denominator : curve.denominatorDerivative =
-    firstDenominator * value.secondDenominator + value.firstDenominator * secondDenominator
+    firstCoord.denominator * value.secondDenominator + value.firstDenominator * secondCoord.denominator
 
 namespace Differential
+
+/-- Formal derivative of the retained first numerator table. -/
+abbrev firstNumerator {value : Horizontal map ordinate} (diff : Differential value) : DensePolynomial Canonical :=
+  diff.firstCoord.numerator
+
+/-- The first numerator derivative retains its original table. -/
+theorem firstNumerator_eq {value : Horizontal map ordinate} (diff : Differential value) :
+    diff.firstNumerator = Gaussian.Derivative.derivative value.firstNumerator :=
+  diff.firstCoord.numerator_eq
+
+/-- Formal derivative of the retained first denominator table. -/
+abbrev firstDenominator {value : Horizontal map ordinate} (diff : Differential value) : DensePolynomial Canonical :=
+  diff.firstCoord.denominator
+
+/-- The first denominator derivative retains its original table. -/
+theorem firstDenominator_eq {value : Horizontal map ordinate} (diff : Differential value) :
+    diff.firstDenominator = Gaussian.Derivative.derivative value.firstDenominator :=
+  diff.firstCoord.denominator_eq
+
+/-- Formal derivative of the retained second numerator table. -/
+abbrev secondNumerator {value : Horizontal map ordinate} (diff : Differential value) : DensePolynomial Canonical :=
+  diff.secondCoord.numerator
+
+/-- The second numerator derivative retains its original table. -/
+theorem secondNumerator_eq {value : Horizontal map ordinate} (diff : Differential value) :
+    diff.secondNumerator = Gaussian.Derivative.derivative value.secondNumerator :=
+  diff.secondCoord.numerator_eq
+
+/-- Formal derivative of the retained second denominator table. -/
+abbrev secondDenominator {value : Horizontal map ordinate} (diff : Differential value) : DensePolynomial Canonical :=
+  diff.secondCoord.denominator
+
+/-- The second denominator derivative retains its original table. -/
+theorem secondDenominator_eq {value : Horizontal map ordinate} (diff : Differential value) :
+    diff.secondDenominator = Gaussian.Derivative.derivative value.secondDenominator :=
+  diff.secondCoord.denominator_eq
 
 /-- Adopt four supplied derivative tables for the original horizontal curve.
 
@@ -133,8 +170,8 @@ supplied tables directly, retaining the original curve as its index.
     (secondNumerator_eq : secondNumerator = Gaussian.Derivative.derivative value.secondNumerator)
     (secondDenominator_eq : secondDenominator = Gaussian.Derivative.derivative value.secondDenominator) :
     Differential value :=
-  ⟨firstNumerator, firstNumerator_eq, firstDenominator, firstDenominator_eq,
-    secondNumerator, secondNumerator_eq, secondDenominator, secondDenominator_eq,
+  ⟨⟨firstNumerator, firstNumerator_eq, firstDenominator, firstDenominator_eq⟩,
+    ⟨secondNumerator, secondNumerator_eq, secondDenominator, secondDenominator_eq⟩,
     ⟨(firstNumerator * value.secondDenominator + value.firstNumerator * secondDenominator) +
         DensePolynomial.scale (⟨0, 1⟩ : Canonical)
           (secondNumerator * value.firstDenominator + value.secondNumerator * firstDenominator),

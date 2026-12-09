@@ -6,6 +6,7 @@ import Purelib.Data.List.Membership
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+import Purelib.Integration.Polynomial.Gaussian.Path.Uniform
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Quantitative comparison of actual consecutive regular parallel layers -/

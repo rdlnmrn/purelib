@@ -245,10 +245,12 @@ theorem index_eq_neg_winding_det {n : Nat} {F : MatrixLaurent n} (comp : MatrixC
 | Complex continued logarithms | `papers.CCL.Chapters.Paper` |
 | Finite constructive measure theory | `Purelib.Measure` |
 | Hyperelliptic periods (curve-only) | `Purelib.Riemann` |
+| Superelliptic periods (arbitrary degree & genus) | `Purelib.Curves.Superelliptic.Periods` |
 | Arbitrary-genus Picard–Lefschetz & Gauss–Manin | `Purelib.Curves.Hyperelliptic` |
 | Legendre monodromy, Gauss–Manin & based-loop classification | `Purelib.Curves.Legendre` |
 | Finite braid and knot constructions | `Purelib.Topology.Knot` |
 | Constructive Poncelet closure & 3-parameter elliptic curves | `Purelib.Geometry.Poncelet`, `Purelib.Curves.Elliptic` |
+| Constructive analytic & meromorphic continuation | `Purelib.Calculus.Analytic` |
 | *Divine Proportions* | [facade](formalisations/DivineProportions/DivineProportions.lean) |
 | Euclidean rational rotations | [facade](formalisations/RationalRotations/RationalRotations.lean) |
 | Minkowski rational rotations | [facade](formalisations/MinkowskiRotations/MinkowskiRotations.lean) |

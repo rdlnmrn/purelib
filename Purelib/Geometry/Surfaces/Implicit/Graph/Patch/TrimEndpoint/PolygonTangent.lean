@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Trim.Endpoint.Polygon
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Fiber
-public import Purelib.Data.Vector.Dependent.Subtype
+import Purelib.Data.Vector.Dependent.Subtype
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 /-! # Strict original tangent and projected chord directions at implicit trim walls -/

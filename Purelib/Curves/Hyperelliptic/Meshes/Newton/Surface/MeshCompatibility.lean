@@ -153,7 +153,9 @@ theorem surfaceMeshes_x_compatible (partitions : SurfacePartitions observations 
   rw [DependentVector.ofFn_get, DependentVector.ofFn_get]
   dsimp only [LocalMeshes.build]
   rw [DependentVector.ofFn_get, DependentVector.ofFn_get]
-  exact MeshCompatibility.axis_intervals_eq _ _ lowerEq upperEq rfl
+  exact MeshCompatibility.axis_intervals_eq
+    ((partitions.get first).cuts.proper (List.getElem_mem firstPiece.isLt)).1
+    ((partitions.get last).cuts.proper (List.getElem_mem lastPiece.isLt)).1 lowerEq upperEq rfl
 
 /-- Equal transverse extents have identical cuts, including across faces and sheets. -/
 theorem surfaceMeshes_y_compatible (partitions : SurfacePartitions observations grid)
@@ -175,7 +177,9 @@ theorem surfaceMeshes_y_compatible (partitions : SurfacePartitions observations 
   rw [DependentVector.ofFn_get, DependentVector.ofFn_get]
   dsimp only [LocalMeshes.build]
   rw [DependentVector.ofFn_get, DependentVector.ofFn_get]
-  exact MeshCompatibility.axis_intervals_eq _ _ lowerEq upperEq rfl
+  exact MeshCompatibility.axis_intervals_eq
+    ((partitions.get first).cuts.proper (List.getElem_mem firstPiece.isLt)).2
+    ((partitions.get last).cuts.proper (List.getElem_mem lastPiece.isLt)).2 lowerEq upperEq rfl
 
 namespace SurfaceRequest
 
@@ -220,6 +224,10 @@ theorem mesh_x_compatible {depth : Nat}
   dsimp only [LocalMeshes.build]
   rw [DependentVector.ofFn_get, DependentVector.ofFn_get]
   apply MeshCompatibility.axis_intervals_eq
+    ((partitions.get position).cuts.proper (List.getElem_mem
+      (PieceIndices.pieceIndex (partitions.get position) column first).isLt)).1
+    ((partitions.get position).cuts.proper (List.getElem_mem
+      (PieceIndices.pieceIndex (partitions.get position) column last).isLt)).1
   · rw [PieceIndices.piece_box (partitions.get position), PieceIndices.piece_box (partitions.get position)]
     rfl
   · rw [PieceIndices.piece_box (partitions.get position), PieceIndices.piece_box (partitions.get position)]
@@ -245,6 +253,10 @@ theorem mesh_y_compatible {depth : Nat}
   dsimp only [LocalMeshes.build]
   rw [DependentVector.ofFn_get, DependentVector.ofFn_get]
   apply MeshCompatibility.axis_intervals_eq
+    ((partitions.get position).cuts.proper (List.getElem_mem
+      (PieceIndices.pieceIndex (partitions.get position) first row).isLt)).2
+    ((partitions.get position).cuts.proper (List.getElem_mem
+      (PieceIndices.pieceIndex (partitions.get position) last row).isLt)).2
   · rw [PieceIndices.piece_box (partitions.get position), PieceIndices.piece_box (partitions.get position)]
     rfl
   · rw [PieceIndices.piece_box (partitions.get position), PieceIndices.piece_box (partitions.get position)]

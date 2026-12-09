@@ -612,11 +612,147 @@ open Purelib.Riemann.RootContinuation in
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentBlocks in
 open Purelib.Approximation.Rational in
-open Purelib.Curves.Hyperelliptic in
-open Purelib.Data in
-open Purelib.Data.Gaussian in
-open Purelib.Data.Rat in
-open Purelib.Riemann.RootContinuation in
+section
+
+open Purelib.Curves.Hyperelliptic
+open Purelib.Data
+open Purelib.Data.Gaussian
+open Purelib.Data.Rat
+open Purelib.Riemann.RootContinuation
+
+set_option genInjectivity false in
+/-- Retained scalar target, density, unit-error and fragment-target caches for an exterior source request. -/
+structure ExteriorSourceTargets where
+  /-- The cached per-component target for the original aggregate request. -/
+  localTarget : Rational
+  /-- The cached common source density. -/
+  density : Rational
+  /-- The cached count-error list at unit area target and total target four. -/
+  unitErrors : List Rational
+  /-- The retained maximum unit count-error coefficient. -/
+  coefficient : Rational
+  /-- The retained weighted target for original physical fragments. -/
+  fragmentTarget : Rational
+
+set_option genInjectivity false in
+/-- Retained component geometry, fragment budget, source queries and dependent source references. -/
+structure ExteriorSourceQueries
+    (prepared : BoundaryPreparation preparation first second target radius floor)
+    (targets : ExteriorSourceTargets) (minimum : Nat) where
+  /-- The exact cached source geometry for each original component. -/
+  geometry : Vector.DependentVector (SourceGeometryAt prepared)
+  /-- The exact density-dependent fragment-area budget. -/
+  fragmentBudget : FragmentAreaBudget targets.density targets.fragmentTarget
+  /-- The retained original source and face queries at the fragment tolerance. -/
+  queries : SourceQueryRequests prepared fragmentBudget.tolerance minimum
+  /-- The dependent original source references at the retained query floor. -/
+  references : Vector.DependentVector (SourceReferenceAt prepared targets.localTarget queries.sourceMinimum)
+
+set_option genInjectivity false in
+/-- Retained physical depth refinement, reading budget, paired-owner requests, stage floor and source areas. -/
+structure ExteriorSourceRefinement
+    (prepared : BoundaryPreparation preparation first second target radius floor)
+    (targets : ExteriorSourceTargets) where
+  /-- The retained common physical refinement depth. -/
+  depth : Nat
+  /-- The cached original boundary preparation refined to the retained depth. -/
+  refined : BoundaryPreparation preparation first second target radius floor
+  /-- The retained length-error budget at the refined physical dyadic count. -/
+  readingBudget : SourceReadingBudget refined targets.localTarget
+  /-- The dependent original paired-owner requests at the retained reading tolerance. -/
+  owners : SourceOwnerRequests prepared readingBudget.tolerance
+  /-- The retained common stage covering the exact cached requests. -/
+  index : Nat
+  /-- The cached ordered original component source areas. -/
+  areas : List Basic.Canonical
+
+set_option genInjectivity false in
+/-- Target, density, unit-error and fragment-allowance equations for an exterior source request. -/
+structure ExteriorSourceTargetLaws
+    (prepared : BoundaryPreparation preparation first second target radius floor)
+    (requested : Rational) {minimum : Nat} (targets : ExteriorSourceTargets)
+    (queryData : ExteriorSourceQueries prepared targets minimum) : Prop where
+  /-- The local target is the minimum of one and the exact quarter-target per-term allowance. -/
+  localTarget_eq :
+    targets.localTarget =
+      min 1 (Approximation.Rational.Budget.Aggregate.perTerm (requested / 4)
+        prepared.exterior.prepared.components.length)
+  /-- The density equals the finite maximum of the original component-geometry densities. -/
+  density_eq : targets.density = maximum id (List.ofFn (fun i => (queryData.geometry.get i).density))
+  /-- The unit-error cache equals the original component count-error readback. -/
+  unitErrors_eq : targets.unitErrors = List.ofFn (fun i => ComponentCountError prepared i targets.density 1 4)
+  /-- The coefficient equals the finite maximum of the exact unit-error cache. -/
+  coefficient_eq : targets.coefficient = maximum id targets.unitErrors
+  /-- The fragment target is the minimum of one and the exact coefficient-weighted local allowance. -/
+  fragmentTarget_eq :
+    targets.fragmentTarget =
+      min 1 (Approximation.Rational.Budget.Weighted.allowance targets.localTarget targets.coefficient)
+  /-- The retained coefficient times the fragment target is paid by the original local target. -/
+  fragment_paid : targets.coefficient * targets.fragmentTarget ≤ targets.localTarget
+
+set_option genInjectivity false in
+/-- Reference geometry, trace, refinement, tolerance and stage-ordering laws for an exterior source request. -/
+structure ExteriorSourceStageLaws
+    (prepared : BoundaryPreparation preparation first second target radius floor)
+    {minimum : Nat} (targets : ExteriorSourceTargets)
+    (queryData : ExteriorSourceQueries prepared targets minimum)
+    (refinement : ExteriorSourceRefinement prepared targets) : Prop where
+  /-- Each exact reference retains its original cached right chart and slope. -/
+  reference_geometry : SourceReferenceGeometry prepared queryData.geometry queryData.references
+  /-- Each original reference's source magnitude is bounded by the retained density. -/
+  source_magnitude_le : ∀ i, (queryData.references.get i).sourceMagnitude ≤ targets.density
+  /-- The exact reference traces meet the retained fragment trace and density estimates. -/
+  trace_bound : SourceTraceBounds prepared queryData.references queryData.fragmentBudget queryData.queries.faceIndex
+  /-- The refined cache equals the exact depth refinement of the original preparation. -/
+  refined_eq : refinement.refined = NewtonBoundaryDepthRefinement.BoundaryPreparation.atDepth prepared refinement.depth
+  /-- The retained owner tolerance lies below the original fragment tolerance. -/
+  owner_tolerance_le : refinement.readingBudget.tolerance ≤ queryData.fragmentBudget.tolerance
+  /-- The exact refined preparation is available by the retained common reading stage. -/
+  refined_le : refinement.refined.index ≤ refinement.index
+  /-- The original face queries are available by the retained common reading stage. -/
+  queries_le : queryData.queries.faceIndex ≤ refinement.index
+  /-- The exact paired-owner requests are available by the retained common reading stage. -/
+  owners_le : refinement.owners.index ≤ refinement.index
+
+set_option genInjectivity false in
+/-- Junction, side, piece, component and total-error comparison laws for an exterior source request. -/
+structure ExteriorSourceComparisonLaws
+    (prepared : BoundaryPreparation preparation first second target radius floor)
+    {minimum : Nat} (targets : ExteriorSourceTargets)
+    (queryData : ExteriorSourceQueries prepared targets minimum)
+    (refinement : ExteriorSourceRefinement prepared targets) : Prop where
+  /-- The original retained junctions satisfy their separate quarter-tolerance bounds. -/
+  junction_bound : SourceJunctionBounds prepared refinement.depth refinement.readingBudget.tolerance refinement.index
+  /-- The original retained sides satisfy separate area and total estimates. -/
+  side_bound : SourceSideBounds prepared queryData.references refinement.depth
+    refinement.readingBudget.tolerance refinement.index
+  /-- The original retained pieces satisfy their paid area and total targets. -/
+  piece_bound : SourcePieceBounds prepared queryData.references refinement.depth refinement.readingBudget.tolerance
+    targets.fragmentTarget (4 * queryData.fragmentBudget.tolerance) refinement.index
+  /-- The exact retained components satisfy physical-versus-source area estimates. -/
+  component_bound : SourceComponentBounds prepared queryData.references refinement.depth
+    refinement.readingBudget.tolerance refinement.index
+  /-- Every original component's retained total error is paid by the local target. -/
+  total_errors_paid : SourceTotalErrorsPaid prepared queryData.references refinement.depth
+    refinement.readingBudget.tolerance refinement.index
+
+set_option genInjectivity false in
+/-- Physical-area, readback and strict source-area sum bounds for an exterior source request. -/
+structure ExteriorSourceAreaLaws
+    (prepared : BoundaryPreparation preparation first second target radius floor)
+    (requested : Rational) {minimum : Nat} (targets : ExteriorSourceTargets)
+    (queryData : ExteriorSourceQueries prepared targets minimum)
+    (refinement : ExteriorSourceRefinement prepared targets) : Prop where
+  /-- The complete original physical-area sum satisfies its count-weighted estimate. -/
+  physical_bound : SourcePhysicalBounds prepared targets.localTarget targets.density refinement.depth
+    targets.fragmentTarget (4 * queryData.fragmentBudget.tolerance) refinement.index
+  /-- The retained physical-area sum meets the original requested strict bound. -/
+  physical_accurate : RequestedPhysicalBound prepared requested refinement.depth refinement.index
+  /-- The area cache equals the exact source-reference readback at the retained depth. -/
+  areas_eq : refinement.areas = SourceAreasAtDepth prepared queryData.references refinement.depth
+  /-- The squared norm of the exact cached source-area sum meets the original request. -/
+  bounded : normSq (Norm.Sum.Basic.gaussianSum refinement.areas) < requested
+
 set_option genInjectivity false in
 /-- Cached original source geometry, requests, references and depth refinement with separate paid comparison bounds.
 
@@ -625,77 +761,218 @@ junction, side, component, physical and total-error certificates. -/
 structure ExteriorSourceRequest
     (prepared : BoundaryPreparation preparation first second target radius floor)
     (requested : Rational) (minimum : Nat) where
-  /-- The cached per-component target for the original aggregate request. -/ localTarget : Rational
-  /-- The local target is the minimum of one and the exact quarter-target per-term allowance. -/ localTarget_eq :
-    localTarget = min 1 (Budget.Aggregate.perTerm (requested / 4) prepared.exterior.prepared.components.length)
-  /-- The exact cached source geometry for each original component. -/ geometry : Vector.DependentVector
-    (SourceGeometryAt prepared)
-  /-- The cached common source density. -/ density : Rational
-  /-- The density equals the finite maximum of the original component-geometry densities. -/ density_eq : density =
-    maximum id
-    (List.ofFn (fun i => (geometry.get i).density))
-  /-- The cached count-error list at unit area target and total target four. -/ unitErrors : List Rational
-  /-- The unit-error cache equals the original component count-error readback. -/ unitErrors_eq : unitErrors = List.ofFn
-    (fun i => ComponentCountError prepared i density 1 4)
-  /-- The retained maximum unit count-error coefficient. -/ coefficient : Rational
-  /-- The coefficient equals the finite maximum of the exact unit-error cache. -/ coefficient_eq : coefficient = maximum
-    id unitErrors
-  /-- The retained weighted target for original physical fragments. -/ fragmentTarget : Rational
-  /-- The fragment target is the minimum of one and the exact coefficient-weighted local allowance. -/ fragmentTarget_eq
-    : fragmentTarget = min 1 (Budget.Weighted.allowance localTarget coefficient)
-  /-- The retained coefficient times the fragment target is paid by the original local target. -/ fragment_paid :
-    coefficient * fragmentTarget ≤ localTarget
-  /-- The exact density-dependent fragment-area budget. -/ fragmentBudget :
-    FragmentAreaBudget density fragmentTarget
-  /-- The retained original source and face queries at the fragment tolerance. -/ queries : SourceQueryRequests prepared
-    fragmentBudget.tolerance minimum
-  /-- The dependent original source references at the retained query floor. -/ references : Vector.DependentVector
-    (SourceReferenceAt prepared localTarget queries.sourceMinimum)
-  /-- Each exact reference retains its original cached right chart and slope. -/ reference_geometry :
-    SourceReferenceGeometry prepared geometry references
-  /-- Each original reference's source magnitude is bounded by the retained density. -/ source_magnitude_le : ∀ i,
-    (references.get i).sourceMagnitude ≤ density
-  /-- The exact reference traces meet the retained fragment trace and density estimates. -/ trace_bound :
-    SourceTraceBounds prepared references fragmentBudget queries.faceIndex
-  /-- The retained common physical refinement depth. -/ depth : Nat
-  /-- The cached original boundary preparation refined to the retained depth. -/ refined : BoundaryPreparation
-    preparation first second target radius floor
-  /-- The refined cache equals the exact depth refinement of the original preparation. -/ refined_eq : refined =
-    NewtonBoundaryDepthRefinement.BoundaryPreparation.atDepth prepared depth
-  /-- The retained length-error budget at the refined physical dyadic count. -/ readingBudget : SourceReadingBudget
-    refined localTarget
-  /-- The retained owner tolerance lies below the original fragment tolerance. -/ owner_tolerance_le :
-    readingBudget.tolerance ≤ fragmentBudget.tolerance
-  /-- The dependent original paired-owner requests at the retained reading tolerance. -/ owners : SourceOwnerRequests
-    prepared readingBudget.tolerance
-  /-- The retained common stage covering the exact cached requests. -/ index : Nat
-  /-- The exact refined preparation is available by the retained common reading stage. -/ refined_le : refined.index ≤
-    index
-  /-- The original face queries are available by the retained common reading stage. -/ queries_le : queries.faceIndex ≤
-    index
-  /-- The exact paired-owner requests are available by the retained common reading stage. -/ owners_le : owners.index ≤
-    index
-  /-- The original retained junctions satisfy their separate quarter-tolerance bounds. -/ junction_bound :
-    SourceJunctionBounds prepared depth readingBudget.tolerance index
-  /-- The original retained sides satisfy separate area and total estimates. -/ side_bound : SourceSideBounds prepared
-    references depth readingBudget.tolerance index
-  /-- The original retained pieces satisfy their paid area and total targets. -/ piece_bound : SourcePieceBounds
-    prepared references depth readingBudget.tolerance fragmentTarget (4 * fragmentBudget.tolerance) index
-  /-- The exact retained components satisfy physical-versus-source area estimates. -/ component_bound :
-    SourceComponentBounds prepared references depth readingBudget.tolerance index
-  /-- The complete original physical-area sum satisfies its count-weighted estimate. -/ physical_bound :
-    SourcePhysicalBounds prepared localTarget density depth fragmentTarget (4 * fragmentBudget.tolerance) index
-  /-- The retained physical-area sum meets the original requested strict bound. -/ physical_accurate :
-    RequestedPhysicalBound prepared requested depth index
-  /-- Every original component's retained total error is paid by the local target. -/ total_errors_paid :
-    SourceTotalErrorsPaid prepared references depth readingBudget.tolerance index
-  /-- The cached ordered original component source areas. -/ areas : List Basic.Canonical
-  /-- The area cache equals the exact source-reference readback at the retained depth. -/ areas_eq : areas =
-    SourceAreasAtDepth prepared references depth
-  /-- The squared norm of the exact cached source-area sum meets the original request. -/ bounded :
-    normSq (Norm.Sum.Basic.gaussianSum areas) < requested
+  /-- Retained scalar target, density, unit-error and fragment-target caches. -/
+  targets : ExteriorSourceTargets
+  /-- Retained component geometry, fragment budget, source queries and dependent source references. -/
+  queryData : ExteriorSourceQueries prepared targets minimum
+  /-- Retained physical depth refinement, reading budget, paired-owner requests, stage floor and source areas. -/
+  refinement : ExteriorSourceRefinement prepared targets
+  /-- Target, density, unit-error and fragment-allowance equations. -/
+  targetLaws : ExteriorSourceTargetLaws prepared requested targets queryData
+  /-- Reference geometry, trace, refinement, tolerance and stage-ordering laws. -/
+  stageLaws : ExteriorSourceStageLaws prepared targets queryData refinement
+  /-- Junction, side, piece, component and total-error comparison laws. -/
+  comparisonLaws : ExteriorSourceComparisonLaws prepared targets queryData refinement
+  /-- Physical-area, readback and strict source-area sum bounds. -/
+  areaLaws : ExteriorSourceAreaLaws prepared requested targets queryData refinement
 
 constructive_injectivity ExteriorSourceRequest
+
+namespace ExteriorSourceRequest
+
+variable {prepared : BoundaryPreparation preparation first second target radius floor}
+  {requested : Rational} {minimum : Nat}
+
+/-- The cached per-component target for the original aggregate request. -/
+abbrev localTarget (result : ExteriorSourceRequest prepared requested minimum) : Rational :=
+  result.targets.localTarget
+
+/-- The exact cached source geometry for each original component. -/
+abbrev geometry (result : ExteriorSourceRequest prepared requested minimum) :
+    Vector.DependentVector (SourceGeometryAt prepared) :=
+  result.queryData.geometry
+
+/-- The cached common source density. -/
+abbrev density (result : ExteriorSourceRequest prepared requested minimum) : Rational :=
+  result.targets.density
+
+/-- The cached count-error list at unit area target and total target four. -/
+abbrev unitErrors (result : ExteriorSourceRequest prepared requested minimum) : List Rational :=
+  result.targets.unitErrors
+
+/-- The retained maximum unit count-error coefficient. -/
+abbrev coefficient (result : ExteriorSourceRequest prepared requested minimum) : Rational :=
+  result.targets.coefficient
+
+/-- The retained weighted target for original physical fragments. -/
+abbrev fragmentTarget (result : ExteriorSourceRequest prepared requested minimum) : Rational :=
+  result.targets.fragmentTarget
+
+/-- The exact density-dependent fragment-area budget. -/
+abbrev fragmentBudget (result : ExteriorSourceRequest prepared requested minimum) :
+    FragmentAreaBudget result.density result.fragmentTarget :=
+  result.queryData.fragmentBudget
+
+/-- The retained original source and face queries at the fragment tolerance. -/
+abbrev queries (result : ExteriorSourceRequest prepared requested minimum) :
+    SourceQueryRequests prepared result.fragmentBudget.tolerance minimum :=
+  result.queryData.queries
+
+/-- The dependent original source references at the retained query floor. -/
+abbrev references (result : ExteriorSourceRequest prepared requested minimum) :
+    Vector.DependentVector (SourceReferenceAt prepared result.localTarget result.queries.sourceMinimum) :=
+  result.queryData.references
+
+/-- The retained common physical refinement depth. -/
+abbrev depth (result : ExteriorSourceRequest prepared requested minimum) : Nat :=
+  result.refinement.depth
+
+/-- The cached original boundary preparation refined to the retained depth. -/
+abbrev refined (result : ExteriorSourceRequest prepared requested minimum) :
+    BoundaryPreparation preparation first second target radius floor :=
+  result.refinement.refined
+
+/-- The retained length-error budget at the refined physical dyadic count. -/
+abbrev readingBudget (result : ExteriorSourceRequest prepared requested minimum) :
+    SourceReadingBudget result.refined result.localTarget :=
+  result.refinement.readingBudget
+
+/-- The dependent original paired-owner requests at the retained reading tolerance. -/
+abbrev owners (result : ExteriorSourceRequest prepared requested minimum) :
+    SourceOwnerRequests prepared result.readingBudget.tolerance :=
+  result.refinement.owners
+
+/-- The retained common stage covering the exact cached requests. -/
+abbrev index (result : ExteriorSourceRequest prepared requested minimum) : Nat :=
+  result.refinement.index
+
+/-- The cached ordered original component source areas. -/
+abbrev areas (result : ExteriorSourceRequest prepared requested minimum) : List Basic.Canonical :=
+  result.refinement.areas
+
+/-- The local target is the minimum of one and the exact quarter-target per-term allowance. -/
+theorem localTarget_eq (result : ExteriorSourceRequest prepared requested minimum) :
+    result.localTarget =
+      min 1 (Approximation.Rational.Budget.Aggregate.perTerm (requested / 4)
+        prepared.exterior.prepared.components.length) :=
+  result.targetLaws.localTarget_eq
+
+/-- The density equals the finite maximum of the original component-geometry densities. -/
+theorem density_eq (result : ExteriorSourceRequest prepared requested minimum) :
+    result.density = maximum id (List.ofFn (fun i => (result.geometry.get i).density)) :=
+  result.targetLaws.density_eq
+
+/-- The unit-error cache equals the original component count-error readback. -/
+theorem unitErrors_eq (result : ExteriorSourceRequest prepared requested minimum) :
+    result.unitErrors = List.ofFn (fun i => ComponentCountError prepared i result.density 1 4) :=
+  result.targetLaws.unitErrors_eq
+
+/-- The coefficient equals the finite maximum of the exact unit-error cache. -/
+theorem coefficient_eq (result : ExteriorSourceRequest prepared requested minimum) :
+    result.coefficient = maximum id result.unitErrors :=
+  result.targetLaws.coefficient_eq
+
+/-- The fragment target is the minimum of one and the exact coefficient-weighted local allowance. -/
+theorem fragmentTarget_eq (result : ExteriorSourceRequest prepared requested minimum) :
+    result.fragmentTarget =
+      min 1 (Approximation.Rational.Budget.Weighted.allowance result.localTarget result.coefficient) :=
+  result.targetLaws.fragmentTarget_eq
+
+/-- The retained coefficient times the fragment target is paid by the original local target. -/
+theorem fragment_paid (result : ExteriorSourceRequest prepared requested minimum) :
+    result.coefficient * result.fragmentTarget ≤ result.localTarget :=
+  result.targetLaws.fragment_paid
+
+/-- Each exact reference retains its original cached right chart and slope. -/
+theorem reference_geometry (result : ExteriorSourceRequest prepared requested minimum) :
+    SourceReferenceGeometry prepared result.geometry result.references :=
+  result.stageLaws.reference_geometry
+
+/-- Each original reference's source magnitude is bounded by the retained density. -/
+theorem source_magnitude_le (result : ExteriorSourceRequest prepared requested minimum) :
+    ∀ i, (result.references.get i).sourceMagnitude ≤ result.density :=
+  result.stageLaws.source_magnitude_le
+
+/-- The exact reference traces meet the retained fragment trace and density estimates. -/
+theorem trace_bound (result : ExteriorSourceRequest prepared requested minimum) :
+    SourceTraceBounds prepared result.references result.fragmentBudget result.queries.faceIndex :=
+  result.stageLaws.trace_bound
+
+/-- The refined cache equals the exact depth refinement of the original preparation. -/
+theorem refined_eq (result : ExteriorSourceRequest prepared requested minimum) :
+    result.refined = NewtonBoundaryDepthRefinement.BoundaryPreparation.atDepth prepared result.depth :=
+  result.stageLaws.refined_eq
+
+/-- The retained owner tolerance lies below the original fragment tolerance. -/
+theorem owner_tolerance_le (result : ExteriorSourceRequest prepared requested minimum) :
+    result.readingBudget.tolerance ≤ result.fragmentBudget.tolerance :=
+  result.stageLaws.owner_tolerance_le
+
+/-- The exact refined preparation is available by the retained common reading stage. -/
+theorem refined_le (result : ExteriorSourceRequest prepared requested minimum) :
+    result.refined.index ≤ result.index :=
+  result.stageLaws.refined_le
+
+/-- The original face queries are available by the retained common reading stage. -/
+theorem queries_le (result : ExteriorSourceRequest prepared requested minimum) :
+    result.queries.faceIndex ≤ result.index :=
+  result.stageLaws.queries_le
+
+/-- The exact paired-owner requests are available by the retained common reading stage. -/
+theorem owners_le (result : ExteriorSourceRequest prepared requested minimum) :
+    result.owners.index ≤ result.index :=
+  result.stageLaws.owners_le
+
+/-- The original retained junctions satisfy their separate quarter-tolerance bounds. -/
+theorem junction_bound (result : ExteriorSourceRequest prepared requested minimum) :
+    SourceJunctionBounds prepared result.depth result.readingBudget.tolerance result.index :=
+  result.comparisonLaws.junction_bound
+
+/-- The original retained sides satisfy separate area and total estimates. -/
+theorem side_bound (result : ExteriorSourceRequest prepared requested minimum) :
+    SourceSideBounds prepared result.references result.depth result.readingBudget.tolerance result.index :=
+  result.comparisonLaws.side_bound
+
+/-- The original retained pieces satisfy their paid area and total targets. -/
+theorem piece_bound (result : ExteriorSourceRequest prepared requested minimum) :
+    SourcePieceBounds prepared result.references result.depth result.readingBudget.tolerance
+      result.fragmentTarget (4 * result.fragmentBudget.tolerance) result.index :=
+  result.comparisonLaws.piece_bound
+
+/-- The exact retained components satisfy physical-versus-source area estimates. -/
+theorem component_bound (result : ExteriorSourceRequest prepared requested minimum) :
+    SourceComponentBounds prepared result.references result.depth result.readingBudget.tolerance result.index :=
+  result.comparisonLaws.component_bound
+
+/-- The complete original physical-area sum satisfies its count-weighted estimate. -/
+theorem physical_bound (result : ExteriorSourceRequest prepared requested minimum) :
+    SourcePhysicalBounds prepared result.localTarget result.density result.depth
+      result.fragmentTarget (4 * result.fragmentBudget.tolerance) result.index :=
+  result.areaLaws.physical_bound
+
+/-- The retained physical-area sum meets the original requested strict bound. -/
+theorem physical_accurate (result : ExteriorSourceRequest prepared requested minimum) :
+    RequestedPhysicalBound prepared requested result.depth result.index :=
+  result.areaLaws.physical_accurate
+
+/-- Every original component's retained total error is paid by the local target. -/
+theorem total_errors_paid (result : ExteriorSourceRequest prepared requested minimum) :
+    SourceTotalErrorsPaid prepared result.references result.depth result.readingBudget.tolerance result.index :=
+  result.comparisonLaws.total_errors_paid
+
+/-- The area cache equals the exact source-reference readback at the retained depth. -/
+theorem areas_eq (result : ExteriorSourceRequest prepared requested minimum) :
+    result.areas = SourceAreasAtDepth prepared result.references result.depth :=
+  result.areaLaws.areas_eq
+
+/-- The squared norm of the exact cached source-area sum meets the original request. -/
+theorem bounded (result : ExteriorSourceRequest prepared requested minimum) :
+    normSq (Norm.Sum.Basic.gaussianSum result.areas) < requested :=
+  result.areaLaws.bounded
+
+end ExteriorSourceRequest
+
+end
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentBlocks in
 open Purelib in
@@ -935,12 +1212,52 @@ share one later reading index, and the same references supply both source and ph
     obtain ⟨i, rfl⟩ := Data.List.OfFn.Basic.mem_ofFn.mp member
     exact (each i).trans (Basic.min_le_right _ _))
   rw [Data.List.OfFn.Basic.length_ofFn] at aggregate
-  exact ⟨localTarget, rfl, geometry, density, rfl, unitErrors, rfl, coefficient, rfl, fragmentTarget, rfl, fragmentPaid,
-    fragmentBudget, queries, references, referenceGeometry, sourceMagnitudeBound, traceBound, depth, refined, rfl,
-    readingBudget, reading.tolerance_le, owners, index, refinedLe, queriesLe, ownersLe, junctionBound, sideBound,
-      pieceBound, componentBound,
-    physicalBound, physicalAccurate, totalErrorsPaid, areas, rfl,
-    (aggregate.trans_lt (Budget.Aggregate.count_mul_perTerm_lt quarterPositive _)).trans
-      (quarter_lt positive)⟩
+  exact
+    { targets :=
+        { localTarget := localTarget
+          density := density
+          unitErrors := unitErrors
+          coefficient := coefficient
+          fragmentTarget := fragmentTarget }
+      queryData :=
+        { geometry := geometry
+          fragmentBudget := fragmentBudget
+          queries := queries
+          references := references }
+      refinement :=
+        { depth := depth
+          refined := refined
+          readingBudget := readingBudget
+          owners := owners
+          index := index
+          areas := areas }
+      targetLaws :=
+        { localTarget_eq := rfl
+          density_eq := rfl
+          unitErrors_eq := rfl
+          coefficient_eq := rfl
+          fragmentTarget_eq := rfl
+          fragment_paid := fragmentPaid }
+      stageLaws :=
+        { reference_geometry := referenceGeometry
+          source_magnitude_le := sourceMagnitudeBound
+          trace_bound := traceBound
+          refined_eq := rfl
+          owner_tolerance_le := reading.tolerance_le
+          refined_le := refinedLe
+          queries_le := queriesLe
+          owners_le := ownersLe }
+      comparisonLaws :=
+        { junction_bound := junctionBound
+          side_bound := sideBound
+          piece_bound := pieceBound
+          component_bound := componentBound
+          total_errors_paid := totalErrorsPaid }
+      areaLaws :=
+        { physical_bound := physicalBound
+          physical_accurate := physicalAccurate
+          areas_eq := rfl
+          bounded := (aggregate.trans_lt (Budget.Aggregate.count_mul_perTerm_lt quarterPositive _)).trans
+            (quarter_lt positive) } }
 
 end Purelib.Riemann.RootContinuation.NewtonRequestedExteriorDepth

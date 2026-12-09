@@ -43,35 +43,28 @@ attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEq
 
 namespace Input
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+
+set_option genInjectivity false in
 /-- The complete original depth-seven quarter together with its same original source indices and unit-start proof. -/
-@[expose] def Original :=
-  Σ current : Endpoint,
-    Σ reading : ReadingAt leg.actual current,
-      Σ originalOwner : OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) current,
-        { _original : Steps.Quarter leg.actual leg.regular current reading originalOwner //
-          current = UniformPrimitiveMesh.firstEndpoint }
+structure Original where
+  /-- The unchanged source endpoint of the complete retained original Steps quarter. -/
+  current : Endpoint
+  /-- The unchanged complete original source Reading without performing its query. -/
+  reading : ReadingAt leg.actual current
+  /-- The identical original Steps Owner index, distinct from any later paid source Owner. -/
+  owner : OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) current
+  /-- The same entire original Steps quarter, including all old query, Geometry and covered caches. -/
+  quarter : Steps.Quarter leg.actual leg.regular current reading owner
+  /-- The actual retained old Steps quarter begins at its certified original unit endpoint. -/
+  initial : current = UniformPrimitiveMesh.firstEndpoint
 
-namespace Original
-
-variable {leg} (input : Original leg)
-
-/-- Read the unchanged source endpoint of the complete retained original Steps quarter. -/
-@[expose] def current : Endpoint := input.1
-
-/-- Read the unchanged complete original source Reading without performing its query. -/
-@[expose] def reading : ReadingAt leg.actual input.current := input.2.1
-
-/-- Read the identical original Steps Owner index, distinct from any later paid source Owner. -/
-@[expose] def owner : OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) input.current := input.2.2.1
-
-/-- Read the same entire original Steps quarter, including all old query, Geometry and covered caches. -/
-@[expose] def quarter : Steps.Quarter leg.actual leg.regular input.current input.reading input.owner :=
-  input.2.2.2.val
-
-/-- The actual retained old Steps quarter begins at its certified original unit endpoint. -/
-theorem initial : input.current = UniformPrimitiveMesh.firstEndpoint := input.2.2.2.property
-
-end Original
+end
 
 section NumericallyIndexed
 
@@ -89,6 +82,7 @@ cached inputs; none is reconstructed from this proposition.
   layer = initial.layerAt depth ∧ 7 ≤ depth ∧ initial.Queried ∧
     initial.span.lower = 0 ∧ initial.span.upper = 1
 
+set_option genInjectivity false in
 /-- One complete actual numerical Layer and its original decomposition and final query caches.
 
 The original initial piece retains its differential, accuracy, scalar Model
@@ -96,71 +90,58 @@ and full source Reading. The exact layerAt receipt supplies the existing
 paid fold's intrinsic width and chain evidence. Its final QueryCache is an
 actual separately retained original query, with no observation replay.
 -/
-@[expose] def Numerical :=
-  Σ initialAccuracy : AccuracyRequest,
-    Σ initial : Piece data leg.actual initialAccuracy,
-      Σ depth : Nat,
-        Σ layer : { retained : Refinement.Layer initial depth // LayerAdmission leg initial depth retained },
-          Σ _parts : { retained : Refinement.Layer.Decomposition layer.val //
-              retained = Refinement.Layer.Decomposition.build layer.val },
-            { finish : ReadingAt leg.actual initial.upperEndpoint //
-              QueryCache leg.actual initial.upperEndpoint finish }
+structure Numerical where
+  /-- The SAME original initial residual request. -/
+  accuracy : AccuracyRequest
+  /-- The actual original initial piece with its complete source and scalar Model. -/
+  initial : Piece data leg.actual accuracy
+  /-- The actual retained original layer depth. -/
+  depth : Nat
+  /-- The same complete original numerical Layer without repeating its midpoint refinement. -/
+  layer : Refinement.Layer initial depth
+  /-- The retained actual layer satisfies its exact LayerAdmission factory and unit-span certificates. -/
+  layer_admission : LayerAdmission leg initial depth layer
+  /-- The exact cached head/tail view of that SAME original Layer. -/
+  parts : Refinement.Layer.Decomposition layer
+  /-- The retained decomposition is exactly the original finite head/tail operation on this SAME cached Layer. -/
+  parts_eq : parts = Refinement.Layer.Decomposition.build layer
+  /-- The same complete final requested-time Reading and its exact original query-factory receipt. -/
+  finish : { reading : ReadingAt leg.actual initial.upperEndpoint //
+    QueryCache leg.actual initial.upperEndpoint reading }
 
 namespace Numerical
 
 variable {leg} (input : Numerical (data := data) leg)
 
-/-- Read the SAME original initial residual request. -/
-@[expose] def accuracy : AccuracyRequest := input.1
-
-/-- Read the actual original initial piece with its complete source and scalar Model. -/
-@[expose] def initial : Piece data leg.actual input.accuracy := input.2.1
-
-/-- Read the actual retained original layer depth. -/
-@[expose] def depth : Nat := input.2.2.1
-
-/-- Read the same complete original numerical Layer without repeating its midpoint refinement. -/
-@[expose] def layer : Refinement.Layer input.initial input.depth := input.2.2.2.1.val
-
-/-- Read the exact cached head/tail view of that SAME original Layer. -/
-@[expose] def parts : Refinement.Layer.Decomposition input.layer := input.2.2.2.2.1.val
-
-/-- Read the same complete final requested-time Reading and its exact original query-factory receipt. -/
-@[expose] def finish : { reading : ReadingAt leg.actual input.initial.upperEndpoint //
-    QueryCache leg.actual input.initial.upperEndpoint reading } := input.2.2.2.2.2
-
 /-- The retained actual layer has its exact original complete layerAt factory identity. -/
 theorem layer_eq : input.layer = input.initial.layerAt input.depth := by
-  have retained := input.2.2.2.1.property
+  have retained := input.layer_admission
   unfold LayerAdmission at retained
   exact retained.1
 
 /-- The actual retained depth pays the original sharp paid-block width requirement. -/
 theorem enough : 7 ≤ input.depth := by
-  have retained := input.2.2.2.1.property
+  have retained := input.layer_admission
   unfold LayerAdmission at retained
   exact retained.2.1
 
 /-- The exact original initial source keeps its own completed query-factory certificate. -/
 theorem queried : input.initial.Queried := by
-  have retained := input.2.2.2.1.property
+  have retained := input.layer_admission
   unfold LayerAdmission at retained
   exact retained.2.2.1
 
 /-- The SAME old initial piece starts at chart time zero. -/
 theorem atSource : input.initial.span.lower = 0 := by
-  have retained := input.2.2.2.1.property
+  have retained := input.layer_admission
   unfold LayerAdmission at retained
   exact retained.2.2.2.1
 
 /-- The SAME old initial piece ends at chart time one. -/
 theorem atFinish : input.initial.span.upper = 1 := by
-  have retained := input.2.2.2.1.property
+  have retained := input.layer_admission
   unfold LayerAdmission at retained
   exact retained.2.2.2.2
-
-/-- The retained decomposition is exactly the original finite head/tail operation on this SAME cached Layer. -/
-theorem parts_eq : input.parts = Refinement.Layer.Decomposition.build input.layer := input.2.2.2.2.1.property
 
 variable {input} {initialAccuracy : AccuracyRequest}
 variable (initialPiece : Piece data leg.actual initialAccuracy) (chosenDepth : Nat)
@@ -178,9 +159,9 @@ def ofLayer (factory : retainedLayer = initialPiece.layerAt chosenDepth) (enough
     (finishQuery : { reading : ReadingAt leg.actual initialPiece.upperEndpoint //
       QueryCache leg.actual initialPiece.upperEndpoint reading }) : Numerical (data := data) leg :=
   let parts := Refinement.Layer.Decomposition.build retainedLayer
-  ⟨initialAccuracy, initialPiece, chosenDepth,
-    ⟨retainedLayer, by unfold LayerAdmission; exact ⟨factory, enoughDepth, sourceQueried, atSource, atFinish⟩⟩,
-    ⟨parts, rfl⟩, finishQuery⟩
+  ⟨initialAccuracy, initialPiece, chosenDepth, retainedLayer,
+    by unfold LayerAdmission; exact ⟨factory, enoughDepth, sourceQueried, atSource, atFinish⟩,
+    parts, rfl, finishQuery⟩
 
 section OfLayerReadbacks
 
@@ -301,29 +282,17 @@ end Numerical
 
 end NumericallyIndexed
 
+set_option genInjectivity false in
 /-- A numerical quarter input keeps its original indexed differential/data Owner with the SAME retained Layer caches. -/
-@[expose] def Fine :=
-  Σ radicand : CoefficientPolynomial,
-    Σ differential : OddPowerDifferential radicand,
-      Σ data : Waist.Differential.Bounds.Data site parameter differential, Numerical (data := data) leg
-
-namespace Fine
-
-variable {leg} (input : Fine leg)
-
-/-- Read the original retained differential's polynomial index. -/
-@[expose] def radicand : CoefficientPolynomial := input.1
-
-/-- Read the SAME original indexed ordinary differential. -/
-@[expose] def differential : OddPowerDifferential input.radicand := input.2.1
-
-/-- Read its SAME original retained numerical/geometric bounds owner. -/
-@[expose] def data : Waist.Differential.Bounds.Data site parameter input.differential := input.2.2.1
-
-/-- Read the whole numerical input without changing its differential, source, request or Layer caches. -/
-@[expose] def numerical : Numerical (data := input.data) leg := input.2.2.2
-
-end Fine
+structure Fine where
+  /-- The original retained differential's polynomial index. -/
+  radicand : CoefficientPolynomial
+  /-- The SAME original indexed ordinary differential. -/
+  differential : OddPowerDifferential radicand
+  /-- The SAME original retained numerical/geometric bounds owner. -/
+  data : Waist.Differential.Bounds.Data site parameter differential
+  /-- The whole numerical input without changing its differential, source, request or Layer caches. -/
+  numerical : Numerical (data := data) leg
 
 end Input
 

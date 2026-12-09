@@ -27,6 +27,57 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Rational.Nonzero
 
 set_option genInjectivity false in
+/-- Retained parabolic arc, guarded polynomial restrictions, product and finite interior scan. -/
+structure SampleSearch (outer : Rational.Box) where
+  /-- The actual retained parabolic sampling arc. -/
+  arc : Rational.Box.Sample.Parabola outer
+  /-- The guarded restriction cache in original form order. -/
+  polynomials : List (Dense.Basic.DensePolynomial Fraction.Rational)
+  /-- The cached product of the actual guarded restriction list. -/
+  product : Dense.Basic.DensePolynomial Fraction.Rational
+  /-- The exact ordered interior candidate list, materialized once. -/
+  candidates : List Fraction.Rational
+  /-- The actual original candidate scan and every polynomial value it computed. -/
+  search : Search.List.Scan product candidates
+
+set_option genInjectivity false in
+/-- Defining equations and scan-success certificates for `SampleSearch` and the selected parameter. -/
+structure SampleSearchLaws (forms : List HermitianForm) {outer : Rational.Box}
+    (scan : SampleSearch outer) (parameter : Fraction.Rational) : Prop where
+  /-- The polynomial cache uses the exact original forms and retained arc. -/
+  polynomialsSpec : scan.polynomials = forms.map (fun form => form.guardedRestriction scan.arc)
+  /-- The product uses this exact polynomial cache, preserving repeated occurrences. -/
+  productSpec : scan.product = Dense.Rational.Product.List.polynomialProduct scan.polynomials
+  /-- The computed product is a represented nonzero polynomial. -/
+  productNonzero : scan.product.isZero = false
+  /-- The finite candidate list uses this retained product's degree and the original unit interval. -/
+  candidatesSpec : scan.candidates = Grid.Interior.interiorCandidates 0 1 scan.product.natDegree
+  /-- The retained search is the exact once-computed scan of this cached product and list. -/
+  searchSpec : scan.search = Search.List.scan scan.product scan.candidates
+  /-- The same actual finite search succeeded. -/
+  searchSuccess : scan.search.result.isSome
+  /-- The parameter is projected from this retained scan, without another polynomial evaluation. -/
+  parameterSpec : parameter = scan.search.result.get searchSuccess
+
+set_option genInjectivity false in
+/-- Interior-parameter, point-evaluation and regularity certificates for `Sample`. -/
+structure SamplePointLaws (forms : List HermitianForm) {outer : Rational.Box}
+    (scan : SampleSearch outer) (parameter : Fraction.Rational)
+    (point : Gaussian.Basic.Canonical) : Prop where
+  /-- The selected parameter is strictly above zero. -/
+  parameterPositive : 0 < parameter
+  /-- The selected parameter is strictly below one. -/
+  parameterLessOne : parameter < 1
+  /-- The actual cached product is nonzero at the selected parameter. -/
+  productValueNonzero : scan.product.eval parameter ≠ 0
+  /-- The point is the exact arc sample at the selected parameter. -/
+  pointSpec : point = scan.arc.point parameter
+  /-- The actual sample lies strictly inside its original parent box. -/
+  inside : outer.StrictContains point
+  /-- Every non-universal original form is nonzero at this same sample. -/
+  regular : ∀ form ∈ forms, ¬form.IsZero → form.eval point ≠ 0
+
+set_option genInjectivity false in
 /-- Retain an interior rational sample avoiding every non-universal form in one original finite family.
 
 The original arc, guarded polynomial restrictions, product and selected
@@ -34,36 +85,110 @@ parameter are all cached. Their exact receipts bind the resulting point
 to the same original forms and parent box used by the bounded search.
 -/
 structure Sample (forms : List HermitianForm) (outer : Rational.Box) where
-  /-- The actual retained parabolic sampling arc. -/ arc : Rational.Box.Sample.Parabola outer
-  /-- The guarded restriction cache in original form order. -/ polynomials :
-    List (Dense.Basic.DensePolynomial Fraction.Rational)
-  /-- The polynomial cache uses the exact original forms and retained arc. -/ polynomialsSpec :
-    polynomials = forms.map (fun form => form.guardedRestriction arc)
-  /-- The cached product of the actual guarded restriction list. -/ product :
-    Dense.Basic.DensePolynomial Fraction.Rational
-  /-- The product uses this exact polynomial cache, preserving repeated occurrences. -/ productSpec :
-    product = Dense.Rational.Product.List.polynomialProduct polynomials
-  /-- The computed product is a represented nonzero polynomial. -/ productNonzero : product.isZero = false
-  /-- The exact ordered interior candidate list, materialized once. -/ candidates : List Fraction.Rational
-  /-- The finite candidate list uses this retained product's degree and the original unit interval. -/ candidatesSpec :
-    candidates = Grid.Interior.interiorCandidates 0 1 product.natDegree
-  /-- The actual original candidate scan and every polynomial value it computed. -/ search :
-    Search.List.Scan product candidates
-  /-- The retained search is the exact once-computed scan of this cached product and list. -/ searchSpec :
-    search = Search.List.scan product candidates
-  /-- The same actual finite search succeeded. -/ searchSuccess : search.result.isSome
-  /-- The rational parameter selected by the finite nonzero search. -/ parameter : Fraction.Rational
-  /-- The parameter is projected from this retained scan, without another polynomial evaluation. -/ parameterSpec :
-    parameter = search.result.get searchSuccess
-  /-- The selected parameter is strictly above zero. -/ parameterPositive : 0 < parameter
-  /-- The selected parameter is strictly below one. -/ parameterLessOne : parameter < 1
-  /-- The actual cached product is nonzero at the selected parameter. -/ productValueNonzero :
-    product.eval parameter ≠ 0
-  /-- The actual cached Gaussian rational sample point. -/ point : Gaussian.Basic.Canonical
-  /-- The point is the exact arc sample at the selected parameter. -/ pointSpec : point = arc.point parameter
-  /-- The actual sample lies strictly inside its original parent box. -/ inside : outer.StrictContains point
-  /-- Every non-universal original form is nonzero at this same sample. -/ regular :
-    ∀ form ∈ forms, ¬form.IsZero → form.eval point ≠ 0
+  /-- Retained parabolic arc, polynomial restrictions, product and candidate scan. -/
+  scan : SampleSearch outer
+  /-- The rational parameter selected by the finite nonzero search. -/
+  parameter : Fraction.Rational
+  /-- The actual cached Gaussian rational sample point. -/
+  point : Gaussian.Basic.Canonical
+  /-- Exact defining equations and scan-success certificates for the retained search. -/
+  searchLaws : SampleSearchLaws forms scan parameter
+  /-- Interior-parameter, point-evaluation and regularity certificates for the retained sample. -/
+  pointLaws : SamplePointLaws forms scan parameter point
+
+namespace Sample
+
+/-- The actual retained parabolic sampling arc. -/
+abbrev arc {forms : List HermitianForm} {outer : Rational.Box} (sample : Sample forms outer) :
+    Rational.Box.Sample.Parabola outer :=
+  sample.scan.arc
+
+/-- The guarded restriction cache in original form order. -/
+abbrev polynomials {forms : List HermitianForm} {outer : Rational.Box} (sample : Sample forms outer) :
+    List (Dense.Basic.DensePolynomial Fraction.Rational) :=
+  sample.scan.polynomials
+
+/-- The polynomial cache uses the exact original forms and retained arc. -/
+theorem polynomialsSpec {forms : List HermitianForm} {outer : Rational.Box} (sample : Sample forms outer) :
+    sample.polynomials = forms.map (fun form => form.guardedRestriction sample.arc) :=
+  sample.searchLaws.polynomialsSpec
+
+/-- The cached product of the actual guarded restriction list. -/
+abbrev product {forms : List HermitianForm} {outer : Rational.Box} (sample : Sample forms outer) :
+    Dense.Basic.DensePolynomial Fraction.Rational :=
+  sample.scan.product
+
+/-- The product uses this exact polynomial cache, preserving repeated occurrences. -/
+theorem productSpec {forms : List HermitianForm} {outer : Rational.Box} (sample : Sample forms outer) :
+    sample.product = Dense.Rational.Product.List.polynomialProduct sample.polynomials :=
+  sample.searchLaws.productSpec
+
+/-- The computed product is a represented nonzero polynomial. -/
+theorem productNonzero {forms : List HermitianForm} {outer : Rational.Box} (sample : Sample forms outer) :
+    sample.product.isZero = false :=
+  sample.searchLaws.productNonzero
+
+/-- The exact ordered interior candidate list, materialized once. -/
+abbrev candidates {forms : List HermitianForm} {outer : Rational.Box} (sample : Sample forms outer) :
+    List Fraction.Rational :=
+  sample.scan.candidates
+
+/-- The finite candidate list uses this retained product's degree and the original unit interval. -/
+theorem candidatesSpec {forms : List HermitianForm} {outer : Rational.Box} (sample : Sample forms outer) :
+    sample.candidates = Grid.Interior.interiorCandidates 0 1 sample.product.natDegree :=
+  sample.searchLaws.candidatesSpec
+
+/-- The actual original candidate scan and every polynomial value it computed. -/
+abbrev search {forms : List HermitianForm} {outer : Rational.Box} (sample : Sample forms outer) :
+    Search.List.Scan sample.product sample.candidates :=
+  sample.scan.search
+
+/-- The retained search is the exact once-computed scan of this cached product and list. -/
+theorem searchSpec {forms : List HermitianForm} {outer : Rational.Box} (sample : Sample forms outer) :
+    sample.search = Search.List.scan sample.product sample.candidates :=
+  sample.searchLaws.searchSpec
+
+/-- The same actual finite search succeeded. -/
+theorem searchSuccess {forms : List HermitianForm} {outer : Rational.Box} (sample : Sample forms outer) :
+    sample.search.result.isSome :=
+  sample.searchLaws.searchSuccess
+
+/-- The parameter is projected from this retained scan, without another polynomial evaluation. -/
+theorem parameterSpec {forms : List HermitianForm} {outer : Rational.Box} (sample : Sample forms outer) :
+    sample.parameter = sample.search.result.get sample.searchSuccess :=
+  sample.searchLaws.parameterSpec
+
+/-- The selected parameter is strictly above zero. -/
+theorem parameterPositive {forms : List HermitianForm} {outer : Rational.Box} (sample : Sample forms outer) :
+    0 < sample.parameter :=
+  sample.pointLaws.parameterPositive
+
+/-- The selected parameter is strictly below one. -/
+theorem parameterLessOne {forms : List HermitianForm} {outer : Rational.Box} (sample : Sample forms outer) :
+    sample.parameter < 1 :=
+  sample.pointLaws.parameterLessOne
+
+/-- The actual cached product is nonzero at the selected parameter. -/
+theorem productValueNonzero {forms : List HermitianForm} {outer : Rational.Box} (sample : Sample forms outer) :
+    sample.product.eval sample.parameter ≠ 0 :=
+  sample.pointLaws.productValueNonzero
+
+/-- The point is the exact arc sample at the selected parameter. -/
+theorem pointSpec {forms : List HermitianForm} {outer : Rational.Box} (sample : Sample forms outer) :
+    sample.point = sample.arc.point sample.parameter :=
+  sample.pointLaws.pointSpec
+
+/-- The actual sample lies strictly inside its original parent box. -/
+theorem inside {forms : List HermitianForm} {outer : Rational.Box} (sample : Sample forms outer) :
+    outer.StrictContains sample.point :=
+  sample.pointLaws.inside
+
+/-- Every non-universal original form is nonzero at this same sample. -/
+theorem regular {forms : List HermitianForm} {outer : Rational.Box} (sample : Sample forms outer) :
+    ∀ form ∈ forms, ¬form.IsZero → form.eval sample.point ≠ 0 :=
+  sample.pointLaws.regular
+
+end Sample
 
 /-- Compute a rational interior point avoiding every non-universal form in an arbitrary finite family.
 
@@ -96,26 +221,29 @@ def sampleAvoidingForms (forms : List HermitianForm) (outer : Rational.Box) (pro
   rewrite [Search.Interval.interiorSearchValue_eq_get] at parameterSpec
   let point := arc.point parameter
   refine
-    { arc := arc
-      polynomials := polynomials
-      polynomialsSpec := rfl
-      product := product
-      productSpec := rfl
-      productNonzero := productNonzero
-      candidates := candidates
-      candidatesSpec := rfl
-      search := search
-      searchSpec := Search.Interval.interiorSearch_eq product 0 1 product.natDegree
-      searchSuccess := searchSuccess
+    { scan :=
+        { arc := arc
+          polynomials := polynomials
+          product := product
+          candidates := candidates
+          search := search }
       parameter := parameter
-      parameterSpec := rfl
-      parameterPositive := parameterSpec.2.1
-      parameterLessOne := parameterSpec.2.2
-      productValueNonzero := parameterSpec.1
       point := point
-      pointSpec := rfl
-      inside := arc.point_strictContains parameterSpec.2.1.le parameterSpec.2.2.le
-      regular := ?_ }
+      searchLaws :=
+        { polynomialsSpec := rfl
+          productSpec := rfl
+          productNonzero := productNonzero
+          candidatesSpec := rfl
+          searchSpec := Search.Interval.interiorSearch_eq product 0 1 product.natDegree
+          searchSuccess := searchSuccess
+          parameterSpec := rfl }
+      pointLaws :=
+        { parameterPositive := parameterSpec.2.1
+          parameterLessOne := parameterSpec.2.2
+          productValueNonzero := parameterSpec.1
+          pointSpec := rfl
+          inside := arc.point_strictContains parameterSpec.2.1.le parameterSpec.2.2.le
+          regular := ?_ } }
   intro form member nonzero
   apply form.eval_ne_zero_of_guardedRestriction arc nonzero
   have polynomialMember : form.guardedRestriction arc ∈ polynomials :=

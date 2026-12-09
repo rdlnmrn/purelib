@@ -8,12 +8,13 @@ import Purelib.Geometry.Triangles.ClippedTriangle.Planar.FilteredIncidence
 meta import Purelib.Geometry.Triangles.BoxRefinement.RecoveryIncidence.BoxMatching
 meta import Purelib.Data.Rat.Fraction.Arithmetic
 meta import Purelib.Data.Rat.Fraction.Field
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! Ordinary-import checks for selected sides of actual box-line refinements. -/
 
 namespace TestPurelib.Geometry.TriangleRecoveryBoxMatching
 
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.Gaussian
 open Purelib.Geometry.Triangles

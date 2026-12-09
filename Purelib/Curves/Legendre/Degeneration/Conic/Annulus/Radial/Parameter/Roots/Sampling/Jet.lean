@@ -41,7 +41,7 @@ variable {step : Step anchor increment} {sourcePrepared : Division.Prepared sour
 
 /-- The original geometric increment admission internally pays the unit-quadrance Taylor range. -/
 theorem increment_unit (step : Step anchor increment) : Norm.Basic.normSq increment ≤ 1 := by
-  have gap := halfGap_bound site parameter anchor.bound
+  have gap := halfGap_normSq_le site parameter anchor.bound
   have scaled := Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct gap
     (by decide +kernel : (0 : Fraction.Rational) ≤ 1 / 256)
   exact step.admitted.trans (scaled.trans (by decide +kernel : ((1 / 256) * (1 / 256) : Fraction.Rational) ≤ 1))

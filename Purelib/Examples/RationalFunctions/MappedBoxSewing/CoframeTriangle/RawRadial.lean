@@ -11,7 +11,6 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.SurfaceReference.Trian
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Base
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jacobian.Boundary.SurfaceReference
 
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 public import Purelib.RationalFunctions.Curve.Turning
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Segment
@@ -34,21 +33,17 @@ public import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Integration.Program.Gaussian.Combination
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Plane.Metric.Gram
 public import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Polynomial.Multivariate.Sparse
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
 import Purelib.Integration.Program.Gaussian.Admission.Reversal
-import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Integration.Program.Gaussian.Admission.Restriction
 public import Purelib.Approximation.Gaussian.Coherent.Additive.Sum.Observation
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 import Purelib.Algebra.Quadratic.Pair.Basic
-import Purelib.Polynomial.Ascending.Rational.Basic
 import Purelib.RationalFunctions.Ascending.Rational.Basic
 public import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Integration.Program.Gaussian.Reversal
@@ -278,7 +273,7 @@ private theorem bank_original (root : Fin 3) : banks.get root = bankAt root := D
 
 /-- Every radial physical preparation is the original whole preparation's actual endpoint restriction. -/
 private theorem physical_original (root : Fin 3) (cell : Fin (partitions.get root).count) :
-    ((banks.get root).get cell).1 = (Corners.preparations.get root).restrict
+    ((banks.get root).get cell).physical = (Corners.preparations.get root).restrict
       (cellAt (partitions.get root) cell).lower (cellAt (partitions.get root) cell).upper := by
   rewrite [bank_original]
   exact CellPrograms.ofBounds_physical ..
@@ -513,12 +508,12 @@ private def observedView (root : Fin 3) : Sum.ObservedFold
     (fun cell => ((observations.get root).get cell).output)
     (fun cell => ((observations.get root).get cell).geometric) (positions.get root) :=
   ⟨(folds.get root).1, (folds.get root).2,
-    ⟨foldMeanings.get root, output_original root, geometric_original root⟩⟩
+    foldMeanings.get root, output_original root, geometric_original root⟩
 
 /-- All three complete observed-view fields are the same original cached operands and controller. -/
 private theorem observedView_retained (root : Fin 3) :
-    (observedView root).1 = (folds.get root).1 ∧ (observedView root).2.1 = (folds.get root).2 ∧
-      (observedView root).2.2.val = foldMeanings.get root := ⟨rfl, rfl, rfl⟩
+    (observedView root).value = (folds.get root).1 ∧ (observedView root).geometric = (folds.get root).2 ∧
+      (observedView root).relation = foldMeanings.get root := ⟨rfl, rfl, rfl⟩
 
 /-- Pay the actual root-to-radial discrepancy using both saved controllers in their original order. -/
 public def compareAt (root : Fin 3) : Meaning root :=

@@ -66,45 +66,33 @@ theorem problem_4 [Nontrivial K] [DecidableEq K]
     (a₁b₁Distinct : a₁ ≠ b₁) (a₂b₂Distinct : a₂ ≠ b₂)
     (a₃b₃Distinct : a₃ ≠ b₃)
     (a₃b₁Distinct : a₃ ≠ b₁) (a₃b₂Distinct : a₃ ≠ b₂)
-    (a₁b₂Distinct : a₁ ≠ b₂) (a₁b₃Distinct : a₁ ≠ b₃)
-    (baseContainsA₁ : base.Contains a₁)
-    (baseContainsA₂ : base.Contains a₂)
-    (baseContainsA₃ : base.Contains a₃)
-    (crossAtA₃ContainsA₃ : crossAtA₃.Contains a₃)
-    (crossAtA₃ContainsB₁ : crossAtA₃.Contains b₁)
-    (crossAtA₃ContainsB₂ : crossAtA₃.Contains b₂)
-    (crossAtA₁ContainsA₁ : crossAtA₁.Contains a₁)
-    (crossAtA₁ContainsB₂ : crossAtA₁.Contains b₂)
-    (crossAtA₁ContainsB₃ : crossAtA₁.Contains b₃)
-    (firstAltitude :
-      base.Perpendicular
-        (Incidence.lineThrough b₁ a₁ a₁b₁Distinct.symm))
-    (secondAltitude :
-      base.Perpendicular
-        (Incidence.lineThrough b₂ a₂ a₂b₂Distinct.symm))
-    (thirdAltitude :
-      base.Perpendicular
-        (Incidence.lineThrough b₃ a₃ a₃b₃Distinct.symm))
-    (firstTwistAtA₃Defined :
-      ¬ (Incidence.lineThrough a₃ b₂ a₃b₂Distinct).Perpendicular
-          (Incidence.lineThrough a₃ a₂ a₂a₃Distinct.symm))
-    (firstTwistAtA₃ComparisonDefined :
-      ¬ (Incidence.lineThrough a₃ b₁ a₃b₁Distinct).Perpendicular
-          (Incidence.lineThrough a₃ a₁ a₁a₃Distinct.symm))
-    (secondTwistAtA₁Defined :
-      ¬ (Incidence.lineThrough a₁ b₂ a₁b₂Distinct).Perpendicular
-          (Incidence.lineThrough a₁ a₂ a₁a₂Distinct))
-    (secondTwistAtA₁ComparisonDefined :
-      ¬ (Incidence.lineThrough a₁ b₃ a₁b₃Distinct).Perpendicular
-          (Incidence.lineThrough a₁ a₃ a₁a₃Distinct))
-    (p₁Nonzero : Quadrance.quadrance a₂ a₃ ≠ 0)
-    (p₂Nonzero : Quadrance.quadrance a₁ a₃ ≠ 0)
-    (p₃Nonzero : Quadrance.quadrance a₁ a₂ ≠ 0)
-    (q₁Nonzero : Quadrance.quadrance a₁ b₁ ≠ 0)
-    (q₂Nonzero : Quadrance.quadrance a₂ b₂ ≠ 0)
-    (q₃Nonzero : Quadrance.quadrance a₃ b₃ ≠ 0) :
+    (a₁b₂Distinct : a₁ ≠ b₂) (a₁b₃Distinct : a₁ ≠ b₃) :
+    base.Contains a₁ → base.Contains a₂ → base.Contains a₃ →
+    crossAtA₃.Contains a₃ → crossAtA₃.Contains b₁ → crossAtA₃.Contains b₂ →
+    crossAtA₁.Contains a₁ → crossAtA₁.Contains b₂ → crossAtA₁.Contains b₃ →
+    base.Perpendicular (Incidence.lineThrough b₁ a₁ a₁b₁Distinct.symm) →
+    base.Perpendicular (Incidence.lineThrough b₂ a₂ a₂b₂Distinct.symm) →
+    base.Perpendicular (Incidence.lineThrough b₃ a₃ a₃b₃Distinct.symm) →
+    ¬ (Incidence.lineThrough a₃ b₂ a₃b₂Distinct).Perpendicular
+        (Incidence.lineThrough a₃ a₂ a₂a₃Distinct.symm) →
+    ¬ (Incidence.lineThrough a₃ b₁ a₃b₁Distinct).Perpendicular
+        (Incidence.lineThrough a₃ a₁ a₁a₃Distinct.symm) →
+    ¬ (Incidence.lineThrough a₁ b₂ a₁b₂Distinct).Perpendicular
+        (Incidence.lineThrough a₁ a₂ a₁a₂Distinct) →
+    ¬ (Incidence.lineThrough a₁ b₃ a₁b₃Distinct).Perpendicular
+        (Incidence.lineThrough a₁ a₃ a₁a₃Distinct) →
+    Quadrance.quadrance a₂ a₃ ≠ 0 →
+    Quadrance.quadrance a₁ a₃ ≠ 0 →
+    Quadrance.quadrance a₁ a₂ ≠ 0 →
+    Quadrance.quadrance a₁ b₁ ≠ 0 →
+    Quadrance.quadrance a₂ b₂ ≠ 0 →
+    Quadrance.quadrance a₃ b₃ ≠ 0 →
     Purelib.Geometry.Trigonometry.QuadTriple (1 / Quadrance.quadrance a₁ b₁) (1 / Quadrance.quadrance a₂ b₂)
       (1 / Quadrance.quadrance a₃ b₃) := by
+  intro baseContainsA₁ baseContainsA₂ baseContainsA₃ crossAtA₃ContainsA₃ crossAtA₃ContainsB₁ crossAtA₃ContainsB₂
+    crossAtA₁ContainsA₁ crossAtA₁ContainsB₂ crossAtA₁ContainsB₃ firstAltitude secondAltitude thirdAltitude
+    firstTwistAtA₃Defined firstTwistAtA₃ComparisonDefined secondTwistAtA₁Defined secondTwistAtA₁ComparisonDefined
+    p₁Nonzero p₂Nonzero p₃Nonzero q₁Nonzero q₂Nonzero q₃Nonzero
   let base₃₂ := Incidence.lineThrough a₃ a₂ a₂a₃Distinct.symm
   let base₃₁ := Incidence.lineThrough a₃ a₁ a₁a₃Distinct.symm
   let base₁₂ := Incidence.lineThrough a₁ a₂ a₁a₂Distinct

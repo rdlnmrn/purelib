@@ -97,7 +97,7 @@ open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
 variable (root : Fin 4)
 /-- The same original source and chord curves retain their actual pair positions. -/
 @[expose] public def pairedCurves (index : Fin (leaves.get root).length) (side : Fin 2) :=
-  if side = 0 then (retained.get root).outputCurve else (geometry.get root).curves index
+  if side = 0 then (retained.get root).output.outputCurve else (geometry.get root).curves index
 /-- The genuine physical leaf and unit chord intervals remain distinct. -/
 @[expose] public def pairedIntervals (index : Fin (leaves.get root).length) (side : Fin 2) : Interval.Bounds :=
   if side = 0 then ((leaves.get root)[index.val]'index.isLt).1 else ⟨0, 1, by decide⟩
@@ -118,17 +118,17 @@ private def targetPartials : DependentVector (fun root : Fin 4 =>
   .ofFn fun root => vectorOfFn fun index => ((geometry.get root).preparations.get index).edge.derivatives
 /-- Each source leaf retains the same original physical Trace derivative tables. -/
 private theorem sourcePartials_original (index : Fin (leaves.get root).length) :
-    (retained.get root).edgePartials = ((geometry.get root).source index).edge.derivatives := by
+    (retained.get root).output.edgePartials = ((geometry.get root).source index).edge.derivatives := by
   have viewed := congrArg (fun edge => edge.derivatives) ((geometry.get root).source_edge index)
   have restricted := congrArg (fun value : Prepared
-      (retained.get root).outputCurve ((physical.get root) index).start ((physical.get root) index).finish =>
+      (retained.get root).output.outputCurve ((physical.get root) index).start ((physical.get root) index).finish =>
     value.edge.derivatives) ((banks.get root).pieces_original index)
-  exact (retained.get root).edgePartials_eq.trans (viewed.trans restricted).symm
+  exact (retained.get root).output.edgePartials_eq.trans (viewed.trans restricted).symm
 /-- Paired derivative rows retain the original Trace table and the saved missing chord table. -/
 private def partials : DependentVector (fun root : Fin 4 =>
     VectorData (VectorData (VectorData CoordinatePolynomial 2) 2) (leaves.get root).length) :=
   .ofFn fun root => vectorOfFn fun index => vectorOfFn fun side : Fin 2 =>
-    if side = 0 then (retained.get root).edgePartials else (targetPartials.get root) index
+    if side = 0 then (retained.get root).output.edgePartials else (targetPartials.get root) index
 /-- Both paired derivative rows have their exact original preparation equations. -/
 private theorem partials_original (index : Fin (leaves.get root).length) (side : Fin 2) :
     (partials.get root index) side = (pairedPrepared root index side).edge.derivatives := by
@@ -211,7 +211,7 @@ private theorem sourceTransverse_original (index : Fin (leaves.get root).length)
   exact ((geometry.get root).cell index).transverse_axis.symm
 /-- Share the one missing formally negated-coordinate derivative for each original Trace across every leaf. -/
 private def negativeSourceDerivatives : VectorData CoordinatePolynomial 4 := vectorOfFn fun root =>
-  Dense.Derivative.derivative (-(retained.get root).outputPrepared.edge.realPart)
+  Dense.Derivative.derivative (-(retained.get root).output.outputPrepared.edge.realPart)
 /-- Retain each missing formally negated chord-coordinate derivative outside the sample callbacks. -/
 private def negativeTargetDerivatives : DependentVector (fun root : Fin 4 =>
     VectorData CoordinatePolynomial (leaves.get root).length) := .ofFn fun root => vectorOfFn fun index =>
@@ -223,7 +223,7 @@ private theorem negativeSource_original (index : Fin (leaves.get root).length) :
   have viewed := congrArg (fun edge => Dense.Derivative.derivative (-edge.realPart))
     ((geometry.get root).source_edge index)
   have restricted := congrArg (fun value : Prepared
-      (retained.get root).outputCurve ((physical.get root) index).start ((physical.get root) index).finish =>
+      (retained.get root).output.outputCurve ((physical.get root) index).start ((physical.get root) index).finish =>
     Dense.Derivative.derivative (-value.edge.realPart)) ((banks.get root).pieces_original index)
   exact (vectorOfFn_apply _ root).trans (viewed.trans restricted).symm
 /-- Pivot derivatives read the same supplied original positive-coordinate partials. -/
@@ -336,17 +336,18 @@ private theorem sourceViews_program (index : Fin (leaves.get root).length) :
 /-- Same-edge and endpoint-index laws identify the retained physical source's original raw expression. -/
 private theorem sourceRaw_original (index : Fin (leaves.get root).length) :
     raw.get root = (pairedPrepared root index 0).turningExpression ((partials.get root index) 0) 1 := by
-  have partialsSame : (partials.get root index) 0 = (retained.get root).edgePartials :=
+  have partialsSame : (partials.get root index) 0 = (retained.get root).output.edgePartials :=
     (partials_original root index 0).trans (sourcePartials_original root index).symm
   have viewed := ((geometry.get root).source index).turningExpression_eq_of_edge
-    ((banks.get root).pieces.get index) ((geometry.get root).source_edge index) (retained.get root).edgePartials 1
-  have restricted := congrArg (fun value : Prepared (retained.get root).outputCurve
+    ((banks.get root).pieces.get index) ((geometry.get root).source_edge index)
+      (retained.get root).output.edgePartials 1
+  have restricted := congrArg (fun value : Prepared (retained.get root).output.outputCurve
       ((physical.get root) index).start ((physical.get root) index).finish =>
-    value.turningExpression (retained.get root).edgePartials 1) ((banks.get root).pieces_original index)
-  have original : ((geometry.get root).source index).turningExpression (retained.get root).edgePartials 1 =
-      (retained.get root).outputPrepared.turningExpression (retained.get root).edgePartials 1 :=
-    viewed.trans (restricted.trans ((retained.get root).outputPrepared.turningExpression_restrict
-      (retained.get root).edgePartials 1 ((physical.get root) index).start ((physical.get root) index).finish))
+    value.turningExpression (retained.get root).output.edgePartials 1) ((banks.get root).pieces_original index)
+  have original : ((geometry.get root).source index).turningExpression (retained.get root).output.edgePartials 1 =
+      (retained.get root).output.outputPrepared.turningExpression (retained.get root).output.edgePartials 1 :=
+    viewed.trans (restricted.trans ((retained.get root).output.outputPrepared.turningExpression_restrict
+      (retained.get root).output.edgePartials 1 ((physical.get root) index).start ((physical.get root) index).finish))
   exact (vectorOfFn_apply _ root).trans (original.symm.trans
     (congrArg (fun bank => ((geometry.get root).source index).turningExpression bank 1) partialsSame.symm))
 /-- The common primitive programs scale only the same retained symmetric kernel source programs. -/
@@ -410,49 +411,60 @@ private theorem common_original (index : Fin (leaves.get root).length) :
   dsimp only [common]
   rewrite [DependentVector.ofFn_get, vectorOfFn_apply]
   rfl
+/-- Bundled per-occurrence charts, laws, endpoints and programs for one face root's leaf/chord word. -/
+private def wordEntries (index : Fin (leaves.get root).length) : SegmentOccurrence :=
+  ⟨⟨pairedCurves root index, pairedIntervals root index, pairedPrepared root index, (axes.get root) index,
+      fun side => (partials.get root index) side, partials_original root index,
+      fun side => (pivots.get root index) side, fun side => (transverses.get root index) side,
+      fun side => (pivotDerivatives.get root index) side,
+      fun side => (transverseDerivatives.get root index) side⟩,
+    ⟨⟨(slopes.get root).radii index, (slopes.get root).factors index,
+        fun side => ((slopes.get root).values.get index).get side, fun side => (slopes.get root).floors index side⟩,
+      ⟨pivots_original root index, transverses_original root index,
+        pivotDerivatives_original root index, transverseDerivatives_original root index,
+        (slopes.get root).factor_original index, ((slopes.get root).radius_original index).symm.le⟩⟩,
+    ⟨⟨(geometry.get root).cell index, (geometry.get root).first index, (geometry.get root).last index⟩,
+      ⟨(geometry.get root).first_point index, (geometry.get root).last_point index, domains root index,
+        (geometry.get root).curves_original index, rfl, (slopes.get root).targetFloor_original index⟩⟩,
+    ⟨fun side => (programs.get root index) side, (common.get root) index,
+      (banks.get root).heads index, (chordSources.get root).heads index,
+      ((banks.get root).heads_original index).trans
+        (congrArg RefinementProgram.output (programs_original root index 0).symm),
+      ((chordSources.get root).head_original index).trans
+        (congrArg RefinementProgram.output (programs_original root index 1).symm)⟩⟩
+/-- Retained source-cell readbacks for one face root's leaf/chord word. -/
+private theorem wordReadbacks (index : Fin (leaves.get root).length) :
+    SegmentOccurrenceCellReadback (wordEntries root index).charts (wordEntries root index).laws
+      (wordEntries root index).endpoints :=
+  ⟨sourcePivot_original root index, sourceTransverse_original root index, (slopes.get root).sourceFloor_original index⟩
+/-- Retained affine, chord and symmetric circle-kernel source bundles for one face root's leaf/chord word. -/
+private def wordSources (index : Fin (leaves.get root).length) :
+    SegmentOccurrenceSourceBundle (wordEntries root index).charts (wordEntries root index).laws
+      (wordEntries root index).endpoints (wordEntries root index).programs :=
+  ⟨⟨raw.get root, sourceRaw_original root index, minima.get root,
+      (realBounds.get root).value + (imaginaryBounds.get root).value,
+      (((physical.get root) index).finish - ((physical.get root) index).start) ^ 2 *
+        (((realBounds.get root).value + (imaginaryBounds.get root).value) *
+          ((realDerivativeBounds.get root).value + (imaginaryDerivativeBounds.get root).value)),
+      sourceViews root index, (programs_original root index 0).trans (sourceViews_program root index).symm⟩,
+    ⟨(geometry.get root).preparations.get index, (geometry.get root).pivots index,
+      (geometry.get root).pivots_source index, (geometry.get root).minima index,
+      (geometry.get root).minima_source index,
+      ⟨(coefficients.get root).ceilings index, (coefficients.get root).ceiling_original index,
+        (coefficients.get root).expressions index, (coefficients.get root).expression_original index,
+        (coefficients.get root).numeratorBounds index, (coefficients.get root).numerator_original index⟩,
+      ⟨⟨(coefficients.get root).reciprocals index, (coefficients.get root).scaledNumerators index,
+          (coefficients.get root).residuals index, (coefficients.get root).blocks index⟩,
+        ⟨(coefficients.get root).reciprocal_original index, (coefficients.get root).scaled_original index,
+          (coefficients.get root).residual_original index, (coefficients.get root).block_original index⟩⟩,
+      (programs_original root index 1).trans ((chordSources.get root).program_original index)⟩,
+    ⟨1, 1 + 2 * ((-(slopes.get root).radii index) ^ 2 +
+        ((slopes.get root).radii index - -(slopes.get root).radii index) ^ 2),
+      4 * ((slopes.get root).radii index - -(slopes.get root).radii index) ^ 2,
+      (slopes.get root).sources.get index, common_original root index⟩⟩
 /-- Genuine actual source, chord and common-primitive caches derive both saved whole output comparisons. -/
 private def comparison := segment_word_compare_ofSourcesAndWholeObservations
-  (pairedCurves root) (pairedIntervals root) (pairedPrepared root) (axes.get root)
-  (fun index side => (partials.get root index) side) (partials_original root)
-  (fun index side => (pivots.get root index) side) (fun index side => (transverses.get root index) side)
-  (fun index side => (pivotDerivatives.get root index) side)
-  (fun index side => (transverseDerivatives.get root index) side)
-  (pivots_original root) (transverses_original root) (pivotDerivatives_original root)
-  (transverseDerivatives_original root) (slopes.get root).radii (slopes.get root).factors
-  (slopes.get root).factor_original (geometry.get root).cell
-  (sourcePivot_original root) (sourceTransverse_original root)
-  (geometry.get root).first (geometry.get root).last (geometry.get root).first_point (geometry.get root).last_point
-  (domains root) (geometry.get root).curves_original (fun _ => rfl)
-  (fun index side => ((slopes.get root).values.get index).get side)
-  (fun index side => (slopes.get root).floors index side)
-  (slopes.get root).sourceFloor_original (slopes.get root).targetFloor_original
-  (fun index => ((slopes.get root).radius_original index).symm.le)
-  (fun index side => (programs.get root index) side) (common.get root)
-  (banks.get root).heads (chordSources.get root).heads
-  (fun index => ((banks.get root).heads_original index).trans
-    (congrArg RefinementProgram.output (programs_original root index 0).symm))
-  (fun index => ((chordSources.get root).head_original index).trans
-    (congrArg RefinementProgram.output (programs_original root index 1).symm))
-  (fun _ => raw.get root) (sourceRaw_original root) (fun _ => minima.get root)
-  (fun _ => (realBounds.get root).value + (imaginaryBounds.get root).value)
-  (fun index => (((physical.get root) index).finish - ((physical.get root) index).start) ^ 2 *
-    (((realBounds.get root).value + (imaginaryBounds.get root).value) *
-      ((realDerivativeBounds.get root).value + (imaginaryDerivativeBounds.get root).value)))
-  (sourceViews root) (fun index => (programs_original root index 0).trans (sourceViews_program root index).symm)
-  (fun index => (geometry.get root).preparations.get index) (geometry.get root).pivots
-  (geometry.get root).pivots_source (geometry.get root).minima (coefficients.get root).ceilings
-  (geometry.get root).minima_source (coefficients.get root).ceiling_original
-  (coefficients.get root).expressions (coefficients.get root).expression_original
-  (coefficients.get root).numeratorBounds (coefficients.get root).numerator_original
-  (coefficients.get root).reciprocals (coefficients.get root).reciprocal_original
-  (coefficients.get root).scaledNumerators (coefficients.get root).residuals
-  (coefficients.get root).scaled_original (coefficients.get root).residual_original
-  (coefficients.get root).blocks (coefficients.get root).block_original
-  (fun index => (programs_original root index 1).trans ((chordSources.get root).program_original index))
-  (fun _ => 1) (fun index => 1 + 2 * ((-(slopes.get root).radii index) ^ 2 +
-    ((slopes.get root).radii index - -(slopes.get root).radii index) ^ 2))
-  (fun index => 4 * ((slopes.get root).radii index - -(slopes.get root).radii index) ^ 2)
-  (fun index => (slopes.get root).sources.get index) (common_original root)
+  (wordEntries root) (wordReadbacks root) (wordSources root)
   (positions.get root) (sourceOutput.get root) (targetOutput.get root)
   ((sourceOutput_original root).trans (congrArg RefinementProgram.outputSum (sourceWord_original root).symm))
   ((targetOutput_original root).trans (congrArg RefinementProgram.outputSum (targetWord_original root).symm))
@@ -465,47 +477,7 @@ private def comparison := segment_word_compare_ofSourcesAndWholeObservations
 private theorem comparison_original : (comparison root).first = sourceOutput.get root ∧
     (comparison root).last = targetOutput.get root :=
   segment_word_compare_ofSourcesAndWholeObservations_original
-  (pairedCurves root) (pairedIntervals root) (pairedPrepared root) (axes.get root)
-  (fun index side => (partials.get root index) side) (partials_original root)
-  (fun index side => (pivots.get root index) side) (fun index side => (transverses.get root index) side)
-  (fun index side => (pivotDerivatives.get root index) side)
-  (fun index side => (transverseDerivatives.get root index) side)
-  (pivots_original root) (transverses_original root) (pivotDerivatives_original root)
-  (transverseDerivatives_original root) (slopes.get root).radii (slopes.get root).factors
-  (slopes.get root).factor_original (geometry.get root).cell
-  (sourcePivot_original root) (sourceTransverse_original root)
-  (geometry.get root).first (geometry.get root).last (geometry.get root).first_point (geometry.get root).last_point
-  (domains root) (geometry.get root).curves_original (fun _ => rfl)
-  (fun index side => ((slopes.get root).values.get index).get side)
-  (fun index side => (slopes.get root).floors index side)
-  (slopes.get root).sourceFloor_original (slopes.get root).targetFloor_original
-  (fun index => ((slopes.get root).radius_original index).symm.le)
-  (fun index side => (programs.get root index) side) (common.get root)
-  (banks.get root).heads (chordSources.get root).heads
-  (fun index => ((banks.get root).heads_original index).trans
-    (congrArg RefinementProgram.output (programs_original root index 0).symm))
-  (fun index => ((chordSources.get root).head_original index).trans
-    (congrArg RefinementProgram.output (programs_original root index 1).symm))
-  (fun _ => raw.get root) (sourceRaw_original root) (fun _ => minima.get root)
-  (fun _ => (realBounds.get root).value + (imaginaryBounds.get root).value)
-  (fun index => (((physical.get root) index).finish - ((physical.get root) index).start) ^ 2 *
-    (((realBounds.get root).value + (imaginaryBounds.get root).value) *
-      ((realDerivativeBounds.get root).value + (imaginaryDerivativeBounds.get root).value)))
-  (sourceViews root) (fun index => (programs_original root index 0).trans (sourceViews_program root index).symm)
-  (fun index => (geometry.get root).preparations.get index) (geometry.get root).pivots
-  (geometry.get root).pivots_source (geometry.get root).minima (coefficients.get root).ceilings
-  (geometry.get root).minima_source (coefficients.get root).ceiling_original
-  (coefficients.get root).expressions (coefficients.get root).expression_original
-  (coefficients.get root).numeratorBounds (coefficients.get root).numerator_original
-  (coefficients.get root).reciprocals (coefficients.get root).reciprocal_original
-  (coefficients.get root).scaledNumerators (coefficients.get root).residuals
-  (coefficients.get root).scaled_original (coefficients.get root).residual_original
-  (coefficients.get root).blocks (coefficients.get root).block_original
-  (fun index => (programs_original root index 1).trans ((chordSources.get root).program_original index))
-  (fun _ => 1) (fun index => 1 + 2 * ((-(slopes.get root).radii index) ^ 2 +
-    ((slopes.get root).radii index - -(slopes.get root).radii index) ^ 2))
-  (fun index => 4 * ((slopes.get root).radii index - -(slopes.get root).radii index) ^ 2)
-  (fun index => (slopes.get root).sources.get index) (common_original root)
+  (wordEntries root) (wordReadbacks root) (wordSources root)
   (positions.get root) (sourceOutput.get root) (targetOutput.get root)
   ((sourceOutput_original root).trans (congrArg RefinementProgram.outputSum (sourceWord_original root).symm))
   ((targetOutput_original root).trans (congrArg RefinementProgram.outputSum (targetWord_original root).symm))

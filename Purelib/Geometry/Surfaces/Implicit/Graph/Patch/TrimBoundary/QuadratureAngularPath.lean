@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.TrimBoundary.QuadratureAngular
-public import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Tactic.Ring
 

@@ -40,7 +40,7 @@ if [[ -n $release_evidence ]]; then
 fi
 
 if [[ -z ${PURELIB_JOBSERVER_FIFO-} ]]; then
-  jobserver_slots=${LEAN_NUM_THREADS:-$(nproc 2>/dev/null || echo 1)}
+  jobserver_slots=${PURELIB_TOTAL_CORES:-${LEAN_NUM_THREADS:-$(nproc 2>/dev/null || echo 1)}}
   if ! [[ $jobserver_slots =~ ^[1-9][0-9]*$ ]]; then jobserver_slots=1; fi
   if (( jobserver_slots > 4096 )); then jobserver_slots=4096; fi
   jobserver_dir=$(mktemp -d)

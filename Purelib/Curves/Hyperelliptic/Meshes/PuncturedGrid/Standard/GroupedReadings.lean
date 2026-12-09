@@ -253,35 +253,35 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 theorem a_walkGroups (readings : BoundaryReadings.StandardBoundaryReadings row differential minimum target domains
   extraPoints) :
     Fragment.WalkGroups row.pair.aWalk row.period.tours.root row.period.tours.root
-      (LiftedFragment.movingPieces readings.aWord.pieces) := by
+      (LiftedFragment.movingPieces readings.aSide.routing.word.pieces) := by
   have words := (congrArg (fun source : PreparedOwnerClosedBridges.OwnerClosedCyclePair curve =>
     SourceWords.TourSourceWords source.aTour row.period.tours.root row.period.tours.root
-      (LiftedFragment.movingPieces readings.aWord.pieces)) row.source_eq).mpr readings.a_movingSourceWords
+      (LiftedFragment.movingPieces readings.aSide.routing.word.pieces)) row.source_eq).mpr readings.a_movingSourceWords
   have groups := TourSourceWords.walk_groups words (fun _ member => (LiftedFragment.movingPieces_mem member).2)
     row.pair.aOnGrid
   exact (congrArg (fun walk => Fragment.WalkGroups walk row.period.tours.root row.period.tours.root
-    (LiftedFragment.movingPieces readings.aWord.pieces)) row.pair.aWalk_eq).mpr groups
+    (LiftedFragment.movingPieces readings.aSide.routing.word.pieces)) row.pair.aWalk_eq).mpr groups
 
 /-- The retained moving B fragments form the original B walk, with both root names preserved. -/
 theorem b_walkGroups (readings : BoundaryReadings.StandardBoundaryReadings row differential minimum target domains
   extraPoints) :
     Fragment.WalkGroups row.pair.bWalk row.period.tours.root row.period.tours.root
-      (LiftedFragment.movingPieces readings.bWord.pieces) := by
+      (LiftedFragment.movingPieces readings.bSide.routing.word.pieces) := by
   have words := (congrArg (fun source : PreparedOwnerClosedBridges.OwnerClosedCyclePair curve =>
     SourceWords.TourSourceWords source.bTour row.period.tours.root row.period.tours.root
-      (LiftedFragment.movingPieces readings.bWord.pieces)) row.source_eq).mpr readings.b_movingSourceWords
+      (LiftedFragment.movingPieces readings.bSide.routing.word.pieces)) row.source_eq).mpr readings.b_movingSourceWords
   have groups := TourSourceWords.walk_groups words (fun _ member => (LiftedFragment.movingPieces_mem member).2)
     row.pair.bOnGrid
   exact (congrArg (fun walk => Fragment.WalkGroups walk row.period.tours.root row.period.tours.root
-    (LiftedFragment.movingPieces readings.bWord.pieces)) row.pair.bWalk_eq).mpr groups
+    (LiftedFragment.movingPieces readings.bSide.routing.word.pieces)) row.pair.bWalk_eq).mpr groups
 
 /-- Equality of the full original A route sum with the standard lookup. -/
 theorem a_standard_routes_sum (readings : BoundaryReadings.StandardBoundaryReadings row differential minimum target
   domains extraPoints) :
     Data.Gaussian.Norm.Sum.Basic.gaussianSum ((SkeletonFaceAssignments.walkFaces lifted.mesh row.pair.aWalk
       row.pair.aFaces.sheet).values
-      (fun _ route => FaceSharedMeshes.edgeIncrement readings.original.shared.meshes route)) = readings.aRoutes.sum :=
-        by
+      (fun _ route => FaceSharedMeshes.edgeIncrement readings.original.shared.meshes route)) =
+      readings.aSide.routing.routes.sum := by
   have total := Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.GroupedReadings.OwnerWalkFaces.grouped_read
     row.pair.aFaces
     (a_walkGroups readings)
@@ -293,8 +293,8 @@ theorem b_standard_routes_sum (readings : BoundaryReadings.StandardBoundaryReadi
   domains extraPoints) :
     Data.Gaussian.Norm.Sum.Basic.gaussianSum ((SkeletonFaceAssignments.walkFaces lifted.mesh row.pair.bWalk
       row.pair.bFaces.sheet).values
-      (fun _ route => FaceSharedMeshes.edgeIncrement readings.original.shared.meshes route)) = readings.bRoutes.sum :=
-        by
+      (fun _ route => FaceSharedMeshes.edgeIncrement readings.original.shared.meshes route)) =
+      readings.bSide.routing.routes.sum := by
   have total := Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.GroupedReadings.OwnerWalkFaces.grouped_read
     row.pair.bFaces
     (b_walkGroups readings)
@@ -306,22 +306,22 @@ theorem a_routes_value (readings : BoundaryReadings.StandardBoundaryReadings row
   extraPoints)
     (canonical : row.pair.aFaces.geometry = SkeletonFaceAssignments.walkFaces lifted.mesh row.pair.aWalk
       row.pair.aFaces.sheet) :
-    readings.a.value = readings.aRoutes.sum := by
-  rw [readings.a.value_eq, readings.a.values_eq, canonical]
-  exact
-    a_standard_routes_sum
-    readings
+    readings.aSide.mesh.readings.value = readings.aSide.routing.routes.sum := by
+  rw [readings.aSide.mesh.readings.value_eq, readings.aSide.mesh.readings.values_eq]
+  exact (congrArg (fun geometry => gaussianSum
+    (geometry.values fun _ route => FaceSharedMeshes.edgeIncrement readings.original.shared.meshes route))
+    canonical).trans (a_standard_routes_sum readings)
 
 /-- For canonical B face lookup, the cached boundary reading equals the complete retained B route sum. -/
 theorem b_routes_value (readings : BoundaryReadings.StandardBoundaryReadings row differential minimum target domains
   extraPoints)
     (canonical : row.pair.bFaces.geometry = SkeletonFaceAssignments.walkFaces lifted.mesh row.pair.bWalk
       row.pair.bFaces.sheet) :
-    readings.b.value = readings.bRoutes.sum := by
-  rw [readings.b.value_eq, readings.b.values_eq, canonical]
-  exact
-    b_standard_routes_sum
-    readings
+    readings.bSide.mesh.readings.value = readings.bSide.routing.routes.sum := by
+  rw [readings.bSide.mesh.readings.value_eq, readings.bSide.mesh.readings.values_eq]
+  exact (congrArg (fun geometry => gaussianSum
+    (geometry.values fun _ route => FaceSharedMeshes.edgeIncrement readings.original.shared.meshes route))
+    canonical).trans (b_standard_routes_sum readings)
 
 /-- The actual row producer uses the canonical lookup; its boundary reader therefore needs no caller-provided transport
 equality. -/
@@ -332,7 +332,8 @@ theorem a_routes_value_ofPeriod
     (periodEq : period = (RootClosedPeriodBank.ofData curve branches).rows index)
     (readings : BoundaryReadings.StandardBoundaryReadings (IntersectionRow.ofPeriod lifted integral normal index period
       periodEq)
-      differential minimum target domains extraPoints) : readings.a.value = readings.aRoutes.sum :=
+      differential minimum target domains extraPoints) :
+    readings.aSide.mesh.readings.value = readings.aSide.routing.routes.sum :=
   a_routes_value readings
     (IntersectionRow.ofPeriod_a_canonical normal period periodEq)
 
@@ -345,7 +346,8 @@ theorem b_routes_value_ofPeriod
     (periodEq : period = (RootClosedPeriodBank.ofData curve branches).rows index)
     (readings : BoundaryReadings.StandardBoundaryReadings (IntersectionRow.ofPeriod lifted integral normal index period
       periodEq)
-      differential minimum target domains extraPoints) : readings.b.value = readings.bRoutes.sum :=
+      differential minimum target domains extraPoints) :
+    readings.bSide.mesh.readings.value = readings.bSide.routing.routes.sum :=
   b_routes_value readings
     (IntersectionRow.ofPeriod_b_canonical normal period periodEq)
 

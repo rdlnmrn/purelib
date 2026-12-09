@@ -61,35 +61,22 @@ def fibreDataOfFrame {parameter : Canonical} (frame : Frame parameter) : FibreDa
   ⟨(riemann_period_theorem (frameCurve frame)).analytic.periodData⟩
 
 set_option genInjectivity false in
-/-- Complete Stage-3 Gauss–Manin transport package for an intrinsic polygonal Legendre path.
+/-- Prepared vertex frame, lifted punctured-grid period bank, period theorem certificate, and raw period programs. -/
+structure PolygonalEndpointFibre (parameter : Canonical) where
+  /-- Vertex frame in the shared separating chart. -/
+  frame : Frame parameter
+  /-- Actual lifted punctured-grid period bank on this fibre. -/
+  bank : PairedPeriodBank (frameCurve frame)
+  /-- Unconditional `riemann_period_theorem` certificate on this fibre. -/
+  periods : Result (frameCurve frame)
+  /-- Retained raw period programs on this fibre. -/
+  fibreData : FibreData frame
 
-Retains the prepared vertex frames, shared separating chart, signed three-strand
-braid word, source and target `PairedPeriodBank` / `PeriodTheorem.Result` owners,
-symplectic homology transport and inverse, and actual operational endpoint period
-programs compared to the canonical target period basis.
--/
-structure PolygonalTransportResult {size : Nat} {vertices : Fin (size + 1) → Canonical}
-    (prepared : Polygonal.Prepared size vertices) where
-  /-- Source vertex frame in the shared separating chart. -/
-  sourceFrame : Frame (vertices 0)
-  /-- Target vertex frame in the shared separating chart. -/
-  targetFrame : Frame (vertices (Fin.last size))
-  /-- Actual lifted punctured-grid period bank on the source fibre. -/
-  sourceBank : PairedPeriodBank (frameCurve sourceFrame)
-  /-- Actual lifted punctured-grid period bank on the target fibre. -/
-  targetBank : PairedPeriodBank (frameCurve targetFrame)
-  /-- Unconditional `riemann_period_theorem` certificate on the source fibre. -/
-  sourcePeriods : Result (frameCurve sourceFrame)
-  /-- Unconditional `riemann_period_theorem` certificate on the target fibre. -/
-  targetPeriods : Result (frameCurve targetFrame)
-  /-- Retained raw source period programs. -/
-  sourceFibreData : FibreData sourceFrame
-  /-- Retained raw target period programs. -/
-  targetFibreData : FibreData targetFrame
-  /-- Ordered signed three-strand braid word computed from the polygonal path. -/
-  word : Word 3
-  /-- The retained word is literally `prepared.word`. -/
-  word_eq : word = prepared.word
+constructive_injectivity PolygonalEndpointFibre
+
+set_option genInjectivity false in
+/-- Forward and inverse genus-one symplectic homology transport operators and their certified laws. -/
+structure PolygonalSymplecticTransport where
   /-- Forward symplectic homology transport along the path. -/
   cycleTransport : GenusOne.Basic.Homology → GenusOne.Basic.Homology
   /-- Inverse symplectic homology transport along the reversed path. -/
@@ -106,6 +93,29 @@ structure PolygonalTransportResult {size : Nat} {vertices : Fin (size + 1) → C
   /-- Right inverse law on homology `Φ ∘ Φ⁻¹ = id`. -/
   inverse_right : ∀ cycle : GenusOne.Basic.Homology,
     cycleTransport (inverseCycleTransport cycle) = cycle
+
+constructive_injectivity PolygonalSymplecticTransport
+
+set_option genInjectivity false in
+/-- Complete Stage-3 Gauss–Manin transport package for an intrinsic polygonal Legendre path.
+
+Retains the prepared vertex frames, shared separating chart, signed three-strand
+braid word, source and target `PairedPeriodBank` / `PeriodTheorem.Result` owners,
+symplectic homology transport and inverse, and actual operational endpoint period
+programs compared to the canonical target period basis.
+-/
+structure PolygonalTransportResult {size : Nat} {vertices : Fin (size + 1) → Canonical}
+    (prepared : Polygonal.Prepared size vertices) where
+  /-- Source vertex frame, lifted punctured-grid period bank, period theorem certificate, and raw period programs. -/
+  source : PolygonalEndpointFibre (vertices 0)
+  /-- Target vertex frame, lifted punctured-grid period bank, period theorem certificate, and raw period programs. -/
+  target : PolygonalEndpointFibre (vertices (Fin.last size))
+  /-- Ordered signed three-strand braid word computed from the polygonal path. -/
+  word : Word 3
+  /-- The retained word is literally `prepared.word`. -/
+  word_eq : word = prepared.word
+  /-- Forward and inverse symplectic homology transport operators and their certified laws. -/
+  homology : PolygonalSymplecticTransport
   /-- Dual period matrix satisfies the exact transpose evaluation identity against the homology matrix. -/
   dual_period_transpose : ∀ evaluations cycle : Purelib.Data.Vector Int 2,
     Purelib.LinearAlgebra.Vector.Dot.dot
@@ -116,7 +126,7 @@ structure PolygonalTransportResult {size : Nat} {vertices : Fin (size + 1) → C
   transportedPeriods : RawPeriodVector
   /-- Operational agreement between transported endpoint periods and dual matrix action on target periods. -/
   transported_eq_dual : VectorEquivalent transportedPeriods
-    (Action.matrixAction (Dual.periodMatrix word) targetFibreData.rawPeriods)
+    (Action.matrixAction (Dual.periodMatrix word) target.fibreData.rawPeriods)
 
 constructive_injectivity PolygonalTransportResult
 
@@ -145,22 +155,17 @@ def transportPolygonal {size : Nat} {vertices : Fin (size + 1) → Canonical}
   let srcData : FibreData srcFrame := ⟨srcRes.analytic.periodData⟩
   let tgtData : FibreData tgtFrame := ⟨tgtRes.analytic.periodData⟩
   let w := prepared.word
-  { sourceFrame := srcFrame
-    targetFrame := tgtFrame
-    sourceBank := srcBank
-    targetBank := tgtBank
-    sourcePeriods := srcRes
-    targetPeriods := tgtRes
-    sourceFibreData := srcData
-    targetFibreData := tgtData
+  { source := { frame := srcFrame, bank := srcBank, periods := srcRes, fibreData := srcData }
+    target := { frame := tgtFrame, bank := tgtBank, periods := tgtRes, fibreData := tgtData }
     word := w
     word_eq := rfl
-    cycleTransport := Homology.actWord w
-    inverseCycleTransport := Homology.actWord w.inverse
-    preserves_intersection := Homology.word_preserves_intersection w
-    inverse_preserves_intersection := Homology.word_preserves_intersection w.inverse
-    inverse_left := actWord_inverse_left w
-    inverse_right := actWord_inverse_right w
+    homology :=
+      { cycleTransport := Homology.actWord w
+        inverseCycleTransport := Homology.actWord w.inverse
+        preserves_intersection := Homology.word_preserves_intersection w
+        inverse_preserves_intersection := Homology.word_preserves_intersection w.inverse
+        inverse_left := actWord_inverse_left w
+        inverse_right := actWord_inverse_right w }
     dual_period_transpose := Dual.periodMatrix_evaluation w
     transportedPeriods := Action.matrixAction (Dual.periodMatrix w) tgtData.rawPeriods
     transported_eq_dual := VectorEquivalent.refl _ }
@@ -170,8 +175,9 @@ theorem transportPolygonal_append_homology {m n : Nat}
     {firstVerts : Fin (m + 1) → Canonical} {secondVerts : Fin (n + 1) → Canonical}
     (first : Polygonal.Prepared m firstVerts) (second : Polygonal.Prepared n secondVerts)
     (join : firstVerts (Fin.last m) = secondVerts 0) (cycle : GenusOne.Basic.Homology) :
-    (transportPolygonal (first.append second join)).cycleTransport cycle =
-      (transportPolygonal second).cycleTransport ((transportPolygonal first).cycleTransport cycle) := by
+    (transportPolygonal (first.append second join)).homology.cycleTransport cycle =
+      (transportPolygonal second).homology.cycleTransport
+        ((transportPolygonal first).homology.cycleTransport cycle) := by
   change Homology.actWord (first.append second join).word cycle =
     Homology.actWord second.word (Homology.actWord first.word cycle)
   rw [first.word_append second join]
@@ -187,7 +193,7 @@ def transportPolygonal_append_periods {m n : Nat}
       (transportPolygonal (first.append second join)).transportedPeriods
       (Action.matrixAction (Dual.periodMatrix first.word)
         (Action.matrixAction (Dual.periodMatrix second.word)
-          (transportPolygonal (first.append second join)).targetFibreData.rawPeriods)) := by
+          (transportPolygonal (first.append second join)).target.fibreData.rawPeriods)) := by
   change VectorEquivalent
     (Action.matrixAction (Dual.periodMatrix (first.append second join).word) _) _
   rw [first.word_append second join, Dual.periodMatrix_append]
@@ -196,8 +202,8 @@ def transportPolygonal_append_periods {m n : Nat}
 /-- Reversal law: reversing a polygonal path yields the exact inverse homology transport. -/
 theorem transportPolygonal_reverse_homology {size : Nat} {vertices : Fin (size + 1) → Canonical}
     (prepared : Polygonal.Prepared size vertices) (cycle : GenusOne.Basic.Homology) :
-    (transportPolygonal prepared.reverse).cycleTransport cycle =
-      (transportPolygonal prepared).inverseCycleTransport cycle := by
+    (transportPolygonal prepared.reverse).homology.cycleTransport cycle =
+      (transportPolygonal prepared).homology.inverseCycleTransport cycle := by
   change Homology.actWord prepared.reverse.word cycle = Homology.actWord prepared.word.inverse cycle
   rw [prepared.word_reverse]
 
@@ -210,7 +216,7 @@ def transportPolygonal_roundTrip_periods {size : Nat} {vertices : Fin (size + 1)
     let roundTrip := prepared.append prepared.reverse hJoin
     VectorEquivalent
       (transportPolygonal roundTrip).transportedPeriods
-      (transportPolygonal roundTrip).targetFibreData.rawPeriods := by
+      (transportPolygonal roundTrip).target.fibreData.rawPeriods := by
   intro hJoin roundTrip
   change VectorEquivalent (Action.matrixAction (Dual.periodMatrix roundTrip.word) _) _
   have hw : roundTrip.word = prepared.word ++ prepared.word.inverse := by
@@ -269,16 +275,16 @@ the Stage-3 homology transport and dual period matrix agree with Stage-2's
 theorem standardLoops_agrees_with_picardLefschetz {parameter : Canonical} {frame : Frame parameter}
     (loops : Monodromy.StandardLoops frame) (cycle : GenusOne.Basic.Homology) :
     Homology.actWord loops.zeroPath.word cycle =
-      (legendrePicardLefschetzTheorem 0).monodromy cycle ∧
+      (legendrePicardLefschetzTheorem 0).action.monodromy cycle ∧
     Homology.actWord loops.onePath.word cycle =
-      (legendrePicardLefschetzTheorem 1).monodromy cycle := by
+      (legendrePicardLefschetzTheorem 1).action.monodromy cycle := by
   constructor
   · unfold Homology.actWord
     rw [loops.zeroPath_matrix]
-    exact ((legendrePicardLefschetzTheorem 0).agrees_with_matrix cycle).symm
+    exact ((legendrePicardLefschetzTheorem 0).compatibility.agrees_with_matrix cycle).symm
   · unfold Homology.actWord
     rw [loops.onePath_matrix]
-    exact ((legendrePicardLefschetzTheorem 1).agrees_with_matrix cycle).symm
+    exact ((legendrePicardLefschetzTheorem 1).compatibility.agrees_with_matrix cycle).symm
 
 /-- Chart invariance: any separating chart paying all vertex costs produces the same
 Gauss–Manin homology transport and dual period matrix on an intrinsic `SafePath`. -/

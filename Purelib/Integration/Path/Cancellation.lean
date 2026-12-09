@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
-public import Purelib.Approximation.Gaussian.Coherent.Additive
+import Purelib.Approximation.Gaussian.Coherent.Additive
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Gaussian.Name.Arithmetic

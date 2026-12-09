@@ -7,7 +7,6 @@ import Purelib.Data.Rat.Bounds.AccuracyRadius
 import Purelib.RootIsolation.Refinement.Basic
 
 import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.RootContinuation.CoherentRoot
 public import Purelib.Riemann.Transport.PreparedCenterReplay
 import Purelib.RootIsolation.SquareRoot.Replay.QuadraticSampleReplay
 public import Purelib.RootIsolation.SquareRoot.Replay.QuadraticTrackReplay
@@ -113,25 +112,68 @@ theorem Cursor.epsilon_positive {parameter : Gaussian} {ambient : Box} {track : 
     _)
 
 set_option genInjectivity false in
+/-- Cursor, index, accuracy, budget and missed-attempt laws for `Inconclusive`. -/
+structure InconclusiveLaws {parameter : Gaussian} {ambient : Box} {track : Track parameter ambient}
+    {index : Nat} (cursor : Cursor track index)
+    (retained : Cursor track index) (atIndex : Nat) (epsilon : Coordinate) (proposalBudget : Nat) : Prop where
+  /-- The retained cursor is exactly the supplied current cursor. -/
+  retained_eq : retained = cursor
+  /-- The stopping index equals the supplied cursor's retained index. -/
+  atIndex_eq : atIndex = index
+  /-- The retained request equals the current cursor's prescribed next accuracy. -/
+  epsilon_eq : epsilon = cursor.epsilon
+  /-- The retained proposal budget equals the original first-attempt budget of six. -/
+  proposalBudget_eq : proposalBudget = 6
+  /-- The original bounded attempt at the retained state and accuracy returned no refinement. -/
+  missed : attempt cursor.state epsilon = none
+
+set_option genInjectivity false in
 /-- This certifies the failed bounded attempt, not failure of the original
 total track.  The successful prefix, request and remaining fallback are retained. -/
 structure Inconclusive {parameter : Gaussian} {ambient : Box} {track : Track parameter ambient}
     {index : Nat} (cursor : Cursor track index) where
-  /-- The unchanged cursor retained after the unsuccessful finite attempt. -/ retained :
-    Cursor track index
-  /-- The retained cursor is exactly the supplied current cursor. -/ retained_eq : retained = cursor
-  /-- The original track index at which the finite attempt stopped. -/ atIndex : Nat
-  /-- The stopping index equals the supplied cursor's retained index. -/ atIndex_eq : atIndex = index
-  /-- The actual accuracy requested by the unsuccessful attempt. -/ epsilon : Coordinate
-  /-- The retained request equals the current cursor's prescribed next accuracy. -/ epsilon_eq : epsilon =
-    cursor.epsilon
-  /-- The exact finite proposal budget used by the failed attempt. -/ proposalBudget : Nat
-  /-- The retained proposal budget equals the original first-attempt budget of six. -/ proposalBudget_eq :
-    proposalBudget = 6
-  /-- The original bounded attempt at the retained state and accuracy returned no refinement. -/ missed : attempt
-    cursor.state epsilon = none
+  /-- The unchanged cursor retained after the unsuccessful finite attempt. -/
+  retained : Cursor track index
+  /-- The original track index at which the finite attempt stopped. -/
+  atIndex : Nat
+  /-- The actual accuracy requested by the unsuccessful attempt. -/
+  epsilon : Coordinate
+  /-- The exact finite proposal budget used by the failed attempt. -/
+  proposalBudget : Nat
+  /-- Cursor, index, accuracy, budget and missed-attempt laws. -/
+  laws : InconclusiveLaws cursor retained atIndex epsilon proposalBudget
 
 constructive_injectivity Inconclusive
+
+/-- The retained cursor is exactly the supplied current cursor. -/
+theorem Inconclusive.retained_eq {parameter : Gaussian} {ambient : Box} {track : Track parameter ambient}
+    {index : Nat} {cursor : Cursor track index} (inconclusive : Inconclusive cursor) :
+    inconclusive.retained = cursor :=
+  inconclusive.laws.retained_eq
+
+/-- The stopping index equals the supplied cursor's retained index. -/
+theorem Inconclusive.atIndex_eq {parameter : Gaussian} {ambient : Box} {track : Track parameter ambient}
+    {index : Nat} {cursor : Cursor track index} (inconclusive : Inconclusive cursor) :
+    inconclusive.atIndex = index :=
+  inconclusive.laws.atIndex_eq
+
+/-- The retained request equals the current cursor's prescribed next accuracy. -/
+theorem Inconclusive.epsilon_eq {parameter : Gaussian} {ambient : Box} {track : Track parameter ambient}
+    {index : Nat} {cursor : Cursor track index} (inconclusive : Inconclusive cursor) :
+    inconclusive.epsilon = cursor.epsilon :=
+  inconclusive.laws.epsilon_eq
+
+/-- The retained proposal budget equals the original first-attempt budget of six. -/
+theorem Inconclusive.proposalBudget_eq {parameter : Gaussian} {ambient : Box} {track : Track parameter ambient}
+    {index : Nat} {cursor : Cursor track index} (inconclusive : Inconclusive cursor) :
+    inconclusive.proposalBudget = 6 :=
+  inconclusive.laws.proposalBudget_eq
+
+/-- The original bounded attempt at the retained state and accuracy returned no refinement. -/
+theorem Inconclusive.missed {parameter : Gaussian} {ambient : Box} {track : Track parameter ambient}
+    {index : Nat} {cursor : Cursor track index} (inconclusive : Inconclusive cursor) :
+    attempt cursor.state inconclusive.epsilon = none :=
+  inconclusive.laws.missed
 
 /-- Advance the cursor using the actual accepted first-attempt refinement.
 
@@ -197,7 +239,7 @@ Return the next cursor on success, or retain the current cursor and exact failed
     Except (Inconclusive cursor)
       (Cursor track (index + 1)) :=
   match found : attempt cursor.state cursor.epsilon with
-  | none => .error ⟨cursor, rfl, index, rfl, cursor.epsilon, rfl, 6, rfl, found⟩
+  | none => .error ⟨cursor, index, cursor.epsilon, 6, ⟨rfl, rfl, rfl, rfl, found⟩⟩
   | some accepted => .ok (cursor.ofAccepted accepted found)
 
 /-- Read the exact center sample from the cursor's retained box and original track index. -/

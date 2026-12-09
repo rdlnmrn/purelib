@@ -1,6 +1,6 @@
 module
 
-import Purelib.Data.List.Membership
+public import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.List.Map
 

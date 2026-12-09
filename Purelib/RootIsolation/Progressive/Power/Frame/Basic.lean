@@ -5,26 +5,22 @@ import Purelib.Data.Nat.Positive
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Power.Gaussian
-public import Purelib.Polynomial.Power.Gaussian.Progressive.Coefficients
+public import Purelib.Polynomial.Power.Gaussian.Reference
 import Purelib.RootIsolation.Owner.Family.Basic
 public import Purelib.RootIsolation.Owner.Family.FTA
 public import Purelib.RootIsolation.Owner.Family.Transport
 public import Purelib.RootIsolation.Power.Isolation
 public import Purelib.RootIsolation.Progressive.Chamber.Frame
-import Purelib.RootIsolation.Progressive.Chamber.Target
 import Purelib.RootIsolation.Track.Basic
-public import Purelib.RootIsolation.Track.Transport
+import Purelib.RootIsolation.Track.Transport
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Relation
-import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.RootIsolation.FTA.Squarefree.Basic
-import Purelib.RootIsolation.Progressive.Chamber.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 
-open Purelib.Polynomial.Power.Gaussian.Progressive
+open Purelib.Polynomial.Power.Gaussian
 
 open Purelib.Data
 open Purelib.Polynomial
@@ -49,32 +45,29 @@ retain those exact owners, their maximality and their coefficient allowances. -/
     (degree : Data.Nat.Positive.RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
     (result : FTA.Squarefree.AdapterResult (Power.Gaussian.rootPolynomial parameter degree)) :
     Chamber.Frame.ChamberFrame where
-  reference := Coefficients.coefficientTable parameter degree
+  reference := Power.Gaussian.reference parameter degree
   chamber := by
     let rawOwners :=
       Owner.Family.Basic.OwnerFamily.ofResult result
     have countSame : (Power.Gaussian.rootPolynomial parameter degree).natDegree =
-        (Coefficients.coefficientTable parameter degree).degree := by
+        (Power.Gaussian.reference parameter degree).degree := by
       rw [Power.Gaussian.rootPolynomial_degree,
-        Coefficients.coefficientTable_degree]
+        Power.Gaussian.reference_degree]
     let owners : Owner.Family.Basic.OwnerFamily
-        (Coefficients.coefficientTable parameter degree).polynomial
-        (Coefficients.coefficientTable parameter degree).degree :=
+        (Power.Gaussian.reference parameter degree).polynomial
+        (Power.Gaussian.reference parameter degree).degree :=
       Owner.Family.Transport.castOwnerFamilyFull
-        (Coefficients.coefficientTable_polynomial parameter degree).symm countSame rawOwners
+        (Power.Gaussian.reference_polynomial parameter degree).symm countSame rawOwners
     let squarefreeCertificate :=
-      Coefficients.coefficientTableSquarefree parameterNonzero degree
+      Power.Gaussian.referenceSquarefree parameterNonzero degree
     have tableDegreeAtLeastTwo :
-        2 ≤ (Coefficients.coefficientTable parameter degree).degree := by
-      rw [Coefficients.coefficientTable_degree]
+        2 ≤ (Power.Gaussian.reference parameter degree).degree := by
+      rw [Power.Gaussian.reference_degree]
       exact degreeAtLeastTwo
     exact
       { degreeAtLeastTwo := tableDegreeAtLeastTwo
         squarefree := squarefreeCertificate
         owners := owners
-        referenceSmall := Coefficients.coefficientTable_allowances_lt parameter degree
-          (Chamber.Target.simpleRootChamberTarget_pos
-            (Coefficients.coefficientTable parameter degree) squarefreeCertificate owners)
         referenceMaximality := by
           intro familyCount family pairwise
           let rawFamily : Fin familyCount →
@@ -83,9 +76,9 @@ retain those exact owners, their maximality and their coefficient allowances. -/
                 (Dense.Gaussian.Bounds.RootRadius.Box.largeSquareBox
                   (Power.Gaussian.rootPolynomial parameter degree)) := fun index =>
             Track.Transport.castWindingOneTrack
-              (Coefficients.coefficientTable_polynomial parameter degree)
+              (Power.Gaussian.reference_polynomial parameter degree)
               (congrArg Dense.Gaussian.Bounds.RootRadius.Box.largeSquareBox
-                (Coefficients.coefficientTable_polynomial parameter degree))
+                (Power.Gaussian.reference_polynomial parameter degree))
               (family index)
           have rawPairwise : ∀ left right, left ≠ right →
               (rawFamily left).initial.box.Separated
@@ -128,7 +121,7 @@ complete isolation result or root-owner family.
 public theorem chamberFrame_squarefree {parameter : Gaussian.Basic.Canonical} (parameterNonzero : parameter ≠ 0)
     (degree : Data.Nat.Positive.RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value) :
     (chamberFrame parameterNonzero degree degreeAtLeastTwo).chamber.squarefree =
-      Power.Gaussian.Progressive.Coefficients.coefficientTableSquarefree parameterNonzero degree := rfl
+      Power.Gaussian.referenceSquarefree parameterNonzero degree := rfl
 
 /-- The constructed power-polynomial chamber frame retains the supplied root degree exactly.
 
@@ -139,7 +132,7 @@ coefficient. Its retained count is the same supplied positive root degree. -/
     (degree : Data.Nat.Positive.RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value) :
     (chamberFrame parameterNonzero degree degreeAtLeastTwo).degree =
       degree.value := by
-  exact Coefficients.coefficientTable_degree parameter degree
+  exact Power.Gaussian.reference_degree parameter degree
 
 /-- The constructed chamber frame's polynomial is exactly the original power polynomial at the supplied parameter.
 
@@ -151,6 +144,28 @@ power polynomial used by the independently computed owners. -/
     (degree : Data.Nat.Positive.RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value) :
     (chamberFrame parameterNonzero degree degreeAtLeastTwo).polynomial =
       Power.Gaussian.rootPolynomial parameter degree := by
-  exact Coefficients.coefficientTable_polynomial parameter degree
+  exact Power.Gaussian.reference_polynomial parameter degree
+
+/-- Reindexing the original power chamber retains the exact initial box of its original isolation track.
+
+The coefficient-table degree and power-polynomial degree transport only
+their original finite bounds. The owner box is still the same original
+track box of the independently computed complete isolation.
+-/
+public theorem chamberFrame_owner_box
+    {parameter : Gaussian.Basic.Canonical} (nonzero : parameter ≠ 0) (degree : Nat.Positive.RootDegree)
+    (atLeastTwo : 2 ≤ degree.value) (index : Fin degree.value) :
+    ((chamberFrame nonzero degree atLeastTwo).owner
+      (Fin.cast (chamberFrame_degree nonzero degree atLeastTwo).symm index)).box =
+      ((Power.Isolation.isolationResult nonzero degree atLeastTwo).trackAt
+        (Fin.cast (Polynomial.Power.Gaussian.rootPolynomial_degree parameter degree).symm index)).initial.box := by
+  exact (Owner.Family.Transport.castOwnerFamilyFull_owner_box_target
+    (Power.Gaussian.reference_polynomial parameter degree).symm
+    ((Power.Gaussian.rootPolynomial_degree parameter degree).trans
+      (Power.Gaussian.reference_degree parameter degree).symm)
+    (Owner.Family.Basic.OwnerFamily.ofResult
+      (Power.Isolation.isolationResult nonzero degree atLeastTwo))
+    (Fin.cast (Power.Gaussian.reference_degree parameter degree).symm index)).trans
+    (by rfl)
 
 end Purelib.RootIsolation.Progressive.Power.Frame.Basic

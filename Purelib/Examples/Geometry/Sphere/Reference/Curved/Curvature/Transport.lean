@@ -105,7 +105,8 @@ import Purelib.Geometry.Space.Sphere.Stereographic.Transition
 import Purelib.RationalFunctions.Ascending.Rational.Evaluation
 import Purelib.Geometry.Surfaces.Atlas
 
-public import Purelib.Examples.Geometry.Sphere.Reference.Seams.Jets
+public import Purelib.Examples.Geometry.Sphere.Reference.Curved.Corners
+import Purelib.Examples.Geometry.Sphere.Reference.Seams.Jets
 public import Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Boundary
 
 /-!
@@ -820,16 +821,16 @@ private theorem capStep_tangent (quarter : Quadrant) (side : Fin 4) (step : CapS
 
 /-- The actual saved first arc uses its original W quotient jet and retained source owner. -/
 private theorem firstCapTransport_arc_jet (time : Rational) :
-    firstCapTransport.1.1.2.differential.tangent time =
-      (⟨-(Square.variation capLengthScale (firstCapTransport.1.1.1.val.chartPoint time)
-          (firstCapTransport.1.1.1.val.chartTangent time)) /
-        (capLengthScale.eval (Point.environment (firstCapTransport.1.1.1.val.chartPoint time)) *
-          capLengthScale.eval (Point.environment (firstCapTransport.1.1.1.val.chartPoint time))), 0⟩ : Canonical) *
+    firstCapTransport.arc.2.differential.tangent time =
+      (⟨-(Square.variation capLengthScale (firstCapTransport.arc.1.val.chartPoint time)
+          (firstCapTransport.arc.1.val.chartTangent time)) /
+        (capLengthScale.eval (Point.environment (firstCapTransport.arc.1.val.chartPoint time)) *
+          capLengthScale.eval (Point.environment (firstCapTransport.arc.1.val.chartPoint time))), 0⟩ : Canonical) *
         (Step.rotation (capFrozen 1) 0).point time +
-      (⟨1 / capLengthScale.eval (Point.environment (firstCapTransport.1.1.1.val.chartPoint time)), 0⟩ : Canonical) *
+      (⟨1 / capLengthScale.eval (Point.environment (firstCapTransport.arc.1.val.chartPoint time)), 0⟩ : Canonical) *
         ((⟨0, -capFrozen 1 / ((-capFrozen 1 * (time - 0) / 2) ^ 2 + 1)⟩ : Canonical) *
           (Step.rotation (capFrozen 1) 0).point time) :=
-  capStep_tangent 0 1 firstCapTransport.1.1 time
+  capStep_tangent 0 1 firstCapTransport.arc time
 
 end Boundary
 
@@ -1014,18 +1015,18 @@ private theorem capStep_defect_quadrance (quarter : Quadrant) (side : Fin 4) (st
 
 /-- The genuine continued curve is differentiated by the same connection along its original descending source. -/
 private def capContinuationDefect {quarter : Quadrant} (cached : CapContinuation quarter) (time : Rational)
-    (numeric : CapPointValues cached.1.2 time) : Point Rational :=
-  numeric.connection.covariantDerivative (cached.1.2.1.val.chartTangent time)
-    ⟨(cached.2.1.val.point time).re, (cached.2.1.val.point time).im⟩
-    ⟨(cached.2.2.tangent time).re, (cached.2.2.tangent time).im⟩
+    (numeric : CapPointValues cached.chord time) : Point Rational :=
+  numeric.connection.covariantDerivative (cached.chord.1.val.chartTangent time)
+    ⟨(cached.continued.point time).re, (cached.continued.point time).im⟩
+    ⟨(cached.differential.tangent time).re, (cached.differential.tangent time).im⟩
 
 /-- The same retained unit arc endpoint multiplies the full genuine descending residual as well as its field. -/
 private theorem capContinuation_defect (quarter : Quadrant) (cached : CapContinuation quarter)
-    (time : Rational) (numeric : CapPointValues cached.1.2 time) :
+    (time : Rational) (numeric : CapPointValues cached.chord time) :
     (⟨(capContinuationDefect cached time numeric).x,
       (capContinuationDefect cached time numeric).y⟩ : Canonical) =
-      cached.1.1.2.curve.point 1 *
-        (⟨(capStepDefect cached.1.2 time numeric).x, (capStepDefect cached.1.2 time numeric).y⟩ : Canonical) := by
+      cached.arc.2.curve.point 1 *
+        (⟨(capStepDefect cached.chord time numeric).x, (capStepDefect cached.chord time numeric).y⟩ : Canonical) := by
   dsimp only [capContinuationDefect, capStepDefect, Metric.Connection.covariantDerivative]
   rewrite [capContinuation_point, capContinuation_tangent, capStep_arc_terminal,
     cap_connection_along _ _ numeric]
@@ -1036,12 +1037,12 @@ private theorem capContinuation_defect (quarter : Quadrant) (cached : CapContinu
 
 /-- The actual chronological field keeps both its saved prefix and the signed all-time normalized residual. -/
 private theorem capContinuation_normalized_defect (quarter : Quadrant) (cached : CapContinuation quarter)
-    (time : Rational) (numeric : CapPointValues cached.1.2 time) :
-    (⟨capLengthScale.eval (Point.environment (cached.1.2.1.val.chartPoint time)) *
+    (time : Rational) (numeric : CapPointValues cached.chord time) :
+    (⟨capLengthScale.eval (Point.environment (cached.chord.1.val.chartPoint time)) *
         (capContinuationDefect cached time numeric).x,
-      capLengthScale.eval (Point.environment (cached.1.2.1.val.chartPoint time)) *
+      capLengthScale.eval (Point.environment (cached.chord.1.val.chartPoint time)) *
         (capContinuationDefect cached time numeric).y⟩ : Canonical) =
-      cached.1.1.2.curve.point 1 * ((⟨0, capStepDiscrepancy cached.1.2 time⟩ : Canonical) *
+      cached.arc.2.curve.point 1 * ((⟨0, capStepDiscrepancy cached.chord time⟩ : Canonical) *
         (Step.rotation (capFrozen 2) 0).point time) := by
   have actual := capContinuation_defect quarter cached time numeric
   have scale (factor : Rational) (multiplier first last : Canonical) (original : first = multiplier * last) :
@@ -1051,30 +1052,30 @@ private theorem capContinuation_normalized_defect (quarter : Quadrant) (cached :
     apply Canonical.ext
     all_goals simp only [Gaussian.Basic.mul_re, Gaussian.Basic.mul_im]; ring1
   exact (scale _ _ _ _ actual).trans
-    (congrArg (fun value : Canonical => cached.1.1.2.curve.point 1 * value)
-      (capStep_normalized_defect quarter 2 cached.1.2 time numeric))
+    (congrArg (fun value : Canonical => cached.arc.2.curve.point 1 * value)
+      (capStep_normalized_defect quarter 2 cached.chord time numeric))
 
 /-- The saved unit continuation prefix preserves the actual metric residual square on the same source curve. -/
 private theorem capContinuation_defect_quadrance (quarter : Quadrant) (cached : CapContinuation quarter)
-    (time : Rational) (numeric : CapPointValues cached.1.2 time) :
+    (time : Rational) (numeric : CapPointValues cached.chord time) :
     numeric.data.form.quadrance (capContinuationDefect cached time numeric) =
-      (capStepDiscrepancy cached.1.2 time) ^ 2 := by
+      (capStepDiscrepancy cached.chord time) ^ 2 := by
   have norm := congrArg Canonical.normSq (capContinuation_defect quarter cached time numeric)
   rewrite [Canonical.normSq_mul, capStep_arc_terminal] at norm
   have unit : (⟨0, 1⟩ : Canonical).normSq = 1 := by decide
   rewrite [unit, Fraction.Field.one_mul] at norm
-  have oldForm := congrArg (fun form : Metric.Gram Rational => form.quadrance (capStepDefect cached.1.2 time numeric))
+  have oldForm := congrArg (fun form : Metric.Gram Rational => form.quadrance (capStepDefect cached.chord time numeric))
     numeric.data.form_eq
   have currentForm := congrArg (fun form : Metric.Gram Rational =>
     form.quadrance (capContinuationDefect cached time numeric)) numeric.data.form_eq
-  have oldRead := capMetric_point_quadrance (cached.1.2.1.val.chartPoint time)
-    (capStepDefect cached.1.2 time numeric)
-  have currentRead := capMetric_point_quadrance (cached.1.2.1.val.chartPoint time)
+  have oldRead := capMetric_point_quadrance (cached.chord.1.val.chartPoint time)
+    (capStepDefect cached.chord time numeric)
+  have currentRead := capMetric_point_quadrance (cached.chord.1.val.chartPoint time)
     (capContinuationDefect cached time numeric)
   have measured := congrArg (fun value : Rational =>
-    density.eval (Point.environment (cached.1.2.1.val.chartPoint time)) * value) norm
+    density.eval (Point.environment (cached.chord.1.val.chartPoint time)) * value) norm
   exact currentForm.trans (currentRead.trans (measured.trans
-    (oldRead.symm.trans (oldForm.symm.trans (capStep_defect_quadrance quarter 2 cached.1.2 time numeric)))))
+    (oldRead.symm.trans (oldForm.symm.trans (capStep_defect_quadrance quarter 2 cached.chord time numeric)))))
 
 /-- The discrepancy retains exactly the old physical source coefficient through its saved differential equation. -/
 private theorem capStepDiscrepancy_source (quarter : Quadrant) (side : Fin 4) (step : CapStep quarter side)
@@ -1179,11 +1180,11 @@ private theorem capStepDiscrepancy_chord_bound (quarter : Quadrant) (step : CapS
 
 /-- The same original metric and retained chronological W cache satisfy the genuine finite squared-residual bound. -/
 private theorem capContinuation_defect_bound (quarter : Quadrant) (cached : CapContinuation quarter)
-    (time : Rational) (numeric : CapPointValues cached.1.2 time) (lower : 0 ≤ time) (upper : time ≤ 1) :
+    (time : Rational) (numeric : CapPointValues cached.chord time) (lower : 0 ≤ time) (upper : time ≤ 1) :
     numeric.data.form.quadrance (capContinuationDefect cached time numeric) ≤
       2 * ((1 / 3 : Rational) ^ 2 + (1 / 2 : Rational) ^ 4) :=
   (capContinuation_defect_quadrance quarter cached time numeric).trans_le
-    (capStepDiscrepancy_chord_bound quarter cached.1.2 time lower upper)
+    (capStepDiscrepancy_chord_bound quarter cached.chord time lower upper)
 
 /-- The explicit finite squared-residual envelope is strictly below one half in the original metric units. -/
 private theorem cap_finite_envelope :
@@ -1191,16 +1192,16 @@ private theorem cap_finite_envelope :
 
 /-- The original chronological W field satisfies this fixed finite metric bound without an accuracy-family claim. -/
 private theorem capContinuation_defect_less_half (quarter : Quadrant) (cached : CapContinuation quarter)
-    (time : Rational) (numeric : CapPointValues cached.1.2 time) (lower : 0 ≤ time) (upper : time ≤ 1) :
+    (time : Rational) (numeric : CapPointValues cached.chord time) (lower : 0 ≤ time) (upper : time ≤ 1) :
     numeric.data.form.quadrance (capContinuationDefect cached time numeric) < 1 / 2 :=
   (capContinuation_defect_bound quarter cached time numeric lower upper).trans_lt cap_finite_envelope
 
 /-- The same genuine original metric cache measures the exact signed midpoint discrepancy of the continuing field. -/
 private theorem capContinuation_midpoint_quadrance (quarter : Quadrant) (cached : CapContinuation quarter)
-    (numeric : CapPointValues cached.1.2 (1 / 2)) :
+    (numeric : CapPointValues cached.chord (1 / 2)) :
     numeric.data.form.quadrance (capContinuationDefect cached (1 / 2) numeric) = (20 / 51 : Rational) ^ 2 :=
   (capContinuation_defect_quadrance quarter cached (1 / 2) numeric).trans
-    (congrArg (fun value : Rational => value ^ 2) (capStepDiscrepancy_midpoint quarter cached.1.2))
+    (congrArg (fun value : Rational => value ^ 2) (capStepDiscrepancy_midpoint quarter cached.chord))
 
 /-- A nonzero scalar can be canceled from both coordinates of a zero scaled vector. -/
 private theorem coordinate_eq_zero_of_scaled (factor : Rational) (point : Point Rational)
@@ -1361,36 +1362,42 @@ private theorem capStep_point_lower (quarter : Quadrant) (side : Fin 4) (step : 
 
 /-- The genuine continuation retains the same positive descending quotient denominator floor. -/
 private theorem capContinuation_denominator_lower (quarter : Quadrant) (cached : CapContinuation quarter)
-    (time : Rational) : (4 : Rational) ≤ (cached.2.1.val.denominatorAt time).normSq := by
-  have denominator : cached.2.1.val.denominatorAt time = cached.1.2.2.curve.denominatorAt time :=
-    (congrArg (fun curve : RationalCurve => curve.denominatorAt time) cached.2.1.property).trans rfl
-  exact (capStep_denominator_lower quarter 2 cached.1.2 time).trans_eq
+    (time : Rational) : (4 : Rational) ≤ (cached.continued.denominatorAt time).normSq := by
+  have denominator : cached.continued.denominatorAt time = cached.chord.2.curve.denominatorAt time :=
+    (congrArg (fun curve : RationalCurve => curve.denominatorAt time) cached.continued_eq).trans rfl
+  exact (capStep_denominator_lower quarter 2 cached.chord time).trans_eq
     (congrArg Canonical.normSq denominator).symm
 
 /-- The true unit prefix preserves the independently bounded continuing vector norm. -/
 private theorem capContinuation_point_lower (quarter : Quadrant) (cached : CapContinuation quarter)
-    (time : Rational) : (1 / 4 : Rational) ≤ (cached.2.1.val.point time).normSq := by
+    (time : Rational) : (1 / 4 : Rational) ≤ (cached.continued.point time).normSq := by
   rewrite [capContinuation_point, Canonical.normSq_mul, capStep_arc_terminal]
-  change (1 / 4 : Rational) ≤ 1 * (cached.1.2.2.curve.point time).normSq
-  exact (capStep_point_lower quarter 2 cached.1.2 time).trans_eq (by ring1)
+  change (1 / 4 : Rational) ≤ 1 * (cached.chord.2.curve.point time).normSq
+  exact (capStep_point_lower quarter 2 cached.chord time).trans_eq (by ring1)
 
 /-- The original arc preparation retains its supplied physical quotient Differential. -/
 private def CapArcPreparation (quarter : Quadrant) (cached : CapContinuation quarter) : Type :=
-  { prepared : Prepared cached.1.1.2.curve 0 1 // prepared.differential = cached.1.1.2.differential }
+  { prepared : Prepared cached.arc.2.curve 0 1 // prepared.differential = cached.arc.2.differential }
 
 /-- The original continuing preparation retains its supplied physical quotient Differential. -/
 private def CapContinuingPreparation (quarter : Quadrant) (cached : CapContinuation quarter) : Type :=
-  { prepared : Prepared cached.2.1.val 0 1 // prepared.differential = cached.2.2 }
+  { prepared : Prepared cached.continued 0 1 // prepared.differential = cached.differential }
 
+set_option genInjectivity false in
 /-- Both missing physical preparations retain the same original W Differentials and independent path scans.
 
 The two source and W curves remain the original cap-continuation indices.
 No alternative curve, differential, source or observation is constructed.
 -/
-private def CapPhysicalScans (quarter : Quadrant) (cached : CapContinuation quarter) : Type :=
-  (arc : CapArcPreparation quarter cached) ×
-    (continued : CapContinuingPreparation quarter cached) ×
-      (Comparison arc.val.edge 1 × Comparison continued.val.edge 1)
+private structure CapPhysicalScans (quarter : Quadrant) (cached : CapContinuation quarter) : Type where
+  /-- The retained physical preparation of the cap arc curve. -/
+  arc : CapArcPreparation quarter cached
+  /-- The retained physical preparation of the chronologically continued curve. -/
+  continued : CapContinuingPreparation quarter cached
+  /-- The independent path scan on the cap arc edge. -/
+  arcScan : Comparison arc.val.edge 1
+  /-- The independent path scan on the chronologically continued edge. -/
+  continuedScan : Comparison continued.val.edge 1
 
 /-- Adopt both original physical preparations and their independent completed scans unchanged. -/
 private def capPhysicalScansOfCaches (quarter : Quadrant) (cached : CapContinuation quarter)
@@ -1416,11 +1423,11 @@ private def prepareCapPhysicalScans (quarter : Quadrant) (cached : CapContinuati
   | none =>
     let arc : CapArcPreparation quarter cached := match arc with
       | some prepared => prepared
-      | none => ⟨Prepared.ofDifferential cached.1.1.2.differential 0 1,
+      | none => ⟨Prepared.ofDifferential cached.arc.2.differential 0 1,
         Prepared.ofDifferential_differential _ _ _⟩
     let continued : CapContinuingPreparation quarter cached := match continued with
       | some prepared => prepared
-      | none => ⟨Prepared.ofDifferential cached.2.2 0 1, Prepared.ofDifferential_differential _ _ _⟩
+      | none => ⟨Prepared.ofDifferential cached.differential 0 1, Prepared.ofDifferential_differential _ _ _⟩
     have arcProper : arc.val.edge.start < arc.val.edge.stop := by
       rewrite [arc.val.edge_start, arc.val.edge_stop]
       decide
@@ -1429,13 +1436,13 @@ private def prepareCapPhysicalScans (quarter : Quadrant) (cached : CapContinuati
       decide
     let arcInterval : Interval.Bounds := ⟨arc.val.edge.start, arc.val.edge.stop, arcProper.le⟩
     let continuedInterval : Interval.Bounds := ⟨continued.val.edge.start, continued.val.edge.stop, continuedProper.le⟩
-    let arcClearance := cached.1.1.2.physicalClearance arc.val arc.property arcInterval 4 1 2
+    let arcClearance := cached.arc.2.physicalClearance arc.val arc.property arcInterval 4 1 2
       (by decide) (by decide) (by decide) (by decide)
-      (fun time _ => capStep_map_defined quarter 1 cached.1.1 time)
+      (fun time _ => capStep_map_defined quarter 1 cached.arc time)
       (fun _ _ => capLengthScale_defined _) (fun _ _ => capLengthScale_positive _)
       (fun _ _ => capLengthScale_ceiling _)
-      (fun time _ => (cap_normalizer_squared_floors quarter 1 cached.1.1 time).1)
-      (fun time _ => (cap_normalizer_squared_floors quarter 1 cached.1.1 time).2)
+      (fun time _ => (cap_normalizer_squared_floors quarter 1 cached.arc time).1)
+      (fun time _ => (cap_normalizer_squared_floors quarter 1 cached.arc time).2)
     let continuedClearance := continued.val.clearance continuedInterval 4 (1 / 4) (by decide) (by decide)
       (fun time _ => capContinuation_defined quarter cached time)
       (fun time _ => capContinuation_denominator_lower quarter cached time)
@@ -1466,17 +1473,17 @@ private theorem capStep_arc_circle (quarter : Quadrant) (step : CapStep quarter 
 
 /-- Independent original scanning of the actual arc W curve has its geometrically derived zero cut count. -/
 private theorem capPhysical_arc_crossings (quarter : Quadrant) (cached : CapContinuation quarter)
-    (scans : CapPhysicalScans quarter cached) : scans.2.2.1.traversal.crossings = 0 := by
-  have actual := Circle.parameter_crossings scans.1.val (by decide : (0 : Rational) < 1) 1
-    (fun time _ _ => capStep_defined quarter 1 cached.1.1 time)
-    (fun time _ _ => (capStep_arc_circle quarter cached.1.1 time).trans
-      (congrArg (Circle.circle 1).point (show time = (1 : Rational) * (time - 0) by ring1))) scans.2.2.1
+    (scans : CapPhysicalScans quarter cached) : scans.arcScan.traversal.crossings = 0 := by
+  have actual := Circle.parameter_crossings scans.arc.val (by decide : (0 : Rational) < 1) 1
+    (fun time _ _ => capStep_defined quarter 1 cached.arc time)
+    (fun time _ _ => (capStep_arc_circle quarter cached.arc time).trans
+      (congrArg (Circle.circle 1).point (show time = (1 : Rational) * (time - 0) by ring1))) scans.arcScan
   exact actual.trans (by decide)
 
 /-- The actual continuing point reads its retained positive normalizer times the genuine rotation real part. -/
 private theorem capContinuation_imaginary (quarter : Quadrant) (cached : CapContinuation quarter)
-    (time : Rational) : (cached.2.1.val.point time).im =
-      (1 / capLengthScale.eval (Point.environment (cached.1.2.1.val.chartPoint time))) *
+    (time : Rational) : (cached.continued.point time).im =
+      (1 / capLengthScale.eval (Point.environment (cached.chord.1.val.chartPoint time))) *
         ((Step.rotation (capFrozen 2) 0).point time).re := by
   rewrite [capContinuation_point, capStep_arc_terminal, capStep_point]
   change 0 * (_ * _ + 0 * _) + 1 * (_ * _ - 0 * _) = _
@@ -1484,7 +1491,7 @@ private theorem capContinuation_imaginary (quarter : Quadrant) (cached : CapCont
 
 /-- The actual continuing W curve stays strictly above the cut throughout its original unit interval. -/
 private theorem capContinuation_imaginary_pos (quarter : Quadrant) (cached : CapContinuation quarter)
-    (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) : 0 < (cached.2.1.val.point time).im := by
+    (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) : 0 < (cached.continued.point time).im := by
   let halfAngle := -capFrozen 2 * (time - 0) / 2
   have timeSquare := Arithmetic.pow_le_pow_direct lower upper 2
   change time ^ 2 ≤ 1 at timeSquare
@@ -1520,21 +1527,21 @@ A semantic sign reading is not substituted for a successful conservative
 whole-interval sign-check certificate.
 -/
 private theorem capPhysical_continuation_crossings (quarter : Quadrant) (cached : CapContinuation quarter)
-    (scans : CapPhysicalScans quarter cached) : scans.2.2.2.traversal.crossings = 0 := by
-  let comparison := scans.2.2.2
-  have lowerTime : comparison.interval.lower = 0 := comparison.start_eq.trans scans.2.1.val.edge_start
-  have upperTime : comparison.interval.upper = 1 := comparison.stop_eq.trans scans.2.1.val.edge_stop
+    (scans : CapPhysicalScans quarter cached) : scans.continuedScan.traversal.crossings = 0 := by
+  let comparison := scans.continuedScan
+  have lowerTime : comparison.interval.lower = 0 := comparison.start_eq.trans scans.continued.val.edge_start
+  have upperTime : comparison.interval.upper = 1 := comparison.stop_eq.trans scans.continued.val.edge_stop
   have signs (time : Rational) (inside : comparison.interval.Contains time) :
-      Sign.ofCoordinate (scans.2.1.val.edge.imagPart.eval time) = .positive := by
+      Sign.ofCoordinate (scans.continued.val.edge.imagPart.eval time) = .positive := by
     have lower : 0 ≤ time := Eq.mp (congrArg (fun bound : Rational => bound ≤ time) lowerTime) inside.1
     have upper : time ≤ 1 := Eq.mp (congrArg (fun bound : Rational => time ≤ bound) upperTime) inside.2
     have pointPositive := capContinuation_imaginary_pos quarter cached time lower upper
     have reading := congrArg Pair.im
-      (scans.2.1.val.value_eq 1 time (capContinuation_defined quarter cached time))
-    change scans.2.1.val.edge.imagPart.eval time =
-      (cached.2.1.val.denominatorAt time).normSq * (cached.2.1.val.point time).im at reading
+      (scans.continued.val.value_eq 1 time (capContinuation_defined quarter cached time))
+    change scans.continued.val.edge.imagPart.eval time =
+      (cached.continued.denominatorAt time).normSq * (cached.continued.point time).im at reading
     have actualPositive := (Arithmetic.mul_pos_direct
-      (scans.2.1.val.scale_positive time (capContinuation_defined quarter cached time))
+      (scans.continued.val.scale_positive time (capContinuation_defined quarter cached time))
       pointPositive).trans_eq reading.symm
     exact Sign.ofCoordinate_of_pos actualPositive
   exact comparison.traversal.crossings_eq.trans
@@ -1543,66 +1550,67 @@ private theorem capPhysical_continuation_crossings (quarter : Quadrant) (cached 
 /-- The retained arc samples keep their actual East initial direction and North terminal coordinate phase. -/
 private theorem capPhysical_arc_endpoints (quarter : Quadrant) (cached : CapContinuation quarter)
     (scans : CapPhysicalScans quarter cached) :
-    scans.2.2.1.traversal.initial.direction = Turn.Direction.one ∧
-      scans.2.2.1.traversal.terminal.direction.value =
+    scans.arcScan.traversal.initial.direction = Turn.Direction.one ∧
+      scans.arcScan.traversal.terminal.direction.value =
         (⟨0, 1⟩ : Pair Rational 1) := by
   constructor
-  · exact Circle.parameter_initial_direction scans.1.val (by decide : (0 : Rational) < 1) 1
-      (fun time _ _ => capStep_defined quarter 1 cached.1.1 time)
-      (fun time _ _ => (capStep_arc_circle quarter cached.1.1 time).trans
-        (congrArg (Circle.circle 1).point (show time = (1 : Rational) * (time - 0) by ring1))) scans.2.2.1
-  · let comparison := scans.2.2.1
-    have endpoint : comparison.interval.upper = 1 := comparison.stop_eq.trans scans.1.val.edge_stop
-    have point := (congrArg cached.1.1.2.curve.point endpoint).trans (capStep_arc_terminal quarter cached.1.1)
-    have position : scans.1.val.position 1 comparison.interval.upper =
+  · exact Circle.parameter_initial_direction scans.arc.val (by decide : (0 : Rational) < 1) 1
+      (fun time _ _ => capStep_defined quarter 1 cached.arc time)
+      (fun time _ _ => (capStep_arc_circle quarter cached.arc time).trans
+        (congrArg (Circle.circle 1).point (show time = (1 : Rational) * (time - 0) by ring1))) scans.arcScan
+  · let comparison := scans.arcScan
+    have endpoint : comparison.interval.upper = 1 := comparison.stop_eq.trans scans.arc.val.edge_stop
+    have point := (congrArg cached.arc.2.curve.point endpoint).trans (capStep_arc_terminal quarter cached.arc)
+    have position : scans.arc.val.position 1 comparison.interval.upper =
         (⟨0, 1⟩ : Pair Rational 1) :=
       Pair.ext (congrArg Canonical.re point) (congrArg Canonical.im point)
     have actual := (congrArg Turn.Direction.value comparison.traversal.terminal.direction_eq).symm.trans
-      (scans.1.val.normalized_sample 1 _ comparison.traversal.terminal
-        (capStep_defined quarter 1 cached.1.1 _))
+      (scans.arc.val.normalized_sample 1 _ comparison.traversal.terminal
+        (capStep_defined quarter 1 cached.arc _))
     exact actual.trans ((congrArg Turn.Direction.normalizedPair position).trans (by decide))
 
 /-- The two actual physical W sample directions meet at their genuine retained source seam. -/
 private theorem capPhysical_seam (quarter : Quadrant) (cached : CapContinuation quarter)
     (scans : CapPhysicalScans quarter cached) :
-    scans.2.2.1.traversal.terminal.direction = scans.2.2.2.traversal.initial.direction := by
-  have firstTime : scans.2.2.1.interval.upper = 1 := scans.2.2.1.stop_eq.trans scans.1.val.edge_stop
-  have lastTime : scans.2.2.2.interval.lower = 0 := scans.2.2.2.start_eq.trans scans.2.1.val.edge_start
-  have meeting := (congrArg cached.1.1.2.curve.point firstTime).trans
+    scans.arcScan.traversal.terminal.direction = scans.continuedScan.traversal.initial.direction := by
+  have firstTime : scans.arcScan.interval.upper = 1 := scans.arcScan.stop_eq.trans scans.arc.val.edge_stop
+  have lastTime : scans.continuedScan.interval.lower = 0 :=
+    scans.continuedScan.start_eq.trans scans.continued.val.edge_start
+  have meeting := (congrArg cached.arc.2.curve.point firstTime).trans
     ((capContinuation_meeting quarter cached).symm.trans
-      (congrArg cached.2.1.val.point lastTime).symm)
-  exact scans.1.val.sample_direction_eq_of_point_eq scans.2.1.val 1 _ _
-    scans.2.2.1.traversal.terminal scans.2.2.2.traversal.initial
-    (capStep_defined quarter 1 cached.1.1 _) (capContinuation_defined quarter cached _) meeting
+      (congrArg cached.continued.point lastTime).symm)
+  exact scans.arc.val.sample_direction_eq_of_point_eq scans.continued.val 1 _ _
+    scans.arcScan.traversal.terminal scans.continuedScan.traversal.initial
+    (capStep_defined quarter 1 cached.arc _) (capContinuation_defined quarter cached _) meeting
 
 /-- The continuing W sample retains its true open normalized terminal coordinate phase. -/
 private theorem capPhysical_terminal_value (quarter : Quadrant) (cached : CapContinuation quarter)
-    (scans : CapPhysicalScans quarter cached) : scans.2.2.2.traversal.terminal.direction.value =
+    (scans : CapPhysicalScans quarter cached) : scans.continuedScan.traversal.terminal.direction.value =
       (⟨4 / 7, 3 / 7⟩ : Pair Rational 1) := by
-  let comparison := scans.2.2.2
-  have endpoint : comparison.interval.upper = 1 := comparison.stop_eq.trans scans.2.1.val.edge_stop
-  have point := (congrArg cached.2.1.val.point endpoint).trans (capContinuation_terminal quarter cached)
-  have position : scans.2.1.val.position 1 comparison.interval.upper =
+  let comparison := scans.continuedScan
+  have endpoint : comparison.interval.upper = 1 := comparison.stop_eq.trans scans.continued.val.edge_stop
+  have point := (congrArg cached.continued.point endpoint).trans (capContinuation_terminal quarter cached)
+  have position : scans.continued.val.position 1 comparison.interval.upper =
       (⟨4 / 5, 3 / 5⟩ : Pair Rational 1) :=
     Pair.ext (congrArg Canonical.re point) (congrArg Canonical.im point)
   have actual := (congrArg Turn.Direction.value comparison.traversal.terminal.direction_eq).symm.trans
-    (scans.2.1.val.normalized_sample 1 _ comparison.traversal.terminal
+    (scans.continued.val.normalized_sample 1 _ comparison.traversal.terminal
       (capContinuation_defined quarter cached _))
   exact actual.trans ((congrArg Turn.Direction.normalizedPair position).trans (by decide))
 
 /-- The physical open endpoint carries stay distinct for the genuine forward arc and continuing descending path. -/
 private theorem capPhysical_open_carries (quarter : Quadrant) (cached : CapContinuation quarter)
     (scans : CapPhysicalScans quarter cached) :
-    Turn.Direction.branchCarry scans.2.2.1.traversal.initial.direction
-      scans.2.2.1.traversal.terminal.direction = 0 ∧
-    Turn.Direction.branchCarry scans.2.2.2.traversal.initial.direction
-      scans.2.2.2.traversal.terminal.direction = 1 := by
+    Turn.Direction.branchCarry scans.arcScan.traversal.initial.direction
+      scans.arcScan.traversal.terminal.direction = 0 ∧
+    Turn.Direction.branchCarry scans.continuedScan.traversal.initial.direction
+      scans.continuedScan.traversal.terminal.direction = 1 := by
   have arcEndpoints := capPhysical_arc_endpoints quarter cached scans
-  have terminal : scans.2.2.1.traversal.terminal.direction =
+  have terminal : scans.arcScan.traversal.terminal.direction =
       Turn.Direction.ofPair (⟨0, 1⟩ : Pair Rational 1) (by decide) := by
     apply Turn.Direction.ext
     exact arcEndpoints.2.trans (by decide)
-  have final : scans.2.2.2.traversal.terminal.direction =
+  have final : scans.continuedScan.traversal.terminal.direction =
       Turn.Direction.ofPair (⟨4, 3⟩ : Pair Rational 1) (by decide) := by
     apply Turn.Direction.ext
     exact (capPhysical_terminal_value quarter cached scans).trans (by decide)
@@ -1614,7 +1622,7 @@ private theorem capPhysical_open_carries (quarter : Quadrant) (cached : CapConti
 /-- Both independently scanned raw readings retain the true open endpoint phases and factor-four normalization. -/
 private theorem capPhysical_raw (quarter : Quadrant) (cached : CapContinuation quarter)
     (scans : CapPhysicalScans quarter cached) :
-    scans.1.val.edge.doubledWinding = 1 ∧ scans.2.1.val.edge.doubledWinding = 0 := by
+    scans.arc.val.edge.doubledWinding = 1 ∧ scans.continued.val.edge.doubledWinding = 0 := by
   let phase := fun point : Pair Rational 1 =>
     Cut.quarterPhase
       (Sign.ofCoordinate point.re) (Sign.ofCoordinate point.im)
@@ -1622,21 +1630,21 @@ private theorem capPhysical_raw (quarter : Quadrant) (cached : CapContinuation q
   have initialValue := congrArg Turn.Direction.value arcEndpoints.1
   have nextValue := (congrArg Turn.Direction.value (capPhysical_seam quarter cached scans)).symm.trans
     arcEndpoints.2
-  have firstPhase : Turn.Path.Winding.quarterPhase scans.1.val.edge scans.1.val.edge.start = 0 :=
-    ((congrArg (Turn.Path.Winding.quarterPhase scans.1.val.edge) scans.2.2.1.start_eq).symm.trans
-      scans.2.2.1.traversal.initial.quarterPhase_readback).trans
+  have firstPhase : Turn.Path.Winding.quarterPhase scans.arc.val.edge scans.arc.val.edge.start = 0 :=
+    ((congrArg (Turn.Path.Winding.quarterPhase scans.arc.val.edge) scans.arcScan.start_eq).symm.trans
+      scans.arcScan.traversal.initial.quarterPhase_readback).trans
         ((congrArg phase initialValue).trans (by decide))
-  have middlePhase : Turn.Path.Winding.quarterPhase scans.1.val.edge scans.1.val.edge.stop = 1 :=
-    ((congrArg (Turn.Path.Winding.quarterPhase scans.1.val.edge) scans.2.2.1.stop_eq).symm.trans
-      scans.2.2.1.traversal.terminal.quarterPhase_readback).trans
+  have middlePhase : Turn.Path.Winding.quarterPhase scans.arc.val.edge scans.arc.val.edge.stop = 1 :=
+    ((congrArg (Turn.Path.Winding.quarterPhase scans.arc.val.edge) scans.arcScan.stop_eq).symm.trans
+      scans.arcScan.traversal.terminal.quarterPhase_readback).trans
         ((congrArg phase arcEndpoints.2).trans (by decide))
-  have nextPhase : Turn.Path.Winding.quarterPhase scans.2.1.val.edge scans.2.1.val.edge.start = 1 :=
-    ((congrArg (Turn.Path.Winding.quarterPhase scans.2.1.val.edge) scans.2.2.2.start_eq).symm.trans
-      scans.2.2.2.traversal.initial.quarterPhase_readback).trans
+  have nextPhase : Turn.Path.Winding.quarterPhase scans.continued.val.edge scans.continued.val.edge.start = 1 :=
+    ((congrArg (Turn.Path.Winding.quarterPhase scans.continued.val.edge) scans.continuedScan.start_eq).symm.trans
+      scans.continuedScan.traversal.initial.quarterPhase_readback).trans
         ((congrArg phase nextValue).trans (by decide))
-  have lastPhase : Turn.Path.Winding.quarterPhase scans.2.1.val.edge scans.2.1.val.edge.stop = 1 :=
-    ((congrArg (Turn.Path.Winding.quarterPhase scans.2.1.val.edge) scans.2.2.2.stop_eq).symm.trans
-      scans.2.2.2.traversal.terminal.quarterPhase_readback).trans
+  have lastPhase : Turn.Path.Winding.quarterPhase scans.continued.val.edge scans.continued.val.edge.stop = 1 :=
+    ((congrArg (Turn.Path.Winding.quarterPhase scans.continued.val.edge) scans.continuedScan.stop_eq).symm.trans
+      scans.continuedScan.traversal.terminal.quarterPhase_readback).trans
         ((congrArg phase (capPhysical_terminal_value quarter cached scans)).trans (by decide))
   have firstScalar (initial terminal count : Int) (first : initial = 0) (last : terminal = 1)
       (counts : count = 0) : terminal - initial + 4 * count = 1 := by
@@ -1646,24 +1654,24 @@ private theorem capPhysical_raw (quarter : Quadrant) (cached : CapContinuation q
       (counts : count = 0) : terminal - initial + 4 * count = 0 := by
     rewrite [first, last, counts]
     decide
-  exact ⟨scans.2.2.1.raw_eq.trans (firstScalar _ _ _ firstPhase middlePhase
+  exact ⟨scans.arcScan.raw_eq.trans (firstScalar _ _ _ firstPhase middlePhase
       (capPhysical_arc_crossings quarter cached scans)),
-    scans.2.2.2.raw_eq.trans (lastScalar _ _ _ nextPhase lastPhase
+    scans.continuedScan.raw_eq.trans (lastScalar _ _ _ nextPhase lastPhase
       (capPhysical_continuation_crossings quarter cached scans))⟩
 
 /-- Select the two actual original physical polynomial edges in arc-then-continuation order. -/
 private def capPhysical_edge (quarter : Quadrant) (cached : CapContinuation quarter)
     (scans : CapPhysicalScans quarter cached) : Bool →
       PolynomialEdge
-  | false => scans.1.val.edge
-  | true => scans.2.1.val.edge
+  | false => scans.arc.val.edge
+  | true => scans.continued.val.edge
 
 /-- Read each same retained physical comparison at its original ordered occurrence. -/
 private def capPhysical_comparison (quarter : Quadrant) (cached : CapContinuation quarter)
     (scans : CapPhysicalScans quarter cached) :
     (side : Bool) → Comparison (capPhysical_edge quarter cached scans side) 1
-  | false => scans.2.2.1
-  | true => scans.2.2.2
+  | false => scans.arcScan
+  | true => scans.continuedScan
 
 /-- The original independently normalized physical scans form a genuine open two-occurrence endpoint path. -/
 private theorem capPhysical_path (quarter : Quadrant) (cached : CapContinuation quarter)
@@ -1671,12 +1679,13 @@ private theorem capPhysical_path (quarter : Quadrant) (cached : CapContinuation 
     PathEndpoints
       (fun side => (capPhysical_comparison quarter cached scans side).traversal.initial.direction)
       (fun side => (capPhysical_comparison quarter cached scans side).traversal.terminal.direction)
-      [false, true] scans.2.2.1.traversal.initial.direction scans.2.2.2.traversal.terminal.direction := by
+      [false, true] scans.arcScan.traversal.initial.direction scans.continuedScan.traversal.terminal.direction := by
   let comparisons := capPhysical_comparison quarter cached scans
   have tail : PathEndpoints
       (fun side => (comparisons side).traversal.initial.direction)
       (fun side => (comparisons side).traversal.terminal.direction)
-      [true] scans.2.2.2.traversal.initial.direction scans.2.2.2.traversal.terminal.direction := .cons (.nil _)
+      [true] scans.continuedScan.traversal.initial.direction scans.continuedScan.traversal.terminal.direction :=
+    .cons (.nil _)
   exact .cons (tail.castStart (capPhysical_seam quarter cached scans).symm)
 
 /-- The two actual cuts and raw readings retain their original chronological folds. -/
@@ -1707,11 +1716,11 @@ private theorem capPhysical_word_raw (quarter : Quadrant) (cached : CapContinuat
     ([false, true].map (fun side => (capPhysical_edge quarter cached scans side).doubledWinding)).foldl
       Int.add 0 =
       Cut.quarterPhase
-        (Sign.ofCoordinate scans.2.2.2.traversal.terminal.direction.value.re)
-        (Sign.ofCoordinate scans.2.2.2.traversal.terminal.direction.value.im) -
+        (Sign.ofCoordinate scans.continuedScan.traversal.terminal.direction.value.re)
+        (Sign.ofCoordinate scans.continuedScan.traversal.terminal.direction.value.im) -
       Cut.quarterPhase
-        (Sign.ofCoordinate scans.2.2.1.traversal.initial.direction.value.re)
-        (Sign.ofCoordinate scans.2.2.1.traversal.initial.direction.value.im) +
+        (Sign.ofCoordinate scans.arcScan.traversal.initial.direction.value.re)
+        (Sign.ofCoordinate scans.arcScan.traversal.initial.direction.value.im) +
       4 * ([false, true].map (fun side =>
         (capPhysical_comparison quarter cached scans side).traversal.crossings)).foldl Int.add 0 :=
   Comparison.sum_raw_of_path (capPhysical_comparison quarter cached scans)
@@ -1720,12 +1729,12 @@ private theorem capPhysical_word_raw (quarter : Quadrant) (cached : CapContinuat
 /-- The same open physical path retains both local endpoint carries and its outer carry in the winding sum. -/
 private theorem capPhysical_windings (quarter : Quadrant) (cached : CapContinuation quarter)
     (scans : CapPhysicalScans quarter cached) :
-    scans.2.2.1.traversal.turn.winding = 0 ∧ scans.2.2.2.traversal.turn.winding = -1 ∧
+    scans.arcScan.traversal.turn.winding = 0 ∧ scans.continuedScan.traversal.turn.winding = -1 ∧
     (Turn.Lifted.sum (by decide : (0 : Rational) < 1)
       (fun side => (capPhysical_comparison quarter cached scans side).traversal.turn) [false, true]).winding = 0 := by
   have carries := capPhysical_open_carries quarter cached scans
-  have firstLaw := scans.2.2.1.crossings_eq_winding_add_cut
-  have lastLaw := scans.2.2.2.crossings_eq_winding_add_cut
+  have firstLaw := scans.arcScan.crossings_eq_winding_add_cut
+  have lastLaw := scans.continuedScan.crossings_eq_winding_add_cut
   have firstCount := capPhysical_arc_crossings quarter cached scans
   have lastCount := capPhysical_continuation_crossings quarter cached scans
   have scalar (count winding carry : Int) (law : count = winding + carry) (countZero : count = 0) :
@@ -1733,12 +1742,12 @@ private theorem capPhysical_windings (quarter : Quadrant) (cached : CapContinuat
   have firstWinding := (scalar _ _ _ firstLaw firstCount).trans (congrArg Int.neg carries.1)
   have lastWinding := (scalar _ _ _ lastLaw lastCount).trans (congrArg Int.neg carries.2)
   have initial := (capPhysical_arc_endpoints quarter cached scans).1
-  have terminal : scans.2.2.2.traversal.terminal.direction =
+  have terminal : scans.continuedScan.traversal.terminal.direction =
       Turn.Direction.ofPair (⟨4, 3⟩ : Pair Rational 1) (by decide) := by
     apply Turn.Direction.ext
     exact (capPhysical_terminal_value quarter cached scans).trans (by decide)
-  have outerCarry : Turn.Direction.branchCarry scans.2.2.1.traversal.initial.direction
-      scans.2.2.2.traversal.terminal.direction = 0 :=
+  have outerCarry : Turn.Direction.branchCarry scans.arcScan.traversal.initial.direction
+      scans.continuedScan.traversal.terminal.direction = 0 :=
     (congrArg₂ Turn.Direction.branchCarry initial terminal).trans (by decide)
   have wholeLaw := Comparison.sum_winding_of_path
     (capPhysical_comparison quarter cached scans) (by decide : (0 : Rational) < 1) [false, true]
@@ -1761,8 +1770,8 @@ private theorem capPhysicalScansOfCaches_original (quarter : Quadrant) (cached :
 /-- Supplied physical preparations remain the exact original two outer cache fields. -/
 private theorem prepareCapPhysicalScans_preparations (quarter : Quadrant) (cached : CapContinuation quarter)
     (arc : CapArcPreparation quarter cached) (continued : CapContinuingPreparation quarter cached) :
-    (prepareCapPhysicalScans quarter cached none (some arc) (some continued)).1 = arc ∧
-      (prepareCapPhysicalScans quarter cached none (some arc) (some continued)).2.1 = continued :=
+    (prepareCapPhysicalScans quarter cached none (some arc) (some continued)).arc = arc ∧
+      (prepareCapPhysicalScans quarter cached none (some arc) (some continued)).continued = continued :=
   ⟨by rfl, by rfl⟩
 
 /-- The physical-scan constructor retains its complete original optional-cache and missing-data branches. -/
@@ -1776,11 +1785,11 @@ private theorem prepareCapPhysicalScans_original (quarter : Quadrant) (cached : 
   | none =>
     let arc : CapArcPreparation quarter cached := match arc with
       | some prepared => prepared
-      | none => ⟨Prepared.ofDifferential cached.1.1.2.differential 0 1,
+      | none => ⟨Prepared.ofDifferential cached.arc.2.differential 0 1,
         Prepared.ofDifferential_differential _ _ _⟩
     let continued : CapContinuingPreparation quarter cached := match continued with
       | some prepared => prepared
-      | none => ⟨Prepared.ofDifferential cached.2.2 0 1, Prepared.ofDifferential_differential _ _ _⟩
+      | none => ⟨Prepared.ofDifferential cached.differential 0 1, Prepared.ofDifferential_differential _ _ _⟩
     have arcProper : arc.val.edge.start < arc.val.edge.stop := by
       rewrite [arc.val.edge_start, arc.val.edge_stop]
       decide
@@ -1789,13 +1798,13 @@ private theorem prepareCapPhysicalScans_original (quarter : Quadrant) (cached : 
       decide
     let arcInterval : Interval.Bounds := ⟨arc.val.edge.start, arc.val.edge.stop, arcProper.le⟩
     let continuedInterval : Interval.Bounds := ⟨continued.val.edge.start, continued.val.edge.stop, continuedProper.le⟩
-    let arcClearance := cached.1.1.2.physicalClearance arc.val arc.property arcInterval 4 1 2
+    let arcClearance := cached.arc.2.physicalClearance arc.val arc.property arcInterval 4 1 2
       (by decide) (by decide) (by decide) (by decide)
-      (fun time _ => capStep_map_defined quarter 1 cached.1.1 time)
+      (fun time _ => capStep_map_defined quarter 1 cached.arc time)
       (fun _ _ => capLengthScale_defined _) (fun _ _ => capLengthScale_positive _)
       (fun _ _ => capLengthScale_ceiling _)
-      (fun time _ => (cap_normalizer_squared_floors quarter 1 cached.1.1 time).1)
-      (fun time _ => (cap_normalizer_squared_floors quarter 1 cached.1.1 time).2)
+      (fun time _ => (cap_normalizer_squared_floors quarter 1 cached.arc time).1)
+      (fun time _ => (cap_normalizer_squared_floors quarter 1 cached.arc time).2)
     let continuedClearance := continued.val.clearance continuedInterval 4 (1 / 4) (by decide) (by decide)
       (fun time _ => capContinuation_defined quarter cached time)
       (fun time _ => capContinuation_denominator_lower quarter cached time)
@@ -2934,18 +2943,18 @@ private theorem cap_normalized_initial (field product : RationalCurve)
 
 /-- The actual continued physical cap field keeps its original nontrivial initial prefix through normalization. -/
 private theorem cap_continuation_normalized_initial (quarter : Quadrant) (cached : CapContinuation quarter)
-    (product : RationalCurve) (productOriginal : product = capLambdaCurve.mul cached.2.1.val) :
+    (product : RationalCurve) (productOriginal : product = capLambdaCurve.mul cached.continued) :
     product.point 0 = (⟨0, 1⟩ : Canonical) :=
-  (cap_normalized_initial cached.2.1.val product productOriginal (capContinuation_defined quarter cached 0)).trans
-    ((capContinuation_meeting quarter cached).trans (capStep_arc_terminal quarter cached.1.1))
+  (cap_normalized_initial cached.continued product productOriginal (capContinuation_defined quarter cached 0)).trans
+    ((capContinuation_meeting quarter cached).trans (capStep_arc_terminal quarter cached.arc))
 
 /-- Both actual normalized continuation endpoints keep their original open physical field readings. -/
 private theorem cap_continuation_normalized_endpoints (quarter : Quadrant) (cached : CapContinuation quarter)
-    (product : RationalCurve) (productOriginal : product = capLambdaCurve.mul cached.2.1.val) :
+    (product : RationalCurve) (productOriginal : product = capLambdaCurve.mul cached.continued) :
     product.point 0 = (⟨0, 1⟩ : Canonical) ∧ product.point 1 = (⟨4 / 5, 3 / 5⟩ : Canonical) := by
   constructor
   · exact cap_continuation_normalized_initial quarter cached product productOriginal
-  · exact (cap_normalized_endpoint cached.2.1.val product productOriginal 1
+  · exact (cap_normalized_endpoint cached.continued product productOriginal 1
       (capContinuation_defined quarter cached 1) (Or.inr rfl)).trans (capContinuation_terminal quarter cached)
 
 /-- A complete supplied reciprocal-length Differential is returned unchanged. -/
@@ -2966,57 +2975,58 @@ private def capLambdaDifferential : capLambdaCurve.Differential := prepareCapLam
 private theorem capLambdaDifferential_original : capLambdaDifferential = prepareCapLambdaDifferential none := by rfl
 
 /-- Retain the actual normalized product of the same original continued physical cap field. -/
-private def firstCapNormalizedCurve : RationalCurve := capLambdaCurve.mul firstCapTransport.2.1.val
+private def firstCapNormalizedCurve : RationalCurve := capLambdaCurve.mul firstCapTransport.continued
 
 /-- The saved normalization product retains both original curve factors and their original order. -/
 private theorem firstCapNormalizedCurve_original :
-    firstCapNormalizedCurve = capLambdaCurve.mul firstCapTransport.2.1.val := by rfl
+    firstCapNormalizedCurve = capLambdaCurve.mul firstCapTransport.continued := by rfl
 
 /-- Multiplication by the exact scalar numerator preserves the original stored numerator derivative. -/
-private theorem firstCapNormalizedNumerator_original : firstCapTransport.2.2.numeratorDerivative =
+private theorem firstCapNormalizedNumerator_original : firstCapTransport.differential.numeratorDerivative =
     Derivative.derivative firstCapNormalizedCurve.numerator := by
-  have identity : Identity.ProductIdentity firstCapTransport.2.1.val.numerator
-      (DensePolynomial.constant 1) firstCapTransport.2.1.val.numerator := by
+  have identity : Identity.ProductIdentity firstCapTransport.continued.numerator
+      (DensePolynomial.constant 1) firstCapTransport.continued.numerator := by
     apply Identity.factorizationOfCandidateEvals
     intro point _
     exact ((Gaussian.Basic.one_mul _).symm.trans
-      (congrArg (fun value : Canonical => value * firstCapTransport.2.1.val.numerator.eval point)
+      (congrArg (fun value : Canonical => value * firstCapTransport.continued.numerator.eval point)
         (DensePolynomial.eval_constant 1 point).symm))
-  have product : firstCapNormalizedCurve.numerator = firstCapTransport.2.1.val.numerator.normalize :=
+  have product : firstCapNormalizedCurve.numerator = firstCapTransport.continued.numerator.normalize :=
     (show firstCapNormalizedCurve.numerator =
-      DensePolynomial.constant 1 * firstCapTransport.2.1.val.numerator from rfl).trans
+      DensePolynomial.constant 1 * firstCapTransport.continued.numerator from rfl).trans
         (Identity.normalized_product identity).symm
   have derivative := congrArg Derivative.derivative product
-  have normalized : Derivative.derivative firstCapTransport.2.1.val.numerator.normalize =
-      Derivative.derivative firstCapTransport.2.1.val.numerator :=
+  have normalized : Derivative.derivative firstCapTransport.continued.numerator.normalize =
+      Derivative.derivative firstCapTransport.continued.numerator :=
     Dense.Derivative.derivative_normalize _
-  exact firstCapTransport.2.2.numeratorDerivative_eq.trans (derivative.trans normalized).symm
+  exact firstCapTransport.differential.numeratorDerivative_eq.trans (derivative.trans normalized).symm
 
 /-- Adopt the old numerator jet and compute only the new product's denominator derivative once. -/
 private def firstCapNormalizedDifferential : firstCapNormalizedCurve.Differential :=
-  ⟨firstCapTransport.2.2.numeratorDerivative, firstCapNormalizedNumerator_original,
+  ⟨firstCapTransport.differential.numeratorDerivative, firstCapNormalizedNumerator_original,
     Derivative.derivative firstCapNormalizedCurve.denominator, rfl⟩
 
 /-- The retained product jet keeps its exact old numerator pointer and genuinely missing denominator factory. -/
 private theorem firstCapNormalizedDifferential_original : firstCapNormalizedDifferential =
-    (⟨firstCapTransport.2.2.numeratorDerivative, firstCapNormalizedNumerator_original,
+    (⟨firstCapTransport.differential.numeratorDerivative, firstCapNormalizedNumerator_original,
       Derivative.derivative firstCapNormalizedCurve.denominator, rfl⟩ :
         firstCapNormalizedCurve.Differential) := by rfl
 
 /-- The actual retained normalized cap product reads the same old density connection and physical first jet. -/
-private def FirstCapNormalizedJet (time : Rational) (numeric : CapPointValues firstCapTransport.1.2 time) : Prop :=
-  let actual := numeric.connection.covariantDerivative (firstCapTransport.1.2.1.val.chartTangent time)
-    ⟨(firstCapTransport.2.1.val.point time).re, (firstCapTransport.2.1.val.point time).im⟩
-    ⟨(firstCapTransport.2.2.tangent time).re, (firstCapTransport.2.2.tangent time).im⟩
-  (⟨capLengthScale.eval (Point.environment (firstCapTransport.1.2.1.val.chartPoint time)) * actual.x,
-    capLengthScale.eval (Point.environment (firstCapTransport.1.2.1.val.chartPoint time)) * actual.y⟩ : Canonical) =
+private def FirstCapNormalizedJet (time : Rational) (numeric : CapPointValues firstCapTransport.chord time) : Prop :=
+  let actual := numeric.connection.covariantDerivative (firstCapTransport.chord.1.val.chartTangent time)
+    ⟨(firstCapTransport.continued.point time).re, (firstCapTransport.continued.point time).im⟩
+    ⟨(firstCapTransport.differential.tangent time).re, (firstCapTransport.differential.tangent time).im⟩
+  (⟨capLengthScale.eval (Point.environment (firstCapTransport.chord.1.val.chartPoint time)) * actual.x,
+    capLengthScale.eval (Point.environment (firstCapTransport.chord.1.val.chartPoint time)) * actual.y⟩ : Canonical) =
       firstCapNormalizedDifferential.tangent time +
         (⟨0, 1 / (1 - time + time * time)⟩ : Canonical) * firstCapNormalizedCurve.point time
 
 /-- The actual saved scalar and continued-field caches instantiate the same-source normalization identity. -/
-private theorem firstCapNormalizedJet (time : Rational) (numeric : CapPointValues firstCapTransport.1.2 time) :
+private theorem firstCapNormalizedJet (time : Rational) (numeric : CapPointValues firstCapTransport.chord time) :
     FirstCapNormalizedJet time numeric :=
-  cap_chord_normalized_jet 0 firstCapTransport.1.2 capLambdaDifferential firstCapTransport.2.1.val firstCapTransport.2.2
+  cap_chord_normalized_jet 0 firstCapTransport.chord capLambdaDifferential
+    firstCapTransport.continued firstCapTransport.differential
     firstCapNormalizedCurve firstCapNormalizedDifferential firstCapNormalizedCurve_original time
       (capContinuation_defined 0 firstCapTransport time) numeric
 
@@ -3123,13 +3133,13 @@ private theorem cap_chord_physical_failure (quarter : Quadrant) (step : CapStep 
 /-- The same actual continuing initial value certifies both normalized coefficient tables as nonzero. -/
 private theorem firstCapNormalizedPolynomialsNonzero :
     firstCapNormalizedCurve.numerator.isZero = false ∧ firstCapNormalizedCurve.denominator.isZero = false := by
-  have initial : firstCapTransport.2.1.val.point 0 = (⟨0, 1⟩ : Canonical) :=
-    (capContinuation_meeting 0 firstCapTransport).trans (capStep_arc_terminal 0 firstCapTransport.1.1)
-  have initialNonzero : firstCapTransport.2.1.val.point 0 ≠ 0 := by
+  have initial : firstCapTransport.continued.point 0 = (⟨0, 1⟩ : Canonical) :=
+    (capContinuation_meeting 0 firstCapTransport).trans (capStep_arc_terminal 0 firstCapTransport.arc)
+  have initialNonzero : firstCapTransport.continued.point 0 ≠ 0 := by
     intro zero
     have nonzero : (⟨0, 1⟩ : Canonical) ≠ 0 := by decide
     exact nonzero (initial.symm.trans zero)
-  exact cap_normalized_polynomials_nonzero firstCapTransport.2.1.val firstCapNormalizedCurve
+  exact cap_normalized_polynomials_nonzero firstCapTransport.continued firstCapNormalizedCurve
     firstCapNormalizedCurve_original (capContinuation_defined 0 firstCapTransport 0) initialNonzero
 
 /-- Retain one actual normalized rational-equation failure with the original continuing cap initial value.
@@ -3163,13 +3173,14 @@ private theorem firstCapPhysicalCounterexample_saved (a b : Rational) (less : a 
 /-- The actual saved normalized failure reads a nonzero original physical residual at that same saved time. -/
 private theorem firstCapPhysicalCounterexample_residual (a b : Rational)
     (failure : CapRationalCounterexample firstCapNormalizedDifferential a b)
-    (numeric : CapPointValues firstCapTransport.1.2 failure.1.val) :
-    numeric.connection.covariantDerivative (firstCapTransport.1.2.1.val.chartTangent failure.1.val)
-      ⟨(firstCapTransport.2.1.val.point failure.1.val).re, (firstCapTransport.2.1.val.point failure.1.val).im⟩
-      ⟨(firstCapTransport.2.2.tangent failure.1.val).re, (firstCapTransport.2.2.tangent failure.1.val).im⟩ ≠
+    (numeric : CapPointValues firstCapTransport.chord failure.1.val) :
+    numeric.connection.covariantDerivative (firstCapTransport.chord.1.val.chartTangent failure.1.val)
+      ⟨(firstCapTransport.continued.point failure.1.val).re, (firstCapTransport.continued.point failure.1.val).im⟩
+      ⟨(firstCapTransport.differential.tangent failure.1.val).re,
+        (firstCapTransport.differential.tangent failure.1.val).im⟩ ≠
         (⟨0, 0⟩ : Point Rational) :=
-  cap_chord_physical_failure 0 firstCapTransport.1.2 capLambdaDifferential firstCapTransport.2.1.val
-    firstCapTransport.2.2 firstCapNormalizedCurve firstCapNormalizedDifferential
+  cap_chord_physical_failure 0 firstCapTransport.chord capLambdaDifferential firstCapTransport.continued
+    firstCapTransport.differential firstCapNormalizedCurve firstCapNormalizedDifferential
       firstCapNormalizedCurve_original a b failure numeric
 
 end Boundary

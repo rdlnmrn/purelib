@@ -75,10 +75,6 @@ theorem difference_increment_le
   let value := fun parameter => left.value.eval (Affine.line origin direction parameter) -
     sign * right.value.eval (Affine.line origin direction parameter)
   let remainder := 4 * (left.remainderBound + right.remainderBound) * Gaussian.Norm.Basic.normSq direction ^ 2
-  have remainderNonnegative : 0 ≤ remainder := Arithmetic.mul_nonneg_direct
-    (Arithmetic.mul_nonneg_direct (by decide)
-      (add_nonneg left.remainderBound_nonnegative right.remainderBound_nonnegative))
-    (Arithmetic.sq_nonneg_direct _)
   have localBound {x y : Fraction.Rational} (xInside : interval.Contains x) (yInside : interval.Contains y) :
       Gaussian.Norm.Basic.normSq (value x - value y) ≤ (2 * bound * Gaussian.Norm.Basic.normSq
         direction) * (x - y) ^ 2 + remainder * (x - y) ^ 4 := by
@@ -118,7 +114,7 @@ theorem difference_increment_le
         Arithmetic.mul_le_mul_of_nonneg_left_direct (add_le_add taylor linear) (by decide)
       _ = _ := by rw [distance]; dsimp only [remainder]; ring1
   have estimate := Gaussian.Segment.Increment.remove_quartic value interval
-    (2 * bound * Gaussian.Norm.Basic.normSq direction) remainder remainderNonnegative localBound firstInside
+    (2 * bound * Gaussian.Norm.Basic.normSq direction) remainder localBound firstInside
       lastInside
   have identity : (left.value.eval (Affine.line origin direction first) -
         left.value.eval (Affine.line origin direction last)) -

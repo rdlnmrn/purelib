@@ -1,8 +1,7 @@
 module
 
-public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Boundary.Coherent
+public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Boundary
 public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Clearance
-public import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.LinearAlgebra.Matrix.Hermitian.Coercivity.Determinant
 import Purelib.LinearAlgebra.Matrix.Determinant.Schur
 import Purelib.Data.Gaussian.Power
@@ -35,9 +34,9 @@ open Purelib.Polynomial.Clearance.Box.Boundary.Basic (BoundaryClearance)
 
 The Hermitian cross term vanishes, so imaginary displacement adds a
 nonnegative squared norm to the original real-shift action. -/
-theorem BoundaryPreparation.vertical_action {n : Nat} {piece : RawPiece n}
+theorem BoundaryWitness.vertical_action {n : Nat} {piece : RawPiece n}
     {hermitian : CoefficientHermitian piece} {cell : ParameterCell piece} {boundary : Rational}
-    (prepared : BoundaryPreparation piece hermitian cell boundary)
+    (prepared : BoundaryWitness piece hermitian cell boundary)
     (clear : EndpointClear prepared.anchor.diagonalization)
     (paid : 4 * ((n : Rational) * prepared.variation) ≤ clear.inverse.actionGap)
     (value : Rational) (inside : cell.lower ≤ value ∧ value ≤ cell.upper)
@@ -69,9 +68,9 @@ theorem BoundaryPreparation.vertical_action {n : Nat} {piece : RawPiece n}
   exact (prepared.uniform_action clear paid value inside vector).trans enlarged
 
 /-- Every point on a paid vertical spectral line has the same determinant margin. -/
-theorem BoundaryPreparation.vertical_determinant_lower {n : Nat} {piece : RawPiece n}
+theorem BoundaryWitness.vertical_determinant_lower {n : Nat} {piece : RawPiece n}
     {hermitian : CoefficientHermitian piece} {cell : ParameterCell piece} {boundary : Rational}
-    (prepared : BoundaryPreparation piece hermitian cell boundary)
+    (prepared : BoundaryWitness piece hermitian cell boundary)
     (clear : EndpointClear prepared.anchor.diagonalization)
     (paid : 4 * ((n : Rational) * prepared.variation) ≤ clear.inverse.actionGap)
     (value : Rational) (inside : cell.lower ≤ value ∧ value ≤ cell.upper) (height : Rational) :
@@ -130,10 +129,10 @@ height. The horizontal sides use the Hermitian resolvent estimate. -/
 @[expose] def rectangleClearance {n : Nat} {piece : RawPiece n}
     {hermitian : CoefficientHermitian piece} {cell : ParameterCell piece}
     {left right : Rational} (ordered : left ≤ right) (height : Rational) (positive : 0 < height)
-    (leftPrepared : BoundaryPreparation piece hermitian cell left)
+    (leftPrepared : BoundaryWitness piece hermitian cell left)
     (leftClear : EndpointClear leftPrepared.anchor.diagonalization)
     (leftPaid : 4 * ((n : Rational) * leftPrepared.variation) ≤ leftClear.inverse.actionGap)
-    (rightPrepared : BoundaryPreparation piece hermitian cell right)
+    (rightPrepared : BoundaryWitness piece hermitian cell right)
     (rightClear : EndpointClear rightPrepared.anchor.diagonalization)
     (rightPaid : 4 * ((n : Rational) * rightPrepared.variation) ≤ rightClear.inverse.actionGap)
     (value : Rational) (inside : cell.lower ≤ value ∧ value ≤ cell.upper) :

@@ -2,6 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar.Period.Seams.Cutoffs
 public import Purelib.Data.Fin.Check
+import Purelib.Data.Vector.Dependent.Parallel
 
 /-! # The original signed seam checks and cutoffs on the prepared atlas -/
 
@@ -28,13 +29,13 @@ public abbrev SeamAttempts (saved : AtlasPeriodPreparation mesh depth changes)
   DependentVector fun edge : Fin mesh.owner.internalEdges.length =>
     FacePeriodPreparation.SeamOutcome saved.face ready edge (changes edge) (inverses edge)
 
-/-- Prepare every original seam using the selected original metric comparisons and one boundary admission per face. -/
+/-- Prepare every original seam in parallel using the selected metric comparisons and precomputed face admissions. -/
 @[noinline] public def prepareSeamAttempts (saved : AtlasPeriodPreparation mesh depth changes)
     (ready : ∀ face, saved.face.ReadyAt face) (compatible : ∀ edge, saved.CompatibleAt edge)
     (inverses : ∀ edge : Fin mesh.owner.internalEdges.length, mesh.SeamChange edge true) :
     SeamAttempts saved ready inverses :=
-  let admissions := Thunk.mk fun _ => saved.face.boundaryAdmissions ready
-  DependentVector.ofFn fun edge =>
+  let admissions := Thunk.pure (saved.face.boundaryAdmissions ready)
+  DependentVector.ofFnParallelWith 8 fun edge =>
     FacePeriodPreparation.prepareSeamBounds admissions edge (changes edge) (inverses edge)
       (saved.seams.get edge).1 (saved.seamIdentities edge (compatible edge))
 

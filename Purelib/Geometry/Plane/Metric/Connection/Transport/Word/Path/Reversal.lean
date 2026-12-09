@@ -1,4 +1,5 @@
 module
+import Purelib.Data.Rat.Interval.Partition.Chain
 
 public import Purelib.Geometry.Plane.Metric.Connection.Transport.Word.Path
 public import Purelib.Integration.Partition.Interval.Reflection

@@ -311,29 +311,37 @@ def direct {budget : Nat} (parameter :
                 (rootPolynomial parameter) box = 4 :=
                 winding.property.symm.trans windingFour
               let restored : DirectBoxOwner parameter box :=
-                DirectBoxOwner.mk
-                  (directOwnerOfBox parameter parameterNonzero box
-                    proper
-                    leftNonzero rightNonzero bottomNonzero topNonzero canonicalFour)
-                  rfl
-                  (directOwnerOfBox_initial_box parameter
-                    parameterNonzero box proper
-                    leftNonzero rightNonzero bottomNonzero topNonzero canonicalFour)
-                  (directOwnerOfBox_ambient parameter parameterNonzero
-                    box proper
-                    leftNonzero rightNonzero bottomNonzero topNonzero canonicalFour)
-                  (directOwnerOfBox_ambientClearanceDominance
-                    parameter parameterNonzero box proper
-                    leftNonzero rightNonzero bottomNonzero topNonzero canonicalFour)
-                  leftNonzero rightNonzero bottomNonzero topNonzero
-                  (directOwnerOfBox_initial_clearance_bound parameter
-                    parameterNonzero box proper
-                    leftNonzero rightNonzero bottomNonzero topNonzero canonicalFour)
-                  rfl
+                { owner :=
+                    directOwnerOfBox parameter parameterNonzero box proper
+                      leftNonzero rightNonzero bottomNonzero topNonzero canonicalFour
+                  ownerLaws :=
+                    { deferred := rfl
+                      initialBox :=
+                        directOwnerOfBox_initial_box parameter
+                          parameterNonzero box proper
+                          leftNonzero rightNonzero bottomNonzero topNonzero canonicalFour
+                      ambientBox :=
+                        directOwnerOfBox_ambient parameter parameterNonzero
+                          box proper
+                          leftNonzero rightNonzero bottomNonzero topNonzero canonicalFour
+                      dominance :=
+                        directOwnerOfBox_ambientClearanceDominance
+                          parameter parameterNonzero box proper
+                          leftNonzero rightNonzero bottomNonzero topNonzero canonicalFour }
+                  clearanceLaws :=
+                    { leftNonzero := leftNonzero
+                      rightNonzero := rightNonzero
+                      bottomNonzero := bottomNonzero
+                      topNonzero := topNonzero
+                      initialClearanceBound :=
+                        directOwnerOfBox_initial_clearance_bound parameter
+                          parameterNonzero box proper
+                          leftNonzero rightNonzero bottomNonzero topNonzero canonicalFour
+                      ambientLeftClearanceBound := rfl } }
               exact .done ⟨some restored, by
                 unfold directOwnerOnBox?
                 rw [dite_eq_left leftNonzero, dite_eq_left rightNonzero, dite_eq_left bottomNonzero,
-                  dite_eq_left topNonzero, dite_eq_left
+                    dite_eq_left topNonzero, dite_eq_left
                   canonicalFour]⟩
             else
               have canonicalMiss : ¬ Winding.Box.Basic.quadrupledBoxWinding
@@ -343,13 +351,13 @@ def direct {budget : Nat} (parameter :
               exact .done ⟨none, by
                 unfold directOwnerOnBox?
                 rw [dite_eq_left leftNonzero, dite_eq_left rightNonzero, dite_eq_left bottomNonzero,
-                  dite_eq_left topNonzero, dite_eq_right
+                    dite_eq_left topNonzero, dite_eq_right
                   canonicalMiss]⟩
         else
           exact .done ⟨none, by
             unfold directOwnerOnBox?
             rw [dite_eq_left leftNonzero, dite_eq_left rightNonzero, dite_eq_left bottomNonzero,
-              dite_eq_right topNonzero]⟩
+                dite_eq_right topNonzero]⟩
       else
         exact .done ⟨none, by
           unfold directOwnerOnBox?
@@ -399,27 +407,26 @@ def candidate {budget : Nat} {parameter :
       | some moved =>
           let reset : MovingRecenter parameter source :=
             { owner := (DirectBoxOwner.owner moved)
-              deferred := (DirectBoxOwner.deferred moved)
               ownerBox := replacement
-              ownerInitialBox := (DirectBoxOwner.initialBox moved)
-              ownerAmbientBox := (DirectBoxOwner.ambientBox moved)
-              ownerDominance := (DirectBoxOwner.dominance moved)
               bridgeOwner := bridgeOwner
-              bridgeRefinesSource := by
-                rw [bridgeBox]
-                exact childRefines
-              bridgeStrictOwner := by
-                rw [bridgeBox, (DirectBoxOwner.initialBox moved)]
-                exact childStrict
-              ownerLeftNonzero := (DirectBoxOwner.leftNonzero moved)
-              ownerRightNonzero := (DirectBoxOwner.rightNonzero moved)
-              ownerBottomNonzero := (DirectBoxOwner.bottomNonzero
-                moved)
-              ownerTopNonzero := (DirectBoxOwner.topNonzero moved)
-              ownerDirectClearanceBound :=
-                (DirectBoxOwner.initialClearanceBound moved)
-              ownerAmbientLeftClearanceBound :=
-                (DirectBoxOwner.ambientLeftClearanceBound moved) }
+              ownerLaws :=
+                { deferred := (DirectBoxOwner.deferred moved)
+                  ownerInitialBox := (DirectBoxOwner.initialBox moved)
+                  ownerAmbientBox := (DirectBoxOwner.ambientBox moved)
+                  ownerDominance := (DirectBoxOwner.dominance moved)
+                  bridgeRefinesSource := by
+                    rw [bridgeBox]
+                    exact childRefines
+                  bridgeStrictOwner := by
+                    rw [bridgeBox, (DirectBoxOwner.initialBox moved)]
+                    exact childStrict }
+              clearanceLaws :=
+                { ownerLeftNonzero := (DirectBoxOwner.leftNonzero moved)
+                  ownerRightNonzero := (DirectBoxOwner.rightNonzero moved)
+                  ownerBottomNonzero := (DirectBoxOwner.bottomNonzero moved)
+                  ownerTopNonzero := (DirectBoxOwner.topNonzero moved)
+                  ownerDirectClearanceBound := (DirectBoxOwner.initialClearanceBound moved)
+                  ownerAmbientLeftClearanceBound := (DirectBoxOwner.ambientLeftClearanceBound moved) } }
           refine ⟨some reset, ?_⟩
           unfold movingCandidate?
           unfold movingCandidateData?
@@ -497,7 +504,7 @@ def moving {parameter : Gaussian} (source :
                   unfold movingRecenter?
                   dsimp only
                   rw [dite_eq_left xNonzero, dite_eq_left yNonzero, dite_eq_right lowerLeftMiss,
-                    dite_eq_left upperLeftWinding]
+                      dite_eq_left upperLeftWinding]
                   exact restored.property⟩
             else
               have upperLeftMiss : ¬ Winding.Box.Basic.quadrupledBoxWinding
@@ -527,7 +534,7 @@ def moving {parameter : Gaussian} (source :
                       unfold movingRecenter?
                       dsimp only
                       rw [dite_eq_left xNonzero, dite_eq_left yNonzero, dite_eq_right lowerLeftMiss,
-                        dite_eq_right upperLeftMiss, dite_eq_left
+                          dite_eq_right upperLeftMiss, dite_eq_left
                         lowerRightWinding]
                       exact restored.property⟩
                 else
@@ -560,8 +567,8 @@ def moving {parameter : Gaussian} (source :
                         ⟨restored.val, by
                           unfold movingRecenter?
                           dsimp only
-                          rw [dite_eq_left xNonzero, dite_eq_left yNonzero, dite_eq_right lowerLeftMiss,
-                            dite_eq_right upperLeftMiss, dite_eq_right
+                          rw [dite_eq_left xNonzero, dite_eq_left yNonzero,
+                              dite_eq_right lowerLeftMiss, dite_eq_right upperLeftMiss, dite_eq_right
                             lowerRightMiss, dite_eq_left upperRightWinding]
                           exact restored.property⟩
                     else
@@ -574,7 +581,7 @@ def moving {parameter : Gaussian} (source :
                         unfold movingRecenter?
                         dsimp only
                         rw [dite_eq_left xNonzero, dite_eq_left yNonzero, dite_eq_right lowerLeftMiss,
-                          dite_eq_right upperLeftMiss, dite_eq_right
+                            dite_eq_right upperLeftMiss, dite_eq_right
                           lowerRightMiss, dite_eq_right upperRightMiss]⟩
     else
       exact .done ⟨none, by unfold movingRecenter?; dsimp only; rw

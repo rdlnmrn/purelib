@@ -25,6 +25,33 @@ open Purelib.LinearAlgebra.Coordinates2 (Matrix)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
 set_option genInjectivity false in
+/-- The specification equalities retained by `Expressions`. -/
+structure ExpressionsLaws {metric : Field} {partials : Field.Expressions metric}
+    (connection : Connection.Expressions metric partials)
+    (formsCache : Thunk (Data.Vector (Matrix (RationalFunction 2)) 2))
+    (derivativesCache : Thunk (Data.Vector (Data.Vector (Matrix (RationalFunction 2)) 2) 2))
+    (matrixCache : Thunk (Matrix (RationalFunction 2)))
+    (gaussianCache : Thunk (RationalFunction 2)) : Prop where
+  /-- The forms consume the actual retained connection coefficients. -/
+  formsCache_eq : ∀ direction, formsCache.get.get direction = Connection.formMatrix
+    (connection.coefficients.get 0).matrixExpressions (connection.coefficients.get 1).matrixExpressions direction
+  /-- Each derivative consumes the actual original connection derivative bank. -/
+  derivativesCache_eq : ∀ direction formIndex,
+    (derivativesCache.get.get direction).get formIndex = Connection.formMatrix
+      ((connection.derivatives.get direction).get 0).matrixExpressions
+      ((connection.derivatives.get direction).get 1).matrixExpressions formIndex
+  /-- Curvature consumes those same derivative and connection form caches. -/
+  matrixCache_eq : matrixCache.get = Matrix.add
+    (Matrix.sub ((derivativesCache.get.get 0).get 1) ((derivativesCache.get.get 1).get 0))
+    (Matrix.sub (Matrix.mul (formsCache.get.get 0) (formsCache.get.get 1))
+      (Matrix.mul (formsCache.get.get 1) (formsCache.get.get 0)))
+  /-- Its sectional quotient uses the original metric, curvature cache and retained determinant expression. -/
+  gaussianCache_eq : gaussianCache.get = RationalFunction.div
+    (RationalFunction.add (RationalFunction.mul metric.xx matrixCache.get.b)
+      (RationalFunction.mul metric.xy matrixCache.get.d))
+    connection.determinant
+
+set_option genInjectivity false in
 /-- The original rational curvature and Gaussian expressions, indexed by the actual connection expression bank.
 
 Every stored form uses its original ordered connection coefficients. Both
@@ -35,30 +62,14 @@ structure Expressions {metric : Field} {partials : Field.Expressions metric}
     (connection : Connection.Expressions metric partials) where
   /-- The two retained original rational connection forms, computed on demand. -/
   formsCache : Thunk (Data.Vector (Matrix (RationalFunction 2)) 2)
-  /-- The forms consume the actual retained connection coefficients. -/
-  formsCache_eq : ∀ direction, formsCache.get.get direction = Connection.formMatrix
-    (connection.coefficients.get 0).matrixExpressions (connection.coefficients.get 1).matrixExpressions direction
   /-- The retained coordinate derivatives of both original forms, computed on demand. -/
   derivativesCache : Thunk (Data.Vector (Data.Vector (Matrix (RationalFunction 2)) 2) 2)
-  /-- Each derivative consumes the actual original connection derivative bank. -/
-  derivativesCache_eq : ∀ direction formIndex,
-    (derivativesCache.get.get direction).get formIndex = Connection.formMatrix
-      ((connection.derivatives.get direction).get 0).matrixExpressions
-      ((connection.derivatives.get direction).get 1).matrixExpressions formIndex
   /-- The retained original rational mixed-coordinate curvature matrix. -/
   matrixCache : Thunk (Matrix (RationalFunction 2))
-  /-- Curvature consumes those same derivative and connection form caches. -/
-  matrixCache_eq : matrixCache.get = Matrix.add
-    (Matrix.sub ((derivativesCache.get.get 0).get 1) ((derivativesCache.get.get 1).get 0))
-    (Matrix.sub (Matrix.mul (formsCache.get.get 0) (formsCache.get.get 1))
-      (Matrix.mul (formsCache.get.get 1) (formsCache.get.get 0)))
   /-- The retained original rational Gaussian curvature expression. -/
   gaussianCache : Thunk (RationalFunction 2)
-  /-- Its sectional quotient uses the original metric, curvature cache and retained determinant expression. -/
-  gaussianCache_eq : gaussianCache.get = RationalFunction.div
-    (RationalFunction.add (RationalFunction.mul metric.xx matrixCache.get.b)
-      (RationalFunction.mul metric.xy matrixCache.get.d))
-    connection.determinant
+  /-- The retained specification equalities for the curvature expression caches. -/
+  laws : ExpressionsLaws connection formsCache derivativesCache matrixCache gaussianCache
 
 constructive_injectivity Expressions
 
@@ -66,6 +77,35 @@ namespace Expressions
 
 variable {metric : Field} {partials : Field.Expressions metric}
 variable {connection : Connection.Expressions metric partials}
+
+/-- The forms consume the actual retained connection coefficients. -/
+theorem formsCache_eq (expressions : Expressions connection) (direction : Fin 2) :
+    expressions.formsCache.get.get direction = Connection.formMatrix
+      (connection.coefficients.get 0).matrixExpressions (connection.coefficients.get 1).matrixExpressions direction :=
+  expressions.laws.formsCache_eq direction
+
+/-- Each derivative consumes the actual original connection derivative bank. -/
+theorem derivativesCache_eq (expressions : Expressions connection) (direction formIndex : Fin 2) :
+    (expressions.derivativesCache.get.get direction).get formIndex = Connection.formMatrix
+      ((connection.derivatives.get direction).get 0).matrixExpressions
+      ((connection.derivatives.get direction).get 1).matrixExpressions formIndex :=
+  expressions.laws.derivativesCache_eq direction formIndex
+
+/-- Curvature consumes those same derivative and connection form caches. -/
+theorem matrixCache_eq (expressions : Expressions connection) :
+    expressions.matrixCache.get = Matrix.add
+      (Matrix.sub ((expressions.derivativesCache.get.get 0).get 1) ((expressions.derivativesCache.get.get 1).get 0))
+      (Matrix.sub (Matrix.mul (expressions.formsCache.get.get 0) (expressions.formsCache.get.get 1))
+        (Matrix.mul (expressions.formsCache.get.get 1) (expressions.formsCache.get.get 0))) :=
+  expressions.laws.matrixCache_eq
+
+/-- Its sectional quotient uses the original metric, curvature cache and retained determinant expression. -/
+theorem gaussianCache_eq (expressions : Expressions connection) :
+    expressions.gaussianCache.get = RationalFunction.div
+      (RationalFunction.add (RationalFunction.mul metric.xx expressions.matrixCache.get.b)
+        (RationalFunction.mul metric.xy expressions.matrixCache.get.d))
+      connection.determinant :=
+  expressions.laws.gaussianCache_eq
 
 /-- The original rational connection forms, computed on first demand and then retained. -/
 @[expose] def forms (expressions : Expressions connection) : Data.Vector (Matrix (RationalFunction 2)) 2 :=
@@ -127,12 +167,12 @@ theorem gaussian_eq (expressions : Expressions connection) : expressions.gaussia
   let gaussian := Thunk.mk fun _ => RationalFunction.div
     (RationalFunction.add (RationalFunction.mul metric.xx matrix.get.b)
       (RationalFunction.mul metric.xy matrix.get.d)) connection.determinant
-  ⟨forms, fun direction => vectorOfFn_apply _ direction,
-    derivatives, fun direction formIndex => by
+  ⟨forms, derivatives, matrix, gaussian,
+    ⟨fun direction => vectorOfFn_apply _ direction, fun direction formIndex => by
       change ((vectorOfFn row).get direction).get formIndex = _
       rewrite [vectorOfFn_apply row]
       exact vectorOfFn_apply _ formIndex,
-    matrix, rfl, gaussian, rfl⟩
+    rfl, rfl⟩⟩
 
 private theorem form_defined (first second : Field) (point : Point Rational)
     (firstDefined : first.Defined point) (secondDefined : second.Defined point) (direction : Fin 2) :

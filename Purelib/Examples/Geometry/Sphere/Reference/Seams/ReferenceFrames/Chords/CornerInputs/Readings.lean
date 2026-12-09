@@ -38,7 +38,6 @@ import Purelib.RationalFunctions.Curve.Canonical.Line.Segment
 import Purelib.Algebra.Quadratic.Pair.Basic
 import Purelib.Geometry.Rational.Polygon.Turning.Realization.Source.Observation
 import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement.Source
-import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint.Observation
 import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
 import Purelib.RationalFunctions.Curve.Turning.Restriction
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
@@ -83,6 +82,7 @@ import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.RationalFunctions.Ascending.Rational.Evaluation
 
+public import Purelib.Examples.Geometry.Sphere.Ordinary.Balance
 public import Purelib.Examples.Geometry.Sphere.Reference.Seams.ReferenceFrames.Chords.CornerInputs
 
 /-!
@@ -2337,8 +2337,8 @@ private theorem last_cell_coefficient (corner : Corner Octahedron.owner)
 private theorem observation_curve {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length) :
-    actual.observation.curves row = (OriginalSources.segment original actual.sources row).curve :=
-  (actual.observation.curves_eq row).trans
+    actual.observation.chords.curves row = (OriginalSources.segment original actual.sources row).curve :=
+  (actual.observation.chords.curves_eq row).trans
     (OriginalSources.segment_curve original actual.sources row).symm
 
 /-- A cast of a supplied cell preparation changes only its exact original curve index. -/
@@ -2352,12 +2352,12 @@ private theorem cell_cast_coefficient {curve other : RationalCurve}
 private theorem observation_cell_inside {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length)
-    (cell : Fin (actual.observation.partitions.get row).count) (time : Rational)
+    (cell : Fin (actual.observation.chords.partitions.get row).count) (time : Rational)
     (inside : 0 ≤ time ∧ time ≤ 1) :
-    let interval := Line.Radial.cellAt (actual.observation.partitions.get row) cell
+    let interval := Line.Radial.cellAt (actual.observation.chords.partitions.get row) cell
     0 ≤ interval.lower + (interval.upper - interval.lower) * time ∧
       interval.lower + (interval.upper - interval.lower) * time ≤ 1 := by
-  let partition := actual.observation.partitions.get row
+  let partition := actual.observation.chords.partitions.get row
   let interval := Line.Radial.cellAt partition cell
   have bounds := partition.interval_bounds (Line.Radial.cellAt_mem partition cell)
   have first : 0 ≤ interval.lower ∧ interval.lower ≤ 1 := ⟨bounds.1, interval.ordered.le.trans bounds.2⟩
@@ -2378,26 +2378,26 @@ piece matrix. The complementary phase half is a separate operand.
 private theorem negative_cell_coefficient {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length)
-    (cell : Fin (actual.observation.partitions.get row).count)
+    (cell : Fin (actual.observation.chords.partitions.get row).count)
     (position : (entries[row.val]'row.isLt).position.val = 2)
     (cached : Weights.OriginalRow original actual.sources row) (time : Rational)
     (inside : 0 ≤ time ∧ time ≤ 1) :
     let corner := entries[row.val]'row.isLt
-    let interval := Line.Radial.cellAt (actual.observation.partitions.get row) cell
+    let interval := Line.Radial.cellAt (actual.observation.chords.partitions.get row) cell
     let parameter :=  interval.upper + (interval.lower - interval.upper) * time
     actual.coefficient ⟨row, cell⟩ time =
-      (UnitSources.expression corner).eval ⟨map corner 0 (Parameter.value cached.2.1.val parameter), 0⟩ *
-        (⟨tangent corner 0 (Parameter.value cached.2.1.val parameter) *
-          (Parameter.derivative cached.2.1.val parameter * (interval.lower - interval.upper)), 0⟩ : Canonical) := by
-  let interval := Line.Radial.cellAt (actual.observation.partitions.get row) cell
+      (UnitSources.expression corner).eval ⟨map corner 0 (Parameter.value cached.matrix parameter), 0⟩ *
+        (⟨tangent corner 0 (Parameter.value cached.matrix parameter) *
+          (Parameter.derivative cached.matrix parameter * (interval.lower - interval.upper)), 0⟩ : Canonical) := by
+  let interval := Line.Radial.cellAt (actual.observation.chords.partitions.get row) cell
   have reversedInside : 0 ≤ 1 - time ∧ 1 - time ≤ 1 :=
     ⟨Arithmetic.sub_nonneg_direct inside.2, (Arithmetic.sub_le_sub_left_direct inside.1 1).trans_eq (by ring1)⟩
   have positive := last_cell_coefficient (entries[row.val]'row.isLt) position
     (Realization.segment original row).2 (OriginalSources.segment original actual.sources row)
-    cached.1 cached.2.1.val cached.2.1.property
-    (((actual.observation.physical.get row).get cell).cast (observation_curve actual row))
+    cached.prepared cached.matrix cached.matrix_eq
+    (((actual.observation.programRows.physical.get row).get cell).cast (observation_curve actual row))
     (1 - time) (observation_cell_inside actual row cell (1 - time) reversedInside)
-  have same := cell_cast_coefficient ((actual.observation.physical.get row).get cell)
+  have same := cell_cast_coefficient ((actual.observation.programRows.physical.get row).get cell)
     (observation_curve actual row) (1 - time)
   have reversed := OriginalSources.Observation.Reversed.coefficient_reverse actual.backwards row cell time
   have forward := OriginalSources.Observation.coefficient_apply actual.observation row cell (1 - time)
@@ -2406,9 +2406,9 @@ private theorem negative_cell_coefficient {base : Direction 1} {entries : List (
   have forwardPhysical := forward.trans (same.symm.trans positive)
   have parameterTransport := congrArg (fun parameter : Rational =>
     (UnitSources.expression (entries[row.val]'row.isLt)).eval
-      ⟨map (entries[row.val]'row.isLt) 0 (Parameter.value cached.2.1.val parameter), 0⟩ *
-      (⟨tangent (entries[row.val]'row.isLt) 0 (Parameter.value cached.2.1.val parameter) *
-        (Parameter.derivative cached.2.1.val parameter * (interval.upper - interval.lower)), 0⟩ : Canonical)) value
+      ⟨map (entries[row.val]'row.isLt) 0 (Parameter.value cached.matrix parameter), 0⟩ *
+      (⟨tangent (entries[row.val]'row.isLt) 0 (Parameter.value cached.matrix parameter) *
+        (Parameter.derivative cached.matrix parameter * (interval.upper - interval.lower)), 0⟩ : Canonical)) value
   have sign (coefficient : Canonical) (speed derivative lower upper : Rational) :
       -(coefficient * (⟨speed * (derivative * (upper - lower)), 0⟩ : Canonical)) =
         coefficient * ⟨speed * (derivative * (lower - upper)), 0⟩ := by
@@ -2417,11 +2417,11 @@ private theorem negative_cell_coefficient {base : Direction 1} {entries : List (
     (forwardPhysical.trans parameterTransport)
   have signed := sign
     ((UnitSources.expression (entries[row.val]'row.isLt)).eval
-      ⟨map (entries[row.val]'row.isLt) 0 (Parameter.value cached.2.1.val
+      ⟨map (entries[row.val]'row.isLt) 0 (Parameter.value cached.matrix
         (interval.upper + (interval.lower - interval.upper) * time)), 0⟩)
-    (tangent (entries[row.val]'row.isLt) 0 (Parameter.value cached.2.1.val
+    (tangent (entries[row.val]'row.isLt) 0 (Parameter.value cached.matrix
       (interval.upper + (interval.lower - interval.upper) * time)))
-    (Parameter.derivative cached.2.1.val (interval.upper + (interval.lower - interval.upper) * time))
+    (Parameter.derivative cached.matrix (interval.upper + (interval.lower - interval.upper) * time))
     interval.lower interval.upper
   exact reversed.trans (negated.trans signed)
 
@@ -2429,21 +2429,21 @@ private theorem negative_cell_coefficient {base : Direction 1} {entries : List (
 private def NegativeCellAdmission {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length)
-    (cell : Fin (actual.observation.partitions.get row).count)
+    (cell : Fin (actual.observation.chords.partitions.get row).count)
     (cached : Weights.OriginalRow original actual.sources row) : Prop :=
     (actual.program ⟨row, cell⟩).Admits (fun time =>
       let corner := entries[row.val]'row.isLt
-      let interval := Line.Radial.cellAt (actual.observation.partitions.get row) cell
+      let interval := Line.Radial.cellAt (actual.observation.chords.partitions.get row) cell
       let parameter :=  interval.upper + (interval.lower - interval.upper) * time
-      (UnitSources.expression corner).eval ⟨map corner 0 (Parameter.value cached.2.1.val parameter), 0⟩ *
-        (⟨tangent corner 0 (Parameter.value cached.2.1.val parameter) *
-          (Parameter.derivative cached.2.1.val parameter * (interval.lower - interval.upper)), 0⟩ : Canonical))
+      (UnitSources.expression corner).eval ⟨map corner 0 (Parameter.value cached.matrix parameter), 0⟩ *
+        (⟨tangent corner 0 (Parameter.value cached.matrix parameter) *
+          (Parameter.derivative cached.matrix parameter * (interval.lower - interval.upper)), 0⟩ : Canonical))
 
 /-- The original reversed cell programme admits that same physical native pullback without any new source cache. -/
 private theorem negative_cell_admitted {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length)
-    (cell : Fin (actual.observation.partitions.get row).count)
+    (cell : Fin (actual.observation.chords.partitions.get row).count)
     (position : (entries[row.val]'row.isLt).position.val = 2)
     (cached : Weights.OriginalRow original actual.sources row) :
     NegativeCellAdmission actual row cell cached :=
@@ -2647,18 +2647,18 @@ private theorem last_row_physical_ray (corner : Corner Octahedron.owner)
 private theorem negative_cell_domain {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length)
-    (cell : Fin (actual.observation.partitions.get row).count)
+    (cell : Fin (actual.observation.chords.partitions.get row).count)
     (cached : Weights.OriginalRow original actual.sources row) (time : Rational)
     (inside : 0 ≤ time ∧ time ≤ 1) :
     let corner := entries[row.val]'row.isLt
-    let interval := Line.Radial.cellAt (actual.observation.partitions.get row) cell
+    let interval := Line.Radial.cellAt (actual.observation.chords.partitions.get row) cell
     let parameter := interval.upper + (interval.lower - interval.upper) * time
-    0 < Parameter.denominator cached.2.1.val parameter ∧
-      0 ≤ Parameter.value cached.2.1.val parameter ∧ Parameter.value cached.2.1.val parameter ≤ 1 ∧
-      0 < Parameter.denominator (matrix corner 0) (Parameter.value cached.2.1.val parameter) ∧
-      0 ≤ map corner 0 (Parameter.value cached.2.1.val parameter) ∧
-      map corner 0 (Parameter.value cached.2.1.val parameter) ≤ 1 := by
-  let interval := Line.Radial.cellAt (actual.observation.partitions.get row) cell
+    0 < Parameter.denominator cached.matrix parameter ∧
+      0 ≤ Parameter.value cached.matrix parameter ∧ Parameter.value cached.matrix parameter ≤ 1 ∧
+      0 < Parameter.denominator (matrix corner 0) (Parameter.value cached.matrix parameter) ∧
+      0 ≤ map corner 0 (Parameter.value cached.matrix parameter) ∧
+      map corner 0 (Parameter.value cached.matrix parameter) ≤ 1 := by
+  let interval := Line.Radial.cellAt (actual.observation.chords.partitions.get row) cell
   have reversedInside : 0 ≤ 1 - time ∧ 1 - time ≤ 1 :=
     ⟨Arithmetic.sub_nonneg_direct inside.2,
       (Arithmetic.sub_le_sub_left_direct inside.1 1).trans_eq (by ring1)⟩
@@ -2668,15 +2668,15 @@ private theorem negative_cell_domain {base : Direction 1} {entries : List (Corne
   change 0 ≤ interval.lower + (interval.upper - interval.lower) * (1 - time) ∧
     interval.lower + (interval.upper - interval.lower) * (1 - time) ≤ 1 at within
   rewrite [parameter] at within
-  have rowPositive : 0 < Parameter.denominator cached.2.1.val
+  have rowPositive : 0 < Parameter.denominator cached.matrix
       (interval.upper + (interval.lower - interval.upper) * time) := by
-    rewrite [cached.2.1.property]
+    rewrite [cached.matrix_eq]
     exact Parameter.endpointWeights_positive _ _ _ (by decide)
       (Rows.terminalWeight_positive (Realization.segment original row).1 (entries[row.val]'row.isLt).position) within
-  have rowInside : 0 ≤ Parameter.value cached.2.1.val
+  have rowInside : 0 ≤ Parameter.value cached.matrix
       (interval.upper + (interval.lower - interval.upper) * time) ∧
-      Parameter.value cached.2.1.val (interval.upper + (interval.lower - interval.upper) * time) ≤ 1 := by
-    rewrite [cached.2.1.property]
+      Parameter.value cached.matrix (interval.upper + (interval.lower - interval.upper) * time) ≤ 1 := by
+    rewrite [cached.matrix_eq]
     exact Parameter.endpointWeights_inside _ _ _ (by decide)
       (Rows.terminalWeight_positive (Realization.segment original row).1 (entries[row.val]'row.isLt).position) within
   have piecePositive := Parameter.endpointWeights_positive _ _ _
@@ -2689,34 +2689,34 @@ private theorem negative_cell_domain {base : Direction 1} {entries : List (Corne
 private theorem negative_cell_endpoints {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length)
-    (cell : Fin (actual.observation.partitions.get row).count)
+    (cell : Fin (actual.observation.chords.partitions.get row).count)
     (cached : Weights.OriginalRow original actual.sources row) :
     let corner := entries[row.val]'row.isLt
-    let interval := Line.Radial.cellAt (actual.observation.partitions.get row) cell
-    map corner 0 (Parameter.value cached.2.1.val (interval.upper + (interval.lower - interval.upper) * 0)) =
-      map corner 0 (Parameter.value cached.2.1.val interval.upper) ∧
-    map corner 0 (Parameter.value cached.2.1.val (interval.upper + (interval.lower - interval.upper) * 1)) =
-      map corner 0 (Parameter.value cached.2.1.val interval.lower) := by
+    let interval := Line.Radial.cellAt (actual.observation.chords.partitions.get row) cell
+    map corner 0 (Parameter.value cached.matrix (interval.upper + (interval.lower - interval.upper) * 0)) =
+      map corner 0 (Parameter.value cached.matrix interval.upper) ∧
+    map corner 0 (Parameter.value cached.matrix (interval.upper + (interval.lower - interval.upper) * 1)) =
+      map corner 0 (Parameter.value cached.matrix interval.lower) := by
   constructor
-  · apply congrArg (fun parameter => map _ 0 (Parameter.value cached.2.1.val parameter))
+  · apply congrArg (fun parameter => map _ 0 (Parameter.value cached.matrix parameter))
     ring1
-  · apply congrArg (fun parameter => map _ 0 (Parameter.value cached.2.1.val parameter))
+  · apply congrArg (fun parameter => map _ 0 (Parameter.value cached.matrix parameter))
     ring1
 
 /-- The exact negative cell ray keeps its swapped preparation, based factor and both denominator clearings. -/
 private def NegativeCellRay {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length)
-    (cell : Fin (actual.observation.partitions.get row).count)
+    (cell : Fin (actual.observation.chords.partitions.get row).count)
     (cached : Weights.OriginalRow original actual.sources row) (time : Rational) : Prop :=
   let corner := entries[row.val]'row.isLt
-  let interval := Line.Radial.cellAt (actual.observation.partitions.get row) cell
+  let interval := Line.Radial.cellAt (actual.observation.chords.partitions.get row) cell
   let parameter := interval.upper + (interval.lower - interval.upper) * time
-  let scale := Parameter.denominator cached.2.1.val parameter *
-    Parameter.denominator (matrix corner 0) (Parameter.value cached.2.1.val parameter)
+  let scale := Parameter.denominator cached.matrix parameter *
+    Parameter.denominator (matrix corner 0) (Parameter.value cached.matrix parameter)
   0 < scale ∧ ((actual.backwards.physical.get row).get cell).position 1 parameter =
     Pair.scale scale (((Realization.segment original row).1.value * factor corner) *
-      Path.value (physicalEdge corner) 1 (map corner 0 (Parameter.value cached.2.1.val parameter)))
+      Path.value (physicalEdge corner) 1 (map corner 0 (Parameter.value cached.matrix parameter)))
 
 /-- The actual negative cell has the same true physical native ray throughout its closed interval.
 
@@ -2728,11 +2728,11 @@ and varying positive radial multiplier remain explicit.
 private theorem negative_cell_ray {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length)
-    (cell : Fin (actual.observation.partitions.get row).count)
+    (cell : Fin (actual.observation.chords.partitions.get row).count)
     (position : (entries[row.val]'row.isLt).position.val = 2)
     (cached : Weights.OriginalRow original actual.sources row) (time : Rational)
     (inside : 0 ≤ time ∧ time ≤ 1) : NegativeCellRay actual row cell cached time := by
-  let interval := Line.Radial.cellAt (actual.observation.partitions.get row) cell
+  let interval := Line.Radial.cellAt (actual.observation.chords.partitions.get row) cell
   let parameter := interval.upper + (interval.lower - interval.upper) * time
   have reverseInside : 0 ≤ 1 - time ∧ 1 - time ≤ 1 :=
     ⟨Arithmetic.sub_nonneg_direct inside.2,
@@ -2746,7 +2746,7 @@ private theorem negative_cell_ray {base : Direction 1} {entries : List (Corner O
   rewrite [order] at within
   have ray := last_row_physical_ray (entries[row.val]'row.isLt) position
     (Realization.segment original row).2 (OriginalSources.segment original actual.sources row)
-    cached.1 cached.2.1.val cached.2.1.property parameter within
+    cached.prepared cached.matrix cached.matrix_eq parameter within
   have same : ((actual.backwards.physical.get row).get cell).position 1 parameter =
       (OriginalSources.segment original actual.sources row).prepared.position 1 parameter :=
     congrArg (fun curve : RationalCurve =>
@@ -2765,42 +2765,42 @@ open Reference.Seams.Links.Based.Boundary
 
 /-- The actual negative star leaf adopts its physical native cell meaning through the same saved row cache. -/
 private theorem selected_negative_admitted (vertex : Fin 6)
-    (index : ((Selected.banks.get vertex).2.2).Index)
+    (index : ((Selected.banks.get vertex).cornersLeaf.2).Index)
     (position : let path := (Octahedron.surface.links vertex).closedPath (Links.closed vertex)
       (path.targets[index.1.val]'index.1.isLt).position.val = 2) :
-    NegativeCellAdmission (Selected.banks.get vertex).2.2 index.1 index.2
-      (((Selected.Weighted.completed.get vertex).2.1).get index.1) :=
-  negative_cell_admitted (original := (Selected.banks.get vertex).2.1.val)
-    (Selected.banks.get vertex).2.2 index.1 index.2 position
-    (((Selected.Weighted.completed.get vertex).2.1).get index.1)
+    NegativeCellAdmission (Selected.banks.get vertex).cornersLeaf.2 index.1 index.2
+      ((Selected.Weighted.completed.get vertex).2.rows.get index.1) :=
+  negative_cell_admitted (original := (Selected.banks.get vertex).cornersLeaf.1.val)
+    (Selected.banks.get vertex).cornersLeaf.2 index.1 index.2 position
+    ((Selected.Weighted.completed.get vertex).2.rows.get index.1)
 
 /-- The selected negative star source carries its full physical ray readback at every bounded cell parameter. -/
 private theorem selected_negative_ray (vertex : Fin 6)
-    (index : ((Selected.banks.get vertex).2.2).Index)
+    (index : ((Selected.banks.get vertex).cornersLeaf.2).Index)
     (position : let path := (Octahedron.surface.links vertex).closedPath (Links.closed vertex)
       (path.targets[index.1.val]'index.1.isLt).position.val = 2)
     (time : Rational) (inside : 0 ≤ time ∧ time ≤ 1) :
-    NegativeCellRay (Selected.banks.get vertex).2.2 index.1 index.2
-      (((Selected.Weighted.completed.get vertex).2.1).get index.1) time :=
-  negative_cell_ray (original := (Selected.banks.get vertex).2.1.val)
-    (Selected.banks.get vertex).2.2 index.1 index.2 position
-    (((Selected.Weighted.completed.get vertex).2.1).get index.1) time inside
+    NegativeCellRay (Selected.banks.get vertex).cornersLeaf.2 index.1 index.2
+      ((Selected.Weighted.completed.get vertex).2.rows.get index.1) time :=
+  negative_cell_ray (original := (Selected.banks.get vertex).cornersLeaf.1.val)
+    (Selected.banks.get vertex).cornersLeaf.2 index.1 index.2 position
+    ((Selected.Weighted.completed.get vertex).2.rows.get index.1) time inside
 
 /-- Both original reversed cell endpoints retain their actual framed physical rays and positive clearings. -/
 private theorem selected_negative_endpoint_rays (vertex : Fin 6)
-    (index : ((Selected.banks.get vertex).2.2).Index)
+    (index : ((Selected.banks.get vertex).cornersLeaf.2).Index)
     (position : let path := (Octahedron.surface.links vertex).closedPath (Links.closed vertex)
       (path.targets[index.1.val]'index.1.isLt).position.val = 2) :
-    NegativeCellRay (Selected.banks.get vertex).2.2 index.1 index.2
-        (((Selected.Weighted.completed.get vertex).2.1).get index.1) 0 ∧
-      NegativeCellRay (Selected.banks.get vertex).2.2 index.1 index.2
-        (((Selected.Weighted.completed.get vertex).2.1).get index.1) 1 :=
+    NegativeCellRay (Selected.banks.get vertex).cornersLeaf.2 index.1 index.2
+        ((Selected.Weighted.completed.get vertex).2.rows.get index.1) 0 ∧
+      NegativeCellRay (Selected.banks.get vertex).cornersLeaf.2 index.1 index.2
+        ((Selected.Weighted.completed.get vertex).2.rows.get index.1) 1 :=
   ⟨selected_negative_ray vertex index position 0 ⟨by decide, by decide⟩,
     selected_negative_ray vertex index position 1 ⟨by decide, by decide⟩⟩
 
 /-- The same actual selected corner keeps its complementary phase programme and physical admission separately. -/
 private theorem selected_complementary_admitted (vertex : Fin 6)
-    (index : ((Selected.banks.get vertex).2.2).Index)
+    (index : ((Selected.banks.get vertex).cornersLeaf.2).Index)
     (position : let path := (Octahedron.surface.links vertex).closedPath (Links.closed vertex)
       (path.targets[index.1.val]'index.1.isLt).position.val = 2) :
     let path := (Octahedron.surface.links vertex).closedPath (Links.closed vertex)
@@ -3074,12 +3074,12 @@ private theorem first_cell_coefficient (corner : Corner Octahedron.owner)
 private theorem descending_cell_inside {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length)
-    (cell : Fin (actual.observation.partitions.get row).count) (time : Rational)
+    (cell : Fin (actual.observation.chords.partitions.get row).count) (time : Rational)
     (inside : 0 ≤ time ∧ time ≤ 1) :
-    let interval := Line.Radial.cellAt (actual.observation.partitions.get row) cell
+    let interval := Line.Radial.cellAt (actual.observation.chords.partitions.get row) cell
     0 ≤ interval.upper + (interval.lower - interval.upper) * time ∧
       interval.upper + (interval.lower - interval.upper) * time ≤ 1 := by
-  let partition := actual.observation.partitions.get row
+  let partition := actual.observation.chords.partitions.get row
   let interval := Line.Radial.cellAt partition cell
   have bounds := partition.interval_bounds (Line.Radial.cellAt_mem partition cell)
   have first : 0 ≤ interval.lower ∧ interval.lower ≤ 1 := ⟨bounds.1, interval.ordered.le.trans bounds.2⟩
@@ -3094,21 +3094,21 @@ private theorem descending_cell_inside {base : Direction 1} {entries : List (Cor
 private theorem negative_first_coefficient {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length)
-    (cell : Fin (actual.observation.partitions.get row).count)
+    (cell : Fin (actual.observation.chords.partitions.get row).count)
     (position : (entries[row.val]'row.isLt).position.val = 1)
     (cached : Weights.OriginalRow original actual.sources row) (time : Rational)
     (inside : 0 ≤ time ∧ time ≤ 1) :
     let corner := entries[row.val]'row.isLt
-    let interval := Line.Radial.cellAt (actual.observation.partitions.get row) cell
+    let interval := Line.Radial.cellAt (actual.observation.chords.partitions.get row) cell
     let parameter := interval.upper + (interval.lower - interval.upper) * time
-    let half := Parameter.value cached.2.1.val parameter
+    let half := Parameter.value cached.matrix parameter
     actual.coefficient ⟨row, cell⟩ time =
       (UnitSources.expression corner).eval ⟨map corner 1 (Parameter.value halfInverse half), 0⟩ *
         (⟨(tangent corner 1 (Parameter.value halfInverse half) * Parameter.derivative halfInverse half) *
-          (Parameter.derivative cached.2.1.val parameter * (interval.lower - interval.upper)), 0⟩ : Canonical) := by
+          (Parameter.derivative cached.matrix parameter * (interval.lower - interval.upper)), 0⟩ : Canonical) := by
   have coefficient := first_cell_coefficient (entries[row.val]'row.isLt) position
     (Realization.segment original row).2 (OriginalSources.segment original actual.sources row)
-    cached.1 cached.2.1.val cached.2.1.property
+    cached.prepared cached.matrix cached.matrix_eq
     (((actual.backwards.physical.get row).get cell).cast (observation_curve actual row))
     time (descending_cell_inside actual row cell time inside)
   have same := cell_cast_coefficient ((actual.backwards.physical.get row).get cell)
@@ -3119,22 +3119,22 @@ private theorem negative_first_coefficient {base : Direction 1} {entries : List 
 private def NegativeFirstAdmission {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length)
-    (cell : Fin (actual.observation.partitions.get row).count)
+    (cell : Fin (actual.observation.chords.partitions.get row).count)
     (cached : Weights.OriginalRow original actual.sources row) : Prop :=
   (actual.program ⟨row, cell⟩).Admits (fun time =>
     let corner := entries[row.val]'row.isLt
-    let interval := Line.Radial.cellAt (actual.observation.partitions.get row) cell
+    let interval := Line.Radial.cellAt (actual.observation.chords.partitions.get row) cell
     let parameter := interval.upper + (interval.lower - interval.upper) * time
-    let half := Parameter.value cached.2.1.val parameter
+    let half := Parameter.value cached.matrix parameter
     (UnitSources.expression corner).eval ⟨map corner 1 (Parameter.value halfInverse half), 0⟩ *
       (⟨(tangent corner 1 (Parameter.value halfInverse half) * Parameter.derivative halfInverse half) *
-        (Parameter.derivative cached.2.1.val parameter * (interval.lower - interval.upper)), 0⟩ : Canonical))
+        (Parameter.derivative cached.matrix parameter * (interval.lower - interval.upper)), 0⟩ : Canonical))
 
 /-- The same old reversed programme receives its physical meaning from the actual swapped preparation. -/
 private theorem negative_first_admitted {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length)
-    (cell : Fin (actual.observation.partitions.get row).count)
+    (cell : Fin (actual.observation.chords.partitions.get row).count)
     (position : (entries[row.val]'row.isLt).position.val = 1)
     (cached : Weights.OriginalRow original actual.sources row) : NegativeFirstAdmission actual row cell cached :=
   (actual.admitted ⟨row, cell⟩).congr (fun time lower upper =>
@@ -3224,14 +3224,14 @@ private theorem first_row_physical_ray (corner : Corner Octahedron.owner)
 private def NegativeFirstRay {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length)
-    (cell : Fin (actual.observation.partitions.get row).count)
+    (cell : Fin (actual.observation.chords.partitions.get row).count)
     (cached : Weights.OriginalRow original actual.sources row) (time : Rational) : Prop :=
   let corner := entries[row.val]'row.isLt
-  let interval := Line.Radial.cellAt (actual.observation.partitions.get row) cell
+  let interval := Line.Radial.cellAt (actual.observation.chords.partitions.get row) cell
   let parameter := interval.upper + (interval.lower - interval.upper) * time
-  let half := Parameter.value cached.2.1.val parameter
+  let half := Parameter.value cached.matrix parameter
   let restored := Parameter.value halfInverse half
-  let scale := Parameter.denominator cached.2.1.val parameter *
+  let scale := Parameter.denominator cached.matrix parameter *
     (Parameter.denominator Weights.halfMatrix restored)⁻¹ * Parameter.denominator (matrix corner 1) restored
   0 < scale ∧ ((actual.backwards.physical.get row).get cell).position 1 parameter = Pair.scale scale
     ((((Realization.segment original row).1.value * (⟨1, -1⟩ : Pair Rational 1)) * factor corner) *
@@ -3241,15 +3241,15 @@ private def NegativeFirstRay {base : Direction 1} {entries : List (Corner Octahe
 private theorem negative_first_ray {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length)
-    (cell : Fin (actual.observation.partitions.get row).count)
+    (cell : Fin (actual.observation.chords.partitions.get row).count)
     (position : (entries[row.val]'row.isLt).position.val = 1)
     (cached : Weights.OriginalRow original actual.sources row) (time : Rational)
     (inside : 0 ≤ time ∧ time ≤ 1) : NegativeFirstRay actual row cell cached time := by
-  let interval := Line.Radial.cellAt (actual.observation.partitions.get row) cell
+  let interval := Line.Radial.cellAt (actual.observation.chords.partitions.get row) cell
   let parameter := interval.upper + (interval.lower - interval.upper) * time
   have ray := first_row_physical_ray (entries[row.val]'row.isLt) position
     (Realization.segment original row).2 (OriginalSources.segment original actual.sources row)
-    cached.1 cached.2.1.val cached.2.1.property parameter (descending_cell_inside actual row cell time inside)
+    cached.prepared cached.matrix cached.matrix_eq parameter (descending_cell_inside actual row cell time inside)
   have same : ((actual.backwards.physical.get row).get cell).position 1 parameter =
       (OriginalSources.segment original actual.sources row).prepared.position 1 parameter :=
     congrArg (fun curve : RationalCurve =>
@@ -3430,32 +3430,32 @@ private theorem pole_cell_coefficient (corner : Corner Octahedron.owner)
 private def NegativePoleAdmission {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length)
-    (cell : Fin (actual.observation.partitions.get row).count)
+    (cell : Fin (actual.observation.chords.partitions.get row).count)
     (cached : Weights.OriginalRow original actual.sources row) : Prop :=
   (actual.program ⟨row, cell⟩).Admits (fun time =>
     let corner := entries[row.val]'row.isLt
-    let interval := Line.Radial.cellAt (actual.observation.partitions.get row) cell
+    let interval := Line.Radial.cellAt (actual.observation.chords.partitions.get row) cell
     let parameter := interval.upper + (interval.lower - interval.upper) * time
-    (UnitSources.expression corner).eval ⟨Parameter.value cached.2.1.val parameter, 0⟩ *
-      (⟨Parameter.derivative cached.2.1.val parameter * (interval.lower - interval.upper), 0⟩ : Canonical))
+    (UnitSources.expression corner).eval ⟨Parameter.value cached.matrix parameter, 0⟩ *
+      (⟨Parameter.derivative cached.matrix parameter * (interval.lower - interval.upper), 0⟩ : Canonical))
 
 /-- The actual original swapped pole preparation supplies its true signed physical coefficient. -/
 private theorem negative_pole_coefficient {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length)
-    (cell : Fin (actual.observation.partitions.get row).count)
+    (cell : Fin (actual.observation.chords.partitions.get row).count)
     (position : (entries[row.val]'row.isLt).position.val = 0)
     (cached : Weights.OriginalRow original actual.sources row) (time : Rational)
     (inside : 0 ≤ time ∧ time ≤ 1) :
     let corner := entries[row.val]'row.isLt
-    let interval := Line.Radial.cellAt (actual.observation.partitions.get row) cell
+    let interval := Line.Radial.cellAt (actual.observation.chords.partitions.get row) cell
     let parameter := interval.upper + (interval.lower - interval.upper) * time
     actual.coefficient ⟨row, cell⟩ time =
-      (UnitSources.expression corner).eval ⟨Parameter.value cached.2.1.val parameter, 0⟩ *
-        (⟨Parameter.derivative cached.2.1.val parameter * (interval.lower - interval.upper), 0⟩ : Canonical) := by
+      (UnitSources.expression corner).eval ⟨Parameter.value cached.matrix parameter, 0⟩ *
+        (⟨Parameter.derivative cached.matrix parameter * (interval.lower - interval.upper), 0⟩ : Canonical) := by
   have coefficient := pole_cell_coefficient (entries[row.val]'row.isLt) position
     (Realization.segment original row).2 (OriginalSources.segment original actual.sources row)
-    cached.1 cached.2.1.val cached.2.1.property
+    cached.prepared cached.matrix cached.matrix_eq
     (((actual.backwards.physical.get row).get cell).cast (observation_curve actual row))
     time (descending_cell_inside actual row cell time inside)
   have same := cell_cast_coefficient ((actual.backwards.physical.get row).get cell)
@@ -3466,7 +3466,7 @@ private theorem negative_pole_coefficient {base : Direction 1} {entries : List (
 private theorem negative_pole_admitted {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length)
-    (cell : Fin (actual.observation.partitions.get row).count)
+    (cell : Fin (actual.observation.chords.partitions.get row).count)
     (position : (entries[row.val]'row.isLt).position.val = 0)
     (cached : Weights.OriginalRow original actual.sources row) : NegativePoleAdmission actual row cell cached :=
   (actual.admitted ⟨row, cell⟩).congr (fun time lower upper =>
@@ -3532,32 +3532,32 @@ private theorem pole_row_physical_ray (corner : Corner Octahedron.owner)
 private def NegativePoleRay {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length)
-    (cell : Fin (actual.observation.partitions.get row).count)
+    (cell : Fin (actual.observation.chords.partitions.get row).count)
     (cached : Weights.OriginalRow original actual.sources row) (time : Rational) : Prop :=
   let corner := entries[row.val]'row.isLt
-  let interval := Line.Radial.cellAt (actual.observation.partitions.get row) cell
+  let interval := Line.Radial.cellAt (actual.observation.chords.partitions.get row) cell
   let parameter := interval.upper + (interval.lower - interval.upper) * time
   let action : Pair Rational 1 :=
     if (Chords.entry corner.face).2 then ⟨1 / 2, -1 / 2⟩ else ⟨-1 / 2, 1 / 2⟩
-  0 < Parameter.denominator cached.2.1.val parameter ∧
+  0 < Parameter.denominator cached.matrix parameter ∧
     ((actual.backwards.physical.get row).get cell).position 1 parameter =
-      Pair.scale (Parameter.denominator cached.2.1.val parameter)
+      Pair.scale (Parameter.denominator cached.matrix parameter)
         (((Realization.segment original row).1.value * action) *
-          Path.value (physicalEdge corner) 1 (Parameter.value cached.2.1.val parameter))
+          Path.value (physicalEdge corner) 1 (Parameter.value cached.matrix parameter))
 
 /-- Every actual original negative pole cell has its full physical ray readback on the same closed domain. -/
 private theorem negative_pole_ray {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length)
-    (cell : Fin (actual.observation.partitions.get row).count)
+    (cell : Fin (actual.observation.chords.partitions.get row).count)
     (position : (entries[row.val]'row.isLt).position.val = 0)
     (cached : Weights.OriginalRow original actual.sources row) (time : Rational)
     (inside : 0 ≤ time ∧ time ≤ 1) : NegativePoleRay actual row cell cached time := by
-  let interval := Line.Radial.cellAt (actual.observation.partitions.get row) cell
+  let interval := Line.Radial.cellAt (actual.observation.chords.partitions.get row) cell
   let parameter := interval.upper + (interval.lower - interval.upper) * time
   have ray := pole_row_physical_ray (entries[row.val]'row.isLt) position
     (Realization.segment original row).2 (OriginalSources.segment original actual.sources row)
-    cached.1 cached.2.1.val cached.2.1.property parameter (descending_cell_inside actual row cell time inside)
+    cached.prepared cached.matrix cached.matrix_eq parameter (descending_cell_inside actual row cell time inside)
   have same : ((actual.backwards.physical.get row).get cell).position 1 parameter =
       (OriginalSources.segment original actual.sources row).prepared.position 1 parameter :=
     congrArg (fun curve : RationalCurve =>
@@ -3568,51 +3568,51 @@ open Reference.Seams.Links.Based.Boundary
 
 /-- All three actual negative-star corner cases retain their same bounded programme and saved weighted row cache. -/
 private theorem selected_case_admissions (vertex : Fin 6)
-    (index : ((Selected.banks.get vertex).2.2).Index) :
+    (index : ((Selected.banks.get vertex).cornersLeaf.2).Index) :
     let path := (Octahedron.surface.links vertex).closedPath (Links.closed vertex)
     let corner := path.targets[index.1.val]'index.1.isLt
-    let actual := (Selected.banks.get vertex).2.2
-    let cached := ((Selected.Weighted.completed.get vertex).2.1).get index.1
+    let actual := (Selected.banks.get vertex).cornersLeaf.2
+    let cached := (Selected.Weighted.completed.get vertex).2.rows.get index.1
     (corner.position.val = 0 → NegativePoleAdmission actual index.1 index.2 cached) ∧
       (corner.position.val = 1 → NegativeFirstAdmission actual index.1 index.2 cached) ∧
       (corner.position.val = 2 → NegativeCellAdmission actual index.1 index.2 cached) :=
-  ⟨fun position => negative_pole_admitted (original := (Selected.banks.get vertex).2.1.val)
-      (Selected.banks.get vertex).2.2 index.1 index.2 position
-      (((Selected.Weighted.completed.get vertex).2.1).get index.1),
-    fun position => negative_first_admitted (original := (Selected.banks.get vertex).2.1.val)
-      (Selected.banks.get vertex).2.2 index.1 index.2 position
-      (((Selected.Weighted.completed.get vertex).2.1).get index.1),
-    fun position => negative_cell_admitted (original := (Selected.banks.get vertex).2.1.val)
-      (Selected.banks.get vertex).2.2 index.1 index.2 position
-      (((Selected.Weighted.completed.get vertex).2.1).get index.1)⟩
+  ⟨fun position => negative_pole_admitted (original := (Selected.banks.get vertex).cornersLeaf.1.val)
+      (Selected.banks.get vertex).cornersLeaf.2 index.1 index.2 position
+      ((Selected.Weighted.completed.get vertex).2.rows.get index.1),
+    fun position => negative_first_admitted (original := (Selected.banks.get vertex).cornersLeaf.1.val)
+      (Selected.banks.get vertex).cornersLeaf.2 index.1 index.2 position
+      ((Selected.Weighted.completed.get vertex).2.rows.get index.1),
+    fun position => negative_cell_admitted (original := (Selected.banks.get vertex).cornersLeaf.1.val)
+      (Selected.banks.get vertex).cornersLeaf.2 index.1 index.2 position
+      ((Selected.Weighted.completed.get vertex).2.rows.get index.1)⟩
 
 /-- Each actual negative-star case has its true full physical ray at every closed original cell parameter. -/
 private theorem selected_case_rays (vertex : Fin 6)
-    (index : ((Selected.banks.get vertex).2.2).Index) (time : Rational) (inside : 0 ≤ time ∧ time ≤ 1) :
+    (index : ((Selected.banks.get vertex).cornersLeaf.2).Index) (time : Rational) (inside : 0 ≤ time ∧ time ≤ 1) :
     let path := (Octahedron.surface.links vertex).closedPath (Links.closed vertex)
     let corner := path.targets[index.1.val]'index.1.isLt
-    let actual := (Selected.banks.get vertex).2.2
-    let cached := ((Selected.Weighted.completed.get vertex).2.1).get index.1
+    let actual := (Selected.banks.get vertex).cornersLeaf.2
+    let cached := (Selected.Weighted.completed.get vertex).2.rows.get index.1
     (corner.position.val = 0 → NegativePoleRay actual index.1 index.2 cached time) ∧
       (corner.position.val = 1 → NegativeFirstRay actual index.1 index.2 cached time) ∧
       (corner.position.val = 2 → NegativeCellRay actual index.1 index.2 cached time) :=
-  ⟨fun position => negative_pole_ray (original := (Selected.banks.get vertex).2.1.val)
-      (Selected.banks.get vertex).2.2 index.1 index.2 position
-      (((Selected.Weighted.completed.get vertex).2.1).get index.1) time inside,
-    fun position => negative_first_ray (original := (Selected.banks.get vertex).2.1.val)
-      (Selected.banks.get vertex).2.2 index.1 index.2 position
-      (((Selected.Weighted.completed.get vertex).2.1).get index.1) time inside,
-    fun position => negative_cell_ray (original := (Selected.banks.get vertex).2.1.val)
-      (Selected.banks.get vertex).2.2 index.1 index.2 position
-      (((Selected.Weighted.completed.get vertex).2.1).get index.1) time inside⟩
+  ⟨fun position => negative_pole_ray (original := (Selected.banks.get vertex).cornersLeaf.1.val)
+      (Selected.banks.get vertex).cornersLeaf.2 index.1 index.2 position
+      ((Selected.Weighted.completed.get vertex).2.rows.get index.1) time inside,
+    fun position => negative_first_ray (original := (Selected.banks.get vertex).cornersLeaf.1.val)
+      (Selected.banks.get vertex).cornersLeaf.2 index.1 index.2 position
+      ((Selected.Weighted.completed.get vertex).2.rows.get index.1) time inside,
+    fun position => negative_cell_ray (original := (Selected.banks.get vertex).cornersLeaf.1.val)
+      (Selected.banks.get vertex).cornersLeaf.2 index.1 index.2 position
+      ((Selected.Weighted.completed.get vertex).2.rows.get index.1) time inside⟩
 
 /-- Both actual negative-star cell endpoints retain every corner case's old physical ray and explicit frame factors. -/
 private theorem selected_case_endpoint_rays (vertex : Fin 6)
-    (index : ((Selected.banks.get vertex).2.2).Index) :
+    (index : ((Selected.banks.get vertex).cornersLeaf.2).Index) :
     let path := (Octahedron.surface.links vertex).closedPath (Links.closed vertex)
     let corner := path.targets[index.1.val]'index.1.isLt
-    let actual := (Selected.banks.get vertex).2.2
-    let cached := ((Selected.Weighted.completed.get vertex).2.1).get index.1
+    let actual := (Selected.banks.get vertex).cornersLeaf.2
+    let cached := (Selected.Weighted.completed.get vertex).2.rows.get index.1
     (corner.position.val = 0 → NegativePoleRay actual index.1 index.2 cached 0 ∧
       NegativePoleRay actual index.1 index.2 cached 1) ∧
     (corner.position.val = 1 → NegativeFirstRay actual index.1 index.2 cached 0 ∧
@@ -3627,7 +3627,7 @@ private theorem selected_case_endpoint_rays (vertex : Fin 6)
 
 /-- The first-corner selected source keeps its complementary phase-half programme separate from the native cell. -/
 private theorem selected_first_complementary (vertex : Fin 6)
-    (index : ((Selected.banks.get vertex).2.2).Index)
+    (index : ((Selected.banks.get vertex).cornersLeaf.2).Index)
     (position : let path := (Octahedron.surface.links vertex).closedPath (Links.closed vertex)
       (path.targets[index.1.val]'index.1.isLt).position.val = 1) :
     let path := (Octahedron.surface.links vertex).closedPath (Links.closed vertex)
@@ -3744,13 +3744,13 @@ private theorem cell_pullback (corner : Corner Octahedron.owner) (rowMatrix : Ma
 private theorem cell_coefficient {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length)
-    (cell : Fin (actual.observation.partitions.get row).count)
+    (cell : Fin (actual.observation.chords.partitions.get row).count)
     (cached : Weights.OriginalRow original actual.sources row) (time : Rational)
     (inside : 0 ≤ time ∧ time ≤ 1) :
     actual.coefficient ⟨row, cell⟩ time =
-      cellCoefficient (entries[row.val]'row.isLt) cached.2.1.val
-        (Line.Radial.cellAt (actual.observation.partitions.get row) cell).lower
-        (Line.Radial.cellAt (actual.observation.partitions.get row) cell).upper time := by
+      cellCoefficient (entries[row.val]'row.isLt) cached.matrix
+        (Line.Radial.cellAt (actual.observation.chords.partitions.get row) cell).lower
+        (Line.Radial.cellAt (actual.observation.chords.partitions.get row) cell).upper time := by
   have cases : ∀ side : Fin 3, side.val = 0 ∨ side.val = 1 ∨ side.val = 2 := by decide
   rcases cases (entries[row.val]'row.isLt).position with pole | first | last
   · dsimp only [cellCoefficient]
@@ -3770,66 +3770,66 @@ private theorem cell_coefficient {base : Direction 1} {entries : List (Corner Oc
 private def CellAdmission {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length)
-    (cell : Fin (actual.observation.partitions.get row).count)
+    (cell : Fin (actual.observation.chords.partitions.get row).count)
     (cached : Weights.OriginalRow original actual.sources row) : Prop :=
-  (actual.program ⟨row, cell⟩).Admits (cellCoefficient (entries[row.val]'row.isLt) cached.2.1.val
-      (Line.Radial.cellAt (actual.observation.partitions.get row) cell).lower
-      (Line.Radial.cellAt (actual.observation.partitions.get row) cell).upper)
+  (actual.program ⟨row, cell⟩).Admits (cellCoefficient (entries[row.val]'row.isLt) cached.matrix
+      (Line.Radial.cellAt (actual.observation.chords.partitions.get row) cell).lower
+      (Line.Radial.cellAt (actual.observation.chords.partitions.get row) cell).upper)
 
 /-- The original reversed programme receives the derived exact physical common-refinement admission. -/
 private theorem cell_admitted {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     {original : Realization common.positive common.corner base entries}
     (actual : SignedSources.Original true original) (row : Fin entries.length)
-    (cell : Fin (actual.observation.partitions.get row).count)
+    (cell : Fin (actual.observation.chords.partitions.get row).count)
     (cached : Weights.OriginalRow original actual.sources row) : CellAdmission actual row cell cached :=
   (actual.admitted ⟨row, cell⟩).congr (fun time lowerBound upperBound =>
     cell_coefficient actual row cell cached time ⟨lowerBound, upperBound⟩)
 
 /-- The selected programme is the same saved reversed occurrence, retaining its original factory. -/
-private theorem selected_program (vertex : Fin 6) (index : ((Selected.banks.get vertex).2.2).Index) :
-    ((Selected.banks.get vertex).2.2).program index =
-      (((Selected.banks.get vertex).2.2).backwards.programs.get index.1) index.2 := rfl
+private theorem selected_program (vertex : Fin 6) (index : ((Selected.banks.get vertex).cornersLeaf.2).Index) :
+    ((Selected.banks.get vertex).cornersLeaf.2).program index =
+      (((Selected.banks.get vertex).cornersLeaf.2).backwards.programs.get index.1) index.2 := rfl
 
 /-- The selected head retains its exact original reversed programme provenance. -/
-private theorem selected_head (vertex : Fin 6) (index : ((Selected.banks.get vertex).2.2).Index) :
-    ((Selected.banks.get vertex).2.2).head index =
-      (((Selected.banks.get vertex).2.2).program index).output :=
-  ((Selected.banks.get vertex).2.2).head_original index
+private theorem selected_head (vertex : Fin 6) (index : ((Selected.banks.get vertex).cornersLeaf.2).Index) :
+    ((Selected.banks.get vertex).cornersLeaf.2).head index =
+      (((Selected.banks.get vertex).cornersLeaf.2).program index).output :=
+  ((Selected.banks.get vertex).cornersLeaf.2).head_original index
 
 /-- Every original selected cell keeps its actual physical admission, original signed index and weighted row data. -/
-private theorem selected_admitted (vertex : Fin 6) (index : ((Selected.banks.get vertex).2.2).Index) :
-    CellAdmission (Selected.banks.get vertex).2.2 index.1 index.2
-      (((Selected.Weighted.completed.get vertex).2.1).get index.1) :=
-  cell_admitted (original := (Selected.banks.get vertex).2.1.val)
-    (Selected.banks.get vertex).2.2 index.1 index.2
-    (((Selected.Weighted.completed.get vertex).2.1).get index.1)
+private theorem selected_admitted (vertex : Fin 6) (index : ((Selected.banks.get vertex).cornersLeaf.2).Index) :
+    CellAdmission (Selected.banks.get vertex).cornersLeaf.2 index.1 index.2
+      ((Selected.Weighted.completed.get vertex).2.rows.get index.1) :=
+  cell_admitted (original := (Selected.banks.get vertex).cornersLeaf.1.val)
+    (Selected.banks.get vertex).cornersLeaf.2 index.1 index.2
+    ((Selected.Weighted.completed.get vertex).2.rows.get index.1)
 
 /-- The complete selected negative occurrence word is the same retained reverse of its original forward word. -/
 private theorem selected_word (vertex : Fin 6) :
-    ((Selected.banks.get vertex).2.2).word =
-      ((Selected.banks.get vertex).2.2).observation.occurrences.reverse :=
-  ((Selected.banks.get vertex).2.2).backwards.occurrences_eq
+    ((Selected.banks.get vertex).cornersLeaf.2).word =
+      ((Selected.banks.get vertex).cornersLeaf.2).observation.summary.occurrences.reverse :=
+  ((Selected.banks.get vertex).cornersLeaf.2).backwards.occurrences_eq
 
 /-- The saved signed output retains the exact original ordered programme word, including every repeated cell. -/
 private theorem selected_output (vertex : Fin 6) :
-    ((Selected.banks.get vertex).2.2).folds.1 = RefinementProgram.outputSum
-      (((Selected.banks.get vertex).2.2).word.map ((Selected.banks.get vertex).2.2).program) :=
-  ((Selected.banks.get vertex).2.2).folds_output
+    ((Selected.banks.get vertex).cornersLeaf.2).folds.1 = RefinementProgram.outputSum
+      (((Selected.banks.get vertex).cornersLeaf.2).word.map ((Selected.banks.get vertex).cornersLeaf.2).program) :=
+  ((Selected.banks.get vertex).cornersLeaf.2).folds_output
 
 /-- The saved signed geometric fold belongs to that same ordered word and original programme bank. -/
 private theorem selected_geometric (vertex : Fin 6) :
-    ((Selected.banks.get vertex).2.2).folds.2 = RefinementProgram.geometricSum
-      (((Selected.banks.get vertex).2.2).word.map ((Selected.banks.get vertex).2.2).program) :=
-  ((Selected.banks.get vertex).2.2).folds_geometric
+    ((Selected.banks.get vertex).cornersLeaf.2).folds.2 = RefinementProgram.geometricSum
+      (((Selected.banks.get vertex).cornersLeaf.2).word.map ((Selected.banks.get vertex).cornersLeaf.2).program) :=
+  ((Selected.banks.get vertex).cornersLeaf.2).folds_geometric
 
 /-- The native reference output keeps the original forward corner order and its exact programmes. -/
 public theorem native_output (vertex : Fin 6) :
-    ((Selected.Weighted.completed.get vertex).2.2.2.1.val) = RefinementProgram.outputSum
-      (((Selected.banks.get vertex).2.1.val).positions.map (fun row =>
+    ((Selected.Weighted.completed.get vertex).2.output) = RefinementProgram.outputSum
+      (((Selected.banks.get vertex).cornersLeaf.1.val).positions.map (fun row =>
         referenceProgram (selectedQuarter row)
           (((Octahedron.surface.links vertex).closedPath (Links.closed vertex)).targets[row.val]'row.isLt).position)) :=
-  ((Selected.Weighted.completed.get vertex).2.2.2.1.property).trans
-    (referenceOutput_original (Selected.banks.get vertex).2.1.val)
+  ((Selected.Weighted.completed.get vertex).2.output_eq).trans
+    (referenceOutput_original (Selected.banks.get vertex).cornersLeaf.1.val)
 
 /-- Every actual selected native-row target admits its genuine original physical quarter or half reading. -/
 private theorem selected_native_admitted (vertex : Fin 6)
@@ -3859,8 +3859,8 @@ private def row_meaning (vertex : Fin 6)
     NamedEquivalent
       (referenceHead (selectedQuarter row)
         (((Octahedron.surface.links vertex).closedPath (Links.closed vertex)).targets[row.val]'row.isLt).position).name
-      ((((Selected.Weighted.completed.get vertex).2.1).get row).2.2.2.2.1.val).name :=
-  ((Selected.Weighted.completed.get vertex).2.2.1).get row
+      (((Selected.Weighted.completed.get vertex).2.rows.get row).output).name :=
+  (Selected.Weighted.completed.get vertex).2.comparisons.get row
 
 /-- Signed source transport keeps the actual reversed-source and native-reference comparisons distinct. -/
 private def compare (negative forward native : CoherentNamed)
@@ -3882,13 +3882,13 @@ new programme bank. Both paid source controllers remain the original
 ones; every physical cell admission is derived above from retained jets.
 -/
 public def meaning (vertex : Fin 6) :
-    NamedEquivalent ((Selected.banks.get vertex).2.2).folds.1.name
-      (CoherentNamed.neg ((Selected.Weighted.completed.get vertex).2.2.2.1.val)).name :=
-  compare ((Selected.banks.get vertex).2.2).folds.1
-    ((Selected.banks.get vertex).2.2).observation.folds.1
-    ((Selected.Weighted.completed.get vertex).2.2.2.1.val)
-    ((Selected.banks.get vertex).2.2).backwards.output
-    (Selected.Weighted.completed.get vertex).2.2.2.2
+    NamedEquivalent ((Selected.banks.get vertex).cornersLeaf.2).folds.1.name
+      (CoherentNamed.neg ((Selected.Weighted.completed.get vertex).2.output)).name :=
+  compare ((Selected.banks.get vertex).cornersLeaf.2).folds.1
+    ((Selected.banks.get vertex).cornersLeaf.2).observation.summary.folds.1
+    ((Selected.Weighted.completed.get vertex).2.output)
+    ((Selected.banks.get vertex).cornersLeaf.2).backwards.output
+    (Selected.Weighted.completed.get vertex).2.meaning
 
 end NativeWord
 
@@ -3973,7 +3973,7 @@ private def row (target : Corner Octahedron.owner → CoherentNamed)
   let corner := Corner.ofCode Octahedron.owner index
   let zero := CoherentNamed.Coherence.exact 0
   refine ⟨CoherentNamed.add (unitHead corner) zero, CoherentNamed.add (target corner) zero,
-    ⟨coherentAdd_respects _ _ _ _ (compare corner) (NamedEquivalent.refl zero.name), ?_, ?_⟩⟩
+    coherentAdd_respects _ _ _ _ (compare corner) (NamedEquivalent.refl zero.name), ?_, ?_⟩
   · dsimp only [rows]
     rewrite [vectorOfFn_apply]
     rfl
@@ -4017,7 +4017,7 @@ private def canonicalFold := Sum.flatMap_ofObservations rows rows unitHead canon
     (row_word Reference.enumeration.faces)).symm
 
 /-- Both supplied canonical comparison operands remain exactly their retained complete whole values. -/
-private theorem canonicalFold_original : canonicalFold.1 = unitFaces ∧ canonicalFold.2.1 = canonicalFaces :=
+private theorem canonicalFold_original : canonicalFold.first = unitFaces ∧ canonicalFold.last = canonicalFaces :=
   Sum.flatMap_ofObservations_original rows rows unitHead canonicalHead canonicalRows
     (Reference.enumeration.faces.map (fun corner : Corner Octahedron.owner => corner.code)) unitFaces canonicalFaces _ _
 
@@ -4030,8 +4030,8 @@ private def cellFaceFold := Sum.flatMap_ofObservations rows rows unitHead cellHe
     (row_word Reference.enumeration.faces)).symm)
 
 /-- The retained chronological face operands are the physical fold and the same original old-cell fold. -/
-private theorem cellFaceFold_original : cellFaceFold.1 = unitFaces ∧
-    cellFaceFold.2.1 = cellFaces :=
+private theorem cellFaceFold_original : cellFaceFold.first = unitFaces ∧
+    cellFaceFold.last = cellFaces :=
   Sum.flatMap_ofObservations_original rows rows unitHead cellHead cellRows
     (Reference.enumeration.faces.map (fun corner : Corner Octahedron.owner => corner.code)) unitFaces cellFaces _ _
 
@@ -4045,27 +4045,27 @@ private def cellVertexFold := Sum.flatMap_ofObservations rows rows unitHead cell
     (row_word Reference.enumeration.vertices)).symm)
 
 /-- The retained chronological vertex operands keep both original completed whole owners. -/
-private theorem cellVertexFold_original : cellVertexFold.1 = unitVertices ∧
-    cellVertexFold.2.1 = Incidence.Total.folds.1 :=
+private theorem cellVertexFold_original : cellVertexFold.first = unitVertices ∧
+    cellVertexFold.last = Incidence.Total.folds.1 :=
   Sum.flatMap_ofObservations_original rows rows unitHead cellHead cellRows
     (Reference.enumeration.vertices.map (fun corner : Corner Octahedron.owner => corner.code))
     unitVertices Incidence.Total.folds.1 _ _
 
 /-- Physical unit sources have their genuine face-ordered canonical-source meaning through retained local payments. -/
 private def canonical_meaning : NamedEquivalent unitFaces.name canonicalFaces.name := by
-  have retained := canonicalFold.2.2.val
+  have retained := canonicalFold.comparison
   rewrite [canonicalFold_original.2, canonicalFold_original.1] at retained
   exact retained
 
 /-- The physical face word compares to the same original chronological cell word with all local factors retained. -/
 private def cell_face_meaning : NamedEquivalent unitFaces.name Incidence.Total.folds.2.name := by
-  have retained := cellFaceFold.2.2.val
+  have retained := cellFaceFold.comparison
   rewrite [cellFaceFold_original.2, cellFaceFold_original.1] at retained
   exact retained.trans cellReordered
 
 /-- The physical vertex word compares to the original old-cell link word through those same local controllers. -/
 private def cell_vertex_meaning : NamedEquivalent unitVertices.name Incidence.Total.folds.1.name := by
-  have retained := cellVertexFold.2.2.val
+  have retained := cellVertexFold.comparison
   rewrite [cellVertexFold_original.2, cellVertexFold_original.1] at retained
   exact retained
 
@@ -4105,7 +4105,7 @@ public def curvature : NamedEquivalent Reference.Curved.Curvature.Surface.output
     (coherentAdd_respects _ _ _ _ meaning.symm (NamedEquivalent.refl _))
 
 /-- The new source reading retains the complete original canonical-minus-filled interior correction. -/
-@[expose] public def residual := Sum.sumList [Links.balance.1.1,
+@[expose] public def residual := Sum.sumList [Links.balance.folds.1,
   CoherentNamed.neg (CoherentNamed.add output Incidence.Total.ordinaryWhole),
   Incidence.Balance.negativeInterior]
 

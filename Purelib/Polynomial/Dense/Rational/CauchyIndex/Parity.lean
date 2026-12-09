@@ -11,6 +11,7 @@ import Mathlib.Algebra.Group.Even
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Evaluation
+import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
 open Purelib.Polynomial.Dense.Rational.SignedRemainder
@@ -91,6 +92,28 @@ theorem cauchyIndex2_sub_secondZeroFlags_even
       _ = (leftHalf + leftHalf) - (rightHalf + rightHalf) := by
         rw [leftIdentity, rightIdentity]
       _ = (leftHalf - rightHalf) + (leftHalf - rightHalf) := by ring1
+
+/-- At an even doubled index, clearance of either denominator endpoint implies clearance of the other. -/
+theorem endpoint_clear_iff_of_even {p q : Basic.CoordinatePolynomial} (coprime : Pair.NoCommonZero p q)
+    {a b : Fraction.Rational} (even : Even (Basic.Sturm.cauchyIndex2 p q a b)) :
+    q.eval a ≠ 0 ↔ q.eval b ≠ 0 := by
+  obtain ⟨indexHalf, indexEq⟩ := even
+  obtain ⟨adjustedHalf, adjustedEq⟩ := cauchyIndex2_sub_secondZeroFlags_even coprime a b
+  have flagsEq :
+      (if q.eval a = 0 then (1 : Int) else 0) - (if q.eval b = 0 then 1 else 0) =
+        (indexHalf - adjustedHalf) + (indexHalf - adjustedHalf) := by
+    calc
+      _ = Basic.Sturm.cauchyIndex2 p q a b -
+          (Basic.Sturm.cauchyIndex2 p q a b -
+            ((if q.eval a = 0 then 1 else 0) - (if q.eval b = 0 then 1 else 0))) := by ring1
+      _ = _ := by rw [adjustedEq, indexEq]; ring1
+  constructor
+  · intro aClear bZero
+    rw [ite_eq_right aClear, ite_eq_left bZero] at flagsEq
+    omega0
+  · intro bClear aZero
+    rw [ite_eq_left aZero, ite_eq_right bClear] at flagsEq
+    omega0
 end Purelib.Polynomial.Dense.Rational.CauchyIndex.Parity
 
 end

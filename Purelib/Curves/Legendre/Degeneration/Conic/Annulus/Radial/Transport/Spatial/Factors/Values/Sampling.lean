@@ -34,13 +34,18 @@ variable {site : Fin 2} {parameter : Canonical} {point : Canonical}
 variable {unit : Owner ((unitPolynomial site).eval point)}
 variable {normal : Owner (Clearance.normalizedRadicand site parameter point)}
 
+set_option genInjectivity false in
 /-- Both paid observations and their single paired-product Reading on the same actual factor values. -/
-@[expose] def Samples (values : Values site parameter point unit normal)
-    (unitAccuracy normalAccuracy : AccuracyRequest) :=
-  Σ cofactor : ResidualObservation values.unitRoot unitAccuracy,
-    Σ ordinate : ResidualObservation values.normalRoot normalAccuracy,
-      { product : Equivalence.Observation.Reading values.value //
-        product = cofactor.productReading ordinate values.value values.value_eq }
+structure Samples (values : Values site parameter point unit normal)
+    (unitAccuracy normalAccuracy : AccuracyRequest) where
+  /-- The retained cofactor residual observation. -/
+  cofactor : ResidualObservation values.unitRoot unitAccuracy
+  /-- The retained normalized residual observation. -/
+  ordinate : ResidualObservation values.normalRoot normalAccuracy
+  /-- The retained product observation on both original factor states. -/
+  product : Equivalence.Observation.Reading values.value
+  /-- The original product observation is the unchanged function of both retained factor observations. -/
+  product_eq : product = cofactor.productReading ordinate values.value values.value_eq
 
 namespace Samples
 
@@ -54,20 +59,6 @@ def build (values : Values site parameter point unit normal) (unitAccuracy norma
   let ordinate := Sampling.request values.normalRoot normalAccuracy
   let product := cofactor.productReading ordinate values.value values.value_eq
   ⟨cofactor, ordinate, product, rfl⟩
-
-/-- The retained cofactor residual observation. -/
-@[expose] def cofactor (samples : Samples values unitAccuracy normalAccuracy) := samples.1
-
-/-- The retained normalized residual observation. -/
-@[expose] def ordinate (samples : Samples values unitAccuracy normalAccuracy) := samples.2.1
-
-/-- The retained product observation on both original factor states. -/
-@[expose] def product (samples : Samples values unitAccuracy normalAccuracy) := samples.2.2.val
-
-/-- The original product observation is the unchanged function of both retained factor observations. -/
-theorem product_eq (samples : Samples values unitAccuracy normalAccuracy) :
-    samples.product = samples.cofactor.productReading samples.ordinate values.value values.value_eq :=
-  samples.2.2.property
 
 /-- An actual cofactor candidate stays inside the original unit root square. -/
 theorem cofactor_inside (samples : Samples values unitAccuracy normalAccuracy)

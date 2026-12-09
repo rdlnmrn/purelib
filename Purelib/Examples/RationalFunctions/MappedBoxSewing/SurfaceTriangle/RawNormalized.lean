@@ -9,7 +9,6 @@ public import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Dom
 public import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jacobian.Boundary.SurfaceReference
 
 import Purelib.Geometry.Plane.Point.RationalMap.Contraction
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 public import Purelib.Geometry.Rational.Plane.Turn.Path.Filling.Grid.Jacobian
 public import Purelib.RationalFunctions.Curve.Turning
@@ -18,7 +17,6 @@ import Purelib.RationalFunctions.Curve.Basic
 public import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Plane.Metric.Gram
 public import Purelib.Geometry.Plane.Point.Basic
 public import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Geometry.Plane.Point.RationalMap
@@ -26,8 +24,6 @@ import Purelib.Polynomial.Multivariate.Sparse
 import Purelib.RationalFunctions.Multivariate.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.RationalFunctions.Multivariate.Composition.Guarded
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
-import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Polynomial.Multivariate.Evaluation
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 import Purelib.Data.Gaussian.Basic

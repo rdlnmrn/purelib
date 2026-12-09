@@ -2,7 +2,7 @@ module
 import Purelib.Data.Gaussian.Norm.Basic
 
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
-public import Purelib.Integration.Path.Dyadic.DyadicTrace
+import Purelib.Integration.Path.Dyadic.DyadicTrace
 import Purelib.Integration.Path.Dyadic.SourceResampling
 import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Riemann.Readings.PrimitiveAreaBounds

@@ -179,32 +179,57 @@ theorem magnitude_nonnegative (fixed : FaceMagnitudeBank domains differential) (
     (Arithmetic.mul_nonneg_direct (by decide) fixed.nonnegative)
 
 set_option genInjectivity false in
+/-- The opposite-sheet, two sheet chart-area, and increment-cancellation requests on one paired resplit boundary. -/
+structure IncludedHoleComparisons (fixed : FaceMagnitudeBank domains differential)
+    (branch : BranchIsolation.Data.Index branches)
+    (paired : WalkOccurrences.PairedWalk current.mesh (boundary bank included branch))
+    (target totalTarget : Rational) where
+  /-- The opposite-sheet source-area request on that exact paired boundary. -/
+  opposite : AreaRequest fixed paired (target / 4 / 10)
+  /-- The source/chart transfer for the retained sheet-zero occurrences. -/
+  zero : SourceChartAreaRequest fixed (paired.sources 0) (target / 4 / 10)
+  /-- The source/chart transfer for the retained sheet-one occurrences. -/
+  one : SourceChartAreaRequest fixed (paired.sources 1) (target / 4 / 10)
+  /-- The increment-cancellation request on the same paired enclosing boundary. -/
+  total : IncrementRequest paired domains differential 0 totalTarget
+
+set_option genInjectivity false in
+/-- Target positivity and cached magnitude, allowance, and stage-readback laws for an included hole request. -/
+structure IncludedHoleRequestLaws (fixed : FaceMagnitudeBank domains differential)
+    (branch : BranchIsolation.Data.Index branches) (target : Rational)
+    (magnitude totalTarget : Rational)
+    (paired : WalkOccurrences.PairedWalk current.mesh (boundary bank included branch))
+    (comparisons : IncludedHoleComparisons bank included fixed branch paired target totalTarget)
+    (index : Nat) : Prop where
+  /-- The requested total hole error is strictly positive. -/
+  positive : 0 < target
+  /-- The cached magnitude reads the actual resplit enclosing boundary. -/
+  magnitude_eq : magnitude = HoleRequests.magnitude bank included fixed branch
+  /-- The increment allowance is the weighted share of one quarter of the target. -/
+  totalTarget_eq : totalTarget = Weighted.allowance (target / 4) (4 * magnitude)
+  /-- The stage is exactly the nested maximum of the three area requests and increment request. -/
+  index_eq : index =
+    max comparisons.opposite.index (max comparisons.zero.index (max comparisons.one.index comparisons.total.index))
+
+set_option genInjectivity false in
 /-- A paid comparison of either original enclosing-cell lap with its actual two-sheet contour on the enlarged grid.
 
 The same paired placement carries opposite-sheet, both source/chart and increment-cancellation requests; the retained
 magnitude pays the lap-total cross term. -/
 structure IncludedHoleRequest (fixed : FaceMagnitudeBank domains differential)
     (branch : BranchIsolation.Data.Index branches) (target : Rational) where
-  /-- The requested total hole error is strictly positive. -/ positive : 0 < target
-  /-- The cached magnitude bound for the actual resplit enclosing boundary. -/ magnitude : Rational
-  /-- The cached magnitude reads the actual resplit enclosing boundary. -/ magnitude_eq : magnitude =
-    HoleRequests.magnitude bank included fixed branch
-  /-- The retained allowance for cancellation of the two sheet increments. -/ totalTarget : Rational
-  /-- The increment allowance is the weighted share of one quarter of the target. -/ totalTarget_eq : totalTarget =
-    Weighted.allowance (target / 4) (4 * magnitude)
-  /-- The actual paired source placement on the resplit enclosing boundary. -/ paired : WalkOccurrences.PairedWalk
-    current.mesh (boundary bank included branch)
-  /-- The opposite-sheet source-area request on that exact paired boundary. -/ opposite : AreaRequest fixed paired
-    (target / 4 / 10)
-  /-- The source/chart transfer for the retained sheet-zero occurrences. -/ zero : SourceChartAreaRequest fixed
-    (paired.sources 0) (target / 4 / 10)
-  /-- The source/chart transfer for the retained sheet-one occurrences. -/ one : SourceChartAreaRequest fixed
-    (paired.sources 1) (target / 4 / 10)
-  /-- The increment-cancellation request on the same paired enclosing boundary. -/ total : IncrementRequest
-    paired domains differential 0 totalTarget
-  /-- The cached common stage paying every retained boundary comparison request. -/ index : Nat
-  /-- The stage is exactly the nested maximum of the three area requests and increment request. -/ index_eq : index =
-    max opposite.index (max zero.index (max one.index total.index))
+  /-- The cached magnitude bound for the actual resplit enclosing boundary. -/
+  magnitude : Rational
+  /-- The retained allowance for cancellation of the two sheet increments. -/
+  totalTarget : Rational
+  /-- The actual paired source placement on the resplit enclosing boundary. -/
+  paired : WalkOccurrences.PairedWalk current.mesh (boundary bank included branch)
+  /-- The retained opposite-sheet, sheet chart-area, and increment-cancellation requests. -/
+  comparisons : IncludedHoleComparisons bank included fixed branch paired target totalTarget
+  /-- The cached common stage paying every retained boundary comparison request. -/
+  index : Nat
+  /-- Target positivity and cached magnitude, allowance, and stage-readback laws. -/
+  laws : IncludedHoleRequestLaws bank included fixed branch target magnitude totalTarget paired comparisons index
 
 constructive_injectivity IncludedHoleRequest
 
@@ -214,6 +239,45 @@ variable {bank included} {fixed : FaceMagnitudeBank
   domains differential}
   {branch : BranchIsolation.Data.Index branches} {target :
     Rational}
+
+/-- The opposite-sheet source-area request on that exact paired boundary. -/
+abbrev opposite (request : IncludedHoleRequest bank included fixed branch target) :
+    AreaRequest fixed request.paired (target / 4 / 10) :=
+  request.comparisons.opposite
+
+/-- The source/chart transfer for the retained sheet-zero occurrences. -/
+abbrev zero (request : IncludedHoleRequest bank included fixed branch target) :
+    SourceChartAreaRequest fixed (request.paired.sources 0) (target / 4 / 10) :=
+  request.comparisons.zero
+
+/-- The source/chart transfer for the retained sheet-one occurrences. -/
+abbrev one (request : IncludedHoleRequest bank included fixed branch target) :
+    SourceChartAreaRequest fixed (request.paired.sources 1) (target / 4 / 10) :=
+  request.comparisons.one
+
+/-- The increment-cancellation request on the same paired enclosing boundary. -/
+abbrev total (request : IncludedHoleRequest bank included fixed branch target) :
+    IncrementRequest request.paired domains differential 0 request.totalTarget :=
+  request.comparisons.total
+
+/-- The requested total hole error is strictly positive. -/
+theorem positive (request : IncludedHoleRequest bank included fixed branch target) : 0 < target :=
+  request.laws.positive
+
+/-- The cached magnitude reads the actual resplit enclosing boundary. -/
+theorem magnitude_eq (request : IncludedHoleRequest bank included fixed branch target) :
+    request.magnitude = HoleRequests.magnitude bank included fixed branch :=
+  request.laws.magnitude_eq
+
+/-- The increment allowance is the weighted share of one quarter of the target. -/
+theorem totalTarget_eq (request : IncludedHoleRequest bank included fixed branch target) :
+    request.totalTarget = Weighted.allowance (target / 4) (4 * request.magnitude) :=
+  request.laws.totalTarget_eq
+
+/-- The stage is exactly the nested maximum of the three area requests and increment request. -/
+theorem index_eq (request : IncludedHoleRequest bank included fixed branch target) :
+    request.index = max request.opposite.index (max request.zero.index (max request.one.index request.total.index)) :=
+  request.laws.index_eq
 
 /-- Prepare one paired resplit enclosing boundary and retain every area and increment request with its paid cross-term
 allowance. -/
@@ -234,8 +298,17 @@ allowance. -/
   let total := IncrementRequest.build paired domains differential 0 totalTarget
     (Weighted.allowance_positive quarterPositive
       (Arithmetic.mul_nonneg_direct (by decide) (magnitude_nonnegative bank included fixed branch)))
-  ⟨positive, magnitude, rfl, totalTarget, rfl, paired, opposite, zero, one, total,
-    max opposite.index (max zero.index (max one.index total.index)), rfl⟩
+  { magnitude := magnitude
+    totalTarget := totalTarget
+    paired := paired
+    comparisons := { opposite := opposite, zero := zero, one := one, total := total }
+    index := max opposite.index (max zero.index (max one.index total.index))
+    laws := by
+      exact
+        { positive := positive
+          magnitude_eq := rfl
+          totalTarget_eq := rfl
+          index_eq := rfl } }
 
 /-- The actual single-differential reading parent on the enlarged mesh. -/
 @[expose, reducible] def AreaSample :=
@@ -286,6 +359,30 @@ theorem OppositeStage (request : IncludedHoleRequest bank included fixed branch 
     (bound : Rational) : Prop := bound = 2 * (first.areaBound + 2 * (opposite.areaBound + second.areaBound))
 
 set_option genInjectivity false in
+/-- Owner-identity, residual/bound readback, and quarter-target payment laws for a hole-area realization. -/
+structure AreaRealizationLaws (request : IncludedHoleRequest bank included fixed branch target)
+    (sample : AreaSample (current := current) (domains := domains) (differential := differential))
+    (later : request.index ≤ sample.stage)
+    (selection : IncludedHoleRequest bank included fixed branch target)
+    (readingParent : AreaSample (current := current) (domains := domains) (differential := differential))
+    (opposite : OppositePart request sample later)
+    (first : FirstPart request sample opposite)
+    (second : SecondPart request sample opposite)
+    (residual : Gaussian) (areaBound : Rational) : Prop where
+  /-- The retained selection is exactly the supplied request. -/
+  selection_eq : selection = request
+  /-- The retained reading parent is exactly the supplied sample. -/
+  readingParent_eq : readingParent = sample
+  /-- The residual cache satisfies the actual retained chart-area identity. -/
+  residual_eq : ResidualIdentity first second residual
+  /-- The bound cache satisfies the retained three-comparison arithmetic identity. -/
+  areaBound_eq : BoundIdentity opposite first second areaBound
+  /-- The actual residual squared norm is bounded by the cached area bound. -/
+  bounded : normSq residual ≤ areaBound
+  /-- The complete retained area bound is paid by one quarter of the target. -/
+  budget : areaBound ≤ target / 4
+
+set_option genInjectivity false in
 /-- The acquired two-sheet hole-area comparison retaining its exact request and reading parent.
 
 Both chart transfers reuse the source observations acquired by the opposite-sheet comparison, and the cached residual is
@@ -293,26 +390,22 @@ paid by one quarter of the target. -/
 structure AreaRealization (request : IncludedHoleRequest bank included fixed branch target)
     (sample : AreaSample (current := current) (domains := domains) (differential := differential)) (later :
       request.index ≤ sample.stage) where
-  /-- The retained hole request used by this realization. -/ selection : IncludedHoleRequest bank included fixed branch
-    target
-  /-- The retained selection is exactly the supplied request. -/ selection_eq : selection = request
-  /-- The retained actual triangle reading parent. -/ readingParent : AreaSample (current := current) (domains :=
-    domains) (differential := differential)
-  /-- The retained reading parent is exactly the supplied sample. -/ readingParent_eq : readingParent = sample
-  /-- The actual opposite-sheet comparison retaining both source observations reused by the chart transfers. -/ opposite
-    : OppositePart request sample later
-  /-- The first source/chart comparison consuming the retained sheet-zero source observation. -/ first : FirstPart
-    request sample opposite
-  /-- The second source/chart comparison consuming the retained sheet-one source observation. -/ second : SecondPart
-    request sample opposite
-  /-- The cached signed discrepancy of the two retained hole chart areas. -/ residual : Gaussian
-  /-- The residual cache satisfies the actual retained chart-area identity. -/ residual_eq : ResidualIdentity first
-    second residual
-  /-- The cached complete three-comparison hole-area bound. -/ areaBound : Rational
-  /-- The bound cache satisfies the retained three-comparison arithmetic identity. -/ areaBound_eq : BoundIdentity
-    opposite first second areaBound
-  /-- The actual residual squared norm is bounded by the cached area bound. -/ bounded : normSq residual ≤ areaBound
-  /-- The complete retained area bound is paid by one quarter of the target. -/ budget : areaBound ≤ target / 4
+  /-- The retained hole request used by this realization. -/
+  selection : IncludedHoleRequest bank included fixed branch target
+  /-- The retained actual triangle reading parent. -/
+  readingParent : AreaSample (current := current) (domains := domains) (differential := differential)
+  /-- The actual opposite-sheet comparison retaining both source observations reused by the chart transfers. -/
+  opposite : OppositePart request sample later
+  /-- The first source/chart comparison consuming the retained sheet-zero source observation. -/
+  first : FirstPart request sample opposite
+  /-- The second source/chart comparison consuming the retained sheet-one source observation. -/
+  second : SecondPart request sample opposite
+  /-- The cached signed discrepancy of the two retained hole chart areas. -/
+  residual : Gaussian
+  /-- The cached complete three-comparison hole-area bound. -/
+  areaBound : Rational
+  /-- Owner-identity, residual/bound readback, and quarter-target payment laws. -/
+  laws : AreaRealizationLaws request sample later selection readingParent opposite first second residual areaBound
 
 constructive_injectivity AreaRealization
 
@@ -349,13 +442,53 @@ hole-area residual. -/
       (by decide : (0 : Rational) ≤ 2)
     refine inner.trans_eq ?_
     exact AreaComparison.stem_tenth_payment (target / 4)
-  ⟨request, rfl, sample, rfl, opposite, first, second, residual, rfl, areaBound, rfl, bounded, budget⟩
+  { selection := request
+    readingParent := sample
+    opposite := opposite
+    first := first
+    second := second
+    residual := residual
+    areaBound := areaBound
+    laws := by
+      exact
+        { selection_eq := rfl
+          readingParent_eq := rfl
+          residual_eq := rfl
+          areaBound_eq := rfl
+          bounded := bounded
+          budget := budget } }
 
 namespace AreaRealization
 
 variable {request : IncludedHoleRequest bank included fixed branch target} {sample : AreaSample (current := current)
   (domains := domains) (differential := differential)}
   {later : request.index ≤ sample.stage}
+
+/-- The retained selection is exactly the supplied request. -/
+theorem selection_eq (result : AreaRealization request sample later) : result.selection = request :=
+  result.laws.selection_eq
+
+/-- The retained reading parent is exactly the supplied sample. -/
+theorem readingParent_eq (result : AreaRealization request sample later) : result.readingParent = sample :=
+  result.laws.readingParent_eq
+
+/-- The residual cache satisfies the actual retained chart-area identity. -/
+theorem residual_eq (result : AreaRealization request sample later) :
+    ResidualIdentity result.first result.second result.residual :=
+  result.laws.residual_eq
+
+/-- The bound cache satisfies the retained three-comparison arithmetic identity. -/
+theorem areaBound_eq (result : AreaRealization request sample later) :
+    BoundIdentity result.opposite result.first result.second result.areaBound :=
+  result.laws.areaBound_eq
+
+/-- The actual residual squared norm is bounded by the cached area bound. -/
+theorem bounded (result : AreaRealization request sample later) : normSq result.residual ≤ result.areaBound :=
+  result.laws.bounded
+
+/-- The complete retained area bound is paid by one quarter of the target. -/
+theorem budget (result : AreaRealization request sample later) : result.areaBound ≤ target / 4 :=
+  result.laws.budget
 
 /-- The cached residual is the difference of the actual resplit enclosing-boundary areas on sheets zero and one. -/
 theorem residual_readback (result : AreaRealization request sample later) :

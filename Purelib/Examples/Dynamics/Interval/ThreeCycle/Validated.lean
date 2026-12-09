@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Examples.Dynamics.Interval.ThreeCycle
+import Purelib.Examples.Dynamics.Interval.ThreeCycle
 public import Purelib.Dynamics.Interval
 import Purelib.Approximation.Gaussian.Name.Coherent.Conjugation
 import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
@@ -114,23 +114,21 @@ def exactHornerStep (polynomial : Basic.CoefficientPolynomial) (source target : 
 /-- Validated period-three input for `quadratic` with cycle `-1 → 0 → 1 → -1`. -/
 def quadraticInput : Input :=
   { polynomial := quadratic
-    first := exactChannel (-1)
-    second := exactChannel 0
-    third := exactChannel 1
-    firstOwner := exactOwner (-1)
-    secondOwner := exactOwner 0
-    thirdOwner := exactOwner 1
+    first := ⟨exactChannel (-1), exactOwner (-1)⟩
+    second := ⟨exactChannel 0, exactOwner 0⟩
+    third := ⟨exactChannel 1, exactOwner 1⟩
     firstReal := exactReal (-1)
-    firstStep := exactHornerStep quadratic (-1) 0 quadratic_cycle.1
-    secondStep := exactHornerStep quadratic 0 1 quadratic_cycle.2.1
-    thirdStep := exactHornerStep quadratic 1 (-1) quadratic_cycle.2.2
+    steps :=
+      ⟨exactHornerStep quadratic (-1) 0 quadratic_cycle.1,
+        exactHornerStep quadratic 0 1 quadratic_cycle.2.1,
+        exactHornerStep quadratic 1 (-1) quadratic_cycle.2.2⟩
     firstSecondDistinct := exactDistinct (by decide) }
 
 /-- The three cycle channels of `quadraticInput` are `-1`, `0`, and `1`. -/
 theorem quadraticInput_channels :
-    quadraticInput.first = exactChannel (-1) ∧
-      quadraticInput.second = exactChannel 0 ∧
-      quadraticInput.third = exactChannel 1 := by
+    quadraticInput.first.channel = exactChannel (-1) ∧
+      quadraticInput.second.channel = exactChannel 0 ∧
+      quadraticInput.third.channel = exactChannel 1 := by
   unfold quadraticInput
   exact ⟨rfl, rfl, rfl⟩
 
@@ -140,31 +138,27 @@ theorem quadraticInput_channels :
 /-- Validated period-three input for `cubic` with cycle `0 → 1/2 → 1 → 0`. -/
 def cubicInput : Input :=
   { polynomial := cubic
-    first := exactChannel 0
-    second := exactChannel (1 / 2)
-    third := exactChannel 1
-    firstOwner := exactOwner 0
-    secondOwner := exactOwner (1 / 2)
-    thirdOwner := exactOwner 1
+    first := ⟨exactChannel 0, exactOwner 0⟩
+    second := ⟨exactChannel (1 / 2), exactOwner (1 / 2)⟩
+    third := ⟨exactChannel 1, exactOwner 1⟩
     firstReal := exactReal 0
-    firstStep := exactHornerStep cubic 0 (1 / 2) cubic_cycle.1
-    secondStep := exactHornerStep cubic (1 / 2) 1 cubic_cycle.2.1
-    thirdStep := exactHornerStep cubic 1 0 cubic_cycle.2.2
+    steps :=
+      ⟨exactHornerStep cubic 0 (1 / 2) cubic_cycle.1,
+        exactHornerStep cubic (1 / 2) 1 cubic_cycle.2.1,
+        exactHornerStep cubic 1 0 cubic_cycle.2.2⟩
     firstSecondDistinct := exactDistinct (by decide) }
 
 /-- Validated period-three input for `reflectedCubic` with reverse cycle `0 → 1 → 1/2 → 0`. -/
 def reflectedCubicInput : Input :=
   { polynomial := reflectedCubic
-    first := exactChannel 0
-    second := exactChannel 1
-    third := exactChannel (1 / 2)
-    firstOwner := exactOwner 0
-    secondOwner := exactOwner 1
-    thirdOwner := exactOwner (1 / 2)
+    first := ⟨exactChannel 0, exactOwner 0⟩
+    second := ⟨exactChannel 1, exactOwner 1⟩
+    third := ⟨exactChannel (1 / 2), exactOwner (1 / 2)⟩
     firstReal := exactReal 0
-    firstStep := exactHornerStep reflectedCubic 0 1 reflectedCubic_cycle.1
-    secondStep := exactHornerStep reflectedCubic 1 (1 / 2) reflectedCubic_cycle.2.1
-    thirdStep := exactHornerStep reflectedCubic (1 / 2) 0 reflectedCubic_cycle.2.2
+    steps :=
+      ⟨exactHornerStep reflectedCubic 0 1 reflectedCubic_cycle.1,
+        exactHornerStep reflectedCubic 1 (1 / 2) reflectedCubic_cycle.2.1,
+        exactHornerStep reflectedCubic (1 / 2) 0 reflectedCubic_cycle.2.2⟩
     firstSecondDistinct := exactDistinct (by decide) }
 
 /-- Construct an exactly `n`-periodic orbit for `quadraticInput` at any requested positive period `n`. -/

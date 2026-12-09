@@ -1,7 +1,10 @@
 module
 
-public import Purelib.RationalFunctions.Curve.Logarithm.Parameterization.Stationary
-public import Purelib.RationalFunctions.Curve.Logarithm.Radius.Potentials
+import Purelib.RationalFunctions.Curve.Logarithm.Parameterization.Stationary
+public import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchor.Unit
+public import Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Positive.Coherent
+public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint.Observation
+public import Purelib.RationalFunctions.Curve.Logarithm.Angular
 import Purelib.Geometry.Rational.Plane.Turn.Path
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
@@ -46,8 +49,8 @@ open Purelib.Riemann.Periods
 theorem stationary_terminal {curve : RationalCurve} {differential : Differential curve}
     {source : BranchAt curve} {targets : List (BranchAt curve)}
     (word : Oriented differential source targets)
-    (same : ∀ index, (word.sourceIndex index).1 = (word.targetIndex index).1) :
-    source.1 = (terminal word).1 := by
+    (same : ∀ index, (word.sourceIndex index).time = (word.targetIndex index).time) :
+    source.time = (terminal word).time := by
   induction word with
   | nil => rfl
   | cons head tail ih =>
@@ -59,19 +62,19 @@ theorem stationary_terminal {curve : RationalCurve} {differential : Differential
 theorem stationary_norm {curve : RationalCurve} {differential : Differential curve}
     {source : BranchAt curve} {targets : List (BranchAt curve)}
     (word : Oriented differential source targets)
-    (same : ∀ index, (word.sourceIndex index).1 = (word.targetIndex index).1) :
-    Gaussian.Norm.Basic.normSq (curve.point source.1) =
-      Gaussian.Norm.Basic.normSq (curve.point (terminal word).1) :=
+    (same : ∀ index, (word.sourceIndex index).time = (word.targetIndex index).time) :
+    Gaussian.Norm.Basic.normSq (curve.point source.time) =
+      Gaussian.Norm.Basic.normSq (curve.point (terminal word).time) :=
   congrArg (fun time => Gaussian.Norm.Basic.normSq (curve.point time)) (stationary_terminal word same)
 
 /-- The retained scan's endpoint directions agree at the actual stationary parameters. -/
 theorem stationary_direction {curve : RationalCurve} {differential : Differential curve}
     {source : BranchAt curve} {targets : List (BranchAt curve)}
     (word : Oriented differential source targets)
-    (same : ∀ index, (word.sourceIndex index).1 = (word.targetIndex index).1)
+    (same : ∀ index, (word.sourceIndex index).time = (word.targetIndex index).time)
     {start stop : Rational} (prepared : Prepared curve start stop)
     (scan : Path.Winding.Comparison prepared.edge 1)
-    (source_eq : source.1 = start) (terminal_eq : (terminal word).1 = stop) :
+    (source_eq : source.time = start) (terminal_eq : (terminal word).time = stop) :
     scan.traversal.initial.direction = scan.traversal.terminal.direction := by
   have ends : scan.interval.lower = scan.interval.upper :=
     scan.start_eq.trans (prepared.edge_start.trans
@@ -89,10 +92,10 @@ actual imaginary signs agree, including on the positive-real cut.
 theorem stationary_crossings {curve : RationalCurve} {differential : Differential curve}
     {source : BranchAt curve} {targets : List (BranchAt curve)}
     (word : Oriented differential source targets)
-    (same : ∀ index, (word.sourceIndex index).1 = (word.targetIndex index).1)
+    (same : ∀ index, (word.sourceIndex index).time = (word.targetIndex index).time)
     {start stop : Rational} (prepared : Prepared curve start stop)
     (scan : Path.Winding.Comparison prepared.edge 1)
-    (source_eq : source.1 = start) (terminal_eq : (terminal word).1 = stop) :
+    (source_eq : source.time = start) (terminal_eq : (terminal word).time = stop) :
     scan.traversal.crossings = 0 := by
   have ends : scan.interval.lower = scan.interval.upper :=
     scan.start_eq.trans (prepared.edge_start.trans
@@ -123,10 +126,10 @@ word and independent scan derive their common norm and direction.
 def stationary_potentials {curve : RationalCurve} {differential : Differential curve}
     {source : BranchAt curve} {targets : List (BranchAt curve)}
     (word : Oriented differential source targets)
-    (same : ∀ index, (word.sourceIndex index).1 = (word.targetIndex index).1)
+    (same : ∀ index, (word.sourceIndex index).time = (word.targetIndex index).time)
     {start stop : Rational} (prepared : Prepared curve start stop)
     (scan : Path.Winding.Comparison prepared.edge 1)
-    (source_eq : source.1 = start) (terminal_eq : (terminal word).1 = stop)
+    (source_eq : source.time = start) (terminal_eq : (terminal word).time = stop)
     (canonical : Source 1) (period : Program Source.periodOperations)
     (periodOriginal : period = canonical.periodProgram)
     (periodFold : CoherentNamed × Geometric.GeometricApproximation)
@@ -135,18 +138,19 @@ def stationary_potentials {curve : RationalCurve} {differential : Differential c
     (last : Source.Endpoint.Observation canonical periodFold scan.traversal.terminal.direction)
     (firstCompared : NamedEquivalent first.fold.1.name (PeriodMatrix.geometricNamed first.fold.2).name)
     (lastCompared : NamedEquivalent last.fold.1.name (PeriodMatrix.geometricNamed last.fold.2).name)
-    (firstPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point source.1))
-    (lastPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point (terminal word).1))
+    (firstPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point source.time))
+    (lastPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point (terminal word).time))
     (firstPotential lastPotential : CoherentNamed)
     (firstOriginal : firstPotential = CoherentNamed.add
       (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.half)
-        (Positive.Coherent.positiveLog (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point source.1))))
+        (Positive.Coherent.positiveLog
+          (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point source.time))))
           (PositiveReal.exact _ firstPositive)))
       (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.imaginaryUnit) first.fold.1))
     (lastOriginal : lastPotential = CoherentNamed.add
       (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.half)
         (Positive.Coherent.positiveLog
-          (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point (terminal word).1))))
+          (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point (terminal word).time))))
           (PositiveReal.exact _ lastPositive)))
       (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.imaginaryUnit) last.fold.1)) :
     NamedEquivalent firstPotential.name lastPotential.name := by
@@ -171,10 +175,10 @@ assumed.
 def stationary_increment {curve : RationalCurve} {differential : Differential curve}
     {source : BranchAt curve} {targets : List (BranchAt curve)}
     (word : Oriented differential source targets)
-    (same : ∀ index, (word.sourceIndex index).1 = (word.targetIndex index).1)
+    (same : ∀ index, (word.sourceIndex index).time = (word.targetIndex index).time)
     {start stop : Rational} (prepared : Prepared curve start stop)
     (scan : Path.Winding.Comparison prepared.edge 1)
-    (source_eq : source.1 = start) (terminal_eq : (terminal word).1 = stop)
+    (source_eq : source.time = start) (terminal_eq : (terminal word).time = stop)
     (canonical : Source 1) (period : Program Source.periodOperations)
     (periodOriginal : period = canonical.periodProgram)
     (periodFold : CoherentNamed × Geometric.GeometricApproximation)
@@ -183,18 +187,19 @@ def stationary_increment {curve : RationalCurve} {differential : Differential cu
     (last : Source.Endpoint.Observation canonical periodFold scan.traversal.terminal.direction)
     (firstCompared : NamedEquivalent first.fold.1.name (PeriodMatrix.geometricNamed first.fold.2).name)
     (lastCompared : NamedEquivalent last.fold.1.name (PeriodMatrix.geometricNamed last.fold.2).name)
-    (firstPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point source.1))
-    (lastPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point (terminal word).1))
+    (firstPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point source.time))
+    (lastPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point (terminal word).time))
     (firstPotential lastPotential : CoherentNamed)
     (firstOriginal : firstPotential = CoherentNamed.add
       (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.half)
-        (Positive.Coherent.positiveLog (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point source.1))))
+        (Positive.Coherent.positiveLog
+          (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point source.time))))
           (PositiveReal.exact _ firstPositive)))
       (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.imaginaryUnit) first.fold.1))
     (lastOriginal : lastPotential = CoherentNamed.add
       (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.half)
         (Positive.Coherent.positiveLog
-          (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point (terminal word).1))))
+          (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point (terminal word).time))))
           (PositiveReal.exact _ lastPositive)))
       (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.imaginaryUnit) last.fold.1))
     (integral : PrimitivePath.Integral word.primitive)
@@ -222,10 +227,10 @@ integer coefficient; its vanishing follows from the stationary geometry.
 def stationary_reading {curve : RationalCurve} {differential : Differential curve}
     {source : BranchAt curve} {targets : List (BranchAt curve)}
     (word : Oriented differential source targets)
-    (same : ∀ index, (word.sourceIndex index).1 = (word.targetIndex index).1)
+    (same : ∀ index, (word.sourceIndex index).time = (word.targetIndex index).time)
     {start stop : Rational} (prepared : Prepared curve start stop)
     (scan : Path.Winding.Comparison prepared.edge 1)
-    (source_eq : source.1 = start) (terminal_eq : (terminal word).1 = stop)
+    (source_eq : source.time = start) (terminal_eq : (terminal word).time = stop)
     (canonical : Source 1) (period : Program Source.periodOperations)
     (periodOriginal : period = canonical.periodProgram)
     (periodFold : CoherentNamed × Geometric.GeometricApproximation)
@@ -234,18 +239,19 @@ def stationary_reading {curve : RationalCurve} {differential : Differential curv
     (last : Source.Endpoint.Observation canonical periodFold scan.traversal.terminal.direction)
     (firstCompared : NamedEquivalent first.fold.1.name (PeriodMatrix.geometricNamed first.fold.2).name)
     (lastCompared : NamedEquivalent last.fold.1.name (PeriodMatrix.geometricNamed last.fold.2).name)
-    (firstPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point source.1))
-    (lastPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point (terminal word).1))
+    (firstPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point source.time))
+    (lastPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point (terminal word).time))
     (firstPotential lastPotential : CoherentNamed)
     (firstOriginal : firstPotential = CoherentNamed.add
       (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.half)
-        (Positive.Coherent.positiveLog (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point source.1))))
+        (Positive.Coherent.positiveLog
+          (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point source.time))))
           (PositiveReal.exact _ firstPositive)))
       (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.imaginaryUnit) first.fold.1))
     (lastOriginal : lastPotential = CoherentNamed.add
       (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.half)
         (Positive.Coherent.positiveLog
-          (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point (terminal word).1))))
+          (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point (terminal word).time))))
           (PositiveReal.exact _ lastPositive)))
       (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.imaginaryUnit) last.fold.1))
     (integral : PrimitivePath.Integral word.primitive)

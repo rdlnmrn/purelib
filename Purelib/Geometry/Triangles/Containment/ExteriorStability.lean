@@ -1,4 +1,5 @@
 module
+import Purelib.Data.Rat.Fraction.Order.Field
 
 public import Purelib.Geometry.Triangles.InteriorPoint.Overlap
 import Purelib.Data.Rat.Fraction.Order.Arithmetic

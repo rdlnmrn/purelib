@@ -5,7 +5,7 @@ import Purelib.Data.Rat.Interval.Bisection
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Piece
 public import Purelib.Data.List.DependentProduct
 import Purelib.Algebra.Quadratic.Pair.Polynomial
-public import Purelib.Integration.Polynomial.Gaussian.Path.Uniform
+import Purelib.Integration.Polynomial.Gaussian.Path.Uniform
 import Purelib.Data.List.Map
 import Purelib.Data.Nat.BinaryNormalization
 import Purelib.Data.Nat.Subtraction

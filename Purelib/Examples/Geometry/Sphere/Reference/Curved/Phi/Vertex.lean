@@ -2,7 +2,6 @@ module
 
 import Purelib.Geometry.Plane.Metric.Field.Pullback
 
-import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Triangle.Metric
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Triangle
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Geometry.Rational.Plane.Turn.Lifted.Parameter
@@ -61,7 +60,6 @@ import Purelib.Geometry.Surfaces.Triangulation.Turning.Expression.Source
 import Purelib.Topology.Surface.Triangulation.Octahedron
 import Purelib.Geometry.Plane.Point.RationalMap.Curve
 import Purelib.Geometry.Plane.Metric.Isometry
-import Purelib.Geometry.Plane.Metric.Frame
 import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Geometry.Space.Sphere.Stereographic
 import Purelib.Geometry.Plane.Metric.Field.DeterminantFactor.Frame
@@ -147,8 +145,8 @@ public theorem native_inside (corner : Occurrence Triangulation.Octahedron.owner
 
 /-- The supplied phi row maps its actual triangle domain into the original sector of either face. -/
 public theorem mapped_inside (quarter : Quadrant) (row : Row quarter) (point : Point Rational)
-    (admitted : Sector.Triangle.Contains quarter point) : Sector.Contains quarter (row.1.val.eval point) := by
-  rewrite [row.1.property]
+    (admitted : Sector.Triangle.Contains quarter point) : Sector.Contains quarter (row.map.eval point) := by
+  rewrite [row.map_eq]
   exact (Sector.Triangle.chart quarter).image_mem point admitted
 
 /-- Equal original hemisphere choices retain exactly the same physical inverse reading. -/
@@ -221,7 +219,7 @@ public theorem overlap_positive (first last : Fin 8) (different : ¬ (first.val 
 
 /-- A crossed chart cache stores only the genuinely missing composite map and its own partial tables. -/
 public abbrev OverlapRow (quarter : Quadrant) : Type :=
-  (map : { value : RationalMap // value = Transition.map.compose (caches.2.get quarter).1.val }) ×
+  (map : { value : RationalMap // value = Transition.map.compose (caches.2.get quarter).map }) ×
     RationalMap.Expressions map.val
 
 /-- Adopt the complete composite cache before constructing its actual map and expression bank once. -/
@@ -229,7 +227,7 @@ public def prepareOverlap (quarter : Quadrant) (cached : Option (OverlapRow quar
   match cached with
   | some retained => retained
   | none =>
-    let map := Transition.map.compose (caches.2.get quarter).1.val
+    let map := Transition.map.compose (caches.2.get quarter).map
     ⟨⟨map, rfl⟩, RationalMap.Expressions.ofMap map⟩
 
 /-- A supplied composite cache retains both its whole original map and its same partial tables. -/
@@ -243,7 +241,7 @@ private theorem prepareOverlap_saved (quarter : Quadrant) (retained : OverlapRow
 public def chartRow (corner : Occurrence Triangulation.Octahedron.owner) :
     (actual : RationalMap) × RationalMap.Expressions actual :=
   if corner.face.val < 4 ↔ (face corner.vertex).val < 4 then
-    ⟨(caches.2.get (Cells.quadrant corner.face)).1.val, (caches.2.get (Cells.quadrant corner.face)).2.1⟩
+    ⟨(caches.2.get (Cells.quadrant corner.face)).map, (caches.2.get (Cells.quadrant corner.face)).expressions⟩
   else ⟨(overlaps.get (Cells.quadrant corner.face)).1.val, (overlaps.get (Cells.quadrant corner.face)).2⟩
 
 /-- Read the same selected map owner without reconstructing its rational composition. -/
@@ -257,30 +255,30 @@ public def expressions (corner : Occurrence Triangulation.Octahedron.owner) : Ra
 /-- The actual native-to-common map reads the original common inverse on its true physical overlap. -/
 public theorem transition (corner : Occurrence Triangulation.Octahedron.owner) :
     Atlas.Transition
-      (fun point => Cells.position corner.face ((caches.2.get (Cells.quadrant corner.face)).1.val.eval point))
+      (fun point => Cells.position corner.face ((caches.2.get (Cells.quadrant corner.face)).map.eval point))
       (coordinates corner.vertex) (Sector.Triangle.Contains (Cells.quadrant corner.face))
       (region corner.vertex) (map corner) := by
   intro point domain member
   let row := caches.2.get (Cells.quadrant corner.face)
   have actualDomain := (row_admitted _ row point domain).1
-  have imageDomain : Cells.Contains corner.face (row.1.val.eval point) :=
+  have imageDomain : Cells.Contains corner.face (row.map.eval point) :=
     mapped_inside _ row point domain
   dsimp only [map, chartRow]
   by_cases same : corner.face.val < 4 ↔ (face corner.vertex).val < 4
   · rewrite [ite_eq_left same]
-    exact ⟨actualDomain, (same_coordinates corner.face (face corner.vertex) same (row.1.val.eval point)).symm⟩
+    exact ⟨actualDomain, (same_coordinates corner.face (face corner.vertex) same (row.map.eval point)).symm⟩
   · rewrite [ite_eq_right same]
     change (overlaps.get (Cells.quadrant corner.face)).1.val.Defined point ∧
       (overlaps.get (Cells.quadrant corner.face)).1.val.eval point = _
     rewrite [(overlaps.get (Cells.quadrant corner.face)).1.property]
-    have old := overlap_coordinates corner.face (face corner.vertex) same (row.1.val.eval point) imageDomain member
+    have old := overlap_coordinates corner.face (face corner.vertex) same (row.map.eval point) imageDomain member
     exact ⟨RationalMap.compose_defined _ _ _ actualDomain old.1,
       (RationalMap.compose_eval _ _ _ actualDomain old.1).trans old.2⟩
 
 /-- The original vertex images place each retained occurrence in its actual common chart region. -/
 private theorem common_inside (corner : Occurrence Triangulation.Octahedron.owner) :
     region corner.vertex
-      (Cells.position corner.face ((caches.2.get (Cells.quadrant corner.face)).1.val.eval
+      (Cells.position corner.face ((caches.2.get (Cells.quadrant corner.face)).map.eval
         ((Reference.inputs corner.face).points corner.position))) := by
   have physical := vertex_images corner
   change Cells.position corner.face ((maps.get (Cells.quadrant corner.face)).eval
@@ -291,7 +289,7 @@ private theorem common_inside (corner : Occurrence Triangulation.Octahedron.owne
 /-- The crossed row uses its genuine original hemisphere overlap at that actual vertex. -/
 private theorem crossed_inside (corner : Occurrence Triangulation.Octahedron.owner)
     (different : ¬ (corner.face.val < 4 ↔ (face corner.vertex).val < 4)) :
-    Transition.Overlap ((caches.2.get (Cells.quadrant corner.face)).1.val.eval
+    Transition.Overlap ((caches.2.get (Cells.quadrant corner.face)).map.eval
       ((Reference.inputs corner.face).points corner.position)) :=
   overlap_positive corner.face (face corner.vertex) different _
     (mapped_inside _ _ _ (native_inside corner)) (common_inside corner)
@@ -299,7 +297,7 @@ private theorem crossed_inside (corner : Occurrence Triangulation.Octahedron.own
 /-- The same positive phi determinant is read from its retained expression bank at the actual native point. -/
 public theorem row_positive (quarter : Quadrant) (point : Point Rational)
     (domain : Sector.Triangle.Contains quarter point) :
-    0 < (caches.2.get quarter).2.1.determinant.eval (Point.environment point) :=
+    0 < (caches.2.get quarter).expressions.determinant.eval (Point.environment point) :=
   (map_positive quarter (caches.2.get quarter) point domain
     (RationalMap.Differential.ofPoint _ _ (row_admitted quarter (caches.2.get quarter) point domain))).trans_eq
       (RationalMap.Differential.ofPoint _ _
@@ -308,12 +306,12 @@ public theorem row_positive (quarter : Quadrant) (point : Point Rational)
 /-- Actual composite partials retain a positive product of the original overlap and phi determinants. -/
 public theorem overlap_determinant (quarter : Quadrant) (saved : OverlapRow quarter)
     (point : Point Rational) (domain : Sector.Triangle.Contains quarter point)
-    (overlap : Transition.Overlap ((caches.2.get quarter).1.val.eval point)) :
+    (overlap : Transition.Overlap ((caches.2.get quarter).map.eval point)) :
     0 < saved.2.determinant.eval (Point.environment point) := by
   rcases saved with ⟨⟨actual, original⟩, partials⟩
   cases original
   have identity := RationalMap.Expressions.determinant_compose Transition.expressions
-    (caches.2.get quarter).2.1 partials point
+    (caches.2.get quarter).expressions partials point
     (row_admitted quarter (caches.2.get quarter) point domain).1 (Transition.map_defined _ overlap)
   exact identity.symm ▸ Arithmetic.mul_pos_direct
     (Transition.determinant_positive _ overlap) (row_positive quarter point domain)
@@ -367,13 +365,13 @@ private def vertexMapDatum (corner : Occurrence Triangulation.Octahedron.owner) 
     exact RationalMap.Differential.ofPoint _ _ admitted
   · rewrite [ite_eq_right same]
     intro admitted
-    let inner := RationalMap.Differential.ofPoint (caches.2.get quarter).2.1 point
+    let inner := RationalMap.Differential.ofPoint (caches.2.get quarter).expressions point
       (row_admitted quarter (caches.2.get quarter) point (native_inside corner))
     have overlap : Transition.Overlap inner.image :=
       Eq.mpr (congrArg Transition.Overlap inner.image_eq) (crossed_inside corner same)
     let outer := RationalMap.Differential.ofPoint Transition.expressions inner.image
       (Transition.admitted inner.image overlap)
-    let compose {map : RationalMap} (original : map = Transition.map.compose (caches.2.get quarter).1.val)
+    let compose {map : RationalMap} (original : map = Transition.map.compose (caches.2.get quarter).map)
         {bank : RationalMap.Expressions map} {admitted : bank.Admitted point} :
         RationalMap.Differential bank point admitted := by
       cases original
@@ -438,12 +436,12 @@ public theorem source_admitted (corner : Occurrence Triangulation.Octahedron.own
       (source_admitted corner) :=
   Eq.ndrec (motive := fun point => (admitted : (metric corner).Admitted point) →
     Field.Differential (metric corner) point admitted)
-    (fun _ => ((nativeCorners.get (Cells.quadrant corner.face)).get corner.position).1)
+    (fun _ => ((nativeCorners.get (Cells.quadrant corner.face)).get corner.position).data)
     (native_point corner).symm (source_admitted corner)
 
 /-- The point-index transport retains the whole original native form cache literally. -/
 public theorem sourceData_form (corner : Occurrence Triangulation.Octahedron.owner) :
-    (sourceData corner).form = ((nativeCorners.get (Cells.quadrant corner.face)).get corner.position).1.form :=
+    (sourceData corner).form = ((nativeCorners.get (Cells.quadrant corner.face)).get corner.position).data.form :=
   datum_form_transport _ (native_point corner).symm (source_admitted corner)
 
 /-- The old common vertex metric admits the actual common-map image without another metric evaluation. -/
@@ -467,8 +465,8 @@ private theorem targetData_form (corner : Occurrence Triangulation.Octahedron.ow
 /-- The original direct crossed pullback reads the same native form at its genuine chart-domain point. -/
 public theorem overlap_form (quarter : Quadrant) (saved : OverlapRow quarter) (point : Point Rational)
     (domain : Sector.Triangle.Contains quarter point)
-    (overlap : Transition.Overlap ((caches.2.get quarter).1.val.eval point)) :
-    (caches.2.get quarter).2.2.1.source.formAt point =
+    (overlap : Transition.Overlap ((caches.2.get quarter).map.eval point)) :
+    (caches.2.get quarter).pullback.source.formAt point =
       (Stereographic.metric.formAt (saved.1.val.eval point)).pullback
         (Matrix.RationalFunctions.eval
           (Point.environment point) saved.2.jacobian) := by
@@ -478,14 +476,15 @@ public theorem overlap_form (quarter : Quadrant) (saved : OverlapRow quarter) (p
   let direct := Field.Pullback.ofMap Stereographic.metric partials
   have mapDomain := (row_admitted quarter row point domain).1
   have outerDomain := Transition.map_defined _ overlap
-  let outerData := RationalMap.Differential.ofPoint Transition.expressions (row.1.val.eval point)
+  let outerData := RationalMap.Differential.ofPoint Transition.expressions (row.map.eval point)
     (Transition.admitted _ overlap)
   have forms := Transition.source_form outerData overlap
-  have compared := Field.Pullback.source_form_compose_of_metric Transition.pullback row.2.2.1 direct point
+  have compared := Field.Pullback.source_form_compose_of_metric Transition.pullback row.pullback direct point
     mapDomain outerDomain (RationalMap.compose_defined _ _ _ mapDomain outerDomain)
     (Stereographic.metric_admitted _).1 (Stereographic.metric_admitted _).1 forms.symm
     (RationalMap.compose_eval _ _ _ mapDomain outerDomain)
-    (RationalMap.Expressions.jacobian_compose Transition.expressions row.2.1 partials point mapDomain outerDomain)
+    (RationalMap.Expressions.jacobian_compose Transition.expressions row.expressions partials
+      point mapDomain outerDomain)
   exact compared.trans (direct.source_form point
     (RationalMap.compose_defined _ _ _ mapDomain outerDomain) (Stereographic.metric_admitted _).1)
 
@@ -497,12 +496,13 @@ private theorem selected_form (corner : Occurrence Triangulation.Octahedron.owne
           (Point.environment ((Reference.inputs corner.face).points corner.position))
         (expressions corner).jacobian) := by
   have comparison : (metric corner).formAt ((Reference.inputs corner.face).points corner.position) =
-      (caches.2.get (Cells.quadrant corner.face)).2.2.1.source.formAt
+      (caches.2.get (Cells.quadrant corner.face)).pullback.source.formAt
         ((Reference.inputs corner.face).points corner.position) := by
     have assignment := (native_corner_assignment (Cells.quadrant corner.face) corner.position).2.1
-    have same := ((nativeCorners.get (Cells.quadrant corner.face)).get corner.position).1.form_eq.symm.trans assignment
+    have same :=
+      ((nativeCorners.get (Cells.quadrant corner.face)).get corner.position).data.form_eq.symm.trans assignment
     change (metric corner).formAt (nativeVertex (Cells.quadrant corner.face) corner.position) =
-      (caches.2.get (Cells.quadrant corner.face)).2.2.1.source.formAt
+      (caches.2.get (Cells.quadrant corner.face)).pullback.source.formAt
         (nativeVertex (Cells.quadrant corner.face) corner.position) at same
     rewrite [native_point corner]
     exact same
@@ -510,7 +510,7 @@ private theorem selected_form (corner : Occurrence Triangulation.Octahedron.owne
   dsimp only [expressions, map, chartRow]
   by_cases same : corner.face.val < 4 ↔ (face corner.vertex).val < 4
   · rewrite [ite_eq_left same]
-    exact (caches.2.get (Cells.quadrant corner.face)).2.2.1.source_form _
+    exact (caches.2.get (Cells.quadrant corner.face)).pullback.source_form _
       (row_admitted _ _ _ (native_inside corner)).1 (Stereographic.metric_admitted _).1
   · rewrite [ite_eq_right same]
     exact overlap_form _ _ _ (native_inside corner) (crossed_inside corner same)
@@ -565,7 +565,7 @@ public theorem common_admitted (vertex : Fin 6) : Stereographic.metric.Admitted 
 /-- The original physical vertex assignment is unchanged by adopting the saved row maps directly. -/
 public theorem images : Triangulation.FaceData.VertexImages Triangulation.Octahedron.owner Reference.inputs
     (fun originalFace point =>
-      Cells.position originalFace ((caches.2.get (Cells.quadrant originalFace)).1.val.eval point))
+      Cells.position originalFace ((caches.2.get (Cells.quadrant originalFace)).map.eval point))
     Cells.vertexPosition := by
   intro corner
   have original := vertex_images corner
@@ -590,7 +590,7 @@ public def columnCache : Thunk (Triangulation.Atlas.Vertex.Column
     (Ambient := Vector3 Rational) (vertexCount := 6) (faceCount := 8) (owner := Triangulation.Octahedron.owner)
     (points := fun corner => (Reference.inputs corner.face).points corner.position)
     (position := fun originalFace point =>
-      Cells.position originalFace ((caches.2.get (Cells.quadrant originalFace)).1.val.eval point))
+      Cells.position originalFace ((caches.2.get (Cells.quadrant originalFace)).map.eval point))
     (vertices := Cells.vertexPosition)
     (nativeDomain := fun originalFace => Sector.Triangle.Contains (Cells.quadrant originalFace))
     (coordinates := coordinates) (commonPoints := points) (commonPosition := position)
@@ -615,7 +615,7 @@ public def columnCache : Thunk (Triangulation.Atlas.Vertex.Column
 /-- Each column entry retains the original physical vertex and both actual Jacobian-image side rays. -/
 private theorem column_readback (code : Fin 24) :
     let corner := Occurrence.ofCode Triangulation.Octahedron.owner code
-    position corner.vertex ((column ()).sectors.get code).1 = Cells.vertexPosition corner.vertex ∧
+    position corner.vertex ((column ()).sectors.get code).base = Cells.vertexPosition corner.vertex ∧
       ((column ()).sectors.get code).corner.left =
         Point.Vector.transform (mapData corner).jacobian (native corner).corner.left ∧
       ((column ()).sectors.get code).corner.right =
@@ -695,9 +695,9 @@ neither ambient positions nor distinct hemisphere charts are identified.
 private theorem mesh_corner_assignment (corner : Occurrence Triangulation.Octahedron.owner) :
     let quarter := Cells.quadrant corner.face
     let sector := nativeSector quarter corner.position
-    let datum := ((nativeCorners.get quarter).get corner.position).1
+    let datum := ((nativeCorners.get quarter).get corner.position).data
     sector.base = (Reference.inputs corner.face).points corner.position ∧
-      datum.form = (caches.2.get quarter).2.2.1.source.formAt sector.base ∧
+      datum.form = (caches.2.get quarter).pullback.source.formAt sector.base ∧
       (nativeSide quarter corner.position).2.1.chartPoint 0 = sector.base ∧
       (nativeSide quarter (Occurrence.previousPosition corner.position)).2.1.chartPoint 1 = sector.base ∧
       sector.corner.left = (nativeSide quarter corner.position).2.1.chartTangent 0 ∧
@@ -712,7 +712,7 @@ private theorem mesh_corner_assignment (corner : Occurrence Triangulation.Octahe
 
 /-- The actual target metric at either original face remains induced by that face's own saved chart tangents. -/
 private theorem mesh_metric_induced (corner : Occurrence Triangulation.Octahedron.owner) :
-    let point := (caches.2.get (Cells.quadrant corner.face)).1.val.eval
+    let point := (caches.2.get (Cells.quadrant corner.face)).map.eval
       ((Reference.inputs corner.face).points corner.position)
     Stereographic.metric.formAt point = Face.Chart.gram
       (Cells.tangent corner.face point 0) (Cells.tangent corner.face point 1) :=
@@ -720,7 +720,7 @@ private theorem mesh_metric_induced (corner : Occurrence Triangulation.Octahedro
 
 /-- The same saved native map reads the actual original global vertex through its own hemisphere chart. -/
 private theorem mesh_corner_position (corner : Occurrence Triangulation.Octahedron.owner) :
-    Cells.position corner.face ((caches.2.get (Cells.quadrant corner.face)).1.val.eval
+    Cells.position corner.face ((caches.2.get (Cells.quadrant corner.face)).map.eval
       ((Reference.inputs corner.face).points corner.position)) = Cells.vertexPosition corner.vertex := by
   have actual := vertex_images corner
   change Cells.position corner.face ((maps.get (Cells.quadrant corner.face)).eval
@@ -834,9 +834,9 @@ private def prepareMeshCornerFolds
     let whole := meshCornerWhole images scans sources faces face
     let geometric := Sum.geometricList (word.map fun _ => meshQuarterView)
     let original := mesh_corner_whole_original images scans sources faces face
-    ⟨whole, geometric, ⟨Sum.equivalent_geometric_ofHeadComparisons
+    ⟨whole, geometric, Sum.equivalent_geometric_ofHeadComparisons
       (meshCornerHead images scans sources faces) (fun _ => meshQuarterView)
-      (mesh_corner_view images scans sources faces) word whole geometric original rfl, original, rfl⟩⟩
+      (mesh_corner_view images scans sources faces) word whole geometric original rfl, original, rfl⟩
 
 /-- Whole local-fold adoption preserves the original per-face heads, geometries and completed controllers. -/
 private theorem prepareMeshCornerFolds_saved
@@ -907,8 +907,8 @@ variable
 /-- The same original vertex-ordered corner whole gives zero total defect without any face-excess premise. -/
 public def mesh_defect_zero :
     NamedEquivalent balance.defect.name (CoherentNamed.Coherence.exact 0).name := by
-  have counted := mesh_corner_count images scans sources faces Reference.enumeration.vertices vertexFold.1
-    vertexFold.2.2.property.1 24 mesh_vertex_inventory.2
+  have counted := mesh_corner_count images scans sources faces Reference.enumeration.vertices vertexFold.value
+    vertexFold.value_eq 24 mesh_vertex_inventory.2
   have half : NamedEquivalent (Multiple.intMultiple 24 (Realized.Canonical.canonicalHeads 0)).name
       (Multiple.intMultiple 12 Weights.Euler.half).name :=
     Multiple.intMultiple_twice (Realized.Canonical.canonicalHeads 0) Weights.Euler.half (NamedEquivalent.refl _) 12
@@ -947,18 +947,18 @@ private def mesh_curvature_period
     NamedEquivalent curvatureWhole.name (Multiple.intMultiple Triangulation.Octahedron.owner.eulerCharacteristic
       Realized.Canonical.canonicalFolds.1).name := by
   have localOriginal (face : Fin 8) : meshFaceExcess images scans sources faces face =
-      CoherentNamed.add (localCorners.get face).1 (CoherentNamed.neg Weights.Euler.half) :=
+      CoherentNamed.add (localCorners.get face).value (CoherentNamed.neg Weights.Euler.half) :=
     (mesh_face_excess_original images scans sources faces face).trans
       (congrArg (fun head => CoherentNamed.add head (CoherentNamed.neg Weights.Euler.half))
         ((mesh_corner_whole_original images scans sources faces face).trans
-          (localCorners.get face).2.2.property.1.symm))
+          (localCorners.get face).value_eq.symm))
   let grouped := balance.excess_of_faces localCorners (meshFaceExcess images scans sources faces)
     localOriginal meshFaceView localFold
   let physical := Sum.equivalent_geometric_ofHeadComparisons
     (fun face : Fin 8 => positiveCurvature (Cells.quadrant face)) meshFaceView mesh_curvature_view
-    (List.ofFn (fun face : Fin 8 => face)) curvatureWhole localFold.2.1 curvatureOriginal
-    localFold.2.2.property.2
-  exact physical.trans (localFold.2.2.val.symm.trans (grouped.trans
+    (List.ofFn (fun face : Fin 8 => face)) curvatureWhole localFold.geometric curvatureOriginal
+    localFold.geometric_eq
+  exact physical.trans (localFold.relation.symm.trans (grouped.trans
     (mesh_excess_period images scans sources faces vertexFold faceFold balance)))
 
 end
@@ -1025,11 +1025,13 @@ private theorem physical_ray_values (quarter : Quadrant) (selected : Fin 3) :
 
 /-- The actual phi Jacobian maps both native side germs to those same original curved-side germs. -/
 private theorem row_rays (quarter : Quadrant) (row : Row quarter) (selected : Fin 3) :
-    transform (Matrix.RationalFunctions.eval (Point.environment (nativeVertex quarter selected)) row.2.1.jacobian)
+    transform (Matrix.RationalFunctions.eval (Point.environment (nativeVertex quarter selected))
+          row.expressions.jacobian)
         (nativeOutgoing quarter selected) = physicalLeft quarter selected ∧
-      transform (Matrix.RationalFunctions.eval (Point.environment (nativeVertex quarter selected)) row.2.1.jacobian)
+      transform (Matrix.RationalFunctions.eval (Point.environment (nativeVertex quarter selected))
+            row.expressions.jacobian)
         (nativeIncoming quarter selected) = physicalRight quarter selected := by
-  rcases row with ⟨⟨actual, original⟩, partials, pullback, density, coframe⟩
+  rcases row with ⟨actual, original, partials, pullback, density, _, coframe, _⟩
   cases original
   have jets := Sector.Triangle.toSector_vertex_germs quarter partials
   rewrite [(native_ray_values quarter selected).1, (native_ray_values quarter selected).2,
@@ -1071,7 +1073,7 @@ private theorem native_rays (corner : Occurrence Triangulation.Octahedron.owner)
 
 /-- The original phi map fixes the same original native mesh vertex before any chart overlap is applied. -/
 private theorem fixed_point (corner : Occurrence Triangulation.Octahedron.owner) :
-    (caches.2.get (Cells.quadrant corner.face)).1.val.eval
+    (caches.2.get (Cells.quadrant corner.face)).map.eval
       ((Reference.inputs corner.face).points corner.position) =
         (Reference.inputs corner.face).points corner.position := by
   have original := reference_map_vertex maps maps_reference corner
@@ -1081,15 +1083,15 @@ private theorem fixed_point (corner : Occurrence Triangulation.Octahedron.owner)
 /-- Every retained crossed Jacobian reads the product of those same original chart partial banks. -/
 public theorem overlap_jacobian (quarter : Quadrant) (saved : OverlapRow quarter) (point : Point Rational)
     (domain : Sector.Triangle.Contains quarter point)
-    (overlap : Transition.Overlap ((caches.2.get quarter).1.val.eval point)) :
+    (overlap : Transition.Overlap ((caches.2.get quarter).map.eval point)) :
     Matrix.RationalFunctions.eval (Point.environment point) saved.2.jacobian =
       Matrix.mul (Matrix.RationalFunctions.eval
-        (Point.environment ((caches.2.get quarter).1.val.eval point)) Transition.expressions.jacobian)
-        (Matrix.RationalFunctions.eval (Point.environment point) (caches.2.get quarter).2.1.jacobian) := by
+        (Point.environment ((caches.2.get quarter).map.eval point)) Transition.expressions.jacobian)
+        (Matrix.RationalFunctions.eval (Point.environment point) (caches.2.get quarter).expressions.jacobian) := by
   rcases saved with ⟨⟨actual, original⟩, partials⟩
   cases original
-  exact RationalMap.Expressions.jacobian_compose Transition.expressions (caches.2.get quarter).2.1 partials point
-    (row_admitted _ _ _ domain).1 (Transition.map_defined _ overlap)
+  exact RationalMap.Expressions.jacobian_compose Transition.expressions (caches.2.get quarter).expressions
+    partials point (row_admitted _ _ _ domain).1 (Transition.map_defined _ overlap)
 
 /-- A same-hemisphere common map carries the original native corner rays to the same old curved-cell rays. -/
 private theorem same_map_rays (corner : Occurrence Triangulation.Octahedron.owner)
@@ -1100,7 +1102,7 @@ private theorem same_map_rays (corner : Occurrence Triangulation.Octahedron.owne
         physicalRight (Cells.quadrant corner.face) corner.position := by
   have jacobian : (mapData corner).jacobian = Matrix.RationalFunctions.eval
       (Point.environment ((Reference.inputs corner.face).points corner.position))
-        (caches.2.get (Cells.quadrant corner.face)).2.1.jacobian := by
+        (caches.2.get (Cells.quadrant corner.face)).expressions.jacobian := by
     apply (mapData corner).jacobian_eq.trans
     dsimp only [expressions, map, chartRow]
     rewrite [ite_eq_left same]
@@ -1114,7 +1116,7 @@ private theorem same_map_rays (corner : Occurrence Triangulation.Octahedron.owne
 private theorem crossed_map_rays (corner : Occurrence Triangulation.Octahedron.owner)
     (different : ¬ (corner.face.val < 4 ↔ (face corner.vertex).val < 4)) :
     let outer := Matrix.RationalFunctions.eval
-      (Point.environment ((caches.2.get (Cells.quadrant corner.face)).1.val.eval
+      (Point.environment ((caches.2.get (Cells.quadrant corner.face)).map.eval
         ((Reference.inputs corner.face).points corner.position))) Transition.expressions.jacobian
     transform (mapData corner).jacobian (native corner).corner.left =
         transform outer (physicalLeft (Cells.quadrant corner.face) corner.position) ∧
@@ -1123,7 +1125,7 @@ private theorem crossed_map_rays (corner : Occurrence Triangulation.Octahedron.o
   intro outer
   have jacobian : (mapData corner).jacobian = Matrix.mul outer
       (Matrix.RationalFunctions.eval (Point.environment ((Reference.inputs corner.face).points corner.position))
-        (caches.2.get (Cells.quadrant corner.face)).2.1.jacobian) := by
+        (caches.2.get (Cells.quadrant corner.face)).expressions.jacobian) := by
     apply (mapData corner).jacobian_eq.trans
     dsimp only [expressions, map, chartRow]
     rewrite [ite_eq_right different]
@@ -1173,7 +1175,7 @@ private theorem equator_map_rays (quarter : Quadrant) (index : Equator.Stars.Ind
     have point := (fixed_point corner).trans
       ((boundary_native_point corner.face corner.position).trans (Equator.Stars.source_point quarter index))
     have jacobian : Matrix.RationalFunctions.eval
-        (Point.environment ((caches.2.get (Cells.quadrant corner.face)).1.val.eval
+        (Point.environment ((caches.2.get (Cells.quadrant corner.face)).map.eval
           ((Reference.inputs corner.face).points corner.position))) Transition.expressions.jacobian =
         (Equator.mapData.get
           (Equator.vertexQuarter (Cells.quadrant corner.face) (Equator.Stars.slot corner))).jacobian :=
@@ -1527,7 +1529,7 @@ private theorem commonData_form (vertex : Fin 6) :
 /-- The original local native density map is adopted through the exact same cached Gram index. -/
 @[expose] public def sourceMaps (corner : Occurrence Triangulation.Octahedron.owner) :
     Pair.ParameterMap Rational (sourceData corner).form.determinant 1 :=
-  (((nativeCorners.get (Cells.quadrant corner.face)).get corner.position).2.1.val).castSource
+  (((nativeCorners.get (Cells.quadrant corner.face)).get corner.position).change).castSource
     (congrArg Gram.determinant (sourceData_form corner)).symm
 
 /-- Its orientation remains the same original local density positivity on the admitted triangle. -/
@@ -1652,6 +1654,7 @@ public abbrev MeshFolds (faces : MeshFaces images scans sources) :=
 public abbrev MeshExcessFold (faces : MeshFaces images scans sources) :=
   Sum.ObservedFold (meshFaceExcess images scans sources faces) meshFaceView (List.ofFn (fun face : Fin 8 => face))
 
+set_option genInjectivity false in
 /-- A completed native reading keeps its actual face caches, observed folds and independently proved Euler comparison.
 
 The original image, scan and source banks remain indices. Every completed
@@ -1659,18 +1662,26 @@ face and observation controller is retained, together with the same two
 corner orders, local excess fold and shared incidence certificate. Its
 curvature head keeps the original ordered physical face inventory.
 -/
-private abbrev NativeMeshReading :=
-  (faces : MeshFaces images scans sources) ×
-  (_ : MeshCornerRows images scans sources faces) ×
-  (folds : MeshFolds images scans sources faces) ×
-  (_ : MeshExcessFold images scans sources faces) ×
-  (_ : Expression.Source.CornerBalance Triangulation.Octahedron.surface Reference.enumeration
+private structure NativeMeshReading where
+  /-- The four completed native face payloads indexed by quadrant. -/
+  faces : MeshFaces images scans sources
+  /-- The eight local per-face corner observation folds. -/
+  localCorners : MeshCornerRows images scans sources faces
+  /-- The two completed global corner folds in vertex and face order. -/
+  folds : MeshFolds images scans sources faces
+  /-- The completed local face-excess fold in original face order. -/
+  excessFold : MeshExcessFold images scans sources faces
+  /-- The retained corner-balance certificate linking the two global corner folds. -/
+  balance : Expression.Source.CornerBalance Triangulation.Octahedron.surface Reference.enumeration
     Weights.Euler.half Realized.Canonical.canonicalFolds.1 (meshCornerHead images scans sources faces)
-    (fun _ => meshQuarterView) folds.1 folds.2) ×
-  (curvature : CoherentNamed) ×
-    {_meaning : NamedEquivalent curvature.name meshEulerPeriod.name //
-      curvature = Sum.sumList ((List.ofFn (fun face : Fin 8 => face)).map
-        (fun face => positiveCurvature (Cells.quadrant face)))}
+    (fun _ => meshQuarterView) folds.1 folds.2
+  /-- The retained curvature whole summed over the eight faces. -/
+  curvature : CoherentNamed
+  /-- The paid equivalence comparing the retained curvature whole to the Euler period. -/
+  meaning : NamedEquivalent curvature.name meshEulerPeriod.name
+  /-- The retained curvature whole equals the ordered sum of the eight face curvatures. -/
+  curvature_eq : curvature = Sum.sumList ((List.ofFn (fun face : Fin 8 => face)).map
+    (fun face => positiveCurvature (Cells.quadrant face)))
 
 namespace NativeMeshReading
 
@@ -1685,44 +1696,15 @@ private def ofCaches (faces : MeshFaces images scans sources)
     (original : curvature = Sum.sumList ((List.ofFn (fun face : Fin 8 => face)).map
       (fun face => positiveCurvature (Cells.quadrant face)))) : NativeMeshReading images scans sources :=
   ⟨faces, locals, folds, excess, balance, curvature,
-    ⟨mesh_curvature_period images scans sources faces folds.1 folds.2 balance locals excess curvature original,
-      original⟩⟩
-
-/-- Read the same four original completed native face caches. -/
-private def faces (reading : NativeMeshReading images scans sources) : MeshFaces images scans sources := reading.1
-
-/-- Read the original per-face corner observation rows. -/
-private def localCorners (reading : NativeMeshReading images scans sources) :
-    MeshCornerRows images scans sources (reading.faces images scans sources) := reading.2.1
-
-/-- Read the two completed corner folds in their original independent orders. -/
-private def folds (reading : NativeMeshReading images scans sources) :
-    MeshFolds images scans sources (reading.faces images scans sources) := reading.2.2.1
-
-/-- Read the same completed local face-excess fold. -/
-private def excessFold (reading : NativeMeshReading images scans sources) :
-    MeshExcessFold images scans sources (reading.faces images scans sources) := reading.2.2.2.1
-
-/-- Read the original retained incidence certificate over those same two corner folds. -/
-private def balance (reading : NativeMeshReading images scans sources) :
-    Expression.Source.CornerBalance Triangulation.Octahedron.surface Reference.enumeration
-      Weights.Euler.half Realized.Canonical.canonicalFolds.1
-      (meshCornerHead images scans sources (reading.faces images scans sources)) (fun _ => meshQuarterView)
-      (reading.folds images scans sources).1 (reading.folds images scans sources).2 := reading.2.2.2.2.1
-
-/-- Read the same retained curvature whole without another arithmetic fold or observation. -/
-private def curvature (reading : NativeMeshReading images scans sources) : CoherentNamed := reading.2.2.2.2.2.1
-
-/-- Read the completed paid comparison with the same independently selected Euler period. -/
-private def meaning (reading : NativeMeshReading images scans sources) :
-    NamedEquivalent (reading.curvature images scans sources).name meshEulerPeriod.name := reading.2.2.2.2.2.2.val
+    mesh_curvature_period images scans sources faces folds.1 folds.2 balance locals excess curvature original,
+    original⟩
 
 /-- Requested squared tolerances retain independent chronological starts on the same physical and period outputs. -/
 private def compare (reading : NativeMeshReading images scans sources) (leftStart rightStart : Nat)
     (target : Rational) (positive : 0 < target) :
-    Equivalence.Comparison (Name.Sampling.approximation (reading.curvature images scans sources).name)
+    Equivalence.Comparison (Name.Sampling.approximation reading.curvature.name)
       (Name.Sampling.approximation meshEulerPeriod.name) leftStart rightStart target :=
-  (reading.meaning images scans sources).compare leftStart rightStart target positive
+  reading.meaning.compare leftStart rightStart target positive
 
 end NativeMeshReading
 

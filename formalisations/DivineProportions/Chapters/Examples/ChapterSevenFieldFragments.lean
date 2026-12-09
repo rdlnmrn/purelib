@@ -2,6 +2,7 @@ module
 
 import Purelib.Algebra.Field.Characteristic.Nonzero
 public import Purelib.Algebra.Group.Basic
+public import Purelib.Algebra.Group.Negation
 import Purelib.Algebra.Field.Ratio
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.Field.QuadraticFragment.Imaginary

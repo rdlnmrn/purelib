@@ -4,7 +4,6 @@ public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Collar.Me
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Meridian.Boundary.Roots
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Collar.Cofactor
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Collar.Coordinates
-import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling
 import Purelib.Riemann.RootContinuation.SquareRootProvenance.Comparison
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Tail
@@ -126,7 +125,7 @@ theorem largeTransport.nodeDistance {point : Point site parameter}
     ring1
   have abscissa := (congrArg Norm.Basic.normSq target.coordinate_base).symm.trans_le
     (Annulus.coordinate_bound target (regular_at regular time) (largeTransport_contains time point inside))
-  have gap := Radial.halfGap_bound site targetParameter (bound_at bound time)
+  have gap := halfGap_normSq_le site targetParameter (bound_at bound time)
   change Norm.Basic.normSq (target.base - criticalValue site) ≤ _
   rewrite [displacement]
   exact (Norm.Bounds.normSq_add_le_two _ _).trans
@@ -134,21 +133,33 @@ theorem largeTransport.nodeDistance {point : Point site parameter}
       (Fraction.Order.Arithmetic.add_le_add_direct gap abscissa) (by decide +kernel)).trans_eq
       (by decide +kernel))
 
+section
+
+attribute [local irreducible]
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
 /-- One named reconstruction with its paid base tail and signed cubic re-lift.
 
 The comparison with the original exact base and normalized ordinate remains
 on the very same retained target point. The paid tail retains its native
 floor even when the reference point's separate root path uses other indices.
 -/
-@[expose] def PreparedRelift {site : Fin 2} {parameter : Canonical} {plus minus : CoherentNamed}
+structure PreparedRelift {site : Fin 2} {parameter : Canonical} {plus minus : CoherentNamed}
     (target : Point site parameter) (actual : NamedReconstruction site parameter plus minus)
-    (floor : Nat) (near : Norm.Basic.normSq (target.base - criticalValue site) ≤ (5 / 128 : Rational)) : Type _ :=
-  (onBase : NamedEquivalent actual.2.1.val.name (Named.exact target.base)) ×
-  NamedEquivalent actual.2.2.1.val.name (Named.exact target.ordinate) ×
-  (native : { value : NativeBase actual.2.1.val target.base floor //
-    value = nativeBase actual.2.1.val target.base floor onBase }) ×
-  { lifted : NamedReconstruction.Lift actual native.val.2.val (native.val.contained near) //
+    (floor : Nat) (near : Norm.Basic.normSq (target.base - criticalValue site) ≤ (5 / 128 : Rational)) where
+  /-- Operational comparison between the reconstructed named base and the exact target base. -/
+  onBase : NamedEquivalent actual.base.val.name (Named.exact target.base)
+  /-- Operational comparison between the reconstructed named ordinate and the exact target ordinate. -/
+  onOrdinate : NamedEquivalent actual.ordinate.val.name (Named.exact target.ordinate)
+  /-- The paid native base enclosure selected from the base comparison at the requested floor. -/
+  native : { value : NativeBase actual.base.val target.base floor //
+    value = nativeBase actual.base.val target.base floor onBase }
+  /-- The signed cofactor and cubic ordinate re-lift built from the native base enclosure. -/
+  lifted : { lifted : NamedReconstruction.Lift actual native.val.2.val (native.val.contained near) //
     lifted = NamedReconstruction.lift actual native.val.2.val (native.val.contained near) }
+
+end
 
 /-- Use the two original coordinate comparisons to prepare one signed re-lift of the same named target. -/
 def prepareRelift {site : Fin 2} {parameter : Canonical} {plus minus : CoherentNamed}
@@ -158,7 +169,7 @@ def prepareRelift {site : Fin 2} {parameter : Canonical} {plus minus : CoherentN
     (onMinus : NamedEquivalent minus.name (Named.exact target.minus)) : PreparedRelift target actual floor near :=
   let onBase := actual.base_agrees onPlus onMinus
   let onOrdinate := actual.ordinate_agrees onPlus onMinus
-  let native := nativeBase actual.2.1.val target.base floor onBase
+  let native := nativeBase actual.base.val target.base floor onBase
   let lifted := NamedReconstruction.lift actual native.2.val (native.contained near)
   ⟨onBase, onOrdinate, ⟨native, rfl⟩, ⟨lifted, rfl⟩⟩
 
@@ -187,20 +198,20 @@ retained signed boxes pay a positive lower bound on the sum of the two
 native root samples, which determines their operational agreement.
 -/
 def agrees :
-    NamedEquivalent prepared.2.2.2.val.root.name exactLift.unitRoot.value.name ×
-      NamedEquivalent prepared.2.2.2.val.2.2.1.val.name exactLift.value.name := by
-  let lifted := prepared.2.2.2.val
-  have firstSquare := lifted.root_square.trans (actual.cofactor_agrees prepared.1)
+    NamedEquivalent prepared.lifted.val.root.name exactLift.unitRoot.value.name ×
+      NamedEquivalent prepared.lifted.val.ordinate.val.name exactLift.value.name := by
+  let lifted := prepared.lifted.val
+  have firstSquare := lifted.root_square.trans (actual.cofactor_agrees prepared.onBase)
   let roots := SquareRootProvenance.equivalent_of_sum_lower firstSquare exactLift.unitRoot.square
     1 (by decide +kernel) (fun leftIndex rightIndex => by
       have lower := UnitRoot.box_sum_lower site (lifted.root_native_inside leftIndex)
         (exactRoot_inside exactLift signed rightIndex)
       exact lower.trans_eq (Norm.Basic.normSq_eq_canonical _))
   have product := Congruence.coherentMul_respects lifted.root exactLift.unitRoot.value
-    actual.2.2.1.val (Coherence.exact target.ordinate) roots prepared.2.1
-  have reordered := (Laws.coherentMul_comm actual.2.2.1.val lifted.root).trans product
+    actual.ordinate.val (Coherence.exact target.ordinate) roots prepared.onOrdinate
+  have reordered := (Laws.coherentMul_comm actual.ordinate.val lifted.root).trans product
   exact ⟨roots, NamedEquivalent.transport
-    (congrArg CoherentNamed.name lifted.2.2.1.property.symm)
+    (congrArg CoherentNamed.name lifted.ordinate.property.symm)
     (congrArg CoherentNamed.name exactLift.value_eq.symm) reordered⟩
 
 end PreparedRelift
@@ -273,8 +284,8 @@ def compareReading {plus minus : CoherentNamed}
     (exactLift : { value : Lift (largeTransport time point)
       (unit point regular bound inside source budget movement factory time queried) //
       value = liftReading point regular bound inside source budget movement factory time queried }) ×
-      NamedEquivalent prepared.2.2.2.val.root.name exactLift.val.unitRoot.value.name ×
-        NamedEquivalent prepared.2.2.2.val.2.2.1.val.name exactLift.val.value.name :=
+      NamedEquivalent prepared.lifted.val.root.name exactLift.val.unitRoot.value.name ×
+        NamedEquivalent prepared.lifted.val.ordinate.val.name exactLift.val.value.name :=
   let exactLift := liftReading point regular bound inside source budget movement factory time queried
   let signed := readingLift_signed regular bound inside source sourceFactory budget movement factory queried exactLift
   ⟨⟨exactLift, rfl⟩, prepared.agrees exactLift signed⟩

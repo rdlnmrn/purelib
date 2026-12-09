@@ -36,7 +36,7 @@ example {targetFirst targetLast point : Canonical}
 /-- The two unit-square diagonals have an explicit strict crossing at their midpoint. -/
 example : StrictEdgeCrossing ⟨0, 0⟩ ⟨1, 1⟩ ⟨1, 0⟩ ⟨0, 1⟩ := by
   let crossing : DiagonalCrossing ⟨0, 0⟩ ⟨1, 0⟩ ⟨1, 1⟩ ⟨0, 1⟩ :=
-    ⟨⟨1 / 2, 1 / 2⟩, 1 / 2, 1 / 2, by decide, by decide, by decide, by decide, by decide, by decide⟩
+    ⟨⟨1 / 2, 1 / 2⟩, ⟨1 / 2, by decide, by decide, by decide⟩, ⟨1 / 2, by decide, by decide, by decide⟩⟩
   exact ⟨crossing, by decide⟩
 
 /- Concrete repeated face occurrences count both orientations of a nondegenerate crossing. -/
@@ -62,7 +62,7 @@ example (first last : Canonical) (faces : List CoordinateTriangle)
 private theorem collapsed_crossing :
     StrictEdgeCrossing ⟨0, 0⟩ ⟨1, 1⟩ ⟨1 / 2, 1 / 2⟩ ⟨1 / 2, 1 / 2⟩ := by
   let crossing : DiagonalCrossing ⟨0, 0⟩ ⟨1 / 2, 1 / 2⟩ ⟨1, 1⟩ ⟨1 / 2, 1 / 2⟩ :=
-    ⟨⟨1 / 2, 1 / 2⟩, 1 / 2, 1 / 2, by decide, by decide, by decide, by decide, by decide, by decide⟩
+    ⟨⟨1 / 2, 1 / 2⟩, ⟨1 / 2, by decide, by decide, by decide⟩, ⟨1 / 2, by decide, by decide, by decide⟩⟩
   exact ⟨crossing, by decide⟩
 
 /-- Repeated faces with equal coordinates retain six original occurrences. -/

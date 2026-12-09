@@ -18,7 +18,6 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jac
 public import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jacobian.Boundary.Connectors
 public import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jacobian.Boundary.SurfaceReference
 
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 public import Purelib.Geometry.Rational.Plane.Turn.Lifted.Sum
 import Purelib.Data.List.Permutation
@@ -37,14 +36,11 @@ public import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
 import Purelib.Polynomial.Bounds.Horner
 public import Purelib.Data.Vector.Dependent
 import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Polynomial.Multivariate.Sparse
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
 import Purelib.Topology.Surface.Triangulation.Edge
 import Purelib.Geometry.Rational.Affine
-import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 import Purelib.Algebra.Quadratic.Pair.Basic
 import Purelib.Data.Gaussian.Basic
@@ -78,15 +74,15 @@ open Purelib.RationalFunctions.Curve.Canonical
 
 /-- The original phase preparation fixes the exact leaf owner of its boundary decomposition. -/
 private abbrev Decomposition (kind : Bool) (side : Fin 4) :=
-  PreparedBoxPartitions.SideDecomposition (grid kind side).1
+  PreparedBoxPartitions.SideDecomposition (grid kind side).actualDepth
 
 /-- Construct only the four absent phase-grid decompositions, once before boundary selectors. -/
 private def missingDecompositions : Decomposition false 2 × Decomposition false 3 ×
     Decomposition true 2 × Decomposition true 3 :=
-  ⟨PreparedBoxPartitions.decomposeSides (grid false 2).1,
-   PreparedBoxPartitions.decomposeSides (grid false 3).1,
-   PreparedBoxPartitions.decomposeSides (grid true 2).1,
-   PreparedBoxPartitions.decomposeSides (grid true 3).1⟩
+  ⟨PreparedBoxPartitions.decomposeSides (grid false 2).actualDepth,
+   PreparedBoxPartitions.decomposeSides (grid false 3).actualDepth,
+   PreparedBoxPartitions.decomposeSides (grid true 2).actualDepth,
+   PreparedBoxPartitions.decomposeSides (grid true 3).actualDepth⟩
 
 /-- Adopt every same complete old decomposition or its genuine saved phase decomposition. -/
 private def decomposition (kind : Bool) (side : Fin 4) : Decomposition kind side :=
@@ -104,7 +100,7 @@ private def decomposition (kind : Bool) (side : Fin 4) : Decomposition kind side
 
 /-- Each adopted decomposition retains its exact original depth construction. -/
 private theorem decomposed (kind : Bool) (side : Fin 4) :
-    decomposition kind side = PreparedBoxPartitions.decomposeSides (grid kind side).1 := by
+    decomposition kind side = PreparedBoxPartitions.decomposeSides (grid kind side).actualDepth := by
   rcases side_cases side with rfl | rfl | rfl | rfl
   all_goals cases kind
   all_goals first

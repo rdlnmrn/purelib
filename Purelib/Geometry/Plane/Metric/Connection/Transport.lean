@@ -3,7 +3,7 @@ public import Purelib.Geometry.Plane.Metric.Connection.Frame
 import Purelib.Algebra.Quadratic.Pair.Norm.Positive
 
 public import Purelib.Geometry.Plane.Metric.Connection.Scaled.FrameChange.Inverse
-public import Purelib.Geometry.Plane.Metric.Connection.Pullback
+import Purelib.Geometry.Plane.Metric.Connection.Pullback
 public import Purelib.Geometry.Plane.Metric.Connection.Constant
 public import Purelib.Geometry.Plane.Point.RationalMap.InverseDerivatives
 public import Purelib.Geometry.Plane.Point.RationalMap.Curve

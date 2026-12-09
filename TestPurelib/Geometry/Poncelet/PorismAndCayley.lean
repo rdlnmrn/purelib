@@ -32,7 +32,7 @@ theorem twoNeQ : (2 : Rational) ≠ 0 := by decide +kernel
 
 /-- Asymmetric `PGL₃(ℚ)` shear transforming circles into general off-diagonal conics (`det = 1`). -/
 def asymG : PGL3 Rational :=
-  ⟨⟨1, 1, 2, 0, 1, -1, 1, 0, 4⟩, by decide +kernel⟩
+  ⟨⟨⟨1, 1, 2⟩, ⟨0, 1, -1⟩, ⟨1, 0, 4⟩⟩, by decide +kernel⟩
 
 /-- General asymmetric conic pair obtained by applying `asymG` to the Euler `(25, 64/25, 3)` pair. -/
 def asymOuter : SmoothConic Rational := (outerCircle 25 (by decide +kernel)).act asymG

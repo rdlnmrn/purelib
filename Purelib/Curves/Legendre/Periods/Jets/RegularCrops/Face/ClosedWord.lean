@@ -93,8 +93,8 @@ def internalScalarGaps :=
 
 /-- Cache an adjacent gap with its signed original endpoint values. -/
 def adjacentScalarGap (position : Fin (parents.length - 1)) :=
-  let gap := adjacentGap kept budgets bank views banked position geometry roots (joined.2.1.val.get position)
-  (⟨gap, adjacentGap_value kept budgets bank views banked position geometry roots (joined.2.1.val.get position)⟩ :
+  let gap := adjacentGap kept budgets bank views banked position geometry roots (joined.adjacent.val.get position)
+  (⟨gap, adjacentGap_value kept budgets bank views banked position geometry roots (joined.adjacent.val.get position)⟩ :
     {value : (fun {α : Type} (_ : α) => α) gap //
       value.value = (selectedReadings kept budgets bank views _
         (banked.last ⟨position.val, Nat.lt_of_lt_of_le position.isLt (Nat.sub_le _ _)⟩).selected).2.values 1 -
@@ -125,15 +125,15 @@ def closingScalarGap (firstIndex lastIndex : Fin parents.length)
   | cons parent remaining =>
     exact (fun {α : Type} (_ : α) => ULift α)
       (closingScalarGap kept budgets bank views banked geometry roots ⟨0, Nat.zero_lt_succ _⟩
-        ⟨remaining.length, Nat.lt_succ_self _⟩ rfl rfl joined.2.2)
+        ⟨remaining.length, Nat.lt_succ_self _⟩ rfl rfl joined.closing)
 
 /-- Cache the actual closing gap, or retain the given empty-root comparison. -/
 def closing : ClosingGap kept budgets bank views banked geometry roots joined := by
   cases parents with
-  | nil => exact ⟨joined.2.2⟩
+  | nil => exact ⟨joined.closing⟩
   | cons parent remaining =>
     exact ⟨closingScalarGap kept budgets bank views banked geometry roots ⟨0, Nat.zero_lt_succ _⟩
-      ⟨remaining.length, Nat.lt_succ_self _⟩ rfl rfl joined.2.2⟩
+      ⟨remaining.length, Nat.lt_succ_self _⟩ rfl rfl joined.closing⟩
 
 /-- All internal, adjacent and literal closing gaps on one retained closed word. -/
 @[expose] def ClosedGaps : Type 1 :=

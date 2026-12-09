@@ -30,6 +30,7 @@ import Purelib.Integration.Path.HomogeneousTraceConnection
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
+public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartTraces.Types
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartPaths
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonEnergyPreparation
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonArcRequest
@@ -129,32 +130,6 @@ variable {originals :
   CommonPrimitiveSamples.BasisSourceLocations.PrimitiveBank covers index}
   {coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus}
 
-/-- The dependent homogeneous trace certificates for the original common-chart polygons.
-
-Each certificate keeps its actual polynomial endpoints, cached fan potentials and separately paid fan and arc errors. -/
-@[expose] def Traces (arcAllowance : Normalization.InverseRootPolynomial.Coordinate) :
-    {intervals : List (CommonCover.BasisCommonInterval cover covers)} →
-    (requests : CommonChartSchedule.BasisCommonChartRequests regular depth
-      target sourceTarget floor sourceFloor intervals) →
-    (plans : CommonChartSchedule.BasisCommonChartRequests.Plans capSample
-      polynomials minimum requests) → (readings :
-      Plans.Readings anchorBank
-      bank stage requests plans) →
-    (paths : Plans.Paths originals
-      coefficients requests plans readings) →
-    (energies : CommonChartEnergy.Energies energyTarget energyFloor
-      energyDepth requests plans readings) →
-    CommonEnergySamples.EnergySamples coefficients requests plans readings
-      energies → Type
-  | _, .nil => fun _ _ _ _ _ => PUnit
-  | _, .cons _ tail => fun plans readings paths energies samples =>
-      Path.HomogeneousTraceConnection.HomogeneousTrace coefficients (paths.1.paired.pairs.map Prod.snd)
-        (polynomials.value coefficients readings.1.evaluated.first.root.coordinate)
-        (polynomials.value coefficients readings.1.evaluated.last.root.coordinate)
-        samples.1.firstPotential samples.1.lastPotential (energies.1.val.error + arcAllowance) ×
-      CommonChartTraces.Traces arcAllowance tail plans.2
-        readings.2 paths.2 energies.2 samples.2
-
 namespace Traces
 
 /-- Build every original chart trace from its cached fan sample and paid coordinate arc bounds. -/
@@ -193,31 +168,6 @@ namespace Traces
           branch padded mesh arcAllowance nonnegative paid.1
         ⟨headTrace, Traces.build basis branch padded
           mesh arcAllowance nonnegative tail plans.2 readings.2 paths.2 energies.2 samples.2 remaining paid.2⟩
-
-variable {arcAllowance : Normalization.InverseRootPolynomial.Coordinate}
-
-/-- Read the cached corrected chart areas in original interval order. -/
-@[expose] def correctedAreas : {intervals : List
-  (CommonCover.BasisCommonInterval cover covers)} →
-    {requests : CommonChartSchedule.BasisCommonChartRequests regular depth
-      target sourceTarget floor sourceFloor intervals} →
-    {plans : CommonChartSchedule.BasisCommonChartRequests.Plans capSample
-      polynomials minimum requests} → {readings :
-      Plans.Readings anchorBank
-      bank stage requests plans} →
-    {paths : Plans.Paths originals
-      coefficients requests plans readings} →
-    {energies : CommonChartEnergy.Energies energyTarget energyFloor
-      energyDepth requests plans readings} →
-    {samples : CommonEnergySamples.EnergySamples coefficients requests plans
-      readings energies} →
-    Traces arcAllowance requests plans readings paths
-      energies samples → List Normalization.InverseRootPolynomial.Gaussian
-  | _, .nil => fun _ => []
-  | _, .cons _ tail => fun traces =>
-      let headTrace := traces.1
-      let tailTraces := traces.2
-      headTrace.corrected :: Traces.correctedAreas (requests := tail) tailTraces
 
 variable {coverFloor spatialFloor : Nat}
   {common : CommonCover.BasisCommonCover cover covers coverFloor}

@@ -1,4 +1,5 @@
 module
+import Purelib.Data.List.Map
 
 public import Purelib.Topology.Surface.Triangulation.Occurrence.Refinement.Gluing
 public import Purelib.Topology.Surface.Triangulation.Link.Occurrence

@@ -1,11 +1,13 @@
 module
 public import Purelib.Geometry.Rational.Box.Separation
+public import Purelib.Geometry.Rational.Box.Square.Centered
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Rational.Box.Basic
 
 import Mathlib.Algebra.Group.Defs
@@ -14,6 +16,8 @@ public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
+
+open Purelib.Data.Rat.Fraction
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -335,3 +339,161 @@ theorem contains_sample_of_not_separated_of_protected_margin
 end Purelib.Geometry.Rational.Box.Interior
 
 end
+
+public section
+
+namespace Purelib.Geometry.Rational.Box.Interior
+
+open Purelib.Data
+
+/-- A candidate within a reference point's strict four-sided strip remains strictly inside the same box.
+
+The weak squared-distance bound uses the whole displayed strip. Strictness
+comes from the reference point's four side margins, without another box or
+square-root construction.
+-/
+theorem strictContains_of_margins_of_normSq_sub_le
+    {box : Rational.Box} {reference candidate : Gaussian.Basic.Canonical} {strip : Fraction.Rational}
+    (nonnegative : 0 ≤ strip)
+    (margins : box.xLower + strip < reference.re ∧ reference.re + strip < box.xUpper ∧
+      box.yLower + strip < reference.im ∧ reference.im + strip < box.yUpper)
+    (near : Gaussian.Norm.Basic.normSq (candidate - reference) ≤ strip ^ 2) :
+    box.StrictContains candidate := by
+  have coordinates := Gaussian.Norm.Bounds.coordinate_bounds_of_normSq_le nonnegative near
+  have realRestore : reference.re + (candidate - reference).re = candidate.re := by
+    change reference.re + (candidate.re - reference.re) = candidate.re
+    ring1
+  have imaginaryRestore : reference.im + (candidate - reference).im = candidate.im := by
+    change reference.im + (candidate.im - reference.im) = candidate.im
+    ring1
+  have lowerSide {lower center delta : Fraction.Rational}
+      (margin : lower + strip < center) (bound : -strip ≤ delta) : lower < center + delta := by
+    calc
+      lower = (lower + strip) + -strip := by ring1
+      _ < center + -strip := Order.Arithmetic.add_lt_add_right_direct margin (-strip)
+      _ ≤ center + delta := Order.Arithmetic.add_le_add_direct (Fraction.Order.Basic.le_refl _) bound
+  exact ⟨(lowerSide margins.1 coordinates.1).trans_eq realRestore,
+    (realRestore.symm.trans_le
+      (Order.Arithmetic.add_le_add_direct (Fraction.Order.Basic.le_refl _) coordinates.2.1)).trans_lt
+        margins.2.1,
+    (lowerSide margins.2.2.1 coordinates.2.2.1).trans_eq imaginaryRestore,
+    (imaginaryRestore.symm.trans_le
+      (Order.Arithmetic.add_le_add_direct (Fraction.Order.Basic.le_refl _) coordinates.2.2.2)).trans_lt
+        margins.2.2.2⟩
+
+/-- A displacement bounded by half the retained strict box gap stays inside the original outer box.
+
+The reference lies in the original inner box, whose four strict side gaps
+give one positive rational radius. The same Gaussian squared-distance
+bound controls both signed coordinate displacements; no root or limiting
+point is needed.
+-/
+theorem contains_of_normSq_sub_le_halfGap {inner outer : Rational.Box}
+    (strict : inner.StrictInterior outer) {point reference : Gaussian.Basic.Canonical}
+    (referenceInside : inner.Contains reference)
+    (near : Gaussian.Norm.Basic.normSq (point - reference) ≤ (strictBoxGap inner outer / 2) ^ 2) :
+    outer.Contains point := by
+  let gap := strictBoxGap inner outer
+  let radius := gap / 2
+  have gapPositive : 0 < gap := strictBoxGap_pos strict
+  have radiusPositive : 0 < radius := Fraction.Order.Field.div_pos_direct gapPositive (by decide)
+  have radiusSmall : radius < gap := by
+    apply (Fraction.Order.Field.div_lt_iff_pos (show (0 : Fraction.Rational) < 2 by decide)).mpr
+    calc
+      gap = gap * 1 := (Fraction.Field.mul_one_direct gap).symm
+      _ < gap * 2 := Order.Arithmetic.mul_lt_mul_of_pos_left_direct gapPositive (by decide)
+  have coordinates := Gaussian.Norm.Bounds.coordinate_bounds_of_normSq_le radiusPositive.le near
+  have realRestore : reference.re + (point - reference).re = point.re := by
+    change reference.re + (point.re - reference.re) = point.re
+    ring1
+  have imaginaryRestore : reference.im + (point - reference).im = point.im := by
+    change reference.im + (point.im - reference.im) = point.im
+    ring1
+  have realLower : inner.xLower - radius ≤ point.re := by
+    calc
+      inner.xLower - radius = inner.xLower + -radius := by ring1
+      _ ≤ reference.re + (point - reference).re :=
+        Order.Arithmetic.add_le_add_direct referenceInside.1 coordinates.1
+      _ = point.re := realRestore
+  have realUpper : point.re ≤ inner.xUpper + radius :=
+    realRestore.symm.trans_le
+      (Order.Arithmetic.add_le_add_direct referenceInside.2.1 coordinates.2.1)
+  have imaginaryLower : inner.yLower - radius ≤ point.im := by
+    calc
+      inner.yLower - radius = inner.yLower + -radius := by ring1
+      _ ≤ reference.im + (point - reference).im :=
+        Order.Arithmetic.add_le_add_direct referenceInside.2.2.1 coordinates.2.2.1
+      _ = point.im := imaginaryRestore
+  have imaginaryUpper : point.im ≤ inner.yUpper + radius :=
+    imaginaryRestore.symm.trans_le
+      (Order.Arithmetic.add_le_add_direct referenceInside.2.2.2 coordinates.2.2.2)
+  exact contains_of_within_strictBoxGap
+    ⟨(Order.Arithmetic.sub_lt_sub_left_direct radiusSmall inner.xLower).trans_le realLower,
+      realUpper.trans_lt (Order.Arithmetic.add_lt_add_left_direct radiusSmall inner.xUpper),
+      (Order.Arithmetic.sub_lt_sub_left_direct radiusSmall inner.yLower).trans_le imaginaryLower,
+      imaginaryUpper.trans_lt (Order.Arithmetic.add_lt_add_left_direct radiusSmall inner.yUpper)⟩
+
+end Purelib.Geometry.Rational.Box.Interior
+
+public section
+
+namespace Purelib.Geometry.Rational.Box.Interior
+
+open Purelib.Data
+
+/-- A box containing an interior point refines its surrounding box when its diagonal pays the point's side gap.
+
+The retained point belongs to the inner box and lies strictly inside the
+outer box. Its four positive outer gaps bound the squared cost of leaving
+the outer box, while the inner diagonal bounds every such displacement.
+-/
+theorem refines_of_diagonal_lt_gap {inner outer : Rational.Box}
+    {point : Gaussian.Basic.Canonical} (inside : inner.Contains point)
+    (strict : outer.StrictContains point)
+    (small : inner.diagonalSq < strictCoordinateGap outer point ^ 2) : inner.Refines outer := by
+  have contained {other : Gaussian.Basic.Canonical} (otherInside : inner.Contains other) :
+      outer.Contains other := by
+    by_cases belongs : outer.Contains other
+    · exact belongs
+    · have distance := inner.normSq_sub_le_diagonalSq inside otherInside
+      have cost := strictCoordinateGap_sq_le_normSq_sub_of_outside strict belongs
+      exact (cost.not_gt (distance.trans_lt small)).elim
+  have lower : inner.Contains ⟨inner.xLower, inner.yLower⟩ :=
+    ⟨Fraction.Order.Basic.le_refl _, inner.x_valid, Fraction.Order.Basic.le_refl _, inner.y_valid⟩
+  have upper : inner.Contains ⟨inner.xUpper, inner.yUpper⟩ :=
+    ⟨inner.x_valid, Fraction.Order.Basic.le_refl _, inner.y_valid, Fraction.Order.Basic.le_refl _⟩
+  exact ⟨(contained lower).1, (contained upper).2.1,
+    (contained lower).2.2.1, (contained upper).2.2.2⟩
+
+/-- A centered square with radius below the original point's side gap is strictly inside the same original box.
+
+The four retained rational side gaps control the exact square endpoints.
+The minimum gap is computed from the original point and box; no enlarged
+owner, numerical search or limiting point replaces that geometry.
+-/
+theorem centeredBox_strictInterior {box : Rational.Box} {point : Gaussian.Basic.Canonical}
+    {radius : Fraction.Rational} (nonnegative : 0 ≤ radius)
+    (small : radius < strictCoordinateGap box point) :
+    (Square.Centered.BoxTransport.centeredBox point radius nonnegative).StrictInterior box := by
+  have left := small.trans_le (Fraction.Order.Basic.min_le_left _ _)
+  have right := small.trans_le
+    ((Fraction.Order.Basic.min_le_right _ _).trans (Fraction.Order.Basic.min_le_left _ _))
+  have bottom := small.trans_le
+    ((Fraction.Order.Basic.min_le_right _ _).trans
+      ((Fraction.Order.Basic.min_le_right _ _).trans (Fraction.Order.Basic.min_le_left _ _)))
+  have top := small.trans_le
+    ((Fraction.Order.Basic.min_le_right _ _).trans
+      ((Fraction.Order.Basic.min_le_right _ _).trans (Fraction.Order.Basic.min_le_right _ _)))
+  have lower {coordinate lower : Fraction.Rational} (gap : radius < coordinate - lower) :
+      lower < coordinate - radius := by
+    have shifted := Order.Arithmetic.sub_lt_sub_left_direct gap coordinate
+    have cancel : coordinate - (coordinate - lower) = lower := by ring1
+    exact cancel.symm.trans_lt shifted
+  have upper {coordinate upper : Fraction.Rational} (gap : radius < upper - coordinate) :
+      coordinate + radius < upper := by
+    have shifted := Order.Arithmetic.add_lt_add_left_direct gap coordinate
+    have cancel : coordinate + (upper - coordinate) = upper := by ring1
+    exact shifted.trans_eq cancel
+  exact ⟨lower left, upper right, lower bottom, upper top⟩
+
+end Purelib.Geometry.Rational.Box.Interior

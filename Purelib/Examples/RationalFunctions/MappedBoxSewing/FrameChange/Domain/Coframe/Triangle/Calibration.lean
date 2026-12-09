@@ -10,7 +10,6 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jac
 
 public import Purelib.Geometry.Plane.Metric.Frame
 import Purelib.Geometry.Surfaces.Triangulation.Face.Coframe
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 public import Purelib.Geometry.Rational.Plane.Turn.Lifted.Sum
 import Purelib.Algebra.Quadratic.Pair.Scale
@@ -26,7 +25,6 @@ import Purelib.Geometry.Plane.Point.RationalMap
 import Purelib.Polynomial.Multivariate.Sparse
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
 import Purelib.LinearAlgebra.Coordinates2.Matrix.RationalFunctions
 public import Purelib.Geometry.Rational.Affine
 public import Purelib.Geometry.Surfaces.Triangulation.Face

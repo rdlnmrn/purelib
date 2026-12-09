@@ -33,6 +33,9 @@ import Purelib.Tactic.Ring
 
 public import Purelib.Curves.Hyperelliptic.Integration.Surface.Energy.GenusOneFace
 public import Purelib.Curves.Hyperelliptic.Integration.Surface.Energy.Triangulated
+import Purelib.Geometry.Triangles.SignedArea
+
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -115,7 +118,6 @@ namespace Purelib.Curves.Hyperelliptic.Integration.Surface.Energy
 
 open Purelib.Data.Gaussian.Norm.Basic (normSq_eq_canonical)
 open Purelib.Riemann.Periods.PeriodMatrix (PeriodData sampledMatrix sampledMatrix_apply)
-
 
 set_option genInjectivity false in
 /-- One genus-one unit-differential triangulation with its positive lower energy distributed across an arbitrary finite
@@ -256,16 +258,15 @@ theorem
 theorem
   unitEnergy_le_halfFaceLowerSum
     {curve : Basic.HyperellipticCurve 1} :
-    genusOneRawEnergy curve <=
+    genusOneRawEnergy curve =
       FiniteSum.Fin.sumFin (fun _ : Fin 2 =>
         genusOneRawEnergy curve / 2) := by
   rw [FiniteSum.Fin.sumFin_succ,
     FiniteSum.Fin.sumFin_succ]
-  change genusOneRawEnergy curve <=
+  change genusOneRawEnergy curve =
     genusOneRawEnergy curve / 2 +
       (genusOneRawEnergy curve / 2 + 0)
   rw [_root_.add_zero]
-  apply le_of_eq
   simp only [Fraction.Field.div_eq_mul_inv_direct]
   calc
     genusOneRawEnergy curve =
@@ -345,7 +346,7 @@ def
     faceLower := fun _ =>
       genusOneRawEnergy curve / 2
     unit_energy_le_faceLowerSum :=
-      unitEnergy_le_halfFaceLowerSum
+      le_of_eq unitEnergy_le_halfFaceLowerSum
     face_energy_lower :=
       certificate.halfFaceLower_le_triangleEnergy sampleIndex
 
@@ -465,68 +466,150 @@ theorem
 end GenusOneUnitTriangulatedSurfaceSample
 
 set_option genInjectivity false in
+/-- Boundary-matching, affine primitive-vertex, face-area, and positive-face laws for an affine triangulated
+genus-one unit surface sample. -/
+structure GenusOneUnitAffineTriangulatedSurfaceLaws
+    {curve : Basic.HyperellipticCurve 1}
+    (data : PeriodData curve) (sampleIndex : Nat)
+    (vertexCount faceCount : Nat)
+    (triangulation : Triangulation vertexCount faceCount)
+    (coordinate : Fin vertexCount -> Basic.Canonical)
+    (primitive : Fin vertexCount -> PrimitivePoint)
+    (faceCoefficient : Fin faceCount -> Basic.Canonical)
+    (positiveFace : Fin faceCount) : Prop where
+  /-- The original oriented boundary area is exactly the period-combination boundary area at this sample. -/
+  boundary_matches :
+    edgeListArea primitive triangulation.boundary =
+      Polygon.energyBoundaryArea
+        (periodCombination genusOneUnitCoefficients (sampledMatrix data.aMatrix sampleIndex))
+        (periodCombination genusOneUnitCoefficients (sampledMatrix data.bMatrix sampleIndex))
+  /-- The first primitive vertex equals this face coefficient applied to its original coordinate. -/
+  primitive_first : forall face : Fin faceCount,
+    primitive (triangulation.faces face).first =
+      AffineTriangle.affineEnergyPrimitive (faceCoefficient face)
+        (coordinate (triangulation.faces face).first)
+  /-- The second primitive vertex equals this face coefficient applied to its original coordinate. -/
+  primitive_second : forall face : Fin faceCount,
+    primitive (triangulation.faces face).second =
+      AffineTriangle.affineEnergyPrimitive (faceCoefficient face)
+        (coordinate (triangulation.faces face).second)
+  /-- The third primitive vertex equals this face coefficient applied to its original coordinate. -/
+  primitive_third : forall face : Fin faceCount,
+    primitive (triangulation.faces face).third =
+      AffineTriangle.affineEnergyPrimitive (faceCoefficient face)
+        (coordinate (triangulation.faces face).third)
+  /-- Every original coordinate triangle has nonnegative oriented area. -/
+  face_area_nonnegative : forall face : Fin faceCount,
+    0 <= coordinateTriangleArea
+      (coordinate (triangulation.faces face).first)
+      (coordinate (triangulation.faces face).second)
+      (coordinate (triangulation.faces face).third)
+  /-- The selected face coordinate area times its coefficient squared norm dominates the unit reference energy. -/
+  unit_energy_le_affine_face :
+    genusOneRawEnergy curve <=
+      coordinateTriangleArea
+          (coordinate (triangulation.faces positiveFace).first)
+          (coordinate (triangulation.faces positiveFace).second)
+          (coordinate (triangulation.faces positiveFace).third) *
+        Norm.Basic.normSq (faceCoefficient positiveFace)
+
+set_option genInjectivity false in
 /-- Affine local presentation of one genus-one unit surface. Every face is an explicitly oriented rational coordinate
 triangle carrying one rational constant differential model. Nonnegativity and the selected positive-face lower bound are
 transported to primitive energy by the exact affine Jacobian theorem. -/
 structure GenusOneUnitAffineTriangulatedSurfaceSample
     {curve : Basic.HyperellipticCurve 1}
     (data : PeriodData curve) (sampleIndex : Nat) where
-  /-- The retained finite number of triangulation vertices. -/ vertexCount : Nat
-  /-- The retained finite number of oriented triangle faces. -/ faceCount : Nat
-  /-- The original finite oriented triangle incidence with its exact boundary cancellation. -/ triangulation :
-    Triangulation vertexCount faceCount
-  /-- The retained Gaussian rational coordinate of each original triangulation vertex. -/ coordinate : Fin vertexCount
-    -> Basic.Canonical
-  /-- The retained primitive pair at each original triangulation vertex. -/ primitive : Fin vertexCount ->
-    PrimitivePoint
-  /-- The original oriented boundary area is exactly the period-combination boundary area at this sample. -/
-    boundary_matches :
-    edgeListArea primitive
-        triangulation.boundary =
-      Polygon.energyBoundaryArea
-        (periodCombination
-          genusOneUnitCoefficients
-          (sampledMatrix data.aMatrix sampleIndex))
-        (periodCombination
-          genusOneUnitCoefficients
-          (sampledMatrix data.bMatrix sampleIndex))
-  /-- The retained constant Gaussian differential coefficient for each original face. -/ faceCoefficient : Fin faceCount
-    -> Basic.Canonical
-  /-- The first primitive vertex equals this face coefficient applied to its original coordinate. -/ primitive_first :
-    forall face : Fin faceCount,
-    primitive (triangulation.faces face).first =
-      AffineTriangle.affineEnergyPrimitive (faceCoefficient face)
-        (coordinate (triangulation.faces face).first)
-  /-- The second primitive vertex equals this face coefficient applied to its original coordinate. -/ primitive_second :
-    forall face : Fin faceCount,
-    primitive (triangulation.faces face).second =
-      AffineTriangle.affineEnergyPrimitive (faceCoefficient face)
-        (coordinate (triangulation.faces face).second)
-  /-- The third primitive vertex equals this face coefficient applied to its original coordinate. -/ primitive_third :
-    forall face : Fin faceCount,
-    primitive (triangulation.faces face).third =
-      AffineTriangle.affineEnergyPrimitive (faceCoefficient face)
-        (coordinate (triangulation.faces face).third)
-  /-- Every original coordinate triangle has nonnegative oriented area. -/ face_area_nonnegative : forall face : Fin
-    faceCount,
-    0 <= AffineTriangle.coordinateTriangleArea
-      (coordinate (triangulation.faces face).first)
-      (coordinate (triangulation.faces face).second)
-      (coordinate (triangulation.faces face).third)
-  /-- The retained original face that carries the unit reference energy lower bound. -/ positiveFace : Fin faceCount
-  /-- The selected face coordinate area times its coefficient squared norm dominates the unit reference energy. -/
-    unit_energy_le_affine_face :
-    genusOneRawEnergy curve <=
-      AffineTriangle.coordinateTriangleArea
-          (coordinate (triangulation.faces positiveFace).first)
-          (coordinate (triangulation.faces positiveFace).second)
-          (coordinate (triangulation.faces positiveFace).third) *
-        Norm.Basic.normSq
-          (faceCoefficient positiveFace)
+  /-- The retained finite number of triangulation vertices. -/
+  vertexCount : Nat
+  /-- The retained finite number of oriented triangle faces. -/
+  faceCount : Nat
+  /-- The original finite oriented triangle incidence with its exact boundary cancellation. -/
+  triangulation : Triangulation vertexCount faceCount
+  /-- The retained Gaussian rational coordinate of each original triangulation vertex. -/
+  coordinate : Fin vertexCount -> Basic.Canonical
+  /-- The retained primitive pair at each original triangulation vertex. -/
+  primitive : Fin vertexCount -> PrimitivePoint
+  /-- The retained constant Gaussian differential coefficient for each original face. -/
+  faceCoefficient : Fin faceCount -> Basic.Canonical
+  /-- The retained original face that carries the unit reference energy lower bound. -/
+  positiveFace : Fin faceCount
+  /-- Boundary-matching, affine primitive, area, and positive-face laws for this sample. -/
+  laws : GenusOneUnitAffineTriangulatedSurfaceLaws data sampleIndex vertexCount faceCount
+    triangulation coordinate primitive faceCoefficient positiveFace
 
 constructive_injectivity GenusOneUnitAffineTriangulatedSurfaceSample
 
 namespace GenusOneUnitAffineTriangulatedSurfaceSample
+
+/-- The original oriented boundary area is exactly the period-combination boundary area at this sample. -/
+theorem boundary_matches
+    {curve : Basic.HyperellipticCurve 1}
+    {data : PeriodData curve} {sampleIndex : Nat}
+    (sample : GenusOneUnitAffineTriangulatedSurfaceSample data sampleIndex) :
+    edgeListArea sample.primitive sample.triangulation.boundary =
+      Polygon.energyBoundaryArea
+        (periodCombination genusOneUnitCoefficients (sampledMatrix data.aMatrix sampleIndex))
+        (periodCombination genusOneUnitCoefficients (sampledMatrix data.bMatrix sampleIndex)) :=
+  sample.laws.boundary_matches
+
+/-- The first primitive vertex equals this face coefficient applied to its original coordinate. -/
+theorem primitive_first
+    {curve : Basic.HyperellipticCurve 1}
+    {data : PeriodData curve} {sampleIndex : Nat}
+    (sample : GenusOneUnitAffineTriangulatedSurfaceSample data sampleIndex)
+    (face : Fin sample.faceCount) :
+    sample.primitive (sample.triangulation.faces face).first =
+      AffineTriangle.affineEnergyPrimitive (sample.faceCoefficient face)
+        (sample.coordinate (sample.triangulation.faces face).first) :=
+  sample.laws.primitive_first face
+
+/-- The second primitive vertex equals this face coefficient applied to its original coordinate. -/
+theorem primitive_second
+    {curve : Basic.HyperellipticCurve 1}
+    {data : PeriodData curve} {sampleIndex : Nat}
+    (sample : GenusOneUnitAffineTriangulatedSurfaceSample data sampleIndex)
+    (face : Fin sample.faceCount) :
+    sample.primitive (sample.triangulation.faces face).second =
+      AffineTriangle.affineEnergyPrimitive (sample.faceCoefficient face)
+        (sample.coordinate (sample.triangulation.faces face).second) :=
+  sample.laws.primitive_second face
+
+/-- The third primitive vertex equals this face coefficient applied to its original coordinate. -/
+theorem primitive_third
+    {curve : Basic.HyperellipticCurve 1}
+    {data : PeriodData curve} {sampleIndex : Nat}
+    (sample : GenusOneUnitAffineTriangulatedSurfaceSample data sampleIndex)
+    (face : Fin sample.faceCount) :
+    sample.primitive (sample.triangulation.faces face).third =
+      AffineTriangle.affineEnergyPrimitive (sample.faceCoefficient face)
+        (sample.coordinate (sample.triangulation.faces face).third) :=
+  sample.laws.primitive_third face
+
+/-- Every original coordinate triangle has nonnegative oriented area. -/
+theorem face_area_nonnegative
+    {curve : Basic.HyperellipticCurve 1}
+    {data : PeriodData curve} {sampleIndex : Nat}
+    (sample : GenusOneUnitAffineTriangulatedSurfaceSample data sampleIndex)
+    (face : Fin sample.faceCount) :
+    0 <= coordinateTriangleArea
+      (sample.coordinate (sample.triangulation.faces face).first)
+      (sample.coordinate (sample.triangulation.faces face).second)
+      (sample.coordinate (sample.triangulation.faces face).third) :=
+  sample.laws.face_area_nonnegative face
+
+/-- The selected face coordinate area times its coefficient squared norm dominates the unit reference energy. -/
+theorem unit_energy_le_affine_face
+    {curve : Basic.HyperellipticCurve 1}
+    {data : PeriodData curve} {sampleIndex : Nat}
+    (sample : GenusOneUnitAffineTriangulatedSurfaceSample data sampleIndex) :
+    genusOneRawEnergy curve <=
+      coordinateTriangleArea
+          (sample.coordinate (sample.triangulation.faces sample.positiveFace).first)
+          (sample.coordinate (sample.triangulation.faces sample.positiveFace).second)
+          (sample.coordinate (sample.triangulation.faces sample.positiveFace).third) *
+        Norm.Basic.normSq (sample.faceCoefficient sample.positiveFace) :=
+  sample.laws.unit_energy_le_affine_face
 
 /-- Every original oriented primitive triangle has nonnegative energy. -/
 theorem
@@ -544,7 +627,7 @@ theorem
   let third := sample.coordinate triangle.third
   let coefficient := sample.faceCoefficient face
   calc
-    0 <= AffineTriangle.coordinateTriangleArea first second third *
+    0 <= coordinateTriangleArea first second third *
           Norm.Basic.normSq coefficient :=
       Arithmetic.mul_nonneg_direct
         (sample.face_area_nonnegative face)
@@ -577,7 +660,7 @@ theorem
   let coefficient := sample.faceCoefficient sample.positiveFace
   calc
     genusOneRawEnergy curve <=
-        AffineTriangle.coordinateTriangleArea first second third *
+        coordinateTriangleArea first second third *
           Norm.Basic.normSq coefficient :=
       sample.unit_energy_le_affine_face
     _ = AffineTriangle.primitiveTriangleEnergy
@@ -627,22 +710,39 @@ theorem
 end GenusOneUnitAffineTriangulatedSurfaceSample
 
 set_option genInjectivity false in
-/-- Error-controlled affine presentation of one genus-one unit surface. Primitive vertices may differ from their local
-affine models; each face pays the resulting three-term square budget. -/
-structure
-  GenusOneUnitErrorControlledAffineTriangulatedSurfaceSample
+/-- Per-face affine differential coefficients, error comparison certificates, and selected positive face for a
+genus-one unit triangulated surface sample. -/
+structure GenusOneUnitErrorControlledFaceModel
+    (vertexCount faceCount : Nat)
+    (triangulation : Triangulation vertexCount faceCount)
+    (coordinate primitiveValue : Fin vertexCount -> Basic.Canonical) where
+  /-- The retained constant Gaussian differential coefficient for each original face. -/
+  faceCoefficient : Fin faceCount -> Basic.Canonical
+  /-- The retained comparison certificate for the three original primitive vertices and their local affine model. -/
+  faceError : forall face : Fin faceCount,
+    AffineTriangle.AffineTriangleErrorCertificate (faceCoefficient face)
+      (coordinate (triangulation.faces face).first)
+      (coordinate (triangulation.faces face).second)
+      (coordinate (triangulation.faces face).third)
+      (primitiveValue (triangulation.faces face).first)
+      (primitiveValue (triangulation.faces face).second)
+      (primitiveValue (triangulation.faces face).third)
+  /-- The retained original face that carries the unit reference energy lower bound. -/
+  positiveFace : Fin faceCount
+
+set_option genInjectivity false in
+/-- Boundary-matching, face-budget, and positive-face laws for an error-controlled affine triangulated genus-one unit
+surface sample. -/
+structure GenusOneUnitErrorControlledAffineTriangulatedSurfaceLaws
     {curve : Basic.HyperellipticCurve 1}
-    (data : PeriodData curve) (sampleIndex : Nat) where
-  /-- The retained finite number of triangulation vertices. -/ vertexCount : Nat
-  /-- The retained finite number of oriented triangle faces. -/ faceCount : Nat
-  /-- The original finite oriented triangle incidence with its exact boundary cancellation. -/ triangulation :
-    Triangulation vertexCount faceCount
-  /-- The retained Gaussian rational coordinate of each original triangulation vertex. -/ coordinate : Fin vertexCount
-    -> Basic.Canonical
-  /-- The retained Gaussian primitive value at each original triangulation vertex. -/ primitiveValue : Fin vertexCount
-    -> Basic.Canonical
+    (data : PeriodData curve) (sampleIndex : Nat)
+    (vertexCount faceCount : Nat)
+    (triangulation : Triangulation vertexCount faceCount)
+    (coordinate primitiveValue : Fin vertexCount -> Basic.Canonical)
+    (faceModel : GenusOneUnitErrorControlledFaceModel vertexCount faceCount
+      triangulation coordinate primitiveValue) : Prop where
   /-- The original oriented boundary area is exactly the period-combination boundary area at this sample. -/
-    boundary_matches :
+  boundary_matches :
     edgeListArea
         (fun vertex => Polygon.energyPrimitivePoint (primitiveValue vertex))
         triangulation.boundary =
@@ -653,40 +753,129 @@ structure
         (periodCombination
           genusOneUnitCoefficients
           (sampledMatrix data.bMatrix sampleIndex))
-  /-- The retained constant Gaussian differential coefficient for each original face. -/ faceCoefficient : Fin faceCount
-    -> Basic.Canonical
-  /-- The retained comparison certificate for the three original primitive vertices and their local affine model. -/
-    faceError : forall face : Fin faceCount,
-    AffineTriangle.AffineTriangleErrorCertificate (faceCoefficient face)
-      (coordinate (triangulation.faces face).first)
-      (coordinate (triangulation.faces face).second)
-      (coordinate (triangulation.faces face).third)
-      (primitiveValue (triangulation.faces face).first)
-      (primitiveValue (triangulation.faces face).second)
-      (primitiveValue (triangulation.faces face).third)
-  /-- Each original face affine energy pays its full retained primitive comparison budget. -/ face_error_le_affine :
+  /-- Each original face affine energy pays its full retained primitive comparison budget. -/
+  face_error_le_affine :
     forall face : Fin faceCount,
-    (faceError face).totalBudget <=
-      AffineTriangle.coordinateTriangleArea
+    (faceModel.faceError face).totalBudget <=
+      coordinateTriangleArea
           (coordinate (triangulation.faces face).first)
           (coordinate (triangulation.faces face).second)
           (coordinate (triangulation.faces face).third) *
-        Norm.Basic.normSq (faceCoefficient face)
-  /-- The retained original face that carries the unit reference energy lower bound. -/ positiveFace : Fin faceCount
+        Norm.Basic.normSq (faceModel.faceCoefficient face)
   /-- The selected affine face pays both the unit reference energy and its retained primitive comparison budget. -/
-    unit_energy_add_error_le_affine :
+  unit_energy_add_error_le_affine :
     genusOneRawEnergy curve +
-        (faceError positiveFace).totalBudget <=
-      AffineTriangle.coordinateTriangleArea
-          (coordinate (triangulation.faces positiveFace).first)
-          (coordinate (triangulation.faces positiveFace).second)
-          (coordinate (triangulation.faces positiveFace).third) *
+        (faceModel.faceError faceModel.positiveFace).totalBudget <=
+      coordinateTriangleArea
+          (coordinate (triangulation.faces faceModel.positiveFace).first)
+          (coordinate (triangulation.faces faceModel.positiveFace).second)
+          (coordinate (triangulation.faces faceModel.positiveFace).third) *
         Norm.Basic.normSq
-          (faceCoefficient positiveFace)
+          (faceModel.faceCoefficient faceModel.positiveFace)
+
+set_option genInjectivity false in
+/-- Error-controlled affine presentation of one genus-one unit surface. Primitive vertices may differ from their local
+affine models; each face pays the resulting three-term square budget. -/
+structure GenusOneUnitErrorControlledAffineTriangulatedSurfaceSample
+    {curve : Basic.HyperellipticCurve 1}
+    (data : PeriodData curve) (sampleIndex : Nat) where
+  /-- The retained finite number of triangulation vertices. -/
+  vertexCount : Nat
+  /-- The retained finite number of oriented triangle faces. -/
+  faceCount : Nat
+  /-- The original finite oriented triangle incidence with its exact boundary cancellation. -/
+  triangulation : Triangulation vertexCount faceCount
+  /-- The retained Gaussian rational coordinate of each original triangulation vertex. -/
+  coordinate : Fin vertexCount -> Basic.Canonical
+  /-- The retained Gaussian primitive value at each original triangulation vertex. -/
+  primitiveValue : Fin vertexCount -> Basic.Canonical
+  /-- The retained face differential coefficients, comparison certificates, and selected positive face. -/
+  faceModel : GenusOneUnitErrorControlledFaceModel vertexCount faceCount
+    triangulation coordinate primitiveValue
+  /-- Boundary-matching, face-budget, and positive-face laws for this sample. -/
+  laws : GenusOneUnitErrorControlledAffineTriangulatedSurfaceLaws data sampleIndex
+    vertexCount faceCount triangulation coordinate primitiveValue faceModel
 
 constructive_injectivity GenusOneUnitErrorControlledAffineTriangulatedSurfaceSample
 
 namespace GenusOneUnitErrorControlledAffineTriangulatedSurfaceSample
+
+/-- The retained constant Gaussian differential coefficient for each original face. -/
+abbrev faceCoefficient
+    {curve : Basic.HyperellipticCurve 1}
+    {data : PeriodData curve} {sampleIndex : Nat}
+    (sample : GenusOneUnitErrorControlledAffineTriangulatedSurfaceSample data sampleIndex) :
+    Fin sample.faceCount -> Basic.Canonical :=
+  sample.faceModel.faceCoefficient
+
+/-- The retained comparison certificate for the three original primitive vertices and their local affine model. -/
+abbrev faceError
+    {curve : Basic.HyperellipticCurve 1}
+    {data : PeriodData curve} {sampleIndex : Nat}
+    (sample : GenusOneUnitErrorControlledAffineTriangulatedSurfaceSample data sampleIndex)
+    (face : Fin sample.faceCount) :
+    AffineTriangle.AffineTriangleErrorCertificate (sample.faceCoefficient face)
+      (sample.coordinate (sample.triangulation.faces face).first)
+      (sample.coordinate (sample.triangulation.faces face).second)
+      (sample.coordinate (sample.triangulation.faces face).third)
+      (sample.primitiveValue (sample.triangulation.faces face).first)
+      (sample.primitiveValue (sample.triangulation.faces face).second)
+      (sample.primitiveValue (sample.triangulation.faces face).third) :=
+  sample.faceModel.faceError face
+
+/-- The retained original face that carries the unit reference energy lower bound. -/
+abbrev positiveFace
+    {curve : Basic.HyperellipticCurve 1}
+    {data : PeriodData curve} {sampleIndex : Nat}
+    (sample : GenusOneUnitErrorControlledAffineTriangulatedSurfaceSample data sampleIndex) :
+    Fin sample.faceCount :=
+  sample.faceModel.positiveFace
+
+/-- The original oriented boundary area is exactly the period-combination boundary area at this sample. -/
+theorem boundary_matches
+    {curve : Basic.HyperellipticCurve 1}
+    {data : PeriodData curve} {sampleIndex : Nat}
+    (sample : GenusOneUnitErrorControlledAffineTriangulatedSurfaceSample data sampleIndex) :
+    edgeListArea
+        (fun vertex => Polygon.energyPrimitivePoint (sample.primitiveValue vertex))
+        sample.triangulation.boundary =
+      Polygon.energyBoundaryArea
+        (periodCombination
+          genusOneUnitCoefficients
+          (sampledMatrix data.aMatrix sampleIndex))
+        (periodCombination
+          genusOneUnitCoefficients
+          (sampledMatrix data.bMatrix sampleIndex)) :=
+  sample.laws.boundary_matches
+
+/-- Each original face affine energy pays its full retained primitive comparison budget. -/
+theorem face_error_le_affine
+    {curve : Basic.HyperellipticCurve 1}
+    {data : PeriodData curve} {sampleIndex : Nat}
+    (sample : GenusOneUnitErrorControlledAffineTriangulatedSurfaceSample data sampleIndex)
+    (face : Fin sample.faceCount) :
+    (sample.faceError face).totalBudget <=
+      coordinateTriangleArea
+          (sample.coordinate (sample.triangulation.faces face).first)
+          (sample.coordinate (sample.triangulation.faces face).second)
+          (sample.coordinate (sample.triangulation.faces face).third) *
+        Norm.Basic.normSq (sample.faceCoefficient face) :=
+  sample.laws.face_error_le_affine face
+
+/-- The selected affine face pays both the unit reference energy and its retained primitive comparison budget. -/
+theorem unit_energy_add_error_le_affine
+    {curve : Basic.HyperellipticCurve 1}
+    {data : PeriodData curve} {sampleIndex : Nat}
+    (sample : GenusOneUnitErrorControlledAffineTriangulatedSurfaceSample data sampleIndex) :
+    genusOneRawEnergy curve +
+        (sample.faceError sample.positiveFace).totalBudget <=
+      coordinateTriangleArea
+          (sample.coordinate (sample.triangulation.faces sample.positiveFace).first)
+          (sample.coordinate (sample.triangulation.faces sample.positiveFace).second)
+          (sample.coordinate (sample.triangulation.faces sample.positiveFace).third) *
+        Norm.Basic.normSq
+          (sample.faceCoefficient sample.positiveFace) :=
+  sample.laws.unit_energy_add_error_le_affine
 
 /-- Every original oriented primitive triangle has nonnegative energy. -/
 theorem
@@ -710,7 +899,7 @@ theorem
   let primitiveThird := sample.primitiveValue triangle.third
   let error := sample.faceError face
   calc
-    0 <= AffineTriangle.coordinateTriangleArea first second third *
+    0 <= coordinateTriangleArea first second third *
           Norm.Basic.normSq coefficient -
             error.totalBudget :=
       Arithmetic.sub_nonneg_direct
@@ -751,10 +940,10 @@ theorem
     genusOneRawEnergy curve =
         (genusOneRawEnergy curve +
           error.totalBudget) + -error.totalBudget := by ring1
-    _ <= AffineTriangle.coordinateTriangleArea first second third *
+    _ <= coordinateTriangleArea first second third *
           Norm.Basic.normSq coefficient +
             -error.totalBudget := shifted
-    _ = AffineTriangle.coordinateTriangleArea first second third *
+    _ = coordinateTriangleArea first second third *
           Norm.Basic.normSq coefficient -
             error.totalBudget := by ring1
     _ <= AffineTriangle.primitiveTriangleEnergy
@@ -943,7 +1132,6 @@ theorem
     exact (certificate.sample sampleIndex).unitEnergy_le_raw
 
 end GenusOneUnitErrorControlledAffineTriangulatedSurfaceCertificate
-
 
 end Purelib.Curves.Hyperelliptic.Integration.Surface.Energy
 

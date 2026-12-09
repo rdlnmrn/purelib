@@ -1,6 +1,6 @@
 module
 
-public import Init.Data.Nat.Basic
+import Init.Data.Nat.Basic
 import Purelib.Data.Nat.Subtraction
 
 namespace Purelib.Data.Nat.Multiplication
@@ -130,5 +130,30 @@ public theorem left_sub_distrib (left first second : Nat) :
     left * (first - second) = left * first - left * second := by
   rw [Nat.mul_comm left (first - second), right_sub_distrib,
     Nat.mul_comm first left, Nat.mul_comm second left]
+
+/-- The product of two positive predecessors has the subtraction-free product balance.
+
+Adding back the two original inputs gives their original product plus one.
+The successor cases retain ordinary natural addition and multiplication.
+-/
+public theorem pred_product_add {left right : Nat}
+    (leftPositive : 0 < left) (rightPositive : 0 < right) :
+    (left - 1) * (right - 1) + left + right = left * right + 1 := by
+  cases left with
+  | zero => exact False.elim (Nat.not_lt_zero _ leftPositive)
+  | succ left =>
+      cases right with
+      | zero => exact False.elim (Nat.not_lt_zero _ rightPositive)
+      | succ right =>
+          change left * right + (left + 1) + (right + 1) = (left + 1) * (right + 1) + 1
+          rewrite [Nat.succ_mul, Nat.mul_succ]
+          calc
+            left * right + (left + 1) + (right + 1) =
+                (left * right + left) + 1 + (right + 1) :=
+              congrArg (fun value => value + (right + 1)) (Nat.add_assoc _ _ _).symm
+            _ = (left * right + left) + (1 + (right + 1)) := Nat.add_assoc _ _ _
+            _ = (left * right + left) + ((right + 1) + 1) :=
+              congrArg ((left * right + left) + ·) (Nat.add_comm _ _)
+            _ = (left * right + left + (right + 1)) + 1 := (Nat.add_assoc _ _ _).symm
 
 end Purelib.Data.Nat.Multiplication

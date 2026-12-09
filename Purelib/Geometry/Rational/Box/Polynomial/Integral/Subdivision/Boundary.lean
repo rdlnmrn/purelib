@@ -34,8 +34,8 @@ order. Each terminal occurrence retains its own native box and side index.
     (tree : CutTree source box parent) (side : Fin 4) : List (Box × Fin 4) :=
   match tree with
   | .leaf _ => [(box, side)]
-  | .split cut _ _ _ first last =>
-    (cut.exterior side).flatMap fun piece =>
+  | .split detail first last =>
+    (detail.cut.exterior side).flatMap fun piece =>
       Fin.cases (first.exteriorPieces piece.2)
         (Fin.cases (last.exteriorPieces piece.2) Fin.elim0) piece.1
 
@@ -59,14 +59,14 @@ public theorem exteriorPieces_path {source : Canonical → Rational} {box : Box}
       (tree.exteriorPieces side) (sideStart box side) (sideFinish box side) := by
   induction tree generalizing side with
   | leaf program => exact .cons (.nil _)
-  | split cut _ _ _ first last left right =>
+  | split detail first last left right =>
     rw [exteriorPieces]
-    apply pieces_path (cut.exterior_path side)
+    apply pieces_path (detail.cut.exterior_path side)
     intro piece
     let goal := fun index =>
       PathEndpoints (fun leaf => sideStart leaf.1 leaf.2) (fun leaf => sideFinish leaf.1 leaf.2)
         (Fin.cases (first.exteriorPieces piece.2) (Fin.cases (last.exteriorPieces piece.2) Fin.elim0) index)
-        (sideStart (cut.child index) piece.2) (sideFinish (cut.child index) piece.2)
+        (sideStart (detail.cut.child index) piece.2) (sideFinish (detail.cut.child index) piece.2)
     exact Fin.cases (motive := goal) (left piece.2)
       (Fin.cases (motive := fun index => goal index.succ) (right piece.2)
           (fun impossible => nomatch impossible)) piece.1
@@ -118,17 +118,17 @@ in the directed order, including top and left sides.
   | .leaf _ =>
     let program := (boundaries box).sideProgram side
     ⟨[program], (coherentAdd_zero_right program.output).symm⟩
-  | .split cut _ _ _ firstTree lastTree =>
+  | .split detail firstTree lastTree =>
     let first := firstTree.sidePrograms boundaries
     let last := lastTree.sidePrograms boundaries
-    let children := fun index => boundaries (cut.child index)
+    let children := fun index => boundaries (detail.cut.child index)
     let sideSource := fun piece : Fin 2 × Fin 4 => (children piece.1).sideProgram piece.2
     let result := fun piece : Fin 2 × Fin 4 =>
       Fin.cases (motive := fun index => SidePrograms (children index) piece.2)
         (first piece.2) (Fin.cases (motive := fun index : Fin 1 => SidePrograms (children index.succ) piece.2)
           (last piece.2) (fun impossible => nomatch impossible)) piece.1
     let rows := fun piece => (result piece).1
-    let pieces := cut.exterior side
+    let pieces := detail.cut.exterior side
     let leaves := pieces.flatMap rows
     let rowOutput := fun piece => RefinementProgram.outputSum (rows piece)
     let sourceOutput := RefinementProgram.outputSum (pieces.map sideSource)
@@ -145,7 +145,7 @@ in the directed order, including top and left sides.
       rw [← sourceEq, ← target]
       exact compare.equivalent
     let rootSide := (boundaries box).sideProgram side
-    let cutSide := PolynomialBoundary.cut_exterior_output cut (boundaries box) children side
+    let cutSide := PolynomialBoundary.cut_exterior_output detail.cut (boundaries box) children side
     ⟨leaves, (coherentAdd_zero_right rootSide.output).symm.trans (cutSide.trans refined)⟩
 
 /-- Mapping retained child entries distributes over their ordered physical expansion. -/
@@ -170,11 +170,11 @@ public theorem sidePrograms_exteriorPieces {source : Canonical → Rational} {bo
       (tree.exteriorPieces side).map (fun piece => (boundaries piece.1).sideProgram piece.2) := by
   induction tree generalizing side with
   | leaf program => rfl
-  | split cut _ _ _ first last left right =>
+  | split detail first last left right =>
     let result := fun piece : Fin 2 × Fin 4 =>
-      Fin.cases (motive := fun index => SidePrograms (boundaries (cut.child index)) piece.2)
+      Fin.cases (motive := fun index => SidePrograms (boundaries (detail.cut.child index)) piece.2)
         (first.sidePrograms boundaries piece.2)
-        (Fin.cases (motive := fun index : Fin 1 => SidePrograms (boundaries (cut.child index.succ)) piece.2)
+        (Fin.cases (motive := fun index : Fin 1 => SidePrograms (boundaries (detail.cut.child index.succ)) piece.2)
           (last.sidePrograms boundaries piece.2) (fun impossible => nomatch impossible)) piece.1
     let boxes : Fin 2 × Fin 4 → List (Box × Fin 4) := fun piece =>
       Fin.cases (first.exteriorPieces piece.2) (Fin.cases (last.exteriorPieces piece.2) Fin.elim0) piece.1
@@ -185,9 +185,9 @@ public theorem sidePrograms_exteriorPieces {source : Canonical → Rational} {bo
         (Fin.cases (motive := fun index => goal index.succ) (right piece.2)
           (fun impossible => nomatch impossible)) piece.1
     calc
-      _ = (cut.exterior side).flatMap (fun piece => (result piece).1) := rfl
-      _ = (cut.exterior side).flatMap (fun piece => (boxes piece).map read) :=
+      _ = (detail.cut.exterior side).flatMap (fun piece => (result piece).1) := rfl
+      _ = (detail.cut.exterior side).flatMap (fun piece => (boxes piece).map read) :=
         Flatten.flatMap_congr_direct _ _ _ (fun piece _ => readback piece)
-      _ = _ := (map_pieces read boxes (cut.exterior side)).symm
+      _ = _ := (map_pieces read boxes (detail.cut.exterior side)).symm
 
 end Purelib.Geometry.Rational.Box.PolynomialBoundary.Family.Integrates.CutTree

@@ -9,13 +9,13 @@ import Purelib.Geometry.Rational.Box.Basic
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartEnergy
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartPaths
+public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartPaths
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartReadings
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartSchedule
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonConnectedPaths
+public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonConnectedPaths
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonConnectorBank
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonCover
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonEnergySamples
+public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonEnergySamples
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPrimitiveSamples
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceLocations
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
@@ -30,7 +30,8 @@ import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
-public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonRibbons
+public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartTraces.Types
+public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonRibbonValues
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -112,77 +113,6 @@ variable {energyTarget : Normalization.InverseRootPolynomial.Coordinate} {energy
 variable {originals :
   CommonPrimitiveSamples.BasisSourceLocations.PrimitiveBank covers index}
   {coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus}
-
-namespace Readings
-
-/-- The first original chart endpoint value, or zero for an empty common interval list. -/
-@[expose] def firstChartValue (coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus) :
-    {intervals : List (CommonCover.BasisCommonInterval cover covers)} →
-    (requests : CommonChartSchedule.BasisCommonChartRequests regular depth
-      target sourceTarget floor sourceFloor intervals) →
-    {plans : CommonChartSchedule.BasisCommonChartRequests.Plans capSample
-      polynomials minimum requests} →
-      Plans.Readings anchorBank
-      bank stage requests plans → Normalization.InverseRootPolynomial.Gaussian
-  | _, .nil, _, _ => 0
-  | _, .cons _ _, _, readings => polynomials.value coefficients readings.1.evaluated.first.root.coordinate
-
-/-- The last original chart endpoint value, traversing the retained interval readings and returning zero for an empty
-list. -/
-@[expose] def lastChartValue (coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus) :
-    {intervals : List (CommonCover.BasisCommonInterval cover covers)} →
-    (requests : CommonChartSchedule.BasisCommonChartRequests regular depth
-      target sourceTarget floor sourceFloor intervals) →
-    {plans : CommonChartSchedule.BasisCommonChartRequests.Plans capSample
-      polynomials minimum requests} →
-      Plans.Readings anchorBank
-      bank stage requests plans → Normalization.InverseRootPolynomial.Gaussian
-  | _, .nil, _, _ => 0
-  | _, .cons _ .nil, _, readings => polynomials.value coefficients readings.1.evaluated.last.root.coordinate
-  | _, .cons _ (.cons next remaining), _, readings =>
-    Readings.lastChartValue coefficients
-    (.cons next remaining) readings.2
-
-end Readings
-
-namespace EnergySamples
-
-/-- The first retained energy potential, or zero for an empty interval list. -/
-@[expose] def firstPotential : {intervals : List
-  (CommonCover.BasisCommonInterval cover covers)} →
-    (requests : CommonChartSchedule.BasisCommonChartRequests regular depth
-      target sourceTarget floor sourceFloor intervals) →
-    {plans : CommonChartSchedule.BasisCommonChartRequests.Plans capSample
-      polynomials minimum requests} → {readings :
-      Plans.Readings anchorBank
-      bank stage requests plans} →
-    {energies : CommonChartEnergy.Energies energyTarget energyFloor
-      energyDepth requests plans readings} →
-    CommonEnergySamples.EnergySamples coefficients requests plans readings
-      energies → Normalization.InverseRootPolynomial.Gaussian
-  | _, .nil, _, _, _, _ => 0
-  | _, .cons _ _, _, _, _, samples => samples.1.firstPotential
-
-/-- The last retained energy potential on the original common interval traversal. -/
-@[expose] def lastPotential : {intervals : List
-  (CommonCover.BasisCommonInterval cover covers)} →
-    (requests : CommonChartSchedule.BasisCommonChartRequests regular depth
-      target sourceTarget floor sourceFloor intervals) →
-    {plans : CommonChartSchedule.BasisCommonChartRequests.Plans capSample
-      polynomials minimum requests} → {readings :
-      Plans.Readings anchorBank
-      bank stage requests plans} →
-    {energies : CommonChartEnergy.Energies energyTarget energyFloor
-      energyDepth requests plans readings} →
-    CommonEnergySamples.EnergySamples coefficients requests plans readings
-      energies → Normalization.InverseRootPolynomial.Gaussian
-  | _, .nil, _, _, _, _ => 0
-  | _, .cons _ .nil, _, _, _, samples => samples.1.lastPotential
-  | _, .cons _ (.cons next remaining), _, _, _, samples =>
-    EnergySamples.lastPotential (.cons
-    next remaining) samples.2
-
-end EnergySamples
 
 namespace Traces
 

@@ -4,7 +4,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Basic
@@ -357,6 +356,23 @@ theorem normSq_root_sub_le_of_residuals
       residualBound
 
 open Purelib in
+open Purelib.Polynomial in
+set_option genInjectivity false in
+/-- A cleared segment with its ambient box, endpoints, and ambient containment certificate. -/
+structure PreparedSegment {genus : Nat}
+    (curve : Basic.HyperellipticCurve genus) where
+  /-- The original ambient box of the cleared segment. -/
+  ambient : Box
+  /-- The original start point of the cleared segment. -/
+  start : Gaussian
+  /-- The original finish point of the cleared segment. -/
+  finish : Gaussian
+  /-- The exact polynomial segment with its retained nonzero clearance. -/
+  segment : Geometry.ClearPath.ClearSegment curve.polynomial ambient start finish
+  /-- The original segment lies within its retained ambient box. -/
+  within : segment.WithinAmbient
+
+open Purelib in
 open Purelib.Curves.Hyperelliptic.Differentials in
 open Purelib.Polynomial in
 open Purelib.Riemann.Branches in
@@ -368,27 +384,23 @@ variation. It is indexed by the original curve and differential. -/
 structure PreparedEdge {genus : Nat}
     (curve : Basic.HyperellipticCurve genus)
     (differential : Basic.Differential genus) where
-  /-- The original ambient box of the cleared segment. -/ ambient : Box
-  /-- The original start point of the cleared segment. -/ start : Gaussian
-  /-- The original finish point of the cleared segment. -/ finish : Gaussian
-  /-- The exact polynomial segment with its retained nonzero clearance. -/ segment : Geometry.ClearPath.ClearSegment
-    curve.polynomial ambient start finish
-  /-- The original segment lies within its retained ambient box. -/ within : segment.WithinAmbient
-  /-- The original source endpoint of the prepared step. -/ left : Endpoint
-  /-- The exact original square-root owner at the source polynomial value. -/ owner : Owner (curve.polynomial.eval
-    (segment.pointAt left.parameter))
-  /-- The retained target endpoint and positive root-diameter request. -/ request : StepRequest
-  /-- The exact prepared-owner cache bound to the original source and request. -/ cached :
-    PreparedSheetContinuation.CachedSource segment left
-    owner request
-  /-- The original source parameter is no greater than the request parameter. -/ ordered : left.parameter <=
-    request.endpoint.parameter
-  /-- The requested variation fits the actual canonical prepared clearance. -/ small :
-    ClearSheetContinuation.variationBound segment
-    left.parameter request.endpoint.parameter <
-      (PreparedSheetContinuation.prepared segment left owner
-        request).track.initial.clearance.bound
-  /-- The retained original sheet index. -/ sheet : Fin 2
+  /-- The original cleared segment together with its ambient box, endpoints, and containment proof. -/
+  base : PreparedSegment curve
+  /-- The original source endpoint of the prepared step. -/
+  left : Endpoint
+  /-- The exact original square-root owner at the source polynomial value. -/
+  owner : Owner (curve.polynomial.eval (base.segment.pointAt left.parameter))
+  /-- The retained target endpoint and positive root-diameter request. -/
+  request : StepRequest
+  /-- The exact prepared-owner cache bound to the original source and request. -/
+  cached : PreparedSheetContinuation.CachedSource base.segment left owner request
+  /-- The original source parameter is no greater than the request parameter. -/
+  ordered : left.parameter <= request.endpoint.parameter
+  /-- The requested variation fits the actual canonical prepared clearance. -/
+  small : ClearSheetContinuation.variationBound base.segment left.parameter request.endpoint.parameter <
+    (PreparedSheetContinuation.prepared base.segment left owner request).track.initial.clearance.bound
+  /-- The retained original sheet index. -/
+  sheet : Fin 2
 
 constructive_injectivity PreparedEdge
 
@@ -396,6 +408,33 @@ namespace PreparedEdge
 
 open Purelib
 open Purelib.Curves.Hyperelliptic.Differentials
+
+/-- The original ambient box of the cleared segment. -/
+abbrev ambient {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {differential : Basic.Differential genus} (prepared : PreparedEdge curve differential) : Box :=
+  prepared.base.ambient
+
+/-- The original start point of the cleared segment. -/
+abbrev start {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {differential : Basic.Differential genus} (prepared : PreparedEdge curve differential) : Gaussian :=
+  prepared.base.start
+
+/-- The original finish point of the cleared segment. -/
+abbrev finish {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {differential : Basic.Differential genus} (prepared : PreparedEdge curve differential) : Gaussian :=
+  prepared.base.finish
+
+/-- The exact polynomial segment with its retained nonzero clearance. -/
+abbrev segment {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {differential : Basic.Differential genus} (prepared : PreparedEdge curve differential) :
+    Polynomial.Geometry.ClearPath.ClearSegment curve.polynomial prepared.ambient prepared.start prepared.finish :=
+  prepared.base.segment
+
+/-- The original segment lies within its retained ambient box. -/
+theorem within {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {differential : Basic.Differential genus} (prepared : PreparedEdge curve differential) :
+    prepared.segment.WithinAmbient :=
+  prepared.base.within
 
 /-- The local source parameter zero lies in the unit interval. -/
 theorem baseInside {genus : Nat} {curve : Basic.HyperellipticCurve genus}

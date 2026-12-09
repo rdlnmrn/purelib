@@ -631,11 +631,13 @@ theorem rectangle_horizon_entry {blocks : List (Block K)}
       Mode.entry (blocks[(word[col.val]'col.isLt).val]'(word[col.val]'col.isLt).isLt).point
         (r.occurrences.orders col) row.val := by
   cases r with
-  | mk completed completedEq wordLe basis occurrences occurrencesEq _ _ _ _ _ _ _ _ _ =>
-      cases completedEq
-      cases occurrencesEq
-      rw [Mode.Hermite.horizon_prefix word (Mode.Hermite.Rectangle.padding word rows)
-        basis _ row col _, Mode.Hermite.row_at]
+  | mk completed basis occurrences _ _ _ _ laws =>
+      cases laws with
+      | mk completedEq wordLe occurrencesEq _ _ _ _ _ =>
+          cases completedEq
+          cases occurrencesEq
+          rw [Mode.Hermite.horizon_prefix word (Mode.Hermite.Rectangle.padding word rows)
+            basis _ row col _, Mode.Hermite.row_at]
 
 /-- `applyCoeffs cs (Mode.entry root order) start` equals `Mode.coefficientRow cs root order start`. -/
 theorem applyCoeffs_mode_eq_coefficientRow (cs : List K) (root : K) (order start : Nat) :
@@ -689,6 +691,60 @@ end SequenceSolvers
 /-! ## Forced boundary-problem outcome types and certified solver -/
 
 set_option genInjectivity false in
+/-- Normal-form kernel and cokernel dimensions agreed with the retained `Toeplitz.Comparison`. -/
+structure NormalFormDimensions {source : LaurentPolynomial} {normalized : Normalized source}
+    {paths : Boundary.Substitutions normalized.polynomial} {clearance : Boundary.Clearance paths}
+    (comparison : Toeplitz.Comparison normalized paths clearance) where
+  /-- Dimension of the homogeneous inside-mode kernel. -/
+  kernelDim : Nat
+  /-- Dimension of the startup cokernel complement. -/
+  cokerDim : Nat
+  /-- Kernel dimension agrees with `insideCount - min(poleOrder, insideCount)`. -/
+  kernelDim_eq : kernelDim =
+    comparison.circle.polynomial.inventory.insideCount -
+      Nat.min normalized.poleOrder comparison.circle.polynomial.inventory.insideCount
+  /-- Cokernel dimension agrees with `poleOrder - min(poleOrder, insideCount)`. -/
+  cokerDim_eq : cokerDim =
+    normalized.poleOrder -
+      Nat.min normalized.poleOrder comparison.circle.polynomial.inventory.insideCount
+  /-- Defect `cokerDim - kernelDim` equals the Toeplitz index. -/
+  defect_eq : (cokerDim : Int) - (kernelDim : Int) = comparison.index
+
+set_option genInjectivity false in
+/-- Certified particular decaying solution and full homogeneous inside-mode kernel basis for
+a compatible forced half-line Toeplitz equation `T_f u = g`. -/
+structure AffineSolutionSpace {Scalar : Type} [CommRing Scalar]
+    (poly : CoefficientPolynomial) (poleOrder : Nat) (forcing : List Canonical)
+    (embed : Canonical → Scalar) (insidePoly : DensePolynomial Scalar) (kernelDim : Nat) where
+  /-- Explicit particular tail-decaying solution of `T_f u = g`. -/
+  particular : Nat → Scalar
+  /-- `particular` satisfies `T_f u = g` at every site. -/
+  solves : ∀ n : Nat,
+    toeplitzRow (Dense.Map.map embed poly) poleOrder particular n = embed (getD forcing n 0)
+  /-- `particular` is annihilated by `insidePoly` past the forcing tail. -/
+  tail_inside_mode : ∀ t : Nat, forcing.length - poleOrder ≤ t → applyPoly insidePoly particular t = 0
+  /-- Homogeneous inside-mode kernel basis map `Vec Scalar kernelDim → Nat → Scalar`. -/
+  kernelSeq : Vec Scalar kernelDim → Nat → Scalar
+  /-- Every kernel sequence satisfies the homogeneous equation `T_f u = 0`. -/
+  kernel_solves : ∀ (coords : Vec Scalar kernelDim) (n : Nat),
+    toeplitzRow (Dense.Map.map embed poly) poleOrder (kernelSeq coords) n = 0
+  /-- Every kernel sequence is annihilated by `insidePoly` everywhere. -/
+  kernel_inside_mode : ∀ (coords : Vec Scalar kernelDim) (t : Nat),
+    applyPoly insidePoly (kernelSeq coords) t = 0
+  /-- Distinct kernel coordinate vectors give distinct sequences. -/
+  kernel_injective : ∀ first second : Vec Scalar kernelDim,
+    (∀ n, kernelSeq first n = kernelSeq second n) → first = second
+  /-- Every affine combination `particular + kernelSeq coords` solves `T_f u = g`. -/
+  affine_solves : ∀ (coords : Vec Scalar kernelDim) (n : Nat),
+    toeplitzRow (Dense.Map.map embed poly) poleOrder
+      (fun m => particular m + kernelSeq coords m) n = embed (getD forcing n 0)
+  /-- Every tail-decaying solution of `T_f u = g` lies in this affine space. -/
+  complete : ∀ (u : Nat → Scalar),
+    (∀ n : Nat, toeplitzRow (Dense.Map.map embed poly) poleOrder u n = embed (getD forcing n 0)) →
+    (∀ t : Nat, forcing.length - poleOrder ≤ t → applyPoly insidePoly u t = 0) →
+    ∃ coords : Vec Scalar kernelDim, ∀ n : Nat, u n = particular n + kernelSeq coords n
+
+set_option genInjectivity false in
 /-- Typed outcome of solving the finitely supported forced half-line scalar Laurent–Toeplitz
 problem `T_f u = g` with original zero-left boundary and decaying inside-mode tail conventions,
 directly retaining its comparison with the original `RootRecurrence` normal form. -/
@@ -696,45 +752,17 @@ inductive ForcedOutcome {source : LaurentPolynomial} {normalized : Normalized so
     {paths : Boundary.Substitutions normalized.polynomial} {clearance : Boundary.Clearance paths}
     (comparison : Toeplitz.Comparison normalized paths clearance) (forcing : List Canonical) : Type 1 where
   /-- The forcing is compatible with all boundary conditions.
-  Retains the splitting algebra, Wiener–Hopf inside/outside factors, a particular decaying solution
-  `particular`, the full homogeneous inside-mode kernel basis `kernelSeq`, and exact proofs of
-  every equation, decaying tail, kernel invariance, and normal-form dimension agreement. -/
+  Retains the splitting algebra, Wiener–Hopf inside/outside factors, radial bounds,
+  normal-form dimensions, and the certified affine solution space. -/
   | compatible
       (Scalar : Type) [CommRing Scalar] [DecidableEq Scalar]
       (embed : Canonical → Scalar)
       (insidePoly : DensePolynomial Scalar)
       (outsidePoly : DensePolynomial Scalar)
-      (insideCeiling : Rational) (insideCeiling_lt_one : insideCeiling < 1)
-      (outsideFloor : Rational) (outsideFloor_gt_one : 1 < outsideFloor)
-      (kernelDim : Nat) (cokerDim : Nat)
-      (kernelDim_eq : kernelDim =
-        comparison.circle.polynomial.inventory.insideCount -
-          Nat.min normalized.poleOrder comparison.circle.polynomial.inventory.insideCount)
-      (cokerDim_eq : cokerDim =
-        normalized.poleOrder -
-          Nat.min normalized.poleOrder comparison.circle.polynomial.inventory.insideCount)
-      (defect_eq : (cokerDim : Int) - (kernelDim : Int) = comparison.index)
-      (particular : Nat → Scalar)
-      (solves : ∀ n : Nat,
-        toeplitzRow (Dense.Map.map embed normalized.polynomial) normalized.poleOrder particular n =
-          embed (getD forcing n 0))
-      (tail_inside_mode : ∀ t : Nat, forcing.length - normalized.poleOrder ≤ t →
-        applyPoly insidePoly particular t = 0)
-      (kernelSeq : Vec Scalar kernelDim → Nat → Scalar)
-      (kernel_solves : ∀ (coords : Vec Scalar kernelDim) (n : Nat),
-        toeplitzRow (Dense.Map.map embed normalized.polynomial) normalized.poleOrder (kernelSeq coords) n = 0)
-      (kernel_inside_mode : ∀ (coords : Vec Scalar kernelDim) (t : Nat),
-        applyPoly insidePoly (kernelSeq coords) t = 0)
-      (kernel_injective : ∀ first second : Vec Scalar kernelDim,
-        (∀ n, kernelSeq first n = kernelSeq second n) → first = second)
-      (affine_solves : ∀ (coords : Vec Scalar kernelDim) (n : Nat),
-        toeplitzRow (Dense.Map.map embed normalized.polynomial) normalized.poleOrder
-          (fun m => particular m + kernelSeq coords m) n = embed (getD forcing n 0))
-      (complete : ∀ (u : Nat → Scalar),
-        (∀ n : Nat, toeplitzRow (Dense.Map.map embed normalized.polynomial) normalized.poleOrder u n =
-          embed (getD forcing n 0)) →
-        (∀ t : Nat, forcing.length - normalized.poleOrder ≤ t → applyPoly insidePoly u t = 0) →
-        ∃ coords : Vec Scalar kernelDim, ∀ n : Nat, u n = particular n + kernelSeq coords n)
+      (radial : RadialBounds)
+      (dims : NormalFormDimensions comparison)
+      (solution : AffineSolutionSpace normalized.polynomial normalized.poleOrder forcing
+        embed insidePoly dims.kernelDim)
   /-- The forcing fails the cokernel compatibility conditions (`cokerDim > 0`, `index > 0`).
   Retains the Wiener–Hopf inside factor, startup residual vector, exact nonzero complementary
   coordinates in the original `RootRecurrence` normal form, and a proof that no decaying
@@ -895,31 +923,28 @@ inductive ForcedOutcome {source : LaurentPolynomial} {normalized : Normalized so
               have hEqN : n = p + (n - p) := by omega0
               rw [hEqN]
               exact hPartTail (n - p)
-          .compatible Canonical (fun x => x) inPoly outPoly
-            cf.radial.insideCeiling cf.radial.insideCeiling_lt_one
-            cf.radial.outsideFloor cf.radial.outsideFloor_gt_one
-            0 p
-            (by rw [hZeroIn, hMinP0])
-            (by rw [hZeroIn, hMinP0, Nat.sub_zero])
-            (by rw [comparison.index_eq, hZeroIn])
-            uPart
-            hSolves
-            (fun t ht => by
-              change applyPoly inPoly (monicForwardSeq inPoly v) t = 0
-              rw [applyPoly_monicForwardSeq hInMonic v t]
-              exact backwardSeq_zero_of_ge outPoly outInv hTail L t ht)
-            (fun _ _ => 0)
-            (fun _ n => by rw [hMapId]; exact toeplitzRow_zero normalized.polynomial p n)
-            (fun _ t => applyPoly_seq_zero inPoly t)
-            (fun first second _ => vector_ext fun k => Fin.elim0 k)
-            (fun _ n => by
-              have hAdd := toeplitzRow_add (Dense.Map.map (fun x : Canonical => x) normalized.polynomial)
-                p uPart (fun _ => 0) n
-              rw [hAdd, hSolves n, toeplitzRow_zero, add_zero])
-            (fun u hUSolves hUIn =>
-              ⟨vectorOfFn fun k => Fin.elim0 k, fun n => by
-                have hEq := hTailDecay u (fun t => by have h := hUSolves (p + t); rwa [hMapId] at h) hUIn n
-                rw [hEq, add_zero]⟩)
+          .compatible Canonical (fun x => x) inPoly outPoly cf.radial
+            ⟨0, p,
+              by rw [hZeroIn, hMinP0],
+              by rw [hZeroIn, hMinP0, Nat.sub_zero],
+              by rw [comparison.index_eq, hZeroIn]⟩
+            ⟨uPart, hSolves,
+              fun t ht => by
+                change applyPoly inPoly (monicForwardSeq inPoly v) t = 0
+                rw [applyPoly_monicForwardSeq hInMonic v t]
+                exact backwardSeq_zero_of_ge outPoly outInv hTail L t ht,
+              fun _ _ => 0,
+              fun _ n => by rw [hMapId]; exact toeplitzRow_zero normalized.polynomial p n,
+              fun _ t => applyPoly_seq_zero inPoly t,
+              fun first second _ => vector_ext fun k => Fin.elim0 k,
+              fun _ n => by
+                have hAdd := toeplitzRow_add (Dense.Map.map (fun x : Canonical => x) normalized.polynomial)
+                  p uPart (fun _ => 0) n
+                rw [hAdd, hSolves n, toeplitzRow_zero, add_zero],
+              fun u hUSolves hUIn =>
+                ⟨vectorOfFn fun k => Fin.elim0 k, fun n => by
+                  have hEq := hTailDecay u (fun t => by have h := hUSolves (p + t); rwa [hMapId] at h) hUIn n
+                  rw [hEq, add_zero]⟩⟩
         else
           have hCompat : cokerCoords ≠ vectorOfFn (fun _ => 0) := fun hEq =>
             hCompatBool ((isZeroVec_iff cokerCoords).mpr hEq)
@@ -1222,38 +1247,17 @@ inductive ForcedOutcome {source : LaurentPolynomial} {normalized : Normalized so
             have hTake := congrArg (Purelib.Data.Vector.Split.take readings.word_le) hExtEq
             rw [Purelib.Data.Vector.Split.take_join, Purelib.Data.Vector.Split.take_join] at hTake
             exact hTake
-          .compatible K emb inPoly outPoly
-            cf.radial.insideCeiling cf.radial.insideCeiling_lt_one
-            cf.radial.outsideFloor cf.radial.outsideFloor_gt_one
-            normal.kernelDimension normal.cokernelDimension
-            hKerDim hCokerDim hDefect
-            uSol
-            hSolves
-            (fun t ht => by
-              unfold uSol
-              rw [applyPoly_seq_add]
-              change applyPoly inPoly (monicForwardSeq inPoly v) t + applyPoly inPoly (combSeq homCoords) t = 0
-              rw [applyPoly_monicForwardSeq hInMonic v t, hCombInside homCoords t, add_zero]
-              exact backwardSeq_zero_of_ge outPoly outInv hTail L t ht)
-            (fun kCoords => combSeq (normal.kernelVector kCoords))
-            (fun kCoords n => by
-              rw [← hMappedEq]
-              by_cases hLt : n < p
-              · let nf : Fin p := ⟨n, hLt⟩
-                have hSt := hCombStartup (normal.kernelVector kCoords) nf
-                have hKer := congrArg (fun vec : Vec K p => vec nf) (normal.matrix_kernelVector kCoords)
-                rw [vectorOfFn_apply] at hKer
-                exact hSt.trans hKer
-              · have hGe : p ≤ n := Nat.le_of_not_lt hLt
-                have hEqN : n = p + (n - p) := by omega0
-                rw [hEqN]
-                exact hCombTail (normal.kernelVector kCoords) (n - p))
-            (fun kCoords t => hCombInside (normal.kernelVector kCoords) t)
-            (fun first second hEq => normal.kernelVector_injective first second (hCombInj _ _ hEq))
-            (fun kCoords n => by
-              rw [toeplitzRow_add, hSolves n]
-              have hK : toeplitzRow (Dense.Map.map emb normalized.polynomial) p
-                  (combSeq (normal.kernelVector kCoords)) n = 0 := by
+          .compatible K emb inPoly outPoly cf.radial
+            ⟨normal.kernelDimension, normal.cokernelDimension, hKerDim, hCokerDim, hDefect⟩
+            ⟨uSol, hSolves,
+              fun t ht => by
+                unfold uSol
+                rw [applyPoly_seq_add]
+                change applyPoly inPoly (monicForwardSeq inPoly v) t + applyPoly inPoly (combSeq homCoords) t = 0
+                rw [applyPoly_monicForwardSeq hInMonic v t, hCombInside homCoords t, add_zero]
+                exact backwardSeq_zero_of_ge outPoly outInv hTail L t ht,
+              fun kCoords => combSeq (normal.kernelVector kCoords),
+              fun kCoords n => by
                 rw [← hMappedEq]
                 by_cases hLt : n < p
                 · let nf : Fin p := ⟨n, hLt⟩
@@ -1264,50 +1268,67 @@ inductive ForcedOutcome {source : LaurentPolynomial} {normalized : Normalized so
                 · have hGe : p ≤ n := Nat.le_of_not_lt hLt
                   have hEqN : n = p + (n - p) := by omega0
                   rw [hEqN]
-                  exact hCombTail (normal.kernelVector kCoords) (n - p)
-              rw [hK, add_zero])
-            (fun u hUSolves hUIn => by
-              obtain ⟨coeffs, hDiff⟩ := hDiffInside u
-                (fun t => by have h := hUSolves (p + t); rwa [← hMappedEq] at h) hUIn
-              let diffCoeffs : Vec K word.length := vectorOfFn fun col => coeffs col - homCoords col
-              have hSeqEq : ∀ m : Nat, u m - uSol m = combSeq diffCoeffs m := fun m => by
-                unfold uSol combSeq diffCoeffs
-                have hHm := hDiff m
-                have hSubSum : sumFin (fun col : Fin word.length => (coeffs col - homCoords col) * modeSeq col m) =
-                    sumFin (fun col : Fin word.length => coeffs col * modeSeq col m) -
-                      sumFin (fun col : Fin word.length => homCoords col * modeSeq col m) := by
-                  have hSplit : sumFin (fun col : Fin word.length => (coeffs col - homCoords col) * modeSeq col m) =
-                      sumFin (fun col : Fin word.length =>
-                        coeffs col * modeSeq col m + (-1 : K) * (homCoords col * modeSeq col m)) :=
-                    sumFin_congr fun col => by ring0
-                  rw [hSplit, sumFin_add, sumFin_mul_left]; ring0
-                have hApply : sumFin (fun col : Fin word.length =>
-                    (vectorOfFn fun c => coeffs c - homCoords c) col * modeSeq col m) =
-                    sumFin (fun col : Fin word.length => (coeffs col - homCoords col) * modeSeq col m) := by
-                  apply sumFin_congr; intro col; rw [vectorOfFn_apply]
-                unfold combSeq at hHm
-                rw [hApply, hSubSum, ← hHm]; ring0
-              have hBdyZero : Rectangular.apply sel.result.boundary diffCoeffs = vectorOfFn (fun _ => 0) := by
-                apply vector_ext; intro row
-                rw [vectorOfFn_apply, ← hCombStartup diffCoeffs row]
-                have hCongr : toeplitzRow mapped p (combSeq diffCoeffs) row.val =
-                    toeplitzRow mapped p (fun m => u m - uSol m) row.val := by
-                  unfold toeplitzRow
-                  apply sumFin_congr; intro j
-                  by_cases h : p ≤ row.val + j.val
-                  · rw [ite_eq_left h, ite_eq_left h, ← hSeqEq (row.val + j.val - p)]
-                  · rw [ite_eq_right h, ite_eq_right h]
-                have hU1 : toeplitzRow mapped p u row.val = emb (getD forcing row.val 0) := by
-                  have h := hUSolves row.val; rwa [← hMappedEq] at h
-                have hS1 : toeplitzRow mapped p uSol row.val = emb (getD forcing row.val 0) := by
-                  have h := hSolves row.val; rwa [← hMappedEq] at h
-                rw [hCongr, toeplitzRow_sub, hU1, hS1]; ring0
-              refine ⟨normal.kernelCoordinates diffCoeffs, fun m => ?_⟩
-              have hRec := normal.kernelVector_coordinates diffCoeffs hBdyZero
-              rw [hRec]
-              have hM := hSeqEq m
-              calc u m = uSol m + (u m - uSol m) := by ring0
-                _ = uSol m + combSeq diffCoeffs m := by rw [hM])
+                  exact hCombTail (normal.kernelVector kCoords) (n - p),
+              fun kCoords t => hCombInside (normal.kernelVector kCoords) t,
+              fun first second hEq => normal.kernelVector_injective first second (hCombInj _ _ hEq),
+              fun kCoords n => by
+                rw [toeplitzRow_add, hSolves n]
+                have hK : toeplitzRow (Dense.Map.map emb normalized.polynomial) p
+                    (combSeq (normal.kernelVector kCoords)) n = 0 := by
+                  rw [← hMappedEq]
+                  by_cases hLt : n < p
+                  · let nf : Fin p := ⟨n, hLt⟩
+                    have hSt := hCombStartup (normal.kernelVector kCoords) nf
+                    have hKer := congrArg (fun vec : Vec K p => vec nf) (normal.matrix_kernelVector kCoords)
+                    rw [vectorOfFn_apply] at hKer
+                    exact hSt.trans hKer
+                  · have hGe : p ≤ n := Nat.le_of_not_lt hLt
+                    have hEqN : n = p + (n - p) := by omega0
+                    rw [hEqN]
+                    exact hCombTail (normal.kernelVector kCoords) (n - p)
+                rw [hK, add_zero],
+              fun u hUSolves hUIn => by
+                obtain ⟨coeffs, hDiff⟩ := hDiffInside u
+                  (fun t => by have h := hUSolves (p + t); rwa [← hMappedEq] at h) hUIn
+                let diffCoeffs : Vec K word.length := vectorOfFn fun col => coeffs col - homCoords col
+                have hSeqEq : ∀ m : Nat, u m - uSol m = combSeq diffCoeffs m := fun m => by
+                  unfold uSol combSeq diffCoeffs
+                  have hHm := hDiff m
+                  have hSubSum : sumFin (fun col : Fin word.length => (coeffs col - homCoords col) * modeSeq col m) =
+                      sumFin (fun col : Fin word.length => coeffs col * modeSeq col m) -
+                        sumFin (fun col : Fin word.length => homCoords col * modeSeq col m) := by
+                    have hSplit : sumFin (fun col : Fin word.length => (coeffs col - homCoords col) * modeSeq col m) =
+                        sumFin (fun col : Fin word.length =>
+                          coeffs col * modeSeq col m + (-1 : K) * (homCoords col * modeSeq col m)) :=
+                      sumFin_congr fun col => by ring0
+                    rw [hSplit, sumFin_add, sumFin_mul_left]; ring0
+                  have hApply : sumFin (fun col : Fin word.length =>
+                      (vectorOfFn fun c => coeffs c - homCoords c) col * modeSeq col m) =
+                      sumFin (fun col : Fin word.length => (coeffs col - homCoords col) * modeSeq col m) := by
+                    apply sumFin_congr; intro col; rw [vectorOfFn_apply]
+                  unfold combSeq at hHm
+                  rw [hApply, hSubSum, ← hHm]; ring0
+                have hBdyZero : Rectangular.apply sel.result.boundary diffCoeffs = vectorOfFn (fun _ => 0) := by
+                  apply vector_ext; intro row
+                  rw [vectorOfFn_apply, ← hCombStartup diffCoeffs row]
+                  have hCongr : toeplitzRow mapped p (combSeq diffCoeffs) row.val =
+                      toeplitzRow mapped p (fun m => u m - uSol m) row.val := by
+                    unfold toeplitzRow
+                    apply sumFin_congr; intro j
+                    by_cases h : p ≤ row.val + j.val
+                    · rw [ite_eq_left h, ite_eq_left h, ← hSeqEq (row.val + j.val - p)]
+                    · rw [ite_eq_right h, ite_eq_right h]
+                  have hU1 : toeplitzRow mapped p u row.val = emb (getD forcing row.val 0) := by
+                    have h := hUSolves row.val; rwa [← hMappedEq] at h
+                  have hS1 : toeplitzRow mapped p uSol row.val = emb (getD forcing row.val 0) := by
+                    have h := hSolves row.val; rwa [← hMappedEq] at h
+                  rw [hCongr, toeplitzRow_sub, hU1, hS1]; ring0
+                refine ⟨normal.kernelCoordinates diffCoeffs, fun m => ?_⟩
+                have hRec := normal.kernelVector_coordinates diffCoeffs hBdyZero
+                rw [hRec]
+                have hM := hSeqEq m
+                calc u m = uSol m + (u m - uSol m) := by ring0
+                  _ = uSol m + combSeq diffCoeffs m := by rw [hM]⟩
         else
           have hCompat : cokerCoords ≠ vectorOfFn (fun _ => 0) := fun hEq =>
             hCompatBool ((isZeroVec_iff cokerCoords).mpr hEq)
@@ -1373,8 +1394,8 @@ inductive ForcedOutcome {source : LaurentPolynomial} {normalized : Normalized so
   have hTailSupp : ∀ t, L ≤ t → hTail t = 0 := fun t ht => by
     unfold hTail
     rw [getD_of_le_length 0 forcing t ht, wh.extension.embed_zero]
-  let v := backwardSeq wh.outsidePoly wh.outsideConstInv hTail L
-  let uPart := monicForwardSeq wh.insidePoly v
+  let v := backwardSeq wh.outside.poly wh.outside.constInv hTail L
+  let uPart := monicForwardSeq wh.inside.poly v
   have hSolves : ∀ n : Nat,
       toeplitzRow (Dense.Map.map wh.extension.embed normalized.polynomial) normalized.poleOrder uPart n =
         wh.extension.embed (getD forcing n 0) := by
@@ -1383,79 +1404,77 @@ inductive ForcedOutcome {source : LaurentPolynomial} {normalized : Normalized so
     have hTailEq := toeplitzRow_tail (Dense.Map.map wh.extension.embed normalized.polynomial) 0 uPart n
     rw [Nat.zero_add] at hTailEq
     rw [hTailEq, wh.applyPoly_factor]
-    change applyCoeffs wh.outsidePoly.coeffs (applyPoly wh.insidePoly uPart) n = hTail n
-    rw [applyCoeffs_congr wh.outsidePoly.coeffs (applyPoly wh.insidePoly uPart) v n
-      (fun j _ => applyPoly_monicForwardSeq wh.insidePoly_monic v (n + j))]
-    exact applyPoly_backwardSeq wh.outsidePoly wh.outsideConstInv wh.outsideConst_unit hTail L hTailSupp n
-  have hKerSolves : ∀ (coords : Vec wh.extension.Scalar wh.insideDegree) (n : Nat),
+    change applyCoeffs wh.outside.poly.coeffs (applyPoly wh.inside.poly uPart) n = hTail n
+    rw [applyCoeffs_congr wh.outside.poly.coeffs (applyPoly wh.inside.poly uPart) v n
+      (fun j _ => applyPoly_monicForwardSeq wh.inside.poly_monic v (n + j))]
+    exact applyPoly_backwardSeq wh.outside.poly wh.outside.constInv wh.outside.const_unit hTail L hTailSupp n
+  have hKerSolves : ∀ (coords : Vec wh.extension.Scalar wh.inside.degree) (n : Nat),
       toeplitzRow (Dense.Map.map wh.extension.embed normalized.polynomial) normalized.poleOrder
-        (monicHomSeq wh.insidePoly coords) n = 0 := by
+        (monicHomSeq wh.inside.poly coords) n = 0 := by
     intro coords n
     rw [hZeroPole]
     have hTailEq := toeplitzRow_tail (Dense.Map.map wh.extension.embed normalized.polynomial) 0
-      (monicHomSeq wh.insidePoly coords) n
+      (monicHomSeq wh.inside.poly coords) n
     rw [Nat.zero_add] at hTailEq
     rw [hTailEq, wh.applyPoly_factor]
-    change applyCoeffs wh.outsidePoly.coeffs (applyPoly wh.insidePoly (monicHomSeq wh.insidePoly coords)) n = 0
-    rw [applyCoeffs_congr wh.outsidePoly.coeffs (applyPoly wh.insidePoly (monicHomSeq wh.insidePoly coords))
-      (fun _ => 0) n (fun j _ => applyPoly_monicHomSeq wh.insidePoly_monic coords (n + j))]
-    exact applyPoly_seq_zero wh.outsidePoly n
+    change applyCoeffs wh.outside.poly.coeffs (applyPoly wh.inside.poly (monicHomSeq wh.inside.poly coords)) n = 0
+    rw [applyCoeffs_congr wh.outside.poly.coeffs (applyPoly wh.inside.poly (monicHomSeq wh.inside.poly coords))
+      (fun _ => 0) n (fun j _ => applyPoly_monicHomSeq wh.inside.poly_monic coords (n + j))]
+    exact applyPoly_seq_zero wh.outside.poly n
   have hMin0 : Nat.min 0 comparison.circle.polynomial.inventory.insideCount = 0 := by
     change (if 0 ≤ comparison.circle.polynomial.inventory.insideCount then 0
       else comparison.circle.polynomial.inventory.insideCount) = 0
     rw [ite_eq_left (Nat.zero_le _)]
-  .compatible wh.extension.Scalar wh.extension.embed wh.insidePoly wh.outsidePoly
-    wh.radial.insideCeiling wh.radial.insideCeiling_lt_one wh.radial.outsideFloor wh.radial.outsideFloor_gt_one
-    wh.insideDegree 0
-    (by rw [wh.insideDegree_eq, hZeroPole, hMin0, Nat.sub_zero])
-    (by rw [hZeroPole, hMin0])
-    (by rw [comparison.index_eq, wh.insideDegree_eq, hZeroPole])
-    uPart
-    hSolves
-    (fun t ht => by
-      rw [hZeroPole, Nat.sub_zero] at ht
-      rw [applyPoly_monicForwardSeq wh.insidePoly_monic v t]
-      exact backwardSeq_zero_of_ge wh.outsidePoly wh.outsideConstInv hTail L t ht)
-    (fun coords => monicHomSeq wh.insidePoly coords)
-    hKerSolves
-    (fun coords t => applyPoly_monicHomSeq wh.insidePoly_monic coords t)
-    (fun first second hEq => monicHomSeq_injective wh.insidePoly_monic first second hEq)
-    (fun coords n => by
-      rw [toeplitzRow_add, hSolves n, hKerSolves coords n, add_zero])
-    (fun u hUSolves hUIn => by
-      let d (m : Nat) : wh.extension.Scalar := u m - uPart m
-      have hDOut : ∀ t : Nat, applyPoly wh.outsidePoly (applyPoly wh.insidePoly d) t = 0 := by
-        intro t
-        have hTailEq := toeplitzRow_tail (Dense.Map.map wh.extension.embed normalized.polynomial) 0 d t
-        rw [Nat.zero_add] at hTailEq
-        rw [← wh.applyPoly_factor, ← hTailEq, toeplitzRow_sub]
-        have hU := hUSolves t
-        have hP := hSolves t
-        rw [hZeroPole] at hU hP
-        rw [hU, hP]; ring0
-      have hDSupp : ∀ t : Nat, L ≤ t → applyPoly wh.insidePoly d t = 0 := by
-        intro t ht
-        unfold d
-        rw [applyPoly_seq_sub, hUIn t (by rw [hZeroPole, Nat.sub_zero]; exact ht)]
-        have hP0 : applyPoly wh.insidePoly uPart t = 0 := by
-          change applyPoly wh.insidePoly (monicForwardSeq wh.insidePoly v) t = 0
-          rw [applyPoly_monicForwardSeq wh.insidePoly_monic v t]
-          exact backwardSeq_zero_of_ge wh.outsidePoly wh.outsideConstInv hTail L t ht
-        rw [hP0]; ring0
-      have hDIn : ∀ t : Nat, applyPoly wh.insidePoly d t = 0 :=
-        applyPoly_backward_unique wh.outsidePoly wh.outsideConstInv wh.outsideConst_unit
-          (applyPoly wh.insidePoly d) L hDOut hDSupp
-      let coords : Vec wh.extension.Scalar wh.insideDegree := vectorOfFn fun k => d k.val
-      refine ⟨coords, fun n => ?_⟩
-      have hDEq : d n = monicHomSeq wh.insidePoly coords n :=
-        applyPoly_monic_eq_of_init wh.insidePoly_monic d (monicHomSeq wh.insidePoly coords)
-          hDIn (applyPoly_monicHomSeq wh.insidePoly_monic coords)
-          (fun k hk => by
-            rw [monicHomSeq_init wh.insidePoly_monic coords ⟨k, hk⟩]
-            unfold coords; rw [vectorOfFn_apply]) n
-      unfold d at hDEq
-      calc u n = uPart n + (u n - uPart n) := by ring0
-        _ = uPart n + monicHomSeq wh.insidePoly coords n := by rw [hDEq])
+  .compatible wh.extension.Scalar wh.extension.embed wh.inside.poly wh.outside.poly wh.radial
+    ⟨wh.inside.degree, 0,
+      by rw [wh.insideDegree_eq, hZeroPole, hMin0, Nat.sub_zero],
+      by rw [hZeroPole, hMin0],
+      by rw [comparison.index_eq, wh.insideDegree_eq, hZeroPole]⟩
+    ⟨uPart, hSolves,
+      fun t ht => by
+        rw [hZeroPole, Nat.sub_zero] at ht
+        rw [applyPoly_monicForwardSeq wh.inside.poly_monic v t]
+        exact backwardSeq_zero_of_ge wh.outside.poly wh.outside.constInv hTail L t ht,
+      fun coords => monicHomSeq wh.inside.poly coords,
+      hKerSolves,
+      fun coords t => applyPoly_monicHomSeq wh.inside.poly_monic coords t,
+      fun first second hEq => monicHomSeq_injective wh.inside.poly_monic first second hEq,
+      fun coords n => by
+        rw [toeplitzRow_add, hSolves n, hKerSolves coords n, add_zero],
+      fun u hUSolves hUIn => by
+        let d (m : Nat) : wh.extension.Scalar := u m - uPart m
+        have hDOut : ∀ t : Nat, applyPoly wh.outside.poly (applyPoly wh.inside.poly d) t = 0 := by
+          intro t
+          have hTailEq := toeplitzRow_tail (Dense.Map.map wh.extension.embed normalized.polynomial) 0 d t
+          rw [Nat.zero_add] at hTailEq
+          rw [← wh.applyPoly_factor, ← hTailEq, toeplitzRow_sub]
+          have hU := hUSolves t
+          have hP := hSolves t
+          rw [hZeroPole] at hU hP
+          rw [hU, hP]; ring0
+        have hDSupp : ∀ t : Nat, L ≤ t → applyPoly wh.inside.poly d t = 0 := by
+          intro t ht
+          unfold d
+          rw [applyPoly_seq_sub, hUIn t (by rw [hZeroPole, Nat.sub_zero]; exact ht)]
+          have hP0 : applyPoly wh.inside.poly uPart t = 0 := by
+            change applyPoly wh.inside.poly (monicForwardSeq wh.inside.poly v) t = 0
+            rw [applyPoly_monicForwardSeq wh.inside.poly_monic v t]
+            exact backwardSeq_zero_of_ge wh.outside.poly wh.outside.constInv hTail L t ht
+          rw [hP0]; ring0
+        have hDIn : ∀ t : Nat, applyPoly wh.inside.poly d t = 0 :=
+          applyPoly_backward_unique wh.outside.poly wh.outside.constInv wh.outside.const_unit
+            (applyPoly wh.inside.poly d) L hDOut hDSupp
+        let coords : Vec wh.extension.Scalar wh.inside.degree := vectorOfFn fun k => d k.val
+        refine ⟨coords, fun n => ?_⟩
+        have hDEq : d n = monicHomSeq wh.inside.poly coords n :=
+          applyPoly_monic_eq_of_init wh.inside.poly_monic d (monicHomSeq wh.inside.poly coords)
+            hDIn (applyPoly_monicHomSeq wh.inside.poly_monic coords)
+            (fun k hk => by
+              rw [monicHomSeq_init wh.inside.poly_monic coords ⟨k, hk⟩]
+              unfold coords; rw [vectorOfFn_apply]) n
+        unfold d at hDEq
+        calc u n = uPart n + (u n - uPart n) := by ring0
+          _ = uPart n + monicHomSeq wh.inside.poly coords n := by rw [hDEq]⟩
 
 /-- **Solve the finitely supported forced half-line scalar Laurent–Toeplitz problem** `T_f u = g`
 for any boundary-clear scalar `Toeplitz.Comparison` and forcing list `forcing : List Canonical`.

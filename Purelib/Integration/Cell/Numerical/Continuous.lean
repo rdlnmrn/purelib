@@ -48,27 +48,66 @@ theorem readingRange_width {source : Fraction.Rational → BoundProcess}
   ring1
 
 set_option genInjectivity false in
+/-- Budget, mesh and grid-construction laws for `Preparation`. -/
+structure PreparationLaws {source : Fraction.Rational → BoundProcess}
+    (modulus : Rational.Uniform.Numerical source) (request pointRequest : AccuracyRequest)
+    (variation mesh : Fraction.Rational) (partition : Unit.Normalized) : Prop where
+  /-- The point-width request uses one quarter of the original tolerance. -/
+  pointRequest_eq : pointRequest.tolerance = request.tolerance / 4
+  /-- The variation budget uses one quarter of the original tolerance. -/
+  variation_eq : variation = request.tolerance / 4
+  /-- The mesh is the original modulus response to the retained variation. -/
+  mesh_eq : mesh = modulus.radius variation
+  /-- The partition is the original finite grid construction. -/
+  partition_eq : partition = Uniform.Grid.forWidth mesh
+
+set_option genInjectivity false in
 /-- A numerical integration request with its actual point and variation budgets and computed mesh.
 
 The original point-process family and modulus remain the indexed owners.
 The point-width request, local variation, mesh and normalized partition all
 retain their exact computations from the original positive request. -/
 structure Preparation {source : Fraction.Rational → BoundProcess} (modulus : Rational.Uniform.Numerical source) where
-  /-- The original positive integration request. -/ request : AccuracyRequest
-  /-- The retained positive point-width request. -/ pointRequest : AccuracyRequest
-  /-- The point-width request uses one quarter of the original tolerance. -/ pointRequest_eq :
-    pointRequest.tolerance = request.tolerance / 4
-  /-- The retained local source-variation budget. -/ variation : Fraction.Rational
-  /-- The variation budget uses one quarter of the original tolerance. -/ variation_eq :
-    variation = request.tolerance / 4
-  /-- The computed positive mesh bound. -/ mesh : Fraction.Rational
-  /-- The mesh is the original modulus response to the retained variation. -/ mesh_eq : mesh = modulus.radius variation
-  /-- The exact normalized grid selected from the computed mesh. -/ partition : Unit.Normalized
-  /-- The partition is the original finite grid construction. -/ partition_eq : partition = Uniform.Grid.forWidth mesh
+  /-- The original positive integration request. -/
+  request : AccuracyRequest
+  /-- The retained positive point-width request. -/
+  pointRequest : AccuracyRequest
+  /-- The retained local source-variation budget. -/
+  variation : Fraction.Rational
+  /-- The computed positive mesh bound. -/
+  mesh : Fraction.Rational
+  /-- The exact normalized grid selected from the computed mesh. -/
+  partition : Unit.Normalized
+  /-- Budget, mesh and grid-construction laws. -/
+  laws : PreparationLaws modulus request pointRequest variation mesh partition
 
 constructive_injectivity Preparation
 
 namespace Preparation
+
+/-- The point-width request uses one quarter of the original tolerance. -/
+theorem pointRequest_eq {source : Fraction.Rational → BoundProcess}
+    {modulus : Rational.Uniform.Numerical source} (prepared : Preparation modulus) :
+    prepared.pointRequest.tolerance = prepared.request.tolerance / 4 :=
+  prepared.laws.pointRequest_eq
+
+/-- The variation budget uses one quarter of the original tolerance. -/
+theorem variation_eq {source : Fraction.Rational → BoundProcess}
+    {modulus : Rational.Uniform.Numerical source} (prepared : Preparation modulus) :
+    prepared.variation = prepared.request.tolerance / 4 :=
+  prepared.laws.variation_eq
+
+/-- The mesh is the original modulus response to the retained variation. -/
+theorem mesh_eq {source : Fraction.Rational → BoundProcess}
+    {modulus : Rational.Uniform.Numerical source} (prepared : Preparation modulus) :
+    prepared.mesh = modulus.radius prepared.variation :=
+  prepared.laws.mesh_eq
+
+/-- The partition is the original finite grid construction. -/
+theorem partition_eq {source : Fraction.Rational → BoundProcess}
+    {modulus : Rational.Uniform.Numerical source} (prepared : Preparation modulus) :
+    prepared.partition = Uniform.Grid.forWidth prepared.mesh :=
+  prepared.laws.partition_eq
 
 /-- Compute both quarter budgets, the original modulus response and the actual finite grid. -/
 @[expose] def prepare {source : Fraction.Rational → BoundProcess}
@@ -78,13 +117,14 @@ namespace Preparation
   let mesh := modulus.radius quarter
   { request := request
     pointRequest := pointRequest
-    pointRequest_eq := rfl
     variation := quarter
-    variation_eq := rfl
     mesh := mesh
-    mesh_eq := rfl
     partition := Uniform.Grid.forWidth mesh
-    partition_eq := rfl }
+    laws :=
+      { pointRequest_eq := rfl
+        variation_eq := rfl
+        mesh_eq := rfl
+        partition_eq := rfl } }
 
 /-- The retained local source-variation budget is strictly positive. -/
 theorem variationPositive {source : Fraction.Rational → BoundProcess}

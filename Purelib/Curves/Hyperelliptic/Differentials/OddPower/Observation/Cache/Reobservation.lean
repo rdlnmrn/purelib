@@ -54,6 +54,7 @@ theorem errorBound_le_factor_of_tolerance_le {parameter : Canonical}
 
 namespace Reading
 
+set_option genInjectivity false in
 /-- The old complete reading, a genuinely new request on its evaluator, and their actual observation comparison.
 
 The new accuracy applies to both independently selected arithmetic states.
@@ -61,14 +62,18 @@ The original scalar root observation and its positive candidate floor remain
 unchanged. The existing comparison stores both actual old/new observations,
 not merely later samples that replace their displayed witnesses.
 -/
-@[expose] def Reobservation
+structure Reobservation
     (retained : Reading differential point sheet apart state rootObservation primary coefficient floor)
-    (accuracy : AccuracyRequest) :=
-  (original : { cache : Reading differential point sheet apart state rootObservation primary coefficient floor //
-    cache = retained }) ×
-  (requested : Reading differential point sheet apart state rootObservation accuracy
-    original.val.original.coefficient floor) ×
-  Equivalence.Observation.Comparison original.val.original.asObservation requested.original.asObservation
+    (accuracy : AccuracyRequest) where
+  /-- The complete retained original arithmetic observation, including its old states and comparison. -/
+  original : Reading differential point sheet apart state rootObservation primary coefficient floor
+  /-- The complete old observation is exactly the original input cache. -/
+  original_eq : original = retained
+  /-- The genuinely new arithmetic observation on the identical retained original evaluator cache. -/
+  requested : Reading differential point sheet apart state rootObservation accuracy
+    original.original.coefficient floor
+  /-- The existing comparison on both actual old/new observation owners and displayed readings. -/
+  comparison : Equivalence.Observation.Comparison original.original.asObservation requested.original.asObservation
     accuracy.tolerance
 
 /-- Request independent arithmetic states on the actual old evaluator and compare both unchanged displayed readings. -/
@@ -81,29 +86,12 @@ def reobserve (retained : Reading differential point sheet apart state rootObser
       (NamedEquivalent.refl retained.original.coefficient.name)
   let comparison := Equivalence.Observation.Comparison.build retained.original.asObservation
     requested.original.asObservation equivalent accuracy.tolerance accuracy.positive
-  exact ⟨⟨retained, rfl⟩, requested, comparison⟩
+  exact ⟨retained, rfl, requested, comparison⟩
 
 namespace Reobservation
 
 variable {retained : Reading differential point sheet apart state rootObservation primary coefficient floor}
     {accuracy : AccuracyRequest}
-
-/-- Read the complete retained original arithmetic observation, including its old states and comparison. -/
-@[expose] def original (paid : Reobservation retained accuracy) :
-    Reading differential point sheet apart state rootObservation primary coefficient floor := paid.1.val
-
-/-- The complete old observation is exactly the original input cache. -/
-theorem original_eq (paid : Reobservation retained accuracy) : paid.original = retained := paid.1.property
-
-/-- Read the genuinely new arithmetic observation on the identical retained original evaluator cache. -/
-@[expose] def requested (paid : Reobservation retained accuracy) :
-    Reading differential point sheet apart state rootObservation accuracy paid.original.original.coefficient floor :=
-  paid.2.1
-
-/-- Read the existing comparison on both actual old/new observation owners and displayed readings. -/
-@[expose] def comparison (paid : Reobservation retained accuracy) :
-    Equivalence.Observation.Comparison paid.original.original.asObservation paid.requested.original.asObservation
-      accuracy.tolerance := paid.2.2
 
 /-- The genuinely new arithmetic witness pays its own free request and the same retained root-observation spread. -/
 theorem reading_close (paid : Reobservation retained accuracy) :

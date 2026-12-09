@@ -19,7 +19,6 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 public import Purelib.Riemann.Integration.ContinuedPrimitiveOverlap
 import Purelib.Riemann.Normalization.ContinuedInverseRootOverlap
@@ -1218,11 +1217,89 @@ end PairComparison
 
 end RequestedParents
 
-set_option genInjectivity false in
 open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Polynomial.Gaussian.Path in
+set_option genInjectivity false in
+/-- Readback equalities for the cached blocks, increments, sum and integral of `SumCaches`. -/
+structure SumCachesLaws {parents : List (CenteredEdge curve differential)} {count : Nat}
+    {localTarget : Fraction.Rational} (requests : RequestedParents count localTarget parents)
+    (blocks : DirectBlockRefinement parents) (increments : List Gaussian)
+    (primitiveSum integralSample : Gaussian) : Prop where
+  /-- The child-block cache equals the readback of the retained original request bank. -/
+  blocks_eq : blocks = requests.blocks
+  /-- The increment cache equals the exact retained request-bank readback. -/
+  increments_eq : increments = requests.increments
+  /-- The sum cache equals the exact finite Gaussian sum of stored increments. -/
+  primitiveSum_eq : primitiveSum = gaussianSum increments
+  /-- The integral cache equals the original path integral of the stored child-block refinement. -/
+  integralSample_eq :
+    integralSample = (PathModel.mk (blocks.children.map CenteredEdge.model)).integralSample
+
+open Purelib.Approximation.Rational in
+open Purelib.Data.Gaussian in
+open Purelib.Data.Rat in
+open Purelib.Integration.Polynomial.Gaussian.Path in
+set_option genInjectivity false in
+/-- Cached derived child blocks, primitive increments, finite sum and integral readback
+of a retained `RequestedParents` bank. -/
+structure SumCaches {parents : List (CenteredEdge curve differential)} {count : Nat}
+    {localTarget : Fraction.Rational} (requests : RequestedParents count localTarget parents) where
+  /-- The cached exact original child-block refinement. -/
+  blocks : DirectBlockRefinement parents
+  /-- The cached ordered original primitive increments. -/
+  increments : List Gaussian
+  /-- The cached finite sum of the original retained increments. -/
+  primitiveSum : Gaussian
+  /-- The cached integral of the exact retained flattened child models. -/
+  integralSample : Gaussian
+  /-- The readback equalities for all four derived caches. -/
+  laws : SumCachesLaws requests blocks increments primitiveSum integralSample
+
+constructive_injectivity SumCaches
+
+namespace SumCaches
+
+open Purelib.Data.Rat in
+/-- The child-block cache equals the readback of the retained original request bank. -/
+theorem blocks_eq {parents : List (CenteredEdge curve differential)} {count : Nat}
+    {localTarget : Fraction.Rational} {requests : RequestedParents count localTarget parents}
+    (caches : SumCaches requests) :
+    caches.blocks = requests.blocks :=
+  caches.laws.blocks_eq
+
+open Purelib.Data.Rat in
+/-- The increment cache equals the exact retained request-bank readback. -/
+theorem increments_eq {parents : List (CenteredEdge curve differential)} {count : Nat}
+    {localTarget : Fraction.Rational} {requests : RequestedParents count localTarget parents}
+    (caches : SumCaches requests) :
+    caches.increments = requests.increments :=
+  caches.laws.increments_eq
+
+open Purelib.Data.Rat in
+/-- The sum cache equals the exact finite Gaussian sum of stored increments. -/
+theorem primitiveSum_eq {parents : List (CenteredEdge curve differential)} {count : Nat}
+    {localTarget : Fraction.Rational} {requests : RequestedParents count localTarget parents}
+    (caches : SumCaches requests) :
+    caches.primitiveSum = gaussianSum caches.increments :=
+  caches.laws.primitiveSum_eq
+
+open Purelib.Data.Rat in
+/-- The integral cache equals the original path integral of the stored child-block refinement. -/
+theorem integralSample_eq {parents : List (CenteredEdge curve differential)} {count : Nat}
+    {localTarget : Fraction.Rational} {requests : RequestedParents count localTarget parents}
+    (caches : SumCaches requests) :
+    caches.integralSample = (PathModel.mk (caches.blocks.children.map CenteredEdge.model)).integralSample :=
+  caches.laws.integralSample_eq
+
+end SumCaches
+
+open Purelib.Approximation.Rational in
+open Purelib.Data.Gaussian in
+open Purelib.Data.Rat in
+open Purelib.Integration.Polynomial.Gaussian.Path in
+set_option genInjectivity false in
 /-- Cached original per-parent requests, child blocks, increments and paid aggregate integral readbacks.
 
 The local target retains its exact count-dependent budget equation, and every output cache reads from the same retained
@@ -1236,24 +1313,50 @@ structure PrimitiveSumRequest (parents : List (CenteredEdge curve differential))
   /-- The retained local error allowance is strictly positive. -/ localTarget_positive : 0 < localTarget
   /-- The original dependent request bank at the exact retained local target. -/ requests : RequestedParents count
     localTarget parents
-  /-- The cached exact original child-block refinement. -/ blocks : DirectBlockRefinement parents
-  /-- The child-block cache equals the readback of the retained original request bank. -/ blocks_eq : blocks =
-    requests.blocks
-  /-- The cached ordered original primitive increments. -/ increments : List Gaussian
-  /-- The increment cache equals the exact retained request-bank readback. -/ increments_eq : increments =
-    requests.increments
-  /-- The cached finite sum of the original retained increments. -/ primitiveSum : Gaussian
-  /-- The sum cache equals the exact finite Gaussian sum of stored increments. -/ primitiveSum_eq : primitiveSum =
-    gaussianSum increments
-  /-- The cached integral of the exact retained flattened child models. -/ integralSample : Gaussian
-  /-- The integral cache equals the original path integral of the stored child-block refinement. -/ integralSample_eq :
-    integralSample = (PathModel.mk (blocks.children.map CenteredEdge.model)).integralSample
+  /-- The cached block, increment, sum and integral readbacks of the retained request bank. -/
+  caches : SumCaches requests
 
 constructive_injectivity PrimitiveSumRequest
 
 namespace PrimitiveSumRequest
 
 variable {parents : List (CenteredEdge curve differential)} {target : Data.Rat.Fraction.Rational}
+
+/-- The cached exact original child-block refinement. -/
+abbrev blocks (request : PrimitiveSumRequest parents count target) : DirectBlockRefinement parents :=
+  request.caches.blocks
+
+/-- The child-block cache equals the readback of the retained original request bank. -/
+abbrev blocks_eq (request : PrimitiveSumRequest parents count target) :
+    request.blocks = request.requests.blocks :=
+  request.caches.blocks_eq
+
+/-- The cached ordered original primitive increments. -/
+abbrev increments (request : PrimitiveSumRequest parents count target) : List Gaussian :=
+  request.caches.increments
+
+/-- The increment cache equals the exact retained request-bank readback. -/
+abbrev increments_eq (request : PrimitiveSumRequest parents count target) :
+    request.increments = request.requests.increments :=
+  request.caches.increments_eq
+
+/-- The cached finite sum of the original retained increments. -/
+abbrev primitiveSum (request : PrimitiveSumRequest parents count target) : Gaussian :=
+  request.caches.primitiveSum
+
+/-- The sum cache equals the exact finite Gaussian sum of stored increments. -/
+abbrev primitiveSum_eq (request : PrimitiveSumRequest parents count target) :
+    request.primitiveSum = gaussianSum request.increments :=
+  request.caches.primitiveSum_eq
+
+/-- The cached integral of the exact retained flattened child models. -/
+abbrev integralSample (request : PrimitiveSumRequest parents count target) : Gaussian :=
+  request.caches.integralSample
+
+/-- The integral cache equals the original path integral of the stored child-block refinement. -/
+abbrev integralSample_eq (request : PrimitiveSumRequest parents count target) :
+    request.integralSample = (PathModel.mk (request.blocks.children.map CenteredEdge.model)).integralSample :=
+  request.caches.integralSample_eq
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
@@ -1277,14 +1380,16 @@ no per-term target or local primitive is acquired again.
     localTarget_eq := localEq
     localTarget_positive := localPositive
     requests := requests
-    blocks := blocks
-    blocks_eq := rfl
-    increments := increments
-    increments_eq := rfl
-    primitiveSum := gaussianSum increments
-    primitiveSum_eq := rfl
-    integralSample := path.tailIntegralSample
-    integralSample_eq := path.integralSample_eq_tailIntegralSample.symm }
+    caches :=
+      { blocks := blocks
+        increments := increments
+        primitiveSum := gaussianSum increments
+        integralSample := path.tailIntegralSample
+        laws :=
+          { blocks_eq := rfl
+            increments_eq := rfl
+            primitiveSum_eq := rfl
+            integralSample_eq := path.integralSample_eq_tailIntegralSample.symm } } }
 
 /-- Reassembling a complete original request from its own stored target and bank gives the same whole request.
 
@@ -1295,8 +1400,9 @@ those existing values instead of evaluating the assembly procedure again.
 theorem ofLocalRequests_eq (request : PrimitiveSumRequest parents count target) :
     ofLocalRequests parents target request.target_positive request.localTarget request.localTarget_eq
       request.localTarget_positive request.requests = request := by
-  rcases request with ⟨positive, localTarget, localEq, localPositive, requests, blocks, blocksEq,
-    increments, incrementsEq, primitiveSum, primitiveSumEq, integralSample, integralSampleEq⟩
+  rcases request with ⟨positive, localTarget, localEq, localPositive, requests,
+    ⟨blocks, increments, primitiveSum, integralSample,
+      ⟨blocksEq, incrementsEq, primitiveSumEq, integralSampleEq⟩⟩⟩
   subst blocks
   subst increments
   subst primitiveSum
@@ -1360,16 +1466,18 @@ no request, observation or scalar integral is computed again.
 @[expose] def requestsAtTarget (request : PrimitiveSumRequest parents count target) :
     RequestedParents count (Approximation.Rational.Budget.Aggregate.perTerm target parents.length) parents :=
   by
-    rcases request with ⟨positive, localTarget, localEq, localPositive, requests, blocks, blocksEq,
-      increments, incrementsEq, primitiveSum, primitiveSumEq, integralSample, integralSampleEq⟩
+    rcases request with ⟨positive, localTarget, localEq, localPositive, requests,
+      ⟨blocks, increments, primitiveSum, integralSample,
+        ⟨blocksEq, incrementsEq, primitiveSumEq, integralSampleEq⟩⟩⟩
     cases localEq
     exact requests
 
 /-- The target-indexed view reads the identical retained blocks and primitive increments. -/
 theorem requestsAtTarget_readbacks (request : PrimitiveSumRequest parents count target) :
     request.requestsAtTarget.blocks = request.blocks ∧ request.requestsAtTarget.increments = request.increments := by
-  rcases request with ⟨positive, localTarget, localEq, localPositive, requests, blocks, blocksEq,
-    increments, incrementsEq, primitiveSum, primitiveSumEq, integralSample, integralSampleEq⟩
+  rcases request with ⟨positive, localTarget, localEq, localPositive, requests,
+    ⟨blocks, increments, primitiveSum, integralSample,
+      ⟨blocksEq, incrementsEq, primitiveSumEq, integralSampleEq⟩⟩⟩
   cases localEq
   exact ⟨blocksEq.symm, incrementsEq.symm⟩
 
@@ -1377,8 +1485,9 @@ theorem requestsAtTarget_readbacks (request : PrimitiveSumRequest parents count 
 theorem ofRequests_requestsAtTarget_eq (request : PrimitiveSumRequest parents count target) :
     ofRequests parents target request.target_positive request.requestsAtTarget = request := by
   have original := ofLocalRequests_eq request
-  rcases request with ⟨positive, localTarget, localEq, localPositive, requests, blocks, blocksEq,
-    increments, incrementsEq, primitiveSum, primitiveSumEq, integralSample, integralSampleEq⟩
+  rcases request with ⟨positive, localTarget, localEq, localPositive, requests,
+    ⟨blocks, increments, primitiveSum, integralSample,
+      ⟨blocksEq, incrementsEq, primitiveSumEq, integralSampleEq⟩⟩⟩
   cases localEq
   exact original
 
@@ -1444,8 +1553,9 @@ theorem requestsAtTarget_refine (request : PrimitiveSumRequest parents count tar
     (request.refine proper minimum).requestsAtTarget = request.requestsAtTarget.refine
       (Approximation.Rational.Budget.Aggregate.perTerm_positive request.target_positive parents.length)
       proper minimum := by
-  rcases request with ⟨positive, localTarget, localEq, localPositive, requests, blocks, blocksEq,
-    increments, incrementsEq, primitiveSum, primitiveSumEq, integralSample, integralSampleEq⟩
+  rcases request with ⟨positive, localTarget, localEq, localPositive, requests,
+    ⟨blocks, increments, primitiveSum, integralSample,
+      ⟨blocksEq, incrementsEq, primitiveSumEq, integralSampleEq⟩⟩⟩
   cases localEq
   unfold refine RequestedParents.refine requestsAtTarget
   dsimp only
@@ -1482,14 +1592,16 @@ def retarget (request : PrimitiveSumRequest parents count target) (next : Fracti
         localTarget_eq := rfl
         localTarget_positive := localPositive
         requests := requests
-        blocks := request.blocks
-        blocks_eq := request.blocks_eq.trans retained.1.symm
-        increments := request.increments
-        increments_eq := request.increments_eq.trans retained.2.symm
-        primitiveSum := request.primitiveSum
-        primitiveSum_eq := request.primitiveSum_eq
-        integralSample := request.integralSample
-        integralSample_eq := request.integralSample_eq }
+        caches :=
+          { blocks := request.blocks
+            increments := request.increments
+            primitiveSum := request.primitiveSum
+            integralSample := request.integralSample
+            laws :=
+              { blocks_eq := request.blocks_eq.trans retained.1.symm
+                increments_eq := request.increments_eq.trans retained.2.symm
+                primitiveSum_eq := request.primitiveSum_eq
+                integralSample_eq := request.integralSample_eq } } }
     else
       ofLocalRequests parents next positive localTarget rfl localPositive requests
 

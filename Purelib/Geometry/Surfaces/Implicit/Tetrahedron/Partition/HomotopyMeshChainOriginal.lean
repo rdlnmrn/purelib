@@ -2,11 +2,13 @@ module
 
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Partition.HomotopyMeshChainEndpoint
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Partition.HomotopyMeshEndpointAuto
+public import Purelib.Data.Cached
 
 /-! # Automatic topology comparison of two original implicit preparations -/
 
 namespace Purelib.Geometry.Surfaces.Implicit.SectionInput.Prepared
 
+open Purelib.Data (Cached)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Space (Box)
 open Purelib.Geometry.Space.Box.Partition (CommonRefinement)
@@ -57,41 +59,23 @@ exact original owners and evidence.
 -/
 public structure HomotopyComparison (planeBudget : Nat) where
   /-- The cached common ambient subdivision of the two actual original partitions. -/
-  refinement : CommonRefinement firstInput.partition lastInput.partition
-  /-- The cached subdivision is the original common refinement. -/
-  refinement_eq : refinement = firstInput.partition.common lastInput.partition
+  refinement : Cached (firstInput.partition.common lastInput.partition)
   /-- The actual common ambient sample bank of the two original prepared sections. -/
-  samples : Samples first.sections last.sections refinement
-  /-- The common samples were evaluated from the retained original interpolants. -/
-  samples_eq : samples = Samples.build first.sections last.sections refinement first.proper
+  samples : Cached (Samples.build first.sections last.sections refinement.value first.proper)
   /-- The actual original unit time zero section assembly. -/
-  initial : MeshCheck (samples.atTime 0) first.proper
-  /-- The initial assembly used the original common ambient values. -/
-  initial_eq : initial = (samples.atTime 0).checkMesh first.proper
+  initial : Cached ((samples.value.atTime 0).checkMesh first.proper)
   /-- The actual original unit time one section assembly. -/
-  terminal : MeshCheck (samples.atTime 1) first.proper
-  /-- The terminal assembly used the original common ambient values. -/
-  terminal_eq : terminal = (samples.atTime 1).checkMesh first.proper
+  terminal : Cached ((samples.value.atTime 1).checkMesh first.proper)
   /-- The retained midpoint phase attempts at every original clock interval. -/
-  phases : Samples.PhaseMeshes samples first.proper
-  /-- All midpoint attempts were computed from the same original sample bank. -/
-  phases_eq : phases = Samples.PhaseMeshes.build samples first.proper
+  phases : Cached (Samples.PhaseMeshes.build samples.value first.proper)
   /-- The original event comparisons computed on those retained midpoint attempts. -/
-  chain : phases.Chain
-  /-- The retained comparisons checked the actual original phase chain. -/
-  chain_eq : chain = Samples.PhaseMeshes.Chain.build phases
+  chain : Cached (Samples.PhaseMeshes.Chain.build phases.value)
   /-- The resulting original phase-chain check, with unresolved indices when applicable. -/
-  phaseCheck : chain.Verification
-  /-- The phase check uses the same retained directional attempt results. -/
-  phaseCheck_eq : phaseCheck = chain.verify
+  phaseCheck : Cached chain.value.verify
   /-- The original coarse mesh's comparison to the actual common initial assembly. -/
-  initialCheck : EndpointCheck initial first firstMesh planeBudget
-  /-- The initial attachment was computed on the actual common initial assembly. -/
-  initialCheck_eq : initialCheck = checkEndpoint initial first firstMesh planeBudget
+  initialCheck : Cached (checkEndpoint initial.value first firstMesh planeBudget)
   /-- The original terminal mesh's comparison to the actual common terminal assembly. -/
-  terminalCheck : EndpointCheck terminal last lastMesh planeBudget
-  /-- The terminal attachment was computed on the actual common terminal assembly. -/
-  terminalCheck_eq : terminalCheck = checkEndpoint terminal last lastMesh planeBudget
+  terminalCheck : Cached (checkEndpoint terminal.value last lastMesh planeBudget)
 
 /-- Attempt the complete original-mesh comparison with automatically chosen endpoint cut candidates.
 
@@ -106,15 +90,15 @@ public def compareHomotopy (planeBudget : Nat := 16) : HomotopyComparison firstM
   let terminal := (samples.atTime 1).checkMesh first.proper
   let phases := Samples.PhaseMeshes.build samples first.proper
   let chain := Samples.PhaseMeshes.Chain.build phases
-  ⟨shared, rfl, samples, rfl, initial, rfl, terminal, rfl, phases, rfl, chain, rfl, chain.verify, rfl,
-    checkEndpoint initial first firstMesh planeBudget, rfl,
-    checkEndpoint terminal last lastMesh planeBudget, rfl⟩
+  ⟨⟨shared, rfl⟩, ⟨samples, rfl⟩, ⟨initial, rfl⟩, ⟨terminal, rfl⟩, ⟨phases, rfl⟩, ⟨chain, rfl⟩,
+    ⟨chain.verify, rfl⟩, ⟨checkEndpoint initial first firstMesh planeBudget, rfl⟩,
+    ⟨checkEndpoint terminal last lastMesh planeBudget, rfl⟩⟩
 
 /-- Read equality of the original Euler counts from both exact attachments and their checked phase chain. -/
 public def HomotopyComparison.euler? {planeBudget : Nat}
     (comparison : HomotopyComparison firstMesh lastMesh planeBudget) :
     Option (PLift (firstMesh.euler = lastMesh.euler)) :=
-  match comparison.initialCheck, comparison.terminalCheck, comparison.phaseCheck with
+  match comparison.initialCheck.value, comparison.terminalCheck.value, comparison.phaseCheck.value with
   | .checked start firstReceipt _, .checked finish lastReceipt _, .agrees phases =>
     match firstReceipt.euler? with
     | none => none

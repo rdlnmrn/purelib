@@ -240,21 +240,22 @@ end
 
 open Purelib.Curves
 open Purelib.Data
+set_option genInjectivity false in
 /-- A shared primitive cache, its cut readings and a certified corrected remaining-triangle estimate.
 
 The cache is acquired at the maximum of the cut and annular comparison stages, preserving both request indices and the
 exact dependent readings. -/
-@[expose] def Acquisition (comparison :
-  PairedComparison prepared
-  first second domains)
-    (cut : CutPairingRequest lifted domains first second
-      cutTarget floor) :=
-  (cache : Numerics domains (max cut.index
-    comparison.index)) ×
-  (readings : CutPairingRequest.Readings cut cache) ×
-  { cached : CutAnnularReadings comparison readings //
-    normSq (cached.remaining.remainingArea + cached.correction) <
-      2 * (target + 2 * (cutTarget + correctionAllowance cut)) }
+structure Acquisition (comparison : PairedComparison prepared first second domains)
+    (cut : CutPairingRequest lifted domains first second cutTarget floor) where
+  /-- The shared primitive bank acquired at the maximum of the cut and annular comparison stages. -/
+  cache : Numerics domains (max cut.index comparison.index)
+  /-- The cut pairing readings derived from the retained primitive bank. -/
+  readings : CutPairingRequest.Readings cut cache
+  /-- The annular, physical-side and remaining-triangle caches on those exact cut readings. -/
+  cached : CutAnnularReadings comparison readings
+  /-- The certified combined cut and Newton bound on the corrected remaining triangles. -/
+  remaining_bound : normSq (cached.remaining.remainingArea + cached.correction) <
+    2 * (target + 2 * (cutTarget + correctionAllowance cut))
 
 /-- Construct a complete cut-annulus acquisition at the maximum required stage.
 

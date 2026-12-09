@@ -1,6 +1,7 @@
 module
 
 public import scripts.checkpoint.RootRefinement
+import Purelib.Geometry.Rational.Box.Grid
 public import Purelib.Approximation.Gaussian.Sequence.SamplePrefix
 public import Purelib.RootIsolation.Track.Approximation.Sampling
 import Purelib.Riemann.RootContinuation.CoherentRoot
@@ -1028,7 +1029,7 @@ private def searchDyadic (elimination : AxisEliminationCertificate p degreeBound
       Newton.Search.Dyadic.search elimination current epsilon basis (.canonical elimination) fuel bits proposal}
   | 0, _, _, _ => pure ⟨none, rfl⟩
   | fuel + 1, index, bits, proposal => do
-      let center := Approximation.Gaussian.Grid.Box.roundedCenter current.box basis bits proposal
+      let center := Geometry.Rational.Box.Grid.roundedCenter current.box basis bits proposal
       let candidate ← dyadicCandidate elimination loader winding (join directory s!"proposal-{index}")
         current epsilon center
       match found : candidate.val with

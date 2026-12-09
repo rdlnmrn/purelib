@@ -54,30 +54,33 @@ example : (canonicalDiracBox true true true).sphereBoxChern = -1 := by decide +k
 
 /-- A flat 3-box with all links in `InHalfSector` has `sphereBoxChern = 0`. -/
 private def flatCube : CubeLinks where
-  bx0 := ⟨4, 1⟩
-  bx1 := ⟨4, 1⟩
-  by0 := ⟨5, -1⟩
-  by1 := ⟨5, -1⟩
-  tx0 := ⟨4, 1⟩
-  tx1 := ⟨4, 1⟩
-  ty0 := ⟨5, -1⟩
-  ty1 := ⟨5, -1⟩
-  z00 := 1
-  z10 := 1
-  z11 := 1
-  z01 := 1
-  bx0_ne := by decide +kernel
-  bx1_ne := by decide +kernel
-  by0_ne := by decide +kernel
-  by1_ne := by decide +kernel
-  tx0_ne := by decide +kernel
-  tx1_ne := by decide +kernel
-  ty0_ne := by decide +kernel
-  ty1_ne := by decide +kernel
-  z00_ne := by decide +kernel
-  z10_ne := by decide +kernel
-  z11_ne := by decide +kernel
-  z01_ne := by decide +kernel
+  bottom :=
+    { xFront := ⟨4, 1⟩
+      xBack := ⟨4, 1⟩
+      yLeft := ⟨5, -1⟩
+      yRight := ⟨5, -1⟩
+      xFront_ne := by decide +kernel
+      xBack_ne := by decide +kernel
+      yLeft_ne := by decide +kernel
+      yRight_ne := by decide +kernel }
+  top :=
+    { xFront := ⟨4, 1⟩
+      xBack := ⟨4, 1⟩
+      yLeft := ⟨5, -1⟩
+      yRight := ⟨5, -1⟩
+      xFront_ne := by decide +kernel
+      xBack_ne := by decide +kernel
+      yLeft_ne := by decide +kernel
+      yRight_ne := by decide +kernel }
+  vertical :=
+    { frontLeft := 1
+      frontRight := 1
+      backRight := 1
+      backLeft := 1
+      frontLeft_ne := by decide +kernel
+      frontRight_ne := by decide +kernel
+      backRight_ne := by decide +kernel
+      backLeft_ne := by decide +kernel }
 
 example : flatCube.sphereBoxChern = 0 :=
   sphereBoxChern_zero_of_halfSector flatCube

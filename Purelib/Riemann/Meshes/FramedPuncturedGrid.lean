@@ -107,7 +107,7 @@ theorem boundary_eq_exterior_and_holes (grid : FramedPuncturedGrid curve branche
       (PuncturedMesh.primitiveEdges primitive depth).walk grid.bank.exterior +
         Geometry.Grid.CellBoundary.sumValues (fun hole => (PuncturedMesh.primitiveEdges primitive depth).walk
           hole.inwardBoundary) grid.faces.holes := by
-  rw [surface.boundary_eq_exterior_sub_holes]
+  rw [PuncturedMesh.boundary_eq_exterior_sub_holes surface]
   exact congrArg (fun exterior => exterior + _)
     (Polynomial.Geometry.Grid.FramedClearGrid.AmbientFrame.boundary_value grid.bank.frame _).symm
 

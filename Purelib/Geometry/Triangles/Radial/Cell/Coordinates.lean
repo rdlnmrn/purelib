@@ -1,6 +1,8 @@
 module
 
-public import Purelib.Geometry.Triangles.Radial.Cell
+public import Purelib.Geometry.Triangles.Radial
+public import Purelib.Geometry.Rational.Box.Basic
+public import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
 

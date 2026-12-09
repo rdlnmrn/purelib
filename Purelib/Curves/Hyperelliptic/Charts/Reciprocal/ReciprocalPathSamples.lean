@@ -100,32 +100,70 @@ theorem point_one (cell : CellModel) : point
       Basic.add_re, Basic.add_im, Basic.sub_re, Basic.sub_im] <;> ring1
 
 set_option genInjectivity false in
+/-- Endpoint nonvanishing and reciprocal readback laws for a reciprocal cell sample. -/
+structure CellLaws (source : CellModel) (constant : source.ConstantCertificate)
+    (start finish coefficient sample : Gaussian) : Prop where
+  /-- The original source starting point is nonzero. -/
+  startNonzero : source.start ≠ 0
+  /-- The original source finishing point is nonzero. -/
+  finishNonzero : source.finish ≠ 0
+  /-- The cached start is exactly the inverse of the original source start. -/
+  start_eq : start = source.start⁻¹
+  /-- The cached finish is exactly the inverse of the original source finish. -/
+  finish_eq : finish = source.finish⁻¹
+  /-- The cached coefficient is minus the original start squared times the retained source coefficient. -/
+  coefficient_eq : coefficient = -(source.start ^ 2 * constant.coefficient)
+  /-- The cached sample equals its retained reciprocal displacement times transformed coefficient. -/
+  sample_eq : sample = (finish - start) * coefficient
+
+set_option genInjectivity false in
 /-- Endpoint sample data. Nonvanishing between endpoints is a separate path obligation, discharged for the fixed
 exterior by `parent_point_nonzero` in `PreparedExteriorReciprocal`; it does not follow from these two checks. -/
 structure Cell (source : CellModel) where
-  /-- The original source cell constant-coefficient certificate. -/ constant : source.ConstantCertificate
-  /-- The original source starting point is nonzero. -/ startNonzero : source.start ≠ 0
-  /-- The original source finishing point is nonzero. -/ finishNonzero : source.finish ≠ 0
-  /-- The cached reciprocal starting point. -/ start :
-    Gaussian
-  /-- The cached start is exactly the inverse of the original source start. -/ start_eq : start = source.start⁻¹
-  /-- The cached reciprocal finishing point. -/ finish :
-    Gaussian
-  /-- The cached finish is exactly the inverse of the original source finish. -/ finish_eq : finish = source.finish⁻¹
-  /-- The cached coefficient transformed by the reciprocal differential rule. -/ coefficient :
-    Gaussian
-  /-- The cached coefficient is minus the original start squared times the retained source coefficient. -/
-    coefficient_eq : coefficient = -(source.start ^ 2 * constant.coefficient)
-  /-- The cached reciprocal endpoint-displacement sample. -/ sample :
-    Gaussian
-  /-- The cached sample equals its retained reciprocal displacement times transformed coefficient. -/ sample_eq : sample
-    = (finish - start) * coefficient
+  /-- The original source cell constant-coefficient certificate. -/
+  constant : source.ConstantCertificate
+  /-- The cached reciprocal starting point. -/
+  start : Gaussian
+  /-- The cached reciprocal finishing point. -/
+  finish : Gaussian
+  /-- The cached coefficient transformed by the reciprocal differential rule. -/
+  coefficient : Gaussian
+  /-- The cached reciprocal endpoint-displacement sample. -/
+  sample : Gaussian
+  /-- Endpoint nonvanishing and reciprocal readback laws for the cell sample. -/
+  laws : CellLaws source constant start finish coefficient sample
 
 constructive_injectivity Cell
 
 namespace Cell
 
 variable {source : CellModel}
+
+/-- The original source starting point is nonzero. -/
+theorem startNonzero (reading : Cell source) : source.start ≠ 0 :=
+  reading.laws.startNonzero
+
+/-- The original source finishing point is nonzero. -/
+theorem finishNonzero (reading : Cell source) : source.finish ≠ 0 :=
+  reading.laws.finishNonzero
+
+/-- The cached start is exactly the inverse of the original source start. -/
+theorem start_eq (reading : Cell source) : reading.start = source.start⁻¹ :=
+  reading.laws.start_eq
+
+/-- The cached finish is exactly the inverse of the original source finish. -/
+theorem finish_eq (reading : Cell source) : reading.finish = source.finish⁻¹ :=
+  reading.laws.finish_eq
+
+/-- The cached coefficient is minus the original start squared times the retained source coefficient. -/
+theorem coefficient_eq (reading : Cell source) :
+    reading.coefficient = -(source.start ^ 2 * reading.constant.coefficient) :=
+  reading.laws.coefficient_eq
+
+/-- The cached sample equals its retained reciprocal displacement times transformed coefficient. -/
+theorem sample_eq (reading : Cell source) :
+    reading.sample = (reading.finish - reading.start) * reading.coefficient :=
+  reading.laws.sample_eq
 
 /-- Cache the reciprocal endpoints, transformed coefficient and sample from one original constant cell and its endpoint
 nonvanishing proofs. -/
@@ -134,7 +172,8 @@ def build (constant : source.ConstantCertificate) (first : source.start ≠ 0) (
   let start := source.start⁻¹
   let finish := source.finish⁻¹
   let coefficient := -(source.start ^ 2 * constant.coefficient)
-  ⟨constant, first, last, start, rfl, finish, rfl, coefficient, rfl, (finish - start) * coefficient, rfl⟩
+  ⟨constant, start, finish, coefficient, (finish - start) * coefficient,
+    ⟨first, last, rfl, rfl, rfl, rfl⟩⟩
 
 /-- In particular, the stored coefficient is the negative reversed hyperelliptic basis coefficient under the existing
 root-coordinate map. -/

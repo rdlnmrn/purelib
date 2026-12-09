@@ -1,7 +1,7 @@
 module
 
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Primitive
-public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Winding
+import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Winding
 import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Sector
 import Purelib.Geometry.Rational.Plane.Turn.Direction
 import Purelib.Algebra.Quadratic.Pair.Basic

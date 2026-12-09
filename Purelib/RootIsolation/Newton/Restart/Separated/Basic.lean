@@ -298,11 +298,18 @@ the original derivative-separated Newton procedure. -/
   Prepare.computeNewtonCenterOfPointResidualSeparated p separation
     input.sourceRefines input.residual input.threshold
 
-/-- The supplied displacement budget controls the computed Newton center. -/
-theorem displacementSmall (input : SeparatedRestartInput separation) :
+/-- An actual anchor-residual payment bounds the same retained Newton update.
+
+The derivative separation bounds the inverse derivative quadrance. The
+exact update identity then converts the supplied residual quotient into
+the requested squared displacement bound.
+-/
+theorem displacement_le (input : SeparatedRestartInput separation)
+    (bound : Fraction.Rational)
+    (paid : Gaussian.Norm.Basic.normSq (p.eval input.source.anchor) / separation.margin ≤ bound) :
     Gaussian.Norm.Basic.normSq (Anchor.anchorNewtonCenter p input.source -
       input.source.anchor) <=
-      input.radius ^ 2 := by
+      bound := by
   have derivativeNormPositive :
       0 < Gaussian.Norm.Basic.normSq
         ((GCD.derivative p).eval input.source.anchor) :=
@@ -324,7 +331,13 @@ theorem displacementSmall (input : SeparatedRestartInput separation) :
       Arithmetic.mul_le_mul_of_nonneg_left_direct inverseBound
         (Gaussian.Norm.Basic.normSq_nonneg _)
     _ = Gaussian.Norm.Basic.normSq (p.eval input.source.anchor) / separation.margin := rfl
-    _ <= input.radius ^ 2 := input.displacementBudget
+    _ <= bound := paid
+
+/-- The supplied displacement budget controls the computed Newton center. -/
+theorem displacementSmall (input : SeparatedRestartInput separation) :
+    Gaussian.Norm.Basic.normSq (Anchor.anchorNewtonCenter p input.source -
+      input.source.anchor) <= input.radius ^ 2 :=
+  input.displacement_le (input.radius ^ 2) input.displacementBudget
 
 /-- Form the centered target square of the retained separated restart.
 

@@ -173,24 +173,21 @@ theorem ofTriangle_triangle (positive : data.form.Positive) (oriented : 0 < data
 
 /-- The retained direction cache gives the actual first original positive lifted corner. -/
 theorem cornerTurn_first (face : Face owner index data) :
-    face.cornerTurn 0 = face.triangle.first.lifted face.positive := by
-  unfold cornerTurn
-  exact congrArg (Lifted.positiveTurn face.positive.2)
-    ((face.direction_eq 0).trans (face.triangle.directionAt_first))
+    face.cornerTurn 0 = face.triangle.first.lifted face.positive :=
+  congrArg (Lifted.positiveTurn face.positive.2)
+    ((face.direction_eq 0).trans (Triangles.Metric.Dissection.directionAt_first face.triangle))
 
 /-- The retained direction cache gives the actual second original positive lifted corner. -/
 theorem cornerTurn_second (face : Face owner index data) :
-    face.cornerTurn 1 = face.triangle.second.lifted face.positive := by
-  unfold cornerTurn
-  exact congrArg (Lifted.positiveTurn face.positive.2)
-    ((face.direction_eq 1).trans (face.triangle.directionAt_second))
+    face.cornerTurn 1 = face.triangle.second.lifted face.positive :=
+  congrArg (Lifted.positiveTurn face.positive.2)
+    ((face.direction_eq 1).trans (Triangles.Metric.Dissection.directionAt_second face.triangle))
 
 /-- The retained direction cache gives the actual third original positive lifted corner. -/
 theorem cornerTurn_third (face : Face owner index data) :
-    face.cornerTurn 2 = face.triangle.third.lifted face.positive := by
-  unfold cornerTurn
-  exact congrArg (Lifted.positiveTurn face.positive.2)
-    ((face.direction_eq 2).trans (face.triangle.directionAt_third))
+    face.cornerTurn 2 = face.triangle.third.lifted face.positive :=
+  congrArg (Lifted.positiveTurn face.positive.2)
+    ((face.direction_eq 2).trans (Triangles.Metric.Dissection.directionAt_third face.triangle))
 
 /-- The three retained actual original corner directions compose to a lifted half turn. -/
 theorem cornerTurns_halfTurn (face : Face owner index data) :

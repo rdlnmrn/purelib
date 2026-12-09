@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Legendre.Periods.Jets.Source
 public import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Request
 import Purelib.Curves.Legendre.PicardFuchs.Polynomials
-import Purelib.Curves.Legendre.Paths
+import Purelib.Curves.Legendre.Paths.Polynomial
 import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -110,19 +110,19 @@ variable {current : Nat} {target : Rational} {cache : Cache patch}
 abbrev ZeroValue (request : Request cache current target) {sample : ContinuedNeighborhood.Point patch point}
     (reading : PrimitiveReading sample request.selection.stage request.model request.models.powers)
     (original : ZeroDenotation sample) :=
-  PrimitiveValue reading 0 Polynomials.firstPrimitivePolynomial original request.models.primitiveZero
+  PrimitiveValue reading 0 Polynomials.firstPrimitivePolynomial original request.models.primitiveZero.value
 
 /-- The source-owned second primitive endpoint value type on that same actual shared model. -/
 abbrev OneValue (request : Request cache current target) {sample : ContinuedNeighborhood.Point patch point}
     (reading : PrimitiveReading sample request.selection.stage request.model request.models.powers)
     (original : OneDenotation sample) :=
-  PrimitiveValue reading 0 (Polynomials.secondPrimitivePolynomial parameter) original request.models.primitiveOne
+  PrimitiveValue reading 0 (Polynomials.secondPrimitivePolynomial parameter) original request.models.primitiveOne.value
 
 /-- The original scalar endpoint value type consuming this exact source model's retained cube. -/
 abbrev ScalarValue (request : Request cache current target) {sample : ContinuedNeighborhood.Point patch point}
     (reading : PrimitiveReading sample request.selection.stage request.model request.models.powers)
     (original : ScalarDenotation sample) :=
-  PrimitiveValue reading 1 Polynomials.picardFuchsPrimitivePolynomial original request.models.scalarPrimitive
+  PrimitiveValue reading 1 Polynomials.picardFuchsPrimitivePolynomial original request.models.scalarPrimitive.value
 
 set_option genInjectivity false in
 /-- The original source model's three primitive endpoint observations at one externally shared actual root witness.
@@ -173,16 +173,16 @@ constructed for another row. -/
     Endpoint request sample requests root zeroOriginal oneOriginal scalarOriginal :=
   let reading := root.readModel request.model request.model_eq request.models.powers
   let zero := retainPrimitiveValue reading 0 Polynomials.firstPrimitivePolynomial zeroOriginal
-    request.models.primitiveZero
-    (by rewrite [request.models.primitiveZero_eq,
+    request.models.primitiveZero.value
+    (by rewrite [request.models.primitiveZero.eq,
       Polynomial.Dense.Basic.DensePolynomial.eval_mul]; rfl) ⟨requests.zero.factor, requests.zero.factor_eq⟩
   let one := retainPrimitiveValue reading 0 (Polynomials.secondPrimitivePolynomial parameter) oneOriginal
-    request.models.primitiveOne
-    (by rewrite [request.models.primitiveOne_eq,
+    request.models.primitiveOne.value
+    (by rewrite [request.models.primitiveOne.eq,
       Polynomial.Dense.Basic.DensePolynomial.eval_mul]; rfl) ⟨requests.one.factor, requests.one.factor_eq⟩
   let scalar := retainPrimitiveValue reading 1 Polynomials.picardFuchsPrimitivePolynomial scalarOriginal
-    request.models.scalarPrimitive
-    (by rewrite [request.models.scalarPrimitive_eq,
+    request.models.scalarPrimitive.value
+    (by rewrite [request.models.scalarPrimitive.eq,
       Polynomial.Dense.Basic.DensePolynomial.eval_mul]; rfl) ⟨requests.scalar.factor, requests.scalar.factor_eq⟩
   ⟨request, rfl, root, rfl, reading, rfl, stage, zero, one, scalar⟩
 
@@ -224,37 +224,37 @@ theorem scalar_linear (endpoint : Endpoint request sample requests root zeroOrig
 
 /-- The first cached endpoint value reads the original source model's actual first primitive table. -/
 theorem zero_value (endpoint : Endpoint request sample requests root zeroOriginal oneOriginal scalarOriginal) :
-    endpoint.zero.value = request.models.primitiveZero.eval point :=
+    endpoint.zero.value = request.models.primitiveZero.value.eval point :=
   endpoint.zero.value_eq.trans
     (congrArg (fun polynomial => polynomial.eval point) endpoint.zero.polynomial_eq)
 
 /-- The second cached endpoint value reads that same source model's actual second primitive table. -/
 theorem one_value (endpoint : Endpoint request sample requests root zeroOriginal oneOriginal scalarOriginal) :
-    endpoint.one.value = request.models.primitiveOne.eval point :=
+    endpoint.one.value = request.models.primitiveOne.value.eval point :=
   endpoint.one.value_eq.trans
     (congrArg (fun polynomial => polynomial.eval point) endpoint.one.polynomial_eq)
 
 /-- The cached cubic endpoint value reads the original source model's scalar primitive table. -/
 theorem scalar_value (endpoint : Endpoint request sample requests root zeroOriginal oneOriginal scalarOriginal) :
-    endpoint.scalar.value = request.models.scalarPrimitive.eval point :=
+    endpoint.scalar.value = request.models.scalarPrimitive.value.eval point :=
   endpoint.scalar.value_eq.trans
     (congrArg (fun polynomial => polynomial.eval point) endpoint.scalar.polynomial_eq)
 
 /-- The first comparison residual retains the literal source primitive and shared-root linear endpoint reading. -/
 theorem zero_residual (endpoint : Endpoint request sample requests root zeroOriginal oneOriginal scalarOriginal) :
-    endpoint.zero.residual = request.models.primitiveZero.eval point - endpoint.zero.linear := by
+    endpoint.zero.residual = request.models.primitiveZero.value.eval point - endpoint.zero.linear := by
   rewrite [endpoint.zero.residual_eq, endpoint.zero_value]
   rfl
 
 /-- The second comparison residual retains its literal source primitive and the same selected-root reading. -/
 theorem one_residual (endpoint : Endpoint request sample requests root zeroOriginal oneOriginal scalarOriginal) :
-    endpoint.one.residual = request.models.primitiveOne.eval point - endpoint.one.linear := by
+    endpoint.one.residual = request.models.primitiveOne.value.eval point - endpoint.one.linear := by
   rewrite [endpoint.one.residual_eq, endpoint.one_value]
   rfl
 
 /-- The cubic comparison residual reads the literal original scalar primitive and its shared-root linear value. -/
 theorem scalar_residual (endpoint : Endpoint request sample requests root zeroOriginal oneOriginal scalarOriginal) :
-    endpoint.scalar.residual = request.models.scalarPrimitive.eval point - endpoint.scalar.linear := by
+    endpoint.scalar.residual = request.models.scalarPrimitive.value.eval point - endpoint.scalar.linear := by
   rewrite [endpoint.scalar.residual_eq, endpoint.scalar_value]
   rfl
 

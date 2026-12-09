@@ -5,7 +5,7 @@ import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 public import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 public import Purelib.Topology.Chain.PathBoundary
-import Purelib.Polynomial.Geometry.Grid.CellBoundary
+public import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Tactic.Ring
 import Purelib.Polynomial.Geometry.Grid.WindowAxes
 import Purelib.Data.Rat.Fraction.Order.Basic

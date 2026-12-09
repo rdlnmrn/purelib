@@ -135,38 +135,93 @@ variable {prepared : Preparation regular cover}
   {minimum index depth readingIndex : Nat} {box : Geometry.Rational.Box}
 
 set_option genInjectivity false in
+/-- Stage-index, sample-transport and endpoint-readback laws for `Evaluation`. -/
+structure EvaluationLaws
+    (request : StageRequest prepared sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget minimum)
+    (sample : Primitives.Sample cap differential index box) (depth readingIndex : Nat)
+    (original : CoupledLocalAreaRequest cover sourceTarget reciprocalTarget coefficientTarget
+      areaTarget totalTarget minimum depth)
+    (capSample : Primitives.Sample cap differential original.area.index box)
+    (capEval : JoinedRequest.Evaluation request.cap original.area capSample readingIndex)
+    (first : Coordinates.Overlap.Endpoint prepared.boundary.first.point.coordinates sample)
+    (last : Coordinates.Overlap.Endpoint prepared.boundary.last.point.coordinates sample)
+    (firstReading : ChartReadings.Endpoint.Reading first readingIndex)
+    (lastReading : ChartReadings.Endpoint.Reading last readingIndex) : Prop where
+  /-- The original area request uses exactly the supplied shared polynomial stage. -/
+  original_index : original.area.index = index
+  /-- The retained cap sample is the exact supplied sample after index transport. -/
+  capSample_eq : HEq capSample sample
+  /-- Its common-stage primitive reading equals the cached complete path's first value. -/
+  first_value : first.approximation.sample readingIndex = capEval.firstValue
+  /-- Its common-stage primitive reading equals the cached complete path's last value. -/
+  last_value : last.approximation.sample readingIndex = capEval.joined.lastValue
+  /-- The first coordinate reading is exactly the one retained by the original cap comparison. -/
+  first_coordinate : firstReading.coordinate = capEval.boundary.firstReading.coordinate
+  /-- The last coordinate reading is exactly the one retained by the original cap comparison. -/
+  last_coordinate : lastReading.coordinate = capEval.boundary.lastReading.coordinate
+
+set_option genInjectivity false in
 /-- The actual source request, shared cap sample and complete joined-cap evaluation with exact endpoint readbacks. -/
-structure Evaluation (request : StageRequest prepared
-  sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget minimum)
+structure Evaluation
+    (request : StageRequest prepared sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget minimum)
     (sample : Primitives.Sample cap differential index box) (depth readingIndex : Nat) where
-  /-- The retained original coupled local area request at the supplied spatial depth. -/ original :
-    CoupledLocalAreaRequest cover sourceTarget reciprocalTarget coefficientTarget
+  /-- The retained original coupled local area request at the supplied spatial depth. -/
+  original : CoupledLocalAreaRequest cover sourceTarget reciprocalTarget coefficientTarget
     areaTarget totalTarget minimum depth
-  /-- The original area request uses exactly the supplied shared polynomial stage. -/ original_index :
-    original.area.index = index
-  /-- The retained cap sample at the original area request's actual dependent index. -/ capSample : Primitives.Sample
-    cap differential original.area.index box
-  /-- The retained cap sample is the exact supplied sample after index transport. -/ capSample_eq : HEq capSample sample
-  /-- The retained complete joined-cap request or its exact evaluated cache. -/ cap : JoinedRequest.Evaluation
-    request.cap original.area capSample readingIndex
-  /-- The retained first endpoint channel on the original boundary owner. -/ first : Coordinates.Overlap.Endpoint
-    prepared.boundary.first.point.coordinates sample
-  /-- Its common-stage primitive reading equals the cached complete path's first value. -/ first_value :
-    first.approximation.sample readingIndex = cap.firstValue
-  /-- The retained last endpoint channel on the original boundary owner. -/ last : Coordinates.Overlap.Endpoint
-    prepared.boundary.last.point.coordinates sample
-  /-- Its common-stage primitive reading equals the cached complete path's last value. -/ last_value :
-    last.approximation.sample readingIndex = cap.joined.lastValue
-  /-- The cached actual first endpoint coordinate reading. -/ firstReading : ChartReadings.Endpoint.Reading first
-    readingIndex
-  /-- The first coordinate reading is exactly the one retained by the original cap comparison. -/ first_coordinate :
-    firstReading.coordinate = cap.boundary.firstReading.coordinate
-  /-- The cached actual last endpoint coordinate reading. -/ lastReading : ChartReadings.Endpoint.Reading last
-    readingIndex
-  /-- The last coordinate reading is exactly the one retained by the original cap comparison. -/ last_coordinate :
-    lastReading.coordinate = cap.boundary.lastReading.coordinate
+  /-- The retained cap sample at the original area request's actual dependent index. -/
+  capSample : Primitives.Sample cap differential original.area.index box
+  /-- The retained complete joined-cap request or its exact evaluated cache. -/
+  cap : JoinedRequest.Evaluation request.cap original.area capSample readingIndex
+  /-- The retained first endpoint channel on the original boundary owner. -/
+  first : Coordinates.Overlap.Endpoint prepared.boundary.first.point.coordinates sample
+  /-- The retained last endpoint channel on the original boundary owner. -/
+  last : Coordinates.Overlap.Endpoint prepared.boundary.last.point.coordinates sample
+  /-- The cached actual first endpoint coordinate reading. -/
+  firstReading : ChartReadings.Endpoint.Reading first readingIndex
+  /-- The cached actual last endpoint coordinate reading. -/
+  lastReading : ChartReadings.Endpoint.Reading last readingIndex
+  /-- The stage-index, sample-transport and endpoint-readback laws. -/
+  laws : EvaluationLaws request sample depth readingIndex original capSample cap first last firstReading lastReading
 
 constructive_injectivity Evaluation
+
+namespace Evaluation
+
+variable
+  {request : StageRequest prepared sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget minimum}
+  {sample : Primitives.Sample cap differential index box}
+
+/-- The original area request uses exactly the supplied shared polynomial stage. -/
+theorem original_index (evaluated : Evaluation request sample depth readingIndex) :
+    evaluated.original.area.index = index :=
+  evaluated.laws.original_index
+
+/-- The retained cap sample is the exact supplied sample after index transport. -/
+theorem capSample_eq (evaluated : Evaluation request sample depth readingIndex) :
+    HEq evaluated.capSample sample :=
+  evaluated.laws.capSample_eq
+
+/-- Its common-stage primitive reading equals the cached complete path's first value. -/
+theorem first_value (evaluated : Evaluation request sample depth readingIndex) :
+    evaluated.first.approximation.sample readingIndex = evaluated.cap.firstValue :=
+  evaluated.laws.first_value
+
+/-- Its common-stage primitive reading equals the cached complete path's last value. -/
+theorem last_value (evaluated : Evaluation request sample depth readingIndex) :
+    evaluated.last.approximation.sample readingIndex = evaluated.cap.joined.lastValue :=
+  evaluated.laws.last_value
+
+/-- The first coordinate reading is exactly the one retained by the original cap comparison. -/
+theorem first_coordinate (evaluated : Evaluation request sample depth readingIndex) :
+    evaluated.firstReading.coordinate = evaluated.cap.boundary.firstReading.coordinate :=
+  evaluated.laws.first_coordinate
+
+/-- The last coordinate reading is exactly the one retained by the original cap comparison. -/
+theorem last_coordinate (evaluated : Evaluation request sample depth readingIndex) :
+    evaluated.lastReading.coordinate = evaluated.cap.boundary.lastReading.coordinate :=
+  evaluated.laws.last_coordinate
+
+end Evaluation
 
 /-- Evaluate the retained parent requests once using the supplied shared polynomial and coordinate-reading stages. -/
 @[expose] def evaluate (request : StageRequest prepared
@@ -181,10 +236,11 @@ constructive_injectivity Evaluation
   let original := request.source.evaluate cover proper index depth ((Data.Nat.Order.le_max_left _ _).trans indices)
   let compared := request.cap.evaluate original.area sample ((Data.Nat.Order.le_max_right _ _).trans indices)
     readingIndex readingLater
-  exact ⟨original, rfl, sample, HEq.rfl, compared, compared.boundary.first,
-    compared.boundary.first_value.trans compared.firstValue_eq.symm, compared.boundary.last,
-    (compared.boundary.last_value compared.firstValue).trans compared.joined.lastValue_eq.symm,
-    compared.boundary.firstReading, rfl, compared.boundary.lastReading, rfl⟩
+  exact ⟨original, sample, compared, compared.boundary.first, compared.boundary.last,
+    compared.boundary.firstReading, compared.boundary.lastReading,
+    ⟨rfl, HEq.rfl, compared.boundary.first_value.trans compared.firstValue_eq.symm,
+      (compared.boundary.last_value compared.firstValue).trans compared.joined.lastValue_eq.symm,
+      rfl, rfl⟩⟩
 
 end StageRequest
 

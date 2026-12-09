@@ -13,7 +13,7 @@ public import Purelib.Geometry.Triangles.Crossing.Chain
 public import Purelib.Geometry.Rational.Box.Gaussian.Corners
 public import Purelib.Geometry.Polygons.SignedArea.CoordinateFan
 import Purelib.Data.List.Membership
-import Purelib.Data.List.Map
+public import Purelib.Data.List.Map
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.OfFn.Nodup
@@ -49,8 +49,6 @@ open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open Purelib.Topology.Mesh
 open Purelib.Topology.Polygon.Stokes (EdgeReordering OrientedEdge OrientedTriangle pairedEdgeOccurrences)
 open Purelib.Topology.Surface.Sewing
-open Purelib.Integration.Energy
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Projective.Hermitian (HermitianForm distanceSqForm)
 

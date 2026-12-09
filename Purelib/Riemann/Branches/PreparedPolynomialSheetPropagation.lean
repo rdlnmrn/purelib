@@ -14,7 +14,6 @@ import Purelib.Data.Rat.Fraction
 public import Purelib.Riemann.Topology.PreparedRefinementRootChains
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
@@ -73,7 +72,7 @@ def overlapRefine {polynomial : Polynomial} {box : Box} (model : Model polynomia
     rw [Model.refine_bound]
     apply (quarterRadius_antitone model.bound_nonnegative (Nat.le_add_left 2 index)).trans
     rw [quarterRadius_eq_mul_pow]
-    exact (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct model.bound_small
+    exact (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct model.bound_sixteenth
       (by decide +kernel : (0 : Coordinate) ≤ (1 / 4) ^ 2)).trans
       (by decide +kernel : (1 / 16 : Coordinate) * (1 / 4) ^ 2 ≤ 1 / 256)⟩
 

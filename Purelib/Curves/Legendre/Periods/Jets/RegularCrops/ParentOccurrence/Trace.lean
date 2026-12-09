@@ -4,6 +4,7 @@ public import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.ParentOccurrence
 import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Parents.TraceEndpoints
 public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Parents.Crop
 import Purelib.Approximation.Gaussian.Equivalence
+public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.RootPath
 
 /-! # Actual endpoint incidence from a physical occurrence's SAME paid Trace
 

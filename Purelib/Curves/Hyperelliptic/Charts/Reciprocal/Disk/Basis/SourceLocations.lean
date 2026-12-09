@@ -156,9 +156,19 @@ def build (regular : RegularBounds.Data cap) (anchor :
 /-- Package cached ownership and bounds; no root or model is prepared again. -/
 def owner (location : BasisSourceLocation regular anchor
   source) : SourceRequests.BasisSourceOwner regular anchor row :=
-  ⟨recastCenteredEdge (Periods.PeriodMatrix.standardDifferential row) parent, source.patch, source.count, source.data,
-    location.located.edge, location.located.cell, location.model, parameter, location.point, location.joined,
-    location.comparison, location.bounds⟩
+  { source :=
+      { parent := recastCenteredEdge (Periods.PeriodMatrix.standardDifferential row) parent
+        patch := source.patch
+        count := source.count
+        data := source.data
+        edge := location.located.edge
+        cell := location.located.cell }
+    model := location.model
+    parameter
+    point := location.point
+    joined := location.joined
+    comparison := location.comparison
+    bounds := location.bounds }
 
 /-- Read the original sampled cell and reuse its inverse when forming the
 cap pullback. The locator's membership certificate guarantees success. -/

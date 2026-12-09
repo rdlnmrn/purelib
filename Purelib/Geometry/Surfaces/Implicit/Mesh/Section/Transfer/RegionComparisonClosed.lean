@@ -18,20 +18,26 @@ variable {box : Box} {input nextInput : SectionInput box} {equation : Sparse Rat
   {prepared : Prepared input equation} {proposal : MeshProposal prepared.flat.source}
   {next : Prepared nextInput equation} {nextProposal : MeshProposal next.flat.source}
 
+set_option genInjectivity false in
 /-- The actual common source refinement and bounded repair trace over the original target mesh subdivision.
 
 The initial projection bank has the exact common-cut endpoint. The
 right-cut allowance counts original source faces, target faces and
 target tetrahedra. The retained terminal certificate excludes exhausting it.
 -/
-public abbrev ProjectionRun (mesh : SectionMesh proposal) (next : Prepared nextInput equation)
-    (direction : Fin prepared.flat.faceCount → Fin 3 → Rational) :=
-  (common : Completed mesh nextInput.partition) ×
-    (start : { state : State (mesh := mesh) next common.1 direction //
-      state.stage = (common.2.2.val.result common.2.1).1 }) ×
-    { trace : Trace start.val
-        (transferFuel prepared.flat.faceCount next.flat.faceCount (nextInput.partition.leaves.length * 6)) //
-      ¬ (trace.result start.val).2.2.Exhausted }
+public structure ProjectionRun (mesh : SectionMesh proposal) (next : Prepared nextInput equation)
+    (direction : Fin prepared.flat.faceCount → Fin 3 → Rational) where
+  /-- The retained common cut of the source mesh over both ambient partitions. -/
+  common : Completed mesh nextInput.partition
+  /-- The initial right-facet transfer state built from the common-cut endpoint. -/
+  start : State (mesh := mesh) next common.shared direction
+  /-- The initial transfer state keeps the exact common-cut endpoint stage. -/
+  start_stage : start.stage = (common.trace.result common.start).1
+  /-- The completed right-facet repair trace within the computed transfer fuel. -/
+  trace : Trace start
+    (transferFuel prepared.flat.faceCount next.flat.faceCount (nextInput.partition.leaves.length * 6))
+  /-- The retained terminal certificate does not exhaust the transfer fuel. -/
+  notExhausted : ¬ (trace.result start).2.2.Exhausted
 
 /-- Carry both completed cuts into a checked comparison using explicit original source directions.
 
@@ -42,24 +48,24 @@ the checked coverage, signed patch, target tiling and source link comparison.
 public def compareUsing (mesh : SectionMesh proposal) (rightMesh : SectionMesh nextProposal)
     (direction : Fin prepared.flat.faceCount → Fin 3 → Rational) :
     (run : ProjectionRun mesh next direction) ×
-      Trace.ComparisonAt (next := next) mesh rightMesh run.1.1 direction :=
+      Trace.ComparisonAt (next := next) mesh rightMesh run.common.shared direction :=
   let common := complete mesh nextInput.partition
-  let located := common.2.2.val.result common.2.1
-  let start := State.start (next := next) located.1 located.2.2.1 common.2.2.property direction
+  let located := common.trace.result common.start
+  let start := State.start (next := next) located.1 located.2.2.1 common.allLocated direction
   let unique : start.stage.planes.Nodup :=
     (congrArg (fun stage => stage.planes)
-      (State.start_stage located.1 located.2.2.1 common.2.2.property direction)).symm ▸
+      (State.start_stage located.1 located.2.2.1 common.allLocated direction)).symm ▸
         complete_final_unique mesh nextInput.partition
   let trace := RightFacetSweep.complete start unique
   let run : ProjectionRun mesh next direction :=
-    ⟨common, ⟨start, State.start_stage located.1 located.2.2.1 common.2.2.property direction⟩, trace⟩
+    ⟨common, start, State.start_stage located.1 located.2.2.1 common.allLocated direction, trace.val, trace.property⟩
   ⟨run, trace.val.compare rightMesh⟩
 
 /-- Compare the original checked meshes with a computed rational transverse direction for each source face. -/
 public def compareClosed (mesh : SectionMesh proposal) (rightMesh : SectionMesh nextProposal) :
     (directions : ProjectionDirections prepared next) ×
       (run : ProjectionRun mesh next directions.direction) ×
-        Trace.ComparisonAt (next := next) mesh rightMesh run.1.1 directions.direction :=
+        Trace.ComparisonAt (next := next) mesh rightMesh run.common.shared directions.direction :=
   let directions := prepared.prepareProjectionDirections next
   ⟨directions, compareUsing mesh rightMesh directions.direction⟩
 

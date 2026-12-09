@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Cast.Order
-import Purelib.Integration.Partition.Interval
+import Purelib.Data.Rat.Interval.Partition
 public import Purelib.Integration.Partition.QuadraticWeight
 import Purelib.Integration.Partition.Unit.Basic
 
@@ -14,6 +14,9 @@ import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
+import Purelib.Data.Rat.Grid.Uniform
+
+open Purelib.Data.Rat
 
 public section
 
@@ -37,22 +40,22 @@ open Purelib.Integration.Partition in
 Every retained interval has the same scalar step. Structural recursion sums
 those squared steps in their original order for any starting index and count. -/
 theorem grid_weightSum (denominator : Nat) : ∀ start count,
-    QuadraticWeight.weightSum (Interval.intervalsBetween (Uniform.Grid.point denominator start) (Uniform.Grid.point
+    QuadraticWeight.weightSum (Interval.intervalsBetween (Grid.Uniform.point denominator start) (Grid.Uniform.point
       denominator (start + count + 1))
-      (Uniform.Grid.nodes denominator start count)) =
+      (Grid.Uniform.nodes denominator start count)) =
         ((count + 1 : Nat) : Fraction.Rational) * (1 / (denominator : Fraction.Rational)) ^ 2
   | start, 0 => by
-      change (Uniform.Grid.point denominator (start + 1) - Uniform.Grid.point denominator start) ^ 2 + 0 =
+      change (Grid.Uniform.point denominator (start + 1) - Grid.Uniform.point denominator start) ^ 2 + 0 =
         (1 : Fraction.Rational) * (1 / (denominator : Fraction.Rational)) ^ 2
-      rw [Uniform.Grid.point_step]
+      rw [Grid.Uniform.point_step]
       ring1
   | start, count + 1 => by
-      change (Uniform.Grid.point denominator (start + 1) - Uniform.Grid.point denominator start) ^ 2 +
-        QuadraticWeight.weightSum (Interval.intervalsBetween (Uniform.Grid.point denominator (start + 1))
-          (Uniform.Grid.point denominator (start + (count + 1) + 1)) (Uniform.Grid.nodes denominator (start + 1) count))
+      change (Grid.Uniform.point denominator (start + 1) - Grid.Uniform.point denominator start) ^ 2 +
+        QuadraticWeight.weightSum (Interval.intervalsBetween (Grid.Uniform.point denominator (start + 1))
+          (Grid.Uniform.point denominator (start + (count + 1) + 1)) (Grid.Uniform.nodes denominator (start + 1) count))
             = _
       rw [show start + (count + 1) + 1 = start + 1 + count + 1 from by omega,
-        grid_weightSum denominator (start + 1) count, Uniform.Grid.point_step]
+        grid_weightSum denominator (start + 1) count, Grid.Uniform.point_step]
       simp only [NatCast.add, Nat.cast_one]
       ring1
 
@@ -64,10 +67,10 @@ theorem uniform_amplification (extra : Nat) :
     QuadraticWeight.amplification (Unit.Normalized.ofRequest (CCL.Progressive.IntegrationPrograms.uniformCuts
       extra)) = 1 := by
   have intervals : (Unit.Normalized.ofRequest (CCL.Progressive.IntegrationPrograms.uniformCuts extra)).intervals =
-      Interval.intervalsBetween (Uniform.Grid.point (extra + 1) 0) (Uniform.Grid.point (extra + 1) (0 + extra + 1))
-        (Uniform.Grid.nodes (extra + 1) 0 extra) := Uniform.Grid.uniform_intervals extra
+      Interval.intervalsBetween (Grid.Uniform.point (extra + 1) 0) (Grid.Uniform.point (extra + 1) (0 + extra + 1))
+        (Grid.Uniform.nodes (extra + 1) 0 extra) := Uniform.Grid.uniform_intervals extra
   unfold QuadraticWeight.amplification
-  rw [intervals, Interval.intervalsBetween_length, Uniform.Grid.nodes_length, grid_weightSum]
+  rw [intervals, Interval.intervalsBetween_length, Grid.Uniform.nodes_length, grid_weightSum]
   have nonzero : ((extra + 1 : Nat) : Fraction.Rational) ≠ 0 :=
     (Fraction.Cast.Order.natCast_pos_direct (Nat.succ_pos extra)).ne'
   calc

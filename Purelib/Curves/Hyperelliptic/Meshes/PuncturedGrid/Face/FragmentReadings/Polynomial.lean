@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Riemann.Branches.ContainedPreparedPolynomialSheets
+import Purelib.Riemann.Branches.ContainedPreparedPolynomialSheets
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentAccuracy
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Riemann.Comparison.RectangularSharedPrimitiveComparison

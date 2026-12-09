@@ -293,25 +293,27 @@ theorem rotation_frame_defect_le {metric : Field} {sourceCurve rotation : Ration
     (frozenOriginal : frozen = initialFrame.map.matrix.d / initialData.form.matrix.a *
       (initialConnection.along (source.chartTangent start)).c)
     (rotationOriginal : rotation = Gram.rotation parameter frozen start)
-    (differential : rotation.Differential) (circle : (Circle.quadratic parameter).Differential)
-    (numerator denominator : CoordinatePolynomial) (interval : Purelib.Data.Rat.Interval.Bounds)
-    (numeratorBounds denominatorBounds : Bounds.Horner)
-    (numeratorOriginal : numeratorBounds = Lipschitz.denseHornerSqBounds numerator interval)
-    (denominatorOriginal : denominatorBounds = Lipschitz.denseHornerSqBounds denominator interval)
-    (floor : Rational) (floorPositive : 0 < floor)
-    (denominatorFloor : ∀ point, interval.Contains point → floor ≤ denominator.eval point ^ 2)
-    (startInside : interval.Contains start) (timeInside : interval.Contains time)
-    (initialCoefficient : numerator.eval start / denominator.eval start =
+    (differential : rotation.Differential) (circle : (Circle.quadratic parameter).Differential) :
+    ∀ (numerator denominator : CoordinatePolynomial) (interval : Purelib.Data.Rat.Interval.Bounds)
+      (numeratorBounds denominatorBounds : Bounds.Horner),
+    numeratorBounds = Lipschitz.denseHornerSqBounds numerator interval →
+    denominatorBounds = Lipschitz.denseHornerSqBounds denominator interval →
+    ∀ (floor : Rational), 0 < floor →
+    (∀ point, interval.Contains point → floor ≤ denominator.eval point ^ 2) →
+    interval.Contains start → interval.Contains time →
+    numerator.eval start / denominator.eval start =
       initialFrame.map.matrix.d / initialData.form.matrix.a *
-        (initialConnection.along (source.chartTangent start)).c)
-    (coefficient : numerator.eval time / denominator.eval time =
-      frame.map.matrix.d / data.form.matrix.a * (connection.along (source.chartTangent time)).c) :
+        (initialConnection.along (source.chartTangent start)).c →
+    numerator.eval time / denominator.eval time =
+      frame.map.matrix.d / data.form.matrix.a * (connection.along (source.chartTangent time)).c →
     ((⟨(differential.tangent time).re, (differential.tangent time).im⟩ : Pair Rational parameter) +
       (⟨0, frame.map.matrix.d / data.form.matrix.a *
         (connection.along (source.chartTangent time)).c⟩ : Pair Rational parameter) *
         ⟨(rotation.point time).re, (rotation.point time).im⟩).norm ≤
       2 * parameter * (Quotient.differenceBound numeratorBounds denominatorBounds floor * (time - start) ^ 2 +
         parameter ^ 2 * frozen ^ 2 * (-frozen * (time - start) / 2) ^ 4) := by
+  intro numerator denominator interval numeratorBounds denominatorBounds numeratorOriginal denominatorOriginal
+    floor floorPositive denominatorFloor startInside timeInside initialCoefficient coefficient
   have variation := Quotient.difference_sq_le numerator denominator interval numeratorBounds denominatorBounds
     numeratorOriginal denominatorOriginal floor floorPositive denominatorFloor timeInside startInside
   rewrite [coefficient, initialCoefficient, ← frozenOriginal] at variation
@@ -498,19 +500,20 @@ theorem Physical.metric_error_le {metric : Field} {density : RationalFunction 2}
     (target : RationalFunction 2) (targetOriginal : target = normalizerTarget metric base initialCoefficient)
     (count : Nat) (residualBudget defectBudget : Rational)
     (paid : RationalFunction.SquareRoot.RefinementBounds count 0
-      (environment (⟨time, 0⟩ : Point Rational)) target normalizer residualBudget defectBudget)
-    {admitted : metric.Admitted (base.eval ⟨time, 0⟩)}
-    (data : Field.Differential metric (base.eval ⟨time, 0⟩) admitted)
-    (parameterMap : Pair.ParameterMap Rational data.form.determinant parameter)
-    (frame : Gram.Frame data.form parameterMap (⟨1, 0⟩ : Point Rational))
-    (densityOriginal : parameterMap.factor = density.eval (environment (base.eval ⟨time, 0⟩)))
-    (densityDefined : density.Defined (environment (base.eval ⟨time, 0⟩)))
-    (floor : Rational) (floorPositive : 0 < floor) (floorBound : floor ≤ data.form.matrix.a) :
+      (environment (⟨time, 0⟩ : Point Rational)) target normalizer residualBudget defectBudget) :
+    ∀ {admitted : metric.Admitted (base.eval ⟨time, 0⟩)}
+      (data : Field.Differential metric (base.eval ⟨time, 0⟩) admitted)
+      (parameterMap : Pair.ParameterMap Rational data.form.determinant parameter),
+    Gram.Frame data.form parameterMap (⟨1, 0⟩ : Point Rational) →
+    parameterMap.factor = density.eval (environment (base.eval ⟨time, 0⟩)) →
+    density.Defined (environment (base.eval ⟨time, 0⟩)) →
+    ∀ (floor : Rational), 0 < floor → floor ≤ data.form.matrix.a →
     let weight := (⟨initial.x, initial.y⟩ : Pair Rational parameter).norm
     let actual := data.form.quadrance
       ⟨(value.horizontal.curve.point time).re, (value.horizontal.curve.point time).im⟩
     0 ≤ actual - weight / initialCoefficient ∧
       actual - weight / initialCoefficient ≤ (weight / floor) * quarterRadius residualBudget count := by
+  intro admitted data parameterMap frame densityOriginal densityDefined floor floorPositive floorBound
   let input : Point Rational := ⟨time, 0⟩
   let weight := (⟨initial.x, initial.y⟩ : Pair Rational parameter).norm
   have targetValue := normalizerTarget_value metric base initialCoefficient target targetOriginal input
@@ -552,22 +555,22 @@ theorem Physical.covariant_of_variation_le {metric : Field} {density : RationalF
     (initial : Point Rational) (value : Physical metric density base parameter normalizer rotationMap initial)
     (time : Rational) (baseDefined : base.Defined ⟨time, 0⟩)
     (initialCoefficient : Rational) (initialPositive : 0 < initialCoefficient)
-    (target : RationalFunction 2) (targetOriginal : target = normalizerTarget metric base initialCoefficient)
-    (count : Nat) (residualBudget defectBudget : Rational)
-    (paid : RationalFunction.SquareRoot.RefinementBounds count 0
-      (environment (⟨time, 0⟩ : Point Rational)) target normalizer residualBudget defectBudget)
-    (upper : Rational) (targetBound : target.eval (environment (⟨time, 0⟩ : Point Rational)) ≤ upper)
-    {admitted : metric.Admitted (base.eval ⟨time, 0⟩)}
-    (data : Field.Differential metric (base.eval ⟨time, 0⟩) admitted) (connection : Connection data)
-    (parameterMap : Pair.ParameterMap Rational data.form.determinant parameter)
-    (frame : Gram.Frame data.form parameterMap (⟨1, 0⟩ : Point Rational))
-    (densityOriginal : parameterMap.factor = density.eval (environment (base.eval ⟨time, 0⟩)))
-    (densityDefined : density.Defined (environment (base.eval ⟨time, 0⟩)))
-    (metricFloor : Rational) (floorPositive : 0 < metricFloor) (floorBound : metricFloor ≤ data.form.matrix.a)
-    (secantFloor secantBound : Rational)
-    (variation : (frame.map.matrix.d / data.form.matrix.a *
+    (target : RationalFunction 2) (targetOriginal : target = normalizerTarget metric base initialCoefficient) :
+    ∀ (count : Nat) (residualBudget defectBudget : Rational),
+    RationalFunction.SquareRoot.RefinementBounds count 0
+      (environment (⟨time, 0⟩ : Point Rational)) target normalizer residualBudget defectBudget →
+    ∀ (upper : Rational), target.eval (environment (⟨time, 0⟩ : Point Rational)) ≤ upper →
+    ∀ {admitted : metric.Admitted (base.eval ⟨time, 0⟩)}
+      (data : Field.Differential metric (base.eval ⟨time, 0⟩) admitted) (connection : Connection data)
+      (parameterMap : Pair.ParameterMap Rational data.form.determinant parameter)
+      (frame : Gram.Frame data.form parameterMap (⟨1, 0⟩ : Point Rational)),
+    parameterMap.factor = density.eval (environment (base.eval ⟨time, 0⟩)) →
+    density.Defined (environment (base.eval ⟨time, 0⟩)) →
+    ∀ (metricFloor : Rational), 0 < metricFloor → metricFloor ≤ data.form.matrix.a →
+    ∀ (secantFloor secantBound : Rational),
+    (frame.map.matrix.d / data.form.matrix.a *
       (connection.along ⟨(sourceDifferential.tangent time).re, (sourceDifferential.tangent time).im⟩).c - frozen) ^ 2 ≤
-        (time - start) ^ 2 * (secantBound / (secantFloor * secantFloor))) :
+        (time - start) ^ 2 * (secantBound / (secantFloor * secantFloor)) →
     let velocity : Point Rational := ⟨(sourceDifferential.tangent time).re, (sourceDifferential.tangent time).im⟩
     let position : Point Rational := ⟨(value.horizontal.curve.point time).re, (value.horizontal.curve.point time).im⟩
     let derivative : Point Rational := ⟨(value.differential.tangent time).re, (value.differential.tangent time).im⟩
@@ -577,6 +580,8 @@ theorem Physical.covariant_of_variation_le {metric : Field} {density : RationalF
       ((⟨initial.x, initial.y⟩ : Pair Rational parameter).norm / metricFloor) *
         (quarterRadius defectBudget count +
           parameter * (upper + quarterRadius residualBudget count) * angularBudget) := by
+  intro count residualBudget defectBudget paid upper targetBound _admitted data connection parameterMap frame
+    densityOriginal densityDefined metricFloor floorPositive floorBound secantFloor secantBound variation
   let input : Point Rational := ⟨time, 0⟩
   let velocity : Point Rational := ⟨(sourceDifferential.tangent time).re, (sourceDifferential.tangent time).im⟩
   have actual := value.covariant_quadrance factor source sourceDifferential normalizer circle frozen start
@@ -639,28 +644,28 @@ theorem Physical.covariant_le {metric : Field} {density : RationalFunction 2} {b
     (initial : Point Rational) (value : Physical metric density base parameter normalizer rotationMap initial)
     (time : Rational) (baseDefined : base.Defined ⟨time, 0⟩)
     (initialCoefficient : Rational) (initialPositive : 0 < initialCoefficient)
-    (target : RationalFunction 2) (targetOriginal : target = normalizerTarget metric base initialCoefficient)
-    (count : Nat) (residualBudget defectBudget : Rational)
-    (paid : RationalFunction.SquareRoot.RefinementBounds count 0
-      (environment (⟨time, 0⟩ : Point Rational)) target normalizer residualBudget defectBudget)
-    (upper : Rational) (targetBound : target.eval (environment (⟨time, 0⟩ : Point Rational)) ≤ upper)
-    {admitted : metric.Admitted (base.eval ⟨time, 0⟩)}
-    (data : Field.Differential metric (base.eval ⟨time, 0⟩) admitted) (connection : Connection data)
-    (parameterMap : Pair.ParameterMap Rational data.form.determinant parameter)
-    (frame : Gram.Frame data.form parameterMap (⟨1, 0⟩ : Point Rational))
-    (densityOriginal : parameterMap.factor = density.eval (environment (base.eval ⟨time, 0⟩)))
-    (densityDefined : density.Defined (environment (base.eval ⟨time, 0⟩)))
-    (metricFloor : Rational) (floorPositive : 0 < metricFloor) (floorBound : metricFloor ≤ data.form.matrix.a)
-    (expression : RationalPolynomial)
-    (timeDefined : expression.Defined (⟨time, 0⟩ : Canonical))
-    (startDefined : expression.Defined (⟨start, 0⟩ : Canonical))
-    (timeReading : expression.eval ⟨time, 0⟩ =
+    (target : RationalFunction 2) (targetOriginal : target = normalizerTarget metric base initialCoefficient) :
+    ∀ (count : Nat) (residualBudget defectBudget : Rational),
+    RationalFunction.SquareRoot.RefinementBounds count 0
+      (environment (⟨time, 0⟩ : Point Rational)) target normalizer residualBudget defectBudget →
+    ∀ (upper : Rational), target.eval (environment (⟨time, 0⟩ : Point Rational)) ≤ upper →
+    ∀ {admitted : metric.Admitted (base.eval ⟨time, 0⟩)}
+      (data : Field.Differential metric (base.eval ⟨time, 0⟩) admitted) (connection : Connection data)
+      (parameterMap : Pair.ParameterMap Rational data.form.determinant parameter)
+      (frame : Gram.Frame data.form parameterMap (⟨1, 0⟩ : Point Rational)),
+    parameterMap.factor = density.eval (environment (base.eval ⟨time, 0⟩)) →
+    density.Defined (environment (base.eval ⟨time, 0⟩)) →
+    ∀ (metricFloor : Rational), 0 < metricFloor → metricFloor ≤ data.form.matrix.a →
+    ∀ (expression : RationalPolynomial),
+    expression.Defined (⟨time, 0⟩ : Canonical) →
+    expression.Defined (⟨start, 0⟩ : Canonical) →
+    expression.eval ⟨time, 0⟩ =
       (⟨frame.map.matrix.d / data.form.matrix.a *
         (connection.along ⟨(sourceDifferential.tangent time).re, (sourceDifferential.tangent time).im⟩).c,
-        0⟩ : Canonical))
-    (startReading : expression.eval ⟨start, 0⟩ = (⟨frozen, 0⟩ : Canonical))
-    (secantFloor secantBound : Rational)
-    (bounds : expression.SecantBounds (⟨time, 0⟩ : Canonical) ⟨start, 0⟩ secantFloor secantBound) :
+        0⟩ : Canonical) →
+    expression.eval ⟨start, 0⟩ = (⟨frozen, 0⟩ : Canonical) →
+    ∀ (secantFloor secantBound : Rational),
+    expression.SecantBounds (⟨time, 0⟩ : Canonical) ⟨start, 0⟩ secantFloor secantBound →
     let velocity : Point Rational := ⟨(sourceDifferential.tangent time).re, (sourceDifferential.tangent time).im⟩
     let position : Point Rational := ⟨(value.horizontal.curve.point time).re, (value.horizontal.curve.point time).im⟩
     let derivative : Point Rational := ⟨(value.differential.tangent time).re, (value.differential.tangent time).im⟩
@@ -670,6 +675,9 @@ theorem Physical.covariant_le {metric : Field} {density : RationalFunction 2} {b
       ((⟨initial.x, initial.y⟩ : Pair Rational parameter).norm / metricFloor) *
         (quarterRadius defectBudget count +
           parameter * (upper + quarterRadius residualBudget count) * angularBudget) := by
+  intro count residualBudget defectBudget paid upper targetBound _admitted data connection parameterMap frame
+    densityOriginal densityDefined metricFloor floorPositive floorBound expression timeDefined startDefined
+    timeReading startReading secantFloor secantBound bounds
   have variation := variation_of_secant expression time start
     (frame.map.matrix.d / data.form.matrix.a *
       (connection.along ⟨(sourceDifferential.tangent time).re, (sourceDifferential.tangent time).im⟩).c)

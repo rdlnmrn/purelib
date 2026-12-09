@@ -86,36 +86,36 @@ theorem stageThree_resource_certificate (input :
   have safeEvaluationLe : Resource.Budget.safeEvaluationMagnitudeBudget input ≤
       Resource.Budget.stageThreeMagnitudeBudget input := Purelib.Data.Nat.Order.le_max_right _ _
   refine
-    { coefficientClearingSteps := ?_
-      verticalEliminantSteps := ?_
-      horizontalEliminantSteps := ?_
-      searchCalls := ?_
-      safeCutSteps := ?_
-      windingSteps := ?_
-      verticalElimination := Dense.Resource.polynomialWithin_mono Fraction.Resource.Model.rationalModel
-        (Dense.Rational.Resource.Magnitude.polynomial_within_coefficientMagnitude
-          (id
-            input.elimination.vertical))
-        ((Purelib.Data.Nat.Order.le_max_left _ _).trans (safeCoefficientLe.trans safeEvaluationLe))
-      horizontalElimination := Dense.Resource.polynomialWithin_mono Fraction.Resource.Model.rationalModel
-        (Dense.Rational.Resource.Magnitude.polynomial_within_coefficientMagnitude
-          (id
-            input.elimination.horizontal))
-        ((Purelib.Data.Nat.Order.le_max_right _ _).trans (safeCoefficientLe.trans safeEvaluationLe))
-      safeEvaluationEnvelope := safeEvaluationLe
-      verticalBezout :=
-        Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Resource.Gaussian.Data.dataWithin_mono
-        (Elimination.Separated.Resource.Data.normalizedSeparatedData_within
-          input.polynomial) verticalLe
-      horizontalBezout :=
-        Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Resource.Gaussian.Data.dataWithin_mono
-        (Elimination.Separated.Resource.Data.normalizedSeparatedData_within
-          input.horizontalPolynomial) horizontalLe
-      coefficientScale := ?_
-      clearedCoefficients := ?_
-      refinedBox := ?_
-      windingBoxes := ?_
-      bitBudget := rfl }
+    { stepBounds :=
+        { coefficientClearingSteps := ?_
+          verticalEliminantSteps := ?_
+          horizontalEliminantSteps := ?_
+          searchCalls := ?_
+          safeCutSteps := ?_
+          windingSteps := ?_ }
+      eliminationBounds :=
+        { verticalElimination := Dense.Resource.polynomialWithin_mono Fraction.Resource.Model.rationalModel
+            (Dense.Rational.Resource.Magnitude.polynomial_within_coefficientMagnitude
+              (id input.elimination.vertical))
+            ((Purelib.Data.Nat.Order.le_max_left _ _).trans (safeCoefficientLe.trans safeEvaluationLe))
+          horizontalElimination := Dense.Resource.polynomialWithin_mono Fraction.Resource.Model.rationalModel
+            (Dense.Rational.Resource.Magnitude.polynomial_within_coefficientMagnitude
+              (id input.elimination.horizontal))
+            ((Purelib.Data.Nat.Order.le_max_right _ _).trans (safeCoefficientLe.trans safeEvaluationLe))
+          safeEvaluationEnvelope := safeEvaluationLe
+          verticalBezout :=
+            Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Resource.Gaussian.Data.dataWithin_mono
+            (Elimination.Separated.Resource.Data.normalizedSeparatedData_within input.polynomial) verticalLe
+          horizontalBezout :=
+            Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Resource.Gaussian.Data.dataWithin_mono
+            (Elimination.Separated.Resource.Data.normalizedSeparatedData_within input.horizontalPolynomial)
+            horizontalLe }
+      boxBounds :=
+        { coefficientScale := ?_
+          clearedCoefficients := ?_
+          refinedBox := ?_
+          windingBoxes := ?_
+          bitBudget := rfl } }
   · unfold Resource.Budget.stageThreeStepBudget
     omega
   · unfold Resource.Budget.stageThreeStepBudget

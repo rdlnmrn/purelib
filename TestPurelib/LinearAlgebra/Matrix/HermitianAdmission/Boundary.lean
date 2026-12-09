@@ -1,8 +1,9 @@
 module
 
 import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Coherent
-import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Spectrum
-import Purelib.LinearAlgebra.SpectralFlow.Clusters.Rectangle
+import Purelib.LinearAlgebra.SpectralFlow.Clusters.Boundary.Coherent
+import Purelib.LinearAlgebra.SpectralFlow.Clusters.ExactCount
+import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventBrackets.RationalRoots
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.Variation
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.FactorWinding
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.Classification
@@ -70,7 +71,7 @@ private theorem resultIndex_roundtrip {n : Nat} {piece : RawPiece n} {t : Data.R
 
 /-- Compare each retained linear-factor scan with its independently computed winding. -/
 private def checkLinearInventory {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fraction.Rational}
-    (spectrum : RationalSpectrum piece t)
+    (spectrum : BoxSpectrum piece t)
     (preprocessing : Dense.Gaussian.Squarefree.Decomposition.Compute.PositivePreprocessing
       (atParameter piece.entries ⟨t, 0⟩))
     (factors : List FTA.Multiplicity.Basic.BoxFactor) (nonempty : factors ≠ [])
@@ -140,7 +141,8 @@ private def checkLinearInventory {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fr
       checkLinearInventory prepared.spectrum preprocessing factors nonempty pairwise observed
         outsideContour outsideProper outside outsideEq (some 0)
       report "stage: retained linear scans agree with the original factor winding"
-      have factorComparison := spectrumPositiveWinding prepared.spectrum preprocessing factors nonempty pairwise
+      have factorComparison := spectrumPositiveWinding prepared.spectrum
+          preprocessing factors nonempty pairwise
         observed contour contourProper lowerRectangle
       let exhaustedFactors := prepareSourceFactors prepared.spectrum preprocessing factors nonempty pairwise
         observed contour contourProper lowerRectangle (epsilon := 1) (by decide) 0
@@ -165,7 +167,8 @@ private def checkLinearInventory {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fr
           throw (IO.userError "source factor row lost its original multiplicity")
         let _ := comparison
       for factor in List.ofFn (fun index : Fin factors.length => index) do
-        let factorClear := spectrumFactorClearance prepared.spectrum preprocessing factors nonempty pairwise
+        let factorClear := spectrumFactorClearance prepared.spectrum
+          preprocessing factors nonempty pairwise
           observed lowerRectangle factor
         unless decide (0 < factorClear.bound) do
           throw (IO.userError "original indexed factor lacks a positive contour clearance")
@@ -188,8 +191,33 @@ private def checkLinearInventory {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fr
       report "stage: source contour agrees with retained multiplicity factors"
   | _ => throw (IO.userError "cluster spectrum did not retain positive preprocessing")
 
+/-- Subdivide a scalar piece whose determinant crosses zero at one half, and reject a zero piece. -/
+private def checkEventBrackets : IO Unit := do
+  let piece : RawPiece 1 := ⟨0, 1, matrixOfFn fun _ _ => ⟨[1, -1 / 2]⟩⟩
+  let cell : Purelib.Data.Rat.Interval.Proper.Cell := ⟨⟨0, 1, by decide⟩, by decide⟩
+  let locate := Purelib.Polynomial.Dense.Rational.RootCandidates.locate (realEventPolynomial piece)
+  let depth := EventBrackets.rationalSeparationDepth piece cell + 1
+  match EventBrackets.prepare piece cell depth with
+  | .identicallySingular _ => throw (IO.userError "the scalar determinant was classified as identically zero")
+  | .subdivided _ _ _ leaves _ =>
+    let mut single := 0
+    for leaf in leaves do
+      match leaf.2, locate leaf.1.interval with
+      | .single _ _ _, .found x _ _ =>
+        unless x == 1 / 2 do throw (IO.userError "the occupied leaf returned a different rational root")
+        single := single + 1
+      | .empty _ _ _, .empty _ => pure ()
+      | _, _ => throw (IO.userError "the Sturm classification and rational root search disagree")
+    unless single == 1 do
+      throw (IO.userError "the determinant's only real event was lost or duplicated")
+  let singularPiece : RawPiece 1 := ⟨0, 1, matrixOfFn fun _ _ => ⟨[]⟩⟩
+  match EventBrackets.prepare singularPiece cell 1 with
+  | .identicallySingular _ => pure ()
+  | .subdivided _ _ _ _ _ => throw (IO.userError "an identically zero scalar determinant was not flagged singular")
+
 /-- Check the computed cell guard and read the retained double-root spectrum. -/
 @[noinline] private def checkBoundaryImpl : IO Unit := do
+  checkEventBrackets
   let prepared := prepareBoundary clusterPiece clusterHermitian clusterCell 2
   let roots := prepared.spectrum.indices
   let weights := roots.map (resultMultiplicity prepared.spectrum.result)
@@ -236,7 +264,7 @@ private def checkLinearInventory {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fr
   match opposite.outcome, prepared.outcome with
   | .clear leftClear _ leftPaid, .clear rightClear _ rightPaid =>
       let rectangle := rectangleClearance (left := -2) (right := 2) (by decide) 1 (by decide)
-        opposite leftClear leftPaid prepared rightClear rightPaid clusterCell.upper
+        opposite.toBoundaryWitness leftClear leftPaid prepared.toBoundaryWitness rightClear rightPaid clusterCell.upper
         ⟨clusterCell.ordered, le_rfl⟩
       let points : List Canonical := [⟨-2, 0⟩, ⟨2, 0⟩, ⟨0, -1⟩, ⟨0, 1⟩, ⟨2, 1⟩]
       let characteristic := atParameter clusterPiece.entries ⟨clusterCell.upper, 0⟩
@@ -245,7 +273,7 @@ private def checkLinearInventory {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fr
         throw (IO.userError "spectral rectangle did not retain its positive contour bound")
       have sameWinding := characteristicWinding_eq_on_cell (left := -2) (right := 2)
         (by decide) 1 (by decide) (by constructor <;> decide +kernel)
-        opposite leftClear leftPaid prepared rightClear rightPaid
+        opposite.toBoundaryWitness leftClear leftPaid prepared.toBoundaryWitness rightClear rightPaid
         (first := clusterCell.lower) (second := clusterCell.upper) ⟨le_rfl, clusterCell.ordered⟩
         ⟨clusterCell.ordered, le_rfl⟩
       let contour := spectralRectangle (-2) 2 1 (by decide) (by decide)
@@ -268,7 +296,12 @@ private def checkLinearInventory {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fr
         throw (IO.userError "cluster contour readings changed across the paid cell")
       let _ := sameWinding
       let lowerRectangle := rectangleClearance (left := -2) (right := 2) (by decide) 1 (by decide)
-        opposite leftClear leftPaid prepared rightClear rightPaid clusterCell.lower ⟨le_rfl, clusterCell.ordered⟩
+        opposite.toBoundaryWitness leftClear leftPaid prepared.toBoundaryWitness rightClear rightPaid
+        clusterCell.lower ⟨le_rfl, clusterCell.ordered⟩
+      let exactCount := countBoxSpectrum clusterPiece clusterCell.lower contour
+        (by constructor <;> decide +kernel) lowerRectangle
+      unless exactCount.val == 2 do
+        throw (IO.userError "exact box spectrum lost the double root's multiplicity")
       checkBoundaryPositive prepared contour outsideContour (by constructor <;> decide +kernel)
         (by constructor <;> decide +kernel) exhausted inside outside rfl rfl rfl lowerWinding lowerRectangle
       report "stage: actual cluster contour readings agree across the paid cell"

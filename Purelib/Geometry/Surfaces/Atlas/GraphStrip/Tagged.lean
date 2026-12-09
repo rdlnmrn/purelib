@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip
-public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Uniform.Partition
+import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Uniform.Partition
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Mask
 import Purelib.Geometry.Rational.Box.Dimensions
 import Purelib.Integration.Partition.Interval.Reading

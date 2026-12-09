@@ -46,20 +46,28 @@ abbrev Reduction := Basic.Reduction
 accepted as a degree shape. -/
 @[expose] def genusOfDegree (degree : Nat) : Nat := (degree - 1) / 2
 
+/-- Positive even degrees equal twice `genusOfDegree` plus two. -/
+theorem degreeShape_even_eq (n : Nat) (positive : 0 < n) (even : n % 2 = 0) :
+    n = 2 * genusOfDegree n + 2 := by
+  unfold genusOfDegree
+  omega0
+
+/-- Positive odd degrees equal twice `genusOfDegree` plus one. -/
+theorem degreeShape_odd_eq (n : Nat) (positive : 0 < n) (odd : n % 2 ≠ 0) :
+    n = 2 * genusOfDegree n + 1 := by
+  unfold genusOfDegree
+  omega0
+
 /-- Derive the degree-shape evidence from arithmetic, without asking for either a genus or a parity witness. -/
 @[expose] def degreeShape (polynomial : CanonicalCoefficients.CoefficientPolynomial)
   (positive : 0 <
   polynomial.natDegree) :
     HyperellipticDegreeShape polynomial
-      (genusOfDegree polynomial.natDegree) := by
+      (genusOfDegree polynomial.natDegree) :=
   if even : polynomial.natDegree % 2 = 0 then
-    apply HyperellipticDegreeShape.even
-    unfold genusOfDegree
-    omega
+    HyperellipticDegreeShape.even (degreeShape_even_eq polynomial.natDegree positive even)
   else
-    apply HyperellipticDegreeShape.odd
-    unfold genusOfDegree
-    omega
+    HyperellipticDegreeShape.odd (degreeShape_odd_eq polynomial.natDegree positive even)
 
 /-- Existing indexed curves already determine their genus uniquely. The new constructor computes that same index rather
 than requiring it as input. -/

@@ -2,9 +2,9 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
-import Purelib.Data.Rat.Geometric.QuarterRadius
+public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
-import Purelib.Curves.Hyperelliptic.Basic
+public import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
@@ -14,9 +14,12 @@ import Purelib.Data.Rat.Fraction.Order.Field
 public import Purelib.Integration.Energy.AffineTriangle
 import Purelib.Integration.Energy.Polygon
 import Purelib.LinearAlgebra.Gaussian.Energy
-import Purelib.Riemann.Periods.PeriodMatrix
+public import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
+
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 
@@ -133,21 +136,18 @@ def computedAffineTriangleError
   let secondError := Energy.AffineTriangle.affinePrimitiveIncrementError coefficient coordinateFirst
     coordinateThird primitiveFirst primitiveThird
   exact
-    { firstBudget := squareErrorBudget (crossErrorSquare firstError second) radius
-      secondBudget := squareErrorBudget (crossErrorSquare first secondError) radius
-      mixedBudget := squareErrorBudget (crossErrorSquare firstError secondError) radius
-      firstBudget_nonnegative := squareErrorBudget_nonnegative
-        (crossErrorSquare_nonnegative _ _) radiusPositive
-      secondBudget_nonnegative := squareErrorBudget_nonnegative
-        (crossErrorSquare_nonnegative _ _) radiusPositive
-      mixedBudget_nonnegative := squareErrorBudget_nonnegative
-        (crossErrorSquare_nonnegative _ _) radiusPositive
-      firstProductBound := squared_le_squareErrorBudget_sq
-        (crossErrorSquare_nonnegative _ _) radiusPositive
-      secondProductBound := squared_le_squareErrorBudget_sq
-        (crossErrorSquare_nonnegative _ _) radiusPositive
-      mixedProductBound := squared_le_squareErrorBudget_sq
-        (crossErrorSquare_nonnegative _ _) radiusPositive }
+    { first :=
+        { budget := squareErrorBudget (crossErrorSquare firstError second) radius
+          nonnegative := squareErrorBudget_nonnegative (crossErrorSquare_nonnegative _ _) radiusPositive
+          productBound := squared_le_squareErrorBudget_sq (crossErrorSquare_nonnegative _ _) radiusPositive }
+      second :=
+        { budget := squareErrorBudget (crossErrorSquare first secondError) radius
+          nonnegative := squareErrorBudget_nonnegative (crossErrorSquare_nonnegative _ _) radiusPositive
+          productBound := squared_le_squareErrorBudget_sq (crossErrorSquare_nonnegative _ _) radiusPositive }
+      mixed :=
+        { budget := squareErrorBudget (crossErrorSquare firstError secondError) radius
+          nonnegative := squareErrorBudget_nonnegative (crossErrorSquare_nonnegative _ _) radiusPositive
+          productBound := squared_le_squareErrorBudget_sq (crossErrorSquare_nonnegative _ _) radiusPositive } }
 
 /-- Quadratic bounds on all three cross errors give a linear total triangle-error allowance.
 
@@ -202,22 +202,68 @@ theorem computedAffineTriangleError_exact_totalBudget
   ring1
 
 set_option genInjectivity false in
+/-- The cached aggregate affine energy, total error budget, and primitive boundary area of a surface sample. -/
+structure AffineSurfaceAggregates where
+  /-- The cached total signed affine face energy. -/
+  affineEnergy : Coordinate
+  /-- The cached sum of retained face-error allowances. -/
+  errorBudget : Coordinate
+  /-- The cached primitive area on the retained triangulation boundary. -/
+  boundaryArea : Gaussian
+
+set_option genInjectivity false in
 open Purelib.Algebra in
 open Purelib.Integration in
 open Purelib.Topology in
 open Purelib.Data in
+/-- Defining sum equations for the cached aggregate energy, error budget, and boundary area of a surface sample. -/
+structure AffineSurfaceSampleLaws {vertexCount faceCount : Nat}
+    (triangulation : Polygon.Stokes.Triangulation vertexCount faceCount)
+    (coordinate primitiveValue : Fin vertexCount -> Gaussian)
+    (faceCoefficient : Fin faceCount -> Gaussian)
+    (faceError : forall face : Fin faceCount,
+      Energy.AffineTriangle.AffineTriangleErrorCertificate (faceCoefficient face)
+        (coordinate (triangulation.faces face).first)
+        (coordinate (triangulation.faces face).second)
+        (coordinate (triangulation.faces face).third)
+        (primitiveValue (triangulation.faces face).first)
+        (primitiveValue (triangulation.faces face).second)
+        (primitiveValue (triangulation.faces face).third))
+    (aggregates : AffineSurfaceAggregates) : Prop where
+  /-- The energy cache sums actual triangle area times face-coefficient quadrance. -/
+  affineEnergy_eq : aggregates.affineEnergy =
+    FiniteSum.Fin.sumFin (fun face =>
+      coordinateTriangleArea
+          (coordinate (triangulation.faces face).first)
+          (coordinate (triangulation.faces face).second)
+          (coordinate (triangulation.faces face).third) *
+        Gaussian.Norm.Basic.normSq (faceCoefficient face))
+  /-- The error cache equals the finite sum of each actual face certificate's total budget. -/
+  errorBudget_eq : aggregates.errorBudget = FiniteSum.Fin.sumFin (fun face => (faceError face).totalBudget)
+  /-- The boundary cache reads the energy primitive points of the original vertex readings. -/
+  boundaryArea_eq : aggregates.boundaryArea =
+    Polygon.Stokes.edgeListArea
+      (fun vertex => Energy.Polygon.energyPrimitivePoint (primitiveValue vertex))
+      triangulation.boundary
+
+set_option genInjectivity false in
+open Purelib.Integration in
+open Purelib.Topology in
 /-- Finite affine surface readings with cached energy, error allowance and primitive boundary area.
 
 The triangulation retains independently indexed vertices and faces. Each face carries its actual affine-error
 certificate; the aggregate estimates permit signed local energies. -/
 structure AffineSurfaceSample (vertexCount faceCount : Nat) where
-  /-- The retained finite oriented triangulation and its boundary. -/ triangulation :
-    Polygon.Stokes.Triangulation vertexCount faceCount
-  /-- The actual Gaussian coordinate at each retained vertex. -/ coordinate : Fin vertexCount -> Gaussian
-  /-- The actual Gaussian primitive reading at each retained vertex. -/ primitiveValue : Fin vertexCount -> Gaussian
-  /-- The retained Gaussian affine coefficient on each face. -/ faceCoefficient : Fin faceCount -> Gaussian
-  /-- Each face's certified error for its exact coordinates, primitive readings and coefficient. -/ faceError : forall
-    face : Fin faceCount,
+  /-- The retained finite oriented triangulation and its boundary. -/
+  triangulation : Polygon.Stokes.Triangulation vertexCount faceCount
+  /-- The actual Gaussian coordinate at each retained vertex. -/
+  coordinate : Fin vertexCount -> Gaussian
+  /-- The actual Gaussian primitive reading at each retained vertex. -/
+  primitiveValue : Fin vertexCount -> Gaussian
+  /-- The retained Gaussian affine coefficient on each face. -/
+  faceCoefficient : Fin faceCount -> Gaussian
+  /-- Each face's certified error for its exact coordinates, primitive readings and coefficient. -/
+  faceError : forall face : Fin faceCount,
     Energy.AffineTriangle.AffineTriangleErrorCertificate (faceCoefficient face)
       (coordinate (triangulation.faces face).first)
       (coordinate (triangulation.faces face).second)
@@ -225,29 +271,57 @@ structure AffineSurfaceSample (vertexCount faceCount : Nat) where
       (primitiveValue (triangulation.faces face).first)
       (primitiveValue (triangulation.faces face).second)
       (primitiveValue (triangulation.faces face).third)
-  /-- The cached total signed affine face energy. -/ affineEnergy : Coordinate
-  /-- The energy cache sums actual triangle area times face-coefficient quadrance. -/ affineEnergy_eq : affineEnergy =
-    FiniteSum.Fin.sumFin (fun face =>
-    Energy.AffineTriangle.coordinateTriangleArea
-        (coordinate (triangulation.faces face).first)
-        (coordinate (triangulation.faces face).second)
-        (coordinate (triangulation.faces face).third) *
-      Gaussian.Norm.Basic.normSq (faceCoefficient face))
-  /-- The cached sum of retained face-error allowances. -/ errorBudget : Coordinate
-  /-- The error cache equals the finite sum of each actual face certificate's total budget. -/ errorBudget_eq :
-    errorBudget = FiniteSum.Fin.sumFin (fun face => (faceError face).totalBudget)
-  /-- The cached primitive area on the retained triangulation boundary. -/ boundaryArea : Gaussian
-  /-- The boundary cache reads the energy primitive points of the original vertex readings. -/ boundaryArea_eq :
-    boundaryArea =
-    Polygon.Stokes.edgeListArea
-      (fun vertex => Energy.Polygon.energyPrimitivePoint (primitiveValue vertex))
-      triangulation.boundary
+  /-- The cached aggregate affine energy, total error budget, and primitive boundary area. -/
+  aggregates : AffineSurfaceAggregates
+  /-- The defining sum equations for the cached aggregates. -/
+  laws : AffineSurfaceSampleLaws triangulation coordinate primitiveValue faceCoefficient faceError aggregates
 
 constructive_injectivity AffineSurfaceSample
 
 namespace AffineSurfaceSample
 
 variable {vertexCount faceCount : Nat}
+
+/-- The cached total signed affine face energy. -/
+abbrev affineEnergy (sample : AffineSurfaceSample vertexCount faceCount) : Coordinate :=
+  sample.aggregates.affineEnergy
+
+open Purelib.Algebra in
+open Purelib.Data in
+/-- The energy cache sums actual triangle area times face-coefficient quadrance. -/
+theorem affineEnergy_eq (sample : AffineSurfaceSample vertexCount faceCount) :
+    sample.affineEnergy =
+      FiniteSum.Fin.sumFin (fun face =>
+        coordinateTriangleArea
+            (sample.coordinate (sample.triangulation.faces face).first)
+            (sample.coordinate (sample.triangulation.faces face).second)
+            (sample.coordinate (sample.triangulation.faces face).third) *
+          Gaussian.Norm.Basic.normSq (sample.faceCoefficient face)) :=
+  sample.laws.affineEnergy_eq
+
+/-- The cached sum of retained face-error allowances. -/
+abbrev errorBudget (sample : AffineSurfaceSample vertexCount faceCount) : Coordinate :=
+  sample.aggregates.errorBudget
+
+open Purelib.Algebra in
+/-- The error cache equals the finite sum of each actual face certificate's total budget. -/
+theorem errorBudget_eq (sample : AffineSurfaceSample vertexCount faceCount) :
+    sample.errorBudget = FiniteSum.Fin.sumFin (fun face => (sample.faceError face).totalBudget) :=
+  sample.laws.errorBudget_eq
+
+/-- The cached primitive area on the retained triangulation boundary. -/
+abbrev boundaryArea (sample : AffineSurfaceSample vertexCount faceCount) : Gaussian :=
+  sample.aggregates.boundaryArea
+
+open Purelib.Integration in
+open Purelib.Topology in
+/-- The boundary cache reads the energy primitive points of the original vertex readings. -/
+theorem boundaryArea_eq (sample : AffineSurfaceSample vertexCount faceCount) :
+    sample.boundaryArea =
+      Polygon.Stokes.edgeListArea
+        (fun vertex => Energy.Polygon.energyPrimitivePoint (sample.primitiveValue vertex))
+        sample.triangulation.boundary :=
+  sample.laws.boundaryArea_eq
 
 open Purelib.Algebra in
 open Purelib.Integration in
@@ -273,19 +347,21 @@ def ofFaces
   primitiveValue := primitiveValue
   faceCoefficient := faceCoefficient
   faceError := faceError
-  affineEnergy := FiniteSum.Fin.sumFin (fun face =>
-    Energy.AffineTriangle.coordinateTriangleArea
-        (coordinate (triangulation.faces face).first)
-        (coordinate (triangulation.faces face).second)
-        (coordinate (triangulation.faces face).third) *
-      Gaussian.Norm.Basic.normSq (faceCoefficient face))
-  affineEnergy_eq := rfl
-  errorBudget := FiniteSum.Fin.sumFin (fun face => (faceError face).totalBudget)
-  errorBudget_eq := rfl
-  boundaryArea := Polygon.Stokes.edgeListArea
-    (fun vertex => Energy.Polygon.energyPrimitivePoint (primitiveValue vertex))
-    triangulation.boundary
-  boundaryArea_eq := rfl
+  aggregates :=
+    { affineEnergy := FiniteSum.Fin.sumFin (fun face =>
+        coordinateTriangleArea
+            (coordinate (triangulation.faces face).first)
+            (coordinate (triangulation.faces face).second)
+            (coordinate (triangulation.faces face).third) *
+          Gaussian.Norm.Basic.normSq (faceCoefficient face))
+      errorBudget := FiniteSum.Fin.sumFin (fun face => (faceError face).totalBudget)
+      boundaryArea := Polygon.Stokes.edgeListArea
+        (fun vertex => Energy.Polygon.energyPrimitivePoint (primitiveValue vertex))
+        triangulation.boundary }
+  laws :=
+    { affineEnergy_eq := rfl
+      errorBudget_eq := rfl
+      boundaryArea_eq := rfl }
 
 open Purelib.Topology in
 /-- Compute local affine-error certificates and aggregate surface caches from finite vertex readings.

@@ -5,7 +5,6 @@ public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterPayment.Regular
 public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterPayment.PaymentProgramme
 public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterPayment.Crops
 
-
 /-! # Source assembly and certified gap preparation on a geometric execution -/
 
 public section
@@ -75,18 +74,37 @@ with the original source programme. -/
     (original := original) sourceData word cropTarget cropPositive requested positive
     sourceMinimum requestMinimum zero sourceRow
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
+open Purelib.Riemann.RootContinuation
+
+attribute [local irreducible]
+  Purelib.Curves.Legendre.Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+
+set_option genInjectivity false in
 /-- The retained source, mesh and original crop/gap preparation on one geometric execution.
 
-The dependent product keeps the actual source family and mesh word used by the crop and
+This structure keeps the actual source family and mesh word used by the crop and
 certified gap construction, including its closing or empty branch. -/
-@[expose] def GapData (cropTarget : Rational) (cropPositive : 0 < cropTarget)
+structure GapData (cropTarget : Rational) (cropPositive : 0 < cropTarget)
     (requested : Rational) (positive : 0 < requested) (sourceMinimum requestMinimum : Nat)
-    (zero : basis.exponent = 0) (sourceRow : Jets.Source.Row) :=
-  Σ sourceData : SourceData (frame := frame) (basis := basis) (modelCount := modelCount) (floor := floor)
-      (sheet := sheet) (sourceTargets := sourceTargets) execution,
-    Σ word : Word execution original sourceData,
-      CroppedGaps execution original sourceData word cropTarget cropPositive requested positive
-        sourceMinimum requestMinimum zero sourceRow
+    (zero : basis.exponent = 0) (sourceRow : Jets.Source.Row) where
+  /-- The retained source families on this geometric execution. -/
+  sourceData : SourceData (frame := frame) (basis := basis) (modelCount := modelCount) (floor := floor)
+    (sheet := sheet) (sourceTargets := sourceTargets) execution
+  /-- The retained original mesh word built on these source families. -/
+  word : Word execution original sourceData
+  /-- The retained physical crops and certified value-zero gap preparation on this mesh word. -/
+  croppedGaps : CroppedGaps execution original sourceData word cropTarget cropPositive requested positive
+    sourceMinimum requestMinimum zero sourceRow
+
+end
 
 /-- Construct one original mesh and its certified crop/gap preparation on the given geometric execution.
 

@@ -67,6 +67,35 @@ theorem neighborhoodLower_le (patch : ContinuedNeighborhood curve.polynomial cou
     neighborhoodLower (curve := curve) (count := count) patch ≤ Norm.Basic.normSq (curve.polynomial.eval point) :=
   (patch.parameter_lower inside).trans_eq (Norm.Basic.normSq_eq_canonical (curve.polynomial.eval point)).symm
 
+set_option genInjectivity false in
+/-- Defining factory equations and positivity law for one branch-hole clearance preparation. -/
+structure ClearancePreparationLaws (bounds : List Rational) (lower : Rational)
+    (replies : DependentVector (fun index : Data.Index branches =>
+      Observation.Reply (branches.track higher index) (bank.rows index).location.state))
+    (states : List (FromStates.BranchState curve.polynomial (Cuts.Ambient curve)))
+    (vertical : List (ClearGrid.VerticalLine curve.polynomial (Cuts.Ambient curve)))
+    (horizontal : List (ClearGrid.HorizontalLine curve.polynomial (Cuts.Ambient curve)))
+    (grid : ClearGrid curve.polynomial (Cuts.Ambient curve)) : Prop where
+  /-- The retained residual table is the literal map of all original neighborhood occurrences. -/
+  bounds_eq : bounds = patches.map (neighborhoodLower (curve := curve) (count := count))
+  /-- The common residual bound retains its exact original positive-minimum factory. -/
+  lower_eq : lower = Minimum.positiveMinimum bounds
+  /-- The retained finite neighborhood margin is strictly positive, including for an empty source list. -/
+  lower_positive : 0 < lower
+  /-- Every retained reply vector retains its exact original uniform-margin answer factory. -/
+  replies_eq : replies = DependentVector.ofFn (fun index : Data.Index branches =>
+    Observation.answer (branches.track higher index) (bank.rows index).location.state
+      (Uniform.marginQuestion (bank.rows index).location.state lower lower_positive))
+  /-- The cached materialized states are exactly the original retained reply-state list. -/
+  states_eq : states = List.ofFn (fun index : Data.Index branches => (replies.get index).state)
+  /-- The actual added vertical lines are precisely the original side certificates of the retained reply states. -/
+  vertical_eq : vertical = states.flatMap FromStates.verticalSides
+  /-- The actual added horizontal lines are precisely the original side certificates of the retained reply states. -/
+  horizontal_eq : horizontal = states.flatMap FromStates.horizontalSides
+  /-- The new grid retains the exact extension factory from the original bank and same two side-line caches. -/
+  grid_eq : grid = Extension.extend bank.grid vertical horizontal
+
+set_option genInjectivity false in
 /-- Original row replies and exact added-line caches extend the same bank at a common positive margin.
 
 The finite list retains every supplied neighborhood occurrence. Each branch
@@ -74,22 +103,24 @@ reply starts at the original cached location state on the original branch
 track. The bounds, minimum, replies, states, side lines and extended grid
 retain their exact executable factories separately.
 -/
-@[expose] def ClearancePreparation : Type _ :=
-  (bounds : {values : List Rational // values = patches.map (neighborhoodLower (curve := curve) (count := count))}) ×
-  (lower : {value : Rational // value = Minimum.positiveMinimum bounds.val ∧ 0 < value}) ×
-  (replies : {entries : DependentVector (fun index : Data.Index branches =>
-      Observation.Reply (branches.track higher index) (bank.rows index).location.state) //
-    entries = DependentVector.ofFn (fun index : Data.Index branches =>
-      Observation.answer (branches.track higher index) (bank.rows index).location.state
-        (Uniform.marginQuestion (bank.rows index).location.state lower.val lower.property.2))}) ×
-  (states : {values : List (FromStates.BranchState curve.polynomial (Cuts.Ambient curve)) //
-    values = List.ofFn (fun index : Data.Index branches => (replies.val.get index).state)}) ×
-  (vertical : {values : List (ClearGrid.VerticalLine curve.polynomial (Cuts.Ambient curve)) //
-    values = states.val.flatMap FromStates.verticalSides}) ×
-  (horizontal : {values : List (ClearGrid.HorizontalLine curve.polynomial (Cuts.Ambient curve)) //
-    values = states.val.flatMap FromStates.horizontalSides}) ×
-  {grid : ClearGrid curve.polynomial (Cuts.Ambient curve) //
-    grid = Extension.extend bank.grid vertical.val horizontal.val}
+structure ClearancePreparation : Type _ where
+  /-- The same once-computed neighborhood residual table. -/
+  bounds : List Rational
+  /-- The same once-computed common residual lower bound. -/
+  lower : Rational
+  /-- The original reply product without requesting another branch refinement. -/
+  replies : DependentVector (fun index : Data.Index branches =>
+    Observation.Reply (branches.track higher index) (bank.rows index).location.state)
+  /-- The same materialized list of actual reply states. -/
+  states : List (FromStates.BranchState curve.polynomial (Cuts.Ambient curve))
+  /-- The retained original ambient vertical-side certificates of those states. -/
+  vertical : List (ClearGrid.VerticalLine curve.polynomial (Cuts.Ambient curve))
+  /-- The retained original ambient horizontal-side certificates of those states. -/
+  horizontal : List (ClearGrid.HorizontalLine curve.polynomial (Cuts.Ambient curve))
+  /-- The same extended grid while retaining the original bank as a separate input. -/
+  grid : ClearGrid curve.polynomial (Cuts.Ambient curve)
+  /-- Defining factory equations and positivity law for the retained caches. -/
+  laws : ClearancePreparationLaws bank patches bounds lower replies states vertical horizontal grid
 
 /-- Refine every actual original branch row once to exclude all supplied continued-neighborhood boxes.
 
@@ -113,53 +144,49 @@ def prepareClearance : ClearancePreparation bank patches :=
   let vertical := states.flatMap FromStates.verticalSides
   let horizontal := states.flatMap FromStates.horizontalSides
   let grid := Extension.extend bank.grid vertical horizontal
-  ⟨⟨bounds, rfl⟩, ⟨lower, rfl, positive⟩, ⟨replies, rfl⟩, ⟨states, rfl⟩,
-    ⟨vertical, rfl⟩, ⟨horizontal, rfl⟩, ⟨grid, rfl⟩⟩
+  ⟨bounds, lower, replies, states, vertical, horizontal, grid,
+    ⟨rfl, rfl, positive, rfl, rfl, rfl, rfl, rfl⟩⟩
 
 namespace ClearancePreparation
 
 variable {bank patches} (prepared : ClearancePreparation bank patches)
 
-/-- Read the same once-computed neighborhood residual table. -/
-@[expose] def bounds : List Rational := prepared.1.val
-
-/-- Read the same once-computed common residual lower bound. -/
-@[expose] def lower : Rational := prepared.2.1.val
-
-/-- Read the original reply product without requesting another branch refinement. -/
-@[expose] def replies : DependentVector (fun index : Data.Index branches =>
-    Observation.Reply (branches.track higher index) (bank.rows index).location.state) :=
-  prepared.2.2.1.val
-
-/-- Read the same materialized list of actual reply states. -/
-@[expose] def states : List (FromStates.BranchState curve.polynomial (Cuts.Ambient curve)) :=
-  prepared.2.2.2.1.val
-
-/-- Read the retained original ambient vertical-side certificates of those states. -/
-@[expose] def vertical : List (ClearGrid.VerticalLine curve.polynomial (Cuts.Ambient curve)) :=
-  prepared.2.2.2.2.1.val
-
-/-- Read the retained original ambient horizontal-side certificates of those states. -/
-@[expose] def horizontal : List (ClearGrid.HorizontalLine curve.polynomial (Cuts.Ambient curve)) :=
-  prepared.2.2.2.2.2.1.val
-
-/-- Read the same extended grid while retaining the original bank as a separate input. -/
-@[expose] def grid : ClearGrid curve.polynomial (Cuts.Ambient curve) := prepared.2.2.2.2.2.2.val
-
 /-- The retained residual table is the literal map of all original neighborhood occurrences. -/
-theorem bounds_eq : prepared.bounds =
-    patches.map (neighborhoodLower (curve := curve) (count := count)) := prepared.1.property
+theorem bounds_eq : prepared.bounds = patches.map (neighborhoodLower (curve := curve) (count := count)) :=
+  prepared.laws.bounds_eq
 
 /-- The common residual bound retains its exact original positive-minimum factory. -/
-theorem lower_eq : prepared.lower = Minimum.positiveMinimum prepared.bounds := prepared.2.1.property.1
+theorem lower_eq : prepared.lower = Minimum.positiveMinimum prepared.bounds := prepared.laws.lower_eq
+
+/-- The retained finite neighborhood margin is strictly positive, including for an empty source list. -/
+theorem lower_positive : 0 < prepared.lower := prepared.laws.lower_positive
+
+/-- Every retained reply vector retains its exact original uniform-margin answer factory. -/
+theorem replies_eq : prepared.replies = DependentVector.ofFn (fun index : Data.Index branches =>
+    Observation.answer (branches.track higher index) (bank.rows index).location.state
+      (Uniform.marginQuestion (bank.rows index).location.state prepared.lower prepared.lower_positive)) :=
+  prepared.laws.replies_eq
+
+/-- The cached materialized states are exactly the original retained reply-state list. -/
+theorem states_eq :
+    prepared.states = List.ofFn (fun index : Data.Index branches => (prepared.replies.get index).state) :=
+  prepared.laws.states_eq
+
+/-- The actual added vertical lines are precisely the original side certificates of the retained reply states. -/
+theorem vertical_eq : prepared.vertical = prepared.states.flatMap FromStates.verticalSides := prepared.laws.vertical_eq
+
+/-- The actual added horizontal lines are precisely the original side certificates of the retained reply states. -/
+theorem horizontal_eq : prepared.horizontal = prepared.states.flatMap FromStates.horizontalSides :=
+  prepared.laws.horizontal_eq
+
+/-- The new grid retains the exact extension factory from the original bank and same two side-line caches. -/
+theorem grid_eq : prepared.grid = Extension.extend bank.grid prepared.vertical prepared.horizontal :=
+  prepared.laws.grid_eq
 
 /-- An empty neighborhood word uses the original minimum's unit bound and still refines every original branch row. -/
 theorem lower_of_nil (empty : patches = []) : prepared.lower = 1 := by
   cases empty
   exact prepared.lower_eq.trans (congrArg Minimum.positiveMinimum prepared.bounds_eq)
-
-/-- The retained finite neighborhood margin is strictly positive, including for an empty source list. -/
-theorem lower_positive : 0 < prepared.lower := prepared.2.1.property.2
 
 /-- The actual finite margin is bounded by every original neighborhood occurrence's margin. -/
 theorem lower_le {patch : ContinuedNeighborhood curve.polynomial count} (member : patch ∈ patches) :
@@ -168,15 +195,15 @@ theorem lower_le {patch : ContinuedNeighborhood curve.polynomial count} (member 
     (Map.mem_map.mpr ⟨patch, member, rfl⟩ :
       neighborhoodLower (curve := curve) (count := count) patch ∈
         patches.map (neighborhoodLower (curve := curve) (count := count)))
-  exact prepared.2.1.property.1.trans_le
-    ((congrArg Minimum.positiveMinimum prepared.1.property).trans_le bound)
+  exact prepared.lower_eq.trans_le
+    ((congrArg Minimum.positiveMinimum prepared.bounds_eq).trans_le bound)
 
 /-- Every retained reply is the original answer at the same bank row and computed positive radius. -/
 theorem reply_eq (index : Data.Index branches) :
     prepared.replies.get index =
       Observation.answer (branches.track higher index) (bank.rows index).location.state
         (Uniform.marginQuestion (bank.rows index).location.state prepared.lower prepared.lower_positive) :=
-  (congrArg (fun entries => entries.get index) prepared.2.2.1.property).trans
+  (congrArg (fun entries => entries.get index) prepared.replies_eq).trans
     (DependentVector.ofFn_get _ index)
 
 /-- The actual reply state is the SAME original uniform-margin refinement output. -/
@@ -209,22 +236,6 @@ theorem outside (index : Data.Index branches) {patch : ContinuedNeighborhood cur
     (member : patch ∈ patches) {point : Canonical} (inside : patch.box.Contains point) :
     ¬(prepared.replies.get index).state.box.Contains point :=
   fun rootInside => (prepared.separated index member).points_ne rootInside inside rfl
-
-/-- The cached materialized states are exactly the original retained reply-state list. -/
-theorem states_eq : prepared.states = List.ofFn
-    (fun index : Data.Index branches => (prepared.replies.get index).state) := prepared.2.2.2.1.property
-
-/-- The actual added vertical lines are precisely the original side certificates of the retained reply states. -/
-theorem vertical_eq : prepared.vertical = prepared.states.flatMap FromStates.verticalSides :=
-  prepared.2.2.2.2.1.property
-
-/-- The actual added horizontal lines are precisely the original side certificates of the retained reply states. -/
-theorem horizontal_eq : prepared.horizontal = prepared.states.flatMap FromStates.horizontalSides :=
-  prepared.2.2.2.2.2.1.property
-
-/-- The new grid retains the exact extension factory from the original bank and same two side-line caches. -/
-theorem grid_eq : prepared.grid = Extension.extend bank.grid prepared.vertical prepared.horizontal :=
-  prepared.2.2.2.2.2.2.property
 
 /-- Every original bank-grid coordinate remains in the same retained extended grid. -/
 theorem included : Extension.CoordinateInclusion bank.grid prepared.grid :=

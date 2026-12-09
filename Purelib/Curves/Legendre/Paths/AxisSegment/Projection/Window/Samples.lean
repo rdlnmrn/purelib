@@ -16,12 +16,9 @@ import Purelib.Geometry.Rational.Box.Interior
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Curves.Legendre.Coefficients.Exact
 import Purelib.RootIsolation.Owner.Local.Transport
 import Purelib.RootIsolation.Owner.Family.Basic
-import Purelib.RootIsolation.Progressive.Chamber.Target
 import Purelib.RootIsolation.Progressive.Chamber.Frame
-import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 
 /-!
 # Original projection samples refining retained window owners
@@ -125,7 +122,7 @@ abbrev SamplesAt {start finish : Gaussian} {segment : AxisSegment start finish} 
     {collision : ProjectionCollision segment slope reading} (window : OwnerWindow collision) (parameter : Coordinate) :=
   {samples : Paths.Frame (segment.pointAt parameter) //
     samples.projectionSlope = slope ∧
-    samples.chamber.reference = Coefficients.Exact.coefficientTable (segment.pointAt parameter) ∧
+    samples.chamber.reference = Paths.reference (segment.pointAt parameter) ∧
     (∀ label : Fin 3, (samples.rootOwner label).box.Refines (window.frame.rootOwner label).box) ∧
     ∀ position : Fin 3, samples.projectionOrder.forward position =
       samples.labels.forward ((branchOrder (segment.pointAt parameter) slope).forward position)}
@@ -317,8 +314,7 @@ theorem ownerFamily_owner {start finish : Gaussian} {segment : AxisSegment start
 
 /-- Assemble an original endpoint frame from its retained projection samples and supplied original broad owners.
 
-The exact reference retained by the samples pays the new owner family's
-positive chamber target. Original squarefree and maximality certificates,
+The exact coefficients stay paired with the new owner family. Squarefree and maximality certificates,
 labels and projection data remain those of the same sample frame. -/
 @[expose] def withOwners {start finish : Gaussian} {segment : AxisSegment start finish}
     {slope reading : Coordinate} {collision : ProjectionCollision segment slope reading}
@@ -333,16 +329,6 @@ labels and projection data remain those of the same sample frame. -/
     intro label
     rewrite [ownerFamily_owner, Owner.Local.Transport.castOwner_box, boxes]
     exact (window.root_strictContains parameter inside label).contains
-  have small : Dense.Gaussian.Coefficient.Progressive.Table.CoefficientTable.AllowancesLt
-      samples.val.chamber.reference.entries
-      (Progressive.Chamber.Target.simpleRootChamberTarget
-        samples.val.chamber.reference samples.val.chamber.chamber.squarefree family) := by
-    have paid := Coefficients.Exact.coefficientTable_allowances_lt (segment.pointAt parameter)
-      (Progressive.Chamber.Target.simpleRootChamberTarget_pos
-        samples.val.chamber.reference samples.val.chamber.chamber.squarefree family)
-    have entries := congrArg (fun reference => reference.entries) samples.property.2.1
-    rewrite [entries]
-    exact paid
   have refines : ∀ position, (samples.val.projectionOwner position).box.Refines
       (family.owner (samples.val.projectionOrder.forward position)).box := by
     intro position
@@ -358,7 +344,7 @@ labels and projection data remain those of the same sample frame. -/
       rfl
     rewrite [same]
     exact original.trans broad
-  exact samples.val.withOwnerFamily family contains small refines
+  exact samples.val.withOwnerFamily family contains refines
 
 /-- Assembling the broad-owner frame retains the same complete endpoint coefficient reference. -/
 theorem withOwners_reference {start finish : Gaussian} {segment : AxisSegment start finish}

@@ -570,33 +570,36 @@ theorem odd_has_sameSide {m : Nat} (hm : 2 ≤ m) (hOdd : m % 2 = 1)
       nomatch hOdd
 
 set_option genInjectivity false in
+/-- An attained value of `f` on `[lo, lo + len]` together with an attaining argument. -/
+private structure RangeAttained (f : Nat → Nat) (lo len : Nat) where
+  val : Nat
+  arg : Nat
+  arg_lo : lo ≤ arg
+  arg_hi : arg ≤ lo + len
+  arg_eq : f arg = val
+
+set_option genInjectivity false in
 /-- Concrete min/max values and attaining arguments of `f` on `[lo, lo + len]`. -/
 private structure RangeMinMax (f : Nat → Nat) (lo len : Nat) where
-  loVal : Nat
-  hiVal : Nat
-  minArg : Nat
-  maxArg : Nat
-  minArg_lo : lo ≤ minArg
-  minArg_hi : minArg ≤ lo + len
-  minArg_eq : f minArg = loVal
-  maxArg_lo : lo ≤ maxArg
-  maxArg_hi : maxArg ≤ lo + len
-  maxArg_eq : f maxArg = hiVal
-  inRange : ∀ u, lo ≤ u → u ≤ lo + len → loVal ≤ f u ∧ f u ≤ hiVal
+  min : RangeAttained f lo len
+  max : RangeAttained f lo len
+  inRange : ∀ u, lo ≤ u → u ≤ lo + len → min.val ≤ f u ∧ f u ≤ max.val
 
 /-- Compute concrete min and max of `f` on `[lo, lo + len]`. -/
 private def minMaxRange (f : Nat → Nat) (lo : Nat) : (len : Nat) → RangeMinMax f lo len
   | 0 =>
-    { loVal := f lo
-      hiVal := f lo
-      minArg := lo
-      maxArg := lo
-      minArg_lo := Nat.le_refl lo
-      minArg_hi := Nat.le_refl lo
-      minArg_eq := rfl
-      maxArg_lo := Nat.le_refl lo
-      maxArg_hi := Nat.le_refl lo
-      maxArg_eq := rfl
+    { min :=
+        { val := f lo
+          arg := lo
+          arg_lo := Nat.le_refl lo
+          arg_hi := Nat.le_refl lo
+          arg_eq := rfl }
+      max :=
+        { val := f lo
+          arg := lo
+          arg_lo := Nat.le_refl lo
+          arg_hi := Nat.le_refl lo
+          arg_eq := rfl }
       inRange := fun u h1 h2 => by
         have hE : u = lo := Nat.le_antisymm h2 h1
         rw [hE]; exact ⟨Nat.le_refl _, Nat.le_refl _⟩ }
@@ -604,57 +607,59 @@ private def minMaxRange (f : Nat → Nat) (lo : Nat) : (len : Nat) → RangeMinM
     let prev := minMaxRange f lo len
     let top := lo + (len + 1)
     let v := f top
-    let lo' := if v < prev.loVal then v else prev.loVal
-    let hi' := if prev.hiVal < v then v else prev.hiVal
-    let minA := if v < prev.loVal then top else prev.minArg
-    let maxA := if prev.hiVal < v then top else prev.maxArg
+    let lo' := if v < prev.min.val then v else prev.min.val
+    let hi' := if prev.max.val < v then v else prev.max.val
+    let minA := if v < prev.min.val then top else prev.min.arg
+    let maxA := if prev.max.val < v then top else prev.max.arg
     have hLoV : lo' ≤ v := by
-      dsimp only [lo']; by_cases h : v < prev.loVal
+      dsimp only [lo']; by_cases h : v < prev.min.val
       · rw [ite_eq_left h]; exact Nat.le_refl _
       · rw [ite_eq_right h]; exact Nat.le_of_not_lt h
-    have hLoPrev : lo' ≤ prev.loVal := by
-      dsimp only [lo']; by_cases h : v < prev.loVal
+    have hLoPrev : lo' ≤ prev.min.val := by
+      dsimp only [lo']; by_cases h : v < prev.min.val
       · rw [ite_eq_left h]; exact Nat.le_of_lt h
       · rw [ite_eq_right h]; exact Nat.le_refl _
     have hVHi : v ≤ hi' := by
-      dsimp only [hi']; by_cases h : prev.hiVal < v
+      dsimp only [hi']; by_cases h : prev.max.val < v
       · rw [ite_eq_left h]; exact Nat.le_refl _
       · rw [ite_eq_right h]; exact Nat.le_of_not_lt h
-    have hPrevHi : prev.hiVal ≤ hi' := by
-      dsimp only [hi']; by_cases h : prev.hiVal < v
+    have hPrevHi : prev.max.val ≤ hi' := by
+      dsimp only [hi']; by_cases h : prev.max.val < v
       · rw [ite_eq_left h]; exact Nat.le_of_lt h
       · rw [ite_eq_right h]; exact Nat.le_refl _
-    { loVal := lo'
-      hiVal := hi'
-      minArg := minA
-      maxArg := maxA
-      minArg_lo := by
-        dsimp only [minA]; by_cases h : v < prev.loVal
-        · rw [ite_eq_left h]; exact Nat.le_add_right lo (len + 1)
-        · rw [ite_eq_right h]; exact prev.minArg_lo
-      minArg_hi := by
-        dsimp only [minA]; by_cases h : v < prev.loVal
-        · rw [ite_eq_left h]; exact Nat.le_refl _
-        · rw [ite_eq_right h]; exact Nat.le_succ_of_le prev.minArg_hi
-      minArg_eq := by
-        dsimp only [minA, lo']; by_cases h : v < prev.loVal
-        · rw [ite_eq_left h, ite_eq_left h]
-        · rw [ite_eq_right h, ite_eq_right h]; exact prev.minArg_eq
-      maxArg_lo := by
-        dsimp only [maxA]; by_cases h : prev.hiVal < v
-        · rw [ite_eq_left h]; exact Nat.le_add_right lo (len + 1)
-        · rw [ite_eq_right h]; exact prev.maxArg_lo
-      maxArg_hi := by
-        dsimp only [maxA]; by_cases h : prev.hiVal < v
-        · rw [ite_eq_left h]; exact Nat.le_refl _
-        · rw [ite_eq_right h]; exact Nat.le_succ_of_le prev.maxArg_hi
-      maxArg_eq := by
-        dsimp only [maxA, hi']; by_cases h : prev.hiVal < v
-        · rw [ite_eq_left h, ite_eq_left h]
-        · rw [ite_eq_right h, ite_eq_right h]; exact prev.maxArg_eq
+    { min :=
+        { val := lo'
+          arg := minA
+          arg_lo := by
+            dsimp only [minA]; by_cases h : v < prev.min.val
+            · rw [ite_eq_left h]; exact Nat.le_add_right lo (len + 1)
+            · rw [ite_eq_right h]; exact prev.min.arg_lo
+          arg_hi := by
+            dsimp only [minA]; by_cases h : v < prev.min.val
+            · rw [ite_eq_left h]; exact Nat.le_refl _
+            · rw [ite_eq_right h]; exact Nat.le_succ_of_le prev.min.arg_hi
+          arg_eq := by
+            dsimp only [minA, lo']; by_cases h : v < prev.min.val
+            · rw [ite_eq_left h, ite_eq_left h]
+            · rw [ite_eq_right h, ite_eq_right h]; exact prev.min.arg_eq }
+      max :=
+        { val := hi'
+          arg := maxA
+          arg_lo := by
+            dsimp only [maxA]; by_cases h : prev.max.val < v
+            · rw [ite_eq_left h]; exact Nat.le_add_right lo (len + 1)
+            · rw [ite_eq_right h]; exact prev.max.arg_lo
+          arg_hi := by
+            dsimp only [maxA]; by_cases h : prev.max.val < v
+            · rw [ite_eq_left h]; exact Nat.le_refl _
+            · rw [ite_eq_right h]; exact Nat.le_succ_of_le prev.max.arg_hi
+          arg_eq := by
+            dsimp only [maxA, hi']; by_cases h : prev.max.val < v
+            · rw [ite_eq_left h, ite_eq_left h]
+            · rw [ite_eq_right h, ite_eq_right h]; exact prev.max.arg_eq }
       inRange := fun u h1 h2 =>
-        if hTop : u = top then
-          hTop ▸ ⟨hLoV, hVHi⟩
+        if hTop : u = top then by
+          subst hTop; exact ⟨hLoV, hVHi⟩
         else
           have hLe : u ≤ lo + len := Nat.le_of_lt_succ (Nat.lt_of_le_of_ne h2 hTop)
           let ⟨hA, hB⟩ := prev.inRange u h1 hLe
@@ -684,8 +689,8 @@ theorem all_reachable_from_center {m : Nat} (hm : 2 ≤ m)
     | succ t ih =>
       rcases ih with ⟨lo, hi, hLoC, hCHi, hHiM, hGrow, hReach⟩
       let mm := minMaxRange (permNat perm) lo (hi - lo)
-      let lo' := mm.loVal
-      let hi' := mm.hiVal
+      let lo' := mm.min.val
+      let hi' := mm.max.val
       have hLo'C : lo' ≤ c.val := by
         have h1 := (mm.inRange (c.val + 1) (by omega0) (by omega0)).1
         rw [permNat_eq perm (c.val + 1) c.succ.isLt] at h1
@@ -695,21 +700,21 @@ theorem all_reachable_from_center {m : Nat} (hm : 2 ≤ m)
         rw [permNat_eq perm c.val c.castSucc.isLt] at h2
         exact Nat.le_trans hCUp h2
       have hHi'M : hi' < m := by
-        have hu2Le := mm.maxArg_hi
-        have hu2Eq : permNat perm mm.maxArg = hi' := mm.maxArg_eq
-        rw [← hu2Eq, permNat_eq perm mm.maxArg (by omega0)]
-        have hLt := (perm ⟨mm.maxArg, by omega0⟩).isLt
+        have hu2Le := mm.max.arg_hi
+        have hu2Eq : permNat perm mm.max.arg = hi' := mm.max.arg_eq
+        rw [← hu2Eq, permNat_eq perm mm.max.arg (by omega0)]
+        have hLt := (perm ⟨mm.max.arg, by omega0⟩).isLt
         omega0
       have hReachNext : ∀ j : Fin (m - 1), lo' ≤ j.val → j.val < hi' →
           reachableIn (permAdj perm) c (t + 1) j = true := fun j hJLo hJHi => by
-        let u1 := mm.minArg
-        let u2 := mm.maxArg
-        have hu1Lo : lo ≤ u1 := mm.minArg_lo
-        have hu1Hi : u1 ≤ lo + (hi - lo) := mm.minArg_hi
-        have hu1Eq : permNat perm u1 = lo' := mm.minArg_eq
-        have hu2Lo : lo ≤ u2 := mm.maxArg_lo
-        have hu2Hi : u2 ≤ lo + (hi - lo) := mm.maxArg_hi
-        have hu2Eq : permNat perm u2 = hi' := mm.maxArg_eq
+        let u1 := mm.min.arg
+        let u2 := mm.max.arg
+        have hu1Lo : lo ≤ u1 := mm.min.arg_lo
+        have hu1Hi : u1 ≤ lo + (hi - lo) := mm.min.arg_hi
+        have hu1Eq : permNat perm u1 = lo' := mm.min.arg_eq
+        have hu2Lo : lo ≤ u2 := mm.max.arg_lo
+        have hu2Hi : u2 ≤ lo + (hi - lo) := mm.max.arg_hi
+        have hu2Eq : permNat perm u2 = hi' := mm.max.arg_eq
         have hU1Le : permNat perm u1 ≤ j.val := by omega0
         have hU2Ge : j.val + 1 ≤ permNat perm u2 := by omega0
         by_cases hOrd : u1 ≤ u2

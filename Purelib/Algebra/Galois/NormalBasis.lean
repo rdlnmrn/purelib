@@ -15,7 +15,7 @@ public import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Division.Basic
 public import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.GCD
-public import Purelib.Polynomial.Dense.Multiplication
+import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Data.Fin.Bijection.Basic
 import Purelib.Data.List.Append
 import Purelib.Data.List.DropWhile.Basic
@@ -1656,17 +1656,9 @@ private theorem mem_ofFn_direct {α : Type*} {n : Nat} (f : Fin n → α) (k : F
           exact List.Mem.tail _ (ih (fun i => f i.succ) ⟨m, hLtM⟩)
 
 set_option genInjectivity false in
-/-- Complete constructive normal basis certificate for a prime-cyclic extension `ext : CyclicPrimeExt F p`.
-
-Retains the normal generator `gen`, the normal-basis coordinate extraction map
-and exact expansion/uniqueness laws, the nonzero trace `traceGen = Tr_{E/F}(gen)`,
-and the trace Gram matrix `traceGram` with its explicit two-sided inverse
-`traceGramInv` over `F`. -/
-structure CyclicNormalBasis {p : Nat} (ext : CyclicPrimeExt F p) where
-  /-- Normal basis generator `α ∈ E` such that `{σ^j(α) : j ∈ Fin p}` is an `F`-basis of `E`. -/
-  gen : AlgElem ext.E.toFinAlgebra
-  /-- Coordinate extraction `E → Fin p → F` in the normal basis `{σ^j(α)}`. -/
-  coords : AlgElem ext.E.toFinAlgebra → Fin p → F
+/-- Algebraic expansion, independence, linearity, and nonzero-trace laws for a cyclic normal basis. -/
+structure CyclicNormalBasisLaws {p : Nat} (ext : CyclicPrimeExt F p)
+    (gen : AlgElem ext.E.toFinAlgebra) (coords : AlgElem ext.E.toFinAlgebra → Fin p → F) : Prop where
   /-- Every `x ∈ E` equals `∑_{j < p} coords x j • σ^j(α)`. -/
   span_eq : ∀ x : AlgElem ext.E.toFinAlgebra,
     x = sumFin (fun j : Fin p => AlgElem.smul (coords x j) (iterateHom ext.sigma j.val gen))
@@ -1685,19 +1677,40 @@ structure CyclicNormalBasis {p : Nat} (ext : CyclicPrimeExt F p) where
     coords (iterateHom ext.sigma k.val gen) j = if j = k then 1 else 0
   /-- Nonzero trace `Tr_{E/F}(gen) ∈ F^×`. -/
   traceGen_ne_zero : traceScalar ext gen ≠ 0
+
+set_option genInjectivity false in
+/-- Trace Gram matrix `T_{i,j} = Tr_{E/F}(σ^i(α) * σ^j(α))` with its explicit two-sided inverse. -/
+structure CyclicNormalTraceGram {p : Nat} (ext : CyclicPrimeExt F p)
+    (gen : AlgElem ext.E.toFinAlgebra) where
   /-- Trace Gram matrix `T_{i,j} = Tr_{E/F}(σ^i(α) * σ^j(α))` over `F`. -/
-  traceGram : Fin p → Fin p → F
+  matrix : Fin p → Fin p → F
   /-- Defining equation of the trace Gram matrix. -/
-  traceGram_def : ∀ i j : Fin p,
-    traceGram i j = traceScalar ext (iterateHom ext.sigma i.val gen * iterateHom ext.sigma j.val gen)
-  /-- Explicit two-sided inverse of `traceGram` over `F`. -/
-  traceGramInv : Fin p → Fin p → F
-  /-- Left inverse identity `traceGramInv * traceGram = I`. -/
-  traceGramInv_mul : ∀ i j : Fin p,
-    sumFin (fun k : Fin p => traceGramInv i k * traceGram k j) = if i = j then 1 else 0
-  /-- Right inverse identity `traceGram * traceGramInv = I`. -/
-  traceGram_mul_inv : ∀ i j : Fin p,
-    sumFin (fun k : Fin p => traceGram i k * traceGramInv k j) = if i = j then 1 else 0
+  matrix_def : ∀ i j : Fin p,
+    matrix i j = traceScalar ext (iterateHom ext.sigma i.val gen * iterateHom ext.sigma j.val gen)
+  /-- Explicit two-sided inverse of `matrix` over `F`. -/
+  inv : Fin p → Fin p → F
+  /-- Left inverse identity `inv * matrix = I`. -/
+  inv_mul : ∀ i j : Fin p,
+    sumFin (fun k : Fin p => inv i k * matrix k j) = if i = j then 1 else 0
+  /-- Right inverse identity `matrix * inv = I`. -/
+  mul_inv : ∀ i j : Fin p,
+    sumFin (fun k : Fin p => matrix i k * inv k j) = if i = j then 1 else 0
+
+set_option genInjectivity false in
+/-- Complete constructive normal basis certificate for a prime-cyclic extension `ext : CyclicPrimeExt F p`.
+
+Retains the normal generator `gen`, the normal-basis coordinate extraction map
+and exact expansion/uniqueness laws in `laws`, and the trace Gram matrix with
+its explicit two-sided inverse in `gram`. -/
+structure CyclicNormalBasis {p : Nat} (ext : CyclicPrimeExt F p) where
+  /-- Normal basis generator `α ∈ E` such that `{σ^j(α) : j ∈ Fin p}` is an `F`-basis of `E`. -/
+  gen : AlgElem ext.E.toFinAlgebra
+  /-- Coordinate extraction `E → Fin p → F` in the normal basis `{σ^j(α)}`. -/
+  coords : AlgElem ext.E.toFinAlgebra → Fin p → F
+  /-- Normal-basis expansion, independence, linearity, and nonzero-trace laws. -/
+  laws : CyclicNormalBasisLaws ext gen coords
+  /-- Trace Gram matrix and its explicit two-sided inverse over `F`. -/
+  gram : CyclicNormalTraceGram ext gen
 
 /-- Construct an explicit `CyclicNormalBasis` for any prime-cyclic extension over a char-0 field. -/
 def cyclicNormalBasis (hF : CharZeroField F) {p : Nat} (ext : CyclicPrimeExt F p) :
@@ -1976,17 +1989,19 @@ def cyclicNormalBasis (hF : CharZeroField F) {p : Nat} (ext : CyclicPrimeExt F p
   exact
     { gen := α
       coords := coords
-      span_eq := hSpan
-      indep := hIndep
-      coords_add := hCoordsAdd
-      coords_smul := hCoordsSmul
-      coords_basis := hCoordsBasis
-      traceGen_ne_zero := hTrNe
-      traceGram := fun i j => T i j
-      traceGram_def := fun i j => Rectangular.ofFn_apply _ i j
-      traceGramInv := TInv
-      traceGramInv_mul := hTLeft
-      traceGram_mul_inv := hTRight }
+      laws :=
+        { span_eq := hSpan
+          indep := hIndep
+          coords_add := hCoordsAdd
+          coords_smul := hCoordsSmul
+          coords_basis := hCoordsBasis
+          traceGen_ne_zero := hTrNe }
+      gram :=
+        { matrix := fun i j => T i j
+          matrix_def := fun i j => Rectangular.ofFn_apply _ i j
+          inv := TInv
+          inv_mul := hTLeft
+          mul_inv := hTRight } }
 
 end CyclicNormalBasis
 

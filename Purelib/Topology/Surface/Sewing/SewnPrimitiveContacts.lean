@@ -1,5 +1,9 @@
 module
+
+public import Purelib.Geometry.Rational.Affine
+import Purelib.Geometry.Rational.Affine.Segment
 import Purelib.Data.List.Map
+import Purelib.Data.List.Reverse
 import Purelib.Data.List.Append
 import Purelib.Data.List.Membership
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -17,6 +21,8 @@ import Purelib.Topology.Surface.Sewing.SewingProjection
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Tactic.Ring
 import Purelib.Data.Vector.Basic
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -35,6 +41,7 @@ public section
 namespace Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
 
 open Purelib.Data.List
+open Purelib.Geometry.Rational
 
 open Purelib.Data
 open Purelib.Data.Gaussian.Norm.Basic
@@ -81,10 +88,216 @@ namespace SourceEdge
     (faces : Fin faceCount → Stokes.OrientedTriangle vertexCount) : Stokes.OrientedEdge vertexCount :=
   ⟨corner (faces edge.source) edge.first, SewnPrimitiveFaces.corner (faces edge.source) edge.last⟩
 
+/-- Reverse the traversal of the same original face occurrence by swapping only its corners. -/
+@[expose] def reverse {faceCount : Nat} (edge : SewnPrimitiveContacts.SourceEdge faceCount) :
+    SewnPrimitiveContacts.SourceEdge faceCount :=
+  ⟨edge.source, edge.last, edge.first⟩
+
+/-- Reversing the original source traversal reverses its same projected mesh edge. -/
+theorem project_reverse {vertexCount faceCount : Nat} (edge : SewnPrimitiveContacts.SourceEdge faceCount)
+    (faces : Fin faceCount → Stokes.OrientedTriangle vertexCount) :
+    edge.reverse.project faces = (edge.project faces).reverse := by rfl
+
+/-- Reversing an original source twice retains its same face and ordered corners. -/
+theorem reverse_reverse {faceCount : Nat} (edge : SourceEdge faceCount) : edge.reverse.reverse = edge := (rfl)
+
+/-- Reversing the same ordered source occurrences reverses their projected mesh word. -/
+theorem project_reverse_list {vertexCount faceCount : Nat}
+    (faces : Fin faceCount → Stokes.OrientedTriangle vertexCount)
+    (sources : List (SewnPrimitiveContacts.SourceEdge faceCount)) :
+    (sources.reverse.map SourceEdge.reverse).map (fun source => source.project faces) =
+      (sources.map (fun source => source.project faces)).reverse.map Stokes.OrientedEdge.reverse := by
+  rewrite [Map.map_map, ← Reverse.map_reverse (fun source => source.project faces) sources, Map.map_map]
+  exact Map.map_congr_left (fun source _ => source.project_reverse faces)
+
+/-- Project a retained stem, middle word and the reverse of the same stem sources in their original order. -/
+theorem project_based {vertexCount faceCount : Nat}
+    (faces : Fin faceCount → Stokes.OrientedTriangle vertexCount)
+    (stem middle : List (SewnPrimitiveContacts.SourceEdge faceCount))
+    (stemEdges middleEdges : List (Stokes.OrientedEdge vertexCount))
+    (stem_eq : stem.map (fun source => source.project faces) = stemEdges)
+    (middle_eq : middle.map (fun source => source.project faces) = middleEdges) :
+    ((stem ++ middle) ++ stem.reverse.map SourceEdge.reverse).map (fun source => source.project faces) =
+      (stemEdges ++ middleEdges) ++ stemEdges.reverse.map Stokes.OrientedEdge.reverse := by
+  rewrite [Map.map_append, Map.map_append]
+  exact congrArg₂ List.append (congrArg₂ List.append stem_eq middle_eq)
+    ((project_reverse_list faces stem).trans
+      (congrArg (fun edges : List (Stokes.OrientedEdge vertexCount) =>
+        edges.reverse.map Stokes.OrientedEdge.reverse) stem_eq))
+
 /-- Subtract the original starting corner reading from the finishing corner reading. -/
 @[expose] def increment {faceCount : Nat} (edge : SewnPrimitiveContacts.SourceEdge faceCount)
     (values : Fin faceCount → PrimitiveSewing.PrimitiveValues 3) : Gaussian.Basic.Canonical :=
   values edge.source edge.last - values edge.source edge.first
+
+/-- Reversing the same source occurrence negates its original primitive increment. -/
+theorem increment_reverse {faceCount : Nat} (edge : SourceEdge faceCount)
+    (values : Fin faceCount → PrimitiveValues 3) :
+    edge.reverse.increment values = -(edge.increment values) := by
+  unfold increment reverse
+  ring1
+
+/-- The affine span of an original source occurrence in its own face's supplied local values.
+
+The original face and ordered corner indices stay in the SourceEdge.
+The local table is passed as a value, independently of tables on other
+faces; no identification of their chart coordinates is made.
+-/
+@[expose] def span {faceCount : Nat} (edge : SourceEdge faceCount)
+    (values : PrimitiveValues 3) (time : Coordinate) : Canonical :=
+  Affine.line (values edge.first) (values edge.last - values edge.first) time
+
+/-- The zero span parameter reads the same original starting corner. -/
+theorem span_zero {faceCount : Nat} (edge : SourceEdge faceCount) (values : PrimitiveValues 3) :
+    edge.span values 0 = values edge.first := Affine.line_zero _ _
+
+/-- The unit span parameter reads the same original finishing corner. -/
+theorem span_one {faceCount : Nat} (edge : SourceEdge faceCount) (values : PrimitiveValues 3) :
+    edge.span values 1 = values edge.last := Affine.line_one _ _
+
+/-- Reversing the same source occurrence reverses its original affine clock. -/
+theorem span_reverse {faceCount : Nat} (edge : SourceEdge faceCount)
+    (values : PrimitiveValues 3) (time : Coordinate) :
+    edge.reverse.span values (1 - time) = edge.span values time :=
+  Affine.Segment.line_reverse _ _ _
+
+/-- Original triangle parameters for every ordered pair of bounded corners.
+
+Stationary pairs retain their own corner. Reversed pairs use the reversed
+same clock, including the two distinct parameter readings of corner zero.
+No source owner or physical query is selected by this arithmetic operation.
+-/
+@[expose] def cornerClocks (first last : Fin 3) (time : Coordinate) : Coordinate × Coordinate :=
+  if first.val = 0 then
+    if last.val = 0 then (0, 0) else if last.val = 1 then (time, 0) else (time, 1)
+  else if first.val = 1 then
+    if last.val = 0 then (1 - time, 0) else if last.val = 1 then (1, 0) else (1, time)
+  else
+    if last.val = 0 then (1 - time, 1) else if last.val = 1 then (1, 1 - time) else (1, 1)
+
+/-- Read the ordered-corner clock operation on this SAME original source increment. -/
+@[expose] def clocks {faceCount : Nat} (edge : SourceEdge faceCount) (time : Coordinate) :
+    Coordinate × Coordinate :=
+  cornerClocks edge.first edge.last time
+
+/-- The three original local corner indices are exactly zero, one and two. -/
+private theorem clock_corner_cases (index : Fin 3) : index = 0 ∨ index = 1 ∨ index = 2 := by
+  by_cases zero : index.val = 0
+  · exact .inl (Fin.ext zero)
+  · by_cases one : index.val = 1
+    · exact .inr (.inl (Fin.ext one))
+    · exact .inr (.inr (Fin.ext (by have bound := index.isLt; omega0)))
+
+/-- All nine ordered-corner clocks stay in the same two original unit intervals. -/
+theorem cornerClocks_unit (first last : Fin 3) {time : Coordinate} (unit : 0 ≤ time ∧ time ≤ 1) :
+    (0 ≤ (cornerClocks first last time).1 ∧ (cornerClocks first last time).1 ≤ 1) ∧
+      (0 ≤ (cornerClocks first last time).2 ∧ (cornerClocks first last time).2 ≤ 1) := by
+  have zeroUnit : (0 : Coordinate) ≤ 0 ∧ (0 : Coordinate) ≤ 1 := by decide
+  have oneUnit : (0 : Coordinate) ≤ 1 ∧ (1 : Coordinate) ≤ 1 := by decide
+  have reverseUnit : 0 ≤ 1 - time ∧ 1 - time ≤ 1 :=
+    ⟨Fraction.Order.Arithmetic.sub_nonneg_direct unit.2,
+      (Fraction.Order.Arithmetic.sub_le_sub_left_direct unit.1 1).trans_eq (by ring1)⟩
+  rcases clock_corner_cases first with first | first | first
+  all_goals rcases clock_corner_cases last with last | last | last
+  all_goals simp only [-eq_self, -iff_self, cornerClocks, first, last,
+    (show (0 : Fin 3).val = 0 from rfl), (show (1 : Fin 3).val = 1 from rfl),
+    (show (2 : Fin 3).val = 2 from rfl),
+    ite_eq_left (show (0 : Nat) = 0 from rfl), ite_eq_left (show (1 : Nat) = 1 from rfl),
+    ite_eq_right (by decide : (0 : Nat) ≠ 1), ite_eq_right (by decide : (1 : Nat) ≠ 0),
+    ite_eq_right (by decide : (2 : Nat) ≠ 0), ite_eq_right (by decide : (2 : Nat) ≠ 1)]
+  all_goals first
+    | exact And.intro zeroUnit zeroUnit
+    | exact And.intro unit zeroUnit
+    | exact And.intro unit oneUnit
+    | exact And.intro reverseUnit zeroUnit
+    | exact And.intro oneUnit zeroUnit
+    | exact And.intro oneUnit unit
+    | exact And.intro reverseUnit oneUnit
+    | exact And.intro oneUnit reverseUnit
+    | exact And.intro oneUnit oneUnit
+
+/-- The same original source's two clocks stay in their original unit intervals. -/
+theorem clocks_unit {faceCount : Nat} (edge : SourceEdge faceCount) {time : Coordinate}
+    (unit : 0 ≤ time ∧ time ≤ 1) :
+    (0 ≤ (edge.clocks time).1 ∧ (edge.clocks time).1 ≤ 1) ∧
+      (0 ≤ (edge.clocks time).2 ∧ (edge.clocks time).2 ≤ 1) :=
+  cornerClocks_unit edge.first edge.last unit
+
+/-- The complete original affine span is read by those same ordered-corner triangle clocks. -/
+theorem cornerClocks_span (first last : Fin 3) (values : PrimitiveValues 3) (time : Coordinate) :
+    Affine.Triangle.point (values 0) (values 1) (values 2)
+        (cornerClocks first last time).1 (cornerClocks first last time).2 =
+      Affine.line (values first) (values last - values first) time := by
+  rcases clock_corner_cases first with first | first | first
+  all_goals rcases clock_corner_cases last with last | last | last
+  all_goals simp only [-eq_self, -iff_self, cornerClocks, first, last,
+    (show (0 : Fin 3).val = 0 from rfl), (show (1 : Fin 3).val = 1 from rfl),
+    (show (2 : Fin 3).val = 2 from rfl),
+    ite_eq_left (show (0 : Nat) = 0 from rfl), ite_eq_left (show (1 : Nat) = 1 from rfl),
+    ite_eq_right (by decide : (0 : Nat) ≠ 1), ite_eq_right (by decide : (1 : Nat) ≠ 0),
+    ite_eq_right (by decide : (2 : Nat) ≠ 0), ite_eq_right (by decide : (2 : Nat) ≠ 1)]
+  · exact
+      (Affine.line_zero (values 0)
+        (Affine.line (values 1) (values 2 - values 1) 0 - values 0)).trans
+          (Affine.Segment.line_self (values 0) time).symm
+  · exact
+      congrArg (fun endpoint : Canonical => Affine.line (values 0) (endpoint - values 0) time)
+        (Affine.line_zero (values 1) (values 2 - values 1))
+  · exact
+      Affine.Triangle.point_last (values 0) (values 1) (values 2) time
+  · exact
+      (congrArg (fun endpoint : Canonical => Affine.line (values 0) (endpoint - values 0) (1 - time))
+        (Affine.line_zero (values 1) (values 2 - values 1))).trans
+          (Affine.Segment.line_reverse (values 1) (values 0) time)
+  · exact
+      ((Affine.Triangle.point_one (values 0) (values 1) (values 2) 0).trans
+        (Affine.line_zero (values 1) (values 2 - values 1))).trans
+          (Affine.Segment.line_self (values 1) time).symm
+  · exact
+      Affine.Triangle.point_one (values 0) (values 1) (values 2) time
+  · exact
+      (Affine.Triangle.point_last (values 0) (values 1) (values 2) (1 - time)).trans
+        (Affine.Segment.line_reverse (values 2) (values 0) time)
+  · exact
+      (Affine.Triangle.point_one (values 0) (values 1) (values 2) (1 - time)).trans
+        (Affine.Segment.line_reverse (values 2) (values 1) time)
+  · exact
+      ((Affine.Triangle.point_one (values 0) (values 1) (values 2) 1).trans
+        (Affine.line_one (values 1) (values 2))).trans
+          (Affine.Segment.line_self (values 2) time).symm
+
+/-- The actual original source span agrees pointwise with its own triangle-clock interpretation. -/
+theorem clocks_span {faceCount : Nat} (edge : SourceEdge faceCount) (values : PrimitiveValues 3)
+    (time : Coordinate) :
+    Affine.Triangle.point (values 0) (values 1) (values 2) (edge.clocks time).1 (edge.clocks time).2 =
+      edge.span values time := cornerClocks_span edge.first edge.last values time
+
+/-- The original starting corner is read at zero, including every stationary source. -/
+theorem clocks_zero {faceCount : Nat} (edge : SourceEdge faceCount) (values : PrimitiveValues 3) :
+    Affine.Triangle.point (values 0) (values 1) (values 2) (edge.clocks 0).1 (edge.clocks 0).2 =
+      values edge.first := (clocks_span edge values 0).trans (span_zero edge values)
+
+/-- The original finishing corner is read at one, without changing the source or either input owner. -/
+theorem clocks_one {faceCount : Nat} (edge : SourceEdge faceCount) (values : PrimitiveValues 3) :
+    Affine.Triangle.point (values 0) (values 1) (values 2) (edge.clocks 1).1 (edge.clocks 1).2 =
+      values edge.last := (clocks_span edge values 1).trans (span_one edge values)
+
+/-- Swapping the same ordered corners reverses the original clock, including stationary pairs. -/
+theorem cornerClocks_reverse (first last : Fin 3) (time : Coordinate) :
+    cornerClocks last first (1 - time) = cornerClocks first last time := by
+  rcases clock_corner_cases first with first | first | first
+  all_goals rcases clock_corner_cases last with last | last | last
+  all_goals apply Prod.ext <;>
+    simp only [-eq_self, -iff_self, cornerClocks, first, last,
+      (show (0 : Fin 3).val = 0 from rfl), (show (1 : Fin 3).val = 1 from rfl),
+      (show (2 : Fin 3).val = 2 from rfl),
+      ite_eq_left (show (0 : Nat) = 0 from rfl), ite_eq_left (show (1 : Nat) = 1 from rfl),
+      ite_eq_right (by decide : (0 : Nat) ≠ 1), ite_eq_right (by decide : (1 : Nat) ≠ 0),
+      ite_eq_right (by decide : (2 : Nat) ≠ 0), ite_eq_right (by decide : (2 : Nat) ≠ 1)] <;> ring1
+
+/-- The same original source's reversal uses the reversed SAME two clocks. -/
+theorem clocks_reverse {faceCount : Nat} (edge : SourceEdge faceCount) (time : Coordinate) :
+    edge.reverse.clocks (1 - time) = edge.clocks time := cornerClocks_reverse edge.first edge.last time
 
 end SourceEdge
 

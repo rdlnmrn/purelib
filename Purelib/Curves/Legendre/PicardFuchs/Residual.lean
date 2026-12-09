@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
-import Purelib.Curves.Legendre.Paths
+import Purelib.Curves.Legendre.Paths.Polynomial
 public import Purelib.Curves.Legendre.PicardFuchs.Polynomials
 public import Purelib.Algebra.Quadratic.Pair.Polynomial.Derivative
 import Purelib.Polynomial.Dense.Evaluation
@@ -177,7 +177,6 @@ theorem differential_identity {parameter : Data.Gaussian.Basic.Canonical}
     have three : 2 * (1 : Data.Gaussian.Basic.Canonical) + 1 = 3 := by decide
     rw [three]
     exact residual_cross cleared
-
 
 end PicardFuchsReduction
 

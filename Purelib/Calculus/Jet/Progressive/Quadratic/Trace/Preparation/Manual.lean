@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
-import Purelib.Approximation.Gaussian.Exponential.Horner.QuadraticJet
+import Purelib.Calculus.Jet.Quadratic.Exponential
 public import Purelib.Calculus.Jet.Preparation.Diagnostic
 import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Basic
 import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Transport

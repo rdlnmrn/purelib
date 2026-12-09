@@ -50,4 +50,18 @@ theorem nonnegativeMaximum_le {upper : Fraction.Rational} (values : List Fractio
       exact Fraction.Order.Basic.max_le (bounded head (List.Mem.head _))
         (inductionHypothesis fun value member => bounded value (List.Mem.tail _ member))
 
+/-- A positive strict upper bound on every displayed entry strictly bounds their maximum.
+
+The initial zero also lies strictly below the bound. Structural induction
+therefore preserves a strict margin through the complete original fold.
+-/
+theorem nonnegativeMaximum_lt {upper : Fraction.Rational} (values : List Fraction.Rational)
+    (positive : 0 < upper) (bounded : ∀ value ∈ values, value < upper) :
+    nonnegativeMaximum values < upper := by
+  induction values with
+  | nil => exact positive
+  | cons head tail inductionHypothesis =>
+      exact Fraction.Order.Basic.max_lt (bounded head (List.Mem.head _))
+        (inductionHypothesis fun value member => bounded value (List.Mem.tail _ member))
+
 end Purelib.Data.Rat.List.Maximum

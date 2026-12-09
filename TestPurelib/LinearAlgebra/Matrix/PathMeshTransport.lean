@@ -1,6 +1,6 @@
 module
 
-public import Purelib.LinearAlgebra.SpectralFlow.Clusters.JoinRoots
+public import Purelib.LinearAlgebra.SpectralFlow.Clusters.JoinRoots.Readback
 
 /-! A generic client of the checked-path count comparison. -/
 
@@ -18,7 +18,7 @@ open Purelib.Polynomial.Clearance.Box.Boundary.Basic (BoundaryClearance)
 
 /-- Every prepared slice retains the actual dimension of its isolation branch. -/
 theorem prepared_slice_dimension {n : Nat} {piece : RawPiece n} {t epsilon : Rational}
-    (spectrum : RationalSpectrum piece t) (target : Box) (proper : target.Proper)
+    (spectrum : BoxSpectrum piece t) (target : Box) (proper : target.Proper)
     (clearance : BoundaryClearance (atParameter piece.entries ⟨t, 0⟩) target)
     (positive : 0 < epsilon) (budget : Nat) :
     match prepareSliceCount spectrum target proper clearance positive budget with

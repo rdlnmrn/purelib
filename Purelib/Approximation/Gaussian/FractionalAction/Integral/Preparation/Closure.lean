@@ -1,6 +1,6 @@
 module
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
-import Purelib.Approximation.Gaussian.Division.Cancellation
+public import Purelib.Approximation.Gaussian.Division.Cancellation
 import Purelib.Approximation.Gaussian.Division.Prepared.Bounded
 public import Purelib.Approximation.Gaussian.Division.Prepared.Ratio
 import Purelib.Approximation.Gaussian.Equivalence
@@ -13,7 +13,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Inverse.Right
 import Purelib.LinearAlgebra.Matrix.Multiplication
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Purelib.Approximation.Gaussian.Name.Arithmetic
 import Purelib.Approximation.Matrix.Operational.Integral.Action
 
@@ -52,7 +52,7 @@ one retained base state supplies a uniform upper bound for the divisor.
 -/
 
 namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Closure
-open Purelib.Riemann.Integration.LegendreModularMonodromy
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 
 /-- Transport an all-matrix denominator provider through a prepared invertible fractional action.
 

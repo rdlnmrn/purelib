@@ -12,7 +12,6 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.List.Map
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Integration.Energy.AffineTriangle
 import Purelib.Polynomial.Dense.Gaussian.Reciprocal.Bounds
 import Purelib.Polynomial.Geometry.ClearPath
 
@@ -46,6 +45,8 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
+import Purelib.Geometry.Rational.Affine.ReciprocalRadial
+import Purelib.Geometry.Triangles.SignedArea
 
 public section
 
@@ -73,7 +74,6 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Caps.AllSurfaceP
 open Purelib.Data.List
 open Purelib.Data.Rat
 open Purelib.Geometry
-open Purelib.Integration.Energy
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Geometry
 open Purelib.Polynomial.Geometry.Grid
@@ -84,6 +84,8 @@ open Purelib.Riemann.Paths.PreparedExteriorPathGeometry
 open Purelib.Topology.Polygon
 open Purelib.Topology.Surface.Boundary
 open Purelib.Riemann.Paths.PreparedBoundarySegments (SameSide)
+
+open Purelib.Geometry.Rational.Affine
 
 namespace Purelib.Polynomial.Geometry.Grid.Walks.Walk.Edgewise
 
@@ -132,7 +134,7 @@ open Purelib.Topology.Polygon.Stokes
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
@@ -141,8 +143,6 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrenc
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Caps.AllSurfacePreparation (CapAttachment)
 open Purelib.Topology.Surface.Boundary.BoundaryCaps
 open Purelib.Riemann.Normalization
-open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry (source point)
-
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {base : FramedPuncturedGrid curve branches higher}
@@ -159,7 +159,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 /-- Every retained exterior attachment edge has strictly positive reciprocal cap orientation. -/
 theorem words_reciprocal_oriented (attached : CapAttachment prepared) : ∀ word ∈ attached.words, ∀
   edge ∈ word,
-    0 < AffineTriangle.coordinateTriangleArea 0 (lifted.vertices.coordinate edge.finish)⁻¹ (lifted.vertices.coordinate
+    0 < coordinateTriangleArea 0 (lifted.vertices.coordinate edge.finish)⁻¹ (lifted.vertices.coordinate
       edge.start)⁻¹ := by
   intro word member edge edgeMember
   rw [attached.words_eq] at member
@@ -186,7 +186,7 @@ theorem words_source (attached : CapAttachment prepared) : ∀ word ∈ attached
     (Cuts.Ambient curve).Contains (lifted.vertices.coordinate edge.start) ∧
     SameSide (Cuts.Ambient curve)
       (lifted.vertices.coordinate edge.finish) (lifted.vertices.coordinate edge.start) ∧
-    0 < AffineTriangle.coordinateTriangleArea 0 (lifted.vertices.coordinate edge.start) (lifted.vertices.coordinate
+    0 < coordinateTriangleArea 0 (lifted.vertices.coordinate edge.start) (lifted.vertices.coordinate
       edge.finish) := by
   intro word member edge edgeMember
   rw [attached.words_eq] at member
@@ -226,45 +226,57 @@ theorem fans_property {original target : Nat} (predicate : Gaussian → Gaussian
       · exact ih (fun index => apices index.succ) (fun index => apices_zero index.succ)
           (fun other member => oriented other (List.mem_cons_of_mem word member)) triangle member
 
-open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Caps.AllSurfacePreparation.CapAttachment in
+set_option genInjectivity false in
+/-- Pointwise vertex, apex, ambient boundary and orientation laws for the cached source coordinates. -/
+structure ReciprocalGeometrySourceLaws (attached : CapAttachment prepared)
+    (sourceCoordinates : Data.Vector Gaussian (lifted.vertices.count + attached.words.length)) : Prop where
+  /-- Each original embedded boundary vertex keeps exactly its source coordinate. -/
+  source_vertex_eq : ∀ index, sourceCoordinates (vertex index) = lifted.vertices.coordinate index
+  /-- Each distinct retained apex has original source coordinate zero. -/
+  source_apex_eq : ∀ index, sourceCoordinates (CapAttachment.apex index) = 0
+  /-- Each actual cap triangle retains its two source endpoints on the same ambient boundary side. -/
+  source_boundary : ∀ triangle ∈ attached.caps,
+    (Cuts.Ambient curve).Contains (sourceCoordinates triangle.second) ∧
+    (Cuts.Ambient curve).Contains (sourceCoordinates triangle.third) ∧
+    PreparedBoundarySegments.SameSide (Cuts.Ambient curve)
+      (sourceCoordinates triangle.second) (sourceCoordinates triangle.third)
+  /-- The actual cap triangle's source endpoints have the retained strict boundary orientation. -/
+  source_positive : ∀ triangle ∈ attached.caps,
+    0 < coordinateTriangleArea 0 (sourceCoordinates triangle.third) (sourceCoordinates triangle.second)
 
-open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Caps.AllSurfacePreparation.CapAttachment in
+set_option genInjectivity false in
+/-- Pointwise inversion, disk-containment and projected-area positivity laws for the inverse coordinates. -/
+structure ReciprocalGeometryInverseLaws (attached : CapAttachment prepared)
+    (sourceCoordinates coordinates :
+      Data.Vector Gaussian (lifted.vertices.count + attached.words.length)) : Prop where
+  /-- Every inverse-coordinate cache entry is exactly the inverse of its original source coordinate. -/
+  inverse_eq : ∀ index, coordinates index = (sourceCoordinates index)⁻¹
+  /-- Each original embedded boundary vertex has its exact inverse coordinate. -/
+  vertex_eq : ∀ index, coordinates (vertex index) = (lifted.vertices.coordinate index)⁻¹
+  /-- Each distinct retained cap apex has inverse coordinate zero. -/
+  apex_eq : ∀ index, coordinates (CapAttachment.apex index) = 0
+  /-- All three actual coordinates of every retained cap triangle lie in the reciprocal disk. -/
+  inside : ∀ triangle ∈ attached.caps,
+    Reciprocal.Bounds.InDisk curve.polynomial (coordinates triangle.first) ∧
+      Reciprocal.Bounds.InDisk curve.polynomial (coordinates triangle.second) ∧
+      Reciprocal.Bounds.InDisk curve.polynomial (coordinates triangle.third)
+  /-- Every retained projected cap triangle has strictly positive coordinate area. -/
+  positive : ∀ triangle ∈ attached.caps,
+    0 < coordinateTriangleArea (coordinates triangle.first) (coordinates triangle.second)
+      (coordinates triangle.third)
+
 set_option genInjectivity false in
 /-- Coordinates are evaluated once and kept with pointwise specifications and the orientation proof for every retained
 cap triangle. -/
 structure ReciprocalGeometry (attached : CapAttachment prepared) where
   /-- The cached original boundary coordinates with a separate zero coordinate at each retained apex index. -/
-    sourceCoordinates : Data.Vector Gaussian (lifted.vertices.count + attached.words.length)
-  /-- Each original embedded boundary vertex keeps exactly its source coordinate. -/ source_vertex_eq : ∀ index,
-    sourceCoordinates (vertex index) = lifted.vertices.coordinate index
-  /-- Each distinct retained apex has original source coordinate zero. -/ source_apex_eq : ∀ index, sourceCoordinates
-    (CapAttachment.apex index) = 0
-  /-- Each actual cap triangle retains its two source endpoints on the same ambient boundary side. -/ source_boundary :
-    ∀ triangle ∈ attached.caps,
-    (Cuts.Ambient curve).Contains (sourceCoordinates triangle.second) ∧
-    (Cuts.Ambient curve).Contains (sourceCoordinates triangle.third) ∧
-    PreparedBoundarySegments.SameSide (Cuts.Ambient curve)
-      (sourceCoordinates triangle.second) (sourceCoordinates triangle.third)
-  /-- The actual cap triangle's source endpoints have the retained strict boundary orientation. -/ source_positive : ∀
-    triangle ∈ attached.caps,
-    0 < AffineTriangle.coordinateTriangleArea 0 (sourceCoordinates triangle.third) (sourceCoordinates triangle.second)
-  /-- The cached inverse coordinates of the original retained source vector. -/ coordinates : Data.Vector
-    Gaussian (lifted.vertices.count + attached.words.length)
-  /-- Every inverse-coordinate cache entry is exactly the inverse of its original source coordinate. -/ inverse_eq : ∀
-    index, coordinates index = (sourceCoordinates index)⁻¹
-  /-- Each original embedded boundary vertex has its exact inverse coordinate. -/ vertex_eq : ∀ index, coordinates
-    (vertex index) = (lifted.vertices.coordinate index)⁻¹
-  /-- Each distinct retained cap apex has inverse coordinate zero. -/ apex_eq : ∀ index, coordinates (CapAttachment.apex
-    index) = 0
-  /-- All three actual coordinates of every retained cap triangle lie in the reciprocal disk. -/ inside : ∀ triangle ∈
-    attached.caps,
-    Reciprocal.Bounds.InDisk curve.polynomial (coordinates triangle.first) ∧
-      Reciprocal.Bounds.InDisk curve.polynomial (coordinates triangle.second) ∧
-      Reciprocal.Bounds.InDisk curve.polynomial (coordinates triangle.third)
-  /-- Every retained projected cap triangle has strictly positive coordinate area. -/ positive : ∀ triangle ∈
-    attached.caps,
-    0 < AffineTriangle.coordinateTriangleArea (coordinates triangle.first) (coordinates triangle.second) (coordinates
-      triangle.third)
+  sourceCoordinates : Data.Vector Gaussian (lifted.vertices.count + attached.words.length)
+  /-- The cached inverse coordinates of the original retained source vector. -/
+  coordinates : Data.Vector Gaussian (lifted.vertices.count + attached.words.length)
+  /-- Pointwise source-coordinate specification and ambient orientation laws. -/
+  sourceLaws : ReciprocalGeometrySourceLaws attached sourceCoordinates
+  /-- Pointwise inverse-coordinate specification, disk containment and projected orientation laws. -/
+  inverseLaws : ReciprocalGeometryInverseLaws attached sourceCoordinates coordinates
 
 constructive_injectivity ReciprocalGeometry
 
@@ -272,6 +284,62 @@ namespace ReciprocalGeometry
 
 variable {attached : CapAttachment
   prepared}
+
+/-- Each original embedded boundary vertex keeps exactly its source coordinate. -/
+theorem source_vertex_eq (geometry : ReciprocalGeometry attached) :
+    ∀ index, geometry.sourceCoordinates (vertex index) = lifted.vertices.coordinate index :=
+  geometry.sourceLaws.source_vertex_eq
+
+/-- Each distinct retained apex has original source coordinate zero. -/
+theorem source_apex_eq (geometry : ReciprocalGeometry attached) :
+    ∀ index, geometry.sourceCoordinates (CapAttachment.apex index) = 0 :=
+  geometry.sourceLaws.source_apex_eq
+
+/-- Each actual cap triangle retains its two source endpoints on the same ambient boundary side. -/
+theorem source_boundary (geometry : ReciprocalGeometry attached) :
+    ∀ triangle ∈ attached.caps,
+      (Cuts.Ambient curve).Contains (geometry.sourceCoordinates triangle.second) ∧
+      (Cuts.Ambient curve).Contains (geometry.sourceCoordinates triangle.third) ∧
+      PreparedBoundarySegments.SameSide (Cuts.Ambient curve)
+        (geometry.sourceCoordinates triangle.second) (geometry.sourceCoordinates triangle.third) :=
+  geometry.sourceLaws.source_boundary
+
+/-- The actual cap triangle's source endpoints have the retained strict boundary orientation. -/
+theorem source_positive (geometry : ReciprocalGeometry attached) :
+    ∀ triangle ∈ attached.caps,
+      0 < coordinateTriangleArea 0 (geometry.sourceCoordinates triangle.third)
+        (geometry.sourceCoordinates triangle.second) :=
+  geometry.sourceLaws.source_positive
+
+/-- Every inverse-coordinate cache entry is exactly the inverse of its original source coordinate. -/
+theorem inverse_eq (geometry : ReciprocalGeometry attached) :
+    ∀ index, geometry.coordinates index = (geometry.sourceCoordinates index)⁻¹ :=
+  geometry.inverseLaws.inverse_eq
+
+/-- Each original embedded boundary vertex has its exact inverse coordinate. -/
+theorem vertex_eq (geometry : ReciprocalGeometry attached) :
+    ∀ index, geometry.coordinates (vertex index) = (lifted.vertices.coordinate index)⁻¹ :=
+  geometry.inverseLaws.vertex_eq
+
+/-- Each distinct retained cap apex has inverse coordinate zero. -/
+theorem apex_eq (geometry : ReciprocalGeometry attached) :
+    ∀ index, geometry.coordinates (CapAttachment.apex index) = 0 :=
+  geometry.inverseLaws.apex_eq
+
+/-- All three actual coordinates of every retained cap triangle lie in the reciprocal disk. -/
+theorem inside (geometry : ReciprocalGeometry attached) :
+    ∀ triangle ∈ attached.caps,
+      Reciprocal.Bounds.InDisk curve.polynomial (geometry.coordinates triangle.first) ∧
+        Reciprocal.Bounds.InDisk curve.polynomial (geometry.coordinates triangle.second) ∧
+        Reciprocal.Bounds.InDisk curve.polynomial (geometry.coordinates triangle.third) :=
+  geometry.inverseLaws.inside
+
+/-- Every retained projected cap triangle has strictly positive coordinate area. -/
+theorem positive (geometry : ReciprocalGeometry attached) :
+    ∀ triangle ∈ attached.caps,
+      0 < coordinateTriangleArea (geometry.coordinates triangle.first)
+        (geometry.coordinates triangle.second) (geometry.coordinates triangle.third) :=
+  geometry.inverseLaws.positive
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry
   CapAttachment in
@@ -299,14 +367,14 @@ triangle's orientation. -/
         (Cuts.Ambient curve).Contains (sourceCoordinates triangle.third) ∧
         PreparedBoundarySegments.SameSide (Cuts.Ambient curve)
           (sourceCoordinates triangle.second) (sourceCoordinates triangle.third)) ∧
-      0 < AffineTriangle.coordinateTriangleArea 0 (sourceCoordinates triangle.third) (sourceCoordinates triangle.second)
+      0 < coordinateTriangleArea 0 (sourceCoordinates triangle.third) (sourceCoordinates triangle.second)
         := by
     rw [attached.caps_eq]
     apply CapAttachment.fans_property (fun
       _ second third =>
       ((Cuts.Ambient curve).Contains second ∧ (Cuts.Ambient curve).Contains third ∧
         PreparedBoundarySegments.SameSide (Cuts.Ambient curve) second third) ∧
-      0 < AffineTriangle.coordinateTriangleArea 0 third second) sourceCoordinates vertex attached.words
+      0 < coordinateTriangleArea 0 third second) sourceCoordinates vertex attached.words
         CapAttachment.apex sourceApexEq
     intro word member edge edgeMember
     rw [sourceVertexEq, sourceVertexEq]
@@ -320,8 +388,10 @@ triangle's orientation. -/
     rw [inverseEq, sourceVertexEq]
   have apexEq (index : Fin attached.words.length) : coordinates (CapAttachment.apex index) = 0 := by
     rw [inverseEq, sourceApexEq, Data.Gaussian.Field.inv_eq, Data.Gaussian.Field.inv_zero]
-  refine ⟨sourceCoordinates, sourceVertexEq, sourceApexEq, (fun triangle member => (sourceValid triangle member).1),
-    (fun triangle member => (sourceValid triangle member).2), coordinates, inverseEq, vertexEq, apexEq, ?_, ?_⟩
+  refine ⟨sourceCoordinates, coordinates,
+    ⟨sourceVertexEq, sourceApexEq, (fun triangle member => (sourceValid triangle member).1),
+      (fun triangle member => (sourceValid triangle member).2)⟩,
+    ⟨inverseEq, vertexEq, apexEq, ?_, ?_⟩⟩
   · rw [attached.caps_eq]
     apply CapAttachment.fans_property (fun
       first second third => Reciprocal.Bounds.InDisk curve.polynomial first ∧
@@ -336,7 +406,7 @@ triangle's orientation. -/
     decide
   · rw [attached.caps_eq]
     apply CapAttachment.fans_property (fun
-      first second third => 0 < AffineTriangle.coordinateTriangleArea first second third)
+      first second third => 0 < coordinateTriangleArea first second third)
       coordinates vertex attached.words CapAttachment.apex apexEq
     intro word member edge edgeMember
     rw [vertexEq, vertexEq]
@@ -349,7 +419,7 @@ reversed boundary orientation. -/
   attached)
     (triangle : OrientedTriangle (lifted.vertices.count + attached.words.length))
     (radial transverse : Fraction.Rational) : Gaussian :=
-  ReciprocalRadialGeometry.point (geometry.sourceCoordinates triangle.second)
+  ReciprocalRadial.point (geometry.sourceCoordinates triangle.second)
     (geometry.sourceCoordinates triangle.third) ⟨radial, transverse⟩
 
 /-- At radial parameter one, the retained cap point is exactly the inverse of the original affine source edge. -/
@@ -358,9 +428,9 @@ theorem point_outer (geometry :
   attached)
     (triangle : OrientedTriangle (lifted.vertices.count + attached.words.length)) (transverse :
       Fraction.Rational) :
-    geometry.point triangle 1 transverse = (ReciprocalRadialGeometry.source
+    geometry.point triangle 1 transverse = (ReciprocalRadial.source
       (geometry.sourceCoordinates triangle.second) (geometry.sourceCoordinates triangle.third) transverse)⁻¹ :=
-  ReciprocalRadialGeometry.outer _ _ _
+  ReciprocalRadial.outer _ _ _
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry in
 /-- Every unit radial and transverse parameter remains in the reciprocal disk of the original retained cap triangle. -/

@@ -26,26 +26,35 @@ variable {family : Basic.DenseBivariate Canonical} {origin direction nextOrigin 
   {meeting : Affine.line origin direction interval.upper = Affine.line nextOrigin nextDirection nextInterval.lower}
   (leg : Leg fibre owners meeting next)
 
+set_option genInjectivity false in
 /-- The original two chart directions, indexed event table and all exact hinge normalization outcomes. -/
-public abbrev NormalizedChange :=
-  (initial : Rational) × (final : Rational) ×
-    (orders : PLift (Orders leg.hinge.commonBox initial final)) ×
-    (events : {kept : Events leg.hinge.commonBox initial final // kept = DirectionChange.prepare orders.down}) ×
-      RootHinge.Normalization leg.hinge orders.down events.val
+public structure NormalizedChange where
+  /-- The incoming chart direction slope at the root hinge. -/
+  initial : Rational
+  /-- The outgoing chart direction slope at the root hinge. -/
+  final : Rational
+  /-- The exact paid endpoint ordering witness on the common hinge box. -/
+  orders : Orders leg.hinge.commonBox initial final
+  /-- The retained signed direction-change event table prepared from those endpoint orders. -/
+  events : Events leg.hinge.commonBox initial final
+  /-- The retained event table is literally `DirectionChange.prepare orders`. -/
+  events_eq : events = DirectionChange.prepare orders
+  /-- The complete hinge normalization outcome for the two chart directions and event table. -/
+  normalization : RootHinge.Normalization leg.hinge orders events
 
 /-- Use the two exact paid endpoint orders to classify and normalize the original junction once. -/
 public def normalizeOrders (initial final : Rational) (orders : Orders leg.hinge.commonBox initial final) :
     leg.NormalizedChange :=
   let events := DirectionChange.prepare orders
-  ⟨initial, final, ⟨orders⟩, ⟨events, rfl⟩, leg.hinge.normalize orders events⟩
+  ⟨initial, final, orders, events, rfl, leg.hinge.normalize orders events⟩
 
 /-- The original phase bank and its retained multiclass seam comparisons. -/
 public abbrev SeamedChange :=
-  (original : leg.NormalizedChange) × RefinedNormalization original.2.2.2.2
+  (original : leg.NormalizedChange) × RefinedNormalization original.normalization
 
 /-- Attach the seam comparisons to the same original normalized charts. -/
 public def withSeams (original : leg.NormalizedChange) : leg.SeamedChange :=
-  ⟨original, original.2.2.2.2.refineSeams⟩
+  ⟨original, original.normalization.refineSeams⟩
 
 /-- Compare the exact prior terminal chart with this leg's actual first retained chart. -/
 public def junction (incoming : OwnerChart owners) : leg.SeamedChange :=
@@ -92,7 +101,7 @@ private theorem option_readback {Alpha Beta Gamma : Type _} (value : Option Alph
 
 /-- Projecting the normalized junction recovers the original two chart slopes and exact signed event table. -/
 public theorem normalizeChange_events :
-    (first.normalizeChange charts leg).map (fun found => ⟨found.1, found.2.1, found.2.2.2.1.val⟩) =
+    (first.normalizeChange charts leg).map (fun found => ⟨found.initial, found.final, found.events⟩) =
       first.changeTo charts leg := by
   have original := changeTo_eq (meeting := meeting) first charts leg
   apply Eq.trans _ original.symm

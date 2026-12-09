@@ -254,7 +254,7 @@ private theorem right_comparison_original (index : RightIndex) :
 /-- Each whole right-boundary occurrence retains the original varying Trace phase and actual physical tangent. -/
 private theorem right_physical (index : RightIndex) (time : Rational)
     (lower : 0 ≤ time) (beforeOne : time ≤ 1) :
-    (Traces.retained.get 1).outputPrepared.position 1 (rightTime index time) *
+    (Traces.retained.get 1).output.outputPrepared.position 1 (rightTime index time) *
         Path.value (Grid.boundaryPath prepared 1 (rightCode index)) (1 : Rational) time =
       Pair.scale
         (Coframe.retained.1.eval (Point.environment ((sourcePoints (rightTime index time)).get 1)) ^ 2 *
@@ -262,7 +262,7 @@ private theorem right_physical (index : RightIndex) (time : Rational)
         ((Jacobian.Boundary.PhysicalSources.Side.prepared 1).position 1 (rightTime index time)) := by
   have inside := rightTime_inside index time lower beforeOne
   exact (congrArg (fun value : Pair Rational 1 =>
-    (Traces.retained.get 1).outputPrepared.position 1 (rightTime index time) * value)
+    (Traces.retained.get 1).output.outputPrepared.position 1 (rightTime index time) * value)
     (right_value index time)).trans (physical_boundary (rightTime index time) inside.1 inside.2)
 
 /-- The original frame-product correction retains its strictly positive radial factor on each occurrence. -/

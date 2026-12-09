@@ -96,11 +96,28 @@ theorem sourceFactorValue_nonnegative {factor multiplier powerWeight parentGain 
 variable {K : Type*} [CommRing K] {dimension : Nat} {generator : SquareMatrix K dimension}
 
 set_option genInjectivity false in
+/-- Defining specification equalities linking cached cyclic reading scalars to the original caches. -/
+structure ParametersLaws (cyclic : Cyclic generator) (parent : Weight K) (parentGain radius : Rational)
+    (weights : Cyclic.Weights cyclic parent) (powers : Power.Radius dimension radius)
+    (factor multiplier gain parentFactor sourceFactor : Rational) : Prop where
+  /-- The factor uses the original cyclic dimension. -/
+  factor_eq : factor = 2 ^ dimension
+  /-- The multiplier has the original lifted-weight specification. -/
+  multiplier_eq : multiplier = (Element.weight cyclic parent).multiplier
+  /-- The gain consumes the original stored radius total. -/
+  gain_eq : gain = gainValue factor parentGain powers.powerTotal
+  /-- The parent coefficient consumes the same original cached data. -/
+  parentFactor_eq : parentFactor = parentFactorValue factor multiplier weights.powerTotal parentGain
+    powers.powerTotal weights.generatorWeight powers.growthTotal
+  /-- The source coefficient consumes the same original cached data. -/
+  sourceFactor_eq : sourceFactor = sourceFactorValue factor multiplier weights.powerTotal parentGain powers.growthTotal
+
+set_option genInjectivity false in
 /-- Cached original matrix and radius data with the fixed gain and linear error coefficients they determine.
 
 The parent weight, fixed parent gain and fixed squared radius remain indices.
 The original cached tables and every computed scalar are retained together
-with their defining equalities; no candidate or observed residual is an input.
+with their defining equalities in `laws`; no candidate or observed residual is an input.
 -/
 structure Parameters (cyclic : Cyclic generator) (parent : Weight K) (parentGain radius : Rational) where
   /-- The fixed parent gain is nonnegative. -/
@@ -111,25 +128,17 @@ structure Parameters (cyclic : Cyclic generator) (parent : Weight K) (parentGain
   powers : Power.Radius dimension radius
   /-- The once-computed squared finite-sum factor. -/
   factor : Rational
-  /-- The factor uses the original cyclic dimension. -/
-  factor_eq : factor = 2 ^ dimension
   /-- The once-computed multiplier of the same original lifted weight. -/
   multiplier : Rational
-  /-- The multiplier has the original lifted-weight specification. -/
-  multiplier_eq : multiplier = (Element.weight cyclic parent).multiplier
   /-- The retained gain for this original cyclic reading. -/
   gain : Rational
-  /-- The gain consumes the original stored radius total. -/
-  gain_eq : gain = gainValue factor parentGain powers.powerTotal
   /-- The retained coefficient multiplying the eventual parent error. -/
   parentFactor : Rational
-  /-- The parent coefficient consumes the same original cached data. -/
-  parentFactor_eq : parentFactor = parentFactorValue factor multiplier weights.powerTotal parentGain
-    powers.powerTotal weights.generatorWeight powers.growthTotal
   /-- The retained coefficient multiplying the eventual generator-column residual. -/
   sourceFactor : Rational
-  /-- The source coefficient consumes the same original cached data. -/
-  sourceFactor_eq : sourceFactor = sourceFactorValue factor multiplier weights.powerTotal parentGain powers.growthTotal
+  /-- Defining equalities for the retained reading constants. -/
+  laws : ParametersLaws cyclic parent parentGain radius weights powers
+    factor multiplier gain parentFactor sourceFactor
 
 constructive_injectivity Parameters
 
@@ -147,33 +156,34 @@ namespace Parameters
     weights
     powers
     factor
-    factor_eq := rfl
     multiplier
-    multiplier_eq := rfl
     gain := gainValue factor parentGain powers.powerTotal
-    gain_eq := rfl
     parentFactor := parentFactorValue factor multiplier weights.powerTotal parentGain
       powers.powerTotal weights.generatorWeight powers.growthTotal
-    parentFactor_eq := rfl
     sourceFactor := sourceFactorValue factor multiplier weights.powerTotal parentGain powers.growthTotal
-    sourceFactor_eq := rfl }
+    laws :=
+      { factor_eq := rfl
+        multiplier_eq := rfl
+        gain_eq := rfl
+        parentFactor_eq := rfl
+        sourceFactor_eq := rfl } }
 
 variable {cyclic : Cyclic generator} {parent : Weight K} {parentGain radius : Rational}
 
 /-- The stored finite-sum factor is nonnegative. -/
 theorem factor_nonnegative (parameters : Parameters cyclic parent parentGain radius) : 0 ≤ parameters.factor := by
-  rewrite [parameters.factor_eq]
+  rewrite [parameters.laws.factor_eq]
   exact Order.Arithmetic.pow_nonneg_direct (by decide : (0 : Rational) ≤ 2) dimension
 
 /-- The stored original lifted-weight multiplier is nonnegative. -/
 theorem multiplier_nonnegative (parameters : Parameters cyclic parent parentGain radius) :
     0 ≤ parameters.multiplier := by
-  rewrite [parameters.multiplier_eq]
+  rewrite [parameters.laws.multiplier_eq]
   exact (Element.weight cyclic parent).multiplier_nonnegative
 
 /-- The stored original gain is nonnegative. -/
 theorem gain_nonnegative (parameters : Parameters cyclic parent parentGain radius) : 0 ≤ parameters.gain := by
-  rewrite [parameters.gain_eq]
+  rewrite [parameters.laws.gain_eq]
   exact Order.Arithmetic.mul_nonneg_direct
     (Order.Arithmetic.mul_nonneg_direct parameters.factor_nonnegative parameters.parentGainNonnegative)
     parameters.powers.powerTotal_nonnegative
@@ -181,7 +191,7 @@ theorem gain_nonnegative (parameters : Parameters cyclic parent parentGain radiu
 /-- The stored parent-error coefficient is nonnegative. -/
 theorem parentFactor_nonnegative (parameters : Parameters cyclic parent parentGain radius) :
     0 ≤ parameters.parentFactor := by
-  rewrite [parameters.parentFactor_eq]
+  rewrite [parameters.laws.parentFactor_eq]
   exact parentFactorValue_nonnegative parameters.factor_nonnegative parameters.multiplier_nonnegative
     parameters.weights.powerTotal_nonnegative parameters.parentGainNonnegative
     parameters.powers.powerTotal_nonnegative parameters.weights.generatorWeight_nonnegative
@@ -190,7 +200,7 @@ theorem parentFactor_nonnegative (parameters : Parameters cyclic parent parentGa
 /-- The stored source-residual coefficient is nonnegative. -/
 theorem sourceFactor_nonnegative (parameters : Parameters cyclic parent parentGain radius) :
     0 ≤ parameters.sourceFactor := by
-  rewrite [parameters.sourceFactor_eq]
+  rewrite [parameters.laws.sourceFactor_eq]
   exact sourceFactorValue_nonnegative parameters.factor_nonnegative parameters.multiplier_nonnegative
     parameters.weights.powerTotal_nonnegative parameters.parentGainNonnegative parameters.powers.growthTotal_nonnegative
 

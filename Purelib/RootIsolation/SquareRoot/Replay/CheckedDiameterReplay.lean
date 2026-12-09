@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Polynomial.Dense.Gaussian.Derivative.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Newton.Basic
-import Purelib.Approximation.Gaussian.Grid.Box
+import Purelib.Geometry.Rational.Box.Grid
 import Purelib.Approximation.Rational.SquareRoot.Radius.Dyadic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Refinement
@@ -85,7 +85,7 @@ def warmup (polynomial : GaussianPolynomial) (box :
       if Gaussian.Basic.value (Dense.Gaussian.Derivative.Evaluation.derivativeEval polynomial center) = 0 then
         center
       else CheckedDiameterReplay.warmup polynomial box epsilon steps
-        (Grid.Box.roundedCenter box epsilon 0
+        (Box.Grid.roundedCenter box epsilon 0
           (Gaussian.Basic.value (Dense.Gaussian.Newton.Basic.newtonCenter polynomial center)))
 
 -- Replay the exact exposed copy while retaining the original private helper.
@@ -215,44 +215,85 @@ end
 
 open Purelib.RootIsolation.SquareRoot.Replay.CheckedDiameterReplay in
 set_option genInjectivity false in
+/-- Candidate, width, clearance-floor and required-ambient laws for `Window`. -/
+structure WindowLaws (accepted : Refinement owner.track.initial.raw (epsilon diameter))
+    (value : Owner (polynomial.eval (segment.pointAt parameter)))
+    (width requiredFloor actualFloor : Coordinate)
+    (requiredAmbient : CheckedSquareRootPreparation.Box) : Prop where
+  /-- The cached candidate equals the original candidate construction. -/
+  value_eq : value = CheckedDiameterReplay.candidate segment parameter owner diameter accepted
+  /-- The cached width is exactly the candidate box's squared diagonal. -/
+  width_eq : width = value.track.initial.box.diagonalSq
+  /-- The retained required floor equals the original prediction. -/
+  requiredFloor_eq : requiredFloor = UniformSquareRootPreparation.predictedClearance segment diameter
+  /-- The retained actual floor equals the candidate's clearance. -/
+  actualFloor_eq : actualFloor = value.track.initial.clearance.bound
+  /-- The retained ambient box equals the original root-ambient computation. -/
+  requiredAmbient_eq : requiredAmbient = UniformSquareRootPreparation.rootAmbient segment
+
+open Purelib.RootIsolation.SquareRoot.Replay.CheckedDiameterReplay in
+set_option genInjectivity false in
 /-- Cache the proposed owner and the operands of all final preparation
 checks, so rejection reports do not repeat their calculation. -/
 structure Window (accepted : Refinement owner.track.initial.raw (epsilon diameter)) where
-  /-- The actual strengthened candidate built from the retained accepted refinement. -/ value :
-    Owner (polynomial.eval (segment.pointAt parameter))
-  /-- The cached candidate equals the original candidate construction. -/ value_eq : value =
-    CheckedDiameterReplay.candidate segment parameter owner diameter accepted
-  /-- The retained squared diagonal of the candidate box. -/ width :
-    Coordinate
-  /-- The cached width is exactly the candidate box's squared diagonal. -/ width_eq : width =
-    value.track.initial.box.diagonalSq
-  /-- The original predicted-clearance target for this diameter request. -/ requiredFloor :
-    Coordinate
-  /-- The retained required floor equals the original prediction. -/ requiredFloor_eq : requiredFloor =
-    UniformSquareRootPreparation.predictedClearance segment diameter
-  /-- The retained candidate's actual boundary-clearance bound. -/ actualFloor :
-    Coordinate
-  /-- The retained actual floor equals the candidate's clearance. -/ actualFloor_eq : actualFloor =
-    value.track.initial.clearance.bound
-  /-- The retained ambient box required by the preparation. -/ requiredAmbient :
-    CheckedSquareRootPreparation.Box
-  /-- The retained ambient box equals the original root-ambient computation. -/ requiredAmbient_eq : requiredAmbient =
-    UniformSquareRootPreparation.rootAmbient segment
+  /-- The actual strengthened candidate built from the retained accepted refinement. -/
+  value : Owner (polynomial.eval (segment.pointAt parameter))
+  /-- The retained squared diagonal of the candidate box. -/
+  width : Coordinate
+  /-- The original predicted-clearance target for this diameter request. -/
+  requiredFloor : Coordinate
+  /-- The retained candidate's actual boundary-clearance bound. -/
+  actualFloor : Coordinate
+  /-- The retained ambient box required by the preparation. -/
+  requiredAmbient : CheckedSquareRootPreparation.Box
+  /-- Candidate, width, clearance-floor and required-ambient laws. -/
+  laws : WindowLaws segment parameter owner diameter accepted value width requiredFloor actualFloor requiredAmbient
 
 constructive_injectivity Window
 
 section
 open Purelib.RootIsolation.SquareRoot.Replay.CheckedDiameterReplay
+
+/-- The cached candidate equals the original candidate construction. -/
+theorem Window.value_eq {accepted : Refinement owner.track.initial.raw (epsilon diameter)}
+    (window : Window segment parameter owner diameter accepted) :
+    window.value = CheckedDiameterReplay.candidate segment parameter owner diameter accepted :=
+  window.laws.value_eq
+
+/-- The cached width is exactly the candidate box's squared diagonal. -/
+theorem Window.width_eq {accepted : Refinement owner.track.initial.raw (epsilon diameter)}
+    (window : Window segment parameter owner diameter accepted) :
+    window.width = window.value.track.initial.box.diagonalSq :=
+  window.laws.width_eq
+
+/-- The retained required floor equals the original prediction. -/
+theorem Window.requiredFloor_eq {accepted : Refinement owner.track.initial.raw (epsilon diameter)}
+    (window : Window segment parameter owner diameter accepted) :
+    window.requiredFloor = UniformSquareRootPreparation.predictedClearance segment diameter :=
+  window.laws.requiredFloor_eq
+
+/-- The retained actual floor equals the candidate's clearance. -/
+theorem Window.actualFloor_eq {accepted : Refinement owner.track.initial.raw (epsilon diameter)}
+    (window : Window segment parameter owner diameter accepted) :
+    window.actualFloor = window.value.track.initial.clearance.bound :=
+  window.laws.actualFloor_eq
+
+/-- The retained ambient box equals the original root-ambient computation. -/
+theorem Window.requiredAmbient_eq {accepted : Refinement owner.track.initial.raw (epsilon diameter)}
+    (window : Window segment parameter owner diameter accepted) :
+    window.requiredAmbient = UniformSquareRootPreparation.rootAmbient segment :=
+  window.laws.requiredAmbient_eq
+
 /-- Cache the exact candidate and all three final preparation comparisons.
 
 Retain equalities for the measured width, required and actual clearance floors, and required ambient box. -/
 def Window.capture (accepted : Refinement owner.track.initial.raw (epsilon diameter)) :
     Window segment parameter owner diameter accepted :=
   let value := CheckedDiameterReplay.candidate segment parameter owner diameter accepted
-  ⟨value, rfl, value.track.initial.box.diagonalSq, rfl,
-    UniformSquareRootPreparation.predictedClearance segment diameter, rfl,
-    value.track.initial.clearance.bound, rfl, UniformSquareRootPreparation.rootAmbient segment,
-      rfl⟩
+  ⟨value, value.track.initial.box.diagonalSq,
+    UniformSquareRootPreparation.predictedClearance segment diameter,
+    value.track.initial.clearance.bound, UniformSquareRootPreparation.rootAmbient segment,
+    ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
 
 /-- The first failed final comparison for a retained candidate window.
 

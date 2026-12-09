@@ -3,7 +3,7 @@ module
 import Purelib.System.FilePath
 
 meta import Purelib.Elab.ConstructiveInjectivity
-meta import Purelib.Elab.Deriving.Json
+meta import Purelib.Data.Json.Deriving
 import Purelib.Data.Json.Codec
 import Purelib.Data.String.Basic
 import Purelib.Data.String.Parsing

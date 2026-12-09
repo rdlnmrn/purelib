@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar
-public import Purelib.Integration.Partition.Interval
+public import Purelib.Data.Rat.Interval.Partition
 import Purelib.Data.Fin.Cases
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -9,6 +9,7 @@ public import Purelib.Geometry.Triangles.BarycentricSquare
 public import Purelib.Integration.Energy.AffineTriangle
 public import Purelib.Geometry.Triangles.ClippedTriangle
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Positive triangle coordinates retaining the original signed sides -/
 
@@ -23,7 +24,7 @@ open Affine (affineCombination)
 open Purelib.Geometry.Triangles.BarycentricSquare (reverseVertex)
 open Purelib.Geometry.Triangles.ClippedTriangle (toCanonical)
 open Purelib.Integration.Partition renaming Interval → ClockCell
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Surface.Triangulation.Corner (nextPosition)
 
 /-- The signed double area in the original three vertex occurrences. -/

@@ -52,7 +52,6 @@ import Purelib.Riemann.Readings.PreparedBoundaryClosure
 import Purelib.Riemann.Readings.PreparedBoundaryGluing
 import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Riemann.Topology.PreparedCycleModels
 import Purelib.Riemann.Topology.PreparedRootSafeCycleStates
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices

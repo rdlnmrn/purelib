@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Data.Rat.Fraction.Order.Field
+import Purelib.Data.Rat.Fraction.Order.Field
 public import Purelib.Approximation.Rational.Uniform.Modulus
 public import Purelib.Integration.Cell.Source.Continuous.Producer
 import Purelib.Integration.Cell.Source.Continuous.Comparison

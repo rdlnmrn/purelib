@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Rational.Polygon.Vertical.Period.SourceBoundary
-public import Purelib.Integration.Partition.Interval.Chain.Map
+import Purelib.Integration.Partition.Interval.Chain.Map
 -- The original edge segment builder is reduced to its exact cached axis.
 import Purelib.Geometry.Rational.Polygon.Vertical.Exterior
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions

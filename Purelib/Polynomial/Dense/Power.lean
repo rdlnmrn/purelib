@@ -4,6 +4,7 @@ public import Purelib.Polynomial.Dense.Derivative
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
+import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -34,6 +35,36 @@ uses the preceding polynomial as the accumulator and the original right factor.
 @[expose] def power (polynomial : DensePolynomial K) : Nat → DensePolynomial K
   | 0 => constant 1
   | index + 1 => power polynomial index * polynomial
+
+/-- A nonzero constant polynomial is nonzero over any explicit field. -/
+theorem isZero_constant_of_ne {a : K} (ha : a ≠ 0) : (constant a).isZero = false := by
+  unfold isZero
+  rw [normalize_constant_of_ne ha]
+  rfl
+
+/-- A nonzero constant polynomial has natural degree zero. -/
+theorem natDegree_constant_of_ne {a : K} (ha : a ≠ 0) : (constant a).natDegree = 0 := by
+  unfold natDegree degreeCount
+  rw [normalize_constant_of_ne ha]
+  rfl
+
+/-- Any finite power of a nonzero dense polynomial remains nonzero. -/
+theorem isZero_power_eq_false {polynomial : DensePolynomial K} (nonzero : polynomial.isZero = false) :
+    ∀ index, (power polynomial index).isZero = false
+  | 0 => isZero_constant_of_ne (fun h =>
+      leadingCoeff_ne_zero nonzero (by rw [← mul_one polynomial.leadingCoeff, h, mul_zero]))
+  | index + 1 => isZero_mul_eq_false (isZero_power_eq_false nonzero index) nonzero
+
+/-- A finite power of a nonzero dense polynomial scales its natural degree by the exponent. -/
+theorem natDegree_power {polynomial : DensePolynomial K} (nonzero : polynomial.isZero = false) :
+    ∀ index, (power polynomial index).natDegree = index * polynomial.natDegree
+  | 0 => by
+      rw [Nat.zero_mul]
+      exact natDegree_constant_of_ne (fun h =>
+        leadingCoeff_ne_zero nonzero (by rw [← mul_one polynomial.leadingCoeff, h, mul_zero]))
+  | index + 1 => by
+      change (power polynomial index * polynomial).natDegree = _
+      rw [natDegree_mul (isZero_power_eq_false nonzero index) nonzero, natDegree_power nonzero index, Nat.succ_mul]
 
 /-- Read back the finite polynomial multiplication chain as a scalar power. -/
 theorem eval_power (polynomial : DensePolynomial K) (index : Nat) (point : K) :

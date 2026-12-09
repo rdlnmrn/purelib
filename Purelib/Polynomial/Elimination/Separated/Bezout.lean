@@ -6,7 +6,7 @@ import Purelib.Data.Fin
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Gaussian.WeightedSum
-public import Purelib.LinearAlgebra.Matrix.Multiplication
+import Purelib.LinearAlgebra.Matrix.Multiplication
 import Purelib.LinearAlgebra.PolynomialMatrix.Evaluation
 import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Compute
 import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Evaluation

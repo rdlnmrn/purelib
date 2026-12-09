@@ -18,7 +18,7 @@ import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Riemann.RootContinuation.NewtonBandWindowCircuits
 import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
-public import Purelib.Topology.Surface.Boundary.PolarizedWordArea
+public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.Faces
@@ -26,7 +26,7 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.LiftedBoundary
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CanonicalEdgeValues
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearIdentity
+public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearIdentity
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Topology.Mesh.RetracingWords
@@ -88,7 +88,7 @@ open Purelib.Riemann.RootContinuation
 open Purelib.RootIsolation.SquareRoot.Grid.EdgeBank
 open Purelib.Topology.Mesh
 open Purelib.Topology.Polygon
-open Purelib.Topology.Surface.Boundary.PolarizedWordArea
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Rat.Fraction (Rational)
@@ -97,7 +97,8 @@ open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearIdentity.BilinearPolarization (extract mix
   extract_congr mix_reverse)
-open Purelib.Topology.Surface.Boundary.PolarizedWordArea.BilinearPolarization (extract_wordArea_mix)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea.BilinearPolarization
+  (extract_wordArea_mix)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CanonicalEdgeValues (edgeValuation edgeValuation_reverse)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
 open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)

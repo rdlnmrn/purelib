@@ -109,7 +109,6 @@ open _root_.Purelib.Topology.Mesh.CoordinateTriangulation (triangleVertices Coor
   lookupVertex)
 open Purelib.Riemann.Normalization.RectangularInverseModels (Geometry)
 open Purelib.Riemann.Integration.RectangularOwnedTriangulation (ModelTriangle OwnedTriangulation)
-open Purelib.Riemann.Branches
 open Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions (sumCells)
 open Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation (boxTriangles sumTriangleAreas)
 

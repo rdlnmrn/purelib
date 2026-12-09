@@ -18,7 +18,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Integration.CCL.Program
-import Purelib.Integration.Partition.Interval
+import Purelib.Data.Rat.Interval.Partition
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 

@@ -15,7 +15,7 @@ import Purelib.Topology.Surface.Cut.IntegralPairing
 import Purelib.Topology.Surface.Sewing.ChordCycleBank
 import Purelib.Topology.Surface.Sewing.CutCycleChains
 public import Purelib.Topology.Surface.Sewing.NormalFormCycles
-public import Purelib.Approximation.Budget.WeightedRowBudgets
+public import Purelib.Riemann.Readings.WeightedRowBudgets
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Vector.Dependent
 import Purelib.Data.Rat.Fraction
@@ -31,9 +31,9 @@ import Purelib.Tactic.Ring
 
 open Purelib
 
-open Purelib.Approximation.Budget
+open Purelib.Riemann.Readings
 
-open Purelib.Approximation.Budget.WeightedRowBudgets
+open Purelib.Riemann.Readings.WeightedRowBudgets
 
 open Purelib.Data
 
@@ -80,7 +80,7 @@ namespace Purelib.Topology.Surface.Boundary.NormalFormErrorBounds
 
 open Purelib.Topology.Polygon.Stokes (OrientedEdge PrimitivePoint)
 
-open Purelib.Approximation.Budget.WeightedRowBudgets (CoefficientRows)
+open Purelib.Riemann.Readings.WeightedRowBudgets (CoefficientRows)
 open Purelib.Topology.Surface.Cut.BoundaryWord (CutBoundaryWord)
 open _root_.Purelib.Topology.Surface.Cut.IntegralPairing renaming CutBoundaryWord -> IntegralPairing
 open _root_.Purelib.Topology.Surface.Sewing (ChordCycleBank)

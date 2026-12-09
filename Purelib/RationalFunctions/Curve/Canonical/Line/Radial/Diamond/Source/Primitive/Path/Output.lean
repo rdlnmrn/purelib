@@ -1251,7 +1251,7 @@ def word_output_equivalent_ofObservations (canonical : Source parameter)
     (initialCompared : NamedEquivalent initial.fold.1.name (PeriodMatrix.geometricNamed initial.fold.2).name)
     (terminalCompared : NamedEquivalent terminal.fold.1.name (PeriodMatrix.geometricNamed terminal.fold.2).name)
     (periodCompared : NamedEquivalent periodView.1.name (PeriodMatrix.geometricNamed periodView.2).name) :
-    Endpoint.Reading fold.1 initial.fold.1 terminal.fold.1 periodView.1 (wordCrossings comparisons word) :=
+    Endpoint.Reading fold.value initial.fold.1 terminal.fold.1 periodView.1 (wordCrossings comparisons word) :=
   word_output_equivalent_ofPrefixComparisons canonical periodProgram periodProgramOriginal
     point starts finishes curves curvesOriginal whole comparisons partitions
     (CellPrograms.Tables.matrices banks tables) (CellPrograms.Tables.restrictions banks tables)
@@ -1264,17 +1264,17 @@ def word_output_equivalent_ofObservations (canonical : Source parameter)
         values cell) (programsOriginal entry)
       rewrite [programme]
       exact CellPrograms.Tables.programs_admitted banks tables entry cell)
-    path occurrences occurrencesOriginal fold.2.1
+    path occurrences occurrencesOriginal fold.geometric
     (RefinementProgram.observedFold_geometric (fun occurrence => (programs.get occurrence.1) occurrence.2)
       observations occurrences fold)
     firstPhase lastPhase initial.initial terminal.initial firstNonzero lastNonzero firstOriginal lastOriginal
     initial.raw terminal.raw periodView initial.fold terminal.fold
     initial.raw_geometric terminal.raw_geometric periodGeometricOriginal initial.fold_eq terminal.fold_eq
-    fold.1
+    fold.value
     (RefinementProgram.observedFold_output (fun occurrence => (programs.get occurrence.1) occurrence.2)
       observations occurrences fold)
     initial.raw_output terminal.raw_output periodOutputOriginal
-    fold.2.2.val initialCompared terminalCompared periodCompared
+    fold.relation initialCompared terminalCompared periodCompared
 
 /-- The complete paid adopter delegates with exactly the supplied fold relation and endpoint controllers. -/
 theorem word_output_equivalent_ofObservations_original (canonical : Source parameter)
@@ -1330,17 +1330,17 @@ theorem word_output_equivalent_ofObservations_original (canonical : Source param
         values cell) (programsOriginal entry)
       rewrite [programme]
       exact CellPrograms.Tables.programs_admitted banks tables entry cell)
-    path occurrences occurrencesOriginal fold.2.1
+    path occurrences occurrencesOriginal fold.geometric
     (RefinementProgram.observedFold_geometric (fun occurrence => (programs.get occurrence.1) occurrence.2)
       observations occurrences fold)
     firstPhase lastPhase initial.initial terminal.initial firstNonzero lastNonzero firstOriginal lastOriginal
     initial.raw terminal.raw periodView initial.fold terminal.fold
     initial.raw_geometric terminal.raw_geometric periodGeometricOriginal initial.fold_eq terminal.fold_eq
-    fold.1
+    fold.value
     (RefinementProgram.observedFold_output (fun occurrence => (programs.get occurrence.1) occurrence.2)
       observations occurrences fold)
     initial.raw_output terminal.raw_output periodOutputOriginal
-    fold.2.2.val initialCompared terminalCompared periodCompared := by rfl
+    fold.relation initialCompared terminalCompared periodCompared := by rfl
 
 end ObservedCellWords
 

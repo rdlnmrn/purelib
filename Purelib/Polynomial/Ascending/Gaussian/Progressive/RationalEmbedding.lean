@@ -2,7 +2,7 @@ module
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Name.Coherent
-public import Purelib.Approximation.Gaussian.Table.Exact
+import Purelib.Approximation.Gaussian.Table.Exact
 import Purelib.Data.Gaussian.RationalEmbedding
 public import Purelib.Polynomial.Ascending.Gaussian.Progressive.Table
 public import Purelib.Polynomial.Ascending.Rational.Jet.Basic

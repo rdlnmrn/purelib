@@ -1910,7 +1910,7 @@ private theorem pow_one_ball (d : Nat) : ApproxEq (pow one d) one := by
 private theorem right_distrib_ball (x y z : BallValue) :
     ApproxEq (mul (add x y) z) (add (mul x z) (mul y z)) :=
   approxEq_trans (BallValue.mul_comm (add x y) z)
-    (approxEq_trans (ringEval.left_distrib z x y)
+    (approxEq_trans (ringEval.arithmetic.left_distrib z x y)
       (BallValue.add_congr (BallValue.mul_comm z x) (BallValue.mul_comm z y)))
 
 /-- Maximum squared displacement `ratioMoveBound d eta B` under which two `d`-th root branches

@@ -2,7 +2,7 @@ module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Rectangle
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Perturbation
-public import Purelib.Polynomial.Winding.Box.Rouche
+import Purelib.Polynomial.Winding.Box.Rouche
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Polynomial.Dense.Gaussian.Extensionality
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -40,9 +40,7 @@ floor ensures a positive result even for an empty table. -/
 theorem coefficientSlope_pos (coefficients : List (Basic.CoefficientPolynomial Canonical)) (box : Box) :
     0 < coefficientSlope coefficients box := by
   cases coefficients with
-  | nil =>
-      change (0 : Rational) < 1
-      decide
+  | nil => exact zero_lt_one
   | cons coefficient tail =>
       exact (Box.denseLipschitzBound_pos coefficient box).trans_le (Rat.Fraction.Order.Basic.le_max_left _ _)
 
@@ -147,10 +145,10 @@ theorem characteristicWinding_eq_on_cell {n : Nat} {piece : Matrix.Hermitian.Pat
     {hermitian : Matrix.Hermitian.Path.CoefficientHermitian piece} {cell : ParameterCell piece}
     {left right : Rational} (ordered : left ≤ right) (height : Rational) (positive : 0 < height)
     (proper : (spectralRectangle left right height ordered positive).Proper)
-    (leftPrepared : BoundaryPreparation piece hermitian cell left)
+    (leftPrepared : BoundaryWitness piece hermitian cell left)
     (leftClear : Matrix.Hermitian.Diagonalization.EndpointClear leftPrepared.anchor.diagonalization)
     (leftPaid : 4 * ((n : Rational) * leftPrepared.variation) ≤ leftClear.inverse.actionGap)
-    (rightPrepared : BoundaryPreparation piece hermitian cell right)
+    (rightPrepared : BoundaryWitness piece hermitian cell right)
     (rightClear : Matrix.Hermitian.Diagonalization.EndpointClear rightPrepared.anchor.diagonalization)
     (rightPaid : 4 * ((n : Rational) * rightPrepared.variation) ≤ rightClear.inverse.actionGap)
     {first second : Rational} (firstInside : cell.lower ≤ first ∧ first ≤ cell.upper)
@@ -168,12 +166,14 @@ theorem characteristicWinding_eq_on_cell {n : Nat} {piece : Matrix.Hermitian.Pat
   let denominator := 2 * (1 + variation)
   let radius := margin / denominator
   have variationNonnegative : 0 ≤ variation := characteristicVariation_nonneg piece parameterBox spectralBox
-  have denominatorPositive : 0 < denominator := mul_pos_direct (by decide)
-    (add_pos_of_pos_of_nonneg_direct (by decide) variationNonnegative)
+  have twoPos : (0 : Rational) < 2 :=
+    (add_pos_of_pos_of_nonneg_direct zero_lt_one zero_le_one).trans_eq (by ring1)
+  have denominatorPositive : 0 < denominator := mul_pos_direct twoPos
+    (add_pos_of_pos_of_nonneg_direct zero_lt_one variationNonnegative)
   have radiusPositive : 0 < radius := Rat.Fraction.Order.Field.div_pos_direct reference.positive denominatorPositive
   have variationSmall : variation < denominator := by
     apply lt_of_sub_pos_direct
-    have positiveSum : 0 < 2 + variation := add_pos_of_pos_of_nonneg_direct (by decide) variationNonnegative
+    have positiveSum : 0 < 2 + variation := add_pos_of_pos_of_nonneg_direct twoPos variationNonnegative
     have identity : denominator - variation = 2 + variation := by dsimp [denominator]; ring1
     rw [identity]
     exact positiveSum

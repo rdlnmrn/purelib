@@ -1,5 +1,5 @@
 module
-public import Purelib.Polynomial.Dense.Rational.Bounds.Quadratic
+import Purelib.Polynomial.Dense.Rational.Bounds.Quadratic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
@@ -11,7 +11,7 @@ import Purelib.Polynomial.Dense.Basic
 open Purelib.Polynomial.Dense.Rational.Bounds
 
 section
-@[expose] public section
+section
 
 /-!
 # Executable quadratic separation proposals

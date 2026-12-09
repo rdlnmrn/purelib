@@ -62,7 +62,6 @@ import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedRefinementMovement
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Integration.PreparedSwitchedRefinements
@@ -72,7 +71,6 @@ import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
 import Purelib.Riemann.Paths.PreparedPathTrace
 import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
 import Purelib.Riemann.Topology.PreparedBankRootChains
 import Purelib.Riemann.Topology.PreparedRootSafeCycleStates
@@ -245,47 +243,52 @@ variable {totalTarget areaTarget : InverseRootPolynomial.Coordinate} {minimum : 
     (CapComparison.readingMaximum tail)
 
 set_option genInjectivity false in
-/-- An original exterior period sample and its exact closed reciprocal-cap polygon.
-
-Retain the shared source primitive bank, final connector, zero-total polygon, unchanged signed area and all paid
-comparison bounds. -/
-structure SampledEntry (regular : Disk.RegularBounds.Data cap) (lifted :
-  Meshes.LiftedPuncturedGrid base)
-    (sample : Cap.Primitives.Sample cap differential index box)
-    (totalTarget areaTarget : InverseRootPolynomial.Coordinate) (minimum depth readingIndex : Nat) where
-  /-- The original prepared cap entry consumed by this retained sample. -/ entry :
-    Entry regular lifted differential totalTarget areaTarget
-    minimum
-  /-- The actual connected-cap evaluation at the original shared sample, depth and reading stage. -/ result :
-    Disk.ConnectedSide.ConnectedRequest.Evaluation entry.request sample depth
-    readingIndex
-  /-- The controlled source-primitive request used by the original exterior period comparison. -/ source :
-    Readings.PreparedControlledPrimitiveRequests.ControlledSumRequest
-    (entry.prepared.program.period.initial.state.parents.map
-    (Integration.PreparedEdgeRecasting.recastCenteredEdge (Periods.PeriodMatrix.standardDifferential
-      differential.index))) genus
-      ((((totalTarget / 4) / 4) / 4) / 4)
-  /-- The period source request and retained cap comparison use exactly the same original primitive sum. -/ source_sum :
-    source.primitiveSum = result.separated.compared.source.primitiveSum
-  /-- The actual scheduled sample of the original exterior period using the retained source request. -/ period :
-    Periods.PreparedPeriodPrimitiveRequests.PeriodSample entry.prepared.program.period.initial
-    (Integration.PreparedRefinementProgramCore.standardDifferentials genus) (Periods.PeriodMatrix.standardDifferential
-      differential.index) source minimum
+/-- Source-primitive agreement, program-sample identity, and closing-connector laws for `SampledEntry`. -/
+structure SampledEntryClosingLaws {index depth readingIndex : Nat} {box : Rational.Box}
+    {sample : Cap.Primitives.Sample cap differential index box}
+    (entry : Entry regular lifted differential totalTarget areaTarget minimum)
+    (result : Disk.ConnectedSide.ConnectedRequest.Evaluation entry.request sample depth readingIndex)
+    (source : Readings.PreparedControlledPrimitiveRequests.ControlledSumRequest
+      (entry.prepared.program.period.initial.state.parents.map
+        (Integration.PreparedEdgeRecasting.recastCenteredEdge
+          (Periods.PeriodMatrix.standardDifferential differential.index)))
+      genus ((((totalTarget / 4) / 4) / 4) / 4))
+    (period : Periods.PreparedPeriodPrimitiveRequests.PeriodSample entry.prepared.program.period.initial
+      (Integration.PreparedRefinementProgramCore.standardDifferentials genus)
+      (Periods.PeriodMatrix.standardDifferential differential.index) source minimum) : Prop where
+  /-- The period source request and retained cap comparison use exactly the same original primitive sum. -/
+  source_sum : source.primitiveSum = result.separated.compared.source.primitiveSum
   /-- The retained period sample is exactly the original integral program's model sample at its selected stage. -/
-    program_sample : period.sample = ((entry.prepared.program.period.program differential.index).integral.model
-    period.stage).integralSample
-  /-- The cap's negative total is exactly the original first value minus the last. -/ closing_eq : -result.cap.total =
-    result.firstValue - result.lastValue
-  /-- The original final closing increment has squared norm below one quarter of the total target. -/ closing_small :
-    Gaussian.Norm.Basic.normSq (-result.cap.total) < totalTarget / 4
-  /-- The retained original endpoint coordinate gap satisfies the collar-scaled closing bound. -/ coordinate_closing :
-    Gaussian.Norm.Basic.normSq (result.coordinates.first - result.coordinates.last) < collar.coordinateBound /
-    64
-  /-- The complete retained cap increment path followed by its actual closing increment. -/ polygon :
-    Path.IncrementArea.Summary ((result.blocks.map (fun block => block.1 :: block.2)).flatten ++ [-result.cap.total])
-  /-- The original closed cap polygon has total increment zero. -/ polygon_total : polygon.total = 0
-  /-- Appending the actual closing increment preserves the original cap's signed area exactly. -/ polygon_area :
-    polygon.area = result.cap.area
+  program_sample : period.sample =
+    ((entry.prepared.program.period.program differential.index).integral.model period.stage).integralSample
+  /-- The cap's negative total is exactly the original first value minus the last. -/
+  closing_eq : -result.cap.total = result.firstValue - result.lastValue
+  /-- The original final closing increment has squared norm below one quarter of the total target. -/
+  closing_small : Gaussian.Norm.Basic.normSq (-result.cap.total) < totalTarget / 4
+  /-- The retained original endpoint coordinate gap satisfies the collar-scaled closing bound. -/
+  coordinate_closing :
+    Gaussian.Norm.Basic.normSq (result.coordinates.first - result.coordinates.last) < collar.coordinateBound / 64
+
+set_option genInjectivity false in
+/-- Closed-polygon total, area, and period-comparison laws for `SampledEntry`. -/
+structure SampledEntryPolygonLaws {index depth readingIndex : Nat} {box : Rational.Box}
+    {sample : Cap.Primitives.Sample cap differential index box}
+    {entry : Entry regular lifted differential totalTarget areaTarget minimum}
+    (result : Disk.ConnectedSide.ConnectedRequest.Evaluation entry.request sample depth readingIndex)
+    {source : Readings.PreparedControlledPrimitiveRequests.ControlledSumRequest
+      (entry.prepared.program.period.initial.state.parents.map
+        (Integration.PreparedEdgeRecasting.recastCenteredEdge
+          (Periods.PeriodMatrix.standardDifferential differential.index)))
+      genus ((((totalTarget / 4) / 4) / 4) / 4)}
+    (period : Periods.PreparedPeriodPrimitiveRequests.PeriodSample entry.prepared.program.period.initial
+      (Integration.PreparedRefinementProgramCore.standardDifferentials genus)
+      (Periods.PeriodMatrix.standardDifferential differential.index) source minimum)
+    (polygon : Path.IncrementArea.Summary
+      ((result.blocks.map (fun block => block.1 :: block.2)).flatten ++ [-result.cap.total])) : Prop where
+  /-- The original closed cap polygon has total increment zero. -/
+  polygon_total : polygon.total = 0
+  /-- Appending the actual closing increment preserves the original cap's signed area exactly. -/
+  polygon_area : polygon.area = result.cap.area
   /-- The original scheduled period sample differs from the open cap total by less than one quarter of the total target.
   -/
   open_integral_close : Gaussian.Norm.Basic.normSq (period.sample - result.cap.total) < totalTarget / 4
@@ -293,9 +296,108 @@ structure SampledEntry (regular : Disk.RegularBounds.Data cap) (lifted :
   -/
   integral_close : Gaussian.Norm.Basic.normSq (period.sample - polygon.total) < totalTarget
 
+set_option genInjectivity false in
+/-- An original exterior period sample and its exact closed reciprocal-cap polygon.
+
+Retain the shared source primitive bank, final connector, zero-total polygon, unchanged signed area and all paid
+comparison bounds. -/
+structure SampledEntry (regular : Disk.RegularBounds.Data cap) (lifted :
+    Meshes.LiftedPuncturedGrid base)
+    (sample : Cap.Primitives.Sample cap differential index box)
+    (totalTarget areaTarget : InverseRootPolynomial.Coordinate) (minimum depth readingIndex : Nat) where
+  /-- The original prepared cap entry consumed by this retained sample. -/
+  entry : Entry regular lifted differential totalTarget areaTarget minimum
+  /-- The actual connected-cap evaluation at the original shared sample, depth and reading stage. -/
+  result : Disk.ConnectedSide.ConnectedRequest.Evaluation entry.request sample depth readingIndex
+  /-- The controlled source-primitive request used by the original exterior period comparison. -/
+  source : Readings.PreparedControlledPrimitiveRequests.ControlledSumRequest
+    (entry.prepared.program.period.initial.state.parents.map
+      (Integration.PreparedEdgeRecasting.recastCenteredEdge
+        (Periods.PeriodMatrix.standardDifferential differential.index)))
+    genus ((((totalTarget / 4) / 4) / 4) / 4)
+  /-- The actual scheduled sample of the original exterior period using the retained source request. -/
+  period : Periods.PreparedPeriodPrimitiveRequests.PeriodSample entry.prepared.program.period.initial
+    (Integration.PreparedRefinementProgramCore.standardDifferentials genus)
+    (Periods.PeriodMatrix.standardDifferential differential.index) source minimum
+  /-- The complete retained cap increment path followed by its actual closing increment. -/
+  polygon : Path.IncrementArea.Summary
+    ((result.blocks.map (fun block => block.1 :: block.2)).flatten ++ [-result.cap.total])
+  /-- Source-primitive agreement, program-sample identity, and closing-connector laws. -/
+  closingLaws : SampledEntryClosingLaws entry result source period
+  /-- Closed-polygon total, area, and period-comparison laws. -/
+  polygonLaws : SampledEntryPolygonLaws result period polygon
+
 constructive_injectivity SampledEntry
 
 namespace SampledEntry
+
+/-- The period source request and retained cap comparison use exactly the same original primitive sum. -/
+theorem source_sum {index depth readingIndex : Nat} {box : Rational.Box}
+    {sample : Cap.Primitives.Sample cap differential index box}
+    (sampled : SampledEntry regular lifted sample totalTarget areaTarget minimum depth readingIndex) :
+    sampled.source.primitiveSum = sampled.result.separated.compared.source.primitiveSum :=
+  sampled.closingLaws.source_sum
+
+/-- The retained period sample is exactly the original integral program's model sample at its selected stage. -/
+theorem program_sample {index depth readingIndex : Nat} {box : Rational.Box}
+    {sample : Cap.Primitives.Sample cap differential index box}
+    (sampled : SampledEntry regular lifted sample totalTarget areaTarget minimum depth readingIndex) :
+    sampled.period.sample =
+      ((sampled.entry.prepared.program.period.program differential.index).integral.model
+        sampled.period.stage).integralSample :=
+  sampled.closingLaws.program_sample
+
+/-- The cap's negative total is exactly the original first value minus the last. -/
+theorem closing_eq {index depth readingIndex : Nat} {box : Rational.Box}
+    {sample : Cap.Primitives.Sample cap differential index box}
+    (sampled : SampledEntry regular lifted sample totalTarget areaTarget minimum depth readingIndex) :
+    -sampled.result.cap.total = sampled.result.firstValue - sampled.result.lastValue :=
+  sampled.closingLaws.closing_eq
+
+/-- The original final closing increment has squared norm below one quarter of the total target. -/
+theorem closing_small {index depth readingIndex : Nat} {box : Rational.Box}
+    {sample : Cap.Primitives.Sample cap differential index box}
+    (sampled : SampledEntry regular lifted sample totalTarget areaTarget minimum depth readingIndex) :
+    Gaussian.Norm.Basic.normSq (-sampled.result.cap.total) < totalTarget / 4 :=
+  sampled.closingLaws.closing_small
+
+/-- The retained original endpoint coordinate gap satisfies the collar-scaled closing bound. -/
+theorem coordinate_closing {index depth readingIndex : Nat} {box : Rational.Box}
+    {sample : Cap.Primitives.Sample cap differential index box}
+    (sampled : SampledEntry regular lifted sample totalTarget areaTarget minimum depth readingIndex) :
+    Gaussian.Norm.Basic.normSq (sampled.result.coordinates.first - sampled.result.coordinates.last) <
+      collar.coordinateBound / 64 :=
+  sampled.closingLaws.coordinate_closing
+
+/-- The original closed cap polygon has total increment zero. -/
+theorem polygon_total {index depth readingIndex : Nat} {box : Rational.Box}
+    {sample : Cap.Primitives.Sample cap differential index box}
+    (sampled : SampledEntry regular lifted sample totalTarget areaTarget minimum depth readingIndex) :
+    sampled.polygon.total = 0 :=
+  sampled.polygonLaws.polygon_total
+
+/-- Appending the actual closing increment preserves the original cap's signed area exactly. -/
+theorem polygon_area {index depth readingIndex : Nat} {box : Rational.Box}
+    {sample : Cap.Primitives.Sample cap differential index box}
+    (sampled : SampledEntry regular lifted sample totalTarget areaTarget minimum depth readingIndex) :
+    sampled.polygon.area = sampled.result.cap.area :=
+  sampled.polygonLaws.polygon_area
+
+/-- The original scheduled period sample differs from the open cap total by less than one quarter of the total target.
+-/
+theorem open_integral_close {index depth readingIndex : Nat} {box : Rational.Box}
+    {sample : Cap.Primitives.Sample cap differential index box}
+    (sampled : SampledEntry regular lifted sample totalTarget areaTarget minimum depth readingIndex) :
+    Gaussian.Norm.Basic.normSq (sampled.period.sample - sampled.result.cap.total) < totalTarget / 4 :=
+  sampled.polygonLaws.open_integral_close
+
+/-- The original scheduled period sample differs from the retained closed polygon total by less than the total target.
+-/
+theorem integral_close {index depth readingIndex : Nat} {box : Rational.Box}
+    {sample : Cap.Primitives.Sample cap differential index box}
+    (sampled : SampledEntry regular lifted sample totalTarget areaTarget minimum depth readingIndex) :
+    Gaussian.Norm.Basic.normSq (sampled.period.sample - sampled.polygon.total) < totalTarget :=
+  sampled.polygonLaws.integral_close
 
 /-- Read a certified scheduled sample of the original exterior program,
 using the same source primitive bank as the cap comparison. -/
@@ -355,9 +457,10 @@ using the same source primitive bank as the cap comparison. -/
     change Gaussian.Norm.Basic.normSq (result.cap.total - 0) < totalTarget / 4
     rw [Gaussian.Basic.sub_zero, ← Gaussian.Norm.Basic.normSq_neg result.cap.total]
     exact closingSmall
-  refine ⟨entry, result, source, sourceEq, period, program.period.requestedPrimitiveComparison_sample differential.index
-    source minimum,
-    closingEq, closingSmall, ?_, polygon, rfl, rfl, openClose, close⟩
+  refine ⟨entry, result, source, period, polygon,
+    ⟨sourceEq, program.period.requestedPrimitiveComparison_sample differential.index source minimum,
+      closingEq, closingSmall, ?_⟩,
+    ⟨rfl, rfl, openClose, close⟩⟩
   rw [result.coordinates.last_eq, result.coordinates.first_eq]
   exact Disk.ClosingRequests.ClosingRequest.coordinate_accurate result.separated.parents
     entry.closing closingLater
@@ -405,40 +508,64 @@ variable {index depth readingIndex : Nat} {box : Rational.Box}
 end Samples
 
 set_option genInjectivity false in
+/-- Count-paid total and area tolerance equations, positivity, and payment laws for `Request`. -/
+structure RequestToleranceLaws (totalTarget areaTarget : InverseRootPolynomial.Coordinate)
+    (count : Nat) (total area : InverseRootPolynomial.Coordinate) : Prop where
+  /-- The total allowance is exactly the finite per-term payment of the original total target. -/
+  total_eq : total = Aggregate.perTerm totalTarget count
+  /-- The retained per-component total allowance is strictly positive. -/
+  total_positive : 0 < total
+  /-- The area allowance is exactly the finite per-term payment of the original area target. -/
+  area_eq : area = Aggregate.perTerm areaTarget count
+  /-- The retained per-component area allowance is strictly positive. -/
+  area_positive : 0 < area
+  /-- The original count-squared sum of total allowances is strictly below the total target. -/
+  total_paid :
+    (count : InverseRootPolynomial.Coordinate) *
+      ((count : InverseRootPolynomial.Coordinate) * total) < totalTarget
+  /-- The original count-squared sum of area allowances is strictly below the area target. -/
+  area_paid :
+    (count : InverseRootPolynomial.Coordinate) *
+      ((count : InverseRootPolynomial.Coordinate) * area) < areaTarget
+
+set_option genInjectivity false in
+/-- Entry-projection, count, and stage-maximum readback laws for `Request`. -/
+structure RequestStageLaws {prepared : Preparation regular lifted differential}
+    {total area : InverseRootPolynomial.Coordinate} {minimum : Nat}
+    (count : Nat) (entries : List (Entry regular lifted differential total area minimum))
+    (index readingIndex : Nat) : Prop where
+  /-- Each retained entry has the exact corresponding original prepared program. -/
+  entries_eq : entries.map Entry.prepared = prepared.programs
+  /-- The retained entry count equals the original stored component count. -/
+  count_eq : entries.length = count
+  /-- The polynomial stage is exactly the retained original entry maximum. -/
+  index_eq : index = CapComparison.maximum entries
+  /-- The reading stage is exactly the retained original reading maximum. -/
+  readingIndex_eq : readingIndex = CapComparison.readingMaximum entries
+
+set_option genInjectivity false in
 /-- Count-paid cap comparisons for the complete original exterior preparation.
 
 Total and area allowances remain separate, with their actual payment bounds and independent polynomial and reading
 maxima. -/
-structure Request (prepared : Preparation regular lifted
-  differential) (totalTarget areaTarget : InverseRootPolynomial.Coordinate) (minimum : Nat) where
-  /-- The retained number of complete original exterior programs. -/ count : Nat
-  /-- The retained count-paid total-comparison allowance for each original component. -/ total :
-    InverseRootPolynomial.Coordinate
-  /-- The total allowance is exactly the finite per-term payment of the original total target. -/ total_eq : total =
-    Aggregate.perTerm totalTarget count
-  /-- The retained per-component total allowance is strictly positive. -/ total_positive : 0 < total
-  /-- The separate retained count-paid area allowance for each original component. -/ area :
-    InverseRootPolynomial.Coordinate
-  /-- The area allowance is exactly the finite per-term payment of the original area target. -/ area_eq : area =
-    Aggregate.perTerm areaTarget count
-  /-- The retained per-component area allowance is strictly positive. -/ area_positive : 0 < area
-  /-- The original count-squared Purelib.Data.Gaussian.Norm.Sum.Bounds.normSq_gaussianSum_map_sub_le of total allowances
-    is strictly below the total target. -/ total_paid : (count : InverseRootPolynomial.Coordinate) *
-    ((count : InverseRootPolynomial.Coordinate) * total) < totalTarget
-  /-- The original count-squared Purelib.Data.Gaussian.Norm.Sum.Bounds.normSq_gaussianSum_map_sub_le of area allowances
-    is strictly below the area target. -/ area_paid : (count : InverseRootPolynomial.Coordinate) * ((count
-    : InverseRootPolynomial.Coordinate) * area) < areaTarget
-  /-- The actual ordered cap comparison entries for all original prepared programs. -/ entries : List
-    (Entry regular lifted differential total area minimum)
-  /-- Each retained entry has the exact corresponding original prepared program. -/ entries_eq : entries.map
-    Entry.prepared = prepared.programs
-  /-- The retained entry count equals the original stored component count. -/ count_eq : entries.length = count
-  /-- The sufficient common polynomial sample stage for all original entries. -/ index : Nat
-  /-- The polynomial stage is exactly the retained original entry maximum. -/ index_eq : index =
-    CapComparison.maximum entries
-  /-- The sufficient common coordinate-reading stage for all original entries. -/ readingIndex : Nat
-  /-- The reading stage is exactly the retained original reading maximum. -/ readingIndex_eq : readingIndex =
-    CapComparison.readingMaximum entries
+structure Request (prepared : Preparation regular lifted differential)
+    (totalTarget areaTarget : InverseRootPolynomial.Coordinate) (minimum : Nat) where
+  /-- The retained number of complete original exterior programs. -/
+  count : Nat
+  /-- The retained count-paid total-comparison allowance for each original component. -/
+  total : InverseRootPolynomial.Coordinate
+  /-- The separate retained count-paid area allowance for each original component. -/
+  area : InverseRootPolynomial.Coordinate
+  /-- The actual ordered cap comparison entries for all original prepared programs. -/
+  entries : List (Entry regular lifted differential total area minimum)
+  /-- The sufficient common polynomial sample stage for all original entries. -/
+  index : Nat
+  /-- The sufficient common coordinate-reading stage for all original entries. -/
+  readingIndex : Nat
+  /-- Count-paid total and area tolerance laws for this request. -/
+  toleranceLaws : RequestToleranceLaws totalTarget areaTarget count total area
+  /-- Entry-projection, count, and stage-maximum laws for this request. -/
+  stageLaws : RequestStageLaws (prepared := prepared) count entries index readingIndex
 
 constructive_injectivity Request
 
@@ -466,17 +593,69 @@ maxima. -/
     induction programs with
     | nil => rfl
     | cons head tail ih => exact congrArg (List.cons head) ih
-  exact ⟨count, total, rfl, totalLocal, area, rfl, areaLocal, Aggregate.count_mul_perTerm_lt
-    totalPositive count,
-    Aggregate.count_mul_perTerm_lt areaPositive count, entries, retained, List.Map.length_map _
-      programs, CapComparison.maximum entries, rfl,
-      CapComparison.readingMaximum entries, rfl⟩
+  exact ⟨count, total, area, entries, CapComparison.maximum entries,
+    CapComparison.readingMaximum entries,
+    ⟨rfl, totalLocal, rfl, areaLocal, Aggregate.count_mul_perTerm_lt totalPositive count,
+      Aggregate.count_mul_perTerm_lt areaPositive count⟩,
+    ⟨retained, List.Map.length_map _ programs, rfl, rfl⟩⟩
 
 variable {prepared : Preparation regular lifted
   differential} {request : Request prepared
   totalTarget areaTarget minimum}
   {index depth readingIndex : Nat} {box : Rational.Box}
   {sample : Cap.Primitives.Sample cap differential index box}
+
+/-- The total allowance is exactly the finite per-term payment of the original total target. -/
+theorem total_eq (request : Request prepared totalTarget areaTarget minimum) :
+    request.total = Aggregate.perTerm totalTarget request.count :=
+  request.toleranceLaws.total_eq
+
+/-- The retained per-component total allowance is strictly positive. -/
+theorem total_positive (request : Request prepared totalTarget areaTarget minimum) :
+    0 < request.total :=
+  request.toleranceLaws.total_positive
+
+/-- The area allowance is exactly the finite per-term payment of the original area target. -/
+theorem area_eq (request : Request prepared totalTarget areaTarget minimum) :
+    request.area = Aggregate.perTerm areaTarget request.count :=
+  request.toleranceLaws.area_eq
+
+/-- The retained per-component area allowance is strictly positive. -/
+theorem area_positive (request : Request prepared totalTarget areaTarget minimum) :
+    0 < request.area :=
+  request.toleranceLaws.area_positive
+
+/-- The original count-squared sum of total allowances is strictly below the total target. -/
+theorem total_paid (request : Request prepared totalTarget areaTarget minimum) :
+    (request.count : InverseRootPolynomial.Coordinate) *
+      ((request.count : InverseRootPolynomial.Coordinate) * request.total) < totalTarget :=
+  request.toleranceLaws.total_paid
+
+/-- The original count-squared sum of area allowances is strictly below the area target. -/
+theorem area_paid (request : Request prepared totalTarget areaTarget minimum) :
+    (request.count : InverseRootPolynomial.Coordinate) *
+      ((request.count : InverseRootPolynomial.Coordinate) * request.area) < areaTarget :=
+  request.toleranceLaws.area_paid
+
+/-- Each retained entry has the exact corresponding original prepared program. -/
+theorem entries_eq (request : Request prepared totalTarget areaTarget minimum) :
+    request.entries.map Entry.prepared = prepared.programs :=
+  request.stageLaws.entries_eq
+
+/-- The retained entry count equals the original stored component count. -/
+theorem count_eq (request : Request prepared totalTarget areaTarget minimum) :
+    request.entries.length = request.count :=
+  request.stageLaws.count_eq
+
+/-- The polynomial stage is exactly the retained original entry maximum. -/
+theorem index_eq (request : Request prepared totalTarget areaTarget minimum) :
+    request.index = CapComparison.maximum request.entries :=
+  request.stageLaws.index_eq
+
+/-- The reading stage is exactly the retained original reading maximum. -/
+theorem readingIndex_eq (request : Request prepared totalTarget areaTarget minimum) :
+    request.readingIndex = CapComparison.readingMaximum request.entries :=
+  request.stageLaws.readingIndex_eq
 
 /-- The request retains the exact original complete exterior boundary occurrences. -/
 theorem indexed_eq (request : Request prepared totalTarget
@@ -491,35 +670,94 @@ theorem indexed_eq (request : Request prepared totalTarget
   exact same.trans prepared.indexed_eq
 
 set_option genInjectivity false in
+/-- Exact sum-readback, vanishing-total, and error-bound laws for a cap-comparison evaluation. -/
+structure EvaluationLaws (request : Request prepared totalTarget areaTarget minimum)
+    (sample : Cap.Primitives.Sample cap differential index box) (depth readingIndex : Nat)
+    (samples : Samples request.entries sample depth readingIndex)
+    (integral capTotal sourceArea capArea : InverseRootPolynomial.Gaussian) : Prop where
+  /-- The retained integral is exactly the sum of the actual sampled original periods. -/
+  integral_eq : integral =
+    Gaussian.Norm.Sum.Basic.gaussianSum (samples.values.map (fun value => value.period.sample))
+  /-- The retained cap total is exactly the sum of the actual closed polygon totals. -/
+  capTotal_eq : capTotal =
+    Gaussian.Norm.Sum.Basic.gaussianSum (samples.values.map (fun value => value.polygon.total))
+  /-- The total of all retained closed-cap polygons is zero. -/
+  capTotal_zero : capTotal = 0
+  /-- The source area is exactly the sum of the original retained left-path areas. -/
+  sourceArea_eq : sourceArea =
+    Gaussian.Norm.Sum.Basic.gaussianSum (samples.values.map (fun value => value.result.separated.left.area))
+  /-- The cap area is exactly the sum of the retained closed polygon areas. -/
+  capArea_eq : capArea =
+    Gaussian.Norm.Sum.Basic.gaussianSum (samples.values.map (fun value => value.polygon.area))
+  /-- The original total period sample and retained cap total satisfy the requested total error. -/
+  integral_close : Gaussian.Norm.Basic.normSq (integral - capTotal) < totalTarget
+  /-- The original source and retained cap area sums satisfy the separate requested area error. -/
+  area_close : Gaussian.Norm.Basic.normSq (sourceArea - capArea) < areaTarget
+
+set_option genInjectivity false in
 /-- The summed original exterior period and cap readings with separately paid total and area comparisons. -/
 structure Evaluation (request : Request prepared totalTarget
   areaTarget minimum)
     (sample : Cap.Primitives.Sample cap differential index box) (depth readingIndex :
       Nat) where
-  /-- The actual original entry evaluations using one shared retained cap sample. -/ samples :
-    Samples request.entries sample depth readingIndex
-  /-- The retained sum of all original scheduled exterior period samples. -/ integral :
-    InverseRootPolynomial.Gaussian
-  /-- The retained integral is exactly the sum of the actual sampled original periods. -/ integral_eq : integral =
-    Gaussian.Norm.Sum.Basic.gaussianSum (samples.values.map (fun value => value.period.sample))
-  /-- The retained sum of all original closed-cap polygon totals. -/ capTotal :
-    InverseRootPolynomial.Gaussian
-  /-- The retained cap total is exactly the sum of the actual closed polygon totals. -/ capTotal_eq : capTotal =
-    Gaussian.Norm.Sum.Basic.gaussianSum (samples.values.map (fun value => value.polygon.total))
-  /-- The total of all retained closed-cap polygons is zero. -/ capTotal_zero : capTotal = 0
-  /-- The retained sum of the original exterior source-path areas. -/ sourceArea :
-    InverseRootPolynomial.Gaussian
-  /-- The source area is exactly the sum of the original retained left-path areas. -/ sourceArea_eq : sourceArea =
-    Gaussian.Norm.Sum.Basic.gaussianSum (samples.values.map (fun value => value.result.separated.left.area))
-  /-- The retained sum of all actual closed-cap signed areas. -/ capArea : InverseRootPolynomial.Gaussian
-  /-- The cap area is exactly the sum of the retained closed polygon areas. -/ capArea_eq : capArea =
-    Gaussian.Norm.Sum.Basic.gaussianSum (samples.values.map (fun value => value.polygon.area))
-  /-- The original total period sample and retained cap total satisfy the requested total error. -/ integral_close :
-    Gaussian.Norm.Basic.normSq (integral - capTotal) < totalTarget
-  /-- The original source and retained cap area sums satisfy the separate requested area error. -/ area_close :
-    Gaussian.Norm.Basic.normSq (sourceArea - capArea) < areaTarget
+  /-- The actual original entry evaluations using one shared retained cap sample. -/
+  samples : Samples request.entries sample depth readingIndex
+  /-- The retained sum of all original scheduled exterior period samples. -/
+  integral : InverseRootPolynomial.Gaussian
+  /-- The retained sum of all original closed-cap polygon totals. -/
+  capTotal : InverseRootPolynomial.Gaussian
+  /-- The retained sum of the original exterior source-path areas. -/
+  sourceArea : InverseRootPolynomial.Gaussian
+  /-- The retained sum of all actual closed-cap signed areas. -/
+  capArea : InverseRootPolynomial.Gaussian
+  /-- Exact sum-readback, vanishing-total, and error-bound laws. -/
+  laws : EvaluationLaws request sample depth readingIndex samples integral capTotal sourceArea capArea
 
 constructive_injectivity Evaluation
+
+namespace Evaluation
+
+/-- The retained integral is exactly the sum of the actual sampled original periods. -/
+theorem integral_eq (evaluated : Evaluation request sample depth readingIndex) :
+    evaluated.integral =
+      Gaussian.Norm.Sum.Basic.gaussianSum (evaluated.samples.values.map (fun value => value.period.sample)) :=
+  evaluated.laws.integral_eq
+
+/-- The retained cap total is exactly the sum of the actual closed polygon totals. -/
+theorem capTotal_eq (evaluated : Evaluation request sample depth readingIndex) :
+    evaluated.capTotal =
+      Gaussian.Norm.Sum.Basic.gaussianSum (evaluated.samples.values.map (fun value => value.polygon.total)) :=
+  evaluated.laws.capTotal_eq
+
+/-- The total of all retained closed-cap polygons is zero. -/
+theorem capTotal_zero (evaluated : Evaluation request sample depth readingIndex) :
+    evaluated.capTotal = 0 :=
+  evaluated.laws.capTotal_zero
+
+/-- The source area is exactly the sum of the original retained left-path areas. -/
+theorem sourceArea_eq (evaluated : Evaluation request sample depth readingIndex) :
+    evaluated.sourceArea =
+      Gaussian.Norm.Sum.Basic.gaussianSum
+        (evaluated.samples.values.map (fun value => value.result.separated.left.area)) :=
+  evaluated.laws.sourceArea_eq
+
+/-- The cap area is exactly the sum of the retained closed polygon areas. -/
+theorem capArea_eq (evaluated : Evaluation request sample depth readingIndex) :
+    evaluated.capArea =
+      Gaussian.Norm.Sum.Basic.gaussianSum (evaluated.samples.values.map (fun value => value.polygon.area)) :=
+  evaluated.laws.capArea_eq
+
+/-- The original total period sample and retained cap total satisfy the requested total error. -/
+theorem integral_close (evaluated : Evaluation request sample depth readingIndex) :
+    Gaussian.Norm.Basic.normSq (evaluated.integral - evaluated.capTotal) < totalTarget :=
+  evaluated.laws.integral_close
+
+/-- The original source and retained cap area sums satisfy the separate requested area error. -/
+theorem area_close (evaluated : Evaluation request sample depth readingIndex) :
+    Gaussian.Norm.Basic.normSq (evaluated.sourceArea - evaluated.capArea) < areaTarget :=
+  evaluated.laws.area_close
+
+end Evaluation
 
 /-- All complete components consume this exact common polynomial sample. -/
 @[expose] def evaluate (request : Request prepared totalTarget
@@ -565,7 +803,21 @@ constructive_injectivity Evaluation
       (fun value => value.polygon.area) (fun value _ => by rw [value.polygon_area]; exact value.result.area_close.le)
     rw [countEq] at estimate
     exact estimate.trans_lt request.area_paid
-  exact ⟨samples, integral, rfl, capTotal, rfl, capTotalZero, sourceArea, rfl, capArea, rfl, integralClose, areaClose⟩
+  exact
+    { samples := samples
+      integral := integral
+      capTotal := capTotal
+      sourceArea := sourceArea
+      capArea := capArea
+      laws := by
+        exact
+          { integral_eq := rfl
+            capTotal_eq := rfl
+            capTotal_zero := capTotalZero
+            sourceArea_eq := rfl
+            capArea_eq := rfl
+            integral_close := integralClose
+            area_close := areaClose } }
 
 set_option genInjectivity false in
 /-- One retained cap-polynomial sample and the complete original request evaluated at its prepared reading stage. -/

@@ -2,7 +2,7 @@ module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.RootCell
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.RootFamily
-public import TestPurelib.LinearAlgebra.Matrix.RootCellCheck.Base
+import TestPurelib.LinearAlgebra.Matrix.RootCellCheck.Base
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.QuadraticEvent
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventZeroFactor
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventCandidate.Source
@@ -14,9 +14,9 @@ import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventCandidate.Tensor
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventCandidate.Tensor.Bounds
 import Purelib.System.IO
 import Purelib.RootIsolation.Newton.Extraction.Source
-public import Purelib.RootIsolation.Newton.Extraction.Source.Replay
+import Purelib.RootIsolation.Newton.Extraction.Source.Replay
 import Purelib.RootIsolation.Newton.Extraction.Geometry
-public import Purelib.RootIsolation.Newton.Band.State
+import Purelib.RootIsolation.Newton.Band.State
 import Purelib.RootIsolation.State.WindingOne.Raw
 import Purelib.RootIsolation.Subdivision.Raw.Grid.Elimination
 import Purelib.RootIsolation.Subdivision.Raw.Selection

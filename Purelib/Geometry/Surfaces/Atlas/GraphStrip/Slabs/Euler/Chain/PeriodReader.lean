@@ -1,13 +1,14 @@
 module
 
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation.Cell
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Euler.Chain.PeriodGreen
 import Purelib.Geometry.Plane.Metric.Turning.Period.Budget
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Euler.Chain.PeriodGreen.Direct
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Euler.Chain.PeriodPhysical
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Euler.Chain.PeriodCalibration
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Euler.Chain.PeriodWinding
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Euler.Chain.PeriodWinding
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Side.Angular
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Enclosure
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Enclosure
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Euler.Chain.PeriodFrame.Side
 import Purelib.Approximation.Rational.Request.Square
 import Purelib.Data.List.OfFn.Basic
@@ -108,6 +109,45 @@ private abbrev rateDepth := Plane.Metric.Turning.Period.Budget.halfDepth
 /-- Any sufficiently late stage pays the original rate at the requested radius. -/
 private abbrev rate_paid := Plane.Metric.Turning.Period.Budget.halfDepth_paid
 
+namespace PeriodEulerPrepared
+
+set_option genInjectivity false in
+/-- Retained positive determinant domain covering every strip point and the Euclidean parameter. -/
+public structure DeterminantDomain (strip : GraphStrip) (metric : Field) where
+  /-- The displayed domain contains the original determinant and one. -/
+  bounds : Interval.Bounds
+  /-- The lower endpoint of the determinant domain is positive. -/
+  positive : 0 < bounds.lower
+  /-- The Euclidean parameter is in the same domain. -/
+  containsOne : bounds.Contains 1
+  /-- The determinant bounds refer to every point of the original strip. -/
+  covered : ∀ point, strip.Contains point → bounds.Contains (metric.formAt point).determinant
+
+set_option genInjectivity false in
+/-- Depth and tolerance payment bounds for the selected auxiliary period grid. -/
+public structure Budget {checked : Prepared strip cuts depth} {metric : Field}
+    {admission : MetricAdmission strip metric} {grid : QuarterPeriod.Quadrature}
+    {sources : PeriodEulerSources checked metric grid}
+    (greenBounds : PeriodGreenBounds checked sources.curvature sources.chart admission)
+    (domain : Interval.Bounds) (sides : ∀ side : Index, SideBounds checked metric side)
+    (request : Observation.Request) : Prop where
+  /-- The original auxiliary depth pays the Green defect. -/
+  greenDepth : greenBounds.requestDepth (tolerance request) ≤ grid.depth
+  /-- The original auxiliary depth pays the sum of the angular component rates. -/
+  angularPaid : (1 / 2 : Rational) ^ grid.depth * angularRate checked metric domain sides ≤ windingTolerance request
+  /-- The selected depth pays the original unit-turn comparison. -/
+  calibrationDepth : UncutAngular.calibrationDepth (windingTolerance request) ≤ grid.depth
+
+set_option genInjectivity false in
+/-- Containment of the original strip graphs in the supplied physical ambient rectangle. -/
+public structure Enclosure (strip : GraphStrip) (ambient : Box) : Prop where
+  /-- The physical rectangle's horizontal interval is literally the original strip interval. -/
+  across : ambient.xLower = strip.horizontal.lower ∧ ambient.xUpper = strip.horizontal.upper
+  /-- The original graphs are contained in the physical rectangle. -/
+  enclosed : ∀ x, strip.horizontal.Contains x → ambient.yLower ≤ strip.lowerAt x ∧ strip.upperAt x ≤ ambient.yUpper
+
+end PeriodEulerPrepared
+
 set_option genInjectivity false in
 /-- A complete geometry-specific preparation for one original metric and accuracy request.
 
@@ -125,28 +165,69 @@ public structure PeriodEulerPrepared (checked : Prepared strip cuts depth) (metr
   sources : PeriodEulerSources checked metric grid
   /-- Green discrepancy rate from the same original metric and chart. -/
   greenBounds : PeriodGreenBounds checked sources.curvature sources.chart admission
-  /-- The displayed domain contains the original determinant and one. -/
-  domain : Interval.Bounds
-  /-- The lower endpoint of the determinant domain is positive. -/
-  domainPositive : 0 < domain.lower
-  /-- The Euclidean parameter is in the same domain. -/
-  containsOne : domain.Contains 1
-  /-- The determinant bounds refer to every point of the original strip. -/
-  covered : ∀ point, strip.Contains point → domain.Contains (metric.formAt point).determinant
+  /-- Positive determinant interval covering the strip and the Euclidean parameter. -/
+  determinant : PeriodEulerPrepared.DeterminantDomain strip metric
   /-- The four actual original smooth side bounds. -/
   sides : ∀ side : Index, SideBounds checked metric side
-  /-- The original auxiliary depth pays the Green defect. -/
-  greenDepth : greenBounds.requestDepth (tolerance request) ≤ grid.depth
-  /-- The original auxiliary depth pays the sum of the angular component rates. -/
-  angularPaid : (1 / 2 : Rational) ^ grid.depth * angularRate checked metric domain sides ≤ windingTolerance request
-  /-- The selected depth pays the original unit-turn comparison. -/
-  calibrationDepth : UncutAngular.calibrationDepth (windingTolerance request) ≤ grid.depth
-  /-- The physical rectangle's horizontal interval is literally the original strip interval. -/
-  across : ambient.xLower = strip.horizontal.lower ∧ ambient.xUpper = strip.horizontal.upper
-  /-- The original graphs are contained in the physical rectangle. -/
-  enclosed : ∀ x, strip.horizontal.Contains x → ambient.yLower ≤ strip.lowerAt x ∧ strip.upperAt x ≤ ambient.yUpper
+  /-- Depth and tolerance payment bounds for the selected period grid. -/
+  budget : PeriodEulerPrepared.Budget greenBounds determinant.bounds sides request
+  /-- Physical ambient rectangle enclosure of the original strip graphs. -/
+  enclosure : PeriodEulerPrepared.Enclosure strip ambient
 
 namespace PeriodEulerPrepared
+
+/-- The displayed domain contains the original determinant and one. -/
+public abbrev domain {ambient : Box} {request : Observation.Request}
+    (prepared : PeriodEulerPrepared checked metric ambient request) : Interval.Bounds :=
+  prepared.determinant.bounds
+
+/-- The lower endpoint of the determinant domain is positive. -/
+public theorem domainPositive {ambient : Box} {request : Observation.Request}
+    (prepared : PeriodEulerPrepared checked metric ambient request) : 0 < prepared.domain.lower :=
+  prepared.determinant.positive
+
+/-- The Euclidean parameter is in the same domain. -/
+public theorem containsOne {ambient : Box} {request : Observation.Request}
+    (prepared : PeriodEulerPrepared checked metric ambient request) : prepared.domain.Contains 1 :=
+  prepared.determinant.containsOne
+
+/-- The determinant bounds refer to every point of the original strip. -/
+public theorem covered {ambient : Box} {request : Observation.Request}
+    (prepared : PeriodEulerPrepared checked metric ambient request) (point : Point Rational)
+    (inside : strip.Contains point) : prepared.domain.Contains (metric.formAt point).determinant :=
+  prepared.determinant.covered point inside
+
+/-- The original auxiliary depth pays the Green defect. -/
+public theorem greenDepth {ambient : Box} {request : Observation.Request}
+    (prepared : PeriodEulerPrepared checked metric ambient request) :
+    prepared.greenBounds.requestDepth (tolerance request) ≤ prepared.grid.depth :=
+  prepared.budget.greenDepth
+
+/-- The original auxiliary depth pays the sum of the angular component rates. -/
+public theorem angularPaid {ambient : Box} {request : Observation.Request}
+    (prepared : PeriodEulerPrepared checked metric ambient request) :
+    (1 / 2 : Rational) ^ prepared.grid.depth * angularRate checked metric prepared.domain prepared.sides ≤
+      windingTolerance request :=
+  prepared.budget.angularPaid
+
+/-- The selected depth pays the original unit-turn comparison. -/
+public theorem calibrationDepth {ambient : Box} {request : Observation.Request}
+    (prepared : PeriodEulerPrepared checked metric ambient request) :
+    UncutAngular.calibrationDepth (windingTolerance request) ≤ prepared.grid.depth :=
+  prepared.budget.calibrationDepth
+
+/-- The physical rectangle's horizontal interval is literally the original strip interval. -/
+public theorem across {ambient : Box} {request : Observation.Request}
+    (prepared : PeriodEulerPrepared checked metric ambient request) :
+    ambient.xLower = strip.horizontal.lower ∧ ambient.xUpper = strip.horizontal.upper :=
+  prepared.enclosure.across
+
+/-- The original graphs are contained in the physical rectangle. -/
+public theorem enclosed {ambient : Box} {request : Observation.Request}
+    (prepared : PeriodEulerPrepared checked metric ambient request) (x : Rational)
+    (inside : strip.horizontal.Contains x) :
+    ambient.yLower ≤ strip.lowerAt x ∧ strip.upperAt x ≤ ambient.yUpper :=
+  prepared.enclosure.enclosed x inside
 
 /-- Select the period grid and original sources for any checked positive metric and positive observation request. -/
 @[noinline] public def ofMetric (checked : Prepared strip cuts depth) (metric : Field)
@@ -178,10 +259,10 @@ namespace PeriodEulerPrepared
   have calibrated : calibration ≤ grid.depth :=
     ((Data.Nat.Order.le_max_right _ _).trans (Data.Nat.Order.le_max_right _ _)).trans_eq gridDepth.symm
   have covered := determinantDomain_covers bounds
-  exact ⟨admission, grid, sources, bounds, domain, bounds.positive,
-    ⟨bounds.unit, Basic.le_max_left _ _⟩, covered, sides, greenPaid,
-    (Fraction.Field.mul_comm _ _).trans_le (rate_paid rate _ (windingTolerance_positive request) angles),
-    calibrated, across, enclosed⟩
+  exact ⟨admission, grid, sources, bounds,
+    ⟨domain, bounds.positive, ⟨bounds.unit, Basic.le_max_left _ _⟩, covered⟩, sides,
+    ⟨greenPaid, (Fraction.Field.mul_comm _ _).trans_le (rate_paid rate _ (windingTolerance_positive request) angles),
+      calibrated⟩, ⟨across, enclosed⟩⟩
 
 end PeriodEulerPrepared
 

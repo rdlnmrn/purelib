@@ -28,10 +28,25 @@ inductive CellMesh (piece : RawPiece n) : Rational → Rational → Type where
   | cons (cell : ParameterCell piece) {last : Rational} (tail : CellMesh piece cell.upper last) :
       CellMesh piece cell.lower last
 
+/-- Concatenate adjacent meshes at their shared indexed endpoint. -/
+@[expose] def CellMesh.append {l m u : Rational}
+    (first : CellMesh piece l m) (rest : CellMesh piece m u) : CellMesh piece l u :=
+  match first with
+  | .single cell => .cons cell rest
+  | .cons cell tail => .cons cell (tail.append rest)
+
 /-- Read every original mesh cell in order. -/
 @[expose] def CellMesh.cells : {first last : Rational} → CellMesh piece first last → List (ParameterCell piece)
   | _, _, .single cell => [cell]
   | _, _, .cons cell tail => cell :: tail.cells
+
+/-- Concatenating two meshes appends their ordered cell lists. -/
+theorem CellMesh.append_cells {l m u : Rational}
+    (first : CellMesh piece l m) (rest : CellMesh piece m u) :
+    (first.append rest).cells = first.cells ++ rest.cells := by
+  induction first with
+  | single cell => rfl
+  | cons cell tail ih => exact congrArg (List.cons cell) (ih rest)
 
 /-- The retained endpoints of a nonempty cell mesh are ordered. -/
 theorem CellMesh.ordered {first last : Rational} (mesh : CellMesh piece first last) : first ≤ last := by
@@ -65,6 +80,12 @@ theorem PieceCellMesh.covers (mesh : PieceCellMesh piece) (value : Rational)
 @[expose] def CellMesh.head : {first last : Rational} → CellMesh piece first last → ParameterCell piece
   | _, _, .single cell => cell
   | _, _, .cons cell _ => cell
+
+/-- Concatenating two meshes preserves the first cell of the left mesh. -/
+theorem CellMesh.append_head {l m u : Rational}
+    (first : CellMesh piece l m) (rest : CellMesh piece m u) :
+    (first.append rest).head = first.head := by
+  cases first <;> rfl
 
 /-- The first retained cell begins at the mesh's indexed lower endpoint. -/
 theorem CellMesh.head_lower {first last : Rational} (mesh : CellMesh piece first last) :
@@ -117,7 +138,7 @@ inductive MeshPreparation : {first last : Rational} → CellMesh piece first las
 @[expose] def FullCellPreparation.upperSpectrum {cell : ParameterCell piece}
     (prepared : FullCellPreparation positive budget ordered height heightPositive proper
       (hermitian := hermitian) cell) :
-    Option {spectrum : RationalSpectrum piece cell.upper // spectrum = RationalSpectrum.prepare piece cell.upper} :=
+    Option {spectrum : BoxSpectrum piece cell.upper // spectrum = BoxSpectrum.prepare piece cell.upper} :=
   match prepared.outcome with
   | .leftUnpaid _ => none
   | .rightUnpaid _ => none
@@ -125,8 +146,8 @@ inductive MeshPreparation : {first last : Rational} → CellMesh piece first las
 
 /-- Prepare the original cell, using its retained lower spectrum when available. -/
 @[expose] def prepareFullCell (cell : ParameterCell piece)
-    (cached : Option {spectrum : RationalSpectrum piece cell.lower //
-      spectrum = RationalSpectrum.prepare piece cell.lower}) :
+    (cached : Option {spectrum : BoxSpectrum piece cell.lower //
+      spectrum = BoxSpectrum.prepare piece cell.lower}) :
     FullCellPreparation positive budget ordered height heightPositive proper (hermitian := hermitian) cell :=
   match cached with
   | none => prepareCellCount positive budget ordered height heightPositive proper
@@ -136,7 +157,7 @@ inductive MeshPreparation : {first last : Rational} → CellMesh piece first las
 
 /-- Prepare every mesh cell by structural recursion, reusing each available join spectrum. -/
 @[expose] def prepareMeshFrom : {first last : Rational} → (mesh : CellMesh piece first last) →
-    Option {spectrum : RationalSpectrum piece first // spectrum = RationalSpectrum.prepare piece first} →
+    Option {spectrum : BoxSpectrum piece first // spectrum = BoxSpectrum.prepare piece first} →
     MeshPreparation positive budget ordered height heightPositive proper (hermitian := hermitian) mesh
   | _, _, .single cell, cached =>
       .single (prepareFullCell positive budget ordered height heightPositive proper cell cached)
@@ -270,5 +291,6 @@ theorem MeshPreparation.counts_uniform {first last : Rational} {mesh : CellMesh 
     | head => exact firstUniform
     | tail _ member => exact uniform reading member
 
-
 end Purelib.LinearAlgebra.SpectralFlow.Clusters
+
+end

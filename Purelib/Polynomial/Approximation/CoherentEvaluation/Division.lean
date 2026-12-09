@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Polynomial.Approximation.CoherentEvaluation
-public import Purelib.Polynomial.Dense.Gaussian.Division
+import Purelib.Polynomial.Dense.Gaussian.Division
 public import Purelib.Polynomial.Dense.GCD
 import Purelib.Polynomial.Approximation.Evaluation
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner

@@ -10,11 +10,14 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CanonicalEdgeValues
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.AcquiredSampleTotals
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.CornerTotals
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentIndices
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.PhysicalComponentComparison
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.Preparation
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.CommonPreparation
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RequestedPerimeterBoundary
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RequestedPhysicalComponent
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RequestedPhysicalSample
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RunFaceSynchronization
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SurfaceRunSchedules
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
@@ -29,8 +32,9 @@ import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Normalization.InverseRootPolynomial
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.AcquiredJoiningReadback
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.CanonicalJoiningWord
+import Purelib.Data.Rat.Fraction.Order.Basic
+import Purelib.Riemann.Meshes.RectangularObservationMesh
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -146,6 +150,50 @@ variable (member : ∀ outer, ParentIndices.occurrenceAt
 variable (readings : (row : Fin genus) → TrianglePrimitiveReadings.TriangleReadings
   (cache.get row) lifted.mesh)
 
+/-- Component assembly retains the very parent path stored by occurrence acquisition. -/
+private theorem acquired_parent_path (outer : Fin prepared.occurrences.length)
+    (parent : Fin (ParentIndices.occurrenceAt prepared.occurrences
+      outer).compared.entered.cache.parents.length) :
+      PhysicalComponentComparison.CommonBasisRequest.Sampled.physicalPaths
+        (RequestedPhysicalComponent.RequestedSurfaceRuns.acquirePhysicalSamples
+        selected request traces cache coefficients schedules owners perimeters member face later).entries outer parent =
+      (RequestedPhysicalSample.RequestedOccurrenceRuns.acquireSample
+        retained inputs outer selected request (traces.get outer) cache
+        (perimeters.get outer) coefficients (schedules.get outer) (owners.get outer)
+        (member outer) ((face.owner_le outer).trans later)).bank.physical parent := by
+  dsimp only
+    [PhysicalComponentComparison.CommonBasisRequest.Sampled.physicalPaths,
+    RequestedPhysicalComponent.RequestedSurfaceRuns.PhysicalSamples.entries]
+  rw [Data.Vector.DependentVector.ofFn_get]
+  dsimp only
+    [RequestedPhysicalComponent.RequestedSurfaceRuns.acquirePhysicalSamples]
+  rw [Data.Vector.DependentVector.ofFn_get]
+  rfl
+
+/-- Every acquired occurrence total is the signed original corner displacement. -/
+private theorem acquired_total (outer : Fin prepared.occurrences.length) :
+    Path.PairedIncrementArea.total (List.ofFn
+      (PhysicalComponentComparison.CommonBasisRequest.Sampled.physicalPaths
+        (RequestedPhysicalComponent.RequestedSurfaceRuns.acquirePhysicalSamples
+        selected request traces cache coefficients schedules owners perimeters member face later).entries
+        outer)).flatten =
+      let occurrence := ParentIndices.occurrenceAt
+        prepared.occurrences outer
+      let total := CornerTotals.SharedPerimeter.cachedIncrement
+        (lifted := lifted) cache coefficients
+        occurrence.sideOccurrence.position occurrence.sideOccurrence.sheet occurrence.sideOccurrence.side
+      if occurrence.sourceForward then total else Topology.Polygon.Stokes.PrimitivePoint.sub
+        Topology.Polygon.Stokes.PrimitivePoint.zero total := by
+  have paths := Data.List.OfFn.Basic.ofFn_congr (fun parent =>
+    acquired_parent_path
+      selected request traces cache coefficients schedules owners perimeters member face later outer parent)
+  rw [paths]
+  exact
+    AcquiredSampleTotals.RequestedOccurrenceRuns.acquireSample_total
+    retained inputs outer selected request (traces.get outer) cache
+    (perimeters.get outer) coefficients (schedules.get outer) (owners.get outer)
+    (member outer) ((face.owner_le outer).trans later)
+
 /-- Each acquired occurrence contributes the corresponding canonical edge increment. -/
 theorem acquired_canonical_word :
     (List.ofFn fun outer => Path.PairedIncrementArea.total
@@ -160,7 +208,7 @@ theorem acquired_canonical_word :
         CanonicalEdgeValues.edgeValuation lifted.mesh (readings row).values edge)) :=
           by
   have totals := Data.List.OfFn.Basic.ofFn_congr (fun outer =>
-    AcquiredJoiningReadback.RequestedSurfaceRuns.acquired_total
+    acquired_total
       selected request traces cache coefficients schedules owners perimeters member face later outer)
   exact totals.trans
     (SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfacePreparation.cached_increment_word

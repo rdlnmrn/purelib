@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Data.Nat.Remainder
+import Purelib.Data.Nat.Remainder
 import Purelib.Data.Nat.Division
 import Purelib.Data.Nat.Multiplication
 

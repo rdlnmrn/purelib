@@ -663,24 +663,15 @@ theorem addBigonTwoCircles_writhe (diagram : LinkDiagram) (hTwo : 2 ≤ diagram.
 /-! ## Reidemeister III triangle slide (exact 6-cycle conjugation) -/
 
 set_option genInjectivity false in
-/-- Certified Reidemeister III triangle configuration inside a `LinkDiagram`: three distinct
-crossings `a, b, c` of common sign `sign` connected internally as `over a → over b`,
-`under a → over c`, and `under b → under c`. -/
-structure R3Config (diagram : LinkDiagram) where
-  /-- First crossing in the triangle. -/
-  a : Fin diagram.crossings
-  /-- Second crossing in the triangle. -/
-  b : Fin diagram.crossings
-  /-- Third crossing in the triangle. -/
-  c : Fin diagram.crossings
+/-- Distinctness, common-sign, and internal-edge laws for a Reidemeister III triangle configuration. -/
+structure R3ConfigLaws (diagram : LinkDiagram)
+    (a b c : Fin diagram.crossings) (sign : CrossingSign) : Prop where
   /-- Crossings `a` and `b` are distinct. -/
   hab : a.val ≠ b.val
   /-- Crossings `a` and `c` are distinct. -/
   hac : a.val ≠ c.val
   /-- Crossings `b` and `c` are distinct. -/
   hbc : b.val ≠ c.val
-  /-- Common crossing sign of the triangle. -/
-  sign : CrossingSign
   /-- Sign of crossing `a`. -/
   signA : diagram.signs a = sign
   /-- Sign of crossing `b`. -/
@@ -693,6 +684,22 @@ structure R3Config (diagram : LinkDiagram) where
   edgeAC : diagram.glue.forward (underPort a) = overPort c
   /-- Internal edge `under b → under c`. -/
   edgeBC : diagram.glue.forward (underPort b) = underPort c
+
+set_option genInjectivity false in
+/-- Certified Reidemeister III triangle configuration inside a `LinkDiagram`: three distinct
+crossings `a, b, c` of common sign `sign` connected internally as `over a → over b`,
+`under a → over c`, and `under b → under c`. -/
+structure R3Config (diagram : LinkDiagram) where
+  /-- First crossing in the triangle. -/
+  a : Fin diagram.crossings
+  /-- Second crossing in the triangle. -/
+  b : Fin diagram.crossings
+  /-- Third crossing in the triangle. -/
+  c : Fin diagram.crossings
+  /-- Common crossing sign of the triangle. -/
+  sign : CrossingSign
+  /-- Distinctness, sign, and internal-edge laws for the triangle. -/
+  laws : R3ConfigLaws diagram a b c sign
 
 /-- Forward map of the exact 6-cycle on the six triangle ports:
 `over a ↦ over b ↦ over c ↦ under c ↦ under b ↦ under a ↦ over a`. -/
@@ -734,7 +741,7 @@ private theorem r3_ports_distinct {diagram : LinkDiagram} (cfg : R3Config diagra
     (underPort cfg.c).val ≠ (underPort cfg.b).val ∧
     (underPort cfg.c).val ≠ (underPort cfg.a).val ∧
     (underPort cfg.b).val ≠ (underPort cfg.a).val := by
-  have h1 := cfg.hab; have h2 := cfg.hac; have h3 := cfg.hbc
+  have h1 := cfg.laws.hab; have h2 := cfg.laws.hac; have h3 := cfg.laws.hbc
   change 2 * cfg.a.val ≠ 2 * cfg.b.val ∧ 2 * cfg.a.val ≠ 2 * cfg.c.val ∧
     2 * cfg.a.val ≠ 2 * cfg.c.val + 1 ∧ 2 * cfg.a.val ≠ 2 * cfg.b.val + 1 ∧
     2 * cfg.a.val ≠ 2 * cfg.a.val + 1 ∧ 2 * cfg.b.val ≠ 2 * cfg.c.val ∧
@@ -943,9 +950,11 @@ theorem Move.addCircle {first second : LinkDiagram} (move : Move first second) :
   | r3 cfg =>
       let cfg' : R3Config first.addCircle :=
         { a := cfg.a, b := cfg.b, c := cfg.c
-          hab := cfg.hab, hac := cfg.hac, hbc := cfg.hbc
-          sign := cfg.sign, signA := cfg.signA, signB := cfg.signB, signC := cfg.signC
-          edgeAB := cfg.edgeAB, edgeAC := cfg.edgeAC, edgeBC := cfg.edgeBC }
+          sign := cfg.sign
+          laws :=
+            { hab := cfg.laws.hab, hac := cfg.laws.hac, hbc := cfg.laws.hbc
+              signA := cfg.laws.signA, signB := cfg.laws.signB, signC := cfg.laws.signC
+              edgeAB := cfg.laws.edgeAB, edgeAC := cfg.laws.edgeAC, edgeBC := cfg.laws.edgeBC } }
       exact Move.r3 first.addCircle cfg'
 
 /-- Reidemeister equivalence is a congruence with respect to `LinkDiagram.addCircle`. -/
@@ -2041,23 +2050,24 @@ theorem Move.disjointUnion_left {first second : LinkDiagram} (move : Move first 
       let embedC (x : Fin c₁) : Fin (c₁ + cE) := ⟨x.val, by have := x.isLt; omega0⟩
       let cfg' : R3Config (LinkDiagram.disjointUnion first other) :=
         { a := embedC cfg.a, b := embedC cfg.b, c := embedC cfg.c
-          hab := cfg.hab, hac := cfg.hac, hbc := cfg.hbc
           sign := cfg.sign
-          signA := by
-            unfold LinkDiagram.disjointUnion; dsimp only; rw [dite_eq_left cfg.a.isLt]; exact cfg.signA
-          signB := by
-            unfold LinkDiagram.disjointUnion; dsimp only; rw [dite_eq_left cfg.b.isLt]; exact cfg.signB
-          signC := by
-            unfold LinkDiagram.disjointUnion; dsimp only; rw [dite_eq_left cfg.c.isLt]; exact cfg.signC
-          edgeAB := Fin.ext ((disjointUnion_glue_left first other
-              (overPort (embedC cfg.a)) (overPort cfg.a).isLt).trans
-            (congrArg Fin.val cfg.edgeAB))
-          edgeAC := Fin.ext ((disjointUnion_glue_left first other
-              (underPort (embedC cfg.a)) (underPort cfg.a).isLt).trans
-            (congrArg Fin.val cfg.edgeAC))
-          edgeBC := Fin.ext ((disjointUnion_glue_left first other
-              (underPort (embedC cfg.b)) (underPort cfg.b).isLt).trans
-            (congrArg Fin.val cfg.edgeBC)) }
+          laws :=
+            { hab := cfg.laws.hab, hac := cfg.laws.hac, hbc := cfg.laws.hbc
+              signA := by
+                unfold LinkDiagram.disjointUnion; dsimp only; rw [dite_eq_left cfg.a.isLt]; exact cfg.laws.signA
+              signB := by
+                unfold LinkDiagram.disjointUnion; dsimp only; rw [dite_eq_left cfg.b.isLt]; exact cfg.laws.signB
+              signC := by
+                unfold LinkDiagram.disjointUnion; dsimp only; rw [dite_eq_left cfg.c.isLt]; exact cfg.laws.signC
+              edgeAB := Fin.ext ((disjointUnion_glue_left first other
+                  (overPort (embedC cfg.a)) (overPort cfg.a).isLt).trans
+                (congrArg Fin.val cfg.laws.edgeAB))
+              edgeAC := Fin.ext ((disjointUnion_glue_left first other
+                  (underPort (embedC cfg.a)) (underPort cfg.a).isLt).trans
+                (congrArg Fin.val cfg.laws.edgeAC))
+              edgeBC := Fin.ext ((disjointUnion_glue_left first other
+                  (underPort (embedC cfg.b)) (underPort cfg.b).isLt).trans
+                (congrArg Fin.val cfg.laws.edgeBC)) } }
       refine Equivalent.trans (Equivalent.step (Move.r3 (LinkDiagram.disjointUnion first other) cfg'))
         (Equivalent.step (Move.iso
           { crossingPerm := identity (c₁ + cE)

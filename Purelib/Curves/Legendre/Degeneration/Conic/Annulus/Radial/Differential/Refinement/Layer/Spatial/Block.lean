@@ -53,6 +53,15 @@ attribute [local irreducible] Transport.Spatial.coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
 attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
 /-- The actual scalar span, target incidence, sharp Geometry and complete original paid Block factory.
 
 Both old source/target Readings remain unchanged. The target incidence is
@@ -60,21 +69,30 @@ an exact scalar endpoint law derived from the original Layer Chain, not
 an owner/root equivalence. The actual paid Block obtains its original
 root handoffs from the supplied sourceOwner and input agreement.
 -/
-@[expose] def Block : Type 1 :=
-  PSigma fun _incidence : target.parameter = piece.span.upper =>
-    PSigma fun payment : (target.parameter - piece.span.lower) ^ 2 ≤ quarterRadius 1 7 =>
-      Σ geometry : { value : Geometry piece.source queried.val regular payment //
-          value = Geometry.build piece.source queried.val regular payment },
-        { block : Steps.Acquisition.Block
-            (site := site) (parameter := parameter) (unitQuarter := quarter) (positive := positive)
-            (actual := actual) (regular := regular) (current := piece.lowerEndpoint) (target := target)
-            (reading := piece.source) (payment := payment)
-            queried geometry.val sourceOwner agreement //
-          block = Steps.Acquisition.Block.build
-             (site := site) (parameter := parameter) (unitQuarter := quarter) (positive := positive)
-             (actual := actual) (regular := regular) (current := piece.lowerEndpoint) (target := target)
-             (reading := piece.source) (payment := payment)
-             queried geometry.val sourceOwner agreement }
+structure Block : Type 1 where
+  /-- The exact original target-to-span incidence retained with this same actual paid Block. -/
+  incidence : target.parameter = piece.span.upper
+  /-- The original actual depth-seven sharp-box width payment. -/
+  payment : (target.parameter - piece.span.lower) ^ 2 ≤ quarterRadius 1 7
+  /-- The same actual sharp Geometry retaining both complete old queries and the literal physical Route. -/
+  geometry : Geometry piece.source queried.val regular payment
+  /-- The whole actual Geometry is the original factory on these same cached old source and target readings. -/
+  geometry_eq : geometry = Geometry.build piece.source queried.val regular payment
+  /-- The identical complete supplied-owner Block with all paid acquisitions, comparisons and final Endpoint. -/
+  paid : Steps.Acquisition.Block
+    (site := site) (parameter := parameter) (unitQuarter := quarter) (positive := positive)
+    (actual := actual) (regular := regular) (current := piece.lowerEndpoint) (target := target)
+    (reading := piece.source) (payment := payment)
+    queried geometry sourceOwner agreement
+  /-- The complete actual paid Block is the original factory on the same geometry and exact input Owner/agreement. -/
+  paid_eq : paid =
+    Steps.Acquisition.Block.build
+      (site := site) (parameter := parameter) (unitQuarter := quarter) (positive := positive)
+      (actual := actual) (regular := regular) (current := piece.lowerEndpoint) (target := target)
+      (reading := piece.source) (payment := payment)
+      queried geometry sourceOwner agreement
+
+end
 
 namespace Block
 
@@ -91,42 +109,12 @@ def build (incidence : target.parameter = piece.span.upper)
     (actual := actual) (regular := regular) (current := piece.lowerEndpoint) (target := target)
     (reading := piece.source) (payment := payment)
     queried geometry sourceOwner agreement
-  ⟨incidence, payment, ⟨geometry, rfl⟩, ⟨block, rfl⟩⟩
+  ⟨incidence, payment, geometry, rfl, block, rfl⟩
 
 variable {piece queried sourceOwner agreement}
 variable (retained : Block (regular := regular) piece queried sourceOwner agreement)
 
 include retained
-
-/-- Read the exact original target-to-span incidence retained with this same actual paid Block. -/
-theorem incidence : target.parameter = piece.span.upper := retained.1
-
-/-- Read the original actual depth-seven sharp-box width payment. -/
-theorem payment : (target.parameter - piece.span.lower) ^ 2 ≤ quarterRadius 1 7 := retained.2.1
-
-/-- Read the SAME actual sharp Geometry retaining both complete old queries and the literal physical Route. -/
-@[expose] def geometry : Geometry piece.source queried.val regular retained.payment := retained.2.2.1.val
-
-/-- The whole actual Geometry is the original factory on these SAME cached old source and target readings. -/
-theorem geometry_eq : retained.geometry = Geometry.build piece.source queried.val regular retained.payment :=
-  retained.2.2.1.property
-
-/-- Read the identical complete supplied-owner Block with all paid acquisitions, comparisons and final Endpoint. -/
-@[expose] def paid : Steps.Acquisition.Block
-      (site := site) (parameter := parameter) (unitQuarter := quarter) (positive := positive)
-      (actual := actual) (regular := regular) (current := piece.lowerEndpoint) (target := target)
-      (reading := piece.source) (payment := retained.payment)
-      queried retained.geometry sourceOwner agreement :=
-  retained.2.2.2.val
-
-/-- The complete actual paid Block is the original factory on the SAME geometry and exact input Owner/agreement. -/
-theorem paid_eq : retained.paid =
-    Steps.Acquisition.Block.build
-      (site := site) (parameter := parameter) (unitQuarter := quarter) (positive := positive)
-      (actual := actual) (regular := regular) (current := piece.lowerEndpoint) (target := target)
-      (reading := piece.source) (payment := retained.payment)
-      queried retained.geometry sourceOwner agreement :=
-  retained.2.2.2.property
 
 /-- Read the literal full-cubic finishOwner stored by this particular original paid execution. -/
 @[expose] def finishOwner : OwnerAt site parameter quarter positive target := retained.paid.finishOwner

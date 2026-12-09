@@ -343,7 +343,7 @@ theorem sheet_eq_of_nearest {leftSheet rightSheet : Fin 2} {leftBox rightBox : I
       rw [← (right.model.refine 2).residual_eq]
       exact (right.model.refine 2).residualBound _ rightInside
     have impossible : false = true := positive.flip_unique negative leftResidual rightResidual
-      (left.model.refine 2).bound_small (right.model.refine 2).bound_small
+      (left.model.refine 2).bound_sixteenth (right.model.refine 2).bound_sixteenth
     cases impossible
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.EndpointSheets.FaceModels

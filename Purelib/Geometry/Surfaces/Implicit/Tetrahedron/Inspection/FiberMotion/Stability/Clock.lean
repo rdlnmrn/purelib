@@ -114,7 +114,7 @@ public theorem rootClock_pair_gap (first : inspection.CrossingAt firstPoint) (la
   have near : (last.rootInterval lastDepth).lower - epsilon / last.attempt.clockFloor ≤ time ∧
       time ≤ (last.rootInterval lastDepth).upper + epsilon / last.attempt.clockFloor :=
     last.admitted.crossingNear lastPoint last.mixed time inUnit epsilon
-      ((Arithmetic.abs_nonneg_direct q).trans small) ⟨lower, (Basic.le_max_left q (-q)).trans small⟩ lastDepth
+      ⟨lower, (Basic.le_max_left q (-q)).trans small⟩ lastDepth
   have atMid : (last.rootInterval lastDepth).Contains (last.rootClock lastDepth) :=
     ⟨lower_le_midpoint _, midpoint_le_upper _⟩
   exact (padded_gap near atMid).trans_eq (by rw [last.rootInterval_width lastDepth])

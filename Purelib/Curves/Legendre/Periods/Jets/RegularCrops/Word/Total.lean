@@ -1,7 +1,7 @@
 module
 
 import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Word.Assembly
-public import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Word.Scalar
+import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Word.Scalar
 public import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Word.Closing
 import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Face.ClosedWord
 
@@ -91,8 +91,8 @@ theorem ClosedGaps.increments_nonempty
   have internal := ClosedGaps.internalTotal_eq kept budgets bank views banked geometry roots joined gaps
   have adjacent := ClosedGaps.adjacentTotal_eq kept budgets bank views banked geometry roots joined gaps
   have final := closedGaps_closing_value kept budgets bank views banked geometry roots joined gaps
-  exact (FaceBank.increments_nonempty kept budgets bank views banked geometry roots joined.2.1
-    ⟨0, Nat.zero_lt_succ _⟩ ⟨remaining.length, Nat.lt_succ_self _⟩ rfl rfl joined.2.2).trans
+  exact (FaceBank.increments_nonempty kept budgets bank views banked geometry roots joined.adjacent
+    ⟨0, Nat.zero_lt_succ _⟩ ⟨remaining.length, Nat.lt_succ_self _⟩ rfl rfl joined.closing).trans
       ((congrArg₂ (fun a b : Canonical => a + b)
         (congrArg₂ (fun a b : Canonical => a + b) internal.symm adjacent.symm) final.symm))
 

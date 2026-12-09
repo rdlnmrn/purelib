@@ -1,4 +1,5 @@
 module
+import Purelib.Data.Gaussian.Power.Residual.Bounds
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Append
 import Purelib.Data.List.Membership
@@ -15,8 +16,7 @@ import Purelib.Approximation.Rational.SquareRoot.Radius.Dyadic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Norm.Bounds
-public import Purelib.Data.Gaussian.Power
+import Purelib.Data.Gaussian.Power
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -264,8 +264,6 @@ the retained dyadic lower bound for the squared derivative norm. -/
   lower := by
     intro root _rootInside residualSmall
     let base := polynomial.eval (segment.pointAt parameter)
-    let rootPolynomial := Gaussian.rootPolynomial base
-      SquareRootDegree.degreeTwo
     let baseClearance := segment.clearanceBound
     let threshold := squareRootDerivativeThreshold segment
     let rootNorm :=
@@ -274,88 +272,17 @@ the retained dyadic lower bound for the squared derivative norm. -/
         Norm.Basic.normSq base := by
       exact segment.clearanceBound_le_eval_normSq
         (segment.pointAt_onCertifiedLine parameter inside)
-    have baseIdentity : base = root ^ 2 - rootPolynomial.eval root := by
-      rw [Gaussian.rootPolynomial_eval]
-      change base = root ^ 2 - (root ^ 2 - base)
-      apply Basic.ext <;>
-        simp only [Basic.sub_re,
-          Basic.sub_im] <;> ring1
-    have baseUpper :
-        Norm.Basic.normSq base ≤
-          2 * (rootNorm ^ 2 + threshold) := by
-      calc
-        Norm.Basic.normSq base =
-            Norm.Basic.normSq
-              (root ^ 2 - rootPolynomial.eval root) := by rw [baseIdentity]
-        _ ≤ 2 *
-            (Norm.Basic.normSq (root ^ 2) +
-              Norm.Basic.normSq
-                (rootPolynomial.eval root)) :=
-          Norm.Bounds.normSq_sub_le_two _ _
-        _ = 2 * (rootNorm ^ 2 +
-              Norm.Basic.normSq
-                (rootPolynomial.eval root)) := by
-          rw [Power.normSq_pow]
-        _ ≤ 2 * (rootNorm ^ 2 + threshold) :=
-          Arithmetic.mul_le_mul_of_nonneg_left_direct
-            (by
-              calc
-                rootNorm ^ 2 +
-                    Norm.Basic.normSq
-                      (rootPolynomial.eval root) =
-                    Norm.Basic.normSq
-                        (rootPolynomial.eval root) + rootNorm ^ 2 := by ring1
-                _ ≤ threshold + rootNorm ^ 2 :=
-                  Arithmetic.add_le_add_right_direct
-                    residualSmall (rootNorm ^ 2)
-                _ = rootNorm ^ 2 + threshold := by ring1)
-            (by decide)
-    have clearanceToSquare : baseClearance / 4 ≤ rootNorm ^ 2 := by
-      apply (Field.div_le_iff_pos
-        (show (0 : Coordinate) < 4 by decide)).2
-      have halfAddHalf :
-          baseClearance / 2 + baseClearance / 2 = baseClearance := by
-        apply Fraction.Field.mul_right_cancel_of_ne
-          (show (2 : Coordinate) ≠ 0 by decide)
-        calc
-          (baseClearance / 2 + baseClearance / 2) * 2 =
-              (baseClearance / 2) * 2 +
-                (baseClearance / 2) * 2 := by rw [add_mul]
-          _ = baseClearance + baseClearance := by
-            rw [Fraction.Field.div_mul_cancel_of_ne _ 2
-                (by decide)]
-          _ = baseClearance * 2 := by ring1
-      have twiceThreshold : 2 * threshold = baseClearance / 2 := by
-        dsimp only [threshold, squareRootDerivativeThreshold,
-          baseClearance]
-        apply Fraction.Field.mul_right_cancel_of_ne
-          (show (2 : Coordinate) ≠ 0 by decide)
-        calc
-          (2 * (segment.clearanceBound / 4)) * 2 =
-              (segment.clearanceBound / 4) * 4 := by ring1
-          _ = segment.clearanceBound :=
-            Fraction.Field.div_mul_cancel_of_ne _ 4 (by decide)
-          _ = (segment.clearanceBound / 2) * 2 :=
-            (Fraction.Field.div_mul_cancel_of_ne _ 2
-              (by decide)).symm
-      have reduced : baseClearance / 2 ≤ 2 * rootNorm ^ 2 := by
-        apply Arithmetic.le_of_add_le_add_right_direct
-          (c := baseClearance / 2)
-        calc
-          baseClearance / 2 + baseClearance / 2 = baseClearance := halfAddHalf
-          _ ≤ 2 * (rootNorm ^ 2 + threshold) := baseLower.trans baseUpper
-          _ = 2 * rootNorm ^ 2 + baseClearance / 2 := by
-            rw [mul_add, twiceThreshold]
-      have scaled :=
-        Arithmetic.mul_le_mul_of_nonneg_right_direct reduced
-          (show (0 : Coordinate) ≤ 2 by decide)
-      have scaledClearance :
-          baseClearance ≤ (2 * rootNorm ^ 2) * 2 := by
-        rwa [Fraction.Field.div_mul_cancel_of_ne _ 2
-          (by decide)] at scaled
-      calc
-        baseClearance ≤ (2 * rootNorm ^ 2) * 2 := scaledClearance
-        _ = rootNorm ^ 2 * 4 := by ring1
+    have quarterBound : baseClearance / 4 ≤ Norm.Basic.normSq base / 4 :=
+      Arithmetic.mul_le_mul_of_nonneg_right_direct baseLower
+        (show (0 : Coordinate) ≤ (4 : Coordinate)⁻¹ by decide)
+    have residual : Norm.Basic.normSq (root ^ 2 - base) ≤
+        Norm.Basic.normSq base / 4 := by
+      have displayed : Norm.Basic.normSq (root ^ 2 - base) ≤ baseClearance / 4 := by
+        simpa only [Purelib.Polynomial.Power.Gaussian.rootPolynomial_eval,
+          SquareRootDegree.degreeTwo_value, squareRootDerivativeThreshold] using residualSmall
+      exact displayed.trans quarterBound
+    have clearanceToSquare : baseClearance / 4 ≤ rootNorm ^ 2 :=
+      quarterBound.trans (Data.Gaussian.Power.Residual.Bounds.normSq_power_lower_of_residual residual)
     let dyadicRoot := SquareRoot.Radius.Dyadic.Geometric.dyadicSquareRadius threshold
     have dyadicSquareLe : dyadicRoot ^ 2 ≤ rootNorm ^ 2 :=
       (SquareRoot.Radius.Dyadic.Geometric.dyadicSquareRadius_sq_lt
@@ -1075,6 +1002,27 @@ theorem dyadicEdges_rights (depth : Nat) (left right : Endpoint) :
       simp only [dyadicEdges, dyadicTargets, Map.map_append]
       rw [inductionHypothesis, inductionHypothesis]
 
+/-- Every retained dyadic edge stays ordered inside its original parameter interval. -/
+theorem dyadicEdges_between (depth : Nat) (left right : Endpoint)
+    (ordered : left.parameter ≤ right.parameter) {edge : ParameterEdge}
+    (member : edge ∈ dyadicEdges depth left right) :
+    left.parameter ≤ edge.left.parameter ∧ edge.left.parameter ≤ edge.right.parameter ∧
+      edge.right.parameter ≤ right.parameter := by
+  induction depth generalizing left right with
+  | zero =>
+      rcases Membership.mem_cons.mp member with same | impossible
+      · cases same
+        exact ⟨le_refl _, ordered, le_refl _⟩
+      · exact (List.not_mem_nil impossible).elim
+  | succ depth ih =>
+      let middle : Endpoint := ⟨midpoint left.parameter right.parameter, midpoint_inside left.inside right.inside⟩
+      change edge ∈ dyadicEdges depth left middle ++ dyadicEdges depth middle right at member
+      rcases Membership.mem_append.mp member with earlier | later
+      · have between := ih left middle (left_le_midpoint ordered) earlier
+        exact ⟨between.1, between.2.1, between.2.2.trans (midpoint_le_right ordered)⟩
+      · have between := ih middle right (midpoint_le_right ordered) later
+        exact ⟨(left_le_midpoint ordered).trans between.1, between.2.1, between.2.2⟩
+
 /-- Replace each retained parameter edge by its dyadic refinement at the additional depth. -/
 @[expose] def refineDyadicEdges (additionalDepth : Nat)
     (edges : List ParameterEdge) : List ParameterEdge :=
@@ -1356,6 +1304,42 @@ private theorem quarterRadius_div_four (scale : Coordinate) (index : Nat) :
   rw [quarterRadius_eq_mul_pow,
     quarterRadius_eq_mul_pow, scaleDiv, pow_succ]
   ring1
+
+open Purelib.Data.Rat in
+/-- Every retained dyadic parameter edge has the same quartered squared displacement.
+
+The original ordered endpoints and midpoint construction determine the
+actual edge list. Each bisection halves its signed displacement, so its
+square is quartered independently of any polynomial or continuation data.
+-/
+theorem dyadicEdges_displacement (depth : Nat) (left right : Endpoint) {edge : ParameterEdge}
+    (member : edge ∈ dyadicEdges depth left right) :
+    (edge.left.parameter - edge.right.parameter) ^ 2 =
+      quarterRadius
+        ((left.parameter - right.parameter) ^ 2) depth := by
+  have squareHalf (value : Coordinate) : (value / 2) ^ 2 = value ^ 2 / 4 := by
+    rewrite [Fraction.Field.div_eq_mul_inv_direct value 2, Fraction.Field.div_eq_mul_inv_direct (value ^ 2) 4,
+      Fraction.Field.mul_pow_direct, show ((2 : Coordinate)⁻¹) ^ 2 = (4 : Coordinate)⁻¹ by decide]
+    rfl
+  induction depth generalizing left right with
+  | zero =>
+      rcases Membership.mem_cons.mp member with same | impossible
+      · cases same
+        rewrite [quarterRadius_eq_mul_pow, pow_zero]
+        exact (Fraction.Field.mul_one_direct _).symm
+      · exact (List.not_mem_nil impossible).elim
+  | succ depth ih =>
+      let middle : Endpoint := ⟨midpoint left.parameter right.parameter, midpoint_inside left.inside right.inside⟩
+      change edge ∈ dyadicEdges depth left middle ++ dyadicEdges depth middle right at member
+      rcases Membership.mem_append.mp member with earlier | later
+      · rewrite [ih left middle earlier]
+        change _ = _
+        rewrite [left_sub_midpoint, squareHalf]
+        exact quarterRadius_div_four _ _
+      · rewrite [ih middle right later]
+        change _ = _
+        rewrite [midpoint_sub_right, squareHalf]
+        exact quarterRadius_div_four _ _
 
 open Purelib.Approximation.Rational in
 open Purelib.Data.Rat in

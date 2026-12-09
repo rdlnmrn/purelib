@@ -28,16 +28,12 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.List.OfFn.Basic
 import Purelib.RationalFunctions.Curve.Canonical.Line.Segment
 import Purelib.Algebra.Quadratic.Pair.Basic
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement.Source
-import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint.Observation
 import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
-import Purelib.Data.List.Path
 import Purelib.Approximation.Gaussian.Coherent.Additive.Multiple
 import Purelib.Geometry.Space.Sphere.Stereographic.Cells
-import Purelib.Geometry.Surfaces.Triangulation.Turning.Expression.Source.Path
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Differential
 import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -45,8 +41,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Logarithm.Admission
 import Purelib.Geometry.Rational.Plane.Turn.Differential
 import Purelib.Integration.Program.Gaussian.Admission
-import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Filling.Source
-import Purelib.Topology.Surface.Triangulation.Boundary.Components
 import Purelib.Approximation.Gaussian.Coherent.Additive
 import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Boundaries.Preparation
@@ -54,7 +48,6 @@ import Purelib.RationalFunctions.Curve.Differential
 import Purelib.Geometry.Plane.Quadrant
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Contraction
 
 import Purelib.Approximation.Gaussian.Coherent.Additive.Sum.Observation
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Triangle.Integral
@@ -709,7 +702,7 @@ private def row (read : Corner Octahedron.owner → CoherentNamed) (triple : Fin
     dsimp only [tripleRows]
     rewrite [vectorOfFn_apply]
     rfl
-  refine ⟨first, last, ⟨?_, rfl, target⟩⟩
+  refine ⟨first, last, ?_, rfl, target⟩
   rewrite [source]
   change NamedEquivalent _ (CoherentNamed.add (triple face) (CoherentNamed.Coherence.exact 0)).name
   rewrite [original face]
@@ -765,9 +758,9 @@ public def curved_order : NamedEquivalent folds.1.name tripleFolds.1.name := by
     (List.ofFn fun face : Fin 8 => face) folds.2 tripleFolds.1
     (congrArg (fun word : List (Corner Octahedron.owner) => Sum.sumList (word.map heads)) corner_word).symm
     (by rewrite [triple_word, OfFn.Basic.map_ofFn]; rfl)
-  have kept := curvedFlattened.2.2.val
-  have first : curvedFlattened.1 = folds.2 := same.1
-  have last : curvedFlattened.2.1 = tripleFolds.1 := same.2
+  have kept := curvedFlattened.comparison
+  have first : curvedFlattened.first = folds.2 := same.1
+  have last : curvedFlattened.last = tripleFolds.1 := same.2
   rewrite [last, first] at kept
   exact reordered.trans kept
 
@@ -778,9 +771,9 @@ public def reference_order : NamedEquivalent Euler.folds.1.name tripleFolds.2.na
     (congrArg (fun word : List (Corner Octahedron.owner) =>
     Sum.sumList (word.map Euler.heads)) corner_word).symm
     (by rewrite [triple_word, OfFn.Basic.map_ofFn]; rfl)
-  have kept := referenceFlattened.2.2.val
-  have first : referenceFlattened.1 = Euler.folds.2 := same.1
-  have last : referenceFlattened.2.1 = tripleFolds.2 := same.2
+  have kept := referenceFlattened.comparison
+  have first : referenceFlattened.first = Euler.folds.2 := same.1
+  have last : referenceFlattened.last = tripleFolds.2 := same.2
   rewrite [last, first] at kept
   exact referenceReordered.trans kept
 
@@ -877,90 +870,3 @@ public def meaning : NamedEquivalent Euler.output.name (CoherentNamed.add output
     (replace.trans (swap.trans cancel)).symm
 
 end Purelib.Examples.Geometry.Sphere.Ordinary.Incidence.Total
-
-namespace Purelib.Examples.Geometry.Sphere.Ordinary.Incidence.Balance
-
-open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Geometry.Space.Sphere.Stereographic
-open Purelib.Topology.Surface.Triangulation
-open Purelib.Geometry.Surfaces.Triangulation.Turning.Seam (Filling)
-open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence (coherentAdd_respects)
-open Purelib.Approximation.Gaussian.Coherent.Additive
-open Reference.Seams
-open Reference.Seams.Links.Rows.Weights
-open Links.Based.Star.Whole.Actual.Matched
-open QuotientTrace.Sources.Radial.Realized.Canonical
-
-/-- The two retained original Euler source owners read the same independently proved incidence in the same period.
-
-Each owner keeps its own completed source/controller tuple. The original
-corner enumeration derives one reading; the original reference scan
-derives the other. The exact octahedron incidence determines their common
-integer without an output, exponential or desired-count premise.
--/
-private def euler : NamedEquivalent Euler.output.name Links.Frame.eulerOutput.name := by
-  have read := Euler.reading
-  rewrite [Octahedron.euler] at read
-  exact read.trans ((Multiple.intMultiple_mul canonicalFolds.1 2).trans Links.Frame.euler_reading.symm)
-
-/-- The actual twelve-programme frame is the negative of the genuine ordinary-plus-curved-corner contribution.
-
-The full ordinary coefficient uses the true velocity and acceleration
-banks. Actual complementary-half programmes and the checked occurrence
-permutation identify its curved-corner correction. Both original frame
-and corner/source owners remain distinct operands; their relation is
-derived through the independently constructed geometric Euler readers.
--/
-private def frame : NamedEquivalent QuotientTrace.quotientOutput.name
-    (CoherentNamed.neg (CoherentNamed.add Total.output Total.ordinaryWhole)).name :=
-  Links.Frame.frame_euler.trans (coherentNeg_respects _ _ (euler.symm.trans Total.meaning))
-
-/-- The same admitted eight-face curvature whole has the actual ordinary and curved-corner source interpretation. -/
-public def curvature : NamedEquivalent Reference.Curved.Curvature.Surface.output.name
-    (CoherentNamed.add Total.output Total.ordinaryWhole).name :=
-  Euler.curvature.trans Total.meaning
-
-/-- Retain the actual signed physical contribution from the two distinct complete source folds. -/
-@[expose] public def negativeContribution := CoherentNamed.neg (CoherentNamed.add Total.output Total.ordinaryWhole)
-
-/-- Retain the full corrected interior head without discarding any canonical or filled source occurrence. -/
-@[expose] public def negativeInterior := CoherentNamed.neg Fold.correctedInterior
-
-/-- The source residual retains boundary, the physical contributions and the full corrected interior. -/
-@[expose] public def residual := Sum.sumList [Links.balance.1.1, negativeContribution, negativeInterior]
-
-/-- The source-residual transplant changes only its middle head through the genuine frame/source controller. -/
-private def residual_meaning : NamedEquivalent Fold.residual.name residual.name := by
-  let zero := CoherentNamed.Coherence.exact 0
-  let tail := CoherentNamed.add negativeInterior zero
-  have middle := coherentAdd_respects QuotientTrace.quotientOutput negativeContribution tail tail
-    frame (NamedEquivalent.refl _)
-  have compared := coherentAdd_respects Links.balance.1.1 Links.balance.1.1
-    (CoherentNamed.add QuotientTrace.quotientOutput tail) (CoherentNamed.add negativeContribution tail)
-    (NamedEquivalent.refl _) middle
-  have before : NamedEquivalent Fold.residual.name
-      (Sum.sumList [Links.balance.1.1, negativeContribution, negativeInterior]).name :=
-    Eq.ndrec (motive := fun head : CoherentNamed => NamedEquivalent head.name
-      (Sum.sumList [Links.balance.1.1, negativeContribution, negativeInterior]).name)
-      compared Fold.residual_original.symm
-  exact before
-
-/-- The actual original SourceBalance has its true physical ordinary/corner/frame interpretation with full residual.
-
-The six canonical-minus-filled sources, the developed term, both signed
-reference folds, old twelve frame programmes and both independent integer
-inventories remain retained. No correction is assigned zero and no Euler,
-curvature, winding or source balance is supplied as a premise.
--/
-public def source_balance : NamedEquivalent Links.balance.output.name residual.name :=
-  Fold.source_balance.trans residual_meaning
-
-/-- The complete physical residual reads the same original computed integer and canonical period. -/
-private def residual_reading : NamedEquivalent residual.name
-    (CoherentNamed.mul (CoherentNamed.Coherence.exact
-      (Filling.physicalSourceResidual Links.cached Links.observed Links.components Links.componentObserved : Canonical))
-      canonicalFolds.1).name := source_balance.symm.trans Links.reading
-
-end Purelib.Examples.Geometry.Sphere.Ordinary.Incidence.Balance

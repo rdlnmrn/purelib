@@ -204,6 +204,22 @@ end SquareCoordinates
 end Source
 
 set_option genInjectivity false in
+/-- Exact construction equalities for a retained guarded homogeneous composition. -/
+structure GuardedLaws (input : RationalFunction 2) {arity : Nat}
+    {coordinates : Fin 2 → RationalFunction arity} (source : Source coordinates)
+    (degree : Nat) (numerator denominator : Sparse Rational arity)
+    (result : RationalFunction arity) : Prop where
+  /-- The bound retains the actual original maximum computation. -/
+  degree_eq : degree = max input.numerator.totalDegree input.denominator.totalDegree
+  /-- The numerator clearing uses the same original source and degree caches. -/
+  numerator_eq : numerator = input.numerator.homogeneousSubstitute source.first source.second source.denominator degree
+  /-- The denominator clearing uses the same original source and degree caches. -/
+  denominator_eq : denominator =
+    input.denominator.homogeneousSubstitute source.first source.second source.denominator degree
+  /-- Both result coordinates retain the actual original shared-denominator guard. -/
+  result_eq : result = ⟨Sparse.mul source.denominator numerator, Sparse.mul source.denominator denominator⟩
+
+set_option genInjectivity false in
 /-- Actual guarded homogeneous composition retaining its original input and shared source caches.
 
 The degree comes from the original outer coefficient lists. The two original
@@ -215,21 +231,14 @@ structure Guarded (input : RationalFunction 2) {arity : Nat}
     {coordinates : Fin 2 → RationalFunction arity} (source : Source coordinates) where
   /-- The common total-degree bound computed from the original two coefficient lists. -/
   degree : Nat
-  /-- The bound retains the actual original maximum computation. -/
-  degree_eq : degree = max input.numerator.totalDegree input.denominator.totalDegree
   /-- The original numerator's actual homogeneous substitution. -/
   numerator : Sparse Rational arity
-  /-- The numerator clearing uses the same original source and degree caches. -/
-  numerator_eq : numerator = input.numerator.homogeneousSubstitute source.first source.second source.denominator degree
   /-- The original denominator's actual homogeneous substitution. -/
   denominator : Sparse Rational arity
-  /-- The denominator clearing uses the same original source and degree caches. -/
-  denominator_eq : denominator =
-    input.denominator.homogeneousSubstitute source.first source.second source.denominator degree
   /-- The actual original rational-expression result, retaining its extra original source guard. -/
   result : RationalFunction arity
-  /-- Both result coordinates retain the actual original shared-denominator guard. -/
-  result_eq : result = ⟨Sparse.mul source.denominator numerator, Sparse.mul source.denominator denominator⟩
+  /-- Exact construction equalities for the cached degree, clearings, and guarded result. -/
+  laws : GuardedLaws input source degree numerator denominator result
 
 constructive_injectivity Guarded
 
@@ -237,6 +246,28 @@ namespace Guarded
 
 variable {arity : Nat} {coordinates : Fin 2 → RationalFunction arity}
 variable {input : RationalFunction 2} {source : Source coordinates}
+
+/-- The bound retains the actual original maximum computation. -/
+theorem degree_eq (value : Guarded input source) :
+    value.degree = max input.numerator.totalDegree input.denominator.totalDegree :=
+  value.laws.degree_eq
+
+/-- The numerator clearing uses the same original source and degree caches. -/
+theorem numerator_eq (value : Guarded input source) :
+    value.numerator =
+      input.numerator.homogeneousSubstitute source.first source.second source.denominator value.degree :=
+  value.laws.numerator_eq
+
+/-- The denominator clearing uses the same original source and degree caches. -/
+theorem denominator_eq (value : Guarded input source) :
+    value.denominator =
+      input.denominator.homogeneousSubstitute source.first source.second source.denominator value.degree :=
+  value.laws.denominator_eq
+
+/-- Both result coordinates retain the actual original shared-denominator guard. -/
+theorem result_eq (value : Guarded input source) :
+    value.result = ⟨Sparse.mul source.denominator value.numerator, Sparse.mul source.denominator value.denominator⟩ :=
+  value.laws.result_eq
 
 /-- Adopt all supplied original homogeneous and result caches with their actual procedure identities. -/
 @[expose] def ofCaches (input : RationalFunction 2) (source : Source coordinates) (degree : Nat)
@@ -250,7 +281,8 @@ variable {input : RationalFunction 2} {source : Source coordinates}
     (result : RationalFunction arity)
     (result_eq : result = ⟨Sparse.mul source.denominator numerator, Sparse.mul source.denominator denominator⟩) :
     Guarded input source :=
-  ⟨degree, degree_eq, numerator, numerator_eq, denominator, denominator_eq, result, result_eq⟩
+  { degree, numerator, denominator, result
+    laws := { degree_eq, numerator_eq, denominator_eq, result_eq } }
 
 /-- Adopt the same three bounded power tables for both original homogeneous coefficient substitutions.
 

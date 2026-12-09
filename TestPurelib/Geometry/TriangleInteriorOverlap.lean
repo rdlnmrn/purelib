@@ -32,11 +32,11 @@ private def midpoint : Point Rational := ⟨3 / 2, 0⟩
 
 /-- The supplied original vertex, with its actual closed coordinates. -/
 private def vertex : LiesOnTriangle.Weights a a b c :=
-  ⟨1, 0, 0, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨⟨1, by decide⟩, ⟨0, by decide⟩, ⟨0, by decide⟩, by decide, by decide⟩
 
 /-- A genuine point on the original first edge, including its exact weights. -/
 private def edge : LiesOnTriangle.Weights midpoint a b c :=
-  ⟨7 / 8, 1 / 8, 0, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨⟨7 / 8, by decide⟩, ⟨1 / 8, by decide⟩, ⟨0, by decide⟩, by decide, by decide⟩
 
 /-- The vertex has positive coordinates in the second original triangle. -/
 private def vertexInside : InteriorPoint d e f :=
@@ -56,7 +56,7 @@ private def reverseOverlap := sharedPoint edge reverseInside (by decide) (by dec
 
 /-- The same supplied edge point is the final endpoint of another original edge. -/
 private def endVertex : LiesOnTriangle.Weights midpoint a midpoint c :=
-  ⟨0, 1, 0, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨⟨0, by decide⟩, ⟨1, by decide⟩, ⟨0, by decide⟩, by decide, by decide⟩
 
 private def endOverlap := sharedPoint endVertex edgeInside (by decide) (by decide)
 

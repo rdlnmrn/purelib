@@ -12,7 +12,7 @@ import Purelib.Geometry.Plane.Metric.Connection.Scaled.Pullback
 import Purelib.Geometry.Plane.Metric.Field.Conformal
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Triangle.Metric
-import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Triangle
+public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Triangle
 import Purelib.RationalFunctions.Curve.Turning.Expression
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Polynomial.Dense.Basic
@@ -24,7 +24,6 @@ import Purelib.RationalFunctions.Multivariate.Differential
 import Purelib.RationalFunctions.Multivariate.Basic
 
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Boundaries
-import Purelib.Geometry.Plane.Point.RationalMap.ThirdDerivatives
 import Purelib.Geometry.Plane.Point.RationalMap.Composition
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 import Purelib.Geometry.Plane.Metric.Connection.Scaled.FrameChange.Pullback
@@ -112,7 +111,8 @@ import Purelib.Integration.Program.Gaussian.Arithmetic
 
 import Purelib.Geometry.Rational.Plane.Turn.Path.Expression
 
-public import Purelib.Examples.Geometry.Sphere.Reference.Curved.Phi.Curvature
+public import Purelib.Examples.Geometry.Sphere.Reference.Curved.Phi.Jets
+import Purelib.Examples.Geometry.Sphere.Reference.Curved.Phi.Curvature
 
 /-!
 # Reference Curved Phi Cells on the original stereographic sphere
@@ -138,6 +138,7 @@ open Purelib.RationalFunctions.Curve.Canonical
 open Purelib.LinearAlgebra.Coordinates2 (Matrix)
 open Purelib.Algebra.Quadratic renaming Pair → QuadraticPair
 
+set_option genInjectivity false in
 /-- The actual missing inner chord retains the two original maps and one shared guarded construction.
 
 Only its genuinely missing coordinate first banks, horizontal restriction
@@ -145,16 +146,26 @@ and quotient differential are cached. The original target preparation,
 positional conversion and inverse chart remain its actual parents; no
 unused positional preparation or replacement source programme is formed.
 -/
-@[expose]
-public def InnerChord (quarter : Quadrant) : Type :=
-  (clearing : Source (Point.environment (positionCoordinates.get quarter).2.1.val)) ×
-  (result : RationalMap) ×
-    RationalMap.Composition.Realization (areaCaches.get quarter).1.val
-      (positionCoordinates.get quarter).2.1.val clearing result ×
-      (_targetFirst : { value : RationalMap.FirstDerivatives //
-        RationalMap.FirstDerivatives.Equations (positionCoordinates.get quarter).2.1.val value }) ×
-      (_first : { value : RationalMap.FirstDerivatives // RationalMap.FirstDerivatives.Equations result value }) ×
-      (horizontal : RationalMap.Horizontal result 0) × horizontal.curve.Differential
+public structure InnerChord (quarter : Quadrant) where
+  /-- The cleared coordinate source for the retained target chord position map. -/
+  clearing : Source (Point.environment (positionCoordinates.get quarter).2.1.val)
+  /-- The composed inner-chord rational map in native coordinates. -/
+  result : RationalMap
+  /-- The guarded composition realization of the inverse chart with the target chord map. -/
+  realization : RationalMap.Composition.Realization (areaCaches.get quarter).inverse.val
+    (positionCoordinates.get quarter).2.1.val clearing result
+  /-- The formal first-derivative table of the target chord coordinate map. -/
+  targetFirst : RationalMap.FirstDerivatives
+  /-- The retained target first-derivative equations. -/
+  targetFirst_eq : RationalMap.FirstDerivatives.Equations (positionCoordinates.get quarter).2.1.val targetFirst
+  /-- The formal first-derivative table of the composed inner-chord map. -/
+  first : RationalMap.FirstDerivatives
+  /-- The retained composed first-derivative equations. -/
+  first_eq : RationalMap.FirstDerivatives.Equations result first
+  /-- The horizontal restriction of the composed inner-chord map at parameter zero. -/
+  horizontal : RationalMap.Horizontal result 0
+  /-- The quotient differential of the horizontal inner-chord curve. -/
+  differential : horizontal.curve.Differential
 
 /-- Whole adoption precedes every missing inner-chord composition, conversion and formal first bank. -/
 public def prepareInnerChord (quarter : Quadrant) (cached : Option (InnerChord quarter)) : InnerChord quarter :=
@@ -162,15 +173,15 @@ public def prepareInnerChord (quarter : Quadrant) (cached : Option (InnerChord q
   | some retained => retained
   | none =>
     let coordinates := (positionCoordinates.get quarter).2.1.val
-    let inverse := (areaCaches.get quarter).1.val
+    let inverse := (areaCaches.get quarter).inverse.val
     let clearing := Source.ofCoordinates (Point.environment coordinates)
     let result := RationalMap.Composition.Realization.ofMaps inverse coordinates clearing
     let targetFirst := RationalMap.FirstDerivatives.ofMap coordinates
     let first := RationalMap.FirstDerivatives.ofMap result.1
     let horizontal := RationalMap.Horizontal.ofMap result.1 0
     let differential := Purelib.RationalFunctions.Curve.RationalCurve.Differential.ofCurve horizontal.curve
-    ⟨clearing, result.1, result.2, ⟨targetFirst, RationalMap.FirstDerivatives.ofMap_equations _⟩,
-      ⟨first, RationalMap.FirstDerivatives.ofMap_equations _⟩, horizontal, differential⟩
+    ⟨clearing, result.1, result.2, targetFirst, RationalMap.FirstDerivatives.ofMap_equations _,
+      first, RationalMap.FirstDerivatives.ofMap_equations _, horizontal, differential⟩
 
 /-- A supplied whole inner chord retains its exact maps, first banks, horizontal owner and differential. -/
 private theorem prepareInnerChord_saved (quarter : Quadrant) (retained : InnerChord quarter) :
@@ -196,37 +207,37 @@ private theorem inner_target_point (quarter : Quadrant) (time : Rational) :
 public theorem inner_domains (quarter : Quadrant) (actual : InnerChord quarter) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
     (positionCoordinates.get quarter).2.1.val.Defined (⟨time, 0⟩ : Point Rational) ∧
-      (areaCaches.get quarter).1.val.Defined
+      (areaCaches.get quarter).inverse.val.Defined
         ((positionCoordinates.get quarter).2.1.val.eval (⟨time, 0⟩ : Point Rational)) ∧
-      actual.2.1.Defined (⟨time, 0⟩ : Point Rational) := by
+      actual.result.Defined (⟨time, 0⟩ : Point Rational) := by
   have first : (positionCoordinates.get quarter).2.1.val.Defined (⟨time, 0⟩ : Point Rational) := by
     rewrite [(positionCoordinates.get quarter).2.1.property]
     exact (positions.get quarter).2.1.rationalMap_defined 0 _ (inner_target_defined quarter time)
-  have last : (areaCaches.get quarter).1.val.Defined
+  have last : (areaCaches.get quarter).inverse.val.Defined
       ((positionCoordinates.get quarter).2.1.val.eval (⟨time, 0⟩ : Point Rational)) := by
-    rewrite [(areaCaches.get quarter).1.property, inner_target_point]
+    rewrite [(areaCaches.get quarter).inverse.property, inner_target_point]
     exact Sector.Triangle.fromSector_defined quarter _ (chord_inside quarter time lower upper).1
-  exact ⟨first, last, actual.2.2.1.defined _ first last⟩
+  exact ⟨first, last, actual.realization.defined _ first last⟩
 
 /-- The actual missing quotient curve is the genuine inverse-chart preimage of the original target chord. -/
 private theorem inner_point (quarter : Quadrant) (actual : InnerChord quarter) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
-    (actual.2.2.2.2.2.1).curve.point time =
-      (⟨((areaCaches.get quarter).1.val.eval ((positions.get quarter).2.1.chartPoint time)).x,
-        ((areaCaches.get quarter).1.val.eval ((positions.get quarter).2.1.chartPoint time)).y⟩ : Canonical) := by
+    (actual.horizontal).curve.point time =
+      (⟨((areaCaches.get quarter).inverse.val.eval ((positions.get quarter).2.1.chartPoint time)).x,
+        ((areaCaches.get quarter).inverse.val.eval ((positions.get quarter).2.1.chartPoint time)).y⟩ : Canonical) := by
   have domains := inner_domains quarter actual time lower upper
-  have point := actual.2.2.2.2.2.1.point time domains.2.2
-  have reading := (actual.2.2.1.eval _ domains.1 domains.2.1).trans
-    (congrArg (fun point => (areaCaches.get quarter).1.val.eval point) (inner_target_point quarter time))
+  have point := actual.horizontal.point time domains.2.2
+  have reading := (actual.realization.eval _ domains.1 domains.2.1).trans
+    (congrArg (fun point => (areaCaches.get quarter).inverse.val.eval point) (inner_target_point quarter time))
   exact point.trans (congrArg (fun point : Point Rational => (⟨point.x, point.y⟩ : Canonical)) reading)
 
 /-- The same retained inner curve stays in the actual native triangle, with no inferred inverse-region Jacobian. -/
 public theorem inner_inside (quarter : Quadrant) (actual : InnerChord quarter) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
     Sector.Triangle.Contains quarter
-      (⟨(actual.2.2.2.2.2.1.curve.point time).re,
-        (actual.2.2.2.2.2.1.curve.point time).im⟩ : Point Rational) := by
-  rewrite [inner_point quarter actual time lower upper, (areaCaches.get quarter).1.property]
+      (⟨(actual.horizontal.curve.point time).re,
+        (actual.horizontal.curve.point time).im⟩ : Point Rational) := by
+  rewrite [inner_point quarter actual time lower upper, (areaCaches.get quarter).inverse.property]
   exact Sector.Triangle.fromSector_contains quarter _ (chord_inside quarter time lower upper).1
 
 /-- The actual inverse-chart first bank pulls the old target tangent to the same cached native chord differential.
@@ -237,37 +248,36 @@ no endpoint-only tangent identification or derivative replay is used.
 -/
 private theorem inner_tangent (quarter : Quadrant) (actual : InnerChord quarter) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
-    (⟨(actual.2.2.2.2.2.2.tangent time).re, (actual.2.2.2.2.2.2.tangent time).im⟩ : Point Rational) =
+    (⟨(actual.differential.tangent time).re, (actual.differential.tangent time).im⟩ : Point Rational) =
       Point.Vector.transform (Matrix.RationalFunctions.eval
         (Point.environment ((positionCoordinates.get quarter).2.1.val.eval (⟨time, 0⟩ : Point Rational)))
-          (areaCaches.get quarter).2.1.get.jacobian) ((positions.get quarter).2.1.chartTangent time) := by
+          (areaCaches.get quarter).inverseExpressions.get.jacobian)
+        ((positions.get quarter).2.1.chartTangent time) := by
   let point : Point Rational := ⟨time, 0⟩
-  let inverse := (areaCaches.get quarter).2.1.get
-  let targetFirst := actual.2.2.2.1
-  let resultFirst := actual.2.2.2.2.1
+  let inverse := (areaCaches.get quarter).inverseExpressions.get
   have domains := inner_domains quarter actual time lower upper
   have targetEquations : RationalMap.FirstDerivatives.Equations
-      ((positions.get quarter).2.1.rationalMap 0) targetFirst.val := by
+      ((positions.get quarter).2.1.rationalMap 0) actual.targetFirst := by
     exact Eq.mp (congrArg (fun map : RationalMap =>
-      RationalMap.FirstDerivatives.Equations map targetFirst.val)
-        (positionCoordinates.get quarter).2.1.property) targetFirst.property
-  have target := (positions.get quarter).2.1.rationalMap_first_of_partials 0 targetFirst.val
+      RationalMap.FirstDerivatives.Equations map actual.targetFirst)
+        (positionCoordinates.get quarter).2.1.property) actual.targetFirst_eq
+  have target := (positions.get quarter).2.1.rationalMap_first_of_partials 0 actual.targetFirst
     targetEquations 0 point (inner_target_defined quarter time)
-  change (⟨((targetFirst.val.get 0).get 0).eval (Point.environment point),
-    ((targetFirst.val.get 0).get 1).eval (Point.environment point)⟩ : Point Rational) =
+  change (⟨((actual.targetFirst.get 0).get 0).eval (Point.environment point),
+    ((actual.targetFirst.get 0).get 1).eval (Point.environment point)⟩ : Point Rational) =
       (positions.get quarter).2.1.chartTangent time at target
-  have quotient := actual.2.2.2.2.2.1.tangent_of_partials actual.2.2.2.2.2.2
-    resultFirst.val resultFirst.property time domains.2.2
-  have first := actual.2.2.1.first_compose_of_partials inverse.first inverse.first_eq
-    targetFirst.val targetFirst.property resultFirst.val resultFirst.property point domains.1 domains.2.1 0 0
-  have last := actual.2.2.1.first_compose_of_partials inverse.first inverse.first_eq
-    targetFirst.val targetFirst.property resultFirst.val resultFirst.property point domains.1 domains.2.1 0 1
+  have quotient := actual.horizontal.tangent_of_partials actual.differential
+    actual.first actual.first_eq time domains.2.2
+  have first := actual.realization.first_compose_of_partials inverse.first inverse.first_eq
+    actual.targetFirst actual.targetFirst_eq actual.first actual.first_eq point domains.1 domains.2.1 0 0
+  have last := actual.realization.first_compose_of_partials inverse.first inverse.first_eq
+    actual.targetFirst actual.targetFirst_eq actual.first actual.first_eq point domains.1 domains.2.1 0 1
   have raw :
-      (⟨(actual.2.2.2.2.2.2.tangent time).re, (actual.2.2.2.2.2.2.tangent time).im⟩ : Point Rational) =
+      (⟨(actual.differential.tangent time).re, (actual.differential.tangent time).im⟩ : Point Rational) =
         Point.Vector.transform (Matrix.RationalFunctions.eval
           (Point.environment ((positionCoordinates.get quarter).2.1.val.eval point)) inverse.jacobian)
-          (⟨((targetFirst.val.get 0).get 0).eval (Point.environment point),
-            ((targetFirst.val.get 0).get 1).eval (Point.environment point)⟩ : Point Rational) := by
+          (⟨((actual.targetFirst.get 0).get 0).eval (Point.environment point),
+            ((actual.targetFirst.get 0).get 1).eval (Point.environment point)⟩ : Point Rational) := by
     rewrite [inverse.jacobian_eq]
     apply Point.ext
     · exact (congrArg Canonical.re quotient).trans first
@@ -331,20 +341,67 @@ open Purelib.Data renaming Vector → VectorData
 open Purelib.RationalFunctions.Multivariate (RationalFunction)
 open Purelib.Geometry.Rational.Box.PolynomialBoundary (Family)
 
+set_option genInjectivity false in
+/-- The specification equalities retained by a `RegionCorrection`. -/
+public structure RegionCorrectionLaws {map : RationalMap} (expressions : RationalMap.Expressions map)
+    (forms : VectorData (RationalFunction 2) 2)
+    (composed pulled partials : VectorData (RationalFunction 2) 2) (curl : RationalFunction 2) : Prop where
+  /-- The retained composed form satisfies the rational-map composition law. -/
+  composed_eq : RationalMap.ComposedForm map forms composed
+  /-- The retained pulled form equals the pullback of the composed form. -/
+  pulled_eq : pulled = RationalMap.pullbackForm expressions composed
+  /-- The retained partials satisfy the curl-partials specification. -/
+  partials_eq : Family.CurlPartials pulled partials
+  /-- The retained curl equals the difference of the two retained cross partials. -/
+  curl_eq : curl = RationalFunction.sub (partials.get 1) (partials.get 0)
+
+set_option genInjectivity false in
 /-- A cell correction retains the original composed form, contraction and ordered curl caches.
 
 The original Phi correction is pulled through the same genuine region.
 No frame change of the composite region is formed; the region Jacobian
 may vanish while these forward expression and curl banks remain valid.
 -/
-@[expose] public def RegionCorrection {map : RationalMap} (expressions : RationalMap.Expressions map)
-    (forms : VectorData (RationalFunction 2) 2) : Type :=
-  (composed : { value : VectorData (RationalFunction 2) 2 //
-    RationalMap.ComposedForm map forms value }) ×
-  (pulled : { value : VectorData (RationalFunction 2) 2 //
-    value = RationalMap.pullbackForm expressions composed.val }) ×
-  (partials : { value : VectorData (RationalFunction 2) 2 // Family.CurlPartials pulled.val value }) ×
-    { value : RationalFunction 2 // value = RationalFunction.sub (partials.val.get 1) (partials.val.get 0) }
+public structure RegionCorrection {map : RationalMap} (expressions : RationalMap.Expressions map)
+    (forms : VectorData (RationalFunction 2) 2) where
+  /-- The form components composed with the region map. -/
+  composed : VectorData (RationalFunction 2) 2
+  /-- The one-form pulled back along the region map expressions. -/
+  pulled : VectorData (RationalFunction 2) 2
+  /-- The cross partial derivatives of the retained pulled form. -/
+  partials : VectorData (RationalFunction 2) 2
+  /-- The scalar curl expression formed from the retained cross partials. -/
+  curl : RationalFunction 2
+  /-- The retained specification equalities for the correction caches. -/
+  laws : RegionCorrectionLaws expressions forms composed pulled partials curl
+
+namespace RegionCorrection
+
+/-- The retained composed form satisfies the rational-map composition law. -/
+public theorem composed_eq {map : RationalMap} {expressions : RationalMap.Expressions map}
+    {forms : VectorData (RationalFunction 2) 2} (s : RegionCorrection expressions forms) :
+    RationalMap.ComposedForm map forms s.composed :=
+  s.laws.composed_eq
+
+/-- The retained pulled form equals the pullback of the composed form. -/
+public theorem pulled_eq {map : RationalMap} {expressions : RationalMap.Expressions map}
+    {forms : VectorData (RationalFunction 2) 2} (s : RegionCorrection expressions forms) :
+    s.pulled = RationalMap.pullbackForm expressions s.composed :=
+  s.laws.pulled_eq
+
+/-- The retained partials satisfy the curl-partials specification. -/
+public theorem partials_eq {map : RationalMap} {expressions : RationalMap.Expressions map}
+    {forms : VectorData (RationalFunction 2) 2} (s : RegionCorrection expressions forms) :
+    Family.CurlPartials s.pulled s.partials :=
+  s.laws.partials_eq
+
+/-- The retained curl equals the difference of the two retained cross partials. -/
+public theorem curl_eq {map : RationalMap} {expressions : RationalMap.Expressions map}
+    {forms : VectorData (RationalFunction 2) 2} (s : RegionCorrection expressions forms) :
+    s.curl = RationalFunction.sub (s.partials.get 1) (s.partials.get 0) :=
+  s.laws.curl_eq
+
+end RegionCorrection
 
 /-- Adopt a whole correction before computing only missing compositions, cross partials and curl expressions. -/
 private def prepareRegionCorrection {map : RationalMap} (expressions : RationalMap.Expressions map)
@@ -358,7 +415,7 @@ private def prepareRegionCorrection {map : RationalMap} (expressions : RationalM
     let partials := VectorData.cons ((pulled.get 0).derivative 1)
       (VectorData.cons ((pulled.get 1).derivative 0) VectorData.nil)
     let curl := RationalFunction.sub (partials.get 1) (partials.get 0)
-    ⟨⟨composed, RationalMap.composeForm_original _ _⟩, ⟨pulled, rfl⟩, ⟨partials, ⟨rfl, rfl⟩⟩, ⟨curl, rfl⟩⟩
+    ⟨composed, pulled, partials, curl, ⟨RationalMap.composeForm_original _ _, rfl, ⟨rfl, rfl⟩, rfl⟩⟩
 
 /-- Whole correction adoption retains its independent coefficient and derivative owners literally. -/
 private theorem prepareRegionCorrection_saved {map : RationalMap} (expressions : RationalMap.Expressions map)
@@ -399,7 +456,7 @@ public theorem correction_domains (quarter : Quadrant) (row : Row quarter)
     (banks : SourceExpressions quarter row) (forms : SourceForms quarter row banks)
     (point : Point Rational) (inside : Sector.Triangle.Contains quarter point) :
     forms.2.2.coordinates.Defined point ∧ forms.2.2.norm.eval (Point.environment point) ≠ 0 := by
-  let data := RationalMap.Differential.ofPoint row.2.1 point (row_admitted quarter row point inside)
+  let data := RationalMap.Differential.ofPoint row.expressions point (row_admitted quarter row point inside)
   let target := Curvature.values data.image
   exact ⟨forms.2.2.coordinates_defined (factor := densityFactor) data (metric_admitted data.image),
     (forms.2.2.norm_positive data (densityFactor.frame target.data)).ne'⟩
@@ -416,20 +473,20 @@ private theorem region_correction_zero (quarter : Quadrant) (row : Row quarter)
     (actual : RegionCorrection expressions forms.2.2.forms)
     (point : Point Rational) (defined : map.Defined point)
     (inside : Sector.Triangle.Contains quarter (map.eval point)) :
-    actual.2.2.2.val.eval (Point.environment point) = 0 := by
+    actual.curl.eval (Point.environment point) = 0 := by
   have domains := correction_domains quarter row banks forms (map.eval point) inside
   have formDefined := forms.2.2.forms_defined_of_coordinates domains.1 domains.2
-  have first : actual.2.2.1.val.get 0 =
-      ((RationalMap.pullbackForm expressions actual.1.val).get 0).derivative 1 :=
-    actual.2.2.1.property.1.trans (congrArg
-      (fun value : VectorData (RationalFunction 2) 2 => (value.get 0).derivative 1) actual.2.1.property)
-  have second : actual.2.2.1.val.get 1 =
-      ((RationalMap.pullbackForm expressions actual.1.val).get 1).derivative 0 :=
-    actual.2.2.1.property.2.trans (congrArg
-      (fun value : VectorData (RationalFunction 2) 2 => (value.get 1).derivative 0) actual.2.1.property)
-  have original := RationalMap.pullbackForm_curl_eval expressions actual.1.property point defined
-    formDefined forms.2.2.derivatives forms.2.2.derivatives_eq actual.2.2.1.val first second
-    actual.2.2.2.val forms.2.2.exterior actual.2.2.2.property forms.2.2.exterior_eq
+  have first : actual.partials.get 0 =
+      ((RationalMap.pullbackForm expressions actual.composed).get 0).derivative 1 :=
+    actual.partials_eq.1.trans (congrArg
+      (fun value : VectorData (RationalFunction 2) 2 => (value.get 0).derivative 1) actual.pulled_eq)
+  have second : actual.partials.get 1 =
+      ((RationalMap.pullbackForm expressions actual.composed).get 1).derivative 0 :=
+    actual.partials_eq.2.trans (congrArg
+      (fun value : VectorData (RationalFunction 2) 2 => (value.get 1).derivative 0) actual.pulled_eq)
+  have original := RationalMap.pullbackForm_curl_eval expressions actual.composed_eq point defined
+    formDefined forms.2.2.derivatives forms.2.2.derivatives_eq actual.partials first second
+    actual.curl forms.2.2.exterior actual.curl_eq forms.2.2.exterior_eq
   exact original.trans ((congrArg
     (fun value : Rational => value * expressions.determinant.eval (Point.environment point))
     (forms.2.2.exterior_zero_of_coordinates domains.1 domains.2)).trans
@@ -443,7 +500,7 @@ public theorem triangle_preimage_domain (quarter : Quadrant) (point : Point Rati
   have defined : (Curvature.triangleMaps.get quarter).Defined point := by
     rewrite [Curvature.triangle_original]
     exact Sector.Triangle.Radial.Map.defined quarter _
-  exact preimage_region_domain quarter (areaCaches.get quarter).1 (triangleRegion quarter) point defined
+  exact preimage_region_domain quarter (areaCaches.get quarter).inverse (triangleRegion quarter) point defined
     (Sector.Triangle.Integral.contains (Curvature.triangle_original quarter) point inside).1
 
 /-- The original cap preimage keeps the same true box and its actual native image domain. -/
@@ -454,13 +511,13 @@ public theorem cap_preimage_domain (quarter : Quadrant) (point : Point Rational)
   have defined : (capMaps quarter).Defined point := by
     rewrite [cap_original]
     exact Sector.Cap.Map.defined (preparations.get quarter) _
-  exact preimage_region_domain quarter (areaCaches.get quarter).1 (capRegion quarter) point defined
+  exact preimage_region_domain quarter (areaCaches.get quarter).inverse (capRegion quarter) point defined
     (Sector.Cap.Integral.contains (preparations.get quarter) (cap_original quarter) point inside).1
 
 /-- The retained triangle correction has genuine zero curl at every original closed-box sample. -/
 private theorem triangle_correction_zero (quarter : Quadrant) (point : Point Rational)
     (inside : Purelib.Geometry.Rational.Box.unit.Contains (⟨point.x, point.y⟩ : Canonical)) :
-    (regionCorrections.get quarter).1.2.2.2.val.eval (Point.environment point) = 0 := by
+    (regionCorrections.get quarter).1.curl.eval (Point.environment point) = 0 := by
   have domains := triangle_preimage_domain quarter point inside
   exact region_correction_zero quarter (caches.2.get quarter) (sourceExpressions.get quarter)
     (sourceForms.get quarter) (triangleRegion quarter).2 (regionCorrections.get quarter).1
@@ -469,7 +526,7 @@ private theorem triangle_correction_zero (quarter : Quadrant) (point : Point Rat
 /-- The same cap correction retains zero curl without an invertible cap-region requirement. -/
 private theorem cap_correction_zero (quarter : Quadrant) (point : Point Rational)
     (inside : Purelib.Geometry.Rational.Box.unit.Contains (⟨point.x, point.y⟩ : Canonical)) :
-    (regionCorrections.get quarter).2.2.2.2.val.eval (Point.environment point) = 0 := by
+    (regionCorrections.get quarter).2.curl.eval (Point.environment point) = 0 := by
   have domains := cap_preimage_domain quarter point inside
   exact region_correction_zero quarter (caches.2.get quarter) (sourceExpressions.get quarter)
     (sourceForms.get quarter) (capRegion quarter).2 (regionCorrections.get quarter).2
@@ -481,11 +538,11 @@ section InnerIncidence
 
 /-- The original inverse-preimage factory gives its actual value on the retained target domain. -/
 private theorem preimage_value (quarter : Quadrant) {target : RationalMap}
-    (region : PreimageRegion (areaCaches.get quarter).1.val target) (point : Point Rational)
+    (region : PreimageRegion (areaCaches.get quarter).inverse.val target) (point : Point Rational)
     (defined : target.Defined point) (inside : Sector.Contains quarter (target.eval point)) :
-    region.1.val.eval point = (areaCaches.get quarter).1.val.eval (target.eval point) := by
-  have inverseDefined : (areaCaches.get quarter).1.val.Defined (target.eval point) := by
-    rewrite [(areaCaches.get quarter).1.property]
+    region.1.val.eval point = (areaCaches.get quarter).inverse.val.eval (target.eval point) := by
+  have inverseDefined : (areaCaches.get quarter).inverse.val.Defined (target.eval point) := by
+    rewrite [(areaCaches.get quarter).inverse.property]
     exact Sector.Triangle.fromSector_defined quarter _ inside
   exact (congrArg (fun map : RationalMap => map.eval point) region.1.property).trans
     (RationalMap.compose_eval _ _ point defined inverseDefined)
@@ -493,18 +550,18 @@ private theorem preimage_value (quarter : Quadrant) {target : RationalMap}
 /-- The same inverse and target expression banks derive the native region's original directed partial. -/
 private theorem preimage_partial (quarter : Quadrant) {target : RationalMap}
     (targetExpressions : RationalMap.Expressions target)
-    (region : PreimageRegion (areaCaches.get quarter).1.val target) (point : Point Rational)
+    (region : PreimageRegion (areaCaches.get quarter).inverse.val target) (point : Point Rational)
     (defined : target.Defined point) (inside : Sector.Contains quarter (target.eval point))
     (direction : Fin 2) :
     (⟨((region.2.first.get direction).get 0).eval (Point.environment point),
       ((region.2.first.get direction).get 1).eval (Point.environment point)⟩ : Point Rational) =
       Point.Vector.transform (Matrix.RationalFunctions.eval (Point.environment (target.eval point))
-        (areaCaches.get quarter).2.1.get.jacobian)
+        (areaCaches.get quarter).inverseExpressions.get.jacobian)
         ⟨((targetExpressions.first.get direction).get 0).eval (Point.environment point),
           ((targetExpressions.first.get direction).get 1).eval (Point.environment point)⟩ := by
-  let inverse := (areaCaches.get quarter).2.1.get
-  have inverseDefined : (areaCaches.get quarter).1.val.Defined (target.eval point) := by
-    rewrite [(areaCaches.get quarter).1.property]
+  let inverse := (areaCaches.get quarter).inverseExpressions.get
+  have inverseDefined : (areaCaches.get quarter).inverse.val.Defined (target.eval point) := by
+    rewrite [(areaCaches.get quarter).inverse.property]
     exact Sector.Triangle.fromSector_defined quarter _ inside
   let composite := region.2.cast region.1.property
   have first := RationalMap.Expressions.first_compose inverse targetExpressions composite point
@@ -522,11 +579,11 @@ private theorem preimage_partial (quarter : Quadrant) {target : RationalMap}
 /-- The missing inner curve is the identical directed side occurrence in both original preimage regions. -/
 public theorem inner_region_points (quarter : Quadrant) (actual : InnerChord quarter) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
-    (⟨(actual.2.2.2.2.2.1.curve.point time).re,
-      (actual.2.2.2.2.2.1.curve.point time).im⟩ : Point Rational) =
+    (⟨(actual.horizontal.curve.point time).re,
+      (actual.horizontal.curve.point time).im⟩ : Point Rational) =
         (triangleRegion quarter).1.val.eval ⟨1, time⟩ ∧
-    (⟨(actual.2.2.2.2.2.1.curve.point time).re,
-      (actual.2.2.2.2.2.1.curve.point time).im⟩ : Point Rational) =
+    (⟨(actual.horizontal.curve.point time).re,
+      (actual.horizontal.curve.point time).im⟩ : Point Rational) =
         (capRegion quarter).1.val.eval ⟨time, 1⟩ := by
   have targetInside := (chord_inside quarter time lower upper).1
   have triangleDefined : (Curvature.triangleMaps.get quarter).Defined (⟨1, time⟩ : Point Rational) := by
@@ -547,9 +604,9 @@ public theorem inner_region_points (quarter : Quadrant) (actual : InnerChord qua
   have native := inner_point quarter actual time lower upper
   constructor
   · exact (congrArg (fun value : Canonical => (⟨value.re, value.im⟩ : Point Rational)) native).trans
-      ((congrArg (areaCaches.get quarter).1.val.eval target).symm.trans triangleValue.symm)
+      ((congrArg (areaCaches.get quarter).inverse.val.eval target).symm.trans triangleValue.symm)
   · exact (congrArg (fun value : Canonical => (⟨value.re, value.im⟩ : Point Rational)) native).trans
-      ((congrArg (areaCaches.get quarter).1.val.eval cap).symm.trans capValue.symm)
+      ((congrArg (areaCaches.get quarter).inverse.val.eval cap).symm.trans capValue.symm)
 
 /-- Both independently retained region partials read the same genuine new inner-curve differential.
 
@@ -561,10 +618,10 @@ public theorem inner_region_tangents (quarter : Quadrant) (actual : InnerChord q
     (lower : 0 ≤ time) (upper : time ≤ 1) :
     (⟨((triangleRegion quarter).2.first.get 1 |>.get 0).eval (Point.environment ⟨1, time⟩),
       ((triangleRegion quarter).2.first.get 1 |>.get 1).eval (Point.environment ⟨1, time⟩)⟩ : Point Rational) =
-        ⟨(actual.2.2.2.2.2.2.tangent time).re, (actual.2.2.2.2.2.2.tangent time).im⟩ ∧
+        ⟨(actual.differential.tangent time).re, (actual.differential.tangent time).im⟩ ∧
     (⟨((capRegion quarter).2.first.get 0 |>.get 0).eval (Point.environment ⟨time, 1⟩),
       ((capRegion quarter).2.first.get 0 |>.get 1).eval (Point.environment ⟨time, 1⟩)⟩ : Point Rational) =
-        ⟨(actual.2.2.2.2.2.2.tangent time).re, (actual.2.2.2.2.2.2.tangent time).im⟩ := by
+        ⟨(actual.differential.tangent time).re, (actual.differential.tangent time).im⟩ := by
   have targetInside := (chord_inside quarter time lower upper).1
   have triangleDefined : (Curvature.triangleMaps.get quarter).Defined (⟨1, time⟩ : Point Rational) := by
     rewrite [Curvature.triangle_original]
@@ -609,9 +666,10 @@ open Purelib.Geometry.Rational.Plane
 
 /-- Read the two already retained square-cleared first-column polynomials as one exact quotient-map view. -/
 public def innerColumnMap (quarter : Quadrant) : RationalMap :=
-  ⟨RationalFunction.ofPolynomial ((phaseRows.get quarter).2.1.val.get 0),
-    RationalFunction.ofPolynomial ((phaseRows.get quarter).2.1.val.get 1)⟩
+  ⟨RationalFunction.ofPolynomial ((phaseRows.get quarter).columns.val.get 0),
+    RationalFunction.ofPolynomial ((phaseRows.get quarter).columns.val.get 1)⟩
 
+set_option genInjectivity false in
 /-- Only the actual missing inner restriction and its first/preparation caches are constructed.
 
 The outer polynomials remain the original shared phase clearing. The
@@ -619,13 +677,21 @@ native inner map remains the already retained inverse-chord owner; its
 actual position may be zero. Only the nonzero output phase has a turning
 preparation, and no new phase scanner or outer-side bank is created.
 -/
-@[expose]
-public def InnerPhase (quarter : Quadrant) (native : InnerChord quarter) : Type :=
-  (clearing : Source (Point.environment native.2.1)) ×
-  (result : RationalMap) ×
-    RationalMap.Composition.Realization (innerColumnMap quarter) native.2.1 clearing result ×
-    (_first : { value : RationalMap.FirstDerivatives // RationalMap.FirstDerivatives.Equations result value }) ×
-      (horizontal : RationalMap.Horizontal result 0) × Prepared horizontal.curve 0 1
+public structure InnerPhase (quarter : Quadrant) (native : InnerChord quarter) where
+  /-- The cleared coordinate source for the retained native inner-chord map. -/
+  clearing : Source (Point.environment native.result)
+  /-- The composed inner-phase rational map. -/
+  result : RationalMap
+  /-- The guarded composition realization of the inner column map with the native inner chord. -/
+  realization : RationalMap.Composition.Realization (innerColumnMap quarter) native.result clearing result
+  /-- The formal first-derivative table of the composed inner-phase map. -/
+  first : RationalMap.FirstDerivatives
+  /-- The retained first-derivative equations of the inner-phase map. -/
+  first_eq : RationalMap.FirstDerivatives.Equations result first
+  /-- The horizontal restriction of the inner-phase map at parameter zero. -/
+  horizontal : RationalMap.Horizontal result 0
+  /-- The turning preparation of the horizontal inner-phase curve on the unit interval. -/
+  prepared : Prepared horizontal.curve 0 1
 
 /-- Whole adoption precedes every missing inner phase restriction and its original quotient preparation. -/
 public def prepareInnerPhase (quarter : Quadrant) (native : InnerChord quarter)
@@ -633,13 +699,13 @@ public def prepareInnerPhase (quarter : Quadrant) (native : InnerChord quarter)
   match cached with
   | some retained => retained
   | none =>
-    let clearing := Source.ofCoordinates (Point.environment native.2.1)
-    let result := RationalMap.Composition.Realization.ofMaps (innerColumnMap quarter) native.2.1 clearing
+    let clearing := Source.ofCoordinates (Point.environment native.result)
+    let result := RationalMap.Composition.Realization.ofMaps (innerColumnMap quarter) native.result clearing
     let first := RationalMap.FirstDerivatives.ofMap result.1
     let horizontal := RationalMap.Horizontal.ofMap result.1 0
     let differential := Purelib.RationalFunctions.Curve.RationalCurve.Differential.ofCurve horizontal.curve
     let prepared := Prepared.ofDifferential differential 0 1
-    ⟨clearing, result.1, result.2, ⟨first, RationalMap.FirstDerivatives.ofMap_equations _⟩,
+    ⟨clearing, result.1, result.2, first, RationalMap.FirstDerivatives.ofMap_equations _,
       horizontal, prepared⟩
 
 /-- A supplied inner phase retains its whole original result, horizontal and prepared quotient caches. -/
@@ -670,7 +736,7 @@ private theorem inner_target_denominator (quarter : Quadrant) (time : Rational) 
 /-- Every retained inverse coordinate has a true unit denominator floor on the original target sector. -/
 private theorem inner_inverse_denominator (quarter : Quadrant) (point : Point Rational)
     (inside : Sector.Contains quarter point) (axis : Fin 2) :
-    1 ≤ (Point.environment (areaCaches.get quarter).1.val axis).denominator.eval (Point.environment point) := by
+    1 ≤ (Point.environment (areaCaches.get quarter).inverse.val axis).denominator.eval (Point.environment point) := by
   have first : (1 : Rational) ≤ 1 + (Quadrant.unrotate quarter point).x :=
     (Arithmetic.add_le_add_direct (by decide : (1 : Rational) ≤ 1) inside.2.1)
   have last : (1 : Rational) ≤ 1 + (Quadrant.unrotate quarter point).x +
@@ -683,7 +749,7 @@ private theorem inner_inverse_denominator (quarter : Quadrant) (point : Point Ra
         (1 + (Quadrant.unrotate quarter point).x + (Quadrant.unrotate quarter point).y) :=
     (by decide : (1 : Rational) = 1 * 1).trans_le
       (Arithmetic.mul_le_mul_direct first last (by decide) ((by decide : (0 : Rational) ≤ 1).trans first))
-  rewrite [(areaCaches.get quarter).1.property]
+  rewrite [(areaCaches.get quarter).inverse.property]
   have choices : ∀ axis : Fin 2, axis = 0 ∨ axis = 1 := by decide
   rcases choices axis with rfl | rfl
   · exact lower.trans_eq (Sector.Triangle.fromSector_denominator_eval quarter point).symm
@@ -694,26 +760,26 @@ private theorem inner_inverse_denominator (quarter : Quadrant) (point : Point Ra
 /-- Actual guarded or literal inner compositions preserve the retained inverse denominator floor. -/
 public theorem inner_denominator (quarter : Quadrant) (native : InnerChord quarter) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) (axis : Fin 2) :
-    1 ≤ (Point.environment native.2.1 axis).denominator.eval (Point.environment (⟨time, 0⟩ : Point Rational)) := by
+    1 ≤ (Point.environment native.result axis).denominator.eval (Point.environment (⟨time, 0⟩ : Point Rational)) := by
   let input : Point Rational := ⟨time, 0⟩
   have source := inner_target_denominator quarter time
   have reading := coordinate_polynomial_reading (positionCoordinates.get quarter).2.1.val input
-    (Point.environment (areaCaches.get quarter).1.val axis).denominator
+    (Point.environment (areaCaches.get quarter).inverse.val axis).denominator
   have point := inner_target_point quarter time
   have floor := inner_inverse_denominator quarter ((positions.get quarter).2.1.chartPoint time)
     (chord_inside quarter time lower upper).1 axis
   have original : (1 : Rational) ≤
-      (Point.environment (areaCaches.get quarter).1.val axis).denominator.eval
+      (Point.environment (areaCaches.get quarter).inverse.val axis).denominator.eval
         (fun axis => (Point.environment (positionCoordinates.get quarter).2.1.val axis).eval
           (Point.environment input)) :=
     floor.trans_eq ((congrArg (fun value : Point Rational =>
-      (Point.environment (areaCaches.get quarter).1.val axis).denominator.eval (Point.environment value))
+      (Point.environment (areaCaches.get quarter).inverse.val axis).denominator.eval (Point.environment value))
       point).symm.trans reading.symm)
   have choices : ∀ axis : Fin 2, axis = 0 ∨ axis = 1 := by decide
   rcases choices axis with rfl | rfl
-  · exact original.trans (native.2.2.1.first.denominator_lower (Point.environment input) source
+  · exact original.trans (native.realization.first.denominator_lower (Point.environment input) source
       ((by decide : (0 : Rational) ≤ 1).trans original))
-  · exact original.trans (native.2.2.1.second.denominator_lower (Point.environment input) source
+  · exact original.trans (native.realization.second.denominator_lower (Point.environment input) source
       ((by decide : (0 : Rational) ≤ 1).trans original))
 
 /-- The original polynomial column map is globally defined by its actual unit denominator records. -/
@@ -724,17 +790,17 @@ private theorem inner_column_defined (quarter : Quadrant) (point : Point Rationa
 /-- The new phase restriction keeps its actual guarded domains and same original native position. -/
 private theorem inner_phase_point (quarter : Quadrant) (native : InnerChord quarter)
     (actual : InnerPhase quarter native) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    actual.2.2.2.2.1.curve.point time =
-      (⟨((phaseRows.get quarter).2.1.val.get 0).eval
-        (Point.environment (native.2.1.eval (⟨time, 0⟩ : Point Rational))),
-        ((phaseRows.get quarter).2.1.val.get 1).eval
-        (Point.environment (native.2.1.eval (⟨time, 0⟩ : Point Rational)))⟩ : Canonical) := by
+    actual.horizontal.curve.point time =
+      (⟨((phaseRows.get quarter).columns.val.get 0).eval
+        (Point.environment (native.result.eval (⟨time, 0⟩ : Point Rational))),
+        ((phaseRows.get quarter).columns.val.get 1).eval
+        (Point.environment (native.result.eval (⟨time, 0⟩ : Point Rational)))⟩ : Canonical) := by
   have nativeDomain := (inner_domains quarter native time lower upper).2.2
-  have outerDomain := inner_column_defined quarter (native.2.1.eval ⟨time, 0⟩)
-  have defined := actual.2.2.1.defined _ nativeDomain outerDomain
-  have point := (actual.2.2.2.2.1.point time defined).trans
+  have outerDomain := inner_column_defined quarter (native.result.eval ⟨time, 0⟩)
+  have defined := actual.realization.defined _ nativeDomain outerDomain
+  have point := (actual.horizontal.point time defined).trans
     (congrArg (fun value : Point Rational => (⟨value.x, value.y⟩ : Canonical))
-      (actual.2.2.1.eval _ nativeDomain outerDomain))
+      (actual.realization.eval _ nativeDomain outerDomain))
   exact point.trans (by
     apply Canonical.ext
     · exact RationalFunction.eval_ofPolynomial _ _
@@ -743,14 +809,14 @@ private theorem inner_phase_point (quarter : Quadrant) (native : InnerChord quar
 /-- The raw phase curve denominator has a paid uniform floor from its actual guarded coordinate construction. -/
 private theorem inner_phase_denominator (quarter : Quadrant) (native : InnerChord quarter)
     (actual : InnerPhase quarter native) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    1 ≤ (actual.2.2.2.2.1.curve.denominatorAt time).normSq := by
+    1 ≤ (actual.horizontal.curve.denominatorAt time).normSq := by
   let point : Point Rational := ⟨time, 0⟩
-  have first := actual.2.2.1.first.denominator_lower (Point.environment point)
+  have first := actual.realization.first.denominator_lower (Point.environment point)
     (inner_denominator quarter native time lower upper) (by
       change 0 ≤ (Sparse.constant (arity := 2) (1 : Rational)).eval _
       rewrite [Sparse.eval_constant]
       decide)
-  have last := actual.2.2.1.second.denominator_lower (Point.environment point)
+  have last := actual.realization.second.denominator_lower (Point.environment point)
     (inner_denominator quarter native time lower upper) (by
       change 0 ≤ (Sparse.constant (arity := 2) (1 : Rational)).eval _
       rewrite [Sparse.eval_constant]
@@ -760,25 +826,25 @@ private theorem inner_phase_denominator (quarter : Quadrant) (native : InnerChor
   have firstSquare := Arithmetic.pow_le_pow_direct (by decide : (0 : Rational) ≤ 1) first 2
   have lastSquare := Arithmetic.pow_le_pow_direct (by decide : (0 : Rational) ≤ 1) last 2
   exact (by decide : (1 : Rational) = 1 ^ 2 * 1 ^ 2).trans_le
-    (actual.2.2.2.2.1.denominator_sq_lower time (1 ^ 2) (1 ^ 2) (by decide) (by decide)
+    (actual.horizontal.denominator_sq_lower time (1 ^ 2) (1 ^ 2) (by decide) (by decide)
       firstSquare lastSquare)
 
 /-- The original native Horizontal reads genuine triangle membership at its actual map point. -/
 private theorem inner_map_inside (quarter : Quadrant) (native : InnerChord quarter) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
-    Sector.Triangle.Contains quarter (native.2.1.eval (⟨time, 0⟩ : Point Rational)) := by
+    Sector.Triangle.Contains quarter (native.result.eval (⟨time, 0⟩ : Point Rational)) := by
   have original := inner_inside quarter native time lower upper
-  have point := native.2.2.2.2.2.1.point time (inner_domains quarter native time lower upper).2.2
+  have point := native.horizontal.point time (inner_domains quarter native time lower upper).2.2
   exact Eq.mp (congrArg (Sector.Triangle.Contains quarter)
     (congrArg (fun value : Canonical => (⟨value.re, value.im⟩ : Point Rational)) point)) original
 
 /-- The actual new inner phase has the existing square-cleared first-column norm floor. -/
 private theorem inner_phase_norm (quarter : Quadrant) (native : InnerChord quarter)
     (actual : InnerPhase quarter native) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    1 / 16 ≤ (actual.2.2.2.2.1.curve.point time).normSq := by
-  have original := column_polynomial_lower quarter (caches.2.get quarter) (phaseRows.get quarter).1
-    (phaseRows.get quarter).2.1.val (phaseRows.get quarter).2.1.property
-    (native.2.1.eval (⟨time, 0⟩ : Point Rational)) (inner_map_inside quarter native time lower upper)
+    1 / 16 ≤ (actual.horizontal.curve.point time).normSq := by
+  have original := column_polynomial_lower quarter (caches.2.get quarter) (phaseRows.get quarter).source
+    (phaseRows.get quarter).columns.val (phaseRows.get quarter).columns.property
+    (native.result.eval (⟨time, 0⟩ : Point Rational)) (inner_map_inside quarter native time lower upper)
   have point := inner_phase_point quarter native actual time lower upper
   exact original.trans_eq ((show _ = (⟨_, _⟩ : Canonical).normSq by
     dsimp only [Canonical.normSq]
@@ -787,26 +853,26 @@ private theorem inner_phase_norm (quarter : Quadrant) (native : InnerChord quart
 /-- The original guarded composition domains define the new phase quotient on its true whole unit interval. -/
 private theorem inner_phase_defined (quarter : Quadrant) (native : InnerChord quarter)
     (actual : InnerPhase quarter native) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    actual.2.2.2.2.1.curve.denominatorAt time ≠ 0 := by
+    actual.horizontal.curve.denominatorAt time ≠ 0 := by
   have sourceDomain := (inner_domains quarter native time lower upper).2.2
-  exact actual.2.2.2.2.1.defined time (actual.2.2.1.defined _ sourceDomain (inner_column_defined _ _))
+  exact actual.horizontal.defined time (actual.realization.defined _ sourceDomain (inner_column_defined _ _))
 
 /-- Genuine original denominator and norm floors give the actual retained polynomial-edge clearance. -/
 private theorem inner_phase_clearance (quarter : Quadrant) (native : InnerChord quarter)
     (actual : InnerPhase quarter native) (time : Rational) (inside : Interval.Bounds.Contains ⟨0, 1, by decide⟩ time) :
-    1 / 16 ≤ (Turn.Path.value actual.2.2.2.2.2.edge 1 time).norm := by
-  let paid := actual.2.2.2.2.2.clearance ⟨0, 1, by decide⟩ 1 (1 / 16) (by decide) (by decide)
+    1 / 16 ≤ (Turn.Path.value actual.prepared.edge 1 time).norm := by
+  let paid := actual.prepared.clearance ⟨0, 1, by decide⟩ 1 (1 / 16) (by decide) (by decide)
     (fun time bounds => inner_phase_defined quarter native actual time bounds.1 bounds.2)
     (fun time bounds => inner_phase_denominator quarter native actual time bounds.1 bounds.2)
     (fun time bounds => inner_phase_norm quarter native actual time bounds.1 bounds.2)
   have value := paid.lower time inside
-  have bound := actual.2.2.2.2.2.clearance_bound ⟨0, 1, by decide⟩ 1 (1 / 16) (by decide) (by decide)
+  have bound := actual.prepared.clearance_bound ⟨0, 1, by decide⟩ 1 (1 / 16) (by decide) (by decide)
     (fun time bounds => inner_phase_defined quarter native actual time bounds.1 bounds.2)
     (fun time bounds => inner_phase_denominator quarter native actual time bounds.1 bounds.2)
     (fun time bounds => inner_phase_norm quarter native actual time bounds.1 bounds.2)
-  have normalization : actual.2.2.2.2.2.edge.realPart.eval time ^ 2 +
-      actual.2.2.2.2.2.edge.imagPart.eval time ^ 2 =
-        (Turn.Path.value actual.2.2.2.2.2.edge 1 time).norm := by
+  have normalization : actual.prepared.edge.realPart.eval time ^ 2 +
+      actual.prepared.edge.imagPart.eval time ^ 2 =
+        (Turn.Path.value actual.prepared.edge 1 time).norm := by
     dsimp only [Turn.Path.value, QuadraticPair.norm]
     ring1
   exact ((by decide : (1 / 16 : Rational) = 1 ^ 2 * (1 / 16)).trans bound.symm).trans_le
@@ -815,32 +881,32 @@ private theorem inner_phase_clearance (quarter : Quadrant) (native : InnerChord 
 /-- Only the genuinely missing inner angular source and complete observation are prepared once. -/
 public def prepareInnerPhaseSource (quarter : Quadrant) (native : InnerChord quarter)
     (actual : InnerPhase quarter native)
-    (cached : Option (Prepared.HornerSource actual.2.2.2.2.2 ⟨0, 1, by decide⟩ (1 / 16) 1)) :
-    Prepared.HornerSource actual.2.2.2.2.2 ⟨0, 1, by decide⟩ (1 / 16) 1 :=
+    (cached : Option (Prepared.HornerSource actual.prepared ⟨0, 1, by decide⟩ (1 / 16) 1)) :
+    Prepared.HornerSource actual.prepared ⟨0, 1, by decide⟩ (1 / 16) 1 :=
   match cached with
   | some retained => retained
-  | none => Prepared.HornerSource.prepare actual.2.2.2.2.2 ⟨0, 1, by decide⟩ (1 / 16) 1 (by decide) (by decide)
+  | none => Prepared.HornerSource.prepare actual.prepared ⟨0, 1, by decide⟩ (1 / 16) 1 (by decide) (by decide)
       (by decide) (inner_phase_clearance quarter native actual) none
 
 /-- A supplied complete inner programme cache is adopted before any Horner, model or observation factory. -/
 private theorem prepareInnerPhaseSource_saved (quarter : Quadrant) (native : InnerChord quarter)
     (actual : InnerPhase quarter native)
-    (retained : Prepared.HornerSource actual.2.2.2.2.2 ⟨0, 1, by decide⟩ (1 / 16) 1) :
+    (retained : Prepared.HornerSource actual.prepared ⟨0, 1, by decide⟩ (1 / 16) 1) :
     prepareInnerPhaseSource quarter native actual (some retained) = retained := by rfl
 
 /-- The four new inner angular programmes and observations are retained outside every coefficient callback. -/
 @[expose] public def innerPhaseSources : DeferredRows (fun quarter =>
-    Prepared.HornerSource (innerPhases.get quarter).2.2.2.2.2 ⟨0, 1, by decide⟩ (1 / 16) 1) :=
+    Prepared.HornerSource (innerPhases.get quarter).prepared ⟨0, 1, by decide⟩ (1 / 16) 1) :=
   .ofFn fun quarter => prepareInnerPhaseSource quarter (innerChords.get quarter) (innerPhases.get quarter) none
 
 /-- The new source admits its actual retained inner phase quotient's true formal angular coefficient. -/
 private theorem inner_phase_admitted (quarter : Quadrant) (native : InnerChord quarter)
     (actual : InnerPhase quarter native)
-    (source : Prepared.HornerSource actual.2.2.2.2.2 ⟨0, 1, by decide⟩ (1 / 16) 1) :
-    source.program.Admits (actual.2.2.2.2.2.turningCoefficient 1) := by
+    (source : Prepared.HornerSource actual.prepared ⟨0, 1, by decide⟩ (1 / 16) 1) :
+    source.program.Admits (actual.prepared.turningCoefficient 1) := by
   apply (source.admitted (fun time lower upper => by
     have same : (0 : Rational) + (1 - 0) * time = time := by ring1
-    exact Eq.mpr (congrArg (fun value => actual.2.2.2.2.1.curve.denominatorAt value ≠ 0) same)
+    exact Eq.mpr (congrArg (fun value => actual.horizontal.curve.denominatorAt value ≠ 0) same)
       (inner_phase_defined quarter native actual time lower upper))).congr
   intro time _ _
   exact Purelib.Data.Gaussian.Basic.one_mul _
@@ -855,7 +921,7 @@ private def innerColumnFirsts : DeferredRows (fun quarter =>
 /-- The phase-map view reads the same retained polynomial partial occurrence at each actual point. -/
 private theorem inner_column_partial (quarter : Quadrant) (point : Point Rational) (direction axis : Fin 2) :
     (((innerColumnFirsts.get quarter).val.get direction).get axis).eval (Point.environment point) =
-      (((phaseRows.get quarter).2.1.val.get axis).derivative direction).eval (Point.environment point) := by
+      (((phaseRows.get quarter).columns.val.get axis).derivative direction).eval (Point.environment point) := by
   have original := (innerColumnFirsts.get quarter).property direction axis
   have first := congrArg (fun value : RationalFunction 2 => value.eval (Point.environment point)) original
   have choices : ∀ axis : Fin 2, axis = 0 ∨ axis = 1 := by decide
@@ -867,43 +933,43 @@ private theorem inner_column_partial (quarter : Quadrant) (point : Point Rationa
 private theorem inner_phase_partial (quarter : Quadrant) (native : InnerChord quarter)
     (actual : InnerPhase quarter native) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1)
     (axis : Fin 2) :
-    ((actual.2.2.2.1.val.get 0).get axis).eval (Point.environment (⟨time, 0⟩ : Point Rational)) =
-      (((phaseRows.get quarter).2.1.val.get axis).derivative 0).eval
-          (Point.environment (native.2.1.eval (⟨time, 0⟩ : Point Rational))) *
-          (native.2.2.2.2.2.2.tangent time).re +
-        (((phaseRows.get quarter).2.1.val.get axis).derivative 1).eval
-          (Point.environment (native.2.1.eval (⟨time, 0⟩ : Point Rational))) *
-          (native.2.2.2.2.2.2.tangent time).im := by
+    ((actual.first.get 0).get axis).eval (Point.environment (⟨time, 0⟩ : Point Rational)) =
+      (((phaseRows.get quarter).columns.val.get axis).derivative 0).eval
+          (Point.environment (native.result.eval (⟨time, 0⟩ : Point Rational))) *
+          (native.differential.tangent time).re +
+        (((phaseRows.get quarter).columns.val.get axis).derivative 1).eval
+          (Point.environment (native.result.eval (⟨time, 0⟩ : Point Rational))) *
+          (native.differential.tangent time).im := by
   have domain := (inner_domains quarter native time lower upper).2.2
-  have first := actual.2.2.1.first_compose_of_partials (innerColumnFirsts.get quarter).val
-    (innerColumnFirsts.get quarter).property native.2.2.2.2.1.val native.2.2.2.2.1.property
-    actual.2.2.2.1.val actual.2.2.2.1.property ⟨time, 0⟩ domain (inner_column_defined _ _) 0 axis
-  have original := native.2.2.2.2.2.1.tangent_of_partials native.2.2.2.2.2.2
-    native.2.2.2.2.1.val native.2.2.2.2.1.property time domain
-  have real : (native.2.2.2.2.2.2.tangent time).re =
-      ((native.2.2.2.2.1.val.get 0).get 0).eval (Point.environment (⟨time, 0⟩ : Point Rational)) :=
+  have first := actual.realization.first_compose_of_partials (innerColumnFirsts.get quarter).val
+    (innerColumnFirsts.get quarter).property native.first native.first_eq
+    actual.first actual.first_eq ⟨time, 0⟩ domain (inner_column_defined _ _) 0 axis
+  have original := native.horizontal.tangent_of_partials native.differential
+    native.first native.first_eq time domain
+  have real : (native.differential.tangent time).re =
+      ((native.first.get 0).get 0).eval (Point.environment (⟨time, 0⟩ : Point Rational)) :=
     congrArg Canonical.re original
-  have imaginary : (native.2.2.2.2.2.2.tangent time).im =
-      ((native.2.2.2.2.1.val.get 0).get 1).eval (Point.environment (⟨time, 0⟩ : Point Rational)) :=
+  have imaginary : (native.differential.tangent time).im =
+      ((native.first.get 0).get 1).eval (Point.environment (⟨time, 0⟩ : Point Rational)) :=
     congrArg Canonical.im original
   exact first.trans ((congrArg₂ (fun left right : Rational =>
-    left * ((native.2.2.2.2.1.val.get 0).get 0).eval (Point.environment (⟨time, 0⟩ : Point Rational)) +
-      right * ((native.2.2.2.2.1.val.get 0).get 1).eval (Point.environment (⟨time, 0⟩ : Point Rational)))
+    left * ((native.first.get 0).get 0).eval (Point.environment (⟨time, 0⟩ : Point Rational)) +
+      right * ((native.first.get 0).get 1).eval (Point.environment (⟨time, 0⟩ : Point Rational)))
     (inner_column_partial quarter _ 0 axis) (inner_column_partial quarter _ 1 axis)).trans
       (congrArg₂ (fun first last : Rational =>
-        (((phaseRows.get quarter).2.1.val.get axis).derivative 0).eval
-          (Point.environment (native.2.1.eval (⟨time, 0⟩ : Point Rational))) * first +
-        (((phaseRows.get quarter).2.1.val.get axis).derivative 1).eval
-          (Point.environment (native.2.1.eval (⟨time, 0⟩ : Point Rational))) * last)
+        (((phaseRows.get quarter).columns.val.get axis).derivative 0).eval
+          (Point.environment (native.result.eval (⟨time, 0⟩ : Point Rational))) * first +
+        (((phaseRows.get quarter).columns.val.get axis).derivative 1).eval
+          (Point.environment (native.result.eval (⟨time, 0⟩ : Point Rational))) * last)
         real.symm imaginary.symm))
 
 /-- True quotient and clearing jets identify the original inner angular coefficient with its Jacobian column eta. -/
 private theorem inner_phase_turning (quarter : Quadrant) (native : InnerChord quarter)
     (actual : InnerPhase quarter native) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    actual.2.2.2.2.2.turningCoefficient 1 time =
-      let environment := Point.environment (native.2.1.eval (⟨time, 0⟩ : Point Rational))
-      let velocity := native.2.2.2.2.2.2.tangent time
-      let coordinates := fun axis => ((caches.2.get quarter).2.1.first.get 0).get axis
+    actual.prepared.turningCoefficient 1 time =
+      let environment := Point.environment (native.result.eval (⟨time, 0⟩ : Point Rational))
+      let velocity := native.differential.tangent time
+      let coordinates := fun axis => ((caches.2.get quarter).expressions.first.get 0).get axis
       (⟨Turn.Differential.eta
         (⟨(coordinates 0).eval environment, (coordinates 1).eval environment⟩ :
           QuadraticPair Rational 1)
@@ -911,11 +977,11 @@ private theorem inner_phase_turning (quarter : Quadrant) (native : InnerChord qu
           ((coordinates 0).derivative 1).eval environment * velocity.im,
           ((coordinates 1).derivative 0).eval environment * velocity.re +
           ((coordinates 1).derivative 1).eval environment * velocity.im⟩, 0⟩ : Canonical) := by
-  let point := native.2.1.eval (⟨time, 0⟩ : Point Rational)
+  let point := native.result.eval (⟨time, 0⟩ : Point Rational)
   let environment := Point.environment point
-  let coordinates := fun axis => ((caches.2.get quarter).2.1.first.get 0).get axis
-  let source := (phaseRows.get quarter).1
-  let velocity := native.2.2.2.2.2.2.tangent time
+  let coordinates := fun axis => ((caches.2.get quarter).expressions.first.get 0).get axis
+  let source := (phaseRows.get quarter).source
+  let velocity := native.differential.tangent time
   let original : QuadraticPair Rational 1 :=
     ⟨(coordinates 0).eval environment, (coordinates 1).eval environment⟩
   let tangent : QuadraticPair Rational 1 :=
@@ -943,10 +1009,10 @@ private theorem inner_phase_turning (quarter : Quadrant) (native : InnerChord qu
     change 1 / 16 ≤ (coordinates 0).eval environment ^ 2 + (coordinates 1).eval environment ^ 2 at paid
     rewrite [first, last] at paid
     exact (by decide : ¬ (1 / 16 : Rational) ≤ 0) (paid.trans_eq (by ring1))
-  have position : actual.2.2.2.2.2.position 1 time =
+  have position : actual.prepared.position 1 time =
       QuadraticPair.scale (clearing ^ 2) original := by
     have pointRead := inner_phase_point quarter native actual time lower upper
-    have columnRead := (phaseRows.get quarter).2.1.property
+    have columnRead := (phaseRows.get quarter).columns.property
     apply QuadraticPair.ext
     · exact (congrArg Canonical.re pointRead).trans
         ((congrArg (fun columns : VectorData (Sparse Rational 2) 2 =>
@@ -954,20 +1020,20 @@ private theorem inner_phase_turning (quarter : Quadrant) (native : InnerChord qu
     · exact (congrArg Canonical.im pointRead).trans
         ((congrArg (fun columns : VectorData (Sparse Rational 2) 2 =>
           (columns.get 1).eval environment) columnRead).trans (source.squareCoordinates_one environment defined))
-  have jet : actual.2.2.2.2.2.tangent 1 time =
+  have jet : actual.prepared.tangent 1 time =
       QuadraticPair.scale (clearing ^ 2) tangent +
         QuadraticPair.scale variation original := by
-    have domain := actual.2.2.1.defined _ (inner_domains quarter native time lower upper).2.2
+    have domain := actual.realization.defined _ (inner_domains quarter native time lower upper).2.2
       (inner_column_defined _ _)
-    have quotient := actual.2.2.2.2.1.tangent_of_partials actual.2.2.2.2.2.differential
-      actual.2.2.2.1.val actual.2.2.2.1.property time domain
+    have quotient := actual.horizontal.tangent_of_partials actual.prepared.differential
+      actual.first actual.first_eq time domain
     have real := (congrArg Canonical.re quotient).trans
       (inner_phase_partial quarter native actual time lower upper 0)
     have imaginary := (congrArg Canonical.im quotient).trans
       (inner_phase_partial quarter native actual time lower upper 1)
-    have columnRead := (phaseRows.get quarter).2.1.property
+    have columnRead := (phaseRows.get quarter).columns.property
     have derivative (axis direction : Fin 2) :
-        (((phaseRows.get quarter).2.1.val.get axis).derivative direction).eval environment =
+        (((phaseRows.get quarter).columns.val.get axis).derivative direction).eval environment =
           ((source.squareCoordinates.get axis).derivative direction).eval environment :=
       congrArg (fun columns : VectorData (Sparse Rational 2) 2 =>
         ((columns.get axis).derivative direction).eval environment) columnRead
@@ -991,8 +1057,8 @@ private theorem inner_phase_turning (quarter : Quadrant) (native : InnerChord qu
   have same : (0 : Rational) + (1 - 0) * time = time := by ring1
   have angular := (congrArg₂ Turn.Differential.eta position jet).trans eta
   have value := congrArg (fun value : Rational =>
-    (⟨(1 - 0) * Turn.Differential.eta (actual.2.2.2.2.2.position 1 value)
-      (actual.2.2.2.2.2.tangent 1 value), 0⟩ : Canonical)) same
+    (⟨(1 - 0) * Turn.Differential.eta (actual.prepared.position 1 value)
+      (actual.prepared.tangent 1 value), 0⟩ : Canonical)) same
   apply value.trans
   apply Canonical.ext
   · exact (show ((1 : Rational) - 0) * _ = _ by ring1).trans angular
@@ -1000,7 +1066,7 @@ private theorem inner_phase_turning (quarter : Quadrant) (native : InnerChord qu
 
 /-- Original first and ordered second map banks identify the phase eta at an arbitrary true native velocity. -/
 private theorem inner_column_eta (quarter : Quadrant) (point velocity : Point Rational) :
-    let expressions := (caches.2.get quarter).2.1
+    let expressions := (caches.2.get quarter).expressions
     let environment := Point.environment point
     let coordinates := fun axis => (expressions.first.get 0).get axis
     Turn.Differential.eta
@@ -1019,11 +1085,11 @@ private theorem inner_column_eta (quarter : Quadrant) (point velocity : Point Ra
       Turn.Differential.eta (⟨jacobian.a, jacobian.c⟩ : QuadraticPair Rational 1)
         ⟨variation.a, variation.c⟩ := by
   dsimp only
-  rewrite [(caches.2.get quarter).2.1.jacobian_eq,
-    (caches.2.get quarter).2.1.jacobianDerivatives_eq 0,
-    (caches.2.get quarter).2.1.jacobianDerivatives_eq 1,
-    (caches.2.get quarter).2.1.second_eq 0 0 0, (caches.2.get quarter).2.1.second_eq 1 0 0,
-    (caches.2.get quarter).2.1.second_eq 0 0 1, (caches.2.get quarter).2.1.second_eq 1 0 1]
+  rewrite [(caches.2.get quarter).expressions.jacobian_eq,
+    (caches.2.get quarter).expressions.jacobianDerivatives_eq 0,
+    (caches.2.get quarter).expressions.jacobianDerivatives_eq 1,
+    (caches.2.get quarter).expressions.second_eq 0 0 0, (caches.2.get quarter).expressions.second_eq 1 0 0,
+    (caches.2.get quarter).expressions.second_eq 0 0 1, (caches.2.get quarter).expressions.second_eq 1 0 1]
   dsimp only [Matrix.RationalFunctions.eval, Matrix.map, Matrix.add, Matrix.scalarScale]
   apply congrArg (fun tangent : QuadraticPair Rational 1 => Turn.Differential.eta
     (⟨_, _⟩ : QuadraticPair Rational 1) tangent)
@@ -1037,29 +1103,29 @@ no source-output comparison, integral or winding is used as a premise.
 -/
 private theorem inner_correction_admitted (quarter : Quadrant) (native : InnerChord quarter)
     (actual : InnerPhase quarter native)
-    (source : Prepared.HornerSource actual.2.2.2.2.2 ⟨0, 1, by decide⟩ (1 / 16) 1) :
+    (source : Prepared.HornerSource actual.prepared ⟨0, 1, by decide⟩ (1 / 16) 1) :
     source.program.Admits
       (Purelib.Geometry.Plane.RationalForm.coefficient (sourceForms.get quarter).2.2.forms
-        native.2.2.2.2.2.1.curve native.2.2.2.2.2.2) := by
+        native.horizontal.curve native.differential) := by
   apply (inner_phase_admitted quarter native actual source).congr
   intro time lower upper
-  let point : Point Rational := ⟨(native.2.2.2.2.2.1.curve.point time).re,
-    (native.2.2.2.2.2.1.curve.point time).im⟩
-  let velocity : Point Rational := ⟨(native.2.2.2.2.2.2.tangent time).re,
-    (native.2.2.2.2.2.2.tangent time).im⟩
+  let point : Point Rational := ⟨(native.horizontal.curve.point time).re,
+    (native.horizontal.curve.point time).im⟩
+  let velocity : Point Rational := ⟨(native.differential.tangent time).re,
+    (native.differential.tangent time).im⟩
   let row := caches.2.get quarter
   let change := (sourceForms.get quarter).2.2
-  let data := RationalMap.Differential.ofPoint row.2.1 point
+  let data := RationalMap.Differential.ofPoint row.expressions point
     (row_admitted quarter row point (inner_inside quarter native time lower upper))
   let target := Curvature.values data.image
   have correction := Purelib.Geometry.Plane.Metric.Connection.Scaled.FrameChange.along_conformal_column
     (factor := densityFactor) data (densityFactor.frame target.data) change velocity
-  have nativePoint : point = native.2.1.eval (⟨time, 0⟩ : Point Rational) :=
+  have nativePoint : point = native.result.eval (⟨time, 0⟩ : Point Rational) :=
     congrArg (fun value : Canonical => (⟨value.re, value.im⟩ : Point Rational))
-      (native.2.2.2.2.2.1.point time (inner_domains quarter native time lower upper).2.2)
+      (native.horizontal.point time (inner_domains quarter native time lower upper).2.2)
   let etaAt (point : Point Rational) : Rational :=
     let environment := Point.environment point
-    let coordinates := fun axis => (row.2.1.first.get 0).get axis
+    let coordinates := fun axis => (row.expressions.first.get 0).get axis
     Turn.Differential.eta
       (⟨(coordinates 0).eval environment, (coordinates 1).eval environment⟩ :
         QuadraticPair Rational 1)
@@ -1068,7 +1134,7 @@ private theorem inner_correction_admitted (quarter : Quadrant) (native : InnerCh
         ((coordinates 1).derivative 0).eval environment * velocity.x +
         ((coordinates 1).derivative 1).eval environment * velocity.y⟩
   have coefficient := inner_phase_turning quarter native actual time lower upper
-  have formal : (actual.2.2.2.2.2.turningCoefficient 1 time).re = etaAt point :=
+  have formal : (actual.prepared.turningCoefficient 1 time).re = etaAt point :=
     (congrArg Canonical.re coefficient).trans (congrArg etaAt nativePoint).symm
   have actualEta : etaAt point = change.along point velocity :=
     (inner_column_eta quarter point velocity).trans correction.symm
@@ -1093,10 +1159,10 @@ private theorem inner_inverse_readings (quarter : Quadrant) (row : Row quarter)
     (inverse : { value : RationalMap // value = Sector.Triangle.fromSector quarter })
     (expressions : RationalMap.Expressions inverse.val) (point : Point Rational)
     (inside : Sector.Contains quarter point) :
-    row.1.val.eval (inverse.val.eval point) = point ∧
-      Matrix.mul (Matrix.RationalFunctions.eval (Point.environment (inverse.val.eval point)) row.2.1.jacobian)
+    row.map.eval (inverse.val.eval point) = point ∧
+      Matrix.mul (Matrix.RationalFunctions.eval (Point.environment (inverse.val.eval point)) row.expressions.jacobian)
         (Matrix.RationalFunctions.eval (Point.environment point) expressions.jacobian) = Matrix.identity := by
-  rcases row with ⟨⟨map, original⟩, forward, pullback, density, frame⟩
+  rcases row with ⟨map, original, forward, pullback, density, _, frame, _⟩
   cases original
   rcases inverse with ⟨inverse, original⟩
   cases original
@@ -1106,38 +1172,40 @@ private theorem inner_inverse_readings (quarter : Quadrant) (row : Row quarter)
 /-- The genuine new inner curve maps to the same original chord with its independently retained signed jet. -/
 private theorem inner_forward_jets (quarter : Quadrant) (native : InnerChord quarter) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1)
-    {admitted : (caches.2.get quarter).2.1.Admitted
-      (⟨(native.2.2.2.2.2.1.curve.point time).re,
-        (native.2.2.2.2.2.1.curve.point time).im⟩ : Point Rational)}
-    (data : RationalMap.Differential (caches.2.get quarter).2.1 _ admitted) :
+    {admitted : (caches.2.get quarter).expressions.Admitted
+      (⟨(native.horizontal.curve.point time).re,
+        (native.horizontal.curve.point time).im⟩ : Point Rational)}
+    (data : RationalMap.Differential (caches.2.get quarter).expressions _ admitted) :
     (positions.get quarter).2.1.chartPoint time = data.image ∧
       (positions.get quarter).2.1.chartTangent time = Point.Vector.transform data.jacobian
-        (⟨(native.2.2.2.2.2.2.tangent time).re, (native.2.2.2.2.2.2.tangent time).im⟩ : Point Rational) := by
-  let point : Point Rational := ⟨(native.2.2.2.2.2.1.curve.point time).re,
-    (native.2.2.2.2.2.1.curve.point time).im⟩
+        (⟨(native.differential.tangent time).re, (native.differential.tangent time).im⟩ : Point Rational) := by
+  let point : Point Rational := ⟨(native.horizontal.curve.point time).re,
+    (native.horizontal.curve.point time).im⟩
   let row := caches.2.get quarter
-  let inverse := (areaCaches.get quarter).1.val
+  let inverse := (areaCaches.get quarter).inverse.val
   let inverseMatrix := Matrix.RationalFunctions.eval
-    (Point.environment ((positions.get quarter).2.1.chartPoint time)) (areaCaches.get quarter).2.1.get.jacobian
+    (Point.environment ((positions.get quarter).2.1.chartPoint time))
+    (areaCaches.get quarter).inverseExpressions.get.jacobian
   have pointRead : point = inverse.eval ((positions.get quarter).2.1.chartPoint time) :=
     congrArg (fun value : Canonical => (⟨value.re, value.im⟩ : Point Rational))
       (inner_point quarter native time lower upper)
-  have readings := inner_inverse_readings quarter row (areaCaches.get quarter).1
-    (areaCaches.get quarter).2.1.get ((positions.get quarter).2.1.chartPoint time)
+  have readings := inner_inverse_readings quarter row (areaCaches.get quarter).inverse
+    (areaCaches.get quarter).inverseExpressions.get ((positions.get quarter).2.1.chartPoint time)
     (chord_inside quarter time lower upper).1
   have jacobian : data.jacobian = Matrix.RationalFunctions.eval
-      (Point.environment (inverse.eval ((positions.get quarter).2.1.chartPoint time))) row.2.1.jacobian :=
+      (Point.environment (inverse.eval ((positions.get quarter).2.1.chartPoint time))) row.expressions.jacobian :=
     data.jacobian_eq.trans (congrArg (fun point : Point Rational =>
-      Matrix.RationalFunctions.eval (Point.environment point) row.2.1.jacobian) pointRead)
+      Matrix.RationalFunctions.eval (Point.environment point) row.expressions.jacobian) pointRead)
   have tangent := inner_tangent quarter native time lower upper
   have converted := inner_target_point quarter time
   have nativeTangent := tangent.trans (congrArg (fun point : Point Rational =>
     Point.Vector.transform (Matrix.RationalFunctions.eval (Point.environment point)
-      (areaCaches.get quarter).2.1.get.jacobian) ((positions.get quarter).2.1.chartTangent time)) converted)
+      (areaCaches.get quarter).inverseExpressions.get.jacobian)
+      ((positions.get quarter).2.1.chartTangent time)) converted)
   have product : Matrix.mul data.jacobian inverseMatrix = Matrix.identity :=
     (congrArg (fun matrix : Matrix Rational => Matrix.mul matrix inverseMatrix) jacobian).trans readings.2
   constructor
-  · exact (data.image_eq.trans ((congrArg row.1.val.eval pointRead).trans readings.1)).symm
+  · exact (data.image_eq.trans ((congrArg row.map.eval pointRead).trans readings.1)).symm
   · exact ((congrArg (Point.Vector.transform data.jacobian) nativeTangent).trans
       ((Point.Vector.transform_mul _ _ _).symm.trans
         ((congrArg (fun matrix : Matrix Rational =>
@@ -1154,23 +1222,23 @@ native connection coefficient.
 private theorem inner_connection_coefficients (quarter : Quadrant) (native : InnerChord quarter)
     (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
     RationalForm.coefficient (sourceForms.get quarter).2.1.forms
-        native.2.2.2.2.2.1.curve native.2.2.2.2.2.2 time =
+        native.horizontal.curve native.differential time =
       RationalForm.coefficient scaled.forms (chords quarter) (positions.get quarter).2.1.differential time +
         RationalForm.coefficient (sourceForms.get quarter).2.2.forms
-          native.2.2.2.2.2.1.curve native.2.2.2.2.2.2 time := by
+          native.horizontal.curve native.differential time := by
   let row := caches.2.get quarter
   let banks := sourceExpressions.get quarter
   let forms := sourceForms.get quarter
-  let point : Point Rational := ⟨(native.2.2.2.2.2.1.curve.point time).re,
-    (native.2.2.2.2.2.1.curve.point time).im⟩
-  let velocity : Point Rational := ⟨(native.2.2.2.2.2.2.tangent time).re,
-    (native.2.2.2.2.2.2.tangent time).im⟩
+  let point : Point Rational := ⟨(native.horizontal.curve.point time).re,
+    (native.horizontal.curve.point time).im⟩
+  let velocity : Point Rational := ⟨(native.differential.tangent time).re,
+    (native.differential.tangent time).im⟩
   have inside := inner_inside quarter native time lower upper
-  let data := RationalMap.Differential.ofPoint row.2.1 point (row_admitted quarter row point inside)
+  let data := RationalMap.Differential.ofPoint row.expressions point (row_admitted quarter row point inside)
   let targetValues : Connection.Values connectionExpressions data.image (metric_admitted data.image) :=
     Connection.Values.ofDifferential (Curvature.values data.image).differential
-  have sourceDomain := row.2.2.1.source_admitted data (metric_admitted data.image)
-  let originalPartials := Field.Expressions.ofMetric row.2.2.1.source
+  have sourceDomain := row.pullback.source_admitted data (metric_admitted data.image)
+  let originalPartials := Field.Expressions.ofMetric row.pullback.source
   let originalConnection := Connection.Expressions.ofPartials originalPartials
   let originalCurvature := Purelib.Geometry.Plane.Metric.Curvature.Expressions.ofConnection originalConnection
   let localFactor := density_on quarter row
@@ -1184,7 +1252,7 @@ private theorem inner_connection_coefficients (quarter : Quadrant) (native : Inn
   have positive : 0 < (1 : Rational) * data.factor :=
     (map_positive quarter row point inside data).trans_eq (Fraction.Field.one_mul _).symm
   have original := Connection.Scaled.FrameChange.forms_pullback_value_of_source_identities
-    (mapData := data) (pullback := row.2.2.1)
+    (mapData := data) (pullback := row.pullback)
     (targetDifferential := targetValues.differential) (sourceDifferential := sourceValues.differential)
     (nominalDifferential := compactValues.differential)
     (targetCurvatureExpressions := curvatureExpressions) (sourceCurvatureExpressions := originalCurvature)
@@ -1251,33 +1319,38 @@ public theorem innerTargetCell_original (quarter : Quadrant) (stage : Nat) :
 /-- The new correction programme supplies its actual singleton cell from the proved physical admission. -/
 public def innerCorrectionCell (quarter : Quadrant) (native : InnerChord quarter)
     (phase : InnerPhase quarter native)
-    (correction : Prepared.HornerSource phase.2.2.2.2.2 ⟨0, 1, by decide⟩ (1 / 16) 1) (stage : Nat) : CellModel :=
+    (correction : Prepared.HornerSource phase.prepared ⟨0, 1, by decide⟩ (1 / 16) 1) (stage : Nat) : CellModel :=
   (inner_correction_admitted quarter native phase correction).cellOfModel stage (correction.program.model stage) rfl
 
 /-- Every correction cell keeps its exact retained source-programme stage. -/
 public theorem innerCorrectionCell_original (quarter : Quadrant) (native : InnerChord quarter)
     (phase : InnerPhase quarter native)
-    (correction : Prepared.HornerSource phase.2.2.2.2.2 ⟨0, 1, by decide⟩ (1 / 16) 1) (stage : Nat) :
+    (correction : Prepared.HornerSource phase.prepared ⟨0, 1, by decide⟩ (1 / 16) 1) (stage : Nat) :
     (correction.program.model stage).cells = [innerCorrectionCell quarter native phase correction stage] :=
   (inner_correction_admitted quarter native phase correction).cellOfModel_original stage _ rfl
 
+set_option genInjectivity false in
 /-- The missing native inner connection retains its actual sum models, programme and complete observation. -/
-@[expose]
-public def InnerConnection (quarter : Quadrant) (native : InnerChord quarter)
+public structure InnerConnection (quarter : Quadrant) (native : InnerChord quarter)
     (phase : InnerPhase quarter native)
-    (correction : Prepared.HornerSource phase.2.2.2.2.2 ⟨0, 1, by decide⟩ (1 / 16) 1) : Type 1 :=
-  (models : { value : RefinementProgram.SumModels SideSources.negativeChordProgram correction.program //
-    value = RefinementProgram.SumModels.ofCells SideSources.negativeChordProgram correction.program
-      (innerTargetCell quarter) (innerCorrectionCell quarter native phase correction)
-      (innerTargetCell_original quarter) (innerCorrectionCell_original quarter native phase correction) }) ×
-    (program : { value : RefinementProgram //
-      value = RefinementProgram.add SideSources.negativeChordProgram correction.program models.val }) ×
-        program.val.Observation
+    (correction : Prepared.HornerSource phase.prepared ⟨0, 1, by decide⟩ (1 / 16) 1) : Type 1 where
+  /-- The retained sum models pairing the negative chord and inner correction programmes. -/
+  models : RefinementProgram.SumModels SideSources.negativeChordProgram correction.program
+  /-- The retained sum models equal the cell-based sum-model construction. -/
+  models_eq : models = RefinementProgram.SumModels.ofCells SideSources.negativeChordProgram correction.program
+    (innerTargetCell quarter) (innerCorrectionCell quarter native phase correction)
+    (innerTargetCell_original quarter) (innerCorrectionCell_original quarter native phase correction)
+  /-- The sum refinement programme formed from the target and inner correction programmes. -/
+  program : RefinementProgram
+  /-- The retained sum programme equals the sum under the retained models. -/
+  program_eq : program = RefinementProgram.add SideSources.negativeChordProgram correction.program models
+  /-- The complete observation retained for the inner connection sum programme. -/
+  observation : program.Observation
 
 /-- Adopt the whole native inner sum before constructing only its missing sum models, programme and observation. -/
 public def prepareInnerConnection (quarter : Quadrant) (native : InnerChord quarter)
     (phase : InnerPhase quarter native)
-    (correction : Prepared.HornerSource phase.2.2.2.2.2 ⟨0, 1, by decide⟩ (1 / 16) 1)
+    (correction : Prepared.HornerSource phase.prepared ⟨0, 1, by decide⟩ (1 / 16) 1)
     (cached : Option (InnerConnection quarter native phase correction)) :
     InnerConnection quarter native phase correction :=
   match cached with
@@ -1288,12 +1361,12 @@ public def prepareInnerConnection (quarter : Quadrant) (native : InnerChord quar
       (innerTargetCell_original quarter) (innerCorrectionCell_original quarter native phase correction)
     let program := RefinementProgram.add SideSources.negativeChordProgram correction.program models
     let observation := RefinementProgram.Observation.prepare program
-    ⟨⟨models, rfl⟩, ⟨program, rfl⟩, observation⟩
+    ⟨models, rfl, program, rfl, observation⟩
 
 /-- A supplied inner sum keeps its original model bank, programme and complete observation unchanged. -/
 private theorem prepareInnerConnection_saved (quarter : Quadrant) (native : InnerChord quarter)
     (phase : InnerPhase quarter native)
-    (correction : Prepared.HornerSource phase.2.2.2.2.2 ⟨0, 1, by decide⟩ (1 / 16) 1)
+    (correction : Prepared.HornerSource phase.prepared ⟨0, 1, by decide⟩ (1 / 16) 1)
     (retained : InnerConnection quarter native phase correction) :
     prepareInnerConnection quarter native phase correction (some retained) = retained := by rfl
 
@@ -1306,71 +1379,83 @@ private theorem prepareInnerConnection_saved (quarter : Quadrant) (native : Inne
 /-- True original coefficients admit the same native sum and pay its three complete saved observations. -/
 private def inner_connection_meaning (quarter : Quadrant) (native : InnerChord quarter)
     (phase : InnerPhase quarter native)
-    (correction : Prepared.HornerSource phase.2.2.2.2.2 ⟨0, 1, by decide⟩ (1 / 16) 1)
+    (correction : Prepared.HornerSource phase.prepared ⟨0, 1, by decide⟩ (1 / 16) 1)
     (actual : InnerConnection quarter native phase correction)
     (target : SideSources.negativeChordProgram.Observation) :
-    { _compared : NamedEquivalent actual.2.2.output.name
+    { _compared : NamedEquivalent actual.observation.output.name
       (CoherentNamed.add target.output correction.observation.output).name //
-      actual.2.1.val.Admits (RationalForm.coefficient (sourceForms.get quarter).2.1.forms
-        native.2.2.2.2.2.1.curve native.2.2.2.2.2.2) } := by
+      actual.program.Admits (RationalForm.coefficient (sourceForms.get quarter).2.1.forms
+        native.horizontal.curve native.differential) } := by
   have coefficients := inner_connection_coefficients quarter native
   have targetAdmission := inner_target_admitted quarter
   have correctionAdmission := inner_correction_admitted quarter native phase correction
-  have admission : actual.2.1.val.Admits (RationalForm.coefficient (sourceForms.get quarter).2.1.forms
-      native.2.2.2.2.2.1.curve native.2.2.2.2.2.2) := by
+  have admission : actual.program.Admits (RationalForm.coefficient (sourceForms.get quarter).2.1.forms
+      native.horizontal.curve native.differential) := by
     have original := targetAdmission.add correctionAdmission (innerTargetCell quarter)
       (innerCorrectionCell quarter native phase correction)
       (innerTargetCell_original quarter) (innerCorrectionCell_original quarter native phase correction)
-    have program : actual.2.1.val =
+    have program : actual.program =
         RefinementProgram.add SideSources.negativeChordProgram correction.program
           (RefinementProgram.SumModels.ofCells SideSources.negativeChordProgram correction.program
             (innerTargetCell quarter) (innerCorrectionCell quarter native phase correction)
             (innerTargetCell_original quarter) (innerCorrectionCell_original quarter native phase correction)) :=
-      actual.2.1.property.trans (congrArg (RefinementProgram.add SideSources.negativeChordProgram correction.program)
-        actual.1.property)
+      actual.program_eq.trans (congrArg (RefinementProgram.add SideSources.negativeChordProgram correction.program)
+        actual.models_eq)
     exact Eq.mpr (congrArg (fun program : RefinementProgram => program.Admits _) program)
       (original.congr (fun time lower upper => (coefficients time lower upper).symm))
   exact ⟨admission.add_output_equivalent_ofObservations targetAdmission correctionAdmission coefficients
-    actual.2.2 target correction.observation, admission⟩
+    actual.observation target correction.observation, admission⟩
 
 open Purelib.RationalFunctions.Curve (RationalCurve)
 open Purelib.RationalFunctions.Curve.RationalCurve (Differential)
 
+set_option genInjectivity false in
 /-- The reverse inner occurrence retains its true curve/differential and two reversed original programmes. -/
-@[expose]
-public def InnerReverse (quarter : Quadrant) (native : InnerChord quarter)
+public structure InnerReverse (quarter : Quadrant) (native : InnerChord quarter)
     (phase : InnerPhase quarter native)
-    (correction : Prepared.HornerSource phase.2.2.2.2.2 ⟨0, 1, by decide⟩ (1 / 16) 1)
-    (connection : InnerConnection quarter native phase correction) : Type 1 :=
-  (curve : { value : RationalCurve // value = native.2.2.2.2.2.1.curve.precompose SideSources.reflection }) ×
-    Differential curve.val ×
-      (program : { value : RefinementProgram // value = connection.2.1.val.reverseParameter }) ×
-        program.val.Observation ×
-          (correctionProgram : { value : RefinementProgram // value = correction.program.reverseParameter }) ×
-            correctionProgram.val.Observation
+    (correction : Prepared.HornerSource phase.prepared ⟨0, 1, by decide⟩ (1 / 16) 1)
+    (connection : InnerConnection quarter native phase correction) : Type 1 where
+  /-- The reflected inner rational curve. -/
+  curve : RationalCurve
+  /-- The retained curve equals the precomposition of the native inner curve with the reflection map. -/
+  curve_eq : curve = native.horizontal.curve.precompose SideSources.reflection
+  /-- The formal differential of the reflected inner curve. -/
+  differential : Differential curve
+  /-- The parameter-reversed inner connection programme. -/
+  program : RefinementProgram
+  /-- The retained programme equals the parameter reversal of the inner connection programme. -/
+  program_eq : program = connection.program.reverseParameter
+  /-- The complete observation of the reversed inner connection programme. -/
+  observation : program.Observation
+  /-- The parameter-reversed inner correction programme. -/
+  correctionProgram : RefinementProgram
+  /-- The retained correction programme equals the parameter reversal of the inner correction programme. -/
+  correctionProgram_eq : correctionProgram = correction.program.reverseParameter
+  /-- The complete observation of the reversed inner correction programme. -/
+  correctionObservation : correctionProgram.Observation
 
 /-- Whole adoption precedes the genuinely missing reflected curve, differential and signed programme observations. -/
 public def prepareInnerReverse (quarter : Quadrant) (native : InnerChord quarter)
     (phase : InnerPhase quarter native)
-    (correction : Prepared.HornerSource phase.2.2.2.2.2 ⟨0, 1, by decide⟩ (1 / 16) 1)
+    (correction : Prepared.HornerSource phase.prepared ⟨0, 1, by decide⟩ (1 / 16) 1)
     (connection : InnerConnection quarter native phase correction)
     (cached : Option (InnerReverse quarter native phase correction connection)) :
     InnerReverse quarter native phase correction connection :=
   match cached with
   | some retained => retained
   | none =>
-    let curve := native.2.2.2.2.2.1.curve.precompose SideSources.reflection
+    let curve := native.horizontal.curve.precompose SideSources.reflection
     let differential := Differential.ofCurve curve
-    let program := connection.2.1.val.reverseParameter
+    let program := connection.program.reverseParameter
     let observation := RefinementProgram.Observation.prepare program
     let correctionProgram := correction.program.reverseParameter
     let correctionObservation := RefinementProgram.Observation.prepare correctionProgram
-    ⟨⟨curve, rfl⟩, differential, ⟨program, rfl⟩, observation, ⟨correctionProgram, rfl⟩, correctionObservation⟩
+    ⟨curve, rfl, differential, program, rfl, observation, correctionProgram, rfl, correctionObservation⟩
 
 /-- A retained reverse occurrence preserves both independently staged observations and every original curve parent. -/
 private theorem prepareInnerReverse_saved (quarter : Quadrant) (native : InnerChord quarter)
     (phase : InnerPhase quarter native)
-    (correction : Prepared.HornerSource phase.2.2.2.2.2 ⟨0, 1, by decide⟩ (1 / 16) 1)
+    (correction : Prepared.HornerSource phase.prepared ⟨0, 1, by decide⟩ (1 / 16) 1)
     (connection : InnerConnection quarter native phase correction)
     (retained : InnerReverse quarter native phase correction connection) :
     prepareInnerReverse quarter native phase correction connection (some retained) = retained := by rfl
@@ -1385,31 +1470,31 @@ private theorem prepareInnerReverse_saved (quarter : Quadrant) (native : InnerCh
 /-- The reflected curve keeps the genuine old unit-complement point, independently of every programme. -/
 public theorem inner_reverse_point (quarter : Quadrant) (native : InnerChord quarter)
     (phase : InnerPhase quarter native)
-    (correction : Prepared.HornerSource phase.2.2.2.2.2 ⟨0, 1, by decide⟩ (1 / 16) 1)
+    (correction : Prepared.HornerSource phase.prepared ⟨0, 1, by decide⟩ (1 / 16) 1)
     (connection : InnerConnection quarter native phase correction)
     (actual : InnerReverse quarter native phase correction connection) (time : Rational) :
-    actual.1.val.point time = native.2.2.2.2.2.1.curve.point (1 - time) :=
-  (congrArg (fun curve : RationalCurve => curve.point time) actual.1.property).trans
-    (native.2.2.2.2.2.1.curve.point_precompose SideSources.reflection time (1 - time)
+    actual.curve.point time = native.horizontal.curve.point (1 - time) :=
+  (congrArg (fun curve : RationalCurve => curve.point time) actual.curve_eq).trans
+    (native.horizontal.curve.point_precompose SideSources.reflection time (1 - time)
       (SideSources.reflection_value time))
 
 /-- The retained reflected differential has its true signed tangent on the genuine complemented unit domain. -/
 public theorem inner_reverse_tangent (quarter : Quadrant) (native : InnerChord quarter)
     (phase : InnerPhase quarter native)
-    (correction : Prepared.HornerSource phase.2.2.2.2.2 ⟨0, 1, by decide⟩ (1 / 16) 1)
+    (correction : Prepared.HornerSource phase.prepared ⟨0, 1, by decide⟩ (1 / 16) 1)
     (connection : InnerConnection quarter native phase correction)
     (actual : InnerReverse quarter native phase correction connection) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
-    actual.2.1.tangent time = -native.2.2.2.2.2.2.tangent (1 - time) := by
+    actual.differential.tangent time = -native.differential.tangent (1 - time) := by
   have first := Fraction.Order.Arithmetic.sub_nonneg_direct upper
   have last : 1 - time ≤ (1 : Rational) :=
     (Fraction.Order.Arithmetic.sub_le_sub_left_direct lower 1).trans_eq (by ring1)
-  have domain := native.2.2.2.2.2.1.defined (1 - time)
+  have domain := native.horizontal.defined (1 - time)
     (inner_domains quarter native (1 - time) first last).2.2
-  have original := native.2.2.2.2.2.2.tangent_precompose SideSources.reflection
-    (actual.2.1.cast actual.1.property) time (1 - time) (SideSources.reflection_value time) domain
-  have retained := Differential.cast_tangent actual.2.1 actual.1.property time
-  have factor := congrArg (fun value : Canonical => native.2.2.2.2.2.2.tangent (1 - time) * value)
+  have original := native.differential.tangent_precompose SideSources.reflection
+    (actual.differential.cast actual.curve_eq) time (1 - time) (SideSources.reflection_value time) domain
+  have retained := Differential.cast_tangent actual.differential actual.curve_eq time
+  have factor := congrArg (fun value : Canonical => native.differential.tangent (1 - time) * value)
     (SideSources.reflection_derivative time)
   apply retained.symm.trans (original.trans (factor.trans _))
   apply Canonical.ext
@@ -1421,15 +1506,15 @@ public theorem inner_reverse_tangent (quarter : Quadrant) (native : InnerChord q
 /-- Actual native curve reversal supplies both signed coefficients to the retained reversed programme admissions. -/
 private theorem inner_reverse_admitted (quarter : Quadrant) (native : InnerChord quarter)
     (phase : InnerPhase quarter native)
-    (correction : Prepared.HornerSource phase.2.2.2.2.2 ⟨0, 1, by decide⟩ (1 / 16) 1)
+    (correction : Prepared.HornerSource phase.prepared ⟨0, 1, by decide⟩ (1 / 16) 1)
     (connection : InnerConnection quarter native phase correction)
     (actual : InnerReverse quarter native phase correction connection) :
-    actual.2.2.1.val.Admits (RationalForm.coefficient (sourceForms.get quarter).2.1.forms
-      actual.1.val actual.2.1) ∧
-    actual.2.2.2.2.1.val.Admits (RationalForm.coefficient (sourceForms.get quarter).2.2.forms
-      actual.1.val actual.2.1) := by
+    actual.program.Admits (RationalForm.coefficient (sourceForms.get quarter).2.1.forms
+      actual.curve actual.differential) ∧
+    actual.correctionProgram.Admits (RationalForm.coefficient (sourceForms.get quarter).2.2.forms
+      actual.curve actual.differential) := by
   have reverseCoefficient (forms) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :=
-    RationalForm.coefficient_reverse forms native.2.2.2.2.2.2 actual.2.1 time
+    RationalForm.coefficient_reverse forms native.differential actual.differential time
       (inner_reverse_point quarter native phase correction connection actual time)
       (inner_reverse_tangent quarter native phase correction connection actual time lower upper)
   have original := (inner_connection_meaning quarter native phase correction connection innerTargetObservation).property
@@ -1437,8 +1522,8 @@ private theorem inner_reverse_admitted (quarter : Quadrant) (native : InnerChord
     (reverseCoefficient (sourceForms.get quarter).2.1.forms time lower upper).symm)
   have phaseAdmission := (inner_correction_admitted quarter native phase correction).reverseParameter.congr
     (fun time lower upper => (reverseCoefficient (sourceForms.get quarter).2.2.forms time lower upper).symm)
-  exact ⟨Eq.mpr (congrArg (fun program : RefinementProgram => program.Admits _) actual.2.2.1.property) target,
-    Eq.mpr (congrArg (fun program : RefinementProgram => program.Admits _) actual.2.2.2.2.1.property) phaseAdmission⟩
+  exact ⟨Eq.mpr (congrArg (fun program : RefinementProgram => program.Admits _) actual.program_eq) target,
+    Eq.mpr (congrArg (fun program : RefinementProgram => program.Admits _) actual.correctionProgram_eq) phaseAdmission⟩
 
 end InnerConnection
 
@@ -1476,17 +1561,17 @@ open Purelib.Geometry.Rational.Plane
 /-- Genuine original scalar clearing factors place the actual inner polynomial phase in the same unit-slope cone. -/
 private theorem inner_phase_scalar_cone (quarter : Quadrant) (native : InnerChord quarter)
     (phase : InnerPhase quarter native) (time : Rational) (inside : Interval.Bounds.Contains ⟨0, 1, by decide⟩ time) :
-    1 ≤ (phasePivot quarter phase.2.2.2.2.2.edge).eval time ∧
-      0 ≤ (phaseTransverse quarter phase.2.2.2.2.2.edge).eval time ∧
-        (phaseTransverse quarter phase.2.2.2.2.2.edge).eval time ≤
-          (phasePivot quarter phase.2.2.2.2.2.edge).eval time := by
+    1 ≤ (phasePivot quarter phase.prepared.edge).eval time ∧
+      0 ≤ (phaseTransverse quarter phase.prepared.edge).eval time ∧
+        (phaseTransverse quarter phase.prepared.edge).eval time ≤
+          (phasePivot quarter phase.prepared.edge).eval time := by
   let row := caches.2.get quarter
-  let source := (phaseRows.get quarter).1
-  let point := native.2.1.eval (⟨time, 0⟩ : Point Rational)
+  let source := (phaseRows.get quarter).source
+  let point := native.result.eval (⟨time, 0⟩ : Point Rational)
   let environment := Point.environment point
-  let jacobian := Matrix.RationalFunctions.eval environment row.2.1.jacobian
+  let jacobian := Matrix.RationalFunctions.eval environment row.expressions.jacobian
   let denominator := source.denominator.eval environment
-  let amount := (phase.2.2.2.2.1.curve.denominatorAt time).normSq * denominator ^ 2
+  let amount := (phase.horizontal.curve.denominatorAt time).normSq * denominator ^ 2
   let pivot := if quarter.val = 0 ∨ quarter.val = 2 then jacobian.a else 2 * jacobian.a - jacobian.c
   let transverse := if quarter.val = 0 ∨ quarter.val = 2 then jacobian.c else jacobian.a + 2 * jacobian.c
   have sourceDefined := column_source_defined quarter row source point
@@ -1498,31 +1583,31 @@ private theorem inner_phase_scalar_cone (quarter : Quadrant) (native : InnerChor
   have amountLower : 1 ≤ amount := (by decide : (1 : Rational) = 1 * 1).trans_le
     (Arithmetic.mul_le_mul_direct curveLower squareLower (by decide)
       ((by decide : (0 : Rational) ≤ 1).trans curveLower))
-  have value := phase.2.2.2.2.2.value_eq 1 time (inner_phase_defined quarter native phase time inside.1 inside.2)
+  have value := phase.prepared.value_eq 1 time (inner_phase_defined quarter native phase time inside.1 inside.2)
   have pointRead := inner_phase_point quarter native phase time inside.1 inside.2
   have firstSource := (congrArg Canonical.re pointRead).trans
     ((congrArg (fun columns : VectorData (Sparse Rational 2) 2 => (columns.get 0).eval environment)
-      (phaseRows.get quarter).2.1.property).trans (source.squareCoordinates_zero environment sourceDefined))
+      (phaseRows.get quarter).columns.property).trans (source.squareCoordinates_zero environment sourceDefined))
   have lastSource := (congrArg Canonical.im pointRead).trans
     ((congrArg (fun columns : VectorData (Sparse Rational 2) 2 => (columns.get 1).eval environment)
-      (phaseRows.get quarter).2.1.property).trans (source.squareCoordinates_one environment sourceDefined))
-  have firstJacobian : jacobian.a = ((row.2.1.first.get 0).get 0).eval environment :=
+      (phaseRows.get quarter).columns.property).trans (source.squareCoordinates_one environment sourceDefined))
+  have firstJacobian : jacobian.a = ((row.expressions.first.get 0).get 0).eval environment :=
     congrArg (fun value : RationalFunction 2 => value.eval environment)
-      (congrArg Matrix.a row.2.1.jacobian_eq)
-  have lastJacobian : jacobian.c = ((row.2.1.first.get 0).get 1).eval environment :=
+      (congrArg Matrix.a row.expressions.jacobian_eq)
+  have lastJacobian : jacobian.c = ((row.expressions.first.get 0).get 1).eval environment :=
     congrArg (fun value : RationalFunction 2 => value.eval environment)
-      (congrArg Matrix.c row.2.1.jacobian_eq)
-  have first : (phase.2.2.2.2.2.position 1 time).re = denominator ^ 2 * jacobian.a :=
+      (congrArg Matrix.c row.expressions.jacobian_eq)
+  have first : (phase.prepared.position 1 time).re = denominator ^ 2 * jacobian.a :=
     firstSource.trans (congrArg (fun value : Rational => denominator ^ 2 * value) firstJacobian.symm)
-  have last : (phase.2.2.2.2.2.position 1 time).im = denominator ^ 2 * jacobian.c :=
+  have last : (phase.prepared.position 1 time).im = denominator ^ 2 * jacobian.c :=
     lastSource.trans (congrArg (fun value : Rational => denominator ^ 2 * value) lastJacobian.symm)
-  have real : phase.2.2.2.2.2.edge.realPart.eval time = amount * jacobian.a :=
+  have real : phase.prepared.edge.realPart.eval time = amount * jacobian.a :=
     (congrArg Pair.re value).trans ((congrArg
-      (fun value : Rational => (phase.2.2.2.2.1.curve.denominatorAt time).normSq * value) first).trans (by ring1))
-  have imaginary : phase.2.2.2.2.2.edge.imagPart.eval time = amount * jacobian.c :=
+      (fun value : Rational => (phase.horizontal.curve.denominatorAt time).normSq * value) first).trans (by ring1))
+  have imaginary : phase.prepared.edge.imagPart.eval time = amount * jacobian.c :=
     (congrArg Pair.im value).trans ((congrArg
-      (fun value : Rational => (phase.2.2.2.2.1.curve.denominatorAt time).normSq * value) last).trans (by ring1))
-  have pivotReading : (phasePivot quarter phase.2.2.2.2.2.edge).eval time = amount * pivot := by
+      (fun value : Rational => (phase.horizontal.curve.denominatorAt time).normSq * value) last).trans (by ring1))
+  have pivotReading : (phasePivot quarter phase.prepared.edge).eval time = amount * pivot := by
     rewrite [phase_pivot_value, real, imaginary]
     dsimp only [pivot]
     by_cases even : quarter.val = 0 ∨ quarter.val = 2
@@ -1530,7 +1615,7 @@ private theorem inner_phase_scalar_cone (quarter : Quadrant) (native : InnerChor
       rfl
     · rewrite [ite_eq_right even, ite_eq_right even]
       ring1
-  have transverseReading : (phaseTransverse quarter phase.2.2.2.2.2.edge).eval time = amount * transverse := by
+  have transverseReading : (phaseTransverse quarter phase.prepared.edge).eval time = amount * transverse := by
     rewrite [phase_transverse_value, real, imaginary]
     dsimp only [transverse]
     by_cases even : quarter.val = 0 ∨ quarter.val = 2
@@ -1550,19 +1635,19 @@ private theorem inner_phase_scalar_cone (quarter : Quadrant) (native : InnerChor
 /-- The new inner slope retains the actual prepared-edge scalar tables and six original quotient bounds. -/
 private abbrev InnerSlopeValues (quarter : Quadrant) (native : InnerChord quarter)
     (phase : InnerPhase quarter native) :=
-  Quotient.Values (phaseTransverse quarter phase.2.2.2.2.2.edge) (phasePivot quarter phase.2.2.2.2.2.edge)
-    (Dense.Derivative.derivative (phaseTransverse quarter phase.2.2.2.2.2.edge))
-    (Dense.Derivative.derivative (phasePivot quarter phase.2.2.2.2.2.edge)) ⟨0, 1, by decide⟩
+  Quotient.Values (phaseTransverse quarter phase.prepared.edge) (phasePivot quarter phase.prepared.edge)
+    (Dense.Derivative.derivative (phaseTransverse quarter phase.prepared.edge))
+    (Dense.Derivative.derivative (phasePivot quarter phase.prepared.edge)) ⟨0, 1, by decide⟩
 
 /-- Adopt whole quotient data, reuse unchanged source Horner bounds, and compute only genuinely new scalar views. -/
 private def prepareInnerSlopeValues (quarter : Quadrant) (native : InnerChord quarter)
     (phase : InnerPhase quarter native)
-    (source : Prepared.HornerSource phase.2.2.2.2.2 ⟨0, 1, by decide⟩ (1 / 16) 1)
+    (source : Prepared.HornerSource phase.prepared ⟨0, 1, by decide⟩ (1 / 16) 1)
     (cached : Option (InnerSlopeValues quarter native phase)) : InnerSlopeValues quarter native phase :=
   match cached with
   | some retained => retained
   | none =>
-    let edge := phase.2.2.2.2.2.edge
+    let edge := phase.prepared.edge
     let interval : Interval.Bounds := ⟨0, 1, by decide⟩
     let numerator := phaseTransverse quarter edge
     let denominator := phasePivot quarter edge
@@ -1581,14 +1666,16 @@ private def prepareInnerSlopeValues (quarter : Quadrant) (native : InnerChord qu
       have denominatorDerivative : source.partials.get 0 = Dense.Derivative.derivative denominator :=
         (congrArg (fun entries => entries.get 0) source.partials_eq).trans
           (congrArg Dense.Derivative.derivative denominatorOriginal.symm)
-      Quotient.Values.ofBounds source.imaginary source.real source.imaginaryDerivative source.realDerivative
-        (source.imaginary_eq.trans (congrArg (fun table => Lipschitz.denseHornerSqBounds table interval)
+      Quotient.Values.ofBounds source.bounds.imaginary source.bounds.real
+        source.bounds.imaginaryDerivative source.bounds.realDerivative
+        (source.bounds.imaginary_eq.trans (congrArg (fun table => Lipschitz.denseHornerSqBounds table interval)
           numeratorOriginal.symm))
-        (source.real_eq.trans (congrArg (fun table => Lipschitz.denseHornerSqBounds table interval)
+        (source.bounds.real_eq.trans (congrArg (fun table => Lipschitz.denseHornerSqBounds table interval)
           denominatorOriginal.symm))
-        (source.imaginaryDerivative_eq.trans (congrArg (fun table => Lipschitz.denseHornerSqBounds table interval)
-          numeratorDerivative))
-        (source.realDerivative_eq.trans (congrArg (fun table => Lipschitz.denseHornerSqBounds table interval)
+        (source.bounds.imaginaryDerivative_eq.trans
+          (congrArg (fun table => Lipschitz.denseHornerSqBounds table interval)
+            numeratorDerivative))
+        (source.bounds.realDerivative_eq.trans (congrArg (fun table => Lipschitz.denseHornerSqBounds table interval)
           denominatorDerivative)) numeratorTaylor denominatorTaylor rfl rfl
     else
       Quotient.Values.ofPolynomials numerator denominator (Dense.Derivative.derivative numerator)
@@ -1597,7 +1684,7 @@ private def prepareInnerSlopeValues (quarter : Quadrant) (native : InnerChord qu
 /-- Supplied complete scalar caches are adopted before any Horner or Taylor factory is read. -/
 private theorem prepareInnerSlopeValues_saved (quarter : Quadrant) (native : InnerChord quarter)
     (phase : InnerPhase quarter native)
-    (source : Prepared.HornerSource phase.2.2.2.2.2 ⟨0, 1, by decide⟩ (1 / 16) 1)
+    (source : Prepared.HornerSource phase.prepared ⟨0, 1, by decide⟩ (1 / 16) 1)
     (retained : InnerSlopeValues quarter native phase) :
     prepareInnerSlopeValues quarter native phase source (some retained) = retained := by rfl
 
@@ -1609,12 +1696,12 @@ private def innerSlopeValues : DeferredRows (fun quarter =>
 
 /-- The actual old forward-chart fixed vertices remain the same native inverse endpoints. -/
 private theorem inner_native_endpoints (quarter : Quadrant) (native : InnerChord quarter) :
-    native.2.1.eval (⟨0, 0⟩ : Point Rational) = nativeVertex quarter 1 ∧
-      native.2.1.eval (⟨1, 0⟩ : Point Rational) = nativeVertex quarter 2 := by
-  let inverse := (areaCaches.get quarter).1.val
+    native.result.eval (⟨0, 0⟩ : Point Rational) = nativeVertex quarter 1 ∧
+      native.result.eval (⟨1, 0⟩ : Point Rational) = nativeVertex quarter 2 := by
+  let inverse := (areaCaches.get quarter).inverse.val
   have fixed (point : Point Rational) (inside : Sector.Triangle.Contains quarter point)
       (same : (Sector.Triangle.toSector quarter).eval point = point) : inverse.eval point = point :=
-    (congrArg (fun map : RationalMap => map.eval point) (areaCaches.get quarter).1.property).trans
+    (congrArg (fun map : RationalMap => map.eval point) (areaCaches.get quarter).inverse.property).trans
       ((congrArg (Sector.Triangle.fromSector quarter).eval same).symm.trans
         (Sector.Triangle.fromSector_toSector quarter point inside))
   have firstVertex : nativeVertex quarter 1 = Quadrant.axis quarter := native_vertex_values quarter 1
@@ -1626,8 +1713,8 @@ private theorem inner_native_endpoints (quarter : Quadrant) (native : InnerChord
     ((congrArg (Sector.Triangle.toSector quarter).eval lastVertex).trans
       (Sector.Triangle.toSector_vertices quarter).2.2).trans lastVertex.symm
   have reading (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-      native.2.1.eval (⟨time, 0⟩ : Point Rational) = inverse.eval ((positions.get quarter).2.1.chartPoint time) :=
-    (native.2.2.1.eval _ (inner_domains quarter native time lower upper).1
+      native.result.eval (⟨time, 0⟩ : Point Rational) = inverse.eval ((positions.get quarter).2.1.chartPoint time) :=
+    (native.realization.eval _ (inner_domains quarter native time lower upper).1
       (inner_domains quarter native time lower upper).2.1).trans
         (congrArg inverse.eval (inner_target_point quarter time))
   have first : (positions.get quarter).2.1.chartPoint 0 = nativeVertex quarter 1 :=
@@ -1642,13 +1729,13 @@ private theorem inner_native_endpoints (quarter : Quadrant) (native : InnerChord
 /-- The same original slant phase values are the genuine actual inner-phase quotient endpoints. -/
 private theorem inner_phase_endpoint_positions (quarter : Quadrant) (native : InnerChord quarter)
     (phase : InnerPhase quarter native) :
-    phase.2.2.2.2.2.position 1 0 = Turn.Path.value ((phaseRows.get quarter).2.2.1.val.get 1) 1 0 ∧
-      phase.2.2.2.2.2.position 1 1 = Turn.Path.value ((phaseRows.get quarter).2.2.1.val.get 1) 1 1 := by
+    phase.prepared.position 1 0 = Turn.Path.value ((phaseRows.get quarter).edges.val.get 1) 1 0 ∧
+      phase.prepared.position 1 1 = Turn.Path.value ((phaseRows.get quarter).edges.val.get 1) 1 1 := by
   let row := phaseRows.get quarter
   have initial := (congrArg (fun edge => Turn.Path.value edge 1 0)
-    (phase_edge quarter row.2.1.val row.2.2.1 1)).trans (Turn.Path.Filling.Grid.segment_endpoints _ _ _ _).1
+    (phase_edge quarter row.columns.val row.edges 1)).trans (Turn.Path.Filling.Grid.segment_endpoints _ _ _ _).1
   have terminal := (congrArg (fun edge => Turn.Path.value edge 1 1)
-    (phase_edge quarter row.2.1.val row.2.2.1 1)).trans (Turn.Path.Filling.Grid.segment_endpoints _ _ _ _).2
+    (phase_edge quarter row.columns.val row.edges 1)).trans (Turn.Path.Filling.Grid.segment_endpoints _ _ _ _).2
   have firstPoint : (⟨((phaseVertices.get quarter).get 1).re,
       ((phaseVertices.get quarter).get 1).im⟩ : Point Rational) = nativeVertex quarter 1 :=
     congrArg (fun value : Canonical => (⟨value.re, value.im⟩ : Point Rational)) (phase_vertex_readback quarter 1)
@@ -1662,13 +1749,13 @@ private theorem inner_phase_endpoint_positions (quarter : Quadrant) (native : In
   constructor
   · apply (congrArg (fun value : Canonical => (⟨value.re, value.im⟩ : Pair Rational 1)) first).trans
     apply (congrArg (fun point : Point Rational =>
-      (⟨(row.2.1.val.get 0).eval (Point.environment point),
-        (row.2.1.val.get 1).eval (Point.environment point)⟩ : Pair Rational 1)) sameFirst).trans
+      (⟨(row.columns.val.get 0).eval (Point.environment point),
+        (row.columns.val.get 1).eval (Point.environment point)⟩ : Pair Rational 1)) sameFirst).trans
     exact initial.symm
   · apply (congrArg (fun value : Canonical => (⟨value.re, value.im⟩ : Pair Rational 1)) last).trans
     apply (congrArg (fun point : Point Rational =>
-      (⟨(row.2.1.val.get 0).eval (Point.environment point),
-        (row.2.1.val.get 1).eval (Point.environment point)⟩ : Pair Rational 1)) sameLast).trans
+      (⟨(row.columns.val.get 0).eval (Point.environment point),
+        (row.columns.val.get 1).eval (Point.environment point)⟩ : Pair Rational 1)) sameLast).trans
     exact terminal.symm
 
 /-- A genuine retained nonzero scalar relation preserves the same fixed-chart slope at actual endpoints. -/
@@ -1701,24 +1788,24 @@ private theorem phase_slope_scaled (quarter : Quadrant)
 /-- Both original outer and actual inner phase slopes share their true chronological native endpoint values. -/
 private theorem inner_slope_endpoints (quarter : Quadrant) (native : InnerChord quarter)
     (phase : InnerPhase quarter native) :
-    quotientSlope (phaseTransverse quarter phase.2.2.2.2.2.edge)
-        (phasePivot quarter phase.2.2.2.2.2.edge) 0 = phaseSlope quarter (phaseRows.get quarter) 1 0 ∧
-      quotientSlope (phaseTransverse quarter phase.2.2.2.2.2.edge)
-        (phasePivot quarter phase.2.2.2.2.2.edge) 1 = phaseSlope quarter (phaseRows.get quarter) 1 1 := by
+    quotientSlope (phaseTransverse quarter phase.prepared.edge)
+        (phasePivot quarter phase.prepared.edge) 0 = phaseSlope quarter (phaseRows.get quarter) 1 0 ∧
+      quotientSlope (phaseTransverse quarter phase.prepared.edge)
+        (phasePivot quarter phase.prepared.edge) 1 = phaseSlope quarter (phaseRows.get quarter) 1 1 := by
   have points := inner_phase_endpoint_positions quarter native phase
-  have initial := (phase.2.2.2.2.2.value_eq 1 0
+  have initial := (phase.prepared.value_eq 1 0
     (inner_phase_defined quarter native phase 0 (by decide) (by decide))).trans
-      (congrArg (Pair.scale (phase.2.2.2.2.1.curve.denominatorAt 0).normSq) points.1)
-  have terminal := (phase.2.2.2.2.2.value_eq 1 1
+      (congrArg (Pair.scale (phase.horizontal.curve.denominatorAt 0).normSq) points.1)
+  have terminal := (phase.prepared.value_eq 1 1
     (inner_phase_defined quarter native phase 1 (by decide) (by decide))).trans
-      (congrArg (Pair.scale (phase.2.2.2.2.1.curve.denominatorAt 1).normSq) points.2)
+      (congrArg (Pair.scale (phase.horizontal.curve.denominatorAt 1).normSq) points.2)
   have firstNonzero := ((by decide : (0 : Rational) < 1).trans_le
     (inner_phase_denominator quarter native phase 0 (by decide) (by decide))).ne'
   have lastNonzero := ((by decide : (0 : Rational) < 1).trans_le
     (inner_phase_denominator quarter native phase 1 (by decide) (by decide))).ne'
-  exact ⟨phase_slope_scaled quarter ((phaseRows.get quarter).2.2.1.val.get 1) phase.2.2.2.2.2.edge
+  exact ⟨phase_slope_scaled quarter ((phaseRows.get quarter).edges.val.get 1) phase.prepared.edge
       0 0 _ firstNonzero initial,
-    phase_slope_scaled quarter ((phaseRows.get quarter).2.2.1.val.get 1) phase.2.2.2.2.2.edge
+    phase_slope_scaled quarter ((phaseRows.get quarter).edges.val.get 1) phase.prepared.edge
       1 1 _ lastNonzero terminal⟩
 
 open Purelib.Integration
@@ -1730,13 +1817,13 @@ open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
 
 /-- Read the actual new inner scalar slope from its original retained polynomial coordinate tables. -/
 private def innerSlope (quarter : Quadrant) (time : Rational) : Rational :=
-  quotientSlope (phaseTransverse quarter (innerPhases.get quarter).2.2.2.2.2.edge)
-    (phasePivot quarter (innerPhases.get quarter).2.2.2.2.2.edge) time
+  quotientSlope (phaseTransverse quarter (innerPhases.get quarter).prepared.edge)
+    (phasePivot quarter (innerPhases.get quarter).prepared.edge) time
 
 /-- Read the genuine formal quotient variation from the same original scalar tables. -/
 private def innerSlopeTangent (quarter : Quadrant) (time : Rational) : Rational :=
-  quotientTangent (phaseTransverse quarter (innerPhases.get quarter).2.2.2.2.2.edge)
-    (phasePivot quarter (innerPhases.get quarter).2.2.2.2.2.edge) time
+  quotientTangent (phaseTransverse quarter (innerPhases.get quarter).prepared.edge)
+    (phasePivot quarter (innerPhases.get quarter).prepared.edge) time
 
 /-- The same complete inner source admits its actual scalar primitive pullback, including its true signed variation. -/
 private theorem inner_slope_admitted (quarter : Quadrant) :
@@ -1746,7 +1833,7 @@ private theorem inner_slope_admitted (quarter : Quadrant) :
   intro time lower upper
   have cone := inner_phase_scalar_cone quarter (innerChords.get quarter) (innerPhases.get quarter)
     time ⟨lower, upper⟩
-  have original := phase_turning_slope quarter (innerPhases.get quarter).2.2.2.2.2.edge
+  have original := phase_turning_slope quarter (innerPhases.get quarter).prepared.edge
     (innerPhaseSources.get quarter).partials (innerPhaseSources.get quarter).partials_eq time
     (((by decide : (0 : Rational) < 1).trans_le cone.1).ne')
   have scalar (speed slope : Rational) :
@@ -1763,12 +1850,12 @@ private theorem inner_slope_admitted (quarter : Quadrant) :
 
 /-- The actual cap correction keeps the old curved slant and the genuine reversed inner programme. -/
 private def capCorrectionProgram (quarter : Quadrant) (side : Fin 2) : RefinementProgram :=
-  Fin.cases (phaseProgram quarter 1) (fun _ => (innerReverses.get quarter).2.2.2.2.1.val) side
+  Fin.cases (phaseProgram quarter 1) (fun _ => (innerReverses.get quarter).correctionProgram) side
 
 /-- Each cap correction occurrence selects its same already completed observation and independent controller. -/
 private def capCorrectionObservation (quarter : Quadrant) (side : Fin 2) :
     (capCorrectionProgram quarter side).Observation :=
-  Fin.cases (phaseObservation quarter 1) (fun _ => (innerReverses.get quarter).2.2.2.2.2) side
+  Fin.cases (phaseObservation quarter 1) (fun _ => (innerReverses.get quarter).correctionObservation) side
 
 /-- The two true scalar paths preserve the outer direction and the inner complementary parameter. -/
 private def capCorrectionSlope (quarter : Quadrant) (side : Fin 2) (time : Rational) : Rational :=
@@ -1796,7 +1883,7 @@ private theorem cap_correction_slope_admitted (quarter : Quadrant) (side : Fin 2
         simp only [-eq_self, -iff_self, Basic.neg_re, Basic.neg_im, Basic.mul_re, Basic.mul_im]
         ring1)
     exact Eq.mpr (congrArg (fun program : RefinementProgram => program.Admits _)
-      (innerReverses.get quarter).2.2.2.2.1.property) original
+      (innerReverses.get quarter).correctionProgram_eq) original
 
 /-- Genuine original vertex incidence closes the two distinct cap scalar paths in chronological order. -/
 private theorem cap_correction_slope_chain (quarter : Quadrant) :
@@ -1845,7 +1932,7 @@ original Horner/Taylor quotient bounds and complete observations are used.
 No correction zero, source balance, period or winding is supplied.
 -/
 private def cap_correction_output_zero (quarter : Quadrant) (fold : CapCorrectionFold quarter) :
-    Equivalence.NamedEquivalent fold.1.name (CoherentNamed.Coherence.exact 0).name := by
+    Equivalence.NamedEquivalent fold.value.name (CoherentNamed.Coherence.exact 0).name := by
   let row := phaseRows.get quarter
   let outer := (phaseSlopeValues.get quarter).get 1
   let inner := innerSlopeValues.get quarter
@@ -1924,7 +2011,7 @@ private def cap_correction_output_zero (quarter : Quadrant) (fold : CapCorrectio
 
 /-- The paid cap correction whole meanings are retained once, with their exact original observation-fold owners. -/
 private def capCorrectionMeanings : DeferredRows (fun quarter =>
-    Equivalence.NamedEquivalent (capCorrectionFolds.get quarter).1.name (CoherentNamed.Coherence.exact 0).name) :=
+    Equivalence.NamedEquivalent (capCorrectionFolds.get quarter).value.name (CoherentNamed.Coherence.exact 0).name) :=
   .ofFn fun quarter => cap_correction_output_zero quarter (capCorrectionFolds.get quarter)
 
 /-- Genuine reflected coefficients cancel the same forward and reversed inner complete observations. -/
@@ -1964,8 +2051,8 @@ private def inner_phase_outer_compared (quarter : Quadrant) :
   let inner := (innerPhaseSources.get quarter).observation.output
   let reversed := (capCorrectionObservation quarter 1).output
   let zero := CoherentNamed.Coherence.exact 0
-  have head : (capCorrectionFolds.get quarter).1 = CoherentNamed.add outer (CoherentNamed.add reversed zero) :=
-    (capCorrectionFolds.get quarter).2.2.property.1
+  have head : (capCorrectionFolds.get quarter).value = CoherentNamed.add outer (CoherentNamed.add reversed zero) :=
+    (capCorrectionFolds.get quarter).value_eq
   let paid := Eq.mp (congrArg (fun output : CoherentNamed =>
     Equivalence.NamedEquivalent output.name zero.name) head) (capCorrectionMeanings.get quarter)
   let tail := Congruence.coherentAdd_respects outer outer (CoherentNamed.add reversed zero) reversed
@@ -1991,6 +2078,25 @@ open Purelib.Integration.Program.Gaussian.Cached.Basic (CachedProgram)
 open Purelib.Examples.Geometry.Sphere.Reference.Seams.RadialStrips.Chords.Pairs
 open Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Signed
 
+set_option genInjectivity false in
+/-- The specification equalities retained by a `CorrectionArea`. -/
+private structure CorrectionAreaLaws
+    (boundary : PolynomialBoundary Box.unit PolynomialBoundary.Zero.polynomial PolynomialBoundary.Zero.polynomial)
+    (program : CachedProgram) (head : CoherentNamed) (geometric : Geometric.GeometricApproximation)
+    (meaning : Equivalence.NamedEquivalent head.name (CoherentNamed.Coherence.exact 0).name) : Prop where
+  /-- The retained programme equals the zero family programme construction. -/
+  program_eq : program = Family.program (PolynomialBoundary.Zero.family boundary) 0
+    (by decide) (PolynomialBoundary.Zero.coherent (PolynomialBoundary.Zero.family boundary))
+  /-- The retained head equals the cached programme output. -/
+  head_eq : head = program.output
+  /-- The retained geometric approximation equals the cached programme geometric view. -/
+  geometric_eq : geometric = program.geometric
+  /-- The retained equivalence equals the zero-output equivalence from the retained observations. -/
+  meaning_eq : meaning = (PolynomialBoundary.Zero.integrates (PolynomialBoundary.Zero.family boundary) (fun _ => 0)
+    (fun _ => rfl) program program_eq).zero_output_equivalent_ofObservations
+      head geometric head_eq geometric_eq
+
+set_option genInjectivity false in
 /-- One genuine zero-family cache retains its original boundary, programme, observations and derived zero controller.
 
 Its exact polynomial moments and residual meaning are independent of the
@@ -1998,16 +2104,44 @@ phase paths. The actual pulled correction curls are separately proved zero
 on their genuine region domains; both cell corrections share this one
 new area cache without replacing either original curvature programme.
 -/
-private def CorrectionArea : Type 1 :=
-  (boundary : PolynomialBoundary Box.unit PolynomialBoundary.Zero.polynomial PolynomialBoundary.Zero.polynomial) ×
-  (program : { value : CachedProgram // value = Family.program (PolynomialBoundary.Zero.family boundary) 0
-    (by decide) (PolynomialBoundary.Zero.coherent (PolynomialBoundary.Zero.family boundary)) }) ×
-  (head : { value : CoherentNamed // value = program.val.output }) ×
-  (geometric : { value : Geometric.GeometricApproximation // value = program.val.geometric }) ×
-    { value : Equivalence.NamedEquivalent head.val.name (CoherentNamed.Coherence.exact 0).name //
-      value = (PolynomialBoundary.Zero.integrates (PolynomialBoundary.Zero.family boundary) (fun _ => 0)
-        (fun _ => rfl) program.val program.property).zero_output_equivalent_ofObservations
-          head.val geometric.val head.property geometric.property }
+private structure CorrectionArea : Type 1 where
+  /-- The zero polynomial boundary on the unit box. -/
+  boundary : PolynomialBoundary Box.unit PolynomialBoundary.Zero.polynomial PolynomialBoundary.Zero.polynomial
+  /-- The cached zero-area programme built from the zero family. -/
+  program : CachedProgram
+  /-- The coherent output head of the retained zero-area programme. -/
+  head : CoherentNamed
+  /-- The geometric approximation of the retained zero-area programme. -/
+  geometric : Geometric.GeometricApproximation
+  /-- The named equivalence identifying the retained head with exact zero. -/
+  meaning : Equivalence.NamedEquivalent head.name (CoherentNamed.Coherence.exact 0).name
+  /-- The retained specification equalities for the zero-area cache. -/
+  laws : CorrectionAreaLaws boundary program head geometric meaning
+
+namespace CorrectionArea
+
+/-- The retained programme equals the zero family programme construction. -/
+private theorem program_eq (s : CorrectionArea) :
+    s.program = Family.program (PolynomialBoundary.Zero.family s.boundary) 0
+      (by decide) (PolynomialBoundary.Zero.coherent (PolynomialBoundary.Zero.family s.boundary)) :=
+  s.laws.program_eq
+
+/-- The retained head equals the cached programme output. -/
+private theorem head_eq (s : CorrectionArea) : s.head = s.program.output :=
+  s.laws.head_eq
+
+/-- The retained geometric approximation equals the cached programme geometric view. -/
+private theorem geometric_eq (s : CorrectionArea) : s.geometric = s.program.geometric :=
+  s.laws.geometric_eq
+
+/-- The retained equivalence equals the zero-output equivalence from the retained observations. -/
+private theorem meaning_eq (s : CorrectionArea) :
+    s.meaning = (PolynomialBoundary.Zero.integrates (PolynomialBoundary.Zero.family s.boundary) (fun _ => 0)
+      (fun _ => rfl) s.program s.program_eq).zero_output_equivalent_ofObservations
+        s.head s.geometric s.head_eq s.geometric_eq :=
+  s.laws.meaning_eq
+
+end CorrectionArea
 
 /-- Adopt the whole zero-area cache before constructing its missing boundary, programme and paid observations. -/
 private def prepareCorrectionArea (cached : Option CorrectionArea) : CorrectionArea :=
@@ -2022,7 +2156,7 @@ private def prepareCorrectionArea (cached : Option CorrectionArea) : CorrectionA
     let geometric := program.geometric
     let meaning := PolynomialBoundary.Zero.integrates family (fun _ => 0) (fun _ => rfl) program rfl
     let compared := meaning.zero_output_equivalent_ofObservations head geometric rfl rfl
-    ⟨boundary, ⟨program, rfl⟩, ⟨head, rfl⟩, ⟨geometric, rfl⟩, ⟨compared, rfl⟩⟩
+    ⟨boundary, program, head, geometric, compared, ⟨rfl, rfl, rfl, rfl⟩⟩
 
 /-- Whole zero-area adoption retains all original programme and observation fields before any factory executes. -/
 private theorem prepareCorrectionArea_saved (retained : CorrectionArea) :
@@ -2032,23 +2166,23 @@ private theorem prepareCorrectionArea_saved (retained : CorrectionArea) :
 private def correctionArea := prepareCorrectionArea none
 
 /-- The original shared exact-zero correction area programme. -/
-public def correctionAreaProgram : CachedProgram := correctionArea.2.1.val
+public def correctionAreaProgram : CachedProgram := correctionArea.program
 
 /-- The actual zero family retains its same original boundary at every finite stage. -/
 public def correctionFamily : Family (box := Box.unit)
     (fun _ => PolynomialBoundary.Zero.polynomial) (fun _ => PolynomialBoundary.Zero.polynomial) :=
-  PolynomialBoundary.Zero.family correctionArea.1
+  PolynomialBoundary.Zero.family correctionArea.boundary
 
 /-- The same independently constructed zero-area programme has its genuine zero-integrand residual meaning. -/
 private theorem correction_integrates :
-    Family.Integrates correctionFamily (fun _ => 0) 0 correctionArea.2.1.val :=
+    Family.Integrates correctionFamily (fun _ => 0) 0 correctionArea.program :=
   PolynomialBoundary.Zero.integrates correctionFamily (fun _ => 0) (fun _ => rfl)
-    correctionArea.2.1.val correctionArea.2.1.property
+    correctionArea.program correctionArea.program_eq
 
 /-- The exact zero programme also integrates the actual pulled triangle correction curl on its genuine original box. -/
 public theorem triangle_correction_integrates (quarter : Quadrant) :
     Family.Integrates correctionFamily (fun point =>
-      (regionCorrections.get quarter).1.2.2.2.val.eval (Point.environment (⟨point.re, point.im⟩ : Point Rational)))
+      (regionCorrections.get quarter).1.curl.eval (Point.environment (⟨point.re, point.im⟩ : Point Rational)))
       0 correctionAreaProgram := by
   refine ⟨correction_integrates.nonnegative, correction_integrates.scale_le, correction_integrates.sample, ?_⟩
   intro stage point inside
@@ -2059,7 +2193,7 @@ public theorem triangle_correction_integrates (quarter : Quadrant) :
 /-- The same exact programme retains the cap correction's true zero-curl integrand, including collapsed map samples. -/
 public theorem cap_correction_integrates (quarter : Quadrant) :
     Family.Integrates correctionFamily (fun point =>
-      (regionCorrections.get quarter).2.2.2.2.val.eval (Point.environment (⟨point.re, point.im⟩ : Point Rational)))
+      (regionCorrections.get quarter).2.curl.eval (Point.environment (⟨point.re, point.im⟩ : Point Rational)))
       0 correctionAreaProgram := by
   refine ⟨correction_integrates.nonnegative, correction_integrates.scale_le, correction_integrates.sample, ?_⟩
   intro stage point inside
@@ -2069,13 +2203,13 @@ public theorem cap_correction_integrates (quarter : Quadrant) :
 
 /-- The four actual native triangle programmes retain the two original outer sides and the genuine new inner sum. -/
 @[expose] public def nativeTrianglePrograms (quarter : Quadrant) : VectorData RefinementProgram 4 :=
-  .cons (connectionProgram quarter 0) (.cons (innerConnections.get quarter).2.1.val
+  .cons (connectionProgram quarter 0) (.cons (innerConnections.get quarter).program
     (.cons (connectionProgram quarter 2) (.cons Phases.Source.program .nil)))
 
 /-- The native cap programmes preserve the original outer side and the actual reflected inner sum. -/
 @[expose] public def nativeCapPrograms (quarter : Quadrant) : VectorData RefinementProgram 4 :=
   .cons Phases.Source.program (.cons (connectionProgram quarter 1)
-    (.cons (innerReverses.get quarter).2.2.1.val (.cons Phases.Source.program .nil)))
+    (.cons (innerReverses.get quarter).program (.cons Phases.Source.program .nil)))
 
 /-- The triangle correction keeps both old radial phase programmes and the same new inner programme. -/
 public def triangleCorrectionPrograms (quarter : Quadrant) : VectorData RefinementProgram 4 :=
@@ -2085,13 +2219,13 @@ public def triangleCorrectionPrograms (quarter : Quadrant) : VectorData Refineme
 /-- The cap correction retains its two genuinely different admitted phase paths and both collapsed zero slots. -/
 public def capCorrectionPrograms (quarter : Quadrant) : VectorData RefinementProgram 4 :=
   .cons Phases.Source.program (.cons (phaseProgram quarter 1)
-    (.cons (innerReverses.get quarter).2.2.2.2.1.val (.cons Phases.Source.program .nil)))
+    (.cons (innerReverses.get quarter).correctionProgram (.cons Phases.Source.program .nil)))
 
 /-- Each native triangle occurrence adopts its same retained complete programme observation. -/
 @[expose] public def nativeTriangleObservations (quarter : Quadrant) (side : Fin 4) :
     ((nativeTrianglePrograms quarter).get side).Observation :=
   Fin.cases (connectionObservation quarter 0)
-    (fun side => Fin.cases (innerConnections.get quarter).2.2
+    (fun side => Fin.cases (innerConnections.get quarter).observation
       (fun side => Fin.cases (connectionObservation quarter 2)
         (fun last => Fin.cases PhysicalSources.Intrinsic.zeroObserved
           (fun empty => Fin.elim0 empty) last) side) side) side
@@ -2101,7 +2235,7 @@ public def capCorrectionPrograms (quarter : Quadrant) : VectorData RefinementPro
     ((nativeCapPrograms quarter).get side).Observation :=
   Fin.cases PhysicalSources.Intrinsic.zeroObserved
     (fun side => Fin.cases (connectionObservation quarter 1)
-      (fun side => Fin.cases (innerReverses.get quarter).2.2.2.1
+      (fun side => Fin.cases (innerReverses.get quarter).observation
         (fun last => Fin.cases PhysicalSources.Intrinsic.zeroObserved
           (fun empty => Fin.elim0 empty) last) side) side) side
 
@@ -2119,7 +2253,7 @@ public def capCorrectionObservations (quarter : Quadrant) (side : Fin 4) :
     ((capCorrectionPrograms quarter).get side).Observation :=
   Fin.cases PhysicalSources.Intrinsic.zeroObserved
     (fun side => Fin.cases (phaseObservation quarter 1)
-      (fun side => Fin.cases (innerReverses.get quarter).2.2.2.2.2
+      (fun side => Fin.cases (innerReverses.get quarter).correctionObservation
         (fun last => Fin.cases PhysicalSources.Intrinsic.zeroObserved
           (fun empty => Fin.elim0 empty) last) side) side) side
 
@@ -2146,9 +2280,9 @@ private theorem prepareNativeBoundaryFold_saved (programs : VectorData Refinemen
 /-- The same retained boundary whole reads the four original programme outputs in their original order. -/
 private theorem nativeBoundaryFold_original (programs : VectorData RefinementProgram 4)
     (observations : ∀ side, (programs.get side).Observation) (fold : NativeBoundaryFold programs observations) :
-    fold.1 = RefinementProgram.outputSum (Family.sidePrograms programs) := by
-  have head := fold.2.2.property.1
-  change fold.1 = CoherentNamed.add (observations 0).output
+    fold.value = RefinementProgram.outputSum (Family.sidePrograms programs) := by
+  have head := fold.value_eq
+  change fold.value = CoherentNamed.add (observations 0).output
     (CoherentNamed.add (observations 1).output
       (CoherentNamed.add (observations 2).output
         (CoherentNamed.add (observations 3).output (CoherentNamed.Coherence.exact 0)))) at head
@@ -2173,15 +2307,15 @@ private def nativeBoundaryFolds := DeferredRows.ofFn fun quarter : Quadrant =>
 /-- The true inner-path primitive replaces only its output in the triangle correction fold and derives zero. -/
 private def triangleCorrection_zero (quarter : Quadrant)
     (fold : NativeBoundaryFold (triangleCorrectionPrograms quarter) (triangleCorrectionObservations quarter)) :
-    Equivalence.NamedEquivalent fold.1.name (CoherentNamed.Coherence.exact 0).name := by
+    Equivalence.NamedEquivalent fold.value.name (CoherentNamed.Coherence.exact 0).name := by
   let first := (phaseObservation quarter 0).output
   let middle := (innerPhaseSources.get quarter).observation.output
   let last := (phaseObservation quarter 2).output
   let collapsed := PhysicalSources.Intrinsic.zeroObserved.output
   let zero := CoherentNamed.Coherence.exact 0
-  have head : fold.1 = CoherentNamed.add first
+  have head : fold.value = CoherentNamed.add first
       (CoherentNamed.add middle (CoherentNamed.add last (CoherentNamed.add collapsed zero))) :=
-    fold.2.2.property.1
+    fold.value_eq
   have target : phaseWhole quarter = CoherentNamed.add first
       (CoherentNamed.add (phaseObservation quarter 1).output (CoherentNamed.add last zero)) :=
     phaseWhole_heads quarter
@@ -2204,16 +2338,16 @@ private def triangleCorrection_zero (quarter : Quadrant)
 /-- The cap's same actual two-path primitive cancels after retaining both collapsed original zero slots. -/
 private def capCorrection_zero (quarter : Quadrant)
     (fold : NativeBoundaryFold (capCorrectionPrograms quarter) (capCorrectionObservations quarter)) :
-    Equivalence.NamedEquivalent fold.1.name (CoherentNamed.Coherence.exact 0).name := by
+    Equivalence.NamedEquivalent fold.value.name (CoherentNamed.Coherence.exact 0).name := by
   let first := (phaseObservation quarter 1).output
   let last := (capCorrectionObservation quarter 1).output
   let collapsed := PhysicalSources.Intrinsic.zeroObserved.output
   let zero := CoherentNamed.Coherence.exact 0
-  have head : fold.1 = CoherentNamed.add collapsed
+  have head : fold.value = CoherentNamed.add collapsed
       (CoherentNamed.add first (CoherentNamed.add last (CoherentNamed.add collapsed zero))) :=
-    fold.2.2.property.1
-  have target : (capCorrectionFolds.get quarter).1 =
-      CoherentNamed.add first (CoherentNamed.add last zero) := (capCorrectionFolds.get quarter).2.2.property.1
+    fold.value_eq
+  have target : (capCorrectionFolds.get quarter).value =
+      CoherentNamed.add first (CoherentNamed.add last zero) := (capCorrectionFolds.get quarter).value_eq
   let tail := (Arithmetic.Add.coherentAdd_zero_right collapsed).trans zeroBoundaryMeaning
   let paid := (Congruence.coherentAdd_respects collapsed zero
     (CoherentNamed.add first (CoherentNamed.add last (CoherentNamed.add collapsed zero)))
@@ -2236,25 +2370,25 @@ open Purelib.Data.Vector.Basic (vectorOfFn_apply)
 
 /-- The actual native triangle boundary shares its original two radial curves and the new inverse-chart inner chord. -/
 @[expose] public def nativeTriangleCurves (quarter : Quadrant) : VectorData RationalCurve 4 :=
-  .cons (nativeSide quarter 0).1 (.cons (innerChords.get quarter).2.2.2.2.2.1.curve
+  .cons (nativeSide quarter 0).1 (.cons (innerChords.get quarter).horizontal.curve
     (.cons (nativeSide quarter 2).1 (.cons SideSources.center .nil)))
 
 /-- The triangle's supplied formal derivatives retain the exact original and new curve owners. -/
 @[expose] public def nativeTriangleDifferentials (quarter : Quadrant) :
     DependentVector (fun side : Fin 4 => Differential ((nativeTriangleCurves quarter).get side)) :=
-  .cons (nativeSide quarter 0).2.1.differential (.cons (innerChords.get quarter).2.2.2.2.2.2
+  .cons (nativeSide quarter 0).2.1.differential (.cons (innerChords.get quarter).differential
     (.cons (nativeSide quarter 2).2.1.differential (.cons SideSources.centerDifferential .nil)))
 
 /-- The native cap boundary keeps the actual outer chord, reflected inner curve and both original collapsed axes. -/
 @[expose] public def nativeCapCurves (quarter : Quadrant) : VectorData RationalCurve 4 :=
   .cons (SideSources.axes quarter) (.cons (nativeSide quarter 1).1
-    (.cons (innerReverses.get quarter).1.val (.cons (SideSources.axes quarter) .nil)))
+    (.cons (innerReverses.get quarter).curve (.cons (SideSources.axes quarter) .nil)))
 
 /-- The native cap adopts its original outer derivative and the genuine reflected inner derivative once. -/
 @[expose] public def nativeCapDifferentials (quarter : Quadrant) :
     DependentVector (fun side : Fin 4 => Differential ((nativeCapCurves quarter).get side)) :=
   .cons (SideSources.axisDifferentials.get quarter) (.cons (nativeSide quarter 1).2.1.differential
-    (.cons (innerReverses.get quarter).2.1 (.cons (SideSources.axisDifferentials.get quarter) .nil)))
+    (.cons (innerReverses.get quarter).differential (.cons (SideSources.axisDifferentials.get quarter) .nil)))
 
 /-- Any original one-form has coefficient zero on a genuinely constant segment with its actual formal derivative. -/
 private theorem collapsed_form_coefficient (forms : VectorData (RationalFunction 2) 2)
@@ -2382,12 +2516,12 @@ private theorem outer_native_coefficients (quarter : Quadrant) (side : Fin 3)
 /-- The genuine reflected inner curve has the signed addition with the same original reversed physical chord. -/
 private theorem inner_reverse_coefficients (quarter : Quadrant) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
-    RationalForm.coefficient (sourceForms.get quarter).2.1.forms (innerReverses.get quarter).1.val
-        (innerReverses.get quarter).2.1 time =
+    RationalForm.coefficient (sourceForms.get quarter).2.1.forms (innerReverses.get quarter).curve
+        (innerReverses.get quarter).differential time =
       RationalForm.coefficient scaled.forms (SideSources.reversedChords quarter)
         (SideSources.reversedDifferentials.get quarter) time +
-      RationalForm.coefficient (sourceForms.get quarter).2.2.forms (innerReverses.get quarter).1.val
-        (innerReverses.get quarter).2.1 time := by
+      RationalForm.coefficient (sourceForms.get quarter).2.2.forms (innerReverses.get quarter).curve
+        (innerReverses.get quarter).differential time := by
   let native := innerChords.get quarter
   let phase := innerPhases.get quarter
   let correction := innerPhaseSources.get quarter
@@ -2396,9 +2530,9 @@ private theorem inner_reverse_coefficients (quarter : Quadrant) (time : Rational
   have point := inner_reverse_point quarter native phase correction connection actual time
   have tangent := inner_reverse_tangent quarter native phase correction connection actual time lower upper
   have sourceRead := RationalForm.coefficient_reverse (sourceForms.get quarter).2.1.forms
-    native.2.2.2.2.2.2 actual.2.1 time point tangent
+    native.differential actual.differential time point tangent
   have correctionRead := RationalForm.coefficient_reverse (sourceForms.get quarter).2.2.forms
-    native.2.2.2.2.2.2 actual.2.1 time point tangent
+    native.differential actual.differential time point tangent
   have targetRead := RationalForm.coefficient_reverse scaled.forms (chordDifferentials.get quarter)
     (SideSources.reversedDifferentials.get quarter) time
     (SideSources.reversed_point quarter time) (SideSources.reversed_tangent quarter time)
@@ -2431,8 +2565,8 @@ private theorem nativeTriangle_coefficients (quarter : Quadrant) (side : Fin 4) 
   · exact outer_native_coefficients quarter 0 time lower upper
   · have actual := inner_connection_coefficients quarter (innerChords.get quarter) time lower upper
     exact actual.trans (congrArg (fun value : Canonical => value +
-      RationalForm.coefficient (sourceForms.get quarter).2.2.forms (innerChords.get quarter).2.2.2.2.2.1.curve
-        (innerChords.get quarter).2.2.2.2.2.2 time)
+      RationalForm.coefficient (sourceForms.get quarter).2.2.forms (innerChords.get quarter).horizontal.curve
+        (innerChords.get quarter).differential time)
       (congrArg (fun differential => RationalForm.coefficient scaled.forms (chords quarter) differential time)
         (inner_target_differential quarter)))
   · exact outer_native_coefficients quarter 2 time lower upper
@@ -2508,8 +2642,8 @@ public def triangleCorrectionComparison (quarter : Quadrant) :
     Family.SourceComparison correctionAreaProgram (triangleCorrectionPrograms quarter) :=
   let fold := triangleCorrectionFold quarter
   let zero := triangleCorrection_zero quarter fold
-  Family.SourceComparison.ofOutputs correctionArea.2.2.1.val fold.1 correctionArea.2.2.1.property
-    (nativeBoundaryFold_original _ _ fold) (correctionArea.2.2.2.2.val.trans zero.symm)
+  Family.SourceComparison.ofOutputs correctionArea.head fold.value correctionArea.head_eq
+    (nativeBoundaryFold_original _ _ fold) (correctionArea.meaning.trans zero.symm)
 
 /-- Read the original ordered cap correction fold from the retained boundary bank. -/
 public def capCorrectionFold (quarter : Quadrant) :
@@ -2522,8 +2656,8 @@ public def capCorrectionComparison (quarter : Quadrant) :
     Family.SourceComparison correctionAreaProgram (capCorrectionPrograms quarter) :=
   let fold := capCorrectionFold quarter
   let zero := capCorrection_zero quarter fold
-  Family.SourceComparison.ofOutputs correctionArea.2.2.1.val fold.1 correctionArea.2.2.1.property
-    (nativeBoundaryFold_original _ _ fold) (correctionArea.2.2.2.2.val.trans zero.symm)
+  Family.SourceComparison.ofOutputs correctionArea.head fold.value correctionArea.head_eq
+    (nativeBoundaryFold_original _ _ fold) (correctionArea.meaning.trans zero.symm)
 
 /-- The original triangle area acquires its actual changed native boundary through complete retained observations.
 
@@ -2538,7 +2672,7 @@ public def nativeTriangleComparison (quarter : Quadrant) :
   let phase := (nativeBoundaryFolds.get quarter).2.2.1
   let old := trianglePreimageSources.bank.get quarter
   have payment := triangle_correction_integrates quarter
-  have zero : Family.Integrates correctionFamily (fun _ => 0) 0 correctionArea.2.1.val := by
+  have zero : Family.Integrates correctionFamily (fun _ => 0) 0 correctionArea.program := by
     refine ⟨payment.nonnegative, payment.scale_le, payment.sample, ?_⟩
     intro stage point inside
     have original := payment.residual stage point inside
@@ -2554,10 +2688,10 @@ public def nativeTriangleComparison (quarter : Quadrant) :
     (nativeTriangle_admitted quarter) (PhysicalSources.triangle_admitted quarter)
     (triangleCorrection_admitted quarter) (nativeTriangle_coefficients quarter)
     (nativeTriangleObservations quarter) (triangleTargetObservations quarter) (triangleCorrectionObservations quarter)
-    native.1 old.sides phase.1 (nativeBoundaryFold_original _ _ native) old.sides_eq
-    (nativeBoundaryFold_original _ _ phase) correctionFamily 0 correctionArea.2.1.val zero
-    correctionArea.2.2.1.val correctionArea.2.2.1.property correctionArea.2.2.2.1.val
-    correctionArea.2.2.2.1.property correctionArea.2.2.2.2.val (by rfl) (triangleCorrectionComparison quarter)
+    native.value old.sides phase.value (nativeBoundaryFold_original _ _ native) old.sides_eq
+    (nativeBoundaryFold_original _ _ phase) correctionFamily 0 correctionArea.program zero
+    correctionArea.head correctionArea.head_eq correctionArea.geometric
+    correctionArea.geometric_eq correctionArea.meaning (by rfl) (triangleCorrectionComparison quarter)
 
 /-- The old cap area retains its reflected native boundary and complete original target observations. -/
 public def nativeCapComparison (quarter : Quadrant) :
@@ -2566,7 +2700,7 @@ public def nativeCapComparison (quarter : Quadrant) :
   let phase := (nativeBoundaryFolds.get quarter).2.2.2
   let old := capPreimageSources.bank.get quarter
   have payment := cap_correction_integrates quarter
-  have zero : Family.Integrates correctionFamily (fun _ => 0) 0 correctionArea.2.1.val := by
+  have zero : Family.Integrates correctionFamily (fun _ => 0) 0 correctionArea.program := by
     refine ⟨payment.nonnegative, payment.scale_le, payment.sample, ?_⟩
     intro stage point inside
     have original := payment.residual stage point inside
@@ -2582,10 +2716,10 @@ public def nativeCapComparison (quarter : Quadrant) :
     (nativeCap_admitted quarter) (PhysicalSources.cap_admitted quarter)
     (capCorrection_admitted quarter) (nativeCap_coefficients quarter)
     (nativeCapObservations quarter) (capTargetObservations quarter) (capCorrectionObservations quarter)
-    native.1 old.sides phase.1 (nativeBoundaryFold_original _ _ native) old.sides_eq
-    (nativeBoundaryFold_original _ _ phase) correctionFamily 0 correctionArea.2.1.val zero
-    correctionArea.2.2.1.val correctionArea.2.2.1.property correctionArea.2.2.2.1.val
-    correctionArea.2.2.2.1.property correctionArea.2.2.2.2.val (by rfl) (capCorrectionComparison quarter)
+    native.value old.sides phase.value (nativeBoundaryFold_original _ _ native) old.sides_eq
+    (nativeBoundaryFold_original _ _ phase) correctionFamily 0 correctionArea.program zero
+    correctionArea.head correctionArea.head_eq correctionArea.geometric
+    correctionArea.geometric_eq correctionArea.meaning (by rfl) (capCorrectionComparison quarter)
 
 open Purelib.Data.Vector.Basic (vectorOfFn)
 open Purelib.Geometry.Plane.Metric.Connection (Scaled)
@@ -2654,10 +2788,10 @@ public def negativeTriangleCorrectionFold (quarter : Quadrant) (observations : N
 public def negativeTriangleCorrectionImage (quarter : Quadrant)
     (observations : NegativeTriangleObservations quarter) (fold : NegativeTriangleFold quarter observations) :
     NegativeTriangleImage quarter := by
-  let area := correctionArea.2.2.1.val
-  let view := correctionArea.2.2.2.1.val
+  let area := correctionArea.head
+  let view := correctionArea.geometric
   let compared := correctionAreaProgram.output_equivalent_geometric_ofObservations area view
-    correctionArea.2.2.1.property correctionArea.2.2.2.1.property
+    correctionArea.head_eq correctionArea.geometric_eq
   let target := negativeCorrectionArea.output
   let targetView := negativeCorrectionArea.geometric
   let targetCompared := negativeCorrectionArea.output_equivalent_geometric_ofObservations target targetView rfl rfl
@@ -2665,13 +2799,18 @@ public def negativeTriangleCorrectionImage (quarter : Quadrant)
     (-1) (by decide) ⟨-1, 0⟩ rfl (CoherentNamed.Coherence.exact ⟨-1, 0⟩) rfl
     negativeCorrectionArea rfl (negativeTriangleCorrectionPrograms quarter)
     (negativeTriangleCorrectionPrograms_original quarter) (triangleCorrectionObservations quarter) observations
-    (triangleCorrectionFold quarter) fold view targetView correctionArea.2.2.2.1.property rfl
+    (triangleCorrectionFold quarter) fold view targetView correctionArea.geometric_eq rfl
     compared target rfl targetCompared none
 
+set_option genInjectivity false in
 /-- The signed observations, their ordered fold and their scalar image remain one dependent result. -/
-public abbrev NegativeTriangleBank (quarter : Quadrant) :=
-  (observations : NegativeTriangleObservations quarter) ×
-    (_fold : NegativeTriangleFold quarter observations) × NegativeTriangleImage quarter
+public structure NegativeTriangleBank (quarter : Quadrant) where
+  /-- The complete observations of the four negative triangle correction programmes. -/
+  observations : NegativeTriangleObservations quarter
+  /-- The ordered fold of the retained signed triangle observations. -/
+  fold : NegativeTriangleFold quarter observations
+  /-- The scalar image comparing the retained signed triangle correction observations and fold. -/
+  image : NegativeTriangleImage quarter
 
 /-- The signed triangle area and boundary retain the original correction comparison and both scalar payments.
 
@@ -2685,17 +2824,17 @@ observations and the ordered fold belong to the actual scaled programmes.
 
 /-- The bank's observations are the exact original signed-observation construction. -/
 public theorem negativeTriangleCorrectionBank_observations (quarter : Quadrant) :
-    (negativeTriangleCorrectionBank quarter).1 = negativeTriangleCorrectionObservations quarter := rfl
+    (negativeTriangleCorrectionBank quarter).observations = negativeTriangleCorrectionObservations quarter := rfl
 
 /-- The bank's fold is built from its same retained observations. -/
 public theorem negativeTriangleCorrectionBank_fold (quarter : Quadrant) :
-    (negativeTriangleCorrectionBank quarter).2.1 =
-      negativeTriangleCorrectionFold quarter (negativeTriangleCorrectionBank quarter).1 := rfl
+    (negativeTriangleCorrectionBank quarter).fold =
+      negativeTriangleCorrectionFold quarter (negativeTriangleCorrectionBank quarter).observations := rfl
 
 /-- The bank's scalar image uses its same retained observations and ordered fold. -/
 public theorem negativeTriangleCorrectionBank_image (quarter : Quadrant) :
-    (negativeTriangleCorrectionBank quarter).2.2 = negativeTriangleCorrectionImage quarter
-      (negativeTriangleCorrectionBank quarter).1 (negativeTriangleCorrectionBank quarter).2.1 := rfl
+    (negativeTriangleCorrectionBank quarter).image = negativeTriangleCorrectionImage quarter
+      (negativeTriangleCorrectionBank quarter).observations (negativeTriangleCorrectionBank quarter).fold := rfl
 
 /-- The cap's original four correction occurrences with their negative scalar applied. -/
 public def negativeCapCorrectionPrograms (quarter : Quadrant) : VectorData RefinementProgram 4 :=
@@ -2753,10 +2892,10 @@ public def negativeCapCorrectionFold (quarter : Quadrant) (observations : Negati
 public def negativeCapCorrectionImage (quarter : Quadrant)
     (observations : NegativeCapObservations quarter) (fold : NegativeCapFold quarter observations) :
     NegativeCapImage quarter := by
-  let area := correctionArea.2.2.1.val
-  let view := correctionArea.2.2.2.1.val
+  let area := correctionArea.head
+  let view := correctionArea.geometric
   let compared := correctionAreaProgram.output_equivalent_geometric_ofObservations area view
-    correctionArea.2.2.1.property correctionArea.2.2.2.1.property
+    correctionArea.head_eq correctionArea.geometric_eq
   let target := negativeCorrectionArea.output
   let targetView := negativeCorrectionArea.geometric
   let targetCompared := negativeCorrectionArea.output_equivalent_geometric_ofObservations target targetView rfl rfl
@@ -2764,13 +2903,18 @@ public def negativeCapCorrectionImage (quarter : Quadrant)
     (-1) (by decide) ⟨-1, 0⟩ rfl (CoherentNamed.Coherence.exact ⟨-1, 0⟩) rfl
     negativeCorrectionArea rfl (negativeCapCorrectionPrograms quarter)
     (negativeCapCorrectionPrograms_original quarter) (capCorrectionObservations quarter) observations
-    (capCorrectionFold quarter) fold view targetView correctionArea.2.2.2.1.property rfl
+    (capCorrectionFold quarter) fold view targetView correctionArea.geometric_eq rfl
     compared target rfl targetCompared none
 
+set_option genInjectivity false in
 /-- The signed observations, their ordered fold and scalar image remain one dependent cap result. -/
-public abbrev NegativeCapBank (quarter : Quadrant) :=
-  (observations : NegativeCapObservations quarter) ×
-    (_fold : NegativeCapFold quarter observations) × NegativeCapImage quarter
+public structure NegativeCapBank (quarter : Quadrant) where
+  /-- The complete observations of the four negative cap correction programmes. -/
+  observations : NegativeCapObservations quarter
+  /-- The ordered fold of the retained signed cap observations. -/
+  fold : NegativeCapFold quarter observations
+  /-- The scalar image comparing the retained signed cap correction observations and fold. -/
+  image : NegativeCapImage quarter
 
 /-- Construct the signed cap correction bank from the original paths and comparison.
 
@@ -2805,13 +2949,13 @@ private theorem nativeCapComparison_area (quarter : Quadrant) :
 
 /-- The triangle boundary comparison reads its same newly retained complete-observation whole. -/
 private theorem nativeTriangleComparison_boundary (quarter : Quadrant) :
-    (nativeTriangleComparison quarter).sides = (nativeBoundaryFolds.get quarter).1.1 :=
+    (nativeTriangleComparison quarter).sides = (nativeBoundaryFolds.get quarter).1.value :=
   (nativeTriangleComparison quarter).sides_eq.trans
     (nativeBoundaryFold_original _ _ (nativeBoundaryFolds.get quarter).1).symm
 
 /-- The cap boundary comparison reads its same actual reversed-inner whole without another fold. -/
 private theorem nativeCapComparison_boundary (quarter : Quadrant) :
-    (nativeCapComparison quarter).sides = (nativeBoundaryFolds.get quarter).2.1.1 :=
+    (nativeCapComparison quarter).sides = (nativeBoundaryFolds.get quarter).2.1.value :=
   (nativeCapComparison quarter).sides_eq.trans
     (nativeBoundaryFold_original _ _ (nativeBoundaryFolds.get quarter).2.1).symm
 

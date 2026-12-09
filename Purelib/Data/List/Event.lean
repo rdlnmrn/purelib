@@ -1,5 +1,4 @@
 module
-public import Purelib.Measure.Weighted.Event
 public import Purelib.Data.List.BinaryPrefix.Basic
 
 open Purelib
@@ -90,7 +89,7 @@ This is the Boolean complement of the retained pathAvoids computation on the sam
 event and list. -/
 @[expose] def pathHits {alpha : Type} (event : alpha → Bool) :
     List alpha → Bool :=
-  Measure.complementEvent (List.pathAvoids event)
+  fun path => !(List.pathAvoids event path)
 
 end Purelib.Data.List
 

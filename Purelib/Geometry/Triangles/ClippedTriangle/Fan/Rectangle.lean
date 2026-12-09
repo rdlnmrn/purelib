@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Geometry.Triangles.ClippedTriangle.Fan.Continuation
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Signed area of four closed axis cuts
 
@@ -15,7 +16,7 @@ namespace Purelib.Geometry.Triangles.ClippedTriangle.Fan
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Rational (Box)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 /-- The four closed axis selections defining the original box. -/

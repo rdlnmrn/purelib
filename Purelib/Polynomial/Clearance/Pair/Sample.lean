@@ -34,25 +34,38 @@ open Purelib.Data.Rat
 open Purelib.Polynomial
 
 set_option genInjectivity false in
+/-- Exact construction equalities for cached polynomial pair sample-and-variation bounds. -/
+public structure CertificateLaws (realPolynomial imagPolynomial : Dense.Rational.Basic.CoordinatePolynomial)
+    (parameters : Interval.Bounds) (sample : Gaussian.Basic.Canonical)
+    (slopeBound radiusSq normFloor : Fraction.Rational) : Prop where
+  /-- The sample contains exactly the two lower-endpoint evaluations. -/
+  sample_eq : sample = ⟨realPolynomial.eval parameters.lower, imagPolynomial.eval parameters.lower⟩
+  /-- The slope bound is the sum of both polynomial Lipschitz bounds. -/
+  slopeBound_eq : slopeBound =
+    Lipschitz.denseEvalSqLipschitzBound realPolynomial parameters +
+    Lipschitz.denseEvalSqLipschitzBound imagPolynomial parameters
+  /-- The radius is exactly the interval's lower-endpoint sample radius. -/
+  radiusSq_eq : radiusSq = Interval.Radius.sampleRadiusSq parameters parameters.lower
+  /-- The floor is half the sample quadrance minus the bounded variation. -/
+  normFloor_eq : normFloor = Gaussian.Norm.Basic.normSq sample / 2 - slopeBound * radiusSq
+
+set_option genInjectivity false in
 /-- Cached sample-and-variation data for two rational polynomials on an interval.
 
 The lower-endpoint sample, combined squared Lipschitz bound, squared radius and proposed quadrance floor retain their
 exact construction equalities. A nonpositive floor supplies no positive clearance. -/
 public structure Certificate (realPolynomial imagPolynomial : Dense.Rational.Basic.CoordinatePolynomial)
-  (parameters : Interval.Bounds) where
-  /-- The retained Gaussian value of the pair at the lower endpoint. -/ sample : Gaussian.Basic.Canonical
-  /-- The sample contains exactly the two lower-endpoint evaluations. -/ sample_eq : sample = ⟨realPolynomial.eval
-    parameters.lower, imagPolynomial.eval parameters.lower⟩
-  /-- The retained combined squared Lipschitz coefficient. -/ slopeBound : Fraction.Rational
-  /-- The slope bound is the sum of both polynomial Lipschitz bounds. -/ slopeBound_eq : slopeBound =
-    Lipschitz.denseEvalSqLipschitzBound realPolynomial parameters +
-    Lipschitz.denseEvalSqLipschitzBound imagPolynomial parameters
-  /-- The retained squared parameter radius about the lower endpoint. -/ radiusSq : Fraction.Rational
-  /-- The radius is exactly the interval's lower-endpoint sample radius. -/ radiusSq_eq : radiusSq =
-    Interval.Radius.sampleRadiusSq parameters parameters.lower
-  /-- The proposed uniform lower bound on pair evaluation quadrance. -/ normFloor : Fraction.Rational
-  /-- The floor is half the sample quadrance minus the bounded variation. -/ normFloor_eq : normFloor =
-    Gaussian.Norm.Basic.normSq sample / 2 - slopeBound * radiusSq
+    (parameters : Interval.Bounds) where
+  /-- The retained Gaussian value of the pair at the lower endpoint. -/
+  sample : Gaussian.Basic.Canonical
+  /-- The retained combined squared Lipschitz coefficient. -/
+  slopeBound : Fraction.Rational
+  /-- The retained squared parameter radius about the lower endpoint. -/
+  radiusSq : Fraction.Rational
+  /-- The proposed uniform lower bound on pair evaluation quadrance. -/
+  normFloor : Fraction.Rational
+  /-- Exact construction equalities for the cached sample and variation bounds. -/
+  laws : CertificateLaws realPolynomial imagPolynomial parameters sample slopeBound radiusSq normFloor
 
 constructive_injectivity Certificate
 
@@ -61,19 +74,49 @@ constructive_injectivity Certificate
 The initial leaf is constructed for the supplied source and interval. Refinement then consumes the fixed depth budget
 and retains its actual certificate tree. -/
 @[expose] public def prepare (realPolynomial imagPolynomial : Dense.Rational.Basic.CoordinatePolynomial)
-  (parameters : Interval.Bounds) :
+    (parameters : Interval.Bounds) :
     Certificate realPolynomial imagPolynomial parameters :=
   let sample : Gaussian.Basic.Canonical := ⟨realPolynomial.eval parameters.lower, imagPolynomial.eval parameters.lower⟩
   let slopeBound := Lipschitz.denseEvalSqLipschitzBound realPolynomial parameters +
     Lipschitz.denseEvalSqLipschitzBound imagPolynomial parameters
   let radiusSq := Interval.Radius.sampleRadiusSq parameters parameters.lower
-  { sample, sample_eq := rfl, slopeBound, slopeBound_eq := rfl, radiusSq, radiusSq_eq := rfl
-    normFloor := Gaussian.Norm.Basic.normSq sample / 2 - slopeBound * radiusSq, normFloor_eq := rfl }
+  { sample, slopeBound, radiusSq
+    normFloor := Gaussian.Norm.Basic.normSq sample / 2 - slopeBound * radiusSq
+    laws := by
+      exact {
+        sample_eq := rfl
+        slopeBound_eq := rfl
+        radiusSq_eq := rfl
+        normFloor_eq := rfl
+      } }
 
 namespace Certificate
 
 variable {realPolynomial imagPolynomial : Dense.Rational.Basic.CoordinatePolynomial} {parameters :
   Interval.Bounds}
+
+/-- The sample contains exactly the two lower-endpoint evaluations. -/
+public theorem sample_eq (certificate : Certificate realPolynomial imagPolynomial parameters) :
+    certificate.sample = ⟨realPolynomial.eval parameters.lower, imagPolynomial.eval parameters.lower⟩ :=
+  certificate.laws.sample_eq
+
+/-- The slope bound is the sum of both polynomial Lipschitz bounds. -/
+public theorem slopeBound_eq (certificate : Certificate realPolynomial imagPolynomial parameters) :
+    certificate.slopeBound =
+      Lipschitz.denseEvalSqLipschitzBound realPolynomial parameters +
+      Lipschitz.denseEvalSqLipschitzBound imagPolynomial parameters :=
+  certificate.laws.slopeBound_eq
+
+/-- The radius is exactly the interval's lower-endpoint sample radius. -/
+public theorem radiusSq_eq (certificate : Certificate realPolynomial imagPolynomial parameters) :
+    certificate.radiusSq = Interval.Radius.sampleRadiusSq parameters parameters.lower :=
+  certificate.laws.radiusSq_eq
+
+/-- The floor is half the sample quadrance minus the bounded variation. -/
+public theorem normFloor_eq (certificate : Certificate realPolynomial imagPolynomial parameters) :
+    certificate.normFloor =
+      Gaussian.Norm.Basic.normSq certificate.sample / 2 - certificate.slopeBound * certificate.radiusSq :=
+  certificate.laws.normFloor_eq
 
 /-- The combined squared Lipschitz bound is nonnegative.
 

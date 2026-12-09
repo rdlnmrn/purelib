@@ -36,7 +36,7 @@ import Purelib.Topology.Mesh.RetracingWords
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.OriginalPeriodArea
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.OriginalPairedRegionsComparison
-import Purelib.Topology.Surface.Boundary.PolarizedWordArea
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
@@ -158,13 +158,13 @@ theorem original_paired_polygons_period_area (newSheet : Fin 2) (excision :
       (BasedBranchTours.FramedBranchCellBank.baseMember base.bank))
       (OrderedBranchPolygons.branchSheet ordered newSheet index)
   have regularRead := regularSamples.polygons_eq.trans
-    (Surface.Boundary.PolarizedWordArea.BilinearPolarization.extract_word_sum first second (fun occurrence =>
+    (PuncturedGrid.Paired.PolarizedWordArea.BilinearPolarization.extract_word_sum first second (fun occurrence =>
       occurrence.word) compiled.regulars).symm
   have branchRead := branchSamples.polygons_eq.trans
     ((Branch.RegionAggregate.Ordered.branch_entries_sum ordered excision
     (fun index => Path.PairedIncrementArea.area ((branchWord index).map (fun edge => (⟨first edge, second edge⟩ :
       Polygon.Stokes.PrimitivePoint))))).symm.trans
-      (Surface.Boundary.PolarizedWordArea.BilinearPolarization.extract_word_sum first second branchWord
+      (PuncturedGrid.Paired.PolarizedWordArea.BilinearPolarization.extract_word_sum first second branchWord
         ordered.prepared.labels).symm)
   rw [regularRead, branchRead]
   have combine : BilinearPolarization.extract (fun

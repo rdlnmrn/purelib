@@ -1,9 +1,9 @@
 module
-public import Purelib.Approximation.Rational.SquareRoot.Radius.Scaled
+import Purelib.Approximation.Rational.SquareRoot.Radius.Scaled
 import Purelib.Data.Rat.Fraction.Cast
 import Mathlib.Data.Nat.Cast.Defs
 
-public section
+section
 
 namespace TestPurelib.Approximation.Rational.SquareRoot.Radius.Scaled
 

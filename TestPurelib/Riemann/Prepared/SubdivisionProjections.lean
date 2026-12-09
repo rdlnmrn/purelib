@@ -2,7 +2,7 @@ module
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Polynomial.Geometry.ClearPath
 
-public import Purelib.Riemann.Branches.PreparedSheetContinuation
+import Purelib.Riemann.Branches.PreparedSheetContinuation
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Evaluation
@@ -12,7 +12,7 @@ open Purelib.Polynomial.Geometry
 
 open Purelib.Riemann.Branches
 
-@[expose] public section
+section
 
 /-!
 Focused compiler inspection for projections from an already prepared spine.

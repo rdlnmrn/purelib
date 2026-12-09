@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Examples.Geometry.GraphStrip.UpperEnvelope.Euclidean.Turning
-public import Purelib.Examples.Geometry.GraphStrip.UpperEnvelope.Euclidean.Area
+import Purelib.Examples.Geometry.GraphStrip.UpperEnvelope.Euclidean.Area
 public import Purelib.Geometry.Plane.Point.RationalMap
 import Purelib.Geometry.Plane.Metric.Connection.Constant
 import Purelib.RationalFunctions.Curve.Canonical.Line.Segment

@@ -27,7 +27,6 @@ import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Periods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalizedNumerics
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideNeighborConsistency
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TriangleCornerSources
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic

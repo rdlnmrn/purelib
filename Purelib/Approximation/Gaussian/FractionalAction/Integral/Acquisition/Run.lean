@@ -1,6 +1,6 @@
 module
 public import Purelib.Control.FiniteRunner.Reachable
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.State
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Step
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -36,7 +36,7 @@ operational equivalence to the original process.
 
 namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Run
 open Purelib.Control.FiniteRunner.Reachable (RunResultPayload)
-open Purelib.Riemann.Integration.LegendreModularMonodromy (fractionalDenominator)
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic (fractionalDenominator)
 
 /-- Result of a caller-bounded preparation run. Exhaustion retains the exact state and means only that the finite fuel
 ended. -/

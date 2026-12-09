@@ -476,7 +476,7 @@ theorem subdivision_zero {parameter : Gaussian} {ambient : Geometry.Rational.Box
   rw [step]
   have notStrict : ¬ current.raw.box.StrictInterior current.box := by
     intro strict
-    exact (lt_irrefl current.box.xLower) strict.1
+    exact (lt_irrefl current.box.xLower) strict.left
   unfold afterRaw
   rw [dite_eq_right notStrict, found]
   exact checkedFast_congr current epsilon _ _ _ _ _ _

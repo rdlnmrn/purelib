@@ -3,10 +3,11 @@ module
 public import Purelib.Geometry.Plane.PolynomialForm.Green
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Data.List.Permutation
-public import Purelib.Data.Gaussian.Norm.Sum.Indexed
+import Purelib.Data.Gaussian.Norm.Sum.Indexed
 public import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Map
+import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Tactic.Ring
@@ -25,6 +26,8 @@ therefore realize the derived finite outer source sum.
 public section
 
 namespace Purelib.Geometry.Plane.PolynomialForm.Pullback.Family
+
+open Purelib.Approximation.Gaussian.Coherent.Additive.Sum (sumNamed sumNamed_equivalent_geometricSum)
 
 open Purelib.Data renaming Vector → VectorData
 open Purelib.Data.Vector (DependentVector)
@@ -255,9 +258,9 @@ def outputs_outer (boundaries : Boundaries maps boxes expressions original)
     (target : GeometricApproximation)
     (targetSamples : ∀ stage, target.sample stage =
       Basic.gaussianSum (outer.map (fun occurrence => (side sources same occurrence).integralSample))) :
-    Equivalence.NamedEquivalent (PeriodMatrix.sumNamed (fun index => (programs.get index).output)).name
+    Equivalence.NamedEquivalent (sumNamed (fun index => (programs.get index).output)).name
       (PeriodMatrix.geometricNamed target).name := by
-  have total := PeriodMatrix.sumNamed_equivalent_geometricSum
+  have total := sumNamed_equivalent_geometricSum
     (fun index => (programs.get index).output) (fun index => (programs.get index).geometric)
     (fun index => (programs.get index).output_equivalent_geometric)
   apply total.trans

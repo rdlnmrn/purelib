@@ -7,6 +7,7 @@ import Purelib.Data.Nat.Division
 import Purelib.Polynomial.Dense.Rational.Map.Gaussian.Degree
 import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner.AlgebraicInput.RealSign
 
 /-!
 # Realizing primitive Markov cycles as certified exact-period orbits
@@ -305,26 +306,11 @@ theorem ShiftExclusion.refute {polynomial : CoefficientPolynomial} {k n : Nat} {
     exact outside_region_contradiction bJR hOutTransported
 
 set_option genInjectivity false in
-/-- Certified exact-period orbit realized from an admissible cycle of a finite `MarkovGraph`. -/
-structure MarkovOrbit {polynomial : CoefficientPolynomial} {k n : Nat} {pos : 0 < n}
+/-- Return equivalence, Markov region bounds and earlier-iterate separations for a realized orbit. -/
+structure MarkovOrbitDynamics {polynomial : CoefficientPolynomial} {k n : Nat} {pos : 0 < n}
     {partition : OrderedPartition k} {graph : MarkovGraph polynomial partition}
-    (cyc : AdmissibleCycle graph n pos) (request rootRequest : Option Rational := none) : Type 2 where
-  /-- The cached return polynomial table `Q_n = P^[n] - X`. -/
-  table : ReturnTable polynomial n
-  /-- The retained table is `returnTable polynomial n`. -/
-  table_eq : table = returnTable polynomial n
-  /-- Nonzero certificate for `Q_n`. -/
-  tableNonzero : table.dense.isZero = false
-  /-- The periodic base channel `x_0`. -/
-  base : CoherentNamed
-  /-- Retained algebraic admission for `x_0`. -/
-  admission : BaseAdmission table base
-  /-- Operational realness of `x_0`. -/
-  baseReal : NamedEquivalent base.name base.conj.name
-  /-- The actual `n`-step Horner orbit `x_0, ..., x_n`. -/
-  orbit : Horner.Orbit (gaussianTable polynomial) base n
-  /-- The orbit is the literal Horner evaluation chain from `base`. -/
-  orbit_eq : orbit = Horner.orbit (gaussianTable polynomial) base n
+    (cyc : AdmissibleCycle graph n pos) (base : CoherentNamed)
+    (orbit : Horner.Orbit (gaussianTable polynomial) base n) : Type 2 where
   /-- Operational return identity `P^[n](x_0) ≃ x_0`. -/
   iterateReturns : NamedEquivalent (iterateChannel polynomial n base).name base.name
   /-- Certified per-step Markov region membership `x_j ∈ region (cyc.word j)` for `0 ≤ j < n`. -/
@@ -335,6 +321,38 @@ structure MarkovOrbit {polynomial : CoefficientPolynomial} {k n : Nat} {pos : 0 
   earlierSeparation : (s : Nat) → (1 ≤ s) → (s < n) →
     OrbitSeparation base (iterateChannel polynomial s base)
 
+set_option genInjectivity false in
+/-- Table-identity, nonvanishing and Horner-orbit laws for a realized Markov orbit. -/
+structure MarkovOrbitLaws (polynomial : CoefficientPolynomial) (n : Nat)
+    (table : ReturnTable polynomial n) (base : CoherentNamed)
+    (orbit : Horner.Orbit (gaussianTable polynomial) base n) : Prop where
+  /-- The retained table is `returnTable polynomial n`. -/
+  table_eq : table = returnTable polynomial n
+  /-- Nonzero certificate for `Q_n`. -/
+  tableNonzero : table.dense.isZero = false
+  /-- The orbit is the literal Horner evaluation chain from `base`. -/
+  orbit_eq : orbit = Horner.orbit (gaussianTable polynomial) base n
+
+set_option genInjectivity false in
+/-- Certified exact-period orbit realized from an admissible cycle of a finite `MarkovGraph`. -/
+structure MarkovOrbit {polynomial : CoefficientPolynomial} {k n : Nat} {pos : 0 < n}
+    {partition : OrderedPartition k} {graph : MarkovGraph polynomial partition}
+    (cyc : AdmissibleCycle graph n pos) (request rootRequest : Option Rational := none) : Type 2 where
+  /-- The cached return polynomial table `Q_n = P^[n] - X`. -/
+  table : ReturnTable polynomial n
+  /-- The periodic base channel `x_0`. -/
+  base : CoherentNamed
+  /-- Retained algebraic admission for `x_0`. -/
+  admission : BaseAdmission table base
+  /-- Operational realness of `x_0`. -/
+  baseReal : NamedEquivalent base.name base.conj.name
+  /-- The actual `n`-step Horner orbit `x_0, ..., x_n`. -/
+  orbit : Horner.Orbit (gaussianTable polynomial) base n
+  /-- Return equivalence, Markov region bounds and earlier-iterate separations for this orbit. -/
+  dynamics : MarkovOrbitDynamics cyc base orbit
+  /-- Table-identity, nonvanishing and Horner-orbit laws for this orbit. -/
+  laws : MarkovOrbitLaws polynomial n table base orbit
+
 constructive_injectivity MarkovOrbit
 
 namespace MarkovOrbit
@@ -342,6 +360,39 @@ namespace MarkovOrbit
 variable {polynomial : CoefficientPolynomial} {k n : Nat} {pos : 0 < n}
 variable {partition : OrderedPartition k} {graph : MarkovGraph polynomial partition}
 variable {cyc : AdmissibleCycle graph n pos} {request rootRequest : Option Rational}
+
+/-- The retained table is `returnTable polynomial n`. -/
+theorem table_eq (orb : MarkovOrbit cyc request rootRequest) :
+    orb.table = returnTable polynomial n :=
+  orb.laws.table_eq
+
+/-- Nonzero certificate for `Q_n`. -/
+theorem tableNonzero (orb : MarkovOrbit cyc request rootRequest) :
+    orb.table.dense.isZero = false :=
+  orb.laws.tableNonzero
+
+/-- The orbit is the literal Horner evaluation chain from `base`. -/
+theorem orbit_eq (orb : MarkovOrbit cyc request rootRequest) :
+    orb.orbit = Horner.orbit (gaussianTable polynomial) orb.base n :=
+  orb.laws.orbit_eq
+
+/-- Operational return identity `P^[n](x_0) ≃ x_0`. -/
+abbrev iterateReturns (orb : MarkovOrbit cyc request rootRequest) :
+    NamedEquivalent (iterateChannel polynomial n orb.base).name orb.base.name :=
+  orb.dynamics.iterateReturns
+
+/-- Certified per-step Markov region membership `x_j ∈ region (cyc.word j)` for `0 ≤ j < n`. -/
+abbrev regionBounds (orb : MarkovOrbit cyc request rootRequest) :
+    (j : Fin n) →
+      Weak (partition.region (cyc.word j)).left (orb.orbit.read j.castSucc) ×
+      Weak (orb.orbit.read j.castSucc) (partition.region (cyc.word j)).right :=
+  orb.dynamics.regionBounds
+
+/-- Owned positive rational separation between `x_0` and every earlier iterate `1 ≤ s < n`. -/
+abbrev earlierSeparation (orb : MarkovOrbit cyc request rootRequest) :
+    (s : Nat) → (1 ≤ s) → (s < n) →
+      OrbitSeparation orb.base (iterateChannel polynomial s orb.base) :=
+  orb.dynamics.earlierSeparation
 
 /-- Read the actual algebraic sidecar of `x_0`. -/
 def baseOwner (orb : MarkovOrbit cyc request rootRequest) : Sidecar orb.base :=
@@ -536,16 +587,18 @@ def realizeCycle {polynomial : CoefficientPolynomial} {k n : Nat} {pos : 0 < n}
       selected.real (iterateReal polynomial s selected.real) distinct
   exact
     { table := selected.table
-      table_eq := selected.table_eq
-      tableNonzero := tableNz
       base := selected.channel
       admission := BaseAdmission.ofReturnAdmission selected.admitted
       baseReal := selected.real
       orbit := orbit
-      orbit_eq := rfl
-      iterateReturns := selected.returns
-      regionBounds := regBounds
-      earlierSeparation := earlierSep }
+      dynamics :=
+        { iterateReturns := selected.returns
+          regionBounds := regBounds
+          earlierSeparation := earlierSep }
+      laws :=
+        { table_eq := selected.table_eq
+          tableNonzero := tableNz
+          orbit_eq := rfl } }
 
 /-- Convenience wrapper for `realizeCycle` when `2 ≤ natDegree P` (automatically certifying
 `0 < (returnTable polynomial n).gaussian.natDegree`). -/

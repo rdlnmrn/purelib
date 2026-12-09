@@ -1,6 +1,12 @@
 module
 
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Curvature.Period.Boundary
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Geodesic
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Curvature.Period
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Metric
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Curvature.Period.Boundary
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Rat.Linear
 public import Purelib.Geometry.Plane.Metric.Curvature.Density.Period.Chart

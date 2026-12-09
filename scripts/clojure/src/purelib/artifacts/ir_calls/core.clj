@@ -6,9 +6,18 @@
             [purelib.artifacts.names :as names]
             [purelib.artifacts.observations :as obs]
             [purelib.artifacts.typed :as typed])
-  (:import [java.util HashMap LinkedHashMap]))
+  (:import [java.util HashMap HashSet LinkedHashMap]
+           [java.util.concurrent ConcurrentHashMap]))
 
 (set! *warn-on-reflection* true)
+
+(defonce ^:private ^ConcurrentHashMap shared-ir-entries-cache (ConcurrentHashMap.))
+(defonce ^:private ^ConcurrentHashMap shared-ir-closure-obs-cache (ConcurrentHashMap.))
+
+(defn- cache-put! [^ConcurrentHashMap cache key value]
+  (when (< (.size cache) 65536)
+    (.putIfAbsent cache key value))
+  value)
 
 (def body-shapes
   [[4 0] [4 0] [4 0] [3 0] [4 0] [6 0] [3 2] [3 2] [2 0] [4 0] [1 0] [2 0]])
@@ -32,7 +41,7 @@
       [tag fields flags])))
 
 (defn name-key [^purelib.artifacts.typed.Decoder decoder pointer]
-  (typed/observe-name (.-store decoder) (typed/decode decoder "Name" pointer)))
+  (imports/decode-name decoder (long pointer)))
 
 (defn- optional-name [^purelib.artifacts.typed.Decoder decoder pointer]
   (when-not (= 1 pointer)
@@ -219,13 +228,18 @@
 (defn entries
   ([module] (entries module nil false false))
   ([^purelib.artifacts.imports.Module module part unique? required?]
-   (let [^purelib.artifacts.typed.Decoder decoder (.-decoder module) parts (.-parts decoder)]
-     (reduce (fn [out pointer]
-               (let [[tag fields] (constructor parts pointer [[5 0] [4 0]])
-                     key (name-key decoder (first fields))]
-                 (b/require! (not (contains? out key)) "duplicate retained Lean IR declaration")
-                 (assoc out key [tag fields pointer])))
-             {} (obs/extension-entries module declaration-extension part unique? required?)))))
+   (imports/verify-module-regions! module)
+   (let [ck (imports/module-cache-key module [:ir-ent part (boolean unique?) (boolean required?)])]
+     (or (when ck (.get shared-ir-entries-cache ck))
+         (let [^purelib.artifacts.typed.Decoder decoder (.-decoder module) parts (.-parts decoder)
+               table (reduce (fn [out pointer]
+                               (let [[tag fields] (constructor parts pointer [[5 0] [4 0]])
+                                     key (name-key decoder (first fields))]
+                                 (b/require! (not (contains? out key)) "duplicate retained Lean IR declaration")
+                                 (assoc out key [tag fields pointer])))
+                             {} (obs/extension-entries module declaration-extension part unique? required?))]
+           (when ck (cache-put! shared-ir-entries-cache ck table))
+           table)))))
 
 (defn module-table
   ([env] (module-table env nil))
@@ -309,7 +323,21 @@
   sorry pointers without full SSA flow reconstruction)."
   [env]
   (let [^HashMap owners (:owners env)
-        load-table (module-table env)]
+        load-table (module-table env)
+        verified-ir (HashSet.)
+        obs-caches (HashMap.)
+        mod-obs-cache (fn [^purelib.artifacts.imports.Module ir owner]
+                        (when (.add verified-ir ir)
+                          (imports/verify-module-regions! ir))
+                        (or (.get obs-caches ir)
+                            (when-let [ck (imports/module-cache-key ir [:ir-obs owner])]
+                              (let [m (or (.get shared-ir-closure-obs-cache ck)
+                                          (let [fresh (ConcurrentHashMap.)]
+                                            (if (< (.size shared-ir-closure-obs-cache) 65536)
+                                              (or (.putIfAbsent shared-ir-closure-obs-cache ck fresh) fresh)
+                                              fresh)))]
+                                (.put obs-caches ir m)
+                                m))))]
     {:module-declarations
      (fn [owner]
        (when-let [[_ table] (load-table owner)]
@@ -319,27 +347,31 @@
        (let [owner (.get owners name)
              [^purelib.artifacts.imports.Module ir table] (load-table owner)]
          (if-let [[kind fields pointer] (get table name)]
-           (let [^purelib.artifacts.typed.Decoder decoder (.-decoder ir)
-                 region (declaration-region ir pointer)]
-             (if (= kind 1)
-               (let [params (mapv #(let [p (parameter decoder %)] [(:type p) (:borrowed? p)])
-                                  (b/array-pointers (.-parts decoder) (nth fields 1)))
-                     result-type (ir-type decoder (nth fields 2))
-                     bindings (extern-entries decoder (nth fields 3))
-                     selected (some #(when (c-extern? %) %) bindings)]
-                 {:kind :extern :name name :owner owner
-                  :parameters params :result-type result-type
-                  :extern-entries bindings :c-extern selected :targets []})
-               (let [body (nth fields 3)
-                     {:keys [targets indirect?]} (body-calls decoder body false)
-                     info (nth fields 4)
-                     sorry-ptr (case (.-format region)
-                                 2 info
-                                 4 (first (nth (b/ctor (.-parts decoder) info 0 3 0) 2)))
-                     sorry (optional-name decoder sorry-ptr)]
-                 {:kind :function :name name :owner owner
-                  :targets (vec targets) :indirect? indirect?
-                  :sorry sorry :unreachable? (= body 25)})))
+           (let [^ConcurrentHashMap mcache (mod-obs-cache ir owner)]
+             (or (when mcache (.get mcache name))
+                 (let [^purelib.artifacts.typed.Decoder decoder (.-decoder ir)
+                       region (declaration-region ir pointer)
+                       res (if (= kind 1)
+                             (let [params (mapv #(let [p (parameter decoder %)] [(:type p) (:borrowed? p)])
+                                                (b/array-pointers (.-parts decoder) (nth fields 1)))
+                                   result-type (ir-type decoder (nth fields 2))
+                                   bindings (extern-entries decoder (nth fields 3))
+                                   selected (some #(when (c-extern? %) %) bindings)]
+                               {:kind :extern :name name :owner owner
+                                :parameters params :result-type result-type
+                                :extern-entries bindings :c-extern selected :targets []})
+                             (let [body (nth fields 3)
+                                   {:keys [targets indirect?]} (body-calls decoder body false)
+                                   info (nth fields 4)
+                                   sorry-ptr (case (.-format region)
+                                               2 info
+                                               4 (first (nth (b/ctor (.-parts decoder) info 0 3 0) 2)))
+                                   sorry (optional-name decoder sorry-ptr)]
+                               {:kind :function :name name :owner owner
+                                :targets (vec targets) :indirect? indirect?
+                                :sorry sorry :unreachable? (= body 25)}))]
+                   (when mcache (.putIfAbsent mcache name res))
+                   res)))
            {:kind :unresolved :name name :owner owner :targets []
             :reason (cond (nil? owner) :missing-owner
                           (nil? ir) :missing-ir

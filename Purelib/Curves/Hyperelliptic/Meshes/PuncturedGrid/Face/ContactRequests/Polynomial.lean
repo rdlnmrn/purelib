@@ -60,17 +60,27 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches : BranchIsol
     (last : EnteredPath lastModels prepared basis parentSheet)
     (differential : OddPowerDifferential curve.polynomial)
 
+set_option genInjectivity false in
 /-- The two genuine P-bound caches and their original common contact budget, each with its whole factory. -/
-@[expose] def PolynomialPreparation (target : Rational) (positive : 0 < target) : Type _ :=
-  {_ordinary : Unit // differential.denominatorPairs = 0} ×
-  (left : {value : PrimitiveOverlapBounds firstFace.clearance (differential.numerator.scale differential.scale) //
-    value = PrimitiveOverlapBounds.build firstFace.clearance (differential.numerator.scale differential.scale)}) ×
-  (right : {value : PrimitiveOverlapBounds lastFace.clearance (differential.numerator.scale differential.scale) //
-    value = PrimitiveOverlapBounds.build lastFace.clearance (differential.numerator.scale differential.scale)}) ×
-  {budget : ContactBudget first last target
-      (bounds := ⟨differential.numerator.scale differential.scale, left.val, right.val⟩) //
-    budget = ContactBudget.build first last target positive
-      (bounds := ⟨differential.numerator.scale differential.scale, left.val, right.val⟩)}
+structure PolynomialPreparation (target : Rational) (positive : 0 < target) where
+  /-- The retained specification is genuinely ordinary, with the original polynomial numerator and scalar. -/
+  ordinary : differential.denominatorPairs = 0
+  /-- The genuine polynomial overlap bounds constructed on the original first-face clearance. -/
+  leftBounds : PrimitiveOverlapBounds firstFace.clearance (differential.numerator.scale differential.scale)
+  /-- The complete first bound cache is its original P-specific constructor on that SAME clearance. -/
+  leftBounds_eq : leftBounds = PrimitiveOverlapBounds.build firstFace.clearance
+    (differential.numerator.scale differential.scale)
+  /-- The genuine polynomial overlap bounds constructed on the independent original second-face clearance. -/
+  rightBounds : PrimitiveOverlapBounds lastFace.clearance (differential.numerator.scale differential.scale)
+  /-- The complete second bound cache is its original P-specific constructor on that SAME clearance. -/
+  rightBounds_eq : rightBounds = PrimitiveOverlapBounds.build lastFace.clearance
+    (differential.numerator.scale differential.scale)
+  /-- The SAME original full-P contact budget on the two actual retained clearance owners. -/
+  budget : ContactBudget first last target
+    (bounds := ⟨differential.numerator.scale differential.scale, leftBounds, rightBounds⟩)
+  /-- The whole supplied common budget is its sole original constructor on the two retained genuine P bounds. -/
+  budget_eq : budget = ContactBudget.build first last target positive
+    (bounds := ⟨differential.numerator.scale differential.scale, leftBounds, rightBounds⟩)
 
 /-- Compute the genuine polynomial ceilings and both original face/grid floors before any model or corner reading. -/
 def preparePolynomial (ordinary : differential.denominatorPairs = 0)
@@ -80,42 +90,12 @@ def preparePolynomial (ordinary : differential.denominatorPairs = 0)
   let right := PrimitiveOverlapBounds.build lastFace.clearance (differential.numerator.scale differential.scale)
   let budget := ContactBudget.build first last target positive
     (bounds := ⟨differential.numerator.scale differential.scale, left, right⟩)
-  ⟨⟨(), ordinary⟩, ⟨left, rfl⟩, ⟨right, rfl⟩, ⟨budget, rfl⟩⟩
+  ⟨ordinary, left, rfl, right, rfl, budget, rfl⟩
 
 namespace PolynomialPreparation
 
 variable {first last differential} {target : Rational} {positive : 0 < target}
     (retained : PolynomialPreparation first last differential target positive)
-
-/-- Read the genuine polynomial overlap bounds constructed on the original first-face clearance. -/
-@[expose] def leftBounds : PrimitiveOverlapBounds firstFace.clearance
-    (differential.numerator.scale differential.scale) := retained.2.1.val
-
-/-- Read the genuine polynomial overlap bounds constructed on the independent original second-face clearance. -/
-@[expose] def rightBounds : PrimitiveOverlapBounds lastFace.clearance
-    (differential.numerator.scale differential.scale) := retained.2.2.1.val
-
-/-- The complete first bound cache is its original P-specific constructor on that SAME clearance. -/
-theorem leftBounds_eq : retained.leftBounds = PrimitiveOverlapBounds.build firstFace.clearance
-    (differential.numerator.scale differential.scale) := retained.2.1.property
-
-/-- The complete second bound cache is its original P-specific constructor on that SAME clearance. -/
-theorem rightBounds_eq : retained.rightBounds = PrimitiveOverlapBounds.build lastFace.clearance
-    (differential.numerator.scale differential.scale) := retained.2.2.1.property
-
-/-- Read the SAME original full-P contact budget on the two actual retained clearance owners. -/
-@[expose] def budget : ContactBudget first last target
-    (bounds := ⟨differential.numerator.scale differential.scale, retained.leftBounds, retained.rightBounds⟩) :=
-  retained.2.2.2.val
-
-/-- The whole supplied common budget is its sole original constructor on the two retained genuine P bounds. -/
-theorem budget_eq : retained.budget = ContactBudget.build first last target positive
-    (bounds := ⟨differential.numerator.scale differential.scale, retained.leftBounds, retained.rightBounds⟩) :=
-  retained.2.2.2.property
-
-include retained in
-/-- The retained specification is genuinely ordinary, with the original polynomial numerator and scalar. -/
-theorem ordinary : differential.denominatorPairs = 0 := retained.1.property
 
 /-- The retained common source floor pays the actual first-face analytic floor. -/
 theorem left_source_le : retained.budget.left.minimumIndex ≤ retained.budget.minimum :=
@@ -136,21 +116,42 @@ variable {first last differential} {target : Rational} {positive : 0 < target}
       (numerator := differential.numerator.scale differential.scale))
     (later : retained.budget.index ≤ index)
 
+set_option genInjectivity false in
+/-- Retained primitive bank and entered-mesh scalar readings for one face of a polynomial comparison. -/
+structure PolynomialFaceReading {face : RegularFace bank} {models : FaceModels frames face}
+    (entered : EnteredPath models prepared basis parentSheet)
+    (spec : OddPowerDifferential curve.polynomial) {stage : Nat}
+    (data : DomainPrimitives entered.domain basis stage
+      (numerator := spec.numerator.scale spec.scale)) where
+  /-- The SAME whole supplied face P primitive cache, including its original anchors, offsets and corners. -/
+  input : DomainPrimitives entered.domain basis stage
+    (numerator := spec.numerator.scale spec.scale)
+  /-- The retained face input is the whole GIVEN cache, rather than a reconstructed primitive bank. -/
+  input_eq : input = data
+  /-- The actual entered-mesh values of the supplied face primitive data. -/
+  readings : SharedPrimitiveValues data.anchors data.offsets entered.mesh.mesh.surface
+  /-- The entered-mesh scalar readings consume the supplied face anchors and offsets exactly. -/
+  readings_eq : readings = SharedPrimitiveValues.build data.anchors data.offsets entered.mesh.mesh.surface
+
+set_option genInjectivity false in
 /-- The original common P model bank and same-data entered-mesh reading caches, with complete factories. -/
-@[expose] def PolynomialComparison : Type _ :=
-  {_value : DomainPrimitives first.domain basis index
-    (numerator := differential.numerator.scale differential.scale) // _value = leftData} ×
-  {_value : DomainPrimitives last.domain basis index
-    (numerator := differential.numerator.scale differential.scale) // _value = rightData} ×
-  (work : {value : PolynomialWork first.cache.covered retained.budget.minimum differential //
-    value = PolynomialWork.build first.cache.covered retained.budget.minimum differential}) ×
-  (models : {value : work.val.Models 0 // value = work.val.models 0}) ×
-  (_left : {value : SharedPrimitiveValues leftData.anchors leftData.offsets first.mesh.mesh.surface //
-    value = SharedPrimitiveValues.build leftData.anchors leftData.offsets first.mesh.mesh.surface}) ×
-  (_right : {value : SharedPrimitiveValues rightData.anchors rightData.offsets last.mesh.mesh.surface //
-    value = SharedPrimitiveValues.build rightData.anchors rightData.offsets last.mesh.mesh.surface}) ×
-  {common : Canonical // common =
-    (PathModel.mk (PolynomialWork.Models.cells first.cache.covered work.val models.val)).integralSample}
+structure PolynomialComparison where
+  /-- The retained first-face primitive cache and entered-mesh scalar readings. -/
+  left : PolynomialFaceReading first differential leftData
+  /-- The retained second-face primitive cache and entered-mesh scalar readings. -/
+  right : PolynomialFaceReading last differential rightData
+  /-- The same original common work cache on the original first-face source cover. -/
+  work : PolynomialWork first.cache.covered retained.budget.minimum differential
+  /-- The retained common work is the original constructor on the SAME given covering cache and selected floor. -/
+  work_eq : work = PolynomialWork.build first.cache.covered retained.budget.minimum differential
+  /-- The SAME original ordinary-P models selected after the common source floor, without another model call. -/
+  models : work.Models 0
+  /-- The whole common model bank is the sole original model construction after that common source floor. -/
+  models_eq : models = work.models 0
+  /-- The one cached scalar integral of that SAME complete original common P model bank. -/
+  common : Canonical
+  /-- The common scalar is the exact integral of those actual original cells and primitive constants. -/
+  common_eq : common = (PathModel.mk (PolynomialWork.Models.cells first.cache.covered work models)).integralSample
 
 /-- Build one actual ordinary-P common model bank and both entered-mesh scalar reading caches from the GIVEN primitives.
 
@@ -164,64 +165,11 @@ def comparePolynomial : PolynomialComparison retained leftData rightData :=
   let left := SharedPrimitiveValues.build leftData.anchors leftData.offsets first.mesh.mesh.surface
   let right := SharedPrimitiveValues.build rightData.anchors rightData.offsets last.mesh.mesh.surface
   let common := (PathModel.mk (PolynomialWork.Models.cells first.cache.covered work models)).integralSample
-  ⟨⟨leftData, rfl⟩, ⟨rightData, rfl⟩, ⟨work, rfl⟩, ⟨models, rfl⟩,
-    ⟨left, rfl⟩, ⟨right, rfl⟩, ⟨common, rfl⟩⟩
+  ⟨⟨leftData, rfl, left, rfl⟩, ⟨rightData, rfl, right, rfl⟩, work, rfl, models, rfl, common, rfl⟩
 
 namespace PolynomialComparison
 
 variable {retained leftData rightData} (compared : PolynomialComparison retained leftData rightData)
-
-/-- Read the SAME whole supplied first-face P primitive cache, including its original anchors, offsets and corners. -/
-@[expose] def leftInput : DomainPrimitives first.domain basis index
-    (numerator := differential.numerator.scale differential.scale) := compared.1.val
-
-/-- Read the SAME whole supplied second-face P primitive cache with its independent primitive constants. -/
-@[expose] def rightInput : DomainPrimitives last.domain basis index
-    (numerator := differential.numerator.scale differential.scale) := compared.2.1.val
-
-/-- The retained first-face input is the whole GIVEN cache, rather than a reconstructed primitive bank. -/
-theorem leftInput_eq : compared.leftInput = leftData := compared.1.property
-
-/-- The retained second-face input is the whole GIVEN independent cache. -/
-theorem rightInput_eq : compared.rightInput = rightData := compared.2.1.property
-
-/-- Read the same original common work cache on the original first-face source cover. -/
-@[expose] def work : PolynomialWork first.cache.covered retained.budget.minimum differential := compared.2.2.1.val
-
-/-- Read the SAME original ordinary-P models selected after the common source floor, without another model call. -/
-@[expose] def models : compared.work.Models 0 := compared.2.2.2.1.val
-
-/-- Read the same actual first entered-mesh values of the supplied first-face primitive data. -/
-@[expose] def left : SharedPrimitiveValues leftData.anchors leftData.offsets first.mesh.mesh.surface :=
-  compared.2.2.2.2.1.val
-
-/-- Read the same actual second entered-mesh values of the supplied second-face primitive data. -/
-@[expose] def right : SharedPrimitiveValues rightData.anchors rightData.offsets last.mesh.mesh.surface :=
-  compared.2.2.2.2.2.1.val
-
-/-- Read the one cached scalar integral of that SAME complete original common P model bank. -/
-@[expose] def common : Canonical := compared.2.2.2.2.2.2.val
-
-/-- The retained common work is the original constructor on the SAME given covering cache and selected floor. -/
-theorem work_eq : compared.work = PolynomialWork.build first.cache.covered retained.budget.minimum differential :=
-  compared.2.2.1.property
-
-/-- The whole common model bank is the sole original model construction after that common source floor. -/
-theorem models_eq : compared.models = compared.work.models 0 := compared.2.2.2.1.property
-
-/-- The actual left entered-mesh scalar readings consume the supplied first-face anchors and offsets exactly. -/
-theorem left_eq : compared.left =
-    SharedPrimitiveValues.build leftData.anchors leftData.offsets first.mesh.mesh.surface := compared.2.2.2.2.1.property
-
-/-- The actual right entered-mesh scalar readings consume the supplied second-face data exactly. -/
-theorem right_eq : compared.right =
-    SharedPrimitiveValues.build rightData.anchors rightData.offsets last.mesh.mesh.surface :=
-  compared.2.2.2.2.2.1.property
-
-/-- The common scalar is the exact integral of those actual original cells and primitive constants. -/
-theorem common_eq : compared.common =
-    (PathModel.mk (PolynomialWork.Models.cells first.cache.covered compared.work compared.models)).integralSample :=
-  compared.2.2.2.2.2.2.property
 
 include compared later in
 /-- Two actual point-reading caches at the partial path endpoints obey the retained genuine-P contact request.
@@ -245,7 +193,7 @@ theorem points_accurate {leftCount rightCount : Nat}
   let rightBudget := retained.budget.right.atGridIndex index (retained.budget.right_later
     (bounds := ⟨differential.numerator.scale differential.scale, retained.leftBounds, retained.rightBounds⟩) later)
   have leftRaw := first.polynomial_points_lt leftBudget first.cache.covered compared.work compared.models
-    retained.left_source_le compared.left leftPoints leftStart leftFinish leftStartEq leftFinishEq
+    retained.left_source_le compared.left.readings leftPoints leftStart leftFinish leftStartEq leftFinishEq
     retained.budget.tolerance rfl
   have left : normSq ((leftPoints.values leftFinish - leftPoints.values leftStart) - compared.common) <
       retained.budget.tolerance := Eq.mpr (congrArg (fun common : Canonical =>
@@ -258,7 +206,7 @@ theorem points_accurate {leftCount rightCount : Nat}
     PolynomialWork.Models.withParents same first.cache.covered compared.work compared.models
       (fun covered _ _ work _ models _ sampleEq => by
         have actual := last.polynomial_points_lt rightBudget covered work models
-          retained.right_source_le compared.right rightPoints rightStart rightFinish rightStartEq rightFinishEq
+          retained.right_source_le compared.right.readings rightPoints rightStart rightFinish rightStartEq rightFinishEq
           retained.budget.tolerance rfl
         exact Eq.mp (congrArg (fun common : Canonical => normSq
           ((rightPoints.values rightFinish - rightPoints.values rightStart) - common) <

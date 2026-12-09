@@ -299,31 +299,46 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentJoins.Path (Prepa
 variable {parents : List (Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)}
 
 set_option genInjectivity false in
+/-- Count, coarse-depth, scale, fine-depth and accuracy laws for `UniformAreaRequest`. -/
+structure UniformAreaRequestLaws (prepared : Preparation regular parents)
+    (target : Coordinate) (minimum : Nat) (bounds : Cap.EnergyBounds sample)
+    (sideCount coarseDepth : Nat) (scale : Coordinate) (depth : Nat) (error : Coordinate) : Prop where
+  /-- The count is exactly the original retained side-bank length. -/
+  count_eq : sideCount = parents.length
+  /-- The cached coarse depth is the original side-bank maximum. -/
+  coarseDepth_eq : coarseDepth = SideBank.maximumDepth prepared.bank
+  /-- The scale is twice the original count squared times its retained area scale. -/
+  scale_eq : scale = 2 * (sideCount : Coordinate) ^ 2 * (Cap.RefinementArea.areaScale bounds)
+  /-- The retained whole-path scale is nonnegative. -/
+  scale_nonnegative : 0 ≤ scale
+  /-- The fine depth is the original finite quarter-radius search result. -/
+  depth_eq : depth = Search.firstQuarterBelow scale minimum target
+  /-- The retained fine depth respects the original minimum. -/
+  minimum_le : minimum ≤ depth
+  /-- The cached error is exactly the original retained scale times the selected quarter radius. -/
+  error_eq : error = quarterRadius scale depth
+  /-- The retained whole-path error fits the requested target. -/
+  accurate : error < target
+
+set_option genInjectivity false in
 /-- A finite area request retains the existing polynomial bounds and the
 coarse maximum; later consumers read both instead of scanning the covers again. -/
 structure UniformAreaRequest (prepared : Preparation regular parents)
-    (sample : Cap.Primitives.Sample cap differential index box) (target :
-      Coordinate) (minimum : Nat) where
-  /-- The original retained regular arc bounds. -/ bounds :
-    Cap.EnergyBounds sample
-  /-- The cached original side count. -/ count : Nat
-  /-- The count is exactly the original retained side-bank length. -/ count_eq : count = parents.length
-  /-- The cached largest original side coarse depth. -/ coarseDepth : Nat
-  /-- The cached coarse depth is the original side-bank maximum. -/ coarseDepth_eq : coarseDepth =
-    SideBank.maximumDepth prepared.bank
-  /-- The cached whole-path area refinement scale. -/ scale : Coordinate
-  /-- The scale is twice the original count squared times its retained area scale. -/ scale_eq : scale = 2 * (count :
-    Coordinate) ^ 2 * (Cap.RefinementArea.areaScale
-    bounds)
-  /-- The retained whole-path scale is nonnegative. -/ scale_nonnegative : 0 ≤ scale
-  /-- The cached sufficient fine refinement depth. -/ depth : Nat
-  /-- The fine depth is the original finite quarter-radius search result. -/ depth_eq : depth =
-    Search.firstQuarterBelow scale minimum target
-  /-- The retained fine depth respects the original minimum. -/ minimum_le : minimum ≤ depth
-  /-- The cached whole-path quarter-radius error. -/ error : Coordinate
-  /-- The cached error is exactly the original retained scale times the selected quarter radius. -/ error_eq : error =
-    quarterRadius scale depth
-  /-- The retained whole-path error fits the requested target. -/ accurate : error < target
+    (sample : Cap.Primitives.Sample cap differential index box) (target : Coordinate) (minimum : Nat) where
+  /-- The original retained regular arc bounds. -/
+  bounds : Cap.EnergyBounds sample
+  /-- The cached original side count. -/
+  count : Nat
+  /-- The cached largest original side coarse depth. -/
+  coarseDepth : Nat
+  /-- The cached whole-path area refinement scale. -/
+  scale : Coordinate
+  /-- The cached sufficient fine refinement depth. -/
+  depth : Nat
+  /-- The cached whole-path quarter-radius error. -/
+  error : Coordinate
+  /-- The count, coarse-depth, scale, fine-depth and accuracy laws. -/
+  laws : UniformAreaRequestLaws prepared target minimum bounds count coarseDepth scale depth error
 
 constructive_injectivity UniformAreaRequest
 
@@ -343,16 +358,55 @@ certificate. -/
     (Fraction.Order.Arithmetic.mul_nonneg_direct (by decide) (Fraction.Order.Arithmetic.sq_nonneg_direct _))
       (Cap.RefinementArea.areaScale_nonnegative bounds)
   let depth := Search.firstQuarterBelow scale minimum target
-  exact ⟨bounds, count, rfl, coarseDepth, rfl, scale, rfl, nonnegative, depth, rfl,
-    Search.firstQuarterBelow_ge scale minimum target, quarterRadius scale
-      depth, rfl,
-    Search.firstQuarterBelow_accurate scale nonnegative minimum target positive⟩
+  exact ⟨bounds, count, coarseDepth, scale, depth, quarterRadius scale depth,
+    ⟨rfl, rfl, rfl, nonnegative, rfl, Search.firstQuarterBelow_ge scale minimum target, rfl,
+      Search.firstQuarterBelow_accurate scale nonnegative minimum target positive⟩⟩
 
 variable {prepared : Preparation regular parents} {target : Coordinate} {minimum :
   Nat}
   {totalTarget areaTarget : Coordinate} {floor fine readingIndex : Nat}
   {capRequest : RegularPathRequest.RegularRequest prepared totalTarget areaTarget
     floor}
+
+/-- The count is exactly the original retained side-bank length. -/
+theorem count_eq (request : UniformAreaRequest prepared sample target minimum) :
+    request.count = parents.length :=
+  request.laws.count_eq
+
+/-- The cached coarse depth is the original side-bank maximum. -/
+theorem coarseDepth_eq (request : UniformAreaRequest prepared sample target minimum) :
+    request.coarseDepth = SideBank.maximumDepth prepared.bank :=
+  request.laws.coarseDepth_eq
+
+/-- The scale is twice the original count squared times its retained area scale. -/
+theorem scale_eq (request : UniformAreaRequest prepared sample target minimum) :
+    request.scale = 2 * (request.count : Coordinate) ^ 2 * (Cap.RefinementArea.areaScale request.bounds) :=
+  request.laws.scale_eq
+
+/-- The retained whole-path scale is nonnegative. -/
+theorem scale_nonnegative (request : UniformAreaRequest prepared sample target minimum) :
+    0 ≤ request.scale :=
+  request.laws.scale_nonnegative
+
+/-- The fine depth is the original finite quarter-radius search result. -/
+theorem depth_eq (request : UniformAreaRequest prepared sample target minimum) :
+    request.depth = Search.firstQuarterBelow request.scale minimum target :=
+  request.laws.depth_eq
+
+/-- The retained fine depth respects the original minimum. -/
+theorem minimum_le (request : UniformAreaRequest prepared sample target minimum) :
+    minimum ≤ request.depth :=
+  request.laws.minimum_le
+
+/-- The cached error is exactly the original retained scale times the selected quarter radius. -/
+theorem error_eq (request : UniformAreaRequest prepared sample target minimum) :
+    request.error = quarterRadius request.scale request.depth :=
+  request.laws.error_eq
+
+/-- The retained whole-path error fits the requested target. -/
+theorem accurate (request : UniformAreaRequest prepared sample target minimum) :
+    request.error < target :=
+  request.laws.accurate
 
 set_option genInjectivity false in
 /-- Only the new uniform subdivision is sampled. The original cap area is

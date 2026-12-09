@@ -6,6 +6,7 @@ import Purelib.Polynomial.Elimination.Axis.Certificate
 import Purelib.RootIsolation.State.WindingOne.Basic
 public import Purelib.RootIsolation.Track.Basic
 public import Purelib.RootIsolation.Track.Newton.Refinement
+import Purelib.RootIsolation.Newton.Band.Build
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
 
@@ -86,3 +87,33 @@ theorem Origin.refine
 end Purelib.RootIsolation.Track.Newton.Build
 
 end
+
+public section
+
+namespace Purelib.RootIsolation.Track.Newton.Build
+
+/-- Build a total shrinking winding-one track from local derivative separation on its original ambient.
+
+Every refinement restricts the same retained separation certificate to the
+supplied current box. The existing finite Newton-band construction supplies
+strict nesting, requested accuracy and four ambient-line clearances. No
+global squarefreeness witness is required for the displayed polynomial.
+-/
+@[expose] def ofSeparated
+    {p : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
+    {degreeBound : Nat} (degreeAtLeastTwo : 2 ≤ p.natDegree)
+    (separation : Dense.Gaussian.Derivative.Separation.Basic.Certificate p ambient)
+    (elimination : Elimination.Axis.Certificate.AxisSafeCuts.AxisEliminationCertificate p degreeBound)
+    (initial : State.WindingOne.Basic.WindingOneState p ambient) : Track.Basic.WindingOneTrack p ambient :=
+  let refinement := fun (current : State.WindingOne.Basic.WindingOneState p ambient)
+      (epsilon : Purelib.Data.Rat.Fraction.Rational) (positive : 0 < epsilon) =>
+    Newton.Band.Build.extractSeparated degreeAtLeastTwo current.raw
+      (separation.restrict current.refinesAmbient) elimination positive
+  { initial := initial
+    refine := fun current epsilon positive => (refinement current epsilon positive).state
+    nested := fun current epsilon positive =>
+      Geometry.Rational.Box.Refinement.StrictInterior.refines (refinement current epsilon positive).strict
+    strict := fun current epsilon positive => (refinement current epsilon positive).strict
+    accurate := fun current epsilon positive => (refinement current epsilon positive).accurate }
+
+end Purelib.RootIsolation.Track.Newton.Build

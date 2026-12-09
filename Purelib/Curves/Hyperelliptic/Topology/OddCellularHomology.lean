@@ -3,6 +3,7 @@ module
 public import Purelib.Data.Vector.Basic
 public import Purelib.Curves.Hyperelliptic.Topology.Cells
 import Purelib.Topology.BranchedCover.Double.Attachment
+import Purelib.Topology.BranchedCover.Ramified.Polygon
 
 public import Init.Data.Fin.Lemmas
 import Init.Data.Int.Basic
@@ -228,6 +229,7 @@ theorem faceChain_upperZero (genus : Nat) :
   apply EdgeChain.ext <;> intro index
   · unfold faceChain
       upperZeroFace oddFaceSheet
+      Topology.BranchedCover.Ramified.Polygon.faceSheet
       boundaryCombination
     rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply, ite_eq_left rfl]
     by_cases even : index.val % 2 = 0
@@ -235,6 +237,7 @@ theorem faceChain_upperZero (genus : Nat) :
     · rw [ite_eq_right even]
   · unfold faceChain
       upperZeroFace oddFaceSheet
+      Topology.BranchedCover.Ramified.Polygon.faceSheet
       boundaryCombination
     rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply,
       ite_eq_right sheetZero_ne_sheetOne]
@@ -252,6 +255,7 @@ theorem faceChain_upperOne (genus : Nat) :
   apply EdgeChain.ext <;> intro index
   · unfold faceChain
       upperOneFace oddFaceSheet
+      Topology.BranchedCover.Ramified.Polygon.faceSheet
       boundaryCombination
     rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply,
       ite_eq_right sheetOne_ne_sheetZero]
@@ -260,6 +264,7 @@ theorem faceChain_upperOne (genus : Nat) :
     · rw [ite_eq_right even]
   · unfold faceChain
       upperOneFace oddFaceSheet
+      Topology.BranchedCover.Ramified.Polygon.faceSheet
       boundaryCombination
     rw [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply, ite_eq_left rfl]
     by_cases even : index.val % 2 = 0

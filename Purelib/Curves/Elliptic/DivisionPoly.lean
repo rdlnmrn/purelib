@@ -3,7 +3,7 @@ module
 public import Mathlib.Algebra.Ring.Defs
 public import Purelib.Algebra.Field.Embedding
 public import Purelib.Algebra.Field.ExplicitField
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 public import Purelib.Curves.Elliptic.Weierstrass
 public import Purelib.Curves.Elliptic.GroupLaw
 import Purelib.Curves.Elliptic.Associativity

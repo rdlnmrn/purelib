@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
-import Purelib.Curves.Legendre.Paths
+import Purelib.Curves.Legendre.Paths.Polynomial
 public import Purelib.Curves.Legendre.PicardFuchs.Clearance
 public import Purelib.Curves.Legendre.PicardFuchs.Polynomials
 public import Purelib.Algebra.Quadratic.Pair.Polynomial.Derivative

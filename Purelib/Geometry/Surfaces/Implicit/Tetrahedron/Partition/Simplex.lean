@@ -3,6 +3,7 @@ module
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Partition
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Inspection.Simplex
 import Purelib.Data.Vector.Dependent
+import Purelib.Data.Vector.Dependent.Parallel
 
 /-!
 # Simplex refinement of an original rational section volume
@@ -40,7 +41,7 @@ The common budget bounds raw coefficients separately for each refinement.
 -/
 public def refineWithSimplex (original : SectionVolume equation partition) (budget : Nat) :
     Simplex original budget := by
-  let attempts := DependentVector.ofFn fun leaf : Fin partition.leaves.length =>
+  let attempts := DependentVector.ofFnParallelWith 8 fun leaf : Fin partition.leaves.length =>
     DependentVector.ofFn fun index : Fin 6 => ((original.get leaf).get index).refineWithSimplex budget
   let sections := DependentVector.ofFn fun leaf : Fin partition.leaves.length =>
     DependentVector.ofFn fun index : Fin 6 => ((attempts.get leaf).get index).result

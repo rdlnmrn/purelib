@@ -13,7 +13,6 @@ public import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Dom
 
 import Purelib.Geometry.Rational.Polygon.Turning.Realization
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Angular
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 public import Purelib.Geometry.Rational.Plane.Turn.Lifted.Sum
 import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement.Source
@@ -23,12 +22,8 @@ import Purelib.Geometry.Rational.Plane.Turn.Path.Winding
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Polynomial.Multivariate.Sparse
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
-import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 
 /-!
@@ -124,6 +119,5 @@ public theorem original_eight_residual : Lifted.sum common.positive originalTurn
   exact original_eight.symm.trans actual
 
 end Jacobian.Boundary.SurfaceReference.NativeFrame.Interpolation
-
 
 end Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain

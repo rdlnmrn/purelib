@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Space.Face.Chart.Inverse
 public import Purelib.Algebra.FiniteSum.Fin
-public import Purelib.Data.Fin.Check
+import Purelib.Data.Fin.Check
 import Purelib.Geometry.Surfaces.Triangulation.AffineCut
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Vector.Dependent

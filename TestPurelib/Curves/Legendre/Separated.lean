@@ -11,11 +11,11 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Topology.Knot.Braid.Artin
 
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Fold.Basic
-public import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Absolute
+import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Absolute
 import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Basic
 import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Signed
 import Purelib.Curves.Legendre.FractionalWords.Periods
-public import Purelib.Curves.Legendre.SeparatedWords
+import Purelib.Curves.Legendre.SeparatedWords
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
@@ -35,9 +35,7 @@ import Purelib.Curves.Legendre.GuaranteedFold
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Integral.Word
-import Purelib.Riemann.Integration.LegendreModularMonodromy
 import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Dual
 import Purelib.Topology.Knot.Braid.Word.Basic
 

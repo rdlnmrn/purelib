@@ -88,10 +88,10 @@ def ValueZeroReadings.boundaryReadings
     (readings : ValueZeroReadings (localCount := localCount) (located := located)
       (classified := classified) (regular := regular) (occurrences := occurrences)
       domains requested requestTarget coefficientTarget requestedPositive minimum)
-    (banked : ParentBank (kept := readings.1.2)) :=
+    (banked : ParentBank (kept := readings.crops)) :=
   let views := ValueZeroReadings.endpointBank domains requested requestTarget coefficientTarget
     requestedPositive minimum readings
-  FaceBank.boundaryReadings readings.1.2 readings.1.1.1 readings.2 views banked
+  FaceBank.boundaryReadings readings.crops readings.budgets readings.faceBank views banked
 
 end FaceBank
 end

@@ -45,7 +45,6 @@ import Purelib.Data.Gaussian.Field
 import Purelib.RootIsolation.Track.Basic
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Power
-import Purelib.Curves.Hyperelliptic.Sheets.Basic
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.RootContinuation.SquareRootDegree
@@ -191,11 +190,12 @@ the selected sheet. -/
         (PreparedSheetContinuation.prepared segment left owner
           request).track.initial.clearance.bound)
     (sheet : Fin 2) : PreparedEdge curve differential where
-  ambient := ambient
-  start := start
-  finish := finish
-  segment := segment
-  within := within
+  base :=
+    { ambient := ambient
+      start := start
+      finish := finish
+      segment := segment
+      within := within }
   left := left
   owner := owner
   request := request

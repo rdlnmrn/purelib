@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterSources.Fine
-public import Purelib.Curves.Legendre.Degeneration.Radial.ObservationSources.Endpoints
+import Purelib.Curves.Legendre.Degeneration.Radial.ObservationSources.Endpoints
 public import Purelib.Curves.Legendre.Degeneration.Radial.DifferentialSources.OriginEndpoints
 import Purelib.Data.List.Flatten.Occurrence
 

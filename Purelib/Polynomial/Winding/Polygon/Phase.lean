@@ -5,6 +5,7 @@ import Purelib.Data.Rat.Sign.Typed
 import Purelib.Data.Sign.CauchyIndex.Phase
 import Purelib.Geometry.Rational.Affine.Segment
 import Purelib.Geometry.Rational.Polygon.Chain
+public import Purelib.Geometry.Rational.Polygon.Chain.Edges
 import Purelib.Polynomial.Clearance.Pair.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Path.Components
@@ -152,6 +153,25 @@ the supplied tail count without changing the endpoints. -/
     ChainPhaseFormula p start (finish :: remaining) :=
   cons (Dense.Rational.CauchyIndex.Phase.Resolution.phaseFormulaOfClearance edge
     (by decide)) tail
+
+/-- Construct the ordered phase telescope from clearances on every original directed edge.
+
+The supplied edge family is read in the polygon's original order. Every
+edge phase is computed once and combined with the same retained tail.
+-/
+public def ofEdges (p : Basic.CanonicalCoefficients.CoefficientPolynomial) (start : Gaussian.Basic.Canonical) :
+    (vertices : List Gaussian.Basic.Canonical) →
+    (∀ edge, edge ∈ Polygon.Chain.edges start vertices →
+      Clearance.Pair.Basic.Certificate
+        (Path.Components.pathReal p edge.1 (edge.2 - edge.1))
+        (Path.Components.pathImag p edge.1 (edge.2 - edge.1))
+        { lower := 0, upper := 1, valid := by decide }) →
+    ChainPhaseFormula p start vertices
+  | [], _ => nil p start
+  | next :: remaining, clearances =>
+      consOfClearance (clearances (start, next) (List.Mem.head _))
+        (ofEdges p next remaining (fun edge member =>
+          clearances edge (List.Mem.tail _ member)))
 
 /-- Concatenate phase-certified chains at their shared endpoint.
 

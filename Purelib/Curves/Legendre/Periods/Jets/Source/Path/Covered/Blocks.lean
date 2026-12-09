@@ -8,13 +8,13 @@ import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Integration.Program.Gaussian.Name
 import Purelib.Integration.CertifiedProgram.Comparison
+import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Geometric.Comparison
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Data.Rat.Geometric.QuarterRadius
-import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Data.Vector.Basic
 import Purelib.Integration.Path.Primitive.Cells.Targets
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
@@ -48,6 +48,8 @@ attribute [local irreducible] Purelib.Riemann.RootContinuation.CertifiedSquareRo
 
 namespace Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents
 
+open Purelib.Approximation.Gaussian.Coherent.Additive.Sum (sumNamed sumNamed_equivalent_geometricSum)
+
 open Purelib
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)
@@ -74,46 +76,47 @@ variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differ
 variable {parents : List (CenteredEdge (Fibre.frameCurve frame) basis)}
 variable {start finish : LiftedPoint 2}
 
+set_option genInjectivity false in
 /-- Six actual source programmes retaining their allocation, floor, preparation family and source-cell readbacks.
 
-The exact dependent tuple retains the supplied whole programme table and
-its common original source family. Pointwise cell ownership also admits
-staged model wrappers. The allocation path may differ from the physical
-centered chain and from the allocations at other blocks.
+The structure retains the supplied whole programme table and its common
+original source family. Pointwise cell ownership also admits staged model
+wrappers. The allocation path may differ from the physical centered chain
+and from the allocations at other blocks.
 -/
-@[expose] def Programs (covered : CoveredParents count parents)
-    (chain : CenteredPathChain parents (start := start) (finish := finish)) :=
-  Σ first : LiftedPoint 2, Σ last : LiftedPoint 2,
-  Σ allocation : LiftedPath 2 first last, Σ floor : Nat,
-  Σ prepared : (index : Nat) → PreparedParents covered floor (CellEndpoints.Targets.build allocation index),
-  {values : Data.Vector RefinementProgram 6 //
-    (∀ channel index, ((values channel).model index).cells = (sources covered (prepared index) chain).cells channel) ∧
-    ∀ channel, (values channel).errorScale = errorScale parents}
+structure Programs (covered : CoveredParents count parents)
+    (chain : CenteredPathChain parents (start := start) (finish := finish)) where
+  /-- The starting lifted point of the retained allocation path. -/
+  first : LiftedPoint 2
+  /-- The ending lifted point of the retained allocation path. -/
+  last : LiftedPoint 2
+  /-- The original allocation path retained by the six supplied programmes. -/
+  allocation : LiftedPath 2 first last
+  /-- The common original source floor retained without executing a preparation. -/
+  floor : Nat
+  /-- The exact original source callback at its retained allocation and floor. -/
+  prepared : (index : Nat) → PreparedParents covered floor (CellEndpoints.Targets.build allocation index)
+  /-- The six complete original supplied programmes in their retained bounded table. -/
+  values : Data.Vector RefinementProgram 6
+  /-- Each original model retains exactly the source cells at its own preparation stage. -/
+  cells : ∀ channel index,
+    ((values channel).model index).cells = (sources covered (prepared index) chain).cells channel
+  /-- Each retained original programme keeps the movement scale of its physical parent list. -/
+  scales : ∀ channel, (values channel).errorScale = errorScale parents
 
 namespace Programs
 
 variable {covered : CoveredParents count parents}
 variable {chain : CenteredPathChain parents (start := start) (finish := finish)}
 
-/-- Read the original allocation path retained by the six supplied programmes. -/
-@[expose] def allocation (actual : Programs covered chain) : LiftedPath 2 actual.1 actual.2.1 := actual.2.2.1
-
-/-- Read the common original source floor without executing a preparation. -/
-@[expose] def floor (actual : Programs covered chain) : Nat := actual.2.2.2.1
-
-/-- Read the exact original source callback at its retained allocation and floor. -/
-@[expose] def prepared (actual : Programs covered chain) (index : Nat) :
-    PreparedParents covered actual.floor (CellEndpoints.Targets.build actual.allocation index) :=
-  actual.2.2.2.2.1 index
-
 /-- Read one complete original supplied programme from its retained bounded table. -/
 @[expose] def get (actual : Programs covered chain) (channel : Fin 6) : RefinementProgram :=
-  actual.2.2.2.2.2.val channel
+  actual.values channel
 
 /-- Each original model retains exactly the source cells at its own preparation stage. -/
 theorem get_cells (actual : Programs covered chain) (channel : Fin 6) (index : Nat) :
     ((actual.get channel).model index).cells = (sources covered (actual.prepared index) chain).cells channel :=
-  actual.2.2.2.2.2.property.1 channel index
+  actual.cells channel index
 
 /-- Each retained programme sample reads its actual original source family at the same stage. -/
 theorem sample_eq (actual : Programs covered chain) (channel : Fin 6) (index : Nat) :
@@ -123,7 +126,7 @@ theorem sample_eq (actual : Programs covered chain) (channel : Fin 6) (index : N
 
 /-- The retained original programme keeps the movement scale of its same physical parent list. -/
 theorem errorScale_eq (actual : Programs covered chain) (channel : Fin 6) :
-    (actual.get channel).errorScale = errorScale parents := actual.2.2.2.2.2.property.2 channel
+    (actual.get channel).errorScale = errorScale parents := actual.scales channel
 
 /-- Retain six supplied whole programmes with their original stage cells and movement scales.
 
@@ -388,7 +391,7 @@ def output_equivalent
     {caches : Blocks.ParentCaches (curve := Fibre.frameCurve frame) basis sheet blocks}
     (whole : Programs caches.covered caches.centeredChain) (actual : BlockPrograms caches) (channel : Fin 6) :
     NamedEquivalent (whole.get channel).output.name
-      (PeriodMatrix.sumNamed (fun entry : Fin (values actual).length =>
+      (sumNamed (fun entry : Fin (values actual).length =>
         (((values actual)[entry.val]'entry.isLt) channel).output)).name := by
   let rows := values actual
   let original := (whole.get channel).certifiedView.program
@@ -400,7 +403,7 @@ def output_equivalent
     exact samples_close caches actual (whole.prepared index) channel
   let compared := Sequence.Name.Equivalence.approximationEquivalent_toNamed
     (original.geometric.equivalentOfSamplesClose combined combined.errorScale combined.errorScale_nonneg distance)
-  let summed := PeriodMatrix.sumNamed_equivalent_geometricSum
+  let summed := sumNamed_equivalent_geometricSum
     (fun entry : Fin rows.length => ((rows[entry.val]'entry.isLt) channel).output)
     (fun entry : Fin rows.length => ((rows[entry.val]'entry.isLt) channel).certifiedView.program.geometric)
     (fun entry => ((rows[entry.val]'entry.isLt) channel).certifiedView.program.output_equivalent_geometric)

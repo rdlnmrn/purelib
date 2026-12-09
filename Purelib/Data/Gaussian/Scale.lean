@@ -265,6 +265,28 @@ private theorem scale_mul_left (factor : Fraction.Rational)
   apply Basic.ext <;>
     simp only [scale_re,
       scale_im, Basic.mul_re, Basic.mul_im] <;> ring1
+
+/-- Taking the reciprocal of a nonzero scaled Gaussian inverts the same scalar and Gaussian value. -/
+theorem inv_scale (factor : Fraction.Rational) (value : Basic.Canonical)
+    (factorNonzero : factor ≠ 0) (valueNonzero : value ≠ 0) :
+    (scale factor value)⁻¹ = scale factor⁻¹ value⁻¹ := by
+  have product : scale factor⁻¹ value⁻¹ * scale factor value = 1 := by
+    have combined := (scale_mul_scale factor⁻¹ factor value⁻¹ value).trans
+      (congrArg₂ scale (Fraction.Field.inv_mul_cancel factor factorNonzero)
+        (Basic.Canonical.inv_mul_cancel value valueNonzero))
+    have unit : scale 1 (1 : Basic.Canonical) = 1 := by
+      apply Basic.ext <;>
+        simp only [-eq_self, -iff_self, scale_re, scale_im, Basic.one_re, Basic.one_im,
+          Fraction.Field.one_mul] <;> rfl
+    exact combined.trans unit
+  have nonzero : scale factor value ≠ 0 := by
+    intro zero
+    have impossible : (0 : Basic.Canonical) = 1 :=
+      ((congrArg (scale factor⁻¹ value⁻¹ * ·) zero).trans (Basic.mul_zero _)).symm.trans product
+    exact Basic.Canonical.zero_ne_one impossible
+  exact Field.mul_right_cancel_of_ne nonzero
+    ((Basic.Canonical.inv_mul_cancel _ nonzero).trans product.symm)
+
 end Purelib.Data.Gaussian.Scale
 
 end

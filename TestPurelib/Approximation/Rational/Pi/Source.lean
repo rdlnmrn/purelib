@@ -437,7 +437,7 @@ private def rejectsCorruptCommonReading {previous : SourceFrontier Source.value}
     | [] => false
     | first :: rest =>
       let changed : Presentation.CommonReadings.Code :=
-        (original.1, { first with leftReading := first.leftReading + 1 } :: rest)
+        (original.1, { first with left := { first.left with reading := first.leftReading + 1 } } :: rest)
       match Presentation.CommonReadings.checkCode previous fresh.frontier changed with
       | .accepted _ => false
       | .rejected _ => checksNestedFailure previous request cached fresh changed
@@ -465,24 +465,29 @@ private def commonReadingExample :=
         | _ => false),
       (match Presentation.CommonReading.check left right { proposed with child := ⟨0, 0⟩ } with
         | .invalidChild _ => true | _ => false),
-      (match Presentation.CommonReading.check left right { proposed with leftIndex := 99 } with
+      (match Presentation.CommonReading.check left right
+          { proposed with left := { proposed.left with index := 99 } } with
         | .leftIndex _ => true | _ => false),
-      (match Presentation.CommonReading.check left right { proposed with leftParent := ⟨0, 0⟩ } with
+      (match Presentation.CommonReading.check left right
+          { proposed with left := { proposed.left with parent := ⟨0, 0⟩ } } with
         | .leftParent _ => true | _ => false),
       (match Presentation.CommonReading.check left right { proposed with child := ⟨0, 1⟩ } with
         | .leftContains _ => true | _ => false),
-      (match Presentation.CommonReading.check left right { proposed with rightIndex := 99 } with
+      (match Presentation.CommonReading.check left right
+          { proposed with right := { proposed.right with index := 99 } } with
         | .rightIndex _ => true | _ => false),
-      (match Presentation.CommonReading.check left right { proposed with rightParent := ⟨0, 0⟩ } with
+      (match Presentation.CommonReading.check left right
+          { proposed with right := { proposed.right with parent := ⟨0, 0⟩ } } with
         | .rightParent _ => true | _ => false),
       (match Presentation.CommonReading.check left right { proposed with child := proposed.leftParent } with
         | .rightContains _ => true | _ => false),
       (match Presentation.CommonReading.check left right { proposed with tag := -1 } with
         | .invalidTag _ => true | _ => false),
-      (match Presentation.CommonReading.check left right { proposed with leftReading := proposed.leftReading + 1 } with
+      (match Presentation.CommonReading.check left right
+          { proposed with left := { proposed.left with reading := proposed.leftReading + 1 } } with
         | .leftCell _ => true | _ => false),
       (match Presentation.CommonReading.check left right
-          { proposed with rightReading := proposed.rightReading + 1 } with
+          { proposed with right := { proposed.right with reading := proposed.rightReading + 1 } } with
         | .rightCell _ => true | _ => false)))
 
 example {left right : SourceFrontier Source.value} (reading : SourceFrontier.CommonReading left right) :
@@ -566,7 +571,7 @@ example {left right : SourceFrontier Source.value} (code : Presentation.CommonRe
       (match Presentation.CommonReadings.check wholeFrontier wholeFrontier [second, first] [interval, next] with
         | .rejected (.wrongChild ..) => true | _ => false),
       (match Presentation.CommonReadings.check wholeFrontier wholeFrontier
-          [{ first with leftReading := first.leftReading + 1 }, second] [interval, next] with
+          [{ first with left := { first.left with reading := first.leftReading + 1 } }, second] [interval, next] with
         | .rejected (.badReading ..) => true | _ => false),
       (match Presentation.CommonReadings.check wholeFrontier wholeFrontier [first] [interval, next] with
         | .rejected (.later _ _ (.missingReading ..)) => true | _ => false))
@@ -855,7 +860,8 @@ private def rejectsActualHistoryCache
     match original.2 with
     | [] => false
     | first :: rest =>
-      let changed := (original.1, { first with leftReading := first.leftReading + 1 } :: rest)
+      let changed :=
+        (original.1, { first with left := { first.left with reading := first.leftReading + 1 } } :: rest)
       match Presentation.CommonReadings.checkCode Presentation.History.initial.1 fresh.frontier changed with
       | .accepted _ => false
       | .rejected _ => checksNestedHistory request cached fresh changed
@@ -919,7 +925,8 @@ private def checksWrongResultHistory (request : AccuracyRequest) (cached : List 
     match original.2 with
     | [] => false
     | first :: rest =>
-      let changed := (original.1, { first with leftReading := first.leftReading + 1 } :: rest)
+      let changed :=
+        (original.1, { first with left := { first.left with reading := first.leftReading + 1 } } :: rest)
       match Presentation.CommonReadings.checkCode Presentation.History.initial.1 fresh.frontier changed with
       | .accepted _ => false
       | .rejected _ => checksNestedHistory request cached fresh changed),

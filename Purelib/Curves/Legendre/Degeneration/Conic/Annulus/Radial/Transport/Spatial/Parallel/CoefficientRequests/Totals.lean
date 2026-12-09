@@ -3,14 +3,12 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.CoefficientRequests.Sources
 import Purelib.Data.Nat.Order
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.OwnerTrace
-import Purelib.Curves.Legendre.Periods.Jets.Source
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Indexed
-import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic.Indexed
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Approximation.Rational.Budget.Aggregate
@@ -132,7 +130,7 @@ this proposition, including their ownership indices and finite bounds.
     {requestStage : Nat}
     (values : NumericalSources bounds forms trace bank retained scalar factory caches modelFloor scalarFloor
   pairCurrent target positive sourceAccuracy requestStage),
-    values.2.2.2.val.2.2.2.2.val.length =
+    values.sources.rows.length =
       (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1).length
 
 /-- The actual global source split has exactly the original moving occurrence count, excluding stationary handoffs. -/
@@ -141,12 +139,12 @@ theorem NumericalSources.row_count : NumericalSources.RowCountLaw := by
   intro site parameter quarter leg coarse clearance originalSource bounds count frame basis sheet forms
     initialAccuracy initial trace bank retained scalar factory caches modelFloor scalarFloor pairCurrent
     target positive sourceAccuracy requestStage values
-  let sources := values.2.2.2.val
-  have original := OwnerMoves.sourceRows (moves := trace.moves) (original := sources.1.val.path)
-    (stage := requestStage) (floor := values.2.2.1.val.1) (targets := sources.2.1.val)
-    ⟨bank, factory⟩ frame basis sheet caches sources.2.2.1.val
-  have factory := PreparedParents.blockRows_eq_mapBanks caches sources.2.2.1.val
-  exact (congrArg List.length sources.2.2.2.2.property.1).trans
+  let sources := values.sources
+  have original := OwnerMoves.sourceRows (moves := trace.moves) (original := sources.chain.path)
+    (stage := requestStage) (floor := values.floors.1) (targets := sources.targets)
+    ⟨bank, factory⟩ frame basis sheet caches sources.prepared
+  have factory := PreparedParents.blockRows_eq_mapBanks caches sources.prepared
+  exact (congrArg List.length sources.rows_eq).trans
     ((congrArg List.length factory).trans original.1)
 
 /-- Materialize the six actual integral readings of every supplied scalar Layer row in its original order.
@@ -156,7 +154,7 @@ tail once. The six stored Layer payloads supply their numerical models;
 no Point, request, Selection or preparation producer is executed.
 -/
 def NumericalLayerRows.samples
-    (layers : NumericalLayerRows bounds forms values.2.1.val values.2.2.1.val.2
+    (layers : NumericalLayerRows bounds forms values.rows values.floors.2
       (values.inputSpans bounds forms scalarFactory unitSpan)) :
     List (DependentVector (fun _ : Fin 6 => Canonical)) :=
   let times := DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1
@@ -203,7 +201,7 @@ this proposition, including their ownership indices and finite bounds.
   pairCurrent target positive sourceAccuracy requestStage)
     (scalarFactory : scalar = initial.layerAt trace.budget.fine.selection.stage)
     (unitSpan : initial.span.lower = 0 ∧ initial.span.upper = 1)
-    (layers : NumericalLayerRows bounds forms values.2.1.val values.2.2.1.val.2
+    (layers : NumericalLayerRows bounds forms values.rows values.floors.2
       (values.inputSpans bounds forms scalarFactory unitSpan)),
     (samples bounds forms values scalarFactory unitSpan layers).length =
       (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1).length
@@ -256,7 +254,7 @@ this proposition, including their ownership indices and finite bounds.
   pairCurrent target positive sourceAccuracy requestStage)
     (scalarFactory : scalar = initial.layerAt trace.budget.fine.selection.stage)
     (unitSpan : initial.span.lower = 0 ∧ initial.span.upper = 1)
-    (layers : NumericalLayerRows bounds forms values.2.1.val values.2.2.1.val.2
+    (layers : NumericalLayerRows bounds forms values.rows values.floors.2
       (values.inputSpans bounds forms scalarFactory unitSpan))
     (edge : Fin (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1).length)
     (channel : Fin 6),
@@ -317,7 +315,7 @@ this proposition, including their ownership indices and finite bounds.
   pairCurrent target positive sourceAccuracy requestStage)
     (scalarFactory : scalar = initial.layerAt trace.budget.fine.selection.stage)
     (unitSpan : initial.span.lower = 0 ∧ initial.span.upper = 1)
-    (layers : NumericalLayerRows bounds forms values.2.1.val values.2.2.1.val.2
+    (layers : NumericalLayerRows bounds forms values.rows values.floors.2
       (values.inputSpans bounds forms scalarFactory unitSpan))
     (channel : Fin 6),
     FiniteSum.Fin.sumFin (fun edge : Fin
@@ -356,10 +354,10 @@ Layer/request banks. Its two sums use those actual ordered values, while
 the per-row request pays both factors of the same moving occurrence count.
 -/
 @[expose] def NumericalSources.TotalsAccuracy
-    (layers : NumericalLayerRows bounds forms values.2.1.val values.2.2.1.val.2
+    (layers : NumericalLayerRows bounds forms values.rows values.floors.2
       (values.inputSpans bounds forms scalarFactory unitSpan)) (channel : Fin 6) : Prop :=
   normSq
-    (Sum.Basic.gaussianSum (values.2.2.2.val.2.2.2.2.val.map (fun row =>
+    (Sum.Basic.gaussianSum (values.sources.rows.map (fun row =>
         (PathModel.mk (row.get channel)).integralSample)) -
       Sum.Basic.gaussianSum
         ((NumericalLayerRows.samples bounds forms values scalarFactory unitSpan layers).map
@@ -406,7 +404,7 @@ the per-row request pays both factors of the same moving occurrence count.
   pairCurrent target positive sourceAccuracy requestStage)
     (scalarFactory : scalar = initial.layerAt trace.budget.fine.selection.stage)
     (unitSpan : initial.span.lower = 0 ∧ initial.span.upper = 1)
-    (layers : NumericalLayerRows bounds forms values.2.1.val values.2.2.1.val.2
+    (layers : NumericalLayerRows bounds forms values.rows values.floors.2
       (values.inputSpans bounds forms scalarFactory unitSpan))
     (channel : Fin 6),
     NumericalSources.TotalsAccuracy bounds forms values scalarFactory unitSpan layers channel
@@ -423,7 +421,7 @@ theorem NumericalSources.totals_accurate : NumericalSources.TotalsAccuracyLaw :=
     initialAccuracy initial trace bank retained scalar factory caches modelFloor scalarFloor pairCurrent
     target positive sourceAccuracy requestStage values scalarFactory unitSpan layers channel
   let times := DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1
-  let rows := values.2.2.2.val.2.2.2.2.val
+  let rows := values.sources.rows
   let sampled := NumericalLayerRows.samples bounds forms values scalarFactory unitSpan layers
   have rowCount : rows.length = times.length := NumericalSources.row_count bounds forms values
   have sampleCount : sampled.length = times.length :=
@@ -513,8 +511,8 @@ this proposition, including their ownership indices and finite bounds.
     (values : NumericalSources bounds forms trace bank retained scalar factory caches modelFloor scalarFloor
   pairCurrent target positive sourceAccuracy requestStage)
     (channel : Fin 6),
-    (PathModel.mk (values.2.2.2.val.2.2.2.1.val.cells channel)).integralSample =
-      Sum.Basic.gaussianSum (values.2.2.2.val.2.2.2.2.val.map (fun row =>
+    (PathModel.mk (values.sources.whole.cells channel)).integralSample =
+      Sum.Basic.gaussianSum (values.sources.rows.map (fun row =>
         (PathModel.mk (row.get channel)).integralSample))
 
 /-- The same retained whole Source integral is the original ordered sum of its actual split row samples.
@@ -528,13 +526,13 @@ theorem NumericalSources.source_sample : NumericalSources.SourceSampleLaw := by
   intro site parameter quarter leg coarse clearance originalSource bounds count frame basis sheet forms
     initialAccuracy initial trace bank retained scalar factory caches modelFloor scalarFloor pairCurrent
     target positive sourceAccuracy requestStage values channel
-  let source := values.2.2.2.val
-  let rows := source.2.2.2.2.val
+  let source := values.sources
+  let rows := source.rows
   let groups := rows.map (fun row => row.get channel)
   let blocks := fun index : Fin groups.length => groups[index.val]'index.isLt
   have enumeration := Data.List.OfFn.Basic.ofFn_getElem groups
   have whole := congrArg (fun cells => (PathModel.mk cells).integralSample)
-    (source.2.2.2.2.property.2 channel)
+    (source.whole_cells_eq channel)
   have materialized := congrArg (fun groups => (PathModel.mk groups.flatten).integralSample) enumeration
   have indexed := PathModel.integralSample_flatten_ofFn blocks
   have summed := Sum.Indexed.sumFin_map groups (fun cells => (PathModel.mk cells).integralSample)
@@ -550,9 +548,9 @@ predicate preserves their original global source floor and common Taylor
 depth, without identifying the geometric programmes or canonical cycles.
 -/
 @[expose] def NumericalSources.IntegralAccuracy
-    (layers : NumericalLayerRows bounds forms values.2.1.val values.2.2.1.val.2
+    (layers : NumericalLayerRows bounds forms values.rows values.floors.2
       (values.inputSpans bounds forms scalarFactory unitSpan)) (channel : Fin 6) : Prop :=
-  normSq ((PathModel.mk (values.2.2.2.val.2.2.2.1.val.cells channel)).integralSample -
+  normSq ((PathModel.mk (values.sources.whole.cells channel)).integralSample -
     Sum.Basic.gaussianSum ((NumericalLayerRows.samples bounds forms values scalarFactory unitSpan layers).map
       (fun row => row.get channel))) < target
 
@@ -597,7 +595,7 @@ depth, without identifying the geometric programmes or canonical cycles.
   pairCurrent target positive sourceAccuracy requestStage)
     (scalarFactory : scalar = initial.layerAt trace.budget.fine.selection.stage)
     (unitSpan : initial.span.lower = 0 ∧ initial.span.upper = 1)
-    (layers : NumericalLayerRows bounds forms values.2.1.val values.2.2.1.val.2
+    (layers : NumericalLayerRows bounds forms values.rows values.floors.2
       (values.inputSpans bounds forms scalarFactory unitSpan))
     (channel : Fin 6),
     NumericalSources.IntegralAccuracy bounds forms values scalarFactory unitSpan layers channel
@@ -654,7 +652,7 @@ this proposition, including their ownership indices and finite bounds.
   pairCurrent target positive sourceAccuracy requestStage)
     (edge : Fin (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1).length),
     let times := DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1
-    (DependentProduct.get times values.1.val edge).1.2 =
+    (DependentProduct.get times values.inputs edge).1.2 =
       scalar.pieces[edge.val]'((scalar.count.trans
         (DyadicSteps.tail_length trace.budget.fine.selection.stage 0 1).symm).symm ▸ edge.isLt)
 
@@ -667,7 +665,7 @@ theorem NumericalSources.input_piece : NumericalSources.InputPieceLaw := by
   let times := DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1
   have stored := congrArg (fun inputs : DependentProduct times (fun edge =>
     NumericalInput (count := count) (frame := frame) (basis := basis) (sheet := sheet)
-      bounds forms trace bank scalar edge) => (DependentProduct.get times inputs edge).1.2) values.1.property
+      bounds forms trace bank scalar edge) => (DependentProduct.get times inputs edge).1.2) values.inputs_eq
   have original := numericalInputs_piece bounds forms trace bank retained scalar factory caches edge
   exact stored.trans original
 
@@ -711,7 +709,7 @@ this proposition, including their ownership indices and finite bounds.
   pairCurrent target positive sourceAccuracy requestStage)
     (scalarFactory : scalar = initial.layerAt trace.budget.fine.selection.stage)
     (unitSpan : initial.span.lower = 0 ∧ initial.span.upper = 1)
-    (layers : NumericalLayerRows bounds forms values.2.1.val values.2.2.1.val.2
+    (layers : NumericalLayerRows bounds forms values.rows values.floors.2
       (values.inputSpans bounds forms scalarFactory unitSpan))
     (edge : Fin (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1).length)
     (channel : Fin 6),
@@ -720,7 +718,7 @@ this proposition, including their ownership indices and finite bounds.
       channel).model.integralSample =
       (((scalar.pieces[edge.val]'((scalar.count.trans
         (DyadicSteps.tail_length trace.budget.fine.selection.stage 0 1).symm).symm ▸ edge.isLt)).reweight
-          (forms.get channel)).layerAt values.2.2.1.val.2).model.integralSample
+          (forms.get channel)).layerAt values.floors.2).model.integralSample
 
 /-- Each actual acquired scalar sample reads its original same-parent factory at the paid global Taylor depth. -/
 theorem NumericalSources.layer_sample : NumericalSources.LayerSampleLaw := by
@@ -729,11 +727,11 @@ theorem NumericalSources.layer_sample : NumericalSources.LayerSampleLaw := by
     initialAccuracy initial trace bank retained scalar factory caches modelFloor scalarFloor pairCurrent
     target positive sourceAccuracy requestStage values scalarFactory unitSpan layers edge channel
   let times := DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1
-  let input := DependentProduct.get times values.1.val edge
+  let input := DependentProduct.get times values.inputs edge
   let acquired := DependentProduct.get times layers edge
   have original := CoefficientRequests.LayerBank.layer_factory bounds acquired.1.val channel
   have sample := congrArg (fun layer : Layer (input.1.2.reweight (forms.get channel))
-      (CoefficientRequests.Precisions.depth bounds acquired.1.val.2.1.val values.2.2.1.val.2) =>
+      (CoefficientRequests.Precisions.depth bounds acquired.1.val.selected values.floors.2) =>
     layer.model.integralSample) original
   have depth := NumericalSources.layers_depth bounds forms trace bank retained scalar factory caches
     modelFloor scalarFloor pairCurrent target positive sourceAccuracy requestStage values scalarFactory unitSpan
@@ -741,7 +739,7 @@ theorem NumericalSources.layer_sample : NumericalSources.LayerSampleLaw := by
   have stageSample := congrArg (fun depth =>
     ((input.1.2.reweight (forms.get channel)).layerAt depth).model.integralSample) depth
   have pieceSample := congrArg (fun piece : Piece (forms.get 0) leg.actual scalar.accuracy =>
-    ((piece.reweight (forms.get channel)).layerAt values.2.2.1.val.2).model.integralSample)
+    ((piece.reweight (forms.get channel)).layerAt values.floors.2).model.integralSample)
     (NumericalSources.input_piece bounds forms values edge)
   exact sample.trans (stageSample.trans pieceSample)
 
@@ -752,12 +750,12 @@ proof. No fine Layer, Point, root or coefficient request is acquired at
 runtime to establish this equality of the supplied numerical payloads.
 -/
 @[expose] def NumericalSources.ScalarFactory
-    (layers : NumericalLayerRows bounds forms values.2.1.val values.2.2.1.val.2
+    (layers : NumericalLayerRows bounds forms values.rows values.floors.2
       (values.inputSpans bounds forms scalarFactory unitSpan)) (channel : Fin 6) : Prop :=
   Sum.Basic.gaussianSum ((NumericalLayerRows.samples bounds forms values scalarFactory unitSpan layers).map
     (fun row => row.get channel)) =
       ((initial.reweight (forms.get channel)).program.model
-        (trace.budget.fine.selection.stage + values.2.2.1.val.2)).integralSample
+        (trace.budget.fine.selection.stage + values.floors.2)).integralSample
 
 /-- The actual scalar-row total is the original whole scalar programme sample at the retained common later stage.
 
@@ -800,7 +798,7 @@ runtime to establish this equality of the supplied numerical payloads.
   pairCurrent target positive sourceAccuracy requestStage)
     (scalarFactory : scalar = initial.layerAt trace.budget.fine.selection.stage)
     (unitSpan : initial.span.lower = 0 ∧ initial.span.upper = 1)
-    (layers : NumericalLayerRows bounds forms values.2.1.val values.2.2.1.val.2
+    (layers : NumericalLayerRows bounds forms values.rows values.floors.2
       (values.inputSpans bounds forms scalarFactory unitSpan))
     (channel : Fin 6),
     NumericalSources.ScalarFactory bounds forms values scalarFactory unitSpan layers channel
@@ -812,7 +810,7 @@ theorem NumericalSources.scalar_factory : NumericalSources.ScalarFactoryLaw := b
     initialAccuracy initial trace bank retained scalar factory caches modelFloor scalarFloor pairCurrent
     target positive sourceAccuracy requestStage values scalarFactory unitSpan layers channel
   let coarse := trace.budget.fine.selection.stage
-  let depth := values.2.2.1.val.2
+  let depth := values.floors.2
   let times := DyadicTrace.tail coarse (0 : Fraction.Rational) 1
   let parents := scalar.reweight (forms.get channel)
   have parentsFactory : parents = (initial.reweight (forms.get channel)).layerAt coarse :=

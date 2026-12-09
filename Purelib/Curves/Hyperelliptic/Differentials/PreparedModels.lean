@@ -44,7 +44,6 @@ import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Approximation.Gaussian.Name.Apart
-import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Process.Apart
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic

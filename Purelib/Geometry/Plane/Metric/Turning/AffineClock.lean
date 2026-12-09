@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Plane.Metric.Turning.Axis
-public import Purelib.Integration.Partition.Interval.Reading.Split
+import Purelib.Integration.Partition.Interval.Reading.Split
 import Purelib.Geometry.Plane.Point.Affine
 import Purelib.Geometry.Plane.Point.Determinant
 import Purelib.Tactic.Ring

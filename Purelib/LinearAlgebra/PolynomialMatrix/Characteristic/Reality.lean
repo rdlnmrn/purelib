@@ -1,4 +1,5 @@
 module
+import Purelib.Data.Gaussian.Conjugate.Arithmetic
 
 public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Specialization
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Piece

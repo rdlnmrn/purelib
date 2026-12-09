@@ -131,7 +131,7 @@ theorem moment_later (prepared : Turning.Prepared (boundaries.curve index 1) 0 1
     (same : map = Map.ofPrepared prepared) (expressions : RationalMap.Expressions map)
     {earlier later : Nat} (ordered : earlier ≤ later) :
     (moment later - moment earlier) ^ 2 ≤ quarterRadius 1024 earlier := by
-  have paid := Sparse.rectangleIntegral_sq_le Box.unit
+  have paid := Sparse.rectangleIntegral_sq_le_four Box.unit
     (Sparse.sub (PolynomialForm.exterior (Polynomial.coefficients (2 * later)))
       (PolynomialForm.exterior (Polynomial.coefficients (2 * earlier))))
     (quarterRadius 256 earlier) (by

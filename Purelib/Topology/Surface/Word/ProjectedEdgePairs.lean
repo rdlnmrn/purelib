@@ -3,10 +3,13 @@ meta import Purelib.Elab.ConstructiveInjectivity
 
 public import Purelib.Topology.Mesh.EdgeCancellation
 import Purelib.Topology.Polygon.Stokes
+import Purelib.Topology.Polygon.Stokes.EdgeReordering
 public import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Topology.Surface.Sewing.SewingProjection
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Append
+import Purelib.Data.List.Map
+import Purelib.Data.List.Permutation
 import Purelib.Tactic.QuotientFreeOmega
 
 public section
@@ -31,6 +34,7 @@ open Purelib.Topology.Polygon
 
 open Purelib.Topology.Polygon.Stokes
 
+open Purelib.Topology.Surface.Sewing
 open Purelib.Topology.Surface.Sewing.SewingProjection
 
 open Purelib.Topology.Surface.Sewing.VertexSewing
@@ -83,6 +87,16 @@ theorem reverse_mem {labels : Fin source → Fin target} {edge : Stokes.Oriented
           exact List.mem_cons_self
         · exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _
             (reverse_mem pairs member))
+
+/-- Each retained pair contributes exactly two original cut occurrences. -/
+private theorem occurrences_length {labels : Fin source → Fin target}
+    (pairs : List (ProjectedEdgePair labels)) : (occurrences pairs).length = 2 * pairs.length := by
+  induction pairs with
+  | nil => rfl
+  | cons pair pairs ih =>
+      change (occurrences pairs).length + 1 + 1 = 2 * (pairs.length + 1)
+      rewrite [ih, Nat.mul_succ]
+      omega0
 
 end ProjectedEdgePair
 
@@ -159,7 +173,47 @@ The incidence reordering transports membership from the left summand of the reta
 supplied cut list. -/
 theorem boundary_subset (pairing : ProjectedEdgePairing labels edges)
     {edge : Stokes.OrientedEdge source} (member : edge ∈ pairing.boundary) : edge ∈ edges :=
-  (EdgeReordering.mem_iff pairing.incidence edge).mpr (Membership.mem_append.mpr (Or.inl member))
+  (SewingProjection.EdgeReordering.mem_iff pairing.incidence edge).mpr (Membership.mem_append.mpr (Or.inl member))
+
+/-- The original cut count equals the residual count plus twice the retained pair count.
+
+The incidence reordering counts every original occurrence. Each stored
+pair contributes its actual first and second cut edges exactly once.
+-/
+theorem length_eq (pairing : ProjectedEdgePairing labels edges) :
+    edges.length = pairing.boundary.length + 2 * pairing.pairs.length := by
+  have counted := pairing.incidence.length_eq
+  rewrite [Append.length_append, ProjectedEdgePair.occurrences_length] at counted
+  exact counted
+
+/-- Unique projected input occurrences remain unique on the residual boundary. -/
+theorem boundary_nodup (pairing : ProjectedEdgePairing labels edges)
+    (unique : (edges.map (OrientedEdge.map labels)).Nodup) :
+    (pairing.boundary.map (OrientedEdge.map labels)).Nodup := by
+  have retained := (EdgeReordering.map labels pairing.incidence).nodup unique
+  rewrite [Map.map_append] at retained
+  exact (Permutation.nodup_append_parts retained).1
+
+/-- Read the actual sole pair from a stored pairing with exactly one pair.
+
+The result retains the original pair and its complete list equation.
+It reads the cached pair list without searching or reconstructing edges.
+-/
+def singlePair (pairing : ProjectedEdgePairing labels edges) (one : pairing.pairs.length = 1) :
+    {pair : ProjectedEdgePair labels // pairing.pairs = [pair]} := by
+  cases found : pairing.pairs with
+  | nil =>
+      apply False.elim
+      rewrite [found] at one
+      change 0 = 1 at one
+      omega0
+  | cons pair rest =>
+      cases rest with
+      | nil => exact ⟨pair, rfl⟩
+      | cons next tail =>
+          apply False.elim
+          rewrite [found, List.length_cons, List.length_cons] at one
+          omega0
 
 /-- Pair original cut occurrences using their projected reversals within a certified length bound.
 

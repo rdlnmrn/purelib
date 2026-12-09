@@ -73,17 +73,17 @@ open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Jacobian.Boundary
 
 /-- The increasing actual Trace keeps its original whole quotient preparation and polynomial edge. -/
-public abbrev firstPrepared := (Traces.retained.get 1).outputPrepared
+public abbrev firstPrepared := (Traces.retained.get 1).output.outputPrepared
 
 /-- Its original polynomial edge remains independent of every physical/coframe scan owner. -/
 public abbrev firstEdge := firstPrepared.edge
 
 /-- The original actual first-jet cache is selected without differentiating the retained Trace again. -/
-public abbrev firstPartials := (Traces.retained.get 1).edgePartials
+public abbrev firstPartials := (Traces.retained.get 1).output.edgePartials
 
 /-- The retained Trace jet bank is exactly the formal derivative bank of its original polynomial edge. -/
 private theorem first_partials_original : firstPartials = firstEdge.derivatives :=
-  (Traces.retained.get 1).edgePartials_eq
+  (Traces.retained.get 1).output.edgePartials_eq
 
 /-- The original increasing Trace reads its genuine whole stereographic-coordinate polynomial on the unit interval. -/
 private theorem first_value (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :

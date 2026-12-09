@@ -3,6 +3,8 @@ module
 public import Purelib.Approximation.Gaussian.Name.Coherent.Power
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
+import Purelib.Approximation.Gaussian.Name.Coherent.Power.Product
+import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
 import Purelib.Data.Gaussian.Basic
 
 /-!
@@ -29,6 +31,40 @@ abbrev PowerIdentity (generator : CoherentNamed) (degree : Nat) (parameter : Can
   NamedEquivalent (Coherent.Power.namedPower generator degree).name (Coherence.exact parameter).name
 
 namespace PowerIdentity
+
+/-- Multiply two original power equations at their supplied original product value.
+
+The power distribution consumes the retained product directly. The
+original coefficient congruence, exact coefficient product and comparison
+composition remain unchanged.
+-/
+def mul_of_value {first second : CoherentNamed} {degree : Nat}
+    {firstParameter secondParameter : Canonical}
+    (product : {value : CoherentNamed // value = CoherentNamed.mul first second})
+    (firstEquation : PowerIdentity first degree firstParameter)
+    (secondEquation : PowerIdentity second degree secondParameter) :
+    PowerIdentity product.val degree (firstParameter * secondParameter) :=
+  (Coherent.Power.namedPower_mul_of_value first second product degree).trans
+    ((Product.Congruence.coherentMul_respects (Coherent.Power.namedPower first degree)
+      (Coherence.exact firstParameter) (Coherent.Power.namedPower second degree)
+      (Coherence.exact secondParameter) firstEquation secondEquation).trans
+        (Coherent.Exact.Arithmetic.exact_mul firstParameter secondParameter))
+
+/-- Multiply two retained finite-power equations at the same degree.
+
+The result compares the actual coherent product with the product of the
+two displayed coefficients. Both original programs and equations remain
+the inputs to the constructed operational comparison.
+-/
+def mul {first second : CoherentNamed} {degree : Nat} {firstParameter secondParameter : Canonical}
+    (firstEquation : PowerIdentity first degree firstParameter)
+    (secondEquation : PowerIdentity second degree secondParameter) :
+    PowerIdentity (CoherentNamed.mul first second) degree (firstParameter * secondParameter) :=
+  (Coherent.Power.namedPower_mul first second degree).trans
+    ((Product.Congruence.coherentMul_respects (Coherent.Power.namedPower first degree)
+      (Coherence.exact firstParameter) (Coherent.Power.namedPower second degree)
+      (Coherence.exact secondParameter) firstEquation secondEquation).trans
+        (Coherent.Exact.Arithmetic.exact_mul firstParameter secondParameter))
 
 /-- A retained product-square certificate gives the degree-two invocation of the general finite-power equation. -/
 def ofSquare {generator : CoherentNamed} {parameter : Canonical}

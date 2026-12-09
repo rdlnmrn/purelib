@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Plane.Metric.Turning.Axis
-public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod.Observation.Scale
+import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod.Observation.Scale
 import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Integration.Partition.Interval.Reading
 import Purelib.Data.Rat.Bounds.Abs

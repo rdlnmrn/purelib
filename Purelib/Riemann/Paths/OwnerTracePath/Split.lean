@@ -35,7 +35,7 @@ namespace Split
     (link : OwnerLink polynomial start middle first center) (tail : OwnerPath polynomial middle center finish last)
     (divided : Split tail) : Split (.cons link tail) :=
   ⟨divided.point, divided.owner, .cons link divided.initial,
-    ⟨divided.remaining, congrArg (OwnerPath.cons link) divided.append_eq⟩⟩
+    divided.remaining, congrArg (OwnerPath.cons link) divided.append_eq⟩
 
 /-- Transport the SAME actual prefix along equality of its complete retained suffix tuple. -/
 @[expose] def prefixCast {start finish : Canonical} {first : Owner (polynomial.eval start)}
@@ -58,7 +58,7 @@ private theorem prefixCast_of_eq {start middle finish : Canonical}
     {first : Owner (polynomial.eval start)} {center : Owner (polynomial.eval middle)}
     {last : Owner (polynomial.eval finish)} (front : OwnerPath polynomial start first middle center)
     (following : OwnerPath polynomial middle center finish last) (divided : Split (front.append following))
-    (factory : divided = ⟨middle, center, front, ⟨following, rfl⟩⟩)
+    (factory : divided = ⟨middle, center, front, following, rfl⟩)
     (same : divided.suffix = (⟨middle, center, following⟩ : Suffix last)) :
     prefixCast divided same = front := by
   cases factory
@@ -69,11 +69,11 @@ end Split
 /-- The zero boundary preserves the complete supplied path as its literal suffix. -/
 theorem splitAt_zero {start finish : Canonical} {first : Owner (polynomial.eval start)}
     {last : Owner (polynomial.eval finish)} (path : OwnerPath polynomial start first finish last) :
-    splitAt 0 path = ⟨start, first, .nil start first, ⟨path, rfl⟩⟩ := rfl
+    splitAt 0 path = ⟨start, first, .nil start first, path, rfl⟩ := rfl
 
 /-- Every positive boundary on the empty path retains the same original empty prefix and suffix. -/
 theorem splitAt_nil (count : Nat) (point : Canonical) (owner : Owner (polynomial.eval point)) :
-    splitAt count (.nil point owner) = ⟨point, owner, .nil point owner, ⟨.nil point owner, rfl⟩⟩ := by
+    splitAt count (.nil point owner) = ⟨point, owner, .nil point owner, .nil point owner, rfl⟩ := by
   cases count <;> rfl
 
 /-- One split step consumes exactly the actual original head and the same retained tail. -/
@@ -95,7 +95,7 @@ theorem splitAt_append :
       (front : OwnerPath polynomial start first middle center)
       (following : OwnerPath polynomial middle center finish last),
       splitAt front.vertices.length (front.append following) =
-        ⟨middle, center, front, ⟨following, rfl⟩⟩
+        ⟨middle, center, front, following, rfl⟩
   | _, _, _, _, _, _, .nil _ _, _ => rfl
   | _, _, _, _, _, _, .cons link tail, following => by
       change Split.prepend link (tail.append following)

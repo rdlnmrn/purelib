@@ -1,12 +1,11 @@
 module
 import Purelib.Data.Gaussian.Basic
-import Purelib.Curves.Legendre.Paths
 public import Purelib.Curves.Legendre.Polynomial
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Polynomial.Clearance.Box.Boundary.Basic
-import Purelib.Polynomial.Clearance.Box.Dominance.Basic
+public import Purelib.Polynomial.Clearance.Box.Boundary.Basic
+public import Purelib.Polynomial.Clearance.Box.Dominance.Basic
 import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic

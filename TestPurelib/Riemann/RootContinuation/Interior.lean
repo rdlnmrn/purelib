@@ -105,38 +105,38 @@ example : handoffs.interior.target = target := handoffs.target_eq
 example : handoffs.interior.bridge = bridge ∧ handoffs.interior.inputs = inputs := ⟨rfl, rfl⟩
 
 /-- Zero-parameter interpretation consumes the actual retained endpoint cache without a second family call. -/
-example : handoffs.interior.caches 0 InteriorStep.zero_inside = handoffs.initial.val := handoffs.caches_zero
+example : handoffs.interior.caches 0 InteriorStep.zero_inside = handoffs.initial.cached.val := handoffs.caches_zero
 
 /-- Unit-parameter interpretation consumes the actual retained endpoint cache without a second family call. -/
-example : handoffs.interior.caches 1 InteriorStep.one_inside = handoffs.terminal.val := handoffs.caches_one
+example : handoffs.interior.caches 1 InteriorStep.one_inside = handoffs.terminal.cached.val := handoffs.caches_one
 
 /-- The zero-endpoint program is the complete retained object used by protection, not a rebuilt root. -/
 example : handoffs.interior.programs 0 InteriorStep.zero_inside =
     (show InteriorStep.Cached.Program (handoffs.caches 0 InteriorStep.zero_inside) from
-      handoffs.caches_zero.symm ▸ handoffs.initialProgram) := handoffs.programs_zero
+      handoffs.caches_zero.symm ▸ handoffs.initial.program) := handoffs.programs_zero
 
 /-- The unit-endpoint program is the complete retained object used by protection. -/
 example : handoffs.interior.programs 1 InteriorStep.one_inside =
     (show InteriorStep.Cached.Program (handoffs.caches 1 InteriorStep.one_inside) from
-      handoffs.caches_one.symm ▸ handoffs.terminalProgram) := handoffs.programs_one
+      handoffs.caches_one.symm ▸ handoffs.terminal.program) := handoffs.programs_one
 
 /-- Every rational parameter preserves the complete original cache by scalar readback alone. -/
 example (time : Rational) (inside : InteriorStep.Inside time) :
     handoffs.interior.caches time inside = caches time inside := handoffs.caches_eq time inside
 
 /-- The initial protected region retains the exact original point root state used by its comparison. -/
-example : handoffs.leftRegion.current = handoffs.initialProgram.root.stateAt handoffs.leftRegion.index :=
-  handoffs.leftRegion.current_eq
+example : handoffs.initial.region.current = handoffs.initial.program.root.stateAt handoffs.initial.region.index :=
+  handoffs.initial.region.current_eq
 
 /-- The terminal protected region retains the exact independent target point state used by its comparison. -/
-example : handoffs.rightRegion.current = handoffs.terminalProgram.root.stateAt handoffs.rightRegion.index :=
-  handoffs.rightRegion.current_eq
+example : handoffs.terminal.region.current = handoffs.terminal.program.root.stateAt handoffs.terminal.region.index :=
+  handoffs.terminal.region.current_eq
 
 /-- The source handoff retains containment in its literal original owner across distinct ambients. -/
-example : handoffs.leftRegion.current.box.Refines handoffs.source.track.initial.box := handoffs.left_nested
+example : handoffs.initial.region.current.box.Refines handoffs.source.track.initial.box := handoffs.initial.nested
 
 /-- The target handoff retains containment in its own literal selected target owner. -/
-example : handoffs.rightRegion.current.box.Refines handoffs.target.track.initial.box := handoffs.right_nested
+example : handoffs.terminal.region.current.box.Refines handoffs.target.track.initial.box := handoffs.terminal.nested
 
 /-- Every pointwise original sample remains inside the same original selected bridge. -/
 example (time : Rational) (inside : InteriorStep.Inside time) (stage : Nat) :
@@ -146,7 +146,8 @@ example (time : Rational) (inside : InteriorStep.Inside time) (stage : Nat) :
 /-- Extending the original trace retains its actual complete remaining family and the original endpoint cache. -/
 example (tail : Trace.Interior rest) :
     (Trace.Interior.ofStep handoffs.interior tail).remaining = tail ∧
-      (Trace.Interior.ofStep handoffs.interior tail).first.caches 1 InteriorStep.one_inside = handoffs.terminal.val :=
+      (Trace.Interior.ofStep handoffs.interior tail).first.caches 1 InteriorStep.one_inside =
+        handoffs.terminal.cached.val :=
   ⟨Trace.Interior.ofStep_remaining _ _, handoffs.caches_one⟩
 
 /-- Preparing the adapter authenticates its actual retained zero-parameter cache against the original callback. -/
@@ -154,9 +155,9 @@ example (source : Root start index) (target : Root middle (step.matching.forward
     (bridge : { bridge : OwnerBridge start.polynomial middle.polynomial // bridge = step.bridge index })
     (inputs : InteriorStep.Inputs bridge.val) (caches : InteriorStep.Caches bridge.val inputs) :
     let actual := InteriorStep.Handoffs.ofCaches source target bridge inputs caches
-    actual.initial.val = caches 0 InteriorStep.zero_inside := by
+    actual.initial.cached.val = caches 0 InteriorStep.zero_inside := by
   let actual := InteriorStep.Handoffs.ofCaches source target bridge inputs caches
-  exact actual.initial.property.trans
+  exact actual.initial.cached.property.trans
     (congrArg (fun family : InteriorStep.Caches bridge.val inputs => family 0 InteriorStep.zero_inside)
       actual.original_eq)
 

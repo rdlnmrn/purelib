@@ -198,6 +198,34 @@ The exact occurrence counts make both finite searches total and retain the origi
       chord.last.letter_eq, chord.first.letter_eq]
     rfl⟩
 
+/-- Cache the original prefix from the cut anchor to this chord's positive occurrence.
+
+The original occurrence already retains the complete prefix. Mapping its
+entries reads those same cut edges and their surface projection without
+selecting an occurrence again.
+-/
+@[expose] def stem (chord : CutBoundaryWord word index) {anchor : Fin source}
+    (closed : PathEndpoints OrientedEdge.start OrientedEdge.finish edges anchor anchor) :
+    CutPath.Projected labels anchor chord.pair.first.start :=
+  CutPath.Projected.build labels (chord.first.before.map CutWordEntry.edge)
+    (JumpPaths.BoundarySplit.before_path chord.first.boundarySplit
+      ((congrArg (fun boundary => PathEndpoints OrientedEdge.start OrientedEdge.finish boundary anchor anchor)
+        word.alphabet.edges_eq).mpr closed))
+
+/-- The cached stem reads exactly the original positive occurrence's retained prefix. -/
+theorem stem_edges_eq (chord : CutBoundaryWord word index) {anchor : Fin source}
+    (closed : PathEndpoints OrientedEdge.start OrientedEdge.finish edges anchor anchor) :
+    (chord.stem closed).cutEdges = chord.first.before.map CutWordEntry.edge := by rfl
+
+/-- Each actual stem edge is a positive occurrence in the same original cut boundary. -/
+theorem stem_positive (chord : CutBoundaryWord word index) {anchor : Fin source}
+    (closed : PathEndpoints OrientedEdge.start OrientedEdge.finish edges anchor anchor)
+    (edge : OrientedEdge source) (member : edge ∈ (chord.stem closed).cutEdges) : edge ∈ edges := by
+  have prefixMember : edge ∈ chord.first.boundarySplit.before :=
+    (congrArg (fun boundary => edge ∈ boundary) (chord.stem_edges_eq closed)).mp member
+  exact (congrArg (fun boundary => edge ∈ boundary) word.alphabet.edges_eq).mp
+    (JumpPaths.BoundarySplit.before_mem chord.first.boundarySplit prefixMember)
+
 /-- The original ordered cut interval from the positive entry through the negative entry. -/
 @[expose] def interval (chord : CutBoundaryWord word index) : List (BoundaryWord.CutWordEntry labels
   word.alphabet.generators) :=

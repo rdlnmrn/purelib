@@ -1,5 +1,5 @@
 module
-public import Purelib.Data.List.Append
+import Purelib.Data.List.Append
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.List.BinaryPrefix.Basic
 import Purelib.Data.List.BinaryPrefix.Gauge

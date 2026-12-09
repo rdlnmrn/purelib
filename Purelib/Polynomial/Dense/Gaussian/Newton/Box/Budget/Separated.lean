@@ -130,6 +130,30 @@ theorem separatedExtractionRadius_le_protected
         (ProtectedRadius.protectedBoundaryRadius_nonneg p ambient clearance)
     _ = ProtectedRadius.protectedBoundaryRadius p ambient clearance := _root_.one_mul _
 
+/-- Twice the separated radius fits the original protected-boundary radius.
+
+The retained half-radius cap pays the doubled radius used for an outer
+Newton band, with no additional accuracy or positivity hypothesis.
+-/
+theorem separatedExtractionRadius_twice_le_protected
+    {p : Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
+    (separation : Derivative.Separation.Basic.Certificate p ambient)
+    (clearance : Clearance.Box.Boundary.Basic.BoundaryClearance p ambient) (epsilon : Fraction.Rational) :
+    2 * separatedExtractionRadius separation ambient clearance epsilon ≤
+      Clearance.Box.ProtectedRadius.protectedBoundaryRadius p ambient clearance := by
+  have halfBound : separatedExtractionRadius separation ambient clearance epsilon ≤
+      (1 / 2 : Fraction.Rational) *
+        Clearance.Box.ProtectedRadius.protectedBoundaryRadius p ambient clearance :=
+    (Basic.min_le_left _ _).trans (Basic.min_le_left _ _)
+  have scaled := Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct halfBound
+    (show (0 : Fraction.Rational) ≤ 2 by decide)
+  have identity : (2 : Fraction.Rational) * ((1 / 2) *
+      Clearance.Box.ProtectedRadius.protectedBoundaryRadius p ambient clearance) =
+      Clearance.Box.ProtectedRadius.protectedBoundaryRadius p ambient clearance := by
+    rw [← Fraction.Field.mul_assoc, show (2 : Fraction.Rational) * (1 / 2) = 1 by decide, Fraction.Field.one_mul]
+  rw [identity] at scaled
+  exact scaled
+
 /-- The final separated Newton radius is at most one.
 
 The unit constraint is retained within the same base-radius minimum; the outer and inner projections preserve that exact

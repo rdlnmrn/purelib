@@ -297,7 +297,7 @@ theorem largeTransport_outer (time : Rational) (point : Point site parameter)
     (bound : Norm.Basic.normSq (parameter - criticalValue site) ≤ (1 / 64 : Rational))
     (boundary : Norm.Basic.normSq point.plus = outerRadiusSq) :
     largeTransport time point = innerTrivialization time point := by
-  have radial := Twist.radialParameter_outer bound boundary
+  have radial := Twist.radialParameter_outer (Twist.proper site parameter bound) boundary
   apply Point.coordinates_eq
   · rewrite [largeTransport_plus, radial, Fraction.Field.mul_one_direct, innerTrivialization_plus]
     let loop := Twist.phase time

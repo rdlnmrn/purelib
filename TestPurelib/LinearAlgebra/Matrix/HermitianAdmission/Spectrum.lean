@@ -3,7 +3,7 @@ module
 import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Coherent
 import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Spectrum
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.Rectangle
-import Purelib.LinearAlgebra.SpectralFlow.Clusters.Classification
+import Purelib.LinearAlgebra.SpectralFlow.Clusters.Classification.Readback
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.IndexedInventory
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.HigherInventory
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.HigherAttempt
@@ -36,6 +36,7 @@ open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
 open Purelib.Polynomial
 open Purelib.Polynomial.Clearance.Box.Boundary.Basic (BoundaryClearance)
 open Purelib.RootIsolation
+open Exact.Ownership.Reambient (AttemptCache OwnerMapAttempt ownerMap)
 open Purelib.RootIsolation.Multiplicity
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.LinearAlgebra.SpectralFlow.Clusters
@@ -48,7 +49,7 @@ open TestPurelib.LinearAlgebra.Matrix.HermitianAdmission
 namespace TestPurelib.LinearAlgebra.Matrix.HermitianAdmission
 
 private def checkInventoryLookup {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fraction.Rational}
-    (spectrum : RationalSpectrum piece t) (target : Geometry.Rational.Box) (budget : Nat)
+    (spectrum : BoxSpectrum piece t) (target : Geometry.Rational.Box) (budget : Nat)
     (attempts : List (IndexedRectangleAttempt spectrum target budget))
     (actual : attempts = rectangleInventory spectrum target budget) : IO Unit := do
   for index in spectrum.indices do
@@ -62,7 +63,7 @@ private def checkInventoryLookup {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fr
 
 /-- Check the complete retained factor row at two existing finite scan budgets. -/
 private def checkHigherFactorInventory {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fraction.Rational}
-    (spectrum : RationalSpectrum piece t)
+    (spectrum : BoxSpectrum piece t)
     (preprocessing : Dense.Gaussian.Squarefree.Decomposition.Compute.PositivePreprocessing
       (atParameter piece.entries ⟨t, 0⟩))
     (factors : List FTA.Multiplicity.Basic.BoxFactor) (nonempty : factors ≠ [])
@@ -79,44 +80,42 @@ private def checkHigherFactorInventory {n : Nat} {piece : RawPiece n} {t : Data.
       (Exact.Divisibility.regionCount initial))
     (supportEq : localOutput.support = target)
     (regionEq : localOutput.support = initial.box)
-    (localCache : Family localOutput.tracks)
-    (attempts : Reambient.AttemptCache ⟨(factors.get factor).entry.part.squarefree, degree⟩ boxes.isolation
-      ((higherReadback spectrum preprocessing factors nonempty pairwise observed factor).higherFamily
-        boxes degree branch) (epsilon := 1) (by decide) localCache)
-    (attemptsEq : attempts = Reambient.AttemptCache.prepare ⟨(factors.get factor).entry.part.squarefree, degree⟩
-      boxes.isolation ((higherReadback spectrum preprocessing factors nonempty pairwise observed factor).higherFamily
-        boxes degree branch) (epsilon := 1) (by decide) localCache)
-    (mapped : Reambient.OwnerMapAttempt attempts) (mappedEq : mapped = Reambient.ownerMap attempts) : IO Unit := do
+    (attempts : AttemptCache ⟨(factors.get factor).entry.part.squarefree, degree⟩
+      localOutput boxes.isolation (epsilon := 1) (by decide))
+    (attemptsEq : attempts = AttemptCache.prepare
+      ⟨(factors.get factor).entry.part.squarefree, degree⟩ localOutput boxes.isolation (epsilon := 1) (by decide))
+    (mapped : OwnerMapAttempt (fun index => (attempts.get index).owner?))
+    (mappedEq : mapped = ownerMap (fun index => (attempts.get index).owner?)) : IO Unit := do
   let firstScans := rectangleInventory spectrum localOutput.support 1
   let first := higherOwnerInventory spectrum preprocessing factors nonempty pairwise observed factor boxes degree
-    branch localOutput localCache (epsilon := 1) (by decide) 1 firstScans rfl
+    branch localOutput (epsilon := 1) (by decide) 1 firstScans rfl
   let unresolved := higherOwnerUnresolved spectrum preprocessing factors nonempty pairwise observed factor boxes
-    degree branch localOutput localCache (epsilon := 1) (by decide) 1 firstScans first
+    degree branch localOutput (epsilon := 1) (by decide) 1 firstScans first
   let firstInside := higherOwnerInside spectrum preprocessing factors nonempty pairwise observed factor boxes degree
-    branch localOutput localCache (epsilon := 1) (by decide) 1 firstScans first
+    branch localOutput (epsilon := 1) (by decide) 1 firstScans first
   unless first.length == 2 && (unresolved.map Fin.val) == [0] && firstInside.isEmpty do
     throw (IO.userError "insufficient factor scan did not retain its unresolved original owner")
   let firstAttempt := HigherFactorAttempt.ofCaches spectrum preprocessing factors nonempty pairwise observed factor
-    boxes degree branch localOutput localCache (epsilon := 1) (by decide) 1 firstScans rfl
+    boxes degree branch localOutput (epsilon := 1) (by decide) 1 firstScans rfl
     attempts attemptsEq first rfl mapped mappedEq
   match firstAttempt.outcome with
   | .scansUnresolved _ => pure ()
   | _ => throw (IO.userError "insufficient higher-factor attempt lost its unresolved scan")
   let refinedScans := rectangleInventory spectrum localOutput.support 2
   let refined := higherOwnerInventory spectrum preprocessing factors nonempty pairwise observed factor boxes degree
-    branch localOutput localCache (epsilon := 1) (by decide) 2 refinedScans rfl
+    branch localOutput (epsilon := 1) (by decide) 2 refinedScans rfl
   let remaining := higherOwnerUnresolved spectrum preprocessing factors nonempty pairwise observed factor boxes
-    degree branch localOutput localCache (epsilon := 1) (by decide) 2 refinedScans refined
+    degree branch localOutput (epsilon := 1) (by decide) 2 refinedScans refined
   let inside := higherOwnerInside spectrum preprocessing factors nonempty pairwise observed factor boxes degree
-    branch localOutput localCache (epsilon := 1) (by decide) 2 refinedScans refined
+    branch localOutput (epsilon := 1) (by decide) 2 refinedScans refined
   have originalScanCount := higherOwnerInside_length_eq_scanCount spectrum 2 preprocessing factors nonempty
-    pairwise observed factor boxes degree branch localOutput localCache (epsilon := 1) (by decide) refinedScans rfl
+    pairwise observed factor boxes degree branch localOutput (epsilon := 1) (by decide) refinedScans rfl
   let _ := originalScanCount
   unless refined.length == 2 && remaining.isEmpty &&
       (inside.map fun entry => (entry.1.val, entry.2.val)) == [(0, 0)] do
     throw (IO.userError "factor inventory lost its original inside assignment or unresolved entries")
   let refinedAttempt := HigherFactorAttempt.ofCaches spectrum preprocessing factors nonempty pairwise observed factor
-    boxes degree branch localOutput localCache (epsilon := 1) (by decide) 2 refinedScans rfl
+    boxes degree branch localOutput (epsilon := 1) (by decide) 2 refinedScans rfl
     attempts attemptsEq refined rfl mapped mappedEq
   have supported : ∀ index, (localOutput.tracks.get index).initial.box.Refines localOutput.support := by
     intro index
@@ -125,7 +124,7 @@ private def checkHigherFactorInventory {n : Nat} {piece : RawPiece n} {t : Data.
   match refinedAttempt.outcome with
   | .complete owner readback resolved =>
     have winding := HigherFactorAttempt.winding spectrum preprocessing factors nonempty pairwise observed factor boxes
-      degree branch localOutput localCache (epsilon := 1) (by decide) 2 refinedScans rfl refinedAttempt initial rfl
+      degree branch localOutput (epsilon := 1) (by decide) 2 refinedScans rfl refinedAttempt initial rfl
       regionEq supported owner readback resolved
     unless refinedAttempt.unresolvedAssignments.isEmpty && refinedAttempt.inside.length == 1 do
       throw (IO.userError "completed higher-factor attempt lost its retained assignments")
@@ -135,23 +134,23 @@ private def checkHigherFactorInventory {n : Nat} {piece : RawPiece n} {t : Data.
   | .unresolved _ _ => throw (IO.userError "local-to-original factor map was unresolved")
   | .complete owner readback =>
     have consistent := higherOwnerInventory_mapConsistent spectrum preprocessing factors nonempty pairwise
-      observed factor boxes degree branch localOutput localCache (epsilon := 1) (by decide) 2 refinedScans
+      observed factor boxes degree branch localOutput (epsilon := 1) (by decide) 2 refinedScans
       supported attempts owner readback refined
     unless inside.all (fun entry => (owner entry.2).val == (boxes.isolation.trackIndex entry.1).val) do
       throw (IO.userError "inside factor assignments did not return to their original owners")
     if resolved : remaining = [] then
       let bijection := higherOwnerInside_bijection spectrum preprocessing factors nonempty pairwise observed factor
-        boxes degree branch localOutput localCache (epsilon := 1) (by decide) 2 refinedScans rfl supported attempts
+        boxes degree branch localOutput (epsilon := 1) (by decide) 2 refinedScans rfl supported attempts
         owner readback resolved
       unless inside.all (fun pair =>
           let recovered := bijection.backward (bijection.forward pair)
           recovered.1.val == pair.1.val && recovered.2.val == pair.2.val) do
         throw (IO.userError "inside factor bijection did not return a retained entry")
       have count := higherOwnerInside_length spectrum preprocessing factors nonempty pairwise observed factor boxes
-        degree branch localOutput localCache (epsilon := 1) (by decide) 2 refinedScans rfl supported attempts owner
+        degree branch localOutput (epsilon := 1) (by decide) 2 refinedScans rfl supported attempts owner
         readback resolved
       have winding := higherOwnerInside_winding spectrum preprocessing factors nonempty pairwise observed factor boxes
-        degree branch initial localOutput localCache (epsilon := 1) (by decide) 2 refinedScans regionEq rfl supported
+        degree branch initial localOutput (epsilon := 1) (by decide) 2 refinedScans regionEq rfl supported
         attempts owner readback resolved
       unless inside.length == localOutput.tracks.length do
         throw (IO.userError "factor inside count differs from the retained local track count")
@@ -233,7 +232,7 @@ private def checkReambientBand
 
 /-- Check the original higher factor's local owner assignment and rectangle scans. -/
 private def checkTwoRootsHigher {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fraction.Rational}
-    (spectrum : RationalSpectrum piece t)
+    (spectrum : BoxSpectrum piece t)
     (preprocessing : Dense.Gaussian.Squarefree.Decomposition.Compute.PositivePreprocessing
       (atParameter piece.entries ⟨t, 0⟩))
     (factors : List FTA.Multiplicity.Basic.BoxFactor) (nonempty : factors ≠ [])
@@ -245,7 +244,8 @@ private def checkTwoRootsHigher {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fra
     (degree : 2 ≤ (factors.get factorIndex).entry.part.polynomial.natDegree)
     (factorObserved : (factors.get factorIndex).result = .higher boxes degree) : IO Unit := do
   let factor := factors.get factorIndex
-  let readback := higherReadback spectrum preprocessing factors nonempty pairwise observed factorIndex
+  let readbacks := spectrum.readbacks
+  let readback := (readbacks.positiveFactors preprocessing factors nonempty pairwise observed).get factorIndex
   let region := Exact.LargeSquare.Region.largeSquareRegion degree
   let count := Exact.Divisibility.regionCount region
   have normalized := Exact.Divisibility.regionCount_spec degree factor.entry.part.squarefree
@@ -271,8 +271,11 @@ private def checkTwoRootsHigher {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fra
   let attempts := Reambient.AttemptCache.prepare input boxes.isolation globalCache
     (epsilon := 1) (by decide) localCache
   let mapped := Reambient.ownerMap attempts
+  let exactAttempts := AttemptCache.prepare input localOutput boxes.isolation
+    (epsilon := 1) (by decide)
+  let exactMap := ownerMap (fun index => (exactAttempts.get index).owner?)
   checkHigherFactorInventory spectrum preprocessing factors nonempty pairwise observed factorIndex boxes degree
-    factorObserved localRegion localOutput rfl rfl localCache attempts rfl mapped rfl
+    factorObserved localRegion localOutput rfl rfl exactAttempts rfl exactMap rfl
   match mapped with
   | .unresolved _ _ => throw (IO.userError "local family owner map retained an unresolved attempt")
   | .complete owner readback =>
@@ -306,8 +309,9 @@ private def checkTwoRootsHigher {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fra
         match originalScan.insideStage with
         | none => throw (IO.userError "original rectangle attempt did not find the inside owner")
         | some found =>
-          have boxEq := resultOwnerBox_higher spectrum.result spectrum.readbacks preprocessing
-            factors nonempty pairwise observed factorIndex boxes degree factorObserved index found.val
+          have boxEq := (ownerBoxes_eq_resultOwnerBox spectrum readbacks originalIndex found.val).trans
+            (resultOwnerBox_higher spectrum.result readbacks preprocessing factors nonempty pairwise observed
+              factorIndex boxes degree factorObserved index found.val)
           have inside : (factorOwnerBox readback (.higher boxes degree factorObserved index)
               found.val).StrictInterior localOutput.support := by
             change (root.stateAt found.val).box.StrictInterior localOutput.support
@@ -328,8 +332,9 @@ private def checkTwoRootsHigher {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fra
           match otherScan.outsideStage with
           | none => throw (IO.userError "rectangle attempt did not classify the complementary owner outside")
           | some excluded =>
-            have boxEq := resultOwnerBox_higher spectrum.result spectrum.readbacks preprocessing
-              factors nonempty pairwise observed factorIndex boxes degree factorObserved other excluded.val
+            have boxEq := (ownerBoxes_eq_resultOwnerBox spectrum readbacks otherIndex excluded.val).trans
+              (resultOwnerBox_higher spectrum.result readbacks preprocessing factors nonempty pairwise observed
+                factorIndex boxes degree factorObserved other excluded.val)
             have separated : (factorOwnerBox readback (.higher boxes degree factorObserved other)
                 excluded.val).Separated localOutput.support := by
               change
@@ -360,7 +365,7 @@ private def checkTwoRootsHigher {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fra
 
 /-- Check the cached owners and real samples of an already prepared slice. -/
 private def checkTwoRoots {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fraction.Rational}
-    (spectrum : RationalSpectrum piece t) : IO Unit := do
+    (spectrum : BoxSpectrum piece t) : IO Unit := do
   let weights := spectrum.indices.map (resultMultiplicity spectrum.result)
   unless spectrum.indices.length == 2 && weights.foldr Nat.add 0 == 2 do
     throw (IO.userError "nondiagonal spectrum lost an owner or multiplicity")
@@ -396,7 +401,7 @@ private def checkTwoRoots {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fraction.
 
 public def checkSpectrum : IO Unit := do
   let empty : RawPiece 0 := ⟨0, 1, matrixOfFn fun row _ => Fin.elim0 row⟩
-  let emptySpectrum := RationalSpectrum.prepare empty 0
+  let emptySpectrum := BoxSpectrum.prepare empty 0
   unless emptySpectrum.indices.length == 0 do
     throw (IO.userError "zero-dimensional spectrum was not empty")
   report "stage: zero-dimensional spectrum empty"
@@ -415,6 +420,6 @@ public def checkSpectrum : IO Unit := do
   unless reading.source.sample 0 == Dense.Bivariate.Basic.eval cache.table 1 0 do
     throw (IO.userError "nondiagonal progressive characteristic reading changed")
   report "stage: nondiagonal normalized characteristic view retained"
-  checkTwoRoots (RationalSpectrum.prepare piece 0)
+  checkTwoRoots (BoxSpectrum.prepare piece 0)
 
 end TestPurelib.LinearAlgebra.Matrix.HermitianAdmission

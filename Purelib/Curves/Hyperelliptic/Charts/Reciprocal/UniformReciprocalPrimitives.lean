@@ -486,33 +486,74 @@ end PrimitiveCells
 namespace Cover
 
 set_option genInjectivity false in
+/-- Increment readback, geometric error-bound and closeness laws for a whole-parent cover request. -/
+structure RequestLaws (cover : Cover data) (target : Coordinate) (index : Nat)
+    (source : SourcePrimitive data index) (cells : PrimitiveCells data index cover.mesh.edges)
+    (sourceIncrement reciprocalIncrement : Gaussian) (error : Coordinate) : Prop where
+  /-- The cached source increment is the difference at the original parent endpoints. -/
+  sourceIncrement_eq : sourceIncrement = source.primitive.value.eval (parent.edge.point 1) -
+    source.primitive.value.eval (parent.edge.point 0)
+  /-- The cached reciprocal increment is the finite sum of the retained cell values. -/
+  reciprocalIncrement_eq : reciprocalIncrement = gaussianSum cells.values
+  /-- The cached whole-parent error is the shared scale's geometric quarter-radius at the retained stage. -/
+  error_eq : error = quarterRadius (Data.errorScale data) index
+  /-- The cached discrepancy bound is strictly below the requested target. -/
+  error_lt : error < target
+  /-- The squared norm of the retained source-minus-reciprocal discrepancy satisfies the cached bound. -/
+  close : Basic.normSq (sourceIncrement - reciprocalIncrement) ≤ error
+
+set_option genInjectivity false in
 /-- A requested whole-parent comparison retaining one source primitive and the complete original reciprocal cover.
 
 The cached increments share a polynomial stage and carry their exact geometric discrepancy bound and target payment. -/
 structure Request (cover : Cover data) (target : Coordinate) where
-  /-- The common retained polynomial refinement index. -/ index : Nat
-  /-- The cached source primitive shared by all original reciprocal cover cells. -/ source :
-    SourcePrimitive data index
-  /-- The retained cell primitives at that same source refinement stage. -/ cells :
-    PrimitiveCells data index cover.mesh.edges
-  /-- The cached whole-parent source primitive increment. -/ sourceIncrement : Gaussian
-  /-- The cached source increment is the difference at the original parent endpoints. -/ sourceIncrement_eq :
-    sourceIncrement = source.primitive.value.eval (parent.edge.point 1) -
-    source.primitive.value.eval (parent.edge.point 0)
-  /-- The cached sum of reciprocal primitive increments over the original cover. -/ reciprocalIncrement :
-    Gaussian
-  /-- The cached reciprocal increment is the finite sum of the retained cell values. -/ reciprocalIncrement_eq :
-    reciprocalIncrement = gaussianSum cells.values
-  /-- The cached squared-norm discrepancy bound for these exact retained samples. -/ error :
-    Coordinate
-  /-- The cached whole-parent error is the shared scale's geometric quarter-radius at the retained stage. -/ error_eq :
-    error = quarterRadius
-    (Data.errorScale data) index
-  /-- The cached discrepancy bound is strictly below the requested target. -/ error_lt : error < target
-  /-- The squared norm of the retained source-minus-reciprocal discrepancy satisfies the cached bound. -/ close :
-    Basic.normSq (sourceIncrement - reciprocalIncrement) ≤ error
+  /-- The common retained polynomial refinement index. -/
+  index : Nat
+  /-- The cached source primitive shared by all original reciprocal cover cells. -/
+  source : SourcePrimitive data index
+  /-- The retained cell primitives at that same source refinement stage. -/
+  cells : PrimitiveCells data index cover.mesh.edges
+  /-- The cached whole-parent source primitive increment. -/
+  sourceIncrement : Gaussian
+  /-- The cached sum of reciprocal primitive increments over the original cover. -/
+  reciprocalIncrement : Gaussian
+  /-- The cached squared-norm discrepancy bound for these exact retained samples. -/
+  error : Coordinate
+  /-- Increment readback, geometric error-bound and closeness laws for the cover request. -/
+  laws : RequestLaws cover target index source cells sourceIncrement reciprocalIncrement error
 
 constructive_injectivity Request
+
+namespace Request
+
+/-- The cached source increment is the difference at the original parent endpoints. -/
+theorem sourceIncrement_eq {cover : Cover data} {target : Coordinate} (req : Request cover target) :
+    req.sourceIncrement = req.source.primitive.value.eval (parent.edge.point 1) -
+      req.source.primitive.value.eval (parent.edge.point 0) :=
+  req.laws.sourceIncrement_eq
+
+/-- The cached reciprocal increment is the finite sum of the retained cell values. -/
+theorem reciprocalIncrement_eq {cover : Cover data} {target : Coordinate}
+    (req : Request cover target) :
+    req.reciprocalIncrement = gaussianSum req.cells.values :=
+  req.laws.reciprocalIncrement_eq
+
+/-- The cached whole-parent error is the shared scale's geometric quarter-radius at the retained stage. -/
+theorem error_eq {cover : Cover data} {target : Coordinate} (req : Request cover target) :
+    req.error = quarterRadius (Data.errorScale data) req.index :=
+  req.laws.error_eq
+
+/-- The cached discrepancy bound is strictly below the requested target. -/
+theorem error_lt {cover : Cover data} {target : Coordinate} (req : Request cover target) :
+    req.error < target :=
+  req.laws.error_lt
+
+/-- The squared norm of the retained source-minus-reciprocal discrepancy satisfies the cached bound. -/
+theorem close {cover : Cover data} {target : Coordinate} (req : Request cover target) :
+    Basic.normSq (req.sourceIncrement - req.reciprocalIncrement) ≤ req.error :=
+  req.laws.close
+
+end Request
 
 /-- Requested matching over the entire original parent. The cover is fixed before the request. A consumer may supply a
 later shared source index that also pays its prepared-integral or face-comparison obligations. -/
@@ -524,11 +565,9 @@ later shared source index that also pays its prepared-integral or face-compariso
       Request cover target :=
   let cells := PrimitiveCells.build index cover.cells
   ⟨index, source, cells,
-    source.primitive.value.eval (parent.edge.point 1) - source.primitive.value.eval (parent.edge.point 0), rfl,
-    gaussianSum cells.values, rfl, quarterRadius
-      (Data.errorScale data) index, rfl,
-    accurate,
-    cells.whole_parent_error cover.mesh source⟩
+    source.primitive.value.eval (parent.edge.point 1) - source.primitive.value.eval (parent.edge.point 0),
+    gaussianSum cells.values, quarterRadius (Data.errorScale data) index,
+    by exact ⟨rfl, rfl, rfl, accurate, cells.whole_parent_error cover.mesh source⟩⟩
 
 /-- Choose a shared polynomial stage paying the positive target and cache the source and reciprocal primitive
 increments. -/
@@ -649,33 +688,83 @@ theorem errors_bounded {target : Coordinate} {parents : List
 end Requests
 
 set_option genInjectivity false in
+/-- Per-parent budget, integral readback, aggregate error and closeness laws for a parent-cover request. -/
+structure RequestLaws {parents : List (CenteredEdge curve differential)} (covers : ParentCovers parents)
+    (target localTarget : Coordinate) (requests : Requests localTarget covers)
+    (sourceIntegral reciprocalIntegral : Gaussian) (error : Coordinate) : Prop where
+  /-- The local target is the finite aggregate per-term budget for the requested target and exact parent length. -/
+  localTarget_eq : localTarget = Aggregate.perTerm target parents.length
+  /-- The cached source integral is exactly the sum of retained source request values. -/
+  sourceIntegral_eq : sourceIntegral = gaussianSum requests.sourceValues
+  /-- The cached reciprocal integral is exactly the sum of retained reciprocal request values. -/
+  reciprocalIntegral_eq : reciprocalIntegral = gaussianSum requests.reciprocalValues
+  /-- The cached aggregate error is the per-parent target multiplied by both factors of the original parent count. -/
+  error_eq : error = (parents.length : Coordinate) * ((parents.length : Coordinate) * localTarget)
+  /-- The cached discrepancy bound is strictly below the requested target. -/
+  error_lt : error < target
+  /-- The squared norm of the retained source-minus-reciprocal discrepancy satisfies the cached bound. -/
+  close : Basic.normSq (sourceIntegral - reciprocalIntegral) ≤ error
+
+set_option genInjectivity false in
 /-- A finite requested comparison of the original source and reciprocal primitive sums.
 
 Each parent keeps its original cover, while the aggregate budget pays the exact squared parent count. -/
-structure Request {parents : List (CenteredEdge curve differential)} (covers :
-  ParentCovers parents) (target : Coordinate) where
-  /-- The cached per-parent budget paying both factors of the original parent count. -/ localTarget :
-    Coordinate
-  /-- The local target is the finite aggregate per-term budget for the requested target and exact parent length. -/
-    localTarget_eq : localTarget = Aggregate.perTerm target parents.length
-  /-- The retained primitive requests on the original parent and cover spine. -/ requests :
-    Requests localTarget covers
-  /-- The cached finite sum of original source primitive increments. -/ sourceIntegral : Gaussian
-  /-- The cached source integral is exactly the sum of retained source request values. -/ sourceIntegral_eq :
-    sourceIntegral = gaussianSum requests.sourceValues
-  /-- The cached finite sum of reciprocal cover increments. -/ reciprocalIntegral : Gaussian
-  /-- The cached reciprocal integral is exactly the sum of retained reciprocal request values. -/ reciprocalIntegral_eq
-    : reciprocalIntegral = gaussianSum requests.reciprocalValues
-  /-- The cached squared-norm discrepancy bound for these exact retained samples. -/ error :
-    Coordinate
-  /-- The cached aggregate error is the per-parent target multiplied by both factors of the original parent count. -/
-    error_eq : error = (parents.length : Coordinate) * ((parents.length :
-    Coordinate) * localTarget)
-  /-- The cached discrepancy bound is strictly below the requested target. -/ error_lt : error < target
-  /-- The squared norm of the retained source-minus-reciprocal discrepancy satisfies the cached bound. -/ close :
-    Basic.normSq (sourceIntegral - reciprocalIntegral) ≤ error
+structure Request {parents : List (CenteredEdge curve differential)} (covers : ParentCovers parents)
+    (target : Coordinate) where
+  /-- The cached per-parent budget paying both factors of the original parent count. -/
+  localTarget : Coordinate
+  /-- The retained primitive requests on the original parent and cover spine. -/
+  requests : Requests localTarget covers
+  /-- The cached finite sum of original source primitive increments. -/
+  sourceIntegral : Gaussian
+  /-- The cached finite sum of reciprocal cover increments. -/
+  reciprocalIntegral : Gaussian
+  /-- The cached squared-norm discrepancy bound for these exact retained samples. -/
+  error : Coordinate
+  /-- Per-parent budget, integral readback, aggregate error and closeness laws for this request. -/
+  laws : RequestLaws covers target localTarget requests sourceIntegral reciprocalIntegral error
 
 constructive_injectivity Request
+
+namespace Request
+
+/-- The local target is the finite aggregate per-term budget for the requested target and exact parent length. -/
+theorem localTarget_eq {parents : List (CenteredEdge curve differential)} {covers : ParentCovers parents}
+    {target : Coordinate} (req : Request covers target) :
+    req.localTarget = Aggregate.perTerm target parents.length :=
+  req.laws.localTarget_eq
+
+/-- The cached source integral is exactly the sum of retained source request values. -/
+theorem sourceIntegral_eq {parents : List (CenteredEdge curve differential)} {covers : ParentCovers parents}
+    {target : Coordinate} (req : Request covers target) :
+    req.sourceIntegral = gaussianSum req.requests.sourceValues :=
+  req.laws.sourceIntegral_eq
+
+/-- The cached reciprocal integral is exactly the sum of retained reciprocal request values. -/
+theorem reciprocalIntegral_eq {parents : List (CenteredEdge curve differential)} {covers : ParentCovers parents}
+    {target : Coordinate} (req : Request covers target) :
+    req.reciprocalIntegral = gaussianSum req.requests.reciprocalValues :=
+  req.laws.reciprocalIntegral_eq
+
+/-- The cached aggregate error is the per-parent target multiplied by both factors of the original parent count. -/
+theorem error_eq {parents : List (CenteredEdge curve differential)} {covers : ParentCovers parents}
+    {target : Coordinate} (req : Request covers target) :
+    req.error = (parents.length : Coordinate) * ((parents.length : Coordinate) * req.localTarget) :=
+  req.laws.error_eq
+
+/-- The cached discrepancy bound is strictly below the requested target. -/
+theorem error_lt {parents : List (CenteredEdge curve differential)} {covers : ParentCovers parents}
+    {target : Coordinate} (req : Request covers target) :
+    req.error < target :=
+  req.laws.error_lt
+
+/-- The squared norm of the retained source-minus-reciprocal discrepancy satisfies the cached bound. -/
+theorem close {parents : List (CenteredEdge curve differential)} {covers : ParentCovers parents}
+    {target : Coordinate} (req : Request covers target) :
+    Basic.normSq (req.sourceIntegral - req.reciprocalIntegral) ≤ req.error :=
+  req.laws.close
+
+end Request
 
 /-- Choose a shared polynomial stage paying the positive target and cache the source and reciprocal primitive
 increments. -/
@@ -686,11 +775,10 @@ increments. -/
   let localTarget := Aggregate.perTerm target parents.length
   let requests := Requests.build
     localTarget (Aggregate.perTerm_positive positive _) covers
-  refine ⟨localTarget, rfl, requests, gaussianSum requests.sourceValues, rfl,
-    gaussianSum requests.reciprocalValues, rfl,
-    (parents.length : Coordinate) * ((parents.length : Coordinate) *
-      localTarget), rfl,
-    Aggregate.count_mul_perTerm_lt positive _, ?_⟩
+  refine ⟨localTarget, requests, gaussianSum requests.sourceValues,
+    gaussianSum requests.reciprocalValues,
+    (parents.length : Coordinate) * ((parents.length : Coordinate) * localTarget),
+    ⟨rfl, rfl, rfl, rfl, Aggregate.count_mul_perTerm_lt positive _, ?_⟩⟩
   rw [← requests.errors_sum]
   have estimate := Sum.Bounds.normSq_sum_le requests.errors _ requests.errors_bounded
   rw [requests.errors_length] at estimate

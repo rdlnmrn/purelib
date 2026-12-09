@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Jet
-public import Purelib.Integration.CertifiedProgram.Comparison
+import Purelib.Integration.CertifiedProgram.Comparison
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootCoordinates
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Bounds
 import Purelib.Riemann.Normalization.InverseModelDerivativeBounds
@@ -61,8 +61,17 @@ private abbrev Factors (origin : Owners.Point cap 0) (jet : InfinityCoefficients
   (coefficientCache : { value : Canonical //
     value = Evaluation.eval jet.val (Primitives.point curve (actual.val.point time)) }) →
     Division.Prepared (origin.certificate.value.add
-      (reading.1.1.certificate.value.mul (Coherence.exact coefficientCache.val)))
+      (reading.prepared.regular.certificate.value.mul (Coherence.exact coefficientCache.val)))
 
+section
+
+attribute [local irreducible]
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.normalize
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.natDegree
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.div
+  Circle.operations
+
+set_option genInjectivity false in
 /-- The actual source-stage cache and its finite expansion bank with both original parents retained.
 
 The exact source programme and stage index remain correctness-bearing
@@ -70,7 +79,7 @@ parents. Every expansion entry is indexed by the actual whole source
 reading; the supplied original principal and guarded error owners remain
 inside their original dependent cache types.
 -/
-abbrev Model (source : CertifiedProgram.Program (Circle.operations (differential := differential)
+structure Model (source : CertifiedProgram.Program (Circle.operations (differential := differential)
     (cap := cap) (base := base) (unitBound := unitBound) (collarBound := collarBound)
       (actual := actual) left right budget))
     (origin : Owners.Point cap 0) (jet : InfinityCoefficients.Jet curve)
@@ -78,13 +87,18 @@ abbrev Model (source : CertifiedProgram.Program (Circle.operations (differential
     (polynomial : { value : Dense.Basic.DensePolynomial Canonical //
       value = Dense.Gaussian.Reciprocal.padded differential.numerator (2 * genus) })
     (retained : jet.Principal polynomial.val differential.scale)
-    (primitive : Antiderivative.ReciprocalPrimitive retained.val genus) :=
-  (index : Nat) ×
-  (original : { cache : CertifiedProgram.CachedModel (Circle.operations (differential := differential)
+    (primitive : Antiderivative.ReciprocalPrimitive retained.val genus) where
+  /-- The dyadic refinement stage index of the retained source stage. -/
+  index : Nat
+  /-- The exact cached source stage at the retained index. -/
+  original : { cache : CertifiedProgram.CachedModel (Circle.operations (differential := differential)
     (cap := cap) (base := base) (unitBound := unitBound) (collarBound := collarBound)
-      (actual := actual) left right budget) // cache = source.stage index }) ×
-    Jets original.val.model.2.1 origin jet remainder polynomial retained primitive
-      (quarterRadius 1 original.val.model.1) (quarterRadius 1 original.val.model.1)
+      (actual := actual) left right budget) // cache = source.stage index }
+  /-- The finite jet expansion bank built over the retained source stage's reading bank. -/
+  jets : Jets original.val.model.2.stored origin jet remainder polynomial retained primitive
+    (quarterRadius 1 original.val.model.1) (quarterRadius 1 original.val.model.1)
+
+end
 
 variable {source : CertifiedProgram.Program (Circle.operations (differential := differential)
     (cap := cap) (base := base) (unitBound := unitBound) (collarBound := collarBound)
@@ -99,24 +113,24 @@ variable {source : CertifiedProgram.Program (Circle.operations (differential := 
 /-- The retained whole source cache has the same original dyadic index as its enclosing expansion model. -/
 theorem Model.source_index (model : Model source origin jet remainder polynomial retained primitive)
     (indexed : ∀ index, (source.stage index).model.1 = index) :
-    model.2.1.val.model.1 = model.1 :=
-  (congrArg (fun value => value.model.1) model.2.1.property).trans (indexed model.1)
+    model.original.val.model.1 = model.index :=
+  (congrArg (fun value => value.model.1) model.original.property).trans (indexed model.index)
 
 /-- Sample and allowance operations on the same retained original stage and actual expansion bank. -/
 def operations :
     CertifiedProgram.ModelOperations (Model source origin jet remainder polynomial retained primitive) where
-  sample model := (model.2.2.model false ⟨0, Fraction.Order.Basic.le_refl _⟩).integralSample
-  allowance model := (model.2.2.model false ⟨0, Fraction.Order.Basic.le_refl _⟩).aggregateAllowance
+  sample model := (model.jets.model false ⟨0, Fraction.Order.Basic.le_refl _⟩).integralSample
+  allowance model := (model.jets.model false ⟨0, Fraction.Order.Basic.le_refl _⟩).aggregateAllowance
 
 /-- The actual expanded model's original path supplies its sample literally. -/
 theorem operations_sample (model : Model source origin jet remainder polynomial retained primitive) :
-    operations.sample model = (model.2.2.model false ⟨0, Fraction.Order.Basic.le_refl _⟩).integralSample := by
+    operations.sample model = (model.jets.model false ⟨0, Fraction.Order.Basic.le_refl _⟩).integralSample := by
   unfold operations
   rfl
 
 /-- The actual expanded model's same retained path supplies its allowance literally. -/
 theorem operations_allowance (model : Model source origin jet remainder polynomial retained primitive) :
-    operations.allowance model = (model.2.2.model false ⟨0, Fraction.Order.Basic.le_refl _⟩).aggregateAllowance := by
+    operations.allowance model = (model.jets.model false ⟨0, Fraction.Order.Basic.le_refl _⟩).aggregateAllowance := by
   unfold operations
   rfl
 
@@ -128,7 +142,7 @@ private def stage (nonzero : base ≠ 0) (pairs : differential.denominatorPairs 
     CertifiedProgram.CachedModel (operations (source := source) (origin := origin) (jet := jet)
       (remainder := remainder) (polynomial := polynomial) (retained := retained) (primitive := primitive)) :=
   let original := source.stage index
-  let stored := original.model.2.1
+  let stored := original.model.2.stored
   let target := quarterRadius 1 original.model.1
   have positive := quarterRadius_pos (by decide : (0 : Fraction.Rational) < 1) original.model.1
   let expanded := stored.jets nonzero pairs bound origin jet remainder polynomial retained primitive
@@ -147,7 +161,7 @@ private theorem stage_allowance (nonzero : base ≠ 0) (pairs : differential.den
   let cached := stage (source := source) (remainder := remainder) (polynomial := polynomial)
     (retained := retained) (primitive := primitive) nonzero pairs bound factors index
   exact (cached.allowance_eq.trans (operations_allowance cached.model)).trans_le
-    (cached.model.2.2.model_allowance_le false ⟨0, Fraction.Order.Basic.le_refl _⟩)
+    (cached.model.jets.model_allowance_le false ⟨0, Fraction.Order.Basic.le_refl _⟩)
 
 /-- The actual expanded stage meets the geometric distance to its same original source sample.
 
@@ -165,8 +179,8 @@ private theorem stage_distance (nonzero : base ≠ 0) (pairs : differential.deno
         (source.stage index).sample) ≤ quarterRadius (144 * Norm.Basic.normSq base) index := by
   let cached := stage (source := source) (remainder := remainder) (polynomial := polynomial)
     (retained := retained) (primitive := primitive) nonzero pairs bound factors index
-  let original := cached.model.2.1
-  let expanded := cached.model.2.2
+  let original := cached.model.original
+  let expanded := cached.model.jets
   let sourceAllowance : Option { value : Fraction.Rational // 0 ≤ value } :=
     some ⟨budget.val * quarterRadius 1 original.val.model.1,
       Fraction.Order.Arithmetic.mul_nonneg_direct budget.property
@@ -174,14 +188,14 @@ private theorem stage_distance (nonzero : base ≠ 0) (pairs : differential.deno
   have pathSample := Stage.sample original.val.model.2
   have actualSample := original.val.sample_eq.trans
     ((Circle.operations_sample left right budget original.val.model).trans pathSample)
-  have sourceSample : (source.stage cached.model.1).sample =
-      (original.val.model.2.1.model sourceAllowance).integralSample :=
+  have sourceSample : (source.stage cached.model.index).sample =
+      (original.val.model.2.stored.model sourceAllowance).integralSample :=
     (congrArg (fun value => value.sample) original.property).symm.trans actualSample
   have outputSample := cached.sample_eq.trans (operations_sample cached.model)
   have paid := expanded.model_distance_geometric rfl rfl rfl sourceAllowance
     ⟨0, Fraction.Order.Basic.le_refl _⟩
-  have indexEq : original.val.model.1 = cached.model.1 := Model.source_index cached.model indexed
-  have stageIndex : cached.model.1 = index := by unfold cached stage; rfl
+  have indexEq : original.val.model.1 = cached.model.index := Model.source_index cached.model indexed
+  have stageIndex : cached.model.index = index := by unfold cached stage; rfl
   have radiusEq := congrArg (quarterRadius (144 * Norm.Basic.normSq base)) (indexEq.trans stageIndex)
   have scalar := congrArg₂ (fun first last : Canonical => first - last) outputSample sourceSample
   have result := (congrArg Norm.Basic.normSq scalar).trans_le
@@ -253,7 +267,8 @@ private def prepareFactors
     exact point_normSq base time
   have inside := Primitives.point_in_square curve (actual.val.point time)
     (quadrance.trans_le unitBound) prepared.1.val prepared.1.property.le (quadrance.trans_le radiusBound)
-  exact prepared.2 point (point_inside base unitBound collarBound actual time) reading.1.1 coefficientCache inside
+  exact prepared.2 point (point_inside base unitBound collarBound actual time)
+    reading.prepared.regular coefficientCache inside
 
 /-- The original local square and actual source-indexed finite-expansion programme with its output comparison.
 
@@ -325,7 +340,7 @@ theorem prepare_stage_index (nonzero : base ≠ 0) (pairs : differential.denomin
     (index : Nat) :
     (((prepare (source := source) (origin := origin) (jet := jet) (remainder := remainder)
       (polynomial := polynomial) (retained := retained) (primitive := primitive)
-      nonzero pairs bound indexed root bounds jetBounds anchor setup).2 near).1.stage index).model.1 = index := by
+      nonzero pairs bound indexed root bounds jetBounds anchor setup).2 near).1.stage index).model.index = index := by
   unfold prepare program
   rewrite [CertifiedProgram.Program.perturb_stage]
   rfl

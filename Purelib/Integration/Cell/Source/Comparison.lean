@@ -27,6 +27,21 @@ theorem partitioned {source : Fraction.Rational → Fraction.Rational} (frontier
   ⟨frontier.domains_eq, frontier.weight_eq⟩
 
 set_option genInjectivity false in
+/-- Retained parent cell, cached reading and range containment for one side of a common reading. -/
+structure CommonReadingSide {source : Fraction.Rational → Fraction.Rational}
+    (frontier : SourceFrontier source) (ownerIndex : Nat) (ownerParent : Partition.Interval)
+    (tag : Fraction.Rational) where
+  /-- The actual cell at the retained parent index. -/
+  cell : {cell : IntegrationCell (SourcePoint source) //
+    Purelib.Data.List.getElem? frontier.cells ownerIndex = some cell ∧ cell.item.interval = ownerParent}
+  /-- The source's cached or freshly requested reading at the common tag. -/
+  reading : Fraction.Rational
+  /-- The reading is produced by the original parent cell's read operation. -/
+  reading_eq : reading = cell.val.item.readAt tag
+  /-- The parent's range encloses its original common-point reading. -/
+  inside : cell.val.lower ≤ reading ∧ reading ≤ cell.val.upper
+
+set_option genInjectivity false in
 /-- Source readings at one common child, retaining both original parent cells.
 
 The entry owns the child in both original partitions. Each cached parent cell
@@ -34,32 +49,80 @@ is selected at that owner's original index. The two readings use the same
 retained rational tag and are contained in their own parent ranges. -/
 structure CommonReading {leftSource rightSource : Fraction.Rational → Fraction.Rational}
     (left : SourceFrontier leftSource) (right : SourceFrontier rightSource) where
-  /-- The original common child and both indexed parent owners. -/ entry :
-    Unit.Common.CommonEntry left.partition right.partition
-  /-- The exact common child is a positive-length interval inside the unit interval. -/ valid : entry.child.Valid
-  /-- The retained rational point at which both original sources are read. -/ tag : Fraction.Rational
-  /-- The common tag is contained in the original closed child interval. -/ tag_inside :
-    entry.child.start ≤ tag ∧ tag ≤ entry.child.finish
-  /-- The actual left cell at the retained left parent index. -/ leftCell :
-    {cell : IntegrationCell (SourcePoint leftSource) //
-      Purelib.Data.List.getElem? left.cells entry.leftOwner.index = some cell ∧
-        cell.item.interval = entry.leftOwner.parent}
-  /-- The actual right cell at the retained right parent index. -/ rightCell :
-    {cell : IntegrationCell (SourcePoint rightSource) //
-      Purelib.Data.List.getElem? right.cells entry.rightOwner.index = some cell ∧
-        cell.item.interval = entry.rightOwner.parent}
-  /-- The left source's cached or freshly requested reading at the common tag. -/ leftReading : Fraction.Rational
-  /-- The right source's cached or freshly requested reading at the common tag. -/ rightReading : Fraction.Rational
-  /-- The left reading is produced by the original parent cell's read operation. -/ left_reading_eq :
-    leftReading = leftCell.val.item.readAt tag
-  /-- The right reading is produced by the original parent cell's read operation. -/ right_reading_eq :
-    rightReading = rightCell.val.item.readAt tag
-  /-- The left parent's range encloses its original common-point reading. -/ left_inside :
-    leftCell.val.lower ≤ leftReading ∧ leftReading ≤ leftCell.val.upper
-  /-- The right parent's range encloses its original common-point reading. -/ right_inside :
-    rightCell.val.lower ≤ rightReading ∧ rightReading ≤ rightCell.val.upper
+  /-- The original common child and both indexed parent owners. -/
+  entry : Unit.Common.CommonEntry left.partition right.partition
+  /-- The exact common child is a positive-length interval inside the unit interval. -/
+  valid : entry.child.Valid
+  /-- The retained rational point at which both original sources are read. -/
+  tag : Fraction.Rational
+  /-- The common tag is contained in the original closed child interval. -/
+  tag_inside : entry.child.start ≤ tag ∧ tag ≤ entry.child.finish
+  /-- The left parent cell, cached reading and range containment certificate. -/
+  leftSide : CommonReadingSide left entry.leftOwner.index entry.leftOwner.parent tag
+  /-- The right parent cell, cached reading and range containment certificate. -/
+  rightSide : CommonReadingSide right entry.rightOwner.index entry.rightOwner.parent tag
 
 constructive_injectivity CommonReading
+
+namespace CommonReading
+
+/-- The actual left cell at the retained left parent index. -/
+abbrev leftCell {leftSource rightSource : Fraction.Rational → Fraction.Rational}
+    {left : SourceFrontier leftSource} {right : SourceFrontier rightSource}
+    (reading : CommonReading left right) :
+    {cell : IntegrationCell (SourcePoint leftSource) //
+      Purelib.Data.List.getElem? left.cells reading.entry.leftOwner.index = some cell ∧
+        cell.item.interval = reading.entry.leftOwner.parent} :=
+  reading.leftSide.cell
+
+/-- The actual right cell at the retained right parent index. -/
+abbrev rightCell {leftSource rightSource : Fraction.Rational → Fraction.Rational}
+    {left : SourceFrontier leftSource} {right : SourceFrontier rightSource}
+    (reading : CommonReading left right) :
+    {cell : IntegrationCell (SourcePoint rightSource) //
+      Purelib.Data.List.getElem? right.cells reading.entry.rightOwner.index = some cell ∧
+        cell.item.interval = reading.entry.rightOwner.parent} :=
+  reading.rightSide.cell
+
+/-- The left source's cached or freshly requested reading at the common tag. -/
+abbrev leftReading {leftSource rightSource : Fraction.Rational → Fraction.Rational}
+    {left : SourceFrontier leftSource} {right : SourceFrontier rightSource}
+    (reading : CommonReading left right) : Fraction.Rational :=
+  reading.leftSide.reading
+
+/-- The right source's cached or freshly requested reading at the common tag. -/
+abbrev rightReading {leftSource rightSource : Fraction.Rational → Fraction.Rational}
+    {left : SourceFrontier leftSource} {right : SourceFrontier rightSource}
+    (reading : CommonReading left right) : Fraction.Rational :=
+  reading.rightSide.reading
+
+/-- The left reading is produced by the original parent cell's read operation. -/
+theorem left_reading_eq {leftSource rightSource : Fraction.Rational → Fraction.Rational}
+    {left : SourceFrontier leftSource} {right : SourceFrontier rightSource}
+    (reading : CommonReading left right) : reading.leftReading = reading.leftCell.val.item.readAt reading.tag :=
+  reading.leftSide.reading_eq
+
+/-- The right reading is produced by the original parent cell's read operation. -/
+theorem right_reading_eq {leftSource rightSource : Fraction.Rational → Fraction.Rational}
+    {left : SourceFrontier leftSource} {right : SourceFrontier rightSource}
+    (reading : CommonReading left right) : reading.rightReading = reading.rightCell.val.item.readAt reading.tag :=
+  reading.rightSide.reading_eq
+
+/-- The left parent's range encloses its original common-point reading. -/
+theorem left_inside {leftSource rightSource : Fraction.Rational → Fraction.Rational}
+    {left : SourceFrontier leftSource} {right : SourceFrontier rightSource}
+    (reading : CommonReading left right) :
+    reading.leftCell.val.lower ≤ reading.leftReading ∧ reading.leftReading ≤ reading.leftCell.val.upper :=
+  reading.leftSide.inside
+
+/-- The right parent's range encloses its original common-point reading. -/
+theorem right_inside {leftSource rightSource : Fraction.Rational → Fraction.Rational}
+    {left : SourceFrontier leftSource} {right : SourceFrontier rightSource}
+    (reading : CommonReading left right) :
+    reading.rightCell.val.lower ≤ reading.rightReading ∧ reading.rightReading ≤ reading.rightCell.val.upper :=
+  reading.rightSide.inside
+
+end CommonReading
 
 /-- View the actual left common reading as a reusable point of its original source.
 
@@ -148,14 +211,16 @@ child tag and derives the two range certificates from their source laws. -/
       valid := valid
       tag := tag
       tag_inside := tagInside
-      leftCell := leftCell
-      rightCell := rightCell
-      leftReading := pair.val.1
-      rightReading := pair.val.2
-      left_reading_eq := pair.property.1
-      right_reading_eq := pair.property.2
-      left_inside := by rw [pair.property.1, leftRead]; exact leftInside
-      right_inside := by rw [pair.property.2, rightRead]; exact rightInside }
+      leftSide :=
+        { cell := leftCell
+          reading := pair.val.1
+          reading_eq := pair.property.1
+          inside := by rw [pair.property.1, leftRead]; exact leftInside }
+      rightSide :=
+        { cell := rightCell
+          reading := pair.val.2
+          reading_eq := pair.property.2
+          inside := by rw [pair.property.2, rightRead]; exact rightInside } }
 
 /-- Read a rational tag in a valid common child from both original source frontiers.
 

@@ -1,4 +1,5 @@
 module
+import Purelib.Geometry.Rational.Box.Square.Centered.Rotation
 
 import Purelib.Curves.Legendre.Paths.Preparation
 

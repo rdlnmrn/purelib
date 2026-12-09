@@ -1,13 +1,11 @@
 module
 public import Purelib.LinearAlgebra.Alternating.NormalForm.Intersection
-import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Alternating.Handle.Basic
 import Purelib.LinearAlgebra.Alternating.NormalForm.Basic
 import Purelib.LinearAlgebra.Bilinear.Integral
-import Purelib.LinearAlgebra.Bilinear.Matrix.Basic
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.ChainPeriods
@@ -17,7 +15,6 @@ import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Cut.IntegralPairing
-import Purelib.Topology.Surface.Cut.Spanning
 import Purelib.Topology.Surface.Sewing.ChordCycleBank
 import Purelib.Topology.Surface.Word.NormalForm
 import Purelib.Topology.Surface.Word.PairedWord
@@ -39,7 +36,6 @@ import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Topology.Surface.Word.Surgery
-import Purelib.Tactic.Ring
 
 open Purelib
 
@@ -91,62 +87,6 @@ check, branch-label convention, analytic estimate, or numerical period
 request is needed. Identifying the number of these handles with the curve
 genus and comparing them with the prescribed standard tours remain separate.
 -/
-
-namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormIntersection.ChordCycleBank
-
-open Purelib.Topology.Polygon.Stokes (OrientedEdge)
-open Purelib.Topology.Surface.Cut.BoundaryWord (CutBoundaryWord)
-open _root_.Purelib.Topology.Surface.Sewing (ChordCycleBank)
-open _root_.Purelib.Topology.Surface.Cut.IntegralPairing renaming CutBoundaryWord -> IntegralPairing
-open Purelib.Topology.Surface.Cut.Spanning.CutBoundaryWord.IntegralPairing (SpanningCoordinates)
-open Purelib.Topology.Surface.Sewing.CutIntersection.CutBoundaryWord.ChordCoordinate (crossing)
-open Purelib.Topology.Surface.Sewing.CutIntersection.CutBoundaryWord.IntegralPairing.SpanningCoordinates (intersection
-  intersection_eq_crossings)
-
-open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr)
-open Purelib.LinearAlgebra.Bilinear.Integral (pairing)
-open Purelib.LinearAlgebra.Bilinear.Matrix.Basic (bilinear)
-
-variable {source target : Nat} {labels : Fin source → Fin target} {edges : List
-  (OrientedEdge source)}
-  {word : Topology.Surface.Cut.BoundaryWord.CutBoundaryWord labels edges}
-
-/-- Signed crossings of the retained chord paths, extended to the actual integer-weighted chains. No new root or path
-preparation is performed. -/
-def intersection (bank : Topology.Surface.Sewing.ChordCycleBank word)
-    (first last : Data.Vector Int word.alphabet.count) : Int :=
-  FiniteSum.Fin.sumFin fun row => FiniteSum.Fin.sumFin fun column =>
-    first row * ChordCoordinate.crossing (bank.coordinates row) (bank.coordinates column) * last column
-
-/-- The signed crossing sum of the retained chord chains equals their exact integral pairing. -/
-theorem intersection_eq_pairing (bank : Topology.Surface.Sewing.ChordCycleBank word) (integral :
-  Topology.Surface.Cut.IntegralPairing.CutBoundaryWord
-  word)
-    (first last : Data.Vector Int word.alphabet.count) :
-    intersection bank first last
-      = Integral.pairing integral.paired first last := by
-  unfold intersection Integral.pairing
-    Matrix.Basic.bilinear
-  apply FiniteSum.Fin.sumFin_congr
-  intro row
-  apply FiniteSum.Fin.sumFin_congr
-  intro column
-  rw [ChordCycleBank.crossing_eq_paired bank integral]
-  simp only [Int.cast_id]
-  ring1
-
-/-- The retained chord-chain crossing sum equals the intersection of the supplied spanning-coordinate witnesses. -/
-theorem intersection_eq_spans (bank : Topology.Surface.Sewing.ChordCycleBank word) {integral :
-  Topology.Surface.Cut.IntegralPairing.CutBoundaryWord
-  word}
-    {firstRow lastRow : Data.Vector Int word.alphabet.count}
-    (first : IntegralPairing.SpanningCoordinates integral firstRow)
-    (last : IntegralPairing.SpanningCoordinates integral lastRow) :
-    intersection bank first.coefficients
-      last.coefficients = SpanningCoordinates.intersection first last :=
-  (SpanningCoordinates.intersection_eq_crossings first last bank).symm
-
-end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormIntersection.ChordCycleBank
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormIntersection.CutChordPrograms
 

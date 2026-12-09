@@ -130,8 +130,8 @@ example (first : CoherentRoot.CertifiedName firstTrack) (second : CoherentRoot.C
   (CoherentRoot.PairSeparation.ofCoprime first second coprime firstStart secondStart).rejects equivalent
 example {first : CoherentRoot.CertifiedName firstTrack} {second : CoherentRoot.CertifiedName secondTrack}
     {firstStart secondStart : Nat} (certificate : CoherentRoot.PairSeparation first second firstStart secondStart)
-    {firstLater secondLater : Nat} (leftOrder : certificate.leftIndex ≤ firstLater)
-    (rightOrder : certificate.rightIndex ≤ secondLater) :
+    {firstLater secondLater : Nat} (leftOrder : certificate.left.index ≤ firstLater)
+    (rightOrder : certificate.right.index ≤ secondLater) :
     certificate.separation.gap ^ 2 ≤ normSq
       (first.approximation.sample firstLater - second.approximation.sample secondLater) :=
   certificate.samples_lower leftOrder rightOrder

@@ -31,6 +31,7 @@ import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Transfer.DirectionFieldGr
 meta import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Transfer.DirectionFieldGradient
 import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Partition
 meta import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Partition
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Exact opposing face signs and a nonrational implicit graph crossing -/
 
@@ -335,7 +336,7 @@ open Subedge.Bound
 open Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar (Triangle)
 open Purelib.Geometry.Triangles
 open Purelib.Geometry.Triangles.ClippedTriangle (toCanonical)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Integration.Partition renaming Interval → ClockCell
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)

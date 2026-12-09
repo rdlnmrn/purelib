@@ -81,16 +81,7 @@ set_option genInjectivity false in
 /-- A paid comparison of the two original differential traces.
 
 Retain the bilinear error allocation, both prefix-contact requests and a stage sufficient for both original banks. -/
-structure PairedTraceRequest {start : Gaussian.Basic.Canonical}
-    {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval start)}
-    {leftEntry : Face.Entries.FaceModels.Entry firstModels start owner} {rightEntry :
-      Face.Entries.FaceModels.Entry lastModels start owner}
-    {leftDomain : Face.Periods.PeriodDomain firstModels leftEntry.sheet} {rightDomain
-      : Face.Periods.PeriodDomain lastModels rightEntry.sheet}
-    {count : Nat}
-    {points : Fin (count + 1) → Gaussian.Basic.Canonical}
-    {firstDifferential secondDifferential : Differentials.Basic.Differential genus} {firstSheet
-      secondSheet : Fin 2}
+structure PairedTraceRequest
     (firstBank : @TraceContactBanks.TraceContactBank genus curve branches higher bank
       frames firstFace lastFace firstModels lastModels
       start owner count leftEntry rightEntry leftDomain rightDomain points firstDifferential firstSheet)

@@ -11,9 +11,8 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Derivative.Separation.Squarefree
 import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Anchor
 public import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Band.Parameters
-public import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Linearization
+import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Linearization
 public import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Squarefree
-import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.Polynomial.Winding.Box.Affine
 public import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.Polynomial.Winding.Box.Rouche
@@ -54,10 +53,10 @@ namespace Purelib.Polynomial.Winding.Box.Newton.Band
 /-- The eliminant-safe Newton band has raw winding four. -/
 theorem quadrupledBoxWinding_eq_four_of_newtonBand
     {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient source : Box}
-    {squarefree : Dense.Gaussian.Squarefree.Basic.SquarefreeCertificate p}
+    {separation : Dense.Gaussian.Derivative.Separation.Basic.Certificate p ambient}
     (degreeAtLeastTwo : 2 ≤ p.natDegree)
-    (newton : Squarefree.NewtonCenterCertificate
-      p ambient source squarefree)
+    (newton : Certificate.SeparatedNewtonCenterCertificate
+      p ambient source separation)
     (sourceRefines : source.Refines ambient) {r : Fraction.Rational}
     (positive : 0 < r)
     (band : Box.Band.Basic.BandBox (Anchor.anchorNewtonCenter p source) r)
@@ -67,7 +66,7 @@ theorem quadrupledBoxWinding_eq_four_of_newtonBand
     (taylorSmall :
       2 * (Band.Parameters.extractionBandTaylorCoefficient *
         Dense.Gaussian.Bounds.Box.Taylor.denseTaylorRemainderBound p ambient * r ^ 2) ≤
-          Dense.Gaussian.Derivative.Separation.Squarefree.derivativeMargin squarefree ambient) :
+          separation.margin) :
     Basic.quadrupledBoxWinding p band.box = 4 := by
   have centerInside := band.center_strictly_inside positive
   have proper := band.proper positive

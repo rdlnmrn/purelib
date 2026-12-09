@@ -16,6 +16,7 @@ import Purelib.LinearAlgebra.Gaussian.Norm
 import Purelib.LinearAlgebra.Gaussian.Norm.Successive
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.Tactic.Ring
+import Purelib.Algebra.FiniteSum.Prefix.Blocks
 
 /-! # Arbitrary integer refinements of the same original safe axis -/
 
@@ -104,7 +105,8 @@ private theorem multiple_value_le_blocks (prepared : safe.ConnectionPreparation 
     rewrite [prepared.coarse_eq]
     exact Euler.trace_prefix_norm_le fineCoefficients initial ceiling
       safe.connectionCoefficientCeiling_nonnegative finerRefinement refinedPositive
-      (fun tick earlier => safe.connectionCoefficients_le fineCount fineCountPositive tick earlier) index before
+      (fun tick earlier => safe.connectionCoefficients_le fineCount fineCountPositive tick (Nat.le_of_lt earlier))
+        index before
   have initialError : Norm.vector (zipWith (fun first last => first - last) (samples 0) initial) = 0 := by
     have startValue : samples 0 = initial :=
       (congrArg fineTrace (Nat.zero_mul pieces)).trans (Euler.trace_zero _ _ _)
@@ -149,7 +151,8 @@ private theorem multiple_value_le_blocks (prepared : safe.ConnectionPreparation 
     have localBound := Euler.blockStep_defect_le (coefficients index) shifted (samples index)
       pieces fineWidth ceiling safe.connectionCoefficientDifferenceFactor bound
       safe.connectionCoefficientCeiling_nonnegative
-      (fun tick earlier => safe.connectionCoefficients_le fineCount fineCountPositive _ (globalBound tick earlier))
+      (fun tick earlier => safe.connectionCoefficients_le fineCount fineCountPositive _
+        (Nat.le_of_lt (globalBound tick earlier)))
       variationBound localPrefix
     change Norm.vector (Euler.defect (coefficients index) ((pieces : Rational) * fineWidth) (samples index)
         (Euler.trace shifted (fun _ => fineWidth) (samples index) pieces)) ≤ _ at localBound
@@ -165,7 +168,7 @@ private theorem multiple_value_le_blocks (prepared : safe.ConnectionPreparation 
   have stable := Euler.stability_blocks coefficients samples initial ceiling
     safe.connectionCoefficientCeiling_nonnegative refinement positive prepared.refinementFactor
     prepared.refinementFactor_nonnegative
-    (fun index before => safe.connectionCoefficients_le count countPositive index before) defects
+    (fun index before => safe.connectionCoefficients_le count countPositive index (Nat.le_of_lt before)) defects
   have fineCached : samples count = fine.value :=
     (congrArg fineTrace counts.symm).trans fine.trace_eq.symm
   have coarseCached : Euler.trace coefficients (fun _ => width) initial count = prepared.value := prepared.trace_eq.symm

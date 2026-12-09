@@ -100,8 +100,8 @@ theorem ValueZeroProgrammePreparation.gapValue_empty
   let readings := paid.2.2.val.2.val
   let joined := paid.closedJoins covered domains requested positive sourceMinimum requestMinimum geometry roots
   let gaps := paid.closedGaps covered domains requested positive sourceMinimum requestMinimum geometry roots
-  exact gaps.total_empty readings.1.2 readings.1.1.1 readings.2
-    (FaceBank.endpoints readings.1.2 readings.1.1.1 readings.2) joined.1 geometry roots joined.2
+  exact gaps.total_empty readings.crops readings.budgets readings.faceBank
+    (FaceBank.endpoints readings.crops readings.budgets readings.faceBank) joined.1 geometry roots joined.2
 
 end FaceBank
 end Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents.Trace.Physical.Spine.Sources.RegularCrops

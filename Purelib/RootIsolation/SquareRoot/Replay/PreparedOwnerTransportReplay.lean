@@ -225,6 +225,42 @@ theorem carriedState_owner_eq_reservedTransport {source target :
   rfl
 
 set_option genInjectivity false in
+/-- Displacement readback and five clearance inequalities for a checked ambient transport. -/
+structure CheckedClearanceLaws {source : Gaussian} {ambient : Box} (state : State source ambient)
+    (target : Gaussian) (displacement : Coordinate) : Prop where
+  /-- The retained displacement equals the squared Gaussian difference of the original parameters. -/
+  displacement_eq : displacement = Gaussian.Norm.Basic.normSq (source - target)
+  /-- The source-to-target displacement is smaller than the original boundary bound. -/
+  small : Gaussian.Norm.Basic.normSq (source - target) < state.clearance.bound
+  /-- The retained displacement is smaller than the original left ambient-line bound. -/
+  leftSmall : displacement < state.ambientLeftClearance.bound
+  /-- The retained displacement is smaller than the original right ambient-line bound. -/
+  rightSmall : displacement < state.ambientRightClearance.bound
+  /-- The retained displacement is smaller than the original bottom ambient-line bound. -/
+  bottomSmall : displacement < state.ambientBottomClearance.bound
+  /-- The retained displacement is smaller than the original top ambient-line bound. -/
+  topSmall : displacement < state.ambientTopClearance.bound
+
+set_option genInjectivity false in
+/-- Parameter nondegeneracy, reserve clearance and output-identity laws for a checked ambient transport. -/
+structure CheckedTransportLaws {source : Gaussian} {ambient : Box} (state : State source ambient)
+    (target : Gaussian) (reserve : Coordinate)
+    (small : Gaussian.Norm.Basic.normSq (source - target) < state.clearance.bound)
+    (carried : Coordinate) (value : Owner target) : Prop where
+  /-- The retained source parameter is nonzero. -/
+  sourceNonzero : source ≠ 0
+  /-- The retained target parameter is nonzero. -/
+  targetNonzero : target ≠ 0
+  /-- The source and target parameters are distinct. -/
+  different : source ≠ target
+  /-- The retained transported clearance equals the original transport computation. -/
+  carried_eq : carried = (SquareRootContinuation.transportedOwner state small).clearance.bound
+  /-- The requested reserve is strictly below the retained transported clearance. -/
+  reserveSmall : reserve < carried
+  /-- The reconstructed owner equals the original reserved transport from the same restored state. -/
+  value_eq : value = reservedTransport (ownerOfState sourceNonzero state) targetNonzero small reserve
+
+set_option genInjectivity false in
 /-- The exact successful ambient transport with all retained checks and owner identity.
 
 The certificate binds the displacement, five original bounds, transported reserve and output to the same original state
@@ -234,34 +270,82 @@ structure Checked {source : Gaussian} {ambient :
     (state : State source ambient) (target :
       Gaussian) (reserve :
       Coordinate) where
-  /-- The retained source parameter is nonzero. -/ sourceNonzero : source ≠ 0
-  /-- The retained target parameter is nonzero. -/ targetNonzero : target ≠ 0
-  /-- The source and target parameters are distinct. -/ different : source ≠ target
-  /-- The actual squared source-to-target displacement used by the comparisons. -/ displacement :
-    Coordinate
-  /-- The retained displacement equals the squared Gaussian difference of the original parameters. -/ displacement_eq :
-    displacement = Gaussian.Norm.Basic.normSq (source - target)
-  /-- The source-to-target displacement is smaller than the original boundary bound. -/ small :
-    Gaussian.Norm.Basic.normSq (source - target) < state.clearance.bound
-  /-- The retained displacement is smaller than the original left ambient-line bound. -/ leftSmall : displacement <
-    state.ambientLeftClearance.bound
-  /-- The retained displacement is smaller than the original right ambient-line bound. -/ rightSmall : displacement <
-    state.ambientRightClearance.bound
-  /-- The retained displacement is smaller than the original bottom ambient-line bound. -/ bottomSmall : displacement <
-    state.ambientBottomClearance.bound
-  /-- The retained displacement is smaller than the original top ambient-line bound. -/ topSmall : displacement <
-    state.ambientTopClearance.bound
-  /-- The retained clearance of the original transported state. -/ carried :
-    Coordinate
-  /-- The retained transported clearance equals the original transport computation. -/ carried_eq : carried =
-    (SquareRootContinuation.transportedOwner state small).clearance.bound
-  /-- The requested reserve is strictly below the retained transported clearance. -/ reserveSmall : reserve < carried
-  /-- The actual reconstructed owner at the original target parameter. -/ value :
-    Owner target
-  /-- The reconstructed owner equals the original reserved transport from the same restored state. -/ value_eq : value =
-    reservedTransport (ownerOfState sourceNonzero state) targetNonzero small reserve
+  /-- The actual squared source-to-target displacement used by the comparisons. -/
+  displacement : Coordinate
+  /-- The retained clearance of the original transported state. -/
+  carried : Coordinate
+  /-- The actual reconstructed owner at the original target parameter. -/
+  value : Owner target
+  /-- Displacement readback and five clearance inequalities. -/
+  clearanceLaws : CheckedClearanceLaws state target displacement
+  /-- Parameter nondegeneracy, reserve clearance and output-identity laws. -/
+  transportLaws : CheckedTransportLaws state target reserve clearanceLaws.small carried value
 
 constructive_injectivity Checked
+
+namespace Checked
+
+variable {source : Gaussian} {ambient : Box} {state : State source ambient} {target : Gaussian}
+  {reserve : Coordinate}
+
+/-- The retained source parameter is nonzero. -/
+theorem sourceNonzero (result : Checked state target reserve) : source ≠ 0 :=
+  result.transportLaws.sourceNonzero
+
+/-- The retained target parameter is nonzero. -/
+theorem targetNonzero (result : Checked state target reserve) : target ≠ 0 :=
+  result.transportLaws.targetNonzero
+
+/-- The source and target parameters are distinct. -/
+theorem different (result : Checked state target reserve) : source ≠ target :=
+  result.transportLaws.different
+
+/-- The retained displacement equals the squared Gaussian difference of the original parameters. -/
+theorem displacement_eq (result : Checked state target reserve) :
+    result.displacement = Gaussian.Norm.Basic.normSq (source - target) :=
+  result.clearanceLaws.displacement_eq
+
+/-- The source-to-target displacement is smaller than the original boundary bound. -/
+theorem small (result : Checked state target reserve) :
+    Gaussian.Norm.Basic.normSq (source - target) < state.clearance.bound :=
+  result.clearanceLaws.small
+
+/-- The retained displacement is smaller than the original left ambient-line bound. -/
+theorem leftSmall (result : Checked state target reserve) :
+    result.displacement < state.ambientLeftClearance.bound :=
+  result.clearanceLaws.leftSmall
+
+/-- The retained displacement is smaller than the original right ambient-line bound. -/
+theorem rightSmall (result : Checked state target reserve) :
+    result.displacement < state.ambientRightClearance.bound :=
+  result.clearanceLaws.rightSmall
+
+/-- The retained displacement is smaller than the original bottom ambient-line bound. -/
+theorem bottomSmall (result : Checked state target reserve) :
+    result.displacement < state.ambientBottomClearance.bound :=
+  result.clearanceLaws.bottomSmall
+
+/-- The retained displacement is smaller than the original top ambient-line bound. -/
+theorem topSmall (result : Checked state target reserve) :
+    result.displacement < state.ambientTopClearance.bound :=
+  result.clearanceLaws.topSmall
+
+/-- The retained transported clearance equals the original transport computation. -/
+theorem carried_eq (result : Checked state target reserve) :
+    result.carried = (SquareRootContinuation.transportedOwner state result.small).clearance.bound :=
+  result.transportLaws.carried_eq
+
+/-- The requested reserve is strictly below the retained transported clearance. -/
+theorem reserveSmall (result : Checked state target reserve) : reserve < result.carried :=
+  result.transportLaws.reserveSmall
+
+/-- The reconstructed owner equals the original reserved transport from the same restored state. -/
+theorem value_eq (result : Checked state target reserve) :
+    result.value = reservedTransport (ownerOfState result.sourceNonzero state) result.targetNonzero
+      result.small reserve :=
+  result.transportLaws.value_eq
+
+end Checked
 
 /-- Check the actual fast-branch comparisons before constructing its result.
 Failure certifies just this reconstruction attempt.  In particular, a
@@ -293,16 +377,26 @@ def check {source : Gaussian} {ambient :
                       (carriedState state sourceZero small leftSmall
                         rightSmall bottomSmall topSmall)
                     .ok
-                      { sourceNonzero := sourceZero, targetNonzero := targetZero,
-                        different := same, displacement := displacement, displacement_eq := rfl,
-                        leftSmall := leftSmall, rightSmall := rightSmall,
-                        bottomSmall := bottomSmall, topSmall := topSmall,
-                        carried := carried, carried_eq := rfl, reserveSmall := reserveSmall,
-                        small := small, value := value,
-                        value_eq :=
-                          carriedState_owner_eq_reservedTransport state
-                          sourceZero targetZero
-                          same small leftSmall rightSmall bottomSmall topSmall reserve reserveSmall }
+                      { displacement := displacement
+                        carried := carried
+                        value := value
+                        clearanceLaws :=
+                          { displacement_eq := rfl
+                            small := small
+                            leftSmall := leftSmall
+                            rightSmall := rightSmall
+                            bottomSmall := bottomSmall
+                            topSmall := topSmall }
+                        transportLaws :=
+                          { sourceNonzero := sourceZero
+                            targetNonzero := targetZero
+                            different := same
+                            carried_eq := rfl
+                            reserveSmall := reserveSmall
+                            value_eq :=
+                              carriedState_owner_eq_reservedTransport state
+                                sourceZero targetZero
+                                same small leftSmall rightSmall bottomSmall topSmall reserve reserveSmall } }
                   else .error (.reserve displacement rfl small carried rfl reserveSmall)
                 else .error (.clearance .top displacement rfl topSmall)
               else .error (.clearance .bottom displacement rfl bottomSmall)

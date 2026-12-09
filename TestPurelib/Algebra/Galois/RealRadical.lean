@@ -16,7 +16,7 @@ open Purelib.Algebra.Galois
 open Purelib.Data.Rat.Fraction (Rational)
 
 private theorem test_no_primitive_cube_root {α : Rational} (hα : α ≠ 0) (x : Rational) :
-    x ^ 2 + α * x + α ^ 2 ≠ 0 :=
+    rationalOrderedField.Pos (x ^ 2 + α * x + α ^ 2) :=
   rationalOrderedField.no_primitive_cube_root hα x
 
 private theorem test_odd_pow_injective {x y : Rational} (h : x ^ 3 = y ^ 3) : x = y :=

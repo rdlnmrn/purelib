@@ -131,6 +131,13 @@ structure View (Producer : Type v) (operations : ModelOperations Model)
 
 constructive_injectivity View
 
+/-- A retained producer's original stage sample equals the sample operation on its same model reading. -/
+theorem View.sample_eq {Producer : Type v} {modelAt : Producer → Nat → Model}
+    (view : View Producer operations modelAt) (index : Nat) :
+    (view.program.stage index).sample = operations.sample (modelAt view.producer index) := by
+  exact (CachedModel.sample_eq (view.program.stage index)).trans
+    (congrArg operations.sample (View.model_eq view index))
+
 @[expose] public section
 
 set_option genInjectivity false in
@@ -226,30 +233,85 @@ end
 open Purelib.Approximation.Rational in
 open Purelib.Data.Gaussian in
 set_option genInjectivity false in
+/-- Index, cache-readback, radius, accuracy and center-bound laws for a prepared program stage. -/
+structure PreparedLaws (program : Program operations) (request : Request)
+    (index : Nat) (cache : CachedModel operations) (radiusSq : Coordinate) : Prop where
+  /-- The retained index equals this exact program's selected request index. -/
+  index_eq : index = program.selectedIndex request
+  /-- The selected index is at least the original requested current stage. -/
+  index_ge : request.current ≤ index
+  /-- The retained cache equals the exact original program stage at the selected index. -/
+  cache_eq : cache = program.stage index
+  /-- The retained radius equals quarter-radius decay at the original error scale and selected index. -/
+  radiusSq_eq : radiusSq = quarterRadius program.errorScale index
+  /-- The retained squared-radius allowance is nonnegative. -/
+  radiusSq_nonnegative : 0 ≤ radiusSq
+  /-- The retained squared-radius allowance is below the original target. -/
+  radiusSq_accurate : radiusSq < request.target
+  /-- The retained model allowance is below the original target. -/
+  allowance_accurate : cache.allowance < request.target
+  /-- The retained cached sample obeys the original program's center bound. -/
+  center_bounded : Data.Gaussian.Norm.Basic.normSq cache.sample ≤ program.centerBound
+
+set_option genInjectivity false in
 /-- The exact selected stage cache with its retained index, radius, accuracy and center-bound certificates.
 
 The cache remains equal to the original program stage, and both radius and model allowance are below the original
 requested target. -/
 structure Prepared (program : Program operations) (request : Request) where
-  /-- The retained stage index selected for this request. -/ index : Nat
-  /-- The retained index equals this exact program's selected request index. -/ index_eq : index = program.selectedIndex
-    request
-  /-- The selected index is at least the original requested current stage. -/ index_ge : request.current ≤ index
-  /-- The retained original model cache at the selected stage. -/ cache : CachedModel operations
-  /-- The retained cache equals the exact original program stage at the selected index. -/ cache_eq : cache =
-    program.stage index
-  /-- The retained squared-radius allowance at the selected stage. -/ radiusSq : Coordinate
-  /-- The retained radius equals quarter-radius decay at the original error scale and selected index. -/ radiusSq_eq :
-    radiusSq = quarterRadius program.errorScale index
-  /-- The retained squared-radius allowance is nonnegative. -/ radiusSq_nonnegative : 0 ≤ radiusSq
-  /-- The retained squared-radius allowance is below the original target. -/ radiusSq_accurate : radiusSq <
-    request.target
-  /-- The retained model allowance is below the original target. -/ allowance_accurate : cache.allowance <
-    request.target
-  /-- The retained cached sample obeys the original program's center bound. -/ center_bounded :
-    Data.Gaussian.Norm.Basic.normSq cache.sample ≤ program.centerBound
+  /-- The retained stage index selected for this request. -/
+  index : Nat
+  /-- The retained original model cache at the selected stage. -/
+  cache : CachedModel operations
+  /-- The retained squared-radius allowance at the selected stage. -/
+  radiusSq : Coordinate
+  /-- Index, cache-readback, radius, accuracy and center-bound laws for this prepared stage. -/
+  laws : PreparedLaws program request index cache radiusSq
 
 constructive_injectivity Prepared
+
+namespace Prepared
+
+variable {program : Program operations} {request : Request}
+
+/-- The retained index equals this exact program's selected request index. -/
+theorem index_eq (prepared : Prepared program request) :
+    prepared.index = program.selectedIndex request :=
+  prepared.laws.index_eq
+
+/-- The selected index is at least the original requested current stage. -/
+theorem index_ge (prepared : Prepared program request) : request.current ≤ prepared.index :=
+  prepared.laws.index_ge
+
+/-- The retained cache equals the exact original program stage at the selected index. -/
+theorem cache_eq (prepared : Prepared program request) :
+    prepared.cache = program.stage prepared.index :=
+  prepared.laws.cache_eq
+
+/-- The retained radius equals quarter-radius decay at the original error scale and selected index. -/
+theorem radiusSq_eq (prepared : Prepared program request) :
+    prepared.radiusSq = quarterRadius program.errorScale prepared.index :=
+  prepared.laws.radiusSq_eq
+
+/-- The retained squared-radius allowance is nonnegative. -/
+theorem radiusSq_nonnegative (prepared : Prepared program request) : 0 ≤ prepared.radiusSq :=
+  prepared.laws.radiusSq_nonnegative
+
+/-- The retained squared-radius allowance is below the original target. -/
+theorem radiusSq_accurate (prepared : Prepared program request) : prepared.radiusSq < request.target :=
+  prepared.laws.radiusSq_accurate
+
+/-- The retained model allowance is below the original target. -/
+theorem allowance_accurate (prepared : Prepared program request) :
+    prepared.cache.allowance < request.target :=
+  prepared.laws.allowance_accurate
+
+/-- The retained cached sample obeys the original program's center bound. -/
+theorem center_bounded (prepared : Prepared program request) :
+    Data.Gaussian.Norm.Basic.normSq prepared.cache.sample ≤ program.centerBound :=
+  prepared.laws.center_bounded
+
+end Prepared
 
 open Purelib.Approximation.Rational in
 /-- Select a sufficient stage, retain that exact stage cache once and certify its radius and allowance against the
@@ -265,16 +327,18 @@ radius and allowance certificates both pay the supplied positive target. -/
     Geometric.Search.firstQuarterBelow_accurate program.errorScale program.errorScale_nonneg
       request.current request.target request.positive
   { index := index
-    index_eq := rfl
-    index_ge := Geometric.Search.firstQuarterBelow_ge program.errorScale request.current request.target
     cache := cache
-    cache_eq := rfl
     radiusSq := radius
-    radiusSq_eq := rfl
-    radiusSq_nonnegative := quarterRadius_nonneg program.errorScale_nonneg index
-    radiusSq_accurate := accurate
-    allowance_accurate := (program.modelAllowance_le index).trans_lt accurate
-    center_bounded := program.sample_bounded index }
+    laws := by
+      exact
+        { index_eq := rfl
+          index_ge := Geometric.Search.firstQuarterBelow_ge program.errorScale request.current request.target
+          cache_eq := rfl
+          radiusSq_eq := rfl
+          radiusSq_nonnegative := quarterRadius_nonneg program.errorScale_nonneg index
+          radiusSq_accurate := accurate
+          allowance_accurate := (program.modelAllowance_le index).trans_lt accurate
+          center_bounded := program.sample_bounded index } }
 
 /-- The approximation interface's requested refinement has model allowance below the original positive target. -/
 theorem requested_allowance (program : Program operations) (current : Nat)
@@ -300,21 +364,23 @@ search is executed by this constructor.
     (fine : quarterRadius program.errorScale index < target) :
     Prepared program ⟨index, target, positive⟩ where
   index := index
-  index_eq := (Geometric.Search.firstQuarterBelow_eq_current program.errorScale index target fine).symm
-  index_ge := Nat.le_refl _
   cache := cache
-  cache_eq := original
   radiusSq := quarterRadius program.errorScale index
-  radiusSq_eq := rfl
-  radiusSq_nonnegative := quarterRadius_nonneg program.errorScale_nonneg index
-  radiusSq_accurate := fine
-  allowance_accurate := by
-    have actual := program.modelAllowance_le index
-    rewrite [← original] at actual
-    exact actual.trans_lt fine
-  center_bounded := by
-    rewrite [original]
-    exact program.sample_bounded index
+  laws := by
+    exact
+      { index_eq := (Geometric.Search.firstQuarterBelow_eq_current program.errorScale index target fine).symm
+        index_ge := Nat.le_refl _
+        cache_eq := original
+        radiusSq_eq := rfl
+        radiusSq_nonnegative := quarterRadius_nonneg program.errorScale_nonneg index
+        radiusSq_accurate := fine
+        allowance_accurate := by
+          have actual := program.modelAllowance_le index
+          rewrite [← original] at actual
+          exact actual.trans_lt fine
+        center_bounded := by
+          rewrite [original]
+          exact program.sample_bounded index }
 
 /-- Adopt the actual selected cache while retaining the original request's starting stage and target.
 
@@ -331,19 +397,20 @@ def ofSelectedCache (program : Program operations) (request : Request) (index : 
       request.current request.target request.positive
   let paid := ofCache program index cache original request.target request.positive fine
   { index := paid.index
-    index_eq := selected
-    index_ge := by
-      change request.current ≤ index
-      rewrite [selected]
-      exact Geometric.Search.firstQuarterBelow_ge program.errorScale request.current request.target
     cache := paid.cache
-    cache_eq := paid.cache_eq
     radiusSq := paid.radiusSq
-    radiusSq_eq := paid.radiusSq_eq
-    radiusSq_nonnegative := paid.radiusSq_nonnegative
-    radiusSq_accurate := paid.radiusSq_accurate
-    allowance_accurate := paid.allowance_accurate
-    center_bounded := paid.center_bounded }
+    laws :=
+      { index_eq := selected
+        index_ge := by
+          change request.current ≤ index
+          rewrite [selected]
+          exact Geometric.Search.firstQuarterBelow_ge program.errorScale request.current request.target
+        cache_eq := paid.cache_eq
+        radiusSq_eq := paid.radiusSq_eq
+        radiusSq_nonnegative := paid.radiusSq_nonnegative
+        radiusSq_accurate := paid.radiusSq_accurate
+        allowance_accurate := paid.allowance_accurate
+        center_bounded := paid.center_bounded } }
 
 /-- Selected-cache adoption retains the same actual selected index and complete original model cache. -/
 theorem ofSelectedCache_original (program : Program operations) (request : Request) (index : Nat)

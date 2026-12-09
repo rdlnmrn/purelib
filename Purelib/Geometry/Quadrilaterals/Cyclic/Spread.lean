@@ -60,64 +60,67 @@ def normalizedCyclicSubtendedSpreads
     (thirdOnCircle : circle.Contains quadrilateral.third)
     (fourthOnCircle : circle.Contains quadrilateral.fourth) :
     Quadrilateral.CyclicSubtendedSpreads K where
-  r₁₂ := Quadrilateral.normalizedSubtendedSpread circleQuadrance
-    quadrilateral.first quadrilateral.second
-  r₂₃ := Quadrilateral.normalizedSubtendedSpread circleQuadrance
-    quadrilateral.second quadrilateral.third
-  r₃₄ := Quadrilateral.normalizedSubtendedSpread circleQuadrance
-    quadrilateral.third quadrilateral.fourth
-  r₁₄ := Quadrilateral.normalizedSubtendedSpread circleQuadrance
-    quadrilateral.first quadrilateral.fourth
-  r₁₃ := Quadrilateral.normalizedSubtendedSpread circleQuadrance
-    quadrilateral.first quadrilateral.third
-  r₂₄ := Quadrilateral.normalizedSubtendedSpread circleQuadrance
-    quadrilateral.second quadrilateral.fourth
-  firstDiagonalAtFourth :=
-    Quadrilateral.normalized_subtended_spreads_form_triple circle center
-      quadrilateral.first quadrilateral.second quadrilateral.third
-      quadrilateral.fourth circleQuadrance
-      quadrilateral.firstSecondDistinct quadrilateral.firstThirdDistinct
-      quadrilateral.secondThirdDistinct quadrilateral.firstFourthDistinct
-      quadrilateral.secondFourthDistinct quadrilateral.thirdFourthDistinct
-      twoNonzero quadranceNonzero presentation firstOnCircle secondOnCircle
-      thirdOnCircle fourthOnCircle
-  firstDiagonalAtSecond := by
-    have raw := Quadrilateral.normalized_subtended_spreads_form_triple circle center
-      quadrilateral.third quadrilateral.fourth quadrilateral.first
-      quadrilateral.second circleQuadrance
-      quadrilateral.thirdFourthDistinct
-      quadrilateral.firstThirdDistinct.symm
-      quadrilateral.firstFourthDistinct.symm
-      quadrilateral.secondThirdDistinct.symm
-      quadrilateral.secondFourthDistinct.symm
-      quadrilateral.firstSecondDistinct
-      twoNonzero quadranceNonzero presentation thirdOnCircle fourthOnCircle
-      firstOnCircle secondOnCircle
-    rw [Quadrilateral.normalizedSubtendedSpread_symm circleQuadrance quadrilateral.fourth
-      quadrilateral.first,
-      Quadrilateral.normalizedSubtendedSpread_symm circleQuadrance quadrilateral.third
-        quadrilateral.first] at raw
-    exact raw
-  secondDiagonalAtThird := by
-    have raw := Quadrilateral.normalized_subtended_spreads_form_triple circle center
-      quadrilateral.first quadrilateral.second quadrilateral.fourth
-      quadrilateral.third circleQuadrance
-      quadrilateral.firstSecondDistinct quadrilateral.firstFourthDistinct
-      quadrilateral.secondFourthDistinct quadrilateral.firstThirdDistinct
-      quadrilateral.secondThirdDistinct quadrilateral.thirdFourthDistinct.symm
-      twoNonzero quadranceNonzero presentation firstOnCircle secondOnCircle
-      fourthOnCircle thirdOnCircle
-    exact Purelib.Geometry.Trigonometry.Spread.Triple.spreadTriple_swap_last raw
-  secondDiagonalAtFirst :=
-    Quadrilateral.normalized_subtended_spreads_form_triple circle center
-      quadrilateral.second quadrilateral.third quadrilateral.fourth
-      quadrilateral.first circleQuadrance
-      quadrilateral.secondThirdDistinct quadrilateral.secondFourthDistinct
-      quadrilateral.thirdFourthDistinct quadrilateral.firstSecondDistinct.symm
-      quadrilateral.firstThirdDistinct.symm
-      quadrilateral.firstFourthDistinct.symm
-      twoNonzero quadranceNonzero presentation secondOnCircle thirdOnCircle
-      fourthOnCircle firstOnCircle
+  sides :=
+    { firstSide := Quadrilateral.normalizedSubtendedSpread circleQuadrance
+        quadrilateral.first quadrilateral.second
+      secondSide := Quadrilateral.normalizedSubtendedSpread circleQuadrance
+        quadrilateral.second quadrilateral.third
+      thirdSide := Quadrilateral.normalizedSubtendedSpread circleQuadrance
+        quadrilateral.third quadrilateral.fourth
+      fourthSide := Quadrilateral.normalizedSubtendedSpread circleQuadrance
+        quadrilateral.first quadrilateral.fourth }
+  diagonals :=
+    { firstDiagonal := Quadrilateral.normalizedSubtendedSpread circleQuadrance
+        quadrilateral.first quadrilateral.third
+      secondDiagonal := Quadrilateral.normalizedSubtendedSpread circleQuadrance
+        quadrilateral.second quadrilateral.fourth }
+  triples :=
+    { firstDiagonalAtFourth :=
+        Quadrilateral.normalized_subtended_spreads_form_triple circle center
+          quadrilateral.first quadrilateral.second quadrilateral.third
+          quadrilateral.fourth circleQuadrance
+          quadrilateral.firstSecondDistinct quadrilateral.firstThirdDistinct
+          quadrilateral.secondThirdDistinct quadrilateral.firstFourthDistinct
+          quadrilateral.secondFourthDistinct quadrilateral.thirdFourthDistinct
+          twoNonzero quadranceNonzero presentation firstOnCircle secondOnCircle
+          thirdOnCircle fourthOnCircle
+      firstDiagonalAtSecond := by
+        have raw := Quadrilateral.normalized_subtended_spreads_form_triple circle center
+          quadrilateral.third quadrilateral.fourth quadrilateral.first
+          quadrilateral.second circleQuadrance
+          quadrilateral.thirdFourthDistinct
+          quadrilateral.firstThirdDistinct.symm
+          quadrilateral.firstFourthDistinct.symm
+          quadrilateral.secondThirdDistinct.symm
+          quadrilateral.secondFourthDistinct.symm
+          quadrilateral.firstSecondDistinct
+          twoNonzero quadranceNonzero presentation thirdOnCircle fourthOnCircle
+          firstOnCircle secondOnCircle
+        rw [Quadrilateral.normalizedSubtendedSpread_symm circleQuadrance quadrilateral.fourth
+          quadrilateral.first,
+          Quadrilateral.normalizedSubtendedSpread_symm circleQuadrance quadrilateral.third
+            quadrilateral.first] at raw
+        exact raw
+      secondDiagonalAtThird := by
+        have raw := Quadrilateral.normalized_subtended_spreads_form_triple circle center
+          quadrilateral.first quadrilateral.second quadrilateral.fourth
+          quadrilateral.third circleQuadrance
+          quadrilateral.firstSecondDistinct quadrilateral.firstFourthDistinct
+          quadrilateral.secondFourthDistinct quadrilateral.firstThirdDistinct
+          quadrilateral.secondThirdDistinct quadrilateral.thirdFourthDistinct.symm
+          twoNonzero quadranceNonzero presentation firstOnCircle secondOnCircle
+          fourthOnCircle thirdOnCircle
+        exact Purelib.Geometry.Trigonometry.Spread.Triple.spreadTriple_swap_last raw
+      secondDiagonalAtFirst :=
+        Quadrilateral.normalized_subtended_spreads_form_triple circle center
+          quadrilateral.second quadrilateral.third quadrilateral.fourth
+          quadrilateral.first circleQuadrance
+          quadrilateral.secondThirdDistinct quadrilateral.secondFourthDistinct
+          quadrilateral.thirdFourthDistinct quadrilateral.firstSecondDistinct.symm
+          quadrilateral.firstThirdDistinct.symm
+          quadrilateral.firstFourthDistinct.symm
+          twoNonzero quadranceNonzero presentation secondOnCircle thirdOnCircle
+          fourthOnCircle firstOnCircle }
 end
 
 end Purelib.Geometry.Quadrilaterals.Basic.Quadrilateral

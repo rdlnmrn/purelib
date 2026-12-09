@@ -4,6 +4,7 @@ public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Paren
 public import Purelib.Riemann.Paths.PreparedSubdivisionTrace.Trace.Crop
 import Purelib.Data.Rat.Fraction
 import Purelib.Riemann.Integration.PreparedConstantModels.Query
+import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.RootPath
 
 open Purelib.Data.Rat (AccuracyRequest)
 /-! # Actual query crops on one retained paid segment's original parent occurrence

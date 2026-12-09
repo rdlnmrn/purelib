@@ -1,5 +1,5 @@
 module
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 import Purelib.Algebra.Ring.IntCast
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Gaussian.Basic

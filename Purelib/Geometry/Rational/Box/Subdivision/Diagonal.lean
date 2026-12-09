@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Geometry.Rational.Box.Subdivision.Triangulation
-public import Purelib.Topology.Surface.Triangulation.EdgeSplit.Interior.Gluing
-public import Purelib.Topology.Surface.Triangulation.EdgeSplit.Gluing
+import Purelib.Topology.Surface.Triangulation.EdgeSplit.Interior.Gluing
+import Purelib.Topology.Surface.Triangulation.EdgeSplit.Gluing
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Rational.Box.Segment
 import Purelib.Data.List.Membership

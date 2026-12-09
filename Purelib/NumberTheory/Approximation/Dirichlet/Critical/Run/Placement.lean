@@ -40,6 +40,63 @@ open Purelib.NumberTheory.Approximation.Dirichlet.Critical
     ((normalAtIndex threshold count offset).homographicScaleDenominatorBound requestedScale)
 
 set_option genInjectivity false in
+/-- Cached offset correction budgets, denominator payments and their nonnegative maximum for one critical run.
+
+Each bounded offset retains its exact budget and denominator payment together with their length and readback laws.
+-/
+structure PlacementPayments (center : GaussianInt.Fraction.Reduced)
+    (threshold : Fraction.Rational) (requestedScale count : Nat) where
+  /-- The original bounded offset correction budgets. -/
+  offsetBudgets : List Fraction.Rational
+  /-- The budget cache contains exactly the original number of offsets. -/
+  budgetsLength : offsetBudgets.length = count
+  /-- Each cached budget reads as the original offset correction budget. -/
+  budgetSpec : ∀ offset : Fin count,
+    offsetValue offsetBudgets budgetsLength offset = homographicOffsetBudget threshold count offset
+  /-- The denominator payments computed from those exact cached budgets. -/
+  denominatorPayments : List Fraction.Rational
+  /-- The payment cache contains exactly the original number of offsets. -/
+  paymentsLength : denominatorPayments.length = count
+  /-- Each payment uses its original offset and cached budget. -/
+  paymentSpec : ∀ offset : Fin count,
+    offsetValue denominatorPayments paymentsLength offset =
+      offsetDenominatorPayment threshold requestedScale count center.denominator
+        (offsetValue offsetBudgets budgetsLength offset) offset
+  /-- The retained common denominator floor. -/
+  denominatorFloor : Fraction.Rational
+  /-- The floor is the computed nonnegative maximum of the actual payment cache. -/
+  floorSpec : denominatorFloor = List.Maximum.nonnegativeMaximum denominatorPayments
+
+set_option genInjectivity false in
+/-- Retained integral placement matrix together with its determinant, pole, perturbation and scale certificates.
+
+The matrix is constructed from the retained denominator floor, centre, shared source and spatial request.
+-/
+structure PlacementMatrix (center : GaussianInt.Fraction.Reduced)
+    (threshold : Fraction.Rational) (requestedScale count : Nat)
+    (distanceSq denominatorFloor : Fraction.Rational) where
+  /-- The one retained integral placement matrix. -/
+  matrix : Matrix GaussianInt
+  /-- The matrix uses the actual floor, centre, source tail and spatial request. -/
+  matrixSpec : matrix = center.placementHomography (sourceAtCount threshold count).value
+    distanceSq denominatorFloor
+  /-- The original Bézout completion certifies determinant one. -/
+  unitDeterminant : matrix.determinant = 1
+  /-- The retained matrix excludes the pole at the original shared source. -/
+  poleExcluded : Homography.Basic.denominator (Matrix.map GaussianInt.toGaussian matrix)
+    (sourceAtCount threshold count).value ≠ 0
+  /-- Every original offset correction budget is paid by the retained matrix. -/
+  small : ∀ offset : Fin count,
+    Gaussian.Norm.Basic.normSq
+      ((normalAtIndex threshold count offset).homographicPerturbation matrix) <
+        homographicOffsetBudget threshold count offset
+  /-- The same denominator pays the requested scale for every original offset. -/
+  scalePaid : ∀ offset : Fin count,
+    (normalAtIndex threshold count offset).homographicScaleDenominatorBound requestedScale <
+      Gaussian.Norm.Basic.normSq (Homography.Basic.denominator (Matrix.map GaussianInt.toGaussian matrix)
+        (sourceAtCount threshold count).value)
+
+set_option genInjectivity false in
 /-- Retain one placed run with the exact numerical budgets, payments and integral matrix used to construct it.
 
 The retained centre and positive distance request determine the spatial
@@ -50,43 +107,18 @@ window pairs, with paid correction and scale certificates.
 structure HomographicPlacement (center : GaussianInt.Fraction.Reduced)
     (threshold : Fraction.Rational) (certificate : Sharpness.IsSharperWindowThreshold threshold)
     (requestedScale count : Nat) (distanceSq : Fraction.Rational) where
-  /-- The original bounded offset correction budgets. -/ offsetBudgets : List Fraction.Rational
-  /-- The budget cache contains exactly the original number of offsets. -/ budgetsLength : offsetBudgets.length = count
-  /-- Each cached budget reads as the original offset correction budget. -/ budgetSpec : ∀ offset : Fin count,
-    offsetValue offsetBudgets budgetsLength offset = homographicOffsetBudget threshold count offset
-  /-- The denominator payments computed from those exact cached budgets. -/ denominatorPayments : List Fraction.Rational
-  /-- The payment cache contains exactly the original number of offsets. -/ paymentsLength :
-    denominatorPayments.length = count
-  /-- Each payment uses its original offset and cached budget. -/ paymentSpec : ∀ offset : Fin count,
-    offsetValue denominatorPayments paymentsLength offset =
-      offsetDenominatorPayment threshold requestedScale count center.denominator
-        (offsetValue offsetBudgets budgetsLength offset) offset
-  /-- The retained common denominator floor. -/ denominatorFloor : Fraction.Rational
-  /-- The floor is the computed nonnegative maximum of the actual payment cache. -/ floorSpec :
-    denominatorFloor = List.Maximum.nonnegativeMaximum denominatorPayments
-  /-- The one retained integral placement matrix. -/ matrix : Matrix GaussianInt
-  /-- The matrix uses the actual floor, centre, source tail and spatial request. -/ matrixSpec :
-    matrix = center.placementHomography (sourceAtCount threshold count).value
-      distanceSq denominatorFloor
-  /-- The original Bézout completion certifies determinant one. -/ unitDeterminant : matrix.determinant = 1
-  /-- The retained matrix excludes the pole at the original shared source. -/ poleExcluded :
-    Homography.Basic.denominator (Matrix.map GaussianInt.toGaussian matrix)
-      (sourceAtCount threshold count).value ≠ 0
-  /-- Every original offset correction budget is paid by the retained matrix. -/ small : ∀ offset : Fin count,
-    Gaussian.Norm.Basic.normSq
-      ((normalAtIndex threshold count offset).homographicPerturbation matrix) <
-        homographicOffsetBudget threshold count offset
-  /-- The same denominator pays the requested scale for every original offset. -/ scalePaid : ∀ offset : Fin count,
-    (normalAtIndex threshold count offset).homographicScaleDenominatorBound requestedScale <
-      Gaussian.Norm.Basic.normSq (Homography.Basic.denominator (Matrix.map GaussianInt.toGaussian matrix)
-        (sourceAtCount threshold count).value)
-  /-- The complete cached run with its one source and strictly ordered windows. -/ run :
-    SameSourceBadWindowRun threshold requestedScale count
-  /-- The run uses this matrix and these exact correction and scale certificates. -/ runSpec :
-    run = homographicBadWindowRun certificate
-      requestedScale count matrix unitDeterminant poleExcluded small scalePaid
-  /-- The retained run source is strictly within the requested distance from its retained centre. -/ sourceNear :
-    Gaussian.Norm.Basic.normSq (run.source.value - center.value) < distanceSq
+  /-- The cached offset budgets, denominator payments and common denominator floor. -/
+  payments : PlacementPayments center threshold requestedScale count
+  /-- The retained integral placement matrix and its perturbation and scale certificates. -/
+  placementMatrix : PlacementMatrix center threshold requestedScale count distanceSq payments.denominatorFloor
+  /-- The complete cached run with its one source and strictly ordered windows. -/
+  run : SameSourceBadWindowRun threshold requestedScale count
+  /-- The run uses this matrix and these exact correction and scale certificates. -/
+  runSpec : run = homographicBadWindowRun certificate
+    requestedScale count placementMatrix.matrix placementMatrix.unitDeterminant placementMatrix.poleExcluded
+    placementMatrix.small placementMatrix.scalePaid
+  /-- The retained run source is strictly within the requested distance from its retained centre. -/
+  sourceNear : Gaussian.Norm.Basic.normSq (run.source.value - center.value) < distanceSq
 
 /-- Place a requested finite critical run inside a positive rational distance budget around a retained reduced centre.
 
@@ -157,20 +189,22 @@ the retained window run. All certificates refer to these computed caches.
     exact center.placementHomography_distance_lt
       (sourceAtCount threshold count).value positive floorNonnegative
   exact
-    { offsetBudgets := budgets
-      budgetsLength := budgetsLength
-      budgetSpec := readBudget
-      denominatorPayments := payments
-      paymentsLength := paymentsLength
-      paymentSpec := readPayment
-      denominatorFloor := floor
-      floorSpec := rfl
-      matrix := matrix
-      matrixSpec := rfl
-      unitDeterminant := unitDeterminant
-      poleExcluded := poleExcluded
-      small := small
-      scalePaid := scalePaid
+    { payments :=
+        { offsetBudgets := budgets
+          budgetsLength := budgetsLength
+          budgetSpec := readBudget
+          denominatorPayments := payments
+          paymentsLength := paymentsLength
+          paymentSpec := readPayment
+          denominatorFloor := floor
+          floorSpec := rfl }
+      placementMatrix :=
+        { matrix := matrix
+          matrixSpec := rfl
+          unitDeterminant := unitDeterminant
+          poleExcluded := poleExcluded
+          small := small
+          scalePaid := scalePaid }
       run := run
       runSpec := rfl
       sourceNear := sourceNear }
@@ -180,6 +214,103 @@ namespace HomographicPlacement
 variable {center : GaussianInt.Fraction.Reduced} {threshold : Fraction.Rational}
   {certificate : Sharpness.IsSharperWindowThreshold threshold} {requestedScale count : Nat}
   {distanceSq : Fraction.Rational}
+
+/-- The original bounded offset correction budgets. -/
+abbrev offsetBudgets
+    (placement : HomographicPlacement center threshold certificate requestedScale count distanceSq) :
+    List Fraction.Rational :=
+  placement.payments.offsetBudgets
+
+/-- The budget cache contains exactly the original number of offsets. -/
+theorem budgetsLength
+    (placement : HomographicPlacement center threshold certificate requestedScale count distanceSq) :
+    placement.offsetBudgets.length = count :=
+  placement.payments.budgetsLength
+
+/-- Each cached budget reads as the original offset correction budget. -/
+theorem budgetSpec
+    (placement : HomographicPlacement center threshold certificate requestedScale count distanceSq) :
+    ∀ offset : Fin count,
+      offsetValue placement.offsetBudgets placement.budgetsLength offset =
+        homographicOffsetBudget threshold count offset :=
+  placement.payments.budgetSpec
+
+/-- The denominator payments computed from those exact cached budgets. -/
+abbrev denominatorPayments
+    (placement : HomographicPlacement center threshold certificate requestedScale count distanceSq) :
+    List Fraction.Rational :=
+  placement.payments.denominatorPayments
+
+/-- The payment cache contains exactly the original number of offsets. -/
+theorem paymentsLength
+    (placement : HomographicPlacement center threshold certificate requestedScale count distanceSq) :
+    placement.denominatorPayments.length = count :=
+  placement.payments.paymentsLength
+
+/-- Each payment uses its original offset and cached budget. -/
+theorem paymentSpec
+    (placement : HomographicPlacement center threshold certificate requestedScale count distanceSq) :
+    ∀ offset : Fin count,
+      offsetValue placement.denominatorPayments placement.paymentsLength offset =
+        offsetDenominatorPayment threshold requestedScale count center.denominator
+          (offsetValue placement.offsetBudgets placement.budgetsLength offset) offset :=
+  placement.payments.paymentSpec
+
+/-- The retained common denominator floor. -/
+abbrev denominatorFloor
+    (placement : HomographicPlacement center threshold certificate requestedScale count distanceSq) :
+    Fraction.Rational :=
+  placement.payments.denominatorFloor
+
+/-- The floor is the computed nonnegative maximum of the actual payment cache. -/
+theorem floorSpec
+    (placement : HomographicPlacement center threshold certificate requestedScale count distanceSq) :
+    placement.denominatorFloor = List.Maximum.nonnegativeMaximum placement.denominatorPayments :=
+  placement.payments.floorSpec
+
+/-- The one retained integral placement matrix. -/
+abbrev matrix
+    (placement : HomographicPlacement center threshold certificate requestedScale count distanceSq) :
+    Matrix GaussianInt :=
+  placement.placementMatrix.matrix
+
+/-- The matrix uses the actual floor, centre, source tail and spatial request. -/
+theorem matrixSpec
+    (placement : HomographicPlacement center threshold certificate requestedScale count distanceSq) :
+    placement.matrix = center.placementHomography (sourceAtCount threshold count).value
+      distanceSq placement.denominatorFloor :=
+  placement.placementMatrix.matrixSpec
+
+/-- The original Bézout completion certifies determinant one. -/
+theorem unitDeterminant
+    (placement : HomographicPlacement center threshold certificate requestedScale count distanceSq) :
+    placement.matrix.determinant = 1 :=
+  placement.placementMatrix.unitDeterminant
+
+/-- The retained matrix excludes the pole at the original shared source. -/
+theorem poleExcluded
+    (placement : HomographicPlacement center threshold certificate requestedScale count distanceSq) :
+    Homography.Basic.denominator (Matrix.map GaussianInt.toGaussian placement.matrix)
+      (sourceAtCount threshold count).value ≠ 0 :=
+  placement.placementMatrix.poleExcluded
+
+/-- Every original offset correction budget is paid by the retained matrix. -/
+theorem small
+    (placement : HomographicPlacement center threshold certificate requestedScale count distanceSq) :
+    ∀ offset : Fin count,
+      Gaussian.Norm.Basic.normSq
+        ((normalAtIndex threshold count offset).homographicPerturbation placement.matrix) <
+          homographicOffsetBudget threshold count offset :=
+  placement.placementMatrix.small
+
+/-- The same denominator pays the requested scale for every original offset. -/
+theorem scalePaid
+    (placement : HomographicPlacement center threshold certificate requestedScale count distanceSq) :
+    ∀ offset : Fin count,
+      (normalAtIndex threshold count offset).homographicScaleDenominatorBound requestedScale <
+        Gaussian.Norm.Basic.normSq (Homography.Basic.denominator (Matrix.map GaussianInt.toGaussian placement.matrix)
+          (sourceAtCount threshold count).value) :=
+  placement.placementMatrix.scalePaid
 
 /-- Read the actual cached window at its original bounded offset. -/
 @[expose] def windowAt

@@ -33,7 +33,7 @@ import Purelib.RationalFunctions.Curve.Turning.Restriction
 public import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Canonical
 import Purelib.Integration.Partition.Affine.Normalization
 import Purelib.Integration.Program.Gaussian.Admission.Reparameterization
-public import Purelib.Integration.Program.Gaussian.Admission.Conjugate
+import Purelib.Integration.Program.Gaussian.Admission.Conjugate
 import Purelib.Geometry.Rational.Plane.Turn.Differential.Gaussian
 import Purelib.RationalFunctions.Ascending.Rational.Evaluation
 
@@ -170,7 +170,7 @@ theorem angularCoefficient_affine_chain (prepared : Turning.Prepared curve start
 /-- Equal actual endpoint parameters force the same original signed cell map to that parameter throughout its cell. -/
 theorem parameter_eq_of_endpoints (prepared : Turning.Prepared curve start stop)
     (cell : Oriented prepared.differential first last) (parameter : Rational)
-    (firstOriginal : first.1 = parameter) (lastOriginal : last.1 = parameter)
+    (firstOriginal : first.time = parameter) (lastOriginal : last.time = parameter)
     (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
     ((map cell).eval (Gaussian.Cast.Path.ofCoordinate time)).re = parameter := by
   cases cell with
@@ -191,7 +191,7 @@ from differentiation of a pointwise identity.
 -/
 theorem angularCoefficient_constant_chain (prepared : Turning.Prepared curve start stop)
     (cell : Oriented prepared.differential first last) (parameter : Rational)
-    (firstOriginal : first.1 = parameter) (lastOriginal : last.1 = parameter)
+    (firstOriginal : first.time = parameter) (lastOriginal : last.time = parameter)
     (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
     angularCoefficient prepared cell time =
       (⟨Turn.Differential.eta (prepared.position 1 parameter) (prepared.tangent 1 parameter), 0⟩ : Canonical) *
@@ -310,43 +310,51 @@ both samples; descending or equal inner endpoints need no inverse map.
 The original physical outer interval must have nonzero span.
 -/
 theorem angularSquaredExpression_interval_sample_le (prepared : Turning.Prepared curve start stop)
-    (partials : Data.Vector (DensePolynomial Rational) 2) (partialsOriginal : partials = prepared.edge.derivatives)
-    (raw source expression : RationalPolynomial) (rawOriginal : raw = prepared.turningExpression partials 1)
-    (cell : Oriented prepared.differential first last) (sourceOriginal : source = raw.pullback (map cell))
-    (expressionOriginal : expression = source.squareDenominator)
+    (partials : Data.Vector (DensePolynomial Rational) 2)
+    (raw source expression : RationalPolynomial)
+    (cell : Oriented prepared.differential first last)
     (lower upper numeratorBound reciprocal : Rational)
-    (bounds : RefinementProgram.RationalBounds expression lower upper numeratorBound)
-    (reciprocalOriginal : reciprocal = upper⁻¹) (scaledNumerator residual : CoefficientPolynomial)
-    (scaledOriginal : scaledNumerator = Basic.scale reciprocal expression.numerator)
-    (residualOriginal : residual = Purelib.Polynomial.Ascending.Rational.Reciprocal.residual
-      expression.denominator reciprocal)
-    (block : Nat) (blockOriginal : block = Contraction.block lower upper) (target : RefinementProgram)
-    (targetOriginal : target = RefinementProgram.ofRationalCaches expression lower upper numeratorBound reciprocal
-      bounds reciprocalOriginal scaledNumerator residual scaledOriginal residualOriginal block blockOriginal)
-    (common interval : RefinementProgram) (commonAdmitted : common.Admits (prepared.turningCoefficient 1))
+    (scaledNumerator residual : CoefficientPolynomial)
+    (block : Nat) (target common interval : RefinementProgram)
     (initial terminal : Rational)
     (intervalPrepared : Turning.Prepared curve
       (start + (stop - start) * initial) (start + (stop - start) * terminal))
-    (intervalAdmitted : interval.Admits (intervalPrepared.turningCoefficient 1))
-    (factor : Rational) (factorOriginal : factor = (stop - start)⁻¹) (spanNonzero : stop - start ≠ 0)
-    (parameter tangent : Rational → Rational)
-    (parameterOriginal : ∀ time, 0 ≤ time → time ≤ 1 → parameter time =
-      factor * (((map cell).eval (Gaussian.Cast.Path.ofCoordinate time)).re - start))
-    (tangentOriginal : ∀ time, 0 ≤ time → time ≤ 1 → tangent time =
-      factor * ((map cell).derivativeEval (Gaussian.Cast.Path.ofCoordinate time)).re)
-    (initial_eq : parameter 0 = initial) (terminal_eq : parameter 1 = terminal)
-    (inside : ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ parameter time ∧ parameter time ≤ 1)
-    (tangentBound displacementBound remainderBound : Rational)
-    (tangentNonnegative : 0 ≤ tangentBound) (remainderNonnegative : 0 ≤ remainderBound)
-    (tangent_le : ∀ time, 0 ≤ time → time ≤ 1 → tangent time ^ 2 ≤ tangentBound)
-    (displacement : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-      (parameter x - parameter y) ^ 2 ≤ displacementBound * (x - y) ^ 2)
-    (remainder : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-      (parameter x - parameter y - tangent y * (x - y)) ^ 2 ≤ remainderBound * (x - y) ^ 4)
-    (stage : Nat) :
+    (factor : Rational) (parameter tangent : Rational → Rational)
+    (tangentBound displacementBound remainderBound : Rational) (stage : Nat) :
+    partials = prepared.edge.derivatives →
+    raw = prepared.turningExpression partials 1 →
+    source = raw.pullback (map cell) →
+    expression = source.squareDenominator →
+    (bounds : RefinementProgram.RationalBounds expression lower upper numeratorBound) →
+    (reciprocalOriginal : reciprocal = upper⁻¹) →
+    (scaledOriginal : scaledNumerator = Basic.scale reciprocal expression.numerator) →
+    (residualOriginal : residual = Purelib.Polynomial.Ascending.Rational.Reciprocal.residual
+      expression.denominator reciprocal) →
+    (blockOriginal : block = Contraction.block lower upper) →
+    target = RefinementProgram.ofRationalCaches expression lower upper numeratorBound reciprocal
+      bounds reciprocalOriginal scaledNumerator residual scaledOriginal residualOriginal block blockOriginal →
+    common.Admits (prepared.turningCoefficient 1) →
+    interval.Admits (intervalPrepared.turningCoefficient 1) →
+    factor = (stop - start)⁻¹ → stop - start ≠ 0 →
+    (∀ time, 0 ≤ time → time ≤ 1 → parameter time =
+      factor * (((map cell).eval (Gaussian.Cast.Path.ofCoordinate time)).re - start)) →
+    (∀ time, 0 ≤ time → time ≤ 1 → tangent time =
+      factor * ((map cell).derivativeEval (Gaussian.Cast.Path.ofCoordinate time)).re) →
+    parameter 0 = initial → parameter 1 = terminal →
+    (∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ parameter time ∧ parameter time ≤ 1) →
+    0 ≤ tangentBound → 0 ≤ remainderBound →
+    (∀ time, 0 ≤ time → time ≤ 1 → tangent time ^ 2 ≤ tangentBound) →
+    (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+      (parameter x - parameter y) ^ 2 ≤ displacementBound * (x - y) ^ 2) →
+    (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+      (parameter x - parameter y - tangent y * (x - y)) ^ 2 ≤ remainderBound * (x - y) ^ 4) →
     Gaussian.Norm.Basic.normSq ((interval.model stage).integralSample - (target.model stage).integralSample) ≤
       quarterRadius (8 * ((tangentBound + (terminal - initial) ^ 2) * common.errorScale +
         interval.errorScale + target.errorScale)) stage := by
+  intro partialsOriginal rawOriginal sourceOriginal expressionOriginal bounds reciprocalOriginal
+    scaledOriginal residualOriginal blockOriginal targetOriginal commonAdmitted intervalAdmitted
+    factorOriginal spanNonzero parameterOriginal tangentOriginal initial_eq terminal_eq inside
+    tangentNonnegative remainderNonnegative tangent_le displacement remainder
   have targetAdmitted := angularSquaredExpression_admitted prepared partials partialsOriginal raw source expression
     rawOriginal cell sourceOriginal expressionOriginal lower upper numeratorBound reciprocal bounds reciprocalOriginal
     scaledNumerator residual scaledOriginal residualOriginal block blockOriginal target targetOriginal
@@ -415,8 +423,8 @@ theorem angular_primitive_sample_le (prepared : Turning.Prepared curve start sto
     (retainedOriginal : retained =
       DensePrimitive.ofPolynomial (Primitive.displacedPolynomial referenceCell) Primitive.unitBox) :
     Gaussian.Norm.Basic.normSq
-      (retained.value.eval (⟨factor * (last.1 - start), 0⟩ : Canonical) -
-        retained.value.eval (⟨factor * (first.1 - start), 0⟩ : Canonical) -
+      (retained.value.eval (⟨factor * (last.time - start), 0⟩ : Canonical) -
+        retained.value.eval (⟨factor * (first.time - start), 0⟩ : Canonical) -
           (⟨((primitive cell).program.model stage).integralSample.im, 0⟩ : Canonical)) ≤
       quarterRadius (8 * (tangentBound * reference.errorScale +
         2 * actual.program.errorScale + (primitive cell).program.errorScale)) stage := by
@@ -485,46 +493,54 @@ physical span remains nonzero. The supplied outputs and geometric views
 are consumed directly, without program, observer or primitive replay.
 -/
 def angularSquaredExpression_interval_outputs_ofObservations (prepared : Turning.Prepared curve start stop)
-    (partials : Data.Vector (DensePolynomial Rational) 2) (partialsOriginal : partials = prepared.edge.derivatives)
-    (raw source expression : RationalPolynomial) (rawOriginal : raw = prepared.turningExpression partials 1)
-    (cell : Oriented prepared.differential first last) (sourceOriginal : source = raw.pullback (map cell))
-    (expressionOriginal : expression = source.squareDenominator)
+    (partials : Data.Vector (DensePolynomial Rational) 2)
+    (raw source expression : RationalPolynomial)
+    (cell : Oriented prepared.differential first last)
     (lower upper numeratorBound reciprocal : Rational)
-    (bounds : RefinementProgram.RationalBounds expression lower upper numeratorBound)
-    (reciprocalOriginal : reciprocal = upper⁻¹) (scaledNumerator residual : CoefficientPolynomial)
-    (scaledOriginal : scaledNumerator = Basic.scale reciprocal expression.numerator)
-    (residualOriginal : residual = Purelib.Polynomial.Ascending.Rational.Reciprocal.residual
-      expression.denominator reciprocal)
-    (block : Nat) (blockOriginal : block = Contraction.block lower upper) (target : RefinementProgram)
-    (targetOriginal : target = RefinementProgram.ofRationalCaches expression lower upper numeratorBound reciprocal
-      bounds reciprocalOriginal scaledNumerator residual scaledOriginal residualOriginal block blockOriginal)
-    (common interval : RefinementProgram) (commonAdmitted : common.Admits (prepared.turningCoefficient 1))
+    (scaledNumerator residual : CoefficientPolynomial)
+    (block : Nat) (target common interval : RefinementProgram)
     (initial terminal : Rational)
     (intervalPrepared : Turning.Prepared curve
       (start + (stop - start) * initial) (start + (stop - start) * terminal))
-    (intervalAdmitted : interval.Admits (intervalPrepared.turningCoefficient 1))
-    (factor : Rational) (factorOriginal : factor = (stop - start)⁻¹) (spanNonzero : stop - start ≠ 0)
-    (parameter tangent : Rational → Rational)
-    (parameterOriginal : ∀ time, 0 ≤ time → time ≤ 1 → parameter time =
-      factor * (((map cell).eval (Gaussian.Cast.Path.ofCoordinate time)).re - start))
-    (tangentOriginal : ∀ time, 0 ≤ time → time ≤ 1 → tangent time =
-      factor * ((map cell).derivativeEval (Gaussian.Cast.Path.ofCoordinate time)).re)
-    (initial_eq : parameter 0 = initial) (terminal_eq : parameter 1 = terminal)
-    (inside : ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ parameter time ∧ parameter time ≤ 1)
+    (factor : Rational) (parameter tangent : Rational → Rational)
     (tangentBound displacementBound remainderBound : Rational)
-    (tangentNonnegative : 0 ≤ tangentBound) (remainderNonnegative : 0 ≤ remainderBound)
-    (tangent_le : ∀ time, 0 ≤ time → time ≤ 1 → tangent time ^ 2 ≤ tangentBound)
-    (displacement : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-      (parameter x - parameter y) ^ 2 ≤ displacementBound * (x - y) ^ 2)
-    (remainder : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-      (parameter x - parameter y - tangent y * (x - y)) ^ 2 ≤ remainderBound * (x - y) ^ 4)
     (intervalOutput targetOutput : CoherentNamed)
-    (intervalGeometric targetGeometric : GeometricApproximation)
-    (intervalOutputOriginal : intervalOutput = interval.output)
-    (targetOutputOriginal : targetOutput = target.output)
-    (intervalGeometricOriginal : intervalGeometric = interval.geometric)
-    (targetGeometricOriginal : targetGeometric = target.geometric) :
+    (intervalGeometric targetGeometric : GeometricApproximation) :
+    partials = prepared.edge.derivatives →
+    raw = prepared.turningExpression partials 1 →
+    source = raw.pullback (map cell) →
+    expression = source.squareDenominator →
+    (bounds : RefinementProgram.RationalBounds expression lower upper numeratorBound) →
+    (reciprocalOriginal : reciprocal = upper⁻¹) →
+    (scaledOriginal : scaledNumerator = Basic.scale reciprocal expression.numerator) →
+    (residualOriginal : residual = Purelib.Polynomial.Ascending.Rational.Reciprocal.residual
+      expression.denominator reciprocal) →
+    (blockOriginal : block = Contraction.block lower upper) →
+    target = RefinementProgram.ofRationalCaches expression lower upper numeratorBound reciprocal
+      bounds reciprocalOriginal scaledNumerator residual scaledOriginal residualOriginal block blockOriginal →
+    common.Admits (prepared.turningCoefficient 1) →
+    interval.Admits (intervalPrepared.turningCoefficient 1) →
+    factor = (stop - start)⁻¹ → stop - start ≠ 0 →
+    (∀ time, 0 ≤ time → time ≤ 1 → parameter time =
+      factor * (((map cell).eval (Gaussian.Cast.Path.ofCoordinate time)).re - start)) →
+    (∀ time, 0 ≤ time → time ≤ 1 → tangent time =
+      factor * ((map cell).derivativeEval (Gaussian.Cast.Path.ofCoordinate time)).re) →
+    parameter 0 = initial → parameter 1 = terminal →
+    (∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ parameter time ∧ parameter time ≤ 1) →
+    0 ≤ tangentBound → 0 ≤ remainderBound →
+    (∀ time, 0 ≤ time → time ≤ 1 → tangent time ^ 2 ≤ tangentBound) →
+    (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+      (parameter x - parameter y) ^ 2 ≤ displacementBound * (x - y) ^ 2) →
+    (∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+      (parameter x - parameter y - tangent y * (x - y)) ^ 2 ≤ remainderBound * (x - y) ^ 4) →
+    intervalOutput = interval.output → targetOutput = target.output →
+    intervalGeometric = interval.geometric → targetGeometric = target.geometric →
     Equivalence.NamedEquivalent intervalOutput.name targetOutput.name := by
+  intro partialsOriginal rawOriginal sourceOriginal expressionOriginal bounds reciprocalOriginal
+    scaledOriginal residualOriginal blockOriginal targetOriginal commonAdmitted intervalAdmitted
+    factorOriginal spanNonzero parameterOriginal tangentOriginal initial_eq terminal_eq inside
+    tangentNonnegative remainderNonnegative tangent_le displacement remainder
+    intervalOutputOriginal targetOutputOriginal intervalGeometricOriginal targetGeometricOriginal
   let payment := 8 * ((tangentBound + (terminal - initial) ^ 2) * common.errorScale +
     interval.errorScale + target.errorScale)
   have nonnegative : 0 ≤ payment := Arithmetic.mul_nonneg_direct (by decide : (0 : Rational) ≤ 8)
@@ -537,13 +553,13 @@ def angularSquaredExpression_interval_outputs_ofObservations (prepared : Turning
       Gaussian.Norm.Basic.normSq (intervalGeometric.sample stage - targetGeometric.sample stage) ≤
         quarterRadius payment stage := by
     rewrite [intervalGeometricOriginal, targetGeometricOriginal]
-    exact angularSquaredExpression_interval_sample_le prepared partials partialsOriginal raw source expression
-      rawOriginal cell sourceOriginal expressionOriginal lower upper numeratorBound reciprocal bounds
-      reciprocalOriginal scaledNumerator residual scaledOriginal residualOriginal block blockOriginal
-      target targetOriginal common interval commonAdmitted initial terminal intervalPrepared intervalAdmitted
-      factor factorOriginal spanNonzero parameter tangent parameterOriginal tangentOriginal initial_eq terminal_eq
-      inside tangentBound displacementBound remainderBound tangentNonnegative remainderNonnegative
-      tangent_le displacement remainder stage
+    exact angularSquaredExpression_interval_sample_le prepared partials raw source expression cell
+      lower upper numeratorBound reciprocal scaledNumerator residual block target common interval
+      initial terminal intervalPrepared factor parameter tangent tangentBound displacementBound remainderBound stage
+      partialsOriginal rawOriginal sourceOriginal expressionOriginal bounds reciprocalOriginal
+      scaledOriginal residualOriginal blockOriginal targetOriginal commonAdmitted intervalAdmitted
+      factorOriginal spanNonzero parameterOriginal tangentOriginal initial_eq terminal_eq inside
+      tangentNonnegative remainderNonnegative tangent_le displacement remainder
   let firstView := Comparison.output_equivalent_geometric_ofObservations interval intervalOutput intervalGeometric
     intervalOutputOriginal intervalGeometricOriginal
   let lastView := Comparison.output_equivalent_geometric_ofObservations target targetOutput targetGeometric
@@ -585,8 +601,8 @@ theorem imaginary_primitive_sample_le (prepared : Turning.Prepared curve start s
     (retainedOriginal : retained =
       DensePrimitive.ofPolynomial (Primitive.displacedPolynomial referenceCell) Primitive.unitBox) :
     Gaussian.Norm.Basic.normSq
-      (retained.value.eval (⟨factor * (last.1 - start), 0⟩ : Canonical) -
-        retained.value.eval (⟨factor * (first.1 - start), 0⟩ : Canonical) -
+      (retained.value.eval (⟨factor * (last.time - start), 0⟩ : Canonical) -
+        retained.value.eval (⟨factor * (first.time - start), 0⟩ : Canonical) -
           (⟨((primitive cell).program.model stage).integralSample.im, 0⟩ : Canonical)) ≤
       quarterRadius (4 * (tangentBound * reference.errorScale + (primitive cell).program.errorScale)) stage := by
   have tangentNonnegative := (Arithmetic.sq_nonneg_direct _).trans (tangent_le 0 (by decide) (by decide))
@@ -764,8 +780,8 @@ theorem angular_primitive_sample_le (prepared : Turning.Prepared curve start sto
     (retainedOriginal : retained =
       DensePrimitive.ofPolynomial (Primitive.displacedPolynomial referenceCell) Primitive.unitBox) :
     Norm.Basic.normSq
-      (retained.value.eval (⟨factor * ((terminal word).1 - start), 0⟩ : Canonical) -
-        retained.value.eval (⟨factor * (first.1 - start), 0⟩ : Canonical) -
+      (retained.value.eval (⟨factor * ((terminal word).time - start), 0⟩ : Canonical) -
+        retained.value.eval (⟨factor * (first.time - start), 0⟩ : Canonical) -
           (⟨(Norm.Sum.Basic.gaussianSum (word.readSteps
             (fun cell => ((Cell.Oriented.primitive cell).program.model stage).integralSample))).im, 0⟩ : Canonical)) ≤
       quarterRadius ((word.positions.length : Rational) * Squares.coordinateSum (word.positions.map
@@ -773,7 +789,7 @@ theorem angular_primitive_sample_le (prepared : Turning.Prepared curve start sto
           2 * (actual index).program.errorScale +
             (Cell.Oriented.primitive (word.step index)).program.errorScale)))) stage := by
   let potential (branch : BranchAt curve) : Canonical :=
-    retained.value.eval (⟨factor * (branch.1 - start), 0⟩ : Canonical)
+    retained.value.eval (⟨factor * (branch.time - start), 0⟩ : Canonical)
   let sample {source target : BranchAt curve} (cell : Cell.Oriented prepared.differential source target) :=
     ((Cell.Oriented.primitive cell).program.model stage).integralSample
   have estimate := Norm.Sum.Bounds.normSq_gaussianSum_map_sub_le_sum word.positions
@@ -891,7 +907,7 @@ input, and the physical enclosing interval may descend.
 -/
 theorem angular_whole_sample_le (prepared : Turning.Prepared curve start stop)
     (word : Oriented prepared.differential first targets)
-    (firstOriginal : first.1 = start) (terminalOriginal : (terminal word).1 = stop)
+    (firstOriginal : first.time = start) (terminalOriginal : (terminal word).time = stop)
     (partials : Data.Vector (DensePolynomial Rational) 2)
     (partialsOriginal : partials = prepared.edge.derivatives)
     (raw : RationalPolynomial) (rawOriginal : raw = prepared.turningExpression partials 1)
@@ -940,10 +956,10 @@ theorem angular_whole_sample_le (prepared : Turning.Prepared curve start stop)
     parameterOriginal tangentOriginal inside tangentBound displacementBound remainderBound
     tangent_le displacement remainder stage cell original paid
     (DensePrimitive.ofPolynomial (Primitive.displacedPolynomial cell) Primitive.unitBox) rfl
-  have firstParameter : factor * (first.1 - start) = 0 := by
+  have firstParameter : factor * (first.time - start) = 0 := by
     rewrite [firstOriginal]
     ring1
-  have lastParameter : factor * ((terminal word).1 - start) = 1 := by
+  have lastParameter : factor * ((terminal word).time - start) = 1 := by
     rewrite [terminalOriginal, factorOriginal]
     exact (show (stop - start)⁻¹ * (stop - start) = (stop - start) * (stop - start)⁻¹ by ring1).trans
       (Rat.Fraction.mul_inv_cancel _ spanNonzero)
@@ -972,7 +988,7 @@ are consumed directly, without another source fold, program or FTC.
 def angular_whole_outputs_ofObservations (prepared : Turning.Prepared curve start stop)
     (word : Oriented prepared.differential first targets)
     (positions : List (Fin targets.length)) (positionsOriginal : positions = word.positions)
-    (firstOriginal : first.1 = start) (terminalOriginal : (terminal word).1 = stop)
+    (firstOriginal : first.time = start) (terminalOriginal : (terminal word).time = stop)
     (partials : Data.Vector (DensePolynomial Rational) 2)
     (partialsOriginal : partials = prepared.edge.derivatives)
     (raw : RationalPolynomial) (rawOriginal : raw = prepared.turningExpression partials 1)
@@ -1091,11 +1107,11 @@ theorem angular_interval_sample_le (prepared : Turning.Prepared curve start stop
     (singletons : ∀ index : Fin targets.length, ∀ stage, ∃ model,
       ((Cell.Oriented.primitive (word.step index)).program.model stage).cells = [model])
     (intervalLower intervalUpper intervalBound : Rational)
-    (interval : RefinementProgram.AffineSource raw ⟨first.1, (terminal word).1⟩
+    (interval : RefinementProgram.AffineSource raw ⟨first.time, (terminal word).time⟩
       intervalLower intervalUpper intervalBound)
     (factor : Rational) (factorOriginal : factor = (stop - start)⁻¹) (spanNonzero : stop - start ≠ 0)
-    (firstInside : 0 ≤ factor * (first.1 - start) ∧ factor * (first.1 - start) ≤ 1)
-    (lastInside : 0 ≤ factor * ((terminal word).1 - start) ∧ factor * ((terminal word).1 - start) ≤ 1)
+    (firstInside : 0 ≤ factor * (first.time - start) ∧ factor * (first.time - start) ≤ 1)
+    (lastInside : 0 ≤ factor * ((terminal word).time - start) ∧ factor * ((terminal word).time - start) ≤ 1)
     (parameter tangent : Fin targets.length → Rational → Rational)
     (parameterOriginal : ∀ index time, 0 ≤ time → time ≤ 1 → parameter index time =
       factor * (((Cell.Oriented.map (word.step index)).eval (Gaussian.Cast.Path.ofCoordinate time)).re - start))
@@ -1116,17 +1132,17 @@ theorem angular_interval_sample_le (prepared : Turning.Prepared curve start stop
         (fun index => 8 * (tangentBound index * reference.program.errorScale +
           2 * (actual index).program.errorScale +
             (Cell.Oriented.primitive (word.step index)).program.errorScale))) +
-        4 * ((factor * ((terminal word).1 - start) - factor * (first.1 - start)) ^ 2 *
+        4 * ((factor * ((terminal word).time - start) - factor * (first.time - start)) ^ 2 *
           reference.program.errorScale + interval.program.errorScale))) stage := by
-  let initial := factor * (first.1 - start)
-  let finish := factor * ((terminal word).1 - start)
-  let normalized := Affine.normalize ⟨start, stop⟩ factor factorOriginal ⟨first.1, (terminal word).1⟩
+  let initial := factor * (first.time - start)
+  let finish := factor * ((terminal word).time - start)
+  let normalized := Affine.normalize ⟨start, stop⟩ factor factorOriginal ⟨first.time, (terminal word).time⟩
   have initialReading : normalized.start = initial :=
-    (Affine.normalize_start ⟨start, stop⟩ factor factorOriginal ⟨first.1, (terminal word).1⟩).trans
-      (Affine.coordinate_eq ⟨start, stop⟩ factor factorOriginal first.1)
+    (Affine.normalize_start ⟨start, stop⟩ factor factorOriginal ⟨first.time, (terminal word).time⟩).trans
+      (Affine.coordinate_eq ⟨start, stop⟩ factor factorOriginal first.time)
   have finishReading : normalized.finish = finish :=
-    (Affine.normalize_finish ⟨start, stop⟩ factor factorOriginal ⟨first.1, (terminal word).1⟩).trans
-      (Affine.coordinate_eq ⟨start, stop⟩ factor factorOriginal (terminal word).1)
+    (Affine.normalize_finish ⟨start, stop⟩ factor factorOriginal ⟨first.time, (terminal word).time⟩).trans
+      (Affine.coordinate_eq ⟨start, stop⟩ factor factorOriginal (terminal word).time)
   let linear := fun time : Rational => initial + (finish - initial) * time
   have linearInside (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
       0 ≤ linear time ∧ linear time ≤ 1 := by
@@ -1134,13 +1150,13 @@ theorem angular_interval_sample_le (prepared : Turning.Prepared curve start stop
     change 0 ≤ initial + (finish - initial) * time ∧ initial + (finish - initial) * time ≤ 1
     rewrite [show initial + (finish - initial) * time = initial + time * (finish - initial) by ring1]
     exact actual
-  have firstCoordinate := Affine.source_coordinate ⟨start, stop⟩ factor factorOriginal spanNonzero first.1
-  have lastCoordinate := Affine.source_coordinate ⟨start, stop⟩ factor factorOriginal spanNonzero (terminal word).1
+  have firstCoordinate := Affine.source_coordinate ⟨start, stop⟩ factor factorOriginal spanNonzero first.time
+  have lastCoordinate := Affine.source_coordinate ⟨start, stop⟩ factor factorOriginal spanNonzero (terminal word).time
   rewrite [Affine.coordinate_eq] at firstCoordinate lastCoordinate
-  change start + (stop - start) * initial = first.1 at firstCoordinate
-  change start + (stop - start) * finish = (terminal word).1 at lastCoordinate
+  change start + (stop - start) * initial = first.time at firstCoordinate
+  change start + (stop - start) * finish = (terminal word).time at lastCoordinate
   have physical (time : Rational) : start + (stop - start) * linear time =
-      first.1 + ((terminal word).1 - first.1) * time := by
+      first.time + ((terminal word).time - first.time) * time := by
     calc
       _ = (start + (stop - start) * initial) +
         ((start + (stop - start) * finish) - (start + (stop - start) * initial)) * time := by
@@ -1148,20 +1164,20 @@ theorem angular_interval_sample_le (prepared : Turning.Prepared curve start stop
           ring1
       _ = _ := by rewrite [firstCoordinate, lastCoordinate]; rfl
   have intervalDomain (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-      curve.denominatorAt (first.1 + ((terminal word).1 - first.1) * time) ≠ 0 := by
+      curve.denominatorAt (first.time + ((terminal word).time - first.time) * time) ≠ 0 := by
     rewrite [← physical time]
     exact defined (linear time) (linearInside time lower upper).1 (linearInside time lower upper).2
-  let piece := prepared.restrict first.1 (terminal word).1
+  let piece := prepared.restrict first.time (terminal word).time
   have intervalAdmitted := piece.turningExpression_affineSource_admitted_of_domain
       (positive := Rat.Fraction.Cast.Order.natCast_pos_direct (n := 1) (Nat.zero_lt_succ 0))
       partials partialsOriginal raw
-      (rawOriginal.trans (prepared.turningExpression_restrict partials 1 first.1 (terminal word).1).symm)
+      (rawOriginal.trans (prepared.turningExpression_restrict partials 1 first.time (terminal word).time).symm)
       intervalLower intervalUpper intervalBound interval intervalDomain
   have chain (time : Rational) (_ : 0 ≤ time) (_ : time ≤ 1) :
-      (prepared.restrict first.1 (terminal word).1).turningCoefficient 1 time =
+      (prepared.restrict first.time (terminal word).time).turningCoefficient 1 time =
         prepared.turningCoefficient 1 (linear time) * (⟨finish - initial, 0⟩ : Canonical) := by
     have actual := prepared.turningCoefficient_normalized factor factorOriginal spanNonzero
-      ⟨first.1, (terminal word).1⟩ normalized rfl (prepared.restrict first.1 (terminal word).1) 1 time
+      ⟨first.time, (terminal word).time⟩ normalized rfl (prepared.restrict first.time (terminal word).time) 1 time
     dsimp only [Affine.sourceParameter] at actual
     rewrite [initialReading, finishReading] at actual
     exact actual
@@ -1231,12 +1247,12 @@ def angular_interval_outputs_ofObservations (prepared : Turning.Prepared curve s
     (singletons : ∀ index : Fin targets.length, ∀ stage, ∃ model,
       ((Cell.Oriented.primitive (word.step index)).program.model stage).cells = [model])
     (intervalLower intervalUpper intervalBound : Rational)
-    (interval : RefinementProgram.AffineSource raw ⟨first.1, (terminal word).1⟩
+    (interval : RefinementProgram.AffineSource raw ⟨first.time, (terminal word).time⟩
       intervalLower intervalUpper intervalBound)
     (factor : Rational) (factorOriginal : factor = (stop - start)⁻¹) (spanNonzero : stop - start ≠ 0)
     (initial finish : Rational)
-    (initialOriginal : initial = factor * (first.1 - start))
-    (finishOriginal : finish = factor * ((terminal word).1 - start))
+    (initialOriginal : initial = factor * (first.time - start))
+    (finishOriginal : finish = factor * ((terminal word).time - start))
     (firstInside : 0 ≤ initial ∧ initial ≤ 1) (lastInside : 0 ≤ finish ∧ finish ≤ 1)
     (parameter tangent : Fin targets.length → Rational → Rational)
     (parameterOriginal : ∀ index time, 0 ≤ time → time ≤ 1 → parameter index time =
@@ -1304,9 +1320,9 @@ def angular_interval_outputs_ofObservations (prepared : Turning.Prepared curve s
         (word.map_readSteps (fun cell => (Cell.Oriented.primitive cell).program)
           (fun program => (program.model stage).integralSample))
     rewrite [sourceSample, intervalGeometricOriginal]
-    have initialInside : 0 ≤ factor * (first.1 - start) ∧ factor * (first.1 - start) ≤ 1 :=
+    have initialInside : 0 ≤ factor * (first.time - start) ∧ factor * (first.time - start) ≤ 1 :=
       Eq.mp (congrArg (fun value : Rational => 0 ≤ value ∧ value ≤ 1) initialOriginal) firstInside
-    have finishInside : 0 ≤ factor * ((terminal word).1 - start) ∧ factor * ((terminal word).1 - start) ≤ 1 :=
+    have finishInside : 0 ≤ factor * ((terminal word).time - start) ∧ factor * ((terminal word).time - start) ≤ 1 :=
       Eq.mp (congrArg (fun value : Rational => 0 ≤ value ∧ value ≤ 1) finishOriginal) lastInside
     have estimate := angular_interval_sample_le prepared word partials partialsOriginal raw rawOriginal
       referenceLower referenceUpper referenceBound reference defined expression lower upper numeratorBound bounds actual
@@ -1356,15 +1372,15 @@ theorem imaginary_primitive_sample_le (prepared : Turning.Prepared curve start s
     (retainedOriginal : retained =
       DensePrimitive.ofPolynomial (Primitive.displacedPolynomial referenceCell) Primitive.unitBox) :
     Norm.Basic.normSq
-      (retained.value.eval (⟨factor * ((terminal word).1 - start), 0⟩ : Canonical) -
-        retained.value.eval (⟨factor * (first.1 - start), 0⟩ : Canonical) -
+      (retained.value.eval (⟨factor * ((terminal word).time - start), 0⟩ : Canonical) -
+        retained.value.eval (⟨factor * (first.time - start), 0⟩ : Canonical) -
           (⟨(Norm.Sum.Basic.gaussianSum (word.readSteps
             (fun cell => ((Cell.Oriented.primitive cell).program.model stage).integralSample))).im, 0⟩ : Canonical)) ≤
       quarterRadius ((word.positions.length : Rational) * Squares.coordinateSum (word.positions.map
         (fun index => 4 * (tangentBound index * reference.errorScale +
           (Cell.Oriented.primitive (word.step index)).program.errorScale)))) stage := by
   let potential (branch : BranchAt curve) : Canonical :=
-    retained.value.eval (⟨factor * (branch.1 - start), 0⟩ : Canonical)
+    retained.value.eval (⟨factor * (branch.time - start), 0⟩ : Canonical)
   let sample {source target : BranchAt curve} (cell : Cell.Oriented prepared.differential source target) :=
     ((Cell.Oriented.primitive cell).program.model stage).integralSample
   have estimate := Norm.Sum.Bounds.normSq_gaussianSum_map_sub_le_sum word.positions
@@ -1419,11 +1435,11 @@ theorem imaginary_interval_sample_le (prepared : Turning.Prepared curve start st
     (singletons : ∀ index : Fin targets.length, ∀ stage, ∃ model,
       ((Cell.Oriented.primitive (word.step index)).program.model stage).cells = [model])
     (intervalLower intervalUpper intervalBound : Rational)
-    (interval : RefinementProgram.AffineSource raw ⟨first.1, (terminal word).1⟩
+    (interval : RefinementProgram.AffineSource raw ⟨first.time, (terminal word).time⟩
       intervalLower intervalUpper intervalBound)
     (factor : Rational) (factorOriginal : factor = (stop - start)⁻¹) (spanNonzero : stop - start ≠ 0)
-    (firstInside : 0 ≤ factor * (first.1 - start) ∧ factor * (first.1 - start) ≤ 1)
-    (lastInside : 0 ≤ factor * ((terminal word).1 - start) ∧ factor * ((terminal word).1 - start) ≤ 1)
+    (firstInside : 0 ≤ factor * (first.time - start) ∧ factor * (first.time - start) ≤ 1)
+    (lastInside : 0 ≤ factor * ((terminal word).time - start) ∧ factor * ((terminal word).time - start) ≤ 1)
     (parameter tangent : Fin targets.length → Rational → Rational)
     (parameterOriginal : ∀ index time, 0 ≤ time → time ≤ 1 → parameter index time =
       factor * (((Cell.Oriented.map (word.step index)).eval (Gaussian.Cast.Path.ofCoordinate time)).re - start))
@@ -1443,17 +1459,17 @@ theorem imaginary_interval_sample_le (prepared : Turning.Prepared curve start st
       quarterRadius (2 * ((word.positions.length : Rational) * Squares.coordinateSum (word.positions.map
         (fun index => 4 * (tangentBound index * reference.program.errorScale +
           (Cell.Oriented.primitive (word.step index)).program.errorScale))) +
-        4 * ((factor * ((terminal word).1 - start) - factor * (first.1 - start)) ^ 2 *
+        4 * ((factor * ((terminal word).time - start) - factor * (first.time - start)) ^ 2 *
           reference.program.errorScale + interval.program.errorScale))) stage := by
-  let initial := factor * (first.1 - start)
-  let finish := factor * ((terminal word).1 - start)
-  let normalized := Affine.normalize ⟨start, stop⟩ factor factorOriginal ⟨first.1, (terminal word).1⟩
+  let initial := factor * (first.time - start)
+  let finish := factor * ((terminal word).time - start)
+  let normalized := Affine.normalize ⟨start, stop⟩ factor factorOriginal ⟨first.time, (terminal word).time⟩
   have initialReading : normalized.start = initial :=
-    (Affine.normalize_start ⟨start, stop⟩ factor factorOriginal ⟨first.1, (terminal word).1⟩).trans
-      (Affine.coordinate_eq ⟨start, stop⟩ factor factorOriginal first.1)
+    (Affine.normalize_start ⟨start, stop⟩ factor factorOriginal ⟨first.time, (terminal word).time⟩).trans
+      (Affine.coordinate_eq ⟨start, stop⟩ factor factorOriginal first.time)
   have finishReading : normalized.finish = finish :=
-    (Affine.normalize_finish ⟨start, stop⟩ factor factorOriginal ⟨first.1, (terminal word).1⟩).trans
-      (Affine.coordinate_eq ⟨start, stop⟩ factor factorOriginal (terminal word).1)
+    (Affine.normalize_finish ⟨start, stop⟩ factor factorOriginal ⟨first.time, (terminal word).time⟩).trans
+      (Affine.coordinate_eq ⟨start, stop⟩ factor factorOriginal (terminal word).time)
   let linear := fun time : Rational => initial + (finish - initial) * time
   have linearInside (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
       0 ≤ linear time ∧ linear time ≤ 1 := by
@@ -1461,13 +1477,13 @@ theorem imaginary_interval_sample_le (prepared : Turning.Prepared curve start st
     change 0 ≤ initial + (finish - initial) * time ∧ initial + (finish - initial) * time ≤ 1
     rewrite [show initial + (finish - initial) * time = initial + time * (finish - initial) by ring1]
     exact actual
-  have firstCoordinate := Affine.source_coordinate ⟨start, stop⟩ factor factorOriginal spanNonzero first.1
-  have lastCoordinate := Affine.source_coordinate ⟨start, stop⟩ factor factorOriginal spanNonzero (terminal word).1
+  have firstCoordinate := Affine.source_coordinate ⟨start, stop⟩ factor factorOriginal spanNonzero first.time
+  have lastCoordinate := Affine.source_coordinate ⟨start, stop⟩ factor factorOriginal spanNonzero (terminal word).time
   rewrite [Affine.coordinate_eq] at firstCoordinate lastCoordinate
-  change start + (stop - start) * initial = first.1 at firstCoordinate
-  change start + (stop - start) * finish = (terminal word).1 at lastCoordinate
+  change start + (stop - start) * initial = first.time at firstCoordinate
+  change start + (stop - start) * finish = (terminal word).time at lastCoordinate
   have physical (time : Rational) : start + (stop - start) * linear time =
-      first.1 + ((terminal word).1 - first.1) * time := by
+      first.time + ((terminal word).time - first.time) * time := by
     calc
       _ = (start + (stop - start) * initial) +
         ((start + (stop - start) * finish) - (start + (stop - start) * initial)) * time := by
@@ -1475,20 +1491,20 @@ theorem imaginary_interval_sample_le (prepared : Turning.Prepared curve start st
           ring1
       _ = _ := by rewrite [firstCoordinate, lastCoordinate]; rfl
   have intervalDomain (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-      curve.denominatorAt (first.1 + ((terminal word).1 - first.1) * time) ≠ 0 := by
+      curve.denominatorAt (first.time + ((terminal word).time - first.time) * time) ≠ 0 := by
     rewrite [← physical time]
     exact defined (linear time) (linearInside time lower upper).1 (linearInside time lower upper).2
-  let piece := prepared.restrict first.1 (terminal word).1
+  let piece := prepared.restrict first.time (terminal word).time
   have intervalAdmitted := piece.turningExpression_affineSource_admitted_of_domain
       (positive := Rat.Fraction.Cast.Order.natCast_pos_direct (n := 1) (Nat.zero_lt_succ 0))
       partials partialsOriginal raw
-      (rawOriginal.trans (prepared.turningExpression_restrict partials 1 first.1 (terminal word).1).symm)
+      (rawOriginal.trans (prepared.turningExpression_restrict partials 1 first.time (terminal word).time).symm)
       intervalLower intervalUpper intervalBound interval intervalDomain
   have chain (time : Rational) (_ : 0 ≤ time) (_ : time ≤ 1) :
-      (prepared.restrict first.1 (terminal word).1).turningCoefficient 1 time =
+      (prepared.restrict first.time (terminal word).time).turningCoefficient 1 time =
         prepared.turningCoefficient 1 (linear time) * (⟨finish - initial, 0⟩ : Canonical) := by
     have actual := prepared.turningCoefficient_normalized factor factorOriginal spanNonzero
-      ⟨first.1, (terminal word).1⟩ normalized rfl (prepared.restrict first.1 (terminal word).1) 1 time
+      ⟨first.time, (terminal word).time⟩ normalized rfl (prepared.restrict first.time (terminal word).time) 1 time
     dsimp only [Affine.sourceParameter] at actual
     rewrite [initialReading, finishReading] at actual
     exact actual
@@ -1549,12 +1565,12 @@ def imaginary_interval_outputs_ofObservations (prepared : Turning.Prepared curve
     (singletons : ∀ index : Fin targets.length, ∀ stage, ∃ model,
       ((Cell.Oriented.primitive (word.step index)).program.model stage).cells = [model])
     (intervalLower intervalUpper intervalBound : Rational)
-    (interval : RefinementProgram.AffineSource raw ⟨first.1, (terminal word).1⟩
+    (interval : RefinementProgram.AffineSource raw ⟨first.time, (terminal word).time⟩
       intervalLower intervalUpper intervalBound)
     (factor : Rational) (factorOriginal : factor = (stop - start)⁻¹) (spanNonzero : stop - start ≠ 0)
     (initial finish : Rational)
-    (initialOriginal : initial = factor * (first.1 - start))
-    (finishOriginal : finish = factor * ((terminal word).1 - start))
+    (initialOriginal : initial = factor * (first.time - start))
+    (finishOriginal : finish = factor * ((terminal word).time - start))
     (firstInside : 0 ≤ initial ∧ initial ≤ 1) (lastInside : 0 ≤ finish ∧ finish ≤ 1)
     (parameter tangent : Fin targets.length → Rational → Rational)
     (parameterOriginal : ∀ index time, 0 ≤ time → time ≤ 1 → parameter index time =
@@ -1620,9 +1636,9 @@ def imaginary_interval_outputs_ofObservations (prepared : Turning.Prepared curve
         (word.map_readSteps (fun cell => (Cell.Oriented.primitive cell).program)
           (fun program => (program.model stage).integralSample))
     rewrite [sourceSample, intervalGeometricOriginal]
-    have initialInside : 0 ≤ factor * (first.1 - start) ∧ factor * (first.1 - start) ≤ 1 :=
+    have initialInside : 0 ≤ factor * (first.time - start) ∧ factor * (first.time - start) ≤ 1 :=
       Eq.mp (congrArg (fun value : Rational => 0 ≤ value ∧ value ≤ 1) initialOriginal) firstInside
-    have finishInside : 0 ≤ factor * ((terminal word).1 - start) ∧ factor * ((terminal word).1 - start) ≤ 1 :=
+    have finishInside : 0 ≤ factor * ((terminal word).time - start) ∧ factor * ((terminal word).time - start) ≤ 1 :=
       Eq.mp (congrArg (fun value : Rational => 0 ≤ value ∧ value ≤ 1) finishOriginal) lastInside
     have estimate := imaginary_interval_sample_le prepared word partials partialsOriginal raw rawOriginal
       referenceLower referenceUpper referenceBound reference defined singletons
@@ -1657,7 +1673,7 @@ def imaginary_whole_outputs_ofObservations (prepared : Turning.Prepared curve st
     (defined : ∀ time, 0 ≤ time → time ≤ 1 → curve.denominatorAt (start + (stop - start) * time) ≠ 0)
     (singletons : ∀ index : Fin targets.length, ∀ stage, ∃ model,
       ((Cell.Oriented.primitive (word.step index)).program.model stage).cells = [model])
-    (firstOriginal : first.1 = start) (lastOriginal : (terminal word).1 = stop)
+    (firstOriginal : first.time = start) (lastOriginal : (terminal word).time = stop)
     (factor : Rational) (factorOriginal : factor = (stop - start)⁻¹) (spanNonzero : stop - start ≠ 0)
     (parameter tangent : Fin targets.length → Rational → Rational)
     (parameterOriginal : ∀ index time, 0 ≤ time → time ≤ 1 → parameter index time =
@@ -1686,15 +1702,15 @@ def imaginary_whole_outputs_ofObservations (prepared : Turning.Prepared curve st
     Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
       Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name referenceOutput.name := by
   have intervalOriginal : (⟨start, stop⟩ : Interval) =
-      ⟨first.1, (terminal word).1⟩ :=
+      ⟨first.time, (terminal word).time⟩ :=
     congrArg₂ Interval.mk firstOriginal.symm lastOriginal.symm
-  let endpoint : RefinementProgram.AffineSource raw ⟨first.1, (terminal word).1⟩
+  let endpoint : RefinementProgram.AffineSource raw ⟨first.time, (terminal word).time⟩
       referenceLower referenceUpper referenceBound := reference.cast rfl intervalOriginal
   have programOriginal : endpoint.program = reference.program := reference.cast_program rfl intervalOriginal
-  have initialOriginal : (0 : Rational) = factor * (first.1 - start) := by
+  have initialOriginal : (0 : Rational) = factor * (first.time - start) := by
     rewrite [firstOriginal]
     ring1
-  have terminalOriginal : (1 : Rational) = factor * ((terminal word).1 - start) := by
+  have terminalOriginal : (1 : Rational) = factor * ((terminal word).time - start) := by
     rewrite [lastOriginal, factorOriginal]
     exact (Rat.Fraction.Field.inv_mul_cancel _ spanNonzero).symm
   exact imaginary_interval_outputs_ofObservations prepared word positions positionsOriginal partials partialsOriginal

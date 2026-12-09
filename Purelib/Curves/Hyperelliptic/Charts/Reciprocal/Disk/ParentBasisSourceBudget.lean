@@ -143,34 +143,56 @@ variable {edges : List ParameterEdge} {bank :
   {requests : ChartRequests target floor owners}
 
 set_option genInjectivity false in
+/-- Cell-allowance and joining-weight laws for `ParentBasisSourceBudget`. -/
+structure ParentBasisSourceWeightLaws (requests : ChartRequests target floor owners)
+    (parentAllowance cellAllowance coefficient weight : Coordinate) : Prop where
+  /-- The per-cell allowance is the weighted share of half the parent allowance. -/
+  cell_eq : cellAllowance = Weighted.allowance (parentAllowance / 2) (edges.length : Coordinate)
+  /-- The per-cell allowance is strictly positive. -/
+  cell_positive : 0 < cellAllowance
+  /-- The complete cell allowance fits half the parent allowance. -/
+  cell_paid : (edges.length : Coordinate) * cellAllowance ≤ parentAllowance / 2
+  /-- The coefficient cache reads the exact retained request bank. -/
+  coefficient_eq : coefficient = basisMaximum requests
+  /-- The joining weight uses the fourth-power parent count and retained basis magnitude coefficient. -/
+  weight_eq : weight = 640 * (edges.length : Coordinate)^4 * (80 + 32 * coefficient)
+
+set_option genInjectivity false in
+/-- Source-ceiling and joining-polygon payment laws for `ParentBasisSourceBudget`. -/
+structure ParentBasisSourceCeilingLaws (covers : BasisSourceCovers parent)
+    (requests : ChartRequests target floor owners)
+    (endpointTarget parentAllowance cellAllowance weight sourceCeiling : Coordinate) (sourceFloor : Nat)
+    (prepared : ParentBasisSourcePreparation covers sourceCeiling cellAllowance sourceFloor requests) : Prop where
+  /-- The source ceiling is the minimum of one, the endpoint target and the weighted joining allowance. -/
+  ceiling_eq : sourceCeiling = min 1 (min endpointTarget (Weighted.allowance ((2 * parentAllowance)^2) weight))
+  /-- The retained source ceiling is strictly positive. -/
+  ceiling_positive : 0 < sourceCeiling
+  /-- The source ceiling fits the requested endpoint target. -/
+  endpoint_le : sourceCeiling ≤ endpointTarget
+  /-- The actual prepared source target pays the complete joining-polygon discrepancy. -/
+  joining_paid : 640 * (edges.length : Coordinate)^4 * prepared.sourceTarget *
+    (80 * prepared.sourceTarget + 32 * basisMaximum requests) ≤ (2 * parentAllowance)^2
+
+set_option genInjectivity false in
 /-- Allocate one parent allowance to internal cell errors and the complete joining polygon before source polynomials and
 vertex readings are acquired. -/
-structure ParentBasisSourceBudget (covers : BasisSourceCovers parent) (requests :
-  ChartRequests target floor owners)
+structure ParentBasisSourceBudget (covers : BasisSourceCovers parent) (requests : ChartRequests target floor owners)
     (endpointTarget parentAllowance : Coordinate) (sourceFloor : Nat) where
-  /-- The retained per-cell linear error allowance. -/ cellAllowance : Coordinate
-  /-- The per-cell allowance is the weighted share of half the parent allowance. -/ cell_eq : cellAllowance =
-    Weighted.allowance (parentAllowance / 2) (edges.length : Coordinate)
-  /-- The per-cell allowance is strictly positive. -/ cell_positive : 0 < cellAllowance
-  /-- The complete cell allowance fits half the parent allowance. -/ cell_paid : (edges.length :
-    Coordinate) * cellAllowance ≤ parentAllowance / 2
-  /-- The cached maximum basis magnitude coefficient from the retained chart requests. -/ coefficient :
-    Coordinate
-  /-- The coefficient cache reads the exact retained request bank. -/ coefficient_eq : coefficient =
-    basisMaximum requests
-  /-- The cached joining-polygon error weight. -/ weight : Coordinate
-  /-- The joining weight uses the fourth-power parent count and retained basis magnitude coefficient. -/ weight_eq :
-    weight = 640 * (edges.length : Coordinate)^4 * (80 + 32 * coefficient)
-  /-- The retained upper bound for all source-reading targets. -/ sourceCeiling : Coordinate
-  /-- The source ceiling is the minimum of one, the endpoint target and the weighted joining allowance. -/ ceiling_eq :
-    sourceCeiling = min 1 (min endpointTarget (Weighted.allowance ((2 * parentAllowance)^2) weight))
-  /-- The retained source ceiling is strictly positive. -/ ceiling_positive : 0 < sourceCeiling
-  /-- The source ceiling fits the requested endpoint target. -/ endpoint_le : sourceCeiling ≤ endpointTarget
-  /-- The actual source preparation using the retained source ceiling and cell allowance. -/ prepared :
-    ParentBasisSourcePreparation covers sourceCeiling cellAllowance sourceFloor requests
-  /-- The actual prepared source target pays the complete joining-polygon discrepancy. -/ joining_paid : 640 *
-    (edges.length : Coordinate)^4 * prepared.sourceTarget *
-    (80 * prepared.sourceTarget + 32 * basisMaximum requests) ≤ (2 * parentAllowance)^2
+  /-- The retained per-cell linear error allowance. -/
+  cellAllowance : Coordinate
+  /-- The cached maximum basis magnitude coefficient from the retained chart requests. -/
+  coefficient : Coordinate
+  /-- The cached joining-polygon error weight. -/
+  weight : Coordinate
+  /-- The retained upper bound for all source-reading targets. -/
+  sourceCeiling : Coordinate
+  /-- The actual source preparation using the retained source ceiling and cell allowance. -/
+  prepared : ParentBasisSourcePreparation covers sourceCeiling cellAllowance sourceFloor requests
+  /-- The cell-allowance and joining-weight laws. -/
+  weightLaws : ParentBasisSourceWeightLaws requests parentAllowance cellAllowance coefficient weight
+  /-- The source-ceiling and joining-polygon payment laws. -/
+  ceilingLaws : ParentBasisSourceCeilingLaws covers requests endpointTarget parentAllowance cellAllowance
+    weight sourceCeiling sourceFloor prepared
 
 constructive_injectivity ParentBasisSourceBudget
 
@@ -218,13 +240,60 @@ def build (covers : BasisSourceCovers parent) (requests : ChartRequests target f
     prepared.endpoint_le.trans ((Basic.min_le_right _ _).trans (Basic.min_le_right _ _))
   have paid := (Arithmetic.mul_le_mul_of_nonneg_left_direct budgetLe weightNonnegative).trans
     (Weighted.mul_allowance_le squarePositive.le weightNonnegative)
-  refine ⟨cellAllowance, rfl, cellPositive, Weighted.mul_allowance_le halfPositive.le countNonnegative,
-    coefficient, rfl, weight, rfl, sourceCeiling, rfl, ceilingPositive,
-    (Basic.min_le_right _ _).trans (Basic.min_le_left _ _), prepared, ?_⟩
+  refine ⟨cellAllowance, coefficient, weight, sourceCeiling, prepared,
+    ⟨rfl, cellPositive, Weighted.mul_allowance_le halfPositive.le countNonnegative, rfl, rfl⟩,
+    ⟨rfl, ceilingPositive, (Basic.min_le_right _ _).trans (Basic.min_le_left _ _), ?_⟩⟩
   exact estimate.trans ((show factor * prepared.sourceTarget * (80 + 32 * coefficient) =
     weight * prepared.sourceTarget by ring1).trans_le paid)
 
 variable {parentAllowance : Coordinate}
+
+/-- The per-cell allowance is the weighted share of half the parent allowance. -/
+theorem cell_eq (budget : ParentBasisSourceBudget covers requests endpointTarget parentAllowance sourceFloor) :
+    budget.cellAllowance = Weighted.allowance (parentAllowance / 2) (edges.length : Coordinate) :=
+  budget.weightLaws.cell_eq
+
+/-- The per-cell allowance is strictly positive. -/
+theorem cell_positive (budget : ParentBasisSourceBudget covers requests endpointTarget parentAllowance sourceFloor) :
+    0 < budget.cellAllowance :=
+  budget.weightLaws.cell_positive
+
+/-- The complete cell allowance fits half the parent allowance. -/
+theorem cell_paid (budget : ParentBasisSourceBudget covers requests endpointTarget parentAllowance sourceFloor) :
+    (edges.length : Coordinate) * budget.cellAllowance ≤ parentAllowance / 2 :=
+  budget.weightLaws.cell_paid
+
+/-- The coefficient cache reads the exact retained request bank. -/
+theorem coefficient_eq (budget : ParentBasisSourceBudget covers requests endpointTarget parentAllowance sourceFloor) :
+    budget.coefficient = basisMaximum requests :=
+  budget.weightLaws.coefficient_eq
+
+/-- The joining weight uses the fourth-power parent count and retained basis magnitude coefficient. -/
+theorem weight_eq (budget : ParentBasisSourceBudget covers requests endpointTarget parentAllowance sourceFloor) :
+    budget.weight = 640 * (edges.length : Coordinate)^4 * (80 + 32 * budget.coefficient) :=
+  budget.weightLaws.weight_eq
+
+/-- The source ceiling is the minimum of one, the endpoint target and the weighted joining allowance. -/
+theorem ceiling_eq (budget : ParentBasisSourceBudget covers requests endpointTarget parentAllowance sourceFloor) :
+    budget.sourceCeiling =
+      min 1 (min endpointTarget (Weighted.allowance ((2 * parentAllowance)^2) budget.weight)) :=
+  budget.ceilingLaws.ceiling_eq
+
+/-- The retained source ceiling is strictly positive. -/
+theorem ceiling_positive (budget : ParentBasisSourceBudget covers requests endpointTarget parentAllowance sourceFloor) :
+    0 < budget.sourceCeiling :=
+  budget.ceilingLaws.ceiling_positive
+
+/-- The source ceiling fits the requested endpoint target. -/
+theorem endpoint_le (budget : ParentBasisSourceBudget covers requests endpointTarget parentAllowance sourceFloor) :
+    budget.sourceCeiling ≤ endpointTarget :=
+  budget.ceilingLaws.endpoint_le
+
+/-- The actual prepared source target pays the complete joining-polygon discrepancy. -/
+theorem joining_paid (budget : ParentBasisSourceBudget covers requests endpointTarget parentAllowance sourceFloor) :
+    640 * (edges.length : Coordinate)^4 * budget.prepared.sourceTarget *
+      (80 * budget.prepared.sourceTarget + 32 * basisMaximum requests) ≤ (2 * parentAllowance)^2 :=
+  budget.ceilingLaws.joining_paid
 
 /-- Pay both cached errors together. Their identification with the literal concatenated source/chart paths is a separate
 exact readback. -/

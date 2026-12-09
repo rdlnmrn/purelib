@@ -2,11 +2,11 @@ module
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Transition.TargetFaceCoverageRadialMass
 import Purelib.Geometry.Polygons.SignedArea.CoordinateBoundary
-import Purelib.Integration.Energy.AffineTriangle
 import Purelib.Integration.Partition.Interval.Bisection
 import Purelib.Integration.Partition.Length
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Fin
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Automatic exact mass conservation for an original whole-face radial cell -/
 
@@ -23,7 +23,7 @@ open Purelib.Geometry.Space (Box)
 open Purelib.Geometry.Triangles
 open BoxRefinement (FaceContains HalfspaceClip Refinement coordinateCorner edgeSide)
 open Crossing.Chain (point)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Integration.Partition renaming Interval → Cell
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 open Purelib.Polynomial.Multivariate (Sparse)

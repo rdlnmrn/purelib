@@ -2,7 +2,8 @@ module
 
 public import Purelib.Geometry.Quadratic.Ternary.Lorentz
 public import Purelib.Geometry.Rotations.Ternary.Cayley.Matrix
-public import Purelib.Geometry.Rotations.Ternary.Cayley.Spread
+import Purelib.Geometry.Rotations.Ternary.Cayley.Spread
+import Purelib.Geometry.Rotations.Ternary.Characteristic
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Field.Inverse
 import Purelib.LinearAlgebra.Coordinates3.Matrix

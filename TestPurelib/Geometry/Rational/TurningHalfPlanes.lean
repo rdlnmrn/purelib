@@ -4,7 +4,7 @@ import Purelib.Topology.Chain.PathBoundary
 import Purelib.Data.Rat.Interval.ConvexCombination
 import Purelib.Geometry.Rational.Plane.Turn.Path
 import Purelib.Algebra.Quadratic.Pair.Scale
-import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
 import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.HalfPlane
 import Purelib.Geometry.Rational.Plane.Turn.Path.Cover
@@ -874,13 +874,14 @@ Both source programs and output/head caches are exactly those used by the
 independent D1 primitive comparison through one actual common circle kernel.
 -/
 private def normalized_source_equivalent :=
-  Prepared.normalized_output_equivalent_ofBounds normalizedCurves normalizedIntervals normalizedPreparations false
-    normalizedPartials normalizedPartials_original
-    normalizedPivots normalizedTransverses normalizedPivotDerivatives normalizedTransverseDerivatives
-    normalizedPivots_original normalizedTransverses_original
-    normalizedPivotDerivatives_original normalizedTransverseDerivatives_original
-    normalizedRadius normalizedFactor normalizedRadius_positive rfl normalizedDefined
-    normalizedRanges normalizedInitial normalizedTerminal
+  Prepared.normalized_output_equivalent_ofBounds
+    ⟨⟨normalizedCurves, normalizedIntervals, normalizedPreparations, false,
+        normalizedPartials, normalizedPartials_original⟩,
+      ⟨⟨normalizedPivots, normalizedTransverses, normalizedPivotDerivatives, normalizedTransverseDerivatives⟩,
+        ⟨normalizedPivots_original, normalizedTransverses_original,
+          normalizedPivotDerivatives_original, normalizedTransverseDerivatives_original⟩⟩,
+      ⟨normalizedRadius, normalizedFactor, normalizedRadius_positive, rfl,
+        normalizedDefined, normalizedRanges, normalizedInitial, normalizedTerminal⟩⟩
     normalizedNumeratorBounds normalizedDenominatorBounds
     normalizedNumeratorDerivativeBounds normalizedDenominatorDerivativeBounds
     normalizedNumeratorBounds_original normalizedDenominatorBounds_original
@@ -1370,26 +1371,29 @@ comparison or stage reading; it does not regenerate geometry or bounds
 inside source-stage callbacks.
 -/
 private def physicalPrograms := vectorOfFn (fun index : Fin physicalPartition.count =>
-  Prepared.segment_interval_program physicalChord physicalFirst physicalLast rfl physicalChordPreparation
-    false physicalPivot rfl physicalMinimum physicalCeiling physicalMinimum_positive physicalFirstBound
-    physicalLastBound physicalSign rfl (physicalCells index).lower (physicalCells index).upper
-    (physicalInitial index) (physicalTerminal index) (physicalPieces.get index)
-    (physicalExpressions index) (physicalExpressions_original index)
-    (physicalNumeratorBounds index) (physicalNumeratorBounds_original index) physicalReciprocal rfl
-    (physicalScaledNumerators index) (physicalResiduals index)
-    (vectorOfFn_apply _ _) (vectorOfFn_apply _ _) physicalBlock rfl)
+  Prepared.segment_interval_program
+    ⟨⟨physicalChord, physicalFirst, physicalLast, rfl, physicalChordPreparation, false, physicalPivot, rfl⟩,
+      ⟨physicalMinimum, physicalCeiling, physicalMinimum_positive, physicalFirstBound, physicalLastBound,
+        physicalSign, rfl⟩,
+      ⟨(physicalCells index).lower, (physicalCells index).upper, physicalInitial index, physicalTerminal index,
+        physicalPieces.get index, physicalExpressions index, physicalExpressions_original index,
+        physicalNumeratorBounds index, physicalNumeratorBounds_original index⟩⟩
+    ⟨⟨physicalReciprocal, physicalScaledNumerators index, physicalResiduals index, physicalBlock⟩,
+      ⟨rfl, vectorOfFn_apply _ _, vectorOfFn_apply _ _, by dsimp only; rfl⟩⟩)
 
 /-- All constructed original radial-cell sources admit their actual retained physical piece coefficients. -/
 private theorem physicalPrograms_admitted (index : Fin physicalPartition.count) :
     (physicalPrograms index).Admits ((physicalPieces.get index).turningCoefficient 1) :=
-  Prepared.segment_interval_program_admitted physicalChord physicalFirst physicalLast rfl physicalChordPreparation
-    false physicalPivot rfl physicalMinimum physicalCeiling physicalMinimum_positive physicalFirstBound
-    physicalLastBound physicalSign rfl (physicalCells index).lower (physicalCells index).upper
-    (physicalInitial index) (physicalTerminal index) (physicalPieces.get index)
-    (physicalExpressions index) (physicalExpressions_original index)
-    (physicalNumeratorBounds index) (physicalNumeratorBounds_original index) physicalReciprocal rfl
-    (physicalScaledNumerators index) (physicalResiduals index)
-    (vectorOfFn_apply _ _) (vectorOfFn_apply _ _) physicalBlock rfl (physicalPrograms index) (vectorOfFn_apply _ _)
+  Prepared.segment_interval_program_admitted
+    ⟨⟨physicalChord, physicalFirst, physicalLast, rfl, physicalChordPreparation, false, physicalPivot, rfl⟩,
+      ⟨physicalMinimum, physicalCeiling, physicalMinimum_positive, physicalFirstBound, physicalLastBound,
+        physicalSign, rfl⟩,
+      ⟨(physicalCells index).lower, (physicalCells index).upper, physicalInitial index, physicalTerminal index,
+        physicalPieces.get index, physicalExpressions index, physicalExpressions_original index,
+        physicalNumeratorBounds index, physicalNumeratorBounds_original index⟩⟩
+    ⟨⟨physicalReciprocal, physicalScaledNumerators index, physicalResiduals index, physicalBlock⟩,
+      ⟨rfl, vectorOfFn_apply _ _, vectorOfFn_apply _ _, by dsimp only; rfl⟩⟩
+    (physicalPrograms index) (vectorOfFn_apply _ _)
 
 /-- The actual original cell-source heads are materialized once from the retained program vector. -/
 private def physicalHeadOutputs := vectorOfFn (fun index : Fin physicalPartition.count =>
@@ -2925,36 +2929,36 @@ cover chain. Both original word folds and the whole-quarter observations
 are adopted rather than reconstructed.
 -/
 private def equivalent : Equivalence.NamedEquivalent (quarterOutputs 0).name output.name :=
-  Prepared.cover_segment_output_equivalent_ofObservations curves spans preparations axes
-    (fun index side => (partials index) side) partials_original
-    (fun index side => (pivots index) side) (fun index side => (transverses index) side)
-    (fun index side => (pivotDerivatives index) side) (fun index side => (transverseDerivatives index) side)
-    pivots_original transverses_original
-    (fun index side => by rewrite [pivotDerivatives, vectorOfFn_apply, vectorOfFn_apply]; rfl)
-    (fun index side => by rewrite [transverseDerivatives, vectorOfFn_apply, vectorOfFn_apply]; rfl)
-    radii factors slopeSources.factor_original (fun index => cells.get index)
-    (fun index => cutPoints index.castSucc) (fun index => cutPoints index.succ)
-    (fun index => by
-      change cutPoints index.castSucc = (canonical.curves 0).point (sourceSpans index).lower
-      rewrite [sourceSpans, vectorOfFn_apply]
-      exact cutPoints_start index)
-    (fun index => by
-      change cutPoints index.succ = (canonical.curves 0).point (sourceSpans index).upper
-      rewrite [sourceSpans, vectorOfFn_apply]
-      exact cutPoints_finish index)
-    (fun index time _ => by
-      change (canonical.curves 0).denominatorAt time ≠ 0
-      rewrite [firstCurve]
-      exact Line.segment_defined 1 ⟨0, 1⟩ time)
-    (fun index => chords_original index) (fun _ => rfl)
-    (fun index side => (values.get index).get side) (fun index side => (floors index) side)
-    slopeSources.targetFloor_original
-    (fun index => by rewrite [show radii index = _ from slopeSources.radius_original index]; exact Basic.le_refl _)
-    (fun index _ => programs index) admitted (fun index => common index) common_admitted
-    (fun index => heads index) (fun index => heads index)
-    (fun index => geometries index) (fun index => geometries index)
-    (fun index => vectorOfFn_apply _ index) (fun index => vectorOfFn_apply _ index)
-    (fun index => vectorOfFn_apply _ index) (fun index => vectorOfFn_apply _ index)
+  Prepared.cover_segment_output_equivalent_ofObservations
+    (fun index =>
+      ⟨⟨curves index, spans index, preparations index, axes index,
+          fun side => (partials index) side, partials_original index,
+          fun side => (pivots index) side, fun side => (transverses index) side,
+          fun side => (pivotDerivatives index) side, fun side => (transverseDerivatives index) side⟩,
+        ⟨⟨radii index, factors index, fun side => (values.get index).get side, fun side => (floors index) side⟩,
+          ⟨pivots_original index, transverses_original index,
+            fun side => by dsimp only; rewrite [pivotDerivatives, vectorOfFn_apply, vectorOfFn_apply]; rfl,
+            fun side => by dsimp only; rewrite [transverseDerivatives, vectorOfFn_apply, vectorOfFn_apply]; rfl,
+            slopeSources.factor_original index,
+            by rewrite [show radii index = _ from slopeSources.radius_original index]; exact Basic.le_refl _⟩⟩,
+        ⟨⟨cells.get index, cutPoints index.castSucc, cutPoints index.succ⟩,
+          ⟨by
+              change cutPoints index.castSucc = (canonical.curves 0).point (sourceSpans index).lower
+              rewrite [sourceSpans, vectorOfFn_apply]
+              exact cutPoints_start index,
+            by
+              change cutPoints index.succ = (canonical.curves 0).point (sourceSpans index).upper
+              rewrite [sourceSpans, vectorOfFn_apply]
+              exact cutPoints_finish index,
+            fun time _ => by
+              change (canonical.curves 0).denominatorAt time ≠ 0
+              rewrite [firstCurve]
+              exact Line.segment_defined 1 ⟨0, 1⟩ time,
+            chords_original index, rfl, slopeSources.targetFloor_original index⟩⟩,
+        ⟨fun _ => programs index, common index, heads index, heads index,
+          vectorOfFn_apply _ index, vectorOfFn_apply _ index⟩⟩)
+    (fun index => ⟨admitted index, common_admitted index⟩)
+    (fun index => ⟨geometries index, geometries index, vectorOfFn_apply _ index, vectorOfFn_apply _ index⟩)
     prepared cover leaves rfl (fun index => (entries index).1.coverLeaf) leafAt_original intervals rfl rfl
     (fun _ => rfl) sourceSpans_original (fun index => DependentVector.ofFn_get _ index)
     (fun index => vectorOfFn_apply _ index)

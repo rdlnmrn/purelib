@@ -44,7 +44,7 @@ theorem polynomial_sum {count : Nat} (polynomial : CoefficientPolynomial)
       ring1
   | succ count previous =>
       rewrite [OfFn.Basic.ofFn_succ] at chain
-      have first_eq : (intervals 0).start = start := chain.start_eq (Nat.zero_lt_succ _)
+      have first_eq : (intervals 0).start = start := chain.first_start (Nat.zero_lt_succ _)
       rewrite [FiniteSum.Fin.sumFin_succ,
         previous (fun index => intervals index.succ) chain.tail, first_eq]
       exact (Integral.definiteIntegral_concat polynomial (Cast.Path.ofCoordinate start)

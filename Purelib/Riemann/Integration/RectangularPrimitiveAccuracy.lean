@@ -58,6 +58,23 @@ open Purelib.Data.Gaussian.Basic.Canonical
 
 open Purelib.Approximation.Rational in
 set_option genInjectivity false in
+/-- Cached scale, bound and accuracy laws for `GridPrimitiveAccuracy`. -/
+structure GridPrimitiveAccuracyLaws {polynomial numerator : Polynomial} {ambient : Box}
+    {clearance : RegionClearance polynomial ambient} (bounds : PrimitiveOverlapBounds clearance numerator)
+    (columns : Nat) (target : Coordinate) (pairs : Nat)
+    (edgeScale scale : Coordinate) (index : Nat) (edgeBound globalBound : Coordinate) : Prop where
+  /-- The edge-scale cache equals the original coefficient bound times ambient diagonal formula. -/
+  edgeScale_eq : edgeScale = 24 * (1 / 256) * bounds.weight pairs * ambient.diagonalSq
+  /-- The global scale equals the original gluing factor times the exact edge scale. -/
+  scale_eq : scale = (8 * (columns : Coordinate) ^ 2 + 2) * edgeScale
+  /-- The edge bound equals the exact quarter-radius refinement of its retained scale. -/
+  edgeBound_eq : edgeBound = quarterRadius edgeScale index
+  /-- The global bound equals the original gluing factor times the retained edge bound. -/
+  globalBound_eq : globalBound = (8 * (columns : Coordinate) ^ 2 + 2) * edgeBound
+  /-- The exact retained global bound is strictly below the original target. -/
+  accurate : globalBound < target
+
+set_option genInjectivity false in
 /-- A paid rectangular primitive-gluing request retaining edge scale, grid scale and exact refinement depth.
 
 The cached local and global bounds retain their exact geometric formulas, and the global bound is strictly below the
@@ -66,19 +83,12 @@ structure GridPrimitiveAccuracy {polynomial numerator : Polynomial} {ambient : B
     {clearance : RegionClearance polynomial ambient} (bounds : PrimitiveOverlapBounds clearance numerator)
     (columns : Nat) (target : Coordinate) (pairs : optParam Nat 0) where
   /-- The cached original ambient edge-error scale. -/ edgeScale : Coordinate
-  /-- The edge-scale cache equals the original coefficient bound times ambient diagonal formula. -/ edgeScale_eq :
-    edgeScale = 24 * (1 / 256) * bounds.weight pairs * ambient.diagonalSq
   /-- The cached original width-dependent global scale. -/ scale : Coordinate
-  /-- The global scale equals the original gluing factor times the exact edge scale. -/ scale_eq : scale = (8 * (columns
-    : Coordinate) ^ 2 + 2) * edgeScale
   /-- The retained common inverse-model refinement depth. -/ index : Nat
   /-- The cached original edge bound at the retained depth. -/ edgeBound : Coordinate
-  /-- The edge bound equals the exact quarter-radius refinement of its retained scale. -/ edgeBound_eq : edgeBound =
-    quarterRadius edgeScale index
   /-- The cached original width-dependent global bound. -/ globalBound : Coordinate
-  /-- The global bound equals the original gluing factor times the retained edge bound. -/ globalBound_eq : globalBound
-    = (8 * (columns : Coordinate) ^ 2 + 2) * edgeBound
-  /-- The exact retained global bound is strictly below the original target. -/ accurate : globalBound < target
+  /-- The cached scale, bound and target-accuracy laws. -/
+  laws : GridPrimitiveAccuracyLaws bounds columns target pairs edgeScale scale index edgeBound globalBound
 
 constructive_injectivity GridPrimitiveAccuracy
 
@@ -87,6 +97,32 @@ namespace GridPrimitiveAccuracy
 variable {polynomial numerator : Polynomial} {ambient : Normalization.InverseRootPolynomial.Box}
   {clearance : RegionClearance polynomial ambient}
     {bounds : PrimitiveOverlapBounds clearance numerator} {columns : Nat} {target : Coordinate}
+
+/-- The edge-scale cache equals the original coefficient bound times ambient diagonal formula. -/
+theorem edgeScale_eq (request : GridPrimitiveAccuracy bounds columns target pairs) :
+    request.edgeScale = 24 * (1 / 256) * bounds.weight pairs * ambient.diagonalSq :=
+  request.laws.edgeScale_eq
+
+/-- The global scale equals the original gluing factor times the exact edge scale. -/
+theorem scale_eq (request : GridPrimitiveAccuracy bounds columns target pairs) :
+    request.scale = (8 * (columns : Coordinate) ^ 2 + 2) * request.edgeScale :=
+  request.laws.scale_eq
+
+open Purelib.Approximation.Rational in
+/-- The edge bound equals the exact quarter-radius refinement of its retained scale. -/
+theorem edgeBound_eq (request : GridPrimitiveAccuracy bounds columns target pairs) :
+    request.edgeBound = quarterRadius request.edgeScale request.index :=
+  request.laws.edgeBound_eq
+
+/-- The global bound equals the original gluing factor times the retained edge bound. -/
+theorem globalBound_eq (request : GridPrimitiveAccuracy bounds columns target pairs) :
+    request.globalBound = (8 * (columns : Coordinate) ^ 2 + 2) * request.edgeBound :=
+  request.laws.globalBound_eq
+
+/-- The exact retained global bound is strictly below the original target. -/
+theorem accurate (request : GridPrimitiveAccuracy bounds columns target pairs) :
+    request.globalBound < target :=
+  request.laws.accurate
 
 section
 open Purelib.Data.Rat
@@ -134,15 +170,17 @@ def build (bounds : PrimitiveOverlapBounds clearance numerator) (columns : Nat) 
     simp only [globalBound, edgeBound, scale, quarterRadius_eq_mul_pow]
     ring1
   { edgeScale := edgeScale
-    edgeScale_eq := rfl
     scale := scale
-    scale_eq := by dsimp only [scale]; rw [factorEq]
     index := index
     edgeBound := edgeBound
-    edgeBound_eq := rfl
     globalBound := globalBound
-    globalBound_eq := by dsimp only [globalBound]; rw [factorEq]
-    accurate := equal.trans_lt (Geometric.Search.firstQuarterBelow_accurate scale scaleNonnegative 0 target positive) }
+    laws :=
+      { edgeScale_eq := rfl
+        scale_eq := by dsimp only [scale]; rw [factorEq]
+        edgeBound_eq := rfl
+        globalBound_eq := by dsimp only [globalBound]; rw [factorEq]
+        accurate := equal.trans_lt
+          (Geometric.Search.firstQuarterBelow_accurate scale scaleNonnegative 0 target positive) } }
 
 open Purelib.Approximation.Rational in
 /-- The retained original edge bound is nonnegative. -/
@@ -453,17 +491,20 @@ certificates. -/
   Nat) :
     GridPrimitiveAccuracy bounds columns target pairs :=
   let index := max minimum request.index
-  { edgeScale := request.edgeScale, edgeScale_eq := request.edgeScale_eq
-    scale := request.scale, scale_eq := request.scale_eq
+  { edgeScale := request.edgeScale
+    scale := request.scale
     index := index
-    edgeBound := quarterRadius request.edgeScale index, edgeBound_eq := rfl
+    edgeBound := quarterRadius request.edgeScale index
     globalBound := quarterRadius request.scale index
-    globalBound_eq := by rw [request.scale_eq]; simp only [quarterRadius_eq_mul_pow]; ring1
-    accurate := (quarterRadius_antitone
-      (scale_nonnegative request)
-      (Data.Nat.Order.le_max_right _ _)).trans_lt
-      ((globalBound_eq_quarter
-        request).symm.trans_lt request.accurate) }
+    laws :=
+      { edgeScale_eq := request.edgeScale_eq
+        scale_eq := request.scale_eq
+        edgeBound_eq := rfl
+        globalBound_eq := by rw [request.scale_eq]; simp only [quarterRadius_eq_mul_pow]; ring1
+        accurate := (quarterRadius_antitone
+          (scale_nonnegative request)
+          (Data.Nat.Order.le_max_right _ _)).trans_lt
+          ((globalBound_eq_quarter request).symm.trans_lt request.accurate) } }
 
 /-- Read the intrinsic gluing charge at the stage of an existing numerical bank.
 
@@ -485,8 +526,8 @@ refinement of the existing bank is needed.
   have accurate : globalBound < globalBound + 1 := by
     have later := Arithmetic.add_lt_add_left_direct (by decide : (0 : Coordinate) < 1) globalBound
     exact (by ring1 : globalBound = globalBound + 0).trans_lt later
-  ⟨globalBound + 1, ⟨⟨edgeScale, rfl, factor * edgeScale, congrArg (· * edgeScale) factorEq, index, edgeBound, rfl,
-    globalBound, congrArg (· * edgeBound) factorEq, accurate⟩, rfl⟩⟩
+  ⟨globalBound + 1, ⟨⟨edgeScale, factor * edgeScale, index, edgeBound, globalBound,
+    ⟨rfl, congrArg (· * edgeScale) factorEq, rfl, congrArg (· * edgeBound) factorEq, accurate⟩⟩, rfl⟩⟩
 
 /-- The raised grid accuracy index is at least the requested minimum. -/
 theorem atLeast_index_ge (request : GridPrimitiveAccuracy bounds columns target pairs) (minimum :

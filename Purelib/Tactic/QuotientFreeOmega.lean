@@ -1,13 +1,13 @@
 module
-public import Purelib.Tactic.Omega.Constraint
-public import Purelib.Tactic.Omega.LinearCombination
-public import Purelib.Tactic.Omega.NatLinear
+public import Purelib.Tactic.Omega.Constraint -- shake: keep
+public import Purelib.Tactic.Omega.LinearCombination -- shake: keep
+public import Purelib.Tactic.Omega.NatLinear -- shake: keep
 -- Generated client proofs retain these original integer comparison certificates.
-public import Purelib.Data.Int.Order
+public import Purelib.Data.Int.Order -- shake: keep
 -- Generated client equalities retain the original integer subtraction certificate.
-public import Purelib.Data.Int.Arithmetic
+public import Purelib.Data.Int.Arithmetic -- shake: keep
 -- Generated division certificates retain the original positive-divisor operations.
-public import Purelib.Data.Int.Division
+public import Purelib.Data.Int.Division -- shake: keep
 
 public meta import Lean.Elab.Tactic.Omega.OmegaM
 public meta import Lean.Elab.Tactic.Omega.Frontend

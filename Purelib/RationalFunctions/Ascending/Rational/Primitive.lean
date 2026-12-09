@@ -2,12 +2,13 @@ module
 
 public import Purelib.RationalFunctions.Ascending.Rational.Bounds.Coordinates
 public import Purelib.Polynomial.Ascending.Rational.Integral
-import Purelib.Approximation.Gaussian.Segment.Increment
+import Purelib.Data.Rat.Interval.Increment
+import Purelib.RationalFunctions.Ascending.Rational.Bounds.Interval
 import Purelib.Data.Rat.Bounds.Square
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 public import Purelib.RationalFunctions.Ascending.Rational.Derivative
-public import Purelib.RationalFunctions.Ascending.Rational.Secant
+import Purelib.RationalFunctions.Ascending.Rational.Secant
 public import Purelib.Polynomial.Ascending.Rational.Coefficientwise.Preparation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Gaussian.Field
@@ -257,8 +258,8 @@ open Purelib.Polynomial.Dense.Rational.Bounds
 /-- A checked rational primitive controls the finite polynomial integral of any uniformly close real coefficient.
 
 The four supplied scalar tables and six quotient bounds belong to the same
-original candidate. Their genuine positive denominator floor holds throughout
-the retained closed interval. The multiplier is an arbitrary rational, and the
+original candidate. The positive denominator floor certifies where the
+candidate is defined. The multiplier is an arbitrary rational, and the
 two contained endpoints may occur in either order. Finite midpoint subdivision
 removes both actual Taylor remainders; no integral estimate is supplied.
 -/
@@ -273,8 +274,6 @@ theorem compare_polynomial_integral
     (values : Quotient.Values numerator denominator numeratorDerivative denominatorDerivative interval)
     (floor : Rational) (floorPositive : 0 < floor)
     (lower : ∀ point, interval.Contains point → floor ≤ denominator.eval point ^ 2)
-    (candidateDefined : ∀ point, interval.Contains point →
-      candidate.Defined (Gaussian.Cast.Path.ofCoordinate point))
     (integrandDefined : ∀ point, interval.Contains point →
       integrand.Defined (Gaussian.Cast.Path.ofCoordinate point))
     (polynomial : CoefficientPolynomial) (multiplier bound : Rational)
@@ -294,49 +293,17 @@ theorem compare_polynomial_integral
     values.numeratorTaylor values.denominatorTaylor floor
   let polynomialRemainder := Taylor.taylorRemainderBound table interval
   let quartic := 4 * (multiplier ^ 2 * rationalRemainder + polynomialRemainder)
-  have numeratorNonnegative := Lipschitz.denseHornerSqBounds_nonneg numerator interval
-  have denominatorNonnegative := Lipschitz.denseHornerSqBounds_nonneg denominator interval
-  have numeratorDerivativeNonnegative := Lipschitz.denseHornerSqBounds_nonneg numeratorDerivative interval
-  have denominatorDerivativeNonnegative := Lipschitz.denseHornerSqBounds_nonneg denominatorDerivative interval
-  change 0 ≤ (Lipschitz.denseHornerSqBounds numerator interval).value ∧
-    0 ≤ (Lipschitz.denseHornerSqBounds numerator interval).slope at numeratorNonnegative
-  rewrite [← values.numeratorBounds_original] at numeratorNonnegative
-  change 0 ≤ (Lipschitz.denseHornerSqBounds denominator interval).value ∧
-    0 ≤ (Lipschitz.denseHornerSqBounds denominator interval).slope at denominatorNonnegative
-  rewrite [← values.denominatorBounds_original] at denominatorNonnegative
-  change 0 ≤ (Lipschitz.denseHornerSqBounds numeratorDerivative interval).value ∧
-    0 ≤ (Lipschitz.denseHornerSqBounds numeratorDerivative interval).slope at numeratorDerivativeNonnegative
-  rewrite [← values.numeratorDerivativeBounds_original] at numeratorDerivativeNonnegative
-  change 0 ≤ (Lipschitz.denseHornerSqBounds denominatorDerivative interval).value ∧
-    0 ≤ (Lipschitz.denseHornerSqBounds denominatorDerivative interval).slope at denominatorDerivativeNonnegative
-  rewrite [← values.denominatorDerivativeBounds_original] at denominatorDerivativeNonnegative
-  have numeratorTaylorNonnegative : 0 ≤ values.numeratorTaylor := by
-    rewrite [values.numeratorTaylor_original]
-    exact (Taylor.taylorRemainderBound_pos numerator interval).le
-  have denominatorTaylorNonnegative : 0 ≤ values.denominatorTaylor := by
-    rewrite [values.denominatorTaylor_original]
-    exact (Taylor.taylorRemainderBound_pos denominator interval).le
-  have rationalNonnegative : 0 ≤ rationalRemainder := Quotient.remainderBound_nonnegative
-    values.numeratorBounds values.denominatorBounds values.numeratorDerivativeBounds values.denominatorDerivativeBounds
-    values.numeratorTaylor values.denominatorTaylor floor floorPositive
-    numeratorNonnegative.1 denominatorNonnegative.1 denominatorNonnegative.2
-    numeratorDerivativeNonnegative.1 denominatorDerivativeNonnegative.1
-    numeratorTaylorNonnegative denominatorTaylorNonnegative
-  have addNonnegative {a b : Rational} (first : 0 ≤ a) (second : 0 ≤ b) : 0 ≤ a + b :=
-    (show (0 : Rational) = 0 + 0 by ring1).trans_le (Arithmetic.add_le_add_direct first second)
-  have quarticNonnegative : 0 ≤ quartic := Arithmetic.mul_nonneg_direct (by decide)
-    (addNonnegative
-      (Arithmetic.mul_nonneg_direct (Arithmetic.sq_nonneg_direct multiplier) rationalNonnegative)
-      (Taylor.taylorRemainderBound_pos table interval).le)
+  have candidateDefined (point : Rational) (inside : interval.Contains point) :
+      candidate.Defined (Gaussian.Cast.Path.ofCoordinate point) :=
+    candidate.defined_ofFloor denominatorOriginal floor floorPositive point (lower point inside)
   let scalar := fun point => multiplier * (candidate.eval (Gaussian.Cast.Path.ofCoordinate point)).re -
     Evaluation.scalarEval point primitive
-  let value := fun point => (⟨scalar point, 0⟩ : Gaussian.Basic.Canonical)
   have polynomialDerivative (point : Rational) :
       (Dense.Derivative.derivative table).eval point = Evaluation.scalarEval point polynomial := by
     rewrite [Dense.derivative_eval, Antiderivative.derivative_antiderivative]
     rfl
   have localBound {x y : Rational} (xInside : interval.Contains x) (yInside : interval.Contains y) :
-      Gaussian.Norm.Basic.normSq (value x - value y) ≤
+      (scalar x - scalar y) ^ 2 ≤
         (2 * bound) * (x - y) ^ 2 + quartic * (x - y) ^ 4 := by
     let rationalError := (candidate.eval (Gaussian.Cast.Path.ofCoordinate x)).re -
       (candidate.eval (Gaussian.Cast.Path.ofCoordinate y)).re -
@@ -382,34 +349,24 @@ theorem compare_polynomial_integral
       (multiplier * rationalError - polynomialError) (coefficient * (x - y))
     have estimate := squared.trans (Arithmetic.mul_le_mul_of_nonneg_left_direct
       (Arithmetic.add_le_add_direct errors linear) (by decide : (0 : Rational) ≤ 2))
-    have norm : Gaussian.Norm.Basic.normSq (value x - value y) = (scalar x - scalar y) ^ 2 := by
-      rewrite [Gaussian.Norm.Basic.normSq_eq_canonical]
-      change (scalar x - scalar y) * (scalar x - scalar y) + (0 - 0) * (0 - 0) = _
-      ring1
-    rewrite [norm, identity]
+    rewrite [identity]
     exact estimate.trans_eq (by dsimp only [quartic]; ring1)
-  have whole := Purelib.Approximation.Gaussian.Segment.Increment.remove_quartic value interval
-    (2 * bound) quartic quarticNonnegative localBound finishInside startInside
-  have integralReading : (Integral.definiteIntegral polynomial (Gaussian.Cast.Path.ofCoordinate start)
-      (Gaussian.Cast.Path.ofCoordinate finish)).re =
-      Evaluation.scalarEval finish primitive - Evaluation.scalarEval start primitive := by
-    dsimp only [Integral.definiteIntegral]
-    change (GaussianEvaluation.eval primitive (Gaussian.RationalEmbedding.ComplexLog.scalar finish) -
-      GaussianEvaluation.eval primitive (Gaussian.RationalEmbedding.ComplexLog.scalar start)).re = _
-    rewrite [GaussianEvaluation.eval_scalar, GaussianEvaluation.eval_scalar]
-    rfl
-  have identity : Gaussian.Norm.Basic.normSq (value finish - value start) =
-      (multiplier * (candidate.increment (Gaussian.Cast.Path.ofCoordinate start)
-          (Gaussian.Cast.Path.ofCoordinate finish)).re -
-        (Integral.definiteIntegral polynomial (Gaussian.Cast.Path.ofCoordinate start)
-          (Gaussian.Cast.Path.ofCoordinate finish)).re) ^ 2 := by
-    rewrite [integralReading]
-    rewrite [Gaussian.Norm.Basic.normSq_eq_canonical]
-    change (scalar finish - scalar start) * (scalar finish - scalar start) + (0 - 0) * (0 - 0) = _
+  have whole := Rat.Interval.Increment.remove_quartic_of_split
+    (fun x y => (scalar x - scalar y) ^ 2) interval (by
+      intro x y _ _
+      let middle := (x + y) / 2
+      have split : scalar x - scalar y = (scalar x - scalar middle) + (scalar middle - scalar y) := by ring1
+      exact (congrArg (· ^ 2) split).trans_le
+        (Rat.Bounds.Square.add_sq_le_two (scalar x - scalar middle) (scalar middle - scalar y)))
+    (2 * bound) quartic localBound finishInside startInside
+  have integralReading := congrArg Gaussian.Basic.re (Integral.definiteIntegral_real polynomial start finish)
+  change (Integral.definiteIntegral polynomial (Gaussian.Cast.Path.ofCoordinate start)
+    (Gaussian.Cast.Path.ofCoordinate finish)).re =
+      Evaluation.scalarEval finish primitive - Evaluation.scalarEval start primitive at integralReading
+  rewrite [integralReading]
+  exact (show _ = (scalar finish - scalar start) ^ 2 by
     dsimp only [scalar, RationalPolynomial.increment, Gaussian.Basic.sub_re]
-    ring1
-  rewrite [identity] at whole
-  exact whole
+    ring1).trans_le whole
 
 end Purelib.RationalFunctions.Ascending.Rational.Basic.RationalPolynomial.Primitive.Certificate
 

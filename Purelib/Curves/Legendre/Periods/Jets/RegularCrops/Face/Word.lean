@@ -74,7 +74,7 @@ variable (bank : FaceBank kept budgets tolerance positive)
   DependentProduct parents (fun index =>
     DependentProduct (splits.partitionAt index).intervals (fun position =>
       let face := bank.entry kept budgets tolerance positive index position
-      PointReadings face.2.2.1.numerics.anchors face.2.2.1.numerics.offsets
+      PointReadings face.observed.numerics.anchors face.observed.numerics.offsets
         (Preparation.endpointPoints (fragment := (located.fragmentsAt index).fragmentAt position))))
 
 /-- Read one pair of endpoint views from the supplied whole occurrence bank. -/
@@ -113,10 +113,10 @@ def ValueZeroReadings.internalGaps
     (readings : ValueZeroReadings (localCount := localCount) (located := located)
       (classified := classified) (regular := regular) (occurrences := occurrences)
       domains requested requestTarget coefficientTarget requestedPositive minimum)
-    (banked : ParentBank (kept := readings.1.2)) :=
+    (banked : ParentBank (kept := readings.crops)) :=
   let views := ValueZeroReadings.endpointBank domains requested requestTarget coefficientTarget
     requestedPositive minimum readings
-  FaceBank.internalGaps readings.1.2 readings.1.1.1 readings.2 views banked
+  FaceBank.internalGaps readings.crops readings.budgets readings.faceBank views banked
 
 end
 

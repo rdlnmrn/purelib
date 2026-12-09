@@ -6,6 +6,7 @@ import Purelib.Geometry.Triangles.BoxRefinement.InteriorDisjoint.LineCuts
 import Purelib.Geometry.Triangles.InteriorPoint.SideOverlap
 import Purelib.Data.Rat.Interval.ConvexCombination
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Overlapping selected original sides -/
 
@@ -23,7 +24,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Triangles (InteriorPoint)
 open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.Crossing.Chain (point)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 attribute [local instance high] Purelib.Algebra.Group.Negation.subNegZeroMonoid

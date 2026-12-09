@@ -14,6 +14,7 @@ import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Approximation.Gaussian.Division.Cancellation
 
 /-!
 # Fixed-spatial-point parameter channels from an original regular parallel point

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Data.Function.Iterate
-public import Purelib.Polynomial.Ascending.Rational.Evaluation.Composition
+import Purelib.Polynomial.Ascending.Rational.Evaluation.Composition
 public import Purelib.Polynomial.Ascending.Rational.GaussianEvaluation.Composition
 import Purelib.Tactic.Ring
 

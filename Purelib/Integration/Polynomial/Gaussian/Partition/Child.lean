@@ -4,7 +4,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Rat.Fraction.Field
-public import Purelib.Integration.Partition.Interval
+public import Purelib.Data.Rat.Interval.Partition
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 public import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 public import Purelib.Integration.Polynomial.Gaussian.Segment.Basic

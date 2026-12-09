@@ -9,7 +9,7 @@ public import Purelib.RationalFunctions.Curve.Turning.Map
 import Purelib.RationalFunctions.Curve.Turning.Scale
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Approximation.Gaussian.Arithmetic.Add
-public import Purelib.Integration.Program.Gaussian.Admission.Reversal
+import Purelib.Integration.Program.Gaussian.Admission.Reversal
 public import Purelib.Geometry.Plane.Metric.Connection.Scaled.FrameChange.Curve
 public import Purelib.Geometry.Surfaces.Triangulation.Face.Program
 public import Purelib.Geometry.Triangles.Radial
@@ -48,37 +48,37 @@ namespace Source
 section
 
 variable {metric : Field} {map : RationalMap} {expressions : RationalMap.Expressions map}
-variable (points velocities : Rational → Point Rational)
-variable (mapAdmitted : ∀ time, expressions.Admitted (points time))
-variable (mapData : ∀ time, RationalMap.Differential expressions (points time) (mapAdmitted time))
-variable (pullback : Field.Pullback metric expressions)
-variable {targetAdmitted : ∀ time, metric.Admitted (mapData time).image}
-variable {targetData : ∀ time, Field.Differential metric (mapData time).image (targetAdmitted time)}
-variable {targetPartials : Field.Expressions metric} {targetExpressions : Expressions metric targetPartials}
-variable {targetRetained : ∀ time, (targetData time).expressions = targetPartials}
-variable {targetConnection : ∀ time, Connection (targetData time)}
-variable (targetDifferential : ∀ time,
-  Differential targetExpressions (targetData time) (targetRetained time) (targetConnection time))
-variable {sourceAdmitted : ∀ time, pullback.source.Admitted (points time)}
-variable {sourceData : ∀ time, Field.Differential pullback.source (points time) (sourceAdmitted time)}
-variable {sourcePartials : Field.Expressions pullback.source}
-variable {sourceExpressions : Expressions pullback.source sourcePartials}
-variable {sourceRetained : ∀ time, (sourceData time).expressions = sourcePartials}
-variable {sourceConnection : ∀ time, Connection (sourceData time)}
-variable (sourceDifferential : ∀ time,
-  Differential sourceExpressions (sourceData time) (sourceRetained time) (sourceConnection time))
-variable {targetCurvature : Curvature.Expressions targetExpressions}
-variable {sourceCurvature : Curvature.Expressions sourceExpressions}
-variable {parameter : Rational} {targetDensity sourceDensity : RationalFunction 2}
-variable {targetFactor : Field.DeterminantFactor metric parameter targetDensity}
-variable {sourceFactor : Field.DeterminantFactor pullback.source parameter sourceDensity}
-variable (frames : ∀ time,
-  Gram.Frame (targetData time).form (targetFactor.parameterMap (targetData time)) (⟨1, 0⟩ : Point Rational))
-variable (targetScaled : Scaled targetCurvature targetFactor.factorization)
-variable (sourceScaled : Scaled sourceCurvature sourceFactor.factorization)
-variable (change : FrameChange targetScaled pullback)
-variable (orientation : Rational) (orientationSquare : orientation * orientation = 1)
-variable (orientationPositive : ∀ time, 0 < orientation * (mapData time).factor)
+  (points velocities : Rational → Point Rational)
+  (mapAdmitted : ∀ time, expressions.Admitted (points time))
+  (mapData : ∀ time, RationalMap.Differential expressions (points time) (mapAdmitted time))
+  (pullback : Field.Pullback metric expressions)
+  {targetAdmitted : ∀ time, metric.Admitted (mapData time).image}
+  {targetData : ∀ time, Field.Differential metric (mapData time).image (targetAdmitted time)}
+  {targetPartials : Field.Expressions metric} {targetExpressions : Expressions metric targetPartials}
+  {targetRetained : ∀ time, (targetData time).expressions = targetPartials}
+  {targetConnection : ∀ time, Connection (targetData time)}
+  (targetDifferential : ∀ time,
+    Differential targetExpressions (targetData time) (targetRetained time) (targetConnection time))
+  {sourceAdmitted : ∀ time, pullback.source.Admitted (points time)}
+  {sourceData : ∀ time, Field.Differential pullback.source (points time) (sourceAdmitted time)}
+  {sourcePartials : Field.Expressions pullback.source}
+  {sourceExpressions : Expressions pullback.source sourcePartials}
+  {sourceRetained : ∀ time, (sourceData time).expressions = sourcePartials}
+  {sourceConnection : ∀ time, Connection (sourceData time)}
+  (sourceDifferential : ∀ time,
+    Differential sourceExpressions (sourceData time) (sourceRetained time) (sourceConnection time))
+  {targetCurvature : Curvature.Expressions targetExpressions}
+  {sourceCurvature : Curvature.Expressions sourceExpressions}
+  {parameter : Rational} {targetDensity sourceDensity : RationalFunction 2}
+  {targetFactor : Field.DeterminantFactor metric parameter targetDensity}
+  {sourceFactor : Field.DeterminantFactor pullback.source parameter sourceDensity}
+  (frames : ∀ time,
+    Gram.Frame (targetData time).form (targetFactor.parameterMap (targetData time)) (⟨1, 0⟩ : Point Rational))
+  (targetScaled : Scaled targetCurvature targetFactor.factorization)
+  (sourceScaled : Scaled sourceCurvature sourceFactor.factorization)
+  (change : FrameChange targetScaled pullback)
+  (orientation : Rational) (orientationSquare : orientation * orientation = 1)
+  (orientationPositive : ∀ time, 0 < orientation * (mapData time).factor)
 
 include targetDifferential sourceDifferential frames orientationSquare orientationPositive
 
@@ -149,38 +149,38 @@ end
 section
 
 variable {metric : Field} {map : RationalMap} {expressions : RationalMap.Expressions map}
-variable {curve : RationalCurve}
-variable (prepared : RationalCurve.Turning.Prepared curve 0 1)
-variable (mapAdmitted : ∀ time, expressions.Admitted (prepared.chartPoint time))
-variable (mapData : ∀ time, RationalMap.Differential expressions (prepared.chartPoint time) (mapAdmitted time))
-variable (pullback : Field.Pullback metric expressions)
-variable {targetAdmitted : ∀ time, metric.Admitted (mapData time).image}
-variable {targetData : ∀ time, Field.Differential metric (mapData time).image (targetAdmitted time)}
-variable {targetPartials : Field.Expressions metric} {targetExpressions : Expressions metric targetPartials}
-variable {targetRetained : ∀ time, (targetData time).expressions = targetPartials}
-variable {targetConnection : ∀ time, Connection (targetData time)}
-variable (targetDifferential : ∀ time,
-  Differential targetExpressions (targetData time) (targetRetained time) (targetConnection time))
-variable {sourceAdmitted : ∀ time, pullback.source.Admitted (prepared.chartPoint time)}
-variable {sourceData : ∀ time, Field.Differential pullback.source (prepared.chartPoint time) (sourceAdmitted time)}
-variable {sourcePartials : Field.Expressions pullback.source}
-variable {sourceExpressions : Expressions pullback.source sourcePartials}
-variable {sourceRetained : ∀ time, (sourceData time).expressions = sourcePartials}
-variable {sourceConnection : ∀ time, Connection (sourceData time)}
-variable (sourceDifferential : ∀ time,
-  Differential sourceExpressions (sourceData time) (sourceRetained time) (sourceConnection time))
-variable {targetCurvature : Curvature.Expressions targetExpressions}
-variable {sourceCurvature : Curvature.Expressions sourceExpressions}
-variable {parameter : Rational} {targetDensity sourceDensity : RationalFunction 2}
-variable {targetFactor : Field.DeterminantFactor metric parameter targetDensity}
-variable {sourceFactor : Field.DeterminantFactor pullback.source parameter sourceDensity}
-variable (frames : ∀ time,
-  Gram.Frame (targetData time).form (targetFactor.parameterMap (targetData time)) (⟨1, 0⟩ : Point Rational))
-variable (targetScaled : Scaled targetCurvature targetFactor.factorization)
-variable (sourceScaled : Scaled sourceCurvature sourceFactor.factorization)
-variable (change : FrameChange targetScaled pullback)
-variable (orientation : Rational) (orientationSquare : orientation * orientation = 1)
-variable (orientationPositive : ∀ time, 0 < orientation * (mapData time).factor)
+  {curve : RationalCurve}
+  (prepared : RationalCurve.Turning.Prepared curve 0 1)
+  (mapAdmitted : ∀ time, expressions.Admitted (prepared.chartPoint time))
+  (mapData : ∀ time, RationalMap.Differential expressions (prepared.chartPoint time) (mapAdmitted time))
+  (pullback : Field.Pullback metric expressions)
+  {targetAdmitted : ∀ time, metric.Admitted (mapData time).image}
+  {targetData : ∀ time, Field.Differential metric (mapData time).image (targetAdmitted time)}
+  {targetPartials : Field.Expressions metric} {targetExpressions : Expressions metric targetPartials}
+  {targetRetained : ∀ time, (targetData time).expressions = targetPartials}
+  {targetConnection : ∀ time, Connection (targetData time)}
+  (targetDifferential : ∀ time,
+    Differential targetExpressions (targetData time) (targetRetained time) (targetConnection time))
+  {sourceAdmitted : ∀ time, pullback.source.Admitted (prepared.chartPoint time)}
+  {sourceData : ∀ time, Field.Differential pullback.source (prepared.chartPoint time) (sourceAdmitted time)}
+  {sourcePartials : Field.Expressions pullback.source}
+  {sourceExpressions : Expressions pullback.source sourcePartials}
+  {sourceRetained : ∀ time, (sourceData time).expressions = sourcePartials}
+  {sourceConnection : ∀ time, Connection (sourceData time)}
+  (sourceDifferential : ∀ time,
+    Differential sourceExpressions (sourceData time) (sourceRetained time) (sourceConnection time))
+  {targetCurvature : Curvature.Expressions targetExpressions}
+  {sourceCurvature : Curvature.Expressions sourceExpressions}
+  {parameter : Rational} {targetDensity sourceDensity : RationalFunction 2}
+  {targetFactor : Field.DeterminantFactor metric parameter targetDensity}
+  {sourceFactor : Field.DeterminantFactor pullback.source parameter sourceDensity}
+  (frames : ∀ time,
+    Gram.Frame (targetData time).form (targetFactor.parameterMap (targetData time)) (⟨1, 0⟩ : Point Rational))
+  (targetScaled : Scaled targetCurvature targetFactor.factorization)
+  (sourceScaled : Scaled sourceCurvature sourceFactor.factorization)
+  (change : FrameChange targetScaled pullback)
+  (orientation : Rational) (orientationSquare : orientation * orientation = 1)
+  (orientationPositive : ∀ time, 0 < orientation * (mapData time).factor)
 
 include targetDifferential sourceDifferential frames orientationSquare orientationPositive
 
@@ -276,10 +276,10 @@ open Purelib.LinearAlgebra.Coordinates2 (Matrix)
 variable {targetMetric : Field} {outer inner composite : RationalMap}
     {outerExpressions : RationalMap.Expressions outer} {innerExpressions : RationalMap.Expressions inner}
     {compositeExpressions : RationalMap.Expressions composite}
-variable (outerPullback : Field.Pullback targetMetric outerExpressions)
+    (outerPullback : Field.Pullback targetMetric outerExpressions)
     (innerPullback : Field.Pullback outerPullback.source innerExpressions)
     (directPullback : Field.Pullback targetMetric compositeExpressions)
-variable {targetPartials : Field.Expressions targetMetric}
+    {targetPartials : Field.Expressions targetMetric}
     {targetExpressions : Expressions targetMetric targetPartials}
     {targetCurvature : Curvature.Expressions targetExpressions}
     {middlePartials : Field.Expressions outerPullback.source}
@@ -291,12 +291,12 @@ variable {targetPartials : Field.Expressions targetMetric}
     {directPartials : Field.Expressions directPullback.source}
     {directExpressions : Expressions directPullback.source directPartials}
     {directCurvature : Curvature.Expressions directExpressions}
-variable {parameter : Rational} {targetDensity middleDensity successiveDensity directDensity : RationalFunction 2}
+    {parameter : Rational} {targetDensity middleDensity successiveDensity directDensity : RationalFunction 2}
     {targetFactor : Field.DeterminantFactor.Factorization targetMetric parameter targetDensity}
     {middleFactor : Field.DeterminantFactor.Factorization outerPullback.source parameter middleDensity}
     {successiveFactor : Field.DeterminantFactor.Factorization innerPullback.source parameter successiveDensity}
     {directFactor : Field.DeterminantFactor.Factorization directPullback.source parameter directDensity}
-variable (targetScaled : Scaled targetCurvature targetFactor) (middleScaled : Scaled middleCurvature middleFactor)
+    (targetScaled : Scaled targetCurvature targetFactor) (middleScaled : Scaled middleCurvature middleFactor)
     (successiveScaled : Scaled successiveCurvature successiveFactor)
     (directScaled : Scaled directCurvature directFactor)
     (outerChange : FrameChange targetScaled outerPullback) (innerChange : FrameChange middleScaled innerPullback)
@@ -469,20 +469,20 @@ section Local
 open Purelib.Algebra.Quadratic (Pair)
 
 variable {metric : Field} {map : RationalMap} {expressions : RationalMap.Expressions map}
-variable {curve : RationalCurve} (prepared : RationalCurve.Turning.Prepared curve 0 1)
-variable (pullbacks : Field.Pullback metric expressions)
-variable {targetPartials : Field.Expressions metric} {targetExpressions : Expressions metric targetPartials}
-variable {sourcePartials : Field.Expressions pullbacks.source}
-variable {sourceExpressions : Expressions pullbacks.source sourcePartials}
-variable {targetCurvature : Curvature.Expressions targetExpressions}
-variable {sourceCurvature : Curvature.Expressions sourceExpressions}
-variable {parameter : Rational} {targetDensity sourceDensity : RationalFunction 2}
-variable {targetFactorization : Field.DeterminantFactor.Factorization metric parameter targetDensity}
-variable {sourceFactorization : Field.DeterminantFactor.Factorization pullbacks.source parameter sourceDensity}
-variable (localTargetScaled : Scaled targetCurvature targetFactorization)
-variable (localSourceScaled : Scaled sourceCurvature sourceFactorization)
-variable (localChanges : FrameChange localTargetScaled pullbacks)
-variable (orientation : Rational) (orientationSquare : orientation * orientation = 1)
+  {curve : RationalCurve} (prepared : RationalCurve.Turning.Prepared curve 0 1)
+  (pullbacks : Field.Pullback metric expressions)
+  {targetPartials : Field.Expressions metric} {targetExpressions : Expressions metric targetPartials}
+  {sourcePartials : Field.Expressions pullbacks.source}
+  {sourceExpressions : Expressions pullbacks.source sourcePartials}
+  {targetCurvature : Curvature.Expressions targetExpressions}
+  {sourceCurvature : Curvature.Expressions sourceExpressions}
+  {parameter : Rational} {targetDensity sourceDensity : RationalFunction 2}
+  {targetFactorization : Field.DeterminantFactor.Factorization metric parameter targetDensity}
+  {sourceFactorization : Field.DeterminantFactor.Factorization pullbacks.source parameter sourceDensity}
+  (localTargetScaled : Scaled targetCurvature targetFactorization)
+  (localSourceScaled : Scaled sourceCurvature sourceFactorization)
+  (localChanges : FrameChange localTargetScaled pullbacks)
+  (orientation : Rational) (orientationSquare : orientation * orientation = 1)
 
 /-- Actual local chart geometry derives the same three supplied whole-cell source observations.
 
@@ -592,13 +592,13 @@ def prepared_output_equivalent_of_maps (_sourceDefined : ∀ time, 0 ≤ time �
 section Nominal
 
 variable {nominalMetric : Field} {nominalPartials : Field.Expressions nominalMetric}
-variable {nominalExpressions : Expressions nominalMetric nominalPartials}
-variable {nominalCurvature : Curvature.Expressions nominalExpressions} {nominalDensity : RationalFunction 2}
-variable {nominalFactorization : Field.DeterminantFactor.Factorization nominalMetric parameter nominalDensity}
-variable (nominalScaled : Scaled nominalCurvature nominalFactorization)
-variable (xx : nominalMetric.xx.Identity pullbacks.source.xx)
-variable (xy : nominalMetric.xy.Identity pullbacks.source.xy)
-variable (yy : nominalMetric.yy.Identity pullbacks.source.yy)
+  {nominalExpressions : Expressions nominalMetric nominalPartials}
+  {nominalCurvature : Curvature.Expressions nominalExpressions} {nominalDensity : RationalFunction 2}
+  {nominalFactorization : Field.DeterminantFactor.Factorization nominalMetric parameter nominalDensity}
+  (nominalScaled : Scaled nominalCurvature nominalFactorization)
+  (xx : nominalMetric.xx.Identity pullbacks.source.xx)
+  (xy : nominalMetric.xy.Identity pullbacks.source.xy)
+  (yy : nominalMetric.yy.Identity pullbacks.source.yy)
 
 /-- Original metric identities and three retained admissions construct the nominal chart-source comparison.
 
@@ -843,7 +843,7 @@ section Face
 
 variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
     {index : Fin faceCount} {data : FaceData}
-variable (face : Face owner index data) (position : Fin 3) (matrix : Matrix Rational)
+    (face : Face owner index data) (position : Fin 3) (matrix : Matrix Rational)
     (first : transform matrix ⟨1, 0⟩ = face.triangle.edgeVectorAt position)
     (last : transform matrix ⟨0, 1⟩ = face.triangle.rightVectorAt position)
 
@@ -897,17 +897,17 @@ section RadialCorner
 
 variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
     {index : Fin faceCount} {data : FaceData}
-variable (face : Face owner index data) (position : Fin 3) (matrix : Matrix Rational)
+    (face : Face owner index data) (position : Fin 3) (matrix : Matrix Rational)
     (first : transform matrix ⟨1, 0⟩ = face.triangle.edgeVectorAt position)
     (last : transform matrix ⟨0, 1⟩ = face.triangle.rightVectorAt position)
-variable {metric : Field} {metricPartials : Field.Expressions metric}
+    {metric : Field} {metricPartials : Field.Expressions metric}
     {connection : Connection.Expressions metric metricPartials} {curvature : Curvature.Expressions connection}
     {density : RationalFunction 2}
     {factorization : Field.DeterminantFactor.Factorization metric data.form.determinant density}
     {scaled : Scaled curvature factorization}
     {expressions : RationalMap.Expressions Triangles.Radial.map}
     {pullback : Field.Pullback metric expressions}
-variable (change : FrameChange scaled pullback)
+    (change : FrameChange scaled pullback)
     (sourcePrepared : Prepared (Line.segment (⟨1, 0⟩ : Canonical) ⟨1, 1⟩) 0 1)
     (trace : Trace change sourcePrepared)
     (cornerPrepared : Prepared (face.cornerCurve position) 0 1)
@@ -945,7 +945,7 @@ private theorem radial_frame_first :
 
 include first last targetDefined composed densityDefined volume in
 /-- The supplied original trace and original corner preparation have the same actual position. -/
-private theorem radial_frame_corner_position : trace.outputPrepared.position data.form.determinant time =
+private theorem radial_frame_corner_position : trace.output.outputPrepared.position data.form.determinant time =
     cornerPrepared.position data.form.determinant time := by
   have point := radial_right_position sourcePrepared time
   have coordinates := change.coordinates_defined_of_domains (Triangles.Radial.defined ⟨1, time⟩)
@@ -962,7 +962,7 @@ private theorem radial_frame_corner_position : trace.outputPrepared.position dat
 
 include first last targetDefined composed composedFirst densityDefined volume volumeFirst in
 /-- The supplied original trace and original corner derivative have the same actual tangent. -/
-private theorem radial_frame_corner_tangent : trace.outputPrepared.tangent data.form.determinant time =
+private theorem radial_frame_corner_tangent : trace.output.outputPrepared.tangent data.form.determinant time =
     cornerPrepared.tangent data.form.determinant time := by
   have point := radial_right_position sourcePrepared time
   have coordinates := change.coordinates_defined_of_domains (Triangles.Radial.defined ⟨1, time⟩)
@@ -970,7 +970,7 @@ private theorem radial_frame_corner_tangent : trace.outputPrepared.tangent data.
   have original := trace.tangent time (Line.segment_defined _ _ time) (point.symm ▸ coordinates)
   have projected := congrArg (fun value : Canonical =>
     (⟨value.re, value.im⟩ : Pair Rational data.form.determinant)) original
-  change trace.outputPrepared.tangent data.form.determinant time = _ at projected
+  change trace.output.outputPrepared.tangent data.form.determinant time = _ at projected
   rewrite [point, radial_right_tangent] at projected
   have reading := radial_frame_first matrix change time targetDefined composed composedFirst
     densityDefined volume volumeFirst
@@ -1028,7 +1028,7 @@ end RadialCorner
 
 variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
     {index : Fin faceCount} {data : FaceData}
-variable {metric : Field} {metricPartials : Field.Expressions metric}
+    {metric : Field} {metricPartials : Field.Expressions metric}
     {connection : Connection.Expressions metric metricPartials} {curvature : Curvature.Expressions connection}
     {density : RationalFunction 2}
 
@@ -1068,7 +1068,7 @@ theorem corner_coefficient_of_radial_maps
 
 variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
     {index : Fin faceCount} {data : FaceData}
-variable {metric : Field} {metricPartials : Field.Expressions metric}
+    {metric : Field} {metricPartials : Field.Expressions metric}
     {connection : Connection.Expressions metric metricPartials} {curvature : Curvature.Expressions connection}
     {density : RationalFunction 2} {parameter : Rational}
     {factorization : Field.DeterminantFactor.Factorization metric parameter density}
@@ -1239,7 +1239,7 @@ open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
 
 variable {metric : Field} {map : RationalMap} {mapExpressions : RationalMap.Expressions map}
-variable {targetPartials : Field.Expressions metric} {targetExpressions : Expressions metric targetPartials}
+  {targetPartials : Field.Expressions metric} {targetExpressions : Expressions metric targetPartials}
 
 /-- Actual unit-domain chart geometry admits the same retained sum programme as the source connection.
 

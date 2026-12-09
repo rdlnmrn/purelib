@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Riemann.Paths.RectangularSegmentSplitting
-public import Purelib.Data.Gaussian.Norm.Sum.Indexed
+import Purelib.Data.Gaussian.Norm.Sum.Indexed
 import Purelib.Algebra.FiniteSum.Rational.Squares
 import Purelib.Data.Gaussian.Norm.Basic
 

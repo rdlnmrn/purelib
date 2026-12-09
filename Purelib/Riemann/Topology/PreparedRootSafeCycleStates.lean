@@ -13,7 +13,6 @@ public import Purelib.Riemann.RootContinuation.PreparedClosedBankRoots
 public import Purelib.Riemann.RootContinuation.PreparedRootSafeAccuracy
 public import Purelib.Riemann.RootContinuation.PreparedNestedRootRefinements
 import Purelib.Riemann.Readings.PreparedBoundaryClosure
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation

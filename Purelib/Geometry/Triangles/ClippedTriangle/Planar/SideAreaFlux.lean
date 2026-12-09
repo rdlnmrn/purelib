@@ -1,4 +1,5 @@
 module
+import Purelib.Data.List.OfFn.Basic
 
 public import Purelib.Geometry.Triangles.ClippedTriangle.Planar.SideArea
 public import Purelib.Geometry.Triangles.ClippedTriangle.Planar.SideFlux

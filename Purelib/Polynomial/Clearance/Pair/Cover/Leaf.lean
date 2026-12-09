@@ -72,30 +72,43 @@ without recomposing either polynomial. -/
 end Leaf.Source
 
 set_option genInjectivity false in
+/-- Exact construction equalities for cached polynomial pair clearance leaf floors. -/
+public structure LeafLaws {realPolynomial imagPolynomial : Dense.Rational.Basic.CoordinatePolynomial}
+    (source : Leaf.Source realPolynomial imagPolynomial) (parameters : Interval.Bounds)
+    (enclosures : Clearance.Pair.Enclosure.Components realPolynomial imagPolynomial parameters)
+    (realFloor imagFloor : Fraction.Rational)
+    (sample : Option (Clearance.Pair.Sample.Certificate realPolynomial imagPolynomial parameters))
+    (normFloor coordinateFloor : Fraction.Rational) : Prop where
+  /-- The real floor is exactly the maximum of its enclosure gap and original global quadratic proposal. -/
+  realFloor_eq : realFloor = max (Interval.Gap.gap enclosures.realRange) source.realQuadratic.coordinateFloor
+  /-- The imaginary floor is exactly the maximum of its enclosure gap and original global quadratic proposal. -/
+  imagFloor_eq : imagFloor = max (Interval.Gap.gap enclosures.imagRange) source.imagQuadratic.coordinateFloor
+  /-- The quadrance floor is exactly the maximum of the two squared coordinate floors and optional sample floor. -/
+  normFloor_eq : normFloor = max (realFloor ^ 2 + imagFloor ^ 2) (Clearance.Pair.Sample.optionalNorm sample)
+  /-- The coordinate floor is exactly the maximum of its retained real and imaginary floors. -/
+  coordinateFloor_eq : coordinateFloor = max realFloor imagFloor
+
+set_option genInjectivity false in
 /-- Cached enclosure, optional sample and exact floor data for one retained parameter interval.
 
 Both coordinate floors combine the original global proposals with local enclosure gaps. The quadrance floor combines
 their squares with an optional sample bound; zero remains inconclusive. -/
 public structure Leaf {realPolynomial imagPolynomial : Dense.Rational.Basic.CoordinatePolynomial}
-    (source : Clearance.Pair.Cover.Leaf.Source realPolynomial imagPolynomial) (parameters :
-      Data.Rat.Interval.Bounds) where
-  /-- The cached interval enclosures of both original polynomials. -/ enclosures : Clearance.Pair.Enclosure.Components
-    realPolynomial imagPolynomial parameters
-  /-- The cached real-coordinate absolute-value floor. -/ realFloor : Fraction.Rational
-  /-- The real floor is exactly the maximum of its enclosure gap and original global quadratic proposal. -/ realFloor_eq
-    : realFloor = max (Data.Rat.Interval.Gap.gap enclosures.realRange) source.realQuadratic.coordinateFloor
-  /-- The cached imaginary-coordinate absolute-value floor. -/ imagFloor : Fraction.Rational
-  /-- The imaginary floor is exactly the maximum of its enclosure gap and original global quadratic proposal. -/
-    imagFloor_eq : imagFloor = max (Data.Rat.Interval.Gap.gap enclosures.imagRange) source.imagQuadratic.coordinateFloor
-  /-- The optional retained sample-and-variation certificate for the same polynomial pair and interval. -/ sample :
-    Option (Clearance.Pair.Sample.Certificate realPolynomial imagPolynomial parameters)
-  /-- The cached pair quadrance lower bound. -/ normFloor : Fraction.Rational
-  /-- The quadrance floor is exactly the maximum of the two squared coordinate floors and optional sample floor. -/
-    normFloor_eq : normFloor = max (realFloor ^ 2 + imagFloor ^ 2)
-    (Clearance.Pair.Sample.optionalNorm sample)
-  /-- The cached lower bound on the larger absolute coordinate. -/ coordinateFloor : Fraction.Rational
-  /-- The coordinate floor is exactly the maximum of its retained real and imaginary floors. -/ coordinateFloor_eq :
-    coordinateFloor = max realFloor imagFloor
+    (source : Leaf.Source realPolynomial imagPolynomial) (parameters : Interval.Bounds) where
+  /-- The cached interval enclosures of both original polynomials. -/
+  enclosures : Clearance.Pair.Enclosure.Components realPolynomial imagPolynomial parameters
+  /-- The cached real-coordinate absolute-value floor. -/
+  realFloor : Fraction.Rational
+  /-- The cached imaginary-coordinate absolute-value floor. -/
+  imagFloor : Fraction.Rational
+  /-- The optional retained sample-and-variation certificate for the same polynomial pair and interval. -/
+  sample : Option (Clearance.Pair.Sample.Certificate realPolynomial imagPolynomial parameters)
+  /-- The cached pair quadrance lower bound. -/
+  normFloor : Fraction.Rational
+  /-- The cached lower bound on the larger absolute coordinate. -/
+  coordinateFloor : Fraction.Rational
+  /-- Exact construction equalities for the cached coordinate, quadrance and maximum floors. -/
+  laws : LeafLaws source parameters enclosures realFloor imagFloor sample normFloor coordinateFloor
 
 constructive_injectivity Leaf
 
@@ -128,9 +141,17 @@ is computed. Every derived floor retains its exact defining equality. -/
     match cachedSample with
     | some certificate => some certificate
     | none => some (Clearance.Pair.Sample.prepare realPolynomial imagPolynomial parameters)
-  { enclosures, realFloor, realFloor_eq := rfl, imagFloor, imagFloor_eq := rfl
-    sample, normFloor := max componentFloor (Clearance.Pair.Sample.optionalNorm sample), normFloor_eq := rfl
-    coordinateFloor := max realFloor imagFloor, coordinateFloor_eq := rfl }
+  { enclosures
+    realFloor
+    imagFloor
+    sample
+    normFloor := max componentFloor (Clearance.Pair.Sample.optionalNorm sample)
+    coordinateFloor := max realFloor imagFloor
+    laws :=
+      { realFloor_eq := rfl
+        imagFloor_eq := rfl
+        normFloor_eq := rfl
+        coordinateFloor_eq := rfl } }
 
 /-- Compute the pair's interval enclosures and retain the resulting clearance leaf.
 
@@ -140,6 +161,26 @@ and retains its actual certificate tree. -/
   Data.Rat.Interval.Bounds) : Leaf source parameters :=
   ofEnclosures source (Clearance.Pair.Enclosure.Components.prepare realPolynomial
     imagPolynomial parameters)
+
+/-- The real floor is exactly the maximum of its enclosure gap and original global quadratic proposal. -/
+public theorem realFloor_eq (leaf : Leaf source parameters) :
+    leaf.realFloor = max (Interval.Gap.gap leaf.enclosures.realRange) source.realQuadratic.coordinateFloor :=
+  leaf.laws.realFloor_eq
+
+/-- The imaginary floor is exactly the maximum of its enclosure gap and original global quadratic proposal. -/
+public theorem imagFloor_eq (leaf : Leaf source parameters) :
+    leaf.imagFloor = max (Interval.Gap.gap leaf.enclosures.imagRange) source.imagQuadratic.coordinateFloor :=
+  leaf.laws.imagFloor_eq
+
+/-- The quadrance floor is exactly the maximum of the two squared coordinate floors and optional sample floor. -/
+public theorem normFloor_eq (leaf : Leaf source parameters) :
+    leaf.normFloor = max (leaf.realFloor ^ 2 + leaf.imagFloor ^ 2) (Clearance.Pair.Sample.optionalNorm leaf.sample) :=
+  leaf.laws.normFloor_eq
+
+/-- The coordinate floor is exactly the maximum of its retained real and imaginary floors. -/
+public theorem coordinateFloor_eq (leaf : Leaf source parameters) :
+    leaf.coordinateFloor = max leaf.realFloor leaf.imagFloor :=
+  leaf.laws.coordinateFloor_eq
 
 /-- The retained real-coordinate floor is nonnegative.
 

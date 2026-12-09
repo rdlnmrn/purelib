@@ -2,6 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Neighborhood.Buffer
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Preparation
+import Purelib.Geometry.Surfaces.Implicit.Mesh.Preparation.Depth
 -- The generated outcome indexes its section by `ofPerturbed`; its partition is the moved grid.
 import Purelib.Data.Rat.Fraction.Order
 import Purelib.Data.Rat.Fraction.Order.Field

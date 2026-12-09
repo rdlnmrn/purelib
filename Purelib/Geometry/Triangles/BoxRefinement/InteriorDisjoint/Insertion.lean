@@ -3,6 +3,7 @@ module
 public import Purelib.Geometry.Triangles.BoxRefinement.InteriorDisjoint
 import Purelib.Data.List.Append
 import Purelib.Tactic.QuotientFreeOmega
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Strict interiors of an inserted star
 
@@ -21,7 +22,7 @@ open Purelib.Geometry.Triangles.Crossing.Chain (point)
 open Purelib.Geometry.Plane.Point.Vector (displacement)
 open Purelib.Geometry.Plane.Point.Determinant (positionDeterminant)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-- A nonzero insertion child has a nonzero parent signed area.
 
@@ -53,8 +54,7 @@ theorem star_child_strictInterior (parent : CoordinateTriangle) (inserted : Cano
   have child : ∃ result : value.ChildInterior index, result.point = witness.point := by
     rcases (by decide : ∀ index : Fin 3, index = 0 ∨ index = 1 ∨ index = 2) index with
       rfl | rfl | rfl <;>
-      refine ⟨⟨witness.firstWeight, witness.secondWeight, witness.thirdWeight,
-        witness.firstPositive, witness.secondPositive, witness.thirdPositive,
+      refine ⟨⟨witness.firstEntry, witness.secondEntry, witness.thirdEntry,
         witness.normalized, witness.point, ?_⟩, rfl⟩ <;>
       rw [reading] <;> exact witness.point_eq
   obtain ⟨child, same⟩ := child

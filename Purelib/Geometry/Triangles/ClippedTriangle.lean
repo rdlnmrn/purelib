@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Triangles.AffineCut
 -- The coordinate and area identities reduce these original executable bodies.
-import Purelib.Integration.Energy.AffineTriangle
+import Purelib.Geometry.Triangles.SignedArea
 public import Purelib.Geometry.Polygons.SignedArea.Operations
 import Purelib.Tactic.Ring
 import Purelib.Data.List.Filter
@@ -27,7 +27,7 @@ open Purelib.Geometry.Rational
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Plane.Point
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Data.Rat
 open Purelib.Data.List
 open Purelib.Data.Rat.Fraction.Order

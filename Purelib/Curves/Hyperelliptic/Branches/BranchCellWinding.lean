@@ -1,27 +1,16 @@
 module
-import Purelib.Data.Fin
 import Purelib.Polynomial.Clearance.Box.Region.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Elimination.Axis.Separated
 import Purelib.Polynomial.Winding.Box.Basic
-import Purelib.Polynomial.Winding.Box.Grid.Central.Build
-import Purelib.Polynomial.Winding.Box.Nonnegative.Squarefree
-import Purelib.Polynomial.Winding.Box.Region.Complement
-import Purelib.Polynomial.Winding.Box.Region.Selection
-import Purelib.Polynomial.Winding.Box.Region.Sum
-import Purelib.RootIsolation.Exact.Extraction
-import Purelib.RootIsolation.Exact.Ownership.Cardinality
 import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.State.WindingOne.Count
 import Purelib.RootIsolation.Track.Basic
-import Purelib.RootIsolation.Track.Newton.Build
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 public import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
-import Purelib.Polynomial.Geometry.Grid.CellSeparation
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Basic
@@ -29,8 +18,8 @@ import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.RootIsolation.SquareRoot.Grid.Branch.Location
-import Purelib.Tactic.QuotientFreeOmega
+import Purelib.RootIsolation.Grid.Branch.Location
+import Purelib.RootIsolation.Grid.Branch.Classification
 
 open Purelib
 
@@ -60,6 +49,8 @@ open Purelib.Polynomial.Winding.Box.Region
 
 open Purelib.RootIsolation
 
+open Purelib.RootIsolation.Grid.Branch
+
 open Purelib.RootIsolation.Exact
 
 open Purelib.RootIsolation.Exact.Ownership
@@ -86,6 +77,7 @@ branch locations instead of recomputing polynomial winding on every face.
 namespace Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
+open Purelib.Geometry.Rational (Box)
 open Purelib.RootIsolation.State.WindingOne.Basic (WindingOneState)
 open Purelib.RootIsolation.Track.Basic (WindingOneTrack)
 open Purelib.Polynomial.Winding.Box.Basic (quadrupledBoxWinding)
@@ -126,6 +118,12 @@ theorem states_separated (bank : BranchCellBank curve branches higher) (first se
           (state_strict_cell
       bank second))
 
+/-- The original retained state and cell families form one degree-complete separated placement. -/
+private theorem placement (bank : Branches.BranchCellBank curve branches higher) :
+    Classification.Placement bank.grid (state bank) bank.cell :=
+  ⟨branches.count_eq, bank.cell_mem, state_strict_cell bank, bank.cells_separated,
+    Box.refines_refl (Cuts.Ambient curve), fun index => (bank.cell index).box_refines⟩
+
 /-- Degree-sharp finite maximality rules out any additional state separated from the entire retained branch bank. The
 auxiliary tracks are proof-only.
 
@@ -135,33 +133,12 @@ Finite cardinality of those same retained states contradicts the original degree
 theorem no_additional_state (bank : BranchCellBank curve branches higher)
     (extra : WindingOneState curve.polynomial (Cuts.Ambient curve))
     (separated : ∀ index, extra.box.Separated (state bank index).box) :
-      False := by
-  let elimination := Separated.separatedAxisEliminationCertificate curve.polynomial curve.nonzero
-    (degreePositive curve)
-  let states : Fin (branches.siteCount + 1) → WindingOneState curve.polynomial (Cuts.Ambient curve) :=
-    Data.Fin.cases extra (state bank)
-  let family : Fin (branches.siteCount + 1) → WindingOneTrack curve.polynomial (Cuts.Ambient curve) :=
-    fun index => Build.ofInitial higher curve.squarefree elimination (states index)
-  have pairwise : ∀ first second, first ≠ second → (family first).initial.box.Separated (family second).initial.box :=
-    by
-    intro first
-    refine Data.Fin.cases_induction ?_ (fun first => ?_) first
-    · intro second
-      refine Data.Fin.cases_induction ?_ (fun second => ?_) second
-      · intro different
-        exact (different rfl).elim
-      · intro _
-        exact separated second
-    · intro second
-      refine Data.Fin.cases_induction ?_ (fun second => ?_) second
-      · intro _
-        exact separated_symm (separated first)
-      · intro different
-        exact states_separated bank first second (fun equal => different
-          (congrArg Fin.succ equal))
-  have bound := Cardinality.family_card_le_natDegree higher curve.squarefree elimination family pairwise
-  have count := branches.count_eq
-  omega
+      False :=
+  Classification.no_additional_state higher curve.squarefree
+    (Separated.separatedAxisEliminationCertificate curve.polynomial curve.nonzero
+      (BranchIsolation.degreePositive curve))
+    (placement bank) extra (Box.refines_refl (Cuts.Ambient curve))
+      (Box.refines_refl (Cuts.Ambient curve)) separated
 
 /-- Present the original grid cell and its boundary clearance as a clear region in the same ambient box.
 
@@ -175,86 +152,39 @@ include higher in
 /-- Every original clear grid cell has nonnegative raw winding for the squarefree curve polynomial. -/
 theorem winding_nonnegative (cell : Cell curve.polynomial (Cuts.Ambient curve)) : 0 ≤
   quadrupledBoxWinding curve.polynomial cell.box :=
-  Nonnegative.Squarefree.quadrupledBoxWinding_nonnegative higher curve.squarefree
-    (Separated.separatedAxisEliminationCertificate curve.polynomial curve.nonzero (degreePositive
-      curve))
-    cell.box_refines cell.box_proper cell.boundaryClearance
+  Classification.winding_nonnegative higher curve.squarefree
+    (Separated.separatedAxisEliminationCertificate curve.polynomial curve.nonzero
+      (BranchIsolation.degreePositive curve))
+    cell
 
 section
 open Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
 /-- A cell retaining its original strict interior winding-one state has raw winding at least four. -/
 theorem selected_winding_ge_four (bank : BranchCellBank curve branches higher) (index : Data.Index branches) :
     4 ≤ quadrupledBoxWinding curve.polynomial (bank.cell index).box :=
-  Count.region_rawWinding_ge_four_of_strictInterior higher curve.squarefree
-    (Separated.separatedAxisEliminationCertificate curve.polynomial curve.nonzero (degreePositive
-      curve))
-    (state bank index) (region (bank.cell index))
-      (state_strict_cell bank index)
+  Classification.selected_winding_ge_four higher curve.squarefree
+    (Separated.separatedAxisEliminationCertificate curve.polynomial curve.nonzero
+      (BranchIsolation.degreePositive curve))
+    (placement bank) index
 
 /-- A face containing no selected branch has exactly zero winding. -/
 theorem unassigned_winding_zero (bank : BranchCellBank curve branches higher) (cell : Cell
   curve.polynomial (Cuts.Ambient curve))
     (member : cell ∈ bank.grid.cells) (unassigned : ∀ index, cell ≠ bank.cell index) :
-    quadrupledBoxWinding curve.polynomial cell.box = 0 := by
-  by_cases zero : quadrupledBoxWinding curve.polynomial cell.box = 0
-  · exact zero
-  · let raw := (region cell).raw zero
-    let extra := trackOfRaw curve higher raw
-    have strict : extra.initial.box.StrictInterior cell.box := trackOfRaw_initial_strict curve higher
-      raw
-    exact (no_additional_state bank extra.initial (fun index =>
-      (CellSeparation.cells_interiorSeparated bank.grid member (bank.cell_mem index) (unassigned
-        index)).strict_refinements
-        strict (state_strict_cell bank index))).elim
+    quadrupledBoxWinding curve.polynomial cell.box = 0 :=
+  Classification.unassigned_winding_zero higher curve.squarefree
+    (Separated.separatedAxisEliminationCertificate curve.polynomial curve.nonzero
+      (BranchIsolation.degreePositive curve))
+    (placement bank) cell member unassigned
 
 /-- Each selected face has exactly one branch in the raw normalization. Any positive remainder would extract a forbidden
 additional separated state. -/
 theorem selected_winding_four (bank : BranchCellBank curve branches higher) (index : Data.Index branches) :
-    quadrupledBoxWinding curve.polynomial (bank.cell index).box = 4 := by
-  by_cases four : quadrupledBoxWinding curve.polynomial (bank.cell index).box = 4
-  · exact four
-  · let original := state bank index
-    let cell := bank.cell index
-    let complement := Build.build cell.boundaryClearance original.proper
-      (state_strict_cell bank index)
-      (original.ambientLeftClearance.restrict cell.box_refines) (original.ambientRightClearance.restrict
-        cell.box_refines)
-      (original.ambientBottomClearance.restrict cell.box_refines) (original.ambientTopClearance.restrict
-        cell.box_refines)
-    let regions := Complement.complementRegions complement cell.box_refines
-    have totalPositive : 0 < Region.Sum.totalRaw regions := by
-      have additive := Complement.totalRaw_complementRegions complement cell.box_refines
-      have lower := selected_winding_ge_four bank index
-      rw [original.rawWindingFour] at additive
-      change Region.Sum.totalRaw regions = quadrupledBoxWinding curve.polynomial (bank.cell index).box
-        - 4 at additive
-      omega
-    let elimination := Separated.separatedAxisEliminationCertificate curve.polynomial curve.nonzero
-      (degreePositive curve)
-    have nonnegative : ∀ candidateRegion ∈ regions, 0 ≤ quadrupledBoxWinding curve.polynomial
-      candidateRegion.box := by
-      intro candidateRegion _
-      exact Nonnegative.Squarefree.quadrupledBoxWinding_nonnegative higher curve.squarefree elimination
-        candidateRegion.refinesAmbient candidateRegion.proper candidateRegion.clearance
-    let selected := Selection.selectPositive regions nonnegative totalPositive
-    have selectedMember : selected.selected ∈ regions := by
-      apply Eq.mpr (congrArg (fun values => selected.selected ∈ values) selected.decomposition)
-      exact List.mem_append_right _ List.mem_cons_self
-    let extra := Extraction.extractRegion higher curve.squarefree elimination selected.selected selected.positive
-    have strict : extra.track.initial.box.StrictInterior cell.box :=
-        Refinement.StrictInterior.Boxes.trans_refines
-      extra.centerStrict
-      (Complement.complementRegions_refine_outer complement cell.box_refines selectedMember)
-    apply (no_additional_state bank extra.track.initial ?_).elim
-    intro other
-    by_cases same : index = other
-    · subst other
-      exact separated_symm
-        (Complement.center_separated_from_complement_strictInterior complement cell.box_refines selectedMember
-          extra.centerStrict)
-    · exact (CellSeparation.cells_interiorSeparated bank.grid (bank.cell_mem index) (bank.cell_mem other)
-        (bank.cells_ne index other same)).strict_refinements strict
-          (state_strict_cell bank other)
+    quadrupledBoxWinding curve.polynomial (bank.cell index).box = 4 :=
+  Classification.selected_winding_four higher curve.squarefree
+    (Separated.separatedAxisEliminationCertificate curve.polynomial curve.nonzero
+      (BranchIsolation.degreePositive curve))
+    (placement bank) index
 
 end
 

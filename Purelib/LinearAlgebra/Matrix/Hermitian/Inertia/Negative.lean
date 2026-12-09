@@ -1,7 +1,8 @@
 module
+import Purelib.Algebra.Ring.Multiplication
 
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Inertia.Positive
-public import Purelib.LinearAlgebra.Matrix.Arithmetic
+import Purelib.LinearAlgebra.Matrix.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.QuotientFreeOmega
 

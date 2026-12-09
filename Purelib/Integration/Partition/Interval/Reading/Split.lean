@@ -1,4 +1,5 @@
 module
+import Purelib.Data.Rat.Interval.Partition.Chain
 
 public import Purelib.Integration.Partition.Interval.Reading
 public import Purelib.Integration.Partition.Interval.Dyadic

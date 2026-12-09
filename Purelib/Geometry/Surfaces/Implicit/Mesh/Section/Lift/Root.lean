@@ -35,7 +35,7 @@ public theorem CrossingSample.contains_zero {lifted : FaceLift prepared index we
   let value := lifted.fiber.restrict lifted.vertices (spatialEval equation) clock
   have small : -(0 : Rational) ≤ value ∧ value ≤ 0 :=
     ⟨(show (0 : Rational) = -0 by ring1) ▸ zero.ge, zero.le⟩
-  have close := lifted.admitted.crossingNear lifted.point lifted.mixed clock inside 0 le_rfl small depth
+  have close := lifted.admitted.crossingNear lifted.point lifted.mixed clock inside 0 small depth
   rw [sample.bracket_eq, lifted.crossing_eq]
   let saved := Interval.Bisection.Bracket.latest
     ((lifted.admitted.faceSigns.crossing lifted.point lifted.mixed).refine depth)

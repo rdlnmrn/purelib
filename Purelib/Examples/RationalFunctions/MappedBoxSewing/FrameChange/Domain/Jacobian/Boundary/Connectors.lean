@@ -113,8 +113,8 @@ public abbrev prepared (kind : Bool) (side : Fin 4) : Prepared kind side :=
 
 /-- Read the same retained box-side decomposition, preserving its original leaf list. -/
 @[expose] public def decomposition (kind : Bool) (side : Fin 4) :
-    PreparedBoxPartitions.SideDecomposition (prepared kind side).1 :=
-  Bool.casesOn (motive := fun kind => PreparedBoxPartitions.SideDecomposition (prepared kind side).1) kind
+    PreparedBoxPartitions.SideDecomposition (prepared kind side).actualDepth :=
+  Bool.casesOn (motive := fun kind => PreparedBoxPartitions.SideDecomposition (prepared kind side).actualDepth) kind
     (sideDecompositions.get side) (cornerDecompositions.get side)
 
 /-- Read the original ordered four boundary-code words at the same retained leaf bound. -/

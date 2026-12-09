@@ -2,7 +2,7 @@ module
 
 public import Purelib.Polynomial.Dense.Gaussian.Power.Coordinate
 public import Purelib.Polynomial.Dense.Gaussian.GCD
-public import Purelib.Data.Gaussian.Field
+import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Gaussian.Evaluation
 import Purelib.Algebra.Ring.IntCast
 import Purelib.Tactic.Ring

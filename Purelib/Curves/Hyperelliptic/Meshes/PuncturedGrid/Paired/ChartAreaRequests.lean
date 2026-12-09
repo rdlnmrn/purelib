@@ -236,6 +236,113 @@ excursions, are compared. -/
     request.allowance (NumericBound leftFixed rightFixed)
 
 set_option genInjectivity false in
+/-- Provenance and magnitude readback equations for one retained differential side. -/
+structure DifferentialSideLaws {differential : Differential genus}
+    (fixed : FaceMagnitudeBank domains differential)
+    {stage : Nat} {bank : FacePrimitiveBank differential stage domains}
+    (readings : ParentReadings (mesh := mesh) bank)
+    (fixedParent : FaceMagnitudeBank domains differential)
+    (bankParent : BankAt differential stage)
+    (magnitude : RetainedMagnitude (mesh := mesh) readings.values)
+    (parent : ParentReadings (mesh := mesh) bank) : Prop where
+  /-- The retained magnitude bank is exactly the supplied original bank. -/
+  fixedParent_eq : fixedParent = fixed
+  /-- The retained primitive bank equals the supplied original bank. -/
+  bankParent_eq : bankParent = bank
+  /-- The retained reading bound equals the original magnitude bank's bound. -/
+  magnitude_bound : magnitude.bound = fixed.bound
+  /-- The retained magnitude floor equals the original bank's floor. -/
+  magnitude_index : magnitude.index = fixed.index
+  /-- The retained readings are exactly the originally supplied readings. -/
+  parent_eq : parent = readings
+
+set_option genInjectivity false in
+/-- Retained magnitude bank, primitive bank, magnitude certificate and triangle readings for one differential. -/
+structure DifferentialSide {differential : Differential genus}
+    (fixed : FaceMagnitudeBank domains differential)
+    {stage : Nat} {bank : FacePrimitiveBank differential stage domains}
+    (readings : ParentReadings (mesh := mesh) bank) where
+  /-- The original differential magnitude bank retained by the realization. -/
+  fixedParent : FaceMagnitudeBank domains differential
+  /-- The actual original differential primitive bank at the shared stage. -/
+  bankParent : BankAt differential stage
+  /-- The magnitude certificate on the actual original triangle readings. -/
+  magnitude : RetainedMagnitude (mesh := mesh) readings.values
+  /-- The actual original differential triangle readings. -/
+  parent : ParentReadings (mesh := mesh) bank
+  /-- Provenance and magnitude readback equations for this differential side. -/
+  laws : DifferentialSideLaws fixed readings fixedParent bankParent magnitude parent
+
+set_option genInjectivity false in
+/-- Retained reading view, paired chart area request and shared numerical stage. -/
+structure RealizationContext (leftFixed : FaceMagnitudeBank domains leftDifferential)
+    (rightFixed : FaceMagnitudeBank domains rightDifferential)
+    (sources : List (SourceEdge mesh.triangles.length)) (target : Rational) where
+  /-- The actual retained paired or conjugate reading view. -/
+  viewParent : View
+  /-- The original paired chart request retained by the comparison. -/
+  requestParent : PairedChartAreaRequest leftFixed rightFixed sources target
+  /-- The actual shared numerical stage of both original reading banks. -/
+  sampleStage : Nat
+
+set_option genInjectivity false in
+/-- Context identity and stage-validity laws for a paired source/chart area realization. -/
+structure RealizationContextLaws (view : View)
+    (request : PairedChartAreaRequest leftFixed rightFixed sources target) (stage : Nat)
+    (context : RealizationContext leftFixed rightFixed sources target) : Prop where
+  /-- The retained view is exactly the originally supplied view. -/
+  viewParent_eq : context.viewParent = view
+  /-- The retained request is exactly the supplied original request. -/
+  requestParent_eq : context.requestParent = request
+  /-- The retained numerical stage equals the original bank stage. -/
+  sampleStage_eq : context.sampleStage = stage
+  /-- The actual shared stage pays the complete original request schedule. -/
+  validity : request.index ≤ context.sampleStage
+
+set_option genInjectivity false in
+/-- Retained paired source observation cache and ordered source occurrence list. -/
+structure SourceRetention (view : View)
+    (leftValues rightValues : Fin mesh.triangles.length → PrimitiveValues 3)
+    (sources : List (SourceEdge mesh.triangles.length)) where
+  /-- The supplied original paired source observation cache. -/
+  sourceParent : SourceObservation view leftValues rightValues sources
+  /-- The actual retained original source occurrences in order. -/
+  sourceEdges : List (SourceEdge mesh.triangles.length)
+
+set_option genInjectivity false in
+/-- Acquired canonical chart increment list together with its cached executable area summary. -/
+structure ChartCache where
+  /-- The acquired canonical chart increment pair list. -/
+  entries : List PrimitivePoint
+  /-- The executable summary cached from the actual acquired chart list. -/
+  summary : PairedIncrementArea.Summary entries
+
+set_option genInjectivity false in
+/-- Source retention, canonical chart readback and summary-area equality laws. -/
+structure ChartComparisonLaws (view : View)
+    (request : PairedChartAreaRequest leftFixed rightFixed sources target)
+    {stage : Nat} {leftBank : FacePrimitiveBank leftDifferential stage domains}
+    {rightBank : FacePrimitiveBank rightDifferential stage domains}
+    (leftReadings : ParentReadings leftBank) (rightReadings : ParentReadings rightBank)
+    (source : SourceObservation view leftReadings.values rightReadings.values sources)
+    (retained : SourceRetention view leftReadings.values rightReadings.values sources)
+    (chartCache : ChartCache)
+    (numeric : NumericComparison view request leftReadings.values rightReadings.values source chartCache.entries)
+    : Prop where
+  /-- The retained source observations are exactly the originally supplied cache. -/
+  sourceParent_eq : retained.sourceParent = source
+  /-- The retained source occurrence list equals the original request list. -/
+  sourceEdges_eq : retained.sourceEdges = sources
+  /-- The chart cache equals the selected view of the original canonical projected-edge readings. -/
+  chart_eq : chartCache.entries = ChartEntries view leftReadings.values rightReadings.values sources
+  /-- The retained numerical pair count equals the complete original source occurrence count. -/
+  pairs_count : (List.zip source.entries chartCache.entries).length = sources.length
+  /-- The original source summary area equals the numerical comparison's first cached area. -/
+  sourceArea_eq : source.summary.areaValue = numeric.firstSummary.areaValue
+  /-- The actual chart summary area equals the numerical comparison's second cached area. -/
+  chartArea_eq : chartCache.summary.areaValue = numeric.secondSummary.areaValue
+
+set_option genInjectivity false in
 /-- The original request, reading parents and cached paired source/chart comparison.
 
 Exact identities retain both magnitude banks, primitive banks, source observations, occurrence order and acquired chart
@@ -246,68 +353,22 @@ structure Realization (view : View)
     {rightBank : FacePrimitiveBank rightDifferential stage domains}
     (leftReadings : ParentReadings leftBank) (rightReadings : ParentReadings rightBank)
     (source : SourceObservation view leftReadings.values rightReadings.values sources) where
-  /-- The actual retained paired or conjugate reading view. -/ viewParent : View
-  /-- The retained view is exactly the originally supplied view. -/ viewParent_eq : viewParent = view
-  /-- The original paired chart request retained by the comparison. -/ requestParent : PairedChartAreaRequest leftFixed
-    rightFixed sources target
-  /-- The retained request is exactly the supplied original request. -/ requestParent_eq : requestParent = request
-  /-- The actual shared numerical stage of both original reading banks. -/ sampleStage : Nat
-  /-- The retained numerical stage equals the original bank stage. -/ sampleStage_eq : sampleStage = stage
-  /-- The actual shared stage pays the complete original request schedule. -/ validity : request.index ≤ sampleStage
-  /-- The original left-differential magnitude bank retained by the realization. -/ leftFixedParent : FaceMagnitudeBank
-    domains leftDifferential
-  /-- The retained left magnitude bank is exactly the supplied original bank. -/ leftFixedParent_eq : leftFixedParent =
-    leftFixed
-  /-- The original right-differential magnitude bank retained by the realization. -/ rightFixedParent :
-    FaceMagnitudeBank domains rightDifferential
-  /-- The retained right magnitude bank is exactly the supplied original bank. -/ rightFixedParent_eq : rightFixedParent
-    = rightFixed
-  /-- The actual original left-differential primitive bank at the shared stage. -/ leftBankParent : BankAt
-    leftDifferential stage
-  /-- The retained left primitive bank equals the supplied original bank. -/ leftBankParent_eq : leftBankParent =
-    leftBank
-  /-- The actual original right-differential primitive bank at the shared stage. -/ rightBankParent : BankAt
-    rightDifferential stage
-  /-- The retained right primitive bank equals the supplied original bank. -/ rightBankParent_eq : rightBankParent =
-    rightBank
-  /-- The magnitude certificate on the actual original left triangle readings. -/ leftMagnitude : RetainedMagnitude
-    leftReadings.values
-  /-- The retained left reading bound equals the original magnitude bank's bound. -/ leftMagnitude_bound :
-    leftMagnitude.bound = leftFixed.bound
-  /-- The retained left magnitude floor equals the original bank's floor. -/ leftMagnitude_index : leftMagnitude.index =
-    leftFixed.index
-  /-- The magnitude certificate on the actual original right triangle readings. -/ rightMagnitude : RetainedMagnitude
-    rightReadings.values
-  /-- The retained right reading bound equals the original magnitude bank's bound. -/ rightMagnitude_bound :
-    rightMagnitude.bound = rightFixed.bound
-  /-- The retained right magnitude floor equals the original bank's floor. -/ rightMagnitude_index :
-    rightMagnitude.index = rightFixed.index
-  /-- The actual original left-differential triangle readings. -/ leftParent : ParentReadings leftBank
-  /-- The retained left readings are exactly the originally supplied readings. -/ leftParent_eq : leftParent =
-    leftReadings
-  /-- The actual original right-differential triangle readings. -/ rightParent : ParentReadings rightBank
-  /-- The retained right readings are exactly the originally supplied readings. -/ rightParent_eq : rightParent =
-    rightReadings
-  /-- The supplied original paired source observation cache. -/ sourceParent : SourceObservation view
-    leftReadings.values rightReadings.values sources
-  /-- The retained source observations are exactly the originally supplied cache. -/ sourceParent_eq : sourceParent =
-    source
-  /-- The actual retained original source occurrences in order. -/ sourceEdges : List (SourceEdge
-    mesh.triangles.length)
-  /-- The retained source occurrence list equals the original request list. -/ sourceEdges_eq : sourceEdges = sources
-  /-- The acquired canonical chart increment pair list. -/ chart : List PrimitivePoint
-  /-- The chart cache equals the selected view of the original canonical projected-edge readings. -/ chart_eq : chart =
-    ChartEntries view leftReadings.values rightReadings.values sources
-  /-- The executable summary cached from the actual acquired chart list. -/ chartSummary : PairedIncrementArea.Summary
-    chart
-  /-- The numerical comparison consuming the exact original source cache and acquired chart summary. -/ numeric :
-    NumericComparison view request leftReadings.values rightReadings.values source chart
-  /-- The retained numerical pair count equals the complete original source occurrence count. -/ pairs_count : (List.zip
-    source.entries chart).length = sources.length
-  /-- The original source summary area equals the numerical comparison's first cached area. -/ sourceArea_eq :
-    source.summary.areaValue = numeric.firstSummary.areaValue
-  /-- The actual chart summary area equals the numerical comparison's second cached area. -/ chartArea_eq :
-    chartSummary.areaValue = numeric.secondSummary.areaValue
+  /-- The retained reading view, paired chart area request and shared numerical stage. -/
+  context : RealizationContext leftFixed rightFixed sources target
+  /-- Context identity and stage-validity laws. -/
+  contextLaws : RealizationContextLaws view request stage context
+  /-- Retained magnitude bank, primitive bank, magnitude certificate and readings for the left differential. -/
+  leftSide : DifferentialSide leftFixed leftReadings
+  /-- Retained magnitude bank, primitive bank, magnitude certificate and readings for the right differential. -/
+  rightSide : DifferentialSide rightFixed rightReadings
+  /-- Retained paired source observation cache and ordered source occurrence list. -/
+  retained : SourceRetention view leftReadings.values rightReadings.values sources
+  /-- Acquired canonical chart entries and cached area summary. -/
+  chartCache : ChartCache
+  /-- The numerical comparison consuming the exact original source cache and acquired chart summary. -/
+  numeric : NumericComparison view request leftReadings.values rightReadings.values source chartCache.entries
+  /-- Source retention, canonical chart readback and summary-area equality laws. -/
+  chartLaws : ChartComparisonLaws view request leftReadings rightReadings source retained chartCache numeric
 
 constructive_injectivity Realization
 
@@ -321,6 +382,179 @@ variable {view : View}
     stage domains}
   {leftReadings : ParentReadings leftBank} {rightReadings : ParentReadings rightBank}
   {source : SourceObservation view leftReadings.values rightReadings.values sources}
+
+/-- The actual retained paired or conjugate reading view. -/
+abbrev viewParent (result : Realization view request leftReadings rightReadings source) : View :=
+  result.context.viewParent
+
+/-- The retained view is exactly the originally supplied view. -/
+theorem viewParent_eq (result : Realization view request leftReadings rightReadings source) :
+    result.viewParent = view :=
+  result.contextLaws.viewParent_eq
+
+/-- The original paired chart request retained by the comparison. -/
+abbrev requestParent (result : Realization view request leftReadings rightReadings source) :
+    PairedChartAreaRequest leftFixed rightFixed sources target :=
+  result.context.requestParent
+
+/-- The retained request is exactly the supplied original request. -/
+theorem requestParent_eq (result : Realization view request leftReadings rightReadings source) :
+    result.requestParent = request :=
+  result.contextLaws.requestParent_eq
+
+/-- The actual shared numerical stage of both original reading banks. -/
+abbrev sampleStage (result : Realization view request leftReadings rightReadings source) : Nat :=
+  result.context.sampleStage
+
+/-- The retained numerical stage equals the original bank stage. -/
+theorem sampleStage_eq (result : Realization view request leftReadings rightReadings source) :
+    result.sampleStage = stage :=
+  result.contextLaws.sampleStage_eq
+
+/-- The actual shared stage pays the complete original request schedule. -/
+theorem validity (result : Realization view request leftReadings rightReadings source) :
+    request.index ≤ result.sampleStage :=
+  result.contextLaws.validity
+
+/-- The original left-differential magnitude bank retained by the realization. -/
+abbrev leftFixedParent (result : Realization view request leftReadings rightReadings source) :
+    FaceMagnitudeBank domains leftDifferential :=
+  result.leftSide.fixedParent
+
+/-- The retained left magnitude bank is exactly the supplied original bank. -/
+theorem leftFixedParent_eq (result : Realization view request leftReadings rightReadings source) :
+    result.leftFixedParent = leftFixed :=
+  result.leftSide.laws.fixedParent_eq
+
+/-- The original right-differential magnitude bank retained by the realization. -/
+abbrev rightFixedParent (result : Realization view request leftReadings rightReadings source) :
+    FaceMagnitudeBank domains rightDifferential :=
+  result.rightSide.fixedParent
+
+/-- The retained right magnitude bank is exactly the supplied original bank. -/
+theorem rightFixedParent_eq (result : Realization view request leftReadings rightReadings source) :
+    result.rightFixedParent = rightFixed :=
+  result.rightSide.laws.fixedParent_eq
+
+/-- The actual original left-differential primitive bank at the shared stage. -/
+abbrev leftBankParent (result : Realization view request leftReadings rightReadings source) :
+    BankAt (domains := domains) leftDifferential stage :=
+  result.leftSide.bankParent
+
+/-- The retained left primitive bank equals the supplied original bank. -/
+theorem leftBankParent_eq (result : Realization view request leftReadings rightReadings source) :
+    result.leftBankParent = leftBank :=
+  result.leftSide.laws.bankParent_eq
+
+/-- The actual original right-differential primitive bank at the shared stage. -/
+abbrev rightBankParent (result : Realization view request leftReadings rightReadings source) :
+    BankAt (domains := domains) rightDifferential stage :=
+  result.rightSide.bankParent
+
+/-- The retained right primitive bank equals the supplied original bank. -/
+theorem rightBankParent_eq (result : Realization view request leftReadings rightReadings source) :
+    result.rightBankParent = rightBank :=
+  result.rightSide.laws.bankParent_eq
+
+/-- The magnitude certificate on the actual original left triangle readings. -/
+abbrev leftMagnitude (result : Realization view request leftReadings rightReadings source) :
+    RetainedMagnitude (mesh := mesh) leftReadings.values :=
+  result.leftSide.magnitude
+
+/-- The retained left reading bound equals the original magnitude bank's bound. -/
+theorem leftMagnitude_bound (result : Realization view request leftReadings rightReadings source) :
+    result.leftMagnitude.bound = leftFixed.bound :=
+  result.leftSide.laws.magnitude_bound
+
+/-- The retained left magnitude floor equals the original bank's floor. -/
+theorem leftMagnitude_index (result : Realization view request leftReadings rightReadings source) :
+    result.leftMagnitude.index = leftFixed.index :=
+  result.leftSide.laws.magnitude_index
+
+/-- The magnitude certificate on the actual original right triangle readings. -/
+abbrev rightMagnitude (result : Realization view request leftReadings rightReadings source) :
+    RetainedMagnitude (mesh := mesh) rightReadings.values :=
+  result.rightSide.magnitude
+
+/-- The retained right reading bound equals the original magnitude bank's bound. -/
+theorem rightMagnitude_bound (result : Realization view request leftReadings rightReadings source) :
+    result.rightMagnitude.bound = rightFixed.bound :=
+  result.rightSide.laws.magnitude_bound
+
+/-- The retained right magnitude floor equals the original bank's floor. -/
+theorem rightMagnitude_index (result : Realization view request leftReadings rightReadings source) :
+    result.rightMagnitude.index = rightFixed.index :=
+  result.rightSide.laws.magnitude_index
+
+/-- The actual original left-differential triangle readings. -/
+abbrev leftParent (result : Realization view request leftReadings rightReadings source) :
+    ParentReadings (mesh := mesh) leftBank :=
+  result.leftSide.parent
+
+/-- The retained left readings are exactly the originally supplied readings. -/
+theorem leftParent_eq (result : Realization view request leftReadings rightReadings source) :
+    result.leftParent = leftReadings :=
+  result.leftSide.laws.parent_eq
+
+/-- The actual original right-differential triangle readings. -/
+abbrev rightParent (result : Realization view request leftReadings rightReadings source) :
+    ParentReadings (mesh := mesh) rightBank :=
+  result.rightSide.parent
+
+/-- The retained right readings are exactly the originally supplied readings. -/
+theorem rightParent_eq (result : Realization view request leftReadings rightReadings source) :
+    result.rightParent = rightReadings :=
+  result.rightSide.laws.parent_eq
+
+/-- The supplied original paired source observation cache. -/
+abbrev sourceParent (result : Realization view request leftReadings rightReadings source) :
+    SourceObservation view leftReadings.values rightReadings.values sources :=
+  result.retained.sourceParent
+
+/-- The retained source observations are exactly the originally supplied cache. -/
+theorem sourceParent_eq (result : Realization view request leftReadings rightReadings source) :
+    result.sourceParent = source :=
+  result.chartLaws.sourceParent_eq
+
+/-- The actual retained original source occurrences in order. -/
+abbrev sourceEdges (result : Realization view request leftReadings rightReadings source) :
+    List (SourceEdge mesh.triangles.length) :=
+  result.retained.sourceEdges
+
+/-- The retained source occurrence list equals the original request list. -/
+theorem sourceEdges_eq (result : Realization view request leftReadings rightReadings source) :
+    result.sourceEdges = sources :=
+  result.chartLaws.sourceEdges_eq
+
+/-- The acquired canonical chart increment pair list. -/
+abbrev chart (result : Realization view request leftReadings rightReadings source) :
+    List PrimitivePoint :=
+  result.chartCache.entries
+
+/-- The chart cache equals the selected view of the original canonical projected-edge readings. -/
+theorem chart_eq (result : Realization view request leftReadings rightReadings source) :
+    result.chart = ChartEntries view leftReadings.values rightReadings.values sources :=
+  result.chartLaws.chart_eq
+
+/-- The executable summary cached from the actual acquired chart list. -/
+abbrev chartSummary (result : Realization view request leftReadings rightReadings source) :
+    PairedIncrementArea.Summary result.chart :=
+  result.chartCache.summary
+
+/-- The retained numerical pair count equals the complete original source occurrence count. -/
+theorem pairs_count (result : Realization view request leftReadings rightReadings source) :
+    (List.zip source.entries result.chart).length = sources.length :=
+  result.chartLaws.pairs_count
+
+/-- The original source summary area equals the numerical comparison's first cached area. -/
+theorem sourceArea_eq (result : Realization view request leftReadings rightReadings source) :
+    source.summary.areaValue = result.numeric.firstSummary.areaValue :=
+  result.chartLaws.sourceArea_eq
+
+/-- The actual chart summary area equals the numerical comparison's second cached area. -/
+theorem chartArea_eq (result : Realization view request leftReadings rightReadings source) :
+    result.chartSummary.areaValue = result.numeric.secondSummary.areaValue :=
+  result.chartLaws.chartArea_eq
 
 /-- The cached actual paired source-area minus chart-area residual. -/
 @[expose] def residual (result : Realization view request leftReadings rightReadings source) : Gaussian :=
@@ -549,42 +783,21 @@ input owners and complete numerical comparison. -/
     firstSummary secondSummary allowancePositive.le
     (add_nonneg (Arithmetic.mul_nonneg_direct (by decide) nonnegative) (by decide)) errors originalBounds
       changedBounds
-  exact { viewParent := view
-          viewParent_eq := rfl
-          requestParent := request
-          requestParent_eq := rfl
-          sampleStage := stage
-          sampleStage_eq := rfl
-          validity := later
-          leftFixedParent := leftFixed
-          leftFixedParent_eq := rfl
-          rightFixedParent := rightFixed
-          rightFixedParent_eq := rfl
-          leftBankParent := leftBank
-          leftBankParent_eq := rfl
-          rightBankParent := rightBank
-          rightBankParent_eq := rfl
-          leftMagnitude := retainedLeftMagnitude
-          leftMagnitude_bound := rfl
-          leftMagnitude_index := rfl
-          rightMagnitude := retainedRightMagnitude
-          rightMagnitude_bound := rfl
-          rightMagnitude_index := rfl
-          leftParent := leftReadings
-          leftParent_eq := rfl
-          rightParent := rightReadings
-          rightParent_eq := rfl
-          sourceParent := source
-          sourceParent_eq := rfl
-          sourceEdges := sources
-          sourceEdges_eq := rfl
-          chart := chart
-          chart_eq := rfl
-          chartSummary := chartSummary
+  exact { context := { viewParent := view, requestParent := request, sampleStage := stage }
+          contextLaws := { viewParent_eq := rfl, requestParent_eq := rfl, sampleStage_eq := rfl, validity := later }
+          leftSide := { fixedParent := leftFixed, bankParent := leftBank,
+                        magnitude := retainedLeftMagnitude, parent := leftReadings,
+                        laws := ⟨rfl, rfl, rfl, rfl, rfl⟩ }
+          rightSide := { fixedParent := rightFixed, bankParent := rightBank,
+                         magnitude := retainedRightMagnitude, parent := rightReadings,
+                         laws := ⟨rfl, rfl, rfl, rfl, rfl⟩ }
+          retained := { sourceParent := source, sourceEdges := sources }
+          chartCache := { entries := chart, summary := chartSummary }
           numeric := numeric
-          pairs_count := count
-          sourceArea_eq := (PairedAreaComparison.reindexSummary_area first.symm source.summary).symm
-          chartArea_eq := (PairedAreaComparison.reindexSummary_area second.symm chartSummary).symm }
+          chartLaws := { sourceParent_eq := rfl, sourceEdges_eq := rfl, chart_eq := rfl,
+                         pairs_count := count,
+                         sourceArea_eq := (PairedAreaComparison.reindexSummary_area first.symm source.summary).symm,
+                         chartArea_eq := (PairedAreaComparison.reindexSummary_area second.symm chartSummary).symm } }
 
 /-- Acquire the original paired source observation once and realize its chart comparison at the paid shared stage. -/
 @[expose] def realize (view : View) (request : PairedChartAreaRequest leftFixed rightFixed sources

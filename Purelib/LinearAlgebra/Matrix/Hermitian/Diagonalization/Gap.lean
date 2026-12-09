@@ -2,7 +2,7 @@ module
 
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization.Inverse
 public import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Norm
-public import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Perturbation
+import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Perturbation
 import Purelib.Data.Rat.Fraction.Order.Field
 
 /-! A quantitative action gap from a retained Hermitian diagonalization. -/

@@ -29,7 +29,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Integration.Path.IncrementAreaComparison
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Topology.SquareRootContinuationChain
@@ -529,51 +528,173 @@ theorem floor_le (request : SeparatedAreaRequest data totalTarget
   exact request.polynomial.floor_le.trans (Data.Nat.Order.le_max_left _ _)
 
 set_option genInjectivity false in
+/-- Cached polynomial, fine-chart, polygon, integration and block data for `Evaluation`. -/
+structure EvaluationData (request : SeparatedAreaRequest data totalTarget areaTarget floor)
+    (capSample : Primitives.Sample cap differential index box) where
+  /-- The original retained polynomial comparison request or evaluated cache. -/
+  polynomial : PolynomialRequest.PolynomialEvaluation request.polynomial capSample
+  /-- The original retained fine child-chart requests or evaluated cache. -/
+  fine : Bank.FineSamples polynomial.samples request.fine
+  /-- The cached operational joins of actual original consecutive polygon endpoints. -/
+  joins : Bank.FineSamples.EndpointJoins fine
+  /-- The cached original chart and polynomial increment paths for every retained parent. -/
+  pairs : List (List InverseRootPolynomial.Gaussian × List InverseRootPolynomial.Gaussian)
+  /-- The cached original complete chart path summary including block cross terms. -/
+  chart : Summary (pairs.map Prod.fst).flatten
+  /-- The actual cached original fine chart polygons in retained parent order. -/
+  polygons : List (Polygon capSample)
+  /-- The cached original prepared integration-path summary. -/
+  right : Summary (polynomial.pairs.map Prod.snd).flatten
+  /-- The actual original direct refinement blocks on the retained parent cache. -/
+  blocks : DirectBlockRefinement data.cache.parents
+
+set_option genInjectivity false in
+/-- Path, polygon, integration and refinement-block readback laws for `Evaluation`. -/
+structure EvaluationReadbackLaws (request : SeparatedAreaRequest data totalTarget areaTarget floor)
+    (capSample : Primitives.Sample cap differential index box)
+    (payload : EvaluationData request capSample) : Prop where
+  /-- The cached path pairs are exactly those retained by the original fine-chart bank. -/
+  pairs_eq : payload.pairs = payload.fine.pairs
+  /-- The polynomial paths are exactly the original coarse comparison's source projection. -/
+  source_eq : payload.pairs.map Prod.snd = payload.polynomial.pairs.map Prod.fst
+  /-- The displayed polygons are exactly the original retained fine-chart polygons. -/
+  polygons_eq : payload.polygons = payload.fine.polygons
+  /-- The integration summary is exactly the original retained polynomial comparison's right summary. -/
+  right_eq : payload.right = payload.polynomial.right
+  /-- The refinement blocks are exactly those of the original polynomial comparison. -/
+  blocks_eq : payload.blocks = payload.polynomial.blocks
+
+set_option genInjectivity false in
+/-- Count, chart-area decomposition, integration-total and paid-target laws for `Evaluation`. -/
+structure EvaluationComparisonLaws (request : SeparatedAreaRequest data totalTarget areaTarget floor)
+    (capSample : Primitives.Sample cap differential index box)
+    (payload : EvaluationData request capSample) : Prop where
+  /-- The retained polygon count equals the original prepared parent count. -/
+  polygon_count : payload.polygons.length = data.parentCount
+  /-- The chart area is the sum of actual original polygon areas plus the path area of their retained totals. -/
+  chart_decomposition :
+    payload.chart.area = gaussianSum (payload.polygons.map Polygon.area) +
+      pathArea (payload.polygons.map Polygon.total)
+  /-- The retained integration total equals the actual original child path-model sample. -/
+  right_total :
+    payload.right.total = (PathModel.mk (payload.blocks.children.map CenteredEdge.model)).integralSample
+  /-- The actual original chart and integration totals satisfy the requested total target. -/
+  total_close : Basic.normSq (payload.chart.total - payload.right.total) < totalTarget
+  /-- The actual original chart and integration areas satisfy the requested area target. -/
+  area_close : Basic.normSq (payload.chart.area - payload.right.area) < areaTarget
+
+set_option genInjectivity false in
 /-- Cached original fine polygons, endpoint joins and integration-path summaries.
 
 Exact source and block readbacks retain the original computation, while the chart decomposition includes both internal
 polygon areas and parent-total cross terms. -/
-structure Evaluation (request : SeparatedAreaRequest data
-  totalTarget areaTarget floor)
+structure Evaluation (request : SeparatedAreaRequest data totalTarget areaTarget floor)
     (capSample : Primitives.Sample cap differential index box) where
-  /-- The original retained polynomial comparison request or evaluated cache. -/ polynomial :
-    PolynomialRequest.PolynomialEvaluation request.polynomial capSample
-  /-- The original retained fine child-chart requests or evaluated cache. -/ fine :
-    Bank.FineSamples polynomial.samples request.fine
-  /-- The cached operational joins of actual original consecutive polygon endpoints. -/ joins :
-    Bank.FineSamples.EndpointJoins fine
-  /-- The cached original chart and polynomial increment paths for every retained parent. -/ pairs : List (List
-    InverseRootPolynomial.Gaussian × List InverseRootPolynomial.Gaussian)
-  /-- The cached path pairs are exactly those retained by the original fine-chart bank. -/ pairs_eq : pairs = fine.pairs
-  /-- The polynomial paths are exactly the original coarse comparison's source projection. -/ source_eq : pairs.map
-    Prod.snd = polynomial.pairs.map Prod.fst
-  /-- The cached original complete chart path summary including block cross terms. -/ chart : Summary
-    (pairs.map Prod.fst).flatten
-  /-- The actual cached original fine chart polygons in retained parent order. -/ polygons : List (Polygon
-    capSample)
-  /-- The displayed polygons are exactly the original retained fine-chart polygons. -/ polygons_eq : polygons =
-    fine.polygons
-  /-- The retained polygon count equals the original prepared parent count. -/ polygon_count : polygons.length =
-    data.parentCount
-  /-- The chart area is the sum of actual original polygon areas plus the path area of their retained totals. -/
-    chart_decomposition : chart.area = gaussianSum (polygons.map Polygon.area) +
-    pathArea (polygons.map Polygon.total)
-  /-- The cached original prepared integration-path summary. -/ right : Summary (polynomial.pairs.map
-    Prod.snd).flatten
-  /-- The integration summary is exactly the original retained polynomial comparison's right summary. -/ right_eq :
-    right = polynomial.right
-  /-- The actual original direct refinement blocks on the retained parent cache. -/ blocks :
-    DirectBlockRefinement data.cache.parents
-  /-- The refinement blocks are exactly those of the original polynomial comparison. -/ blocks_eq : blocks =
-    polynomial.blocks
-  /-- The retained integration total equals the actual original child path-model sample. -/ right_total : right.total =
-    (PathModel.mk (blocks.children.map CenteredEdge.model)).integralSample
-  /-- The actual original chart and integration totals satisfy the requested total target. -/ total_close :
-    Basic.normSq (chart.total - right.total) < totalTarget
-  /-- The actual original chart and integration areas satisfy the requested area target. -/ area_close :
-    Basic.normSq (chart.area - right.area) < areaTarget
+  /-- The cached polynomial, fine-chart, polygon, integration and refinement-block data. -/
+  payload : EvaluationData request capSample
+  /-- The path, polygon, integration and refinement-block readback laws. -/
+  readbackLaws : EvaluationReadbackLaws request capSample payload
+  /-- The count, decomposition, integration-total and discrepancy laws. -/
+  comparisonLaws : EvaluationComparisonLaws request capSample payload
 
 constructive_injectivity Evaluation
+
+namespace Evaluation
+
+variable {capSample : Primitives.Sample cap differential index box}
+
+/-- The original retained polynomial comparison request or evaluated cache. -/
+abbrev polynomial (evaluated : Evaluation request capSample) :
+    PolynomialRequest.PolynomialEvaluation request.polynomial capSample :=
+  evaluated.payload.polynomial
+
+/-- The original retained fine child-chart requests or evaluated cache. -/
+abbrev fine (evaluated : Evaluation request capSample) :
+    Bank.FineSamples evaluated.polynomial.samples request.fine :=
+  evaluated.payload.fine
+
+/-- The cached operational joins of actual original consecutive polygon endpoints. -/
+abbrev joins (evaluated : Evaluation request capSample) :
+    Bank.FineSamples.EndpointJoins evaluated.fine :=
+  evaluated.payload.joins
+
+/-- The cached original chart and polynomial increment paths for every retained parent. -/
+abbrev pairs (evaluated : Evaluation request capSample) :
+    List (List InverseRootPolynomial.Gaussian × List InverseRootPolynomial.Gaussian) :=
+  evaluated.payload.pairs
+
+/-- The cached original complete chart path summary including block cross terms. -/
+abbrev chart (evaluated : Evaluation request capSample) :
+    Summary (evaluated.pairs.map Prod.fst).flatten :=
+  evaluated.payload.chart
+
+/-- The actual cached original fine chart polygons in retained parent order. -/
+abbrev polygons (evaluated : Evaluation request capSample) : List (Polygon capSample) :=
+  evaluated.payload.polygons
+
+/-- The cached original prepared integration-path summary. -/
+abbrev right (evaluated : Evaluation request capSample) :
+    Summary (evaluated.polynomial.pairs.map Prod.snd).flatten :=
+  evaluated.payload.right
+
+/-- The actual original direct refinement blocks on the retained parent cache. -/
+abbrev blocks (evaluated : Evaluation request capSample) :
+    DirectBlockRefinement data.cache.parents :=
+  evaluated.payload.blocks
+
+/-- The cached path pairs are exactly those retained by the original fine-chart bank. -/
+theorem pairs_eq (evaluated : Evaluation request capSample) :
+    evaluated.pairs = evaluated.fine.pairs :=
+  evaluated.readbackLaws.pairs_eq
+
+/-- The polynomial paths are exactly the original coarse comparison's source projection. -/
+theorem source_eq (evaluated : Evaluation request capSample) :
+    evaluated.pairs.map Prod.snd = evaluated.polynomial.pairs.map Prod.fst :=
+  evaluated.readbackLaws.source_eq
+
+/-- The displayed polygons are exactly the original retained fine-chart polygons. -/
+theorem polygons_eq (evaluated : Evaluation request capSample) :
+    evaluated.polygons = evaluated.fine.polygons :=
+  evaluated.readbackLaws.polygons_eq
+
+/-- The retained polygon count equals the original prepared parent count. -/
+theorem polygon_count (evaluated : Evaluation request capSample) :
+    evaluated.polygons.length = data.parentCount :=
+  evaluated.comparisonLaws.polygon_count
+
+/-- The chart area is the sum of actual original polygon areas plus the path area of their retained totals. -/
+theorem chart_decomposition (evaluated : Evaluation request capSample) :
+    evaluated.chart.area = gaussianSum (evaluated.polygons.map Polygon.area) +
+      pathArea (evaluated.polygons.map Polygon.total) :=
+  evaluated.comparisonLaws.chart_decomposition
+
+/-- The integration summary is exactly the original retained polynomial comparison's right summary. -/
+theorem right_eq (evaluated : Evaluation request capSample) :
+    evaluated.right = evaluated.polynomial.right :=
+  evaluated.readbackLaws.right_eq
+
+/-- The refinement blocks are exactly those of the original polynomial comparison. -/
+theorem blocks_eq (evaluated : Evaluation request capSample) :
+    evaluated.blocks = evaluated.polynomial.blocks :=
+  evaluated.readbackLaws.blocks_eq
+
+/-- The retained integration total equals the actual original child path-model sample. -/
+theorem right_total (evaluated : Evaluation request capSample) :
+    evaluated.right.total =
+      (PathModel.mk (evaluated.blocks.children.map CenteredEdge.model)).integralSample :=
+  evaluated.comparisonLaws.right_total
+
+/-- The actual original chart and integration totals satisfy the requested total target. -/
+theorem total_close (evaluated : Evaluation request capSample) :
+    Basic.normSq (evaluated.chart.total - evaluated.right.total) < totalTarget :=
+  evaluated.comparisonLaws.total_close
+
+/-- The actual original chart and integration areas satisfy the requested area target. -/
+theorem area_close (evaluated : Evaluation request capSample) :
+    Basic.normSq (evaluated.chart.area - evaluated.right.area) < areaTarget :=
+  evaluated.comparisonLaws.area_close
+
+end Evaluation
 
 /-- Reuse the original polynomial and fine-chart caches to certify the complete side-path total and area discrepancies.
 -/
@@ -637,12 +758,12 @@ constructive_injectivity Evaluation
       (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le _)) request.polynomial.budget.positive.le slopeNonnegative
     rw [← request.polynomial.budget.scale_eq] at cost
     exact (estimate.trans cost).trans_lt request.polynomial.budget.area_paid
-  exact ⟨polynomial, fine, Bank.FineSamples.EndpointJoins.build
-    fine data.coordinates,
-    pairs, rfl, source, chart, polygons, rfl, fine.polygons_length.trans data.parents_length, chartDecomposition,
-    polynomial.right, rfl, polynomial.blocks, rfl, polynomial.right_total,
-    Bounds.normSq_sub_lt_of_quarter_bounds totalClose polynomial.total_close,
-      Bounds.normSq_sub_lt_of_quarter_bounds areaClose polynomial.area_close⟩
+  exact ⟨⟨polynomial, fine, Bank.FineSamples.EndpointJoins.build fine data.coordinates,
+      pairs, chart, polygons, polynomial.right, polynomial.blocks⟩,
+    ⟨rfl, source, rfl, rfl, rfl⟩,
+    ⟨fine.polygons_length.trans data.parents_length, chartDecomposition, polynomial.right_total,
+      Bounds.normSq_sub_lt_of_quarter_bounds totalClose polynomial.total_close,
+      Bounds.normSq_sub_lt_of_quarter_bounds areaClose polynomial.area_close⟩⟩
 
 end SeparatedAreaRequest
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathCover

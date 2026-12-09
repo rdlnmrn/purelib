@@ -71,6 +71,9 @@
 (deftest profiling-cost-identities
   (is (zero? (:raw-exit-code (runner/run-script! "scripts/test/profiling/costs_test.clj" 'profiling-costs-test)))))
 
+(deftest dependency-chain-audits
+  (is (zero? (:raw-exit-code (runner/run-script! "scripts/test/profiling/chains_test.clj" 'profiling-chains-test)))))
+
 (deftest ^{:modular true :memory-gib 4} direct-modular-checkers-retain-private-owners-and-recover-checkpoints
   (let [selected (System/getenv "LEAN_SYSROOT")
         _ (b/require! (seq selected) "modular test requires the checked LEAN_SYSROOT")

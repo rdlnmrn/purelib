@@ -166,6 +166,27 @@ theorem unit (layer : Layer initial depth) {regular : parameter ≠ criticalValu
     { rows : Variation.Arithmetic.Observations (jets.get node).val //
       rows = Variation.Arithmetic.request (jets.get node).val })
 
+section
+
+attribute [local irreducible] Variation.Arithmetic.Weighted.Bank.build Layer.weights
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add
+
+set_option genInjectivity false in
+/-- Retained preparation, anchor, parameter-step and full cubic-root spines on a refinement layer. -/
+structure RootChain (layer : Layer initial depth) (regular : parameter ≠ criticalValue site)
+    (increment : Canonical) (admitted : Radial.Parameter.IncrementBound site parameter increment) : Type 2 where
+  /-- The original dependent preparation spine retained without preparing any node again. -/
+  preparations : Preparations layer regular
+  /-- The retained original normalized-anchor spine. -/
+  anchors : Anchors layer regular
+  /-- The actual accepted parameter steps on those identical cached anchors. -/
+  steps : Steps layer regular increment admitted anchors
+  /-- Both full original cubic-root certificates at each cached node. -/
+  roots : Roots layer regular increment admitted preparations anchors steps
+
+set_option genInjectivity false in
 /-- The complete retained original node-construction chain and its same weighted arithmetic bank.
 
 All expensive dependent families are actual stored spines. Constructor
@@ -174,19 +195,27 @@ paired request and arithmetic-row operations at each identical node.
 The final bank consumes those exact stored rows and the single retained
 original physical-weight vector.
 -/
-@[expose] def Samples (layer : Layer initial depth) (regular : parameter ≠ criticalValue site)
+structure Samples (layer : Layer initial depth) (regular : parameter ≠ criticalValue site)
     (increment : Canonical) (admitted : Radial.Parameter.IncrementBound site parameter increment)
-    (nonzero : increment ≠ 0) : Type 2 :=
-  Σ preparations : Preparations layer regular,
-  Σ anchors : Anchors layer regular,
-  Σ steps : Steps layer regular increment admitted anchors,
-  Σ roots : Roots layer regular increment admitted preparations anchors steps,
-  Σ requests : Requests layer regular increment admitted nonzero preparations anchors steps roots,
-  Σ jets : Jets layer requests,
-  Σ rows : Rows layer jets,
-  Σ weights : { weights : Data.Vector Canonical layer.pieces.length // weights = layer.weights },
-    { bank : Variation.Arithmetic.Weighted.Bank (fun node => (rows.get node).val) weights.val //
-      bank = Variation.Arithmetic.Weighted.Bank.build (fun node => (rows.get node).val) weights.val }
+    (nonzero : increment ≠ 0) : Type 2 where
+  /-- The retained preparation, anchor, parameter-step and cubic-root spines across all layer nodes. -/
+  chain : RootChain layer regular increment admitted
+  /-- The original paired requests and their same cached scalar cores. -/
+  requests : Requests layer regular increment admitted nonzero chain.preparations chain.anchors chain.steps chain.roots
+  /-- The stored spatial reindexings of those exact original scalar cores. -/
+  jets : Jets layer requests
+  /-- The actual cached arithmetic rows on each retained original transported core. -/
+  rows : Rows layer jets
+  /-- The single retained original physical-weight vector. -/
+  weights : Data.Vector Canonical layer.pieces.length
+  /-- The weight cache is the complete original physical-weight materialization of the same layer. -/
+  weights_eq : weights = layer.weights
+  /-- The existing weighted bank consuming the same original arithmetic-row and weight caches. -/
+  bank : Variation.Arithmetic.Weighted.Bank (fun node => (rows.get node).val) weights
+  /-- The final weighted bank is the original assembly on the actual saved row and weight vectors. -/
+  bank_eq : bank = Variation.Arithmetic.Weighted.Bank.build (fun node => (rows.get node).val) weights
+
+end
 
 /-- Build every original dependent cache once and assemble the existing weighted bank from those stored node rows. -/
 def build (layer : Layer initial depth) (regular : parameter ≠ criticalValue site)
@@ -208,50 +237,32 @@ def build (layer : Layer initial depth) (regular : parameter ≠ criticalValue s
     (fun node => ⟨Variation.Arithmetic.request (jets.get node).val, rfl⟩)
   let weights := layer.weights
   let bank := Variation.Arithmetic.Weighted.Bank.build (fun node => (rows.get node).val) weights
-  ⟨preparations, ⟨anchors, ⟨steps, ⟨roots, ⟨requests, ⟨jets, ⟨rows, ⟨⟨weights, rfl⟩, ⟨bank, rfl⟩⟩⟩⟩⟩⟩⟩⟩⟩
+  ⟨⟨preparations, anchors, steps, roots⟩, requests, jets, rows, weights, rfl, bank, rfl⟩
 
 namespace Samples
 
 variable {layer : Layer initial depth} {regular : parameter ≠ criticalValue site}
 variable {admitted : Radial.Parameter.IncrementBound site parameter increment} {nonzero : increment ≠ 0}
 
-/-- Read the original dependent preparation spine without preparing any node again. -/
-@[expose] def preparations (samples : Samples layer regular increment admitted nonzero) :
-    Preparations layer regular := samples.1
+/-- The original dependent preparation spine retained without preparing any node again. -/
+abbrev preparations (samples : Samples layer regular increment admitted nonzero) :
+    Preparations layer regular :=
+  samples.chain.preparations
 
-/-- Read the retained original normalized-anchor spine. -/
-@[expose] def anchors (samples : Samples layer regular increment admitted nonzero) :
-    Anchors layer regular := samples.2.1
+/-- The retained original normalized-anchor spine. -/
+abbrev anchors (samples : Samples layer regular increment admitted nonzero) :
+    Anchors layer regular :=
+  samples.chain.anchors
 
-/-- Read the actual accepted parameter steps on those identical cached anchors. -/
-@[expose] def steps (samples : Samples layer regular increment admitted nonzero) :
-    Steps layer regular increment admitted samples.anchors := samples.2.2.1
+/-- The actual accepted parameter steps on those identical cached anchors. -/
+abbrev steps (samples : Samples layer regular increment admitted nonzero) :
+    Steps layer regular increment admitted samples.anchors :=
+  samples.chain.steps
 
-/-- Read both full original cubic-root certificates at each cached node. -/
-@[expose] def roots (samples : Samples layer regular increment admitted nonzero) :
-    Roots layer regular increment admitted samples.preparations samples.anchors samples.steps := samples.2.2.2.1
-
-/-- Read the original paired requests and their same cached scalar cores. -/
-@[expose] def requests (samples : Samples layer regular increment admitted nonzero) :
-    Requests layer regular increment admitted nonzero samples.preparations samples.anchors samples.steps
-      samples.roots := samples.2.2.2.2.1
-
-/-- Read the stored spatial reindexings of those exact original scalar cores. -/
-@[expose] def jets (samples : Samples layer regular increment admitted nonzero) :
-    Jets layer samples.requests := samples.2.2.2.2.2.1
-
-/-- Read the actual cached arithmetic rows on each retained original transported core. -/
-@[expose] def rows (samples : Samples layer regular increment admitted nonzero) :
-    Rows layer samples.jets := samples.2.2.2.2.2.2.1
-
-/-- Read the single retained original physical-weight vector. -/
-@[expose] def weights (samples : Samples layer regular increment admitted nonzero) :
-    Data.Vector Canonical layer.pieces.length := samples.2.2.2.2.2.2.2.1.val
-
-/-- Read the existing weighted bank consuming the same original arithmetic-row and weight caches. -/
-@[expose] def bank (samples : Samples layer regular increment admitted nonzero) :
-    Variation.Arithmetic.Weighted.Bank (fun node => (samples.rows.get node).val) samples.weights :=
-  samples.2.2.2.2.2.2.2.2.val
+/-- Both full original cubic-root certificates at each cached node. -/
+abbrev roots (samples : Samples layer regular increment admitted nonzero) :
+    Roots layer regular increment admitted samples.preparations samples.anchors samples.steps :=
+  samples.chain.roots
 
 /-- The cached preparation is the original operation on the same piece's original source lift. -/
 theorem preparation_eq (samples : Samples layer regular increment admitted nonzero) (node : Fin layer.pieces.length) :
@@ -289,15 +300,6 @@ theorem jet_eq (samples : Samples layer regular increment admitted nonzero) (nod
 theorem row_eq (samples : Samples layer regular increment admitted nonzero) (node : Fin layer.pieces.length) :
     (samples.rows.get node).val = Variation.Arithmetic.request (samples.jets.get node).val :=
   (samples.rows.get node).property
-
-/-- The weight cache is the complete original physical-weight materialization of the same layer. -/
-theorem weights_eq (samples : Samples layer regular increment admitted nonzero) : samples.weights = layer.weights :=
-  samples.2.2.2.2.2.2.2.1.property
-
-/-- The final weighted bank is the original assembly on the actual saved row and weight vectors. -/
-theorem bank_eq (samples : Samples layer regular increment admitted nonzero) :
-    samples.bank = Variation.Arithmetic.Weighted.Bank.build (fun node => (samples.rows.get node).val) samples.weights :=
-  samples.2.2.2.2.2.2.2.2.property
 
 /-- The physical-node source observation is the exact original paid observation of its same cached pair. -/
 theorem sourceObservation_pair (samples : Samples layer regular increment admitted nonzero)

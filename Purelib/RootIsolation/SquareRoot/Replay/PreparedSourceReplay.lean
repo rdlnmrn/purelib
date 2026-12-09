@@ -125,29 +125,69 @@ constructive_injectivity Inputs
   predicted_eq := rfl
 
 set_option genInjectivity false in
+/-- Box, ambient, diameter, predicted-movement and clearance laws for `Readiness`. -/
+structure ReadinessLaws (candidate : Owner (polynomial.eval (segment.pointAt current.parameter)))
+    (box requiredAmbient : Box) (diameter predicted clearance : Coordinate) : Prop where
+  /-- The retained box is exactly the selected owner's box. -/
+  box_eq : box = candidate.track.initial.box
+  /-- The required ambient equals the original preparation input. -/
+  requiredAmbient_eq : requiredAmbient = UniformSquareRootPreparation.rootAmbient segment
+  /-- The diameter equals the original box-diameter computation. -/
+  diameter_eq : diameter = box.diagonalSq
+  /-- The movement reading equals the original prediction. -/
+  predicted_eq : predicted = UniformSquareRootPreparation.predictedClearance segment request.rootDiameter
+  /-- The retained clearance equals the original selected owner's clearance. -/
+  clearance_eq : clearance = candidate.track.initial.clearance.bound
+
+set_option genInjectivity false in
 /-- Cache the inputs of the finite readiness test, not merely its outcome. -/
-structure Readiness (candidate : Owner (polynomial.eval (segment.pointAt
-  current.parameter))) where
-  /-- The selected original owner's retained box. -/ box : Box
-  /-- The retained box is exactly the selected owner's box. -/ box_eq : box = candidate.track.initial.box
-  /-- The required ambient box retained for this readiness comparison. -/ requiredAmbient :
-    Box
-  /-- The required ambient equals the original preparation input. -/ requiredAmbient_eq : requiredAmbient =
-    UniformSquareRootPreparation.rootAmbient segment
-  /-- The retained diameter of the selected original box. -/ diameter :
-    Coordinate
-  /-- The diameter equals the original box-diameter computation. -/ diameter_eq : diameter = box.diagonalSq
-  /-- The predicted movement retained for comparison with clearance. -/ predicted :
-    Coordinate
-  /-- The movement reading equals the original prediction. -/ predicted_eq : predicted =
-    UniformSquareRootPreparation.predictedClearance segment request.rootDiameter
-  /-- The selected owner's retained clearance. -/ clearance : Coordinate
-  /-- The retained clearance equals the original selected owner's clearance. -/ clearance_eq : clearance =
-    candidate.track.initial.clearance.bound
+structure Readiness (candidate : Owner (polynomial.eval (segment.pointAt current.parameter))) where
+  /-- The selected original owner's retained box. -/
+  box : Box
+  /-- The required ambient box retained for this readiness comparison. -/
+  requiredAmbient : Box
+  /-- The retained diameter of the selected original box. -/
+  diameter : Coordinate
+  /-- The predicted movement retained for comparison with clearance. -/
+  predicted : Coordinate
+  /-- The selected owner's retained clearance. -/
+  clearance : Coordinate
+  /-- Box, ambient, diameter, predicted-movement and clearance laws. -/
+  laws : ReadinessLaws segment current request candidate box requiredAmbient diameter predicted clearance
 
 constructive_injectivity Readiness
 
 namespace Readiness
+
+/-- The retained box is exactly the selected owner's box. -/
+theorem box_eq {candidate : Owner (polynomial.eval (segment.pointAt current.parameter))}
+    (data : Readiness segment current request candidate) :
+    data.box = candidate.track.initial.box :=
+  data.laws.box_eq
+
+/-- The required ambient equals the original preparation input. -/
+theorem requiredAmbient_eq {candidate : Owner (polynomial.eval (segment.pointAt current.parameter))}
+    (data : Readiness segment current request candidate) :
+    data.requiredAmbient = UniformSquareRootPreparation.rootAmbient segment :=
+  data.laws.requiredAmbient_eq
+
+/-- The diameter equals the original box-diameter computation. -/
+theorem diameter_eq {candidate : Owner (polynomial.eval (segment.pointAt current.parameter))}
+    (data : Readiness segment current request candidate) :
+    data.diameter = data.box.diagonalSq :=
+  data.laws.diameter_eq
+
+/-- The movement reading equals the original prediction. -/
+theorem predicted_eq {candidate : Owner (polynomial.eval (segment.pointAt current.parameter))}
+    (data : Readiness segment current request candidate) :
+    data.predicted = UniformSquareRootPreparation.predictedClearance segment request.rootDiameter :=
+  data.laws.predicted_eq
+
+/-- The retained clearance equals the original selected owner's clearance. -/
+theorem clearance_eq {candidate : Owner (polynomial.eval (segment.pointAt current.parameter))}
+    (data : Readiness segment current request candidate) :
+    data.clearance = candidate.track.initial.clearance.bound :=
+  data.laws.clearance_eq
 
 /-- Cache the selected owner's box, required ambient, diameter, predicted movement and clearance.
 
@@ -157,15 +197,16 @@ Every retained reading includes its equality to the original computation. -/
     (inputs : Inputs segment request.rootDiameter) :
     Readiness segment current request candidate where
   box := candidate.track.initial.box
-  box_eq := rfl
   requiredAmbient := inputs.requiredAmbient
-  requiredAmbient_eq := inputs.requiredAmbient_eq
   diameter := candidate.track.initial.box.diagonalSq
-  diameter_eq := rfl
   predicted := inputs.predicted
-  predicted_eq := inputs.predicted_eq
   clearance := candidate.track.initial.clearance.bound
-  clearance_eq := rfl
+  laws :=
+    { box_eq := rfl
+      requiredAmbient_eq := inputs.requiredAmbient_eq
+      diameter_eq := rfl
+      predicted_eq := inputs.predicted_eq
+      clearance_eq := rfl }
 
 /-- Recover the shared inputs from an already captured candidate. -/
 @[expose] def inputs {candidate : Owner (polynomial.eval (segment.pointAt

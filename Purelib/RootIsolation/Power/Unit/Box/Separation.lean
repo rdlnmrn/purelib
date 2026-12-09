@@ -102,7 +102,7 @@ theorem unitRobustBox_pairwiseSeparated
           Power.Unit.Radius.thirtyTwo_mul_unitRobustRadius_sq_lt_uniqueness parameterUnit degree
             degreeAtLeastTwo
     exact False.elim
-      (Track.Separation.Separated.separated_tracks_not_supported_in_small_common_box_of_separation
+      (Track.Separation.Separated.separated_tracks_not_supported_in_small_common_box_of_refines
         (by rw [Purelib.Polynomial.Power.Gaussian.rootPolynomial_degree]; exact degree.positive) separation
         (Power.Isolation.Track.isolatedTrack parameterNonzero degree degreeAtLeastTwo left)
         (Power.Isolation.Track.isolatedTrack parameterNonzero degree degreeAtLeastTwo right)
@@ -110,6 +110,10 @@ theorem unitRobustBox_pairwiseSeparated
           degreeAtLeastTwo left)
         (Power.Unit.Source.unitRobustSourceState parameterNonzero parameterUnit degree
           degreeAtLeastTwo right)
+        (Power.Unit.Source.unitRobustSourceState parameterNonzero parameterUnit degree
+          degreeAtLeastTwo left).refinesAmbient
+        (Power.Unit.Source.unitRobustSourceState parameterNonzero parameterUnit degree
+          degreeAtLeastTwo right).refinesAmbient
         (Power.Unit.Source.Refinement.unitRobustSourceState_pairwiseSeparated parameterNonzero parameterUnit
           degree degreeAtLeastTwo left right different)
         common leftSourceCommon rightSourceCommon commonSmall)

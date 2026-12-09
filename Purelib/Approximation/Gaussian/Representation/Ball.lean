@@ -34,14 +34,16 @@ def ballRepresentation :
   Observation := Ball
   Possible ball value := ball.Contains value
   witness ball := ball.center
-  witness_possible ball := ball.contains_center
   Refines := Approximation.Gaussian.Enclosure.Ball.Refinement.Refines
-  refines_refl := Approximation.Gaussian.Enclosure.Ball.Refinement.refines_refl
-  refines_trans := Approximation.Gaussian.Enclosure.Ball.Refinement.refines_trans
-  possible_persists refines possible := refines possible
   precisionSq ball := ball.radiusSq
-  precisionSq_nonneg ball := ball.radiusSq_nonneg
   boundary := .closed
+  laws := by
+    exact
+      { witness_possible := fun ball => ball.contains_center
+        refines_refl := Approximation.Gaussian.Enclosure.Ball.Refinement.refines_refl
+        refines_trans := Approximation.Gaussian.Enclosure.Ball.Refinement.refines_trans
+        possible_persists := fun refines possible => refines possible
+        precisionSq_nonneg := fun ball => ball.radiusSq_nonneg }
 end Purelib.Approximation.Gaussian.Representation.Ball
 
 end

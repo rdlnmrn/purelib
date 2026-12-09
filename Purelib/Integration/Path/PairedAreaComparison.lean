@@ -220,6 +220,40 @@ structure Evidence (pairs : Pairs) (error bound : Fraction.Rational) where
   /-- The original second readings satisfy the retained magnitude bound. -/ second_bounded : SecondBounds pairs bound
 
 set_option genInjectivity false in
+open Purelib.Integration.Path in
+/-- Retained first and second projected reading lists and their cached increment-area summaries. -/
+structure CachedSummaries where
+  /-- The retained first projected reading list. -/
+  first : List PrimitivePoint
+  /-- The retained second projected reading list. -/
+  second : List PrimitivePoint
+  /-- The cached summary indexed by the retained first list. -/
+  firstSummary : PairedIncrementArea.Summary first
+  /-- The cached summary indexed by the retained second list. -/
+  secondSummary : PairedIncrementArea.Summary second
+
+set_option genInjectivity false in
+open Purelib.Data.Gaussian in
+open Purelib.Data.Rat in
+open Purelib.Integration.Path in
+/-- Identity, residual readback and squared-norm comparison laws for a cached paired-area comparison. -/
+structure CachedLaws (canonical : Pairs) (error bound : Fraction.Rational)
+    (pairs : Pairs) (summaries : CachedSummaries)
+    (residual : Basic.Canonical) (areaBound : Fraction.Rational) : Prop where
+  /-- The retained pairs equal the original canonical pairs. -/
+  pairs_eq : PairIdentity canonical pairs
+  /-- The retained first list is the first projection of these exact pairs. -/
+  first_eq : FirstIdentity pairs summaries.first
+  /-- The retained second list is the second projection of these exact pairs. -/
+  second_eq : SecondIdentity pairs summaries.second
+  /-- The residual is the first cached area minus the second cached area. -/
+  residual_eq : residual = summaries.firstSummary.areaValue - summaries.secondSummary.areaValue
+  /-- The cached bound equals the specification at the retained pair count. -/
+  areaBound_eq : areaBound = BoundSpecification pairs.length error bound
+  /-- The exact cached residual satisfies the cached squared-norm bound. -/
+  bounded : Data.Gaussian.Norm.Basic.normSq residual ≤ areaBound
+
+set_option genInjectivity false in
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in
@@ -228,27 +262,93 @@ open Purelib.Integration.Path in
 The identities connect every cached list and value to the original pairs; the certificate bounds the squared norm of
 that exact residual. -/
 structure Cached (canonical : Pairs) (error bound : Fraction.Rational) where
-  /-- The retained original paired-reading list. -/ pairs : Pairs
-  /-- The retained pairs equal the original canonical pairs. -/ pairs_eq : PairIdentity canonical pairs
-  /-- The retained first projected reading list. -/ first : List PrimitivePoint
-  /-- The retained first list is the first projection of these exact pairs. -/ first_eq : FirstIdentity pairs first
-  /-- The retained second projected reading list. -/ second : List PrimitivePoint
-  /-- The retained second list is the second projection of these exact pairs. -/ second_eq : SecondIdentity pairs second
-  /-- The cached summary indexed by the retained first list. -/ firstSummary : PairedIncrementArea.Summary first
-  /-- The cached summary indexed by the retained second list. -/ secondSummary : PairedIncrementArea.Summary second
-  /-- The error and separate magnitude evidence for the exact retained pairs. -/ evidence : Evidence pairs error bound
-  /-- The cached signed difference of the two retained areas. -/ residual : Basic.Canonical
-  /-- The residual is the first cached area minus the second cached area. -/ residual_eq : residual =
-    firstSummary.areaValue - secondSummary.areaValue
-  /-- The cached squared-norm comparison bound. -/ areaBound : Fraction.Rational
-  /-- The cached bound equals the specification at the retained pair count. -/ areaBound_eq : areaBound =
-    BoundSpecification pairs.length error bound
-  /-- The exact cached residual satisfies the cached squared-norm bound. -/ bounded : Data.Gaussian.Norm.Basic.normSq
-    residual ≤ areaBound
+  /-- The retained original paired-reading list. -/
+  pairs : Pairs
+  /-- The retained first and second projected reading lists and their cached area summaries. -/
+  summaries : CachedSummaries
+  /-- The error and separate magnitude evidence for the exact retained pairs. -/
+  evidence : Evidence pairs error bound
+  /-- The cached signed difference of the two retained areas. -/
+  residual : Basic.Canonical
+  /-- The cached squared-norm comparison bound. -/
+  areaBound : Fraction.Rational
+  /-- Identity, residual readback and squared-norm comparison laws. -/
+  laws : CachedLaws canonical error bound pairs summaries residual areaBound
 
 constructive_injectivity Cached
 
 namespace Cached
+
+open Purelib.Data.Gaussian in
+open Purelib.Data.Rat in
+open Purelib.Integration.Path in
+/-- The retained pairs equal the original canonical pairs. -/
+theorem pairs_eq {canonical : Pairs} {error bound : Fraction.Rational}
+    (comparison : Cached canonical error bound) : PairIdentity canonical comparison.pairs :=
+  comparison.laws.pairs_eq
+
+open Purelib.Data.Rat in
+open Purelib.Integration.Path in
+/-- The retained first projected reading list. -/
+abbrev first {canonical : Pairs} {error bound : Fraction.Rational}
+    (comparison : Cached canonical error bound) : List PrimitivePoint :=
+  comparison.summaries.first
+
+open Purelib.Data.Rat in
+open Purelib.Integration.Path in
+/-- The retained first list is the first projection of these exact pairs. -/
+theorem first_eq {canonical : Pairs} {error bound : Fraction.Rational}
+    (comparison : Cached canonical error bound) : FirstIdentity comparison.pairs comparison.first :=
+  comparison.laws.first_eq
+
+open Purelib.Data.Rat in
+open Purelib.Integration.Path in
+/-- The retained second projected reading list. -/
+abbrev second {canonical : Pairs} {error bound : Fraction.Rational}
+    (comparison : Cached canonical error bound) : List PrimitivePoint :=
+  comparison.summaries.second
+
+open Purelib.Data.Rat in
+open Purelib.Integration.Path in
+/-- The retained second list is the second projection of these exact pairs. -/
+theorem second_eq {canonical : Pairs} {error bound : Fraction.Rational}
+    (comparison : Cached canonical error bound) : SecondIdentity comparison.pairs comparison.second :=
+  comparison.laws.second_eq
+
+open Purelib.Data.Rat in
+open Purelib.Integration.Path in
+/-- The cached summary indexed by the retained first list. -/
+abbrev firstSummary {canonical : Pairs} {error bound : Fraction.Rational}
+    (comparison : Cached canonical error bound) : PairedIncrementArea.Summary comparison.first :=
+  comparison.summaries.firstSummary
+
+open Purelib.Data.Rat in
+open Purelib.Integration.Path in
+/-- The cached summary indexed by the retained second list. -/
+abbrev secondSummary {canonical : Pairs} {error bound : Fraction.Rational}
+    (comparison : Cached canonical error bound) : PairedIncrementArea.Summary comparison.second :=
+  comparison.summaries.secondSummary
+
+open Purelib.Data.Rat in
+/-- The residual is the first cached area minus the second cached area. -/
+theorem residual_eq {canonical : Pairs} {error bound : Fraction.Rational}
+    (comparison : Cached canonical error bound) :
+    comparison.residual = comparison.firstSummary.areaValue - comparison.secondSummary.areaValue :=
+  comparison.laws.residual_eq
+
+open Purelib.Data.Rat in
+/-- The cached bound equals the specification at the retained pair count. -/
+theorem areaBound_eq {canonical : Pairs} {error bound : Fraction.Rational}
+    (comparison : Cached canonical error bound) :
+    comparison.areaBound = BoundSpecification comparison.pairs.length error bound :=
+  comparison.laws.areaBound_eq
+
+open Purelib.Data.Rat in
+/-- The exact cached residual satisfies the cached squared-norm bound. -/
+theorem bounded {canonical : Pairs} {error bound : Fraction.Rational}
+    (comparison : Cached canonical error bound) :
+    Data.Gaussian.Norm.Basic.normSq comparison.residual ≤ comparison.areaBound :=
+  comparison.laws.bounded
 
 variable {pairs : Pairs} {error bound : Purelib.Data.Rat.Fraction.Rational}
 
@@ -276,19 +376,21 @@ evidence retained. -/
     exact PairedIncrementComparison.area_difference_bound pairs
       errorNonnegative boundNonnegative errors firstBound secondBound
   { pairs := pairs
-    pairs_eq := rfl
-    first := first
-    first_eq := rfl
-    second := second
-    second_eq := rfl
-    firstSummary := firstSummary
-    secondSummary := secondSummary
+    summaries :=
+      { first := first
+        second := second
+        firstSummary := firstSummary
+        secondSummary := secondSummary }
     evidence := ⟨errorNonnegative, boundNonnegative, errors, firstBound, secondBound⟩
     residual := residual
-    residual_eq := rfl
     areaBound := areaBound
-    areaBound_eq := rfl
-    bounded := bounded }
+    laws :=
+      { pairs_eq := rfl
+        first_eq := rfl
+        second_eq := rfl
+        residual_eq := rfl
+        areaBound_eq := rfl
+        bounded := bounded } }
 
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in

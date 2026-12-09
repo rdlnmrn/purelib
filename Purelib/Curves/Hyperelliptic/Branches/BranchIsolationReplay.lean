@@ -1,6 +1,7 @@
 module
 import Purelib.RootIsolation.FTA.Squarefree.Build
 import Purelib.Curves.Hyperelliptic.Basic
+import Purelib.Curves.Superelliptic.Branches
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.RootIsolation.Exact.Basic
@@ -114,7 +115,7 @@ theorem boxes_eq (isolation : Exact.Basic.Output curve.polynomial
 /-- A higher-degree curve selects the canonical higher branch of positive root isolation. -/
 theorem canonical_higher : BranchIsolation.branchIsolation curve =
     .higher (Build.Box.prove (input curve higher)) higher := by
-  unfold BranchIsolation.branchIsolation CCL.Build.provePositive
+  unfold BranchIsolation.branchIsolation Superelliptic.Curve.branchRoots CCL.Build.provePositive
   rewrite [Build.provePositive_eq_higher
     { squarefree := curve.squarefree, degreePositive := BranchIsolation.degreePositive curve } higher]
   rfl

@@ -1,4 +1,5 @@
 module
+import Purelib.Data.Rat.Fraction.Cast
 
 public import Purelib.Data.Function.Iterate
 public import Purelib.Data.Rat.Interval.Basic

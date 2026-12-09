@@ -1,5 +1,6 @@
 module
 
+public import Purelib.Approximation.Gaussian.Enclosure.Ball.Box
 public import Purelib.Approximation.Gaussian.Observation.Prefix.Transcript
 public import Purelib.Approximation.Gaussian.Observation.Prefix.Continuation
 import Purelib.Computation.Query.Path
@@ -38,13 +39,13 @@ namespace Reply
 
 /-- Display the same retained canonical word and chart caches with the actual box's enclosing ambient ball. -/
 @[expose] def ofEnclosure (enclosure : Encoding.Prefix.Enclosure) : Reply :=
-  ⟨enclosure.word, enclosure.state, enclosure.inverseMatrix, enclosure.box.enclosure, false⟩
+  ⟨enclosure.word, enclosure.state, enclosure.inverseMatrix, Enclosure.Ball.ofBox enclosure.box, false⟩
 
 /-- Every point in the original proper box realizes its same cached canonical numerical reply. -/
 def candidateOfEnclosure (enclosure : Encoding.Prefix.Enclosure) (point : Gaussian.Basic.Canonical)
     (inside : enclosure.box.Contains point) : Candidate (ofEnclosure enclosure) point :=
   ⟨enclosure.tail point, enclosure.stateSpec, enclosure.determinant, enclosure.inverseSpec, rfl,
-    enclosure.tail_represents inside, enclosure.box.inside_enclosure inside,
+    enclosure.tail_represents inside, Enclosure.Ball.contains_ofBox inside,
     fun impossible => by nomatch impossible⟩
 
 end Reply
@@ -208,29 +209,88 @@ end Snapshot
   (Source.request (origin.execute question.previous) question.request).next.reply
 
 set_option genInjectivity false in
+/-- Checkpoint, result, reply, prefix, bit-count and accuracy laws for one canonical occurrence. -/
+structure OccurrenceLaws (origin : Snapshot) (question : Cursor.Question)
+    (earlier : Snapshot) (result : Result earlier question.request)
+    (snapshot : Snapshot) (reply : Reply) (previousWord : List Bool) : Prop where
+  /-- The consumed checkpoint is the original adapter's state at this exact path. -/
+  earlierEq : earlier = origin.execute question.previous
+  /-- The retained result was computed by the same original request procedure. -/
+  resultSpec : result = Source.request earlier question.request
+  /-- The saved checkpoint is this retained result's exact original return value. -/
+  snapshotEq : snapshot = result.next
+  /-- The reply belongs to the actual original checkpoint. -/
+  replyEq : reply = snapshot.reply
+  /-- The reply is the actual original pure path adapter's answer. -/
+  answerEq : reply = answer origin question
+  /-- The actual next word retains that original prefix. -/
+  wordPrefix : previousWord.IsPrefix reply.word
+  /-- The original additional-bit request pays its exact count. -/
+  length : ∀ count, question.request = .bits count → reply.word.length = previousWord.length + count
+  /-- The original enclosure request pays its own strict squared target. -/
+  accurate : ∀ target positive, question.request = .enclosure target positive → reply.ball.radiusSq < target
+
+set_option genInjectivity false in
 /-- One actual canonical occurrence retains its original question, enclosure and complete cached numerical reply. -/
 structure Occurrence (origin : Snapshot) where
-  /-- The exact original path question at this occurrence. -/ question : Cursor.Question
-  /-- The actual cached source checkpoint consumed by this original request. -/ earlier : Snapshot
-  /-- The consumed checkpoint is the original adapter's state at this exact path. -/ earlierEq :
-    earlier = origin.execute question.previous
-  /-- The complete original request result, including its actual geometric work. -/ result :
-    Result earlier question.request
-  /-- The retained result was computed by the same original request procedure. -/ resultSpec :
-    result = Source.request earlier question.request
-  /-- The actual original checkpoint after that request. -/ snapshot : Snapshot
-  /-- The saved checkpoint is this retained result's exact original return value. -/ snapshotEq : snapshot = result.next
-  /-- The same exact cached numerical reply. -/ reply : Reply
-  /-- The reply belongs to the actual original checkpoint. -/ replyEq : reply = snapshot.reply
-  /-- The reply is the actual original pure path adapter's answer. -/ answerEq : reply = answer origin question
-  /-- The exact word exposed before the request. -/ previousWord : List Bool
-  /-- The actual next word retains that original prefix. -/ wordPrefix : previousWord.IsPrefix reply.word
-  /-- The original additional-bit request pays its exact count. -/ length :
-    ∀ count, question.request = .bits count → reply.word.length = previousWord.length + count
-  /-- The original enclosure request pays its own strict squared target. -/ accurate :
-    ∀ target positive, question.request = .enclosure target positive → reply.ball.radiusSq < target
+  /-- The exact original path question at this occurrence. -/
+  question : Cursor.Question
+  /-- The actual cached source checkpoint consumed by this original request. -/
+  earlier : Snapshot
+  /-- The complete original request result, including its actual geometric work. -/
+  result : Result earlier question.request
+  /-- The actual original checkpoint after that request. -/
+  snapshot : Snapshot
+  /-- The same exact cached numerical reply. -/
+  reply : Reply
+  /-- The exact word exposed before the request. -/
+  previousWord : List Bool
+  /-- Checkpoint, result, reply, prefix, bit-count and accuracy laws for this occurrence. -/
+  laws : OccurrenceLaws origin question earlier result snapshot reply previousWord
 
 namespace Occurrence
+
+/-- The consumed checkpoint is the original adapter's state at this exact path. -/
+theorem earlierEq {origin : Snapshot} (occurrence : Occurrence origin) :
+    occurrence.earlier = origin.execute occurrence.question.previous :=
+  occurrence.laws.earlierEq
+
+/-- The retained result was computed by the same original request procedure. -/
+theorem resultSpec {origin : Snapshot} (occurrence : Occurrence origin) :
+    occurrence.result = Source.request occurrence.earlier occurrence.question.request :=
+  occurrence.laws.resultSpec
+
+/-- The saved checkpoint is this retained result's exact original return value. -/
+theorem snapshotEq {origin : Snapshot} (occurrence : Occurrence origin) :
+    occurrence.snapshot = occurrence.result.next :=
+  occurrence.laws.snapshotEq
+
+/-- The reply belongs to the actual original checkpoint. -/
+theorem replyEq {origin : Snapshot} (occurrence : Occurrence origin) :
+    occurrence.reply = occurrence.snapshot.reply :=
+  occurrence.laws.replyEq
+
+/-- The reply is the actual original pure path adapter's answer. -/
+theorem answerEq {origin : Snapshot} (occurrence : Occurrence origin) :
+    occurrence.reply = answer origin occurrence.question :=
+  occurrence.laws.answerEq
+
+/-- The actual next word retains that original prefix. -/
+theorem wordPrefix {origin : Snapshot} (occurrence : Occurrence origin) :
+    occurrence.previousWord.IsPrefix occurrence.reply.word :=
+  occurrence.laws.wordPrefix
+
+/-- The original additional-bit request pays its exact count. -/
+theorem length {origin : Snapshot} (occurrence : Occurrence origin) :
+    ∀ count, occurrence.question.request = .bits count →
+      occurrence.reply.word.length = occurrence.previousWord.length + count :=
+  occurrence.laws.length
+
+/-- The original enclosure request pays its own strict squared target. -/
+theorem accurate {origin : Snapshot} (occurrence : Occurrence origin) :
+    ∀ target positive, occurrence.question.request = .enclosure target positive →
+      occurrence.reply.ball.radiusSq < target :=
+  occurrence.laws.accurate
 
 /-- Sum a displayed work quantity over the original chronological request occurrences. -/
 @[expose] def workSum {origin : Snapshot} (measure : Occurrence origin → Nat) : List (Occurrence origin) → Nat
@@ -296,28 +356,77 @@ theorem append {origin : Snapshot} {path : List Cursor.Request} {reply : Reply}
 end Spine
 
 set_option genInjectivity false in
+/-- State, spine, box-refinement and trace laws for a canonical recording. -/
+structure RecordingLaws (origin : Snapshot) (current : Snapshot) (path : List Cursor.Request)
+    (occurrences spine : List (Occurrence origin)) (trace : Basic.Trace Cursor.Question Reply) : Prop where
+  /-- The checkpoint is the original procedure's result on that same path. -/
+  stateEq : current = origin.execute path
+  /-- The same original canonical path and complete replies form the actual new-request spine. -/
+  spineEq : Spine origin [] origin.reply spine path current.reply
+  /-- Every original new request remains in the complete recorded occurrence list. -/
+  spineIncluded : ∀ occurrence ∈ spine, occurrence ∈ occurrences
+  /-- Every recorded or recalled occurrence belongs to the same actual new-request spine. -/
+  covered : ∀ occurrence ∈ occurrences, occurrence ∈ spine
+  /-- The actual final box retains every point constraint of the original starting source. -/
+  originRefines : current.enclosure.box.Refines origin.enclosure.box
+  /-- The trace retains those same original occurrences. -/
+  traceEq : trace = occurrences.map Occurrence.exchange
+  /-- The actual final proper box refines every original recorded occurrence box. -/
+  retained : ∀ occurrence ∈ occurrences, current.enclosure.box.Refines occurrence.snapshot.enclosure.box
+
+set_option genInjectivity false in
 /-- An actual canonical recording retains the same source path, original cached occurrences and nested-box laws. -/
 structure Recording (origin : Snapshot) where
-  /-- The actual current original checkpoint. -/ current : Snapshot
-  /-- The actual chronological path of new requests. -/ path : List Cursor.Request
-  /-- The checkpoint is the original procedure's result on that same path. -/ stateEq : current = origin.execute path
-  /-- Every original or recalled occurrence in order. -/ occurrences : List (Occurrence origin)
-  /-- The exact new request occurrences in order, before adding recalled repetitions. -/ spine :
-    List (Occurrence origin)
-  /-- The same original canonical path and complete replies form the actual new-request spine. -/ spineEq :
-    Spine origin [] origin.reply spine path current.reply
-  /-- Every original new request remains in the complete recorded occurrence list. -/ spineIncluded :
-    ∀ occurrence ∈ spine, occurrence ∈ occurrences
-  /-- Every recorded or recalled occurrence belongs to the same actual new-request spine. -/ covered :
-    ∀ occurrence ∈ occurrences, occurrence ∈ spine
-  /-- The actual final box retains every point constraint of the original starting source. -/ originRefines :
-    current.enclosure.box.Refines origin.enclosure.box
-  /-- The complete original ordered trace, cached once. -/ trace : Basic.Trace Cursor.Question Reply
-  /-- The trace retains those same original occurrences. -/ traceEq : trace = occurrences.map Occurrence.exchange
-  /-- The actual final proper box refines every original recorded occurrence box. -/ retained :
-    ∀ occurrence ∈ occurrences, current.enclosure.box.Refines occurrence.snapshot.enclosure.box
+  /-- The actual current original checkpoint. -/
+  current : Snapshot
+  /-- The actual chronological path of new requests. -/
+  path : List Cursor.Request
+  /-- Every original or recalled occurrence in order. -/
+  occurrences : List (Occurrence origin)
+  /-- The exact new request occurrences in order, before adding recalled repetitions. -/
+  spine : List (Occurrence origin)
+  /-- The complete original ordered trace, cached once. -/
+  trace : Basic.Trace Cursor.Question Reply
+  /-- State, spine, box-refinement and trace laws for this recording. -/
+  laws : RecordingLaws origin current path occurrences spine trace
 
 namespace Recording
+
+/-- The checkpoint is the original procedure's result on that same path. -/
+theorem stateEq {origin : Snapshot} (recording : Recording origin) :
+    recording.current = origin.execute recording.path :=
+  recording.laws.stateEq
+
+/-- The same original canonical path and complete replies form the actual new-request spine. -/
+theorem spineEq {origin : Snapshot} (recording : Recording origin) :
+    Spine origin [] origin.reply recording.spine recording.path recording.current.reply :=
+  recording.laws.spineEq
+
+/-- Every original new request remains in the complete recorded occurrence list. -/
+theorem spineIncluded {origin : Snapshot} (recording : Recording origin) :
+    ∀ occurrence ∈ recording.spine, occurrence ∈ recording.occurrences :=
+  recording.laws.spineIncluded
+
+/-- Every recorded or recalled occurrence belongs to the same actual new-request spine. -/
+theorem covered {origin : Snapshot} (recording : Recording origin) :
+    ∀ occurrence ∈ recording.occurrences, occurrence ∈ recording.spine :=
+  recording.laws.covered
+
+/-- The actual final box retains every point constraint of the original starting source. -/
+theorem originRefines {origin : Snapshot} (recording : Recording origin) :
+    recording.current.enclosure.box.Refines origin.enclosure.box :=
+  recording.laws.originRefines
+
+/-- The trace retains those same original occurrences. -/
+theorem traceEq {origin : Snapshot} (recording : Recording origin) :
+    recording.trace = recording.occurrences.map Occurrence.exchange :=
+  recording.laws.traceEq
+
+/-- The actual final proper box refines every original recorded occurrence box. -/
+theorem retained {origin : Snapshot} (recording : Recording origin) :
+    ∀ occurrence ∈ recording.occurrences,
+      recording.current.enclosure.box.Refines occurrence.snapshot.enclosure.box :=
+  recording.laws.retained
 
 /-- Count calls to the original geometric request handler; recalls are excluded from the new-request spine. -/
 @[expose] def requestCount {origin : Snapshot} (recording : Recording origin) : Nat := recording.spine.length
@@ -356,16 +465,17 @@ theorem evaluationCount_le {origin : Snapshot} (recording : Recording origin) :
 def start (origin : Snapshot) : Recording origin :=
   { current := origin
     path := []
-    stateEq := rfl
     occurrences := []
     spine := []
-    spineEq := .nil [] origin.reply
-    spineIncluded := fun _ impossible => by nomatch impossible
-    covered := fun _ impossible => by nomatch impossible
-    originRefines := Rational.Box.refines_refl origin.enclosure.box
     trace := []
-    traceEq := rfl
-    retained := fun _ impossible => by nomatch impossible }
+    laws :=
+      { stateEq := rfl
+        spineEq := .nil [] origin.reply
+        spineIncluded := fun _ impossible => by nomatch impossible
+        covered := fun _ impossible => by nomatch impossible
+        originRefines := Rational.Box.refines_refl origin.enclosure.box
+        traceEq := rfl
+        retained := fun _ impossible => by nomatch impossible } }
 
 /-- Execute one original canonical request once and retain its actual new checkpoint and complete cached reply. -/
 def request {origin : Snapshot} (recording : Recording origin) (request : Cursor.Request) : Recording origin := by
@@ -374,72 +484,86 @@ def request {origin : Snapshot} (recording : Recording origin) (request : Cursor
   have resultEq : result.next = (Source.request (origin.execute recording.path) request).next :=
     congrArg (fun snapshot => (Source.request snapshot request).next) recording.stateEq
   let occurrence : Occurrence origin :=
-    ⟨question, recording.current, recording.stateEq, result, rfl, result.next, rfl,
-      result.next.reply, rfl, congrArg Snapshot.reply resultEq,
-      recording.current.reply.word, result.wordPrefix, result.length, result.accurate⟩
+    { question := question
+      earlier := recording.current
+      result := result
+      snapshot := result.next
+      reply := result.next.reply
+      previousWord := recording.current.reply.word
+      laws :=
+        { earlierEq := recording.stateEq
+          resultSpec := rfl
+          snapshotEq := rfl
+          replyEq := rfl
+          answerEq := congrArg Snapshot.reply resultEq
+          wordPrefix := result.wordPrefix
+          length := result.length
+          accurate := result.accurate } }
   exact
     { current := result.next
       path := recording.path ++ [request]
-      stateEq := by rewrite [Snapshot.execute_append]; exact resultEq
       occurrences := recording.occurrences ++ [occurrence]
       spine := recording.spine ++ [occurrence]
-      spineEq := recording.spineEq.append occurrence rfl rfl
-      spineIncluded := by
-        intro entry included
-        cases List.Membership.mem_append.mp included with
-        | inl earlier => exact List.Membership.mem_append.mpr (.inl (recording.spineIncluded entry earlier))
-        | inr final => exact List.Membership.mem_append.mpr (.inr final)
-      covered := by
-        intro entry included
-        cases List.Membership.mem_append.mp included with
-        | inl earlier => exact List.Membership.mem_append.mpr (.inl (recording.covered entry earlier))
-        | inr final => exact List.Membership.mem_append.mpr (.inr final)
-      originRefines := result.refines.trans recording.originRefines
       trace := recording.trace ++ [occurrence.exchange]
-      traceEq := by
-        rewrite [List.Map.map_append]
-        exact congrArg (fun earlier => earlier ++ [occurrence.exchange]) recording.traceEq
-      retained := by
-        intro entry member
-        cases List.Membership.mem_append.mp member with
-        | inl earlier => exact result.refines.trans (recording.retained entry earlier)
-        | inr final =>
-            have equal := List.Membership.mem_singleton.mp final
-            cases equal
-            exact Rational.Box.refines_refl result.next.enclosure.box }
+      laws :=
+        { stateEq := by rewrite [Snapshot.execute_append]; exact resultEq
+          spineEq := recording.spineEq.append occurrence rfl rfl
+          spineIncluded := by
+            intro entry included
+            cases List.Membership.mem_append.mp included with
+            | inl earlier => exact List.Membership.mem_append.mpr (.inl (recording.spineIncluded entry earlier))
+            | inr final => exact List.Membership.mem_append.mpr (.inr final)
+          covered := by
+            intro entry included
+            cases List.Membership.mem_append.mp included with
+            | inl earlier => exact List.Membership.mem_append.mpr (.inl (recording.covered entry earlier))
+            | inr final => exact List.Membership.mem_append.mpr (.inr final)
+          originRefines := result.refines.trans recording.originRefines
+          traceEq := by
+            rewrite [List.Map.map_append]
+            exact congrArg (fun earlier => earlier ++ [occurrence.exchange]) recording.traceEq
+          retained := by
+            intro entry member
+            cases List.Membership.mem_append.mp member with
+            | inl earlier => exact result.refines.trans (recording.retained entry earlier)
+            | inr final =>
+                have equal := List.Membership.mem_singleton.mp final
+                cases equal
+                exact Rational.Box.refines_refl result.next.enclosure.box } }
 
 /-- Recall an original cached occurrence without advancing the source or changing its actual request path. -/
 def «recall» {origin : Snapshot} (recording : Recording origin) (occurrence : Occurrence origin)
     (member : occurrence ∈ recording.occurrences) : Recording origin :=
   { current := recording.current
     path := recording.path
-    stateEq := recording.stateEq
     occurrences := recording.occurrences ++ [occurrence]
     spine := recording.spine
-    spineEq := recording.spineEq
-    spineIncluded := fun entry included =>
-      List.Membership.mem_append.mpr (.inl (recording.spineIncluded entry included))
-    covered := by
-      intro entry included
-      cases List.Membership.mem_append.mp included with
-      | inl earlier => exact recording.covered entry earlier
-      | inr final =>
-          have equal := List.Membership.mem_singleton.mp final
-          cases equal
-          exact recording.covered occurrence member
-    originRefines := recording.originRefines
     trace := recording.trace ++ [occurrence.exchange]
-    traceEq := by
-      rewrite [List.Map.map_append]
-      exact congrArg (fun earlier => earlier ++ [occurrence.exchange]) recording.traceEq
-    retained := by
-      intro entry included
-      cases List.Membership.mem_append.mp included with
-      | inl earlier => exact recording.retained entry earlier
-      | inr final =>
-          have equal := List.Membership.mem_singleton.mp final
-          cases equal
-          exact recording.retained occurrence member }
+    laws :=
+      { stateEq := recording.stateEq
+        spineEq := recording.spineEq
+        spineIncluded := fun entry included =>
+          List.Membership.mem_append.mpr (.inl (recording.spineIncluded entry included))
+        covered := by
+          intro entry included
+          cases List.Membership.mem_append.mp included with
+          | inl earlier => exact recording.covered entry earlier
+          | inr final =>
+              have equal := List.Membership.mem_singleton.mp final
+              cases equal
+              exact recording.covered occurrence member
+        originRefines := recording.originRefines
+        traceEq := by
+          rewrite [List.Map.map_append]
+          exact congrArg (fun earlier => earlier ++ [occurrence.exchange]) recording.traceEq
+        retained := by
+          intro entry included
+          cases List.Membership.mem_append.mp included with
+          | inl earlier => exact recording.retained entry earlier
+          | inr final =>
+              have equal := List.Membership.mem_singleton.mp final
+              cases equal
+              exact recording.retained occurrence member } }
 
 /-- Each new request calls the original geometric handler exactly once. -/
 theorem request_count {origin : Snapshot} (recording : Recording origin) (request : Cursor.Request) :
@@ -790,38 +914,41 @@ def admitWith {origin : Snapshot} (recording : Recording origin)
     { enclosure := recording.current.enclosure
       realization := realization
       exchanges := exchanges
-      traceEq := (realizeOccurrences_projection recording realization recording.occurrences
-        (fun _ member => member)).trans recording.traceEq.symm
-      uniform := by
-        intro point inside entry member
-        have mapped : entry ∈ recording.occurrences.map Occurrence.exchange := recording.traceEq ▸ member
-        rcases List.Map.mem_map.mp mapped with ⟨occurrence, retained, rfl⟩
-        have earlierInside := (recording.retained occurrence retained).contains inside
-        have replyEq := occurrence.replyEq.trans occurrence.snapshot.replyEq
-        change occurrence.reply.ball.Contains point ∧ Parser.Semantics.Prefix.Represented occurrence.reply.word point
-        rewrite [replyEq]
-        exact ⟨occurrence.snapshot.enclosure.box.inside_enclosure earlierInside,
-          occurrence.snapshot.enclosure.represented earlierInside⟩
-      accurate := by
-        intro entry member
-        have mapped : entry ∈ recording.occurrences.map Occurrence.exchange := recording.traceEq ▸ member
-        rcases List.Map.mem_map.mp mapped with ⟨occurrence, _retained, rfl⟩
-        exact occurrence.accurate
       history := history
-      historyValid := historyValid
-      historyPoint := rfl
       endpoint := endpoint
-      endpointEq := rfl
-      endpointCursor := endpointCursor
-      covered := by
-        intro entry member
-        have mapped : entry ∈ recording.occurrences.map Occurrence.exchange := recording.traceEq ▸ member
-        rcases List.Map.mem_map.mp mapped with ⟨occurrence, included, rfl⟩
-        exact savedTrace.symm ▸ List.Map.mem_map.mpr ⟨occurrence, recording.covered occurrence included, rfl⟩
-      consistent := by
-        intro left leftMember right rightMember same
-        exact (recording.answers left leftMember).symm.trans
-          ((congrArg (answer origin) same).trans (recording.answers right rightMember)) }
+      traceLaws :=
+        { traceEq := (realizeOccurrences_projection recording realization recording.occurrences
+            (fun _ member => member)).trans recording.traceEq.symm
+          uniform := by
+            intro point inside entry member
+            have mapped : entry ∈ recording.occurrences.map Occurrence.exchange := recording.traceEq ▸ member
+            rcases List.Map.mem_map.mp mapped with ⟨occurrence, retained, rfl⟩
+            have earlierInside := (recording.retained occurrence retained).contains inside
+            have replyEq := occurrence.replyEq.trans occurrence.snapshot.replyEq
+            change occurrence.reply.ball.Contains point ∧
+              Parser.Semantics.Prefix.Represented occurrence.reply.word point
+            rewrite [replyEq]
+            exact ⟨Enclosure.Ball.contains_ofBox earlierInside,
+              occurrence.snapshot.enclosure.represented earlierInside⟩
+          accurate := by
+            intro entry member
+            have mapped : entry ∈ recording.occurrences.map Occurrence.exchange := recording.traceEq ▸ member
+            rcases List.Map.mem_map.mp mapped with ⟨occurrence, _retained, rfl⟩
+            exact occurrence.accurate
+          consistent := by
+            intro left leftMember right rightMember same
+            exact (recording.answers left leftMember).symm.trans
+              ((congrArg (answer origin) same).trans (recording.answers right rightMember)) }
+      historyLaws :=
+        { historyValid := historyValid
+          historyPoint := rfl
+          endpointEq := rfl
+          endpointCursor := endpointCursor
+          covered := by
+            intro entry member
+            have mapped : entry ∈ recording.occurrences.map Occurrence.exchange := recording.traceEq ▸ member
+            rcases List.Map.mem_map.mp mapped with ⟨occurrence, included, rfl⟩
+            exact savedTrace.symm ▸ List.Map.mem_map.mpr ⟨occurrence, recording.covered occurrence included, rfl⟩ } }
 
 private theorem admitWith_point_specification {origin : Snapshot} (recording : Recording origin)
     (realization : recording.current.enclosure.Realization) :

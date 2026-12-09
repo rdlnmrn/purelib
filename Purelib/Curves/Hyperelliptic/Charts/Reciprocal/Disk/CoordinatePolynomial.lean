@@ -4,6 +4,7 @@ import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Curves.Hyperelliptic.Basic
+import Purelib.Curves.Superelliptic.Charts.PowerScaling
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
@@ -56,6 +57,8 @@ open Purelib
 
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
+
+open Purelib.Curves.Superelliptic.Charts
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk
 
@@ -167,7 +170,8 @@ theorem derivative_eq (coordinate :
     rw [HyperellipticReciprocal.polynomial_eval, branch, pow_one, cap.polynomial_eq]
   have qDerivative : (derivative (HyperellipticReciprocal.polynomial curve)).eval point =
       (derivative cap.polynomial).eval point * point + cap.polynomial.eval point := by
-    rw [HyperellipticReciprocal.polynomial, branch, Derivative.eval_derivative_shift_one, cap.polynomial_eq]
+    rw [HyperellipticReciprocal.polynomial, branch, PowerScaling.radicand,
+      Derivative.eval_derivative_shift_one, cap.polynomial_eq]
   rw [coordinate.value_eq]
   simp only [Derivative.eval_derivative_mul, eval_mul,
     differentialResidual, qValue, qDerivative]

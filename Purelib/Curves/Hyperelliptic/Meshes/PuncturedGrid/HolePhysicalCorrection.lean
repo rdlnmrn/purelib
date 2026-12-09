@@ -135,6 +135,31 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     Data.Vector Int base.faces.holes.length}
 
 set_option genInjectivity false in
+/-- Target positivity, cache-reuse, and stage-readback laws for a physical hole request. -/
+structure HolePhysicalRequestLaws
+    (prepared : BoundaryContactPreparations lifted.cutPolygon.patch lifted.cutBoundaryPairs
+      differential domains)
+    (coefficients : Coefficients weights) (target : Coordinate) (floor : Nat)
+    (perHole : Coordinate)
+    (path : PathRequest lifted.cutPolygon.patch.assembly 8 (perHole / 4))
+    (contacts : ContactPreparations.Request prepared.prepared path.tolerance 0)
+    (rows : DependentVector (fun index : Fin base.faces.holes.length =>
+      BranchHoleCutRequest base.faces.holes[index.val] prepared.prepared perHole floor))
+    (maximum index : Nat) : Prop where
+  /-- The complete weighted hole-correction target is strictly positive. -/
+  positive : 0 < target
+  /-- The per-hole allowance is the target divided by the original coefficient mass plus one. -/
+  perHole_eq : perHole = target / (coefficients.mass + 1)
+  /-- Every original hole row reuses the exact same cached sewing-path request. -/
+  rows_path : ∀ rowIndex, (rows.get rowIndex).path = path
+  /-- Every original hole row reuses the exact same cached contact budgets. -/
+  rows_budgets : ∀ rowIndex, HEq (rows.get rowIndex).contactRequest.budgets contacts.budgets
+  /-- The cached maximum is computed from the original dependent vector of hole requests. -/
+  maximum_eq : maximum = rows.maximum (fun _ row => row.contactRequest.index)
+  /-- The common stage is the maximum of the supplied floor and retained row maximum. -/
+  index_eq : index = max floor maximum
+
+set_option genInjectivity false in
 /-- One shared positive request for all weighted physical branch-hole corrections.
 
 The original coefficient mass allocates one per-hole allowance; every retained one-sided cut word uses the same path and
@@ -143,27 +168,22 @@ structure HolePhysicalRequest
     (prepared : BoundaryContactPreparations lifted.cutPolygon.patch lifted.cutBoundaryPairs
       differential domains)
     (coefficients : Coefficients weights) (target : Coordinate) (floor : Nat) where
-  /-- The complete weighted hole-correction target is strictly positive. -/ positive : 0 < target
-  /-- The cached common allowance for each original physical branch hole. -/ perHole : Coordinate
-  /-- The per-hole allowance is the target divided by the original coefficient mass plus one. -/ perHole_eq : perHole =
-    target / (coefficients.mass + 1)
-  /-- The shared retained sewing-path request for the original per-hole allowance. -/ path :
-    PathRequest lifted.cutPolygon.patch.assembly 8 (perHole / 4)
-  /-- The single cached original contact request used by every retained hole row. -/ contacts :
-    ContactPreparations.Request prepared.prepared path.tolerance 0
-  /-- The actual original hole requests indexed by their retained physical face positions. -/ rows :
-    DependentVector (fun index : Fin base.faces.holes.length =>
+  /-- The cached common allowance for each original physical branch hole. -/
+  perHole : Coordinate
+  /-- The shared retained sewing-path request for the original per-hole allowance. -/
+  path : PathRequest lifted.cutPolygon.patch.assembly 8 (perHole / 4)
+  /-- The single cached original contact request used by every retained hole row. -/
+  contacts : ContactPreparations.Request prepared.prepared path.tolerance 0
+  /-- The actual original hole requests indexed by their retained physical face positions. -/
+  rows : DependentVector (fun index : Fin base.faces.holes.length =>
     BranchHoleCutRequest base.faces.holes[index.val] prepared.prepared perHole floor)
-  /-- Every original hole row reuses the exact same cached sewing-path request. -/ rows_path : ∀ index, (rows.get
-    index).path = path
-  /-- Every original hole row reuses the exact same cached contact budgets. -/ rows_budgets : ∀ index, HEq (rows.get
-    index).contactRequest.budgets contacts.budgets
-  /-- The cached maximum contact stage of the retained hole rows. -/ maximum : Nat
-  /-- The cached maximum is computed from the original dependent vector of hole requests. -/ maximum_eq : maximum =
-    rows.maximum (fun _ row => row.contactRequest.index)
-  /-- The common cached stage paying every original hole request and the supplied floor. -/ index : Nat
-  /-- The common stage is the maximum of the supplied floor and retained row maximum. -/ index_eq : index = max floor
-    maximum
+  /-- The cached maximum contact stage of the retained hole rows. -/
+  maximum : Nat
+  /-- The common cached stage paying every original hole request and the supplied floor. -/
+  index : Nat
+  /-- Target positivity, cache-reuse, and stage-readback laws. -/
+  laws : HolePhysicalRequestLaws prepared coefficients target floor
+    perHole path contacts rows maximum index
 
 constructive_injectivity HolePhysicalRequest
 
@@ -173,6 +193,35 @@ variable {prepared : BoundaryContactPreparations
   lifted.cutPolygon.patch lifted.cutBoundaryPairs differential domains}
   {coefficients : Coefficients weights} {target :
     Coordinate} {floor : Nat}
+
+/-- The complete weighted hole-correction target is strictly positive. -/
+theorem positive (request : HolePhysicalRequest prepared coefficients target floor) : 0 < target :=
+  request.laws.positive
+
+/-- The per-hole allowance is the target divided by the original coefficient mass plus one. -/
+theorem perHole_eq (request : HolePhysicalRequest prepared coefficients target floor) :
+    request.perHole = target / (coefficients.mass + 1) :=
+  request.laws.perHole_eq
+
+/-- Every original hole row reuses the exact same cached sewing-path request. -/
+theorem rows_path (request : HolePhysicalRequest prepared coefficients target floor) :
+    ∀ rowIndex, (request.rows.get rowIndex).path = request.path :=
+  request.laws.rows_path
+
+/-- Every original hole row reuses the exact same cached contact budgets. -/
+theorem rows_budgets (request : HolePhysicalRequest prepared coefficients target floor) :
+    ∀ rowIndex, HEq (request.rows.get rowIndex).contactRequest.budgets request.contacts.budgets :=
+  request.laws.rows_budgets
+
+/-- The cached maximum is computed from the original dependent vector of hole requests. -/
+theorem maximum_eq (request : HolePhysicalRequest prepared coefficients target floor) :
+    request.maximum = request.rows.maximum (fun _ row => row.contactRequest.index) :=
+  request.laws.maximum_eq
+
+/-- The common stage is the maximum of the supplied floor and retained row maximum. -/
+theorem index_eq (request : HolePhysicalRequest prepared coefficients target floor) :
+    request.index = max floor request.maximum :=
+  request.laws.index_eq
 
 /-- Cache one sewing path and contact budget, then build all original physical hole rows with the same per-hole
 allowance. -/
@@ -198,10 +247,20 @@ allowance. -/
         cut.sources_project)
       path prepared.sewing_mem contacts floor)
   let maximum := rows.maximum (fun _ row => row.contactRequest.index)
-  ⟨positive, perHole, rfl, path, contacts, rows,
-    (fun index => by dsimp only [rows]; rw [DependentVector.ofFn_get]; rfl),
-    (fun index => by dsimp only [rows]; rw [DependentVector.ofFn_get]; rfl),
-    maximum, rfl, max floor maximum, rfl⟩
+  { perHole := perHole
+    path := path
+    contacts := contacts
+    rows := rows
+    maximum := maximum
+    index := max floor maximum
+    laws := by
+      exact
+        { positive := positive
+          perHole_eq := rfl
+          rows_path := fun index => by dsimp only [rows]; rw [DependentVector.ofFn_get]; rfl
+          rows_budgets := fun index => by dsimp only [rows]; rw [DependentVector.ofFn_get]; rfl
+          maximum_eq := rfl
+          index_eq := rfl } }
 
 /-- The common hole-request stage retains the original supplied minimum floor. -/
 theorem floor_le (request : HolePhysicalRequest

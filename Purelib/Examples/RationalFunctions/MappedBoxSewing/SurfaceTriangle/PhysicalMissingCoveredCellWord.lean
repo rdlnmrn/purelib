@@ -25,7 +25,6 @@ public import Purelib.Approximation.Gaussian.Coherent.Additive.Sum.Observation
 import Purelib.RationalFunctions.Ascending.Rational.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Data.Gaussian.Basic
-import Purelib.Approximation.Gaussian.Equivalence
 
 /-!
 # Local positive frame density on the original radial chart
@@ -117,32 +116,32 @@ private theorem head_original (root : Fin 2) (cell : Cell root) :
     (fun cell => (observation root cell).comparison) (cells.get root)
 
 /-- The saved whole-cell productive fold keeps its actual programme-word provenance. -/
-private theorem output_original (root : Fin 2) : (folds.get root).1 =
+private theorem output_original (root : Fin 2) : (folds.get root).value =
     RefinementProgram.outputSum ((cells.get root).map (program root)) := by
   have heads := Map.map_congr_left (function := head root)
     (other := fun cell => (program root cell).output) (values := cells.get root)
     (fun cell _ => head_original root cell)
-  exact (folds.get root).2.2.property.1.trans ((congrArg Sum.sumList (heads.trans
+  exact (folds.get root).value_eq.trans ((congrArg Sum.sumList (heads.trans
     (Map.map_map (fun actual : RefinementProgram => actual.output) (program root)
       (cells.get root)).symm)).trans (RefinementProgram.outputSum_eq_sumList _).symm)
 
 /-- The original leaf fold keeps the same chronological programme word. -/
-private theorem leaf_output (root : Fin 2) : (leafFolds.get root).1 =
+private theorem leaf_output (root : Fin 2) : (leafFolds.get root).value =
     RefinementProgram.outputSum ((Covered.positions.get root).map (leafProgram root)) := by
   have heads := Map.map_congr_left (function := leafHead root)
     (other := fun index => (leafProgram root index).output) (values := Covered.positions.get root)
     (fun index _ => ((leafObservations.get root).get index).output_original)
-  exact (leafFolds.get root).2.2.property.1.trans ((congrArg Sum.sumList (heads.trans
+  exact (leafFolds.get root).value_eq.trans ((congrArg Sum.sumList (heads.trans
     (Map.map_map (fun actual : RefinementProgram => actual.output) (leafProgram root)
       (Covered.positions.get root)).symm)).trans (RefinementProgram.outputSum_eq_sumList _).symm)
 
 /-- The saved chord fold keeps the same original occurrence word and programmes. -/
-private theorem chord_output (root : Fin 2) : (ChordSources.folds.get root).1 =
+private theorem chord_output (root : Fin 2) : (ChordSources.folds.get root).value =
     RefinementProgram.outputSum ((Covered.positions.get root).map (ChordSources.program root)) := by
   have heads := Map.map_congr_left (function := ChordSources.head root)
     (other := fun index => (ChordSources.program root index).output) (values := Covered.positions.get root)
     (fun index _ => ((ChordSources.observations.get root).get index).output_original)
-  exact (ChordSources.folds.get root).2.2.property.1.trans ((congrArg Sum.sumList (heads.trans
+  exact (ChordSources.folds.get root).value_eq.trans ((congrArg Sum.sumList (heads.trans
     (Map.map_map (fun actual : RefinementProgram => actual.output) (ChordSources.program root)
       (Covered.positions.get root)).symm)).trans (RefinementProgram.outputSum_eq_sumList _).symm)
 
@@ -158,14 +157,14 @@ public def pairedAt (root : Fin 2) : Paired root :=
     (fun index => ((leafObservations.get root).get index).output_original)
     (fun index => ((ChordSources.observations.get root).get index).output_original)
     (fun index => (ChordComparison.meanings.get root).get index) (Covered.positions.get root)
-    (leafFolds.get root).1 (ChordSources.folds.get root).1 (leaf_output root) (chord_output root)
+    (leafFolds.get root).value (ChordSources.folds.get root).value (leaf_output root) (chord_output root)
 
 /-- Retain the missing whole paired relation once. -/
 @[expose] public def paired : DependentVector Paired := .ofFn pairedAt
 
 /-- The complete paired comparison retains both original supplied fold outputs. -/
-public theorem paired_outputs (root : Fin 2) : (paired.get root).first = (leafFolds.get root).1 ∧
-    (paired.get root).last = (ChordSources.folds.get root).1 := by
+public theorem paired_outputs (root : Fin 2) : (paired.get root).first = (leafFolds.get root).value ∧
+    (paired.get root).last = (ChordSources.folds.get root).value := by
   rewrite [show paired.get root = pairedAt root from DependentVector.ofFn_get _ root]
   exact RefinementProgram.outputSum_map_compare_ofObservations_original ..
 
@@ -180,9 +179,9 @@ private theorem cells_flat (root : Fin 2) : cells.get root =
 
 /-- Each saved row productive fold reads only its same original cell programmes. -/
 private theorem row_output (root : Fin 2) (index : Fin (leaves.get root).length) :
-    ((RadialCells.folds.get root).get index).1 =
+    ((RadialCells.folds.get root).get index).value =
       RefinementProgram.outputSum ((row root index).map (program root)) := by
-  have actual := ((RadialCells.folds.get root).get index).2.2.property.1
+  have actual := ((RadialCells.folds.get root).get index).value_eq
   have enumeration : ((RadialCells.positions.get root).get index).map (RadialCells.output root index) =
       List.ofFn (RadialCells.output root index) :=
     (congrArg (fun values => values.map (RadialCells.output root index))
@@ -197,7 +196,7 @@ private theorem row_output (root : Fin 2) (index : Fin (leaves.get root).length)
         (congrArg RefinementProgram.outputSum word).symm))
 
 /-- The actual flattened fold retains the same chronological programme word. -/
-private theorem flat_output (root : Fin 2) : (folds.get root).1 = RefinementProgram.outputSum
+private theorem flat_output (root : Fin 2) : (folds.get root).value = RefinementProgram.outputSum
     (((Covered.positions.get root).flatMap (row root)).map (program root)) :=
   (output_original root).trans (congrArg (fun word => RefinementProgram.outputSum (word.map (program root)))
     (cells_flat root))
@@ -212,16 +211,16 @@ public def partitionAt (root : Fin 2) : Partition root :=
   RefinementProgram.outputSum_flatMap_compare_ofObservations (ChordSources.program root) (row root) (program root)
     (ChordSources.head root) (head root)
     (fun index => ((ChordSources.observations.get root).get index).output_original)
-    (head_original root) (fun index => ((RadialCells.folds.get root).get index).1) (row_output root)
+    (head_original root) (fun index => ((RadialCells.folds.get root).get index).value) (row_output root)
     (fun index => (RadialCells.meanings.get root).get index) (Covered.positions.get root)
-    (ChordSources.folds.get root).1 (folds.get root).1 (chord_output root) (flat_output root)
+    (ChordSources.folds.get root).value (folds.get root).value (chord_output root) (flat_output root)
 
 /-- Retain each missing complete flattened partition comparison before endpoint reading. -/
 @[expose] public def partitions : DependentVector Partition := .ofFn partitionAt
 
 /-- The partition tuple keeps both original supplied productive folds literally. -/
-public theorem partition_outputs (root : Fin 2) : (partitions.get root).first = (ChordSources.folds.get root).1 ∧
-    (partitions.get root).last = (folds.get root).1 := by
+public theorem partition_outputs (root : Fin 2) : (partitions.get root).first = (ChordSources.folds.get root).value ∧
+    (partitions.get root).last = (folds.get root).value := by
   rewrite [show partitions.get root = partitionAt root from DependentVector.ofFn_get _ root]
   exact RefinementProgram.outputSum_flatMap_compare_ofObservations_original ..
 

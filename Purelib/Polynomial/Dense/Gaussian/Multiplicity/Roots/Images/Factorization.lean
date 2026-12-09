@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Roots.Images
-public import Purelib.Polynomial.Dense.Roots.Product.Derivative
+import Purelib.Polynomial.Dense.Roots.Product.Derivative
 import Purelib.Data.List.Map
 
 /-!

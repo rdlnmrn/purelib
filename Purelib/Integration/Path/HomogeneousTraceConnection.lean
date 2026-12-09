@@ -14,6 +14,7 @@ public import Purelib.Riemann.Readings.PreparedObservationCoercivity
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
+public import Mathlib.Algebra.Field.Defs
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 

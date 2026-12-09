@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Rational.Plane.Turn.Path.Cover
-public import Purelib.Polynomial.Dense.Rational.Sign.Pair.Resolution
+import Purelib.Polynomial.Dense.Rational.Sign.Pair.Resolution
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Geometric.Depth

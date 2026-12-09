@@ -1,7 +1,10 @@
 module
 
+import Purelib.Data.Vector.Basic
+
 public import Purelib.RootIsolation.Owner.Bridge.Interpolation
 public import Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Overlap
+public import Purelib.Polynomial.Power.Gaussian.Reference
 public import Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Matching.Preparation
 import Purelib.RootIsolation.Power.Unit.Source.Preparation
 import Purelib.Geometry.Rational.Box.Refinement
@@ -22,13 +25,13 @@ open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.RootIsolation
 open Purelib.RootIsolation.Owner.Bridge.Basic (OwnerBridge)
 open Purelib.RootIsolation.Power.Unit.Move.Budget (UnitMoveSmall)
-open Purelib.Polynomial.Power.Gaussian.Progressive
+open Purelib.Polynomial.Power.Gaussian
 open Purelib.RootIsolation.Progressive.Chamber.Overlap (ChamberOverlap)
 
 variable {source target : Canonical} {sourceUnit : normSq source = 1} {targetUnit : normSq target = 1}
     {degree : RootDegree} {degreeTwo : 2 ≤ degree.value}
     {small : UnitMoveSmall sourceUnit targetUnit degree degreeTwo}
-    {index : Fin (Coefficients.coefficientTable target degree).degree}
+    {index : Fin (reference target degree).degree}
 
 /-- Build the original same-polynomial bridge from the matching's actual saved state.
 
@@ -66,6 +69,20 @@ theorem fromSelection_box
     (fromSelection selection).val.box = selection.val.refined.box := by
   unfold fromSelection
   rewrite [OwnerBridge.cast_box]
+  rfl
+
+/-- Every parameter of the retained selection's rebase bridge reads the target polynomial.
+
+The bridge uses the selection's actual saved refined state. Its endpoint
+polynomial transports do not change the constant interpolation reading.
+-/
+theorem fromSelection_polynomialAt
+    (selection : Matching.Preparation.Selection sourceUnit targetUnit degree degreeTwo small index)
+    (time : Data.Rat.Fraction.Rational) :
+    (fromSelection selection).val.connection.polynomialAt time =
+      Polynomial.Power.Gaussian.rootPolynomial target degree := by
+  unfold fromSelection
+  rewrite [OwnerBridge.cast_polynomialAt]
   rfl
 
 /-- Both rebase endpoint certificates reuse the actual retained state clearance bound. -/
@@ -222,6 +239,74 @@ theorem overlapFromAssignment_bounds
         assignment.refinement.state.clearance.bound := by
   rewrite [overlapFromAssignment_bridge]
   exact fromAssignment_bounds assignment
+
+/-- Build the complete original rebase overlap from saved selections at every source occurrence.
+
+Each bridge is materialized once from its retained refined state. Both
+matching directions use the saved selected-index table, with the original
+bounded inverse search; no fallback overlap or owner selector is produced.
+-/
+def fromSelections (count : Nat) (countEq : count = (reference target degree).degree)
+    (entries : Data.Vector.DependentVector (fun index : Fin count =>
+      Matching.Preparation.Selection sourceUnit targetUnit degree degreeTwo small (Fin.cast countEq index))) :
+    ChamberOverlap (Move.Frame.unitTransportedFrame sourceUnit targetUnit degree degreeTwo small)
+      (Frame.Basic.chamberFrame (nonzero_of_normSq_eq_one targetUnit) degree degreeTwo) := by
+  let matching := Matching.Preparation.matchingFromSelections sourceUnit targetUnit degree degreeTwo small
+    count countEq entries
+  let bridges := Data.Vector.Basic.vectorOfFn (fun index : Fin count => (fromSelection (entries.get index)).val)
+  have read (index : Fin (reference target degree).degree) :
+      bridges (Fin.cast countEq.symm index) = unitRebaseBridge sourceUnit targetUnit degree degreeTwo small index := by
+    have scalar : Fin.cast countEq (Fin.cast countEq.symm index) = index := by apply Fin.ext; rfl
+    exact (Data.Vector.Basic.vectorOfFn_apply _ _).trans
+      ((fromSelection (entries.get (Fin.cast countEq.symm index))).property.trans
+        (congrArg (unitRebaseBridge sourceUnit targetUnit degree degreeTwo small) scalar))
+  exact
+    { matching := matching
+      bridge := fun index => bridges (Fin.cast countEq.symm index)
+      bridge_refines_left := fun index =>
+        (congrArg (fun bridge : OwnerBridge _ _ =>
+          bridge.box.Refines ((Move.Frame.unitTransportedFrame sourceUnit targetUnit degree degreeTwo small).owner
+            index).box) (read index)).mpr
+          (unitRebaseBridge_refines_transported sourceUnit targetUnit degree degreeTwo small index)
+      bridge_refines_right := by
+        intro index
+        have same := Matching.Preparation.matchingFromSelections_same sourceUnit targetUnit degree degreeTwo small
+          count countEq entries index
+        exact (congrArg₂ (fun bridge owner => bridge.box.Refines
+          ((Frame.Basic.chamberFrame (nonzero_of_normSq_eq_one targetUnit) degree degreeTwo).owner owner).box)
+          (read index) same).mpr
+            (Geometry.Rational.Box.Refinement.StrictInterior.refines
+              (unitRebaseBridge_refines_target sourceUnit targetUnit degree degreeTwo small index)) }
+
+/-- The complete retained overlap reads exactly the saved selected target at every source. -/
+theorem fromSelections_forward (count : Nat)
+    (countEq : count = (reference target degree).degree)
+    (entries : Data.Vector.DependentVector (fun index : Fin count =>
+      Matching.Preparation.Selection sourceUnit targetUnit degree degreeTwo small (Fin.cast countEq index)))
+    (sourceIndex : Fin (reference target degree).degree) :
+    (fromSelections count countEq entries).matching.forward sourceIndex =
+      Matching.Preparation.selected (entries.get (Fin.cast countEq.symm sourceIndex)) :=
+  Matching.Preparation.matchingFromSelections_forward sourceUnit targetUnit degree degreeTwo small
+    count countEq entries sourceIndex
+
+/-- The retained rebase overlap preserves the original complete owner matching pointwise. -/
+theorem fromSelections_matching_same (count : Nat)
+    (countEq : count = (reference target degree).degree)
+    (entries : Data.Vector.DependentVector (fun index : Fin count =>
+      Matching.Preparation.Selection sourceUnit targetUnit degree degreeTwo small (Fin.cast countEq index))) :
+    Data.Fin.Bijection.Same (fromSelections count countEq entries).matching
+      (unitRebaseOverlap sourceUnit targetUnit degree degreeTwo small).matching :=
+  Matching.Preparation.matchingFromSelections_same sourceUnit targetUnit degree degreeTwo small count countEq entries
+
+/-- Reading a retained source returns the bridge from that same saved selection. -/
+theorem fromSelections_bridge (count : Nat)
+    (countEq : count = (reference target degree).degree)
+    (entries : Data.Vector.DependentVector (fun index : Fin count =>
+      Matching.Preparation.Selection sourceUnit targetUnit degree degreeTwo small (Fin.cast countEq index)))
+    (sourceIndex : Fin (reference target degree).degree) :
+    (fromSelections count countEq entries).bridge sourceIndex =
+      (fromSelection (entries.get (Fin.cast countEq.symm sourceIndex))).val :=
+  Data.Vector.Basic.vectorOfFn_apply _ _
 
 end Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Overlap.Preparation
 

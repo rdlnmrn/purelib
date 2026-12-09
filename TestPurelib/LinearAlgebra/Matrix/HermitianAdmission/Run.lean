@@ -1,6 +1,7 @@
 module
 
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Inventory
+public import Purelib.Data.Gaussian.Basic
+import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Inventory
 import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Coherent
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.CellFit
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.Rectangle
@@ -28,9 +29,6 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.LinearAlgebra.SpectralFlow.Clusters
 open Purelib.Riemann.RootContinuation.CoherentRoot
 open TestPurelib.LinearAlgebra.Matrix
-
-universe u
-open TestPurelib.LinearAlgebra.Matrix.HermitianAdmission
 
 namespace TestPurelib.LinearAlgebra.Matrix.HermitianAdmission
 
@@ -104,7 +102,7 @@ private def checkInterior {n : Nat} (piece : RawPiece n)
                 realSource.real realSource.sameReal location.index mesh, indexEq]
               rfl
             have hermitian : CoefficientHermitian sourceLocation.piece := pieceEq.symm ▸ chain.headHermitian
-            let boundary := prepareBoundary sourceLocation.piece hermitian locationCell 4
+            let boundary := prepareBoundaryWitness sourceLocation.piece hermitian locationCell 4
             match boundary.outcome with
             | .clear clear _ paid =>
               let cache := prepareCoefficients sourceLocation.piece
@@ -135,12 +133,12 @@ private def checkInterior {n : Nat} (piece : RawPiece n)
               match selected : attempted.fittingStage with
               | none => throw (IO.userError "cell fit lost its selected stage")
               | some found =>
-                let boundary := prepareBoundary piece chain.headHermitian cell 4
+                let boundary := prepareBoundaryWitness piece chain.headHermitian cell 4
                 match boundary.outcome with
                 | .clear clear _ paid =>
                   let cache := prepareCoefficients piece
                   let slice := prepareSpectralSlice cache (⟨4, 0⟩ : Canonical)
-                  have exclusion := attempted.fitted_slice_not_zero found selected chain realSource.source
+                  have exclusion := attempted.fitted_slice_not_zero found realSource.source
                     realSource.agreement realSource.real realSource.sameReal boundary clear paid cache slice
                   let _ := exclusion
                   report "stage: fitted quadratic root has a clear characteristic boundary"
@@ -214,7 +212,7 @@ private def checkBefore {n : Nat} (piece : RawPiece n)
               | none => throw (IO.userError "located owner missing from cache")
               | some ⟨found, source, position⟩ =>
                 let foundIndex := [index].get found.val
-                let sameOwner := RootPositions.sameIndex foundIndex index
+                let sameOwner := RootIndex.sameIndex foundIndex index
                 let detail ← evaluate fun _ =>
                   payload (roots.get foundIndex.factor) foundIndex.factorRoot source chain position
                 report s!"payload: owner={sameOwner} {detail}"
@@ -242,7 +240,7 @@ private def checkBefore {n : Nat} (piece : RawPiece n)
                   let unresolvedDetail ← evaluate fun _ =>
                     payload (roots.get unresolvedOwner.factor) unresolvedOwner.factorRoot unresolvedSource chain
                       unresolvedPosition
-                  unless RootPositions.sameIndex unresolvedReading.1 index &&
+                  unless RootIndex.sameIndex unresolvedReading.1 index &&
                       @decide _ (String.decEq unresolvedDetail
                         "source=same:true spent=some 0 classification=unresolved") do
                     throw (IO.userError "located zero-budget classification changed")
@@ -261,14 +259,14 @@ private def checkBefore {n : Nat} (piece : RawPiece n)
                     | none => throw (IO.userError "original owner missing from complete cache")
                     | some ⟨located, cachedSource, cachedPosition⟩ =>
                       let retained := (RootIndex.enumerate factors).get located.val
-                      unless RootPositions.sameIndex retained negative do
+                      unless RootIndex.sameIndex retained negative do
                         throw (IO.userError "cached original owner changed")
                       checkBefore piece (roots.get retained.factor) retained.factorRoot cachedSource chain
                         cachedPosition
                     let ⟨reading, located, cachedSource, cachedPosition⟩ :=
                       inventory.locateCoherentClassification observed parameter retained.source retained.equivalent
                         zero (some cached) complete
-                    unless RootPositions.sameIndex reading.1 positive do
+                    unless RootIndex.sameIndex reading.1 positive do
                       throw (IO.userError "located classification has the wrong original owner")
                     let owner := (RootIndex.enumerate factors).get located.val
                     have rootComparison : Equivalence.NamedEquivalent parameter.name

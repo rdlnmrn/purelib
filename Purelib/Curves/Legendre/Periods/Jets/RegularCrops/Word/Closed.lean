@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Word.Parent
+import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Word.Parent
 public import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Face.AdjacentGaps
 public import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Face.ClosingGaps
 

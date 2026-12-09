@@ -40,7 +40,6 @@ import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests

@@ -40,7 +40,6 @@ import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedModelAccuracy
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
@@ -78,7 +77,7 @@ open Purelib.Data.Gaussian in
     {bank : PairedBoundaryParents request other parents} → PairedParentPrimitives count bank →
       List Basic.Canonical
   | _, _, .nil => []
-  | _, _, .cons first _ rest => first.2.2.increment :: rest.firstReadings
+  | _, _, .cons first _ rest => first.comparison.increment :: rest.firstReadings
 
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Polynomial.Gaussian.Path in
@@ -88,7 +87,7 @@ open Purelib.Integration.Polynomial.Gaussian.Path in
       List Basic.Canonical
   | _, _, .nil => []
   | _, .cons head _, .cons first _ rest =>
-      (first.2.2.increment -
+      (first.comparison.increment -
         (PathModel.mk (head.refinement.first.block.children.map CenteredEdge.model)).integralSample) ::
           rest.firstErrors
 
@@ -97,7 +96,7 @@ open Purelib.Data.Rat in
 @[expose] def firstBound : {parents : List (CenteredEdge curve differential)} →
     {bank : PairedBoundaryParents request other parents} → PairedParentPrimitives count bank → Fraction.Rational
   | _, _, .nil => 0
-  | _, _, .cons first _ rest => max first.2.2.bound rest.firstBound
+  | _, _, .cons first _ rest => max first.comparison.bound rest.firstBound
 
 /-- The original first-error list has exactly one entry per retained parent. -/
 theorem firstErrors_length {parents : List (CenteredEdge curve differential)}
@@ -117,7 +116,7 @@ theorem firstErrors_bounded {parents : List (CenteredEdge curve differential)}
   | cons first second rest ih =>
     intro error member
     rcases Data.List.Membership.mem_cons.mp member with rfl | member
-    · exact first.2.2.bounded.trans (Fraction.Order.Basic.le_max_left _ _)
+    · exact first.comparison.bounded.trans (Fraction.Order.Basic.le_max_left _ _)
     · exact (ih error member).trans (Fraction.Order.Basic.le_max_right _ _)
 
 open Purelib.Data.Gaussian in
@@ -166,7 +165,7 @@ open Purelib.Data.Gaussian in
     {bank : PairedBoundaryParents request other parents} → PairedParentPrimitives count bank →
       List Basic.Canonical
   | _, _, .nil => []
-  | _, _, .cons _ second rest => second.2.2.increment :: rest.secondReadings
+  | _, _, .cons _ second rest => second.comparison.increment :: rest.secondReadings
 
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Polynomial.Gaussian.Path in
@@ -176,7 +175,7 @@ open Purelib.Integration.Polynomial.Gaussian.Path in
       List Basic.Canonical
   | _, _, .nil => []
   | _, .cons head _, .cons _ second rest =>
-      (second.2.2.increment -
+      (second.comparison.increment -
         (PathModel.mk (head.refinement.second.block.children.map CenteredEdge.model)).integralSample) ::
           rest.secondErrors
 
@@ -185,7 +184,7 @@ open Purelib.Data.Rat in
 @[expose] def secondBound : {parents : List (CenteredEdge curve differential)} →
     {bank : PairedBoundaryParents request other parents} → PairedParentPrimitives count bank → Fraction.Rational
   | _, _, .nil => 0
-  | _, _, .cons _ second rest => max second.2.2.bound rest.secondBound
+  | _, _, .cons _ second rest => max second.comparison.bound rest.secondBound
 
 /-- The original second-error list has exactly one entry per retained parent. -/
 theorem secondErrors_length {parents : List (CenteredEdge curve differential)}
@@ -205,7 +204,7 @@ theorem secondErrors_bounded {parents : List (CenteredEdge curve differential)}
   | cons first second rest ih =>
     intro error member
     rcases Data.List.Membership.mem_cons.mp member with rfl | member
-    · exact second.2.2.bounded.trans (Fraction.Order.Basic.le_max_left _ _)
+    · exact second.comparison.bounded.trans (Fraction.Order.Basic.le_max_left _ _)
     · exact (ih error member).trans (Fraction.Order.Basic.le_max_right _ _)
 
 open Purelib.Data.Gaussian in

@@ -5,13 +5,15 @@ public import Purelib.Riemann.Meshes.GridLiftedFaces
 import Purelib.Topology.Mesh.IndexedQuadrilaterals
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
 import Purelib.Geometry.Rational.Box.Content
-import Purelib.Integration.Energy.AffineTriangle
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.RootContinuation.RootPathTransport
+import Purelib.Geometry.Triangles.SignedArea
+
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-! # Positive signed cells in the SAME retained local bank
 
@@ -127,7 +129,7 @@ theorem coordinates :
 
 /-- The first actual fine triangle has strictly positive oriented coordinate area. -/
 theorem first_positive :
-    0 < AffineTriangle.coordinateTriangleArea (vertices.coordinate lifted.quad.first)
+    0 < coordinateTriangleArea (vertices.coordinate lifted.quad.first)
       (vertices.coordinate lifted.quad.second) (vertices.coordinate lifted.quad.third) := by
   rw [lifted.coordinates.1, lifted.coordinates.2.1, lifted.coordinates.2.2.1]
   change 0 < PreparedBoxTriangulation.coordinateArea (PreparedBoxTriangulation.lowerTriangle cell.box)
@@ -136,7 +138,7 @@ theorem first_positive :
 
 /-- The second actual fine triangle has strictly positive oriented coordinate area. -/
 theorem second_positive :
-    0 < AffineTriangle.coordinateTriangleArea (vertices.coordinate lifted.quad.first)
+    0 < coordinateTriangleArea (vertices.coordinate lifted.quad.first)
       (vertices.coordinate lifted.quad.third) (vertices.coordinate lifted.quad.fourth) := by
   rw [lifted.coordinates.1, lifted.coordinates.2.2.1, lifted.coordinates.2.2.2]
   change 0 < PreparedBoxTriangulation.coordinateArea (PreparedBoxTriangulation.upperTriangle cell.box)
@@ -175,7 +177,7 @@ theorem incidence (stem : Walks.Walk retained.grid face.cell.box.anchor cell.box
 theorem corner_index : ∀ corner,
     lifted.quad.corner corner = vertices.index (cell.cornerPrefix member corner).1
       (Eq.mpr (congrArg (FromStates.ContainsVertex retained.grid)
-        (cell.cornerPrefix_point member corner)) (cell.corner_mem member corner))
+        (cell.cornerPrefix_point member corner)) (cell.cornerPoint_mem member corner))
       (EdgeBank.RootEdgeBank.target retained.edges (cell.cornerPrefix member corner).2 sheet) := by
   refine Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (fun index => Fin.elim0 index))))
   · rw [IndexedQuadrilateral.corner_zero]
@@ -231,22 +233,27 @@ section Entries
 
 variable (models : FaceModels frames face)
 
+set_option genInjectivity false in
 /-- Original face entries at the four actual corner-frame Owners in their signed side order. -/
-abbrev CornerEntries :=
-  Entry models cell.box.anchor
-    ((retained.localFrames.frameAt cell.box.anchor (cell.anchor_mem member)).owners sheet) ×
-  (Entry models (point cell.box.xUpper cell.box.yLower)
+structure CornerEntries where
+  /-- The original face entry at the lower-left cell anchor corner. -/
+  first : Entry models cell.box.anchor
+    ((retained.localFrames.frameAt cell.box.anchor (cell.anchor_mem member)).owners sheet)
+  /-- The original face entry at the lower-right corner after transporting along the bottom side. -/
+  second : Entry models (point cell.box.xUpper cell.box.yLower)
     ((retained.localFrames.frameAt _ (cell.bottomSide member).vertices.2).owners
-      ((retained.edges.edge (cell.bottomSide member)).forward.target sheet)) ×
-  (Entry models (point cell.box.xUpper cell.box.yUpper)
+      ((retained.edges.edge (cell.bottomSide member)).forward.target sheet))
+  /-- The original face entry at the upper-right corner after transporting along the bottom and right sides. -/
+  third : Entry models (point cell.box.xUpper cell.box.yUpper)
     ((retained.localFrames.frameAt _ (cell.rightSide member).vertices.2).owners
       ((retained.edges.edge (cell.rightSide member)).forward.target
-        ((retained.edges.edge (cell.bottomSide member)).forward.target sheet))) ×
-  Entry models (point cell.box.xLower cell.box.yUpper)
+        ((retained.edges.edge (cell.bottomSide member)).forward.target sheet)))
+  /-- The original face entry at the upper-left corner after transporting along the bottom, right and top sides. -/
+  fourth : Entry models (point cell.box.xLower cell.box.yUpper)
     ((retained.localFrames.frameAt _ (cell.topSide member).vertices.2).owners
       ((retained.edges.edge (cell.topSide member)).forward.target
         ((retained.edges.edge (cell.rightSide member)).forward.target
-          ((retained.edges.edge (cell.bottomSide member)).forward.target sheet))))))
+          ((retained.edges.edge (cell.bottomSide member)).forward.target sheet))))
 
 /-- Attach all four retained fine-corner Owners to the original old face through the SAME cached rows.
 
@@ -279,13 +286,13 @@ def cornerEntries
       ((retained.edges.edge (cell.rightSide member)).forward.target
         ((retained.edges.edge (cell.bottomSide member)).forward.target sheet)))
     ⟨(cell.topSide member).vertices.1.inside, (cell.topSide member).vertices.2.inside⟩
-  (first, second, third, fourth)
+  ⟨first, second, third, fourth⟩
 
 /-- The complete supplied first Entry is retained unchanged in the corner product. -/
 theorem cornerEntries_first
     (first : Entry models cell.box.anchor
       ((retained.localFrames.frameAt cell.box.anchor (cell.anchor_mem member)).owners sheet)) :
-    (retained.cornerEntries cell member sheet models first).1 = first := by rfl
+    (retained.cornerEntries cell member sheet models first).first = first := by rfl
 
 /-- The actual signed fine corners all retain the SAME old face-sheet index.
 
@@ -296,8 +303,8 @@ theorem corner_sheets
     (first : Entry models cell.box.anchor
       ((retained.localFrames.frameAt cell.box.anchor (cell.anchor_mem member)).owners sheet)) :
     let entries := retained.cornerEntries cell member sheet models first
-    entries.1.sheet = entries.2.1.sheet ∧ entries.1.sheet = entries.2.2.1.sheet ∧
-      entries.1.sheet = entries.2.2.2.sheet := by
+    entries.first.sheet = entries.second.sheet ∧ entries.first.sheet = entries.third.sheet ∧
+      entries.first.sheet = entries.fourth.sheet := by
   dsimp only [cornerEntries]
   refine ⟨(Entry.followRow_sheet _ _ _).symm, ?_, ?_⟩
   · exact ((Entry.followRow_sheet _ _ _).trans (Entry.followRow_sheet _ _ _)).symm
@@ -336,8 +343,8 @@ propagation; primitive anchors and offsets are not identified by this law.
 -/
 theorem PointEntry.cell_corner_sheets :
     let entries := retained.cornerEntries cell member classified.selected.index models classified.frameEntry
-    entries.1.sheet = classified.entry.sheet ∧ entries.2.1.sheet = classified.entry.sheet ∧
-      entries.2.2.1.sheet = classified.entry.sheet ∧ entries.2.2.2.sheet = classified.entry.sheet := by
+    entries.first.sheet = classified.entry.sheet ∧ entries.second.sheet = classified.entry.sheet ∧
+      entries.third.sheet = classified.entry.sheet ∧ entries.fourth.sheet = classified.entry.sheet := by
   have same := retained.corner_sheets cell member classified.selected.index models classified.frameEntry
   rw [← classified.frameEntry_sheet]
   exact ⟨rfl, same.1.symm, same.2.1.symm, same.2.2.symm⟩

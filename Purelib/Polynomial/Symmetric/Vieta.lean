@@ -6,7 +6,7 @@ public import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Data.Rat.Fraction
 public import Purelib.NumberTheory.Transcendence.HermiteDivisibility
 public import Purelib.Polynomial.Ascending.Integer.Basic
-public import Purelib.Polynomial.Multivariate.Monomial
+import Purelib.Polynomial.Multivariate.Monomial
 public import Purelib.Polynomial.Multivariate.Sparse
 public import Purelib.Polynomial.Symmetric.Basic
 public import Purelib.Polynomial.Symmetric.Reduction

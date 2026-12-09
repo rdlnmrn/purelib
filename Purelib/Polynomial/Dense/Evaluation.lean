@@ -1,6 +1,8 @@
 module
+import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.List.DropWhile.Basic
 import Purelib.Data.List.Fold
+import Purelib.Data.List.OfFn.Basic
 -- The public reverse-cast law retains the original ascending evaluation owner.
 public import Purelib.Polynomial.Ascending.Integer.Basic
 public import Purelib.Polynomial.Dense.Basic
@@ -150,6 +152,33 @@ public theorem evalCoeffs_reverse_sum (point : K) : ∀ coefficients : List K,
           (mul_assoc _ _ _).symm
       rewrite [shifted, ← evalCoeffs_reverse_sum point remaining]
       exact add_comm _ _
+
+omit [DecidableEq K] in
+/-- A descending finite coefficient table evaluates as its original complementary-power sum.
+
+Every bounded original entry contributes at its distance from the final
+constant slot. The structural head expansion and same successor tail keep
+the original coefficient order without equality of indexing functions.
+-/
+public theorem evalCoeffs_ofFn_sum (point : K) : ∀ {count : Nat} (coefficients : Fin count → K),
+    evalCoeffs point (List.ofFn coefficients) =
+      Fin.sumFin (fun index => coefficients index * point ^ (count - 1 - index.val))
+  | 0, _coefficients => rfl
+  | count + 1, coefficients => by
+      rewrite [OfFn.Basic.ofFn_succ, evalCoeffs_cons_expansion, OfFn.Basic.length_ofFn,
+        evalCoeffs_ofFn_sum point (fun index : Fin count => coefficients index.succ), Fin.sumFin_succ]
+      apply congrArg₂ (· + ·)
+      · apply congrArg (coefficients 0 * ·)
+        apply congrArg (point ^ ·)
+        change count = count + 1 - 1 - 0
+        omega0
+      · apply Fin.sumFin_congr
+        intro index
+        apply congrArg (coefficients index.succ * ·)
+        apply congrArg (point ^ ·)
+        change count - 1 - index.val = count + 1 - 1 - (index.val + 1)
+        have bounded := index.isLt
+        omega0
 
 omit [DecidableEq K] in
 /-- Evaluation at zero reads the original descending table's constant coefficient.

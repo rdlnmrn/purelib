@@ -9,6 +9,7 @@ import Purelib.Geometry.Triangles.ClippedTriangle.Planar.RectangleTarget
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.List.Map
 import Purelib.Data.List.Rat.Linear
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! Signed clipping marginals on an original indexed planar triangulation. -/
 
@@ -21,7 +22,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.BoxRefinement.IncidenceBoundary
 open Purelib.Geometry.Triangles.Crossing.Chain (point)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Algebra.FiniteSum.Fin

@@ -1,4 +1,5 @@
 module
+import Purelib.Data.List.Map
 
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing
 public import Purelib.Geometry.Surfaces.Atlas.Coverage

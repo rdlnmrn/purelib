@@ -50,7 +50,6 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Gaussian
@@ -748,28 +747,35 @@ depths and root diameter. -/
     (leftBoundary : WorkingBank (workingBoundary 0)
       (branchSquareRootOwner 0 1)) :
     Topology.PreparedCycleModels.PreparedBoundaryDoublePath curve :=
-  { leftAmbient := Cuts.Ambient curve
-    rightAmbient := Cuts.Ambient curve
-    connectorAmbient := Cuts.Ambient curve
-    leftState := branchState 0
-    rightState := branchState 1
-    connector := workingConnector 0 1
-    rightBoundaryPath := workingBoundary 1
-    leftBoundaryPath := workingBoundary 0
-    forwardDepth := workingInnerDepth
-    rightBoundaryDepth := workingInnerDepth
-    backwardDepth := workingInnerDepth
-    leftBoundaryDepth := workingInnerDepth
+  { geometry :=
+      { left :=
+          { ambient := Cuts.Ambient curve
+            state := branchState 0
+            boundaryPath := workingBoundary 0 }
+        right :=
+          { ambient := Cuts.Ambient curve
+            state := branchState 1
+            boundaryPath := workingBoundary 1 }
+        connectorAmbient := Cuts.Ambient curve
+        connector := workingConnector 0 1 }
     rootDiameter := workingRootDiameter
     rootDiameterPositive := workingRootDiameter_positive
-    forwardOwner := branchSquareRootOwner 0 0
-    forwardChecked := forward
-    rightBoundaryOwner := branchSquareRootOwner 1 0
-    rightBoundaryChecked := rightBoundary
-    backwardOwner := branchSquareRootOwner 1 1
-    backwardChecked := backward
-    leftBoundaryOwner := branchSquareRootOwner 0 1
-    leftBoundaryChecked := leftBoundary }
+    forwardBank :=
+      { depth := workingInnerDepth
+        owner := branchSquareRootOwner 0 0
+        checked := forward }
+    rightBoundaryBank :=
+      { depth := workingInnerDepth
+        owner := branchSquareRootOwner 1 0
+        checked := rightBoundary }
+    backwardBank :=
+      { depth := workingInnerDepth
+        owner := branchSquareRootOwner 1 1
+        checked := backward }
+    leftBoundaryBank :=
+      { depth := workingInnerDepth
+        owner := branchSquareRootOwner 0 1
+        checked := leftBoundary } }
 
 /-- The unsubdivided owner-boundary cycle represented by the prepared
 Legendre A-cycle data. -/
@@ -916,10 +922,11 @@ The original connector, endpoints and opposite-sheet owners are retained with th
     (backward : WorkingBank (workingBackwardConnector 0 2)
       (branchSquareRootOwner 2 1)) :
     Topology.PreparedCycleModels.PreparedDoublePath curve :=
-  { ambient := Cuts.Ambient curve
-    start := (branchState 0).box.anchor
-    finish := (branchState 2).box.anchor
-    basePath := workingConnector 0 2
+  { geometry :=
+      { ambient := Cuts.Ambient curve
+        start := (branchState 0).box.anchor
+        finish := (branchState 2).box.anchor
+        basePath := workingConnector 0 2 }
     depth := workingInnerDepth
     rootDiameter := workingRootDiameter
     rootDiameterPositive := workingRootDiameter_positive

@@ -23,7 +23,6 @@ public section
 The final endpoint potential remains an explicit sheet-return obligation. -/
 namespace Purelib.Integration.Path.Homogeneous.FamilyConnection
 
-open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Data.Gaussian.Basic.Canonical
 
 open Purelib.Integration.Budget.Trace.Family (basisFamilyLoss basisFamilyLoss_common BasisFamilyAllowance)

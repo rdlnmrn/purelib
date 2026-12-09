@@ -28,7 +28,6 @@ import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.Normalization.InverseRootPrimitive
 import Mathlib.Order.Basic

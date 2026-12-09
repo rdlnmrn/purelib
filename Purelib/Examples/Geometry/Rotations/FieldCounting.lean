@@ -69,29 +69,30 @@ def presentation :
   Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation F3 where
   eqDecidable := inferInstance
   carrier := [0, 1, 2]
-  carrierNodup := by decide +kernel
-  carrierComplete := by
-    refine @of_decide_eq_true _ (@Nat.decidableForallFin 3 _
-      (fun value => Membership.decideEq value _)) ?_
-    decide +kernel
   squareValues := [0, 1]
-  squareValuesNodup := by decide +kernel
-  squareValuesComplete := by
-    refine @of_decide_eq_true _ (@Nat.decidableForallFin 3 _
-      (fun value => Membership.decideEq (value ^ 2) _)) ?_
-    decide +kernel
   squareRoot := cachedSquareRoot
-  squareRoot_spec := by
-    have roots : ∀ value : Fin 3, value ∉ ([0, 1] : List (Fin 3)) ∨
-        cachedSquareRoot value ^ 2 = value := by
-      refine @of_decide_eq_true _ (@Nat.decidableForallFin 3 _ (fun value =>
-        @instDecidableOr _ _ (@instDecidableNot _ (Membership.decideEq value _))
-          (instDecidableEqFin 3 _ _))) ?_
-      decide +kernel
-    intro value member
-    exact (roots value).elim (fun absent => False.elim (absent member)) id
-  squareCount := by decide
-  twoNonzero := by decide
+  laws :=
+    { carrierNodup := by decide +kernel
+      carrierComplete := by
+        refine @of_decide_eq_true _ (@Nat.decidableForallFin 3 _
+          (fun value => Membership.decideEq value _)) ?_
+        decide +kernel
+      squareValuesNodup := by decide +kernel
+      squareValuesComplete := by
+        refine @of_decide_eq_true _ (@Nat.decidableForallFin 3 _
+          (fun value => Membership.decideEq (value ^ 2) _)) ?_
+        decide +kernel
+      squareRoot_spec := by
+        have roots : ∀ value : Fin 3, value ∉ ([0, 1] : List (Fin 3)) ∨
+            cachedSquareRoot value ^ 2 = value := by
+          refine @of_decide_eq_true _ (@Nat.decidableForallFin 3 _ (fun value =>
+            @instDecidableOr _ _ (@instDecidableNot _ (Membership.decideEq value _))
+              (instDecidableEqFin 3 _ _))) ?_
+          decide +kernel
+        intro value member
+        exact (roots value).elim (fun absent => False.elim (absent member)) id
+      squareCount := by decide
+      twoNonzero := by decide }
 
 /-- The finite F3 rotation count is 24. -/
 theorem rotation_count :
@@ -264,29 +265,30 @@ def presentation :
   Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation F7 where
   eqDecidable := inferInstance
   carrier := [0, 1, 2, 3, 4, 5, 6]
-  carrierNodup := by decide +kernel
-  carrierComplete := by
-    refine @of_decide_eq_true _ (@Nat.decidableForallFin 7 _
-      (fun value => Membership.decideEq value _)) ?_
-    decide +kernel
   squareValues := [0, 1, 2, 4]
-  squareValuesNodup := by decide +kernel
-  squareValuesComplete := by
-    refine @of_decide_eq_true _ (@Nat.decidableForallFin 7 _
-      (fun value => Membership.decideEq (value ^ 2) _)) ?_
-    decide +kernel
   squareRoot := cachedSquareRoot
-  squareRoot_spec := by
-    have roots : ∀ value : Fin 7, value ∉ ([0, 1, 2, 4] : List (Fin 7)) ∨
-        cachedSquareRoot value ^ 2 = value := by
-      refine @of_decide_eq_true _ (@Nat.decidableForallFin 7 _ (fun value =>
-        @instDecidableOr _ _ (@instDecidableNot _ (Membership.decideEq value _))
-          (instDecidableEqFin 7 _ _))) ?_
-      decide +kernel
-    intro value member
-    exact (roots value).elim (fun absent => False.elim (absent member)) id
-  squareCount := by decide
-  twoNonzero := by decide
+  laws :=
+    { carrierNodup := by decide +kernel
+      carrierComplete := by
+        refine @of_decide_eq_true _ (@Nat.decidableForallFin 7 _
+          (fun value => Membership.decideEq value _)) ?_
+        decide +kernel
+      squareValuesNodup := by decide +kernel
+      squareValuesComplete := by
+        refine @of_decide_eq_true _ (@Nat.decidableForallFin 7 _
+          (fun value => Membership.decideEq (value ^ 2) _)) ?_
+        decide +kernel
+      squareRoot_spec := by
+        have roots : ∀ value : Fin 7, value ∉ ([0, 1, 2, 4] : List (Fin 7)) ∨
+            cachedSquareRoot value ^ 2 = value := by
+          refine @of_decide_eq_true _ (@Nat.decidableForallFin 7 _ (fun value =>
+            @instDecidableOr _ _ (@instDecidableNot _ (Membership.decideEq value _))
+              (instDecidableEqFin 7 _ _))) ?_
+          decide +kernel
+        intro value member
+        exact (roots value).elim (fun absent => False.elim (absent member)) id
+      squareCount := by decide
+      twoNonzero := by decide }
 
 /-- The finite F7 rotation count is 336. -/
 theorem rotation_count :

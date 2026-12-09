@@ -7,7 +7,6 @@ public import Purelib.Polynomial.Multivariate.Rational.Bounds
 public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Secants
 import Purelib.Geometry.Space.Box.Tetrahedra
-import Purelib.Data.Rat.Interval.Bisection.Bracket.Approximation
 import Purelib.Data.Rat.Interval.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Algebra.FiniteSum.Fin.Rational

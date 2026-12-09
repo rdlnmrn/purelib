@@ -1,4 +1,5 @@
 module
+import Purelib.Geometry.Space.Box.Partition.Interior
 
 public import Purelib.Geometry.Surfaces.Implicit.GaussMap.Census.Named
 public import Purelib.Geometry.Space.Box.Partition.Common

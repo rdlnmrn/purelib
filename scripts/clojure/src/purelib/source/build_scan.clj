@@ -16,7 +16,7 @@
   ["file_input.clj" "unicode.clj" "validation.clj"
    "source/build_scan.clj" "source/census.clj" "source/scan.clj" "source/text.clj" "source/lex.clj"
    "source/facts.clj" "source/inventory.clj" "source/policy.clj"
-   "source/namespace_prefixes.clj" "source/surfaces.clj"])
+   "source/namespace_prefixes.clj" "source/structure_limits.clj" "source/surfaces.clj"])
 
 (defn- encode [value]
   (json/write-str (walk/postwalk (fn [value] (if (map? value) (into (sorted-map) value) value)) value)
@@ -43,25 +43,27 @@
         (assoc previous "modules" (verify-manifest previous))))
     (catch Exception _ nil)))
 
-(defn- diagnostics [path candidates findings]
-  (into (mapv (fn [{:keys [line message]}] (str path ":" line ": " message))
-              (filter #(= :engineering (:kind %)) candidates))
-        (map (fn [{:keys [prefix uses lines examples]}]
-               (str path ":" (:line (first examples)) ": repeated namespace " prefix
-                    " (" uses " uses on " (count lines) " lines)")) findings)))
+(defn- diagnostics [path candidates findings size-findings]
+  (-> (mapv (fn [{:keys [line message]}] (str path ":" line ": " message))
+            (filter #(= :engineering (:kind %)) candidates))
+      (into (map (fn [{:keys [prefix uses lines examples]}]
+                   (str path ":" (:line (first examples)) ": repeated namespace " prefix
+                        " (" uses " uses on " (count lines) " lines)")) findings))
+      (into (map (fn [{:keys [line message]}] (str path ":" line ": " message)) size-findings))))
 
 (defn- source-row [root previous filename]
   (let [{:keys [path signature sha256] :as observation} (file/observe! filename)
         label (census/label root path) name (census/module-name label) old (get previous name)]
     (if (and (= (get old "path") label) (= (get old "sha256") sha256))
       [name old path signature false]
-      (let [{:keys [imports candidates namespace]} (try (scan/analyze label (text observation) sha256)
-                                                       (catch Exception error
-                                                         (throw (ex-info (str label ": " (ex-message error)) {} error))))
+      (let [{:keys [imports candidates namespace structure-limits]}
+            (try (scan/analyze label (text observation) sha256)
+                 (catch Exception error
+                   (throw (ex-info (str label ": " (ex-message error)) {} error))))
             findings (:prefixes namespace)]
         [name {"path" label "sha256" sha256 "imports" imports
                "candidates" (mapv #(update % :kind clojure.core/name) candidates)
-               "namespace" findings "violations" (diagnostics label candidates findings)}
+               "namespace" findings "violations" (diagnostics label candidates findings structure-limits)}
          path signature true]))))
 
 (defn- current-census [root config inventory]
@@ -91,8 +93,9 @@
 
 (defn- check-surfaces! [root config modules]
   (let [active (set (keys modules))
-        graph (into {} (map (fn [[name row]] [name (surfaces/dependencies active (get row "imports"))])) modules)]
-    (surfaces/check config graph root)))
+        graph (into {} (map (fn [[name row]] [name (surfaces/dependencies active (get row "imports"))])) modules)
+        public-graph (into {} (map (fn [[name row]] [name (surfaces/public-dependencies active (get row "imports"))])) modules)]
+    (surfaces/check config graph public-graph root)))
 
 (defn- encode-manifest [checker surface-key modules]
   (let [body (encode modules)

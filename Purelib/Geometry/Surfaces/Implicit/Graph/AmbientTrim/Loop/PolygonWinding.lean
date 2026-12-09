@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.Polygon
 public import Purelib.Geometry.Rational.Polygon.Vertical.Winding.Source
-public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.PolygonCorner
+import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.PolygonCorner
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.Tangent
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Map

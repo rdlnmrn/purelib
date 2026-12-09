@@ -93,14 +93,18 @@ theorem samples_movement (site : Fin 2) (base radicand : GeometricApproximation)
   (congrArg (fun value : Canonical => Norm.Basic.normSq (seed site ^ 2 - value)) (samples index)).trans_le
     ((variation_bound site (inside index)).trans_eq (half_movement site reference paid).symm)
 
+set_option genInjectivity false in
 /-- A patch stream retains the original owner, its actual acquired budget and the complete signed root stream. -/
-@[expose] def PatchStream (site : Fin 2) (base radicand : GeometricApproximation)
+structure PatchStream (site : Fin 2) (base radicand : GeometricApproximation)
     (inside : ∀ index, (spatialBox site).Contains (base.sample index))
-    (samples : ∀ index, radicand.sample index = (unitPolynomial site).eval (base.sample index)) : Type _ :=
-  (reference : { value : Owner (seed site ^ 2) // value = source site }) ×
-  (paid : { value : FixedRootBoxBudget.Budget reference.val // value = FixedRootBoxBudget.Budget.acquire
-    reference.val (1 / 2) (by decide +kernel) (half_lt_reference site reference) }) ×
-  { value : FixedRootBoxBudget.Budget.Stream (original := reference.val) paid.val radicand
+    (samples : ∀ index, radicand.sample index = (unitPolynomial site).eval (base.sample index)) where
+  /-- The retained original signed reference owner at the selected collision node. -/
+  reference : { value : Owner (seed site ^ 2) // value = source site }
+  /-- The retained half-movement fixed root-box budget acquired on that reference owner. -/
+  paid : { value : FixedRootBoxBudget.Budget reference.val // value = FixedRootBoxBudget.Budget.acquire
+    reference.val (1 / 2) (by decide +kernel) (half_lt_reference site reference) }
+  /-- The retained signed root stream computed from that reference owner and budget. -/
+  stream : { value : FixedRootBoxBudget.Budget.Stream (original := reference.val) paid.val radicand
       (samples_movement site base radicand inside samples reference paid)
       (separated site reference paid) (sourceSide site reference) //
     value = FixedRootBoxBudget.Budget.stream (original := reference.val) paid.val radicand
@@ -132,26 +136,27 @@ variable {site : Fin 2} {base radicand : GeometricApproximation}
     (actual : PatchStream site base radicand inside samples)
 
 /-- Read the original root channel retained in the SAME complete patch stream. -/
-@[expose] def root : CoherentNamed := actual.2.2.val.2.2.1.val
+@[expose] def root : CoherentNamed := actual.stream.val.channel.val
 
 /-- Read the original square comparison of that SAME root with the GIVEN cofactor sample program. -/
 def square : NamedEquivalent (actual.root.mul actual.root).name
     (ofApproximation radicand.toApproximation).name :=
-  actual.2.2.val.2.2.2.1
+  actual.stream.val.squareEquivalent
 
 /-- Every native sample of the SAME patch root lies in the original node's signed unit-root box. -/
 theorem native_inside (index : Nat) :
     (box site).Contains ((Sampling.approximation actual.root.name).sample index) := by
-  have boxed : actual.1.val.track.initial.box.Contains
+  have boxed : actual.reference.val.track.initial.box.Contains
       ((Sampling.approximation actual.root.name).sample index) :=
     FixedRootBoxBudget.Budget.Stream.native_inside
-      (original := actual.1.val) (budget := actual.2.1.val) (radicand := radicand)
-      (within := samples_movement site base radicand inside samples actual.1 actual.2.1)
-      (separated := separated site actual.1 actual.2.1)
-      (sourceSide site actual.1) actual.2.2.val.1.val actual.2.2.val.2.1 actual.2.2.val.2.2.1 index
+      (original := actual.reference.val) (budget := actual.paid.val) (radicand := radicand)
+      (within := samples_movement site base radicand inside samples actual.reference actual.paid)
+      (separated := separated site actual.reference actual.paid)
+      (sourceSide site actual.reference) actual.stream.val.queries.val actual.stream.val.retained
+      actual.stream.val.channel index
   exact Eq.mp (congrArg (fun region : Purelib.Geometry.Rational.Box => region.Contains
     ((Sampling.approximation actual.root.name).sample index))
-      (reference_box site actual.1)) boxed
+      (reference_box site actual.reference)) boxed
 
 end PatchStream
 

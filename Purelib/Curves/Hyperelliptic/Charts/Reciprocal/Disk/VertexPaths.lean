@@ -1,6 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-public import Purelib.Algebra.NatCast
+import Purelib.Algebra.NatCast
 import Purelib.Data.Nat.Order
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Append
@@ -176,6 +176,30 @@ theorem from_append {first middle last : Gaussian} {before after : List
 end Segment
 
 set_option genInjectivity false in
+/-- Count, chain, increment-readback, dyadic-source, chart-total and width laws for a vertex path. -/
+structure PathLaws (depth : Nat) {first last : Coordinate}
+    (before : Reading regular model sample first target floor stage)
+    (after : Reading regular model sample last target floor stage)
+    (segments : List (Segment regular model sample target floor stage))
+    (sourcePath chartPath : List Gaussian) (chart : Summary chartPath) : Prop where
+  /-- There are exactly two to the retained depth segments. -/
+  count_eq : segments.length = 2 ^ depth
+  /-- The actual root coordinates connect from the supplied first reading to the last. -/
+  chain : Segment.From (regular := regular) (model := model) (sample := sample)
+    before.root.coordinate segments after.root.coordinate
+  /-- The source path is exactly the source-increment projection of the retained segments. -/
+  sourcePath_eq : sourcePath = segments.map Segment.sourceIncrement
+  /-- The chart path is exactly the chart-increment projection of the retained segments. -/
+  chartPath_eq : chartPath = segments.map Segment.chartIncrement
+  /-- The retained source path is exactly the dyadic primitive increment list at this depth. -/
+  source_dyadic : sourcePath = dyadicIncrements (ArcArea.Sample.capValue sample) depth first last
+  /-- The retained chart total is the actual last chart reading minus the first. -/
+  chart_total : chart.total = after.chartValue - before.chartValue
+  /-- Every retained segment has the original interval width divided by two to the depth. -/
+  width_eq : ∀ segment ∈ segments, ((2 ^ depth : Nat) : Coordinate) *
+    (segment.lastParameter - segment.firstParameter) = last - first
+
+set_option genInjectivity false in
 /-- A complete dyadic polygon built from cached cap-chart endpoint readings.
 
 The segment chain retains both increment paths and their summaries, their exact dyadic source readback, the telescoping
@@ -187,32 +211,80 @@ structure Path (regular : RegularBounds.Data cap) (model : UniformReciprocalRoot
     {first last : Coordinate} (before : Reading regular model sample first target
       floor stage)
     (after : Reading regular model sample last target floor stage) where
-  /-- The cached ordered list of actual endpoint segments. -/ segments : List
-    (Segment regular model sample target floor stage)
-  /-- There are exactly two to the retained depth segments. -/ count_eq : segments.length = 2 ^ depth
-  /-- The actual root coordinates connect from the supplied first reading to the last. -/ chain :
-    Segment.From (regular := regular) (model := model) (sample
-    := sample)
-    before.root.coordinate segments after.root.coordinate
-  /-- The cached list of source increments. -/ sourcePath : List Gaussian
-  /-- The source path is exactly the source-increment projection of the retained segments. -/ sourcePath_eq : sourcePath
-    = segments.map Segment.sourceIncrement
-  /-- The cached list of chart increments. -/ chartPath : List Gaussian
-  /-- The chart path is exactly the chart-increment projection of the retained segments. -/ chartPath_eq : chartPath =
-    segments.map Segment.chartIncrement
-  /-- The cached source-path summary including all area cross terms. -/ source : Summary sourcePath
-  /-- The cached chart-path summary including all area cross terms. -/ chart : Summary chartPath
-  /-- The retained source path is exactly the dyadic primitive increment list at this depth. -/ source_dyadic :
-    sourcePath = dyadicIncrements (ArcArea.Sample.capValue sample) depth first last
-  /-- The retained chart total is the actual last chart reading minus the first. -/ chart_total : chart.total =
-    after.chartValue - before.chartValue
-  /-- Every retained segment has the original interval width divided by two to the depth. -/ width_eq : ∀ segment ∈
-    segments, ((2 ^ depth : Nat) : Coordinate) *
-    (segment.lastParameter - segment.firstParameter) = last - first
+  /-- The cached ordered list of actual endpoint segments. -/
+  segments : List (Segment regular model sample target floor stage)
+  /-- The cached list of source increments. -/
+  sourcePath : List Gaussian
+  /-- The cached list of chart increments. -/
+  chartPath : List Gaussian
+  /-- The cached source-path summary including all area cross terms. -/
+  source : Summary sourcePath
+  /-- The cached chart-path summary including all area cross terms. -/
+  chart : Summary chartPath
+  /-- Count, chain, increment-readback, dyadic-source, chart-total and width laws. -/
+  laws : PathLaws depth before after segments sourcePath chartPath chart
 
 constructive_injectivity Path
 
 namespace Path
+
+/-- There are exactly two to the retained depth segments. -/
+theorem count_eq {depth : Nat} {first last : Coordinate}
+    {before : Reading regular model sample first target floor stage}
+    {after : Reading regular model sample last target floor stage}
+    (path : Path regular model sample target floor stage depth before after) :
+    path.segments.length = 2 ^ depth :=
+  path.laws.count_eq
+
+/-- The actual root coordinates connect from the supplied first reading to the last. -/
+theorem chain {depth : Nat} {first last : Coordinate}
+    {before : Reading regular model sample first target floor stage}
+    {after : Reading regular model sample last target floor stage}
+    (path : Path regular model sample target floor stage depth before after) :
+    Segment.From (regular := regular) (model := model) (sample := sample)
+      before.root.coordinate path.segments after.root.coordinate :=
+  path.laws.chain
+
+/-- The source path is exactly the source-increment projection of the retained segments. -/
+theorem sourcePath_eq {depth : Nat} {first last : Coordinate}
+    {before : Reading regular model sample first target floor stage}
+    {after : Reading regular model sample last target floor stage}
+    (path : Path regular model sample target floor stage depth before after) :
+    path.sourcePath = path.segments.map Segment.sourceIncrement :=
+  path.laws.sourcePath_eq
+
+/-- The chart path is exactly the chart-increment projection of the retained segments. -/
+theorem chartPath_eq {depth : Nat} {first last : Coordinate}
+    {before : Reading regular model sample first target floor stage}
+    {after : Reading regular model sample last target floor stage}
+    (path : Path regular model sample target floor stage depth before after) :
+    path.chartPath = path.segments.map Segment.chartIncrement :=
+  path.laws.chartPath_eq
+
+/-- The retained source path is exactly the dyadic primitive increment list at this depth. -/
+theorem source_dyadic {depth : Nat} {first last : Coordinate}
+    {before : Reading regular model sample first target floor stage}
+    {after : Reading regular model sample last target floor stage}
+    (path : Path regular model sample target floor stage depth before after) :
+    path.sourcePath = dyadicIncrements (ArcArea.Sample.capValue sample) depth first last :=
+  path.laws.source_dyadic
+
+/-- The retained chart total is the actual last chart reading minus the first. -/
+theorem chart_total {depth : Nat} {first last : Coordinate}
+    {before : Reading regular model sample first target floor stage}
+    {after : Reading regular model sample last target floor stage}
+    (path : Path regular model sample target floor stage depth before after) :
+    path.chart.total = after.chartValue - before.chartValue :=
+  path.laws.chart_total
+
+/-- Every retained segment has the original interval width divided by two to the depth. -/
+theorem width_eq {depth : Nat} {first last : Coordinate}
+    {before : Reading regular model sample first target floor stage}
+    {after : Reading regular model sample last target floor stage}
+    (path : Path regular model sample target floor stage depth before after) :
+    ∀ segment ∈ path.segments, ((2 ^ depth : Nat) : Coordinate) *
+      (segment.lastParameter - segment.firstParameter) = last - first :=
+  path.laws.width_eq
 
 /-- Build the single-segment polygon from the supplied cached endpoint readings. -/
 @[expose] def leaf {first last : Coordinate} (before : Reading regular model sample
@@ -225,7 +297,8 @@ namespace Path
   let chartPath := [segment.chartIncrement]
   let source := Summary.build sourcePath
   let chart := Summary.build chartPath
-  refine ⟨[segment], rfl, ⟨rfl, rfl⟩, sourcePath, rfl, chartPath, rfl, source, chart, ?_, ?_, ?_⟩
+  refine ⟨[segment], sourcePath, chartPath, source, chart,
+    ⟨rfl, ⟨rfl, rfl⟩, rfl, rfl, ?_, ?_, ?_⟩⟩
   · change [after.sourceValue - before.sourceValue] = [_]
     rw [after.source_eq, before.source_eq]
     apply congrArg (fun value => [value])
@@ -255,10 +328,9 @@ count. -/
       middle after) :
     Path regular model sample target floor stage (depth + 1)
       before after := by
-  refine ⟨left.segments ++ right.segments, ?_,
-    Segment.from_append left.chain right.chain,
-    left.sourcePath ++ right.sourcePath, ?_, left.chartPath ++ right.chartPath, ?_,
-    left.source.append right.source, left.chart.append right.chart, ?_, ?_, ?_⟩
+  refine ⟨left.segments ++ right.segments, left.sourcePath ++ right.sourcePath,
+    left.chartPath ++ right.chartPath, left.source.append right.source, left.chart.append right.chart,
+    ⟨?_, Segment.from_append left.chain right.chain, ?_, ?_, ?_, ?_, ?_⟩⟩
   · rw [Data.List.Append.length_append, left.count_eq, right.count_eq, Nat.pow_succ, Nat.mul_two]
   · rw [Data.List.Map.map_append, ← left.sourcePath_eq, ← right.sourcePath_eq]
   · rw [Data.List.Map.map_append, ← left.chartPath_eq, ← right.chartPath_eq]

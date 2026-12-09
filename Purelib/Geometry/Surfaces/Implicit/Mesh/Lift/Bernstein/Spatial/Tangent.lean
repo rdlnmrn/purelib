@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Approximation.Rational.Bernstein.Triangle.Metric
+public import Purelib.Geometry.Surfaces.Bernstein.Metric
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Lift.Bernstein.Spatial
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift.TangentComparisonBounds
 import Purelib.Algebra.FiniteSum.Fin.Rational
@@ -21,7 +21,7 @@ scale converts the polynomial tangent to the original parameter units.
 namespace Purelib.Geometry.Surfaces.Implicit.SectionInput.Prepared.BernsteinFace.Subtriangle
 
 open Purelib.Algebra.FiniteSum.Fin.Rational (maximum le_maximum maximum_le)
-open Purelib.Approximation.Rational.Bernstein
+open Purelib.Geometry.Surfaces.Bernstein
 open Purelib.Data.Fin (divNat)
 open Purelib.Data.Rat
 open Fraction (Rational)

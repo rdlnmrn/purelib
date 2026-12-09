@@ -6,7 +6,7 @@ import Purelib.Data.List.Flatten
 
 public import Purelib.Geometry.Triangles.Metric.Insertion
 public import Purelib.Geometry.Triangles.Metric.EdgeSplit
-public import Purelib.Geometry.Plane.Sector.Splitting
+import Purelib.Geometry.Plane.Sector.Splitting
 public import Purelib.Geometry.Rational.Plane.Turn.Lifted.Sum
 import Purelib.Data.List.Append
 import Purelib.Data.List.Membership

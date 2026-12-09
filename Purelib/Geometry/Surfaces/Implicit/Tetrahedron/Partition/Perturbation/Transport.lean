@@ -156,38 +156,77 @@ private theorem vertex_contained (source : box.Partition) (leaf : Fin source.lea
   exact (source.leaf_refines (List.get_mem source.leaves leaf)).contains inside
 
 set_option genInjectivity false in
-/-- The original corner bank and one actual transported partition with nonzero original equation readings. -/
-public structure Perturbed (source : box.Partition) (equation : Sparse Rational 3) (tolerance : Rational) where
-  /-- The deduplicated original ambient corner bank in its original index order. -/
-  original : AmbientVertices source
-  /-- A single chosen parameter for every moved knot. -/
-  parameter : Rational
+/-- Parameter, corner-alignment and clearance laws for `Perturbed`. -/
+public structure PerturbedLaws (source : box.Partition) (equation : Sparse Rational 3) (tolerance : Rational)
+    (original : AmbientVertices source) (parameter : Rational)
+    (moved : Transported (coordinate box equation parameter) source box)
+    (ambient : AmbientVertices moved.partition) (samples : ambient.Samples equation)
+    (vertexMargin : Rational) : Prop where
   /-- The chosen parameter is positive. -/
   positive : 0 < parameter
   /-- The chosen parameter is below the original tolerance. -/
   small : parameter < tolerance
-  /-- The actual new partition has the same leaf order and mapped original endpoints. -/
-  moved : Transported (coordinate box equation parameter) source box
-  /-- The actual target ambient indices reuse the original corner indices. -/
-  ambient : AmbientVertices moved.partition
   /-- The target carries exactly the original number of distinct vertex positions. -/
   ambientCount : ambient.proposal.count = original.proposal.count
   /-- The ambient index of each original local vertex is retained at the aligned target vertex. -/
   corner_eq : ∀ (leaf : Fin source.leaves.length) (index : Fin 6) (slot : Fin 4),
     (ambient.proposal.corner (Fin.mkDivMod (moved.leaf leaf) index) slot).val =
       (original.proposal.corner (Fin.mkDivMod leaf index) slot).val
-  /-- The original equation's actual cached values at the moved ambient vertices. -/
-  samples : ambient.Samples equation
-  /-- A single observed positive clearance for those actual sampled vertices. -/
-  vertexMargin : Rational
   /-- The positive clearance comes from the selected nonzero grid coordinates. -/
   margin_pos : 0 < vertexMargin
   /-- The retained clearance is paid by every sampled original equation value. -/
   margin_le : ∀ index, vertexMargin ≤ Purelib.Data.Rat.Fraction.abs (samples.values.get index)
 
+set_option genInjectivity false in
+/-- The original corner bank and one actual transported partition with nonzero original equation readings. -/
+public structure Perturbed (source : box.Partition) (equation : Sparse Rational 3) (tolerance : Rational) where
+  /-- The deduplicated original ambient corner bank in its original index order. -/
+  original : AmbientVertices source
+  /-- A single chosen parameter for every moved knot. -/
+  parameter : Rational
+  /-- The actual new partition has the same leaf order and mapped original endpoints. -/
+  moved : Transported (coordinate box equation parameter) source box
+  /-- The actual target ambient indices reuse the original corner indices. -/
+  ambient : AmbientVertices moved.partition
+  /-- The original equation's actual cached values at the moved ambient vertices. -/
+  samples : ambient.Samples equation
+  /-- A single observed positive clearance for those actual sampled vertices. -/
+  vertexMargin : Rational
+  /-- Parameter, corner-alignment and clearance laws for the transported partition. -/
+  laws : PerturbedLaws source equation tolerance original parameter moved ambient samples vertexMargin
+
 namespace Perturbed
 
 variable {source : box.Partition} {tolerance : Rational}
+
+/-- The chosen parameter is positive. -/
+public theorem positive (grid : Perturbed source equation tolerance) : 0 < grid.parameter :=
+  grid.laws.positive
+
+/-- The chosen parameter is below the original tolerance. -/
+public theorem small (grid : Perturbed source equation tolerance) : grid.parameter < tolerance :=
+  grid.laws.small
+
+/-- The target carries exactly the original number of distinct vertex positions. -/
+public theorem ambientCount (grid : Perturbed source equation tolerance) :
+    grid.ambient.proposal.count = grid.original.proposal.count :=
+  grid.laws.ambientCount
+
+/-- The ambient index of each original local vertex is retained at the aligned target vertex. -/
+public theorem corner_eq (grid : Perturbed source equation tolerance) :
+    ∀ (leaf : Fin source.leaves.length) (index : Fin 6) (slot : Fin 4),
+      (grid.ambient.proposal.corner (Fin.mkDivMod (grid.moved.leaf leaf) index) slot).val =
+        (grid.original.proposal.corner (Fin.mkDivMod leaf index) slot).val :=
+  grid.laws.corner_eq
+
+/-- The positive clearance comes from the selected nonzero grid coordinates. -/
+public theorem margin_pos (grid : Perturbed source equation tolerance) : 0 < grid.vertexMargin :=
+  grid.laws.margin_pos
+
+/-- The retained clearance is paid by every sampled original equation value. -/
+public theorem margin_le (grid : Perturbed source equation tolerance) :
+    ∀ index, grid.vertexMargin ≤ Purelib.Data.Rat.Fraction.abs (grid.samples.values.get index) :=
+  grid.laws.margin_le
 
 /-- The perturbation keeps the exact per-axis relation of a pair of original leaf intervals.
 
@@ -448,8 +487,8 @@ public def perturbPartition {boundaryPartition : BoundaryPartition box}
   have marginPositive : 0 < margin := positiveMinimum_pos magnitudes (fun value occurrence => by
     obtain ⟨index, equal⟩ := mem_ofFn.mp occurrence
     exact equal ▸ abs_pos_direct (nonzero index))
-  refine ⟨ambient, saved.val, saved.property.1, saved.property.2.1, lifted, checked, rfl, ?_,
-    readings, margin, marginPositive, ?_⟩
+  refine ⟨ambient, saved.val, lifted, checked, readings, margin,
+    ⟨saved.property.1, saved.property.2.1, rfl, ?_, marginPositive, ?_⟩⟩
   · intro leaf index slot
     change (originalCorner (lifted.originalLeaf (divNat (Fin.mkDivMod (lifted.leaf leaf) index)))
       (modNat (Fin.mkDivMod (lifted.leaf leaf) index)) slot).val = (originalCorner leaf index slot).val

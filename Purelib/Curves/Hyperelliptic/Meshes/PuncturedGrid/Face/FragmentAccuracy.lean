@@ -159,7 +159,7 @@ theorem uniform_residual {polynomial : InverseRootPolynomial.Polynomial} {box : 
     quarterRadius model.bound index ≤ quarterRadius (1 / 16) minimum :=
   (quarterRadius_antitone model.bound_nonnegative later).trans (by
     simp only [quarterRadius_eq_mul_pow]
-    exact Arithmetic.mul_le_mul_of_nonneg_right_direct model.bound_small
+    exact Arithmetic.mul_le_mul_of_nonneg_right_direct model.bound_sixteenth
       (Arithmetic.pow_nonneg_direct (by decide) minimum))
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentAccuracy

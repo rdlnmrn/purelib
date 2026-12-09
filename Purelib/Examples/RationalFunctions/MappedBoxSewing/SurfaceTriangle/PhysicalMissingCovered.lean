@@ -10,7 +10,6 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jac
 import Purelib.Integration.Partition.Interval.Bisection
 public import Purelib.Geometry.Rational.Plane.Turn.Path.Cover
 import Purelib.Geometry.Plane.Point.RationalMap.Contraction
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 import Purelib.Geometry.Rational.Plane.Turn.Path.Filling.Grid.Jacobian
 public import Purelib.RationalFunctions.Curve.Turning
@@ -30,10 +29,8 @@ public import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Sources.Cover
 public import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Sources.Cover.Chords
 public import Purelib.Integration.Program.Gaussian.Rational.Affine
 import Purelib.Data.List.OfFn.Basic
-import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Data.Vector.Dependent.Rows
 public import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Geometry.Plane.Point.RationalMap
@@ -43,8 +40,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
 import Purelib.RationalFunctions.Multivariate.Composition.Guarded
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
-import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Polynomial.Multivariate.Evaluation
 public import Purelib.Approximation.Gaussian.Coherent.Additive.Sum.Observation
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
@@ -512,7 +507,7 @@ private def leafWords : VectorData (List RefinementProgram) 2 :=
 
 /-- The original whole observation pays its genuine interval-chain comparison to the same saved leaf fold. -/
 public def leafComparedAt (root : Fin 2) : NamedEquivalent (observations.get (sourceIndex root)).output.name
-    (leafFolds.get root).1.name :=
+    (leafFolds.get root).value.name :=
   (preparations.get (sourceIndex root)).interval_chain_output_equivalent_ofObservedFold 1 1 (by decide) (by decide)
     (intervals.get root).get (fun index => (banks.get root).pieces.get index)
     (sources.get (sourceIndex root)).program (admitted (sourceIndex root)) (leafProgram root) (leaf_admitted root)
@@ -522,7 +517,7 @@ public def leafComparedAt (root : Fin 2) : NamedEquivalent (observations.get (so
 
 /-- Cache the genuine whole-to-leaf factors before subsequent source readers. -/
 @[expose] public def leafComparisons : DependentVector fun root : Fin 2 =>
-    NamedEquivalent (observations.get (sourceIndex root)).output.name (leafFolds.get root).1.name :=
+    NamedEquivalent (observations.get (sourceIndex root)).output.name (leafFolds.get root).value.name :=
   .ofFn leafComparedAt
 
 end Covered

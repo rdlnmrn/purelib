@@ -1,11 +1,12 @@
 module
 
 public import Purelib.Geometry.Triangles.ClippedTriangle.Fan.Rectangle
-public import Purelib.Integration.Partition.Interval
+public import Purelib.Data.Rat.Interval.Partition
 import Purelib.Geometry.Triangles.ClippedTriangle.Fan.EdgeSubdivision
 import Purelib.Data.List.Rat.Linear
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Area marginals of exact rational grid cuts -/
 
@@ -20,7 +21,7 @@ open Purelib.Data.List.Rat.Linear (sum_congr)
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Triangles
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Integration.Partition (Interval)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 

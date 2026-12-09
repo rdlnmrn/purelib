@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Boundaries.Preparation
-public import Purelib.RationalFunctions.Curve.Canonical.Circle.Turning.Loop
+import Purelib.RationalFunctions.Curve.Canonical.Circle.Turning.Loop
 import Purelib.Geometry.Rational.Plane.Turn.Lifted.Correction
 import Purelib.Tactic.QuotientFreeOmega
 

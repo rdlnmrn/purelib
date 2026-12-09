@@ -4,6 +4,7 @@ public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Projec
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Map
 import Purelib.Data.List.OfFn.Basic
+import Purelib.Data.List.Permutation
 
 /-! # Read the original outer collars and all class occurrences -/
 

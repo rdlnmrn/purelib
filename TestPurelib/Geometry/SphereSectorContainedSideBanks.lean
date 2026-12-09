@@ -13,7 +13,6 @@ open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.BoxRefinement.IncidenceBoundary
 open Purelib.Geometry.Triangles.Crossing
 open Purelib.Geometry.Polygons.SignedArea
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
 open Purelib.Topology.Mesh (CoordinateTriangulation)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open Purelib.Geometry.Triangles.ClippedTriangle.Planar

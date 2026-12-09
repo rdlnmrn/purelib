@@ -4,6 +4,7 @@ public import Purelib.Geometry.Space.Sphere.Equator
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Boundaries.Turning
 public import Purelib.Geometry.Space.Sphere.Stereographic.Atlas
 import Purelib.Geometry.Space.Face.Chart
+import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Approximation.Gaussian.Coherent.Additive.Multiple
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
@@ -22,6 +23,8 @@ signed return correction and the original retained circle output.
 public section
 
 namespace Purelib.Geometry.Space.Sphere.Equator
+
+open Purelib.Approximation.Gaussian.Coherent.Additive.Sum (sumNamed)
 
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -131,7 +134,7 @@ theorem parallel (index : Quadrant) (time : Rational)
     (Cells.Integral.preparations.get index).differential time connection
 
 /-- Retain the actual eight original triangle/cap outputs on the filled hemisphere. -/
-def hemisphereOutput := PeriodMatrix.sumNamed fun index : Quadrant => CoherentNamed.add
+def hemisphereOutput := sumNamed fun index : Quadrant => CoherentNamed.add
   (Cells.Integral.trianglePrograms.get index).output (Cells.Integral.capPrograms.get index).output
 
 /-- Genuine original density integration and source sewing give the same already-retained circle output. -/

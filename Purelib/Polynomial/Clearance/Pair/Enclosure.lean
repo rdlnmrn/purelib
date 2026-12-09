@@ -32,6 +32,22 @@ open Purelib.Data.Rat
 open Purelib.Polynomial
 
 set_option genInjectivity false in
+/-- Exact construction equalities for cached polynomial pair component enclosures. -/
+public structure ComponentsLaws (realPolynomial imagPolynomial : Dense.Rational.Basic.CoordinatePolynomial)
+    (parameters : Interval.Bounds) (realRange imagRange : Interval.Bounds)
+    (normCeiling normFloor coordinateFloor : Fraction.Rational) : Prop where
+  /-- The real interval is exactly the original polynomial enclosure result. -/
+  realRange_eq : realRange = Basic.evaluate realPolynomial parameters
+  /-- The imaginary interval is exactly the original polynomial enclosure result. -/
+  imagRange_eq : imagRange = Basic.evaluate imagPolynomial parameters
+  /-- The ceiling is the sum of the two retained interval square bounds. -/
+  normCeiling_eq : normCeiling = realRange.squareBound + imagRange.squareBound
+  /-- The floor is the sum of the squared gaps of the two retained intervals. -/
+  normFloor_eq : normFloor = Interval.Gap.gap realRange ^ 2 + Interval.Gap.gap imagRange ^ 2
+  /-- The coordinate floor is the larger gap of the two retained intervals. -/
+  coordinateFloor_eq : coordinateFloor = max (Interval.Gap.gap realRange) (Interval.Gap.gap imagRange)
+
+set_option genInjectivity false in
 /-- Cached component enclosures for a Gaussian polynomial evaluated at real
 parameters.  The scalar bounds are stored as data, so downstream root and
 quotient estimates do not rerun either coefficient fold.
@@ -39,22 +55,20 @@ quotient estimates do not rerun either coefficient fold.
 The certificate retains both polynomial interval folds and their exact readback equalities. Each comparison uses those
 same enclosures and the supplied interval membership. -/
 public structure Components (realPolynomial imagPolynomial : Dense.Rational.Basic.CoordinatePolynomial)
-  (parameters : Interval.Bounds) where
-  /-- The retained interval enclosure of the real polynomial. -/ realRange : Interval.Bounds
-  /-- The real interval is exactly the original polynomial enclosure result. -/ realRange_eq : realRange =
-    Basic.evaluate realPolynomial parameters
-  /-- The retained interval enclosure of the imaginary polynomial. -/ imagRange : Interval.Bounds
-  /-- The imaginary interval is exactly the original polynomial enclosure result. -/ imagRange_eq : imagRange =
-    Basic.evaluate imagPolynomial parameters
-  /-- The cached upper bound on pair evaluation quadrance. -/ normCeiling : Fraction.Rational
-  /-- The ceiling is the sum of the two retained interval square bounds. -/ normCeiling_eq : normCeiling =
-    realRange.squareBound + imagRange.squareBound
-  /-- The cached lower bound on pair evaluation quadrance. -/ normFloor : Fraction.Rational
-  /-- The floor is the sum of the squared gaps of the two retained intervals. -/ normFloor_eq : normFloor =
-    Interval.Gap.gap realRange ^ 2 + Interval.Gap.gap imagRange ^ 2
-  /-- The cached lower bound on the larger absolute coordinate. -/ coordinateFloor : Fraction.Rational
-  /-- The coordinate floor is the larger gap of the two retained intervals. -/ coordinateFloor_eq : coordinateFloor =
-    max (Interval.Gap.gap realRange) (Interval.Gap.gap imagRange)
+    (parameters : Interval.Bounds) where
+  /-- The retained interval enclosure of the real polynomial. -/
+  realRange : Interval.Bounds
+  /-- The retained interval enclosure of the imaginary polynomial. -/
+  imagRange : Interval.Bounds
+  /-- The cached upper bound on pair evaluation quadrance. -/
+  normCeiling : Fraction.Rational
+  /-- The cached lower bound on pair evaluation quadrance. -/
+  normFloor : Fraction.Rational
+  /-- The cached lower bound on the larger absolute coordinate. -/
+  coordinateFloor : Fraction.Rational
+  /-- Exact construction equalities for the cached interval enclosures and bounds. -/
+  laws : ComponentsLaws realPolynomial imagPolynomial parameters
+    realRange imagRange normCeiling normFloor coordinateFloor
 
 constructive_injectivity Components
 
@@ -65,19 +79,50 @@ namespace Components
 The initial leaf is constructed for the supplied source and interval. Refinement then consumes the fixed depth budget
 and retains its actual certificate tree. -/
 @[expose] public def prepare (realPolynomial imagPolynomial : Dense.Rational.Basic.CoordinatePolynomial)
-  (parameters : Interval.Bounds) :
+    (parameters : Interval.Bounds) :
     Components realPolynomial imagPolynomial parameters :=
   let realRange := Basic.evaluate realPolynomial parameters
   let imagRange := Basic.evaluate imagPolynomial parameters
-  { realRange, realRange_eq := rfl
-    imagRange, imagRange_eq := rfl
-    normCeiling := realRange.squareBound + imagRange.squareBound, normCeiling_eq := rfl
-    normFloor := Interval.Gap.gap realRange ^ 2 + Interval.Gap.gap imagRange ^ 2, normFloor_eq := rfl
-    coordinateFloor := max (Interval.Gap.gap realRange) (Interval.Gap.gap imagRange),
-      coordinateFloor_eq := rfl }
+  { realRange, imagRange
+    normCeiling := realRange.squareBound + imagRange.squareBound
+    normFloor := Interval.Gap.gap realRange ^ 2 + Interval.Gap.gap imagRange ^ 2
+    coordinateFloor := max (Interval.Gap.gap realRange) (Interval.Gap.gap imagRange)
+    laws := by
+      exact {
+        realRange_eq := rfl
+        imagRange_eq := rfl
+        normCeiling_eq := rfl
+        normFloor_eq := rfl
+        coordinateFloor_eq := rfl
+      } }
 
 variable {realPolynomial imagPolynomial : Dense.Rational.Basic.CoordinatePolynomial} {parameters :
   Interval.Bounds}
+
+/-- The real interval is exactly the original polynomial enclosure result. -/
+public theorem realRange_eq (data : Components realPolynomial imagPolynomial parameters) :
+    data.realRange = Basic.evaluate realPolynomial parameters :=
+  data.laws.realRange_eq
+
+/-- The imaginary interval is exactly the original polynomial enclosure result. -/
+public theorem imagRange_eq (data : Components realPolynomial imagPolynomial parameters) :
+    data.imagRange = Basic.evaluate imagPolynomial parameters :=
+  data.laws.imagRange_eq
+
+/-- The ceiling is the sum of the two retained interval square bounds. -/
+public theorem normCeiling_eq (data : Components realPolynomial imagPolynomial parameters) :
+    data.normCeiling = data.realRange.squareBound + data.imagRange.squareBound :=
+  data.laws.normCeiling_eq
+
+/-- The floor is the sum of the squared gaps of the two retained intervals. -/
+public theorem normFloor_eq (data : Components realPolynomial imagPolynomial parameters) :
+    data.normFloor = Interval.Gap.gap data.realRange ^ 2 + Interval.Gap.gap data.imagRange ^ 2 :=
+  data.laws.normFloor_eq
+
+/-- The coordinate floor is the larger gap of the two retained intervals. -/
+public theorem coordinateFloor_eq (data : Components realPolynomial imagPolynomial parameters) :
+    data.coordinateFloor = max (Interval.Gap.gap data.realRange) (Interval.Gap.gap data.imagRange) :=
+  data.laws.coordinateFloor_eq
 
 /-- The retained real enclosure contains every real-polynomial value on the parameter interval.
 

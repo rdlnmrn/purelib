@@ -4,6 +4,7 @@ public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterCircuit.Inputs
 public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterPayment.RegularCrops
 public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterPayment.PaymentProgramme
 public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterPayment.Crops
+public import Purelib.Data.Cached
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 import Purelib.Data.Subtype
 import Purelib.Curves.Legendre.Periods.Jets.RegularCrops
@@ -32,6 +33,7 @@ open Purelib.Curves.Legendre.Periods
 open Purelib.Curves.Legendre.Periods.Jets
 open Purelib.Curves.Legendre.Periods.Jets.Source.Cell
 open Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents.Trace.Physical
+open Purelib.Data (Cached)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.List (DependentProduct)
 open Purelib.Data.Rat.Fraction (Rational)
@@ -60,13 +62,62 @@ variable (original : LiftedPuncturedGrid base) (meshTarget : Rational) (meshPosi
 
 namespace Mesh
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
+open Purelib.Riemann.RootContinuation
+
+attribute [local irreducible]
+  Purelib.Curves.Legendre.Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+
+set_option genInjectivity false in
+/-- The retained fine circuit inputs, execution, lifted grid, frame, basis and source path. -/
+structure CircuitInputs where
+  /-- The retained fine circuit inputs linked to the supplied fine-input cache. -/
+  fineInputs : Cached kept
+  /-- The retained paid execution linked to the supplied execution. -/
+  retainedExecution : Cached execution
+  /-- The retained lifted punctured grid linked to the supplied original grid. -/
+  grid : Cached original
+  /-- The retained Legendre path frame linked to the supplied frame. -/
+  retainedFrame : Cached frame
+  /-- The retained hyperelliptic differential basis linked to the supplied basis. -/
+  differential : Cached basis
+  /-- The retained lifted source path linked to the supplied source path. -/
+  path : Cached sourcePath
+
+set_option genInjectivity false in
+/-- The retained target schedule, model count, floor, sheet, stage and mesh tolerance. -/
+structure ScheduleInputs where
+  /-- The retained cell-endpoint targets linked to the supplied source targets. -/
+  targets : Cached sourceTargets
+  /-- The retained source model count linked to the supplied model count. -/
+  count : Cached modelCount
+  /-- The retained source preparation floor linked to the supplied floor. -/
+  retainedFloor : Cached floor
+  /-- The retained branch sheet index linked to the supplied sheet. -/
+  retainedSheet : Cached sheet
+  /-- The retained target schedule stage linked to the supplied stage. -/
+  retainedStage : Cached stage
+  /-- The retained mesh target tolerance linked to the supplied target. -/
+  targetValue : Cached meshTarget
+
+set_option genInjectivity false in
 /-- The original fine inputs, execution, grid, frame, differential and independent requests are retained as data. -/
-@[expose] def Inputs : Type _ :=
-  {value : FineInputs circuit data row accuracy target sourceFactories targetFactories × Execution kept ×
-      LiftedPuncturedGrid base × Paths.Frame parameter × Differential 1 ×
-      LiftedPath 2 baseStart baseFinish × CellEndpoints.Targets sourcePath stage × Nat × Nat × Fin 2 × Nat × Rational //
-    value =
-      (kept, execution, original, frame, basis, sourcePath, sourceTargets, modelCount, floor, sheet, stage, meshTarget)}
+structure Inputs where
+  /-- The retained fine circuit inputs, execution, lifted grid, frame, basis and source path. -/
+  circuitData : CircuitInputs (frame := frame) (basis := basis) (sourcePath := sourcePath)
+    (kept := kept) (execution := execution) (original := original)
+  /-- The retained target schedule, model count, floor, sheet, stage and mesh tolerance. -/
+  scheduleData : ScheduleInputs (sourceTargets := sourceTargets) (modelCount := modelCount)
+    (floor := floor) (sheet := sheet) (stage := stage) (meshTarget := meshTarget)
+
+end
 
 /-- The same four actual original source families and their complete one-call factory on the retained execution. -/
 @[expose] def Sources : Type _ :=
@@ -113,21 +164,41 @@ namespace Mesh
 
 end Mesh
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
+open Purelib.Riemann.RootContinuation
+
+attribute [local irreducible]
+  Purelib.Curves.Legendre.Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+
+set_option genInjectivity false in
 /-- Actual original source, mesh and crop products on the SAME four computed fine inputs and given lifted grid.
 
 The original meshWord owns the unique assembly/root-chain construction.
 The later original crop producer reads that exact retained assembly and
 its actual fine origins; no old mesh or caller-supplied success is used.
 -/
-@[expose] def Mesh : Type _ :=
-  Mesh.Inputs (frame := frame) (basis := basis) (modelCount := modelCount) (floor := floor)
-      (sheet := sheet) (sourceTargets := sourceTargets) (execution := execution) (original := original)
-      (meshTarget := meshTarget) ×
-    Σ sources : Mesh.Sources (frame := frame) (basis := basis) (modelCount := modelCount) (floor := floor)
-        (sheet := sheet) (sourceTargets := sourceTargets) (execution := execution),
-      Σ word : Mesh.Word (execution := execution) (original := original) (sources := sources),
-        Mesh.Crops (execution := execution) (original := original) (meshTarget := meshTarget)
-          (meshPositive := meshPositive) (word := word)
+structure Mesh where
+  /-- The complete original input/target product without rebuilding any fine input, execution or grid. -/
+  inputs : Mesh.Inputs (frame := frame) (basis := basis) (modelCount := modelCount) (floor := floor)
+    (sheet := sheet) (sourceTargets := sourceTargets) (execution := execution) (original := original)
+    (meshTarget := meshTarget)
+  /-- The same four original source families and their complete factory receipt. -/
+  sourceData : Mesh.Sources (frame := frame) (basis := basis) (modelCount := modelCount) (floor := floor)
+    (sheet := sheet) (sourceTargets := sourceTargets) (execution := execution)
+  /-- The same meshWord and its whole factory, including the retained assembly and signed root chain. -/
+  word : Mesh.Word (execution := execution) (original := original) (sources := sourceData)
+  /-- The physical crops with their retained requests, domains and fine-origin occurrence bank. -/
+  cropped : Mesh.Crops (execution := execution) (original := original) (meshTarget := meshTarget)
+    (meshPositive := meshPositive) (word := word)
+
+end
 
 namespace Mesh
 
@@ -157,8 +228,10 @@ def build : Mesh (frame := frame) (basis := basis) (modelCount := modelCount) (f
   let inputs : Inputs (frame := frame) (basis := basis) (modelCount := modelCount) (floor := floor)
       (sheet := sheet) (sourceTargets := sourceTargets) (execution := execution) (original := original)
       (meshTarget := meshTarget) :=
-    Data.Subtype.withEq
-      (kept, execution, original, frame, basis, sourcePath, sourceTargets, modelCount, floor, sheet, stage, meshTarget)
+    ⟨⟨Cached.of kept, Cached.of execution, Cached.of original, Cached.of frame, Cached.of basis,
+        Cached.of sourcePath⟩,
+      ⟨Cached.of sourceTargets, Cached.of modelCount, Cached.of floor, Cached.of sheet,
+        Cached.of stage, Cached.of meshTarget⟩⟩
   let certifiedCrops : Crops (execution := execution) (original := original) (meshTarget := meshTarget)
       (meshPositive := meshPositive) (word := certifiedWord) := Data.Subtype.withEq cropped
   ⟨inputs, certifiedSources, certifiedWord, certifiedCrops⟩
@@ -168,28 +241,76 @@ variable (retained : Mesh (frame := frame) (basis := basis) (modelCount := model
   (sheet := sheet) (sourceTargets := sourceTargets) (execution := execution) (original := original)
     (meshTarget := meshTarget) (meshPositive := meshPositive))
 
-/-- Read the complete original input/target product without rebuilding any fine input, execution or grid. -/
-@[expose] def inputs : Inputs (frame := frame) (basis := basis) (modelCount := modelCount) (floor := floor)
-    (sheet := sheet) (sourceTargets := sourceTargets) (execution := execution) (original := original)
-      (meshTarget := meshTarget) := retained.1
+namespace Inputs
+
+variable (inputs : Inputs (frame := frame) (basis := basis) (modelCount := modelCount) (floor := floor)
+  (sheet := sheet) (sourceTargets := sourceTargets) (execution := execution) (original := original)
+  (meshTarget := meshTarget))
+
+/-- The retained fine circuit inputs linked to the supplied fine-input cache. -/
+abbrev fineInputs : Cached kept := inputs.circuitData.fineInputs
+
+/-- The retained paid execution linked to the supplied execution. -/
+abbrev retainedExecution : Cached execution := inputs.circuitData.retainedExecution
+
+/-- The retained lifted punctured grid linked to the supplied original grid. -/
+abbrev grid : Cached original := inputs.circuitData.grid
+
+/-- The retained Legendre path frame linked to the supplied frame. -/
+abbrev retainedFrame : Cached frame := inputs.circuitData.retainedFrame
+
+/-- The retained hyperelliptic differential basis linked to the supplied basis. -/
+abbrev differential : Cached basis := inputs.circuitData.differential
+
+/-- The retained lifted source path linked to the supplied source path. -/
+abbrev path : Cached sourcePath := inputs.circuitData.path
+
+/-- The retained cell-endpoint targets linked to the supplied source targets. -/
+abbrev targets : Cached sourceTargets := inputs.scheduleData.targets
+
+/-- The retained source model count linked to the supplied model count. -/
+abbrev count : Cached modelCount := inputs.scheduleData.count
+
+/-- The retained source preparation floor linked to the supplied floor. -/
+abbrev retainedFloor : Cached floor := inputs.scheduleData.retainedFloor
+
+/-- The retained branch sheet index linked to the supplied sheet. -/
+abbrev retainedSheet : Cached sheet := inputs.scheduleData.retainedSheet
+
+/-- The retained target schedule stage linked to the supplied stage. -/
+abbrev retainedStage : Cached stage := inputs.scheduleData.retainedStage
+
+/-- The retained mesh target tolerance linked to the supplied target. -/
+abbrev targetValue : Cached meshTarget := inputs.scheduleData.targetValue
+
+end Inputs
+
+/-- Read the retained input values as a tuple matching the original input order. -/
+@[expose] def Inputs.val
+    (inputs : Inputs (frame := frame) (basis := basis) (modelCount := modelCount) (floor := floor)
+      (sheet := sheet) (sourceTargets := sourceTargets) (execution := execution) (original := original)
+      (meshTarget := meshTarget)) :=
+  (inputs.fineInputs.value, inputs.retainedExecution.value, inputs.grid.value, inputs.retainedFrame.value,
+    inputs.differential.value, inputs.path.value, inputs.targets.value, inputs.count.value,
+    inputs.retainedFloor.value, inputs.retainedSheet.value, inputs.retainedStage.value, inputs.targetValue.value)
 
 /-- The input cache preserves the fine inputs, execution, grid, frame, path and independent requests. -/
 theorem inputs_eq : retained.inputs.val =
-    (kept, execution, original, frame, basis, sourcePath, sourceTargets, modelCount, floor, sheet, stage, meshTarget) :=
-  retained.inputs.property
-
-/-- Read the same four original source families and their complete factory receipt. -/
-@[expose] def sourceData : Sources (frame := frame) (basis := basis) (modelCount := modelCount) (floor := floor)
-    (sheet := sheet) (sourceTargets := sourceTargets) (execution := execution) := retained.2.1
+    (kept, execution, original, frame, basis, sourcePath, sourceTargets, modelCount, floor, sheet, stage,
+      meshTarget) := by
+  change (retained.inputs.fineInputs.value, retained.inputs.retainedExecution.value, retained.inputs.grid.value,
+    retained.inputs.retainedFrame.value, retained.inputs.differential.value, retained.inputs.path.value,
+    retained.inputs.targets.value, retained.inputs.count.value, retained.inputs.retainedFloor.value,
+    retained.inputs.retainedSheet.value, retained.inputs.retainedStage.value, retained.inputs.targetValue.value) = _
+  rw [retained.inputs.fineInputs.eq, retained.inputs.retainedExecution.eq, retained.inputs.grid.eq,
+    retained.inputs.retainedFrame.eq, retained.inputs.differential.eq, retained.inputs.path.eq,
+    retained.inputs.targets.eq, retained.inputs.count.eq, retained.inputs.retainedFloor.eq,
+    retained.inputs.retainedSheet.eq, retained.inputs.retainedStage.eq, retained.inputs.targetValue.eq]
 
 /-- The source families are the original one-call producer on this SAME retained fine execution. -/
 theorem sourceData_eq : retained.sourceData.val =
     execution.sources (frame := frame) (basis := basis) (modelCount := modelCount)
       (floor := floor) (sheet := sheet) (sourceTargets := sourceTargets) := retained.sourceData.property
-
-/-- Read the same meshWord and its whole factory, including the retained assembly and signed root chain. -/
-@[expose] def word : Word (execution := execution) (original := original) (sources := retained.sourceData) :=
-  retained.2.2.1
 
 /-- The complete mesh word is its original producer on the SAME retained sources and original grid. -/
 theorem word_eq : retained.word.val = Cache.Sources.meshWord
@@ -199,10 +320,6 @@ theorem word_eq : retained.word.val = Cache.Sources.meshWord
     (fourthInput := .inr kept.fourth) (frame := frame) (basis := basis) (modelCount := modelCount)
     (floor := floor) (sheet := sheet) (sourceTargets := sourceTargets)
     (execution := execution.paid) (sources := retained.sourceData.val) (original := original) := retained.word.property
-
-/-- Read the physical crops with their retained requests, domains and fine-origin occurrence bank. -/
-@[expose] def cropped : Crops (execution := execution) (original := original) (meshTarget := meshTarget)
-    (meshPositive := meshPositive) (word := retained.word) := retained.2.2.2
 
 /-- The crop product is its actual original producer on that SAME given new mesh; no successful crop is an input. -/
 theorem cropped_eq : retained.cropped.val = Cache.Sources.MeshWord.cropped
@@ -221,7 +338,7 @@ theorem cropped_eq : retained.cropped.val = Cache.Sources.MeshWord.cropped
     (initial := execution.initial) (secondInput := .inr kept.second) (thirdInput := .inr kept.third)
     (fourthInput := .inr kept.fourth) (frame := frame) (basis := basis) (modelCount := modelCount)
     (floor := floor) (sheet := sheet) (sourceTargets := sourceTargets)
-    (execution := execution.paid) (sources := retained.sourceData.val) := retained.word.val.2.2.1
+    (execution := execution.paid) (sources := retained.sourceData.val) := retained.word.val.assembled
 
 /-- The complete assembly is the original assembly of those SAME four retained source families. -/
 theorem assembly_eq : retained.assembly.val =
@@ -236,7 +353,7 @@ theorem assembly_eq : retained.assembly.val =
 @[expose] def rootChain :
     let owner := execution.source.owner (kept := kept)
     RootChain retained.assembly.val.geometry.parents (ownerRootName owner.parameterNonzero owner)
-      (ownerRootName owner.parameterNonzero owner) := retained.word.val.2.2.2.1.val
+      (ownerRootName owner.parameterNonzero owner) := retained.word.val.roots.val
 
 /-- Every assembled parent endpoint lies in the original ambient, by the retained assembly's own factory. -/
 theorem parents_inside : ∀ parent ∈ retained.assembly.val.geometry.parents,

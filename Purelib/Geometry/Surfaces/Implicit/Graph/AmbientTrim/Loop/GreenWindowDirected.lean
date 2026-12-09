@@ -2,8 +2,8 @@ module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.GreenWindow
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.GreenCartesian
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary
-public import Purelib.RationalFunctions.Multivariate.Identity
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary
+import Purelib.RationalFunctions.Multivariate.Identity
 public import Purelib.Data.Fin.Check
 -- These retained bodies identify the original chart, side, period and chord operators.
 import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.ContactTube.FillBank

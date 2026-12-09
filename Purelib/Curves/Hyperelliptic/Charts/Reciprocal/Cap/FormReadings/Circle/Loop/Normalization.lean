@@ -51,7 +51,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
   {data : Polynomials differential} {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
   {origin : Owners.Point cap 0} {jet : InfinityCoefficients.Jet curve}
   {remainder : InverseSquareRoot.ResidualFactor (InfinityCoefficients.radicand curve) genus jet.val}
-  {retained : jet.Principal data.1.val differential.scale}
+  {retained : jet.Principal data.padded.val differential.scale}
   {primitive : Antiderivative.ReciprocalPrimitive retained.val genus}
 
 variable (circuit : Integral.Circuit base nonzero) (cached : data.Bounds base)
@@ -192,7 +192,7 @@ of an intrinsic physical residue channel.
     omega0
   have coefficient := (parameterPolynomial_even_pivot retained unramified table).trans
     (InfinityCoefficients.Jet.Principal.even_coefficient curve jet differential.numerator differential.scale
-      count data.1 retained)
+      count data.padded retained)
   let reciprocal := div (Coherence.exact 1) origin.certificate.value origin.certificate.apart
   have names := congrArg (fun value : Canonical => (reciprocal.mul (Coherence.exact value)).name) coefficient
   exact Eq.mp (congrArg (fun last => Equivalence.NamedEquivalent
@@ -210,7 +210,7 @@ sampler bridges pay the output starts and strict tolerance independently
 of the radius payment; no completed integral or algebraic winding value
 replaces the actual guarded normalizer.
 -/
-@[expose] def compare (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1)
+@[expose] def compare (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.padded)
     (leftStart rightStart : Nat) (target : Fraction.Rational) (positive : 0 < target)
     (small : Norm.Basic.normSq base ≤ errorBounds.baseBudget
       (SmallWidth.shrinkingWidth 2
@@ -257,7 +257,7 @@ second uses original guarded cancellation of that same retained integral.
 The coefficient channel is identified by this operational estimate rather
 than substituted for the actual normalized loop programme.
 -/
-@[expose] def compareCoefficient (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1)
+@[expose] def compareCoefficient (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.padded)
     (leftStart rightStart : Nat) (target : Fraction.Rational) (positive : 0 < target)
     (small : Norm.Basic.normSq base ≤ errorBounds.baseBudget
       (SmallWidth.shrinkingWidth 2 (operandTarget (origin := origin) (circuit := circuit) parameterCached normalizer

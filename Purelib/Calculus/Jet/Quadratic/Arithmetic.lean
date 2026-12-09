@@ -3,7 +3,7 @@ import Purelib.Calculus.Jet.Quadratic.Basic
 public import Purelib.Calculus.Jet.Quadratic.Exact
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-public import Purelib.Data.Gaussian.Norm.Bounds
+import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring

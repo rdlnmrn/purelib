@@ -4,7 +4,7 @@ public import Mathlib.Algebra.Ring.Defs
 public import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.Galois.ExplicitAlgebra
 public import Purelib.Algebra.Galois.Factorizer
-public import Purelib.Algebra.Galois.KummerDescent
+import Purelib.Algebra.Galois.KummerDescent
 public import Purelib.Algebra.Galois.RadicalNecessity
 public import Purelib.Algebra.Galois.SolvableSeries
 public import Purelib.Algebra.Galois.SplittingField
@@ -153,39 +153,42 @@ def RadicalEvalDomain.exactGaussian : RadicalEvalDomain Canonical where
   toRingEval := RingEval.exactGaussian
   coprime_mul_zero {a _ _ _} hMul _ :=
     if ha : a = 0 then PSum.inl ha
-    else PSum.inr (RingEval.exactGaussian.zero_of_mul_zero_of_ne_zero ha hMul)
+    else PSum.inr (RingEval.exactGaussian.embedding.zero_of_mul_zero_of_ne_zero ha hMul)
 
 private theorem ringEval_add_zero {V : Type*} (R : RingEval V) (x : V) :
     R.eqv (R.add x (R.ofGaussian 0)) x :=
-  R.eqv_trans (R.add_comm x _) (R.zero_add x)
+  R.equivalence.eqv_trans (R.arithmetic.add_comm x _) (R.arithmetic.zero_add x)
 
 private theorem ringEval_mul_one {V : Type*} (R : RingEval V) (x : V) :
     R.eqv (R.mul x (R.ofGaussian 1)) x :=
-  R.eqv_trans (R.mul_comm x _) (R.one_mul x)
+  R.equivalence.eqv_trans (R.arithmetic.mul_comm x _) (R.arithmetic.one_mul x)
 
 private theorem ringEval_right_distrib {V : Type*} (R : RingEval V) (a b c : V) :
     R.eqv (R.mul (R.add a b) c) (R.add (R.mul a c) (R.mul b c)) :=
-  R.eqv_trans (R.mul_comm _ _)
-    (R.eqv_trans (R.left_distrib c a b) (R.add_congr (R.mul_comm c a) (R.mul_comm c b)))
+  R.equivalence.eqv_trans (R.arithmetic.mul_comm _ _)
+    (R.equivalence.eqv_trans (R.arithmetic.left_distrib c a b) (R.equivalence.add_congr (R.arithmetic.mul_comm c a)
+      (R.arithmetic.mul_comm c b)))
 
 private theorem ringEval_mul_zero {V : Type*} (R : RingEval V) (x : V) :
     R.eqv (R.mul x (R.ofGaussian 0)) (R.ofGaussian 0) := by
   let z := R.mul x (R.ofGaussian 0)
-  have h1 := R.left_distrib x (R.ofGaussian 0) (R.ofGaussian 0)
-  have h2 := R.mul_congr (R.eqv_refl x) (R.zero_add (R.ofGaussian 0))
-  have h3 : R.eqv (R.add z z) z := R.eqv_trans (R.eqv_symm h1) h2
-  have h4 := R.add_congr (R.eqv_refl (R.neg z)) h3
-  have h5 := R.eqv_trans (R.add_assoc (R.neg z) z z) h4
-  have h6 := R.eqv_trans (R.add_congr (R.neg_add_cancel z) (R.eqv_refl z)) (R.zero_add z)
-  exact R.eqv_trans (R.eqv_trans (R.eqv_symm h6) h5) (R.neg_add_cancel z)
+  have h1 := R.arithmetic.left_distrib x (R.ofGaussian 0) (R.ofGaussian 0)
+  have h2 := R.equivalence.mul_congr (R.equivalence.eqv_refl x) (R.arithmetic.zero_add (R.ofGaussian 0))
+  have h3 : R.eqv (R.add z z) z := R.equivalence.eqv_trans (R.equivalence.eqv_symm h1) h2
+  have h4 := R.equivalence.add_congr (R.equivalence.eqv_refl (R.neg z)) h3
+  have h5 := R.equivalence.eqv_trans (R.arithmetic.add_assoc (R.neg z) z z) h4
+  have h6 := R.equivalence.eqv_trans (R.equivalence.add_congr (R.arithmetic.neg_add_cancel z)
+    (R.equivalence.eqv_refl z)) (R.arithmetic.zero_add z)
+  exact R.equivalence.eqv_trans (R.equivalence.eqv_trans (R.equivalence.eqv_symm h6) h5) (R.arithmetic.neg_add_cancel z)
 
 private theorem ringEval_zero_mul {V : Type*} (R : RingEval V) (x : V) :
     R.eqv (R.mul (R.ofGaussian 0) x) (R.ofGaussian 0) :=
-  R.eqv_trans (R.mul_comm _ _) (ringEval_mul_zero R x)
+  R.equivalence.eqv_trans (R.arithmetic.mul_comm _ _) (ringEval_mul_zero R x)
 
 private theorem ringEval_sub_self {V : Type*} (R : RingEval V) (x : V) :
     R.eqv (R.sub x x) (R.ofGaussian 0) :=
-  R.eqv_trans (R.sub_eq_add_neg x x) (R.eqv_trans (R.add_comm x (R.neg x)) (R.neg_add_cancel x))
+  R.equivalence.eqv_trans (R.arithmetic.sub_eq_add_neg x x) (R.equivalence.eqv_trans (R.arithmetic.add_comm x
+    (R.neg x)) (R.arithmetic.neg_add_cancel x))
 
 /-! ## Section 3: Constant `RadicalFormula 0 h` necessity -/
 
@@ -194,69 +197,101 @@ section FormulaNecessity
 private theorem ringEval_eqv_of_sub_isZero {V : Type*} (R : RingEval V) {x y : V}
     (h : R.isZero (R.sub x y)) : R.eqv x y := by
   have h0 : R.eqv (R.add x (R.neg y)) (R.ofGaussian 0) :=
-    R.eqv_trans (R.eqv_symm (R.sub_eq_add_neg x y)) ((R.isZero_iff _).mp h)
+    R.equivalence.eqv_trans (R.equivalence.eqv_symm (R.arithmetic.sub_eq_add_neg x y))
+      ((R.equivalence.isZero_iff _).mp h)
   have h1 : R.eqv (R.add (R.add x (R.neg y)) y) (R.add (R.ofGaussian 0) y) :=
-    R.add_congr h0 (R.eqv_refl y)
+    R.equivalence.add_congr h0 (R.equivalence.eqv_refl y)
   have h2 : R.eqv (R.add (R.add x (R.neg y)) y) x :=
-    R.eqv_trans (R.add_assoc x (R.neg y) y)
-      (R.eqv_trans (R.add_congr (R.eqv_refl x) (R.neg_add_cancel y)) (ringEval_add_zero R x))
-  exact R.eqv_trans (R.eqv_symm h2) (R.eqv_trans h1 (R.zero_add y))
+    R.equivalence.eqv_trans (R.arithmetic.add_assoc x (R.neg y) y)
+      (R.equivalence.eqv_trans (R.equivalence.add_congr (R.equivalence.eqv_refl x) (R.arithmetic.neg_add_cancel y))
+        (ringEval_add_zero R x))
+  exact R.equivalence.eqv_trans (R.equivalence.eqv_symm h2) (R.equivalence.eqv_trans h1 (R.arithmetic.zero_add y))
 
 private theorem ringEval_sub_isZero_of_eqv {V : Type*} (R : RingEval V) {x y : V}
     (h : R.eqv x y) : R.isZero (R.sub x y) :=
-  (R.isZero_iff _).mpr (R.eqv_trans (R.sub_congr h (R.eqv_refl y)) (ringEval_sub_self R y))
+  (R.equivalence.isZero_iff _).mpr (R.equivalence.eqv_trans (R.equivalence.sub_congr h (R.equivalence.eqv_refl y))
+    (ringEval_sub_self R y))
 
 private theorem ringEval_mul_neg {V : Type*} (R : RingEval V) (x y : V) :
     R.eqv (R.mul x (R.neg y)) (R.neg (R.mul x y)) := by
   have hSum : R.eqv (R.add (R.mul x (R.neg y)) (R.mul x y)) (R.ofGaussian 0) :=
-    R.eqv_trans (R.eqv_symm (R.left_distrib x (R.neg y) y))
-      (R.eqv_trans (R.mul_congr (R.eqv_refl x) (R.neg_add_cancel y)) (ringEval_mul_zero R x))
-  have h1 := R.add_congr hSum (R.eqv_refl (R.neg (R.mul x y)))
-  have h2 := R.eqv_trans (R.add_assoc (R.mul x (R.neg y)) (R.mul x y) (R.neg (R.mul x y)))
-    (R.eqv_trans (R.add_congr (R.eqv_refl _)
-      (R.eqv_trans (R.add_comm _ _) (R.neg_add_cancel _))) (ringEval_add_zero R _))
-  exact R.eqv_trans (R.eqv_symm h2) (R.eqv_trans h1 (R.zero_add _))
+    R.equivalence.eqv_trans (R.equivalence.eqv_symm (R.arithmetic.left_distrib x (R.neg y) y))
+      (R.equivalence.eqv_trans (R.equivalence.mul_congr (R.equivalence.eqv_refl x) (R.arithmetic.neg_add_cancel y))
+        (ringEval_mul_zero R x))
+  have h1 := R.equivalence.add_congr hSum (R.equivalence.eqv_refl (R.neg (R.mul x y)))
+  have h2 := R.equivalence.eqv_trans (R.arithmetic.add_assoc (R.mul x (R.neg y)) (R.mul x y) (R.neg (R.mul x y)))
+    (R.equivalence.eqv_trans (R.equivalence.add_congr (R.equivalence.eqv_refl _)
+      (R.equivalence.eqv_trans (R.arithmetic.add_comm _ _) (R.arithmetic.neg_add_cancel _))) (ringEval_add_zero R _))
+  exact R.equivalence.eqv_trans (R.equivalence.eqv_symm h2) (R.equivalence.eqv_trans h1 (R.arithmetic.zero_add _))
 
 private theorem ringEval_pow_congr {V : Type*} (R : RingEval V) {x y : V} (h : R.eqv x y) :
     (k : Nat) → R.eqv (R.pow x k) (R.pow y k)
-  | 0 => R.eqv_trans (R.pow_zero x) (R.eqv_symm (R.pow_zero y))
-  | k + 1 => R.eqv_trans (R.pow_succ x k)
-      (R.eqv_trans (R.mul_congr (ringEval_pow_congr R h k) h) (R.eqv_symm (R.pow_succ y k)))
+  | 0 => R.equivalence.eqv_trans (R.arithmetic.pow_zero x) (R.equivalence.eqv_symm (R.arithmetic.pow_zero y))
+  | k + 1 => R.equivalence.eqv_trans (R.arithmetic.pow_succ x k)
+      (R.equivalence.eqv_trans (R.equivalence.mul_congr (ringEval_pow_congr R h k) h) (R.equivalence.eqv_symm
+        (R.arithmetic.pow_succ y k)))
 
 private theorem ringEval_pow_mul {V : Type*} (R : RingEval V) (x : V) (m : Nat) :
     (n : Nat) → R.eqv (R.pow (R.pow x m) n) (R.pow x (m * n))
-  | 0 => by rw [Nat.mul_zero]; exact R.eqv_trans (R.pow_zero _) (R.eqv_symm (R.pow_zero _))
+  | 0 => by
+      rw [Nat.mul_zero]
+      exact R.equivalence.eqv_trans (R.arithmetic.pow_zero _) (R.equivalence.eqv_symm (R.arithmetic.pow_zero _))
   | n + 1 => by
       have hAdd : ∀ a b : Nat, R.eqv (R.mul (R.pow x a) (R.pow x b)) (R.pow x (a + b)) := by
         intro a b
         induction b with
         | zero =>
             rw [Nat.add_zero]
-            exact R.eqv_trans (R.mul_congr (R.eqv_refl _) (R.pow_zero x)) (ringEval_mul_one R _)
+            exact R.equivalence.eqv_trans (R.equivalence.mul_congr (R.equivalence.eqv_refl _)
+              (R.arithmetic.pow_zero x)) (ringEval_mul_one R _)
         | succ b ihb =>
             rw [Nat.add_succ]
-            exact R.eqv_trans (R.mul_congr (R.eqv_refl _) (R.pow_succ x b))
-              (R.eqv_trans (R.eqv_symm (R.mul_assoc _ _ _))
-                (R.eqv_trans (R.mul_congr ihb (R.eqv_refl x)) (R.eqv_symm (R.pow_succ x (a + b)))))
+            exact R.equivalence.eqv_trans (R.equivalence.mul_congr (R.equivalence.eqv_refl _)
+              (R.arithmetic.pow_succ x b))
+              (R.equivalence.eqv_trans (R.equivalence.eqv_symm (R.arithmetic.mul_assoc _ _ _))
+                (R.equivalence.eqv_trans (R.equivalence.mul_congr ihb (R.equivalence.eqv_refl x))
+                  (R.equivalence.eqv_symm (R.arithmetic.pow_succ x (a + b)))))
       rw [Nat.mul_succ]
-      exact R.eqv_trans (R.pow_succ _ n)
-        (R.eqv_trans (R.mul_congr (ringEval_pow_mul R x m n) (R.eqv_refl _)) (hAdd (m * n) m))
+      exact R.equivalence.eqv_trans (R.arithmetic.pow_succ _ n)
+        (R.equivalence.eqv_trans (R.equivalence.mul_congr (ringEval_pow_mul R x m n) (R.equivalence.eqv_refl _)) (hAdd
+          (m * n) m))
 
 private theorem ringEval_isZero_of_pow_isZero {V : Type*} (R : RingEval V) {x : V} :
     {d : Nat} → 1 ≤ d → R.isZero (R.pow x d) → R.isZero x
   | 0, hd, _ => False.elim (Nat.not_succ_le_zero 0 hd)
   | 1, _, h =>
-      (R.isZero_iff x).mpr (R.eqv_trans (R.eqv_symm (R.eqv_trans (R.pow_succ x 0)
-        (R.eqv_trans (R.mul_congr (R.pow_zero x) (R.eqv_refl x)) (R.one_mul x))))
-        ((R.isZero_iff _).mp h))
+      (R.equivalence.isZero_iff x).mpr (R.equivalence.eqv_trans (R.equivalence.eqv_symm (R.equivalence.eqv_trans
+        (R.arithmetic.pow_succ x 0)
+        (R.equivalence.eqv_trans (R.equivalence.mul_congr (R.arithmetic.pow_zero x) (R.equivalence.eqv_refl x))
+          (R.arithmetic.one_mul x))))
+        ((R.equivalence.isZero_iff _).mp h))
   | d + 2, _, h =>
-      R.isZero_of_not_not fun hNz => by
+      R.equivalence.isZero_of_not_not fun hNz => by
         have hPow : R.isZero (R.mul (R.pow x (d + 1)) x) :=
-          (R.isZero_iff _).mpr (R.eqv_trans (R.eqv_symm (R.pow_succ x (d + 1))) ((R.isZero_iff _).mp h))
+          (R.equivalence.isZero_iff _).mpr (R.equivalence.eqv_trans (R.equivalence.eqv_symm (R.arithmetic.pow_succ x
+            (d + 1))) ((R.equivalence.isZero_iff _).mp h))
         have hPrev : R.isZero (R.pow x (d + 1)) :=
-          R.zero_of_mul_zero_of_ne_zero hNz
-            ((R.isZero_iff _).mpr (R.eqv_trans (R.mul_comm x _) ((R.isZero_iff _).mp hPow)))
+          R.embedding.zero_of_mul_zero_of_ne_zero hNz
+            ((R.equivalence.isZero_iff _).mpr (R.equivalence.eqv_trans (R.arithmetic.mul_comm x _)
+              ((R.equivalence.isZero_iff _).mp hPow)))
         exact hNz (ringEval_isZero_of_pow_isZero R (Nat.succ_le_succ (Nat.zero_le d)) hPrev)
+
+set_option genInjectivity false in
+/-- Ring-homomorphism and rational-scalar preservation laws modulo `D.eqv` for an embedded rational radical field. -/
+structure EmbeddedRatFieldLaws {V : Type*} (D : RadicalEvalDomain V) {dim : Nat}
+    (field : FinFieldExt Rational dim) (map : AlgElem field.toFinAlgebra → V) : Prop where
+  /-- `map 0 ≈ 0`. -/
+  map_zero : D.eqv (map 0) (D.ofGaussian 0)
+  /-- `map 1 ≈ 1`. -/
+  map_one : D.eqv (map 1) (D.ofGaussian 1)
+  /-- `map (x + y) ≈ map x + map y`. -/
+  map_add : ∀ x y, D.eqv (map (x + y)) (D.add (map x) (map y))
+  /-- `map (-x) ≈ -map x`. -/
+  map_neg : ∀ x, D.eqv (map (-x)) (D.neg (map x))
+  /-- `map (x * y) ≈ map x * map y`. -/
+  map_mul : ∀ x y, D.eqv (map (x * y)) (D.mul (map x) (map y))
+  /-- `map (scalar q) ≈ ofGaussian ⟨q, 0⟩`. -/
+  map_scalar : ∀ q : Rational, D.eqv (map (AlgElem.scalar q)) (D.ofGaussian ⟨q, 0⟩)
 
 set_option genInjectivity false in
 /-- A `FieldRadicalTower Rational` equipped with an embedding `map : F → V` into a `RadicalEvalDomain V`
@@ -272,36 +307,61 @@ structure EmbeddedRatField {V : Type*} (D : RadicalEvalDomain V) where
   tower : FieldRadicalTower charZero_rational height dim field
   /-- Ring homomorphism `field → V` modulo `D.eqv`. -/
   map : AlgElem field.toFinAlgebra → V
-  /-- `map 0 ≈ 0`. -/
-  map_zero : D.eqv (map 0) (D.ofGaussian 0)
-  /-- `map 1 ≈ 1`. -/
-  map_one : D.eqv (map 1) (D.ofGaussian 1)
-  /-- `map (x + y) ≈ map x + map y`. -/
-  map_add : ∀ x y, D.eqv (map (x + y)) (D.add (map x) (map y))
-  /-- `map (-x) ≈ -map x`. -/
-  map_neg : ∀ x, D.eqv (map (-x)) (D.neg (map x))
-  /-- `map (x * y) ≈ map x * map y`. -/
-  map_mul : ∀ x y, D.eqv (map (x * y)) (D.mul (map x) (map y))
-  /-- `map (scalar q) ≈ ofGaussian ⟨q, 0⟩`. -/
-  map_scalar : ∀ q : Rational, D.eqv (map (AlgElem.scalar q)) (D.ofGaussian ⟨q, 0⟩)
+  /-- Ring-homomorphism and scalar-preservation laws modulo `D.eqv`. -/
+  laws : EmbeddedRatFieldLaws D field map
+
+namespace EmbeddedRatField
+
+/-- `map 0 ≈ 0`. -/
+theorem map_zero {V : Type*} {D : RadicalEvalDomain V} (E : EmbeddedRatField D) :
+    D.eqv (E.map 0) (D.ofGaussian 0) :=
+  E.laws.map_zero
+
+/-- `map 1 ≈ 1`. -/
+theorem map_one {V : Type*} {D : RadicalEvalDomain V} (E : EmbeddedRatField D) :
+    D.eqv (E.map 1) (D.ofGaussian 1) :=
+  E.laws.map_one
+
+/-- `map (x + y) ≈ map x + map y`. -/
+theorem map_add {V : Type*} {D : RadicalEvalDomain V} (E : EmbeddedRatField D) :
+    ∀ x y, D.eqv (E.map (x + y)) (D.add (E.map x) (E.map y)) :=
+  E.laws.map_add
+
+/-- `map (-x) ≈ -map x`. -/
+theorem map_neg {V : Type*} {D : RadicalEvalDomain V} (E : EmbeddedRatField D) :
+    ∀ x, D.eqv (E.map (-x)) (D.neg (E.map x)) :=
+  E.laws.map_neg
+
+/-- `map (x * y) ≈ map x * map y`. -/
+theorem map_mul {V : Type*} {D : RadicalEvalDomain V} (E : EmbeddedRatField D) :
+    ∀ x y, D.eqv (E.map (x * y)) (D.mul (E.map x) (E.map y)) :=
+  E.laws.map_mul
+
+/-- `map (scalar q) ≈ ofGaussian ⟨q, 0⟩`. -/
+theorem map_scalar {V : Type*} {D : RadicalEvalDomain V} (E : EmbeddedRatField D) :
+    ∀ q : Rational, D.eqv (E.map (AlgElem.scalar q)) (D.ofGaussian ⟨q, 0⟩) :=
+  E.laws.map_scalar
+
+end EmbeddedRatField
 
 private theorem embedded_map_sub {V : Type*} {D : RadicalEvalDomain V}
     (E : EmbeddedRatField D) (x y : AlgElem E.field.toFinAlgebra) :
     D.eqv (E.map (x - y)) (D.sub (E.map x) (E.map y)) := by
   have h1 : x - y = x + (-y) := sub_eq_add_neg x y
   rw [h1]
-  exact D.eqv_trans (E.map_add x (-y))
-    (D.eqv_trans (D.add_congr (D.eqv_refl _) (E.map_neg y)) (D.eqv_symm (D.sub_eq_add_neg _ _)))
+  exact D.equivalence.eqv_trans (E.map_add x (-y))
+    (D.equivalence.eqv_trans (D.equivalence.add_congr (D.equivalence.eqv_refl _) (E.map_neg y)) (D.equivalence.eqv_symm
+      (D.arithmetic.sub_eq_add_neg _ _)))
 
 private theorem embedded_map_pow {V : Type*} {D : RadicalEvalDomain V}
     (E : EmbeddedRatField D) (x : AlgElem E.field.toFinAlgebra) :
     (k : Nat) → D.eqv (E.map (x ^ k)) (D.pow (E.map x) k)
-  | 0 => by rw [pow_zero]; exact D.eqv_trans E.map_one (D.eqv_symm (D.pow_zero _))
+  | 0 => by rw [pow_zero]; exact D.equivalence.eqv_trans E.map_one (D.equivalence.eqv_symm (D.arithmetic.pow_zero _))
   | k + 1 => by
       rw [pow_succ]
-      exact D.eqv_trans (E.map_mul (x ^ k) x)
-        (D.eqv_trans (D.mul_congr (embedded_map_pow E x k) (D.eqv_refl _))
-          (D.eqv_symm (D.pow_succ _ k)))
+      exact D.equivalence.eqv_trans (E.map_mul (x ^ k) x)
+        (D.equivalence.eqv_trans (D.equivalence.mul_congr (embedded_map_pow E x k) (D.equivalence.eqv_refl _))
+          (D.equivalence.eqv_symm (D.arithmetic.pow_succ _ k)))
 
 private theorem embedded_map_ne_zero {V : Type*} {D : RadicalEvalDomain V}
     (E : EmbeddedRatField D) {x : AlgElem E.field.toFinAlgebra} (hx : x ≠ 0) :
@@ -309,11 +369,11 @@ private theorem embedded_map_ne_zero {V : Type*} {D : RadicalEvalDomain V}
   have h1 : D.eqv (E.map (x * x⁻¹)) (D.ofGaussian 1) := by
     rw [ExplicitField.mul_inv_cancel x hx]; exact E.map_one
   have h2 : D.eqv (E.map (x * x⁻¹)) (D.ofGaussian 0) :=
-    D.eqv_trans (E.map_mul x x⁻¹)
-      (D.eqv_trans (D.mul_congr ((D.isZero_iff _).mp hZ) (D.eqv_refl _))
+    D.equivalence.eqv_trans (E.map_mul x x⁻¹)
+      (D.equivalence.eqv_trans (D.equivalence.mul_congr ((D.equivalence.isZero_iff _).mp hZ) (D.equivalence.eqv_refl _))
         (ringEval_zero_mul D.toRingEval _))
-  exact D.ofGaussian_ne_zero (by decide : (1 : Canonical) ≠ 0)
-    ((D.isZero_iff _).mpr (D.eqv_trans (D.eqv_symm h1) h2))
+  exact D.embedding.ofGaussian_ne_zero (by decide : (1 : Canonical) ≠ 0)
+    ((D.equivalence.isZero_iff _).mpr (D.equivalence.eqv_trans (D.equivalence.eqv_symm h1) h2))
 
 private theorem embedded_eq_zero_of_map_isZero {V : Type*} {D : RadicalEvalDomain V}
     (E : EmbeddedRatField D) {x : AlgElem E.field.toFinAlgebra} (hZ : D.isZero (E.map x)) :
@@ -332,7 +392,8 @@ private theorem evalPolyInV_foldl_congr {V : Type*} {D : RadicalEvalDomain V}
           (cs.foldl (fun acc c => D.add (D.mul acc v) (E.map c)) a2)
   | [], _, _, h => h
   | _ :: rest, _, _, h =>
-      evalPolyInV_foldl_congr E v rest (D.add_congr (D.mul_congr h (D.eqv_refl v)) (D.eqv_refl _))
+      evalPolyInV_foldl_congr E v rest (D.equivalence.add_congr (D.equivalence.mul_congr h (D.equivalence.eqv_refl v))
+        (D.equivalence.eqv_refl _))
 
 private theorem evalPolyInV_foldl_split {V : Type*} {D : RadicalEvalDomain V}
     (E : EmbeddedRatField D) (v : V) :
@@ -342,25 +403,32 @@ private theorem evalPolyInV_foldl_split {V : Type*} {D : RadicalEvalDomain V}
             (cs.foldl (fun acc c => D.add (D.mul acc v) (E.map c)) (D.ofGaussian 0)))
   | [], a => by
       change D.eqv a (D.add (D.mul a (D.pow v 0)) (D.ofGaussian 0))
-      exact D.eqv_symm (D.eqv_trans (ringEval_add_zero D.toRingEval _)
-        (D.eqv_trans (D.mul_congr (D.eqv_refl a) (D.pow_zero v)) (ringEval_mul_one D.toRingEval a)))
+      exact D.equivalence.eqv_symm (D.equivalence.eqv_trans (ringEval_add_zero D.toRingEval _)
+        (D.equivalence.eqv_trans (D.equivalence.mul_congr (D.equivalence.eqv_refl a) (D.arithmetic.pow_zero v))
+          (ringEval_mul_one D.toRingEval a)))
   | c :: rest, a => by
       change D.eqv (rest.foldl _ (D.add (D.mul a v) (E.map c)))
         (D.add (D.mul a (D.pow v (rest.length + 1))) (rest.foldl _ (D.add (D.mul (D.ofGaussian 0) v) (E.map c))))
       have h1 := evalPolyInV_foldl_split E v rest (D.add (D.mul a v) (E.map c))
       have h2 := evalPolyInV_foldl_split E v rest (D.add (D.mul (D.ofGaussian 0) v) (E.map c))
       have hZeroC : D.eqv (D.add (D.mul (D.ofGaussian 0) v) (E.map c)) (E.map c) :=
-        D.eqv_trans (D.add_congr (ringEval_zero_mul D.toRingEval v) (D.eqv_refl _)) (D.zero_add _)
+        D.equivalence.eqv_trans (D.equivalence.add_congr (ringEval_zero_mul D.toRingEval v) (D.equivalence.eqv_refl _))
+          (D.arithmetic.zero_add _)
       have hPow : D.eqv (D.mul (D.mul a v) (D.pow v rest.length)) (D.mul a (D.pow v (rest.length + 1))) :=
-        D.eqv_trans (D.mul_assoc a v (D.pow v rest.length))
-          (D.mul_congr (D.eqv_refl a) (D.eqv_trans (D.mul_comm v _) (D.eqv_symm (D.pow_succ v rest.length))))
-      have hLhs := D.eqv_trans h1
-        (D.eqv_trans (D.add_congr (ringEval_right_distrib D.toRingEval _ _ _) (D.eqv_refl _))
-          (D.eqv_trans (D.add_assoc _ _ _) (D.add_congr hPow (D.eqv_refl _))))
-      have hRhs := D.eqv_trans (D.add_congr (D.eqv_refl (D.mul a (D.pow v (rest.length + 1)))) h2)
-        (D.add_congr (D.eqv_refl (D.mul a (D.pow v (rest.length + 1))))
-          (D.add_congr (D.mul_congr hZeroC (D.eqv_refl (D.pow v rest.length))) (D.eqv_refl _)))
-      exact D.eqv_trans hLhs (D.eqv_symm hRhs)
+        D.equivalence.eqv_trans (D.arithmetic.mul_assoc a v (D.pow v rest.length))
+          (D.equivalence.mul_congr (D.equivalence.eqv_refl a) (D.equivalence.eqv_trans (D.arithmetic.mul_comm v _)
+            (D.equivalence.eqv_symm (D.arithmetic.pow_succ v rest.length))))
+      have hLhs := D.equivalence.eqv_trans h1
+        (D.equivalence.eqv_trans (D.equivalence.add_congr (ringEval_right_distrib D.toRingEval _ _ _)
+          (D.equivalence.eqv_refl _))
+          (D.equivalence.eqv_trans (D.arithmetic.add_assoc _ _ _) (D.equivalence.add_congr hPow
+            (D.equivalence.eqv_refl _))))
+      have hRhs := D.equivalence.eqv_trans (D.equivalence.add_congr (D.equivalence.eqv_refl (D.mul a (D.pow v
+        (rest.length + 1)))) h2)
+        (D.equivalence.add_congr (D.equivalence.eqv_refl (D.mul a (D.pow v (rest.length + 1))))
+          (D.equivalence.add_congr (D.equivalence.mul_congr hZeroC (D.equivalence.eqv_refl (D.pow v rest.length)))
+            (D.equivalence.eqv_refl _)))
+      exact D.equivalence.eqv_trans hLhs (D.equivalence.eqv_symm hRhs)
 
 private theorem evalPolyInV_normalize {V : Type*} {D : RadicalEvalDomain V}
     (E : EmbeddedRatField D) (p : DensePolynomial (AlgElem E.field.toFinAlgebra)) (v : V) :
@@ -371,7 +439,7 @@ private theorem evalPolyInV_normalize {V : Type*} {D : RadicalEvalDomain V}
             (cs.foldl (fun acc c => D.add (D.mul acc v) (E.map c)) (D.ofGaussian 0)) := by
     intro cs
     induction cs with
-    | nil => exact D.eqv_refl _
+    | nil => exact D.equivalence.eqv_refl _
     | cons a as iha =>
         change D.eqv ((match decide (a = 0) with | true => as.dropWhile _ | false => a :: as).foldl _ _)
           (as.foldl _ (D.add (D.mul (D.ofGaussian 0) v) (E.map a)))
@@ -382,18 +450,20 @@ private theorem evalPolyInV_normalize {V : Type*} {D : RadicalEvalDomain V}
             | true => rfl | false => exact False.elim (of_decide_eq_false h rfl)
           rw [hDec]
           have hZ : D.eqv (D.ofGaussian 0) (D.add (D.mul (D.ofGaussian 0) v) (E.map 0)) :=
-            D.eqv_symm (D.eqv_trans (D.add_congr (ringEval_zero_mul D.toRingEval v) E.map_zero) (D.zero_add _))
-          exact D.eqv_trans iha (evalPolyInV_foldl_congr E v as hZ)
+            D.equivalence.eqv_symm (D.equivalence.eqv_trans (D.equivalence.add_congr
+              (ringEval_zero_mul D.toRingEval v) E.map_zero) (D.arithmetic.zero_add _))
+          exact D.equivalence.eqv_trans iha (evalPolyInV_foldl_congr E v as hZ)
         · have hDec : decide (a = 0) = false := by
             cases h : decide (a = 0) with
             | false => rfl | true => exact False.elim (ha (of_decide_eq_true h))
-          rw [hDec]; exact D.eqv_refl _
+          rw [hDec]; exact D.equivalence.eqv_refl _
   exact hDrop p.coeffs
 
 private theorem evalPolyInV_constant {V : Type*} {D : RadicalEvalDomain V}
     (E : EmbeddedRatField D) (c : AlgElem E.field.toFinAlgebra) (v : V) :
     D.eqv (evalPolyInV E (DensePolynomial.constant c) v) (E.map c) :=
-  D.eqv_trans (D.add_congr (ringEval_zero_mul D.toRingEval v) (D.eqv_refl _)) (D.zero_add _)
+  D.equivalence.eqv_trans (D.equivalence.add_congr (ringEval_zero_mul D.toRingEval v) (D.equivalence.eqv_refl _))
+    (D.arithmetic.zero_add _)
 
 private theorem evalPolyInV_scale {V : Type*} {D : RadicalEvalDomain V}
     (E : EmbeddedRatField D) (c : AlgElem E.field.toFinAlgebra)
@@ -404,7 +474,7 @@ private theorem evalPolyInV_scale {V : Type*} {D : RadicalEvalDomain V}
             (D.mul (E.map c) (cs.foldl (fun acc x => D.add (D.mul acc v) (E.map x)) a)) := by
     intro cs
     induction cs with
-    | nil => intro _; exact D.eqv_refl _
+    | nil => intro _; exact D.equivalence.eqv_refl _
     | cons x rest ih =>
         intro a
         rw [List.map_cons]
@@ -412,14 +482,14 @@ private theorem evalPolyInV_scale {V : Type*} {D : RadicalEvalDomain V}
           (D.mul (E.map c) (rest.foldl _ (D.add (D.mul a v) (E.map x))))
         have hStep : D.eqv (D.add (D.mul (D.mul (E.map c) a) v) (E.map (c * x)))
             (D.mul (E.map c) (D.add (D.mul a v) (E.map x))) :=
-          D.eqv_trans (D.add_congr (D.mul_assoc _ _ _) (E.map_mul c x))
-            (D.eqv_symm (D.left_distrib (E.map c) (D.mul a v) (E.map x)))
-        exact D.eqv_trans (evalPolyInV_foldl_congr E v (rest.map (fun y => c * y)) hStep) (ih _)
+          D.equivalence.eqv_trans (D.equivalence.add_congr (D.arithmetic.mul_assoc _ _ _) (E.map_mul c x))
+            (D.equivalence.eqv_symm (D.arithmetic.left_distrib (E.map c) (D.mul a v) (E.map x)))
+        exact D.equivalence.eqv_trans (evalPolyInV_foldl_congr E v (rest.map (fun y => c * y)) hStep) (ih _)
   have h0 := hGo p.coeffs (D.ofGaussian 0)
   have hZ := ringEval_mul_zero D.toRingEval (E.map c)
   have hRaw : D.eqv (evalPolyInV E ⟨p.coeffs.map (fun x => c * x)⟩ v) (D.mul (E.map c) (evalPolyInV E p v)) :=
-    D.eqv_trans (evalPolyInV_foldl_congr E v (p.coeffs.map (fun x => c * x)) (D.eqv_symm hZ)) h0
-  exact D.eqv_trans (evalPolyInV_normalize E ⟨p.coeffs.map (fun x => c * x)⟩ v) hRaw
+    D.equivalence.eqv_trans (evalPolyInV_foldl_congr E v (p.coeffs.map (fun x => c * x)) (D.equivalence.eqv_symm hZ)) h0
+  exact D.equivalence.eqv_trans (evalPolyInV_normalize E ⟨p.coeffs.map (fun x => c * x)⟩ v) hRaw
 
 private theorem evalPolyInV_add {V : Type*} {D : RadicalEvalDomain V}
     (E : EmbeddedRatField D) (p q : DensePolynomial (AlgElem E.field.toFinAlgebra)) (v : V) :
@@ -430,12 +500,13 @@ private theorem evalPolyInV_add {V : Type*} {D : RadicalEvalDomain V}
             (cs.foldl (fun acc x => D.add (D.mul acc v) (E.map x)) (D.ofGaussian 0)) := by
     intro k cs
     induction k with
-    | zero => exact D.eqv_refl _
+    | zero => exact D.equivalence.eqv_refl _
     | succ k ihk =>
         change D.eqv ((List.replicate k 0 ++ cs).foldl _ (D.add (D.mul (D.ofGaussian 0) v) (E.map 0))) _
         have hZ : D.eqv (D.add (D.mul (D.ofGaussian 0) v) (E.map 0)) (D.ofGaussian 0) :=
-          D.eqv_trans (D.add_congr (ringEval_zero_mul D.toRingEval v) E.map_zero) (D.zero_add _)
-        exact D.eqv_trans (evalPolyInV_foldl_congr E v _ hZ) ihk
+          D.equivalence.eqv_trans (D.equivalence.add_congr (ringEval_zero_mul D.toRingEval v) E.map_zero)
+            (D.arithmetic.zero_add _)
+        exact D.equivalence.eqv_trans (evalPolyInV_foldl_congr E v _ hZ) ihk
   have hZip : ∀ (l1 l2 : List (AlgElem E.field.toFinAlgebra)), l1.length = l2.length →
       ∀ (a1 a2 : V),
         D.eqv ((List.zipWith (· + ·) l1 l2).foldl (fun acc x => D.add (D.mul acc v) (E.map x)) (D.add a1 a2))
@@ -445,7 +516,7 @@ private theorem evalPolyInV_add {V : Type*} {D : RadicalEvalDomain V}
     induction l1 with
     | nil =>
         intro l2 hL a1 a2
-        cases l2 with | nil => exact D.eqv_refl _ | cons _ _ => exact False.elim (Nat.noConfusion hL)
+        cases l2 with | nil => exact D.equivalence.eqv_refl _ | cons _ _ => exact False.elim (Nat.noConfusion hL)
     | cons x xs ihx =>
         intro l2 hL a1 a2
         cases l2 with
@@ -455,18 +526,19 @@ private theorem evalPolyInV_add {V : Type*} {D : RadicalEvalDomain V}
             change D.eqv ((List.zipWith (· + ·) xs ys).foldl _ (D.add (D.mul (D.add a1 a2) v) (E.map (x + y)))) _
             have hStep : D.eqv (D.add (D.mul (D.add a1 a2) v) (E.map (x + y)))
                 (D.add (D.add (D.mul a1 v) (E.map x)) (D.add (D.mul a2 v) (E.map y))) := by
-              have h1 := D.add_congr (ringEval_right_distrib D.toRingEval a1 a2 v) (E.map_add x y)
+              have h1 := D.equivalence.add_congr (ringEval_right_distrib D.toRingEval a1 a2 v) (E.map_add x y)
               -- Reassociate `(A + B) + (C + D) = (A + C) + (B + D)`:
               have hSwap : ∀ A B C D0 : V, D.eqv (D.add (D.add A B) (D.add C D0))
                   (D.add (D.add A C) (D.add B D0)) := fun A B C D0 =>
-                D.eqv_trans (D.add_assoc A B (D.add C D0))
-                  (D.eqv_trans (D.add_congr (D.eqv_refl A)
-                    (D.eqv_trans (D.eqv_symm (D.add_assoc B C D0))
-                      (D.eqv_trans (D.add_congr (D.add_comm B C) (D.eqv_refl D0))
-                        (D.add_assoc C B D0))))
-                    (D.eqv_symm (D.add_assoc A C (D.add B D0))))
-              exact D.eqv_trans h1 (hSwap _ _ _ _)
-            exact D.eqv_trans (evalPolyInV_foldl_congr E v _ hStep) (ihx ys hT _ _)
+                D.equivalence.eqv_trans (D.arithmetic.add_assoc A B (D.add C D0))
+                  (D.equivalence.eqv_trans (D.equivalence.add_congr (D.equivalence.eqv_refl A)
+                    (D.equivalence.eqv_trans (D.equivalence.eqv_symm (D.arithmetic.add_assoc B C D0))
+                      (D.equivalence.eqv_trans (D.equivalence.add_congr (D.arithmetic.add_comm B C)
+                        (D.equivalence.eqv_refl D0))
+                        (D.arithmetic.add_assoc C B D0))))
+                    (D.equivalence.eqv_symm (D.arithmetic.add_assoc A C (D.add B D0))))
+              exact D.equivalence.eqv_trans h1 (hSwap _ _ _ _)
+            exact D.equivalence.eqv_trans (evalPolyInV_foldl_congr E v _ hStep) (ihx ys hT _ _)
   -- Reduce `p + q` via `DensePolynomial.add` definition!
   change D.eqv (evalPolyInV E (DensePolynomial.add p q) v) _
   have hNorm := evalPolyInV_normalize E
@@ -480,9 +552,10 @@ private theorem evalPolyInV_add {V : Type*} {D : RadicalEvalDomain V}
     · rw [ite_eq_left h]; omega0
     · rw [ite_eq_right h]; omega0
   have hZ := hZip _ _ hLenEq (D.ofGaussian 0) (D.ofGaussian 0)
-  have h00 := D.zero_add (D.ofGaussian 0)
-  have hStep1 := D.eqv_trans (evalPolyInV_foldl_congr E v _ (D.eqv_symm h00)) hZ
-  exact D.eqv_trans hNorm (D.eqv_trans hStep1 (D.add_congr (hPad _ p.coeffs) (hPad _ q.coeffs)))
+  have h00 := D.arithmetic.zero_add (D.ofGaussian 0)
+  have hStep1 := D.equivalence.eqv_trans (evalPolyInV_foldl_congr E v _ (D.equivalence.eqv_symm h00)) hZ
+  exact D.equivalence.eqv_trans hNorm (D.equivalence.eqv_trans hStep1 (D.equivalence.add_congr (hPad _ p.coeffs)
+    (hPad _ q.coeffs)))
 
 private theorem evalPolyInV_eval_congr {V : Type*} {D : RadicalEvalDomain V}
     (E : EmbeddedRatField D) {p q : DensePolynomial (AlgElem E.field.toFinAlgebra)}
@@ -493,7 +566,7 @@ private theorem evalPolyInV_eval_congr {V : Type*} {D : RadicalEvalDomain V}
   have h1 := evalPolyInV_normalize E p v
   have h2 := evalPolyInV_normalize E q v
   rw [hNorm] at h1
-  exact D.eqv_trans (D.eqv_symm h1) h2
+  exact D.equivalence.eqv_trans (D.equivalence.eqv_symm h1) h2
 
 private theorem evalPolyInV_mul {V : Type*} {D : RadicalEvalDomain V}
     (E : EmbeddedRatField D) (p q : DensePolynomial (AlgElem E.field.toFinAlgebra)) (v : V) :
@@ -519,19 +592,22 @@ private theorem evalPolyInV_mul {V : Type*} {D : RadicalEvalDomain V}
       induction m with
       | zero =>
           intro acc
-          exact D.eqv_symm (D.eqv_trans (D.mul_congr (D.eqv_refl acc) (D.pow_zero v))
+          exact D.equivalence.eqv_symm (D.equivalence.eqv_trans (D.equivalence.mul_congr (D.equivalence.eqv_refl acc)
+            (D.arithmetic.pow_zero v))
             (ringEval_mul_one D.toRingEval acc))
       | succ m ihm =>
           intro acc
           change D.eqv ((List.replicate m 0).foldl _ (D.add (D.mul acc v) (E.map 0))) (D.mul acc (D.pow v (m + 1)))
           have h1 := ihm (D.add (D.mul acc v) (E.map 0))
           have h2 : D.eqv (D.add (D.mul acc v) (E.map 0)) (D.mul acc v) :=
-            D.eqv_trans (D.add_congr (D.eqv_refl _) E.map_zero) (ringEval_add_zero D.toRingEval _)
-          exact D.eqv_trans h1
-            (D.eqv_trans (D.mul_congr h2 (D.eqv_refl _))
-              (D.eqv_trans (D.mul_assoc acc v (D.pow v m))
-                (D.mul_congr (D.eqv_refl acc)
-                  (D.eqv_trans (D.mul_comm v _) (D.eqv_symm (D.pow_succ v m))))))
+            D.equivalence.eqv_trans (D.equivalence.add_congr (D.equivalence.eqv_refl _) E.map_zero)
+              (ringEval_add_zero D.toRingEval _)
+          exact D.equivalence.eqv_trans h1
+            (D.equivalence.eqv_trans (D.equivalence.mul_congr h2 (D.equivalence.eqv_refl _))
+              (D.equivalence.eqv_trans (D.arithmetic.mul_assoc acc v (D.pow v m))
+                (D.equivalence.mul_congr (D.equivalence.eqv_refl acc)
+                  (D.equivalence.eqv_trans (D.arithmetic.mul_comm v _) (D.equivalence.eqv_symm
+                    (D.arithmetic.pow_succ v m))))))
     exact hZeros k _
   have hGo : ∀ cs : List (AlgElem E.field.toFinAlgebra),
       D.eqv (evalPolyInV E (⟨cs⟩ * q) v) (D.mul (evalPolyInV E ⟨cs⟩ v) (evalPolyInV E q v)) := by
@@ -541,8 +617,8 @@ private theorem evalPolyInV_mul {V : Type*} {D : RadicalEvalDomain V}
         have hEv0 : ∀ t, ((⟨[]⟩ : DensePolynomial (AlgElem E.field.toFinAlgebra)) * q).eval t =
             (⟨[]⟩ : DensePolynomial (AlgElem E.field.toFinAlgebra)).eval t := fun t => by
           rw [DensePolynomial.eval_mul]; change (0 : AlgElem E.field.toFinAlgebra) * q.eval t = 0; ring1
-        exact D.eqv_trans (evalPolyInV_eval_congr E hEv0 v)
-          (D.eqv_symm (ringEval_zero_mul D.toRingEval (evalPolyInV E q v)))
+        exact D.equivalence.eqv_trans (evalPolyInV_eval_congr E hEv0 v)
+          (D.equivalence.eqv_symm (ringEval_zero_mul D.toRingEval (evalPolyInV E q v)))
     | cons a rest ih =>
         have hEv : ∀ t, ((⟨a :: rest⟩ : DensePolynomial (AlgElem E.field.toFinAlgebra)) * q).eval t =
             (DensePolynomial.scale a ⟨q.coeffs ++ List.replicate rest.length 0⟩ + ⟨rest⟩ * q).eval t := fun t => by
@@ -582,23 +658,28 @@ private theorem evalPolyInV_mul {V : Type*} {D : RadicalEvalDomain V}
             change (q.coeffs ++ List.replicate rest.length 0).foldl _ 0 = q.eval t * t ^ rest.length
             rw [hApp, hZeros]; rfl
           rw [hLead, hAppEv]; ring1
-        have hStep1 := D.eqv_trans (evalPolyInV_eval_congr E hEv v) (evalPolyInV_add E _ _ v)
+        have hStep1 := D.equivalence.eqv_trans (evalPolyInV_eval_congr E hEv v) (evalPolyInV_add E _ _ v)
         have hLeadV : D.eqv (evalPolyInV E ⟨a :: rest⟩ v)
             (D.add (D.mul (E.map a) (D.pow v rest.length)) (evalPolyInV E ⟨rest⟩ v)) := by
           unfold evalPolyInV
           change D.eqv (rest.foldl _ (D.add (D.mul (D.ofGaussian 0) v) (E.map a))) _
           have h0 : D.eqv (D.add (D.mul (D.ofGaussian 0) v) (E.map a)) (E.map a) :=
-            D.eqv_trans (D.add_congr (ringEval_zero_mul D.toRingEval v) (D.eqv_refl _)) (D.zero_add _)
-          exact D.eqv_trans (evalPolyInV_foldl_congr E v rest h0) (evalPolyInV_foldl_split E v rest (E.map a))
+            D.equivalence.eqv_trans (D.equivalence.add_congr (ringEval_zero_mul D.toRingEval v)
+              (D.equivalence.eqv_refl _)) (D.arithmetic.zero_add _)
+          exact D.equivalence.eqv_trans (evalPolyInV_foldl_congr E v rest h0) (evalPolyInV_foldl_split E v rest
+            (E.map a))
         have hTerm1 : D.eqv (evalPolyInV E (DensePolynomial.scale a ⟨q.coeffs ++ List.replicate rest.length 0⟩) v)
             (D.mul (D.mul (E.map a) (D.pow v rest.length)) (evalPolyInV E q v)) := by
-          have h1 := D.eqv_trans (evalPolyInV_scale E a _ v) (D.mul_congr (D.eqv_refl _) (hShift rest.length q))
-          have h2 := D.eqv_trans h1 (D.mul_congr (D.eqv_refl _) (D.mul_comm (evalPolyInV E q v) (D.pow v rest.length)))
-          exact D.eqv_trans h2 (D.eqv_symm (D.mul_assoc (E.map a) (D.pow v rest.length) (evalPolyInV E q v)))
-        have hCombined := D.eqv_trans hStep1 (D.add_congr hTerm1 ih)
-        exact D.eqv_trans hCombined
-          (D.eqv_trans (D.eqv_symm (ringEval_right_distrib D.toRingEval _ _ _))
-            (D.mul_congr (D.eqv_symm hLeadV) (D.eqv_refl _)))
+          have h1 := D.equivalence.eqv_trans (evalPolyInV_scale E a _ v) (D.equivalence.mul_congr
+            (D.equivalence.eqv_refl _) (hShift rest.length q))
+          have h2 := D.equivalence.eqv_trans h1 (D.equivalence.mul_congr (D.equivalence.eqv_refl _)
+            (D.arithmetic.mul_comm (evalPolyInV E q v) (D.pow v rest.length)))
+          exact D.equivalence.eqv_trans h2 (D.equivalence.eqv_symm (D.arithmetic.mul_assoc (E.map a)
+            (D.pow v rest.length) (evalPolyInV E q v)))
+        have hCombined := D.equivalence.eqv_trans hStep1 (D.equivalence.add_congr hTerm1 ih)
+        exact D.equivalence.eqv_trans hCombined
+          (D.equivalence.eqv_trans (D.equivalence.eqv_symm (ringEval_right_distrib D.toRingEval _ _ _))
+            (D.equivalence.mul_congr (D.equivalence.eqv_symm hLeadV) (D.equivalence.eqv_refl _)))
   cases p with | mk cs => exact hGo cs
 
 private theorem evalPolyInV_monicBinomial {V : Type*} {D : RadicalEvalDomain V}
@@ -614,27 +695,32 @@ private theorem evalPolyInV_monicBinomial {V : Type*} {D : RadicalEvalDomain V}
         intro acc
         change D.eqv (D.add (D.mul acc v) (E.map (-c))) (D.sub (D.mul acc (D.pow v 1)) (E.map c))
         have hPow1 : D.eqv (D.pow v 1) v :=
-          D.eqv_trans (D.pow_succ v 0) (D.eqv_trans (D.mul_congr (D.pow_zero v) (D.eqv_refl v)) (D.one_mul v))
-        exact D.eqv_trans (D.add_congr (D.mul_congr (D.eqv_refl acc) (D.eqv_symm hPow1)) (E.map_neg c))
-          (D.eqv_symm (D.sub_eq_add_neg _ _))
+          D.equivalence.eqv_trans (D.arithmetic.pow_succ v 0) (D.equivalence.eqv_trans (D.equivalence.mul_congr
+            (D.arithmetic.pow_zero v) (D.equivalence.eqv_refl v)) (D.arithmetic.one_mul v))
+        exact D.equivalence.eqv_trans (D.equivalence.add_congr (D.equivalence.mul_congr (D.equivalence.eqv_refl acc)
+          (D.equivalence.eqv_symm hPow1)) (E.map_neg c))
+          (D.equivalence.eqv_symm (D.arithmetic.sub_eq_add_neg _ _))
     | succ k ih =>
         intro acc
         change D.eqv ((List.replicate k 0 ++ [-c]).foldl _ (D.add (D.mul acc v) (E.map 0))) _
         have hZ : D.eqv (D.add (D.mul acc v) (E.map 0)) (D.mul acc v) :=
-          D.eqv_trans (D.add_congr (D.eqv_refl _) E.map_zero) (ringEval_add_zero D.toRingEval _)
+          D.equivalence.eqv_trans (D.equivalence.add_congr (D.equivalence.eqv_refl _) E.map_zero)
+            (ringEval_add_zero D.toRingEval _)
         have hPow : D.eqv (D.mul (D.mul acc v) (D.pow v (k + 1))) (D.mul acc (D.pow v (k + 2))) :=
-          D.eqv_trans (D.mul_assoc acc v _)
-            (D.mul_congr (D.eqv_refl acc) (D.eqv_trans (D.mul_comm v _) (D.eqv_symm (D.pow_succ v (k + 1)))))
-        exact D.eqv_trans (evalPolyInV_foldl_congr E v _ hZ)
-          (D.eqv_trans (ih (D.mul acc v)) (D.sub_congr hPow (D.eqv_refl _)))
+          D.equivalence.eqv_trans (D.arithmetic.mul_assoc acc v _)
+            (D.equivalence.mul_congr (D.equivalence.eqv_refl acc) (D.equivalence.eqv_trans (D.arithmetic.mul_comm v _)
+              (D.equivalence.eqv_symm (D.arithmetic.pow_succ v (k + 1)))))
+        exact D.equivalence.eqv_trans (evalPolyInV_foldl_congr E v _ hZ)
+          (D.equivalence.eqv_trans (ih (D.mul acc v)) (D.equivalence.sub_congr hPow (D.equivalence.eqv_refl _)))
   unfold evalPolyInV monicBinomial
   change D.eqv ((List.replicate (n - 1) 0 ++ [-c]).foldl _ (D.add (D.mul (D.ofGaussian 0) v) (E.map 1))) _
   have hHead : D.eqv (D.add (D.mul (D.ofGaussian 0) v) (E.map 1)) (D.ofGaussian 1) :=
-    D.eqv_trans (D.add_congr (ringEval_zero_mul D.toRingEval v) E.map_one) (D.zero_add _)
+    D.equivalence.eqv_trans (D.equivalence.add_congr (ringEval_zero_mul D.toRingEval v) E.map_one)
+      (D.arithmetic.zero_add _)
   have hSub : n - 1 + 1 = n := by omega0
-  have hStep := D.eqv_trans (evalPolyInV_foldl_congr E v _ hHead) (hRep (n - 1) (D.ofGaussian 1))
+  have hStep := D.equivalence.eqv_trans (evalPolyInV_foldl_congr E v _ hHead) (hRep (n - 1) (D.ofGaussian 1))
   rw [hSub] at hStep
-  exact D.eqv_trans hStep (D.sub_congr (D.one_mul _) (D.eqv_refl _))
+  exact D.equivalence.eqv_trans hStep (D.equivalence.sub_congr (D.arithmetic.one_mul _) (D.equivalence.eqv_refl _))
 
 set_option genInjectivity false in
 /-- One monogenic radical extension of an `EmbeddedRatField D` along a root `v ∈ V`. -/
@@ -680,14 +766,16 @@ private def extendEmbeddedRatField {V : Type*} {D : RadicalEvalDomain V}
     have h2 : D.eqv (evalPolyInV E ((DensePolynomial.divMod q m).remainder +
           m * (DensePolynomial.divMod q m).quotient) v)
         (evalPolyInV E (DensePolynomial.divMod q m).remainder v) :=
-      D.eqv_trans (evalPolyInV_add E (DensePolynomial.divMod q m).remainder
+      D.equivalence.eqv_trans (evalPolyInV_add E (DensePolynomial.divMod q m).remainder
           (m * (DensePolynomial.divMod q m).quotient) v)
-        (D.eqv_trans (D.add_congr (D.eqv_refl _)
-          (D.eqv_trans (evalPolyInV_mul E m (DensePolynomial.divMod q m).quotient v)
-            (D.eqv_trans (D.mul_congr ((D.isZero_iff _).mp hvRoot) (D.eqv_refl _))
+        (D.equivalence.eqv_trans (D.equivalence.add_congr (D.equivalence.eqv_refl _)
+          (D.equivalence.eqv_trans (evalPolyInV_mul E m (DensePolynomial.divMod q m).quotient v)
+            (D.equivalence.eqv_trans (D.equivalence.mul_congr ((D.equivalence.isZero_iff _).mp hvRoot)
+              (D.equivalence.eqv_refl _))
               (ringEval_zero_mul D.toRingEval _))))
           (ringEval_add_zero D.toRingEval _))
-    exact D.eqv_trans h1 (D.eqv_trans (D.eqv_symm h2) (evalPolyInV_eval_congr E hDivEq v))
+    exact D.equivalence.eqv_trans h1 (D.equivalence.eqv_trans (D.equivalence.eqv_symm h2)
+      (evalPolyInV_eval_congr E hDivEq v))
   have hFromAdd : ∀ x y : AlgElem L.toFinAlgebra, fromTowerElem (x + y) = fromTowerElem x + fromTowerElem y := by
     intro x y
     rw [← toTowerElem_fromTowerElem x, ← toTowerElem_fromTowerElem y, ← toTowerElem_add,
@@ -715,7 +803,8 @@ private def extendEmbeddedRatField {V : Type*} {D : RadicalEvalDomain V}
       have hEach : ∀ i : Fin m.natDegree, (0 : AlgElem M.toFinAlgebra).val i * t ^ i.val = 0 := fun i => by
         rw [AlgElem.zero_val, vecZero_apply, zero_mul]
       rw [sumFin_congr hEach, hSum0]
-    exact D.eqv_trans (evalPolyInV_eval_congr E h0 v) (D.eqv_trans (evalPolyInV_constant E 0 v) E.map_zero)
+    exact D.equivalence.eqv_trans (evalPolyInV_eval_congr E h0 v) (D.equivalence.eqv_trans
+      (evalPolyInV_constant E 0 v) E.map_zero)
   have hMap1 : D.eqv (map' 1) (D.ofGaussian 1) := by
     have h1 : ∀ t, (polyOfVec (fromTowerElem (1 : AlgElem L.toFinAlgebra)).val).eval t =
         (DensePolynomial.constant (1 : AlgElem E.field.toFinAlgebra)).eval t := fun t => by
@@ -732,7 +821,8 @@ private def extendEmbeddedRatField {V : Type*} {D : RadicalEvalDomain V}
           rw [pow_zero, mul_one]
         · rw [ite_eq_right hi, zero_mul]
       rw [sumFin_congr hEach, sumFin_ite_eq ⟨0, hmDeg⟩]
-    exact D.eqv_trans (evalPolyInV_eval_congr E h1 v) (D.eqv_trans (evalPolyInV_constant E 1 v) E.map_one)
+    exact D.equivalence.eqv_trans (evalPolyInV_eval_congr E h1 v) (D.equivalence.eqv_trans
+      (evalPolyInV_constant E 1 v) E.map_one)
   have hMapAdd : ∀ x y : AlgElem L.toFinAlgebra, D.eqv (map' (x + y)) (D.add (map' x) (map' y)) := fun x y => by
     have hAdd : ∀ t, (polyOfVec (fromTowerElem (x + y)).val).eval t =
         (polyOfVec (fromTowerElem x).val + polyOfVec (fromTowerElem y).val).eval t := fun t => by
@@ -740,7 +830,7 @@ private def extendEmbeddedRatField {V : Type*} {D : RadicalEvalDomain V}
       unfold polyOfVec
       rw [eval_polyOfAscCoeffs, eval_polyOfAscCoeffs, eval_polyOfAscCoeffs, ← sumFin_add]
       apply sumFin_congr; intro i; rw [AlgElem.add_val, vecAdd_apply]; ring1
-    exact D.eqv_trans (evalPolyInV_eval_congr E hAdd v) (evalPolyInV_add E _ _ v)
+    exact D.equivalence.eqv_trans (evalPolyInV_eval_congr E hAdd v) (evalPolyInV_add E _ _ v)
   have hMapNeg : ∀ x : AlgElem L.toFinAlgebra, D.eqv (map' (-x)) (D.neg (map' x)) := fun x => by
     have hNeg : ∀ t, (polyOfVec (fromTowerElem (-x)).val).eval t =
         (DensePolynomial.scale (-1) (polyOfVec (fromTowerElem x).val)).eval t := fun t => by
@@ -753,17 +843,18 @@ private def extendEmbeddedRatField {V : Type*} {D : RadicalEvalDomain V}
         | succ n ihn => intro f; rw [sumFin_succ, sumFin_succ, mul_add, ihn]
       rw [hSumMul]; apply sumFin_congr; intro i
       rw [AlgElem.neg_val, vecNeg_apply]; ring1
-    have hSc := D.eqv_trans (evalPolyInV_eval_congr E hNeg v) (evalPolyInV_scale E (-1) _ v)
-    have hN1 : D.eqv (E.map (-1)) (D.neg (D.ofGaussian 1)) := D.eqv_trans (E.map_neg 1) (D.neg_congr E.map_one)
-    exact D.eqv_trans hSc
-      (D.eqv_trans (D.mul_congr hN1 (D.eqv_refl _))
-        (D.eqv_trans (D.mul_comm _ _)
-          (D.eqv_trans (ringEval_mul_neg D.toRingEval _ _)
-            (D.neg_congr (ringEval_mul_one D.toRingEval _)))))
+    have hSc := D.equivalence.eqv_trans (evalPolyInV_eval_congr E hNeg v) (evalPolyInV_scale E (-1) _ v)
+    have hN1 : D.eqv (E.map (-1)) (D.neg (D.ofGaussian 1)) := D.equivalence.eqv_trans (E.map_neg 1)
+      (D.equivalence.neg_congr E.map_one)
+    exact D.equivalence.eqv_trans hSc
+      (D.equivalence.eqv_trans (D.equivalence.mul_congr hN1 (D.equivalence.eqv_refl _))
+        (D.equivalence.eqv_trans (D.arithmetic.mul_comm _ _)
+          (D.equivalence.eqv_trans (ringEval_mul_neg D.toRingEval _ _)
+            (D.equivalence.neg_congr (ringEval_mul_one D.toRingEval _)))))
   have hMapMul : ∀ x y : AlgElem L.toFinAlgebra, D.eqv (map' (x * y)) (D.mul (map' x) (map' y)) := fun x y => by
     dsimp only [map']
     rw [hFromMul x y, AlgElem.mul_val, monogenicFieldExt_mul]
-    exact D.eqv_trans (hRem _) (evalPolyInV_mul E _ _ v)
+    exact D.equivalence.eqv_trans (hRem _) (evalPolyInV_mul E _ _ v)
   have hMapIncl : ∀ c : AlgElem E.field.toFinAlgebra,
       D.eqv (map' ((towerIncl E.field M).toFun c)) (E.map c) := fun c => by
     dsimp only [map']
@@ -780,12 +871,12 @@ private def extendEmbeddedRatField {V : Type*} {D : RadicalEvalDomain V}
         · subst hi; rw [ite_eq_left rfl, mul_one]; change c * t ^ 0 = c; rw [pow_zero, mul_one]
         · rw [ite_eq_right hi, mul_zero, zero_mul, ite_eq_right hi]
       rw [sumFin_congr hEach, sumFin_ite_eq ⟨0, hmDeg⟩]
-    exact D.eqv_trans (evalPolyInV_eval_congr E hC v) (evalPolyInV_constant E c v)
+    exact D.equivalence.eqv_trans (evalPolyInV_eval_congr E hC v) (evalPolyInV_constant E c v)
   have hMapScalar : ∀ q : Rational, D.eqv (map' (AlgElem.scalar q)) (D.ofGaussian ⟨q, 0⟩) := fun q => by
     have hEq : (AlgElem.scalar (A := L.toFinAlgebra) q) = (towerIncl E.field M).toFun (AlgElem.scalar q) :=
       ((towerIncl E.field M).map_scalar q).symm
     rw [hEq]
-    exact D.eqv_trans (hMapIncl (AlgElem.scalar q)) (E.map_scalar q)
+    exact D.equivalence.eqv_trans (hMapIncl (AlgElem.scalar q)) (E.map_scalar q)
   have hMapGen : D.eqv (map' (toTowerElem (monogenicGen hF m hmNz hmDeg hmIrred))) v := by
     let α := monogenicGen hF m hmNz hmDeg hmIrred
     dsimp only [map']; rw [fromTowerElem_toTowerElem]
@@ -839,30 +930,35 @@ private def extendEmbeddedRatField {V : Type*} {D : RadicalEvalDomain V}
     have hEvalX : D.eqv (evalPolyInV E pX v) v := by
       have h1 := evalPolyInV_monicBinomial E (Nat.le_refl 1) (0 : AlgElem E.field.toFinAlgebra) v
       have hPow1 : D.eqv (D.pow v 1) v :=
-        D.eqv_trans (D.pow_succ v 0) (D.eqv_trans (D.mul_congr (D.pow_zero v) (D.eqv_refl v)) (D.one_mul v))
+        D.equivalence.eqv_trans (D.arithmetic.pow_succ v 0) (D.equivalence.eqv_trans (D.equivalence.mul_congr
+          (D.arithmetic.pow_zero v) (D.equivalence.eqv_refl v)) (D.arithmetic.one_mul v))
       have hSub0 : D.eqv (D.sub v (D.ofGaussian 0)) v :=
-        D.eqv_trans (D.sub_eq_add_neg v (D.ofGaussian 0))
-          (D.eqv_trans (D.add_congr (D.eqv_refl v) (D.eqv_symm (D.ofGaussian_neg 0)))
+        D.equivalence.eqv_trans (D.arithmetic.sub_eq_add_neg v (D.ofGaussian 0))
+          (D.equivalence.eqv_trans (D.equivalence.add_congr (D.equivalence.eqv_refl v) (D.equivalence.eqv_symm
+            (D.embedding.ofGaussian_neg 0)))
             (ringEval_add_zero D.toRingEval v))
-      exact D.eqv_trans h1 (D.eqv_trans (D.sub_congr hPow1 E.map_zero) hSub0)
-    have hStep := D.eqv_trans (evalPolyInV_eval_congr E hPPolyEq v) (evalPolyInV_add E pX (m * q) v)
+      exact D.equivalence.eqv_trans h1 (D.equivalence.eqv_trans (D.equivalence.sub_congr hPow1 E.map_zero) hSub0)
+    have hStep := D.equivalence.eqv_trans (evalPolyInV_eval_congr E hPPolyEq v) (evalPolyInV_add E pX (m * q) v)
     have hMq0 : D.eqv (evalPolyInV E (m * q) v) (D.ofGaussian 0) :=
-      D.eqv_trans (evalPolyInV_mul E m q v)
-        (D.eqv_trans (D.mul_congr ((D.isZero_iff _).mp hvRoot) (D.eqv_refl _))
+      D.equivalence.eqv_trans (evalPolyInV_mul E m q v)
+        (D.equivalence.eqv_trans (D.equivalence.mul_congr ((D.equivalence.isZero_iff _).mp hvRoot)
+          (D.equivalence.eqv_refl _))
           (ringEval_zero_mul D.toRingEval _))
-    exact D.eqv_trans hStep (D.eqv_trans (D.add_congr hEvalX hMq0) (ringEval_add_zero D.toRingEval v))
+    exact D.equivalence.eqv_trans hStep (D.equivalence.eqv_trans (D.equivalence.add_congr hEvalX hMq0)
+      (ringEval_add_zero D.toRingEval v))
   { ext :=
       { height := E.height + 1
         dim := m.natDegree * E.dim
         field := L
         tower := T'
         map := map'
-        map_zero := hMap0
-        map_one := hMap1
-        map_add := hMapAdd
-        map_neg := hMapNeg
-        map_mul := hMapMul
-        map_scalar := hMapScalar }
+        laws :=
+          { map_zero := hMap0
+            map_one := hMap1
+            map_add := hMapAdd
+            map_neg := hMapNeg
+            map_mul := hMapMul
+            map_scalar := hMapScalar } }
     incl := towerIncl E.field M
     gen := toTowerElem (monogenicGen hF m hmNz hmDeg hmIrred)
     map_incl := hMapIncl
@@ -887,42 +983,43 @@ private def baseEmbeddedGaussianField {V : Type*} (D : RadicalEvalDomain V) :
       field := B
       tower := .nil
       map := fun x => D.ofGaussian ⟨x.val 0, 0⟩
-      map_zero := by
-        change D.eqv (D.ofGaussian ⟨(vecZero 1) 0, 0⟩) (D.ofGaussian 0)
-        rw [vecZero_apply]; exact D.eqv_refl _
-      map_one := by
-        change D.eqv (D.ofGaussian ⟨B.one 0, 0⟩) (D.ofGaussian 1)
-        have h1 : B.one 0 = 1 := by
-          change (vectorOfFn fun _ : Fin 1 => (1 : Rational)) 0 = 1
-          exact vectorOfFn_apply _ 0
-        rw [h1]; exact D.eqv_refl _
-      map_add := fun x y => by
-        have hEq : (⟨(x + y).val 0, 0⟩ : Canonical) = ⟨x.val 0, 0⟩ + ⟨y.val 0, 0⟩ := by
-          apply Canonical.ext
-          · change (vecAdd x.val y.val) 0 = x.val 0 + y.val 0; exact vecAdd_apply _ _ 0
-          · change (0 : Rational) = 0 + 0; ring1
-        rw [hEq]; exact D.ofGaussian_add _ _
-      map_neg := fun x => by
-        have hEq : (⟨(-x).val 0, 0⟩ : Canonical) = -⟨x.val 0, 0⟩ := by
-          apply Canonical.ext
-          · change (vecNeg x.val) 0 = -(x.val 0); exact vecNeg_apply _ 0
-          · change (0 : Rational) = -0; ring1
-        rw [hEq]; exact D.ofGaussian_neg _
-      map_mul := fun x y => by
-        have hEq : (⟨(x * y).val 0, 0⟩ : Canonical) = ⟨x.val 0, 0⟩ * ⟨y.val 0, 0⟩ := by
-          apply Canonical.ext
-          · change (vectorOfFn fun _ : Fin 1 => x.val 0 * y.val 0) 0 =
-              x.val 0 * y.val 0 - 0 * 0
-            rw [vectorOfFn_apply]; ring1
-          · change (0 : Rational) = x.val 0 * 0 + 0 * y.val 0; ring1
-        rw [hEq]; exact D.ofGaussian_mul _ _
-      map_scalar := fun q => by
-        have hEq : (AlgElem.scalar (A := B.toFinAlgebra) q).val 0 = q := by
-          change (vecSmul q B.one) 0 = q
-          rw [vecSmul_apply]
-          change q * (vectorOfFn fun _ : Fin 1 => (1 : Rational)) 0 = q
-          rw [vectorOfFn_apply, mul_one]
-        rw [hEq]; exact D.eqv_refl _ }
+      laws :=
+        { map_zero := by
+            change D.eqv (D.ofGaussian ⟨(vecZero 1) 0, 0⟩) (D.ofGaussian 0)
+            rw [vecZero_apply]; exact D.equivalence.eqv_refl _
+          map_one := by
+            change D.eqv (D.ofGaussian ⟨B.one 0, 0⟩) (D.ofGaussian 1)
+            have h1 : B.one 0 = 1 := by
+              change (vectorOfFn fun _ : Fin 1 => (1 : Rational)) 0 = 1
+              exact vectorOfFn_apply _ 0
+            rw [h1]; exact D.equivalence.eqv_refl _
+          map_add := fun x y => by
+            have hEq : (⟨(x + y).val 0, 0⟩ : Canonical) = ⟨x.val 0, 0⟩ + ⟨y.val 0, 0⟩ := by
+              apply Canonical.ext
+              · change (vecAdd x.val y.val) 0 = x.val 0 + y.val 0; exact vecAdd_apply _ _ 0
+              · change (0 : Rational) = 0 + 0; ring1
+            rw [hEq]; exact D.embedding.ofGaussian_add _ _
+          map_neg := fun x => by
+            have hEq : (⟨(-x).val 0, 0⟩ : Canonical) = -⟨x.val 0, 0⟩ := by
+              apply Canonical.ext
+              · change (vecNeg x.val) 0 = -(x.val 0); exact vecNeg_apply _ 0
+              · change (0 : Rational) = -0; ring1
+            rw [hEq]; exact D.embedding.ofGaussian_neg _
+          map_mul := fun x y => by
+            have hEq : (⟨(x * y).val 0, 0⟩ : Canonical) = ⟨x.val 0, 0⟩ * ⟨y.val 0, 0⟩ := by
+              apply Canonical.ext
+              · change (vectorOfFn fun _ : Fin 1 => x.val 0 * y.val 0) 0 =
+                  x.val 0 * y.val 0 - 0 * 0
+                rw [vectorOfFn_apply]; ring1
+              · change (0 : Rational) = x.val 0 * 0 + 0 * y.val 0; ring1
+            rw [hEq]; exact D.embedding.ofGaussian_mul _ _
+          map_scalar := fun q => by
+            have hEq : (AlgElem.scalar (A := B.toFinAlgebra) q).val 0 = q := by
+              change (vecSmul q B.one) 0 = q
+              rw [vecSmul_apply]
+              change q * (vectorOfFn fun _ : Fin 1 => (1 : Rational)) 0 = q
+              rw [vectorOfFn_apply, mul_one]
+            rw [hEq]; exact D.equivalence.eqv_refl _ } }
   have hNeg1Nz : (-1 : AlgElem B.toFinAlgebra) ≠ 0 := fun h0 =>
     one_ne_zero_of_charZero hBChar (by calc (1 : AlgElem B.toFinAlgebra) = -(-1) := by ring1
       _ = -0 := by rw [h0]
@@ -1010,16 +1107,18 @@ private def baseEmbeddedGaussianField {V : Type*} (D : RadicalEvalDomain V) :
   have hIRoot : D.isZero (evalPolyInV baseEmb mI (D.ofGaussian ⟨0, 1⟩)) := by
     have h1 := evalPolyInV_monicBinomial baseEmb (by decide : 1 ≤ 2) (-1 : AlgElem B.toFinAlgebra) (D.ofGaussian ⟨0, 1⟩)
     have hSq : D.eqv (D.pow (D.ofGaussian ⟨0, 1⟩) 2) (D.ofGaussian (-1)) := by
-      have hP1 := D.pow_succ (D.ofGaussian ⟨0, 1⟩) 1
-      have hP0 := D.pow_succ (D.ofGaussian ⟨0, 1⟩) 0
-      have hOne := D.eqv_trans hP0 (D.eqv_trans (D.mul_congr (D.pow_zero _) (D.eqv_refl _)) (D.one_mul _))
-      have hM := D.eqv_trans hP1 (D.mul_congr hOne (D.eqv_refl _))
+      have hP1 := D.arithmetic.pow_succ (D.ofGaussian ⟨0, 1⟩) 1
+      have hP0 := D.arithmetic.pow_succ (D.ofGaussian ⟨0, 1⟩) 0
+      have hOne := D.equivalence.eqv_trans hP0 (D.equivalence.eqv_trans (D.equivalence.mul_congr
+        (D.arithmetic.pow_zero _) (D.equivalence.eqv_refl _)) (D.arithmetic.one_mul _))
+      have hM := D.equivalence.eqv_trans hP1 (D.equivalence.mul_congr hOne (D.equivalence.eqv_refl _))
       have hI2 : (⟨0, 1⟩ : Canonical) * ⟨0, 1⟩ = -1 := by decide +kernel
-      exact D.eqv_trans hM (D.eqv_symm (hI2 ▸ D.ofGaussian_mul ⟨0, 1⟩ ⟨0, 1⟩))
+      exact D.equivalence.eqv_trans hM (D.equivalence.eqv_symm (hI2 ▸ D.embedding.ofGaussian_mul ⟨0, 1⟩ ⟨0, 1⟩))
     have hMapNeg1 : D.eqv (baseEmb.map (-1)) (D.ofGaussian (-1)) :=
-      D.eqv_trans (baseEmb.map_neg 1) (D.eqv_trans (D.neg_congr baseEmb.map_one) (D.eqv_symm (D.ofGaussian_neg 1)))
-    exact (D.isZero_iff _).mpr (D.eqv_trans h1
-      (D.eqv_trans (D.sub_congr hSq hMapNeg1) (ringEval_sub_self D.toRingEval _)))
+      D.equivalence.eqv_trans (baseEmb.map_neg 1) (D.equivalence.eqv_trans (D.equivalence.neg_congr baseEmb.map_one)
+        (D.equivalence.eqv_symm (D.embedding.ofGaussian_neg 1)))
+    exact (D.equivalence.isZero_iff _).mpr (D.equivalence.eqv_trans h1
+      (D.equivalence.eqv_trans (D.equivalence.sub_congr hSq hMapNeg1) (ringEval_sub_self D.toRingEval _)))
   let ext := extendEmbeddedRatField baseEmb 2 hPrime2 (-1) hNeg1Nz mI hmIP.1 (by rw [hmIP.2.1]; decide) hmIIrr
     ⟨DensePolynomial.constant 1, fun x => by rw [DensePolynomial.eval_constant, mul_one]⟩
     (D.ofGaussian ⟨0, 1⟩) hIRoot
@@ -1045,58 +1144,68 @@ private theorem evalRatExprInField {V : Type*} {D : RadicalEvalDomain V}
             · change im = 0 + (im * 1 + 0 * 0); ring1
       have hMapG : D.eqv (E.base.map g) (D.ofGaussian c) := by
         dsimp only [g]
-        have h1 := D.eqv_trans (E.base.map_add _ _)
-          (D.add_congr (E.base.map_scalar c.re)
-            (D.eqv_trans (E.base.map_mul _ _) (D.mul_congr (E.base.map_scalar c.im) E.map_iElem)))
-        have h2 := D.eqv_trans h1
-          (D.eqv_trans (D.add_congr (D.eqv_refl _) (D.eqv_symm (D.ofGaussian_mul _ _)))
-            (D.eqv_symm (D.ofGaussian_add _ _)))
-        exact D.eqv_trans h2 (by rw [← hSplit]; exact D.eqv_refl _)
-      exact ⟨g, D.eqv_trans hMapG (D.eqv_symm h)⟩
-  | var i val h => exact ⟨envF i, D.eqv_trans (hEnv i) (D.eqv_symm h)⟩
+        have h1 := D.equivalence.eqv_trans (E.base.map_add _ _)
+          (D.equivalence.add_congr (E.base.map_scalar c.re)
+            (D.equivalence.eqv_trans (E.base.map_mul _ _) (D.equivalence.mul_congr
+              (E.base.map_scalar c.im) E.map_iElem)))
+        have h2 := D.equivalence.eqv_trans h1
+          (D.equivalence.eqv_trans (D.equivalence.add_congr (D.equivalence.eqv_refl _) (D.equivalence.eqv_symm
+            (D.embedding.ofGaussian_mul _ _)))
+            (D.equivalence.eqv_symm (D.embedding.ofGaussian_add _ _)))
+        exact D.equivalence.eqv_trans h2 (by rw [← hSplit]; exact D.equivalence.eqv_refl _)
+      exact ⟨g, D.equivalence.eqv_trans hMapG (D.equivalence.eqv_symm h)⟩
+  | var i val h => exact ⟨envF i, D.equivalence.eqv_trans (hEnv i) (D.equivalence.eqv_symm h)⟩
   | add _ _ h ihl ihr =>
       obtain ⟨xl, hxl⟩ := ihl
       obtain ⟨xr, hxr⟩ := ihr
-      exact ⟨xl + xr, D.eqv_trans (E.base.map_add xl xr)
-        (D.eqv_trans (D.add_congr hxl hxr) (D.eqv_symm h))⟩
+      exact ⟨xl + xr, D.equivalence.eqv_trans (E.base.map_add xl xr)
+        (D.equivalence.eqv_trans (D.equivalence.add_congr hxl hxr) (D.equivalence.eqv_symm h))⟩
   | neg _ h ih =>
       obtain ⟨xe, hxe⟩ := ih
-      exact ⟨-xe, D.eqv_trans (E.base.map_neg xe) (D.eqv_trans (D.neg_congr hxe) (D.eqv_symm h))⟩
+      exact ⟨-xe, D.equivalence.eqv_trans (E.base.map_neg xe) (D.equivalence.eqv_trans (D.equivalence.neg_congr hxe)
+        (D.equivalence.eqv_symm h))⟩
   | sub _ _ h ihl ihr =>
       obtain ⟨xl, hxl⟩ := ihl
       obtain ⟨xr, hxr⟩ := ihr
-      exact ⟨xl - xr, D.eqv_trans (embedded_map_sub E.base xl xr)
-        (D.eqv_trans (D.sub_congr hxl hxr) (D.eqv_symm h))⟩
+      exact ⟨xl - xr, D.equivalence.eqv_trans (embedded_map_sub E.base xl xr)
+        (D.equivalence.eqv_trans (D.equivalence.sub_congr hxl hxr) (D.equivalence.eqv_symm h))⟩
   | mul _ _ h ihl ihr =>
       obtain ⟨xl, hxl⟩ := ihl
       obtain ⟨xr, hxr⟩ := ihr
-      exact ⟨xl * xr, D.eqv_trans (E.base.map_mul xl xr)
-        (D.eqv_trans (D.mul_congr hxl hxr) (D.eqv_symm h))⟩
+      exact ⟨xl * xr, D.equivalence.eqv_trans (E.base.map_mul xl xr)
+        (D.equivalence.eqv_trans (D.equivalence.mul_congr hxl hxr) (D.equivalence.eqv_symm h))⟩
   | @div _ _ vn vd v _ _ hdenNz h ihn ihd =>
       obtain ⟨xn, hxn⟩ := ihn
       obtain ⟨xd, hxd⟩ := ihd
       have hxdNz : xd ≠ 0 := fun h0 =>
-        hdenNz ((D.isZero_iff vd).mpr (D.eqv_trans (D.eqv_symm hxd) (h0 ▸ E.base.map_zero)))
+        hdenNz ((D.equivalence.isZero_iff vd).mpr (D.equivalence.eqv_trans (D.equivalence.eqv_symm hxd)
+          (h0 ▸ E.base.map_zero)))
       refine ⟨xn * xd⁻¹, ?_⟩
-      -- Prove `D.eqv (E.base.map (xn * xd⁻¹)) v` via `D.zero_of_mul_zero_of_ne_zero` on `vd`!
+      -- Prove `D.eqv (E.base.map (xn * xd⁻¹)) v` via `D.embedding.zero_of_mul_zero_of_ne_zero` on `vd`!
       have hMulEq : D.eqv (D.mul (E.base.map (xn * xd⁻¹)) vd) (D.mul v vd) := by
-        have h1 := D.eqv_trans (D.mul_congr (D.eqv_refl (E.base.map (xn * xd⁻¹))) (D.eqv_symm hxd))
-          (D.eqv_symm (E.base.map_mul (xn * xd⁻¹) xd))
+        have h1 := D.equivalence.eqv_trans (D.equivalence.mul_congr (D.equivalence.eqv_refl (E.base.map (xn * xd⁻¹)))
+          (D.equivalence.eqv_symm hxd))
+          (D.equivalence.eqv_symm (E.base.map_mul (xn * xd⁻¹) xd))
         have hCancel : xn * xd⁻¹ * xd = xn := by
           rw [mul_assoc, mul_comm xd⁻¹ xd, ExplicitField.mul_inv_cancel xd hxdNz, mul_one]
         rw [hCancel] at h1
-        exact D.eqv_trans h1 (D.eqv_trans hxn (D.eqv_symm h))
+        exact D.equivalence.eqv_trans h1 (D.equivalence.eqv_trans hxn (D.equivalence.eqv_symm h))
       have hDiffMul : D.isZero (D.mul vd (D.sub (E.base.map (xn * xd⁻¹)) v)) := by
         have hSub : D.eqv (D.mul vd (D.sub (E.base.map (xn * xd⁻¹)) v))
             (D.sub (D.mul (E.base.map (xn * xd⁻¹)) vd) (D.mul v vd)) := by
-          have h1 := D.eqv_trans (D.mul_congr (D.eqv_refl vd) (D.sub_eq_add_neg (E.base.map (xn * xd⁻¹)) v))
-            (D.left_distrib vd (E.base.map (xn * xd⁻¹)) (D.neg v))
-          have h2 := D.eqv_trans h1 (D.add_congr (D.mul_comm vd (E.base.map (xn * xd⁻¹)))
-            (D.eqv_trans (ringEval_mul_neg D.toRingEval vd v) (D.neg_congr (D.mul_comm vd v))))
-          exact D.eqv_trans h2 (D.eqv_symm (D.sub_eq_add_neg (D.mul (E.base.map (xn * xd⁻¹)) vd) (D.mul v vd)))
-        exact (D.isZero_iff _).mpr
-          (D.eqv_trans hSub ((D.isZero_iff _).mp (ringEval_sub_isZero_of_eqv D.toRingEval hMulEq)))
-      exact ringEval_eqv_of_sub_isZero D.toRingEval (D.zero_of_mul_zero_of_ne_zero hdenNz hDiffMul)
+          have h1 := D.equivalence.eqv_trans (D.equivalence.mul_congr (D.equivalence.eqv_refl vd)
+            (D.arithmetic.sub_eq_add_neg (E.base.map (xn * xd⁻¹)) v))
+            (D.arithmetic.left_distrib vd (E.base.map (xn * xd⁻¹)) (D.neg v))
+          have h2 := D.equivalence.eqv_trans h1 (D.equivalence.add_congr (D.arithmetic.mul_comm vd (E.base.map
+            (xn * xd⁻¹)))
+            (D.equivalence.eqv_trans (ringEval_mul_neg D.toRingEval vd v) (D.equivalence.neg_congr
+              (D.arithmetic.mul_comm vd v))))
+          exact D.equivalence.eqv_trans h2 (D.equivalence.eqv_symm (D.arithmetic.sub_eq_add_neg (D.mul (E.base.map
+            (xn * xd⁻¹)) vd) (D.mul v vd)))
+        exact (D.equivalence.isZero_iff _).mpr
+          (D.equivalence.eqv_trans hSub ((D.equivalence.isZero_iff _).mp
+            (ringEval_sub_isZero_of_eqv D.toRingEval hMulEq)))
+      exact ringEval_eqv_of_sub_isZero D.toRingEval (D.embedding.zero_of_mul_zero_of_ne_zero hdenNz hDiffMul)
 
 /-- Pointwise derivative of a monic binomial `X^n - c` over a characteristic-zero explicit field. -/
 private theorem eval_derivative_monicBinomial {F : Type*} [ExplicitField F] [DecidableEq F]
@@ -1264,15 +1373,16 @@ private theorem selectCoprimeFactorInV {V : Type*} {D : RadicalEvalDomain V}
   let res := facE.factor bin hBinP.1
   -- Show `evalPolyInV E (factorListProd res.factors) v ≈ 0`!
   have hBinV0 : D.isZero (evalPolyInV E bin v) :=
-    (D.isZero_iff _).mpr (D.eqv_trans (evalPolyInV_monicBinomial E hp1 β v)
-      ((D.isZero_iff _).mp (ringEval_sub_isZero_of_eqv D.toRingEval hvPow)))
+    (D.equivalence.isZero_iff _).mpr (D.equivalence.eqv_trans (evalPolyInV_monicBinomial E hp1 β v)
+      ((D.equivalence.isZero_iff _).mp (ringEval_sub_isZero_of_eqv D.toRingEval hvPow)))
   have hProdV0 : D.isZero (evalPolyInV E (factorListProd res.factors) v) := by
     have hEq := evalPolyInV_eval_congr E (q := DensePolynomial.scale res.scalar (factorListProd res.factors))
       (fun t => by rw [res.eval_eq t, DensePolynomial.eval_scale]) v
     have hSc0 : D.isZero (D.mul (E.map res.scalar) (evalPolyInV E (factorListProd res.factors) v)) :=
-      (D.isZero_iff _).mpr (D.eqv_trans (D.eqv_symm (evalPolyInV_scale E res.scalar _ v))
-        (D.eqv_trans (D.eqv_symm hEq) ((D.isZero_iff _).mp hBinV0)))
-    exact D.zero_of_mul_zero_of_ne_zero (embedded_map_ne_zero E res.scalar_ne_zero) hSc0
+      (D.equivalence.isZero_iff _).mpr (D.equivalence.eqv_trans (D.equivalence.eqv_symm
+        (evalPolyInV_scale E res.scalar _ v))
+        (D.equivalence.eqv_trans (D.equivalence.eqv_symm hEq) ((D.equivalence.isZero_iff _).mp hBinV0)))
+    exact D.embedding.zero_of_mul_zero_of_ne_zero (embedded_map_ne_zero E res.scalar_ne_zero) hSc0
   -- For any factorization `a * b | bin` where `bin` is squarefree, `gcd a b` has degree 0!
   have hGcdCoprime : ∀ (a b : DensePolynomial (AlgElem E.field.toFinAlgebra)),
       a.isZero = false → b.isZero = false →
@@ -1406,9 +1516,10 @@ private theorem selectCoprimeFactorInV {V : Type*} {D : RadicalEvalDomain V}
         exfalso
         have h1 : D.eqv (evalPolyInV E (DensePolynomial.constant (1 : AlgElem E.field.toFinAlgebra)) v)
             (D.ofGaussian 1) :=
-          D.eqv_trans (evalPolyInV_constant E 1 v) E.map_one
-        exact D.ofGaussian_ne_zero (by decide : (1 : Canonical) ≠ 0)
-          ((D.isZero_iff _).mpr (D.eqv_trans (D.eqv_symm h1) ((D.isZero_iff _).mp hZ)))
+          D.equivalence.eqv_trans (evalPolyInV_constant E 1 v) E.map_one
+        exact D.embedding.ofGaussian_ne_zero (by decide : (1 : Canonical) ≠ 0)
+          ((D.equivalence.isZero_iff _).mpr (D.equivalence.eqv_trans (D.equivalence.eqv_symm h1)
+            ((D.equivalence.isZero_iff _).mp hZ)))
     | cons a as iha =>
         intro hAll hDvd hZ
         obtain ⟨haNz, _, _⟩ := hAll a List.mem_cons_self
@@ -1472,13 +1583,15 @@ private theorem selectCoprimeFactorInV {V : Type*} {D : RadicalEvalDomain V}
             _ = 1 := (mul_comm gAB.leadingCoeff⁻¹ _).trans (ExplicitField.mul_inv_cancel _ hLcABNz)
         have hBezV : D.eqv (D.add (D.mul (evalPolyInV E sP v) (evalPolyInV E a v))
               (D.mul (evalPolyInV E tP v) (evalPolyInV E (factorListProd as) v))) (D.ofGaussian 1) :=
-          D.eqv_trans (D.eqv_symm (D.add_congr (evalPolyInV_mul E sP a v) (evalPolyInV_mul E tP (factorListProd as) v)))
-            (D.eqv_trans (D.eqv_symm (evalPolyInV_add E (sP * a) (tP * factorListProd as) v))
-              (D.eqv_trans (evalPolyInV_eval_congr E hBezP v)
-                (D.eqv_trans (evalPolyInV_constant E 1 v) E.map_one)))
+          D.equivalence.eqv_trans (D.equivalence.eqv_symm (D.equivalence.add_congr (evalPolyInV_mul E sP a v)
+            (evalPolyInV_mul E tP (factorListProd as) v)))
+            (D.equivalence.eqv_trans (D.equivalence.eqv_symm (evalPolyInV_add E (sP * a) (tP * factorListProd as) v))
+              (D.equivalence.eqv_trans (evalPolyInV_eval_congr E hBezP v)
+                (D.equivalence.eqv_trans (evalPolyInV_constant E 1 v) E.map_one)))
         have hMul0 : D.isZero (D.mul (evalPolyInV E a v) (evalPolyInV E (factorListProd as) v)) :=
-          (D.isZero_iff _).mpr (D.eqv_trans (D.eqv_symm (evalPolyInV_mul E a (factorListProd as) v))
-            ((D.isZero_iff _).mp hZ))
+          (D.equivalence.isZero_iff _).mpr (D.equivalence.eqv_trans (D.equivalence.eqv_symm (evalPolyInV_mul E a
+            (factorListProd as) v))
+            ((D.equivalence.isZero_iff _).mp hZ))
         match D.coprime_mul_zero hMul0 hBezV with
         | PSum.inl ha0 => exact ⟨a, List.mem_cons_self, ha0⟩
         | PSum.inr has0 =>
@@ -1532,16 +1645,18 @@ private theorem adjoinRadicalInV {V : Type*} {D : RadicalEvalDomain V} :
   by_cases hDegEq1 : deg = 1
   · subst hDegEq1
     have hPow1 : D.eqv (D.pow v 1) v :=
-      D.eqv_trans (D.pow_succ v 0) (D.eqv_trans (D.mul_congr (D.pow_zero v) (D.eqv_refl v)) (D.one_mul v))
-    exact ⟨E, AlgHom.id _, r, fun _ => D.eqv_refl _, D.eqv_trans (D.eqv_symm hvPow) hPow1⟩
+      D.equivalence.eqv_trans (D.arithmetic.pow_succ v 0) (D.equivalence.eqv_trans (D.equivalence.mul_congr
+        (D.arithmetic.pow_zero v) (D.equivalence.eqv_refl v)) (D.arithmetic.one_mul v))
+    exact ⟨E, AlgHom.id _, r, fun _ => D.equivalence.eqv_refl _, D.equivalence.eqv_trans
+      (D.equivalence.eqv_symm hvPow) hPow1⟩
   · have hDeg2 : 2 ≤ deg := by omega0
     by_cases hr0 : r = 0
     · subst hr0
       have hv0 : D.isZero v :=
         ringEval_isZero_of_pow_isZero D.toRingEval hDeg1
-          ((D.isZero_iff _).mpr (D.eqv_trans hvPow E.base.map_zero))
-      exact ⟨E, AlgHom.id _, 0, fun _ => D.eqv_refl _,
-        D.eqv_trans E.base.map_zero (D.eqv_symm ((D.isZero_iff _).mp hv0))⟩
+          ((D.equivalence.isZero_iff _).mpr (D.equivalence.eqv_trans hvPow E.base.map_zero))
+      exact ⟨E, AlgHom.id _, 0, fun _ => D.equivalence.eqv_refl _,
+        D.equivalence.eqv_trans E.base.map_zero (D.equivalence.eqv_symm ((D.equivalence.isZero_iff _).mp hv0))⟩
     · let pf := Purelib.NumberTheory.Prime.Factor.compute deg hDeg2
       let p := pf.factor
       have hp : Purelib.NumberTheory.Prime p := pf.factorPrime
@@ -1560,29 +1675,32 @@ private theorem adjoinRadicalInV {V : Type*} {D : RadicalEvalDomain V} :
         have h1 : 2 * q ≤ p * q := Nat.mul_le_mul_right q hp2; omega0
       -- First adjoin `v^p` (whose `q`-th power equals `v^(p*q) = v^deg ≈ E.base.map r`)!
       have hVpPow : D.eqv (D.pow (D.pow v p) q) (E.base.map r) :=
-        D.eqv_trans (ringEval_pow_mul D.toRingEval v p q) (hMulEq ▸ hvPow)
+        D.equivalence.eqv_trans (ringEval_pow_mul D.toRingEval v p q) (hMulEq ▸ hvPow)
       obtain ⟨E1, incl1, β, hIncl1, hBetaMap⟩ := rec q hqLt hqPos E r (D.pow v p) hVpPow
       have hBetaNz : β ≠ 0 := fun h0 => by
         have hVp0 : D.isZero (D.pow v p) :=
-          (D.isZero_iff _).mpr (D.eqv_trans (D.eqv_symm hBetaMap) (h0 ▸ E1.base.map_zero))
+          (D.equivalence.isZero_iff _).mpr (D.equivalence.eqv_trans (D.equivalence.eqv_symm hBetaMap)
+            (h0 ▸ E1.base.map_zero))
         have hv0 : D.isZero v := ringEval_isZero_of_pow_isZero D.toRingEval (by omega0) hVp0
         have hDeg0 : D.isZero (D.pow v deg) := by
           have hSub : (deg - 1) + 1 = deg := by omega0
           rw [← hSub]
-          exact (D.isZero_iff _).mpr (D.eqv_trans (D.pow_succ v (deg - 1))
-            (D.eqv_trans (D.mul_congr (D.eqv_refl _) ((D.isZero_iff _).mp hv0))
+          exact (D.equivalence.isZero_iff _).mpr (D.equivalence.eqv_trans (D.arithmetic.pow_succ v (deg - 1))
+            (D.equivalence.eqv_trans (D.equivalence.mul_congr (D.equivalence.eqv_refl _)
+              ((D.equivalence.isZero_iff _).mp hv0))
               (ringEval_mul_zero D.toRingEval _)))
         exact embedded_map_ne_zero E.base hr0
-          ((D.isZero_iff _).mpr (D.eqv_trans (D.eqv_symm hvPow) ((D.isZero_iff _).mp hDeg0)))
+          ((D.equivalence.isZero_iff _).mpr (D.equivalence.eqv_trans (D.equivalence.eqv_symm hvPow)
+            ((D.equivalence.isZero_iff _).mp hDeg0)))
       obtain ⟨m, hmNz, hmDeg, hmIrr, hDvd, hmRoot⟩ :=
-        selectCoprimeFactorInV E1.base hp hBetaNz v (D.eqv_symm hBetaMap)
+        selectCoprimeFactorInV E1.base hp hBetaNz v (D.equivalence.eqv_symm hBetaMap)
       let ext := extendEmbeddedRatField E1.base p hp β hBetaNz m hmNz hmDeg hmIrr hDvd v hmRoot
       let E2 : EmbeddedGaussianField D :=
         { base := ext.ext
           iElem := ext.incl.toFun E1.iElem
-          map_iElem := D.eqv_trans (ext.map_incl E1.iElem) E1.map_iElem }
+          map_iElem := D.equivalence.eqv_trans (ext.map_incl E1.iElem) E1.map_iElem }
       exact ⟨E2, ext.incl.comp incl1, ext.gen,
-        fun x => D.eqv_trans (ext.map_incl (incl1.toFun x)) (hIncl1 x), ext.map_gen⟩
+        fun x => D.equivalence.eqv_trans (ext.map_incl (incl1.toFun x)) (hIncl1 x), ext.map_gen⟩
 
 /-- Embed any validly evaluated constant `RadicalTower 0 h` into an `EmbeddedGaussianField D`. -/
 private theorem embedConstantRadicalTower {V : Type*} {D : RadicalEvalDomain V} :
@@ -1608,7 +1726,7 @@ private theorem embedConstantRadicalTower {V : Type*} {D : RadicalEvalDomain V} 
       obtain ⟨rAlg, hrAlg⟩ := evalRatExprInField E0 hEnv hrEval
       have hDeg1 : 1 ≤ stage.degree := Nat.le_trans (by decide : 1 ≤ 2) stage.degree_ge_two
       have hPowEq : D.eqv (D.pow (u ⟨j, Nat.lt_succ_self j⟩) stage.degree) (E0.base.map rAlg) :=
-        D.eqv_trans hrPow (D.eqv_symm hrAlg)
+        D.equivalence.eqv_trans hrPow (D.equivalence.eqv_symm hrAlg)
       obtain ⟨E1, incl, uLastAlg, hIncl, huLast⟩ :=
         adjoinRadicalInV stage.degree hDeg1 E0 rAlg (u ⟨j, Nat.lt_succ_self j⟩) hPowEq
       let uF1 : Fin (j + 1) → AlgElem E1.base.field.toFinAlgebra := fun k =>
@@ -1617,7 +1735,7 @@ private theorem embedConstantRadicalTower {V : Type*} {D : RadicalEvalDomain V} 
       dsimp only [uF1]
       by_cases hk : k.val < j
       · rw [dite_eq_left hk]
-        exact D.eqv_trans (hIncl (uF0 ⟨k.val, hk⟩)) (huF0 ⟨k.val, hk⟩)
+        exact D.equivalence.eqv_trans (hIncl (uF0 ⟨k.val, hk⟩)) (huF0 ⟨k.val, hk⟩)
       · rw [dite_eq_right hk]
         have hkEq : k = ⟨j, Nat.lt_succ_self j⟩ := Fin.ext (by dsimp only; have hlt := k.isLt; omega0)
         rw [hkEq]; exact huLast
@@ -1659,13 +1777,14 @@ theorem solvable_of_constant_radicalFormula {V : Type*} (D : RadicalEvalDomain V
       | cons c rest ih =>
           intro accF accV hAcc
           apply ih
-          exact D.eqv_trans (E.base.map_add _ _)
-            (D.add_congr (D.eqv_trans (E.base.map_mul accF yAlg) (D.mul_congr hAcc hyAlg))
+          exact D.equivalence.eqv_trans (E.base.map_add _ _)
+            (D.equivalence.add_congr (D.equivalence.eqv_trans (E.base.map_mul accF yAlg)
+              (D.equivalence.mul_congr hAcc hyAlg))
               (E.base.map_scalar c))
     exact hGo f.coeffs 0 (D.ofGaussian 0) E.base.map_zero
   have hRootAlg : evalPolyAlg f yAlg = 0 :=
     embedded_eq_zero_of_map_isZero E.base
-      ((D.isZero_iff _).mpr (D.eqv_trans hEvalEq ((D.isZero_iff _).mp hRoot)))
+      ((D.equivalence.isZero_iff _).mpr (D.equivalence.eqv_trans hEvalEq ((D.equivalence.isZero_iff _).mp hRoot)))
   let cl := fieldRadicalTower_solvable_galois_closure charZero_rational rationalFactorizer E.base.tower
   let yM : AlgElem cl.field.toFinAlgebra := cl.emb.toFun yAlg
   have hRootM : evalPolyAlg f yM = 0 := by

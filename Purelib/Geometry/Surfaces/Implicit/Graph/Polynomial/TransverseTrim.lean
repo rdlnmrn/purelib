@@ -8,6 +8,7 @@ public import Purelib.Geometry.Polygons.SignedArea.CoordinateFan
 import Purelib.Data.Fin.Cases
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Ambient transverse clipping of a rational polynomial graph triangle -/
 
@@ -27,7 +28,7 @@ open Purelib.Geometry.Rational.Polygon.Vertical (Region)
 open Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar (Triangle)
 open Purelib.Geometry.Triangles
 open Purelib.Geometry.Triangles.AffineCut (Apex CrossingCache)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)

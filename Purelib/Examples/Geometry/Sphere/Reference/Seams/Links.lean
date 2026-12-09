@@ -2,24 +2,17 @@ module
 
 import Purelib.Topology.Surface.Triangulation.Preparation
 
-import Purelib.RationalFunctions.Curve.Canonical.Line.Radial
 import Purelib.Topology.Surface.Triangulation.Link.Path
-import Purelib.LinearAlgebra.Coordinates2.Matrix
 
 import Purelib.LinearAlgebra.Coordinates2.Invertible
-import Purelib.RationalFunctions.Curve.Turning
-import Purelib.Integration.Program.Gaussian.Combination
 import Purelib.Data.Vector.Dependent
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Source
 import Purelib.Geometry.Rational.Polygon.Turning.Realization.Source.Observation
 import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement.Source
-import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint.Observation
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Data.List.Path
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
-import Purelib.Geometry.Surfaces.Triangulation.Turning.Expression.Source.Path
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Angular
 import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Data.Gaussian.Basic
@@ -27,8 +20,6 @@ import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Filling.Source
 import Purelib.Topology.Surface.Triangulation.Boundary.Components
 import Purelib.Approximation.Gaussian.Coherent.Additive
 import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
-import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
-import Purelib.Geometry.Projective.Homography.Parameter
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Contraction
 
@@ -36,11 +27,9 @@ import Purelib.Approximation.Gaussian.Coherent.Additive.Sum.Observation
 import Purelib.Topology.Surface.Triangulation.Octahedron
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Path
 import Purelib.Topology.Surface.Triangulation.Incidence
-import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 
 import Purelib.Examples.Geometry.Sphere.Reference
-import Purelib.Examples.Geometry.Sphere.Reference.Seams.Links.Rows
 import Purelib.Examples.Geometry.Sphere.Reference.Seams.Links.Based
 public import Purelib.Examples.Geometry.Sphere.Reference.Seams.Links.Based.Star.Whole.Actual.Matched
 
@@ -65,19 +54,19 @@ open Purelib.Topology.Surface.Triangulation
 open Purelib.Examples.Geometry.Sphere.QuotientTrace
 
 /-- Read the existing positive-period reference whole head at its original actual star occurrence. -/
-public def firstHead (vertex : Fin 6) : CoherentNamed := (weightedBanks.get vertex).1.2.2.1.val
+public def firstHead (vertex : Fin 6) : CoherentNamed := (weightedBanks.get vertex).1.output
 
 /-- Read the existing forward-corner reference whole head with its original closed-link order. -/
-@[expose] public def lastHead (vertex : Fin 6) : CoherentNamed := (weightedBanks.get vertex).2.2.2.1.val
+@[expose] public def lastHead (vertex : Fin 6) : CoherentNamed := (weightedBanks.get vertex).2.output
 
 /-- The positive-period head is the exact old cached weighted whole output. -/
 public theorem firstHead_original (vertex : Fin 6) :
-    firstHead vertex = (weightedBanks.get vertex).1.2.2.1.val := by
+    firstHead vertex = (weightedBanks.get vertex).1.output := by
   dsimp only [firstHead]
 
 /-- The forward-corner head is the exact old cached weighted whole output. -/
 public theorem lastHead_original (vertex : Fin 6) :
-    lastHead vertex = (weightedBanks.get vertex).2.2.2.1.val := by
+    lastHead vertex = (weightedBanks.get vertex).2.output := by
   dsimp only [lastHead]
 
 /-- Read the original filled source head from the same saved link/source observation bank. -/
@@ -141,7 +130,7 @@ public def filled_meaning := Sum.difference_ofObservations firstHead lastHead fi
 
 /-- The old canonical-minus-filled source fold retains its full original independent paired-source interpretation. -/
 public def interior_meaning := Filling.sourceFolds_interior_difference Links.cached Links.observed
-  Links.components Links.componentObserved Links.balance.1 interiorFolds.1 interiorFolds.2.val
+  Links.components Links.componentObserved Links.balance.folds interiorFolds.1 interiorFolds.2.val
   interiorFolds.2.property.1 interiorFolds.2.property.2
 
 /-- Retain the full geometric filled-source interpretation inside the same original interior correction. -/
@@ -163,16 +152,16 @@ public theorem correctedInterior_original : correctedInterior = CoherentNamed.ad
 
 /-- The full original frame/interior residual retains both signed reference wholes and the canonical whole. -/
 @[expose] public def residual := Sum.sumList
-  [Links.balance.1.1, quotientOutput, CoherentNamed.neg correctedInterior]
+  [Links.balance.folds.1, quotientOutput, CoherentNamed.neg correctedInterior]
 
 /-- The residual retains its exact supplied three-head fold without altering either original source bank. -/
 public theorem residual_original : residual = Sum.sumList
-    [Links.balance.1.1, quotientOutput, CoherentNamed.neg correctedInterior] := by
+    [Links.balance.folds.1, quotientOutput, CoherentNamed.neg correctedInterior] := by
   dsimp only [residual]
 
 /-- The old complete frame source keeps its exact original three-head fold. -/
 public theorem frame_original : Frame.output = Sum.sumList
-    [Links.balance.1.1, quotientOutput, CoherentNamed.neg Links.balance.1.2.1] := by
+    [Links.balance.folds.1, quotientOutput, CoherentNamed.neg Links.balance.folds.2.1] := by
   dsimp only [Frame.output]
 
 /-- Replace one supplied correction head in two actual three-head residual folds using its retained controller. -/
@@ -203,7 +192,7 @@ public def atTarget (source before after : CoherentNamed) (compared : NamedEquiv
   Eq.ndrec (motive := fun head : CoherentNamed => NamedEquivalent source.name head.name) compared original
 
 /-- The original correction controller adopts its exact retained full interior target head. -/
-public def correctedInterior_meaning := atTarget Links.balance.1.2.1
+public def correctedInterior_meaning := atTarget Links.balance.folds.2.1
   (CoherentNamed.add interiorFolds.1
     (CoherentNamed.neg (CoherentNamed.add firstWhole (CoherentNamed.neg lastWhole))))
   correctedInterior correction_meaning correctedInterior_original.symm
@@ -217,8 +206,8 @@ zero, desired count, Euler balance or curvature premise is supplied.
 -/
 public def source_balance :=
   Frame.balance_reading.trans
-    (atResidualHeads Links.balance.1.1 quotientOutput Links.balance.1.2.1 correctedInterior Frame.output residual
-      frame_original residual_original correctedInterior_meaning)
+    (atResidualHeads Links.balance.folds.1 quotientOutput Links.balance.folds.2.1 correctedInterior
+      Frame.output residual frame_original residual_original correctedInterior_meaning)
 
 /-- The full retained geometric source residual reads its same independently computed signed coefficient and period.
 
@@ -255,7 +244,7 @@ is read through its original scalar law, with no source-output inference.
 public theorem residual_integer :
     Filling.physicalSourceResidual Links.cached Links.observed Links.components Links.componentObserved = 0 := by
   have boundaryCount := emptyCount Links.boundary_count
-    (fun index => (Links.componentObserved.get index).2.2.crossings)
+    (fun index => (Links.componentObserved.get index).observation.crossings)
   have counts := congrArg₂ (fun first last : Int => first - Octahedron.owner.eulerCharacteristic - last)
     boundaryCount Integers.correction_fold
   have value : (0 : Int) - Octahedron.owner.eulerCharacteristic - (-2) = 0 := by decide

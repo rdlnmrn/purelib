@@ -1,0 +1,173 @@
+diff --git a/ConLeche/Driver/Modular.lean b/ConLeche/Driver/Modular.lean
+index c913f66..34a4234 100644
+--- a/ConLeche/Driver/Modular.lean
++++ b/ConLeche/Driver/Modular.lean
+@@ -87,10 +87,11 @@ def modExtra (root : Name) : Option Name → Name → Array ImportRec
+ def headerNode (extra : Name → Array ImportRec) (e : Graph.Node) : Graph.Node :=
+   (e.1, e.2.extract 0 (e.2.size - (extra e.1).size))
+ 
+-/-- **The one-process mode**, generic in the IO class (see the module docstring). -/
+-def checkModularG {μ : Type → Type} [CheckerIO μ] (sp : Roots) (root : Name)
++/-- **The filtered one-process mode**, generic in the IO class: checks every module `m` of
++`root`'s closure satisfying `only m = true` against the shared closure tables. -/
++def checkModularOnlyG {μ : Type → Type} [CheckerIO μ] (sp : Roots) (root : Name)
+     (sol : Option Name) (pre : μ (Option CheckError)) (mode : CheckMode) (maxNatSize : Nat)
+-    (pace : Pace) (jobs : Nat) : μ UInt8 := do
++    (pace : Pace) (jobs : Nat) (only : Name → Bool) : μ UInt8 := do
+   let t0 ← clockMs
+   let modeTag : String := match mode with
+     | .verified => "--verified"
+@@ -122,7 +123,7 @@ def checkModularG {μ : Type → Type} [CheckerIO μ] (sp : Roots) (root : Name)
+         {T.mods.foldl (fun n t => n + (t.priv.map (·.consts.size)).getD 0) 0} names"
+       let (_, res) ← CheckerIO.parMapWorkers jobs (fun _ => ())
+         (modularStep sp T (sol.map (root, ·)) mode maxNatSize)
+-        (C.toList.map (·.1))
++        ((C.toList.map (·.1)).filter only)
+       match res with
+       | .error e => nomatch e
+       | .ok rs =>
+@@ -136,4 +137,10 @@ def checkModularG {μ : Type → Type} [CheckerIO μ] (sp : Roots) (root : Name)
+             accepted; the first in the graph's order: {m} ({modeTag})"
+           return c
+ 
++/-- **The one-process mode**, generic in the IO class (see the module docstring). -/
++def checkModularG {μ : Type → Type} [CheckerIO μ] (sp : Roots) (root : Name)
++    (sol : Option Name) (pre : μ (Option CheckError)) (mode : CheckMode) (maxNatSize : Nat)
++    (pace : Pace) (jobs : Nat) : μ UInt8 :=
++  checkModularOnlyG sp root sol pre mode maxNatSize pace jobs (fun _ => true)
++
+ end ConLeche.Driver
+diff --git a/ConLeche/Verify/Driver/Modular.lean b/ConLeche/Verify/Driver/Modular.lean
+index a15234c..ec6bc29 100644
+--- a/ConLeche/Verify/Driver/Modular.lean
++++ b/ConLeche/Verify/Driver/Modular.lean
+@@ -113,19 +113,18 @@ theorem headerNode_ok {sp : Roots} {fs : FS} {extra : Name → Array ImportRec}
+   rw [Array.extract_append_left]
+   simpa using hi
+ 
+-/-- **An exit 0 of the one-process mode, in the model**: the closure is the graph check's
+-accepting outcome, and every module of it is a worker run (`WorkerRan`, at one job)
+-with the imports the run adds to its header (`modExtra`: with `--compare`, `sol = some S`, the
+-solution to the challenge `root`'s), whatever the `liftIO` actions answered and whatever the
+-challenge's walk `pre` answered. -/
+-theorem checkModularG_accept {sp : Roots} (hsp : sp.bare = sp) {root : Name} {sol : Option Name}
++/-- **An exit 0 of the filtered one-process mode, in the model**: every module `e` of the closure
++satisfying `only e.1 = true` is an accepted worker run (`WorkerRan`, at one job). -/
++theorem checkModularOnlyG_accept {sp : Roots} (hsp : sp.bare = sp) {root : Name} {sol : Option Name}
+     {pre : ModelIO (Option CheckError)}
+-    {mode : CheckMode} {maxNatSize : Nat} {pace : Pace} {jobs : Nat} {fs : FS} {hs hs' : HS}
+-    (h : (checkModularG sp root sol pre mode maxNatSize pace jobs : ModelIO _) fs hs
++    {mode : CheckMode} {maxNatSize : Nat} {pace : Pace} {jobs : Nat} {only : Name → Bool}
++    {fs : FS} {hs hs' : HS}
++    (h : (checkModularOnlyG sp root sol pre mode maxNatSize pace jobs only : ModelIO _) fs hs
+       (.ok 0) hs') :
+     ∃ C T, ModelIO.CanGive (Graph.graphOf sp [root] jobs (modExtra root sol)) fs (.ok (C, T)) ∧
+-      ∀ e ∈ C.toList, WorkerRan mode maxNatSize sp fs e.1 1 (modExtra root sol e.1) := by
+-  simp only [checkModularG, clockMs, diagLine, outLine, ModelIO.bind_ok] at h
++      ∀ e ∈ C.toList, only e.1 = true →
++        WorkerRan mode maxNatSize sp fs e.1 1 (modExtra root sol e.1) := by
++  simp only [checkModularOnlyG, clockMs, diagLine, outLine, ModelIO.bind_ok] at h
+   obtain ⟨t0, _, -, x, _, hx, h⟩ := h
+   rcases x with e | ⟨C, R⟩
+   · simp only [ModelIO.bind_ok, ModelIO.pure_iff, Except.ok.injEq] at h
+@@ -160,8 +159,8 @@ theorem checkModularG_accept {sp : Roots} (hsp : sp.bare = sp) {root : Name} {so
+   obtain ⟨_, _, -, h⟩ := h
+   cases hf : rs.find? (·.2 != 0) with
+   | none =>
+-    refine ⟨C, R, ⟨_, _, hx⟩, fun e he => ?_⟩
+-    obtain ⟨r, hr, _, _, hw⟩ := hm _ (List.mem_map_of_mem he)
++    refine ⟨C, R, ⟨_, _, hx⟩, fun e he honly => ?_⟩
++    obtain ⟨r, hr, _, _, hw⟩ := hm _ (List.mem_filter.2 ⟨List.mem_map_of_mem he, honly⟩)
+     obtain ⟨hsa, -, s', hs⟩ := hw
+     simp only [modularStep, ModelIO.bind_ok, ModelIO.pure_iff, Except.ok.injEq,
+       Prod.mk.injEq] at hs
+@@ -192,4 +191,19 @@ theorem checkModularG_accept {sp : Roots} (hsp : sp.bare = sp) {root : Name} {so
+     simp only [bne_iff_ne, ne_eq] at this
+     exact absurd h.symm this
+ 
++/-- **An exit 0 of the one-process mode, in the model**: the closure is the graph check's
++accepting outcome, and every module of it is a worker run (`WorkerRan`, at one job)
++with the imports the run adds to its header (`modExtra`: with `--compare`, `sol = some S`, the
++solution to the challenge `root`'s), whatever the `liftIO` actions answered and whatever the
++challenge's walk `pre` answered. -/
++theorem checkModularG_accept {sp : Roots} (hsp : sp.bare = sp) {root : Name} {sol : Option Name}
++    {pre : ModelIO (Option CheckError)}
++    {mode : CheckMode} {maxNatSize : Nat} {pace : Pace} {jobs : Nat} {fs : FS} {hs hs' : HS}
++    (h : (checkModularG sp root sol pre mode maxNatSize pace jobs : ModelIO _) fs hs
++      (.ok 0) hs') :
++    ∃ C T, ModelIO.CanGive (Graph.graphOf sp [root] jobs (modExtra root sol)) fs (.ok (C, T)) ∧
++      ∀ e ∈ C.toList, WorkerRan mode maxNatSize sp fs e.1 1 (modExtra root sol e.1) := by
++  obtain ⟨C, T, hC, hall⟩ := checkModularOnlyG_accept hsp h
++  exact ⟨C, T, hC, fun e he => hall e he rfl⟩
++
+ end ConLeche.Driver
+diff --git a/Main.lean b/Main.lean
+index ee7f66f..381492a 100644
+--- a/Main.lean
++++ b/Main.lean
+@@ -2,6 +2,7 @@ module
+ 
+ public import ConLeche.Driver.Cli
+ public import Std.Async.System
++public import Std.Data.HashSet.Basic
+ 
+ @[expose] public section
+ 
+@@ -92,14 +93,55 @@ exit status, and `main` itself is at `IO Unit`.
+ `try` already turns every uncaught `IO.Error` into a `return 3`, so
+ `runArgs` itself never throws, and every path, verdict or internal error
+ alike, reaches this same flush-then-exit. -/
++def extractOnlyModules : List String → List String → Option String →
++    (List String × Option String)
++  | [], acc, found => (acc.reverse, found)
++  | "--" :: rest, acc, found => (acc.reverse ++ ("--" :: rest), found)
++  | s :: rest, acc, found =>
++    if let some v := ConLeche.Driver.flagValue "--only-modules=" s then
++      extractOnlyModules rest acc (some v)
++    else
++      extractOnlyModules rest (s :: acc) found
++
++def runOnlyModules (onlyPath : String) (args : List String) : IO UInt8 := do
++  try
++    let text ← IO.FS.readFile onlyPath
++    let mut onlySet : Std.HashSet String := {}
++    for line in text.splitOn "\n" do
++      let s := line.trimAscii.toString
++      if !s.isEmpty then
++        onlySet := onlySet.insert s
++    let a := ConLeche.Driver.parseArgs args {}
++    if let some msg := a.bad then
++      IO.eprintln s!"con-leche: {msg}"
++      return 3
++    if !a.olean || !a.modular || a.compare || a.scheduled || a.module ||
++        !a.constants.isEmpty || a.searchPath.isEmpty then
++      IO.eprintln "con-leche: --only-modules=FILE requires --olean --modular --search-path=DIRS"
++      return 3
++    match a.files.toList.filterMap ConLeche.Frontend.Olean.parseModName with
++    | [root] =>
++      let jobs := a.jobs.getD 1
++      ConLeche.Driver.checkModularOnlyG a.searchPath root none (pure none) a.mode
++        a.maxNatSize a.progress jobs (fun m => onlySet.contains (toString m))
++    | _ =>
++      IO.eprintln "con-leche: --only-modules=FILE requires exactly one root module name"
++      return 3
++  catch e =>
++    IO.eprintln s!"con-leche: --only-modules: {e}"
++    return 3
++
+ def main (args : List String) : IO Unit := do
+   try
+     enableAbortOnNonlinear
+   catch e =>
+     try IO.eprintln s!"con-leche: cannot set the runtime's abort variables: {e}" catch _ => pure ()
+     IO.Process.exit 3
+-  if args.contains "--modular" then
++  let (cleanArgs, onlyModules) := extractOnlyModules args [] none
++  if cleanArgs.contains "--modular" then
+     ConLeche.enableOleanByteCache
+-  let code ← ConLeche.Driver.runArgs args
++  let code ← match onlyModules with
++    | some path => runOnlyModules path cleanArgs
++    | none => ConLeche.Driver.runArgs cleanArgs
+   let code ← flushStdoutStderr code
+   IO.Process.exit code

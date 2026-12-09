@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Trim.Crossing.Turning
-public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Trim.Motion
+import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Trim.Motion
 import Purelib.Data.Rat.Interval.Arithmetic.Width
 
 /-! # Motion between retained original trim slices -/

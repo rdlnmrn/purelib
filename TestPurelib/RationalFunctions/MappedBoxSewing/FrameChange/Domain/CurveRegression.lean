@@ -321,7 +321,7 @@ import Purelib.Polynomial.Multivariate.Rational.Bounds
 import Purelib.Geometry.Rational.Box.Segment
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Topology.Surface.Triangulation.Edge
-import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Geometry.Rational.Affine
 import Purelib.Geometry.Rational.Box.Refinement
@@ -408,10 +408,9 @@ example (index : Fin 2) :
       (zeroPrograms.get (index.castLE (by decide))).Admits
         (RationalForm.coefficient flatScaled.forms (curves.get index).curve (differentials.get index)) ∧
       (angularPrograms.get (index.castLE (by decide))).Admits
-        ((Traces.retained.get (index.castLE (by decide))).outputPrepared.turningCoefficient 1) :=
+        ((Traces.retained.get (index.castLE (by decide))).output.outputPrepared.turningCoefficient 1) :=
   ⟨unit_source_admitted (index.castLE (by decide)), PhysicalSource.admitted index,
     Traces.turning_admitted (index.castLE (by decide))⟩
-
 
 end Jacobian.Boundary.SurfaceReference.Triangle.Curves.SourceAttachment
 
@@ -440,14 +439,13 @@ example (side : Fin 4) : (angularPrograms.get side).Admits
       (sourcePreparations.get side).differential time) ∧
     (zeroPrograms.get side).Admits
       (RationalForm.coefficient flatScaled.forms (curves.get side).curve (differentials.get side)) ∧
-    (angularPrograms.get side).Admits ((Traces.retained.get side).outputPrepared.turningCoefficient 1) :=
+    (angularPrograms.get side).Admits ((Traces.retained.get side).output.outputPrepared.turningCoefficient 1) :=
   ⟨unit_source_admitted side, physical_admitted side, Traces.turning_admitted side⟩
 
 /-- The exact original complete paid bank and all three saved four-occurrence outputs are retained. -/
 example : localSourceBank.val.first = angularOutput ∧ localSourceBank.val.second = zeroOutput ∧
     localSourceBank.val.third = angularOutput :=
   ⟨local_source_output, local_target_output, local_correction_output⟩
-
 
 end Jacobian.Boundary.SurfaceReference.Triangle.Curves.Four
 
@@ -474,7 +472,6 @@ open Jacobian.Boundary.PhysicalSources
 /-- The same completed intrinsic reading still contains the entire original physical Observation. -/
 example (side : Fin 4) : (Relative.Geodesic.comparisons.get side).1 = Relative.physicalObservations.get side :=
   Relative.Geodesic.comparison_observation side
-
 
 end Jacobian.Boundary.SurfaceReference.Triangle.Curves.Acceleration
 

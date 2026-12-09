@@ -237,6 +237,43 @@ theorem floor_le : (entries : List
 end Allocated
 end TraceComponent
 
+open Purelib.Curves.Hyperelliptic.Charts.Reciprocal in
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences.LiftedPuncturedGrid in
+set_option genInjectivity false in
+/-- Budget payment, readback, and entry-compatibility laws for a scheduled complete-surface request. -/
+structure ScheduledRequestLaws (prepared : ExteriorProgram.AllSurfacePreparation regular domains differential)
+    (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
+    (target errorTarget : Coordinate) (floor : Nat)
+    (localError : Coordinate) (positive : 0 < localError)
+    (allocations : List
+      (TraceComponent.Allocated (domains := domains)
+        (differential := differential) basis localError positive))
+    (coefficientTarget : Coordinate) (coverFloor : Nat)
+    (request : SurfaceRequest.Request prepared basis target coefficientTarget coverFloor floor) : Prop where
+  /-- The squared original component count pays the sum's complete trace-error target. -/
+  paid : (prepared.components.length : Coordinate)^2 * localError ≤ errorTarget
+  /-- The retained coefficient tolerance is exactly the minimum computed from the allocations. -/
+  coefficient_eq : coefficientTarget = TraceComponent.Allocated.commonCoefficient allocations
+  /-- The shared coefficient tolerance is strictly positive. -/
+  coefficientPositive : 0 < coefficientTarget
+  /-- The retained cover floor is exactly the maximum computed from the allocations. -/
+  cover_eq : coverFloor = TraceComponent.Allocated.commonFloor allocations
+  /-- The request entries are exactly those prepared from the retained allocation list. -/
+  entries_eq : request.entries = allocations.map (fun entry =>
+    entry.prepare request.localTarget coefficientTarget request.positive coefficientPositive coverFloor floor)
+  /-- Every original request entry is paid by the shared coefficient tolerance and cover floor. -/
+  compatible : ∀ entry ∈ request.entries,
+    coefficientTarget ≤ Integration.PreparedWeightedCoefficientBudget.coefficientTolerance
+      entry.component.program.period.initial
+        (Samples.traceAllocation entry.retained.anchors
+          entry.retained.sources localError
+          (2 + 8 * basis.coefficient) positive
+          (TraceComponent.originBound_nonnegative basis)).half ∧
+    (Samples.traceAllocation entry.retained.anchors
+      entry.retained.sources localError
+      (2 + 8 * basis.coefficient) positive
+      (TraceComponent.originBound_nonnegative basis)).coverFloor ≤ coverFloor
+
 set_option genInjectivity false in
 /-- A complete-surface request with internally selected source tolerances.
 The squared component count pays the norm-squared error of their sum. -/
@@ -245,47 +282,78 @@ structure ScheduledRequest (prepared :
   regular domains differential)
     (basis : Charts.Reciprocal.ReciprocalPaddedBasisBounds.BasisBounds bounds)
     (target errorTarget : Coordinate) (floor : Nat) where
-  /-- The common local trace error allowance. -/ localError : Coordinate
-  /-- The retained local trace allowance is strictly positive. -/ positive : 0 < localError
-  /-- The squared original component count pays the sum's complete trace-error target. -/ paid :
-    (prepared.components.length : Coordinate)^2 * localError ≤ errorTarget
-  /-- The retained component allocations on their original source covers. -/ allocations : List
+  /-- The common local trace error allowance. -/
+  localError : Coordinate
+  /-- The retained local trace allowance is strictly positive. -/
+  positive : 0 < localError
+  /-- The retained component allocations on their original source covers. -/
+  allocations : List
     (TraceComponent.Allocated (domains := domains)
-    (differential := differential) basis localError positive)
-  /-- The common retained coefficient tolerance. -/ coefficientTarget : Coordinate
-  /-- The retained coefficient tolerance is exactly the minimum computed from the allocations. -/ coefficient_eq :
-    coefficientTarget =
-    TraceComponent.Allocated.commonCoefficient
-    allocations
-  /-- The shared coefficient tolerance is strictly positive. -/ coefficientPositive : 0 < coefficientTarget
-  /-- The common retained source-cover depth floor. -/ coverFloor : Nat
-  /-- The retained cover floor is exactly the maximum computed from the allocations. -/ cover_eq : coverFloor =
-    TraceComponent.Allocated.commonFloor
-    allocations
-  /-- The original complete-surface request using these common tolerances and depth floors. -/ request :
-    SurfaceRequest.Request prepared basis target coefficientTarget
-    coverFloor floor
-  /-- The request entries are exactly those prepared from the retained allocation list. -/ entries_eq : request.entries
-    = allocations.map (fun entry =>
-    entry.prepare request.localTarget coefficientTarget request.positive coefficientPositive coverFloor floor)
-  /-- Every original request entry is paid by the shared coefficient tolerance and cover floor. -/ compatible : ∀ entry
-    ∈ request.entries,
-    coefficientTarget ≤ Integration.PreparedWeightedCoefficientBudget.coefficientTolerance
-      entry.component.program.period.initial
-        (Samples.traceAllocation entry.retained.anchors
-        entry.retained.sources localError
-        (2 + 8 * basis.coefficient) positive
-        (TraceComponent.originBound_nonnegative
-          basis)).half ∧
-    (Samples.traceAllocation entry.retained.anchors
-      entry.retained.sources localError
-      (2 + 8 * basis.coefficient) positive
-      (TraceComponent.originBound_nonnegative
-        basis)).coverFloor ≤ coverFloor
+      (differential := differential) basis localError positive)
+  /-- The common retained coefficient tolerance. -/
+  coefficientTarget : Coordinate
+  /-- The common retained source-cover depth floor. -/
+  coverFloor : Nat
+  /-- The original complete-surface request using these common tolerances and depth floors. -/
+  request : SurfaceRequest.Request prepared basis target coefficientTarget coverFloor floor
+  /-- Budget payment, readback, and entry-compatibility laws. -/
+  laws : ScheduledRequestLaws prepared basis target errorTarget floor localError positive
+    allocations coefficientTarget coverFloor request
 
 constructive_injectivity ScheduledRequest
 
 namespace ScheduledRequest
+
+section Projections
+
+open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences.LiftedPuncturedGrid
+
+variable {prepared : ExteriorProgram.AllSurfacePreparation regular domains differential}
+  {basis : ReciprocalPaddedBasisBounds.BasisBounds bounds}
+  {target errorTarget : Coordinate} {floor : Nat}
+  (scheduled : ScheduledRequest prepared basis target errorTarget floor)
+
+/-- The squared original component count pays the sum's complete trace-error target. -/
+theorem paid : (prepared.components.length : Coordinate)^2 * scheduled.localError ≤ errorTarget :=
+  scheduled.laws.paid
+
+/-- The retained coefficient tolerance is exactly the minimum computed from the allocations. -/
+theorem coefficient_eq :
+    scheduled.coefficientTarget = TraceComponent.Allocated.commonCoefficient scheduled.allocations :=
+  scheduled.laws.coefficient_eq
+
+/-- The shared coefficient tolerance is strictly positive. -/
+theorem coefficientPositive : 0 < scheduled.coefficientTarget :=
+  scheduled.laws.coefficientPositive
+
+/-- The retained cover floor is exactly the maximum computed from the allocations. -/
+theorem cover_eq :
+    scheduled.coverFloor = TraceComponent.Allocated.commonFloor scheduled.allocations :=
+  scheduled.laws.cover_eq
+
+/-- The request entries are exactly those prepared from the retained allocation list. -/
+theorem entries_eq :
+    scheduled.request.entries = scheduled.allocations.map (fun entry =>
+      entry.prepare scheduled.request.localTarget scheduled.coefficientTarget
+        scheduled.request.positive scheduled.coefficientPositive scheduled.coverFloor floor) :=
+  scheduled.laws.entries_eq
+
+/-- Every original request entry is paid by the shared coefficient tolerance and cover floor. -/
+theorem compatible : ∀ entry ∈ scheduled.request.entries,
+    scheduled.coefficientTarget ≤ Integration.PreparedWeightedCoefficientBudget.coefficientTolerance
+      entry.component.program.period.initial
+        (Samples.traceAllocation entry.retained.anchors
+          entry.retained.sources scheduled.localError
+          (2 + 8 * basis.coefficient) scheduled.positive
+          (TraceComponent.originBound_nonnegative basis)).half ∧
+    (Samples.traceAllocation entry.retained.anchors
+      entry.retained.sources scheduled.localError
+      (2 + 8 * basis.coefficient) scheduled.positive
+      (TraceComponent.originBound_nonnegative basis)).coverFloor ≤ scheduled.coverFloor :=
+  scheduled.laws.compatible
+
+end Projections
 
 /-- Allocate and prepare a complete surface trace request on the original component covers.
 
@@ -341,31 +409,38 @@ depth requirements. -/
         (Arithmetic.mul_nonneg_direct (by decide : (0 : Coordinate) ≤
           4) (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le _))),
       entries, same, SurfaceRequest.Entry.maximum entries, rfl⟩
-  refine ⟨localError, errorPositive', Weighted.mul_allowance_le errorPositive.le
-    (Arithmetic.sq_nonneg_direct _),
-    allocated, coefficient, rfl, coefficientPositive, coverFloor, rfl, request, rfl, ?_⟩
-  intro entry member
-  obtain ⟨owner, owned, equal⟩ := Data.List.Map.mem_map.mp member
-  subst entry
-  have cap :=
-    TraceComponent.Allocated.coefficient_le
-    allocated owner owned
-  have depth := TraceComponent.Allocated.floor_le
-    allocated owner owned
-  change coefficient ≤ Integration.PreparedWeightedCoefficientBudget.coefficientTolerance
-    owner.owner.component.program.period.initial
-      (Samples.traceAllocation
-      owner.owner.retained.anchors owner.owner.retained.sources localError
-      (2 + 8 * basis.coefficient) errorPositive'
-      (TraceComponent.originBound_nonnegative
-        basis)).half ∧
-    (Samples.traceAllocation
-      owner.owner.retained.anchors owner.owner.retained.sources localError
-      (2 + 8 * basis.coefficient) errorPositive'
-      (TraceComponent.originBound_nonnegative
-        basis)).coverFloor ≤ coverFloor
-  rw [← owner.allocation_eq]
-  exact ⟨cap, depth⟩
+  refine
+    { localError := localError
+      positive := errorPositive'
+      allocations := allocated
+      coefficientTarget := coefficient
+      coverFloor := coverFloor
+      request := request
+      laws := by
+        refine
+          { paid := Weighted.mul_allowance_le errorPositive.le (Arithmetic.sq_nonneg_direct _)
+            coefficient_eq := rfl
+            coefficientPositive := coefficientPositive
+            cover_eq := rfl
+            entries_eq := rfl
+            compatible := ?_ }
+        intro entry member
+        obtain ⟨owner, owned, equal⟩ := Data.List.Map.mem_map.mp member
+        subst entry
+        have cap := TraceComponent.Allocated.coefficient_le allocated owner owned
+        have depth := TraceComponent.Allocated.floor_le allocated owner owned
+        change coefficient ≤ Integration.PreparedWeightedCoefficientBudget.coefficientTolerance
+          owner.owner.component.program.period.initial
+            (Samples.traceAllocation
+              owner.owner.retained.anchors owner.owner.retained.sources localError
+              (2 + 8 * basis.coefficient) errorPositive'
+              (TraceComponent.originBound_nonnegative basis)).half ∧
+          (Samples.traceAllocation
+            owner.owner.retained.anchors owner.owner.retained.sources localError
+            (2 + 8 * basis.coefficient) errorPositive'
+            (TraceComponent.originBound_nonnegative basis)).coverFloor ≤ coverFloor
+        rw [← owner.allocation_eq]
+        exact ⟨cap, depth⟩ }
 
 end ScheduledRequest
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SurfaceTraceRequest

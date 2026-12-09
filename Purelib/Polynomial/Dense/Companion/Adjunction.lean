@@ -38,6 +38,26 @@ abbrev Scalar (companion : Companion polynomial) (table : Table companion) := Cy
 abbrev Coefficients (companion : Companion polynomial) (table : Table companion) :=
   DensePolynomial (Scalar companion table)
 
+set_option genInjectivity false in
+/-- Exact readback and factorization laws for a cached root adjunction and synthetic stripping step. -/
+structure Laws (companion : Companion polynomial) (table : Table companion)
+    (root : Scalar companion table) (source : Coefficients companion table)
+    (division : Synthetic.Result source root) (product : Coefficients companion table) : Prop where
+  /-- The table was computed from that same original companion. -/
+  table_eq : table = companion.cyclic
+  /-- The retained generator is the root of this same original cyclic algebra. -/
+  root_eq : root = Cyclic.Element.root table
+  /-- Every source coefficient uses the original scalar embedding. -/
+  source_eq : source = Map.map (Cyclic.Element.scalar table) polynomial
+  /-- The division is the actual output of the original public constructor. -/
+  division_eq : division = Synthetic.divide source root
+  /-- The retained exact source root gives a zero original Horner remainder. -/
+  remainder_zero : division.remainder = 0
+  /-- The product consumes the same cached root and quotient. -/
+  product_eq : product = (⟨[1, -root]⟩ : Coefficients companion table) * division.quotient
+  /-- The original mapped source has this literal coefficient factorization. -/
+  factorization : source.normalize = product
+
 end Adjunction
 
 set_option genInjectivity false in
@@ -52,28 +72,16 @@ structure Adjunction (polynomial : DensePolynomial K) where
   companion : Companion polynomial
   /-- The materialized successive-power cyclic table. -/
   table : Adjunction.Table companion
-  /-- The table was computed from that same original companion. -/
-  table_eq : table = companion.cyclic
   /-- The retained actual algebra generator. -/
   root : Adjunction.Scalar companion table
-  /-- The retained generator is the root of this same original cyclic algebra. -/
-  root_eq : root = Cyclic.Element.root table
   /-- The original source coefficient table mapped into this same retained algebra. -/
   source : Adjunction.Coefficients companion table
-  /-- Every source coefficient uses the original scalar embedding. -/
-  source_eq : source = Map.map (Cyclic.Element.scalar table) polynomial
   /-- The single retained original synthetic division at the retained exact root. -/
   division : Synthetic.Result source root
-  /-- The division is the actual output of the original public constructor. -/
-  division_eq : division = Synthetic.divide source root
-  /-- The retained exact source root gives a zero original Horner remainder. -/
-  remainder_zero : division.remainder = 0
   /-- The retained original coefficient product of the linear factor and actual quotient. -/
   product : Adjunction.Coefficients companion table
-  /-- The product consumes the same cached root and quotient. -/
-  product_eq : product = (⟨[1, -root]⟩ : Adjunction.Coefficients companion table) * division.quotient
-  /-- The original mapped source has this literal coefficient factorization. -/
-  factorization : source.normalize = product
+  /-- Exact provenance, zero-remainder, and factorization laws for all retained adjunction caches. -/
+  laws : Adjunction.Laws companion table root source division product
 
 constructive_injectivity Adjunction
 
@@ -87,19 +95,53 @@ constructive_injectivity Adjunction
   have vanishes : source.eval root = 0 := companion.root_relation
   { companion := companion
     table := table
-    table_eq := rfl
     root := root
-    root_eq := rfl
     source := source
-    source_eq := rfl
     division := division
-    division_eq := rfl
-    remainder_zero := division.remainder_eval.trans vanishes
     product := product
-    product_eq := rfl
-    factorization := Synthetic.factorization_of_root source root vanishes }
+    laws :=
+      { table_eq := rfl
+        root_eq := rfl
+        source_eq := rfl
+        division_eq := rfl
+        remainder_zero := division.remainder_eval.trans vanishes
+        product_eq := rfl
+        factorization := Synthetic.factorization_of_root source root vanishes } }
 
 namespace Adjunction
+
+/-- The table was computed from that same original companion. -/
+theorem table_eq (adjunction : Adjunction polynomial) : adjunction.table = adjunction.companion.cyclic :=
+  adjunction.laws.table_eq
+
+/-- The retained generator is the root of this same original cyclic algebra. -/
+theorem root_eq (adjunction : Adjunction polynomial) : adjunction.root = Cyclic.Element.root adjunction.table :=
+  adjunction.laws.root_eq
+
+/-- Every source coefficient uses the original scalar embedding. -/
+theorem source_eq (adjunction : Adjunction polynomial) :
+    adjunction.source = Map.map (Cyclic.Element.scalar adjunction.table) polynomial :=
+  adjunction.laws.source_eq
+
+/-- The division is the actual output of the original public constructor. -/
+theorem division_eq (adjunction : Adjunction polynomial) :
+    adjunction.division = Synthetic.divide adjunction.source adjunction.root :=
+  adjunction.laws.division_eq
+
+/-- The retained exact source root gives a zero original Horner remainder. -/
+theorem remainder_zero (adjunction : Adjunction polynomial) : adjunction.division.remainder = 0 :=
+  adjunction.laws.remainder_zero
+
+/-- The product consumes the same cached root and quotient. -/
+theorem product_eq (adjunction : Adjunction polynomial) :
+    adjunction.product =
+      (⟨[1, -adjunction.root]⟩ : Adjunction.Coefficients adjunction.companion adjunction.table) *
+        adjunction.division.quotient :=
+  adjunction.laws.product_eq
+
+/-- The original mapped source has this literal coefficient factorization. -/
+theorem factorization (adjunction : Adjunction polynomial) : adjunction.source.normalize = adjunction.product :=
+  adjunction.laws.factorization
 
 /-- The retained root is an exact root of the retained original coefficient table. -/
 theorem root_vanishes (adjunction : Adjunction polynomial) : adjunction.source.eval adjunction.root = 0 :=

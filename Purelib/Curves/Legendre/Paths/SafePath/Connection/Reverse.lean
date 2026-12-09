@@ -8,6 +8,7 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
+import Purelib.Algebra.Recurrence.Affine.Constant
 
 /-! # Connection reversal on a finite safe Legendre path
 
@@ -35,6 +36,27 @@ open Purelib.Data.Vector (zipWith)
 open Purelib.Data.Vector.Basic (zipWith_apply)
 open Purelib.LinearAlgebra.Gaussian
 
+set_option genInjectivity false in
+/-- One cons-step of a count-matched round-trip connection trace, parameterized by the inner return trace family. -/
+structure ConnectionReturnStep {start middle : Canonical} {segment : AxisSegment start middle}
+    (safe : AxisSegment.Safe segment) (refinement : Nat)
+    (Inner : Vec Canonical 2 → Vec Canonical 2 → Type)
+    (initial returned : Vec Canonical 2) : Type where
+  /-- The forward axis connection preparation on the shared fine grid. -/
+  forward : safe.ConnectionPreparation
+    (Euler.intervalCount 2 safe.reverse.connectionCoefficientCeiling
+      safe.reverse.connectionCoefficientCeiling_nonnegative * refinement) initial
+  /-- The intermediate vector returned by the inner path before the reverse head executes. -/
+  innerReturn : Vec Canonical 2
+  /-- The retained inner round-trip trace starting from the forward endpoint. -/
+  inner : Inner forward.value innerReturn
+  /-- The reverse axis connection preparation on the shared fine grid. -/
+  backward : safe.reverse.ConnectionPreparation
+    (Euler.intervalCount 2 safe.connectionCoefficientCeiling
+      safe.connectionCoefficientCeiling_nonnegative * refinement) innerReturn
+  /-- The reverse axis endpoint equals the retained returned vector. -/
+  backward_value : backward.value = returned
+
 /-- The actual paired axis caches between the given initial and returned vectors.
 
 The inner path starts at the retained forward endpoint. Its actual
@@ -45,15 +67,7 @@ axis's shared grid. The terminal equality exposes the literal endpoint.
     {start finish : Canonical} → SafePath start finish → Vec Canonical 2 → Vec Canonical 2 → Type
   | _, _, .nil _, initial, returned => PLift (returned = initial)
   | _, _, .cons _ safe remaining, initial, returned =>
-      let forwardCoarse := Euler.intervalCount 2 safe.connectionCoefficientCeiling
-        safe.connectionCoefficientCeiling_nonnegative
-      let reverseCoarse := Euler.intervalCount 2 safe.reverse.connectionCoefficientCeiling
-        safe.reverse.connectionCoefficientCeiling_nonnegative
-      (forward : safe.ConnectionPreparation (reverseCoarse * refinement) initial) ×
-      (innerReturn : Vec Canonical 2) ×
-      remaining.ConnectionReturnTrace refinement forward.value innerReturn ×
-      {backward : safe.reverse.ConnectionPreparation (forwardCoarse * refinement) innerReturn //
-        backward.value = returned}
+      ConnectionReturnStep safe refinement (remaining.ConnectionReturnTrace refinement) initial returned
 
 /-- Retain the literal return and the original axis endpoint caches in both orientations. -/
 @[expose] def ConnectionReturn {start finish : Canonical} (path : SafePath start finish)
@@ -81,7 +95,7 @@ def prepareConnectionReturn (refinement : Nat) (positive : 0 < refinement) :
       let inner := prepareConnectionReturn refinement positive remaining forward.value
       let backward := reversed.prepareConnectionFromCoarse ⟨reverseCoarse, rfl⟩ (forwardCoarse * refinement)
         (Nat.mul_pos (Euler.intervalCount_positive 2 _ _) positive) inner.1
-      ⟨backward.value, forward, inner.1, inner.2, ⟨backward, rfl⟩⟩
+      ⟨backward.value, ⟨forward, inner.1, inner.2, backward, rfl⟩⟩
 
 /-- Read the original axis coarse selector for one oriented path segment. -/
 private def axisCoarse {start finish : Canonical} {segment : AxisSegment start finish}
@@ -145,7 +159,7 @@ namespace ConnectionReturnTrace
     {start finish : Canonical} → {path : SafePath start finish} → {initial returned : Vec Canonical 2} →
     path.ConnectionReturnTrace refinement initial returned → Vec Canonical 2
   | _, _, .nil _, initial, _, _ => initial
-  | _, _, .cons _ _ remaining, _, _, prepared => forwardValue (path := remaining) prepared.2.2.1
+  | _, _, .cons _ _ remaining, _, _, prepared => forwardValue (path := remaining) prepared.inner
 
 /-- The original empty round trip retains its initial vector. -/
 theorem nil_value {point : Canonical} {refinement : Nat} {initial returned : Vec Canonical 2}
@@ -157,8 +171,8 @@ theorem cons_count_eq {start middle finish : Canonical} {segment : AxisSegment s
     {safe : AxisSegment.Safe segment} {remaining : SafePath middle finish} {refinement : Nat}
     {initial returned : Vec Canonical 2}
     (prepared : (SafePath.cons segment safe remaining).ConnectionReturnTrace refinement initial returned) :
-    prepared.2.2.2.val.count = prepared.1.count :=
-  prepared.2.2.2.val.count_eq.trans ((Nat.mul_left_comm _ _ _).trans prepared.1.count_eq.symm)
+    prepared.backward.count = prepared.forward.count :=
+  prepared.backward.count_eq.trans ((Nat.mul_left_comm _ _ _).trans prepared.forward.count_eq.symm)
 
 /-- The returned endpoint has a uniform whole-path reversal error on the executed paired grids.
 
@@ -183,8 +197,8 @@ theorem difference_le {start finish : Canonical} {path : SafePath start finish} 
       (congrArg _ ((zipWith_apply _ _ _ row).trans (Data.Gaussian.Basic.sub_self _))).trans
         Data.Gaussian.Norm.Basic.normSq_zero)).trans sumFin_zero |>.le
   | cons segment safe remaining prior =>
-    let forward := prepared.1
-    let backward := prepared.2.2.2.val
+    let forward := prepared.forward
+    let backward := prepared.backward
     let forwardPositive := Nat.mul_pos
       (Euler.intervalCount_positive 2 safe.reverse.connectionCoefficientCeiling
         safe.reverse.connectionCoefficientCeiling_nonnegative) positive
@@ -204,12 +218,12 @@ theorem difference_le {start finish : Canonical} {path : SafePath start finish} 
       rw [← forward.value_eq] at growing
       exact growing.trans ((mul_le_mul_of_nonneg_left_direct initialNorm forward.amplification_nonnegative).trans_eq
         (congrArg (fun amplification : Rational => amplification * initialBound) forwardAmplification))
-    have innerBound := prior prepared.2.2.1 _ forwardNorm
+    have innerBound := prior prepared.inner _ forwardNorm
     have stability := comparison.difference_le_amplification backwardPositive backward
-    have returnedEq : backward.value = returned := prepared.2.2.2.property
+    have returnedEq : backward.value = returned := prepared.backward_value
     change Norm.vector (zipWith (fun first last => first - last) comparison.value backward.value) ≤
       comparison.amplification * Norm.vector (zipWith (fun first last => first - last)
-        forward.value prepared.2.1) at stability
+        forward.value prepared.innerReturn) at stability
     rw [returnedEq, comparisonAmplification] at stability
     have outerBound := stability.trans (mul_le_mul_of_nonneg_left_direct innerBound
       (comparisonAmplification ▸ comparison.amplification_nonnegative))

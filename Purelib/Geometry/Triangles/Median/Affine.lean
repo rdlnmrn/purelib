@@ -1,7 +1,7 @@
 module
 -- Retained public numeral and subtraction parents use their original operations.
 public import Purelib.Data.Nat.Order
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 public import Purelib.Geometry.Plane.Medians
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Geometry.Plane.Point.Basic

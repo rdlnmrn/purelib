@@ -5,7 +5,6 @@ public import Purelib.Data.Rat.Fraction.Order.NatCast
 public import Purelib.Polynomial.Dense.Gaussian.Substitution.Affine
 public import Purelib.Riemann.Branches.ClearSheetContinuation
 public import Purelib.Polynomial.Path.Affine.SmallCoefficients
-public import Purelib.Curves.Hyperelliptic.Integration.SourceCache.Retention
 public import Purelib.Curves.Legendre.Acquisition.Separated.Compatibility
 public import Purelib.Examples.Approximation.Gaussian.Acquisition.Provenance.WorkedExamples
 public import Purelib.Examples.Approximation.Gaussian.Acquisition.WorkedExamples

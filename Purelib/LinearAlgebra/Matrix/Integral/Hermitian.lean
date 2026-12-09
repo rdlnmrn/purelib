@@ -329,6 +329,798 @@ theorem sylvesterInertia_hermitianBlock_zero_skew {k : Nat} (A : IntMat k) (hSym
 
 /-! ## Constructive even-inertia theorem for all Hermitian real-block matrices -/
 
+private theorem pivot0_alg_ll (d u v p q c : Int) :
+    d * d * c - d * (u * v - p * q) =
+      (-u) * ((-v) * d + d * v + (-q) * 0) +
+      d * ((-v) * u + d * c + (-q) * (-p)) +
+      (-(-p)) * ((-v) * 0 + d * q + (-q) * d) := by
+  have hZ1 : (-v) * d + d * v + (-q) * 0 = 0 := by
+    rw [Int.mul_zero, Int.add_zero, Arithmetic.neg_mul, Arithmetic.mul_comm v d]; omega0
+  have hZ2 : (-v) * 0 + d * q + (-q) * d = 0 := by
+    rw [Int.mul_zero, Arithmetic.zero_add, Arithmetic.neg_mul, Arithmetic.mul_comm q d]; omega0
+  rw [hZ1, hZ2, Int.mul_zero, Int.mul_zero, Arithmetic.zero_add, Int.add_zero,
+      Arithmetic.mul_add, Arithmetic.mul_add, Arithmetic.neg_mul,
+      Arithmetic.neg_mul_neg, Arithmetic.mul_comm v u, Arithmetic.mul_comm q p,
+      Arithmetic.mul_neg, ← Arithmetic.mul_assoc d d c, Arithmetic.mul_sub]
+  omega0
+
+private theorem pivot0_alg_lr (d u v p q c : Int) :
+    -(d * d * c - d * (p * v + u * q)) =
+      (-u) * (q * d + (-v) * 0 + d * (-q)) +
+      d * (q * u + (-v) * (-p) + d * (-c)) +
+      (-(-p)) * (q * 0 + (-v) * d + d * v) := by
+  have hZ1 : q * d + (-v) * 0 + d * (-q) = 0 := by
+    rw [Int.mul_zero, Int.add_zero, Arithmetic.mul_neg, Arithmetic.mul_comm q d]; omega0
+  have hZ2 : q * 0 + (-v) * d + d * v = 0 := by
+    rw [Int.mul_zero, Arithmetic.zero_add, Arithmetic.neg_mul, Arithmetic.mul_comm v d]; omega0
+  rw [hZ1, hZ2, Int.mul_zero, Int.mul_zero, Arithmetic.zero_add, Int.add_zero,
+      Arithmetic.mul_add d (p * v) (u * q),
+      Arithmetic.mul_add d (q * u + (-v) * (-p)) (d * (-c)),
+      Arithmetic.mul_add d (q * u) ((-v) * (-p)),
+      Arithmetic.neg_mul_neg, Arithmetic.mul_neg d c, Arithmetic.mul_neg d (d * c),
+      ← Arithmetic.mul_assoc d d c, Arithmetic.mul_comm q u, Arithmetic.mul_comm v p]
+  omega0
+
+private theorem pivot0_alg_rl (d u v p q c : Int) :
+    d * d * c - d * (p * v + u * q) =
+      (-p) * ((-v) * d + d * v + (-q) * 0) +
+      (-u) * ((-v) * 0 + d * q + (-q) * d) +
+      d * ((-v) * p + d * c + (-q) * u) := by
+  have hZ1 : (-v) * d + d * v + (-q) * 0 = 0 := by
+    rw [Int.mul_zero, Int.add_zero, Arithmetic.neg_mul, Arithmetic.mul_comm v d]; omega0
+  have hZ2 : (-v) * 0 + d * q + (-q) * d = 0 := by
+    rw [Int.mul_zero, Arithmetic.zero_add, Arithmetic.neg_mul, Arithmetic.mul_comm q d]; omega0
+  rw [hZ1, hZ2, Int.mul_zero, Int.mul_zero, Arithmetic.zero_add, Arithmetic.zero_add,
+      Arithmetic.mul_add d (p * v) (u * q),
+      Arithmetic.mul_add d ((-v) * p + d * c) ((-q) * u),
+      Arithmetic.mul_add d ((-v) * p) (d * c),
+      Arithmetic.neg_mul v p, Arithmetic.neg_mul q u,
+      Arithmetic.mul_neg d (v * p), Arithmetic.mul_neg d (q * u),
+      Arithmetic.mul_comm v p, Arithmetic.mul_comm q u, ← Arithmetic.mul_assoc d d c]
+  omega0
+
+private theorem pivot0_alg_rr (d u v p q c : Int) :
+    d * d * c - d * (u * v - p * q) =
+      (-p) * (q * d + (-v) * 0 + d * (-q)) +
+      (-u) * (q * 0 + (-v) * d + d * v) +
+      d * (q * p + (-v) * u + d * c) := by
+  have hZ1 : q * d + (-v) * 0 + d * (-q) = 0 := by
+    rw [Int.mul_zero, Int.add_zero, Arithmetic.mul_neg, Arithmetic.mul_comm q d]; omega0
+  have hZ2 : q * 0 + (-v) * d + d * v = 0 := by
+    rw [Int.mul_zero, Arithmetic.zero_add, Arithmetic.neg_mul, Arithmetic.mul_comm v d]; omega0
+  rw [hZ1, hZ2, Int.mul_zero, Int.mul_zero, Arithmetic.zero_add, Arithmetic.zero_add,
+      Arithmetic.mul_add, Arithmetic.mul_add, Arithmetic.neg_mul,
+      Arithmetic.mul_neg, Arithmetic.mul_comm q p, Arithmetic.mul_comm v u,
+      ← Arithmetic.mul_assoc d d c, Arithmetic.mul_sub]
+  omega0
+
+private def pivot0A' {m : Nat} (A B : IntMat (m + 1)) : IntMat m :=
+  let z0 : Fin (m + 1) := ⟨0, Nat.zero_lt_succ m⟩
+  let d : Int := A.get z0 z0
+  IntMat.ofFn (fun i j =>
+    d * d * A.get i.succ j.succ -
+      d * (A.get i.succ z0 * A.get z0 j.succ - B.get i.succ z0 * B.get z0 j.succ))
+
+private def pivot0B' {m : Nat} (A B : IntMat (m + 1)) : IntMat m :=
+  let z0 : Fin (m + 1) := ⟨0, Nat.zero_lt_succ m⟩
+  let d : Int := A.get z0 z0
+  IntMat.ofFn (fun i j =>
+    d * d * B.get i.succ j.succ -
+      d * (B.get i.succ z0 * A.get z0 j.succ + A.get i.succ z0 * B.get z0 j.succ))
+
+private def pivot0P {m : Nat} (A B : IntMat (m + 1))
+    (i r : Fin ((m + 1) + (m + 1))) : Int :=
+  let z0 : Fin (m + 1) := ⟨0, Nat.zero_lt_succ m⟩
+  let d : Int := A.get z0 z0
+  if _h0 : i.val = 0 then (if r.val = 0 then d else 0)
+  else if _h1 : i.val = 1 then (if r.val = m + 1 then d else 0)
+  else if hi : i.val < 2 + m then
+    let a : Fin m := ⟨i.val - 2, by omega0⟩
+    if r.val = 0 then -A.get z0 a.succ
+    else if r.val = a.val + 1 then d
+    else if r.val = m + 1 then -B.get z0 a.succ
+    else 0
+  else
+    let a : Fin m := ⟨i.val - (2 + m), by have := i.isLt; omega0⟩
+    if r.val = 0 then B.get z0 a.succ
+    else if r.val = m + 1 then -A.get z0 a.succ
+    else if r.val = (m + 1) + (a.val + 1) then d
+    else 0
+
+private theorem pivot0P_row0 {m : Nat} (A B : IntMat (m + 1)) (r : Fin ((m + 1) + (m + 1))) :
+    pivot0P A B ⟨0, by omega0⟩ r = if r.val = 0 then A.get ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩ else 0 :=
+  rfl
+
+private theorem pivot0P_row1 {m : Nat} (A B : IntMat (m + 1)) (r : Fin ((m + 1) + (m + 1))) :
+    pivot0P A B ⟨1, by omega0⟩ r =
+      if r.val = m + 1 then A.get ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩ else 0 :=
+  rfl
+
+private theorem pivot0P_rowA {m : Nat} (A B : IntMat (m + 1)) (a : Fin m)
+    (r : Fin ((m + 1) + (m + 1))) :
+    pivot0P A B ⟨2 + a.val, by have := a.isLt; omega0⟩ r =
+      let z0 : Fin (m + 1) := ⟨0, Nat.zero_lt_succ m⟩
+      if r.val = 0 then -A.get z0 a.succ
+      else if r.val = a.val + 1 then A.get z0 z0
+      else if r.val = m + 1 then -B.get z0 a.succ
+      else 0 := by
+  have h0 : 2 + a.val ≠ 0 := by omega0
+  have h1 : 2 + a.val ≠ 1 := by omega0
+  have hLt : 2 + a.val < 2 + m := by have := a.isLt; omega0
+  have hSub : (⟨2 + a.val - 2, by omega0⟩ : Fin m) = a := Fin.ext (show 2 + a.val - 2 = a.val by omega0)
+  unfold pivot0P; dsimp only
+  rw [dite_eq_right h0, dite_eq_right h1, dite_eq_left hLt]
+  exact congrArg (fun x : Fin m =>
+    if r.val = 0 then -A.get ⟨0, Nat.zero_lt_succ m⟩ x.succ
+    else if r.val = x.val + 1 then A.get ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩
+    else if r.val = m + 1 then -B.get ⟨0, Nat.zero_lt_succ m⟩ x.succ
+    else 0) hSub
+
+private theorem pivot0P_rowB {m : Nat} (A B : IntMat (m + 1)) (a : Fin m)
+    (r : Fin ((m + 1) + (m + 1))) :
+    pivot0P A B ⟨2 + m + a.val, by have := a.isLt; omega0⟩ r =
+      let z0 : Fin (m + 1) := ⟨0, Nat.zero_lt_succ m⟩
+      if r.val = 0 then B.get z0 a.succ
+      else if r.val = m + 1 then -A.get z0 a.succ
+      else if r.val = (m + 1) + (a.val + 1) then A.get z0 z0
+      else 0 := by
+  have h0 : 2 + m + a.val ≠ 0 := by omega0
+  have h1 : 2 + m + a.val ≠ 1 := by omega0
+  have hNotLt : ¬ (2 + m + a.val < 2 + m) := by omega0
+  have hSub : (⟨2 + m + a.val - (2 + m), by have := a.isLt; omega0⟩ : Fin m) = a :=
+    Fin.ext (show 2 + m + a.val - (2 + m) = a.val by omega0)
+  unfold pivot0P; dsimp only
+  rw [dite_eq_right h0, dite_eq_right h1, dite_eq_right hNotLt]
+  exact congrArg (fun x : Fin m =>
+    if r.val = 0 then B.get ⟨0, Nat.zero_lt_succ m⟩ x.succ
+    else if r.val = m + 1 then -A.get ⟨0, Nat.zero_lt_succ m⟩ x.succ
+    else if r.val = (m + 1) + (x.val + 1) then A.get ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩
+    else 0) hSub
+
+private theorem pivot0P_sum0 {m : Nat} (A B : IntMat (m + 1))
+    (f : Fin ((m + 1) + (m + 1)) → Int) :
+    sumFinInt (fun r => pivot0P A B ⟨0, by omega0⟩ r * f r) =
+      A.get ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩ * f ⟨0, by omega0⟩ := by
+  have h1 : sumFinInt (fun r : Fin ((m + 1) + (m + 1)) => pivot0P A B ⟨0, by omega0⟩ r * f r) =
+      sumFinInt (fun r : Fin ((m + 1) + (m + 1)) =>
+        if r.val = 0 then A.get ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩ * f ⟨0, by omega0⟩ else 0) :=
+    sumFinInt_congr (fun r => by
+      rw [pivot0P_row0]
+      cases decEq r.val 0 with
+      | isTrue hEq =>
+          have hFin : r = ⟨0, by omega0⟩ := Fin.ext hEq
+          rw [ite_eq_left hEq, ite_eq_left hEq, hFin]
+      | isFalse hNe => rw [ite_eq_right hNe, ite_eq_right hNe, Arithmetic.zero_mul])
+  exact h1.trans (sumFinInt_single ⟨0, by omega0⟩ _)
+
+private theorem pivot0P_sum1 {m : Nat} (A B : IntMat (m + 1))
+    (f : Fin ((m + 1) + (m + 1)) → Int) :
+    sumFinInt (fun r => pivot0P A B ⟨1, by omega0⟩ r * f r) =
+      A.get ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩ * f ⟨m + 1, by omega0⟩ := by
+  have h1 : sumFinInt (fun r : Fin ((m + 1) + (m + 1)) => pivot0P A B ⟨1, by omega0⟩ r * f r) =
+      sumFinInt (fun r : Fin ((m + 1) + (m + 1)) =>
+        if r.val = m + 1 then A.get ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩ * f ⟨m + 1, by omega0⟩ else 0) :=
+    sumFinInt_congr (fun r => by
+      rw [pivot0P_row1]
+      cases decEq r.val (m + 1) with
+      | isTrue hEq =>
+          have hFin : r = ⟨m + 1, by omega0⟩ := Fin.ext hEq
+          rw [ite_eq_left hEq, ite_eq_left hEq, hFin]
+      | isFalse hNe => rw [ite_eq_right hNe, ite_eq_right hNe, Arithmetic.zero_mul])
+  exact h1.trans (sumFinInt_single ⟨m + 1, by omega0⟩ _)
+
+private theorem pivot0P_sumA {m : Nat} (A B : IntMat (m + 1)) (a : Fin m)
+    (f : Fin ((m + 1) + (m + 1)) → Int) :
+    let z0 : Fin (m + 1) := ⟨0, Nat.zero_lt_succ m⟩
+    sumFinInt (fun r => pivot0P A B ⟨2 + a.val, by have := a.isLt; omega0⟩ r * f r) =
+      (-A.get z0 a.succ) * f ⟨0, by omega0⟩ +
+      A.get z0 z0 * f ⟨a.val + 1, by have := a.isLt; omega0⟩ +
+      (-B.get z0 a.succ) * f ⟨m + 1, by omega0⟩ := by
+  let z0 : Fin (m + 1) := ⟨0, Nat.zero_lt_succ m⟩
+  let d : Int := A.get z0 z0
+  rw [sumFinInt_split, sumFinInt_succ_eq, sumFinInt_succ_eq]
+  have ht0 : pivot0P A B ⟨2 + a.val, by have := a.isLt; omega0⟩ ⟨0, by omega0⟩ = -A.get z0 a.succ := by
+    rw [pivot0P_rowA]; dsimp only; rw [ite_eq_left rfl]
+  have ht1 : pivot0P A B ⟨2 + a.val, by have := a.isLt; omega0⟩ ⟨m + 1, by omega0⟩ = -B.get z0 a.succ := by
+    have haNe : m + 1 ≠ a.val + 1 := by have := a.isLt; omega0
+    have hmNe : m + 1 ≠ 0 := by omega0
+    rw [pivot0P_rowA]; dsimp only; rw [ite_eq_right hmNe, ite_eq_right haNe, ite_eq_left rfl]
+  have hTopRest : sumFinInt (fun r : Fin m =>
+      pivot0P A B ⟨2 + a.val, by have := a.isLt; omega0⟩ ⟨r.val + 1, by have := r.isLt; omega0⟩ *
+        f ⟨r.val + 1, by have := r.isLt; omega0⟩) =
+      d * f ⟨a.val + 1, by have := a.isLt; omega0⟩ := by
+    have hS : sumFinInt (fun r : Fin m =>
+        pivot0P A B ⟨2 + a.val, by have := a.isLt; omega0⟩ ⟨r.val + 1, by have := r.isLt; omega0⟩ *
+          f ⟨r.val + 1, by have := r.isLt; omega0⟩) =
+        sumFinInt (fun r : Fin m =>
+          if r.val = a.val then d * f ⟨a.val + 1, by have := a.isLt; omega0⟩ else 0) :=
+      sumFinInt_congr (fun r => by
+        have hr0 : r.val + 1 ≠ 0 := by omega0
+        have hrm : r.val + 1 ≠ m + 1 := by have := r.isLt; omega0
+        rw [pivot0P_rowA]; dsimp only; rw [ite_eq_right hr0]
+        cases decEq r.val a.val with
+        | isTrue hEq =>
+            have hEq1 : r.val + 1 = a.val + 1 := by omega0
+            have hFin : (⟨r.val + 1, by have := r.isLt; omega0⟩ : Fin ((m + 1) + (m + 1))) =
+                ⟨a.val + 1, by have := a.isLt; omega0⟩ := Fin.ext hEq1
+            rw [ite_eq_left hEq1, ite_eq_left hEq, hFin]
+        | isFalse hNe =>
+            have hNe1 : r.val + 1 ≠ a.val + 1 := by omega0
+            rw [ite_eq_right hNe1, ite_eq_right hrm, ite_eq_right hNe, Arithmetic.zero_mul])
+    exact hS.trans (sumFinInt_single a _)
+  have hBotRest : sumFinInt (fun r : Fin m =>
+      pivot0P A B ⟨2 + a.val, by have := a.isLt; omega0⟩
+        ⟨(m + 1) + (r.val + 1), by have := r.isLt; omega0⟩ *
+        f ⟨(m + 1) + (r.val + 1), by have := r.isLt; omega0⟩) = 0 :=
+    (sumFinInt_congr (fun r => by
+      have hr0 : (m + 1) + (r.val + 1) ≠ 0 := by omega0
+      have hra : (m + 1) + (r.val + 1) ≠ a.val + 1 := by have := a.isLt; omega0
+      have hrm : (m + 1) + (r.val + 1) ≠ m + 1 := by omega0
+      rw [pivot0P_rowA]; dsimp only
+      rw [ite_eq_right hr0, ite_eq_right hra, ite_eq_right hrm, Arithmetic.zero_mul])).trans sumFinInt_zero
+  change pivot0P A B ⟨2 + a.val, _⟩ ⟨0, _⟩ * f ⟨0, _⟩ +
+      sumFinInt (fun r : Fin m => pivot0P A B ⟨2 + a.val, _⟩ ⟨r.val + 1, _⟩ * f ⟨r.val + 1, _⟩) +
+    (pivot0P A B ⟨2 + a.val, _⟩ ⟨m + 1, _⟩ * f ⟨m + 1, _⟩ +
+      sumFinInt (fun r : Fin m =>
+        pivot0P A B ⟨2 + a.val, _⟩ ⟨(m + 1) + (r.val + 1), _⟩ * f ⟨(m + 1) + (r.val + 1), _⟩)) = _
+  rw [ht0, ht1, hTopRest, hBotRest, Int.add_zero]
+
+private theorem pivot0P_sumB {m : Nat} (A B : IntMat (m + 1)) (a : Fin m)
+    (f : Fin ((m + 1) + (m + 1)) → Int) :
+    let z0 : Fin (m + 1) := ⟨0, Nat.zero_lt_succ m⟩
+    sumFinInt (fun r => pivot0P A B ⟨2 + m + a.val, by have := a.isLt; omega0⟩ r * f r) =
+      B.get z0 a.succ * f ⟨0, by omega0⟩ +
+      (-A.get z0 a.succ) * f ⟨m + 1, by omega0⟩ +
+      A.get z0 z0 * f ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ := by
+  let z0 : Fin (m + 1) := ⟨0, Nat.zero_lt_succ m⟩
+  let d : Int := A.get z0 z0
+  rw [sumFinInt_split, sumFinInt_succ_eq, sumFinInt_succ_eq]
+  have ht0 : pivot0P A B ⟨2 + m + a.val, by have := a.isLt; omega0⟩ ⟨0, by omega0⟩ = B.get z0 a.succ := by
+    rw [pivot0P_rowB]; dsimp only; rw [ite_eq_left rfl]
+  have ht1 : pivot0P A B ⟨2 + m + a.val, by have := a.isLt; omega0⟩ ⟨m + 1, by omega0⟩ = -A.get z0 a.succ := by
+    have hmNe : m + 1 ≠ 0 := by omega0
+    rw [pivot0P_rowB]; dsimp only; rw [ite_eq_right hmNe, ite_eq_left rfl]
+  have hTopRest : sumFinInt (fun r : Fin m =>
+      pivot0P A B ⟨2 + m + a.val, by have := a.isLt; omega0⟩ ⟨r.val + 1, by have := r.isLt; omega0⟩ *
+        f ⟨r.val + 1, by have := r.isLt; omega0⟩) = 0 :=
+    (sumFinInt_congr (fun r => by
+      have hr0 : r.val + 1 ≠ 0 := by omega0
+      have hrm : r.val + 1 ≠ m + 1 := by have := r.isLt; omega0
+      have hra : r.val + 1 ≠ (m + 1) + (a.val + 1) := by have := r.isLt; omega0
+      rw [pivot0P_rowB]; dsimp only
+      rw [ite_eq_right hr0, ite_eq_right hrm, ite_eq_right hra, Arithmetic.zero_mul])).trans sumFinInt_zero
+  have hBotRest : sumFinInt (fun r : Fin m =>
+      pivot0P A B ⟨2 + m + a.val, by have := a.isLt; omega0⟩
+        ⟨(m + 1) + (r.val + 1), by have := r.isLt; omega0⟩ *
+        f ⟨(m + 1) + (r.val + 1), by have := r.isLt; omega0⟩) =
+      d * f ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ := by
+    have hS : sumFinInt (fun r : Fin m =>
+        pivot0P A B ⟨2 + m + a.val, by have := a.isLt; omega0⟩
+          ⟨(m + 1) + (r.val + 1), by have := r.isLt; omega0⟩ *
+          f ⟨(m + 1) + (r.val + 1), by have := r.isLt; omega0⟩) =
+        sumFinInt (fun r : Fin m =>
+          if r.val = a.val then d * f ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ else 0) :=
+      sumFinInt_congr (fun r => by
+        have hr0 : (m + 1) + (r.val + 1) ≠ 0 := by omega0
+        have hrm : (m + 1) + (r.val + 1) ≠ m + 1 := by omega0
+        rw [pivot0P_rowB]; dsimp only; rw [ite_eq_right hr0, ite_eq_right hrm]
+        cases decEq r.val a.val with
+        | isTrue hEq =>
+            have hEq1 : (m + 1) + (r.val + 1) = (m + 1) + (a.val + 1) := by omega0
+            have hFin : (⟨(m + 1) + (r.val + 1), by have := r.isLt; omega0⟩ :
+                Fin ((m + 1) + (m + 1))) = ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ :=
+              Fin.ext hEq1
+            rw [ite_eq_left hEq1, ite_eq_left hEq, hFin]
+        | isFalse hNe =>
+            have hNe1 : (m + 1) + (r.val + 1) ≠ (m + 1) + (a.val + 1) := by omega0
+            rw [ite_eq_right hNe1, ite_eq_right hNe, Arithmetic.zero_mul])
+    exact hS.trans (sumFinInt_single a _)
+  change pivot0P A B ⟨2 + m + a.val, _⟩ ⟨0, _⟩ * f ⟨0, _⟩ +
+      sumFinInt (fun r : Fin m => pivot0P A B ⟨2 + m + a.val, _⟩ ⟨r.val + 1, _⟩ * f ⟨r.val + 1, _⟩) +
+    (pivot0P A B ⟨2 + m + a.val, _⟩ ⟨m + 1, _⟩ * f ⟨m + 1, _⟩ +
+      sumFinInt (fun r : Fin m =>
+        pivot0P A B ⟨2 + m + a.val, _⟩ ⟨(m + 1) + (r.val + 1), _⟩ * f ⟨(m + 1) + (r.val + 1), _⟩)) = _
+  rw [ht0, ht1, hTopRest, hBotRest, Int.add_zero]
+  dsimp only [z0, d]; omega0
+
+private theorem pivot0_splitSum {m : Nat} (g : Fin ((m + 1) + (m + 1)) → Int) :
+    sumFinInt g = g ⟨0, by omega0⟩ + g ⟨1, by omega0⟩ +
+      sumFinInt (fun a : Fin m => g ⟨2 + a.val, by have := a.isLt; omega0⟩) +
+      sumFinInt (fun a : Fin m => g ⟨2 + m + a.val, by have := a.isLt; omega0⟩) := by
+  have hDim : (1 + 1) + (m + m) = (m + 1) + (m + 1) := by omega0
+  rw [← sumFinInt_cast hDim g, sumFinInt_split, sumFinInt_split, sumFinInt_split]
+  have hL0 : sumFinInt (fun i : Fin 1 => g ⟨i.val, by have := i.isLt; omega0⟩) = g ⟨0, by omega0⟩ := by
+    change g ⟨0, by omega0⟩ + 0 = g ⟨0, by omega0⟩; omega0
+  have hL1 : sumFinInt (fun i : Fin 1 => g ⟨1 + i.val, by have := i.isLt; omega0⟩) = g ⟨1, by omega0⟩ := by
+    change g ⟨1, by omega0⟩ + 0 = g ⟨1, by omega0⟩; omega0
+  have hRA : sumFinInt (fun a : Fin m => g ⟨(1 + 1) + a.val, by have := a.isLt; omega0⟩) =
+      sumFinInt (fun a : Fin m => g ⟨2 + a.val, by have := a.isLt; omega0⟩) :=
+    sumFinInt_congr (fun _ => rfl)
+  have hRB : sumFinInt (fun a : Fin m => g ⟨(1 + 1) + (m + a.val), by have := a.isLt; omega0⟩) =
+      sumFinInt (fun a : Fin m => g ⟨2 + m + a.val, by have := a.isLt; omega0⟩) :=
+    sumFinInt_congr (fun a => congrArg g (Fin.ext (show (1 + 1) + (m + a.val) = 2 + m + a.val by omega0)))
+  rw [hL0, hL1, hRA, hRB]
+  omega0
+
+private theorem pivot0P_inj {m : Nat} (A B : IntMat (m + 1))
+    (hd : A.get ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩ ≠ 0)
+    (x : Fin ((m + 1) + (m + 1)) → Int)
+    (hZero : ∀ r : Fin ((m + 1) + (m + 1)), sumFinInt (fun j => pivot0P A B j r * x j) = 0) :
+    ∀ j : Fin ((m + 1) + (m + 1)), x j = 0 := by
+  let z0 : Fin (m + 1) := ⟨0, Nat.zero_lt_succ m⟩
+  let d : Int := A.get z0 z0
+  have hXA : ∀ a : Fin m, x ⟨2 + a.val, by have := a.isLt; omega0⟩ = 0 := fun a => by
+    have hr := hZero ⟨a.val + 1, by have := a.isLt; omega0⟩
+    rw [pivot0_splitSum] at hr
+    have ha0 : a.val + 1 ≠ 0 := by omega0
+    have ham : a.val + 1 ≠ m + 1 := by have := a.isLt; omega0
+    have hP0 : pivot0P A B ⟨0, by omega0⟩ ⟨a.val + 1, by have := a.isLt; omega0⟩ = 0 := by
+      rw [pivot0P_row0]; exact ite_eq_right ha0
+    have hP1 : pivot0P A B ⟨1, by omega0⟩ ⟨a.val + 1, by have := a.isLt; omega0⟩ = 0 := by
+      rw [pivot0P_row1]; exact ite_eq_right ham
+    have hPA : sumFinInt (fun b : Fin m =>
+        pivot0P A B ⟨2 + b.val, by have := b.isLt; omega0⟩ ⟨a.val + 1, by have := a.isLt; omega0⟩ *
+          x ⟨2 + b.val, by have := b.isLt; omega0⟩) =
+        d * x ⟨2 + a.val, by have := a.isLt; omega0⟩ := by
+      have hS : sumFinInt (fun b : Fin m =>
+          pivot0P A B ⟨2 + b.val, by have := b.isLt; omega0⟩ ⟨a.val + 1, by have := a.isLt; omega0⟩ *
+            x ⟨2 + b.val, by have := b.isLt; omega0⟩) =
+          sumFinInt (fun b : Fin m =>
+            if b.val = a.val then d * x ⟨2 + a.val, by have := a.isLt; omega0⟩ else 0) :=
+        sumFinInt_congr (fun b => by
+          rw [pivot0P_rowA]; dsimp only; rw [ite_eq_right ha0]
+          cases decEq b.val a.val with
+          | isTrue hEq =>
+              have hEq1 : a.val + 1 = b.val + 1 := by omega0
+              have hFin : (⟨2 + b.val, by have := b.isLt; omega0⟩ : Fin ((m + 1) + (m + 1))) =
+                  ⟨2 + a.val, by have := a.isLt; omega0⟩ := Fin.ext (show 2 + b.val = 2 + a.val by omega0)
+              rw [ite_eq_left hEq1, ite_eq_left hEq, hFin]
+          | isFalse hNe =>
+              have hNe1 : a.val + 1 ≠ b.val + 1 := by omega0
+              rw [ite_eq_right hNe1, ite_eq_right ham, ite_eq_right hNe, Arithmetic.zero_mul])
+      exact hS.trans (sumFinInt_single a _)
+    have hPB : sumFinInt (fun b : Fin m =>
+        pivot0P A B ⟨2 + m + b.val, by have := b.isLt; omega0⟩ ⟨a.val + 1, by have := a.isLt; omega0⟩ *
+          x ⟨2 + m + b.val, by have := b.isLt; omega0⟩) = 0 :=
+      (sumFinInt_congr (fun b => by
+        have hba : a.val + 1 ≠ (m + 1) + (b.val + 1) := by have := a.isLt; omega0
+        rw [pivot0P_rowB]; dsimp only
+        rw [ite_eq_right ha0, ite_eq_right ham, ite_eq_right hba, Arithmetic.zero_mul])).trans sumFinInt_zero
+    rw [hP0, hP1, Arithmetic.zero_mul, Arithmetic.zero_mul, hPA, hPB] at hr
+    have hMul0 : d * x ⟨2 + a.val, by have := a.isLt; omega0⟩ = 0 := by omega0
+    exact match Arithmetic.eq_zero_of_mul_eq_zero hMul0 with
+      | Or.inl h => False.elim (hd h)
+      | Or.inr h => h
+  have hXB : ∀ a : Fin m, x ⟨2 + m + a.val, by have := a.isLt; omega0⟩ = 0 := fun a => by
+    have hr := hZero ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩
+    rw [pivot0_splitSum] at hr
+    have ha0 : (m + 1) + (a.val + 1) ≠ 0 := by omega0
+    have ham : (m + 1) + (a.val + 1) ≠ m + 1 := by omega0
+    have hP0 : pivot0P A B ⟨0, by omega0⟩ ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ = 0 := by
+      rw [pivot0P_row0]; exact ite_eq_right ha0
+    have hP1 : pivot0P A B ⟨1, by omega0⟩ ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ = 0 := by
+      rw [pivot0P_row1]; exact ite_eq_right ham
+    have hPA : sumFinInt (fun b : Fin m =>
+        pivot0P A B ⟨2 + b.val, by have := b.isLt; omega0⟩
+          ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ *
+          x ⟨2 + b.val, by have := b.isLt; omega0⟩) = 0 :=
+      (sumFinInt_congr (fun b => by rw [hXA b, Int.mul_zero])).trans sumFinInt_zero
+    have hPB : sumFinInt (fun b : Fin m =>
+        pivot0P A B ⟨2 + m + b.val, by have := b.isLt; omega0⟩
+          ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ *
+          x ⟨2 + m + b.val, by have := b.isLt; omega0⟩) =
+        d * x ⟨2 + m + a.val, by have := a.isLt; omega0⟩ := by
+      have hS : sumFinInt (fun b : Fin m =>
+          pivot0P A B ⟨2 + m + b.val, by have := b.isLt; omega0⟩
+            ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ *
+            x ⟨2 + m + b.val, by have := b.isLt; omega0⟩) =
+          sumFinInt (fun b : Fin m =>
+            if b.val = a.val then d * x ⟨2 + m + a.val, by have := a.isLt; omega0⟩ else 0) :=
+        sumFinInt_congr (fun b => by
+          rw [pivot0P_rowB]; dsimp only; rw [ite_eq_right ha0, ite_eq_right ham]
+          cases decEq b.val a.val with
+          | isTrue hEq =>
+              have hEq1 : (m + 1) + (a.val + 1) = (m + 1) + (b.val + 1) := by omega0
+              have hFin : (⟨2 + m + b.val, by have := b.isLt; omega0⟩ : Fin ((m + 1) + (m + 1))) =
+                  ⟨2 + m + a.val, by have := a.isLt; omega0⟩ :=
+                Fin.ext (show 2 + m + b.val = 2 + m + a.val by omega0)
+              rw [ite_eq_left hEq1, ite_eq_left hEq, hFin]
+          | isFalse hNe =>
+              have hNe1 : (m + 1) + (a.val + 1) ≠ (m + 1) + (b.val + 1) := by omega0
+              rw [ite_eq_right hNe1, ite_eq_right hNe, Arithmetic.zero_mul])
+      exact hS.trans (sumFinInt_single a _)
+    rw [hP0, hP1, Arithmetic.zero_mul, Arithmetic.zero_mul, hPA, hPB] at hr
+    have hMul0 : d * x ⟨2 + m + a.val, by have := a.isLt; omega0⟩ = 0 := by omega0
+    exact match Arithmetic.eq_zero_of_mul_eq_zero hMul0 with
+      | Or.inl h => False.elim (hd h)
+      | Or.inr h => h
+  have hX0 : x ⟨0, by omega0⟩ = 0 := by
+    have hr := hZero ⟨0, by omega0⟩
+    rw [pivot0_splitSum] at hr
+    have hPA : sumFinInt (fun b : Fin m =>
+        pivot0P A B ⟨2 + b.val, by have := b.isLt; omega0⟩ ⟨0, by omega0⟩ *
+          x ⟨2 + b.val, by have := b.isLt; omega0⟩) = 0 :=
+      (sumFinInt_congr (fun b => by rw [hXA b, Int.mul_zero])).trans sumFinInt_zero
+    have hPB : sumFinInt (fun b : Fin m =>
+        pivot0P A B ⟨2 + m + b.val, by have := b.isLt; omega0⟩ ⟨0, by omega0⟩ *
+          x ⟨2 + m + b.val, by have := b.isLt; omega0⟩) = 0 :=
+      (sumFinInt_congr (fun b => by rw [hXB b, Int.mul_zero])).trans sumFinInt_zero
+    have hP0 : pivot0P A B ⟨0, by omega0⟩ ⟨0, by omega0⟩ = d := rfl
+    have hP1 : pivot0P A B ⟨1, by omega0⟩ ⟨0, by omega0⟩ = 0 := by
+      have h0m : (0 : Nat) ≠ m + 1 := by omega0
+      rw [pivot0P_row1]; exact ite_eq_right h0m
+    rw [hP0, hP1, Arithmetic.zero_mul, hPA, hPB] at hr
+    have hMul0 : d * x ⟨0, by omega0⟩ = 0 := by omega0
+    exact match Arithmetic.eq_zero_of_mul_eq_zero hMul0 with
+      | Or.inl h => False.elim (hd h)
+      | Or.inr h => h
+  have hX1 : x ⟨1, by omega0⟩ = 0 := by
+    have hr := hZero ⟨m + 1, by omega0⟩
+    rw [pivot0_splitSum] at hr
+    have hPA : sumFinInt (fun b : Fin m =>
+        pivot0P A B ⟨2 + b.val, by have := b.isLt; omega0⟩ ⟨m + 1, by omega0⟩ *
+          x ⟨2 + b.val, by have := b.isLt; omega0⟩) = 0 :=
+      (sumFinInt_congr (fun b => by rw [hXA b, Int.mul_zero])).trans sumFinInt_zero
+    have hPB : sumFinInt (fun b : Fin m =>
+        pivot0P A B ⟨2 + m + b.val, by have := b.isLt; omega0⟩ ⟨m + 1, by omega0⟩ *
+          x ⟨2 + m + b.val, by have := b.isLt; omega0⟩) = 0 :=
+      (sumFinInt_congr (fun b => by rw [hXB b, Int.mul_zero])).trans sumFinInt_zero
+    have hP0 : pivot0P A B ⟨0, by omega0⟩ ⟨m + 1, by omega0⟩ = 0 := by
+      have hm0 : m + 1 ≠ 0 := by omega0
+      rw [pivot0P_row0]; exact ite_eq_right hm0
+    have hP1 : pivot0P A B ⟨1, by omega0⟩ ⟨m + 1, by omega0⟩ = d := by
+      rw [pivot0P_row1]; exact ite_eq_left rfl
+    rw [hP0, hP1, Arithmetic.zero_mul, hPA, hPB] at hr
+    have hMul0 : d * x ⟨1, by omega0⟩ = 0 := by omega0
+    exact match Arithmetic.eq_zero_of_mul_eq_zero hMul0 with
+      | Or.inl h => False.elim (hd h)
+      | Or.inr h => h
+  intro j
+  by_cases hj0 : j.val = 0
+  · have hFin : j = ⟨0, by omega0⟩ := Fin.ext hj0; rw [hFin]; exact hX0
+  · by_cases hj1 : j.val = 1
+    · have hFin : j = ⟨1, by omega0⟩ := Fin.ext hj1; rw [hFin]; exact hX1
+    · by_cases hjA : j.val < 2 + m
+      · let a : Fin m := ⟨j.val - 2, by omega0⟩
+        have hFin : j = ⟨2 + a.val, by have := a.isLt; omega0⟩ :=
+          Fin.ext (show j.val = 2 + (j.val - 2) by omega0)
+        rw [hFin]; exact hXA a
+      · let a : Fin m := ⟨j.val - (2 + m), by have := j.isLt; omega0⟩
+        have hFin : j = ⟨2 + m + a.val, by have := a.isLt; omega0⟩ :=
+          Fin.ext (show j.val = 2 + m + (j.val - (2 + m)) by omega0)
+        rw [hFin]; exact hXB a
+
+private def pivot0T0 {m : Nat} (A B : IntMat (m + 1)) : IntMat ((1 + 1) + (m + m)) :=
+  let d := A.get ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩
+  let d3 := d * d * d
+  IntMat.blockDiag (IntMat.blockDiag (IntMat.singleton d3) (IntMat.singleton d3))
+    (hermitianBlock (pivot0A' A B) (pivot0B' A B))
+
+private theorem hb_00 {m : Nat} (A B : IntMat (m + 1)) :
+    (hermitianBlock A B).get ⟨0, by omega0⟩ ⟨0, by omega0⟩ =
+      A.get ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩ :=
+  get_hermitianBlock_ll A B ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩
+
+private theorem hb_mm {m : Nat} (A B : IntMat (m + 1)) :
+    (hermitianBlock A B).get ⟨m + 1, by omega0⟩ ⟨m + 1, by omega0⟩ =
+      A.get ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩ :=
+  get_hermitianBlock_rr A B ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩
+
+private theorem hb_0a {m : Nat} (A B : IntMat (m + 1)) (a : Fin m) :
+    (hermitianBlock A B).get ⟨0, by omega0⟩ ⟨a.val + 1, by have := a.isLt; omega0⟩ =
+      A.get ⟨0, Nat.zero_lt_succ m⟩ a.succ :=
+  get_hermitianBlock_ll A B ⟨0, Nat.zero_lt_succ m⟩ a.succ
+
+private theorem hb_a0 {m : Nat} (A B : IntMat (m + 1)) (a : Fin m) :
+    (hermitianBlock A B).get ⟨a.val + 1, by have := a.isLt; omega0⟩ ⟨0, by omega0⟩ =
+      A.get a.succ ⟨0, Nat.zero_lt_succ m⟩ :=
+  get_hermitianBlock_ll A B a.succ ⟨0, Nat.zero_lt_succ m⟩
+
+private theorem hb_0b {m : Nat} (A B : IntMat (m + 1)) (a : Fin m) :
+    (hermitianBlock A B).get ⟨0, by omega0⟩ ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ =
+      -B.get ⟨0, Nat.zero_lt_succ m⟩ a.succ :=
+  get_hermitianBlock_lr A B ⟨0, Nat.zero_lt_succ m⟩ a.succ
+
+private theorem hb_b0 {m : Nat} (A B : IntMat (m + 1)) (a : Fin m) :
+    (hermitianBlock A B).get ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ ⟨0, by omega0⟩ =
+      B.get a.succ ⟨0, Nat.zero_lt_succ m⟩ :=
+  get_hermitianBlock_rl A B a.succ ⟨0, Nat.zero_lt_succ m⟩
+
+private theorem hb_ma {m : Nat} (A B : IntMat (m + 1)) (a : Fin m) :
+    (hermitianBlock A B).get ⟨m + 1, by omega0⟩ ⟨a.val + 1, by have := a.isLt; omega0⟩ =
+      B.get ⟨0, Nat.zero_lt_succ m⟩ a.succ :=
+  get_hermitianBlock_rl A B ⟨0, Nat.zero_lt_succ m⟩ a.succ
+
+private theorem hb_am {m : Nat} (A B : IntMat (m + 1)) (a : Fin m) :
+    (hermitianBlock A B).get ⟨a.val + 1, by have := a.isLt; omega0⟩ ⟨m + 1, by omega0⟩ =
+      -B.get a.succ ⟨0, Nat.zero_lt_succ m⟩ :=
+  get_hermitianBlock_lr A B a.succ ⟨0, Nat.zero_lt_succ m⟩
+
+private theorem hb_mb {m : Nat} (A B : IntMat (m + 1)) (a : Fin m) :
+    (hermitianBlock A B).get ⟨m + 1, by omega0⟩ ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ =
+      A.get ⟨0, Nat.zero_lt_succ m⟩ a.succ :=
+  get_hermitianBlock_rr A B ⟨0, Nat.zero_lt_succ m⟩ a.succ
+
+private theorem hb_bm {m : Nat} (A B : IntMat (m + 1)) (a : Fin m) :
+    (hermitianBlock A B).get ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ ⟨m + 1, by omega0⟩ =
+      A.get a.succ ⟨0, Nat.zero_lt_succ m⟩ :=
+  get_hermitianBlock_rr A B a.succ ⟨0, Nat.zero_lt_succ m⟩
+
+private theorem hb_ll {m : Nat} (A B : IntMat (m + 1)) (a b : Fin m) :
+    (hermitianBlock A B).get ⟨a.val + 1, by have := a.isLt; omega0⟩ ⟨b.val + 1, by have := b.isLt; omega0⟩ =
+      A.get a.succ b.succ :=
+  get_hermitianBlock_ll A B a.succ b.succ
+
+private theorem hb_lr {m : Nat} (A B : IntMat (m + 1)) (a b : Fin m) :
+    (hermitianBlock A B).get ⟨a.val + 1, by have := a.isLt; omega0⟩
+      ⟨(m + 1) + (b.val + 1), by have := b.isLt; omega0⟩ = -B.get a.succ b.succ :=
+  get_hermitianBlock_lr A B a.succ b.succ
+
+private theorem hb_rl {m : Nat} (A B : IntMat (m + 1)) (a b : Fin m) :
+    (hermitianBlock A B).get ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩
+      ⟨b.val + 1, by have := b.isLt; omega0⟩ = B.get a.succ b.succ :=
+  get_hermitianBlock_rl A B a.succ b.succ
+
+private theorem hb_rr {m : Nat} (A B : IntMat (m + 1)) (a b : Fin m) :
+    (hermitianBlock A B).get ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩
+      ⟨(m + 1) + (b.val + 1), by have := b.isLt; omega0⟩ = A.get a.succ b.succ :=
+  get_hermitianBlock_rr A B a.succ b.succ
+
+private theorem pivot0_cong_row0 {m : Nat} (A B : IntMat (m + 1)) (hSkew : IsSkewSymmetric B)
+    (j : Fin ((m + 1) + (m + 1))) :
+    (pivot0T0 A B).get ⟨0, by omega0⟩ ⟨j.val, by have := j.isLt; omega0⟩ =
+      sumFinInt (fun r => pivot0P A B ⟨0, by omega0⟩ r *
+        sumFinInt (fun c => pivot0P A B j c * (hermitianBlock A B).get r c)) := by
+  let z0 : Fin (m + 1) := ⟨0, Nat.zero_lt_succ m⟩
+  let d : Int := A.get z0 z0
+  let d3 : Int := d * d * d
+  let D2 := IntMat.blockDiag (IntMat.singleton d3) (IntMat.singleton d3)
+  have hB00 : B.get z0 z0 = 0 := isSkewSymmetric_diag_zero hSkew z0
+  rw [pivot0P_sum0]
+  unfold pivot0T0; dsimp only
+  by_cases hj0 : j.val = 0
+  · have hjF : j = ⟨0, by omega0⟩ := Fin.ext hj0
+    rw [hjF, pivot0P_sum0, hb_00,
+        IntMat.get_blockDiag_ll D2 (hermitianBlock (pivot0A' A B) (pivot0B' A B)) ⟨0, by omega0⟩ ⟨0, by omega0⟩,
+        IntMat.get_blockDiag_ll (IntMat.singleton d3) (IntMat.singleton d3) ⟨0, by omega0⟩ ⟨0, by omega0⟩]
+    unfold IntMat.singleton; rw [IntMat.get_ofFn]
+    exact Arithmetic.mul_assoc d d d
+  · by_cases hj1 : j.val = 1
+    · have hjF : j = ⟨1, by omega0⟩ := Fin.ext hj1
+      have hM0m : (hermitianBlock A B).get ⟨0, by omega0⟩ ⟨m + 1, by omega0⟩ = 0 := by
+        have h := get_hermitianBlock_lr A B z0 z0; rw [hB00] at h; exact h
+      rw [hjF, pivot0P_sum1, hM0m, Int.mul_zero, Int.mul_zero,
+          IntMat.get_blockDiag_ll D2 (hermitianBlock (pivot0A' A B) (pivot0B' A B)) ⟨0, by omega0⟩ ⟨1, by omega0⟩]
+      exact IntMat.get_blockDiag_lr (IntMat.singleton d3) (IntMat.singleton d3)
+        ⟨0, Nat.zero_lt_succ 0⟩ ⟨0, Nat.zero_lt_succ 0⟩
+    · by_cases hjA : j.val < 2 + m
+      · let b : Fin m := ⟨j.val - 2, by omega0⟩
+        have hjF : j = ⟨2 + b.val, by have := b.isLt; omega0⟩ := Fin.ext (show j.val = 2 + (j.val - 2) by omega0)
+        have hM0m : (hermitianBlock A B).get ⟨0, by omega0⟩ ⟨m + 1, by omega0⟩ = 0 := by
+          have h := get_hermitianBlock_lr A B z0 z0; rw [hB00] at h; exact h
+        rw [hjF, pivot0P_sumA]; dsimp only
+        rw [hb_00, hb_0a A B b, hM0m,
+            Int.mul_zero, Int.add_zero, Arithmetic.neg_mul, Arithmetic.mul_comm (A.get z0 b.succ) d]
+        have hZ : -(d * A.get z0 b.succ) + d * A.get z0 b.succ = 0 := by omega0
+        rw [hZ, Int.mul_zero]
+        exact IntMat.get_blockDiag_lr D2 (hermitianBlock (pivot0A' A B) (pivot0B' A B))
+          ⟨0, by omega0⟩ ⟨b.val, by have := b.isLt; omega0⟩
+      · let b : Fin m := ⟨j.val - (2 + m), by have := j.isLt; omega0⟩
+        have hjF : j = ⟨2 + m + b.val, by have := b.isLt; omega0⟩ :=
+          Fin.ext (show j.val = 2 + m + (j.val - (2 + m)) by omega0)
+        have hM0m : (hermitianBlock A B).get ⟨0, by omega0⟩ ⟨m + 1, by omega0⟩ = 0 := by
+          have h := get_hermitianBlock_lr A B z0 z0; rw [hB00] at h; exact h
+        rw [hjF, pivot0P_sumB]; dsimp only
+        rw [hb_00, hM0m, hb_0b A B b,
+            Int.mul_zero, Int.add_zero, Arithmetic.mul_neg, Arithmetic.mul_comm (B.get z0 b.succ) d]
+        have hZ : d * B.get z0 b.succ + -(d * B.get z0 b.succ) = 0 := by omega0
+        rw [hZ, Int.mul_zero]
+        have hIdx : (⟨2 + m + b.val, by have := b.isLt; omega0⟩ : Fin ((1 + 1) + (m + m))) =
+            ⟨(1 + 1) + (m + b.val), by have := b.isLt; omega0⟩ :=
+          Fin.ext (show 2 + m + b.val = (1 + 1) + (m + b.val) by omega0)
+        rw [hIdx]
+        exact IntMat.get_blockDiag_lr D2 (hermitianBlock (pivot0A' A B) (pivot0B' A B))
+          ⟨0, by omega0⟩ ⟨m + b.val, by have := b.isLt; omega0⟩
+
+private theorem pivot0_cong_row1 {m : Nat} (A B : IntMat (m + 1)) (hSkew : IsSkewSymmetric B)
+    (j : Fin ((m + 1) + (m + 1))) :
+    (pivot0T0 A B).get ⟨1, by omega0⟩ ⟨j.val, by have := j.isLt; omega0⟩ =
+      sumFinInt (fun r => pivot0P A B ⟨1, by omega0⟩ r *
+        sumFinInt (fun c => pivot0P A B j c * (hermitianBlock A B).get r c)) := by
+  let z0 : Fin (m + 1) := ⟨0, Nat.zero_lt_succ m⟩
+  let d : Int := A.get z0 z0
+  let d3 : Int := d * d * d
+  let D2 := IntMat.blockDiag (IntMat.singleton d3) (IntMat.singleton d3)
+  have hB00 : B.get z0 z0 = 0 := isSkewSymmetric_diag_zero hSkew z0
+  rw [pivot0P_sum1]
+  unfold pivot0T0; dsimp only
+  by_cases hj0 : j.val = 0
+  · have hjF : j = ⟨0, by omega0⟩ := Fin.ext hj0
+    have hMm0 : (hermitianBlock A B).get ⟨m + 1, by omega0⟩ ⟨0, by omega0⟩ = 0 := by
+      have h := get_hermitianBlock_rl A B z0 z0; rw [hB00] at h; exact h
+    rw [hjF, pivot0P_sum0, hMm0, Int.mul_zero, Int.mul_zero,
+        IntMat.get_blockDiag_ll D2 (hermitianBlock (pivot0A' A B) (pivot0B' A B)) ⟨1, by omega0⟩ ⟨0, by omega0⟩]
+    exact IntMat.get_blockDiag_rl (IntMat.singleton d3) (IntMat.singleton d3)
+      ⟨0, Nat.zero_lt_succ 0⟩ ⟨0, Nat.zero_lt_succ 0⟩
+  · by_cases hj1 : j.val = 1
+    · have hjF : j = ⟨1, by omega0⟩ := Fin.ext hj1
+      have hD2_11 : D2.get ⟨1, by omega0⟩ ⟨1, by omega0⟩ = d3 :=
+        (IntMat.get_blockDiag_rr (IntMat.singleton d3) (IntMat.singleton d3)
+          ⟨0, Nat.zero_lt_succ 0⟩ ⟨0, Nat.zero_lt_succ 0⟩).trans (IntMat.get_ofFn _ _ _)
+      rw [hjF, pivot0P_sum1, hb_mm,
+          IntMat.get_blockDiag_ll D2 (hermitianBlock (pivot0A' A B) (pivot0B' A B)) ⟨1, by omega0⟩ ⟨1, by omega0⟩,
+          hD2_11]
+      exact Arithmetic.mul_assoc d d d
+    · by_cases hjA : j.val < 2 + m
+      · let b : Fin m := ⟨j.val - 2, by omega0⟩
+        have hjF : j = ⟨2 + b.val, by have := b.isLt; omega0⟩ := Fin.ext (show j.val = 2 + (j.val - 2) by omega0)
+        have hMm0 : (hermitianBlock A B).get ⟨m + 1, by omega0⟩ ⟨0, by omega0⟩ = 0 := by
+          have h := get_hermitianBlock_rl A B z0 z0; rw [hB00] at h; exact h
+        rw [hjF, pivot0P_sumA]; dsimp only
+        rw [hMm0, hb_ma A B b, hb_mm,
+            Int.mul_zero, Arithmetic.zero_add, Arithmetic.neg_mul, Arithmetic.mul_comm (B.get z0 b.succ) d]
+        have hZ : d * B.get z0 b.succ + -(d * B.get z0 b.succ) = 0 := by omega0
+        rw [hZ, Int.mul_zero]
+        exact IntMat.get_blockDiag_lr D2 (hermitianBlock (pivot0A' A B) (pivot0B' A B))
+          ⟨1, by omega0⟩ ⟨b.val, by have := b.isLt; omega0⟩
+      · let b : Fin m := ⟨j.val - (2 + m), by have := j.isLt; omega0⟩
+        have hjF : j = ⟨2 + m + b.val, by have := b.isLt; omega0⟩ :=
+          Fin.ext (show j.val = 2 + m + (j.val - (2 + m)) by omega0)
+        have hMm0 : (hermitianBlock A B).get ⟨m + 1, by omega0⟩ ⟨0, by omega0⟩ = 0 := by
+          have h := get_hermitianBlock_rl A B z0 z0; rw [hB00] at h; exact h
+        rw [hjF, pivot0P_sumB]; dsimp only
+        rw [hMm0, hb_mm, hb_mb A B b,
+            Int.mul_zero, Arithmetic.zero_add, Arithmetic.neg_mul, Arithmetic.mul_comm (A.get z0 b.succ) d]
+        have hZ : -(d * A.get z0 b.succ) + d * A.get z0 b.succ = 0 := by omega0
+        rw [hZ, Int.mul_zero]
+        have hIdx : (⟨2 + m + b.val, by have := b.isLt; omega0⟩ : Fin ((1 + 1) + (m + m))) =
+            ⟨(1 + 1) + (m + b.val), by have := b.isLt; omega0⟩ :=
+          Fin.ext (show 2 + m + b.val = (1 + 1) + (m + b.val) by omega0)
+        rw [hIdx]
+        exact IntMat.get_blockDiag_lr D2 (hermitianBlock (pivot0A' A B) (pivot0B' A B))
+          ⟨1, by omega0⟩ ⟨m + b.val, by have := b.isLt; omega0⟩
+
+private theorem pivot0_cong_rowA {m : Nat} (A B : IntMat (m + 1))
+    (hSym : IsSymmetric A) (hSkew : IsSkewSymmetric B)
+    (a : Fin m) (j : Fin ((m + 1) + (m + 1))) :
+    (pivot0T0 A B).get ⟨2 + a.val, by have := a.isLt; omega0⟩ ⟨j.val, by have := j.isLt; omega0⟩ =
+      sumFinInt (fun r => pivot0P A B ⟨2 + a.val, by have := a.isLt; omega0⟩ r *
+        sumFinInt (fun c => pivot0P A B j c * (hermitianBlock A B).get r c)) := by
+  let z0 : Fin (m + 1) := ⟨0, Nat.zero_lt_succ m⟩
+  let d : Int := A.get z0 z0
+  let d3 : Int := d * d * d
+  let D2 := IntMat.blockDiag (IntMat.singleton d3) (IntMat.singleton d3)
+  have hB00 : B.get z0 z0 = 0 := isSkewSymmetric_diag_zero hSkew z0
+  have hM0m : (hermitianBlock A B).get ⟨0, by omega0⟩ ⟨m + 1, by omega0⟩ = 0 := by
+    have h := get_hermitianBlock_lr A B z0 z0; rw [hB00] at h; exact h
+  have hMm0 : (hermitianBlock A B).get ⟨m + 1, by omega0⟩ ⟨0, by omega0⟩ = 0 := by
+    have h := get_hermitianBlock_rl A B z0 z0; rw [hB00] at h; exact h
+  rw [pivot0P_sumA]
+  unfold pivot0T0
+  by_cases hj0 : j.val = 0
+  · have hjF : j = ⟨0, by omega0⟩ := Fin.ext hj0
+    rw [hjF, pivot0P_sum0, pivot0P_sum0, pivot0P_sum0,
+        hb_00, hb_a0 A B a, hMm0,
+        Int.mul_zero, Int.mul_zero, Int.add_zero, hSym a.succ z0, Arithmetic.neg_mul,
+        Arithmetic.mul_comm (A.get z0 a.succ) (d * d), Arithmetic.mul_assoc d d (A.get z0 a.succ)]
+    have hZ : -(d * (d * A.get z0 a.succ)) + d * (d * A.get z0 a.succ) = 0 := by omega0
+    rw [hZ]
+    exact IntMat.get_blockDiag_rl D2 (hermitianBlock (pivot0A' A B) (pivot0B' A B))
+      ⟨a.val, by have := a.isLt; omega0⟩ ⟨0, by omega0⟩
+  · by_cases hj1 : j.val = 1
+    · have hjF : j = ⟨1, by omega0⟩ := Fin.ext hj1
+      rw [hjF, pivot0P_sum1, pivot0P_sum1, pivot0P_sum1,
+          hM0m, hb_am A B a, hb_mm,
+          Int.mul_zero, Int.mul_zero, Arithmetic.zero_add, hSkew a.succ z0]
+      have hNegNeg : -(-B.get z0 a.succ) = B.get z0 a.succ := by omega0
+      rw [hNegNeg, Arithmetic.neg_mul, Arithmetic.mul_comm (B.get z0 a.succ) (d * d),
+          Arithmetic.mul_assoc d d (B.get z0 a.succ)]
+      have hZ : d * (d * B.get z0 a.succ) + -(d * (d * B.get z0 a.succ)) = 0 := by omega0
+      rw [hZ]
+      exact IntMat.get_blockDiag_rl D2 (hermitianBlock (pivot0A' A B) (pivot0B' A B))
+        ⟨a.val, by have := a.isLt; omega0⟩ ⟨1, by omega0⟩
+    · by_cases hjA : j.val < 2 + m
+      · let b : Fin m := ⟨j.val - 2, by omega0⟩
+        have hjF : j = ⟨2 + b.val, by have := b.isLt; omega0⟩ := Fin.ext (show j.val = 2 + (j.val - 2) by omega0)
+        rw [hjF, pivot0P_sumA, pivot0P_sumA, pivot0P_sumA]; dsimp only
+        rw [hb_00, hb_0a A B b, hM0m, hb_a0 A B a, hb_am A B a,
+            hMm0, hb_ma A B b, hb_mm, hb_ll A B a b,
+            IntMat.get_blockDiag_rr D2 (hermitianBlock (pivot0A' A B) (pivot0B' A B))
+              ⟨a.val, by have := a.isLt; omega0⟩ ⟨b.val, by have := b.isLt; omega0⟩,
+            get_hermitianBlock_ll (pivot0A' A B) (pivot0B' A B) a b]
+        unfold pivot0A'; rw [IntMat.get_ofFn]
+        rw [hSym z0 a.succ, hSkew z0 a.succ]
+        exact pivot0_alg_ll d (A.get a.succ z0) (A.get z0 b.succ) (B.get a.succ z0) (B.get z0 b.succ)
+          (A.get a.succ b.succ)
+      · let b : Fin m := ⟨j.val - (2 + m), by have := j.isLt; omega0⟩
+        have hjF : j = ⟨2 + m + b.val, by have := b.isLt; omega0⟩ :=
+          Fin.ext (show j.val = 2 + m + (j.val - (2 + m)) by omega0)
+        rw [hjF, pivot0P_sumB, pivot0P_sumB, pivot0P_sumB]; dsimp only
+        rw [hb_00, hM0m, hb_0b A B b, hb_a0 A B a, hb_am A B a,
+            hMm0, hb_mm, hb_mb A B b, hb_lr A B a b]
+        have hIdx : (⟨2 + m + b.val, by have := b.isLt; omega0⟩ : Fin ((1 + 1) + (m + m))) =
+            ⟨(1 + 1) + (m + b.val), by have := b.isLt; omega0⟩ :=
+          Fin.ext (show 2 + m + b.val = (1 + 1) + (m + b.val) by omega0)
+        rw [hIdx,
+            IntMat.get_blockDiag_rr D2 (hermitianBlock (pivot0A' A B) (pivot0B' A B))
+              ⟨a.val, by have := a.isLt; omega0⟩ ⟨m + b.val, by have := b.isLt; omega0⟩,
+            get_hermitianBlock_lr (pivot0A' A B) (pivot0B' A B) a b]
+        unfold pivot0B'; rw [IntMat.get_ofFn]
+        rw [hSym z0 a.succ, hSkew z0 a.succ]
+        exact pivot0_alg_lr d (A.get a.succ z0) (A.get z0 b.succ) (B.get a.succ z0) (B.get z0 b.succ)
+          (B.get a.succ b.succ)
+
+private theorem pivot0_cong_rowB {m : Nat} (A B : IntMat (m + 1))
+    (hSym : IsSymmetric A) (hSkew : IsSkewSymmetric B)
+    (a : Fin m) (j : Fin ((m + 1) + (m + 1))) :
+    (pivot0T0 A B).get ⟨2 + m + a.val, by have := a.isLt; omega0⟩ ⟨j.val, by have := j.isLt; omega0⟩ =
+      sumFinInt (fun r => pivot0P A B ⟨2 + m + a.val, by have := a.isLt; omega0⟩ r *
+        sumFinInt (fun c => pivot0P A B j c * (hermitianBlock A B).get r c)) := by
+  let z0 : Fin (m + 1) := ⟨0, Nat.zero_lt_succ m⟩
+  let d : Int := A.get z0 z0
+  let d3 : Int := d * d * d
+  let D2 := IntMat.blockDiag (IntMat.singleton d3) (IntMat.singleton d3)
+  have hB00 : B.get z0 z0 = 0 := isSkewSymmetric_diag_zero hSkew z0
+  have hM0m : (hermitianBlock A B).get ⟨0, by omega0⟩ ⟨m + 1, by omega0⟩ = 0 := by
+    have h := get_hermitianBlock_lr A B z0 z0; rw [hB00] at h; exact h
+  have hMm0 : (hermitianBlock A B).get ⟨m + 1, by omega0⟩ ⟨0, by omega0⟩ = 0 := by
+    have h := get_hermitianBlock_rl A B z0 z0; rw [hB00] at h; exact h
+  have hIdxI : (⟨2 + m + a.val, by have := a.isLt; omega0⟩ : Fin ((1 + 1) + (m + m))) =
+      ⟨(1 + 1) + (m + a.val), by have := a.isLt; omega0⟩ :=
+    Fin.ext (show 2 + m + a.val = (1 + 1) + (m + a.val) by omega0)
+  rw [pivot0P_sumB, hIdxI]
+  unfold pivot0T0
+  by_cases hj0 : j.val = 0
+  · have hjF : j = ⟨0, by omega0⟩ := Fin.ext hj0
+    rw [hjF, pivot0P_sum0, pivot0P_sum0, pivot0P_sum0,
+        hb_00, hMm0, hb_b0 A B a,
+        Int.mul_zero, Int.mul_zero, Int.add_zero, hSkew z0 a.succ, Arithmetic.neg_mul,
+        Arithmetic.mul_comm (B.get a.succ z0) (d * d), Arithmetic.mul_assoc d d (B.get a.succ z0)]
+    have hZ : -(d * (d * B.get a.succ z0)) + d * (d * B.get a.succ z0) = 0 := by omega0
+    rw [hZ]
+    exact IntMat.get_blockDiag_rl D2 (hermitianBlock (pivot0A' A B) (pivot0B' A B))
+      ⟨m + a.val, by have := a.isLt; omega0⟩ ⟨0, by omega0⟩
+  · by_cases hj1 : j.val = 1
+    · have hjF : j = ⟨1, by omega0⟩ := Fin.ext hj1
+      rw [hjF, pivot0P_sum1, pivot0P_sum1, pivot0P_sum1,
+          hM0m, hb_mm, hb_bm A B a,
+          Int.mul_zero, Int.mul_zero, Arithmetic.zero_add, hSym z0 a.succ, Arithmetic.neg_mul,
+          Arithmetic.mul_comm (A.get a.succ z0) (d * d), Arithmetic.mul_assoc d d (A.get a.succ z0)]
+      have hZ : -(d * (d * A.get a.succ z0)) + d * (d * A.get a.succ z0) = 0 := by omega0
+      rw [hZ]
+      exact IntMat.get_blockDiag_rl D2 (hermitianBlock (pivot0A' A B) (pivot0B' A B))
+        ⟨m + a.val, by have := a.isLt; omega0⟩ ⟨1, by omega0⟩
+    · by_cases hjA : j.val < 2 + m
+      · let b : Fin m := ⟨j.val - 2, by omega0⟩
+        have hjF : j = ⟨2 + b.val, by have := b.isLt; omega0⟩ := Fin.ext (show j.val = 2 + (j.val - 2) by omega0)
+        rw [hjF, pivot0P_sumA, pivot0P_sumA, pivot0P_sumA]; dsimp only
+        rw [hb_00, hb_0a A B b, hM0m, hMm0, hb_ma A B b, hb_mm,
+            hb_b0 A B a, hb_bm A B a, hb_rl A B a b,
+            IntMat.get_blockDiag_rr D2 (hermitianBlock (pivot0A' A B) (pivot0B' A B))
+              ⟨m + a.val, by have := a.isLt; omega0⟩ ⟨b.val, by have := b.isLt; omega0⟩,
+            get_hermitianBlock_rl (pivot0A' A B) (pivot0B' A B) a b]
+        unfold pivot0B'; rw [IntMat.get_ofFn]
+        rw [hSym z0 a.succ, hSkew z0 a.succ]
+        exact pivot0_alg_rl d (A.get a.succ z0) (A.get z0 b.succ) (B.get a.succ z0) (B.get z0 b.succ)
+          (B.get a.succ b.succ)
+      · let b : Fin m := ⟨j.val - (2 + m), by have := j.isLt; omega0⟩
+        have hjF : j = ⟨2 + m + b.val, by have := b.isLt; omega0⟩ :=
+          Fin.ext (show j.val = 2 + m + (j.val - (2 + m)) by omega0)
+        rw [hjF, pivot0P_sumB, pivot0P_sumB, pivot0P_sumB]; dsimp only
+        rw [hb_00, hM0m, hb_0b A B b, hMm0, hb_mm, hb_mb A B b,
+            hb_b0 A B a, hb_bm A B a, hb_rr A B a b]
+        have hIdxJ : (⟨2 + m + b.val, by have := b.isLt; omega0⟩ : Fin ((1 + 1) + (m + m))) =
+            ⟨(1 + 1) + (m + b.val), by have := b.isLt; omega0⟩ :=
+          Fin.ext (show 2 + m + b.val = (1 + 1) + (m + b.val) by omega0)
+        rw [hIdxJ,
+            IntMat.get_blockDiag_rr D2 (hermitianBlock (pivot0A' A B) (pivot0B' A B))
+              ⟨m + a.val, by have := a.isLt; omega0⟩ ⟨m + b.val, by have := b.isLt; omega0⟩,
+            get_hermitianBlock_rr (pivot0A' A B) (pivot0B' A B) a b]
+        unfold pivot0A'; rw [IntMat.get_ofFn]
+        rw [hSym z0 a.succ, hSkew z0 a.succ]
+        exact pivot0_alg_rr d (A.get a.succ z0) (A.get z0 b.succ) (B.get a.succ z0) (B.get z0 b.succ)
+          (A.get a.succ b.succ)
+
 /-- Pivot-at-0 Hermitian Schur step: if `A_{0, 0} = d ≠ 0`, `hermitianBlock A B` is integrally
 congruent to `diag(d³, d³) ⊕ hermitianBlock A' B'` for symmetric `A'` and skew-symmetric `B'`. -/
 private theorem hermitianBlock_pivot0 {m : Nat} (A B : IntMat (m + 1))
@@ -342,28 +1134,17 @@ private theorem hermitianBlock_pivot0 {m : Nat} (A B : IntMat (m + 1))
         else ⟨rest.pos, rest.neg + 2, rest.nullity⟩ := by
   let z0 : Fin (m + 1) := ⟨0, Nat.zero_lt_succ m⟩
   let d : Int := A.get z0 z0
-  have hB00 : B.get z0 z0 = 0 := isSkewSymmetric_diag_zero hSkew z0
-  let A' : IntMat m := IntMat.ofFn (fun i j =>
-    d * d * A.get i.succ j.succ -
-      d * (A.get i.succ z0 * A.get z0 j.succ - B.get i.succ z0 * B.get z0 j.succ))
-  let B' : IntMat m := IntMat.ofFn (fun i j =>
-    d * d * B.get i.succ j.succ -
-      d * (B.get i.succ z0 * A.get z0 j.succ + A.get i.succ z0 * B.get z0 j.succ))
-  have hA'get : ∀ i j : Fin m, A'.get i j =
-      d * d * A.get i.succ j.succ -
-        d * (A.get i.succ z0 * A.get z0 j.succ - B.get i.succ z0 * B.get z0 j.succ) :=
-    fun i j => IntMat.get_ofFn _ i j
-  have hB'get : ∀ i j : Fin m, B'.get i j =
-      d * d * B.get i.succ j.succ -
-        d * (B.get i.succ z0 * A.get z0 j.succ + A.get i.succ z0 * B.get z0 j.succ) :=
-    fun i j => IntMat.get_ofFn _ i j
+  let A' : IntMat m := pivot0A' A B
+  let B' : IntMat m := pivot0B' A B
   have hSym' : IsSymmetric A' := fun i j => by
-    rw [hA'get i j, hA'get j i, hSym i.succ j.succ, hSym i.succ z0, hSym z0 j.succ,
+    unfold A' pivot0A'; rw [IntMat.get_ofFn, IntMat.get_ofFn]
+    rw [hSym i.succ j.succ, hSym i.succ z0, hSym z0 j.succ,
         Arithmetic.mul_comm (A.get z0 i.succ) (A.get j.succ z0),
         hSkew i.succ z0, hSkew z0 j.succ, Arithmetic.neg_mul_neg,
         Arithmetic.mul_comm (B.get z0 i.succ) (B.get j.succ z0)]
   have hSkew' : IsSkewSymmetric B' := fun i j => by
-    rw [hB'get i j, hB'get j i, hSkew i.succ j.succ, hSkew i.succ z0, hSkew z0 j.succ,
+    unfold B' pivot0B'; rw [IntMat.get_ofFn, IntMat.get_ofFn]
+    rw [hSkew i.succ j.succ, hSkew i.succ z0, hSkew z0 j.succ,
         hSym i.succ z0, hSym z0 j.succ, Arithmetic.mul_neg (d * d),
         Arithmetic.neg_mul (B.get z0 i.succ), Arithmetic.mul_neg (A.get z0 i.succ),
         Arithmetic.mul_comm (B.get z0 i.succ) (A.get j.succ z0),
@@ -371,771 +1152,53 @@ private theorem hermitianBlock_pivot0 {m : Nat} (A B : IntMat (m + 1))
     have hNegAdd : -(A.get j.succ z0 * B.get z0 i.succ) + -(B.get j.succ z0 * A.get z0 i.succ) =
         -(B.get j.succ z0 * A.get z0 i.succ + A.get j.succ z0 * B.get z0 i.succ) := by omega0
     rw [hNegAdd, Arithmetic.mul_neg]
-    omega0
+    dsimp only [z0, d]; omega0
   refine ⟨A', B', hSym', hSkew', ?_⟩
   let d3 : Int := d * d * d
   let D2 : IntMat (1 + 1) := IntMat.blockDiag (IntMat.singleton d3) (IntMat.singleton d3)
-  let T0 : IntMat ((1 + 1) + (m + m)) := IntMat.blockDiag D2 (hermitianBlock A' B')
+  let T0 : IntMat ((1 + 1) + (m + m)) := pivot0T0 A B
   have hDim : (1 + 1) + (m + m) = (m + 1) + (m + 1) := by omega0
   let T : IntMat ((m + 1) + (m + 1)) := IntMat.ofFn (fun i j =>
     T0.get ⟨i.val, hDim.symm ▸ i.isLt⟩ ⟨j.val, hDim.symm ▸ j.isLt⟩)
-  have hTget : ∀ i j : Fin ((m + 1) + (m + 1)),
-      T.get i j = T0.get ⟨i.val, hDim.symm ▸ i.isLt⟩ ⟨j.val, hDim.symm ▸ j.isLt⟩ :=
-    fun i j => IntMat.get_ofFn _ i j
   have hSymD2 : IsSymmetric D2 := isSymmetric_blockDiag (isSymmetric_singleton d3) (isSymmetric_singleton d3)
   have hSymT0 : IsSymmetric T0 := isSymmetric_blockDiag hSymD2 (isSymmetric_hermitianBlock hSym' hSkew')
   have hSymT : IsSymmetric T := fun i j => by
-    rw [hTget i j, hTget j i]
-    exact hSymT0 _ _
-  -- Congruence matrix P where row i is the i-th basis vector of T inside ℤ^{(m+1)+(m+1)}.
-  let P : Fin ((m + 1) + (m + 1)) → Fin ((m + 1) + (m + 1)) → Int := fun i r =>
-    if h0 : i.val = 0 then (if r.val = 0 then d else 0)
-    else if h1 : i.val = 1 then (if r.val = m + 1 then d else 0)
-    else if hi : i.val < 2 + m then
-      let a : Fin m := ⟨i.val - 2, by omega0⟩
-      if r.val = 0 then -A.get z0 a.succ
-      else if r.val = a.val + 1 then d
-      else if r.val = m + 1 then -B.get z0 a.succ
-      else 0
-    else
-      let a : Fin m := ⟨i.val - (2 + m), by have := i.isLt; omega0⟩
-      if r.val = 0 then B.get z0 a.succ
-      else if r.val = m + 1 then -A.get z0 a.succ
-      else if r.val = (m + 1) + (a.val + 1) then d
-      else 0
-  -- Helper: evaluate ∑_r P i r * f r for each of the 4 row types of P.
-  have hSum0 : ∀ f : Fin ((m + 1) + (m + 1)) → Int,
-      sumFinInt (fun r => P ⟨0, by omega0⟩ r * f r) = d * f ⟨0, by omega0⟩ := fun f => by
-    have h1 : sumFinInt (fun r : Fin ((m + 1) + (m + 1)) => P ⟨0, by omega0⟩ r * f r) =
-        sumFinInt (fun r : Fin ((m + 1) + (m + 1)) =>
-          if r.val = 0 then d * f ⟨0, by omega0⟩ else 0) :=
-      sumFinInt_congr (fun r => by
-        change (if r.val = 0 then d else 0) * f r = _
-        cases decEq r.val 0 with
-        | isTrue hEq =>
-            have hFin : r = ⟨0, by omega0⟩ := Fin.ext hEq
-            rw [ite_eq_left hEq, ite_eq_left hEq, hFin]
-        | isFalse hNe => rw [ite_eq_right hNe, ite_eq_right hNe, Arithmetic.zero_mul])
-    exact h1.trans (sumFinInt_single ⟨0, by omega0⟩ _)
-  have hSum1 : ∀ f : Fin ((m + 1) + (m + 1)) → Int,
-      sumFinInt (fun r => P ⟨1, by omega0⟩ r * f r) = d * f ⟨m + 1, by omega0⟩ := fun f => by
-    have h1 : sumFinInt (fun r : Fin ((m + 1) + (m + 1)) => P ⟨1, by omega0⟩ r * f r) =
-        sumFinInt (fun r : Fin ((m + 1) + (m + 1)) =>
-          if r.val = m + 1 then d * f ⟨m + 1, by omega0⟩ else 0) :=
-      sumFinInt_congr (fun r => by
-        change (if r.val = m + 1 then d else 0) * f r = _
-        cases decEq r.val (m + 1) with
-        | isTrue hEq =>
-            have hFin : r = ⟨m + 1, by omega0⟩ := Fin.ext hEq
-            rw [ite_eq_left hEq, ite_eq_left hEq, hFin]
-        | isFalse hNe => rw [ite_eq_right hNe, ite_eq_right hNe, Arithmetic.zero_mul])
-    exact h1.trans (sumFinInt_single ⟨m + 1, by omega0⟩ _)
-  have hSumA : ∀ (a : Fin m) (f : Fin ((m + 1) + (m + 1)) → Int),
-      sumFinInt (fun r => P ⟨2 + a.val, by have := a.isLt; omega0⟩ r * f r) =
-        (-A.get z0 a.succ) * f ⟨0, by omega0⟩ +
-        d * f ⟨a.val + 1, by have := a.isLt; omega0⟩ +
-        (-B.get z0 a.succ) * f ⟨m + 1, by omega0⟩ := fun a f => by
-    have h0 : 2 + a.val ≠ 0 := by omega0
-    have h1 : 2 + a.val ≠ 1 := by omega0
-    have hLt : 2 + a.val < 2 + m := by have := a.isLt; omega0
-    have hSub : (⟨2 + a.val - 2, by omega0⟩ : Fin m) = a := Fin.ext (show 2 + a.val - 2 = a.val by omega0)
-    rw [sumFinInt_split, sumFinInt_succ_eq, sumFinInt_succ_eq]
-    have ht0 : P ⟨2 + a.val, by have := a.isLt; omega0⟩ ⟨0, by omega0⟩ = -A.get z0 a.succ := by
-      change (if h0' : 2 + a.val = 0 then _ else if h1' : 2 + a.val = 1 then _ else
-        if hi : 2 + a.val < 2 + m then
-          if (0 : Nat) = 0 then -A.get z0 (⟨2 + a.val - 2, _⟩ : Fin m).succ else _ else _) = _
-      rw [dite_eq_right h0, dite_eq_right h1, dite_eq_left hLt, ite_eq_left rfl, hSub]
-    have ht1 : P ⟨2 + a.val, by have := a.isLt; omega0⟩ ⟨m + 1, by omega0⟩ = -B.get z0 a.succ := by
-      have haNe : m + 1 ≠ a.val + 1 := by have := a.isLt; omega0
-      have hmNe : m + 1 ≠ 0 := by omega0
-      change (if h0' : 2 + a.val = 0 then _ else if h1' : 2 + a.val = 1 then _ else
-        if hi : 2 + a.val < 2 + m then
-          if m + 1 = 0 then _ else if m + 1 = (⟨2 + a.val - 2, _⟩ : Fin m).val + 1 then _
-          else if m + 1 = m + 1 then -B.get z0 (⟨2 + a.val - 2, _⟩ : Fin m).succ else _ else _) = _
-      rw [dite_eq_right h0, dite_eq_right h1, dite_eq_left hLt, hSub,
-          ite_eq_right hmNe, ite_eq_right haNe, ite_eq_left rfl]
-    have hTopRest : sumFinInt (fun r : Fin m =>
-        P ⟨2 + a.val, by have := a.isLt; omega0⟩ ⟨r.val + 1, by have := r.isLt; omega0⟩ *
-          f ⟨r.val + 1, by have := r.isLt; omega0⟩) =
-        d * f ⟨a.val + 1, by have := a.isLt; omega0⟩ := by
-      have hS : sumFinInt (fun r : Fin m =>
-          P ⟨2 + a.val, by have := a.isLt; omega0⟩ ⟨r.val + 1, by have := r.isLt; omega0⟩ *
-            f ⟨r.val + 1, by have := r.isLt; omega0⟩) =
-          sumFinInt (fun r : Fin m =>
-            if r.val = a.val then d * f ⟨a.val + 1, by have := a.isLt; omega0⟩ else 0) :=
-        sumFinInt_congr (fun r => by
-          have hr0 : r.val + 1 ≠ 0 := by omega0
-          have hrm : r.val + 1 ≠ m + 1 := by have := r.isLt; omega0
-          change (if h0' : 2 + a.val = 0 then _ else if h1' : 2 + a.val = 1 then _ else
-            if hi : 2 + a.val < 2 + m then
-              if r.val + 1 = 0 then _
-              else if r.val + 1 = (⟨2 + a.val - 2, _⟩ : Fin m).val + 1 then d
-              else if r.val + 1 = m + 1 then _ else 0 else _) * _ = _
-          rw [dite_eq_right h0, dite_eq_right h1, dite_eq_left hLt, hSub, ite_eq_right hr0]
-          cases decEq r.val a.val with
-          | isTrue hEq =>
-              have hEq1 : r.val + 1 = a.val + 1 := by omega0
-              have hFin : (⟨r.val + 1, by have := r.isLt; omega0⟩ : Fin ((m + 1) + (m + 1))) =
-                  ⟨a.val + 1, by have := a.isLt; omega0⟩ := Fin.ext hEq1
-              rw [ite_eq_left hEq1, ite_eq_left hEq, hFin]
-          | isFalse hNe =>
-              have hNe1 : r.val + 1 ≠ a.val + 1 := by omega0
-              rw [ite_eq_right hNe1, ite_eq_right hrm, ite_eq_right hNe, Arithmetic.zero_mul])
-      exact hS.trans (sumFinInt_single a _)
-    have hBotRest : sumFinInt (fun r : Fin m =>
-        P ⟨2 + a.val, by have := a.isLt; omega0⟩ ⟨(m + 1) + (r.val + 1), by have := r.isLt; omega0⟩ *
-          f ⟨(m + 1) + (r.val + 1), by have := r.isLt; omega0⟩) = 0 :=
-      (sumFinInt_congr (fun r => by
-        have hr0 : (m + 1) + (r.val + 1) ≠ 0 := by omega0
-        have hra : (m + 1) + (r.val + 1) ≠ a.val + 1 := by have := a.isLt; omega0
-        have hrm : (m + 1) + (r.val + 1) ≠ m + 1 := by omega0
-        change (if h0' : 2 + a.val = 0 then _ else if h1' : 2 + a.val = 1 then _ else
-          if hi : 2 + a.val < 2 + m then
-            if (m + 1) + (r.val + 1) = 0 then _
-            else if (m + 1) + (r.val + 1) = (⟨2 + a.val - 2, _⟩ : Fin m).val + 1 then _
-            else if (m + 1) + (r.val + 1) = m + 1 then _ else 0 else _) * _ = 0
-        rw [dite_eq_right h0, dite_eq_right h1, dite_eq_left hLt, hSub,
-            ite_eq_right hr0, ite_eq_right hra, ite_eq_right hrm, Arithmetic.zero_mul])).trans
-        sumFinInt_zero
-    change P ⟨2 + a.val, _⟩ ⟨0, _⟩ * f ⟨0, _⟩ +
-        sumFinInt (fun r : Fin m => P ⟨2 + a.val, _⟩ ⟨r.val + 1, _⟩ * f ⟨r.val + 1, _⟩) +
-      (P ⟨2 + a.val, _⟩ ⟨m + 1, _⟩ * f ⟨m + 1, _⟩ +
-        sumFinInt (fun r : Fin m =>
-          P ⟨2 + a.val, _⟩ ⟨(m + 1) + (r.val + 1), _⟩ * f ⟨(m + 1) + (r.val + 1), _⟩)) = _
-    rw [ht0, ht1, hTopRest, hBotRest, Int.add_zero]
-  have hSumB : ∀ (a : Fin m) (f : Fin ((m + 1) + (m + 1)) → Int),
-      sumFinInt (fun r => P ⟨2 + m + a.val, by have := a.isLt; omega0⟩ r * f r) =
-        B.get z0 a.succ * f ⟨0, by omega0⟩ +
-        (-A.get z0 a.succ) * f ⟨m + 1, by omega0⟩ +
-        d * f ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ := fun a f => by
-    have h0 : 2 + m + a.val ≠ 0 := by omega0
-    have h1 : 2 + m + a.val ≠ 1 := by omega0
-    have hNotLt : ¬ (2 + m + a.val < 2 + m) := by omega0
-    have hSub : (⟨2 + m + a.val - (2 + m), by have := a.isLt; omega0⟩ : Fin m) = a :=
-      Fin.ext (show 2 + m + a.val - (2 + m) = a.val by omega0)
-    rw [sumFinInt_split, sumFinInt_succ_eq, sumFinInt_succ_eq]
-    have ht0 : P ⟨2 + m + a.val, by have := a.isLt; omega0⟩ ⟨0, by omega0⟩ = B.get z0 a.succ := by
-      change (if h0' : 2 + m + a.val = 0 then _ else if h1' : 2 + m + a.val = 1 then _ else
-        if hi : 2 + m + a.val < 2 + m then _ else
-          if (0 : Nat) = 0 then B.get z0 (⟨2 + m + a.val - (2 + m), _⟩ : Fin m).succ else _) = _
-      rw [dite_eq_right h0, dite_eq_right h1, dite_eq_right hNotLt, ite_eq_left rfl, hSub]
-    have ht1 : P ⟨2 + m + a.val, by have := a.isLt; omega0⟩ ⟨m + 1, by omega0⟩ = -A.get z0 a.succ := by
-      have hmNe : m + 1 ≠ 0 := by omega0
-      change (if h0' : 2 + m + a.val = 0 then _ else if h1' : 2 + m + a.val = 1 then _ else
-        if hi : 2 + m + a.val < 2 + m then _ else
-          if m + 1 = 0 then _ else if m + 1 = m + 1 then
-            -A.get z0 (⟨2 + m + a.val - (2 + m), _⟩ : Fin m).succ else _) = _
-      rw [dite_eq_right h0, dite_eq_right h1, dite_eq_right hNotLt, ite_eq_right hmNe,
-          ite_eq_left rfl, hSub]
-    have hTopRest : sumFinInt (fun r : Fin m =>
-        P ⟨2 + m + a.val, by have := a.isLt; omega0⟩ ⟨r.val + 1, by have := r.isLt; omega0⟩ *
-          f ⟨r.val + 1, by have := r.isLt; omega0⟩) = 0 :=
-      (sumFinInt_congr (fun r => by
-        have hr0 : r.val + 1 ≠ 0 := by omega0
-        have hrm : r.val + 1 ≠ m + 1 := by have := r.isLt; omega0
-        have hra : r.val + 1 ≠ (m + 1) + (a.val + 1) := by have := r.isLt; omega0
-        change (if h0' : 2 + m + a.val = 0 then _ else if h1' : 2 + m + a.val = 1 then _ else
-          if hi : 2 + m + a.val < 2 + m then _ else
-            if r.val + 1 = 0 then _ else if r.val + 1 = m + 1 then _
-            else if r.val + 1 = (m + 1) + ((⟨2 + m + a.val - (2 + m), _⟩ : Fin m).val + 1) then _
-            else 0) * _ = 0
-        rw [dite_eq_right h0, dite_eq_right h1, dite_eq_right hNotLt, hSub,
-            ite_eq_right hr0, ite_eq_right hrm, ite_eq_right hra, Arithmetic.zero_mul])).trans
-        sumFinInt_zero
-    have hBotRest : sumFinInt (fun r : Fin m =>
-        P ⟨2 + m + a.val, by have := a.isLt; omega0⟩
-          ⟨(m + 1) + (r.val + 1), by have := r.isLt; omega0⟩ *
-          f ⟨(m + 1) + (r.val + 1), by have := r.isLt; omega0⟩) =
-        d * f ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ := by
-      have hS : sumFinInt (fun r : Fin m =>
-          P ⟨2 + m + a.val, by have := a.isLt; omega0⟩
-            ⟨(m + 1) + (r.val + 1), by have := r.isLt; omega0⟩ *
-            f ⟨(m + 1) + (r.val + 1), by have := r.isLt; omega0⟩) =
-          sumFinInt (fun r : Fin m =>
-            if r.val = a.val then d * f ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ else 0) :=
-        sumFinInt_congr (fun r => by
-          have hr0 : (m + 1) + (r.val + 1) ≠ 0 := by omega0
-          have hrm : (m + 1) + (r.val + 1) ≠ m + 1 := by omega0
-          change (if h0' : 2 + m + a.val = 0 then _ else if h1' : 2 + m + a.val = 1 then _ else
-            if hi : 2 + m + a.val < 2 + m then _ else
-              if (m + 1) + (r.val + 1) = 0 then _
-              else if (m + 1) + (r.val + 1) = m + 1 then _
-              else if (m + 1) + (r.val + 1) =
-                (m + 1) + ((⟨2 + m + a.val - (2 + m), _⟩ : Fin m).val + 1) then d else 0) * _ = _
-          rw [dite_eq_right h0, dite_eq_right h1, dite_eq_right hNotLt, hSub,
-              ite_eq_right hr0, ite_eq_right hrm]
-          cases decEq r.val a.val with
-          | isTrue hEq =>
-              have hEq1 : (m + 1) + (r.val + 1) = (m + 1) + (a.val + 1) := by omega0
-              have hFin : (⟨(m + 1) + (r.val + 1), by have := r.isLt; omega0⟩ :
-                  Fin ((m + 1) + (m + 1))) = ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ :=
-                Fin.ext hEq1
-              rw [ite_eq_left hEq1, ite_eq_left hEq, hFin]
-          | isFalse hNe =>
-              have hNe1 : (m + 1) + (r.val + 1) ≠ (m + 1) + (a.val + 1) := by omega0
-              rw [ite_eq_right hNe1, ite_eq_right hNe, Arithmetic.zero_mul])
-      exact hS.trans (sumFinInt_single a _)
-    change P ⟨2 + m + a.val, _⟩ ⟨0, _⟩ * f ⟨0, _⟩ +
-        sumFinInt (fun r : Fin m => P ⟨2 + m + a.val, _⟩ ⟨r.val + 1, _⟩ * f ⟨r.val + 1, _⟩) +
-      (P ⟨2 + m + a.val, _⟩ ⟨m + 1, _⟩ * f ⟨m + 1, _⟩ +
-        sumFinInt (fun r : Fin m =>
-          P ⟨2 + m + a.val, _⟩ ⟨(m + 1) + (r.val + 1), _⟩ * f ⟨(m + 1) + (r.val + 1), _⟩)) = _
-    rw [ht0, ht1, hTopRest, hBotRest, Int.add_zero]
-    omega0
-  -- Prove injectivity of P.
-  have hInjP : ∀ x : Fin ((m + 1) + (m + 1)) → Int,
-      (∀ r : Fin ((m + 1) + (m + 1)), sumFinInt (fun j => P j r * x j) = 0) →
-      ∀ j : Fin ((m + 1) + (m + 1)), x j = 0 := by
-    intro x hZero
-    have hSplitSum : ∀ g : Fin ((m + 1) + (m + 1)) → Int,
-        sumFinInt g = g ⟨0, by omega0⟩ + g ⟨1, by omega0⟩ +
-          sumFinInt (fun a : Fin m => g ⟨2 + a.val, by have := a.isLt; omega0⟩) +
-          sumFinInt (fun a : Fin m => g ⟨2 + m + a.val, by have := a.isLt; omega0⟩) := by
-      intro g
-      rw [← sumFinInt_cast hDim g, sumFinInt_split, sumFinInt_split, sumFinInt_split]
-      have hL0 : sumFinInt (fun i : Fin 1 => g ⟨i.val, by have := i.isLt; omega0⟩) =
-          g ⟨0, by omega0⟩ := by
-        change g ⟨0, by omega0⟩ + 0 = g ⟨0, by omega0⟩; omega0
-      have hL1 : sumFinInt (fun i : Fin 1 => g ⟨1 + i.val, by have := i.isLt; omega0⟩) =
-          g ⟨1, by omega0⟩ := by
-        change g ⟨1, by omega0⟩ + 0 = g ⟨1, by omega0⟩; omega0
-      have hRA : sumFinInt (fun a : Fin m => g ⟨(1 + 1) + a.val, by have := a.isLt; omega0⟩) =
-          sumFinInt (fun a : Fin m => g ⟨2 + a.val, by have := a.isLt; omega0⟩) :=
-        sumFinInt_congr (fun a => rfl)
-      have hRB : sumFinInt (fun a : Fin m => g ⟨(1 + 1) + (m + a.val), by have := a.isLt; omega0⟩) =
-          sumFinInt (fun a : Fin m => g ⟨2 + m + a.val, by have := a.isLt; omega0⟩) :=
-        sumFinInt_congr (fun a => congrArg g (Fin.ext (show (1 + 1) + (m + a.val) = 2 + m + a.val by omega0)))
-      rw [hL0, hL1, hRA, hRB]
-      omega0
-    have hXA : ∀ a : Fin m, x ⟨2 + a.val, by have := a.isLt; omega0⟩ = 0 := fun a => by
-      have hr := hZero ⟨a.val + 1, by have := a.isLt; omega0⟩
-      rw [hSplitSum] at hr
-      have ha0 : a.val + 1 ≠ 0 := by omega0
-      have ham : a.val + 1 ≠ m + 1 := by have := a.isLt; omega0
-      have hP0 : P ⟨0, by omega0⟩ ⟨a.val + 1, by have := a.isLt; omega0⟩ = 0 := by
-        change (if a.val + 1 = 0 then d else 0) = 0; rw [ite_eq_right ha0]
-      have hP1 : P ⟨1, by omega0⟩ ⟨a.val + 1, by have := a.isLt; omega0⟩ = 0 := by
-        change (if a.val + 1 = m + 1 then d else 0) = 0; rw [ite_eq_right ham]
-      have hPA : sumFinInt (fun b : Fin m =>
-          P ⟨2 + b.val, by have := b.isLt; omega0⟩ ⟨a.val + 1, by have := a.isLt; omega0⟩ *
-            x ⟨2 + b.val, by have := b.isLt; omega0⟩) =
-          d * x ⟨2 + a.val, by have := a.isLt; omega0⟩ := by
-        have hS : sumFinInt (fun b : Fin m =>
-            P ⟨2 + b.val, by have := b.isLt; omega0⟩ ⟨a.val + 1, by have := a.isLt; omega0⟩ *
-              x ⟨2 + b.val, by have := b.isLt; omega0⟩) =
-            sumFinInt (fun b : Fin m =>
-              if b.val = a.val then d * x ⟨2 + a.val, by have := a.isLt; omega0⟩ else 0) :=
-          sumFinInt_congr (fun b => by
-            have hb0 : 2 + b.val ≠ 0 := by omega0
-            have hb1 : 2 + b.val ≠ 1 := by omega0
-            have hbLt : 2 + b.val < 2 + m := by have := b.isLt; omega0
-            have hbSub : (⟨2 + b.val - 2, by omega0⟩ : Fin m) = b :=
-              Fin.ext (show 2 + b.val - 2 = b.val by omega0)
-            change (if h0' : 2 + b.val = 0 then _ else if h1' : 2 + b.val = 1 then _ else
-              if hi : 2 + b.val < 2 + m then
-                if a.val + 1 = 0 then _
-                else if a.val + 1 = (⟨2 + b.val - 2, _⟩ : Fin m).val + 1 then d
-                else if a.val + 1 = m + 1 then _ else 0 else _) * _ = _
-            rw [dite_eq_right hb0, dite_eq_right hb1, dite_eq_left hbLt, hbSub, ite_eq_right ha0]
-            cases decEq b.val a.val with
-            | isTrue hEq =>
-                have hEq1 : a.val + 1 = b.val + 1 := by omega0
-                have hFin : (⟨2 + b.val, by have := b.isLt; omega0⟩ : Fin ((m + 1) + (m + 1))) =
-                    ⟨2 + a.val, by have := a.isLt; omega0⟩ := Fin.ext (show 2 + b.val = 2 + a.val by omega0)
-                rw [ite_eq_left hEq1, ite_eq_left hEq, hFin]
-            | isFalse hNe =>
-                have hNe1 : a.val + 1 ≠ b.val + 1 := by omega0
-                rw [ite_eq_right hNe1, ite_eq_right ham, ite_eq_right hNe, Arithmetic.zero_mul])
-        exact hS.trans (sumFinInt_single a _)
-      have hPB : sumFinInt (fun b : Fin m =>
-          P ⟨2 + m + b.val, by have := b.isLt; omega0⟩ ⟨a.val + 1, by have := a.isLt; omega0⟩ *
-            x ⟨2 + m + b.val, by have := b.isLt; omega0⟩) = 0 :=
-        (sumFinInt_congr (fun b => by
-          have hb0 : 2 + m + b.val ≠ 0 := by omega0
-          have hb1 : 2 + m + b.val ≠ 1 := by omega0
-          have hbNotLt : ¬ (2 + m + b.val < 2 + m) := by omega0
-          have hba : a.val + 1 ≠ (m + 1) + (b.val + 1) := by have := a.isLt; omega0
-          have hbSub : (⟨2 + m + b.val - (2 + m), by have := b.isLt; omega0⟩ : Fin m) = b :=
-            Fin.ext (show 2 + m + b.val - (2 + m) = b.val by omega0)
-          change (if h0' : 2 + m + b.val = 0 then _ else if h1' : 2 + m + b.val = 1 then _ else
-            if hi : 2 + m + b.val < 2 + m then _ else
-              if a.val + 1 = 0 then _ else if a.val + 1 = m + 1 then _
-              else if a.val + 1 = (m + 1) + ((⟨2 + m + b.val - (2 + m), _⟩ : Fin m).val + 1) then _
-              else 0) * _ = 0
-          rw [dite_eq_right hb0, dite_eq_right hb1, dite_eq_right hbNotLt, hbSub,
-              ite_eq_right ha0, ite_eq_right ham, ite_eq_right hba, Arithmetic.zero_mul])).trans
-          sumFinInt_zero
-      rw [hP0, hP1, Arithmetic.zero_mul, Arithmetic.zero_mul, hPA, hPB] at hr
-      have hMul0 : d * x ⟨2 + a.val, by have := a.isLt; omega0⟩ = 0 := by omega0
-      exact match Arithmetic.eq_zero_of_mul_eq_zero hMul0 with
-        | Or.inl h => False.elim (hd h)
-        | Or.inr h => h
-    have hXB : ∀ a : Fin m, x ⟨2 + m + a.val, by have := a.isLt; omega0⟩ = 0 := fun a => by
-      have hr := hZero ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩
-      rw [hSplitSum] at hr
-      have ha0 : (m + 1) + (a.val + 1) ≠ 0 := by omega0
-      have ham : (m + 1) + (a.val + 1) ≠ m + 1 := by omega0
-      have hP0 : P ⟨0, by omega0⟩ ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ = 0 := by
-        change (if (m + 1) + (a.val + 1) = 0 then d else 0) = 0; rw [ite_eq_right ha0]
-      have hP1 : P ⟨1, by omega0⟩ ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ = 0 := by
-        change (if (m + 1) + (a.val + 1) = m + 1 then d else 0) = 0; rw [ite_eq_right ham]
-      have hPA : sumFinInt (fun b : Fin m =>
-          P ⟨2 + b.val, by have := b.isLt; omega0⟩
-            ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ *
-            x ⟨2 + b.val, by have := b.isLt; omega0⟩) = 0 :=
-        (sumFinInt_congr (fun b => by rw [hXA b, Int.mul_zero])).trans sumFinInt_zero
-      have hPB : sumFinInt (fun b : Fin m =>
-          P ⟨2 + m + b.val, by have := b.isLt; omega0⟩
-            ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ *
-            x ⟨2 + m + b.val, by have := b.isLt; omega0⟩) =
-          d * x ⟨2 + m + a.val, by have := a.isLt; omega0⟩ := by
-        have hS : sumFinInt (fun b : Fin m =>
-            P ⟨2 + m + b.val, by have := b.isLt; omega0⟩
-              ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ *
-              x ⟨2 + m + b.val, by have := b.isLt; omega0⟩) =
-            sumFinInt (fun b : Fin m =>
-              if b.val = a.val then d * x ⟨2 + m + a.val, by have := a.isLt; omega0⟩ else 0) :=
-          sumFinInt_congr (fun b => by
-            have hb0 : 2 + m + b.val ≠ 0 := by omega0
-            have hb1 : 2 + m + b.val ≠ 1 := by omega0
-            have hbNotLt : ¬ (2 + m + b.val < 2 + m) := by omega0
-            have hbSub : (⟨2 + m + b.val - (2 + m), by have := b.isLt; omega0⟩ : Fin m) = b :=
-              Fin.ext (show 2 + m + b.val - (2 + m) = b.val by omega0)
-            change (if h0' : 2 + m + b.val = 0 then _ else if h1' : 2 + m + b.val = 1 then _ else
-              if hi : 2 + m + b.val < 2 + m then _ else
-                if (m + 1) + (a.val + 1) = 0 then _
-                else if (m + 1) + (a.val + 1) = m + 1 then _
-                else if (m + 1) + (a.val + 1) =
-                  (m + 1) + ((⟨2 + m + b.val - (2 + m), _⟩ : Fin m).val + 1) then d else 0) * _ = _
-            rw [dite_eq_right hb0, dite_eq_right hb1, dite_eq_right hbNotLt, hbSub,
-                ite_eq_right ha0, ite_eq_right ham]
-            cases decEq b.val a.val with
-            | isTrue hEq =>
-                have hEq1 : (m + 1) + (a.val + 1) = (m + 1) + (b.val + 1) := by omega0
-                have hFin : (⟨2 + m + b.val, by have := b.isLt; omega0⟩ : Fin ((m + 1) + (m + 1))) =
-                    ⟨2 + m + a.val, by have := a.isLt; omega0⟩ :=
-                  Fin.ext (show 2 + m + b.val = 2 + m + a.val by omega0)
-                rw [ite_eq_left hEq1, ite_eq_left hEq, hFin]
-            | isFalse hNe =>
-                have hNe1 : (m + 1) + (a.val + 1) ≠ (m + 1) + (b.val + 1) := by omega0
-                rw [ite_eq_right hNe1, ite_eq_right hNe, Arithmetic.zero_mul])
-        exact hS.trans (sumFinInt_single a _)
-      rw [hP0, hP1, Arithmetic.zero_mul, Arithmetic.zero_mul, hPA, hPB] at hr
-      have hMul0 : d * x ⟨2 + m + a.val, by have := a.isLt; omega0⟩ = 0 := by omega0
-      exact match Arithmetic.eq_zero_of_mul_eq_zero hMul0 with
-        | Or.inl h => False.elim (hd h)
-        | Or.inr h => h
-    have hX0 : x ⟨0, by omega0⟩ = 0 := by
-      have hr := hZero ⟨0, by omega0⟩
-      rw [hSplitSum] at hr
-      have hPA : sumFinInt (fun b : Fin m =>
-          P ⟨2 + b.val, by have := b.isLt; omega0⟩ ⟨0, by omega0⟩ *
-            x ⟨2 + b.val, by have := b.isLt; omega0⟩) = 0 :=
-        (sumFinInt_congr (fun b => by rw [hXA b, Int.mul_zero])).trans sumFinInt_zero
-      have hPB : sumFinInt (fun b : Fin m =>
-          P ⟨2 + m + b.val, by have := b.isLt; omega0⟩ ⟨0, by omega0⟩ *
-            x ⟨2 + m + b.val, by have := b.isLt; omega0⟩) = 0 :=
-        (sumFinInt_congr (fun b => by rw [hXB b, Int.mul_zero])).trans sumFinInt_zero
-      have hP0 : P ⟨0, by omega0⟩ ⟨0, by omega0⟩ = d := rfl
-      have hP1 : P ⟨1, by omega0⟩ ⟨0, by omega0⟩ = 0 := by
-        have h0m : (0 : Nat) ≠ m + 1 := by omega0
-        change (if (0 : Nat) = m + 1 then d else 0) = 0; rw [ite_eq_right h0m]
-      rw [hP0, hP1, Arithmetic.zero_mul, hPA, hPB] at hr
-      have hMul0 : d * x ⟨0, by omega0⟩ = 0 := by omega0
-      exact match Arithmetic.eq_zero_of_mul_eq_zero hMul0 with
-        | Or.inl h => False.elim (hd h)
-        | Or.inr h => h
-    have hX1 : x ⟨1, by omega0⟩ = 0 := by
-      have hr := hZero ⟨m + 1, by omega0⟩
-      rw [hSplitSum] at hr
-      have hPA : sumFinInt (fun b : Fin m =>
-          P ⟨2 + b.val, by have := b.isLt; omega0⟩ ⟨m + 1, by omega0⟩ *
-            x ⟨2 + b.val, by have := b.isLt; omega0⟩) = 0 :=
-        (sumFinInt_congr (fun b => by rw [hXA b, Int.mul_zero])).trans sumFinInt_zero
-      have hPB : sumFinInt (fun b : Fin m =>
-          P ⟨2 + m + b.val, by have := b.isLt; omega0⟩ ⟨m + 1, by omega0⟩ *
-            x ⟨2 + m + b.val, by have := b.isLt; omega0⟩) = 0 :=
-        (sumFinInt_congr (fun b => by rw [hXB b, Int.mul_zero])).trans sumFinInt_zero
-      have hP0 : P ⟨0, by omega0⟩ ⟨m + 1, by omega0⟩ = 0 := by
-        have hm0 : m + 1 ≠ 0 := by omega0
-        change (if m + 1 = 0 then d else 0) = 0; rw [ite_eq_right hm0]
-      have hP1 : P ⟨1, by omega0⟩ ⟨m + 1, by omega0⟩ = d := by
-        change (if m + 1 = m + 1 then d else 0) = d; rw [ite_eq_left rfl]
-      rw [hP0, hP1, Arithmetic.zero_mul, hPA, hPB] at hr
-      have hMul0 : d * x ⟨1, by omega0⟩ = 0 := by omega0
-      exact match Arithmetic.eq_zero_of_mul_eq_zero hMul0 with
-        | Or.inl h => False.elim (hd h)
-        | Or.inr h => h
-    intro j
-    by_cases hj0 : j.val = 0
-    · have hFin : j = ⟨0, by omega0⟩ := Fin.ext hj0; rw [hFin]; exact hX0
-    · by_cases hj1 : j.val = 1
-      · have hFin : j = ⟨1, by omega0⟩ := Fin.ext hj1; rw [hFin]; exact hX1
-      · by_cases hjA : j.val < 2 + m
-        · let a : Fin m := ⟨j.val - 2, by omega0⟩
-          have hFin : j = ⟨2 + a.val, by have := a.isLt; omega0⟩ :=
-            Fin.ext (show j.val = 2 + (j.val - 2) by omega0)
-          rw [hFin]; exact hXA a
-        · let a : Fin m := ⟨j.val - (2 + m), by have := j.isLt; omega0⟩
-          have hFin : j = ⟨2 + m + a.val, by have := a.isLt; omega0⟩ :=
-            Fin.ext (show j.val = 2 + m + (j.val - (2 + m)) by omega0)
-          rw [hFin]; exact hXB a
-  -- Congruence equation: T = Pᵀ (hermitianBlock A B) P.
-  let M := hermitianBlock A B
-  have hM00 : M.get ⟨0, by omega0⟩ ⟨0, by omega0⟩ = d := get_hermitianBlock_ll A B z0 z0
-  have hM0m : M.get ⟨0, by omega0⟩ ⟨m + 1, by omega0⟩ = 0 := by
-    have h := get_hermitianBlock_lr A B z0 z0
-    rw [hB00] at h; exact h
-  have hMm0 : M.get ⟨m + 1, by omega0⟩ ⟨0, by omega0⟩ = 0 := by
-    have h := get_hermitianBlock_rl A B z0 z0
-    rw [hB00] at h; exact h
-  have hMmm : M.get ⟨m + 1, by omega0⟩ ⟨m + 1, by omega0⟩ = d := get_hermitianBlock_rr A B z0 z0
-  have hM0a : ∀ a : Fin m, M.get ⟨0, by omega0⟩ ⟨a.val + 1, by have := a.isLt; omega0⟩ = A.get z0 a.succ :=
-    fun a => get_hermitianBlock_ll A B z0 a.succ
-  have hMa0 : ∀ a : Fin m, M.get ⟨a.val + 1, by have := a.isLt; omega0⟩ ⟨0, by omega0⟩ = A.get a.succ z0 :=
-    fun a => get_hermitianBlock_ll A B a.succ z0
-  have hM0b : ∀ a : Fin m,
-      M.get ⟨0, by omega0⟩ ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ = -B.get z0 a.succ :=
-    fun a => get_hermitianBlock_lr A B z0 a.succ
-  have hMb0 : ∀ a : Fin m,
-      M.get ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ ⟨0, by omega0⟩ = B.get a.succ z0 :=
-    fun a => get_hermitianBlock_rl A B a.succ z0
-  have hMma : ∀ a : Fin m, M.get ⟨m + 1, by omega0⟩ ⟨a.val + 1, by have := a.isLt; omega0⟩ = B.get z0 a.succ :=
-    fun a => get_hermitianBlock_rl A B z0 a.succ
-  have hMam : ∀ a : Fin m, M.get ⟨a.val + 1, by have := a.isLt; omega0⟩ ⟨m + 1, by omega0⟩ = -B.get a.succ z0 :=
-    fun a => get_hermitianBlock_lr A B a.succ z0
-  have hMmb : ∀ a : Fin m,
-      M.get ⟨m + 1, by omega0⟩ ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ = A.get z0 a.succ :=
-    fun a => get_hermitianBlock_rr A B z0 a.succ
-  have hMbm : ∀ a : Fin m,
-      M.get ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ ⟨m + 1, by omega0⟩ = A.get a.succ z0 :=
-    fun a => get_hermitianBlock_rr A B a.succ z0
-  have hMll : ∀ a b : Fin m,
-      M.get ⟨a.val + 1, by have := a.isLt; omega0⟩ ⟨b.val + 1, by have := b.isLt; omega0⟩ =
-        A.get a.succ b.succ := fun a b => get_hermitianBlock_ll A B a.succ b.succ
-  have hMlr : ∀ a b : Fin m,
-      M.get ⟨a.val + 1, by have := a.isLt; omega0⟩ ⟨(m + 1) + (b.val + 1), by have := b.isLt; omega0⟩ =
-        -B.get a.succ b.succ := fun a b => get_hermitianBlock_lr A B a.succ b.succ
-  have hMrl : ∀ a b : Fin m,
-      M.get ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ ⟨b.val + 1, by have := b.isLt; omega0⟩ =
-        B.get a.succ b.succ := fun a b => get_hermitianBlock_rl A B a.succ b.succ
-  have hMrr : ∀ a b : Fin m,
-      M.get ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩
-        ⟨(m + 1) + (b.val + 1), by have := b.isLt; omega0⟩ =
-        A.get a.succ b.succ := fun a b => get_hermitianBlock_rr A B a.succ b.succ
-  have hD2_01 : D2.get ⟨0, by omega0⟩ ⟨1, by omega0⟩ = 0 :=
-    IntMat.get_blockDiag_lr (IntMat.singleton d3) (IntMat.singleton d3) ⟨0, Nat.zero_lt_succ 0⟩ ⟨0, Nat.zero_lt_succ 0⟩
-  have hD2_10 : D2.get ⟨1, by omega0⟩ ⟨0, by omega0⟩ = 0 :=
-    IntMat.get_blockDiag_rl (IntMat.singleton d3) (IntMat.singleton d3) ⟨0, Nat.zero_lt_succ 0⟩ ⟨0, Nat.zero_lt_succ 0⟩
-  have hD2_11 : D2.get ⟨1, by omega0⟩ ⟨1, by omega0⟩ = d3 :=
-    (IntMat.get_blockDiag_rr (IntMat.singleton d3) (IntMat.singleton d3)
-      ⟨0, Nat.zero_lt_succ 0⟩ ⟨0, Nat.zero_lt_succ 0⟩).trans (IntMat.get_ofFn _ _ _)
-  -- Helper: evaluate ∑_c M.get r c * P j c for any r and j.
-  have hInner : ∀ (i j : Fin ((m + 1) + (m + 1))),
-      sumFinInt (fun r => sumFinInt (fun c => P i r * M.get r c * P j c)) =
-        sumFinInt (fun r => P i r * sumFinInt (fun c => P j c * M.get r c)) := fun i j =>
-    sumFinInt_congr (fun r => by
-      rw [← sumFinInt_mul_left]
-      exact sumFinInt_congr (fun c => by
-        rw [Arithmetic.mul_assoc (P i r) (M.get r c) (P j c),
-            Arithmetic.mul_comm (M.get r c) (P j c)]))
+    unfold T; rw [IntMat.get_ofFn, IntMat.get_ofFn]; exact hSymT0 _ _
   have hCong : ∀ i j : Fin ((m + 1) + (m + 1)),
-      T.get i j = sumFinInt (fun r => sumFinInt (fun c => P i r * M.get r c * P j c)) := by
+      T.get i j = sumFinInt (fun r =>
+        sumFinInt (fun c => pivot0P A B i r * (hermitianBlock A B).get r c * pivot0P A B j c)) := by
     intro i j
-    rw [hInner i j]
-    -- Reduce to symmetric 4x4 block case split on (i, j).
-    have hRow0 : ∀ c_idx : Fin ((m + 1) + (m + 1)),
-        sumFinInt (fun r => P ⟨0, by omega0⟩ r * sumFinInt (fun c => P c_idx c * M.get r c)) =
-        d * sumFinInt (fun c => P c_idx c * M.get ⟨0, by omega0⟩ c) := fun c_idx => hSum0 _
-    have hRow1 : ∀ c_idx : Fin ((m + 1) + (m + 1)),
-        sumFinInt (fun r => P ⟨1, by omega0⟩ r * sumFinInt (fun c => P c_idx c * M.get r c)) =
-        d * sumFinInt (fun c => P c_idx c * M.get ⟨m + 1, by omega0⟩ c) := fun c_idx => hSum1 _
-    have hCol0 : ∀ r : Fin ((m + 1) + (m + 1)),
-        sumFinInt (fun c => P ⟨0, by omega0⟩ c * M.get r c) = d * M.get r ⟨0, by omega0⟩ :=
-      fun r => hSum0 _
-    have hCol1 : ∀ r : Fin ((m + 1) + (m + 1)),
-        sumFinInt (fun c => P ⟨1, by omega0⟩ c * M.get r c) = d * M.get r ⟨m + 1, by omega0⟩ :=
-      fun r => hSum1 _
-    have hColA : ∀ (a : Fin m) (r : Fin ((m + 1) + (m + 1))),
-        sumFinInt (fun c => P ⟨2 + a.val, by have := a.isLt; omega0⟩ c * M.get r c) =
-          (-A.get z0 a.succ) * M.get r ⟨0, by omega0⟩ +
-          d * M.get r ⟨a.val + 1, by have := a.isLt; omega0⟩ +
-          (-B.get z0 a.succ) * M.get r ⟨m + 1, by omega0⟩ := fun a r => hSumA a _
-    have hColB : ∀ (a : Fin m) (r : Fin ((m + 1) + (m + 1))),
-        sumFinInt (fun c => P ⟨2 + m + a.val, by have := a.isLt; omega0⟩ c * M.get r c) =
-          B.get z0 a.succ * M.get r ⟨0, by omega0⟩ +
-          (-A.get z0 a.succ) * M.get r ⟨m + 1, by omega0⟩ +
-          d * M.get r ⟨(m + 1) + (a.val + 1), by have := a.isLt; omega0⟩ := fun a r => hSumB a _
+    have hInner : sumFinInt (fun r =>
+          sumFinInt (fun c => pivot0P A B i r * (hermitianBlock A B).get r c * pivot0P A B j c)) =
+        sumFinInt (fun r => pivot0P A B i r * sumFinInt (fun c => pivot0P A B j c * (hermitianBlock A B).get r c)) :=
+      sumFinInt_congr (fun r => by
+        rw [← sumFinInt_mul_left]
+        exact sumFinInt_congr (fun c => by
+          rw [Arithmetic.mul_assoc (pivot0P A B i r) ((hermitianBlock A B).get r c) (pivot0P A B j c),
+              Arithmetic.mul_comm ((hermitianBlock A B).get r c) (pivot0P A B j c)]))
+    rw [hInner]
+    unfold T; rw [IntMat.get_ofFn]
     by_cases hi0 : i.val = 0
-    · have hiF : i = ⟨0, by omega0⟩ := Fin.ext hi0; rw [hiF, hRow0]
-      by_cases hj0 : j.val = 0
-      · have hjF : j = ⟨0, by omega0⟩ := Fin.ext hj0; rw [hjF, hTget, hCol0, hM00]
-        rw [IntMat.get_blockDiag_ll D2 (hermitianBlock A' B') ⟨0, by omega0⟩ ⟨0, by omega0⟩,
-            IntMat.get_blockDiag_ll (IntMat.singleton d3) (IntMat.singleton d3) ⟨0, by omega0⟩ ⟨0, by omega0⟩]
-        unfold IntMat.singleton; rw [IntMat.get_ofFn]
-        change d * d * d = d * (d * d)
-        rw [Arithmetic.mul_assoc]
-      · by_cases hj1 : j.val = 1
-        · have hjF : j = ⟨1, by omega0⟩ := Fin.ext hj1; rw [hjF, hTget, hCol1, hM0m, Int.mul_zero, Int.mul_zero]
-          rw [IntMat.get_blockDiag_ll D2 (hermitianBlock A' B') ⟨0, by omega0⟩ ⟨1, by omega0⟩, hD2_01]
-        · by_cases hjA : j.val < 2 + m
-          · let b : Fin m := ⟨j.val - 2, by omega0⟩
-            have hjF : j = ⟨2 + b.val, by have := b.isLt; omega0⟩ :=
-              Fin.ext (show j.val = 2 + (j.val - 2) by omega0)
-            rw [hjF, hTget, hColA b, hM00, hM0a b, hM0m, Int.mul_zero, Int.add_zero,
-                Arithmetic.neg_mul, Arithmetic.mul_comm (A.get z0 b.succ) d]
-            have hZ : -(d * A.get z0 b.succ) + d * A.get z0 b.succ = 0 := by omega0
-            rw [hZ, Int.mul_zero]
-            exact IntMat.get_blockDiag_lr D2 (hermitianBlock A' B') ⟨0, by omega0⟩
-              ⟨b.val, by have := b.isLt; omega0⟩
-          · let b : Fin m := ⟨j.val - (2 + m), by have := j.isLt; omega0⟩
-            have hjF : j = ⟨2 + m + b.val, by have := b.isLt; omega0⟩ :=
-              Fin.ext (show j.val = 2 + m + (j.val - (2 + m)) by omega0)
-            rw [hjF, hTget, hColB b, hM00, hM0m, hM0b b, Int.mul_zero, Int.add_zero,
-                Arithmetic.mul_neg, Arithmetic.mul_comm (B.get z0 b.succ) d]
-            have hZ : d * B.get z0 b.succ + -(d * B.get z0 b.succ) = 0 := by omega0
-            rw [hZ, Int.mul_zero]
-            have hIdx : (⟨2 + m + b.val, by have := b.isLt; omega0⟩ : Fin ((1 + 1) + (m + m))) =
-                ⟨(1 + 1) + (m + b.val), by have := b.isLt; omega0⟩ :=
-              Fin.ext (show 2 + m + b.val = (1 + 1) + (m + b.val) by omega0)
-            rw [hIdx]
-            exact IntMat.get_blockDiag_lr D2 (hermitianBlock A' B') ⟨0, by omega0⟩
-              ⟨m + b.val, by have := b.isLt; omega0⟩
+    · have hiF : i = ⟨0, by omega0⟩ := Fin.ext hi0; rw [hiF]; exact pivot0_cong_row0 A B hSkew j
     · by_cases hi1 : i.val = 1
-      · have hiF : i = ⟨1, by omega0⟩ := Fin.ext hi1; rw [hiF, hRow1]
-        by_cases hj0 : j.val = 0
-        · have hjF : j = ⟨0, by omega0⟩ := Fin.ext hj0; rw [hjF, hTget, hCol0, hMm0, Int.mul_zero, Int.mul_zero]
-          rw [IntMat.get_blockDiag_ll D2 (hermitianBlock A' B') ⟨1, by omega0⟩ ⟨0, by omega0⟩, hD2_10]
-        · by_cases hj1 : j.val = 1
-          · have hjF : j = ⟨1, by omega0⟩ := Fin.ext hj1; rw [hjF, hTget, hCol1, hMmm]
-            rw [IntMat.get_blockDiag_ll D2 (hermitianBlock A' B') ⟨1, by omega0⟩ ⟨1, by omega0⟩, hD2_11]
-            change d * d * d = d * (d * d)
-            rw [Arithmetic.mul_assoc]
-          · by_cases hjA : j.val < 2 + m
-            · let b : Fin m := ⟨j.val - 2, by omega0⟩
-              have hjF : j = ⟨2 + b.val, by have := b.isLt; omega0⟩ :=
-                Fin.ext (show j.val = 2 + (j.val - 2) by omega0)
-              rw [hjF, hTget, hColA b, hMm0, hMma b, hMmm, Int.mul_zero, Arithmetic.zero_add,
-                  Arithmetic.neg_mul, Arithmetic.mul_comm (B.get z0 b.succ) d]
-              have hZ : d * B.get z0 b.succ + -(d * B.get z0 b.succ) = 0 := by omega0
-              rw [hZ, Int.mul_zero]
-              exact IntMat.get_blockDiag_lr D2 (hermitianBlock A' B') ⟨1, by omega0⟩
-                ⟨b.val, by have := b.isLt; omega0⟩
-            · let b : Fin m := ⟨j.val - (2 + m), by have := j.isLt; omega0⟩
-              have hjF : j = ⟨2 + m + b.val, by have := b.isLt; omega0⟩ :=
-                Fin.ext (show j.val = 2 + m + (j.val - (2 + m)) by omega0)
-              rw [hjF, hTget, hColB b, hMm0, hMmm, hMmb b, Int.mul_zero, Arithmetic.zero_add,
-                  Arithmetic.neg_mul, Arithmetic.mul_comm (A.get z0 b.succ) d]
-              have hZ : -(d * A.get z0 b.succ) + d * A.get z0 b.succ = 0 := by omega0
-              rw [hZ, Int.mul_zero]
-              have hIdx : (⟨2 + m + b.val, by have := b.isLt; omega0⟩ : Fin ((1 + 1) + (m + m))) =
-                  ⟨(1 + 1) + (m + b.val), by have := b.isLt; omega0⟩ :=
-                Fin.ext (show 2 + m + b.val = (1 + 1) + (m + b.val) by omega0)
-              rw [hIdx]
-              exact IntMat.get_blockDiag_lr D2 (hermitianBlock A' B') ⟨1, by omega0⟩
-                ⟨m + b.val, by have := b.isLt; omega0⟩
+      · have hiF : i = ⟨1, by omega0⟩ := Fin.ext hi1; rw [hiF]; exact pivot0_cong_row1 A B hSkew j
       · by_cases hiA : i.val < 2 + m
         · let a : Fin m := ⟨i.val - 2, by omega0⟩
-          have hiF : i = ⟨2 + a.val, by have := a.isLt; omega0⟩ :=
-            Fin.ext (show i.val = 2 + (i.val - 2) by omega0)
-          rw [hiF, hSumA a]
-          by_cases hj0 : j.val = 0
-          · have hjF : j = ⟨0, by omega0⟩ := Fin.ext hj0
-            rw [hjF, hTget, hCol0, hCol0, hCol0, hM00, hMa0 a, hMm0, Int.mul_zero, Int.mul_zero,
-                Int.add_zero, hSym a.succ z0, Arithmetic.neg_mul,
-                Arithmetic.mul_comm (A.get z0 a.succ) (d * d),
-                Arithmetic.mul_assoc d d (A.get z0 a.succ)]
-            have hZ : -(d * (d * A.get z0 a.succ)) + d * (d * A.get z0 a.succ) = 0 := by omega0
-            rw [hZ]
-            exact IntMat.get_blockDiag_rl D2 (hermitianBlock A' B')
-              ⟨a.val, by have := a.isLt; omega0⟩ ⟨0, by omega0⟩
-          · by_cases hj1 : j.val = 1
-            · have hjF : j = ⟨1, by omega0⟩ := Fin.ext hj1
-              rw [hjF, hTget, hCol1, hCol1, hCol1, hM0m, hMam a, hMmm, Int.mul_zero, Int.mul_zero,
-                  Arithmetic.zero_add, hSkew a.succ z0]
-              have hNegNeg : -(-B.get z0 a.succ) = B.get z0 a.succ := by omega0
-              rw [hNegNeg, Arithmetic.neg_mul, Arithmetic.mul_comm (B.get z0 a.succ) (d * d),
-                  Arithmetic.mul_assoc d d (B.get z0 a.succ)]
-              have hZ : d * (d * B.get z0 a.succ) + -(d * (d * B.get z0 a.succ)) = 0 := by omega0
-              rw [hZ]
-              exact IntMat.get_blockDiag_rl D2 (hermitianBlock A' B')
-                ⟨a.val, by have := a.isLt; omega0⟩ ⟨1, by omega0⟩
-            · by_cases hjA : j.val < 2 + m
-              · let b : Fin m := ⟨j.val - 2, by omega0⟩
-                have hjF : j = ⟨2 + b.val, by have := b.isLt; omega0⟩ :=
-                  Fin.ext (show j.val = 2 + (j.val - 2) by omega0)
-                rw [hjF, hTget, hColA b, hColA b, hColA b, hM00, hM0a b, hM0m, hMa0 a, hMam a,
-                    hMm0, hMma b, hMmm, hMll a b]
-                rw [IntMat.get_blockDiag_rr D2 (hermitianBlock A' B')
-                      ⟨a.val, by have := a.isLt; omega0⟩ ⟨b.val, by have := b.isLt; omega0⟩,
-                    get_hermitianBlock_ll A' B' a b, hA'get a b]
-                have hA0a : A.get z0 a.succ = A.get a.succ z0 := hSym z0 a.succ
-                have hB0a : B.get z0 a.succ = -B.get a.succ z0 := hSkew z0 a.succ
-                rw [hA0a, hB0a]
-                let u := A.get a.succ z0
-                let v := A.get z0 b.succ
-                let p := B.get a.succ z0
-                let q := B.get z0 b.succ
-                let c := A.get a.succ b.succ
-                change d * d * c - d * (u * v - p * q) =
-                  (-u) * ((-v) * d + d * v + (-q) * 0) +
-                  d * ((-v) * u + d * c + (-q) * (-p)) +
-                  (-(-p)) * ((-v) * 0 + d * q + (-q) * d)
-                have hZ1 : (-v) * d + d * v + (-q) * 0 = 0 := by
-                  rw [Int.mul_zero, Int.add_zero, Arithmetic.neg_mul, Arithmetic.mul_comm v d]; omega0
-                have hZ2 : (-v) * 0 + d * q + (-q) * d = 0 := by
-                  rw [Int.mul_zero, Arithmetic.zero_add, Arithmetic.neg_mul, Arithmetic.mul_comm q d]; omega0
-                rw [hZ1, hZ2, Int.mul_zero, Int.mul_zero, Arithmetic.zero_add, Int.add_zero,
-                    Arithmetic.mul_add, Arithmetic.mul_add, Arithmetic.neg_mul,
-                    Arithmetic.neg_mul_neg, Arithmetic.mul_comm v u, Arithmetic.mul_comm q p,
-                    Arithmetic.mul_neg, ← Arithmetic.mul_assoc d d c, Arithmetic.mul_sub]
-                omega0
-              · let b : Fin m := ⟨j.val - (2 + m), by have := j.isLt; omega0⟩
-                have hjF : j = ⟨2 + m + b.val, by have := b.isLt; omega0⟩ :=
-                  Fin.ext (show j.val = 2 + m + (j.val - (2 + m)) by omega0)
-                rw [hjF, hTget, hColB b, hColB b, hColB b, hM00, hM0m, hM0b b, hMa0 a, hMam a,
-                    hMm0, hMmm, hMmb b, hMlr a b]
-                have hIdx : (⟨2 + m + b.val, by have := b.isLt; omega0⟩ : Fin ((1 + 1) + (m + m))) =
-                    ⟨(1 + 1) + (m + b.val), by have := b.isLt; omega0⟩ :=
-                  Fin.ext (show 2 + m + b.val = (1 + 1) + (m + b.val) by omega0)
-                rw [hIdx,
-                    IntMat.get_blockDiag_rr D2 (hermitianBlock A' B')
-                      ⟨a.val, by have := a.isLt; omega0⟩ ⟨m + b.val, by have := b.isLt; omega0⟩,
-                    get_hermitianBlock_lr A' B' a b, hB'get a b]
-                have hA0a : A.get z0 a.succ = A.get a.succ z0 := hSym z0 a.succ
-                have hB0a : B.get z0 a.succ = -B.get a.succ z0 := hSkew z0 a.succ
-                rw [hA0a, hB0a]
-                let u := A.get a.succ z0
-                let v := A.get z0 b.succ
-                let p := B.get a.succ z0
-                let q := B.get z0 b.succ
-                let c := B.get a.succ b.succ
-                change -(d * d * c - d * (p * v + u * q)) =
-                  (-u) * (q * d + (-v) * 0 + d * (-q)) +
-                  d * (q * u + (-v) * (-p) + d * (-c)) +
-                  (-(-p)) * (q * 0 + (-v) * d + d * v)
-                have hZ1 : q * d + (-v) * 0 + d * (-q) = 0 := by
-                  rw [Int.mul_zero, Int.add_zero, Arithmetic.mul_neg, Arithmetic.mul_comm q d]; omega0
-                have hZ2 : q * 0 + (-v) * d + d * v = 0 := by
-                  rw [Int.mul_zero, Arithmetic.zero_add, Arithmetic.neg_mul, Arithmetic.mul_comm v d]; omega0
-                rw [hZ1, hZ2, Int.mul_zero, Int.mul_zero, Arithmetic.zero_add, Int.add_zero,
-                    Arithmetic.mul_add d (p * v) (u * q),
-                    Arithmetic.mul_add d (q * u + (-v) * (-p)) (d * (-c)),
-                    Arithmetic.mul_add d (q * u) ((-v) * (-p)),
-                    Arithmetic.neg_mul_neg, Arithmetic.mul_neg d c, Arithmetic.mul_neg d (d * c),
-                    ← Arithmetic.mul_assoc d d c, Arithmetic.mul_comm q u, Arithmetic.mul_comm v p]
-                omega0
+          have hiF : i = ⟨2 + a.val, by have := a.isLt; omega0⟩ := Fin.ext (show i.val = 2 + (i.val - 2) by omega0)
+          rw [hiF]; exact pivot0_cong_rowA A B hSym hSkew a j
         · let a : Fin m := ⟨i.val - (2 + m), by have := i.isLt; omega0⟩
           have hiF : i = ⟨2 + m + a.val, by have := a.isLt; omega0⟩ :=
             Fin.ext (show i.val = 2 + m + (i.val - (2 + m)) by omega0)
-          rw [hiF, hSumB a]
-          by_cases hj0 : j.val = 0
-          · have hjF : j = ⟨0, by omega0⟩ := Fin.ext hj0
-            rw [hjF, hTget, hCol0, hCol0, hCol0, hM00, hMm0, hMb0 a, Int.mul_zero, Int.mul_zero,
-                Int.add_zero, hSkew z0 a.succ, Arithmetic.neg_mul,
-                Arithmetic.mul_comm (B.get a.succ z0) (d * d),
-                Arithmetic.mul_assoc d d (B.get a.succ z0)]
-            have hZ : -(d * (d * B.get a.succ z0)) + d * (d * B.get a.succ z0) = 0 := by omega0
-            rw [hZ]
-            have hIdx : (⟨2 + m + a.val, by have := a.isLt; omega0⟩ : Fin ((1 + 1) + (m + m))) =
-                ⟨(1 + 1) + (m + a.val), by have := a.isLt; omega0⟩ :=
-              Fin.ext (show 2 + m + a.val = (1 + 1) + (m + a.val) by omega0)
-            rw [hIdx]
-            exact IntMat.get_blockDiag_rl D2 (hermitianBlock A' B')
-              ⟨m + a.val, by have := a.isLt; omega0⟩ ⟨0, by omega0⟩
-          · by_cases hj1 : j.val = 1
-            · have hjF : j = ⟨1, by omega0⟩ := Fin.ext hj1
-              rw [hjF, hTget, hCol1, hCol1, hCol1, hM0m, hMmm, hMbm a, Int.mul_zero, Int.mul_zero,
-                  Arithmetic.zero_add, hSym z0 a.succ, Arithmetic.neg_mul,
-                  Arithmetic.mul_comm (A.get a.succ z0) (d * d),
-                  Arithmetic.mul_assoc d d (A.get a.succ z0)]
-              have hZ : -(d * (d * A.get a.succ z0)) + d * (d * A.get a.succ z0) = 0 := by omega0
-              rw [hZ]
-              have hIdx : (⟨2 + m + a.val, by have := a.isLt; omega0⟩ : Fin ((1 + 1) + (m + m))) =
-                  ⟨(1 + 1) + (m + a.val), by have := a.isLt; omega0⟩ :=
-                Fin.ext (show 2 + m + a.val = (1 + 1) + (m + a.val) by omega0)
-              rw [hIdx]
-              exact IntMat.get_blockDiag_rl D2 (hermitianBlock A' B')
-                ⟨m + a.val, by have := a.isLt; omega0⟩ ⟨1, by omega0⟩
-            · by_cases hjA : j.val < 2 + m
-              · let b : Fin m := ⟨j.val - 2, by omega0⟩
-                have hjF : j = ⟨2 + b.val, by have := b.isLt; omega0⟩ :=
-                  Fin.ext (show j.val = 2 + (j.val - 2) by omega0)
-                rw [hjF, hTget, hColA b, hColA b, hColA b, hM00, hM0a b, hM0m, hMm0, hMma b, hMmm,
-                    hMb0 a, hMbm a, hMrl a b]
-                have hIdx : (⟨2 + m + a.val, by have := a.isLt; omega0⟩ : Fin ((1 + 1) + (m + m))) =
-                    ⟨(1 + 1) + (m + a.val), by have := a.isLt; omega0⟩ :=
-                  Fin.ext (show 2 + m + a.val = (1 + 1) + (m + a.val) by omega0)
-                rw [hIdx,
-                    IntMat.get_blockDiag_rr D2 (hermitianBlock A' B')
-                      ⟨m + a.val, by have := a.isLt; omega0⟩ ⟨b.val, by have := b.isLt; omega0⟩,
-                    get_hermitianBlock_rl A' B' a b, hB'get a b]
-                have hA0a : A.get z0 a.succ = A.get a.succ z0 := hSym z0 a.succ
-                have hB0a : B.get z0 a.succ = -B.get a.succ z0 := hSkew z0 a.succ
-                rw [hA0a, hB0a]
-                let u := A.get a.succ z0
-                let v := A.get z0 b.succ
-                let p := B.get a.succ z0
-                let q := B.get z0 b.succ
-                let c := B.get a.succ b.succ
-                change d * d * c - d * (p * v + u * q) =
-                  (-p) * ((-v) * d + d * v + (-q) * 0) +
-                  (-u) * ((-v) * 0 + d * q + (-q) * d) +
-                  d * ((-v) * p + d * c + (-q) * u)
-                have hZ1 : (-v) * d + d * v + (-q) * 0 = 0 := by
-                  rw [Int.mul_zero, Int.add_zero, Arithmetic.neg_mul, Arithmetic.mul_comm v d]; omega0
-                have hZ2 : (-v) * 0 + d * q + (-q) * d = 0 := by
-                  rw [Int.mul_zero, Arithmetic.zero_add, Arithmetic.neg_mul, Arithmetic.mul_comm q d]; omega0
-                rw [hZ1, hZ2, Int.mul_zero, Int.mul_zero, Arithmetic.zero_add, Arithmetic.zero_add,
-                    Arithmetic.mul_add d (p * v) (u * q),
-                    Arithmetic.mul_add d ((-v) * p + d * c) ((-q) * u),
-                    Arithmetic.mul_add d ((-v) * p) (d * c),
-                    Arithmetic.neg_mul v p, Arithmetic.neg_mul q u,
-                    Arithmetic.mul_neg d (v * p), Arithmetic.mul_neg d (q * u),
-                    Arithmetic.mul_comm v p, Arithmetic.mul_comm q u, ← Arithmetic.mul_assoc d d c]
-                omega0
-              · let b : Fin m := ⟨j.val - (2 + m), by have := j.isLt; omega0⟩
-                have hjF : j = ⟨2 + m + b.val, by have := b.isLt; omega0⟩ :=
-                  Fin.ext (show j.val = 2 + m + (j.val - (2 + m)) by omega0)
-                rw [hjF, hTget, hColB b, hColB b, hColB b, hM00, hM0m, hM0b b, hMm0, hMmm, hMmb b,
-                    hMb0 a, hMbm a, hMrr a b]
-                have hIdxI : (⟨2 + m + a.val, by have := a.isLt; omega0⟩ : Fin ((1 + 1) + (m + m))) =
-                    ⟨(1 + 1) + (m + a.val), by have := a.isLt; omega0⟩ :=
-                  Fin.ext (show 2 + m + a.val = (1 + 1) + (m + a.val) by omega0)
-                have hIdxJ : (⟨2 + m + b.val, by have := b.isLt; omega0⟩ : Fin ((1 + 1) + (m + m))) =
-                    ⟨(1 + 1) + (m + b.val), by have := b.isLt; omega0⟩ :=
-                  Fin.ext (show 2 + m + b.val = (1 + 1) + (m + b.val) by omega0)
-                rw [hIdxI, hIdxJ,
-                    IntMat.get_blockDiag_rr D2 (hermitianBlock A' B')
-                      ⟨m + a.val, by have := a.isLt; omega0⟩ ⟨m + b.val, by have := b.isLt; omega0⟩,
-                    get_hermitianBlock_rr A' B' a b, hA'get a b]
-                have hA0a : A.get z0 a.succ = A.get a.succ z0 := hSym z0 a.succ
-                have hB0a : B.get z0 a.succ = -B.get a.succ z0 := hSkew z0 a.succ
-                rw [hA0a, hB0a]
-                let u := A.get a.succ z0
-                let v := A.get z0 b.succ
-                let p := B.get a.succ z0
-                let q := B.get z0 b.succ
-                let c := A.get a.succ b.succ
-                change d * d * c - d * (u * v - p * q) =
-                  (-p) * (q * d + (-v) * 0 + d * (-q)) +
-                  (-u) * (q * 0 + (-v) * d + d * v) +
-                  d * (q * p + (-v) * u + d * c)
-                have hZ1 : q * d + (-v) * 0 + d * (-q) = 0 := by
-                  rw [Int.mul_zero, Int.add_zero, Arithmetic.mul_neg, Arithmetic.mul_comm q d]; omega0
-                have hZ2 : q * 0 + (-v) * d + d * v = 0 := by
-                  rw [Int.mul_zero, Arithmetic.zero_add, Arithmetic.neg_mul, Arithmetic.mul_comm v d]; omega0
-                rw [hZ1, hZ2, Int.mul_zero, Int.mul_zero, Arithmetic.zero_add, Arithmetic.zero_add,
-                    Arithmetic.mul_add, Arithmetic.mul_add, Arithmetic.neg_mul,
-                    Arithmetic.mul_neg, Arithmetic.mul_comm q p, Arithmetic.mul_comm v u,
-                    ← Arithmetic.mul_assoc d d c, Arithmetic.mul_sub]
-                omega0
-  have hInertiaEq : sylvesterInertia M = sylvesterInertia T0 := by
+          rw [hiF]; exact pivot0_cong_rowB A B hSym hSkew a j
+  have hInertiaEq : sylvesterInertia (hermitianBlock A B) = sylvesterInertia T0 := by
     have hCast : sylvesterInertia T = sylvesterInertia T0 :=
       sylvesterInertia_cast hDim.symm T T0 (fun i j => IntMat.get_ofFn _ i j)
     rw [← hCast]
-    exact (sylvesterInertia_congruent M T (isSymmetric_hermitianBlock hSym hSkew) hSymT P hInjP hCong).symm
-  rw [hInertiaEq, sylvesterInertia_blockDiag D2 (hermitianBlock A' B') hSymD2
+    exact (sylvesterInertia_congruent (hermitianBlock A B) T (isSymmetric_hermitianBlock hSym hSkew) hSymT
+      (pivot0P A B) (pivot0P_inj A B hd) hCong).symm
+  rw [hInertiaEq]
+  change sylvesterInertia (IntMat.blockDiag D2 (hermitianBlock A' B')) = _
+  rw [sylvesterInertia_blockDiag D2 (hermitianBlock A' B') hSymD2
         (isSymmetric_hermitianBlock hSym' hSkew'),
       sylvesterInertia_blockDiag (IntMat.singleton d3) (IntMat.singleton d3)
         (isSymmetric_singleton d3) (isSymmetric_singleton d3),
@@ -1149,9 +1212,7 @@ private theorem hermitianBlock_pivot0 {m : Nat} (A B : IntMat (m + 1))
     have hp : (1 + 1) + (sylvesterInertia (hermitianBlock A' B')).pos =
         (sylvesterInertia (hermitianBlock A' B')).pos + 2 := by omega0
     rw [hp, Nat.zero_add, Nat.zero_add]
-  · have hdNeg : d < 0 := by
-      have hd' : d ≠ 0 := hd
-      omega0
+  · have hdNeg : d < 0 := by have hd' : d ≠ 0 := hd; omega0
     have hd3Neg : d3 < 0 := by
       have hP : 0 < (d * d) * (-d) := int_mul_pos_pos hd2Pos (by omega0)
       rw [Arithmetic.mul_neg] at hP
@@ -1231,9 +1292,9 @@ private theorem sylvesterInertia_hermitianBlock_swap0 {m : Nat} (p : Fin (m + 1)
     rw [hS, sumFinInt_single] at hr
     exact hr
   have hSymSwap : IsSymmetric (A.swap0 p) := fun i j => by
-    unfold IntMat.swap0; rw [IntMat.get_ofFn, IntMat.get_ofFn]; exact hSym _ _
+    rw [IntMat.get_swap0, IntMat.get_swap0]; exact hSym _ _
   have hSkewSwap : IsSkewSymmetric (B.swap0 p) := fun i j => by
-    unfold IntMat.swap0; rw [IntMat.get_ofFn, IntMat.get_ofFn]; exact hSkew _ _
+    rw [IntMat.get_swap0, IntMat.get_swap0]; exact hSkew _ _
   have hCong : ∀ i j : Fin ((m + 1) + (m + 1)),
       (hermitianBlock (A.swap0 p) (B.swap0 p)).get i j =
         sumFinInt (fun r => sumFinInt (fun c => P i r * (hermitianBlock A B).get r c * P j c)) := by
@@ -1264,19 +1325,19 @@ private theorem sylvesterInertia_hermitianBlock_swap0 {m : Nat} (p : Fin (m + 1)
           | isFalse hNe => rw [ite_eq_right hNe, ite_eq_right hNe, Arithmetic.zero_mul])
       exact hS.trans (sumFinInt_single (σ i) _)
     rw [hOuter]
-    unfold hermitianBlock IntMat.swap0 σ
+    unfold hermitianBlock σ
     rw [IntMat.get_ofFn, IntMat.get_ofFn]
     by_cases hi : i.val < m + 1 <;> by_cases hj : j.val < m + 1
     · repeat rw [dite_eq_left hi]
       repeat rw [dite_eq_left hj]
       dsimp only
-      rw [dite_eq_left (idx ⟨i.val, hi⟩).isLt, dite_eq_left (idx ⟨j.val, hj⟩).isLt, IntMat.get_ofFn]
+      rw [dite_eq_left (idx ⟨i.val, hi⟩).isLt, dite_eq_left (idx ⟨j.val, hj⟩).isLt, IntMat.get_swap0]
     · have hNotJ : ¬ ((m + 1) + (idx ⟨j.val - (m + 1), by have := j.isLt; omega0⟩).val < m + 1) := by
         omega0
       repeat rw [dite_eq_left hi]
       repeat rw [dite_eq_right hj]
       dsimp only
-      rw [dite_eq_left (idx ⟨i.val, hi⟩).isLt, dite_eq_right hNotJ, IntMat.get_ofFn]
+      rw [dite_eq_left (idx ⟨i.val, hi⟩).isLt, dite_eq_right hNotJ, IntMat.get_swap0]
       have hSub : (⟨(m + 1) + (idx ⟨j.val - (m + 1), by have := j.isLt; omega0⟩).val - (m + 1),
           by omega0⟩ : Fin (m + 1)) = idx ⟨j.val - (m + 1), by have := j.isLt; omega0⟩ :=
         Fin.ext (show (m + 1) + (idx ⟨j.val - (m + 1), _⟩).val - (m + 1) =
@@ -1287,7 +1348,7 @@ private theorem sylvesterInertia_hermitianBlock_swap0 {m : Nat} (p : Fin (m + 1)
       repeat rw [dite_eq_right hi]
       repeat rw [dite_eq_left hj]
       dsimp only
-      rw [dite_eq_right hNotI, dite_eq_left (idx ⟨j.val, hj⟩).isLt, IntMat.get_ofFn]
+      rw [dite_eq_right hNotI, dite_eq_left (idx ⟨j.val, hj⟩).isLt, IntMat.get_swap0]
       have hSub : (⟨(m + 1) + (idx ⟨i.val - (m + 1), by have := i.isLt; omega0⟩).val - (m + 1),
           by omega0⟩ : Fin (m + 1)) = idx ⟨i.val - (m + 1), by have := i.isLt; omega0⟩ :=
         Fin.ext (show (m + 1) + (idx ⟨i.val - (m + 1), _⟩).val - (m + 1) =
@@ -1300,7 +1361,7 @@ private theorem sylvesterInertia_hermitianBlock_swap0 {m : Nat} (p : Fin (m + 1)
       repeat rw [dite_eq_right hi]
       repeat rw [dite_eq_right hj]
       dsimp only
-      rw [dite_eq_right hNotI, dite_eq_right hNotJ, IntMat.get_ofFn]
+      rw [dite_eq_right hNotI, dite_eq_right hNotJ, IntMat.get_swap0]
       have hSubI : (⟨(m + 1) + (idx ⟨i.val - (m + 1), by have := i.isLt; omega0⟩).val - (m + 1),
           by omega0⟩ : Fin (m + 1)) = idx ⟨i.val - (m + 1), by have := i.isLt; omega0⟩ :=
         Fin.ext (show (m + 1) + (idx ⟨i.val - (m + 1), _⟩).val - (m + 1) =
@@ -1981,11 +2042,11 @@ theorem sylvesterInertia_hermitianBlock_even :
             (sylvesterInertia (hermitianBlock A1 B1)).nullity % 2 = 0 := by
         intro A1 B1 hSym1 hSkew1 p hpNe
         have hSymS : IsSymmetric (A1.swap0 p) := fun i j => by
-          unfold IntMat.swap0; rw [IntMat.get_ofFn, IntMat.get_ofFn]; exact hSym1 _ _
+          rw [IntMat.get_swap0, IntMat.get_swap0]; exact hSym1 _ _
         have hSkewS : IsSkewSymmetric (B1.swap0 p) := fun i j => by
-          unfold IntMat.swap0; rw [IntMat.get_ofFn, IntMat.get_ofFn]; exact hSkew1 _ _
+          rw [IntMat.get_swap0, IntMat.get_swap0]; exact hSkew1 _ _
         have h0Ne : (A1.swap0 p).get ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩ ≠ 0 := by
-          unfold IntMat.swap0; rw [IntMat.get_ofFn]; exact hpNe
+          rw [IntMat.get_swap0]; exact hpNe
         rcases hermitianBlock_pivot0 (A1.swap0 p) (B1.swap0 p) hSymS hSkewS h0Ne with
           ⟨A', B', hSym', hSkew', hStep⟩
         have ⟨hp, hn, hz⟩ := sylvesterInertia_hermitianBlock_even A' B' hSym' hSkew'

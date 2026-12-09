@@ -5,7 +5,7 @@ public import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
 public import Purelib.RootIsolation.Track.Accelerated
 public import Purelib.RootIsolation.Track.Observation
 -- Exposed cache append retains the owned structural membership certificate.
-public import Purelib.Data.List.Membership
+import Purelib.Data.List.Membership
 public import Purelib.RootIsolation.Subdivision.WindingOne
 public import Purelib.Approximation.Gaussian.Provenance.Algebraic
 import Purelib.Riemann.RootContinuation.CoherentRoot.Refinement
@@ -140,6 +140,27 @@ theorem state_withRefinements (track : WindingOneTrack polynomial ambient)
 end Accelerated
 
 set_option genInjectivity false in
+/-- Factory identities and strict box-nesting laws for an accelerated root source. -/
+structure AcceleratedLaws (input : FTA.Squarefree.Input polynomial)
+    (track : WindingOneTrack polynomial ambient) (start : Nat)
+    (original : CertifiedName track) (paid : Refinement original (start + 1))
+    (elimination : Input.Elimination input)
+    (refinements : List (Track.Observation.CachedRefinement
+      (Accelerated.dyadicTrack input elimination.certificate paid.current)))
+    (numericalTrack : WindingOneTrack polynomial ambient)
+    (root : CertifiedName numericalTrack)
+    (comparison : Equivalence.NamedEquivalent original.value.name root.value.name) : Prop where
+  /-- The new track consumes that same retained payment and elimination cache. -/
+  numericalTrack_eq : numericalTrack =
+    Track.Observation.withRefinements (Accelerated.dyadicTrack input elimination.certificate paid.current) refinements
+  /-- The new cache is the certified construction on that same new track. -/
+  root_eq : root = certifiedName numericalTrack original.degreePositive
+  /-- The paid initial box lies strictly inside the original owner's initial box. -/
+  nested : numericalTrack.initial.box.StrictInterior track.initial.box
+  /-- The retained comparison consumes those same two owners and their strict nesting. -/
+  comparison_eq : comparison = original.equivalent_nested input root nested
+
+set_option genInjectivity false in
 /-- A new accelerated root source compared with its retained original owner.
 
 The paid state is an actual positive-index cache read from the original root.
@@ -159,19 +180,12 @@ structure Accelerated (input : FTA.Squarefree.Input polynomial)
     (Accelerated.dyadicTrack input elimination.certificate paid.current))
   /-- The distinct total track with dyadic shortcuts and finite subdivision fallback. -/
   numericalTrack : WindingOneTrack polynomial ambient
-  /-- The new track consumes that same retained payment and elimination cache. -/
-  numericalTrack_eq : numericalTrack =
-    Track.Observation.withRefinements (Accelerated.dyadicTrack input elimination.certificate paid.current) refinements
   /-- The actual retained root cache of the new numerical track. -/
   root : CertifiedName numericalTrack
-  /-- The new cache is the certified construction on that same new track. -/
-  root_eq : root = certifiedName numericalTrack original.degreePositive
-  /-- The paid initial box lies strictly inside the original owner's initial box. -/
-  nested : numericalTrack.initial.box.StrictInterior track.initial.box
   /-- The computed comparison between the original and new root channels. -/
   comparison : Equivalence.NamedEquivalent original.value.name root.value.name
-  /-- The retained comparison consumes those same two owners and their strict nesting. -/
-  comparison_eq : comparison = original.equivalent_nested input root nested
+  /-- The factory identities and strict initial-box nesting laws for this accelerated source. -/
+  laws : AcceleratedLaws input track start original paid elimination refinements numericalTrack root comparison
 
 constructive_injectivity Accelerated
 
@@ -179,6 +193,28 @@ namespace Accelerated
 
 variable {input : FTA.Squarefree.Input polynomial}
 variable {track : WindingOneTrack polynomial ambient} {start : Nat}
+
+/-- The new track consumes that same retained payment and elimination cache. -/
+theorem numericalTrack_eq (prepared : Accelerated input track start) :
+    prepared.numericalTrack =
+      Track.Observation.withRefinements
+        (dyadicTrack input prepared.elimination.certificate prepared.paid.current) prepared.refinements :=
+  prepared.laws.numericalTrack_eq
+
+/-- The new cache is the certified construction on that same new track. -/
+theorem root_eq (prepared : Accelerated input track start) :
+    prepared.root = certifiedName prepared.numericalTrack prepared.original.degreePositive :=
+  prepared.laws.root_eq
+
+/-- The paid initial box lies strictly inside the original owner's initial box. -/
+theorem nested (prepared : Accelerated input track start) :
+    prepared.numericalTrack.initial.box.StrictInterior track.initial.box :=
+  prepared.laws.nested
+
+/-- The retained comparison consumes those same two owners and their strict nesting. -/
+theorem comparison_eq (prepared : Accelerated input track start) :
+    prepared.comparison = prepared.original.equivalent_nested input prepared.root prepared.nested :=
+  prepared.laws.comparison_eq
 
 /-- Use one paid original state as the initial state of a new accelerated source.
 
@@ -214,12 +250,13 @@ index schedules rather than assuming a desired sample-distance inequality.
     elimination := elimination
     refinements := refinements
     numericalTrack := numericalTrack
-    numericalTrack_eq := rfl
     root := root
-    root_eq := rfl
-    nested := nested
     comparison := comparison
-    comparison_eq := rfl }
+    laws :=
+      { numericalTrack_eq := rfl
+        root_eq := rfl
+        nested := nested
+        comparison_eq := rfl } }
 
 /-- The constructor retains the complete supplied original root owner. -/
 theorem ofRefinement_original (input : FTA.Squarefree.Input polynomial)

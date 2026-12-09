@@ -183,7 +183,7 @@ theorem queryDensity_uniform_le
   have face := quarterRadius_le_scale (patch.transported.cell column row).model.bound_nonnegative (index
     + 2)
   have source := (quarterRadius_le_scale request.neighborhood.base.model.bound_nonnegative
-    request.request.index).trans request.neighborhood.base.model.bound_small
+    request.request.index).trans request.neighborhood.base.model.bound_sixteenth
   exact Arithmetic.mul_le_mul_of_nonneg_right_direct
     (Arithmetic.mul_le_mul_of_nonneg_left_direct
       (Arithmetic.add_le_add_direct face source) (by decide))

@@ -105,15 +105,16 @@ private theorem first_read (tail : Budget next target tolerance) (request : Cycl
     (zero : observed.eval point = 0) :
     (sources.realize reading gain_eq observed observedEq [point] expansion bounded paid).realization.finalReading.read
       (remaining.embed adjunction.root) = point := by
-  let observation := Sampled.sourceObservation leading current reading gain_eq sources.coefficientInverse
-    sources.coefficientInverse_eq sources.inverseNorm sources.inverseNorm_eq observed observedEq point
-    (bounded point List.mem_cons_self) expansion.first.remainder expansion.first.remainder_eval
-  have paidOriginal : expansion.Pays ((Budget.step tail request).targets sources.scale cap) :=
+  let observation := Sampled.sourceObservation leading current reading gain_eq sources.scaling.coefficientInverse
+    sources.scaling.coefficientInverse_eq sources.scaling.inverseNorm sources.scaling.inverseNorm_eq observed
+    observedEq point (bounded point List.mem_cons_self) expansion.first.remainder expansion.first.remainder_eval
+  have paidOriginal : expansion.Pays ((Budget.step tail request).targets sources.scaling.scale cap) :=
     sources.targets_eq ▸ paid
   have residualPaid : observation.residual ≤ request.tolerance :=
     sources.scaled_residual_le request.tolerance_positive.le paidOriginal.head
-  let rest := Sampled.ofExpansion tail leading.next observation.child observation.gain_eq sources.coefficientInverse
-    sources.coefficientInverse_eq sources.inverseNorm sources.inverseNorm_eq sources.scale cap
+  let rest := Sampled.ofExpansion tail leading.next observation.child observation.gain_eq
+    sources.scaling.coefficientInverse sources.scaling.coefficientInverse_eq sources.scaling.inverseNorm
+    sources.scaling.inverseNorm_eq sources.scaling.scale cap
     sources.scale_mul_norm_le_one expansion.first.quotient
     (Sampled.sourceQuotient_eq leading observation observed observedEq expansion) [] expansion.next
     (fun next member => bounded next (List.mem_cons_of_mem point member)) paidOriginal.next
@@ -122,8 +123,9 @@ private theorem first_read (tail : Budget next target tolerance) (request : Cycl
   calc
     _ = observation.child.read adjunction.root :=
       Realization.final_read_first_root tail request observation residualPaid rest.realization
-    _ = point := current_root leading current reading gain_eq sources.coefficientInverse sources.coefficientInverse_eq
-      sources.inverseNorm sources.inverseNorm_eq observed observedEq point (bounded point List.mem_cons_self)
+    _ = point := current_root leading current reading gain_eq sources.scaling.coefficientInverse
+      sources.scaling.coefficientInverse_eq sources.scaling.inverseNorm sources.scaling.inverseNorm_eq
+      observed observedEq point (bounded point List.mem_cons_self)
       expansion.first.remainder expansion.first.remainder_eval zero
 
 end Current
@@ -136,6 +138,33 @@ variable {parameters : Parameters tower parent gain radius} {observed : DensePol
 variable {embed : Canonical → K}
 
 set_option genInjectivity false in
+/-- Degree, provenance, payment, and realization laws for an exact linear root reading. -/
+structure ExactLaws (budget : Budget parameters target tolerance)
+    (leading : Leading tower embed observed.leadingCoeff) (reading : GaussianReading parent embed)
+    (gain_eq : reading.gain = gain) (root : ExactRoot observed)
+    (pointNorm : Rational) (sources : Sources budget leading 1 1)
+    (expansion : Interpolation.Expansion observed [root.point])
+    (sampled : Sampled budget reading gain_eq [root.point] (1 * sources.scaling.inverseNorm)) : Prop where
+  /-- The same formal source has its original degree one. -/
+  sourceDegree : polynomial.natDegree = 1
+  /-- The same original Gaussian factor has degree one. -/
+  observedDegree : observed.natDegree = 1
+  /-- The Gaussian factor reads the same original formal source coefficient table. -/
+  observed_eq : observed = Map.map reading.read polynomial
+  /-- The cache is the quadrance of the same original exact root. -/
+  pointNorm_eq : pointNorm = Norm.Basic.normSq root.point
+  /-- The original exact singleton stays within the fixed parameter radius. -/
+  bounded : ∀ point ∈ [root.point], Norm.Basic.normSq point ≤ radius
+  /-- The source request is its complete original constructor result. -/
+  sources_eq : sources = Sources.prepare budget leading 1 1 (by decide +kernel) (by decide +kernel)
+  /-- The retained expansion is the same original source procedure. -/
+  expansion_eq : expansion = Interpolation.Expansion.prepare observed [root.point]
+  /-- The actual retained division pays every original scheduled source target. -/
+  payment : expansion.Pays sources.targets
+  /-- The model is constructed from those same cached source requests and expansion. -/
+  sampled_eq : sampled = sources.realize reading gain_eq observed observed_eq [root.point] expansion bounded payment
+
+set_option genInjectivity false in
 /-- The same original exact linear root, source schedule, expansion and paid formal reading.
 
 The Gaussian factor and formal source remain separate owners connected by
@@ -146,32 +175,16 @@ the complete constructor equation rather than replaced by an exact model.
 structure Exact (budget : Budget parameters target tolerance)
     (leading : Leading tower embed observed.leadingCoeff) (reading : GaussianReading parent embed)
     (gain_eq : reading.gain = gain) (root : ExactRoot observed) where
-  /-- The same formal source has its original degree one. -/
-  sourceDegree : polynomial.natDegree = 1
-  /-- The same original Gaussian factor has degree one. -/
-  observedDegree : observed.natDegree = 1
-  /-- The Gaussian factor reads the same original formal source coefficient table. -/
-  observed_eq : observed = Map.map reading.read polynomial
   /-- The retained exact point quadrance, fixed before the model is assembled. -/
   pointNorm : Rational
-  /-- The cache is the quadrance of the same original exact root. -/
-  pointNorm_eq : pointNorm = Norm.Basic.normSq root.point
-  /-- The original exact singleton stays within the fixed parameter radius. -/
-  bounded : ∀ point ∈ [root.point], Norm.Basic.normSq point ≤ radius
   /-- The same original source targets, with unit separation and residual cap. -/
   sources : Sources budget leading 1 1
-  /-- The source request is its complete original constructor result. -/
-  sources_eq : sources = Sources.prepare budget leading 1 1 (by decide +kernel) (by decide +kernel)
   /-- One actual original synthetic expansion of that same exact singleton. -/
   expansion : Interpolation.Expansion observed [root.point]
-  /-- The retained expansion is the same original source procedure. -/
-  expansion_eq : expansion = Interpolation.Expansion.prepare observed [root.point]
-  /-- The actual retained division pays every original scheduled source target. -/
-  payment : expansion.Pays sources.targets
   /-- The actual original sampled endpoint and all its paid observations. -/
-  sampled : Sampled budget reading gain_eq [root.point] (1 * sources.inverseNorm)
-  /-- The model is constructed from those same cached source requests and expansion. -/
-  sampled_eq : sampled = sources.realize reading gain_eq observed observed_eq [root.point] expansion bounded payment
+  sampled : Sampled budget reading gain_eq [root.point] (1 * sources.scaling.inverseNorm)
+  /-- Degree, provenance, payment, and realization laws for all retained exact-branch caches. -/
+  laws : ExactLaws budget leading reading gain_eq root pointNorm sources expansion sampled
 
 constructive_injectivity Exact
 
@@ -206,8 +219,10 @@ construction occurs here.
   have payment := expansion.pays sources.separationPositive sources.schedule.val sources.schedule.property
     count separated samples
   let sampled := sources.realize reading gain_eq observed observedEq [root.point] expansion bounded payment
-  { sourceDegree, observedDegree, observed_eq := observedEq, pointNorm, pointNorm_eq := pointNormEq,
-    bounded, sources, sources_eq := rfl, expansion, expansion_eq := rfl, payment, sampled, sampled_eq := rfl }
+  { pointNorm, sources, expansion, sampled
+    laws :=
+      { sourceDegree, observedDegree, observed_eq := observedEq, pointNorm_eq := pointNormEq, bounded
+        sources_eq := rfl, expansion_eq := rfl, payment, sampled_eq := rfl } }
 
 /-- Compute the original exact point quadrance once and assemble its same actual paid reading. -/
 @[expose] def prepare (sourceDegree : polynomial.natDegree = 1) (observedDegree : observed.natDegree = 1)
@@ -218,18 +233,64 @@ construction occurs here.
 
 variable {budget leading reading gain_eq root}
 
+/-- The same formal source has its original degree one. -/
+theorem sourceDegree (retained : Exact budget leading reading gain_eq root) : polynomial.natDegree = 1 :=
+  retained.laws.sourceDegree
+
+/-- The same original Gaussian factor has degree one. -/
+theorem observedDegree (retained : Exact budget leading reading gain_eq root) : observed.natDegree = 1 :=
+  retained.laws.observedDegree
+
+/-- The Gaussian factor reads the same original formal source coefficient table. -/
+theorem observed_eq (retained : Exact budget leading reading gain_eq root) :
+    observed = Map.map reading.read polynomial :=
+  retained.laws.observed_eq
+
+/-- The cache is the quadrance of the same original exact root. -/
+theorem pointNorm_eq (retained : Exact budget leading reading gain_eq root) :
+    retained.pointNorm = Norm.Basic.normSq root.point :=
+  retained.laws.pointNorm_eq
+
+/-- The original exact singleton stays within the fixed parameter radius. -/
+theorem bounded (retained : Exact budget leading reading gain_eq root) :
+    ∀ point ∈ [root.point], Norm.Basic.normSq point ≤ radius :=
+  retained.laws.bounded
+
+/-- The source request is its complete original constructor result. -/
+theorem sources_eq (retained : Exact budget leading reading gain_eq root) :
+    retained.sources = Sources.prepare budget leading 1 1 (by decide +kernel) (by decide +kernel) :=
+  retained.laws.sources_eq
+
+/-- The retained expansion is the same original source procedure. -/
+theorem expansion_eq (retained : Exact budget leading reading gain_eq root) :
+    retained.expansion = Interpolation.Expansion.prepare observed [root.point] :=
+  retained.laws.expansion_eq
+
+/-- The actual retained division pays every original scheduled source target. -/
+theorem payment (retained : Exact budget leading reading gain_eq root) :
+    retained.expansion.Pays retained.sources.targets :=
+  retained.laws.payment
+
+/-- The model is constructed from those same cached source requests and expansion. -/
+theorem sampled_eq (retained : Exact budget leading reading gain_eq root) :
+    retained.sampled =
+      retained.sources.realize reading gain_eq observed retained.observed_eq [root.point]
+        retained.expansion retained.bounded retained.payment :=
+  retained.laws.sampled_eq
+
 /-- Retained original caches restore the complete same exact-branch constructor on the retained quadrance. -/
 theorem restore (retained : Exact budget leading reading gain_eq root) :
     retained = ofNorm budget leading reading gain_eq root retained.sourceDegree retained.observedDegree
       retained.observed_eq retained.pointNorm retained.pointNorm_eq
         (retained.bounded root.point List.mem_cons_self) := by
   cases retained with
-  | mk sourceDegree observedDegree observedEq pointNorm pointNormEq bounded sources sourcesEq expansion expansionEq
-      payment sampled sampledEq =>
-      cases sourcesEq
-      cases expansionEq
-      cases sampledEq
-      rfl
+  | mk _ _ _ _ laws =>
+      cases laws with
+      | mk _ _ _ _ _ sourcesEq expansionEq _ sampledEq =>
+          cases sourcesEq
+          cases expansionEq
+          cases sampledEq
+          rfl
 
 /-- Supplying the original exact point quadrance restores the complete convenience constructor. -/
 theorem ofNorm_eq_prepare (sourceDegree : polynomial.natDegree = 1) (observedDegree : observed.natDegree = 1)

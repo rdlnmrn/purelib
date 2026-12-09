@@ -217,8 +217,8 @@ past its finite end.
 @[expose] def WordBlock.cut (word : List (SignedWord.SignedGenerator count)) (offset length : Nat) :
     Σ' block : List (SignedWord.SignedGenerator count), WordBlock block word :=
   let remaining := word.drop offset
-  ⟨remaining.takeTR length,
-    ⟨word.takeTR offset, remaining.drop length, by
+  ⟨Prefix.Take.takeTR length remaining,
+    ⟨Prefix.Take.takeTR offset word, remaining.drop length, by
       rw [Prefix.Take.takeTR_eq_take, Prefix.Take.takeTR_eq_take]
       exact (List.take_append_drop offset word).symm.trans
         (congrArg (fun tail => word.take offset ++ tail) (List.take_append_drop length remaining).symm)⟩⟩

@@ -91,4 +91,17 @@ public theorem denseEvalTaylorRemainderBound_le_of_refines
     Taylor.denseEvalTaylorRemainderBound polynomial inner ≤ Taylor.denseEvalTaylorRemainderBound polynomial outer :=
   (denseHornerTaylorNormBounds_le_of_refines polynomial refines).2.2
 
+/-- The positive Taylor-remainder bound decreases under rational-box refinement.
+
+The computed remainder decreases with the box ceiling. Taking the maximum
+with the same positive floor preserves that comparison.
+-/
+public theorem denseTaylorRemainderBound_le_of_refines
+    (polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial)
+    {inner outer : Box} (refines : inner.Refines outer) :
+    Taylor.denseTaylorRemainderBound polynomial inner ≤ Taylor.denseTaylorRemainderBound polynomial outer :=
+  Fraction.Order.Basic.max_le (Fraction.Order.Basic.le_max_left _ _)
+    ((denseEvalTaylorRemainderBound_le_of_refines polynomial refines).trans
+      (Fraction.Order.Basic.le_max_right _ _))
+
 end Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Monotonicity

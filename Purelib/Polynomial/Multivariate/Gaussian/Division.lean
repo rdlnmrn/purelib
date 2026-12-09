@@ -6,7 +6,7 @@ import Purelib.Polynomial.Multivariate.Sparse
 public import Purelib.Polynomial.Multivariate.Gaussian.Dense
 import Purelib.Polynomial.Multivariate.Gaussian.Denotation
 import Purelib.Polynomial.Multivariate.PowerReduction
-public import Purelib.Polynomial.Approximation.CoherentEvaluation.Division
+import Purelib.Polynomial.Approximation.CoherentEvaluation.Division
 public import Purelib.Polynomial.Multivariate.Gaussian.PowerReduction
 public import Purelib.Data.List.DependentProduct
 import Purelib.Approximation.Gaussian.Name.Coherent.Power
@@ -199,6 +199,8 @@ theorem divideTerms_remainder_exponentBelow {arity : Nat} (index : Fin arity) (a
       let division := divisions.get ⟨first.monomial.exponentAt index, below.1⟩
       have dense := ofDenseAt_remainder_exponentBelow index (basisPower (first.monomial.exponentAt index))
         annihilator division.val division.property nonzero
+      change Terms.ExponentBelow index annihilator.natDegree (Terms.merge _ _)
+      rw [Terms.merge_eq_accumulate (Sparse.canonical _) (Sparse.canonical _)]
       exact Terms.accumulate_exponentBelow index annihilator.natDegree _ _
         (termDense_exponentBelow first index division.val.remainder annihilator.natDegree dense)
         (divideTerms_remainder_exponentBelow index annihilator divisions nonzero remaining below.2)

@@ -1,10 +1,10 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Suspension
-public import Purelib.LinearAlgebra.Matrix.Inverse.ExactPivotInverse
-public import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Normalize
-public import Purelib.LinearAlgebra.Matrix.Determinant.Inverse
-public import Purelib.LinearAlgebra.Matrix.Determinant.Gaussian
+import Purelib.LinearAlgebra.Matrix.Inverse.ExactPivotInverse
+import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Normalize
+import Purelib.LinearAlgebra.Matrix.Determinant.Inverse
+import Purelib.LinearAlgebra.Matrix.Determinant.Gaussian
 import Purelib.Algebra.FiniteSum.Gaussian
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Gaussian.Field

@@ -1527,7 +1527,7 @@ def path_whole_output_equivalent_ofObservedFold {Point : Type u} {Step : Point �
     (observations : ∀ index : Fin vertices.length, (program (path.step index)).Observation)
     (fold : Sum.ObservedFold (fun index => (observations index).output)
       (fun index => (observations index).geometric) path.positions) :
-    NamedEquivalent whole.output.name fold.1.name := by
+    NamedEquivalent whole.output.name fold.value.name := by
   let payment := (path.positions.length : Rational) * Algebra.FiniteSum.Rational.Squares.coordinateSum
     (path.positions.map (fun index =>
       4 * (tangentBounds index * reference.errorScale + (program (path.step index)).errorScale)))
@@ -1582,7 +1582,7 @@ def reversed_path_output_equivalent_ofObservedFold {Point : Type u} {Step : Poin
     (observations : ∀ index : Fin vertices.length, (program (path.step index)).Observation)
     (fold : Sum.ObservedFold (fun index => (observations index).output)
       (fun index => (observations index).geometric) path.positions) :
-    NamedEquivalent (CoherentNamed.neg whole.output).name fold.1.name := by
+    NamedEquivalent (CoherentNamed.neg whole.output).name fold.value.name := by
   let payment := (path.positions.length : Rational) * Algebra.FiniteSum.Rational.Squares.coordinateSum
     (path.positions.map (fun index =>
       4 * (tangentBounds index * reference.errorScale + (program (path.step index)).errorScale)))
@@ -1603,7 +1603,7 @@ def reversed_path_output_equivalent_ofObservedFold {Point : Type u} {Step : Poin
       change payment * 1 = payment
       exact Rat.Fraction.Field.mul_one_direct _)
   let negative := coherentNeg_equivalent_geometricNeg whole.output whole.geometric whole.comparison
-  let compared := Comparison.geometricNamed_equivalent_of_samples_close whole.geometric.neg fold.2.1 payment
+  let compared := Comparison.geometricNamed_equivalent_of_samples_close whole.geometric.neg fold.geometric payment
     nonnegative (by
       intro depth
       rewrite [GeometricApproximation.neg_sample, observedFold_sample (fun index => program (path.step index))
@@ -1612,7 +1612,7 @@ def reversed_path_output_equivalent_ofObservedFold {Point : Type u} {Step : Poin
       have same (first last : Canonical) : -first - last = -(first + last) := by ring1
       rewrite [same, Norm.Basic.normSq_neg]
       exact paid depth)
-  exact negative.trans (compared.trans fold.2.2.val.symm)
+  exact negative.trans (compared.trans fold.relation.symm)
 
 end PathWhole
 

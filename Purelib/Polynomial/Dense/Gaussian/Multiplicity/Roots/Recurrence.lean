@@ -85,6 +85,25 @@ abbrev BasisEquation (prepared : Prepared input) (word : List (Fin prepared.bank
 end Recurrence
 
 set_option genInjectivity false in
+/-- Specification equalities and leading-unit law for a complete source `Recurrence`. -/
+structure RecurrenceLaws (prepared : Prepared input) (coefficientInverse : Canonical)
+    (leadingInverse : prepared.separation.Scalar) (companion : Companion prepared.mapped)
+    (fullWord : List (Fin prepared.bank.blocks.length)) (basis : Recurrence.Basis prepared fullWord) : Prop where
+  /-- The reciprocal belongs to the same original source leading coefficient. -/
+  coefficientInverse_eq : coefficientInverse = source.leadingCoeff⁻¹
+  /-- The inverse uses the same original stage coefficient map and retained Gaussian reciprocal. -/
+  leadingInverse_eq : leadingInverse =
+    Stages.Images.coefficientMap prepared.separation.prepared.stages coefficientInverse
+  /-- The same retained leading coefficient and reciprocal are an actual unit pair. -/
+  leadingUnit : prepared.mapped.leadingCoeff * leadingInverse = 1
+  /-- The original companion consumes the same retained mapped leading reciprocal. -/
+  companion_eq : companion = Companion.ofUnit prepared.mapped (Recurrence.positive prepared) leadingInverse leadingUnit
+  /-- The retained word is precisely the full original multiplicity expansion. -/
+  fullWord_eq : fullWord = Word.expand prepared.bank.blocks
+  /-- The complete basis is the same original automatic full-bank producer. -/
+  basis_eq : Recurrence.BasisEquation prepared fullWord fullWord_eq basis
+
+set_option genInjectivity false in
 /-- The actual source companion and complete characteristic basis of the same original prepared bank.
 
 The original Gaussian leading inverse and its mapped image are materialized
@@ -95,31 +114,52 @@ those exact caches, without rebuilding roots or a selected boundary basis.
 structure Recurrence (prepared : Prepared input) where
   /-- The original source-leading Gaussian reciprocal computed once. -/
   coefficientInverse : Canonical
-  /-- The reciprocal belongs to the same original source leading coefficient. -/
-  coefficientInverse_eq : coefficientInverse = source.leadingCoeff⁻¹
   /-- The once-mapped original leading reciprocal in the retained final coefficient algebra. -/
   leadingInverse : prepared.separation.Scalar
-  /-- The inverse uses the same original stage coefficient map and retained Gaussian reciprocal. -/
-  leadingInverse_eq : leadingInverse =
-    Stages.Images.coefficientMap prepared.separation.prepared.stages coefficientInverse
-  /-- The same retained leading coefficient and reciprocal are an actual unit pair. -/
-  leadingUnit : prepared.mapped.leadingCoeff * leadingInverse = 1
   /-- The actual original companion of the same full mapped source. -/
   companion : Companion prepared.mapped
-  /-- The original companion consumes the same retained mapped leading reciprocal. -/
-  companion_eq : companion = Companion.ofUnit prepared.mapped (Recurrence.positive prepared) leadingInverse leadingUnit
   /-- The original full characteristic word is materialized once. -/
   fullWord : List (Fin prepared.bank.blocks.length)
-  /-- The retained word is precisely the full original multiplicity expansion. -/
-  fullWord_eq : fullWord = Word.expand prepared.bank.blocks
   /-- The same original complete Hermite matrix and inverse at the retained full word. -/
   basis : Recurrence.Basis prepared fullWord
-  /-- The complete basis is the same original automatic full-bank producer. -/
-  basis_eq : Recurrence.BasisEquation prepared fullWord fullWord_eq basis
+  /-- Specification equalities and leading-unit law for the retained recurrence caches. -/
+  laws : RecurrenceLaws prepared coefficientInverse leadingInverse companion fullWord basis
 
 constructive_injectivity Recurrence
 
 namespace Recurrence
+
+/-- The reciprocal belongs to the same original source leading coefficient. -/
+theorem coefficientInverse_eq {prepared : Prepared input} (retained : Recurrence prepared) :
+    retained.coefficientInverse = source.leadingCoeff⁻¹ :=
+  retained.laws.coefficientInverse_eq
+
+/-- The inverse uses the same original stage coefficient map and retained Gaussian reciprocal. -/
+theorem leadingInverse_eq {prepared : Prepared input} (retained : Recurrence prepared) :
+    retained.leadingInverse =
+      Stages.Images.coefficientMap prepared.separation.prepared.stages retained.coefficientInverse :=
+  retained.laws.leadingInverse_eq
+
+/-- The same retained leading coefficient and reciprocal are an actual unit pair. -/
+theorem leadingUnit {prepared : Prepared input} (retained : Recurrence prepared) :
+    prepared.mapped.leadingCoeff * retained.leadingInverse = 1 :=
+  retained.laws.leadingUnit
+
+/-- The original companion consumes the same retained mapped leading reciprocal. -/
+theorem companion_eq {prepared : Prepared input} (retained : Recurrence prepared) :
+    retained.companion =
+      Companion.ofUnit prepared.mapped (positive prepared) retained.leadingInverse retained.leadingUnit :=
+  retained.laws.companion_eq
+
+/-- The retained word is precisely the full original multiplicity expansion. -/
+theorem fullWord_eq {prepared : Prepared input} (retained : Recurrence prepared) :
+    retained.fullWord = Word.expand prepared.bank.blocks :=
+  retained.laws.fullWord_eq
+
+/-- The complete basis is the same original automatic full-bank producer. -/
+theorem basis_eq {prepared : Prepared input} (retained : Recurrence prepared) :
+    BasisEquation prepared retained.fullWord retained.fullWord_eq retained.basis :=
+  retained.laws.basis_eq
 
 /-- Retain checked original leading, companion, full-word and basis caches without rerunning their producers. -/
 @[expose] def ofCaches (prepared : Prepared input) (coefficientInverse : Canonical)
@@ -130,9 +170,14 @@ namespace Recurrence
     (companionEq : companion = Companion.ofUnit prepared.mapped (positive prepared) inverse unit)
     (word : List (Fin prepared.bank.blocks.length)) (wordEq : word = Word.expand prepared.bank.blocks)
     (basis : Basis prepared word) (basisEq : BasisEquation prepared word wordEq basis) : Recurrence prepared :=
-  { coefficientInverse, coefficientInverse_eq := coefficientInverseEq, leadingInverse := inverse
-    leadingInverse_eq := inverseEq, leadingUnit := unit, companion, companion_eq := companionEq
-    fullWord := word, fullWord_eq := wordEq, basis, basis_eq := basisEq }
+  { coefficientInverse, leadingInverse := inverse, companion, fullWord := word, basis
+    laws :=
+      { coefficientInverse_eq := coefficientInverseEq
+        leadingInverse_eq := inverseEq
+        leadingUnit := unit
+        companion_eq := companionEq
+        fullWord_eq := wordEq
+        basis_eq := basisEq } }
 
 /-- Prepare the original source companion and full characteristic basis from a retained original word.
 
@@ -187,10 +232,12 @@ theorem order_lt (retained : Recurrence prepared) (column : Fin retained.fullWor
     retained.basis.occurrences.orders column <
       (prepared.bank.block (retained.fullWord[column.val]'column.isLt)).multiplicity := by
   cases retained with
-  | mk coefficientInverse coefficientInverseEq inverse inverseEq unit companion companionEq word wordEq basis basisEq =>
-      cases wordEq
-      cases basisEq
-      exact Mode.Hermite.ofBank_order_lt prepared.bank column
+  | mk coefficientInverse inverse companion word basis laws =>
+      cases laws with
+      | mk _ _ _ _ wordEq basisEq =>
+          cases wordEq
+          cases basisEq
+          exact Mode.Hermite.ofBank_order_lt prepared.bank column
 
 /-- Every finite combination of the same complete source-basis columns satisfies the original source companion. -/
 theorem horizon_satisfies (retained : Recurrence prepared) (count : Nat)
@@ -242,9 +289,11 @@ theorem ofCaches_eq_prepare (prepared : Prepared input) (coefficientInverse : Ca
 /-- The complete retained full-source recurrence cache restores its same original preparation. -/
 theorem restore (retained : Recurrence prepared) : retained = prepare prepared := by
   cases retained with
-  | mk coefficientInverse coefficientInverseEq inverse inverseEq unit companion companionEq word wordEq basis basisEq =>
-      exact ofCaches_eq_prepare prepared coefficientInverse coefficientInverseEq inverse inverseEq unit
-        companion companionEq word wordEq basis basisEq
+  | mk coefficientInverse inverse companion word basis laws =>
+      cases laws with
+      | mk coefficientInverseEq inverseEq unit companionEq wordEq basisEq =>
+          exact ofCaches_eq_prepare prepared coefficientInverse coefficientInverseEq inverse inverseEq unit
+            companion companionEq word wordEq basis basisEq
 
 end Recurrence
 end Purelib.Polynomial.Dense.Gaussian.Multiplicity.Roots

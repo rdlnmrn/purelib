@@ -518,13 +518,11 @@
   (let [box-name "Purelib.Geometry.Rational.Box"
         cut-name (str box-name ".CoordinateCut")
         child-name (str cut-name ".child")
-        family-name (str box-name ".PolynomialBoundary.Family")
-        meaning-name (str family-name ".Integrates")
+        cut-split-name (str box-name ".PolynomialBoundary.Family.Integrates.CutSplit")
+        cut-split-cut (str cut-split-name ".cut")
         canonical-name "Purelib.Data.Gaussian.Basic.Canonical"
         program-name "Purelib.Integration.Program.Gaussian.Cached.Basic.CachedProgram"
         rational-name "Purelib.Data.Rat.Fraction.Rational"
-        zero-name "Purelib.Data.Rat.Fraction.instZeroRational"
-        sparse-name "Purelib.Polynomial.Multivariate.Sparse"
         canonical (core/constant-schema canonical-name [])
         box (core/constant-schema box-name [])
         program (core/constant-schema program-name [])
@@ -537,52 +535,34 @@
                    (let [literal [:nat-literal n]]
                      (core/datum "OfNat.ofNat" [[:zero]]
                             [bound literal (core/datum "Fin.instOfNat" [] [two nonzero literal])])))
-        coefficients [:forall :degree nat (core/datum sparse-name []
-                                                  [rational (core/constant-schema zero-name []) two])]
         source [:variable :source]
         root [:variable :box]
         parent [:variable :parent]
         first-program [:variable :first-program]
         last-program [:variable :last-program]
-        cut [:variable :cut]
-        child #(core/datum child-name [] [root cut (position %)])
+        detail [:variable :detail]
+        cut-expr (core/datum cut-split-cut [] [source root parent first-program last-program detail])
+        child #(core/datum child-name [] [root cut-expr (position %)])
         first-box (child 0)
         last-box (child 1)
-        polynomial-family #(core/datum family-name [] [%1 [:variable %2] [:variable %3]])
-        meaning #(core/datum meaning-name [] [%1 [:variable %2] [:variable %3] [:variable %4]
-                                         source [:variable %5] %6])
         parameters [[:source [:forall :point canonical rational]]]
         indices [[:box box] [:parent program]]
         carrier #(core/datum integral-tree [] [source %1 %2])
         split-fields [[:box box] [:parent program] [:first-program program] [:last-program program]
-                     [:cut (core/datum cut-name [] [root])]
-                     [:horizontal coefficients] [:vertical coefficients]
-                     [:first-horizontal coefficients] [:first-vertical coefficients]
-                     [:last-horizontal coefficients] [:last-vertical coefficients]
-                     [:parent-family (polynomial-family root :horizontal :vertical)]
-                     [:first-family (polynomial-family first-box :first-horizontal :first-vertical)]
-                     [:last-family (polynomial-family last-box :last-horizontal :last-vertical)]
-                     [:scale rational] [:first-scale rational] [:last-scale rational]
-                     [:parent-meaning (meaning root :horizontal :vertical :parent-family :scale parent)]
-                     [:first-meaning (meaning first-box :first-horizontal :first-vertical
-                                              :first-family :first-scale first-program)]
-                     [:last-meaning (meaning last-box :last-horizontal :last-vertical
-                                             :last-family :last-scale last-program)]
-                     [:first-tree (carrier first-box first-program)] [:last-tree (carrier last-box last-program)]]
+                      [:detail (core/datum cut-split-name [] [source root parent first-program last-program])]
+                      [:first-tree (carrier first-box first-program)] [:last-tree (carrier last-box last-program)]]
         inputs [[box-name (str box-name ".Basic") 5]
                 [canonical-name "Purelib.Data.Gaussian.Basic" 5]
                 [rational-name "Purelib.Data.Rat.Fraction" 5]
-                [zero-name "Purelib.Data.Rat.Fraction.Arithmetic" 1]
                 [program-name "Purelib.Integration.Program.Gaussian.Cached.Basic" 1]
                 [cut-name (str box-name ".Subdivision.Coordinate") 5]
                 [child-name (str box-name ".Subdivision.Coordinate") 1]
-                [sparse-name "Purelib.Polynomial.Multivariate.Sparse" 5]
-                [family-name (str box-name ".Polynomial.Program") 1]
-                [meaning-name (str box-name ".Polynomial.Integral") 5]
+                [cut-split-name integral-cut-tree-module 5]
+                [cut-split-cut integral-cut-tree-module 1]
                 ["Nat" "Init.Prelude" 5] ["Fin" "Init.Prelude" 5] ["OfNat.ofNat" "Init.Prelude" 1]
                 ["instOfNatNat" "Init.Prelude" 1] ["Fin.instOfNat" "Init.Data.Fin.Basic" 1]
                 ["Purelib.Data.Nat.successorNeZero" "Purelib.Data.Nat.Order" 2]]]
-    {:parameters parameters :indices indices :carrier carrier :split-fields split-fields
+    {:parameters parameters :indices indices :carrier carrier :split-fields split-fields :cut cut-expr
      :box box :program program :nat nat :canonical canonical :first-box first-box :last-box last-box
      :inputs inputs}))
 
@@ -599,8 +579,8 @@
         parent [:variable :parent]
         cases [{:constructor leaf :fields indices :result [root parent]}
                {:constructor split :fields split-fields :result [root parent]
-                :children [{:indices [first-box [:variable :first-program]] :field 20}
-                           {:indices [last-box [:variable :last-program]] :field 21}]}]]
+                :children [{:indices [first-box [:variable :first-program]] :field 5}
+                           {:indices [last-box [:variable :last-program]] :field 6}]}]]
     (core/require-shape! (and (= integral-cut-tree-module (get (:owners env) owner))
                          (core/original-indexed-inputs? env inputs)
                          (= [1 0 0] (:scalar ref)) (empty? levels)
@@ -635,7 +615,7 @@
         {:keys [ref store levels natural names]} (core/read-reference env (core/original-ref env family owner 5))
         [_ nparams nindices group constructors nested] (:fields ref)
         {:keys [parameters split-fields first-box last-box inputs box program nat canonical]
-         integral-tree :carrier} (integral-cut-layout (key integral-cut-tree-name))
+         integral-tree :carrier cut-expr :cut} (integral-cut-layout (key integral-cut-tree-name))
         pool (.-names ^purelib.artifacts.typed.Store (get-in env [:context :store]))
         ground [[:zero]]
         stokes "Purelib.Topology.Polygon.Stokes"
@@ -647,6 +627,7 @@
         bijection-name "Purelib.Data.Fin.Bijection"
         four-banks (str integral-cut-tree-name ".FourBanks")
         matched-cut (str integral-cut-tree-name ".MatchedCut")
+        seam-child (str integral-cut-tree-name ".SeamChild")
         sewing-triangulation (str triangulation-name ".IntervalSewing.triangulation")
         source [:variable :source]
         root [:variable :box]
@@ -691,21 +672,23 @@
         side-word #(core/datum (str four-banks ".side") [] %)
         sides (shapes/nat-numeral 4)
         segments [:variable :segments]
-        first-vertices [:variable :first-vertices]
-        last-vertices [:variable :last-vertices]
-        first-faces [:variable :first-faces]
-        last-faces [:variable :last-faces]
-        first-owner [:variable :first-owner]
-        last-owner [:variable :last-owner]
-        left [:variable :left]
-        right [:variable :right]
+        first-child [:variable :first-child]
+        last-child [:variable :last-child]
+        first-vertices (core/datum (str seam-child ".extraVertices") [] [first-box segments first-child])
+        last-vertices (core/datum (str seam-child ".extraVertices") [] [last-box segments last-child])
+        first-faces (core/datum (str seam-child ".faces") [] [first-box segments first-child])
+        last-faces (core/datum (str seam-child ".faces") [] [last-box segments last-child])
+        first-owner (core/datum (str seam-child ".owner") [] [first-box segments first-child])
+        last-owner (core/datum (str seam-child ".owner") [] [last-box segments last-child])
+        left (core/datum (str seam-child ".banks") [] [first-box segments first-child])
+        right (core/datum (str seam-child ".banks") [] [last-box segments last-child])
         seam-vertices (shapes/nat-add-one segments)
         left-size (plus seam-vertices first-vertices)
         right-size (plus seam-vertices last-vertices)
         cut-left [first-box [:variable :first-program] [:variable :first-tree] left-size first-faces first-owner left]
         cut-right [last-box [:variable :last-program] [:variable :last-tree] right-size last-faces last-owner right]
         sewing-inputs [segments first-vertices last-vertices first-faces last-faces first-owner last-owner]
-        match-inputs (into [root [:variable :cut]] (conj sewing-inputs left right))
+        match-inputs (into [root cut-expr] (conj sewing-inputs left right))
         saved-match (conj match-inputs [:variable :matched])
         saved-sewing (core/datum (str matched-cut ".sewing") [] saved-match)
         sewn-owner (core/datum sewing-triangulation [] (conj sewing-inputs saved-sewing))
@@ -713,7 +696,7 @@
         split-tree (core/datum (str integral-cut-tree-name ".split") [] (into [source] (core/binder-values split-fields)))
         prior [root parent tree vertices faces original banks]
         forward (core/datum (str bijection-name ".forward") [] [vertices vertices [:variable :relabeling]])
-        mapped (core/datum (str triangulation-name ".map") [] [vertices vertices faces forward original])
+        mapped (core/datum (str triangulation-name ".mapVertices") [] [vertices vertices faces forward original])
         mapped-edge (core/datum (str edge-name ".map") [] [vertices vertices forward])
         cases [{:constructor disk
                 :fields [[:box box] [:parent program]
@@ -730,16 +713,14 @@
                 :result [root parent leaf-tree fan-vertices length fan-owner banks]}
                {:constructor cut
                 :fields (into split-fields
-                              [[:segments nat] [:first-vertices nat] [:last-vertices nat] [:first-faces nat] [:last-faces nat]
-                               [:first-owner (triangulation left-size first-faces)]
-                               [:last-owner (triangulation right-size last-faces)]
-                               [:left (incidence first-box left-size first-faces first-owner)]
-                               [:right (incidence last-box right-size last-faces last-owner)]
+                              [[:segments nat]
+                               [:first-child (core/datum seam-child [] [first-box segments])]
+                               [:last-child (core/datum seam-child [] [last-box segments])]
                                [:first-topology (apply carrier cut-left)] [:last-topology (apply carrier cut-right)]
                                [:matched (core/datum matched-cut [] match-inputs)]])
                 :result [root parent split-tree (plus seam-vertices (plus first-vertices last-vertices))
                          (plus first-faces last-faces) sewn-owner sewn-banks]
-                :children [{:indices cut-left :field 31} {:indices cut-right :field 32}]}
+                :children [{:indices cut-left :field 10} {:indices cut-right :field 11}]}
                {:constructor relabel
                 :fields [[:box box] [:parent program] [:tree (integral-tree root parent)] [:vertices nat] [:faces nat]
                          [:original (triangulation vertices faces)] [:banks (incidence root vertices faces original)]
@@ -767,7 +748,7 @@
                       [triangulation-name stokes 5] [edge-name stokes 5]
                       [(str edge-name ".start") stokes 1] [(str edge-name ".finish") stokes 1]
                       [(str edge-name ".map") (str stokes ".Relabeling") 1]
-                      [(str triangulation-name ".map") (str stokes ".Relabeling") 1]
+                      [(str triangulation-name ".mapVertices") (str stokes ".Relabeling") 1]
                       [(str triangulation-name ".ofBoundaryFan") (str stokes ".BoundaryFan") 1]
                       [sewing-triangulation "Purelib.Topology.Surface.Sewing.Interval" 1]
                       [disk-name "Purelib.Topology.Surface.Triangulation.Quadrilateral" 1]
@@ -781,6 +762,11 @@
                       [matched-cut conforming-cut-tree-module 5]
                       [(str matched-cut ".sewing") conforming-cut-tree-module 1]
                       [(str matched-cut ".result") conforming-cut-tree-module 1]
+                      [seam-child conforming-cut-tree-module 5]
+                      [(str seam-child ".extraVertices") conforming-cut-tree-module 1]
+                      [(str seam-child ".faces") conforming-cut-tree-module 1]
+                      [(str seam-child ".owner") conforming-cut-tree-module 1]
+                      [(str seam-child ".banks") conforming-cut-tree-module 1]
                       ["Eq" "Init.Prelude" 5] ["LT.lt" "Init.Prelude" 1] ["instLTNat" "Init.Prelude" 1]
                       ["HAdd.hAdd" "Init.Prelude" 1] ["instHAdd" "Init.Prelude" 1] ["instAddNat" "Init.Prelude" 1]
                       ["List.length" "Init.Prelude" 1] ["List.get" "Init.Prelude" 1] ["List.map" "Init.Prelude" 1]])]

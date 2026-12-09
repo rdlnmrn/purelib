@@ -12,7 +12,7 @@ import Purelib.Measure.Distribution.Basic
 import Purelib.Measure.Event.RationalOrder
 import Purelib.Data.Rat.Distance.Basic
 
-import Purelib.CCL.Measure.Basic
+public import Purelib.CCL.Measure.Basic
 public import Purelib.Measure.Distribution.Enclosure.Interval
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic

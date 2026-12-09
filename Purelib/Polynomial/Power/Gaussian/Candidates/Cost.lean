@@ -5,7 +5,7 @@ import Purelib.Computation.Arithmetic.Cost.Basic
 import Purelib.Computation.Arithmetic.Cost.Gaussian
 public import Purelib.Computation.Arithmetic.Cost.Gaussian.Power
 import Purelib.Data.Gaussian.Constants
-public import Purelib.Data.Gaussian.List.Deduplicate.Cost
+public import Purelib.Computation.Arithmetic.Cost.GaussianList
 public import Purelib.Data.List.Deduplicate.Cost
 import Purelib.Data.List.Flatten.Length
 import Purelib.Data.Nat.Positive
@@ -260,7 +260,7 @@ candidate lists respectively. -/
         divisors.normalization + horner.normalization + power.normalization
     exactHornerTests := horner.core
     duplicateRemoval :=
-      Gaussian.List.Deduplicate.Cost.duplicateRemovalCost (rawDerivedCandidates input degree)
+      Computation.Arithmetic.Cost.GaussianList.duplicateRemovalCost (rawDerivedCandidates input degree)
     exactPowerTests := power.core
     hornerTestCount := searchedHornerTestCount input degree
     duplicateComparisonCount :=

@@ -1,6 +1,5 @@
 module
 import Purelib.Data.List.Membership
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Basic

@@ -139,33 +139,61 @@ end OddRawRequestTypes
 
 open Purelib.Curves.Hyperelliptic in
 set_option genInjectivity false in
+/-- Degree and reciprocal-origin ramification certificates for an odd-degree curve. -/
+structure OddCurveDegree (curve : Curves.Hyperelliptic.Basic.HyperellipticCurve genus) : Prop where
+  /-- The original polynomial has degree twice the genus plus one. -/
+  degree : curve.polynomial.natDegree = 2 * genus + 1
+  /-- The reciprocal origin has ramification order one. -/
+  branch : Charts.Reciprocal.HyperellipticReciprocal.originOrder curve = 1
+
+set_option genInjectivity false in
+/-- Retained raw-energy grid, odd surface geometry, source preparation and sewing schedule. -/
+structure OddRawGeometry (first : Fin genus) (floor : Nat) where
+  /-- Actual retained raw-energy grid. -/
+  grid : RawEnergyGrid observations preparation radius
+  /-- Shared odd surface geometry on that exact grid. -/
+  geometry : OddRawRequestTypes.Geometry (regular := regular) grid
+  /-- Original odd source preparation at the selected basis and floor. -/
+  source : OddRawRequestTypes.Source grid geometry first floor
+  /-- Sewing and annular requests for the retained grid. -/
+  sewing : SewingSchedule grid floor
+
+set_option genInjectivity false in
+/-- Selected period sheet together with period, joining, coercivity and original-energy schedules. -/
+structure OddRawSchedules {first : Fin genus} {floor : Nat}
+    (core : OddRawGeometry observations preparation radius regular first floor) where
+  /-- Selected sheet of the refined period geometry. -/
+  newSheet : Fin 2
+  /-- The selected sheet is exactly the canonical period sheet. -/
+  sheet_eq : newSheet = canonicalPeriodSheet (lifted := lifted) (sheet := sheet) (periodGeometry core.grid)
+  /-- Physical period and cut requests retaining the selected sheet. -/
+  period : RawPeriodSchedule prepared core.sewing newSheet floor floor
+  /-- Odd exterior joining schedule retaining the sewing data. -/
+  joining : OddExteriorSchedule core.grid core.sewing floor
+  /-- Actual source coercivity schedule for the retained grid. -/
+  coercivity : OddRawRequestTypes.Coercivity core.grid core.source
+  /-- Original-energy comparison at half the protected surface lower constant. -/
+  comparison : OriginalEnergyComparison prepared (periodGeometry core.grid)
+    (surfaceLowerConstant observations / 2) floor
+
+set_option genInjectivity false in
 /-- Synchronized raw-energy request for an odd-degree curve.
 
 Retains the degree and ramification certificates, actual grid, geometry and source, sewing and period requests, selected
 refined sheet, exterior joining, coercivity and original-energy comparison. -/
 structure OddRawRequest (first : Fin genus) (floor : Nat) where
-  /-- The original polynomial has degree twice the genus plus one. -/ degree : curve.polynomial.natDegree = 2 * genus +
-    1
-  /-- The reciprocal origin has ramification order one. -/ branch :
-    Charts.Reciprocal.HyperellipticReciprocal.originOrder curve = 1
-  /-- Actual retained raw-energy grid. -/ grid : RawEnergyGrid observations preparation radius
-  /-- Shared odd surface geometry on that exact grid. -/ geometry : OddRawRequestTypes.Geometry (regular := regular)
-    grid
-  /-- Original odd source preparation at the selected basis and floor. -/ source : OddRawRequestTypes.Source grid
-    geometry first floor
-  /-- Sewing and annular requests for the retained grid. -/ sewing : SewingSchedule grid floor
-  /-- Selected sheet of the refined period geometry. -/ newSheet : Fin 2
-  /-- The selected sheet is exactly the canonical period sheet. -/ sheet_eq : newSheet = canonicalPeriodSheet (lifted :=
-    lifted) (sheet := sheet) (periodGeometry grid)
-  /-- Physical period and cut requests retaining the selected sheet. -/ period : RawPeriodSchedule prepared sewing
-    newSheet floor floor
-  /-- Odd exterior joining schedule retaining the sewing data. -/ joining : OddExteriorSchedule grid sewing floor
-  /-- Actual source coercivity schedule for the retained grid. -/ coercivity : OddRawRequestTypes.Coercivity grid source
-  /-- Original-energy comparison at half the protected surface lower constant. -/ comparison : OriginalEnergyComparison
-    prepared (periodGeometry grid) (surfaceLowerConstant observations / 2) floor
-  /-- Common numerical index for the retained request families. -/ index : Nat
-  /-- Exact nested maximum of period, joining, coercivity and comparison indices. -/ index_eq : index = max
-    period.cut.index (max joining.index (max (OddRawRequestTypes.stage grid coercivity) comparison.request.index))
+  /-- Degree and reciprocal-origin ramification certificates for the odd curve. -/
+  oddCurve : OddCurveDegree curve
+  /-- Retained raw-energy grid, odd surface geometry, source preparation and sewing schedule. -/
+  core : OddRawGeometry observations preparation radius regular first floor
+  /-- Selected period sheet together with period, joining, coercivity and comparison schedules. -/
+  schedules : OddRawSchedules prepared observations preparation radius regular core
+  /-- Common numerical index for the retained request families. -/
+  index : Nat
+  /-- Exact nested maximum of period, joining, coercivity and comparison indices. -/
+  index_eq : index = max schedules.period.cut.index
+    (max schedules.joining.index (max (OddRawRequestTypes.stage core.grid schedules.coercivity)
+      schedules.comparison.request.index))
 
 constructive_injectivity OddRawRequest
 
@@ -196,9 +224,76 @@ the exact maximum of their numerical indices. -/
   let comparison := OriginalEnergyComparison.build prepared (periodGeometry grid) (surfaceLowerConstant observations /
     2)
     (Fraction.Order.Field.div_pos_direct (surfaceLowerConstant_positive observations) (by decide)) floor
-  exact ⟨degree, branch, grid, geometry, source, sewing, newSheet, rfl, period, joining, coercivity, comparison,
+  exact ⟨⟨degree, branch⟩, ⟨grid, geometry, source, sewing⟩,
+    ⟨newSheet, rfl, period, joining, coercivity, comparison⟩,
     max period.cut.index (max joining.index (max (OddRawRequestTypes.stage grid coercivity) comparison.request.index)),
-      rfl⟩
+    rfl⟩
+
+section
+variable {prepared observations preparation radius regular} {first : Fin genus} {floor : Nat}
+
+/-- The original polynomial has degree twice the genus plus one. -/
+theorem degree (request : OddRawRequest prepared observations preparation radius regular first floor) :
+    curve.polynomial.natDegree = 2 * genus + 1 :=
+  request.oddCurve.degree
+
+open Purelib.Curves.Hyperelliptic in
+/-- The reciprocal origin has ramification order one. -/
+theorem branch (request : OddRawRequest prepared observations preparation radius regular first floor) :
+    Charts.Reciprocal.HyperellipticReciprocal.originOrder curve = 1 :=
+  request.oddCurve.branch
+
+/-- Actual retained raw-energy grid. -/
+abbrev grid (request : OddRawRequest prepared observations preparation radius regular first floor) :
+    RawEnergyGrid observations preparation radius :=
+  request.core.grid
+
+/-- Shared odd surface geometry on that exact grid. -/
+abbrev geometry (request : OddRawRequest prepared observations preparation radius regular first floor) :
+    OddRawRequestTypes.Geometry (regular := regular) request.grid :=
+  request.core.geometry
+
+/-- Original odd source preparation at the selected basis and floor. -/
+abbrev source (request : OddRawRequest prepared observations preparation radius regular first floor) :
+    OddRawRequestTypes.Source request.grid request.geometry first floor :=
+  request.core.source
+
+/-- Sewing and annular requests for the retained grid. -/
+abbrev sewing (request : OddRawRequest prepared observations preparation radius regular first floor) :
+    SewingSchedule request.grid floor :=
+  request.core.sewing
+
+/-- Selected sheet of the refined period geometry. -/
+abbrev newSheet (request : OddRawRequest prepared observations preparation radius regular first floor) : Fin 2 :=
+  request.schedules.newSheet
+
+/-- The selected sheet is exactly the canonical period sheet. -/
+theorem sheet_eq (request : OddRawRequest prepared observations preparation radius regular first floor) :
+    request.newSheet = canonicalPeriodSheet (lifted := lifted) (sheet := sheet) (periodGeometry request.grid) :=
+  request.schedules.sheet_eq
+
+/-- Physical period and cut requests retaining the selected sheet. -/
+abbrev period (request : OddRawRequest prepared observations preparation radius regular first floor) :
+    RawPeriodSchedule prepared request.sewing request.newSheet floor floor :=
+  request.schedules.period
+
+/-- Odd exterior joining schedule retaining the sewing data. -/
+abbrev joining (request : OddRawRequest prepared observations preparation radius regular first floor) :
+    OddExteriorSchedule request.grid request.sewing floor :=
+  request.schedules.joining
+
+/-- Actual source coercivity schedule for the retained grid. -/
+abbrev coercivity (request : OddRawRequest prepared observations preparation radius regular first floor) :
+    OddRawRequestTypes.Coercivity request.grid request.source :=
+  request.schedules.coercivity
+
+/-- Original-energy comparison at half the protected surface lower constant. -/
+abbrev comparison (request : OddRawRequest prepared observations preparation radius regular first floor) :
+    OriginalEnergyComparison prepared (periodGeometry request.grid)
+      (surfaceLowerConstant observations / 2) floor :=
+  request.schedules.comparison
+
+end
 
 variable {prepared observations preparation radius regular} {first : Fin genus} {floor : Nat}
   (request : OddRawRequest prepared observations preparation radius regular first floor)

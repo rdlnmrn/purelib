@@ -1,7 +1,17 @@
 module
 
-public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.BuiltBankMatch
-public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Build.Origin
+public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Admission
+public import Purelib.Approximation.Gaussian.Equivalence
+public import Purelib.Approximation.Gaussian.Name.Coherent
+public import Purelib.Data.Rat.Fraction
+public import Purelib.Polynomial.Approximation.Gaussian.Residual
+public import Purelib.Polynomial.Dense.Gaussian.Basic
+public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Basic
+public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Build
+public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Index
+public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.ReducedResidual
+import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.BuiltBankMatch
+import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Build.Origin
 import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.FastBankMatch
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 import Purelib.Polynomial.Dense.Gaussian.Degree

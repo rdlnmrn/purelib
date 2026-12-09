@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Segment.Directions
-public import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.HalfPlane
+import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.HalfPlane
 import Purelib.Data.Fin.Cyclic.Predecessor
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Sign.Products

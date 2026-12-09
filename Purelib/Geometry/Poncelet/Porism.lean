@@ -3,7 +3,7 @@ module
 public import Mathlib.Algebra.Ring.Defs
 public import Purelib.Algebra.Field.Embedding
 public import Purelib.Algebra.Field.ExplicitField
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 public import Purelib.Curves.Elliptic.Weierstrass
 public import Purelib.Curves.Elliptic.GroupLaw
 import Purelib.Curves.Elliptic.Associativity
@@ -1613,7 +1613,7 @@ theorem poncelet_closure_iff_pencil_torsion [DecidableEq K] (hTwo : (2 : K) ≠ 
   let H := dp.mat.transpose.mul cp.mat
   have h00 : H.a00 = 0 := by
     have h0 : H.a00 = Vec3.dot dp.p0 cp.p0 := by
-      unfold H ConicParam.mat Mat3.ofCols Mat3.transpose Mat3.mul Vec3.dot; ring1
+      unfold H ConicParam.mat Mat3.ofCols Mat3.transpose Mat3.mul Mat3.a00 Vec3.dot; ring1
     rw [h0, Vec3.dot_comm]
     exact q.incident
   have hDet : H.det ≠ 0 := incidence_det_ne_zero hTwo cp dp

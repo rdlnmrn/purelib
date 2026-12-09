@@ -21,6 +21,7 @@ namespace Purelib.Examples.Curves.Legendre.RegularCycle.Stages
 open Purelib.Curves.Legendre.Periods.Jets.Source
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian
+open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint LiftedCell)
 
 /-- The exact original endpoint-plan type with the regular cycle's cached vertex indices fixed. -/
 @[expose] def Plans (sheet : Fin 2) (index : Nat) := EndpointPlans (Vertices.build sheet) index
@@ -37,6 +38,20 @@ attribute [local irreducible] patch lowerLeft lowerRight upperRight upperLeft
   Purelib.Riemann.RootContinuation.CertifiedSquareRoot.rawRoot
 
 set_option genInjectivity false in
+/-- One admitted regular-cycle side cell paired with its defining model equation and endpoint admission. -/
+structure AdmittedSide {start finish : LiftedPoint 2} (lifted : LiftedCell start finish)
+    (plans : Plans sheet index) (bank : Bank plans)
+    (models : SideModels request start.coordinate finish.coordinate allowance)
+    (startInside : (patch sheet).box.Contains start.coordinate)
+    (finishInside : (patch sheet).box.Contains finish.coordinate) where
+  /-- The retained original side source and all its actual primitive models. -/
+  cell : Cell (parameter := 2) lifted
+  /-- The side source consumes the original cached six-channel cell models. -/
+  cell_eq : cell = Cell.ofModels request lifted models startInside finishInside
+  /-- The side's internally derived primitive endpoint admission. -/
+  admission : Cell.Admission cell plans.targets bank.entries
+
+set_option genInjectivity false in
 /-- The four original source cells and their computed admissions under one actual stage's bank and target cache.
 
 The defining equations retain the original four-side model projections.
@@ -45,42 +60,91 @@ comparisons; reading these fields does not execute another root request.
 -/
 structure Sides (plans : Plans sheet index) (bank : Bank plans)
     (cells : Cells (sheet := sheet) request allowance) where
-  /-- The retained original lower-side source and all its actual primitive models. -/
-  lower : Cell (parameter := 2) (lowerSide sheet)
-  /-- The lower source consumes the original cached six-channel cell models. -/
-  lower_eq : lower = Cell.ofModels request (lowerSide sheet) cells.lower
+  /-- The retained lower-side source cell, defining equation and endpoint admission. -/
+  lowerEntry : AdmittedSide (lowerSide sheet) plans bank cells.lower
     (lowerLeft_inside sheet) (lowerRight_inside sheet)
-  /-- The retained original right-side source. -/
-  right : Cell (parameter := 2) (rightSide sheet)
-  /-- The right source consumes the same original common model request. -/
-  right_eq : right = Cell.ofModels request (rightSide sheet) cells.right
+  /-- The retained right-side source cell, defining equation and endpoint admission. -/
+  rightEntry : AdmittedSide (rightSide sheet) plans bank cells.right
     (lowerRight_inside sheet) (upperRight_inside sheet)
-  /-- The retained original upper-side source. -/
-  upper : Cell (parameter := 2) (upperSide sheet)
-  /-- The upper source retains its original cell-model cache. -/
-  upper_eq : upper = Cell.ofModels request (upperSide sheet) cells.upper
+  /-- The retained upper-side source cell, defining equation and endpoint admission. -/
+  upperEntry : AdmittedSide (upperSide sheet) plans bank cells.upper
     (upperRight_inside sheet) (upperLeft_inside sheet)
-  /-- The retained original left-side source. -/
-  left : Cell (parameter := 2) (leftSide sheet)
-  /-- The left source retains the same actual common inverse model. -/
-  left_eq : left = Cell.ofModels request (leftSide sheet) cells.left
+  /-- The retained left-side source cell, defining equation and endpoint admission. -/
+  leftEntry : AdmittedSide (leftSide sheet) plans bank cells.left
     (upperLeft_inside sheet) (lowerLeft_inside sheet)
-  /-- The lower side's internally derived primitive endpoint admission. -/
-  lowerAdmission : Cell.Admission lower plans.targets bank.entries
-  /-- The right side's computed admission, sharing its endpoint attachments with the adjacent sides. -/
-  rightAdmission : Cell.Admission right plans.targets bank.entries
-  /-- The upper side's actual primitive admission. -/
-  upperAdmission : Cell.Admission upper plans.targets bank.entries
-  /-- The left side's actual primitive admission on the same selected sheet. -/
-  leftAdmission : Cell.Admission left plans.targets bank.entries
   /-- The actual original stage constructed once from the same prepared bank and admissions. -/
   admitted : Stage 2 (loop sheet) index
   /-- The cached stage consumes exactly the original targets, bank, sources and four admissions. -/
-  admitted_eq : admitted = Stage.ofAdmissions plans.targets plans.targets_eq bank.entries bank.lowerLeft
-    (.cons lower (.cons right (.cons upper (.cons left (.nil _)))))
-    (.cons lowerAdmission (.cons rightAdmission (.cons upperAdmission (.cons leftAdmission (.nil _)))))
+  admitted_eq : admitted = Stage.ofAdmissions plans.targets plans.targets_eq bank.entries bank.lowerLeft.found
+    (.cons lowerEntry.cell (.cons rightEntry.cell (.cons upperEntry.cell (.cons leftEntry.cell (.nil _)))))
+    (.cons lowerEntry.admission (.cons rightEntry.admission
+      (.cons upperEntry.admission (.cons leftEntry.admission (.nil _)))))
 
 namespace Sides
+
+/-- Read the retained original lower-side source and all its actual primitive models. -/
+@[expose] def lower {cells : Cells (sheet := sheet) request allowance} (sides : Sides plans bank cells) :
+    Cell (parameter := 2) (lowerSide sheet) :=
+  sides.lowerEntry.cell
+
+/-- The lower source consumes the original cached six-channel cell models. -/
+theorem lower_eq {cells : Cells (sheet := sheet) request allowance} (sides : Sides plans bank cells) :
+    sides.lower = Cell.ofModels request (lowerSide sheet) cells.lower
+      (lowerLeft_inside sheet) (lowerRight_inside sheet) :=
+  sides.lowerEntry.cell_eq
+
+/-- Read the retained original right-side source. -/
+@[expose] def right {cells : Cells (sheet := sheet) request allowance} (sides : Sides plans bank cells) :
+    Cell (parameter := 2) (rightSide sheet) :=
+  sides.rightEntry.cell
+
+/-- The right source consumes the same original common model request. -/
+theorem right_eq {cells : Cells (sheet := sheet) request allowance} (sides : Sides plans bank cells) :
+    sides.right = Cell.ofModels request (rightSide sheet) cells.right
+      (lowerRight_inside sheet) (upperRight_inside sheet) :=
+  sides.rightEntry.cell_eq
+
+/-- Read the retained original upper-side source. -/
+@[expose] def upper {cells : Cells (sheet := sheet) request allowance} (sides : Sides plans bank cells) :
+    Cell (parameter := 2) (upperSide sheet) :=
+  sides.upperEntry.cell
+
+/-- The upper source retains its original cell-model cache. -/
+theorem upper_eq {cells : Cells (sheet := sheet) request allowance} (sides : Sides plans bank cells) :
+    sides.upper = Cell.ofModels request (upperSide sheet) cells.upper
+      (upperRight_inside sheet) (upperLeft_inside sheet) :=
+  sides.upperEntry.cell_eq
+
+/-- Read the retained original left-side source. -/
+@[expose] def left {cells : Cells (sheet := sheet) request allowance} (sides : Sides plans bank cells) :
+    Cell (parameter := 2) (leftSide sheet) :=
+  sides.leftEntry.cell
+
+/-- The left source retains the same actual common inverse model. -/
+theorem left_eq {cells : Cells (sheet := sheet) request allowance} (sides : Sides plans bank cells) :
+    sides.left = Cell.ofModels request (leftSide sheet) cells.left
+      (upperLeft_inside sheet) (lowerLeft_inside sheet) :=
+  sides.leftEntry.cell_eq
+
+/-- Read the lower side's internally derived primitive endpoint admission. -/
+@[expose] def lowerAdmission {cells : Cells (sheet := sheet) request allowance} (sides : Sides plans bank cells) :
+    Cell.Admission sides.lower plans.targets bank.entries :=
+  sides.lowerEntry.admission
+
+/-- Read the right side's computed admission, sharing its endpoint attachments with the adjacent sides. -/
+@[expose] def rightAdmission {cells : Cells (sheet := sheet) request allowance} (sides : Sides plans bank cells) :
+    Cell.Admission sides.right plans.targets bank.entries :=
+  sides.rightEntry.admission
+
+/-- Read the upper side's actual primitive admission. -/
+@[expose] def upperAdmission {cells : Cells (sheet := sheet) request allowance} (sides : Sides plans bank cells) :
+    Cell.Admission sides.upper plans.targets bank.entries :=
+  sides.upperEntry.admission
+
+/-- Read the left side's actual primitive admission on the same selected sheet. -/
+@[expose] def leftAdmission {cells : Cells (sheet := sheet) request allowance} (sides : Sides plans bank cells) :
+    Cell.Admission sides.left plans.targets bank.entries :=
+  sides.leftEntry.admission
 
 /-- Construct the four actual admissions with one root attachment per original corner.
 
@@ -104,34 +168,38 @@ def build (plans : Plans sheet index) (bank : Bank plans) (cells : Cells (sheet 
   let lowerRight := plans.lowerRight.attach request (plans.lowerRight_stage_le.trans paid)
   let upperRight := plans.upperRight.attach request (plans.upperRight_stage_le.trans paid)
   let upperLeft := plans.upperLeft.attach request (plans.upperLeft_stage_le.trans paid)
-  have lowerLeftOwner : plans.lowerLeft.requests.bounds.owner.owner = bank.lowerLeft.original.sample.owner :=
+  have lowerLeftOwner :
+      plans.lowerLeft.requests.bounds.owner.owner = bank.lowerLeft.found.original.sample.owner :=
     (congrArg (fun sample => sample.owner) plans.lowerLeft.requests.bounds.owner_eq).trans
-      (congrArg (fun vertex => vertex.sample.owner) bank.lowerLeft_eq).symm
-  have lowerRightOwner : plans.lowerRight.requests.bounds.owner.owner = bank.lowerRight.original.sample.owner :=
+      (congrArg (fun vertex => vertex.sample.owner) bank.lowerLeft.vertex_eq).symm
+  have lowerRightOwner :
+      plans.lowerRight.requests.bounds.owner.owner = bank.lowerRight.found.original.sample.owner :=
     (congrArg (fun sample => sample.owner) plans.lowerRight.requests.bounds.owner_eq).trans
-      (congrArg (fun vertex => vertex.sample.owner) bank.lowerRight_eq).symm
-  have upperRightOwner : plans.upperRight.requests.bounds.owner.owner = bank.upperRight.original.sample.owner :=
+      (congrArg (fun vertex => vertex.sample.owner) bank.lowerRight.vertex_eq).symm
+  have upperRightOwner :
+      plans.upperRight.requests.bounds.owner.owner = bank.upperRight.found.original.sample.owner :=
     (congrArg (fun sample => sample.owner) plans.upperRight.requests.bounds.owner_eq).trans
-      (congrArg (fun vertex => vertex.sample.owner) bank.upperRight_eq).symm
-  have upperLeftOwner : plans.upperLeft.requests.bounds.owner.owner = bank.upperLeft.original.sample.owner :=
+      (congrArg (fun vertex => vertex.sample.owner) bank.upperRight.vertex_eq).symm
+  have upperLeftOwner :
+      plans.upperLeft.requests.bounds.owner.owner = bank.upperLeft.found.original.sample.owner :=
     (congrArg (fun sample => sample.owner) plans.upperLeft.requests.bounds.owner_eq).trans
-      (congrArg (fun vertex => vertex.sample.owner) bank.upperLeft_eq).symm
+      (congrArg (fun vertex => vertex.sample.owner) bank.upperLeft.vertex_eq).symm
   let lowerLeftBranch := plans.lowerLeft.requests.bounds.owner_eq ▸
-    RootBranch.ofOwnerEq plans.lowerLeft.requests.bounds.owner bank.lowerLeft.original.sample lowerLeftOwner
+    RootBranch.ofOwnerEq plans.lowerLeft.requests.bounds.owner bank.lowerLeft.found.original.sample lowerLeftOwner
   let lowerRightBranch := plans.lowerRight.requests.bounds.owner_eq ▸
-    RootBranch.ofOwnerEq plans.lowerRight.requests.bounds.owner bank.lowerRight.original.sample lowerRightOwner
+    RootBranch.ofOwnerEq plans.lowerRight.requests.bounds.owner bank.lowerRight.found.original.sample lowerRightOwner
   let upperRightBranch := plans.upperRight.requests.bounds.owner_eq ▸
-    RootBranch.ofOwnerEq plans.upperRight.requests.bounds.owner bank.upperRight.original.sample upperRightOwner
+    RootBranch.ofOwnerEq plans.upperRight.requests.bounds.owner bank.upperRight.found.original.sample upperRightOwner
   let upperLeftBranch := plans.upperLeft.requests.bounds.owner_eq ▸
-    RootBranch.ofOwnerEq plans.upperLeft.requests.bounds.owner bank.upperLeft.original.sample upperLeftOwner
-  let lowerStart := Cell.Endpoint.ofAttachment lower bank.lowerLeft plans.lowerLeft lowerLeft lowerLeftBranch
-  let lowerFinish := Cell.Endpoint.ofAttachment lower bank.lowerRight plans.lowerRight lowerRight lowerRightBranch
-  let rightStart := Cell.Endpoint.ofAttachment right bank.lowerRight plans.lowerRight lowerRight lowerRightBranch
-  let rightFinish := Cell.Endpoint.ofAttachment right bank.upperRight plans.upperRight upperRight upperRightBranch
-  let upperStart := Cell.Endpoint.ofAttachment upper bank.upperRight plans.upperRight upperRight upperRightBranch
-  let upperFinish := Cell.Endpoint.ofAttachment upper bank.upperLeft plans.upperLeft upperLeft upperLeftBranch
-  let leftStart := Cell.Endpoint.ofAttachment left bank.upperLeft plans.upperLeft upperLeft upperLeftBranch
-  let leftFinish := Cell.Endpoint.ofAttachment left bank.lowerLeft plans.lowerLeft lowerLeft lowerLeftBranch
+    RootBranch.ofOwnerEq plans.upperLeft.requests.bounds.owner bank.upperLeft.found.original.sample upperLeftOwner
+  let lowerStart := Cell.Endpoint.ofAttachment lower bank.lowerLeft.found plans.lowerLeft lowerLeft lowerLeftBranch
+  let lowerFinish := Cell.Endpoint.ofAttachment lower bank.lowerRight.found plans.lowerRight lowerRight lowerRightBranch
+  let rightStart := Cell.Endpoint.ofAttachment right bank.lowerRight.found plans.lowerRight lowerRight lowerRightBranch
+  let rightFinish := Cell.Endpoint.ofAttachment right bank.upperRight.found plans.upperRight upperRight upperRightBranch
+  let upperStart := Cell.Endpoint.ofAttachment upper bank.upperRight.found plans.upperRight upperRight upperRightBranch
+  let upperFinish := Cell.Endpoint.ofAttachment upper bank.upperLeft.found plans.upperLeft upperLeft upperLeftBranch
+  let leftStart := Cell.Endpoint.ofAttachment left bank.upperLeft.found plans.upperLeft upperLeft upperLeftBranch
+  let leftFinish := Cell.Endpoint.ofAttachment left bank.lowerLeft.found plans.lowerLeft lowerLeft lowerLeftBranch
   have costBounds := geometricCost_bounds sheet
   have lowerCost : lower.primitives.displacementNorm ≤ cost := by
     rewrite [lower.primitives.displacementNorm_eq]
@@ -157,9 +225,9 @@ def build (plans : Plans sheet index) (bank : Bank plans) (cells : Cells (sheet 
     .cons lower (.cons right (.cons upper (.cons left (.nil _))))
   let admissions : Admissions plans.targets bank.entries sources :=
     .cons lowerAdmission (.cons rightAdmission (.cons upperAdmission (.cons leftAdmission (.nil _))))
-  let admitted := Stage.ofAdmissions plans.targets plans.targets_eq bank.entries bank.lowerLeft sources admissions
-  exact ⟨lower, rfl, right, rfl, upper, rfl, left, rfl,
-    lowerAdmission, rightAdmission, upperAdmission, leftAdmission, admitted, rfl⟩
+  let admitted := Stage.ofAdmissions plans.targets plans.targets_eq bank.entries bank.lowerLeft.found sources admissions
+  exact ⟨⟨lower, rfl, lowerAdmission⟩, ⟨right, rfl, rightAdmission⟩,
+    ⟨upper, rfl, upperAdmission⟩, ⟨left, rfl, leftAdmission⟩, admitted, rfl⟩
 
 /-- Read the four original admitted sources in the displayed closed lifted-path order. -/
 @[expose] def sources {cells : Cells (sheet := sheet) request allowance} (sides : Sides plans bank cells) :
@@ -216,7 +284,7 @@ def retainedAdmissions {cells : Cells (sheet := sheet) request allowance} (sides
 /-- The cached admitted stage retains the exact original lower-left primitive vertex. -/
 theorem admitted_lowerLeft_original {cells : Cells (sheet := sheet) request allowance}
     (sides : Sides plans bank cells) :
-    sides.admitted.base.original = bank.lowerLeft.original :=
+    sides.admitted.base.original = bank.lowerLeft.found.original :=
   congrArg (fun original => original.base.original) sides.admitted_eq
 
 /-- Transport a retained bank lookup along exact stage equality without changing its original vertex. -/
@@ -228,8 +296,8 @@ private theorem original_cast (first second : Stage 2 (loop sheet) index) (equal
 
 /-- The cached lower-right lookup retains the original vertex selected by that same actual finite bank. -/
 theorem admitted_lowerRight_original {cells : Cells (sheet := sheet) request allowance}
-    (sides : Sides plans bank cells) : sides.admitted_lowerRight.original = bank.lowerRight.original := by
-  have same := sides.lowerAdmission.finishing.found.original_eq bank.lowerRight
+    (sides : Sides plans bank cells) : sides.admitted_lowerRight.original = bank.lowerRight.found.original := by
+  have same := sides.lowerAdmission.finishing.found.original_eq bank.lowerRight.found
   unfold admitted_lowerRight
   exact (original_cast _ _ sides.admitted_eq sides.lowerAdmission.finishing.found).trans same
 

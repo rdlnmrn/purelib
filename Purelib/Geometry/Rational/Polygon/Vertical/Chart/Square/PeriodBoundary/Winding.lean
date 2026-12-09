@@ -2,8 +2,8 @@ module
 
 public import Purelib.Geometry.Rational.Polygon.Vertical.Winding
 public import Purelib.Geometry.Rational.Polygon.Vertical.Chart.Square.PeriodBoundary
-public import Purelib.Geometry.Rational.Polygon.Vertical.Chart.Square.Side.Coframe
-public import Purelib.Topology.Chain.PathBoundary.Cycle
+import Purelib.Geometry.Rational.Polygon.Vertical.Chart.Square.Side.Coframe
+import Purelib.Topology.Chain.PathBoundary.Cycle
 import Purelib.Geometry.Triangles.Crossing.Chain
 import Purelib.Data.List.Map
 import Purelib.Data.List.Permutation

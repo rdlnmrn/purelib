@@ -13,6 +13,7 @@ import Purelib.Data.Rat.Bounds.Quarter
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Nat.Order
 import Purelib.Polynomial.Dense.Gaussian.Factorization.Identity
+import Purelib.Polynomial.Dense.Gaussian.Coprime.Operations
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Polynomial.Dense.Gaussian.Roots.Linear.Evaluation
 public import Purelib.Geometry.Rational.Box.Outside
@@ -326,42 +327,23 @@ theorem windingAt {factor cofactor : GaussianPolynomial} {ambient : Box}
 end FactorRegion
 
 set_option genInjectivity false in
-/-- A protected original factor-root stage and its winding-one region for the original source polynomial.
-
-The source identity, cofactor and coprime result retain their original owners.
-The request and selected state use the original root's actual refinement and
-cache; the source region consumes that state's factor clearance and the same
-retained cofactor clearance.
--/
-structure FactorRegion {factor : GaussianPolynomial} {ambient : Box}
-    {track : WindingOneTrack factor ambient} (root : CertifiedName track)
-    (source cofactor : GaussianPolynomial) (start : Nat) where
+/-- The retained algebraic factorization, coprime Euclidean certificate and nonzero cofactor witness. -/
+structure FactorCofactor (source factor cofactor : GaussianPolynomial) where
   /-- The original coefficient source is the ordered factor/cofactor product. -/
   factorization : Identity.ProductIdentity source factor cofactor
   /-- The original factor and cofactor retain their completed coprime Euclidean result. -/
   coprime : CoprimeCertificate factor cofactor
   /-- The retained cofactor is nonzero, including the constant case. -/
   cofactorNonzero : cofactor.isZero = false
-  /-- The actual optional local cofactor presentation used by this same request. -/
-  localCofactor : Option (FactorRegion.LocalCofactor cofactor track.initial.box) := none
-  /-- The computed positive squared-diagonal request. -/
-  targetSq : Coordinate
-  /-- The same original coprime certificate determines this request. -/
-  targetSq_eq : targetSq = FactorRegion.target root coprime start localCofactor
-  /-- The original request is positive. -/
-  target_positive : 0 < targetSq
-  /-- The actual selected original root stage. -/
-  index : Nat
-  /-- The original refiner pays this same retained request and start. -/
-  index_eq : index = root.approximation.refineIndex start targetSq target_positive
-  /-- The selected stage follows the caller's original start. -/
-  index_ge : start ≤ index
-  /-- The actual retained state read from the original root cache. -/
-  current : WindingOneState factor ambient
-  /-- The state is the same original cache read at the selected stage. -/
-  current_eq : current = root.stateAt index
-  /-- The actual retained state meets the original request. -/
-  diagonal_lt : current.box.diagonalSq < targetSq
+
+constructive_injectivity FactorCofactor
+
+set_option genInjectivity false in
+/-- The retained cofactor clearance, zero cofactor winding and winding-one source region at one factor state. -/
+structure FactorProtection {source factor cofactor : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack factor ambient} (coprime : CoprimeCertificate factor cofactor)
+    (localCofactor : Option (FactorRegion.LocalCofactor cofactor track.initial.box))
+    (current : WindingOneState factor ambient) where
   /-- The original cofactor clearance at this same retained state. -/
   cofactorClearance : Boundary.Basic.BoundaryClearance cofactor current.box
   /-- The cofactor clearance uses the same original coprime margin. -/
@@ -377,9 +359,97 @@ structure FactorRegion {factor : GaussianPolynomial} {ambient : Box}
   /-- The original source has winding one at that same selected factor-root region. -/
   source_winding : Winding.Box.Basic.quadrupledBoxWinding source region.box = 4
 
+constructive_injectivity FactorProtection
+
+set_option genInjectivity false in
+/-- Request, stage-selection, cache-readback, and diagonal-bound laws for a factor-root region. -/
+structure FactorRegionLaws {factor : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack factor ambient} (root : CertifiedName track)
+    {source cofactor : GaussianPolynomial} (start : Nat)
+    (algebra : FactorCofactor source factor cofactor)
+    (localCofactor : Option (FactorRegion.LocalCofactor cofactor track.initial.box))
+    (targetSq : Coordinate) (index : Nat) (current : WindingOneState factor ambient) : Prop where
+  /-- The same original coprime certificate determines this request. -/
+  targetSq_eq : targetSq = FactorRegion.target root algebra.coprime start localCofactor
+  /-- The original request is positive. -/
+  target_positive : 0 < targetSq
+  /-- The original refiner pays this same retained request and start. -/
+  index_eq : index = root.approximation.refineIndex start targetSq target_positive
+  /-- The selected stage follows the caller's original start. -/
+  index_ge : start ≤ index
+  /-- The state is the same original cache read at the selected stage. -/
+  current_eq : current = root.stateAt index
+  /-- The actual retained state meets the original request. -/
+  diagonal_lt : current.box.diagonalSq < targetSq
+
+set_option genInjectivity false in
+/-- A protected original factor-root stage and its winding-one region for the original source polynomial.
+
+The source identity, cofactor and coprime result retain their original owners.
+The request and selected state use the original root's actual refinement and
+cache; the source region consumes that state's factor clearance and the same
+retained cofactor clearance.
+-/
+structure FactorRegion {factor : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack factor ambient} (root : CertifiedName track)
+    (source cofactor : GaussianPolynomial) (start : Nat) where
+  /-- The retained source factorization, coprime certificate and nonzero cofactor witness. -/
+  algebra : FactorCofactor source factor cofactor
+  /-- The actual optional local cofactor presentation used by this same request. -/
+  localCofactor : Option (FactorRegion.LocalCofactor cofactor track.initial.box) := none
+  /-- The computed positive squared-diagonal request. -/
+  targetSq : Coordinate
+  /-- The actual selected original root stage. -/
+  index : Nat
+  /-- The actual retained state read from the original root cache. -/
+  current : WindingOneState factor ambient
+  /-- The request, stage-selection, cache-readback, and diagonal-bound laws for this region. -/
+  laws : FactorRegionLaws root start algebra localCofactor targetSq index current
+  /-- The cofactor clearance, zero cofactor winding and winding-one source region at this state. -/
+  protection : FactorProtection (source := source) (track := track) algebra.coprime localCofactor current
+
 constructive_injectivity FactorRegion
 
 namespace FactorRegion
+
+/-- The same original coprime certificate determines this request. -/
+theorem targetSq_eq {factor : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack factor ambient}
+    {root : CertifiedName track} {source cofactor : GaussianPolynomial} {start : Nat}
+    (certificate : FactorRegion root source cofactor start) :
+    certificate.targetSq = target root certificate.algebra.coprime start certificate.localCofactor :=
+  certificate.laws.targetSq_eq
+
+/-- The original request is positive. -/
+theorem target_positive {factor : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack factor ambient}
+    {root : CertifiedName track} {source cofactor : GaussianPolynomial} {start : Nat}
+    (certificate : FactorRegion root source cofactor start) : 0 < certificate.targetSq :=
+  certificate.laws.target_positive
+
+/-- The original refiner pays this same retained request and start. -/
+theorem index_eq {factor : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack factor ambient}
+    {root : CertifiedName track} {source cofactor : GaussianPolynomial} {start : Nat}
+    (certificate : FactorRegion root source cofactor start) :
+    certificate.index = root.approximation.refineIndex start certificate.targetSq certificate.target_positive :=
+  certificate.laws.index_eq
+
+/-- The selected stage follows the caller's original start. -/
+theorem index_ge {factor : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack factor ambient}
+    {root : CertifiedName track} {source cofactor : GaussianPolynomial} {start : Nat}
+    (certificate : FactorRegion root source cofactor start) : start ≤ certificate.index :=
+  certificate.laws.index_ge
+
+/-- The state is the same original cache read at the selected stage. -/
+theorem current_eq {factor : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack factor ambient}
+    {root : CertifiedName track} {source cofactor : GaussianPolynomial} {start : Nat}
+    (certificate : FactorRegion root source cofactor start) : certificate.current = root.stateAt certificate.index :=
+  certificate.laws.current_eq
+
+/-- The actual retained state meets the original request. -/
+theorem diagonal_lt {factor : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack factor ambient}
+    {root : CertifiedName track} {source cofactor : GaussianPolynomial} {start : Nat}
+    (certificate : FactorRegion root source cofactor start) :
+    certificate.current.box.diagonalSq < certificate.targetSq :=
+  certificate.laws.diagonal_lt
 
 /-- Construct the original source region from its exact retained maximum-stage refinement.
 
@@ -416,26 +486,29 @@ no original root state is read again.
     factorization current.clearance cofactorClearance
   rewrite [current.rawWindingFour, cofactorWinding, Int.add_zero] at sourceWinding
   exact
-    { factorization := factorization
-      coprime := coprime
-      cofactorNonzero := cofactorNonzero
+    { algebra :=
+        { factorization := factorization
+          coprime := coprime
+          cofactorNonzero := cofactorNonzero }
       localCofactor := requested
       targetSq := targetSq
-      targetSq_eq := request
-      target_positive := targetPositive
       index := index
-      index_eq := maximum.trans paid.maxIndex_eq
-      index_ge := paid.index_ge
       current := current
-      current_eq := paid.current_eq
-      diagonal_lt := paid.diagonal_lt
-      cofactorClearance := cofactorClearance
-      cofactorClearance_bound := clearanceAt_bound root coprime start requested current refines diagonal
-      cofactor_winding := cofactorWinding
-      region := region
-      region_box := rfl
-      region_bound := rfl
-      source_winding := sourceWinding }
+      laws :=
+        { targetSq_eq := request
+          target_positive := targetPositive
+          index_eq := maximum.trans paid.maxIndex_eq
+          index_ge := paid.index_ge
+          current_eq := paid.current_eq
+          diagonal_lt := paid.diagonal_lt }
+      protection :=
+        { cofactorClearance := cofactorClearance
+          cofactorClearance_bound := clearanceAt_bound root coprime start requested current refines diagonal
+          cofactor_winding := cofactorWinding
+          region := region
+          region_box := rfl
+          region_bound := rfl
+          source_winding := sourceWinding } }
 
 /-- Compute an original-source winding-one region using a retained factorization and coprime cofactor.
 
@@ -460,6 +533,68 @@ absence retains the complete original global protection construction.
     (Refinement.atState root start targetSq targetPositive index rfl index
       (root.approximation.refineIndex_ge start targetSq targetPositive) (Nat.le_refl index) current rfl diagonal)
     rfl rfl
+
+/-- Prepare a source region for the same retained root with constant-one cofactor.
+
+The supplied source and factor polynomials are related by their literal
+coefficient equality. The original certified root and the supplied local
+cofactor option determine the same protected region and request; no root
+or replacement source polynomial is constructed.
+-/
+def ofRootWithUnitCofactor {factor : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack factor ambient} (root : CertifiedName track) (source : GaussianPolynomial)
+    (same : source = factor) (sourceNonzero : source.isZero = false) (start : Nat)
+    (requested : Option (LocalCofactor (DensePolynomial.constant 1) track.initial.box)) :
+    FactorRegion root source (DensePolynomial.constant 1) start := by
+  have factorNonzero : factor.isZero = false :=
+    (congrArg (fun polynomial : GaussianPolynomial => polynomial.isZero = false) same).mp sourceNonzero
+  have factorization : Identity.ProductIdentity source factor (DensePolynomial.constant 1) := by
+    apply Identity.factorizationOfCandidateEvals
+    intro point _
+    rewrite [DensePolynomial.eval_constant, same]
+    exact (Purelib.Data.Gaussian.Basic.mul_one _).symm
+  exact ofRoot root source (DensePolynomial.constant 1) sourceNonzero factorization
+    (Dense.Gaussian.Coprime.Operations.CoprimeCertificate.constantRight factorNonzero) start requested
+
+/-- The unit-cofactor region retains exactly the supplied local presentation option. -/
+theorem ofRootWithUnitCofactor_localCofactor {factor : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack factor ambient} (root : CertifiedName track) (source : GaussianPolynomial)
+    (same : source = factor) (sourceNonzero : source.isZero = false) (start : Nat)
+    (requested : Option (LocalCofactor (DensePolynomial.constant 1) track.initial.box)) :
+    (ofRootWithUnitCofactor root source same sourceNonzero start requested).localCofactor = requested := (rfl)
+
+/-- Prepare the same unit-cofactor region from exact retained polynomial and ambient readings.
+
+The supplied values replace only the two numerical indices read by the
+original constructor. The original track, certified root, source equation,
+start and local-cofactor option are retained unchanged.
+-/
+def ofRootWithUnitCofactorFromValues {factor : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack factor ambient}
+    (cachedPolynomial : GaussianPolynomial) (polynomialSame : cachedPolynomial = factor)
+    (cachedAmbient : Box) (ambientSame : cachedAmbient = ambient)
+    (root : CertifiedName track) (source : GaussianPolynomial)
+    (same : source = factor) (sourceNonzero : source.isZero = false) (start : Nat)
+    (requested : Option (LocalCofactor (DensePolynomial.constant 1) track.initial.box)) :
+    FactorRegion root source (DensePolynomial.constant 1) start := by
+  subst factor
+  subst ambient
+  exact ofRootWithUnitCofactor root source same sourceNonzero start requested
+
+/-- Exact retained numerical readings preserve the entire original unit-cofactor region. -/
+theorem ofRootWithUnitCofactorFromValues_eq {factor : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack factor ambient}
+    (cachedPolynomial : GaussianPolynomial) (polynomialSame : cachedPolynomial = factor)
+    (cachedAmbient : Box) (ambientSame : cachedAmbient = ambient)
+    (root : CertifiedName track) (source : GaussianPolynomial)
+    (same : source = factor) (sourceNonzero : source.isZero = false) (start : Nat)
+    (requested : Option (LocalCofactor (DensePolynomial.constant 1) track.initial.box)) :
+    ofRootWithUnitCofactorFromValues cachedPolynomial polynomialSame cachedAmbient ambientSame
+      root source same sourceNonzero start requested =
+      ofRootWithUnitCofactor root source same sourceNonzero start requested := by
+  cases polynomialSame
+  cases ambientSame
+  rfl
 
 /-- An exact retained payment preserves the complete original source-region certificate.
 
@@ -550,25 +685,28 @@ theorem ofRoot_none {factor : GaussianPolynomial} {ambient : Box}
     factorization current.clearance cofactorClearance
   rewrite [current.rawWindingFour, cofactorWinding, Int.add_zero] at sourceWinding
   exact
-    { factorization := factorization
-      coprime := coprime
-      cofactorNonzero := cofactorNonzero
+    { algebra :=
+        { factorization := factorization
+          coprime := coprime
+          cofactorNonzero := cofactorNonzero }
       targetSq := targetSq
-      targetSq_eq := rfl
-      target_positive := targetPositive
       index := index
-      index_eq := rfl
-      index_ge := root.approximation.refineIndex_ge start targetSq targetPositive
       current := current
-      current_eq := rfl
-      diagonal_lt := diagonal
-      cofactorClearance := cofactorClearance
-      cofactorClearance_bound := rfl
-      cofactor_winding := cofactorWinding
-      region := region
-      region_box := rfl
-      region_bound := rfl
-      source_winding := sourceWinding }
+      laws :=
+        { targetSq_eq := rfl
+          target_positive := targetPositive
+          index_eq := rfl
+          index_ge := root.approximation.refineIndex_ge start targetSq targetPositive
+          current_eq := rfl
+          diagonal_lt := diagonal }
+      protection :=
+        { cofactorClearance := cofactorClearance
+          cofactorClearance_bound := rfl
+          cofactor_winding := cofactorWinding
+          region := region
+          region_box := rfl
+          region_bound := rfl
+          source_winding := sourceWinding } }
 
     ) := by
   rfl
@@ -616,7 +754,7 @@ theorem later_diagonal {factor : GaussianPolynomial} {ambient : Box}
     {source cofactor : GaussianPolynomial} {start : Nat}
     (certificate : FactorRegion root source cofactor start) {later : Nat} (order : certificate.index ≤ later) :
     (root.stateAt later).box.diagonalSq <
-      target root certificate.coprime start certificate.localCofactor := by
+      target root certificate.algebra.coprime start certificate.localCofactor := by
   have originalOrder : root.approximation.refineIndex start certificate.targetSq
       certificate.target_positive ≤ later := by
     rewrite [← certificate.index_eq]
@@ -640,16 +778,16 @@ later index rather than performing another root-state read.
     Clearance.Box.Region.ClearRegion source ambient := by
   have refines := state_refines_of_le track (Nat.zero_le later)
   rewrite [← root.stateAt_eq later, ← same] at refines
-  have diagonal : current.box.diagonalSq < target root certificate.coprime start certificate.localCofactor := by
+  have diagonal : current.box.diagonalSq < target root certificate.algebra.coprime start certificate.localCofactor := by
     rewrite [same]
     exact certificate.later_diagonal order
-  let cofactorClearance := clearanceAt root certificate.coprime start certificate.localCofactor
+  let cofactorClearance := clearanceAt root certificate.algebra.coprime start certificate.localCofactor
     current refines diagonal
   exact
     { box := current.box
       refinesAmbient := current.refinesAmbient
       proper := current.proper
-      clearance := Boundary.Basic.BoundaryClearance.ofProductIdentity certificate.factorization
+      clearance := Boundary.Basic.BoundaryClearance.ofProductIdentity certificate.algebra.factorization
         current.clearance cofactorClearance }
 
 /-- Construct the original source's clear region at a later read from the same original factor-root cache. -/
@@ -687,12 +825,12 @@ theorem regionAt_winding {factor : GaussianPolynomial} {ambient : Box}
   have diagonal := certificate.later_diagonal order
   have refines := state_refines_of_le track (Nat.zero_le later)
   rewrite [← root.stateAt_eq later] at refines
-  let cofactorClearance := clearanceAt root certificate.coprime start certificate.localCofactor
+  let cofactorClearance := clearanceAt root certificate.algebra.coprime start certificate.localCofactor
     current refines diagonal
-  have cofactorWinding := windingAt root certificate.cofactorNonzero certificate.coprime start
+  have cofactorWinding := windingAt root certificate.algebra.cofactorNonzero certificate.algebra.coprime start
     certificate.localCofactor current refines diagonal
   have sourceWinding := Winding.Box.Product.quadrupledBoxWinding_of_productIdentity current.box current.proper
-    certificate.factorization current.clearance cofactorClearance
+    certificate.algebra.factorization current.clearance cofactorClearance
   rewrite [current.rawWindingFour, cofactorWinding, Int.add_zero] at sourceWinding
   exact sourceWinding
 
@@ -888,12 +1026,13 @@ def compare_of_eq {source originalSource factor cofactor : GaussianPolynomial}
   cases nested with
   | inl forward => exact certificate.compare input sourceRoot forward.down
   | inr backward =>
-      exact certificate.compare_in_region input sourceRoot certificate.region certificate.source_winding
+      exact certificate.compare_in_region input sourceRoot certificate.protection.region
+        certificate.protection.source_winding
         (by
-          rewrite [certificate.region_box]
+          rewrite [certificate.protection.region_box]
           exact backward.down)
         certificate.index (Nat.le_refl _) (by
-          rewrite [← certificate.current_eq, certificate.region_box]
+          rewrite [← certificate.current_eq, certificate.protection.region_box]
           exact Box.refines_refl _)
 
 /-- The original source and protected factor names agree through their actual cached all-start comparison. -/
@@ -918,7 +1057,7 @@ structure Realization {source factor cofactor : GaussianPolynomial} {ambient : B
     {track : WindingOneTrack factor ambient} {factorRoot : CertifiedName track} {start : Nat}
     (certificate : FactorRegion factorRoot source cofactor start) where
   /-- The actual finite extraction from the same retained source region. -/
-  extraction : Exact.Extraction.RegionExtraction source ambient certificate.region
+  extraction : Exact.Extraction.RegionExtraction source ambient certificate.protection.region
   /-- The original source's cached root on the same actual extracted track. -/
   root : CertifiedName extraction.track
   /-- The two original root channels agree through the same retained source region. -/
@@ -937,16 +1076,17 @@ the new source program does not copy the factor samples.
     {track : WindingOneTrack factor ambient} {factorRoot : CertifiedName track} {start : Nat}
     (certificate : FactorRegion factorRoot source cofactor start) (input : FTA.Squarefree.Input source) :
     Realization certificate := by
-  have positive : 0 < Winding.Box.Basic.quadrupledBoxWinding source certificate.region.box := by
-    rewrite [certificate.source_winding]
+  have positive : 0 < Winding.Box.Basic.quadrupledBoxWinding source certificate.protection.region.box := by
+    rewrite [certificate.protection.source_winding]
     decide
   let extraction := Exact.Extraction.extractRegion input.degreeAtLeastTwo input.squarefree input.elimination
-    certificate.region positive
+    certificate.protection.region positive
   let root := certifiedName extraction.track input.degreePositive
-  have factorNested : certificate.current.box.Refines certificate.region.box := by
-    rewrite [certificate.region_box]
+  have factorNested : certificate.current.box.Refines certificate.protection.region.box := by
+    rewrite [certificate.protection.region_box]
     exact Box.refines_refl _
-  let comparison := certificate.compare_in_region input root certificate.region certificate.source_winding
+  let comparison := certificate.compare_in_region input root certificate.protection.region
+    certificate.protection.source_winding
     (Box.Refinement.StrictInterior.refines extraction.centerStrict) certificate.index (Nat.le_refl _) (by
       rewrite [← certificate.current_eq]
       exact factorNested)

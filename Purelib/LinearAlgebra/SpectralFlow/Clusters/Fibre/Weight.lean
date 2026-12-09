@@ -3,8 +3,8 @@ module
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Fibre
 public import Purelib.Data.List.CountWhere
 import Purelib.Data.List.Filter
--- The weighted fold reduces the original index multiplicity body.
-import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Coverage
+import Purelib.Data.List.OfFn.Basic
+import Purelib.Data.List.Fold
 
 /-! Count the original scanned owners in a retained spectral fibre. -/
 
@@ -17,15 +17,14 @@ open Purelib.Data.List.CountWhere
 open Purelib.Data.List.Filter
 open Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
-open Purelib.LinearAlgebra.Matrix.Hermitian.Path (RawPiece)
+open Purelib.LinearAlgebra.Matrix.Hermitian.Path (RawPiece CoefficientHermitian)
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
 open Purelib.RootIsolation
-open Purelib.Riemann.RootContinuation
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition
 open Purelib.Polynomial.Clearance.Box.Boundary.Basic (BoundaryClearance)
 
 variable {n : Nat} {piece : RawPiece n} {t : Rational}
-variable (spectrum : RationalSpectrum piece t) (target : Box) (budget : Nat)
+variable (spectrum : BoxSpectrum piece t) (target : Box) (budget : Nat)
 
 /-- The stage readback is present exactly when the same scan classifies its owner inside. -/
 theorem RectangleAttempt.insideStage_isSome {index : ResultIndex spectrum.result} {start : Nat}
@@ -90,7 +89,6 @@ variable (degree : 2 ≤ (factors.get factor).entry.part.polynomial.natDegree)
 variable (branch : (factors.get factor).result = .higher boxes degree)
 variable {ambient : Box} {count : Nat}
 variable (output : Exact.Basic.Output (factors.get factor).entry.part.polynomial ambient count)
-variable (cache : CoherentRoot.Family output.tracks)
 variable {epsilon : Rational} (positive : 0 < epsilon)
 variable (entries : List (IndexedRectangleAttempt spectrum output.support budget))
 variable (actual : entries = rectangleInventory spectrum output.support budget)
@@ -99,7 +97,7 @@ variable (actual : entries = rectangleInventory spectrum output.support budget)
 @[expose] def HigherOwnerEntry.isInside
     {index : Fin (factors.get factor).entry.part.polynomial.natDegree}
     (entry : HigherOwnerEntry spectrum preprocessing factors nonempty pairwise observed factor boxes degree branch
-      output cache positive budget entries index) : Bool :=
+      output positive budget entries index) : Bool :=
   match entry with
   | .inside _ _ _ _ _ => true
   | .outside _ _ _ => false
@@ -109,7 +107,7 @@ variable (actual : entries = rectangleInventory spectrum output.support budget)
 @[expose] def HigherOwnerEntry.selected
     {index : Fin (factors.get factor).entry.part.polynomial.natDegree}
     (entry : HigherOwnerEntry spectrum preprocessing factors nonempty pairwise observed factor boxes degree branch
-      output cache positive budget entries index) :
+      output positive budget entries index) :
     HigherOccurrence spectrum preprocessing factors nonempty pairwise observed factor output budget entries index :=
   match entry with
   | .inside selected _ _ _ _ => selected
@@ -121,7 +119,7 @@ theorem HigherOwnerEntry.isInside_eq_scan
     {index : Fin (factors.get factor).entry.part.polynomial.natDegree}
     (actual : entries = rectangleInventory spectrum output.support budget)
     (entry : HigherOwnerEntry spectrum preprocessing factors nonempty pairwise observed factor boxes degree branch
-      output cache positive budget entries index) :
+      output positive budget entries index) :
     entry.isInside = decide ((attemptRectangle spectrum
       (higherResultIndex spectrum preprocessing factors nonempty pairwise observed factor index)
       output.support 0 budget).status = .inside) := by
@@ -154,9 +152,9 @@ theorem HigherOwnerEntry.isInside_eq_scan
 /-- Count the inside assignments in the retained higher-factor row. -/
 theorem higherOwnerInside_length_eq_entryCount
     (inventory : HigherFactorRow spectrum preprocessing factors nonempty pairwise observed factor boxes degree branch
-      output cache positive budget entries) :
+      output positive budget entries) :
     (higherOwnerInside spectrum preprocessing factors nonempty pairwise observed factor boxes degree branch
-      output cache positive budget entries inventory).length =
+      output positive budget entries inventory).length =
       listCountWhere inventory (fun entry => entry.2.isInside) := by
   unfold higherOwnerInside
   rw [length_filterMap_eq_count_isSome]
@@ -172,19 +170,19 @@ degree-index order. No completed cross-ambient owner map is needed.
 -/
 theorem higherOwnerInside_length_eq_scanCount :
     (higherOwnerInside spectrum preprocessing factors nonempty pairwise observed factor boxes degree branch
-      output cache positive budget entries (higherOwnerInventory spectrum preprocessing factors nonempty pairwise
-        observed factor boxes degree branch output cache positive budget entries actual)).length =
+      output positive budget entries (higherOwnerInventory spectrum preprocessing factors nonempty pairwise
+        observed factor boxes degree branch output positive budget entries actual)).length =
       listCountWhere (List.ofFn fun index : Fin (factors.get factor).entry.part.polynomial.natDegree => index)
         (fun index => decide ((attemptRectangle spectrum
           (higherResultIndex spectrum preprocessing factors nonempty pairwise observed factor index)
           output.support 0 budget).status = .inside)) := by
   let row := higherOwnerInventory spectrum preprocessing factors nonempty pairwise observed factor boxes degree branch
-    output cache positive budget entries actual
+    output positive budget entries actual
   have counted := higherOwnerInside_length_eq_entryCount spectrum budget preprocessing factors nonempty pairwise
-    observed factor boxes degree branch output cache positive entries row
+    observed factor boxes degree branch output positive entries row
   have rowEq : row = (List.ofFn fun index : Fin (factors.get factor).entry.part.polynomial.natDegree => index).map
       (fun index => ⟨index, higherOwnerEntry spectrum preprocessing factors nonempty pairwise observed factor boxes
-        degree branch output cache positive budget entries actual index⟩) := by
+        degree branch output positive budget entries actual index⟩) := by
     dsimp [row, higherOwnerInventory]
     rw [List.OfFn.Basic.map_ofFn]
     rfl
@@ -192,7 +190,7 @@ theorem higherOwnerInside_length_eq_scanCount :
   apply listCountWhere_congr
   intro index _
   exact HigherOwnerEntry.isInside_eq_scan spectrum budget preprocessing factors nonempty pairwise observed factor
-    boxes degree branch output cache positive entries actual _
+    boxes degree branch output positive entries actual _
 
 end Higher
 
@@ -275,7 +273,7 @@ theorem SourceFactorAttempt.count_eq_scanCount
   | linear root degree branch reading readingEq =>
     exact linearInventoryCount_eq_scanCount spectrum target budget preprocessing factors nonempty pairwise observed
       factor degree entries actual count (readingEq.symm.trans resolved)
-  | higher boxes degree branch region regionEq output outputEq supportEq cache cacheEq scans scansEq scansActual
+  | higher boxes degree branch region regionEq output outputEq supportEq scans scansEq scansActual
       higher =>
     simp only [SourceFactorAttempt.count] at resolved
     cases outcome : higher.outcome with
@@ -289,7 +287,7 @@ theorem SourceFactorAttempt.count_eq_scanCount
       rw [outcome] at resolved
       have countEq : higher.inside.length = count := Option.some.inj resolved
       have scanCount := higherOwnerInside_length_eq_scanCount spectrum budget preprocessing factors nonempty pairwise
-        observed factor boxes degree branch output cache positive scans scansActual
+        observed factor boxes degree branch output positive scans scansActual
       rw [← higher.row_eq] at scanCount
       change higher.inside.length = _ at scanCount
       rw [← supportEq]
@@ -450,14 +448,13 @@ theorem OwnerFibre.insideWeight_eq_scanSum (fibre : OwnerFibre spectrum target b
   rw [fibre.property]
   unfold rectangleInventory
   rw [scanInventoryWeight]
-  cases spectrum with
-  | mk result resultEq readbacks =>
-    cases observed
-    change (((RootIndex.enumerate factors).filter fun index =>
-      decide ((attemptRectangle ⟨.positive preprocessing factors nonempty pairwise, resultEq, readbacks⟩
-        index target 0 budget).status = .inside)).map RootIndex.multiplicity).foldr
-        Nat.add 0 = _
-    exact selectedEnumerationWeight factors _
+  rcases spectrum with ⟨result, resultEq, states, statesEq⟩
+  cases observed
+  change (((RootIndex.enumerate factors).filter fun index =>
+    decide ((attemptRectangle ⟨.positive preprocessing factors nonempty pairwise, resultEq, states, statesEq⟩
+      index target 0 budget).status = .inside)).map RootIndex.multiplicity).foldr
+      Nat.add 0 = _
+  exact selectedEnumerationWeight factors _
 
 /-- A resolved slice count is the inside weight of its actual retained fibre.
 
@@ -467,20 +464,18 @@ row retain the same original scan inventory.
 theorem SliceCountAttempt.count_eq_insideWeight
     (attempt : SliceCountAttempt spectrum target proper clearance positive budget) (total : Nat)
     (resolved : attempt.count = some total) :
-    ∃ fibre, SliceCountAttempt.fibre proper clearance positive attempt = some fibre ∧ fibre.insideWeight = total := by
+    (SliceCountAttempt.fibre proper clearance positive attempt).insideWeight = total := by
   cases attempt with
   | constant nonzero degree observed dimension =>
     change some 0 = some total at resolved
     have totalZero : total = 0 := (Option.some.inj resolved).symm
     subst total
-    refine ⟨_, rfl, ?_⟩
     rfl
   | positive preprocessing factors nonempty pairwise observed dimension scans actual row rowEq =>
     change sourceFactorRowCount spectrum preprocessing factors nonempty pairwise observed target proper clearance
       positive budget scans actual row = some total at resolved
     rw [rowEq] at resolved
     let fibre : OwnerFibre spectrum target budget := ⟨scans, actual⟩
-    refine ⟨fibre, rfl, ?_⟩
     have left := OwnerFibre.insideWeight_eq_scanSum spectrum target budget preprocessing factors nonempty pairwise
       observed fibre
     have right := prepareSourceFactors_count_eq_scanSum spectrum target budget preprocessing factors nonempty pairwise
@@ -507,7 +502,7 @@ theorem CellCountOutcome.counts_eq_insideWeights
       rightPrepared second secondInside) (firstCount secondCount : Nat)
     (resolved : outcome.counts = some (firstCount, secondCount)) :
     ∃ (firstFibre : OwnerFibre leftPrepared.spectrum (spectralRectangle left right height ordered heightPositive)
-        budget) (secondSpectrum : RationalSpectrum piece second)
+        budget) (secondSpectrum : BoxSpectrum piece second)
       (secondFibre : OwnerFibre secondSpectrum (spectralRectangle left right height ordered heightPositive) budget),
       outcome.ownerFibres = some (firstFibre, ⟨secondSpectrum, secondFibre⟩) ∧
         firstFibre.insideWeight = firstCount ∧ secondFibre.insideWeight = secondCount := by
@@ -525,20 +520,72 @@ theorem CellCountOutcome.counts_eq_insideWeights
       | some secondValue =>
         rw [firstReading, secondReading] at resolved
         cases resolved
-        obtain ⟨firstFibre, firstFibreEq, firstWeight⟩ := SliceCountAttempt.count_eq_insideWeight
+        have firstWeight := SliceCountAttempt.count_eq_insideWeight
           leftPrepared.spectrum _ budget properRectangle _ positive firstAttempt firstCount firstReading
-        obtain ⟨secondFibre, secondFibreEq, secondWeight⟩ := SliceCountAttempt.count_eq_insideWeight
+        have secondWeight := SliceCountAttempt.count_eq_insideWeight
           secondSpectrum _ budget properRectangle _ positive secondAttempt secondCount secondReading
-        refine ⟨firstFibre, secondSpectrum, secondFibre, ?_, firstWeight, secondWeight⟩
-        change (match SliceCountAttempt.fibre properRectangle _ positive firstAttempt,
-            SliceCountAttempt.fibre properRectangle _ positive secondAttempt with
-          | some first, some last => some (first, Sigma.mk
-              (β := fun reading : RationalSpectrum piece second =>
-                OwnerFibre reading (spectralRectangle left right height ordered heightPositive) budget)
-              secondSpectrum last)
-          | _, _ => none) = some (firstFibre, ⟨secondSpectrum, secondFibre⟩)
-        rw [firstFibreEq, secondFibreEq]
+        exact ⟨SliceCountAttempt.fibre properRectangle _ positive firstAttempt, secondSpectrum,
+          SliceCountAttempt.fibre properRectangle _ positive secondAttempt, rfl, firstWeight, secondWeight⟩
 
 end CellCount
 
+section Corridor
+
+variable {n : Nat} {piece : RawPiece n}
+variable {epsilon : Rational} (positive : 0 < epsilon) (budget : Nat)
+variable {hermitian : CoefficientHermitian piece} {cell : ParameterCell piece}
+variable {left right : Rational} (ordered : left ≤ right) (height : Rational) (heightPositive : 0 < height)
+variable (proper : (spectralRectangle left right height ordered heightPositive).Proper)
+variable (leftPrepared : BoundaryPreparation piece hermitian cell left)
+variable (rightPrepared : BoundaryPreparation piece hermitian cell right)
+variable (second : Rational) (secondInside : cell.lower ≤ second ∧ second ≤ cell.upper)
+
+/-- Read the boundary clearance at a cell point from the actual paid outcome.
+
+Unpaid outcomes return none; a paid outcome uses its retained boundary scans
+and payments at the supplied point, without preparing either scan again. -/
+@[expose] def CellCountOutcome.clearanceAt
+    (outcome : CellCountOutcome positive budget ordered height heightPositive proper leftPrepared rightPrepared
+      second secondInside) (value : Rational) (inside : cell.lower ≤ value ∧ value ≤ cell.upper) :
+    Option (BoundaryClearance (atParameter piece.entries ⟨value, 0⟩)
+      (spectralRectangle left right height ordered heightPositive)) := by
+  cases outcome with
+  | leftUnpaid _ => exact none
+  | rightUnpaid _ => exact none
+  | paid leftClear leftAnchor leftPaid leftObserved rightClear rightAnchor rightPaid rightObserved
+      firstAttempt firstEq secondSpectrum secondSpectrumEq secondAttempt secondEq =>
+    exact some (rectangleClearance ordered height heightPositive
+      leftPrepared.toBoundaryWitness leftClear leftPaid
+      rightPrepared.toBoundaryWitness rightClear rightPaid value inside)
+
+/-- The retained paid cell uses one common positive boundary margin at all its points. -/
+theorem CellCountOutcome.clearanceAt_bound_eq
+    (outcome : CellCountOutcome positive budget ordered height heightPositive proper leftPrepared rightPrepared
+      second secondInside) (first last : Rational) (firstInside : cell.lower ≤ first ∧ first ≤ cell.upper)
+    (lastInside : cell.lower ≤ last ∧ last ≤ cell.upper) :
+    (outcome.clearanceAt positive budget ordered height heightPositive proper leftPrepared rightPrepared second
+      secondInside first firstInside).map BoundaryClearance.bound =
+    (outcome.clearanceAt positive budget ordered height heightPositive proper leftPrepared rightPrepared second
+      secondInside last lastInside).map BoundaryClearance.bound := by
+  cases outcome <;> rfl
+
+/-- A resolved cell count has an actual boundary clearance at every point in its parameter cell. -/
+theorem CellCountOutcome.clearanceAt_of_counts
+    (outcome : CellCountOutcome positive budget ordered height heightPositive proper leftPrepared rightPrepared
+      second secondInside) (firstCount secondCount : Nat)
+    (resolved : outcome.counts = some (firstCount, secondCount))
+    (value : Rational) (inside : cell.lower ≤ value ∧ value ≤ cell.upper) :
+    ∃ clearance, outcome.clearanceAt positive budget ordered height heightPositive proper leftPrepared
+      rightPrepared second secondInside value inside = some clearance := by
+  cases outcome with
+  | leftUnpaid failure => cases resolved
+  | rightUnpaid failure => cases resolved
+  | paid leftClear leftAnchor leftPaid leftObserved rightClear rightAnchor rightPaid rightObserved
+      firstAttempt firstEq secondSpectrum secondSpectrumEq secondAttempt secondEq =>
+    exact ⟨_, rfl⟩
+
+end Corridor
+
 end Purelib.LinearAlgebra.SpectralFlow.Clusters
+
+end

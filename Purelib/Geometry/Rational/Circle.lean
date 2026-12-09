@@ -4,7 +4,7 @@ public import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Data.Gaussian.Field
 public import Purelib.Geometry.Rational.Box.Subdivision
 import Purelib.Data.Rat.Quadratic.Bounds
-public import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Mathlib.Algebra.Field.Defs
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -51,38 +51,117 @@ public theorem inside_boundingBox {point : Canonical} (unit : Canonical.normSq p
     Rat.Quadratic.neg_one_le_of_sq_le_one imaginarySquare, Rat.Quadratic.le_one_of_sq_le_one imaginarySquare⟩
 
 set_option genInjectivity false in
+/-- Defining construction equations linking a retained circle retraction to its original Gaussian rational. -/
+public structure RetractionEquations (source : Canonical) (sign : Rational) (denominator : Canonical)
+    (denominatorNorm : Rational) (numerator point : Canonical) : Prop where
+  /-- The sign is the exact executable half-plane decision. -/
+  sign_eq : sign = if 0 ≤ source.re then 1 else -1
+  /-- The denominator uses this original source and retained sign. -/
+  denominator_eq : denominator = Canonical.conj source + ⟨sign, 0⟩
+  /-- This quadrance belongs to the exact retained denominator. -/
+  denominatorNorm_eq : denominatorNorm = Canonical.normSq denominator
+  /-- The numerator uses this same source and sign. -/
+  numerator_eq : numerator = (⟨sign, 0⟩ : Canonical) * (source + ⟨sign, 0⟩)
+  /-- The point is the actual quotient of the retained numerator and denominator. -/
+  point_eq : point = numerator * denominator⁻¹
+
+set_option genInjectivity false in
+/-- Sign alignment, denominator separation, unit-circle membership and displacement bounds for `Retraction`. -/
+public structure RetractionBounds (source : Canonical) (sign : Rational) (denominator : Canonical)
+    (denominatorNorm : Rational) (point : Canonical) : Prop where
+  /-- The chosen sign has square one. -/
+  sign_square : sign ^ 2 = 1
+  /-- The chosen sign is aligned with the original real coordinate. -/
+  aligned : 0 ≤ sign * source.re
+  /-- The denominator quadrance is at least one. -/
+  denominatorNorm_one : 1 ≤ denominatorNorm
+  /-- The quotient lies exactly on the unit circle. -/
+  unit : Canonical.normSq point = 1
+  /-- Clearing the displacement gives the original scalar quadrance defect. -/
+  residual_eq : (source - point) * denominator = ⟨Canonical.normSq source - 1, 0⟩
+  /-- The displacement quadrance is bounded by the squared original norm defect. -/
+  distance_le : Canonical.normSq (source - point) ≤ (Canonical.normSq source - 1) ^ 2
+
+set_option genInjectivity false in
 /-- A retained rational unit-circle point near one original Gaussian rational.
 
 The sign, numerator, denominator and quotient retain their exact construction
 equations. The denominator is uniformly apart from zero, and the squared
 displacement is bounded by the squared quadrance defect of the original point. -/
 public structure Retraction (source : Canonical) where
-  /-- The real sign selected from the original real coordinate. -/ sign : Rational
-  /-- The sign is the exact executable half-plane decision. -/ sign_eq : sign = if 0 ≤ source.re then 1 else -1
-  /-- The chosen sign has square one. -/ sign_square : sign ^ 2 = 1
-  /-- The chosen sign is aligned with the original real coordinate. -/ aligned : 0 ≤ sign * source.re
-  /-- The retained conjugate denominator. -/ denominator : Canonical
-  /-- The denominator uses this original source and retained sign. -/ denominator_eq :
-    denominator = Canonical.conj source + ⟨sign, 0⟩
-  /-- The denominator quadrance, computed once. -/ denominatorNorm : Rational
-  /-- This quadrance belongs to the exact retained denominator. -/ denominatorNorm_eq :
-    denominatorNorm = Canonical.normSq denominator
-  /-- The denominator quadrance is at least one. -/ denominatorNorm_one : 1 ≤ denominatorNorm
-  /-- The retained signed numerator. -/ numerator : Canonical
-  /-- The numerator uses this same source and sign. -/ numerator_eq :
-    numerator = (⟨sign, 0⟩ : Canonical) * (source + ⟨sign, 0⟩)
-  /-- The retained unit-circle point. -/ point : Canonical
-  /-- The point is the actual quotient of the retained numerator and denominator. -/ point_eq :
-    point = numerator * denominator⁻¹
-  /-- The quotient lies exactly on the unit circle. -/ unit : Canonical.normSq point = 1
-  /-- Clearing the displacement gives the original scalar quadrance defect. -/ residual_eq :
-    (source - point) * denominator = ⟨Canonical.normSq source - 1, 0⟩
-  /-- The displacement quadrance is bounded by the squared original norm defect. -/ distance_le :
-    Canonical.normSq (source - point) ≤ (Canonical.normSq source - 1) ^ 2
+  /-- The real sign selected from the original real coordinate. -/
+  sign : Rational
+  /-- The retained conjugate denominator. -/
+  denominator : Canonical
+  /-- The denominator quadrance, computed once. -/
+  denominatorNorm : Rational
+  /-- The retained signed numerator. -/
+  numerator : Canonical
+  /-- The retained unit-circle point. -/
+  point : Canonical
+  /-- Exact defining construction equations for the retained sign, denominator, numerator and quotient. -/
+  equations : RetractionEquations source sign denominator denominatorNorm numerator point
+  /-- Sign alignment, denominator separation, unit-circle and displacement certificates. -/
+  bounds : RetractionBounds source sign denominator denominatorNorm point
 
 constructive_injectivity Retraction
 
 namespace Retraction
+
+/-- The sign is the exact executable half-plane decision. -/
+public theorem sign_eq {source : Canonical} (data : Retraction source) :
+    data.sign = if 0 ≤ source.re then 1 else -1 :=
+  data.equations.sign_eq
+
+/-- The chosen sign has square one. -/
+public theorem sign_square {source : Canonical} (data : Retraction source) :
+    data.sign ^ 2 = 1 :=
+  data.bounds.sign_square
+
+/-- The chosen sign is aligned with the original real coordinate. -/
+public theorem aligned {source : Canonical} (data : Retraction source) :
+    0 ≤ data.sign * source.re :=
+  data.bounds.aligned
+
+/-- The denominator uses this original source and retained sign. -/
+public theorem denominator_eq {source : Canonical} (data : Retraction source) :
+    data.denominator = Canonical.conj source + ⟨data.sign, 0⟩ :=
+  data.equations.denominator_eq
+
+/-- This quadrance belongs to the exact retained denominator. -/
+public theorem denominatorNorm_eq {source : Canonical} (data : Retraction source) :
+    data.denominatorNorm = Canonical.normSq data.denominator :=
+  data.equations.denominatorNorm_eq
+
+/-- The denominator quadrance is at least one. -/
+public theorem denominatorNorm_one {source : Canonical} (data : Retraction source) :
+    1 ≤ data.denominatorNorm :=
+  data.bounds.denominatorNorm_one
+
+/-- The numerator uses this same source and sign. -/
+public theorem numerator_eq {source : Canonical} (data : Retraction source) :
+    data.numerator = (⟨data.sign, 0⟩ : Canonical) * (source + ⟨data.sign, 0⟩) :=
+  data.equations.numerator_eq
+
+/-- The point is the actual quotient of the retained numerator and denominator. -/
+public theorem point_eq {source : Canonical} (data : Retraction source) :
+    data.point = data.numerator * data.denominator⁻¹ :=
+  data.equations.point_eq
+
+/-- The quotient lies exactly on the unit circle. -/
+public theorem unit {source : Canonical} (data : Retraction source) :
+    Canonical.normSq data.point = 1 :=
+  data.bounds.unit
+
+/-- Clearing the displacement gives the original scalar quadrance defect. -/
+public theorem residual_eq {source : Canonical} (data : Retraction source) :
+    (source - data.point) * data.denominator = ⟨Canonical.normSq source - 1, 0⟩ :=
+  data.bounds.residual_eq
+
+/-- The displacement quadrance is bounded by the squared original norm defect. -/
+public theorem distance_le {source : Canonical} (data : Retraction source) :
+    Canonical.normSq (source - data.point) ≤ (Canonical.normSq source - 1) ^ 2 :=
+  data.bounds.distance_le
 
 /-- Construct the quotient from one aligned sign and its exact selection equation. -/
 @[expose] public def ofSign (source : Canonical) (sign : Rational)
@@ -159,18 +238,26 @@ namespace Retraction
     change (Canonical.normSq source - 1) * (Canonical.normSq source - 1) + 0 * 0 = _
     rw [Rat.Fraction.Field.zero_mul_direct, _root_.add_zero, pow_two]
   exact
-    { sign, sign_eq := signEq, sign_square := signSquare, aligned
-      denominator, denominator_eq := rfl
-      denominatorNorm, denominatorNorm_eq := rfl, denominatorNorm_one := normOne
-      numerator, numerator_eq := rfl, point, point_eq := rfl, unit
-      residual_eq := residual
-      distance_le := by
-        calc
-          Canonical.normSq (source - point) = Canonical.normSq (source - point) * 1 :=
-            (Rat.Fraction.Field.mul_one_direct _).symm
-          _ ≤ Canonical.normSq (source - point) * denominatorNorm :=
-            Arithmetic.mul_le_mul_of_nonneg_left_direct normOne (Canonical.normSq_nonneg _)
-          _ = (Canonical.normSq source - 1) ^ 2 := distanceScaled }
+    { sign, denominator, denominatorNorm, numerator, point
+      equations :=
+        { sign_eq := signEq
+          denominator_eq := rfl
+          denominatorNorm_eq := rfl
+          numerator_eq := rfl
+          point_eq := rfl }
+      bounds :=
+        { sign_square := signSquare
+          aligned
+          denominatorNorm_one := normOne
+          unit
+          residual_eq := residual
+          distance_le := by
+            calc
+              Canonical.normSq (source - point) = Canonical.normSq (source - point) * 1 :=
+                (Rat.Fraction.Field.mul_one_direct _).symm
+              _ ≤ Canonical.normSq (source - point) * denominatorNorm :=
+                Arithmetic.mul_le_mul_of_nonneg_left_direct normOne (Canonical.normSq_nonneg _)
+              _ = (Canonical.normSq source - 1) ^ 2 := distanceScaled } }
 
 /-- Compute a rational unit-circle point with a certified quadrance-defect displacement bound.
 

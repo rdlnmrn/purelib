@@ -157,27 +157,59 @@ theorem derivative_eval_compose (input : RationalFunction 2) (coordinates : Fin 
 private def secondChain (xx yx xy yy x y ax bx ay byValue axy bxy : Rational) : Rational :=
   xx * ax * ay + yx * bx * ay + (xy * ax * byValue + yy * bx * byValue) + (x * axy + y * bxy)
 
+set_option genInjectivity false in
+/-- Value, first partials, and ordered second partials of a bivariate scalar jet. -/
+private structure ScalarJet2 where
+  /-- Function value. -/
+  val : Rational
+  /-- First partial with respect to the first coordinate. -/
+  dx : Rational
+  /-- First partial with respect to the second coordinate. -/
+  dy : Rational
+  /-- Second partial with respect to `(0, 0)`. -/
+  dxx : Rational
+  /-- Mixed second partial with respect to `(1, 0)`. -/
+  dyx : Rational
+  /-- Mixed second partial with respect to `(0, 1)`. -/
+  dxy : Rational
+  /-- Second partial with respect to `(1, 1)`. -/
+  dyy : Rational
+
+set_option genInjectivity false in
+/-- First and second directional variations of two coordinate functions. -/
+private structure CoordVariation2 where
+  /-- Outer derivative of the first coordinate. -/
+  ax : Rational
+  /-- Outer derivative of the second coordinate. -/
+  bx : Rational
+  /-- Inner derivative of the first coordinate. -/
+  ay : Rational
+  /-- Inner derivative of the second coordinate. -/
+  byValue : Rational
+  /-- Second derivative of the first coordinate. -/
+  axy : Rational
+  /-- Second derivative of the second coordinate. -/
+  bxy : Rational
+
 /-- The original first and second quotient equations contract to the same coordinate second chain equation. -/
-private theorem chainSecondRelation
-    (f fx fy fxx fyx fxy fyy q qx qy qxx qyx qxy qyy nx ny nxx nyx nxy nyy
-      ax bx ay byValue axy bxy : Rational)
-    (first : fx * q + f * qx = nx) (second : fy * q + f * qy = ny)
-    (xx : fxx * q + fx * qx + (fx * qx + f * qxx) = nxx)
-    (yx : fyx * q + fx * qy + (fy * qx + f * qyx) = nyx)
-    (xy : fxy * q + fy * qx + (fx * qy + f * qxy) = nxy)
-    (yy : fyy * q + fy * qy + (fy * qy + f * qyy) = nyy) :
-    secondChain fxx fyx fxy fyy fx fy ax bx ay byValue axy bxy * q +
-      (fx * ay + fy * byValue) * (qx * ax + qy * bx) +
-      ((fx * ax + fy * bx) * (qx * ay + qy * byValue) +
-        f * secondChain qxx qyx qxy qyy qx qy ax bx ay byValue axy bxy) =
-      secondChain nxx nyx nxy nyy nx ny ax bx ay byValue axy bxy := by
+private theorem chainSecondRelation (f q n : ScalarJet2) (c : CoordVariation2)
+    (first : f.dx * q.val + f.val * q.dx = n.dx) (second : f.dy * q.val + f.val * q.dy = n.dy)
+    (xx : f.dxx * q.val + f.dx * q.dx + (f.dx * q.dx + f.val * q.dxx) = n.dxx)
+    (yx : f.dyx * q.val + f.dx * q.dy + (f.dy * q.dx + f.val * q.dyx) = n.dyx)
+    (xy : f.dxy * q.val + f.dy * q.dx + (f.dx * q.dy + f.val * q.dxy) = n.dxy)
+    (yy : f.dyy * q.val + f.dy * q.dy + (f.dy * q.dy + f.val * q.dyy) = n.dyy) :
+    secondChain f.dxx f.dyx f.dxy f.dyy f.dx f.dy c.ax c.bx c.ay c.byValue c.axy c.bxy * q.val +
+      (f.dx * c.ay + f.dy * c.byValue) * (q.dx * c.ax + q.dy * c.bx) +
+      ((f.dx * c.ax + f.dy * c.bx) * (q.dx * c.ay + q.dy * c.byValue) +
+        f.val * secondChain q.dxx q.dyx q.dxy q.dyy q.dx q.dy c.ax c.bx c.ay c.byValue c.axy c.bxy) =
+      secondChain n.dxx n.dyx n.dxy n.dyy n.dx n.dy c.ax c.bx c.ay c.byValue c.axy c.bxy := by
   dsimp only [secondChain]
   calc
-    _ = (fxx * q + fx * qx + (fx * qx + f * qxx)) * ax * ay +
-        (fyx * q + fx * qy + (fy * qx + f * qyx)) * bx * ay +
-        ((fxy * q + fy * qx + (fx * qy + f * qxy)) * ax * byValue +
-          (fyy * q + fy * qy + (fy * qy + f * qyy)) * bx * byValue) +
-        ((fx * q + f * qx) * axy + (fy * q + f * qy) * bxy) := by ring1
+    _ = (f.dxx * q.val + f.dx * q.dx + (f.dx * q.dx + f.val * q.dxx)) * c.ax * c.ay +
+        (f.dyx * q.val + f.dx * q.dy + (f.dy * q.dx + f.val * q.dyx)) * c.bx * c.ay +
+        ((f.dxy * q.val + f.dy * q.dx + (f.dx * q.dy + f.val * q.dxy)) * c.ax * c.byValue +
+          (f.dyy * q.val + f.dy * q.dy + (f.dy * q.dy + f.val * q.dyy)) * c.bx * c.byValue) +
+        ((f.dx * q.val + f.val * q.dx) * c.axy + (f.dy * q.val + f.val * q.dy) * c.bxy) := by ring1
     _ = _ := by rewrite [first, second, xx, yx, xy, yy]; rfl
 
 /-- Cancel the same two retained scalar tail occurrences from an original second quotient equation. -/
@@ -238,11 +270,13 @@ theorem derivative_eval_second_compose (input : RationalFunction 2)
     Sparse.derivative_substitute_second input.denominator coordinates environment coordinatesDefined outer inner,
     Sparse.derivative_substitute_second input.numerator coordinates environment coordinatesDefined outer inner]
       at relation
-  have candidate := chainSecondRelation _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-    (((coordinates 0).derivative outer).eval environment) (((coordinates 1).derivative outer).eval environment)
-    (((coordinates 0).derivative inner).eval environment) (((coordinates 1).derivative inner).eval environment)
-    ((((coordinates 0).derivative inner).derivative outer).eval environment)
-    ((((coordinates 1).derivative inner).derivative outer).eval environment)
+  have candidate := chainSecondRelation ⟨_, _, _, _, _, _, _⟩ ⟨_, _, _, _, _, _, _⟩ ⟨0, _, _, _, _, _, _⟩
+    ⟨(((coordinates 0).derivative outer).eval environment),
+      (((coordinates 1).derivative outer).eval environment),
+      (((coordinates 0).derivative inner).eval environment),
+      (((coordinates 1).derivative inner).eval environment),
+      ((((coordinates 0).derivative inner).derivative outer).eval environment),
+      ((((coordinates 1).derivative inner).derivative outer).eval environment)⟩
     (derivative_eval_denominator 0 _ input inputDefined)
     (derivative_eval_denominator 1 _ input inputDefined)
     (derivative_eval_second_denominator 0 0 _ input inputDefined)

@@ -4,6 +4,7 @@ public import Mathlib.Order.Basic
 public import Mathlib.Data.Nat.Basic
 import Purelib.Data.Nat.Subtraction
 import Purelib.Data.Nat.Addition
+import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Data.Nat
 
@@ -115,5 +116,92 @@ public theorem removeFinIndex_injective {m : Nat}
       x.val = x.val - 1 + 1 := xPredecessor.symm
       _ = y.val - 1 + 1 := congrArg (fun value => value + 1) values
       _ = y.val := yPredecessor
+
+/-- Restore an original position after deleting one finite occurrence.
+
+Positions below the removed occurrence retain their values. Later
+positions shift up by one, preserving their order and original bounds.
+-/
+@[expose] public def restoreFinIndex {size : Nat} (removed : Fin (size + 1)) (index : Fin size) :
+    Fin (size + 1) :=
+  if index.val < removed.val then index.castSucc else index.succ
+
+/-- A restored position never reads the deleted original occurrence. -/
+public theorem restoreFinIndex_ne {size : Nat} (removed : Fin (size + 1)) (index : Fin size) :
+    restoreFinIndex removed index ≠ removed := by
+  intro same
+  have values := congrArg Fin.val same
+  unfold restoreFinIndex at values
+  split at values <;> simp only [Fin.val_castSucc, Fin.val_succ] at values <;> omega0
+
+/-- Compressing a restored original position recovers its same retained smaller index. -/
+public theorem removeFinIndex_restoreFinIndex {size : Nat} (removed : Fin (size + 1)) (index : Fin size) :
+    removeFinIndex removed (restoreFinIndex removed index) (restoreFinIndex_ne removed index) = index := by
+  apply Fin.ext
+  by_cases lower : index.val < removed.val
+  · have restored : (restoreFinIndex removed index).val = index.val := by
+      unfold restoreFinIndex
+      rewrite [ite_eq_left lower]
+      rfl
+    unfold removeFinIndex
+    split
+    · exact restored
+    · rename_i notLower
+      exact (notLower (restored ▸ lower)).elim
+  · have restored : (restoreFinIndex removed index).val = index.val + 1 := by
+      unfold restoreFinIndex
+      rewrite [ite_eq_right lower]
+      rfl
+    unfold removeFinIndex
+    split
+    · rename_i below
+      have bound : index.val + 1 < removed.val := restored ▸ below
+      omega0
+    · change (restoreFinIndex removed index).val - 1 = index.val
+      rewrite [restored]
+      omega0
+
+/-- Restoring a compressed position recovers that same distinct original occurrence. -/
+public theorem restoreFinIndex_removeFinIndex {size : Nat} (removed value : Fin (size + 1))
+    (different : value ≠ removed) : restoreFinIndex removed (removeFinIndex removed value different) = value :=
+  removeFinIndex_injective removed (restoreFinIndex_ne removed _) different
+    (removeFinIndex_restoreFinIndex removed _)
+
+/-- Original positions restored from the retained smaller index family remain distinct. -/
+public theorem restoreFinIndex_injective {size : Nat} (removed : Fin (size + 1)) :
+    Function.Injective (restoreFinIndex removed) := by
+  intro first last same
+  have values := congrArg Fin.val same
+  unfold restoreFinIndex at values
+  split at values <;> split at values <;>
+    simp only [Fin.val_castSucc, Fin.val_succ] at values <;> apply Fin.ext <;> omega0
+
+/-- Removing zero restores every retained index as its original successor. -/
+public theorem restoreFinIndex_zero {size : Nat} (index : Fin size) :
+    restoreFinIndex (0 : Fin (size + 1)) index = index.succ := by
+  unfold restoreFinIndex
+  rewrite [ite_eq_right (show ¬index.val < (0 : Fin (size + 1)).val by change ¬index.val < 0; omega0)]
+  rfl
+
+/-- Removing a successor occurrence keeps the original zero position. -/
+public theorem restoreFinIndex_succ_zero {size : Nat} (removed : Fin (size + 1)) :
+    restoreFinIndex removed.succ (0 : Fin (size + 1)) = (0 : Fin (size + 2)) := by
+  unfold restoreFinIndex
+  rewrite [ite_eq_left (show (0 : Fin (size + 1)).val < removed.succ.val by change 0 < removed.val + 1; omega0)]
+  rfl
+
+/-- Restoring two successor positions preserves the same original head and shifted tail coordinates. -/
+public theorem restoreFinIndex_succ_succ {size : Nat} (removed : Fin (size + 1)) (index : Fin size) :
+    restoreFinIndex removed.succ index.succ = (restoreFinIndex removed index).succ := by
+  apply Fin.ext
+  unfold restoreFinIndex
+  by_cases below : index.val < removed.val
+  · have shifted : index.succ.val < removed.succ.val := Nat.succ_lt_succ below
+    rewrite [ite_eq_left shifted, ite_eq_left below]
+    rfl
+  · have shifted : ¬index.succ.val < removed.succ.val :=
+      fun before => below (Nat.lt_of_succ_lt_succ before)
+    rewrite [ite_eq_right shifted, ite_eq_right below]
+    rfl
 
 end Purelib.Data.Fin.Remove

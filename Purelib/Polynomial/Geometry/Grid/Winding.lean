@@ -13,7 +13,8 @@ import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Riemann.Paths.PreparedPathClosure
 public import Purelib.Riemann.Paths.PreparedPathWinding
-public import Purelib.Polynomial.Geometry.Grid.Walks
+import Purelib.Polynomial.Geometry.Grid.Walks
+public import Purelib.Polynomial.Geometry.Grid.Walks.Iteration
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Path
 import Purelib.Tactic.QuotientFreeOmega
@@ -62,6 +63,16 @@ theorem append_winding : {start middle finish : Gaussian.Basic.Canonical} → (f
         ClearPath.rawWinding (tail.append second).path = _
       rw [Walk.append_winding tail second]
       exact (Int.Arithmetic.add_assoc _ _ _).symm
+
+/-- Repeating the same closed grid walk multiplies its original raw winding by the displayed copy count. -/
+theorem repeat_winding {start : Gaussian.Basic.Canonical}
+    (loop : Walks.Walk grid start start) (copies : Nat) :
+    ClearPath.rawWinding (loop.repeat copies).path = (copies : Int) * ClearPath.rawWinding loop.path := by
+  induction copies with
+  | zero => exact (Int.Arithmetic.zero_mul _).symm
+  | succ copies ih =>
+      rewrite [Walks.Walk.repeat_succ, append_winding, ih]
+      exact (Int.Arithmetic.add_comm _ _).trans (Int.Arithmetic.ofNat_succ_mul copies _).symm
 
 /-- Reversing a grid walk onto a suffix negates its raw winding and adds the suffix winding.
 

@@ -130,6 +130,22 @@ private theorem evalAt_linear_lip (polynomial : CoefficientPolynomial) (sp : Bou
   rw [eL, eR] at h; exact h
 
 set_option genInjectivity false in
+/-- Monotonicity and endpoint covering laws for a strictly disjoint two-region `{A, B}` system. -/
+structure MonotoneABLaws (polynomial : CoefficientPolynomial) (a0 a1 b0 b1 : Rational) : Prop where
+  /-- `P` is strictly increasing on `A = [a0, a1]`. -/
+  incA : ∀ {x y : Rational}, a0 ≤ x → x < y → y ≤ a1 → evalAt polynomial x < evalAt polynomial y
+  /-- `P` is strictly decreasing on `B = [b0, b1]`. -/
+  decB : ∀ {x y : Rational}, b0 ≤ x → x < y → y ≤ b1 → evalAt polynomial y < evalAt polynomial x
+  /-- Lower covering endpoint `P(a0) ≤ b0` for `A → B`. -/
+  cov_a0 : evalAt polynomial a0 ≤ b0
+  /-- Upper covering endpoint `b1 ≤ P(a1)` for `A → B`. -/
+  cov_a1 : b1 ≤ evalAt polynomial a1
+  /-- Lower covering endpoint `P(b1) ≤ a0` for `B → A`. -/
+  cov_b1 : evalAt polynomial b1 ≤ a0
+  /-- Upper covering endpoint `b1 ≤ P(b0)` for `B → B`. -/
+  cov_b0 : b1 ≤ evalAt polynomial b0
+
+set_option genInjectivity false in
 /-- Certified strictly disjoint monotone two-region `{A, B}` covering system for a rational
 polynomial `polynomial`: `A = [a0, a1] < B = [b0, b1]`, increasing on `A`, decreasing on `B`,
 with `P(A) ⊇ B` and `P(B) ⊇ A ∪ B`. -/
@@ -148,18 +164,8 @@ structure MonotoneABSystem (polynomial : CoefficientPolynomial) : Type 1 where
   gap_lt : a1 < b0
   /-- `b0 < b1`. -/
   b_lt : b0 < b1
-  /-- `P` is strictly increasing on `A = [a0, a1]`. -/
-  incA : ∀ {x y : Rational}, a0 ≤ x → x < y → y ≤ a1 → evalAt polynomial x < evalAt polynomial y
-  /-- `P` is strictly decreasing on `B = [b0, b1]`. -/
-  decB : ∀ {x y : Rational}, b0 ≤ x → x < y → y ≤ b1 → evalAt polynomial y < evalAt polynomial x
-  /-- Lower covering endpoint `P(a0) ≤ b0` for `A → B`. -/
-  cov_a0 : evalAt polynomial a0 ≤ b0
-  /-- Upper covering endpoint `b1 ≤ P(a1)` for `A → B`. -/
-  cov_a1 : b1 ≤ evalAt polynomial a1
-  /-- Lower covering endpoint `P(b1) ≤ a0` for `B → A`. -/
-  cov_b1 : evalAt polynomial b1 ≤ a0
-  /-- Upper covering endpoint `b1 ≤ P(b0)` for `B → B`. -/
-  cov_b0 : b1 ≤ evalAt polynomial b0
+  /-- Monotonicity and endpoint covering laws for `A` and `B`. -/
+  laws : MonotoneABLaws polynomial a0 a1 b0 b1
 
 constructive_injectivity MonotoneABSystem
 
@@ -200,14 +206,14 @@ theorem incA_le {x y : Rational} (hx : sys.a0 ≤ x) (hxy : x ≤ y) (hy : y ≤
     evalAt polynomial x ≤ evalAt polynomial y := by
   by_cases hEq : x = y
   · rw [hEq]
-  · exact (sys.incA hx (lt_of_le_of_ne hxy hEq) hy).le
+  · exact (sys.laws.incA hx (lt_of_le_of_ne hxy hEq) hy).le
 
 /-- Weak antitone property of `evalAt` on `B`. -/
 theorem decB_le {x y : Rational} (hx : sys.b0 ≤ x) (hxy : x ≤ y) (hy : y ≤ sys.b1) :
     evalAt polynomial y ≤ evalAt polynomial x := by
   by_cases hEq : x = y
   · rw [hEq]
-  · exact (sys.decB hx (lt_of_le_of_ne hxy hEq) hy).le
+  · exact (sys.laws.decB hx (lt_of_le_of_ne hxy hEq) hy).le
 
 /-- Signed kneading classifier for an itinerary `w` with current orientation `flip`. -/
 def classifyAux : List Bool → Bool → Rational → Int
@@ -361,11 +367,11 @@ theorem classifyAux_endpoints : (w : List Bool) → abAdmissible w = true →
         | false =>
           cases nxt with
           | false => nomatch hAdm
-          | true => exact ih1 (evalAt polynomial sys.a0) sys.cov_a0
+          | true => exact ih1 (evalAt polynomial sys.a0) sys.laws.cov_a0
         | true =>
           cases nxt with
-          | false => exact ih2 (evalAt polynomial sys.b0) ((sys.gap_lt.le.trans sys.b_lt.le).trans sys.cov_b0)
-          | true => exact ih2 (evalAt polynomial sys.b0) sys.cov_b0
+          | false => exact ih2 (evalAt polynomial sys.b0) ((sys.gap_lt.le.trans sys.b_lt.le).trans sys.laws.cov_b0)
+          | true => exact ih2 (evalAt polynomial sys.b0) sys.laws.cov_b0
     · unfold classifyAux
       by_cases hLo : x < sys.regLo sym
       · exact False.elim (not_lt_of_ge ((sys.reg_lt sym).le.trans hx) hLo)
@@ -379,11 +385,11 @@ theorem classifyAux_endpoints : (w : List Bool) → abAdmissible w = true →
           | false =>
             cases nxt with
             | false => nomatch hAdm
-            | true => exact ih2 (evalAt polynomial sys.a1) sys.cov_a1
+            | true => exact ih2 (evalAt polynomial sys.a1) sys.laws.cov_a1
           | true =>
             cases nxt with
-            | false => exact ih1 (evalAt polynomial sys.b1) sys.cov_b1
-            | true => exact ih1 (evalAt polynomial sys.b1) (sys.cov_b1.trans (sys.a_lt.le.trans sys.gap_lt.le))
+            | false => exact ih1 (evalAt polynomial sys.b1) sys.laws.cov_b1
+            | true => exact ih1 (evalAt polynomial sys.b1) (sys.laws.cov_b1.trans (sys.a_lt.le.trans sys.gap_lt.le))
     · unfold classifyAux
       by_cases hLo : x < sys.regLo sym
       · exact False.elim (not_lt_of_ge ((sys.reg_lt sym).le.trans hx) hLo)
@@ -397,11 +403,11 @@ theorem classifyAux_endpoints : (w : List Bool) → abAdmissible w = true →
           | false =>
             cases nxt with
             | false => nomatch hAdm
-            | true => exact ih3 (evalAt polynomial sys.a1) sys.cov_a1
+            | true => exact ih3 (evalAt polynomial sys.a1) sys.laws.cov_a1
           | true =>
             cases nxt with
-            | false => exact ih4 (evalAt polynomial sys.b1) sys.cov_b1
-            | true => exact ih4 (evalAt polynomial sys.b1) (sys.cov_b1.trans (sys.a_lt.le.trans sys.gap_lt.le))
+            | false => exact ih4 (evalAt polynomial sys.b1) sys.laws.cov_b1
+            | true => exact ih4 (evalAt polynomial sys.b1) (sys.laws.cov_b1.trans (sys.a_lt.le.trans sys.gap_lt.le))
     · unfold classifyAux
       by_cases hLo : x < sys.regLo sym
       · rw [ite_eq_left hLo]; decide
@@ -414,11 +420,11 @@ theorem classifyAux_endpoints : (w : List Bool) → abAdmissible w = true →
         | false =>
           cases nxt with
           | false => nomatch hAdm
-          | true => exact ih4 (evalAt polynomial sys.a0) sys.cov_a0
+          | true => exact ih4 (evalAt polynomial sys.a0) sys.laws.cov_a0
         | true =>
           cases nxt with
-          | false => exact ih3 (evalAt polynomial sys.b0) ((sys.gap_lt.le.trans sys.b_lt.le).trans sys.cov_b0)
-          | true => exact ih3 (evalAt polynomial sys.b0) sys.cov_b0
+          | false => exact ih3 (evalAt polynomial sys.b0) ((sys.gap_lt.le.trans sys.b_lt.le).trans sys.laws.cov_b0)
+          | true => exact ih3 (evalAt polynomial sys.b0) sys.laws.cov_b0
 
 /-- Monotonicity of `classifyAux` in `x`: increasing when `flip = false`, decreasing when `flip = true`. -/
 theorem classifyAux_monotone : (w : List Bool) → (flip : Bool) → {x y : Rational} → x ≤ y →

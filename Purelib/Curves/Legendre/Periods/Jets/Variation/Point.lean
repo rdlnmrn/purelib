@@ -148,11 +148,25 @@ variable {source} {increment : Canonical} (step : Step source increment)
 theorem unit (step : Step source increment) : Norm.Basic.normSq increment ≤ 1 :=
   step.admitted.trans (incrementBound_le_one source)
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
 /-- Both exact original observations and their internally derived candidate/sum clearance at one actual accuracy. -/
-@[expose] def Readings (accuracy : AccuracyRequest) :=
-  (first : CertifiedSquareRoot.Sampling.ResidualObservation source.certificate accuracy) ×
-  (last : CertifiedSquareRoot.Sampling.ResidualObservation step.root accuracy) ×
-    CertifiedSquareRoot.Sampling.Clearance first last
+structure Readings (accuracy : AccuracyRequest) where
+  /-- The original source full-root residual observation at the requested accuracy. -/
+  first : CertifiedSquareRoot.Sampling.ResidualObservation source.certificate accuracy
+  /-- The transported target full-root residual observation at the requested accuracy. -/
+  last : CertifiedSquareRoot.Sampling.ResidualObservation step.root accuracy
+  /-- The internally derived candidate and sum clearance shared by both observations. -/
+  clearance : CertifiedSquareRoot.Sampling.Clearance first last
+
+end
 
 /-- Derive all three positive margins for two already retained actual source and target observations.
 
@@ -177,20 +191,21 @@ def clearance {firstAccuracy lastAccuracy : AccuracyRequest}
       (CertifiedSquareRoot.Sampling.candidate_in_initial_box step.owner step.root_eq possible))
   exact
     { sourceFloor := patch.rootLower
-      sourcePositive := patch.rootLower_positive
-      sourceLower := fun possible => by
-        rewrite [Norm.Basic.normSq_eq_canonical]
-        exact patch.root_lower (firstInside possible)
       targetFloor := patch.rootLower
-      targetPositive := patch.rootLower_positive
-      targetLower := fun possible => by
-        rewrite [Norm.Basic.normSq_eq_canonical]
-        exact patch.root_lower (lastInside possible)
       sumFloor := 4 * patch.rootLower
       sumPositive := Order.Arithmetic.mul_pos_direct (by decide +kernel) patch.rootLower_positive
       sumLower := fun firstPossible lastPossible => by
         rewrite [Norm.Basic.normSq_eq_canonical]
-        exact patch.root_sum_lower (firstInside firstPossible) (lastInside lastPossible) }
+        exact patch.root_sum_lower (firstInside firstPossible) (lastInside lastPossible)
+      laws :=
+        { sourcePositive := patch.rootLower_positive
+          sourceLower := fun possible => by
+            rewrite [Norm.Basic.normSq_eq_canonical]
+            exact patch.root_lower (firstInside possible)
+          targetPositive := patch.rootLower_positive
+          targetLower := fun possible => by
+            rewrite [Norm.Basic.normSq_eq_canonical]
+            exact patch.root_lower (lastInside possible) } }
 
 /-- The actual point-step clearance retains its original seed-box sourceFloor, independently of request accuracy. -/
 theorem clearance_sourceFloor {firstAccuracy lastAccuracy : AccuracyRequest}
@@ -237,9 +252,9 @@ def jet (nonzero : increment ≠ 0) : Sampling.SampledJet parameter increment po
     (step.root.castParameter (radicand_eq (parameter + increment) point)) step.unit :=
   let accuracy := Sampling.incrementRequest increment nonzero
   let readings := step.request accuracy
-  let first := readings.1.castParameter (radicand_eq parameter point)
-  let last := readings.2.1.castParameter (radicand_eq (parameter + increment) point)
-  let clearance := readings.2.2.castParameters (radicand_eq parameter point)
+  let first := readings.first.castParameter (radicand_eq parameter point)
+  let last := readings.last.castParameter (radicand_eq (parameter + increment) point)
+  let clearance := readings.clearance.castParameters (radicand_eq parameter point)
     (radicand_eq (parameter + increment) point)
   Sampling.ofObservations parameter increment point _ _ accuracy rfl first last clearance step.unit
 

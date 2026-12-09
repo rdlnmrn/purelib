@@ -3,7 +3,7 @@ module
 public import Purelib.Topology.Chain.PathBoundary
 public import Purelib.Topology.Mesh.IndexedQuadrilaterals
 
-public import Purelib.Topology.Surface.Triangulation.Incidence.Sum
+import Purelib.Topology.Surface.Triangulation.Incidence.Sum
 public import Purelib.Topology.Surface.Triangulation.Corners
 import Purelib.Data.Fin.Bijection.Enumeration
 public import Purelib.Data.List.OfFn.Basic
@@ -298,7 +298,7 @@ private theorem slotEdges_eq (owner : Stokes.Triangulation vertexCount faceCount
 theorem edge_permutation (owner : Stokes.Triangulation vertexCount faceCount) :
     List.Perm (cornerEdges owner) (slotEdges owner) := by
   rewrite [cornerEdges_eq, slotEdges_eq]
-  exact owner.incidence.permutation
+  exact owner.incidence.toPerm
 
 /-- Construct and certify the original bounded occurrence tables of an actual triangulation.
 

@@ -2,6 +2,7 @@ module
 
 import Purelib.Geometry.Triangles.BoxRefinement.InteriorDisjoint.Insertion
 import Purelib.Tactic.QuotientFreeOmega
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Interior points of a star within an actual refinement -/
 
@@ -12,7 +13,7 @@ open Purelib.Geometry.Triangles (InteriorPoint)
 open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.Crossing.Chain (point)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-- The original coordinate triangle. -/
 private def triangle : CoordinateTriangle := ⟨⟨0, 0⟩, ⟨1, 0⟩, ⟨0, 1⟩⟩

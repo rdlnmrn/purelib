@@ -138,6 +138,7 @@ open Purelib.LinearAlgebra.Coordinates2 (Matrix)
 open Purelib.RationalFunctions.Multivariate (RationalFunction)
 open Purelib.Data.Gaussian.Basic (Canonical)
 
+set_option genInjectivity false in
 /-- The retained coordinate view, guarded matrix-action quotient and formal differential of one original preparation.
 
 The source preparation and actual rational coefficient matrix remain
@@ -145,11 +146,14 @@ indices. The coordinate equality adopts that preparation's original
 cleared polynomial tables; the horizontal restriction and differential
 are independent retained caches. No image preparation or scan is included.
 -/
-@[expose] def MatrixImage {curve : RationalCurve} {start stop : Rational}
-    (prepared : Prepared curve start stop) (matrix : Matrix (RationalFunction 2)) : Type :=
-  (coordinates : { value : RationalMap // value = prepared.rationalMap 0 }) ×
-    (horizontal : RationalMap.Horizontal (RationalMap.matrixAction matrix coordinates.val) 0) ×
-      horizontal.curve.Differential
+structure MatrixImage {curve : RationalCurve} {start stop : Rational}
+    (prepared : Prepared curve start stop) (matrix : Matrix (RationalFunction 2)) : Type where
+  /-- The retained source-coordinate cache and its original preparation factory equation. -/
+  coordinates : { value : RationalMap // value = prepared.rationalMap 0 }
+  /-- The retained guarded horizontal matrix-action quotient. -/
+  horizontal : RationalMap.Horizontal (RationalMap.matrixAction matrix coordinates.val) 0
+  /-- The independent formal differential belonging to the retained image quotient curve. -/
+  differential : horizontal.curve.Differential
 
 namespace MatrixImage
 
@@ -190,25 +194,26 @@ theorem prepare_original (prepared : Prepared curve start stop) (matrix : Matrix
 theorem defined (image : MatrixImage prepared matrix) (time : Rational)
     (sourceDefined : curve.denominatorAt time ≠ 0)
     (matrixDefined : Matrix.RationalFunctions.Defined matrix (Point.environment (⟨time, 0⟩ : Point Rational))) :
-    image.2.1.curve.denominatorAt time ≠ 0 := by
-  apply image.2.1.defined time
-  apply RationalMap.matrixAction_defined matrix image.1.val _ matrixDefined
-  exact image.1.property.symm ▸ prepared.rationalMap_defined 0 (⟨time, 0⟩ : Point Rational) sourceDefined
+    image.horizontal.curve.denominatorAt time ≠ 0 := by
+  apply image.horizontal.defined time
+  apply RationalMap.matrixAction_defined matrix image.coordinates.val _ matrixDefined
+  exact image.coordinates.property.symm ▸ prepared.rationalMap_defined 0 (⟨time, 0⟩ : Point Rational) sourceDefined
 
 /-- The actual retained image point is the same coefficient action on the original prepared source point. -/
 theorem point (image : MatrixImage prepared matrix) (time : Rational)
     (sourceDefined : curve.denominatorAt time ≠ 0)
     (matrixDefined : Matrix.RationalFunctions.Defined matrix (Point.environment (⟨time, 0⟩ : Point Rational))) :
-    (⟨(image.2.1.curve.point time).re, (image.2.1.curve.point time).im⟩ : Point Rational) =
+    (⟨(image.horizontal.curve.point time).re, (image.horizontal.curve.point time).im⟩ : Point Rational) =
       Point.Vector.transform (Matrix.RationalFunctions.eval (Point.environment (⟨time, 0⟩ : Point Rational)) matrix)
         (prepared.chartPoint time) := by
-  have domain : image.1.val.Defined (⟨time, 0⟩ : Point Rational) :=
-    image.1.property.symm ▸ prepared.rationalMap_defined 0 (⟨time, 0⟩ : Point Rational) sourceDefined
-  have value := image.2.1.point time
-    (RationalMap.matrixAction_defined matrix image.1.val _ matrixDefined domain)
-  have actual := RationalMap.matrixAction_eval matrix image.1.val _ matrixDefined domain
-  have original : image.1.val.eval (⟨time, 0⟩ : Point Rational) = prepared.chartPoint time :=
-    (congrArg (fun coordinates : RationalMap => coordinates.eval (⟨time, 0⟩ : Point Rational)) image.1.property).trans
+  have domain : image.coordinates.val.Defined (⟨time, 0⟩ : Point Rational) :=
+    image.coordinates.property.symm ▸ prepared.rationalMap_defined 0 (⟨time, 0⟩ : Point Rational) sourceDefined
+  have value := image.horizontal.point time
+    (RationalMap.matrixAction_defined matrix image.coordinates.val _ matrixDefined domain)
+  have actual := RationalMap.matrixAction_eval matrix image.coordinates.val _ matrixDefined domain
+  have original : image.coordinates.val.eval (⟨time, 0⟩ : Point Rational) = prepared.chartPoint time :=
+    (congrArg (fun coordinates : RationalMap => coordinates.eval (⟨time, 0⟩ : Point Rational))
+      image.coordinates.property).trans
       (prepared.rationalMap_eval 0 (⟨time, 0⟩ : Point Rational) sourceDefined)
   exact (Point.ext (congrArg Canonical.re value) (congrArg Canonical.im value)).trans
     (actual.trans (congrArg (Point.Vector.transform (Matrix.RationalFunctions.eval _ matrix)) original))
@@ -218,9 +223,9 @@ end MatrixImage
 /-- Retain one missing matrix-image cache and prepare its actual saved differential on the same original interval. -/
 def prepareMatrixImage {curve : RationalCurve} {start stop : Rational}
     (prepared : Prepared curve start stop) (matrix : Matrix (RationalFunction 2)) :
-    (image : MatrixImage prepared matrix) × Prepared image.2.1.curve start stop :=
+    (image : MatrixImage prepared matrix) × Prepared image.horizontal.curve start stop :=
   let image := MatrixImage.prepare prepared matrix
-  let target := Prepared.ofDifferential image.2.2 start stop
+  let target := Prepared.ofDifferential image.differential start stop
   ⟨image, target⟩
 
 /-- The prepared-image factory retains its complete image and exact original differential preparation. -/
@@ -228,13 +233,13 @@ theorem prepareMatrixImage_original {curve : RationalCurve} {start stop : Ration
     (prepared : Prepared curve start stop) (matrix : Matrix (RationalFunction 2)) :
     prepared.prepareMatrixImage matrix =
       let image := MatrixImage.prepare prepared matrix
-      let target := Prepared.ofDifferential image.2.2 start stop
-      (⟨image, target⟩ : (image : MatrixImage prepared matrix) × Prepared image.2.1.curve start stop) := by rfl
+      let target := Prepared.ofDifferential image.differential start stop
+      (⟨image, target⟩ : (image : MatrixImage prepared matrix) × Prepared image.horizontal.curve start stop) := by rfl
 
 /-- The prepared target adopts precisely the differential retained by its same matrix-image cache. -/
 theorem prepareMatrixImage_differential {curve : RationalCurve} {start stop : Rational}
     (prepared : Prepared curve start stop) (matrix : Matrix (RationalFunction 2)) :
-    (prepared.prepareMatrixImage matrix).2.differential = (prepared.prepareMatrixImage matrix).1.2.2 := by rfl
+    (prepared.prepareMatrixImage matrix).2.differential = (prepared.prepareMatrixImage matrix).1.differential := by rfl
 
 end Purelib.RationalFunctions.Curve.RationalCurve.Turning.Prepared
 
@@ -261,7 +266,7 @@ the coordinate map, guarded action and derivative tables are not rebuilt.
 def prepareMatrixImageOfCaches (coordinates : { value : RationalMap // value = prepared.rationalMap 0 })
     (horizontal : RationalMap.Horizontal (RationalMap.matrixAction matrix coordinates.val) 0)
     (differential : horizontal.curve.Differential) :
-    (image : MatrixImage prepared matrix) × Prepared image.2.1.curve start stop :=
+    (image : MatrixImage prepared matrix) × Prepared image.horizontal.curve start stop :=
   let image := MatrixImage.ofCaches coordinates horizontal differential
   let target := Prepared.ofDifferential differential start stop
   ⟨image, target⟩
@@ -273,7 +278,7 @@ theorem prepareMatrixImageOfCaches_original
     (differential : horizontal.curve.Differential) :
     prepareMatrixImageOfCaches coordinates horizontal differential =
       (⟨⟨coordinates, horizontal, differential⟩, Prepared.ofDifferential differential start stop⟩ :
-        (image : MatrixImage prepared matrix) × Prepared image.2.1.curve start stop) := by rfl
+        (image : MatrixImage prepared matrix) × Prepared image.horizontal.curve start stop) := by rfl
 
 /-- The prepared image retains exactly the Differential adopted by its original image container. -/
 theorem prepareMatrixImageOfCaches_differential
@@ -281,14 +286,15 @@ theorem prepareMatrixImageOfCaches_differential
     (horizontal : RationalMap.Horizontal (RationalMap.matrixAction matrix coordinates.val) 0)
     (differential : horizontal.curve.Differential) :
     (prepareMatrixImageOfCaches coordinates horizontal differential).2.differential =
-      (prepareMatrixImageOfCaches coordinates horizontal differential).1.2.2 := by rfl
+      (prepareMatrixImageOfCaches coordinates horizontal differential).1.differential := by rfl
 
 /-- The original guarded action reads the same supplied coordinate cache through the prepared image. -/
 theorem prepareMatrixImageOfCaches_action
     (coordinates : { value : RationalMap // value = prepared.rationalMap 0 })
     (horizontal : RationalMap.Horizontal (RationalMap.matrixAction matrix coordinates.val) 0)
     (differential : horizontal.curve.Differential) :
-    RationalMap.matrixAction matrix (prepareMatrixImageOfCaches coordinates horizontal differential).1.1.val =
+    RationalMap.matrixAction matrix
+        (prepareMatrixImageOfCaches coordinates horizontal differential).1.coordinates.val =
       RationalMap.matrixAction matrix coordinates.val := by rfl
 
 end Purelib.RationalFunctions.Curve.RationalCurve.Turning.Prepared
@@ -490,11 +496,12 @@ linearity transports the original source-ray relation. No equality of
 coefficient records or image points is supplied, and the base may be zero.
 -/
 theorem point_scale_of_base_ray :
-    firstImage.2.1.curve.denominatorAt firstTime ≠ 0 ∧
-      lastImage.2.1.curve.denominatorAt lastTime ≠ 0 ∧
-      (⟨(lastImage.2.1.curve.point lastTime).re, (lastImage.2.1.curve.point lastTime).im⟩ : Point Rational) =
-        ⟨rayFactor * (firstImage.2.1.curve.point firstTime).re,
-          rayFactor * (firstImage.2.1.curve.point firstTime).im⟩ := by
+    firstImage.horizontal.curve.denominatorAt firstTime ≠ 0 ∧
+      lastImage.horizontal.curve.denominatorAt lastTime ≠ 0 ∧
+      (⟨(lastImage.horizontal.curve.point lastTime).re,
+        (lastImage.horizontal.curve.point lastTime).im⟩ : Point Rational) =
+        ⟨rayFactor * (firstImage.horizontal.curve.point firstTime).re,
+          rayFactor * (firstImage.horizontal.curve.point firstTime).im⟩ := by
   have matrixSame : Matrix.RationalFunctions.eval
       (Point.environment (⟨lastTime, 0⟩ : Point Rational)) lastMatrix =
         Matrix.RationalFunctions.eval (Point.environment (⟨firstTime, 0⟩ : Point Rational)) firstMatrix :=
@@ -504,20 +511,20 @@ theorem point_scale_of_base_ray :
     lastImage.defined lastTime lastDefined lastMatrixDefined, ?_⟩
   have firstPoint := firstImage.point firstTime firstDefined firstMatrixDefined
   have lastPoint := lastImage.point lastTime lastDefined lastMatrixDefined
-  have real : (firstImage.2.1.curve.point firstTime).re =
+  have real : (firstImage.horizontal.curve.point firstTime).re =
       (transform (Matrix.RationalFunctions.eval (Point.environment (⟨firstTime, 0⟩ : Point Rational))
         firstMatrix) (first.chartPoint firstTime)).x := congrArg Point.x firstPoint
-  have imaginary : (firstImage.2.1.curve.point firstTime).im =
+  have imaginary : (firstImage.horizontal.curve.point firstTime).im =
       (transform (Matrix.RationalFunctions.eval (Point.environment (⟨firstTime, 0⟩ : Point Rational))
         firstMatrix) (first.chartPoint firstTime)).y := congrArg Point.y firstPoint
   apply lastPoint.trans
   rewrite [matrixSame, rayMeeting]
   apply Point.ext
-  · change _ = rayFactor * (firstImage.2.1.curve.point firstTime).re
+  · change _ = rayFactor * (firstImage.horizontal.curve.point firstTime).re
     rewrite [real]
     dsimp only [transform]
     ring1
-  · change _ = rayFactor * (firstImage.2.1.curve.point firstTime).im
+  · change _ = rayFactor * (firstImage.horizontal.curve.point firstTime).im
     rewrite [imaginary]
     dsimp only [transform]
     ring1
@@ -531,8 +538,8 @@ is constructed, and no winding or turn is identified.
 -/
 theorem sample_direction_eq_of_base_ray {parameter firstTargetStart firstTargetStop lastTargetStart
     lastTargetStop : Rational}
-    (firstTarget : Prepared firstImage.2.1.curve firstTargetStart firstTargetStop)
-    (lastTarget : Prepared lastImage.2.1.curve lastTargetStart lastTargetStop)
+    (firstTarget : Prepared firstImage.horizontal.curve firstTargetStart firstTargetStop)
+    (lastTarget : Prepared lastImage.horizontal.curve lastTargetStart lastTargetStop)
     (firstSample : Sample firstTarget.edge parameter firstTime)
     (lastSample : Sample lastTarget.edge parameter lastTime) (positive : 0 < rayFactor) :
     lastSample.direction = firstSample.direction := by

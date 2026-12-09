@@ -1,5 +1,4 @@
 module
-meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Fin
 import Purelib.Data.Nat.Order
 import Purelib.Approximation.Gaussian.Name.Coherent.Division.Sample
@@ -10,6 +9,7 @@ import Purelib.Algebra.Field.ExplicitField
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Gaussian.Geometric
+public import Purelib.Approximation.Gaussian.Geometric.Quotient
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Sampling
@@ -19,7 +19,6 @@ import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Approximation.Matrix
-import Purelib.Approximation.Rational.Budget.Quotient
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Hyperelliptic.Basic
@@ -29,7 +28,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
-import Purelib.Data.Gaussian.Norm.Quotient
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
@@ -41,6 +39,7 @@ import Purelib.LinearAlgebra.Matrix.Multiplication
 import Purelib.LinearAlgebra.Matrix.Inverse.PivotedScaledInverse
 import Purelib.Approximation.Matrix.PivotedScaledInverse
 import Purelib.Riemann.Periods.PeriodMatrix
+public import Purelib.Riemann.Periods.PeriodMatrix.ScalarReciprocal
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -127,379 +126,10 @@ abbrev CoherentNamed := Coherent.CoherentNamed
 abbrev GeometricApproximation :=
   Geometric.GeometricApproximation
 
+open Purelib.Approximation.Gaussian.Geometric.Quotient
+  (SampleLower quotientApproximation quotientApproximation_sample
+    quotientApproximation_respects geometricOfExact_sample preparedOne_equivalent_rawOne)
 open Purelib.Data.Gaussian.Basic.Canonical
-
-set_option genInjectivity false in
-/-- A positive rational lower bound for every displayed sample of one geometric approximation.
-
-It is weaker than whole-ball apartness and is exactly what equal-index finite division requires. -/
-structure SampleLower (source :
-  GeometricApproximation) where
-  /-- The retained uniform squared-norm lower bound for the original denominator samples. -/ lowerSq :
-    Coordinate
-  /-- The retained denominator lower bound is strictly positive. -/ positive : 0 < lowerSq
-  /-- Every original denominator sample satisfies the retained uniform squared-norm lower bound. -/ sample_lower :
-    forall index, lowerSq <= Basic.normSq (source.sample index)
-
-constructive_injectivity SampleLower
-
-namespace SampleLower
-
-/-- The positive uniform squared-norm lower bound makes every original denominator sample nonzero. -/
-theorem sample_nonzero {source :
-  GeometricApproximation}
-    (lower : SampleLower source) (index : Nat) :
-      source.sample index ≠ 0 := by
-  intro zero
-  have positive := lower.positive.trans_le (lower.sample_lower index)
-  rw [zero, Basic.normSq_zero] at positive
-  exact (lt_irrefl _ positive).elim
-
-end SampleLower
-
-/-- Geometric error scale for an equal-index quotient of arbitrary geometric sources. -/
-@[expose] def quotientErrorScale (numerator denominator :
-  GeometricApproximation)
-    (lower : SampleLower denominator) : Coordinate
-      :=
-  (2 * (numerator.errorScale * denominator.centerBound +
-    numerator.centerBound * denominator.errorScale)) /
-      (lower.lowerSq * lower.lowerSq)
-
-/-- The retained quotient error scale is nonnegative. -/
-theorem quotientErrorScale_nonnegative
-    (numerator denominator :
-      GeometricApproximation)
-    (lower : SampleLower denominator) :
-    0 <= quotientErrorScale numerator
-      denominator lower := by
-  unfold quotientErrorScale
-  exact Field.div_nonneg_direct
-    (Arithmetic.mul_nonneg_direct (by decide)
-      (add_nonneg
-        (Arithmetic.mul_nonneg_direct
-          numerator.errorScale_nonneg denominator.centerBound_nonneg)
-        (Arithmetic.mul_nonneg_direct
-          numerator.centerBound_nonneg denominator.errorScale_nonneg)))
-    (Arithmetic.mul_nonneg_direct lower.positive.le
-      lower.positive.le)
-
-/-- Equal-index finite quotients of geometric Gaussian-rational samples. -/
-@[expose] def quotientApproximation (numerator denominator :
-  GeometricApproximation)
-    (lower : SampleLower denominator) :
-      GeometricApproximation where
-  sample index := numerator.sample index / denominator.sample index
-  errorScale := quotientErrorScale numerator
-    denominator lower
-  errorScale_nonneg :=
-    quotientErrorScale_nonnegative numerator
-    denominator lower
-  later_close := by
-    intro earlier later order
-    have numeratorMovement := numerator.later_close order
-    have denominatorMovementForward := denominator.later_close order
-    have denominatorMovement :
-        Basic.normSq (denominator.sample earlier - denominator.sample later) <=
-          quarterRadius denominator.errorScale earlier := by
-      have identity : denominator.sample earlier - denominator.sample later =
-          -(denominator.sample later - denominator.sample earlier) := by
-        apply Data.Gaussian.Basic.ext <;>
-          simp only [Data.Gaussian.Basic.sub_re, Data.Gaussian.Basic.sub_im,
-            Data.Gaussian.Basic.neg_re, Data.Gaussian.Basic.neg_im] <;> ring1
-      rw [identity, Basic.normSq_neg]
-      exact denominatorMovementForward
-    have quotientBound :=
-      Quotient.IntegrationQuotientVariation.normSq_div_sub_div_le
-        lower.positive
-        (leftNumerator := numerator.sample later)
-        (rightNumerator := numerator.sample earlier)
-        (leftDenominator := denominator.sample later)
-        (rightDenominator := denominator.sample earlier)
-        (numeratorSlope := (1 : Coordinate))
-        (numeratorBound := numerator.centerBound)
-        (denominatorBound := denominator.centerBound)
-        (pointMovement :=
-          quarterRadius numerator.errorScale earlier)
-        (rootMovement :=
-          quarterRadius denominator.errorScale earlier)
-        (by
-            simpa only [Fraction.Field.one_mul]
-              using numeratorMovement)
-        (numerator.sample_bounded earlier)
-        (denominator.sample_bounded earlier)
-        denominatorMovement
-        (lower.sample_lower later) (lower.sample_lower earlier)
-    calc
-      Basic.normSq (numerator.sample later / denominator.sample later -
-          numerator.sample earlier / denominator.sample earlier) <=
-        Quotient.quotientBound
-          1 numerator.centerBound denominator.centerBound lower.lowerSq
-          (quarterRadius numerator.errorScale earlier)
-          (quarterRadius denominator.errorScale earlier) :=
-        quotientBound
-      _ = quarterRadius
-          (quotientErrorScale numerator denominator
-            lower) earlier := by
-        rw [quarterRadius_eq_mul_pow,
-          quarterRadius_eq_mul_pow,
-          quarterRadius_eq_mul_pow]
-        unfold Quotient.quotientBound
-          quotientErrorScale
-        let geometric : Coordinate := (1 / 4 :
-          Coordinate) ^ earlier
-        change
-          (2 * (1 * (numerator.errorScale * geometric) *
-              denominator.centerBound +
-            numerator.centerBound * (denominator.errorScale * geometric))) /
-              (lower.lowerSq * lower.lowerSq) =
-            ((2 * (numerator.errorScale * denominator.centerBound +
-                numerator.centerBound * denominator.errorScale)) /
-              (lower.lowerSq * lower.lowerSq)) * geometric
-        rw [ExplicitField.div_eq_mul_inv,
-          ExplicitField.div_eq_mul_inv]
-        ring1
-  centerBound := numerator.centerBound / lower.lowerSq
-  centerBound_nonneg := Field.div_nonneg_direct
-    numerator.centerBound_nonneg lower.positive.le
-  sample_bounded := by
-    intro index
-    rw [Data.Gaussian.Field.normSq_div _ _ (lower.sample_nonzero index)]
-    calc
-      Basic.normSq (numerator.sample index) / Basic.normSq
-        (denominator.sample index) <=
-          Basic.normSq (numerator.sample index) / lower.lowerSq :=
-        Field.div_le_div_of_nonneg_left_direct
-          (Basic.normSq_nonneg _) lower.positive (lower.sample_lower index)
-      _ <= numerator.centerBound / lower.lowerSq := by
-        rw [Fraction.Field.div_eq_mul_inv_direct,
-          Fraction.Field.div_eq_mul_inv_direct]
-        exact Arithmetic.mul_le_mul_of_nonneg_right_direct
-          (numerator.sample_bounded index)
-          (Field.inv_pos_direct lower.positive).le
-
-/-- Each quotient sample uses the original numerator and denominator at the same index. -/
-@[simp] theorem quotientApproximation_sample
-    (numerator denominator :
-      GeometricApproximation)
-    (lower : SampleLower denominator) (index : Nat)
-      :
-    (quotientApproximation numerator denominator
-      lower).sample index =
-      numerator.sample index / denominator.sample index :=
-  rfl
-
-/-- One positive lower bound shared by two equal-index denominator streams. -/
-@[expose] def commonLower {first second :
-  GeometricApproximation}
-    (firstLower : SampleLower first) (secondLower :
-      SampleLower second) :
-    Coordinate :=
-  min firstLower.lowerSq secondLower.lowerSq
-
-/-- The minimum of the two retained positive denominator bounds is positive. -/
-theorem commonLower_positive {first second :
-  GeometricApproximation}
-    (firstLower : SampleLower first) (secondLower :
-      SampleLower second) :
-    0 < commonLower firstLower secondLower :=
-  Basic.lt_min firstLower.positive secondLower.positive
-
-/-- Sensitivity coefficient for replacing both operands of a finite equal-index quotient. -/
-@[expose] def quotientComparisonCoefficient
-    (secondNumerator secondDenominator :
-      GeometricApproximation)
-    {firstDenominator : GeometricApproximation}
-    (firstLower : SampleLower firstDenominator)
-    (secondLower : SampleLower secondDenominator) :
-      Coordinate :=
-  Quotient.comparisonCoefficient
-    secondNumerator.centerBound secondDenominator.centerBound
-    (commonLower firstLower secondLower)
-
-/-- The quotient comparison coefficient is nonnegative. -/
-theorem quotientComparisonCoefficient_nonnegative
-    (secondNumerator secondDenominator :
-      GeometricApproximation)
-    {firstDenominator : GeometricApproximation}
-    (firstLower : SampleLower firstDenominator)
-    (secondLower : SampleLower secondDenominator) :
-    0 <= quotientComparisonCoefficient
-      secondNumerator secondDenominator
-      firstLower secondLower :=
-  Quotient.comparisonCoefficient_nonnegative
-    secondNumerator.centerBound_nonneg secondDenominator.centerBound_nonneg
-    (commonLower_positive firstLower secondLower).le
-
-/-- Divide the positive target by one plus the quotient comparison coefficient. -/
-@[expose] def quotientComparisonTarget
-    (secondNumerator secondDenominator :
-      GeometricApproximation)
-    {firstDenominator : GeometricApproximation}
-    (firstLower : SampleLower firstDenominator)
-    (secondLower : SampleLower secondDenominator)
-    (target : Coordinate) : Coordinate :=
-  Quotient.comparisonTarget
-    secondNumerator.centerBound secondDenominator.centerBound
-    (commonLower firstLower secondLower) target
-
-/-- The adjusted quotient comparison target is positive. -/
-theorem quotientComparisonTarget_positive
-    (secondNumerator secondDenominator :
-      GeometricApproximation)
-    {firstDenominator : GeometricApproximation}
-    (firstLower : SampleLower firstDenominator)
-    (secondLower : SampleLower secondDenominator)
-    {target : Coordinate} (positive : 0 < target) :
-    0 < quotientComparisonTarget secondNumerator
-      secondDenominator
-      firstLower secondLower target :=
-  Quotient.comparisonTarget_positive
-    secondNumerator.centerBound_nonneg secondDenominator.centerBound_nonneg
-    (commonLower_positive firstLower secondLower).le positive
-
-/-- The adjusted target times the comparison coefficient is strictly below the original target. -/
-theorem quotientComparisonTarget_budget_lt
-    (secondNumerator secondDenominator :
-      GeometricApproximation)
-    {firstDenominator : GeometricApproximation}
-    (firstLower : SampleLower firstDenominator)
-    (secondLower : SampleLower secondDenominator)
-    {target : Coordinate} (positive : 0 < target) :
-    quotientComparisonTarget secondNumerator
-      secondDenominator
-        firstLower secondLower target *
-      quotientComparisonCoefficient secondNumerator
-        secondDenominator
-        firstLower secondLower < target :=
-  Quotient.comparisonTarget_budget_lt
-    secondNumerator.centerBound_nonneg secondDenominator.centerBound_nonneg
-    (commonLower_positive firstLower secondLower).le positive
-
-/-- Equal-index geometric quotients respect operational equality of both sources, using only a displayed positive sample
-lower bound on each denominator. -/
-@[expose] def quotientApproximation_respects
-    (firstNumerator secondNumerator firstDenominator secondDenominator :
-      GeometricApproximation)
-    (firstLower : SampleLower firstDenominator)
-    (secondLower : SampleLower secondDenominator)
-    (numeratorEquivalent : Equivalent
-      firstNumerator.toApproximation
-      secondNumerator.toApproximation)
-    (denominatorEquivalent : Equivalent
-      firstDenominator.toApproximation
-      secondDenominator.toApproximation) :
-    Equivalent
-      (quotientApproximation firstNumerator
-        firstDenominator firstLower).toApproximation
-      (quotientApproximation secondNumerator
-        secondDenominator secondLower).toApproximation where
-  compare := by
-    intro firstStart secondStart target positive
-    let inputTarget := quotientComparisonTarget
-      secondNumerator
-      secondDenominator firstLower secondLower target
-    have inputPositive : 0 < inputTarget :=
-      quotientComparisonTarget_positive
-        secondNumerator secondDenominator
-        firstLower secondLower positive
-    let numeratorComparison := numeratorEquivalent.compare firstStart
-      secondStart inputTarget inputPositive
-    let denominatorComparison := denominatorEquivalent.compare firstStart
-      secondStart inputTarget inputPositive
-    let firstIndex := max numeratorComparison.leftIndex
-      denominatorComparison.leftIndex
-    let secondIndex := max numeratorComparison.rightIndex
-      denominatorComparison.rightIndex
-    exact
-      { leftIndex := firstIndex
-        rightIndex := secondIndex
-        left_ge := numeratorComparison.left_ge.trans (Data.Nat.Order.le_max_left _ _)
-        right_ge := numeratorComparison.right_ge.trans (Data.Nat.Order.le_max_left _ _)
-        close := by
-          intro firstLater secondLater firstOrder secondOrder
-          have numeratorClose := numeratorComparison.close
-            ((Data.Nat.Order.le_max_left numeratorComparison.leftIndex
-              denominatorComparison.leftIndex).trans firstOrder)
-            ((Data.Nat.Order.le_max_left numeratorComparison.rightIndex
-              denominatorComparison.rightIndex).trans secondOrder)
-          have numeratorClose' :
-              Basic.normSq (firstNumerator.sample firstLater -
-                secondNumerator.sample secondLater) < inputTarget := by
-            simpa only [
-              GeometricApproximation.toApproximation_sample]
-              using numeratorClose
-          have denominatorCloseForward := denominatorComparison.close
-            ((Data.Nat.Order.le_max_right numeratorComparison.leftIndex
-              denominatorComparison.leftIndex).trans firstOrder)
-            ((Data.Nat.Order.le_max_right numeratorComparison.rightIndex
-              denominatorComparison.rightIndex).trans secondOrder)
-          have denominatorCloseForward' :
-              Basic.normSq (firstDenominator.sample firstLater -
-                secondDenominator.sample secondLater) < inputTarget := by
-            simpa only [
-              GeometricApproximation.toApproximation_sample]
-              using denominatorCloseForward
-          have denominatorClose :
-              Basic.normSq (secondDenominator.sample secondLater -
-                  firstDenominator.sample firstLater) <= inputTarget := by
-            have identity :
-                secondDenominator.sample secondLater -
-                    firstDenominator.sample firstLater =
-                  -(firstDenominator.sample firstLater -
-                    secondDenominator.sample secondLater) := by
-              apply Data.Gaussian.Basic.ext <;>
-                simp only [Data.Gaussian.Basic.sub_re, Data.Gaussian.Basic.sub_im,
-                  Data.Gaussian.Basic.neg_re, Data.Gaussian.Basic.neg_im] <;> ring1
-            rw [identity, Basic.normSq_neg]
-            exact denominatorCloseForward'.le
-          have commonFirst : commonLower firstLower
-            secondLower <=
-              Basic.normSq (firstDenominator.sample firstLater) :=
-            (Basic.min_le_left _ _).trans (firstLower.sample_lower firstLater)
-          have commonSecond : commonLower
-            firstLower secondLower <=
-              Basic.normSq (secondDenominator.sample secondLater) :=
-            (Basic.min_le_right _ _).trans (secondLower.sample_lower secondLater)
-          have quotientBound :=
-            Quotient.IntegrationQuotientVariation.normSq_div_sub_div_le
-              (commonLower_positive firstLower
-                secondLower)
-              (leftNumerator := firstNumerator.sample firstLater)
-              (rightNumerator := secondNumerator.sample secondLater)
-              (leftDenominator := firstDenominator.sample firstLater)
-              (rightDenominator := secondDenominator.sample secondLater)
-              (numeratorSlope := (1 : Coordinate))
-              (numeratorBound := secondNumerator.centerBound)
-              (denominatorBound := secondDenominator.centerBound)
-              (pointMovement := inputTarget)
-              (rootMovement := inputTarget)
-              (by
-                  simpa only [Fraction.Field.one_mul]
-                    using numeratorClose'.le)
-              (secondNumerator.sample_bounded secondLater)
-              (secondDenominator.sample_bounded secondLater)
-              denominatorClose commonFirst commonSecond
-          change Basic.normSq
-              (firstNumerator.sample firstLater /
-                  firstDenominator.sample firstLater -
-                secondNumerator.sample secondLater /
-                  secondDenominator.sample secondLater) < target
-          calc
-            Basic.normSq
-                (firstNumerator.sample firstLater /
-                    firstDenominator.sample firstLater -
-                  secondNumerator.sample secondLater /
-                    secondDenominator.sample secondLater) <=
-              Quotient.quotientBound
-                1 secondNumerator.centerBound secondDenominator.centerBound
-                (commonLower firstLower
-                  secondLower) inputTarget inputTarget :=
-              quotientBound
-            _ < target :=
-              Quotient.comparison_budget_lt secondNumerator.centerBound_nonneg
-                secondDenominator.centerBound_nonneg
-                (commonLower_positive firstLower secondLower).le positive }
 
 /-! ## Synchronized normalization sources -/
 
@@ -740,34 +370,6 @@ inverse presentation, since the adjugate is presentation-independent. -/
   simpa only [computed, bSource,
     normalizationNumerator] using equivalent
 
-/-- Canonical sampler of one prepared scalar name. -/
-@[expose] def preparedScalarSource {size : Nat} {matrix : NamedMatrix size}
-    (inverse : ScaledInverseCertificate matrix) : GeometricApproximation :=
-  GeometricApproximation.ofNamed
-    inverse.scalar.name
-
-/-- Whole-ball apartness of the prepared scalar supplies the weaker sample lower bound needed by its equal-index
-quotient. -/
-@[expose] def preparedScalarLower {size : Nat} {matrix : NamedMatrix size}
-    (inverse : ScaledInverseCertificate matrix) :
-    SampleLower
-      (preparedScalarSource inverse) where
-  lowerSq := inverse.scalarApart.certificate.lowerSq
-  positive := inverse.scalarApart.certificate.positive
-  sample_lower := by
-    intro index
-    exact Apart.Sampling.sampled_lower inverse.scalar
-      inverse.scalarApart index
-
-/-- Equal-index reciprocal using the canonical sampler of the prepared stateful denominator. -/
-@[expose] def preparedScalarReciprocal {size : Nat} {matrix : NamedMatrix size}
-    (inverse : ScaledInverseCertificate matrix) : GeometricApproximation :=
-  quotientApproximation
-    (GeometricApproximation.ofNamed
-      (Coherence.exact 1).name)
-    (preparedScalarSource inverse)
-    (preparedScalarLower inverse)
-
 /-- Equal-index reciprocal of the anchor-dropped raw scalar stream. -/
 @[expose] def droppedRawReciprocal {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
@@ -823,14 +425,6 @@ quotient. -/
       wrappedRawToRaw)
 
 /-! ## Operational equivalence with persistent normalization -/
-
-/-- Every sample of the geometric realization of an exact Gaussian value is that value. -/
-@[simp] theorem geometricOfExact_sample (value :
-  Gaussian) (index : Nat) :
-    (GeometricApproximation.ofNamed
-      (Coherence.exact value).name).sample index =
-      value := by
-  rfl
 
 /-- Canonical sampler of the prepared denominator used by stateful division. -/
 @[expose] def preparedDenominatorSource {genus : Nat}
@@ -925,17 +519,6 @@ constructed. -/
   exact Equivalent.trans preparedToSampler
     (Equivalent.trans preparedToWrappedRaw
       wrappedRawToRaw)
-
-/-- The exact-one sampler and the constant geometric one stream have the same displayed rational sample at every index.
--/
-@[expose] def preparedOne_equivalent_rawOne :
-  Equivalent
-    (GeometricApproximation.ofNamed
-      (Coherence.exact 1).name).toApproximation
-    (GeometricApproximation.exact
-      1).toApproximation :=
-  Equivalence.approximationEquivalentOfSamplesEq _ _
-    (by intro index; exact geometricOfExact_sample 1 index)
 
 /-- Replacing the apartified denominator sampler by its raw synchronized source preserves the reciprocal's finite
 operational value. -/

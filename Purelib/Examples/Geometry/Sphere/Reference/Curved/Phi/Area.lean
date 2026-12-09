@@ -1,7 +1,5 @@
 module
 
-import Purelib.Geometry.Plane.Metric.Field.Pullback
-
 import Purelib.Geometry.Surfaces.Atlas.Coverage
 public import Purelib.Geometry.Surfaces.Atlas.Partition
 import Purelib.Geometry.Plane.Metric.Connection.Geodesic.Sewing
@@ -17,10 +15,7 @@ import Purelib.RationalFunctions.Multivariate.Basic
 
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Boundaries
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Dissection.Partition
-import Purelib.Geometry.Plane.Point.RationalMap.ThirdDerivatives
-import Purelib.Geometry.Plane.Point.RationalMap.Composition
 import Purelib.LinearAlgebra.Coordinates2.Matrix
-import Purelib.RationalFunctions.Multivariate.Composition.Guarded
 import Purelib.Geometry.Plane.Point.RationalMap
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Map
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Triangle.Radial.Map
@@ -68,7 +63,6 @@ import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Triangle.Integral
 import Purelib.Geometry.Plane.Point.RationalMap.Curve
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Space.Sphere.Stereographic
-import Purelib.Geometry.Plane.Metric.Field.DeterminantFactor.Frame
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Integration.Program.Gaussian.Admission.Reversal
 import Purelib.Approximation.Gaussian.Equivalence
@@ -76,6 +70,7 @@ import Purelib.Geometry.Rational.Box.Polynomial.Rational.Sewing
 import Purelib.Geometry.Surfaces.Atlas
 
 public import Purelib.Examples.Geometry.Sphere.Reference.Curved.Phi.Cells
+public import Purelib.Examples.Geometry.Sphere.Reference.Curved.Phi.Curvature
 public import Purelib.Approximation.Gaussian.Division.Prepared.Quotient
 
 /-!
@@ -451,7 +446,7 @@ private def native_physical_period (quarter : Quadrant)
     (exteriorOriginal : exterior = Sum.sumList (([1, 3, 5] : List (Fin 6)).map
       (fun index => (imageAngularObservation quarter images scans sources index).output))) :
     NamedEquivalent (CoherentNamed.add
-      (CoherentNamed.add (positiveCurvature quarter) nativeIntrinsicFold.1) exterior).name
+      (CoherentNamed.add (positiveCurvature quarter) nativeIntrinsicFold.value) exterior).name
       Realized.Canonical.canonicalFolds.1.name := by
   let source := fun _ : Fin 3 => Phases.Source.program
   let angular := fun side : Fin 3 => imageAngularProgram quarter images scans sources (sideSlot side)
@@ -462,7 +457,7 @@ private def native_physical_period (quarter : Quadrant)
   let angularOriginal := fun side : Fin 3 =>
     (imageAngularObservation quarter images scans sources (sideSlot side)).output_original
   let connectionOriginal := fun side : Fin 3 => (connectionObservation quarter side).output_original
-  have firstWhole : nativeIntrinsicFold.1 = RefinementProgram.outputSum ([0, 1, 2].map source) :=
+  have firstWhole : nativeIntrinsicFold.value = RefinementProgram.outputSum ([0, 1, 2].map source) :=
     RefinementProgram.observedFold_output source (fun _ => PhysicalSources.Intrinsic.zeroObserved)
       [0, 1, 2] nativeIntrinsicFold
   have secondWhole : native.1 = RefinementProgram.outputSum ([0, 1, 2].map angular) :=
@@ -474,12 +469,12 @@ private def native_physical_period (quarter : Quadrant)
   let compared := fun side : Fin 3 => fun _member : side ∈ [0, 1, 2] => retained.get side
   let boundary := RefinementProgram.outputSum_add_ofWholeObservations source angular (connectionProgram quarter)
     sourceHeads angularHeads connectionHeads sourceOriginal angularOriginal connectionOriginal [0, 1, 2] compared
-    nativeIntrinsicFold.1 native.1 (connectionWhole quarter) firstWhole secondWhole thirdWhole
+    nativeIntrinsicFold.value native.1 (connectionWhole quarter) firstWhole secondWhole thirdWhole
   have readings := RefinementProgram.outputSum_add_ofWholeObservations_outputs
     source angular (connectionProgram quarter) sourceHeads angularHeads connectionHeads
     sourceOriginal angularOriginal connectionOriginal [0, 1, 2] compared
-    nativeIntrinsicFold.1 native.1 (connectionWhole quarter) firstWhole secondWhole thirdWhole
-  have addition : NamedEquivalent nativeIntrinsicFold.1.name
+    nativeIntrinsicFold.value native.1 (connectionWhole quarter) firstWhole secondWhole thirdWhole
+  have addition : NamedEquivalent nativeIntrinsicFold.value.name
       (CoherentNamed.add native.1 (connectionWhole quarter)).name :=
     Eq.mp (congrArg₂ (fun first last : CoherentNamed => NamedEquivalent first.name last.name)
       readings.1 (congrArg₂ CoherentNamed.add readings.2.1 readings.2.2)) boundary.equivalent
@@ -491,7 +486,7 @@ private def native_physical_period (quarter : Quadrant)
       (CoherentNamed.add (connectionWhole quarter) zero) (NamedEquivalent.refl _)
       (Arithmetic.Add.coherentAdd_zero_right (connectionWhole quarter)).symm)
   let assembled := Geodesic.Source.frame_cancel (areaWhole quarter) (positiveCurvature quarter)
-    nativeIntrinsicFold.1 native.1 (connectionWhole quarter) zero zero exterior
+    nativeIntrinsicFold.value native.1 (connectionWhole quarter) zero zero exterior
     (positiveCurvature_original quarter) stokes frameBoundary
   let reduced := assembled.trans (Arithmetic.Add.addRightZero (CoherentNamed.add native.1 exterior)
     (CoherentNamed.add zero (CoherentNamed.neg zero)) (Arithmetic.Neg.coherentAdd_neg_right_ofCaches zero _ rfl))
@@ -520,11 +515,11 @@ private def native_curvature_geodesic_excess (quarter : Quadrant)
       (fun index => (imageAngularObservation quarter images scans sources index).output)))
     (excess : CoherentNamed) (excessOriginal : excess =
       CoherentNamed.add cornerWhole (CoherentNamed.neg Weights.Euler.half)) :
-    NamedEquivalent excess.name (CoherentNamed.add (positiveCurvature quarter) nativeIntrinsicFold.1).name := by
+    NamedEquivalent excess.name (CoherentNamed.add (positiveCurvature quarter) nativeIntrinsicFold.value).name := by
   let heads := fun position : Fin 3 => (imageAngularObservation quarter images scans sources
     (exteriorSlot (Occurrence.previousPosition position))).output
   let ordered := (previous_exterior_whole quarter images scans sources exterior exteriorOriginal).symm
-  exact Geodesic.Source.excess_of_period (CoherentNamed.add (positiveCurvature quarter) nativeIntrinsicFold.1)
+  exact Geodesic.Source.excess_of_period (CoherentNamed.add (positiveCurvature quarter) nativeIntrinsicFold.value)
     exterior Weights.Euler.half Realized.Canonical.canonicalFolds.1 Weights.Euler.twiceHalf
     (native_physical_period quarter images scans sources whole retained native exteriors exterior exteriorOriginal)
     heads (fun position => (corners.get position).1) ordered
@@ -533,7 +528,7 @@ private def native_curvature_geodesic_excess (quarter : Quadrant)
 /-- A physical face reading keeps only its derived controller and the same programmes' genuine intrinsic admissions. -/
 public abbrev NativePhysicalFaceMeaning (quarter : Quadrant) (excess : CoherentNamed) :=
   { _comparison : NamedEquivalent excess.name
-      (CoherentNamed.add (positiveCurvature quarter) nativeIntrinsicFold.1).name //
+      (CoherentNamed.add (positiveCurvature quarter) nativeIntrinsicFold.value).name //
     ∀ side : Fin 3, Phases.Source.program.Admits (fun time => (⟨Geodesic.expressionValue
       (compact_density_on quarter).factorization (sourceExpressions.get quarter).2
       ((nativeSide quarter side).2.1.chartPoint time)
@@ -652,23 +647,23 @@ private theorem nativeTwo_occurrences_unique :
 
 /-- Each original physical face uses its retained phi row after its same original hemisphere position. -/
 @[expose] public def nativeRegionPosition (face : Fin 8) (point : Point Rational) :=
-  Cells.position face ((caches.2.get (Cells.quadrant face)).1.val.eval point)
+  Cells.position face ((caches.2.get (Cells.quadrant face)).map.eval point)
 
 /-- Read the retained inverse-phi cache after the same original physical face inverse. -/
 public def nativeRegionCoordinates (face : Fin 8) (ambient : Vector3 Rational) : Point Rational :=
-  (areaCaches.get (Cells.quadrant face)).1.val.eval (Cells.coordinates face ambient)
+  (areaCaches.get (Cells.quadrant face)).inverse.val.eval (Cells.coordinates face ambient)
 
 /-- Actual cached phi and inverse maps retain the original certified nonlinear reference chart. -/
 private theorem nativeRegionChart (face : Fin 8) :
     Chart (nativeRegionPosition face) (nativeRegionCoordinates face)
       (Triangle.Contains (Cells.quadrant face)) (Cells.Region face) := by
-  change Chart (fun point => Cells.position face ((caches.2.get (Cells.quadrant face)).1.val.eval point))
-    (fun ambient => (areaCaches.get (Cells.quadrant face)).1.val.eval (Cells.coordinates face ambient)) _ _
+  change Chart (fun point => Cells.position face ((caches.2.get (Cells.quadrant face)).map.eval point))
+    (fun ambient => (areaCaches.get (Cells.quadrant face)).inverse.val.eval (Cells.coordinates face ambient)) _ _
   exact Eq.mpr (congrArg₂ (fun forward inverse : RationalMap =>
     Chart (fun point => Cells.position face (forward.eval point))
       (fun ambient => inverse.eval (Cells.coordinates face ambient))
       (Triangle.Contains (Cells.quadrant face)) (Cells.Region face))
-    (caches.2.get (Cells.quadrant face)).1.property (areaCaches.get (Cells.quadrant face)).1.property)
+    (caches.2.get (Cells.quadrant face)).map_eq (areaCaches.get (Cells.quadrant face)).inverse.property)
       (Cells.reference_chart face)
 
 /-- The retained inverse-preimage cells are defined on their complete closed boxes and stay in the native triangle. -/
@@ -682,14 +677,14 @@ private theorem nativeRegion_inside (face : Fin 8) (cell : Fin 2) (parameter : P
       exact Triangle.Radial.Map.defined _ _
     have target := (Triangle.Integral.contains (Curvature.triangle_original (Cells.quadrant face))
       parameter inside).1
-    exact preimage_region_domain (Cells.quadrant face) (areaCaches.get (Cells.quadrant face)).1
+    exact preimage_region_domain (Cells.quadrant face) (areaCaches.get (Cells.quadrant face)).inverse
       (triangleRegion (Cells.quadrant face)) parameter defined target
   · have defined : (capMaps (Cells.quadrant face)).Defined parameter := by
       rewrite [cap_original]
       exact Cap.Map.defined _ _
     have target := (Cap.Integral.contains (preparations.get (Cells.quadrant face))
       (cap_original (Cells.quadrant face)) parameter inside).1
-    exact preimage_region_domain (Cells.quadrant face) (areaCaches.get (Cells.quadrant face)).1
+    exact preimage_region_domain (Cells.quadrant face) (areaCaches.get (Cells.quadrant face)).inverse
       (capRegion (Cells.quadrant face)) parameter defined target
 
 /-- Adopt a completed target dissection branch through the same two native source-region caches.
@@ -704,7 +699,7 @@ private def nativeRegionPreimage (face : Fin 8) (point : Point Rational)
       ((Triangle.toSector (Cells.quadrant face)).eval point)) :
     CellPreimage (fun _ point => point) (fun cell : Fin 8 × Fin 2 => cell.1)
       (fun _ => Box.unit) nativeRegionMap nativeRegionWord face point := by
-  have covered := area_preimage_eq (Cells.quadrant face) (areaCaches.get (Cells.quadrant face)).1
+  have covered := area_preimage_eq (Cells.quadrant face) (areaCaches.get (Cells.quadrant face)).inverse
     (triangleRegion (Cells.quadrant face)) (capRegion (Cells.quadrant face)) point inside saved
   cases saved with
   | inl triangle =>
@@ -751,7 +746,7 @@ public theorem nativeRegionCoordinates_sector (face : Fin 8) (point : Point Rati
     (Triangle.toSector (Cells.quadrant face)).eval
       (nativeRegionCoordinates face (Cells.position face point)) = point := by
   unfold nativeRegionCoordinates
-  rw [Cells.coordinates_position, (areaCaches.get (Cells.quadrant face)).1.property]
+  rw [Cells.coordinates_position, (areaCaches.get (Cells.quadrant face)).inverse.property]
   exact Triangle.toSector_fromSector (Cells.quadrant face) point inside
 
 -- Read the saved branch without unfolding the dissection during elaboration.
@@ -808,12 +803,12 @@ private theorem preimage_region_determinants (quarter : Quadrant) (row : Row qua
     (targetExpressions : RationalMap.Expressions target) (region : PreimageRegion inverse.val target)
     (point : Point Rational) (defined : target.Defined point)
     (inside : Sector.Contains quarter (target.eval point)) :
-    0 < row.2.1.determinant.eval (Point.environment (region.1.val.eval point)) ∧
+    0 < row.expressions.determinant.eval (Point.environment (region.1.val.eval point)) ∧
       targetExpressions.determinant.eval (Point.environment point) =
-        row.2.1.determinant.eval (Point.environment (region.1.val.eval point)) *
+        row.expressions.determinant.eval (Point.environment (region.1.val.eval point)) *
           region.2.determinant.eval (Point.environment point) := by
   have domain := preimage_region_domain quarter inverse region point defined inside
-  let data := RationalMap.Differential.ofPoint row.2.1 _ (row_admitted quarter row _ domain.2)
+  let data := RationalMap.Differential.ofPoint row.expressions _ (row_admitted quarter row _ domain.2)
   have geometry := area_preimage_geometry quarter row inverse inverseExpressions targetExpressions region
     point defined inside data
   refine ⟨(map_positive quarter row _ domain.2 data).trans_eq data.factor_original, ?_⟩
@@ -845,8 +840,8 @@ public theorem nativeRegion_positive (face : Fin 8) (cell : Fin 2) (point : Poin
         cases same
         exact scalePositive.trans_eq (Triangle.Radial.Map.determinant_eval quarter expressions point).symm
       exact fromEquation _ (Curvature.triangle_original quarter) (Curvature.trianglePartials.get quarter)
-    have product := preimage_region_determinants quarter (caches.2.get quarter) (areaCaches.get quarter).1
-      (areaCaches.get quarter).2.1.get (Curvature.trianglePartials.get quarter) (triangleRegion quarter)
+    have product := preimage_region_determinants quarter (caches.2.get quarter) (areaCaches.get quarter).inverse
+      (areaCaches.get quarter).inverseExpressions.get (Curvature.trianglePartials.get quarter) (triangleRegion quarter)
       point defined target
     exact Arithmetic.pos_of_mul_pos_right_direct (positive.trans_eq product.2) product.1.le
   · have defined : (capMaps quarter).Defined point := by
@@ -860,8 +855,8 @@ public theorem nativeRegion_positive (face : Fin 8) (cell : Fin 2) (point : Poin
         exact Cap.Map.determinant_positive (preparations.get quarter) expressions point
           scalePositive (capPositive rfl)
       exact fromEquation _ (cap_original quarter) (capPartials.get quarter)
-    have product := preimage_region_determinants quarter (caches.2.get quarter) (areaCaches.get quarter).1
-      (areaCaches.get quarter).2.1.get (capPartials.get quarter) (capRegion quarter) point defined target
+    have product := preimage_region_determinants quarter (caches.2.get quarter) (areaCaches.get quarter).inverse
+      (areaCaches.get quarter).inverseExpressions.get (capPartials.get quarter) (capRegion quarter) point defined target
     exact Arithmetic.pos_of_mul_pos_right_direct (positive.trans_eq product.2) product.1.le
 
 /-- A zero determinant of the retained target region stays zero in its actual inverse-phi preimage. -/
@@ -876,7 +871,7 @@ private theorem preimage_region_zero (quarter : Quadrant) (row : Row quarter)
     point defined inside
   apply Fraction.Field.mul_right_cancel_of_ne product.1.ne'
   calc
-    _ = row.2.1.determinant.eval (Point.environment (region.1.val.eval point)) *
+    _ = row.expressions.determinant.eval (Point.environment (region.1.val.eval point)) *
         region.2.determinant.eval point.environment := by ring1
     _ = targetExpressions.determinant.eval point.environment := product.2.symm
     _ = 0 := zero
@@ -901,8 +896,8 @@ private theorem nativeRegion_collapsed (face : Fin 8) (cell : Fin 2) (time : Rat
         cases same
         exact Triangle.Radial.Map.determinant_eval quarter expressions point
       exact fromEquation _ (Curvature.triangle_original quarter) (Curvature.trianglePartials.get quarter)
-    exact preimage_region_zero quarter (caches.2.get quarter) (areaCaches.get quarter).1
-      (areaCaches.get quarter).2.1.get (Curvature.trianglePartials.get quarter) (triangleRegion quarter)
+    exact preimage_region_zero quarter (caches.2.get quarter) (areaCaches.get quarter).inverse
+      (areaCaches.get quarter).inverseExpressions.get (Curvature.trianglePartials.get quarter) (triangleRegion quarter)
       point defined target zero
   · have defined : (capMaps quarter).Defined point := by
       rewrite [cap_original]
@@ -915,8 +910,9 @@ private theorem nativeRegion_collapsed (face : Fin 8) (cell : Fin 2) (time : Rat
         exact (Cap.Map.determinant_eval (preparations.get quarter) expressions point).trans
           (Cap.Differential.jacobian_zero (preparations.get quarter) time)
       exact fromEquation _ (cap_original quarter) (capPartials.get quarter)
-    exact preimage_region_zero quarter (caches.2.get quarter) (areaCaches.get quarter).1
-      (areaCaches.get quarter).2.1.get (capPartials.get quarter) (capRegion quarter) point defined target zero
+    exact preimage_region_zero quarter (caches.2.get quarter) (areaCaches.get quarter).inverse
+      (areaCaches.get quarter).inverseExpressions.get (capPartials.get quarter) (capRegion quarter)
+      point defined target zero
 
 /-- The original cap's time-zero collapsed boundary retains its actual zero native determinant. -/
 private theorem nativeCap_initial (face : Fin 8) (scale : Rational) (lower : 0 ≤ scale) (upper : scale ≤ 1) :
@@ -936,8 +932,9 @@ private theorem nativeCap_initial (face : Fin 8) (scale : Rational) (lower : 0 �
       exact (Cap.Map.determinant_eval (preparations.get quarter) expressions point).trans
         (Cap.Differential.jacobian_initial (preparations.get quarter) scale)
     exact fromEquation _ (cap_original quarter) (capPartials.get quarter)
-  exact preimage_region_zero quarter (caches.2.get quarter) (areaCaches.get quarter).1
-    (areaCaches.get quarter).2.1.get (capPartials.get quarter) (capRegion quarter) point defined target zero
+  exact preimage_region_zero quarter (caches.2.get quarter) (areaCaches.get quarter).inverse
+    (areaCaches.get quarter).inverseExpressions.get (capPartials.get quarter) (capRegion quarter)
+    point defined target zero
 
 /-- The original phi map sends each retained inverse-preimage point back to its same original target region point. -/
 private theorem preimage_region_image (quarter : Quadrant)
@@ -963,7 +960,7 @@ public theorem nativeTriangle_image (face : Fin 8) (point : Point Rational)
   have defined : (Curvature.triangleMaps.get (Cells.quadrant face)).Defined point := by
     rewrite [Curvature.triangle_original]
     exact Triangle.Radial.Map.defined _ _
-  exact preimage_region_image (Cells.quadrant face) (areaCaches.get (Cells.quadrant face)).1
+  exact preimage_region_image (Cells.quadrant face) (areaCaches.get (Cells.quadrant face)).inverse
     (triangleRegion (Cells.quadrant face)) point defined
     (Triangle.Integral.contains (Curvature.triangle_original (Cells.quadrant face)) point inside).1
 
@@ -975,7 +972,7 @@ public theorem nativeCap_image (face : Fin 8) (point : Point Rational)
   have defined : (capMaps (Cells.quadrant face)).Defined point := by
     rewrite [cap_original]
     exact Cap.Map.defined _ _
-  exact preimage_region_image (Cells.quadrant face) (areaCaches.get (Cells.quadrant face)).1
+  exact preimage_region_image (Cells.quadrant face) (areaCaches.get (Cells.quadrant face)).inverse
     (capRegion (Cells.quadrant face)) point defined
     (Cap.Integral.contains (preparations.get (Cells.quadrant face))
       (cap_original (Cells.quadrant face)) point inside).1

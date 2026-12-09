@@ -1,7 +1,8 @@
 module
 
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
-public import Purelib.Integration.Program.Gaussian.Rational.Order
+public import Purelib.Data.Cached
+import Purelib.Integration.Program.Gaussian.Rational.Order
 public import Purelib.Integration.Program.Gaussian.Combination
 import Purelib.Data.Vector.Basic
 public import Purelib.Data.Vector.Dependent
@@ -37,6 +38,7 @@ public section
 
 namespace Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 
+open Purelib.Data (Cached)
 open Purelib.Data renaming Vector → VectorData
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.Data.Vector (DependentVector)
@@ -69,6 +71,70 @@ theorem bounds_of_eq (parameter : Rational) (positive : 0 < parameter) (index : 
   exact expression_bounds parameter positive index prepared
 
 set_option genInjectivity false in
+/-- Retained positivity, four original canonical diamond sides and their supplied preparations. -/
+structure SourceGeometry (parameter : Rational) where
+  /-- The retained original parameter is strictly positive. -/
+  positive : 0 < parameter
+  /-- The four original curve owners, in counterclockwise occurrence order. -/
+  curves : VectorData RationalCurve 4
+  /-- Each curve is its actual original canonical side. -/
+  curves_eq : ∀ index, curves index = diamondSide index
+  /-- The same original supplied curve/differential/cleared-edge caches. -/
+  preparations : DependentVector (fun index => Prepared (curves index) 0 1)
+
+constructive_injectivity SourceGeometry
+
+set_option genInjectivity false in
+/-- Shared whole-cell denominator floor, ceiling, reciprocal and contraction block for one positive parameter. -/
+structure SourceSchedule (parameter : Rational) where
+  /-- The original whole-cell denominator floor, cached once. -/
+  floor : Cached (lower parameter)
+  /-- The same whole-cell denominator ceiling, cached once. -/
+  ceiling : Cached (upper parameter)
+  /-- The shared original reciprocal ceiling. -/
+  reciprocal : Cached ceiling.value⁻¹
+  /-- The original shared finite contraction schedule. -/
+  block : Cached (Contraction.block floor.value ceiling.value)
+
+constructive_injectivity SourceSchedule
+
+set_option genInjectivity false in
+/-- Cached four-side rational expressions, scaled numerators, denominator residuals and refinement programs. -/
+structure SourceTables where
+  /-- The original constant-numerator/quadratic-denominator expressions. -/
+  expressions : VectorData RationalPolynomial 4
+  /-- The four actually scaled numerator tables. -/
+  scaledNumerators : VectorData CoefficientPolynomial 4
+  /-- The four actual denominator-residual tables. -/
+  residuals : VectorData CoefficientPolynomial 4
+  /-- The original refinement programs, retained once in actual side order. -/
+  programs : VectorData RefinementProgram 4
+
+constructive_injectivity SourceTables
+
+set_option genInjectivity false in
+/-- Pointwise defining equalities tying the four-side tables to the retained geometry and shared schedule. -/
+structure SourceTableLaws (parameter : Rational) (geometry : SourceGeometry parameter)
+    (schedule : SourceSchedule parameter) (tables : SourceTables) : Prop where
+  /-- Each expression belongs to that same original side and parameter. -/
+  expressions_eq : ∀ index, tables.expressions index = expression parameter index
+  /-- Scaling uses the same retained shared reciprocal. -/
+  scaled_eq : ∀ index,
+    tables.scaledNumerators index = Basic.scale schedule.reciprocal.value (tables.expressions index).numerator
+  /-- Each residual uses its original expression and the same shared reciprocal. -/
+  residuals_eq : ∀ index,
+    tables.residuals index = Reciprocal.residual (tables.expressions index).denominator schedule.reciprocal.value
+  /-- Each program adopts these exact original scalar and polynomial caches. -/
+  programs_eq : ∀ index,
+    tables.programs index = RefinementProgram.ofRationalCaches (tables.expressions index)
+      schedule.floor.value schedule.ceiling.value 1 schedule.reciprocal.value
+      (bounds_of_eq parameter geometry.positive index (geometry.curves index) (geometry.curves_eq index)
+        (geometry.preparations.get index) (tables.expressions index) (expressions_eq index)
+        schedule.floor.value schedule.ceiling.value schedule.floor.eq schedule.ceiling.eq)
+      schedule.reciprocal.eq (tables.scaledNumerators index) (tables.residuals index)
+      (scaled_eq index) (residuals_eq index) schedule.block.value schedule.block.eq
+
+set_option genInjectivity false in
 /-- A four-side source retains original geometry and the exact finite rational-program construction caches.
 
 The scalar parameter remains an index. Curve and preparation fields preserve
@@ -77,39 +143,120 @@ scaled numerator, residual, reciprocal and block fields. No integral output,
 period comparison, scanner result or desired sample floor is a field.
 -/
 structure Source (parameter : Rational) where
-  /-- The retained original parameter is strictly positive. -/ positive : 0 < parameter
-  /-- The four original curve owners, in counterclockwise occurrence order. -/ curves : VectorData RationalCurve 4
-  /-- Each curve is its actual original canonical side. -/ curves_eq : ∀ index, curves index = diamondSide index
-  /-- The same original supplied curve/differential/cleared-edge caches. -/ preparations :
-    DependentVector (fun index => Prepared (curves index) 0 1)
-  /-- The original whole-cell denominator floor, cached once. -/ floor : Rational
-  /-- The floor is computed in the same original parameter. -/ floor_eq : floor = lower parameter
-  /-- The same whole-cell denominator ceiling, cached once. -/ ceiling : Rational
-  /-- The ceiling retains the original parameter's units. -/ ceiling_eq : ceiling = upper parameter
-  /-- The shared original reciprocal ceiling. -/ reciprocal : Rational
-  /-- The reciprocal belongs to that same actual cached ceiling. -/ reciprocal_eq : reciprocal = ceiling⁻¹
-  /-- The original constant-numerator/quadratic-denominator expressions. -/ expressions :
-    VectorData RationalPolynomial 4
-  /-- Each expression belongs to that same original side and parameter. -/ expressions_eq :
-    ∀ index, expressions index = expression parameter index
-  /-- The four actually scaled numerator tables. -/ scaledNumerators : VectorData CoefficientPolynomial 4
-  /-- Scaling uses the same retained shared reciprocal. -/ scaled_eq : ∀ index,
-    scaledNumerators index = Basic.scale reciprocal (expressions index).numerator
-  /-- The four actual denominator-residual tables. -/ residuals : VectorData CoefficientPolynomial 4
-  /-- Each residual uses its original expression and the same shared reciprocal. -/ residuals_eq : ∀ index,
-    residuals index = Reciprocal.residual (expressions index).denominator reciprocal
-  /-- The original shared finite contraction schedule. -/ block : Nat
-  /-- The same cached floor and ceiling determine that schedule. -/ block_eq : block = Contraction.block floor ceiling
-  /-- The original refinement programs, retained once in actual side order. -/ programs : VectorData RefinementProgram 4
-  /-- Each program adopts these exact original scalar and polynomial caches. -/ programs_eq : ∀ index,
-    programs index = RefinementProgram.ofRationalCaches (expressions index) floor ceiling 1 reciprocal
-      (bounds_of_eq parameter positive index (curves index) (curves_eq index) (preparations.get index)
-        (expressions index) (expressions_eq index) floor ceiling floor_eq ceiling_eq)
-      reciprocal_eq (scaledNumerators index) (residuals index) (scaled_eq index) (residuals_eq index) block block_eq
+  /-- Retained parameter positivity, four canonical diamond side curves and their preparations. -/
+  geometry : SourceGeometry parameter
+  /-- Shared denominator floor, ceiling, reciprocal and contraction block caches. -/
+  schedule : SourceSchedule parameter
+  /-- Cached four-side expressions, scaled numerators, residuals and refinement programs. -/
+  tables : SourceTables
+  /-- Pointwise defining cache equations linking the four-side tables to geometry and schedule. -/
+  tableLaws : SourceTableLaws parameter geometry schedule tables
 
 constructive_injectivity Source
 
 namespace Source
+
+/-- The retained original parameter is strictly positive. -/
+theorem positive {parameter : Rational} (source : Source parameter) : 0 < parameter :=
+  source.geometry.positive
+
+/-- The four original curve owners, in counterclockwise occurrence order. -/
+abbrev curves {parameter : Rational} (source : Source parameter) : VectorData RationalCurve 4 :=
+  source.geometry.curves
+
+/-- Each curve is its actual original canonical side. -/
+theorem curves_eq {parameter : Rational} (source : Source parameter) :
+    ∀ index, source.curves index = diamondSide index :=
+  source.geometry.curves_eq
+
+/-- The same original supplied curve/differential/cleared-edge caches. -/
+abbrev preparations {parameter : Rational} (source : Source parameter) :
+    DependentVector (fun index => Prepared (source.curves index) 0 1) :=
+  source.geometry.preparations
+
+/-- The original whole-cell denominator floor, cached once. -/
+abbrev floor {parameter : Rational} (source : Source parameter) : Rational :=
+  source.schedule.floor.value
+
+/-- The floor is computed in the same original parameter. -/
+theorem floor_eq {parameter : Rational} (source : Source parameter) :
+    source.floor = lower parameter :=
+  source.schedule.floor.eq
+
+/-- The same whole-cell denominator ceiling, cached once. -/
+abbrev ceiling {parameter : Rational} (source : Source parameter) : Rational :=
+  source.schedule.ceiling.value
+
+/-- The ceiling retains the original parameter's units. -/
+theorem ceiling_eq {parameter : Rational} (source : Source parameter) :
+    source.ceiling = upper parameter :=
+  source.schedule.ceiling.eq
+
+/-- The shared original reciprocal ceiling. -/
+abbrev reciprocal {parameter : Rational} (source : Source parameter) : Rational :=
+  source.schedule.reciprocal.value
+
+/-- The reciprocal belongs to that same actual cached ceiling. -/
+theorem reciprocal_eq {parameter : Rational} (source : Source parameter) :
+    source.reciprocal = source.ceiling⁻¹ :=
+  source.schedule.reciprocal.eq
+
+/-- The original constant-numerator/quadratic-denominator expressions. -/
+abbrev expressions {parameter : Rational} (source : Source parameter) :
+    VectorData RationalPolynomial 4 :=
+  source.tables.expressions
+
+/-- Each expression belongs to that same original side and parameter. -/
+theorem expressions_eq {parameter : Rational} (source : Source parameter) :
+    ∀ index, source.expressions index = expression parameter index :=
+  source.tableLaws.expressions_eq
+
+/-- The four actually scaled numerator tables. -/
+abbrev scaledNumerators {parameter : Rational} (source : Source parameter) :
+    VectorData CoefficientPolynomial 4 :=
+  source.tables.scaledNumerators
+
+/-- Scaling uses the same retained shared reciprocal. -/
+theorem scaled_eq {parameter : Rational} (source : Source parameter) :
+    ∀ index, source.scaledNumerators index =
+      Basic.scale source.reciprocal (source.expressions index).numerator :=
+  source.tableLaws.scaled_eq
+
+/-- The four actual denominator-residual tables. -/
+abbrev residuals {parameter : Rational} (source : Source parameter) :
+    VectorData CoefficientPolynomial 4 :=
+  source.tables.residuals
+
+/-- Each residual uses its original expression and the same shared reciprocal. -/
+theorem residuals_eq {parameter : Rational} (source : Source parameter) :
+    ∀ index, source.residuals index =
+      Reciprocal.residual (source.expressions index).denominator source.reciprocal :=
+  source.tableLaws.residuals_eq
+
+/-- The original shared finite contraction schedule. -/
+abbrev block {parameter : Rational} (source : Source parameter) : Nat :=
+  source.schedule.block.value
+
+/-- The same cached floor and ceiling determine that schedule. -/
+theorem block_eq {parameter : Rational} (source : Source parameter) :
+    source.block = Contraction.block source.floor source.ceiling :=
+  source.schedule.block.eq
+
+/-- The original refinement programs, retained once in actual side order. -/
+abbrev programs {parameter : Rational} (source : Source parameter) :
+    VectorData RefinementProgram 4 :=
+  source.tables.programs
+
+/-- Each program adopts these exact original scalar and polynomial caches. -/
+theorem programs_eq {parameter : Rational} (source : Source parameter) :
+    ∀ index, source.programs index = RefinementProgram.ofRationalCaches
+      (source.expressions index) source.floor source.ceiling 1 source.reciprocal
+      (bounds_of_eq parameter source.positive index (source.curves index) (source.curves_eq index)
+        (source.preparations.get index) (source.expressions index) (source.expressions_eq index)
+        source.floor source.ceiling source.floor_eq source.ceiling_eq)
+      source.reciprocal_eq (source.scaledNumerators index) (source.residuals index)
+      (source.scaled_eq index) (source.residuals_eq index) source.block source.block_eq :=
+  source.tableLaws.programs_eq
 
 /-- Adopt the original geometry, expressions, polynomial tables and programs with their defining cache equations. -/
 @[expose] def ofCaches := @Source.mk
@@ -127,17 +274,28 @@ and residual entry. Its actual cells remain the original deferred models.
   let ceiling := upper parameter
   let reciprocal := ceiling⁻¹
   let expressions := vectorOfFn (expression parameter)
-  let scaledNumerators := vectorOfFn fun index : Quadrant => Basic.scale reciprocal (expressions index).numerator
-  let residuals := vectorOfFn fun index : Quadrant => Reciprocal.residual (expressions index).denominator reciprocal
+  let scaledAt (index : Quadrant) : CoefficientPolynomial :=
+    Basic.scale reciprocal (expressions index).numerator
+  let scaledNumerators := vectorOfFn scaledAt
+  let residualAt (index : Quadrant) : CoefficientPolynomial :=
+    Reciprocal.residual (expressions index).denominator reciprocal
+  let residuals := vectorOfFn residualAt
   let block := Contraction.block floor ceiling
-  let programs := vectorOfFn fun index : Quadrant =>
+  let programAt (index : Quadrant) : RefinementProgram :=
     RefinementProgram.ofRationalCaches (expressions index) floor ceiling 1 reciprocal
       (bounds_of_eq parameter positive index (curves index) (curves_eq index) (preparations.get index)
-        (expressions index) (vectorOfFn_apply _ index) floor ceiling rfl rfl)
-      rfl (scaledNumerators index) (residuals index) (vectorOfFn_apply _ index) (vectorOfFn_apply _ index) block rfl
-  ofCaches (parameter := parameter) positive curves curves_eq preparations floor rfl ceiling rfl reciprocal rfl
-    expressions (fun index => vectorOfFn_apply _ index) scaledNumerators (fun index => vectorOfFn_apply _ index)
-    residuals (fun index => vectorOfFn_apply _ index) block rfl programs (fun index => vectorOfFn_apply _ index)
+        (expressions index) (vectorOfFn_apply (expression parameter) index) floor ceiling rfl rfl)
+      rfl (scaledNumerators index) (residuals index)
+      (vectorOfFn_apply scaledAt index) (vectorOfFn_apply residualAt index) block rfl
+  let programs := vectorOfFn programAt
+  Source.mk
+    ⟨positive, curves, curves_eq, preparations⟩
+    ⟨⟨floor, rfl⟩, ⟨ceiling, rfl⟩, ⟨reciprocal, rfl⟩, ⟨block, rfl⟩⟩
+    ⟨expressions, scaledNumerators, residuals, programs⟩
+    ⟨fun index => vectorOfFn_apply (expression parameter) index,
+      fun index => vectorOfFn_apply scaledAt index,
+      fun index => vectorOfFn_apply residualAt index,
+      fun index => vectorOfFn_apply programAt index⟩
 
 /-- Build the four original diamond sources from their directed rational sides. -/
 @[noinline] def build (parameter : Rational) (positive : 0 < parameter) : Source parameter :=

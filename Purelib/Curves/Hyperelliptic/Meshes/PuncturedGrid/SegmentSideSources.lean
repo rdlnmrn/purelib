@@ -26,7 +26,6 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 
 open Purelib
 

@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Legendre.Paths.SafePath.Connection.Rectangle.Coefficients
 public import Purelib.Curves.Legendre.Paths.SafePath.Connection.Rectangle.Traversal
-public import Purelib.Calculus.Linear.Euler.Amplification
+import Purelib.Calculus.Linear.Euler.Amplification
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Basic
@@ -118,7 +118,8 @@ private theorem cell_charge_le (orientation : Orientation) (refinement : Nat) (p
   let cached := orientation.cell zero one stepsPositive stepsPositive initial slot
   have dir := orientation.cell_directions zero one stepsPositive stepsPositive initial slot
   have tail := orientation.cell_suffix zero one stepsPositive stepsPositive initial slot
-  have amp : Euler.traceAmplification cached.coefficients cached.widths cached.count ≤ amplificationBound zero one := by
+  have amp : Euler.traceAmplification cached.suffix.coefficients cached.suffix.widths cached.suffix.count ≤
+      amplificationBound zero one := by
     rw [tail.1, tail.2.1, tail.2.2]
     exact amplification_le zero one refinement positive (orientation.suffixCoefficients box slot)
       (suffixWidths box slot) (suffixCount slot) (Nat.sub_le _ _)

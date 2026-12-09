@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
-public import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealComparisonOrder
+import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealComparisonOrder
 public import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 public import Purelib.Polynomial.Dense.Rational.Ascending
 public import Purelib.Polynomial.Dense.Rational.Map.Gaussian

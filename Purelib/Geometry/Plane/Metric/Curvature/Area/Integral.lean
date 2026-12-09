@@ -801,14 +801,15 @@ theorem output_difference_sq_le {ancestor firstBank lastBank : Bank expressions 
     (lastOriginal : last.cache.sample = (⟨lastMoments.whole, 0⟩ : Canonical))
     (firstOutput lastOutput : CoherentNamed)
     (firstOutputOriginal : firstOutput = CoherentNamed.ofApproximation firstProgram.approximation)
-    (lastOutputOriginal : lastOutput = CoherentNamed.ofApproximation lastProgram.approximation)
-    (firstState : firstOutput.name.process.State) (lastState : lastOutput.name.process.State)
-    (firstBall lastBall : Enclosure.Ball)
-    (firstBallOriginal : firstBall = firstOutput.name.process.ball firstState)
-    (lastBallOriginal : lastBall = lastOutput.name.process.ball lastState) :
+    (lastOutputOriginal : lastOutput = CoherentNamed.ofApproximation lastProgram.approximation) :
+    ∀ (firstState : firstOutput.name.process.State) (lastState : lastOutput.name.process.State)
+      (firstBall lastBall : Enclosure.Ball),
+    firstBall = firstOutput.name.process.ball firstState →
+    lastBall = lastOutput.name.process.ball lastState →
     Norm.Basic.normSq (firstBall.center - lastBall.center) ≤
       2 * (4 * (first.radiusSq + firstBall.radiusSq) +
         2 * (ancestor.bound.width ^ 2 + 4 * (last.radiusSq + lastBall.radiusSq))) := by
+  intro firstState lastState firstBall lastBall firstBallOriginal lastBallOriginal
   have middle := prepared_difference_sq_le firstRefines lastRefines firstMoments lastMoments
     firstResiduals lastResiduals first last firstOriginal lastOriginal
   have forward := first.output_center_le firstOutput firstOutputOriginal firstState firstBall firstBallOriginal

@@ -5,6 +5,7 @@ import Purelib.Data.List.Map
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Nodup
 import Purelib.Data.List.Pairwise
+import Purelib.Topology.Chain.PathBoundary.Cyclic
 public import Purelib.Topology.Chain.PathBoundary
 
 public import Purelib.Topology.Polygon.Stokes
@@ -287,6 +288,121 @@ theorem no_reverse (boundary : PolygonStokes.BoundaryCycleDecomposition occurren
     {edge : Stokes.OrientedEdge count} (member : edge ∈ boundary.cycles.flatten) : edge.reverse ∉
       boundary.cycles.flatten :=
   SimpleBoundaryCycles.flatten_no_reverse boundary.closed boundary.sources_unique boundary.min_length member
+
+/-- A retained nonempty cycle is an exact cyclic rotation of a cycle on the same physical boundary.
+
+The shared first edge selects two original segments of the other cycle.
+Unique boundary sources identify both closed traversals in order, so the
+retained tail is exactly the selected suffix followed by the selected prefix.
+-/
+theorem cycle_rotation (boundary other : PolygonStokes.BoundaryCycleDecomposition occurrences)
+    {head : Stokes.OrientedEdge count} {tail : List (Stokes.OrientedEdge count)}
+    (member : head :: tail ∈ other.cycles) :
+    ∃ cycle ∈ boundary.cycles, ∃ before after,
+      cycle = before ++ head :: after ∧ tail = after ++ before := by
+  have originalMembers : ∀ edge ∈ head :: tail, edge ∈ boundary.cycles.flatten := by
+    intro edge edgeMember
+    exact (boundary.edge_iff edge).mpr ((other.edge_iff edge).mp
+      (SimpleBoundaryCycles.mem_flatten.mpr ⟨head :: tail, member, edgeMember⟩))
+  obtain ⟨cycle, cycleMember, headMember⟩ :=
+    SimpleBoundaryCycles.mem_flatten.mp (originalMembers head List.mem_cons_self)
+  obtain ⟨before, after, equation⟩ := Membership.split_of_mem headMember
+  obtain ⟨anchor, leftPath⟩ := other.closed (head :: tail) member
+  obtain ⟨originalAnchor, originalPath⟩ := boundary.closed cycle cycleMember
+  have originalSimple := SimpleBoundaryCycles.member_simple boundary.sources_unique cycleMember
+  rewrite [equation] at originalPath originalSimple
+  obtain ⟨middle, initial, final⟩ := originalPath.split_append
+  have rotated := final.append initial
+  have sameAnchor : anchor = middle := leftPath.cons_start.trans rotated.cons_start.symm
+  have aligned := (leftPath.castStart sameAnchor).castFinish sameAnchor
+  have rotatedMembers : ∀ edge ∈ (head :: after) ++ before, edge ∈ boundary.cycles.flatten := by
+    intro edge edgeMember
+    apply SimpleBoundaryCycles.mem_flatten.mpr
+    refine ⟨cycle, cycleMember, ?_⟩
+    rewrite [equation]
+    rcases Membership.mem_append.mp edgeMember with inAfter | inBefore
+    · exact Membership.mem_append.mpr (.inr inAfter)
+    · exact Membership.mem_append.mpr (.inl inBefore)
+  have equal := PathEndpoints.closed_eq_of_source_injective aligned rotated
+    (Nat.zero_lt_succ _) (Nat.zero_lt_succ _)
+    (SimpleBoundaryCycles.member_simple other.sources_unique member)
+    (SimpleBoundaryCycles.rotate_simple originalSimple)
+    (fun first inFirst last inLast same => SimpleBoundaryCycles.edge_eq_of_start_eq boundary.sources_unique
+      (originalMembers first inFirst) (rotatedMembers last inLast) same)
+  exact ⟨cycle, cycleMember, before, after, equation, (List.cons.inj equal).2⟩
+
+/-- Two decompositions into two cycles agree by cyclic rotation, possibly exchanging their two words.
+
+All four words belong to the same original occurrence bank. Exact segment
+witnesses preserve their directed traversal order; global source uniqueness
+prevents both new words from representing the same original component.
+-/
+theorem two_cycles_rotation (boundary other : PolygonStokes.BoundaryCycleDecomposition occurrences)
+    (first last newFirst newLast : List (Stokes.OrientedEdge count))
+    (original : boundary.cycles = [first, last]) (replacement : other.cycles = [newFirst, newLast]) :
+    ∃ firstBefore firstAfter lastBefore lastAfter,
+      first = firstBefore ++ firstAfter ∧ last = lastBefore ++ lastAfter ∧
+      ((newFirst = firstAfter ++ firstBefore ∧ newLast = lastAfter ++ lastBefore) ∨
+        (newFirst = lastAfter ++ lastBefore ∧ newLast = firstAfter ++ firstBefore)) := by
+  have firstMember : newFirst ∈ other.cycles := by rewrite [replacement]; exact List.mem_cons_self
+  have lastMember : newLast ∈ other.cycles := by
+    rewrite [replacement]
+    exact List.mem_cons_of_mem _ List.mem_cons_self
+  cases newFirst with
+  | nil =>
+      have impossible := other.min_length [] firstMember
+      cases impossible
+  | cons head tail =>
+      cases newLast with
+      | nil =>
+          have impossible := other.min_length [] lastMember
+          cases impossible
+      | cons lastHead lastTail =>
+          obtain ⟨firstCycle, firstCycleMember, firstBefore, firstAfter, firstEq, firstTailEq⟩ :=
+            boundary.cycle_rotation other firstMember
+          obtain ⟨lastCycle, lastCycleMember, lastBefore, lastAfter, lastEq, lastTailEq⟩ :=
+            boundary.cycle_rotation other lastMember
+          have firstOrder : List.Perm firstCycle (head :: tail) := by
+            rewrite [firstEq, firstTailEq]
+            have shifted := List.Permutation.append_swap firstBefore (head :: firstAfter) []
+            rewrite [Append.append_nil, Append.append_nil] at shifted
+            exact shifted
+          have lastOrder : List.Perm lastCycle (lastHead :: lastTail) := by
+            rewrite [lastEq, lastTailEq]
+            have shifted := List.Permutation.append_swap lastBefore (lastHead :: lastAfter) []
+            rewrite [Append.append_nil, Append.append_nil] at shifted
+            exact shifted
+          have unique := other.edges_unique
+          rewrite [replacement] at unique
+          change ((head :: tail) ++ ((lastHead :: lastTail) ++ [])).Nodup at unique
+          rewrite [Append.append_nil] at unique
+          have separate := (List.Permutation.nodup_append_parts unique).2.2
+          rewrite [original] at firstCycleMember lastCycleMember
+          rcases Membership.mem_cons.mp firstCycleMember with firstSame | firstRemaining
+          · cases firstSame
+            rcases Membership.mem_cons.mp lastCycleMember with lastSame | lastRemaining
+            · cases lastSame
+              have repeated := (List.Permutation.mem_iff
+                ((List.Permutation.symm firstOrder).trans lastOrder) head).mp List.mem_cons_self
+              exact (separate head List.mem_cons_self head repeated rfl).elim
+            · rcases Membership.mem_cons.mp lastRemaining with lastSame | absent
+              · cases lastSame
+                exact ⟨firstBefore, head :: firstAfter, lastBefore, lastHead :: lastAfter, firstEq, lastEq,
+                  .inl ⟨congrArg (List.cons head) firstTailEq, congrArg (List.cons lastHead) lastTailEq⟩⟩
+              · exact (List.not_mem_nil absent).elim
+          · rcases Membership.mem_cons.mp firstRemaining with firstSame | absent
+            · cases firstSame
+              rcases Membership.mem_cons.mp lastCycleMember with lastSame | lastRemaining
+              · cases lastSame
+                exact ⟨lastBefore, lastHead :: lastAfter, firstBefore, head :: firstAfter, lastEq, firstEq,
+                  .inr ⟨congrArg (List.cons head) firstTailEq, congrArg (List.cons lastHead) lastTailEq⟩⟩
+              · rcases Membership.mem_cons.mp lastRemaining with lastSame | absent
+                · cases lastSame
+                  have repeated := (List.Permutation.mem_iff
+                    ((List.Permutation.symm firstOrder).trans lastOrder) head).mp List.mem_cons_self
+                  exact (separate head List.mem_cons_self head repeated rfl).elim
+                · exact (List.not_mem_nil absent).elim
+            · exact (List.not_mem_nil absent).elim
 
 end BoundaryCycleDecomposition
 end Purelib.Topology.Surface.Sewing.SimpleBoundaryCycles.PolygonStokes

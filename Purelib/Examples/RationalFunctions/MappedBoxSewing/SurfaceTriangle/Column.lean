@@ -119,12 +119,12 @@ private theorem top_point (time : Rational) :
 
 /-- The original horizontal phase curve reads the same fixed positive real vector throughout its interval. -/
 public theorem first_phase (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    Path.value (Traces.retained.get 0).outputPrepared.edge 1 time = (⟨1, 0⟩ : Pair Rational 1) := by
+    Path.value (Traces.retained.get 0).output.outputPrepared.edge 1 time = (⟨1, 0⟩ : Pair Rational 1) := by
   have point := congrArg (fun curve => curve.point time) (Traces.output_curve_original 0)
   have actual := (PhysicalSources.Relative.frame_scan_value 0 time lower upper).trans
     (congrArg (fun point : Canonical => (⟨point.re, point.im⟩ : Pair Rational 1))
       (point.trans (Traces.point_value 0 time lower upper)))
-  change Path.value (Traces.retained.get 0).outputPrepared.edge 1 time =
+  change Path.value (Traces.retained.get 0).output.outputPrepared.edge 1 time =
     (⟨1 - (0 : Rational) ^ 2, 2 * 0⟩ : Pair Rational 1) at actual
   exact actual.trans (by apply Pair.ext <;> decide)
 
@@ -132,7 +132,7 @@ public theorem first_phase (time : Rational) (lower : 0 ≤ time) (upper : time 
 private theorem first_scaled (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
     Path.value (Jacobian.Cycle.firstEdges.get 1) 1 time =
       Pair.scale (Jacobian.Cycle.square 1 ⟨time, 0⟩)
-        (Path.value (Traces.retained.get 0).outputPrepared.edge 1 time) := by
+        (Path.value (Traces.retained.get 0).output.outputPrepared.edge 1 time) := by
   rewrite [Jacobian.Cycle.first_scaled, first_point, first_phase time lower upper]
   apply congrArg (Pair.scale _)
   apply Pair.ext
@@ -143,7 +143,7 @@ private theorem first_scaled (time : Rational) (lower : 0 ≤ time) (upper : tim
 private theorem top_scaled (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
     Path.value (Jacobian.Cycle.topEdges.get 1) 1 time =
       Pair.scale (Jacobian.Cycle.square 1 ⟨1 - time, 1⟩)
-        (Path.value (Traces.retained.get 3).outputPrepared.edge 1 time) := by
+        (Path.value (Traces.retained.get 3).output.outputPrepared.edge 1 time) := by
   have original := Jacobian.Cycle.top_scaled 1 (1 - time)
   have reverse : (1 : Rational) - (1 - time) = time := by ring1
   rewrite [reverse, top_point] at original
@@ -243,12 +243,12 @@ public abbrev phase (index : Fin 6) := Traces.Sources.scans.get (phaseIndex inde
 
 /-- The original top horizontal side has the constant actual positive imaginary first-column value. -/
 private theorem top_phase (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    Path.value (Traces.retained.get 2).outputPrepared.edge 1 time = (⟨0, 2⟩ : Pair Rational 1) := by
+    Path.value (Traces.retained.get 2).output.outputPrepared.edge 1 time = (⟨0, 2⟩ : Pair Rational 1) := by
   have point := congrArg (fun curve => curve.point time) (Traces.output_curve_original 2)
   have actual := (PhysicalSources.Relative.frame_scan_value 2 time lower upper).trans
     (congrArg (fun point : Canonical => (⟨point.re, point.im⟩ : Pair Rational 1))
       (point.trans (Traces.point_value 2 time lower upper)))
-  change Path.value (Traces.retained.get 2).outputPrepared.edge 1 time =
+  change Path.value (Traces.retained.get 2).output.outputPrepared.edge 1 time =
     (⟨1 - (1 : Rational) ^ 2, 2 * 1⟩ : Pair Rational 1) at actual
   exact actual.trans (by apply Pair.ext <;> decide)
 

@@ -46,7 +46,7 @@ variable {bankCount vertexCount : Nat}
   | .inl index =>
     let density := calibratedDensity metric grid (grid.read 1)
     let image := (saved.edges.get index).frame metric density
-    ⟨image.action.2.1.curve, image.direction⟩
+    ⟨image.action.horizontal.curve, image.direction⟩
   | .inr index =>
     ⟨saved.calibratedCorner metric grid index, saved.calibratedCornerSource metric grid index⟩
 

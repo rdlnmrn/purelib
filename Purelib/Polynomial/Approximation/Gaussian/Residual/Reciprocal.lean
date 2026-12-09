@@ -2,7 +2,7 @@ module
 
 public import Purelib.Polynomial.Approximation.Gaussian.Residual
 public import Purelib.Polynomial.Dense.Gaussian.Reciprocal
-public import Purelib.Approximation.Gaussian.Division.Prepared.Quotient.Inverse
+import Purelib.Approximation.Gaussian.Division.Prepared.Quotient.Inverse
 import Purelib.Polynomial.Dense.Gaussian.Degree
 import Purelib.Polynomial.Dense.Arithmetic
 public import Purelib.Approximation.Gaussian.Geometric.Inverse
@@ -95,6 +95,31 @@ end Reciprocal
 variable {polynomial : CoefficientPolynomial} {channel : CoherentNamed}
 
 set_option genInjectivity false in
+/-- Defining provenance, exclusion, and pointwise-inverse laws for a retained reciprocal residual cache. -/
+structure Reciprocal.Laws (original : Residual polynomial channel) (prepared : Prepared channel)
+    (input : Residual polynomial channel) (annihilator : CoefficientPolynomial) (residualScale : Rational)
+    (comparison : Comparison input.source.toApproximation (Name.Sampling.approximation prepared.denominator.name)
+      0 0 (prepared.apart.certificate.lowerSq / 4))
+    (tail result : GeometricApproximation) : Prop where
+  /-- The retained input is the supplied original certificate. -/
+  input_eq : input = original
+  /-- The cached reciprocal retains the original coefficient reversal and displayed coordinate factor. -/
+  annihilator_eq : annihilator = Purelib.Polynomial.Approximation.Gaussian.Residual.Reciprocal.polynomial polynomial
+  /-- The cached scale retains the original degree, apartness floor and exact original input scale. -/
+  residualScale_eq : residualScale =
+    (prepared.apart.certificate.lowerSq / 4)⁻¹ ^ (polynomial.natDegree + 1) * input.scale
+  /-- The tail retains the original sample program and computed original index shift. -/
+  tail_eq : tail = input.source.drop comparison.leftIndex
+  /-- The whole original retained tail obeys the computed positive exclusion floor. -/
+  lower : ∀ index, prepared.apart.certificate.lowerSq / 4 ≤ normSq (tail.sample index)
+  /-- The cached inverse was computed from the same tail and proved exclusion floor. -/
+  result_eq : result =
+    tail.inverse (prepared.apart.certificate.lowerSq / 4)
+    (Data.Rat.Bounds.Quarter.quarter_pos prepared.apart.certificate.positive) lower
+  /-- Every actual inverse sample is the inverse of the same retained original tail sample. -/
+  result_sample : ∀ index, result.sample index = (tail.sample index)⁻¹
+
+set_option genInjectivity false in
 /-- One reciprocal computation retaining the original residual, successful denominator preparation and paid exclusion.
 
 The comparison computes the actual tail floor from whole-ball apartness.
@@ -104,37 +129,22 @@ quantitative bound and operational comparison to the original prepared output.
 structure Reciprocal (original : Residual polynomial channel) (prepared : Prepared channel) where
   /-- The actual original residual certificate consumed by this computation. -/
   input : Residual polynomial channel
-  /-- The retained input is the supplied original certificate. -/
-  input_eq : input = original
   /-- The actual denominator-cleared reciprocal coefficient polynomial cached from the original polynomial. -/
   annihilator : CoefficientPolynomial
-  /-- The cached reciprocal retains the original coefficient reversal and displayed coordinate factor. -/
-  annihilator_eq : annihilator = Purelib.Polynomial.Approximation.Gaussian.Residual.Reciprocal.polynomial polynomial
   /-- The actual reciprocal residual scale cached from the original residual and preparation floor. -/
   residualScale : Rational
-  /-- The cached scale retains the original degree, apartness floor and exact original input scale. -/
-  residualScale_eq : residualScale =
-    (prepared.apart.certificate.lowerSq / 4)⁻¹ ^ (polynomial.natDegree + 1) * input.scale
   /-- The same raw source samples are compared to the actual retained apart denominator's sampling trajectory. -/
   comparison : Comparison input.source.toApproximation (Name.Sampling.approximation prepared.denominator.name)
     0 0 (prepared.apart.certificate.lowerSq / 4)
   /-- The actual original source tail beginning at the computed paid index. -/
   tail : GeometricApproximation
-  /-- The tail retains the original sample program and computed original index shift. -/
-  tail_eq : tail = input.source.drop comparison.leftIndex
-  /-- The whole original retained tail obeys the computed positive exclusion floor. -/
-  lower : ∀ index, prepared.apart.certificate.lowerSq / 4 ≤ normSq (tail.sample index)
   /-- The actual inverse sample program cached from the same original retained tail. -/
   result : GeometricApproximation
-  /-- The cached inverse was computed from the same tail and proved exclusion floor. -/
-  result_eq : result =
-    tail.inverse (prepared.apart.certificate.lowerSq / 4)
-    (Data.Rat.Bounds.Quarter.quarter_pos prepared.apart.certificate.positive) lower
-  /-- Every actual inverse sample is the inverse of the same retained original tail sample. -/
-  result_sample : ∀ index, result.sample index = (tail.sample index)⁻¹
   /-- The actual prepared quotient agrees with the same cached inverse sample program. -/
   equivalent : NamedEquivalent (prepared.quotient (CoherentNamed.Coherence.exact 1)).name
     result.toApproximation.toNamed
+  /-- Provenance, exclusion-floor, and pointwise-inverse laws for all cached reciprocal data. -/
+  laws : Reciprocal.Laws original prepared input annihilator residualScale comparison tail result
 
 constructive_injectivity Reciprocal
 
@@ -208,8 +218,51 @@ def ofPrepared (input : Residual polynomial channel) (prepared : Prepared channe
       sourceTail (NamedEquivalent.refl _)).trans (pointwise.trans exactUnit)
   let annihilator := Reciprocal.polynomial polynomial
   let residualScale := (prepared.apart.certificate.lowerSq / 4)⁻¹ ^ (polynomial.natDegree + 1) * input.scale
-  exact ⟨input, rfl, annihilator, rfl, residualScale, rfl, comparison, tail, rfl, lower, result, rfl, resultSample,
-    prepared.reciprocal_equivalent_of_product inverseChannel product⟩
+  exact ⟨input, annihilator, residualScale, comparison, tail, result,
+    prepared.reciprocal_equivalent_of_product inverseChannel product,
+    ⟨rfl, rfl, rfl, rfl, lower, rfl, resultSample⟩⟩
+
+/-- The retained input is the supplied original certificate. -/
+theorem input_eq {original : Residual polynomial channel} {prepared : Prepared channel}
+    (cache : Reciprocal original prepared) : cache.input = original :=
+  cache.laws.input_eq
+
+/-- The cached reciprocal retains the original coefficient reversal and displayed coordinate factor. -/
+theorem annihilator_eq {original : Residual polynomial channel} {prepared : Prepared channel}
+    (cache : Reciprocal original prepared) :
+    cache.annihilator = Purelib.Polynomial.Approximation.Gaussian.Residual.Reciprocal.polynomial polynomial :=
+  cache.laws.annihilator_eq
+
+/-- The cached scale retains the original degree, apartness floor and exact original input scale. -/
+theorem residualScale_eq {original : Residual polynomial channel} {prepared : Prepared channel}
+    (cache : Reciprocal original prepared) :
+    cache.residualScale =
+      (prepared.apart.certificate.lowerSq / 4)⁻¹ ^ (polynomial.natDegree + 1) * cache.input.scale :=
+  cache.laws.residualScale_eq
+
+/-- The tail retains the original sample program and computed original index shift. -/
+theorem tail_eq {original : Residual polynomial channel} {prepared : Prepared channel}
+    (cache : Reciprocal original prepared) : cache.tail = cache.input.source.drop cache.comparison.leftIndex :=
+  cache.laws.tail_eq
+
+/-- The whole original retained tail obeys the computed positive exclusion floor. -/
+theorem lower {original : Residual polynomial channel} {prepared : Prepared channel}
+    (cache : Reciprocal original prepared) (index : Nat) :
+    prepared.apart.certificate.lowerSq / 4 ≤ normSq (cache.tail.sample index) :=
+  cache.laws.lower index
+
+/-- The cached inverse was computed from the same tail and proved exclusion floor. -/
+theorem result_eq {original : Residual polynomial channel} {prepared : Prepared channel}
+    (cache : Reciprocal original prepared) :
+    cache.result = cache.tail.inverse (prepared.apart.certificate.lowerSq / 4)
+      (Data.Rat.Bounds.Quarter.quarter_pos prepared.apart.certificate.positive) cache.lower :=
+  cache.laws.result_eq
+
+/-- Every actual inverse sample is the inverse of the same retained original tail sample. -/
+theorem result_sample {original : Residual polynomial channel} {prepared : Prepared channel}
+    (cache : Reciprocal original prepared) (index : Nat) :
+    cache.result.sample index = (cache.tail.sample index)⁻¹ :=
+  cache.laws.result_sample index
 
 /-- The cached reciprocal reads the inverse of the original retained sample at the computed paid floor. -/
 theorem sample {original : Residual polynomial channel} {prepared : Prepared channel}

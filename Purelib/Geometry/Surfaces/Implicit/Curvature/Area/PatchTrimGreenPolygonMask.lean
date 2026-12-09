@@ -15,6 +15,7 @@ import Purelib.Data.List.Map
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Interval.Arithmetic.Width
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Compare original implicit mask tags with the exact clipped area of the original polygon faces -/
 
@@ -43,7 +44,7 @@ open Purelib.Geometry.Space.Tetrahedron (abs_sumFin_le)
 open Purelib.Geometry.Triangles.ClippedTriangle.Fan
   (Overlaps boxCuts gridCutWords uniform_samples_cutWords_perm)
 open Purelib.Integration (IntegrationCell weightedEvaluation_eq_sum)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Integration.Partition renaming Interval → ClockCell
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod (Quadrature)
@@ -222,8 +223,8 @@ public def densityFee (saved : Reading patch jet grid depth region)
     Fraction.abs (overlap.weight face cell) * Fraction.abs (saved.density face - target cell)
 
 set_option genInjectivity false in
-/-- Cache the exact overlap masses and the independent costs of retagging and all three mask branches. -/
-public structure MaskReading (polygon : Reading patch jet grid depth region)
+/-- Cache the exact overlap matrix, column masses and unmasked tag densities for one uniform area reading. -/
+public structure MaskOverlap (region : Region loops)
     (area : UniformArea patch trim jet grid areaDepth spatialDepth) where
   /-- The exact matrix keeps each original coordinate triangle and original cell. -/
   overlap : OverlapTable region area
@@ -239,10 +240,11 @@ public structure MaskReading (polygon : Reading patch jet grid depth region)
   /-- The density cache uses the original unmasked jet at the same finite tag. -/
   tagDensity_eq (index : Fin area.cells.length) :
     tagDensities index = jet.fullTurnValue normal grid (area.cells.get index).item.height.point
-  /-- The independent original density change between face and area anchors. -/
-  densityRetag : Rational
-  /-- The reported density fee uses the exact same source and target matrix. -/
-  densityRetag_eq : densityRetag = densityFee polygon area overlap tagDensities
+
+set_option genInjectivity false in
+/-- Separate the clipped polygon discrepancy across the kept, discarded and unresolved mask branches. -/
+public structure MaskBranches (area : UniformArea patch trim jet grid areaDepth spatialDepth)
+    (masses : Purelib.Data.Vector Rational area.cells.length) where
   /-- The measured magnitude of the actual polygon deficit on original kept rows. -/
   keptDeficit : Rational
   /-- Every kept cell pays its actual clipped polygon discrepancy. -/
@@ -267,9 +269,22 @@ public structure MaskReading (polygon : Reading patch jet grid depth region)
     match cell.item.mask with
     | .unresolved _ _ => columnFee cell (masses index)
     | .kept _ | .discarded _ => 0
+
+set_option genInjectivity false in
+/-- Cache the exact overlap masses and the independent costs of retagging and all three mask branches. -/
+public structure MaskReading (polygon : Reading patch jet grid depth region)
+    (area : UniformArea patch trim jet grid areaDepth spatialDepth) where
+  /-- The exact overlap matrix, column masses and unmasked tag densities. -/
+  cache : MaskOverlap region area
+  /-- The independent original density change between face and area anchors. -/
+  densityRetag : Rational
+  /-- The reported density fee uses the exact same source and target matrix. -/
+  densityRetag_eq : densityRetag = densityFee polygon area cache.overlap cache.tagDensities
+  /-- The separate clipped polygon discrepancies on kept, discarded and mixed cells. -/
+  branches : MaskBranches area cache.masses
   /-- The error pays the unchanged original finite mask and polygon face readings. -/
   bound : Fraction.abs (polygon.nominalArea - area.value) ≤
-    densityRetag + keptDeficit + discardedExcess + mixedDiscrepancy
+    densityRetag + branches.keptDeficit + branches.discardedExcess + branches.mixedDiscrepancy
 
 /-- Compare the actual clipped polygon weights with the original masked area.
 
@@ -334,8 +349,8 @@ public def inspectMask (saved : Reading patch jet grid depth region)
     exact ((abs_add_le_direct _ _).trans (Arithmetic.add_le_add_direct paidDensity paidColumns)).trans_eq (by
       rw [partition]
       ring1)
-  refine ⟨overlap, rfl, masses, massEq, tagDensities, tagDensityEq, densityRetag, rfl, sumFin kept, ?_,
-    sumFin discarded, ?_, sumFin mixed, ?_, bound⟩
+  refine ⟨⟨overlap, rfl, masses, massEq, tagDensities, tagDensityEq⟩, densityRetag, rfl,
+    ⟨sumFin kept, ?_, sumFin discarded, ?_, sumFin mixed, ?_⟩, bound⟩
   · apply sumFin_congr
     intro index
     dsimp only [kept, fee]
@@ -353,7 +368,7 @@ public def inspectMask (saved : Reading patch jet grid depth region)
 public theorem MaskReading.densityRetag_le_spatial {saved : Reading patch jet grid depth region}
     (report : MaskReading saved area) :
     report.densityRetag ≤ sumFin fun face => sumFin fun cell : Fin area.cells.length =>
-      Fraction.abs (report.overlap.weight face cell) *
+      Fraction.abs (report.cache.overlap.weight face cell) *
         retagAllowance (patch.periodVariation jet) grid (saved.anchor face)
           (area.cells.get cell).item.height.point := by
   rw [report.densityRetag_eq]
@@ -362,7 +377,7 @@ public theorem MaskReading.densityRetag_le_spatial {saved : Reading patch jet gr
   intro face
   apply sumFin_le
   intro cell
-  rw [report.tagDensity_eq]
+  rw [report.cache.tagDensity_eq]
   exact Arithmetic.mul_le_mul_of_nonneg_left_direct
     (density_gap saved area (patch.periodVariation jet) face cell) (Arithmetic.abs_nonneg_direct _)
 

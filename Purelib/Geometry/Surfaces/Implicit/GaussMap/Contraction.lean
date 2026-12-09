@@ -1,4 +1,5 @@
 module
+import Purelib.Data.Fin.Check
 
 public import Purelib.Geometry.Surfaces.Implicit.GaussMap.Preimages
 public import Purelib.Geometry.Surfaces.Implicit.PolynomialSystem.Contraction.Iteration

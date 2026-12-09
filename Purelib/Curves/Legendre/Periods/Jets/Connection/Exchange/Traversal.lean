@@ -61,7 +61,35 @@ theorem euler_step_along_scaled (parameter direction : Canonical) (width : Ratio
   Euler.step (alongMatrix (parameter + scale firstWidth first) last) lastWidth middle
 
 set_option genInjectivity false in
-/-- A cell exchange retains the two actual Euler widths, entered vector, and unchanged ordered suffix.
+/-- One oriented Euler step from a parameter with its adjacent-corner pole clearances. -/
+structure ExchangeStep (parameter : Canonical) (clearance : ParameterClearance parameter) where
+  /-- The step direction. -/
+  direction : Canonical
+  /-- The original step width. -/
+  width : Rational
+  /-- The zero clearance at the adjacent corner reached by this step. -/
+  zero : clearance.zeroBound ≤ normSq (parameter + scale width direction)
+  /-- The one clearance at the adjacent corner reached by this step. -/
+  one : clearance.oneBound ≤ normSq (parameter + scale width direction - 1)
+
+constructive_injectivity ExchangeStep
+
+set_option genInjectivity false in
+/-- The unchanged Euler coefficient and width schedule after a local cell exchange. -/
+structure SuffixSchedule where
+  /-- The original coefficient schedule after the cell. -/
+  coefficients : Nat → Matrix Canonical 2
+  /-- The original step widths after the cell. -/
+  widths : Nat → Rational
+  /-- The number of actual steps in the unchanged suffix. -/
+  count : Nat
+  /-- The retained suffix widths are positive at its original indices. -/
+  positive : ∀ index, index < count → 0 < widths index
+
+constructive_injectivity SuffixSchedule
+
+set_option genInjectivity false in
+/-- A cell exchange retains the two actual Euler steps, entered vector, and unchanged ordered suffix.
 
 Each replacement uses the same original geometric displacement and width
 for the corresponding edge of the cell. It samples the first coefficient
@@ -73,32 +101,14 @@ structure CellExchange where
   parameter : Canonical
   /-- The pole floors at the start, used also at both adjacent corners. -/
   clearance : ParameterClearance parameter
-  /-- The direction of the first forward step. -/
-  across : Canonical
-  /-- The direction of the second forward step. -/
-  along : Canonical
-  /-- The original step width in the across direction. -/
-  acrossWidth : Rational
-  /-- The original step width in the along direction. -/
-  alongWidth : Rational
-  /-- The zero clearance at the across corner. -/
-  acrossZero : clearance.zeroBound ≤ normSq (parameter + scale acrossWidth across)
-  /-- The one clearance at the across corner. -/
-  acrossOne : clearance.oneBound ≤ normSq (parameter + scale acrossWidth across - 1)
-  /-- The zero clearance at the along corner. -/
-  alongZero : clearance.zeroBound ≤ normSq (parameter + scale alongWidth along)
-  /-- The one clearance at the along corner. -/
-  alongOne : clearance.oneBound ≤ normSq (parameter + scale alongWidth along - 1)
+  /-- The first forward step direction, width and corner clearances. -/
+  across : ExchangeStep parameter clearance
+  /-- The second forward step direction, width and corner clearances. -/
+  along : ExchangeStep parameter clearance
   /-- The actual common vector at entrance to the cell. -/
   entered : Vec Canonical 2
-  /-- The original coefficient schedule after the cell. -/
-  coefficients : Nat → Matrix Canonical 2
-  /-- The original step widths after the cell. -/
-  widths : Nat → Rational
-  /-- The number of actual steps in the unchanged suffix. -/
-  count : Nat
-  /-- The retained suffix widths are positive at its original indices. -/
-  positive : ∀ index, index < count → 0 < widths index
+  /-- The unchanged Euler suffix schedule after the cell. -/
+  suffix : SuffixSchedule
 
 constructive_injectivity CellExchange
 
@@ -106,19 +116,21 @@ namespace CellExchange
 
 /-- The across-first traversal continues from its own attained far-corner value. -/
 @[expose] def forward (cell : CellExchange) : Vec Canonical 2 :=
-  let corner := eulerCorner cell.parameter cell.across cell.along cell.acrossWidth cell.alongWidth cell.entered
-  Euler.trace cell.coefficients cell.widths corner cell.count
+  let corner := eulerCorner cell.parameter cell.across.direction cell.along.direction
+    cell.across.width cell.along.width cell.entered
+  Euler.trace cell.suffix.coefficients cell.suffix.widths corner cell.suffix.count
 
 /-- The along-first traversal uses the same suffix schedule and its own far-corner value. -/
 @[expose] def opposite (cell : CellExchange) : Vec Canonical 2 :=
-  let corner := eulerCorner cell.parameter cell.along cell.across cell.alongWidth cell.acrossWidth cell.entered
-  Euler.trace cell.coefficients cell.widths corner cell.count
+  let corner := eulerCorner cell.parameter cell.along.direction cell.across.direction
+    cell.along.width cell.across.width cell.entered
+  Euler.trace cell.suffix.coefficients cell.suffix.widths corner cell.suffix.count
 
 /-- The original cell charge pays both local steps and the actual suffix amplification. -/
 def charge (cell : CellExchange) : Rational :=
-  let firstSize := normSq (scale cell.acrossWidth cell.across)
-  let lastSize := normSq (scale cell.alongWidth cell.along)
-  Euler.traceAmplification cell.coefficients cell.widths cell.count *
+  let firstSize := normSq (scale cell.across.width cell.across.direction)
+  let lastSize := normSq (scale cell.along.width cell.along.direction)
+  Euler.traceAmplification cell.suffix.coefficients cell.suffix.widths cell.suffix.count *
     (eulerExchangeFactor cell.clearance * (firstSize * lastSize * (firstSize + lastSize)) * Norm.vector cell.entered)
 
 /-- The two actual suffix endpoints obey the amplified cell charge. -/
@@ -127,13 +139,14 @@ theorem difference_le (cell : CellExchange) :
   unfold forward opposite charge eulerCorner
   dsimp only
   have localCharge := euler_exchange_normSq_le cell.clearance
-    (scale cell.acrossWidth cell.across) (scale cell.alongWidth cell.along) cell.entered
-    cell.acrossZero cell.acrossOne cell.alongZero cell.alongOne
+    (scale cell.across.width cell.across.direction) (scale cell.along.width cell.along.direction) cell.entered
+    cell.across.zero cell.across.one cell.along.zero cell.along.one
   rw [euler_step_along_scaled, euler_step_along_scaled, euler_step_along_scaled, euler_step_along_scaled] at localCharge
-  exact (Euler.trace_difference_le_amplification cell.coefficients cell.widths _ _ cell.count cell.positive).trans
+  exact (Euler.trace_difference_le_amplification cell.suffix.coefficients cell.suffix.widths _ _
+      cell.suffix.count cell.suffix.positive).trans
     (mul_le_mul_of_nonneg_left_direct localCharge
-      (Euler.traceAmplification_nonnegative cell.coefficients cell.widths cell.count
-        (fun index before => (cell.positive index before).le)))
+      (Euler.traceAmplification_nonnegative cell.suffix.coefficients cell.suffix.widths cell.suffix.count
+        (fun index before => (cell.suffix.positive index before).le)))
 
 /-- Equal original step widths extract a sixth power from the exact suffix-paid charge.
 
@@ -142,17 +155,19 @@ cell coefficients and entered vector. The factor from the two geometric
 directions retains their actual quadrances.
 -/
 theorem charge_le_of_width (cell : CellExchange) (width amplification coefficient entered : Rational)
-    (acrossWidth : cell.acrossWidth = width) (alongWidth : cell.alongWidth = width)
-    (after : Euler.traceAmplification cell.coefficients cell.widths cell.count ≤ amplification)
+    (acrossWidth : cell.across.width = width) (alongWidth : cell.along.width = width)
+    (after : Euler.traceAmplification cell.suffix.coefficients cell.suffix.widths cell.suffix.count ≤ amplification)
     (localBound : eulerExchangeFactor cell.clearance ≤ coefficient)
     (before : Norm.vector cell.entered ≤ entered) :
     cell.charge ≤ amplification * coefficient *
-      (normSq cell.across * normSq cell.along * (normSq cell.across + normSq cell.along)) * entered * width ^ 6 := by
-  let directions := normSq cell.across * normSq cell.along * (normSq cell.across + normSq cell.along)
-  let actual := Euler.traceAmplification cell.coefficients cell.widths cell.count
+      (normSq cell.across.direction * normSq cell.along.direction *
+        (normSq cell.across.direction + normSq cell.along.direction)) * entered * width ^ 6 := by
+  let directions := normSq cell.across.direction * normSq cell.along.direction *
+    (normSq cell.across.direction + normSq cell.along.direction)
+  let actual := Euler.traceAmplification cell.suffix.coefficients cell.suffix.widths cell.suffix.count
   have actualNonnegative : 0 ≤ actual :=
-    Euler.traceAmplification_nonnegative cell.coefficients cell.widths cell.count
-      (fun index within => (cell.positive index within).le)
+    Euler.traceAmplification_nonnegative cell.suffix.coefficients cell.suffix.widths cell.suffix.count
+      (fun index within => (cell.suffix.positive index within).le)
   have localNonnegative := eulerExchangeFactor_nonnegative cell.clearance
   have positiveDirections : 0 ≤ directions :=
     mul_nonneg_direct (mul_nonneg_direct (Norm.Basic.normSq_nonneg _) (Norm.Basic.normSq_nonneg _))

@@ -13,23 +13,37 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBasisBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
+import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.AcquiredObservationSides
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.NumericalAcquisition
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.SourceSurfaceAcquisition
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.SurfaceEvaluation
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.MeshCompatibility
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CanonicalEdgeValues
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.AcquiredCanonicalJoining
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.Connection
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.EndpointComponents
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.EndpointReadback
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentIndices
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.PhysicalComponentComparison
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.PhysicalComponentEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.Preparation
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RequestedComponentComparison
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RequestedEndpoints
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RequestedPerimeterBoundary
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RequestedPhysicalComponent
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SurfaceRunSchedules
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.BasisArcRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CommonPreparedComparison
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideOccurrenceReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
+import Purelib.Data.Gaussian.Norm.Sum.Basic
+import Purelib.Data.List.OfFn.Basic
+import Purelib.Data.Nat.Order
 import Purelib.Integration.Path.ConjugatePathReadback
 import Purelib.Integration.Path.PairedIncrementArea
 public import Purelib.Riemann.Branches.NewtonSharedExteriorCuts
@@ -42,7 +56,6 @@ import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
 import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
 import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
 import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
-import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.SourceAcquiredEnergy
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.SourceRootReadings
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -109,17 +122,18 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     regular domains (Periods.PeriodMatrix.standardDifferential firstIndex)}
 
 namespace CommonBasisRequest.Sampled
-open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SurfaceRunSchedules.RequestedSurfaceRuns
+open PuncturedGrid.Exterior
+open Basis.SurfaceRunSchedules.RequestedSurfaceRuns
 
 variable {bounds : Charts.Reciprocal.ReciprocalPaddedInverse.UniformBounds regular.padded}
-  {retained : PuncturedGrid.Exterior.Basis.Preparation.CommonBasisPreparation component.prepared}
+  {retained : Basis.Preparation.CommonBasisPreparation component.prepared}
   {basis : Charts.Reciprocal.ReciprocalPaddedBasisBounds.BasisBounds bounds}
   {energyTarget coefficientTarget requested : InverseRootPolynomial.Coordinate} {traceFloor floor
     seedIndex minimum : Nat}
   {seedInputs : retained.Inputs seedIndex}
   {observations : RootContinuation.NewtonProtectedObservations.ProtectedObservations original}
   {partitions : Topology.NewtonRequestedSurfaceEnergy.SurfacePartitions observations grid}
-  {preparations : PuncturedGrid.Exterior.BasisArcRequest.BasisArcPreparations regular domains}
+  {preparations : BasisArcRequest.BasisArcPreparations regular domains}
   (shared : Branches.NewtonSharedExteriorCuts.SharedExteriorCuts partitions preparations)
   {coarseDepth : Nat} {fixed : (sheet : Fin 2) →
     PuncturedGrid.RegularDomainMeshes.RegularMeshes.Preflights domains sheet}
@@ -140,7 +154,7 @@ variable {bounds : Charts.Reciprocal.ReciprocalPaddedInverse.UniformBounds regul
   {box : Rational.Box}
   {capSample : Charts.Reciprocal.Cap.Primitives.Sample cap (Periods.PeriodMatrix.standardDifferential
     firstIndex) acquired.index box}
-  {polynomials : PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap acquired.index
+  {polynomials : CapBasisEnergy.RegularBasisPolynomials cap acquired.index
     box}
   {energyFloor : Nat}
   (roots :
@@ -148,7 +162,7 @@ variable {bounds : Charts.Reciprocal.ReciprocalPaddedInverse.UniformBounds regul
     acquired capSample polynomials energyFloor)
   {coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus}
   {vertices : (outer : Fin component.prepared.occurrences.length) →
-    Fin (PuncturedGrid.Exterior.Basis.SurfaceRunSchedules.RequestedSurfaceRuns.capacities
+    Fin (Basis.SurfaceRunSchedules.RequestedSurfaceRuns.capacities
       (shared.source.select firstIndex) acquired.geometry.spatial.refined outer) → Nat}
   (numerical :
     NumericalAcquisition
@@ -156,7 +170,7 @@ variable {bounds : Charts.Reciprocal.ReciprocalPaddedInverse.UniformBounds regul
   {faceIndex : Nat} (cache : PuncturedGrid.RegularDomainMeshes.RegularMeshes.Numerics domains
     faceIndex)
   (facePaid : numerical.index ≤ faceIndex)
-  (member : ∀ outer, PuncturedGrid.Exterior.Basis.ParentIndices.occurrenceAt
+  (member : ∀ outer, Basis.ParentIndices.occurrenceAt
     component.prepared.occurrences outer ∈ (preparations.get firstIndex).occurrences)
   (triangles : (row : Fin genus) → PuncturedGrid.TrianglePrimitiveReadings.TriangleReadings
     (cache.get row) lifted.mesh)
@@ -172,20 +186,71 @@ theorem root_acquired_component_energy_upper :
       SurfaceEvaluation.RequestedSurfaceRuns.SurfaceAcquisition.Evaluation.build
       acquired.geometry vertices numerical cache coefficients member facePaid
     (component.prepared.observedSides evaluated.observed -
-      PuncturedGrid.Exterior.Basis.EndpointComponents.componentCachedEndpoints component cache
+      Basis.EndpointComponents.componentCachedEndpoints component cache
       coefficients +
       Path.PairedIncrementArea.area (component.program.indexed.map (fun edge =>
         Path.ConjugatePathReadback.conjugateDiagonal (FiniteSum.Fin.sumFin fun row => coefficients row *
           PuncturedGrid.CanonicalEdgeValues.edgeValuation lifted.mesh (triangles row).values
             edge)))).im / 4 ≤
-      (5 * energyTarget + allowance) * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients :=
-
-    SourceAcquiredEnergy.CommonBasisRequest.Sampled.source_acquired_component_energy_upper
-    shared acquired
-    (PuncturedGrid.Exterior.Basis.Connection.CommonBasisRequest.sample acquired.request
-      roots.plans acquired.source.inputs roots.readings roots.fans coefficients roots.parameters branch
-      roots.reading_eq.symm.le roots.radial_eq.symm.le) numerical cache facePaid
-    member triangles positive nonnegative paid branch roots.reading_eq.symm.le
+      (5 * energyTarget + allowance) * Readings.PreparedObservationCoercivity.coefficientNormSq coefficients := by
+  let sample := Basis.Connection.CommonBasisRequest.sample acquired.request
+    roots.plans acquired.source.inputs roots.readings roots.fans coefficients roots.parameters branch
+    roots.reading_eq.symm.le roots.radial_eq.symm.le
+  let comparisons := CommonPreparedComparison.CommonBasisRequest.Sampled.comparePrepared
+    sample acquired.request_le
+  let trace := CommonPreparedComparison.CommonBasisRequest.Sampled.prepareTrace sample
+    comparisons branch roots.reading_eq.symm.le
+  let evaluated := SurfaceEvaluation.RequestedSurfaceRuns.SurfaceAcquisition.Evaluation.build
+    acquired.geometry vertices numerical cache coefficients member facePaid
+  let physical := Basis.RequestedPhysicalComponent.RequestedSurfaceRuns.acquirePhysicalSamples
+    (shared.source.select firstIndex) acquired.geometry.spatial.refined evaluated.traces cache coefficients
+    acquired.geometry.spatial.requests numerical.owners evaluated.perimeters member numerical.face
+    (numerical.face_le.trans facePaid)
+  have sources (outer : Fin component.prepared.occurrences.length) :
+      ((SurfaceAcquisition.RequestedSurfaceRuns.observationSchedules acquired.source.requests
+        initialSurface).get outer).sourceIndex ≤ acquired.index :=
+    (Basis.SurfaceRunSchedules.RequestedSurfaceRuns.atDepth_sourceIndex
+      acquired.source.requests _ (Data.Nat.Order.le_max_left ..) outer).trans_le (acquired.source_paid outer)
+  have upper := Basis.PhysicalComponentEnergy.CommonBasisRequest.Sampled.physical_energy_upper
+    sample comparisons physical.entries rfl positive
+    (Basis.RequestedComponentComparison.CommonBasisRequest.Sampled.prepareRequestedPhysicalRows
+      sample comparisons acquired.geometry.spatial physical numerical.face (numerical.face_le.trans facePaid)
+      sources acquired.physical_cover_paid rfl)
+    nonnegative paid trace branch roots.reading_eq.symm.le faceIndex
+  have boundary := AcquiredObservationSides.RequestedSurfaceRuns.PhysicalSamples.boundary_eq_observation
+    shared physical evaluated.observed evaluated.faces
+    (fun position sheet => (evaluated.whole.get sheet).get position)
+    (fun position sheet => (evaluated.wholePerimeters.get sheet).get position)
+    acquired.geometry.same_depth
+  have endpointSides :
+      Basis.RequestedPerimeterBoundary.RequestedSurfaceRuns.PhysicalSamples.endpointSides
+        physical =
+        Basis.EndpointComponents.componentCachedEndpoints component cache coefficients := by
+    rw [Basis.RequestedEndpoints.RequestedSurfaceRuns.PhysicalSamples.endpointSides_eq_oriented
+      physical]
+    unfold Basis.EndpointComponents.componentCachedEndpoints
+    apply congrArg Data.Gaussian.Norm.Sum.Basic.gaussianSum
+    exact Data.List.OfFn.Basic.map_ofFn.symm.trans
+      (congrArg (List.map fun occurrence =>
+        PuncturedGrid.SideOccurrenceReadings.BranchCellBank.LiftedMesh.SideOccurrence.oriented
+          occurrence.sideOccurrence
+          (Basis.EndpointReadback.SharedPerimeter.cachedEndpoint cache
+            coefficients occurrence.sideOccurrence.position
+            occurrence.sideOccurrence.sheet occurrence.sideOccurrence.side))
+        (Data.List.OfFn.Basic.ofFn_getElem component.prepared.occurrences))
+  have joining := Basis.AcquiredCanonicalJoining.RequestedSurfaceRuns.acquired_canonical_joiningArea
+    (shared.source.select firstIndex) acquired.geometry.spatial.refined evaluated.traces cache
+    coefficients acquired.geometry.spatial.requests numerical.owners evaluated.perimeters member numerical.face
+    (numerical.face_le.trans facePaid) triangles
+  change Basis.RequestedPerimeterBoundary.RequestedSurfaceRuns.PhysicalSamples.joiningArea
+    physical = _ at joining
+  rw [endpointSides, joining] at boundary
+  change Path.PairedIncrementArea.area
+    (List.ofFn (fun outer => (List.ofFn
+      (Basis.PhysicalComponentComparison.CommonBasisRequest.Sampled.physicalPaths
+        physical.entries outer)).flatten)).flatten = _ at boundary
+  rw [boundary] at upper
+  exact upper
 
 end CommonBasisRequest.Sampled
 end Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.RootAcquiredEnergy

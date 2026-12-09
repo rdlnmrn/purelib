@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Topology.Surface.Sewing.Interval
-public import Purelib.Topology.Polygon.Stokes.BoundaryFan
+import Purelib.Topology.Polygon.Stokes.BoundaryFan
 import Purelib.Topology.Chain.PathBoundary.Cyclic
 import Purelib.Data.List.Append
 import Purelib.Data.List.Map

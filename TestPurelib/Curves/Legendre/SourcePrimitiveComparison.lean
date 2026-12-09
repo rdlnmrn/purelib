@@ -2,7 +2,7 @@ module
 
 import Purelib.Data.Nat.Order
 import Purelib.Curves.Legendre.Periods.Jets.Source.Cells
-import Purelib.Curves.Legendre.Paths
+import Purelib.Curves.Legendre.Paths.Polynomial
 import Purelib.Riemann.Normalization.ContinuedInverseRootOverlap
 import Purelib.Data.Vector.Dependent
 import Purelib.Data.Gaussian.Norm.Basic

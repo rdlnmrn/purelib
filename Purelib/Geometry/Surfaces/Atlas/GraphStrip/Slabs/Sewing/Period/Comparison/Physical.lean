@@ -56,6 +56,86 @@ variable {firstBanks lastBanks firstVertices lastVertices : Nat}
   {metric : Field} {grid clock : QuarterPeriod.Quadrature} {firstDepth lastDepth : Nat}
   {box : Box} {mesh : Mesh box}
 
+namespace PhysicalComparison
+
+set_option genInjectivity false in
+/-- Both original sewn period measurements retained alongside their exact indices. -/
+public structure Originals (before : PeriodSamples firstRegion metric grid clock firstDepth)
+    (after : PeriodSamples lastRegion metric grid clock lastDepth) where
+  /-- The original first measurement with its actual chart and boundary tags. -/
+  beforeSample : {actual : PeriodSamples firstRegion metric grid clock firstDepth // actual = before}
+  /-- The original second measurement with its actual chart and boundary tags. -/
+  afterSample : {actual : PeriodSamples lastRegion metric grid clock lastDepth // actual = after}
+
+set_option genInjectivity false in
+/-- The specification equalities retained by `Residuals`. -/
+public structure ResidualsLaws (before : PeriodSamples firstRegion metric grid clock firstDepth)
+    (after : PeriodSamples lastRegion metric grid clock lastDepth)
+    (physical : PhysicalPeriodObservation metric grid inside mesh)
+    (firstArea lastArea smooth corners : Rational) : Prop where
+  /-- The first residual uses the exact original operands. -/
+  firstArea_eq : firstArea = before.curvature - physical.total / grid.fullTurnDenominator
+  /-- The second residual uses the exact original operands. -/
+  lastArea_eq : lastArea = after.curvature - physical.total / grid.fullTurnDenominator
+  /-- The smooth difference is read using the two original measurements. -/
+  smooth_eq : smooth = before.geodesic - after.geodesic
+  /-- The corner difference is read using the two original measurements. -/
+  corners_eq : corners = before.corners - after.corners
+
+set_option genInjectivity false in
+/-- Exact signed area, smooth boundary and corner residuals against the shared physical observation. -/
+public structure Residuals (before : PeriodSamples firstRegion metric grid clock firstDepth)
+    (after : PeriodSamples lastRegion metric grid clock lastDepth)
+    (physical : PhysicalPeriodObservation metric grid inside mesh) where
+  /-- The first original chart measurement minus the common physical observation, in full turns. -/
+  firstArea : Rational
+  /-- The second original chart measurement minus the same common physical observation, in full turns. -/
+  lastArea : Rational
+  /-- The exact original signed smooth difference in full turns. -/
+  smooth : Rational
+  /-- The exact original signed corner difference in full turns. -/
+  corners : Rational
+  /-- The retained specification equalities for the signed comparison residuals. -/
+  laws : ResidualsLaws before after physical firstArea lastArea smooth corners
+
+namespace Residuals
+
+/-- The first residual uses the exact original operands. -/
+public theorem firstArea_eq {before : PeriodSamples firstRegion metric grid clock firstDepth}
+    {after : PeriodSamples lastRegion metric grid clock lastDepth}
+    {physical : PhysicalPeriodObservation metric grid inside mesh}
+    (s : Residuals before after physical) :
+    s.firstArea = before.curvature - physical.total / grid.fullTurnDenominator :=
+  s.laws.firstArea_eq
+
+/-- The second residual uses the exact original operands. -/
+public theorem lastArea_eq {before : PeriodSamples firstRegion metric grid clock firstDepth}
+    {after : PeriodSamples lastRegion metric grid clock lastDepth}
+    {physical : PhysicalPeriodObservation metric grid inside mesh}
+    (s : Residuals before after physical) :
+    s.lastArea = after.curvature - physical.total / grid.fullTurnDenominator :=
+  s.laws.lastArea_eq
+
+/-- The smooth difference is read using the two original measurements. -/
+public theorem smooth_eq {before : PeriodSamples firstRegion metric grid clock firstDepth}
+    {after : PeriodSamples lastRegion metric grid clock lastDepth}
+    {physical : PhysicalPeriodObservation metric grid inside mesh}
+    (s : Residuals before after physical) :
+    s.smooth = before.geodesic - after.geodesic :=
+  s.laws.smooth_eq
+
+/-- The corner difference is read using the two original measurements. -/
+public theorem corners_eq {before : PeriodSamples firstRegion metric grid clock firstDepth}
+    {after : PeriodSamples lastRegion metric grid clock lastDepth}
+    {physical : PhysicalPeriodObservation metric grid inside mesh}
+    (s : Residuals before after physical) :
+    s.corners = before.corners - after.corners :=
+  s.laws.corners_eq
+
+end Residuals
+
+end PhysicalComparison
+
 set_option genInjectivity false in
 /-- One common physical observation supplies the two original native curvature residuals.
 
@@ -66,30 +146,14 @@ identity is independent of every measurement.
 -/
 public structure PhysicalComparison (before : PeriodSamples firstRegion metric grid clock firstDepth)
     (after : PeriodSamples lastRegion metric grid clock lastDepth) (mesh : Mesh box) where
-  /-- The original first measurement with its actual chart and boundary tags. -/
-  originalFirst : {actual : PeriodSamples firstRegion metric grid clock firstDepth // actual = before}
-  /-- The original second measurement with its actual chart and boundary tags. -/
-  originalLast : {actual : PeriodSamples lastRegion metric grid clock lastDepth // actual = after}
+  /-- Both original measurements with their actual chart and boundary tags. -/
+  originals : PhysicalComparison.Originals before after
   /-- The original common physical curvature cache and its exact region mask. -/
   physical : PhysicalPeriodObservation metric grid inside mesh
   /-- The common physical mesh covers the whole independently prescribed region. -/
   enclosed : ∀ point, inside point → box.Contains ⟨point.x, point.y⟩
-  /-- The first original chart measurement minus the common physical observation, in full turns. -/
-  firstArea : Rational
-  /-- The first residual uses the exact original operands. -/
-  firstArea_eq : firstArea = before.curvature - physical.total / grid.fullTurnDenominator
-  /-- The second original chart measurement minus the same common physical observation, in full turns. -/
-  lastArea : Rational
-  /-- The second residual uses the exact original operands. -/
-  lastArea_eq : lastArea = after.curvature - physical.total / grid.fullTurnDenominator
-  /-- The exact original signed smooth difference in full turns. -/
-  smooth : Rational
-  /-- The smooth difference is read using the two original measurements. -/
-  smooth_eq : smooth = before.geodesic - after.geodesic
-  /-- The exact original signed corner difference in full turns. -/
-  corners : Rational
-  /-- The corner difference is read using the two original measurements. -/
-  corners_eq : corners = before.corners - after.corners
+  /-- Exact signed area, smooth and corner residuals against the shared physical observation. -/
+  residuals : PhysicalComparison.Residuals before after physical
   /-- The checked triangulations have the same independently established Euler count. -/
   euler_eq : first.triangulation.eulerCharacteristic = last.triangulation.eulerCharacteristic
 
@@ -97,6 +161,52 @@ namespace PhysicalComparison
 
 variable {before : PeriodSamples firstRegion metric grid clock firstDepth}
   {after : PeriodSamples lastRegion metric grid clock lastDepth}
+
+/-- The original first measurement with its actual chart and boundary tags. -/
+public abbrev originalFirst (comparison : PhysicalComparison before after mesh) :
+    {actual : PeriodSamples firstRegion metric grid clock firstDepth // actual = before} :=
+  comparison.originals.beforeSample
+
+/-- The original second measurement with its actual chart and boundary tags. -/
+public abbrev originalLast (comparison : PhysicalComparison before after mesh) :
+    {actual : PeriodSamples lastRegion metric grid clock lastDepth // actual = after} :=
+  comparison.originals.afterSample
+
+/-- The first original chart measurement minus the common physical observation, in full turns. -/
+public abbrev firstArea (comparison : PhysicalComparison before after mesh) : Rational :=
+  comparison.residuals.firstArea
+
+/-- The first residual uses the exact original operands. -/
+public theorem firstArea_eq (comparison : PhysicalComparison before after mesh) :
+    comparison.firstArea = before.curvature - comparison.physical.total / grid.fullTurnDenominator :=
+  comparison.residuals.firstArea_eq
+
+/-- The second original chart measurement minus the same common physical observation, in full turns. -/
+public abbrev lastArea (comparison : PhysicalComparison before after mesh) : Rational :=
+  comparison.residuals.lastArea
+
+/-- The second residual uses the exact original operands. -/
+public theorem lastArea_eq (comparison : PhysicalComparison before after mesh) :
+    comparison.lastArea = after.curvature - comparison.physical.total / grid.fullTurnDenominator :=
+  comparison.residuals.lastArea_eq
+
+/-- The exact original signed smooth difference in full turns. -/
+public abbrev smooth (comparison : PhysicalComparison before after mesh) : Rational :=
+  comparison.residuals.smooth
+
+/-- The smooth difference is read using the two original measurements. -/
+public theorem smooth_eq (comparison : PhysicalComparison before after mesh) :
+    comparison.smooth = before.geodesic - after.geodesic :=
+  comparison.residuals.smooth_eq
+
+/-- The exact original signed corner difference in full turns. -/
+public abbrev corners (comparison : PhysicalComparison before after mesh) : Rational :=
+  comparison.residuals.corners
+
+/-- The corner difference is read using the two original measurements. -/
+public theorem corners_eq (comparison : PhysicalComparison before after mesh) :
+    comparison.corners = before.corners - after.corners :=
+  comparison.residuals.corners_eq
 
 /-- Each original component is checked against its part of the same positive squared request. -/
 @[expose] public def Paid (comparison : PhysicalComparison before after mesh) (request : Observation.Request) : Prop :=
@@ -200,9 +310,10 @@ public def compareOnPhysical (before : PeriodSamples firstRegion metric grid clo
     (request : Observation.Request) : ComparisonOutcome before after mesh request :=
   let reference := physical.total / grid.fullTurnDenominator
   let comparison : PhysicalComparison before after mesh :=
-    ⟨⟨before, rfl⟩, ⟨after, rfl⟩, physical, enclosed, before.curvature - reference, rfl,
-      after.curvature - reference, rfl, before.geodesic - after.geodesic, rfl,
-      before.corners - after.corners, rfl, euler⟩
+    ⟨⟨⟨before, rfl⟩, ⟨after, rfl⟩⟩, physical, enclosed,
+      ⟨before.curvature - reference, after.curvature - reference,
+        before.geodesic - after.geodesic, before.corners - after.corners,
+        ⟨rfl, rfl, rfl, rfl⟩⟩, euler⟩
   if affordable : comparison.Paid request then .paid comparison affordable else .inconclusive comparison affordable
 
 end PeriodSamples

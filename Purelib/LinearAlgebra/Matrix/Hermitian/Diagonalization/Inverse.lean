@@ -2,8 +2,11 @@ module
 
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization.Kernel
 public import Purelib.LinearAlgebra.Matrix.Triangular.Inverse
+import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Vector.Basic
+import Purelib.LinearAlgebra.Matrix.Multiplication
+import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-! Inversion from the retained diagonal of a Hermitian congruence. -/
@@ -13,11 +16,14 @@ public section
 namespace Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization
 
 open Purelib.Data
-open Gaussian.Basic (Canonical)
+open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr sumFin_ite_eq)
+open Gaussian.Basic (Canonical conj)
 open Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.LinearAlgebra renaming Matrix → SquareMatrix
+open Purelib.LinearAlgebra.Matrix (matrixOfFn matrixOfFn_apply matrix_ext)
 open Inverse.Scaled.Basic (ScaledInverse)
-open Multiplication (mul)
+open Multiplication (mul scaleIdentity scaleIdentity_apply)
+open Multiplication renaming mul_apply → matMul_apply
 
 /-- Compute the reciprocal at each original retained diagonal index. -/
 @[expose] def diagonalReciprocals {n : Nat} {matrix : SquareMatrix Canonical n}
@@ -35,17 +41,52 @@ theorem diagonal_upper {n : Nat} {matrix : SquareMatrix Canonical n}
 
 /-- Construct a two-sided diagonal inverse from the retained reciprocal table.
 
-The original diagonal and its computed reciprocal table are passed directly
-to the triangular inverse constructor; its common scalar is one. -/
+The original diagonal and its computed reciprocal table directly assemble the
+diagonal inverse matrix without triangular back-substitution; its common scalar is one. -/
 @[expose] def diagonalInverseFrom {n : Nat} {matrix : SquareMatrix Canonical n}
     (result : Diagonalization matrix) (reciprocals : Data.Vector Canonical n)
     (same : reciprocals = result.diagonalReciprocals)
     (nonzero : ∀ index, result.diagonal index index ≠ 0) :
     { inverse : ScaledInverse result.diagonal // inverse.scalar = 1 } :=
-  Triangular.inverseUpper result.diagonal result.diagonal_upper reciprocals (by
-    intro index
+  let inv : SquareMatrix Canonical n :=
+    matrixOfFn fun row column => if row = column then reciprocals row else 0
+  have hMul : ∀ index, result.diagonal index index * reciprocals index = 1 := fun index => by
     rw [same, diagonalReciprocals, vectorOfFn_apply]
-    exact Gaussian.Field.mul_inv _ (nonzero index))
+    exact Gaussian.Field.mul_inv _ (nonzero index)
+  ⟨{ scalar := 1
+     inverse := inv
+     left_identity := by
+       apply matrix_ext
+       intro row column
+       rw [matMul_apply, scaleIdentity_apply]
+       have hTerm : sumFin (fun middle => inv row middle * result.diagonal middle column) =
+           sumFin (fun middle => if middle = row then reciprocals row * result.diagonal row column else 0) := by
+         apply sumFin_congr
+         intro middle
+         rw [matrixOfFn_apply]
+         by_cases h : row = middle
+         · subst h; rw [ite_eq_left rfl, ite_eq_left rfl]
+         · rw [ite_eq_right h, ite_eq_right (Ne.symm h), zero_mul]
+       rw [hTerm, sumFin_ite_eq]
+       by_cases hrc : row = column
+       · subst hrc; rw [ite_eq_left rfl, mul_comm, hMul row]
+       · rw [ite_eq_right hrc, result.diagonal_valid row column hrc, mul_zero]
+     right_identity := by
+       apply matrix_ext
+       intro row column
+       rw [matMul_apply, scaleIdentity_apply]
+       have hTerm : sumFin (fun middle => result.diagonal row middle * inv middle column) =
+           sumFin (fun middle => if middle = column then result.diagonal row column * reciprocals column else 0) := by
+         apply sumFin_congr
+         intro middle
+         rw [matrixOfFn_apply]
+         by_cases h : middle = column
+         · subst h; rw [ite_eq_left rfl, ite_eq_left rfl]
+         · rw [ite_eq_right h, ite_eq_right h, mul_zero]
+       rw [hTerm, sumFin_ite_eq]
+       by_cases hrc : row = column
+       · subst hrc; rw [ite_eq_left rfl, hMul row]
+       · rw [ite_eq_right hrc, result.diagonal_valid row column hrc, zero_mul] }, rfl⟩
 
 /-- Compute the original diagonal's inverse using its own reciprocal table. -/
 @[expose] def diagonalInverse {n : Nat} {matrix : SquareMatrix Canonical n}
@@ -67,6 +108,42 @@ to the triangular inverse constructor; its common scalar is one. -/
 theorem adjointInverseBasis_scalar {n : Nat} {matrix : SquareMatrix Canonical n}
     (result : Diagonalization matrix) : result.adjointInverseBasis.scalar = 1 := rfl
 
+private theorem diagonal_inverse_offDiag {n : Nat} {matrix : SquareMatrix Canonical n}
+    (result : Diagonalization matrix)
+    (diagonal : { inverse : ScaledInverse result.diagonal // inverse.scalar = 1 })
+    (row col : Fin n) (hne : row ≠ col) : diagonal.val.inverse row col = 0 := by
+  have hDiagRow : result.diagonal row row * diagonal.val.inverse row row = 1 := by
+    have h := congrArg (fun M => M row row) diagonal.val.right_identity
+    rw [matMul_apply, diagonal.property, scaleIdentity_apply, ite_eq_left rfl] at h
+    have hTerm : sumFin (fun k => result.diagonal row k * diagonal.val.inverse k row) =
+        sumFin (fun k => if k = row then result.diagonal row row * diagonal.val.inverse row row else 0) := by
+      apply sumFin_congr
+      intro k
+      by_cases hk : k = row
+      · subst hk; rw [ite_eq_left rfl]
+      · rw [ite_eq_right hk, result.diagonal_valid row k (Ne.symm hk), zero_mul]
+    rw [hTerm, sumFin_ite_eq] at h
+    exact h
+  have hOff : result.diagonal row row * diagonal.val.inverse row col = 0 := by
+    have h := congrArg (fun M => M row col) diagonal.val.right_identity
+    rw [matMul_apply, diagonal.property, scaleIdentity_apply, ite_eq_right hne] at h
+    have hTerm : sumFin (fun k => result.diagonal row k * diagonal.val.inverse k col) =
+        sumFin (fun k => if k = row then result.diagonal row row * diagonal.val.inverse row col else 0) := by
+      apply sumFin_congr
+      intro k
+      by_cases hk : k = row
+      · subst hk; rw [ite_eq_left rfl]
+      · rw [ite_eq_right hk, result.diagonal_valid row k (Ne.symm hk), zero_mul]
+    rw [hTerm, sumFin_ite_eq] at h
+    exact h
+  calc
+    diagonal.val.inverse row col = 1 * diagonal.val.inverse row col := (one_mul _).symm
+    _ = (diagonal.val.inverse row row * result.diagonal row row) * diagonal.val.inverse row col := by
+      rw [mul_comm (diagonal.val.inverse row row), hDiagRow]
+    _ = diagonal.val.inverse row row * (result.diagonal row row * diagonal.val.inverse row col) := by
+      ring0
+    _ = 0 := by rw [hOff, mul_zero]
+
 /-- Construct a two-sided inverse of the original matrix from its retained diagonalization.
 
 The diagonal inverse uses the same computed reciprocal table. The actual
@@ -74,19 +151,42 @@ inverse basis and congruence identify the composed matrix with the original. -/
 @[expose] def matrixInverseFrom {n : Nat} {matrix : SquareMatrix Canonical n}
     (result : Diagonalization matrix)
     (diagonal : { inverse : ScaledInverse result.diagonal // inverse.scalar = 1 }) :
-    { inverse : ScaledInverse matrix // inverse.scalar = 1 } := by
-  let first := result.adjointInverseBasis.mul rfl diagonal.val diagonal.property
-  let last := result.basisInverse.symm result.basisInverse_scalar
-  let combined := first.mul rfl last rfl
-  have original := result.inverse_congruence
-  exact ⟨{ scalar := 1
-           inverse := combined.inverse
-           left_identity :=
-             (congrArg (fun candidate => mul combined.inverse candidate) original.symm).trans
-               combined.left_identity
-           right_identity :=
-             (congrArg (fun candidate => mul candidate combined.inverse) original.symm).trans
-               combined.right_identity }, rfl⟩
+    { inverse : ScaledInverse matrix // inverse.scalar = 1 } :=
+  let diagEntries : Data.Vector Canonical n := vectorOfFn fun k => diagonal.val.inverse k k
+  let inv : SquareMatrix Canonical n :=
+    matrixOfFn fun row col =>
+      sumFin fun k => result.basis row k * (diagEntries k * conj (result.basis col k))
+  have hInvEq : inv = mul result.basis (mul diagonal.val.inverse (adjoint result.basis)) := by
+    apply matrix_ext
+    intro row col
+    rw [matrixOfFn_apply, matMul_apply]
+    apply sumFin_congr
+    intro k
+    rw [vectorOfFn_apply, matMul_apply]
+    have hInner : sumFin (fun l => diagonal.val.inverse k l * adjoint result.basis l col) =
+        sumFin (fun l => if l = k then diagonal.val.inverse k k * conj (result.basis col k) else 0) := by
+      apply sumFin_congr
+      intro l
+      by_cases hlk : l = k
+      · subst hlk; rw [ite_eq_left rfl, adjoint_apply]
+      · rw [ite_eq_right hlk, diagonal_inverse_offDiag result diagonal k l (Ne.symm hlk), zero_mul]
+    rw [hInner, sumFin_ite_eq]
+  ⟨{ scalar := 1
+     inverse := inv
+     left_identity := by
+       let combined := (result.adjointInverseBasis.mul rfl diagonal.val diagonal.property).mul rfl
+         (result.basisInverse.symm result.basisInverse_scalar) rfl
+       have hEq : inv = combined.inverse := hInvEq
+       rw [hEq]
+       exact (congrArg (fun candidate => mul combined.inverse candidate) result.inverse_congruence.symm).trans
+         combined.left_identity
+     right_identity := by
+       let combined := (result.adjointInverseBasis.mul rfl diagonal.val diagonal.property).mul rfl
+         (result.basisInverse.symm result.basisInverse_scalar) rfl
+       have hEq : inv = combined.inverse := hInvEq
+       rw [hEq]
+       exact (congrArg (fun candidate => mul candidate combined.inverse) result.inverse_congruence.symm).trans
+         combined.right_identity }, rfl⟩
 
 /-- Compute an original-matrix inverse from the retained diagonal's nonzero entries. -/
 @[expose] def matrixInverse {n : Nat} {matrix : SquareMatrix Canonical n}

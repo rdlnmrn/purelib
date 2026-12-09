@@ -62,7 +62,6 @@ import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.Paths.PreparedPathTrace
 import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
 import Purelib.Riemann.Topology.PreparedBankRootChains
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices

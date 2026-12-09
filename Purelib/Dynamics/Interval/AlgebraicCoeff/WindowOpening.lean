@@ -21,6 +21,7 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Polynomial.Approximation.CoherentEvaluation
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
+import Purelib.Dynamics.Interval.RationalMap.IVT
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -1401,15 +1402,13 @@ def windowCycle_step20 :
 def windowInput : QuadInput :=
   { spec := sqrtTwoSpec
     map := logisticWindow
-    p0 := windowRoot0.1
-    p1 := windowRoot1.1
-    p2 := windowRoot2.1
-    p0Owner := windowRoot0.2.1
-    p1Owner := windowRoot1.2.1
-    p2Owner := windowRoot2.2.1
-    p0Real := windowRoot0.2.2.1
-    lt01 := (windowRoot0.2.2.2.2.1.trans (exactRatStrict (by decide +kernel))).trans windowRoot1.2.2.2.1
-    lt12 := (windowRoot1.2.2.2.2.1.trans (exactRatStrict (by decide +kernel))).trans windowRoot2.2.2.2.1
+    triple :=
+      { first := ⟨windowRoot0.1, windowRoot0.2.1⟩
+        second := ⟨windowRoot1.1, windowRoot1.2.1⟩
+        third := ⟨windowRoot2.1, windowRoot2.2.1⟩
+        p0Real := windowRoot0.2.2.1
+        lt01 := (windowRoot0.2.2.2.2.1.trans (exactRatStrict (by decide +kernel))).trans windowRoot1.2.2.2.1
+        lt12 := (windowRoot1.2.2.2.2.1.trans (exactRatStrict (by decide +kernel))).trans windowRoot2.2.2.2.1 }
     cycle := .inl ⟨windowCycle_step01, windowCycle_step12, windowCycle_step20⟩ }
 
 /-- Certified prime period-`n` algebraic orbit of `f_r(x) = (1 + √8) x (1 - x)` for any `n > 0`. -/

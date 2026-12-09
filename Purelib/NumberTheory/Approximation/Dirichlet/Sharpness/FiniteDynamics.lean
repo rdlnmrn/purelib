@@ -7,7 +7,6 @@ import Purelib.Measure.Distribution.Kernel.Iteration
 public import Purelib.Measure.Distribution.Markov.Block
 import Purelib.Measure.Distribution.Markov.Path.Basic
 public import Purelib.Measure.Sampling.Statistic
-import Purelib.Measure.Weighted.Event
 public import Purelib.NumberTheory.Approximation.Dirichlet.Sharpness.BadWindow
 public import Purelib.Measure.Distribution.Markov.Stationary.Basic
 import Purelib.Measure.Distribution.Markov.Stationary.Occupation
@@ -69,15 +68,13 @@ one bad-window witness. -/
         BadWindow threshold requestedScale
   | [], selected => by
       simp only [Data.List.pathHits,
-        Data.List.pathAvoids,
-        Measure.complementEvent, Bool.not_true] at selected
+        Data.List.pathAvoids, Bool.not_true] at selected
       cases selected
   | item :: remaining, selected => by
       cases hit : region.event item
       · apply region.badWindow_of_pathHits remaining
         simpa only [Data.List.pathHits,
-          Data.List.pathAvoids,
-          Measure.complementEvent, hit, Bool.not_false,
+          Data.List.pathAvoids, hit, Bool.not_false,
           Bool.true_and] using selected
       · exact region.realize item hit
 

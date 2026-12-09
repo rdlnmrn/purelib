@@ -1,6 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -174,6 +174,29 @@ theorem sourceParameters_last (forward : Bool) (range : PreparedAxisPartitions.I
 end SourceChordData
 
 set_option genInjectivity false in
+/-- Unit-interval, chord-readback, orientation, and endpoint-axis laws for a cached source chord fragment. -/
+structure SourceChordDataLaws (comparison : prepared.ClosedBoundaryComparison other requested minimum)
+    (vertical : Bool) (physical : PreparedAxisPartitions.Interval)
+    (index : Fin comparison.original.plans.length) (forward : Bool)
+    (range : PreparedAxisPartitions.Interval) (value : Stokes.PrimitivePoint) : Prop where
+  /-- Both retained source subinterval endpoints lie in the unit parent interval. -/
+  within : 0 ≤ range.lower ∧ range.upper ≤ 1
+  /-- The cached chord is the exact displacement of the retained source owner at its selected endpoints. -/
+  value_eq : value = SourceChordData.chordValue comparison index forward range
+  /-- The original parent is strictly increasing in the retained signed axis. -/
+  ordered :
+    SourceBlockParameters.signedAxis vertical forward ((comparison.Parent index).edge.point 0) <
+      SourceBlockParameters.signedAxis vertical forward ((comparison.Parent index).edge.point 1)
+  /-- The first retained source parameter reads the physical interval's lower coordinate. -/
+  first_axis :
+    SourceIntervals.axisCoordinate vertical
+      ((comparison.Parent index).edge.point (BoundaryTraceParameters.firstParameter forward range)) = physical.lower
+  /-- The last retained source parameter reads the physical interval's upper coordinate. -/
+  last_axis :
+    SourceIntervals.axisCoordinate vertical
+      ((comparison.Parent index).edge.point (BoundaryTraceParameters.lastParameter forward range)) = physical.upper
+
+set_option genInjectivity false in
 /-- A cached source fragment retaining its original closed-bank parent, oriented unit subinterval, endpoint chord and
 full dyadic sample.
 
@@ -181,33 +204,66 @@ The axis certificates identify the physical interval while the sample preserves 
 area. -/
 structure SourceChordData (comparison : prepared.ClosedBoundaryComparison other requested minimum)
     (vertical : Bool) (physical : PreparedAxisPartitions.Interval) where
-  /-- The exact original source parent position in the closed comparison bank. -/ index : Fin
-    comparison.original.plans.length
-  /-- The retained direction of the source parameter traversal. -/ forward : Bool
-  /-- The original proper source parameter subinterval. -/ range : PreparedAxisPartitions.Interval
-  /-- Both retained source subinterval endpoints lie in the unit parent interval. -/ within : 0 ≤ range.lower ∧
-    range.upper ≤ 1
-  /-- The cached paired primitive endpoint chord of this original source fragment. -/ value : Stokes.PrimitivePoint
-  /-- The cached chord is the exact displacement of the retained source owner at its selected endpoints. -/ value_eq :
-    value = SourceChordData.chordValue comparison index forward range
-  /-- The original parent is strictly increasing in the retained signed axis. -/ ordered :
-    SourceBlockParameters.signedAxis vertical forward ((comparison.Parent index).edge.point 0) <
-    SourceBlockParameters.signedAxis vertical forward ((comparison.Parent index).edge.point 1)
-  /-- The first retained source parameter reads the physical interval's lower coordinate. -/ first_axis :
-    SourceIntervals.axisCoordinate vertical
-    ((comparison.Parent index).edge.point (BoundaryTraceParameters.firstParameter forward range)) = physical.lower
-  /-- The last retained source parameter reads the physical interval's upper coordinate. -/ last_axis :
-    SourceIntervals.axisCoordinate vertical
-    ((comparison.Parent index).edge.point (BoundaryTraceParameters.lastParameter forward range)) = physical.upper
-  /-- The retained dyadic sampling depth of this exact source fragment. -/ depth : Nat
-  /-- The cached centered sample on the original parent and retained parameter interval. -/ sample :
-    SourceChordData.SourceSample comparison index forward range depth
+  /-- The exact original source parent position in the closed comparison bank. -/
+  index : Fin comparison.original.plans.length
+  /-- The retained direction of the source parameter traversal. -/
+  forward : Bool
+  /-- The original proper source parameter subinterval. -/
+  range : PreparedAxisPartitions.Interval
+  /-- The cached paired primitive endpoint chord of this original source fragment. -/
+  value : Stokes.PrimitivePoint
+  /-- The retained dyadic sampling depth of this exact source fragment. -/
+  depth : Nat
+  /-- The cached centered sample on the original parent and retained parameter interval. -/
+  sample : SourceChordData.SourceSample comparison index forward range depth
+  /-- Unit-interval, chord-readback, orientation, and endpoint-axis laws. -/
+  laws : SourceChordDataLaws comparison vertical physical index forward range value
 
 constructive_injectivity SourceChordData
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceChordData
+
+/-- Both retained source subinterval endpoints lie in the unit parent interval. -/
+theorem within {comparison : prepared.ClosedBoundaryComparison other requested minimum}
+    {vertical : Bool} {physical : PreparedAxisPartitions.Interval}
+    (chord : SourceChordData comparison vertical physical) :
+    0 ≤ chord.range.lower ∧ chord.range.upper ≤ 1 :=
+  chord.laws.within
+
+/-- The cached chord is the exact displacement of the retained source owner at its selected endpoints. -/
+theorem value_eq {comparison : prepared.ClosedBoundaryComparison other requested minimum}
+    {vertical : Bool} {physical : PreparedAxisPartitions.Interval}
+    (chord : SourceChordData comparison vertical physical) :
+    chord.value = chordValue comparison chord.index chord.forward chord.range :=
+  chord.laws.value_eq
+
+/-- The original parent is strictly increasing in the retained signed axis. -/
+theorem ordered {comparison : prepared.ClosedBoundaryComparison other requested minimum}
+    {vertical : Bool} {physical : PreparedAxisPartitions.Interval}
+    (chord : SourceChordData comparison vertical physical) :
+    SourceBlockParameters.signedAxis vertical chord.forward ((comparison.Parent chord.index).edge.point 0) <
+      SourceBlockParameters.signedAxis vertical chord.forward ((comparison.Parent chord.index).edge.point 1) :=
+  chord.laws.ordered
+
+/-- The first retained source parameter reads the physical interval's lower coordinate. -/
+theorem first_axis {comparison : prepared.ClosedBoundaryComparison other requested minimum}
+    {vertical : Bool} {physical : PreparedAxisPartitions.Interval}
+    (chord : SourceChordData comparison vertical physical) :
+    SourceIntervals.axisCoordinate vertical
+      ((comparison.Parent chord.index).edge.point (BoundaryTraceParameters.firstParameter chord.forward chord.range)) =
+        physical.lower :=
+  chord.laws.first_axis
+
+/-- The last retained source parameter reads the physical interval's upper coordinate. -/
+theorem last_axis {comparison : prepared.ClosedBoundaryComparison other requested minimum}
+    {vertical : Bool} {physical : PreparedAxisPartitions.Interval}
+    (chord : SourceChordData comparison vertical physical) :
+    SourceIntervals.axisCoordinate vertical
+      ((comparison.Parent chord.index).edge.point (BoundaryTraceParameters.lastParameter chord.forward chord.range)) =
+        physical.upper :=
+  chord.laws.last_axis
 
 /-- Cache the original selected parent, oriented parameter interval, exact endpoint chord and complete dyadic source
 sample. -/
@@ -219,11 +275,19 @@ sample. -/
       SourceBlockParameters.signedAxis vertical forward ((comparison.Parent index).edge.point 1))
     (depth : Nat) : SourceChordData comparison
       vertical physical :=
-  ⟨index, forward, range.val, range.property.1,
-    chordValue comparison index forward range.val,
-    rfl,
-    ordered, (range.endpoint_axes ordered).1, (range.endpoint_axes ordered).2, depth,
-    CenteredBilinearPath.Sample.build _⟩
+  { index := index
+    forward := forward
+    range := range.val
+    value := chordValue comparison index forward range.val
+    depth := depth
+    sample := CenteredBilinearPath.Sample.build _
+    laws := by
+      exact
+        { within := range.property.1
+          value_eq := rfl
+          ordered := ordered
+          first_axis := (range.endpoint_axes ordered).1
+          last_axis := (range.endpoint_axes ordered).2 } }
 
 /-- Read the complete original increment path from the cached source sample. -/
 @[expose] def increments {comparison : prepared.ClosedBoundaryComparison other requested minimum}

@@ -4,7 +4,7 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.ContinuedCo
 public import Purelib.Riemann.Paths.OwnerTraceReadings.Comparison
 import Purelib.Riemann.Normalization.InverseModelOverlapCocycle
 import Purelib.Riemann.Normalization.InverseModelRefinementSigns
-import Purelib.Riemann.Normalization.InverseModelEdgeTransition
+public import Purelib.Riemann.Normalization.InverseModelEdgeTransition
 import Purelib.Riemann.Branches.PreparedPolynomialSheetPropagation
 import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
 

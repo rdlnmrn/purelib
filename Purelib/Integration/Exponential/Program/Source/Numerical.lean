@@ -2,7 +2,7 @@ module
 public import Purelib.Integration.Exponential.Program.Source.Comparison
 public import Purelib.Integration.Cell.Source.Numerical
 public import Purelib.Integration.Cell.Numerical.Common.Weights
-public import Purelib.Approximation.Gaussian.Exponential.Horner.Real.Numerical
+import Purelib.Approximation.Gaussian.Exponential.Horner.Real.Numerical
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 /-!

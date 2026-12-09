@@ -340,31 +340,41 @@ namespace CertifiedClosedModel
 end CertifiedClosedModel
 
 set_option genInjectivity false in
+/-- An ambient rectangle, endpoints, and polynomial-clear connector for a prepared double path. -/
+structure PreparedDoublePathGeometry {genus : Nat} (curve : Basic.HyperellipticCurve genus) where
+  /-- The rational rectangle containing the original connector. -/
+  ambient : Box
+  /-- The connector's exact starting parameter. -/
+  start : Gaussian
+  /-- The connector's exact final parameter. -/
+  finish : Gaussian
+  /-- The original polynomial-clear connector between the retained endpoints. -/
+  basePath : Geometry.ClearPath curve.polynomial ambient start finish
+
+set_option genInjectivity false in
 /-- A clear connector with retained forward and reverse dyadic root banks.
 
 Both banks use the exact original path and its reversal, a common selected depth and positive root diameter, while
 retaining their distinct endpoint root owners. -/
 structure PreparedDoublePath {genus : Nat}
     (curve : Basic.HyperellipticCurve genus) where
-  /-- The rational rectangle containing the original connector. -/ ambient : Box
-  /-- The connector's exact starting parameter. -/ start : Gaussian
-  /-- The connector's exact final parameter. -/ finish : Gaussian
-  /-- The original polynomial-clear connector between the retained endpoints. -/ basePath :
-    Geometry.ClearPath
-    curve.polynomial ambient start finish
-  /-- The common selected dyadic depth of the forward and reverse root banks. -/ depth : Nat
-  /-- The requested upper bound on the retained root diameters. -/ rootDiameter : Coordinate
-  /-- The retained root-diameter request is strictly positive. -/ rootDiameterPositive : 0 < rootDiameter
-  /-- The square-root continuation owner at the forward path's exact starting parameter. -/ forwardOwner : Owner
-    (curve.polynomial.eval start)
-  /-- The checked dyadic bank for the retained forward path and starting owner. -/ forwardChecked : DyadicBank depth
-    rootDiameter rootDiameterPositive
-    basePath forwardOwner
-  /-- The square-root continuation owner at the reverse path's exact starting parameter. -/ backwardOwner : Owner
-    (curve.polynomial.eval finish)
-  /-- The checked dyadic bank for the retained reverse path and starting owner. -/ backwardChecked : DyadicBank depth
-    rootDiameter rootDiameterPositive
-    (ClearPath.reverse basePath) backwardOwner
+  /-- The retained ambient rectangle, endpoints, and polynomial-clear connector. -/
+  geometry : PreparedDoublePathGeometry curve
+  /-- The common selected dyadic depth of the forward and reverse root banks. -/
+  depth : Nat
+  /-- The requested upper bound on the retained root diameters. -/
+  rootDiameter : Coordinate
+  /-- The retained root-diameter request is strictly positive. -/
+  rootDiameterPositive : 0 < rootDiameter
+  /-- The square-root continuation owner at the forward path's exact starting parameter. -/
+  forwardOwner : Owner (curve.polynomial.eval geometry.start)
+  /-- The checked dyadic bank for the retained forward path and starting owner. -/
+  forwardChecked : DyadicBank depth rootDiameter rootDiameterPositive geometry.basePath forwardOwner
+  /-- The square-root continuation owner at the reverse path's exact starting parameter. -/
+  backwardOwner : Owner (curve.polynomial.eval geometry.finish)
+  /-- The checked dyadic bank for the retained reverse path and starting owner. -/
+  backwardChecked : DyadicBank depth rootDiameter rootDiameterPositive (ClearPath.reverse geometry.basePath)
+    backwardOwner
 
 constructive_injectivity PreparedDoublePath
 
@@ -373,6 +383,27 @@ namespace PreparedDoublePath
 open Purelib.Data
 open Purelib.Riemann.Topology
 open Purelib.Riemann.Paths
+
+/-- The rational rectangle containing the original connector. -/
+abbrev ambient {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedDoublePath curve) : Box :=
+  data.geometry.ambient
+
+/-- The connector's exact starting parameter. -/
+abbrev start {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedDoublePath curve) : Gaussian :=
+  data.geometry.start
+
+/-- The connector's exact final parameter. -/
+abbrev finish {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedDoublePath curve) : Gaussian :=
+  data.geometry.finish
+
+/-- The original polynomial-clear connector between the retained endpoints. -/
+abbrev basePath {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedDoublePath curve) :
+    Geometry.ClearPath curve.polynomial data.ambient data.start data.finish :=
+  data.geometry.basePath
 
 /-- Prepare the original connector and its reversal together at one selected dyadic depth.
 
@@ -394,10 +425,11 @@ and reverse banks retain that shared selected depth. -/
         (ClearPath.reverse_withinAmbient basePath within) backwardOwner]
     rootDiameter rootDiameterPositive
   exact
-    { ambient := ambient
-      start := start
-      finish := finish
-      basePath := basePath
+    { geometry :=
+        { ambient := ambient
+          start := start
+          finish := finish
+          basePath := basePath }
       depth := selected.depth
       rootDiameter := rootDiameter
       rootDiameterPositive := rootDiameterPositive
@@ -634,7 +666,7 @@ theorem certifiedModel_cellCount_eq_dyadic {genus : Nat}
     (data.certifiedModel differential).lifted.cellCount =
       2 * (2 ^ data.depth * data.basePath.segmentCount) + 2 := by
   rw [certifiedModel_cellCount]
-  simp only [forward, backward]
+  simp only [forward, backward, basePath]
   rw [
     PreparedPath.DyadicBank.prepared_stepCount
       data.forwardChecked,
@@ -660,56 +692,61 @@ theorem certifiedModel_cellCount_eq_dyadic {genus : Nat}
 end PreparedDoublePath
 
 set_option genInjectivity false in
+/-- An ambient rectangle, winding-one root-isolation state and its closed boundary path. -/
+structure PreparedBoundaryEndpoint {genus : Nat} (curve : Basic.HyperellipticCurve genus) where
+  /-- The ambient rectangle for the original boundary path. -/
+  ambient : Box
+  /-- The retained root-isolation state and its exact box. -/
+  state : State.WindingOne.Basic.WindingOneState curve.polynomial ambient
+  /-- The original clear boundary path based at the state box anchor. -/
+  boundaryPath : Geometry.ClearPath curve.polynomial state.box state.box.anchor state.box.anchor
+
+set_option genInjectivity false in
+/-- Left and right winding-one boundary endpoints with their connecting clear path. -/
+structure PreparedBoundaryGeometry {genus : Nat} (curve : Basic.HyperellipticCurve genus) where
+  /-- The left winding-one endpoint and boundary path. -/
+  left : PreparedBoundaryEndpoint curve
+  /-- The right winding-one endpoint and boundary path. -/
+  right : PreparedBoundaryEndpoint curve
+  /-- The ambient rectangle for the original connecting path. -/
+  connectorAmbient : Box
+  /-- The original clear path from the left box anchor to the right box anchor. -/
+  connector : Geometry.ClearPath curve.polynomial connectorAmbient left.state.box.anchor right.state.box.anchor
+
+set_option genInjectivity false in
+/-- A selected dyadic depth, starting square-root owner and checked dyadic bank along one clear path. -/
+structure PreparedBoundaryBank {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {ambient : Box} {start finish : Gaussian}
+    (path : Geometry.ClearPath curve.polynomial ambient start finish)
+    (rootDiameter : Coordinate) (rootDiameterPositive : 0 < rootDiameter) where
+  /-- The selected dyadic depth of the retained bank. -/
+  depth : Nat
+  /-- The square-root continuation owner at the path's exact starting parameter. -/
+  owner : Owner (curve.polynomial.eval start)
+  /-- The checked dyadic bank for the retained path and starting owner. -/
+  checked : DyadicBank depth rootDiameter rootDiameterPositive path owner
+
+set_option genInjectivity false in
 /-- The original connector and two winding-one boundary paths with four retained root banks.
 
 The forward, right-boundary, reverse and left-boundary pieces keep distinct exact owners and selected dyadic depths,
 sharing the same positive requested root diameter. -/
 structure PreparedBoundaryDoublePath {genus : Nat}
     (curve : Basic.HyperellipticCurve genus) where
-  /-- The ambient rectangle for the original left boundary path. -/ leftAmbient : Box
-  /-- The ambient rectangle for the original right boundary path. -/ rightAmbient : Box
-  /-- The ambient rectangle for the original connecting path. -/ connectorAmbient : Box
-  /-- The retained left root-isolation state and its exact box. -/ leftState : State.WindingOne.Basic.WindingOneState
-    curve.polynomial leftAmbient
-  /-- The retained right root-isolation state and its exact box. -/ rightState : State.WindingOne.Basic.WindingOneState
-    curve.polynomial rightAmbient
-  /-- The original clear path from the left box anchor to the right box anchor. -/ connector :
-    Geometry.ClearPath curve.polynomial connectorAmbient
-    leftState.box.anchor rightState.box.anchor
-  /-- The original clear boundary path based at the right box anchor. -/ rightBoundaryPath :
-    Geometry.ClearPath curve.polynomial rightState.box
-    rightState.box.anchor rightState.box.anchor
-  /-- The original clear boundary path based at the left box anchor. -/ leftBoundaryPath : Geometry.ClearPath
-    curve.polynomial leftState.box
-    leftState.box.anchor leftState.box.anchor
-  /-- The selected dyadic depth of the forward connector bank. -/ forwardDepth : Nat
-  /-- The selected dyadic depth of the right boundary bank. -/ rightBoundaryDepth : Nat
-  /-- The selected dyadic depth of the reverse connector bank. -/ backwardDepth : Nat
-  /-- The selected dyadic depth of the left boundary bank. -/ leftBoundaryDepth : Nat
-  /-- The requested upper bound on the retained root diameters. -/ rootDiameter : Coordinate
-  /-- The retained root-diameter request is strictly positive. -/ rootDiameterPositive : 0 < rootDiameter
-  /-- The square-root continuation owner at the forward path's exact starting parameter. -/ forwardOwner : Owner
-    (curve.polynomial.eval leftState.box.anchor)
-  /-- The checked dyadic bank for the retained forward path and starting owner. -/ forwardChecked : DyadicBank
-    forwardDepth rootDiameter rootDiameterPositive
-    connector forwardOwner
-  /-- The square-root owner at the right boundary's exact starting parameter. -/ rightBoundaryOwner : Owner
-    (curve.polynomial.eval rightState.box.anchor)
-  /-- The checked dyadic bank for the retained right boundary path and owner. -/ rightBoundaryChecked : DyadicBank
-    rightBoundaryDepth rootDiameter
-    rootDiameterPositive
-    rightBoundaryPath rightBoundaryOwner
-  /-- The square-root continuation owner at the reverse path's exact starting parameter. -/ backwardOwner : Owner
-    (curve.polynomial.eval rightState.box.anchor)
-  /-- The checked dyadic bank for the retained reverse path and starting owner. -/ backwardChecked : DyadicBank
-    backwardDepth rootDiameter rootDiameterPositive
-    (ClearPath.reverse connector) backwardOwner
-  /-- The square-root owner at the left boundary's exact starting parameter. -/ leftBoundaryOwner : Owner
-    (curve.polynomial.eval leftState.box.anchor)
-  /-- The checked dyadic bank for the retained left boundary path and owner. -/ leftBoundaryChecked : DyadicBank
-    leftBoundaryDepth rootDiameter
-    rootDiameterPositive
-    leftBoundaryPath leftBoundaryOwner
+  /-- The left and right winding-one endpoints, boundary paths and connecting clear path. -/
+  geometry : PreparedBoundaryGeometry curve
+  /-- The requested upper bound on the retained root diameters. -/
+  rootDiameter : Coordinate
+  /-- The retained root-diameter request is strictly positive. -/
+  rootDiameterPositive : 0 < rootDiameter
+  /-- The retained depth, owner and checked bank for the forward connector path. -/
+  forwardBank : PreparedBoundaryBank geometry.connector rootDiameter rootDiameterPositive
+  /-- The retained depth, owner and checked bank for the right boundary path. -/
+  rightBoundaryBank : PreparedBoundaryBank geometry.right.boundaryPath rootDiameter rootDiameterPositive
+  /-- The retained depth, owner and checked bank for the reverse connector path. -/
+  backwardBank : PreparedBoundaryBank (ClearPath.reverse geometry.connector) rootDiameter rootDiameterPositive
+  /-- The retained depth, owner and checked bank for the left boundary path. -/
+  leftBoundaryBank : PreparedBoundaryBank geometry.left.boundaryPath rootDiameter rootDiameterPositive
 
 constructive_injectivity PreparedBoundaryDoublePath
 
@@ -719,6 +756,126 @@ open Purelib.Data
 open Purelib.Riemann.RootContinuation
 open Purelib.Riemann.Topology
 open Purelib.Riemann.Paths
+
+/-- The ambient rectangle for the original left boundary path. -/
+abbrev leftAmbient {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedBoundaryDoublePath curve) : Box :=
+  data.geometry.left.ambient
+
+/-- The ambient rectangle for the original right boundary path. -/
+abbrev rightAmbient {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedBoundaryDoublePath curve) : Box :=
+  data.geometry.right.ambient
+
+/-- The ambient rectangle for the original connecting path. -/
+abbrev connectorAmbient {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedBoundaryDoublePath curve) : Box :=
+  data.geometry.connectorAmbient
+
+/-- The retained left root-isolation state and its exact box. -/
+abbrev leftState {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedBoundaryDoublePath curve) :
+    State.WindingOne.Basic.WindingOneState curve.polynomial data.leftAmbient :=
+  data.geometry.left.state
+
+/-- The retained right root-isolation state and its exact box. -/
+abbrev rightState {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedBoundaryDoublePath curve) :
+    State.WindingOne.Basic.WindingOneState curve.polynomial data.rightAmbient :=
+  data.geometry.right.state
+
+/-- The original clear path from the left box anchor to the right box anchor. -/
+abbrev connector {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedBoundaryDoublePath curve) :
+    Geometry.ClearPath curve.polynomial data.connectorAmbient
+      data.leftState.box.anchor data.rightState.box.anchor :=
+  data.geometry.connector
+
+/-- The original clear boundary path based at the right box anchor. -/
+abbrev rightBoundaryPath {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedBoundaryDoublePath curve) :
+    Geometry.ClearPath curve.polynomial data.rightState.box
+      data.rightState.box.anchor data.rightState.box.anchor :=
+  data.geometry.right.boundaryPath
+
+/-- The original clear boundary path based at the left box anchor. -/
+abbrev leftBoundaryPath {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedBoundaryDoublePath curve) :
+    Geometry.ClearPath curve.polynomial data.leftState.box
+      data.leftState.box.anchor data.leftState.box.anchor :=
+  data.geometry.left.boundaryPath
+
+/-- The selected dyadic depth of the forward connector bank. -/
+abbrev forwardDepth {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedBoundaryDoublePath curve) : Nat :=
+  data.forwardBank.depth
+
+/-- The selected dyadic depth of the right boundary bank. -/
+abbrev rightBoundaryDepth {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedBoundaryDoublePath curve) : Nat :=
+  data.rightBoundaryBank.depth
+
+/-- The selected dyadic depth of the reverse connector bank. -/
+abbrev backwardDepth {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedBoundaryDoublePath curve) : Nat :=
+  data.backwardBank.depth
+
+/-- The selected dyadic depth of the left boundary bank. -/
+abbrev leftBoundaryDepth {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedBoundaryDoublePath curve) : Nat :=
+  data.leftBoundaryBank.depth
+
+/-- The square-root continuation owner at the forward path's exact starting parameter. -/
+abbrev forwardOwner {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedBoundaryDoublePath curve) :
+    Owner (curve.polynomial.eval data.leftState.box.anchor) :=
+  data.forwardBank.owner
+
+/-- The checked dyadic bank for the retained forward path and starting owner. -/
+abbrev forwardChecked {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedBoundaryDoublePath curve) :
+    DyadicBank data.forwardDepth data.rootDiameter data.rootDiameterPositive
+      data.connector data.forwardOwner :=
+  data.forwardBank.checked
+
+/-- The square-root owner at the right boundary's exact starting parameter. -/
+abbrev rightBoundaryOwner {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedBoundaryDoublePath curve) :
+    Owner (curve.polynomial.eval data.rightState.box.anchor) :=
+  data.rightBoundaryBank.owner
+
+/-- The checked dyadic bank for the retained right boundary path and owner. -/
+abbrev rightBoundaryChecked {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedBoundaryDoublePath curve) :
+    DyadicBank data.rightBoundaryDepth data.rootDiameter data.rootDiameterPositive
+      data.rightBoundaryPath data.rightBoundaryOwner :=
+  data.rightBoundaryBank.checked
+
+/-- The square-root continuation owner at the reverse path's exact starting parameter. -/
+abbrev backwardOwner {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedBoundaryDoublePath curve) :
+    Owner (curve.polynomial.eval data.rightState.box.anchor) :=
+  data.backwardBank.owner
+
+/-- The checked dyadic bank for the retained reverse path and starting owner. -/
+abbrev backwardChecked {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedBoundaryDoublePath curve) :
+    DyadicBank data.backwardDepth data.rootDiameter data.rootDiameterPositive
+      (ClearPath.reverse data.connector) data.backwardOwner :=
+  data.backwardBank.checked
+
+/-- The square-root owner at the left boundary's exact starting parameter. -/
+abbrev leftBoundaryOwner {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedBoundaryDoublePath curve) :
+    Owner (curve.polynomial.eval data.leftState.box.anchor) :=
+  data.leftBoundaryBank.owner
+
+/-- The checked dyadic bank for the retained left boundary path and owner. -/
+abbrev leftBoundaryChecked {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    (data : PreparedBoundaryDoublePath curve) :
+    DyadicBank data.leftBoundaryDepth data.rootDiameter data.rootDiameterPositive
+      data.leftBoundaryPath data.leftBoundaryOwner :=
+  data.leftBoundaryBank.checked
 
 /-- Prepare the original four boundary-cycle root banks with the selected execution mode.
 
@@ -769,28 +926,35 @@ sequential execution of the same four retained finite preparations. -/
   let backwardSelected := selected.2.2.1
   let left := selected.2.2.2
   exact
-    { leftAmbient := leftAmbient
-      rightAmbient := rightAmbient
-      connectorAmbient := connectorAmbient
-      leftState := leftState
-      rightState := rightState
-      connector := connector
-      rightBoundaryPath := rightBoundary
-      leftBoundaryPath := leftBoundary
-      forwardDepth := forward.depth
-      rightBoundaryDepth := right.depth
-      backwardDepth := backwardSelected.depth
-      leftBoundaryDepth := left.depth
+    { geometry :=
+        { left :=
+            { ambient := leftAmbient
+              state := leftState
+              boundaryPath := leftBoundary }
+          right :=
+            { ambient := rightAmbient
+              state := rightState
+              boundaryPath := rightBoundary }
+          connectorAmbient := connectorAmbient
+          connector := connector }
       rootDiameter := rootDiameter
       rootDiameterPositive := rootDiameterPositive
-      forwardOwner := forwardOwner
-      forwardChecked := forward.banks.head
-      rightBoundaryOwner := rightBoundaryOwner
-      rightBoundaryChecked := right.banks.head
-      backwardOwner := backwardOwner
-      backwardChecked := backwardSelected.banks.head
-      leftBoundaryOwner := leftBoundaryOwner
-      leftBoundaryChecked := left.banks.head }
+      forwardBank :=
+        { depth := forward.depth
+          owner := forwardOwner
+          checked := forward.banks.head }
+      rightBoundaryBank :=
+        { depth := right.depth
+          owner := rightBoundaryOwner
+          checked := right.banks.head }
+      backwardBank :=
+        { depth := backwardSelected.depth
+          owner := backwardOwner
+          checked := backwardSelected.banks.head }
+      leftBoundaryBank :=
+        { depth := left.depth
+          owner := leftBoundaryOwner
+          checked := left.banks.head } }
 
 /-- Prepare the original four boundary-cycle banks with parallel execution. -/
 @[expose] def total := @totalWithExecution true

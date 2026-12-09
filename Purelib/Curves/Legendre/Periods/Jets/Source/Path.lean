@@ -31,14 +31,8 @@ open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Curves.Legendre.PicardFuchs
 
 set_option genInjectivity false in
-/-- One original lifted cell with its actual shared source request and internally controlled relation primitives.
-
-The original continued chart and lifted-cell index are retained. Endpoint
-membership admits the whole original segment, while the selected source
-request determines the six local coefficient tables and all three actual
-primitive comparisons. -/
-structure Cell {parameter : Canonical} {start finish : LiftedPoint 2}
-    (liftedCell : LiftedCell start finish) where
+/-- The retained continued inverse-root chart, budget cache and source selection for a lifted cell. -/
+structure CellSource (parameter : Canonical) where
   /-- The original continued-chart observation count. -/
   count : Nat
   /-- The original continued inverse-root chart owner. -/
@@ -51,20 +45,65 @@ structure Cell {parameter : Canonical} {start finish : LiftedPoint 2}
   target : Rational
   /-- The original finite source selection and all six polynomial caches constructed at its chosen depth. -/
   request : Request cache floor target
+
+set_option genInjectivity false in
+/-- One original lifted cell with its actual shared source request and internally controlled relation primitives.
+
+The original continued chart and lifted-cell index are retained. Endpoint
+membership admits the whole original segment, while the selected source
+request determines the six local coefficient tables and all three actual
+primitive comparisons. -/
+structure Cell {parameter : Canonical} {start finish : LiftedPoint 2}
+    (liftedCell : LiftedCell start finish) where
+  /-- The retained continued chart, budget cache and source selection for this cell. -/
+  source : CellSource parameter
   /-- The retained allowance used by the six original differential cells. -/
   allowance : Rational
   /-- The literal original cell models consuming this source request. -/
-  models : CellModels request start.coordinate finish.coordinate allowance
+  models : CellModels source.request start.coordinate finish.coordinate allowance
   /-- The original starting coordinate lies in this actual continued chart. -/
-  startInside : patch.box.Contains start.coordinate
+  startInside : source.patch.box.Contains start.coordinate
   /-- The original finishing coordinate lies in this actual continued chart. -/
-  finishInside : patch.box.Contains finish.coordinate
+  finishInside : source.patch.box.Contains finish.coordinate
   /-- The source-derived primitive comparisons of the three original relation cells. -/
   primitives : PrimitiveModels models
 
 constructive_injectivity Cell
 
 namespace Cell
+
+/-- The original continued-chart observation count. -/
+abbrev count {parameter : Canonical} {start finish : LiftedPoint 2}
+    {liftedCell : LiftedCell start finish} (cell : Cell (parameter := parameter) liftedCell) : Nat :=
+  cell.source.count
+
+/-- The original continued inverse-root chart owner. -/
+abbrev patch {parameter : Canonical} {start finish : LiftedPoint 2}
+    {liftedCell : LiftedCell start finish} (cell : Cell (parameter := parameter) liftedCell) :
+    ContinuedNeighborhood (Paths.polynomial parameter) cell.count :=
+  cell.source.patch
+
+/-- The original cached relation and derivative budgets of that chart. -/
+abbrev cache {parameter : Canonical} {start finish : LiftedPoint 2}
+    {liftedCell : LiftedCell start finish} (cell : Cell (parameter := parameter) liftedCell) :
+    Cache cell.patch :=
+  cell.source.cache
+
+/-- The original finite depth floor used for this source selection. -/
+abbrev floor {parameter : Canonical} {start finish : LiftedPoint 2}
+    {liftedCell : LiftedCell start finish} (cell : Cell (parameter := parameter) liftedCell) : Nat :=
+  cell.source.floor
+
+/-- The actual original positive source-error target. -/
+abbrev target {parameter : Canonical} {start finish : LiftedPoint 2}
+    {liftedCell : LiftedCell start finish} (cell : Cell (parameter := parameter) liftedCell) : Rational :=
+  cell.source.target
+
+/-- The original finite source selection and all six polynomial caches constructed at its chosen depth. -/
+abbrev request {parameter : Canonical} {start finish : LiftedPoint 2}
+    {liftedCell : LiftedCell start finish} (cell : Cell (parameter := parameter) liftedCell) :
+    Request cell.cache cell.floor cell.target :=
+  cell.source.request
 
 /-- Attach the literal retained coefficient models to their original lifted segment and derive the primitive caches. -/
 @[expose] def ofModels {parameter : Canonical} {count : Nat}
@@ -75,7 +114,7 @@ namespace Cell
     (startInside : patch.box.Contains start.coordinate) (finishInside : patch.box.Contains finish.coordinate) :
     Cell (parameter := parameter) liftedCell :=
   let primitives := PrimitiveModels.build models startInside finishInside
-  ⟨count, patch, cache, floor, target, request, allowance, models, startInside, finishInside, primitives⟩
+  ⟨⟨count, patch, cache, floor, target, request⟩, allowance, models, startInside, finishInside, primitives⟩
 
 /-- Attach a selected original regular source to one original lifted segment and construct its cell caches once. -/
 @[expose] def ofRequest {parameter : Canonical} {count : Nat}

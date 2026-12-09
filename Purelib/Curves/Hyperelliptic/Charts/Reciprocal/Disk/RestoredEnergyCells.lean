@@ -157,14 +157,17 @@ Reuse the retained radial roots, keep both endpoint corrections and preserve the
       ring1, Gaussian.Norm.Basic.normSq_neg]
     exact pair.pair.last_close.le.trans (Fraction.Order.Field.divide_le_self joinNonnegative (by
         decide : (1 : Normalization.InverseRootPolynomial.Coordinate) ≤ 4))
-  exact ⟨raw, original.sample.firstValue, original.sample.lastValue, pair.pair.firstValue, pair.pair.lastValue,
-    pair.pair.first_close.le.trans (Fraction.Order.Field.divide_le_self joinNonnegative (by
-        decide : (1 : Normalization.InverseRootPolynomial.Coordinate) ≤ 4)), lastOld, firstChart, lastChart,
-    firstOffset.le.trans (ChartCorrectedCells.tolerance_le_target request),
-      lastOffset.le.trans (ChartCorrectedCells.tolerance_le_target request),
-    firstOffset.le.trans request.small, lastOffset.le.trans request.small,
-    Path.IncrementRestoration.potential raw.firstRadial raw.firstValue pair.pair.firstValue,
-      Path.IncrementRestoration.potential raw.lastRadial raw.lastValue pair.pair.lastValue, rfl, rfl,
+  exact ⟨raw,
+    ⟨original.sample.firstValue, pair.pair.firstValue,
+      Path.IncrementRestoration.potential raw.firstRadial raw.firstValue pair.pair.firstValue⟩,
+    ⟨original.sample.lastValue, pair.pair.lastValue,
+      Path.IncrementRestoration.potential raw.lastRadial raw.lastValue pair.pair.lastValue⟩,
+    ⟨pair.pair.first_close.le.trans (Fraction.Order.Field.divide_le_self joinNonnegative (by
+        decide : (1 : Normalization.InverseRootPolynomial.Coordinate) ≤ 4)),
+      firstChart, firstOffset.le.trans (ChartCorrectedCells.tolerance_le_target request),
+      firstOffset.le.trans request.small, rfl⟩,
+    ⟨lastOld, lastChart, lastOffset.le.trans (ChartCorrectedCells.tolerance_le_target request),
+      lastOffset.le.trans request.small, rfl⟩,
     Path.IncrementAreaReplacement.bracket raw.summary (raw.firstValue - original.sample.firstValue)
       (original.sample.lastValue - raw.lastValue)⟩
 

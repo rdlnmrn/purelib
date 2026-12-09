@@ -65,35 +65,88 @@ def word (entries : List (BoundaryWord.CutWordEntry labels generators)) : List (
 
 open Purelib.Topology.Surface.Cut.WordArea.CutWordArea in
 set_option genInjectivity false in
+/-- Exact readback laws for the modeled increment, finish, drift, local error and area correction of `Step`. -/
+structure StepLaws (primitive : Fin source → Stokes.PrimitivePoint) (values : Fin count → Stokes.PrimitivePoint)
+    (entry : BoundaryWord.CutWordEntry labels generators)
+    (start increment finish drift error : Stokes.PrimitivePoint)
+    (correction : Gaussian.Basic.Canonical) : Prop where
+  /-- The increment is the linear evaluation of the entry's retained coefficient row. -/
+  increment_eq : increment = Pairing.linear entry.letter.coefficients values
+  /-- The modeled finish is the retained start plus increment. -/
+  finish_eq : finish = start.add increment
+  /-- The drift uses the original cut edge's start and the retained modeled start. -/
+  drift_eq : drift = (PrimitivePoint.sub (primitive entry.edge.start)) start
+  /-- The local error is the original primitive endpoint difference minus the modeled increment. -/
+  error_eq : error =
+    (PrimitivePoint.sub ((PrimitivePoint.sub (primitive entry.edge.finish)) (primitive entry.edge.start))) increment
+  /-- The correction includes drift-increment and actual-start-error interactions. -/
+  correction_eq : correction =
+    Stokes.edgeArea drift increment + Stokes.edgeArea (primitive entry.edge.start) error
+
+open Purelib.Topology.Surface.Cut.WordArea.CutWordArea in
+set_option genInjectivity false in
 /-- Executable quantities for one cut-word comparison step.
 
 The original cut entry and signed-generator increment determine the modeled
 endpoints. Cached drift, local increment error and their complete area correction
 retain the discrepancy from the supplied original primitive. -/
 structure Step (primitive : Fin source → Stokes.PrimitivePoint) (values : Fin count → Stokes.PrimitivePoint) where
-  /-- Original cut entry represented by this step. -/ entry : BoundaryWord.CutWordEntry labels generators
-  /-- Modeled primitive position before the retained step. -/ start : Stokes.PrimitivePoint
-  /-- Cached signed-generator increment of the original entry. -/ increment : Stokes.PrimitivePoint
-  /-- The increment is the linear evaluation of the entry's retained coefficient row. -/ increment_eq : increment =
-    Pairing.linear entry.letter.coefficients values
-  /-- Modeled primitive position after the retained step. -/ finish : Stokes.PrimitivePoint
-  /-- The modeled finish is the retained start plus increment. -/ finish_eq : finish = start.add increment
-  /-- Cached displacement of the actual start primitive from the modeled start. -/ drift : Stokes.PrimitivePoint
-  /-- The drift uses the original cut edge's start and the retained modeled start. -/ drift_eq : drift =
-    (PrimitivePoint.sub (primitive entry.edge.start)) start
-  /-- Cached discrepancy between the actual edge increment and its signed-generator model. -/ error :
-    Stokes.PrimitivePoint
-  /-- The local error is the original primitive endpoint difference minus the modeled increment. -/ error_eq : error =
-    (PrimitivePoint.sub ((PrimitivePoint.sub (primitive entry.edge.finish)) (primitive entry.edge.start))) increment
-  /-- Cached full correction to the modeled edge area. -/ correction : Gaussian.Basic.Canonical
-  /-- The correction includes drift-increment and actual-start-error interactions. -/ correction_eq : correction =
-    Stokes.edgeArea drift increment + Stokes.edgeArea (primitive entry.edge.start) error
+  /-- Original cut entry represented by this step. -/
+  entry : BoundaryWord.CutWordEntry labels generators
+  /-- Modeled primitive position before the retained step. -/
+  start : Stokes.PrimitivePoint
+  /-- Cached signed-generator increment of the original entry. -/
+  increment : Stokes.PrimitivePoint
+  /-- Modeled primitive position after the retained step. -/
+  finish : Stokes.PrimitivePoint
+  /-- Cached displacement of the actual start primitive from the modeled start. -/
+  drift : Stokes.PrimitivePoint
+  /-- Cached discrepancy between the actual edge increment and its signed-generator model. -/
+  error : Stokes.PrimitivePoint
+  /-- Cached full correction to the modeled edge area. -/
+  correction : Gaussian.Basic.Canonical
+  /-- Exact readback laws for the retained caches. -/
+  laws : StepLaws primitive values entry start increment finish drift error correction
 
 constructive_injectivity Step
 
 namespace Step
 
 open Purelib.Topology.Surface.Cut.WordArea
+
+/-- The increment is the linear evaluation of the entry's retained coefficient row. -/
+theorem increment_eq {primitive : Fin source → Stokes.PrimitivePoint} {values : Fin count → Stokes.PrimitivePoint}
+    (step : CutWordArea.Step (labels := labels) (generators := generators) primitive values) :
+    step.increment = Pairing.linear step.entry.letter.coefficients values :=
+  step.laws.increment_eq
+
+/-- The modeled finish is the retained start plus increment. -/
+theorem finish_eq {primitive : Fin source → Stokes.PrimitivePoint} {values : Fin count → Stokes.PrimitivePoint}
+    (step : CutWordArea.Step (labels := labels) (generators := generators) primitive values) :
+    step.finish = step.start.add step.increment :=
+  step.laws.finish_eq
+
+/-- The drift uses the original cut edge's start and the retained modeled start. -/
+theorem drift_eq {primitive : Fin source → Stokes.PrimitivePoint} {values : Fin count → Stokes.PrimitivePoint}
+    (step : CutWordArea.Step (labels := labels) (generators := generators) primitive values) :
+    step.drift = (PrimitivePoint.sub (primitive step.entry.edge.start)) step.start :=
+  step.laws.drift_eq
+
+/-- The local error is the original primitive endpoint difference minus the modeled increment. -/
+theorem error_eq {primitive : Fin source → Stokes.PrimitivePoint} {values : Fin count → Stokes.PrimitivePoint}
+    (step : CutWordArea.Step (labels := labels) (generators := generators) primitive values) :
+    step.error =
+      (PrimitivePoint.sub
+        ((PrimitivePoint.sub (primitive step.entry.edge.finish)) (primitive step.entry.edge.start))) step.increment :=
+  step.laws.error_eq
+
+/-- The correction includes drift-increment and actual-start-error interactions. -/
+theorem correction_eq {primitive : Fin source → Stokes.PrimitivePoint} {values : Fin count → Stokes.PrimitivePoint}
+    (step : CutWordArea.Step (labels := labels) (generators := generators) primitive values) :
+    step.correction =
+      Stokes.edgeArea step.drift step.increment + Stokes.edgeArea (primitive step.entry.edge.start) step.error :=
+  step.laws.correction_eq
+
 /-- Cache one modeled increment, its original primitive discrepancy and the full area correction. -/
 def build (primitive : Fin source → Stokes.PrimitivePoint) (values : Fin count → Stokes.PrimitivePoint)
     (entry : BoundaryWord.CutWordEntry labels generators) (start : Stokes.PrimitivePoint) : CutWordArea.Step (labels :=
@@ -102,11 +155,15 @@ def build (primitive : Fin source → Stokes.PrimitivePoint) (values : Fin count
   let drift := (PrimitivePoint.sub (primitive entry.edge.start)) start
   let error := (PrimitivePoint.sub ((PrimitivePoint.sub (primitive entry.edge.finish)) (primitive entry.edge.start)))
     increment
-  { entry := entry, start := start, increment := increment, increment_eq := rfl
-    finish := start.add increment, finish_eq := rfl
-    drift := drift, drift_eq := rfl, error := error, error_eq := rfl
+  { entry := entry, start := start, increment := increment
+    finish := start.add increment, drift := drift, error := error
     correction := Stokes.edgeArea drift increment + Stokes.edgeArea (primitive entry.edge.start) error
-    correction_eq := rfl }
+    laws :=
+      { increment_eq := rfl
+        finish_eq := rfl
+        drift_eq := rfl
+        error_eq := rfl
+        correction_eq := rfl } }
 
 /-- The original primitive edge area equals the modeled step area plus its retained correction. -/
 theorem area_eq {primitive : Fin source → Stokes.PrimitivePoint} {values : Fin count → Stokes.PrimitivePoint}
@@ -277,46 +334,87 @@ def generatorValues (boundary : BoundaryWord.CutBoundaryWord labels edges) (prim
 
 open Purelib.Topology.Surface.Cut.WordArea in
 set_option genInjectivity false in
+/-- The specification equalities retained by an `AreaSample`. -/
+structure AreaSampleLaws (boundary : CutBoundaryWord labels edges) (primitive : Fin source → PrimitivePoint)
+    (start : PrimitivePoint) (values : Data.Vector PrimitivePoint boundary.alphabet.count)
+    (steps : List (CutWordArea.Step (labels := labels) (generators := boundary.alphabet.generators) primitive values))
+    (correction : Canonical) (errorTotal : PrimitivePoint) (closedCorrection : Canonical) : Prop where
+  /-- The generator values are the exact original endpoint increments. -/
+  values_eq : values = CutBoundaryWord.generatorValues boundary primitive
+  /-- The retained step bank is built from the original entries and supplied initial primitive. -/
+  steps_eq : steps = CutWordArea.steps primitive values start boundary.alphabet.entries
+  /-- The total correction sums exactly the retained step corrections. -/
+  correction_eq : correction = CutWordArea.correction steps
+  /-- The total error sums exactly the retained step errors. -/
+  errorTotal_eq : errorTotal = CutWordArea.errorTotal steps
+  /-- The closed correction subtracts the initial-position pairing with the retained total error. -/
+  closedCorrection_eq : closedCorrection = correction - edgeArea start errorTotal
+
+open Purelib.Topology.Surface.Cut.WordArea in
+set_option genInjectivity false in
 /-- Cached comparison of the original cut primitive with its signed-generator word.
 
 The sample retains generator increments, ordered steps, local area corrections and total endpoint error, together with
 the correction for a closed boundary. -/
-structure AreaSample (boundary : BoundaryWord.CutBoundaryWord labels edges) (primitive : Fin source →
-  Stokes.PrimitivePoint)
-    (start : Stokes.PrimitivePoint) where
-  /-- Retained primitive increments of the original representative generator edges. -/ values : Data.Vector
-    Stokes.PrimitivePoint boundary.alphabet.count
-  /-- The generator values are the exact original endpoint increments. -/ values_eq : values =
-    CutBoundaryWord.generatorValues boundary primitive
-  /-- Cached ordered modeled steps for the original boundary entries. -/ steps : List (CutWordArea.Step (labels :=
-    labels) (generators := boundary.alphabet.generators) primitive values)
-  /-- The retained step bank is built from the original entries and supplied initial primitive. -/ steps_eq : steps =
-    CutWordArea.steps primitive values start boundary.alphabet.entries
-  /-- Cached total of all step area corrections. -/ correction : Gaussian.Basic.Canonical
-  /-- The total correction sums exactly the retained step corrections. -/ correction_eq : correction =
-    CutWordArea.correction steps
-  /-- Cached sum of the original local increment discrepancies. -/ errorTotal : Stokes.PrimitivePoint
-  /-- The total error sums exactly the retained step errors. -/ errorTotal_eq : errorTotal = CutWordArea.errorTotal
-    steps
-  /-- Cached area correction after accounting for the modeled endpoint discrepancy. -/ closedCorrection :
-    Gaussian.Basic.Canonical
-  /-- The closed correction subtracts the initial-position pairing with the retained total error. -/ closedCorrection_eq
-    : closedCorrection = correction - Stokes.edgeArea start errorTotal
+structure AreaSample (boundary : CutBoundaryWord labels edges) (primitive : Fin source → PrimitivePoint)
+    (start : PrimitivePoint) where
+  /-- Retained primitive increments of the original representative generator edges. -/
+  values : Data.Vector PrimitivePoint boundary.alphabet.count
+  /-- Cached ordered modeled steps for the original boundary entries. -/
+  steps : List (CutWordArea.Step (labels := labels) (generators := boundary.alphabet.generators) primitive values)
+  /-- Cached total of all step area corrections. -/
+  correction : Canonical
+  /-- Cached sum of the original local increment discrepancies. -/
+  errorTotal : PrimitivePoint
+  /-- Cached area correction after accounting for the modeled endpoint discrepancy. -/
+  closedCorrection : Canonical
+  /-- The retained specification equalities for the area sample caches. -/
+  laws : AreaSampleLaws boundary primitive start values steps correction errorTotal closedCorrection
 
 constructive_injectivity AreaSample
 
 namespace AreaSample
 
 open Purelib.Topology.Surface.Cut.WordArea
+
+/-- The generator values are the exact original endpoint increments. -/
+theorem values_eq {boundary : CutBoundaryWord labels edges} {primitive : Fin source → PrimitivePoint}
+    {start : PrimitivePoint} (sample : CutBoundaryWord.AreaSample boundary primitive start) :
+    sample.values = CutBoundaryWord.generatorValues boundary primitive :=
+  sample.laws.values_eq
+
+/-- The retained step bank is built from the original entries and supplied initial primitive. -/
+theorem steps_eq {boundary : CutBoundaryWord labels edges} {primitive : Fin source → PrimitivePoint}
+    {start : PrimitivePoint} (sample : CutBoundaryWord.AreaSample boundary primitive start) :
+    sample.steps = CutWordArea.steps primitive sample.values start boundary.alphabet.entries :=
+  sample.laws.steps_eq
+
+/-- The total correction sums exactly the retained step corrections. -/
+theorem correction_eq {boundary : CutBoundaryWord labels edges} {primitive : Fin source → PrimitivePoint}
+    {start : PrimitivePoint} (sample : CutBoundaryWord.AreaSample boundary primitive start) :
+    sample.correction = CutWordArea.correction sample.steps :=
+  sample.laws.correction_eq
+
+/-- The total error sums exactly the retained step errors. -/
+theorem errorTotal_eq {boundary : CutBoundaryWord labels edges} {primitive : Fin source → PrimitivePoint}
+    {start : PrimitivePoint} (sample : CutBoundaryWord.AreaSample boundary primitive start) :
+    sample.errorTotal = CutWordArea.errorTotal sample.steps :=
+  sample.laws.errorTotal_eq
+
+/-- The closed correction subtracts the initial-position pairing with the retained total error. -/
+theorem closedCorrection_eq {boundary : CutBoundaryWord labels edges} {primitive : Fin source → PrimitivePoint}
+    {start : PrimitivePoint} (sample : CutBoundaryWord.AreaSample boundary primitive start) :
+    sample.closedCorrection = sample.correction - edgeArea start sample.errorTotal :=
+  sample.laws.closedCorrection_eq
+
 /-- Cache generator increments, the complete modeled step bank and all original area and endpoint corrections. -/
-def build (boundary : BoundaryWord.CutBoundaryWord labels edges) (primitive : Fin source → Stokes.PrimitivePoint) (start
-  : Stokes.PrimitivePoint) :
-    CutBoundaryWord.AreaSample boundary primitive start :=
+def build (boundary : CutBoundaryWord labels edges) (primitive : Fin source → PrimitivePoint)
+    (start : PrimitivePoint) : CutBoundaryWord.AreaSample boundary primitive start :=
   let values := CutBoundaryWord.generatorValues boundary primitive
   let steps := CutWordArea.steps primitive values start boundary.alphabet.entries
   let correction := CutWordArea.correction steps
   let errorTotal := CutWordArea.errorTotal steps
-  ⟨values, rfl, steps, rfl, correction, rfl, errorTotal, rfl, correction - Stokes.edgeArea start errorTotal, rfl⟩
+  ⟨values, steps, correction, errorTotal, correction - edgeArea start errorTotal, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
 
 /-- Exact comparison with the computed matrix, including the full endpoint and compatibility corrections. This does not
 assume a symplectic basis. -/

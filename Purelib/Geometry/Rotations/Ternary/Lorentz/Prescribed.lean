@@ -1,4 +1,5 @@
 module
+import Purelib.Geometry.Rotations.Ternary.Cayley.Spread
 
 public import Purelib.Geometry.Rotations.Axis.Parameters
 public import Purelib.Geometry.Rotations.Ternary.Lorentz.Anchor

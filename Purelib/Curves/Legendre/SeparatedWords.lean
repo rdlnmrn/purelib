@@ -29,6 +29,7 @@ import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Legendre.PeriodMonodromy
 import Purelib.LinearAlgebra.Matrix.Integral.Word
 import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Init.Core
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
@@ -115,7 +116,8 @@ ordinary inputs to the established dual period-monodromy theorems.
 
 namespace Purelib.Curves.Legendre.SeparatedWords
 
-open Purelib.Riemann.Integration.LegendreModularMonodromy (Gaussian fractionalLinear)
+open Purelib.Riemann.Integration.LegendreModularMonodromy (Gaussian)
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic (fractionalLinear)
 
 /-- A finite braid word on the original three strands. -/
 abbrev Word := Braid.Word 3

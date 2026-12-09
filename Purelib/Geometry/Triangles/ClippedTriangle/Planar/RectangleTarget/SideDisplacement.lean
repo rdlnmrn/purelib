@@ -18,6 +18,7 @@ import Purelib.Data.List.Map
 import Purelib.Data.List.Filter
 import Purelib.Data.List.Fold
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! Exact side displacements of the original selected rectangle target. -/
 
@@ -25,7 +26,7 @@ namespace Purelib.Geometry.Triangles.ClippedTriangle.Planar.RectangleTarget
 
 open Purelib.Data.List
 open Purelib.Algebra.FiniteSum.Fin
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Data.Rat
 open Fraction (Rational)
 open Fraction.Order

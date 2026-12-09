@@ -10,7 +10,7 @@ import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Division.Basic
 import Purelib.Polynomial.Dense.Evaluation
-public import Purelib.Polynomial.Dense.Multiplication
+import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Dense.Rational.Division
 import Purelib.Polynomial.Dense.Rational.Extensionality
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -256,7 +256,7 @@ private theorem derivative_constant (constant point : Fraction.Rational) :
   ring1
 
 /-- The original affine coefficient pair has its true retained slope as formal derivative. -/
-private theorem derivative_linear (origin slope point : Fraction.Rational) :
+theorem derivative_linear (origin slope point : Fraction.Rational) :
     (Derivative.derivative (linear origin slope)).eval point = slope := by
   rewrite [Derivative.eval_derivative]
   dsimp only [linear, Derivative.evalDerivativeCoeffs, List.foldl, Derivative.evalDerivativeStep]

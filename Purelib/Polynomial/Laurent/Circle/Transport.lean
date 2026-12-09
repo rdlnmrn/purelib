@@ -2,7 +2,7 @@ module
 
 public import Purelib.Polynomial.Laurent.Circle
 public import Purelib.Polynomial.Laurent.Transport
-public import Purelib.Polynomial.Winding.Circle.Transport
+import Purelib.Polynomial.Winding.Circle.Transport
 import Purelib.Polynomial.Winding.Circle.Comparison
 import Purelib.Data.Gaussian.Power
 import Purelib.Data.Int.Arithmetic
@@ -214,6 +214,28 @@ private theorem adjoint_winding (original : Circle.Comparison normalized sourceP
   omega0
 
 set_option genInjectivity false in
+/-- Provenance, payment, and orientation-winding laws for a transformed Laurent circle comparison. -/
+structure ComparisonLaws (original : Circle.Comparison normalized sourcePaths sourceClearance)
+    (target : LaurentPolynomial) (orientation : Orientation)
+    (symbol : LaurentPolynomial) (retained : Normalized symbol)
+    (paths : Boundary.Substitutions retained.polynomial) (margin : Certificate retained.polynomial)
+    (clearance : Boundary.Clearance paths) (result : Circle.Comparison retained paths clearance) : Prop where
+  /-- The target retains the specified original raw operation. -/
+  symbol_eq : symbol = target
+  /-- The same computed raw target succeeds in the original total preparation. -/
+  normalized_eq : symbol.prepare = .normalized retained
+  /-- The original chart constructor consumes the same retained polynomial. -/
+  paths_eq : paths = Boundary.Substitutions.prepare retained.polynomial
+  /-- The actual target certificate retains the complete original source payment. -/
+  margin_bound : margin.bound = original.polynomial.margin.toCertificate.bound
+  /-- The original chart-clearance constructor consumes these same cached inputs. -/
+  clearance_eq : clearance = margin.onBoundary paths
+  /-- The same original automatic comparison consumes these retained target caches. -/
+  result_eq : result = Circle.Comparison.prepare retained paths clearance
+  /-- The two actual independent windings satisfy this fixed finite orientation. -/
+  winding_eq : result.reading.winding = orientation.value * original.reading.winding
+
+set_option genInjectivity false in
 /-- An actual transformed Laurent comparison retaining its original source and fixed orientation.
 
 The actual raw target, original normalization, complete numerator paths,
@@ -225,30 +247,18 @@ structure Comparison (original : Circle.Comparison normalized sourcePaths source
     (target : LaurentPolynomial) (orientation : Orientation) where
   /-- The once-computed actual ordered raw target expression. -/
   symbol : LaurentPolynomial
-  /-- The target retains the specified original raw operation. -/
-  symbol_eq : symbol = target
   /-- The original preparation's actual retained nonzero normalization. -/
   normalized : Normalized symbol
-  /-- The same computed raw target succeeds in the original total preparation. -/
-  normalized_eq : symbol.prepare = .normalized normalized
   /-- The once-computed actual numerator chart substitutions. -/
   paths : Boundary.Substitutions normalized.polynomial
-  /-- The original chart constructor consumes the same retained polynomial. -/
-  paths_eq : paths = Boundary.Substitutions.prepare normalized.polynomial
   /-- The original whole-circle payment transported to the same actual target polynomial. -/
   margin : Certificate normalized.polynomial
-  /-- The actual target certificate retains the complete original source payment. -/
-  margin_bound : margin.bound = original.polynomial.margin.toCertificate.bound
   /-- Both actual target charts consume the same stored margin. -/
   clearance : Boundary.Clearance paths
-  /-- The original chart-clearance constructor consumes these same cached inputs. -/
-  clearance_eq : clearance = margin.onBoundary paths
   /-- The target's actual independent original phase and complete multiplicity inventory. -/
   result : Circle.Comparison normalized paths clearance
-  /-- The same original automatic comparison consumes these retained target caches. -/
-  result_eq : result = Circle.Comparison.prepare normalized paths clearance
-  /-- The two actual independent windings satisfy this fixed finite orientation. -/
-  winding_eq : result.reading.winding = orientation.value * original.reading.winding
+  /-- Provenance, payment, and orientation-winding laws for all retained target caches. -/
+  laws : ComparisonLaws original target orientation symbol normalized paths margin clearance result
 
 constructive_injectivity Comparison
 
@@ -279,11 +289,60 @@ private def complete (original : Circle.Comparison normalized sourcePaths source
   let paths := Boundary.Substitutions.prepare retained.polynomial
   let clearance := margin.onBoundary paths
   let result := Circle.Comparison.prepare retained paths clearance
-  { symbol, symbol_eq, normalized := retained, normalized_eq := retained_eq
-    paths, paths_eq := rfl, margin, margin_bound := payment, clearance, clearance_eq := rfl
-    result, result_eq := rfl, winding_eq := winding paths clearance result }
+  { symbol, normalized := retained, paths, margin, clearance, result
+    laws :=
+      { symbol_eq, normalized_eq := retained_eq, paths_eq := rfl, margin_bound := payment
+        clearance_eq := rfl, result_eq := rfl, winding_eq := winding paths clearance result } }
 
 namespace Comparison
+
+/-- The target retains the specified original raw operation. -/
+theorem symbol_eq {original : Circle.Comparison normalized sourcePaths sourceClearance}
+    {target : LaurentPolynomial} {orientation : Orientation}
+    (retained : Comparison original target orientation) : retained.symbol = target :=
+  retained.laws.symbol_eq
+
+/-- The same computed raw target succeeds in the original total preparation. -/
+theorem normalized_eq {original : Circle.Comparison normalized sourcePaths sourceClearance}
+    {target : LaurentPolynomial} {orientation : Orientation}
+    (retained : Comparison original target orientation) :
+    retained.symbol.prepare = .normalized retained.normalized :=
+  retained.laws.normalized_eq
+
+/-- The original chart constructor consumes the same retained polynomial. -/
+theorem paths_eq {original : Circle.Comparison normalized sourcePaths sourceClearance}
+    {target : LaurentPolynomial} {orientation : Orientation}
+    (retained : Comparison original target orientation) :
+    retained.paths = Boundary.Substitutions.prepare retained.normalized.polynomial :=
+  retained.laws.paths_eq
+
+/-- The actual target certificate retains the complete original source payment. -/
+theorem margin_bound {original : Circle.Comparison normalized sourcePaths sourceClearance}
+    {target : LaurentPolynomial} {orientation : Orientation}
+    (retained : Comparison original target orientation) :
+    retained.margin.bound = original.polynomial.margin.toCertificate.bound :=
+  retained.laws.margin_bound
+
+/-- The original chart-clearance constructor consumes these same cached inputs. -/
+theorem clearance_eq {original : Circle.Comparison normalized sourcePaths sourceClearance}
+    {target : LaurentPolynomial} {orientation : Orientation}
+    (retained : Comparison original target orientation) :
+    retained.clearance = retained.margin.onBoundary retained.paths :=
+  retained.laws.clearance_eq
+
+/-- The same original automatic comparison consumes these retained target caches. -/
+theorem result_eq {original : Circle.Comparison normalized sourcePaths sourceClearance}
+    {target : LaurentPolynomial} {orientation : Orientation}
+    (retained : Comparison original target orientation) :
+    retained.result = Circle.Comparison.prepare retained.normalized retained.paths retained.clearance :=
+  retained.laws.result_eq
+
+/-- The two actual independent windings satisfy this fixed finite orientation. -/
+theorem winding_eq {original : Circle.Comparison normalized sourcePaths sourceClearance}
+    {target : LaurentPolynomial} {orientation : Orientation}
+    (retained : Comparison original target orientation) :
+    retained.result.reading.winding = orientation.value * original.reading.winding :=
+  retained.laws.winding_eq
 
 /-- Construct the actual coefficient-conjugate comparison with preserved independent winding.
 

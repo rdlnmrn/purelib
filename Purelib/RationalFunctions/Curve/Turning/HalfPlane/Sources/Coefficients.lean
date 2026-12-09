@@ -34,46 +34,106 @@ open Purelib.RationalFunctions.Curve.Canonical
 
 variable {count : Nat}
 
+namespace Coefficients
+
+set_option genInjectivity false in
+/-- Exact scalar and polynomial provenance equations for retained endpoint-chord source coefficient tables. -/
+structure Laws (first last : Fin count → Canonical) (minima : Fin count → Rational)
+    (ceilings : VectorData Rational count) (expressions : VectorData RationalPolynomial count)
+    (numeratorBounds reciprocals : VectorData Rational count)
+    (scaledNumerators residuals : VectorData ScalarPolynomial count)
+    (blocks : VectorData Nat count) : Prop where
+  /-- Every retained ceiling belongs to the same supplied physical endpoint pair. -/
+  ceiling_eq : ∀ index, ceilings index = (first index).normSq + (last index).normSq
+  /-- Every retained expression is the original angular quotient of that same endpoint chord. -/
+  expression_eq : ∀ index, expressions index = Line.turningExpression (first index) (last index) 1 0 1
+  /-- Every numerator allowance retains its actual signed endpoint determinant squared. -/
+  numerator_eq : ∀ index, numeratorBounds index =
+    ((1 - 0) * ((first index).re * (last index).im - (first index).im * (last index).re)) ^ 2
+  /-- Every cached reciprocal belongs to its same actual retained ceiling. -/
+  reciprocal_eq : ∀ index, reciprocals index = (ceilings index)⁻¹
+  /-- Every scaled numerator uses its same retained reciprocal and original expression. -/
+  scaled_eq : ∀ index, scaledNumerators index = Basic.scale (reciprocals index) (expressions index).numerator
+  /-- Every residual uses its same retained original denominator and reciprocal. -/
+  residual_eq : ∀ index, residuals index =
+    Reciprocal.residual (expressions index).denominator (reciprocals index)
+  /-- Every block uses the original supplied pivot floor and the same retained endpoint ceiling. -/
+  block_eq : ∀ index, blocks index = Contraction.block (minima index) (ceilings index)
+
+end Coefficients
+
 set_option genInjectivity false in
 /-- Actual endpoint points and retained pivot floors determine seven original chord-source coefficient tables.
 
-The structure retains each computed table with its original scalar equation.
-It contains neither a target admission nor a source/output comparison. The
-actual geometric curve, preparation and scan banks remain independent supplied owners.
+The structure retains each computed table together with its original scalar
+equations in `laws`. It contains neither a target admission nor a source/output
+comparison. The actual geometric curve, preparation and scan banks remain
+independent supplied owners.
 -/
 structure Coefficients (first last : Fin count → Canonical) (minima : Fin count → Rational) where
   /-- The same original endpoint quadrance ceiling array. -/
   ceilings : VectorData Rational count
-  /-- Every retained ceiling belongs to the same supplied physical endpoint pair. -/
-  ceiling_original : ∀ index, ceilings index = (first index).normSq + (last index).normSq
   /-- The actual retained raw chord angular expression array. -/
   expressions : VectorData RationalPolynomial count
-  /-- Every retained expression is the original angular quotient of that same endpoint chord. -/
-  expression_original : ∀ index, expressions index = Line.turningExpression (first index) (last index) 1 0 1
   /-- The separate original cleared numerator-square allowance array. -/
   numeratorBounds : VectorData Rational count
-  /-- Every numerator allowance retains its actual signed endpoint determinant squared. -/
-  numerator_original : ∀ index, numeratorBounds index =
-    ((1 - 0) * ((first index).re * (last index).im - (first index).im * (last index).re)) ^ 2
   /-- The already computed upper-bound reciprocals. -/
   reciprocals : VectorData Rational count
-  /-- Every cached reciprocal belongs to its same actual retained ceiling. -/
-  reciprocal_original : ∀ index, reciprocals index = (ceilings index)⁻¹
   /-- The original cached scaled numerator tables. -/
   scaledNumerators : VectorData ScalarPolynomial count
-  /-- Every scaled numerator uses its same retained reciprocal and original expression. -/
-  scaled_original : ∀ index, scaledNumerators index = Basic.scale (reciprocals index) (expressions index).numerator
   /-- The separate original denominator residual tables. -/
   residuals : VectorData ScalarPolynomial count
-  /-- Every residual uses its same retained original denominator and reciprocal. -/
-  residual_original : ∀ index, residuals index =
-    Reciprocal.residual (expressions index).denominator (reciprocals index)
   /-- The genuine retained contraction blocks. -/
   blocks : VectorData Nat count
-  /-- Every block uses the original supplied pivot floor and the same retained endpoint ceiling. -/
-  block_original : ∀ index, blocks index = Contraction.block (minima index) (ceilings index)
+  /-- Exact scalar and polynomial provenance equations for all seven retained coefficient tables. -/
+  laws : Coefficients.Laws first last minima ceilings expressions numeratorBounds reciprocals
+    scaledNumerators residuals blocks
 
 namespace Coefficients
+
+section Projections
+
+variable {first last : Fin count → Canonical} {minima : Fin count → Rational}
+
+/-- Every retained ceiling belongs to the same supplied physical endpoint pair. -/
+theorem ceiling_original (actual : Coefficients first last minima) :
+    ∀ index, actual.ceilings index = (first index).normSq + (last index).normSq :=
+  actual.laws.ceiling_eq
+
+/-- Every retained expression is the original angular quotient of that same endpoint chord. -/
+theorem expression_original (actual : Coefficients first last minima) :
+    ∀ index, actual.expressions index = Line.turningExpression (first index) (last index) 1 0 1 :=
+  actual.laws.expression_eq
+
+/-- Every numerator allowance retains its actual signed endpoint determinant squared. -/
+theorem numerator_original (actual : Coefficients first last minima) :
+    ∀ index, actual.numeratorBounds index =
+      ((1 - 0) * ((first index).re * (last index).im - (first index).im * (last index).re)) ^ 2 :=
+  actual.laws.numerator_eq
+
+/-- Every cached reciprocal belongs to its same actual retained ceiling. -/
+theorem reciprocal_original (actual : Coefficients first last minima) :
+    ∀ index, actual.reciprocals index = (actual.ceilings index)⁻¹ :=
+  actual.laws.reciprocal_eq
+
+/-- Every scaled numerator uses its same retained reciprocal and original expression. -/
+theorem scaled_original (actual : Coefficients first last minima) :
+    ∀ index, actual.scaledNumerators index =
+      Basic.scale (actual.reciprocals index) (actual.expressions index).numerator :=
+  actual.laws.scaled_eq
+
+/-- Every residual uses its same retained original denominator and reciprocal. -/
+theorem residual_original (actual : Coefficients first last minima) :
+    ∀ index, actual.residuals index =
+      Reciprocal.residual (actual.expressions index).denominator (actual.reciprocals index) :=
+  actual.laws.residual_eq
+
+/-- Every block uses the original supplied pivot floor and the same retained endpoint ceiling. -/
+theorem block_original (actual : Coefficients first last minima) :
+    ∀ index, actual.blocks index = Contraction.block (minima index) (actual.ceilings index) :=
+  actual.laws.block_eq
+
+end Projections
 
 variable (first last : Fin count → Canonical) (minima : Fin count → Rational)
 
@@ -94,9 +154,9 @@ def ofCaches (ceilings : VectorData Rational count)
     (blocks : VectorData Nat count)
     (blockOriginal : ∀ index, blocks index = Contraction.block (minima index) (ceilings index)) :
     Coefficients first last minima :=
-  ⟨ceilings, ceilingOriginal, expressions, expressionOriginal, numeratorBounds, numeratorOriginal,
-    reciprocals, reciprocalOriginal, scaledNumerators, scaledOriginal, residuals, residualOriginal,
-    blocks, blockOriginal⟩
+  ⟨ceilings, expressions, numeratorBounds, reciprocals, scaledNumerators, residuals, blocks,
+    ⟨ceilingOriginal, expressionOriginal, numeratorOriginal, reciprocalOriginal,
+      scaledOriginal, residualOriginal, blockOriginal⟩⟩
 
 /-- Construct only the seven missing original chord-source coefficient tables, once in their dependency order.
 

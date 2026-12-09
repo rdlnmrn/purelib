@@ -8,7 +8,7 @@ public import Purelib.Algebra.Ring.IntCast
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Data.Gaussian.Basic
-public import Purelib.Data.Gaussian.Cast
+import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Cast

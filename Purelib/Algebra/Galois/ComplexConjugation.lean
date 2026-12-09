@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Algebra.Galois.Correspondence
+import Purelib.Algebra.Galois.Correspondence
 public import Purelib.Algebra.Galois.Criterion
 public import Purelib.Algebra.Galois.CyclotomicRadical
 public import Purelib.Algebra.Galois.ExplicitAlgebra
@@ -18,6 +18,7 @@ import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.Galois.BallValue
 import Purelib.Algebra.Galois.Factorizer
+import Purelib.Algebra.Galois.Gaussian
 import Purelib.Algebra.Galois.KummerDescent
 import Purelib.Algebra.Galois.RadicalClosure
 import Purelib.Algebra.Galois.RadicalNecessity
@@ -183,7 +184,7 @@ theorem ballConj_neg (x : BallValue) :
 theorem ballConj_sub (x y : BallValue) :
     BallValue.ApproxEq (ballConj (BallValue.sub x y)) (BallValue.sub (ballConj x) (ballConj y)) :=
   BallValue.approxEq_trans (ballConj_add x (BallValue.neg y))
-    (BallValue.ringEval.add_congr (BallValue.approxEq_refl _) (ballConj_neg y))
+    (BallValue.ringEval.equivalence.add_congr (BallValue.approxEq_refl _) (ballConj_neg y))
 
 /-- Conjugation commutes with `BallValue.mul`. -/
 theorem ballConj_mul (x y : BallValue) :
@@ -244,9 +245,9 @@ theorem ballConj_evalPolyInRingEval (f : DensePolynomial Rational) (z : BallValu
         intro a1 a2 hAcc
         apply ih
         exact BallValue.approxEq_trans (ballConj_add _ _)
-          (BallValue.ringEval.add_congr
+          (BallValue.ringEval.equivalence.add_congr
             (BallValue.approxEq_trans (ballConj_mul a1 z)
-              (BallValue.ringEval.mul_congr hAcc (BallValue.approxEq_refl _)))
+              (BallValue.ringEval.equivalence.mul_congr hAcc (BallValue.approxEq_refl _)))
             (ballConj_ofRat c))
   exact hGo f.coeffs (BallValue.ofGaussian 0) (BallValue.ofGaussian 0) (ballConj_ofRat 0)
 
@@ -907,20 +908,6 @@ theorem real_sum_sq_five_zero (r : Fin 5 → BallValue)
 
 /-! ## Section 2: Constructive FTA Root in `BallValue` for Squarefree Rational Polynomials -/
 
-private theorem charZero_canonical : CharZeroField Canonical := by
-  intro n hn hZero
-  have hRe := congrArg Canonical.re hZero
-  have hCastRe : ∀ k : Nat, ((k : Canonical).re) = (k : Rational) := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ihk =>
-        rw [Nat.cast_succ, Nat.cast_succ]
-        change (k : Canonical).re + 1 = (k : Rational) + 1
-        rw [ihk]
-  rw [hCastRe n] at hRe
-  exact charZero_rational n hn hRe
-
 private theorem ratToGaussPoly_normalize (p : DensePolynomial Rational) :
     (ratToGaussPoly p).normalize = ratToGaussPoly p.normalize := by
   have hDrop : ∀ cs : List Rational,
@@ -1460,20 +1447,21 @@ theorem GaloisComplexEmbedding.map_ne_zero {N : Nat} {L : FinFieldExt Rational N
     have hInv := ExplicitField.mul_inv_cancel x hx
     have hM := BallValue.approxEq_trans (BallValue.approxEq_symm φ.map_one)
       (BallValue.approxEq_trans (hInv ▸ φ.map_mul x x⁻¹)
-        (BallValue.ringEval.mul_congr hx0 (BallValue.approxEq_refl (φ.map x⁻¹))))
+        (BallValue.ringEval.equivalence.mul_congr hx0 (BallValue.approxEq_refl (φ.map x⁻¹))))
     have hZ0 : BallValue.ApproxEq (BallValue.mul BallValue.zero (φ.map x⁻¹)) BallValue.zero := by
-      have h1 := BallValue.ringEval.left_distrib (φ.map x⁻¹) BallValue.zero BallValue.zero
-      have h2 := BallValue.ringEval.mul_congr (BallValue.approxEq_refl (φ.map x⁻¹))
-        (BallValue.ringEval.zero_add BallValue.zero)
+      have h1 := BallValue.ringEval.arithmetic.left_distrib (φ.map x⁻¹) BallValue.zero BallValue.zero
+      have h2 := BallValue.ringEval.equivalence.mul_congr (BallValue.approxEq_refl (φ.map x⁻¹))
+        (BallValue.ringEval.arithmetic.zero_add BallValue.zero)
       let z := BallValue.mul (φ.map x⁻¹) BallValue.zero
       have h3 : BallValue.ApproxEq (BallValue.add z z) z := BallValue.approxEq_trans (BallValue.approxEq_symm h1) h2
-      have h4 := BallValue.ringEval.add_congr (BallValue.approxEq_refl (BallValue.neg z)) h3
-      have h5 := BallValue.approxEq_trans (BallValue.ringEval.add_assoc (BallValue.neg z) z z) h4
-      have h6 := BallValue.approxEq_trans (BallValue.ringEval.add_congr (BallValue.ringEval.neg_add_cancel z)
-        (BallValue.approxEq_refl z)) (BallValue.ringEval.zero_add z)
-      exact BallValue.approxEq_trans (BallValue.ringEval.mul_comm _ _)
+      have h4 := BallValue.ringEval.equivalence.add_congr (BallValue.approxEq_refl (BallValue.neg z)) h3
+      have h5 := BallValue.approxEq_trans (BallValue.ringEval.arithmetic.add_assoc (BallValue.neg z) z z) h4
+      have h6 := BallValue.approxEq_trans (BallValue.ringEval.equivalence.add_congr
+        (BallValue.ringEval.arithmetic.neg_add_cancel z)
+        (BallValue.approxEq_refl z)) (BallValue.ringEval.arithmetic.zero_add z)
+      exact BallValue.approxEq_trans (BallValue.ringEval.arithmetic.mul_comm _ _)
         (BallValue.approxEq_trans (BallValue.approxEq_trans (BallValue.approxEq_symm h6) h5)
-          (BallValue.ringEval.neg_add_cancel z))
+          (BallValue.ringEval.arithmetic.neg_add_cancel z))
     exact BallValue.approxEq_trans hM hZ0
   have hAt := h1 (1 / 64) (by decide +kernel)
   have hNot : ¬ normSq ((1 : Canonical) - 0) ≤ 32 * (1 / 64 : Rational) := by decide +kernel
@@ -1495,8 +1483,9 @@ theorem GaloisComplexEmbedding.map_evalPolyAlg {N : Nat} {L : FinFieldExt Ration
         intro aL aB hAcc
         apply ih
         exact BallValue.approxEq_trans (φ.map_add _ _)
-          (BallValue.ringEval.add_congr
-            (BallValue.approxEq_trans (φ.map_mul aL x) (BallValue.ringEval.mul_congr hAcc (BallValue.approxEq_refl _)))
+          (BallValue.ringEval.equivalence.add_congr
+            (BallValue.approxEq_trans (φ.map_mul aL x) (BallValue.ringEval.equivalence.mul_congr hAcc
+              (BallValue.approxEq_refl _)))
             (φ.map_scalar c))
   exact hGo f.coeffs 0 BallValue.zero φ.map_zero
 
@@ -1504,42 +1493,47 @@ theorem GaloisComplexEmbedding.map_evalPolyAlg {N : Nat} {L : FinFieldExt Ration
 
 private theorem ballValue_ring_add_zero (x : BallValue) :
     BallValue.ApproxEq (BallValue.add x BallValue.zero) x :=
-  BallValue.approxEq_trans (BallValue.ringEval.add_comm x _) (BallValue.ringEval.zero_add x)
+  BallValue.approxEq_trans (BallValue.ringEval.arithmetic.add_comm x _) (BallValue.ringEval.arithmetic.zero_add x)
 
 private theorem ballValue_ring_mul_zero (x : BallValue) :
     BallValue.ApproxEq (BallValue.mul x BallValue.zero) BallValue.zero := by
   let z := BallValue.mul x BallValue.zero
-  have h1 := BallValue.ringEval.left_distrib x BallValue.zero BallValue.zero
-  have h2 := BallValue.ringEval.mul_congr (BallValue.approxEq_refl x) (BallValue.ringEval.zero_add BallValue.zero)
+  have h1 := BallValue.ringEval.arithmetic.left_distrib x BallValue.zero BallValue.zero
+  have h2 := BallValue.ringEval.equivalence.mul_congr (BallValue.approxEq_refl x)
+    (BallValue.ringEval.arithmetic.zero_add BallValue.zero)
   have h3 : BallValue.ApproxEq (BallValue.add z z) z := BallValue.approxEq_trans (BallValue.approxEq_symm h1) h2
-  have h4 := BallValue.ringEval.add_congr (BallValue.approxEq_refl (BallValue.neg z)) h3
-  have h5 := BallValue.approxEq_trans (BallValue.ringEval.add_assoc (BallValue.neg z) z z) h4
-  have h6 := BallValue.approxEq_trans (BallValue.ringEval.add_congr (BallValue.ringEval.neg_add_cancel z)
-    (BallValue.approxEq_refl z)) (BallValue.ringEval.zero_add z)
+  have h4 := BallValue.ringEval.equivalence.add_congr (BallValue.approxEq_refl (BallValue.neg z)) h3
+  have h5 := BallValue.approxEq_trans (BallValue.ringEval.arithmetic.add_assoc (BallValue.neg z) z z) h4
+  have h6 := BallValue.approxEq_trans (BallValue.ringEval.equivalence.add_congr
+    (BallValue.ringEval.arithmetic.neg_add_cancel z)
+    (BallValue.approxEq_refl z)) (BallValue.ringEval.arithmetic.zero_add z)
   exact BallValue.approxEq_trans (BallValue.approxEq_trans (BallValue.approxEq_symm h6) h5)
-    (BallValue.ringEval.neg_add_cancel z)
+    (BallValue.ringEval.arithmetic.neg_add_cancel z)
 
 private theorem ballValue_ring_zero_mul (x : BallValue) :
     BallValue.ApproxEq (BallValue.mul BallValue.zero x) BallValue.zero :=
-  BallValue.approxEq_trans (BallValue.ringEval.mul_comm _ _) (ballValue_ring_mul_zero x)
+  BallValue.approxEq_trans (BallValue.ringEval.arithmetic.mul_comm _ _) (ballValue_ring_mul_zero x)
 
 private theorem ballValue_ring_mul_one (x : BallValue) :
     BallValue.ApproxEq (BallValue.mul x BallValue.one) x :=
-  BallValue.approxEq_trans (BallValue.ringEval.mul_comm x _) (BallValue.ringEval.one_mul x)
+  BallValue.approxEq_trans (BallValue.ringEval.arithmetic.mul_comm x _) (BallValue.ringEval.arithmetic.one_mul x)
 
 private theorem ballValue_ring_mul_neg (x y : BallValue) :
     BallValue.ApproxEq (BallValue.mul x (BallValue.neg y)) (BallValue.neg (BallValue.mul x y)) := by
-  have h1 := BallValue.approxEq_trans (BallValue.approxEq_symm (BallValue.ringEval.left_distrib x (BallValue.neg y) y))
+  have h1 := BallValue.approxEq_trans (BallValue.approxEq_symm (BallValue.ringEval.arithmetic.left_distrib x
+    (BallValue.neg y) y))
     (BallValue.approxEq_trans
-      (BallValue.ringEval.mul_congr (BallValue.approxEq_refl x) (BallValue.ringEval.neg_add_cancel y))
+      (BallValue.ringEval.equivalence.mul_congr (BallValue.approxEq_refl x)
+        (BallValue.ringEval.arithmetic.neg_add_cancel y))
       (ballValue_ring_mul_zero x))
-  have h2 := BallValue.ringEval.add_congr h1 (BallValue.approxEq_refl (BallValue.neg (BallValue.mul x y)))
-  have h3 := BallValue.approxEq_trans (BallValue.approxEq_symm (BallValue.ringEval.add_assoc _ _ _))
-    (BallValue.approxEq_trans h2 (BallValue.ringEval.zero_add _))
+  have h2 := BallValue.ringEval.equivalence.add_congr h1 (BallValue.approxEq_refl (BallValue.neg (BallValue.mul x y)))
+  have h3 := BallValue.approxEq_trans (BallValue.approxEq_symm (BallValue.ringEval.arithmetic.add_assoc _ _ _))
+    (BallValue.approxEq_trans h2 (BallValue.ringEval.arithmetic.zero_add _))
   have h4 := BallValue.approxEq_trans
-    (BallValue.ringEval.add_congr (BallValue.approxEq_refl (BallValue.mul x (BallValue.neg y)))
-    (BallValue.approxEq_trans (BallValue.ringEval.add_comm (BallValue.mul x y) (BallValue.neg (BallValue.mul x y)))
-      (BallValue.ringEval.neg_add_cancel (BallValue.mul x y))))
+    (BallValue.ringEval.equivalence.add_congr (BallValue.approxEq_refl (BallValue.mul x (BallValue.neg y)))
+    (BallValue.approxEq_trans (BallValue.ringEval.arithmetic.add_comm (BallValue.mul x y) (BallValue.neg
+      (BallValue.mul x y)))
+      (BallValue.ringEval.arithmetic.neg_add_cancel (BallValue.mul x y))))
     (ballValue_ring_add_zero (BallValue.mul x (BallValue.neg y)))
   exact BallValue.approxEq_trans (BallValue.approxEq_symm h4) h3
 
@@ -1731,8 +1725,8 @@ private theorem evalRatBall_constant (c : Rational) (z : BallValue) :
     BallValue.ApproxEq (evalPolyInRingEval BallValue.ringEval (DensePolynomial.constant c) z)
       (BallValue.ofGaussian ⟨c, 0⟩) :=
   BallValue.approxEq_trans
-    (BallValue.ringEval.add_congr (ballValue_ring_zero_mul z) (BallValue.approxEq_refl _))
-    (BallValue.ringEval.zero_add _)
+    (BallValue.ringEval.equivalence.add_congr (ballValue_ring_zero_mul z) (BallValue.approxEq_refl _))
+    (BallValue.ringEval.arithmetic.zero_add _)
 
 /-- Constructive splitting of a vanishing product of pairwise-distinct linear factors
 `∏ (w - φ(r_i)) ≈ 0` in `BallValue` using `RadicalEvalDomain.ballValue.coprime_mul_zero`. -/
@@ -1768,12 +1762,13 @@ private theorem select_distinct_root_ballValue {N : Nat} {L : FinFieldExt Ration
                 (BallValue.mul BallValue.one (BallValue.sub w (φ.map x)))))
             have hL := ih (BallValue.mul init (BallValue.sub w (φ.map x)))
             have hR := ih (BallValue.mul BallValue.one (BallValue.sub w (φ.map x)))
-            have hOneX := BallValue.ringEval.one_mul (BallValue.sub w (φ.map x))
+            have hOneX := BallValue.ringEval.arithmetic.one_mul (BallValue.sub w (φ.map x))
             exact BallValue.approxEq_trans hL
-              (BallValue.approxEq_trans (BallValue.ringEval.mul_assoc init (BallValue.sub w (φ.map x)) (prodRest xs))
-                (BallValue.ringEval.mul_congr (BallValue.approxEq_refl init)
+              (BallValue.approxEq_trans (BallValue.ringEval.arithmetic.mul_assoc init (BallValue.sub w (φ.map x))
+                (prodRest xs))
+                (BallValue.ringEval.equivalence.mul_congr (BallValue.approxEq_refl init)
                   (BallValue.approxEq_symm (BallValue.approxEq_trans hR
-                    (BallValue.ringEval.mul_congr hOneX (BallValue.approxEq_refl (prodRest xs)))))))
+                    (BallValue.ringEval.equivalence.mul_congr hOneX (BallValue.approxEq_refl (prodRest xs)))))))
       -- Show `(w - φ a) * prodRest rest ≈ 0`:
       have hMulZero : BallValue.IsZero (BallValue.mul (BallValue.sub w (φ.map a)) (prodRest rest)) := by
         have h1 : BallValue.ApproxEq
@@ -1784,7 +1779,8 @@ private theorem select_distinct_root_ballValue {N : Nat} {L : FinFieldExt Ration
               (BallValue.mul BallValue.one (BallValue.sub w (φ.map a))))
             (BallValue.mul (BallValue.sub w (φ.map a)) (prodRest rest))
           exact BallValue.approxEq_trans (hFoldMul rest (BallValue.mul BallValue.one (BallValue.sub w (φ.map a))))
-            (BallValue.ringEval.mul_congr (BallValue.ringEval.one_mul _) (BallValue.approxEq_refl _))
+            (BallValue.ringEval.equivalence.mul_congr (BallValue.ringEval.arithmetic.one_mul _)
+              (BallValue.approxEq_refl _))
         exact BallValue.approxEq_trans (BallValue.approxEq_symm h1) h0
       -- Build Bezout witness `s * (w - φ a) + t * prodRest rest ≈ 1` by induction on `rest`!
       have hBez : ∀ (xs : List (AlgElem L.toFinAlgebra)), a ∉ xs →
@@ -1797,8 +1793,9 @@ private theorem select_distinct_root_ballValue {N : Nat} {L : FinFieldExt Ration
             intro _
             refine ⟨BallValue.zero, BallValue.one, ?_⟩
             exact BallValue.approxEq_trans
-              (BallValue.ringEval.add_congr (ballValue_ring_zero_mul _) (BallValue.ringEval.one_mul _))
-              (BallValue.ringEval.zero_add _)
+              (BallValue.ringEval.equivalence.add_congr (ballValue_ring_zero_mul _)
+                (BallValue.ringEval.arithmetic.one_mul _))
+              (BallValue.ringEval.arithmetic.zero_add _)
         | cons b bs ihb =>
             intro haNot
             have hab : a ≠ b := fun h => haNot (h ▸ List.mem_cons_self)
@@ -1823,18 +1820,20 @@ private theorem select_distinct_root_ballValue {N : Nat} {L : FinFieldExt Ration
                 have hNegM : BallValue.ApproxEq
                     (BallValue.mul (BallValue.neg (φ.map c)) (BallValue.sub w (φ.map a)))
                     (BallValue.mul (φ.map c) (BallValue.neg (BallValue.sub w (φ.map a)))) :=
-                  BallValue.approxEq_trans (BallValue.ringEval.mul_comm _ _)
+                  BallValue.approxEq_trans (BallValue.ringEval.arithmetic.mul_comm _ _)
                     (BallValue.approxEq_trans (ballValue_ring_mul_neg _ _)
-                      (BallValue.approxEq_trans (BallValue.ringEval.neg_congr (BallValue.ringEval.mul_comm _ _))
+                      (BallValue.approxEq_trans (BallValue.ringEval.equivalence.neg_congr
+                        (BallValue.ringEval.arithmetic.mul_comm _ _))
                         (BallValue.approxEq_symm (ballValue_ring_mul_neg _ _))))
-                exact BallValue.approxEq_trans (BallValue.ringEval.add_congr hNegM (BallValue.approxEq_refl _))
-                  (BallValue.approxEq_symm (BallValue.ringEval.left_distrib _ _ _))
+                exact BallValue.approxEq_trans (BallValue.ringEval.equivalence.add_congr hNegM
+                  (BallValue.approxEq_refl _))
+                  (BallValue.approxEq_symm (BallValue.ringEval.arithmetic.left_distrib _ _ _))
               have hDiff : BallValue.ApproxEq
                   (BallValue.add (BallValue.neg (BallValue.sub w (φ.map a))) (BallValue.sub w (φ.map b)))
                   (φ.map (a - b)) := by
                 have hSubDef : ∀ u v : BallValue,
                     BallValue.ApproxEq (BallValue.sub u v) (BallValue.add u (BallValue.neg v)) :=
-                  fun u v => BallValue.ringEval.sub_eq_add_neg u v
+                  fun u v => BallValue.ringEval.arithmetic.sub_eq_add_neg u v
                 have hNegAdd : ∀ u v : BallValue, BallValue.ApproxEq (BallValue.neg (BallValue.add u v))
                     (BallValue.add (BallValue.neg u) (BallValue.neg v)) := fun u v => by
                   intro e he
@@ -1849,31 +1848,32 @@ private theorem select_distinct_root_ballValue {N : Nat} {L : FinFieldExt Ration
                     change -(-(u.approx e he)) = u.approx e he; ring1
                   rw [hEq, sub_self, normSq_zero]
                   exact mul_nonneg_direct (by decide +kernel) he.le
-                have h1 := BallValue.ringEval.add_congr
-                  (BallValue.approxEq_trans (BallValue.ringEval.neg_congr (hSubDef w (φ.map a)))
+                have h1 := BallValue.ringEval.equivalence.add_congr
+                  (BallValue.approxEq_trans (BallValue.ringEval.equivalence.neg_congr (hSubDef w (φ.map a)))
                     (BallValue.approxEq_trans (hNegAdd w (BallValue.neg (φ.map a)))
-                      (BallValue.ringEval.add_congr (BallValue.approxEq_refl _) (hNegNeg (φ.map a)))))
+                      (BallValue.ringEval.equivalence.add_congr (BallValue.approxEq_refl _) (hNegNeg (φ.map a)))))
                   (hSubDef w (φ.map b))
                 -- `((-w) + φ a) + (w + (-φ b)) ≈ φ a + (-φ b) ≈ φ(a - b)`!
                 have hCancel : BallValue.ApproxEq
                     (BallValue.add (BallValue.add (BallValue.neg w) (φ.map a))
                       (BallValue.add w (BallValue.neg (φ.map b))))
                     (BallValue.add (φ.map a) (BallValue.neg (φ.map b))) :=
-                  BallValue.approxEq_trans (BallValue.ringEval.add_assoc (BallValue.neg w) (φ.map a) _)
+                  BallValue.approxEq_trans (BallValue.ringEval.arithmetic.add_assoc (BallValue.neg w) (φ.map a) _)
                     (BallValue.approxEq_trans
-                      (BallValue.ringEval.add_congr (BallValue.approxEq_refl _)
-                        (BallValue.approxEq_trans (BallValue.approxEq_symm (BallValue.ringEval.add_assoc (φ.map a) w _))
-                          (BallValue.ringEval.add_congr (BallValue.ringEval.add_comm (φ.map a) w)
+                      (BallValue.ringEval.equivalence.add_congr (BallValue.approxEq_refl _)
+                        (BallValue.approxEq_trans (BallValue.approxEq_symm (BallValue.ringEval.arithmetic.add_assoc
+                          (φ.map a) w _))
+                          (BallValue.ringEval.equivalence.add_congr (BallValue.ringEval.arithmetic.add_comm (φ.map a) w)
                             (BallValue.approxEq_refl _))))
                       (BallValue.approxEq_trans
-                        (BallValue.ringEval.add_congr (BallValue.approxEq_refl _)
-                          (BallValue.ringEval.add_assoc w (φ.map a) _))
+                        (BallValue.ringEval.equivalence.add_congr (BallValue.approxEq_refl _)
+                          (BallValue.ringEval.arithmetic.add_assoc w (φ.map a) _))
                         (BallValue.approxEq_trans
-                          (BallValue.approxEq_symm (BallValue.ringEval.add_assoc (BallValue.neg w) w _))
+                          (BallValue.approxEq_symm (BallValue.ringEval.arithmetic.add_assoc (BallValue.neg w) w _))
                           (BallValue.approxEq_trans
-                            (BallValue.ringEval.add_congr (BallValue.ringEval.neg_add_cancel w)
+                            (BallValue.ringEval.equivalence.add_congr (BallValue.ringEval.arithmetic.neg_add_cancel w)
                               (BallValue.approxEq_refl _))
-                            (BallValue.ringEval.zero_add _)))))
+                            (BallValue.ringEval.arithmetic.zero_add _)))))
                 exact BallValue.approxEq_trans h1
                   (BallValue.approxEq_trans hCancel
                     (BallValue.approxEq_trans (BallValue.approxEq_symm (hSubDef (φ.map a) (φ.map b)))
@@ -1883,7 +1883,8 @@ private theorem select_distinct_root_ballValue {N : Nat} {L : FinFieldExt Ration
                 exact BallValue.approxEq_trans (BallValue.approxEq_symm (φ.map_mul c (a - b)))
                   (hC ▸ φ.map_one)
               exact BallValue.approxEq_trans hStep1
-                (BallValue.approxEq_trans (BallValue.ringEval.mul_congr (BallValue.approxEq_refl _) hDiff) hProd1)
+                (BallValue.approxEq_trans (BallValue.ringEval.equivalence.mul_congr
+                  (BallValue.approxEq_refl _) hDiff) hProd1)
             -- Combine `s1 * U + t1 * P ≈ 1` and `s2 * U + t2 * B ≈ 1`:
             -- `(s1 + t1 * s2 * P) * U + (t1 * t2) * (B * P) ≈ 1`!
             let s2 := BallValue.neg (φ.map c)
@@ -1897,46 +1898,53 @@ private theorem select_distinct_root_ballValue {N : Nat} {L : FinFieldExt Ration
                   (BallValue.mul BallValue.one B))
                 (BallValue.mul B P)
               exact BallValue.approxEq_trans (hFoldMul bs (BallValue.mul BallValue.one B))
-                (BallValue.ringEval.mul_congr (BallValue.ringEval.one_mul B) (BallValue.approxEq_refl P))
+                (BallValue.ringEval.equivalence.mul_congr (BallValue.ringEval.arithmetic.one_mul B)
+                  (BallValue.approxEq_refl P))
             refine ⟨BallValue.add s1 (BallValue.mul (BallValue.mul t1 s2) P), BallValue.mul t1 t2, ?_⟩
             -- `(s1 + t1 * s2 * P) * U + (t1 * t2) * prodRest (b :: bs)`
             -- `≈ s1 * U + t1 * (s2 * U + t2 * B) * P ≈ s1 * U + t1 * P ≈ 1`!
             have hRD : ∀ x y z : BallValue, BallValue.ApproxEq (BallValue.mul (BallValue.add x y) z)
                 (BallValue.add (BallValue.mul x z) (BallValue.mul y z)) := fun x y z =>
-              BallValue.approxEq_trans (BallValue.ringEval.mul_comm _ _)
-                (BallValue.approxEq_trans (BallValue.ringEval.left_distrib z x y)
-                  (BallValue.ringEval.add_congr (BallValue.ringEval.mul_comm z x) (BallValue.ringEval.mul_comm z y)))
+              BallValue.approxEq_trans (BallValue.ringEval.arithmetic.mul_comm _ _)
+                (BallValue.approxEq_trans (BallValue.ringEval.arithmetic.left_distrib z x y)
+                  (BallValue.ringEval.equivalence.add_congr (BallValue.ringEval.arithmetic.mul_comm z x)
+                    (BallValue.ringEval.arithmetic.mul_comm z y)))
             have hTerm2 : BallValue.ApproxEq (BallValue.mul (BallValue.mul t1 t2) (prodRest (b :: bs)))
                 (BallValue.mul (BallValue.mul t1 (BallValue.mul t2 B)) P) :=
-              BallValue.approxEq_trans (BallValue.ringEval.mul_congr (BallValue.approxEq_refl _) hProdCons)
-                (BallValue.approxEq_trans (BallValue.ringEval.mul_assoc t1 t2 (BallValue.mul B P))
+              BallValue.approxEq_trans (BallValue.ringEval.equivalence.mul_congr (BallValue.approxEq_refl _) hProdCons)
+                (BallValue.approxEq_trans (BallValue.ringEval.arithmetic.mul_assoc t1 t2 (BallValue.mul B P))
                   (BallValue.approxEq_trans
-                    (BallValue.ringEval.mul_congr (BallValue.approxEq_refl t1)
-                      (BallValue.approxEq_symm (BallValue.ringEval.mul_assoc t2 B P)))
-                    (BallValue.approxEq_symm (BallValue.ringEval.mul_assoc t1 (BallValue.mul t2 B) P))))
+                    (BallValue.ringEval.equivalence.mul_congr (BallValue.approxEq_refl t1)
+                      (BallValue.approxEq_symm (BallValue.ringEval.arithmetic.mul_assoc t2 B P)))
+                    (BallValue.approxEq_symm (BallValue.ringEval.arithmetic.mul_assoc t1 (BallValue.mul t2 B) P))))
             have hTerm1b : BallValue.ApproxEq (BallValue.mul (BallValue.mul (BallValue.mul t1 s2) P) U)
                 (BallValue.mul (BallValue.mul t1 (BallValue.mul s2 U)) P) :=
-              BallValue.approxEq_trans (BallValue.ringEval.mul_assoc (BallValue.mul t1 s2) P U)
+              BallValue.approxEq_trans (BallValue.ringEval.arithmetic.mul_assoc (BallValue.mul t1 s2) P U)
                 (BallValue.approxEq_trans
-                  (BallValue.ringEval.mul_congr (BallValue.approxEq_refl _) (BallValue.ringEval.mul_comm P U))
+                  (BallValue.ringEval.equivalence.mul_congr (BallValue.approxEq_refl _)
+                    (BallValue.ringEval.arithmetic.mul_comm P U))
                   (BallValue.approxEq_trans
-                    (BallValue.approxEq_symm (BallValue.ringEval.mul_assoc (BallValue.mul t1 s2) U P))
-                    (BallValue.ringEval.mul_congr (BallValue.ringEval.mul_assoc t1 s2 U) (BallValue.approxEq_refl P))))
+                    (BallValue.approxEq_symm (BallValue.ringEval.arithmetic.mul_assoc (BallValue.mul t1 s2) U P))
+                    (BallValue.ringEval.equivalence.mul_congr (BallValue.ringEval.arithmetic.mul_assoc t1 s2 U)
+                      (BallValue.approxEq_refl P))))
             have hMid : BallValue.ApproxEq
                 (BallValue.add (BallValue.mul (BallValue.mul t1 (BallValue.mul s2 U)) P)
                   (BallValue.mul (BallValue.mul t1 (BallValue.mul t2 B)) P))
                 (BallValue.mul t1 P) :=
               BallValue.approxEq_trans (BallValue.approxEq_symm (hRD _ _ P))
-                (BallValue.ringEval.mul_congr
-                  (BallValue.approxEq_trans (BallValue.approxEq_symm (BallValue.ringEval.left_distrib t1 _ _))
-                    (BallValue.approxEq_trans (BallValue.ringEval.mul_congr (BallValue.approxEq_refl t1) hPair)
+                (BallValue.ringEval.equivalence.mul_congr
+                  (BallValue.approxEq_trans (BallValue.approxEq_symm
+                    (BallValue.ringEval.arithmetic.left_distrib t1 _ _))
+                    (BallValue.approxEq_trans (BallValue.ringEval.equivalence.mul_congr
+                      (BallValue.approxEq_refl t1) hPair)
                       (ballValue_ring_mul_one t1)))
                   (BallValue.approxEq_refl P))
-            exact BallValue.approxEq_trans (BallValue.ringEval.add_congr (hRD s1 _ U) hTerm2)
-              (BallValue.approxEq_trans (BallValue.ringEval.add_assoc (BallValue.mul s1 U) _ _)
+            exact BallValue.approxEq_trans (BallValue.ringEval.equivalence.add_congr (hRD s1 _ U) hTerm2)
+              (BallValue.approxEq_trans (BallValue.ringEval.arithmetic.add_assoc (BallValue.mul s1 U) _ _)
                 (BallValue.approxEq_trans
-                  (BallValue.ringEval.add_congr (BallValue.approxEq_refl _)
-                    (BallValue.approxEq_trans (BallValue.ringEval.add_congr hTerm1b (BallValue.approxEq_refl _)) hMid))
+                  (BallValue.ringEval.equivalence.add_congr (BallValue.approxEq_refl _)
+                    (BallValue.approxEq_trans (BallValue.ringEval.equivalence.add_congr hTerm1b
+                      (BallValue.approxEq_refl _)) hMid))
                   hB1))
       obtain ⟨s, t, hBezSt⟩ := hBez rest hNotMem
       match ballValue_coprime_mul_zero hMulZero hBezSt with
@@ -1944,12 +1952,12 @@ private theorem select_distinct_root_ballValue {N : Nat} {L : FinFieldExt Ration
           refine ⟨a, List.mem_cons_self, ?_⟩
           -- From `IsZero (sub w (φ a))`, deduce `ApproxEq w (φ a)`!
           have h1 := BallValue.approxEq_trans
-            (BallValue.approxEq_symm (BallValue.ringEval.sub_eq_add_neg w (φ.map a))) hA0
-          have h2 := BallValue.ringEval.add_congr h1 (BallValue.approxEq_refl (φ.map a))
-          have h3 := BallValue.approxEq_trans (BallValue.approxEq_symm (BallValue.ringEval.add_assoc w _ _))
-            (BallValue.approxEq_trans h2 (BallValue.ringEval.zero_add _))
-          have h4 := BallValue.approxEq_trans (BallValue.ringEval.add_congr (BallValue.approxEq_refl w)
-            (BallValue.ringEval.neg_add_cancel (φ.map a))) (ballValue_ring_add_zero w)
+            (BallValue.approxEq_symm (BallValue.ringEval.arithmetic.sub_eq_add_neg w (φ.map a))) hA0
+          have h2 := BallValue.ringEval.equivalence.add_congr h1 (BallValue.approxEq_refl (φ.map a))
+          have h3 := BallValue.approxEq_trans (BallValue.approxEq_symm (BallValue.ringEval.arithmetic.add_assoc w _ _))
+            (BallValue.approxEq_trans h2 (BallValue.ringEval.arithmetic.zero_add _))
+          have h4 := BallValue.approxEq_trans (BallValue.ringEval.equivalence.add_congr (BallValue.approxEq_refl w)
+            (BallValue.ringEval.arithmetic.neg_add_cancel (φ.map a))) (ballValue_ring_add_zero w)
           exact BallValue.approxEq_trans (BallValue.approxEq_symm h4) h3
       | PSum.inr hRest0 =>
           obtain ⟨r, hrMem, hrEq⟩ := select_distinct_root_ballValue φ w rest hRestNodup hRest0
@@ -2061,7 +2069,8 @@ private theorem evalPolyLInBall_foldl_congr {N : Nat} {L : FinFieldExt Rational 
   induction cs generalizing a1 a2 with
   | nil => exact h
   | cons _ _ ih =>
-      exact ih (BallValue.ringEval.add_congr (BallValue.ringEval.mul_congr h (BallValue.approxEq_refl w))
+      exact ih (BallValue.ringEval.equivalence.add_congr (BallValue.ringEval.equivalence.mul_congr h
+        (BallValue.approxEq_refl w))
         (BallValue.approxEq_refl _))
 
 private theorem dropWhile_cons_cc {α : Type*} (p : α → Bool) (a : α) (as : List α) :
@@ -2095,7 +2104,8 @@ private theorem evalPolyLInBall_normalize {N : Nat} {L : FinFieldExt Rational N}
           rw [hD, ite_eq_left rfl, List.foldl_cons]
           have hZ : BallValue.ApproxEq BallValue.zero (BallValue.add (BallValue.mul BallValue.zero w) (φ.map 0)) :=
             BallValue.approxEq_symm (BallValue.approxEq_trans
-              (BallValue.ringEval.add_congr (ballValue_ring_zero_mul w) φ.map_zero) (BallValue.ringEval.zero_add _))
+              (BallValue.ringEval.equivalence.add_congr (ballValue_ring_zero_mul w) φ.map_zero)
+                (BallValue.ringEval.arithmetic.zero_add _))
           exact BallValue.approxEq_trans ih (evalPolyLInBall_foldl_congr φ w as hZ)
         · have hD : decide (a = 0) = false := by
             cases h : decide (a = 0) with
@@ -2128,8 +2138,10 @@ private theorem evalPolyLInBall_scale {N : Nat} {L : FinFieldExt Rational N}
             (BallValue.add (BallValue.mul (BallValue.mul (φ.map c) a) w) (φ.map (c * x)))
             (BallValue.mul (φ.map c) (BallValue.add (BallValue.mul a w) (φ.map x))) :=
           BallValue.approxEq_trans
-            (BallValue.ringEval.add_congr (BallValue.ringEval.mul_assoc (φ.map c) a w) (φ.map_mul c x))
-            (BallValue.approxEq_symm (BallValue.ringEval.left_distrib (φ.map c) (BallValue.mul a w) (φ.map x)))
+            (BallValue.ringEval.equivalence.add_congr (BallValue.ringEval.arithmetic.mul_assoc (φ.map c) a w)
+              (φ.map_mul c x))
+            (BallValue.approxEq_symm (BallValue.ringEval.arithmetic.left_distrib (φ.map c) (BallValue.mul a w)
+              (φ.map x)))
         exact BallValue.approxEq_trans (evalPolyLInBall_foldl_congr φ w _ hStep) (ih _)
   have hRaw : BallValue.ApproxEq (evalPolyLInBall φ ⟨p.coeffs.map (fun x => c * x)⟩ w)
       (BallValue.mul (φ.map c) (evalPolyLInBall φ p w)) :=
@@ -2155,7 +2167,7 @@ private theorem evalPolyLInBall_shift1 {N : Nat} {L : FinFieldExt Rational N}
       rw [DensePolynomial.normalize_eq_zero_of_isZero hz] at hN
       exact BallValue.approxEq_symm hN
     exact BallValue.approxEq_symm
-      (BallValue.approxEq_trans (BallValue.ringEval.mul_congr hP0 (BallValue.approxEq_refl w))
+      (BallValue.approxEq_trans (BallValue.ringEval.equivalence.mul_congr hP0 (BallValue.approxEq_refl w))
         (ballValue_ring_zero_mul w))
   · rw [ite_eq_right hz]
     have h1 : BallValue.ApproxEq (evalPolyLInBall φ ⟨p.normalize.coeffs ++ List.replicate 1 0⟩ w)
@@ -2164,10 +2176,10 @@ private theorem evalPolyLInBall_shift1 {N : Nat} {L : FinFieldExt Rational N}
       dsimp only
       have hRep : List.replicate 1 (0 : AlgElem L.toFinAlgebra) = [0] := rfl
       rw [hRep, hApp]
-      exact BallValue.approxEq_trans (BallValue.ringEval.add_congr (BallValue.approxEq_refl _) φ.map_zero)
+      exact BallValue.approxEq_trans (BallValue.ringEval.equivalence.add_congr (BallValue.approxEq_refl _) φ.map_zero)
         (ballValue_ring_add_zero _)
     exact BallValue.approxEq_trans h1
-      (BallValue.ringEval.mul_congr (evalPolyLInBall_normalize φ p w) (BallValue.approxEq_refl w))
+      (BallValue.ringEval.equivalence.mul_congr (evalPolyLInBall_normalize φ p w) (BallValue.approxEq_refl w))
 
 private theorem evalPolyLInBall_add {N : Nat} {L : FinFieldExt Rational N}
     (φ : GaloisComplexEmbedding L) (p q : DensePolynomial (AlgElem L.toFinAlgebra)) (w : BallValue) :
@@ -2183,8 +2195,8 @@ private theorem evalPolyLInBall_add {N : Nat} {L : FinFieldExt Rational N}
     | succ k ihk =>
         rw [List.replicate_succ, List.cons_append, List.foldl_cons]
         have hZ : BallValue.ApproxEq (BallValue.add (BallValue.mul BallValue.zero w) (φ.map 0)) BallValue.zero :=
-          BallValue.approxEq_trans (BallValue.ringEval.add_congr (ballValue_ring_zero_mul w) φ.map_zero)
-            (BallValue.ringEval.zero_add _)
+          BallValue.approxEq_trans (BallValue.ringEval.equivalence.add_congr (ballValue_ring_zero_mul w) φ.map_zero)
+            (BallValue.ringEval.arithmetic.zero_add _)
         exact BallValue.approxEq_trans (evalPolyLInBall_foldl_congr φ w _ hZ) ihk
   have hZip : ∀ (l1 l2 : List (AlgElem L.toFinAlgebra)), l1.length = l2.length →
       ∀ (a1 a2 : BallValue),
@@ -2207,20 +2219,23 @@ private theorem evalPolyLInBall_add {N : Nat} {L : FinFieldExt Rational N}
                 (BallValue.add (BallValue.mul (BallValue.add a1 a2) w) (φ.map (x + y)))) _
             have hRD : BallValue.ApproxEq (BallValue.mul (BallValue.add a1 a2) w)
                 (BallValue.add (BallValue.mul a1 w) (BallValue.mul a2 w)) :=
-              BallValue.approxEq_trans (BallValue.ringEval.mul_comm _ _)
-                (BallValue.approxEq_trans (BallValue.ringEval.left_distrib w a1 a2)
-                  (BallValue.ringEval.add_congr (BallValue.ringEval.mul_comm w a1) (BallValue.ringEval.mul_comm w a2)))
+              BallValue.approxEq_trans (BallValue.ringEval.arithmetic.mul_comm _ _)
+                (BallValue.approxEq_trans (BallValue.ringEval.arithmetic.left_distrib w a1 a2)
+                  (BallValue.ringEval.equivalence.add_congr (BallValue.ringEval.arithmetic.mul_comm w a1)
+                    (BallValue.ringEval.arithmetic.mul_comm w a2)))
             have hSwap : ∀ A B C D0 : BallValue, BallValue.ApproxEq
                 (BallValue.add (BallValue.add A B) (BallValue.add C D0))
                 (BallValue.add (BallValue.add A C) (BallValue.add B D0)) := fun A B C D0 =>
-              BallValue.approxEq_trans (BallValue.ringEval.add_assoc A B (BallValue.add C D0))
-                (BallValue.approxEq_trans (BallValue.ringEval.add_congr (BallValue.approxEq_refl A)
-                  (BallValue.approxEq_trans (BallValue.approxEq_symm (BallValue.ringEval.add_assoc B C D0))
+              BallValue.approxEq_trans (BallValue.ringEval.arithmetic.add_assoc A B (BallValue.add C D0))
+                (BallValue.approxEq_trans (BallValue.ringEval.equivalence.add_congr (BallValue.approxEq_refl A)
+                  (BallValue.approxEq_trans (BallValue.approxEq_symm (BallValue.ringEval.arithmetic.add_assoc B C D0))
                     (BallValue.approxEq_trans
-                      (BallValue.ringEval.add_congr (BallValue.ringEval.add_comm B C) (BallValue.approxEq_refl D0))
-                      (BallValue.ringEval.add_assoc C B D0))))
-                  (BallValue.approxEq_symm (BallValue.ringEval.add_assoc A C (BallValue.add B D0))))
-            have hStep := BallValue.approxEq_trans (BallValue.ringEval.add_congr hRD (φ.map_add x y)) (hSwap _ _ _ _)
+                      (BallValue.ringEval.equivalence.add_congr (BallValue.ringEval.arithmetic.add_comm B C)
+                        (BallValue.approxEq_refl D0))
+                      (BallValue.ringEval.arithmetic.add_assoc C B D0))))
+                  (BallValue.approxEq_symm (BallValue.ringEval.arithmetic.add_assoc A C (BallValue.add B D0))))
+            have hStep := BallValue.approxEq_trans (BallValue.ringEval.equivalence.add_congr hRD (φ.map_add x y))
+              (hSwap _ _ _ _)
             exact BallValue.approxEq_trans (evalPolyLInBall_foldl_congr φ w _ hStep) (ihx ys hT _ _)
   change BallValue.ApproxEq (evalPolyLInBall φ (DensePolynomial.add p q) w) _
   have hN := evalPolyLInBall_normalize φ
@@ -2237,9 +2252,10 @@ private theorem evalPolyLInBall_add {N : Nat} {L : FinFieldExt Rational N}
     · rw [ite_eq_right h]; omega0
   have hZ := hZip _ _ hLenEq BallValue.zero BallValue.zero
   have hStep1 := BallValue.approxEq_trans
-    (evalPolyLInBall_foldl_congr φ w _ (BallValue.approxEq_symm (BallValue.ringEval.zero_add BallValue.zero))) hZ
+    (evalPolyLInBall_foldl_congr φ w _ (BallValue.approxEq_symm
+      (BallValue.ringEval.arithmetic.zero_add BallValue.zero))) hZ
   exact BallValue.approxEq_trans hN
-    (BallValue.approxEq_trans hStep1 (BallValue.ringEval.add_congr (hPad _ p.coeffs) (hPad _ q.coeffs)))
+    (BallValue.approxEq_trans hStep1 (BallValue.ringEval.equivalence.add_congr (hPad _ p.coeffs) (hPad _ q.coeffs)))
 
 private theorem evalPolyLInBall_lift {N : Nat} {L : FinFieldExt Rational N}
     (φ : GaloisComplexEmbedding L) (q : DensePolynomial Rational) (w : BallValue) :
@@ -2256,8 +2272,8 @@ private theorem evalPolyLInBall_lift {N : Nat} {L : FinFieldExt Rational N}
     | cons c _ ih =>
         intro a1 a2 hAcc
         apply ih
-        exact BallValue.ringEval.add_congr
-          (BallValue.ringEval.mul_congr hAcc (BallValue.approxEq_refl w)) (φ.map_scalar c)
+        exact BallValue.ringEval.equivalence.add_congr
+          (BallValue.ringEval.equivalence.mul_congr hAcc (BallValue.approxEq_refl w)) (φ.map_scalar c)
   exact hGo q.coeffs BallValue.zero BallValue.zero (BallValue.approxEq_refl _)
 
 private theorem evalPolyLInBall_polyProdList {N : Nat} {L : FinFieldExt Rational N}
@@ -2272,17 +2288,18 @@ private theorem evalPolyLInBall_polyProdList {N : Nat} {L : FinFieldExt Rational
   | cons r _ ih =>
       apply ih
       have h1 := BallValue.approxEq_trans (evalPolyLInBall_add φ _ _ w)
-        (BallValue.ringEval.add_congr (evalPolyLInBall_shift1 φ P w) (evalPolyLInBall_scale φ (-r) P w))
+        (BallValue.ringEval.equivalence.add_congr (evalPolyLInBall_shift1 φ P w) (evalPolyLInBall_scale φ (-r) P w))
       have h2 : BallValue.ApproxEq (BallValue.mul (φ.map (-r)) (evalPolyLInBall φ P w))
           (BallValue.mul (evalPolyLInBall φ P w) (BallValue.neg (φ.map r))) :=
-        BallValue.approxEq_trans (BallValue.ringEval.mul_congr (φ.map_neg r) (BallValue.approxEq_refl _))
-          (BallValue.ringEval.mul_comm _ _)
+        BallValue.approxEq_trans (BallValue.ringEval.equivalence.mul_congr (φ.map_neg r) (BallValue.approxEq_refl _))
+          (BallValue.ringEval.arithmetic.mul_comm _ _)
       have h3 := BallValue.approxEq_trans h1
-        (BallValue.approxEq_trans (BallValue.ringEval.add_congr (BallValue.approxEq_refl _) h2)
+        (BallValue.approxEq_trans (BallValue.ringEval.equivalence.add_congr (BallValue.approxEq_refl _) h2)
           (BallValue.approxEq_symm
-            (BallValue.ringEval.left_distrib (evalPolyLInBall φ P w) w (BallValue.neg (φ.map r)))))
+            (BallValue.ringEval.arithmetic.left_distrib (evalPolyLInBall φ P w) w (BallValue.neg (φ.map r)))))
       exact BallValue.approxEq_trans h3
-        (BallValue.ringEval.mul_congr hInit (BallValue.approxEq_symm (BallValue.ringEval.sub_eq_add_neg w (φ.map r))))
+        (BallValue.ringEval.equivalence.mul_congr hInit (BallValue.approxEq_symm
+          (BallValue.ringEval.arithmetic.sub_eq_add_neg w (φ.map r))))
 
 /-- Pull back a `GaloisComplexEmbedding L2` along any `ℚ`-algebra homomorphism `ψ : L1 → L2`. -/
 @[expose] def GaloisComplexEmbedding.compHom {N1 N2 : Nat}
@@ -2330,7 +2347,7 @@ theorem monogenic_complex_embedding (m : DensePolynomial Rational)
         ExplicitField.mul_inv_cancel _ hLcNz, one_mul]
     exact BallValue.approxEq_trans (evalRatBall_eval_congr hEqM z)
       (BallValue.approxEq_trans (evalRatBall_mul _ mMon z)
-        (BallValue.approxEq_trans (BallValue.ringEval.mul_congr (BallValue.approxEq_refl _) hzMon)
+        (BallValue.approxEq_trans (BallValue.ringEval.equivalence.mul_congr (BallValue.approxEq_refl _) hzMon)
           (ballValue_ring_mul_zero _)))
   let mapF (x : AlgElem M.toFinAlgebra) : BallValue :=
     evalPolyInRingEval BallValue.ringEval (polyOfVec x.val) z
@@ -2355,9 +2372,9 @@ theorem monogenic_complex_embedding (m : DensePolynomial Rational)
       BallValue.approxEq_trans (evalRatBall_add (DensePolynomial.divMod q m).remainder
           (m * (DensePolynomial.divMod q m).quotient) z)
         (BallValue.approxEq_trans
-          (BallValue.ringEval.add_congr (BallValue.approxEq_refl _)
+          (BallValue.ringEval.equivalence.add_congr (BallValue.approxEq_refl _)
             (BallValue.approxEq_trans (evalRatBall_mul m (DensePolynomial.divMod q m).quotient z)
-              (BallValue.approxEq_trans (BallValue.ringEval.mul_congr hzRoot (BallValue.approxEq_refl _))
+              (BallValue.approxEq_trans (BallValue.ringEval.equivalence.mul_congr hzRoot (BallValue.approxEq_refl _))
                 (ballValue_ring_zero_mul _))))
           (ballValue_ring_add_zero _))
     exact BallValue.approxEq_trans h1
@@ -2411,16 +2428,16 @@ theorem monogenic_complex_embedding (m : DensePolynomial Rational)
         (BallValue.neg BallValue.one) :=
       BallValue.approxEq_trans (evalRatBall_constant (-1) z) (BallValue.approxEq_refl _)
     exact BallValue.approxEq_trans h1
-      (BallValue.approxEq_trans (BallValue.ringEval.mul_congr hN1 (BallValue.approxEq_refl _))
-        (BallValue.approxEq_trans (BallValue.ringEval.mul_comm _ _)
+      (BallValue.approxEq_trans (BallValue.ringEval.equivalence.mul_congr hN1 (BallValue.approxEq_refl _))
+        (BallValue.approxEq_trans (BallValue.ringEval.arithmetic.mul_comm _ _)
           (BallValue.approxEq_trans (ballValue_ring_mul_neg _ _)
-            (BallValue.ringEval.neg_congr (ballValue_ring_mul_one _)))))
+            (BallValue.ringEval.equivalence.neg_congr (ballValue_ring_mul_one _)))))
   have hMapSub : ∀ x y, BallValue.ApproxEq (mapF (x - y)) (BallValue.sub (mapF x) (mapF y)) := fun x y => by
     have hSub : x - y = x + (-y) := by ring1
     rw [hSub]
     exact BallValue.approxEq_trans (hMapAdd x (-y))
-      (BallValue.approxEq_trans (BallValue.ringEval.add_congr (BallValue.approxEq_refl _) (hMapNeg y))
-        (BallValue.approxEq_symm (BallValue.ringEval.sub_eq_add_neg _ _)))
+      (BallValue.approxEq_trans (BallValue.ringEval.equivalence.add_congr (BallValue.approxEq_refl _) (hMapNeg y))
+        (BallValue.approxEq_symm (BallValue.ringEval.arithmetic.sub_eq_add_neg _ _)))
   have hMapMul : ∀ x y, BallValue.ApproxEq (mapF (x * y)) (BallValue.mul (mapF x) (mapF y)) := fun x y => by
     dsimp only [mapF]
     rw [AlgElem.mul_val, monogenicFieldExt_mul]
@@ -2506,20 +2523,20 @@ theorem monogenic_complex_embedding (m : DensePolynomial Rational)
           (BallValue.mul (BallValue.add (BallValue.mul BallValue.zero z) BallValue.one) z) BallValue.zero) z
         exact BallValue.approxEq_trans (ballValue_ring_add_zero _)
           (BallValue.approxEq_trans
-            (BallValue.ringEval.mul_congr
+            (BallValue.ringEval.equivalence.mul_congr
               (BallValue.approxEq_trans
-                (BallValue.ringEval.add_congr (ballValue_ring_zero_mul z) (BallValue.approxEq_refl _))
-                (BallValue.ringEval.zero_add _))
+                (BallValue.ringEval.equivalence.add_congr (ballValue_ring_zero_mul z) (BallValue.approxEq_refl _))
+                (BallValue.ringEval.arithmetic.zero_add _))
               (BallValue.approxEq_refl z))
-            (BallValue.ringEval.one_mul z))
+            (BallValue.ringEval.arithmetic.one_mul z))
       exact BallValue.approxEq_trans (evalRatBall_eval_congr hXEq z) hEv10
     have hMq0 : BallValue.IsZero (evalPolyInRingEval BallValue.ringEval (m * quot) z) :=
       BallValue.approxEq_trans (evalRatBall_mul m quot z)
-        (BallValue.approxEq_trans (BallValue.ringEval.mul_congr hzRoot (BallValue.approxEq_refl _))
+        (BallValue.approxEq_trans (BallValue.ringEval.equivalence.mul_congr hzRoot (BallValue.approxEq_refl _))
           (ballValue_ring_zero_mul _))
     exact BallValue.approxEq_trans (evalRatBall_eval_congr hPAEq z)
       (BallValue.approxEq_trans (evalRatBall_add pX (m * quot) z)
-        (BallValue.approxEq_trans (BallValue.ringEval.add_congr hEvalX hMq0) (ballValue_ring_add_zero z)))
+        (BallValue.approxEq_trans (BallValue.ringEval.equivalence.add_congr hEvalX hMq0) (ballValue_ring_add_zero z)))
   exact ⟨φ, z, hzRoot, hMapGen⟩
 
 /-- **Constructive Complex Conjugation on Any Galois Extension of `ℚ`**:
@@ -2931,8 +2948,8 @@ theorem galois_complex_conjugation {N : Nat} (L : FinFieldExt Rational N)
         (evalPolyLInBall φ (DensePolynomial.constant (1 : AlgElem L.toFinAlgebra)) (ballConj z))
         BallValue.one :=
       BallValue.approxEq_trans
-        (BallValue.ringEval.add_congr (ballValue_ring_zero_mul (ballConj z)) φ.map_one)
-        (BallValue.ringEval.zero_add _)
+        (BallValue.ringEval.equivalence.add_congr (ballValue_ring_zero_mul (ballConj z)) φ.map_one)
+        (BallValue.ringEval.arithmetic.zero_add _)
     have h1 := BallValue.approxEq_trans
       (BallValue.approxEq_symm (evalPolyLInBall_normalize φ (liftPolyToAlg L m) (ballConj z)))
       (hNormProd ▸ evalPolyLInBall_normalize φ
@@ -2941,7 +2958,7 @@ theorem galois_complex_conjugation {N : Nat} (L : FinFieldExt Rational N)
       (BallValue.approxEq_trans h1
         (BallValue.approxEq_trans
           (evalPolyLInBall_scale φ (AlgElem.scalar m.leadingCoeff) (polyProdListL rs) (ballConj z))
-          (BallValue.ringEval.mul_congr (φ.map_scalar m.leadingCoeff)
+          (BallValue.ringEval.equivalence.mul_congr (φ.map_scalar m.leadingCoeff)
             (evalPolyLInBall_polyProdList φ rs (ballConj z) (DensePolynomial.constant 1) BallValue.one hConst1))))
     have hLeadMul0 : BallValue.IsZero (BallValue.mul (BallValue.ofGaussian ⟨m.leadingCoeff, 0⟩)
         (rs.foldl (fun acc r => BallValue.mul acc (BallValue.sub (ballConj z) (φ.map r))) BallValue.one)) :=
@@ -2951,13 +2968,13 @@ theorem galois_complex_conjugation {N : Nat} (L : FinFieldExt Rational N)
       intro h0
       have hInv := ExplicitField.mul_inv_cancel m.leadingCoeff hLcNz
       have hOne : BallValue.ApproxEq BallValue.one BallValue.zero := by
-        have hM := BallValue.ringEval.mul_congr h0
+        have hM := BallValue.ringEval.equivalence.mul_congr h0
           (BallValue.approxEq_refl (BallValue.ofGaussian ⟨m.leadingCoeff⁻¹, 0⟩))
         have hEqG : (⟨m.leadingCoeff, 0⟩ : Canonical) * ⟨m.leadingCoeff⁻¹, 0⟩ = 1 := by
           apply Canonical.ext
           · change m.leadingCoeff * m.leadingCoeff⁻¹ - 0 * 0 = 1; rw [hInv]; ring1
           · change m.leadingCoeff * 0 + 0 * m.leadingCoeff⁻¹ = 0; ring1
-        have hG := BallValue.ringEval.ofGaussian_mul ⟨m.leadingCoeff, 0⟩ ⟨m.leadingCoeff⁻¹, 0⟩
+        have hG := BallValue.ringEval.embedding.ofGaussian_mul ⟨m.leadingCoeff, 0⟩ ⟨m.leadingCoeff⁻¹, 0⟩
         rw [hEqG] at hG
         exact BallValue.approxEq_trans hG (BallValue.approxEq_trans hM (ballValue_ring_zero_mul _))
       have hAt := hOne (1 / 64) (by decide +kernel)
@@ -2984,7 +3001,8 @@ theorem galois_complex_conjugation {N : Nat} (L : FinFieldExt Rational N)
       | nil => intro _ _ h; exact h
       | cons c rest ih =>
           intro a1 a2 hA
-          exact ih _ _ (BallValue.ringEval.add_congr (BallValue.ringEval.mul_congr hA hw) (BallValue.approxEq_refl _))
+          exact ih _ _ (BallValue.ringEval.equivalence.add_congr (BallValue.ringEval.equivalence.mul_congr hA hw)
+            (BallValue.approxEq_refl _))
     exact hGo q.coeffs BallValue.zero BallValue.zero (BallValue.approxEq_refl _)
   rw [hAutX]
   have h1 := φ.map_evalPolyAlg p ((G.aut σ_conj).toFun α)

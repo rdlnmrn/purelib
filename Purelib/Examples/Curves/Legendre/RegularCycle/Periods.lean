@@ -113,12 +113,12 @@ def certifiedValue (programs : Programs sources) (requests : UniformRequests bou
     intro index
     by_cases zero : coordinate = 0
     · rewrite (config := {transparency := .default})
-        [value, ite_eq_left zero, programs.valueZero_eq, program_model, zero]
+        [value, ite_eq_left zero, programs.valueChannels.zero_eq, program_model, zero]
       exact (programs.cells index).certify (requests index) (fun {_ _} models => models.valueZero)
         (fun {_ _} _ _ _ retained => retained.valueZero)
         (quarterRadius_pos (by decide) index) (paid index)
     · rewrite (config := {transparency := .default})
-        [value, ite_eq_right zero, programs.valueOne_eq, program_model]
+        [value, ite_eq_right zero, programs.valueChannels.one_eq, program_model]
       have sameSpecification : Specification.valueSpecification 2 coordinate =
           Specification.valueSpecification 2 1 := by
         unfold Specification.valueSpecification Specification.valueNumerator
@@ -146,12 +146,12 @@ def certifiedFirst (programs : Programs sources) (requests : UniformRequests bou
     intro index
     by_cases zero : coordinate = 0
     · rewrite (config := {transparency := .default})
-        [first, ite_eq_left zero, programs.firstZero_eq, program_model, zero]
+        [first, ite_eq_left zero, programs.firstChannels.zero_eq, program_model, zero]
       exact (programs.cells index).certify (requests index) (fun {_ _} models => models.firstZero)
         (fun {_ _} _ _ _ retained => retained.firstZero)
         (quarterRadius_pos (by decide) index) (paid index)
     · rewrite (config := {transparency := .default})
-        [first, ite_eq_right zero, programs.firstOne_eq, program_model]
+        [first, ite_eq_right zero, programs.firstChannels.one_eq, program_model]
       have sameSpecification : Specification.firstDerivativeSpecification 2 coordinate =
           Specification.firstDerivativeSpecification 2 1 := by
         unfold Specification.firstDerivativeSpecification Specification.firstDerivativeNumerator
@@ -179,12 +179,12 @@ def certifiedSecond (programs : Programs sources) (requests : UniformRequests bo
     intro index
     by_cases zero : coordinate = 0
     · rewrite (config := {transparency := .default})
-        [second, ite_eq_left zero, programs.secondZero_eq, program_model, zero]
+        [second, ite_eq_left zero, programs.secondChannels.zero_eq, program_model, zero]
       exact (programs.cells index).certify (requests index) (fun {_ _} models => models.secondZero)
         (fun {_ _} _ _ _ retained => retained.secondZero)
         (quarterRadius_pos (by decide) index) (paid index)
     · rewrite (config := {transparency := .default})
-        [second, ite_eq_right zero, programs.secondOne_eq, program_model]
+        [second, ite_eq_right zero, programs.secondChannels.one_eq, program_model]
       have sameSpecification : Specification.secondDerivativeSpecification 2 coordinate =
           Specification.secondDerivativeSpecification 2 1 := by
         unfold Specification.secondDerivativeSpecification Specification.secondDerivativeNumerator
@@ -215,54 +215,49 @@ def attachment (programs : Programs sources) (requests : UniformRequests bounds 
     rewrite [sources_eq index]
     rewrite (config := {transparency := .default})
       [certifiedValue_integral, value, ite_eq_left rfl,
-      programs.valueZero_eq, program_model]
+      programs.valueChannels.zero_eq, program_model]
     rfl
   valueOne_eq := by
     intro index
     rewrite [sources_eq index]
     rewrite (config := {transparency := .default})
       [certifiedValue_integral, value, ite_eq_right (by decide : (1 : Fin 2) ≠ 0),
-      programs.valueOne_eq, program_model]
+      programs.valueChannels.one_eq, program_model]
     rfl
   firstZero_eq := by
     intro index
     rewrite [sources_eq index]
     rewrite (config := {transparency := .default})
       [certifiedFirst_integral, first, ite_eq_left rfl,
-      programs.firstZero_eq, program_model]
+      programs.firstChannels.zero_eq, program_model]
     rfl
   firstOne_eq := by
     intro index
     rewrite [sources_eq index]
     rewrite (config := {transparency := .default})
       [certifiedFirst_integral, first, ite_eq_right (by decide : (1 : Fin 2) ≠ 0),
-      programs.firstOne_eq, program_model]
+      programs.firstChannels.one_eq, program_model]
     rfl
   secondZero_eq := by
     intro index
     rewrite [sources_eq index]
     rewrite (config := {transparency := .default})
       [certifiedSecond_integral, second, ite_eq_left rfl,
-      programs.secondZero_eq, program_model]
+      programs.secondChannels.zero_eq, program_model]
     rfl
   secondOne_eq := by
     intro index
     rewrite [sources_eq index]
     rewrite (config := {transparency := .default})
       [certifiedSecond_integral, second, ite_eq_right (by decide : (1 : Fin 2) ≠ 0),
-      programs.secondOne_eq, program_model]
+      programs.secondChannels.one_eq, program_model]
     rfl
 
 end Programs
 
 set_option genInjectivity false in
-/-- A source-selected six-channel schedule on the original nonempty regular cycle.
-
-Each stage retains the six uniform requests before selecting the common
-Newton model. The original source cache, patch-wide scalar bounds, all
-four side models and six numerical programs remain explicit owners.
--/
-structure Schedule (sheet : Fin 2) where
+/-- Static chart cache, odd-power bounds, geometric cost and corner vertex caches shared by every stage. -/
+structure ScheduleBase (sheet : Fin 2) where
   /-- The original continued chart's cached derivative and relation budgets. -/
   cache : Cache (patch sheet)
   /-- Patch-wide odd-power bounds consuming this same original clearance cache. -/
@@ -275,17 +270,30 @@ structure Schedule (sheet : Fin 2) where
   vertices : Vertices sheet
   /-- The retained corner caches are the actual original point constructor. -/
   vertices_eq : vertices = Vertices.build sheet
+
+constructive_injectivity ScheduleBase
+
+set_option genInjectivity false in
+/-- A source-selected six-channel schedule on the original nonempty regular cycle.
+
+Each stage retains the six uniform requests before selecting the common
+Newton model. The original source cache, patch-wide scalar bounds, all
+four side models and six numerical programs remain explicit owners.
+-/
+structure Schedule (sheet : Fin 2) where
+  /-- The static chart cache, bounds, geometric cost and corner vertex caches. -/
+  base : ScheduleBase sheet
   /-- The count-paid endpoint plans retained before any original model is selected. -/
   plans : ∀ index, EndpointPlans (Vertices.build sheet) index
   /-- The six uniform model-depth requests at each actual local allowance. -/
-  requests : UniformRequests bounds id
+  requests : UniformRequests base.bounds id
   /-- The common original sources selected after all six integrand and eight endpoint floors. -/
-  sources : Sources cache (fun index => max (requests index).stage (plans index).stage)
-    (fun index => (plans index).targets.sourceTarget cost)
+  sources : Sources base.cache (fun index => max (requests index).stage (plans index).stage)
+    (fun index => (plans index).targets.sourceTarget base.cost)
   /-- Each original source retains the exact earlier model-depth requests and computed target. -/
-  sources_eq : ∀ index, sources index = (requests index).modelRequest cache (plans index).stage
-    ((plans index).targets.sourceTarget cost)
-    ((plans index).targets.sourceTarget_positive cost (cost_eq.symm ▸ geometricCost_nonnegative sheet))
+  sources_eq : ∀ index, sources index = (requests index).modelRequest base.cache (plans index).stage
+    ((plans index).targets.sourceTarget base.cost)
+    ((plans index).targets.sourceTarget_positive base.cost (base.cost_eq.symm ▸ geometricCost_nonnegative sheet))
   /-- All six numerical programs consume the same actual retained four-side stage caches. -/
   programs : Programs sources
   /-- The four original vertex-bank entries and actual finite lookups at each stage. -/
@@ -296,6 +304,18 @@ structure Schedule (sheet : Fin 2) where
 constructive_injectivity Schedule
 
 namespace Schedule
+
+/-- Read the retained displacement-cost sum computed once from the original four sides. -/
+@[expose] def cost (schedule : Schedule sheet) : Rational := schedule.base.cost
+
+/-- The same retained cost is the original geometric procedure. -/
+theorem cost_eq (schedule : Schedule sheet) : schedule.cost = geometricCost sheet := schedule.base.cost_eq
+
+/-- Read the actual original corner points and their static primitive caches. -/
+@[expose] def vertices (schedule : Schedule sheet) : Vertices sheet := schedule.base.vertices
+
+/-- The retained corner caches are the actual original point constructor. -/
+theorem vertices_eq (schedule : Schedule sheet) : schedule.vertices = Vertices.build sheet := schedule.base.vertices_eq
 
 /-- Prepare all original endpoint and integrand requests, then retain one common source and four admitted sides.
 
@@ -326,7 +346,7 @@ def build (sheet : Fin 2) : Schedule sheet := by
       ((requests index).endpointFloor_le_modelRequest cache (plans index).stage
         ((plans index).targets.sourceTarget cost)
         ((plans index).targets.sourceTarget_positive cost (geometricCost_nonnegative sheet)))
-  exact ⟨cache, bounds, cost, rfl, vertices, rfl, plans, requests, sources, fun _ => rfl,
+  exact ⟨⟨cache, bounds, cost, rfl, vertices, rfl⟩, plans, requests, sources, fun _ => rfl,
     programs, banks, sides⟩
 
 /-- Read the original admitted stage from its retained four side admissions without another root request. -/
@@ -342,7 +362,7 @@ theorem stages_eq (schedule : Schedule sheet) (index : Nat) :
 theorem stage_paid (schedule : Schedule sheet) (index : Nat) :
     (schedule.requests index).stage ≤ (schedule.sources index).selection.stage := by
   rewrite [schedule.sources_eq index]
-  exact (schedule.requests index).stage_le_modelRequest schedule.cache (schedule.plans index).stage
+  exact (schedule.requests index).stage_le_modelRequest schedule.base.cache (schedule.plans index).stage
     ((schedule.plans index).targets.sourceTarget schedule.cost)
     ((schedule.plans index).targets.sourceTarget_positive schedule.cost
       (schedule.cost_eq.symm ▸ geometricCost_nonnegative sheet))
@@ -351,7 +371,7 @@ theorem stage_paid (schedule : Schedule sheet) (index : Nat) :
 theorem endpoint_stage_paid (schedule : Schedule sheet) (index : Nat) :
     (schedule.plans index).stage ≤ (schedule.sources index).selection.stage := by
   rewrite [schedule.sources_eq index]
-  exact (schedule.requests index).endpointFloor_le_modelRequest schedule.cache (schedule.plans index).stage
+  exact (schedule.requests index).endpointFloor_le_modelRequest schedule.base.cache (schedule.plans index).stage
     ((schedule.plans index).targets.sourceTarget schedule.cost)
     ((schedule.plans index).targets.sourceTarget_positive schedule.cost
       (schedule.cost_eq.symm ▸ geometricCost_nonnegative sheet))

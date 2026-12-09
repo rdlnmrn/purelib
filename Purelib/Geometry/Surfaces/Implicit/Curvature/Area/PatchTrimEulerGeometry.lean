@@ -51,8 +51,9 @@ public theorem radius_le_of_geometry (comparison : FiniteEulerComparison area bo
     {cutoff : Nat × Nat} {angularBudget retag : Rational}
     (angular : FrameWord.EulerAngularPayment boundary region period clock cutoff angularBudget retag) :
     comparison.radius ≤
-      (polygon.fee + (overlap.densityRetag + overlap.keptDeficit + overlap.discardedExcess +
-        overlap.mixedDiscrepancy) + (connection.connectorFee + connection.polygonFee) +
+      (polygon.fee + (overlap.densityRetag + overlap.branches.keptDeficit +
+        overlap.branches.discardedExcess + overlap.branches.mixedDiscrepancy) +
+        (connection.connectorFee + connection.polygonFee) +
       (angular.retagValue + angularBudget)) +
         area.enclosure.width + boundary.terminalGeodesic := by
   let curvature := area.value
@@ -61,8 +62,8 @@ public theorem radius_le_of_geometry (comparison : FiniteEulerComparison area bo
   let polygonArea := polygon.nominalArea
   let polygonEdge := polygon.boundary
   let euler := projectedEuler region
-  let overlapCharge := overlap.densityRetag + overlap.keptDeficit + overlap.discardedExcess +
-    overlap.mixedDiscrepancy
+  let overlapCharge := overlap.densityRetag + overlap.branches.keptDeficit +
+    overlap.branches.discardedExcess + overlap.branches.mixedDiscrepancy
   have anglePaid : Fraction.abs (turn - euler) ≤ angular.retagValue + angularBudget := by
     unfold euler
     rw [projectedEuler_read]

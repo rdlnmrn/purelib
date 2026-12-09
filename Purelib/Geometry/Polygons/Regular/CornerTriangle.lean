@@ -118,71 +118,283 @@ theorem polygon_triangle_scalars
       rw [apexLogistic, baseFirstValue]⟩
 
 set_option genInjectivity false in
+/-- Distinctness and non-nullity certificate for the line joining two plane points. -/
+structure NonNullPair [DecidableEq K] (origin target : Plane.Point K) : Prop where
+  /-- The two endpoints are distinct. -/
+  distinct : origin ≠ target
+  /-- The line through the two endpoints is non-null. -/
+  nonNull : ¬ (Incidence.lineThrough origin target distinct).IsNull
+
+set_option genInjectivity false in
+/-- The center and three consecutive corner vertices of a regular polygon corner triangle. -/
+structure CornerVertices (K : Type*) [Algebra.Field.ExplicitField K] where
+  /-- The common center of the three radii. -/
+  center : Plane.Point K
+  /-- The first vertex of the corner triangle. -/
+  first : Plane.Point K
+  /-- The middle vertex of the corner triangle. -/
+  second : Plane.Point K
+  /-- The third vertex of the corner triangle. -/
+  third : Plane.Point K
+
+set_option genInjectivity false in
+/-- Non-null pair certificates for the three radii, two consecutive sides and short diagonal. -/
+structure CornerPairs [DecidableEq K] (vertices : CornerVertices K) : Prop where
+  /-- The first radius has distinct endpoints and a non-null line. -/
+  centerFirst : NonNullPair vertices.center vertices.first
+  /-- The second radius has distinct endpoints and a non-null line. -/
+  centerSecond : NonNullPair vertices.center vertices.second
+  /-- The third radius has distinct endpoints and a non-null line. -/
+  centerThird : NonNullPair vertices.center vertices.third
+  /-- The first side has distinct endpoints and a non-null line. -/
+  sideOne : NonNullPair vertices.first vertices.second
+  /-- The short diagonal has distinct endpoints and a non-null line. -/
+  diagonal : NonNullPair vertices.first vertices.third
+  /-- The second side has distinct endpoints and a non-null line. -/
+  sideTwo : NonNullPair vertices.second vertices.third
+
+set_option genInjectivity false in
+/-- One non-null reflection mirror through the center taking an origin vertex to its reflected image. -/
+structure CornerMirrorStep [DecidableEq K] (center origin image : Plane.Point K)
+    (centerOrigin : NonNullPair center origin) (value : K) where
+  /-- The reflection mirror line. -/
+  mirror : Plane.Line K
+  /-- The reflection mirror line is non-null. -/
+  mirrorNonNull : ¬ mirror.IsNull
+  /-- The mirror passes through the common center. -/
+  centerOnMirror : mirror.Contains center
+  /-- Reflecting the origin vertex in the mirror gives the image vertex. -/
+  reflection : image = Reflection.Point.reflectPoint mirror mirrorNonNull origin
+  /-- The radial line through the origin vertex and the mirror have the prescribed spread. -/
+  mirrorSpread :
+    Spread.spread (Incidence.lineThrough center origin centerOrigin.distinct) mirror
+      centerOrigin.nonNull mirrorNonNull = value
+
+set_option genInjectivity false in
+/-- Diagonal reflection, double radial spread, equal radii and nonparallel corner laws for a corner triangle. -/
+structure CornerSymmetryLaws [DecidableEq K] (value : K) (vertices : CornerVertices K)
+    (pairs : CornerPairs vertices) : Prop where
+  /-- Reflection in the middle radial line exchanges the outer vertices. -/
+  diagonalReflection :
+    vertices.third = Reflection.Point.reflectPoint
+      (Incidence.lineThrough vertices.center vertices.second pairs.centerSecond.distinct)
+      pairs.centerSecond.nonNull vertices.first
+  /-- The first two radii have spread four times the value times its complement. -/
+  doubleRadialSpread :
+    Spread.spread (Incidence.lineThrough vertices.center vertices.first pairs.centerFirst.distinct)
+        (Incidence.lineThrough vertices.center vertices.second pairs.centerSecond.distinct)
+        pairs.centerFirst.nonNull pairs.centerSecond.nonNull =
+      4 * value * (1 - value)
+  /-- The first and second radii have equal quadrance. -/
+  secondRadius : Quadrance.quadrance vertices.center vertices.second =
+    Quadrance.quadrance vertices.center vertices.first
+  /-- The first and third radii have equal quadrance. -/
+  thirdRadius : Quadrance.quadrance vertices.center vertices.third =
+    Quadrance.quadrance vertices.center vertices.first
+  /-- The sides at the first corner are not parallel. -/
+  firstCornerNonparallel :
+    ¬ (Incidence.lineThrough vertices.first vertices.second pairs.sideOne.distinct).Parallel
+      (Incidence.lineThrough vertices.first vertices.third pairs.diagonal.distinct)
+  /-- The sides at the middle corner are not parallel. -/
+  middleCornerNonparallel :
+    ¬ (Incidence.lineThrough vertices.first vertices.second pairs.sideOne.distinct).Parallel
+      (Incidence.lineThrough vertices.second vertices.third pairs.sideTwo.distinct)
+
+set_option genInjectivity false in
 /-- The finite three-vertex window used in the proof of Theorem 98. `second` is the reflection of `first` in the first
 intervening star line; `third` is obtained by the next reflection, and also by reflecting `first` in the middle radial
 line. -/
-structure PolygonTriangleConfiguration (K : Type*)
-  [Algebra.Field.ExplicitField K]
+structure PolygonTriangleConfiguration (K : Type*) [Algebra.Field.ExplicitField K]
     [DecidableEq K] (value : K) where
-  /-- The common center of the three radii. -/ center : Plane.Point K
-  /-- The first vertex of the corner triangle. -/ first : Plane.Point K
-  /-- The middle vertex of the corner triangle. -/ second : Plane.Point K
-  /-- The third vertex of the corner triangle. -/ third : Plane.Point K
-  /-- The first radius has distinct endpoints. -/ centerFirstDistinct : center ≠ first
-  /-- The second radius has distinct endpoints. -/ centerSecondDistinct : center ≠ second
-  /-- The third radius has distinct endpoints. -/ centerThirdDistinct : center ≠ third
-  /-- The first side has distinct endpoints. -/ firstSecondDistinct : first ≠ second
-  /-- The diagonal has distinct endpoints. -/ firstThirdDistinct : first ≠ third
-  /-- The second side has distinct endpoints. -/ secondThirdDistinct : second ≠ third
-  /-- The line of the first radius is non-null. -/ centerFirstNonNull :
-    ¬ (Incidence.lineThrough center first centerFirstDistinct).IsNull
-  /-- The line of the second radius is non-null. -/ centerSecondNonNull :
-    ¬ (Incidence.lineThrough center second centerSecondDistinct).IsNull
-  /-- The line of the third radius is non-null. -/ centerThirdNonNull :
-    ¬ (Incidence.lineThrough center third centerThirdDistinct).IsNull
-  /-- The line of the first side is non-null. -/ firstSecondNonNull :
-    ¬ (Incidence.lineThrough first second firstSecondDistinct).IsNull
-  /-- The diagonal line is non-null. -/ firstThirdNonNull :
-    ¬ (Incidence.lineThrough first third firstThirdDistinct).IsNull
-  /-- The line of the second side is non-null. -/ secondThirdNonNull :
-    ¬ (Incidence.lineThrough second third secondThirdDistinct).IsNull
-  /-- The mirror taking the first vertex to the second. -/ firstMirror : Plane.Line K
-  /-- The mirror taking the second vertex to the third. -/ secondMirror : Plane.Line K
-  /-- The first reflection mirror is non-null. -/ firstMirrorNonNull : ¬ firstMirror.IsNull
-  /-- The second reflection mirror is non-null. -/ secondMirrorNonNull : ¬ secondMirror.IsNull
-  /-- The first mirror passes through the center. -/ centerOnFirstMirror : firstMirror.Contains center
-  /-- The second mirror passes through the center. -/ centerOnSecondMirror : secondMirror.Contains center
-  /-- Reflecting the first vertex in the first mirror gives the second. -/ secondReflection :
-    second = Reflection.Point.reflectPoint firstMirror firstMirrorNonNull first
-  /-- Reflecting the second vertex in the second mirror gives the third. -/ thirdReflection :
-    third = Reflection.Point.reflectPoint secondMirror secondMirrorNonNull second
-  /-- Reflection in the middle radial line exchanges the outer vertices. -/ diagonalReflection :
-    third = Reflection.Point.reflectPoint
-      (Incidence.lineThrough center second centerSecondDistinct)
-      centerSecondNonNull first
-  /-- The first radius and its mirror have the prescribed spread. -/ firstMirrorSpread :
-    Spread.spread (Incidence.lineThrough center first centerFirstDistinct) firstMirror
-      centerFirstNonNull firstMirrorNonNull = value
-  /-- The second radius and its mirror have the prescribed spread. -/ secondMirrorSpread :
-    Spread.spread (Incidence.lineThrough center second centerSecondDistinct) secondMirror
-      centerSecondNonNull secondMirrorNonNull = value
-  /-- The first two radii have spread four times the value times its complement. -/ doubleRadialSpread :
-    Spread.spread (Incidence.lineThrough center first centerFirstDistinct)
-        (Incidence.lineThrough center second centerSecondDistinct)
-        centerFirstNonNull centerSecondNonNull =
-      4 * value * (1 - value)
-  /-- The first and second radii have equal quadrance. -/ secondRadius : Quadrance.quadrance center second =
-    Quadrance.quadrance center first
-  /-- The first and third radii have equal quadrance. -/ thirdRadius : Quadrance.quadrance center third =
-    Quadrance.quadrance center first
-  /-- The sides at the first corner are not parallel. -/ firstCornerNonparallel :
-    ¬ (Incidence.lineThrough first second firstSecondDistinct).Parallel
-      (Incidence.lineThrough first third firstThirdDistinct)
-  /-- The sides at the middle corner are not parallel. -/ middleCornerNonparallel :
-    ¬ (Incidence.lineThrough first second firstSecondDistinct).Parallel
-      (Incidence.lineThrough second third secondThirdDistinct)
+  /-- The common center and three consecutive vertices of the corner triangle. -/
+  vertices : CornerVertices K
+  /-- Non-null pair certificates for the three radii, two sides and short diagonal. -/
+  pairs : CornerPairs vertices
+  /-- The first mirror reflection carrying the first vertex to the middle vertex. -/
+  stepOne : CornerMirrorStep vertices.center vertices.first vertices.second pairs.centerFirst value
+  /-- The second mirror reflection carrying the middle vertex to the third vertex. -/
+  stepTwo : CornerMirrorStep vertices.center vertices.second vertices.third pairs.centerSecond value
+  /-- Diagonal reflection, double radial spread, equal radii and nonparallel corner laws. -/
+  symmetry : CornerSymmetryLaws value vertices pairs
 
 constructive_injectivity PolygonTriangleConfiguration
+
+namespace PolygonTriangleConfiguration
+
+variable [DecidableEq K] {value : K}
+
+/-- The common center of the three radii. -/
+abbrev center (configuration : PolygonTriangleConfiguration K value) : Plane.Point K :=
+  configuration.vertices.center
+
+/-- The first vertex of the corner triangle. -/
+abbrev first (configuration : PolygonTriangleConfiguration K value) : Plane.Point K :=
+  configuration.vertices.first
+
+/-- The middle vertex of the corner triangle. -/
+abbrev second (configuration : PolygonTriangleConfiguration K value) : Plane.Point K :=
+  configuration.vertices.second
+
+/-- The third vertex of the corner triangle. -/
+abbrev third (configuration : PolygonTriangleConfiguration K value) : Plane.Point K :=
+  configuration.vertices.third
+
+/-- The first radius has distinct endpoints. -/
+theorem centerFirstDistinct (configuration : PolygonTriangleConfiguration K value) :
+    configuration.center ≠ configuration.first :=
+  configuration.pairs.centerFirst.distinct
+
+/-- The second radius has distinct endpoints. -/
+theorem centerSecondDistinct (configuration : PolygonTriangleConfiguration K value) :
+    configuration.center ≠ configuration.second :=
+  configuration.pairs.centerSecond.distinct
+
+/-- The third radius has distinct endpoints. -/
+theorem centerThirdDistinct (configuration : PolygonTriangleConfiguration K value) :
+    configuration.center ≠ configuration.third :=
+  configuration.pairs.centerThird.distinct
+
+/-- The first side has distinct endpoints. -/
+theorem firstSecondDistinct (configuration : PolygonTriangleConfiguration K value) :
+    configuration.first ≠ configuration.second :=
+  configuration.pairs.sideOne.distinct
+
+/-- The diagonal has distinct endpoints. -/
+theorem firstThirdDistinct (configuration : PolygonTriangleConfiguration K value) :
+    configuration.first ≠ configuration.third :=
+  configuration.pairs.diagonal.distinct
+
+/-- The second side has distinct endpoints. -/
+theorem secondThirdDistinct (configuration : PolygonTriangleConfiguration K value) :
+    configuration.second ≠ configuration.third :=
+  configuration.pairs.sideTwo.distinct
+
+/-- The line of the first radius is non-null. -/
+theorem centerFirstNonNull (configuration : PolygonTriangleConfiguration K value) :
+    ¬ (Incidence.lineThrough configuration.center configuration.first configuration.centerFirstDistinct).IsNull :=
+  configuration.pairs.centerFirst.nonNull
+
+/-- The line of the second radius is non-null. -/
+theorem centerSecondNonNull (configuration : PolygonTriangleConfiguration K value) :
+    ¬ (Incidence.lineThrough configuration.center configuration.second configuration.centerSecondDistinct).IsNull :=
+  configuration.pairs.centerSecond.nonNull
+
+/-- The line of the third radius is non-null. -/
+theorem centerThirdNonNull (configuration : PolygonTriangleConfiguration K value) :
+    ¬ (Incidence.lineThrough configuration.center configuration.third configuration.centerThirdDistinct).IsNull :=
+  configuration.pairs.centerThird.nonNull
+
+/-- The line of the first side is non-null. -/
+theorem firstSecondNonNull (configuration : PolygonTriangleConfiguration K value) :
+    ¬ (Incidence.lineThrough configuration.first configuration.second configuration.firstSecondDistinct).IsNull :=
+  configuration.pairs.sideOne.nonNull
+
+/-- The diagonal line is non-null. -/
+theorem firstThirdNonNull (configuration : PolygonTriangleConfiguration K value) :
+    ¬ (Incidence.lineThrough configuration.first configuration.third configuration.firstThirdDistinct).IsNull :=
+  configuration.pairs.diagonal.nonNull
+
+/-- The line of the second side is non-null. -/
+theorem secondThirdNonNull (configuration : PolygonTriangleConfiguration K value) :
+    ¬ (Incidence.lineThrough configuration.second configuration.third configuration.secondThirdDistinct).IsNull :=
+  configuration.pairs.sideTwo.nonNull
+
+/-- The mirror taking the first vertex to the second. -/
+abbrev firstMirror (configuration : PolygonTriangleConfiguration K value) : Plane.Line K :=
+  configuration.stepOne.mirror
+
+/-- The mirror taking the second vertex to the third. -/
+abbrev secondMirror (configuration : PolygonTriangleConfiguration K value) : Plane.Line K :=
+  configuration.stepTwo.mirror
+
+/-- The first reflection mirror is non-null. -/
+theorem firstMirrorNonNull (configuration : PolygonTriangleConfiguration K value) :
+    ¬ configuration.firstMirror.IsNull :=
+  configuration.stepOne.mirrorNonNull
+
+/-- The second reflection mirror is non-null. -/
+theorem secondMirrorNonNull (configuration : PolygonTriangleConfiguration K value) :
+    ¬ configuration.secondMirror.IsNull :=
+  configuration.stepTwo.mirrorNonNull
+
+/-- The first mirror passes through the center. -/
+theorem centerOnFirstMirror (configuration : PolygonTriangleConfiguration K value) :
+    configuration.firstMirror.Contains configuration.center :=
+  configuration.stepOne.centerOnMirror
+
+/-- The second mirror passes through the center. -/
+theorem centerOnSecondMirror (configuration : PolygonTriangleConfiguration K value) :
+    configuration.secondMirror.Contains configuration.center :=
+  configuration.stepTwo.centerOnMirror
+
+/-- Reflecting the first vertex in the first mirror gives the second. -/
+theorem secondReflection (configuration : PolygonTriangleConfiguration K value) :
+    configuration.second =
+      Reflection.Point.reflectPoint configuration.firstMirror configuration.firstMirrorNonNull
+        configuration.first :=
+  configuration.stepOne.reflection
+
+/-- Reflecting the second vertex in the second mirror gives the third. -/
+theorem thirdReflection (configuration : PolygonTriangleConfiguration K value) :
+    configuration.third =
+      Reflection.Point.reflectPoint configuration.secondMirror configuration.secondMirrorNonNull
+        configuration.second :=
+  configuration.stepTwo.reflection
+
+/-- Reflection in the middle radial line exchanges the outer vertices. -/
+theorem diagonalReflection (configuration : PolygonTriangleConfiguration K value) :
+    configuration.third = Reflection.Point.reflectPoint
+      (Incidence.lineThrough configuration.center configuration.second configuration.centerSecondDistinct)
+      configuration.centerSecondNonNull configuration.first :=
+  configuration.symmetry.diagonalReflection
+
+/-- The first radius and its mirror have the prescribed spread. -/
+theorem firstMirrorSpread (configuration : PolygonTriangleConfiguration K value) :
+    Spread.spread
+      (Incidence.lineThrough configuration.center configuration.first configuration.centerFirstDistinct)
+      configuration.firstMirror configuration.centerFirstNonNull configuration.firstMirrorNonNull = value :=
+  configuration.stepOne.mirrorSpread
+
+/-- The second radius and its mirror have the prescribed spread. -/
+theorem secondMirrorSpread (configuration : PolygonTriangleConfiguration K value) :
+    Spread.spread
+      (Incidence.lineThrough configuration.center configuration.second configuration.centerSecondDistinct)
+      configuration.secondMirror configuration.centerSecondNonNull configuration.secondMirrorNonNull = value :=
+  configuration.stepTwo.mirrorSpread
+
+/-- The first two radii have spread four times the value times its complement. -/
+theorem doubleRadialSpread (configuration : PolygonTriangleConfiguration K value) :
+    Spread.spread
+      (Incidence.lineThrough configuration.center configuration.first configuration.centerFirstDistinct)
+      (Incidence.lineThrough configuration.center configuration.second configuration.centerSecondDistinct)
+      configuration.centerFirstNonNull configuration.centerSecondNonNull = 4 * value * (1 - value) :=
+  configuration.symmetry.doubleRadialSpread
+
+/-- The first and second radii have equal quadrance. -/
+theorem secondRadius (configuration : PolygonTriangleConfiguration K value) :
+    Quadrance.quadrance configuration.center configuration.second =
+      Quadrance.quadrance configuration.center configuration.first :=
+  configuration.symmetry.secondRadius
+
+/-- The first and third radii have equal quadrance. -/
+theorem thirdRadius (configuration : PolygonTriangleConfiguration K value) :
+    Quadrance.quadrance configuration.center configuration.third =
+      Quadrance.quadrance configuration.center configuration.first :=
+  configuration.symmetry.thirdRadius
+
+/-- The sides at the first corner are not parallel. -/
+theorem firstCornerNonparallel (configuration : PolygonTriangleConfiguration K value) :
+    ¬ (Incidence.lineThrough configuration.first configuration.second configuration.firstSecondDistinct).Parallel
+      (Incidence.lineThrough configuration.first configuration.third configuration.firstThirdDistinct) :=
+  configuration.symmetry.firstCornerNonparallel
+
+/-- The sides at the middle corner are not parallel. -/
+theorem middleCornerNonparallel (configuration : PolygonTriangleConfiguration K value) :
+    ¬ (Incidence.lineThrough configuration.first configuration.second configuration.firstSecondDistinct).Parallel
+      (Incidence.lineThrough configuration.second configuration.third configuration.secondThirdDistinct) :=
+  configuration.symmetry.middleCornerNonparallel
+
+end PolygonTriangleConfiguration
 
 /-- Theorem 98 (Polygon triangle): the two successive sides have quadrance `4sQ`, the short diagonal has quadrance
 `16s(1-s)Q`, the two base spreads are `s`, and the remaining spread is `4s(1-s)`. -/

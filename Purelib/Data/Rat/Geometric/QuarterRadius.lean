@@ -137,6 +137,18 @@ public theorem quarterRadius_weighted_sum
   simp only [quarterRadius_eq_mul_pow]
   ring1
 
+/-- Adding two scales adds their quarter-radius allowances at the same stage. -/
+public theorem quarterRadius_add_scales (left right : Fraction.Rational) (index : Nat) :
+    quarterRadius left index + quarterRadius right index = quarterRadius (left + right) index := by
+  rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
+  ring1
+
+/-- Multiplying a quarter-radius multiplies its original scale at the same stage. -/
+public theorem quarterRadius_mul (left right : Fraction.Rational) (index : Nat) :
+    quarterRadius left index * right = quarterRadius (left * right) index := by
+  rw [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
+  ring1
+
 /-- The doubled dyadic stage weight has a finite uniform bound. -/
 public theorem doubled_weight (stage : Nat) :
     (((2 * stage + 1 : Nat) : Rational) * (1 / 2 : Rational) ^ stage) ≤ 2 := by

@@ -1,4 +1,6 @@
 module
+
+import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Approximation.Gaussian.Arithmetic.Add
@@ -43,6 +45,9 @@ import Purelib.Data.Vector.Basic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
+open Purelib.Approximation.Gaussian.Coherent.Additive.Sum (
+  sumNamed
+)
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Topology.BranchedCover.Double
 

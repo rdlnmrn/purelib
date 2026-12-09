@@ -802,6 +802,8 @@ theorem eval_partial_add (index : Fin 2) (environment : Fin 2 → Rational)
     eval environment (derivative index (add left right)) =
       eval environment (derivative index left) + eval environment (derivative index right) := by
   rewrite [eval_partial, eval_partial, eval_partial]
+  change Terms.partialEval index environment (Terms.merge left.terms right.terms) = _
+  rw [Terms.merge_eq_accumulate left.canonical right.canonical]
   exact Terms.partialEval_accumulate index environment left.terms right.terms
 
 /-- Differentiating a retained sparse product obeys the exact coordinate product rule. -/
@@ -811,7 +813,13 @@ theorem eval_partial_mul (index : Fin 2) (environment : Fin 2 → Rational)
       eval environment (derivative index left) * eval environment right +
         eval environment left * eval environment (derivative index right) := by
   rewrite [eval_partial, eval_partial, eval_partial]
-  change Terms.partialEval index environment (Terms.multiply left.terms right.terms []) = _
+  change Terms.partialEval index environment (Terms.multiplyBalanced left.terms right.terms) = _
+  rw [Terms.multiplyBalanced_hom Eq 0 (· + ·) (fun _ => rfl) Eq.symm Eq.trans
+    (fun h1 h2 => congrArg₂ (· + ·) h1 h2) add_zero add_assoc _root_.add_comm
+    (Terms.partialEval index environment) rfl (Terms.partialEval_accumulate index environment)
+    (fun t rs => (Term.derivative index t).eval environment * Terms.eval environment rs +
+      t.eval environment * Terms.partialEval index environment rs)
+    (Terms.partialEval_multiplyTerm index environment) left.terms right.terms right.canonical]
   rewrite [Terms.partialEval_multiply]
   change _ + 0 = _
   exact add_zero _
@@ -964,7 +972,12 @@ private theorem eval_iterated_mul (directions : List (Fin 2)) (environment : Fin
     (iteratedDerivative directions (mul left right)).eval environment =
       Terms.productEval directions environment left.terms right.terms := by
   rewrite [eval_iteratedDerivative]
-  change Terms.iteratedEval directions environment (Terms.multiply left.terms right.terms []) = _
+  change Terms.iteratedEval directions environment (Terms.multiplyBalanced left.terms right.terms) = _
+  rw [Terms.multiplyBalanced_hom Eq 0 (· + ·) (fun _ => rfl) Eq.symm Eq.trans
+    (fun h1 h2 => congrArg₂ (· + ·) h1 h2) add_zero add_assoc _root_.add_comm
+    (Terms.iteratedEval directions environment) rfl (Terms.iteratedEval_accumulate directions environment)
+    (fun t rs => Terms.termProductEval directions environment t rs)
+    (Terms.iteratedEval_multiplyTerm directions environment) left.terms right.terms right.canonical]
   rewrite [Terms.iteratedEval_multiply]
   change Terms.productEval directions environment left.terms right.terms + 0 = _
   rewrite [add_zero]
@@ -1009,6 +1022,8 @@ private theorem iterated_add (directions : List (Fin 2)) (environment : Fin 2 �
       (iteratedDerivative directions left).eval environment +
         (iteratedDerivative directions right).eval environment := by
   rewrite [eval_iteratedDerivative, eval_iteratedDerivative, eval_iteratedDerivative]
+  change Terms.iteratedEval directions environment (Terms.merge left.terms right.terms) = _
+  rw [Terms.merge_eq_accumulate left.canonical right.canonical]
   exact Terms.iteratedEval_accumulate _ _ _ _
 
 /-- Every actual finite sparse partial preserves negation of the same original coefficient owner. -/

@@ -45,25 +45,73 @@ namespace Purelib.Topology.Knot.Torus.Surface
 def TorusInvariants.canonicalGenus (p q : Nat) : Nat := Torus.Basic.conductor
   p q / 2
 
+set_option genInjectivity false in
+/-- The specification equalities and Euler identity retained by a `CanonicalSurfaceCertificate`. -/
+structure CanonicalSurfaceCertificateLaws (singularity : Torus.Basic.PowerSingularity)
+    (genus diskCount bandCount boundaryCount : Nat) : Prop where
+  /-- The retained genus equals the conductor divided by two. -/
+  genus_eq : genus = TorusInvariants.canonicalGenus singularity.p singularity.q
+  /-- The disk count equals the positive strand exponent. -/
+  diskCount_eq : diskCount = singularity.p
+  /-- The band count equals q times (p minus one). -/
+  bandCount_eq : bandCount = singularity.q * (singularity.p - 1)
+  /-- The retained surface has one boundary component. -/
+  boundaryCount_eq : boundaryCount = 1
+  /-- The cell counts and genus satisfy the subtraction-free Euler equation. -/
+  eulerIdentity : 2 * genus + diskCount + boundaryCount = 2 + bandCount
+
 open Purelib.Topology.Knot.Torus.Surface in
 set_option genInjectivity false in
 /-- Finite cell-count certificate for the canonical positive-braid Seifert surface. It has `p` disks, `q(p-1)` bands,
 and one boundary component. The Euler equation is stored without natural-number subtraction. -/
 structure CanonicalSurfaceCertificate (singularity :
   Torus.Basic.PowerSingularity) where
-  /-- The retained natural genus value. -/ genus : Nat
-  /-- The retained genus equals the conductor divided by two. -/ genus_eq : genus = TorusInvariants.canonicalGenus
-    singularity.p singularity.q
-  /-- The retained number of disks. -/ diskCount : Nat
-  /-- The disk count equals the positive strand exponent. -/ diskCount_eq : diskCount = singularity.p
-  /-- The retained number of positive bands. -/ bandCount : Nat
-  /-- The band count equals q times (p minus one). -/ bandCount_eq : bandCount = singularity.q * (singularity.p - 1)
-  /-- The retained number of boundary components. -/ boundaryCount : Nat
-  /-- The retained surface has one boundary component. -/ boundaryCount_eq : boundaryCount = 1
-  /-- The cell counts and genus satisfy the subtraction-free Euler equation. -/ eulerIdentity :
-    2 * genus + diskCount + boundaryCount = 2 + bandCount
+  /-- The retained natural genus value. -/
+  genus : Nat
+  /-- The retained number of disks. -/
+  diskCount : Nat
+  /-- The retained number of positive bands. -/
+  bandCount : Nat
+  /-- The retained number of boundary components. -/
+  boundaryCount : Nat
+  /-- The retained cell-count equalities and subtraction-free Euler identity. -/
+  laws : CanonicalSurfaceCertificateLaws singularity genus diskCount bandCount boundaryCount
 
 constructive_injectivity CanonicalSurfaceCertificate
+
+namespace CanonicalSurfaceCertificate
+
+/-- The retained genus equals the conductor divided by two. -/
+theorem genus_eq {singularity : Torus.Basic.PowerSingularity}
+    (s : CanonicalSurfaceCertificate singularity) :
+    s.genus = TorusInvariants.canonicalGenus singularity.p singularity.q :=
+  s.laws.genus_eq
+
+/-- The disk count equals the positive strand exponent. -/
+theorem diskCount_eq {singularity : Torus.Basic.PowerSingularity}
+    (s : CanonicalSurfaceCertificate singularity) :
+    s.diskCount = singularity.p :=
+  s.laws.diskCount_eq
+
+/-- The band count equals q times (p minus one). -/
+theorem bandCount_eq {singularity : Torus.Basic.PowerSingularity}
+    (s : CanonicalSurfaceCertificate singularity) :
+    s.bandCount = singularity.q * (singularity.p - 1) :=
+  s.laws.bandCount_eq
+
+/-- The retained surface has one boundary component. -/
+theorem boundaryCount_eq {singularity : Torus.Basic.PowerSingularity}
+    (s : CanonicalSurfaceCertificate singularity) :
+    s.boundaryCount = 1 :=
+  s.laws.boundaryCount_eq
+
+/-- The cell counts and genus satisfy the subtraction-free Euler equation. -/
+theorem eulerIdentity {singularity : Torus.Basic.PowerSingularity}
+    (s : CanonicalSurfaceCertificate singularity) :
+    2 * s.genus + s.diskCount + s.boundaryCount = 2 + s.bandCount :=
+  s.laws.eulerIdentity
+
+end CanonicalSurfaceCertificate
 
 open Purelib.Topology.Knot.Torus in
 open Purelib.Topology.Knot.Torus.Surface in
@@ -77,14 +125,15 @@ def canonicalSurfaceCertificate (singularity : Torus.Basic.PowerSingularity)
         2 + singularity.q * (singularity.p - 1)) :
     CanonicalSurfaceCertificate singularity where
   genus := TorusInvariants.canonicalGenus singularity.p singularity.q
-  genus_eq := rfl
   diskCount := singularity.p
-  diskCount_eq := rfl
   bandCount := singularity.q * (singularity.p - 1)
-  bandCount_eq := rfl
   boundaryCount := 1
-  boundaryCount_eq := rfl
-  eulerIdentity := eulerIdentity
+  laws :=
+    { genus_eq := rfl
+      diskCount_eq := rfl
+      bandCount_eq := rfl
+      boundaryCount_eq := rfl
+      eulerIdentity := eulerIdentity }
 
 /-- For coprime naturals, the conductor `(p - 1) * (q - 1)` is even, so twice the canonical genus equals the
 conductor. -/

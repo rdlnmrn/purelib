@@ -12,7 +12,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentJoi
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentPlans
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentReturn
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPreparedConcatenation
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceLocations
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceRestorationTrace
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.WeightedResampling
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
@@ -21,23 +20,19 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedBasisBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Budget.Trace.Family
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.Paths.PreparedPathGluing
-import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Riemann.RootContinuation.PreparedCachedParentRoots
-public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SourceComparison
+public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.CommonPreparation
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.ParentOrientation
-public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonNumericalBank
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PreparedFamilyAllowance
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonClosingJoins
 import Mathlib.Algebra.Ring.Defs
@@ -55,7 +50,6 @@ import Purelib.Integration.Path.IncrementArea
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.Walks
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Paths.PreparedPathParentCaches
@@ -101,47 +95,6 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {program : PeriodPrograms.ExteriorProgram lifted differential} {prepared :
     SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfacePreparation
     regular domains program}
-
-set_option genInjectivity false in
-/-- The original exterior anchor covers and recast covers for every basis differential.
-
-The anchor identity binds the common parent bank to the retained surface preparation. -/
-structure CommonBasisPreparation (prepared :
-  SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfacePreparation
-  regular domains program) where
-  /-- The retained covers of the original program's anchor-differential parents. -/ anchors :
-    Charts.Reciprocal.UniformReciprocalCover.ParentCovers program.cache.parents
-  /-- The anchor covers are exactly those of the original surface preparation. -/ anchors_eq : anchors =
-    prepared.sourceCovers
-  /-- The recast original parent covers for every standard basis differential. -/ sources :
-    SourceLocations.BasisParentSourceCovers program.cache.parents
-
-constructive_injectivity CommonBasisPreparation
-
-namespace CommonBasisPreparation
-
-/-- Construct all basis source covers by recasting the original exterior program cache. -/
-@[expose] def build (prepared :
-  SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfacePreparation
-  regular domains program) : CommonBasisPreparation
-  prepared :=
-  ⟨prepared.sourceCovers, rfl,
-    Data.Vector.DependentVector.ofFn fun row => prepared.otherSourceCovers (Periods.PeriodMatrix.standardDifferential
-      row)⟩
-
-/-- Retain these numerical values across every common-parent acquisition
-and every coefficient vector evaluated at the selected index. -/
-@[expose] def Inputs (retained : CommonBasisPreparation
-  prepared) (index : Nat) :=
-  CommonParentPlans.NumericalBank index retained.anchors retained.sources
-
-/-- Acquire the numerical bank at the supplied stage for these exact retained anchor and basis covers. -/
-@[expose] def inputs (retained : CommonBasisPreparation
-  prepared) (index : Nat) : retained.Inputs index :=
-  CommonNumericalBank.NumericalBank.build index retained.anchors
-    retained.sources
-
-end CommonBasisPreparation
 
 variable {bounds : Charts.Reciprocal.ReciprocalPaddedInverse.UniformBounds regular.padded}
 

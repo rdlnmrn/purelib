@@ -1,6 +1,6 @@
 module
 
-public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Primitive.Interval
+import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Primitive.Interval
 import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Approximation.Gaussian.Coherent.Additive.Sum.Observation
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
@@ -49,7 +49,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
-open Purelib.Data.List.OfFn.Basic
 open Purelib.Data.List
 open Purelib.Geometry.Plane (Point Quadrant)
 open Purelib.RationalFunctions.Curve.RationalCurve.Turning (Prepared)

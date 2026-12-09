@@ -124,8 +124,8 @@ theorem ValueZeroProgrammePreparation.gaps_source_total_lt
     let joined := paid.closedJoins covered domains (requested / 4)
       (ValueZeroProgrammePreparation.sharePositive requested requestedPositive)
       sourceMinimum requestMinimum geometry roots
-    rw [ClosedGaps.total_empty readings.1.2 readings.1.1.1 readings.2
-      (FaceBank.endpoints readings.1.2 readings.1.1.1 readings.2) joined.1 geometry roots joined.2 gaps,
+    rw [ClosedGaps.total_empty readings.crops readings.budgets readings.faceBank
+      (FaceBank.endpoints readings.crops readings.budgets readings.faceBank) joined.1 geometry roots joined.2 gaps,
       paid.sourceValue_empty covered domains (requested / 4)
         (ValueZeroProgrammePreparation.sharePositive requested requestedPositive) sourceMinimum requestMinimum row]
     change (0 : Rational) < requested
@@ -253,8 +253,8 @@ def ValueZeroProgrammePreparation.pathGaps
     (ValueZeroProgrammePreparation.sharePositive requested requestedPositive) sourceMinimum requestMinimum
     geometry roots
   let path := ParentBank.closedPath (banked := joined.1) (geometry := geometry) (roots := roots) joined.2
-  let gaps := FaceBank.closedGaps readings.1.2 readings.1.1.1 readings.2
-    (FaceBank.endpoints readings.1.2 readings.1.1.1 readings.2) joined.1 geometry roots joined.2
+  let gaps := FaceBank.closedGaps readings.crops readings.budgets readings.faceBank
+    (FaceBank.endpoints readings.crops readings.budgets readings.faceBank) joined.1 geometry roots joined.2
   ⟨⟨joined, rfl⟩, ⟨path, rfl⟩, ⟨gaps, paid.gaps_programme_total_lt covered domains requested requestedPositive
     sourceMinimum requestMinimum zero row geometry roots gaps⟩⟩
 
@@ -358,16 +358,16 @@ theorem increments_eq_total
     let readings := paid.2.2.val.2.val
     sumFin (fun index : Fin (parent :: remaining).length =>
       sumFin (fun position : Fin (splits.partitionAt index).intervals.length =>
-        ((FaceBank.endpoints readings.1.2 readings.1.1.1 readings.2).entry
-          readings.1.2 readings.1.1.1 readings.2 index position).values 1 -
-        ((FaceBank.endpoints readings.1.2 readings.1.1.1 readings.2).entry
-          readings.1.2 readings.1.1.1 readings.2 index position).values 0)) = result.2.2.val.total := by
+        ((FaceBank.endpoints readings.crops readings.budgets readings.faceBank).entry
+          readings.crops readings.budgets readings.faceBank index position).values 1 -
+        ((FaceBank.endpoints readings.crops readings.budgets readings.faceBank).entry
+          readings.crops readings.budgets readings.faceBank index position).values 0)) = result.2.2.val.total := by
   let readings := paid.2.2.val.2.val
   let joined := paid.closedJoins covered domains (requested / 4)
     (ValueZeroProgrammePreparation.sharePositive requested requestedPositive) sourceMinimum requestMinimum
     geometry roots
-  exact result.2.2.val.increments_nonempty readings.1.2 readings.1.1.1 readings.2
-    (FaceBank.endpoints readings.1.2 readings.1.1.1 readings.2) joined.1 geometry roots joined.2
+  exact result.2.2.val.increments_nonempty readings.crops readings.budgets readings.faceBank
+    (FaceBank.endpoints readings.crops readings.budgets readings.faceBank) joined.1 geometry roots joined.2
 
 /-- The retained gap total meets the paid physical increment sum.
 
@@ -425,8 +425,8 @@ theorem total_empty
   let joined := paid.closedJoins covered domains (requested / 4)
     (ValueZeroProgrammePreparation.sharePositive requested requestedPositive) sourceMinimum requestMinimum
     geometry roots
-  exact result.2.2.val.total_empty readings.1.2 readings.1.1.1 readings.2
-    (FaceBank.endpoints readings.1.2 readings.1.1.1 readings.2) joined.1 geometry roots joined.2
+  exact result.2.2.val.total_empty readings.crops readings.budgets readings.faceBank
+    (FaceBank.endpoints readings.crops readings.budgets readings.faceBank) joined.1 geometry roots joined.2
 
 end FaceBank.ValueZeroProgrammePreparation.PathGaps
 end Empty

@@ -14,7 +14,7 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.ExteriorRequest
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.FaceAssembly
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.SeamAreas
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentIndices
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.Preparation
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.CommonPreparation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RequestedPhysicalComponent
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SurfaceRunSchedules
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms

@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Differentials.Basis.Parameter.EvenColumn
+public import Purelib.Curves.Hyperelliptic.Differentials.Basis.Parameter.Exact
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Observation.OwnerPath
 public import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Integration
 import Purelib.Approximation.Gaussian.Arithmetic.Add
@@ -32,15 +33,6 @@ variable {numerator : DensePolynomial Canonical} {scale : Canonical}
 variable (reduced : Reduced curve jet preparation
   (OddPowerDifferential.ofCoefficients curve.polynomial numerator 1 scale))
 
-/-- Both retained exact primitives use one ordinate in the denominator and have their original formal derivatives. -/
-theorem exactPrimitive_certificates :
-    reduced.1.1.primitive.denominatorPairs = 0 ∧ reduced.2.1.val.primitive.denominatorPairs = 0 ∧
-      reduced.1.1.primitive.coefficient.derivative.Equal reduced.1.1.specification.differential.coefficient ∧
-      reduced.2.1.val.primitive.coefficient.derivative.Equal reduced.2.1.val.specification.differential.coefficient :=
-  ⟨reduced.1.1.primitive_pairs, congrArg OddPowerDifferential.denominatorPairs reduced.2.1.val.primitive_eq,
-    reduced.1.1.specification.coefficient_derivative_equal,
-    reduced.2.1.val.specification.coefficient_derivative_equal⟩
-
 variable {base : Canonical} {start finish : Owner (curve.polynomial.eval base)}
 variable (path : OwnerTracePath.OwnerPath curve.polynomial base start base finish)
 variable (join : OwnerJoin finish start) (request : AccuracyRequest)
@@ -52,13 +44,13 @@ The second evaluate the primitive from its numerator reduction. Both use
 the same original returning path and the same original selected-sheet join.
 -/
 abbrev PrimitiveObservations :=
-  OddPower.Observation.OwnerPath.Closed reduced.1.1.primitive path join request ×
-    OddPower.Observation.OwnerPath.Closed reduced.2.1.val.primitive path join request
+  OddPower.Observation.OwnerPath.Closed reduced.chain.1.primitive path join request ×
+    OddPower.Observation.OwnerPath.Closed reduced.degree.primitive path join request
 
 /-- Acquire both exact primitive observation banks from the already retained parameter reduction. -/
 def observePrimitives : PrimitiveObservations reduced path join request :=
-  ⟨OddPower.Observation.OwnerPath.Closed.build reduced.1.1.primitive path join request,
-    OddPower.Observation.OwnerPath.Closed.build reduced.2.1.val.primitive path join request⟩
+  ⟨OddPower.Observation.OwnerPath.Closed.build reduced.chain.1.primitive path join request,
+    OddPower.Observation.OwnerPath.Closed.build reduced.degree.primitive path join request⟩
 
 namespace PrimitiveObservations
 

@@ -1,5 +1,6 @@
 module
 
+import Purelib.Geometry.Rational.Polygon.Vertical.Euclidean
 import Purelib.Geometry.Rational.Polygon.Vertical.Exterior
 meta import Purelib.Geometry.Rational.Polygon.Vertical.Exterior
 import Purelib.Geometry.Rational.Polygon.Vertical.Period
@@ -59,5 +60,18 @@ private def checkInvalid : Bool :=
 #guard checkVarying lower == some true
 #guard (checkVarying upper).isSome
 #guard checkInvalid
+
+/-- Constant pulled-back metric quadrance and exterior winding contract on a positive-determinant frame. -/
+example (direction : Point Rational) :
+    (constantMetric ⟨2, 1, 0, 1⟩).quadrance direction =
+      (Purelib.Geometry.Plane.Metric.Gram.ofCoefficients 1 0 1).quadrance
+        (Purelib.Geometry.Plane.Point.Vector.transform ⟨2, 1, 0, 1⟩ direction) :=
+  constantMetric_quadrance ⟨2, 1, 0, 1⟩ direction
+
+/-- Quantified contract check for `Region.constantMetricExteriorWinding`. -/
+example {loops : List (List (Point Rational))} (region : Region loops)
+    (frame : Purelib.LinearAlgebra.Coordinates2.Matrix Rational) (positive : 0 < frame.determinant)
+    (accepted : (region.frameFans frame positive).Accepted) :=
+  region.constantMetricExteriorWinding frame positive accepted
 
 end TestPurelib.Geometry.VerticalPolygon.Metric

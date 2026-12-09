@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives.Laurent.OddPower.Pullback
-public import Purelib.Approximation.Gaussian.Name.Coherent.Power.Expansion
+import Purelib.Approximation.Gaussian.Name.Coherent.Power.Expansion
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
 import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
@@ -69,7 +69,7 @@ def combineExact (first second : Canonical) (named : CoherentNamed) :
 @[expose] def poweredChannel (prepared : Preparation cap parameter inside)
     (input : OddPowerDifferential curve.polynomial) (order : Nat) : CoherentNamed :=
   let power := parameter ^ parameterPole input order
-  let inverse := div (Coherence.exact 1) prepared.1.certificate.value prepared.1.certificate.apart
+  let inverse := div (Coherence.exact 1) prepared.regular.certificate.value prepared.regular.certificate.apart
   (Coherence.exact (poweredNumerator input order parameter * power⁻¹)).mul
     (Power.namedPower inverse input.denominatorExponent)
 
@@ -89,21 +89,21 @@ def power_pullback (prepared : Preparation cap parameter inside)
   let regularScale := parameter ^ HyperellipticReciprocal.originOrder curve
   let inverseFactor := affineScale⁻¹ * regularScale⁻¹
   let actual := div (Coherence.exact 1) prepared.certificate.value prepared.certificate.apart
-  let middle := div (Coherence.exact 1) prepared.2.1.certificate.value prepared.2.1.certificate.apart
-  let regular := div (Coherence.exact 1) prepared.1.certificate.value prepared.1.certificate.apart
+  let middle := div (Coherence.exact 1) prepared.reciprocal.certificate.value prepared.reciprocal.certificate.apart
+  let regular := div (Coherence.exact 1) prepared.regular.certificate.value prepared.regular.certificate.apart
   let e := input.denominatorExponent
   let rootPower := Power.namedPower regular e
   let tangent := Primitives.tangent curve parameter
   let jacobian := -(w⁻¹ ^ 2)
-  let raw := cached.1.val
+  let raw := cached.reading.val
   let total := tangent * (jacobian * (raw * inverseFactor ^ e))
   have wNonzero : w ≠ 0 := ExplicitField.pow_ne_zero_of_ne_zero nonzero _
   have affineNonzero : affineScale ≠ 0 := ExplicitField.pow_ne_zero_of_ne_zero (ExplicitField.inv_ne_zero wNonzero) _
   have regularNonzero : regularScale ≠ 0 := ExplicitField.pow_ne_zero_of_ne_zero nonzero _
-  have first := inverseScaled prepared.2.1.certificate.value prepared.2.1.certificate.apart
-    affineScale affineNonzero prepared.2.2.prepared
-  have second := inverseScaled prepared.1.certificate.value prepared.1.certificate.apart
-    regularScale regularNonzero prepared.2.1.prepared
+  have first := inverseScaled prepared.reciprocal.certificate.value prepared.reciprocal.certificate.apart
+    affineScale affineNonzero prepared.affine.prepared
+  have second := inverseScaled prepared.regular.certificate.value prepared.regular.certificate.apart
+    regularScale regularNonzero prepared.reciprocal.prepared
   have original : NamedEquivalent actual.name ((Coherence.exact inverseFactor).mul regular).name :=
     first.trans ((coherentMul_respects (Coherence.exact affineScale⁻¹) (Coherence.exact affineScale⁻¹)
       middle ((Coherence.exact regularScale⁻¹).mul regular) (NamedEquivalent.refl _) second).trans
@@ -112,8 +112,8 @@ def power_pullback (prepared : Preparation cap parameter inside)
     (Power.namedPower_exact_mul inverseFactor regular e)
   have originalChannel : cached.channel = (Coherence.exact tangent).mul ((Coherence.exact jacobian).mul
       ((Coherence.exact raw).mul (Power.namedPower actual e))) := by
-    exact cached.2.2.property.trans (congrArg (fun value : CoherentNamed =>
-      (Coherence.exact tangent).mul ((Coherence.exact jacobian).mul value)) cached.2.1.property)
+    exact cached.pulled_eq.trans (congrArg (fun value : CoherentNamed =>
+      (Coherence.exact tangent).mul ((Coherence.exact jacobian).mul value)) cached.value_eq)
   have rawPower := (coherentMul_respects (Coherence.exact raw) (Coherence.exact raw)
     (Power.namedPower actual e) ((Coherence.exact (inverseFactor ^ e)).mul rootPower)
     (NamedEquivalent.refl _) power).trans (combineExact raw (inverseFactor ^ e) rootPower)
@@ -141,7 +141,7 @@ def power_pullback (prepared : Preparation cap parameter inside)
       change affineScale * (regularScale * 1) = _
       rewrite [mul_one]
       rfl
-    rewrite [show raw = input.scale * input.numerator.eval w⁻¹ from cached.1.property,
+    rewrite [show raw = input.scale * input.numerator.eval w⁻¹ from cached.reading.property,
       ordinate, ExplicitField.div_eq_mul_inv,
       ExplicitField.inverse_pow_nonzero (ExplicitField.mul_ne_zero affineNonzero regularNonzero) e,
       Inverse.inverse_product affineNonzero regularNonzero]
@@ -177,16 +177,16 @@ def powered_quotient_equivalent (prepared : Preparation cap parameter inside)
     (bound : (input.numerator.scale input.scale).natDegree ≤ clearingDegree input order) :
     NamedEquivalent cached.channel.name
       (div (Coherence.exact (quotientNumerator cap input order parameter))
-        prepared.1.certificate.value prepared.1.certificate.apart).name := by
-  let root := prepared.1.certificate.value
-  let apart := prepared.1.certificate.apart
+        prepared.regular.certificate.value prepared.regular.certificate.apart).name := by
+  let root := prepared.regular.certificate.value
+  let apart := prepared.regular.certificate.apart
   let reciprocal := div (Coherence.exact 1) root apart
   let regular := cap.polynomial.eval (Primitives.point curve parameter)
   let scalar := poweredNumerator input order parameter * (parameter ^ parameterPole input order)⁻¹
   let factor := regular⁻¹ ^ input.denominatorPairs
   have polynomialNonzero := InverseModelRootChannels.parameter_nonzero cap.model
     (Primitives.point curve parameter) inside
-  have odd := Power.reciprocalOdd_inverse root reciprocal apart rfl regular prepared.1.certificate.square
+  have odd := Power.reciprocalOdd_inverse root reciprocal apart rfl regular prepared.regular.certificate.square
     polynomialNonzero input.denominatorPairs
   have expanded := coherentMul_respects (Coherence.exact scalar) (Coherence.exact scalar)
     (Power.namedPower reciprocal input.denominatorExponent) ((Coherence.exact factor).mul reciprocal)

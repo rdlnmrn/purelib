@@ -49,7 +49,6 @@ import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Meshes.RectangularObservationMesh
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.Riemann.RootContinuation.NewtonBandBounds
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Polynomial.Dense.Basic

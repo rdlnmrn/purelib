@@ -462,6 +462,7 @@ end StageResult
 
 end Checks
 
+set_option genInjectivity false in
 /-- One complete actual attempt to construct a count-paid Stage on a nonempty original closed centered chain.
 
 Targets, six-channel sources, bank requests, actual base lookup and every
@@ -469,20 +470,30 @@ endpoint checking cache are retained once. The readiness decision records
 success or incompleteness of all stored cases at the original common
 stopping stage; only success retains the original constructed Stage.
 -/
-abbrev StageAttempt {parent : CenteredEdge (Fibre.frameCurve frame) basis}
+structure StageAttempt {parent : CenteredEdge (Fibre.frameCurve frame) basis}
     {parents : List (CenteredEdge (Fibre.frameCurve frame) basis)}
     (covered : CoveredParents count (parent :: parents))
     (chain : CenteredPathChain (parent :: parents)
       (start := PreparedParent.startPoint parent) (finish := PreparedParent.startPoint parent))
-    (index floor rootStage : Nat) :=
-  (targets : { retained : CellEndpoints.Targets chain.path index //
-    retained = CellEndpoints.Targets.build chain.path index }) ×
-  (prepared : PreparedParents covered floor targets.val) ×
-  (bank : { retained : Vertex.Bank parameter targets.val.endpoint // retained = requestBank covered prepared }) ×
-  (base : Vertex.Bank.Found bank.val (PreparedParent.startPoint parent)) ×
-  (checked : Checks covered prepared bank.val rootStage) ×
-  (decision : Decidable (Checks.Ready covered prepared checked)) ×
-  Checks.StageResult covered chain targets.val targets.property prepared bank.val base checked decision
+    (index floor rootStage : Nat) where
+  /-- The global count-paid endpoint targets allocated on the original closed path. -/
+  targets : CellEndpoints.Targets chain.path index
+  /-- The retained targets equal the original CellEndpoints.Targets.build factory. -/
+  targets_eq : targets = CellEndpoints.Targets.build chain.path index
+  /-- The six-channel source preparations on the original covered parents, floor and targets. -/
+  prepared : PreparedParents covered floor targets
+  /-- The materialized global vertex bank requesting one entry per original source occurrence. -/
+  bank : Vertex.Bank parameter targets.endpoint
+  /-- The retained bank equals the original requestBank factory on the stored preparations. -/
+  bank_eq : bank = requestBank covered prepared
+  /-- The actual first-match basepoint lookup in the retained global vertex bank. -/
+  base : Vertex.Bank.Found bank (PreparedParent.startPoint parent)
+  /-- Every original parent's endpoint checking cache against the retained bank and stopping stage. -/
+  checked : Checks covered prepared bank rootStage
+  /-- The finite readiness decision recording whether every stored endpoint check passed. -/
+  decision : Decidable (Checks.Ready covered prepared checked)
+  /-- The conditional original Stage retained when all checks passed, or unit when incomplete. -/
+  result : Checks.StageResult covered chain targets targets_eq prepared bank base checked decision
 
 namespace StageAttempt
 
@@ -514,7 +525,7 @@ private def ofPreparedHead {parent : CenteredEdge (Fibre.frameCurve frame) basis
     | isTrue paid => ⟨Checks.stage (CoveredParents.cons patch inside covered) chain targets computed
         prepared bank base checked paid, rfl⟩
     | isFalse _ => PUnit.unit
-  ⟨⟨targets, computed⟩, prepared, ⟨bank, rfl⟩, base, checked, decision, result⟩
+  ⟨targets, computed, prepared, bank, rfl, base, checked, decision, result⟩
 
 /-- The exact curried attempt operation for each original covered-parent list.
 
@@ -574,9 +585,9 @@ theorem ofPrepared_checks {parent : CenteredEdge (Fibre.frameCurve frame) basis}
     {index floor : Nat} (targets : CellEndpoints.Targets chain.path index)
     (computed : targets = CellEndpoints.Targets.build chain.path index)
     (prepared : PreparedParents covered floor targets) (rootStage : Nat) :
-    (ofPrepared covered chain targets computed prepared rootStage).2.2.2.2.1 =
-      checkParents covered (ofPrepared covered chain targets computed prepared rootStage).2.1
-        (ofPrepared covered chain targets computed prepared rootStage).2.2.1.val rootStage := by
+    (ofPrepared covered chain targets computed prepared rootStage).checked =
+      checkParents covered (ofPrepared covered chain targets computed prepared rootStage).prepared
+        (ofPrepared covered chain targets computed prepared rootStage).bank rootStage := by
   cases covered
   rfl
 
@@ -590,8 +601,8 @@ theorem ofPrepared_canonical {parent : CenteredEdge (Fibre.frameCurve frame) bas
     (computed : targets = CellEndpoints.Targets.build chain.path index)
     (prepared : PreparedParents covered floor targets)
     (canonical : prepared = prepareCovered covered floor targets) (rootStage : Nat) :
-    (ofPrepared covered chain targets computed prepared rootStage).2.1 =
-      prepareCovered covered floor (ofPrepared covered chain targets computed prepared rootStage).1.val := by
+    (ofPrepared covered chain targets computed prepared rootStage).prepared =
+      prepareCovered covered floor (ofPrepared covered chain targets computed prepared rootStage).targets := by
   cases canonical
   cases covered
   rfl
@@ -666,7 +677,7 @@ private theorem checkStage_factory {parent : CenteredEdge (Fibre.frameCurve fram
       | isTrue paid => ⟨Checks.stage (CoveredParents.cons patch inside covered) chain targets rfl
           prepared bank base checked paid, rfl⟩
       | isFalse _ => PUnit.unit
-    ⟨⟨targets, rfl⟩, prepared, ⟨bank, rfl⟩, base, checked, decision, result⟩ := by
+    ⟨targets, rfl, prepared, bank, rfl, base, checked, decision, result⟩ := by
   let targets := CellEndpoints.Targets.build chain.path index
   let prepared := prepareCovered (CoveredParents.cons patch inside covered) floor targets
   let first := Vertex.Entry.request prepared.1.firstVertex.val targets.endpoint targets.endpoint_positive
@@ -684,12 +695,12 @@ private theorem checkStage_factory {parent : CenteredEdge (Fibre.frameCurve fram
   let pack (actual : Checks.StageResult (CoveredParents.cons patch inside covered) chain targets rfl
       prepared bank base checked decision) :
       StageAttempt (CoveredParents.cons patch inside covered) chain index floor rootStage :=
-    ⟨⟨targets, rfl⟩, prepared, ⟨bank, rfl⟩, base, checked, decision, actual⟩
+    ⟨targets, rfl, prepared, bank, rfl, base, checked, decision, actual⟩
   exact congrArg pack
     (Checks.StageResult.eq (parameter := parameter) (frame := frame) (basis := basis) (count := count)
       (index := index) (floor := floor) (rootStage := rootStage)
       (CoveredParents.cons patch inside covered) chain targets rfl prepared bank base checked decision
-      (checkStage patch inside covered chain index floor rootStage).2.2.2.2.2.2 result)
+      (checkStage patch inside covered chain index floor rootStage).result result)
 
 namespace Acquisitions
 
@@ -753,9 +764,9 @@ theorem checkStage_prepared {parent : CenteredEdge (Fibre.frameCurve frame) basi
     (chain : CenteredPathChain (parent :: parents)
       (start := PreparedParent.startPoint parent) (finish := PreparedParent.startPoint parent))
     (index floor rootStage : Nat) :
-    (checkStage patch inside covered chain index floor rootStage).2.1 =
+    (checkStage patch inside covered chain index floor rootStage).prepared =
       prepareCovered (CoveredParents.cons patch inside covered) floor
-        (checkStage patch inside covered chain index floor rootStage).1.val := by
+        (checkStage patch inside covered chain index floor rootStage).targets := by
   rfl
 
 /-- The original covered-stage producer retains its entire checking product on the same actual preparation and bank. -/
@@ -766,10 +777,10 @@ theorem checkStage_checks {parent : CenteredEdge (Fibre.frameCurve frame) basis}
     (chain : CenteredPathChain (parent :: parents)
       (start := PreparedParent.startPoint parent) (finish := PreparedParent.startPoint parent))
     (index floor rootStage : Nat) :
-    (checkStage patch inside covered chain index floor rootStage).2.2.2.2.1 =
+    (checkStage patch inside covered chain index floor rootStage).checked =
       checkParents (CoveredParents.cons patch inside covered)
-        (checkStage patch inside covered chain index floor rootStage).2.1
-        (checkStage patch inside covered chain index floor rootStage).2.2.1.val rootStage := by
+        (checkStage patch inside covered chain index floor rootStage).prepared
+        (checkStage patch inside covered chain index floor rootStage).bank rootStage := by
   rfl
 
 namespace StageAttempt
@@ -789,10 +800,10 @@ actual unpaid endpoints acquire additional Commons. The resulting Stage
 uses these same sources and bank without relabelling the old request.
 -/
 abbrev Completion (attempt : StageAttempt covered chain index floor rootStage) :=
-  (acquired : Acquisitions covered attempt.2.1 attempt.2.2.2.2.1) ×
+  (acquired : Acquisitions covered attempt.prepared attempt.checked) ×
   { result : Stage parameter ⟨PreparedParent.startPoint parent, chain.path⟩ index //
-    result = Acquisitions.stage covered chain attempt.1.val attempt.1.property attempt.2.1
-      attempt.2.2.1.val attempt.2.2.2.1 attempt.2.2.2.2.1 acquired }
+    result = Acquisitions.stage covered chain attempt.targets attempt.targets_eq attempt.prepared
+      attempt.bank attempt.base attempt.checked acquired }
 
 /-- Complete the actual retained source-stage attempt from its genuine closed root spine and distinct original bank.
 
@@ -803,24 +814,24 @@ Stage consumes their exact cached local admissions and original six lists;
 no radial-to-spatial or canonical-integral identification is asserted.
 -/
 def complete (attempt : StageAttempt covered chain index floor rootStage)
-    (distinct : Vertex.Bank.Distinct attempt.2.2.1.val) {root : Named}
+    (distinct : Vertex.Bank.Distinct attempt.bank) {root : Named}
     (roots : RootChain (parent :: parents) root root) : Completion attempt :=
-  let prepared := attempt.2.1
-  let bank := attempt.2.2.1.val
+  let prepared := attempt.prepared
+  let bank := attempt.bank
   have members : SourceMembers covered prepared bank :=
-    Eq.mp (congrArg (fun actual => SourceMembers covered prepared actual) attempt.2.2.1.property.symm)
+    Eq.mp (congrArg (fun actual => SourceMembers covered prepared actual) attempt.bank_eq.symm)
       (requestBank_sourceMembers covered prepared)
-  let base := attempt.2.2.2.1
+  let base := attempt.base
   let returning := roots.firstEquivalent.trans (prepared.1.firstQueryToFound distinct base rfl (members 0))
   let acquired := acquireParents covered prepared bank distinct members chain roots base returning
-    attempt.2.2.2.2.1
-  let result := Acquisitions.stage covered chain attempt.1.val attempt.1.property prepared bank base
-    attempt.2.2.2.2.1 acquired
+    attempt.checked
+  let result := Acquisitions.stage covered chain attempt.targets attempt.targets_eq prepared bank base
+    attempt.checked acquired
   ⟨acquired, ⟨result, rfl⟩⟩
 
 /-- The actual original endpoint checks of this SAME retained attempt have all succeeded. -/
 @[expose] def Ready (attempt : StageAttempt covered chain index floor rootStage) : Prop :=
-  Checks.Ready covered attempt.2.1 attempt.2.2.2.2.1
+  Checks.Ready covered attempt.prepared attempt.checked
 
 /-- Complete a successful actual attempt using its SAME stored StageResult and original ready acquisition fold.
 
@@ -832,12 +843,12 @@ keys need no Distinct certificate when their actual endpoint checks passed.
 -/
 def completeReady : (attempt : StageAttempt covered chain index floor rootStage) →
     attempt.Ready → Completion attempt
-  | ⟨targets, prepared, bank, base, checked, isTrue paid, result⟩, _ =>
+  | ⟨targets, targets_eq, prepared, bank, _, base, checked, isTrue paid, result⟩, _ =>
       let acquired := Acquisitions.ofReady covered prepared checked paid
       ⟨acquired, ⟨result.val, result.property.trans
-        (Acquisitions.stage_ofReady covered chain targets.val targets.property prepared bank.val
+        (Acquisitions.stage_ofReady covered chain targets targets_eq prepared bank
           base checked paid).symm⟩⟩
-  | ⟨_, _, _, _, _, isFalse unpaid, _⟩, paid => False.elim (unpaid paid)
+  | ⟨_, _, _, _, _, _, _, isFalse unpaid, _⟩, paid => False.elim (unpaid paid)
 
 /-- Read the actual original preparation product under its certified-equal computed target index.
 
@@ -847,7 +858,7 @@ analytic programmes to consume the same already selected preparations.
 -/
 def preparations (attempt : StageAttempt covered chain index floor rootStage) :
     PreparedParents covered floor (CellEndpoints.Targets.build chain.path index) :=
-  attempt.2.1.castTargets attempt.1.property
+  attempt.prepared.castTargets attempt.targets_eq
 
 /-- The prepared-stage computed-index view transports the same whole supplied product, without preparation replay. -/
 theorem ofPrepared_preparations
@@ -864,9 +875,9 @@ theorem ofPrepared_preparations
 
 /-- The computed-index preparation view retains the exact original source chain of the attempt. -/
 theorem preparations_sources (attempt : StageAttempt covered chain index floor rootStage) :
-    sources covered attempt.preparations chain = sources covered attempt.2.1 chain := by
+    sources covered attempt.preparations chain = sources covered attempt.prepared chain := by
   unfold preparations
-  exact sources_castTargets covered attempt.2.1 attempt.1.property chain
+  exact sources_castTargets covered attempt.prepared attempt.targets_eq chain
 
 /-- A completed Stage retains the source chain of that same actual original preparation cache. -/
 theorem Completion.stage_sources (attempt : StageAttempt covered chain index floor rootStage)
@@ -875,8 +886,8 @@ theorem Completion.stage_sources (attempt : StageAttempt covered chain index flo
   have original := (congrArg
     (fun stage : Stage parameter ⟨PreparedParent.startPoint parent, chain.path⟩ index => stage.sources)
     completed.2.property).trans
-      (Acquisitions.stage_sources covered chain attempt.1.val attempt.1.property attempt.2.1
-        attempt.2.2.1.val attempt.2.2.2.1 attempt.2.2.2.2.1 completed.1)
+      (Acquisitions.stage_sources covered chain attempt.targets attempt.targets_eq attempt.prepared
+        attempt.bank attempt.base attempt.checked completed.1)
   exact original.trans attempt.preparations_sources.symm
 
 /-- A complete finite request retaining the original attempt as data beside its actual completion caches.
@@ -900,7 +911,7 @@ ready common-owner certificates. Only its unpaid endpoint cases acquire
 additional work; the original attempt is stored unchanged beside the result.
 -/
 def acquire (attempt : StageAttempt covered chain index floor rootStage)
-    (distinct : Vertex.Bank.Distinct attempt.2.2.1.val) {root : Named}
+    (distinct : Vertex.Bank.Distinct attempt.bank) {root : Named}
     (roots : RootChain (parent :: parents) root root) : Completed covered chain index floor rootStage :=
   let completed := attempt.complete distinct roots
   ⟨attempt, completed⟩

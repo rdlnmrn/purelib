@@ -1,4 +1,5 @@
 module
+import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.RootIsolation.Winding.Bounds.Residual
 
 public import Purelib.RootIsolation.Multiplicity.Circle.Location
@@ -55,6 +56,30 @@ public theorem initialBoxes_pairwise {polynomial : CoefficientPolynomial}
   exact Data.List.Pairwise.pairwise_map.mpr source.isolation.tracks_pairwise
 
 set_option genInjectivity false in
+/-- Provenance and positivity laws linking cached center-product interpolation request values. -/
+public structure RequestLaws {polynomial : CoefficientPolynomial} (clearance : Certificate polynomial)
+    (source : FTA.Squarefree.BoxResult polynomial) (regions : List Box)
+    (pairwise : regions.Pairwise Box.Separated) (gaps : Box.Separation.Family regions pairwise)
+    (radius amplification threshold residualRadius : Rational) : Prop where
+  /-- The box list reads the same original ordered tracks. -/
+  regions_eq : regions = initialBoxes source
+  /-- The gap bank is the actual original coordinate-certificate constructor. -/
+  gaps_eq : gaps = Box.Separation.Family.prepare regions pairwise
+  /-- The ceiling is the same original root-radius box's endpoint bound. -/
+  radius_eq : radius = (largeSquareBox polynomial).normSqBound
+  /-- The amplification uses the original count, ambient ceiling and stored pair floor. -/
+  amplification_eq : amplification = Interpolation.amplification radius gaps.bound regions.length
+  /-- The threshold pays the original circle margin and same interpolation amplification. -/
+  threshold_eq : threshold = clearance.bound / (16 * (1 + amplification))
+  /-- The retained residual threshold is strictly positive. -/
+  threshold_positive : 0 < threshold
+  /-- The retained accuracy is the original uniform-residual construction's radius. -/
+  residualRadius_eq : residualRadius =
+    Bounds.Box.Target.uniformResidualRadius polynomial (largeSquareBox polynomial) threshold
+  /-- The retained original accuracy is strictly positive. -/
+  residualRadius_positive : 0 < residualRadius
+
+set_option genInjectivity false in
 /-- Coefficient- and original-box-computed sufficient interpolation requests.
 
 The original squarefree isolation remains an index. The stored original boxes
@@ -65,39 +90,74 @@ public structure Request {polynomial : CoefficientPolynomial} (clearance : Certi
     (source : FTA.Squarefree.BoxResult polynomial) where
   /-- The same original initial boxes, materialized in isolation order. -/
   regions : List Box
-  /-- The box list reads the same original ordered tracks. -/
-  regions_eq : regions = initialBoxes source
   /-- The original initial boxes remain pairwise separated. -/
   pairwise : regions.Pairwise Box.Separated
   /-- The stored original coordinate-gap bank and its positive common floor. -/
   gaps : Box.Separation.Family regions pairwise
-  /-- The gap bank is the actual original coordinate-certificate constructor. -/
-  gaps_eq : gaps = Box.Separation.Family.prepare regions pairwise
   /-- The common original ambient quadrance ceiling. -/
   radius : Rational
-  /-- The ceiling is the same original root-radius box's endpoint bound. -/
-  radius_eq : radius = (largeSquareBox polynomial).normSqBound
   /-- The finite Newton interpolation amplification. -/
   amplification : Rational
-  /-- The amplification uses the original count, ambient ceiling and stored pair floor. -/
-  amplification_eq : amplification = Interpolation.amplification radius gaps.bound regions.length
   /-- The once-computed sufficiently small original-factor residual threshold. -/
   threshold : Rational
-  /-- The threshold pays the original circle margin and same interpolation amplification. -/
-  threshold_eq : threshold = clearance.bound / (16 * (1 + amplification))
-  /-- The retained residual threshold is strictly positive. -/
-  threshold_positive : 0 < threshold
   /-- The original coefficient-computed accuracy request, shared by every owner. -/
   residualRadius : Rational
-  /-- The retained accuracy is the original uniform-residual construction's radius. -/
-  residualRadius_eq : residualRadius =
-    Bounds.Box.Target.uniformResidualRadius polynomial (largeSquareBox polynomial) threshold
-  /-- The retained original accuracy is strictly positive. -/
-  residualRadius_positive : 0 < residualRadius
+  /-- Provenance and positivity laws for all cached request parameters. -/
+  laws : RequestLaws clearance source regions pairwise gaps radius amplification threshold residualRadius
 
 constructive_injectivity Request
 
 namespace Request
+
+/-- The box list reads the same original ordered tracks. -/
+public theorem regions_eq {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
+    {source : FTA.Squarefree.BoxResult polynomial} (request : Request clearance source) :
+    request.regions = initialBoxes source :=
+  request.laws.regions_eq
+
+/-- The gap bank is the actual original coordinate-certificate constructor. -/
+public theorem gaps_eq {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
+    {source : FTA.Squarefree.BoxResult polynomial} (request : Request clearance source) :
+    request.gaps = Box.Separation.Family.prepare request.regions request.pairwise :=
+  request.laws.gaps_eq
+
+/-- The ceiling is the same original root-radius box's endpoint bound. -/
+public theorem radius_eq {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
+    {source : FTA.Squarefree.BoxResult polynomial} (request : Request clearance source) :
+    request.radius = (largeSquareBox polynomial).normSqBound :=
+  request.laws.radius_eq
+
+/-- The amplification uses the original count, ambient ceiling and stored pair floor. -/
+public theorem amplification_eq {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
+    {source : FTA.Squarefree.BoxResult polynomial} (request : Request clearance source) :
+    request.amplification =
+      Interpolation.amplification request.radius request.gaps.bound request.regions.length :=
+  request.laws.amplification_eq
+
+/-- The threshold pays the original circle margin and same interpolation amplification. -/
+public theorem threshold_eq {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
+    {source : FTA.Squarefree.BoxResult polynomial} (request : Request clearance source) :
+    request.threshold = clearance.bound / (16 * (1 + request.amplification)) :=
+  request.laws.threshold_eq
+
+/-- The retained residual threshold is strictly positive. -/
+public theorem threshold_positive {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
+    {source : FTA.Squarefree.BoxResult polynomial} (request : Request clearance source) :
+    0 < request.threshold :=
+  request.laws.threshold_positive
+
+/-- The retained accuracy is the original uniform-residual construction's radius. -/
+public theorem residualRadius_eq {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
+    {source : FTA.Squarefree.BoxResult polynomial} (request : Request clearance source) :
+    request.residualRadius =
+      Bounds.Box.Target.uniformResidualRadius polynomial (largeSquareBox polynomial) request.threshold :=
+  request.laws.residualRadius_eq
+
+/-- The retained original accuracy is strictly positive. -/
+public theorem residualRadius_positive {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
+    {source : FTA.Squarefree.BoxResult polynomial} (request : Request clearance source) :
+    0 < request.residualRadius :=
+  request.laws.residualRadius_positive
 
 /-- Compute all common original-box and coefficient requests once before refining any owner. -/
 @[expose] public def prepare {polynomial : CoefficientPolynomial} (clearance : Certificate polynomial)
@@ -117,11 +177,11 @@ namespace Request
       (Arithmetic.add_pos_of_pos_of_nonneg_direct (by decide) amplificationNonnegative))
   let residualRadius := Bounds.Box.Target.uniformResidualRadius polynomial
     ambient threshold
-  { regions, regions_eq := rfl, pairwise, gaps, gaps_eq := rfl
-    radius, radius_eq := rfl, amplification, amplification_eq := rfl
-    threshold, threshold_eq := rfl, threshold_positive := thresholdPositive
-    residualRadius, residualRadius_eq := rfl
-    residualRadius_positive := Bounds.Box.Target.uniformResidualRadius_pos _ _ thresholdPositive }
+  { regions, pairwise, gaps, radius, amplification, threshold, residualRadius
+    laws :=
+      { regions_eq := rfl, gaps_eq := rfl, radius_eq := rfl, amplification_eq := rfl
+        threshold_eq := rfl, threshold_positive := thresholdPositive, residualRadius_eq := rfl
+        residualRadius_positive := Bounds.Box.Target.uniformResidualRadius_pos _ _ thresholdPositive } }
 
 /-- The retained original box count is the original ordered track count. -/
 public theorem regions_length {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
@@ -564,6 +624,28 @@ public theorem close {polynomial : CoefficientPolynomial} {clearance : Certifica
 end Samples
 
 set_option genInjectivity false in
+/-- Producer-equality and whole-circle closeness laws for a retained center-product approximation. -/
+public structure ApproximationLaws {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
+    {source : FTA.Squarefree.BoxResult polynomial} (locations : HigherLocations clearance source)
+    (request : Request clearance source) (samples : Samples locations request)
+    (monic target difference : CoefficientPolynomial)
+    (expansion : Interpolation.Expansion difference samples.points) : Prop where
+  /-- The request is the actual coefficient- and original-box constructor. -/
+  request_eq : request = Request.prepare clearance source
+  /-- The bank is the actual once-materialized sample construction. -/
+  samples_eq : samples = Samples.prepare locations request
+  /-- The monic polynomial is the original finite split-product procedure. -/
+  monic_eq : monic = Split.splitPolynomial samples.points
+  /-- The scale consumes this same retained monic product. -/
+  target_eq : target = DensePolynomial.scale polynomial.leadingCoeff monic
+  /-- The difference consumes this same retained target. -/
+  difference_eq : difference = polynomial.normalize - target
+  /-- The expansion is the same original finite synthetic constructor. -/
+  expansion_eq : expansion = Interpolation.Expansion.prepare difference samples.points
+  /-- The retained target satisfies the computed whole-circle perturbation margin. -/
+  close : clearance.Close target
+
+set_option genInjectivity false in
 /-- An automatically sufficient center-product approximation of the same original squarefree factor.
 
 The original radial family remains an index. The result retains the common
@@ -575,34 +657,72 @@ public structure Approximation {polynomial : CoefficientPolynomial} {clearance :
     {source : FTA.Squarefree.BoxResult polynomial} (locations : HigherLocations clearance source) where
   /-- The once-computed sufficient original-factor request. -/
   request : Request clearance source
-  /-- The request is the actual coefficient- and original-box constructor. -/
-  request_eq : request = Request.prepare clearance source
   /-- The actual additional samples of the same retained original radial states. -/
   samples : Samples locations request
-  /-- The bank is the actual once-materialized sample construction. -/
-  samples_eq : samples = Samples.prepare locations request
   /-- The retained literal monic polynomial at the same ordered rational centers. -/
   monic : CoefficientPolynomial
-  /-- The monic polynomial is the original finite split-product procedure. -/
-  monic_eq : monic = Split.splitPolynomial samples.points
   /-- The once-scaled center product with the original source leading coefficient. -/
   target : CoefficientPolynomial
-  /-- The scale consumes this same retained monic product. -/
-  target_eq : target = DensePolynomial.scale polynomial.leadingCoeff monic
   /-- The retained coefficient difference from the same normalized original polynomial. -/
   difference : CoefficientPolynomial
-  /-- The difference consumes this same retained target. -/
-  difference_eq : difference = polynomial.normalize - target
   /-- The actual original synthetic divisions at the same ordered centers. -/
   expansion : Interpolation.Expansion difference samples.points
-  /-- The expansion is the same original finite synthetic constructor. -/
-  expansion_eq : expansion = Interpolation.Expansion.prepare difference samples.points
-  /-- The retained target satisfies the computed whole-circle perturbation margin. -/
-  close : clearance.Close target
+  /-- Producer-equality and whole-circle closeness laws for all retained approximation caches. -/
+  laws : ApproximationLaws locations request samples monic target difference expansion
 
 constructive_injectivity Approximation
 
 namespace Approximation
+
+/-- The request is the actual coefficient- and original-box constructor. -/
+public theorem request_eq {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
+    {source : FTA.Squarefree.BoxResult polynomial} {locations : HigherLocations clearance source}
+    (approximation : Approximation locations) :
+    approximation.request = Request.prepare clearance source :=
+  approximation.laws.request_eq
+
+/-- The bank is the actual once-materialized sample construction. -/
+public theorem samples_eq {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
+    {source : FTA.Squarefree.BoxResult polynomial} {locations : HigherLocations clearance source}
+    (approximation : Approximation locations) :
+    approximation.samples = Samples.prepare locations approximation.request :=
+  approximation.laws.samples_eq
+
+/-- The monic polynomial is the original finite split-product procedure. -/
+public theorem monic_eq {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
+    {source : FTA.Squarefree.BoxResult polynomial} {locations : HigherLocations clearance source}
+    (approximation : Approximation locations) :
+    approximation.monic = Split.splitPolynomial approximation.samples.points :=
+  approximation.laws.monic_eq
+
+/-- The scale consumes this same retained monic product. -/
+public theorem target_eq {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
+    {source : FTA.Squarefree.BoxResult polynomial} {locations : HigherLocations clearance source}
+    (approximation : Approximation locations) :
+    approximation.target = DensePolynomial.scale polynomial.leadingCoeff approximation.monic :=
+  approximation.laws.target_eq
+
+/-- The difference consumes this same retained target. -/
+public theorem difference_eq {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
+    {source : FTA.Squarefree.BoxResult polynomial} {locations : HigherLocations clearance source}
+    (approximation : Approximation locations) :
+    approximation.difference = polynomial.normalize - approximation.target :=
+  approximation.laws.difference_eq
+
+/-- The expansion is the same original finite synthetic constructor. -/
+public theorem expansion_eq {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
+    {source : FTA.Squarefree.BoxResult polynomial} {locations : HigherLocations clearance source}
+    (approximation : Approximation locations) :
+    approximation.expansion =
+      Interpolation.Expansion.prepare approximation.difference approximation.samples.points :=
+  approximation.laws.expansion_eq
+
+/-- The retained target satisfies the computed whole-circle perturbation margin. -/
+public theorem close {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
+    {source : FTA.Squarefree.BoxResult polynomial} {locations : HigherLocations clearance source}
+    (approximation : Approximation locations) :
+    clearance.Close approximation.target :=
+  approximation.laws.close
 
 /-- Assemble a sufficient original center approximation from its checked retained sample and polynomial caches.
 
@@ -619,17 +739,18 @@ The whole-circle estimate consumes that same retained expansion directly.
     (difference : CoefficientPolynomial) (differenceEq : difference = polynomial.normalize - target)
     (expansion : Interpolation.Expansion difference samples.points)
     (expansionEq : expansion = Interpolation.Expansion.prepare difference samples.points) : Approximation locations :=
-  { request, request_eq := requestEq, samples, samples_eq := samplesEq
-    monic, monic_eq := monicEq, target, target_eq := targetEq
-    difference, difference_eq := differenceEq, expansion, expansion_eq := expansionEq
-    close := by
-      have targetOriginal : target =
-          DensePolynomial.scale polynomial.leadingCoeff (Split.splitPolynomial samples.points) :=
-        targetEq.trans (congrArg (DensePolynomial.scale polynomial.leadingCoeff) monicEq)
-      have differenceOriginal := differenceEq.trans
-        (congrArg (fun target => polynomial.normalize - target) targetOriginal)
-      have originalExpansion := differenceOriginal ▸ expansion
-      exact targetOriginal.symm ▸ samples.close originalExpansion }
+  { request, samples, monic, target, difference, expansion
+    laws :=
+      { request_eq := requestEq, samples_eq := samplesEq, monic_eq := monicEq
+        target_eq := targetEq, difference_eq := differenceEq, expansion_eq := expansionEq
+        close := by
+          have targetOriginal : target =
+              DensePolynomial.scale polynomial.leadingCoeff (Split.splitPolynomial samples.points) :=
+            targetEq.trans (congrArg (DensePolynomial.scale polynomial.leadingCoeff) monicEq)
+          have differenceOriginal := differenceEq.trans
+            (congrArg (fun target => polynomial.normalize - target) targetOriginal)
+          have originalExpansion := differenceOriginal ▸ expansion
+          exact targetOriginal.symm ▸ samples.close originalExpansion } }
 
 /-- Compute the original center-polynomial caches from checked retained samples, with no additional refinement. -/
 @[expose] public def ofSamples {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}

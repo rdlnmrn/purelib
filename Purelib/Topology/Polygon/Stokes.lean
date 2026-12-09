@@ -334,6 +334,14 @@ def pairedEdgeOccurrences {vertexCount : Nat} :
   | edge :: remaining =>
       edge :: edge.reverse :: pairedEdgeOccurrences remaining
 
+/-- Expanding opposite edge pairs preserves the original concatenation of internal-edge lists. -/
+theorem pairedEdgeOccurrences_append {vertexCount : Nat} (first last : List (OrientedEdge vertexCount)) :
+    pairedEdgeOccurrences (first ++ last) = pairedEdgeOccurrences first ++ pairedEdgeOccurrences last := by
+  induction first with
+  | nil => rfl
+  | cons edge remaining previous =>
+      exact congrArg (List.cons edge) (congrArg (List.cons edge.reverse) previous)
+
 /-- Every displayed internal edge pair cancels exactly. -/
 theorem pairedEdgeOccurrences_area_zero {vertexCount : Nat}
     (points : Fin vertexCount -> PrimitivePoint) :
@@ -449,3 +457,50 @@ theorem wedgeSum_eq_boundaryArea {vertexCount faceCount : Nat}
 end Triangulation
 
 end Purelib.Topology.Polygon.Stokes
+
+end
+
+public section
+
+namespace Purelib.Topology.Polygon.Stokes.OrientedTriangle
+
+/-- Select the same triangle's three oriented boundary occurrences by their original bounded side positions.
+
+Positions zero, one and two follow first-to-second, second-to-third and
+third-to-first, retaining the original bounded vertex labels.
+-/
+@[expose] def edge {vertexCount : Nat} (triangle : OrientedTriangle vertexCount) (side : Fin 3) :
+    OrientedEdge vertexCount :=
+  if side.val = 0 then ⟨triangle.first, triangle.second⟩
+  else if side.val = 1 then ⟨triangle.second, triangle.third⟩
+  else ⟨triangle.third, triangle.first⟩
+
+/-- The first side follows the same original first and second vertices. -/
+theorem edge_zero {vertexCount : Nat} (triangle : OrientedTriangle vertexCount) :
+    triangle.edge 0 = ⟨triangle.first, triangle.second⟩ := rfl
+
+/-- The second side follows the same original second and third vertices. -/
+theorem edge_one {vertexCount : Nat} (triangle : OrientedTriangle vertexCount) :
+    triangle.edge 1 = ⟨triangle.second, triangle.third⟩ := rfl
+
+/-- The closing side follows the same original third and first vertices. -/
+theorem edge_two {vertexCount : Nat} (triangle : OrientedTriangle vertexCount) :
+    triangle.edge 2 = ⟨triangle.third, triangle.first⟩ := rfl
+
+/-- Pairwise distinct triangle vertices give a nonloop at every bounded side occurrence. -/
+theorem edge_nonloop {vertexCount : Nat} (triangle : OrientedTriangle vertexCount)
+    (first : triangle.first ≠ triangle.second) (second : triangle.second ≠ triangle.third)
+    (third : triangle.third ≠ triangle.first) (side : Fin 3) :
+    (triangle.edge side).start ≠ (triangle.edge side).finish := by
+  unfold edge
+  split
+  · exact first
+  · split
+    · exact second
+    · exact third
+
+/-- The original ordered boundary is precisely its same three bounded side readings. -/
+theorem boundary_edges {vertexCount : Nat} (triangle : OrientedTriangle vertexCount) :
+    triangle.boundary = [triangle.edge 0, triangle.edge 1, triangle.edge 2] := rfl
+
+end Purelib.Topology.Polygon.Stokes.OrientedTriangle

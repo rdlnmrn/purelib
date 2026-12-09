@@ -7,6 +7,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.GCD
+public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
@@ -72,5 +73,42 @@ public theorem normSq_anchorNewtonCenter_sub_anchor
     ring1
   rw [displacement, Gaussian.Norm.Basic.normSq_neg,
     Gaussian.Field.normSq_div _ _ derivativeNonzero]
+
+/-- The retained Newton update has only the quadratic Taylor residual at its original anchor.
+
+Both the anchor and its computed update lie in the displayed ambient box.
+The same nonzero derivative cancels the linear Taylor term exactly, so the
+remaining squared residual is bounded by the displacement fourth power.
+-/
+public theorem normSq_eval_anchorNewtonCenter_le
+    (p : Basic.CanonicalCoefficients.CoefficientPolynomial) {ambient small : Box}
+    (anchorInside : ambient.Contains small.anchor)
+    (centerInside : ambient.Contains (anchorNewtonCenter p small))
+    (derivativeNonzero : (GCD.derivative p).eval small.anchor ≠ 0) :
+    Gaussian.Norm.Basic.normSq (p.eval (anchorNewtonCenter p small)) ≤
+      Bounds.Box.Taylor.denseTaylorRemainderBound p ambient *
+        Gaussian.Norm.Basic.normSq (anchorNewtonCenter p small - small.anchor) ^ 2 := by
+  let value := p.eval small.anchor
+  let slope := (GCD.derivative p).eval small.anchor
+  have inverse := Gaussian.Basic.Canonical.mul_inv_cancel slope derivativeNonzero
+  have cancellation : p.eval small.anchor +
+      (GCD.derivative p).eval small.anchor * (anchorNewtonCenter p small - small.anchor) = 0 := by
+    rewrite [anchorNewtonCenter_eq]
+    change value + slope * (small.anchor - value * slope⁻¹ - small.anchor) = 0
+    calc
+      value + slope * (small.anchor - value * slope⁻¹ - small.anchor) = value * (1 - slope * slope⁻¹) := by
+        ring1
+      _ = 0 := by rewrite [inverse]; ring1
+  have remainder := Bounds.Box.Taylor.normSq_dense_taylor_remainder_le_denseTaylorRemainderBound
+    p centerInside anchorInside
+  have identity : p.eval (anchorNewtonCenter p small) - p.eval small.anchor -
+      (GCD.derivative p).eval small.anchor * (anchorNewtonCenter p small - small.anchor) =
+        p.eval (anchorNewtonCenter p small) := by
+    calc
+      _ = p.eval (anchorNewtonCenter p small) - (p.eval small.anchor +
+          (GCD.derivative p).eval small.anchor * (anchorNewtonCenter p small - small.anchor)) := by ring1
+      _ = _ := by rewrite [cancellation, Gaussian.Basic.sub_zero]; rfl
+  rewrite [identity] at remainder
+  exact remainder
 
 end Purelib.Polynomial.Dense.Gaussian.Newton.Box.Anchor

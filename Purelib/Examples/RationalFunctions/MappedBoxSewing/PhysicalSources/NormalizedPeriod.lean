@@ -201,12 +201,12 @@ public theorem euler_count : original.chain.crossings = Quadrilateral.disk.euler
 /-- The terminal view retains the original complete saved anchor fold. -/
 private theorem terminal_fold : terminalAnchor.fold = anchor.fold := Endpoint.Observation.cast_fold closed.symm anchor
 /-- The same saved normalized radial sources have their genuine independent Euler reading on one shared anchor. -/
-private def anchored_reading : Endpoint.Reading observation.folds.1 anchor.fold.1 anchor.fold.1
+private def anchored_reading : Endpoint.Reading observation.summary.folds.1 anchor.fold.1 anchor.fold.1
     Anchors.canonicalFolds.1 Quadrilateral.disk.eulerCharacteristic :=
   observation.reading_ofFolds Anchors.canonical
     Anchors.canonicalFolds Anchors.canonicalOutput_original rfl
     Anchors.canonicalHeads Anchors.canonicalHead_original
-    anchor terminalAnchor observation.folds.1 anchor.fold.1 anchor.fold.1
+    anchor terminalAnchor observation.summary.folds.1 anchor.fold.1 anchor.fold.1
     Quadrilateral.disk.eulerCharacteristic rfl rfl (congrArg Prod.fst terminal_fold)
     (observation.crossings_eq.trans euler_count)
 /-- The same normalized physical8 radial source fold has the genuine Euler multiple of its shared canonical period.
@@ -216,7 +216,7 @@ positions. Original scalar negation and addition cancel that very saved
 residual. The eight physical whole-program outputs remain distinct until
 their genuine weighted source comparison is constructed.
 -/
-public def radial_period_reading : NamedEquivalent observation.folds.1.name
+public def radial_period_reading : NamedEquivalent observation.summary.folds.1.name
     (CoherentNamed.mul (CoherentNamed.Coherence.exact
       (Quadrilateral.disk.eulerCharacteristic : Canonical)) Anchors.canonicalFolds.1).name := by
   let multiple := CoherentNamed.mul (CoherentNamed.Coherence.exact

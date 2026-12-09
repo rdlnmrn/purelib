@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterPayment.PaymentProgramme
-public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterPayment.Crops
+public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterPayment.Gaps
 import Purelib.Curves.Legendre.Degeneration.Radial.QuarterPayment.ProgrammeCore
 
 /-! # Physical integrals on the retained circuit crop word -/
@@ -51,7 +51,7 @@ variable (mesh : MeshWord execution sources original)
 def ValueZeroGapData.physicalValue (requested : Rational) (positive : 0 < requested)
     (sourceMinimum requestMinimum : Nat)
     (data : ValueZeroGapData sources mesh requested positive sourceMinimum requestMinimum) : Canonical :=
-  data.1.2.2.physicalValue mesh.2.2.1.val.covered data.1.2.1.val (requested / 4)
+  data.1.2.2.physicalValue mesh.assembled.val.covered data.1.2.1.val (requested / 4)
     (FaceBank.ValueZeroProgrammePreparation.sharePositive requested positive) sourceMinimum requestMinimum
 
 /-- The physical increment sum meets the requested comparison with its circuit programme.
@@ -70,8 +70,8 @@ theorem ValueZeroGapData.physical_programme_lt (requested : Rational) (positive 
         (FaceBank.ValueZeroProgrammePreparation.sharePositive (requested / 4) sharePositive)
         sourceMinimum requestMinimum)).integralSample) < requested := by
   let sharePositive := FaceBank.ValueZeroProgrammePreparation.sharePositive requested positive
-  have result := data.2.physical_programme_lt mesh.2.2.1.val.covered data.1.2.1.val
-    requested positive sourceMinimum requestMinimum data.1.2.2 mesh.2.2.1.val.geometry.chain mesh.2.2.2.1.val
+  have result := data.2.physical_programme_lt mesh.assembled.val.covered data.1.2.1.val
+    requested positive sourceMinimum requestMinimum data.1.2.2 mesh.assembled.val.geometry.chain mesh.roots.val
   exact result
 
 /-- The physical increment sum meets the requested comparison with the retained source integral.

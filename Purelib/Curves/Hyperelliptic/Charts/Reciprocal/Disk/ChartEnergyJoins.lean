@@ -96,6 +96,7 @@ path with its actual connecting edge, including both cells' excursions.
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartEnergyJoins
 
 open Purelib.Data.Gaussian.Basic.Canonical
+open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ChartEnergy.AreaRequest.Evaluation (RequestedEnergy)
 
 variable {genus count otherCount : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
   Differentials.Basic.Differential genus}
@@ -177,6 +178,28 @@ theorem join_radial_close (first : ChartAreaRequest.AreaRequest.Evaluation chart
   exact close
 
 set_option genInjectivity false in
+/-- Shared depth, path concatenation, energy sum and lower-bound laws for `JoinedEnergy`. -/
+structure JoinedEnergyLaws (first : ChartAreaRequest.AreaRequest.Evaluation charts original stage)
+    (last : ChartAreaRequest.AreaRequest.Evaluation otherCharts otherOriginal otherStage)
+    (energyTarget : Normalization.InverseRootPolynomial.Coordinate) (energyFloor : Nat)
+    (firstEnergy : RequestedEnergy first energyTarget energyFloor)
+    (lastEnergy : RequestedEnergy last energyTarget energyFloor)
+    (radialDepth : Nat) (paths : List Normalization.InverseRootPolynomial.Gaussian)
+    (energy : Normalization.InverseRootPolynomial.Gaussian) : Prop where
+  /-- The first original fan uses the retained shared depth. -/
+  first_depth : firstEnergy.request.depth = radialDepth
+  /-- The second original fan uses the retained shared depth. -/
+  last_depth : lastEnergy.request.depth = radialDepth
+  /-- The retained path is exactly the first chart, actual endpoint connector and second chart in order. -/
+  paths_eq :
+    paths = first.vertices.path.chartPath ++
+      (last.vertices.first.chartValue - first.vertices.last.chartValue) :: last.vertices.path.chartPath
+  /-- The retained energy is exactly the first fan energy plus the second. -/
+  energy_eq : energy = firstEnergy.area + lastEnergy.area
+  /-- The imaginary part of the retained combined energy divided by four exceeds minus twice the energy target. -/
+  lower : -(2 * energyTarget) < energy.im / 4
+
+set_option genInjectivity false in
 /-- Two retained neighbouring chart energies computed at one shared radial depth.
 
 Keep the full original chart paths, their actual connecting edge, the finite area summary and the combined strict lower
@@ -185,26 +208,20 @@ structure JoinedEnergy (first : ChartAreaRequest.AreaRequest.Evaluation charts
   original stage) (last : ChartAreaRequest.AreaRequest.Evaluation otherCharts
   otherOriginal otherStage)
     (energyTarget : Normalization.InverseRootPolynomial.Coordinate) (energyFloor : Nat) where
-  /-- The actual retained fan energy of the first chart. -/ firstEnergy :
-    ChartEnergy.AreaRequest.Evaluation.RequestedEnergy first energyTarget
-    energyFloor
-  /-- The actual retained fan energy of the second chart. -/ lastEnergy :
-    ChartEnergy.AreaRequest.Evaluation.RequestedEnergy last energyTarget
-    energyFloor
-  /-- The common radial subdivision depth of both retained fan computations. -/ depth : Nat
-  /-- The first original fan uses the retained shared depth. -/ first_depth : firstEnergy.request.depth = depth
-  /-- The second original fan uses the retained shared depth. -/ last_depth : lastEnergy.request.depth = depth
-  /-- The complete joined increment path including the original chart connector. -/ paths : List
-    Normalization.InverseRootPolynomial.Gaussian
-  /-- The retained path is exactly the first chart, actual endpoint connector and second chart in order. -/ paths_eq :
-    paths = first.vertices.path.chartPath ++
-    (last.vertices.first.chartValue - first.vertices.last.chartValue) :: last.vertices.path.chartPath
-  /-- The finite area summary of that exact retained joined path. -/ polygon : Path.IncrementArea.Summary paths
-  /-- The retained sum of both actual fan energies. -/ energy : Normalization.InverseRootPolynomial.Gaussian
-  /-- The retained energy is exactly the first fan energy plus the second. -/ energy_eq : energy = firstEnergy.area +
-    lastEnergy.area
-  /-- The imaginary part of the retained combined energy divided by four exceeds minus twice the energy target. -/ lower
-    : -(2 * energyTarget) < energy.im / 4
+  /-- The actual retained fan energy of the first chart. -/
+  firstEnergy : RequestedEnergy first energyTarget energyFloor
+  /-- The actual retained fan energy of the second chart. -/
+  lastEnergy : RequestedEnergy last energyTarget energyFloor
+  /-- The common radial subdivision depth of both retained fan computations. -/
+  depth : Nat
+  /-- The complete joined increment path including the original chart connector. -/
+  paths : List Normalization.InverseRootPolynomial.Gaussian
+  /-- The finite area summary of that exact retained joined path. -/
+  polygon : Path.IncrementArea.Summary paths
+  /-- The retained sum of both actual fan energies. -/
+  energy : Normalization.InverseRootPolynomial.Gaussian
+  /-- Shared depth, path concatenation, energy sum and lower-bound laws for the joined energies. -/
+  laws : JoinedEnergyLaws first last energyTarget energyFloor firstEnergy lastEnergy depth paths energy
 
 constructive_injectivity JoinedEnergy
 
@@ -230,18 +247,18 @@ cache and final parameter mesh are shared by the two actual cells. -/
   let depth := max firstRequest.depth lastRequest.depth
   let parameters := Path.Dyadic.RadialTriangles.Parameters.build depth
   let firstEnergy :=
-    ChartEnergy.AreaRequest.Evaluation.RequestedEnergy.buildWithRequest first
+    RequestedEnergy.buildWithRequest first
     branch firstOriented bounds
     (firstRequest.atDepth depth (Data.Nat.Order.le_max_left _ _)) parameters
   let lastEnergy :=
-    ChartEnergy.AreaRequest.Evaluation.RequestedEnergy.buildWithRequest last branch
+    RequestedEnergy.buildWithRequest last branch
     lastOriented bounds
     (lastRequest.atDepth depth (Data.Nat.Order.le_max_right _ _)) parameters
   let paths := first.vertices.path.chartPath ++
     (last.vertices.first.chartValue - first.vertices.last.chartValue) :: last.vertices.path.chartPath
   have lower := Arithmetic.add_lt_add_direct firstEnergy.lower lastEnergy.lower
-  refine ⟨firstEnergy, lastEnergy, depth, rfl, rfl, paths, rfl, Path.IncrementArea.Summary.build paths,
-    firstEnergy.area + lastEnergy.area, rfl, ?_⟩
+  refine ⟨firstEnergy, lastEnergy, depth, paths, Path.IncrementArea.Summary.build paths,
+    firstEnergy.area + lastEnergy.area, ⟨rfl, rfl, rfl, rfl, ?_⟩⟩
   exact (by ring1 : -(2 * energyTarget) = -energyTarget + -energyTarget).trans_lt
     (lower.trans_eq (by rw [Gaussian.Basic.add_im]; simp only [Fraction.Field.div_eq_mul_inv_direct]; ring1))
 
@@ -249,6 +266,32 @@ variable {first : ChartAreaRequest.AreaRequest.Evaluation charts original stage}
   {last : ChartAreaRequest.AreaRequest.Evaluation otherCharts otherOriginal
   otherStage}
   {energyTarget : Normalization.InverseRootPolynomial.Coordinate} {energyFloor : Nat}
+
+/-- The first original fan uses the retained shared depth. -/
+theorem first_depth (energy : JoinedEnergy first last energyTarget energyFloor) :
+    energy.firstEnergy.request.depth = energy.depth :=
+  energy.laws.first_depth
+
+/-- The second original fan uses the retained shared depth. -/
+theorem last_depth (energy : JoinedEnergy first last energyTarget energyFloor) :
+    energy.lastEnergy.request.depth = energy.depth :=
+  energy.laws.last_depth
+
+/-- The retained path is exactly the first chart, actual endpoint connector and second chart in order. -/
+theorem paths_eq (energy : JoinedEnergy first last energyTarget energyFloor) :
+    energy.paths = first.vertices.path.chartPath ++
+      (last.vertices.first.chartValue - first.vertices.last.chartValue) :: last.vertices.path.chartPath :=
+  energy.laws.paths_eq
+
+/-- The retained energy is exactly the first fan energy plus the second. -/
+theorem energy_eq (energy : JoinedEnergy first last energyTarget energyFloor) :
+    energy.energy = energy.firstEnergy.area + energy.lastEnergy.area :=
+  energy.laws.energy_eq
+
+/-- The imaginary part of the retained combined energy divided by four exceeds minus twice the energy target. -/
+theorem lower (energy : JoinedEnergy first last energyTarget energyFloor) :
+    -(2 * energyTarget) < energy.energy.im / 4 :=
+  energy.laws.lower
 
 /-- The joined trace area equals both original chart areas, endpoint terms and the actual connecting edge area. -/
 theorem trace_eq (energy : JoinedEnergy

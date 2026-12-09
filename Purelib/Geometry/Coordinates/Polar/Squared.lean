@@ -1,5 +1,5 @@
 module
-public import Purelib.Data.Nat.Order
+import Purelib.Data.Nat.Order
 public import Purelib.Algebra.Group.Negation
 public import Purelib.LinearAlgebra.Coordinates2.Determinant
 import Purelib.Algebra.Field.ExplicitField

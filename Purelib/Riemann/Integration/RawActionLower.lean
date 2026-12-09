@@ -20,7 +20,6 @@ namespace Purelib.Riemann.Integration.RawActionLower
 
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr sumFin_add sumFin_mul_left)
-open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
 open _root_.Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
 open Purelib.LinearAlgebra.Gaussian.Energy (GaussianMatrix periodPairingEnergy periodCombination unnormalizedEnergyForm)

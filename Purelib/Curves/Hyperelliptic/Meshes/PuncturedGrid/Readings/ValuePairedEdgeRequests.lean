@@ -424,36 +424,44 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.SourceChartCompa
   pairs = OppositePairs values paired left right
 
 set_option genInjectivity false in
+/-- Cached source observations for one sheet side of an opposite-sheet comparison with readbacks. -/
+structure OppositeSide (values : Values owner)
+    {start finish : Data.Gaussian.Basic.Canonical}
+    {walk : Walks.Walk owner.base.bank.grid start finish}
+    (paired : WalkOccurrences.PairedWalk owner.mesh walk) (sheet : Fin 2)
+    (expectedIncrements : List Data.Gaussian.Basic.Canonical)
+    (expectedArea : Data.Gaussian.Basic.Canonical) where
+  /-- The original sheet source cache using the retained projection summary. -/
+  sources : OppositeSources values paired sheet
+  /-- The source increments match the retained pair projection. -/
+  increments_eq : sources.increments = expectedIncrements
+  /-- The source area equals the retained projection summary area. -/
+  area_eq : sources.summary.area = expectedArea
+
+set_option genInjectivity false in
 /-- Actual cached pair observations shared with the two source/chart clients. -/
 structure OppositeComparison (values : Values owner)
     {start finish : Data.Gaussian.Basic.Canonical}
     {walk : Walks.Walk owner.base.bank.grid start finish}
     (paired : WalkOccurrences.PairedWalk owner.mesh walk) (left right : Fin 2)
     (error bound : Fraction.Rational) where
-  /-- The actual retained source-pair selection in original walk order. -/ sourceSelection : OppositeSelection paired
-    left right
-  /-- The cached actual ordered source increment pairs with the second component negated. -/ pairs : List
-    (Data.Gaussian.Basic.Canonical × Data.Gaussian.Basic.Canonical)
-  /-- The retained increment pairs are exactly the original signed walk specification. -/ pairs_eq :
-    OppositePairIdentity values paired left right pairs
-  /-- The cached executable summary of the actual first pair projection. -/ firstSummary : AreaComparison.FirstSummary
-    pairs
-  /-- The cached executable summary of the actual negated second pair projection. -/ secondSummary :
-    AreaComparison.SecondSummary pairs
-  /-- The original left-sheet source cache using the retained first projection summary. -/ leftSources : OppositeSources
-    values paired left
-  /-- The left source increments are exactly the retained first pair projection. -/ leftIncrements_eq :
-    leftSources.increments = pairs.map Prod.fst
-  /-- The left source area is exactly the cached first projection area. -/ leftArea_eq : leftSources.summary.area =
-    firstSummary.area
-  /-- The original right-sheet source cache transported from the retained negated second summary. -/ rightSources :
-    OppositeSources values paired right
-  /-- The right source increments are exactly the negation of the retained second pair projection. -/ rightIncrements_eq
-    : rightSources.increments = (pairs.map Prod.snd).map (fun value => -value)
-  /-- The right source area equals the retained second summary area. -/ rightArea_eq : rightSources.summary.area =
+  /-- The actual retained source-pair selection in original walk order. -/
+  sourceSelection : OppositeSelection paired left right
+  /-- The cached actual ordered source increment pairs with the second component negated. -/
+  pairs : List (Data.Gaussian.Basic.Canonical × Data.Gaussian.Basic.Canonical)
+  /-- The retained increment pairs are exactly the original signed walk specification. -/
+  pairs_eq : OppositePairIdentity values paired left right pairs
+  /-- The cached executable summary of the actual first pair projection. -/
+  firstSummary : AreaComparison.FirstSummary pairs
+  /-- The cached executable summary of the actual negated second pair projection. -/
+  secondSummary : AreaComparison.SecondSummary pairs
+  /-- The original left-sheet source cache and readback witnesses. -/
+  leftSide : OppositeSide values paired left (pairs.map Prod.fst) firstSummary.area
+  /-- The original right-sheet source cache and readback witnesses. -/
+  rightSide : OppositeSide values paired right ((pairs.map Prod.snd).map (fun value => -value))
     secondSummary.area
-  /-- The actual numerical comparison bound on the exact retained pairs and both cached projection summaries. -/ numeric
-    : AreaComparison.Cached pairs error bound firstSummary secondSummary
+  /-- The actual numerical comparison bound on the exact retained pairs and both cached projection summaries. -/
+  numeric : AreaComparison.Cached pairs error bound firstSummary secondSummary
 
 constructive_injectivity OppositeComparison
 
@@ -533,12 +541,8 @@ retained negative second summary; neither source path is traversed again to calc
     pairs_eq := canonical
     firstSummary := firstSummary
     secondSummary := secondSummary
-    leftSources := leftSources
-    leftIncrements_eq := rfl
-    leftArea_eq := rfl
-    rightSources := rightSources
-    rightIncrements_eq := rfl
-    rightArea_eq := rfl
+    leftSide := ⟨leftSources, rfl, rfl⟩
+    rightSide := ⟨rightSources, rfl, rfl⟩
     numeric := Cached.realize pairs error bound
       firstSummary secondSummary errorNonnegative boundNonnegative
         (by rw [canonical]; exact errors) first second }
@@ -554,6 +558,36 @@ and magnitude bounds. -/
   realizeSupplied values paired left right
     (PairedSources.realize (owner := owner) paired left right)
     error bound errorNonnegative boundNonnegative errors leftBound rightBound
+
+/-- The original left-sheet source cache using the retained first projection summary. -/
+abbrev leftSources (comparison : OppositeComparison values paired left right error bound) :
+    OppositeSources values paired left :=
+  comparison.leftSide.sources
+
+/-- The left source increments are exactly the retained first pair projection. -/
+theorem leftIncrements_eq (comparison : OppositeComparison values paired left right error bound) :
+    comparison.leftSources.increments = comparison.pairs.map Prod.fst :=
+  comparison.leftSide.increments_eq
+
+/-- The left source area is exactly the cached first projection area. -/
+theorem leftArea_eq (comparison : OppositeComparison values paired left right error bound) :
+    comparison.leftSources.summary.area = comparison.firstSummary.area :=
+  comparison.leftSide.area_eq
+
+/-- The original right-sheet source cache transported from the retained negated second summary. -/
+abbrev rightSources (comparison : OppositeComparison values paired left right error bound) :
+    OppositeSources values paired right :=
+  comparison.rightSide.sources
+
+/-- The right source increments are exactly the negation of the retained second pair projection. -/
+theorem rightIncrements_eq (comparison : OppositeComparison values paired left right error bound) :
+    comparison.rightSources.increments = (comparison.pairs.map Prod.snd).map (fun value => -value) :=
+  comparison.rightSide.increments_eq
+
+/-- The right source area equals the retained second summary area. -/
+theorem rightArea_eq (comparison : OppositeComparison values paired left right error bound) :
+    comparison.rightSources.summary.area = comparison.secondSummary.area :=
+  comparison.rightSide.area_eq
 
 /-- The cached difference of the two actual retained source path areas. -/
 @[expose] def residual (comparison : OppositeComparison values paired left right error bound) :=

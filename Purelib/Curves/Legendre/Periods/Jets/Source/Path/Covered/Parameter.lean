@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Parameter
 public import Purelib.Data.Rat.List.Minimum
-public import Purelib.Data.List.OfFn.Basic
+import Purelib.Data.List.OfFn.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-! # One retained parameter range for the actual finite covered-parent spine

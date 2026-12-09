@@ -34,7 +34,6 @@ import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 public import Purelib.Riemann.RootContinuation.NewtonRequestedBoundary
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Riemann.RootContinuation.NewtonPathBudget
 import Purelib.Riemann.RootContinuation.NewtonSelectedPerimeters
 import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid

@@ -74,7 +74,7 @@ variable (bank : FaceBank kept budgets tolerance positive)
   sumFin (fun index : Fin (parent :: remaining).length =>
     ((splits.partitionAt index).intervals.length : Rational) *
       sumFin (fun position : Fin (splits.partitionAt index).intervals.length =>
-        (bank.entry kept budgets tolerance positive index position).2.2.2.bound))
+        (bank.entry kept budgets tolerance positive index position).jumps.bound))
 
 /-- The original physical residuals bound the actual paired mismatch sum.
 
@@ -88,7 +88,7 @@ theorem primitiveMismatch_error_le :
   intro index
   apply Norm.Sum.Indexed.normSq_sumFin_le_count_mul_sumFin
   intro position
-  exact (bank.entry kept budgets tolerance positive index position).2.2.2.error_le
+  exact (bank.entry kept budgets tolerance positive index position).jumps.error_le
 
 end FaceBank
 end Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents.Trace.Physical.Spine.Sources.RegularCrops

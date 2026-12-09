@@ -57,24 +57,46 @@ def admitBranches (prepared : PreparedParent patch count floor covered targets)
   Cell.Admission.build prepared.preparation.cell targets bank (cost parent)
     (by rewrite [prepared.displacement_eq]; exact Fraction.Order.Basic.le_refl _) prepared.target_eq starting finishing
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+
+attribute [local irreducible] admitBranches
+  PreparedParent.firstSample PreparedParent.lastSample PreparedParent.preparation
+  Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Purelib.Data.Rat.Fraction.square
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
 /-- Both actual common-refinement caches and the existing admission of the identical retained original cell.
 
 The real bank lookups and independently derived owner comparisons remain
 indices. Each refinement keeps its actual index, common-owner factory and
 both strict inclusions before that same owner is used by the admission.
 -/
-abbrev Admitted (prepared : PreparedParent patch count floor covered targets)
+structure Admitted (prepared : PreparedParent patch count floor covered targets)
     {bank : Vertex.Bank parameter targets.endpoint}
     (first : Vertex.Bank.Found bank (startPoint parent))
     (last : Vertex.Bank.Found bank (finishPoint parent))
     (firstEquivalent : NamedEquivalent prepared.firstSample.certificate.value.name
       first.original.sample.certificate.value.name)
     (lastEquivalent : NamedEquivalent prepared.lastSample.certificate.value.name
-      last.original.sample.certificate.value.name) :=
-  (firstRefinement : RootBranch.Refinement prepared.firstSample first.original.sample firstEquivalent) ×
-  (lastRefinement : RootBranch.Refinement prepared.lastSample last.original.sample lastEquivalent) ×
-  { admission : Cell.Admission prepared.preparation.cell targets bank //
-    admission = prepared.admitBranches first last firstRefinement.2.val lastRefinement.2.val }
+      last.original.sample.certificate.value.name) where
+  /-- The original source-to-bank common refinement with its actual selected refinement index. -/
+  firstRefinement : RootBranch.Refinement prepared.firstSample first.original.sample firstEquivalent
+  /-- The independent finish-to-bank refinement without another refinement or endpoint query. -/
+  lastRefinement : RootBranch.Refinement prepared.lastSample last.original.sample lastEquivalent
+  /-- The actual original cell admission with all internally computed endpoint comparisons and local bounds. -/
+  admission : Cell.Admission prepared.preparation.cell targets bank
+  /-- The retained admission consumes the identical two cached common-owner branches and all original cell data. -/
+  admission_eq : admission = prepared.admitBranches first last firstRefinement.2.val lastRefinement.2.val
+
+end
 
 namespace Admitted
 
@@ -86,23 +108,6 @@ variable {firstEquivalent : NamedEquivalent prepared.firstSample.certificate.val
   first.original.sample.certificate.value.name}
 variable {lastEquivalent : NamedEquivalent prepared.lastSample.certificate.value.name
   last.original.sample.certificate.value.name}
-
-/-- Read the original source-to-bank common refinement with its actual selected refinement index. -/
-@[expose] def firstRefinement (admitted : Admitted prepared first last firstEquivalent lastEquivalent) :
-    RootBranch.Refinement prepared.firstSample first.original.sample firstEquivalent := admitted.1
-
-/-- Read the independent finish-to-bank refinement without another refinement or endpoint query. -/
-@[expose] def lastRefinement (admitted : Admitted prepared first last firstEquivalent lastEquivalent) :
-    RootBranch.Refinement prepared.lastSample last.original.sample lastEquivalent := admitted.2.1
-
-/-- Read the actual original cell admission with all internally computed endpoint comparisons and local bounds. -/
-@[expose] def admission (admitted : Admitted prepared first last firstEquivalent lastEquivalent) :
-    Cell.Admission prepared.preparation.cell targets bank := admitted.2.2.val
-
-/-- The retained admission consumes the identical two cached common-owner branches and all original cell data. -/
-theorem admission_eq (admitted : Admitted prepared first last firstEquivalent lastEquivalent) :
-    admitted.admission = prepared.admitBranches first last
-      admitted.firstRefinement.2.val admitted.lastRefinement.2.val := admitted.2.2.property
 
 section RetainedRefinements
 
@@ -119,7 +124,7 @@ def ofRefinements
     (lastCache : RootBranch.Refinement prepared.lastSample last.original.sample lastEquivalent) :
     Admitted prepared first last firstEquivalent lastEquivalent :=
   let admission := prepared.admitBranches first last firstCache.2.val lastCache.2.val
-  ⟨firstCache, lastCache, ⟨admission, rfl⟩⟩
+  ⟨firstCache, lastCache, admission, rfl⟩
 
 /-- The retained-refinement admission keeps the complete supplied starting acquisition. -/
 theorem ofRefinements_first
@@ -127,7 +132,7 @@ theorem ofRefinements_first
     (lastCache : RootBranch.Refinement prepared.lastSample last.original.sample lastEquivalent) :
     (ofRefinements prepared first last firstEquivalent lastEquivalent firstCache lastCache).firstRefinement =
       firstCache := by
-  unfold ofRefinements firstRefinement
+  unfold ofRefinements
   rfl
 
 /-- The retained-refinement admission keeps the complete supplied finishing acquisition. -/
@@ -136,7 +141,7 @@ theorem ofRefinements_last
     (lastCache : RootBranch.Refinement prepared.lastSample last.original.sample lastEquivalent) :
     (ofRefinements prepared first last firstEquivalent lastEquivalent firstCache lastCache).lastRefinement =
       lastCache := by
-  unfold ofRefinements lastRefinement
+  unfold ofRefinements
   rfl
 
 end RetainedRefinements
@@ -251,7 +256,7 @@ def admit (prepared : PreparedParent patch count floor covered targets)
   let firstRefinement := RootBranch.acquire prepared.firstSample first.original.sample firstEquivalent
   let lastRefinement := RootBranch.acquire prepared.lastSample last.original.sample lastEquivalent
   let admission := prepared.admitBranches first last firstRefinement.2.val lastRefinement.2.val
-  ⟨firstRefinement, lastRefinement, ⟨admission, rfl⟩⟩
+  ⟨firstRefinement, lastRefinement, admission, rfl⟩
 
 /-- Distinctness of the actual bank identifies its selected source vertex with the original retained source cache.
 

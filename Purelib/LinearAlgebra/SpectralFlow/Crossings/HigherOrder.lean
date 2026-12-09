@@ -305,51 +305,21 @@ Even orders (`m % 2 = 0`) certify tangencies/bounces with zero net spectral jump
 and the definite inertia/curvature of `R`; odd orders (`m % 2 = 1`) certify nonzero jumps. -/
 structure HigherOrderModel {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
     (lower upper : Rational) (ordered : lower ≤ upper) where
-  /-- Crossing multiplicity (size of the vanishing Schur block). -/
-  multiplicity : Nat
-  /-- Positive multiplicity witness. -/
-  multiplicity_pos : 0 < multiplicity
-  /-- Complementary invertible block dimension. -/
-  complement : Nat
-  /-- Partition dimension equality. -/
-  dim_eq : multiplicity + complement = n
-  /-- Explicit index bijection placing the vanishing block first. -/
-  bijection : Bijection (multiplicity + complement) n
-  /-- Certified polynomial scaled inverse of the complementary block `D`. -/
-  invData : Basic.ScaledInverseData Canonical complement
-  /-- Coefficientwise proof that `invData` is a two-sided scaled inverse of `D`. -/
-  invProducts : Coefficients.Products (blockBB (polyPermute bijection piece.entries)) invData
-  /-- Real-valued scalar polynomial proof for `δ`. -/
-  scalarReal : IsRealPoly invData.scalar
-  /-- Positive `δ` at `lower`. -/
-  scalarPosLower : 0 < (invData.scalar.eval ⟨lower, 0⟩).re
-  /-- Positive `δ` at `upper`. -/
-  scalarPosUpper : 0 < (invData.scalar.eval ⟨upper, 0⟩).re
-  /-- Squarefree real factor `q` whose sign changes across `[lower, upper]`. -/
-  factor : Poly
-  /-- Real-valued polynomial proof for `q`. -/
-  factorReal : IsRealPoly factor
-  /-- Crossing direction of `q`: `true` means `q(lower) < 0 < q(upper)`, `false` means `q(upper) < 0 < q(lower)`. -/
-  factorRising : Bool
-  /-- Sign certificate of `q` at the two endpoints. -/
-  factorSigns :
-    if factorRising then (factor.eval ⟨lower, 0⟩).re < 0 ∧ 0 < (factor.eval ⟨upper, 0⟩).re
-    else 0 < (factor.eval ⟨lower, 0⟩).re ∧ (factor.eval ⟨upper, 0⟩).re < 0
+  /-- Block permutation, certified scaled inverse, and constant-inertia clearance of `D`. -/
+  schur : SchurComplement piece hermitian lower upper ordered
+  /-- Sign-changing real crossing factor `q` on `[lower, upper]`. -/
+  crossing : CrossingFactor lower upper
   /-- Exact vanishing order `m ≥ 1` of the Schur numerator in `q`. -/
   order : Nat
   /-- Positive order witness. -/
   order_pos : 0 < order
   /-- Reduced polynomial matrix `R` satisfying `N = q^order * R`. -/
-  reduced : PolyMatrix multiplicity
+  reduced : PolyMatrix schur.multiplicity
   /-- Coefficientwise proof of exact power division `N = q^order * R`. -/
-  exactDiv : ExactPolyMatrixPowDiv (polySchurNumerator (polyPermute bijection piece.entries) invData)
-    factor order reduced
+  exactDiv : ExactPolyMatrixPowDiv
+    (polySchurNumerator (polyPermute schur.bijection piece.entries) schur.invData) crossing.factor order reduced
   /-- Hermitian certificate for the reduced matrix piece `R`. -/
   reducedHermitian : CoefficientHermitian ⟨piece.start, piece.stop, reduced⟩
-  /-- Constant-inertia clearance of the complementary block `D` on `[lower, upper]`. -/
-  complementClear : IntervalClearance
-    ⟨piece.start, piece.stop, blockBB (polyPermute bijection piece.entries)⟩
-    (blockBB_hermitian (polyPermute_hermitian bijection hermitian)) lower upper ordered
   /-- Constant-inertia clearance of the reduced matrix `R` on `[lower, upper]`. -/
   reducedClear : IntervalClearance ⟨piece.start, piece.stop, reduced⟩ reducedHermitian lower upper ordered
 
@@ -362,28 +332,16 @@ namespace HigherOrderModel
     {lower upper : Rational} {ordered : lower ≤ upper}
     (model : TransverseModel piece hermitian lower upper ordered) :
     HigherOrderModel piece hermitian lower upper ordered where
-  multiplicity := model.multiplicity
-  multiplicity_pos := model.multiplicity_pos
-  complement := model.complement
-  dim_eq := model.dim_eq
-  bijection := model.bijection
-  invData := model.invData
-  invProducts := model.invProducts
-  scalarReal := model.scalarReal
-  scalarPosLower := model.scalarPosLower
-  scalarPosUpper := model.scalarPosUpper
-  factor := model.factor
-  factorReal := model.factorReal
-  factorRising := model.factorRising
-  factorSigns := model.factorSigns
+  schur := model.schur
+  crossing := model.crossing
   order := 1
   order_pos := Nat.zero_lt_succ 0
   reduced := model.reduced
   exactDiv := fun r c => by
     have h0 := model.exactDiv r c
     have evalEq : ∀ z : Canonical,
-        (polySchurNumerator (polyPermute model.bijection piece.entries) model.invData r c -
-          polyPow model.factor 1 * model.reduced r c).eval z = 0 := by
+        (polySchurNumerator (polyPermute model.schur.bijection piece.entries) model.schur.invData r c -
+          polyPow model.crossing.factor 1 * model.reduced r c).eval z = 0 := by
       intro z
       have hz := DensePolynomial.eval_eq_zero_of_isZero h0 z
       rw [DensePolynomial.eval_sub, DensePolynomial.eval_mul] at hz
@@ -391,19 +349,18 @@ namespace HigherOrderModel
       exact hz
     have normEq := Purelib.Polynomial.Dense.Gaussian.Extensionality.gaussian_normalized_eq_of_eval_eq
       (DensePolynomial.normalize_normalize
-        (polySchurNumerator (polyPermute model.bijection piece.entries) model.invData r c -
-          polyPow model.factor 1 * model.reduced r c))
+        (polySchurNumerator (polyPermute model.schur.bijection piece.entries) model.schur.invData r c -
+          polyPow model.crossing.factor 1 * model.reduced r c))
       (DensePolynomial.normalize_normalize (0 : Poly))
       (fun z => by
         rw [DensePolynomial.eval_normalize, DensePolynomial.eval_normalize, DensePolynomial.eval_zero]
         exact evalEq z)
-    have normZero : (polySchurNumerator (polyPermute model.bijection piece.entries) model.invData r c -
-        polyPow model.factor 1 * model.reduced r c).normalize = ⟨[]⟩ := normEq
+    have normZero : (polySchurNumerator (polyPermute model.schur.bijection piece.entries) model.schur.invData r c -
+        polyPow model.crossing.factor 1 * model.reduced r c).normalize = ⟨[]⟩ := normEq
     unfold DensePolynomial.isZero
     rw [normZero]
     rfl
   reducedHermitian := model.reducedHermitian
-  complementClear := model.complementClear
   reducedClear := model.reducedClear
 
 /-- Retained Hermitian diagonalization of the reduced matrix `R` at `upper`. -/
@@ -418,7 +375,7 @@ namespace HigherOrderModel
     {lower upper : Rational} {ordered : lower ≤ upper}
     (model : HigherOrderModel piece hermitian lower upper ordered) : Nat :=
   if model.order % 2 == 0 then 0
-  else if model.factorRising then model.reducedDiag.signCounts.positive
+  else if model.crossing.factorRising then model.reducedDiag.signCounts.positive
   else model.reducedDiag.signCounts.negative
 
 /-- Number of eigenvalues crossing downward (`+` to `-`) across `[lower, upper]` (`0` for even tangencies). -/
@@ -426,7 +383,7 @@ namespace HigherOrderModel
     {lower upper : Rational} {ordered : lower ≤ upper}
     (model : HigherOrderModel piece hermitian lower upper ordered) : Nat :=
   if model.order % 2 == 0 then 0
-  else if model.factorRising then model.reducedDiag.signCounts.negative
+  else if model.crossing.factorRising then model.reducedDiag.signCounts.negative
   else model.reducedDiag.signCounts.positive
 
 /-- Signed local spectral flow contribution `upward - downward` (`0` for even orders). -/
@@ -439,7 +396,7 @@ namespace HigherOrderModel
 @[expose] def detVanishingOrder {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
     {lower upper : Rational} {ordered : lower ≤ upper}
     (model : HigherOrderModel piece hermitian lower upper ordered) : Nat :=
-  model.order * model.multiplicity
+  model.order * model.schur.multiplicity
 
 /-- Exact local jump law for uniform finite-order crossings:
 zero jump for even `order`, and `upward - downward` for odd `order`. -/
@@ -449,32 +406,32 @@ theorem local_jump {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermit
     ((Diagonalization.build (piece.eval lower) (piece.eval_hermitian hermitian lower)).signCounts.negative : Int) -
       ((Diagonalization.build (piece.eval upper) (piece.eval_hermitian hermitian upper)).signCounts.negative : Int) =
       model.signedJump := by
-  have hL := point_schur_pow_signCounts hermitian model.dim_eq model.bijection model.invData
-    model.invProducts model.scalarReal model.factorReal model.order model.exactDiv
-    model.reducedHermitian lower model.scalarPosLower
-  have hU := point_schur_pow_signCounts hermitian model.dim_eq model.bijection model.invData
-    model.invProducts model.scalarReal model.factorReal model.order model.exactDiv
-    model.reducedHermitian upper model.scalarPosUpper
-  have dConst := model.complementClear.signCounts_endpoints
+  have hL := point_schur_pow_signCounts hermitian model.schur.dim_eq model.schur.bijection model.schur.invData
+    model.schur.invProducts model.schur.scalarReal model.crossing.factorReal model.order model.exactDiv
+    model.reducedHermitian lower model.schur.scalarPosLower
+  have hU := point_schur_pow_signCounts hermitian model.schur.dim_eq model.schur.bijection model.schur.invData
+    model.schur.invProducts model.schur.scalarReal model.crossing.factorReal model.order model.exactDiv
+    model.reducedHermitian upper model.schur.scalarPosUpper
+  have dConst := model.schur.complementClear.signCounts_endpoints
   have rConst := model.reducedClear.signCounts_endpoints
   have hParity : model.order % 2 = 0 ∨ model.order % 2 = 1 := by omega0
   rcases hParity with hEven | hOdd
   · have hBeq : (model.order % 2 == 0) = true := by rw [hEven]; rfl
-    have qLPos : 0 < ((model.factor.eval ⟨lower, 0⟩).re) ^ model.order := by
-      cases hR : model.factorRising with
+    have qLPos : 0 < ((model.crossing.factor.eval ⟨lower, 0⟩).re) ^ model.order := by
+      cases hR : model.crossing.factorRising with
       | true =>
-          have hs := model.factorSigns; rw [hR, ite_eq_left rfl] at hs
+          have hs := model.crossing.factorSigns; rw [hR, ite_eq_left rfl] at hs
           exact (rat_pow_neg_sign hs.1 model.order).1 hEven
       | false =>
-          have hs := model.factorSigns; rw [hR, ite_eq_right (by decide)] at hs
+          have hs := model.crossing.factorSigns; rw [hR, ite_eq_right (by decide)] at hs
           exact rat_pow_pos_of_pos hs.1 model.order
-    have qUPos : 0 < ((model.factor.eval ⟨upper, 0⟩).re) ^ model.order := by
-      cases hR : model.factorRising with
+    have qUPos : 0 < ((model.crossing.factor.eval ⟨upper, 0⟩).re) ^ model.order := by
+      cases hR : model.crossing.factorRising with
       | true =>
-          have hs := model.factorSigns; rw [hR, ite_eq_left rfl] at hs
+          have hs := model.crossing.factorSigns; rw [hR, ite_eq_left rfl] at hs
           exact rat_pow_pos_of_pos hs.2 model.order
       | false =>
-          have hs := model.factorSigns; rw [hR, ite_eq_right (by decide)] at hs
+          have hs := model.crossing.factorSigns; rw [hR, ite_eq_right (by decide)] at hs
           exact (rat_pow_neg_sign hs.2 model.order).1 hEven
     rw [hL.1 qLPos, hU.1 qUPos]
     unfold SignCounts.add signedJump upward downward
@@ -484,9 +441,9 @@ theorem local_jump {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermit
     omega0
   · have hBeq : (model.order % 2 == 0) = false := by rw [hOdd]; rfl
     have hFNe : (false = true) → False := fun h => Bool.noConfusion h
-    cases hR : model.factorRising with
+    cases hR : model.crossing.factorRising with
     | true =>
-        have hs := model.factorSigns; rw [hR, ite_eq_left rfl] at hs
+        have hs := model.crossing.factorSigns; rw [hR, ite_eq_left rfl] at hs
         have qLNeg := (rat_pow_neg_sign hs.1 model.order).2 hOdd
         have qUPos := rat_pow_pos_of_pos hs.2 model.order
         rw [hL.2 qLNeg, hU.1 qUPos]
@@ -496,7 +453,7 @@ theorem local_jump {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermit
         rw [dConst, rConst]
         omega0
     | false =>
-        have hs := model.factorSigns; rw [hR, ite_eq_right (by decide)] at hs
+        have hs := model.crossing.factorSigns; rw [hR, ite_eq_right (by decide)] at hs
         have qLPos := rat_pow_pos_of_pos hs.1 model.order
         have qUNeg := (rat_pow_neg_sign hs.2 model.order).2 hOdd
         rw [hL.1 qLPos, hU.2 qUNeg]
@@ -511,29 +468,29 @@ theorem lower_zero_eq_zero {n : Nat} {piece : RawPiece n} {hermitian : Coefficie
     {lower upper : Rational} {ordered : lower ≤ upper}
     (model : HigherOrderModel piece hermitian lower upper ordered) :
     (Diagonalization.build (piece.eval lower) (piece.eval_hermitian hermitian lower)).signCounts.zero = 0 := by
-  have hL := point_schur_pow_signCounts hermitian model.dim_eq model.bijection model.invData
-    model.invProducts model.scalarReal model.factorReal model.order model.exactDiv
-    model.reducedHermitian lower model.scalarPosLower
-  have dZero := model.complementClear.zero_count_at lower ⟨Basic.le_refl _, ordered⟩
+  have hL := point_schur_pow_signCounts hermitian model.schur.dim_eq model.schur.bijection model.schur.invData
+    model.schur.invProducts model.schur.scalarReal model.crossing.factorReal model.order model.exactDiv
+    model.reducedHermitian lower model.schur.scalarPosLower
+  have dZero := model.schur.complementClear.zero_count_at lower ⟨Basic.le_refl _, ordered⟩
   have rZero := model.reducedClear.zero_count_at lower ⟨Basic.le_refl _, ordered⟩
   have hParity : model.order % 2 = 0 ∨ model.order % 2 = 1 := by omega0
   rcases hParity with hEven | hOdd
-  · have qLPos : 0 < ((model.factor.eval ⟨lower, 0⟩).re) ^ model.order := by
-      cases hR : model.factorRising with
+  · have qLPos : 0 < ((model.crossing.factor.eval ⟨lower, 0⟩).re) ^ model.order := by
+      cases hR : model.crossing.factorRising with
       | true =>
-          have hs := model.factorSigns; rw [hR, ite_eq_left rfl] at hs
+          have hs := model.crossing.factorSigns; rw [hR, ite_eq_left rfl] at hs
           exact (rat_pow_neg_sign hs.1 model.order).1 hEven
       | false =>
-          have hs := model.factorSigns; rw [hR, ite_eq_right (by decide)] at hs
+          have hs := model.crossing.factorSigns; rw [hR, ite_eq_right (by decide)] at hs
           exact rat_pow_pos_of_pos hs.1 model.order
     rw [hL.1 qLPos]; unfold SignCounts.add; dsimp only; rw [rZero, dZero]
-  · cases hR : model.factorRising with
+  · cases hR : model.crossing.factorRising with
     | true =>
-        have hs := model.factorSigns; rw [hR, ite_eq_left rfl] at hs
+        have hs := model.crossing.factorSigns; rw [hR, ite_eq_left rfl] at hs
         rw [hL.2 ((rat_pow_neg_sign hs.1 model.order).2 hOdd)]
         unfold SignCounts.add; dsimp only; rw [rZero, dZero]
     | false =>
-        have hs := model.factorSigns; rw [hR, ite_eq_right (by decide)] at hs
+        have hs := model.crossing.factorSigns; rw [hR, ite_eq_right (by decide)] at hs
         rw [hL.1 (rat_pow_pos_of_pos hs.1 model.order)]
         unfold SignCounts.add; dsimp only; rw [rZero, dZero]
 
@@ -542,35 +499,58 @@ theorem upper_zero_eq_zero {n : Nat} {piece : RawPiece n} {hermitian : Coefficie
     {lower upper : Rational} {ordered : lower ≤ upper}
     (model : HigherOrderModel piece hermitian lower upper ordered) :
     (Diagonalization.build (piece.eval upper) (piece.eval_hermitian hermitian upper)).signCounts.zero = 0 := by
-  have hU := point_schur_pow_signCounts hermitian model.dim_eq model.bijection model.invData
-    model.invProducts model.scalarReal model.factorReal model.order model.exactDiv
-    model.reducedHermitian upper model.scalarPosUpper
-  have dZero := model.complementClear.zero_count_at upper ⟨ordered, Basic.le_refl _⟩
+  have hU := point_schur_pow_signCounts hermitian model.schur.dim_eq model.schur.bijection model.schur.invData
+    model.schur.invProducts model.schur.scalarReal model.crossing.factorReal model.order model.exactDiv
+    model.reducedHermitian upper model.schur.scalarPosUpper
+  have dZero := model.schur.complementClear.zero_count_at upper ⟨ordered, Basic.le_refl _⟩
   have rZero := model.reducedClear.zero_count_at upper ⟨ordered, Basic.le_refl _⟩
   have hParity : model.order % 2 = 0 ∨ model.order % 2 = 1 := by omega0
   rcases hParity with hEven | hOdd
-  · have qUPos : 0 < ((model.factor.eval ⟨upper, 0⟩).re) ^ model.order := by
-      cases hR : model.factorRising with
+  · have qUPos : 0 < ((model.crossing.factor.eval ⟨upper, 0⟩).re) ^ model.order := by
+      cases hR : model.crossing.factorRising with
       | true =>
-          have hs := model.factorSigns; rw [hR, ite_eq_left rfl] at hs
+          have hs := model.crossing.factorSigns; rw [hR, ite_eq_left rfl] at hs
           exact rat_pow_pos_of_pos hs.2 model.order
       | false =>
-          have hs := model.factorSigns; rw [hR, ite_eq_right (by decide)] at hs
+          have hs := model.crossing.factorSigns; rw [hR, ite_eq_right (by decide)] at hs
           exact (rat_pow_neg_sign hs.2 model.order).1 hEven
     rw [hU.1 qUPos]; unfold SignCounts.add; dsimp only; rw [rZero, dZero]
-  · cases hR : model.factorRising with
+  · cases hR : model.crossing.factorRising with
     | true =>
-        have hs := model.factorSigns; rw [hR, ite_eq_left rfl] at hs
+        have hs := model.crossing.factorSigns; rw [hR, ite_eq_left rfl] at hs
         rw [hU.1 (rat_pow_pos_of_pos hs.2 model.order)]
         unfold SignCounts.add; dsimp only; rw [rZero, dZero]
     | false =>
-        have hs := model.factorSigns; rw [hR, ite_eq_right (by decide)] at hs
+        have hs := model.crossing.factorSigns; rw [hR, ite_eq_right (by decide)] at hs
         rw [hU.2 ((rat_pow_neg_sign hs.2 model.order).2 hOdd)]
         unfold SignCounts.add; dsimp only; rw [rZero, dZero]
 
 end HigherOrderModel
 
 /-! ## 4. Iterated Schur peeling for mixed-order simultaneous crossings -/
+
+set_option genInjectivity false in
+/-- One Schur-peeling layer isolating a clear complementary block with positive scalar `δ` on `[lower, upper]`
+and dividing the Schur numerator `N = δ A - B M B*` by `q^order` (`order ≥ 1`). -/
+structure PeelStep {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
+    (lower upper : Rational) (ordered : lower ≤ upper) (factor : Poly) where
+  /-- Block permutation, certified scaled inverse, and constant-inertia clearance of `D`. -/
+  schur : SchurComplement piece hermitian lower upper ordered
+  /-- Strict positivity of the real scalar `δ` throughout `[lower, upper]`. -/
+  scalarPos : RealPolyPos schur.invData.scalar lower upper ordered
+  /-- Exact vanishing order `m ≥ 1` of the Schur numerator in `q`. -/
+  order : Nat
+  /-- Positive order witness. -/
+  order_pos : 0 < order
+  /-- Reduced polynomial matrix `R` satisfying `N = q^order * R`. -/
+  reduced : PolyMatrix schur.multiplicity
+  /-- Coefficientwise proof of exact power division `N = q^order * R`. -/
+  exactDiv : ExactPolyMatrixPowDiv
+    (polySchurNumerator (polyPermute schur.bijection piece.entries) schur.invData) factor order reduced
+  /-- Hermitian certificate for the reduced matrix piece `R`. -/
+  reducedHermitian : CoefficientHermitian ⟨piece.start, piece.stop, reduced⟩
+
+constructive_injectivity PeelStep
 
 set_option genInjectivity false in
 /-- Recursive iterated Schur-peeling certificate for a mixed-order simultaneous crossing on `[lower, upper]`.
@@ -594,29 +574,15 @@ inductive PeeledCrossingModel :
         else 0 < (factor.eval ⟨lower, 0⟩).re ∧ (factor.eval ⟨upper, 0⟩).re < 0}
       (cert : IntervalClearance piece hermitian lower upper ordered) :
       PeeledCrossingModel piece hermitian lower upper ordered factor factorReal factorRising factorSigns
-  /-- One Schur-peeling layer dividing out `q^order` (`order ≥ 1`) and recursing on `reduced`. -/
+  /-- One Schur-peeling layer dividing out `q^order` (`order ≥ 1`) and recursing on `step.reduced`. -/
   | peel {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
       {lower upper : Rational} {ordered : lower ≤ upper}
       {factor : Poly} {factorReal : IsRealPoly factor} {factorRising : Bool}
       {factorSigns :
         if factorRising then (factor.eval ⟨lower, 0⟩).re < 0 ∧ 0 < (factor.eval ⟨upper, 0⟩).re
         else 0 < (factor.eval ⟨lower, 0⟩).re ∧ (factor.eval ⟨upper, 0⟩).re < 0}
-      (multiplicity complement : Nat) (multiplicity_pos : 0 < multiplicity)
-      (dim_eq : multiplicity + complement = n)
-      (bijection : Bijection (multiplicity + complement) n)
-      (invData : Basic.ScaledInverseData Canonical complement)
-      (invProducts : Coefficients.Products (blockBB (polyPermute bijection piece.entries)) invData)
-      (scalarReal : IsRealPoly invData.scalar)
-      (scalarPos : RealPolyPos invData.scalar lower upper ordered)
-      (order : Nat) (order_pos : 0 < order)
-      (reduced : PolyMatrix multiplicity)
-      (exactDiv : ExactPolyMatrixPowDiv
-        (polySchurNumerator (polyPermute bijection piece.entries) invData) factor order reduced)
-      (reducedHermitian : CoefficientHermitian ⟨piece.start, piece.stop, reduced⟩)
-      (complementClear : IntervalClearance
-        ⟨piece.start, piece.stop, blockBB (polyPermute bijection piece.entries)⟩
-        (blockBB_hermitian (polyPermute_hermitian bijection hermitian)) lower upper ordered)
-      (rest : PeeledCrossingModel ⟨piece.start, piece.stop, reduced⟩ reducedHermitian
+      (step : PeelStep piece hermitian lower upper ordered factor)
+      (rest : PeeledCrossingModel ⟨piece.start, piece.stop, step.reduced⟩ step.reducedHermitian
         lower upper ordered factor factorReal factorRising factorSigns) :
       PeeledCrossingModel piece hermitian lower upper ordered factor factorReal factorRising factorSigns
 
@@ -628,12 +594,10 @@ namespace PeeledCrossingModel
 @[expose] def ofHigherOrder {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
     {lower upper : Rational} {ordered : lower ≤ upper}
     (model : HigherOrderModel piece hermitian lower upper ordered)
-    (scalarPos : RealPolyPos model.invData.scalar lower upper ordered) :
+    (scalarPos : RealPolyPos model.schur.invData.scalar lower upper ordered) :
     PeeledCrossingModel piece hermitian lower upper ordered
-      model.factor model.factorReal model.factorRising model.factorSigns :=
-  .peel model.multiplicity model.complement model.multiplicity_pos model.dim_eq model.bijection
-    model.invData model.invProducts model.scalarReal scalarPos model.order model.order_pos
-    model.reduced model.exactDiv model.reducedHermitian model.complementClear
+      model.crossing.factor model.crossing.factorReal model.crossing.factorRising model.crossing.factorSigns :=
+  .peel ⟨model.schur, scalarPos, model.order, model.order_pos, model.reduced, model.exactDiv, model.reducedHermitian⟩
     (.clear model.reducedClear)
 
 /-- Total kernel dimension at `q = 0`: the vanishing block size `k₀` of the outermost peel (`0` if clear). -/
@@ -642,7 +606,7 @@ namespace PeeledCrossingModel
     {factor : Poly} {factorReal : IsRealPoly factor} {factorRising : Bool} {factorSigns : _} :
     PeeledCrossingModel piece hermitian lower upper ordered factor factorReal factorRising factorSigns → Nat
   | .clear _ => 0
-  | .peel k _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => k
+  | .peel step _ => step.schur.multiplicity
 
 /-- Total algebraic order of vanishing of `det(H)` at `q = 0`: `∑_step step.order * step.multiplicity`. -/
 @[expose] def detVanishingOrder {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
@@ -650,7 +614,7 @@ namespace PeeledCrossingModel
     {factor : Poly} {factorReal : IsRealPoly factor} {factorRising : Bool} {factorSigns : _} :
     PeeledCrossingModel piece hermitian lower upper ordered factor factorReal factorRising factorSigns → Nat
   | .clear _ => 0
-  | .peel k _ _ _ _ _ _ _ _ order _ _ _ _ _ rest => order * k + rest.detVanishingOrder
+  | .peel step rest => step.order * step.schur.multiplicity + rest.detVanishingOrder
 
 /-- List of peeled layers `(cumulativeOrder, layerDimension)` for all vanishing kernel modes. -/
 @[expose] def vanishingLayersAux {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
@@ -660,9 +624,9 @@ namespace PeeledCrossingModel
     PeeledCrossingModel piece hermitian lower upper ordered factor factorReal factorRising factorSigns →
     List (Nat × Nat)
   | .clear _ => if cumOrder == 0 then [] else [(cumOrder, n)]
-  | .peel _ d _ _ _ _ _ _ _ order _ _ _ _ _ rest =>
-      let here := if cumOrder == 0 || d == 0 then [] else [(cumOrder, d)]
-      here ++ rest.vanishingLayersAux (cumOrder + order)
+  | .peel step rest =>
+      let here := if cumOrder == 0 || step.schur.complement == 0 then [] else [(cumOrder, step.schur.complement)]
+      here ++ rest.vanishingLayersAux (cumOrder + step.order)
 
 /-- Vanishing mode spectrum `(order, dimension)` sorted by ascending order of vanishing. -/
 @[expose] def vanishingLayers {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
@@ -686,17 +650,18 @@ namespace PeeledCrossingModel
           (Diagonalization.build (piece.eval upper) (piece.eval_hermitian hermitian upper)).signCounts.positive
       | true, false =>
           (Diagonalization.build (piece.eval upper) (piece.eval_hermitian hermitian upper)).signCounts.negative
-  | .peel _ _ _ _ bijection _ _ _ _ order _ _ _ _ _ rest =>
+  | .peel step rest =>
       let dCounts := (Diagonalization.build
-        (RawPiece.eval ⟨piece.start, piece.stop, blockBB (polyPermute bijection piece.entries)⟩ upper)
-        (RawPiece.eval_hermitian _ (blockBB_hermitian (polyPermute_hermitian bijection hermitian)) upper)).signCounts
+        (RawPiece.eval ⟨piece.start, piece.stop, blockBB (polyPermute step.schur.bijection piece.entries)⟩ upper)
+        (RawPiece.eval_hermitian _ (blockBB_hermitian (polyPermute_hermitian step.schur.bijection hermitian))
+          upper)).signCounts
       let here :=
         match cumOdd, factorRising with
         | false, _ => 0
         | true, true => dCounts.positive
         | true, false => dCounts.negative
       let nextOdd :=
-        match order % 2 == 1 with
+        match step.order % 2 == 1 with
         | true => !cumOdd
         | false => cumOdd
       here + rest.upwardWith nextOdd
@@ -714,17 +679,18 @@ namespace PeeledCrossingModel
           (Diagonalization.build (piece.eval upper) (piece.eval_hermitian hermitian upper)).signCounts.negative
       | true, false =>
           (Diagonalization.build (piece.eval upper) (piece.eval_hermitian hermitian upper)).signCounts.positive
-  | .peel _ _ _ _ bijection _ _ _ _ order _ _ _ _ _ rest =>
+  | .peel step rest =>
       let dCounts := (Diagonalization.build
-        (RawPiece.eval ⟨piece.start, piece.stop, blockBB (polyPermute bijection piece.entries)⟩ upper)
-        (RawPiece.eval_hermitian _ (blockBB_hermitian (polyPermute_hermitian bijection hermitian)) upper)).signCounts
+        (RawPiece.eval ⟨piece.start, piece.stop, blockBB (polyPermute step.schur.bijection piece.entries)⟩ upper)
+        (RawPiece.eval_hermitian _ (blockBB_hermitian (polyPermute_hermitian step.schur.bijection hermitian))
+          upper)).signCounts
       let here :=
         match cumOdd, factorRising with
         | false, _ => 0
         | true, true => dCounts.negative
         | true, false => dCounts.positive
       let nextOdd :=
-        match order % 2 == 1 with
+        match step.order % 2 == 1 with
         | true => !cumOdd
         | false => cumOdd
       here + rest.downwardWith nextOdd
@@ -782,31 +748,32 @@ private theorem local_jump_with {n : Nat} {piece : RawPiece n} {hermitian : Coef
           unfold parityInertiaDiff upwardWith downwardWith; dsimp only; rw [eqC]; omega0
       | true =>
           cases fR <;> (unfold parityInertiaDiff upwardWith downwardWith; dsimp only; rw [eqC])
-  | @peel m p hP l u ord q qReal fR fSigns k d _ dimEq bij invData invProds sReal sPos order _ red
-      exDiv rHerm dClear rest ih =>
-      have dPosL := sPos.pos_at l ⟨Basic.le_refl _, ord⟩
-      have dPosU := sPos.pos_at u ⟨ord, Basic.le_refl _⟩
-      have hL := point_schur_pow_signCounts hP dimEq bij invData invProds sReal qReal order exDiv rHerm l dPosL
-      have hU := point_schur_pow_signCounts hP dimEq bij invData invProds sReal qReal order exDiv rHerm u dPosU
-      have dConst := dClear.signCounts_endpoints
-      have hParity : order % 2 = 0 ∨ order % 2 = 1 := by omega0
+  | @peel m p hP l u ord q qReal fR fSigns step rest ih =>
+      have dPosL := step.scalarPos.pos_at l ⟨Basic.le_refl _, ord⟩
+      have dPosU := step.scalarPos.pos_at u ⟨ord, Basic.le_refl _⟩
+      have hL := point_schur_pow_signCounts hP step.schur.dim_eq step.schur.bijection step.schur.invData
+        step.schur.invProducts step.schur.scalarReal qReal step.order step.exactDiv step.reducedHermitian l dPosL
+      have hU := point_schur_pow_signCounts hP step.schur.dim_eq step.schur.bijection step.schur.invData
+        step.schur.invProducts step.schur.scalarReal qReal step.order step.exactDiv step.reducedHermitian u dPosU
+      have dConst := step.schur.complementClear.signCounts_endpoints
+      have hParity : step.order % 2 = 0 ∨ step.order % 2 = 1 := by omega0
       rcases hParity with hEven | hOdd
-      · have hOddB : (order % 2 == 1) = false := by rw [hEven]; rfl
-        have qLPos : 0 < ((q.eval ⟨l, 0⟩).re) ^ order := by
+      · have hOddB : (step.order % 2 == 1) = false := by rw [hEven]; rfl
+        have qLPos : 0 < ((q.eval ⟨l, 0⟩).re) ^ step.order := by
           cases fR with
-          | true => exact (rat_pow_neg_sign fSigns.1 order).1 hEven
-          | false => exact rat_pow_pos_of_pos fSigns.1 order
-        have qUPos : 0 < ((q.eval ⟨u, 0⟩).re) ^ order := by
+          | true => exact (rat_pow_neg_sign fSigns.1 step.order).1 hEven
+          | false => exact rat_pow_pos_of_pos fSigns.1 step.order
+        have qUPos : 0 < ((q.eval ⟨u, 0⟩).re) ^ step.order := by
           cases fR with
-          | true => exact rat_pow_pos_of_pos fSigns.2 order
-          | false => exact (rat_pow_neg_sign fSigns.2 order).1 hEven
+          | true => exact rat_pow_pos_of_pos fSigns.2 step.order
+          | false => exact (rat_pow_neg_sign fSigns.2 step.order).1 hEven
         have hRest := ih cumOdd
         unfold upwardWith downwardWith
         rw [hOddB]
         rw [hL.1 qLPos, hU.1 qUPos]
         cases cumOdd <;> cases fR <;>
           (unfold parityInertiaDiff at hRest ⊢; unfold SignCounts.add; dsimp only at hRest ⊢; rw [dConst]; omega0)
-      · have hOddB : (order % 2 == 1) = true := by rw [hOdd]; rfl
+      · have hOddB : (step.order % 2 == 1) = true := by rw [hOdd]; rfl
         cases cumOdd with
         | false =>
             have hRest := ih true
@@ -816,14 +783,14 @@ private theorem local_jump_with {n : Nat} {piece : RawPiece n} {hermitian : Coef
             rw [Bool.not_false]
             cases fR with
             | true =>
-                have qLNeg := (rat_pow_neg_sign fSigns.1 order).2 hOdd
-                have qUPos := rat_pow_pos_of_pos fSigns.2 order
+                have qLNeg := (rat_pow_neg_sign fSigns.1 step.order).2 hOdd
+                have qUPos := rat_pow_pos_of_pos fSigns.2 step.order
                 rw [hL.2 qLNeg, hU.1 qUPos]
                 unfold parityInertiaDiff at hRest ⊢; unfold SignCounts.add
                 dsimp only at hRest ⊢; rw [dConst]; omega0
             | false =>
-                have qLPos := rat_pow_pos_of_pos fSigns.1 order
-                have qUNeg := (rat_pow_neg_sign fSigns.2 order).2 hOdd
+                have qLPos := rat_pow_pos_of_pos fSigns.1 step.order
+                have qUNeg := (rat_pow_neg_sign fSigns.2 step.order).2 hOdd
                 rw [hL.1 qLPos, hU.2 qUNeg]
                 unfold parityInertiaDiff at hRest ⊢; unfold SignCounts.add
                 dsimp only at hRest ⊢; rw [dConst]; omega0
@@ -835,14 +802,14 @@ private theorem local_jump_with {n : Nat} {piece : RawPiece n} {hermitian : Coef
             rw [Bool.not_true]
             cases fR with
             | true =>
-                have qLNeg := (rat_pow_neg_sign fSigns.1 order).2 hOdd
-                have qUPos := rat_pow_pos_of_pos fSigns.2 order
+                have qLNeg := (rat_pow_neg_sign fSigns.1 step.order).2 hOdd
+                have qUPos := rat_pow_pos_of_pos fSigns.2 step.order
                 rw [hL.2 qLNeg, hU.1 qUPos]
                 unfold parityInertiaDiff at hRest ⊢; unfold SignCounts.add
                 dsimp only at hRest ⊢; rw [dConst]; omega0
             | false =>
-                have qLPos := rat_pow_pos_of_pos fSigns.1 order
-                have qUNeg := (rat_pow_neg_sign fSigns.2 order).2 hOdd
+                have qLPos := rat_pow_pos_of_pos fSigns.1 step.order
+                have qUNeg := (rat_pow_neg_sign fSigns.2 step.order).2 hOdd
                 rw [hL.1 qLPos, hU.2 qUNeg]
                 unfold parityInertiaDiff at hRest ⊢; unfold SignCounts.add
                 dsimp only at hRest ⊢; rw [dConst]; omega0
@@ -866,24 +833,24 @@ theorem lower_zero_eq_zero {n : Nat} {piece : RawPiece n} {hermitian : Coefficie
     (Diagonalization.build (piece.eval lower) (piece.eval_hermitian hermitian lower)).signCounts.zero = 0 := by
   induction model with
   | @clear _ _ _ l u ord _ _ _ _ cert => exact cert.zero_count_at l ⟨Basic.le_refl _, ord⟩
-  | @peel _ p hP l u ord q qReal fR fSigns k d _ dimEq bij invData invProds sReal sPos order _ red
-      exDiv rHerm dClear _ ih =>
-      have dPosL := sPos.pos_at l ⟨Basic.le_refl _, ord⟩
-      have hL := point_schur_pow_signCounts hP dimEq bij invData invProds sReal qReal order exDiv rHerm l dPosL
-      have dZero := dClear.zero_count_at l ⟨Basic.le_refl _, ord⟩
-      have hParity : order % 2 = 0 ∨ order % 2 = 1 := by omega0
+  | @peel _ p hP l u ord q qReal fR fSigns step _ ih =>
+      have dPosL := step.scalarPos.pos_at l ⟨Basic.le_refl _, ord⟩
+      have hL := point_schur_pow_signCounts hP step.schur.dim_eq step.schur.bijection step.schur.invData
+        step.schur.invProducts step.schur.scalarReal qReal step.order step.exactDiv step.reducedHermitian l dPosL
+      have dZero := step.schur.complementClear.zero_count_at l ⟨Basic.le_refl _, ord⟩
+      have hParity : step.order % 2 = 0 ∨ step.order % 2 = 1 := by omega0
       rcases hParity with hEven | hOdd
-      · have qLPos : 0 < ((q.eval ⟨l, 0⟩).re) ^ order := by
+      · have qLPos : 0 < ((q.eval ⟨l, 0⟩).re) ^ step.order := by
           cases fR with
-          | true => exact (rat_pow_neg_sign fSigns.1 order).1 hEven
-          | false => exact rat_pow_pos_of_pos fSigns.1 order
+          | true => exact (rat_pow_neg_sign fSigns.1 step.order).1 hEven
+          | false => exact rat_pow_pos_of_pos fSigns.1 step.order
         rw [hL.1 qLPos]; unfold SignCounts.add; dsimp only; rw [ih, dZero]
       · cases fR with
         | true =>
-            rw [hL.2 ((rat_pow_neg_sign fSigns.1 order).2 hOdd)]
+            rw [hL.2 ((rat_pow_neg_sign fSigns.1 step.order).2 hOdd)]
             unfold SignCounts.add; dsimp only; rw [ih, dZero]
         | false =>
-            rw [hL.1 (rat_pow_pos_of_pos fSigns.1 order)]
+            rw [hL.1 (rat_pow_pos_of_pos fSigns.1 step.order)]
             unfold SignCounts.add; dsimp only; rw [ih, dZero]
 
 /-- The right endpoint of a `PeeledCrossingModel` has zero Hermitian nullity. -/
@@ -894,24 +861,24 @@ theorem upper_zero_eq_zero {n : Nat} {piece : RawPiece n} {hermitian : Coefficie
     (Diagonalization.build (piece.eval upper) (piece.eval_hermitian hermitian upper)).signCounts.zero = 0 := by
   induction model with
   | @clear _ _ _ l u ord _ _ _ _ cert => exact cert.zero_count_at u ⟨ord, Basic.le_refl _⟩
-  | @peel _ p hP l u ord q qReal fR fSigns k d _ dimEq bij invData invProds sReal sPos order _ red
-      exDiv rHerm dClear _ ih =>
-      have dPosU := sPos.pos_at u ⟨ord, Basic.le_refl _⟩
-      have hU := point_schur_pow_signCounts hP dimEq bij invData invProds sReal qReal order exDiv rHerm u dPosU
-      have dZero := dClear.zero_count_at u ⟨ord, Basic.le_refl _⟩
-      have hParity : order % 2 = 0 ∨ order % 2 = 1 := by omega0
+  | @peel _ p hP l u ord q qReal fR fSigns step _ ih =>
+      have dPosU := step.scalarPos.pos_at u ⟨ord, Basic.le_refl _⟩
+      have hU := point_schur_pow_signCounts hP step.schur.dim_eq step.schur.bijection step.schur.invData
+        step.schur.invProducts step.schur.scalarReal qReal step.order step.exactDiv step.reducedHermitian u dPosU
+      have dZero := step.schur.complementClear.zero_count_at u ⟨ord, Basic.le_refl _⟩
+      have hParity : step.order % 2 = 0 ∨ step.order % 2 = 1 := by omega0
       rcases hParity with hEven | hOdd
-      · have qUPos : 0 < ((q.eval ⟨u, 0⟩).re) ^ order := by
+      · have qUPos : 0 < ((q.eval ⟨u, 0⟩).re) ^ step.order := by
           cases fR with
-          | true => exact rat_pow_pos_of_pos fSigns.2 order
-          | false => exact (rat_pow_neg_sign fSigns.2 order).1 hEven
+          | true => exact rat_pow_pos_of_pos fSigns.2 step.order
+          | false => exact (rat_pow_neg_sign fSigns.2 step.order).1 hEven
         rw [hU.1 qUPos]; unfold SignCounts.add; dsimp only; rw [ih, dZero]
       · cases fR with
         | true =>
-            rw [hU.1 (rat_pow_pos_of_pos fSigns.2 order)]
+            rw [hU.1 (rat_pow_pos_of_pos fSigns.2 step.order)]
             unfold SignCounts.add; dsimp only; rw [ih, dZero]
         | false =>
-            rw [hU.2 ((rat_pow_neg_sign fSigns.2 order).2 hOdd)]
+            rw [hU.2 ((rat_pow_neg_sign fSigns.2 step.order).2 hOdd)]
             unfold SignCounts.add; dsimp only; rw [ih, dZero]
 
 /-- Product of all peeling denominators `∏ δ_j(z)^k_j` across the recursive layers. -/
@@ -921,8 +888,8 @@ theorem upper_zero_eq_zero {n : Nat} {piece : RawPiece n} {hermitian : Coefficie
     (z : Canonical) :
     PeeledCrossingModel piece hermitian lower upper ordered factor factorReal factorRising factorSigns → Canonical
   | .clear _ => 1
-  | .peel k _ _ _ _ invData _ _ _ _ _ _ _ _ _ rest =>
-      (invData.scalar.eval z) ^ k * rest.denomProduct z
+  | .peel step rest =>
+      (step.schur.invData.scalar.eval z) ^ step.schur.multiplicity * rest.denomProduct z
 
 /-- Product of all clear complementary determinants and the final clear reduced determinant. -/
 @[expose] def unitDetProduct {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
@@ -931,9 +898,10 @@ theorem upper_zero_eq_zero {n : Nat} {piece : RawPiece n} {hermitian : Coefficie
     (z : Canonical) :
     PeeledCrossingModel piece hermitian lower upper ordered factor factorReal factorRising factorSigns → Canonical
   | .clear _ => Laplace.scalarDeterminant n (Evaluation.evalMatrix z piece.entries)
-  | .peel _ d _ _ bijection _ _ _ _ _ _ _ _ _ _ rest =>
+  | .peel step rest =>
       rest.unitDetProduct z *
-        Laplace.scalarDeterminant d (Evaluation.evalMatrix z (blockBB (polyPermute bijection piece.entries)))
+        Laplace.scalarDeterminant step.schur.complement
+          (Evaluation.evalMatrix z (blockBB (polyPermute step.schur.bijection piece.entries)))
 
 /-- Exact determinant-order factorization on `[lower, upper]`:
 `denomProduct(t) * det(H(t)) = q(t)^(detVanishingOrder) * unitDetProduct(t)` with `unitDetProduct(t) ≠ 0`. -/
@@ -951,43 +919,47 @@ theorem determinant_order_at {n : Nat} {piece : RawPiece n} {hermitian : Coeffic
       · unfold denomProduct detVanishingOrder unitDetProduct RawPiece.eval
         rw [pow_zero, one_mul]
       · exact cert.determinant_ne_zero_at t inside
-  | @peel m p hP l u ord q _ _ _ k d _ dimEq bij invData invProds _ sPos order _ red
-      exDiv _ dClear rest ih =>
+  | @peel m p hP l u ord q _ _ _ step rest ih =>
       have ⟨hEq, hRestNe⟩ := ih inside
-      have dPos := sPos.pos_at t inside
-      have dNe : invData.scalar.eval ⟨t, 0⟩ ≠ 0 := by
-        intro eq0; have re0 : (invData.scalar.eval ⟨t, 0⟩).re = 0 := by rw [eq0]; rfl
+      have dPos := step.scalarPos.pos_at t inside
+      have dNe : step.schur.invData.scalar.eval ⟨t, 0⟩ ≠ 0 := by
+        intro eq0; have re0 : (step.schur.invData.scalar.eval ⟨t, 0⟩).re = 0 := by rw [eq0]; rfl
         rw [re0] at dPos; exact (by decide : ¬ (0 : Rational) < 0) dPos
-      have hFact := eval_determinant_pow_factor bij dimEq p.entries invData invProds exDiv ⟨t, 0⟩ dNe
-      have dDetNe := dClear.determinant_ne_zero_at t inside
+      have hFact := eval_determinant_pow_factor step.schur.bijection step.schur.dim_eq p.entries
+        step.schur.invData step.schur.invProducts step.exactDiv ⟨t, 0⟩ dNe
+      have dDetNe := step.schur.complementClear.determinant_ne_zero_at t inside
       constructor
       · unfold denomProduct detVanishingOrder unitDetProduct
         rw [pow_add]
-        change rest.denomProduct ⟨t, 0⟩ * Laplace.scalarDeterminant k (Evaluation.evalMatrix ⟨t, 0⟩ red) = _ at hEq
-        change ((invData.scalar.eval ⟨t, 0⟩) ^ k * rest.denomProduct ⟨t, 0⟩) *
+        change rest.denomProduct ⟨t, 0⟩ *
+            Laplace.scalarDeterminant step.schur.multiplicity (Evaluation.evalMatrix ⟨t, 0⟩ step.reduced) = _ at hEq
+        change ((step.schur.invData.scalar.eval ⟨t, 0⟩) ^ step.schur.multiplicity * rest.denomProduct ⟨t, 0⟩) *
             Laplace.scalarDeterminant m (Evaluation.evalMatrix ⟨t, 0⟩ p.entries) = _
         calc
-          ((invData.scalar.eval ⟨t, 0⟩) ^ k * rest.denomProduct ⟨t, 0⟩) *
+          ((step.schur.invData.scalar.eval ⟨t, 0⟩) ^ step.schur.multiplicity * rest.denomProduct ⟨t, 0⟩) *
               Laplace.scalarDeterminant m (Evaluation.evalMatrix ⟨t, 0⟩ p.entries) =
               rest.denomProduct ⟨t, 0⟩ *
-                ((invData.scalar.eval ⟨t, 0⟩) ^ k *
+                ((step.schur.invData.scalar.eval ⟨t, 0⟩) ^ step.schur.multiplicity *
                   Laplace.scalarDeterminant m (Evaluation.evalMatrix ⟨t, 0⟩ p.entries)) := by ring1
           _ = rest.denomProduct ⟨t, 0⟩ *
-                ((q.eval ⟨t, 0⟩) ^ (order * k) * Laplace.scalarDeterminant k (Evaluation.evalMatrix ⟨t, 0⟩ red) *
-                  Laplace.scalarDeterminant d
-                    (Evaluation.evalMatrix ⟨t, 0⟩ (blockBB (polyPermute bij p.entries)))) := by rw [hFact]
-          _ = (q.eval ⟨t, 0⟩) ^ (order * k) *
-                (rest.denomProduct ⟨t, 0⟩ * Laplace.scalarDeterminant k (Evaluation.evalMatrix ⟨t, 0⟩ red)) *
-                Laplace.scalarDeterminant d
-                  (Evaluation.evalMatrix ⟨t, 0⟩ (blockBB (polyPermute bij p.entries))) := by ring1
-          _ = (q.eval ⟨t, 0⟩) ^ (order * k) *
+                ((q.eval ⟨t, 0⟩) ^ (step.order * step.schur.multiplicity) *
+                  Laplace.scalarDeterminant step.schur.multiplicity (Evaluation.evalMatrix ⟨t, 0⟩ step.reduced) *
+                  Laplace.scalarDeterminant step.schur.complement
+                    (Evaluation.evalMatrix ⟨t, 0⟩ (blockBB (polyPermute step.schur.bijection p.entries)))) := by
+                rw [hFact]
+          _ = (q.eval ⟨t, 0⟩) ^ (step.order * step.schur.multiplicity) *
+                (rest.denomProduct ⟨t, 0⟩ *
+                  Laplace.scalarDeterminant step.schur.multiplicity (Evaluation.evalMatrix ⟨t, 0⟩ step.reduced)) *
+                Laplace.scalarDeterminant step.schur.complement
+                  (Evaluation.evalMatrix ⟨t, 0⟩ (blockBB (polyPermute step.schur.bijection p.entries))) := by ring1
+          _ = (q.eval ⟨t, 0⟩) ^ (step.order * step.schur.multiplicity) *
                 ((q.eval ⟨t, 0⟩) ^ rest.detVanishingOrder * rest.unitDetProduct ⟨t, 0⟩) *
-                Laplace.scalarDeterminant d
-                  (Evaluation.evalMatrix ⟨t, 0⟩ (blockBB (polyPermute bij p.entries))) := by rw [hEq]
-          _ = (q.eval ⟨t, 0⟩) ^ (order * k) * (q.eval ⟨t, 0⟩) ^ rest.detVanishingOrder *
+                Laplace.scalarDeterminant step.schur.complement
+                  (Evaluation.evalMatrix ⟨t, 0⟩ (blockBB (polyPermute step.schur.bijection p.entries))) := by rw [hEq]
+          _ = (q.eval ⟨t, 0⟩) ^ (step.order * step.schur.multiplicity) * (q.eval ⟨t, 0⟩) ^ rest.detVanishingOrder *
                 (rest.unitDetProduct ⟨t, 0⟩ *
-                  Laplace.scalarDeterminant d
-                    (Evaluation.evalMatrix ⟨t, 0⟩ (blockBB (polyPermute bij p.entries)))) := by ring1
+                  Laplace.scalarDeterminant step.schur.complement
+                    (Evaluation.evalMatrix ⟨t, 0⟩ (blockBB (polyPermute step.schur.bijection p.entries)))) := by ring1
       · unfold unitDetProduct
         exact ExplicitField.mul_ne_zero hRestNe dDetNe
 
@@ -1046,7 +1018,7 @@ def searchPeeledModel :
               if hk : 0 < k then
                 match preparePositiveScaledInverse (blockBB (polyPermute bijection piece.entries)) lower upper with
                 | none => none
-                | some ⟨invData, invProds, scalarReal, _, _⟩ =>
+                | some ⟨invData, invProds, scalarReal, scalarPosL, scalarPosU⟩ =>
                     match certifyRealPolyPos invData.scalar clearanceBudget lower upper ordered with
                     | none => none
                     | some scalarPos =>
@@ -1066,8 +1038,21 @@ def searchPeeledModel :
                                         lower upper ordered factor factorReal factorRising factorSigns
                                         clearanceBudget with
                                     | some restModel =>
-                                        some (.peel k d hk dimEq bijection invData invProds scalarReal scalarPos
-                                          order orderPos reduced exactDiv rHerm dClear restModel)
+                                        let schur : SchurComplement piece hermitian lower upper ordered :=
+                                          { multiplicity := k
+                                            complement := d
+                                            bijection := bijection
+                                            invData := invData
+                                            invProducts := invProds
+                                            complementClear := dClear
+                                            laws :=
+                                              { multiplicity_pos := hk
+                                                dim_eq := dimEq
+                                                scalarReal := scalarReal
+                                                scalarPosLower := scalarPosL
+                                                scalarPosUpper := scalarPosU } }
+                                        some (.peel ⟨schur, scalarPos, order, orderPos, reduced, exactDiv, rHerm⟩
+                                          restModel)
                                     | none => none
                             | _ => none
               else
@@ -1249,43 +1234,69 @@ inductive IsolatedSegmentOutcome {n : Nat} (piece : RawPiece n) (hermitian : Coe
 
 constructive_injectivity IsolatedSegmentOutcome
 
+/-- Try one candidate and retain the original factor and interval of a successful crossing. -/
+private def isolatedFactor {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
+    (lower upper : Rational) (ordered : lower ≤ upper) (clearanceBudget : Nat) (q : Poly) :
+    Option {e : IsolatedCrossing piece hermitian // e.lower = lower ∧ e.upper = upper ∧ e.factor = q} :=
+  if hReal : IsRealPoly q then
+    let vL := (q.eval ⟨lower, 0⟩).re
+    let vU := (q.eval ⟨upper, 0⟩).re
+    if hRise : vL < 0 ∧ 0 < vU then
+      match certifyRealPolyPos (derivative q) clearanceBudget lower upper ordered with
+      | none => none
+      | some mPos =>
+          match searchPeeledModel (2 * n + 2) piece hermitian lower upper ordered q hReal true hRise
+              clearanceBudget with
+          | some model =>
+              let ev : IsolatedCrossing piece hermitian :=
+                ⟨lower, upper, ordered, q, hReal, true, hRise, mPos, model⟩
+              some ⟨ev, rfl, rfl, rfl⟩
+          | none => none
+    else if hFall : 0 < vL ∧ vU < 0 then
+      match certifyRealPolyPos (-derivative q) clearanceBudget lower upper ordered with
+      | none => none
+      | some mPos =>
+          match searchPeeledModel (2 * n + 2) piece hermitian lower upper ordered q hReal false hFall
+              clearanceBudget with
+          | some model =>
+              let ev : IsolatedCrossing piece hermitian :=
+                ⟨lower, upper, ordered, q, hReal, false, hFall, mPos, model⟩
+              some ⟨ev, rfl, rfl, rfl⟩
+          | none => none
+    else
+      none
+  else
+    none
+
 /-- Try certifying `[lower, upper]` as a single finite-order isolated crossing using a candidate factor list. -/
 def tryFactorsIsolated {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
-    (lower upper : Rational) (ordered : lower ≤ upper) (clearanceBudget : Nat) (factors : List Poly) :
-    IsolatedSegmentOutcome piece hermitian lower upper ordered :=
-  let rec go : List Poly → IsolatedSegmentOutcome piece hermitian lower upper ordered
-    | [] => .inconclusive [(lower, upper)] clearanceBudget .noPrincipalBlockResolved
-    | q :: rest =>
-        if hReal : IsRealPoly q then
-          let vL := (q.eval ⟨lower, 0⟩).re
-          let vU := (q.eval ⟨upper, 0⟩).re
-          if hRise : vL < 0 ∧ 0 < vU then
-            match certifyRealPolyPos (derivative q) clearanceBudget lower upper ordered with
-            | none => go rest
-            | some mPos =>
-                match searchPeeledModel (2 * n + 2) piece hermitian lower upper ordered q hReal true hRise
-                    clearanceBudget with
-                | some model =>
-                    let ev : IsolatedCrossing piece hermitian :=
-                      ⟨lower, upper, ordered, q, hReal, true, hRise, mPos, model⟩
-                    .certified (.crossing ordered ev rfl rfl)
-                | none => go rest
-          else if hFall : 0 < vL ∧ vU < 0 then
-            match certifyRealPolyPos (-derivative q) clearanceBudget lower upper ordered with
-            | none => go rest
-            | some mPos =>
-                match searchPeeledModel (2 * n + 2) piece hermitian lower upper ordered q hReal false hFall
-                    clearanceBudget with
-                | some model =>
-                    let ev : IsolatedCrossing piece hermitian :=
-                      ⟨lower, upper, ordered, q, hReal, false, hFall, mPos, model⟩
-                    .certified (.crossing ordered ev rfl rfl)
-                | none => go rest
-          else
-            go rest
-        else
-          go rest
-  go factors
+    (lower upper : Rational) (ordered : lower ≤ upper) (clearanceBudget : Nat) :
+    List Poly → IsolatedSegmentOutcome piece hermitian lower upper ordered
+  | [] => .inconclusive [(lower, upper)] clearanceBudget .noPrincipalBlockResolved
+  | q :: rest =>
+    match isolatedFactor piece hermitian lower upper ordered clearanceBudget q with
+    | none => tryFactorsIsolated piece hermitian lower upper ordered clearanceBudget rest
+    | some e => .certified (.crossing ordered e.val e.property.1 e.property.2.1)
+
+/-- Every event returned by the finite local factor search uses a member of its supplied candidate list. -/
+theorem tryFactorsIsolated_factor_mem {n : Nat} {p : RawPiece n} {h : CoefficientHermitian p}
+    {l u : Rational} {le : l ≤ u} {budget : Nat} {fs : List Poly} {seg : IsolatedSegment p h l u le}
+    (found : tryFactorsIsolated p h l u le budget fs = .certified seg)
+    {event : IsolatedCrossing p h} (mem : event ∈ seg.events) : event.factor ∈ fs := by
+  induction fs with
+  | nil => cases found
+  | cons q rest ih =>
+    rw [tryFactorsIsolated] at found
+    cases candidate : isolatedFactor p h l u le budget q with
+    | none =>
+      rw [candidate] at found
+      exact .tail _ (ih found)
+    | some e =>
+      rw [candidate] at found
+      cases found
+      cases mem with
+      | head => rw [e.property.2.2]; exact .head _
+      | tail _ m => cases m
 
 /-- Recursively partition `[lower, upper]` into gap-clear cells and isolated finite-order crossing cells. -/
 def resolveIsolatedSegment {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
@@ -1333,6 +1344,22 @@ def resolveIsolatedSegment {n : Nat} (piece : RawPiece n) (hermitian : Coefficie
                 match certifyIntervalClearance piece hermitian clearanceBudget lower upper ordered with
                 | .certified cert => .certified (.clear ordered cert)
                 | _ => .inconclusive [(lower, upper)] clearanceBudget .clearanceBudgetExhausted
+
+/-- At depth zero every reported event comes from the factor search on this interval. -/
+theorem resolveIsolatedSegment_zero_factor_mem {n : Nat} {p : RawPiece n} {h : CoefficientHermitian p}
+    {l u : Rational} {le : l ≤ u} {budget : Nat} {det : Poly} {fs : List Poly}
+    {seg : IsolatedSegment p h l u le}
+    (found : resolveIsolatedSegment p h det fs budget 0 l u le = .certified seg)
+    {event : IsolatedCrossing p h} (mem : event ∈ seg.events) : event.factor ∈ fs := by
+  rw [resolveIsolatedSegment] at found
+  split at found
+  · cases found
+    cases mem
+  · split at found
+    · cases found
+      exact tryFactorsIsolated_factor_mem (by assumption) mem
+    · split at found <;> cases found
+      cases mem
 
 /-- If zero-budget clearance certifies `[l, u]`, `resolveIsolatedSegment` immediately returns `.clear`. -/
 theorem resolveIsolatedSegment_eq_certified_of_clear0 {n : Nat}
@@ -1452,10 +1479,10 @@ inductive IsolatedPathInventoryFrom {n : Nat} :
       {rest : Chain (next :: tail)}
       {startPoint : Rational} (startGe : piece.start ≤ startPoint) (startLt : startPoint < piece.stop)
       (joinModel : JoinCrossingModel piece next hermitian rest.headHermitian bounds entries)
-      (startLeCut : startPoint ≤ joinModel.leftCut)
-      (rightCutLtStop : joinModel.rightCut < next.stop)
-      (headSegment : IsolatedSegment piece hermitian startPoint joinModel.leftCut startLeCut)
-      (tailInventory : IsolatedPathInventoryFrom rest joinModel.rightCut joinModel.rightCut_gt.le rightCutLtStop) :
+      (cutBounds : JoinCutBounds startPoint joinModel)
+      (headSegment : IsolatedSegment piece hermitian startPoint joinModel.cuts.leftCut cutBounds.startLeCut)
+      (tailInventory : IsolatedPathInventoryFrom rest joinModel.cuts.rightCut
+        joinModel.cuts.rightCut_gt.le cutBounds.rightCutLtStop) :
       IsolatedPathInventoryFrom (Chain.cons ordered hermitian bounds entries rest) startPoint startGe startLt
 
 constructive_injectivity IsolatedPathInventoryFrom
@@ -1474,7 +1501,7 @@ namespace IsolatedPathInventoryFrom
     IsolatedPathInventoryFrom chain startPoint startGe startLt → Int
   | _, _, _, _, _, _, .single _ _ seg => seg.signedFlow
   | _, _, _, _, _, _, .clearJoin _ _ headSeg tailInv => headSeg.signedFlow + tailInv.signedFlow
-  | _, _, _, _, _, _, .singularJoin _ _ joinModel _ _ headSeg tailInv =>
+  | _, _, _, _, _, _, .singularJoin _ _ joinModel _ headSeg tailInv =>
       headSeg.signedFlow + joinModel.signedJump + tailInv.signedFlow
 
 /-- Total count of isolated crossing/tangency events in the inventory. -/
@@ -1484,7 +1511,7 @@ namespace IsolatedPathInventoryFrom
     IsolatedPathInventoryFrom chain startPoint startGe startLt → Nat
   | _, _, _, _, _, _, .single _ _ seg => seg.events.length
   | _, _, _, _, _, _, .clearJoin _ _ headSeg tailInv => headSeg.events.length + tailInv.eventCount
-  | _, _, _, _, _, _, .singularJoin _ _ _ _ _ headSeg tailInv => headSeg.events.length + 1 + tailInv.eventCount
+  | _, _, _, _, _, _, .singularJoin _ _ _ _ headSeg tailInv => headSeg.events.length + 1 + tailInv.eventCount
 
 /-- Total upward crossings across all odd-order layers of the inventory. -/
 @[expose] def totalUpward {n : Nat} :
@@ -1493,7 +1520,7 @@ namespace IsolatedPathInventoryFrom
     IsolatedPathInventoryFrom chain startPoint startGe startLt → Nat
   | _, _, _, _, _, _, .single _ _ seg => seg.totalUpward
   | _, _, _, _, _, _, .clearJoin _ _ headSeg tailInv => headSeg.totalUpward + tailInv.totalUpward
-  | _, _, _, _, _, _, .singularJoin _ _ joinModel _ _ headSeg tailInv =>
+  | _, _, _, _, _, _, .singularJoin _ _ joinModel _ headSeg tailInv =>
       headSeg.totalUpward + joinModel.upward + tailInv.totalUpward
 
 /-- Total downward crossings across all odd-order layers of the inventory. -/
@@ -1503,7 +1530,7 @@ namespace IsolatedPathInventoryFrom
     IsolatedPathInventoryFrom chain startPoint startGe startLt → Nat
   | _, _, _, _, _, _, .single _ _ seg => seg.totalDownward
   | _, _, _, _, _, _, .clearJoin _ _ headSeg tailInv => headSeg.totalDownward + tailInv.totalDownward
-  | _, _, _, _, _, _, .singularJoin _ _ joinModel _ _ headSeg tailInv =>
+  | _, _, _, _, _, _, .singularJoin _ _ joinModel _ headSeg tailInv =>
       headSeg.totalDownward + joinModel.downward + tailInv.totalDownward
 
 /-- Total determinant vanishing order summed over all isolated events in the inventory. -/
@@ -1515,9 +1542,9 @@ namespace IsolatedPathInventoryFrom
       (seg.events.map fun e => e.model.detVanishingOrder).foldl (· + ·) 0
   | _, _, _, _, _, _, .clearJoin _ _ headSeg tailInv =>
       (headSeg.events.map fun e => e.model.detVanishingOrder).foldl (· + ·) 0 + tailInv.totalDetVanishingOrder
-  | _, _, _, _, _, _, .singularJoin _ _ joinModel _ _ headSeg tailInv =>
+  | _, _, _, _, _, _, .singularJoin _ _ joinModel _ headSeg tailInv =>
       (headSeg.events.map fun e => e.model.detVanishingOrder).foldl (· + ·) 0 +
-        joinModel.multiplicity + tailInv.totalDetVanishingOrder
+        joinModel.split.multiplicity + tailInv.totalDetVanishingOrder
 
 /-- Global telescoping theorem for any isolated finite-order inventory:
 `inventory.signedFlow = negInertia(H(startPoint)) - negInertia(H(stop))`. -/
@@ -1546,7 +1573,7 @@ theorem signedFlow_eq_inertia_diff {n : Nat} :
           _ - ((Diagonalization.build (rest.lastPiece.eval rest.lastPiece.stop) _).signCounts.negative : Int)
       rw [hSame]
       omega0
-  | _, _ :: _, .cons _ _ _ _ rest, _, _, _, .singularJoin _ _ joinModel _ _ headSeg tailInv => by
+  | _, _ :: _, .cons _ _ _ _ rest, _, _, _, .singularJoin _ _ joinModel _ headSeg tailInv => by
       change headSeg.signedFlow + joinModel.signedJump + tailInv.signedFlow = _
       rw [headSeg.signedFlow_eq_inertia_diff, ← joinModel.local_jump, tailInv.signedFlow_eq_inertia_diff]
       change _ + (_ - _) +
@@ -1670,20 +1697,21 @@ private def prepareIsolatedTail {n : Nat} (request : FlowRequest) :
                     .obstructedJoin piece next hermitian tailChain.headHermitian bounds entries obs
                 | .inconclusive unres _ reason => .inconclusive unres reason
                 | .transverse joinModel =>
-                    if hStartLe : startPoint ≤ joinModel.leftCut then
-                      if hRightLt : joinModel.rightCut < next.stop then
+                    if hStartLe : startPoint ≤ joinModel.cuts.leftCut then
+                      if hRightLt : joinModel.cuts.rightCut < next.stop then
                         match resolveIsolatedSegment piece hermitian detPoly factors request.clearanceBudget
-                            request.searchDepth startPoint joinModel.leftCut hStartLe with
+                            request.searchDepth startPoint joinModel.cuts.leftCut hStartLe with
                         | .inconclusive unres _ reason => .inconclusive unres reason
                         | .certified headSeg =>
-                            match prepareIsolatedTail request tailChain joinModel.rightCut
-                                joinModel.rightCut_gt.le hRightLt with
+                            match prepareIsolatedTail request tailChain joinModel.cuts.rightCut
+                                joinModel.cuts.rightCut_gt.le hRightLt with
                             | .identicallySingular bp mem dz az =>
                                 .identicallySingular bp (List.Mem.tail _ mem) dz az
                             | .obstructedJoin lp rp lh rh jt je obs => .obstructedJoin lp rp lh rh jt je obs
                             | .inconclusive unres reason => .inconclusive unres reason
                             | .certified tailInv =>
-                                .certified (.singularJoin startGe startLt joinModel hStartLe hRightLt headSeg tailInv)
+                                .certified (.singularJoin startGe startLt joinModel ⟨hStartLe, hRightLt⟩
+                                  headSeg tailInv)
                       else
                         .inconclusive [(next.start, next.stop)] .refinementBudgetExhausted
                     else
@@ -1720,6 +1748,44 @@ def prepareIsolated {n : Nat} (pieces : List (RawPiece n)) (request : FlowReques
                   | .certified inv => .success chain rfl startEp startClear hStart endEp endClear hEnd inv
 
 set_option genInjectivity false in
+/-- Certified clear-join head resolution step for `IsolatedChainResolutionPlan.clearJoin`. -/
+structure IsolatedClearJoinStep {n : Nat} (request : FlowRequest) (piece : RawPiece n)
+    (hermitian : CoefficientHermitian piece) (startPoint : Rational) (startLt : startPoint < piece.stop) where
+  /-- Proof that the piece determinant is not identically zero. -/
+  detNe : piece.determinant.isZero = false
+  /-- Clear-endpoint certificate at the join `piece.stop`. -/
+  joinClear : Diagonalization.EndpointClear (piece.prepareAt hermitian piece.stop).diagonalization
+  /-- Proof that `prepareAt` produces `.clear joinClear`. -/
+  joinClear_eq : (piece.prepareAt hermitian piece.stop).outcome = .clear joinClear
+  /-- Certified isolated segment from `startPoint` to `piece.stop`. -/
+  headSegment : IsolatedSegment piece hermitian startPoint piece.stop startLt.le
+  /-- Proof that `resolveIsolatedSegment` returns `.certified headSegment`. -/
+  head_eq : resolveIsolatedSegment piece hermitian piece.determinant
+    (extractRealSquarefreeFactors piece.determinant) request.clearanceBudget request.searchDepth
+    startPoint piece.stop startLt.le = .certified headSegment
+
+constructive_injectivity IsolatedClearJoinStep
+
+set_option genInjectivity false in
+/-- Certified singular-join resolution and isolated head segment step for
+`IsolatedChainResolutionPlan.singularJoin`. -/
+structure IsolatedSingularJoinStep {n : Nat} (request : FlowRequest) {piece next : RawPiece n}
+    (hermitian : CoefficientHermitian piece) (nextHermitian : CoefficientHermitian next)
+    (bounds : piece.stop = next.start) (entries : ∀ r c, piece.eval piece.stop r c = next.eval next.start r c)
+    (startPoint : Rational) (startGe : piece.start ≤ startPoint) (startLt : startPoint < piece.stop)
+    (nextOrdered : next.start < next.stop) where
+  /-- Certified singular-join cuts and transverse `JoinCrossingModel`. -/
+  join : SingularJoinResolution request hermitian nextHermitian bounds entries startPoint startGe startLt nextOrdered
+  /-- Certified isolated segment from `startPoint` to `join.joinModel.cuts.leftCut`. -/
+  headSegment : IsolatedSegment piece hermitian startPoint join.joinModel.cuts.leftCut join.startLeCut
+  /-- Proof that `resolveIsolatedSegment` returns `.certified headSegment`. -/
+  head_eq : resolveIsolatedSegment piece hermitian piece.determinant
+    (extractRealSquarefreeFactors piece.determinant) request.clearanceBudget request.searchDepth
+    startPoint join.joinModel.cuts.leftCut join.startLeCut = .certified headSegment
+
+constructive_injectivity IsolatedSingularJoinStep
+
+set_option genInjectivity false in
 /-- Complete inductive resolution plan certifying that `prepareIsolatedTail` returns `.certified` on a chain. -/
 inductive IsolatedChainResolutionPlan {n : Nat} (request : FlowRequest) :
     {piece : RawPiece n} → {tail : List (RawPiece n)} → (chain : Chain (piece :: tail)) →
@@ -1740,13 +1806,7 @@ inductive IsolatedChainResolutionPlan {n : Nat} (request : FlowRequest) :
       {entries : ∀ r c, piece.eval piece.stop r c = next.eval next.start r c}
       {rest : Chain (next :: tail)}
       {startPoint : Rational} (startGe : piece.start ≤ startPoint) (startLt : startPoint < piece.stop)
-      (detNe : piece.determinant.isZero = false)
-      (joinClear : Diagonalization.EndpointClear (piece.prepareAt hermitian piece.stop).diagonalization)
-      (joinClear_eq : (piece.prepareAt hermitian piece.stop).outcome = .clear joinClear)
-      (headSegment : IsolatedSegment piece hermitian startPoint piece.stop startLt.le)
-      (head_eq : resolveIsolatedSegment piece hermitian piece.determinant
-        (extractRealSquarefreeFactors piece.determinant) request.clearanceBudget request.searchDepth
-        startPoint piece.stop startLt.le = .certified headSegment)
+      (step : IsolatedClearJoinStep request piece hermitian startPoint startLt)
       (tailPlan : IsolatedChainResolutionPlan request rest next.start (Basic.le_refl _) (chainHeadOrdered rest)) :
       IsolatedChainResolutionPlan request (Chain.cons ordered hermitian bounds entries rest)
         startPoint startGe startLt
@@ -1757,30 +1817,10 @@ inductive IsolatedChainResolutionPlan {n : Nat} (request : FlowRequest) :
       {entries : ∀ r c, piece.eval piece.stop r c = next.eval next.start r c}
       {rest : Chain (next :: tail)}
       {startPoint : Rational} (startGe : piece.start ≤ startPoint) (startLt : startPoint < piece.stop)
-      (detNe : piece.determinant.isZero = false)
-      (joinIdx : Fin n)
-      (joinZero : (piece.prepareAt hermitian piece.stop).diagonalization.diagonal joinIdx joinIdx = 0)
-      (joinSing_eq : (piece.prepareAt hermitian piece.stop).outcome = .singular joinIdx joinZero)
-      (lCut : Rational) (startLtLCut : startPoint < lCut) (lCutLtStop : lCut < piece.stop)
-      (lCutNe : piece.determinant.eval ⟨lCut, 0⟩ ≠ 0)
-      (lCut_eq : findClearCut piece.determinant startPoint piece.stop startLt =
-        some ⟨lCut, startLtLCut, lCutLtStop, lCutNe⟩)
-      (rCut : Rational) (startLtRCut : next.start < rCut) (rCutLtStop : rCut < next.stop)
-      (rCutNe : next.determinant.eval ⟨rCut, 0⟩ ≠ 0)
-      (rCut_eq : findClearCut next.determinant next.start next.stop (chainHeadOrdered rest) =
-        some ⟨rCut, startLtRCut, rCutLtStop, rCutNe⟩)
-      (joinModel : JoinCrossingModel piece next hermitian rest.headHermitian bounds entries)
-      (join_eq : resolveJoinCrossing piece next hermitian rest.headHermitian bounds entries
-        request.clearanceBudget request.joinRefineBudget lCut rCut
-        (startGe.trans startLtLCut.le) lCutLtStop startLtRCut rCutLtStop.le = .transverse joinModel)
-      (startLeCut : startPoint ≤ joinModel.leftCut)
-      (rightCutLtStop : joinModel.rightCut < next.stop)
-      (headSegment : IsolatedSegment piece hermitian startPoint joinModel.leftCut startLeCut)
-      (head_eq : resolveIsolatedSegment piece hermitian piece.determinant
-        (extractRealSquarefreeFactors piece.determinant) request.clearanceBudget request.searchDepth
-        startPoint joinModel.leftCut startLeCut = .certified headSegment)
-      (tailPlan : IsolatedChainResolutionPlan request rest joinModel.rightCut
-        joinModel.rightCut_gt.le rightCutLtStop) :
+      (step : IsolatedSingularJoinStep request hermitian rest.headHermitian bounds entries
+        startPoint startGe startLt (chainHeadOrdered rest))
+      (tailPlan : IsolatedChainResolutionPlan request rest step.join.joinModel.cuts.rightCut
+        step.join.joinModel.cuts.rightCut_gt.le step.join.rightCutLtStop) :
       IsolatedChainResolutionPlan request (Chain.cons ordered hermitian bounds entries rest)
         startPoint startGe startLt
 
@@ -1793,11 +1833,11 @@ constructive_injectivity IsolatedChainResolutionPlan
     IsolatedChainResolutionPlan request chain startPoint startGe startLt →
     IsolatedPathInventoryFrom chain startPoint startGe startLt
   | _, _, _, _, _, _, .single startGe startLt _ seg _ => .single startGe startLt seg
-  | _, _, _, _, _, _, .clearJoin startGe startLt _ _ _ headSeg _ tailPlan =>
-      .clearJoin startGe startLt headSeg tailPlan.inventory
-  | _, _, _, _, _, _, .singularJoin startGe startLt _ _ _ _ _ _ _ _ _ _ _ _ _ _
-      joinModel _ startLeCut rightCutLtStop headSeg _ tailPlan =>
-      .singularJoin startGe startLt joinModel startLeCut rightCutLtStop headSeg tailPlan.inventory
+  | _, _, _, _, _, _, .clearJoin startGe startLt step tailPlan =>
+      .clearJoin startGe startLt step.headSegment tailPlan.inventory
+  | _, _, _, _, _, _, .singularJoin startGe startLt step tailPlan =>
+      .singularJoin startGe startLt step.join.joinModel ⟨step.join.startLeCut, step.join.rightCutLtStop⟩
+        step.headSegment tailPlan.inventory
 
 private theorem prepareIsolatedTail_eq_certified_of_plan {n : Nat} {request : FlowRequest} :
     {piece : RawPiece n} → {tail : List (RawPiece n)} → {chain : Chain (piece :: tail)} →
@@ -1809,29 +1849,27 @@ private theorem prepareIsolatedTail_eq_certified_of_plan {n : Nat} {request : Fl
       dsimp only [IsolatedChainResolutionPlan.inventory]
       rw [dite_eq_right (by rw [detNe]; decide), segEq]
   | p, nxt :: tl, .cons ord herm bounds entries rest, sP, sGe, sLt,
-      .clearJoin _ _ detNe jClear jEq headSeg headEq tailPlan => by
+      .clearJoin _ _ step tailPlan => by
       have ihTail := prepareIsolatedTail_eq_certified_of_plan tailPlan
       change (if hZero : p.determinant.isZero = true then _ else _) = _
       dsimp only [IsolatedChainResolutionPlan.inventory]
-      rw [dite_eq_right (by rw [detNe]; decide), jEq]
+      rw [dite_eq_right (by rw [step.detNe]; decide), step.joinClear_eq]
       dsimp only
-      rw [headEq]
+      rw [step.head_eq]
       dsimp only
       rw [ihTail]
   | p, nxt :: tl, .cons ord herm bounds entries rest, sP, sGe, sLt,
-      .singularJoin _ _ detNe jIdx jZero jEq
-        lCut sLtL lLtStop lCutNe lCutEq rCut startLtR rLtStop rCutNe rCutEq
-        joinModel joinEq startLeCut rightCutLtStop headSeg headEq tailPlan => by
+      .singularJoin _ _ step tailPlan => by
       have ihTail := prepareIsolatedTail_eq_certified_of_plan tailPlan
       change (if hZero : p.determinant.isZero = true then _ else _) = _
       dsimp only [IsolatedChainResolutionPlan.inventory]
-      rw [dite_eq_right (by rw [detNe]; decide), jEq]
+      rw [dite_eq_right (by rw [step.join.detNeZero]; decide), step.join.joinSing_eq]
       dsimp only
-      rw [lCutEq, rCutEq]
+      rw [step.join.leftCut.find_eq, step.join.rightCut.find_eq]
       dsimp only
-      rw [joinEq]
+      rw [step.join.join_eq]
       dsimp only
-      rw [dite_eq_left startLeCut, dite_eq_left rightCutLtStop, headEq]
+      rw [dite_eq_left step.join.startLeCut, dite_eq_left step.join.rightCutLtStop, step.head_eq]
       dsimp only
       rw [ihTail]
 

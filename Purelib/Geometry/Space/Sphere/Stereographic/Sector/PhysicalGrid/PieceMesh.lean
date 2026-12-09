@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.PhysicalGrid.PieceComparison
+import Purelib.Geometry.Space.Sphere.Stereographic.Sector.PhysicalGrid.PieceComparison
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.PhysicalGrid.TaggedMeshComparison
 
 /-!

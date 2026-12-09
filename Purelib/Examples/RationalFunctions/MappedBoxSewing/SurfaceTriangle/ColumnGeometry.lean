@@ -21,7 +21,6 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jac
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jacobian.Boundary.SurfaceReference
 
 import Purelib.Geometry.Plane.Point.RationalMap.Contraction
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 import Purelib.Geometry.Rational.Plane.Turn.Path.Filling.Grid.Jacobian
 public import Purelib.RationalFunctions.Curve.Turning
@@ -38,7 +37,6 @@ import Purelib.Geometry.Plane.Metric.Curvature.Expressions
 import Purelib.Geometry.Plane.Metric.Connection.Expressions
 import Purelib.Geometry.Plane.Metric.Field.Pullback
 import Purelib.Geometry.Plane.Metric.Field
-import Purelib.Geometry.Plane.Metric.Gram
 public import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Geometry.Plane.Point.RationalMap
@@ -47,10 +45,8 @@ import Purelib.RationalFunctions.Multivariate.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
 import Purelib.RationalFunctions.Multivariate.Composition.Guarded
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
 import Purelib.LinearAlgebra.Coordinates2.Matrix.RationalFunctions
 import Purelib.Geometry.Rational.Affine
-import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Polynomial.Multivariate.Evaluation
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 public import Purelib.Algebra.Quadratic.Pair.Basic
@@ -249,7 +245,7 @@ private theorem phase_ordinate (index : Fin 6) (time : Rational) :
 
 /-- Each selected phase edge reads the true first Jacobian column at its original native occurrence point. -/
 public theorem phase_value (index : Fin 6) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    Path.value (Traces.retained.get (phaseIndex index)).outputPrepared.edge 1 time =
+    Path.value (Traces.retained.get (phaseIndex index)).output.outputPrepared.edge 1 time =
       (⟨1 - (nativePoint index time).y ^ 2, 2 * (nativePoint index time).y⟩ : Pair Rational 1) := by
   have point := congrArg (fun curve => curve.point time) (Traces.output_curve_original (phaseIndex index))
   have actual := (PhysicalSources.Relative.frame_scan_value (phaseIndex index) time lower upper).trans
@@ -323,7 +319,6 @@ public theorem physical_value (index : Fin 6) (time : Rational) :
   · exact corner_value 1 time
   · exact side_value 2 time
   · exact corner_value 2 time
-
 
 end Column
 

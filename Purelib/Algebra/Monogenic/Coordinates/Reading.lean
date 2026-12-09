@@ -56,9 +56,9 @@ theorem gain_bound (parameters : Parameters cyclic parent parentGain radius)
   have retained := evaluate_normSq_le parent reading.read reading.mapZero parentGain parameters.powers.powerTotal
     parameters.parentGainNonnegative parameters.powers.powerTotal_nonnegative coefficients point
     (parameters.powers.normSq_pow_le point pointBound) value
-  rewrite [← parameters.factor_eq] at retained
+  rewrite [← parameters.laws.factor_eq] at retained
   exact retained.trans (congrArg (fun gain : Rational => gain * (Element.weight cyclic parent).value value)
-    parameters.gain_eq.symm).le
+    parameters.laws.gain_eq.symm).le
 
 /-- The original child reading has the cached linear bound in the actual parent error and source residual.
 
@@ -116,7 +116,7 @@ theorem product_bound (parameters : Parameters cyclic parent parentGain radius)
       parentGain reading.error ceiling residual parameters.parentGainNonnegative reading.errorNonnegative
       residualNonnegative coefficients reading.productBound point
       (parameters.powers.normSq_pow_le point pointBound) residualBound value
-    rewrite [← parameters.factor_eq, ← parameters.weights.generatorWeight_eq] at retained
+    rewrite [← parameters.laws.factor_eq, ← parameters.weights.generatorWeight_eq] at retained
     exact retained
   have scalarBound (coefficient : K) (value : Element cyclic) : Norm.Basic.normSq
       (evaluate reading.read point (scalar cyclic coefficient * value) -
@@ -125,7 +125,7 @@ theorem product_bound (parameters : Parameters cyclic parent parentGain radius)
     have retained := evaluate_scalar_mul_normSq_sub_le parent reading.read reading.mapZero reading.error ceiling
       reading.errorNonnegative parameters.powers.powerTotal_nonnegative reading.productBound point
       (parameters.powers.normSq_pow_le point pointBound) coefficient value
-    rewrite [← parameters.factor_eq] at retained
+    rewrite [← parameters.laws.factor_eq] at retained
     exact retained
   have powerBound (index : Fin dimension) (value : Element cyclic) : Norm.Basic.normSq
       (evaluate reading.read point (root cyclic ^ index.val * value) -
@@ -133,7 +133,7 @@ theorem product_bound (parameters : Parameters cyclic parent parentGain radius)
     have retained := evaluate_root_pow_mul_normSq_sub_le parent reading.read point step parameters.weights.powerTotal
       radius stepNonnegative parameters.weights.powerTotal_nonnegative parameters.powers.nonnegative pointBound
       parameters.weights.root_power_weight_le stepBound index.val (Nat.le_of_lt index.isLt) value
-    rewrite [← parameters.multiplier_eq] at retained
+    rewrite [← parameters.laws.multiplier_eq] at retained
     exact retained.trans (Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
       (Order.Arithmetic.mul_le_mul_of_nonneg_left_direct (parameters.powers.growth_pow_le_total index)
         powerFactorNonnegative) (lifted.nonnegative value))
@@ -141,10 +141,10 @@ theorem product_bound (parameters : Parameters cyclic parent parentGain radius)
     scalarError powerError parameters.weights.powerTotal parameters.parentGainNonnegative scalarErrorNonnegative
     powerErrorNonnegative parameters.weights.powerTotal_nonnegative coefficients parameters.weights.root_power_weight_le
     scalarBound powerBound left right
-  rewrite [← parameters.factor_eq, ← parameters.multiplier_eq] at retained
+  rewrite [← parameters.laws.factor_eq, ← parameters.laws.multiplier_eq] at retained
   have formula := product_error_formula parameters.factor parameters.multiplier parameters.weights.powerTotal
     parentGain reading.error ceiling parameters.weights.generatorWeight parameters.powers.growthTotal residual
-  rewrite [← parameters.parentFactor_eq, ← parameters.sourceFactor_eq] at formula
+  rewrite [← parameters.laws.parentFactor_eq, ← parameters.laws.sourceFactor_eq] at formula
   exact retained.trans (congrArg (fun coefficient : Rational => coefficient * lifted.value left * lifted.value right)
     formula).le
 
@@ -163,21 +163,24 @@ parameter caches were prepared independently of either observation.
         point * point ^ column.val) ≤ residual) :
     GaussianReading (Element.weight cyclic parent) (fun coefficient => scalar cyclic (embed coefficient)) where
   read := evaluate reading.read point
-  mapZero := evaluate_zero reading.read reading.mapZero point
-  mapOne := (congrArg (evaluate reading.read point) (scalar_one cyclic)).symm.trans
-    ((evaluate_scalar reading.read reading.mapZero point 1).trans reading.mapOne)
-  mapAdd := evaluate_add reading.read reading.mapZero reading.mapAdd point
-  mapNeg := evaluate_neg reading.read reading.mapZero reading.mapNeg point
-  mapScalarMul coefficient value := evaluate_scalar_mul reading.read reading.mapZero point (embed coefficient)
-    coefficient (reading.mapScalarMul coefficient) value
   gain := parameters.gain
-  gainNonnegative := parameters.gain_nonnegative
-  gainBound := parameters.gain_bound reading gain_eq point pointBound
   error := parameters.parentFactor * reading.error + parameters.sourceFactor * residual
-  errorNonnegative := Order.Arithmetic.add_le_add_direct
-    (Order.Arithmetic.mul_nonneg_direct parameters.parentFactor_nonnegative reading.errorNonnegative)
-    (Order.Arithmetic.mul_nonneg_direct parameters.sourceFactor_nonnegative residualNonnegative)
-  productBound := parameters.product_bound reading gain_eq point pointBound residual residualNonnegative residualBound
+  linearLaws :=
+    { mapZero := evaluate_zero reading.read reading.mapZero point
+      mapOne := (congrArg (evaluate reading.read point) (scalar_one cyclic)).symm.trans
+        ((evaluate_scalar reading.read reading.mapZero point 1).trans reading.mapOne)
+      mapAdd := evaluate_add reading.read reading.mapZero reading.mapAdd point
+      mapNeg := evaluate_neg reading.read reading.mapZero reading.mapNeg point
+      mapScalarMul coefficient value := evaluate_scalar_mul reading.read reading.mapZero point (embed coefficient)
+        coefficient (reading.mapScalarMul coefficient) value }
+  bounds :=
+    { gainNonnegative := parameters.gain_nonnegative
+      gainBound := parameters.gain_bound reading gain_eq point pointBound
+      errorNonnegative := Order.Arithmetic.add_le_add_direct
+        (Order.Arithmetic.mul_nonneg_direct parameters.parentFactor_nonnegative reading.errorNonnegative)
+        (Order.Arithmetic.mul_nonneg_direct parameters.sourceFactor_nonnegative residualNonnegative)
+      productBound := parameters.product_bound reading gain_eq point pointBound residual residualNonnegative
+        residualBound }
 
 end Parameters
 

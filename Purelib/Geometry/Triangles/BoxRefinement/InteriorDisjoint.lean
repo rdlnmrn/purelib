@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Geometry.Triangles.BoxRefinement
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Strict interiors of actual refinement faces
 
@@ -19,7 +20,7 @@ open Purelib.Geometry.Plane.Point.Determinant (positionDeterminant)
 open Purelib.Geometry.Triangles (InteriorPoint)
 open Purelib.Geometry.Triangles.Crossing.Chain (point)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-- Strict barycentric coordinates at a face's actual ordered vertices. -/
 abbrev FaceInterior (face : CoordinateTriangle) :=
@@ -175,8 +176,7 @@ theorem star_children_unique (parent : CoordinateTriangle) (inserted : Canonical
       ∃ result : value.ChildInterior index, result.point = witness.point := by
     rcases (by decide : ∀ index : Fin 3, index = 0 ∨ index = 1 ∨ index = 2) index with
       rfl | rfl | rfl <;>
-      refine ⟨⟨witness.firstWeight, witness.secondWeight, witness.thirdWeight,
-        witness.firstPositive, witness.secondPositive, witness.thirdPositive,
+      refine ⟨⟨witness.firstEntry, witness.secondEntry, witness.thirdEntry,
         witness.normalized, witness.point, ?_⟩, rfl⟩ <;>
       rw [reading] <;> exact witness.point_eq
   obtain ⟨firstChild, firstPoint⟩ := child firstIndex first

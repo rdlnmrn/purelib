@@ -210,18 +210,17 @@ public def sample_readback {count : Nat} {first last : Fin (count + 1) → Stoke
     (sample : CenteredBilinearPath.Sample first) (equal : ∀ vertex, first vertex = last vertex) :
       CenteredBilinearPath.Sample last :=
   { centered := sample.centered
-    centered_eq := fun vertex => (sample.centered_eq vertex).trans (congrArg₂ PrimitivePoint.sub (equal vertex) (equal
-      0))
     centeredArea := sample.centeredArea
-    centeredArea_eq := sample.centeredArea_eq
     endpoint := sample.endpoint
-    endpoint_eq := sample.endpoint_eq.trans (congrArg₂ Stokes.edgeArea (equal 0)
-      (congrArg₂ PrimitivePoint.sub (equal (Fin.last count)) (equal 0)))
     originalArea := sample.originalArea
-    originalArea_eq := sample.originalArea_eq.trans
-      (area_congr
-      equal)
-    decomposition := sample.decomposition }
+    laws :=
+      { centered_eq := fun vertex => (sample.centered_eq vertex).trans
+          (congrArg₂ PrimitivePoint.sub (equal vertex) (equal 0))
+        centeredArea_eq := sample.centeredArea_eq
+        endpoint_eq := sample.endpoint_eq.trans (congrArg₂ Stokes.edgeArea (equal 0)
+          (congrArg₂ PrimitivePoint.sub (equal (Fin.last count)) (equal 0)))
+        originalArea_eq := sample.originalArea_eq.trans (area_congr equal)
+        decomposition := sample.decomposition } }
 
 /-- Center pair samples from the cached scalar readings, transporting only pointwise certificates to the actual
 surface-value specification. -/

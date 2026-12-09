@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Integration.Partition.Interval.Presentation
-public import Purelib.Integration.Partition.Interval.Chain
+public import Purelib.Data.Rat.Interval.Partition.Chain
 
 namespace Purelib.Integration.Partition.Interval.Chain.Presentation
 

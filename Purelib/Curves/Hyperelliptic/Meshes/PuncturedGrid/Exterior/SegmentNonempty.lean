@@ -8,8 +8,6 @@ import Purelib.Data.List.Flatten
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
-import Purelib.Integration.Energy.AffineTriangle
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
@@ -32,6 +30,9 @@ import Purelib.Riemann.Paths.PreparedPathDecomposition
 import Purelib.Riemann.Paths.PreparedPathParentCaches
 import Purelib.Tactic.Ring
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Orientation
+import Purelib.Geometry.Triangles.SignedArea
+
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 open Purelib.Curves
 
@@ -68,12 +69,11 @@ variable {genus : Nat} {curve : Hyperelliptic.Basic.HyperellipticCurve genus} {b
 
 namespace Purelib.Riemann
 
-open Purelib.Integration.Energy in
 /-- The coordinate triangle with repeated nonzero endpoint has zero oriented area. -/
 private theorem self_area (value : Gaussian) :
-    Integration.Energy.AffineTriangle.coordinateTriangleArea 0 value
+    coordinateTriangleArea 0 value
   value = 0 := open Purelib.Data.Rat in by
-  simp only [AffineTriangle.coordinateTriangleArea, Fraction.Field.div_eq_mul_inv_direct]
+  simp only [coordinateTriangleArea, Fraction.Field.div_eq_mul_inv_direct]
   ring1
 
 /-- An empty retained centered parent chain has equal endpoint coordinates. -/
@@ -107,7 +107,7 @@ theorem
       open Purelib.Integration in by
   have indexed : occurrence.placement.indexed ∈ program.indexed :=
     prepared.occurrences_eq ▸ Data.List.Map.mem_map.mpr ⟨occurrence, member, rfl⟩
-  have positive : 0 < Energy.AffineTriangle.coordinateTriangleArea 0 occurrence.start occurrence.finish := by
+  have positive : 0 < coordinateTriangleArea 0 occurrence.start occurrence.finish := by
     simpa only [occurrence.placement.start_eq, occurrence.placement.finish_eq] using program.indexed_oriented _ indexed
   intro empty
   have chain := occurrence.compared.entered.cache.chain

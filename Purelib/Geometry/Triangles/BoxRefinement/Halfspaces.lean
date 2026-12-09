@@ -99,7 +99,7 @@ public theorem contains_of_sides (cell : HalfspaceCell lines face) {query : Poin
     (sides : ∀ edge ∈ lines, ∃ side, AffineCut.InHalf side edge.1 edge.2 face) (inside : FaceContains face query)
     (inward : ∀ edge ∈ lines, 0 ≤ edgeSide edge query) : cell.Contains query := by
   obtain ⟨a, b, c, ha, hb, hc, normalized, readback⟩ := inside
-  let row : ContactRow face query := ⟨a, b, c, ha, hb, hc, normalized, readback⟩
+  let row : ContactRow face query := ⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩, normalized, readback⟩
   refine ⟨row, fun slot inactive => ?_⟩
   if zero : row.weight slot = 0 then exact zero
   else
@@ -143,9 +143,15 @@ namespace HalfspaceClip
 
 /-- Construct the actual local refinement once and clip its original leaf corner slots. -/
 public def build (lines : List (Canonical × Canonical)) (original : CoordinateTriangle) :
-    HalfspaceClip lines original :=
+    HalfspaceClip lines original := by
   let work := LineSequence.build lines [original]
-  ⟨work, DependentVector.ofFn fun child => HalfspaceCell.build lines (work.leaves.get child)⟩
+  let leavesList := work.leavesFast
+  have hleaves : leavesList = work.leaves := work.leavesFast_eq
+  let leaves := leavesList.toArray
+  let cells : DependentVector (fun child : Fin leavesList.length =>
+      HalfspaceCell lines (leavesList.get child)) :=
+    DependentVector.ofFn fun child => HalfspaceCell.build lines (leaves[child.val]'child.isLt)
+  exact ⟨work, hleaves ▸ cells⟩
 
 /-- The finite selected-slot cells cover exactly the original closed halfspace intersection. -/
 public theorem cover (clip : HalfspaceClip lines original) (query : Point Rational) :

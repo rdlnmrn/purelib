@@ -1336,3 +1336,28 @@ end DensePolynomial
 end Purelib.Polynomial.Dense.Basic
 
 end
+
+namespace Purelib.Polynomial.Dense.Basic.DensePolynomial
+
+variable {K : Type*} [CommRing K] [DecidableEq K]
+
+/-- Evaluation commutes with an ordered finite fold of dense polynomial addition.
+
+The original polynomial list and supplied accumulator retain their
+order. Each addition contributes exactly its original scalar value;
+no ring structure on dense polynomial representations is needed.
+-/
+public theorem eval_foldl_add (values : List (DensePolynomial K)) (initial : DensePolynomial K) (point : K) :
+    (values.foldl (fun first last => first + last) initial).eval point =
+      (values.map (fun polynomial => polynomial.eval point)).foldl (fun first last => first + last)
+        (initial.eval point) := by
+  induction values generalizing initial with
+  | nil => rfl
+  | cons head tail previous =>
+      rw [List.foldl_cons, List.map_cons, List.foldl_cons]
+      exact (previous (initial + head)).trans
+        (congrArg (fun scalar : K =>
+          (tail.map (fun polynomial => polynomial.eval point)).foldl (fun first last => first + last) scalar)
+            (eval_add initial head point))
+
+end Purelib.Polynomial.Dense.Basic.DensePolynomial

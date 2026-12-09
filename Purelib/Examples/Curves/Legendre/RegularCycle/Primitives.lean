@@ -129,6 +129,17 @@ theorem build_upperRight_sample (sheet : Fin 2) : (build sheet).upperRight.sampl
 theorem build_upperLeft_sample (sheet : Fin 2) : (build sheet).upperLeft.sample = upperLeftRoot sheet := rfl
 
 set_option genInjectivity false in
+/-- One retained finite vertex-bank lookup paired with its original-vertex identity. -/
+structure CornerLookup {allocation : Rational} (entries : Vertex.Bank 2 allocation)
+    {point : LiftedPoint 2} (vertex : Vertex 2 point) where
+  /-- The actual successful finite lookup in the retained bank. -/
+  found : Vertex.Bank.Found entries point
+  /-- The lookup preserves the supplied original vertex and all its caches. -/
+  vertex_eq : found.original = vertex
+
+constructive_injectivity CornerLookup
+
+set_option genInjectivity false in
 /-- A cached original four-vertex bank and its actual successful corner lookups.
 
 The three bank readings are computed once at each original point. The
@@ -138,22 +149,14 @@ preserving the original vertices rather than identifying roots by labels.
 structure Bank (vertices : Vertices sheet) (allocation : Rational) where
   /-- The actual finite original entries and paid channel readings. -/
   entries : Vertex.Bank 2 allocation
-  /-- The actual successful finite lookup at the original lowerLeft point. -/
-  lowerLeft : Vertex.Bank.Found entries (RegularCycle.lowerLeft sheet)
-  /-- The lookup preserves this original retained vertex and all its caches. -/
-  lowerLeft_eq : lowerLeft.original = vertices.lowerLeft
-  /-- The actual successful finite lookup at the original lowerRight point. -/
-  lowerRight : Vertex.Bank.Found entries (RegularCycle.lowerRight sheet)
-  /-- The lookup preserves this original retained vertex and all its caches. -/
-  lowerRight_eq : lowerRight.original = vertices.lowerRight
-  /-- The actual successful finite lookup at the original upperRight point. -/
-  upperRight : Vertex.Bank.Found entries (RegularCycle.upperRight sheet)
-  /-- The lookup preserves this original retained vertex and all its caches. -/
-  upperRight_eq : upperRight.original = vertices.upperRight
-  /-- The actual successful finite lookup at the original upperLeft point. -/
-  upperLeft : Vertex.Bank.Found entries (RegularCycle.upperLeft sheet)
-  /-- The lookup preserves this original retained vertex and all its caches. -/
-  upperLeft_eq : upperLeft.original = vertices.upperLeft
+  /-- The retained lower-left lookup and its original-vertex identity. -/
+  lowerLeft : CornerLookup entries vertices.lowerLeft
+  /-- The retained lower-right lookup and its original-vertex identity. -/
+  lowerRight : CornerLookup entries vertices.lowerRight
+  /-- The retained upper-right lookup and its original-vertex identity. -/
+  upperRight : CornerLookup entries vertices.upperRight
+  /-- The retained upper-left lookup and its original-vertex identity. -/
+  upperLeft : CornerLookup entries vertices.upperLeft
 
 constructive_injectivity Bank
 
@@ -177,7 +180,7 @@ def build (vertices : Vertices sheet) (allocation : Rational) (positive : 0 < al
     (Vertex.Bank.Found.prepend lowerRight
       (Vertex.Bank.Found.prepend upperRight (Vertex.Bank.Found.head upperLeft [])
         (upperRight_ne_upperLeft sheet)) (lowerRight_ne_upperLeft sheet)) (lowerLeft_ne_upperLeft sheet)
-  exact ⟨entries, first, rfl, second, rfl, third, rfl, fourth, rfl⟩
+  exact ⟨entries, ⟨first, rfl⟩, ⟨second, rfl⟩, ⟨third, rfl⟩, ⟨fourth, rfl⟩⟩
 
 end Bank
 

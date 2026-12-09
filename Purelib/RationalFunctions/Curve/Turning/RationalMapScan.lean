@@ -63,8 +63,8 @@ The original range bounds the same quotient. The retained Euclidean result
 and its clearance refer to the original map's numerator and denominator.
 -/
 def parameterFloor (cell : Cell differential source target) :
-    RationalPolynomial.ReducedFloor (map cell) unitBounds (max (source.1 ^ 2) (target.1 ^ 2)) :=
-  (map cell).reducedFloor unitBounds (max (source.1 ^ 2) (target.1 ^ 2))
+    RationalPolynomial.ReducedFloor (map cell) unitBounds (max (source.time ^ 2) (target.time ^ 2)) :=
+  (map cell).reducedFloor unitBounds (max (source.time ^ 2) (target.time ^ 2))
     (fun time inside => (parameterization cell).defined time inside.1 inside.2)
     (fun time inside => Purelib.Geometry.Rational.Box.sq_le_endpoint_max
       ((parameterization cell).range time inside.1 inside.2).1
@@ -77,13 +77,13 @@ repeat the Euclidean reduction or alter either factor.
 -/
 def reducedMap (cell : Cell differential source target)
     (floor : RationalPolynomial.ReducedFloor (map cell) unitBounds
-      (max (source.1 ^ 2) (target.1 ^ 2))) : RationalPolynomial :=
+      (max (source.time ^ 2) (target.time ^ 2))) : RationalPolynomial :=
   ⟨Dense.fromDense floor.result.pFactor, Dense.fromDense floor.result.qFactor⟩
 
 /-- The retained reduced map is defined at every point of the original unit cell. -/
 theorem reducedMap_defined (cell : Cell differential source target)
     (floor : RationalPolynomial.ReducedFloor (map cell) unitBounds
-      (max (source.1 ^ 2) (target.1 ^ 2))) (time : Rational) (inside : unitBounds.Contains time) :
+      (max (source.time ^ 2) (target.time ^ 2))) (time : Rational) (inside : unitBounds.Contains time) :
     (reducedMap cell floor).Defined (Gaussian.Cast.Path.ofCoordinate time) := by
   apply RationalPolynomial.defined_scalar
   change Evaluation.scalarEval time (Dense.fromDense floor.result.qFactor) ≠ 0
@@ -93,7 +93,7 @@ theorem reducedMap_defined (cell : Cell differential source target)
 /-- The retained reduced map reads the same original cell map throughout the unit cell. -/
 theorem reducedMap_eval (cell : Cell differential source target)
     (floor : RationalPolynomial.ReducedFloor (map cell) unitBounds
-      (max (source.1 ^ 2) (target.1 ^ 2))) (time : Rational) (inside : unitBounds.Contains time) :
+      (max (source.time ^ 2) (target.time ^ 2))) (time : Rational) (inside : unitBounds.Contains time) :
     (reducedMap cell floor).eval (Gaussian.Cast.Path.ofCoordinate time) =
       (map cell).eval (Gaussian.Cast.Path.ofCoordinate time) := by
   have nonzero : Evaluation.scalarEval time (Dense.fromDense floor.result.qFactor) ≠ 0 := by
@@ -115,7 +115,7 @@ the coordinate tables have different lengths.
 def edgeSubstitutions {start stop : Rational} (prepared : Turning.Prepared curve start stop)
     (cell : Cell prepared.differential source target)
     (floor : RationalPolynomial.ReducedFloor (map cell) unitBounds
-      (max (source.1 ^ 2) (target.1 ^ 2))) : RationalPolynomial × RationalPolynomial :=
+      (max (source.time ^ 2) (target.time ^ 2))) : RationalPolynomial × RationalPolynomial :=
   let reduced := reducedMap cell floor
   (RationalPolynomial.Substitution.coefficients reduced (Dense.fromDense prepared.edge.realPart).coefficients,
     RationalPolynomial.Substitution.coefficients reduced (Dense.fromDense prepared.edge.imagPart).coefficients)
@@ -124,7 +124,7 @@ def edgeSubstitutions {start stop : Rational} (prepared : Turning.Prepared curve
 theorem edgeSubstitutions_real {start stop : Rational} (prepared : Turning.Prepared curve start stop)
     (cell : Cell prepared.differential source target)
     (floor : RationalPolynomial.ReducedFloor (map cell) unitBounds
-      (max (source.1 ^ 2) (target.1 ^ 2))) (time : Rational) (inside : unitBounds.Contains time) :
+      (max (source.time ^ 2) (target.time ^ 2))) (time : Rational) (inside : unitBounds.Contains time) :
     (edgeSubstitutions prepared cell floor).1.eval (Gaussian.Cast.Path.ofCoordinate time) =
       (⟨prepared.edge.realPart.eval (floor.result.pFactor.eval time / floor.result.qFactor.eval time), 0⟩ :
         Gaussian.Basic.Canonical) := by
@@ -145,7 +145,7 @@ theorem edgeSubstitutions_real {start stop : Rational} (prepared : Turning.Prepa
 theorem edgeSubstitutions_imag {start stop : Rational} (prepared : Turning.Prepared curve start stop)
     (cell : Cell prepared.differential source target)
     (floor : RationalPolynomial.ReducedFloor (map cell) unitBounds
-      (max (source.1 ^ 2) (target.1 ^ 2))) (time : Rational) (inside : unitBounds.Contains time) :
+      (max (source.time ^ 2) (target.time ^ 2))) (time : Rational) (inside : unitBounds.Contains time) :
     (edgeSubstitutions prepared cell floor).2.eval (Gaussian.Cast.Path.ofCoordinate time) =
       (⟨prepared.edge.imagPart.eval (floor.result.pFactor.eval time / floor.result.qFactor.eval time), 0⟩ :
         Gaussian.Basic.Canonical) := by
@@ -187,7 +187,7 @@ available alongside the resulting edge.
 structure Clearing {start stop : Rational} (prepared : Turning.Prepared curve start stop)
     (cell : Cell prepared.differential source target)
     (floor : RationalPolynomial.ReducedFloor (map cell) unitBounds
-      (max (source.1 ^ 2) (target.1 ^ 2))) where
+      (max (source.time ^ 2) (target.time ^ 2))) where
   /-- The two retained original-coordinate substitutions. -/
   tables : RationalPolynomial × RationalPolynomial
   /-- Both substitutions use the same original preparation and reduced map. -/
@@ -207,7 +207,7 @@ constructive_injectivity Clearing
 def Clearing.prepare {start stop : Rational} (prepared : Turning.Prepared curve start stop)
     (cell : Cell prepared.differential source target)
     (floor : RationalPolynomial.ReducedFloor (map cell) unitBounds
-      (max (source.1 ^ 2) (target.1 ^ 2))) : Clearing prepared cell floor :=
+      (max (source.time ^ 2) (target.time ^ 2))) : Clearing prepared cell floor :=
   let tables := edgeSubstitutions prepared cell floor
   let denominator := commonDenominator tables
   ⟨tables, rfl, denominator, rfl, clearedEdge tables denominator, rfl⟩
@@ -216,7 +216,7 @@ def Clearing.prepare {start stop : Rational} (prepared : Turning.Prepared curve 
 theorem Clearing.edge_start {start stop : Rational} {prepared : Turning.Prepared curve start stop}
     {cell : Cell prepared.differential source target}
     {floor : RationalPolynomial.ReducedFloor (map cell) unitBounds
-      (max (source.1 ^ 2) (target.1 ^ 2))} (clearing : Clearing prepared cell floor) :
+      (max (source.time ^ 2) (target.time ^ 2))} (clearing : Clearing prepared cell floor) :
     clearing.edge.start = 0 := by
   rw [clearing.edge_original]
   rfl
@@ -225,7 +225,7 @@ theorem Clearing.edge_start {start stop : Rational} {prepared : Turning.Prepared
 theorem Clearing.edge_stop {start stop : Rational} {prepared : Turning.Prepared curve start stop}
     {cell : Cell prepared.differential source target}
     {floor : RationalPolynomial.ReducedFloor (map cell) unitBounds
-      (max (source.1 ^ 2) (target.1 ^ 2))} (clearing : Clearing prepared cell floor) :
+      (max (source.time ^ 2) (target.time ^ 2))} (clearing : Clearing prepared cell floor) :
     clearing.edge.stop = 1 := by
   rw [clearing.edge_original]
   rfl
@@ -234,7 +234,7 @@ theorem Clearing.edge_stop {start stop : Rational} {prepared : Turning.Prepared 
 theorem Clearing.denominator_eval {start stop : Rational} {prepared : Turning.Prepared curve start stop}
     {cell : Cell prepared.differential source target}
     {floor : RationalPolynomial.ReducedFloor (map cell) unitBounds
-      (max (source.1 ^ 2) (target.1 ^ 2))} (clearing : Clearing prepared cell floor) (time : Rational) :
+      (max (source.time ^ 2) (target.time ^ 2))} (clearing : Clearing prepared cell floor) (time : Rational) :
     Evaluation.scalarEval time clearing.denominator =
       floor.result.qFactor.eval time ^ (Dense.fromDense prepared.edge.realPart).coefficients.length *
         floor.result.qFactor.eval time ^ (Dense.fromDense prepared.edge.imagPart).coefficients.length := by
@@ -253,7 +253,7 @@ theorem Clearing.denominator_eval {start stop : Rational} {prepared : Turning.Pr
 def Clearing.floorBound {start stop : Rational} {prepared : Turning.Prepared curve start stop}
     {cell : Cell prepared.differential source target}
     {floor : RationalPolynomial.ReducedFloor (map cell) unitBounds
-      (max (source.1 ^ 2) (target.1 ^ 2))} (_clearing : Clearing prepared cell floor) : Rational :=
+      (max (source.time ^ 2) (target.time ^ 2))} (_clearing : Clearing prepared cell floor) : Rational :=
   floor.floor ^ (Dense.fromDense prepared.edge.realPart).coefficients.length *
     floor.floor ^ (Dense.fromDense prepared.edge.imagPart).coefficients.length
 
@@ -261,7 +261,7 @@ def Clearing.floorBound {start stop : Rational} {prepared : Turning.Prepared cur
 theorem Clearing.floorBound_positive {start stop : Rational} {prepared : Turning.Prepared curve start stop}
     {cell : Cell prepared.differential source target}
     {floor : RationalPolynomial.ReducedFloor (map cell) unitBounds
-      (max (source.1 ^ 2) (target.1 ^ 2))} (clearing : Clearing prepared cell floor) :
+      (max (source.time ^ 2) (target.time ^ 2))} (clearing : Clearing prepared cell floor) :
     0 < clearing.floorBound := by
   exact Arithmetic.mul_pos_direct
     (Arithmetic.pow_pos_direct floor.positive _)
@@ -282,7 +282,7 @@ private theorem square_power (value : Rational) : ∀ exponent : Nat, (value ^ e
 theorem Clearing.floorBound_lower {start stop : Rational} {prepared : Turning.Prepared curve start stop}
     {cell : Cell prepared.differential source target}
     {floor : RationalPolynomial.ReducedFloor (map cell) unitBounds
-      (max (source.1 ^ 2) (target.1 ^ 2))} (clearing : Clearing prepared cell floor)
+      (max (source.time ^ 2) (target.time ^ 2))} (clearing : Clearing prepared cell floor)
     (time : Rational) (inside : unitBounds.Contains time) :
     clearing.floorBound ≤ Evaluation.scalarEval time clearing.denominator ^ 2 := by
   rw [clearing.denominator_eval, Rat.Fraction.Field.mul_pow_direct, square_power, square_power]
@@ -297,7 +297,7 @@ theorem Clearing.floorBound_lower {start stop : Rational} {prepared : Turning.Pr
 theorem Clearing.realDenominator_ne {start stop : Rational} {prepared : Turning.Prepared curve start stop}
     {cell : Cell prepared.differential source target}
     {floor : RationalPolynomial.ReducedFloor (map cell) unitBounds
-      (max (source.1 ^ 2) (target.1 ^ 2))} (clearing : Clearing prepared cell floor)
+      (max (source.time ^ 2) (target.time ^ 2))} (clearing : Clearing prepared cell floor)
     (time : Rational) (inside : unitBounds.Contains time) :
     Evaluation.scalarEval time clearing.tables.1.denominator ≠ 0 := by
   rw [clearing.tables_original]
@@ -313,7 +313,7 @@ theorem Clearing.realDenominator_ne {start stop : Rational} {prepared : Turning.
 theorem Clearing.imagDenominator_ne {start stop : Rational} {prepared : Turning.Prepared curve start stop}
     {cell : Cell prepared.differential source target}
     {floor : RationalPolynomial.ReducedFloor (map cell) unitBounds
-      (max (source.1 ^ 2) (target.1 ^ 2))} (clearing : Clearing prepared cell floor)
+      (max (source.time ^ 2) (target.time ^ 2))} (clearing : Clearing prepared cell floor)
     (time : Rational) (inside : unitBounds.Contains time) :
     Evaluation.scalarEval time clearing.tables.2.denominator ≠ 0 := by
   rw [clearing.tables_original]
@@ -334,7 +334,7 @@ assert equality of scans, winding numbers or branches.
 theorem Clearing.value {start stop : Rational} {prepared : Turning.Prepared curve start stop}
     {cell : Cell prepared.differential source target}
     {floor : RationalPolynomial.ReducedFloor (map cell) unitBounds
-      (max (source.1 ^ 2) (target.1 ^ 2))} (clearing : Clearing prepared cell floor)
+      (max (source.time ^ 2) (target.time ^ 2))} (clearing : Clearing prepared cell floor)
     (parameter time : Rational) (inside : unitBounds.Contains time) :
     Turn.Path.value clearing.edge parameter time =
       Pair.scale (Evaluation.scalarEval time clearing.denominator ^ 2)
@@ -397,9 +397,9 @@ namespace Oriented
 @[expose] def SortedClearing {start stop : Rational} (prepared : Turning.Prepared curve start stop) :
     Oriented prepared.differential source target → Type
   | .inl parent => (floor : RationalPolynomial.ReducedFloor (Cell.map parent) unitBounds
-      (max (source.1 ^ 2) (target.1 ^ 2))) × Clearing prepared parent floor
+      (max (source.time ^ 2) (target.time ^ 2))) × Clearing prepared parent floor
   | .inr reversed => (floor : RationalPolynomial.ReducedFloor (Cell.map reversed.1) unitBounds
-      (max (target.1 ^ 2) (source.1 ^ 2))) × Clearing prepared reversed.1 floor
+      (max (target.time ^ 2) (source.time ^ 2))) × Clearing prepared reversed.1 floor
 
 /-- Build the sorted clearing from the retained original parent, including for a backward occurrence. -/
 def SortedClearing.prepare {start stop : Rational} (prepared : Turning.Prepared curve start stop)
@@ -755,17 +755,17 @@ identifies this unit traversal with the selected backward occurrence.
 theorem SortedClearing.backward_readings {start stop parameter : Rational}
     {prepared : Turning.Prepared curve start stop} (parent : Cell prepared.differential target source)
     (reverse : Reversal parent) (clearing : SortedClearing prepared (backward parent reverse))
-    (original : Winding.Reversal (prepared.edge.restrict source.1 target.1) parameter)
+    (original : Winding.Reversal (prepared.edge.restrict source.time target.time) parameter)
     (mapped : Turn.Path.Winding.Comparison clearing.edge parameter) :
     (Winding.Reversal.ofComparison mapped).crossings = original.crossings ∧
-      clearing.edge.reverse.doubledWinding = (prepared.edge.restrict source.1 target.1).doubledWinding ∧
+      clearing.edge.reverse.doubledWinding = (prepared.edge.restrict source.time target.time).doubledWinding ∧
       (Winding.Reversal.ofComparison mapped).turn = original.turn := by
   have readings := clearing.readings_eq original.original mapped
   refine ⟨?_, ?_, ?_⟩
   · rw [Winding.Reversal.ofComparison_crossings]
     exact congrArg Int.neg readings.1
   · have raw := readings.2.1
-    change clearing.edge.doubledWinding = (prepared.edge.restrict source.1 target.1).reverse.doubledWinding at raw
+    change clearing.edge.doubledWinding = (prepared.edge.restrict source.time target.time).reverse.doubledWinding at raw
     rw [PolynomialEdge.doubledWinding_reverse] at raw
     rw [PolynomialEdge.doubledWinding_reverse, raw, Int.neg_neg]
   · rw [Winding.Reversal.ofComparison_turn]
@@ -775,33 +775,34 @@ theorem SortedClearing.backward_readings {start stop parameter : Rational}
 theorem SortedClearing.forward_restriction_readings {start stop parameter : Rational}
     {prepared : Turning.Prepared curve start stop} (parent : Cell prepared.differential source target)
     (clearing : SortedClearing prepared (forward parent)) (whole : Turn.Path.Winding.Comparison prepared.edge parameter)
-    (strict : source.1 < target.1) (sourceInside : whole.interval.Contains source.1)
-    (targetInside : whole.interval.Contains target.1) (mapped : Turn.Path.Winding.Comparison clearing.edge parameter) :
+    (strict : source.time < target.time) (sourceInside : whole.interval.Contains source.time)
+    (targetInside : whole.interval.Contains target.time)
+    (mapped : Turn.Path.Winding.Comparison clearing.edge parameter) :
     mapped.traversal.crossings =
         (restrictionEntry prepared whole (forward parent) strict sourceInside targetInside).crossings ∧
-      clearing.edge.doubledWinding = (prepared.edge.restrict source.1 target.1).doubledWinding ∧
+      clearing.edge.doubledWinding = (prepared.edge.restrict source.time target.time).doubledWinding ∧
       mapped.traversal.turn =
         (restrictionEntry prepared whole (forward parent) strict sourceInside targetInside).turn := by
   rw [restrictionEntry_forward]
   exact clearing.readings_eq (Turn.Path.Winding.Comparison.ofClearance
-    (prepared.edge.restrict source.1 target.1) whole.traversal.positive strict
+    (prepared.edge.restrict source.time target.time) whole.traversal.positive strict
     (whole.retained_clearance.restrict ⟨sourceInside.1, targetInside.2⟩)) mapped
 
 /-- Compare a backward mapped traversal with the original whole scan's actual descending restriction entry. -/
 theorem SortedClearing.backward_restriction_readings {start stop parameter : Rational}
     {prepared : Turning.Prepared curve start stop} (parent : Cell prepared.differential target source)
     (reverse : Reversal parent) (clearing : SortedClearing prepared (backward parent reverse))
-    (whole : Turn.Path.Winding.Comparison prepared.edge parameter) (strict : target.1 < source.1)
-    (sourceInside : whole.interval.Contains source.1) (targetInside : whole.interval.Contains target.1)
+    (whole : Turn.Path.Winding.Comparison prepared.edge parameter) (strict : target.time < source.time)
+    (sourceInside : whole.interval.Contains source.time) (targetInside : whole.interval.Contains target.time)
     (mapped : Turn.Path.Winding.Comparison clearing.edge parameter) :
     (Winding.Reversal.ofComparison mapped).crossings =
         (restrictionEntry prepared whole (backward parent reverse) strict sourceInside targetInside).crossings ∧
-      clearing.edge.reverse.doubledWinding = (prepared.edge.restrict source.1 target.1).doubledWinding ∧
+      clearing.edge.reverse.doubledWinding = (prepared.edge.restrict source.time target.time).doubledWinding ∧
       (Winding.Reversal.ofComparison mapped).turn =
         (restrictionEntry prepared whole (backward parent reverse) strict sourceInside targetInside).turn := by
   rw [restrictionEntry_backward]
   exact clearing.backward_readings parent reverse (Winding.Reversal.ofClearance
-    (prepared.edge.restrict source.1 target.1) whole.traversal.positive strict
+    (prepared.edge.restrict source.time target.time) whole.traversal.positive strict
     (whole.retained_clearance.restrict ⟨targetInside.1, sourceInside.2⟩)) mapped
 
 /-- A stationary original occurrence has zero readings on its actual mapped unit scan.
@@ -812,7 +813,7 @@ mapped edge itself still has its full unit interval and its own scan.
 -/
 theorem SortedClearing.stationary_readings {start stop parameter : Rational}
     {prepared : Turning.Prepared curve start stop} {cell : Oriented prepared.differential source target}
-    (clearing : SortedClearing prepared cell) (same : source.1 = target.1)
+    (clearing : SortedClearing prepared cell) (same : source.time = target.time)
     (original : Turn.Path.Winding.Comparison (coverEdge prepared cell) parameter)
     (mapped : Turn.Path.Winding.Comparison clearing.edge parameter) :
     mapped.traversal.crossings = 0 ∧ clearing.edge.doubledWinding = 0 ∧
@@ -844,8 +845,8 @@ theorem SortedClearing.stationary_readings {start stop parameter : Rational}
     readings.2.2.trans (original.traversal.turn_of_constant constant)⟩
 
 /-- A stationary sorted occurrence reads its original common physical endpoint throughout the unit cell. -/
-theorem sortedReading_stationary (cell : Oriented differential source target) (same : source.1 = target.1)
-    (time : Rational) (inside : unitBounds.Contains time) : sortedReading cell time = source.1 := by
+theorem sortedReading_stationary (cell : Oriented differential source target) (same : source.time = target.time)
+    (time : Rational) (inside : unitBounds.Contains time) : sortedReading cell time = source.time := by
   cases cell with
   | inl parent =>
     have reading := congrArg Gaussian.Basic.re
@@ -862,10 +863,10 @@ theorem sortedReading_stationary (cell : Oriented differential source target) (s
 /-- A stationary common-cleared edge reads the original prepared edge at the common endpoint. -/
 theorem SortedClearing.stationary_value {start stop : Rational} {prepared : Turning.Prepared curve start stop}
     {cell : Oriented prepared.differential source target} (clearing : SortedClearing prepared cell)
-    (same : source.1 = target.1) (parameter time : Rational) (inside : unitBounds.Contains time) :
+    (same : source.time = target.time) (parameter time : Rational) (inside : unitBounds.Contains time) :
     Turn.Path.value clearing.edge parameter time =
       Pair.scale (Evaluation.scalarEval time clearing.denominator ^ 2)
-        (Turn.Path.value prepared.edge parameter source.1) := by
+        (Turn.Path.value prepared.edge parameter source.time) := by
   rw [← sortedReading_stationary cell same time inside]
   exact clearing.value parameter time inside
 
@@ -893,30 +894,30 @@ occurrence uses the original singleton and retains zero raw index.
 theorem SortedClearing.entry_readings {start stop parameter : Rational}
     {prepared : Turning.Prepared curve start stop} {cell : Oriented prepared.differential source target}
     (clearing : SortedClearing prepared cell) (whole : Winding.Comparison prepared.edge parameter)
-    (strict : source.1 ≠ target.1 → Strict cell)
-    (sourceInside : whole.interval.Contains source.1)
+    (strict : source.time ≠ target.time → Strict cell)
+    (sourceInside : whole.interval.Contains source.time)
     (original : Winding.Comparison (coverEdge prepared cell) parameter)
     (mapped : Winding.Comparison clearing.edge parameter)
-    (entry : Turn.Path.Branch.Mixed.Entry (prepared.edge.restrict source.1 target.1) parameter) :
+    (entry : Turn.Path.Branch.Mixed.Entry (prepared.edge.restrict source.time target.time) parameter) :
     (if cell.isBackward then (Winding.Reversal.ofComparison mapped).crossings else mapped.traversal.crossings) =
         entry.crossings ∧
       (if cell.isBackward then clearing.edge.reverse.doubledWinding else clearing.edge.doubledWinding) =
-        (prepared.edge.restrict source.1 target.1).doubledWinding ∧
+        (prepared.edge.restrict source.time target.time).doubledWinding ∧
       (if cell.isBackward then (Winding.Reversal.ofComparison mapped).turn else mapped.traversal.turn) =
         entry.turn := by
-  by_cases same : source.1 = target.1
+  by_cases same : source.time = target.time
   · have readings := clearing.stationary_readings same original mapped
-    have raw : (prepared.edge.restrict source.1 target.1).doubledWinding = 0 := by
+    have raw : (prepared.edge.restrict source.time target.time).doubledWinding = 0 := by
       rw [← same]
-      exact Winding.Stationary.raw whole.traversal.positive whole whole.retained_clearance source.1 sourceInside
+      exact Winding.Stationary.raw whole.traversal.positive whole whole.retained_clearance source.time sourceInside
     have entryCrossings : entry.crossings = 0 := by
       cases entry with
       | forward comparison =>
           have interval : comparison.interval.lower = comparison.interval.upper :=
             comparison.start_eq.trans (same.trans comparison.stop_eq.symm)
           have constant : ∀ first last, comparison.interval.Contains first → comparison.interval.Contains last →
-              Turn.Path.value (prepared.edge.restrict source.1 target.1) parameter first =
-                Turn.Path.value (prepared.edge.restrict source.1 target.1) parameter last := by
+              Turn.Path.value (prepared.edge.restrict source.time target.time) parameter first =
+                Turn.Path.value (prepared.edge.restrict source.time target.time) parameter last := by
             intro first last firstInside lastInside
             have firstEq : first = comparison.interval.lower :=
               (firstInside.2.trans_eq interval.symm).antisymm firstInside.1
@@ -929,8 +930,8 @@ theorem SortedClearing.entry_readings {start stop parameter : Rational}
             reversal.original.start_eq.trans (same.symm.trans reversal.original.stop_eq.symm)
           have constant : ∀ first last, reversal.original.interval.Contains first →
               reversal.original.interval.Contains last →
-              Turn.Path.value (prepared.edge.restrict source.1 target.1).reverse parameter first =
-                Turn.Path.value (prepared.edge.restrict source.1 target.1).reverse parameter last := by
+              Turn.Path.value (prepared.edge.restrict source.time target.time).reverse parameter first =
+                Turn.Path.value (prepared.edge.restrict source.time target.time).reverse parameter last := by
             intro first last firstInside lastInside
             have firstEq : first = reversal.original.interval.lower :=
               (firstInside.2.trans_eq interval.symm).antisymm firstInside.1
@@ -966,14 +967,14 @@ theorem SortedClearing.entry_readings {start stop parameter : Rational}
             exact ⟨readings.1.trans (original.crossings_eq comparison), readings.2.1,
               readings.2.2.trans (original.turn_eq comparison)⟩
         | descending reversal =>
-            have order : target.1 ≤ source.1 := by
+            have order : target.time ≤ source.time := by
               exact reversal.original.start_eq.symm.le.trans
                 (reversal.original.interval.valid.trans reversal.original.stop_eq.le)
             exact False.elim ((not_lt_of_ge order) (strict same))
     | inr reversed =>
         cases entry with
         | forward comparison =>
-            have order : source.1 ≤ target.1 := by
+            have order : source.time ≤ target.time := by
               exact comparison.start_eq.symm.le.trans (comparison.interval.valid.trans comparison.stop_eq.le)
             exact False.elim ((not_lt_of_ge order) (strict same))
         | descending reversal =>
@@ -996,10 +997,10 @@ variable {curve : RationalCurve} {source : BranchAt curve} {targets : List (Bran
 variable {start stop parameter : Rational} {prepared : Turning.Prepared curve start stop}
 variable {whole : Winding.Comparison prepared.edge parameter}
 variable {word : Oriented prepared.differential source targets}
-variable {strict : ∀ index, (word.sourceIndex index).1 ≠ (word.targetIndex index).1 →
+variable {strict : ∀ index, (word.sourceIndex index).time ≠ (word.targetIndex index).time →
   Cell.Oriented.Strict (word.step index)}
-variable {sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).1}
-variable {targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).1}
+variable {sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).time}
+variable {targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).time}
 
 /-- Restrict the bank's retained whole clearance to the physical interval of an original occurrence. -/
 def RestrictionBank.physicalClearance (bank : RestrictionBank prepared whole word strict sourceInside targetInside)
@@ -1029,39 +1030,39 @@ def RestrictionBank.originalComparisonWithClearance
     (physical : Clearance.Pair.Basic.Certificate prepared.edge.realPart prepared.edge.imagPart
       (Cell.Oriented.physicalInterval (word.step index))) :
     Winding.Comparison (Cell.Oriented.coverEdge prepared (word.step index)) parameter := by
-  by_cases same : (word.sourceIndex index).1 = (word.targetIndex index).1
+  by_cases same : (word.sourceIndex index).time = (word.targetIndex index).time
   · cases h : word.step index with
     | inl cell =>
         have edgeEq : Cell.Oriented.coverEdge prepared (.inl cell) =
-            prepared.edge.restrict (word.sourceIndex index).1 (word.sourceIndex index).1 := by
+            prepared.edge.restrict (word.sourceIndex index).time (word.sourceIndex index).time := by
           change prepared.edge.restrict _ _ = _
           rw [same]
         exact edgeEq.symm ▸ Winding.Stationary.comparison whole.traversal.positive whole
-          bank.clearance.val (word.sourceIndex index).1 (sourceInside index)
+          bank.clearance.val (word.sourceIndex index).time (sourceInside index)
     | inr reversed =>
         have edgeEq : Cell.Oriented.coverEdge prepared (.inr reversed) =
-            prepared.edge.restrict (word.sourceIndex index).1 (word.sourceIndex index).1 := by
+            prepared.edge.restrict (word.sourceIndex index).time (word.sourceIndex index).time := by
           change (prepared.edge.restrict _ _).reverse = _
           rw [same]
           cases prepared.edge
           rfl
         exact edgeEq.symm ▸ Winding.Stationary.comparison whole.traversal.positive whole
-          bank.clearance.val (word.sourceIndex index).1 (sourceInside index)
+          bank.clearance.val (word.sourceIndex index).time (sourceInside index)
   · have ordered := strict index same
     cases h : word.step index with
     | inl cell =>
         rw [h] at ordered
-        change (word.sourceIndex index).1 < (word.targetIndex index).1 at ordered
-        change Winding.Comparison (prepared.edge.restrict (word.sourceIndex index).1
-          (word.targetIndex index).1) parameter
+        change (word.sourceIndex index).time < (word.targetIndex index).time at ordered
+        change Winding.Comparison (prepared.edge.restrict (word.sourceIndex index).time
+          (word.targetIndex index).time) parameter
         apply Winding.Comparison.ofClearance _ whole.traversal.positive ordered
         rw [h] at physical
         exact physical
     | inr reversed =>
         rw [h] at ordered
-        change (word.targetIndex index).1 < (word.sourceIndex index).1 at ordered
-        change Winding.Comparison (prepared.edge.restrict (word.targetIndex index).1
-          (word.sourceIndex index).1) parameter
+        change (word.targetIndex index).time < (word.sourceIndex index).time at ordered
+        change Winding.Comparison (prepared.edge.restrict (word.targetIndex index).time
+          (word.sourceIndex index).time) parameter
         apply Winding.Comparison.ofClearance _ whole.traversal.positive ordered
         rw [h] at physical
         exact physical

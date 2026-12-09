@@ -4,7 +4,7 @@ import Purelib.Geometry.Rational.Box.Refinement
 public import Purelib.RootIsolation.State.WindingOne.Raw
 import Purelib.Polynomial.Dense.Gaussian.Newton.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Gaussian.Grid.Box
+import Purelib.Geometry.Rational.Box.Grid
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider
@@ -57,7 +57,7 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
 open Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider (AxisClearances)
 
-attribute [local irreducible] Newton.Search.Center.Basic.checkCenter Grid.Box.roundedCenter
+attribute [local irreducible] Newton.Search.Center.Basic.checkCenter Box.Grid.roundedCenter
   Gaussian.Basic.value Dense.Gaussian.Derivative.Evaluation.derivativeEval
   Dense.Gaussian.Newton.Basic.newtonCenter
 attribute [local irreducible] Newton.Search.Iteration.search

@@ -1,6 +1,6 @@
 module
 import Purelib.Approximation.Gaussian.Equivalence
-public import Purelib.Data.Rat.Fraction.Compatibility
+import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Approximation.Gaussian.Equivalence.Sampling
@@ -10,12 +10,12 @@ import Purelib.Approximation.Gaussian.Name.Sampling
 public import Purelib.Approximation.Gaussian.Process.Coherence.Addition
 public import Purelib.Approximation.Gaussian.Process.Coherence.Sampling
 import Purelib.Approximation.Gaussian.Process.Sampling
-public import Purelib.Approximation.Gaussian.Sampling.Dyadic
+import Purelib.Approximation.Gaussian.Sampling.Dyadic
 public import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Sum
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Approximation.Rational.Request.Common
 import Purelib.Data.Gaussian.Norm.Bounds
-public import Purelib.Data.Rat.Bounds.Fraction
+import Purelib.Data.Rat.Bounds.Fraction
 public import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field

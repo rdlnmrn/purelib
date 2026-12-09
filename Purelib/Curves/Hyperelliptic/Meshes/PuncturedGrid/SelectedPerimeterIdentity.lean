@@ -11,7 +11,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.CrossingBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Matched.FacePerimeters
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SideNeighborConsistency
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TwoSheetBilinearRequest
 import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.Riemann.Meshes.GridLiftedMesh

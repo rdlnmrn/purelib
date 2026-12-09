@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Geometry.Triangles.BoxRefinement.RecoveryBoundaryExclusion
+import Purelib.Geometry.Triangles.BoxRefinement.RecoveryBoundaryExclusion
 public import Purelib.Geometry.Triangles.BoxRefinement.RecoverySelection.Occurrence
 import Purelib.Geometry.Triangles.BoxRefinement.RecoveryIncidence.BankSeedArea
 -- Reduce the original complete decision's readiness in impossible branches.
@@ -631,8 +631,7 @@ public theorem DiagonalCrossing.SegmentPosition.collapsed_strictCrossing
         (Purelib.Geometry.Triangles.Crossing.Chain.point query) := by
     apply Point.ext <;> dsimp only [Point.Affine.affineCombination] <;> ring1
   let crossing : DiagonalCrossing first query last query :=
-    ⟨query, position.time, 1 / 2, position.lower, position.upper, by decide, by decide,
-      position.reading.symm, collapsed⟩
+    ⟨query, position, ⟨1 / 2, by decide, by decide, collapsed.symm⟩⟩
   refine ⟨crossing, positive, below, ?_, ?_⟩
   · change (0 : Rational) < 1 / 2
     decide

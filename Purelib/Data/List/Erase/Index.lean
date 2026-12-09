@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Data.List.GetD
+import Purelib.Data.List.GetD
 import Purelib.Tactic.QuotientFreeOmega
 
 /-!

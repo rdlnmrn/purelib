@@ -6,6 +6,8 @@ import Purelib.Data.Gaussian.Basic
 import Init.Prelude
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Rat.Fraction.Order.Basic
+import Purelib.Data.Rat.Fraction.Order.Field
+import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -37,6 +39,25 @@ def anchor (B : Rational.Box) :
 theorem contains_anchor (B : Rational.Box) :
   B.Contains B.anchor :=
   ⟨le_rfl, B.x_valid, le_rfl, B.y_valid⟩
+
+/-- The exact midpoint of the original box's two coordinate intervals. -/
+def center (B : Rational.Box) : Data.Gaussian.Basic.Canonical :=
+  ⟨(B.xLower + B.xUpper) / 2, (B.yLower + B.yUpper) / 2⟩
+
+/-- The coordinate midpoint belongs to the same original closed box. -/
+theorem contains_center (B : Rational.Box) : B.Contains B.center := by
+  have midpointBounds {left right : Fraction.Rational} (ordered : left ≤ right) :
+      left ≤ (left + right) / 2 ∧ (left + right) / 2 ≤ right := by
+    constructor
+    · apply (Fraction.Order.Field.le_div_iff_pos (by decide)).mpr
+      have bounded := Fraction.Order.Arithmetic.add_le_add_direct (Fraction.Order.Basic.le_refl left) ordered
+      exact (show left * 2 = left + left by ring1).trans_le bounded
+    · apply (Fraction.Order.Field.div_le_iff_pos (by decide)).mpr
+      have bounded := Fraction.Order.Arithmetic.add_le_add_right_direct ordered right
+      exact bounded.trans_eq (show right + right = right * 2 by ring1)
+  have realBounds := midpointBounds B.x_valid
+  have imaginaryBounds := midpointBounds B.y_valid
+  exact ⟨realBounds.1, realBounds.2, imaginaryBounds.1, imaginaryBounds.2⟩
 
 set_option genInjectivity false in
 /-- A displayed nonzero rational point of every proper box. The lower-left anchor is used unless it is zero, in which

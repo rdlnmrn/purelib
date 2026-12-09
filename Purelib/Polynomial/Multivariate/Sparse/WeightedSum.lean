@@ -249,8 +249,10 @@ theorem weightedSum_ofTerms [DecidableEq R] (weight : Monomial arity → R) (ter
 
 /-- Adding original sparse polynomials adds their same finite weighted readings. -/
 theorem weightedSum_add [DecidableEq R] (weight : Monomial arity → R) (left right : Sparse R arity) :
-    weightedSum weight (add left right) = weightedSum weight left + weightedSum weight right :=
-  Terms.weightedSum_accumulate weight left.terms right.terms
+    weightedSum weight (add left right) = weightedSum weight left + weightedSum weight right := by
+  change Terms.weightedSum weight (Terms.merge left.terms right.terms) = _
+  rw [Terms.merge_eq_accumulate left.canonical right.canonical]
+  exact Terms.weightedSum_accumulate weight left.terms right.terms
 
 /-- Negating the original polynomial negates its same finite weighted reading. -/
 theorem weightedSum_neg [DecidableEq R] (weight : Monomial arity → R) (polynomial : Sparse R arity) :
@@ -287,7 +289,12 @@ theorem weightedSum_constant [DecidableEq R] (weight : Monomial arity → R) (va
 theorem weightedSum_mul [DecidableEq R] (weight : Monomial arity → R) (left right : Sparse R arity) :
     weightedSum weight (mul left right) =
       left.weightedSum (fun first => right.weightedSum (fun second => weight (Monomial.add first second))) := by
-  change Terms.weightedSum weight (Terms.multiply left.terms right.terms []) = _
+  change Terms.weightedSum weight (Terms.multiplyBalanced left.terms right.terms) = _
+  rw [Terms.multiplyBalanced_hom Eq 0 (· + ·) (fun _ => rfl) Eq.symm Eq.trans
+    (fun h1 h2 => congrArg₂ (· + ·) h1 h2) add_zero add_assoc add_comm
+    (Terms.weightedSum weight) rfl (Terms.weightedSum_accumulate weight)
+    (fun t rs => t.coefficient * Terms.weightedSum (fun second => weight (Monomial.add t.monomial second)) rs)
+    (Terms.weightedSum_multiplyTerm weight) left.terms right.terms right.canonical]
   rewrite [Terms.weightedSum_multiply]
   exact add_zero _
 

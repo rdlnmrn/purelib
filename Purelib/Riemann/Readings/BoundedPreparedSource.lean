@@ -271,6 +271,29 @@ constructive_injectivity Miss
 
 open Purelib.Polynomial in
 set_option genInjectivity false in
+/-- Exact input, variation, and moving-budget identities for an inconclusive bounded preparation report. -/
+structure InconclusiveLaws {polynomial : GaussianPolynomial} {ambient : Box}
+    {start finish : Gaussian} (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish)
+    (current : Endpoint)
+    (owner : Owner (polynomial.eval (segment.pointAt current.parameter)))
+    (request : StepRequest)
+    (source : Owner (polynomial.eval (segment.pointAt current.parameter)))
+    (endpoint : Endpoint) (requested : StepRequest)
+    (variation : Coordinate) (movingBudget : Nat) : Prop where
+  /-- The retained source is exactly the original input owner. -/
+  source_eq : source = owner
+  /-- The retained endpoint is exactly the input current endpoint. -/
+  endpoint_eq : endpoint = current
+  /-- The retained request is exactly the input request. -/
+  requested_eq : requested = request
+  /-- The retained variation equals the original current-to-requested-endpoint variation bound. -/
+  variation_eq : variation = ClearSheetContinuation.variationBound segment
+    current.parameter request.endpoint.parameter
+  /-- The original procedure's moving-recenter budget is exactly two. -/
+  movingBudget_eq : movingBudget = 2
+
+open Purelib.Polynomial in
+set_option genInjectivity false in
 /-- An unresolved bounded preparation attempt tied to its original source, endpoint and request.
 
 The report retains the exact variation bound, the two-step moving budget and the branch-specific unresolved evidence. It
@@ -280,23 +303,71 @@ structure Inconclusive {polynomial : GaussianPolynomial} {ambient : Box}
     (current : Endpoint)
     (owner : Owner (polynomial.eval (segment.pointAt current.parameter)))
     (request : StepRequest) where
-  /-- The original source owner retained by the inconclusive report. -/ source : Owner (polynomial.eval (segment.pointAt
-    current.parameter))
-  /-- The retained source is exactly the original input owner. -/ source_eq : source = owner
-  /-- The original current endpoint retained by the report. -/ endpoint : Endpoint
-  /-- The retained endpoint is exactly the input current endpoint. -/ endpoint_eq : endpoint = current
-  /-- The original continuation request retained by the report. -/ requested : StepRequest
-  /-- The retained request is exactly the input request. -/ requested_eq : requested = request
-  /-- The actual segment variation tested by the procedure. -/ variation : Coordinate
-  /-- The retained variation equals the original current-to-requested-endpoint variation bound. -/ variation_eq :
-    variation = ClearSheetContinuation.variationBound segment
-    current.parameter request.endpoint.parameter
-  /-- The retained finite moving-recenter budget. -/ movingBudget : Nat
-  /-- The original procedure's moving-recenter budget is exactly two. -/ movingBudget_eq : movingBudget = 2
-  /-- The exact unresolved branch bound to the retained original source, request and variation. -/ reason : Miss segment
-    current source requested variation
+  /-- The original source owner retained by the inconclusive report. -/
+  source : Owner (polynomial.eval (segment.pointAt current.parameter))
+  /-- The original current endpoint retained by the report. -/
+  endpoint : Endpoint
+  /-- The original continuation request retained by the report. -/
+  requested : StepRequest
+  /-- The actual segment variation tested by the procedure. -/
+  variation : Coordinate
+  /-- The retained finite moving-recenter budget. -/
+  movingBudget : Nat
+  /-- The exact input, variation, and moving-budget identities for this report. -/
+  laws : InconclusiveLaws segment current owner request source endpoint requested variation movingBudget
+  /-- The exact unresolved branch bound to the retained original source, request and variation. -/
+  reason : Miss segment current source requested variation
 
 constructive_injectivity Inconclusive
+
+namespace Inconclusive
+
+open Purelib.Polynomial in
+/-- The retained source is exactly the original input owner. -/
+theorem source_eq {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
+    {segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish}
+    {current : Endpoint} {owner : Owner (polynomial.eval (segment.pointAt current.parameter))}
+    {request : StepRequest} (report : Inconclusive segment current owner request) :
+    report.source = owner :=
+  report.laws.source_eq
+
+open Purelib.Polynomial in
+/-- The retained endpoint is exactly the input current endpoint. -/
+theorem endpoint_eq {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
+    {segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish}
+    {current : Endpoint} {owner : Owner (polynomial.eval (segment.pointAt current.parameter))}
+    {request : StepRequest} (report : Inconclusive segment current owner request) :
+    report.endpoint = current :=
+  report.laws.endpoint_eq
+
+open Purelib.Polynomial in
+/-- The retained request is exactly the input request. -/
+theorem requested_eq {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
+    {segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish}
+    {current : Endpoint} {owner : Owner (polynomial.eval (segment.pointAt current.parameter))}
+    {request : StepRequest} (report : Inconclusive segment current owner request) :
+    report.requested = request :=
+  report.laws.requested_eq
+
+open Purelib.Polynomial in
+/-- The retained variation equals the original current-to-requested-endpoint variation bound. -/
+theorem variation_eq {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
+    {segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish}
+    {current : Endpoint} {owner : Owner (polynomial.eval (segment.pointAt current.parameter))}
+    {request : StepRequest} (report : Inconclusive segment current owner request) :
+    report.variation = ClearSheetContinuation.variationBound segment current.parameter request.endpoint.parameter :=
+  report.laws.variation_eq
+
+open Purelib.Polynomial in
+/-- The original procedure's moving-recenter budget is exactly two. -/
+theorem movingBudget_eq {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
+    {segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish}
+    {current : Endpoint} {owner : Owner (polynomial.eval (segment.pointAt current.parameter))}
+    {request : StepRequest} (report : Inconclusive segment current owner request) :
+    report.movingBudget = 2 :=
+  report.laws.movingBudget_eq
+
+end Inconclusive
 
 open Purelib.Polynomial in
 open Purelib.RootIsolation.SquareRoot.Clearance in
@@ -522,10 +593,12 @@ def afterLaterMiss
                     (congrArg QuadraticCoefficientClearance.strengthen moved_eq)).trans canonical.symm }
             small := accepted.carries }
     | .error failure => .error
-        { source := owner, source_eq := rfl, endpoint := current, endpoint_eq := rfl
-          requested := request, requested_eq := rfl
+        { source := owner, endpoint := current, requested := request
           variation := ClearSheetContinuation.variationBound segment current.parameter request.endpoint.parameter
-          variation_eq := rfl, movingBudget := 2, movingBudget_eq := rfl
+          movingBudget := 2
+          laws :=
+            { source_eq := rfl, endpoint_eq := rfl, requested_eq := rfl
+              variation_eq := rfl, movingBudget_eq := rfl }
           reason := .strengthened ready inheritedMiss strengthened strengthened_eq directMiss
             coefficient rfl carries moving later (moved_eq ▸ failure) }
 
@@ -631,9 +704,11 @@ every unsuccessful branch retains its actual inputs, budget and failed condition
   let inconclusive : Miss segment current owner request variation →
       Except (Inconclusive segment current owner request) (Accepted segment current owner request) :=
     fun reason => .error
-      { source := owner, source_eq := rfl, endpoint := current, endpoint_eq := rfl
-        requested := request, requested_eq := rfl, variation := variation, variation_eq := rfl
-        movingBudget := 2, movingBudget_eq := rfl
+      { source := owner, endpoint := current, requested := request, variation := variation
+        movingBudget := 2
+        laws :=
+          { source_eq := rfl, endpoint_eq := rfl, requested_eq := rfl
+            variation_eq := rfl, movingBudget_eq := rfl }
         reason := reason }
   if ready : AlreadyPrepared segment current owner request then
     if small : variation < owner.track.initial.clearance.bound then
@@ -702,8 +777,8 @@ theorem Inconclusive.check_error {polynomial : GaussianPolynomial} {ambient : Bo
     {request : StepRequest} (report : Inconclusive segment current owner request) :
     check segment current owner request = .error report := by
   cases report with
-  | mk source sourceEq endpoint endpointEq requested requestedEq variation variationEq
-      movingBudget movingBudgetEq reason =>
+  | mk source endpoint requested variation movingBudget laws reason =>
+      rcases laws with ⟨sourceEq, endpointEq, requestedEq, variationEq, movingBudgetEq⟩
       cases sourceEq
       cases endpointEq
       cases requestedEq

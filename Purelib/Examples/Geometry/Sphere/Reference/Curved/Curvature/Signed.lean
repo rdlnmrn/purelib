@@ -10,7 +10,7 @@ import Purelib.Geometry.Plane.Metric.Connection.Scaled
 import Purelib.Topology.Surface.Triangulation.Preparation
 import Purelib.RationalFunctions.Multivariate.Basic
 
-import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Boundaries
+public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Boundaries
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 import Purelib.Geometry.Plane.Point.RationalMap
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Map
@@ -24,7 +24,7 @@ import Purelib.Geometry.Plane.RationalForm.Curve
 import Purelib.Integration.Program.Gaussian.Scale
 import Purelib.Polynomial.Dense.Gaussian.Derivative
 import Purelib.RationalFunctions.Curve.Substitution
-import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Triangle.Boundary
+public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Triangle.Boundary
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Polynomial
 import Purelib.Geometry.Space.Sphere.Stereographic.Primitive.Pullback
 import Purelib.Geometry.Space.Sphere.Stereographic.Primitive.Homotopy
@@ -58,7 +58,6 @@ import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.RationalFunctions.Curve.Canonical.Line.Segment
 import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement.Source
-import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint.Observation
 import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
 import Purelib.Integration.Program.Gaussian.Rational.Affine
 import Purelib.Data.List.Flatten
@@ -67,8 +66,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Data.List.Path
 import Purelib.Approximation.Gaussian.Coherent.Additive.Multiple
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
-import Purelib.Geometry.Space.Sphere.Stereographic.Cells
-import Purelib.Geometry.Surfaces.Triangulation.Turning.Expression.Source.Path
+public import Purelib.Geometry.Space.Sphere.Stereographic.Cells
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Map.Differential
 import Purelib.Geometry.Plane.Point.Vector
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Quarter
@@ -115,7 +113,12 @@ import Purelib.Geometry.Rational.Box.Polynomial.Rational.Sewing
 import Purelib.Geometry.Space.Sphere.Stereographic.Transition
 import Purelib.RationalFunctions.Ascending.Rational.Evaluation
 
-public import Purelib.Examples.Geometry.Sphere.Reference.Seams.ReferenceFrames.Chords.CornerInputs.Readings
+public import Purelib.Examples.Geometry.Sphere.FrameSources
+public import Purelib.Examples.Geometry.Sphere.Ordinary.Balance
+public import Purelib.Examples.Geometry.Sphere.Reference
+public import Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature
+public import Purelib.Examples.Geometry.Sphere.Reference.Seams.Occurrences
+import Purelib.Examples.Geometry.Sphere.Reference.Seams.ReferenceFrames.Chords.CornerInputs.Readings
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -175,15 +178,15 @@ private def negativeProgramOutput := CoherentNamed.neg output
 
 /-- The literal programme residual keeps the original boundary and full canonical-minus-filled interior head. -/
 private def sourceResidual := Sum.sumList
-  [Links.balance.1.1, negativeProgramOutput, Balance.negativeInterior]
+  [Links.balance.folds.1, negativeProgramOutput, Balance.negativeInterior]
 
 /-- The literal residual retains the same canonical interior whole and both signed reference whole operands. -/
 private theorem sourceResidual_original : sourceResidual = Sum.sumList
-    [Links.balance.1.1, negativeProgramOutput,
+    [Links.balance.folds.1, negativeProgramOutput,
       CoherentNamed.neg (CoherentNamed.add Fold.interiorFolds.1
         (CoherentNamed.neg (CoherentNamed.add Fold.firstWhole (CoherentNamed.neg Fold.lastWhole))))] :=
   congrArg (fun correction : CoherentNamed => Sum.sumList
-    [Links.balance.1.1, negativeProgramOutput, CoherentNamed.neg correction]) Fold.correctedInterior_original
+    [Links.balance.folds.1, negativeProgramOutput, CoherentNamed.neg correction]) Fold.correctedInterior_original
 
 /-- The complete original source word has its actual literal moment-programme residual meaning.
 
@@ -2004,15 +2007,15 @@ private def native_meaning : NamedEquivalent output.name
   output_meaning.trans (coherentNeg_respects Programs.output Weights.Euler.output Programs.native_source_meaning)
 
 /-- The actual physical-area residual retains the old boundary and complete corrected interior source. -/
-@[expose] public def residual := Sum.sumList [Links.balance.1.1, output, Balance.negativeInterior]
+@[expose] public def residual := Sum.sumList [Links.balance.folds.1, output, Balance.negativeInterior]
 
 /-- The complete residual keeps every original canonical, developed and interior correction operand. -/
 private theorem residual_original : residual = Sum.sumList
-    [Links.balance.1.1, output,
+    [Links.balance.folds.1, output,
       CoherentNamed.neg (CoherentNamed.add Fold.interiorFolds.1
         (CoherentNamed.neg (CoherentNamed.add Fold.firstWhole (CoherentNamed.neg Fold.lastWhole))))] :=
   congrArg (fun correction : CoherentNamed => Sum.sumList
-    [Links.balance.1.1, output, CoherentNamed.neg correction]) Fold.correctedInterior_original
+    [Links.balance.folds.1, output, CoherentNamed.neg correction]) Fold.correctedInterior_original
 
 /-- Only the actual signed moment occurrence changes in the same fully retained source residual. -/
 private def residual_meaning : NamedEquivalent residual.name Programs.sourceResidual.name := by
@@ -2677,9 +2680,9 @@ public def arcs_pair_reading : NamedEquivalent arcsOutput.name pairedArcs.name :
       exact (coherentAdd_respects _ _ _ _ (NamedEquivalent.refl _)
         (Arithmetic.Add.coherentAdd_zero_right _)).trans
         ((frame_arc_meaning quarter).trans (Arithmetic.Add.coherentAdd_zero_right _).symm)
-    exact ⟨first, last, ⟨actual, rfl, by
+    exact ⟨first, last, actual, rfl, by
       rewrite [show frameRows.get quarter = [quarter] from vectorOfFn_apply _ _]
-      rfl⟩⟩
+      rfl⟩
 
 /-- Read the same original four saved frame-window rows without producing programmes or heads. -/
 @[expose] public def frameOutput := Sum.sumList (Windows.Observations.quarters.map Windows.Observations.outputs.get)
@@ -2697,15 +2700,15 @@ private def frame_flattened := Sum.flatMap_ofObservations arcRows frameRows side
 
 /-- The complete physical side whole retains the independently paid nonzero original frame correction. -/
 private def side_frame_meaning : NamedEquivalent sideOutput.name frameOutput.name := by
-  have actual := frame_flattened.2.2.val
-  have first : frame_flattened.1 = pairedArcs :=
+  have actual := frame_flattened.comparison
+  have first : frame_flattened.first = pairedArcs :=
     (Sum.flatMap_ofObservations_original arcRows frameRows sideHead Windows.Observations.outputs.get
       arc_frame_rows [0, 1, 2, 3] pairedArcs frameOutput rfl frameOutput_original).1
-  have last : frame_flattened.2.1 = frameOutput :=
+  have last : frame_flattened.last = frameOutput :=
     (Sum.flatMap_ofObservations_original arcRows frameRows sideHead Windows.Observations.outputs.get
       arc_frame_rows [0, 1, 2, 3] pairedArcs frameOutput rfl frameOutput_original).2
   let before := Eq.ndrec (motive := fun head : CoherentNamed =>
-    NamedEquivalent head.name frame_flattened.2.1.name) actual first
+    NamedEquivalent head.name frame_flattened.last.name) actual first
   let after := Eq.ndrec (motive := fun head : CoherentNamed =>
     NamedEquivalent pairedArcs.name head.name) before last
   exact side_sewing.trans (arcs_pair_reading.trans after)
@@ -2791,9 +2794,9 @@ public def physical_face_rows := DependentVector.ofFn fun face : Fin 8 =>
         triangleSides capSides last (triangle_row_original face) (cap_row_original face)
         (congrArg (fun entries : List ((Fin 8 × Fin 2) × Fin 4) => Sum.sumList (entries.map sideHead))
           (vectorOfFn_apply _ _))
-    exact ⟨first, last, ⟨area.trans ((coherentAdd_respects _ _ _ _
+    exact ⟨first, last, area.trans ((coherentAdd_respects _ _ _ _
       (triangle_side_meaning (Cells.quadrant face)) (cap_side_meaning (Cells.quadrant face))).trans sides.symm),
-      rfl, rfl⟩⟩
+      rfl, rfl⟩
 
 /-- Original face occurrence projection retains the exact sixteen-area traversal. -/
 public theorem physical_area_word : sideFaces.flatMap physicalAreaRows.get = word := by
@@ -2841,8 +2844,8 @@ public def physical_flattened := Sum.flatMap_ofObservations physicalAreaRows phy
     (congrArg (fun entries : List ((Fin 8 × Fin 2) × Fin 4) => Sum.sumList (entries.map sideHead))
       physical_side_word.symm)
   let before := Eq.ndrec (motive := fun head : CoherentNamed =>
-    NamedEquivalent head.name physical_flattened.2.1.name)
-    physical_flattened.2.2.val original.1
+    NamedEquivalent head.name physical_flattened.last.name)
+    physical_flattened.comparison original.1
   exact Eq.ndrec (motive := fun head : CoherentNamed => NamedEquivalent output.name head.name)
     before original.2
 
@@ -2870,9 +2873,9 @@ public def frame_window_rows := DependentVector.ofFn fun quarter : Quadrant =>
   show Sum.OutputComparison ((frameRows.get quarter).map Windows.Observations.outputs.get)
       ((Windows.Observations.rows.get quarter).map Windows.Observations.heads.get) from
     ⟨CoherentNamed.add (Windows.Observations.outputs.get quarter) (CoherentNamed.Coherence.exact 0),
-      Windows.Observations.outputs.get quarter, ⟨Arithmetic.Add.coherentAdd_zero_right _, by
+      Windows.Observations.outputs.get quarter, Arithmetic.Add.coherentAdd_zero_right _, by
         rewrite [show frameRows.get quarter = [quarter] from vectorOfFn_apply _ _]
-        rfl, frame_row_heads quarter⟩⟩
+        rfl, frame_row_heads quarter⟩
 
 /-- Original observed frame rows flatten into the unchanged old twelve-window whole correction. -/
 @[expose] public def frame_window_flattened := Sum.flatMap_ofObservations frameRows Windows.Observations.rows
@@ -2885,7 +2888,7 @@ private def side_original_frame : NamedEquivalent sideOutput.name quotientOutput
     Windows.Observations.outputs.get Windows.Observations.heads.get frame_window_rows [0, 1, 2, 3]
     frameOutput quotientOutput frameOutput_original frame_whole_heads
   let before := Eq.ndrec (motive := fun head : CoherentNamed =>
-    NamedEquivalent head.name frame_window_flattened.2.1.name) frame_window_flattened.2.2.val original.1
+    NamedEquivalent head.name frame_window_flattened.last.name) frame_window_flattened.comparison original.1
   let after := Eq.ndrec (motive := fun head : CoherentNamed =>
     NamedEquivalent frameOutput.name head.name) before original.2
   exact side_frame_meaning.trans after

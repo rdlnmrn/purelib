@@ -31,14 +31,15 @@ namespace FaceBank
 
 /-- Adopt the exact original face caches at the same original face positions under an explicit vertex relabeling. -/
 @[expose] def relabel (original : FaceBank owner inputs) (vertices : Bijection vertexCount targetVertexCount) :
-    FaceBank (owner.map vertices.forward) inputs :=
-  ofFaces (fun index => Face.reindex (owner.map vertices.forward) index vertices.forward rfl (original.get index))
+    FaceBank (owner.mapVertices vertices.forward) inputs :=
+  ofFaces (fun index =>
+    Face.reindex (owner.mapVertices vertices.forward) index vertices.forward rfl (original.get index))
 
 /-- Every target bank lookup executes the exact source face caches through their actual original-parent transport. -/
 theorem relabel_get (original : FaceBank owner inputs) (vertices : Bijection vertexCount targetVertexCount)
     (index : Fin faceCount) :
     (original.relabel vertices).get index =
-      Face.reindex (owner.map vertices.forward) index vertices.forward rfl (original.get index) :=
+      Face.reindex (owner.mapVertices vertices.forward) index vertices.forward rfl (original.get index) :=
   ofFaces_get _ index
 
 /-- Every target face retains the entire same original triangle dissection cache. -/
@@ -85,7 +86,7 @@ theorem edgeQuadrance_relabel_slot (original : FaceBank owner inputs)
 
 /-- Every actual target paired cell derives its quadrance match from that same original retained cell's match. -/
 theorem matched_relabel (original : Realization surface inputs) (vertices : Bijection vertexCount targetVertexCount)
-    (index : Fin (owner.map vertices.forward).internalEdges.length) :
+    (index : Fin (owner.mapVertices vertices.forward).internalEdges.length) :
     MatchedEdge (surface.relabel vertices) (original.bank.relabel vertices) index := by
   let sourceIndex : Fin owner.internalEdges.length := ⟨index.val, by
     have bound := index.isLt
@@ -115,7 +116,7 @@ theorem relabel_bank (original : Realization surface inputs) (vertices : Bijecti
 theorem relabel_face (original : Realization surface inputs) (vertices : Bijection vertexCount targetVertexCount)
     (index : Fin faceCount) :
     (original.relabel vertices).face index =
-      Face.reindex (owner.map vertices.forward) index vertices.forward rfl (original.face index) :=
+      Face.reindex (owner.mapVertices vertices.forward) index vertices.forward rfl (original.face index) :=
   FaceBank.relabel_get original.bank vertices index
 
 end Realization

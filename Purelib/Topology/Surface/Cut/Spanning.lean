@@ -386,6 +386,40 @@ proof transports its equality to the retained edge pairing's original word.
     exact value
   exact restore supplied (ProjectedEdgePairing.boundaryWord pairing) cachedWord.property original computed
 
+open Purelib.Topology.Surface.Cut.Spanning.CutBoundaryWord in
+/-- The same retained word identity transports closed-word span existence without transporting its supplied normal.
+
+The transported object is a proposition quantifying over cached integral,
+normal and coordinate values. Specialization keeps the actual supplied
+values and invokes the original closed-spanning construction only there.
+-/
+theorem closed_spanning_exists (polygon : SewingForest.SinglePolygon forest)
+    (unique : (Stokes.triangleEdgeOccurrences faces).Nodup)
+    (nonloop : ∀ edge ∈ Stokes.triangleEdgeOccurrences faces, edge.start ≠ edge.finish)
+    (connected : CornerWalks.VertexConnection faces)
+    (pairing : ProjectedEdgePairs.ProjectedEdgePairing polygon.patch.cut.vertexLabels polygon.patch.cut.boundary)
+    (word : BoundaryWord.CutBoundaryWord polygon.patch.cut.vertexLabels polygon.patch.cut.boundary)
+    (same : word = ProjectedEdgePairing.boundaryWord pairing)
+    (integral : IntegralPairing word) {raw : List (Handle.Basic.PivotIndices word.alphabet.count)}
+    (normal : LinearAlgebra.Alternating.NormalForm integral.paired raw)
+    {edges : List (Stokes.OrientedEdge vertexCount)} {anchor : Fin vertexCount}
+    (coordinates : BoundaryCoordinates.WordCoordinates word.alphabet edges)
+    (closed : PathBoundary.PathEndpoints OrientedEdge.start OrientedEdge.finish edges anchor anchor)
+    (supported : CutPath.Supported polygon.patch.boundary edges) :
+    Nonempty (IntegralPairing.SpanningCoordinates integral coordinates.totals) := by
+  let hasSpans := fun input : BoundaryWord.CutBoundaryWord
+      polygon.patch.cut.vertexLabels polygon.patch.cut.boundary =>
+    ∀ (cachedIntegral : IntegralPairing input) (cachedPivots : List (Handle.Basic.PivotIndices input.alphabet.count))
+      (_cachedNormal : LinearAlgebra.Alternating.NormalForm cachedIntegral.paired cachedPivots)
+      (cachedCoordinates : BoundaryCoordinates.WordCoordinates input.alphabet edges),
+        Nonempty (IntegralPairing.SpanningCoordinates cachedIntegral cachedCoordinates.totals)
+  have canonical : hasSpans (ProjectedEdgePairing.boundaryWord pairing) := by
+    intro cachedIntegral cachedPivots cachedNormal cachedCoordinates
+    exact ⟨closed_spanning polygon unique nonloop connected pairing cachedIntegral cachedNormal
+      cachedCoordinates closed supported⟩
+  have retained : hasSpans word := (congrArg hasSpans same).mpr canonical
+  exact retained integral raw normal coordinates
+
 end Purelib.Topology.Surface.Cut.Spanning.SewingForest.SinglePolygon
 
 end

@@ -37,6 +37,30 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq normSq_pos)
 open Purelib.Data.Rat
 
 set_option genInjectivity false in
+/-- Evaluation, exclusion-request and cached-stage laws for one original nonroot point separation. -/
+structure PointSeparationLaws {polynomial : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack polynomial ambient} (root : CertifiedName track) (point : Gaussian) (start : Nat)
+    (value : Gaussian) (targetSq : Coordinate) (index : Nat)
+    (current : WindingOneState polynomial ambient) : Prop where
+  /-- The cached evaluation uses the original polynomial and point. -/
+  value_eq : polynomial.eval point = value
+  /-- The supplied or checked exact value is nonzero. -/
+  nonzero : value ≠ 0
+  /-- The request uses the same cached exact evaluation. -/
+  targetSq_eq : targetSq =
+    Uniform.uniformExclusionRadius polynomial ambient (normSq value) ^ 2
+  /-- The retained original request is strictly positive. -/
+  targetSq_positive : 0 < targetSq
+  /-- The original refiner consumes the same retained request and start. -/
+  index_eq : index = root.approximation.refineIndex start targetSq targetSq_positive
+  /-- The selected stage follows the original request's starting stage. -/
+  index_ge : start ≤ index
+  /-- The retained state is the original cache read at the same selected stage. -/
+  current_eq : current = root.stateAt index
+  /-- The actual retained state meets the original squared-radius request. -/
+  diagonal_lt : current.box.diagonalSq < targetSq
+
+set_option genInjectivity false in
 /-- A computed original root stage with a positive gap from a displayed polynomial nonroot.
 
 The cached exact evaluation, positive request, selected index and actual
@@ -47,35 +71,70 @@ structure PointSeparation {polynomial : GaussianPolynomial} {ambient : Box}
     {track : WindingOneTrack polynomial ambient} (root : CertifiedName track) (point : Gaussian) (start : Nat) where
   /-- The actual exact polynomial value computed at the displayed point. -/
   value : Gaussian
-  /-- The cached evaluation uses the original polynomial and point. -/
-  value_eq : polynomial.eval point = value
-  /-- The supplied or checked exact value is nonzero. -/
-  nonzero : value ≠ 0
   /-- The coefficient-computed squared radius request. -/
   targetSq : Coordinate
-  /-- The request uses the same cached exact evaluation. -/
-  targetSq_eq : targetSq =
-    Uniform.uniformExclusionRadius polynomial ambient (normSq value) ^ 2
-  /-- The retained original request is strictly positive. -/
-  targetSq_positive : 0 < targetSq
   /-- The actual stage selected by the original approximation's refiner. -/
   index : Nat
-  /-- The original refiner consumes the same retained request and start. -/
-  index_eq : index = root.approximation.refineIndex start targetSq targetSq_positive
-  /-- The selected stage follows the original request's starting stage. -/
-  index_ge : start ≤ index
   /-- The actual state read from the original root's shared cache. -/
   current : WindingOneState polynomial ambient
-  /-- The retained state is the original cache read at the same selected stage. -/
-  current_eq : current = root.stateAt index
-  /-- The actual retained state meets the original squared-radius request. -/
-  diagonal_lt : current.box.diagonalSq < targetSq
   /-- The computed positive coordinate gap at the actual retained root state. -/
   separation : Box.SeparationCertificate current.box (Box.Point.pointBox point)
+  /-- Evaluation, exclusion-request and cached-stage laws for this separation. -/
+  laws : PointSeparationLaws root point start value targetSq index current
 
 constructive_injectivity PointSeparation
 
 namespace PointSeparation
+
+/-- The cached evaluation uses the original polynomial and point. -/
+theorem value_eq {polynomial : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack polynomial ambient} {root : CertifiedName track} {point : Gaussian} {start : Nat}
+    (certificate : PointSeparation root point start) : polynomial.eval point = certificate.value :=
+  certificate.laws.value_eq
+
+/-- The supplied or checked exact value is nonzero. -/
+theorem nonzero {polynomial : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack polynomial ambient} {root : CertifiedName track} {point : Gaussian} {start : Nat}
+    (certificate : PointSeparation root point start) : certificate.value ≠ 0 :=
+  certificate.laws.nonzero
+
+/-- The request uses the same cached exact evaluation. -/
+theorem targetSq_eq {polynomial : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack polynomial ambient} {root : CertifiedName track} {point : Gaussian} {start : Nat}
+    (certificate : PointSeparation root point start) :
+    certificate.targetSq = Uniform.uniformExclusionRadius polynomial ambient (normSq certificate.value) ^ 2 :=
+  certificate.laws.targetSq_eq
+
+/-- The retained original request is strictly positive. -/
+theorem targetSq_positive {polynomial : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack polynomial ambient} {root : CertifiedName track} {point : Gaussian} {start : Nat}
+    (certificate : PointSeparation root point start) : 0 < certificate.targetSq :=
+  certificate.laws.targetSq_positive
+
+/-- The original refiner consumes the same retained request and start. -/
+theorem index_eq {polynomial : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack polynomial ambient} {root : CertifiedName track} {point : Gaussian} {start : Nat}
+    (certificate : PointSeparation root point start) :
+    certificate.index = root.approximation.refineIndex start certificate.targetSq certificate.targetSq_positive :=
+  certificate.laws.index_eq
+
+/-- The selected stage follows the original request's starting stage. -/
+theorem index_ge {polynomial : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack polynomial ambient} {root : CertifiedName track} {point : Gaussian} {start : Nat}
+    (certificate : PointSeparation root point start) : start ≤ certificate.index :=
+  certificate.laws.index_ge
+
+/-- The retained state is the original cache read at the same selected stage. -/
+theorem current_eq {polynomial : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack polynomial ambient} {root : CertifiedName track} {point : Gaussian} {start : Nat}
+    (certificate : PointSeparation root point start) : certificate.current = root.stateAt certificate.index :=
+  certificate.laws.current_eq
+
+/-- The actual retained state meets the original squared-radius request. -/
+theorem diagonal_lt {polynomial : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack polynomial ambient} {root : CertifiedName track} {point : Gaussian} {start : Nat}
+    (certificate : PointSeparation root point start) : certificate.current.box.diagonalSq < certificate.targetSq :=
+  certificate.laws.diagonal_lt
 
 /-- Separate an original root from a nonroot using its retained exact refinement payment.
 
@@ -100,18 +159,19 @@ gap; no original state read or refinement producer is evaluated again.
   have outside := State.WindingOne.Exclusion.not_contains_of_margin root.degreePositive paid.current point margin
   exact
     { value := value
-      value_eq := valueEq
-      nonzero := nonzero
       targetSq := paid.targetSq
-      targetSq_eq := request
-      targetSq_positive := paid.positive
       index := paid.index
-      index_eq := maximum.trans paid.maxIndex_eq
-      index_ge := paid.index_ge
       current := paid.current
-      current_eq := paid.current_eq
-      diagonal_lt := paid.diagonal_lt
-      separation := Box.Point.separationCertificateOfNotContains paid.current.box point outside }
+      separation := Box.Point.separationCertificateOfNotContains paid.current.box point outside
+      laws :=
+        { value_eq := valueEq
+          nonzero := nonzero
+          targetSq_eq := request
+          targetSq_positive := paid.positive
+          index_eq := maximum.trans paid.maxIndex_eq
+          index_ge := paid.index_ge
+          current_eq := paid.current_eq
+          diagonal_lt := paid.diagonal_lt } }
 
 /-- Compute original-root point separation using an already retained exact polynomial value.
 

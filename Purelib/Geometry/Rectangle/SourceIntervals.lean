@@ -40,7 +40,6 @@ open Purelib.Riemann.Normalization.RectangularInverseModels (Geometry)
 open Purelib.Riemann.Paths.RectangularSegmentSplitting (GridCuts SegmentSplit)
 open Purelib.Riemann.Meshes.RectangularObservationMesh (ObservationMesh)
 open Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions (Interval)
-open Purelib.Data.Rat.Fraction.Compatibility
 variable {columns rows : Nat} {geometry : Geometry columns rows}
   {cuts : GridCuts geometry}
   {box : Box}

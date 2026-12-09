@@ -131,6 +131,33 @@ namespace ChartPlan
 variable {plan : ChartPlan entry charts sample}
   {depth readingIndex : Nat}
 
+open Purelib.Data.Gaussian in
+set_option genInjectivity false in
+/-- Exact readback, vanishing-total, area, period, and coordinate-return laws for a closed chart evaluation. -/
+structure EvaluationLaws (plan : ChartPlan entry charts sample) (depth readingIndex : Nat)
+    (chart : Plan.Evaluation plan.chart depth readingIndex)
+    (original : SampledEntry regular lifted sample totalTarget areaTarget minimum depth readingIndex)
+    (polygon : IncrementArea.Summary (chart.connected.paths.flatten ++ [-chart.connected.summary.total])) : Prop where
+  /-- The original sample retains exactly the supplied exterior entry. -/
+  original_entry : original.entry = entry
+  /-- The original entry sample reuses the actual chart evaluation's original result. -/
+  original_result : HEq original.result chart.original
+  /-- The complete retained replacement polygon has total zero. -/
+  total_zero : polygon.total = 0
+  /-- Closing preserves the actual connected replacement summary's area. -/
+  area_eq : polygon.area = chart.connected.summary.area
+  /-- The original source area and closed chart area satisfy the combined original area and chart allowance. -/
+  area_close : Norm.Basic.normSq (chart.original.separated.left.area - polygon.area) <
+    2 * (areaTarget + target)
+  /-- The original scheduled period sample is close to the retained closed polygon total. -/
+  period_close : Norm.Basic.normSq (original.period.sample - polygon.total) < totalTarget
+  /-- The actual reading stage pays the original component's root-return maximum. -/
+  closing_later : entry.closing.maximum ≤ readingIndex
+  /-- The original source coordinates return within the retained reciprocal collar allowance. -/
+  coordinate_closing :
+    Norm.Basic.normSq (chart.original.coordinates.first - chart.original.coordinates.last) <
+      collar.coordinateBound / 64
+
 set_option genInjectivity false in
 /-- The actual closed chart replacement of one retained exterior component.
 
@@ -138,30 +165,66 @@ It retains the original sampled period and chart evaluation, exact zero total an
 period and coordinate-return estimates. -/
 structure Evaluation (plan : ChartPlan entry charts
   sample) (depth readingIndex : Nat) where
-  /-- The actual retained chart evaluation at the supplied depth and reading stage. -/ chart : Plan.Evaluation
-    plan.chart depth readingIndex
-  /-- The sampled original exterior period component on the same retained cap sample. -/ original :
-    SampledEntry regular lifted sample totalTarget areaTarget minimum depth readingIndex
-  /-- The original sample retains exactly the supplied exterior entry. -/ original_entry : original.entry = entry
-  /-- The original entry sample reuses the actual chart evaluation's original result. -/ original_result : HEq
-    original.result chart.original
-  /-- The closed summary of the actual connected replacement paths and their final closing increment. -/ polygon :
-    IncrementArea.Summary (chart.connected.paths.flatten ++ [-chart.connected.summary.total])
-  /-- The complete retained replacement polygon has total zero. -/ total_zero : polygon.total = 0
-  /-- Closing preserves the actual connected replacement summary's area. -/ area_eq : polygon.area =
-    chart.connected.summary.area
-  /-- The original source area and closed chart area satisfy the combined original area and chart allowance. -/
-    area_close : Data.Gaussian.Norm.Basic.normSq (chart.original.separated.left.area - polygon.area) < 2 *
-    (areaTarget + target)
-  /-- The original scheduled period sample is close to the retained closed polygon total. -/ period_close :
-    Data.Gaussian.Norm.Basic.normSq (original.period.sample - polygon.total) < totalTarget
-  /-- The actual reading stage pays the original component's root-return maximum. -/ closing_later :
-    entry.closing.maximum ≤ readingIndex
-  /-- The original source coordinates return within the retained reciprocal collar allowance. -/ coordinate_closing :
-    Data.Gaussian.Norm.Basic.normSq (chart.original.coordinates.first - chart.original.coordinates.last) <
-    collar.coordinateBound / 64
+  /-- The actual retained chart evaluation at the supplied depth and reading stage. -/
+  chart : Plan.Evaluation plan.chart depth readingIndex
+  /-- The sampled original exterior period component on the same retained cap sample. -/
+  original : SampledEntry regular lifted sample totalTarget areaTarget minimum depth readingIndex
+  /-- The closed summary of the actual connected replacement paths and their final closing increment. -/
+  polygon : IncrementArea.Summary (chart.connected.paths.flatten ++ [-chart.connected.summary.total])
+  /-- Exact readback, vanishing-total, area, period, and coordinate-return laws. -/
+  laws : EvaluationLaws plan depth readingIndex chart original polygon
 
 constructive_injectivity Evaluation
+
+namespace Evaluation
+
+/-- The original sample retains exactly the supplied exterior entry. -/
+theorem original_entry (evaluated : Evaluation plan depth readingIndex) :
+    evaluated.original.entry = entry :=
+  evaluated.laws.original_entry
+
+/-- The original entry sample reuses the actual chart evaluation's original result. -/
+theorem original_result (evaluated : Evaluation plan depth readingIndex) :
+    HEq evaluated.original.result evaluated.chart.original :=
+  evaluated.laws.original_result
+
+/-- The complete retained replacement polygon has total zero. -/
+theorem total_zero (evaluated : Evaluation plan depth readingIndex) :
+    evaluated.polygon.total = 0 :=
+  evaluated.laws.total_zero
+
+/-- Closing preserves the actual connected replacement summary's area. -/
+theorem area_eq (evaluated : Evaluation plan depth readingIndex) :
+    evaluated.polygon.area = evaluated.chart.connected.summary.area :=
+  evaluated.laws.area_eq
+
+open Purelib.Data.Gaussian in
+/-- The original source area and closed chart area satisfy the combined original area and chart allowance. -/
+theorem area_close (evaluated : Evaluation plan depth readingIndex) :
+    Norm.Basic.normSq (evaluated.chart.original.separated.left.area - evaluated.polygon.area) <
+      2 * (areaTarget + target) :=
+  evaluated.laws.area_close
+
+open Purelib.Data.Gaussian in
+/-- The original scheduled period sample is close to the retained closed polygon total. -/
+theorem period_close (evaluated : Evaluation plan depth readingIndex) :
+    Norm.Basic.normSq (evaluated.original.period.sample - evaluated.polygon.total) < totalTarget :=
+  evaluated.laws.period_close
+
+/-- The actual reading stage pays the original component's root-return maximum. -/
+theorem closing_later (evaluated : Evaluation plan depth readingIndex) :
+    entry.closing.maximum ≤ readingIndex :=
+  evaluated.laws.closing_later
+
+open Purelib.Data.Gaussian in
+/-- The original source coordinates return within the retained reciprocal collar allowance. -/
+theorem coordinate_closing (evaluated : Evaluation plan depth readingIndex) :
+    Norm.Basic.normSq
+      (evaluated.chart.original.coordinates.first - evaluated.chart.original.coordinates.last) <
+        collar.coordinateBound / 64 :=
+  evaluated.laws.coordinate_closing
+
+end Evaluation
 
 /-- Evaluate the retained chart and original period at the paid stage, then close the actual connected chart path. -/
 @[expose] def evaluate (plan : ChartPlan entry charts
@@ -172,11 +235,23 @@ constructive_injectivity Evaluation
   let chart := plan.chart.evaluate depth readingIndex later fineLater ((Data.Nat.Order.le_max_left _ _).trans stages)
   let original := SampledEntry.build entry chart.original ((Data.Nat.Order.le_max_right _ _).trans stages)
   let polygon := Summary.close chart.connected.summary
-  refine ⟨chart, original, rfl, HEq.rfl, polygon, rfl, rfl, chart.area_close, ?_, (Data.Nat.Order.le_max_right _
-    _).trans stages, original.coordinate_closing⟩
-  have close := original.integral_close
-  rw [original.polygon_total] at close
-  exact close
+  refine
+    { chart := chart
+      original := original
+      polygon := polygon
+      laws := by
+        refine
+          { original_entry := rfl
+            original_result := HEq.rfl
+            total_zero := rfl
+            area_eq := rfl
+            area_close := chart.area_close
+            period_close := ?_
+            closing_later := (Data.Nat.Order.le_max_right _ _).trans stages
+            coordinate_closing := original.coordinate_closing }
+        have close := original.integral_close
+        rw [original.polygon_total] at close
+        exact close }
 
 end ChartPlan
 

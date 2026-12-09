@@ -18,8 +18,9 @@ import Purelib.Data.List.Map
 import Purelib.Data.List.Rat.Linear
 import Purelib.Geometry.Space.Tetrahedron.Fiber.Stability
 import Purelib.Geometry.Plane.Point.Determinant
-import Purelib.Topology.Polygon.Stokes.Relabeling
+import Purelib.Topology.Polygon.Stokes.EdgeReordering
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Original implicit graph curvature and exact directed polygon slope chords -/
 
@@ -41,7 +42,7 @@ open Purelib.Geometry.Plane.Point.Determinant (positionDeterminant)
 open Purelib.Geometry.Rational.Polygon.Vertical (BoundaryStep Region SourceSegment)
 open Purelib.Geometry.Space (Box)
 open Purelib.Geometry.Space.Tetrahedron (abs_sumFin_le)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod (Quadrature)
 open Purelib.Topology.Polygon
@@ -241,36 +242,29 @@ private theorem faceBoundary_eq {depth : Nat} (vertices : Vertices patch first d
   change (List.ofFn ((fun face => (face.boundary.map read).sum) ∘ mesh.faces)).sum = _
   rw [← OfFn.Basic.map_ofFn, ← fold]
   change ((Stokes.triangleEdgeOccurrences mesh.faces).map read).sum = _
-  rw [sum_permutation read mesh.incidence.permutation, Map.map_append,
+  rw [sum_permutation read mesh.incidence.toPerm, Map.map_append,
     Fold.sum_append Fraction.Field.zero_add Fraction.Field.add_assoc, paired_zero read anti]
   ring1
 
 set_option genInjectivity false in
-/-- Retain the exact projected polygon region, its actual original lifts and its signed Green reading. -/
-public structure Reading (patch : Patch equation ambient normal) (jet : PolynomialJet first)
-    (grid : Quadrature) (depth : Nat) (region : Region loops) where
+/-- Inclusion, readback and Green error laws for `Reading`. -/
+public structure ReadingLaws (patch : Patch equation ambient normal) (jet : PolynomialJet first)
+    (grid : Quadrature) (depth : Nat) (region : Region loops)
+    (vertices : Vertices patch first depth region)
+    (densities : Purelib.Data.Vector Rational region.triangles.faces.length)
+    (nominalArea boundary fee : Rational) : Prop where
   /-- Every selected original finite lift is based on its genuine chart coordinate. -/
   inside : ∀ index, patch.parameterBox.Contains (region.triangles.mesh.coordinate index)
-  /-- One shared cache of original lift/slopes for the region vertices. -/
-  vertices : Vertices patch first depth region
-  /-- The original normalized curvature read at each actual first face corner. -/
-  densities : Purelib.Data.Vector Rational region.triangles.faces.length
   /-- Each retained density uses the corresponding exact original lift. -/
   densities_eq (index : Fin region.triangles.faces.length) :
     densities index = jet.fullTurnValue normal grid
       (vertices.get (region.triangles.mesh.triangulation.faces index).first).point
-  /-- The original weighted face anchors supply the polygon area reading. -/
-  nominalArea : Rational
   /-- Each weight is the original signed projected affine triangle area. -/
   nominalArea_eq : nominalArea = sumFin (fun index =>
     let face := region.triangles.faces.get index
     coordinateTriangleArea face.first face.second face.third * densities index)
-  /-- The cached signed endpoint reading on the exact polygon exterior. -/
-  boundary : Rational
   /-- The same boundary is the split original source word on the common graph patch. -/
   boundary_eq : boundary = ((sourceEdges region).map (liftedChord patch first grid depth)).sum
-  /-- A jointly checked finite original Green fee. -/
-  fee : Rational
   /-- The fee is computed on the original shared tags of each face. -/
   fee_eq : fee = sumFin (fun index =>
     let face := region.triangles.mesh.triangulation.faces index
@@ -278,6 +272,66 @@ public structure Reading (patch : Patch equation ambient normal) (jet : Polynomi
       (vertices.get face.second).point (vertices.get face.third).point)
   /-- The original polygon area and directed chord boundary have the certified finite error. -/
   bound : Fraction.abs (nominalArea + boundary) ≤ fee
+
+set_option genInjectivity false in
+/-- Retain the exact projected polygon region, its actual original lifts and its signed Green reading. -/
+public structure Reading (patch : Patch equation ambient normal) (jet : PolynomialJet first)
+    (grid : Quadrature) (depth : Nat) (region : Region loops) where
+  /-- One shared cache of original lift/slopes for the region vertices. -/
+  vertices : Vertices patch first depth region
+  /-- The original normalized curvature read at each actual first face corner. -/
+  densities : Purelib.Data.Vector Rational region.triangles.faces.length
+  /-- The original weighted face anchors supply the polygon area reading. -/
+  nominalArea : Rational
+  /-- The cached signed endpoint reading on the exact polygon exterior. -/
+  boundary : Rational
+  /-- A jointly checked finite original Green fee. -/
+  fee : Rational
+  /-- Inclusion, readback and Green error laws for the retained caches. -/
+  laws : ReadingLaws patch jet grid depth region vertices densities nominalArea boundary fee
+
+namespace Reading
+
+variable {jet : PolynomialJet first} {grid : Quadrature} {depth : Nat}
+
+/-- Every selected original finite lift is based on its genuine chart coordinate. -/
+public theorem inside (saved : Reading patch jet grid depth region) :
+    ∀ index, patch.parameterBox.Contains (region.triangles.mesh.coordinate index) :=
+  saved.laws.inside
+
+/-- Each retained density uses the corresponding exact original lift. -/
+public theorem densities_eq (saved : Reading patch jet grid depth region)
+    (index : Fin region.triangles.faces.length) :
+    saved.densities index = jet.fullTurnValue normal grid
+      (saved.vertices.get (region.triangles.mesh.triangulation.faces index).first).point :=
+  saved.laws.densities_eq index
+
+/-- Each weight is the original signed projected affine triangle area. -/
+public theorem nominalArea_eq (saved : Reading patch jet grid depth region) :
+    saved.nominalArea = sumFin (fun index =>
+      let face := region.triangles.faces.get index
+      coordinateTriangleArea face.first face.second face.third * saved.densities index) :=
+  saved.laws.nominalArea_eq
+
+/-- The same boundary is the split original source word on the common graph patch. -/
+public theorem boundary_eq (saved : Reading patch jet grid depth region) :
+    saved.boundary = ((sourceEdges region).map (liftedChord patch first grid depth)).sum :=
+  saved.laws.boundary_eq
+
+/-- The fee is computed on the original shared tags of each face. -/
+public theorem fee_eq (saved : Reading patch jet grid depth region) :
+    saved.fee = sumFin (fun index =>
+      let face := region.triangles.mesh.triangulation.faces index
+      triangleGreenAllowance patch jet grid (saved.vertices.get face.first).point
+        (saved.vertices.get face.second).point (saved.vertices.get face.third).point) :=
+  saved.laws.fee_eq
+
+/-- The original polygon area and directed chord boundary have the certified finite error. -/
+public theorem bound (saved : Reading patch jet grid depth region) :
+    Fraction.abs (saved.nominalArea + saved.boundary) ≤ saved.fee :=
+  saved.laws.bound
+
+end Reading
 
 /-- A retained face's density uses the original finite lift of its first indexed corner. -/
 public def Reading.density {jet : PolynomialJet first} {grid : Quadrature} {depth : Nat}
@@ -369,6 +423,7 @@ public def inspect (patch : Patch equation ambient normal) (jet : PolynomialJet 
         ring1
       rw [same] at faceBound
       exact faceBound
-    exact .ready ⟨inside, vertices, densities, densityEq, area, rfl, boundary, readBoundary, fee, rfl, paid⟩
+    exact .ready ⟨vertices, densities, area, boundary, fee,
+      ⟨inside, densityEq, rfl, readBoundary, rfl, paid⟩⟩
 
 end Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Trim.PolygonGreen

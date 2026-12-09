@@ -98,8 +98,8 @@ public theorem graphCoverAttempts_patch (reading : CurvatureReading prepared dep
     let original := (reading.faces.get face).1.chart cover
     let checked := (reading.graphCoverAttempts cover parallel).atTag face row column
     let patch : Option (Σ graphBox : Box, Σ normal : Fin 3, Graph.Patch equation graphBox normal) :=
-      match checked.2.2 with
-      | .certified reference => some ⟨checked.1, checked.2.1, reference.patch⟩
+      match checked.inspection with
+      | .certified reference => some ⟨checked.graphBox, checked.normal, reference.patch⟩
       | _ => none
     patch = some ⟨original.val.box, original.val.normal, original.val.patch⟩ := by
   dsimp only

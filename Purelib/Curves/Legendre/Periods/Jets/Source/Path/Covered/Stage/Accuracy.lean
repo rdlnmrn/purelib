@@ -113,10 +113,10 @@ theorem attempt_eq : retained.attempt = fromCovered covered chain retained.selec
   retained.2.property
 
 /-- Read the actual new global Targets of this SAME old-parameter source request. -/
-@[expose] def targets := retained.attempt.1.val
+@[expose] def targets := retained.attempt.targets
 
 /-- Read the actual already materialized original preparation at every source parent occurrence. -/
-@[expose] def prepared := retained.attempt.2.1
+@[expose] def prepared := retained.attempt.prepared
 
 /-- The whole new source family retains its original prepareCovered factory on the SAME actual global Targets. -/
 theorem prepared_eq : retained.prepared = prepareCovered covered floor retained.targets :=

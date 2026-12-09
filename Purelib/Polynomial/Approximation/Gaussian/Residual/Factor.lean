@@ -108,6 +108,16 @@ def FactorResidual.ofFloor (root : Residual annihilator channel)
   exact ⟨other, product, start, floor, floorPositive, otherLower, residual, rfl, rfl⟩
 
 set_option genInjectivity false in
+/-- Direct geometric evaluations of one factor and its Bézout coefficient on the original root program. -/
+structure FactorSide (root : Residual annihilator channel) (factor bezout : CoefficientPolynomial) where
+  /-- The original Bézout coefficient evaluated on the same parameter sample program. -/
+  coefficient : {value : GeometricApproximation // value = Evaluation.evaluate bezout root.source}
+  /-- The actual direct evaluation of the original factor. -/
+  source : {value : GeometricApproximation // value = Evaluation.evaluate factor root.source}
+
+constructive_injectivity FactorSide
+
+set_option genInjectivity false in
 /-- A fixed finite factor observation on the original retained parameter samples.
 
 The same two original coefficient programs and two Bézout coefficients
@@ -116,27 +126,21 @@ determine one common observation budget before the actual sample is taken.
 structure FactorObservation (root : Residual annihilator channel)
     (factorization : ProductIdentity annihilator left right)
     (squarefree : SquarefreeCertificate annihilator) where
-  /-- The original left factor has positive degree. -/
-  leftPositive : 0 < left.natDegree
-  /-- The original right factor has positive degree. -/
-  rightPositive : 0 < right.natDegree
+  /-- Both original factors have positive degree. -/
+  degrees : 0 < left.natDegree ∧ 0 < right.natDegree
   /-- The original squarefree factorization computes one actual coefficient coprimality certificate. -/
   coprime : {certificate : CoprimeCertificate left right //
     certificate = Coprime.Factors.factorsCoprime squarefree
-      (Degree.Linear.isZero_false_of_natDegree_pos leftPositive) factorization}
-  /-- The original left Bézout coefficient uses the same parameter sample program. -/
-  leftCoefficient : {value : GeometricApproximation // value = Evaluation.evaluate coprime.val.left root.source}
-  /-- The original right Bézout coefficient uses the same parameter sample program. -/
-  rightCoefficient : {value : GeometricApproximation // value = Evaluation.evaluate coprime.val.right root.source}
-  /-- The actual direct evaluation of the original left factor. -/
-  leftSource : {value : GeometricApproximation // value = Evaluation.evaluate left root.source}
-  /-- The actual direct evaluation of the original right factor. -/
-  rightSource : {value : GeometricApproximation // value = Evaluation.evaluate right root.source}
+      (Degree.Linear.isZero_false_of_natDegree_pos degrees.left) factorization}
+  /-- Direct evaluations of the left factor and its Bézout coefficient on the original root program. -/
+  leftEval : FactorSide root left coprime.val.left
+  /-- Direct evaluations of the right factor and its Bézout coefficient on the original root program. -/
+  rightEval : FactorSide root right coprime.val.right
   /-- The common lower floor before accounting for movement from the original observed state. -/
   margin : {value : Rational // value = (1 / 4 : Rational) /
-    max (positiveCenterBound leftCoefficient.val) (positiveCenterBound rightCoefficient.val)}
+    max (positiveCenterBound leftEval.coefficient.val) (positiveCenterBound rightEval.coefficient.val)}
   /-- The common actual parameter index whose movement allowance pays a quarter of the same floor. -/
-  anchor : Search.Selection (max leftSource.val.errorScale rightSource.val.errorScale) 0 (margin.val / 4)
+  anchor : Search.Selection (max leftEval.source.val.errorScale rightEval.source.val.errorScale) 0 (margin.val / 4)
   /-- One exact original sample of the retained parameter program at the selected index. -/
   sample : {value : Canonical // value = root.source.sample anchor.stage}
   /-- The left Bézout contribution measured on the same original sample. -/
@@ -153,7 +157,7 @@ variable {factorization : ProductIdentity annihilator left right} {squarefree : 
 theorem margin_positive (observed : FactorObservation root factorization squarefree) : 0 < observed.margin.val := by
   rewrite [observed.margin.property]
   exact Field.div_pos_direct (by decide +kernel)
-    ((positiveCenterBound_positive observed.leftCoefficient.val).trans_le (Basic.le_max_left _ _))
+    ((positiveCenterBound_positive observed.leftEval.coefficient.val).trans_le (Basic.le_max_left _ _))
 
 /-- Evaluate the original finite factor pair after paying its common coefficient movement budget. -/
 def build (root : Residual annihilator channel) (factorization : ProductIdentity annihilator left right)
@@ -176,8 +180,10 @@ def build (root : Residual annihilator channel) (factorization : ProductIdentity
     (Field.div_pos_direct marginPositive (by decide +kernel))
   let sample := root.source.sample anchor.stage
   let leftNorm := normSq (coprime.left.eval sample * left.eval sample)
-  ⟨leftPositive, rightPositive, ⟨coprime, rfl⟩, ⟨leftCoefficient, rfl⟩, ⟨rightCoefficient, rfl⟩,
-    ⟨leftSource, rfl⟩, ⟨rightSource, rfl⟩, ⟨margin, rfl⟩, anchor, ⟨sample, rfl⟩, ⟨leftNorm, rfl⟩⟩
+  ⟨⟨leftPositive, rightPositive⟩, ⟨coprime, rfl⟩,
+    ⟨⟨leftCoefficient, rfl⟩, ⟨leftSource, rfl⟩⟩,
+    ⟨⟨rightCoefficient, rfl⟩, ⟨rightSource, rfl⟩⟩,
+    ⟨margin, rfl⟩, anchor, ⟨sample, rfl⟩, ⟨leftNorm, rfl⟩⟩
 
 /-- An exact original division certifies its literal divisor and retained quotient as a factor pair. -/
 theorem productOfDivision (divisor : CoefficientPolynomial)
@@ -205,9 +211,11 @@ private theorem coefficientBound (observed : FactorObservation root factorizatio
     (coefficient : CoefficientPolynomial) (actual : GeometricApproximation)
     (computed : actual = Evaluation.evaluate coefficient root.source)
     (upper : positiveCenterBound actual ≤
-      max (positiveCenterBound observed.leftCoefficient.val) (positiveCenterBound observed.rightCoefficient.val)) :
+      max (positiveCenterBound observed.leftEval.coefficient.val)
+        (positiveCenterBound observed.rightEval.coefficient.val)) :
     normSq (coefficient.eval observed.sample.val) ≤
-      max (positiveCenterBound observed.leftCoefficient.val) (positiveCenterBound observed.rightCoefficient.val) := by
+      max (positiveCenterBound observed.leftEval.coefficient.val)
+        (positiveCenterBound observed.rightEval.coefficient.val) := by
   have bound := normSq_sample_le_positiveCenterBound actual observed.anchor.stage
   have value : actual.sample observed.anchor.stage = coefficient.eval observed.sample.val := by
     rw [computed, observed.sample.property, Evaluation.evaluate_sample]
@@ -217,7 +225,8 @@ private theorem coefficientBound (observed : FactorObservation root factorizatio
 private theorem later_lower (observed : FactorObservation root factorization squarefree)
     (factor : CoefficientPolynomial) (actual : GeometricApproximation)
     (computed : actual = Evaluation.evaluate factor root.source)
-    (scaleBound : actual.errorScale ≤ max observed.leftSource.val.errorScale observed.rightSource.val.errorScale)
+    (scaleBound : actual.errorScale ≤
+      max observed.leftEval.source.val.errorScale observed.rightEval.source.val.errorScale)
     (sampleBound : observed.margin.val ≤ normSq (factor.eval observed.sample.val))
     (index : Nat) (later : observed.anchor.stage ≤ index) :
     observed.margin.val / 4 ≤ normSq (factor.eval (root.source.sample index)) := by
@@ -245,17 +254,18 @@ def leftResidual (observed : FactorObservation root factorization squarefree)
     · rewrite [← observed.coprime.val.identity observed.sample.val]
       decide +kernel
     · exact observed.leftNorm.property ▸ small
-  have coefficient := observed.coefficientBound observed.coprime.val.right observed.rightCoefficient.val
-    observed.rightCoefficient.property (Basic.le_max_right _ _)
-  have upperPositive := (positiveCenterBound_positive observed.rightCoefficient.val).trans_le (Basic.le_max_right
-    (positiveCenterBound observed.leftCoefficient.val) (positiveCenterBound observed.rightCoefficient.val))
+  have coefficient := observed.coefficientBound observed.coprime.val.right observed.rightEval.coefficient.val
+    observed.rightEval.coefficient.property (Basic.le_max_right _ _)
+  have upperPositive := (positiveCenterBound_positive observed.rightEval.coefficient.val).trans_le (Basic.le_max_right
+    (positiveCenterBound observed.leftEval.coefficient.val) (positiveCenterBound observed.rightEval.coefficient.val))
   have lower : observed.margin.val ≤ normSq (right.eval observed.sample.val) := by
     have swapped := (congrArg normSq (Purelib.Data.Gaussian.Basic.mul_comm
       (observed.coprime.val.right.eval observed.sample.val) (right.eval observed.sample.val))) ▸ productLower
     exact observed.margin.property.le.trans (factor_normSq_lower upperPositive coefficient swapped)
-  exact FactorResidual.ofFloor root left right factorization observed.leftPositive observed.anchor.stage
+  exact FactorResidual.ofFloor root left right factorization observed.degrees.left observed.anchor.stage
     (observed.margin.val / 4) (Field.div_pos_direct observed.margin_positive (by decide +kernel))
-    (observed.later_lower right observed.rightSource.val observed.rightSource.property (Basic.le_max_right _ _) lower)
+    (observed.later_lower right observed.rightEval.source.val observed.rightEval.source.property
+      (Basic.le_max_right _ _) lower)
 
 /-- A large left Bézout contribution makes the original left factor uniformly apart. -/
 def rightResidual (observed : FactorObservation root factorization squarefree)
@@ -264,16 +274,17 @@ def rightResidual (observed : FactorObservation root factorization squarefree)
       normSq (left.eval observed.sample.val * observed.coprime.val.left.eval observed.sample.val) := by
     rewrite [Purelib.Data.Gaussian.Basic.mul_comm, ← observed.leftNorm.property]
     exact large.le
-  have coefficient := observed.coefficientBound observed.coprime.val.left observed.leftCoefficient.val
-    observed.leftCoefficient.property (Basic.le_max_left _ _)
-  have upperPositive := (positiveCenterBound_positive observed.leftCoefficient.val).trans_le (Basic.le_max_left
-    (positiveCenterBound observed.leftCoefficient.val) (positiveCenterBound observed.rightCoefficient.val))
+  have coefficient := observed.coefficientBound observed.coprime.val.left observed.leftEval.coefficient.val
+    observed.leftEval.coefficient.property (Basic.le_max_left _ _)
+  have upperPositive := (positiveCenterBound_positive observed.leftEval.coefficient.val).trans_le (Basic.le_max_left
+    (positiveCenterBound observed.leftEval.coefficient.val) (positiveCenterBound observed.rightEval.coefficient.val))
   have lower : observed.margin.val ≤ normSq (left.eval observed.sample.val) := by
     exact observed.margin.property.le.trans (factor_normSq_lower upperPositive coefficient productLower)
   exact FactorResidual.ofFloor root right left (factorization_swap factorization)
-    observed.rightPositive observed.anchor.stage
+    observed.degrees.right observed.anchor.stage
     (observed.margin.val / 4) (Field.div_pos_direct observed.margin_positive (by decide +kernel))
-    (observed.later_lower left observed.leftSource.val observed.leftSource.property (Basic.le_max_left _ _) lower)
+    (observed.later_lower left observed.leftEval.source.val observed.leftEval.source.property
+      (Basic.le_max_left _ _) lower)
 
 set_option genInjectivity false in
 /-- The selected vanishing factor of the original squarefree product. -/

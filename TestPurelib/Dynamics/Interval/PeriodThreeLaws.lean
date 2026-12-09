@@ -51,7 +51,7 @@ theorem arbitrary_period_contract (input : Input) (n : Nat) (positive : 0 < n) :
       (∀ m : Nat, NamedEquivalent (iterateChannel input.polynomial m orbit.base).name orbit.base.name →
         n ∣ m) := by
   intro orbit
-  refine ⟨orbit.tableNonzero, ⟨orbit.returns⟩, fun position => ⟨orbit.coordinateReal position⟩,
+  refine ⟨orbit.equations.tableNonzero, ⟨orbit.returns⟩, fun position => ⟨orbit.coordinateReal position⟩,
     ⟨orbit.hullOrder⟩, ?_, ?_, ?_, ?_⟩
   · intro position
     let bounds := orbit.hullBounds position
@@ -101,7 +101,7 @@ example (n : Nat) (positive : 0 < n) :
       ∀ index : Nat, 1 ≤ index → (earlier : index < n) →
         ¬ Nonempty (NamedEquivalent ((quadraticOrbit n positive).orbit.read ⟨0, Nat.zero_lt_succ n⟩).name
           ((quadraticOrbit n positive).orbit.read ⟨index, Nat.lt_trans earlier (Nat.lt_succ_self n)⟩).name) :=
-  ⟨(quadraticOrbit n positive).tableNonzero, fun index pos earlier =>
+  ⟨(quadraticOrbit n positive).equations.tableNonzero, fun index pos earlier =>
     (quadraticOrbit n positive).exactPeriod index pos earlier⟩
 
 /-- Quantified contract specialized to the boundary-touching cubic for every positive `n`. -/
@@ -110,7 +110,7 @@ example (n : Nat) (positive : 0 < n) :
       ∀ index : Nat, 1 ≤ index → (earlier : index < n) →
         ¬ Nonempty (NamedEquivalent ((cubicOrbit n positive).orbit.read ⟨0, Nat.zero_lt_succ n⟩).name
           ((cubicOrbit n positive).orbit.read ⟨index, Nat.lt_trans earlier (Nat.lt_succ_self n)⟩).name) :=
-  ⟨(cubicOrbit n positive).tableNonzero, fun index pos earlier =>
+  ⟨(cubicOrbit n positive).equations.tableNonzero, fun index pos earlier =>
     (cubicOrbit n positive).exactPeriod index pos earlier⟩
 
 /-- Quantified contract specialized to the reflected cubic (reverse orientation) for every positive `n`. -/
@@ -119,7 +119,7 @@ example (n : Nat) (positive : 0 < n) :
       ∀ index : Nat, 1 ≤ index → (earlier : index < n) →
         ¬ Nonempty (NamedEquivalent ((reflectedCubicOrbit n positive).orbit.read ⟨0, Nat.zero_lt_succ n⟩).name
           ((reflectedCubicOrbit n positive).orbit.read ⟨index, Nat.lt_trans earlier (Nat.lt_succ_self n)⟩).name) :=
-  ⟨(reflectedCubicOrbit n positive).tableNonzero, fun index pos earlier =>
+  ⟨(reflectedCubicOrbit n positive).equations.tableNonzero, fun index pos earlier =>
     (reflectedCubicOrbit n positive).exactPeriod index pos earlier⟩
 
 /-- Quantified contract specialized to the nonrational logistic three-cycle for every positive `n`. -/
@@ -128,12 +128,13 @@ example (n : Nat) (positive : 0 < n) :
       ∀ index : Nat, 1 ≤ index → (earlier : index < n) →
         ¬ Nonempty (NamedEquivalent ((logisticOrbit n positive).orbit.read ⟨0, Nat.zero_lt_succ n⟩).name
           ((logisticOrbit n positive).orbit.read ⟨index, Nat.lt_trans earlier (Nat.lt_succ_self n)⟩).name) :=
-  ⟨(logisticOrbit n positive).tableNonzero, fun index pos earlier =>
+  ⟨(logisticOrbit n positive).equations.tableNonzero, fun index pos earlier =>
     (logisticOrbit n positive).exactPeriod index pos earlier⟩
 
 /-- The logistic input's starting channel is certified nonrational. -/
 example :
-    ¬ Nonempty (Purelib.Approximation.Gaussian.Provenance.Rational.Basic.RationalSidecar (logisticInput ()).first) :=
+    ¬ Nonempty (Purelib.Approximation.Gaussian.Provenance.Rational.Basic.RationalSidecar
+      (logisticInput ()).first.channel) :=
   logisticInput_first_nonrational
 
 /-- Quantified persistent CCL cursor contract for arbitrary positive period and request schedule. -/
@@ -181,7 +182,7 @@ example (input : Input) :
       (∀ index : Nat, 1 ≤ index → (earlier : index < 3) →
         ¬ Nonempty (NamedEquivalent (orbit.orbit.read ⟨0, by decide⟩).name
           (orbit.orbit.read ⟨index, Nat.lt_trans earlier (by decide)⟩).name)) :=
-  ⟨(constructPullbackWord input 1).tableNonzero,
+  ⟨(constructPullbackWord input 1).equations.tableNonzero,
     fun index pos earlier => (constructPullbackWord input 1).exactPeriod index pos earlier⟩
 
 end TestPurelib.Dynamics.Interval.PeriodThreeLaws

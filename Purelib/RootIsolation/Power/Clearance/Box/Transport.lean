@@ -20,39 +20,19 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+/-! Clearance transport on rational boxes for the power family `Z^d - w`. -/
+
+public section
+
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Polynomial.Clearance.Box.Line.Basic (HorizontalLineClearance VerticalLineClearance)
-
 open Purelib.Data
-
 open Purelib
-
 open Purelib.Data.Rat
-
 open Purelib.Geometry.Rational
-
 open Purelib.Polynomial
-
 open Purelib.RootIsolation
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
 
 namespace Purelib.RootIsolation.Power.Clearance.Box.Transport
 
@@ -62,7 +42,7 @@ open Purelib.Data.Gaussian
 
 The squared parameter displacement must be below the retained original clearance bound; the result keeps the same
 ambient box and line coordinate. -/
-def horizontalClearanceAfterMove
+@[expose] def horizontalClearanceAfterMove
     {source target : Canonical} (degree : RootDegree)
     {ambient : Box} {y : Fraction.Rational}
     (clearance : HorizontalLineClearance
@@ -73,31 +53,6 @@ def horizontalClearanceAfterMove
   Clearance.Box.Line.Path.horizontalOfPathCertificate
     (Power.Gaussian.rootPolynomial target degree) ambient y
       (Path.Transport.pathCertificateAfterMove degree clearance.toPathCertificate small)
-end Purelib.RootIsolation.Power.Clearance.Box.Transport
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Clearance.Box.Transport
-
-open Purelib.Data.Gaussian
 
 /-- Exact transported horizontal-line clearance bound. -/
 @[simp] theorem horizontalClearanceAfterMove_bound
@@ -123,37 +78,12 @@ open Purelib.Data.Gaussian
   rw [Clearance.Box.Line.Path.horizontalOfPathCertificate_bound]
   exact Path.Transport.pathCertificateAfterMove_bound (target := target) degree
     clearance.toPathCertificate small
-end Purelib.RootIsolation.Power.Clearance.Box.Transport
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Clearance.Box.Transport
-
-open Purelib.Data.Gaussian
 
 /-- Transport vertical-line clearance for `Z^d - source` to `Z^d - target`.
 
 The squared parameter displacement must be below the retained original clearance bound; the result keeps the same
 ambient box and line coordinate. -/
-def verticalClearanceAfterMove
+@[expose] def verticalClearanceAfterMove
     {source target : Canonical} (degree : RootDegree)
     {ambient : Box} {x : Fraction.Rational}
     (clearance : VerticalLineClearance
@@ -164,31 +94,6 @@ def verticalClearanceAfterMove
   Clearance.Box.Line.Path.verticalOfPathCertificate
     (Power.Gaussian.rootPolynomial target degree) ambient x
       (Path.Transport.pathCertificateAfterMove degree clearance.toPathCertificate small)
-end Purelib.RootIsolation.Power.Clearance.Box.Transport
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Clearance.Box.Transport
-
-open Purelib.Data.Gaussian
 
 /-- Exact transported vertical-line clearance bound. -/
 @[simp] theorem verticalClearanceAfterMove_bound
@@ -212,6 +117,7 @@ open Purelib.Data.Gaussian
   rw [Clearance.Box.Line.Path.verticalOfPathCertificate_bound]
   exact Path.Transport.pathCertificateAfterMove_bound (target := target) degree
     clearance.toPathCertificate small
+
 end Purelib.RootIsolation.Power.Clearance.Box.Transport
 
 end

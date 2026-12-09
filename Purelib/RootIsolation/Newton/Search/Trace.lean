@@ -3,7 +3,7 @@ module
 import Purelib.Polynomial.Dense.Gaussian.Derivative.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Newton.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Gaussian.Grid.Box
+import Purelib.Geometry.Rational.Box.Grid
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider
@@ -70,7 +70,7 @@ inductive Prefix : Nat → Nat → Gaussian.Basic.Canonical → Nat → Prop whe
     | step {remaining bits proposal inspected}
       (previous : Trace.Prefix (remaining + 1) bits proposal inspected)
       (center next : Gaussian.Basic.Canonical)
-      (rounded : center = Grid.Box.roundedCenter current.box epsilon bits proposal)
+      (rounded : center = Box.Grid.roundedCenter current.box epsilon bits proposal)
       (rejected : Center.Basic.checkCenter elimination current epsilon center clearances = none)
       (nonzero : Gaussian.Basic.value
         (Derivative.Evaluation.derivativeEval p center) ≠ 0)
@@ -84,7 +84,7 @@ inductive Execution : Nat → Option (Refinement current epsilon) → Prop where
     proposal inspected}
       (previous : Prefix elimination current epsilon clearances initialProposal (remaining + 1) bits
         proposal inspected)
-      (center : Gaussian.Basic.Canonical) (rounded : center = Grid.Box.roundedCenter current.box epsilon bits proposal)
+      (center : Gaussian.Basic.Canonical) (rounded : center = Box.Grid.roundedCenter current.box epsilon bits proposal)
       (value : Refinement current epsilon)
       (found : Center.Basic.checkCenter elimination current epsilon center clearances = some value) :
       Trace.Execution (inspected + 1) (some value)
@@ -96,7 +96,7 @@ inductive Execution : Nat → Option (Refinement current epsilon) → Prop where
     bits proposal inspected}
       (previous : Prefix elimination current epsilon clearances initialProposal (remaining + 1) bits
         proposal inspected)
-      (center : Gaussian.Basic.Canonical) (rounded : center = Grid.Box.roundedCenter current.box epsilon bits proposal)
+      (center : Gaussian.Basic.Canonical) (rounded : center = Box.Grid.roundedCenter current.box epsilon bits proposal)
       (rejected : Center.Basic.checkCenter elimination current epsilon center clearances = none)
       (zero : Gaussian.Basic.value (Derivative.Evaluation.derivativeEval p center) = 0) :
       Trace.Execution (inspected + 1) none
@@ -134,7 +134,7 @@ def RejectedAt (center : Gaussian.Basic.Canonical) (inspected : Nat) : Prop :=
   ∃ remaining bits proposal before,
     inspected = before + 1 ∧
       Prefix elimination current epsilon clearances initialProposal (remaining + 1) bits proposal before ∧
-        center = Grid.Box.roundedCenter current.box epsilon bits proposal ∧
+        center = Box.Grid.roundedCenter current.box epsilon bits proposal ∧
           Center.Basic.checkCenter elimination current epsilon center clearances = none
 
 set_option genInjectivity false in
@@ -223,7 +223,7 @@ inductive Inspection where
 
 constructive_injectivity Inspection
 
-attribute [local irreducible] Center.Basic.checkCenter Grid.Box.roundedCenter
+attribute [local irreducible] Center.Basic.checkCenter Box.Grid.roundedCenter
   Iteration.search
   Gaussian.Basic.value Derivative.Evaluation.derivativeEval
   Newton.Basic.newtonCenter
@@ -233,7 +233,7 @@ result. Candidate generation and disk restoration share this exact history
 transition; neither can bypass an earlier rejection. -/
 def inspect (pending : Pending elimination current epsilon clearances initialProposal)
     (center : Gaussian.Basic.Canonical)
-    (centerEq : center = Grid.Box.roundedCenter current.box epsilon pending.extraBits pending.proposal)
+    (centerEq : center = Box.Grid.roundedCenter current.box epsilon pending.extraBits pending.proposal)
     (candidate : { result : Option (Refinement current epsilon) //
       result = Center.Basic.checkCenter elimination current epsilon center clearances }) :
     Inspection elimination current epsilon clearances initialProposal := Id.run do

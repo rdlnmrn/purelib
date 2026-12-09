@@ -175,7 +175,7 @@ private theorem defined (bank : CalibratedBank sources native grid) (item : Angl
   let entry (component : Component region.surface.boundary.traversal) :
       (actual : WordInputs.Preparation (fun index => roots ((componentWord region.surface component).get index))
         (fun index => scans ((componentWord region.surface component).get index)) canonical period.2.val) ×
-      NamedEquivalent actual.whole.1.name
+      NamedEquivalent actual.whole.value.name
         (Additive.Multiple.intMultiple (native.componentCharge component) period.2.val.1).name := by
     let checked := WordInputs.ofClosedUnitScansEnclosed (componentWord region.surface component)
       (component_nonempty (region := region) component) roots scans bank.defined

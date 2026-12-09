@@ -20,6 +20,7 @@ open Interval (Bounds)
 open Purelib.Geometry.Plane (Point)
 open Purelib.Geometry.Space (Box)
 open Purelib.LinearAlgebra.Coordinates3 (Matrix3)
+open Purelib.LinearAlgebra.Coordinates3.Enclosure (determinant determinant_contains)
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 open Purelib.Polynomial.Multivariate (Sparse)
 open PolynomialSystem (evaluate jacobian Secants)
@@ -120,8 +121,8 @@ private def pivotMatrixColumn {original : NormalEquations equation ray}
 public def determinantSlope {original : NormalEquations equation ray}
     (secants : Secants original.rows box) (pivot : SecantRanges original.pivot box) : Rational :=
   let column := pivotMatrixColumn pivot
-  (Secants.matrixDeterminantRange (secondColumn secants.matrix column)).magnitude +
-    (Secants.matrixDeterminantRange (thirdColumn secants.matrix column)).magnitude
+  (determinant (secondColumn secants.matrix column)).magnitude +
+    (determinant (thirdColumn secants.matrix column)).magnitude
 
 /-- The retained determinant drift coefficient is nonnegative. -/
 public theorem determinantSlope_nonneg {original : NormalEquations equation ray}
@@ -143,15 +144,15 @@ public theorem abs_det_sub_le (original : NormalEquations equation ray) (target 
   let pRange := pivotMatrixColumn pivot
   let a := (secondColumn j p).determinant
   let b := (thirdColumn j p).determinant
-  let aBound := Secants.matrixDeterminantRange (secondColumn secants.matrix pRange)
-  let bBound := Secants.matrixDeterminantRange (thirdColumn secants.matrix pRange)
+  let aBound := determinant (secondColumn secants.matrix pRange)
+  let bBound := determinant (thirdColumn secants.matrix pRange)
   obtain ⟨tt, tr, ts, rt, rr, rs, st, sr, ss⟩ := secants.jacobian_contains inside
   have p0 := (pivot 0).derivative_contains inside
   have p1 := (pivot 1).derivative_contains inside
   have p2 := (pivot 2).derivative_contains inside
-  have aInside : aBound.Contains a := Secants.matrixDeterminant_mem
+  have aInside : aBound.Contains a := determinant_contains
     ⟨tt, p0, ts, rt, p1, rs, st, p2, ss⟩
-  have bInside : bBound.Contains b := Secants.matrixDeterminant_mem
+  have bInside : bBound.Contains b := determinant_contains
     ⟨tt, tr, p0, rt, rr, p1, st, sr, p2⟩
   have left : Fraction.abs ((next.x - ray.x) * a) ≤ radius * aBound.magnitude := by
     rw [abs_mul_direct]
@@ -182,11 +183,12 @@ public theorem rows_eq (first last : NormalEquations equation ray) : first.rows 
 public theorem residualWithin_of_rayChange (original : NormalEquations equation ray)
     (target : NormalEquations equation next) {point : Vector3 Rational} {budget magnitude width : Rational}
     (pivot : Fraction.abs (original.pivot.eval (spatialCoordinate point)) ≤ magnitude)
-    (nonnegative : 0 ≤ magnitude) (widthNonnegative : 0 ≤ width)
     (horizontal : Fraction.abs (next.x - ray.x) ≤ width)
     (vertical : Fraction.abs (next.y - ray.y) ≤ width)
     (residual : target.ResidualWithin point budget) :
     original.ResidualWithin point (budget + magnitude * width) := by
+  have nonnegative : 0 ≤ magnitude := (Arithmetic.abs_nonneg_direct _).trans pivot
+  have widthNonnegative : 0 ≤ width := (Arithmetic.abs_nonneg_direct _).trans horizontal
   let p := original.pivot.eval (spatialCoordinate point)
   let offset := rayOffset ray next
   have offsets (axis : Fin 3) : Fraction.abs (spatialCoordinate offset axis) ≤ width := by

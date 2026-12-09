@@ -3,8 +3,6 @@ module
 public import Purelib.Curves.Hyperelliptic.Basic
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Derivative
 public import Purelib.Polynomial.Dense.Bivariate.Derivative
-public import Purelib.Approximation.Gaussian.Name.Apart
-public import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Data.Gaussian.Field
 
@@ -19,8 +17,6 @@ public section
 
 namespace Purelib.Curves.Hyperelliptic.Differentials.OddPower.Derivative.Parameter
 
-open Purelib.Approximation.Gaussian.Name.Basic (Named)
-open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -93,31 +89,6 @@ theorem differential_section (numerator : GaussianBivariate) (pairs : Nat) (scal
   simp only [eval_sub, eval_scale, eval_mul, fibre.property,
     Specialization.eval_atInner, Specialization.eval_atOuter, Bivariate.Derivative.eval_inner,
     -eq_self, -iff_self]
-  rfl
-
-/-- The exact parameter derivative computes the sectional derivative's value on the same apart sheet.
-
-The original scalar, evaluated numerator and reciprocal exponent agree
-exactly. Both sides evaluate on the supplied sheet with its original
-apartness evidence.
--/
-theorem value_section (numerator : GaussianBivariate) (pairs : Nat) (scale point : Canonical)
-    (sheet : CoherentNamed) (apart : Named.Apart sheet.name) :
-    (differential family parameter fibre numerator pairs scale).value point sheet apart =
-      (sectionDerivative family numerator pairs scale point).differential.value parameter sheet apart := by
-  let moved := differential family parameter fibre numerator pairs scale
-  let fixed := sectionDerivative family numerator pairs scale point
-  have sameScale : moved.scale = fixed.differential.scale := by
-    rewrite [fixed.differential_eq]
-    rfl
-  have sameExponent : moved.denominatorExponent = fixed.differential.denominatorExponent := by
-    rewrite [fixed.differential_eq]
-    rfl
-  have sameNumerator : moved.numerator.eval point = fixed.differential.numerator.eval parameter :=
-    differential_section family parameter fibre numerator pairs scale point
-  change moved.value point sheet apart = fixed.differential.value parameter sheet apart
-  unfold OddPowerDifferential.value
-  rewrite [sameScale, sameNumerator, sameExponent]
   rfl
 
 end Purelib.Curves.Hyperelliptic.Differentials.OddPower.Derivative.Parameter

@@ -1,9 +1,9 @@
 module
 
 public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Comparison.Exhaustion
-public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Arc.Comparison
-public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Straight.Comparison
-public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Curvature.MaskedComparison
+import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Arc.Comparison
+import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Straight.Comparison
+import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Curvature.MaskedComparison
 -- Reflexive endpoint caps use the original collapsed smooth extensions.
 import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Comparison.Period
 import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Comparison

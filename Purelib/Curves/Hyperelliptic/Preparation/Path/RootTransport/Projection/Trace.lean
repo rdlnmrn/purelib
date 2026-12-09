@@ -29,6 +29,20 @@ variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical
 namespace RootFamilyTrace
 
 set_option genInjectivity false in
+/-- A separating projection chart together with its cell readings and pair payments on one moving step. -/
+public structure PaidProjection {budget : RootStepBudget bounds} {start middle : Rational} {count : Nat}
+    {source : budget.Family start count} {middleInside : interval.Contains middle}
+    {targetFibre : RootFibre data middle}
+    (step : RootFamilyStep budget source targetFibre middleInside)
+    (sourceFibre : RootFibre data start) where
+  /-- Separating projection chart on the source fibre. -/
+  chart : Projection.Selection (fun index : Fin count => sourceFibre.track (source.atIndex index).val)
+  /-- Exact enclosing readings of the step in `chart`. -/
+  cell : RootFamilyStep.ProjectionCell step chart
+  /-- Pairwise payment proof for every ordered pair of distinct roots. -/
+  payment : ∀ pair, cell.PairPaid pair
+
+set_option genInjectivity false in
 /-- A paid separating chart for each exact moving step of an original root trace.
 
 Each constructor retains the chart, exact enclosing readings, and all
@@ -56,8 +70,7 @@ public inductive Projected (budget : RootStepBudget bounds) (count : Nat) :
       {step : RootFamilyStep budget source targetFibre middleInside}
       {rest : RootFamilyTrace budget count tail step.target}
       (sourceFibre : RootFibre data start)
-      (chart : Projection.Selection (fun index : Fin count => sourceFibre.track (source.atIndex index).val))
-      (cell : RootFamilyStep.ProjectionCell step chart) (payment : ∀ pair, cell.PairPaid pair)
+      (projection : PaidProjection step sourceFibre)
       (remaining : Projected budget count rest targetFibre) :
       Projected budget count (RootFamilyTrace.cons (startInside := startInside) (paid := paid) step rest) sourceFibre
 
@@ -77,7 +90,7 @@ public def project (baseline : RootStepBudget bounds) (count : Nat)
   | .nil _ => .nil sourceFibre
   | .cons (fibre := targetFibre) step rest =>
     let prepared := step.prepareProjection baseline sourceFibre geometry
-    .cons sourceFibre prepared.1 prepared.2.val prepared.2.property
+    .cons sourceFibre ⟨prepared.1, prepared.2.val, prepared.2.property⟩
       (project baseline count rest targetFibre (step.targetProjectionBounds baseline))
 
 end RootFamilyTrace

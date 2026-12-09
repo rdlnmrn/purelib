@@ -11,8 +11,8 @@ public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decision
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Basic
 
 import Purelib.Data.Bool.Decide
-public import Purelib.Data.List.Map
-public import Purelib.Data.List.Fold
+import Purelib.Data.List.Map
+import Purelib.Data.List.Fold
 import Mathlib.Data.Nat.Basic
 import Mathlib.Order.Basic
 import Purelib.Data.Gaussian.Basic

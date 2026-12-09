@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Winding.Rays
 public import Purelib.Geometry.Triangles.Containment.Ray
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Inverse
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Inverse
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Edge.Tangent
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field

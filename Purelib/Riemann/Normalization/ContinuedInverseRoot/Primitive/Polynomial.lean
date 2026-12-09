@@ -120,69 +120,73 @@ theorem atStage_succ {pairs : Fin 3} {numerator : Coefficients}
       (Data.Rat.Fraction.Order.Field.div_pos_direct
         (quarterRadius_pos (by decide +kernel) _) (by decide +kernel)) := packaged_atStage_succ request stage
 
+set_option genInjectivity false in
+/-- Factory equalities for the cached inverse, powers, primitive and pullback of `PolynomialModel`. -/
+structure PolynomialModelLaws
+    (request : UniformRequest bounds 0 (differential.numerator.scale differential.scale) floor (allowance / 4))
+    (coordinate : Spatial.Coordinate start finish) (positive : 0 < allowance)
+    (inverse : Model curve.polynomial patch.base.box)
+    (powers : OddPowers inverse.value)
+    (primitive : PrimitiveModel patch request.selection.stage (differential.numerator.scale differential.scale))
+    (pullback : Spatial.Pullback coordinate primitive.coefficient allowance) : Prop where
+  /-- The retained inverse polynomial is the original selected neighborhood refinement. -/
+  inverse_eq : inverse = patch.base.refine request.selection.stage
+  /-- The retained power cache is the original whole factory on the same inverse table. -/
+  powers_eq : powers = OddPowers.build inverse.value
+  /-- The retained primitive factory consumes the original cached inverse without repeating its refinement. -/
+  primitive_eq : primitive = PrimitiveModel.ofModel patch request.selection.stage
+    (differential.numerator.scale differential.scale) inverse (congrArg (fun model => model.value) inverse_eq)
+  /-- The complete retained pullback is the original factory on the same coordinate and coefficient cache. -/
+  pullback_eq : pullback = Spatial.Pullback.build coordinate primitive.coefficient allowance positive.le
+
+set_option genInjectivity false in
 /-- The original inverse, shared powers, primitive and pullback caches at one paid ordinary request.
 
 The actual numerator is retained in the full spatial polynomial. Every
 complete cache has its original factory equation, and no child constant
 model or changed source coefficient process is substituted.
 -/
-@[expose] def PolynomialModel
+structure PolynomialModel
     (request : UniformRequest bounds 0 (differential.numerator.scale differential.scale) floor (allowance / 4))
-    (coordinate : Spatial.Coordinate start finish) (positive : 0 < allowance) : Type _ :=
-  (inverse : { value : Model curve.polynomial patch.base.box //
-    value = patch.base.refine request.selection.stage }) ×
-  (_powers : { value : OddPowers inverse.val.value // value = OddPowers.build inverse.val.value }) ×
-  (primitive : { value : PrimitiveModel patch request.selection.stage
-    (differential.numerator.scale differential.scale) //
-    value = PrimitiveModel.ofModel patch request.selection.stage
-      (differential.numerator.scale differential.scale) inverse.val
-      (congrArg (fun model => model.value) inverse.property) }) ×
-  { pulled : Spatial.Pullback coordinate primitive.val.coefficient allowance //
-    pulled = Spatial.Pullback.build coordinate primitive.val.coefficient allowance positive.le }
+    (coordinate : Spatial.Coordinate start finish) (positive : 0 < allowance) : Type _ where
+  /-- The selected original inverse polynomial from the retained cache. -/
+  inverse : Model curve.polynomial patch.base.box
+  /-- The original cached powers of that same inverse polynomial. -/
+  powers : OddPowers inverse.value
+  /-- The complete numerator primitive at the actual retained request stage. -/
+  primitive : PrimitiveModel patch request.selection.stage (differential.numerator.scale differential.scale)
+  /-- The original spatial pullback consuming that retained primitive's coefficient table. -/
+  pullback : Spatial.Pullback coordinate primitive.coefficient allowance
+  /-- The factory equalities identifying all four retained caches. -/
+  laws : PolynomialModelLaws (differential := differential) request coordinate positive
+    inverse powers primitive pullback
 
 namespace PolynomialModel
 
 variable {request : UniformRequest bounds 0 (differential.numerator.scale differential.scale) floor (allowance / 4)}
     {coordinate : Spatial.Coordinate start finish} {positive : 0 < allowance}
 
-/-- Read the same selected original inverse polynomial from the retained cache. -/
-@[expose] def inverse (retained : PolynomialModel (differential := differential) request coordinate positive) :
-    Model curve.polynomial patch.base.box :=
-  retained.1.val
-
-/-- Read the original cached powers of that same inverse polynomial. -/
-@[expose] def powers (retained : PolynomialModel (differential := differential) request coordinate positive) :
-    OddPowers retained.inverse.value :=
-  retained.2.1.val
-
-/-- Read the complete numerator primitive at the actual retained request stage. -/
-@[expose] def primitive (retained : PolynomialModel (differential := differential) request coordinate positive) :
-    PrimitiveModel patch request.selection.stage (differential.numerator.scale differential.scale) :=
-  retained.2.2.1.val
-
-/-- Read the original spatial pullback consuming that retained primitive's coefficient table. -/
-@[expose] def pullback (retained : PolynomialModel (differential := differential) request coordinate positive) :
-    Spatial.Pullback coordinate retained.primitive.coefficient allowance := retained.2.2.2.val
-
 /-- The retained inverse polynomial is the original selected neighborhood refinement. -/
 theorem inverse_eq (retained : PolynomialModel (differential := differential) request coordinate positive) :
-    retained.inverse = patch.base.refine request.selection.stage := retained.1.property
+    retained.inverse = patch.base.refine request.selection.stage :=
+  retained.laws.inverse_eq
 
 /-- The retained power cache is the original whole factory on the same inverse table. -/
 theorem powers_eq (retained : PolynomialModel (differential := differential) request coordinate positive) :
-    retained.powers = OddPowers.build retained.inverse.value := retained.2.1.property
+    retained.powers = OddPowers.build retained.inverse.value :=
+  retained.laws.powers_eq
 
 /-- The retained primitive factory consumes the original cached inverse without repeating its refinement. -/
 theorem primitive_eq (retained : PolynomialModel (differential := differential) request coordinate positive) :
     retained.primitive = PrimitiveModel.ofModel patch request.selection.stage
       (differential.numerator.scale differential.scale) retained.inverse
-        (congrArg (fun model => model.value) retained.inverse_eq) :=
-  retained.2.2.1.property
+      (congrArg (fun model => model.value) retained.inverse_eq) :=
+  retained.laws.primitive_eq
 
 /-- The complete retained pullback is the original factory on the same coordinate and coefficient cache. -/
 theorem pullback_eq (retained : PolynomialModel (differential := differential) request coordinate positive) :
     retained.pullback = Spatial.Pullback.build coordinate retained.primitive.coefficient allowance positive.le :=
-  retained.2.2.2.property
+  retained.laws.pullback_eq
 
 /-- Build one polynomial cell after the original numerator-wide request has selected its actual model stage.
 
@@ -199,7 +203,7 @@ def build
   let primitive := PrimitiveModel.ofModel patch request.selection.stage
     (differential.numerator.scale differential.scale) inverse rfl
   let pulled := Spatial.Pullback.build coordinate primitive.coefficient allowance positive.le
-  ⟨⟨inverse, rfl⟩, ⟨powers, rfl⟩, ⟨primitive, rfl⟩, ⟨pulled, rfl⟩⟩
+  ⟨inverse, powers, primitive, pulled, ⟨rfl, rfl, rfl, rfl⟩⟩
 
 /-- The whole polynomial model preserves the original four factory values and their execution order. -/
 private theorem packaged_build_factory
@@ -211,7 +215,7 @@ private theorem packaged_build_factory
   let primitive := PrimitiveModel.ofModel patch request.selection.stage
     (differential.numerator.scale differential.scale) inverse rfl
   let pulled := Spatial.Pullback.build coordinate primitive.coefficient allowance positive.le
-  ⟨⟨inverse, rfl⟩, ⟨powers, rfl⟩, ⟨primitive, rfl⟩, ⟨pulled, rfl⟩⟩ := by rfl
+  ⟨inverse, powers, primitive, pulled, ⟨rfl, rfl, rfl, rfl⟩⟩ := by rfl
 
 /-- The whole polynomial model preserves the original four factory values and their execution order. -/
 theorem build_factory
@@ -223,7 +227,7 @@ theorem build_factory
   let primitive := PrimitiveModel.ofModel patch request.selection.stage
     (differential.numerator.scale differential.scale) inverse rfl
   let pulled := Spatial.Pullback.build coordinate primitive.coefficient allowance positive.le
-  ⟨⟨inverse, rfl⟩, ⟨powers, rfl⟩, ⟨primitive, rfl⟩, ⟨pulled, rfl⟩⟩ :=
+  ⟨inverse, powers, primitive, pulled, ⟨rfl, rfl, rfl, rfl⟩⟩ :=
   packaged_build_factory request coordinate positive
 
 /-- The actual retained integration sample is the exact primitive increment between the original ordered endpoints. -/
@@ -270,8 +274,9 @@ def observe {liftedStart liftedFinish : LiftedPoint 2}
   let value := retainPrimitiveValue reading 0 (differential.numerator.scale differential.scale)
     original retained.primitive.coefficient compiled ⟨factor, rfl⟩
   exact Jets.UniformObservation.ofContinuedPrimitive curve differential 0 ordinary lifted retained.pullback input
-    sample inside request retained.inverse_eq precision root reading rfl original value (Nat.le_refl _)
-    (Data.Rat.Fraction.Order.Basic.le_refl _)
+    sample inside request
+    ⟨retained.inverse, retained.inverse_eq, retained.powers, ceiling, precision, root, reading, rfl, original, value⟩
+    (Nat.le_refl _) (Data.Rat.Fraction.Order.Basic.le_refl _)
 
 /-- The observation retains the supplied Point's original generator after its actual new requested refinement. -/
 private theorem packaged_observe_root_name {liftedStart liftedFinish : LiftedPoint 2}

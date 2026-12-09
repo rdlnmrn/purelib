@@ -2,7 +2,7 @@ module
 
 public import Purelib.Polynomial.Multivariate.PowerReduction
 public import Purelib.Polynomial.Multivariate.Gaussian.Normalization
-public import Purelib.Approximation.Gaussian.Provenance.Power.Reduction
+import Purelib.Approximation.Gaussian.Provenance.Power.Reduction
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence

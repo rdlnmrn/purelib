@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Transfer.RadialOverlayLiftAreaAlignmentBank
-public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Transfer.RadialOverlayLiftAreaAlignmentCoverage
+import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Transfer.RadialOverlayLiftAreaAlignmentCoverage
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Fin
 import Purelib.Data.List.OfFn.Basic

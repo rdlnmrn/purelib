@@ -21,12 +21,17 @@
 (def require! validation/require!)
 
 (defn- canonical [value]
-  (walk/postwalk
-    (fn [entry]
-      (if (map? entry)
-        (into (sorted-map) (map (fn [[k v]] [(if (keyword? k) (name k) k) v])) entry)
-        entry))
-    value))
+  (cond
+    (map? value)
+    (let [m (reduce-kv (fn [acc k v]
+                         (assoc acc (if (keyword? k) (name k) k) (canonical v)))
+                       (sorted-map)
+                       value)]
+      m)
+    (vector? value) (mapv canonical value)
+    (set? value) (into #{} (map canonical) value)
+    (sequential? value) (mapv canonical value)
+    :else value))
 
 (defn- hex [digest] (.formatHex (HexFormat/of) (.digest ^MessageDigest digest)))
 
@@ -34,20 +39,27 @@
   (file/sha256-text (json/generate-string (canonical value))))
 
 (defn write-receipt!
-  "Publish one complete receipt after flushing its bytes and checking the retained inputs."
-  ([file data] (write-receipt! file data (constantly nil)))
-  ([file data validate!]
+  "Publish one complete receipt after flushing its bytes and checking the retained inputs.
+  Returns the SHA-256 digest of `data`."
+  ([file data] (write-receipt! file data (constantly nil) true))
+  ([file data validate!] (write-receipt! file data validate! true))
+  ([file data validate! sync?]
    (require! (not (fs/directory? file)) (str "receipt path names a directory: " file))
-   (fs/create-dirs (fs/parent file))
-   (let [temporary (fs/create-temp-file {:dir (fs/parent file) :prefix "proof-check-"})]
-     (try
-       (with-open [out (FileOutputStream. (fs/file temporary))]
-         (.write out (.getBytes (str (json/generate-string {:data data :sha256 (digest data)}) "\n")
-                               StandardCharsets/UTF_8))
-         (.force (.getChannel out) true))
-       (validate!)
-       (fs/move temporary file {:replace-existing true :atomic-move true})
-       (finally (fs/delete-if-exists temporary))))))
+   (let [parent (fs/parent file)]
+     (when-not (fs/directory? parent)
+       (fs/create-dirs parent))
+     (let [sha (digest data)
+           temporary (fs/create-temp-file {:dir parent :prefix "proof-check-"})]
+       (try
+         (with-open [out (FileOutputStream. (fs/file temporary))]
+           (.write out (.getBytes (str (json/generate-string {:data data :sha256 sha}) "\n")
+                                  StandardCharsets/UTF_8))
+           (when sync?
+             (.force (.getChannel out) true)))
+         (validate!)
+         (fs/move temporary file {:replace-existing true :atomic-move true})
+         sha
+         (finally (fs/delete-if-exists temporary)))))))
 
 (defn read-receipt [file]
   (try

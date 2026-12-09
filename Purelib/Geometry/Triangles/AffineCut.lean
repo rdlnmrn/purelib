@@ -6,7 +6,7 @@ public import Purelib.Geometry.Rational.Affine
 public import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Geometry.Plane.Point.Affine
 import Purelib.Geometry.Rational.Box.Segment
-public import Purelib.Integration.Energy.AffineTriangle
+public import Purelib.Geometry.Triangles.SignedArea
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
@@ -35,7 +35,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Geometry.Rational
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open Purelib.Topology.Surface.Cut.Patch (CutPatch)
@@ -432,6 +432,27 @@ theorem childFactory_third (triangle : CoordinateTriangle) (firstCut lastCut : C
     (childFactory triangle firstCut lastCut).2.2 = ⟨firstCut, triangle.third, lastCut⟩ := (rfl)
 
 set_option genInjectivity false in
+/-- The specification equalities retained by a `CrossingCache`. -/
+structure CrossingCacheLaws (first last : Canonical) (triangle : CoordinateTriangle)
+    (apex : Apex first last triangle) (original : CoordinateTriangle) (fractions : Rational × Rational)
+    (points : Canonical × Canonical) (children : CoordinateTriangle × CoordinateTriangle × CoordinateTriangle)
+    (patch : CutPatch TriangleCut.faces [0, 1, 2] TriangleCut.boundary) : Prop where
+  /-- The retained original triangle is its exact cyclic occurrence. -/
+  original_eq : original = rotate triangle apex.1
+  /-- Both retained fractions are their actual original rational division factories. -/
+  fractions_eq : fractions =
+    (fraction (reading apex.2.val first last original.first) (reading apex.2.val first last original.second),
+      fraction (reading apex.2.val first last original.first) (reading apex.2.val first last original.third))
+  /-- Both retained points are their exact original affine factories at the SAME cached fractions. -/
+  points_eq : points =
+    (Affine.line original.first (original.second - original.first) fractions.1,
+      Affine.line original.first (original.third - original.first) fractions.2)
+  /-- The retained child product is its exact original ordered factory on those SAME cached points. -/
+  children_eq : children = childFactory original points.1 points.2
+  /-- The whole retained patch is the original two-seam constructor. -/
+  patch_eq : patch = TriangleCut.build
+
+set_option genInjectivity false in
 /-- Retain both original fraction computations, both actual affine points, and the complete sewn patch.
 
 The three children remain distinct occurrences. If a fraction is one, its
@@ -442,28 +463,16 @@ structure CrossingCache (first last : Canonical) (triangle : CoordinateTriangle)
     (apex : Apex first last triangle) where
   /-- The whole retained cyclic copy of the original triangle. -/
   original : CoordinateTriangle
-  /-- The retained original triangle is its exact cyclic occurrence. -/
-  original_eq : original = rotate triangle apex.1
   /-- Both actual once-computed rational cut fractions. -/
   fractions : Rational × Rational
-  /-- Both retained fractions are their actual original rational division factories. -/
-  fractions_eq : fractions =
-    (fraction (reading apex.2.val first last original.first) (reading apex.2.val first last original.second),
-      fraction (reading apex.2.val first last original.first) (reading apex.2.val first last original.third))
   /-- Both actual once-computed affine intersection points. -/
   points : Canonical × Canonical
-  /-- Both retained points are their exact original affine factories at the SAME cached fractions. -/
-  points_eq : points =
-    (Affine.line original.first (original.second - original.first) fractions.1,
-      Affine.line original.first (original.third - original.first) fractions.2)
   /-- The complete ordered child-triangle product. -/
   children : CoordinateTriangle × CoordinateTriangle × CoordinateTriangle
-  /-- The retained child product is its exact original ordered factory on those SAME cached points. -/
-  children_eq : children = childFactory original points.1 points.2
   /-- The actual original sewn cut patch with its complete refined source bank. -/
   patch : CutPatch TriangleCut.faces [0, 1, 2] TriangleCut.boundary
-  /-- The whole retained patch is the original two-seam constructor. -/
-  patch_eq : patch = TriangleCut.build
+  /-- The retained specification equalities for the crossing cache. -/
+  laws : CrossingCacheLaws first last triangle apex original fractions points children patch
 
 /-- Compute each actual cut fraction and point once, then retain the original sewn patch once. -/
 @[expose] def acquireCrossing (first last : Canonical) (triangle : CoordinateTriangle)
@@ -478,11 +487,43 @@ structure CrossingCache (first last : Canonical) (triangle : CoordinateTriangle)
       Affine.line original.first (original.third - original.first) fractions.2)
   let children := childFactory original points.1 points.2
   let patch := TriangleCut.build
-  ⟨original, rfl, fractions, rfl, points, rfl, children, rfl, patch, rfl⟩
+  ⟨original, fractions, points, children, patch, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
 
 namespace CrossingCache
 
 variable {first last : Canonical} {triangle : CoordinateTriangle} {apex : Apex first last triangle}
+
+/-- The retained original triangle is its exact cyclic occurrence. -/
+theorem original_eq (cached : CrossingCache first last triangle apex) :
+    cached.original = rotate triangle apex.1 :=
+  cached.laws.original_eq
+
+/-- Both retained fractions are their actual original rational division factories. -/
+theorem fractions_eq (cached : CrossingCache first last triangle apex) :
+    cached.fractions =
+      (fraction (reading apex.2.val first last cached.original.first)
+          (reading apex.2.val first last cached.original.second),
+        fraction (reading apex.2.val first last cached.original.first)
+          (reading apex.2.val first last cached.original.third)) :=
+  cached.laws.fractions_eq
+
+/-- Both retained points are their exact original affine factories at the SAME cached fractions. -/
+theorem points_eq (cached : CrossingCache first last triangle apex) :
+    cached.points =
+      (Affine.line cached.original.first (cached.original.second - cached.original.first) cached.fractions.1,
+        Affine.line cached.original.first (cached.original.third - cached.original.first) cached.fractions.2) :=
+  cached.laws.points_eq
+
+/-- The retained child product is its exact original ordered factory on those SAME cached points. -/
+theorem children_eq (cached : CrossingCache first last triangle apex) :
+    cached.children = childFactory cached.original cached.points.1 cached.points.2 :=
+  cached.laws.children_eq
+
+/-- The whole retained patch is the original two-seam constructor. -/
+theorem patch_eq (cached : CrossingCache first last triangle apex) :
+    cached.patch = TriangleCut.build :=
+  cached.laws.patch_eq
+
 variable (cached : CrossingCache first last triangle apex)
 
 /-- The whole original cyclic occurrence has exactly the old triangle's oriented area. -/

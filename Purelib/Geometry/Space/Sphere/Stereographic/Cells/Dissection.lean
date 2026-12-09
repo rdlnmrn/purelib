@@ -3,7 +3,7 @@ module
 public import Purelib.Geometry.Surfaces.Atlas.Coverage
 
 public import Purelib.Geometry.Space.Sphere.Stereographic.Cells
-public import Purelib.Geometry.Space.Sphere.Stereographic.Curvature
+import Purelib.Geometry.Space.Sphere.Stereographic.Curvature
 public import Purelib.Geometry.Plane.Metric.Curvature.Values
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Boundaries.Preparation
 public import Purelib.Geometry.Rational.Plane.Turn.Lifted.Sum

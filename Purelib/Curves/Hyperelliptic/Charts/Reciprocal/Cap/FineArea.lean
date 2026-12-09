@@ -49,7 +49,6 @@ import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Tactic.Ring
@@ -225,63 +224,212 @@ theorem children_nonempty (_request : AreaRequest base totalTarget
   exact (Nat.ne_of_gt (Nat.pow_pos (by decide : 0 < 2))).elim length.symm
 
 set_option genInjectivity false in
+/-- Cached chart samples, endpoints, rows, vertices and path summaries for `Evaluation`. -/
+structure EvaluationData (request : AreaRequest base totalTarget areaTarget)
+    (retained : PreparedPrimitives.Sample base capSample) where
+  /-- The cached evaluations of the exact original child chart requests. -/
+  charts : Samples retained.retained.retained.comparison request.children
+  /-- The retained original parent-start endpoint evaluation. -/
+  first : RetainedPoint data.comparison retained.retained.retained.comparison
+    (parent.edge.point 0) request.budget.error floor
+  /-- The retained original parent-finish endpoint evaluation. -/
+  last : RetainedPoint data.comparison retained.retained.retained.comparison
+    (parent.edge.point 1) request.budget.error floor
+  /-- The cached chart and original polynomial increment rows. -/
+  pairs : List (Gaussian × Gaussian)
+  /-- The cached literal chart polygon vertices in original child order. -/
+  vertices : List (Vertex capSample request.budget.error)
+  /-- The cached total and area summary of the original chart increments. -/
+  chart : Summary (pairs.map Prod.fst)
+  /-- The cached total and area summary of the original polynomial increments. -/
+  polynomial : Summary (pairs.map Prod.snd)
+
+set_option genInjectivity false in
+/-- Sharing, endpoint, row and vertex readback laws for `Evaluation`. -/
+structure EvaluationReadbackLaws (request : AreaRequest base totalTarget areaTarget)
+    (retained : PreparedPrimitives.Sample base capSample)
+    (payload : EvaluationData request retained) : Prop where
+  /-- Consecutive original children retain literally shared endpoint requests or evaluated chart vertices. -/
+  shared : payload.charts.Shared
+  /-- The first endpoint is the original child spine's retained first reading transported to the parent start. -/
+  first_eq : payload.first =
+    (payload.charts.firstPoint ⟨base.block.chain⟩ request.children_nonempty).cast parent.edge.point_zero.symm
+  /-- The last endpoint is the original child spine's retained last reading transported to the parent finish. -/
+  last_eq : payload.last =
+    (payload.charts.lastPoint ⟨base.block.chain⟩ request.children_nonempty).cast parent.edge.point_one.symm
+  /-- The cached rows are exactly the original evaluated child rows. -/
+  pairs_eq : payload.pairs = payload.charts.rows
+  /-- The retained polynomial projection is exactly the original prepared source increment projection. -/
+  source_eq :
+    payload.pairs.map Prod.snd = (ReciprocalCapPreparedPrimitives.Sample.areaPairs retained).map Prod.fst
+  /-- The vertices are exactly those read from the retained original child evaluations. -/
+  vertices_eq : payload.vertices = payload.charts.vertices
+  /-- The retained polygon has one more actual vertex than original children. -/
+  vertex_count : payload.vertices.length = base.block.children.length + 1
+
+set_option genInjectivity false in
+/-- Polygon geometry and paid total, area and integral-area discrepancy laws for `Evaluation`. -/
+structure EvaluationGeometryLaws (request : AreaRequest base totalTarget areaTarget)
+    (retained : PreparedPrimitives.Sample base capSample)
+    (payload : EvaluationData request retained) : Prop where
+  /-- The retained vertex points are the original parent start followed by each actual child endpoint. -/
+  vertex_points :
+    payload.vertices.map Vertex.point =
+      parent.edge.point 0 :: base.block.children.map (fun child => child.edge.point 1)
+  /-- The first retained polygon vertex is the original first endpoint reading. -/
+  vertex_first : payload.vertices.head? = some payload.first.vertex
+  /-- The last retained polygon vertex is the original last endpoint reading. -/
+  vertex_last : payload.vertices.getLast? = some payload.last.vertex
+  /-- The actual retained vertex increments are exactly the cached chart row projection. -/
+  vertex_increments : Vertex.increments payload.vertices = payload.pairs.map Prod.fst
+  /-- The cached chart area includes exactly the original polygon's explicit closing edge. -/
+  chart_polygon : payload.chart.area = Vertex.closedArea payload.vertices
+  /-- The actual retained chart and polynomial totals satisfy the original total target. -/
+  total_close : Basic.normSq (payload.chart.total - payload.polynomial.total) < totalTarget
+  /-- The actual retained chart and polynomial areas satisfy the original area target. -/
+  area_close : Basic.normSq (payload.chart.area - payload.polynomial.area) < areaTarget
+  /-- The original chart area satisfies the combined paid polynomial and integration-area discrepancy bound. -/
+  integral_area_close :
+    Basic.normSq (payload.chart.area -
+      pathArea ((ReciprocalCapPreparedPrimitives.Sample.areaPairs retained).map Prod.snd)) <
+    2 * (areaTarget + 256 * integrationTarget *
+      (ReciprocalCapPreparedPrimitives.areaSlope data + 3 * integrationTarget))
+
+set_option genInjectivity false in
 /-- The actual original child readings, chart polygon and retained polynomial path summaries.
 
 Exact endpoint and source readbacks tie the cached polygon to the original child chain, while separate total, area and
 integration-area bounds retain their paid targets. -/
-structure Evaluation (request : AreaRequest base totalTarget
-  areaTarget)
+structure Evaluation (request : AreaRequest base totalTarget areaTarget)
     (retained : PreparedPrimitives.Sample base capSample) where
-  /-- The cached evaluations of the exact original child chart requests. -/ charts : Samples
-    retained.retained.retained.comparison request.children
-  /-- Consecutive original children retain literally shared endpoint requests or evaluated chart vertices. -/ shared :
-    charts.Shared
-  /-- The retained original parent-start endpoint evaluation. -/ first : RetainedPoint data.comparison
-    retained.retained.retained.comparison (parent.edge.point 0) request.budget.error floor
-  /-- The retained original parent-finish endpoint evaluation. -/ last : RetainedPoint data.comparison
-    retained.retained.retained.comparison (parent.edge.point 1) request.budget.error floor
-  /-- The first endpoint is exactly the original child spine's retained first reading transported to the parent start.
-  -/
-  first_eq : first = (charts.firstPoint ⟨base.block.chain⟩ request.children_nonempty).cast
-    parent.edge.point_zero.symm
-  /-- The last endpoint is exactly the original child spine's retained last reading transported to the parent finish. -/
-    last_eq : last = (charts.lastPoint ⟨base.block.chain⟩ request.children_nonempty).cast parent.edge.point_one.symm
-  /-- The cached chart and original polynomial increment rows. -/ pairs : List (Gaussian ×
-    Gaussian)
-  /-- The cached rows are exactly the original evaluated child rows. -/ pairs_eq : pairs = charts.rows
-  /-- The retained polynomial projection is exactly the original prepared source increment projection. -/ source_eq :
-    pairs.map Prod.snd = (ReciprocalCapPreparedPrimitives.Sample.areaPairs retained).map Prod.fst
-  /-- The cached literal chart polygon vertices in original child order. -/ vertices : List (Vertex capSample
-    request.budget.error)
-  /-- The vertices are exactly those read from the retained original child evaluations. -/ vertices_eq : vertices =
-    charts.vertices
-  /-- The retained polygon has one more actual vertex than original children. -/ vertex_count : vertices.length =
-    base.block.children.length + 1
-  /-- The retained vertex points are the original parent start followed by each actual child endpoint. -/ vertex_points
-    : vertices.map Vertex.point = parent.edge.point 0 :: base.block.children.map (fun child => child.edge.point 1)
-  /-- The first retained polygon vertex is the original first endpoint reading. -/ vertex_first : vertices.head? = some
-    first.vertex
-  /-- The last retained polygon vertex is the original last endpoint reading. -/ vertex_last : vertices.getLast? = some
-    last.vertex
-  /-- The actual retained vertex increments are exactly the cached chart row projection. -/ vertex_increments :
-    Vertex.increments vertices = pairs.map Prod.fst
-  /-- The cached total and area summary of the original chart increments. -/ chart : Summary (pairs.map
-    Prod.fst)
-  /-- The cached chart area includes exactly the original polygon's explicit closing edge. -/ chart_polygon : chart.area
-    = Vertex.closedArea vertices
-  /-- The cached total and area summary of the original polynomial increments. -/ polynomial : Summary
-    (pairs.map Prod.snd)
-  /-- The actual retained chart and polynomial totals satisfy the original total target. -/ total_close :
-    Basic.normSq (chart.total - polynomial.total) < totalTarget
-  /-- The actual retained chart and polynomial areas satisfy the original area target. -/ area_close :
-    Basic.normSq (chart.area - polynomial.area) < areaTarget
-  /-- The original chart area satisfies the combined paid polynomial and integration-area discrepancy bound. -/
-    integral_area_close : Basic.normSq (chart.area - pathArea
-    ((ReciprocalCapPreparedPrimitives.Sample.areaPairs retained).map Prod.snd)) <
-    2 * (areaTarget + 256 * integrationTarget * (ReciprocalCapPreparedPrimitives.areaSlope data + 3 *
-      integrationTarget))
+  /-- The cached chart samples, endpoints, rows, vertices and path summaries. -/
+  payload : EvaluationData request retained
+  /-- The sharing, endpoint, row and vertex readback laws. -/
+  readbackLaws : EvaluationReadbackLaws request retained payload
+  /-- The polygon geometry and paid discrepancy laws. -/
+  geometryLaws : EvaluationGeometryLaws request retained payload
 
 constructive_injectivity Evaluation
+
+namespace Evaluation
+
+variable {request : AreaRequest base totalTarget areaTarget}
+  {retained : PreparedPrimitives.Sample base capSample}
+
+/-- The cached evaluations of the exact original child chart requests. -/
+abbrev charts (evaluated : Evaluation request retained) :
+    Samples retained.retained.retained.comparison request.children :=
+  evaluated.payload.charts
+
+/-- The retained original parent-start endpoint evaluation. -/
+abbrev first (evaluated : Evaluation request retained) :
+    RetainedPoint data.comparison retained.retained.retained.comparison
+      (parent.edge.point 0) request.budget.error floor :=
+  evaluated.payload.first
+
+/-- The retained original parent-finish endpoint evaluation. -/
+abbrev last (evaluated : Evaluation request retained) :
+    RetainedPoint data.comparison retained.retained.retained.comparison
+      (parent.edge.point 1) request.budget.error floor :=
+  evaluated.payload.last
+
+/-- The cached chart and original polynomial increment rows. -/
+abbrev pairs (evaluated : Evaluation request retained) : List (Gaussian × Gaussian) :=
+  evaluated.payload.pairs
+
+/-- The cached literal chart polygon vertices in original child order. -/
+abbrev vertices (evaluated : Evaluation request retained) :
+    List (Vertex capSample request.budget.error) :=
+  evaluated.payload.vertices
+
+/-- The cached total and area summary of the original chart increments. -/
+abbrev chart (evaluated : Evaluation request retained) : Summary (evaluated.pairs.map Prod.fst) :=
+  evaluated.payload.chart
+
+/-- The cached total and area summary of the original polynomial increments. -/
+abbrev polynomial (evaluated : Evaluation request retained) : Summary (evaluated.pairs.map Prod.snd) :=
+  evaluated.payload.polynomial
+
+/-- Consecutive original children retain literally shared endpoint requests or evaluated chart vertices. -/
+theorem shared (evaluated : Evaluation request retained) : evaluated.charts.Shared :=
+  evaluated.readbackLaws.shared
+
+/-- The first endpoint is exactly the original child spine's retained first reading transported to the parent start. -/
+theorem first_eq (evaluated : Evaluation request retained) :
+    evaluated.first =
+      (evaluated.charts.firstPoint ⟨base.block.chain⟩ request.children_nonempty).cast parent.edge.point_zero.symm :=
+  evaluated.readbackLaws.first_eq
+
+/-- The last endpoint is exactly the original child spine's retained last reading transported to the parent finish. -/
+theorem last_eq (evaluated : Evaluation request retained) :
+    evaluated.last =
+      (evaluated.charts.lastPoint ⟨base.block.chain⟩ request.children_nonempty).cast parent.edge.point_one.symm :=
+  evaluated.readbackLaws.last_eq
+
+/-- The cached rows are exactly the original evaluated child rows. -/
+theorem pairs_eq (evaluated : Evaluation request retained) : evaluated.pairs = evaluated.charts.rows :=
+  evaluated.readbackLaws.pairs_eq
+
+/-- The retained polynomial projection is exactly the original prepared source increment projection. -/
+theorem source_eq (evaluated : Evaluation request retained) :
+    evaluated.pairs.map Prod.snd = (ReciprocalCapPreparedPrimitives.Sample.areaPairs retained).map Prod.fst :=
+  evaluated.readbackLaws.source_eq
+
+/-- The vertices are exactly those read from the retained original child evaluations. -/
+theorem vertices_eq (evaluated : Evaluation request retained) :
+    evaluated.vertices = evaluated.charts.vertices :=
+  evaluated.readbackLaws.vertices_eq
+
+/-- The retained polygon has one more actual vertex than original children. -/
+theorem vertex_count (evaluated : Evaluation request retained) :
+    evaluated.vertices.length = base.block.children.length + 1 :=
+  evaluated.readbackLaws.vertex_count
+
+/-- The retained vertex points are the original parent start followed by each actual child endpoint. -/
+theorem vertex_points (evaluated : Evaluation request retained) :
+    evaluated.vertices.map Vertex.point =
+      parent.edge.point 0 :: base.block.children.map (fun child => child.edge.point 1) :=
+  evaluated.geometryLaws.vertex_points
+
+/-- The first retained polygon vertex is the original first endpoint reading. -/
+theorem vertex_first (evaluated : Evaluation request retained) :
+    evaluated.vertices.head? = some evaluated.first.vertex :=
+  evaluated.geometryLaws.vertex_first
+
+/-- The last retained polygon vertex is the original last endpoint reading. -/
+theorem vertex_last (evaluated : Evaluation request retained) :
+    evaluated.vertices.getLast? = some evaluated.last.vertex :=
+  evaluated.geometryLaws.vertex_last
+
+/-- The actual retained vertex increments are exactly the cached chart row projection. -/
+theorem vertex_increments (evaluated : Evaluation request retained) :
+    Vertex.increments evaluated.vertices = evaluated.pairs.map Prod.fst :=
+  evaluated.geometryLaws.vertex_increments
+
+/-- The cached chart area includes exactly the original polygon's explicit closing edge. -/
+theorem chart_polygon (evaluated : Evaluation request retained) :
+    evaluated.chart.area = Vertex.closedArea evaluated.vertices :=
+  evaluated.geometryLaws.chart_polygon
+
+/-- The actual retained chart and polynomial totals satisfy the original total target. -/
+theorem total_close (evaluated : Evaluation request retained) :
+    Basic.normSq (evaluated.chart.total - evaluated.polynomial.total) < totalTarget :=
+  evaluated.geometryLaws.total_close
+
+/-- The actual retained chart and polynomial areas satisfy the original area target. -/
+theorem area_close (evaluated : Evaluation request retained) :
+    Basic.normSq (evaluated.chart.area - evaluated.polynomial.area) < areaTarget :=
+  evaluated.geometryLaws.area_close
+
+/-- The original chart area satisfies the combined paid polynomial and integration-area discrepancy bound. -/
+theorem integral_area_close (evaluated : Evaluation request retained) :
+    Basic.normSq (evaluated.chart.area -
+      pathArea ((ReciprocalCapPreparedPrimitives.Sample.areaPairs retained).map Prod.snd)) <
+    2 * (areaTarget + 256 * integrationTarget *
+      (ReciprocalCapPreparedPrimitives.areaSlope data + 3 * integrationTarget)) :=
+  evaluated.geometryLaws.integral_area_close
+
+end Evaluation
 
 /-- Expose the original evaluated chart polygon using its already cached vertices, total and closed area. -/
 @[expose] public def Evaluation.polygon {request : AreaRequest
@@ -378,10 +526,11 @@ discrepancies. -/
   have chartPolygon : chart.area = Vertex.closedArea vertices :=
     chart.area_eq.trans ((congrArg (fun rows => pathArea (rows.map Prod.fst)) pairsEq).trans
       (charts.polygon_area shared))
-  refine ⟨charts, shared, first, last, rfl, rfl, pairs, pairsEq, source, vertices, rfl,
-    charts.vertices_length_of_nonempty nonempty, vertexPoints,
-    vertexFirst, vertexLast,
-    (by rw [pairsEq]; exact charts.increments_eq shared), chart, chartPolygon, polynomial, totalClose, areaClose, ?_⟩
+  refine ⟨⟨charts, first, last, pairs, vertices, chart, polynomial⟩,
+    ⟨shared, rfl, rfl, pairsEq, source, rfl, charts.vertices_length_of_nonempty nonempty⟩,
+    ⟨vertexPoints, vertexFirst, vertexLast,
+      (charts.increments_eq shared).trans (congrArg (fun rows => rows.map Prod.fst) pairsEq).symm,
+      chartPolygon, totalClose, areaClose, ?_⟩⟩
   have original := (ReciprocalCapPreparedPrimitives.Sample.area_error_lt retained) baseLater
   rw [← source, ← polynomial.area_eq] at original
   rw [show chart.area - pathArea ((ReciprocalCapPreparedPrimitives.Sample.areaPairs retained).map

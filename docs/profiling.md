@@ -85,7 +85,9 @@ keeping `LEAN_NUM_THREADS` fixed across comparisons.
 | `isDefEqProjDelta`, `whnf`, `reduceMatcher?` | Conversion through computed owners or adapters | Retain preparation as field + equality; pass cached values explicitly; use `dsimp only [Adapter]` |
 | `addSmartUnfoldingDefAux` / `processPreDef` | Large constructors or multi-discriminant matches in recursion | Factor nonrecursive constructor helpers; match only on the inductive spine |
 | `ToDepElimPattern.savePatternInfo` | Deeply nested tuple pattern match | Read required fields via projections and bind shared tails |
-| `environment::add_definition` / `Kernel` + `whnf` under `decide` | Kernel conversion or normalizing caches inside `decide` | Specialize readback laws to scalars first, then kernel-decide the scalar expression |
+| `environment::add_definition` / `Kernel` + `whnf` under `decide` | Kernel conversion, normalizing caches, or `decide +kernel` capturing a large `variable` telescope in its private `_decide` theorem | Factor closed scalar arithmetic and `decide` / `decide +kernel` lemmas outside large `variable` telescopes; specialize readback laws to scalars first |
+| `Meta.mkNoConfusion` → failing `Meta.isDefEq` | `structure` parameter telescope expands through `abbrev`s into heavy semireducible helpers during `noConfusion` generation | Scope `attribute [local irreducible]` on the underlying semireducible helper definitions around the `structure` declaration |
+| `Meta.realizeConst` on `.eq_1` / `.eq_2` | `rewrite [defName]` or multi-discriminant recursion case-splitting nested `if`/`match`es generates giant equational theorems | Factor structural recursion into a spine-first loop with non-recursive branch helpers, and unfold via `change` instead of `rewrite [defName]` |
 | `foldRelevantConstants` / `getFunInfoAux` (`LibrarySuggestions`) | Theorem indexing over huge interfaces | Compact statements; split construction and readback groups along dependency order |
 | `MetavarContext.MkBinding` under `elabLetDeclAux` | Nested term-style `have` retaining unresolved dependencies | Elaborate the pure branch in a `by` block with local proof statements |
 | Delay after kernel/IR output before `.ilean` | UTF-16 column conversion on huge generated lines | Wrap generated source deterministically at ~120 columns |
@@ -126,6 +128,13 @@ arguments, ownership equations and bounds.
   field types, proof-rich product element families, entry types (before naming
   the bank), and intermediate `Sigma` tails (`let` does not create a declaration
   boundary). Expose bodies only where client reduction requires them.
+- **Annotate `@[expose]` projections on nested `Sigma` aliases**: omitting the
+  return type on `@[expose] def proj (x : NestedSigma) := x.2.2...` causes Lean
+  to infer a return type carrying nested `Sigma.snd` tails, multiplying
+  downstream `Expr.app` counts exponentially and inflating `.olean` files,
+  `maxSharing`, kernel checking, modular checkers and axiom readers. Give every
+  `@[expose]` projection an explicit compact return type referencing earlier
+  named projections (definitionally identical to the inferred type).
 - **Use nominal `structure` boundaries for LCNF**: `LCNF.toLCNFType` unfolds
   `def` aliases even when marked `irreducible`. When `Lean.compileDecls` stalls
   in `whnf` or `toLCNFType`, replace the nested dependent tuple at the existing
@@ -529,6 +538,70 @@ accepts.
   in CLI builds, then use a tiny ordinary-import inspector document for LSP
   reference queries instead of replaying heavy proofs inside the language
   server.
+
+## Break serialized dependency chains
+
+- **Symptom**: a cold multi-core `build` or `build verify` drops to a handful of
+  active `lean` processes long before completion even though total CPU-seconds
+  divided by core count is far smaller than wall time.
+- **Cause**: deep serial import chains block downstream modules on every
+  upstream module's complete elaboration, private proofs and C emission. Five
+  recurring shapes drive most serialization:
+  1. **Linear `public import` staircases**: splitting a subject into `A ← B ← C ← D`
+     where each file `public import`s the previous one just to keep names in
+     scope, forcing independent siblings to compile one by one.
+  2. **Accidental cross-domain bridges**: a low-level module (e.g. geometry or
+     dynamics) importing a heavy downstream domain (e.g. Riemann surfaces or
+     hyperelliptic charts) for a single helper or optional bridge theorem.
+  3. **Coupled definitions and heavy proofs**: slow critical-path hubs mixing
+     core data types/signatures with large proof banks so every downstream
+     consumer waits on proofs it never references.
+  4. **Fat single hops**: 12–20s files proving several independent cases
+     sequentially or elaborating nested `Sigma`/`Subtype` tuple types instead
+     of nominal `structure`s.
+  5. **Over-exported `public import`s**: non-facade modules marking proof-only
+     or relay dependencies as `public import`, widening transitive closure for
+     all downstream importers.
+- **Diagnose**: run the dependency-chain auditor against a built tree (uses
+  `.ilean` reference indexes plus `.lake/module-times/lean/*.json` receipts or
+  a build log via `--log`):
+
+  ```sh
+  scripts/audit-chains.sh --top 15
+  scripts/audit-chains.sh --only staircases --scope Purelib.Examples.Geometry.Sphere
+  scripts/audit-chains.sh --log /path/to/cold-build.log --json
+  ```
+
+  Inspect each reported section (`critical-paths`, `staircases`, `cross-domain`,
+  `hubs`, `fat-hops`, `public-imports`):
+  - **Pure relays** (`0` direct symbol references to `D`, using only ancestors
+    of `D`) can usually replace `import D` with direct imports of the listed
+    ancestor owners.
+  - **Thin-coupling staircase edges** (`≤ 3` referenced declarations from a
+    heavy module `D`) point to the exact declarations to factor into a small
+    shared base so `M` and `D` compile in parallel.
+  - **Cross-domain bridges** show the added upstream wait and referenced
+    declarations so the optional bridge can move into a separate leaf module.
+  - **Heavy hubs** show downstream-referenced vs total/private declaration
+    counts to guide splitting definitions/interfaces from proof banks.
+  - **Private-only `public import`s** flag candidates to demote to ordinary
+    `import`.
+- **Repair**:
+  - Replace linear `A ← B ← C` staircases with a fan-out DAG: one compact base
+    module for shared structures/definitions, parallel sibling modules importing
+    only what they directly use, and a thin facade at the end only when callers
+    need a combined surface.
+  - Move cross-domain glue theorems to a dedicated leaf module importing both
+    domains rather than pulling the heavier domain into the lighter owner.
+  - Split heavy critical-path hubs into lightweight definitions/interfaces plus
+    parallel proof modules, and split multi-case fat hops into parallel
+    siblings (converting nested `Sigma` boundaries to nominal `structure`s).
+  - Demote proof-only `public import`s to ordinary `import` and drop relay
+    `public import`s from non-facade modules.
+  - Because `.ilean` references capture elaborated symbol references (not every
+    implicit instance, `simp` lemma or deliberate facade re-export), always
+    verify import narrowings with `scripts/run-lake.sh build <affected modules>`
+    to preserve synthesized instances, public contracts and zero warnings.
 
 ## Evaluate the repair
 

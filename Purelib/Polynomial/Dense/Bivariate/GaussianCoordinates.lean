@@ -37,19 +37,20 @@ variable {K : Type*} [ExplicitField K] [DecidableEq K]
 
 /-! ## Gaussian coordinate construction -/
 
-/-- One Gaussian Horner step performed on a pair of rational bivariate coordinate polynomials. -/
-def coordinateStep (xVariable yVariable :
-  DenseBivariate Fraction.Rational)
-    (state : DenseBivariate Fraction.Rational × DenseBivariate
-      Fraction.Rational)
-    (coefficient : Gaussian.Basic.Canonical) :
-    DenseBivariate Fraction.Rational × DenseBivariate Fraction.Rational :=
+/-- One complex Horner step on bivariate coordinate polynomials, with the two
+components of the next coefficient in the base field. -/
+def coordinateStepOver (xVariable yVariable : DenseBivariate K) (state : DenseBivariate K × DenseBivariate K)
+    (real imag : K) : DenseBivariate K × DenseBivariate K :=
   (Dense.Bivariate.Basic.add (Dense.Bivariate.Basic.sub (Dense.Bivariate.Basic.mul state.1 xVariable)
-    (Dense.Bivariate.Basic.mul state.2 yVariable))
-      (Dense.Bivariate.Basic.constant coefficient.re),
+    (Dense.Bivariate.Basic.mul state.2 yVariable)) (Dense.Bivariate.Basic.constant real),
     Dense.Bivariate.Basic.add (Dense.Bivariate.Basic.add (Dense.Bivariate.Basic.mul state.1 yVariable)
-      (Dense.Bivariate.Basic.mul state.2 xVariable))
-      (Dense.Bivariate.Basic.constant coefficient.im))
+      (Dense.Bivariate.Basic.mul state.2 xVariable)) (Dense.Bivariate.Basic.constant imag))
+
+/-- One Gaussian Horner step performed on a pair of rational bivariate coordinate polynomials. -/
+def coordinateStep (xVariable yVariable : DenseBivariate Fraction.Rational)
+    (state : DenseBivariate Fraction.Rational × DenseBivariate Fraction.Rational)
+    (coefficient : Gaussian.Basic.Canonical) : DenseBivariate Fraction.Rational × DenseBivariate Fraction.Rational :=
+  coordinateStepOver xVariable yVariable state coefficient.re coefficient.im
 
 /-- Compute both rational bivariate coordinate polynomials by folding the normalized Gaussian coefficient table.
 

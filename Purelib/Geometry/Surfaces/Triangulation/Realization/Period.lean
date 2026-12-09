@@ -97,28 +97,28 @@ variable {saved : Realization surface inputs}
 
 /-- The contribution source at an actual original vertex, normalized to revolutions. -/
 @[expose] public def vertex (value : Readings saved) (index : Fin vertexCount) : CoherentNamed :=
-  value.sums.1.val index
+  value.sums.vertices index
 
 /-- The actual finite arithmetic fold of the original vertex contribution sources. -/
 @[expose] public def total (value : Readings saved) : CoherentNamed :=
-  value.sums.2.1
+  value.sums.reading
 
 /-- Every vertex source is the actual link contribution expression of the original face corners. -/
 public theorem vertex_eq (value : Readings saved) (index : Fin vertexCount) :
     value.vertex index = Expression.sourceReading (realization := saved.bank) halfUnit value.corners.head
       (Expression.vertexContribution (orders := orders) index) :=
-  value.sums.1.property index
+  value.sums.vertices_eq index
 
 /-- The whole source sums the same individual original vertex contribution sources in original vertex order. -/
 public theorem total_eq (value : Readings saved) :
     value.total = Additive.Sum.sumList (List.ofFn value.vertex) :=
-  value.sums.2.2.property.2
+  value.sums.reading_fold_eq
 
 /-- The actual total vertex contribution has the finite operational value of the independently counted Euler integer. -/
 @[expose] public def euler (value : Readings saved) :
     NamedEquivalent value.total.name (CoherentNamed.Coherence.exact (owner.eulerCharacteristic :
       Canonical)).name :=
-  value.sums.2.2.val
+  value.sums.meaning
 
 /-- Request a finite enclosure of the actual normalized contribution at the original vertex. -/
 public def observeVertex (value : Readings saved) (vertex : Fin vertexCount) (request : Observation.Request) :

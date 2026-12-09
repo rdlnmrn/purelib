@@ -495,31 +495,32 @@ def parameter_weighted_period (change : Pair.ParameterMap Rational source target
   compared.trans scaling
 
 /-- Exact original curve provenance adopts actual signed interval preparations and their genuine source programs. -/
-private def weighted_interval {parameter : Rational} (positive : 0 < parameter) (side : Quadrant)
-    (initial terminal : Rational) (initialPositive : 0 < initial) (terminalPositive : 0 < terminal)
-    {curve image : RationalCurve} (curve_eq : curve = diamondSide side)
-    (image_eq : image = segment
+private def weighted_interval {parameter : Rational} (side : Quadrant) (initial terminal : Rational)
+    {curve image : RationalCurve} (original : Prepared curve 0 1) (weighted : Prepared image 0 1)
+    (matrix : Matrix2 Rational) (floor : Rational) (wholeProgram weightedProgram : RefinementProgram)
+    (first last imageFirst imageLast : Rational)
+    (canonicalInterval : Prepared curve imageFirst imageLast) (weightedInterval : Prepared image first last)
+    (restricted : Matrix2 Rational) (tangent remainder : Rational)
+    (targetProgram : RefinementProgram) (targetOutput weightedOutput : CoherentNamed) :
+    0 < parameter → 0 < initial → 0 < terminal → curve = diamondSide side →
+    image = segment
       ⟨initial * (Quadrant.axis side).x, initial * (Quadrant.axis side).y⟩
       ⟨terminal * (Quadrant.axis (Quadrant.next side)).x,
-        terminal * (Quadrant.axis (Quadrant.next side)).y⟩)
-    (original : Prepared curve 0 1) (weighted : Prepared image 0 1)
-    (matrix : Matrix2 Rational) (matrix_eq : matrix = Parameter.endpointWeights initial terminal)
-    (floor : Rational) (floor_eq : floor = min initial terminal)
-    (wholeProgram weightedProgram : RefinementProgram)
-    (first last : Rational) (firstInside : 0 ≤ first ∧ first ≤ 1) (lastInside : 0 ≤ last ∧ last ≤ 1)
-    (imageFirst imageLast : Rational) (imageFirst_eq : imageFirst = Parameter.value matrix first)
-    (imageLast_eq : imageLast = Parameter.value matrix last)
-    (canonicalInterval : Prepared curve imageFirst imageLast) (weightedInterval : Prepared image first last)
-    (restricted : Matrix2 Rational) (restricted_eq : restricted = Parameter.restrict matrix first last)
-    (tangent remainder : Rational) (tangent_eq : tangent = restricted.determinant ^ 2 / floor ^ 4)
-    (remainder_eq : remainder = (restricted.determinant * restricted.c) ^ 2 / floor ^ 6)
-    (targetProgram : RefinementProgram)
-    (wholeAdmitted : wholeProgram.Admits (original.turningCoefficient parameter))
-    (targetAdmitted : targetProgram.Admits (canonicalInterval.turningCoefficient parameter))
-    (intervalAdmitted : weightedProgram.Admits (weightedInterval.turningCoefficient parameter))
-    (targetOutput weightedOutput : CoherentNamed) (targetOriginal : targetOutput = targetProgram.output)
-    (weightedOriginal : weightedOutput = weightedProgram.output) :
+        terminal * (Quadrant.axis (Quadrant.next side)).y⟩ →
+    matrix = Parameter.endpointWeights initial terminal → floor = min initial terminal →
+    (0 ≤ first ∧ first ≤ 1) → (0 ≤ last ∧ last ≤ 1) →
+    imageFirst = Parameter.value matrix first → imageLast = Parameter.value matrix last →
+    restricted = Parameter.restrict matrix first last →
+    tangent = restricted.determinant ^ 2 / floor ^ 4 →
+    remainder = (restricted.determinant * restricted.c) ^ 2 / floor ^ 6 →
+    wholeProgram.Admits (original.turningCoefficient parameter) →
+    targetProgram.Admits (canonicalInterval.turningCoefficient parameter) →
+    weightedProgram.Admits (weightedInterval.turningCoefficient parameter) →
+    targetOutput = targetProgram.output → weightedOutput = weightedProgram.output →
     NamedEquivalent targetOutput.name weightedOutput.name := by
+  intro positive initialPositive terminalPositive curve_eq image_eq matrix_eq floor_eq
+    firstInside lastInside imageFirst_eq imageLast_eq restricted_eq tangent_eq remainder_eq
+    wholeAdmitted targetAdmitted intervalAdmitted targetOriginal weightedOriginal
   have nonzero := canonical_nonzero positive side curve_eq original
   cases curve_eq
   cases image_eq
@@ -540,38 +541,42 @@ descending endpoints. No period, scanner, quotient or desired source
 comparison is a premise.
 -/
 def parameter_weighted_interval (change : Pair.ParameterMap Rational source target)
-    (sourceBank : Source source) (targetBank : Source target) (positive : 0 < change.factor) (side : Quadrant)
-    {image : RationalCurve}
-    (image_eq : image = parameterSegment change ⟨(Quadrant.axis side).x, (Quadrant.axis side).y⟩
-      ⟨(Quadrant.axis (Quadrant.next side)).x, (Quadrant.axis (Quadrant.next side)).y⟩)
-    (wholeImage : Prepared image 0 1) (matrix : Matrix2 Rational)
-    (matrix_eq : matrix = parameterWeights change side) (floor : Rational)
-    (floor_eq : floor = min (parameterWeight change side) (parameterWeight change (Quadrant.next side)))
-    (first last : Rational) (firstInside : 0 ≤ first ∧ first ≤ 1) (lastInside : 0 ≤ last ∧ last ≤ 1)
-    (imageFirst imageLast : Rational) (imageFirst_eq : imageFirst = Parameter.value matrix first)
-    (imageLast_eq : imageLast = Parameter.value matrix last)
+    (sourceBank : Source source) (targetBank : Source target) (side : Quadrant)
+    {image : RationalCurve} (wholeImage : Prepared image 0 1)
+    (matrix : Matrix2 Rational) (floor : Rational) (first last imageFirst imageLast : Rational)
     (sourceInterval : Prepared (sourceBank.curves side) first last)
     (targetInterval : Prepared (targetBank.curves side) imageFirst imageLast)
     (imageInterval : Prepared image first last)
-    (restricted : Matrix2 Rational) (restricted_eq : restricted = Parameter.restrict matrix first last)
-    (tangent remainder : Rational) (tangent_eq : tangent = restricted.determinant ^ 2 / floor ^ 4)
-    (remainder_eq : remainder = (restricted.determinant * restricted.c) ^ 2 / floor ^ 6)
-    (sourceProgram targetProgram scaled : RefinementProgram)
-    (scaled_eq : scaled = sourceProgram.scale ⟨change.factor, 0⟩)
-    (sourceAdmitted : sourceProgram.Admits (sourceInterval.turningCoefficient source))
-    (targetAdmitted : targetProgram.Admits (targetInterval.turningCoefficient target))
-    (targetOutput scaledOutput : CoherentNamed) (targetOriginal : targetOutput = targetProgram.output)
-    (scaledOriginal : scaledOutput = scaled.output) : NamedEquivalent targetOutput.name scaledOutput.name :=
-  let admitted := image_admitted change side (sourceBank.curves_eq side) image_eq
-    sourceInterval imageInterval sourceProgram scaled scaled_eq sourceAdmitted
-  weighted_interval targetBank.positive side (parameterWeight change side)
-    (parameterWeight change (Quadrant.next side))
-    (parameterWeight_positive change positive side) (parameterWeight_positive change positive (Quadrant.next side))
-    (targetBank.curves_eq side) (image_eq.trans (parameterWeight_curve change side))
-    (targetBank.preparations.get side) wholeImage matrix (matrix_eq.trans (parameterWeights_eq change side))
-    floor floor_eq (targetBank.programs side) scaled first last firstInside lastInside
-    imageFirst imageLast imageFirst_eq imageLast_eq targetInterval imageInterval restricted restricted_eq
-    tangent remainder tangent_eq remainder_eq targetProgram (targetBank.admitted side) targetAdmitted admitted
-    targetOutput scaledOutput targetOriginal scaledOriginal
+    (restricted : Matrix2 Rational) (tangent remainder : Rational)
+    (sourceProgram targetProgram scaled : RefinementProgram) (targetOutput scaledOutput : CoherentNamed) :
+    0 < change.factor →
+    image = parameterSegment change ⟨(Quadrant.axis side).x, (Quadrant.axis side).y⟩
+      ⟨(Quadrant.axis (Quadrant.next side)).x, (Quadrant.axis (Quadrant.next side)).y⟩ →
+    matrix = parameterWeights change side →
+    floor = min (parameterWeight change side) (parameterWeight change (Quadrant.next side)) →
+    (0 ≤ first ∧ first ≤ 1) → (0 ≤ last ∧ last ≤ 1) →
+    imageFirst = Parameter.value matrix first → imageLast = Parameter.value matrix last →
+    restricted = Parameter.restrict matrix first last →
+    tangent = restricted.determinant ^ 2 / floor ^ 4 →
+    remainder = (restricted.determinant * restricted.c) ^ 2 / floor ^ 6 →
+    scaled = sourceProgram.scale ⟨change.factor, 0⟩ →
+    sourceProgram.Admits (sourceInterval.turningCoefficient source) →
+    targetProgram.Admits (targetInterval.turningCoefficient target) →
+    targetOutput = targetProgram.output → scaledOutput = scaled.output →
+    NamedEquivalent targetOutput.name scaledOutput.name :=
+  fun positive image_eq matrix_eq floor_eq firstInside lastInside imageFirst_eq imageLast_eq
+      restricted_eq tangent_eq remainder_eq scaled_eq sourceAdmitted targetAdmitted
+      targetOriginal scaledOriginal =>
+    let admitted := image_admitted change side (sourceBank.curves_eq side) image_eq
+      sourceInterval imageInterval sourceProgram scaled scaled_eq sourceAdmitted
+    weighted_interval side (parameterWeight change side) (parameterWeight change (Quadrant.next side))
+      (targetBank.preparations.get side) wholeImage matrix floor (targetBank.programs side) scaled
+      first last imageFirst imageLast targetInterval imageInterval restricted tangent remainder
+      targetProgram targetOutput scaledOutput targetBank.positive
+      (parameterWeight_positive change positive side) (parameterWeight_positive change positive (Quadrant.next side))
+      (targetBank.curves_eq side) (image_eq.trans (parameterWeight_curve change side))
+      (matrix_eq.trans (parameterWeights_eq change side)) floor_eq firstInside lastInside
+      imageFirst_eq imageLast_eq restricted_eq tangent_eq remainder_eq
+      (targetBank.admitted side) targetAdmitted admitted targetOriginal scaledOriginal
 
 end Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond

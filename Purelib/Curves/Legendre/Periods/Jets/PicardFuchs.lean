@@ -11,7 +11,7 @@ import Purelib.Approximation.Schedule.Common
 import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Legendre.Periods.Jets.Basic
 public import Purelib.Curves.Legendre.Periods.Jets.Subdivision
-public import Purelib.Curves.Legendre.PicardFuchs.Clearance
+public import Purelib.Curves.Legendre.PicardFuchs.Clearance.Path
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Integration.Program.Gaussian.Name
 public import Purelib.Integration.Path.Primitive
@@ -272,6 +272,8 @@ structure PicardFuchsCertificate {parameter :
   Data.Gaussian.Basic.Canonical}
     {frame : Paths.Frame parameter}
     (jet : Jets.Basic.SynchronizedPeriodJet frame) where
+  /-- The retained explicit clearance of the original Legendre parameter from zero and one. -/ clearance :
+    Clearance.ParameterClearance parameter
   /-- The original closed primitive boundary realizing the retained differential reduction. -/ primitive :
     ClosedPrimitiveBoundary
   /-- The retained common schedule for the original residual and primitive comparison programs. -/ schedule :
@@ -297,14 +299,6 @@ end
 
 namespace PicardFuchsCertificate
 
-/-- Compute parameter clearance from this certificate's original jet frame. -/
-def clearance
-    {parameter : Data.Gaussian.Basic.Canonical}
-    {frame : Paths.Frame parameter} {jet : Jets.Basic.SynchronizedPeriodJet frame}
-    (_certificate : Jets.PicardFuchs.PicardFuchsCertificate jet) :
-    Clearance.ParameterClearance parameter :=
-  Clearance.ParameterClearance.ofFrame frame
-
 /-- Construct the ordered common subdivision from this certificate's original jet programs. -/
 def subdivision
     {parameter : Data.Gaussian.Basic.Canonical}
@@ -326,7 +320,8 @@ def ofJet {parameter : Data.Gaussian.Basic.Canonical} {frame : Paths.Frame param
       (picardFuchsResidual_equivalent_primitive jet primitive (picardFuchsPrimitive_integralSum jet)) 1 (by decide)
   let budget := picardFuchsBudget jet comparison
   exact
-    { primitive := primitive
+    { clearance := Clearance.ParameterClearance.ofFrame frame
+      primitive := primitive
       schedule := comparison.schedule
       budget := budget
       comparison := comparison

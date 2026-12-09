@@ -71,55 +71,35 @@ namespace Sidecar
 
 namespace Compared
 
-/-- The exact original five-field complete difference comparison as a dependent view.
+set_option genInjectivity false in
+/-- The exact original complete difference comparison as a nominal structure.
 
 Both complete computations and their defining equalities are retained. This
-is a tuple view of the original Sidecar and Decision owners, not an alternate
-comparison certificate family.
+groups the original `Sidecar` and `Decision` owners rather than introducing an
+alternate comparison certificate family.
 -/
-@[expose] def Materialized {first second : CoherentNamed} (left : Sidecar first) (right : Sidecar second) : Type 2 :=
-  Σ difference : { value : Sidecar (Difference.difference first second) // value = right.sub left },
-    Σ resolved : { value : Resolved difference.val // value = difference.val.resolve },
-      { value : Division.Prepared.Decision (Difference.difference first second) // value = resolved.val.decision } ×
-        Comparison first second
+structure Materialized {first second : CoherentNamed} (left : Sidecar first) (right : Sidecar second) : Type 2 where
+  /-- The actual complete algebraic difference at both original input channels. -/
+  difference : Sidecar (Difference.difference first second)
+  /-- The stored complete difference is computed from the same original inputs. -/
+  difference_eq : difference = right.sub left
+  /-- The complete classification actually computed by this same retained difference. -/
+  resolved : Resolved difference
+  /-- The stored classification is the original resolver on the same stored difference. -/
+  resolved_eq : resolved = difference.resolve
+  /-- The exact decision made by the same retained complete difference construction. -/
+  decision : Division.Prepared.Decision (Difference.difference first second)
+  /-- The complete difference decision is projected from its same actual retained classification. -/
+  decision_resolved : decision = resolved.decision
+  /-- The original checked equality or distinctness read from the complete difference decision. -/
+  comparison : Comparison first second
 
 namespace Materialized
-
-/-- The actual complete algebraic difference at both original input channels. -/
-@[expose] def difference {first second : CoherentNamed} {left : Sidecar first} {right : Sidecar second}
-    (materialized : Materialized left right) : Sidecar (Difference.difference first second) := materialized.1.val
-
-/-- The stored complete difference is computed from the same original inputs. -/
-theorem difference_eq {first second : CoherentNamed} {left : Sidecar first} {right : Sidecar second}
-    (materialized : Materialized left right) : materialized.difference = right.sub left := materialized.1.property
-
-/-- The complete classification actually computed by this same retained difference. -/
-@[expose] def resolved {first second : CoherentNamed} {left : Sidecar first} {right : Sidecar second}
-    (materialized : Materialized left right) : Resolved materialized.difference := materialized.2.1.val
-
-/-- The stored classification is the original resolver on the same stored difference. -/
-theorem resolved_eq {first second : CoherentNamed} {left : Sidecar first} {right : Sidecar second}
-    (materialized : Materialized left right) : materialized.resolved = materialized.difference.resolve :=
-  materialized.2.1.property
-
-/-- The exact decision made by the same retained complete difference construction. -/
-@[expose] def decision {first second : CoherentNamed} {left : Sidecar first} {right : Sidecar second}
-    (materialized : Materialized left right) : Division.Prepared.Decision (Difference.difference first second) :=
-  materialized.2.2.1.val
-
-/-- The complete difference decision is projected from its same actual retained classification. -/
-theorem decision_resolved {first second : CoherentNamed} {left : Sidecar first} {right : Sidecar second}
-    (materialized : Materialized left right) : materialized.decision = materialized.resolved.decision :=
-  materialized.2.2.1.property
 
 /-- The same stored complete difference computes this exact stored decision. -/
 theorem decision_eq {first second : CoherentNamed} {left : Sidecar first} {right : Sidecar second}
     (materialized : Materialized left right) : materialized.decision = materialized.difference.decide :=
-  materialized.2.2.1.property.trans (congrArg Resolved.decision materialized.2.1.property)
-
-/-- The original checked equality or distinctness read from the complete difference decision. -/
-@[expose] def comparison {first second : CoherentNamed} {left : Sidecar first} {right : Sidecar second}
-    (materialized : Materialized left right) : Comparison first second := materialized.2.2.2
+  materialized.decision_resolved.trans (congrArg Resolved.decision materialized.resolved_eq)
 
 end Materialized
 
@@ -278,39 +258,23 @@ theorem rootInputs_right_view_absent {first second : CoherentNamed} (left : Side
         · rename_i view viewFound
           exact nomatch absent.symm.trans viewFound
 
+set_option genInjectivity false in
 /-- One original-root result with both same complete parents and its actual checked-initial procedure request. -/
-@[expose] def Intrinsic {first second : CoherentNamed} (left : Sidecar first) (right : Sidecar second)
-    (firstStart secondStart : Nat) : Type 1 :=
-  Σ first : RootInput left, Σ second : RootInput right,
-    { value : CommonSource.PreparedComparison first.view.input second.view.input
-        first.view.root second.view.root firstStart secondStart //
-      value = CommonSource.prepareComparison first.view.input second.view.input
-        first.view.root second.view.root firstStart secondStart value.inspectInitial value.inspectLocal }
+structure Intrinsic {first second : CoherentNamed} (originalLeft : Sidecar first) (originalRight : Sidecar second)
+    (firstStart secondStart : Nat) : Type 1 where
+  /-- The same retained actual left numerical root, original input and original-channel link. -/
+  left : RootInput originalLeft
+  /-- The same retained actual right numerical root, original input and original-channel link. -/
+  right : RootInput originalRight
+  /-- The complete once-computed common source, assignments and actual outcome on those same original root caches. -/
+  prepared : CommonSource.PreparedComparison left.view.input right.view.input
+    left.view.root right.view.root firstStart secondStart
+  /-- The retained preparation is the actual procedure on both original views, starts and stored request. -/
+  prepared_eq : prepared = CommonSource.prepareComparison
+    left.view.input right.view.input left.view.root right.view.root
+    firstStart secondStart prepared.inspectInitial prepared.inspectLocal
 
 namespace Intrinsic
-
-/-- The same retained actual left numerical root, original input and original-channel link. -/
-@[expose] def left {first second : CoherentNamed} {originalLeft : Sidecar first} {originalRight : Sidecar second}
-    {firstStart secondStart : Nat} (intrinsic : Intrinsic originalLeft originalRight firstStart secondStart) :
-    RootInput originalLeft := intrinsic.1
-
-/-- The same retained actual right numerical root, original input and original-channel link. -/
-@[expose] def right {first second : CoherentNamed} {originalLeft : Sidecar first} {originalRight : Sidecar second}
-    {firstStart secondStart : Nat} (intrinsic : Intrinsic originalLeft originalRight firstStart secondStart) :
-    RootInput originalRight := intrinsic.2.1
-
-/-- The complete once-computed common source, assignments and actual outcome on those same original root caches. -/
-@[expose] def prepared {first second : CoherentNamed} {originalLeft : Sidecar first} {originalRight : Sidecar second}
-    {firstStart secondStart : Nat} (intrinsic : Intrinsic originalLeft originalRight firstStart secondStart) :
-    CommonSource.PreparedComparison intrinsic.left.view.input intrinsic.right.view.input
-      intrinsic.left.view.root intrinsic.right.view.root firstStart secondStart := intrinsic.2.2.val
-
-/-- The retained preparation is the actual procedure on both original views, starts and stored request. -/
-theorem prepared_eq {first second : CoherentNamed} {originalLeft : Sidecar first} {originalRight : Sidecar second}
-    {firstStart secondStart : Nat} (intrinsic : Intrinsic originalLeft originalRight firstStart secondStart) :
-    intrinsic.prepared = CommonSource.prepareComparison
-      intrinsic.left.view.input intrinsic.right.view.input intrinsic.left.view.root intrinsic.right.view.root
-      firstStart secondStart intrinsic.prepared.inspectInitial intrinsic.prepared.inspectLocal := intrinsic.2.2.property
 
 /-- Read exact zero or the actual paid pair separation and comparison together without difference elimination.
 
@@ -374,7 +338,36 @@ end Compared
   let resolved := difference.resolve
   let decision := resolved.decision
   let comparison := Comparison.ofDecision first second decision
-  ⟨⟨difference, rfl⟩, ⟨resolved, rfl⟩, ⟨decision, rfl⟩, comparison⟩
+  ⟨difference, rfl, resolved, rfl, decision, rfl, comparison⟩
+
+set_option genInjectivity false in
+/-- Input-retention, branch-computation and deferred-materialization laws for `Compared`. -/
+structure ComparedLaws {first second : CoherentNamed} (originalLeft : Sidecar first)
+    (originalRight : Sidecar second) (firstStart secondStart : Nat)
+    (left : Sidecar first) (right : Sidecar second)
+    (cache : Compared.Intrinsic originalLeft originalRight firstStart secondStart ⊕
+      Compared.Materialized originalLeft originalRight)
+    (inspectBound : Bool) (bound : Option (Difference.Request first second))
+    (decision : Division.Prepared.Decision (Difference.difference first second))
+    (comparison : Comparison first second)
+    (materialization : Thunk (Compared.Materialized originalLeft originalRight)) : Prop where
+  /-- The stored complete left record is the original indexed input. -/
+  left_eq : left = originalLeft
+  /-- The stored complete right record is the original indexed input. -/
+  right_eq : right = originalRight
+  /-- The stored request result is computed from the retained root views or the unchanged full fallback. -/
+  bound_computed : bound = if inspectBound then
+    cache.elim (fun intrinsic =>
+      intrinsic.left.view.differenceRequest? intrinsic.right.view firstStart secondStart) (fun _ => none)
+    else none
+  /-- The same retained branch cache computes this exact stored decision. -/
+  decision_computed : decision = cache.elim (fun intrinsic => (intrinsic.result bound).1)
+    Compared.Materialized.decision
+  /-- The chosen checked outcome is read from the same retained branch and decision. -/
+  comparison_eq : comparison = cache.elim
+    (fun intrinsic => (intrinsic.result bound).2) Compared.Materialized.comparison
+  /-- Forcing the retained thunk gives the complete original result on those same exact indexed inputs. -/
+  materialization_eq : materialization.get = compareMaterialized originalLeft originalRight
 
 set_option genInjectivity false in
 /-- Both original algebraic inputs and their intrinsic root comparison or complete fallback cache.
@@ -388,12 +381,8 @@ structure Compared {first second : CoherentNamed} (originalLeft : Sidecar first)
     (firstStart secondStart : Nat := 0) where
   /-- The complete actual left input retained for cache reads and explicit later materialization. -/
   left : Sidecar first
-  /-- The stored complete left record is the original indexed input. -/
-  left_eq : left = originalLeft
   /-- The complete actual right input retained for cache reads and explicit later materialization. -/
   right : Sidecar second
-  /-- The stored complete right record is the original indexed input. -/
-  right_eq : right = originalRight
   /-- The actual intrinsic original-root result or the already complete original difference fallback. -/
   cache : Compared.Intrinsic originalLeft originalRight firstStart secondStart ⊕
     Compared.Materialized originalLeft originalRight
@@ -401,28 +390,64 @@ structure Compared {first second : CoherentNamed} (originalLeft : Sidecar first)
   inspectBound : Bool
   /-- The retained original difference bound and finite coverage check for both requested raw-source floors. -/
   bound : Option (Difference.Request first second)
-  /-- The stored request result is computed from the same actual retained root views or the unchanged full fallback. -/
-  bound_computed : bound = if inspectBound then
-    cache.elim (fun intrinsic =>
-      intrinsic.left.view.differenceRequest? intrinsic.right.view firstStart secondStart) (fun _ => none)
-    else none
   /-- The exact zero-or-preparation decision consumed by requests at the unchanged original difference. -/
   decision : Division.Prepared.Decision (Difference.difference first second)
-  /-- The same retained branch cache computes this exact stored decision. -/
-  decision_computed : decision = cache.elim (fun intrinsic => (intrinsic.result bound).1) Compared.Materialized.decision
   /-- The checked outcome between both unchanged original input channels. -/
   comparison : Comparison first second
-  /-- The chosen checked outcome is read from the same retained branch and decision. -/
-  comparison_eq : comparison = cache.elim
-    (fun intrinsic => (intrinsic.result bound).2) Compared.Materialized.comparison
   /-- The single memoized explicit full-difference computation on these same original inputs. -/
   materialization : Thunk (Compared.Materialized originalLeft originalRight)
-  /-- Forcing the retained thunk gives the complete original result on those same exact indexed inputs. -/
-  materialization_eq : materialization.get = compareMaterialized originalLeft originalRight
+  /-- Input-retention, branch-computation and deferred-materialization laws. -/
+  laws : ComparedLaws originalLeft originalRight firstStart secondStart left right cache inspectBound bound
+    decision comparison materialization
 
 constructive_injectivity Compared
 
 namespace Compared
+
+/-- The stored complete left record is the original indexed input. -/
+theorem left_eq {first second : CoherentNamed} {originalLeft : Sidecar first} {originalRight : Sidecar second}
+    {firstStart secondStart : Nat} (compared : Compared originalLeft originalRight firstStart secondStart) :
+    compared.left = originalLeft :=
+  compared.laws.left_eq
+
+/-- The stored complete right record is the original indexed input. -/
+theorem right_eq {first second : CoherentNamed} {originalLeft : Sidecar first} {originalRight : Sidecar second}
+    {firstStart secondStart : Nat} (compared : Compared originalLeft originalRight firstStart secondStart) :
+    compared.right = originalRight :=
+  compared.laws.right_eq
+
+/-- The stored request result is computed from the retained root views or the unchanged full fallback. -/
+theorem bound_computed {first second : CoherentNamed} {originalLeft : Sidecar first}
+    {originalRight : Sidecar second} {firstStart secondStart : Nat}
+    (compared : Compared originalLeft originalRight firstStart secondStart) :
+    compared.bound = if compared.inspectBound then
+      compared.cache.elim (fun intrinsic =>
+        intrinsic.left.view.differenceRequest? intrinsic.right.view firstStart secondStart) (fun _ => none)
+      else none :=
+  compared.laws.bound_computed
+
+/-- The same retained branch cache computes this exact stored decision. -/
+theorem decision_computed {first second : CoherentNamed} {originalLeft : Sidecar first}
+    {originalRight : Sidecar second} {firstStart secondStart : Nat}
+    (compared : Compared originalLeft originalRight firstStart secondStart) :
+    compared.decision = compared.cache.elim (fun intrinsic => (intrinsic.result compared.bound).1)
+      Compared.Materialized.decision :=
+  compared.laws.decision_computed
+
+/-- The chosen checked outcome is read from the same retained branch and decision. -/
+theorem comparison_eq {first second : CoherentNamed} {originalLeft : Sidecar first}
+    {originalRight : Sidecar second} {firstStart secondStart : Nat}
+    (compared : Compared originalLeft originalRight firstStart secondStart) :
+    compared.comparison = compared.cache.elim
+      (fun intrinsic => (intrinsic.result compared.bound).2) Compared.Materialized.comparison :=
+  compared.laws.comparison_eq
+
+/-- Forcing the retained thunk gives the complete original result on those same exact indexed inputs. -/
+theorem materialization_eq {first second : CoherentNamed} {originalLeft : Sidecar first}
+    {originalRight : Sidecar second} {firstStart secondStart : Nat}
+    (compared : Compared originalLeft originalRight firstStart secondStart) :
+    compared.materialization.get = compareMaterialized originalLeft originalRight :=
+  compared.laws.materialization_eq
 
 /-- Force the stored full-difference thunk, reusing its complete result on every later explicit materialization. -/
 @[expose] def materialize {first second : CoherentNamed} {left : Sidecar first} {right : Sidecar second}
@@ -452,8 +477,8 @@ theorem materialize_difference {first second : CoherentNamed} {originalLeft : Si
     intrinsic.left.view.differenceRequest? intrinsic.right.view firstStart secondStart else none
   let result := intrinsic.result bound
   let materialization := Thunk.mk fun _ => compareMaterialized left right
-  ⟨left, rfl, right, rfl, .inl intrinsic, inspectBound, bound, rfl,
-    result.1, rfl, result.2, rfl, materialization, rfl⟩
+  ⟨left, right, .inl intrinsic, inspectBound, bound, result.1, result.2, materialization,
+    ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
 
 /-- Disabling bound inspection retains every original result field and deferred full-difference procedure. -/
 theorem ofIntrinsic_false {first second : CoherentNamed} (left : Sidecar first) (right : Sidecar second)
@@ -461,8 +486,8 @@ theorem ofIntrinsic_false {first second : CoherentNamed} (left : Sidecar first) 
     ofIntrinsic left right firstStart secondStart intrinsic false =
       (let result := intrinsic.result none
        let materialization := Thunk.mk fun _ => compareMaterialized left right
-       ⟨left, rfl, right, rfl, .inl intrinsic, false, none, rfl,
-         result.1, rfl, result.2, rfl, materialization, rfl⟩) := by
+       ⟨left, right, .inl intrinsic, false, none, result.1, result.2, materialization,
+         ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩⟩) := by
   unfold ofIntrinsic
   rfl
 
@@ -486,9 +511,8 @@ theorem ofIntrinsic_decision {first second : CoherentNamed} (left : Sidecar firs
 @[expose] def fallback {first second : CoherentNamed} (left : Sidecar first) (right : Sidecar second)
     (firstStart secondStart : Nat) (inspectBound : Bool := false) : Compared left right firstStart secondStart :=
   let materialized := compareMaterialized left right
-  ⟨left, rfl, right, rfl, .inr materialized, inspectBound, none, by cases inspectBound <;> rfl,
-    materialized.decision, rfl,
-    materialized.comparison, rfl, Thunk.pure materialized, rfl⟩
+  ⟨left, right, .inr materialized, inspectBound, none, materialized.decision, materialized.comparison,
+    Thunk.pure materialized, ⟨rfl, rfl, by cases inspectBound <;> rfl, rfl, rfl, rfl⟩⟩
 
 end Compared
 
@@ -570,31 +594,68 @@ inductive InitialOutcome {first second : CoherentNamed}
 constructive_injectivity InitialOutcome
 
 set_option genInjectivity false in
+/-- Input-retention and difference-program laws for `InitialComparison`. -/
+structure InitialComparisonLaws {first second : CoherentNamed}
+    (originalLeft : Sidecar first) (originalRight : Sidecar second)
+    (left : Sidecar first) (right : Sidecar second)
+    (source : Geometric.GeometricApproximation)
+    (equivalent : NamedEquivalent (Difference.difference first second).name source.toApproximation.toNamed) :
+    Prop where
+  /-- The stored left data is the original supplied sidecar. -/
+  left_eq : left = originalLeft
+  /-- The stored right data is the original supplied sidecar. -/
+  right_eq : right = originalRight
+  /-- The stored difference program is computed from those same actual sidecars. -/
+  source_eq : source = left.differenceSource right
+  /-- The stored original-channel comparison is the computed comparison of those same input programs. -/
+  equivalent_eq : equivalent = source_eq.symm ▸ left.differenceSource_equivalent right
+
+set_option genInjectivity false in
 /-- Both original algebraic inputs and one computed geometric difference observation with its typed finite outcome. -/
 structure InitialComparison {first second : CoherentNamed}
     (originalLeft : Sidecar first) (originalRight : Sidecar second) where
   /-- The same actual original left owner and all its retained construction caches. -/
   left : Sidecar first
-  /-- The stored left data is the original supplied sidecar. -/
-  left_eq : left = originalLeft
   /-- The same actual original right owner and all its retained construction caches. -/
   right : Sidecar second
-  /-- The stored right data is the original supplied sidecar. -/
-  right_eq : right = originalRight
   /-- The actual computed geometric difference program consumes those same stored original inputs. -/
   source : Geometric.GeometricApproximation
-  /-- The stored difference program is computed from those same actual sidecars. -/
-  source_eq : source = left.differenceSource right
   /-- The actual original difference channel agrees with this same stored numerical program. -/
   equivalent : NamedEquivalent (Difference.difference first second).name source.toApproximation.toNamed
-  /-- The stored original-channel comparison is the computed comparison of those same input programs. -/
-  equivalent_eq : equivalent = source_eq.symm ▸ left.differenceSource_equivalent right
   /-- The once read original difference state and ball consume that same stored program and comparison. -/
   initial : Geometric.Preparation.Observation source (Difference.difference first second) equivalent
   /-- This same stored observation supplies a quantitative distinctness certificate or current inconclusivity. -/
   outcome : InitialOutcome source equivalent initial
+  /-- Input-retention and difference-program laws. -/
+  laws : InitialComparisonLaws originalLeft originalRight left right source equivalent
 
 constructive_injectivity InitialComparison
+
+namespace InitialComparison
+
+/-- The stored left data is the original supplied sidecar. -/
+theorem left_eq {first second : CoherentNamed} {originalLeft : Sidecar first} {originalRight : Sidecar second}
+    (comparison : InitialComparison originalLeft originalRight) : comparison.left = originalLeft :=
+  comparison.laws.left_eq
+
+/-- The stored right data is the original supplied sidecar. -/
+theorem right_eq {first second : CoherentNamed} {originalLeft : Sidecar first} {originalRight : Sidecar second}
+    (comparison : InitialComparison originalLeft originalRight) : comparison.right = originalRight :=
+  comparison.laws.right_eq
+
+/-- The stored difference program is computed from those same actual sidecars. -/
+theorem source_eq {first second : CoherentNamed} {originalLeft : Sidecar first} {originalRight : Sidecar second}
+    (comparison : InitialComparison originalLeft originalRight) :
+    comparison.source = comparison.left.differenceSource comparison.right :=
+  comparison.laws.source_eq
+
+/-- The stored original-channel comparison is the computed comparison of those same input programs. -/
+theorem equivalent_eq {first second : CoherentNamed} {originalLeft : Sidecar first} {originalRight : Sidecar second}
+    (comparison : InitialComparison originalLeft originalRight) :
+    comparison.equivalent = comparison.source_eq.symm ▸ comparison.left.differenceSource_equivalent comparison.right :=
+  comparison.laws.equivalent_eq
+
+end InitialComparison
 
 /-- Inspect the actual original numerical difference once for sufficient finite separation.
 
@@ -614,7 +675,7 @@ def compareInitial {first second : CoherentNamed} (left : Sidecar first) (right 
           Division.Obstruction.Zero.ZeroIdentity.incompatible_prepared
             (Difference.difference_zero_of_equivalent first second equivalent.symm) prepared)
     | .inconclusive failed => InitialOutcome.inconclusive failed computed
-  ⟨left, rfl, right, rfl, source, program.source_eq, equivalent, rfl, initial, outcome⟩
+  ⟨left, right, source, equivalent, initial, outcome, ⟨rfl, rfl, program.source_eq, rfl⟩⟩
 
 /-- Compare actual intrinsic root owners before constructing the complete algebraic difference.
 
@@ -644,7 +705,7 @@ the existing full-difference classifier is computed and retained once. Calling
       let prepared := CommonSource.prepareComparison
         first.view.input second.view.input first.view.root second.view.root firstStart secondStart
         inspectInitial inspectLocal
-      Compared.ofIntrinsic left right firstStart secondStart ⟨first, second, ⟨prepared, rfl⟩⟩ inspectBound
+      Compared.ofIntrinsic left right firstStart secondStart ⟨first, second, prepared, rfl⟩ inspectBound
 
 /-- A retained original intrinsic preparation gives the complete ordinary comparison at its same request bits.
 
@@ -659,16 +720,26 @@ theorem compare_of_intrinsic {first second : CoherentNamed} (left : Sidecar firs
     left.compare right firstStart secondStart
       intrinsic.prepared.inspectInitial intrinsic.prepared.inspectLocal inspectBound =
       Compared.ofIntrinsic left right firstStart secondStart intrinsic inspectBound := by
-  rcases intrinsic with ⟨firstInput, secondInput, ⟨prepared, same⟩⟩
+  rcases intrinsic with ⟨firstInput, secondInput, prepared, same⟩
   unfold compare
   rewrite [Compared.rootInputs_eq_some firstInput secondInput]
-  dsimp only [Compared.Intrinsic.prepared, Compared.Intrinsic.left, Compared.Intrinsic.right]
-  exact congrArg (fun retained : {value : CommonSource.PreparedComparison firstInput.view.input secondInput.view.input
-      firstInput.view.root secondInput.view.root firstStart secondStart //
-      value = CommonSource.prepareComparison firstInput.view.input secondInput.view.input
-        firstInput.view.root secondInput.view.root firstStart secondStart value.inspectInitial value.inspectLocal} =>
-    Compared.ofIntrinsic left right firstStart secondStart ⟨firstInput, secondInput, retained⟩ inspectBound)
-    (Subtype.ext same.symm)
+  dsimp only
+  have mkEq :
+      ∀ (p q : CommonSource.PreparedComparison firstInput.view.input secondInput.view.input
+          firstInput.view.root secondInput.view.root firstStart secondStart)
+        (hp : p = CommonSource.prepareComparison firstInput.view.input secondInput.view.input
+          firstInput.view.root secondInput.view.root firstStart secondStart p.inspectInitial p.inspectLocal)
+        (hq : q = CommonSource.prepareComparison firstInput.view.input secondInput.view.input
+          firstInput.view.root secondInput.view.root firstStart secondStart q.inspectInitial q.inspectLocal),
+        p = q →
+        (⟨firstInput, secondInput, p, hp⟩ : Compared.Intrinsic left right firstStart secondStart) =
+          ⟨firstInput, secondInput, q, hq⟩ := by
+    intro p q hp hq eq
+    cases eq
+    rfl
+  exact congrArg (fun retained =>
+    Compared.ofIntrinsic left right firstStart secondStart retained inspectBound)
+    (mkEq _ prepared rfl same same.symm)
 
 /-- Disabling initial inspection retains the entire original root-view discrimination and common-source computation. -/
 theorem compare_default {first second : CoherentNamed} (left : Sidecar first) (right : Sidecar second)
@@ -687,7 +758,7 @@ theorem compare_default {first second : CoherentNamed} (left : Sidecar first) (r
                       let second : Compared.RootInput right := ⟨⟨rightRoot, rightFound⟩, ⟨rightView, rightViewFound⟩⟩
                       let prepared := CommonSource.prepareComparison
                         first.view.input second.view.input first.view.root second.view.root firstStart secondStart
-                      Compared.ofIntrinsic left right firstStart secondStart ⟨first, second, ⟨prepared, rfl⟩⟩) := by
+                      Compared.ofIntrinsic left right firstStart secondStart ⟨first, second, prepared, rfl⟩) := by
   symm
   unfold compare
   split

@@ -4,6 +4,7 @@ public import Purelib.LinearAlgebra.SpectralFlow.Clusters.ProgressiveDeflation
 import Purelib.Tactic.Ring
 import Purelib.Data.Gaussian.Field
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Data.List.OfFn.Basic
 
 /-! Indexed characteristic roots at a quadratic coherent zero slice. -/
 

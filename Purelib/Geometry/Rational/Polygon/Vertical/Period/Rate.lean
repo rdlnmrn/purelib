@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Rational.Polygon.Vertical.Period.Angular
-public import Purelib.Geometry.Plane.Metric.Turning.Period.Budget
+import Purelib.Geometry.Plane.Metric.Turning.Period.Budget
 import Purelib.Data.List.Rat.Linear
 import Purelib.Data.List.Rat.Sum
 import Purelib.Integration.Partition.Interval.Reading

@@ -36,7 +36,6 @@ public import Purelib.Examples.RationalFunctions.MappedBoxSewing.PhysicalSources
 
 import Purelib.Approximation.Gaussian.Coherent.Additive
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint.Observation
@@ -54,12 +53,8 @@ public import Purelib.Data.Vector.Dependent
 import Purelib.Data.Vector.Basic
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
-import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Polynomial.Multivariate.Sparse
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
-import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 public import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Data.Gaussian.Basic
@@ -79,7 +74,6 @@ open Purelib.Data.Rat.Fraction.Cast.Order (natCast_pos_direct)
 section
 
 namespace Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain
-
 
 namespace Jacobian.Boundary.SurfaceReference.Triangle.Physical.Perimeter
 
@@ -330,7 +324,6 @@ private def period : NamedEquivalent Angular.Physical.output.name Anchors.canoni
 end EntryReadings
 
 end Jacobian.Boundary.SurfaceReference.Triangle.Physical.Perimeter
-
 
 end Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain
 

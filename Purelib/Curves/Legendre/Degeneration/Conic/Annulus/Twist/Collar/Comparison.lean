@@ -59,15 +59,15 @@ variable {height : GeometricApproximation}
     {time : Fraction.Rational} (names : PhaseNames (height := height) clipped time)
 
 /-- Recover the actual original sequence index of a retained forward-phase reading. -/
-def forwardIndex (reading : Reading names.2.val.1) : Nat :=
+def forwardIndex (reading : Reading names.2.val.forward) : Nat :=
   castState names.2.property.1 reading.state
 
 /-- Recover the actual original conjugate-sequence index of a retained backward-phase reading. -/
-def backwardIndex (reading : Reading names.2.val.2.1) : Nat :=
+def backwardIndex (reading : Reading names.2.val.backward) : Nat :=
   castState names.2.property.2 reading.state
 
 /-- An actual forward reading has exactly the indexed visible radius of the same retained phase cache. -/
-theorem forward_radius (reading : Reading names.2.val.1) :
+theorem forward_radius (reading : Reading names.2.val.forward) :
     reading.radius = quarterRadius names.1.val.errorScale (names.forwardIndex reading) := by
   have same := congrArg (fun ball : Enclosure.Ball => ball.radiusSq)
     (castState_ball names.2.property.1 reading.state)
@@ -75,7 +75,7 @@ theorem forward_radius (reading : Reading names.2.val.1) :
     (Sequence.ApproximationData.toProcess_ball names.1.val.toApproximation (names.forwardIndex reading)).2)
 
 /-- An actual backward reading has the same retained phase scale at its own original conjugate-sequence index. -/
-theorem backward_radius (reading : Reading names.2.val.2.1) :
+theorem backward_radius (reading : Reading names.2.val.backward) :
     reading.radius = quarterRadius names.1.val.errorScale (names.backwardIndex reading) := by
   have same := congrArg (fun ball : Enclosure.Ball => ball.radiusSq)
     (castState_ball names.2.property.2 reading.state)
@@ -83,7 +83,7 @@ theorem backward_radius (reading : Reading names.2.val.2.1) :
     (Sequence.ApproximationData.toProcess_ball names.1.val.conj.toApproximation (names.backwardIndex reading)).2)
 
 /-- Every possible forward reading at an admitted sweep time is an actual unit-circle sample. -/
-theorem forward_unit (inside : 0 ≤ time ∧ time ≤ 1) (reading : Reading names.2.val.1) :
+theorem forward_unit (inside : 0 ≤ time ∧ time ≤ 1) (reading : Reading names.2.val.forward) :
     Norm.Basic.normSq reading.value = 1 := by
   have possible := possible_castState names.2.property.1 reading.state reading.possible
   change names.1.val.toApproximation.Possible (names.forwardIndex reading) reading.value at possible
@@ -94,7 +94,7 @@ theorem forward_unit (inside : 0 ≤ time ∧ time ≤ 1) (reading : Reading nam
     (Twist.phase (time * Interval.Unit.clamp (height.sample later).re)).unit
 
 /-- Every possible backward reading at an admitted sweep time is the conjugate of an actual unit-circle sample. -/
-theorem backward_unit (inside : 0 ≤ time ∧ time ≤ 1) (reading : Reading names.2.val.2.1) :
+theorem backward_unit (inside : 0 ≤ time ∧ time ≤ 1) (reading : Reading names.2.val.backward) :
     Norm.Basic.normSq reading.value = 1 := by
   have possible := possible_castState names.2.property.2 reading.state reading.possible
   change names.1.val.conj.toApproximation.Possible (names.backwardIndex reading) reading.value at possible
@@ -187,7 +187,7 @@ def forward_boundary (timeInside : 0 ≤ time ∧ time ≤ 1)
     (value : Fraction.Rational) (valueInside : 0 ≤ value ∧ value ≤ 1)
     (heightBoundary : Equivalent height.toApproximation
       (Sequence.Constant.constantApproximation (⟨value, 0⟩ : Canonical))) :
-    NamedEquivalent names.2.val.1.name (Named.exact (Twist.phase (time * value)).value) := by
+    NamedEquivalent names.2.val.forward.name (Named.exact (Twist.phase (time * value)).value) := by
   let compared := phase_boundary (height := height) clipped time value timeInside valueInside heightBoundary
   have cached := compared.withSamples names.1.val.toApproximation
     (Sequence.Constant.constantApproximation (Twist.phase (time * value)).value)
@@ -202,7 +202,7 @@ def backward_boundary (timeInside : 0 ≤ time ∧ time ≤ 1)
     (value : Fraction.Rational) (valueInside : 0 ≤ value ∧ value ≤ 1)
     (heightBoundary : Equivalent height.toApproximation
       (Sequence.Constant.constantApproximation (⟨value, 0⟩ : Canonical))) :
-    NamedEquivalent names.2.val.2.1.name (Named.exact ((Twist.phase (time * value)).value.conj)) := by
+    NamedEquivalent names.2.val.backward.name (Named.exact ((Twist.phase (time * value)).value.conj)) := by
   let boundary := phase_boundary (height := height) clipped time value timeInside valueInside heightBoundary
   have cached : Equivalent names.1.val.conj.toApproximation
       (Sequence.Constant.constantApproximation ((Twist.phase (time * value)).value.conj)) :=
@@ -226,7 +226,7 @@ def backward_boundary (timeInside : 0 ≤ time ∧ time ≤ 1)
 
 /-- At time zero the retained forward phase name agrees with one, with no boundary-height premise. -/
 def forward_zero (names : PhaseNames (height := height) clipped 0) :
-    NamedEquivalent names.2.val.1.name (Named.exact 1) := by
+    NamedEquivalent names.2.val.forward.name (Named.exact 1) := by
   have samples : ∀ index, names.1.val.toApproximation.sample index = (1 : Canonical) := by
     intro index
     have cached := congrArg (fun current : GeometricApproximation => current.sample index) names.1.property
@@ -241,7 +241,7 @@ def forward_zero (names : PhaseNames (height := height) clipped 0) :
 
 /-- At time zero the retained backward phase name agrees with one, with no boundary-height premise. -/
 def backward_zero (names : PhaseNames (height := height) clipped 0) :
-    NamedEquivalent names.2.val.2.1.name (Named.exact 1) := by
+    NamedEquivalent names.2.val.backward.name (Named.exact 1) := by
   have samples : ∀ index, names.1.val.conj.toApproximation.sample index = (1 : Canonical) := by
     intro index
     have cached := congrArg (fun current : GeometricApproximation => current.sample index) names.1.property

@@ -1,4 +1,6 @@
 module
+import Purelib.Data.List.Attach
+import Purelib.Data.List.Map
 public import Purelib.Integration.Cell.Source
 public import Purelib.Integration.Partition.Length
 public import Purelib.Data.Rat.AccuracyRequest

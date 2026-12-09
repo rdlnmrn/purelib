@@ -2,7 +2,7 @@ module
 
 public import Purelib.Examples.Geometry.Sphere.Reference.Curved.Phi.Area
 public import Purelib.Geometry.Plane.Metric.Connection.Scaled.Integral.Area
-public import Purelib.Geometry.Plane.Metric.Connection.Scaled.Integral.Area.FrameChange
+import Purelib.Geometry.Plane.Metric.Connection.Scaled.Integral.Area.FrameChange
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Observation
 import Purelib.RationalFunctions.Curve.Turning.Map
 import Purelib.RationalFunctions.Curve.Turning.Map.Differential
@@ -69,24 +69,25 @@ private theorem nativeTwo_domain (quarter : Quadrant) (cell : Fin 2) (point : Ca
   · have defined : (Curvature.triangleMaps.get quarter).Defined (⟨point.re, point.im⟩ : Point Rational) := by
       rewrite [Curvature.triangle_original]
       exact Sector.Triangle.Radial.Map.defined quarter _
-    exact preimage_region_domain quarter (areaCaches.get quarter).1 (triangleRegion quarter) _ defined
+    exact preimage_region_domain quarter (areaCaches.get quarter).inverse (triangleRegion quarter) _ defined
       (Sector.Triangle.Integral.contains (Curvature.triangle_original quarter) _ inside).1
   · have defined : (capMaps quarter).Defined (⟨point.re, point.im⟩ : Point Rational) := by
       rewrite [cap_original]
       exact Sector.Cap.Map.defined (preparations.get quarter) _
-    exact preimage_region_domain quarter (areaCaches.get quarter).1 (capRegion quarter) _ defined
+    exact preimage_region_domain quarter (areaCaches.get quarter).inverse (capRegion quarter) _ defined
       (Sector.Cap.Integral.contains (preparations.get quarter) (cap_original quarter) _ inside).1
 
 /-- The original phi expression bank is admitted at each retained native cell point. -/
 private theorem nativeTwo_chart_admitted (quarter : Quadrant) (cell : Fin 2) (point : Canonical)
     (inside : Box.unit.Contains point) :
-    (caches.2.get quarter).2.1.Admitted (((nativeTwoRegions quarter).get cell).1.eval ⟨point.re, point.im⟩) :=
+    (caches.2.get quarter).expressions.Admitted (((nativeTwoRegions quarter).get cell).1.eval ⟨point.re, point.im⟩) :=
   row_admitted quarter (caches.2.get quarter) _ (nativeTwo_domain quarter cell point inside).2
 
 /-- The chart differential reads the original row at the original preimage point. -/
 private def nativeTwo_chart_data (quarter : Quadrant) (cell : Fin 2) (point : Canonical)
     (inside : Box.unit.Contains point) :
-    RationalMap.Differential (caches.2.get quarter).2.1 _ (nativeTwo_chart_admitted quarter cell point inside) :=
+    RationalMap.Differential (caches.2.get quarter).expressions _
+      (nativeTwo_chart_admitted quarter cell point inside) :=
   RationalMap.Differential.ofPoint _ _ _
 
 /-- The physical image of each original native cell uses its original target region map. -/
@@ -123,8 +124,8 @@ private theorem nativeTwo_target_geometry (quarter : Quadrant) (cell : Fin 2) (p
   · have defined : (Curvature.triangleMaps.get quarter).Defined (⟨point.re, point.im⟩ : Point Rational) := by
       rewrite [Curvature.triangle_original]
       exact Sector.Triangle.Radial.Map.defined quarter _
-    have geometry := area_preimage_geometry quarter (caches.2.get quarter) (areaCaches.get quarter).1
-      (areaCaches.get quarter).2.1.get (Curvature.trianglePartials.get quarter) (triangleRegion quarter)
+    have geometry := area_preimage_geometry quarter (caches.2.get quarter) (areaCaches.get quarter).inverse
+      (areaCaches.get quarter).inverseExpressions.get (Curvature.trianglePartials.get quarter) (triangleRegion quarter)
       ⟨point.re, point.im⟩ defined
       (Sector.Triangle.Integral.contains (Curvature.triangle_original quarter) _ inside).1
       (nativeTwo_chart_data quarter 0 point inside)
@@ -132,8 +133,8 @@ private theorem nativeTwo_target_geometry (quarter : Quadrant) (cell : Fin 2) (p
   · have defined : (capMaps quarter).Defined (⟨point.re, point.im⟩ : Point Rational) := by
       rewrite [cap_original]
       exact Sector.Cap.Map.defined (preparations.get quarter) _
-    have geometry := area_preimage_geometry quarter (caches.2.get quarter) (areaCaches.get quarter).1
-      (areaCaches.get quarter).2.1.get (capPartials.get quarter) (capRegion quarter)
+    have geometry := area_preimage_geometry quarter (caches.2.get quarter) (areaCaches.get quarter).inverse
+      (areaCaches.get quarter).inverseExpressions.get (capPartials.get quarter) (capRegion quarter)
       ⟨point.re, point.im⟩ defined
       (Sector.Cap.Integral.contains (preparations.get quarter) (cap_original quarter) _ inside).1
       (nativeTwo_chart_data quarter 1 point inside)
@@ -151,104 +152,124 @@ public def nativeTwoChartArea (quarter : Quadrant) :
   let factor := density_on quarter row
   let compactFactor := compact_density_on quarter
   let data := nativeTwo_chart_data quarter
-  let originalAdmitted := fun cell point inside => row.2.2.1.source_admitted (data cell point inside)
+  let originalAdmitted := fun cell point inside => row.pullback.source_admitted (data cell point inside)
     (metric_admitted (data cell point inside).image)
   let admitted := fun cell point inside => compact_admitted quarter row _ (nativeTwo_domain quarter cell point inside).2
   let originalBanks : Thunk (OriginalSourceExpressions quarter row) := Thunk.mk fun _ =>
-    let partials := Field.Expressions.ofMetric row.2.2.1.source
+    let partials := Field.Expressions.ofMetric row.pullback.source
     ⟨partials, Connection.Expressions.ofPartials partials⟩
   let originalCurvature := Thunk.mk fun _ => Metric.Curvature.Expressions.ofConnection originalBanks.get.2
   let originalScaled := Thunk.mk fun _ => Connection.Scaled.ofCurvature originalCurvature.get factor.factorization
   exact {
-    physicalMetrics := fun _ => metric
-    physicalPartials := fun _ => metricPartials
-    physicalConnections := fun _ => connectionExpressions
-    physicalCurvatures := fun _ => curvatureExpressions
-    physicalDensities := fun _ => density
-    physicalFactors := fun _ => densityFactor.factorization
-    physicalScaled := fun _ => scaled
-    charts := fun _ => row.1.val
-    chartExpressions := fun _ => row.2.1
-    pullbacks := fun _ => row.2.2.1
-    localPartials := fun _ => originalBanks.get.1
-    localConnections := fun _ => originalBanks.get.2
-    localCurvatures := fun _ => originalCurvature.get
-    localDensities := fun _ => row.2.2.2.1.val
-    localFactors := fun _ => factor.factorization
-    localScaled := fun _ => originalScaled.get
-    xx := fun _ => (compact_identities quarter row).1.symm
-    xy := fun _ => (compact_identities quarter row).2.1.symm
-    yy := fun _ => (compact_identities quarter row).2.2.symm
-    regionDefined := fun cell point inside => (nativeTwo_domain quarter cell point inside).1
-    chartAdmitted := nativeTwo_chart_admitted quarter
-    chartData := data
-    third := fun _ => (areaCaches.get quarter).2.2.1.get
-    thirdValues := fun cell point inside => RationalMap.ThirdDerivatives.Values.ofPoint
-      (areaCaches.get quarter).2.2.1.get (data cell point inside)
-    cellAdmitted := admitted
-    cellValues := fun cell point inside => Metric.Curvature.Values.ofExpressions
-      (sourceExpressions.get quarter).2 _ (admitted cell point inside)
-    physicalAdmitted := fun cell point inside => metric_admitted (data cell point inside).image
-    physicalValues := fun cell point inside => Metric.Curvature.Values.ofExpressions connectionExpressions _
-      (metric_admitted (data cell point inside).image)
-    localValues := fun cell point inside => Metric.Curvature.Values.ofExpressions
-      originalBanks.get.2 _ (originalAdmitted cell point inside)
-    cellDefined := fun cell point inside => compactFactor.density_defined _ (admitted cell point inside)
-      (nativeTwo_domain quarter cell point inside).2
-    localDefined := fun cell point inside => factor.density_defined _ (originalAdmitted cell point inside)
-      (nativeTwo_domain quarter cell point inside).2
-    physicalDefined := fun cell point inside => density_defined (data cell point inside).image
-    cellPositive := fun cell point inside => compactFactor.density_positive _ (admitted cell point inside)
-      (nativeTwo_domain quarter cell point inside).2
-    localPositive := fun cell point inside => factor.density_positive _ (originalAdmitted cell point inside)
-      (nativeTwo_domain quarter cell point inside).2
-    physicalPositive := fun cell point inside => density_positive (data cell point inside).image
-    composites := nativeTwoTargets quarter
-    compositeExpressions := nativeTwoTargetExpressions quarter
-    compositeDefined := nativeTwo_target_defined quarter
-    compositeImage := fun cell point inside => (nativeTwo_target_geometry quarter cell point inside).1
-    compositeJacobian := fun cell point inside => (nativeTwo_target_geometry quarter cell point inside).2
-    orientation := fun _ => 1
-    orientationSquare := fun _ => by decide
-    orientationPositive := fun cell point inside => by
-      rewrite [Fraction.Field.one_mul]
-      exact map_positive quarter row _ (nativeTwo_domain quarter cell point inside).2 (data cell point inside)
+    cells := fun cell => {
+      physicalMetric := metric
+      physical := {
+        partials := metricPartials
+        connection := connectionExpressions
+        curvature := curvatureExpressions
+        density := density
+        factor := densityFactor.factorization
+        scaled := scaled
+      }
+      chart := {
+        map := row.map
+        expressions := row.expressions
+        third := (areaCaches.get quarter).thirdDerivatives.get
+        pullback := row.pullback
+      }
+      localMetric := {
+        partials := originalBanks.get.1
+        connection := originalBanks.get.2
+        curvature := originalCurvature.get
+        density := row.density
+        factor := factor.factorization
+        scaled := originalScaled.get
+      }
+      identities := {
+        xx := (compact_identities quarter row).1.symm
+        xy := (compact_identities quarter row).2.1.symm
+        yy := (compact_identities quarter row).2.2.symm
+      }
+      jets := fun point inside => {
+        regionDefined := (nativeTwo_domain quarter cell point inside).1
+        chartAdmitted := nativeTwo_chart_admitted quarter cell point inside
+        chartData := data cell point inside
+        thirdValues := RationalMap.ThirdDerivatives.Values.ofPoint
+          (areaCaches.get quarter).thirdDerivatives.get (data cell point inside)
+        cellAdmitted := admitted cell point inside
+        cellValues := Metric.Curvature.Values.ofExpressions
+          (sourceExpressions.get quarter).2 _ (admitted cell point inside)
+        physicalAdmitted := metric_admitted (data cell point inside).image
+        physicalValues := Metric.Curvature.Values.ofExpressions connectionExpressions _
+          (metric_admitted (data cell point inside).image)
+        localValues := Metric.Curvature.Values.ofExpressions
+          originalBanks.get.2 _ (originalAdmitted cell point inside)
+      }
+      densities := fun point inside => {
+        cellDefined := compactFactor.density_defined _ (admitted cell point inside)
+          (nativeTwo_domain quarter cell point inside).2
+        localDefined := factor.density_defined _ (originalAdmitted cell point inside)
+          (nativeTwo_domain quarter cell point inside).2
+        physicalDefined := density_defined (data cell point inside).image
+        cellPositive := compactFactor.density_positive _ (admitted cell point inside)
+          (nativeTwo_domain quarter cell point inside).2
+        localPositive := factor.density_positive _ (originalAdmitted cell point inside)
+          (nativeTwo_domain quarter cell point inside).2
+        physicalPositive := density_positive (data cell point inside).image
+      }
+      composite := {
+        map := nativeTwoTargets quarter cell
+        expressions := nativeTwoTargetExpressions quarter cell
+        defined := nativeTwo_target_defined quarter cell
+        image := fun point inside => (nativeTwo_target_geometry quarter cell point inside).1
+        jacobian := fun point inside => (nativeTwo_target_geometry quarter cell point inside).2
+      }
+      orientation := {
+        sign := 1
+        square := by decide
+        positive := fun point inside => by
+          rewrite [Fraction.Field.one_mul]
+          exact map_positive quarter row _ (nativeTwo_domain quarter cell point inside).2 (data cell point inside)
+      }
+    }
   }
 
 /-- The triangle cell keeps the original phi chart, target map and positive orientation. -/
 public theorem nativeTwoChartArea_triangle (quarter : Quadrant) :
-    (nativeTwoChartArea quarter).charts 0 = (caches.2.get quarter).1.val ∧
-      (nativeTwoChartArea quarter).composites 0 = Curvature.triangleMaps.get quarter ∧
-      (nativeTwoChartArea quarter).orientation 0 = 1 := by
+    ((nativeTwoChartArea quarter).cells 0).chart.map = (caches.2.get quarter).map ∧
+      ((nativeTwoChartArea quarter).cells 0).composite.map = Curvature.triangleMaps.get quarter ∧
+      ((nativeTwoChartArea quarter).cells 0).orientation.sign = 1 := by
   exact ⟨rfl, rfl, rfl⟩
 
 /-- The original triangle chart retains the sphere's physical curvature coefficient. -/
 public theorem nativeTwoChartArea_triangle_curvatureCoefficient (quarter : Quadrant) :
-    ((nativeTwoChartArea quarter).physicalScaled 0).curvatureCoefficient = scaled.curvatureCoefficient := (rfl)
+    ((nativeTwoChartArea quarter).cells 0).physical.scaled.curvatureCoefficient =
+      scaled.curvatureCoefficient := (rfl)
 
 /-- The original triangle chart retains the determinant of its saved composite derivatives. -/
 public theorem nativeTwoChartArea_triangle_determinant (quarter : Quadrant) :
-    ((nativeTwoChartArea quarter).compositeExpressions 0).determinant =
+    ((nativeTwoChartArea quarter).cells 0).composite.expressions.determinant =
       (Curvature.trianglePartials.get quarter).determinant := (rfl)
 
 /-- The cap cell keeps the same original phi chart and its separately retained target map. -/
 public theorem nativeTwoChartArea_cap (quarter : Quadrant) :
-    (nativeTwoChartArea quarter).charts 1 = (caches.2.get quarter).1.val ∧
-      (nativeTwoChartArea quarter).composites 1 = capMaps quarter ∧
-      (nativeTwoChartArea quarter).orientation 1 = 1 := by
+    ((nativeTwoChartArea quarter).cells 1).chart.map = (caches.2.get quarter).map ∧
+      ((nativeTwoChartArea quarter).cells 1).composite.map = capMaps quarter ∧
+      ((nativeTwoChartArea quarter).cells 1).orientation.sign = 1 := by
   exact ⟨rfl, rfl, rfl⟩
 
 /-- The original cap chart retains the sphere's physical curvature coefficient. -/
 public theorem nativeTwoChartArea_cap_curvatureCoefficient (quarter : Quadrant) :
-    ((nativeTwoChartArea quarter).physicalScaled 1).curvatureCoefficient = scaled.curvatureCoefficient := (rfl)
+    ((nativeTwoChartArea quarter).cells 1).physical.scaled.curvatureCoefficient =
+      scaled.curvatureCoefficient := (rfl)
 
 /-- Both original native cells have positive unit chart orientation. -/
 public theorem nativeTwoChartArea_orientation (quarter : Quadrant) (cell : Fin 2) :
-    (nativeTwoChartArea quarter).orientation cell = 1 := (rfl)
+    ((nativeTwoChartArea quarter).cells cell).orientation.sign = 1 := (rfl)
 
 /-- Each original native cell retains the sphere's physical connection forms. -/
 public theorem nativeTwoChartArea_physicalForms (quarter : Quadrant) (cell : Fin 2) :
-    ((nativeTwoChartArea quarter).physicalScaled cell).forms = scaled.forms := (rfl)
+    ((nativeTwoChartArea quarter).cells cell).physical.scaled.forms = scaled.forms := (rfl)
 
 /-- Multiplying a rational form component by one preserves its coefficient identity. -/
 private theorem physicalIdentity_one (form : RationalFunction 2) :
@@ -264,10 +285,11 @@ have unit orientation and use the retained sphere physical forms.
 -/
 public theorem nativeTwoChartArea_physicalIdentity (quarter : Quadrant) (cell direction : Fin 2) :
     (scaled.forms.get direction).Identity
-      (RationalFunction.mul (RationalFunction.constant ((nativeTwoChartArea quarter).orientation cell))
-        (((nativeTwoChartArea quarter).physicalScaled cell).forms.get direction)) := by
-  have same : RationalFunction.mul (RationalFunction.constant ((nativeTwoChartArea quarter).orientation cell))
-        (((nativeTwoChartArea quarter).physicalScaled cell).forms.get direction) =
+      (RationalFunction.mul (RationalFunction.constant ((nativeTwoChartArea quarter).cells cell).orientation.sign)
+        (((nativeTwoChartArea quarter).cells cell).physical.scaled.forms.get direction)) := by
+  have same : RationalFunction.mul
+        (RationalFunction.constant ((nativeTwoChartArea quarter).cells cell).orientation.sign)
+        (((nativeTwoChartArea quarter).cells cell).physical.scaled.forms.get direction) =
       RationalFunction.mul (RationalFunction.constant 1) (scaled.forms.get direction) :=
     congrArg₂ RationalFunction.mul
       (congrArg RationalFunction.constant (nativeTwoChartArea_orientation quarter cell))
@@ -290,10 +312,10 @@ public theorem nativeTwoChartArea_observation_requests (quarter : Quadrant) (cel
     (first second : Rational) (firstPositive : 0 < first) (secondPositive : 0 < second)
     (state : ((nativeTwoAreas quarter).get cell).output.name.process.State) :
     let view := nativeTwoChartArea quarter
-    let source := fun point : Canonical => -view.orientation cell *
-      (view.physicalScaled cell).curvatureCoefficient.eval
-        (Point.environment ((view.composites cell).eval ⟨point.re, point.im⟩)) *
-      (view.compositeExpressions cell).determinant.eval
+    let source := fun point : Canonical => -(view.cells cell).orientation.sign *
+      (view.cells cell).physical.scaled.curvatureCoefficient.eval
+        (Point.environment ((view.cells cell).composite.map.eval ⟨point.re, point.im⟩)) *
+      (view.cells cell).composite.expressions.determinant.eval
         (fun component => if component.val = 0 then point.re else point.im)
     let firstRadius := Family.Integrates.outputRequestRadius Box.unit first
     let firstDepth := Family.Integrates.requestDepth 64 firstRadius
@@ -356,7 +378,7 @@ public theorem nativeTriangleSide_defined (quarter : Quadrant) (side : Fin 4) (t
   rcases (by decide : ∀ side : Fin 4, side = 0 ∨ side = 1 ∨ side = 2 ∨ side = 3) side with
     rfl | rfl | rfl | rfl
   · exact native_side_defined quarter 0 time
-  · exact (innerChords.get quarter).2.2.2.2.2.1.defined time
+  · exact (innerChords.get quarter).horizontal.defined time
       (inner_domains quarter (innerChords.get quarter) time lower upper).2.2
   · exact native_side_defined quarter 2 time
   · exact Line.segment_defined 0 0 time
@@ -385,7 +407,7 @@ public theorem nativeTriangleSide_inside (quarter : Quadrant) (side : Fin 4) (ti
 /-- The actual phi chart is defined at each retained triangle side point. -/
 public theorem nativeTriangleSide_chartDefined (quarter : Quadrant) (side : Fin 4) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
-    ((nativeTwoChartArea quarter).charts 0).Defined
+    ((nativeTwoChartArea quarter).cells 0).chart.map.Defined
       (((nativeTriangleSidePreparations quarter).get side).chartPoint time) := by
   rewrite [(nativeTwoChartArea_triangle quarter).1]
   exact (row_admitted quarter (caches.2.get quarter) _
@@ -393,7 +415,7 @@ public theorem nativeTriangleSide_chartDefined (quarter : Quadrant) (side : Fin 
 
 /-- The chart image family remains indexed by the same four original preparations. -/
 public abbrev NativeTriangleImages (quarter : Quadrant) (prepared : NativeTrianglePreparations quarter) :=
-  DependentVector (fun side => (prepared.get side).Composition ((nativeTwoChartArea quarter).charts 0))
+  DependentVector (fun side => (prepared.get side).Composition ((nativeTwoChartArea quarter).cells 0).chart.map)
 
 /-- Both first-derivative banks remain attached to each original chart composition. -/
 public abbrev NativeTriangleImageFirsts (quarter : Quadrant) (prepared : NativeTrianglePreparations quarter)
@@ -414,11 +436,12 @@ first banks describe its actual source coordinate map and composite map.
 public def nativeTriangleImageCaches (quarter : Quadrant) :
     (prepared : {value : NativeTrianglePreparations quarter // value = nativeTriangleSidePreparations quarter}) ×
     (images : {value : NativeTriangleImages quarter prepared.val // ∀ side,
-      value.get side = Prepared.Composition.prepare (prepared.val.get side) ((nativeTwoChartArea quarter).charts 0)}) ×
+      value.get side = Prepared.Composition.prepare (prepared.val.get side)
+        ((nativeTwoChartArea quarter).cells 0).chart.map}) ×
       NativeTriangleImageFirsts quarter prepared.val images.val := by
   let prepared := nativeTriangleSidePreparations quarter
   let image := fun side : Fin 4 =>
-    Prepared.Composition.prepare (prepared.get side) ((nativeTwoChartArea quarter).charts 0)
+    Prepared.Composition.prepare (prepared.get side) ((nativeTwoChartArea quarter).cells 0).chart.map
   let images := DependentVector.ofFn image
   let firsts : NativeTriangleImageFirsts quarter prepared images := DependentVector.ofFn fun side : Fin 4 =>
     let source := (images.get side).coordinates.val
@@ -465,7 +488,7 @@ public theorem nativeTriangleImage_defined (quarter : Quadrant) (side : Fin 4) (
     (lower : 0 ≤ time) (upper : time ≤ 1) :
     ((nativeTriangleImageCaches quarter).2.1.val.get side).target.curve.denominatorAt time ≠ 0 := by
   let cached := nativeTriangleImageCaches quarter
-  have chart : ((nativeTwoChartArea quarter).charts 0).Defined
+  have chart : ((nativeTwoChartArea quarter).cells 0).chart.map.Defined
       ((cached.1.val.get side).chartPoint time) := by
     rewrite [cached.1.property]
     exact nativeTriangleSide_chartDefined quarter side time lower upper
@@ -475,14 +498,14 @@ public theorem nativeTriangleImage_defined (quarter : Quadrant) (side : Fin 4) (
 public theorem nativeTriangleImage_point (quarter : Quadrant) (side : Fin 4) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
     ((nativeTriangleImageCaches quarter).2.1.val.get side).target.curve.point time =
-      ⟨(((nativeTwoChartArea quarter).charts 0).eval
+      ⟨(((nativeTwoChartArea quarter).cells 0).chart.map.eval
           (((nativeTriangleImageCaches quarter).1.val.get side).chartPoint time)).x,
-        (((nativeTwoChartArea quarter).charts 0).eval
+        (((nativeTwoChartArea quarter).cells 0).chart.map.eval
           (((nativeTriangleImageCaches quarter).1.val.get side).chartPoint time)).y⟩ := by
   let cached := nativeTriangleImageCaches quarter
   let image := cached.2.1.val.get side
   have source := nativeTriangleSide_defined quarter side time lower upper
-  have chart : ((nativeTwoChartArea quarter).charts 0).Defined
+  have chart : ((nativeTwoChartArea quarter).cells 0).chart.map.Defined
       ((cached.1.val.get side).chartPoint time) := by
     rewrite [cached.1.property]
     exact nativeTriangleSide_chartDefined quarter side time lower upper
@@ -497,7 +520,7 @@ public theorem nativeTriangleImage_tangent (quarter : Quadrant) (side : Fin 4) (
       (((nativeTriangleImageCaches quarter).2.1.val.get side).differential.tangent time).im⟩ : Point Rational) =
       Point.Vector.transform (Matrix.RationalFunctions.eval
         (Point.environment (((nativeTriangleImageCaches quarter).1.val.get side).chartPoint time))
-          ((nativeTwoChartArea quarter).chartExpressions 0).jacobian)
+          ((nativeTwoChartArea quarter).cells 0).chart.expressions.jacobian)
         (((nativeTriangleImageCaches quarter).1.val.get side).chartTangent time) := by
   have genericTangentJacobian
       {curve : Purelib.RationalFunctions.Curve.RationalCurve} {start stop : Rational}
@@ -522,9 +545,9 @@ public theorem nativeTriangleImage_tangent (quarter : Quadrant) (side : Fin 4) (
   let cached := nativeTriangleImageCaches quarter
   let image := cached.2.1.val.get side
   let firsts := cached.2.2.get side
-  let chartExpressions := (nativeTwoChartArea quarter).chartExpressions 0
+  let chartExpressions := ((nativeTwoChartArea quarter).cells 0).chart.expressions
   have source := nativeTriangleSide_defined quarter side time lower upper
-  have chart : ((nativeTwoChartArea quarter).charts 0).Defined
+  have chart : ((nativeTwoChartArea quarter).cells 0).chart.map.Defined
       ((cached.1.val.get side).chartPoint time) := by
     rewrite [cached.1.property]
     exact nativeTriangleSide_chartDefined quarter side time lower upper
@@ -555,7 +578,7 @@ public theorem nativeTriangle_inner_geometry (quarter : Quadrant) :
     · change time = 0 + (time * (1 - 0) + 0 * (1 - 1))
       ring1
   · have reading := (inner_region_points quarter (innerChords.get quarter) time lower upper).1
-    change (innerChords.get quarter).2.2.2.2.2.1.curve.point time =
+    change (innerChords.get quarter).horizontal.curve.point time =
       (⟨((triangleRegion quarter).1.val.eval ⟨1, time⟩).x,
         ((triangleRegion quarter).1.val.eval ⟨1, time⟩).y⟩ : Canonical)
     have coordinates := congrArg (fun value : Point Rational => (⟨value.x, value.y⟩ : Canonical)) reading
@@ -608,9 +631,9 @@ public theorem nativeTriangle_collapsed_geometry (quarter : Quadrant) :
   have mapped := (nativeTwo_target_geometry quarter 0 ⟨0, 1 - time⟩ inside).1.trans
     (nativeTwo_chart_data quarter 0 ⟨0, 1 - time⟩ inside).image_eq
   change (Curvature.triangleMaps.get quarter).eval ⟨0, 1 - time⟩ =
-    (caches.2.get quarter).1.val.eval ((triangleRegion quarter).1.val.eval ⟨0, 1 - time⟩) at mapped
+    (caches.2.get quarter).map.eval ((triangleRegion quarter).1.val.eval ⟨0, 1 - time⟩) at mapped
   have rowReading := congrArg (fun chart : RationalMap =>
-    chart.eval ((triangleRegion quarter).1.val.eval ⟨0, 1 - time⟩)) (caches.2.get quarter).1.property
+    chart.eval ((triangleRegion quarter).1.val.eval ⟨0, 1 - time⟩)) (caches.2.get quarter).map_eq
   have chartZero : (Sector.Triangle.toSector quarter).eval ((triangleRegion quarter).1.val.eval ⟨0, 1 - time⟩) =
       (⟨0, 0⟩ : Point Rational) := rowReading.symm.trans (mapped.symm.trans targetZero)
   have origin : Sector.Triangle.parameterize quarter 0 0 = (⟨0, 0⟩ : Point Rational) := by
@@ -659,7 +682,7 @@ public theorem nativeTriangle_outgoing_region_point (quarter : Quadrant) (time :
   let native := (nativeSide quarter 0).2.1.chartPoint time
   have nativeInside : Sector.Triangle.Contains quarter native :=
     native_side_inside quarter 0 time lower upper
-  let data := RationalMap.Differential.ofPoint (caches.2.get quarter).2.1 native
+  let data := RationalMap.Differential.ofPoint (caches.2.get quarter).expressions native
     (row_admitted quarter (caches.2.get quarter) native nativeInside)
   have jets := side_chart_jets quarter (caches.2.get quarter) 0 time data
   have physical := Signed.SideSources.triangle_positions quarter 0 time
@@ -671,18 +694,18 @@ public theorem nativeTriangle_outgoing_region_point (quarter : Quadrant) (time :
     apply Point.ext
     · exact congrArg Canonical.re physical
     · exact congrArg Canonical.im physical
-  have nativeImage : (caches.2.get quarter).1.val.eval native =
+  have nativeImage : (caches.2.get quarter).map.eval native =
       (Curvature.triangleMaps.get quarter).eval point :=
     data.image_eq.symm.trans (jets.1.symm.trans physicalPoint)
   have regionImage := (nativeTwo_target_geometry quarter 0 ⟨point.x, point.y⟩ inside).1.trans
     (nativeTwo_chart_data quarter 0 ⟨point.x, point.y⟩ inside).image_eq
   change (Curvature.triangleMaps.get quarter).eval point =
-    (caches.2.get quarter).1.val.eval ((triangleRegion quarter).1.val.eval point) at regionImage
+    (caches.2.get quarter).map.eval ((triangleRegion quarter).1.val.eval point) at regionImage
   have sameImage := nativeImage.trans regionImage
   have nativeRow := congrArg (fun chart : RationalMap => chart.eval native)
-    (caches.2.get quarter).1.property
+    (caches.2.get quarter).map_eq
   have regionRow := congrArg (fun chart : RationalMap => chart.eval ((triangleRegion quarter).1.val.eval point))
-    (caches.2.get quarter).1.property
+    (caches.2.get quarter).map_eq
   have sameSector : (Sector.Triangle.toSector quarter).eval native =
       (Sector.Triangle.toSector quarter).eval ((triangleRegion quarter).1.val.eval point) :=
     nativeRow.symm.trans (sameImage.trans regionRow)
@@ -709,7 +732,7 @@ public theorem nativeTriangle_outgoing_region_tangent (quarter : Quadrant) (time
     Signed.SideSources.parameters_inside 0 time lower upper
   let native := (nativeSide quarter 0).2.1.chartPoint time
   have nativeInside : Sector.Triangle.Contains quarter native := native_side_inside quarter 0 time lower upper
-  let data := RationalMap.Differential.ofPoint (caches.2.get quarter).2.1 native
+  let data := RationalMap.Differential.ofPoint (caches.2.get quarter).expressions native
     (row_admitted quarter (caches.2.get quarter) native nativeInside)
   let regionData := nativeTwo_chart_data quarter 0 ⟨point.x, point.y⟩ inside
   have points : native = (triangleRegion quarter).1.val.eval point :=
@@ -793,7 +816,7 @@ public theorem nativeTriangle_returning_region_point (quarter : Quadrant) (time 
   let native := (nativeSide quarter 2).2.1.chartPoint time
   have nativeInside : Sector.Triangle.Contains quarter native :=
     native_side_inside quarter 2 time lower upper
-  let data := RationalMap.Differential.ofPoint (caches.2.get quarter).2.1 native
+  let data := RationalMap.Differential.ofPoint (caches.2.get quarter).expressions native
     (row_admitted quarter (caches.2.get quarter) native nativeInside)
   have jets := side_chart_jets quarter (caches.2.get quarter) 2 time data
   have physical := Signed.SideSources.triangle_positions quarter 2 time
@@ -805,18 +828,18 @@ public theorem nativeTriangle_returning_region_point (quarter : Quadrant) (time 
     apply Point.ext
     · exact congrArg Canonical.re physical
     · exact congrArg Canonical.im physical
-  have nativeImage : (caches.2.get quarter).1.val.eval native =
+  have nativeImage : (caches.2.get quarter).map.eval native =
       (Curvature.triangleMaps.get quarter).eval point :=
     data.image_eq.symm.trans (jets.1.symm.trans physicalPoint)
   have regionImage := (nativeTwo_target_geometry quarter 0 ⟨point.x, point.y⟩ inside).1.trans
     (nativeTwo_chart_data quarter 0 ⟨point.x, point.y⟩ inside).image_eq
   change (Curvature.triangleMaps.get quarter).eval point =
-    (caches.2.get quarter).1.val.eval ((triangleRegion quarter).1.val.eval point) at regionImage
+    (caches.2.get quarter).map.eval ((triangleRegion quarter).1.val.eval point) at regionImage
   have sameImage := nativeImage.trans regionImage
   have nativeRow := congrArg (fun chart : RationalMap => chart.eval native)
-    (caches.2.get quarter).1.property
+    (caches.2.get quarter).map_eq
   have regionRow := congrArg (fun chart : RationalMap => chart.eval ((triangleRegion quarter).1.val.eval point))
-    (caches.2.get quarter).1.property
+    (caches.2.get quarter).map_eq
   have sameSector : (Sector.Triangle.toSector quarter).eval native =
       (Sector.Triangle.toSector quarter).eval ((triangleRegion quarter).1.val.eval point) :=
     nativeRow.symm.trans (sameImage.trans regionRow)
@@ -843,7 +866,7 @@ public theorem nativeTriangle_returning_region_tangent (quarter : Quadrant) (tim
     Signed.SideSources.parameters_inside 2 time lower upper
   let native := (nativeSide quarter 2).2.1.chartPoint time
   have nativeInside : Sector.Triangle.Contains quarter native := native_side_inside quarter 2 time lower upper
-  let data := RationalMap.Differential.ofPoint (caches.2.get quarter).2.1 native
+  let data := RationalMap.Differential.ofPoint (caches.2.get quarter).expressions native
     (row_admitted quarter (caches.2.get quarter) native nativeInside)
   let regionData := nativeTwo_chart_data quarter 0 ⟨point.x, point.y⟩ inside
   have points : native = (triangleRegion quarter).1.val.eval point :=
@@ -945,7 +968,7 @@ public theorem nativeCap_outer_region_point (quarter : Quadrant) (time : Rationa
   let native := (nativeSide quarter 1).2.1.chartPoint time
   have nativeInside : Sector.Triangle.Contains quarter native :=
     native_side_inside quarter 1 time lower upper
-  let data := RationalMap.Differential.ofPoint (caches.2.get quarter).2.1 native
+  let data := RationalMap.Differential.ofPoint (caches.2.get quarter).expressions native
     (row_admitted quarter (caches.2.get quarter) native nativeInside)
   have jets := side_chart_jets quarter (caches.2.get quarter) 1 time data
   have physical := Signed.SideSources.cap_positions quarter 1 time
@@ -957,18 +980,18 @@ public theorem nativeCap_outer_region_point (quarter : Quadrant) (time : Rationa
     apply Point.ext
     · exact congrArg Canonical.re physical
     · exact congrArg Canonical.im physical
-  have nativeImage : (caches.2.get quarter).1.val.eval native =
+  have nativeImage : (caches.2.get quarter).map.eval native =
       (capMaps quarter).eval point :=
     data.image_eq.symm.trans (jets.1.symm.trans physicalPoint)
   have regionImage := (nativeTwo_target_geometry quarter 1 ⟨point.x, point.y⟩ inside).1.trans
     (nativeTwo_chart_data quarter 1 ⟨point.x, point.y⟩ inside).image_eq
   change (capMaps quarter).eval point =
-    (caches.2.get quarter).1.val.eval ((capRegion quarter).1.val.eval point) at regionImage
+    (caches.2.get quarter).map.eval ((capRegion quarter).1.val.eval point) at regionImage
   have sameImage := nativeImage.trans regionImage
   have nativeRow := congrArg (fun chart : RationalMap => chart.eval native)
-    (caches.2.get quarter).1.property
+    (caches.2.get quarter).map_eq
   have regionRow := congrArg (fun chart : RationalMap => chart.eval ((capRegion quarter).1.val.eval point))
-    (caches.2.get quarter).1.property
+    (caches.2.get quarter).map_eq
   have sameSector : (Sector.Triangle.toSector quarter).eval native =
       (Sector.Triangle.toSector quarter).eval ((capRegion quarter).1.val.eval point) :=
     nativeRow.symm.trans (sameImage.trans regionRow)
@@ -995,7 +1018,7 @@ public theorem nativeCap_outer_region_tangent (quarter : Quadrant) (time : Ratio
     Signed.SideSources.parameters_inside 1 time lower upper
   let native := (nativeSide quarter 1).2.1.chartPoint time
   have nativeInside : Sector.Triangle.Contains quarter native := native_side_inside quarter 1 time lower upper
-  let data := RationalMap.Differential.ofPoint (caches.2.get quarter).2.1 native
+  let data := RationalMap.Differential.ofPoint (caches.2.get quarter).expressions native
     (row_admitted quarter (caches.2.get quarter) native nativeInside)
   let regionData := nativeTwo_chart_data quarter 1 ⟨point.x, point.y⟩ inside
   have points : native = (capRegion quarter).1.val.eval point :=
@@ -1065,9 +1088,9 @@ private theorem nativeCap_region_axis (quarter : Quadrant) (point : Canonical)
   have mapped := (nativeTwo_target_geometry quarter 1 point inside).1.trans
     (nativeTwo_chart_data quarter 1 point inside).image_eq
   change (capMaps quarter).eval ⟨point.re, point.im⟩ =
-    (caches.2.get quarter).1.val.eval ((capRegion quarter).1.val.eval ⟨point.re, point.im⟩) at mapped
+    (caches.2.get quarter).map.eval ((capRegion quarter).1.val.eval ⟨point.re, point.im⟩) at mapped
   have row := congrArg (fun chart : RationalMap =>
-    chart.eval ((capRegion quarter).1.val.eval ⟨point.re, point.im⟩)) (caches.2.get quarter).1.property
+    chart.eval ((capRegion quarter).1.val.eval ⟨point.re, point.im⟩)) (caches.2.get quarter).map_eq
   have image : (Sector.Triangle.toSector quarter).eval ((capRegion quarter).1.val.eval ⟨point.re, point.im⟩) =
       Quadrant.axis quarter := row.symm.trans (mapped.symm.trans target)
   have axisInside := Sector.Triangle.parameterize_contains quarter 1 0 (by decide) (by decide) (by decide)
@@ -1210,7 +1233,7 @@ public theorem nativeCap_inner_geometry (quarter : Quadrant) :
   · have reverse := inner_reverse_point quarter (innerChords.get quarter) (innerPhases.get quarter)
       (innerPhaseSources.get quarter) (innerConnections.get quarter) (innerReverses.get quarter) time
     have reading := (inner_region_points quarter (innerChords.get quarter) (1 - time) first last).2
-    change (innerReverses.get quarter).1.val.point time =
+    change (innerReverses.get quarter).curve.point time =
       (⟨((capRegion quarter).1.val.eval point).x, ((capRegion quarter).1.val.eval point).y⟩ : Canonical)
     exact reverse.trans (Canonical.ext (congrArg Point.x reading) (congrArg Point.y reading))
   · let expressions := (capRegion quarter).2
@@ -1223,16 +1246,16 @@ public theorem nativeCap_inner_geometry (quarter : Quadrant) :
     have reading := (inner_region_tangents quarter (innerChords.get quarter) (1 - time) first last).2
     have reverse := inner_reverse_tangent quarter (innerChords.get quarter) (innerPhases.get quarter)
       (innerPhaseSources.get quarter) (innerConnections.get quarter) (innerReverses.get quarter) time lower upper
-    change (innerReverses.get quarter).2.1.tangent time =
+    change (innerReverses.get quarter).differential.tangent time =
       (⟨(Point.Vector.transform
         (Matrix.RationalFunctions.eval (Point.environment point) expressions.jacobian) velocity).x,
         (Point.Vector.transform
           (Matrix.RationalFunctions.eval (Point.environment point) expressions.jacobian) velocity).y⟩ : Canonical)
     rw [reverse, column]
     apply Canonical.ext
-    · change -((innerChords.get quarter).2.2.2.2.2.2.tangent (1 - time)).re = _
+    · change -((innerChords.get quarter).differential.tangent (1 - time)).re = _
       exact congrArg Neg.neg (congrArg Point.x reading).symm
-    · change -((innerChords.get quarter).2.2.2.2.2.2.tangent (1 - time)).im = _
+    · change -((innerChords.get quarter).differential.tangent (1 - time)).im = _
       exact congrArg Neg.neg (congrArg Point.y reading).symm
 
 /-- Each original cap side follows its own retained region occurrence and signed velocity.
@@ -1259,7 +1282,7 @@ geometry and the same two curvature caches used by the chart view.
 -/
 public theorem nativeCap_pullback_admitted (quarter : Quadrant) (side : Fin 4) :
     ((nativeCapPrograms quarter).get side).Admits
-      (RationalForm.coefficient ((nativeTwoChartArea quarter).localScaled 1).forms
+      (RationalForm.coefficient ((nativeTwoChartArea quarter).cells 1).localMetric.scaled.forms
         ((nativeCapCurves quarter).get side) ((nativeCapDifferentials quarter).get side)) := by
   exact (nativeTwoChartArea quarter).side_admitted 1 side ((nativeCapDifferentials quarter).get side)
     (nativeCap_geometry quarter side) (nativeCap_admitted quarter side)
@@ -1271,7 +1294,7 @@ uses the genuine mapped-side geometry and the two metric curvature caches.
 -/
 public theorem nativeTriangle_pullback_admitted (quarter : Quadrant) (side : Fin 4) :
     ((nativeTrianglePrograms quarter).get side).Admits
-      (RationalForm.coefficient ((nativeTwoChartArea quarter).localScaled 0).forms
+      (RationalForm.coefficient ((nativeTwoChartArea quarter).cells 0).localMetric.scaled.forms
         ((nativeTriangleCurves quarter).get side) ((nativeTriangleDifferentials quarter).get side)) := by
   exact (nativeTwoChartArea quarter).side_admitted 0 side ((nativeTriangleDifferentials quarter).get side)
     (nativeTriangle_geometry quarter side) (nativeTriangle_admitted quarter side)
@@ -1312,10 +1335,10 @@ public theorem nativeTriangleImage_physical_point (quarter : Quadrant) (side : F
   have regionImage := (nativeTwo_target_geometry quarter 0 ⟨point.x, point.y⟩ inside).1.trans
     (nativeTwo_chart_data quarter 0 ⟨point.x, point.y⟩ inside).image_eq
   change (Curvature.triangleMaps.get quarter).eval point =
-    (caches.2.get quarter).1.val.eval ((triangleRegion quarter).1.val.eval point) at regionImage
-  have chartPoint : ((nativeTwoChartArea quarter).charts 0).eval (prepared.chartPoint time) =
+    (caches.2.get quarter).map.eval ((triangleRegion quarter).1.val.eval point) at regionImage
+  have chartPoint : ((nativeTwoChartArea quarter).cells 0).chart.map.eval (prepared.chartPoint time) =
       (Curvature.triangleMaps.get quarter).eval point :=
-    (congrArg ((nativeTwoChartArea quarter).charts 0).eval nativePoint).trans
+    (congrArg ((nativeTwoChartArea quarter).cells 0).chart.map.eval nativePoint).trans
       ((congrArg (fun chart : RationalMap => chart.eval ((triangleRegion quarter).1.val.eval point))
         (nativeTwoChartArea_triangle quarter).1).trans regionImage.symm)
   exact (nativeTriangleImage_point quarter side time lower upper).trans
@@ -1364,7 +1387,7 @@ programme's admission to the physical form of the triangle chart view.
 -/
 public theorem nativeTriangleImage_physical_admitted (quarter : Quadrant) (side : Fin 4) :
     ((Signed.PhysicalSources.triangleRows.get quarter).get side).Admits
-      (RationalForm.coefficient ((nativeTwoChartArea quarter).physicalScaled 0).forms
+      (RationalForm.coefficient ((nativeTwoChartArea quarter).cells 0).physical.scaled.forms
         ((nativeTriangleImageCaches quarter).2.1.val.get side).target.curve
         ((nativeTriangleImageCaches quarter).2.1.val.get side).differential) := by
   apply (Signed.PhysicalSources.triangle_admitted quarter side).congr
@@ -1396,8 +1419,8 @@ image curve and differential remain those of the retained physical source.
 public theorem nativeTriangleImage_oriented_admitted (quarter : Quadrant) (side : Fin 4) :
     let image := (nativeTriangleImageCaches quarter).2.1.val.get side
     ((Signed.PhysicalSources.triangleRows.get quarter).get side).Admits (fun time =>
-      ⟨(nativeTwoChartArea quarter).orientation 0 * RationalForm.value
-        ((nativeTwoChartArea quarter).physicalScaled 0).forms
+      ⟨((nativeTwoChartArea quarter).cells 0).orientation.sign * RationalForm.value
+        ((nativeTwoChartArea quarter).cells 0).physical.scaled.forms
         ⟨(image.target.curve.point time).re, (image.target.curve.point time).im⟩
         ⟨(image.differential.tangent time).re, (image.differential.tangent time).im⟩, 0⟩) := by
   exact oriented_admitted _ _ _ _ _ (nativeTwoChartArea_triangle quarter).2.2
@@ -1441,7 +1464,7 @@ public def nativeTriangleChartSource (quarter : Quadrant) :
     cases equal
     rfl
   have imageAdmission : ∀ side, ((Signed.PhysicalSources.triangleRows.get quarter).get side).Admits
-      (fun time => ⟨view.orientation 0 * RationalForm.value (view.physicalScaled 0).forms
+      (fun time => ⟨(view.cells 0).orientation.sign * RationalForm.value (view.cells 0).physical.scaled.forms
         ⟨(((curves.get side).point time).re), (((curves.get side).point time).im)⟩
         ⟨(((diffs.get side).tangent time).re), (((diffs.get side).tangent time).im)⟩, 0⟩) := by
     intro side
@@ -1451,10 +1474,10 @@ public def nativeTriangleChartSource (quarter : Quadrant) :
     have tangentEq := tangent curveEq (nativeTriangleImageDifferentials_original quarter images side) time
     have pointEq := congrArg (fun curve : RationalCurve => curve.point time) curveEq
     exact congrArg₂ (fun (point velocity : Canonical) =>
-      (⟨view.orientation 0 * RationalForm.value (view.physicalScaled 0).forms
+      (⟨(view.cells 0).orientation.sign * RationalForm.value (view.cells 0).physical.scaled.forms
         ⟨point.re, point.im⟩ ⟨velocity.re, velocity.im⟩, 0⟩ : Canonical)) pointEq.symm tangentEq.symm
   have correctionAdmission : ∀ side, ((negativeTriangleCorrectionPrograms quarter).get side).Admits
-      (fun time => ⟨(-view.orientation 0) * RationalForm.value change.forms
+      (fun time => ⟨(-(view.cells 0).orientation.sign) * RationalForm.value change.forms
         ⟨(((nativeTriangleCurves quarter).get side).point time).re,
           (((nativeTriangleCurves quarter).get side).point time).im⟩
         ⟨(((nativeTriangleDifferentials quarter).get side).tangent time).re,
@@ -1468,7 +1491,8 @@ public def nativeTriangleChartSource (quarter : Quadrant) :
     correction_domains quarter (caches.2.get quarter) (sourceExpressions.get quarter) (sourceForms.get quarter)
       ((triangleRegion quarter).1.val.eval ⟨point.re, point.im⟩)
       (triangle_preimage_domain quarter ⟨point.re, point.im⟩ inside).2
-  have oriented : negativeCorrectionArea = correctionAreaProgram.scale (⟨-view.orientation 0, 0⟩ : Canonical) := by
+  have oriented : negativeCorrectionArea =
+      correctionAreaProgram.scale (⟨-(view.cells 0).orientation.sign, 0⟩ : Canonical) := by
     rw [(nativeTwoChartArea_triangle quarter).2.2]
     exact negativeCorrectionArea_original
   let result := view.sourceOfSides view.sources 0 (nativeTriangleCurves quarter)
@@ -1481,19 +1505,19 @@ public def nativeTriangleChartSource (quarter : Quadrant) :
     (Signed.PhysicalSources.triangleRows.get quarter) (negativeTriangleCorrectionPrograms quarter)
     (Signed.PhysicalSources.triangleSources.bank.get quarter).sides
     (Signed.PhysicalSources.triangleSources.bank.get quarter).sides_eq imageAdmission correctionAdmission
-    (nativeTwoObservations quarter 0) (triangleTargetObservations quarter) correction.1
-    correctionFamily (triangleRegion quarter).2 (fun _ => rfl) region.1.property
+    (nativeTwoObservations quarter 0) (triangleTargetObservations quarter) correction.observations
+    correctionFamily (triangleRegion quarter).2 (fun _ => rfl) region.composed_eq
     (fun point inside => (triangle_preimage_domain quarter ⟨point.re, point.im⟩ inside).1)
     (fun point inside component => change.forms_defined_of_coordinates (domains point inside).1
       (domains point inside).2 component)
-    change.derivatives change.derivatives_eq region.2.2.1.val
-    (region.2.2.1.property.1.trans (congrArg
-      (fun value : VectorData (RationalFunction 2) 2 => (value.get 0).derivative 1) region.2.1.property))
-    (region.2.2.1.property.2.trans (congrArg
-      (fun value : VectorData (RationalFunction 2) 2 => (value.get 1).derivative 0) region.2.1.property))
-    region.2.2.2.val change.exterior region.2.2.2.property change.exterior_eq
+    change.derivatives change.derivatives_eq region.partials
+    (region.partials_eq.1.trans (congrArg
+      (fun value : VectorData (RationalFunction 2) 2 => (value.get 0).derivative 1) region.pulled_eq))
+    (region.partials_eq.2.trans (congrArg
+      (fun value : VectorData (RationalFunction 2) 2 => (value.get 1).derivative 0) region.pulled_eq))
+    region.curl change.exterior region.curl_eq change.exterior_eq
     (fun point inside => (domains point inside).1) (fun point inside => (domains point inside).2)
-    (triangle_correction_integrates quarter) negativeCorrectionArea oriented correction.2.2.1
+    (triangle_correction_integrates quarter) negativeCorrectionArea oriented correction.image.1
     negativeCorrectionArea.geometric rfl
   exact ⟨⟨cached, rfl⟩, ⟨correction, rfl⟩, result⟩
 
@@ -1528,11 +1552,11 @@ public theorem nativeCapSide_defined (quarter : Quadrant) (side : Fin 4) (time :
   · exact native_side_defined quarter 1 time
   · have first : 0 ≤ 1 - time := Arithmetic.sub_nonneg_direct upper
     have last : 1 - time ≤ 1 := (Arithmetic.sub_le_sub_left_direct lower 1).trans_eq (by ring1)
-    have defined := (innerChords.get quarter).2.2.2.2.2.1.defined (1 - time)
+    have defined := (innerChords.get quarter).horizontal.defined (1 - time)
       (inner_domains quarter (innerChords.get quarter) (1 - time) first last).2.2
-    change (innerReverses.get quarter).1.val.denominatorAt time ≠ 0
-    rw [(innerReverses.get quarter).1.property]
-    exact (innerChords.get quarter).2.2.2.2.2.1.curve.denominatorAt_precompose_ne
+    change (innerReverses.get quarter).curve.denominatorAt time ≠ 0
+    rw [(innerReverses.get quarter).curve_eq]
+    exact (innerChords.get quarter).horizontal.curve.denominatorAt_precompose_ne
       Signed.SideSources.reflection time (1 - time) (Signed.SideSources.reflection_value time) defined
   · change (Signed.SideSources.axes quarter).denominatorAt time ≠ 0
     rw [show Signed.SideSources.axes quarter = Line.segment (Sector.base quarter) (Sector.base quarter)
@@ -1567,7 +1591,7 @@ public theorem nativeCapSide_region_point (quarter : Quadrant) (side : Fin 4) (t
 /-- The original chart is defined on each cap side at every unit parameter. -/
 public theorem nativeCapSide_chartDefined (quarter : Quadrant) (side : Fin 4) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
-    ((nativeTwoChartArea quarter).charts 1).Defined
+    ((nativeTwoChartArea quarter).cells 1).chart.map.Defined
       (((nativeCapSidePreparations quarter).get side).chartPoint time) := by
   let point := Signed.SideSources.parameters.get side time
   have inside : Box.unit.Contains (⟨point.x, point.y⟩ : Canonical) :=
@@ -1577,7 +1601,7 @@ public theorem nativeCapSide_chartDefined (quarter : Quadrant) (side : Fin 4) (t
 
 /-- The chart image family remains indexed by the same four original preparations. -/
 public abbrev NativeCapImages (quarter : Quadrant) (prepared : NativeCapPreparations quarter) :=
-  DependentVector (fun side => (prepared.get side).Composition ((nativeTwoChartArea quarter).charts 1))
+  DependentVector (fun side => (prepared.get side).Composition ((nativeTwoChartArea quarter).cells 1).chart.map)
 
 /-- Both first-derivative banks remain attached to each original chart composition. -/
 public abbrev NativeCapImageFirsts (quarter : Quadrant) (prepared : NativeCapPreparations quarter)
@@ -1598,11 +1622,12 @@ first banks describe its actual source coordinate map and composite map.
 public def nativeCapImageCaches (quarter : Quadrant) :
     (prepared : {value : NativeCapPreparations quarter // value = nativeCapSidePreparations quarter}) ×
     (images : {value : NativeCapImages quarter prepared.val // ∀ side,
-      value.get side = Prepared.Composition.prepare (prepared.val.get side) ((nativeTwoChartArea quarter).charts 1)}) ×
+      value.get side = Prepared.Composition.prepare (prepared.val.get side)
+        ((nativeTwoChartArea quarter).cells 1).chart.map}) ×
       NativeCapImageFirsts quarter prepared.val images.val := by
   let prepared := nativeCapSidePreparations quarter
   let image := fun side : Fin 4 =>
-    Prepared.Composition.prepare (prepared.get side) ((nativeTwoChartArea quarter).charts 1)
+    Prepared.Composition.prepare (prepared.get side) ((nativeTwoChartArea quarter).cells 1).chart.map
   let images := DependentVector.ofFn image
   let firsts : NativeCapImageFirsts quarter prepared images := DependentVector.ofFn fun side : Fin 4 =>
     let source := (images.get side).coordinates.val
@@ -1649,7 +1674,7 @@ public theorem nativeCapImage_defined (quarter : Quadrant) (side : Fin 4) (time 
     (lower : 0 ≤ time) (upper : time ≤ 1) :
     ((nativeCapImageCaches quarter).2.1.val.get side).target.curve.denominatorAt time ≠ 0 := by
   let cached := nativeCapImageCaches quarter
-  have chart : ((nativeTwoChartArea quarter).charts 1).Defined
+  have chart : ((nativeTwoChartArea quarter).cells 1).chart.map.Defined
       ((cached.1.val.get side).chartPoint time) := by
     rewrite [cached.1.property]
     exact nativeCapSide_chartDefined quarter side time lower upper
@@ -1659,14 +1684,14 @@ public theorem nativeCapImage_defined (quarter : Quadrant) (side : Fin 4) (time 
 public theorem nativeCapImage_point (quarter : Quadrant) (side : Fin 4) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
     ((nativeCapImageCaches quarter).2.1.val.get side).target.curve.point time =
-      ⟨(((nativeTwoChartArea quarter).charts 1).eval
+      ⟨(((nativeTwoChartArea quarter).cells 1).chart.map.eval
           (((nativeCapImageCaches quarter).1.val.get side).chartPoint time)).x,
-        (((nativeTwoChartArea quarter).charts 1).eval
+        (((nativeTwoChartArea quarter).cells 1).chart.map.eval
           (((nativeCapImageCaches quarter).1.val.get side).chartPoint time)).y⟩ := by
   let cached := nativeCapImageCaches quarter
   let image := cached.2.1.val.get side
   have source := nativeCapSide_defined quarter side time lower upper
-  have chart : ((nativeTwoChartArea quarter).charts 1).Defined
+  have chart : ((nativeTwoChartArea quarter).cells 1).chart.map.Defined
       ((cached.1.val.get side).chartPoint time) := by
     rewrite [cached.1.property]
     exact nativeCapSide_chartDefined quarter side time lower upper
@@ -1691,10 +1716,10 @@ public theorem nativeCapImage_physical_point (quarter : Quadrant) (side : Fin 4)
   have regionImage := (nativeTwo_target_geometry quarter 1 ⟨point.x, point.y⟩ inside).1.trans
     (nativeTwo_chart_data quarter 1 ⟨point.x, point.y⟩ inside).image_eq
   change (capMaps quarter).eval point =
-    (caches.2.get quarter).1.val.eval ((capRegion quarter).1.val.eval point) at regionImage
-  have chartPoint : ((nativeTwoChartArea quarter).charts 1).eval (prepared.chartPoint time) =
+    (caches.2.get quarter).map.eval ((capRegion quarter).1.val.eval point) at regionImage
+  have chartPoint : ((nativeTwoChartArea quarter).cells 1).chart.map.eval (prepared.chartPoint time) =
       (capMaps quarter).eval point :=
-    (congrArg ((nativeTwoChartArea quarter).charts 1).eval nativePoint).trans
+    (congrArg ((nativeTwoChartArea quarter).cells 1).chart.map.eval nativePoint).trans
       ((congrArg (fun chart : RationalMap => chart.eval ((capRegion quarter).1.val.eval point))
         (nativeTwoChartArea_cap quarter).1).trans regionImage.symm)
   exact (nativeCapImage_point quarter side time lower upper).trans
@@ -1729,7 +1754,7 @@ programme's admission to the physical form of the cap chart view.
 -/
 public theorem nativeCapImage_physical_admitted (quarter : Quadrant) (side : Fin 4) :
     ((Signed.PhysicalSources.capRows.get quarter).get side).Admits
-      (RationalForm.coefficient ((nativeTwoChartArea quarter).physicalScaled 1).forms
+      (RationalForm.coefficient ((nativeTwoChartArea quarter).cells 1).physical.scaled.forms
         ((nativeCapImageCaches quarter).2.1.val.get side).target.curve
         ((nativeCapImageCaches quarter).2.1.val.get side).differential) := by
   apply (Signed.PhysicalSources.cap_admitted quarter side).congr
@@ -1748,8 +1773,8 @@ image curve and differential remain those of the retained physical source.
 public theorem nativeCapImage_oriented_admitted (quarter : Quadrant) (side : Fin 4) :
     let image := (nativeCapImageCaches quarter).2.1.val.get side
     ((Signed.PhysicalSources.capRows.get quarter).get side).Admits (fun time =>
-      ⟨(nativeTwoChartArea quarter).orientation 1 * RationalForm.value
-        ((nativeTwoChartArea quarter).physicalScaled 1).forms
+      ⟨((nativeTwoChartArea quarter).cells 1).orientation.sign * RationalForm.value
+        ((nativeTwoChartArea quarter).cells 1).physical.scaled.forms
         ⟨(image.target.curve.point time).re, (image.target.curve.point time).im⟩
         ⟨(image.differential.tangent time).re, (image.differential.tangent time).im⟩, 0⟩) := by
   exact oriented_admitted _ _ _ _ _ (nativeTwoChartArea_cap quarter).2.2
@@ -1793,7 +1818,7 @@ public def nativeCapChartSource (quarter : Quadrant) :
     cases equal
     rfl
   have imageAdmission : ∀ side, ((Signed.PhysicalSources.capRows.get quarter).get side).Admits
-      (fun time => ⟨view.orientation 1 * RationalForm.value (view.physicalScaled 1).forms
+      (fun time => ⟨(view.cells 1).orientation.sign * RationalForm.value (view.cells 1).physical.scaled.forms
         ⟨(((curves.get side).point time).re), (((curves.get side).point time).im)⟩
         ⟨(((diffs.get side).tangent time).re), (((diffs.get side).tangent time).im)⟩, 0⟩) := by
     intro side
@@ -1803,10 +1828,10 @@ public def nativeCapChartSource (quarter : Quadrant) :
     have tangentEq := tangent curveEq (nativeCapImageDifferentials_original quarter images side) time
     have pointEq := congrArg (fun curve : RationalCurve => curve.point time) curveEq
     exact congrArg₂ (fun (point velocity : Canonical) =>
-      (⟨view.orientation 1 * RationalForm.value (view.physicalScaled 1).forms
+      (⟨(view.cells 1).orientation.sign * RationalForm.value (view.cells 1).physical.scaled.forms
         ⟨point.re, point.im⟩ ⟨velocity.re, velocity.im⟩, 0⟩ : Canonical)) pointEq.symm tangentEq.symm
   have correctionAdmission : ∀ side, ((negativeCapCorrectionPrograms quarter).get side).Admits
-      (fun time => ⟨(-view.orientation 1) * RationalForm.value change.forms
+      (fun time => ⟨(-(view.cells 1).orientation.sign) * RationalForm.value change.forms
         ⟨(((nativeCapCurves quarter).get side).point time).re,
           (((nativeCapCurves quarter).get side).point time).im⟩
         ⟨(((nativeCapDifferentials quarter).get side).tangent time).re,
@@ -1820,7 +1845,8 @@ public def nativeCapChartSource (quarter : Quadrant) :
     correction_domains quarter (caches.2.get quarter) (sourceExpressions.get quarter) (sourceForms.get quarter)
       ((capRegion quarter).1.val.eval ⟨point.re, point.im⟩)
       (cap_preimage_domain quarter ⟨point.re, point.im⟩ inside).2
-  have oriented : negativeCorrectionArea = correctionAreaProgram.scale (⟨-view.orientation 1, 0⟩ : Canonical) := by
+  have oriented : negativeCorrectionArea =
+      correctionAreaProgram.scale (⟨-(view.cells 1).orientation.sign, 0⟩ : Canonical) := by
     rw [(nativeTwoChartArea_cap quarter).2.2]
     exact negativeCorrectionArea_original
   let result := view.sourceOfSides view.sources 1 (nativeCapCurves quarter)
@@ -1833,19 +1859,19 @@ public def nativeCapChartSource (quarter : Quadrant) :
     (Signed.PhysicalSources.capRows.get quarter) (negativeCapCorrectionPrograms quarter)
     (Signed.PhysicalSources.capSources.bank.get quarter).sides
     (Signed.PhysicalSources.capSources.bank.get quarter).sides_eq imageAdmission correctionAdmission
-    (nativeTwoObservations quarter 1) (capTargetObservations quarter) correction.1
-    correctionFamily (capRegion quarter).2 (fun _ => rfl) region.1.property
+    (nativeTwoObservations quarter 1) (capTargetObservations quarter) correction.observations
+    correctionFamily (capRegion quarter).2 (fun _ => rfl) region.composed_eq
     (fun point inside => (cap_preimage_domain quarter ⟨point.re, point.im⟩ inside).1)
     (fun point inside component => change.forms_defined_of_coordinates (domains point inside).1
       (domains point inside).2 component)
-    change.derivatives change.derivatives_eq region.2.2.1.val
-    (region.2.2.1.property.1.trans (congrArg
-      (fun value : VectorData (RationalFunction 2) 2 => (value.get 0).derivative 1) region.2.1.property))
-    (region.2.2.1.property.2.trans (congrArg
-      (fun value : VectorData (RationalFunction 2) 2 => (value.get 1).derivative 0) region.2.1.property))
-    region.2.2.2.val change.exterior region.2.2.2.property change.exterior_eq
+    change.derivatives change.derivatives_eq region.partials
+    (region.partials_eq.1.trans (congrArg
+      (fun value : VectorData (RationalFunction 2) 2 => (value.get 0).derivative 1) region.pulled_eq))
+    (region.partials_eq.2.trans (congrArg
+      (fun value : VectorData (RationalFunction 2) 2 => (value.get 1).derivative 0) region.pulled_eq))
+    region.curl change.exterior region.curl_eq change.exterior_eq
     (fun point inside => (domains point inside).1) (fun point inside => (domains point inside).2)
-    (cap_correction_integrates quarter) negativeCorrectionArea oriented correction.2.2.1
+    (cap_correction_integrates quarter) negativeCorrectionArea oriented correction.image.1
     negativeCorrectionArea.geometric rfl
   exact ⟨⟨cached, rfl⟩, ⟨correction, rfl⟩, result⟩
 
@@ -1866,12 +1892,12 @@ public def nativeTwoImageObservations (quarter : Quadrant) (cell : Fin 2) (side 
 
 /-- The saved physical face row supplies its original ordered eight-side whole. -/
 public def nativeTwoImageWhole (quarter : Quadrant) : CoherentNamed :=
-  (Signed.PhysicalSources.physical_face_rows.get (Cells.primaryFace quarter)).2.1
+  (Signed.PhysicalSources.physical_face_rows.get (Cells.primaryFace quarter)).last
 
 /-- The saved image whole is the original physical face row's target. -/
 public theorem nativeTwoImageWhole_reference (quarter : Quadrant) :
     nativeTwoImageWhole quarter =
-      (Signed.PhysicalSources.physical_face_rows.get (Cells.primaryFace quarter)).2.1 := (rfl)
+      (Signed.PhysicalSources.physical_face_rows.get (Cells.primaryFace quarter)).last := (rfl)
 
 /-- The saved physical whole reads the same original triangle/cap observations in cell order. -/
 public theorem nativeTwoImageWhole_original (quarter : Quadrant) :
@@ -1914,7 +1940,7 @@ public abbrev NativeTwoPreparations (quarter : Quadrant) :=
 /-- The two image rows remain indexed by their supplied original preparations. -/
 public abbrev NativeTwoImages (quarter : Quadrant) (prepared : NativeTwoPreparations quarter) :=
   DependentVector (fun cell => DependentVector
-    (fun side => ((prepared.get cell).get side).Composition ((nativeTwoChartArea quarter).charts cell)))
+    (fun side => ((prepared.get cell).get side).Composition ((nativeTwoChartArea quarter).cells cell).chart.map))
 
 /-- The supplied two-cell preparations retain their original side differentials.
 
@@ -2014,7 +2040,7 @@ public theorem nativeTwoSide_defined (quarter : Quadrant) (cell : Fin 2) (side :
 public theorem nativeTwoSide_chartDefined (quarter : Quadrant) (cell : Fin 2) (side : Fin 4)
     (prepared : Prepared (((nativeTwoCurves quarter).get cell).get side) 0 1) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
-    ((nativeTwoChartArea quarter).charts cell).Defined (prepared.chartPoint time) := by
+    ((nativeTwoChartArea quarter).cells cell).chart.map.Defined (prepared.chartPoint time) := by
   rcases (by decide : ∀ cell : Fin 2, cell = 0 ∨ cell = 1) cell with rfl | rfl
   · exact nativeTriangleSide_chartDefined quarter side time lower upper
   · exact nativeCapSide_chartDefined quarter side time lower upper
@@ -2033,8 +2059,10 @@ public theorem nativeTwoImage_point (quarter : Quadrant) {prepared : NativeTwoPr
     (images : NativeTwoImages quarter prepared) (cell : Fin 2) (side : Fin 4) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
     (((nativeTwoImageCurves quarter images).get cell).get side).point time =
-      ⟨(((nativeTwoChartArea quarter).charts cell).eval (((prepared.get cell).get side).chartPoint time)).x,
-        (((nativeTwoChartArea quarter).charts cell).eval (((prepared.get cell).get side).chartPoint time)).y⟩ := by
+      ⟨(((nativeTwoChartArea quarter).cells cell).chart.map.eval
+          (((prepared.get cell).get side).chartPoint time)).x,
+        (((nativeTwoChartArea quarter).cells cell).chart.map.eval
+          (((prepared.get cell).get side).chartPoint time)).y⟩ := by
   let image := (images.get cell).get side
   have source := nativeTwoSide_defined quarter cell side time lower upper
   have chart := nativeTwoSide_chartDefined quarter cell side ((prepared.get cell).get side) time lower upper
@@ -2121,7 +2149,7 @@ public theorem nativeTwoImage_physical_point (quarter : Quadrant) {prepared : Na
   let point := Signed.SideSources.parameters.get side time
   have inside : Box.unit.Contains (⟨point.x, point.y⟩ : Canonical) :=
     Signed.SideSources.parameters_inside side time lower upper
-  have chart : (nativeTwoChartArea quarter).charts cell = (caches.2.get quarter).1.val := by
+  have chart : ((nativeTwoChartArea quarter).cells cell).chart.map = (caches.2.get quarter).map := by
     rcases (by decide : ∀ cell : Fin 2, cell = 0 ∨ cell = 1) cell with rfl | rfl
     · exact (nativeTwoChartArea_triangle quarter).1
     · exact (nativeTwoChartArea_cap quarter).1
@@ -2134,7 +2162,8 @@ public theorem nativeTwoImage_physical_point (quarter : Quadrant) {prepared : Na
   have mapped := (nativeTwo_target_geometry quarter cell ⟨point.x, point.y⟩ inside).1.trans
     (nativeTwo_chart_data quarter cell ⟨point.x, point.y⟩ inside).image_eq
   have native := nativeTwoSide_region_point quarter cell side ((prepared.get cell).get side) time lower upper
-  have pointEq : ((nativeTwoChartArea quarter).charts cell).eval (((prepared.get cell).get side).chartPoint time) =
+  have pointEq : ((nativeTwoChartArea quarter).cells cell).chart.map.eval
+        (((prepared.get cell).get side).chartPoint time) =
       (nativeTwoTargets quarter cell).eval point := by
     rw [native, chart]
     exact mapped.symm

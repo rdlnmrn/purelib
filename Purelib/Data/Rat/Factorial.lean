@@ -8,7 +8,7 @@ import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Data.Rat.Fraction.Field
 
 import Purelib.Data.Rat.Fraction.Arithmetic
-public import Purelib.Data.Rat.Fraction.Order.Basic
+import Purelib.Data.Rat.Fraction.Order.Basic
 public import Purelib.Data.Nat.Choose
 import Purelib.Tactic.Ring
 

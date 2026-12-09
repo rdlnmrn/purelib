@@ -109,13 +109,58 @@ namespace Reduction
 /-- Compose the preliminary basis with the actual leading elimination basis. -/
 @[expose] def finalBasis {n : Nat} {matrix : SquareMatrix Canonical (n + 1)}
     (reduction : Reduction matrix) : SquareMatrix Canonical (n + 1) :=
-  mul reduction.basis reduction.leading.basis
+  matrixOfFn fun row col =>
+    Fin.cases (reduction.basis row 0)
+      (fun j =>
+        let b := reduction.basis row j.succ
+        let c := reduction.leading.column j
+        if c = 0 then b
+        else
+          let b0 := reduction.basis row 0
+          if b0 = 0 then b
+          else if b0 = 1 then b + c
+          else b + b0 * c) col
+
+/-- `finalBasis` equals the explicit matrix product of the preliminary and leading bases. -/
+theorem finalBasis_eq_mul {n : Nat} {matrix : SquareMatrix Canonical (n + 1)}
+    (reduction : Reduction matrix) :
+    reduction.finalBasis = mul reduction.basis reduction.leading.basis := by
+  apply matrix_ext
+  intro row col
+  rw [finalBasis, matrixOfFn_apply, reduction.leading.basis_eq]
+  change _ = Rectangular.mul reduction.basis (Rectangular.transpose (Triangular.lower 1 reduction.leading.column 1))
+    row col
+  refine Fin.cases_induction ?_ (fun j => ?_) col
+  · change reduction.basis row 0 =
+      Rectangular.mul reduction.basis (Rectangular.transpose (Triangular.lower 1 reduction.leading.column 1)) row 0
+    rw [Triangular.mul_transpose_lower_zero, one_mul]
+  · rw [Fin.cases_succ, Triangular.mul_transpose_lower_succ, one_mul,
+      add_comm (reduction.leading.column j * reduction.basis row 0),
+      mul_comm (reduction.leading.column j)]
+    dsimp only
+    by_cases hc : reduction.leading.column j = 0
+    · rw [ite_eq_left hc, hc, mul_zero, add_zero]
+    · rw [ite_eq_right hc]
+      by_cases hb0 : reduction.basis row 0 = 0
+      · rw [ite_eq_left hb0, hb0, zero_mul, add_zero]
+      · rw [ite_eq_right hb0]
+        by_cases hb1 : reduction.basis row 0 = 1
+        · rw [ite_eq_left hb1, hb1, one_mul]
+        · rw [ite_eq_right hb1]
 
 /-- Compose both retained inverse certificates in reverse order. -/
 @[expose] def finalInverse {n : Nat} {matrix : SquareMatrix Canonical (n + 1)}
     (reduction : Reduction matrix) : ScaledInverse reduction.finalBasis :=
-  ScaledInverse.mul reduction.basisInverse reduction.basisInverse_scalar
+  let prod := ScaledInverse.mul reduction.basisInverse reduction.basisInverse_scalar
     reduction.leading.basisInverse reduction.leading.basisInverse_scalar
+  { scalar := 1
+    inverse := prod.inverse
+    left_identity := by
+      rw [finalBasis_eq_mul]
+      exact prod.left_identity
+    right_identity := by
+      rw [finalBasis_eq_mul]
+      exact prod.right_identity }
 
 /-- The final composed inverse certificate has unit scalar. -/
 theorem finalInverse_scalar {n : Nat} {matrix : SquareMatrix Canonical (n + 1)}
@@ -126,7 +171,7 @@ theorem finalCongruence {n : Nat} {matrix : SquareMatrix Canonical (n + 1)}
     (reduction : Reduction matrix) :
     mul (mul (adjoint reduction.finalBasis) matrix) reduction.finalBasis =
       Blocks.diagonal (reduction.prepared 0 0) reduction.leading.tail := by
-  rw [finalBasis, congruence_mul, ← reduction.prepared_eq, reduction.leading.congruence]
+  rw [finalBasis_eq_mul, congruence_mul, ← reduction.prepared_eq, reduction.leading.congruence]
 
 end Reduction
 

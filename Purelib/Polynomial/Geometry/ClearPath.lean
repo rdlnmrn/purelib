@@ -260,6 +260,28 @@ theorem pointAt_eq_line {polynomial : GaussianPolynomial} {ambient : Box}
       Gaussian.Cast.ofCoordinate_re, Gaussian.Cast.ofCoordinate_im,
       Gaussian.Basic.add_re, Gaussian.Basic.add_im, Gaussian.Basic.mul_re, Gaussian.Basic.mul_im] <;> ring1
 
+/-- The real coordinate of an affine sample is its original endpoint interpolation. -/
+theorem pointAt_re {polynomial : GaussianPolynomial} {ambient : Box}
+    {start finish : Gaussian.Basic.Canonical} (segment : ClearSegment polynomial ambient start finish mode)
+    (parameter : Fraction.Rational) :
+    (segment.pointAt parameter).re = start.re + parameter * (finish.re - start.re) := by
+  have original := congrArg Gaussian.Basic.re (segment.pointAt_eq_line parameter)
+  exact original.trans (by
+    simp only [Affine.line, Gaussian.Basic.add_re, Gaussian.Basic.mul_re, Gaussian.Basic.sub_re,
+      Gaussian.Cast.ofCoordinate_re, Gaussian.Cast.ofCoordinate_im]
+    ring1)
+
+/-- The imaginary coordinate of an affine sample is its original endpoint interpolation. -/
+theorem pointAt_im {polynomial : GaussianPolynomial} {ambient : Box}
+    {start finish : Gaussian.Basic.Canonical} (segment : ClearSegment polynomial ambient start finish mode)
+    (parameter : Fraction.Rational) :
+    (segment.pointAt parameter).im = start.im + parameter * (finish.im - start.im) := by
+  have original := congrArg Gaussian.Basic.im (segment.pointAt_eq_line parameter)
+  exact original.trans (by
+    simp only [Affine.line, Gaussian.Basic.add_im, Gaussian.Basic.mul_im, Gaussian.Basic.sub_im,
+      Gaussian.Cast.ofCoordinate_re, Gaussian.Cast.ofCoordinate_im]
+    ring1)
+
 /-- Every parameter in the rational unit interval stays on the certified
 ambient portion of the segment's clearance line. -/
 theorem pointAt_onCertifiedLine {polynomial :
@@ -1039,7 +1061,6 @@ section
 
 variable {polynomial : GaussianPolynomial} {ambient box : Box}
 
-
 open Purelib.Data.Gaussian in
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial in
@@ -1048,7 +1069,6 @@ def InBox (box : Box) : {start finish :
   Basic.Canonical} → ClearPath polynomial ambient start finish → Prop
   | _, _, .nil point => box.Contains point
   | start, _, .cons _ tail => box.Contains start ∧ InBox box tail
-
 
 namespace InBox
 

@@ -285,17 +285,6 @@ private def remainderCeiling
   4 * left.remainderBound + 8 * right.remainderBound +
     8 * Box.denseEvalNormMajorant rightCoefficient rightBox
 
-/-- The original combined Taylor and inversion remainder ceiling is nonnegative. -/
-private theorem remainderCeiling_nonnegative
-    (left : Certificate.DensePrimitive leftCoefficient leftBox)
-    (right : Certificate.DensePrimitive rightCoefficient rightBox) : 0 ≤
-      remainderCeiling left right :=
-  add_nonneg (add_nonneg
-    (Arithmetic.mul_nonneg_direct (by decide) left.remainderBound_nonnegative)
-    (Arithmetic.mul_nonneg_direct (by decide) right.remainderBound_nonnegative))
-    (Arithmetic.mul_nonneg_direct (by decide) (Box.denseEvalNormMajorant_pos _
-      _).le)
-
 /-- The difference between the source primitive and the correctly oriented reciprocal primitive, at an actual source
 parameter. -/
 @[expose] def comparisonValue (parent : CenteredEdge curve differential)
@@ -415,14 +404,11 @@ theorem increment_difference_le (boundary : ParentOnBoundary parent (Ambient cur
       2 * error * Norm.Basic.normSq parent.model.displacement * (last - first) ^ 2 := by
   let quartic := remainderCeiling left
     right * Norm.Basic.normSq parent.model.displacement ^ 2
-  have quarticNonnegative : 0 ≤ quartic := Arithmetic.mul_nonneg_direct
-    (remainderCeiling_nonnegative left
-      right) (Arithmetic.sq_nonneg_direct _)
   apply Gaussian.Segment.Increment.remove_quartic
     (comparisonValue parent left
     right) interval
     (2 * error * Norm.Basic.normSq parent.model.displacement)
-    quartic quarticNonnegative ?_ lastInside firstInside
+    quartic ?_ lastInside firstInside
   intro last first lastInside firstInside
   have movement : Norm.Basic.normSq (parent.edge.point last - parent.edge.point first) =
       (last - first) ^ 2 * Norm.Basic.normSq parent.model.displacement := by
@@ -472,40 +458,89 @@ theorem increment_difference_le (covered : CommonPrefix source reciprocal)
       firstInside lastInside
 
 set_option genInjectivity false in
+/-- Increment readback, allowance and closeness laws for a local primitive gluing request. -/
+structure RequestLaws (covered : CommonPrefix source reciprocal) (target : Rational)
+    (leftIndex rightIndex : Nat)
+    (left : PrimitiveModel source.neighborhood leftIndex (differentialNumerator differential))
+    (right : PrimitiveModel reciprocal.patch rightIndex
+      (differentialNumerator (HyperellipticReciprocal.reversedDifferential differential)))
+    (sourceIncrement reciprocalIncrement : Basic.Canonical) (error : Rational) : Prop where
+  /-- The cached source increment is exactly the retained source polynomial's endpoint difference. -/
+  sourceIncrement_eq : sourceIncrement = left.primitive.value.eval (parent.edge.point covered.fraction) -
+    left.primitive.value.eval (parent.edge.point 0)
+  /-- The reciprocal increment is exactly the negative retained polynomial difference at inverted endpoints. -/
+  reciprocalIncrement_eq : reciprocalIncrement =
+    -(right.primitive.value.eval (parent.edge.point covered.fraction)⁻¹ -
+      right.primitive.value.eval (parent.edge.point 0)⁻¹)
+  /-- The retained allowance is twice the coefficient error times displacement norm and prefix square. -/
+  error_eq : error = 2 * coefficientError source reciprocal leftIndex rightIndex *
+    Norm.Basic.normSq parent.model.displacement * covered.fraction ^ 2
+  /-- The cached comparison allowance is strictly below the original requested target. -/
+  error_lt : error < target
+  /-- The cached original source and reciprocal increments differ within the retained squared-norm allowance. -/
+  close : Norm.Basic.normSq (sourceIncrement - reciprocalIncrement) ≤ error
+
+set_option genInjectivity false in
 /-- Requested primitive matching on one fixed covered arc. Both increments and the checked numerical bound are retained,
 so downstream sewing need not evaluate the primitive polynomials again. The arc is independent of target. -/
 structure Request (covered : CommonPrefix source reciprocal) (target : Rational) where
-  /-- The retained source inverse-model refinement index for the original comparison target. -/ leftIndex : Nat
-  /-- The retained reciprocal inverse-model refinement index for the original comparison target. -/ rightIndex : Nat
-  /-- The cached source primitive model at its retained refinement index. -/ left : PrimitiveModel
-    source.neighborhood leftIndex (differentialNumerator differential)
-  /-- The cached reciprocal primitive model at its retained refinement index. -/ right :
-    PrimitiveModel reciprocal.patch rightIndex
+  /-- The retained source inverse-model refinement index for the original comparison target. -/
+  leftIndex : Nat
+  /-- The retained reciprocal inverse-model refinement index for the original comparison target. -/
+  rightIndex : Nat
+  /-- The cached source primitive model at its retained refinement index. -/
+  left : PrimitiveModel source.neighborhood leftIndex (differentialNumerator differential)
+  /-- The cached reciprocal primitive model at its retained refinement index. -/
+  right : PrimitiveModel reciprocal.patch rightIndex
     (differentialNumerator (HyperellipticReciprocal.reversedDifferential differential))
-  /-- The cached original source primitive increment over the fixed common prefix. -/ sourceIncrement :
-    Basic.Canonical
-  /-- The cached source increment is exactly the retained source polynomial's endpoint difference. -/ sourceIncrement_eq
-    : sourceIncrement = left.primitive.value.eval (parent.edge.point covered.fraction) -
-    left.primitive.value.eval (parent.edge.point 0)
+  /-- The cached original source primitive increment over the fixed common prefix. -/
+  sourceIncrement : Basic.Canonical
   /-- The cached negatively oriented reciprocal primitive increment over the actual inverted prefix. -/
-    reciprocalIncrement : Basic.Canonical
-  /-- The reciprocal increment is exactly the negative retained polynomial difference at the original inverted
-    endpoints. -/ reciprocalIncrement_eq : reciprocalIncrement = -(right.primitive.value.eval (parent.edge.point
-    covered.fraction)⁻¹ -
-    right.primitive.value.eval (parent.edge.point 0)⁻¹)
-  /-- The cached two-model comparison allowance on the original common source arc. -/ error : Rational
-  /-- The retained allowance is exactly twice the coefficient-error bound times the original source displacement squared
-    norm and prefix fraction squared. -/ error_eq : error = 2 *
-    coefficientError source reciprocal leftIndex
-    rightIndex *
-    Norm.Basic.normSq parent.model.displacement * covered.fraction ^ 2
-  /-- The cached comparison allowance is strictly below the original requested target. -/ error_lt : error < target
-  /-- The cached original source and reciprocal increments differ within the retained squared-norm allowance. -/ close :
-    Norm.Basic.normSq (sourceIncrement - reciprocalIncrement) ≤ error
+  reciprocalIncrement : Basic.Canonical
+  /-- The cached two-model comparison allowance on the original common source arc. -/
+  error : Rational
+  /-- Increment readback, allowance and closeness laws for the gluing request. -/
+  laws : RequestLaws covered target leftIndex rightIndex left right sourceIncrement
+    reciprocalIncrement error
 
 constructive_injectivity Request
 
 namespace Request
+
+/-- The cached source increment is exactly the retained source polynomial's endpoint difference. -/
+theorem sourceIncrement_eq {covered : CommonPrefix source reciprocal} {target : Rational}
+    (request : Request covered target) :
+    request.sourceIncrement =
+      request.left.primitive.value.eval (parent.edge.point covered.fraction) -
+        request.left.primitive.value.eval (parent.edge.point 0) :=
+  request.laws.sourceIncrement_eq
+
+/-- The reciprocal increment is exactly the negative retained polynomial difference at inverted endpoints. -/
+theorem reciprocalIncrement_eq {covered : CommonPrefix source reciprocal} {target : Rational}
+    (request : Request covered target) :
+    request.reciprocalIncrement =
+      -(request.right.primitive.value.eval (parent.edge.point covered.fraction)⁻¹ -
+        request.right.primitive.value.eval (parent.edge.point 0)⁻¹) :=
+  request.laws.reciprocalIncrement_eq
+
+/-- The retained allowance is twice the coefficient error times displacement norm and prefix square. -/
+theorem error_eq {covered : CommonPrefix source reciprocal} {target : Rational}
+    (request : Request covered target) :
+    request.error = 2 * coefficientError source reciprocal request.leftIndex request.rightIndex *
+      Norm.Basic.normSq parent.model.displacement * covered.fraction ^ 2 :=
+  request.laws.error_eq
+
+/-- The cached comparison allowance is strictly below the original requested target. -/
+theorem error_lt {covered : CommonPrefix source reciprocal} {target : Rational}
+    (request : Request covered target) :
+    request.error < target :=
+  request.laws.error_lt
+
+/-- The cached original source and reciprocal increments differ within the retained squared-norm allowance. -/
+theorem close {covered : CommonPrefix source reciprocal} {target : Rational}
+    (request : Request covered target) :
+    Norm.Basic.normSq (request.sourceIncrement - request.reciprocalIncrement) ≤ request.error :=
+  request.laws.close
 
 /-- Select independent source and reciprocal refinement stages for the positive target and cache both original primitive
 increments with their exact comparison bound. -/
@@ -565,16 +600,17 @@ increments with their exact comparison bound. -/
       rightIndex := rightIndex
       left := left
       right := right
-      sourceIncrement := left.primitive.value.eval (parent.edge.point covered.fraction) - left.primitive.value.eval
-        (parent.edge.point 0)
-      sourceIncrement_eq := rfl
+      sourceIncrement := left.primitive.value.eval (parent.edge.point covered.fraction) -
+        left.primitive.value.eval (parent.edge.point 0)
       reciprocalIncrement := -(right.primitive.value.eval (parent.edge.point covered.fraction)⁻¹ -
         right.primitive.value.eval (parent.edge.point 0)⁻¹)
-      reciprocalIncrement_eq := rfl
       error := error
-      error_eq := rfl
-      error_lt := errorSmall
-      close := ?_ }
+      laws :=
+        { sourceIncrement_eq := rfl
+          reciprocalIncrement_eq := rfl
+          error_eq := rfl
+          error_lt := errorSmall
+          close := ?_ } }
   have identity : left.primitive.value.eval (parent.edge.point covered.fraction) - left.primitive.value.eval
     (parent.edge.point 0) -
       -(right.primitive.value.eval (parent.edge.point covered.fraction)⁻¹ - right.primitive.value.eval

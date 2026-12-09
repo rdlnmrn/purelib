@@ -168,6 +168,23 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     patch.cut.boundary}
 
 set_option genInjectivity false in
+/-- Positivity, pair-count, per-pair allocation and common-tolerance laws for `ContactBudget`. -/
+structure ContactBudgetLaws {lengthBound : Nat} {pathTarget : Coordinate}
+    (boundaryTarget : Coordinate)
+    (path : PathRequest patch.assembly lengthBound pathTarget)
+    (pairCount : Nat) (perPair : Coordinate)
+    (boundary : BoundaryContactRequest patch.assembly perPair)
+    (tolerance : Coordinate) : Prop where
+  /-- The original complete boundary-defect target is strictly positive. -/
+  boundary_positive : 0 < boundaryTarget
+  /-- The cache is exactly the original retained pairing's pair count. -/
+  pairCount_eq : pairCount = pairing.pairs.length
+  /-- The allowance is exactly the aggregate allocation using the original target and retained pair count. -/
+  perPair_eq : perPair = Aggregate.perTerm boundaryTarget pairCount
+  /-- The tolerance is exactly the minimum of the original path and exposed-boundary tolerances. -/
+  tolerance_eq : tolerance = min path.tolerance boundary.tolerance
+
+set_option genInjectivity false in
 /-- Geometry preparation is reusable across positive requests. Both the contact scalar caches and the cycle scalar
 caches precede one shared sample. -/
 structure ContactBudget (family : PrimitiveFamily programs domains differential)
@@ -175,25 +192,22 @@ structure ContactBudget (family : PrimitiveFamily programs domains differential)
       differential) domains)
     (lengthBound : Nat) (pathTarget boundaryTarget : Coordinate) (targets :
       Data.Vector Coordinate count) (floor : Nat) where
-  /-- The retained sewn-path accuracy request using the original assembly and length bound. -/ path :
-    PathRequest patch.assembly lengthBound pathTarget
-  /-- The original complete boundary-defect target is strictly positive. -/ boundary_positive : 0 < boundaryTarget
-  /-- The cached number of actual original exposed cut pairs. -/ pairCount : Nat
-  /-- The cache is exactly the original retained pairing's pair count. -/ pairCount_eq : pairCount =
-    pairing.pairs.length
-  /-- The cached per-pair allowance paying the complete original boundary target. -/ perPair :
-    Coordinate
-  /-- The allowance is exactly the aggregate allocation using the original target and retained pair count. -/ perPair_eq
-    : perPair = Aggregate.perTerm boundaryTarget pairCount
-  /-- The retained exposed-boundary contact request at the cached per-pair allowance. -/ boundary :
-    BoundaryContactRequest patch.assembly perPair
-  /-- The cached common local contact tolerance. -/ tolerance : Coordinate
-  /-- The tolerance is exactly the minimum of the original path and exposed-boundary tolerances. -/ tolerance_eq :
-    tolerance = min path.tolerance boundary.tolerance
-  /-- The actual contact request on the retained prepared geometry and common local tolerance. -/ contacts :
-    ContactPreparations.Request prepared.prepared tolerance floor
-  /-- The original period-family scalar budgets with the retained contact stage as their floor. -/ periods :
-    PrimitiveFamily.Budget family targets contacts.index
+  /-- The retained sewn-path accuracy request using the original assembly and length bound. -/
+  path : PathRequest patch.assembly lengthBound pathTarget
+  /-- The cached number of actual original exposed cut pairs. -/
+  pairCount : Nat
+  /-- The cached per-pair allowance paying the complete original boundary target. -/
+  perPair : Coordinate
+  /-- The retained exposed-boundary contact request at the cached per-pair allowance. -/
+  boundary : BoundaryContactRequest patch.assembly perPair
+  /-- The cached common local contact tolerance. -/
+  tolerance : Coordinate
+  /-- The actual contact request on the retained prepared geometry and common local tolerance. -/
+  contacts : ContactPreparations.Request prepared.prepared tolerance floor
+  /-- The original period-family scalar budgets with the retained contact stage as their floor. -/
+  periods : PrimitiveFamily.Budget family targets contacts.index
+  /-- Positivity, pair-count, per-pair allocation and common-tolerance laws. -/
+  laws : ContactBudgetLaws (pairing := pairing) boundaryTarget path pairCount perPair boundary tolerance
 
 constructive_injectivity ContactBudget
 
@@ -224,8 +238,31 @@ selecting period-family numerics. -/
   let tolerance := min path.tolerance boundary.tolerance
   let contacts := ContactPreparations.Request.build prepared.prepared tolerance
     (Data.Rat.Fraction.Order.Basic.lt_min path.tolerance_positive boundary.tolerance_positive) floor
-  ⟨path, boundaryPositive, pairCount, prepared.pairCount_eq, perPair, rfl, boundary, tolerance, rfl, contacts,
-    Budget.build family targets positive contacts.index⟩
+  ⟨path, pairCount, perPair, boundary, tolerance, contacts,
+    Budget.build family targets positive contacts.index,
+    ⟨boundaryPositive, prepared.pairCount_eq, rfl, rfl⟩⟩
+
+/-- The original complete boundary-defect target is strictly positive. -/
+theorem boundary_positive (budget : ContactBudget family prepared lengthBound pathTarget
+    boundaryTarget targets floor) : 0 < boundaryTarget :=
+  budget.laws.boundary_positive
+
+/-- The cache is exactly the original retained pairing's pair count. -/
+theorem pairCount_eq (budget : ContactBudget family prepared lengthBound pathTarget
+    boundaryTarget targets floor) : budget.pairCount = pairing.pairs.length :=
+  budget.laws.pairCount_eq
+
+/-- The allowance is exactly the aggregate allocation using the original target and retained pair count. -/
+theorem perPair_eq (budget : ContactBudget family prepared lengthBound pathTarget
+    boundaryTarget targets floor) :
+    budget.perPair = Aggregate.perTerm boundaryTarget budget.pairCount :=
+  budget.laws.perPair_eq
+
+/-- The tolerance is exactly the minimum of the original path and exposed-boundary tolerances. -/
+theorem tolerance_eq (budget : ContactBudget family prepared lengthBound pathTarget
+    boundaryTarget targets floor) :
+    budget.tolerance = min budget.path.tolerance budget.boundary.tolerance :=
+  budget.laws.tolerance_eq
 
 /-- The actual shared sewn surface satisfies the retained path-contact tolerance. -/
 theorem localAccuracy (budget : ContactBudget family

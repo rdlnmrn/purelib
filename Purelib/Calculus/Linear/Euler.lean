@@ -1,7 +1,7 @@
 module
 
 public import Purelib.LinearAlgebra.Gaussian.Norm
-public import Purelib.LinearAlgebra.Matrix.Multiplication.Vector
+import Purelib.LinearAlgebra.Matrix.Multiplication.Vector
 public import Purelib.Algebra.Recurrence.Affine
 import Purelib.Data.Gaussian.Scale
 import Purelib.Data.Gaussian.Basic

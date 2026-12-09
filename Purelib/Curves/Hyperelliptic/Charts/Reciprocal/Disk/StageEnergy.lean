@@ -182,8 +182,9 @@ theorem energy_paths :
 -/
 theorem energy_trace : energy.connection.trace = chart.replacement.summary.area +
     BoundaryRibbon.area evaluated.cap.firstValue chart.replacement.summary.total := by
-  rw [energy.connection.trace_eq, energy_paths
-    chart energy, energy_first chart energy,
+  rw [energy.connection.trace_eq, energy_paths chart energy]
+  change IncrementArea.traceArea energy.firstValue _ = _
+  rw [energy_first chart energy,
     IncrementArea.traceArea_eq, ← chart.replacement.summary.area_eq, ← chart.replacement.summary.total_eq]
 
 /-- This allowance uses the original source/join request and the independent replacement request; neither is reacquired

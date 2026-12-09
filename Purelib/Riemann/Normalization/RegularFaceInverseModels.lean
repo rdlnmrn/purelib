@@ -60,33 +60,82 @@ variable {polynomial : Polynomial} {box : InverseRootPolynomial.Box}
 
 open Purelib.Polynomial.Dense.Gaussian in
 set_option genInjectivity false in
+/-- Defining equations and sign bounds for uniform regular-face inverse-root bounds. -/
+structure BoundsLaws (clearance : Clearance polynomial box)
+    (slope seedSquared variation diameter : Coordinate) : Prop where
+  /-- The cached slope equals the original dense polynomial Lipschitz bound. -/
+  slope_eq : slope = Bounds.Box.denseLipschitzBound polynomial box
+  /-- The retained slope is strictly positive. -/
+  slope_positive : 0 < slope
+  /-- The squared seed cache equals four divided by the original clearance bound. -/
+  seedSquared_eq : seedSquared = 4 / clearance.bound
+  /-- The retained squared seed bound is strictly positive. -/
+  seedSquared_positive : 0 < seedSquared
+  /-- The variation cache is exactly the retained slope times squared seed bound. -/
+  variation_eq : variation = slope * seedSquared
+  /-- The retained variation is nonnegative. -/
+  variation_nonnegative : 0 ≤ variation
+  /-- The diameter equals one sixty-fourth divided by the retained variation plus one. -/
+  diameter_eq : diameter = (1 / 64) / (variation + 1)
+  /-- The retained squared-diameter allowance is strictly positive. -/
+  diameter_positive : 0 < diameter
+
+set_option genInjectivity false in
 /-- Cached scalar bounds for uniform inverse-root models on subboxes of a cleared original box.
 
 The polynomial Lipschitz bound and clearance determine a squared seed bound, variation and a positive allowed squared
 diameter. -/
 structure Bounds (clearance : Clearance polynomial box) where
-  /-- The cached polynomial Lipschitz bound on the original box. -/ slope : Coordinate
-  /-- The cached slope equals the original dense polynomial Lipschitz bound. -/ slope_eq : slope =
-    Bounds.Box.denseLipschitzBound polynomial box
-  /-- The retained slope is strictly positive. -/ slope_positive : 0 < slope
-  /-- The cached squared seed bound from the original clearance. -/ seedSquared : Coordinate
-  /-- The squared seed cache equals four divided by the original clearance bound. -/ seedSquared_eq : seedSquared = 4 /
-    clearance.bound
-  /-- The retained squared seed bound is strictly positive. -/ seedSquared_positive : 0 < seedSquared
-  /-- The cached product controlling polynomial movement against the seed bound. -/ variation : Coordinate
-  /-- The variation cache is exactly the retained slope times squared seed bound. -/ variation_eq : variation = slope *
-    seedSquared
-  /-- The retained variation is nonnegative. -/ variation_nonnegative : 0 ≤ variation
-  /-- The cached positive squared-diameter allowance for inverse models. -/ diameter : Coordinate
-  /-- The diameter equals one sixty-fourth divided by the retained variation plus one. -/ diameter_eq : diameter = (1 /
-    64) / (variation + 1)
-  /-- The retained squared-diameter allowance is strictly positive. -/ diameter_positive : 0 < diameter
+  /-- The cached polynomial Lipschitz bound on the original box. -/
+  slope : Coordinate
+  /-- The cached squared seed bound from the original clearance. -/
+  seedSquared : Coordinate
+  /-- The cached product controlling polynomial movement against the seed bound. -/
+  variation : Coordinate
+  /-- The cached positive squared-diameter allowance for inverse models. -/
+  diameter : Coordinate
+  /-- The defining equations and positivity bounds for the cached scalars. -/
+  laws : BoundsLaws clearance slope seedSquared variation diameter
 
 constructive_injectivity Bounds
 
 namespace Bounds
 
 variable {clearance : Clearance polynomial box}
+
+open Purelib.Polynomial.Dense.Gaussian in
+/-- The cached slope equals the original dense polynomial Lipschitz bound. -/
+theorem slope_eq (bounds : Bounds clearance) :
+    bounds.slope = Bounds.Box.denseLipschitzBound polynomial box :=
+  bounds.laws.slope_eq
+
+/-- The retained slope is strictly positive. -/
+theorem slope_positive (bounds : Bounds clearance) : 0 < bounds.slope :=
+  bounds.laws.slope_positive
+
+/-- The squared seed cache equals four divided by the original clearance bound. -/
+theorem seedSquared_eq (bounds : Bounds clearance) : bounds.seedSquared = 4 / clearance.bound :=
+  bounds.laws.seedSquared_eq
+
+/-- The retained squared seed bound is strictly positive. -/
+theorem seedSquared_positive (bounds : Bounds clearance) : 0 < bounds.seedSquared :=
+  bounds.laws.seedSquared_positive
+
+/-- The variation cache is exactly the retained slope times squared seed bound. -/
+theorem variation_eq (bounds : Bounds clearance) : bounds.variation = bounds.slope * bounds.seedSquared :=
+  bounds.laws.variation_eq
+
+/-- The retained variation is nonnegative. -/
+theorem variation_nonnegative (bounds : Bounds clearance) : 0 ≤ bounds.variation :=
+  bounds.laws.variation_nonnegative
+
+/-- The diameter equals one sixty-fourth divided by the retained variation plus one. -/
+theorem diameter_eq (bounds : Bounds clearance) : bounds.diameter = (1 / 64) / (bounds.variation + 1) :=
+  bounds.laws.diameter_eq
+
+/-- The retained squared-diameter allowance is strictly positive. -/
+theorem diameter_positive (bounds : Bounds clearance) : 0 < bounds.diameter :=
+  bounds.laws.diameter_positive
 
 open Purelib.Data.Rat in
 open Purelib.Polynomial.Dense.Gaussian in
@@ -104,7 +153,8 @@ equations and sign certificates retained. -/
   let diameter : Coordinate := (1 / 64) / (variation + 1)
   have positive : 0 < diameter := Field.div_pos_direct (by decide +kernel)
     (Arithmetic.add_pos_of_nonneg_of_pos_direct nonnegative (by decide))
-  ⟨slope, rfl, slopePositive, seedSquared, rfl, seedPositive, variation, rfl, nonnegative, diameter, rfl, positive⟩
+  ⟨slope, seedSquared, variation, diameter,
+    ⟨rfl, slopePositive, rfl, seedPositive, rfl, nonnegative, rfl, positive⟩⟩
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in

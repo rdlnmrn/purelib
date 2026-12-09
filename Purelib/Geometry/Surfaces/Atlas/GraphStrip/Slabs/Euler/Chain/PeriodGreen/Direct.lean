@@ -1,5 +1,6 @@
 module
 
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation.Cell
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Euler.Chain.PeriodGreen
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Curvature.Period.Tagged
 import Purelib.Geometry.Plane.Metric.Curvature.Density.Period.Chart

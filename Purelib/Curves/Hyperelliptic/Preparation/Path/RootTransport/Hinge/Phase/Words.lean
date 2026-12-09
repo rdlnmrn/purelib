@@ -4,6 +4,7 @@ public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Hinge.
 public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Collar.Exchange.Rank
 public import Purelib.Topology.Knot.Braid.Artin
 import Purelib.Data.List.Map
+import Purelib.Data.List.Permutation
 
 /-! # Signed word normalization on the original hinge collars -/
 

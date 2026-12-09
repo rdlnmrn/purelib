@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.ChordRetag
-public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.ContactTube.FillConnector
+import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.ContactTube.FillConnector
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Tactic.Ring
 

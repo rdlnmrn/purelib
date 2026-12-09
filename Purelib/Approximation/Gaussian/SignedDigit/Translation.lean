@@ -153,63 +153,65 @@ theorem sample_coordinate_bounds (approximation : Sequence.ApproximationData)
     exact
       { source' := refined
         output := output
-        source_refines := approximation.refineIndex_ge index
-          request.targetSq request.positive
         relates := fun sourceValue targetValue =>
           Data.Gaussian.Norm.Basic.normSq (targetValue - sourceValue) ≤
             approximation.radiusSq refined + 8 * output.tail ^ 2
-        source_to_target := by
-          rintro sourceValue ⟨later, order, rfl⟩
-          refine ⟨approximation.sample refined,
-            Cell.ofPoint_contains _ _ _ _ _, ?_⟩
-          have closeForward := approximation.later_close order
-          have closeReverse :
-              Data.Gaussian.Norm.Basic.normSq (approximation.sample refined -
-                approximation.sample later) ≤ approximation.radiusSq refined := by
-            have identity : approximation.sample refined -
-                approximation.sample later =
-              -(approximation.sample later - approximation.sample refined) := by
-              apply Data.Gaussian.Basic.ext <;>
-                simp only [Data.Gaussian.Basic.sub_re, Data.Gaussian.Basic.sub_im,
-                  Data.Gaussian.Basic.neg_re, Data.Gaussian.Basic.neg_im] <;> ring1
-            rw [identity, Data.Gaussian.Norm.Basic.normSq_neg]
-            exact closeForward
-          exact closeReverse.trans
-            (le_add_of_nonneg_right
-              (Arithmetic.mul_nonneg_direct (by decide)
-                (Arithmetic.sq_nonneg_direct output.tail)))
-        target_to_source := by
-          intro targetValue targetPossible
-          refine ⟨approximation.sample refined,
-            approximation.sample_possible refined, ?_⟩
-          have pairBound := Cell.normSq_sub_le_eight_tailSq targetPossible
-            (Cell.ofPoint_contains _ _ _ _ _)
-          exact pairBound.trans
-            (le_add_of_nonneg_left
-              (approximation.radiusSq_nonneg refined))
         precisionLoss := 0
-        precisionLoss_nonneg := le_rfl
-        precision := by
-          change quarterRadius
-              (2 * ambientScale approximation ^ 2) depth <
-            request.targetSq + 0
-          calc
-            quarterRadius
-                (2 * ambientScale approximation ^ 2) depth <
-                request.targetSq :=
-              Search.firstQuarterBelow_accurate _
-                (Arithmetic.mul_nonneg_direct (by decide)
-                  (Arithmetic.sq_nonneg_direct _))
-                0 request.targetSq request.positive
-            _ = request.targetSq + 0 := by ring1
         schedule :=
           { sourceRefinements := 1
             emittedUnits := 2 * depth
             arithmeticSteps := 2 * depth + 3 }
         costBound := 4 * depth + 4
-        cost_le := by
-          change 1 + 2 * depth + (2 * depth + 3) ≤ 4 * depth + 4
-          omega }
+        laws := by
+          exact
+            { source_refines := approximation.refineIndex_ge index
+                request.targetSq request.positive
+              source_to_target := by
+                rintro sourceValue ⟨later, order, rfl⟩
+                refine ⟨approximation.sample refined,
+                  Cell.ofPoint_contains _ _ _ _ _, ?_⟩
+                have closeForward := approximation.later_close order
+                have closeReverse :
+                    Data.Gaussian.Norm.Basic.normSq (approximation.sample refined -
+                      approximation.sample later) ≤ approximation.radiusSq refined := by
+                  have identity : approximation.sample refined -
+                      approximation.sample later =
+                    -(approximation.sample later - approximation.sample refined) := by
+                    apply Data.Gaussian.Basic.ext <;>
+                      simp only [Data.Gaussian.Basic.sub_re, Data.Gaussian.Basic.sub_im,
+                        Data.Gaussian.Basic.neg_re, Data.Gaussian.Basic.neg_im] <;> ring1
+                  rw [identity, Data.Gaussian.Norm.Basic.normSq_neg]
+                  exact closeForward
+                exact closeReverse.trans
+                  (le_add_of_nonneg_right
+                    (Arithmetic.mul_nonneg_direct (by decide)
+                      (Arithmetic.sq_nonneg_direct output.tail)))
+              target_to_source := by
+                intro targetValue targetPossible
+                refine ⟨approximation.sample refined,
+                  approximation.sample_possible refined, ?_⟩
+                have pairBound := Cell.normSq_sub_le_eight_tailSq targetPossible
+                  (Cell.ofPoint_contains _ _ _ _ _)
+                exact pairBound.trans
+                  (le_add_of_nonneg_left
+                    (approximation.radiusSq_nonneg refined))
+              precisionLoss_nonneg := le_rfl
+              precision := by
+                change quarterRadius
+                    (2 * ambientScale approximation ^ 2) depth <
+                  request.targetSq + 0
+                calc
+                  quarterRadius
+                      (2 * ambientScale approximation ^ 2) depth <
+                      request.targetSq :=
+                    Search.firstQuarterBelow_accurate _
+                      (Arithmetic.mul_nonneg_direct (by decide)
+                        (Arithmetic.sq_nonneg_direct _))
+                      0 request.targetSq request.positive
+                  _ = request.targetSq + 0 := by ring1
+              cost_le := by
+                change 1 + 2 * depth + (2 * depth + 3) ≤ 4 * depth + 4
+                omega } }
 
 /-- Nat-indexed executable entry point which hides the representation's definitionally equal observation type from
 clients. -/

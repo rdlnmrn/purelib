@@ -165,6 +165,23 @@ def reverse {sourceCount targetCount : Nat}
   backward_forward := bijection.forward_backward
   forward_backward := bijection.backward_forward
 
+/-- Transport a finite permutation through the same retained bijection in both directions.
+
+The target action first reads the original source index, applies the source
+permutation and restores its matched target index. Its inverse retains the
+same matching and the source action's original backward map.
+-/
+def conjugate {sourceCount targetCount : Nat} (matching : Bijection sourceCount targetCount)
+    (action : Bijection sourceCount sourceCount) : Bijection targetCount targetCount :=
+  matching.comp (action.comp matching.reverse)
+
+/-- The transported action applies the original source permutation to every matched source index. -/
+theorem conjugate_forward {sourceCount targetCount : Nat} (matching : Bijection sourceCount targetCount)
+    (action : Bijection sourceCount sourceCount) (index : Fin sourceCount) :
+    (matching.conjugate action).forward (matching.forward index) = matching.forward (action.forward index) := by
+  change matching.forward (action.forward (matching.backward (matching.forward index))) = _
+  rw [matching.backward_forward]
+
 /-- Pointwise equality of the forward maps of two finite bijections.
 
 Both bijections have the same source and target counts. Equality is asserted
@@ -300,3 +317,41 @@ theorem reverse_same {count : Nat}
 end Purelib.Data.Fin.Bijection.Basic
 
 end
+
+public section
+
+namespace Purelib.Data.Fin.Bijection
+
+/-- Transport both maps of a retained permutation along an equality of its bounds.
+
+The equality reindexes the original bijection record. It does not reconstruct
+either map or replace the original inverse certificates. -/
+@[expose] def reindex {sourceCount targetCount : Nat} (equal : sourceCount = targetCount)
+    (bijection : Bijection sourceCount sourceCount) : Bijection targetCount targetCount := by
+  subst targetCount
+  exact bijection
+
+/-- Reindexing carries the original forward map through the same bound equality. -/
+theorem reindex_forward {sourceCount targetCount : Nat} (equal : sourceCount = targetCount)
+    (bijection : Bijection sourceCount sourceCount) (index : Fin sourceCount) :
+    (reindex equal bijection).forward (Fin.cast equal index) =
+      Fin.cast equal (bijection.forward index) := by
+  subst targetCount
+  rfl
+
+/-- Transporting a reindexed forward image back gives the same original forward image of the transported index. -/
+theorem reindex_forward_original {sourceCount targetCount : Nat} (equal : sourceCount = targetCount)
+    (bijection : Bijection sourceCount sourceCount) (index : Fin targetCount) :
+    Fin.cast equal.symm ((reindex equal bijection).forward index) = bijection.forward (Fin.cast equal.symm index) := by
+  subst targetCount
+  rfl
+
+/-- Reindexing carries the original backward map through the same bound equality. -/
+theorem reindex_backward {sourceCount targetCount : Nat} (equal : sourceCount = targetCount)
+    (bijection : Bijection sourceCount sourceCount) (index : Fin sourceCount) :
+    (reindex equal bijection).backward (Fin.cast equal index) =
+      Fin.cast equal (bijection.backward index) := by
+  subst targetCount
+  rfl
+
+end Purelib.Data.Fin.Bijection

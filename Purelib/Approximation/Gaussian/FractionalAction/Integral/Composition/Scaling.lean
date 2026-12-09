@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Fin
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
-public import Purelib.Riemann.Integration.LegendreModularMonodromy
+public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
@@ -27,7 +27,8 @@ open Purelib.Approximation.Gaussian.Vector
 open Purelib.Approximation.Gaussian.Vector.Operational.Basic
 open Purelib.Approximation.Matrix.Operational.Integral
 open Purelib.LinearAlgebra.Matrix
-open Purelib.Riemann.Integration
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
+  hiding IntegralMatrix RawPeriodVector VectorEquivalent
 
 public section
 
@@ -47,71 +48,71 @@ output. -/
 @[expose] def matrixAction_fractional_scaled (matrix : LinearAlgebra.Matrix.Basic.IntegralMatrix)
     (tau : Coherent.CoherentNamed)
     (preparation : Division.Prepared.DenominatorPreparation
-      (LegendreModularMonodromy.fractionalDenominator matrix tau)) :
+      (fractionalDenominator matrix tau)) :
     Operational.Basic.VectorEquivalent
-      (Action.matrixAction matrix (LegendreModularMonodromy.fractionalVector tau))
-      (LegendreModularMonodromy.scaleVector (LegendreModularMonodromy.fractionalDenominator matrix tau)
-        (LegendreModularMonodromy.fractionalVector (LegendreModularMonodromy.fractionalLinear matrix tau preparation)))
+      (Action.matrixAction matrix (fractionalVector tau))
+      (scaleVector (fractionalDenominator matrix tau)
+        (fractionalVector (fractionalLinear matrix tau preparation)))
           := by
   intro coordinate
   refine Purelib.Data.Fin.casesDependent (motive := fun index =>
     Gaussian.Equivalence.NamedEquivalent
-      (Action.matrixAction matrix (LegendreModularMonodromy.fractionalVector tau) index).name
-      (LegendreModularMonodromy.scaleVector
-        (LegendreModularMonodromy.fractionalDenominator matrix tau)
-        (LegendreModularMonodromy.fractionalVector
-          (LegendreModularMonodromy.fractionalLinear matrix tau preparation)) index).name)
+      (Action.matrixAction matrix (fractionalVector tau) index).name
+      (scaleVector
+        (fractionalDenominator matrix tau)
+        (fractionalVector
+          (fractionalLinear matrix tau preparation)) index).name)
     ?_ ?_ coordinate
   ·
     change Gaussian.Equivalence.NamedEquivalent
-      (LegendreModularMonodromy.fractionalDenominator matrix tau).name
+      (fractionalDenominator matrix tau).name
       (CoherentNamed.mul
-        (LegendreModularMonodromy.fractionalDenominator matrix tau)
+        (fractionalDenominator matrix tau)
         (Coherence.exact 1)).name
     exact NamedEquivalent.symm
       (Mul.coherentMul_one_right
-        (LegendreModularMonodromy.fractionalDenominator matrix tau))
+        (fractionalDenominator matrix tau))
   · intro tail
     refine Purelib.Data.Fin.casesDependent (motive := fun predecessor =>
       Gaussian.Equivalence.NamedEquivalent
-        (Action.matrixAction matrix (LegendreModularMonodromy.fractionalVector tau)
+        (Action.matrixAction matrix (fractionalVector tau)
           predecessor.succ).name
-        (LegendreModularMonodromy.scaleVector
-          (LegendreModularMonodromy.fractionalDenominator matrix tau)
-          (LegendreModularMonodromy.fractionalVector
-            (LegendreModularMonodromy.fractionalLinear matrix tau preparation))
+        (scaleVector
+          (fractionalDenominator matrix tau)
+          (fractionalVector
+            (fractionalLinear matrix tau preparation))
           predecessor.succ).name)
       ?_ (fun impossible => Fin.elim0 impossible) tail
     change Gaussian.Equivalence.NamedEquivalent
-      (LegendreModularMonodromy.fractionalNumerator matrix tau).name
+      (fractionalNumerator matrix tau).name
       (CoherentNamed.mul
-        (LegendreModularMonodromy.fractionalDenominator matrix tau)
-        (LegendreModularMonodromy.fractionalLinear matrix tau preparation)).name
+        (fractionalDenominator matrix tau)
+        (fractionalLinear matrix tau preparation)).name
     exact NamedEquivalent.symm
-      (LegendreModularMonodromy.denominator_mul_fractionalLinear matrix tau preparation)
+      (denominator_mul_fractionalLinear matrix tau preparation)
 
 /-- Fraction-free normalized composition with the inner quotient prepared: the combined homogeneous rows are the right
 denominator times the outer rows evaluated at the inner productive output. -/
 @[expose] def fractionalRows_mul_scaled (left right : LinearAlgebra.Matrix.Basic.IntegralMatrix)
     (tau : Coherent.CoherentNamed)
     (rightPreparation : Division.Prepared.DenominatorPreparation
-      (LegendreModularMonodromy.fractionalDenominator right tau)) :
+      (fractionalDenominator right tau)) :
     Operational.Basic.VectorEquivalent
       (Action.matrixAction (Multiplication.mul left right)
-        (LegendreModularMonodromy.fractionalVector tau))
-      (LegendreModularMonodromy.scaleVector (LegendreModularMonodromy.fractionalDenominator right tau)
+        (fractionalVector tau))
+      (scaleVector (fractionalDenominator right tau)
         (Action.matrixAction left
-          (LegendreModularMonodromy.fractionalVector
-            (LegendreModularMonodromy.fractionalLinear right tau rightPreparation)))) :=
+          (fractionalVector
+            (fractionalLinear right tau rightPreparation)))) :=
   VectorEquivalent.trans
-    (Action.matrixAction_mul left right (LegendreModularMonodromy.fractionalVector tau))
+    (Action.matrixAction_mul left right (fractionalVector tau))
     (VectorEquivalent.trans
       (Action.matrixAction_respects left
         (Approximation.Gaussian.FractionalAction.Integral.Composition.Scaling.matrixAction_fractional_scaled right tau
           rightPreparation))
-      (LegendreModularMonodromy.matrixAction_scale left (LegendreModularMonodromy.fractionalDenominator right tau)
-        (LegendreModularMonodromy.fractionalVector
-          (LegendreModularMonodromy.fractionalLinear right tau rightPreparation))))
+      (matrixAction_scale left (fractionalDenominator right tau)
+        (fractionalVector
+          (fractionalLinear right tau rightPreparation))))
 
 end
 

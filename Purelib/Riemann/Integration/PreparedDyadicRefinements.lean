@@ -271,12 +271,14 @@ theorem directStepSmall_of_variation_lt_floor {genus : Nat}
         ((Basic.min_le_right _ _).trans
           (Basic.min_le_right _ _)))))
   exact
-    ⟨{ firstSmall := by simpa only [Norm.Basic.normSq_eq_canonical] using distance.trans_le firstLe
-       secondSmall := by simpa only [Norm.Basic.normSq_eq_canonical] using distance.trans_le secondLe
-       firstFresh := by simpa only [Norm.Basic.normSq_eq_canonical] using distance.trans_le firstFreshLe
-       secondFresh := by simpa only [Norm.Basic.normSq_eq_canonical] using distance.trans_le secondFreshLe
-       firstBridge := by simpa only [Norm.Basic.normSq_eq_canonical] using distance.trans_le firstBridgeLe
-       secondBridge := by simpa only [Norm.Basic.normSq_eq_canonical] using distance.trans_le secondBridgeLe
+    ⟨{ firstSide :=
+         { small := by simpa only [Norm.Basic.normSq_eq_canonical] using distance.trans_le firstLe
+           fresh := by simpa only [Norm.Basic.normSq_eq_canonical] using distance.trans_le firstFreshLe
+           bridge := by simpa only [Norm.Basic.normSq_eq_canonical] using distance.trans_le firstBridgeLe }
+       secondSide :=
+         { small := by simpa only [Norm.Basic.normSq_eq_canonical] using distance.trans_le secondLe
+           fresh := by simpa only [Norm.Basic.normSq_eq_canonical] using distance.trans_le secondFreshLe
+           bridge := by simpa only [Norm.Basic.normSq_eq_canonical] using distance.trans_le secondBridgeLe }
        freshCommon := by simpa only [Norm.Basic.normSq_eq_canonical] using distance.trans_le freshCommonLe }⟩
 
 section

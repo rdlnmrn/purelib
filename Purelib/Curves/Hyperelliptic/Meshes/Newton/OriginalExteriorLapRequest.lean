@@ -25,7 +25,7 @@ import Purelib.Integration.Path.PairedIncrementArea
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.LapRequest
 public import Purelib.RootIsolation.SquareRoot.Grid.Inclusion.ExteriorBoundary
 public import Purelib.Riemann.RootContinuation.NewtonBoundaryDepthRefinement
-public import Purelib.Topology.Surface.Boundary.PolarizedWordArea
+public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea
 import Batteries.Logic
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
@@ -101,7 +101,7 @@ open Purelib.Riemann.RootContinuation.NewtonRequestedBoundary
 
 open Purelib.Topology.Polygon
 
-open Purelib.Topology.Surface.Boundary.PolarizedWordArea
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea
 
 public section
 
@@ -120,7 +120,8 @@ open Purelib.Riemann.RootContinuation.NewtonRequestedBoundary (BoundaryPreparati
 open Purelib.Riemann.RootContinuation.NewtonBoundaryDepthRefinement.BoundaryPreparation (atDepth)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearIdentity.BilinearPolarization (mix extract
   extract_congr mix_reverse)
-open Purelib.Topology.Surface.Boundary.PolarizedWordArea.BilinearPolarization (extract_wordArea_mix)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea.BilinearPolarization
+  (extract_wordArea_mix)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularDomainMeshes.RegularMeshes (Numerics)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RequestedCutPairing.CutPairingRequest (Readings)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms (exteriorPrograms

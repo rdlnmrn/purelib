@@ -2,7 +2,6 @@ module
 import Purelib.Data.List.Membership
 public import Purelib.Riemann.Branches.PreparedPolynomialSheetPropagation
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Integration.PreparedRefinementProgramCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore

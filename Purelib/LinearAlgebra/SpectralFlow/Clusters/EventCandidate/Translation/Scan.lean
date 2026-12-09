@@ -11,6 +11,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Data.List.Replicate
 import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Data.List.Append
 
 /-! Bounded first-apart inspection of translated coefficient readings. -/
 
@@ -693,13 +694,18 @@ def TranslatedScan.polynomialOrder {coefficients : List AlgebraicReading} {budge
   | some order => some ⟨order, scan.factor, fun higher residual strict factor =>
       scan.noHigherFinitePolynomial order.result higher residual strict factor⟩
 
+section
+
+variable
+  {n : Nat} {piece : RawPiece n} {cache : CoefficientCache piece} {q : GaussianPolynomial}
+  {ambient : Box} {track : WindingOneTrack q ambient} {root : CertifiedName track}
+  {view : NormalizedCache cache} {input : FTA.Positive.Input.PositiveInput q}
+  {source : EventCandidateSource root view input} {index : ResultIndex source.isolation}
+  {table : CoefficientTable} {tableEq : table = progressiveTail view root.value}
+
 set_option genInjectivity false in
 /-- An observed candidate order with maximality for its original characteristic fibre. -/
-structure CandidateEventEvaluation.PolynomialOrder {n : Nat} {piece : RawPiece n}
-    {cache : CoefficientCache piece} {q : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack q ambient}
-    {root : CertifiedName track} {view : NormalizedCache cache} {input : FTA.Positive.Input.PositiveInput q}
-    {source : EventCandidateSource root view input} {index : ResultIndex source.isolation}
-    {table : CoefficientTable} {tableEq : table = progressiveTail view root.value}
+structure CandidateEventEvaluation.PolynomialOrder
     (evaluation : CandidateEventEvaluation source index table tableEq) {budget : Nat}
     (scan : TranslatedScan evaluation.translated budget) where
   /-- The underlying observed coefficient order of `scan`. -/
@@ -716,6 +722,8 @@ structure CandidateEventEvaluation.PolynomialOrder {n : Nat} {piece : RawPiece n
         (evaluation.candidate.reading.add coordinate)).channel.name
       (spectralPowerProduct coordinate higher (CoherentSynthetic.evaluate coordinate residual.reverse)).channel.name) →
     False
+
+end
 
 /-- Construct maximality for the retained candidate only when its same scan finds an apart coefficient. -/
 def CandidateEventEvaluation.polynomialOrder {n : Nat} {piece : RawPiece n}

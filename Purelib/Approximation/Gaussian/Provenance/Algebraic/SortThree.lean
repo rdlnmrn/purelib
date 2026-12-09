@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealComparisonOrder
+public import Purelib.Data.Cached
 import Purelib.Data.Fin
 import Purelib.Data.Fin.Cases
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -63,6 +64,34 @@ inductive AdjacentSource {first second third : CoherentNamed}
 constructive_injectivity AdjacentSource
 
 set_option genInjectivity false in
+/-- The three retained pairwise real-order comparisons of three original sidecars. -/
+structure ThreeComparisons {first second third : CoherentNamed}
+    (firstSidecar : Sidecar first) (secondSidecar : Sidecar second) (thirdSidecar : Sidecar third)
+    (firstReal : NamedEquivalent first.name first.conj.name)
+    (secondReal : NamedEquivalent second.name second.conj.name)
+    (thirdReal : NamedEquivalent third.name third.conj.name) where
+  /-- The actual comparison of the first and second original sidecars. -/
+  firstSecond : Data.Cached (compareOrder firstSidecar secondSidecar firstReal secondReal)
+  /-- The actual comparison of the first and third original sidecars. -/
+  firstThird : Data.Cached (compareOrder firstSidecar thirdSidecar firstReal thirdReal)
+  /-- The actual comparison of the second and third original sidecars. -/
+  secondThird : Data.Cached (compareOrder secondSidecar thirdSidecar secondReal thirdReal)
+
+constructive_injectivity ThreeComparisons
+
+set_option genInjectivity false in
+/-- Distinctness and exhaustive coverage laws for three bounded owner indices. -/
+structure ThreeOrderLaws (lower middle upper : Fin 3) : Prop where
+  /-- The lower and middle owners are distinct. -/
+  lower_ne_middle : lower ≠ middle
+  /-- The lower and upper owners are distinct. -/
+  lower_ne_upper : lower ≠ upper
+  /-- The middle and upper owners are distinct. -/
+  middle_ne_upper : middle ≠ upper
+  /-- Every original owner appears in the retained ordering. -/
+  covers : ∀ index : Fin 3, index = lower ∨ index = middle ∨ index = upper
+
+set_option genInjectivity false in
 /-- A sorted permutation of three original real algebraic channels.
 
 All original comparison records remain retained. The bounded owner indices
@@ -74,40 +103,26 @@ structure SortedThree {first second third : CoherentNamed}
     (firstReal : NamedEquivalent first.name first.conj.name)
     (secondReal : NamedEquivalent second.name second.conj.name)
     (thirdReal : NamedEquivalent third.name third.conj.name) where
-  /-- The actual comparison of the first and second original sidecars. -/
-  firstSecond : OrderResult firstSidecar secondSidecar firstReal secondReal
-  /-- The first comparison is computed from those same original inputs. -/
-  firstSecond_eq : firstSecond = compareOrder firstSidecar secondSidecar firstReal secondReal
-  /-- The actual comparison of the first and third original sidecars. -/
-  firstThird : OrderResult firstSidecar thirdSidecar firstReal thirdReal
-  /-- The second comparison is computed from those same original inputs. -/
-  firstThird_eq : firstThird = compareOrder firstSidecar thirdSidecar firstReal thirdReal
-  /-- The actual comparison of the second and third original sidecars. -/
-  secondThird : OrderResult secondSidecar thirdSidecar secondReal thirdReal
-  /-- The third comparison is computed from those same original inputs. -/
-  secondThird_eq : secondThird = compareOrder secondSidecar thirdSidecar secondReal thirdReal
+  /-- The three retained pairwise real-order comparisons of the original sidecars. -/
+  comparisons : ThreeComparisons firstSidecar secondSidecar thirdSidecar firstReal secondReal thirdReal
   /-- The original owner of the smallest channel. -/
   lower : Fin 3
   /-- The original owner of the middle channel. -/
   middle : Fin 3
   /-- The original owner of the largest channel. -/
   upper : Fin 3
-  /-- The lower and middle owners are distinct. -/
-  lower_ne_middle : lower ≠ middle
-  /-- The lower and upper owners are distinct. -/
-  lower_ne_upper : lower ≠ upper
-  /-- The middle and upper owners are distinct. -/
-  middle_ne_upper : middle ≠ upper
-  /-- Every original owner appears in the retained ordering. -/
-  covers : ∀ index : Fin 3, index = lower ∨ index = middle ∨ index = upper
+  /-- Pairwise distinctness and exhaustive coverage of the three original owner indices. -/
+  orderLaws : ThreeOrderLaws lower middle upper
   /-- The lower and middle original channels have their retained strict gap. -/
   lower_middle : RealOrder.Strict (threeChannels first second third lower) (threeChannels first second third middle)
   /-- The lower gap is the exact selected branch of its same original comparison. -/
-  lower_middle_source : AdjacentSource firstSecond firstThird secondThird lower middle lower_middle
+  lower_middle_source : AdjacentSource comparisons.firstSecond.value comparisons.firstThird.value
+    comparisons.secondThird.value lower middle lower_middle
   /-- The middle and upper original channels have their retained strict gap. -/
   middle_upper : RealOrder.Strict (threeChannels first second third middle) (threeChannels first second third upper)
   /-- The upper gap is the exact selected branch of its same original comparison. -/
-  middle_upper_source : AdjacentSource firstSecond firstThird secondThird middle upper middle_upper
+  middle_upper_source : AdjacentSource comparisons.firstSecond.value comparisons.firstThird.value
+    comparisons.secondThird.value middle upper middle_upper
 
 constructive_injectivity SortedThree
 
@@ -136,8 +151,8 @@ def sortThree {first second third : CoherentNamed}
       (firstSource : AdjacentSource firstSecond firstThird secondThird lower middle firstGap)
       (secondSource : AdjacentSource firstSecond firstThird secondThird middle upper secondGap) :
       SortedThree firstSidecar secondSidecar thirdSidecar firstReal secondReal thirdReal :=
-    ⟨firstSecond, rfl, firstThird, rfl, secondThird, rfl, lower, middle, upper,
-      lowerMiddle, lowerUpper, middleUpper, covers, firstGap, firstSource, secondGap, secondSource⟩
+    ⟨⟨⟨firstSecond, rfl⟩, ⟨firstThird, rfl⟩, ⟨secondThird, rfl⟩⟩, lower, middle, upper,
+      ⟨lowerMiddle, lowerUpper, middleUpper, covers⟩, firstGap, firstSource, secondGap, secondSource⟩
   cases firstSecondBranch : firstSecond.order with
   | inl equal => exact False.elim (firstSecondDistinct ⟨equal⟩)
   | inr firstSecondOrder =>

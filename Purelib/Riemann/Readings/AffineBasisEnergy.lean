@@ -24,6 +24,9 @@ import Purelib.Riemann.Readings.PreparedObservationCoercivity
 import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
+
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 @[expose] public section
 
@@ -354,15 +357,18 @@ public def cachedCertificate (budget : TriangleBudget basis face) (coefficients 
       (values (triangulation.faces face).first) (values (triangulation.faces face).second) (values (triangulation.faces
         face).third) :=
   let original := budget.certificate coefficients
-  { firstBudget := original.firstBudget
-    secondBudget := original.secondBudget
-    mixedBudget := original.mixedBudget
-    firstBudget_nonnegative := original.firstBudget_nonnegative
-    secondBudget_nonnegative := original.secondBudget_nonnegative
-    mixedBudget_nonnegative := original.mixedBudget_nonnegative
-    firstProductBound := by rw [coefficientEq, valueEq, valueEq]; exact original.firstProductBound
-    secondProductBound := by rw [coefficientEq, valueEq, valueEq]; exact original.secondProductBound
-    mixedProductBound := by rw [coefficientEq, valueEq, valueEq, valueEq]; exact original.mixedProductBound }
+  { first :=
+      { budget := original.firstBudget
+        nonnegative := original.firstBudget_nonnegative
+        productBound := by rw [coefficientEq, valueEq, valueEq]; exact original.firstProductBound }
+    second :=
+      { budget := original.secondBudget
+        nonnegative := original.secondBudget_nonnegative
+        productBound := by rw [coefficientEq, valueEq, valueEq]; exact original.secondProductBound }
+    mixed :=
+      { budget := original.mixedBudget
+        nonnegative := original.mixedBudget_nonnegative
+        productBound := by rw [coefficientEq, valueEq, valueEq, valueEq]; exact original.mixedProductBound } }
 
 open Purelib.Algebra in
 open Purelib.Data in
@@ -387,18 +393,21 @@ def sample (budget : SurfaceBudget basis) (coefficients : Energy.GaussianVector 
     primitiveValue := fun vertex => values vertex
     faceCoefficient := fun face => faceCoefficients face
     faceError := errors
-    affineEnergy := sumFin (fun face => AffineTriangle.coordinateTriangleArea
-      (coordinate (triangulation.faces face).first) (coordinate (triangulation.faces face).second) (coordinate
-        (triangulation.faces face).third) *
-      normSq (faceCoefficients face))
-    affineEnergy_eq := rfl
-    errorBudget := coefficientNormSq coefficients * budget.total
-    errorBudget_eq := by
-      rw [budget.total_eq, ← sumFin_mul_left]
-      exact sumFin_congr (fun face => ((budget.triangles.get face).certificate_total coefficients).symm)
-    boundaryArea := Stokes.edgeListArea (fun vertex => Polygon.energyPrimitivePoint (values vertex))
-      triangulation.boundary
-    boundaryArea_eq := rfl }
+    aggregates :=
+      { affineEnergy := sumFin (fun face => coordinateTriangleArea
+          (coordinate (triangulation.faces face).first) (coordinate (triangulation.faces face).second) (coordinate
+            (triangulation.faces face).third) *
+          normSq (faceCoefficients face))
+        errorBudget := coefficientNormSq coefficients * budget.total
+        boundaryArea := Stokes.edgeListArea (fun vertex => Polygon.energyPrimitivePoint (values vertex))
+          triangulation.boundary }
+    laws := by
+      exact
+        { affineEnergy_eq := rfl
+          errorBudget_eq := by
+            rw [budget.total_eq, ← sumFin_mul_left]
+            exact sumFin_congr (fun face => ((budget.triangles.get face).certificate_total coefficients).symm)
+          boundaryArea_eq := rfl } }
 
 section
 open Purelib.Data

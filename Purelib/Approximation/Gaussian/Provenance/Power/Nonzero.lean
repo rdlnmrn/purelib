@@ -1,7 +1,6 @@
 module
 
 public import Purelib.Approximation.Gaussian.Provenance.Power
-import Purelib.Approximation.Gaussian.Name.Coherent.Power.Composition
 import Purelib.Approximation.Gaussian.Division.Cancellation
 import Purelib.Approximation.Gaussian.Division.Obstruction.Zero
 import Purelib.Approximation.Gaussian.Arithmetic.Mul

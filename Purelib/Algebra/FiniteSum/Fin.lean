@@ -83,6 +83,15 @@ theorem sumFin_succ (values : Fin (n + 1) → K) :
   rw [foldl_add_eq_accumulator_add]
   ring1
 
+/-- The ordered finite fold equals the sum of its same original finite value table. -/
+theorem sumFin_eq_list_sum {count : Nat} (values : Fin count → K) :
+    sumFin values = (List.ofFn values).sum := by
+  induction count with
+  | zero => rfl
+  | succ count previous =>
+      rewrite [sumFin_succ, OfFn.Basic.ofFn_succ]
+      exact congrArg (fun tail => values 0 + tail) (previous (fun index => values index.succ))
+
 /-- Successive differences of one retained finite endpoint family telescope to its last value minus its first.
 
 The same bounded endpoint occurs in both incident differences. Finite

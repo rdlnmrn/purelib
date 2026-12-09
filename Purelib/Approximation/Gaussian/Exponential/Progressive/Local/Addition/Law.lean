@@ -3,7 +3,7 @@ import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Bounds.Fraction
 import Purelib.Approximation.Gaussian.Equivalence
-public import Purelib.Approximation.Gaussian.Exponential.Horner.Addition.Sequence
+import Purelib.Approximation.Gaussian.Exponential.Horner.Addition.Sequence
 public import Purelib.Approximation.Gaussian.Exponential.Progressive.Local.Addition.Reindex
 import Purelib.Approximation.Gaussian.Exponential.Progressive.Local.Addition.Sequence
 import Purelib.Approximation.Gaussian.Exponential.Progressive.Local.Name
@@ -71,7 +71,6 @@ open Purelib.Approximation.Gaussian.Name.Basic
 open Purelib.Approximation.Gaussian.Sequence.Name
 open Purelib.Approximation.Rational
 open Purelib.Approximation.Rational.Geometric
-open Purelib.CCL.Transcendental
 open Purelib.Data.Rat
 
 /-- The combined rational scale for dynamic exponential-product and sum errors and the direct finite addition estimate.

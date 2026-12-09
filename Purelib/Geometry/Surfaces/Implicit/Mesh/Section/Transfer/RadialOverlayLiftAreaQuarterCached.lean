@@ -102,14 +102,6 @@ public def pairedCachedLeafQuarterGap (firstPlaced : Placed before points)
     (firstOriented : 0 ≤ firstRows.determinant) (lastOriented : 0 ≤ lastRows.determinant) :
     {bound : Rational // Fraction.abs (lastPlaced.cachedLeafQuarter lastRows lastReading child lastRow lastColumn -
         firstPlaced.cachedLeafQuarter firstRows firstReading child firstRow firstColumn) ≤ bound} := by
-  let firstDouble := firstPlaced.nativeLeafDoubleArea firstRows child
-  let lastDouble := lastPlaced.nativeLeafDoubleArea lastRows child
-  let firstObserved := (((firstReading.faces.get firstIndex).2.samples.get firstRow).get firstColumn).quarterRead
-  let lastObserved := (((lastReading.faces.get lastIndex).2.samples.get lastRow).get lastColumn).quarterRead
-  let firstCached := firstDouble * firstObserved
-  let lastCached := lastDouble * lastObserved
-  let firstNative := firstPlaced.nativeLeafQuarter firstRows firstReading child localTag
-  let lastNative := lastPlaced.nativeLeafQuarter lastRows lastReading child localTag
   let tag := clipTag clip child localTag
   let firstSample := firstPlaced.nativeCrossingAt firstRows (firstReading.faceJet firstIndex).1 tag firstExtra
   let lastSample := lastPlaced.nativeCrossingAt lastRows (lastReading.faceJet lastIndex).1 tag lastExtra
@@ -121,6 +113,14 @@ public def pairedCachedLeafQuarterGap (firstPlaced : Placed before points)
     lastExpressions firstReading lastReading child localTag firstSample lastSample rfl rfl
   let total := lastMotion.val + native.val + firstMotion.val
   refine ⟨total / 2, ?_⟩
+  let firstDouble := firstPlaced.nativeLeafDoubleArea firstRows child
+  let lastDouble := lastPlaced.nativeLeafDoubleArea lastRows child
+  let firstObserved := (((firstReading.faces.get firstIndex).2.samples.get firstRow).get firstColumn).quarterRead
+  let lastObserved := (((lastReading.faces.get lastIndex).2.samples.get lastRow).get lastColumn).quarterRead
+  let firstCached := firstDouble * firstObserved
+  let lastCached := lastDouble * lastObserved
+  let firstNative := firstPlaced.nativeLeafQuarter firstRows firstReading child localTag
+  let lastNative := lastPlaced.nativeLeafQuarter lastRows lastReading child localTag
   have lastPaid : Fraction.abs (lastCached - lastNative) ≤ lastMotion.val :=
     (abs_sub_comm_direct _ _).le.trans lastMotion.property
   have twicePaid : Fraction.abs (lastCached - firstCached) ≤ total := by

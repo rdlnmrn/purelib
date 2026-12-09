@@ -5,10 +5,10 @@ import Purelib.Polynomial.Power.Gaussian
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Power
+import Purelib.Approximation.Gaussian.Request.Division
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Approximation.Rational.Request.Common
 import Purelib.Curves.Hyperelliptic.Basic
@@ -35,6 +35,7 @@ itself recover a sample, its ownership, or the canonical center value.
 namespace Purelib.Riemann.Transport.PreparedCenterReplay
 
 open Purelib.Riemann.Branches Purelib.Riemann.Integration
+open Purelib.Approximation.Gaussian.Request
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
@@ -145,6 +146,9 @@ theorem readingIndex_eq (edge : PreparedEdge curve differential) :
     Search.firstQuarterBelow _ _ _
   simp only [Metadata.readingIndex, Metadata.inputTarget, Metadata.preparedIndex,
     Metadata.baseIndex, Metadata.residualIndex, Metadata.residualScale, metadata,
+    Basic.Name.divisionInputTarget,
+    Basic.Name.centerOnly,
+    CoherentNamed.divPower.zero,
     Power.namedPower_exact_centerBound]
   rfl
 

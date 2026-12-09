@@ -231,54 +231,106 @@ theorem block_totals (shared :
       right.trans (Arithmetic.mul_le_mul_of_nonneg_right_direct capSecond widthNonnegative)⟩
 
 set_option genInjectivity false in
+/-- Caching specification equalities and nonnegativity bounds for a coarse block area budget. -/
+structure BlockBudgetLaws (shared : SharedPair evaluated) (entryCount : Nat)
+    (areaError totalError totalBound error : Coordinate) : Prop where
+  /-- The stored count equals the actual retained entry-list length. -/
+  count_eq : entryCount = evaluated.entries.length
+  /-- The area allowance equals the exact maximum over original retained entries. -/
+  areaError_eq : areaError = maximum Entry.areaAllowance evaluated.entries
+  /-- The total error equals the exact maximum over the retained original entries. -/
+  totalError_eq : totalError = maximum Entry.totalAllowance evaluated.entries
+  /-- The original maximum total-error allowance is nonnegative. -/
+  totalError_nonnegative : 0 ≤ totalError
+  /-- The total magnitude bound equals its exact original retained entry maximum. -/
+  totalBound_eq : totalBound = maximum Entry.totalBound evaluated.entries
+  /-- The original maximum block-total magnitude bound is nonnegative. -/
+  totalBound_nonnegative : 0 ≤ totalBound
+  /-- The full error retains twice the count-squared area payment plus sixteen times the count-fourth-power total-error
+    product. -/
+  error_eq :
+    error = 2 * ((entryCount : Coordinate)^2 * areaError +
+      16 * (entryCount : Coordinate)^4 * totalError * totalBound)
+
+set_option genInjectivity false in
 /-- Numerical bounds are cached once from the retained entries. No spatial
 depth occurs in this budget, and both coarse cross-term count factors remain. -/
-structure BlockBudget (shared :
-  SharedPair evaluated) where
-  /-- The original retained common-interval count. -/ count : Nat
-  /-- The stored count equals the actual retained entry-list length. -/ count_eq : count = evaluated.entries.length
-  /-- The retained maximum original interval-area allowance. -/ areaError :
-    Coordinate
-  /-- The area allowance equals the exact maximum over original retained entries. -/ areaError_eq : areaError =
-    maximum
-    Entry.areaAllowance evaluated.entries
-  /-- The retained maximum original interval-total error allowance. -/ totalError :
-    Coordinate
-  /-- The total error equals the exact maximum over the retained original entries. -/ totalError_eq : totalError =
-    maximum
-    Entry.totalAllowance evaluated.entries
-  /-- The original maximum total-error allowance is nonnegative. -/ totalError_nonnegative : 0 ≤ totalError
-  /-- The retained maximum magnitude allowance for both original block totals. -/ totalBound :
-    Coordinate
-  /-- The total magnitude bound equals its exact original retained entry maximum. -/ totalBound_eq : totalBound =
-    maximum
-    Entry.totalBound evaluated.entries
-  /-- The original maximum block-total magnitude bound is nonnegative. -/ totalBound_nonnegative : 0 ≤ totalBound
-  /-- The retained payment for complete original block areas and cross-interval errors. -/ error :
-    Coordinate
-  /-- The full error retains twice the count-squared area payment plus sixteen times the count-fourth-power total-error
-    product. -/ error_eq : error = 2 * ((count : Coordinate)^2 * areaError + 16 *
-    (count : Coordinate)^4 * totalError * totalBound)
+structure BlockBudget (shared : SharedPair evaluated) where
+  /-- The original retained common-interval count. -/
+  count : Nat
+  /-- The retained maximum original interval-area allowance. -/
+  areaError : Coordinate
+  /-- The retained maximum original interval-total error allowance. -/
+  totalError : Coordinate
+  /-- The retained maximum magnitude allowance for both original block totals. -/
+  totalBound : Coordinate
+  /-- The retained payment for complete original block areas and cross-interval errors. -/
+  error : Coordinate
+  /-- Caching specification equalities and nonnegativity bounds for the block budget. -/
+  laws : BlockBudgetLaws shared count areaError totalError totalBound error
 
 constructive_injectivity BlockBudget
 
+/-- The stored count equals the actual retained entry-list length. -/
+theorem BlockBudget.count_eq {shared : SharedPair evaluated} (budget : BlockBudget shared) :
+    budget.count = evaluated.entries.length :=
+  budget.laws.count_eq
+
+/-- The area allowance equals the exact maximum over original retained entries. -/
+theorem BlockBudget.areaError_eq {shared : SharedPair evaluated} (budget : BlockBudget shared) :
+    budget.areaError = maximum Entry.areaAllowance evaluated.entries :=
+  budget.laws.areaError_eq
+
+/-- The total error equals the exact maximum over the retained original entries. -/
+theorem BlockBudget.totalError_eq {shared : SharedPair evaluated} (budget : BlockBudget shared) :
+    budget.totalError = maximum Entry.totalAllowance evaluated.entries :=
+  budget.laws.totalError_eq
+
+/-- The original maximum total-error allowance is nonnegative. -/
+theorem BlockBudget.totalError_nonnegative {shared : SharedPair evaluated}
+    (budget : BlockBudget shared) :
+    0 ≤ budget.totalError :=
+  budget.laws.totalError_nonnegative
+
+/-- The total magnitude bound equals its exact original retained entry maximum. -/
+theorem BlockBudget.totalBound_eq {shared : SharedPair evaluated} (budget : BlockBudget shared) :
+    budget.totalBound = maximum Entry.totalBound evaluated.entries :=
+  budget.laws.totalBound_eq
+
+/-- The original maximum block-total magnitude bound is nonnegative. -/
+theorem BlockBudget.totalBound_nonnegative {shared : SharedPair evaluated}
+    (budget : BlockBudget shared) :
+    0 ≤ budget.totalBound :=
+  budget.laws.totalBound_nonnegative
+
+/-- The full error retains twice the count-squared area payment plus sixteen times the count-fourth-power total-error
+product. -/
+theorem BlockBudget.error_eq {shared : SharedPair evaluated} (budget : BlockBudget shared) :
+    budget.error = 2 * ((budget.count : Coordinate)^2 * budget.areaError +
+      16 * (budget.count : Coordinate)^4 * budget.totalError * budget.totalBound) :=
+  budget.laws.error_eq
+
 /-- Cache the original coarse entry count and maximum local allowances before choosing a fine spatial depth. -/
-@[expose] def blockBudget (shared :
-  SharedPair evaluated) :
-  BlockBudget shared
-  :=
-  let count := evaluated.entries.length
-  let areaError := maximum
-    Entry.areaAllowance evaluated.entries
-  let totalError := maximum
-    Entry.totalAllowance evaluated.entries
-  let totalBound := maximum
-    Entry.totalBound evaluated.entries
-  ⟨count, rfl, areaError, rfl, totalError, rfl,
-    maximum_nonnegative _ _, totalBound,
-    rfl, maximum_nonnegative _ _,
-    2 * ((count : Coordinate)^2 * areaError + 16 * (count :
-      Coordinate)^4 * totalError * totalBound), rfl⟩
+@[expose] def blockBudget (shared : SharedPair evaluated) : BlockBudget shared :=
+  let entryCount := evaluated.entries.length
+  let areaError := maximum Entry.areaAllowance evaluated.entries
+  let totalError := maximum Entry.totalAllowance evaluated.entries
+  let totalBound := maximum Entry.totalBound evaluated.entries
+  { count := entryCount
+    areaError
+    totalError
+    totalBound
+    error := 2 * ((entryCount : Coordinate)^2 * areaError +
+      16 * (entryCount : Coordinate)^4 * totalError * totalBound)
+    laws := by
+      exact
+        { count_eq := rfl
+          areaError_eq := rfl
+          totalError_eq := rfl
+          totalError_nonnegative := maximum_nonnegative _ _
+          totalBound_eq := rfl
+          totalBound_nonnegative := maximum_nonnegative _ _
+          error_eq := rfl } }
 
 /-- Common bounds on the original local area, total error and magnitude allowances bound the complete retained
 coarse-block payment. -/
@@ -363,31 +415,64 @@ theorem BlockBudget.area_bound {shared :
   exact bounded
 
 set_option genInjectivity false in
+/-- Flattened increment path, flattening equation and cached finite area summary for one block-comparison side. -/
+structure BlockComparisonSide (blocks : List (List PrimitivePoint)) where
+  /-- The complete retained increment path. -/ path : List PrimitivePoint
+  /-- The path is the ordered flattening of the supplied block list. -/ path_eq : path = blocks.flatten
+  /-- The cached finite summary of the exact retained path. -/ summary : Path.PairedIncrementArea.Summary path
+
+set_option genInjectivity false in
 /-- Both complete paths and summaries are retained. This comparison has no
 origin, ribbon-endpoint or chord correction subtracted from its error. -/
-structure BlockComparison {shared :
-  SharedPair evaluated} (budget :
-  BlockBudget shared)
-  (fine : Nat) where
-  /-- The actual ordered original source/cap increment block pairs. -/ pairs : List (List
-    PrimitivePoint × List PrimitivePoint)
-  /-- The retained block pairs equal the exact original evaluated entry paths at the supplied depth. -/ pairs_eq : pairs
-    = evaluated.entries.map (fun entry => shared.block entry fine)
-  /-- The complete retained original source increment path. -/ firstPath : List PrimitivePoint
-  /-- The source path is the ordered flattening of the original first block components. -/ firstPath_eq : firstPath =
-    (pairs.map Prod.fst).flatten
-  /-- The complete retained original shared-cap increment path. -/ secondPath : List
-    PrimitivePoint
-  /-- The cap path is the ordered flattening of the original second block components. -/ secondPath_eq : secondPath =
-    (pairs.map Prod.snd).flatten
-  /-- The cached finite summary of the exact retained source path. -/ firstSummary : Path.PairedIncrementArea.Summary
-    firstPath
-  /-- The cached finite summary of the exact retained cap path. -/ secondSummary : Path.PairedIncrementArea.Summary
-    secondPath
-  /-- The full retained signed areas satisfy the original complete-block error payment. -/ bounded :
-    Gaussian.Norm.Basic.normSq (firstSummary.areaValue - secondSummary.areaValue) ≤ budget.error
+structure BlockComparison {shared : SharedPair evaluated} (budget : BlockBudget shared) (fine : Nat) where
+  /-- The actual ordered original source/cap increment block pairs. -/
+  pairs : List (List PrimitivePoint × List PrimitivePoint)
+  /-- The retained block pairs equal the exact original evaluated entry paths at the supplied depth. -/
+  pairs_eq : pairs = evaluated.entries.map (fun entry => shared.block entry fine)
+  /-- The complete retained original source increment path and its cached finite summary. -/
+  first : BlockComparisonSide (pairs.map Prod.fst)
+  /-- The complete retained original shared-cap increment path and its cached finite summary. -/
+  second : BlockComparisonSide (pairs.map Prod.snd)
+  /-- The full retained signed areas satisfy the original complete-block error payment. -/
+  bounded : Gaussian.Norm.Basic.normSq (first.summary.areaValue - second.summary.areaValue) ≤ budget.error
 
 constructive_injectivity BlockComparison
+
+namespace BlockComparison
+
+/-- The complete retained original source increment path. -/
+abbrev firstPath {shared : SharedPair evaluated} {budget : BlockBudget shared} {fine : Nat}
+    (comparison : BlockComparison budget fine) : List PrimitivePoint :=
+  comparison.first.path
+
+/-- The source path is the ordered flattening of the original first block components. -/
+theorem firstPath_eq {shared : SharedPair evaluated} {budget : BlockBudget shared} {fine : Nat}
+    (comparison : BlockComparison budget fine) :
+    comparison.firstPath = (comparison.pairs.map Prod.fst).flatten :=
+  comparison.first.path_eq
+
+/-- The complete retained original shared-cap increment path. -/
+abbrev secondPath {shared : SharedPair evaluated} {budget : BlockBudget shared} {fine : Nat}
+    (comparison : BlockComparison budget fine) : List PrimitivePoint :=
+  comparison.second.path
+
+/-- The cap path is the ordered flattening of the original second block components. -/
+theorem secondPath_eq {shared : SharedPair evaluated} {budget : BlockBudget shared} {fine : Nat}
+    (comparison : BlockComparison budget fine) :
+    comparison.secondPath = (comparison.pairs.map Prod.snd).flatten :=
+  comparison.second.path_eq
+
+/-- The cached finite summary of the exact retained source path. -/
+abbrev firstSummary {shared : SharedPair evaluated} {budget : BlockBudget shared} {fine : Nat}
+    (comparison : BlockComparison budget fine) : Path.PairedIncrementArea.Summary comparison.firstPath :=
+  comparison.first.summary
+
+/-- The cached finite summary of the exact retained cap path. -/
+abbrev secondSummary {shared : SharedPair evaluated} {budget : BlockBudget shared} {fine : Nat}
+    (comparison : BlockComparison budget fine) : Path.PairedIncrementArea.Summary comparison.secondPath :=
+  comparison.second.summary
+
+end BlockComparison
 
 /-- Cache both complete original increment paths and their finite area summaries at the supplied depth. -/
 @[expose] def BlockBudget.evaluate {shared :
@@ -405,7 +490,7 @@ constructive_injectivity BlockComparison
     := by
     rw [firstSummary.area_eq, secondSummary.area_eq]
     exact budget.area_bound fine
-  exact ⟨pairs, rfl, firstPath, rfl, secondPath, rfl, firstSummary, secondSummary, bounded⟩
+  exact ⟨pairs, rfl, ⟨firstPath, rfl, firstSummary⟩, ⟨secondPath, rfl, secondSummary⟩, bounded⟩
 
 end Evaluation.SharedPair
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonRibbonFamily.CommonRibbonRequest

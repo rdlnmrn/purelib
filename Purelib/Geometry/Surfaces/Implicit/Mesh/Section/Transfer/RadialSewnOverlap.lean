@@ -4,6 +4,7 @@ public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Transfer.RegionCom
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Transfer.Radial
 public import Purelib.Topology.Mesh.CornerIndex
 import Purelib.Data.Fin.Check
+import Purelib.Data.Task.Parallel
 import Purelib.Topology.Mesh.EdgeCancellation
 
 /-! # Sew actual paired overlap triangles before verifying their two covers -/
@@ -153,8 +154,10 @@ public def compare (saved : Candidate rows) (firstMesh : SectionMesh firstPropos
     | .closed complete _ incidence =>
       let stage := Triangulation.AffineCut.Stage.start incidence saved.index.keys.get
       let closed := stage.boundary_eq.trans complete
-      ⟨kind.inspect (saved.firstImages incidence) firstMesh closed,
-        kind.inspect (saved.lastImages incidence) lastMesh closed⟩
+      let (firstReport, lastReport) := Purelib.Data.Task.Parallel.two
+        (fun _ => kind.inspect (saved.firstImages incidence) firstMesh closed)
+        (fun _ => kind.inspect (saved.lastImages incidence) lastMesh closed)
+      ⟨firstReport, lastReport⟩
     | .boundary _ | .repeated .. => PUnit.unit⟩
 
 /-- Extract the shared Euler count when both original reports complete on the same candidate. -/

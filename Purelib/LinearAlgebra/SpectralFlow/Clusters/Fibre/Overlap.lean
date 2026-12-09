@@ -1,7 +1,6 @@
 module
 
-public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Fibre.Corridor
-public import Purelib.LinearAlgebra.SpectralFlow.Clusters.IndexedInventory
+public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Fibre.Weight
 import Purelib.Data.List.Map
 
 /-! Complete same-spectrum incidence between retained spectral rectangles. -/
@@ -16,7 +15,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path (RawPiece)
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
 
-variable {n : Nat} {piece : RawPiece n} {time : Rational} {spectrum : RationalSpectrum piece time}
+variable {n : Nat} {piece : RawPiece n} {time : Rational} {spectrum : BoxSpectrum piece time}
 variable {firstBox secondBox : Box} {firstBudget secondBudget : Nat}
 variable (first : OwnerFibre spectrum firstBox firstBudget) (second : OwnerFibre spectrum secondBox secondBudget)
 
@@ -85,15 +84,17 @@ theorem OverlapOwner.classify_sound (entry : OverlapOwner first second) :
         entry.secondOccurrence.entry.2.status = .inside
     | .excluded => entry.firstOccurrence.entry.2.status = .outside ∨
         entry.secondOccurrence.entry.2.status = .outside
-    | .unresolved => entry.firstOccurrence.entry.2.status = .unresolved ∨
-        entry.secondOccurrence.entry.2.status = .unresolved := by
+    | .unresolved => entry.firstOccurrence.entry.2.status ≠ .outside ∧
+        entry.secondOccurrence.entry.2.status ≠ .outside ∧
+        (entry.firstOccurrence.entry.2.status = .unresolved ∨
+          entry.secondOccurrence.entry.2.status = .unresolved) := by
   unfold OverlapOwner.classify
   cases firstStatus : entry.firstOccurrence.entry.2.status with
   | inside =>
     cases secondStatus : entry.secondOccurrence.entry.2.status with
     | inside => exact ⟨rfl, rfl⟩
     | outside => exact Or.inr rfl
-    | unresolved => exact Or.inr rfl
+    | unresolved => exact ⟨(fun h => by cases h), (fun h => by cases h), Or.inr rfl⟩
   | outside =>
     cases secondStatus : entry.secondOccurrence.entry.2.status with
     | inside => exact Or.inl rfl
@@ -101,9 +102,9 @@ theorem OverlapOwner.classify_sound (entry : OverlapOwner first second) :
     | unresolved => exact Or.inl rfl
   | unresolved =>
     cases secondStatus : entry.secondOccurrence.entry.2.status with
-    | inside => exact Or.inl rfl
+    | inside => exact ⟨(fun h => by cases h), (fun h => by cases h), Or.inl rfl⟩
     | outside => exact Or.inr rfl
-    | unresolved => exact Or.inl rfl
+    | unresolved => exact ⟨(fun h => by cases h), (fun h => by cases h), Or.inl rfl⟩
 
 /-- Every original index has a classified row retaining both original scans. -/
 theorem overlapInventory_covers_classified (index : ResultIndex spectrum.result) :
@@ -113,8 +114,10 @@ theorem overlapInventory_covers_classified (index : ResultIndex spectrum.result)
           entry.secondOccurrence.entry.2.status = .inside
       | .excluded => entry.firstOccurrence.entry.2.status = .outside ∨
           entry.secondOccurrence.entry.2.status = .outside
-      | .unresolved => entry.firstOccurrence.entry.2.status = .unresolved ∨
-          entry.secondOccurrence.entry.2.status = .unresolved := by
+      | .unresolved => entry.firstOccurrence.entry.2.status ≠ .outside ∧
+          entry.secondOccurrence.entry.2.status ≠ .outside ∧
+          (entry.firstOccurrence.entry.2.status = .unresolved ∨
+            entry.secondOccurrence.entry.2.status = .unresolved) := by
   obtain ⟨entry, member, owner⟩ := overlapInventory_covers first second index
   exact ⟨entry, member, owner, OverlapOwner.classify_sound first second entry⟩
 
@@ -140,57 +143,5 @@ theorem OverlapOwner.common_of_status (entry : OverlapOwner first second)
     (secondInside : entry.secondOccurrence.entry.2.status = .inside) : entry.classify = .common := by
   unfold OverlapOwner.classify
   rw [firstInside, secondInside]
-
-/-- Every common owner has actual late samples in both original rectangles.
-
-The same retained root index is used on both sides. Internal collisions and
-multiplicities are not resolved into invented eigenvalue branches.
--/
-theorem OverlapOwner.common_samples (entry : OverlapOwner first second) (common : entry.classify = .common) :
-    ∃ firstStage secondStage, ∀ later, firstStage ≤ later → secondStage ≤ later →
-      firstBox.StrictContains
-        ((resultOwnerApproximation spectrum.result spectrum.readbacks entry.index).sample later) ∧
-      secondBox.StrictContains
-        ((resultOwnerApproximation spectrum.result spectrum.readbacks entry.index).sample later) := by
-  have statuses := OverlapOwner.common_status first second entry common
-  have firstInside : entry.firstOccurrence.entry ∈ first.inside :=
-    (first.mem_inside _).mpr ⟨entry.firstOccurrence.member, statuses.1⟩
-  have secondInside : entry.secondOccurrence.entry ∈ second.inside :=
-    (second.mem_inside _).mpr ⟨entry.secondOccurrence.member, statuses.2⟩
-  have same : entry.firstOccurrence.entry.1 = entry.secondOccurrence.entry.1 :=
-    entry.firstOccurrence.accepted.trans entry.secondOccurrence.accepted.symm
-  obtain ⟨firstStage, secondStage, samples⟩ := first.overlap_samples second entry.firstOccurrence.entry firstInside
-    entry.secondOccurrence.entry secondInside same
-  refine ⟨firstStage, secondStage, ?_⟩
-  intro later firstOrder secondOrder
-  rw [← entry.firstOccurrence.accepted]
-  exact samples later firstOrder secondOrder
-
-/-- An excluded owner has late samples outside at least one retained rectangle. -/
-theorem OverlapOwner.excluded_samples (entry : OverlapOwner first second) (excluded : entry.classify = .excluded) :
-    (∃ stage, ∀ later, stage ≤ later →
-      ¬ firstBox.Contains ((resultOwnerApproximation spectrum.result spectrum.readbacks entry.index).sample later)) ∨
-    (∃ stage, ∀ later, stage ≤ later →
-      ¬ secondBox.Contains
-        ((resultOwnerApproximation spectrum.result spectrum.readbacks entry.index).sample later)) := by
-  have statuses := OverlapOwner.classify_sound first second entry
-  rw [excluded] at statuses
-  cases statuses with
-  | inl firstOutside =>
-    have member : entry.firstOccurrence.entry ∈ first.outside :=
-      (first.mem_outside _).mpr ⟨entry.firstOccurrence.member, firstOutside⟩
-    obtain ⟨stage, samples⟩ := first.outside_samples entry.firstOccurrence.entry member
-    refine Or.inl ⟨stage, ?_⟩
-    intro later order
-    rw [← entry.firstOccurrence.accepted]
-    exact samples later order
-  | inr secondOutside =>
-    have member : entry.secondOccurrence.entry ∈ second.outside :=
-      (second.mem_outside _).mpr ⟨entry.secondOccurrence.member, secondOutside⟩
-    obtain ⟨stage, samples⟩ := second.outside_samples entry.secondOccurrence.entry member
-    refine Or.inr ⟨stage, ?_⟩
-    intro later order
-    rw [← entry.secondOccurrence.accepted]
-    exact samples later order
 
 end Purelib.LinearAlgebra.SpectralFlow.Clusters

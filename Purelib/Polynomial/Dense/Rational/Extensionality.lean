@@ -1,12 +1,11 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Bool.Decide
 import Purelib.Data.List.Map
 import Purelib.Data.List.Range.Basic
 import Purelib.Data.List.Nodup
 import Purelib.Data.List.Range.Nodup
-public import Purelib.Data.Rat.Fraction.Cast
+import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Extensionality
 public import Purelib.Polynomial.Dense.RootBound
@@ -17,6 +16,7 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.Ring
 import Purelib.Polynomial.Dense.Rational.Nonzero.Search.Interval
+import Purelib.Polynomial.Dense.Rational.Roots.FiniteBound
 public import Purelib.Data.Rat.Fraction.Order.Basic
 
 /-!
@@ -76,24 +76,13 @@ public theorem rational_normalized_eq_of_eval_eq
     (rightNormalized : right.normalize = right)
     (equal : ∀ point : Fraction.Rational, left.eval point = right.eval point) :
     left = right := by
-  have differenceZero : (left - right).isZero = true := by
-    by_cases zero : (left - right).isZero = true
-    · exact zero
-    · have nonzero : (left - right).isZero = false :=
-        Decide.bool_eq_false_of_not_eq_true _ zero
-      have zeros : ∀ point ∈ rationalPoints (left - right).degreeCount,
-          (left - right).eval point = 0 := by
-        intro point member
-        rw [Basic.DensePolynomial.eval_sub, equal point]
-        ring0
-      have tooMany := RootBound.Extensionality.nodup_zeros_length_lt_degreeCount
-        (left - right) nonzero
-        (rationalPoints (left - right).degreeCount)
-        (rationalPoints_nodup _) zeros
-      rw [rationalPoints_length] at tooMany
-      exact (Nat.lt_irrefl _ tooMany).elim
-  exact Extensionality.normalized_eq_of_sub_isZero leftNormalized rightNormalized
-    differenceZero
+  let points := rationalPoints (left - right).degreeCount
+  have enough : (left - right).degreeCount ≤ points.length := (rationalPoints_length _).symm.le
+  have differenceZero := Roots.FiniteBound.isZero_of_nodup_zeros (left - right) points
+    (rationalPoints_nodup _) enough (fun point _ => by
+      rw [Basic.DensePolynomial.eval_sub, equal point]
+      ring0)
+  exact Extensionality.normalized_eq_of_sub_isZero leftNormalized rightNormalized differenceZero
 
 /-- Equality on a proper rational interval identifies the original normalized coefficient lists.
 

@@ -12,7 +12,7 @@ import Purelib.LinearAlgebra.Matrix.Inverse.Right
 public import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Basic
 public import Purelib.Data.Gaussian.Affine.Integral.Bounds
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Init.Data.Int.Basic
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
@@ -78,7 +78,7 @@ then prepare arbitrary words in either half-plane.
 namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Separated
 open Purelib.Approximation.Gaussian.Division.Prepared (DenominatorPreparation)
 
-open Purelib.Riemann.Integration.LegendreModularMonodromy
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 open Purelib.Data.Gaussian.Cast (integralGaussian)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Approximation.Gaussian.Affine.Integral (affine)

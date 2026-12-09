@@ -8,7 +8,7 @@ import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spati
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Realization
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Circuit
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial
-import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Coordinates
 import Purelib.Curves.Legendre.Periods.Fibre
 import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -92,52 +92,75 @@ variable {numericBase : Grid.ClearGrid (Paths.polynomial parameter)
 attribute [local irreducible] coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
 attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
-attribute [local irreducible] Realization.DetourSpine
+section
 
+attribute [local irreducible] Realization.DetourSpine
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+
+set_option genInjectivity false in
 /-- The four exact original quarter face carriers on the same retained signed circuit and certified mesh grid.
 
-Each factor remains indexed by its original paid quarter, numerical
-heads and signed spine. The three original seam starts are the same
-inherited starts used by that signed circuit. Ordered endpoint selections
-and complete face assignments remain in their original carriers.
+Each field remains indexed by its original paid quarter, numerical heads
+and signed spine. The three original seam starts are the same inherited
+starts used by that signed circuit. Ordered endpoint selections and
+complete face assignments remain in their original carriers.
 -/
-@[expose] def Faces
+structure Faces
     (cached : DetourCache lines numericBase)
     (reference : ∀ point, Grid.FromStates.ContainsVertex cached.val.1 point →
       WindingOneLoop (Paths.polynomial parameter) point)
     (prepared : Signed cached reference)
     (lifted : LiftedPuncturedGrid meshBase)
-    (sameGrid : cached.val.1 = meshBase.bank.grid) :=
-  let heads := cached.components
-  let secondStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-    execution.first lines.1 cached.onGrid.1 heads.1 none prepared.1
-    secondInput Waist.directions_join.1 circuit.first_second execution.second.seam
-  let thirdStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-    execution.second.paid lines.2.1 cached.onGrid.2.1 heads.2.1 (some secondStart) prepared.2.1
-    thirdInput Waist.directions_join.2.1 circuit.second_third execution.third.seam
-  let fourthStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-    execution.third.paid lines.2.2.1 cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart) prepared.2.2.1
-    fourthInput Waist.directions_join.2.2.1 circuit.third_fourth execution.fourth.seam
-  Realization.DetourSpine.Faces (leg := circuit.first)
+    (sameGrid : cached.val.1 = meshBase.bank.grid) where
+  /-- The same complete retained first quarter face carrier in its original circuit position. -/
+  first : Realization.DetourSpine.Faces (leg := circuit.first)
     (frame := frame) (branches := branches) (higher := higher) (base := meshBase)
     lifted elimination clearances cached.val.1 sameGrid reference
     firstInput sourceOwner agreement
-    execution.first lines.1 cached.onGrid.1 heads.1 none prepared.1 ×
-  Realization.DetourSpine.Faces (leg := circuit.second)
+    execution.first lines.first cached.onGrid.1 cached.components.1 none prepared.first
+  /-- The same complete retained second quarter face carrier in its original circuit position. -/
+  second : Realization.DetourSpine.Faces (leg := circuit.second)
     (frame := frame) (branches := branches) (higher := higher) (base := meshBase)
     lifted elimination clearances cached.val.1 sameGrid reference
     secondInput execution.second.seam.owner execution.second.seam.nextAgreement
-    execution.second.paid lines.2.1 cached.onGrid.2.1 heads.2.1 (some secondStart) prepared.2.1 ×
-  Realization.DetourSpine.Faces (leg := circuit.third)
+    execution.second.paid lines.second cached.onGrid.2.1 cached.components.2.1
+    (some (Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
+      execution.first lines.first cached.onGrid.1 cached.components.1 none prepared.first
+      secondInput Waist.directions_join.1 circuit.first_second execution.second.seam))
+    prepared.second
+  /-- The same complete retained third quarter face carrier in its original circuit position. -/
+  third : Realization.DetourSpine.Faces (leg := circuit.third)
     (frame := frame) (branches := branches) (higher := higher) (base := meshBase)
     lifted elimination clearances cached.val.1 sameGrid reference
     thirdInput execution.third.seam.owner execution.third.seam.nextAgreement
-    execution.third.paid lines.2.2.1 cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart) prepared.2.2.1 ×
-  Realization.DetourSpine.Faces (leg := circuit.fourth)
+    execution.third.paid lines.third cached.onGrid.2.2.1 cached.components.2.2.1
+    (some (Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
+      execution.second.paid lines.second cached.onGrid.2.1 cached.components.2.1
+      (some (Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
+        execution.first lines.first cached.onGrid.1 cached.components.1 none prepared.first
+        secondInput Waist.directions_join.1 circuit.first_second execution.second.seam))
+      prepared.second thirdInput Waist.directions_join.2.1 circuit.second_third execution.third.seam))
+    prepared.third
+  /-- The same complete retained fourth quarter face carrier in its original circuit position. -/
+  fourth : Realization.DetourSpine.Faces (leg := circuit.fourth)
     (frame := frame) (branches := branches) (higher := higher) (base := meshBase)
     lifted elimination clearances cached.val.1 sameGrid reference
     fourthInput execution.fourth.seam.owner execution.fourth.seam.nextAgreement
-    execution.fourth.paid lines.2.2.2 cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart) prepared.2.2.2
+    execution.fourth.paid lines.fourth cached.onGrid.2.2.2 cached.components.2.2.2
+    (some (Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
+      execution.third.paid lines.third cached.onGrid.2.2.1 cached.components.2.2.1
+      (some (Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
+        execution.second.paid lines.second cached.onGrid.2.1 cached.components.2.1
+        (some (Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
+          execution.first lines.first cached.onGrid.1 cached.components.1 none prepared.first
+          secondInput Waist.directions_join.1 circuit.first_second execution.second.seam))
+        prepared.second thirdInput Waist.directions_join.2.1 circuit.second_third execution.third.seam))
+      prepared.third fourthInput Waist.directions_join.2.2.1 circuit.third_fourth execution.fourth.seam))
+    prepared.fourth
+
+end
 
 /-- Construct the four original face folds on this same signed circuit in its retained quarter order.
 
@@ -155,34 +178,34 @@ def faces
     Faces cached reference prepared lifted sameGrid :=
   let heads := cached.components
   let secondStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-    execution.first lines.1 cached.onGrid.1 heads.1 none prepared.1
+    execution.first lines.first cached.onGrid.1 heads.1 none prepared.first
     secondInput Waist.directions_join.1 circuit.first_second execution.second.seam
   let thirdStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-    execution.second.paid lines.2.1 cached.onGrid.2.1 heads.2.1 (some secondStart) prepared.2.1
+    execution.second.paid lines.second cached.onGrid.2.1 heads.2.1 (some secondStart) prepared.second
     thirdInput Waist.directions_join.2.1 circuit.second_third execution.third.seam
   let fourthStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-    execution.third.paid lines.2.2.1 cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart) prepared.2.2.1
+    execution.third.paid lines.third cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart) prepared.third
     fourthInput Waist.directions_join.2.2.1 circuit.third_fourth execution.fourth.seam
   let first := Realization.DetourSpine.faces (leg := circuit.first)
     (frame := frame) (branches := branches) (higher := higher) (base := meshBase)
     lifted elimination clearances cached.val.1 sameGrid reference
     firstInput sourceOwner agreement
-    execution.first lines.1 cached.onGrid.1 heads.1 none prepared.1
+    execution.first lines.first cached.onGrid.1 heads.1 none prepared.first
   let second := Realization.DetourSpine.faces (leg := circuit.second)
     (frame := frame) (branches := branches) (higher := higher) (base := meshBase)
     lifted elimination clearances cached.val.1 sameGrid reference
     secondInput execution.second.seam.owner execution.second.seam.nextAgreement
-    execution.second.paid lines.2.1 cached.onGrid.2.1 heads.2.1 (some secondStart) prepared.2.1
+    execution.second.paid lines.second cached.onGrid.2.1 heads.2.1 (some secondStart) prepared.second
   let third := Realization.DetourSpine.faces (leg := circuit.third)
     (frame := frame) (branches := branches) (higher := higher) (base := meshBase)
     lifted elimination clearances cached.val.1 sameGrid reference
     thirdInput execution.third.seam.owner execution.third.seam.nextAgreement
-    execution.third.paid lines.2.2.1 cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart) prepared.2.2.1
+    execution.third.paid lines.third cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart) prepared.third
   let fourth := Realization.DetourSpine.faces (leg := circuit.fourth)
     (frame := frame) (branches := branches) (higher := higher) (base := meshBase)
     lifted elimination clearances cached.val.1 sameGrid reference
     fourthInput execution.fourth.seam.owner execution.fourth.seam.nextAgreement
-    execution.fourth.paid lines.2.2.2 cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart) prepared.2.2.2
+    execution.fourth.paid lines.fourth cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart) prepared.fourth
   ⟨first, second, third, fourth⟩
 
 namespace Faces
@@ -195,18 +218,6 @@ variable
     {lifted : LiftedPuncturedGrid meshBase}
     {sameGrid : cached.val.1 = meshBase.bank.grid}
 variable (retained : Faces cached reference prepared lifted sameGrid)
-
-/-- Read the same complete retained first quarter face carrier in its original circuit position. -/
-@[expose] def first := retained.1
-
-/-- Read the same complete retained second quarter face carrier in its original circuit position. -/
-@[expose] def second := retained.2.1
-
-/-- Read the same complete retained third quarter face carrier in its original circuit position. -/
-@[expose] def third := retained.2.2.1
-
-/-- Read the same complete retained fourth quarter face carrier in its original circuit position. -/
-@[expose] def fourth := retained.2.2.2
 
 /-- The actual retained first and second quarter face words share their original lifted seam vertex.
 
@@ -253,18 +264,18 @@ theorem first_second : FirstSecondLaw := by
     reference prepared lifted sameGrid retained
   let heads := cached.components
   let secondStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-    execution.first lines.1 cached.onGrid.1 heads.1 none prepared.1
+    execution.first lines.first cached.onGrid.1 heads.1 none prepared.first
     secondInput Waist.directions_join.1 circuit.first_second execution.second.seam
   exact Realization.DetourSpine.Faces.nextVertex_eq
     (site := site) (parameter := parameter) (unitQuarter := .first) (leg := circuit.first)
     (frame := frame) (branches := branches) (higher := higher) (base := meshBase) (lifted := lifted)
     (elimination := elimination) (clearances := clearances) (grid := cached.val.1) (sameGrid := sameGrid)
     (reference := reference) (input := firstInput) (sourceOwner := sourceOwner) (agreement := agreement)
-    (retained := execution.first) (lines := lines.1) (onGrid := cached.onGrid.1) (cached := heads.1)
-    (supplied := none) (prepared := prepared.1) retained.first
+    (retained := execution.first) (lines := lines.first) (onGrid := cached.onGrid.1) (cached := heads.1)
+    (supplied := none) (prepared := prepared.first) retained.first
     secondInput Waist.directions_join.1 circuit.first_second execution.second.seam
     execution.second.seam.owner execution.second.seam.nextAgreement execution.second.paid
-    lines.2.1 cached.onGrid.2.1 heads.2.1 (some secondStart) prepared.2.1
+    lines.second cached.onGrid.2.1 heads.2.1 (some secondStart) prepared.second
     (NamedEquivalent.refl (ownerName secondStart.1)) retained.second
 
 /-- The actual retained second and third quarter face words share their original lifted seam vertex.
@@ -312,10 +323,10 @@ theorem second_third : SecondThirdLaw := by
     reference prepared lifted sameGrid retained
   let heads := cached.components
   let secondStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-    execution.first lines.1 cached.onGrid.1 heads.1 none prepared.1
+    execution.first lines.first cached.onGrid.1 heads.1 none prepared.first
     secondInput Waist.directions_join.1 circuit.first_second execution.second.seam
   let thirdStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-    execution.second.paid lines.2.1 cached.onGrid.2.1 heads.2.1 (some secondStart) prepared.2.1
+    execution.second.paid lines.second cached.onGrid.2.1 heads.2.1 (some secondStart) prepared.second
     thirdInput Waist.directions_join.2.1 circuit.second_third execution.third.seam
   exact Realization.DetourSpine.Faces.nextVertex_eq
     (site := site) (parameter := parameter) (unitQuarter := .second) (leg := circuit.second)
@@ -323,11 +334,11 @@ theorem second_third : SecondThirdLaw := by
     (elimination := elimination) (clearances := clearances) (grid := cached.val.1) (sameGrid := sameGrid)
     (reference := reference) (input := secondInput) (sourceOwner := execution.second.seam.owner)
     (agreement := execution.second.seam.nextAgreement)
-    (retained := execution.second.paid) (lines := lines.2.1) (onGrid := cached.onGrid.2.1) (cached := heads.2.1)
-    (supplied := (some secondStart)) (prepared := prepared.2.1) retained.second
+    (retained := execution.second.paid) (lines := lines.second) (onGrid := cached.onGrid.2.1) (cached := heads.2.1)
+    (supplied := (some secondStart)) (prepared := prepared.second) retained.second
     thirdInput Waist.directions_join.2.1 circuit.second_third execution.third.seam
     execution.third.seam.owner execution.third.seam.nextAgreement execution.third.paid
-    lines.2.2.1 cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart) prepared.2.2.1
+    lines.third cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart) prepared.third
     (NamedEquivalent.refl (ownerName thirdStart.1)) retained.third
 
 /-- The actual retained third and fourth quarter face words share their original lifted seam vertex.
@@ -375,13 +386,13 @@ theorem third_fourth : ThirdFourthLaw := by
     reference prepared lifted sameGrid retained
   let heads := cached.components
   let secondStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-    execution.first lines.1 cached.onGrid.1 heads.1 none prepared.1
+    execution.first lines.first cached.onGrid.1 heads.1 none prepared.first
     secondInput Waist.directions_join.1 circuit.first_second execution.second.seam
   let thirdStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-    execution.second.paid lines.2.1 cached.onGrid.2.1 heads.2.1 (some secondStart) prepared.2.1
+    execution.second.paid lines.second cached.onGrid.2.1 heads.2.1 (some secondStart) prepared.second
     thirdInput Waist.directions_join.2.1 circuit.second_third execution.third.seam
   let fourthStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-    execution.third.paid lines.2.2.1 cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart) prepared.2.2.1
+    execution.third.paid lines.third cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart) prepared.third
     fourthInput Waist.directions_join.2.2.1 circuit.third_fourth execution.fourth.seam
   exact Realization.DetourSpine.Faces.nextVertex_eq
     (site := site) (parameter := parameter) (unitQuarter := .third) (leg := circuit.third)
@@ -389,11 +400,11 @@ theorem third_fourth : ThirdFourthLaw := by
     (elimination := elimination) (clearances := clearances) (grid := cached.val.1) (sameGrid := sameGrid)
     (reference := reference) (input := thirdInput) (sourceOwner := execution.third.seam.owner)
     (agreement := execution.third.seam.nextAgreement)
-    (retained := execution.third.paid) (lines := lines.2.2.1) (onGrid := cached.onGrid.2.2.1) (cached := heads.2.2.1)
-    (supplied := (some thirdStart)) (prepared := prepared.2.2.1) retained.third
+    (retained := execution.third.paid) (lines := lines.third) (onGrid := cached.onGrid.2.2.1) (cached := heads.2.2.1)
+    (supplied := (some thirdStart)) (prepared := prepared.third) retained.third
     fourthInput Waist.directions_join.2.2.1 circuit.third_fourth execution.fourth.seam
     execution.fourth.seam.owner execution.fourth.seam.nextAgreement execution.fourth.paid
-    lines.2.2.2 cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart) prepared.2.2.2
+    lines.fourth cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart) prepared.fourth
     (NamedEquivalent.refl (ownerName fourthStart.1)) retained.fourth
 
 /-- The actual retained fourth and first quarter face words share their original lifted seam vertex.
@@ -441,20 +452,20 @@ theorem fourth_first : FourthFirstLaw := by
     reference prepared lifted sameGrid retained
   let heads := cached.components
   let secondStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-    execution.first lines.1 cached.onGrid.1 heads.1 none prepared.1
+    execution.first lines.first cached.onGrid.1 heads.1 none prepared.first
     secondInput Waist.directions_join.1 circuit.first_second execution.second.seam
   let thirdStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-    execution.second.paid lines.2.1 cached.onGrid.2.1 heads.2.1 (some secondStart) prepared.2.1
+    execution.second.paid lines.second cached.onGrid.2.1 heads.2.1 (some secondStart) prepared.second
     thirdInput Waist.directions_join.2.1 circuit.second_third execution.third.seam
   let fourthStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-    execution.third.paid lines.2.2.1 cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart) prepared.2.2.1
+    execution.third.paid lines.third cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart) prepared.third
     fourthInput Waist.directions_join.2.2.1 circuit.third_fourth execution.fourth.seam
   let closingStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-    execution.fourth.paid lines.2.2.2 cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart) prepared.2.2.2
+    execution.fourth.paid lines.fourth cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart) prepared.fourth
     firstInput Waist.directions_join.2.2.2 circuit.fourth_first execution.closing
   have same : closingStart.1 = Signed.returnOwner cached reference prepared :=
     Realization.DetourSpine.nextStart_owner_eq elimination clearances cached.val.1 reference
-      execution.fourth.paid lines.2.2.2 cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart) prepared.2.2.2
+      execution.fourth.paid lines.fourth cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart) prepared.fourth
       firstInput Waist.directions_join.2.2.2 circuit.fourth_first execution.closing
   have handoff := NamedEquivalent.transport (congrArg ownerName same).symm rfl
     (Signed.returnEquivalent cached reference prepared)
@@ -464,11 +475,11 @@ theorem fourth_first : FourthFirstLaw := by
     (elimination := elimination) (clearances := clearances) (grid := cached.val.1) (sameGrid := sameGrid)
     (reference := reference) (input := fourthInput) (sourceOwner := execution.fourth.seam.owner)
     (agreement := execution.fourth.seam.nextAgreement)
-    (retained := execution.fourth.paid) (lines := lines.2.2.2) (onGrid := cached.onGrid.2.2.2) (cached := heads.2.2.2)
-    (supplied := (some fourthStart)) (prepared := prepared.2.2.2) retained.fourth
+    (retained := execution.fourth.paid) (lines := lines.fourth) (onGrid := cached.onGrid.2.2.2) (cached := heads.2.2.2)
+    (supplied := (some fourthStart)) (prepared := prepared.fourth) retained.fourth
     firstInput Waist.directions_join.2.2.2 circuit.fourth_first execution.closing
     sourceOwner agreement execution.first
-    lines.1 cached.onGrid.1 heads.1 none prepared.1
+    lines.first cached.onGrid.1 heads.1 none prepared.first
     handoff retained.first
 
 /-- The complete actual signed circuit face word preserves all four original quarter words in circuit order. -/
@@ -592,10 +603,18 @@ variable {higher : 1 < (Fibre.frameCurve frame).polynomial.natDegree}
 variable (bank : FramedBranchCellBank (Fibre.frameCurve frame) branches higher)
 variable (retained : { value : DetourReference execution elimination clearances frame bank.toBranchCellBank //
   value = execution.detourWithReference elimination clearances frame bank.toBranchCellBank })
-variable (prepared : Lines.DetourCache.Signed retained.val.2.1
-  (retained.val.2.1.pointReferences retained.val.2.2
+variable (prepared : Lines.DetourCache.Signed retained.val.cached
+  (retained.val.cached.pointReferences retained.val.reference
     (DetourReference.ambient_eq execution elimination clearances frame bank.toBranchCellBank retained)))
 
+section
+
+attribute [local irreducible] Realization.DetourSpine
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+
+set_option genInjectivity false in
 /-- One original refined branch bank, its retained lifted mesh and all four actual signed-quarter face assignments.
 
 The original numerical/reference producer and signed spine remain indices.
@@ -603,18 +622,24 @@ The branch-bank and lifted-mesh caches retain their whole original factory
 equations. Every face assignment uses those same cached mesh vertices,
 root frames and edges on the certified identical numeric grid.
 -/
-@[expose] def PreparedFaces :=
-  Σ incidence : { value :
-      { target : FramedBranchCellBank (Fibre.frameCurve frame) branches higher //
-        target.grid = retained.val.2.1.val.1 ∧
-        ∀ index, (target.cell index).box.Refines (bank.cell index).box } //
-      value = DetourReference.framedBank execution elimination clearances frame bank retained.val },
-    Σ mesh : { value : LiftedPuncturedGrid (FramedPuncturedGrid.ofBank incidence.val.val) //
-        value = LiftedPuncturedGrid.build (FramedPuncturedGrid.ofBank incidence.val.val) },
-      Lines.DetourCache.Signed.Faces (frame := frame) retained.val.2.1
-        (retained.val.2.1.pointReferences retained.val.2.2
-          (DetourReference.ambient_eq execution elimination clearances frame bank.toBranchCellBank retained))
-        prepared mesh.val incidence.val.property.1.symm
+structure PreparedFaces where
+  /-- The original retained framed-bank refinement, including its exact grid and labelled-cell certificates. -/
+  incidence : { target : FramedBranchCellBank (Fibre.frameCurve frame) branches higher //
+    target.grid = retained.val.cached.val.1 ∧
+    ∀ index, (target.cell index).box.Refines (bank.cell index).box }
+  /-- The whole retained incidence is the original framed-bank transport on these same numeric/reference caches. -/
+  incidence_eq : incidence = DetourReference.framedBank execution elimination clearances frame bank retained.val
+  /-- The complete same cached mesh with its original vertex, root-frame, edge and face banks. -/
+  mesh : LiftedPuncturedGrid (FramedPuncturedGrid.ofBank incidence.val)
+  /-- The whole retained mesh is the original builder on that same actual refined bank. -/
+  mesh_eq : mesh = LiftedPuncturedGrid.build (FramedPuncturedGrid.ofBank incidence.val)
+  /-- All four actual original quarter assignments on the identical retained mesh. -/
+  assignments : Lines.DetourCache.Signed.Faces (frame := frame) retained.val.cached
+    (retained.val.cached.pointReferences retained.val.reference
+      (DetourReference.ambient_eq execution elimination clearances frame bank.toBranchCellBank retained))
+    prepared mesh incidence.property.1.symm
+
+end
 
 /-- Construct one retained canonical mesh and the four original face folds on this same supplied signed detour.
 
@@ -627,36 +652,11 @@ is repeated.
 def prepareFaces : PreparedFaces execution elimination clearances frame bank retained prepared :=
   let incidence := DetourReference.framedBank execution elimination clearances frame bank retained.val
   let mesh := LiftedPuncturedGrid.build (FramedPuncturedGrid.ofBank incidence.val)
-  let reference := retained.val.2.1.pointReferences retained.val.2.2
+  let reference := retained.val.cached.pointReferences retained.val.reference
     (DetourReference.ambient_eq execution elimination clearances frame bank.toBranchCellBank retained)
   let assignments := Lines.DetourCache.Signed.faces (frame := frame)
-    retained.val.2.1 reference prepared mesh incidence.property.1.symm
-  ⟨⟨incidence, rfl⟩, ⟨⟨mesh, rfl⟩, assignments⟩⟩
-
-namespace PreparedFaces
-
-variable {execution elimination clearances frame bank retained prepared}
-variable (completed : PreparedFaces execution elimination clearances frame bank retained prepared)
-
-/-- Read the original retained framed-bank refinement, including its exact grid and labelled-cell certificates. -/
-@[expose] def incidence := completed.1.val
-
-/-- Read the complete same cached mesh with its original vertex, root-frame, edge and face banks. -/
-@[expose] def mesh := completed.2.1.val
-
-/-- Read all four actual original quarter assignments on the identical retained mesh. -/
-@[expose] def assignments := completed.2.2
-
-/-- The whole retained incidence is the original framed-bank transport on these same numeric/reference caches. -/
-theorem incidence_eq : completed.incidence =
-    DetourReference.framedBank execution elimination clearances frame bank retained.val :=
-  completed.1.property
-
-/-- The whole retained mesh is the original builder on that same actual refined bank. -/
-theorem mesh_eq : completed.mesh = LiftedPuncturedGrid.build
-    (FramedPuncturedGrid.ofBank completed.incidence.val) := completed.2.1.property
-
-end PreparedFaces
+    retained.val.cached reference prepared mesh incidence.property.1.symm
+  ⟨incidence, rfl, mesh, rfl, assignments⟩
 
 end Preparation
 

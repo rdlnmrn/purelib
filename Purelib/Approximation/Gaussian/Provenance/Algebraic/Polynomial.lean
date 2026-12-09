@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Approximation.Gaussian.Provenance.Algebraic
-public import Purelib.Polynomial.Approximation.CoherentEvaluation.Division
+import Purelib.Polynomial.Approximation.CoherentEvaluation.Division
 public import Purelib.Polynomial.Approximation.Evaluation
 import Purelib.Data.Bool.Decide
 import Purelib.Polynomial.Dense.Evaluation
@@ -171,14 +171,20 @@ abbrev Refined {input : CoherentNamed} {root : Sidecar input} {polynomial : Coef
     next = Preparation.inspectAt observed.presentation.val (Horner.polynomialEval polynomial input)
       observed.agrees observed.initial.state.advance}
 
+set_option genInjectivity false in
 /-- A direct scaled-ball certificate retains the complete observation whose actual result it uses. -/
-abbrev Apart {source : GeometricApproximation} {channel : CoherentNamed}
+structure Apart {source : GeometricApproximation} {channel : CoherentNamed}
     {agrees : NamedEquivalent channel.name source.toApproximation.toNamed} {state : Preparation.State source}
-    (observation : Preparation.Observation source channel agrees state) :=
-  (separated : Preparation.Separated observation.ball) ×'
-  (prepared : Division.Prepared channel) ×
-    {computed : prepared = Preparation.fromBall source channel agrees observation.state
-      observation.ball observation.readback separated // observation.outcome = .prepared separated prepared computed}
+    (observation : Preparation.Observation source channel agrees state) : Type 1 where
+  /-- The observed ball is separated from zero. -/
+  separated : Preparation.Separated observation.ball
+  /-- The quantitative prepared denominator constructed from the observed ball. -/
+  prepared : Division.Prepared channel
+  /-- The prepared denominator is built directly from this observation's state, ball and readback. -/
+  computed : prepared = Preparation.fromBall source channel agrees observation.state
+    observation.ball observation.readback separated
+  /-- The observation's outcome is this exact prepared branch. -/
+  outcome_eq : observation.outcome = .prepared separated prepared computed
 
 end PolynomialObservation
 
@@ -241,7 +247,7 @@ namespace PolynomialTest
 @[expose] def decision {input : CoherentNamed} {root : Sidecar input} {polynomial : CoefficientPolynomial} :
     PolynomialTest root polynomial → Division.Prepared.Decision (Horner.polynomialEval polynomial input)
   | .scalar reading _ | .exact _ _ _ _ _ _ reading _ => reading.decision
-  | .initial _ apart | .refined _ _ _ _ apart => .prepared apart.2.1
+  | .initial _ apart | .refined _ _ _ _ apart => .prepared apart.prepared
 
 /-- A completed test and its actual original evaluation's zero identity. -/
 abbrev Zero {input : CoherentNamed} (root : Sidecar input) (polynomial : CoefficientPolynomial) :=

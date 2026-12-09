@@ -9,6 +9,8 @@ public import Purelib.RootIsolation.Progressive.Power.Unit.Frame
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.RootIsolation.Owner.Local.Basic
 
+open Purelib.RootIsolation.Progressive.Power
+
 open Purelib.Data
 
 open Purelib
@@ -43,11 +45,19 @@ def frame (vertex :
   Geometry.Gaussian.UnitCircle.Basic.UnitVertex) (degree : Data.Nat.Positive.RootDegree)
     (degreeAtLeastTwo : 2 ≤ degree.value) :
     Progressive.Chamber.Frame.ChamberFrame :=
-  Progressive.Power.Unit.Frame.robustChamberFrame (Gaussian.Norm.Nonzero.nonzero_of_normSq_eq_one vertex.unit)
+  Unit.Frame.robustChamberFrame (Gaussian.Norm.Nonzero.nonzero_of_normSq_eq_one vertex.unit)
     vertex.unit degree
     degreeAtLeastTwo
 end UnitVertex
 end Purelib.Geometry.Gaussian.UnitCircle.Basic
+
+end
+
+public section
+
+namespace Purelib.Geometry.Gaussian.UnitCircle.Basic.UnitVertex
+
+end Purelib.Geometry.Gaussian.UnitCircle.Basic.UnitVertex
 
 end
 

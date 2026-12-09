@@ -10,7 +10,6 @@ import Purelib.Data.Rat.Fraction.Order.Field
 
 public import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
 import Purelib.Riemann.Normalization.InverseRootPrimitive
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Data.Rat.Fraction.Arithmetic

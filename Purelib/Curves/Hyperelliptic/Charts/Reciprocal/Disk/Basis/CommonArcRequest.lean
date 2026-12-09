@@ -153,6 +153,45 @@ theorem arcPaid_of_uniform (basis : BasisBounds bounds)
 end BasisCommonCoordinateBounds
 
 set_option genInjectivity false in
+/-- Allowance-allocation and common arc-depth laws for `BasisCommonArcRequest`. -/
+structure BasisCommonArcLaws {coverFloor spatialFloor : Nat}
+    (common : BasisCommonCover cover covers coverFloor)
+    (basis : BasisBounds bounds)
+    (coordinate : BasisCommonCoordinateRequest regular common.intervals spatialFloor)
+    (parentAllowance allowance : Coordinate) (depth : Nat) : Prop where
+  /-- The per-interval allowance is the weighted share of the parent allowance. -/
+  allowance_eq : allowance = Weighted.allowance parentAllowance (common.intervals.length : Coordinate)
+  /-- The retained per-interval arc allowance is strictly positive. -/
+  positive : 0 < allowance
+  /-- The complete retained interval allowance fits the parent allowance. -/
+  sum_paid : (common.intervals.length : Coordinate) * allowance ≤ parentAllowance
+  /-- The depth is the deterministic first-quarter search paying the maximum retained basis-arc scale. -/
+  depth_eq :
+    depth = firstQuarterBelow (basisArcScale basis coordinate.bounds.maximum) coordinate.depth ((4 * allowance) ^ 2)
+  /-- The final depth refines the already paid coordinate depth. -/
+  coordinate_le : coordinate.depth ≤ depth
+  /-- Every retained coordinate slope satisfies the arc bound at the final depth. -/
+  arc_paid : BasisCommonCoordinateBounds.ArcPaid basis depth allowance coordinate.bounds
+
+set_option genInjectivity false in
+/-- Common root-reading tolerance laws for `BasisCommonArcRequest`. -/
+structure BasisCommonArcToleranceLaws {coverFloor spatialFloor : Nat}
+    (common : BasisCommonCover cover covers coverFloor)
+    (coordinate : BasisCommonCoordinateRequest regular common.intervals spatialFloor)
+    (depth : Nat) (angular : BasisCommonAngularRequests regular depth common.intervals)
+    (tolerance : Coordinate) : Prop where
+  /-- The tolerance is the minimum of the retained coordinate, angular and dyadic mesh tolerances. -/
+  tolerance_eq : tolerance = min coordinate.tolerance (min angular.tolerance (quarterRadius 1 depth))
+  /-- The common root-reading tolerance is strictly positive. -/
+  tolerance_positive : 0 < tolerance
+  /-- The common tolerance fits the retained coordinate request. -/
+  coordinate_tolerance : tolerance ≤ coordinate.tolerance
+  /-- The common tolerance fits the retained angular requests. -/
+  angular_tolerance : tolerance ≤ angular.tolerance
+  /-- The common tolerance fits the unit dyadic mesh bound. -/
+  mesh : tolerance ≤ quarterRadius 1 depth
+
+set_option genInjectivity false in
 /-- A shared arc request paying all common intervals before polynomial acquisition.
 
 The coordinate bank and angular requests retain the final spatial depth and a common positive reading tolerance. -/
@@ -160,36 +199,125 @@ structure BasisCommonArcRequest {coverFloor spatialFloor : Nat}
     (common : BasisCommonCover cover covers coverFloor)
     (basis : BasisBounds bounds)
     (coordinate : BasisCommonCoordinateRequest regular common.intervals spatialFloor)
-      (parentAllowance : Coordinate) where
-  /-- The shared linear arc allowance per retained common interval. -/ allowance : Coordinate
-  /-- The per-interval allowance is the weighted share of the parent allowance. -/ allowance_eq : allowance =
-    Weighted.allowance parentAllowance (common.intervals.length : Coordinate)
-  /-- The retained per-interval arc allowance is strictly positive. -/ positive : 0 < allowance
-  /-- The complete retained interval allowance fits the parent allowance. -/ sum_paid : (common.intervals.length :
-    Coordinate) * allowance ≤ parentAllowance
-  /-- The selected common arc refinement depth. -/ depth : Nat
-  /-- The depth is the deterministic first-quarter search paying the maximum retained basis-arc scale. -/ depth_eq :
-    depth = firstQuarterBelow (basisArcScale basis coordinate.bounds.maximum) coordinate.depth ((4
-    * allowance) ^ 2)
-  /-- The final depth refines the already paid coordinate depth. -/ coordinate_le : coordinate.depth ≤ depth
-  /-- Every retained coordinate slope satisfies the arc bound at the final depth. -/ arc_paid :
-    BasisCommonCoordinateBounds.ArcPaid basis depth
-    allowance coordinate.bounds
-  /-- The retained angular requests on the same interval list and final depth. -/ angular :
-    BasisCommonAngularRequests regular depth common.intervals
-  /-- The common root-reading tolerance for coordinate, angular and mesh constraints. -/ tolerance :
-    Coordinate
-  /-- The tolerance is the minimum of the retained coordinate, angular and dyadic mesh tolerances. -/ tolerance_eq :
-    tolerance = min coordinate.tolerance (min angular.tolerance (quarterRadius 1 depth))
-  /-- The common root-reading tolerance is strictly positive. -/ tolerance_positive : 0 < tolerance
-  /-- The common tolerance fits the retained coordinate request. -/ coordinate_tolerance : tolerance ≤
-    coordinate.tolerance
-  /-- The common tolerance fits the retained angular requests. -/ angular_tolerance : tolerance ≤ angular.tolerance
-  /-- The common tolerance fits the unit dyadic mesh bound. -/ mesh : tolerance ≤ quarterRadius 1 depth
+    (parentAllowance : Coordinate) where
+  /-- The shared linear arc allowance per retained common interval. -/
+  allowance : Coordinate
+  /-- The selected common arc refinement depth. -/
+  depth : Nat
+  /-- The retained angular requests on the same interval list and final depth. -/
+  angular : BasisCommonAngularRequests regular depth common.intervals
+  /-- The common root-reading tolerance for coordinate, angular and mesh constraints. -/
+  tolerance : Coordinate
+  /-- The allowance-allocation and common arc-depth laws. -/
+  arcLaws : BasisCommonArcLaws common basis coordinate parentAllowance allowance depth
+  /-- The common root-reading tolerance laws. -/
+  toleranceLaws : BasisCommonArcToleranceLaws common coordinate depth angular tolerance
 
 constructive_injectivity BasisCommonArcRequest
 
 namespace BasisCommonArcRequest
+
+/-- The per-interval allowance is the weighted share of the parent allowance. -/
+theorem allowance_eq {coverFloor spatialFloor : Nat}
+    {common : BasisCommonCover cover covers coverFloor} {basis : BasisBounds bounds}
+    {coordinate : BasisCommonCoordinateRequest regular common.intervals spatialFloor}
+    {parentAllowance : Coordinate}
+    (request : BasisCommonArcRequest common basis coordinate parentAllowance) :
+    request.allowance = Weighted.allowance parentAllowance (common.intervals.length : Coordinate) :=
+  request.arcLaws.allowance_eq
+
+/-- The retained per-interval arc allowance is strictly positive. -/
+theorem positive {coverFloor spatialFloor : Nat}
+    {common : BasisCommonCover cover covers coverFloor} {basis : BasisBounds bounds}
+    {coordinate : BasisCommonCoordinateRequest regular common.intervals spatialFloor}
+    {parentAllowance : Coordinate}
+    (request : BasisCommonArcRequest common basis coordinate parentAllowance) :
+    0 < request.allowance :=
+  request.arcLaws.positive
+
+/-- The complete retained interval allowance fits the parent allowance. -/
+theorem sum_paid {coverFloor spatialFloor : Nat}
+    {common : BasisCommonCover cover covers coverFloor} {basis : BasisBounds bounds}
+    {coordinate : BasisCommonCoordinateRequest regular common.intervals spatialFloor}
+    {parentAllowance : Coordinate}
+    (request : BasisCommonArcRequest common basis coordinate parentAllowance) :
+    (common.intervals.length : Coordinate) * request.allowance ≤ parentAllowance :=
+  request.arcLaws.sum_paid
+
+/-- The depth is the deterministic first-quarter search paying the maximum retained basis-arc scale. -/
+theorem depth_eq {coverFloor spatialFloor : Nat}
+    {common : BasisCommonCover cover covers coverFloor} {basis : BasisBounds bounds}
+    {coordinate : BasisCommonCoordinateRequest regular common.intervals spatialFloor}
+    {parentAllowance : Coordinate}
+    (request : BasisCommonArcRequest common basis coordinate parentAllowance) :
+    request.depth =
+      firstQuarterBelow (basisArcScale basis coordinate.bounds.maximum) coordinate.depth
+        ((4 * request.allowance) ^ 2) :=
+  request.arcLaws.depth_eq
+
+/-- The final depth refines the already paid coordinate depth. -/
+theorem coordinate_le {coverFloor spatialFloor : Nat}
+    {common : BasisCommonCover cover covers coverFloor} {basis : BasisBounds bounds}
+    {coordinate : BasisCommonCoordinateRequest regular common.intervals spatialFloor}
+    {parentAllowance : Coordinate}
+    (request : BasisCommonArcRequest common basis coordinate parentAllowance) :
+    coordinate.depth ≤ request.depth :=
+  request.arcLaws.coordinate_le
+
+/-- Every retained coordinate slope satisfies the arc bound at the final depth. -/
+theorem arc_paid {coverFloor spatialFloor : Nat}
+    {common : BasisCommonCover cover covers coverFloor} {basis : BasisBounds bounds}
+    {coordinate : BasisCommonCoordinateRequest regular common.intervals spatialFloor}
+    {parentAllowance : Coordinate}
+    (request : BasisCommonArcRequest common basis coordinate parentAllowance) :
+    BasisCommonCoordinateBounds.ArcPaid basis request.depth request.allowance coordinate.bounds :=
+  request.arcLaws.arc_paid
+
+/-- The tolerance is the minimum of the retained coordinate, angular and dyadic mesh tolerances. -/
+theorem tolerance_eq {coverFloor spatialFloor : Nat}
+    {common : BasisCommonCover cover covers coverFloor} {basis : BasisBounds bounds}
+    {coordinate : BasisCommonCoordinateRequest regular common.intervals spatialFloor}
+    {parentAllowance : Coordinate}
+    (request : BasisCommonArcRequest common basis coordinate parentAllowance) :
+    request.tolerance =
+      min coordinate.tolerance (min request.angular.tolerance (quarterRadius 1 request.depth)) :=
+  request.toleranceLaws.tolerance_eq
+
+/-- The common root-reading tolerance is strictly positive. -/
+theorem tolerance_positive {coverFloor spatialFloor : Nat}
+    {common : BasisCommonCover cover covers coverFloor} {basis : BasisBounds bounds}
+    {coordinate : BasisCommonCoordinateRequest regular common.intervals spatialFloor}
+    {parentAllowance : Coordinate}
+    (request : BasisCommonArcRequest common basis coordinate parentAllowance) :
+    0 < request.tolerance :=
+  request.toleranceLaws.tolerance_positive
+
+/-- The common tolerance fits the retained coordinate request. -/
+theorem coordinate_tolerance {coverFloor spatialFloor : Nat}
+    {common : BasisCommonCover cover covers coverFloor} {basis : BasisBounds bounds}
+    {coordinate : BasisCommonCoordinateRequest regular common.intervals spatialFloor}
+    {parentAllowance : Coordinate}
+    (request : BasisCommonArcRequest common basis coordinate parentAllowance) :
+    request.tolerance ≤ coordinate.tolerance :=
+  request.toleranceLaws.coordinate_tolerance
+
+/-- The common tolerance fits the retained angular requests. -/
+theorem angular_tolerance {coverFloor spatialFloor : Nat}
+    {common : BasisCommonCover cover covers coverFloor} {basis : BasisBounds bounds}
+    {coordinate : BasisCommonCoordinateRequest regular common.intervals spatialFloor}
+    {parentAllowance : Coordinate}
+    (request : BasisCommonArcRequest common basis coordinate parentAllowance) :
+    request.tolerance ≤ request.angular.tolerance :=
+  request.toleranceLaws.angular_tolerance
+
+/-- The common tolerance fits the unit dyadic mesh bound. -/
+theorem mesh {coverFloor spatialFloor : Nat}
+    {common : BasisCommonCover cover covers coverFloor} {basis : BasisBounds bounds}
+    {coordinate : BasisCommonCoordinateRequest regular common.intervals spatialFloor}
+    {parentAllowance : Coordinate}
+    (request : BasisCommonArcRequest common basis coordinate parentAllowance) :
+    request.tolerance ≤ quarterRadius 1 request.depth :=
+  request.toleranceLaws.mesh
 
 /-- Allocate each interval's arc allowance, refine the common depth and retain a tolerance paying coordinate, angular
 and mesh constraints. -/
@@ -215,16 +343,13 @@ and mesh constraints. -/
   let angular := BasisCommonAngularRequests.ofCommon common regular depth
   let tolerance := min coordinate.tolerance (min angular.tolerance (quarterRadius 1 depth))
   have meshPositive : 0 < quarterRadius 1 depth := quarterRadius_pos (by decide) depth
-  exact ⟨allowance, rfl, allowancePositive, Weighted.mul_allowance_le positive.le countNonnegative,
-    depth, rfl, firstQuarterBelow_ge _ _ _,
-      BasisCommonCoordinateBounds.arcPaid_of_uniform
-      basis depth allowance coordinate.bounds paid,
-    angular, tolerance, rfl, Basic.lt_min coordinate.positive
-      (Basic.lt_min angular.positive meshPositive),
-    Basic.min_le_left _ _, (Basic.min_le_right _
-      _).trans (Basic.min_le_left _ _),
-      (Basic.min_le_right _ _).trans (Basic.min_le_right
-      _ _)⟩
+  exact ⟨allowance, depth, angular, tolerance,
+    ⟨rfl, allowancePositive, Weighted.mul_allowance_le positive.le countNonnegative,
+      rfl, firstQuarterBelow_ge _ _ _,
+      BasisCommonCoordinateBounds.arcPaid_of_uniform basis depth allowance coordinate.bounds paid⟩,
+    ⟨rfl, Basic.lt_min coordinate.positive (Basic.lt_min angular.positive meshPositive),
+      Basic.min_le_left _ _, (Basic.min_le_right _ _).trans (Basic.min_le_left _ _),
+      (Basic.min_le_right _ _).trans (Basic.min_le_right _ _)⟩⟩
 
 end BasisCommonArcRequest
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonArcRequest

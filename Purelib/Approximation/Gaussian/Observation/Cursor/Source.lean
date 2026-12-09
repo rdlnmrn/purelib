@@ -251,29 +251,77 @@ theorem append {initial : Machine.Snapshot} {origin : State initial}
 end Spine
 
 set_option genInjectivity false in
+/-- State, spine, history-retention and trace laws for a mixed-request recording. -/
+structure RecordingLaws {initial : Machine.Snapshot} (origin : State initial) (current : State initial)
+    (path : List Request) (occurrences spine : List (Occurrence origin))
+    (trace : Basic.Trace Question Reply) : Prop where
+  /-- The state is the original procedure's result on that same path. -/
+  stateEq : current = origin.execute path
+  /-- The actual new requests bind each original question and word to the exact preceding reply. -/
+  spineEq : Spine origin [] origin.reply spine path current.reply
+  /-- Every new request occurrence is retained in the complete ordered recording. -/
+  spineIncluded : ∀ occurrence ∈ spine, occurrence ∈ occurrences
+  /-- Every recorded or recalled occurrence belongs to the same actual new-request spine. -/
+  covered : ∀ occurrence ∈ occurrences, occurrence ∈ spine
+  /-- The original starting checkpoint remains in the actual current history. -/
+  originRetained : origin.history.current ∈ current.history.snapshots
+  /-- The trace consists of these same retained actual occurrences. -/
+  traceEq : trace = occurrences.map Occurrence.exchange
+  /-- Every original occurrence's checkpoint remains in the actual current history. -/
+  retained : ∀ occurrence ∈ occurrences, occurrence.snapshot ∈ current.history.snapshots
+
+set_option genInjectivity false in
 /-- An actual mixed-request recording keeps its source state, path, original occurrences and exact ordered trace. -/
 structure Recording {initial : Machine.Snapshot} (origin : State initial) where
-  /-- The same retained original source state after the actual request path. -/ current : State initial
-  /-- The actual path of newly executed mixed requests. -/ path : List Request
-  /-- The state is the original procedure's result on that same path. -/ stateEq : current = origin.execute path
-  /-- The original numerical occurrences in order, including recalled ones. -/ occurrences : List (Occurrence origin)
-  /-- The same new request occurrences in order, before adding any recalled repetitions. -/ spine :
-    List (Occurrence origin)
-  /-- The actual new requests bind each original question and word to the exact preceding reply. -/ spineEq :
-    Spine origin [] origin.reply spine path current.reply
-  /-- Every new request occurrence is retained in the complete ordered recording. -/ spineIncluded :
-    ∀ occurrence ∈ spine, occurrence ∈ occurrences
-  /-- Every recorded or recalled occurrence belongs to the same actual new-request spine. -/ covered :
-    ∀ occurrence ∈ occurrences, occurrence ∈ spine
-  /-- The original starting checkpoint remains in the actual current history. -/ originRetained :
-    origin.history.current ∈ current.history.snapshots
-  /-- The exact ordered numerical exchanges, cached once. -/ trace : Basic.Trace Question Reply
-  /-- The trace consists of these same retained actual occurrences. -/ traceEq :
-    trace = occurrences.map Occurrence.exchange
-  /-- Every original occurrence's checkpoint remains in the actual current history. -/ retained :
-    ∀ occurrence ∈ occurrences, occurrence.snapshot ∈ current.history.snapshots
+  /-- The same retained original source state after the actual request path. -/
+  current : State initial
+  /-- The actual path of newly executed mixed requests. -/
+  path : List Request
+  /-- The original numerical occurrences in order, including recalled ones. -/
+  occurrences : List (Occurrence origin)
+  /-- The same new request occurrences in order, before adding any recalled repetitions. -/
+  spine : List (Occurrence origin)
+  /-- The exact ordered numerical exchanges, cached once. -/
+  trace : Basic.Trace Question Reply
+  /-- State, spine, history-retention and trace laws for this recording. -/
+  laws : RecordingLaws origin current path occurrences spine trace
 
 namespace Recording
+
+/-- The state is the original procedure's result on that same path. -/
+theorem stateEq {initial : Machine.Snapshot} {origin : State initial} (recording : Recording origin) :
+    recording.current = origin.execute recording.path :=
+  recording.laws.stateEq
+
+/-- The actual new requests bind each original question and word to the exact preceding reply. -/
+theorem spineEq {initial : Machine.Snapshot} {origin : State initial} (recording : Recording origin) :
+    Spine origin [] origin.reply recording.spine recording.path recording.current.reply :=
+  recording.laws.spineEq
+
+/-- Every new request occurrence is retained in the complete ordered recording. -/
+theorem spineIncluded {initial : Machine.Snapshot} {origin : State initial} (recording : Recording origin) :
+    ∀ occurrence ∈ recording.spine, occurrence ∈ recording.occurrences :=
+  recording.laws.spineIncluded
+
+/-- Every recorded or recalled occurrence belongs to the same actual new-request spine. -/
+theorem covered {initial : Machine.Snapshot} {origin : State initial} (recording : Recording origin) :
+    ∀ occurrence ∈ recording.occurrences, occurrence ∈ recording.spine :=
+  recording.laws.covered
+
+/-- The original starting checkpoint remains in the actual current history. -/
+theorem originRetained {initial : Machine.Snapshot} {origin : State initial} (recording : Recording origin) :
+    origin.history.current ∈ recording.current.history.snapshots :=
+  recording.laws.originRetained
+
+/-- The trace consists of these same retained actual occurrences. -/
+theorem traceEq {initial : Machine.Snapshot} {origin : State initial} (recording : Recording origin) :
+    recording.trace = recording.occurrences.map Occurrence.exchange :=
+  recording.laws.traceEq
+
+/-- Every original occurrence's checkpoint remains in the actual current history. -/
+theorem retained {initial : Machine.Snapshot} {origin : State initial} (recording : Recording origin) :
+    ∀ occurrence ∈ recording.occurrences, occurrence.snapshot ∈ recording.current.history.snapshots :=
+  recording.laws.retained
 
 /-- Count actual new handler invocations from their retained chronological spine, excluding recalls. -/
 @[expose] def requestCount {initial : Machine.Snapshot} {origin : State initial}
@@ -308,16 +356,17 @@ theorem sourceCalls_accounted {initial : Machine.Snapshot} {origin : State initi
 def start {initial : Machine.Snapshot} (origin : State initial) : Recording origin :=
   { current := origin
     path := []
-    stateEq := rfl
     occurrences := []
     spine := []
-    spineEq := .nil [] origin.reply
-    spineIncluded := fun _ impossible => by nomatch impossible
-    covered := fun _ impossible => by nomatch impossible
-    originRetained := origin.history.currentMember
     trace := []
-    traceEq := rfl
-    retained := fun _ impossible => by nomatch impossible }
+    laws :=
+      { stateEq := rfl
+        spineEq := .nil [] origin.reply
+        spineIncluded := fun _ impossible => by nomatch impossible
+        covered := fun _ impossible => by nomatch impossible
+        originRetained := origin.history.currentMember
+        traceEq := rfl
+        retained := fun _ impossible => by nomatch impossible } }
 
 /-- The recording constructor starts with an empty actual path and ordered trace. -/
 private theorem start_specification {initial : Machine.Snapshot} (origin : State initial) :
@@ -365,64 +414,66 @@ def request {initial : Machine.Snapshot} {origin : State initial} (recording : R
   exact
     { current := result.next
       path := recording.path ++ [next]
-      stateEq := stateEq
       occurrences := recording.occurrences ++ [occurrence]
       spine := recording.spine ++ [occurrence]
-      spineEq := recording.spineEq.append occurrence rfl rfl
-      spineIncluded := by
-        intro entry included
-        cases Data.List.Membership.mem_append.mp included with
-        | inl earlier => exact Data.List.Membership.mem_append.mpr (.inl (recording.spineIncluded entry earlier))
-        | inr final => exact Data.List.Membership.mem_append.mpr (.inr final)
-      covered := by
-        intro entry included
-        cases Data.List.Membership.mem_append.mp included with
-        | inl earlier => exact Data.List.Membership.mem_append.mpr (.inl (recording.covered entry earlier))
-        | inr final => exact Data.List.Membership.mem_append.mpr (.inr final)
-      originRetained := result.earlier origin.history.current recording.originRetained
       trace := recording.trace ++ [occurrence.exchange]
-      traceEq := traceEq
-      retained := by
-        intro entry member
-        cases Data.List.Membership.mem_append.mp member with
-        | inl earlier => exact result.earlier entry.snapshot (recording.retained entry earlier)
-        | inr final =>
-            have equal := Data.List.Membership.mem_singleton.mp final
-            cases equal
-            exact result.next.history.currentMember }
+      laws :=
+        { stateEq := stateEq
+          spineEq := recording.spineEq.append occurrence rfl rfl
+          spineIncluded := by
+            intro entry included
+            cases Data.List.Membership.mem_append.mp included with
+            | inl earlier => exact Data.List.Membership.mem_append.mpr (.inl (recording.spineIncluded entry earlier))
+            | inr final => exact Data.List.Membership.mem_append.mpr (.inr final)
+          covered := by
+            intro entry included
+            cases Data.List.Membership.mem_append.mp included with
+            | inl earlier => exact Data.List.Membership.mem_append.mpr (.inl (recording.covered entry earlier))
+            | inr final => exact Data.List.Membership.mem_append.mpr (.inr final)
+          originRetained := result.earlier origin.history.current recording.originRetained
+          traceEq := traceEq
+          retained := by
+            intro entry member
+            cases Data.List.Membership.mem_append.mp member with
+            | inl earlier => exact result.earlier entry.snapshot (recording.retained entry earlier)
+            | inr final =>
+                have equal := Data.List.Membership.mem_singleton.mp final
+                cases equal
+                exact result.next.history.currentMember } }
 
 /-- Recall one original numerical occurrence without advancing its source, changing its path or rereading its reply. -/
 def «recall» {initial : Machine.Snapshot} {origin : State initial} (recording : Recording origin)
     (occurrence : Occurrence origin) (member : occurrence ∈ recording.occurrences) : Recording origin :=
   { current := recording.current
     path := recording.path
-    stateEq := recording.stateEq
     occurrences := recording.occurrences ++ [occurrence]
     spine := recording.spine
-    spineEq := recording.spineEq
-    spineIncluded := fun entry included =>
-      Data.List.Membership.mem_append.mpr (.inl (recording.spineIncluded entry included))
-    covered := by
-      intro entry included
-      cases Data.List.Membership.mem_append.mp included with
-      | inl earlier => exact recording.covered entry earlier
-      | inr final =>
-          have equal := Data.List.Membership.mem_singleton.mp final
-          cases equal
-          exact recording.covered occurrence member
-    originRetained := recording.originRetained
     trace := recording.trace ++ [occurrence.exchange]
-    traceEq := by
-      rewrite [Data.List.Map.map_append]
-      exact congrArg (fun earlier => earlier ++ [occurrence.exchange]) recording.traceEq
-    retained := by
-      intro entry included
-      cases Data.List.Membership.mem_append.mp included with
-      | inl earlier => exact recording.retained entry earlier
-      | inr final =>
-          have equal := Data.List.Membership.mem_singleton.mp final
-          cases equal
-          exact recording.retained occurrence member }
+    laws :=
+      { stateEq := recording.stateEq
+        spineEq := recording.spineEq
+        spineIncluded := fun entry included =>
+          Data.List.Membership.mem_append.mpr (.inl (recording.spineIncluded entry included))
+        covered := by
+          intro entry included
+          cases Data.List.Membership.mem_append.mp included with
+          | inl earlier => exact recording.covered entry earlier
+          | inr final =>
+              have equal := Data.List.Membership.mem_singleton.mp final
+              cases equal
+              exact recording.covered occurrence member
+        originRetained := recording.originRetained
+        traceEq := by
+          rewrite [Data.List.Map.map_append]
+          exact congrArg (fun earlier => earlier ++ [occurrence.exchange]) recording.traceEq
+        retained := by
+          intro entry included
+          cases Data.List.Membership.mem_append.mp included with
+          | inl earlier => exact recording.retained entry earlier
+          | inr final =>
+              have equal := Data.List.Membership.mem_singleton.mp final
+              cases equal
+              exact recording.retained occurrence member } }
 
 /-- A new actual request adds one handler invocation without charging recalled numerical exchanges. -/
 theorem request_count {initial : Machine.Snapshot} {origin : State initial}
@@ -698,25 +749,27 @@ def admission {initial : Machine.Snapshot} {origin : State initial} (recording :
   exact
     { point := reading.value
       realizations := realizations
-      traceEq := (realizeOccurrences_projection recording survivor reading recording.occurrences
-        (fun _ member => member)).trans recording.traceEq.symm
       current := recording.current.reply
       currentCandidate := recording.current.replyEq.symm ▸ currentCandidate
-      currentNumerical := recording.current.numerical
       history := history
-      historyValid := ⟨initialCode.property,
-        spineCodes_chain recording survivor reading recording.spineEq recording.spineIncluded initialCode.val rfl rfl⟩
-      historyPoint := rfl
-      covered := by
-        intro entry member
-        have mapped : entry ∈ recording.occurrences.map Occurrence.exchange := recording.traceEq ▸ member
-        rcases Data.List.Map.mem_map.mp mapped with ⟨occurrence, included, rfl⟩
-        exact savedTrace.symm ▸ Data.List.Map.mem_map.mpr
-          ⟨occurrence, recording.covered occurrence included, rfl⟩
-      consistent := by
-        intro left leftMember right rightMember same
-        exact (recording.answers left leftMember).symm.trans
-          ((congrArg (answer origin) same).trans (recording.answers right rightMember)) }
+      laws :=
+        { traceEq := (realizeOccurrences_projection recording survivor reading recording.occurrences
+            (fun _ member => member)).trans recording.traceEq.symm
+          currentNumerical := recording.current.numerical
+          historyValid := ⟨initialCode.property,
+            spineCodes_chain recording survivor reading recording.spineEq recording.spineIncluded initialCode.val rfl
+              rfl⟩
+          historyPoint := rfl
+          covered := by
+            intro entry member
+            have mapped : entry ∈ recording.occurrences.map Occurrence.exchange := recording.traceEq ▸ member
+            rcases Data.List.Map.mem_map.mp mapped with ⟨occurrence, included, rfl⟩
+            exact savedTrace.symm ▸ Data.List.Map.mem_map.mpr
+              ⟨occurrence, recording.covered occurrence included, rfl⟩
+          consistent := by
+            intro left leftMember right rightMember same
+            exact (recording.answers left leftMember).symm.trans
+              ((congrArg (answer origin) same).trans (recording.answers right rightMember)) } }
 
 /-- The admission builder retains its actual computed final affine reading and exact current numerical reply. -/
 private theorem admit_specification {initial : Machine.Snapshot} {origin : State initial}

@@ -100,18 +100,34 @@ variable {previousWidths : Widths (anchor := anchor) previous.subdivision}
 variable (previousCache : Fold.Cache (completed := previousCompleted) previousTrace previous.subdivision
   first samples agreement previousFits previousWidths)
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
 /-- A complete corner result retains the original preceding terminal getter and next-segment entry cache. -/
-@[expose] def Result :=
-  Σ terminal : { retained : Terminal (completed := previousCompleted) previous.subdivision //
-      retained = Fold.Cache.terminal (completed := previousCompleted) previousTrace previousCache },
-    Entry.Cache (completed := completed) terminal.val.1 terminal.val.2.1 trace next.subdivision
-      (point_eq (segment := segment) previous) (sourceAgreement (segment := segment) previous terminal.val) fits widths
+structure Result where
+  /-- The identical original terminal Reading, Samples and derived previous endpoint comparison. -/
+  previousTerminal : Terminal (completed := previousCompleted) previous.subdivision
+  /-- The retained preceding terminal is the original getter on the same complete previous fold. -/
+  previousTerminal_eq : previousTerminal =
+    Fold.Cache.terminal (completed := previousCompleted) previousTrace previousCache
+  /-- The whole next-segment comparison cache, retaining its unchanged preceding terminal inputs. -/
+  following : Entry.Cache (completed := completed) previousTerminal.1 previousTerminal.2.1 trace next.subdivision
+    (point_eq (segment := segment) previous) (sourceAgreement (segment := segment) previous previousTerminal)
+    fits widths
+
+end
 
 /-- Read the preceding terminal cache once and construct the next entry on those exact retained inputs. -/
 def build : Result (completed := completed) previous next trace fits widths previousCache :=
   let terminal := Fold.Cache.terminal (completed := previousCompleted) previousTrace previousCache
   let following := fromTerminal (completed := completed) previous next trace fits widths terminal
-  ⟨⟨terminal, rfl⟩, following⟩
+  ⟨terminal, rfl, following⟩
 
 namespace Result
 
@@ -124,17 +140,6 @@ variable {previousWidths : Widths (anchor := anchor) previous.subdivision}
 variable {previousCache : Fold.Cache (completed := previousCompleted) previousTrace previous.subdivision
   first samples agreement previousFits previousWidths}
 variable (result : Result (completed := completed) previous next trace fits widths previousCache)
-
-/-- Read the identical original terminal Reading, Samples and derived previous endpoint comparison. -/
-@[expose] def previousTerminal := result.1.val
-
-/-- The retained preceding terminal is the original getter on the same complete previous fold. -/
-theorem previousTerminal_eq : result.previousTerminal =
-    Fold.Cache.terminal (completed := previousCompleted) previousTrace previousCache :=
-  result.1.property
-
-/-- Read the whole next-segment comparison cache, retaining its unchanged preceding terminal inputs. -/
-@[expose] def following := result.2
 
 /-- Read the actual output, including its original preceding origin when the next subdivision stops immediately. -/
 @[expose] def output := Entry.Cache.output (completed := completed)

@@ -8,7 +8,7 @@ import Purelib.Geometry.Plane.Metric.Connection.Geodesic.Source
 import Purelib.Geometry.Plane.Metric.Connection.Geodesic.Sewing
 import Purelib.Geometry.Plane.Metric.Connection.Scaled.Integral.Sewing
 public import Purelib.Geometry.Plane.Metric.Connection.Scaled.Integral.Area
-public import Purelib.RationalFunctions.Curve.Turning.Frame
+import Purelib.RationalFunctions.Curve.Turning.Frame
 import Purelib.Geometry.Triangles.Metric.Lifted
 public import Purelib.Geometry.Surfaces.Triangulation.Turning.Path
 import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
@@ -19,7 +19,7 @@ import Purelib.LinearAlgebra.Coordinates2.Matrix.RationalFunctions
 import Purelib.RationalFunctions.Curve.Turning.Map
 import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Sources.Cover
 import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Sources.Cover.Chords
-public import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Canonical
+import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Canonical
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
@@ -118,7 +118,7 @@ variable {parameter : Rational} (positive : 0 < parameter)
     (raw 0).traversal.initial.direction (raw 0).traversal.initial.direction)
   (matrices : Fin 6 → Matrix (RationalFunction 2))
   (images : ∀ index, (rays index).MatrixImage (matrices index))
-  (targets : ∀ index, Prepared (images index).2.1.curve 0 1)
+  (targets : ∀ index, Prepared (images index).horizontal.curve 0 1)
   (scans : ∀ index, Comparison (targets index).edge parameter)
   (bases : Fin 6 → RationalMap) (coframe : Point Rational → Matrix Rational)
   (sourceDefined : ∀ index (time : UnitTime), (curves index).denominatorAt time.val ≠ 0)
@@ -433,9 +433,9 @@ triangle and positive coframes determine the count; no local reading or
 source-period identity is an input, and every open cut carry is retained.
 -/
 @[noinline] def admitted_reading :
-    Endpoint.Reading whole.1 (initials 0).fold.1 (terminals 5).fold.1 periodView.1 1 := by
+    Endpoint.Reading whole.value (initials 0).fold.1 (terminals 5).fold.1 periodView.1 1 := by
   have domain (index : Fin 6) (time : Rational) (inside : (scans index).interval.Contains time) :
-      (images index).2.1.curve.denominatorAt time ≠ 0 := by
+      (images index).horizontal.curve.denominatorAt time ≠ 0 := by
     have ends := target_bounds curves rays matrices images targets scans index
     let held : UnitTime := ⟨time, by
       change (scans index).interval.lower ≤ time ∧ time ≤ (scans index).interval.upper at inside
@@ -472,7 +472,7 @@ source-period identity is an input, and every open cut carry is retained.
   have retained := Endpoint.Reading.ofFn (fun index => (observations index).output)
     (fun index => (initials index).fold.1) (fun index => (terminals index).fold.1) periodView.1
     (fun index => (scans index).traversal.crossings) 0 5 rfl rfl (fun index => readings.get index) joined
-    whole.1 whole.2.2.property.1
+    whole.value whole.value_eq
   have count := (image_readings positive formPositive triangle referenceFrame changePositive curves rays raw
     sideFactor exteriorFactor sidePositive exteriorPositive sideValue exteriorValue rawPath matrices images
     targets scans bases coframe sourceDefined baseDefined matrixDefined matrixReading forms changes frames
@@ -486,7 +486,7 @@ source-period identity is an input, and every open cut carry is retained.
       ((scans 2).traversal.crossings + ((scans 3).traversal.crossings +
         ((scans 4).traversal.crossings + ((scans 5).traversal.crossings + 0))))) = 1
     omega0
-  exact Eq.mp (congrArg (fun count : Int => Endpoint.Reading whole.1 (initials 0).fold.1
+  exact Eq.mp (congrArg (fun count : Int => Endpoint.Reading whole.value (initials 0).fold.1
     (terminals 5).fold.1 periodView.1 count) actual) retained
 
 /-- Genuine six-piece angular and exterior source observations give the same retained canonical period.
@@ -497,7 +497,7 @@ programmes derive their open readings; paid endpoint comparisons close
 the same original word before the common anchor cancels. No source-period
 comparison, per-entry reading or prescribed winding is a premise.
 -/
-@[noinline] def admitted_period : NamedEquivalent whole.1.name periodView.1.name := by
+@[noinline] def admitted_period : NamedEquivalent whole.value.name periodView.1.name := by
   let reading := admitted_reading
     (positive := positive) (formPositive := formPositive) (triangle := triangle)
     (referenceFrame := referenceFrame) (changePositive := changePositive) (curves := curves)
@@ -543,9 +543,9 @@ comparison, per-entry reading or prescribed winding is a premise.
     matrixDefined matrixReading baseMeetings rayFactors rayPositive rayMeetings 5
   let closed := Endpoint.Observation.equivalent_ofComparisons canonical periodProgram periodOriginal periodView
     periodGeometric _ _ phase (terminals 5) (initials 0) (terminalCompared 5) (initialCompared 0)
-  let retained := Endpoint.Reading.reanchor whole.1 (initials 0).fold.1 (terminals 5).fold.1
+  let retained := Endpoint.Reading.reanchor whole.value (initials 0).fold.1 (terminals 5).fold.1
     (initials 0).fold.1 (initials 0).fold.1 periodView.1 1 reading (NamedEquivalent.refl _) closed
-  change NamedEquivalent whole.1.name (CoherentNamed.add
+  change NamedEquivalent whole.value.name (CoherentNamed.add
     (CoherentNamed.add (initials 0).fold.1 (CoherentNamed.neg (initials 0).fold.1))
       (CoherentNamed.mul (CoherentNamed.Coherence.exact (1 : Canonical)) periodView.1)).name at retained
   exact retained.trans ((Congruence.coherentAdd_respects
@@ -671,7 +671,7 @@ variable {cellCount : Nat}
   (cornerOriginal : ∀ position, cornerHeads position =
     CoherentNamed.add half (CoherentNamed.neg (observations (exterior position)).output))
   (cornerWhole : Sum.ObservedFold cornerHeads cornerViews [0, 1, 2])
-  (excess : CoherentNamed) (excessOriginal : excess = CoherentNamed.add cornerWhole.1 (CoherentNamed.neg half))
+  (excess : CoherentNamed) (excessOriginal : excess = CoherentNamed.add cornerWhole.value (CoherentNamed.neg half))
 
 include cellScaled boxes horizontal vertical regions regionPartials families areaScales areaPrograms sidePrograms
   curvatureSources meshCells area cellCurves cellDifferentials cellHeads cellHeadOriginal cellViews cellViewsOriginal
@@ -694,7 +694,7 @@ corner heads cancel through their original whole folds. No Stokes,
 source-period or face-excess comparison is supplied as a premise.
 -/
 @[noinline] def curvature_geodesic_excess :
-    NamedEquivalent excess.name (CoherentNamed.add positiveCurvature intrinsicWhole.1).name := by
+    NamedEquivalent excess.name (CoherentNamed.add positiveCurvature intrinsicWhole.value).name := by
   let connectionPrograms := fun position => Family.SourceComparison.occurrenceProgram sidePrograms (labels position)
   have connectionAdmitted (position : Fin 3) : (connectionPrograms position).Admits (fun unit =>
       RationalForm.coefficient scaled.forms (sideCurves position) (sideData position)
@@ -717,50 +717,52 @@ source-period or face-excess comparison is supplied as a premise.
     (fun position => observations (side position)) ([0, 1, 2] : List (Fin 3)) angularSides
   have connectionOriginal := RefinementProgram.observedFold_output connectionPrograms connectionObservations
     ([0, 1, 2] : List (Fin 3)) connectionWhole
-  have sourceOriginal : connectionWhole.1 = RefinementProgram.outputSum
+  have sourceOriginal : connectionWhole.value = RefinementProgram.outputSum
       ((walk.readSteps active).map (Family.SourceComparison.occurrenceProgram sidePrograms)) := by
     rewrite [walkOriginal, Purelib.Data.List.OfFn.Basic.map_ofFn]
     exact connectionOriginal
   let stokes := curvatureSources.sewn_path_ofObservations meshCells area scaled.forms cellCurves cellDifferentials
     cellAdmitted cellHeads cellHeadOriginal cellViews cellViewsOriginal walk active collapsed collapsedGeometry
-    collapsedAdmitted pairs incidence seamOpposite connectionWhole.1 sourceOriginal
+    collapsedAdmitted pairs incidence seamOpposite connectionWhole.value sourceOriginal
   have imageDomains (position : Fin 3) (unit : Rational) (lower : 0 ≤ unit) (upper : unit ≤ 1) :
-      (images (side position)).2.1.curve.denominatorAt (0 + (1 - 0) * unit) ≠ 0 := by
+      (images (side position)).horizontal.curve.denominatorAt (0 + (1 - 0) * unit) ≠ 0 := by
     have timeOriginal : (0 + (1 - 0) * unit : Rational) = unit := by ring1
     rewrite [timeOriginal]
     exact (images (side position)).defined unit (sourceDefined (side position) ⟨unit, lower, upper⟩)
       (matrixDefined (side position) ⟨unit, lower, upper⟩)
   let boundary := Geodesic.Source.Framed.sum (fun _ : Fin 3 => metric)
     (fun _ => metricPartials) (fun _ => connectionExpressions) (fun _ => curvature) (fun _ => density)
-    (fun _ => factor) sideCurves (fun position => (images (side position)).2.1.curve) sideData accelerations
+    (fun _ => factor) sideCurves (fun position => (images (side position)).horizontal.curve) sideData accelerations
     (fun _ => 0) (fun _ => 1) (fun position => targets (side position)) points pointOriginal sideDomains
     imageDomains sideNonzero metricDomains pointData partialsRetained connections differentials sideChanges
     sideFrames sideParameter sidePositions sideTangents (fun _ => scaled) intrinsicPrograms
     (fun position => programs (side position)) connectionPrograms intrinsicAdmitted
     (fun position => admitted (side position)) connectionAdmitted intrinsicObservations
     (fun position => observations (side position)) connectionObservations [0, 1, 2]
-    intrinsicWhole.1 angularSides.1 connectionWhole.1 intrinsicOriginal angularOriginal connectionOriginal
-  have addition : NamedEquivalent intrinsicWhole.1.name
-      (CoherentNamed.add angularSides.1 connectionWhole.1).name :=
+    intrinsicWhole.value angularSides.value connectionWhole.value intrinsicOriginal angularOriginal connectionOriginal
+  have addition : NamedEquivalent intrinsicWhole.value.name
+      (CoherentNamed.add angularSides.value connectionWhole.value).name :=
     Eq.mp (congrArg₂ (fun first last : CoherentNamed => NamedEquivalent first.name last.name)
       boundary.property.1 (congrArg₂ CoherentNamed.add boundary.property.2.1 boundary.property.2.2))
         boundary.val.equivalent
-  have zero : NamedEquivalent (CoherentNamed.add positiveCurvature connectionWhole.1).name
+  have zero : NamedEquivalent (CoherentNamed.add positiveCurvature connectionWhole.value).name
       (CoherentNamed.Coherence.exact 0).name := by
     have negative := Eq.ndrec (motive := fun head : CoherentNamed =>
       NamedEquivalent positiveCurvature.name head.name) (NamedEquivalent.refl _) positiveOriginal
     exact (Congruence.coherentAdd_respects positiveCurvature (CoherentNamed.neg area.area)
-      connectionWhole.1 area.area negative stokes.symm).trans (Neg.coherentAdd_neg_left area.area)
+      connectionWhole.value area.area negative stokes.symm).trans (Neg.coherentAdd_neg_left area.area)
   let physicalAngular :=
-    (Congruence.coherentAdd_respects positiveCurvature positiveCurvature intrinsicWhole.1
-      (CoherentNamed.add angularSides.1 connectionWhole.1) (NamedEquivalent.refl _) addition).trans
+    (Congruence.coherentAdd_respects positiveCurvature positiveCurvature intrinsicWhole.value
+      (CoherentNamed.add angularSides.value connectionWhole.value) (NamedEquivalent.refl _) addition).trans
       ((Congruence.coherentAdd_respects positiveCurvature positiveCurvature
-        (CoherentNamed.add angularSides.1 connectionWhole.1) (CoherentNamed.add connectionWhole.1 angularSides.1)
-        (NamedEquivalent.refl _) (Add.coherentAdd_comm angularSides.1 connectionWhole.1)).trans
-        ((Add.coherentAdd_assoc positiveCurvature connectionWhole.1 angularSides.1).symm.trans
-          ((Congruence.coherentAdd_respects (CoherentNamed.add positiveCurvature connectionWhole.1)
-            (CoherentNamed.Coherence.exact 0) angularSides.1 angularSides.1 zero (NamedEquivalent.refl _)).trans
-              (Add.coherentAdd_zero_left angularSides.1))))
+        (CoherentNamed.add angularSides.value connectionWhole.value)
+        (CoherentNamed.add connectionWhole.value angularSides.value)
+        (NamedEquivalent.refl _) (Add.coherentAdd_comm angularSides.value connectionWhole.value)).trans
+        ((Add.coherentAdd_assoc positiveCurvature connectionWhole.value angularSides.value).symm.trans
+          ((Congruence.coherentAdd_respects (CoherentNamed.add positiveCurvature connectionWhole.value)
+            (CoherentNamed.Coherence.exact 0) angularSides.value angularSides.value zero
+            (NamedEquivalent.refl _)).trans
+              (Add.coherentAdd_zero_left angularSides.value))))
   let heads := fun index => (observations index).output
   let views := fun index => (observations index).geometric
   let groupedWord : List (Fin 6) := [0, 2, 4, 5, 1, 3]
@@ -774,10 +776,10 @@ source-period or face-excess comparison is supplied as a premise.
     | error invalid => rewrite [outcome] at success; cases success
   let groupedCompared := Sum.equivalent_geometric_ofHeadComparisons heads views
     (fun index => (observations index).comparison) groupedWord grouped groupedView rfl rfl
-  let reordered := Sum.reordering_ofComparisons heads views permutation whole.1 grouped whole.2.1 groupedView
-    whole.2.2.property.1 rfl whole.2.2.property.2 rfl whole.2.2.val groupedCompared
-  let split := Sum.append_ofObservations heads [0, 2, 4] [5, 1, 3] angularSides.1 exteriorWhole.1 grouped
-    angularSides.2.2.property.1 exteriorWhole.2.2.property.1 rfl
+  let reordered := Sum.reordering_ofComparisons heads views permutation whole.value grouped whole.geometric groupedView
+    whole.value_eq rfl whole.geometric_eq rfl whole.relation groupedCompared
+  let split := Sum.append_ofObservations heads [0, 2, 4] [5, 1, 3] angularSides.value exteriorWhole.value grouped
+    angularSides.value_eq exteriorWhole.value_eq rfl
   let period := admitted_period
     (positive := positive) (formPositive := formPositive) (triangle := triangle)
     (referenceFrame := referenceFrame) (changePositive := changePositive) (curves := curves)
@@ -820,18 +822,18 @@ source-period or face-excess comparison is supplied as a premise.
     (initialCompared := initialCompared) (terminalCompared := terminalCompared) (periodCompared := periodCompared)
     (whole := whole)
   let geometric := (Congruence.coherentAdd_respects
-    (CoherentNamed.add positiveCurvature intrinsicWhole.1) angularSides.1 exteriorWhole.1 exteriorWhole.1
-    physicalAngular (NamedEquivalent.refl _)).trans ((reordered.trans split).symm.trans period)
+    (CoherentNamed.add positiveCurvature intrinsicWhole.value) angularSides.value exteriorWhole.value
+    exteriorWhole.value physicalAngular (NamedEquivalent.refl _)).trans ((reordered.trans split).symm.trans period)
   have ordered : NamedEquivalent (Sum.sumList (([0, 1, 2] : List (Fin 3)).map
-      (fun position => (observations (exterior position)).output))).name exteriorWhole.1.name :=
+      (fun position => (observations (exterior position)).output))).name exteriorWhole.value.name :=
     Eq.mpr (congrArg (fun head : CoherentNamed => NamedEquivalent
       (Sum.sumList (([0, 1, 2] : List (Fin 3)).map
         (fun position => (observations (exterior position)).output))).name head.name)
-      exteriorWhole.2.2.property.1) (NamedEquivalent.refl _)
+      exteriorWhole.value_eq) (NamedEquivalent.refl _)
   exact Geodesic.Source.excess_of_period
-    (CoherentNamed.add positiveCurvature intrinsicWhole.1) exteriorWhole.1 half periodView.1
+    (CoherentNamed.add positiveCurvature intrinsicWhole.value) exteriorWhole.value half periodView.1
     twiceHalf geometric (fun position => (observations (exterior position)).output)
-    cornerHeads ordered cornerOriginal cornerWhole.1 cornerWhole.2.2.property.1 excess excessOriginal
+    cornerHeads ordered cornerOriginal cornerWhole.value cornerWhole.value_eq excess excessOriginal
 
 end Curvature
 
@@ -900,363 +902,92 @@ open Purelib.Integration.Program.Gaussian.Cached.Basic (CachedProgram)
 open Purelib.Data.List
 
 set_option genInjectivity false in
-/-- Actual retained construction inputs for one face's curvature, intrinsic and corner source comparison.
+/-- Original physical metric, connection, curvature and scaled density factorization for a face. -/
+structure PhysicalMetric (parameter : Rational) where
+  /-- The original physical metric field. -/
+  metric : Metric.Field
+  /-- The retained original first derivative expressions of that metric. -/
+  partials : Metric.Field.Expressions metric
+  /-- The original connection expressions over those same metric tables. -/
+  connection : Metric.Connection.Expressions metric partials
+  /-- The original curvature expressions over that same connection. -/
+  curvature : Metric.Curvature.Expressions connection
+  /-- The original signed determinant-density expression. -/
+  density : RationalFunction 2
+  /-- The original algebraic determinant factorization, without a global positivity extension. -/
+  factor : DeterminantFactor.Factorization metric parameter density
+  /-- The same original scaled connection and curvature construction. -/
+  scaled : Scaled curvature factor
 
-The six original ray/coframe paths and admitted angular source caches,
-original mapped Green bank with its genuine active/collapsed/internal
-inventory, and true physical side metric/C2 data remain stored owners.
-All programmes, complete observations, derivative tables and ordered whole
-folds are supplied existing values. No desired local source, period,
-Stokes or excess comparison is a field. Physical coverage of an intended
-face is separate evidence; this object concerns the supplied local region
-and its actual ordered boundary word.
--/
-structure PhysicalInputs (parameter : Rational) where
-  /- Original six-path geometry and genuine pointwise coframes. -/
-  /-- The original quadratic parameter is strictly positive. -/
-  positive : 0 < parameter
-  /-- The original reference Gram form. -/
-  form : Gram Rational
-  /-- The original reference vertex a. -/
-  a : Point Rational
-  /-- The original reference vertex b. -/
-  b : Point Rational
-  /-- The original reference vertex c. -/
-  c : Point Rational
-  /-- The retained original axis. -/
-  axis : Point Rational
-  /-- The original positive reference-to-coframe parameter map. -/
-  change : Pair.ParameterMap Rational form.determinant parameter
-  /-- The original reference form is positive. -/
-  formPositive : form.Positive
-  /-- The original oriented reference triangle and its retained corner caches. -/
-  triangle : Dissection form a b c
-  /-- The original reference frame at its same retained axis and parameter map. -/
-  referenceFrame : Gram.Frame form change axis
-  /-- The genuine original change positive certificate. -/
-  changePositive : 0 < change.factor
-  /-- The six original chronological side and exterior ray curves. -/
-  curves : Fin 6 → RationalCurve
-  /-- The supplied complete preparations of those same original ray curves. -/
-  rays : ∀ index, Prepared (curves index) 0 1
-  /-- The independent original ray comparisons, including their full signed lifts. -/
-  raw : ∀ index, Comparison (rays index).edge parameter
-  /-- The retained original side factor. -/
-  sideFactor : Fin 3 → Rational → Rational
-  /-- The retained original exterior factor. -/
-  exteriorFactor : Fin 3 → Rational
-  /-- The genuine original side positive certificate. -/
-  sidePositive : ∀ position time, (raw (side position)).interval.Contains time → 0 < sideFactor position time
-  /-- The genuine original exterior positive certificate. -/
-  exteriorPositive : ∀ position, 0 < exteriorFactor position
-  /-- The retained original side value. -/
-  sideValue : ∀ position time, Path.value (rays (side position)).edge parameter time =
-      let vector := transform referenceFrame.map.matrix (triangle.edgeVectorAt position)
-      Pair.scale (sideFactor position time) ⟨vector.x, vector.y⟩
-  /-- The retained original exterior value. -/
-  exteriorValue : ∀ position time, Path.value (rays (exterior position)).edge parameter time =
-      let first := transform referenceFrame.map.matrix (opposite (triangle.rightVectorAt position))
-      let last := transform referenceFrame.map.matrix (triangle.edgeVectorAt position)
-      Pair.scale (exteriorFactor position)
-        ⟨first.x + time * (last.x - first.x), first.y + time * (last.y - first.y)⟩
-  /-- The original closed chronological ray incidence and both unchanged outer phases. -/
-  rawPath : PathBoundary.PathEndpoints (fun index => (raw index).traversal.initial.direction)
-      (fun index => (raw index).traversal.terminal.direction) JacobianTriangle.word
-      (raw 0).traversal.initial.direction (raw 0).traversal.initial.direction
-  /-- The six retained coframe matrix expressions. -/
-  matrices : Fin 6 → Matrix (RationalFunction 2)
-  /-- The original matrix-image constructions at those same ray preparations. -/
-  images : ∀ index, (rays index).MatrixImage (matrices index)
-  /-- The supplied complete original image preparations. -/
-  targets : ∀ index, Prepared (images index).2.1.curve 0 1
-  /-- The independent original image scans, including open endpoint carries. -/
-  scans : ∀ index, Comparison (targets index).edge parameter
-  /-- The original positional base maps, distinct from their ray fields. -/
-  bases : Fin 6 → RationalMap
-  /-- The original pointwise coframe matrix values. -/
-  coframe : Point Rational → Matrix Rational
-  /-- The actual original source defined domains on the unit interval. -/
-  sourceDefined : ∀ index (time : UnitTime), (curves index).denominatorAt time.val ≠ 0
-  /-- The actual original base defined domains on the unit interval. -/
-  baseDefined : ∀ index (time : UnitTime), (bases index).Defined (⟨time.val, 0⟩ : Point Rational)
-  /-- The actual original matrix defined domains on the unit interval. -/
-  matrixDefined : ∀ index (time : UnitTime), Matrix.RationalFunctions.Defined (matrices index)
-      (Point.environment (⟨time.val, 0⟩ : Point Rational))
-  /-- The retained original matrix reading. -/
-  matrixReading : ∀ index (time : UnitTime), Matrix.RationalFunctions.eval
-      (Point.environment (⟨time.val, 0⟩ : Point Rational)) (matrices index) =
-        coframe ((bases index).eval (⟨time.val, 0⟩ : Point Rational))
-  /-- The original pointwise metric Gram forms along the six base paths. -/
-  forms : Fin 6 → UnitTime → Gram Rational
-  /-- The retained original changes. -/
-  changes : ∀ index time, Pair.ParameterMap Rational (forms index time).determinant parameter
-  /-- The retained pointwise frames for those same forms and parameter maps. -/
-  frames : ∀ index time, Gram.Frame (forms index time) (changes index time) (⟨1, 0⟩ : Point Rational)
-  /-- The retained original frame reading. -/
-  frameReading : ∀ index time,
-      coframe ((bases index).eval (⟨time.val, 0⟩ : Point Rational)) = (frames index time).map.matrix
-  /-- The retained original first. -/
-  first : Fin 6 → Rational → Rational
-  /-- The retained original mixed. -/
-  mixed : Fin 6 → Rational → Rational
-  /-- The retained original last. -/
-  last : Fin 6 → Rational → Rational
-  /-- The retained original coefficients. -/
-  coefficients : ∀ index time, (forms index time).matrix.a = first index time.val ∧
-      (forms index time).matrix.b = mixed index time.val ∧ (changes index time).factor = last index time.val
-  /-- The retained original lower a. -/
-  lowerA : Rational
-  /-- The retained original lower d. -/
-  lowerD : Rational
-  /-- The retained original ceiling. -/
-  ceiling : Rational
-  /-- The genuine original positive a certificate. -/
-  positiveA : 0 < lowerA
-  /-- The genuine original positive d certificate. -/
-  positiveD : 0 < lowerD
-  /-- The retained original ceiling nonnegative. -/
-  ceilingNonnegative : 0 ≤ ceiling
-  /-- The retained original bounds. -/
-  bounds : ∀ index (time : UnitTime), lowerA ≤ first index time.val ∧ lowerD ≤ last index time.val ∧
-      mixed index time.val ^ 2 ≤ ceiling
-  /-- The retained original base meetings. -/
-  baseMeetings : ∀ index, (bases index).eval (⟨1, 0⟩ : Point Rational) =
-      (bases (JacobianTriangle.successor index)).eval (⟨0, 0⟩ : Point Rational)
-  /-- The retained original ray factors. -/
-  rayFactors : Fin 6 → Rational
-  /-- The genuine original ray positive certificate. -/
-  rayPositive : ∀ index, 0 < rayFactors index
-  /-- The retained original ray meetings. -/
-  rayMeetings : ∀ index, (rays (JacobianTriangle.successor index)).chartPoint 0 =
-      ⟨rayFactors index * ((rays index).chartPoint 1).x, rayFactors index * ((rays index).chartPoint 1).y⟩
-  /- Original admitted angular sources, canonical endpoints and saved folds. -/
-  /-- The retained original intervals. -/
-  intervals : Fin 6 → Interval.Bounds
-  /-- The retained original covers. -/
-  covers : ∀ index, Path.Cover (targets index).edge (intervals index)
-  /-- The retained original leaves. -/
-  leaves : ∀ index, List (Path.Cover.Leaf (targets index).edge)
-  /-- The retained original physical. -/
-  physical : ∀ index, Fin (leaves index).length → Partition.Interval
-  /-- The retained original raw expressions. -/
-  rawExpressions : Fin 6 → RationalPolynomial
-  /-- The retained original floors. -/
-  floors : Fin 6 → Rational
-  /-- The retained original uppers. -/
-  uppers : Fin 6 → Rational
-  /-- The retained original numerator factors. -/
-  numeratorFactors : Fin 6 → Rational
-  /-- The existing cover-source banks over the same image preparations and covers. -/
-  banks : ∀ index, CoverSources (targets index) (intervals index) (covers index) (leaves index)
-      (physical index) (rawExpressions index) (floors index) (uppers index) (numeratorFactors index)
-  /-- The retained original chord constructions for those same source banks. -/
-  chords : ∀ index, Chords (banks index) parameter
-  /-- The retained original cover scans. -/
-  coverScans : ∀ index, Comparison (targets index).edge parameter
-  /-- The retained original cover intervals. -/
-  coverIntervals : ∀ index, (coverScans index).interval = intervals index
-  /-- The exact original construction equation for the retained cover. -/
-  coverOriginal : ∀ index, covers index = Eq.ndrec (motive := fun span => Path.Cover (targets index).edge span)
-      (coverScans index).traversal.cover (coverIntervals index)
-  /-- The retained original root partials. -/
-  rootPartials : Fin 6 → VectorData CoordinatePolynomial 2
-  /-- The exact original construction equation for the retained root partials. -/
-  rootPartialsOriginal : ∀ index, rootPartials index = (targets index).edge.derivatives
-  /-- The exact original construction equation for the retained raw. -/
-  rawOriginal : ∀ index, rawExpressions index = (targets index).turningExpression (rootPartials index) parameter
-  /-- The six original angular and exterior programmes. -/
-  programs : Fin 6 → RefinementProgram
-  /-- Admissions of the same six programmes to their actual original turning coefficients. -/
-  admitted : ∀ index, (programs index).Admits ((targets index).turningCoefficient parameter)
-  /-- The six complete original programme observations. -/
-  observations : ∀ index, (programs index).Observation
-  /-- The complete original cover-leaf observations. -/
-  leafObservations : ∀ index leaf, ((banks index).sources.get leaf).program.Observation
-  /-- The original chord programmes at their genuine retained preparations. -/
-  chordPrograms : ∀ index, Fin (leaves index).length → RefinementProgram
-  /-- The retained original chord admitted. -/
-  chordAdmitted : ∀ index leaf, (chordPrograms index leaf).Admits
-      (((chords index).preparations.get leaf).turningCoefficient parameter)
-  /-- The complete original chord-programme observations. -/
-  chordObservations : ∀ index leaf, (chordPrograms index leaf).Observation
-  /-- The retained original partials. -/
-  partials : ∀ index, Fin (leaves index).length → Fin 2 → VectorData CoordinatePolynomial 2
-  /-- The exact original construction equation for the retained partials. -/
-  partialsOriginal : ∀ index leaf side,
-      partials index leaf side = ((chords index).pairedPreparations leaf side).edge.derivatives
-  /-- The retained original pivots. -/
-  pivots : ∀ index, Fin (leaves index).length → Fin 2 → CoordinatePolynomial
-  /-- The retained original transverses. -/
-  transverses : ∀ index, Fin (leaves index).length → Fin 2 → CoordinatePolynomial
-  /-- The retained original pivot derivatives. -/
-  pivotDerivatives : ∀ index, Fin (leaves index).length → Fin 2 → CoordinatePolynomial
-  /-- The retained original transverse derivatives. -/
-  transverseDerivatives : ∀ index, Fin (leaves index).length → Fin 2 → CoordinatePolynomial
-  /-- The exact original construction equation for the retained pivots. -/
-  pivotsOriginal : ∀ index leaf side, pivots index leaf side = if ((chords index).cell leaf).axis then
-      ((chords index).pairedPreparations leaf side).edge.imagPart else
-        ((chords index).pairedPreparations leaf side).edge.realPart
-  /-- The exact original construction equation for the retained transverses. -/
-  transversesOriginal : ∀ index leaf side, transverses index leaf side = if ((chords index).cell leaf).axis then
-      DensePolynomial.scale (-1 / parameter) ((chords index).pairedPreparations leaf side).edge.realPart else
-        ((chords index).pairedPreparations leaf side).edge.imagPart
-  /-- The exact original construction equation for the retained pivot derivatives. -/
-  pivotDerivativesOriginal : ∀ index leaf side,
-      pivotDerivatives index leaf side = Dense.Derivative.derivative (pivots index leaf side)
-  /-- The exact original construction equation for the retained transverse derivatives. -/
-  transverseDerivativesOriginal : ∀ index leaf side,
-      transverseDerivatives index leaf side = Dense.Derivative.derivative (transverses index leaf side)
-  /-- The retained original quotient value and derivative bounds. -/
-  values : ∀ index leaf side, Quotient.Values (transverses index leaf side) (pivots index leaf side)
-      (transverseDerivatives index leaf side) (pivotDerivatives index leaf side)
-        ((chords index).pairedIntervals leaf side)
-  /-- The retained original radii. -/
-  radii : ∀ index, Fin (leaves index).length → Rational
-  /-- The retained original factors. -/
-  factors : ∀ index, Fin (leaves index).length → Rational
-  /-- The exact original construction equation for the retained radii. -/
-  radiiOriginal : ∀ index leaf, radii index leaf = (values index leaf 0).numeratorBounds.value /
-      ((chords index).cell leaf).pivotCertificate.squaredFloor + 1
-  /-- The exact original construction equation for the retained factors. -/
-  factorsOriginal : ∀ index leaf, factors index leaf = 1 / (2 * radii index leaf)
-  /-- The retained original common. -/
-  common : ∀ index, Fin (leaves index).length → RefinementProgram
-  /-- The retained original common admitted. -/
-  commonAdmitted : ∀ index leaf, (common index leaf).Admits (fun time =>
-      (⟨2 * radii index leaf / (1 + parameter * (-radii index leaf + 2 * radii index leaf * time) ^ 2), 0⟩ : Canonical))
-  /-- The retained original positions. -/
-  positions : ∀ index, List (Fin (leaves index).length)
-  /-- The exact original construction equation for the retained positions. -/
-  positionsOriginal : ∀ index, positions index = (chords index).positions
-  /-- The supplied original ordered leaf observation folds. -/
-  leafFolds : ∀ index, Sum.ObservedFold (fun leaf => (leafObservations index leaf).output)
-      (fun leaf => (leafObservations index leaf).geometric) (positions index)
-  /-- The supplied original ordered chord observation folds. -/
-  chordFolds : ∀ index, Sum.ObservedFold (fun leaf => (chordObservations index leaf).output)
-      (fun leaf => (chordObservations index leaf).geometric) (positions index)
-  /-- The retained original reciprocal. -/
-  reciprocal : Rational
-  /-- The exact original construction equation for the retained reciprocal. -/
-  reciprocalOriginal : reciprocal = (1 - 0 : Rational)⁻¹
-  /-- The retained original normalized. -/
-  normalized : Fin 6 → List Partition.Interval
-  /-- The retained original occurrences. -/
-  occurrences : ∀ index, Fin (normalized index).length → Fin (leaves index).length
-  /-- The retained original inventory. -/
-  inventory : ∀ index, positions index = List.ofFn (occurrences index)
-  /-- The exact original construction equation for the retained normalized. -/
-  normalizedOriginal : ∀ index (leaf : Fin (normalized index).length),
-      (normalized index)[leaf.val]'leaf.isLt = Partition.Affine.normalize ⟨0, 1⟩ reciprocal reciprocalOriginal
-        (physical index (occurrences index leaf))
-  /-- The retained original leaf words. -/
-  leafWords : Fin 6 → List RefinementProgram
-  /-- The exact original construction equation for the retained leaf words. -/
-  leafWordsOriginal : ∀ index,
-      leafWords index = (positions index).map (fun leaf => ((banks index).sources.get leaf).program)
-  /-- The retained original parts. -/
-  parts : ∀ index, DependentVector fun leaf : Fin (leaves index).length =>
-      AxisPartition 0 1 (cuts ((chords index).first leaf) ((chords index).last leaf))
-  /-- The existing radial-cell programmes, with their original partition and endpoint parents. -/
-  radial : ∀ index, DependentVector fun leaf : Fin (leaves index).length =>
-      CellPrograms ((chords index).curves leaf) ((chords index).first leaf) ((chords index).last leaf)
-        parameter ((parts index).get leaf)
-  /-- The retained original tables. -/
-  tables : ∀ index, CellPrograms.Tables (radial index)
-  /-- The retained original radial-cell programme columns. -/
-  cellPrograms : ∀ index, DependentVector fun leaf : Fin (leaves index).length =>
-      VectorData RefinementProgram ((parts index).get leaf).count
-  /-- The exact original construction equation for the retained cell programs. -/
-  cellProgramsOriginal : ∀ index leaf,
-      (cellPrograms index).get leaf = (CellPrograms.Tables.programs (radial index) (tables index)).get leaf
-  /-- The complete original radial-cell observations. -/
-  cellObservations : ∀ index (cell : Primitive.CellOccurrence (point := fun point : Canonical => point)
-      (starts := (chords index).first) (finishes := (chords index).last) (parts index)),
-        (((cellPrograms index).get cell.1) cell.2).Observation
-  /-- The retained original row words. -/
-  rowWords : ∀ index, Fin (leaves index).length → List RefinementProgram
-  /-- The exact original construction equation for the retained row words. -/
-  rowWordsOriginal : ∀ index leaf, rowWords index leaf = List.ofFn ((cellPrograms index).get leaf)
-  /-- The supplied original per-leaf radial observation folds. -/
-  rowFolds : ∀ index leaf, Sum.ObservedFold (fun cell => (cellObservations index ⟨leaf, cell⟩).output)
-      (fun cell => (cellObservations index ⟨leaf, cell⟩).geometric)
-        (List.ofFn fun cell : Fin ((parts index).get leaf).count => cell)
-  /-- The retained original cells. -/
-  cells : ∀ index, List (Primitive.CellOccurrence (point := fun point : Canonical => point)
-      (starts := (chords index).first) (finishes := (chords index).last) (parts index))
-  /-- The exact original construction equation for the retained cells. -/
-  cellsOriginal : ∀ index, cells index = Primitive.wordCells (point := fun point : Canonical => point)
-      (starts := (chords index).first) (finishes := (chords index).last) (parts index) (chords index).positions
-  /-- The supplied original whole radial-cell observation folds. -/
-  cellFolds : ∀ index, Sum.ObservedFold (fun cell => (cellObservations index cell).output)
-      (fun cell => (cellObservations index cell).geometric) (cells index)
-  /-- The original canonical period source in the same positive quadratic parameter. -/
-  canonical : Source parameter
-  /-- The retained original canonical period programme. -/
-  periodProgram : CertifiedProgram.Program periodOperations
-  /-- The exact original construction equation for the retained period. -/
-  periodOriginal : periodProgram = canonical.periodProgram
-  /-- The same original period head and geometric cache. -/
-  periodView : CoherentNamed × GeometricApproximation
-  /-- The retained original period output. -/
-  periodOutput : periodView.1 = RefinementProgram.outputSum canonical.word
-  /-- The retained original period geometric. -/
-  periodGeometric : periodView.2 = RefinementProgram.geometricSum canonical.word
-  /-- The original complete initial endpoint observations. -/
-  initials : ∀ index, Endpoint.Observation canonical periodView (scans index).traversal.initial.direction
-  /-- The original complete terminal endpoint observations. -/
-  terminals : ∀ index, Endpoint.Observation canonical periodView (scans index).traversal.terminal.direction
-  /-- The paid original initial endpoint-to-geometric comparisons. -/
-  initialCompared : ∀ index, NamedEquivalent (initials index).fold.1.name
-      (PeriodMatrix.geometricNamed (initials index).fold.2).name
-  /-- The paid original terminal endpoint-to-geometric comparisons. -/
-  terminalCompared : ∀ index, NamedEquivalent (terminals index).fold.1.name
-      (PeriodMatrix.geometricNamed (terminals index).fold.2).name
-  /-- The paid original period-to-geometric comparison. -/
-  periodCompared : NamedEquivalent periodView.1.name (PeriodMatrix.geometricNamed periodView.2).name
-  /-- The retained ordered observation fold of the same six source programmes. -/
-  whole : Sum.ObservedFold (fun index => (observations index).output)
-      (fun index => (observations index).geometric) JacobianTriangle.word
-  /- Original curvature filling, physical side jets and intrinsic/corner source folds. -/
-  /-- The original finite number of Green cells in this local filling. -/
-  cellCount : Nat
-  /-- The original metric fields of the retained Green cells. -/
-  cellMetrics : Fin cellCount → Metric.Field
-  /-- The retained original cell partials. -/
-  cellPartials : ∀ cell, Metric.Field.Expressions (cellMetrics cell)
-  /-- The retained original cell connections. -/
-  cellConnections : ∀ cell, Metric.Connection.Expressions (cellMetrics cell) (cellPartials cell)
-  /-- The retained original cell curvatures. -/
-  cellCurvatures : ∀ cell, Metric.Curvature.Expressions (cellConnections cell)
-  /-- The retained original cell parameters. -/
-  cellParameters : Fin cellCount → Rational
-  /-- The retained original cell densities. -/
-  cellDensities : Fin cellCount → RationalFunction 2
-  /-- The retained original cell factors. -/
-  cellFactors : ∀ cell, DeterminantFactor.Factorization
-      (cellMetrics cell) (cellParameters cell) (cellDensities cell)
-  /-- The original scaled connection constructions over their same curvature and density parents. -/
-  cellScaled : ∀ cell, Metric.Connection.Scaled (cellCurvatures cell) (cellFactors cell)
-  /-- The original Green-cell parameter boxes. -/
-  boxes : Fin cellCount → Box
-  /-- The retained original horizontal. -/
-  horizontal : Fin cellCount → Nat → Sparse Rational 2
-  /-- The retained original vertical. -/
-  vertical : Fin cellCount → Nat → Sparse Rational 2
-  /-- The original rational Green-cell region maps. -/
-  regions : Fin cellCount → RationalMap
-  /-- The supplied original derivative tables of those same region maps. -/
-  regionPartials : ∀ cell, RationalMap.Expressions (regions cell)
-  /-- The original polynomial-boundary integral families. -/
-  families : ∀ cell, Family (box := boxes cell) (horizontal cell) (vertical cell)
-  /-- The retained original area scales. -/
-  areaScales : Fin cellCount → Rational
+set_option genInjectivity false in
+/-- Retained native metric, connection, curvature and scaled density factorization for one Green cell. -/
+structure GreenCellMetric where
+  /-- The original metric field of the cell. -/
+  metric : Metric.Field
+  /-- The retained original metric derivative expressions. -/
+  partials : Metric.Field.Expressions metric
+  /-- The retained original connection expressions. -/
+  connection : Metric.Connection.Expressions metric partials
+  /-- The retained original curvature expressions. -/
+  curvature : Metric.Curvature.Expressions connection
+  /-- The original quadratic parameter of the cell. -/
+  parameter : Rational
+  /-- The original determinant-density expression of the cell. -/
+  density : RationalFunction 2
+  /-- The original algebraic determinant factorization of the cell. -/
+  factor : DeterminantFactor.Factorization metric parameter density
+  /-- The original scaled connection construction over those same curvature and density parents. -/
+  scaled : Scaled curvature factor
+
+set_option genInjectivity false in
+/-- Retained parameter box, polynomial boundary family, region map and area scale for one Green cell. -/
+structure GreenCellGeometry where
+  /-- The original Green-cell parameter box. -/
+  box : Box
+  /-- The retained original horizontal polynomial boundary family. -/
+  horizontal : Nat → Sparse Rational 2
+  /-- The retained original vertical polynomial boundary family. -/
+  vertical : Nat → Sparse Rational 2
+  /-- The original rational Green-cell region map. -/
+  region : RationalMap
+  /-- The supplied original derivative table of that same region map. -/
+  regionPartials : RationalMap.Expressions region
+  /-- The original polynomial-boundary integral family. -/
+  family : Family (box := box) horizontal vertical
+  /-- The retained original area residual scale. -/
+  areaScale : Rational
+
+set_option genInjectivity false in
+/-- Retained per-cell metric and geometry owners for one Green cell. -/
+structure GreenCell where
+  /-- The native metric, curvature and scaled density chain of this cell. -/
+  metric : GreenCellMetric
+  /-- The parameter box, polynomial boundary family, region map and area scale of this cell. -/
+  geometry : GreenCellGeometry
+
+set_option genInjectivity false in
+/-- Retained cached area programmes, four-side connection programmes and mapped-curvature source bank. -/
+structure GreenCellSources (cellCount : Nat) (cells : Fin cellCount → GreenCell) where
   /-- The original cached finite area programmes. -/
   areaPrograms : VectorData CachedProgram cellCount
   /-- The original four-side connection programme banks of the same cells. -/
   sidePrograms : VectorData (VectorData RefinementProgram 4) cellCount
   /-- The same mapped-curvature source bank, retaining every original Green factor. -/
-  curvatureSources : Metric.Connection.Scaled.Sources cellScaled boxes horizontal vertical regions regionPartials
-      families areaScales areaPrograms sidePrograms
+  curvatureSources : Scaled.Sources
+      (fun cell => (cells cell).metric.scaled)
+      (fun cell => (cells cell).geometry.box)
+      (fun cell => (cells cell).geometry.horizontal)
+      (fun cell => (cells cell).geometry.vertical)
+      (fun cell => (cells cell).geometry.region)
+      (fun cell => (cells cell).geometry.regionPartials)
+      (fun cell => (cells cell).geometry.family)
+      (fun cell => (cells cell).geometry.areaScale)
+      areaPrograms sidePrograms
+
+set_option genInjectivity false in
+/-- Retained local cell-incidence mesh, signed area comparison and cell-side curve and observation banks. -/
+structure GreenMesh {cellCount : Nat} {cells : Fin cellCount → GreenCell}
+    (sources : GreenCellSources cellCount cells) where
   /-- The retained original vertex count. -/
   vertexCount : Nat
   /-- The original local cell-incidence mesh. -/
@@ -1264,7 +995,7 @@ structure PhysicalInputs (parameter : Rational) where
   /-- The retained original cell word. -/
   cellWord : List (Fin cellCount)
   /-- The original retained signed area-source whole and its actual Green comparison. -/
-  area : Family.SourceComparison.SumComparison curvatureSources.bank cellWord
+  area : Family.SourceComparison.SumComparison sources.curvatureSources.bank cellWord
   /-- The original four boundary curves of each retained Green cell. -/
   cellCurves : VectorData (VectorData RationalCurve 4) cellCount
   /-- The supplied original differentials of those same cell curves. -/
@@ -1272,128 +1003,158 @@ structure PhysicalInputs (parameter : Rational) where
   /-- The original retained cell connection output heads. -/
   cellHeads : VectorData (VectorData CoherentNamed 4) cellCount
   /-- The exact original construction equation for the retained cell head. -/
-  cellHeadOriginal : ∀ cell slot, (cellHeads.get cell).get slot = ((sidePrograms.get cell).get slot).output
+  cellHeadOriginal : ∀ cell slot,
+      (cellHeads.get cell).get slot = ((sources.sidePrograms.get cell).get slot).output
   /-- The original retained cell connection geometric caches. -/
   cellViews : VectorData (VectorData GeometricApproximation 4) cellCount
   /-- The exact original construction equation for the retained cell views. -/
-  cellViewsOriginal : ∀ cell slot, (cellViews.get cell).get slot = ((sidePrograms.get cell).get slot).geometric
+  cellViewsOriginal : ∀ cell slot,
+      (cellViews.get cell).get slot = ((sources.sidePrograms.get cell).get slot).geometric
+
+set_option genInjectivity false in
+/-- Retained active boundary path and step-to-cell-side occurrence assignment. -/
+structure BoundaryWalk (cellCount : Nat) where
   /-- The original label type of the active boundary path. -/
   Vertex : Type
   /-- The original typed boundary-step family. -/
   Step : Vertex → Vertex → Type
   /-- The original inclusion predicate on the retained boundary labels. -/
   Included : Vertex → Prop
-  /-- The retained original start. -/
+  /-- The retained original start vertex. -/
   start : Vertex
-  /-- The retained original vertices. -/
+  /-- The retained original vertices along the boundary walk. -/
   vertices : List Vertex
   /-- The original ordered active boundary path. -/
   walk : Purelib.Data.List.Path Step Included start vertices
   /-- The original boundary-step to cell-side occurrence assignment. -/
   active : ∀ {first last}, Step first last → Fin cellCount × Fin 4
-  /-- The same three active side occurrences in their original order. -/
-  labels : Fin 3 → Fin cellCount × Fin 4
-  /-- The exact original construction equation for the retained walk. -/
-  walkOriginal : walk.readSteps active = List.ofFn labels
+
+set_option genInjectivity false in
+/-- Retained collapsed occurrences, internal seam pairs, whole-mesh incidence and opposite-jet data. -/
+structure MeshIncidence {cellCount : Nat} {cells : Fin cellCount → GreenCell}
+    {sources : GreenCellSources cellCount cells} (mesh : GreenMesh sources)
+    (walk : BoundaryWalk cellCount) where
   /-- The original ordered collapsed cell-side occurrences. -/
   collapsed : List (Fin cellCount × Fin 4)
   /-- Genuine zero-velocity geometry for those same collapsed occurrences. -/
   collapsedGeometry : ∀ occurrence ∈ collapsed,
-      Metric.Connection.Scaled.Sources.CollapsedGeometry (boxes := boxes) (maps := regions)
-        (expressions := regionPartials) occurrence.1 occurrence.2
+      Scaled.Sources.CollapsedGeometry
+        (boxes := fun cell => (cells cell).geometry.box)
+        (maps := fun cell => (cells cell).geometry.region)
+        (expressions := fun cell => (cells cell).geometry.regionPartials)
+        occurrence.1 occurrence.2
   /-- The original collapsed programmes admit the actual zero coefficient. -/
   collapsedAdmitted : ∀ occurrence ∈ collapsed,
-      (Family.SourceComparison.occurrenceProgram sidePrograms occurrence).Admits (fun _ => 0)
+      (Family.SourceComparison.occurrenceProgram sources.sidePrograms occurrence).Admits (fun _ => 0)
   /-- The original ordered internal cell-side pairs. -/
   pairs : List ((Fin cellCount × Fin 4) × (Fin cellCount × Fin 4))
   /-- The exact permutation of active, collapsed and internally paired original occurrences. -/
-  incidence : List.Perm (Family.SourceComparison.occurrences meshCells cellWord)
-      ((walk.readSteps active ++ collapsed) ++ pairs.flatMap (fun pair => [pair.1, pair.2]))
+  incidence : List.Perm (Family.SourceComparison.occurrences mesh.meshCells mesh.cellWord)
+      ((walk.walk.readSteps walk.active ++ collapsed) ++ pairs.flatMap (fun pair => [pair.1, pair.2]))
   /-- Genuine opposite point and jet geometry of every original internal pair. -/
-  seamOpposite : ∀ pair ∈ pairs, Family.SourceComparison.Opposite meshCells cellCurves cellDifferentials pair
-  /-- The original physical metric of the active three-side word. -/
-  metric : Metric.Field
-  /-- The retained original first derivative expressions of that metric. -/
-  metricPartials : Metric.Field.Expressions metric
-  /-- The original connection expressions over those same metric tables. -/
-  connectionExpressions : Metric.Connection.Expressions metric metricPartials
-  /-- The original curvature expressions over that same connection. -/
-  curvature : Metric.Curvature.Expressions connectionExpressions
-  /-- The original signed determinant-density expression. -/
-  density : RationalFunction 2
-  /-- The original algebraic determinant factorization, without a global positivity extension. -/
-  factor : DeterminantFactor.Factorization metric parameter density
-  /-- The same original scaled connection and curvature construction. -/
-  scaled : Metric.Connection.Scaled curvature factor
-  /-- The original cell-side programmes admit the same physical connection form coefficient. -/
-  cellAdmitted : ∀ cell slot, ((sidePrograms.get cell).get slot).Admits
-      (RationalForm.coefficient scaled.forms ((cellCurves.get cell).get slot) ((cellDifferentials.get cell).get slot))
-  /-- The actual three original physical positional curves. -/
-  sideCurves : Fin 3 → RationalCurve
-  /-- The retained first differentials of those same positional curves. -/
-  sideData : ∀ position, (sideCurves position).Differential
-  /-- The retained acceleration differentials of the original velocity-curve parents. -/
-  accelerations : ∀ position, (sideData position).tangentCurve.Differential
-  /-- The active cell-side and physical side have the same actual unit-interval points. -/
-  cellPoint : ∀ position time, 0 ≤ time → time ≤ 1 →
-      (sideCurves position).point time = ((cellCurves.get (labels position).1).get (labels position).2).point time
-  /-- The active cell-side and physical side have the same actual original first jets. -/
-  cellTangent : ∀ position time, 0 ≤ time → time ≤ 1 → (sideData position).tangent time =
-      ((cellDifferentials.get (labels position).1).get (labels position).2).tangent time
-  /-- The original physical metric evaluation points along the active sides. -/
-  points : Fin 3 → Rational → Point Rational
-  /-- The exact original construction equation for the retained point. -/
-  pointOriginal : ∀ position unit, 0 ≤ unit → unit ≤ 1 →
-      (⟨((sideCurves position).point (0 + (1 - 0) * unit)).re,
-        ((sideCurves position).point (0 + (1 - 0) * unit)).im⟩ : Point Rational) = points position unit
-  /-- The genuine original side-curve denominator domains on the unit interval. -/
-  sideDomains : ∀ position unit, 0 ≤ unit → unit ≤ 1 →
-      (sideCurves position).denominatorAt (0 + (1 - 0) * unit) ≠ 0
-  /-- The actual original side velocities are nonzero on the admitted interval. -/
-  sideNonzero : ∀ position unit, 0 ≤ unit → unit ≤ 1 →
-      (sideData position).tangent (0 + (1 - 0) * unit) ≠ 0
-  /-- The original metric is admitted at each actual side point. -/
-  metricDomains : ∀ position unit, 0 ≤ unit → unit ≤ 1 → metric.Admitted (points position unit)
-  /-- The retained original metric differential data at those same points. -/
-  pointData : ∀ position unit lower upper,
-      Metric.Field.Differential metric (points position unit) (metricDomains position unit lower upper)
-  /-- The retained original partials retained. -/
-  partialsRetained : ∀ position unit lower upper, (pointData position unit lower upper).expressions = metricPartials
-  /-- The original pointwise connections over those same metric datums. -/
-  connections : ∀ position unit lower upper, Metric.Connection (pointData position unit lower upper)
-  /-- The retained original connection differentials over their actual expression tables. -/
-  differentials : ∀ position unit lower upper, Metric.Connection.Differential connectionExpressions
-      (pointData position unit lower upper) (partialsRetained position unit lower upper)
-        (connections position unit lower upper)
-  /-- The genuine pointwise determinant-parameter maps along the physical sides. -/
-  sideChanges : ∀ position unit lower upper,
-      Pair.ParameterMap Rational (pointData position unit lower upper).form.determinant parameter
-  /-- The retained original aligned metric frames at those same side points. -/
-  sideFrames : ∀ position unit lower upper,
-      Gram.Frame (pointData position unit lower upper).form (sideChanges position unit lower upper)
-        (⟨1, 0⟩ : Point Rational)
+  seamOpposite : ∀ pair ∈ pairs,
+      Family.SourceComparison.Opposite mesh.meshCells mesh.cellCurves mesh.cellDifferentials pair
+
+set_option genInjectivity false in
+/-- Retained local mapped Green filling with its cells, source bank, mesh, boundary walk and incidence. -/
+structure GreenFilling where
+  /-- The original finite number of Green cells in this local filling. -/
+  cellCount : Nat
+  /-- The per-cell native metric and geometry owners. -/
+  cells : Fin cellCount → GreenCell
+  /-- The cached area programmes, side programmes and mapped-curvature source bank. -/
+  sources : GreenCellSources cellCount cells
+  /-- The local cell-incidence mesh, area comparison and cell-side curve and observation caches. -/
+  mesh : GreenMesh sources
+  /-- The active boundary walk and step-to-cell-side assignment. -/
+  walk : BoundaryWalk cellCount
+  /-- The collapsed occurrences, internal seam pairs and whole-mesh incidence permutation. -/
+  incidence : MeshIncidence mesh walk
+
+set_option genInjectivity false in
+/-- Retained pointwise metric, connection and differential data at one unit-interval side point. -/
+structure SidePointMetric {parameter : Rational} (physicalMetric : PhysicalMetric parameter)
+    (curve : RationalCurve) (data : curve.Differential) (point : Point Rational) (unit : Rational) where
+  /-- The exact original construction equation for the retained evaluation point. -/
+  pointOriginal : (⟨(curve.point (0 + (1 - 0) * unit)).re,
+      (curve.point (0 + (1 - 0) * unit)).im⟩ : Point Rational) = point
+  /-- The genuine original side-curve denominator domain at this unit point. -/
+  domain : curve.denominatorAt (0 + (1 - 0) * unit) ≠ 0
+  /-- The actual original side velocity is nonzero at this unit point. -/
+  nonzero : data.tangent (0 + (1 - 0) * unit) ≠ 0
+  /-- The original metric is admitted at this actual side point. -/
+  metricDomain : physicalMetric.metric.Admitted point
+  /-- The retained original metric differential datum at this same point. -/
+  pointData : Metric.Field.Differential physicalMetric.metric point metricDomain
+  /-- The retained original metric derivative expressions coincide with the face expressions. -/
+  partialsRetained : pointData.expressions = physicalMetric.partials
+  /-- The original pointwise connection over that same metric datum. -/
+  connection : Metric.Connection pointData
+  /-- The retained original connection differential over the face expression tables. -/
+  differential : Metric.Connection.Differential physicalMetric.connection pointData
+      partialsRetained connection
+
+set_option genInjectivity false in
+/-- Retained pointwise determinant parameter map, aligned frame and geodesic jet equations. -/
+structure SidePointFrame {parameter : Rational} {physicalMetric : PhysicalMetric parameter}
+    {curve : RationalCurve} {data : curve.Differential} (acceleration : data.tangentCurve.Differential)
+    {targetCurve : RationalCurve} (target : Prepared targetCurve 0 1) {point : Point Rational}
+    {unit : Rational} (metricData : SidePointMetric physicalMetric curve data point unit) where
+  /-- The genuine pointwise determinant-parameter map at this side point. -/
+  change : Pair.ParameterMap Rational metricData.pointData.form.determinant parameter
+  /-- The retained original aligned metric frame at this same side point. -/
+  frame : Gram.Frame metricData.pointData.form change (⟨1, 0⟩ : Point Rational)
   /-- The frame scale is the same actual signed density evaluation. -/
-  sideParameter : ∀ position unit lower upper,
-      (sideChanges position unit lower upper).factor = density.eval (Point.environment (points position unit))
-  /-- Actual coframe-image position equations for the original physical velocities. -/
-  sidePositions : ∀ position unit lower upper,
-      Geodesic.Source.Framed.PositionEquation (sideData position) (targets (side position))
-        (sideFrames position unit lower upper) unit
-  /-- Actual coframe-image first-jet equations for the original velocities and accelerations. -/
-  sideTangents : ∀ position unit lower upper,
-      Geodesic.Source.Framed.TangentEquation (sideData position) (accelerations position)
-        (targets (side position)) (connections position unit lower upper) (sideFrames position unit lower upper) unit
-  /-- The three original intrinsic geodesic programmes. -/
-  intrinsicPrograms : Fin 3 → RefinementProgram
-  /-- The original intrinsic programmes admit the true metric geodesic coefficients. -/
-  intrinsicAdmitted : ∀ position, (intrinsicPrograms position).Admits
-      (Geodesic.curveExpression factor connectionExpressions (sideData position)
-        (accelerations position) 0 1)
-  /-- The complete original intrinsic programme observations. -/
-  intrinsicObservations : ∀ position, (intrinsicPrograms position).Observation
-  /-- The complete original active connection-programme observations. -/
-  connectionObservations : ∀ position,
-      (Family.SourceComparison.occurrenceProgram sidePrograms (labels position)).Observation
+  parameterEq : change.factor = physicalMetric.density.eval (Point.environment point)
+  /-- Actual coframe-image position equation for the original physical velocity. -/
+  positionEq : Geodesic.Source.Framed.PositionEquation data target frame unit
+  /-- Actual coframe-image first-jet equation for the original velocity and acceleration. -/
+  tangentEq : Geodesic.Source.Framed.TangentEquation data acceleration target
+      metricData.connection frame unit
+
+set_option genInjectivity false in
+/-- Retained pointwise metric, connection, frame and geodesic-jet data at one unit-interval side point. -/
+structure SidePointData {parameter : Rational} (physicalMetric : PhysicalMetric parameter)
+    (curve : RationalCurve) (data : curve.Differential) (acceleration : data.tangentCurve.Differential)
+    {targetCurve : RationalCurve} (target : Prepared targetCurve 0 1)
+    (point : Point Rational) (unit : Rational) where
+  /-- The pointwise metric, connection and differential bundle at this side point. -/
+  metric : SidePointMetric physicalMetric curve data point unit
+  /-- The pointwise aligned frame and framed geodesic jet equations at this side point. -/
+  frame : SidePointFrame acceleration target metric
+
+set_option genInjectivity false in
+/-- Retained physical curve, jets, pointwise metric/frame data and intrinsic geodesic programme for one side. -/
+structure ActiveSide {parameter : Rational} (physicalMetric : PhysicalMetric parameter)
+    {targetCurve : RationalCurve} (target : Prepared targetCurve 0 1) where
+  /-- The actual original physical positional curve. -/
+  curve : RationalCurve
+  /-- The retained first differential of that same positional curve. -/
+  data : curve.Differential
+  /-- The retained acceleration differential of the original velocity-curve parent. -/
+  acceleration : data.tangentCurve.Differential
+  /-- The original physical metric evaluation point map along this active side. -/
+  point : Rational → Point Rational
+  /-- The retained pointwise metric, connection, frame and jet bundle along the unit interval. -/
+  pointAt : ∀ unit, 0 ≤ unit → unit ≤ 1 →
+      SidePointData physicalMetric curve data acceleration target (point unit) unit
+  /-- The original intrinsic geodesic programme for this active side. -/
+  intrinsicProgram : RefinementProgram
+  /-- The original intrinsic programme admits the true metric geodesic coefficient. -/
+  intrinsicAdmitted : intrinsicProgram.Admits
+      (Geodesic.curveExpression physicalMetric.factor physicalMetric.connection data acceleration 0 1)
+  /-- The complete original intrinsic programme observation. -/
+  intrinsicObservation : intrinsicProgram.Observation
+
+set_option genInjectivity false in
+/-- Retained three-entry intrinsic, angular, active connection and exterior observation folds. -/
+structure SideFolds
+    {intrinsicPrograms : Fin 3 → RefinementProgram}
+    (intrinsicObservations : ∀ position : Fin 3, (intrinsicPrograms position).Observation)
+    {programs : Fin 6 → RefinementProgram}
+    (observations : ∀ index : Fin 6, (programs index).Observation)
+    {connectionPrograms : Fin 3 → RefinementProgram}
+    (connectionObservations : ∀ position : Fin 3, (connectionPrograms position).Observation) where
   /-- The retained original three-entry intrinsic observation fold. -/
   intrinsicWhole : Sum.ObservedFold (fun position => (intrinsicObservations position).output)
       (fun position => (intrinsicObservations position).geometric) [0, 1, 2]
@@ -1406,19 +1167,25 @@ structure PhysicalInputs (parameter : Rational) where
   /-- The retained original three-entry exterior observation fold. -/
   exteriorWhole : Sum.ObservedFold (fun position => (observations (exterior position)).output)
       (fun position => (observations (exterior position)).geometric) [0, 1, 2]
+
+set_option genInjectivity false in
+/-- Retained positive-curvature, half-period, corner-fold and face-excess heads and readbacks. -/
+structure CornerExcess (areaHead : CoherentNamed) (periodHead : CoherentNamed)
+    {programs : Fin 6 → RefinementProgram}
+    (observations : ∀ index : Fin 6, (programs index).Observation) where
   /-- The supplied original positive-curvature head. -/
   positiveCurvature : CoherentNamed
-  /-- The exact original construction equation for the retained positive. -/
-  positiveOriginal : positiveCurvature = CoherentNamed.neg area.area
+  /-- The exact original construction equation for the retained positive curvature head. -/
+  positiveOriginal : positiveCurvature = CoherentNamed.neg areaHead
   /-- The same retained original physical half-unit head. -/
   half : CoherentNamed
   /-- The genuine retained twice-half comparison to the same original period. -/
-  twiceHalf : NamedEquivalent (CoherentNamed.add half half).name periodView.1.name
+  twiceHalf : NamedEquivalent (CoherentNamed.add half half).name periodHead.name
   /-- The three original physical corner heads in vertex order. -/
   cornerHeads : Fin 3 → CoherentNamed
   /-- The original geometric caches of those same corner heads. -/
   cornerViews : Fin 3 → GeometricApproximation
-  /-- The exact original construction equation for the retained corner. -/
+  /-- The exact original construction equation for the retained corner heads. -/
   cornerOriginal : ∀ position, cornerHeads position =
       CoherentNamed.add half (CoherentNamed.neg (observations (exterior position)).output)
   /-- The retained original three-corner observation fold. -/
@@ -1426,50 +1193,855 @@ structure PhysicalInputs (parameter : Rational) where
   /-- The same original face-excess head. -/
   excess : CoherentNamed
   /-- The exact original construction equation for the retained excess. -/
-  excessOriginal : excess = CoherentNamed.add cornerWhole.1 (CoherentNamed.neg half)
+  excessOriginal : excess = CoherentNamed.add cornerWhole.value (CoherentNamed.neg half)
+
+set_option genInjectivity false in
+/-- The three rational vertices of a reference triangle. -/
+structure ReferenceVertices where
+  /-- The original reference vertex a. -/
+  a : Point Rational
+  /-- The original reference vertex b. -/
+  b : Point Rational
+  /-- The original reference vertex c. -/
+  c : Point Rational
+
+set_option genInjectivity false in
+/-- Positivity laws for the parameter, reference Gram form and parameter-map factor of `ReferenceTriangle`. -/
+structure ReferenceTriangleLaws (parameter : Rational) (form : Gram Rational)
+    (change : Pair.ParameterMap Rational form.determinant parameter) : Prop where
+  /-- The original quadratic parameter is strictly positive. -/
+  positive : 0 < parameter
+  /-- The original reference form is positive. -/
+  formPositive : form.Positive
+  /-- The genuine original change positive certificate. -/
+  changePositive : 0 < change.factor
+
+set_option genInjectivity false in
+/-- Retained oriented reference triangle, Gram form, parameter map and reference frame. -/
+structure ReferenceTriangle (parameter : Rational) where
+  /-- The original reference Gram form. -/
+  form : Gram Rational
+  /-- The three original reference vertices. -/
+  vertices : ReferenceVertices
+  /-- The retained original axis. -/
+  axis : Point Rational
+  /-- The original positive reference-to-coframe parameter map. -/
+  change : Pair.ParameterMap Rational form.determinant parameter
+  /-- The original oriented reference triangle and its retained corner caches. -/
+  triangle : Dissection form vertices.a vertices.b vertices.c
+  /-- The original reference frame at its same retained axis and parameter map. -/
+  referenceFrame : Gram.Frame form change axis
+  /-- Positivity laws for the parameter, reference Gram form and parameter-map factor. -/
+  laws : ReferenceTriangleLaws parameter form change
+
+namespace ReferenceTriangle
+
+/-- The original quadratic parameter is strictly positive. -/
+theorem positive {parameter : Rational} (ref : ReferenceTriangle parameter) : 0 < parameter :=
+  ref.laws.positive
+
+/-- The original reference vertex a. -/
+abbrev a {parameter : Rational} (ref : ReferenceTriangle parameter) : Point Rational :=
+  ref.vertices.a
+
+/-- The original reference vertex b. -/
+abbrev b {parameter : Rational} (ref : ReferenceTriangle parameter) : Point Rational :=
+  ref.vertices.b
+
+/-- The original reference vertex c. -/
+abbrev c {parameter : Rational} (ref : ReferenceTriangle parameter) : Point Rational :=
+  ref.vertices.c
+
+/-- The original reference form is positive. -/
+theorem formPositive {parameter : Rational} (ref : ReferenceTriangle parameter) : ref.form.Positive :=
+  ref.laws.formPositive
+
+/-- The genuine original change positive certificate. -/
+theorem changePositive {parameter : Rational} (ref : ReferenceTriangle parameter) : 0 < ref.change.factor :=
+  ref.laws.changePositive
+
+end ReferenceTriangle
+
+set_option genInjectivity false in
+/-- Uniform positivity and squared-mixed-entry bounds for the six pointwise coframe forms. -/
+structure CoframeBounds where
+  /-- The retained uniform positive lower bound on the leading Gram entry. -/
+  lowerA : Rational
+  /-- The retained uniform positive lower bound on the parameter-map factor. -/
+  lowerD : Rational
+  /-- The retained uniform nonnegative upper bound on the squared mixed Gram entry. -/
+  ceiling : Rational
+  /-- The genuine original positive lower-bound certificate for the leading entry. -/
+  positiveA : 0 < lowerA
+  /-- The genuine original positive lower-bound certificate for the factor. -/
+  positiveD : 0 < lowerD
+  /-- The retained original ceiling nonnegativity certificate. -/
+  ceilingNonnegative : 0 ≤ ceiling
+
+set_option genInjectivity false in
+/-- Retained raw ray curve, matrix image, target preparation, scans and base map for one word slot. -/
+structure RayCurves (parameter : Rational) where
+  /-- The original chronological side or exterior ray curve. -/
+  curve : RationalCurve
+  /-- The supplied complete preparation of that same original ray curve. -/
+  ray : Prepared curve 0 1
+  /-- The independent original ray comparison, including its full signed lift. -/
+  raw : Comparison ray.edge parameter
+  /-- The retained coframe matrix expression for this slot. -/
+  matrix : Matrix (RationalFunction 2)
+  /-- The original matrix-image construction at that same ray preparation. -/
+  image : ray.MatrixImage matrix
+  /-- The supplied complete original image preparation. -/
+  target : Prepared image.horizontal.curve 0 1
+  /-- The independent original image scan, including open endpoint carries. -/
+  scan : Comparison target.edge parameter
+  /-- The original positional base map, distinct from its ray field. -/
+  base : RationalMap
+
+namespace RayFrame
+
+set_option genInjectivity false in
+/-- Pointwise source, base-map and matrix domains together with the matrix-to-coframe reading on the unit interval. -/
+structure Domains {parameter : Rational} (coframe : Point Rational → Matrix Rational)
+    (curves : RayCurves parameter) : Prop where
+  /-- The actual original source denominator domain on the unit interval. -/
+  sourceDefined : ∀ time : UnitTime, curves.curve.denominatorAt time.val ≠ 0
+  /-- The actual original base map domain on the unit interval. -/
+  baseDefined : ∀ time : UnitTime, curves.base.Defined (⟨time.val, 0⟩ : Point Rational)
+  /-- The actual original matrix expression domain on the unit interval. -/
+  matrixDefined : ∀ time : UnitTime, Matrix.RationalFunctions.Defined curves.matrix
+      (Point.environment (⟨time.val, 0⟩ : Point Rational))
+  /-- The retained original matrix-to-coframe reading along the unit interval. -/
+  matrixReading : ∀ time : UnitTime, Matrix.RationalFunctions.eval
+      (Point.environment (⟨time.val, 0⟩ : Point Rational)) curves.matrix =
+        coframe (curves.base.eval (⟨time.val, 0⟩ : Point Rational))
+
+set_option genInjectivity false in
+/-- Retained pointwise metric Gram forms, determinant parameter maps, frames and coframe readbacks. -/
+structure GramFrames {parameter : Rational} (coframe : Point Rational → Matrix Rational)
+    (curves : RayCurves parameter) where
+  /-- The original pointwise metric Gram forms along this base path. -/
+  form : UnitTime → Gram Rational
+  /-- The retained original determinant parameter maps along this base path. -/
+  change : ∀ time, Pair.ParameterMap Rational (form time).determinant parameter
+  /-- The retained pointwise frames for those same forms and parameter maps. -/
+  frame : ∀ time, Gram.Frame (form time) (change time) (⟨1, 0⟩ : Point Rational)
+  /-- The retained original coframe-to-frame reading along the unit interval. -/
+  frameReading : ∀ time,
+      coframe (curves.base.eval (⟨time.val, 0⟩ : Point Rational)) = (frame time).map.matrix
+
+set_option genInjectivity false in
+/-- Retained Gram-entry and parameter-factor scalar functions together with their readbacks and uniform bounds. -/
+structure Coefficients {parameter : Rational} (bounds : CoframeBounds) (form : UnitTime → Gram Rational)
+    (change : ∀ time, Pair.ParameterMap Rational (form time).determinant parameter) where
+  /-- The retained original leading Gram-entry function. -/
+  first : Rational → Rational
+  /-- The retained original mixed Gram-entry function. -/
+  mixed : Rational → Rational
+  /-- The retained original parameter-factor function. -/
+  last : Rational → Rational
+  /-- The retained original coefficient readbacks along the unit interval. -/
+  coefficients : ∀ time, (form time).matrix.a = first time.val ∧
+      (form time).matrix.b = mixed time.val ∧ (change time).factor = last time.val
+  /-- The retained uniform Gram-entry and factor bounds along the unit interval. -/
+  bound : ∀ time : UnitTime, bounds.lowerA ≤ first time.val ∧ bounds.lowerD ≤ last time.val ∧
+      mixed time.val ^ 2 ≤ bounds.ceiling
+
+end RayFrame
+
+set_option genInjectivity false in
+/-- Retained pointwise domain, coframe matrix reading, Gram frame and coefficient bounds for one ray slot. -/
+structure RayFrame {parameter : Rational} (coframe : Point Rational → Matrix Rational)
+    (bounds : CoframeBounds) (curves : RayCurves parameter) where
+  /-- Pointwise source, base-map and matrix domains and matrix-to-coframe reading. -/
+  domains : RayFrame.Domains coframe curves
+  /-- Pointwise metric Gram forms, parameter maps, frames and coframe-to-frame readbacks. -/
+  gram : RayFrame.GramFrames coframe curves
+  /-- Retained leading, mixed and parameter-factor functions with readbacks and uniform bounds. -/
+  entryBounds : RayFrame.Coefficients bounds gram.form gram.change
+
+namespace RayFrame
+
+variable {parameter : Rational} {coframe : Point Rational → Matrix Rational}
+  {bounds : CoframeBounds} {curves : RayCurves parameter}
+
+/-- The actual original source denominator domain on the unit interval. -/
+theorem sourceDefined (saved : RayFrame coframe bounds curves) (time : UnitTime) :
+    curves.curve.denominatorAt time.val ≠ 0 :=
+  saved.domains.sourceDefined time
+
+/-- The actual original base map domain on the unit interval. -/
+theorem baseDefined (saved : RayFrame coframe bounds curves) (time : UnitTime) :
+    curves.base.Defined (⟨time.val, 0⟩ : Point Rational) :=
+  saved.domains.baseDefined time
+
+/-- The actual original matrix expression domain on the unit interval. -/
+theorem matrixDefined (saved : RayFrame coframe bounds curves) (time : UnitTime) :
+    Matrix.RationalFunctions.Defined curves.matrix (Point.environment (⟨time.val, 0⟩ : Point Rational)) :=
+  saved.domains.matrixDefined time
+
+/-- The retained original matrix-to-coframe reading along the unit interval. -/
+theorem matrixReading (saved : RayFrame coframe bounds curves) (time : UnitTime) :
+    Matrix.RationalFunctions.eval (Point.environment (⟨time.val, 0⟩ : Point Rational)) curves.matrix =
+      coframe (curves.base.eval (⟨time.val, 0⟩ : Point Rational)) :=
+  saved.domains.matrixReading time
+
+/-- The original pointwise metric Gram forms along this base path. -/
+abbrev form (saved : RayFrame coframe bounds curves) : UnitTime → Gram Rational :=
+  saved.gram.form
+
+/-- The retained original determinant parameter maps along this base path. -/
+abbrev change (saved : RayFrame coframe bounds curves) :
+    ∀ time, Pair.ParameterMap Rational (saved.form time).determinant parameter :=
+  saved.gram.change
+
+/-- The retained pointwise frames for those same forms and parameter maps. -/
+abbrev frame (saved : RayFrame coframe bounds curves) :
+    ∀ time, Gram.Frame (saved.form time) (saved.change time) (⟨1, 0⟩ : Point Rational) :=
+  saved.gram.frame
+
+/-- The retained original coframe-to-frame reading along the unit interval. -/
+theorem frameReading (saved : RayFrame coframe bounds curves) (time : UnitTime) :
+    coframe (curves.base.eval (⟨time.val, 0⟩ : Point Rational)) = (saved.frame time).map.matrix :=
+  saved.gram.frameReading time
+
+/-- The retained original leading Gram-entry function. -/
+abbrev first (saved : RayFrame coframe bounds curves) : Rational → Rational :=
+  saved.entryBounds.first
+
+/-- The retained original mixed Gram-entry function. -/
+abbrev mixed (saved : RayFrame coframe bounds curves) : Rational → Rational :=
+  saved.entryBounds.mixed
+
+/-- The retained original parameter-factor function. -/
+abbrev last (saved : RayFrame coframe bounds curves) : Rational → Rational :=
+  saved.entryBounds.last
+
+/-- The retained original coefficient readbacks along the unit interval. -/
+theorem coefficients (saved : RayFrame coframe bounds curves) (time : UnitTime) :
+    (saved.form time).matrix.a = saved.first time.val ∧
+      (saved.form time).matrix.b = saved.mixed time.val ∧ (saved.change time).factor = saved.last time.val :=
+  saved.entryBounds.coefficients time
+
+/-- The retained uniform Gram-entry and factor bounds along the unit interval. -/
+theorem bound (saved : RayFrame coframe bounds curves) (time : UnitTime) :
+    bounds.lowerA ≤ saved.first time.val ∧ bounds.lowerD ≤ saved.last time.val ∧
+      saved.mixed time.val ^ 2 ≤ bounds.ceiling :=
+  saved.entryBounds.bound time
+
+end RayFrame
+
+set_option genInjectivity false in
+/-- Retained adjacent base-point and scaled ray-chart meetings around the six-slot cycle. -/
+structure RayMeetings {parameter : Rational} (curves : Fin 6 → RayCurves parameter) where
+  /-- Adjacent original base maps meet at their endpoints around the six-slot cycle. -/
+  baseMeetings : ∀ index, (curves index).base.eval (⟨1, 0⟩ : Point Rational) =
+      (curves (JacobianTriangle.successor index)).base.eval (⟨0, 0⟩ : Point Rational)
+  /-- The retained positive scaling factors relating adjacent ray chart endpoints. -/
+  rayFactors : Fin 6 → Rational
+  /-- Each adjacent ray scaling factor is strictly positive. -/
+  rayPositive : ∀ index, 0 < rayFactors index
+  /-- Adjacent original ray chart endpoints agree up to their positive scaling factor. -/
+  rayMeetings : ∀ index, (curves (JacobianTriangle.successor index)).ray.chartPoint 0 =
+      ⟨rayFactors index * ((curves index).ray.chartPoint 1).x,
+        rayFactors index * ((curves index).ray.chartPoint 1).y⟩
+
+set_option genInjectivity false in
+/-- Retained positive reference-triangle scaling factors and value equations for one side and exterior pair. -/
+structure RayFactor {parameter : Rational} (reference : ReferenceTriangle parameter) (position : Fin 3)
+    (sideRay exteriorRay : RayCurves parameter) where
+  /-- The retained original positive scaling function along this side ray. -/
+  sideFactor : Rational → Rational
+  /-- The retained original positive scaling factor along this exterior ray. -/
+  exteriorFactor : Rational
+  /-- The side scaling function is strictly positive on the scanned ray interval. -/
+  sidePositive : ∀ time, sideRay.raw.interval.Contains time → 0 < sideFactor time
+  /-- The exterior scaling factor is strictly positive. -/
+  exteriorPositive : 0 < exteriorFactor
+  /-- The side ray values agree with the positively scaled reference triangle edge vector. -/
+  sideValue : ∀ time, Path.value sideRay.ray.edge parameter time =
+      let vector := transform reference.referenceFrame.map.matrix (reference.triangle.edgeVectorAt position)
+      Pair.scale (sideFactor time) ⟨vector.x, vector.y⟩
+  /-- The exterior ray values agree with the positively scaled reference exterior chord. -/
+  exteriorValue : ∀ time, Path.value exteriorRay.ray.edge parameter time =
+      let first := transform reference.referenceFrame.map.matrix
+        (opposite (reference.triangle.rightVectorAt position))
+      let last := transform reference.referenceFrame.map.matrix (reference.triangle.edgeVectorAt position)
+      Pair.scale exteriorFactor
+        ⟨first.x + time * (last.x - first.x), first.y + time * (last.y - first.y)⟩
+
+set_option genInjectivity false in
+/-- Retained six-slot reference-triangle ray geometry, pointwise coframes, bounds and meetings. -/
+structure RayGeometry (parameter : Rational) where
+  /-- The oriented reference triangle, Gram form, parameter map and reference frame. -/
+  reference : ReferenceTriangle parameter
+  /-- The uniform positivity and mixed-entry ceiling bounds for the pointwise coframes. -/
+  bounds : CoframeBounds
+  /-- The original pointwise coframe matrix values. -/
+  coframe : Point Rational → Matrix Rational
+  /-- The six original ray curves, matrix images, target preparations, scans and base maps. -/
+  curves : Fin 6 → RayCurves parameter
+  /-- The pointwise domain, matrix reading, Gram frame and coefficient bounds for each slot. -/
+  frames : ∀ index, RayFrame coframe bounds (curves index)
+  /-- The adjacent base-point and positively scaled ray-endpoint meetings. -/
+  meetings : RayMeetings curves
+  /-- The positive reference-triangle scaling factors and value equations per side/exterior pair. -/
+  factors : ∀ position : Fin 3, RayFactor reference position (curves (side position))
+      (curves (exterior position))
+  /-- The original closed chronological ray incidence and both unchanged outer phases. -/
+  rawPath : PathBoundary.PathEndpoints
+      (fun index => (curves index).raw.traversal.initial.direction)
+      (fun index => (curves index).raw.traversal.terminal.direction) JacobianTriangle.word
+      (curves 0).raw.traversal.initial.direction (curves 0).raw.traversal.initial.direction
+
+set_option genInjectivity false in
+/-- Retained cover-source and chord banks for one prepared coframe image ray. -/
+structure RayCover (parameter : Rational) {curve : RationalCurve} (target : Prepared curve 0 1) where
+  /-- The retained original cover interval. -/
+  interval : Interval.Bounds
+  /-- The retained original positive-pivot cover. -/
+  cover : Path.Cover target.edge interval
+  /-- The retained original cover-leaf list. -/
+  leaves : List (Path.Cover.Leaf target.edge)
+  /-- The retained original signed physical leaf intervals. -/
+  physical : Fin leaves.length → Partition.Interval
+  /-- The retained original raw turning expression. -/
+  rawExpression : RationalPolynomial
+  /-- The retained original floor bound. -/
+  floor : Rational
+  /-- The retained original upper bound. -/
+  upper : Rational
+  /-- The retained original numerator factor. -/
+  numeratorFactor : Rational
+  /-- The existing cover-source bank over the same image preparation and cover. -/
+  bank : CoverSources target interval cover leaves physical rawExpression floor upper numeratorFactor
+  /-- The retained original chord construction for that same source bank. -/
+  chords : Chords bank parameter
+
+set_option genInjectivity false in
+/-- Retained cover scan, derivative, raw-expression and angular programme caches for one ray slot. -/
+structure RayCoverReadback {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    (cover : RayCover parameter target) where
+  /-- The retained original cover scan. -/
+  coverScan : Comparison target.edge parameter
+  /-- The retained original cover interval readback. -/
+  coverInterval : coverScan.interval = cover.interval
+  /-- The exact original construction equation for the retained cover. -/
+  coverOriginal : cover.cover = Eq.ndrec (motive := fun span => Path.Cover target.edge span)
+      coverScan.traversal.cover coverInterval
+  /-- The retained original root partial derivatives. -/
+  rootPartials : VectorData CoordinatePolynomial 2
+  /-- The exact original construction equation for the retained root partials. -/
+  rootPartialsOriginal : rootPartials = target.edge.derivatives
+  /-- The exact original construction equation for the retained raw expression. -/
+  rawOriginal : cover.rawExpression = target.turningExpression rootPartials parameter
+  /-- The original angular or exterior programme for this ray slot. -/
+  program : RefinementProgram
+  /-- Admission of that same programme to its actual original turning coefficient. -/
+  admitted : program.Admits (target.turningCoefficient parameter)
+  /-- The complete original programme observation. -/
+  observation : program.Observation
+
+set_option genInjectivity false in
+/-- Retained paired partial derivatives, pivot/transverse polynomials, derivatives and quotient bounds. -/
+structure RayLeafSideData (interval : Interval.Bounds) where
+  /-- The retained original paired partial derivatives. -/
+  partials : VectorData CoordinatePolynomial 2
+  /-- The retained original pivot polynomial. -/
+  pivot : CoordinatePolynomial
+  /-- The retained original transverse polynomial. -/
+  transverse : CoordinatePolynomial
+  /-- The retained original pivot derivative polynomial. -/
+  pivotDerivative : CoordinatePolynomial
+  /-- The retained original transverse derivative polynomial. -/
+  transverseDerivative : CoordinatePolynomial
+  /-- The retained original quotient value and derivative bounds. -/
+  values : Quotient.Values transverse pivot transverseDerivative pivotDerivative interval
+
+set_option genInjectivity false in
+/-- Exact construction equations certifying all retained derivative and coordinate caches of one leaf side. -/
+structure RayLeafSideLaws {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    (cover : RayCover parameter target) (leaf : Fin cover.leaves.length) (side : Fin 2)
+    (data : RayLeafSideData (cover.chords.pairedIntervals leaf side)) : Prop where
+  /-- The exact original construction equation for the retained partials. -/
+  partials_eq : data.partials = (cover.chords.pairedPreparations leaf side).edge.derivatives
+  /-- The exact original construction equation for the retained pivot polynomial. -/
+  pivot_eq : data.pivot = if (cover.chords.cell leaf).axis then
+      (cover.chords.pairedPreparations leaf side).edge.imagPart else
+        (cover.chords.pairedPreparations leaf side).edge.realPart
+  /-- The exact original construction equation for the retained transverse polynomial. -/
+  transverse_eq : data.transverse = if (cover.chords.cell leaf).axis then
+      DensePolynomial.scale (-1 / parameter) (cover.chords.pairedPreparations leaf side).edge.realPart else
+        (cover.chords.pairedPreparations leaf side).edge.imagPart
+  /-- The exact original construction equation for the retained pivot derivative. -/
+  pivotDerivative_eq : data.pivotDerivative = Dense.Derivative.derivative data.pivot
+  /-- The exact original construction equation for the retained transverse derivative. -/
+  transverseDerivative_eq : data.transverseDerivative = Dense.Derivative.derivative data.transverse
+
+set_option genInjectivity false in
+/-- Retained paired derivative and quotient caches for one side of one cover leaf. -/
+structure RayLeafSide {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    (cover : RayCover parameter target) (leaf : Fin cover.leaves.length) (side : Fin 2) where
+  /-- The six retained paired derivative, coordinate polynomial and quotient-bound caches. -/
+  data : RayLeafSideData (cover.chords.pairedIntervals leaf side)
+  /-- The five exact construction equations for the retained side caches. -/
+  laws : RayLeafSideLaws cover leaf side data
+
+namespace RayLeafSide
+
+/-- The retained original paired partial derivatives. -/
+abbrev partials {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    {cover : RayCover parameter target} {leaf : Fin cover.leaves.length} {side : Fin 2}
+    (entry : RayLeafSide cover leaf side) : VectorData CoordinatePolynomial 2 :=
+  entry.data.partials
+
+/-- The retained original pivot polynomial. -/
+abbrev pivot {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    {cover : RayCover parameter target} {leaf : Fin cover.leaves.length} {side : Fin 2}
+    (entry : RayLeafSide cover leaf side) : CoordinatePolynomial :=
+  entry.data.pivot
+
+/-- The retained original transverse polynomial. -/
+abbrev transverse {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    {cover : RayCover parameter target} {leaf : Fin cover.leaves.length} {side : Fin 2}
+    (entry : RayLeafSide cover leaf side) : CoordinatePolynomial :=
+  entry.data.transverse
+
+/-- The retained original pivot derivative polynomial. -/
+abbrev pivotDerivative {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    {cover : RayCover parameter target} {leaf : Fin cover.leaves.length} {side : Fin 2}
+    (entry : RayLeafSide cover leaf side) : CoordinatePolynomial :=
+  entry.data.pivotDerivative
+
+/-- The retained original transverse derivative polynomial. -/
+abbrev transverseDerivative {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    {cover : RayCover parameter target} {leaf : Fin cover.leaves.length} {side : Fin 2}
+    (entry : RayLeafSide cover leaf side) : CoordinatePolynomial :=
+  entry.data.transverseDerivative
+
+/-- The retained original quotient value and derivative bounds. -/
+abbrev values {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    {cover : RayCover parameter target} {leaf : Fin cover.leaves.length} {side : Fin 2}
+    (entry : RayLeafSide cover leaf side) :
+    Quotient.Values entry.transverse entry.pivot entry.transverseDerivative entry.pivotDerivative
+      (cover.chords.pairedIntervals leaf side) :=
+  entry.data.values
+
+/-- The exact original construction equation for the retained partials. -/
+theorem partialsOriginal {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    {cover : RayCover parameter target} {leaf : Fin cover.leaves.length} {side : Fin 2}
+    (entry : RayLeafSide cover leaf side) :
+    entry.partials = (cover.chords.pairedPreparations leaf side).edge.derivatives :=
+  entry.laws.partials_eq
+
+/-- The exact original construction equation for the retained pivot polynomial. -/
+theorem pivotOriginal {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    {cover : RayCover parameter target} {leaf : Fin cover.leaves.length} {side : Fin 2}
+    (entry : RayLeafSide cover leaf side) :
+    entry.pivot = if (cover.chords.cell leaf).axis then
+      (cover.chords.pairedPreparations leaf side).edge.imagPart else
+        (cover.chords.pairedPreparations leaf side).edge.realPart :=
+  entry.laws.pivot_eq
+
+/-- The exact original construction equation for the retained transverse polynomial. -/
+theorem transverseOriginal {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    {cover : RayCover parameter target} {leaf : Fin cover.leaves.length} {side : Fin 2}
+    (entry : RayLeafSide cover leaf side) :
+    entry.transverse = if (cover.chords.cell leaf).axis then
+      DensePolynomial.scale (-1 / parameter) (cover.chords.pairedPreparations leaf side).edge.realPart else
+        (cover.chords.pairedPreparations leaf side).edge.imagPart :=
+  entry.laws.transverse_eq
+
+/-- The exact original construction equation for the retained pivot derivative. -/
+theorem pivotDerivativeOriginal {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    {cover : RayCover parameter target} {leaf : Fin cover.leaves.length} {side : Fin 2}
+    (entry : RayLeafSide cover leaf side) :
+    entry.pivotDerivative = Dense.Derivative.derivative entry.pivot :=
+  entry.laws.pivotDerivative_eq
+
+/-- The exact original construction equation for the retained transverse derivative. -/
+theorem transverseDerivativeOriginal {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    {cover : RayCover parameter target} {leaf : Fin cover.leaves.length} {side : Fin 2}
+    (entry : RayLeafSide cover leaf side) :
+    entry.transverseDerivative = Dense.Derivative.derivative entry.transverse :=
+  entry.laws.transverseDerivative_eq
+
+end RayLeafSide
+
+set_option genInjectivity false in
+/-- Admission and scale readback laws for `RayLeaf`. -/
+structure RayLeafLaws {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    (cover : RayCover parameter target) (leaf : Fin cover.leaves.length)
+    (chordProgram : RefinementProgram) (sides : ∀ side : Fin 2, RayLeafSide cover leaf side)
+    (radius factor : Rational) (common : RefinementProgram) : Prop where
+  /-- The retained original chord programme admission. -/
+  chordAdmitted : chordProgram.Admits ((cover.chords.preparations.get leaf).turningCoefficient parameter)
+  /-- The exact original construction equation for the retained radius. -/
+  radius_eq : radius = (sides 0).values.numeratorBounds.value /
+      (cover.chords.cell leaf).pivotCertificate.squaredFloor + 1
+  /-- The exact original construction equation for the retained factor. -/
+  factor_eq : factor = 1 / (2 * radius)
+  /-- The retained original common programme admission. -/
+  commonAdmitted : common.Admits (fun time =>
+      (⟨2 * radius / (1 + parameter * (-radius + 2 * radius * time) ^ 2), 0⟩ : Canonical))
+
+set_option genInjectivity false in
+/-- Retained observation, chord, paired quotient and common programme caches for one cover leaf. -/
+structure RayLeaf {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    (cover : RayCover parameter target) (leaf : Fin cover.leaves.length) where
+  /-- The complete original cover-leaf observation. -/
+  observation : (cover.bank.sources.get leaf).program.Observation
+  /-- The original chord programme at its genuine retained preparation. -/
+  chordProgram : RefinementProgram
+  /-- The complete original chord-programme observation. -/
+  chordObservation : chordProgram.Observation
+  /-- The two paired side quotient caches for this cover leaf. -/
+  sides : ∀ side : Fin 2, RayLeafSide cover leaf side
+  /-- The retained original symmetric slope radius. -/
+  radius : Rational
+  /-- The retained original reciprocal diameter factor. -/
+  factor : Rational
+  /-- The retained original common comparison programme. -/
+  common : RefinementProgram
+  /-- Admission and scale readback laws for this cover leaf. -/
+  laws : RayLeafLaws cover leaf chordProgram sides radius factor common
+
+namespace RayLeaf
+
+/-- The retained original chord programme admission. -/
+theorem chordAdmitted {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    {cover : RayCover parameter target} {leaf : Fin cover.leaves.length} (entry : RayLeaf cover leaf) :
+    entry.chordProgram.Admits ((cover.chords.preparations.get leaf).turningCoefficient parameter) :=
+  entry.laws.chordAdmitted
+
+/-- The exact original construction equation for the retained radius. -/
+theorem radiusOriginal {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    {cover : RayCover parameter target} {leaf : Fin cover.leaves.length} (entry : RayLeaf cover leaf) :
+    entry.radius = (entry.sides 0).values.numeratorBounds.value /
+      (cover.chords.cell leaf).pivotCertificate.squaredFloor + 1 :=
+  entry.laws.radius_eq
+
+/-- The exact original construction equation for the retained factor. -/
+theorem factorOriginal {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    {cover : RayCover parameter target} {leaf : Fin cover.leaves.length} (entry : RayLeaf cover leaf) :
+    entry.factor = 1 / (2 * entry.radius) :=
+  entry.laws.factor_eq
+
+/-- The retained original common programme admission. -/
+theorem commonAdmitted {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    {cover : RayCover parameter target} {leaf : Fin cover.leaves.length} (entry : RayLeaf cover leaf) :
+    entry.common.Admits (fun time =>
+      (⟨2 * entry.radius / (1 + parameter * (-entry.radius + 2 * entry.radius * time) ^ 2), 0⟩ : Canonical)) :=
+  entry.laws.commonAdmitted
+
+end RayLeaf
+
+set_option genInjectivity false in
+/-- Retained leaf-order folds, affine interval normalizations and leaf word for one ray slot. -/
+structure RayNormalization {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    (cover : RayCover parameter target) (leaves : ∀ leaf : Fin cover.leaves.length, RayLeaf cover leaf)
+    (reciprocal : Rational) (reciprocalOriginal : reciprocal = (1 - 0 : Rational)⁻¹) where
+  /-- The retained original ordered leaf positions. -/
+  positions : List (Fin cover.leaves.length)
+  /-- The exact original construction equation for the retained positions. -/
+  positionsOriginal : positions = cover.chords.positions
+  /-- The supplied original ordered leaf observation fold. -/
+  leafFold : Sum.ObservedFold (fun leaf => (leaves leaf).observation.output)
+      (fun leaf => (leaves leaf).observation.geometric) positions
+  /-- The supplied original ordered chord observation fold. -/
+  chordFold : Sum.ObservedFold (fun leaf => (leaves leaf).chordObservation.output)
+      (fun leaf => (leaves leaf).chordObservation.geometric) positions
+  /-- The retained original normalized physical leaf intervals. -/
+  normalized : List Partition.Interval
+  /-- The retained original leaf occurrence map indexing normalized intervals. -/
+  occurrences : Fin normalized.length → Fin cover.leaves.length
+  /-- The retained original position inventory equation. -/
+  inventory : positions = List.ofFn occurrences
+  /-- The exact original construction equation for each normalized interval. -/
+  normalizedOriginal : ∀ leaf : Fin normalized.length,
+      normalized[leaf.val]'leaf.isLt = Partition.Affine.normalize ⟨0, 1⟩ reciprocal reciprocalOriginal
+        (cover.physical (occurrences leaf))
+  /-- The retained original leaf programme word. -/
+  leafWord : List RefinementProgram
+  /-- The exact original construction equation for the retained leaf word. -/
+  leafWordOriginal : leafWord = positions.map (fun leaf => (cover.bank.sources.get leaf).program)
+
+set_option genInjectivity false in
+/-- Retained per-leaf radial partitions, cell programmes, tables and programme columns for one ray slot. -/
+structure RayRadialProgramTables {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    (cover : RayCover parameter target) where
+  /-- The retained original per-leaf radial axis partitions. -/
+  parts : DependentVector fun leaf : Fin cover.leaves.length =>
+      AxisPartition 0 1 (cuts (cover.chords.first leaf) (cover.chords.last leaf))
+  /-- The existing radial-cell programmes, with their original partition and endpoint parents. -/
+  radial : DependentVector fun leaf : Fin cover.leaves.length =>
+      CellPrograms (cover.chords.curves leaf) (cover.chords.first leaf) (cover.chords.last leaf)
+        parameter (parts.get leaf)
+  /-- The retained original radial-cell programme tables. -/
+  tables : CellPrograms.Tables radial
+  /-- The retained original radial-cell programme columns. -/
+  cellPrograms : DependentVector fun leaf : Fin cover.leaves.length =>
+      VectorData RefinementProgram (parts.get leaf).count
+
+set_option genInjectivity false in
+/-- Exact construction equations for the programme columns, row words and cell list of `RayRadialCells`. -/
+structure RayRadialCellsLaws {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    (cover : RayCover parameter target) (programTables : RayRadialProgramTables cover)
+    (rowWords : Fin cover.leaves.length → List RefinementProgram)
+    (cells : List (Primitive.CellOccurrence (point := fun point : Canonical => point)
+      (starts := cover.chords.first) (finishes := cover.chords.last) programTables.parts)) : Prop where
+  /-- The exact original construction equation for the retained cell programmes. -/
+  cellPrograms_eq : ∀ leaf,
+      programTables.cellPrograms.get leaf =
+        (CellPrograms.Tables.programs programTables.radial programTables.tables).get leaf
+  /-- The exact original construction equation for the retained row words. -/
+  rowWords_eq : ∀ leaf, rowWords leaf = List.ofFn (programTables.cellPrograms.get leaf)
+  /-- The exact original construction equation for the retained cells list. -/
+  cells_eq : cells = Primitive.wordCells (point := fun point : Canonical => point)
+      (starts := cover.chords.first) (finishes := cover.chords.last) programTables.parts cover.chords.positions
+
+set_option genInjectivity false in
+/-- Retained radial-cell partitions, tables, observations and folds for one ray slot. -/
+structure RayRadialCells {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    (cover : RayCover parameter target) where
+  /-- The retained per-leaf radial partitions, cell programmes, tables and programme columns. -/
+  programTables : RayRadialProgramTables cover
+  /-- The complete original radial-cell observations. -/
+  cellObservations : ∀ cell : Primitive.CellOccurrence (point := fun point : Canonical => point)
+      (starts := cover.chords.first) (finishes := cover.chords.last) programTables.parts,
+        ((programTables.cellPrograms.get cell.1) cell.2).Observation
+  /-- The retained original per-leaf radial programme words. -/
+  rowWords : Fin cover.leaves.length → List RefinementProgram
+  /-- The supplied original per-leaf radial observation folds. -/
+  rowFolds : ∀ leaf, Sum.ObservedFold (fun cell => (cellObservations ⟨leaf, cell⟩).output)
+      (fun cell => (cellObservations ⟨leaf, cell⟩).geometric)
+        (List.ofFn fun cell : Fin (programTables.parts.get leaf).count => cell)
+  /-- The retained original chronological radial cell occurrences. -/
+  cells : List (Primitive.CellOccurrence (point := fun point : Canonical => point)
+      (starts := cover.chords.first) (finishes := cover.chords.last) programTables.parts)
+  /-- The supplied original whole radial-cell observation fold. -/
+  cellFolds : Sum.ObservedFold (fun cell => (cellObservations cell).output)
+      (fun cell => (cellObservations cell).geometric) cells
+  /-- Exact construction equations for the programme columns, row words and cell list. -/
+  laws : RayRadialCellsLaws cover programTables rowWords cells
+
+namespace RayRadialCells
+
+/-- The retained original per-leaf radial axis partitions. -/
+abbrev parts {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    {cover : RayCover parameter target} (entry : RayRadialCells cover) :
+    DependentVector fun leaf : Fin cover.leaves.length =>
+      AxisPartition 0 1 (cuts (cover.chords.first leaf) (cover.chords.last leaf)) :=
+  entry.programTables.parts
+
+/-- The existing radial-cell programmes, with their original partition and endpoint parents. -/
+abbrev radial {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    {cover : RayCover parameter target} (entry : RayRadialCells cover) :
+    DependentVector fun leaf : Fin cover.leaves.length =>
+      CellPrograms (cover.chords.curves leaf) (cover.chords.first leaf) (cover.chords.last leaf)
+        parameter (entry.parts.get leaf) :=
+  entry.programTables.radial
+
+/-- The retained original radial-cell programme tables. -/
+abbrev tables {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    {cover : RayCover parameter target} (entry : RayRadialCells cover) :
+    CellPrograms.Tables entry.radial :=
+  entry.programTables.tables
+
+/-- The retained original radial-cell programme columns. -/
+abbrev cellPrograms {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    {cover : RayCover parameter target} (entry : RayRadialCells cover) :
+    DependentVector fun leaf : Fin cover.leaves.length =>
+      VectorData RefinementProgram (entry.parts.get leaf).count :=
+  entry.programTables.cellPrograms
+
+/-- The exact original construction equation for the retained cell programmes. -/
+theorem cellProgramsOriginal {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    {cover : RayCover parameter target} (entry : RayRadialCells cover) :
+    ∀ leaf, entry.cellPrograms.get leaf = (CellPrograms.Tables.programs entry.radial entry.tables).get leaf :=
+  entry.laws.cellPrograms_eq
+
+/-- The exact original construction equation for the retained row words. -/
+theorem rowWordsOriginal {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    {cover : RayCover parameter target} (entry : RayRadialCells cover) :
+    ∀ leaf, entry.rowWords leaf = List.ofFn (entry.cellPrograms.get leaf) :=
+  entry.laws.rowWords_eq
+
+/-- The exact original construction equation for the retained cells list. -/
+theorem cellsOriginal {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    {cover : RayCover parameter target} (entry : RayRadialCells cover) :
+    entry.cells = Primitive.wordCells (point := fun point : Canonical => point)
+      (starts := cover.chords.first) (finishes := cover.chords.last) entry.parts cover.chords.positions :=
+  entry.laws.cells_eq
+
+end RayRadialCells
+
+set_option genInjectivity false in
+/-- Retained initial and terminal canonical endpoint observations and geometric comparisons for one ray. -/
+structure RayEndpoints {parameter : Rational} {curve : RationalCurve} {target : Prepared curve 0 1}
+    (scan : Comparison target.edge parameter) (canonical : Source parameter)
+    (periodView : CoherentNamed × GeometricApproximation) where
+  /-- The original complete initial endpoint observation. -/
+  initial : Endpoint.Observation canonical periodView scan.traversal.initial.direction
+  /-- The original complete terminal endpoint observation. -/
+  terminal : Endpoint.Observation canonical periodView scan.traversal.terminal.direction
+  /-- The paid original initial endpoint-to-geometric comparison. -/
+  initialCompared : NamedEquivalent initial.fold.1.name (PeriodMatrix.geometricNamed initial.fold.2).name
+  /-- The paid original terminal endpoint-to-geometric comparison. -/
+  terminalCompared : NamedEquivalent terminal.fold.1.name (PeriodMatrix.geometricNamed terminal.fold.2).name
+
+set_option genInjectivity false in
+/-- Retained canonical period source, programme, view and unit-interval reciprocal for the six-ray word. -/
+structure WordPeriod (parameter : Rational) where
+  /-- The retained original unit-interval reciprocal. -/
+  reciprocal : Rational
+  /-- The exact original construction equation for the retained reciprocal. -/
+  reciprocalOriginal : reciprocal = (1 - 0 : Rational)⁻¹
+  /-- The original canonical period source in the same positive quadratic parameter. -/
+  canonical : Source parameter
+  /-- The retained original canonical period programme. -/
+  periodProgram : CertifiedProgram.Program periodOperations
+  /-- The exact original construction equation for the retained period programme. -/
+  periodOriginal : periodProgram = canonical.periodProgram
+  /-- The same original period head and geometric cache. -/
+  periodView : CoherentNamed × GeometricApproximation
+  /-- The retained original period output readback. -/
+  periodOutput : periodView.1 = RefinementProgram.outputSum canonical.word
+  /-- The retained original period geometric readback. -/
+  periodGeometric : periodView.2 = RefinementProgram.geometricSum canonical.word
+  /-- The paid original period-to-geometric comparison. -/
+  periodCompared : NamedEquivalent periodView.1.name (PeriodMatrix.geometricNamed periodView.2).name
+
+set_option genInjectivity false in
+/-- Complete per-ray cover, readback, leaf, normalization, radial-cell and endpoint caches for one slot. -/
+structure RaySource {parameter : Rational} (curves : RayCurves parameter) (period : WordPeriod parameter) where
+  /-- The retained cover-source and chord banks for this ray slot. -/
+  cover : RayCover parameter curves.target
+  /-- The retained cover scan, derivative and angular programme caches for this ray slot. -/
+  readback : RayCoverReadback cover
+  /-- The per-leaf observation, chord, paired quotient and common programme caches. -/
+  leaves : ∀ leaf : Fin cover.leaves.length, RayLeaf cover leaf
+  /-- The leaf-order folds, affine interval normalizations and leaf programme word. -/
+  normalization : RayNormalization cover leaves period.reciprocal period.reciprocalOriginal
+  /-- The radial-cell partitions, tables, observations and folds for this ray slot. -/
+  radial : RayRadialCells cover
+  /-- The initial and terminal canonical endpoint observations and comparisons. -/
+  endpoints : RayEndpoints curves.scan period.canonical period.periodView
+
+set_option genInjectivity false in
+/-- Retained canonical period, six per-ray admitted source bundles and whole word observation fold. -/
+structure RayWord {parameter : Rational} (curves : Fin 6 → RayCurves parameter) where
+  /-- The shared canonical period source, programme, view and unit-interval reciprocal. -/
+  period : WordPeriod parameter
+  /-- The six per-ray admitted source, leaf, radial-cell and endpoint bundles. -/
+  sources : ∀ index : Fin 6, RaySource (curves index) period
+  /-- The retained ordered observation fold of the same six source programmes. -/
+  whole : Sum.ObservedFold (fun index => (sources index).readback.observation.output)
+      (fun index => (sources index).readback.observation.geometric) JacobianTriangle.word
+
+set_option genInjectivity false in
+/-- Retained cell-side connection admissions, active boundary labels and physical-to-cell side alignment. -/
+structure SideAlignment {parameter : Rational} (filling : GreenFilling)
+    (physicalMetric : PhysicalMetric parameter)
+    {targetCurves : Fin 3 → RationalCurve} {targets : ∀ position, Prepared (targetCurves position) 0 1}
+    (sides : ∀ position, ActiveSide physicalMetric (targets position)) where
+  /-- The original cell-side programmes admit the same physical connection form coefficient. -/
+  cellAdmitted : ∀ cell slot, ((filling.sources.sidePrograms.get cell).get slot).Admits
+      (RationalForm.coefficient physicalMetric.scaled.forms
+        ((filling.mesh.cellCurves.get cell).get slot)
+        ((filling.mesh.cellDifferentials.get cell).get slot))
+  /-- The same three active side occurrences in their original order. -/
+  labels : Fin 3 → Fin filling.cellCount × Fin 4
+  /-- The exact original construction equation for the retained walk. -/
+  walkOriginal : filling.walk.walk.readSteps filling.walk.active = List.ofFn labels
+  /-- The active cell-side and physical side have the same actual unit-interval points. -/
+  cellPoint : ∀ position time, 0 ≤ time → time ≤ 1 →
+      (sides position).curve.point time =
+        ((filling.mesh.cellCurves.get (labels position).1).get (labels position).2).point time
+  /-- The active cell-side and physical side have the same actual original first jets. -/
+  cellTangent : ∀ position time, 0 ≤ time → time ≤ 1 → (sides position).data.tangent time =
+      ((filling.mesh.cellDifferentials.get (labels position).1).get (labels position).2).tangent time
+  /-- The complete original active connection-programme observations. -/
+  connectionObservations : ∀ position,
+      (Family.SourceComparison.occurrenceProgram filling.sources.sidePrograms (labels position)).Observation
+
+set_option genInjectivity false in
+/-- Actual retained construction inputs for one face's curvature, intrinsic and corner source comparison.
+
+The six original ray/coframe paths and admitted angular source caches,
+original mapped Green bank with its genuine active/collapsed/internal
+inventory, and true physical side metric/C2 data remain stored owners.
+All programmes, complete observations, derivative tables and ordered whole
+folds are supplied existing values. No desired local source, period,
+Stokes or excess comparison is a field. Physical coverage of an intended
+face is separate evidence; this object concerns the supplied local region
+and its actual ordered boundary word.
+-/
+structure PhysicalInputs (parameter : Rational) where
+  /-- The six original triangle ray curves, pointwise coframe bounds and meetings. -/
+  geometry : RayGeometry parameter
+  /-- The retained canonical period, per-ray admitted source caches and whole word fold. -/
+  word : RayWord geometry.curves
+  /-- The original mapped Green filling, cell mesh, boundary walk and seam incidence. -/
+  filling : GreenFilling
+  /-- The original physical metric, curvature and scaled density factorization of the face. -/
+  physicalMetric : PhysicalMetric parameter
+  /-- The three original physical side curves, pointwise metric/frame data and intrinsic programmes. -/
+  sides : ∀ position : Fin 3, ActiveSide physicalMetric (geometry.curves (side position)).target
+  /-- The cell-side admission, active boundary labels and physical-to-cell side alignment. -/
+  alignment : SideAlignment filling physicalMetric sides
+  /-- The retained three-entry intrinsic, angular, active connection and exterior observation folds. -/
+  folds : SideFolds (fun position => (sides position).intrinsicObservation)
+      (fun index => (word.sources index).readback.observation) alignment.connectionObservations
+  /-- The retained positive-curvature, half-period, corner-fold and face-excess heads. -/
+  cornerExcess : CornerExcess filling.mesh.area.area word.period.periodView.1
+      (fun index => (word.sources index).readback.observation)
 
 namespace PhysicalInputs
 
 variable {parameter : Rational}
 
 /-- Read the same retained signed area whole from its original Green comparison. -/
-@[expose] def areaHead (input : PhysicalInputs parameter) : CoherentNamed := input.area.area
+@[expose] def areaHead (input : PhysicalInputs parameter) : CoherentNamed := input.filling.mesh.area.area
 
 /-- Read the same retained positive-curvature head. -/
-@[expose] def curvatureHead (input : PhysicalInputs parameter) : CoherentNamed := input.positiveCurvature
+@[expose] def curvatureHead (input : PhysicalInputs parameter) : CoherentNamed :=
+  input.cornerExcess.positiveCurvature
 
 /-- Read the same intrinsic whole head from its original complete observation fold. -/
-@[expose] def intrinsicHead (input : PhysicalInputs parameter) : CoherentNamed := input.intrinsicWhole.1
+@[expose] def intrinsicHead (input : PhysicalInputs parameter) : CoherentNamed :=
+  input.folds.intrinsicWhole.value
 
 /-- Read one original intrinsic side output from its complete programme observation. -/
 @[expose] def sideHead (input : PhysicalInputs parameter) (position : Fin 3) : CoherentNamed :=
-  (input.intrinsicObservations position).output
+  (input.sides position).intrinsicObservation.output
 
 /-- Read one original intrinsic side geometric cache from that same complete observation. -/
 @[expose] def sideView (input : PhysicalInputs parameter) (position : Fin 3) : GeometricApproximation :=
-  (input.intrinsicObservations position).geometric
+  (input.sides position).intrinsicObservation.geometric
 
 /-- Adopt the complete original intrinsic side fold at its exact exposed head and view aliases. -/
 @[expose] def sideFold (input : PhysicalInputs parameter) :
-    Sum.ObservedFold input.sideHead input.sideView [0, 1, 2] := input.intrinsicWhole
+    Sum.ObservedFold input.sideHead input.sideView [0, 1, 2] := input.folds.intrinsicWhole
 
 /-- Read the same original physical corner head at its genuine vertex position. -/
 @[expose] def cornerHead (input : PhysicalInputs parameter) (position : Fin 3) : CoherentNamed :=
-  input.cornerHeads position
+  input.cornerExcess.cornerHeads position
 
 /-- Read the same corner whole head from its original complete observation fold. -/
-@[expose] def cornerSum (input : PhysicalInputs parameter) : CoherentNamed := input.cornerWhole.1
+@[expose] def cornerSum (input : PhysicalInputs parameter) : CoherentNamed :=
+  input.cornerExcess.cornerWhole.value
 
 /-- Read the original geometric cache of a physical corner at its genuine vertex position. -/
 @[expose] def cornerView (input : PhysicalInputs parameter) (position : Fin 3) : GeometricApproximation :=
-  input.cornerViews position
+  input.cornerExcess.cornerViews position
 
 /-- Adopt the complete original corner fold at its exact exposed head and view aliases. -/
 @[expose] def cornerFold (input : PhysicalInputs parameter) :
-    Sum.ObservedFold input.cornerHead input.cornerView [0, 1, 2] := input.cornerWhole
+    Sum.ObservedFold input.cornerHead input.cornerView [0, 1, 2] := input.cornerExcess.cornerWhole
 
 /-- Read the same retained face-excess head. -/
-@[expose] def excessHead (input : PhysicalInputs parameter) : CoherentNamed := input.excess
+@[expose] def excessHead (input : PhysicalInputs parameter) : CoherentNamed := input.cornerExcess.excess
 
 /-- Derive the actual local physical source comparison from the retained original construction inputs.
 
@@ -1481,115 +2053,199 @@ or supplied, and intended-face physical coverage remains independent.
 -/
 @[noinline] def curvature_geodesic_excess (input : PhysicalInputs parameter) :
     NamedEquivalent input.excessHead.name (CoherentNamed.add input.curvatureHead input.intrinsicHead).name :=
+  let ref := input.geometry.reference
+  let bnd := input.geometry.bounds
+  let crv := input.geometry.curves
+  let frm := input.geometry.frames
+  let mtg := input.geometry.meetings
+  let fac := input.geometry.factors
+  let src := input.word.sources
+  let per := input.word.period
+  let fill := input.filling
+  let pm := input.physicalMetric
+  let sd := input.sides
+  let al := input.alignment
+  let fl := input.folds
+  let ex := input.cornerExcess
   CoframeSources.curvature_geodesic_excess (parameter := parameter)
-    (positive := input.positive) (form := input.form)
-    (a := input.a) (b := input.b)
-    (c := input.c) (axis := input.axis)
-    (change := input.change) (formPositive := input.formPositive)
-    (triangle := input.triangle) (referenceFrame := input.referenceFrame)
-    (changePositive := input.changePositive) (curves := input.curves)
-    (rays := input.rays) (raw := input.raw)
-    (sideFactor := input.sideFactor) (exteriorFactor := input.exteriorFactor)
-    (sidePositive := input.sidePositive) (exteriorPositive := input.exteriorPositive)
-    (sideValue := input.sideValue) (exteriorValue := input.exteriorValue)
-    (rawPath := input.rawPath) (matrices := input.matrices)
-    (images := input.images) (targets := input.targets)
-    (scans := input.scans) (bases := input.bases)
-    (coframe := input.coframe) (sourceDefined := input.sourceDefined)
-    (baseDefined := input.baseDefined) (matrixDefined := input.matrixDefined)
-    (matrixReading := input.matrixReading) (forms := input.forms)
-    (changes := input.changes) (frames := input.frames)
-    (frameReading := input.frameReading) (first := input.first)
-    (mixed := input.mixed) (last := input.last)
-    (coefficients := input.coefficients) (lowerA := input.lowerA)
-    (lowerD := input.lowerD) (ceiling := input.ceiling)
-    (positiveA := input.positiveA) (positiveD := input.positiveD)
-    (ceilingNonnegative := input.ceilingNonnegative) (bounds := input.bounds)
-    (baseMeetings := input.baseMeetings) (rayFactors := input.rayFactors)
-    (rayPositive := input.rayPositive) (rayMeetings := input.rayMeetings)
-    (intervals := input.intervals) (covers := input.covers)
-    (leaves := input.leaves) (physical := input.physical)
-    (rawExpressions := input.rawExpressions) (floors := input.floors)
-    (uppers := input.uppers) (numeratorFactors := input.numeratorFactors)
-    (banks := input.banks) (chords := input.chords)
-    (coverScans := input.coverScans) (coverIntervals := input.coverIntervals)
-    (coverOriginal := input.coverOriginal) (rootPartials := input.rootPartials)
-    (rootPartialsOriginal := input.rootPartialsOriginal) (rawOriginal := input.rawOriginal)
-    (programs := input.programs) (admitted := input.admitted)
-    (observations := input.observations) (leafObservations := input.leafObservations)
-    (chordPrograms := input.chordPrograms) (chordAdmitted := input.chordAdmitted)
-    (chordObservations := input.chordObservations) (partials := input.partials)
-    (partialsOriginal := input.partialsOriginal) (pivots := input.pivots)
-    (transverses := input.transverses) (pivotDerivatives := input.pivotDerivatives)
-    (transverseDerivatives := input.transverseDerivatives) (pivotsOriginal := input.pivotsOriginal)
-    (transversesOriginal := input.transversesOriginal) (pivotDerivativesOriginal := input.pivotDerivativesOriginal)
-    (transverseDerivativesOriginal := input.transverseDerivativesOriginal) (values := input.values)
-    (radii := input.radii) (factors := input.factors)
-    (radiiOriginal := input.radiiOriginal) (factorsOriginal := input.factorsOriginal)
-    (common := input.common) (commonAdmitted := input.commonAdmitted)
-    (positions := input.positions) (positionsOriginal := input.positionsOriginal)
-    (leafFolds := input.leafFolds) (chordFolds := input.chordFolds)
-    (reciprocal := input.reciprocal) (reciprocalOriginal := input.reciprocalOriginal)
-    (normalized := input.normalized) (occurrences := input.occurrences)
-    (inventory := input.inventory) (normalizedOriginal := input.normalizedOriginal)
-    (leafWords := input.leafWords) (leafWordsOriginal := input.leafWordsOriginal)
-    (parts := input.parts) (radial := input.radial)
-    (tables := input.tables) (cellPrograms := input.cellPrograms)
-    (cellProgramsOriginal := input.cellProgramsOriginal) (cellObservations := input.cellObservations)
-    (rowWords := input.rowWords) (rowWordsOriginal := input.rowWordsOriginal)
-    (rowFolds := input.rowFolds) (cells := input.cells)
-    (cellsOriginal := input.cellsOriginal) (cellFolds := input.cellFolds)
-    (canonical := input.canonical) (periodProgram := input.periodProgram)
-    (periodOriginal := input.periodOriginal) (periodView := input.periodView)
-    (periodOutput := input.periodOutput) (periodGeometric := input.periodGeometric)
-    (initials := input.initials) (terminals := input.terminals)
-    (initialCompared := input.initialCompared) (terminalCompared := input.terminalCompared)
-    (periodCompared := input.periodCompared) (whole := input.whole)
-    (cellCount := input.cellCount) (cellMetrics := input.cellMetrics)
-    (cellPartials := input.cellPartials) (cellConnections := input.cellConnections)
-    (cellCurvatures := input.cellCurvatures) (cellParameters := input.cellParameters)
-    (cellDensities := input.cellDensities) (cellFactors := input.cellFactors)
-    (cellScaled := input.cellScaled) (boxes := input.boxes)
-    (horizontal := input.horizontal) (vertical := input.vertical)
-    (regions := input.regions) (regionPartials := input.regionPartials)
-    (families := input.families) (areaScales := input.areaScales)
-    (areaPrograms := input.areaPrograms) (sidePrograms := input.sidePrograms)
-    (curvatureSources := input.curvatureSources) (vertexCount := input.vertexCount)
-    (meshCells := input.meshCells) (cellWord := input.cellWord)
-    (area := input.area) (cellCurves := input.cellCurves)
-    (cellDifferentials := input.cellDifferentials) (cellHeads := input.cellHeads)
-    (cellHeadOriginal := input.cellHeadOriginal) (cellViews := input.cellViews)
-    (cellViewsOriginal := input.cellViewsOriginal) (Vertex := input.Vertex)
-    (Step := input.Step) (Included := input.Included)
-    (start := input.start) (vertices := input.vertices)
-    (walk := input.walk) (active := input.active)
-    (labels := input.labels) (walkOriginal := input.walkOriginal)
-    (collapsed := input.collapsed) (collapsedGeometry := input.collapsedGeometry)
-    (collapsedAdmitted := input.collapsedAdmitted) (pairs := input.pairs)
-    (incidence := input.incidence) (seamOpposite := input.seamOpposite)
-    (metric := input.metric) (metricPartials := input.metricPartials)
-    (connectionExpressions := input.connectionExpressions) (curvature := input.curvature)
-    (density := input.density) (factor := input.factor)
-    (scaled := input.scaled) (cellAdmitted := input.cellAdmitted)
-    (sideCurves := input.sideCurves) (sideData := input.sideData)
-    (accelerations := input.accelerations) (cellPoint := input.cellPoint)
-    (cellTangent := input.cellTangent) (points := input.points)
-    (pointOriginal := input.pointOriginal) (sideDomains := input.sideDomains)
-    (sideNonzero := input.sideNonzero) (metricDomains := input.metricDomains)
-    (pointData := input.pointData) (partialsRetained := input.partialsRetained)
-    (connections := input.connections) (differentials := input.differentials)
-    (sideChanges := input.sideChanges) (sideFrames := input.sideFrames)
-    (sideParameter := input.sideParameter) (sidePositions := input.sidePositions)
-    (sideTangents := input.sideTangents) (intrinsicPrograms := input.intrinsicPrograms)
-    (intrinsicAdmitted := input.intrinsicAdmitted) (intrinsicObservations := input.intrinsicObservations)
-    (connectionObservations := input.connectionObservations) (intrinsicWhole := input.intrinsicWhole)
-    (angularSides := input.angularSides) (connectionWhole := input.connectionWhole)
-    (exteriorWhole := input.exteriorWhole) (positiveCurvature := input.positiveCurvature)
-    (positiveOriginal := input.positiveOriginal) (half := input.half)
-    (twiceHalf := input.twiceHalf) (cornerHeads := input.cornerHeads)
-    (cornerViews := input.cornerViews) (cornerOriginal := input.cornerOriginal)
-    (cornerWhole := input.cornerWhole) (excess := input.excess)
-    (excessOriginal := input.excessOriginal)
+    (positive := ref.positive) (form := ref.form)
+    (a := ref.a) (b := ref.b)
+    (c := ref.c) (axis := ref.axis)
+    (change := ref.change) (formPositive := ref.formPositive)
+    (triangle := ref.triangle) (referenceFrame := ref.referenceFrame)
+    (changePositive := ref.changePositive) (curves := fun index => (crv index).curve)
+    (rays := fun index => (crv index).ray) (raw := fun index => (crv index).raw)
+    (sideFactor := fun position => (fac position).sideFactor)
+    (exteriorFactor := fun position => (fac position).exteriorFactor)
+    (sidePositive := fun position => (fac position).sidePositive)
+    (exteriorPositive := fun position => (fac position).exteriorPositive)
+    (sideValue := fun position => (fac position).sideValue)
+    (exteriorValue := fun position => (fac position).exteriorValue)
+    (rawPath := input.geometry.rawPath) (matrices := fun index => (crv index).matrix)
+    (images := fun index => (crv index).image) (targets := fun index => (crv index).target)
+    (scans := fun index => (crv index).scan) (bases := fun index => (crv index).base)
+    (coframe := input.geometry.coframe) (sourceDefined := fun index => (frm index).sourceDefined)
+    (baseDefined := fun index => (frm index).baseDefined)
+    (matrixDefined := fun index => (frm index).matrixDefined)
+    (matrixReading := fun index => (frm index).matrixReading)
+    (forms := fun index => (frm index).form)
+    (changes := fun index => (frm index).change) (frames := fun index => (frm index).frame)
+    (frameReading := fun index => (frm index).frameReading) (first := fun index => (frm index).first)
+    (mixed := fun index => (frm index).mixed) (last := fun index => (frm index).last)
+    (coefficients := fun index => (frm index).coefficients) (lowerA := bnd.lowerA)
+    (lowerD := bnd.lowerD) (ceiling := bnd.ceiling)
+    (positiveA := bnd.positiveA) (positiveD := bnd.positiveD)
+    (ceilingNonnegative := bnd.ceilingNonnegative) (bounds := fun index => (frm index).bound)
+    (baseMeetings := mtg.baseMeetings) (rayFactors := mtg.rayFactors)
+    (rayPositive := mtg.rayPositive) (rayMeetings := mtg.rayMeetings)
+    (intervals := fun index => (src index).cover.interval)
+    (covers := fun index => (src index).cover.cover)
+    (leaves := fun index => (src index).cover.leaves)
+    (physical := fun index => (src index).cover.physical)
+    (rawExpressions := fun index => (src index).cover.rawExpression)
+    (floors := fun index => (src index).cover.floor)
+    (uppers := fun index => (src index).cover.upper)
+    (numeratorFactors := fun index => (src index).cover.numeratorFactor)
+    (banks := fun index => (src index).cover.bank) (chords := fun index => (src index).cover.chords)
+    (coverScans := fun index => (src index).readback.coverScan)
+    (coverIntervals := fun index => (src index).readback.coverInterval)
+    (coverOriginal := fun index => (src index).readback.coverOriginal)
+    (rootPartials := fun index => (src index).readback.rootPartials)
+    (rootPartialsOriginal := fun index => (src index).readback.rootPartialsOriginal)
+    (rawOriginal := fun index => (src index).readback.rawOriginal)
+    (programs := fun index => (src index).readback.program)
+    (admitted := fun index => (src index).readback.admitted)
+    (observations := fun index => (src index).readback.observation)
+    (leafObservations := fun index leaf => ((src index).leaves leaf).observation)
+    (chordPrograms := fun index leaf => ((src index).leaves leaf).chordProgram)
+    (chordAdmitted := fun index leaf => ((src index).leaves leaf).chordAdmitted)
+    (chordObservations := fun index leaf => ((src index).leaves leaf).chordObservation)
+    (partials := fun index leaf side => (((src index).leaves leaf).sides side).partials)
+    (partialsOriginal := fun index leaf side => (((src index).leaves leaf).sides side).partialsOriginal)
+    (pivots := fun index leaf side => (((src index).leaves leaf).sides side).pivot)
+    (transverses := fun index leaf side => (((src index).leaves leaf).sides side).transverse)
+    (pivotDerivatives := fun index leaf side => (((src index).leaves leaf).sides side).pivotDerivative)
+    (transverseDerivatives := fun index leaf side =>
+      (((src index).leaves leaf).sides side).transverseDerivative)
+    (pivotsOriginal := fun index leaf side => (((src index).leaves leaf).sides side).pivotOriginal)
+    (transversesOriginal := fun index leaf side =>
+      (((src index).leaves leaf).sides side).transverseOriginal)
+    (pivotDerivativesOriginal := fun index leaf side =>
+      (((src index).leaves leaf).sides side).pivotDerivativeOriginal)
+    (transverseDerivativesOriginal := fun index leaf side =>
+      (((src index).leaves leaf).sides side).transverseDerivativeOriginal)
+    (values := fun index leaf side => (((src index).leaves leaf).sides side).values)
+    (radii := fun index leaf => ((src index).leaves leaf).radius)
+    (factors := fun index leaf => ((src index).leaves leaf).factor)
+    (radiiOriginal := fun index leaf => ((src index).leaves leaf).radiusOriginal)
+    (factorsOriginal := fun index leaf => ((src index).leaves leaf).factorOriginal)
+    (common := fun index leaf => ((src index).leaves leaf).common)
+    (commonAdmitted := fun index leaf => ((src index).leaves leaf).commonAdmitted)
+    (positions := fun index => (src index).normalization.positions)
+    (positionsOriginal := fun index => (src index).normalization.positionsOriginal)
+    (leafFolds := fun index => (src index).normalization.leafFold)
+    (chordFolds := fun index => (src index).normalization.chordFold)
+    (reciprocal := per.reciprocal) (reciprocalOriginal := per.reciprocalOriginal)
+    (normalized := fun index => (src index).normalization.normalized)
+    (occurrences := fun index => (src index).normalization.occurrences)
+    (inventory := fun index => (src index).normalization.inventory)
+    (normalizedOriginal := fun index => (src index).normalization.normalizedOriginal)
+    (leafWords := fun index => (src index).normalization.leafWord)
+    (leafWordsOriginal := fun index => (src index).normalization.leafWordOriginal)
+    (parts := fun index => (src index).radial.parts) (radial := fun index => (src index).radial.radial)
+    (tables := fun index => (src index).radial.tables)
+    (cellPrograms := fun index => (src index).radial.cellPrograms)
+    (cellProgramsOriginal := fun index => (src index).radial.cellProgramsOriginal)
+    (cellObservations := fun index => (src index).radial.cellObservations)
+    (rowWords := fun index => (src index).radial.rowWords)
+    (rowWordsOriginal := fun index => (src index).radial.rowWordsOriginal)
+    (rowFolds := fun index => (src index).radial.rowFolds)
+    (cells := fun index => (src index).radial.cells)
+    (cellsOriginal := fun index => (src index).radial.cellsOriginal)
+    (cellFolds := fun index => (src index).radial.cellFolds)
+    (canonical := per.canonical) (periodProgram := per.periodProgram)
+    (periodOriginal := per.periodOriginal) (periodView := per.periodView)
+    (periodOutput := per.periodOutput) (periodGeometric := per.periodGeometric)
+    (initials := fun index => (src index).endpoints.initial)
+    (terminals := fun index => (src index).endpoints.terminal)
+    (initialCompared := fun index => (src index).endpoints.initialCompared)
+    (terminalCompared := fun index => (src index).endpoints.terminalCompared)
+    (periodCompared := per.periodCompared) (whole := input.word.whole)
+    (cellCount := fill.cellCount) (cellMetrics := fun cell => (fill.cells cell).metric.metric)
+    (cellPartials := fun cell => (fill.cells cell).metric.partials)
+    (cellConnections := fun cell => (fill.cells cell).metric.connection)
+    (cellCurvatures := fun cell => (fill.cells cell).metric.curvature)
+    (cellParameters := fun cell => (fill.cells cell).metric.parameter)
+    (cellDensities := fun cell => (fill.cells cell).metric.density)
+    (cellFactors := fun cell => (fill.cells cell).metric.factor)
+    (cellScaled := fun cell => (fill.cells cell).metric.scaled)
+    (boxes := fun cell => (fill.cells cell).geometry.box)
+    (horizontal := fun cell => (fill.cells cell).geometry.horizontal)
+    (vertical := fun cell => (fill.cells cell).geometry.vertical)
+    (regions := fun cell => (fill.cells cell).geometry.region)
+    (regionPartials := fun cell => (fill.cells cell).geometry.regionPartials)
+    (families := fun cell => (fill.cells cell).geometry.family)
+    (areaScales := fun cell => (fill.cells cell).geometry.areaScale)
+    (areaPrograms := fill.sources.areaPrograms) (sidePrograms := fill.sources.sidePrograms)
+    (curvatureSources := fill.sources.curvatureSources) (vertexCount := fill.mesh.vertexCount)
+    (meshCells := fill.mesh.meshCells) (cellWord := fill.mesh.cellWord)
+    (area := fill.mesh.area) (cellCurves := fill.mesh.cellCurves)
+    (cellDifferentials := fill.mesh.cellDifferentials) (cellHeads := fill.mesh.cellHeads)
+    (cellHeadOriginal := fill.mesh.cellHeadOriginal) (cellViews := fill.mesh.cellViews)
+    (cellViewsOriginal := fill.mesh.cellViewsOriginal) (Vertex := fill.walk.Vertex)
+    (Step := fill.walk.Step) (Included := fill.walk.Included)
+    (start := fill.walk.start) (vertices := fill.walk.vertices)
+    (walk := fill.walk.walk) (active := fill.walk.active)
+    (labels := al.labels) (walkOriginal := al.walkOriginal)
+    (collapsed := fill.incidence.collapsed) (collapsedGeometry := fill.incidence.collapsedGeometry)
+    (collapsedAdmitted := fill.incidence.collapsedAdmitted) (pairs := fill.incidence.pairs)
+    (incidence := fill.incidence.incidence) (seamOpposite := fill.incidence.seamOpposite)
+    (metric := pm.metric) (metricPartials := pm.partials)
+    (connectionExpressions := pm.connection) (curvature := pm.curvature)
+    (density := pm.density) (factor := pm.factor)
+    (scaled := pm.scaled) (cellAdmitted := al.cellAdmitted)
+    (sideCurves := fun position => (sd position).curve)
+    (sideData := fun position => (sd position).data)
+    (accelerations := fun position => (sd position).acceleration)
+    (cellPoint := al.cellPoint) (cellTangent := al.cellTangent)
+    (points := fun position => (sd position).point)
+    (pointOriginal := fun position unit lower upper =>
+      ((sd position).pointAt unit lower upper).metric.pointOriginal)
+    (sideDomains := fun position unit lower upper =>
+      ((sd position).pointAt unit lower upper).metric.domain)
+    (sideNonzero := fun position unit lower upper =>
+      ((sd position).pointAt unit lower upper).metric.nonzero)
+    (metricDomains := fun position unit lower upper =>
+      ((sd position).pointAt unit lower upper).metric.metricDomain)
+    (pointData := fun position unit lower upper =>
+      ((sd position).pointAt unit lower upper).metric.pointData)
+    (partialsRetained := fun position unit lower upper =>
+      ((sd position).pointAt unit lower upper).metric.partialsRetained)
+    (connections := fun position unit lower upper =>
+      ((sd position).pointAt unit lower upper).metric.connection)
+    (differentials := fun position unit lower upper =>
+      ((sd position).pointAt unit lower upper).metric.differential)
+    (sideChanges := fun position unit lower upper =>
+      ((sd position).pointAt unit lower upper).frame.change)
+    (sideFrames := fun position unit lower upper =>
+      ((sd position).pointAt unit lower upper).frame.frame)
+    (sideParameter := fun position unit lower upper =>
+      ((sd position).pointAt unit lower upper).frame.parameterEq)
+    (sidePositions := fun position unit lower upper =>
+      ((sd position).pointAt unit lower upper).frame.positionEq)
+    (sideTangents := fun position unit lower upper =>
+      ((sd position).pointAt unit lower upper).frame.tangentEq)
+    (intrinsicPrograms := fun position => (sd position).intrinsicProgram)
+    (intrinsicAdmitted := fun position => (sd position).intrinsicAdmitted)
+    (intrinsicObservations := fun position => (sd position).intrinsicObservation)
+    (connectionObservations := al.connectionObservations) (intrinsicWhole := fl.intrinsicWhole)
+    (angularSides := fl.angularSides) (connectionWhole := fl.connectionWhole)
+    (exteriorWhole := fl.exteriorWhole) (positiveCurvature := ex.positiveCurvature)
+    (positiveOriginal := ex.positiveOriginal) (half := ex.half)
+    (twiceHalf := ex.twiceHalf) (cornerHeads := ex.cornerHeads)
+    (cornerViews := ex.cornerViews) (cornerOriginal := ex.cornerOriginal)
+    (cornerWhole := ex.cornerWhole) (excess := ex.excess)
+    (excessOriginal := ex.excessOriginal)
 
 /-- Derive one original angular programme's open reading from its retained source, chord and radial-cell data.
 
@@ -1599,35 +2255,52 @@ exclusion and the original finite source admissions derive this local
 reading; no endpoint-source or period comparison for the programme is input.
 -/
 @[noinline] def piece_reading (input : PhysicalInputs parameter) (index : Fin 6) :
-    Endpoint.Reading (input.observations index).output (input.initials index).fold.1
-      (input.terminals index).fold.1 input.periodView.1 (input.scans index).traversal.crossings := by
-  have domain (time : Rational) (inside : (input.scans index).interval.Contains time) :
-      (input.images index).2.1.curve.denominatorAt time ≠ 0 := by
-    have ends := target_bounds input.curves input.rays input.matrices input.images input.targets input.scans index
+    Endpoint.Reading (input.word.sources index).readback.observation.output
+      (input.word.sources index).endpoints.initial.fold.1
+      (input.word.sources index).endpoints.terminal.fold.1 input.word.period.periodView.1
+      (input.geometry.curves index).scan.traversal.crossings := by
+  let crv := input.geometry.curves
+  let src := input.word.sources index
+  let per := input.word.period
+  have domain (time : Rational) (inside : (crv index).scan.interval.Contains time) :
+      (crv index).image.horizontal.curve.denominatorAt time ≠ 0 := by
+    have ends := target_bounds (fun i => (crv i).curve) (fun i => (crv i).ray) (fun i => (crv i).matrix)
+      (fun i => (crv i).image) (fun i => (crv i).target) (fun i => (crv i).scan) index
     let held : UnitTime := ⟨time, by
-      change (input.scans index).interval.lower ≤ time ∧ time ≤ (input.scans index).interval.upper at inside
+      change (crv index).scan.interval.lower ≤ time ∧ time ≤ (crv index).scan.interval.upper at inside
       rewrite [ends.1, ends.2] at inside
       exact inside⟩
-    exact (input.images index).defined time (input.sourceDefined index held) (input.matrixDefined index held)
-  exact (input.chords index).admitted_reading_ofObservations input.positive (input.coverScans index)
-    (input.coverIntervals index) (input.coverOriginal index) (input.scans index) domain
-    (by decide : (0 : Rational) < 1) (input.rootPartials index) (input.rootPartialsOriginal index)
-    (input.rawOriginal index) (input.programs index) (input.admitted index) (input.observations index)
-    (input.leafObservations index) (input.chordPrograms index) (input.chordAdmitted index)
-    (input.chordObservations index) (input.partials index) (input.partialsOriginal index) (input.pivots index)
-    (input.transverses index) (input.pivotDerivatives index) (input.transverseDerivatives index)
-    (input.pivotsOriginal index) (input.transversesOriginal index) (input.pivotDerivativesOriginal index)
-    (input.transverseDerivativesOriginal index) (input.values index) (input.radii index) (input.factors index)
-    (input.radiiOriginal index) (input.factorsOriginal index) (input.common index) (input.commonAdmitted index)
-    (input.positions index) (input.positionsOriginal index) (input.leafFolds index) (input.chordFolds index)
-    input.reciprocal input.reciprocalOriginal (input.normalized index) (input.occurrences index)
-    (input.inventory index) (input.normalizedOriginal index) (input.leafWords index) (input.leafWordsOriginal index)
-    (input.parts index) (input.radial index) (input.tables index) (input.cellPrograms index)
-    (input.cellProgramsOriginal index) (input.cellObservations index) (input.rowWords index)
-    (input.rowWordsOriginal index) (input.rowFolds index) (input.cells index) (input.cellsOriginal index)
-    (input.cellFolds index) input.canonical input.periodProgram input.periodOriginal input.periodView
-    input.periodOutput input.periodGeometric (input.initials index) (input.terminals index)
-    (input.initialCompared index) (input.terminalCompared index) input.periodCompared
+    exact (crv index).image.defined time ((input.geometry.frames index).sourceDefined held)
+      ((input.geometry.frames index).matrixDefined held)
+  exact src.cover.chords.admitted_reading_ofObservations input.geometry.reference.positive
+    src.readback.coverScan src.readback.coverInterval src.readback.coverOriginal (crv index).scan domain
+    (by decide : (0 : Rational) < 1) src.readback.rootPartials src.readback.rootPartialsOriginal
+    src.readback.rawOriginal src.readback.program src.readback.admitted src.readback.observation
+    (fun leaf => (src.leaves leaf).observation) (fun leaf => (src.leaves leaf).chordProgram)
+    (fun leaf => (src.leaves leaf).chordAdmitted) (fun leaf => (src.leaves leaf).chordObservation)
+    (fun leaf side => ((src.leaves leaf).sides side).partials)
+    (fun leaf side => ((src.leaves leaf).sides side).partialsOriginal)
+    (fun leaf side => ((src.leaves leaf).sides side).pivot)
+    (fun leaf side => ((src.leaves leaf).sides side).transverse)
+    (fun leaf side => ((src.leaves leaf).sides side).pivotDerivative)
+    (fun leaf side => ((src.leaves leaf).sides side).transverseDerivative)
+    (fun leaf side => ((src.leaves leaf).sides side).pivotOriginal)
+    (fun leaf side => ((src.leaves leaf).sides side).transverseOriginal)
+    (fun leaf side => ((src.leaves leaf).sides side).pivotDerivativeOriginal)
+    (fun leaf side => ((src.leaves leaf).sides side).transverseDerivativeOriginal)
+    (fun leaf side => ((src.leaves leaf).sides side).values)
+    (fun leaf => (src.leaves leaf).radius) (fun leaf => (src.leaves leaf).factor)
+    (fun leaf => (src.leaves leaf).radiusOriginal) (fun leaf => (src.leaves leaf).factorOriginal)
+    (fun leaf => (src.leaves leaf).common) (fun leaf => (src.leaves leaf).commonAdmitted)
+    src.normalization.positions src.normalization.positionsOriginal src.normalization.leafFold
+    src.normalization.chordFold per.reciprocal per.reciprocalOriginal src.normalization.normalized
+    src.normalization.occurrences src.normalization.inventory src.normalization.normalizedOriginal
+    src.normalization.leafWord src.normalization.leafWordOriginal src.radial.parts src.radial.radial
+    src.radial.tables src.radial.cellPrograms src.radial.cellProgramsOriginal src.radial.cellObservations
+    src.radial.rowWords src.radial.rowWordsOriginal src.radial.rowFolds src.radial.cells
+    src.radial.cellsOriginal src.radial.cellFolds per.canonical per.periodProgram per.periodOriginal
+    per.periodView per.periodOutput per.periodGeometric src.endpoints.initial src.endpoints.terminal
+    src.endpoints.initialCompared src.endpoints.terminalCompared per.periodCompared
 
 end PhysicalInputs
 
@@ -1649,39 +2322,52 @@ variable {parameter : Rational}
 
 /-- The original face's same-chart area view is indexed by its same original source bank and scaled cache. -/
 abbrev SameChartArea (input : PhysicalInputs parameter) :=
-  Scaled.Sources.SameChartArea input.curvatureSources input.scaled
+  Scaled.Sources.SameChartArea input.filling.sources.curvatureSources input.physicalMetric.scaled
 
 namespace SameChartArea
 
 /-- Construct the original face-specialized area view from the same supplied fields. -/
 abbrev mk {input : PhysicalInputs parameter}
-    (parameters : ∀ cell, input.cellParameters cell = parameter)
-    (xx : ∀ cell, (input.cellMetrics cell).xx.Identity input.metric.xx)
-    (xy : ∀ cell, (input.cellMetrics cell).xy.Identity input.metric.xy)
-    (yy : ∀ cell, (input.cellMetrics cell).yy.Identity input.metric.yy)
-    (regionDefined : ∀ cell (point : Canonical), (input.boxes cell).Contains point →
-      (input.regions cell).Defined ⟨point.re, point.im⟩)
-    (cellAdmitted : ∀ cell (point : Canonical), (input.boxes cell).Contains point →
-      (input.cellMetrics cell).Admitted ((input.regions cell).eval ⟨point.re, point.im⟩))
-    (faceAdmitted : ∀ cell (point : Canonical), (input.boxes cell).Contains point →
-      input.metric.Admitted ((input.regions cell).eval ⟨point.re, point.im⟩))
-    (cellValues : ∀ cell (point : Canonical) (inside : (input.boxes cell).Contains point),
-      Metric.Curvature.Values (input.cellConnections cell) ((input.regions cell).eval ⟨point.re, point.im⟩)
+    (parameters : ∀ cell, (input.filling.cells cell).metric.parameter = parameter)
+    (xx : ∀ cell, (input.filling.cells cell).metric.metric.xx.Identity input.physicalMetric.metric.xx)
+    (xy : ∀ cell, (input.filling.cells cell).metric.metric.xy.Identity input.physicalMetric.metric.xy)
+    (yy : ∀ cell, (input.filling.cells cell).metric.metric.yy.Identity input.physicalMetric.metric.yy)
+    (regionDefined : ∀ cell (point : Canonical), (input.filling.cells cell).geometry.box.Contains point →
+      (input.filling.cells cell).geometry.region.Defined ⟨point.re, point.im⟩)
+    (cellAdmitted : ∀ cell (point : Canonical), (input.filling.cells cell).geometry.box.Contains point →
+      (input.filling.cells cell).metric.metric.Admitted
+        ((input.filling.cells cell).geometry.region.eval ⟨point.re, point.im⟩))
+    (faceAdmitted : ∀ cell (point : Canonical), (input.filling.cells cell).geometry.box.Contains point →
+      input.physicalMetric.metric.Admitted
+        ((input.filling.cells cell).geometry.region.eval ⟨point.re, point.im⟩))
+    (cellValues : ∀ cell (point : Canonical)
+      (inside : (input.filling.cells cell).geometry.box.Contains point),
+      Metric.Curvature.Values (input.filling.cells cell).metric.connection
+        ((input.filling.cells cell).geometry.region.eval ⟨point.re, point.im⟩)
         (cellAdmitted cell point inside))
-    (faceValues : ∀ cell (point : Canonical) (inside : (input.boxes cell).Contains point),
-      Metric.Curvature.Values input.connectionExpressions ((input.regions cell).eval ⟨point.re, point.im⟩)
+    (faceValues : ∀ cell (point : Canonical)
+      (inside : (input.filling.cells cell).geometry.box.Contains point),
+      Metric.Curvature.Values input.physicalMetric.connection
+        ((input.filling.cells cell).geometry.region.eval ⟨point.re, point.im⟩)
         (faceAdmitted cell point inside))
-    (cellDefined : ∀ cell (point : Canonical), (input.boxes cell).Contains point →
-      (input.cellDensities cell).Defined (Point.environment ((input.regions cell).eval ⟨point.re, point.im⟩)))
-    (faceDefined : ∀ cell (point : Canonical), (input.boxes cell).Contains point →
-      input.density.Defined (Point.environment ((input.regions cell).eval ⟨point.re, point.im⟩)))
-    (cellPositive : ∀ cell (point : Canonical), (input.boxes cell).Contains point →
-      0 < (input.cellDensities cell).eval (Point.environment ((input.regions cell).eval ⟨point.re, point.im⟩)))
-    (facePositive : ∀ cell (point : Canonical), (input.boxes cell).Contains point →
-      0 < input.density.eval (Point.environment ((input.regions cell).eval ⟨point.re, point.im⟩)))
+    (cellDefined : ∀ cell (point : Canonical), (input.filling.cells cell).geometry.box.Contains point →
+      (input.filling.cells cell).metric.density.Defined
+        (Point.environment ((input.filling.cells cell).geometry.region.eval ⟨point.re, point.im⟩)))
+    (faceDefined : ∀ cell (point : Canonical), (input.filling.cells cell).geometry.box.Contains point →
+      input.physicalMetric.density.Defined
+        (Point.environment ((input.filling.cells cell).geometry.region.eval ⟨point.re, point.im⟩)))
+    (cellPositive : ∀ cell (point : Canonical), (input.filling.cells cell).geometry.box.Contains point →
+      0 < (input.filling.cells cell).metric.density.eval
+        (Point.environment ((input.filling.cells cell).geometry.region.eval ⟨point.re, point.im⟩)))
+    (facePositive : ∀ cell (point : Canonical), (input.filling.cells cell).geometry.box.Contains point →
+      0 < input.physicalMetric.density.eval
+        (Point.environment ((input.filling.cells cell).geometry.region.eval ⟨point.re, point.im⟩)))
     : SameChartArea input :=
-  ⟨parameters, xx, xy, yy, regionDefined, cellAdmitted, faceAdmitted, cellValues, faceValues, cellDefined,
-    faceDefined, cellPositive, facePositive⟩
+  ⟨parameters, fun cell => ⟨xx cell, xy cell, yy cell⟩,
+    fun cell point inside => ⟨regionDefined cell point inside, cellAdmitted cell point inside,
+      faceAdmitted cell point inside, cellValues cell point inside, faceValues cell point inside⟩,
+    fun cell point inside => ⟨cellDefined cell point inside, faceDefined cell point inside,
+      cellPositive cell point inside, facePositive cell point inside⟩⟩
 
 /-- Read the original face-specialized parameters from the same retained area view. -/
 abbrev parameters {input : PhysicalInputs parameter} (view : SameChartArea input) :=
@@ -1803,27 +2489,35 @@ canonical primitive. The original programme observation and independently
 scanned cut count are unchanged, and no programme Reading is supplied.
 -/
 @[noinline] def exterior_reading_ofComparisons (input : PhysicalInputs parameter) (position : Fin 3)
-    {canonical : Diamond.Source parameter} (canonicalOriginal : canonical = input.canonical)
+    {canonical : Diamond.Source parameter} (canonicalOriginal : canonical = input.word.period.canonical)
     {word : List RefinementProgram}
     (comparison : RefinementProgram.OutputSumComparison word canonical.word)
     (outputs : VectorData CoherentNamed 4) (period : CoherentNamed × GeometricApproximation)
     (denominator : Division.Prepared comparison.first)
     (first : TurnObservation canonical
-      (Lifted.positiveTurn canonical.positive (input.scans (exterior position)).traversal.initial.direction)
+      (Lifted.positiveTurn canonical.positive
+        (input.geometry.curves (exterior position)).scan.traversal.initial.direction)
       comparison outputs period denominator)
     (product : TurnObservation canonical
       (Lifted.compose
-        (Lifted.positiveTurn canonical.positive (input.scans (exterior position)).traversal.initial.direction)
-        (input.scans (exterior position)).traversal.turn) comparison outputs period denominator)
+        (Lifted.positiveTurn canonical.positive
+          (input.geometry.curves (exterior position)).scan.traversal.initial.direction)
+        (input.geometry.curves (exterior position)).scan.traversal.turn)
+      comparison outputs period denominator)
     (firstCompared : NamedEquivalent first.endpoint.1.name (PeriodMatrix.geometricNamed first.endpoint.2).name)
-    (productCompared : NamedEquivalent product.endpoint.1.name (PeriodMatrix.geometricNamed product.endpoint.2).name) :
-    Endpoint.Reading (input.observations (exterior position)).output first.endpoint.1 product.endpoint.1 period.1
-      (input.scans (exterior position)).traversal.crossings := by
+    (productCompared : NamedEquivalent product.endpoint.1.name
+      (PeriodMatrix.geometricNamed product.endpoint.2).name) :
+    Endpoint.Reading (input.word.sources (exterior position)).readback.observation.output
+      first.endpoint.1 product.endpoint.1 period.1
+      (input.geometry.curves (exterior position)).scan.traversal.crossings := by
   cases canonicalOriginal
-  have samePeriod : period = input.periodView := Prod.ext
-    ((first.period_output_eq.trans comparison.target_eq).trans input.periodOutput.symm)
-    (first.period_geometric_eq.trans input.periodGeometric.symm)
+  have samePeriod : period = input.word.period.periodView := Prod.ext
+    ((first.period_output_eq.trans comparison.target_eq).trans input.word.period.periodOutput.symm)
+    (first.period_geometric_eq.trans input.word.period.periodGeometric.symm)
   cases samePeriod
+  let per := input.word.period
+  let extScan := (input.geometry.curves (exterior position)).scan
+  let extSrc := input.word.sources (exterior position)
   let initial := first.endpointObservation
   let terminal := product.endpointObservation
   have initialFold := (TurnObservation.endpointObservation_readback first).2.2.2
@@ -1831,36 +2525,33 @@ scanned cut count are unchanged, and no programme Reading is supplied.
   have initialGeometry : NamedEquivalent initial.fold.1.name (PeriodMatrix.geometricNamed initial.fold.2).name :=
     Eq.mpr (congrArg (fun retained : CoherentNamed × GeometricApproximation =>
       NamedEquivalent retained.1.name (PeriodMatrix.geometricNamed retained.2).name) initialFold) firstCompared
-  have terminalGeometry : NamedEquivalent terminal.fold.1.name (PeriodMatrix.geometricNamed terminal.fold.2).name :=
+  have terminalGeometry : NamedEquivalent terminal.fold.1.name
+      (PeriodMatrix.geometricNamed terminal.fold.2).name :=
     Eq.mpr (congrArg (fun retained : CoherentNamed × GeometricApproximation =>
       NamedEquivalent retained.1.name (PeriodMatrix.geometricNamed retained.2).name) terminalFold) productCompared
   have endpoint : (Lifted.compose
-      (Lifted.positiveTurn input.canonical.positive
-        (input.scans (exterior position)).traversal.initial.direction)
-      (input.scans (exterior position)).traversal.turn).direction =
-        (input.scans (exterior position)).traversal.terminal.direction := by
-    have actual := congrArg Lifted.direction (input.scans (exterior position)).traversal.initial_compose_turn
-    change (Lifted.compose (Lifted.positiveTurn input.canonical.positive
-      (input.scans (exterior position)).traversal.initial.direction)
-      (input.scans (exterior position)).traversal.turn).direction =
-        Direction.multiply (input.scans (exterior position)).traversal.positive
-          (input.scans (exterior position)).traversal.terminal.direction Direction.one at actual
-    exact actual.trans (Direction.multiply_one (input.scans (exterior position)).traversal.positive _)
-  have before := Endpoint.Observation.equivalent_ofComparisons input.canonical input.periodProgram
-    input.periodOriginal input.periodView input.periodGeometric _ _ rfl
-    (input.initials (exterior position)) initial (input.initialCompared (exterior position)) initialGeometry
-  have after := Endpoint.Observation.equivalent_ofComparisons input.canonical input.periodProgram
-    input.periodOriginal input.periodView input.periodGeometric _ _ endpoint.symm
-    (input.terminals (exterior position)) terminal (input.terminalCompared (exterior position)) terminalGeometry
-  have initialCompared : NamedEquivalent (input.initials (exterior position)).fold.1.name first.endpoint.1.name :=
+      (Lifted.positiveTurn per.canonical.positive extScan.traversal.initial.direction)
+      extScan.traversal.turn).direction = extScan.traversal.terminal.direction := by
+    have actual := congrArg Lifted.direction extScan.traversal.initial_compose_turn
+    change (Lifted.compose (Lifted.positiveTurn per.canonical.positive extScan.traversal.initial.direction)
+      extScan.traversal.turn).direction =
+        Direction.multiply extScan.traversal.positive extScan.traversal.terminal.direction Direction.one at actual
+    exact actual.trans (Direction.multiply_one extScan.traversal.positive _)
+  have before := Endpoint.Observation.equivalent_ofComparisons per.canonical per.periodProgram
+    per.periodOriginal per.periodView per.periodGeometric _ _ rfl
+    extSrc.endpoints.initial initial extSrc.endpoints.initialCompared initialGeometry
+  have after := Endpoint.Observation.equivalent_ofComparisons per.canonical per.periodProgram
+    per.periodOriginal per.periodView per.periodGeometric _ _ endpoint.symm
+    extSrc.endpoints.terminal terminal extSrc.endpoints.terminalCompared terminalGeometry
+  have initialCompared : NamedEquivalent extSrc.endpoints.initial.fold.1.name first.endpoint.1.name :=
     Eq.mp (congrArg (fun retained : CoherentNamed × GeometricApproximation =>
-      NamedEquivalent (input.initials (exterior position)).fold.1.name retained.1.name) initialFold) before
-  have terminalCompared : NamedEquivalent (input.terminals (exterior position)).fold.1.name product.endpoint.1.name :=
+      NamedEquivalent extSrc.endpoints.initial.fold.1.name retained.1.name) initialFold) before
+  have terminalCompared : NamedEquivalent extSrc.endpoints.terminal.fold.1.name product.endpoint.1.name :=
     Eq.mp (congrArg (fun retained : CoherentNamed × GeometricApproximation =>
-      NamedEquivalent (input.terminals (exterior position)).fold.1.name retained.1.name) terminalFold) after
-  exact Endpoint.Reading.reanchor (input.observations (exterior position)).output
-    (input.initials (exterior position)).fold.1 (input.terminals (exterior position)).fold.1
-    first.endpoint.1 product.endpoint.1 input.periodView.1 (input.scans (exterior position)).traversal.crossings
+      NamedEquivalent extSrc.endpoints.terminal.fold.1.name retained.1.name) terminalFold) after
+  exact Endpoint.Reading.reanchor extSrc.readback.observation.output
+    extSrc.endpoints.initial.fold.1 extSrc.endpoints.terminal.fold.1
+    first.endpoint.1 product.endpoint.1 per.periodView.1 extScan.traversal.crossings
     (input.piece_reading (exterior position)) initialCompared terminalCompared
 
 end Purelib.Geometry.Surfaces.Triangulation.Face.CoframeSources.PhysicalInputs

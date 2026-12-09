@@ -171,7 +171,7 @@ open Purelib.Polynomial.Recurrence.Spread in
 Rows retain the recurrence index and columns follow the executable finite carrier enumeration. -/
 def table : List (List Five.Element) :=
   List.ofFn (fun index : Fin 13 =>
-    List.ofFn (fun value : Five.Element => Basic.spreadPolynomial index.1 value))
+    List.ofFn (fun value : Five.Element => Basic.spreadPolynomial index.val value))
 
 section
 open Purelib.Algebra.Field.Finite
@@ -264,7 +264,7 @@ open Purelib.Polynomial.Recurrence.Spread in
 Rows retain the recurrence index and columns follow the executable finite carrier enumeration. -/
 def table : List (List Seven.Element) :=
   List.ofFn (fun index : Fin 26 =>
-    List.ofFn (fun value : Seven.Element => Basic.spreadPolynomial index.1 value))
+    List.ofFn (fun value : Seven.Element => Basic.spreadPolynomial index.val value))
 
 section
 open Purelib.Algebra.Field.Finite

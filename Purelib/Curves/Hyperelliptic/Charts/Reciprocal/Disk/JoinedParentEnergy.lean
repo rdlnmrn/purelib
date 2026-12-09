@@ -178,8 +178,9 @@ theorem energy_trace (evaluated : Evaluation original plan readingIndex)
       request.joined.endpoints energyTarget energyFloor) :
     energy.connection.trace = evaluated.replacement.summary.area +
       BoundaryRibbon.area evaluated.compared.firstValue evaluated.replacement.summary.total := by
-  rw [energy.connection.trace_eq, energy_paths evaluated
-    energy, energy_first evaluated energy,
+  rw [energy.connection.trace_eq, energy_paths evaluated energy]
+  change IncrementArea.traceArea energy.firstValue _ = _
+  rw [energy_first evaluated energy,
     IncrementArea.traceArea_eq, ← evaluated.replacement.summary.area_eq, ← evaluated.replacement.summary.total_eq]
 
 /-- The reference is the existing restored path, with every source and endpoint correction retained. Only shifted

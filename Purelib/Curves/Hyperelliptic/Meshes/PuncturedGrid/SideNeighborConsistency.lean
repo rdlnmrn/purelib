@@ -9,6 +9,7 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularNeighborUniqueness
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
+import Purelib.Polynomial.Geometry.Grid.ClearGrid.Cell
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Init.Prelude
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -41,13 +42,6 @@ open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
 open Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces (SideNeighbor)
 
 namespace GridLiftedDualSteps.GridSide
-
-/-- Reverse the original directed rectangle side. -/
-def opposite : GridSide → GridSide
-  | .bottom => .top
-  | .top => .bottom
-  | .left => .right
-  | .right => .left
 
 /-- Exact original side matching reverses along the opposite directed side. -/
 theorem Matches.reverse {side : GridSide} {first next :

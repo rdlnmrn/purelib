@@ -5,7 +5,7 @@ public import Purelib.Approximation.Gaussian.Enclosure.Ball.Apart
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-public import Purelib.Data.Gaussian.Norm.Bounds
+import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 

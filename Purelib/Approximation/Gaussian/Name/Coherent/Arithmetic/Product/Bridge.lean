@@ -8,11 +8,11 @@ public import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Approximation.Gaussian.Process.Coherence.Basic
-public import Purelib.Approximation.Gaussian.Process.Coherence.Sampling
+import Purelib.Approximation.Gaussian.Process.Coherence.Sampling
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Gaussian.Request.Basic
 import Purelib.Approximation.Gaussian.Request.Multiplication
-public import Purelib.Approximation.Gaussian.Sampling.Dyadic
+import Purelib.Approximation.Gaussian.Sampling.Dyadic
 public import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Product
 import Purelib.Approximation.Rational.Geometric.Search
 public import Purelib.Approximation.Rational.Request.Common

@@ -19,7 +19,6 @@ public import Purelib.Riemann.Topology.PreparedRecastRootChains
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Branches.PreparedSheetContinuation
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
@@ -53,6 +52,36 @@ private abbrev Coordinate := Fraction.Rational
 variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus} {source :
   Purelib.Curves.Hyperelliptic.Differentials.Basic.Differential genus}
 
+open Purelib.Data.Rat in
+set_option genInjectivity false in
+/-- A positive shared model accuracy bounded by the requested target. -/
+structure PairedAccuracy (target : Fraction.Rational) where
+  /-- The retained positive accuracy paid by both differential profiles. -/
+  accuracy : Fraction.Rational
+  /-- Strict positivity of the shared original accuracy. -/
+  positive : 0 < accuracy
+  /-- The shared accuracy is at most the original requested target. -/
+  le_target : accuracy ≤ target
+
+open Purelib.Curves.Hyperelliptic in
+open Purelib.Data.Rat in
+open Purelib.Riemann.Integration in
+set_option genInjectivity false in
+/-- The first and recast model-accuracy requests anchored to one checked parent mesh. -/
+structure PairedMeshRequests (parent : CenteredEdge curve source) (other : Differentials.Basic.Differential genus)
+    (firstProfile : Profile parent) (secondProfile : Profile (recastCenteredEdge other parent))
+    (accuracy : Fraction.Rational) {diameter : Fraction.Rational} {depth : Nat}
+    (mesh : CheckedDirectGeometry.Mesh parent.edge diameter depth
+      parent.edge.left parent.edge.request.endpoint) where
+  /-- The retained model-accuracy request on the original source differential. -/
+  first : Request firstProfile accuracy
+  /-- The retained model-accuracy request on the recast differential. -/
+  second : Request secondProfile accuracy
+  /-- The first request retains exactly the original checked mesh block. -/
+  first_block : first.block = checkedParentBlock parent mesh
+  /-- The second request retains exactly that same mesh recast to the other differential. -/
+  second_block : second.block = checkedParentBlock (recastCenteredEdge other parent) (mesh.recast other)
+
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Rat in
 open Purelib.Riemann.Integration in
@@ -65,32 +94,61 @@ The retained accuracy is positive and below the target. Both original profiles, 
 and exact first/recast block identities remain explicit. -/
 structure PairedRequest (parent : CenteredEdge curve source) (other : Differentials.Basic.Differential genus)
     (target : Fraction.Rational) where
-  /-- The retained positive accuracy paid by both differential profiles. -/ accuracy : Fraction.Rational
-  /-- Strict positivity of the shared original accuracy. -/ accuracyPositive : 0 < accuracy
-  /-- The shared accuracy is at most the original requested target. -/ accuracy_le : accuracy ≤ target
-  /-- The original requested floor for both child-block depths. -/ minimumDepth : Nat
-  /-- The original source differential's parent accuracy profile. -/ firstProfile : Profile parent
-  /-- The recast differential's profile on the same original geometric parent. -/ secondProfile : Profile
-    (recastCenteredEdge other parent)
-  /-- The original parent endpoint root budget. -/ rootBudget : PreparedRefinementRootEndpoints.ParentBudget parent.edge
-  /-- The shared spatial/root budget for the summed profile scales and retained depth floor. -/ budget : Budget
-    firstProfile.movement (firstProfile.scale + secondProfile.scale)
-    (fun diameter => max minimumDepth (PreparedPrimitiveRequests.preparationDepth parent diameter)) accuracy
-  /-- The actual checked original parent mesh selected by that shared budget. -/ mesh : CheckedDirectGeometry.Mesh
-    parent.edge budget.diameter budget.depth
+  /-- The retained positive shared accuracy and its target bound. -/
+  targetAccuracy : PairedAccuracy target
+  /-- The original requested floor for both child-block depths. -/
+  minimumDepth : Nat
+  /-- The original source differential's parent accuracy profile. -/
+  firstProfile : Profile parent
+  /-- The recast differential's profile on the same original geometric parent. -/
+  secondProfile : Profile (recastCenteredEdge other parent)
+  /-- The original parent endpoint root budget. -/
+  rootBudget : PreparedRefinementRootEndpoints.ParentBudget parent.edge
+  /-- The shared spatial/root budget for the summed profile scales and retained depth floor. -/
+  budget : Budget firstProfile.movement (firstProfile.scale + secondProfile.scale)
+    (fun diameter => max minimumDepth (PreparedPrimitiveRequests.preparationDepth parent diameter))
+    targetAccuracy.accuracy
+  /-- The actual checked original parent mesh selected by that shared budget. -/
+  mesh : CheckedDirectGeometry.Mesh parent.edge budget.diameter budget.depth
     parent.edge.left parent.edge.request.endpoint
-  /-- The retained model-accuracy request on the original source differential. -/ first : Request firstProfile accuracy
-  /-- The retained model-accuracy request on the recast differential. -/ second : Request secondProfile accuracy
-  /-- The first request retains exactly the original checked mesh block. -/ first_block : first.block =
-    checkedParentBlock parent mesh
-  /-- The second request retains exactly that same mesh recast to the other differential. -/ second_block : second.block
-    = checkedParentBlock (recastCenteredEdge other parent) (mesh.recast other)
+  /-- The first and recast model-accuracy requests anchored to the shared checked mesh. -/
+  requests : PairedMeshRequests parent other firstProfile secondProfile targetAccuracy.accuracy mesh
 
 constructive_injectivity PairedRequest
 
 namespace PairedRequest
 variable {parent : CenteredEdge curve source} {other : Purelib.Curves.Hyperelliptic.Differentials.Basic.Differential
   genus} {target : Purelib.Data.Rat.Fraction.Rational}
+
+/-- The retained positive accuracy paid by both differential profiles. -/
+abbrev accuracy (request : PairedRequest parent other target) : Fraction.Rational :=
+  request.targetAccuracy.accuracy
+
+/-- Strict positivity of the shared original accuracy. -/
+theorem accuracyPositive (request : PairedRequest parent other target) : 0 < request.accuracy :=
+  request.targetAccuracy.positive
+
+/-- The shared accuracy is at most the original requested target. -/
+theorem accuracy_le (request : PairedRequest parent other target) : request.accuracy ≤ target :=
+  request.targetAccuracy.le_target
+
+/-- The retained model-accuracy request on the original source differential. -/
+abbrev first (request : PairedRequest parent other target) : Request request.firstProfile request.accuracy :=
+  request.requests.first
+
+/-- The retained model-accuracy request on the recast differential. -/
+abbrev second (request : PairedRequest parent other target) : Request request.secondProfile request.accuracy :=
+  request.requests.second
+
+/-- The first request retains exactly the original checked mesh block. -/
+theorem first_block (request : PairedRequest parent other target) :
+    request.first.block = checkedParentBlock parent request.mesh :=
+  request.requests.first_block
+
+/-- The second request retains exactly that same mesh recast to the other differential. -/
+theorem second_block (request : PairedRequest parent other target) :
+    request.second.block = checkedParentBlock (recastCenteredEdge other parent) (request.mesh.recast other) :=
+  request.requests.second_block
 
 open Purelib.Approximation.Rational in
 open Purelib.Curves.Hyperelliptic in
@@ -129,8 +187,8 @@ exact first mesh, preserving the shared geometry and root owners. -/
   let second : Request secondProfile accuracy :=
     ⟨budget.diameter, budget.diameterPositive, budget.depth,
       checkedParentBlock (recastCenteredEdge other parent) (mesh.recast other), rfl, rfl, secondPaid⟩
-  exact ⟨accuracy, positive, accuracyLe, minimumDepth, firstProfile, secondProfile, rootBudget, budget, mesh, first,
-    second, rfl, rfl⟩
+  exact ⟨⟨accuracy, positive, accuracyLe⟩, minimumDepth, firstProfile, secondProfile, rootBudget, budget, mesh,
+    ⟨first, second, rfl, rfl⟩⟩
 
 /-- The original first child block meets the retained minimum depth. -/
 theorem first_depth_ge (request : PairedRequest parent other target) :

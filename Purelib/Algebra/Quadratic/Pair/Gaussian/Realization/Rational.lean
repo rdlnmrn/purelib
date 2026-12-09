@@ -28,20 +28,21 @@ open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
     (inspection : Square.Inspection parameter) (missing : inspection.root? = none) : Realization Rational where
   parameter := -parameter
   coefficient := Cast.CoordinateTaylor.ofCoordinate
-  zero_eq := Cast.ofCoordinate_zero
-  one_eq := Cast.ofCoordinate_one
-  injective := Cast.ofCoordinate_injective
-  add_eq := Cast.ofCoordinate_add
-  mul_eq := Cast.ofCoordinate_mul
-  sub_eq := Cast.ofCoordinate_sub
   generator := generator
   identity := by
     rewrite [Cast.ofCoordinate_neg, _root_.neg_neg]
     exact identity
-  nonsquare := by
-    intro candidate same
-    rewrite [_root_.neg_neg] at same
-    exact inspection.not_square_of_missing missing candidate same
+  laws :=
+    { zero_eq := Cast.ofCoordinate_zero
+      one_eq := Cast.ofCoordinate_one
+      injective := Cast.ofCoordinate_injective
+      add_eq := Cast.ofCoordinate_add
+      mul_eq := Cast.ofCoordinate_mul
+      sub_eq := Cast.ofCoordinate_sub
+      nonsquare := by
+        intro candidate same
+        rewrite [_root_.neg_neg] at same
+        exact inspection.not_square_of_missing missing candidate same }
 
 /-- The retained parameter is exactly the negative of the original rational generator square. -/
 theorem rational_parameter (parameter : Rational) (generator : CoherentNamed)

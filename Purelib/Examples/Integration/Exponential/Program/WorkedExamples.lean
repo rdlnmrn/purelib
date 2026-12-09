@@ -1,6 +1,6 @@
 module
 import Purelib.Algebra.NatCast
-public import Purelib.Data.Rat.Fraction.Cast.Order
+import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Nat.Schedule.PositiveStride

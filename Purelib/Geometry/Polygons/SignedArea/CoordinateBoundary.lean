@@ -6,6 +6,7 @@ import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Rational area of indexed face boundaries
 
@@ -22,7 +23,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Topology.Polygon
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Algebra.FiniteSum.Fin (sumFin)
 
 /-- The signed half-determinant of two directed coordinate endpoints. -/

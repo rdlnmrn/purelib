@@ -7,8 +7,8 @@ import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-public import Purelib.Integration.CertifiedProgram.Comparison
-public import Purelib.Integration.Program.Gaussian.Cached.Basic
+import Purelib.Integration.CertifiedProgram.Comparison
+import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Integration.Program.Comparison
 import Purelib.Integration.Program.Gaussian.Name
 import Purelib.Tactic.Ring

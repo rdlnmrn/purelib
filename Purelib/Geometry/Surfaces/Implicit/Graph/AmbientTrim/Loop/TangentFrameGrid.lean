@@ -362,36 +362,26 @@ public def contactFrameGridImageFloor (piece : ContactPiece cell depth) (height 
       dsimp only [Point.Vector.scale, original, clearing, parameters, tables]
       ring1
 
+set_option genInjectivity false in
 /-- The original cleared tables, its selected clearance and the same checked canonical preparation.
 
 The retained polynomial tuple carries the exact equality to the original
 contact-frame construction. A separately certified one-leaf preparation
 and the standard dyadic preparation use this same container.
 -/
-public abbrev ContactFrameGrid (piece : ContactPiece cell depth) (height : Sparse Rational 2)
-    (grid : Quadrature) :=
-  (tables : {actual // actual = contactFrameGridCoefficients piece height grid}) ×
-    let horizontal := Sparse.Bounds.bounds tables.val.2.1 Box.unit.normSqBound
-    let vertical := Sparse.Bounds.bounds tables.val.2.2 Box.unit.normSqBound
-    (floor : {value : Rational // 0 < value ∧ Grid.ImageFloor tables.val.2.1 tables.val.2.2 Box.unit value}) ×
-    {prepared : Grid.Prepared Box.unit tables.val.2.1 tables.val.2.2 horizontal vertical floor.val //
-      Grid.CanonicalVertices prepared} ×
-    Option (Grid.WholeSides tables.val.2.1 tables.val.2.2 Box.unit)
-
-namespace ContactFrameGrid
-
-variable {piece : ContactPiece cell depth} {height : Sparse Rational 2} {grid : Quadrature}
-
-/-- The actual cached positive clearance on the original cleared parameter image. -/
-public abbrev floor (actual : ContactFrameGrid piece height grid) := actual.2.1
-
-/-- The actual prepared grid and its genuine canonical vertices. -/
-public abbrev prepared (actual : ContactFrameGrid piece height grid) := actual.2.2.1
-
-/-- The signed coordinate route retains the actual four side scans using its original half-plane cover. -/
-public abbrev whole (actual : ContactFrameGrid piece height grid) := actual.2.2.2
-
-end ContactFrameGrid
+public structure ContactFrameGrid (piece : ContactPiece cell depth) (height : Sparse Rational 2)
+    (grid : Quadrature) where
+  /-- The original cleared contact-frame polynomial coefficients. -/
+  tables : {actual // actual = contactFrameGridCoefficients piece height grid}
+  /-- The actual cached positive clearance on the original cleared parameter image. -/
+  floor : {value : Rational // 0 < value ∧ Grid.ImageFloor tables.val.2.1 tables.val.2.2 Box.unit value}
+  /-- The actual prepared grid and its genuine canonical vertices. -/
+  prepared : {prepared : Grid.Prepared Box.unit tables.val.2.1 tables.val.2.2
+    (Sparse.Bounds.bounds tables.val.2.1 Box.unit.normSqBound)
+    (Sparse.Bounds.bounds tables.val.2.2 Box.unit.normSqBound) floor.val //
+    Grid.CanonicalVertices prepared}
+  /-- The signed coordinate route retains the actual four side scans using its original half-plane cover. -/
+  whole : Option (Grid.WholeSides tables.val.2.1 tables.val.2.2 Box.unit)
 
 set_option genInjectivity false in
 /-- A bounded checked preparation or an unresolved positive grid requiring more uniform depth.
@@ -616,7 +606,7 @@ public theorem contactFrameGrid_value (piece : ContactPiece cell depth) (height 
   have read := contactFrameGridCoefficients_read piece height grid tag
   exact ⟨read.1, (filled.whole.value side time).trans
     (by
-      rw [prepared.1.property]
+      rw [prepared.tables.property]
       exact congrArg (fun point : Point Rational => (⟨point.x, point.y⟩ : Pair Rational 1)) read.2)⟩
 
 /-- The cached reversal of the original forward raw boundary uses the exact descending clock. -/
@@ -627,7 +617,7 @@ private theorem contactFrameGrid_rawReverseValue (piece : ContactPiece cell dept
     value (filled.whole.edges 3).reverse (1 : Rational) time =
       let tag := Affine.line (Corners.sideStart Box.unit 3)
         (Corners.sideFinish Box.unit 3 - Corners.sideStart Box.unit 3) (1 - time)
-      let tables := prepared.1.val
+      let tables := prepared.tables.val
       let image := Grid.image tables.2.1 tables.2.2 tag
       (⟨image.x, image.y⟩ : Pair Rational 1) := by
   change value (filled.whole.edges 3) (1 : Rational) time = _
@@ -635,7 +625,7 @@ private theorem contactFrameGrid_rawReverseValue (piece : ContactPiece cell dept
   have parameters := Grid.WholeSides.unit_parameters
   rw [parameters.2.2.2.2.2.2.1, parameters.2.2.2.2.2.2.2] at actual
   exact actual.trans (congrArg (fun tag : Canonical =>
-    let tables := prepared.1.val
+    let tables := prepared.tables.val
     let image := Grid.image tables.2.1 tables.2.2 tag
     (⟨image.x, image.y⟩ : Pair Rational 1))
       (Affine.line_reverse (⟨0, 1⟩ : Canonical) ⟨0, 0⟩ time))

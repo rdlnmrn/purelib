@@ -1,6 +1,6 @@
 module
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
-public import Purelib.Riemann.Integration.LegendreModularMonodromy
+public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Matrix.Inverse.Right
@@ -13,7 +13,6 @@ open Purelib.LinearAlgebra.Matrix
 
 open Purelib.LinearAlgebra.Matrix.Inverse
 
-open Purelib.Riemann.Integration
 
 section
 @[expose] public section
@@ -34,7 +33,7 @@ initial positive enclosure. -/
 def Provider (tau :
   Coherent.CoherentNamed) : Type 1 :=
   (matrix : LinearAlgebra.Matrix.Basic.IntegralMatrix) → Right.RightInverse matrix →
-    Prepared.DenominatorPreparation (LegendreModularMonodromy.fractionalDenominator matrix tau)
+    Prepared.DenominatorPreparation (FractionalAction.Integral.Basic.fractionalDenominator matrix tau)
 end Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Basic
 
 end

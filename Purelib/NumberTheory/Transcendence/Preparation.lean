@@ -2,7 +2,7 @@ module
 
 public import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 public import Purelib.Approximation.Gaussian.Division.Prepared.Equivalence
-public import Purelib.Approximation.Gaussian.Division.Prepared.FromEvidence
+import Purelib.Approximation.Gaussian.Division.Prepared.FromEvidence
 public import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Approximation.Gaussian.Name.Sampling

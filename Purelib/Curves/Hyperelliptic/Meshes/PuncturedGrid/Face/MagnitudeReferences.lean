@@ -164,7 +164,7 @@ theorem bounded {corner : Fin 4} (fixed :
   Data.Gaussian.Norm.Basic.normSq (data.corners.values corner - data.corners.values 0) ≤ fixed.reference.bound
     := by
   rcases fixed with ⟨route, prepared, entered, entryEq, domainEq, reference⟩
-  rcases entered with ⟨entry, usedDomain, cache, reached, mesh, bounds, globalBounds, first, last, firstEq, lastEq⟩
+  rcases entered with ⟨entry, usedDomain, cache, mesh, bounds, globalBounds, endpoints, laws⟩
   cases entryEq
   cases eq_of_heq domainEq
   exact reference.bounded later data 0 corner rfl rfl

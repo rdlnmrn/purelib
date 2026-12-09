@@ -77,8 +77,8 @@ variable {model : Model (Paths.polynomial parameter) box}
 /-- Read the SAME selected original inverse-model primitive or its retained cubic primitive table. -/
 @[expose] def spatial (row : Row) (models : Models.Shared model) : Coefficients :=
   match row with
-  | .inl coordinate => Fin.cases models.primitiveZero (fun _ => models.primitiveOne) coordinate
-  | .inr _ => models.scalarPrimitive
+  | .inl coordinate => Fin.cases models.primitiveZero.value (fun _ => models.primitiveOne.value) coordinate
+  | .inr _ => models.scalarPrimitive.value
 
 /-- The connection selector agrees with the original two-coordinate primitive cache operation. -/
 theorem spatial_connection (models : Models.Shared model) (coordinate : Fin 2) :
@@ -90,7 +90,8 @@ theorem spatial_connection (models : Models.Shared model) (coordinate : Fin 2) :
     rfl
 
 /-- The scalar selector reads the actual stored cubic table, including its original coefficient and power cache. -/
-theorem spatial_scalar (models : Models.Shared model) : spatial scalar models = models.scalarPrimitive := rfl
+theorem spatial_scalar (models : Models.Shared model) :
+    spatial scalar models = models.scalarPrimitive.value := rfl
 
 /-- The selected primitive uses the SAME original numerator and original inverse/cubic polynomial cache. -/
 theorem spatial_eq {count : Nat} {patch : ContinuedNeighborhood (Paths.polynomial parameter) count}
@@ -99,8 +100,8 @@ theorem spatial_eq {count : Nat} {patch : ContinuedNeighborhood (Paths.polynomia
     row.spatial models = row.numerator parameter *
       primitivePolynomial (model := retainedModel) models.powers row.pairs := by
   cases row with
-  | inl coordinate => exact Fin.cases models.primitiveZero_eq (fun _ => models.primitiveOne_eq) coordinate
-  | inr _ => exact models.scalarPrimitive_eq
+  | inl coordinate => exact Fin.cases models.primitiveZero.eq (fun _ => models.primitiveOne.eq) coordinate
+  | inr _ => exact models.scalarPrimitive.eq
 
 end Models
 

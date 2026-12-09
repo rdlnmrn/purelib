@@ -450,31 +450,80 @@ variable {parents : List (Integration.PreparedSubdivisionModelCore.CenteredEdge 
     Face.CommonMeshes.FaceSharedMeshes budgets numerics}
 
 set_option genInjectivity false in
+/-- Exact readback and discrepancy-bound laws for a cached shared fragment sum. -/
+structure SharedSumLaws (shared : Face.CommonMeshes.FaceSharedMeshes budgets numerics)
+    (entries : SheetEntries domains fragments requests)
+    (readings : BankReadings shared entries)
+    (values : List Gaussian.Basic.Canonical) (fragmentCount : Nat)
+    (value : Gaussian.Basic.Canonical) (chargeSum bound : Fraction.Rational) : Prop where
+  /-- The retained value list equals the exact original reading-bank projection. -/
+  values_eq : values = readings.values
+  /-- The cached fragment count equals the original split-bank count. -/
+  fragmentCount_eq : fragmentCount = splits.count
+  /-- The cached value equals the exact sum of its retained original list. -/
+  value_eq : value = Gaussian.Norm.Sum.Basic.gaussianSum values
+  /-- The cached charge equals the exact original reading-bank charge fold. -/
+  chargeSum_eq : chargeSum = readings.chargeSum
+  /-- The bound equals the original fragment count times the retained local charge sum. -/
+  bound_eq : bound = Rational.Budget.Aggregate.countCoordinate fragmentCount * chargeSum
+  /-- The cached original sum differs from the original request increment sum within its retained allowance. -/
+  accurate : Gaussian.Norm.Basic.normSq (value - Gaussian.Norm.Sum.Basic.gaussianSum requests.increments) ≤ bound
+
+set_option genInjectivity false in
 /-- The complete original requested-parent reading fold from one retained shared numerical bank.
 
 Cache the actual fragment values, count, sum and aggregate charge with their exact readback identities. -/
 structure SharedSum (shared : Face.CommonMeshes.FaceSharedMeshes budgets numerics)
   (entries : SheetEntries domains fragments requests) where
-  /-- The actual dependent original fragment readings aligned with every retained parent request. -/ readings :
-    BankReadings shared
-    entries
-  /-- The ordered cached original fragment values. -/ values : List Gaussian.Basic.Canonical
-  /-- The retained value list equals the exact original reading-bank projection. -/ values_eq : values = readings.values
-  /-- The actual original total fragment-occurrence count. -/ fragmentCount : Nat
-  /-- The cached fragment count equals the original split-bank count. -/ fragmentCount_eq : fragmentCount = splits.count
-  /-- The retained finite sum of all actual original fragment values. -/ value : Gaussian.Basic.Canonical
-  /-- The cached value equals the exact sum of its retained original list. -/ value_eq : value =
-    Gaussian.Norm.Sum.Basic.gaussianSum values
-  /-- The retained sum of all original local comparison charges. -/ chargeSum : Fraction.Rational
-  /-- The cached charge equals the exact original reading-bank charge fold. -/ chargeSum_eq : chargeSum =
-    readings.chargeSum
-  /-- The original complete-sum squared-norm error allowance. -/ bound : Fraction.Rational
-  /-- The bound equals the original fragment count times the retained local charge sum. -/ bound_eq : bound =
-    Rational.Budget.Aggregate.countCoordinate fragmentCount * chargeSum
-  /-- The cached original sum differs from the original request increment sum within its retained allowance. -/ accurate
-    : Gaussian.Norm.Basic.normSq (value - Gaussian.Norm.Sum.Basic.gaussianSum requests.increments) ≤ bound
+  /-- The actual dependent original fragment readings aligned with every retained parent request. -/
+  readings : BankReadings shared entries
+  /-- The ordered cached original fragment values. -/
+  values : List Gaussian.Basic.Canonical
+  /-- The actual original total fragment-occurrence count. -/
+  fragmentCount : Nat
+  /-- The retained finite sum of all actual original fragment values. -/
+  value : Gaussian.Basic.Canonical
+  /-- The retained sum of all original local comparison charges. -/
+  chargeSum : Fraction.Rational
+  /-- The original complete-sum squared-norm error allowance. -/
+  bound : Fraction.Rational
+  /-- Exact readback and discrepancy-bound laws. -/
+  laws : SharedSumLaws shared entries readings values fragmentCount value chargeSum bound
 
 constructive_injectivity SharedSum
+
+namespace SharedSum
+
+/-- The retained value list equals the exact original reading-bank projection. -/
+theorem values_eq (summary : SharedSum shared entries) : summary.values = summary.readings.values :=
+  summary.laws.values_eq
+
+/-- The cached fragment count equals the original split-bank count. -/
+theorem fragmentCount_eq (summary : SharedSum shared entries) : summary.fragmentCount = splits.count :=
+  summary.laws.fragmentCount_eq
+
+/-- The cached value equals the exact sum of its retained original list. -/
+theorem value_eq (summary : SharedSum shared entries) :
+    summary.value = Gaussian.Norm.Sum.Basic.gaussianSum summary.values :=
+  summary.laws.value_eq
+
+/-- The cached charge equals the exact original reading-bank charge fold. -/
+theorem chargeSum_eq (summary : SharedSum shared entries) :
+    summary.chargeSum = summary.readings.chargeSum :=
+  summary.laws.chargeSum_eq
+
+/-- The bound equals the original fragment count times the retained local charge sum. -/
+theorem bound_eq (summary : SharedSum shared entries) :
+    summary.bound = Rational.Budget.Aggregate.countCoordinate summary.fragmentCount * summary.chargeSum :=
+  summary.laws.bound_eq
+
+/-- The cached original sum differs from the original request increment sum within its retained allowance. -/
+theorem accurate (summary : SharedSum shared entries) :
+    Gaussian.Norm.Basic.normSq (summary.value - Gaussian.Norm.Sum.Basic.gaussianSum requests.increments) ≤
+      summary.bound :=
+  summary.laws.accurate
+
+end SharedSum
 
 /-- Package the actual given reading spine and its existing exact sum/count/charge certificates.
 
@@ -486,8 +535,20 @@ original field computations on the supplied actual reading objects.
   let values := readings.values
   let count := splits.count
   let charge := readings.chargeSum
-  ⟨readings, values, rfl, count, rfl, Gaussian.Norm.Sum.Basic.gaussianSum values, rfl, charge, rfl,
-    Rational.Budget.Aggregate.countCoordinate count * charge, rfl, readings.accurate⟩
+  { readings := readings
+    values := values
+    fragmentCount := count
+    value := Gaussian.Norm.Sum.Basic.gaussianSum values
+    chargeSum := charge
+    bound := Rational.Budget.Aggregate.countCoordinate count * charge
+    laws := by
+      exact
+        { values_eq := rfl
+          fragmentCount_eq := rfl
+          value_eq := rfl
+          chargeSum_eq := rfl
+          bound_eq := rfl
+          accurate := readings.accurate } }
 
 /-- The given-reading constructor retains the complete supplied source comparison spine unchanged. -/
 theorem SharedSum.ofReadings_readings (readings : BankReadings shared entries) :

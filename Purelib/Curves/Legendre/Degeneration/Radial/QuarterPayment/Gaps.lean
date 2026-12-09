@@ -54,30 +54,30 @@ variable (mesh : MeshWord execution sources original)
 def ValueZeroPaid.closedGaps (requested : Rational) (positive : 0 < requested)
     (sourceMinimum requestMinimum : Nat)
     (paid : ValueZeroPaid sources mesh requested positive sourceMinimum requestMinimum) :=
-  FaceBank.ValueZeroProgrammePreparation.closedGaps mesh.2.2.1.val.covered paid.2.1.val
-    requested positive sourceMinimum requestMinimum paid.2.2 mesh.2.2.1.val.geometry.chain mesh.2.2.2.1.val
+  FaceBank.ValueZeroProgrammePreparation.closedGaps mesh.assembled.val.covered paid.2.1.val
+    requested positive sourceMinimum requestMinimum paid.2.2 mesh.assembled.val.geometry.chain mesh.roots.val
 
 /-- Read the actual ordered closed-gap total from this paid circuit preparation. -/
 @[expose] def ValueZeroPaid.gapValue (requested : Rational) (positive : 0 < requested)
     (sourceMinimum requestMinimum : Nat)
     (paid : ValueZeroPaid sources mesh requested positive sourceMinimum requestMinimum) : Canonical :=
-  FaceBank.ValueZeroProgrammePreparation.gapValue mesh.2.2.1.val.covered paid.2.1.val
-    requested positive sourceMinimum requestMinimum paid.2.2 mesh.2.2.1.val.geometry.chain mesh.2.2.2.1.val
+  FaceBank.ValueZeroProgrammePreparation.gapValue mesh.assembled.val.covered paid.2.1.val
+    requested positive sourceMinimum requestMinimum paid.2.2 mesh.assembled.val.geometry.chain mesh.roots.val
 
 /-- A paid circuit preparation and its certified gap cache on the retained readings. -/
 @[expose] def ValueZeroGapData (requested : Rational) (positive : 0 < requested)
     (sourceMinimum requestMinimum : Nat) : Type _ :=
   (paid : ValueZeroPaid sources mesh (requested / 4)
     (FaceBank.ValueZeroProgrammePreparation.sharePositive requested positive) sourceMinimum requestMinimum) ×
-  paid.2.2.PathGaps mesh.2.2.1.val.covered paid.2.1.val requested positive
-    sourceMinimum requestMinimum mesh.2.2.1.val.geometry.chain mesh.2.2.2.1.val
+  paid.2.2.PathGaps mesh.assembled.val.covered paid.2.1.val requested positive
+    sourceMinimum requestMinimum mesh.assembled.val.geometry.chain mesh.roots.val
 
 /-- Read the actual certified gap sum from the retained path and gap product. -/
 @[expose] def ValueZeroGapData.gap (requested : Rational) (positive : 0 < requested)
     (sourceMinimum requestMinimum : Nat)
     (data : ValueZeroGapData sources mesh requested positive sourceMinimum requestMinimum) : Canonical :=
-  data.2.total mesh.2.2.1.val.covered data.1.2.1.val requested positive
-    sourceMinimum requestMinimum data.1.2.2 mesh.2.2.1.val.geometry.chain mesh.2.2.2.1.val
+  data.2.total mesh.assembled.val.covered data.1.2.1.val requested positive
+    sourceMinimum requestMinimum data.1.2.2 mesh.assembled.val.geometry.chain mesh.roots.val
 
 end Steps.Acquisition.Quarter.Circuit.Execution.Cache.Sources.MeshWord
 

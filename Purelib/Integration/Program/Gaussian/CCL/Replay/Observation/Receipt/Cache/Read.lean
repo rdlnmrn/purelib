@@ -1,4 +1,6 @@
 module
+public import Purelib.Data.List.Membership
+public import Purelib.Data.List.Append
 
 public import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Receipt
 public import Purelib.Computation.Query.Program.Certified.Cache

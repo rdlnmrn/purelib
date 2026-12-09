@@ -124,9 +124,7 @@ open Purelib.Approximation
   exact Gaussian.Coherent.Additive.equivalent_of_sub_zero
     (Periods.PeriodMatrix.matrixMul data.aMatrix (Periods.PeriodMatrix.transpose data.bMatrix) row column)
     (Periods.PeriodMatrix.matrixMul data.bMatrix (Periods.PeriodMatrix.transpose data.aMatrix) row column)
-    (by
-        simpa only [Periods.Pairing.periodPairingResidual]
-          using certificate.pairingResidual_zero row column)
+    (certificate.pairingResidual_zero row column)
 
 /-- Derive normalized numerator symmetry from the retained Stokes period relation and inverse data. -/
 @[expose] def numeratorSymmetry {genus : Nat}

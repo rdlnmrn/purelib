@@ -42,45 +42,250 @@ namespace Purelib.Geometry.Stars.Regular.OrderFive.Basic
 variable {K : Type*} [Purelib.Algebra.Field.ExplicitField K]
 
 set_option genInjectivity false in
+/-- The five displayed cyclic lines of a regular star of order five. -/
+structure RegularFiveStarLines (K : Type*) [Algebra.Field.ExplicitField K] where
+  /-- The displayed line at cyclic index 0. -/
+  first : Plane.Line K
+  /-- The displayed line at cyclic index 1. -/
+  second : Plane.Line K
+  /-- The displayed line at cyclic index 2. -/
+  third : Plane.Line K
+  /-- The displayed line at cyclic index 3. -/
+  fourth : Plane.Line K
+  /-- The displayed line at cyclic index 4. -/
+  fifth : Plane.Line K
+
+namespace RegularFiveStarLines
+
+/-- The displayed line at cyclic index 0. -/
+abbrev line₀ (lines : RegularFiveStarLines K) : Plane.Line K := lines.first
+
+/-- The displayed line at cyclic index 1. -/
+abbrev line₁ (lines : RegularFiveStarLines K) : Plane.Line K := lines.second
+
+/-- The displayed line at cyclic index 2. -/
+abbrev line₂ (lines : RegularFiveStarLines K) : Plane.Line K := lines.third
+
+/-- The displayed line at cyclic index 3. -/
+abbrev line₃ (lines : RegularFiveStarLines K) : Plane.Line K := lines.fourth
+
+/-- The displayed line at cyclic index 4. -/
+abbrev line₄ (lines : RegularFiveStarLines K) : Plane.Line K := lines.fifth
+
+end RegularFiveStarLines
+
+set_option genInjectivity false in
+/-- Non-null direction certificates for the five displayed lines of a regular five-star. -/
+structure RegularFiveStarNonNull (lines : RegularFiveStarLines K) : Prop where
+  /-- The line at cyclic index 0 has nonzero direction quadrance. -/
+  line₀NonNull : ¬ lines.line₀.IsNull
+  /-- The line at cyclic index 1 has nonzero direction quadrance. -/
+  line₁NonNull : ¬ lines.line₁.IsNull
+  /-- The line at cyclic index 2 has nonzero direction quadrance. -/
+  line₂NonNull : ¬ lines.line₂.IsNull
+  /-- The line at cyclic index 3 has nonzero direction quadrance. -/
+  line₃NonNull : ¬ lines.line₃.IsNull
+  /-- The line at cyclic index 4 has nonzero direction quadrance. -/
+  line₄NonNull : ¬ lines.line₄.IsNull
+
+set_option genInjectivity false in
+/-- Nonparallel certificates for pairs involving the line at cyclic index 0. -/
+structure RegularFiveStarBaseNonparallel (lines : RegularFiveStarLines K) : Prop where
+  /-- The lines at indices 0 and 1 have nonparallel directions. -/
+  line₀Line₁Nonparallel : ¬ lines.line₀.Parallel lines.line₁
+  /-- The lines at indices 0 and 2 have nonparallel directions. -/
+  line₀Line₂Nonparallel : ¬ lines.line₀.Parallel lines.line₂
+  /-- The lines at indices 0 and 3 have nonparallel directions. -/
+  line₀Line₃Nonparallel : ¬ lines.line₀.Parallel lines.line₃
+  /-- The lines at indices 0 and 4 have nonparallel directions. -/
+  line₀Line₄Nonparallel : ¬ lines.line₀.Parallel lines.line₄
+
+set_option genInjectivity false in
+/-- Nonparallel certificates for the six remaining pairs among indices 1 through 4. -/
+structure RegularFiveStarTailNonparallel (lines : RegularFiveStarLines K) : Prop where
+  /-- The lines at indices 1 and 2 have nonparallel directions. -/
+  line₁Line₂Nonparallel : ¬ lines.line₁.Parallel lines.line₂
+  /-- The lines at indices 1 and 3 have nonparallel directions. -/
+  line₁Line₃Nonparallel : ¬ lines.line₁.Parallel lines.line₃
+  /-- The lines at indices 1 and 4 have nonparallel directions. -/
+  line₁Line₄Nonparallel : ¬ lines.line₁.Parallel lines.line₄
+  /-- The lines at indices 2 and 3 have nonparallel directions. -/
+  line₂Line₃Nonparallel : ¬ lines.line₂.Parallel lines.line₃
+  /-- The lines at indices 2 and 4 have nonparallel directions. -/
+  line₂Line₄Nonparallel : ¬ lines.line₂.Parallel lines.line₄
+  /-- The lines at indices 3 and 4 have nonparallel directions. -/
+  line₃Line₄Nonparallel : ¬ lines.line₃.Parallel lines.line₄
+
+set_option genInjectivity false in
+/-- The five cyclic reflection equivalences of a regular star of order five. -/
+structure RegularFiveStarReflections [DecidableEq K] (lines : RegularFiveStarLines K)
+    (nonNull : RegularFiveStarNonNull lines) : Prop where
+  /-- Reflecting line 4 in line 0 gives a line equivalent to line 1. -/
+  aroundFirst : (Line.reflectLine lines.line₀ lines.line₄ nonNull.line₀NonNull).Equivalent lines.line₁
+  /-- Reflecting line 0 in line 1 gives a line equivalent to line 2. -/
+  aroundSecond : (Line.reflectLine lines.line₁ lines.line₀ nonNull.line₁NonNull).Equivalent lines.line₂
+  /-- Reflecting line 1 in line 2 gives a line equivalent to line 3. -/
+  aroundThird : (Line.reflectLine lines.line₂ lines.line₁ nonNull.line₂NonNull).Equivalent lines.line₃
+  /-- Reflecting line 2 in line 3 gives a line equivalent to line 4. -/
+  aroundFourth : (Line.reflectLine lines.line₃ lines.line₂ nonNull.line₃NonNull).Equivalent lines.line₄
+  /-- Reflecting line 3 in line 4 gives a line equivalent to line 0. -/
+  aroundFifth : (Line.reflectLine lines.line₄ lines.line₃ nonNull.line₄NonNull).Equivalent lines.line₀
+
+namespace RegularFiveStarReflections
+
+variable [DecidableEq K] {lines : RegularFiveStarLines K} {nonNull : RegularFiveStarNonNull lines}
+
+/-- Reflecting line 4 in line 0 gives a line equivalent to line 1. -/
+theorem reflectAround₀ (reflections : RegularFiveStarReflections lines nonNull) :
+    (Line.reflectLine lines.line₀ lines.line₄ nonNull.line₀NonNull).Equivalent lines.line₁ :=
+  reflections.aroundFirst
+
+/-- Reflecting line 0 in line 1 gives a line equivalent to line 2. -/
+theorem reflectAround₁ (reflections : RegularFiveStarReflections lines nonNull) :
+    (Line.reflectLine lines.line₁ lines.line₀ nonNull.line₁NonNull).Equivalent lines.line₂ :=
+  reflections.aroundSecond
+
+/-- Reflecting line 1 in line 2 gives a line equivalent to line 3. -/
+theorem reflectAround₂ (reflections : RegularFiveStarReflections lines nonNull) :
+    (Line.reflectLine lines.line₂ lines.line₁ nonNull.line₂NonNull).Equivalent lines.line₃ :=
+  reflections.aroundThird
+
+/-- Reflecting line 2 in line 3 gives a line equivalent to line 4. -/
+theorem reflectAround₃ (reflections : RegularFiveStarReflections lines nonNull) :
+    (Line.reflectLine lines.line₃ lines.line₂ nonNull.line₃NonNull).Equivalent lines.line₄ :=
+  reflections.aroundFourth
+
+/-- Reflecting line 3 in line 4 gives a line equivalent to line 0. -/
+theorem reflectAround₄ (reflections : RegularFiveStarReflections lines nonNull) :
+    (Line.reflectLine lines.line₄ lines.line₃ nonNull.line₄NonNull).Equivalent lines.line₀ :=
+  reflections.aroundFifth
+
+end RegularFiveStarReflections
+
+set_option genInjectivity false in
 /-- A regular star of order five, with the cyclic indexing written out. -/
-structure RegularFiveStar (K : Type*) [Algebra.Field.ExplicitField
-  K] [DecidableEq K] where
-  /-- The displayed line at cyclic index 0. -/ line₀ : Plane.Line K
-  /-- The displayed line at cyclic index 1. -/ line₁ : Plane.Line K
-  /-- The displayed line at cyclic index 2. -/ line₂ : Plane.Line K
-  /-- The displayed line at cyclic index 3. -/ line₃ : Plane.Line K
-  /-- The displayed line at cyclic index 4. -/ line₄ : Plane.Line K
-  /-- The line at cyclic index 0 has nonzero direction quadrance. -/ line₀NonNull : ¬ line₀.IsNull
-  /-- The line at cyclic index 1 has nonzero direction quadrance. -/ line₁NonNull : ¬ line₁.IsNull
-  /-- The line at cyclic index 2 has nonzero direction quadrance. -/ line₂NonNull : ¬ line₂.IsNull
-  /-- The line at cyclic index 3 has nonzero direction quadrance. -/ line₃NonNull : ¬ line₃.IsNull
-  /-- The line at cyclic index 4 has nonzero direction quadrance. -/ line₄NonNull : ¬ line₄.IsNull
-  /-- The lines at indices 0 and 1 have nonparallel directions. -/ line₀Line₁Nonparallel : ¬ line₀.Parallel line₁
-  /-- The lines at indices 0 and 2 have nonparallel directions. -/ line₀Line₂Nonparallel : ¬ line₀.Parallel line₂
-  /-- The lines at indices 0 and 3 have nonparallel directions. -/ line₀Line₃Nonparallel : ¬ line₀.Parallel line₃
-  /-- The lines at indices 0 and 4 have nonparallel directions. -/ line₀Line₄Nonparallel : ¬ line₀.Parallel line₄
-  /-- The lines at indices 1 and 2 have nonparallel directions. -/ line₁Line₂Nonparallel : ¬ line₁.Parallel line₂
-  /-- The lines at indices 1 and 3 have nonparallel directions. -/ line₁Line₃Nonparallel : ¬ line₁.Parallel line₃
-  /-- The lines at indices 1 and 4 have nonparallel directions. -/ line₁Line₄Nonparallel : ¬ line₁.Parallel line₄
-  /-- The lines at indices 2 and 3 have nonparallel directions. -/ line₂Line₃Nonparallel : ¬ line₂.Parallel line₃
-  /-- The lines at indices 2 and 4 have nonparallel directions. -/ line₂Line₄Nonparallel : ¬ line₂.Parallel line₄
-  /-- The lines at indices 3 and 4 have nonparallel directions. -/ line₃Line₄Nonparallel : ¬ line₃.Parallel line₄
-  /-- Reflecting line 4 in line 0 gives a line equivalent to line 1. -/ reflectAround₀ :
-    (Line.reflectLine line₀ line₄ line₀NonNull).Equivalent line₁
-  /-- Reflecting line 0 in line 1 gives a line equivalent to line 2. -/ reflectAround₁ :
-    (Line.reflectLine line₁ line₀ line₁NonNull).Equivalent line₂
-  /-- Reflecting line 1 in line 2 gives a line equivalent to line 3. -/ reflectAround₂ :
-    (Line.reflectLine line₂ line₁ line₂NonNull).Equivalent line₃
-  /-- Reflecting line 2 in line 3 gives a line equivalent to line 4. -/ reflectAround₃ :
-    (Line.reflectLine line₃ line₂ line₃NonNull).Equivalent line₄
-  /-- Reflecting line 3 in line 4 gives a line equivalent to line 0. -/ reflectAround₄ :
-    (Line.reflectLine line₄ line₃ line₄NonNull).Equivalent line₀
+structure RegularFiveStar (K : Type*) [Algebra.Field.ExplicitField K] [DecidableEq K] where
+  /-- The five displayed cyclic lines of the star. -/
+  lines : RegularFiveStarLines K
+  /-- Non-nullity certificates for the five displayed lines. -/
+  nonNull : RegularFiveStarNonNull lines
+  /-- Nonparallel certificates for all pairs containing line 0. -/
+  nonparallelBase : RegularFiveStarBaseNonparallel lines
+  /-- Nonparallel certificates for all pairs among lines 1 through 4. -/
+  nonparallelTail : RegularFiveStarTailNonparallel lines
+  /-- Cyclic line-reflection equivalences around the five-star. -/
+  reflections : RegularFiveStarReflections lines nonNull
 
 constructive_injectivity RegularFiveStar
 
 namespace RegularFiveStar
 
 variable [DecidableEq K]
+
+/-- The displayed line at cyclic index 0. -/
+abbrev line₀ (star : RegularFiveStar K) : Plane.Line K :=
+  star.lines.line₀
+
+/-- The displayed line at cyclic index 1. -/
+abbrev line₁ (star : RegularFiveStar K) : Plane.Line K :=
+  star.lines.line₁
+
+/-- The displayed line at cyclic index 2. -/
+abbrev line₂ (star : RegularFiveStar K) : Plane.Line K :=
+  star.lines.line₂
+
+/-- The displayed line at cyclic index 3. -/
+abbrev line₃ (star : RegularFiveStar K) : Plane.Line K :=
+  star.lines.line₃
+
+/-- The displayed line at cyclic index 4. -/
+abbrev line₄ (star : RegularFiveStar K) : Plane.Line K :=
+  star.lines.line₄
+
+/-- The line at cyclic index 0 has nonzero direction quadrance. -/
+theorem line₀NonNull (star : RegularFiveStar K) : ¬ star.line₀.IsNull :=
+  star.nonNull.line₀NonNull
+
+/-- The line at cyclic index 1 has nonzero direction quadrance. -/
+theorem line₁NonNull (star : RegularFiveStar K) : ¬ star.line₁.IsNull :=
+  star.nonNull.line₁NonNull
+
+/-- The line at cyclic index 2 has nonzero direction quadrance. -/
+theorem line₂NonNull (star : RegularFiveStar K) : ¬ star.line₂.IsNull :=
+  star.nonNull.line₂NonNull
+
+/-- The line at cyclic index 3 has nonzero direction quadrance. -/
+theorem line₃NonNull (star : RegularFiveStar K) : ¬ star.line₃.IsNull :=
+  star.nonNull.line₃NonNull
+
+/-- The line at cyclic index 4 has nonzero direction quadrance. -/
+theorem line₄NonNull (star : RegularFiveStar K) : ¬ star.line₄.IsNull :=
+  star.nonNull.line₄NonNull
+
+/-- The lines at indices 0 and 1 have nonparallel directions. -/
+theorem line₀Line₁Nonparallel (star : RegularFiveStar K) : ¬ star.line₀.Parallel star.line₁ :=
+  star.nonparallelBase.line₀Line₁Nonparallel
+
+/-- The lines at indices 0 and 2 have nonparallel directions. -/
+theorem line₀Line₂Nonparallel (star : RegularFiveStar K) : ¬ star.line₀.Parallel star.line₂ :=
+  star.nonparallelBase.line₀Line₂Nonparallel
+
+/-- The lines at indices 0 and 3 have nonparallel directions. -/
+theorem line₀Line₃Nonparallel (star : RegularFiveStar K) : ¬ star.line₀.Parallel star.line₃ :=
+  star.nonparallelBase.line₀Line₃Nonparallel
+
+/-- The lines at indices 0 and 4 have nonparallel directions. -/
+theorem line₀Line₄Nonparallel (star : RegularFiveStar K) : ¬ star.line₀.Parallel star.line₄ :=
+  star.nonparallelBase.line₀Line₄Nonparallel
+
+/-- The lines at indices 1 and 2 have nonparallel directions. -/
+theorem line₁Line₂Nonparallel (star : RegularFiveStar K) : ¬ star.line₁.Parallel star.line₂ :=
+  star.nonparallelTail.line₁Line₂Nonparallel
+
+/-- The lines at indices 1 and 3 have nonparallel directions. -/
+theorem line₁Line₃Nonparallel (star : RegularFiveStar K) : ¬ star.line₁.Parallel star.line₃ :=
+  star.nonparallelTail.line₁Line₃Nonparallel
+
+/-- The lines at indices 1 and 4 have nonparallel directions. -/
+theorem line₁Line₄Nonparallel (star : RegularFiveStar K) : ¬ star.line₁.Parallel star.line₄ :=
+  star.nonparallelTail.line₁Line₄Nonparallel
+
+/-- The lines at indices 2 and 3 have nonparallel directions. -/
+theorem line₂Line₃Nonparallel (star : RegularFiveStar K) : ¬ star.line₂.Parallel star.line₃ :=
+  star.nonparallelTail.line₂Line₃Nonparallel
+
+/-- The lines at indices 2 and 4 have nonparallel directions. -/
+theorem line₂Line₄Nonparallel (star : RegularFiveStar K) : ¬ star.line₂.Parallel star.line₄ :=
+  star.nonparallelTail.line₂Line₄Nonparallel
+
+/-- The lines at indices 3 and 4 have nonparallel directions. -/
+theorem line₃Line₄Nonparallel (star : RegularFiveStar K) : ¬ star.line₃.Parallel star.line₄ :=
+  star.nonparallelTail.line₃Line₄Nonparallel
+
+/-- Reflecting line 4 in line 0 gives a line equivalent to line 1. -/
+theorem reflectAround₀ (star : RegularFiveStar K) :
+    (Line.reflectLine star.line₀ star.line₄ star.line₀NonNull).Equivalent star.line₁ :=
+  star.reflections.reflectAround₀
+
+/-- Reflecting line 0 in line 1 gives a line equivalent to line 2. -/
+theorem reflectAround₁ (star : RegularFiveStar K) :
+    (Line.reflectLine star.line₁ star.line₀ star.line₁NonNull).Equivalent star.line₂ :=
+  star.reflections.reflectAround₁
+
+/-- Reflecting line 1 in line 2 gives a line equivalent to line 3. -/
+theorem reflectAround₂ (star : RegularFiveStar K) :
+    (Line.reflectLine star.line₂ star.line₁ star.line₂NonNull).Equivalent star.line₃ :=
+  star.reflections.reflectAround₂
+
+/-- Reflecting line 2 in line 3 gives a line equivalent to line 4. -/
+theorem reflectAround₃ (star : RegularFiveStar K) :
+    (Line.reflectLine star.line₃ star.line₂ star.line₃NonNull).Equivalent star.line₄ :=
+  star.reflections.reflectAround₃
+
+/-- Reflecting line 3 in line 4 gives a line equivalent to line 0. -/
+theorem reflectAround₄ (star : RegularFiveStar K) :
+    (Line.reflectLine star.line₄ star.line₃ star.line₄NonNull).Equivalent star.line₀ :=
+  star.reflections.reflectAround₄
 
 /-- The initial adjacent pair for the finite reflection iterator. -/
 def initialPair (star :

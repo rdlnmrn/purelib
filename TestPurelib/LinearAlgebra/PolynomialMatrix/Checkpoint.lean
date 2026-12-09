@@ -14,7 +14,7 @@ import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.PolynomialMatrix.Basic
 import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Compute
 
-public import scripts.checkpoint.InitialExtraction
+import scripts.checkpoint.InitialExtraction
 import Init.Prelude
 import Init.System.FilePath
 import Init.System.IO
@@ -42,7 +42,7 @@ open Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled
 open Purelib.Data (Json)
 open Purelib.Data.Json (toJson)
 
-public section
+section
 
 /-! Interrupted execution and exact cold replay of a nonconstant polynomial
 matrix. This exercises the same stage loader as the genus-two branch harness.
@@ -63,14 +63,14 @@ open PolynomialInverseCheckpoint IntegrationCheckpoint
 open Purelib.LinearAlgebra.PolynomialMatrix
 
 /-- The nonconstant three-by-three Gaussian polynomial matrix used by the replay regression. -/
-@[expose] def fixture : PolynomialMatrix.Basic.Matrix Gaussian 3 :=
+def fixture : PolynomialMatrix.Basic.Matrix Gaussian 3 :=
   LinearAlgebra.Matrix.matrixOfFn fun row column =>
   if row = column then ⟨[1, (row.val + 1 : Nat)]⟩ else ⟨[1]⟩
 
 /-- Run one calibration, interrupted generation, resume or cold-replay phase.
 
 Check equality with the original inverse data and the exact counts of generated and reused stages. -/
-@[expose] def child (directory : System.FilePath) (mode : String) : IO Unit := do
+def child (directory : System.FilePath) (mode : String) : IO Unit := do
   let action : Execution Unit := do
     IO.FS.createDirAll directory
     if mode == "calibrate" then
@@ -99,13 +99,13 @@ Check equality with the original inverse data and the exact counts of generated 
 
 Every child uses the same compiled harness, original phase and directory. The
 process retains its standard output, diagnostic stream and exit status. -/
-@[expose] def invoke (directory : System.FilePath) (mode : String) : IO IO.Process.Output := do
+def invoke (directory : System.FilePath) (mode : String) : IO IO.Process.Output := do
   let executable := (← IO.appPath).toString
   Purelib.System.IO.Process.output { cmd := "/usr/bin/timeout", args := #["--signal=KILL", "30s",
     executable, mode, directory.toString] }
 
 /-- Save a child process result and require its successful exit. -/
-@[expose] def successful (directory : System.FilePath) (mode : String) : IO IO.Process.Output := do
+def successful (directory : System.FilePath) (mode : String) : IO IO.Process.Output := do
   let output ← invoke directory mode
   saveJson ((Purelib.System.FilePath.join directory (System.FilePath.mk (s!"child-{mode}.json"))))
     (output.exitCode.toNat, output.stdout, output.stderr)
@@ -116,7 +116,7 @@ process retains its standard output, diagnostic stream and exit status. -/
 
 The fresh-directory protocol verifies reused complements, forbids completed generators during cold replay and retains
 invalid scalar and matrix requests. -/
-@[expose] def selfTest (directory : System.FilePath) : IO Unit := do
+def selfTest (directory : System.FilePath) : IO Unit := do
   if ← directory.pathExists then throw (IO.userError "self-test requires a fresh directory")
   IO.FS.createDirAll directory
   discard <| successful directory "calibrate"
@@ -156,7 +156,7 @@ invalid scalar and matrix requests. -/
 end PolynomialInverseCheckpointHarness
 
 /-- Dispatch the requested polynomial-inverse checkpoint regression phase. -/
-@[expose] def main (arguments : List String) : IO Unit := do
+public def main (arguments : List String) : IO Unit := do
   match arguments with
   | ["self-test", directory] => PolynomialInverseCheckpointHarness.selfTest directory
   | [mode, directory] => PolynomialInverseCheckpointHarness.child directory mode

@@ -1,8 +1,9 @@
 module
 
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation.Cell
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Euler.Chain.Rational
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Period.Bounded
-public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Observation
+import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Observation
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
 
@@ -248,13 +249,16 @@ strip. Each finite scan uses the certified positive floor of its own ray.
   let angular := angularFromClearances checked factor metricExpressions bounds saved clearances
   ⟨angular, read saved angular⟩
 
+set_option genInjectivity false in
 /-- A bounded reading of an already retained frame with both actual check banks. -/
-public abbrev CheckedFrameReading {checked : Prepared strip cuts depth} (saved : UncutFrame checked metric density)
-    (parameter : Rational) (rayDepth : Nat) (Result : UncutAngular saved parameter → Type u) :=
-  (checks : {checks : saved.frame.DirectionChecks // checks = saved.frame.checkDirections rayDepth}) ×
-  (((angular : UncutAngular saved parameter) ×
+public structure CheckedFrameReading {checked : Prepared strip cuts depth} (saved : UncutFrame checked metric density)
+    (parameter : Rational) (rayDepth : Nat) (Result : UncutAngular saved parameter → Type u) where
+  /-- The retained native and framed direction check banks at the requested ray depth. -/
+  checks : {checks : saved.frame.DirectionChecks // checks = saved.frame.checkDirections rayDepth}
+  /-- Either the completed angular preparation and reading or the unresolved check positions. -/
+  outcome : ((angular : UncutAngular saved parameter) ×
     {_result : Result angular // Frame.Bank.DirectionsAccepted checks.val}) ⊕
-    Frame.Bank.UnresolvedDirections checks.val)
+    Frame.Bank.UnresolvedDirections checks.val
 
 /-- A bounded attempt retains both exact check banks and either their completed reading or unresolved slots. -/
 public abbrev CheckedReading (checked : Prepared strip cuts depth) (metric : Field) (density : RationalFunction 2)
@@ -271,7 +275,7 @@ namespace CheckedReading
     (attempt : CheckedReading checked metric density parameter rayDepth Result)
     (read : (saved : UncutFrame checked metric density) → (angular : UncutAngular saved parameter) →
       Result saved angular → Output) : Option Output :=
-  match attempt.2.2 with
+  match attempt.2.outcome with
   | .inl ready => some (read attempt.1 ready.1 ready.2.val)
   | .inr _ => none
 
@@ -333,7 +337,7 @@ variable {connection : Connection.Expressions metric partials} {curvature : Curv
     (bounds : MetricBounds strip metric density) (rayDepth : Nat) (target : Rational) (positive : 0 < target) :=
   checked.readWithUncutAngular factor partials bounds rayDepth fun saved views =>
     readPolynomialChain checked expressions lowerUnit upperUnit original factor scaled identities bounds.admitted
-      saved.frame views.angular.2.2.1 views.canonical views.period views.angular.2.2.2.1 views.angular.2.2.2.2
+      saved.frame views.angular.scans views.canonical views.period views.angular.actual views.angular.full
       views.paidPeriod target positive
 
 /-- Read a checked rational strip's Euler value using its original pulled-denominator and metric floors. -/
@@ -346,7 +350,7 @@ variable {connection : Connection.Expressions metric partials} {curvature : Curv
     (bounds : MetricBounds strip metric density) (rayDepth : Nat) (target : Rational) (positive : 0 < target) :=
   checked.readWithUncutAngular factor partials bounds rayDepth fun saved views =>
     readRationalChain checked expressions factor scaled bounds.admitted lower floors saved.frame
-      views.angular.2.2.1 views.canonical views.period views.angular.2.2.2.1 views.angular.2.2.2.2
+      views.angular.scans views.canonical views.period views.angular.actual views.angular.full
       views.paidPeriod target positive
 
 /-- Pay the original generated polynomial strip at every positive request from certified direction floors. -/
@@ -363,7 +367,7 @@ variable {connection : Connection.Expressions metric partials} {curvature : Curv
     (target : Rational) (positive : 0 < target) :=
   checked.readWithUncutClearances factor partials bounds clearances fun saved views =>
     readPolynomialChain checked expressions lowerUnit upperUnit original factor scaled identities bounds.admitted
-      saved.frame views.angular.2.2.1 views.canonical views.period views.angular.2.2.2.1 views.angular.2.2.2.2
+      saved.frame views.angular.scans views.canonical views.period views.angular.actual views.angular.full
       views.paidPeriod target positive
 
 /-- Pay the rational strip at every positive request using certified ray and denominator floors. -/
@@ -378,7 +382,7 @@ variable {connection : Connection.Expressions metric partials} {curvature : Curv
     (target : Rational) (positive : 0 < target) :=
   checked.readWithUncutClearances factor partials bounds clearances fun saved views =>
     readRationalChain checked expressions factor scaled bounds.admitted lower floors saved.frame
-      views.angular.2.2.1 views.canonical views.period views.angular.2.2.2.1 views.angular.2.2.2.2
+      views.angular.scans views.canonical views.period views.angular.actual views.angular.full
       views.paidPeriod target positive
 
 end Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Prepared

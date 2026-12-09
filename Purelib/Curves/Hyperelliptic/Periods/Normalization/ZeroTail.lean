@@ -56,6 +56,11 @@ namespace Purelib.Curves.Hyperelliptic.Periods.Normalization.ZeroTail.PairedPeri
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid (BasedBranchBank)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank (Ordered)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs.Ordered (Paired)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms (Prepared)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank (PairedPeriodBank)
 open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
@@ -64,17 +69,28 @@ open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 
 variable {genus : Nat} {curve : HyperellipticCurve genus}
 
+set_option genInjectivity false in
+/-- Retained Newton preparation, face domain bank and synchronized zero-tail request for a non-empty period bank. -/
+structure RetainedSynchronizedTail {branches : Hyperelliptic.Branches.BranchIsolation.Data curve}
+    {higher : 1 < curve.polynomial.natDegree} {base : FramedPuncturedGrid curve branches higher}
+    {lifted : LiftedPuncturedGrid base} {branchBank : BasedBranchBank lifted} {sheet : Fin 2}
+    {ordered : Ordered branchBank sheet} {paired : Paired ordered}
+    (prepared : Prepared paired) (first second : Fin genus) (error : Fraction.Rational) (minimum : Nat) where
+  /-- The automatically constructed Newton preparation on the retained branch cell bank. -/
+  preparation : BranchCellBank.NewtonPreparation base.bank.toBranchCellBank
+  /-- The automatically constructed face domain bank on the lifted frames and regular faces. -/
+  domains : DomainBanks.FaceDomainBank lifted.frames base.faces.regulars
+  /-- The actual synchronized zero-tail request built on those retained preparations. -/
+  tail : Meshes.PuncturedGrid.SynchronizedZeroTailRequest prepared preparation domains
+    first second error 1 minimum
+
 /-- The finite preparation, face bank and original sample remain available when the consumer chooses a later common
 energy sample. -/
 def SynchronizedTail (bank : PeriodBank.PairedPeriodBank curve) (first second : Fin genus)
     (error : Fraction.Rational) (minimum : Nat) : Type _ :=
   match bank with
   | .empty _ => PEmpty
-  | .retained (base := base) (lifted := lifted) prepared =>
-      (preparation : BranchCellBank.NewtonPreparation base.bank.toBranchCellBank) ×
-        (domains : DomainBanks.FaceDomainBank lifted.frames base.faces.regulars) ×
-          Meshes.PuncturedGrid.SynchronizedZeroTailRequest prepared preparation domains first second error 1
-            minimum
+  | .retained prepared => RetainedSynchronizedTail prepared first second error minimum
 
 /-- Build the original synchronized period-pairing tail request from its retained curve bank, positive error and
 supplied stage floor. -/
@@ -101,16 +117,14 @@ def stage : {bank : PeriodBank.PairedPeriodBank curve} →
   Curves.Hyperelliptic.Periods.Normalization.ZeroTail.PairedPeriodBank.SynchronizedTail bank first second error minimum
   → Nat
   | .empty _, request => nomatch request
-  | .retained _, ⟨_, _, tail⟩ => tail.stage
+  | .retained _, request => request.tail.stage
 
 /-- The original synchronized tail stage pays the supplied minimum. -/
 theorem minimum_le (request : Curves.Hyperelliptic.Periods.Normalization.ZeroTail.PairedPeriodBank.SynchronizedTail bank
   first second error minimum) : minimum ≤ request.stage := by
   cases bank with
   | empty _ => exact PEmpty.elim request
-  | retained prepared =>
-      obtain ⟨preparation, domains, tail⟩ := request
-      exact tail.minimum_le
+  | retained _ => exact request.tail.minimum_le
 
 /-- Every later synchronized original period-pairing residual satisfies the retained strict error tolerance. -/
 theorem later_small (request : Curves.Hyperelliptic.Periods.Normalization.ZeroTail.PairedPeriodBank.SynchronizedTail
@@ -120,9 +134,7 @@ theorem later_small (request : Curves.Hyperelliptic.Periods.Normalization.ZeroTa
       second).sample later) < error := by
   cases bank with
   | empty _ => exact PEmpty.elim request
-  | retained prepared =>
-      obtain ⟨preparation, domains, tail⟩ := request
-      exact tail.later_small after
+  | retained _ => exact request.tail.later_small after
 
 end SynchronizedTail
 end Purelib.Curves.Hyperelliptic.Periods.Normalization.ZeroTail.PairedPeriodBank

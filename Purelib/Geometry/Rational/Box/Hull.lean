@@ -2,6 +2,7 @@ module
 import Purelib.Data.List.Membership
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Geometry.Rational.Box.Basic
+import Purelib.Geometry.Rational.Box.Refinement
 public import Purelib.Geometry.Rational.Box.Point
 public import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Tactic.Ring

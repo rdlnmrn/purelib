@@ -1,5 +1,5 @@
 module
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Purelib.Topology.Knot.Braid.ThreeStrand.Word
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Positive
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -40,7 +40,7 @@ state. The transport proof is shared by both construction routes.
 -/
 
 namespace Purelib.Curves.Legendre.Acquisition.Automatic.Positive
-open Purelib.Riemann.Integration.LegendreModularMonodromy (fractionalLinear)
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic (fractionalLinear)
 
 /-- Total construction from the single reusable positive enclosure. -/
 def guaranteed {tau : Coherent.CoherentNamed} (certificate

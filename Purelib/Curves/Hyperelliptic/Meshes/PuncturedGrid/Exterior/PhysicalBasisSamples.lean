@@ -137,40 +137,108 @@ open Purelib.Integration.Path.ConjugateIncrementComparison (conjugateFirst)
     Sample (fun vertex => ConjugateIncrementComparison.conjugateFirst (values i vertex)))
 
 set_option genInjectivity false in
+/-- The retained finite edge counts, physical occurrence values, and conjugate centered samples. -/
+structure PhysicalBasisSampleBank (basis : AllSurfacePreparation regular domains differential) where
+  /-- The actual finite edge counts of the retained physical samples. -/
+  counts : Fin basis.occurrences.length → Nat
+  /-- The original retained physical occurrence values at those exact counts. -/
+  values : PhysicalOccurrenceValues basis counts
+  /-- The cached conjugate centered samples on the exact original values. -/
+  samples : PhysicalOccurrenceSamples values
+
+set_option genInjectivity false in
+/-- Cap-depth payment, per-occurrence accuracy, and corrected-area readback laws for a physical basis arc sample. -/
+structure PhysicalBasisArcSampleLaws (polynomials : RegularBasisPolynomials cap index box)
+    (first second : Fin genus) (target : Rational) (minimum floor depth : Nat)
+    (basis : AllSurfacePreparation regular domains (PeriodMatrix.standardDifferential first))
+    (request : PhysicalSourceRequest basis (PeriodMatrix.standardDifferential second) target minimum floor)
+    (pieceCounts : Fin basis.occurrences.length → Nat)
+    (schedule : PhysicalOccurrenceSchedule request pieceCounts)
+    (sampleBank : PhysicalBasisSampleBank (regular := regular) (domains := domains) basis)
+    (correctedArea : Gaussian) : Prop where
+  /-- The common cap depth pays every retained occurrence source schedule. -/
+  spatial : schedule.depth ≤ depth
+  /-- Every original physical occurrence sample meets its retained paired arc-error allowance. -/
+  accurate : ∀ i,
+    Norm.Basic.normSq (PhysicalArcAggregation.physicalArcError
+      (basis.occurrences[i.val]'i.isLt)
+      (polynomials.get first) (polynomials.get second) depth (sampleBank.samples.get i).centeredArea) <
+        request.allowance
+  /-- The area cache equals the exact sum of corrected original occurrence samples. -/
+  correctedArea_eq : correctedArea =
+    FiniteSum.Fin.sumFin (fun i => PhysicalArcAggregation.physicalArcValue (basis.occurrences[i.val]'i.isLt)
+      (polynomials.get first) (polynomials.get second) (sampleBank.samples.get i).centeredArea)
+
+set_option genInjectivity false in
 /-- A basis pair retains the actual physical samples and synchronized source owners. Its orientation- and
 chord-corrected area is computed once. -/
 structure PhysicalBasisArcSample (polynomials : RegularBasisPolynomials cap index box)
     (first second : Fin genus) (target : Rational) (minimum floor depth : Nat) where
-  /-- The original complete exterior preparation for the first basis differential. -/ prepared :
-    AllSurfacePreparation regular domains (PeriodMatrix.standardDifferential first)
-  /-- The original paired physical-source request for this basis pair and target. -/ request :
-    PhysicalSourceRequest prepared (PeriodMatrix.standardDifferential second) target minimum floor
-  /-- The actual physical piece count of each retained occurrence. -/ pieceCounts : Fin prepared.occurrences.length →
-    Nat
-  /-- The retained common physical, source and owner schedule for those original counts. -/ schedule :
-    PhysicalOccurrenceSchedule request pieceCounts
-  /-- The actual evaluations of the retained query-refined source plans using the original polynomial bank. -/ evaluated
-    : Evaluations schedule (depth := depth) (polynomials.get first) (polynomials.get second)
-  /-- The common cap depth pays every retained occurrence source schedule. -/ spatial : schedule.depth ≤ depth
-  /-- The actual finite edge counts of the retained physical samples. -/ counts : Fin prepared.occurrences.length → Nat
-  /-- The original retained physical occurrence values at those exact counts. -/ values :
-    PhysicalOccurrenceValues prepared counts
-  /-- The cached conjugate centered samples on the exact original values. -/ samples :
-    PhysicalOccurrenceSamples values
-  /-- Every original physical occurrence sample meets its retained paired arc-error allowance. -/ accurate : ∀ i,
-    Norm.Basic.normSq (PhysicalArcAggregation.physicalArcError
-    (prepared.occurrences[i.val]'i.isLt)
-    (polynomials.get first) (polynomials.get second) depth (samples.get i).centeredArea) < request.allowance
-  /-- The cached physical area with each original occurrence sign and endpoint chord restored. -/ correctedArea :
-    Gaussian
-  /-- The area cache equals the exact sum of corrected original occurrence samples. -/ correctedArea_eq : correctedArea
-    = FiniteSum.Fin.sumFin (fun i => PhysicalArcAggregation.physicalArcValue (prepared.occurrences[i.val]'i.isLt)
-    (polynomials.get first) (polynomials.get second) (samples.get i).centeredArea)
+  /-- The original complete exterior preparation for the first basis differential. -/
+  prepared : AllSurfacePreparation regular domains (PeriodMatrix.standardDifferential first)
+  /-- The original paired physical-source request for this basis pair and target. -/
+  request : PhysicalSourceRequest prepared (PeriodMatrix.standardDifferential second) target minimum floor
+  /-- The actual physical piece count of each retained occurrence. -/
+  pieceCounts : Fin prepared.occurrences.length → Nat
+  /-- The retained common physical, source and owner schedule for those original counts. -/
+  schedule : PhysicalOccurrenceSchedule request pieceCounts
+  /-- The actual evaluations of the retained query-refined source plans using the original polynomial bank. -/
+  evaluated : Evaluations schedule (depth := depth) (polynomials.get first) (polynomials.get second)
+  /-- The retained finite edge counts, physical occurrence values, and conjugate centered samples. -/
+  sampleBank : PhysicalBasisSampleBank (regular := regular) (domains := domains) prepared
+  /-- The cached physical area with each original occurrence sign and endpoint chord restored. -/
+  correctedArea : Gaussian
+  /-- Cap-depth payment, per-occurrence accuracy, and corrected-area readback laws. -/
+  laws : PhysicalBasisArcSampleLaws polynomials first second target minimum floor depth
+    prepared request pieceCounts schedule sampleBank correctedArea
 
 constructive_injectivity PhysicalBasisArcSample
 
 namespace PhysicalBasisArcSample
 variable {first second : Fin genus} {floor : Nat}
+
+/-- The actual finite edge counts of the retained physical samples. -/
+abbrev counts (sample : PhysicalBasisArcSample (regular := regular) (domains := domains)
+    polynomials first second target minimum floor depth) :
+    Fin sample.prepared.occurrences.length → Nat :=
+  sample.sampleBank.counts
+
+/-- The original retained physical occurrence values at those exact counts. -/
+abbrev values (sample : PhysicalBasisArcSample (regular := regular) (domains := domains)
+    polynomials first second target minimum floor depth) :
+    PhysicalOccurrenceValues sample.prepared sample.counts :=
+  sample.sampleBank.values
+
+/-- The cached conjugate centered samples on the exact original values. -/
+abbrev samples (sample : PhysicalBasisArcSample (regular := regular) (domains := domains)
+    polynomials first second target minimum floor depth) :
+    PhysicalOccurrenceSamples sample.values :=
+  sample.sampleBank.samples
+
+/-- The common cap depth pays every retained occurrence source schedule. -/
+theorem spatial (sample : PhysicalBasisArcSample (regular := regular) (domains := domains)
+    polynomials first second target minimum floor depth) :
+    sample.schedule.depth ≤ depth :=
+  sample.laws.spatial
+
+/-- Every original physical occurrence sample meets its retained paired arc-error allowance. -/
+theorem accurate (sample : PhysicalBasisArcSample (regular := regular) (domains := domains)
+    polynomials first second target minimum floor depth) :
+    ∀ i,
+      Norm.Basic.normSq (PhysicalArcAggregation.physicalArcError
+        (sample.prepared.occurrences[i.val]'i.isLt)
+        (polynomials.get first) (polynomials.get second) depth (sample.samples.get i).centeredArea) <
+          sample.request.allowance :=
+  sample.laws.accurate
+
+/-- The area cache equals the exact sum of corrected original occurrence samples. -/
+theorem correctedArea_eq (sample : PhysicalBasisArcSample (regular := regular) (domains := domains)
+    polynomials first second target minimum floor depth) :
+    sample.correctedArea =
+      FiniteSum.Fin.sumFin (fun i => PhysicalArcAggregation.physicalArcValue
+        (sample.prepared.occurrences[i.val]'i.isLt)
+        (polynomials.get first) (polynomials.get second) (sample.samples.get i).centeredArea) :=
+  sample.laws.correctedArea_eq
 
 /-- Retain the supplied basis-pair schedule, exact physical samples and accuracy certificates, and cache their corrected
 total area. -/
@@ -191,9 +259,20 @@ total area. -/
       (polynomials.get first) (polynomials.get second) depth (samples.get i).centeredArea) < request.allowance) :
     PhysicalBasisArcSample (regular := regular)
       (domains := domains) polynomials first second target minimum floor depth :=
-  ⟨basis, request, pieceCounts, schedule, evaluated, spatial, counts, values, samples, accurate,
-    FiniteSum.Fin.sumFin (fun i => PhysicalArcAggregation.physicalArcValue (basis.occurrences[i.val]'i.isLt)
-      (polynomials.get first) (polynomials.get second) (samples.get i).centeredArea), rfl⟩
+  { prepared := basis
+    request := request
+    pieceCounts := pieceCounts
+    schedule := schedule
+    evaluated := evaluated
+    sampleBank := { counts := counts, values := values, samples := samples }
+    correctedArea :=
+      FiniteSum.Fin.sumFin (fun i => PhysicalArcAggregation.physicalArcValue (basis.occurrences[i.val]'i.isLt)
+        (polynomials.get first) (polynomials.get second) (samples.get i).centeredArea)
+    laws := by
+      exact
+        { spatial := spatial
+          accurate := accurate
+          correctedArea_eq := rfl } }
 
 /-- The cached corrected physical area meets the requested error against the original cap attachment's forward basis
 boundary. -/

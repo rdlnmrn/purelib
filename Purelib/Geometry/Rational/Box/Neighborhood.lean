@@ -201,6 +201,39 @@ theorem innerBox_distance_lt {outer : Box} {center : Gaussian.Basic.Canonical}
   (Square.Centered.centeredSquare_normSq_sub_center_le center (radius_pos strict positive).le inside).trans_lt
     (two_mul_radius_sq_lt strict positive)
 
+/-- Pad the original box by the same retained nonnegative coordinate width on all four sides. -/
+@[expose] def padded (box : Box) (width : Fraction.Rational) (nonnegative : 0 ≤ width) : Box := by
+  have lower (a : Fraction.Rational) : a - width ≤ a :=
+    (Arithmetic.sub_le_sub_left_direct nonnegative a).trans_eq (by ring1)
+  have upper (a : Fraction.Rational) : a ≤ a + width :=
+    (show a = a + 0 by ring1).trans_le (Arithmetic.add_le_add_direct (Basic.le_refl a) nonnegative)
+  exact ⟨box.xLower - width, box.xUpper + width, box.yLower - width, box.yUpper + width,
+    (lower _).trans (box.x_valid.trans (upper _)), (lower _).trans (box.y_valid.trans (upper _))⟩
+
+/-- Every original member is strictly inside any positive padding of its same box. -/
+theorem padded_strictContains {box : Box} {width : Fraction.Rational} (positive : 0 < width)
+    {center : Gaussian.Basic.Canonical} (inside : box.Contains center) :
+    (padded box width positive.le).StrictContains center := by
+  have lower (a : Fraction.Rational) : a - width < a :=
+    (Arithmetic.sub_lt_sub_left_direct positive a).trans_eq (by ring1)
+  have upper (a : Fraction.Rational) : a < a + width :=
+    (show a = a + 0 by ring1).trans_lt (Arithmetic.add_lt_add_left_direct positive a)
+  exact ⟨(lower _).trans_le inside.1, inside.2.1.trans_lt (upper _),
+    (lower _).trans_le inside.2.2.1, inside.2.2.2.trans_lt (upper _)⟩
+
+/-- A square at any original member refines the same padding when its radius is below that padding. -/
+theorem centeredSquare_refines_padded {box : Box} {width radius : Fraction.Rational}
+    (widthNonnegative : 0 ≤ width) (radiusNonnegative : 0 ≤ radius) (bounded : radius ≤ width)
+    {center : Gaussian.Basic.Canonical} (inside : box.Contains center) :
+    (Square.Centered.Affine.centeredSquare center radius radiusNonnegative).Refines
+      (padded box width widthNonnegative) := by
+  have lower {a b : Fraction.Rational} (order : a ≤ b) : a - width ≤ b - radius :=
+    (Arithmetic.sub_le_sub_right_direct order width).trans
+      (Arithmetic.sub_le_sub_left_direct bounded b)
+  have upper {a b : Fraction.Rational} (order : a ≤ b) : a + radius ≤ b + width :=
+    (Arithmetic.add_le_add_right_direct order radius).trans (Arithmetic.add_le_add_direct (Basic.le_refl b) bounded)
+  exact ⟨lower inside.1, upper inside.2.1, lower inside.2.2.1, upper inside.2.2.2⟩
+
 end Neighborhood
 
 end Purelib.Geometry.Rational.Box

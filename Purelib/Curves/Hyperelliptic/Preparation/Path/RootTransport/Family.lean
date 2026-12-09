@@ -1,13 +1,13 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Step
-public import Purelib.RootIsolation.Newton.Restart.Separated.Overlap.Separation
+import Purelib.RootIsolation.Newton.Restart.Separated.Overlap.Separation
 public import Purelib.RootIsolation.Owner.Family.Basic
 public import Purelib.RootIsolation.Exact.Basic
 public import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Affine
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Integration.Partition.Interval
+import Purelib.Data.Rat.Interval.Partition
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-! # Simultaneous transport of the retained degree-indexed root family

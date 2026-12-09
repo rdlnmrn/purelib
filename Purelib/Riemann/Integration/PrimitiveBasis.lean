@@ -56,6 +56,8 @@ open Purelib.Riemann.Comparison.PrimitiveEdgeComparison (RegionClearance)
 open Purelib.Riemann.Normalization.InverseModelDerivativeBounds (DerivativeBounds)
 open Purelib.Riemann.Normalization.InverseModelPrimitiveBounds (PrimitiveDerivativeBounds)
 open Purelib.Polynomial.Geometry.EvaluationLower (coefficientPolynomial)
+open Purelib.Polynomial.Dense.Gaussian.Bounds.Box (denseEvalNormBound denseHornerNormBounds_nonneg
+  normSq_eval_le_denseEvalNormBound)
 
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian Polynomial Box half correction
   residualStep correction_residual residualStep_contracts Model)
@@ -92,10 +94,49 @@ structure NumeratorDerivativeBudget {polynomial : Polynomial} {box : Box}
 
 constructive_injectivity NumeratorDerivativeBudget
 
+open Purelib.Data in
+set_option genInjectivity false in
+/-- Cached numerator bounds and coefficient-independent error scales for a monomial primitive basis. -/
+structure BasisScales (count : Nat) where
+  /-- The structural vector of cached numerator norm bounds. -/
+  numeratorBounds : Data.Vector Coordinate count
+  /-- The cached sum of all numerator norm bounds. -/
+  totalNumerator : Coordinate
+  /-- The cached sum of all primitive remainder bounds. -/
+  totalRemainder : Coordinate
+  /-- The cached coefficient-independent Taylor error scale. -/
+  taylorScale : Coordinate
+  /-- The cached coefficient-independent inverse-root reading scale. -/
+  readingScale : Coordinate
+  /-- The cached coefficient-reading bound per unit squared coefficient norm. -/
+  coefficientScale : Coordinate
+
 open Purelib.Algebra in
+open Purelib.Polynomial in
+set_option genInjectivity false in
+/-- Monomial evaluation and aggregate scale identities for a primitive basis or preflight bank. -/
+structure BasisScaleLaws {polynomial : Polynomial} {siteCount count : Nat}
+    (patch : ContinuedNeighborhood polynomial siteCount) (scales : BasisScales count)
+    (numerators : Fin count → Polynomial) (remainderBounds : Fin count → Coordinate) : Prop where
+  /-- Every retained numerator evaluates as its indexed monomial. -/
+  numerator_eq : ∀ row point, (numerators row).eval point = point ^ row.val
+  /-- Every numerator cache equals its finite coefficient bound on the patch box. -/
+  numeratorBounds_eq : ∀ row,
+    scales.numeratorBounds row = denseEvalNormBound (numerators row) patch.box
+  /-- The numerator total equals the finite sum of the retained bounds. -/
+  totalNumerator_eq : scales.totalNumerator = FiniteSum.Fin.sumFin (fun row => scales.numeratorBounds row)
+  /-- The remainder total equals the finite sum of the retained per-term remainder bounds. -/
+  totalRemainder_eq : scales.totalRemainder = FiniteSum.Fin.sumFin remainderBounds
+  /-- The Taylor scale is twice the basis size times the remainder total. -/
+  taylorScale_eq : scales.taylorScale = 2 * (count : Coordinate) * scales.totalRemainder
+  /-- The reading scale is twice the basis size times the numerator total and inverse-error scale. -/
+  readingScale_eq : scales.readingScale = 2 * (count : Coordinate) * scales.totalNumerator * patch.inverseErrorScale
+  /-- The coefficient scale is the basis size times the numerator total divided by the retained positive root lower
+    bound. -/
+  coefficientScale_eq : scales.coefficientScale = (count : Coordinate) * scales.totalNumerator / patch.rootLower
+
 open Purelib.Riemann in
 open Purelib.Data in
-open Purelib.Polynomial in
 set_option genInjectivity false in
 /-- A monomial numerator bank and cached bounds prepared before choosing a refinement index.
 
@@ -103,36 +144,90 @@ The structural terms share one inverse-root derivative bound. Their numerator an
 reading and coefficient scales independently of a later coefficient vector. -/
 structure PrimitiveBasisPreflight {polynomial : Polynomial} {siteCount : Nat}
     (patch : ContinuedNeighborhood polynomial siteCount) (count : Nat) where
-  /-- Shared inverse-root derivative bounds for the patch's base model. -/ rootBounds : DerivativeBounds
-    (Readings.SeededPrimitiveBounds.clearance patch.base) patch.base.model
-  /-- The retained structural vector of numerator derivative budgets. -/ terms : Data.Vector
-    (NumeratorDerivativeBudget rootBounds) count
-  /-- Every retained numerator evaluates as its indexed monomial. -/ numerator_eq : ∀ row point, (terms
-    row).numerator.eval point = point ^ row.val
-  /-- The structural vector of cached numerator norm bounds. -/ numeratorBounds : Data.Vector Coordinate count
-  /-- Every numerator cache equals its finite coefficient bound on the patch box. -/ numeratorBounds_eq : ∀ row,
-    numeratorBounds row = Dense.Gaussian.Bounds.Box.denseEvalNormBound (terms row).numerator patch.box
-  /-- The cached sum of all numerator norm bounds. -/ totalNumerator : Coordinate
-  /-- The numerator total equals the finite sum of the retained bounds. -/ totalNumerator_eq : totalNumerator =
-    FiniteSum.Fin.sumFin (fun row => numeratorBounds row)
-  /-- The cached sum of all primitive remainder bounds. -/ totalRemainder : Coordinate
-  /-- The remainder total is the sum of four times each retained derivative bound. -/ totalRemainder_eq : totalRemainder
-    = FiniteSum.Fin.sumFin (fun row => 4 * (terms row).bounds.bound)
-  /-- The cached coefficient-independent Taylor error scale. -/ taylorScale : Coordinate
-  /-- The Taylor scale is twice the basis size times the remainder total. -/ taylorScale_eq : taylorScale = 2 * (count :
-    Coordinate) * totalRemainder
-  /-- The cached coefficient-independent inverse-root reading scale. -/ readingScale : Coordinate
-  /-- The reading scale is twice the basis size times the numerator total and inverse-error scale. -/ readingScale_eq :
-    readingScale = 2 * (count : Coordinate) * totalNumerator * patch.inverseErrorScale
-  /-- The cached coefficient-reading bound per unit squared coefficient norm. -/ coefficientScale : Coordinate
-  /-- The coefficient scale is the basis size times the numerator total divided by the retained positive root lower
-    bound. -/ coefficientScale_eq : coefficientScale = (count : Coordinate) * totalNumerator / patch.rootLower
+  /-- Shared inverse-root derivative bounds for the patch's base model. -/
+  rootBounds : DerivativeBounds (Readings.SeededPrimitiveBounds.clearance patch.base) patch.base.model
+  /-- The retained structural vector of numerator derivative budgets. -/
+  terms : Data.Vector (NumeratorDerivativeBudget rootBounds) count
+  /-- Cached numerator bounds and coefficient-independent error scales. -/
+  scales : BasisScales count
+  /-- Monomial evaluation and aggregate scale identities for the preflight bank. -/
+  laws : BasisScaleLaws patch scales (fun row => (terms row).numerator) (fun row => 4 * (terms row).bounds.bound)
 
 constructive_injectivity PrimitiveBasisPreflight
 
 end PrimitiveBasis
 
 namespace PrimitiveBasis.PrimitiveBasisPreflight
+
+section
+variable {polynomial : Polynomial} {siteCount count : Nat} {patch : ContinuedNeighborhood polynomial siteCount}
+
+/-- Every retained numerator evaluates as its indexed monomial. -/
+theorem numerator_eq (preflight : PrimitiveBasisPreflight patch count) :
+    ∀ row point, (preflight.terms row).numerator.eval point = point ^ row.val :=
+  preflight.laws.numerator_eq
+
+open Purelib.Data in
+/-- The structural vector of cached numerator norm bounds. -/
+abbrev numeratorBounds (preflight : PrimitiveBasisPreflight patch count) : Data.Vector Coordinate count :=
+  preflight.scales.numeratorBounds
+
+open Purelib.Polynomial in
+/-- Every numerator cache equals its finite coefficient bound on the patch box. -/
+theorem numeratorBounds_eq (preflight : PrimitiveBasisPreflight patch count) :
+    ∀ row, preflight.numeratorBounds row =
+      denseEvalNormBound (preflight.terms row).numerator patch.box :=
+  preflight.laws.numeratorBounds_eq
+
+/-- The cached sum of all numerator norm bounds. -/
+abbrev totalNumerator (preflight : PrimitiveBasisPreflight patch count) : Coordinate :=
+  preflight.scales.totalNumerator
+
+open Purelib.Algebra in
+/-- The numerator total equals the finite sum of the retained bounds. -/
+theorem totalNumerator_eq (preflight : PrimitiveBasisPreflight patch count) :
+    preflight.totalNumerator = FiniteSum.Fin.sumFin (fun row => preflight.numeratorBounds row) :=
+  preflight.laws.totalNumerator_eq
+
+/-- The cached sum of all primitive remainder bounds. -/
+abbrev totalRemainder (preflight : PrimitiveBasisPreflight patch count) : Coordinate :=
+  preflight.scales.totalRemainder
+
+open Purelib.Algebra in
+/-- The remainder total is the sum of four times each retained derivative bound. -/
+theorem totalRemainder_eq (preflight : PrimitiveBasisPreflight patch count) :
+    preflight.totalRemainder = FiniteSum.Fin.sumFin (fun row => 4 * (preflight.terms row).bounds.bound) :=
+  preflight.laws.totalRemainder_eq
+
+/-- The cached coefficient-independent Taylor error scale. -/
+abbrev taylorScale (preflight : PrimitiveBasisPreflight patch count) : Coordinate :=
+  preflight.scales.taylorScale
+
+/-- The Taylor scale is twice the basis size times the remainder total. -/
+theorem taylorScale_eq (preflight : PrimitiveBasisPreflight patch count) :
+    preflight.taylorScale = 2 * (count : Coordinate) * preflight.totalRemainder :=
+  preflight.laws.taylorScale_eq
+
+/-- The cached coefficient-independent inverse-root reading scale. -/
+abbrev readingScale (preflight : PrimitiveBasisPreflight patch count) : Coordinate :=
+  preflight.scales.readingScale
+
+/-- The reading scale is twice the basis size times the numerator total and inverse-error scale. -/
+theorem readingScale_eq (preflight : PrimitiveBasisPreflight patch count) :
+    preflight.readingScale = 2 * (count : Coordinate) * preflight.totalNumerator * patch.inverseErrorScale :=
+  preflight.laws.readingScale_eq
+
+/-- The cached coefficient-reading bound per unit squared coefficient norm. -/
+abbrev coefficientScale (preflight : PrimitiveBasisPreflight patch count) : Coordinate :=
+  preflight.scales.coefficientScale
+
+/-- The coefficient scale is the basis size times the numerator total divided by the retained positive root lower
+bound. -/
+theorem coefficientScale_eq (preflight : PrimitiveBasisPreflight patch count) :
+    preflight.coefficientScale = (count : Coordinate) * preflight.totalNumerator / patch.rootLower :=
+  preflight.laws.coefficientScale_eq
+
+end
 
 open Purelib.Algebra in
 open Purelib.Riemann in
@@ -149,32 +244,32 @@ def build {polynomial : Polynomial} {siteCount : Nat}
   let terms : Data.Vector (NumeratorDerivativeBudget rootBounds) count := Vector.Basic.vectorOfFn fun row =>
     let numerator := basisNumerator row
     ⟨numerator, PrimitiveDerivativeBounds.build rootBounds numerator⟩
-  let bounds := Vector.Basic.vectorOfFn fun row => Dense.Gaussian.Bounds.Box.denseEvalNormBound (terms row).numerator
+  let bounds := Vector.Basic.vectorOfFn fun row => denseEvalNormBound (terms row).numerator
     patch.box
   let total := FiniteSum.Fin.sumFin (fun row => bounds row)
   let totalRemainder := FiniteSum.Fin.sumFin (fun row => 4 * (terms row).bounds.bound)
   let rationalCount := Rational.Budget.Aggregate.countCoordinate count
   { rootBounds := rootBounds
     terms := terms
-    numerator_eq := fun row point => by rw [Vector.Basic.vectorOfFn_apply]; exact basisNumerator_eval row point
-    numeratorBounds := bounds
-    numeratorBounds_eq := fun row => Vector.Basic.vectorOfFn_apply _ row
-    totalNumerator := total
-    totalNumerator_eq := rfl
-    totalRemainder := totalRemainder
-    totalRemainder_eq := rfl
-    taylorScale := 2 * rationalCount * totalRemainder
-    taylorScale_eq := by dsimp only [rationalCount]; rw [Rational.Budget.Aggregate.countCoordinate_eq]
-    readingScale := 2 * rationalCount * total * patch.inverseErrorScale
-    readingScale_eq := by dsimp only [rationalCount]; rw [Rational.Budget.Aggregate.countCoordinate_eq]
-    coefficientScale := rationalCount * total / patch.rootLower
-    coefficientScale_eq := by dsimp only [rationalCount]; rw [Rational.Budget.Aggregate.countCoordinate_eq] }
+    scales :=
+      { numeratorBounds := bounds
+        totalNumerator := total
+        totalRemainder := totalRemainder
+        taylorScale := 2 * rationalCount * totalRemainder
+        readingScale := 2 * rationalCount * total * patch.inverseErrorScale
+        coefficientScale := rationalCount * total / patch.rootLower }
+    laws :=
+      { numerator_eq := fun row point => by rw [Vector.Basic.vectorOfFn_apply]; exact basisNumerator_eval row point
+        numeratorBounds_eq := fun row => Vector.Basic.vectorOfFn_apply _ row
+        totalNumerator_eq := rfl
+        totalRemainder_eq := rfl
+        taylorScale_eq := by dsimp only [rationalCount]; rw [Rational.Budget.Aggregate.countCoordinate_eq]
+        readingScale_eq := by dsimp only [rationalCount]; rw [Rational.Budget.Aggregate.countCoordinate_eq]
+        coefficientScale_eq := by dsimp only [rationalCount]; rw [Rational.Budget.Aggregate.countCoordinate_eq] } }
 
 end PrimitiveBasis.PrimitiveBasisPreflight
 
-open Purelib.Algebra in
 open Purelib.Data in
-open Purelib.Polynomial in
 set_option genInjectivity false in
 /-- A retained bank of monomial primitive models at one continuation index.
 
@@ -183,29 +278,12 @@ reused for every coefficient vector. -/
 structure PrimitiveBasis {polynomial : Polynomial} {siteCount : Nat}
     (patch : ContinuedNeighborhood polynomial siteCount) (index count : Nat) where
   /-- The retained structural vector of numerator primitive models. -/
-  terms : Data.Vector (PrimitiveBasis.NumeratorPrimitive
-    patch index) count
-  /-- Every retained numerator evaluates as its indexed monomial. -/ numerator_eq : ∀ row point, (terms
-    row).numerator.eval point = point ^ row.val
-  /-- The structural vector of cached numerator norm bounds. -/ numeratorBounds : Data.Vector Coordinate count
-  /-- Every numerator cache equals its finite coefficient bound on the patch box. -/ numeratorBounds_eq : ∀ row,
-    numeratorBounds row =
-    Dense.Gaussian.Bounds.Box.denseEvalNormBound (terms row).numerator patch.box
-  /-- The cached sum of all numerator norm bounds. -/ totalNumerator : Coordinate
-  /-- The numerator total equals the finite sum of the retained bounds. -/ totalNumerator_eq : totalNumerator =
-    FiniteSum.Fin.sumFin (fun row => numeratorBounds row)
-  /-- The cached sum of all primitive remainder bounds. -/ totalRemainder : Coordinate
-  /-- The remainder total equals the finite sum of the retained per-term bounds. -/ totalRemainder_eq : totalRemainder =
-    FiniteSum.Fin.sumFin (fun row => (terms row).model.primitive.remainderBound)
-  /-- The cached coefficient-independent Taylor error scale. -/ taylorScale : Coordinate
-  /-- The Taylor scale is twice the basis size times the remainder total. -/ taylorScale_eq : taylorScale = 2 * (count :
-    Coordinate) * totalRemainder
-  /-- The cached coefficient-independent inverse-root reading scale. -/ readingScale : Coordinate
-  /-- The reading scale is twice the basis size times the numerator total and inverse-error scale. -/ readingScale_eq :
-    readingScale = 2 * (count : Coordinate) * totalNumerator * patch.inverseErrorScale
-  /-- The cached coefficient-reading bound per unit squared coefficient norm. -/ coefficientScale : Coordinate
-  /-- The coefficient scale is the basis size times the numerator total divided by the retained positive root lower
-    bound. -/ coefficientScale_eq : coefficientScale = (count : Coordinate) * totalNumerator / patch.rootLower
+  terms : Data.Vector (PrimitiveBasis.NumeratorPrimitive patch index) count
+  /-- Cached numerator bounds and coefficient-independent error scales. -/
+  scales : PrimitiveBasis.BasisScales count
+  /-- Monomial evaluation and aggregate scale identities for the primitive bank. -/
+  laws : PrimitiveBasis.BasisScaleLaws patch scales (fun row => (terms row).numerator)
+    (fun row => (terms row).model.primitive.remainderBound)
 
 constructive_injectivity PrimitiveBasis
 
@@ -213,6 +291,71 @@ namespace PrimitiveBasis
 
 variable {polynomial : Polynomial} {siteCount index count : Nat}
   {patch : ContinuedNeighborhood polynomial siteCount}
+
+/-- Every retained numerator evaluates as its indexed monomial. -/
+theorem numerator_eq (basis : PrimitiveBasis patch index count) :
+    ∀ row point, (basis.terms row).numerator.eval point = point ^ row.val :=
+  basis.laws.numerator_eq
+
+open Purelib.Data in
+/-- The structural vector of cached numerator norm bounds. -/
+abbrev numeratorBounds (basis : PrimitiveBasis patch index count) : Data.Vector Coordinate count :=
+  basis.scales.numeratorBounds
+
+open Purelib.Polynomial in
+/-- Every numerator cache equals its finite coefficient bound on the patch box. -/
+theorem numeratorBounds_eq (basis : PrimitiveBasis patch index count) :
+    ∀ row, basis.numeratorBounds row =
+      denseEvalNormBound (basis.terms row).numerator patch.box :=
+  basis.laws.numeratorBounds_eq
+
+/-- The cached sum of all numerator norm bounds. -/
+abbrev totalNumerator (basis : PrimitiveBasis patch index count) : Coordinate :=
+  basis.scales.totalNumerator
+
+open Purelib.Algebra in
+/-- The numerator total equals the finite sum of the retained bounds. -/
+theorem totalNumerator_eq (basis : PrimitiveBasis patch index count) :
+    basis.totalNumerator = FiniteSum.Fin.sumFin (fun row => basis.numeratorBounds row) :=
+  basis.laws.totalNumerator_eq
+
+/-- The cached sum of all primitive remainder bounds. -/
+abbrev totalRemainder (basis : PrimitiveBasis patch index count) : Coordinate :=
+  basis.scales.totalRemainder
+
+open Purelib.Algebra in
+/-- The remainder total equals the finite sum of the retained per-term bounds. -/
+theorem totalRemainder_eq (basis : PrimitiveBasis patch index count) :
+    basis.totalRemainder = FiniteSum.Fin.sumFin (fun row => (basis.terms row).model.primitive.remainderBound) :=
+  basis.laws.totalRemainder_eq
+
+/-- The cached coefficient-independent Taylor error scale. -/
+abbrev taylorScale (basis : PrimitiveBasis patch index count) : Coordinate :=
+  basis.scales.taylorScale
+
+/-- The Taylor scale is twice the basis size times the remainder total. -/
+theorem taylorScale_eq (basis : PrimitiveBasis patch index count) :
+    basis.taylorScale = 2 * (count : Coordinate) * basis.totalRemainder :=
+  basis.laws.taylorScale_eq
+
+/-- The cached coefficient-independent inverse-root reading scale. -/
+abbrev readingScale (basis : PrimitiveBasis patch index count) : Coordinate :=
+  basis.scales.readingScale
+
+/-- The reading scale is twice the basis size times the numerator total and inverse-error scale. -/
+theorem readingScale_eq (basis : PrimitiveBasis patch index count) :
+    basis.readingScale = 2 * (count : Coordinate) * basis.totalNumerator * patch.inverseErrorScale :=
+  basis.laws.readingScale_eq
+
+/-- The cached coefficient-reading bound per unit squared coefficient norm. -/
+abbrev coefficientScale (basis : PrimitiveBasis patch index count) : Coordinate :=
+  basis.scales.coefficientScale
+
+/-- The coefficient scale is the basis size times the numerator total divided by the retained positive root lower
+bound. -/
+theorem coefficientScale_eq (basis : PrimitiveBasis patch index count) :
+    basis.coefficientScale = (count : Coordinate) * basis.totalNumerator / patch.rootLower :=
+  basis.laws.coefficientScale_eq
 
 open Purelib.Algebra in
 open Purelib.Data in
@@ -228,24 +371,21 @@ def ofPreflight (preflight : PrimitiveBasisPreflight patch count) (index : Nat) 
       model := PrimitiveModel.ofBounds patch index (preflight.terms row).numerator (preflight.terms row).bounds
         rootModel rfl }
   { terms := terms
-    numerator_eq := fun row point => by rw [Vector.Basic.vectorOfFn_apply]; exact preflight.numerator_eq row point
-    numeratorBounds := preflight.numeratorBounds
-    numeratorBounds_eq := fun row => by rw [Vector.Basic.vectorOfFn_apply]; exact preflight.numeratorBounds_eq row
-    totalNumerator := preflight.totalNumerator
-    totalNumerator_eq := preflight.totalNumerator_eq
-    totalRemainder := preflight.totalRemainder
-    totalRemainder_eq := by
-      rw [preflight.totalRemainder_eq]
-      apply FiniteSum.Fin.sumFin_congr
-      intro row
-      rw [Vector.Basic.vectorOfFn_apply]
-      rfl
-    taylorScale := preflight.taylorScale
-    taylorScale_eq := preflight.taylorScale_eq
-    readingScale := preflight.readingScale
-    readingScale_eq := preflight.readingScale_eq
-    coefficientScale := preflight.coefficientScale
-    coefficientScale_eq := preflight.coefficientScale_eq }
+    scales := preflight.scales
+    laws :=
+      { numerator_eq := fun row point => by rw [Vector.Basic.vectorOfFn_apply]; exact preflight.numerator_eq row point
+        numeratorBounds_eq := fun row => by rw [Vector.Basic.vectorOfFn_apply]; exact preflight.numeratorBounds_eq row
+        totalNumerator_eq := preflight.totalNumerator_eq
+        totalRemainder_eq := by
+          change preflight.totalRemainder = _
+          rw [preflight.totalRemainder_eq]
+          apply FiniteSum.Fin.sumFin_congr
+          intro row
+          rw [Vector.Basic.vectorOfFn_apply]
+          rfl
+        taylorScale_eq := preflight.taylorScale_eq
+        readingScale_eq := preflight.readingScale_eq
+        coefficientScale_eq := preflight.coefficientScale_eq } }
 
 /-- Prepare monomial bounds and construct their shared primitive bank at the specified index. -/
 def build (patch : ContinuedNeighborhood polynomial siteCount) (index count : Nat) :
@@ -289,7 +429,7 @@ open Purelib.Polynomial in
 theorem numeratorBound_nonnegative (basis : PrimitiveBasis patch index count) (row : Fin count) :
     0 ≤ basis.numeratorBounds row := by
   rw [basis.numeratorBounds_eq]
-  exact (Dense.Gaussian.Bounds.Box.denseHornerNormBounds_nonneg _ _).1
+  exact (denseHornerNormBounds_nonneg _ _).1
 
 /-- The cached total numerator bound is nonnegative. -/
 theorem totalNumerator_nonnegative (basis : PrimitiveBasis patch index count) : 0 ≤ basis.totalNumerator := by
@@ -313,7 +453,7 @@ open Purelib.Polynomial in
 theorem numerator_le_total (basis : PrimitiveBasis patch index count) (row : Fin count)
     {point : Gaussian} (inside : patch.box.Contains point) : normSq ((basis.terms row).numerator.eval point) ≤
       basis.totalNumerator := by
-  have localBound := Dense.Gaussian.Bounds.Box.normSq_eval_le_denseEvalNormBound (basis.terms row).numerator inside
+  have localBound := normSq_eval_le_denseEvalNormBound (basis.terms row).numerator inside
   rw [← basis.numeratorBounds_eq, Gaussian.Norm.Basic.normSq_eq_canonical] at localBound
   rw [basis.totalNumerator_eq]
   exact localBound.trans (entry_le_sum _ basis.numeratorBound_nonnegative row)

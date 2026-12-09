@@ -14,7 +14,7 @@ import Purelib.Riemann.RootContinuation.NewtonBandWindowCircuits
 import Purelib.Riemann.RootContinuation.NewtonBandWindowHole
 import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Boundary.PolarizedWordArea
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.AreaRequests
@@ -98,7 +98,7 @@ open Purelib.Topology.Mesh
 
 open Purelib.Topology.Polygon
 
-open Purelib.Topology.Surface.Boundary.PolarizedWordArea
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea
 
 public section
 
@@ -133,7 +133,8 @@ open Purelib.Curves.Hyperelliptic.Meshes.Newton.BandWindowSelectedRequest (selec
 open Purelib.Curves.Hyperelliptic.Meshes.Newton.BandHolePolygonRequest (holePolygonRequest)
 open Purelib.Riemann.RootContinuation.NewtonBandWindowCircuits (fineCompiler)
 open Purelib.Riemann.RootContinuation.NewtonBandWindowHole (fineHole)
-open Purelib.Topology.Surface.Boundary.PolarizedWordArea.BilinearPolarization (extract_wordArea_mix)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea.BilinearPolarization
+  (extract_wordArea_mix)
 open Purelib.Riemann.Periods.PeriodMatrix (standardDifferential)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Rat.Fraction.Compatibility

@@ -14,7 +14,7 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.EnergyBounds
-import Purelib.Riemann.Periods.PrimitiveTriangleBilinear
+import Purelib.Riemann.Periods.PrimitiveTriangleBilinear.Determinant
 import Purelib.Tactic.Ring
 
 public section

@@ -1,6 +1,6 @@
 module
 import Purelib.Data.Rat.Fraction
-public import Purelib.Data.Rat.Fraction.Cast
+import Purelib.Data.Rat.Fraction.Cast
 public import Purelib.Data.Rat.Rounding.Floor
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Field

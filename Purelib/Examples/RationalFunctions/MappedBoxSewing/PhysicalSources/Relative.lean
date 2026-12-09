@@ -122,9 +122,10 @@ private theorem position (side : Fin 4) (time : Rational) (lower : 0 ≤ time) (
 
 /-- Exact finite coefficient tables identify the same retained Trace source first bank with the true side velocity. -/
 private theorem source_first_identity (side : Fin 4) (coordinate : Fin 2) :
-    (((Traces.retained.get side).sourcePartials.get 0).get coordinate).Identity
+    (((Traces.retained.get side).coordinate.sourcePartials.get 0).get coordinate).Identity
       (RationalFunction.constant (Point.environment (sourceVelocities.get side) coordinate)) := by
-  rewrite [(Traces.retained.get side).sourcePartials_eq 0 coordinate, (Traces.retained.get side).source_eq]
+  rewrite [(Traces.retained.get side).coordinate.sourcePartials_eq 0 coordinate,
+    (Traces.retained.get side).coordinate.source_eq]
   have cases : ∀ coordinate : Fin 2, coordinate = 0 ∨ coordinate = 1 := by decide
   rcases side_cases side with rfl | rfl | rfl | rfl <;>
     rcases cases coordinate with rfl | rfl <;> decide
@@ -132,11 +133,11 @@ private theorem source_first_identity (side : Fin 4) (coordinate : Fin 2) :
 /-- Differentiating the actual first-bank coefficient identity derives zero acceleration on each original side. -/
 public theorem source_second_zero (side : Fin 4) (coordinate : Fin 2) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
-    ((((Traces.retained.get side).sourcePartials.get 0).get coordinate).derivative 0).eval
+    ((((Traces.retained.get side).coordinate.sourcePartials.get 0).get coordinate).derivative 0).eval
       (Point.environment (⟨time, 0⟩ : Point Rational)) = 0 :=
   ((source_first_identity side coordinate).derivative_eval 0 (Point.environment (⟨time, 0⟩ : Point Rational))
-    (RationalMap.FirstDerivatives.defined (Traces.retained.get side).sourcePartials
-      (Traces.retained.get side).sourcePartials_eq _
+    (RationalMap.FirstDerivatives.defined (Traces.retained.get side).coordinate.sourcePartials
+      (Traces.retained.get side).coordinate.sourcePartials_eq _
       ((Traces.retained.get side).source_defined time (source_defined side time lower upper)) 0 coordinate)
     (RationalFunction.defined_constant _ _)).trans (RationalFunction.derivative_eval_constant _ _ _)
 
@@ -148,9 +149,9 @@ private def TangentReading (side : Fin 4) (time : Rational) : Prop :=
     let point := sourcePrepared.chartPoint time
     let velocity := sourcePrepared.chartTangent time
     let acceleration : Point Rational :=
-      ⟨(((traceRow.sourcePartials.get 0).get 0).derivative 0).eval
+      ⟨(((traceRow.coordinate.sourcePartials.get 0).get 0).derivative 0).eval
           (Point.environment (⟨time, 0⟩ : Point Rational)),
-        (((traceRow.sourcePartials.get 0).get 1).derivative 0).eval
+        (((traceRow.coordinate.sourcePartials.get 0).get 1).derivative 0).eval
           (Point.environment (⟨time, 0⟩ : Point Rational))⟩
     row.preparation.tangent 1 time =
       ⟨((sourceMetric.xx.derivative 0).eval (Point.environment point) * velocity.x +
@@ -189,7 +190,7 @@ public theorem frame_position (side : Fin 4) (time : Rational) (lower : 0 ≤ ti
 
 /-- The exact product proposition retains both whole preparations and the original Jacobian/frame tuple. -/
 @[expose] public def ProductReading (side : Fin 4) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) : Prop :=
-    (Traces.retained.get side).outputPrepared.position 1 time *
+    (Traces.retained.get side).output.outputPrepared.position 1 time *
         (retained.get side).preparation.position 1 time =
       Pair.scale (sourceMetric.xx.eval (Point.environment ((sourcePreparations.get side).chartPoint time)))
         ⟨(Point.Vector.transform (unitFrame side time lower upper).map.matrix

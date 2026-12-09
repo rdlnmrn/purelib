@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Rational.Polygon.Vertical.Period.SourceBoundary.Clock.Intrinsic
-public import Purelib.Integration.Partition.Interval.Reading.Clock
+import Purelib.Integration.Partition.Interval.Reading.Clock
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.List.Fold
 import Purelib.Data.List.Map

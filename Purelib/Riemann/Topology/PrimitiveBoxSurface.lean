@@ -19,6 +19,7 @@ import Purelib.Polynomial.Geometry.EvaluationLower
 import Purelib.Topology.Polygon.Stokes
 
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
+public import Purelib.Riemann.Topology.TriangulatedPartition
 public import Purelib.Riemann.Topology.PrimitiveSurfaceBudget
 public import Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary
 import Purelib.Tactic.Ring
@@ -71,7 +72,7 @@ open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 open _root_.Purelib.Riemann.Integration (PrimitiveBasis)
 open _root_.Purelib.Riemann.Integration.PrimitiveBasis (PrimitiveBasisPreflight Coefficients)
 open _root_.Purelib.Riemann.Topology (PrimitiveSurfaceBudget)
-open Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation (TriangulatedPartition boxTriangles)
+open Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation (boxTriangles)
 open Purelib.Riemann.Topology.PreparedSurfacePartitions (BoxPartition)
 open Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary (rectangleBoundary)
 
@@ -362,24 +363,27 @@ def sample (readings : Readings surface) (coefficients : Coefficients count) :
       have secondEq : certificate.secondBudget = secondBudget := budgets.2.1
       have mixedEq : certificate.mixedBudget = mixedBudget := budgets.2.2
       exact
-        { firstBudget := firstBudget
-          secondBudget := secondBudget
-          mixedBudget := mixedBudget
-          firstBudget_nonnegative := certificate.firstBudget_nonnegative.trans_eq firstEq
-          secondBudget_nonnegative := certificate.secondBudget_nonnegative.trans_eq secondEq
-          mixedBudget_nonnegative := certificate.mixedBudget_nonnegative.trans_eq mixedEq
-          firstProductBound := by
-            dsimp only [primitives, faceCoefficients]
-            simp only [Vector.Basic.vectorOfFn_apply]
-            exact certificate.firstProductBound.trans_eq (congrArg (fun value => value ^ 2) firstEq)
-          secondProductBound := by
-            dsimp only [primitives, faceCoefficients]
-            simp only [Vector.Basic.vectorOfFn_apply]
-            exact certificate.secondProductBound.trans_eq (congrArg (fun value => value ^ 2) secondEq)
-          mixedProductBound := by
-            dsimp only [primitives, faceCoefficients]
-            simp only [Vector.Basic.vectorOfFn_apply]
-            exact certificate.mixedProductBound.trans_eq (congrArg (fun value => value ^ 2) mixedEq) })
+        { first :=
+            { budget := firstBudget
+              nonnegative := certificate.firstBudget_nonnegative.trans_eq firstEq
+              productBound := by
+                dsimp only [primitives, faceCoefficients]
+                simp only [Vector.Basic.vectorOfFn_apply]
+                exact certificate.firstProductBound.trans_eq (congrArg (fun value => value ^ 2) firstEq) }
+          second :=
+            { budget := secondBudget
+              nonnegative := certificate.secondBudget_nonnegative.trans_eq secondEq
+              productBound := by
+                dsimp only [primitives, faceCoefficients]
+                simp only [Vector.Basic.vectorOfFn_apply]
+                exact certificate.secondProductBound.trans_eq (congrArg (fun value => value ^ 2) secondEq) }
+          mixed :=
+            { budget := mixedBudget
+              nonnegative := certificate.mixedBudget_nonnegative.trans_eq mixedEq
+              productBound := by
+                dsimp only [primitives, faceCoefficients]
+                simp only [Vector.Basic.vectorOfFn_apply]
+                exact certificate.mixedProductBound.trans_eq (congrArg (fun value => value ^ 2) mixedEq) } })
 
 open Purelib.Algebra in
 open Purelib.Data in

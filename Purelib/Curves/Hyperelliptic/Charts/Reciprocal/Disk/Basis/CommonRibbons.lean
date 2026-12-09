@@ -42,6 +42,7 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartTraces
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonConnectorBudget
+public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonRibbonValues
 import Purelib.Integration.Path.BoundaryRibbon
 import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
 import Mathlib.Algebra.Ring.Defs
@@ -129,31 +130,6 @@ variable {energyTarget : Normalization.InverseRootPolynomial.Coordinate} {energy
 namespace Connectors
 
 variable {coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus}
-
-/-- The signed physical ribbons between consecutive original chart fan samples.
-
-Each ribbon retains both cached endpoint potentials and subtracts the actual connector endpoint area. -/
-@[expose] def ribbonValues : {intervals : List
-  (CommonCover.BasisCommonInterval cover covers)} →
-    (requests : CommonChartSchedule.BasisCommonChartRequests regular depth
-      target sourceTarget floor sourceFloor intervals) →
-    {plans : CommonChartSchedule.BasisCommonChartRequests.Plans capSample
-      polynomials minimum requests} → {readings :
-      CommonChartReadings.BasisCommonChartRequests.Plans.Readings anchorBank
-      bank stage requests plans} →
-    (energies : CommonChartEnergy.Energies energyTarget energyFloor
-      energyDepth requests plans readings) →
-    CommonEnergySamples.EnergySamples coefficients requests plans readings
-      energies →
-    CommonConnectorBank.Connectors coefficients energyDepth joinTarget
-      requests plans readings → List Normalization.InverseRootPolynomial.Gaussian
-  | _, .nil, _, _, _, _, _ => []
-  | _, .cons _ .nil, _, _, _, _, _ => []
-  | _, .cons _ (.cons next remaining), _, _, energies, samples, connectors =>
-      (samples.2.1.firstPotential - samples.1.lastPotential -
-        Path.BoundaryRibbon.area connectors.1.firstValue connectors.1.lastValue) ::
-      Connectors.ribbonValues (.cons next
-        remaining) energies.2 samples.2 connectors.2
 
 /-- Every retained signed ribbon meets the original connector target weighted by the squared coefficient norm. -/
 theorem ribbonValues_bounded : {intervals : List

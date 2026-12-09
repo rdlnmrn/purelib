@@ -67,14 +67,14 @@ open Purelib.RationalFunctions.Curve (RationalCurve)
 open Purelib.RationalFunctions.Curve.RationalCurve
 
 variable {metric : Field} {metricPartials : Field.Expressions metric}
-variable {connectionExpressions : Expressions metric metricPartials}
-variable {curvature : Curvature.Expressions connectionExpressions} {parameter : Rational}
-variable {density : RationalFunction 2}
-variable {factorization : Field.DeterminantFactor.Factorization metric parameter density}
-variable {factor : Field.DeterminantFactor metric parameter density}
-variable {scaled : Scaled curvature factorization}
-variable {map : RationalMap} {expressions : RationalMap.Expressions map}
-variable {pullback : Field.Pullback metric expressions}
+  {connectionExpressions : Expressions metric metricPartials}
+  {curvature : Curvature.Expressions connectionExpressions} {parameter : Rational}
+  {density : RationalFunction 2}
+  {factorization : Field.DeterminantFactor.Factorization metric parameter density}
+  {factor : Field.DeterminantFactor metric parameter density}
+  {scaled : Scaled curvature factorization}
+  {map : RationalMap} {expressions : RationalMap.Expressions map}
+  {pullback : Field.Pullback metric expressions}
 
 /-- Contract the actual two stored frame-turning coefficients with the supplied physical velocity. -/
 @[expose] def along (change : FrameChange scaled pullback) (point velocity : Point Rational) : Rational :=
@@ -108,10 +108,10 @@ private theorem alongEtaOfCoordinates (change : FrameChange scaled pullback) (po
 section
 
 variable {point : Point Rational} {admitted : expressions.Admitted point}
-variable (mapData : RationalMap.Differential expressions point admitted)
-variable {targetAdmitted : metric.Admitted mapData.image}
-variable {targetData : Field.Differential metric mapData.image targetAdmitted}
-variable (frame : Gram.Frame targetData.form (factor.parameterMap targetData) (⟨1, 0⟩ : Point Rational))
+  (mapData : RationalMap.Differential expressions point admitted)
+  {targetAdmitted : metric.Admitted mapData.image}
+  {targetData : Field.Differential metric mapData.image targetAdmitted}
+  (frame : Gram.Frame targetData.form (factor.parameterMap targetData) (⟨1, 0⟩ : Point Rational))
 
 include mapData frame
 
@@ -222,33 +222,15 @@ namespace Trace
 end Trace
 
 set_option genInjectivity false in
-/-- A retained quotient-curve realization of the original frame change along one original prepared curve.
-
-The original frame change and source preparation remain indices. The bank
-adds a coordinate map with proved source-indexed domain, point and tangent
-readings, a supplied output curve preparation and scalar-integrand provenance.
-Its output reads that same retained coordinate bank. It reuses
-the original map, curve, derivative and expression owners; uniform scanner
-evidence is supplied independently afterwards.
--/
-structure Trace (change : FrameChange scaled pullback) {curve : RationalCurve} {start stop : Rational}
-    (prepared : Turning.Prepared curve start stop) where
-  /-- The retained original source curve map. -/
-  source : RationalMap
+/-- Specification and source-indexed reading laws for a retained coordinate trace. -/
+structure CoordinateTraceLaws (change : FrameChange scaled pullback) {curve : RationalCurve}
+    {start stop : Rational} (prepared : Turning.Prepared curve start stop)
+    (source : RationalMap) (sourcePartials : FirstDerivatives)
+    (coordinates : RationalMap) (partials : FirstDerivatives) : Prop where
   /-- The source map consumes the same original prepared coordinate tables. -/
   source_eq : source = prepared.rationalMap 0
-  /-- The supplied actual source map partial bank. -/
-  sourcePartials : FirstDerivatives
   /-- Every retained first entry is the same original source coordinate derivative. -/
   sourcePartials_eq : FirstDerivatives.Equations source sourcePartials
-  /-- The original source clearing bank, retained for full compositions and later constructions. -/
-  clearing : Source (Point.environment source)
-  /-- The retained source-restricted frame-coordinate map. -/
-  coordinates : RationalMap
-  /-- When supplied, the original full coordinate composition keeps its shared clearing bank. -/
-  coordinateComposition : Option (RationalMap.Composition.Realization change.coordinates source clearing coordinates)
-  /-- The supplied actual coordinate partial bank. -/
-  partials : FirstDerivatives
   /-- Every retained first entry differentiates the same retained coordinate map. -/
   partials_eq : FirstDerivatives.Equations coordinates partials
   /-- Original source and frame domains admit the retained coordinate map. -/
@@ -265,29 +247,111 @@ structure Trace (change : FrameChange scaled pullback) {curve : RationalCurve} {
     (⟨((partials.get 0).get 0).eval (Point.environment (⟨time, 0⟩ : Point Rational)),
       ((partials.get 0).get 1).eval (Point.environment (⟨time, 0⟩ : Point Rational))⟩ : Point Rational) =
       change.coordinateTangent (prepared.chartPoint time) (prepared.chartTangent time)
+
+set_option genInjectivity false in
+/-- Retained source map, clearing, composite frame-coordinate map, first-partial banks and source-indexed readings. -/
+structure CoordinateTrace (change : FrameChange scaled pullback) {curve : RationalCurve} {start stop : Rational}
+    (prepared : Turning.Prepared curve start stop) where
+  /-- The retained original source curve map. -/
+  source : RationalMap
+  /-- The supplied actual source map partial bank. -/
+  sourcePartials : FirstDerivatives
+  /-- The original source clearing bank, retained for full compositions and later constructions. -/
+  clearing : Source (Point.environment source)
+  /-- The retained source-restricted frame-coordinate map. -/
+  coordinates : RationalMap
+  /-- When supplied, the original full coordinate composition keeps its shared clearing bank. -/
+  coordinateComposition : Option (RationalMap.Composition.Realization change.coordinates source clearing coordinates)
+  /-- The supplied actual coordinate partial bank. -/
+  partials : FirstDerivatives
+  /-- Specification and source-indexed reading laws for the retained coordinate trace. -/
+  laws : CoordinateTraceLaws change prepared source sourcePartials coordinates partials
+
+constructive_injectivity CoordinateTrace
+
+namespace CoordinateTrace
+
+/-- The source map consumes the same original prepared coordinate tables. -/
+theorem source_eq {change : FrameChange scaled pullback} {curve : RationalCurve} {start stop : Rational}
+    {prepared : Turning.Prepared curve start stop} (coordinate : CoordinateTrace change prepared) :
+    coordinate.source = prepared.rationalMap 0 :=
+  coordinate.laws.source_eq
+
+/-- Every retained first entry is the same original source coordinate derivative. -/
+theorem sourcePartials_eq {change : FrameChange scaled pullback} {curve : RationalCurve} {start stop : Rational}
+    {prepared : Turning.Prepared curve start stop} (coordinate : CoordinateTrace change prepared) :
+    FirstDerivatives.Equations coordinate.source coordinate.sourcePartials :=
+  coordinate.laws.sourcePartials_eq
+
+/-- Every retained first entry differentiates the same retained coordinate map. -/
+theorem partials_eq {change : FrameChange scaled pullback} {curve : RationalCurve} {start stop : Rational}
+    {prepared : Turning.Prepared curve start stop} (coordinate : CoordinateTrace change prepared) :
+    FirstDerivatives.Equations coordinate.coordinates coordinate.partials :=
+  coordinate.laws.partials_eq
+
+/-- Original source and frame domains admit the retained coordinate map. -/
+theorem coordinateDefined {change : FrameChange scaled pullback} {curve : RationalCurve} {start stop : Rational}
+    {prepared : Turning.Prepared curve start stop} (coordinate : CoordinateTrace change prepared) :
+    ∀ time, curve.denominatorAt time ≠ 0 →
+      change.coordinates.Defined (prepared.chartPoint time) →
+      coordinate.coordinates.Defined (⟨time, 0⟩ : Point Rational) :=
+  coordinate.laws.coordinateDefined
+
+/-- The retained coordinate map reads the original frame at the original source point. -/
+theorem coordinateEval {change : FrameChange scaled pullback} {curve : RationalCurve} {start stop : Rational}
+    {prepared : Turning.Prepared curve start stop} (coordinate : CoordinateTrace change prepared) :
+    ∀ time, curve.denominatorAt time ≠ 0 →
+      change.coordinates.Defined (prepared.chartPoint time) →
+      coordinate.coordinates.eval (⟨time, 0⟩ : Point Rational) =
+        change.coordinates.eval (prepared.chartPoint time) :=
+  coordinate.laws.coordinateEval
+
+/-- Its actual first bank reads the original frame derivative on the source tangent. -/
+theorem coordinateFirst {change : FrameChange scaled pullback} {curve : RationalCurve} {start stop : Rational}
+    {prepared : Turning.Prepared curve start stop} (coordinate : CoordinateTrace change prepared) :
+    ∀ time, curve.denominatorAt time ≠ 0 →
+      change.coordinates.Defined (prepared.chartPoint time) →
+      (⟨((coordinate.partials.get 0).get 0).eval (Point.environment (⟨time, 0⟩ : Point Rational)),
+        ((coordinate.partials.get 0).get 1).eval (Point.environment (⟨time, 0⟩ : Point Rational))⟩ : Point Rational) =
+        change.coordinateTangent (prepared.chartPoint time) (prepared.chartTangent time) :=
+  coordinate.laws.coordinateFirst
+
+end CoordinateTrace
+
+set_option genInjectivity false in
+/-- Retained horizontal restriction, output curve preparation, derivative bank and coordinate-to-output laws. -/
+structure OutputCurveTrace {change : FrameChange scaled pullback} {curve : RationalCurve} {start stop : Rational}
+    {prepared : Turning.Prepared curve start stop} (coordinate : CoordinateTrace change prepared) where
   /-- The retained horizontal restriction of the coordinate map. -/
-  horizontal : RationalMap.Horizontal coordinates 0
+  horizontal : RationalMap.Horizontal coordinate.coordinates 0
   /-- The independently represented output curve. -/
   outputCurve : RationalCurve
   /-- The supplied output curve preparation with its genuine differential. -/
   outputPrepared : Turning.Prepared outputCurve start stop
   /-- Original coordinate admission gives the actual output quotient domain. -/
-  outputDefined : ∀ time, coordinates.Defined (⟨time, 0⟩ : Point Rational) →
+  outputDefined : ∀ time, coordinate.coordinates.Defined (⟨time, 0⟩ : Point Rational) →
     outputCurve.denominatorAt time ≠ 0
   /-- The output curve reads the same admitted retained coordinate. -/
-  outputPoint : ∀ time, coordinates.Defined (⟨time, 0⟩ : Point Rational) →
+  outputPoint : ∀ time, coordinate.coordinates.Defined (⟨time, 0⟩ : Point Rational) →
     outputCurve.point time =
-      (⟨(coordinates.eval (⟨time, 0⟩ : Point Rational)).x,
-        (coordinates.eval (⟨time, 0⟩ : Point Rational)).y⟩ : Canonical)
+      (⟨(coordinate.coordinates.eval (⟨time, 0⟩ : Point Rational)).x,
+        (coordinate.coordinates.eval (⟨time, 0⟩ : Point Rational)).y⟩ : Canonical)
   /-- The output differential reads the same admitted retained first bank. -/
-  outputTangent : ∀ time, coordinates.Defined (⟨time, 0⟩ : Point Rational) →
+  outputTangent : ∀ time, coordinate.coordinates.Defined (⟨time, 0⟩ : Point Rational) →
     outputPrepared.differential.tangent time =
-      (⟨((partials.get 0).get 0).eval (Point.environment (⟨time, 0⟩ : Point Rational)),
-        ((partials.get 0).get 1).eval (Point.environment (⟨time, 0⟩ : Point Rational))⟩ : Canonical)
+      (⟨((coordinate.partials.get 0).get 0).eval (Point.environment (⟨time, 0⟩ : Point Rational)),
+        ((coordinate.partials.get 0).get 1).eval (Point.environment (⟨time, 0⟩ : Point Rational))⟩ : Canonical)
   /-- The retained actual output-edge coordinate derivative bank. -/
   edgePartials : Data.Vector (DensePolynomial Rational) 2
   /-- These derivatives come from that same original prepared output edge. -/
   edgePartials_eq : edgePartials = outputPrepared.edge.derivatives
+
+constructive_injectivity OutputCurveTrace
+
+set_option genInjectivity false in
+/-- Retained composed frame forms, bivariate contraction integrand and horizontal univariate expression. -/
+structure IntegrandTrace {change : FrameChange scaled pullback} {curve : RationalCurve} {start stop : Rational}
+    {prepared : Turning.Prepared curve start stop} (coordinate : CoordinateTrace change prepared) where
   /-- The two retained original frame-form compositions. -/
   forms : Data.Vector (RationalFunction 2) 2
   /-- The retained scalar forms have the original form domains and readings along the actual source curve. -/
@@ -299,29 +363,52 @@ structure Trace (change : FrameChange scaled pullback) {curve : RationalCurve} {
   /-- The actual scalar contraction integrand before horizontal restriction. -/
   integrand : RationalFunction 2
   /-- The contraction consumes the same supplied source partials and retained form compositions. -/
-  integrand_eq : integrand = Trace.integrandFormula sourcePartials forms
+  integrand_eq : integrand = Trace.integrandFormula coordinate.sourcePartials forms
   /-- The retained original univariate scalar expression. -/
   expression : RationalPolynomial
   /-- The scalar expression is the horizontal restriction of this same original integrand. -/
   expression_eq : expression = integrand.horizontal 0
+
+constructive_injectivity IntegrandTrace
+
+set_option genInjectivity false in
+/-- A retained quotient-curve realization of the original frame change along one original prepared curve.
+
+The original frame change and source preparation remain indices. The bank
+adds a coordinate map with proved source-indexed domain, point and tangent
+readings, a supplied output curve preparation and scalar-integrand provenance.
+Its output reads that same retained coordinate bank. It reuses
+the original map, curve, derivative and expression owners; uniform scanner
+evidence is supplied independently afterwards.
+-/
+structure Trace (change : FrameChange scaled pullback) {curve : RationalCurve} {start stop : Rational}
+    (prepared : Turning.Prepared curve start stop) where
+  /-- The retained source map, clearing, composite coordinate map, partial banks and source-indexed laws. -/
+  coordinate : CoordinateTrace change prepared
+  /-- The retained horizontal restriction, output curve preparation, derivative bank and output laws. -/
+  output : OutputCurveTrace coordinate
+  /-- The retained composed frame forms, contraction integrand and univariate scalar expression. -/
+  integrand : IntegrandTrace coordinate
 
 constructive_injectivity Trace
 
 namespace Trace
 
 variable {curve : RationalCurve} {start stop : Rational}
-variable {prepared : Turning.Prepared curve start stop} {change : FrameChange scaled pullback}
+  {prepared : Turning.Prepared curve start stop} {change : FrameChange scaled pullback}
 
 /-- A full composition retained by this trace, with its original source and clearing owners. -/
 abbrev FullComposition (trace : Trace change prepared) :=
   { composition :
-      RationalMap.Composition.Realization change.coordinates trace.source trace.clearing trace.coordinates //
-    trace.coordinateComposition = some composition }
+      RationalMap.Composition.Realization change.coordinates trace.coordinate.source
+        trace.coordinate.clearing trace.coordinate.coordinates //
+    trace.coordinate.coordinateComposition = some composition }
 
 /-- Recover a full composition from the trace's retained composition and its exact option equation. -/
 def fullCompositionOfEq (trace : Trace change prepared)
-    (composition : RationalMap.Composition.Realization change.coordinates trace.source trace.clearing trace.coordinates)
-    (same : trace.coordinateComposition = some composition) : trace.FullComposition :=
+    (composition : RationalMap.Composition.Realization change.coordinates trace.coordinate.source
+      trace.coordinate.clearing trace.coordinate.coordinates)
+    (same : trace.coordinate.coordinateComposition = some composition) : trace.FullComposition :=
   ⟨composition, same⟩
 
 /-- An actual scalar composition supplies the corresponding original-curve domain and reading. -/
@@ -400,11 +487,11 @@ laws refer to the same retained map and its actual derivative bank.
     (integrand : RationalFunction 2) (integrand_eq : integrand = integrandFormula sourcePartials forms)
     (expression : RationalPolynomial) (expression_eq : expression = integrand.horizontal 0) :
     Trace change prepared :=
-  ⟨source, source_eq, sourcePartials, sourcePartials_eq, clearing, coordinates, coordinateComposition,
-    partials, partials_eq, coordinateDefined, coordinateEval, coordinateFirst,
-    horizontal, outputCurve, outputPrepared, outputDefined, outputPoint,
-    outputTangent, edgePartials, edgePartials_eq, forms, formsReading, integrand, integrand_eq, expression,
-    expression_eq⟩
+  ⟨⟨source, sourcePartials, clearing, coordinates, coordinateComposition, partials,
+      ⟨source_eq, sourcePartials_eq, partials_eq, coordinateDefined, coordinateEval, coordinateFirst⟩⟩,
+    ⟨horizontal, outputCurve, outputPrepared, outputDefined, outputPoint, outputTangent, edgePartials,
+      edgePartials_eq⟩,
+    ⟨forms, formsReading, integrand, integrand_eq, expression, expression_eq⟩⟩
 
 /-- A genuine coordinate composition supplies its source-indexed domain and first-jet readings. -/
 theorem composition_readings (change : FrameChange scaled pullback) (prepared : Turning.Prepared curve start stop)
@@ -636,33 +723,33 @@ theorem ofFrameCaches_source (change : FrameChange scaled pullback)
     (prepared : Turning.Prepared curve start stop)
     (frameCoordinates : RationalMap) (frameCoordinates_eq : frameCoordinates = change.coordinates)
     (frameForms : Data.Vector (RationalFunction 2) 2) (frameForms_eq : frameForms = change.forms) :
-    (ofFrameCaches change prepared frameCoordinates frameCoordinates_eq frameForms frameForms_eq).source =
+    (ofFrameCaches change prepared frameCoordinates frameCoordinates_eq frameForms frameForms_eq).coordinate.source =
       prepared.rationalMap 0 := rfl
 
 /-- The retained source map has its actual original quotient denominator domain at the same time. -/
 theorem source_defined (trace : Trace change prepared) (time : Rational) (defined : curve.denominatorAt time ≠ 0) :
-    trace.source.Defined (⟨time, 0⟩ : Point Rational) := by
-  rewrite [trace.source_eq]
+    trace.coordinate.source.Defined (⟨time, 0⟩ : Point Rational) := by
+  rewrite [trace.coordinate.source_eq]
   exact prepared.rationalMap_defined 0 _ defined
 
 /-- The retained source map reads the same original physical prepared point. -/
 theorem source_eval (trace : Trace change prepared) (time : Rational) (defined : curve.denominatorAt time ≠ 0) :
-    trace.source.eval (⟨time, 0⟩ : Point Rational) = prepared.chartPoint time := by
-  rewrite [trace.source_eq]
+    trace.coordinate.source.eval (⟨time, 0⟩ : Point Rational) = prepared.chartPoint time := by
+  rewrite [trace.coordinate.source_eq]
   exact prepared.rationalMap_eval 0 _ defined
 
 /-- The actual supplied source first bank reads the same original prepared quotient tangent. -/
 theorem source_first (trace : Trace change prepared) (time : Rational) (defined : curve.denominatorAt time ≠ 0) :
-    (⟨((trace.sourcePartials.get 0).get 0).eval (Point.environment (⟨time, 0⟩ : Point Rational)),
-      ((trace.sourcePartials.get 0).get 1).eval
+    (⟨((trace.coordinate.sourcePartials.get 0).get 0).eval (Point.environment (⟨time, 0⟩ : Point Rational)),
+      ((trace.coordinate.sourcePartials.get 0).get 1).eval
         (Point.environment (⟨time, 0⟩ : Point Rational))⟩ : Point Rational) =
         prepared.chartTangent time := by
-  have equations : FirstDerivatives.Equations (prepared.rationalMap 0) trace.sourcePartials := by
+  have equations : FirstDerivatives.Equations (prepared.rationalMap 0) trace.coordinate.sourcePartials := by
     intro direction component
-    have original := trace.sourcePartials_eq direction component
-    rewrite [trace.source_eq] at original
+    have original := trace.coordinate.sourcePartials_eq direction component
+    rewrite [trace.coordinate.source_eq] at original
     exact original
-  have first := prepared.rationalMap_first_of_partials 0 trace.sourcePartials equations 0
+  have first := prepared.rationalMap_first_of_partials 0 trace.coordinate.sourcePartials equations 0
     (⟨time, 0⟩ : Point Rational) defined
   simp only [-eq_self, -iff_self, ite_eq_left rfl] at first
   exact first
@@ -670,43 +757,45 @@ theorem source_first (trace : Trace change prepared) (time : Rational) (defined 
 /-- The same retained source clearing bank is admitted wherever the original prepared source curve is defined. -/
 theorem clearing_defined (trace : Trace change prepared) (time : Rational)
     (defined : curve.denominatorAt time ≠ 0) :
-    trace.clearing.Defined (Point.environment (⟨time, 0⟩ : Point Rational)) :=
-  RationalMap.Composition.source_defined trace.source trace.clearing _ (trace.source_defined time defined)
+    trace.coordinate.clearing.Defined (Point.environment (⟨time, 0⟩ : Point Rational)) :=
+  RationalMap.Composition.source_defined trace.coordinate.source trace.coordinate.clearing _
+    (trace.source_defined time defined)
 
 /-- Both retained composite coordinate domains follow from the original source and frame-coordinate domains. -/
 theorem coordinates_defined (trace : Trace change prepared) (time : Rational)
     (defined : curve.denominatorAt time ≠ 0)
     (frameDefined : change.coordinates.Defined (prepared.chartPoint time)) :
-    trace.coordinates.Defined (⟨time, 0⟩ : Point Rational) :=
-  trace.coordinateDefined time defined frameDefined
+    trace.coordinate.coordinates.Defined (⟨time, 0⟩ : Point Rational) :=
+  trace.coordinate.coordinateDefined time defined frameDefined
 
 /-- The actual composite map reads the original frame coordinates at the same original prepared point. -/
 theorem coordinates_eval (trace : Trace change prepared) (time : Rational)
     (defined : curve.denominatorAt time ≠ 0)
     (frameDefined : change.coordinates.Defined (prepared.chartPoint time)) :
-    trace.coordinates.eval (⟨time, 0⟩ : Point Rational) = change.coordinates.eval (prepared.chartPoint time) :=
-  trace.coordinateEval time defined frameDefined
+    trace.coordinate.coordinates.eval (⟨time, 0⟩ : Point Rational) =
+      change.coordinates.eval (prepared.chartPoint time) :=
+  trace.coordinate.coordinateEval time defined frameDefined
 
 /-- The retained output quotient curve is defined on those same original source and frame-coordinate domains. -/
 theorem defined (trace : Trace change prepared) (time : Rational) (sourceDefined : curve.denominatorAt time ≠ 0)
     (frameDefined : change.coordinates.Defined (prepared.chartPoint time)) :
-    trace.outputCurve.denominatorAt time ≠ 0 :=
-  trace.outputDefined time (trace.coordinates_defined time sourceDefined frameDefined)
+    trace.output.outputCurve.denominatorAt time ≠ 0 :=
+  trace.output.outputDefined time (trace.coordinates_defined time sourceDefined frameDefined)
 
 /-- The retained actual output curve reads the same original composed frame-coordinate point. -/
 theorem point (trace : Trace change prepared) (time : Rational) (sourceDefined : curve.denominatorAt time ≠ 0)
     (frameDefined : change.coordinates.Defined (prepared.chartPoint time)) :
-    trace.outputCurve.point time =
+    trace.output.outputCurve.point time =
       (⟨(change.coordinates.eval (prepared.chartPoint time)).x,
         (change.coordinates.eval (prepared.chartPoint time)).y⟩ : Canonical) := by
-  have original := trace.outputPoint time (trace.coordinates_defined time sourceDefined frameDefined)
+  have original := trace.output.outputPoint time (trace.coordinates_defined time sourceDefined frameDefined)
   rewrite [trace.coordinates_eval time sourceDefined frameDefined] at original
   exact original
 
 /-- The supplied original output preparation retains that same actual point in its original quadratic parameter. -/
 theorem position (trace : Trace change prepared) (time : Rational) (sourceDefined : curve.denominatorAt time ≠ 0)
     (frameDefined : change.coordinates.Defined (prepared.chartPoint time)) :
-    trace.outputPrepared.position parameter time =
+    trace.output.outputPrepared.position parameter time =
       (⟨(change.coordinates.eval (prepared.chartPoint time)).x,
         (change.coordinates.eval (prepared.chartPoint time)).y⟩ : Pair Rational parameter) :=
   Pair.ext (congrArg Canonical.re (trace.point time sourceDefined frameDefined))
@@ -715,23 +804,24 @@ theorem position (trace : Trace change prepared) (time : Rational) (sourceDefine
 /-- The same supplied composite first bank obeys the genuine original map-chain rule. -/
 theorem first (trace : Trace change prepared) (time : Rational) (sourceDefined : curve.denominatorAt time ≠ 0)
     (frameDefined : change.coordinates.Defined (prepared.chartPoint time)) :
-    (⟨((trace.partials.get 0).get 0).eval (Point.environment (⟨time, 0⟩ : Point Rational)),
-      ((trace.partials.get 0).get 1).eval (Point.environment (⟨time, 0⟩ : Point Rational))⟩ : Point Rational) =
+    (⟨((trace.coordinate.partials.get 0).get 0).eval (Point.environment (⟨time, 0⟩ : Point Rational)),
+      ((trace.coordinate.partials.get 0).get 1).eval
+        (Point.environment (⟨time, 0⟩ : Point Rational))⟩ : Point Rational) =
       change.coordinateTangent (prepared.chartPoint time) (prepared.chartTangent time) :=
-  trace.coordinateFirst time sourceDefined frameDefined
+  trace.coordinate.coordinateFirst time sourceDefined frameDefined
 
 /-- The supplied output quotient differential reads the genuine retained composite-coordinate velocity. -/
 theorem tangent (trace : Trace change prepared) (time : Rational) (sourceDefined : curve.denominatorAt time ≠ 0)
     (frameDefined : change.coordinates.Defined (prepared.chartPoint time)) :
-    trace.outputPrepared.differential.tangent time =
+    trace.output.outputPrepared.differential.tangent time =
       (⟨(change.coordinateTangent (prepared.chartPoint time) (prepared.chartTangent time)).x,
         (change.coordinateTangent (prepared.chartPoint time) (prepared.chartTangent time)).y⟩ : Canonical) := by
-  have original := trace.outputTangent time (trace.coordinates_defined time sourceDefined frameDefined)
+  have original := trace.output.outputTangent time (trace.coordinates_defined time sourceDefined frameDefined)
   have first := congrArg Point.x (trace.first time sourceDefined frameDefined)
   have second := congrArg Point.y (trace.first time sourceDefined frameDefined)
-  change ((trace.partials.get 0).get 0).eval (Point.environment (⟨time, 0⟩ : Point Rational)) =
+  change ((trace.coordinate.partials.get 0).get 0).eval (Point.environment (⟨time, 0⟩ : Point Rational)) =
     (change.coordinateTangent (prepared.chartPoint time) (prepared.chartTangent time)).x at first
-  change ((trace.partials.get 0).get 1).eval (Point.environment (⟨time, 0⟩ : Point Rational)) =
+  change ((trace.coordinate.partials.get 0).get 1).eval (Point.environment (⟨time, 0⟩ : Point Rational)) =
     (change.coordinateTangent (prepared.chartPoint time) (prepared.chartTangent time)).y at second
   rewrite [first, second] at original
   exact original
@@ -748,11 +838,11 @@ theorem eta_of_coordinates (trace : Trace change prepared) (time : Rational)
     (coordinates : change.coordinates.Defined (prepared.chartPoint time))
     (normNonzero : change.norm.eval (Point.environment (prepared.chartPoint time)) ≠ 0) :
     change.alongCurve prepared time =
-      Turn.Differential.eta (trace.outputPrepared.position parameter time)
-        (trace.outputPrepared.tangent parameter time) := by
+      Turn.Differential.eta (trace.output.outputPrepared.position parameter time)
+        (trace.output.outputPrepared.tangent parameter time) := by
   have position := trace.position time sourceDefined coordinates
   have velocity := trace.tangent time sourceDefined coordinates
-  have tangent : trace.outputPrepared.tangent parameter time =
+  have tangent : trace.output.outputPrepared.tangent parameter time =
       (⟨(change.coordinateTangent (prepared.chartPoint time) (prepared.chartTangent time)).x,
         (change.coordinateTangent (prepared.chartPoint time) (prepared.chartTangent time)).y⟩ :
         Pair Rational parameter) :=
@@ -766,15 +856,16 @@ theorem expression_defined_of_forms (trace : Trace change prepared) (time : Rati
     (sourceDefined : curve.denominatorAt time ≠ 0)
     (formDefined : ∀ direction, (change.forms.get direction).Defined
       (Point.environment (prepared.chartPoint time))) :
-    trace.expression.Defined (Cast.Path.ofCoordinate time) := by
+    trace.integrand.expression.Defined (Cast.Path.ofCoordinate time) := by
   have source := trace.source_defined time sourceDefined
-  have first := FirstDerivatives.defined trace.sourcePartials trace.sourcePartials_eq _ source 0 0
-  have second := FirstDerivatives.defined trace.sourcePartials trace.sourcePartials_eq _ source 0 1
-  have horizontal := (trace.formsReading time sourceDefined 0 (formDefined 0)).1
-  have vertical := (trace.formsReading time sourceDefined 1 (formDefined 1)).1
-  rewrite [trace.expression_eq]
-  apply (trace.integrand.horizontal_defined 0 time).mpr
-  rewrite [trace.integrand_eq]
+  have first := FirstDerivatives.defined trace.coordinate.sourcePartials trace.coordinate.sourcePartials_eq _ source 0 0
+  have second := FirstDerivatives.defined trace.coordinate.sourcePartials
+    trace.coordinate.sourcePartials_eq _ source 0 1
+  have horizontal := (trace.integrand.formsReading time sourceDefined 0 (formDefined 0)).1
+  have vertical := (trace.integrand.formsReading time sourceDefined 1 (formDefined 1)).1
+  rewrite [trace.integrand.expression_eq]
+  apply (trace.integrand.integrand.horizontal_defined 0 time).mpr
+  rewrite [trace.integrand.integrand_eq]
   exact RationalFunction.defined_add _ _ _ (RationalFunction.defined_mul _ _ _ first horizontal)
     (RationalFunction.defined_mul _ _ _ second vertical)
 
@@ -783,55 +874,56 @@ theorem expression_eval_of_forms (trace : Trace change prepared) (time : Rationa
     (sourceDefined : curve.denominatorAt time ≠ 0)
     (formDefined : ∀ direction, (change.forms.get direction).Defined
       (Point.environment (prepared.chartPoint time))) :
-    trace.expression.eval (Cast.Path.ofCoordinate time) =
+    trace.integrand.expression.eval (Cast.Path.ofCoordinate time) =
       PolynomialEmbedding.coordinate (change.alongCurve prepared time) := by
   have source := trace.source_defined time sourceDefined
-  have first := FirstDerivatives.defined trace.sourcePartials trace.sourcePartials_eq _ source 0 0
-  have second := FirstDerivatives.defined trace.sourcePartials trace.sourcePartials_eq _ source 0 1
-  have horizontal := (trace.formsReading time sourceDefined 0 (formDefined 0)).1
-  have vertical := (trace.formsReading time sourceDefined 1 (formDefined 1)).1
+  have first := FirstDerivatives.defined trace.coordinate.sourcePartials trace.coordinate.sourcePartials_eq _ source 0 0
+  have second := FirstDerivatives.defined trace.coordinate.sourcePartials
+    trace.coordinate.sourcePartials_eq _ source 0 1
+  have horizontal := (trace.integrand.formsReading time sourceDefined 0 (formDefined 0)).1
+  have vertical := (trace.integrand.formsReading time sourceDefined 1 (formDefined 1)).1
   have sourceFirst := congrArg Point.x (trace.source_first time sourceDefined)
   have sourceSecond := congrArg Point.y (trace.source_first time sourceDefined)
-  change ((trace.sourcePartials.get 0).get 0).eval (Point.environment (⟨time, 0⟩ : Point Rational)) =
+  change ((trace.coordinate.sourcePartials.get 0).get 0).eval (Point.environment (⟨time, 0⟩ : Point Rational)) =
     (prepared.chartTangent time).x at sourceFirst
-  change ((trace.sourcePartials.get 0).get 1).eval (Point.environment (⟨time, 0⟩ : Point Rational)) =
+  change ((trace.coordinate.sourcePartials.get 0).get 1).eval (Point.environment (⟨time, 0⟩ : Point Rational)) =
     (prepared.chartTangent time).y at sourceSecond
-  have integrandDefined : trace.integrand.Defined (Point.environment (⟨time, 0⟩ : Point Rational)) := by
-    rewrite [trace.integrand_eq]
+  have integrandDefined : trace.integrand.integrand.Defined (Point.environment (⟨time, 0⟩ : Point Rational)) := by
+    rewrite [trace.integrand.integrand_eq]
     exact RationalFunction.defined_add _ _ _ (RationalFunction.defined_mul _ _ _ first horizontal)
       (RationalFunction.defined_mul _ _ _ second vertical)
-  rewrite [trace.expression_eq]
-  change (trace.integrand.horizontal 0).eval (⟨time, 0⟩ : Canonical) = _
-  rewrite [trace.integrand.horizontal_eval 0 time integrandDefined]
+  rewrite [trace.integrand.expression_eq]
+  change (trace.integrand.integrand.horizontal 0).eval (⟨time, 0⟩ : Canonical) = _
+  rewrite [trace.integrand.integrand.horizontal_eval 0 time integrandDefined]
   apply congrArg PolynomialEmbedding.coordinate
-  change trace.integrand.eval (Point.environment (⟨time, 0⟩ : Point Rational)) = _
-  rewrite [trace.integrand_eq]
+  change trace.integrand.integrand.eval (Point.environment (⟨time, 0⟩ : Point Rational)) = _
+  rewrite [trace.integrand.integrand_eq]
   dsimp only [integrandFormula]
   rewrite [RationalFunction.eval_add _ _ _ (RationalFunction.defined_mul _ _ _ first horizontal)
     (RationalFunction.defined_mul _ _ _ second vertical), RationalFunction.eval_mul, RationalFunction.eval_mul,
-    (trace.formsReading time sourceDefined 0 (formDefined 0)).2,
-    (trace.formsReading time sourceDefined 1 (formDefined 1)).2, sourceFirst, sourceSecond]
+    (trace.integrand.formsReading time sourceDefined 0 (formDefined 0)).2,
+    (trace.integrand.formsReading time sourceDefined 1 (formDefined 1)).2, sourceFirst, sourceSecond]
   rfl
 
 section
 
 variable (trace : Trace change prepared) (time : Rational) (sourceDefined : curve.denominatorAt time ≠ 0)
-variable {admitted : expressions.Admitted (prepared.chartPoint time)}
-variable (mapData : RationalMap.Differential expressions (prepared.chartPoint time) admitted)
-variable {targetAdmitted : metric.Admitted mapData.image}
-variable {targetData : Field.Differential metric mapData.image targetAdmitted}
-variable (frame : Gram.Frame targetData.form (factor.parameterMap targetData) (⟨1, 0⟩ : Point Rational))
+  {admitted : expressions.Admitted (prepared.chartPoint time)}
+  (mapData : RationalMap.Differential expressions (prepared.chartPoint time) admitted)
+  {targetAdmitted : metric.Admitted mapData.image}
+  {targetData : Field.Differential metric mapData.image targetAdmitted}
+  (frame : Gram.Frame targetData.form (factor.parameterMap targetData) (⟨1, 0⟩ : Point Rational))
 
 include sourceDefined mapData frame
 
 /-- The genuine original frame-form contraction equals the retained output curve's actual parameter-D turning rate. -/
 theorem eta : change.alongCurve prepared time =
-    Turn.Differential.eta (trace.outputPrepared.position parameter time)
-      (trace.outputPrepared.tangent parameter time) := by
+    Turn.Differential.eta (trace.output.outputPrepared.position parameter time)
+      (trace.output.outputPrepared.tangent parameter time) := by
   have domain := change.coordinates_defined (factor := factor) mapData targetAdmitted
   have position := trace.position time sourceDefined domain
   have velocity := trace.tangent time sourceDefined domain
-  have tangent : trace.outputPrepared.tangent parameter time =
+  have tangent : trace.output.outputPrepared.tangent parameter time =
       (⟨(change.coordinateTangent (prepared.chartPoint time) (prepared.chartTangent time)).x,
         (change.coordinateTangent (prepared.chartPoint time) (prepared.chartTangent time)).y⟩ :
         Pair Rational parameter) :=
@@ -840,58 +932,60 @@ theorem eta : change.alongCurve prepared time =
     (congrArg₂ Turn.Differential.eta position.symm tangent.symm)
 
 /-- Actual admitted frame data excludes a zero output position here without supplying uniform clearance. -/
-theorem nonzero : trace.outputPrepared.position parameter time ≠ 0 := by
+theorem nonzero : trace.output.outputPrepared.position parameter time ≠ 0 := by
   rewrite [trace.position time sourceDefined (change.coordinates_defined (factor := factor) mapData targetAdmitted)]
   exact change.coordinates_nonzero mapData frame
 
 /-- The actual output-edge derivative bank gives the same original frame-form contraction after genuine radial
 normalization. -/
 theorem turning : change.alongCurve prepared time =
-    Turn.Path.turning trace.outputPrepared.edge trace.edgePartials parameter time :=
+    Turn.Path.turning trace.output.outputPrepared.edge trace.output.edgePartials parameter time :=
   (trace.eta time sourceDefined mapData frame).trans
-    (trace.outputPrepared.edge_turning_parameter factor.parameter_positive trace.edgePartials
-      trace.edgePartials_eq time
+    (trace.output.outputPrepared.edge_turning_parameter factor.parameter_positive trace.output.edgePartials
+      trace.output.edgePartials_eq time
       (trace.defined time sourceDefined (change.coordinates_defined (factor := factor) mapData targetAdmitted))
       (trace.nonzero time sourceDefined mapData frame)).symm
 
 /-- Every retained original frame-form composition has the same actual source and frame denominator domains. -/
 theorem forms_defined (direction : Fin 2) :
-    (trace.forms.get direction).Defined (Point.environment (⟨time, 0⟩ : Point Rational)) := by
-  exact (trace.formsReading time sourceDefined direction (change.forms_defined mapData frame direction)).1
+    (trace.integrand.forms.get direction).Defined (Point.environment (⟨time, 0⟩ : Point Rational)) := by
+  exact (trace.integrand.formsReading time sourceDefined direction (change.forms_defined mapData frame direction)).1
 
 /-- Each actual retained form composition reads the same original frame coefficient at the prepared physical point. -/
 theorem forms_eval (direction : Fin 2) :
-    (trace.forms.get direction).eval (Point.environment (⟨time, 0⟩ : Point Rational)) =
+    (trace.integrand.forms.get direction).eval (Point.environment (⟨time, 0⟩ : Point Rational)) =
       (change.forms.get direction).eval (Point.environment (prepared.chartPoint time)) := by
-  exact (trace.formsReading time sourceDefined direction (change.forms_defined mapData frame direction)).2
+  exact (trace.integrand.formsReading time sourceDefined direction (change.forms_defined mapData frame direction)).2
 
 /-- The retained scalar contraction keeps the genuine source first-bank and original form-composition domains. -/
-theorem integrand_defined : trace.integrand.Defined (Point.environment (⟨time, 0⟩ : Point Rational)) := by
+theorem integrand_defined : trace.integrand.integrand.Defined (Point.environment (⟨time, 0⟩ : Point Rational)) := by
   have source := trace.source_defined time sourceDefined
-  have first := FirstDerivatives.defined trace.sourcePartials trace.sourcePartials_eq _ source 0 0
-  have second := FirstDerivatives.defined trace.sourcePartials trace.sourcePartials_eq _ source 0 1
+  have first := FirstDerivatives.defined trace.coordinate.sourcePartials trace.coordinate.sourcePartials_eq _ source 0 0
+  have second := FirstDerivatives.defined trace.coordinate.sourcePartials
+    trace.coordinate.sourcePartials_eq _ source 0 1
   have horizontal := trace.forms_defined time sourceDefined mapData frame 0
   have vertical := trace.forms_defined time sourceDefined mapData frame 1
-  rewrite [trace.integrand_eq]
+  rewrite [trace.integrand.integrand_eq]
   dsimp only [integrandFormula]
   exact RationalFunction.defined_add _ _ _ (RationalFunction.defined_mul _ _ _ first horizontal)
     (RationalFunction.defined_mul _ _ _ second vertical)
 
 /-- The constructed scalar integrand reads the actual original frame-form contraction on the same supplied tangent. -/
-theorem integrand_eval : trace.integrand.eval (Point.environment (⟨time, 0⟩ : Point Rational)) =
+theorem integrand_eval : trace.integrand.integrand.eval (Point.environment (⟨time, 0⟩ : Point Rational)) =
     change.alongCurve prepared time := by
   have source := trace.source_defined time sourceDefined
-  have first := FirstDerivatives.defined trace.sourcePartials trace.sourcePartials_eq _ source 0 0
-  have second := FirstDerivatives.defined trace.sourcePartials trace.sourcePartials_eq _ source 0 1
+  have first := FirstDerivatives.defined trace.coordinate.sourcePartials trace.coordinate.sourcePartials_eq _ source 0 0
+  have second := FirstDerivatives.defined trace.coordinate.sourcePartials
+    trace.coordinate.sourcePartials_eq _ source 0 1
   have horizontal := trace.forms_defined time sourceDefined mapData frame 0
   have vertical := trace.forms_defined time sourceDefined mapData frame 1
   have sourceFirst := congrArg Point.x (trace.source_first time sourceDefined)
   have sourceSecond := congrArg Point.y (trace.source_first time sourceDefined)
-  change ((trace.sourcePartials.get 0).get 0).eval (Point.environment (⟨time, 0⟩ : Point Rational)) =
+  change ((trace.coordinate.sourcePartials.get 0).get 0).eval (Point.environment (⟨time, 0⟩ : Point Rational)) =
     (prepared.chartTangent time).x at sourceFirst
-  change ((trace.sourcePartials.get 0).get 1).eval (Point.environment (⟨time, 0⟩ : Point Rational)) =
+  change ((trace.coordinate.sourcePartials.get 0).get 1).eval (Point.environment (⟨time, 0⟩ : Point Rational)) =
     (prepared.chartTangent time).y at sourceSecond
-  rewrite [trace.integrand_eq]
+  rewrite [trace.integrand.integrand_eq]
   dsimp only [integrandFormula]
   rewrite [RationalFunction.eval_add _ _ _ (RationalFunction.defined_mul _ _ _ first horizontal)
     (RationalFunction.defined_mul _ _ _ second vertical), RationalFunction.eval_mul, RationalFunction.eval_mul,
@@ -900,19 +994,21 @@ theorem integrand_eval : trace.integrand.eval (Point.environment (⟨time, 0⟩ 
   rfl
 
 /-- The retained univariate scalar expression has its same original horizontal denominator domain. -/
-theorem expression_defined : trace.expression.Defined (Cast.Path.ofCoordinate time) := by
-  rewrite [trace.expression_eq]
-  exact (trace.integrand.horizontal_defined 0 time).mpr (trace.integrand_defined time sourceDefined mapData frame)
+theorem expression_defined : trace.integrand.expression.Defined (Cast.Path.ofCoordinate time) := by
+  rewrite [trace.integrand.expression_eq]
+  exact (trace.integrand.integrand.horizontal_defined 0 time).mpr
+    (trace.integrand_defined time sourceDefined mapData frame)
 
 /-- The actual constructed original scalar expression reads the same physical frame-form contraction. -/
-theorem expression_eval : trace.expression.eval (Cast.Path.ofCoordinate time) =
+theorem expression_eval : trace.integrand.expression.eval (Cast.Path.ofCoordinate time) =
     PolynomialEmbedding.coordinate (change.alongCurve prepared time) := by
-  rewrite [trace.expression_eq]
-  change (trace.integrand.horizontal 0).eval (⟨time, 0⟩ : Canonical) = _
-  have original := trace.integrand.horizontal_eval 0 time (trace.integrand_defined time sourceDefined mapData frame)
-  change (trace.integrand.horizontal 0).eval (⟨time, 0⟩ : Canonical) =
+  rewrite [trace.integrand.expression_eq]
+  change (trace.integrand.integrand.horizontal 0).eval (⟨time, 0⟩ : Canonical) = _
+  have original := trace.integrand.integrand.horizontal_eval 0 time
+    (trace.integrand_defined time sourceDefined mapData frame)
+  change (trace.integrand.integrand.horizontal 0).eval (⟨time, 0⟩ : Canonical) =
     PolynomialEmbedding.coordinate
-      (trace.integrand.eval (Point.environment (⟨time, 0⟩ : Point Rational))) at original
+      (trace.integrand.integrand.eval (Point.environment (⟨time, 0⟩ : Point Rational))) at original
   exact original.trans (congrArg PolynomialEmbedding.coordinate
     (trace.integrand_eval time sourceDefined mapData frame))
 
@@ -921,16 +1017,16 @@ end
 section
 
 variable {interval : Purelib.Data.Rat.Interval.Bounds}
-variable (sourceDefined : ∀ time, interval.Contains time → curve.denominatorAt time ≠ 0)
-variable {admitted : ∀ time, interval.Contains time → expressions.Admitted (prepared.chartPoint time)}
-variable (mapData : ∀ time (inside : interval.Contains time),
-  RationalMap.Differential expressions (prepared.chartPoint time) (admitted time inside))
-variable {targetAdmitted : ∀ time (inside : interval.Contains time), metric.Admitted (mapData time inside).image}
-variable {targetData : ∀ time (inside : interval.Contains time),
-  Field.Differential metric (mapData time inside).image (targetAdmitted time inside)}
-variable (frames : ∀ time (inside : interval.Contains time),
-  Gram.Frame (targetData time inside).form (factor.parameterMap (targetData time inside))
-    (⟨1, 0⟩ : Point Rational))
+  (sourceDefined : ∀ time, interval.Contains time → curve.denominatorAt time ≠ 0)
+  {admitted : ∀ time, interval.Contains time → expressions.Admitted (prepared.chartPoint time)}
+  (mapData : ∀ time (inside : interval.Contains time),
+    RationalMap.Differential expressions (prepared.chartPoint time) (admitted time inside))
+  {targetAdmitted : ∀ time (inside : interval.Contains time), metric.Admitted (mapData time inside).image}
+  {targetData : ∀ time (inside : interval.Contains time),
+    Field.Differential metric (mapData time inside).image (targetAdmitted time inside)}
+  (frames : ∀ time (inside : interval.Contains time),
+    Gram.Frame (targetData time inside).form (factor.parameterMap (targetData time inside))
+      (⟨1, 0⟩ : Point Rational))
 
 include sourceDefined mapData frames
 
@@ -942,7 +1038,7 @@ frames give their pointwise domain and turning identities. No uniform
 scanner clearance, winding or integral interpretation is inferred here.
 -/
 theorem expression_pullback (trace : Trace change prepared) :
-    Turning.Pullback trace.outputPrepared trace.expression parameter interval :=
+    Turning.Pullback trace.output.outputPrepared trace.integrand.expression parameter interval :=
   ⟨factor.parameter_positive,
     fun time inside => trace.defined time (sourceDefined time inside)
       (change.coordinates_defined (factor := factor) (mapData time inside) (targetAdmitted time inside)),
@@ -962,13 +1058,14 @@ with the supplied source-domain banks. The constructor neither rescans that
 path nor assigns its winding from the differential identity.
 -/
 @[expose] def reduction (trace : Trace change prepared)
-    (comparison : Turn.Path.Winding.Comparison trace.outputPrepared.edge parameter)
-    (same : comparison.interval = interval) : Turning.Reduction trace.outputPrepared trace.expression parameter :=
+    (comparison : Turn.Path.Winding.Comparison trace.output.outputPrepared.edge parameter)
+    (same : comparison.interval = interval) :
+    Turning.Reduction trace.output.outputPrepared trace.integrand.expression parameter :=
   Turning.Reduction.ofComparison comparison (same.symm ▸ trace.expression_pullback sourceDefined mapData frames)
 
 /-- Actual reduction construction retains the exact supplied original comparison without re-running its scanner. -/
 theorem reduction_comparison (trace : Trace change prepared)
-    (comparison : Turn.Path.Winding.Comparison trace.outputPrepared.edge parameter)
+    (comparison : Turn.Path.Winding.Comparison trace.output.outputPrepared.edge parameter)
     (same : comparison.interval = interval) :
     (trace.reduction sourceDefined mapData frames comparison same).val = comparison := rfl
 
@@ -987,7 +1084,7 @@ private theorem coefficient_eq_of_coordinates {sourceCurve : RationalCurve}
     (coordinates : change.coordinates.Defined (sourcePrepared.chartPoint time))
     (normNonzero : change.norm.eval (Point.environment (sourcePrepared.chartPoint time)) ≠ 0) :
     (⟨change.alongCurve sourcePrepared time, 0⟩ : Canonical) =
-      trace.outputPrepared.turningCoefficient parameter time := by
+      trace.output.outputPrepared.turningCoefficient parameter time := by
   rw [Turning.Prepared.turningCoefficient_unit]
   exact congrArg (fun value : Rational => (⟨value, 0⟩ : Canonical))
     (trace.eta_of_coordinates time sourceDefined coordinates normNonzero)
@@ -1005,7 +1102,7 @@ theorem signed_coefficient_eq_of_coordinates {sourceCurve : RationalCurve}
     (normNonzero : change.norm.eval (Point.environment (sourcePrepared.chartPoint time)) ≠ 0) :
     (⟨weight, 0⟩ : Canonical) *
         RationalForm.coefficient change.forms sourceCurve sourcePrepared.differential time =
-      (⟨weight, 0⟩ : Canonical) * trace.outputPrepared.turningCoefficient parameter time := by
+      (⟨weight, 0⟩ : Canonical) * trace.output.outputPrepared.turningCoefficient parameter time := by
   apply congrArg (fun coefficient : Canonical => (⟨weight, 0⟩ : Canonical) * coefficient)
   exact (show RationalForm.coefficient change.forms sourceCurve sourcePrepared.differential time =
     (⟨change.alongCurve sourcePrepared time, 0⟩ : Canonical) by rfl).trans
@@ -1027,7 +1124,7 @@ theorem turning_admitted_of_coordinates {sourceCurve : RationalCurve}
       change.norm.eval (Point.environment (sourcePrepared.chartPoint time)) ≠ 0)
     (program : RefinementProgram)
     (admitted : program.Admits (fun time => (⟨change.alongCurve sourcePrepared time, 0⟩ : Canonical))) :
-    program.Admits (trace.outputPrepared.turningCoefficient parameter) := by
+    program.Admits (trace.output.outputPrepared.turningCoefficient parameter) := by
   apply admitted.congr
   intro time lower upper
   exact trace.coefficient_eq_of_coordinates time (sourceDefined time lower upper) (coordinates time lower upper)
@@ -1036,23 +1133,23 @@ theorem turning_admitted_of_coordinates {sourceCurve : RationalCurve}
 section
 
 variable {sourceCurve : RationalCurve}
-variable {sourcePrepared : Turning.Prepared sourceCurve 0 1} (trace : Trace change sourcePrepared)
-variable (sourceDefined : ∀ time, 0 ≤ time ∧ time ≤ 1 → sourceCurve.denominatorAt time ≠ 0)
-variable {mapAdmitted : ∀ time, 0 ≤ time ∧ time ≤ 1 → expressions.Admitted (sourcePrepared.chartPoint time)}
-variable (mapData : ∀ time (inside : 0 ≤ time ∧ time ≤ 1),
-  RationalMap.Differential expressions (sourcePrepared.chartPoint time) (mapAdmitted time inside))
-variable {targetAdmitted : ∀ time (inside : 0 ≤ time ∧ time ≤ 1), metric.Admitted (mapData time inside).image}
-variable {targetData : ∀ time (inside : 0 ≤ time ∧ time ≤ 1),
-  Field.Differential metric (mapData time inside).image (targetAdmitted time inside)}
-variable (frames : ∀ time (inside : 0 ≤ time ∧ time ≤ 1),
-  Gram.Frame (targetData time inside).form (factor.parameterMap (targetData time inside))
-    (⟨1, 0⟩ : Point Rational))
+  {sourcePrepared : Turning.Prepared sourceCurve 0 1} (trace : Trace change sourcePrepared)
+  (sourceDefined : ∀ time, 0 ≤ time ∧ time ≤ 1 → sourceCurve.denominatorAt time ≠ 0)
+  {mapAdmitted : ∀ time, 0 ≤ time ∧ time ≤ 1 → expressions.Admitted (sourcePrepared.chartPoint time)}
+  (mapData : ∀ time (inside : 0 ≤ time ∧ time ≤ 1),
+    RationalMap.Differential expressions (sourcePrepared.chartPoint time) (mapAdmitted time inside))
+  {targetAdmitted : ∀ time (inside : 0 ≤ time ∧ time ≤ 1), metric.Admitted (mapData time inside).image}
+  {targetData : ∀ time (inside : 0 ≤ time ∧ time ≤ 1),
+    Field.Differential metric (mapData time inside).image (targetAdmitted time inside)}
+  (frames : ∀ time (inside : 0 ≤ time ∧ time ≤ 1),
+    Gram.Frame (targetData time inside).form (factor.parameterMap (targetData time inside))
+      (⟨1, 0⟩ : Point Rational))
 
 include sourceDefined mapData frames
 
 /-- The same original unit-interval turning coefficient is the genuine retained physical frame-form contraction. -/
 private theorem coefficient_eq (time : Rational) (inside : 0 ≤ time ∧ time ≤ 1) :
-    trace.outputPrepared.turningCoefficient parameter time =
+    trace.output.outputPrepared.turningCoefficient parameter time =
       (⟨change.alongCurve sourcePrepared time, 0⟩ : Canonical) := by
   dsimp only [Turning.Prepared.turningCoefficient]
   rewrite [show (0 : Rational) + (1 - 0) * time = time by ring1,
@@ -1069,7 +1166,7 @@ identify the expression with contraction of the same frame-change forms.
 No physical-program admission, source/output relation or winding is input.
 -/
 theorem form_admitted (program : RefinementProgram)
-    (admitted : program.Admits (fun time => trace.expression.eval (Cast.Path.ofCoordinate time))) :
+    (admitted : program.Admits (fun time => trace.integrand.expression.eval (Cast.Path.ofCoordinate time))) :
     program.Admits (fun time => (⟨change.alongCurve sourcePrepared time, 0⟩ : Canonical)) := by
   apply admitted.congr
   intro time lower upper
@@ -1086,7 +1183,7 @@ or endpoint-selected interpolation is constructed.
 theorem turning_admitted_of_form (program : RefinementProgram)
     (admitted : program.Admits
       (fun time => (⟨change.alongCurve sourcePrepared time, 0⟩ : Canonical))) :
-    program.Admits (trace.outputPrepared.turningCoefficient parameter) := by
+    program.Admits (trace.output.outputPrepared.turningCoefficient parameter) := by
   apply admitted.congr
   intro time lower upper
   exact (trace.coefficient_eq sourceDefined mapData frames time ⟨lower, upper⟩).symm
@@ -1099,8 +1196,8 @@ Jacobian; all scalar-expression and frame domains are independently proved.
 No program, scanner or endpoint observation is reconstructed.
 -/
 theorem turning_admitted (program : RefinementProgram)
-    (admitted : program.Admits (fun time => trace.expression.eval (Cast.Path.ofCoordinate time))) :
-    program.Admits (trace.outputPrepared.turningCoefficient parameter) := by
+    (admitted : program.Admits (fun time => trace.integrand.expression.eval (Cast.Path.ofCoordinate time))) :
+    program.Admits (trace.output.outputPrepared.turningCoefficient parameter) := by
   apply (trace.form_admitted sourceDefined mapData frames program admitted).congr
   intro time lower upper
   exact (trace.coefficient_eq sourceDefined mapData frames time ⟨lower, upper⟩).symm
@@ -1116,7 +1213,7 @@ geometric caches without replaying their factories or assigning a period.
 def source_output_equivalent_ofObservations (physical angular : RefinementProgram)
     (physicalAdmitted : physical.Admits
       (fun time => (⟨change.alongCurve sourcePrepared time, 0⟩ : Canonical)))
-    (angularAdmitted : angular.Admits (trace.outputPrepared.turningCoefficient parameter))
+    (angularAdmitted : angular.Admits (trace.output.outputPrepared.turningCoefficient parameter))
     (physicalOutput angularOutput : CoherentNamed)
     (physicalOriginal : physicalOutput = physical.output) (angularOriginal : angularOutput = angular.output)
     (physicalGeometric angularGeometric : Geometric.GeometricApproximation)
@@ -1155,22 +1252,22 @@ theorem source_second (trace : Trace change prepared) {velocityCurve : RationalC
     (seconds : RationalMap.SecondDerivatives)
     (secondEquations : ∀ direction previous component,
       ((seconds.get direction).get previous).get component =
-        ((trace.sourcePartials.get previous).get component).derivative direction)
+        ((trace.coordinate.sourcePartials.get previous).get component).derivative direction)
     (first last : Rational) (proper : first < last)
     (domains : ∀ time, first ≤ time → time ≤ last → curve.denominatorAt time ≠ 0)
     (time : Rational) (defined : curve.denominatorAt time ≠ 0) :
-    (⟨(((trace.sourcePartials.get 0).get 0).derivative 0).eval
+    (⟨(((trace.coordinate.sourcePartials.get 0).get 0).derivative 0).eval
         (Point.environment (⟨time, 0⟩ : Point Rational)),
-      (((trace.sourcePartials.get 0).get 1).derivative 0).eval
+      (((trace.coordinate.sourcePartials.get 0).get 1).derivative 0).eval
         (Point.environment (⟨time, 0⟩ : Point Rational))⟩ : Point Rational) =
       ⟨(velocity.tangent time).re, (velocity.tangent time).im⟩ := by
-  have equations : FirstDerivatives.Equations (prepared.rationalMap 0) trace.sourcePartials := by
+  have equations : FirstDerivatives.Equations (prepared.rationalMap 0) trace.coordinate.sourcePartials := by
     intro direction component
-    have original := trace.sourcePartials_eq direction component
-    rewrite [trace.source_eq] at original
+    have original := trace.coordinate.sourcePartials_eq direction component
+    rewrite [trace.coordinate.source_eq] at original
     exact original
   have actual := prepared.rationalMap_second_of_partials velocity velocityOriginal
-    trace.sourcePartials equations seconds secondEquations first last proper domains time defined
+    trace.coordinate.sourcePartials equations seconds secondEquations first last proper domains time defined
   have component (index : Fin 2) := congrArg
     (fun expression : RationalFunction 2 =>
       expression.eval (Point.environment (⟨time, 0⟩ : Point Rational)))
@@ -1225,7 +1322,7 @@ theorem relative_product (trace : Trace change prepared)
     (oriented : 0 < mapData.factor)
     (parameterTransport : sourceChange.factor = (factor.parameterMap targetData).factor * mapData.factor)
     (vector : Point Rational) :
-    trace.outputPrepared.position parameter time *
+    trace.output.outputPrepared.position parameter time *
       (⟨(transform sourceFrame.map.matrix vector).x,
         (transform sourceFrame.map.matrix vector).y⟩ : Pair Rational parameter) =
     Pair.scale sourceData.form.matrix.a
@@ -1258,7 +1355,7 @@ quadrance leaves exactly the multiplier used by the physical word seam.
 The same retained sample and positive quotient clearing determine its ray.
 -/
 theorem terminal_multiplier_direction (trace : Trace change prepared)
-    (scan : Turn.Path.Winding.Comparison trace.outputPrepared.edge parameter)
+    (scan : Turn.Path.Winding.Comparison trace.output.outputPrepared.edge parameter)
     (sourceDefined : curve.denominatorAt scan.interval.upper ≠ 0)
     {mapAdmitted : expressions.Admitted (prepared.chartPoint scan.interval.upper)}
     (mapData : RationalMap.Differential expressions (prepared.chartPoint scan.interval.upper) mapAdmitted)
@@ -1283,12 +1380,12 @@ theorem terminal_multiplier_direction (trace : Trace change prepared)
     apply Point.ext <;> dsimp only [transform] <;> ring1
   let pair (vector : Point Rational) : Pair Rational parameter := ⟨vector.x, vector.y⟩
   have coordinates := change.coordinates_eval_of_map mapData densityDefined targetChange densityOriginal targetFrame
-  have column : trace.outputPrepared.position parameter scan.interval.upper =
+  have column : trace.output.outputPrepared.position parameter scan.interval.upper =
       pair (transform targetFrame.map.matrix (transform mapData.jacobian ⟨1, 0⟩)) :=
     (trace.position scan.interval.upper sourceDefined frameDefined).trans
       (congrArg pair (coordinates.trans
         (congrArg (transform targetFrame.map.matrix) first.symm)))
-  have reading : trace.outputPrepared.position parameter scan.interval.upper =
+  have reading : trace.output.outputPrepared.position parameter scan.interval.upper =
       Pair.scale sourceFrame.quadrance phase := by
     refine column.trans ?_
     dsimp only [phase]
@@ -1297,7 +1394,7 @@ theorem terminal_multiplier_direction (trace : Trace change prepared)
     rfl
   apply Turn.Direction.ext
   exact (congrArg Turn.Direction.value scan.traversal.terminal.direction_eq).symm.trans
-    ((trace.outputPrepared.normalized_sample parameter scan.interval.upper scan.traversal.terminal
+    ((trace.output.outputPrepared.normalized_sample parameter scan.interval.upper scan.traversal.terminal
       outputDefined).trans ((congrArg Turn.Direction.normalizedPair reading).trans
         (congrArg Turn.Direction.value (Turn.Direction.ofPair_scale _ sourceFrame.positive phase phaseNonzero))))
 
@@ -1310,7 +1407,7 @@ saved final lift. The new branch consumes the actual continued scan and the
 projected seam relation, preserving both complete turns and the product carry.
 -/
 def continueBranch (trace : Trace change prepared)
-    (phaseScan : Turn.Path.Winding.Comparison trace.outputPrepared.edge parameter)
+    (phaseScan : Turn.Path.Winding.Comparison trace.output.outputPrepared.edge parameter)
     {phaseInitial : Turn.Lifted parameter} (phaseBranch : Turn.Path.Branch phaseScan.traversal phaseInitial)
     (sourceDefined : curve.denominatorAt phaseScan.interval.upper ≠ 0)
     {mapAdmitted : expressions.Admitted (prepared.chartPoint phaseScan.interval.upper)}
@@ -1361,13 +1458,13 @@ theorem relative_norm (trace : Trace change prepared)
     (targetFrame : Gram.Frame targetData.form targetChange (⟨1, 0⟩ : Point Rational))
     {sourceAdmitted : pullback.source.Admitted point}
     (sourceData : Field.Differential pullback.source point sourceAdmitted) :
-    (trace.outputPrepared.position parameter time).norm = sourceData.form.matrix.a * targetFrame.quadrance ∧
-      0 < (trace.outputPrepared.position parameter time).norm ∧
-      trace.outputPrepared.position parameter time ≠ 0 := by
+    (trace.output.outputPrepared.position parameter time).norm = sourceData.form.matrix.a * targetFrame.quadrance ∧
+      0 < (trace.output.outputPrepared.position parameter time).norm ∧
+      trace.output.outputPrepared.position parameter time ≠ 0 := by
   cases pointOriginal
   have coordinates := change.coordinates_defined_of_defined mapData targetAdmitted densityDefined
   have position := trace.position time sourceDefined coordinates
-  have norm : (trace.outputPrepared.position parameter time).norm =
+  have norm : (trace.output.outputPrepared.position parameter time).norm =
       change.norm.eval (Point.environment (prepared.chartPoint time)) := by
     apply (congrArg (fun value : Pair Rational parameter => value.norm) position).trans
     exact (change.norm_value_of_coordinates coordinates).symm
@@ -1380,16 +1477,16 @@ theorem relative_norm (trace : Trace change prepared)
     rewrite [← column, ← targetData.form.pullback_quadrance, ← sourceMetric]
     dsimp only [Gram.quadrance, Gram.pairing]
     ring1
-  have actual : (trace.outputPrepared.position parameter time).norm =
+  have actual : (trace.output.outputPrepared.position parameter time).norm =
       sourceData.form.matrix.a * targetFrame.quadrance := by
     rewrite [norm, change.norm_eval_of_map mapData densityDefined targetChange targetFactor targetFrame, sourceFirst]
     ring1
-  have positive : 0 < (trace.outputPrepared.position parameter time).norm := by
+  have positive : 0 < (trace.output.outputPrepared.position parameter time).norm := by
     rewrite [actual]
     exact Arithmetic.mul_pos_direct sourceData.positive.1 targetFrame.positive
   refine ⟨actual, positive, ?_⟩
   intro zero
-  have zeroNorm : (trace.outputPrepared.position parameter time).norm = 0 := by
+  have zeroNorm : (trace.output.outputPrepared.position parameter time).norm = 0 := by
     rewrite [zero]
     change (0 : Rational) * 0 + parameter * 0 * 0 = 0
     ring1
@@ -1412,16 +1509,16 @@ No scanner, source program, observation, anchor or balance is included.
 -/
 structure Relative (trace : Trace change prepared) (sourceDensity : RationalFunction 2) where
   /-- The same retained source first-metric scalar composition. -/
-  first : Guarded pullback.source.xx trace.clearing
+  first : Guarded pullback.source.xx trace.coordinate.clearing
   /-- The same retained source mixed-metric scalar composition. -/
-  mixed : Guarded pullback.source.xy trace.clearing
+  mixed : Guarded pullback.source.xy trace.coordinate.clearing
   /-- The same retained signed source-density composition. -/
-  volume : Guarded sourceDensity trace.clearing
+  volume : Guarded sourceDensity trace.coordinate.clearing
   /-- The same original relative-coordinate map without reconstructing it. -/
   coordinates : RationalMap
   /-- The saved relative map reads its exact scalar-construction parents and original source derivative column. -/
   coordinates_original :
-    coordinates = relativeFormula trace.sourcePartials first.result mixed.result volume.result
+    coordinates = relativeFormula trace.coordinate.sourcePartials first.result mixed.result volume.result
   /-- The actual same retained relative first-derivative bank. -/
   partials : RationalMap.FirstDerivatives
   /-- The saved relative first bank differentiates that same original coordinate map. -/
@@ -1437,10 +1534,12 @@ variable {trace : Trace change prepared} {sourceDensity : RationalFunction 2}
 
 /-- Adopt all complete supplied relative scalar, map, derivative and prepared-curve payloads once. -/
 def ofCaches (trace : Trace change prepared) (sourceDensity : RationalFunction 2)
-    (first : Guarded pullback.source.xx trace.clearing)
-    (mixed : Guarded pullback.source.xy trace.clearing) (density : Guarded sourceDensity trace.clearing)
+    (first : Guarded pullback.source.xx trace.coordinate.clearing)
+    (mixed : Guarded pullback.source.xy trace.coordinate.clearing)
+    (density : Guarded sourceDensity trace.coordinate.clearing)
     (coordinates : RationalMap)
-    (coordinatesOriginal : coordinates = relativeFormula trace.sourcePartials first.result mixed.result density.result)
+    (coordinatesOriginal : coordinates =
+      relativeFormula trace.coordinate.sourcePartials first.result mixed.result density.result)
     (partials : RationalMap.FirstDerivatives)
     (partialsOriginal : RationalMap.FirstDerivatives.Equations coordinates partials)
     (horizontal : RationalMap.Horizontal coordinates 0)
@@ -1449,10 +1548,12 @@ def ofCaches (trace : Trace change prepared) (sourceDensity : RationalFunction 2
 
 /-- The relative cache adopter keeps the exact complete supplied record. -/
 private theorem ofCaches_original_proof (trace : Trace change prepared) (sourceDensity : RationalFunction 2)
-    (first : Guarded pullback.source.xx trace.clearing)
-    (mixed : Guarded pullback.source.xy trace.clearing) (density : Guarded sourceDensity trace.clearing)
+    (first : Guarded pullback.source.xx trace.coordinate.clearing)
+    (mixed : Guarded pullback.source.xy trace.coordinate.clearing)
+    (density : Guarded sourceDensity trace.coordinate.clearing)
     (coordinates : RationalMap)
-    (coordinatesOriginal : coordinates = relativeFormula trace.sourcePartials first.result mixed.result density.result)
+    (coordinatesOriginal : coordinates =
+      relativeFormula trace.coordinate.sourcePartials first.result mixed.result density.result)
     (partials : RationalMap.FirstDerivatives)
     (partialsOriginal : RationalMap.FirstDerivatives.Equations coordinates partials)
     (horizontal : RationalMap.Horizontal coordinates 0) (preparation : Turning.Prepared horizontal.curve start stop) :
@@ -1463,10 +1564,12 @@ private theorem ofCaches_original_proof (trace : Trace change prepared) (sourceD
 
 /-- Read the complete original relative record retained by the opaque cache adopter. -/
 theorem ofCaches_original (trace : Trace change prepared) (sourceDensity : RationalFunction 2)
-    (first : Guarded pullback.source.xx trace.clearing)
-    (mixed : Guarded pullback.source.xy trace.clearing) (density : Guarded sourceDensity trace.clearing)
+    (first : Guarded pullback.source.xx trace.coordinate.clearing)
+    (mixed : Guarded pullback.source.xy trace.coordinate.clearing)
+    (density : Guarded sourceDensity trace.coordinate.clearing)
     (coordinates : RationalMap)
-    (coordinatesOriginal : coordinates = relativeFormula trace.sourcePartials first.result mixed.result density.result)
+    (coordinatesOriginal : coordinates =
+      relativeFormula trace.coordinate.sourcePartials first.result mixed.result density.result)
     (partials : RationalMap.FirstDerivatives)
     (partialsOriginal : RationalMap.FirstDerivatives.Equations coordinates partials)
     (horizontal : RationalMap.Horizontal coordinates 0) (preparation : Turning.Prepared horizontal.curve start stop) :
@@ -1484,10 +1587,10 @@ results form one coordinate map; one first bank, horizontal curve and full
 preparation are computed before any downstream source or observation call.
 -/
 def prepare (trace : Trace change prepared) (sourceDensity : RationalFunction 2) : Relative trace sourceDensity :=
-  let first := Guarded.ofInput pullback.source.xx trace.clearing
-  let mixed := Guarded.ofInput pullback.source.xy trace.clearing
-  let density := Guarded.ofInput sourceDensity trace.clearing
-  let coordinates := relativeFormula trace.sourcePartials first.result mixed.result density.result
+  let first := Guarded.ofInput pullback.source.xx trace.coordinate.clearing
+  let mixed := Guarded.ofInput pullback.source.xy trace.coordinate.clearing
+  let density := Guarded.ofInput sourceDensity trace.coordinate.clearing
+  let coordinates := relativeFormula trace.coordinate.sourcePartials first.result mixed.result density.result
   let partials := RationalMap.FirstDerivatives.ofMap coordinates
   let horizontal := RationalMap.Horizontal.ofMap coordinates 0
   let preparation := Turning.Prepared.ofCurve horizontal.curve start stop
@@ -1495,25 +1598,25 @@ def prepare (trace : Trace change prepared) (sourceDensity : RationalFunction 2)
     (RationalMap.FirstDerivatives.ofMap_equations coordinates) horizontal preparation
 
 /-- A supplied scalar composition is defined on the same genuine physical source and outer scalar domains. -/
-private theorem scalar_domain {input : RationalFunction 2} (value : Guarded input trace.clearing)
+private theorem scalar_domain {input : RationalFunction 2} (value : Guarded input trace.coordinate.clearing)
     (time : Rational) (sourceDefined : curve.denominatorAt time ≠ 0)
     (inputDefined : input.Defined (Point.environment (prepared.chartPoint time))) :
     value.Domain (Point.environment (⟨time, 0⟩ : Point Rational)) := by
-  have original : input.Defined (Point.environment (trace.source.eval (⟨time, 0⟩ : Point Rational))) := by
+  have original : input.Defined (Point.environment (trace.coordinate.source.eval (⟨time, 0⟩ : Point Rational))) := by
     rewrite [trace.source_eval time sourceDefined]
     exact inputDefined
   exact ⟨trace.clearing_defined time sourceDefined,
-    RationalFunction.defined_congr input _ _ (trace.source.coordinate_eval _) original⟩
+    RationalFunction.defined_congr input _ _ (trace.coordinate.source.coordinate_eval _) original⟩
 
 /-- The same guarded scalar cache reads its original physical-point coefficient without an environment equality. -/
-private theorem scalar_value {input : RationalFunction 2} (value : Guarded input trace.clearing)
+private theorem scalar_value {input : RationalFunction 2} (value : Guarded input trace.coordinate.clearing)
     (time : Rational) (sourceDefined : curve.denominatorAt time ≠ 0)
     (inputDefined : input.Defined (Point.environment (prepared.chartPoint time))) :
     value.result.eval (Point.environment (⟨time, 0⟩ : Point Rational)) =
       input.eval (Point.environment (prepared.chartPoint time)) :=
   (value.eval _ (scalar_domain value time sourceDefined inputDefined)).trans
     ((RationalFunction.eval_congr input _ _
-      (fun axis => (trace.source.coordinate_eval (⟨time, 0⟩ : Point Rational) axis).symm)).trans
+      (fun axis => (trace.coordinate.source.coordinate_eval (⟨time, 0⟩ : Point Rational) axis).symm)).trans
         (congrArg (fun point : Point Rational => input.eval (Point.environment point))
           (trace.source_eval time sourceDefined)))
 
@@ -1526,9 +1629,11 @@ theorem defined (value : Relative trace sourceDensity) (time : Rational)
   have first := (value.first.defined_iff _).mpr (scalar_domain value.first time sourceDefined metricDefined.1)
   have mixed := (value.mixed.defined_iff _).mpr (scalar_domain value.mixed time sourceDefined metricDefined.2.1)
   have volume := (value.volume.defined_iff _).mpr (scalar_domain value.volume time sourceDefined densityDefined)
-  have velocityX := RationalMap.FirstDerivatives.defined trace.sourcePartials trace.sourcePartials_eq
+  have velocityX := RationalMap.FirstDerivatives.defined trace.coordinate.sourcePartials
+    trace.coordinate.sourcePartials_eq
     (⟨time, 0⟩ : Point Rational) (trace.source_defined time sourceDefined) 0 0
-  have velocityY := RationalMap.FirstDerivatives.defined trace.sourcePartials trace.sourcePartials_eq
+  have velocityY := RationalMap.FirstDerivatives.defined trace.coordinate.sourcePartials
+    trace.coordinate.sourcePartials_eq
     (⟨time, 0⟩ : Point Rational) (trace.source_defined time sourceDefined) 0 1
   rewrite [value.coordinates_original]
   exact ⟨RationalFunction.defined_add _ _ _
@@ -1549,9 +1654,11 @@ theorem coordinate_value (value : Relative trace sourceDensity) (time : Rational
   have volume := scalar_value value.volume time sourceDefined densityDefined
   have firstDefined := (value.first.defined_iff _).mpr (scalar_domain value.first time sourceDefined metricDefined.1)
   have mixedDefined := (value.mixed.defined_iff _).mpr (scalar_domain value.mixed time sourceDefined metricDefined.2.1)
-  have velocityX := RationalMap.FirstDerivatives.defined trace.sourcePartials trace.sourcePartials_eq
+  have velocityX := RationalMap.FirstDerivatives.defined trace.coordinate.sourcePartials
+    trace.coordinate.sourcePartials_eq
     (⟨time, 0⟩ : Point Rational) (trace.source_defined time sourceDefined) 0 0
-  have velocityY := RationalMap.FirstDerivatives.defined trace.sourcePartials trace.sourcePartials_eq
+  have velocityY := RationalMap.FirstDerivatives.defined trace.coordinate.sourcePartials
+    trace.coordinate.sourcePartials_eq
     (⟨time, 0⟩ : Point Rational) (trace.source_defined time sourceDefined) 0 1
   have tangent := trace.source_first time sourceDefined
   have x := congrArg Point.x tangent
@@ -1584,7 +1691,7 @@ theorem position (value : Relative trace sourceDensity) (time : Rational)
     ((congrArg Canonical.im original).trans (congrArg Point.y coordinates))
 
 /-- The original guarded coefficient identity gives its genuine chain derivative on the same physical velocity. -/
-private theorem scalar_derivative {input : RationalFunction 2} (value : Guarded input trace.clearing)
+private theorem scalar_derivative {input : RationalFunction 2} (value : Guarded input trace.coordinate.clearing)
     (time : Rational) (sourceDefined : curve.denominatorAt time ≠ 0)
     (inputDefined : input.Defined (Point.environment (prepared.chartPoint time))) :
     (value.result.derivative 0).eval (Point.environment (⟨time, 0⟩ : Point Rational)) =
@@ -1592,14 +1699,14 @@ private theorem scalar_derivative {input : RationalFunction 2} (value : Guarded 
       (input.derivative 1).eval (Point.environment (prepared.chartPoint time)) * (prepared.chartTangent time).y := by
   have actual := value.derivative_eval _ (scalar_domain value time sourceDefined inputDefined) 0
   have outerFirst := RationalFunction.eval_congr (input.derivative 0) _ _
-    (fun axis => (trace.source.coordinate_eval (⟨time, 0⟩ : Point Rational) axis).symm)
+    (fun axis => (trace.coordinate.source.coordinate_eval (⟨time, 0⟩ : Point Rational) axis).symm)
   have outerSecond := RationalFunction.eval_congr (input.derivative 1) _ _
-    (fun axis => (trace.source.coordinate_eval (⟨time, 0⟩ : Point Rational) axis).symm)
+    (fun axis => (trace.coordinate.source.coordinate_eval (⟨time, 0⟩ : Point Rational) axis).symm)
   rewrite [trace.source_eval time sourceDefined] at outerFirst outerSecond
   have first := congrArg Point.x (trace.source_first time sourceDefined)
   have second := congrArg Point.y (trace.source_first time sourceDefined)
   dsimp only at first second
-  rewrite [outerFirst, outerSecond, ← trace.sourcePartials_eq 0 0, ← trace.sourcePartials_eq 0 1,
+  rewrite [outerFirst, outerSecond, ← trace.coordinate.sourcePartials_eq 0 0, ← trace.coordinate.sourcePartials_eq 0 1,
     first, second] at actual
   exact actual
 
@@ -1616,9 +1723,9 @@ theorem tangent (value : Relative trace sourceDensity) (time : Rational)
     let point := prepared.chartPoint time
     let velocity := prepared.chartTangent time
     let acceleration : Point Rational :=
-      ⟨(((trace.sourcePartials.get 0).get 0).derivative 0).eval
+      ⟨(((trace.coordinate.sourcePartials.get 0).get 0).derivative 0).eval
           (Point.environment (⟨time, 0⟩ : Point Rational)),
-        (((trace.sourcePartials.get 0).get 1).derivative 0).eval
+        (((trace.coordinate.sourcePartials.get 0).get 1).derivative 0).eval
           (Point.environment (⟨time, 0⟩ : Point Rational))⟩
     value.preparation.tangent parameter time =
       ⟨((pullback.source.xx.derivative 0).eval (Point.environment point) * velocity.x +
@@ -1633,9 +1740,11 @@ theorem tangent (value : Relative trace sourceDensity) (time : Rational)
   have firstDefined := (value.first.defined_iff _).mpr (scalar_domain value.first time sourceDefined metricDefined.1)
   have mixedDefined := (value.mixed.defined_iff _).mpr (scalar_domain value.mixed time sourceDefined metricDefined.2.1)
   have volumeDefined := (value.volume.defined_iff _).mpr (scalar_domain value.volume time sourceDefined densityDefined)
-  have velocityX := RationalMap.FirstDerivatives.defined trace.sourcePartials trace.sourcePartials_eq
+  have velocityX := RationalMap.FirstDerivatives.defined trace.coordinate.sourcePartials
+    trace.coordinate.sourcePartials_eq
     (⟨time, 0⟩ : Point Rational) (trace.source_defined time sourceDefined) 0 0
-  have velocityY := RationalMap.FirstDerivatives.defined trace.sourcePartials trace.sourcePartials_eq
+  have velocityY := RationalMap.FirstDerivatives.defined trace.coordinate.sourcePartials
+    trace.coordinate.sourcePartials_eq
     (⟨time, 0⟩ : Point Rational) (trace.source_defined time sourceDefined) 0 1
   have firstValue := scalar_value value.first time sourceDefined metricDefined.1
   have mixedValue := scalar_value value.mixed time sourceDefined metricDefined.2.1
@@ -1712,9 +1821,9 @@ theorem frame_tangent (value : Relative trace sourceDensity) (time : Rational)
     (densityOriginal : sourceChange.factor = sourceDensity.eval (Point.environment (prepared.chartPoint time))) :
     let velocity := prepared.chartTangent time
     let acceleration : Point Rational :=
-      ⟨(((trace.sourcePartials.get 0).get 0).derivative 0).eval
+      ⟨(((trace.coordinate.sourcePartials.get 0).get 0).derivative 0).eval
           (Point.environment (⟨time, 0⟩ : Point Rational)),
-        (((trace.sourcePartials.get 0).get 1).derivative 0).eval
+        (((trace.coordinate.sourcePartials.get 0).get 1).derivative 0).eval
           (Point.environment (⟨time, 0⟩ : Point Rational))⟩
     let variation := Point.Vector.transform (Connection.Frame.variation sourceConnection sourceFrame velocity) velocity
     let tangent := Point.Vector.transform sourceFrame.map.matrix acceleration
@@ -1777,9 +1886,9 @@ theorem frame_turning (value : Relative trace sourceDensity) (time : Rational)
     (nonzero : prepared.chartTangent time ≠ ⟨0, 0⟩) :
     let velocity := prepared.chartTangent time
     let acceleration : Point Rational :=
-      ⟨(((trace.sourcePartials.get 0).get 0).derivative 0).eval
+      ⟨(((trace.coordinate.sourcePartials.get 0).get 0).derivative 0).eval
           (Point.environment (⟨time, 0⟩ : Point Rational)),
-        (((trace.sourcePartials.get 0).get 1).derivative 0).eval
+        (((trace.coordinate.sourcePartials.get 0).get 1).derivative 0).eval
           (Point.environment (⟨time, 0⟩ : Point Rational))⟩
     Turn.Differential.eta (value.preparation.position parameter time) (value.preparation.tangent parameter time) =
       (sourceFrame.map.matrix.d / sourceData.form.quadrance velocity) *
@@ -1817,7 +1926,7 @@ theorem product_of_domains (value : Relative trace sourceDensity) (time : Ration
       targetChange.factor *
         (Matrix.RationalFunctions.eval (Point.environment (prepared.chartPoint time))
           expressions.jacobian).determinant) :
-    trace.outputPrepared.position parameter time * value.preparation.position parameter time =
+    trace.output.outputPrepared.position parameter time * value.preparation.position parameter time =
       Pair.scale (pullback.source.formAt (prepared.chartPoint time)).matrix.a
         ⟨(transform targetFrame.map.matrix
           (transform (Matrix.RationalFunctions.eval (Point.environment (prepared.chartPoint time))
@@ -1842,7 +1951,7 @@ theorem product_of_domains (value : Relative trace sourceDensity) (time : Ration
   have coordinates := change.coordinates_eval_of_domains mapDefined targetDefined
   change change.coordinates.eval point = _ at coordinates
   rewrite [composed] at coordinates
-  have columnOriginal : trace.outputPrepared.position parameter time =
+  have columnOriginal : trace.output.outputPrepared.position parameter time =
       (⟨(transform targetFrame.map.matrix (transform jacobian ⟨1, 0⟩)).x,
         (transform targetFrame.map.matrix (transform jacobian ⟨1, 0⟩)).y⟩ : Pair Rational parameter) := by
     apply column.trans
@@ -1892,9 +2001,9 @@ theorem product_tangent_of_domains (value : Relative trace sourceDensity) (time 
   let environment := Point.environment point
   let velocity := prepared.chartTangent time
   let acceleration : Point Rational :=
-    ⟨(((trace.sourcePartials.get 0).get 0).derivative 0).eval
+    ⟨(((trace.coordinate.sourcePartials.get 0).get 0).derivative 0).eval
         (Point.environment (⟨time, 0⟩ : Point Rational)),
-      (((trace.sourcePartials.get 0).get 1).derivative 0).eval
+      (((trace.coordinate.sourcePartials.get 0).get 1).derivative 0).eval
         (Point.environment (⟨time, 0⟩ : Point Rational))⟩
   let jacobian := Matrix.RationalFunctions.eval environment expressions.jacobian
   let jacobianFirst := Matrix.RationalFunctions.eval environment (expressions.jacobianDerivatives.get 0)
@@ -1916,8 +2025,8 @@ theorem product_tangent_of_domains (value : Relative trace sourceDensity) (time 
   let physicalRate : Point Rational := ⟨physicalBefore.x + physicalAfter.x, physicalBefore.y + physicalAfter.y⟩
   let sourceRate := Matrix.add (Matrix.scalarScale velocity.x (pullback.source.derivative point 0))
     (Matrix.scalarScale velocity.y (pullback.source.derivative point 1))
-  trace.outputPrepared.tangent parameter time * value.preparation.position parameter time +
-    trace.outputPrepared.position parameter time * value.preparation.tangent parameter time =
+  trace.output.outputPrepared.tangent parameter time * value.preparation.position parameter time +
+    trace.output.outputPrepared.position parameter time * value.preparation.tangent parameter time =
       Pair.scale (pullback.source.formAt point).matrix.a
         (⟨physicalRate.x, physicalRate.y⟩ : Pair Rational parameter) +
       Pair.scale sourceRate.a (⟨physical.x, physical.y⟩ : Pair Rational parameter) := by
@@ -1959,7 +2068,7 @@ theorem product_tangent_of_domains (value : Relative trace sourceDensity) (time 
   dsimp only at actual
   have column := trace.position time sourceDefined
     (change.coordinates_defined_of_domains mapDefined targetAdmitted.1 composedDefined)
-  have columnRate : trace.outputPrepared.tangent parameter time =
+  have columnRate : trace.output.outputPrepared.tangent parameter time =
       (⟨(change.coordinateTangent point velocity).x, (change.coordinateTangent point velocity).y⟩ :
         Pair Rational parameter) := by
     have original := trace.tangent time sourceDefined
@@ -2066,7 +2175,7 @@ theorem product_eta_of_domains (value : Relative trace sourceDensity) (time : Ra
     (targetDensityOriginal : targetChange.factor =
       change.density.eval (Point.environment (prepared.chartPoint time)))
     (sourceDensityOriginal : sourceDensity = RationalFunction.mul expressions.determinant change.density)
-    (columnNonzero : trace.outputPrepared.position parameter time ≠ 0)
+    (columnNonzero : trace.output.outputPrepared.position parameter time ≠ 0)
     (relativeNonzero : value.preparation.position parameter time ≠ 0)
     (physicalNonzero : (⟨(transform targetFrame.map.matrix
       (transform (Matrix.RationalFunctions.eval (Point.environment (prepared.chartPoint time))
@@ -2079,9 +2188,9 @@ theorem product_eta_of_domains (value : Relative trace sourceDensity) (time : Ra
   let environment := Point.environment point
   let velocity := prepared.chartTangent time
   let acceleration : Point Rational :=
-    ⟨(((trace.sourcePartials.get 0).get 0).derivative 0).eval
+    ⟨(((trace.coordinate.sourcePartials.get 0).get 0).derivative 0).eval
         (Point.environment (⟨time, 0⟩ : Point Rational)),
-      (((trace.sourcePartials.get 0).get 1).derivative 0).eval
+      (((trace.coordinate.sourcePartials.get 0).get 1).derivative 0).eval
         (Point.environment (⟨time, 0⟩ : Point Rational))⟩
   let jacobian := Matrix.RationalFunctions.eval environment expressions.jacobian
   let jacobianFirst := Matrix.RationalFunctions.eval environment (expressions.jacobianDerivatives.get 0)
@@ -2101,7 +2210,8 @@ theorem product_eta_of_domains (value : Relative trace sourceDensity) (time : Ra
   let physicalBefore := transform frameRate mapped
   let physicalAfter := transform targetFrame.map.matrix mappedRate
   let physicalRate : Point Rational := ⟨physicalBefore.x + physicalAfter.x, physicalBefore.y + physicalAfter.y⟩
-  Turn.Differential.eta (trace.outputPrepared.position parameter time) (trace.outputPrepared.tangent parameter time) +
+  Turn.Differential.eta (trace.output.outputPrepared.position parameter time)
+    (trace.output.outputPrepared.tangent parameter time) +
     Turn.Differential.eta (value.preparation.position parameter time) (value.preparation.tangent parameter time) =
       Turn.Differential.eta (⟨physical.x, physical.y⟩ : Pair Rational parameter)
         ⟨physicalRate.x, physicalRate.y⟩ := by
@@ -2126,8 +2236,8 @@ theorem product_eta_of_domains (value : Relative trace sourceDensity) (time : Ra
   have tangentOriginal := value.product_tangent_of_domains time sourceDefined mapDefined targetAdmitted
     targetDensityDefined targetFrame targetOriginal targetDensityOriginal sourceDensityOriginal
   exact Turn.Differential.product_scale_derivative factorization.parameter_positive
-    (trace.outputPrepared.position parameter time) (value.preparation.position parameter time)
-    (trace.outputPrepared.tangent parameter time) (value.preparation.tangent parameter time)
+    (trace.output.outputPrepared.position parameter time) (value.preparation.position parameter time)
+    (trace.output.outputPrepared.tangent parameter time) (value.preparation.tangent parameter time)
     (⟨physical.x, physical.y⟩ : Pair Rational parameter) ⟨physicalRate.x, physicalRate.y⟩
     columnNonzero relativeNonzero physicalNonzero (pullback.source.formAt point).matrix.a sourceRate.a
     scaleNonzero positionOriginal tangentOriginal
@@ -2153,7 +2263,7 @@ theorem product (value : Relative trace sourceDensity) (time : Rational)
     (densityOriginal : sourceChange.factor = sourceDensity.eval (Point.environment (prepared.chartPoint time)))
     (oriented : 0 < mapData.factor)
     (parameterTransport : sourceChange.factor = (factor.parameterMap targetData).factor * mapData.factor) :
-    trace.outputPrepared.position parameter time * value.preparation.position parameter time =
+    trace.output.outputPrepared.position parameter time * value.preparation.position parameter time =
       Pair.scale sourceData.form.matrix.a
         ⟨(transform targetFrame.map.matrix (transform mapData.jacobian (prepared.chartTangent time))).x,
           (transform targetFrame.map.matrix (transform mapData.jacobian (prepared.chartTangent time))).y⟩ := by
@@ -2165,10 +2275,10 @@ theorem product (value : Relative trace sourceDensity) (time : Rational)
 private theorem prepare_original_proof
     (trace : Trace change prepared) (sourceDensity : RationalFunction 2) :
     prepare trace sourceDensity =
-      let first := Guarded.ofInput pullback.source.xx trace.clearing
-      let mixed := Guarded.ofInput pullback.source.xy trace.clearing
-      let volume := Guarded.ofInput sourceDensity trace.clearing
-      let coordinates := relativeFormula trace.sourcePartials first.result mixed.result volume.result
+      let first := Guarded.ofInput pullback.source.xx trace.coordinate.clearing
+      let mixed := Guarded.ofInput pullback.source.xy trace.coordinate.clearing
+      let volume := Guarded.ofInput sourceDensity trace.coordinate.clearing
+      let coordinates := relativeFormula trace.coordinate.sourcePartials first.result mixed.result volume.result
       let partials := RationalMap.FirstDerivatives.ofMap coordinates
       let horizontal := RationalMap.Horizontal.ofMap coordinates 0
       let preparation := Turning.Prepared.ofCurve horizontal.curve start stop
@@ -2184,10 +2294,10 @@ horizontal curve and complete preparation remains the exact tuple payload.
 theorem prepare_original
     (trace : Trace change prepared) (sourceDensity : RationalFunction 2) :
     prepare trace sourceDensity =
-      let first := Guarded.ofInput pullback.source.xx trace.clearing
-      let mixed := Guarded.ofInput pullback.source.xy trace.clearing
-      let volume := Guarded.ofInput sourceDensity trace.clearing
-      let coordinates := relativeFormula trace.sourcePartials first.result mixed.result volume.result
+      let first := Guarded.ofInput pullback.source.xx trace.coordinate.clearing
+      let mixed := Guarded.ofInput pullback.source.xy trace.coordinate.clearing
+      let volume := Guarded.ofInput sourceDensity trace.coordinate.clearing
+      let coordinates := relativeFormula trace.coordinate.sourcePartials first.result mixed.result volume.result
       let partials := RationalMap.FirstDerivatives.ofMap coordinates
       let horizontal := RationalMap.Horizontal.ofMap coordinates 0
       let preparation := Turning.Prepared.ofCurve horizontal.curve start stop
@@ -2197,15 +2307,15 @@ theorem prepare_original
 
 /-- The once-built relative map has its exact original three guarded scalar parents and source first bank. -/
 theorem prepare_coordinates (trace : Trace change prepared) (sourceDensity : RationalFunction 2) :
-    (prepare trace sourceDensity).coordinates = relativeFormula trace.sourcePartials
-      (Guarded.ofInput pullback.source.xx trace.clearing).result
-      (Guarded.ofInput pullback.source.xy trace.clearing).result
-      (Guarded.ofInput sourceDensity trace.clearing).result :=
+    (prepare trace sourceDensity).coordinates = relativeFormula trace.coordinate.sourcePartials
+      (Guarded.ofInput pullback.source.xx trace.coordinate.clearing).result
+      (Guarded.ofInput pullback.source.xy trace.coordinate.clearing).result
+      (Guarded.ofInput sourceDensity trace.coordinate.clearing).result :=
   congrArg (fun value : Relative trace sourceDensity => value.coordinates) (prepare_original trace sourceDensity)
 
 /-- The original relative preparation keeps exactly the guarded first-metric scalar computed by its producer. -/
 theorem prepare_first (trace : Trace change prepared) (sourceDensity : RationalFunction 2) :
-    (prepare trace sourceDensity).first = Guarded.ofInput pullback.source.xx trace.clearing :=
+    (prepare trace sourceDensity).first = Guarded.ofInput pullback.source.xx trace.coordinate.clearing :=
   congrArg (fun value : Relative trace sourceDensity => value.first) (prepare_original trace sourceDensity)
 
 end Relative
@@ -2244,7 +2354,7 @@ physical parameter. The signed interval width is retained, including zero
 and reversed intervals. No replacement preparation or source is built.
 -/
 theorem turningCoefficient_of_coordinates (trace : Trace change prepared)
-    {first last : Rational} (part : Turning.Prepared trace.outputCurve first last)
+    {first last : Rational} (part : Turning.Prepared trace.output.outputCurve first last)
     (time : Rational)
     (sourceDefined : curve.denominatorAt (first + (last - first) * time) ≠ 0)
     (coordinates : change.coordinates.Defined
@@ -2253,12 +2363,12 @@ theorem turningCoefficient_of_coordinates (trace : Trace change prepared)
       (Point.environment (prepared.chartPoint (first + (last - first) * time))) ≠ 0) :
     part.turningCoefficient parameter time =
       (⟨(last - first) * change.alongCurve prepared (first + (last - first) * time), 0⟩ : Canonical) := by
-  have same := part.turningCoefficient_congr (trace.outputPrepared.restrict first last)
+  have same := part.turningCoefficient_congr (trace.output.outputPrepared.restrict first last)
     rfl rfl rfl parameter time
   have actual := trace.eta_of_coordinates (first + (last - first) * time) sourceDefined coordinates normNonzero
   apply same.trans
   dsimp only [Turning.Prepared.turningCoefficient]
-  rewrite [trace.outputPrepared.restrict_position, trace.outputPrepared.restrict_tangent, ← actual]
+  rewrite [trace.output.outputPrepared.restrict_position, trace.output.outputPrepared.restrict_tangent, ← actual]
   rfl
 
 namespace Relative
@@ -2274,7 +2384,7 @@ The quotient keeps the original parameter and is interpreted only where
 that same first coefficient is nonzero, without an inverse Jacobian.
 -/
 def physicalFormula (value : Relative trace sourceDensity) : RationalMap :=
-  let first := trace.coordinates
+  let first := trace.coordinate.coordinates
   let last := value.coordinates
   let clearing := value.first.result
   ⟨RationalFunction.div
@@ -2318,20 +2428,20 @@ proved from those same retained factors without reopening the constructor.
 theorem denominator (physical : Physical value) (time : Rational) :
     physical.horizontal.curve.denominatorAt time =
       let env := Point.environment (⟨time, 0⟩ : Point Rational)
-      (⟨(trace.coordinates.x.denominator.eval env * trace.coordinates.y.denominator.eval env *
+      (⟨(trace.coordinate.coordinates.x.denominator.eval env * trace.coordinate.coordinates.y.denominator.eval env *
         value.coordinates.x.denominator.eval env * value.coordinates.y.denominator.eval env *
         value.first.result.numerator.eval env) ^ 2, 0⟩ : Canonical) := by
   apply (physical.horizontal.denominator_coordinates time).trans
   rewrite [physical.coordinates_original]
   apply Canonical.ext
   · change (Sparse.mul
-      (Sparse.mul (Sparse.mul trace.coordinates.x.denominator value.coordinates.x.denominator)
+      (Sparse.mul (Sparse.mul trace.coordinate.coordinates.x.denominator value.coordinates.x.denominator)
         (Sparse.mul (Sparse.constant 1)
-          (Sparse.mul trace.coordinates.y.denominator value.coordinates.y.denominator)))
+          (Sparse.mul trace.coordinate.coordinates.y.denominator value.coordinates.y.denominator)))
       value.first.result.numerator).eval _ *
       (Sparse.mul
-        (Sparse.mul (Sparse.mul trace.coordinates.x.denominator value.coordinates.y.denominator)
-          (Sparse.mul trace.coordinates.y.denominator value.coordinates.x.denominator))
+        (Sparse.mul (Sparse.mul trace.coordinate.coordinates.x.denominator value.coordinates.y.denominator)
+          (Sparse.mul trace.coordinate.coordinates.y.denominator value.coordinates.x.denominator))
         value.first.result.numerator).eval _ = _
     repeat rewrite [Sparse.eval_mul]
     rewrite [Sparse.eval_constant]
@@ -2423,22 +2533,22 @@ private theorem horizontal_tangent {coordinates : RationalMap}
 
 /-- The retained output preparation reads the admitted original composite coordinates. -/
 private theorem output_position (trace : Trace change prepared) (time : Rational)
-    (domain : trace.coordinates.Defined (⟨time, 0⟩ : Point Rational)) :
-    trace.outputPrepared.position parameter time =
-      (⟨(trace.coordinates.eval (⟨time, 0⟩ : Point Rational)).x,
-        (trace.coordinates.eval (⟨time, 0⟩ : Point Rational)).y⟩ : Pair Rational parameter) := by
-  have actual := trace.outputPoint time domain
+    (domain : trace.coordinate.coordinates.Defined (⟨time, 0⟩ : Point Rational)) :
+    trace.output.outputPrepared.position parameter time =
+      (⟨(trace.coordinate.coordinates.eval (⟨time, 0⟩ : Point Rational)).x,
+        (trace.coordinate.coordinates.eval (⟨time, 0⟩ : Point Rational)).y⟩ : Pair Rational parameter) := by
+  have actual := trace.output.outputPoint time domain
   exact Pair.ext (congrArg Canonical.re actual) (congrArg Canonical.im actual)
 
 /-- The retained output tangent reads the original composite first-coordinate derivatives. -/
 private theorem output_tangent (trace : Trace change prepared) (time : Rational)
-    (domain : trace.coordinates.Defined (⟨time, 0⟩ : Point Rational)) :
-    trace.outputPrepared.tangent parameter time =
-      (⟨(trace.coordinates.x.derivative 0).eval (Point.environment (⟨time, 0⟩ : Point Rational)),
-        (trace.coordinates.y.derivative 0).eval (Point.environment (⟨time, 0⟩ : Point Rational))⟩ :
+    (domain : trace.coordinate.coordinates.Defined (⟨time, 0⟩ : Point Rational)) :
+    trace.output.outputPrepared.tangent parameter time =
+      (⟨(trace.coordinate.coordinates.x.derivative 0).eval (Point.environment (⟨time, 0⟩ : Point Rational)),
+        (trace.coordinate.coordinates.y.derivative 0).eval (Point.environment (⟨time, 0⟩ : Point Rational))⟩ :
           Pair Rational parameter) := by
-  have actual := trace.outputTangent time domain
-  rewrite [trace.partials_eq 0 0, trace.partials_eq 0 1] at actual
+  have actual := trace.output.outputTangent time domain
+  rewrite [trace.coordinate.partials_eq 0 0, trace.coordinate.partials_eq 0 1] at actual
   exact Pair.ext (congrArg Canonical.re actual) (congrArg Canonical.im actual)
 
 /-- Nonzero rational scaling is injective on the same quadratic-coordinate pair. -/
@@ -2457,7 +2567,7 @@ variable {value : Relative trace sourceDensity}
 
 /-- Actual denominator domains define the retained product quotient at its original horizontal parameter. -/
 private theorem formula_defined (point : Point Rational)
-    (firstDefined : trace.coordinates.Defined point) (lastDefined : value.coordinates.Defined point)
+    (firstDefined : trace.coordinate.coordinates.Defined point) (lastDefined : value.coordinates.Defined point)
     (clearingNonzero : value.first.result.eval (Point.environment point) ≠ 0) :
     value.physicalFormula.Defined point := by
   have first := RationalFunction.defined_mul _ _ _ firstDefined.1 lastDefined.1
@@ -2473,15 +2583,15 @@ private theorem formula_defined (point : Point Rational)
 
 /-- The literal coordinate product quotient reads its actual original rational operands. -/
 private theorem formula_value (point : Point Rational)
-    (firstDefined : trace.coordinates.Defined point) (lastDefined : value.coordinates.Defined point)
+    (firstDefined : trace.coordinate.coordinates.Defined point) (lastDefined : value.coordinates.Defined point)
     (clearingDefined : value.first.result.Defined (Point.environment point))
     (clearingNonzero : value.first.result.eval (Point.environment point) ≠ 0) :
     value.physicalFormula.eval point =
-      ⟨((trace.coordinates.eval point).x * (value.coordinates.eval point).x -
-          parameter * (trace.coordinates.eval point).y * (value.coordinates.eval point).y) /
+      ⟨((trace.coordinate.coordinates.eval point).x * (value.coordinates.eval point).x -
+          parameter * (trace.coordinate.coordinates.eval point).y * (value.coordinates.eval point).y) /
             value.first.result.eval (Point.environment point),
-        ((trace.coordinates.eval point).x * (value.coordinates.eval point).y +
-          (trace.coordinates.eval point).y * (value.coordinates.eval point).x) /
+        ((trace.coordinate.coordinates.eval point).x * (value.coordinates.eval point).y +
+          (trace.coordinate.coordinates.eval point).y * (value.coordinates.eval point).x) /
             value.first.result.eval (Point.environment point)⟩ := by
   have first := RationalFunction.defined_mul _ _ _ firstDefined.1 lastDefined.1
   have last := RationalFunction.defined_mul _ _ _ firstDefined.2 lastDefined.2
@@ -2502,7 +2612,7 @@ private theorem formula_value (point : Point Rational)
 
 /-- The saved physical curve is defined on the same original coordinate domains and nonzero clearing coefficient. -/
 theorem defined (physical : Physical value) (time : Rational)
-    (firstDefined : trace.coordinates.Defined (⟨time, 0⟩ : Point Rational))
+    (firstDefined : trace.coordinate.coordinates.Defined (⟨time, 0⟩ : Point Rational))
     (lastDefined : value.coordinates.Defined (⟨time, 0⟩ : Point Rational))
     (clearingNonzero : value.first.result.eval (Point.environment (⟨time, 0⟩ : Point Rational)) ≠ 0) :
     physical.horizontal.curve.denominatorAt time ≠ 0 := by
@@ -2517,14 +2627,14 @@ horizontal restriction. It retains all original denominator conditions;
 no source metric, inverse map or count relation is supplied.
 -/
 theorem position_product (physical : Physical value) (time : Rational)
-    (firstDefined : trace.coordinates.Defined (⟨time, 0⟩ : Point Rational))
+    (firstDefined : trace.coordinate.coordinates.Defined (⟨time, 0⟩ : Point Rational))
     (lastDefined : value.coordinates.Defined (⟨time, 0⟩ : Point Rational))
     (clearingDefined : value.first.result.Defined (Point.environment (⟨time, 0⟩ : Point Rational)))
     (clearingNonzero : value.first.result.eval (Point.environment (⟨time, 0⟩ : Point Rational)) ≠ 0) :
     Pair.scale (value.first.result.eval (Point.environment (⟨time, 0⟩ : Point Rational)))
       (physical.preparation.position parameter time) =
-      (⟨(trace.coordinates.eval (⟨time, 0⟩ : Point Rational)).x,
-        (trace.coordinates.eval (⟨time, 0⟩ : Point Rational)).y⟩ : Pair Rational parameter) *
+      (⟨(trace.coordinate.coordinates.eval (⟨time, 0⟩ : Point Rational)).x,
+        (trace.coordinate.coordinates.eval (⟨time, 0⟩ : Point Rational)).y⟩ : Pair Rational parameter) *
       ⟨(value.coordinates.eval (⟨time, 0⟩ : Point Rational)).x,
         (value.coordinates.eval (⟨time, 0⟩ : Point Rational)).y⟩ := by
   have domain : physical.coordinates.Defined (⟨time, 0⟩ : Point Rational) := by
@@ -2544,13 +2654,13 @@ theorem position_product (physical : Physical value) (time : Rational)
 
 /-- The literal quotient differentiates the same saved factor expressions by their formal product and quotient rules. -/
 private theorem formula_derivative (point : Point Rational)
-    (firstDefined : trace.coordinates.Defined point) (lastDefined : value.coordinates.Defined point)
+    (firstDefined : trace.coordinate.coordinates.Defined point) (lastDefined : value.coordinates.Defined point)
     (clearingDefined : value.first.result.Defined (Point.environment point))
     (clearingNonzero : value.first.result.eval (Point.environment point) ≠ 0) :
-    let first := trace.coordinates.eval point
+    let first := trace.coordinate.coordinates.eval point
     let last := value.coordinates.eval point
-    let firstRate : Point Rational := ⟨(trace.coordinates.x.derivative 0).eval (Point.environment point),
-      (trace.coordinates.y.derivative 0).eval (Point.environment point)⟩
+    let firstRate : Point Rational := ⟨(trace.coordinate.coordinates.x.derivative 0).eval (Point.environment point),
+      (trace.coordinate.coordinates.y.derivative 0).eval (Point.environment point)⟩
     let lastRate : Point Rational := ⟨(value.coordinates.x.derivative 0).eval (Point.environment point),
       (value.coordinates.y.derivative 0).eval (Point.environment point)⟩
     let clearing := value.first.result.eval (Point.environment point)
@@ -2616,15 +2726,17 @@ uses formal rational expression derivatives and the supplied horizontal
 curve differential, rather than differentiating a position equality.
 -/
 theorem tangent_product (physical : Physical value) (time : Rational)
-    (firstDefined : trace.coordinates.Defined (⟨time, 0⟩ : Point Rational))
+    (firstDefined : trace.coordinate.coordinates.Defined (⟨time, 0⟩ : Point Rational))
     (lastDefined : value.coordinates.Defined (⟨time, 0⟩ : Point Rational))
     (clearingDefined : value.first.result.Defined (Point.environment (⟨time, 0⟩ : Point Rational)))
     (clearingNonzero : value.first.result.eval (Point.environment (⟨time, 0⟩ : Point Rational)) ≠ 0) :
     let point : Point Rational := ⟨time, 0⟩
-    let first : Pair Rational parameter := ⟨(trace.coordinates.eval point).x, (trace.coordinates.eval point).y⟩
+    let first : Pair Rational parameter :=
+      ⟨(trace.coordinate.coordinates.eval point).x, (trace.coordinate.coordinates.eval point).y⟩
     let last : Pair Rational parameter := ⟨(value.coordinates.eval point).x, (value.coordinates.eval point).y⟩
-    let firstRate : Pair Rational parameter := ⟨(trace.coordinates.x.derivative 0).eval (Point.environment point),
-      (trace.coordinates.y.derivative 0).eval (Point.environment point)⟩
+    let firstRate : Pair Rational parameter :=
+      ⟨(trace.coordinate.coordinates.x.derivative 0).eval (Point.environment point),
+      (trace.coordinate.coordinates.y.derivative 0).eval (Point.environment point)⟩
     let lastRate : Pair Rational parameter := ⟨(value.coordinates.x.derivative 0).eval (Point.environment point),
       (value.coordinates.y.derivative 0).eval (Point.environment point)⟩
     Pair.scale (value.first.result.eval (Point.environment point)) (physical.preparation.tangent parameter time) +
@@ -2746,9 +2858,9 @@ theorem tangent_of_domains (physical : Physical value) (time : Rational)
   let environment := Point.environment point
   let velocity := prepared.chartTangent time
   let acceleration : Point Rational :=
-    ⟨(((trace.sourcePartials.get 0).get 0).derivative 0).eval
+    ⟨(((trace.coordinate.sourcePartials.get 0).get 0).derivative 0).eval
         (Point.environment (⟨time, 0⟩ : Point Rational)),
-      (((trace.sourcePartials.get 0).get 1).derivative 0).eval
+      (((trace.coordinate.sourcePartials.get 0).get 1).derivative 0).eval
         (Point.environment (⟨time, 0⟩ : Point Rational))⟩
   let jacobian := Matrix.RationalFunctions.eval environment expressions.jacobian
   let jacobianFirst := Matrix.RationalFunctions.eval environment (expressions.jacobianDerivatives.get 0)
@@ -2839,14 +2951,15 @@ radial-scale differential law; no winding, integral or source balance is
 assumed, and the resulting physical rate need not vanish.
 -/
 theorem eta (physical : Physical value) (time : Rational)
-    (firstDefined : trace.coordinates.Defined (⟨time, 0⟩ : Point Rational))
+    (firstDefined : trace.coordinate.coordinates.Defined (⟨time, 0⟩ : Point Rational))
     (lastDefined : value.coordinates.Defined (⟨time, 0⟩ : Point Rational))
     (clearingDefined : value.first.result.Defined (Point.environment (⟨time, 0⟩ : Point Rational)))
     (clearingNonzero : value.first.result.eval (Point.environment (⟨time, 0⟩ : Point Rational)) ≠ 0)
-    (columnNonzero : trace.outputPrepared.position parameter time ≠ 0)
+    (columnNonzero : trace.output.outputPrepared.position parameter time ≠ 0)
     (relativeNonzero : value.preparation.position parameter time ≠ 0)
     (physicalNonzero : physical.preparation.position parameter time ≠ 0) :
-    Turn.Differential.eta (trace.outputPrepared.position parameter time) (trace.outputPrepared.tangent parameter time) +
+    Turn.Differential.eta (trace.output.outputPrepared.position parameter time)
+      (trace.output.outputPrepared.tangent parameter time) +
       Turn.Differential.eta (value.preparation.position parameter time) (value.preparation.tangent parameter time) =
         Turn.Differential.eta (physical.preparation.position parameter time)
           (physical.preparation.tangent parameter time) := by
@@ -2866,8 +2979,8 @@ theorem eta (physical : Physical value) (time : Rational)
   have tangent := tangents.trans
     (physical.tangent_product time firstDefined lastDefined clearingDefined clearingNonzero).symm
   exact Turn.Differential.product_scale_derivative factorization.parameter_positive
-    (trace.outputPrepared.position parameter time) (value.preparation.position parameter time)
-    (trace.outputPrepared.tangent parameter time) (value.preparation.tangent parameter time)
+    (trace.output.outputPrepared.position parameter time) (value.preparation.position parameter time)
+    (trace.output.outputPrepared.tangent parameter time) (value.preparation.tangent parameter time)
     (physical.preparation.position parameter time) (physical.preparation.tangent parameter time)
     columnNonzero relativeNonzero physicalNonzero
     (value.first.result.eval (Point.environment (⟨time, 0⟩ : Point Rational)))
@@ -2881,16 +2994,17 @@ selected by the original interval. Reversed and zero-width intervals keep
 their original coefficients and require no replacement preparation.
 -/
 theorem turningCoefficient (physical : Physical value) (time : Rational)
-    (firstDefined : trace.coordinates.Defined (⟨start + (stop - start) * time, 0⟩ : Point Rational))
+    (firstDefined : trace.coordinate.coordinates.Defined (⟨start + (stop - start) * time, 0⟩ : Point Rational))
     (lastDefined : value.coordinates.Defined (⟨start + (stop - start) * time, 0⟩ : Point Rational))
     (clearingDefined : value.first.result.Defined
       (Point.environment (⟨start + (stop - start) * time, 0⟩ : Point Rational)))
     (clearingNonzero : value.first.result.eval
       (Point.environment (⟨start + (stop - start) * time, 0⟩ : Point Rational)) ≠ 0)
-    (columnNonzero : trace.outputPrepared.position parameter (start + (stop - start) * time) ≠ 0)
+    (columnNonzero : trace.output.outputPrepared.position parameter (start + (stop - start) * time) ≠ 0)
     (relativeNonzero : value.preparation.position parameter (start + (stop - start) * time) ≠ 0)
     (physicalNonzero : physical.preparation.position parameter (start + (stop - start) * time) ≠ 0) :
-    trace.outputPrepared.turningCoefficient parameter time + value.preparation.turningCoefficient parameter time =
+    trace.output.outputPrepared.turningCoefficient parameter time +
+      value.preparation.turningCoefficient parameter time =
       physical.preparation.turningCoefficient parameter time := by
   have actual := physical.eta (start + (stop - start) * time) firstDefined lastDefined clearingDefined
     clearingNonzero columnNonzero relativeNonzero physicalNonzero
@@ -2922,17 +3036,17 @@ open Purelib.LinearAlgebra.Coordinates2 (Matrix)
 section ConformalColumn
 
 variable {coefficient : RationalFunction 2} {partials : Field.Expressions (Field.conformal coefficient)}
-variable {connectionExpressions : Expressions (Field.conformal coefficient) partials}
-variable {curvature : Curvature.Expressions connectionExpressions}
-variable {factor : Field.DeterminantFactor (Field.conformal coefficient) 1 coefficient}
-variable {scaled : Scaled curvature factor.factorization}
-variable {map : RationalMap} {expressions : RationalMap.Expressions map}
-variable {pullback : Field.Pullback (Field.conformal coefficient) expressions}
-variable {point : Point Rational} {admitted : expressions.Admitted point}
-variable (mapData : RationalMap.Differential expressions point admitted)
-variable {targetAdmitted : (Field.conformal coefficient).Admitted mapData.image}
-variable {targetData : Field.Differential (Field.conformal coefficient) mapData.image targetAdmitted}
-variable (frame : Gram.Frame targetData.form (factor.parameterMap targetData) (⟨1, 0⟩ : Point Rational))
+  {connectionExpressions : Expressions (Field.conformal coefficient) partials}
+  {curvature : Curvature.Expressions connectionExpressions}
+  {factor : Field.DeterminantFactor (Field.conformal coefficient) 1 coefficient}
+  {scaled : Scaled curvature factor.factorization}
+  {map : RationalMap} {expressions : RationalMap.Expressions map}
+  {pullback : Field.Pullback (Field.conformal coefficient) expressions}
+  {point : Point Rational} {admitted : expressions.Admitted point}
+  (mapData : RationalMap.Differential expressions point admitted)
+  {targetAdmitted : (Field.conformal coefficient).Admitted mapData.image}
+  {targetData : Field.Differential (Field.conformal coefficient) mapData.image targetAdmitted}
+  (frame : Gram.Frame targetData.form (factor.parameterMap targetData) (⟨1, 0⟩ : Point Rational))
 
 include mapData frame
 

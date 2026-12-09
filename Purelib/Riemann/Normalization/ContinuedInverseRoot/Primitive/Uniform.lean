@@ -38,6 +38,28 @@ open Purelib.Riemann.Normalization.InverseRootPolynomial (Model)
 variable {polynomial : Coefficients} {count : Nat}
 
 set_option genInjectivity false in
+/-- Defining clearance, ceiling and odd-reading scale equalities for one original continued neighborhood. -/
+structure UniformBoundsLaws (patch : ContinuedNeighborhood polynomial count)
+    (clearance : RegionClearance polynomial patch.base.box)
+    (lowerInverse inverseNormUpper valueCeiling inverseScale cubeScale fifthScale : Fraction.Rational) : Prop where
+  /-- The clearance is the canonical construction from this original seed. -/
+  clearance_eq : clearance = Readings.SeededPrimitiveBounds.clearance patch.base
+  /-- The reciprocal consumes the original retained root floor. -/
+  lowerInverse_eq : lowerInverse = patch.rootLower⁻¹
+  /-- The ceiling consumes the retained positive polynomial clearance. -/
+  inverseNormUpper_eq : inverseNormUpper = clearance.bound⁻¹
+  /-- The value ceiling uses the original inverse error and retained reciprocal floor. -/
+  valueCeiling_eq : valueCeiling = 2 * (patch.inverseErrorScale + lowerInverse)
+  /-- The original parameter and reciprocal norms cancel in this scale. -/
+  inverseScale_eq : inverseScale = 2 * (patch.inverseErrorScale + lowerInverse * (1 / 4096))
+  /-- The cubic scale pays the original residual and inverse norm ceiling. -/
+  cubeScale_eq : cubeScale = 2 * (inverseScale + valueCeiling * patch.base.model.bound) * inverseNormUpper
+  /-- The fifth scale pays both original residual contributions and the squared inverse norm ceiling. -/
+  fifthScale_eq : fifthScale =
+    2 * (inverseScale + valueCeiling * ((8 + 2 * patch.base.model.bound) * patch.base.model.bound)) *
+      inverseNormUpper ^ 2
+
+set_option genInjectivity false in
 /-- Cached point-independent odd-reading scales on one original continued neighborhood.
 
 The clearance comes from the same original seeded neighborhood. All scales
@@ -46,40 +68,65 @@ constructing a later polynomial or choosing a different root owner. -/
 structure UniformBounds (patch : ContinuedNeighborhood polynomial count) where
   /-- The original seeded-box polynomial clearance. -/
   clearance : RegionClearance polynomial patch.base.box
-  /-- The clearance is the canonical construction from this original seed. -/
-  clearance_eq : clearance = Readings.SeededPrimitiveBounds.clearance patch.base
   /-- The cached reciprocal of the original root-norm floor. -/
   lowerInverse : Fraction.Rational
-  /-- The reciprocal consumes the original retained root floor. -/
-  lowerInverse_eq : lowerInverse = patch.rootLower⁻¹
   /-- The uniform reciprocal-parameter norm ceiling. -/
   inverseNormUpper : Fraction.Rational
-  /-- The ceiling consumes the retained positive polynomial clearance. -/
-  inverseNormUpper_eq : inverseNormUpper = clearance.bound⁻¹
   /-- The shared inverse-model value ceiling. -/
   valueCeiling : Fraction.Rational
-  /-- The value ceiling uses the original inverse error and retained reciprocal floor. -/
-  valueCeiling_eq : valueCeiling = 2 * (patch.inverseErrorScale + lowerInverse)
   /-- The common inverse-reading geometric scale. -/
   inverseScale : Fraction.Rational
-  /-- The original parameter and reciprocal norms cancel in this scale. -/
-  inverseScale_eq : inverseScale = 2 * (patch.inverseErrorScale + lowerInverse * (1 / 4096))
   /-- The common cubic-reading geometric scale. -/
   cubeScale : Fraction.Rational
-  /-- The cubic scale pays the original residual and inverse norm ceiling. -/
-  cubeScale_eq : cubeScale = 2 * (inverseScale + valueCeiling * patch.base.model.bound) * inverseNormUpper
   /-- The common fifth-power-reading geometric scale. -/
   fifthScale : Fraction.Rational
-  /-- The fifth scale pays both original residual contributions and the squared inverse norm ceiling. -/
-  fifthScale_eq : fifthScale =
-    2 * (inverseScale + valueCeiling * ((8 + 2 * patch.base.model.bound) * patch.base.model.bound)) *
-      inverseNormUpper ^ 2
+  /-- Defining clearance, ceiling and odd-reading scale equalities. -/
+  laws : UniformBoundsLaws patch clearance lowerInverse inverseNormUpper valueCeiling
+    inverseScale cubeScale fifthScale
 
 constructive_injectivity UniformBounds
 
 namespace UniformBounds
 
 variable {patch : ContinuedNeighborhood polynomial count}
+
+/-- The clearance is the canonical construction from this original seed. -/
+theorem clearance_eq (bounds : UniformBounds patch) :
+    bounds.clearance = Readings.SeededPrimitiveBounds.clearance patch.base :=
+  bounds.laws.clearance_eq
+
+/-- The reciprocal consumes the original retained root floor. -/
+theorem lowerInverse_eq (bounds : UniformBounds patch) :
+    bounds.lowerInverse = patch.rootLower⁻¹ :=
+  bounds.laws.lowerInverse_eq
+
+/-- The ceiling consumes the retained positive polynomial clearance. -/
+theorem inverseNormUpper_eq (bounds : UniformBounds patch) :
+    bounds.inverseNormUpper = bounds.clearance.bound⁻¹ :=
+  bounds.laws.inverseNormUpper_eq
+
+/-- The value ceiling uses the original inverse error and retained reciprocal floor. -/
+theorem valueCeiling_eq (bounds : UniformBounds patch) :
+    bounds.valueCeiling = 2 * (patch.inverseErrorScale + bounds.lowerInverse) :=
+  bounds.laws.valueCeiling_eq
+
+/-- The original parameter and reciprocal norms cancel in this scale. -/
+theorem inverseScale_eq (bounds : UniformBounds patch) :
+    bounds.inverseScale = 2 * (patch.inverseErrorScale + bounds.lowerInverse * (1 / 4096)) :=
+  bounds.laws.inverseScale_eq
+
+/-- The cubic scale pays the original residual and inverse norm ceiling. -/
+theorem cubeScale_eq (bounds : UniformBounds patch) :
+    bounds.cubeScale = 2 * (bounds.inverseScale + bounds.valueCeiling * patch.base.model.bound) *
+      bounds.inverseNormUpper :=
+  bounds.laws.cubeScale_eq
+
+/-- The fifth scale pays both original residual contributions and the squared inverse norm ceiling. -/
+theorem fifthScale_eq (bounds : UniformBounds patch) :
+    bounds.fifthScale =
+      2 * (bounds.inverseScale + bounds.valueCeiling *
+        ((8 + 2 * patch.base.model.bound) * patch.base.model.bound)) * bounds.inverseNormUpper ^ 2 :=
+  bounds.laws.fifthScale_eq
 
 /-- Cache uniform source scales while reusing the original retained seeded-box clearance. -/
 @[expose] def ofClearance (patch : ContinuedNeighborhood polynomial count)
@@ -93,8 +140,8 @@ variable {patch : ContinuedNeighborhood polynomial count}
   let fifthScale :=
     2 * (inverseScale + valueCeiling * ((8 + 2 * patch.base.model.bound) * patch.base.model.bound)) *
       inverseNormUpper ^ 2
-  ⟨clearance, original, lowerInverse, rfl, inverseNormUpper, rfl, valueCeiling, rfl,
-    inverseScale, rfl, cubeScale, rfl, fifthScale, rfl⟩
+  ⟨clearance, lowerInverse, inverseNormUpper, valueCeiling, inverseScale, cubeScale, fifthScale,
+    ⟨original, rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
 
 /-- Compute the uniform source scales once, before any model refinement or point query. -/
 @[expose] def build (patch : ContinuedNeighborhood polynomial count) : UniformBounds patch :=
@@ -179,8 +226,8 @@ theorem inverseNorm_le (bounds : UniformBounds patch) {point : Canonical} {sampl
 
 /-- The point's inverse-reading scale is exactly the common cached uniform scale. -/
 theorem inverseScale_eq_point (bounds : UniformBounds patch) {point : Canonical} {sample : Point patch point}
-    (localBounds : Point.PrimitiveBounds sample) : localBounds.inverseScale = bounds.inverseScale := by
-  rewrite [localBounds.inverseScale_eq, bounds.inverseScale_eq, localBounds.lowerInverse_eq,
+    (localBounds : Point.PrimitiveBounds sample) : localBounds.scales.inverseScale = bounds.inverseScale := by
+  rewrite [localBounds.scales.inverseScale_eq, bounds.inverseScale_eq, localBounds.scales.lowerInverse_eq,
     ← bounds.lowerInverse_eq]
   have cancel := parameter_inverse_cancel localBounds
   calc
@@ -191,12 +238,12 @@ theorem inverseScale_eq_point (bounds : UniformBounds patch) {point : Canonical}
 /-- The actual cubic-reading scale is bounded by the common original-source scale. -/
 theorem cubeScale_le (bounds : UniformBounds patch) {point : Canonical} {sample : Point patch point}
     (localBounds : Point.PrimitiveBounds sample) (inside : patch.box.Contains point) :
-    localBounds.cubeScale ≤ bounds.cubeScale := by
-  have ceiling : localBounds.valueCeiling = bounds.valueCeiling := by
-    rewrite [localBounds.valueCeiling_eq, bounds.valueCeiling_eq,
-      localBounds.lowerInverse_eq, bounds.lowerInverse_eq]
+    localBounds.scales.cubeScale ≤ bounds.cubeScale := by
+  have ceiling : localBounds.scales.valueCeiling = bounds.valueCeiling := by
+    rewrite [localBounds.scales.valueCeiling_eq, bounds.valueCeiling_eq,
+      localBounds.scales.lowerInverse_eq, bounds.lowerInverse_eq]
     rfl
-  rewrite [localBounds.cubeScale_eq, bounds.cubeScale_eq, bounds.inverseScale_eq_point localBounds, ceiling]
+  rewrite [localBounds.scales.cubeScale_eq, bounds.cubeScale_eq, bounds.inverseScale_eq_point localBounds, ceiling]
   exact Order.Arithmetic.mul_le_mul_of_nonneg_left_direct (bounds.inverseNorm_le localBounds inside)
     (Order.Arithmetic.mul_nonneg_direct (by decide)
       (add_nonneg bounds.inverseScale_nonnegative
@@ -206,12 +253,12 @@ theorem cubeScale_le (bounds : UniformBounds patch) {point : Canonical} {sample 
 /-- The actual fifth-power-reading scale is bounded by the common original-source scale. -/
 theorem fifthScale_le (bounds : UniformBounds patch) {point : Canonical} {sample : Point patch point}
     (localBounds : Point.PrimitiveBounds sample) (inside : patch.box.Contains point) :
-    localBounds.fifthScale ≤ bounds.fifthScale := by
-  have ceiling : localBounds.valueCeiling = bounds.valueCeiling := by
-    rewrite [localBounds.valueCeiling_eq, bounds.valueCeiling_eq,
-      localBounds.lowerInverse_eq, bounds.lowerInverse_eq]
+    localBounds.scales.fifthScale ≤ bounds.fifthScale := by
+  have ceiling : localBounds.scales.valueCeiling = bounds.valueCeiling := by
+    rewrite [localBounds.scales.valueCeiling_eq, bounds.valueCeiling_eq,
+      localBounds.scales.lowerInverse_eq, bounds.lowerInverse_eq]
     rfl
-  rewrite [localBounds.fifthScale_eq, bounds.fifthScale_eq, bounds.inverseScale_eq_point localBounds, ceiling]
+  rewrite [localBounds.scales.fifthScale_eq, bounds.fifthScale_eq, bounds.inverseScale_eq_point localBounds, ceiling]
   apply Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
     (Order.Arithmetic.pow_le_pow_direct localBounds.inverseNorm_nonnegative
       (bounds.inverseNorm_le localBounds inside) 2)

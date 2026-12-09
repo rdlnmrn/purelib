@@ -19,8 +19,8 @@ open Purelib.Topology.Polygon.Stokes (Triangulation)
 open Purelib.Topology.Surface.Triangulation
 
 set_option genInjectivity false in
-/-- One requested original wall retains the full local directed cut and its checked geometry. -/
-public structure Request (model : Sparse Rational 2) (source : Canonical → Rational) where
+/-- Retained parent and child cells, sweep axis and refinement depths for a wall replay request. -/
+public structure RequestSpec (model : Sparse Rational 2) (source : Canonical → Rational) where
   /-- The three original same-source cells. -/
   cell : ClipCell model source
   /-- The actual lower-pivot child. -/
@@ -33,12 +33,18 @@ public structure Request (model : Sparse Rational 2) (source : Canonical → Rat
   depth : Nat
   /-- The actual endpoint refinement depth of both original turn children. -/
   childDepth : Nat
+
+set_option genInjectivity false in
+/-- One requested original wall retains the full local directed cut and its checked geometry. -/
+public structure Request (model : Sparse Rational 2) (source : Canonical → Rational) where
+  /-- Retained parent and child cells, sweep axis and refinement depths. -/
+  spec : RequestSpec model source
   /-- The admitted original parent sweep. -/
-  parent : ContactArc cell axis depth
+  parent : ContactArc spec.cell spec.axis spec.depth
   /-- The actual admitted lower-pivot turn. -/
-  low : ContactTurn.AtDepth lowCell childDepth
+  low : ContactTurn.AtDepth spec.lowCell spec.childDepth
   /-- The actual admitted upper-pivot turn. -/
-  high : ContactTurn.AtDepth highCell childDepth
+  high : ContactTurn.AtDepth spec.highCell spec.childDepth
   /-- The exact original pivot cut and ordered port proof. -/
   cut : parent.PivotCut low high
   /-- The actual retained kept wall and its checked local subdivision. -/
@@ -46,12 +52,42 @@ public structure Request (model : Sparse Rational 2) (source : Canonical → Rat
 
 namespace Request
 
+/-- The parent clip cell of the requested wall. -/
+public abbrev cell {model : Sparse Rational 2} {source : Canonical → Rational}
+    (request : Request model source) : ClipCell model source :=
+  request.spec.cell
+
+/-- The actual lower-pivot child clip cell. -/
+public abbrev lowCell {model : Sparse Rational 2} {source : Canonical → Rational}
+    (request : Request model source) : ClipCell model source :=
+  request.spec.lowCell
+
+/-- The actual upper-pivot child clip cell. -/
+public abbrev highCell {model : Sparse Rational 2} {source : Canonical → Rational}
+    (request : Request model source) : ClipCell model source :=
+  request.spec.highCell
+
+/-- The actual retained sweep axis. -/
+public abbrev axis {model : Sparse Rational 2} {source : Canonical → Rational}
+    (request : Request model source) : Axis :=
+  request.spec.axis
+
+/-- The original endpoint refinement depth of the parent sweep. -/
+public abbrev depth {model : Sparse Rational 2} {source : Canonical → Rational}
+    (request : Request model source) : Nat :=
+  request.spec.depth
+
+/-- The actual endpoint refinement depth of both original turn children. -/
+public abbrev childDepth {model : Sparse Rational 2} {source : Canonical → Rational}
+    (request : Request model source) : Nat :=
+  request.spec.childDepth
+
 /-- Wrap the actual original retained owner for replay without rebuilding any geometry. -/
 public def ofWall {model : Sparse Rational 2} {source} {cell lowCell highCell : ClipCell model source}
     {axis depth childDepth} {parent : ContactArc cell axis depth}
     {low : ContactTurn.AtDepth lowCell childDepth} {high : ContactTurn.AtDepth highCell childDepth}
     {cut : parent.PivotCut low high} (wall : cut.KeptWall) : Request model source :=
-  ⟨cell, lowCell, highCell, axis, depth, childDepth, parent, low, high, cut, wall⟩
+  ⟨⟨cell, lowCell, highCell, axis, depth, childDepth⟩, parent, low, high, cut, wall⟩
 
 end Request
 

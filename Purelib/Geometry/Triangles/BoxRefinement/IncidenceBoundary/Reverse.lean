@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Triangles.BoxRefinement.IncidenceBoundary
-public import Purelib.Geometry.Triangles.BoxRefinement.EdgePairing.Indexed
+import Purelib.Geometry.Triangles.BoxRefinement.EdgePairing.Indexed
 import Purelib.Data.List.Append
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Map

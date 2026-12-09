@@ -115,6 +115,15 @@ constructive_injectivity Trace
 
 end Family
 
+section
+
+variable
+  (argument : PositiveArgument inventory) (bounds : Bounds.Family argument)
+  {indices : List (Fin input.contexts.length)} {K : Type u} [ring : CommRing K] [equality : DecidableEq K]
+  {function : Canonical → K} {stages : Stages input.contexts indices K ring equality function}
+  {parent : Weight K} {gain target tolerance : Rational}
+  {parameters : StageParameters bounds.radii stages parent gain}
+
 set_option genInjectivity false in
 /-- The same original common stage model with its retained original geometric associations.
 
@@ -122,16 +131,14 @@ The model stores its actual endpoint for execution. The separate trace
 retains each original exact or higher payload and certifies that those same
 cached realizations, rather than new models, produced the original model.
 -/
-structure Family (argument : PositiveArgument inventory) (bounds : Bounds.Family argument)
-    {indices : List (Fin input.contexts.length)} {K : Type u} [ring : CommRing K] [equality : DecidableEq K]
-    {function : Canonical → K} {stages : Stages input.contexts indices K ring equality function}
-    {parent : Weight K} {gain target tolerance : Rational}
-    {parameters : StageParameters bounds.radii stages parent gain} (budget : StageBudget parameters target tolerance)
+structure Family (budget : StageBudget parameters target tolerance)
     (reading : GaussianReading parent function) (gainEq : reading.gain = gain) where
   /-- The original stage realization with its same common cached endpoint. -/
   model : StageRealization budget reading gainEq
   /-- Each original association payload supplies the same retained tower realization in this model. -/
   trace : Family.Trace argument bounds budget reading gainEq model
+
+end
 
 constructive_injectivity Family
 

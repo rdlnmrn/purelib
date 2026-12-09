@@ -183,7 +183,7 @@ the original four-quarter period. No count or period identity is assumed.
     (whole : AngularFold quarter images scans sources)
     (native : NativeAngularMeaning quarter images scans sources)
     (exteriors : ExteriorAngularMeanings quarter images scans sources) :
-    NamedEquivalent whole.1.name Realized.Canonical.canonicalFolds.1.name := by
+    NamedEquivalent whole.value.name Realized.Canonical.canonicalFolds.1.name := by
   let heads (index : Fin 6) := (imageAngularObservation quarter images scans sources index).output
   let views (index : Fin 6) := (imageAngularObservation quarter images scans sources index).geometric
   let groupedWord : List (Fin 6) := [0, 2, 4, 1, 3, 5]
@@ -193,8 +193,8 @@ the original four-quarter period. No count or period identity is assumed.
     (fun index => (imageAngularObservation quarter images scans sources index).comparison)
     groupedWord grouped groupedGeometry rfl rfl
   let reordered := Sum.reordering_ofComparisons heads views angular_group_order
-    whole.1 grouped whole.2.1 groupedGeometry whole.2.2.property.1 rfl whole.2.2.property.2 rfl
-    whole.2.2.val compared
+    whole.value grouped whole.geometric groupedGeometry whole.value_eq rfl whole.geometric_eq rfl
+    whole.relation compared
   let exterior := Sum.sumList (([1, 3, 5] : List (Fin 6)).map heads)
   have nativeHeads : nativeAngularWhole quarter images scans sources native =
       Sum.sumList (([0, 2, 4] : List (Fin 6)).map heads) :=
@@ -223,7 +223,7 @@ private theorem angular_period_readings (quarter : Quadrant)
     (native : NativeAngularMeaning quarter images scans sources)
     (exteriors : ExteriorAngularMeanings quarter images scans sources)
     (cached : Option (AngularFold quarter images scans sources)) :
-    ∃ _meaning : NamedEquivalent (prepareAngularFold quarter images scans sources cached).1.name
+    ∃ _meaning : NamedEquivalent (prepareAngularFold quarter images scans sources cached).value.name
         Realized.Canonical.canonicalFolds.1.name,
       (Ordinary.TangentWord.order.map (fun index => (scans.get index).traversal.crossings)).foldl Int.add 0 = 1 ∧
         (Ordinary.TangentWord.order.map (fun index =>
@@ -292,7 +292,7 @@ observation controllers remain operands; no physical path is reordered.
     (exterior : CoherentNamed)
     (exteriorOriginal : exterior = Sum.sumList (([1, 3, 5] : List (Fin 6)).map
       (fun index => (imageAngularObservation quarter images scans sources index).output))) :
-    NamedEquivalent whole.1.name
+    NamedEquivalent whole.value.name
       (CoherentNamed.add (nativeAngularWhole quarter images scans sources native) exterior).name := by
   let heads (index : Fin 6) := (imageAngularObservation quarter images scans sources index).output
   let views (index : Fin 6) := (imageAngularObservation quarter images scans sources index).geometric
@@ -303,8 +303,8 @@ observation controllers remain operands; no physical path is reordered.
     (fun index => (imageAngularObservation quarter images scans sources index).comparison)
     groupedWord grouped groupedGeometry rfl rfl
   let reordered := Sum.reordering_ofComparisons heads views angular_group_order
-    whole.1 grouped whole.2.1 groupedGeometry whole.2.2.property.1 rfl whole.2.2.property.2 rfl
-    whole.2.2.val compared
+    whole.value grouped whole.geometric groupedGeometry whole.value_eq rfl whole.geometric_eq rfl
+    whole.relation compared
   have nativeHeads : nativeAngularWhole quarter images scans sources native =
       Sum.sumList (([0, 2, 4] : List (Fin 6)).map heads) :=
     nativeAngularWhole_heads quarter images scans sources native
@@ -473,14 +473,20 @@ public theorem native_vertex_admitted (quarter : Quadrant) (row : Row quarter) (
     (compactMetrics.get quarter).Admitted (nativeVertex quarter position) :=
   compact_admitted quarter row _ (native_vertex_inside quarter position)
 
+set_option genInjectivity false in
 /-- Original corner caches retain their actual vertex metric, common-parameter map, frame and two side rays. -/
-@[expose] public def NativeCorner (quarter : Quadrant) (row : Row quarter) (position : Fin 3) : Type :=
-  (data : Field.Differential (compactMetrics.get quarter) (nativeVertex quarter position)
-    (native_vertex_admitted quarter row position)) ×
-  (change : { value : Pair.ParameterMap Rational data.form.determinant 1 //
-    value = (compact_density_on quarter).parameterMap data (native_vertex_inside quarter position) }) ×
-  Gram.Frame data.form change.val (⟨1, 0⟩ : Point Rational) ×
-  Metric.Corner data.form (nativeVertex quarter position)
+public structure NativeCorner (quarter : Quadrant) (row : Row quarter) (position : Fin 3) where
+  /-- The pointwise differential of the compact metric at the native vertex. -/
+  data : Field.Differential (compactMetrics.get quarter) (nativeVertex quarter position)
+    (native_vertex_admitted quarter row position)
+  /-- The local common-parameter map from the vertex metric determinant to unit parameter. -/
+  change : Pair.ParameterMap Rational data.form.determinant 1
+  /-- The retained parameter map equals the compact density parameter map at the vertex. -/
+  change_eq : change = (compact_density_on quarter).parameterMap data (native_vertex_inside quarter position)
+  /-- The Gram frame associated with the vertex metric and retained parameter map. -/
+  frame : Gram.Frame data.form change (⟨1, 0⟩ : Point Rational)
+  /-- The metric corner spanned by the outgoing and incoming side rays at the vertex. -/
+  corner : Metric.Corner data.form (nativeVertex quarter position)
     ⟨(nativeVertex quarter position).x + (nativeOutgoing quarter position).x,
       (nativeVertex quarter position).y + (nativeOutgoing quarter position).y⟩
     ⟨(nativeVertex quarter position).x + (nativeIncoming quarter position).x,
@@ -503,7 +509,7 @@ public def prepareNativeCorner (quarter : Quadrant) (row : Row quarter) (banks :
       ((compact_density_on quarter).parameterMap_factor data (native_vertex_inside quarter position))
     let corner := Metric.Corner.ofRays data.form (nativeVertex quarter position)
       (nativeOutgoing quarter position) (nativeIncoming quarter position) (native_ray_orientation quarter position)
-    ⟨data, ⟨change, rfl⟩, frame, corner⟩
+    ⟨data, change, rfl, frame, corner⟩
 
 /-- Whole-corner adoption preserves the entire supplied point, parameter, frame and corner tuple. -/
 private theorem prepareNativeCorner_saved (quarter : Quadrant) (row : Row quarter)
@@ -535,12 +541,12 @@ constructive_injectivity NativeCornerRows
 
 /-- The sector view adopts the same cached corner with its original native point and affine germ endpoints. -/
 @[expose] public def nativeSector (quarter : Quadrant) (position : Fin 3) :
-    Metric.Sector ((nativeCorners.get quarter).get position).1.form :=
-  Metric.Sector.ofCorner ((nativeCorners.get quarter).get position).2.2.2
+    Metric.Sector ((nativeCorners.get quarter).get position).data.form :=
+  Metric.Sector.ofCorner ((nativeCorners.get quarter).get position).corner
 
 /-- The sector getter retains that original complete corner object. -/
 private theorem nativeSector_original (quarter : Quadrant) (position : Fin 3) :
-    (nativeSector quarter position).corner = ((nativeCorners.get quarter).get position).2.2.2 := by rfl
+    (nativeSector quarter position).corner = ((nativeCorners.get quarter).get position).corner := by rfl
 
 /-- These pointwise Gram values are the original phi pullback's three native vertex readings. -/
 @[expose] public def nativeVertexForm (quarter : Quadrant) (position : Fin 3) : Gram Rational :=
@@ -551,8 +557,8 @@ private theorem nativeSector_original (quarter : Quadrant) (position : Fin 3) :
 
 /-- The varying source metric, its actual chart and its original vertex retain the pointwise Gram readback. -/
 private theorem native_original_vertex_form (quarter : Quadrant) (row : Row quarter) (position : Fin 3) :
-    row.2.2.1.source.formAt (nativeVertex quarter position) = nativeVertexForm quarter position := by
-  rcases row with ⟨⟨map, original⟩, expressions, pullback, density, frame⟩
+    row.pullback.source.formAt (nativeVertex quarter position) = nativeVertexForm quarter position := by
+  rcases row with ⟨map, original, expressions, pullback, density, _, frame, _⟩
   cases original
   have actual := Sector.Triangle.vertex_forms quarter expressions pullback
   rewrite [native_vertex_values]
@@ -565,12 +571,13 @@ private theorem native_original_vertex_form (quarter : Quadrant) (row : Row quar
 private theorem native_vertex_form (quarter : Quadrant) (row : Row quarter) (position : Fin 3) :
     (compactMetrics.get quarter).formAt (nativeVertex quarter position) = nativeVertexForm quarter position := by
   let point := nativeVertex quarter position
-  have original := row.2.2.1.source_admitted
-    (RationalMap.Differential.ofPoint row.2.1 _ (row_admitted quarter row _ (native_vertex_inside quarter position)))
+  have original := row.pullback.source_admitted
+    (RationalMap.Differential.ofPoint row.expressions _
+      (row_admitted quarter row _ (native_vertex_inside quarter position)))
     (metric_admitted _)
   have compact := native_vertex_admitted quarter row position
   have identities := compact_identities quarter row
-  have forms : row.2.2.1.source.formAt point = (compactMetrics.get quarter).formAt point := by
+  have forms : row.pullback.source.formAt point = (compactMetrics.get quarter).formAt point := by
     apply Gram.eq_of_matrix_eq
     apply Purelib.LinearAlgebra.Coordinates2.Matrix.ext
     · exact identities.1.eval _ original.1.1 compact.1.1
@@ -581,19 +588,19 @@ private theorem native_vertex_form (quarter : Quadrant) (row : Row quarter) (pos
 
 /-- The compact vertex Gram reading is the exact form in the same original native corner cache. -/
 public theorem nativeCorner_form_eq (quarter : Quadrant) (position : Fin 3) :
-    ((nativeCorners.get quarter).get position).1.form = nativeVertexForm quarter position :=
-  (((nativeCorners.get quarter).get position).1.form_eq).trans
+    ((nativeCorners.get quarter).get position).data.form = nativeVertexForm quarter position :=
+  (((nativeCorners.get quarter).get position).data.form_eq).trans
     (native_vertex_form quarter (caches.2.get quarter) position)
 
 /-- The actual cached native corner still stores its original outgoing and negative-incoming side derivatives. -/
 public theorem native_corner_rays (quarter : Quadrant) (row : Row quarter) (position : Fin 3)
     (cached : NativeCorner quarter row position) :
-    cached.2.2.2.left = nativeOutgoing quarter position ∧
-      cached.2.2.2.right = nativeIncoming quarter position := by
+    cached.corner.left = nativeOutgoing quarter position ∧
+      cached.corner.right = nativeIncoming quarter position := by
   constructor
-  · apply cached.2.2.2.left_eq.trans
+  · apply cached.corner.left_eq.trans
     apply Point.ext <;> dsimp only [Point.Vector.displacement] <;> ring1
-  · apply cached.2.2.2.right_eq.trans
+  · apply cached.corner.right_eq.trans
     apply Point.ext <;> dsimp only [Point.Vector.displacement] <;> ring1
 
 /-- The genuine pointwise pulled Gram forms pair the true native vertex rays orthogonally. -/
@@ -612,14 +619,14 @@ private theorem native_vertex_pairing (quarter : Quadrant) (position : Fin 3) :
 
 /-- The same original native corner's actual metric turn has zero real component. -/
 private theorem native_corner_real (quarter : Quadrant) (row : Row quarter) (position : Fin 3)
-    (cached : NativeCorner quarter row position) : cached.2.2.2.turn.re = 0 := by
-  let corner := cached.2.2.2
-  have turn := congrArg (fun value : Pair Rational cached.1.form.determinant => value.re) corner.turn_eq
+    (cached : NativeCorner quarter row position) : cached.corner.turn.re = 0 := by
+  let corner := cached.corner
+  have turn := congrArg (fun value : Pair Rational cached.data.form.determinant => value.re) corner.turn_eq
   have rays := native_corner_rays quarter row position cached
-  have pairs := congrArg₂ (fun left right : Point Rational => cached.1.form.pairing left right) rays.1 rays.2
+  have pairs := congrArg₂ (fun left right : Point Rational => cached.data.form.pairing left right) rays.1 rays.2
   have form := congrArg (fun value : Gram Rational =>
     value.pairing (nativeOutgoing quarter position) (nativeIncoming quarter position))
-    (cached.1.form_eq.trans (native_vertex_form quarter row position))
+    (cached.data.form_eq.trans (native_vertex_form quarter row position))
   have coordinates := congrArg₂ (fun left right : Point Rational =>
     (nativeVertexForm quarter position).pairing left right)
     (native_ray_values quarter position).1 (native_ray_values quarter position).2
@@ -627,8 +634,8 @@ private theorem native_corner_real (quarter : Quadrant) (row : Row quarter) (pos
 
 /-- The retained local common-parameter map keeps its actual positive source density factor. -/
 public theorem native_corner_factor_positive (quarter : Quadrant) (row : Row quarter) (position : Fin 3)
-    (cached : NativeCorner quarter row position) : 0 < cached.2.1.val.factor := by
-  rewrite [cached.2.1.property, (compact_density_on quarter).parameterMap_factor]
+    (cached : NativeCorner quarter row position) : 0 < cached.change.factor := by
+  rewrite [cached.change_eq, (compact_density_on quarter).parameterMap_factor]
   exact (compact_density_on quarter).density_positive _ (native_vertex_admitted quarter row position)
     (native_vertex_inside quarter position)
 
@@ -641,11 +648,11 @@ complete-turn winding. No endpoint-only integer inference is used.
 -/
 private theorem native_corner_quarter (quarter : Quadrant) (row : Row quarter) (position : Fin 3)
     (cached : NativeCorner quarter row position) :
-    Lifted.transport cached.2.1.val (native_corner_factor_positive quarter row position cached) (by decide)
-      (cached.2.2.2.lifted cached.1.positive) =
+    Lifted.transport cached.change (native_corner_factor_positive quarter row position cached) (by decide)
+      (cached.corner.lifted cached.data.positive) =
         Lifted.positiveTurn (by decide : (0 : Rational) < 1) (Direction.imaginary : Direction 1) := by
-  let corner := cached.2.2.2
-  let change := cached.2.1.val
+  let corner := cached.corner
+  let change := cached.change
   let factor := change.factor * corner.turn.im
   have positive : 0 < factor :=
     Arithmetic.mul_pos_direct (native_corner_factor_positive quarter row position cached) corner.oriented
@@ -681,22 +688,22 @@ constructive_injectivity NativeCornerLiftRows
 @[expose] public def nativeCornerLifts : NativeCornerLiftRows :=
   ⟨.ofFn fun quarter => Thunk.mk fun _ => vectorOfFn fun position =>
     let cached := (nativeCorners.get quarter).get position
-    Lifted.transport cached.2.1.val
+    Lifted.transport cached.change
       (native_corner_factor_positive quarter (caches.2.get quarter) position cached) (by decide)
-      (cached.2.2.2.lifted cached.1.positive)⟩
+      (cached.corner.lifted cached.data.positive)⟩
 
 /-- A selected lift row reads the original corners and their actual parameter transports. -/
 public theorem nativeCornerLifts_original (quarter : Quadrant) :
     nativeCornerLifts.get quarter = vectorOfFn (fun position =>
       let cached := (nativeCorners.get quarter).get position
-      Lifted.transport cached.2.1.val
+      Lifted.transport cached.change
         (native_corner_factor_positive quarter (caches.2.get quarter) position cached) (by decide)
-        (cached.2.2.2.lifted cached.1.positive)) := by
+        (cached.corner.lifted cached.data.positive)) := by
   change ((DependentVector.ofFn (fun quarter : Quadrant => Thunk.mk fun _ => vectorOfFn fun position =>
     let cached := (nativeCorners.get quarter).get position
-    Lifted.transport cached.2.1.val
+    Lifted.transport cached.change
       (native_corner_factor_positive quarter (caches.2.get quarter) position cached) (by decide)
-      (cached.2.2.2.lifted cached.1.positive))).get quarter).get = _
+      (cached.corner.lifted cached.data.positive))).get quarter).get = _
   rewrite [DependentVector.ofFn_get]
   rfl
 
@@ -714,7 +721,7 @@ public theorem native_corner_assignment (quarter : Quadrant) (position : Fin 3) 
     let cached := (nativeCorners.get quarter).get position
     let sector := nativeSector quarter position
     sector.base = (Reference.inputs (Cells.primaryFace quarter)).points position ∧
-      cached.1.form = (caches.2.get quarter).2.2.1.source.formAt sector.base ∧
+      cached.data.form = (caches.2.get quarter).pullback.source.formAt sector.base ∧
       (nativeSide quarter position).2.1.chartPoint 0 = sector.base ∧
       (nativeSide quarter (Occurrence.previousPosition position)).2.1.chartPoint 1 = sector.base ∧
       sector.corner.left = (nativeSide quarter position).2.1.chartTangent 0 ∧
@@ -723,7 +730,7 @@ public theorem native_corner_assignment (quarter : Quadrant) (position : Fin 3) 
   intro cached sector
   have previous := (native_side_vertices quarter (Occurrence.previousPosition position)).2.trans
     (congrArg (nativeVertex quarter) (Occurrence.next_previous_position position))
-  exact ⟨rfl, cached.1.form_eq.trans ((native_vertex_form quarter (caches.2.get quarter) position).trans
+  exact ⟨rfl, cached.data.form_eq.trans ((native_vertex_form quarter (caches.2.get quarter) position).trans
     (native_original_vertex_form quarter (caches.2.get quarter) position).symm),
     (native_side_vertices quarter position).1, previous,
     native_corner_rays quarter (caches.2.get quarter) position cached⟩
@@ -995,16 +1002,25 @@ private def native_face_excess (quarter : Quadrant)
   exact Eq.ndrec (motive := fun head : CoherentNamed =>
     NamedEquivalent head.name (positiveCurvature quarter).name) result excessOriginal.symm
 
+set_option genInjectivity false in
 /-- The actual local face retains its original corner sources, ordered sum, excess output and curvature comparison. -/
-public abbrev NativeFaceExcess (quarter : Quadrant)
+public structure NativeFaceExcess (quarter : Quadrant)
     (images : DependentVector (fun index : Fin 6 => Image quarter index false))
     (scans : DependentVector (fun index : Fin 6 => Comparison (images.get index).2.edge 1))
-    (sources : AngularSources quarter images scans) :=
-  (corners : NativeCornerSourceBank quarter images scans sources) ×
-    (cornerWhole : CoherentNamed) × (excess : CoherentNamed) ×
-      {_meaning : NamedEquivalent excess.name (positiveCurvature quarter).name //
-        cornerWhole = Sum.sumList (([0, 1, 2] : List (Fin 3)).map (fun position => (corners.get position).1)) ∧
-          excess = CoherentNamed.add cornerWhole nativeNegativeHalf}
+    (sources : AngularSources quarter images scans) where
+  /-- The three retained corner sources of the local face. -/
+  corners : NativeCornerSourceBank quarter images scans sources
+  /-- The ordered sum of the three corner heads. -/
+  cornerWhole : CoherentNamed
+  /-- The local face excess obtained by adding the negative half-turn. -/
+  excess : CoherentNamed
+  /-- The paid curvature comparison equating the local excess to the positive curvature head. -/
+  meaning : NamedEquivalent excess.name (positiveCurvature quarter).name
+  /-- The corner whole equals the ordered sum of the three retained corner heads. -/
+  cornerWhole_eq : cornerWhole = Sum.sumList (([0, 1, 2] : List (Fin 3)).map
+    (fun position => (corners.get position).1))
+  /-- The local excess equals the corner whole plus the negative half-turn. -/
+  excess_eq : excess = CoherentNamed.add cornerWhole nativeNegativeHalf
 
 /-- Adopt a complete local face excess before constructing only missing original corner sources and arithmetic.
 
@@ -1033,8 +1049,8 @@ public def prepareNativeFaceExcess (quarter : Quadrant)
     let cornerWhole := Sum.sumList (([0, 1, 2] : List (Fin 3)).map (fun position => (corners.get position).1))
     let excess := CoherentNamed.add cornerWhole nativeNegativeHalf
     ⟨corners, cornerWhole, excess,
-      ⟨native_face_excess quarter images scans sources whole native exteriors corners cornerWhole rfl
-        exterior exteriorOriginal excess rfl, rfl, rfl⟩⟩
+      native_face_excess quarter images scans sources whole native exteriors corners cornerWhole rfl
+        exterior exteriorOriginal excess rfl, rfl, rfl⟩
 
 /-- Complete face-excess adoption returns the original corners, arithmetic wholes and paid physical comparison. -/
 private theorem prepareNativeFaceExcess_saved (quarter : Quadrant)
@@ -1058,21 +1074,21 @@ public def nativeFaceCorners (quarter : Quadrant)
     (scans : DependentVector (fun index : Fin 6 => Comparison (images.get index).2.edge 1))
     (sources : AngularSources quarter images scans)
     (completed : NativeFaceExcess quarter images scans sources) : NativeCornerSourceBank quarter images scans sources :=
-  completed.1
+  completed.corners
 
 /-- Read the original retained corner whole in native vertex order. -/
 public def nativeFaceCornerWhole (quarter : Quadrant)
     (images : DependentVector (fun index : Fin 6 => Image quarter index false))
     (scans : DependentVector (fun index : Fin 6 => Comparison (images.get index).2.edge 1))
     (sources : AngularSources quarter images scans)
-    (completed : NativeFaceExcess quarter images scans sources) : CoherentNamed := completed.2.1
+    (completed : NativeFaceExcess quarter images scans sources) : CoherentNamed := completed.cornerWhole
 
 /-- Read the same actual native face excess without recomputing any corner or arithmetic fold. -/
 @[expose] public def nativeFaceExcess (quarter : Quadrant)
     (images : DependentVector (fun index : Fin 6 => Image quarter index false))
     (scans : DependentVector (fun index : Fin 6 => Comparison (images.get index).2.edge 1))
     (sources : AngularSources quarter images scans)
-    (completed : NativeFaceExcess quarter images scans sources) : CoherentNamed := completed.2.2.1
+    (completed : NativeFaceExcess quarter images scans sources) : CoherentNamed := completed.excess
 
 /-- The same retained face excess has its derived actual positive-curvature meaning. -/
 public def nativeFaceExcess_curvature (quarter : Quadrant)
@@ -1081,7 +1097,7 @@ public def nativeFaceExcess_curvature (quarter : Quadrant)
     (sources : AngularSources quarter images scans)
     (completed : NativeFaceExcess quarter images scans sources) :
     NamedEquivalent (nativeFaceExcess quarter images scans sources completed).name (positiveCurvature quarter).name :=
-  completed.2.2.2.val
+  completed.meaning
 
 /-- The actual corner whole and excess retain their original three cached heads and same retained half unit. -/
 public theorem nativeFaceExcess_original (quarter : Quadrant)
@@ -1094,6 +1110,6 @@ public theorem nativeFaceExcess_original (quarter : Quadrant)
           (fun position => ((nativeFaceCorners quarter images scans sources completed).get position).1)) ∧
       nativeFaceExcess quarter images scans sources completed =
         CoherentNamed.add (nativeFaceCornerWhole quarter images scans sources completed)
-          (CoherentNamed.neg Weights.Euler.half) := completed.2.2.2.property
+          (CoherentNamed.neg Weights.Euler.half) := ⟨completed.cornerWhole_eq, completed.excess_eq⟩
 
 end Purelib.Examples.Geometry.Sphere.Reference.Curved.Phi

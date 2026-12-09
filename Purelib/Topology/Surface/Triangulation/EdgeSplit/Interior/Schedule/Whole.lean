@@ -99,7 +99,7 @@ public theorem oldVertex_point (saved : Whole checked points request) (vertex : 
   | zero => rfl
   | succ rest =>
     change {result : Schedule checked points request // _} at saved
-    exact saved.val.oldVertex_point vertex
+    exact saved.val.laws.oldVertex_point vertex
 
 /-- The final incidence retains the exact outgoing slot of each original directed occurrence. -/
 public def oldSlot (saved : Whole checked points request) (slot : Slot owner) : Slot saved.triangulation.2.2 := by
@@ -116,7 +116,7 @@ public theorem oldSlot_parent (saved : Whole checked points request) (slot : Slo
   | zero => rfl
   | succ rest =>
     change {result : Schedule checked points request // _} at saved
-    exact saved.val.slot_parent slot
+    exact saved.val.laws.slot_parent slot
 
 /-- A pair with no split request keeps both original directions in one exact final pair.
 
@@ -198,7 +198,7 @@ public theorem boundary_count (saved : Whole checked points request) :
   | zero => rfl
   | succ rest =>
     change {result : Schedule checked points request // _} at saved
-    exact saved.val.boundary_count
+    exact saved.val.laws.boundary_count
 
 /-- Read the original directed boundary occurrence at the same bounded position after every split. -/
 @[expose] public def boundaryIndex (saved : Whole checked points request) (index : Fin owner.boundary.length) :
@@ -216,7 +216,7 @@ public theorem boundary_read (saved : Whole checked points request) (index : Fin
     rfl
   | succ rest =>
     change {result : Schedule checked points request // _} at saved
-    exact saved.val.boundary_read index
+    exact saved.val.laws.boundary_read index
 
 /-- Inserting the selected original paired crossings preserves the whole original Euler count. -/
 public theorem euler_eq (saved : Whole checked points request) :

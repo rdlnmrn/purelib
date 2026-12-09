@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Trim.Rate
-public import Purelib.Integration.Partition.Interval.Reading
+import Purelib.Integration.Partition.Interval.Reading
 import Purelib.Data.List.Rat.Linear
 import Purelib.Tactic.Ring
 

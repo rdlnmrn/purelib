@@ -22,7 +22,7 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OwnedPuncturedMesh
 
 public import Purelib.Curves.Hyperelliptic.Integration.Surface.MixedSurfaceResidual
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PolarizationBound
-public import Purelib.Topology.Surface.Chord.ValueChordLinearity
+public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.ValueChordLinearity
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -93,7 +93,7 @@ open Purelib.Curves.Hyperelliptic.Integration.Surface.MixedSurfaceResidual (mixe
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.EdgeMagnitude
 
-open Purelib.Topology.Surface.Chord.ValueChordLinearity
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.ValueChordLinearity
 
 namespace Purelib.Curves.Hyperelliptic.Periods.MixedOrderedBilinear
 

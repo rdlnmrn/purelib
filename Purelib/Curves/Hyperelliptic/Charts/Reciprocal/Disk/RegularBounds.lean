@@ -116,7 +116,7 @@ theorem inverse_le {polynomial : Polynomial} {box : Rational.Box} (model :
   have residual : Norm.Basic.normSq (1 - polynomial.eval point * (model.value.eval point) ^ 2) ≤
     1 / 16 := by
     rw [← model.residual_eq, Norm.Basic.normSq_eq_canonical]
-    exact (model.residualBound point inside).trans model.bound_small
+    exact (model.residualBound point inside).trans model.bound_sixteenth
   have squared : Norm.Basic.normSq (model.value.eval point) ^ 2 ≤ 4 / lower := by
     apply (Field.le_div_iff_pos positive).mpr
     calc

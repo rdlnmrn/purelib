@@ -94,6 +94,42 @@ public def fixedSmooth (left : Cut first) (right : Cut last) (depth : Nat) : Rat
     Clock.taggedReading (Clock.dyadic (afterBoth left right) depth) (geodesic parabola) +
     Clock.taggedReading (Clock.dyadic (beforeBoth left right) depth) (geodesic line) + Euler.leftWall depth
 
+namespace BracketComparison
+
+set_option genInjectivity false in
+/-- Retained shared exterior smooth reading and central line and parabola bridge readings. -/
+public structure Smooth (left : Cut first) (right : Cut last) where
+  /-- Both unchanged original arcs and walls are read once on this subdivision depth. -/
+  depth : Nat
+  /-- The outside original smooth contribution shared by both actual switched exteriors. -/
+  common : Rational
+  /-- The shared reading retains the original outside clocks and three walls. -/
+  common_eq : common = fixedSmooth left right depth
+  /-- The original line contribution in the interval between the two markers. -/
+  lineBridge : OmittedArc (left.markerSpan right) (geodesic line)
+  /-- The line reading uses the full interval between the original marker positions. -/
+  lineSpan_eq : lineBridge.span = left.markerSpan right
+  /-- The original parabolic contribution in the interval between the two markers. -/
+  parabolaBridge : OmittedArc (left.markerSpan right) (geodesic parabola)
+  /-- The parabola uses the same full interval between the original marker positions. -/
+  parabolaSpan_eq : parabolaBridge.span = left.markerSpan right
+
+set_option genInjectivity false in
+/-- Retained moving corner readings of both original switched exteriors on a shared angle clock. -/
+public structure Corners (left : Cut first) (right : Cut last) where
+  /-- The actual common corner clock for both original affine connectors. -/
+  grid : Quadrature
+  /-- The actual moving corner in the first original switched exterior. -/
+  firstValue : Rational
+  /-- The first corner reads the actual original directed rays. -/
+  firstValue_eq : firstValue = readCorner left grid
+  /-- The actual moving corner in the second original switched exterior. -/
+  lastValue : Rational
+  /-- The second corner reads the actual original directed rays. -/
+  lastValue_eq : lastValue = readCorner right grid
+
+end BracketComparison
+
 set_option genInjectivity false in
 /-- The actual signed readings of two original bracket masks and their matched original boundary clocks.
 
@@ -105,34 +141,69 @@ same retained angle clock.
 public structure BracketComparison (left : Cut first) (right : Cut last) {extra : Rational} (positive : 0 < extra) where
   /-- Both independently masked physical curvature observations on one common retained mesh. -/
   area : Cut.AreaComparison left right ordinateModulus Box.unit (ceiling := 1) positive density
-  /-- Both unchanged original arcs and walls are read once on this subdivision depth. -/
-  depth : Nat
-  /-- The outside original smooth contribution shared by both actual switched exteriors. -/
-  commonSmooth : Rational
-  /-- The shared reading retains the original outside clocks and three walls. -/
-  commonSmooth_eq : commonSmooth = fixedSmooth left right depth
-  /-- The original line contribution in the interval between the two markers. -/
-  lineBridge : OmittedArc (left.markerSpan right) (geodesic line)
-  /-- The line reading uses the full interval between the original marker positions. -/
-  lineSpan_eq : lineBridge.span = left.markerSpan right
-  /-- The original parabolic contribution in the interval between the two markers. -/
-  parabolaBridge : OmittedArc (left.markerSpan right) (geodesic parabola)
-  /-- The parabola uses the same full interval between the original marker positions. -/
-  parabolaSpan_eq : parabolaBridge.span = left.markerSpan right
-  /-- The actual common corner clock for both original affine connectors. -/
-  grid : Quadrature
-  /-- The actual moving corner in the first original switched exterior. -/
-  leftCorner : Rational
-  /-- The first corner reads the actual original directed rays. -/
-  leftCorner_eq : leftCorner = readCorner left grid
-  /-- The actual moving corner in the second original switched exterior. -/
-  rightCorner : Rational
-  /-- The second corner reads the actual original directed rays. -/
-  rightCorner_eq : rightCorner = readCorner right grid
+  /-- Shared exterior smooth reading and central line and parabola bridge readings. -/
+  smooth : BracketComparison.Smooth left right
+  /-- Both moving corner readings on the retained angle clock. -/
+  corners : BracketComparison.Corners left right
 
 namespace BracketComparison
 
 variable {extra : Rational} {positive : 0 < extra}
+
+/-- Both unchanged original arcs and walls are read once on this subdivision depth. -/
+public abbrev depth (saved : BracketComparison left right positive) : Nat :=
+  saved.smooth.depth
+
+/-- The outside original smooth contribution shared by both actual switched exteriors. -/
+public abbrev commonSmooth (saved : BracketComparison left right positive) : Rational :=
+  saved.smooth.common
+
+/-- The shared reading retains the original outside clocks and three walls. -/
+public theorem commonSmooth_eq (saved : BracketComparison left right positive) :
+    saved.commonSmooth = fixedSmooth left right saved.depth :=
+  saved.smooth.common_eq
+
+/-- The original line contribution in the interval between the two markers. -/
+public abbrev lineBridge (saved : BracketComparison left right positive) :
+    OmittedArc (left.markerSpan right) (geodesic line) :=
+  saved.smooth.lineBridge
+
+/-- The line reading uses the full interval between the original marker positions. -/
+public theorem lineSpan_eq (saved : BracketComparison left right positive) :
+    saved.lineBridge.span = left.markerSpan right :=
+  saved.smooth.lineSpan_eq
+
+/-- The original parabolic contribution in the interval between the two markers. -/
+public abbrev parabolaBridge (saved : BracketComparison left right positive) :
+    OmittedArc (left.markerSpan right) (geodesic parabola) :=
+  saved.smooth.parabolaBridge
+
+/-- The parabola uses the same full interval between the original marker positions. -/
+public theorem parabolaSpan_eq (saved : BracketComparison left right positive) :
+    saved.parabolaBridge.span = left.markerSpan right :=
+  saved.smooth.parabolaSpan_eq
+
+/-- The actual common corner clock for both original affine connectors. -/
+public abbrev grid (saved : BracketComparison left right positive) : Quadrature :=
+  saved.corners.grid
+
+/-- The actual moving corner in the first original switched exterior. -/
+public abbrev leftCorner (saved : BracketComparison left right positive) : Rational :=
+  saved.corners.firstValue
+
+/-- The first corner reads the actual original directed rays. -/
+public theorem leftCorner_eq (saved : BracketComparison left right positive) :
+    saved.leftCorner = readCorner left saved.grid :=
+  saved.corners.firstValue_eq
+
+/-- The actual moving corner in the second original switched exterior. -/
+public abbrev rightCorner (saved : BracketComparison left right positive) : Rational :=
+  saved.corners.lastValue
+
+/-- The second corner reads the actual original directed rays. -/
+public theorem rightCorner_eq (saved : BracketComparison left right positive) :
+    saved.rightCorner = readCorner right saved.grid :=
+  saved.corners.lastValue_eq
 
 /-- Construct the two independent original observations with a single physical mesh and split boundary clocks. -/
 @[noinline] public def observe (left : Cut first) (right : Cut last) (depth : Nat) (grid : Quadrature)
@@ -143,8 +214,8 @@ variable {extra : Rational} {positive : 0 < extra}
     positive (by decide +kernel) density density_bounded
   let firstArc := OmittedArc.read (geodesic line) span inside depth
   let lastArc := OmittedArc.read (geodesic parabola) span inside depth
-  ⟨area, depth, fixedSmooth left right depth, rfl, firstArc, OmittedArc.read_span _ _ _ _,
-    lastArc, OmittedArc.read_span _ _ _ _, grid, readCorner left grid, rfl, readCorner right grid, rfl⟩
+  ⟨area, ⟨depth, fixedSmooth left right depth, rfl, firstArc, OmittedArc.read_span _ _ _ _,
+    lastArc, OmittedArc.read_span _ _ _ _⟩, ⟨grid, readCorner left grid, rfl, readCorner right grid, rfl⟩⟩
 
 /-- The smooth reading follows the first original switch and the shared exterior clocks. -/
 public def leftSmooth (saved : BracketComparison left right positive) : Rational :=

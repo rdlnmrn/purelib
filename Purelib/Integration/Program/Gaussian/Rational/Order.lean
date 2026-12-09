@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Integration.Program.Gaussian.Rational
-public import Purelib.Polynomial.Ascending.Rational.Integral.Order
+import Purelib.Polynomial.Ascending.Rational.Integral.Order
 import Purelib.Polynomial.Ascending.Gaussian.RationalEmbedding.Integral
 import Purelib.Polynomial.Ascending.Gaussian.Integral
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic

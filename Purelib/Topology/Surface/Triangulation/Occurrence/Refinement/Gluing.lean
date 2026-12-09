@@ -553,7 +553,7 @@ theorem edgeReordering {gluing : Gluing owner} (checked : OccurrenceIncidence gl
       (boundaryEdges checked ++ Stokes.pairedEdgeOccurrences (internalEdges checked)) := by
   have perm := edgeWords_perm checked
   rewrite [childEdgeWord_eq, slotEdgeWord_eq] at perm
-  exact Stokes.EdgeReordering.ofPermutation perm
+  exact Stokes.EdgeReordering.ofPerm perm
 
 /-- The refined triangulation with its actual child faces and ordered edge banks.
 

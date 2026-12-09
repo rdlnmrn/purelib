@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Partition.Interpolant.SegmentZero.Monotone
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Partition.TriangleProjectionPlane
-public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Secants
+import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Secants
 public import Purelib.Data.Fin.Check
 public import Purelib.Geometry.Space.Box.Clearance
 import Purelib.Data.Fin

@@ -550,58 +550,91 @@ variable {index : Nat} {faces : List (RegularFace bank)} {domains : FaceDomainBa
     (numerics : FacePrimitiveBank source index (numerator := numerator) domains)
     (later : budgets.index ≤ index)
 
+set_option genInjectivity false in
+/-- The retained geometric and numerical inputs for shared-mesh acquisition. -/
+structure AcquisitionInputs where
+  /-- The retained branch cell bank. -/
+  bank : BranchCellBank curve branches higher
+  /-- The retained root frames on the bank's grid. -/
+  frames : RootIsolation.SquareRoot.Grid.RootFrames bank.grid
+  /-- The retained regular face list. -/
+  faces : List (RegularFace bank)
+  /-- The retained face domain bank. -/
+  domains : FaceDomainBank frames faces
+  /-- The retained hyperelliptic differential. -/
+  source : Differential genus
+  /-- The retained evaluation point list. -/
+  points : List Gaussian
+  /-- The retained target accuracy coordinate. -/
+  target : Coordinate
+  /-- The retained differential numerator polynomial. -/
+  numerator : CoefficientPolynomial
+  /-- The retained numerical stage index. -/
+  index : Nat
+
+set_option genInjectivity false in
+/-- Exact input and factory equations for `FaceSharedMeshes.Acquisition`. -/
+structure AcquisitionLaws
+    (inputs : AcquisitionInputs (curve := curve) (branches := branches) (higher := higher))
+    (meshBudgets : FaceMeshBudgets source points target (numerator := numerator) domains)
+    (primitiveBank : FacePrimitiveBank source index (numerator := numerator) domains)
+    (shared : FaceSharedMeshes budgets numerics) : Prop where
+  /-- The entire retained input record is the literal supplied bank, frames, domains and numerical parameters. -/
+  inputs_eq : inputs = ⟨bank, frames, faces, domains, source, points, target, numerator, index⟩
+  /-- The whole retained budget product is the original supplied cache. -/
+  meshBudgets_eq : meshBudgets = budgets
+  /-- The retained whole primitive cache is the original supplied bank. -/
+  primitiveBank_eq : primitiveBank = numerics
+  /-- The complete observation cache retains its single original numerical factory. -/
+  shared_eq : shared = FaceSharedMeshes.build budgets numerics later
+
+set_option genInjectivity false in
 /-- The complete given numerical inputs and their actual shared-mesh execution.
 
 The original bank, whole root frames, domains, point list, numerator,
 stage, budgets and primitive cache remain DATA. The output retains its
 one original build factory; no input is recovered by rerunning a producer.
 -/
-@[expose] def Acquisition : Type _ :=
-  {value : BranchCellBank curve branches higher × RootIsolation.SquareRoot.Grid.RootFrames bank.grid ×
-      List (RegularFace bank) × FaceDomainBank frames faces × Differential genus × List Gaussian × Coordinate ×
-      CoefficientPolynomial × Nat //
-    value = (bank, frames, faces, domains, source, points, target, numerator, index)} ×
-  {value : FaceMeshBudgets source points target (numerator := numerator) domains // value = budgets} ×
-  {value : FacePrimitiveBank source index (numerator := numerator) domains // value = numerics} ×
-  {value : FaceSharedMeshes budgets numerics // value = FaceSharedMeshes.build budgets numerics later}
+structure Acquisition where
+  /-- The actual geometric/numerical inputs without recovering them from type indices. -/
+  inputs : AcquisitionInputs (curve := curve) (branches := branches) (higher := higher)
+  /-- The SAME actual input budget product. -/
+  meshBudgets : FaceMeshBudgets source points target (numerator := numerator) domains
+  /-- The SAME actual input primitive bank, including its independent anchors and offsets. -/
+  primitiveBank : FacePrimitiveBank source index (numerator := numerator) domains
+  /-- The actual once-built shared observations on those original input caches. -/
+  shared : FaceSharedMeshes budgets numerics
+  /-- Exact input and factory equations for the retained acquisition caches. -/
+  laws : AcquisitionLaws budgets numerics later inputs meshBudgets primitiveBank shared
 
 /-- Execute the original shared-mesh worker once and retain all original inputs with its whole output factory. -/
 def acquire : Acquisition budgets numerics later :=
-  let shared : {value : FaceSharedMeshes budgets numerics //
-      value = FaceSharedMeshes.build budgets numerics later} :=
-    ⟨FaceSharedMeshes.build budgets numerics later, rfl⟩
-  ⟨⟨(bank, frames, faces, domains, source, points, target, numerator, index), rfl⟩,
-    ⟨budgets, rfl⟩, ⟨numerics, rfl⟩, shared⟩
+  ⟨⟨bank, frames, faces, domains, source, points, target, numerator, index⟩,
+    budgets, numerics, FaceSharedMeshes.build budgets numerics later, ⟨rfl, rfl, rfl, rfl⟩⟩
 
 namespace Acquisition
 
 variable {budgets numerics later}
-variable (kept : Acquisition budgets numerics later)
 
-/-- Read the actual geometric/numerical inputs without recovering them from type indices. -/
-@[expose] def inputs := kept.1.val
-
-/-- The entire retained input product is the literal supplied bank, frames, domains and numerical parameters. -/
-theorem inputs_eq : kept.inputs = (bank, frames, faces, domains, source, points, target, numerator, index) :=
-  kept.1.property
-
-/-- Read the SAME actual input budget product. -/
-@[expose] def meshBudgets : FaceMeshBudgets source points target (numerator := numerator) domains := kept.2.1.val
+/-- The entire retained input record is the literal supplied bank, frames, domains and numerical parameters. -/
+theorem inputs_eq (acquired : Acquisition budgets numerics later) :
+    acquired.inputs = ⟨bank, frames, faces, domains, source, points, target, numerator, index⟩ :=
+  acquired.laws.inputs_eq
 
 /-- The whole retained budget product is the original supplied cache. -/
-theorem meshBudgets_eq : kept.meshBudgets = budgets := kept.2.1.property
-
-/-- Read the SAME actual input primitive bank, including its independent anchors and offsets. -/
-@[expose] def primitiveBank : FacePrimitiveBank source index (numerator := numerator) domains := kept.2.2.1.val
+theorem meshBudgets_eq (acquired : Acquisition budgets numerics later) :
+    acquired.meshBudgets = budgets :=
+  acquired.laws.meshBudgets_eq
 
 /-- The retained whole primitive cache is the original supplied bank. -/
-theorem primitiveBank_eq : kept.primitiveBank = numerics := kept.2.2.1.property
-
-/-- Read the actual once-built shared observations on those original input caches. -/
-@[expose] def shared : FaceSharedMeshes budgets numerics := kept.2.2.2.val
+theorem primitiveBank_eq (acquired : Acquisition budgets numerics later) :
+    acquired.primitiveBank = numerics :=
+  acquired.laws.primitiveBank_eq
 
 /-- The complete observation cache retains its single original numerical factory. -/
-theorem shared_eq : kept.shared = FaceSharedMeshes.build budgets numerics later := kept.2.2.2.property
+theorem shared_eq (acquired : Acquisition budgets numerics later) :
+    acquired.shared = FaceSharedMeshes.build budgets numerics later :=
+  acquired.laws.shared_eq
 
 /-- A literal whole point-list factory includes every vertex of its actual supplied grid bank.
 

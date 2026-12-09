@@ -23,20 +23,17 @@ open Purelib.RootIsolation.SquareRoot.Owner.Transport (castOwnerParameter)
 variable {polynomial : GaussianPolynomial} {finish : Canonical}
     {last : Owner (polynomial.eval finish)}
 
+set_option genInjectivity false in
 /-- A literal original tail, with its actual source point and complete stored source Owner. -/
-@[expose] def Suffix (last : Owner (polynomial.eval finish)) :=
-  (point : Canonical) × (owner : Owner (polynomial.eval point)) × OwnerPath polynomial point owner finish last
+structure Suffix (last : Owner (polynomial.eval finish)) where
+  /-- The exact retained source point of the original tail. -/
+  point : Canonical
+  /-- The complete actual source Owner, without reconstructing its source factory. -/
+  owner : Owner (polynomial.eval point)
+  /-- The identical stored tail at its same nominal source point and Owner. -/
+  path : OwnerPath polynomial point owner finish last
 
 namespace Suffix
-
-/-- Read the exact retained source point of the original tail. -/
-@[expose] def point (suffix : Suffix last) : Canonical := suffix.1
-
-/-- Read the complete actual source Owner, without reconstructing its source factory. -/
-@[expose] def owner (suffix : Suffix last) : Owner (polynomial.eval suffix.point) := suffix.2.1
-
-/-- Read the identical stored tail at its same nominal source point and Owner. -/
-@[expose] def path (suffix : Suffix last) : OwnerPath polynomial suffix.point suffix.owner finish last := suffix.2.2
 
 /-- Reindex only the actual retained Owner along an exact equality of complete suffixes. -/
 @[expose] def ownerCast {first second : Suffix last} (same : first = second) : Owner (polynomial.eval second.point) :=

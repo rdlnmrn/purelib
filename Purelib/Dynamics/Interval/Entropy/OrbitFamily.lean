@@ -47,7 +47,7 @@ def threeCyclePartition (input : Input) : OrderedPartition 2 :=
     | ⟨0, _⟩ => s.lower
     | ⟨1, _⟩ => s.middle
     | ⟨2, _⟩ => s.upper
-  { points := fun i => Sidecar.threeChannels input.first input.second input.third (idx i)
+  { points := fun i => Sidecar.threeChannels input.first.channel input.second.channel input.third.channel (idx i)
     owners := fun i => input.ownerAt (idx i)
     reals := fun i => input.realAt (idx i)
     stepOrder := fun i => match i with
@@ -82,14 +82,26 @@ def threeCyclePermImage (input : Input) (v : Fin 3) :
   cases hCase : input.cover.graph with
   | inl fwd =>
     match v with
-    | ⟨0, _⟩ => exact imageTo _ _ _ _ input.firstStep input.secondStep input.thirdStep _ _ fwd.lower_next
-    | ⟨1, _⟩ => exact imageTo _ _ _ _ input.firstStep input.secondStep input.thirdStep _ _ fwd.middle_next
-    | ⟨2, _⟩ => exact imageTo _ _ _ _ input.firstStep input.secondStep input.thirdStep _ _ fwd.upper_next
+    | ⟨0, _⟩ =>
+      exact imageTo _ _ _ _ input.steps.firstToSecond input.steps.secondToThird input.steps.thirdToFirst
+        _ _ fwd.lower_next
+    | ⟨1, _⟩ =>
+      exact imageTo _ _ _ _ input.steps.firstToSecond input.steps.secondToThird input.steps.thirdToFirst
+        _ _ fwd.middle_next
+    | ⟨2, _⟩ =>
+      exact imageTo _ _ _ _ input.steps.firstToSecond input.steps.secondToThird input.steps.thirdToFirst
+        _ _ fwd.upper_next
   | inr rev =>
     match v with
-    | ⟨0, _⟩ => exact imageTo _ _ _ _ input.firstStep input.secondStep input.thirdStep _ _ rev.lower_next
-    | ⟨1, _⟩ => exact imageTo _ _ _ _ input.firstStep input.secondStep input.thirdStep _ _ rev.middle_next
-    | ⟨2, _⟩ => exact imageTo _ _ _ _ input.firstStep input.secondStep input.thirdStep _ _ rev.upper_next
+    | ⟨0, _⟩ =>
+      exact imageTo _ _ _ _ input.steps.firstToSecond input.steps.secondToThird input.steps.thirdToFirst
+        _ _ rev.lower_next
+    | ⟨1, _⟩ =>
+      exact imageTo _ _ _ _ input.steps.firstToSecond input.steps.secondToThird input.steps.thirdToFirst
+        _ _ rev.middle_next
+    | ⟨2, _⟩ =>
+      exact imageTo _ _ _ _ input.steps.firstToSecond input.steps.secondToThird input.steps.thirdToFirst
+        _ _ rev.upper_next
 
 /-- Canonical 2-region `MarkovGraph` of any validated three-cycle `Input`. -/
 def threeCycleGraph (input : Input) : MarkovGraph input.polynomial (threeCyclePartition input) :=

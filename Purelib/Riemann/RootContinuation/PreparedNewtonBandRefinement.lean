@@ -24,7 +24,6 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.RootIsolation.Newton.Band.Basic
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Mathlib.Order.Basic
 
 public section

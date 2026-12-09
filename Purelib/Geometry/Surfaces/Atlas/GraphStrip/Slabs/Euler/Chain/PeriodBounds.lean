@@ -1,6 +1,8 @@
 module
 
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Curvature.Denominator
+public import Purelib.Geometry.Plane.Metric.Connection.Expressions
+public import Purelib.Geometry.Plane.Metric.Curvature.Expressions
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Curvature.Denominator
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Metric
 import Purelib.Geometry.Plane.Metric.Field.Denominator
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Tagged.Period

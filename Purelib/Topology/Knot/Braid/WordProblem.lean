@@ -527,7 +527,8 @@ private theorem scanRev_isSome_of_opp_sign {n : Nat} (m : Nat) (x : Generator n)
               cases x with
               | mk xi xs' =>
                   dsimp only at hyM hx hSign
-                  exact congrArg₂ Generator.mk (Fin.ext (hyM.trans hx.symm)) hSign
+                  have hIdx : yi = xi := Fin.ext (hyM.trans hx.symm)
+                  rw [hIdx, hSign]; rfl
         rw [ite_eq_left hEq]
         exact ⟨(ys.reverse, midAcc), rfl⟩
       · rw [ite_eq_right hyM] at hFirst

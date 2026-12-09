@@ -1,6 +1,6 @@
 module
 -- Retained public numeral and subtraction parents use their original operations.
-public import Purelib.Data.Nat.Order
+import Purelib.Data.Nat.Order
 public import Purelib.Algebra.Group.Negation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.Field.Squares

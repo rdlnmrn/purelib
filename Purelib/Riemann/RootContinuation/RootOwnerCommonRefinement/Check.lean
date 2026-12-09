@@ -2,7 +2,7 @@ module
 
 public import Purelib.Riemann.RootContinuation.RootOwnerCommonRefinement
 import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.Riemann.RootContinuation.CoherentRoot
+import Purelib.RootIsolation.Track.Comparison
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-! # Checked finite common-root refinement attempts
@@ -21,7 +21,7 @@ namespace Purelib.Riemann.RootContinuation.RootOwnerCommonRefinement
 
 open Purelib
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (state_strict_initial_of_pos)
+open Purelib.RootIsolation.Track
 
 set_option genInjectivity false in
 /-- The actual result of one positive-index common-refinement containment check.
@@ -83,7 +83,7 @@ def checkAt {parameter : Canonical} (first second : Owner parameter) (stage : Na
     Outcome first second stage :=
   let candidate := second.refineAt (stage + 1)
   have strictSecond : candidate.track.initial.box.StrictInterior second.track.initial.box :=
-    state_strict_initial_of_pos second.track (Nat.zero_lt_succ stage)
+    Comparison.state_strict_initial_of_pos second.track (Nat.zero_lt_succ stage)
   if paid : candidate.track.initial.box.StrictInterior first.track.initial.box then
     .ready ⟨stage + 1, candidate, rfl, paid, strictSecond⟩ rfl
   else

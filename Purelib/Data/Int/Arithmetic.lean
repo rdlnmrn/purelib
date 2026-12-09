@@ -1,6 +1,6 @@
 module
 
-public import Init.Data.Int.Lemmas
+import Init.Data.Int.Lemmas
 import Purelib.Data.Nat.Multiplication
 import Purelib.Data.Nat.Parity
 import Purelib.Data.Nat.Subtraction

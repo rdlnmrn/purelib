@@ -293,32 +293,35 @@ private def frameForms := Purelib.Data.Vector.Basic.vectorOfFn
 /-- Compute the original non-affine trace from the exact supplied frame-coordinate and form caches. -/
 private def computed := FrameChange.Trace.ofFrameCaches change prepared frameCoordinates rfl frameForms rfl
 /-- Adopt the same actual source/composite/curve/scalar banks without executing any builder again. -/
-private def trace := FrameChange.Trace.ofCaches change prepared computed.source computed.source_eq
-  computed.sourcePartials computed.sourcePartials_eq computed.clearing computed.coordinates
-  (computed.coordinateComposition.get (by rfl))
-  computed.partials computed.partials_eq computed.horizontal
-  computed.outputPrepared computed.edgePartials computed.edgePartials_eq computed.forms computed.formsReading
-  computed.integrand computed.integrand_eq computed.expression computed.expression_eq
+private def trace := FrameChange.Trace.ofCaches change prepared computed.coordinate.source computed.coordinate.source_eq
+  computed.coordinate.sourcePartials computed.coordinate.sourcePartials_eq computed.coordinate.clearing
+  computed.coordinate.coordinates (computed.coordinate.coordinateComposition.get (by rfl))
+  computed.coordinate.partials computed.coordinate.partials_eq computed.output.horizontal
+  computed.output.outputPrepared computed.output.edgePartials computed.output.edgePartials_eq
+  computed.integrand.forms computed.integrand.formsReading computed.integrand.integrand
+  computed.integrand.integrand_eq computed.integrand.expression computed.integrand.expression_eq
 /-- The cache adopter preserves the complete original source partial bank. -/
-example : trace.sourcePartials = computed.sourcePartials := rfl
+example : trace.coordinate.sourcePartials = computed.coordinate.sourcePartials := rfl
 /-- The cache adopter preserves the complete supplied original output preparation and its differential. -/
-example : trace.outputPrepared = computed.outputPrepared := rfl
+example : trace.output.outputPrepared = computed.output.outputPrepared := rfl
 /-- The retained source, composite and scalar-expression parents are unchanged by adoption. -/
-example : trace.horizontal = computed.horizontal ∧ trace.expression = computed.expression := ⟨rfl, rfl⟩
+example : trace.output.horizontal = computed.output.horizontal ∧
+    trace.integrand.expression = computed.integrand.expression := ⟨rfl, rfl⟩
 /-- Supplied full parents retain their exact first projections while all other actual trace caches are adopted. -/
-example (sourceBank : Point.RationalMap.Expressions computed.source)
-    (coordinateBank : Point.RationalMap.Expressions computed.coordinates) :
-    let sameFirst := Point.RationalMap.FirstDerivatives.unique computed.sourcePartials sourceBank.first
-      computed.sourcePartials_eq sourceBank.first_eq
-    let integrandEq := computed.integrand_eq.trans
-      (congrArg (fun bank => FrameChange.Trace.integrandFormula bank computed.forms) sameFirst)
-    let adopted := FrameChange.Trace.ofExpressions change prepared computed.source computed.source_eq
-      sourceBank computed.clearing computed.coordinates (computed.coordinateComposition.get (by rfl)) coordinateBank
-      computed.horizontal
-      computed.outputPrepared computed.edgePartials computed.edgePartials_eq computed.forms computed.formsReading
-      computed.integrand integrandEq computed.expression computed.expression_eq
-    adopted.sourcePartials = sourceBank.first ∧ adopted.partials = coordinateBank.first ∧
-      adopted.outputPrepared = computed.outputPrepared := ⟨rfl, rfl, rfl⟩
+example (sourceBank : Point.RationalMap.Expressions computed.coordinate.source)
+    (coordinateBank : Point.RationalMap.Expressions computed.coordinate.coordinates) :
+    let sameFirst := Point.RationalMap.FirstDerivatives.unique computed.coordinate.sourcePartials sourceBank.first
+      computed.coordinate.sourcePartials_eq sourceBank.first_eq
+    let integrandEq := computed.integrand.integrand_eq.trans
+      (congrArg (fun bank => FrameChange.Trace.integrandFormula bank computed.integrand.forms) sameFirst)
+    let adopted := FrameChange.Trace.ofExpressions change prepared computed.coordinate.source
+      computed.coordinate.source_eq sourceBank computed.coordinate.clearing computed.coordinate.coordinates
+      (computed.coordinate.coordinateComposition.get (by rfl)) coordinateBank computed.output.horizontal
+      computed.output.outputPrepared computed.output.edgePartials computed.output.edgePartials_eq
+      computed.integrand.forms computed.integrand.formsReading computed.integrand.integrand integrandEq
+      computed.integrand.expression computed.integrand.expression_eq
+    adopted.coordinate.sourcePartials = sourceBank.first ∧ adopted.coordinate.partials = coordinateBank.first ∧
+      adopted.output.outputPrepared = computed.output.outputPrepared := ⟨rfl, rfl, rfl⟩
 /-- The actual source point reads the same original horizontal segment coordinates. -/
 private theorem source_point (time : Rational) : prepared.chartPoint time = (⟨time, 0⟩ : Point Rational) := by
   change (⟨((Line.segment 0 1).point time).re, ((Line.segment 0 1).point time).im⟩ : Point Rational) = _
@@ -369,60 +372,61 @@ private def metricData (time : Rational) :=
 /-- Retain the same original positive-density frame at every actual map-image cache. -/
 private def frame (time : Rational) := factor.frame (metricData time)
 /-- The genuine output curve is defined at every original source parameter. -/
-example (time : Rational) : trace.horizontal.curve.denominatorAt time ≠ 0 :=
+example (time : Rational) : trace.output.horizontal.curve.denominatorAt time ≠ 0 :=
   trace.defined time (Line.segment_defined 0 1 time)
     (change.coordinates_defined (factor := factor) (data time) (target_admitted time))
 /-- The actual output differential reads the genuine non-affine frame-coordinate velocity at every source parameter. -/
-example (time : Rational) : trace.outputPrepared.differential.tangent time =
+example (time : Rational) : trace.output.outputPrepared.differential.tangent time =
     (⟨(change.coordinateTangent (prepared.chartPoint time) (prepared.chartTangent time)).x,
       (change.coordinateTangent (prepared.chartPoint time) (prepared.chartTangent time)).y⟩ : Canonical) :=
   trace.tangent time (Line.segment_defined 0 1 time)
     (change.coordinates_defined (factor := factor) (data time) (target_admitted time))
 /-- Actual original frame admission derives the same retained scalar-expression differential pullback. -/
-private theorem checked : Turning.Pullback trace.outputPrepared trace.expression 1 ⟨0, 1, by decide⟩ :=
+private theorem checked : Turning.Pullback trace.output.outputPrepared trace.integrand.expression 1 ⟨0, 1, by decide⟩ :=
   trace.expression_pullback (fun time _ => Line.segment_defined 0 1 time)
     (fun time _ => data time) (fun time _ => frame time)
 /-- The same retained original shear frame has constant first coordinate one. -/
 private theorem coordinate_first : change.coordinates.x = RationalFunction.constant 1 := by rfl
 /-- The actual computed output curve retains its original constant denominator, independently of any scanner. -/
-private theorem output_denominator : trace.horizontal.curve.denominator = DensePolynomial.constant 1 := by rfl
+private theorem output_denominator : trace.output.horizontal.curve.denominator = DensePolynomial.constant 1 := by rfl
 /-- The same retained output denominator reads one at every actual source time. -/
-private theorem output_denominatorAt (time : Rational) : trace.horizontal.curve.denominatorAt time = 1 := by
+private theorem output_denominatorAt (time : Rational) : trace.output.horizontal.curve.denominatorAt time = 1 := by
   dsimp only [RationalCurve.denominatorAt]
   rewrite [output_denominator, DensePolynomial.eval_constant]
   rfl
 /-- The actual prepared cleared path has real coordinate one throughout the original parameter interval. -/
-private theorem output_real (time : Rational) : trace.outputPrepared.edge.realPart.eval time = 1 := by
+private theorem output_real (time : Rational) : trace.output.outputPrepared.edge.realPart.eval time = 1 := by
   have domain := change.coordinates_defined (factor := factor) (data time) (target_admitted time)
   have position := congrArg (fun value => value.re)
     (trace.position time (Line.segment_defined 0 1 time) domain)
-  change (trace.outputPrepared.position 1 time).re =
+  change (trace.output.outputPrepared.position 1 time).re =
     (change.coordinates.eval (prepared.chartPoint time)).x at position
-  change (trace.outputPrepared.position 1 time).re =
+  change (trace.output.outputPrepared.position 1 time).re =
     change.coordinates.x.eval (Point.environment (prepared.chartPoint time)) at position
   rewrite [coordinate_first, RationalFunction.eval_constant] at position
-  have reading := congrArg (fun value => value.re) (trace.outputPrepared.value_eq 1 time
+  have reading := congrArg (fun value => value.re) (trace.output.outputPrepared.value_eq 1 time
     (trace.defined time (Line.segment_defined 0 1 time) domain))
-  change trace.outputPrepared.edge.realPart.eval time =
-    (trace.horizontal.curve.denominatorAt time).normSq * (trace.outputPrepared.position 1 time).re at reading
+  change trace.output.outputPrepared.edge.realPart.eval time =
+    (trace.output.horizontal.curve.denominatorAt time).normSq *
+      (trace.output.outputPrepared.position 1 time).re at reading
   rewrite [output_denominatorAt, position] at reading
   exact reading.trans (by decide)
 /-- The actual nonconstant output path has a genuine independently proved uniform clearance bound one. -/
-private def clearance : Clearance.Pair.Basic.Certificate trace.outputPrepared.edge.realPart
-    trace.outputPrepared.edge.imagPart ⟨0, 1, by decide⟩ :=
+private def clearance : Clearance.Pair.Basic.Certificate trace.output.outputPrepared.edge.realPart
+    trace.output.outputPrepared.edge.imagPart ⟨0, 1, by decide⟩ :=
   ⟨1, by decide, by
     intro time _
     rewrite [output_real, show (1 : Rational) ^ 2 = 1 from by decide]
-    change (1 : Rational) + 0 ≤ 1 + trace.outputPrepared.edge.imagPart.eval time ^ 2
+    change (1 : Rational) + 0 ≤ 1 + trace.output.outputPrepared.edge.imagPart.eval time ^ 2
     exact Rat.Fraction.Order.Arithmetic.add_le_add_direct
       (Rat.Fraction.Order.Basic.le_refl _) (Rat.Fraction.Order.Arithmetic.sq_nonneg_direct _)⟩
 /-- The actual original output edge has its same proper source interval. -/
-private theorem proper : trace.outputPrepared.edge.start < trace.outputPrepared.edge.stop := by
+private theorem proper : trace.output.outputPrepared.edge.start < trace.output.outputPrepared.edge.stop := by
   change (0 : Rational) < 1
   decide
 /-- Independently scan the same actual original output edge using its retained uniform polynomial clearance. -/
-private def comparison : Winding.Comparison trace.outputPrepared.edge 1 :=
-  Winding.Comparison.scan trace.outputPrepared.edge (by decide) proper clearance
+private def comparison : Winding.Comparison trace.output.outputPrepared.edge 1 :=
+  Winding.Comparison.scan trace.output.outputPrepared.edge (by decide) proper clearance
 /-- Adopt the independently scanned original comparison after deriving the actual scalar differential pullback. -/
 private def reduction := trace.reduction (fun time _ => Line.segment_defined 0 1 time)
   (fun time _ => data time) (fun time _ => frame time) comparison rfl
@@ -433,9 +437,10 @@ example : reduction.turn = comparison.traversal.turn := rfl
 /-- The constructed original scalar expression reads the same retained output quotient differential everywhere
 inside the original interval. -/
 example (time : Rational) (inside : comparison.interval.Contains time) :
-    trace.expression.eval (Gaussian.Cast.Path.ofCoordinate time) =
+    trace.integrand.expression.eval (Gaussian.Cast.Path.ofCoordinate time) =
       Gaussian.RationalEmbedding.PolynomialEmbedding.coordinate
-        (Turn.Differential.eta (trace.outputPrepared.position 1 time) (trace.outputPrepared.tangent 1 time)) :=
+        (Turn.Differential.eta (trace.output.outputPrepared.position 1 time)
+          (trace.output.outputPrepared.tangent 1 time)) :=
   reduction.differential_eq time inside
 namespace Source
 open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
@@ -444,25 +449,25 @@ open Purelib.Polynomial.Ascending.Rational
 open Purelib.Approximation.Gaussian
 open Purelib.Data.Rat.Fraction.Order
 /-- The actual retained trace numerator keeps its original uncancelled coefficient table. -/
-private theorem numerator_table : trace.expression.numerator.coefficients = [2, 0, 8] := rfl
+private theorem numerator_table : trace.integrand.expression.numerator.coefficients = [2, 0, 8] := rfl
 /-- The actual retained trace denominator keeps its original squared quadratic coefficient table. -/
-private theorem denominator_table : trace.expression.denominator.coefficients = [1, 0, 8, 0, 16] := rfl
+private theorem denominator_table : trace.integrand.expression.denominator.coefficients = [1, 0, 8, 0, 16] := rfl
 /-- The same original numerator evaluates without replacing or cancelling the scalar expression owner. -/
 private theorem numerator_value (time : Rational) :
-    Evaluation.scalarEval time trace.expression.numerator = 2 * (1 + 4 * time ^ 2) := by
+    Evaluation.scalarEval time trace.integrand.expression.numerator = 2 * (1 + 4 * time ^ 2) := by
   dsimp only [Evaluation.scalarEval]
   rewrite [numerator_table]
   dsimp only [Evaluation.scalarEvalCoefficients]
   ring1
 /-- The same original denominator evaluates to its genuine quadratic square. -/
 private theorem denominator_value (time : Rational) :
-    Evaluation.scalarEval time trace.expression.denominator = (1 + 4 * time ^ 2) ^ 2 := by
+    Evaluation.scalarEval time trace.integrand.expression.denominator = (1 + 4 * time ^ 2) ^ 2 := by
   dsimp only [Evaluation.scalarEval]
   rewrite [denominator_table]
   dsimp only [Evaluation.scalarEvalCoefficients]
   ring1
 /-- Actual whole-interval raw tables derive denominator bounds and squared numerator payment for this frame source. -/
-private theorem bounds : RationalBounds trace.expression 1 25 100 := by
+private theorem bounds : RationalBounds trace.integrand.expression 1 25 100 := by
   refine ⟨by decide, Rat.Fraction.Cast.Order.natCast_le_direct (m := 0) (n := 100) (by decide), ?_⟩
   intro time lower upper
   have square := Arithmetic.sq_nonneg_direct time
@@ -488,26 +493,26 @@ private theorem bounds : RationalBounds trace.expression 1 25 100 := by
         rewrite [Rat.Fraction.Cast.natCast_eq_fromInt 100]
         decide))
 /-- A genuinely different reciprocal scale has its own whole-cell bounds on the same original raw expression. -/
-private theorem angular_bounds : RationalBounds trace.expression 1 26 100 := by
+private theorem angular_bounds : RationalBounds trace.integrand.expression 1 26 100 := by
   refine ⟨bounds.1, bounds.2.1, ?_⟩
   intro time lower upper
   have actual := bounds.2.2 time lower upper
   exact ⟨actual.1, actual.2.1.trans (by decide), actual.2.2⟩
 /-- Build the actual original scalar program once with its true raw tables and first finite contraction schedule. -/
-private def physicalProgram := RefinementProgram.ofRational trace.expression 1 25 100 bounds
+private def physicalProgram := RefinementProgram.ofRational trace.integrand.expression 1 25 100 bounds
 /-- Build an independently retained original angular source with a different genuine reciprocal schedule. -/
-private def angularProgram := RefinementProgram.ofRational trace.expression 1 26 100 angular_bounds
+private def angularProgram := RefinementProgram.ofRational trace.integrand.expression 1 26 100 angular_bounds
 /-- Original reciprocal residuals and the actual frame caches derive physical-form admission of the first program. -/
 private theorem physical_admitted : physicalProgram.Admits
     (fun time => (⟨change.alongCurve prepared time, 0⟩ : Canonical)) :=
   trace.form_admitted (fun time _ => Line.segment_defined 0 1 time)
     (fun time _ => data time) (fun time _ => frame time) physicalProgram
-      (RefinementProgram.ofRational_admits trace.expression 1 25 100 bounds)
+      (RefinementProgram.ofRational_admits trace.integrand.expression 1 25 100 bounds)
 /-- The independent original reciprocal program admits the same retained quotient curve's actual turning coefficient. -/
-private theorem angular_admitted : angularProgram.Admits (trace.outputPrepared.turningCoefficient 1) :=
+private theorem angular_admitted : angularProgram.Admits (trace.output.outputPrepared.turningCoefficient 1) :=
   trace.turning_admitted (fun time _ => Line.segment_defined 0 1 time)
     (fun time _ => data time) (fun time _ => frame time) angularProgram
-      (RefinementProgram.ofRational_admits trace.expression 1 26 100 angular_bounds)
+      (RefinementProgram.ofRational_admits trace.integrand.expression 1 26 100 angular_bounds)
 /-- Retain the actual physical source output before constructing its comparison. -/
 private def physicalOutput := physicalProgram.output
 /-- Retain the independent angular source output before constructing its comparison. -/
@@ -525,7 +530,7 @@ private def comparison := trace.source_output_equivalent_ofObservations
 example : Equivalence.NamedEquivalent physicalOutput.name angularOutput.name := comparison
 /-- This exact physical admission keeps the original separately scanned quotient curve and its full path owner. -/
 example : reduction.val = FrameCurve.comparison ∧
-    angularProgram.Admits (trace.outputPrepared.turningCoefficient 1) := ⟨rfl, angular_admitted⟩
+    angularProgram.Admits (trace.output.outputPrepared.turningCoefficient 1) := ⟨rfl, angular_admitted⟩
 namespace Normalized
 open Purelib.Algebra.Quadratic (Pair)
 open Purelib.Geometry.Rational.Plane.Turn (Direction Lifted)
@@ -536,13 +541,13 @@ open Purelib.Data.List.OfFn.Basic
 open Line.Radial
 open Purelib.Approximation.Gaussian.Coherent.Additive
 /-- The same retained shear output has the full original raw affine-segment owner. -/
-private theorem raw_original : trace.horizontal.curve = Line.segment (⟨1, 0⟩ : Canonical) ⟨1, 2⟩ := rfl
+private theorem raw_original : trace.output.horizontal.curve = Line.segment (⟨1, 0⟩ : Canonical) ⟨1, 2⟩ := rfl
 /-- Adopt the same actual shear output preparation at its genuine raw endpoint-segment index. -/
-private def raw := trace.outputPrepared.cast raw_original
+private def raw := trace.output.outputPrepared.cast raw_original
 /-- The original shear program genuinely admits the same retained raw segment preparation. -/
 private theorem raw_admitted : angularProgram.Admits (raw.turningCoefficient 1) :=
   angular_admitted.congr (fun time _ _ =>
-    trace.outputPrepared.turningCoefficient_congr raw raw_original rfl rfl 1 time)
+    trace.output.outputPrepared.turningCoefficient_congr raw raw_original rfl rfl 1 time)
 /-- Normalize the genuine shear endpoint ray once in its original parameter one. -/
 private def terminal : Direction 1 := Direction.ofPair (⟨1, 2⟩ : Pair Rational 1) (by decide)
 /-- The original normalized terminal ray keeps its exact rational coordinates. -/
@@ -716,28 +721,28 @@ private def floors := leaves.map (fun leaf => leaf.2.pivotCertificate.squaredFlo
 private def floor := Purelib.Data.Rat.List.Minimum.positiveMinimum floors
 /-- Compute the first whole-interval Horner cache on the actual trace's cleared real table. -/
 private def realBounds :=
-  Lipschitz.denseHornerSqBounds trace.outputPrepared.edge.realPart FrameCurve.comparison.interval
+  Lipschitz.denseHornerSqBounds trace.output.outputPrepared.edge.realPart FrameCurve.comparison.interval
 /-- Compute the second whole-interval Horner cache on the same trace's cleared imaginary table. -/
 private def imaginaryBounds :=
-  Lipschitz.denseHornerSqBounds trace.outputPrepared.edge.imagPart FrameCurve.comparison.interval
+  Lipschitz.denseHornerSqBounds trace.output.outputPrepared.edge.imagPart FrameCurve.comparison.interval
 /-- Bound the first retained formal partial table once on the same original interval. -/
 private def realDerivativeBounds :=
-  Lipschitz.denseHornerSqBounds (trace.edgePartials.get 0) FrameCurve.comparison.interval
+  Lipschitz.denseHornerSqBounds (trace.output.edgePartials.get 0) FrameCurve.comparison.interval
 /-- Bound the second retained formal partial table once on the same original interval. -/
 private def imaginaryDerivativeBounds :=
-  Lipschitz.denseHornerSqBounds (trace.edgePartials.get 1) FrameCurve.comparison.interval
+  Lipschitz.denseHornerSqBounds (trace.output.edgePartials.get 1) FrameCurve.comparison.interval
 /-- Construct the actual cleared angular expression from the retained trace edge and formal partials once. -/
-private def raw := trace.outputPrepared.turningExpression trace.edgePartials 1
+private def raw := trace.output.outputPrepared.turningExpression trace.output.edgePartials 1
 /-- Share one genuine upper-bound reciprocal outside both whole and leaf source builders. -/
 private def reciprocal := (realBounds.value + imaginaryBounds.value)⁻¹
 /-- Share the same true whole-norm contraction block outside every leaf callback. -/
 private def block := Contraction.block floor (realBounds.value + imaginaryBounds.value)
 /-- The independently retained scanner interval starts at the same original preparation endpoint. -/
 private theorem initial : FrameCurve.comparison.interval.lower = 0 :=
-  FrameCurve.comparison.start_eq.trans trace.outputPrepared.edge_start
+  FrameCurve.comparison.start_eq.trans trace.output.outputPrepared.edge_start
 /-- The independently retained scanner interval ends at the same original preparation endpoint. -/
 private theorem terminal : FrameCurve.comparison.interval.upper = 1 :=
-  FrameCurve.comparison.stop_eq.trans trace.outputPrepared.edge_stop
+  FrameCurve.comparison.stop_eq.trans trace.output.outputPrepared.edge_stop
 /-- The genuine original scan interval contains the original source preparation's first endpoint. -/
 private theorem initial_inside : FrameCurve.comparison.interval.Contains 0 := by
   change FrameCurve.comparison.interval.lower ≤ 0 ∧ 0 ≤ FrameCurve.comparison.interval.upper
@@ -749,8 +754,8 @@ private theorem terminal_inside : FrameCurve.comparison.interval.Contains 1 := b
   rewrite [initial, terminal]
   exact ⟨by decide, Order.Basic.le_refl _⟩
 /-- Construct only the missing whole and physical-leaf sources from the same retained scan and shared caches. -/
-private def bank := Turning.Prepared.CoverSources.prepare trace.outputPrepared FrameCurve.comparison.interval
-  FrameCurve.comparison.traversal.cover leaves rfl physical physical_original trace.edgePartials
+private def bank := Turning.Prepared.CoverSources.prepare trace.output.outputPrepared FrameCurve.comparison.interval
+  FrameCurve.comparison.traversal.cover leaves rfl physical physical_original trace.output.edgePartials
   realBounds imaginaryBounds realDerivativeBounds imaginaryDerivativeBounds rfl rfl rfl rfl
   initial_inside terminal_inside floors rfl floor rfl raw rfl reciprocal rfl block rfl
 /-- Retain the actual successful strict payload views on the same saved restricted preparations once. -/
@@ -759,20 +764,20 @@ private def cells := Purelib.Data.Vector.DependentVector.ofFn (fun index : Fin l
 private theorem cell_original (index : Fin leaves.length) : cells.get index = bank.cell index :=
   Purelib.Data.Vector.DependentVector.ofFn_get _ index
 /-- The actual original map and frame domains define the same output curve at every physical parameter. -/
-private theorem defined (time : Rational) : trace.horizontal.curve.denominatorAt time ≠ 0 :=
+private theorem defined (time : Rational) : trace.output.horizontal.curve.denominatorAt time ≠ 0 :=
   trace.defined time (Line.segment_defined 0 1 time)
     (change.coordinates_defined (factor := factor) (data time) (target_admitted time))
 /-- Actual positive quotient bounds and the retained formal partials admit the whole original angular source. -/
-private theorem admitted : bank.whole.program.Admits (trace.outputPrepared.turningCoefficient 1) :=
+private theorem admitted : bank.whole.program.Admits (trace.output.outputPrepared.turningCoefficient 1) :=
   bank.whole_admitted
     (positive := Rat.Fraction.Cast.Order.natCast_pos_direct (n := 1) (Nat.zero_lt_succ 0))
-    trace.edgePartials trace.edgePartials_eq rfl (fun _ _ _ => defined _)
+    trace.output.edgePartials trace.output.edgePartials_eq rfl (fun _ _ _ => defined _)
 /-- Each original restricted source keeps its genuine curve-domain and partial-table admission. -/
 private theorem leaf_admitted (index : Fin leaves.length) :
     (bank.sources.get index).program.Admits ((bank.pieces.get index).turningCoefficient 1) :=
   bank.admitted
     (positive := Rat.Fraction.Cast.Order.natCast_pos_direct (n := 1) (Nat.zero_lt_succ 0))
-    trace.edgePartials trace.edgePartials_eq rfl (fun _ _ _ _ => defined _) index
+    trace.output.edgePartials trace.output.edgePartials_eq rfl (fun _ _ _ _ => defined _) index
 /-- The original strict cell and genuine frame-derived denominator domain exclude zero on every source leaf. -/
 example (index : Fin leaves.length) (time : Rational)
     (inside : (leaves[index.val]'index.isLt).1.Contains time) :
@@ -807,7 +812,7 @@ private theorem normalized_length : normalized.length = leaves.length := length_
 /-- The genuine retained cover and independent output geometries derive whole-to-leaf source meaning. -/
 private def comparison := bank.output_equivalent_ofObservations
   (positive := Rat.Fraction.Cast.Order.natCast_pos_direct (n := 1) (Nat.zero_lt_succ 0))
-  trace.edgePartials trace.edgePartials_eq rfl
+  trace.output.edgePartials trace.output.edgePartials_eq rfl
   initial terminal (by decide) (fun _ _ _ => defined _) parameterReciprocal rfl normalized normalized_length
   (fun index => getElem_ofFn _ (Fin.cast normalized_length index) index.isLt)
   word rfl output bank.outputSum_original wholeGeometric geometric rfl rfl
@@ -822,7 +827,7 @@ private def sourceComparison := physicalComparison.trans comparison
 example : Equivalence.NamedEquivalent physicalOutput.name output.name := sourceComparison
 /-- Every genuine physical source occurrence retains its actual root differential and admitted angular program. -/
 example (index : Fin leaves.length) :
-    bank.pieces.get index = trace.outputPrepared.restrict (physical index).start (physical index).finish ∧
+    bank.pieces.get index = trace.output.outputPrepared.restrict (physical index).start (physical index).finish ∧
       (bank.sources.get index).program.Admits ((bank.pieces.get index).turningCoefficient 1) :=
   ⟨bank.pieces_original index, leaf_admitted index⟩
 /-- The exact source cache keeps the original independent cover and its complete lifted turn. -/
@@ -848,7 +853,7 @@ private theorem physicalChain : Partition.Interval.Chain FrameCurve.comparison.i
   exact FrameCurve.comparison.traversal.cover.leaves_chain
 /-- Evaluate every genuinely shared physical cut point once, including both original outer endpoints. -/
 private def points := vectorOfFn (fun index : Fin (physicalWord.length + 1) =>
-  trace.horizontal.curve.point
+  trace.output.horizontal.curve.point
     (Partition.Interval.Chain.endpoint physicalWord FrameCurve.comparison.interval.upper index))
 /-- Read the same saved physical cut at the start of each original occurrence. -/
 private def firstPoints := vectorOfFn (fun index : Fin leaves.length =>
@@ -862,7 +867,7 @@ private theorem physicalWord_get (index : Fin leaves.length) :
       physical index := getElem_ofFn physical index (Fin.cast physicalWord_length.symm index).isLt
 /-- The saved initial cut reads the actual curve at its original leaf endpoint. -/
 private theorem firstPoint_original (index : Fin leaves.length) :
-    firstPoints index = trace.horizontal.curve.point (leaves[index.val]'index.isLt).1.lower := by
+    firstPoints index = trace.output.horizontal.curve.point (leaves[index.val]'index.isLt).1.lower := by
   dsimp only [firstPoints]
   rewrite [vectorOfFn_apply]
   dsimp only [points]
@@ -871,10 +876,10 @@ private theorem firstPoint_original (index : Fin leaves.length) :
       (physicalWord[(Fin.cast physicalWord_length.symm index).val]'
         (Fin.cast physicalWord_length.symm index).isLt).start = (leaves[index.val]'index.isLt).1.lower :=
     congrArg Partition.Interval.start ((physicalWord_get index).trans (physical_original index))
-  exact congrArg trace.horizontal.curve.point same
+  exact congrArg trace.output.horizontal.curve.point same
 /-- The saved terminal cut reads the actual curve at its original leaf endpoint. -/
 private theorem lastPoint_original (index : Fin leaves.length) :
-    lastPoints index = trace.horizontal.curve.point (leaves[index.val]'index.isLt).1.upper := by
+    lastPoints index = trace.output.horizontal.curve.point (leaves[index.val]'index.isLt).1.upper := by
   dsimp only [lastPoints]
   rewrite [vectorOfFn_apply]
   dsimp only [points]
@@ -883,18 +888,19 @@ private theorem lastPoint_original (index : Fin leaves.length) :
       (physicalWord[(Fin.cast physicalWord_length.symm index).val]'
         (Fin.cast physicalWord_length.symm index).isLt).finish = (leaves[index.val]'index.isLt).1.upper :=
     congrArg Partition.Interval.finish ((physicalWord_get index).trans (physical_original index))
-  exact congrArg trace.horizontal.curve.point same
+  exact congrArg trace.output.horizontal.curve.point same
 /-- View the same restricted preparation at its exact original leaf endpoint indices. -/
 private def sourcePrepared (index : Fin leaves.length) :
-    Prepared trace.horizontal.curve (leaves[index.val]'index.isLt).1.lower (leaves[index.val]'index.isLt).1.upper :=
-  Eq.ndrec (motive := fun span : Partition.Interval => Prepared trace.horizontal.curve span.start span.finish)
+    Prepared trace.output.horizontal.curve
+      (leaves[index.val]'index.isLt).1.lower (leaves[index.val]'index.isLt).1.upper :=
+  Eq.ndrec (motive := fun span : Partition.Interval => Prepared trace.output.horizontal.curve span.start span.finish)
     (bank.pieces.get index) (physical_original index)
 /-- Exact endpoint-index adoption preserves the same original cleared edge object. -/
 private theorem sourcePrepared_edge (index : Fin leaves.length) :
     (sourcePrepared index).edge = (bank.pieces.get index).edge := by
   have law (span : Partition.Interval) (same : physical index = span) :
       (Eq.ndrec (motive := fun target : Partition.Interval =>
-        Prepared trace.horizontal.curve target.start target.finish) (bank.pieces.get index) same).edge =
+        Prepared trace.output.horizontal.curve target.start target.finish) (bank.pieces.get index) same).edge =
           (bank.pieces.get index).edge := by
     cases same
     rfl
@@ -941,7 +947,7 @@ private def residuals := vectorOfFn (fun index : Fin leaves.length =>
 private def blocks := vectorOfFn (fun index : Fin leaves.length =>
   Contraction.block (minima index) (ceilings index))
 /-- Derive all actual chord bounds and admissions while constructing only missing programs, source views and heads. -/
-private def sources := Prepared.SegmentSources.prepare (fun _ => trace.horizontal.curve)
+private def sources := Prepared.SegmentSources.prepare (fun _ => trace.output.horizontal.curve)
   (fun index => (leaves[index.val]'index.isLt).1) sourcePrepared sourceCell firstPoints lastPoints
   firstPoint_original lastPoint_original (fun _ _ _ => defined _) targetCurves
   (fun index => vectorOfFn_apply _ index) (fun index => targetPrepared.get index) targetPivots
@@ -956,7 +962,7 @@ example (index : Fin leaves.length) :
     (sources.programs index).Admits ((targetPrepared.get index).turningCoefficient 1) := sources.admitted index
 /-- Retain the actual source/chord curve pair for each original occurrence. -/
 private def pairedCurves (index : Fin leaves.length) (side : Fin 2) :=
-  if side = 0 then trace.horizontal.curve else targetCurves index
+  if side = 0 then trace.output.horizontal.curve else targetCurves index
 /-- Keep each original physical leaf interval distinct from its chord's unit interval. -/
 private def pairedIntervals (index : Fin leaves.length) (side : Fin 2) : Rat.Interval.Bounds :=
   if side = 0 then (leaves[index.val]'index.isLt).1 else ⟨0, 1, by decide⟩
@@ -975,14 +981,14 @@ private def targetPartials := vectorOfFn (fun index : Fin leaves.length =>
   (targetPrepared.get index).edge.derivatives)
 /-- Retain both actual partial banks without recomputing the original trace's derivatives. -/
 private def partials := vectorOfFn (fun index : Fin leaves.length => vectorOfFn (fun side : Fin 2 =>
-  if side = 0 then trace.edgePartials else targetPartials index))
+  if side = 0 then trace.output.edgePartials else targetPartials index))
 /-- The same original trace partial bank belongs to each actual restricted preparation. -/
 private theorem sourcePartials_original (index : Fin leaves.length) :
-    trace.edgePartials = (sourcePrepared index).edge.derivatives := by
+    trace.output.edgePartials = (sourcePrepared index).edge.derivatives := by
   have adopted := congrArg (fun edge => edge.derivatives) (sourcePrepared_edge index)
-  have retained := congrArg (fun value : Prepared trace.horizontal.curve
+  have retained := congrArg (fun value : Prepared trace.output.horizontal.curve
     (physical index).start (physical index).finish => value.edge.derivatives) (bank.pieces_original index)
-  exact trace.edgePartials_eq.trans (adopted.trans retained).symm
+  exact trace.output.edgePartials_eq.trans (adopted.trans retained).symm
 /-- Both retained actual partial rows have their genuine original prepared derivative equations. -/
 private theorem partials_original (index : Fin leaves.length) (side : Fin 2) :
     (partials index) side = (pairedPrepared index side).edge.derivatives := by
@@ -1075,21 +1081,22 @@ private theorem sourceViews_program (index : Fin leaves.length) :
 /-- Original endpoint-index viewing and restriction preserve the same retained raw angular expression. -/
 private theorem sourceRaw_original (index : Fin leaves.length) :
     raw = (pairedPrepared index 0).turningExpression ((partials index) 0) 1 := by
-  have partialsSame : (partials index) 0 = trace.edgePartials :=
+  have partialsSame : (partials index) 0 = trace.output.edgePartials :=
     (partials_original index 0).trans (sourcePartials_original index).symm
   have law (span : Partition.Interval) (same : physical index = span) :
       (Eq.ndrec (motive := fun target : Partition.Interval =>
-        Prepared trace.horizontal.curve target.start target.finish) (bank.pieces.get index) same).turningExpression
-          trace.edgePartials 1 = (bank.pieces.get index).turningExpression trace.edgePartials 1 := by
+        Prepared trace.output.horizontal.curve target.start target.finish)
+          (bank.pieces.get index) same).turningExpression
+          trace.output.edgePartials 1 = (bank.pieces.get index).turningExpression trace.output.edgePartials 1 := by
     cases same
     rfl
-  have viewed : (sourcePrepared index).turningExpression trace.edgePartials 1 =
-      (bank.pieces.get index).turningExpression trace.edgePartials 1 := law _ (physical_original index)
-  have restricted := congrArg (fun value : Prepared trace.horizontal.curve
-    (physical index).start (physical index).finish => value.turningExpression trace.edgePartials 1)
+  have viewed : (sourcePrepared index).turningExpression trace.output.edgePartials 1 =
+      (bank.pieces.get index).turningExpression trace.output.edgePartials 1 := law _ (physical_original index)
+  have restricted := congrArg (fun value : Prepared trace.output.horizontal.curve
+    (physical index).start (physical index).finish => value.turningExpression trace.output.edgePartials 1)
     (bank.pieces_original index)
-  have original : (sourcePrepared index).turningExpression trace.edgePartials 1 = raw :=
-    viewed.trans (restricted.trans (trace.outputPrepared.turningExpression_restrict trace.edgePartials 1
+  have original : (sourcePrepared index).turningExpression trace.output.edgePartials 1 = raw :=
+    viewed.trans (restricted.trans (trace.output.outputPrepared.turningExpression_restrict trace.output.edgePartials 1
       (physical index).start (physical index).finish))
   exact original.symm.trans
     (congrArg (fun bank => (sourcePrepared index).turningExpression bank 1) partialsSame.symm)
@@ -1128,37 +1135,49 @@ private theorem targetWord_original : positions.map (fun index => (programs inde
   intro index
   change (programs index) 1 = sources.programs index
   exact programs_original index 1
+/-- Bundled per-occurrence charts, laws, endpoints and programs for the metric-transport leaf/chord word. -/
+private def wordEntries (index : Fin leaves.length) : Prepared.SegmentOccurrence :=
+  ⟨⟨pairedCurves index, pairedIntervals index, pairedPrepared index, axes index,
+      fun side => (partials index) side, partials_original index,
+      fun side => (pivots index) side, fun side => (transverses index) side,
+      fun side => (pivotDerivatives index) side, fun side => (transverseDerivatives index) side⟩,
+    ⟨⟨slopes.radii index, slopes.factors index,
+        fun side => (slopes.values.get index).get side, fun side => (slopes.floors index) side⟩,
+      ⟨pivots_original index, transverses_original index,
+        pivotDerivatives_original index, transverseDerivatives_original index,
+        slopes.factor_original index, (slopes.radius_original index).symm.le⟩⟩,
+    ⟨⟨sourceCell index, firstPoints index, lastPoints index⟩,
+      ⟨firstPoint_original index, lastPoint_original index,
+        fun _ _ => defined _, vectorOfFn_apply _ index, rfl, slopes.targetFloor_original index⟩⟩,
+    ⟨fun side => (programs index) side, common index, bank.heads index, sources.heads index,
+      (bank.heads_original index).trans (congrArg RefinementProgram.output (programs_original index 0).symm),
+      (sources.head_original index).trans (congrArg RefinementProgram.output (programs_original index 1).symm)⟩⟩
+/-- Retained source-cell readbacks for the metric-transport leaf/chord word. -/
+private theorem wordReadbacks (index : Fin leaves.length) :
+    Prepared.SegmentOccurrenceCellReadback (wordEntries index).charts (wordEntries index).laws
+      (wordEntries index).endpoints :=
+  ⟨sourcePivot_original index, sourceTransverse_original index, slopes.sourceFloor_original index⟩
+/-- Retained affine, chord and symmetric circle-kernel source bundles for the metric-transport leaf/chord word. -/
+private def wordSources (index : Fin leaves.length) :
+    Prepared.SegmentOccurrenceSourceBundle (wordEntries index).charts (wordEntries index).laws
+      (wordEntries index).endpoints (wordEntries index).programs :=
+  ⟨⟨raw, sourceRaw_original index, floor, realBounds.value + imaginaryBounds.value,
+      ((physical index).finish - (physical index).start) ^ 2 *
+        ((realBounds.value + imaginaryBounds.value) * (realDerivativeBounds.value + imaginaryDerivativeBounds.value)),
+      sourceViews index, (programs_original index 0).trans (sourceViews_program index).symm⟩,
+    ⟨targetPrepared.get index, targetPivots index, vectorOfFn_apply _ index,
+      minima index, vectorOfFn_apply _ index,
+      ⟨ceilings index, vectorOfFn_apply _ index, expressions index, vectorOfFn_apply _ index,
+        numeratorBounds index, vectorOfFn_apply _ index⟩,
+      ⟨⟨reciprocals index, scaledNumerators index, residuals index, blocks index⟩,
+        ⟨vectorOfFn_apply _ index, vectorOfFn_apply _ index, vectorOfFn_apply _ index, vectorOfFn_apply _ index⟩⟩,
+      by dsimp only [wordEntries]; rewrite [programs_original index 1]; exact sources.program_original index⟩,
+    ⟨1, 1 + 2 * ((-slopes.radii index) ^ 2 + (slopes.radii index - -slopes.radii index) ^ 2),
+      4 * (slopes.radii index - -slopes.radii index) ^ 2,
+      slopes.sources.get index, vectorOfFn_apply _ index⟩⟩
 /-- Genuine same-cell primitive estimates compare the two saved whole source observations. -/
-private def comparison := Prepared.segment_word_compare_ofSourcesAndWholeObservations pairedCurves pairedIntervals
-  pairedPrepared axes (fun index side => (partials index) side) partials_original
-  (fun index side => (pivots index) side) (fun index side => (transverses index) side)
-  (fun index side => (pivotDerivatives index) side) (fun index side => (transverseDerivatives index) side)
-  pivots_original transverses_original pivotDerivatives_original transverseDerivatives_original
-  slopes.radii slopes.factors slopes.factor_original sourceCell sourcePivot_original sourceTransverse_original
-  firstPoints lastPoints firstPoint_original lastPoint_original (fun _ _ _ => defined _)
-  (fun index => vectorOfFn_apply _ index) (fun _ => rfl)
-  (fun index side => (slopes.values.get index).get side) (fun index side => (slopes.floors index) side)
-  slopes.sourceFloor_original slopes.targetFloor_original (fun index => (slopes.radius_original index).symm.le)
-  (fun index side => (programs index) side) common bank.heads sources.heads
-  (fun index => (bank.heads_original index).trans
-    (congrArg RefinementProgram.output (programs_original index 0).symm))
-  (fun index => (sources.head_original index).trans
-    (congrArg RefinementProgram.output (programs_original index 1).symm))
-  (fun _ => raw) sourceRaw_original (fun _ => floor) (fun _ => realBounds.value + imaginaryBounds.value)
-  (fun index => ((physical index).finish - (physical index).start) ^ 2 *
-    ((realBounds.value + imaginaryBounds.value) * (realDerivativeBounds.value + imaginaryDerivativeBounds.value)))
-  sourceViews (fun index => (programs_original index 0).trans (sourceViews_program index).symm)
-  (fun index => targetPrepared.get index) targetPivots (fun index => vectorOfFn_apply _ index)
-  minima ceilings (fun index => vectorOfFn_apply _ index) (fun index => vectorOfFn_apply _ index)
-  expressions (fun index => vectorOfFn_apply _ index) numeratorBounds (fun index => vectorOfFn_apply _ index)
-  reciprocals (fun index => vectorOfFn_apply _ index) scaledNumerators residuals
-  (fun index => vectorOfFn_apply _ index) (fun index => vectorOfFn_apply _ index)
-  blocks (fun index => vectorOfFn_apply _ index)
-  (fun index => (programs_original index 1).symm ▸ sources.program_original index)
-  (fun _ => 1) (fun index => 1 + 2 * ((-slopes.radii index) ^ 2 +
-    (slopes.radii index - -slopes.radii index) ^ 2))
-  (fun index => 4 * (slopes.radii index - -slopes.radii index) ^ 2)
-  (fun index => slopes.sources.get index) (fun index => vectorOfFn_apply _ index)
+private def comparison := Prepared.segment_word_compare_ofSourcesAndWholeObservations
+  wordEntries wordReadbacks wordSources
   positions output targetOutput (bank.outputSum_original.trans (congrArg RefinementProgram.outputSum
     sourceWord_original.symm))
   (targetOutput_original.trans (congrArg RefinementProgram.outputSum targetWord_original.symm))
@@ -1166,36 +1185,8 @@ private def comparison := Prepared.segment_word_compare_ofSourcesAndWholeObserva
   (congrArg RefinementProgram.geometricSum targetWord_original.symm)
 /-- The source-derived comparison retains the same two actual supplied output objects. -/
 private theorem comparison_original : comparison.first = output ∧ comparison.last = targetOutput :=
-  Prepared.segment_word_compare_ofSourcesAndWholeObservations_original pairedCurves pairedIntervals
-  pairedPrepared axes (fun index side => (partials index) side) partials_original
-  (fun index side => (pivots index) side) (fun index side => (transverses index) side)
-  (fun index side => (pivotDerivatives index) side) (fun index side => (transverseDerivatives index) side)
-  pivots_original transverses_original pivotDerivatives_original transverseDerivatives_original
-  slopes.radii slopes.factors slopes.factor_original sourceCell sourcePivot_original sourceTransverse_original
-  firstPoints lastPoints firstPoint_original lastPoint_original (fun _ _ _ => defined _)
-  (fun index => vectorOfFn_apply _ index) (fun _ => rfl)
-  (fun index side => (slopes.values.get index).get side) (fun index side => (slopes.floors index) side)
-  slopes.sourceFloor_original slopes.targetFloor_original (fun index => (slopes.radius_original index).symm.le)
-  (fun index side => (programs index) side) common bank.heads sources.heads
-  (fun index => (bank.heads_original index).trans
-    (congrArg RefinementProgram.output (programs_original index 0).symm))
-  (fun index => (sources.head_original index).trans
-    (congrArg RefinementProgram.output (programs_original index 1).symm))
-  (fun _ => raw) sourceRaw_original (fun _ => floor) (fun _ => realBounds.value + imaginaryBounds.value)
-  (fun index => ((physical index).finish - (physical index).start) ^ 2 *
-    ((realBounds.value + imaginaryBounds.value) * (realDerivativeBounds.value + imaginaryDerivativeBounds.value)))
-  sourceViews (fun index => (programs_original index 0).trans (sourceViews_program index).symm)
-  (fun index => targetPrepared.get index) targetPivots (fun index => vectorOfFn_apply _ index)
-  minima ceilings (fun index => vectorOfFn_apply _ index) (fun index => vectorOfFn_apply _ index)
-  expressions (fun index => vectorOfFn_apply _ index) numeratorBounds (fun index => vectorOfFn_apply _ index)
-  reciprocals (fun index => vectorOfFn_apply _ index) scaledNumerators residuals
-  (fun index => vectorOfFn_apply _ index) (fun index => vectorOfFn_apply _ index)
-  blocks (fun index => vectorOfFn_apply _ index)
-  (fun index => (programs_original index 1).symm ▸ sources.program_original index)
-  (fun _ => 1) (fun index => 1 + 2 * ((-slopes.radii index) ^ 2 +
-    (slopes.radii index - -slopes.radii index) ^ 2))
-  (fun index => 4 * (slopes.radii index - -slopes.radii index) ^ 2)
-  (fun index => slopes.sources.get index) (fun index => vectorOfFn_apply _ index)
+  Prepared.segment_word_compare_ofSourcesAndWholeObservations_original
+  wordEntries wordReadbacks wordSources
   positions output targetOutput (bank.outputSum_original.trans (congrArg RefinementProgram.outputSum
     sourceWord_original.symm))
   (targetOutput_original.trans (congrArg RefinementProgram.outputSum targetWord_original.symm))
@@ -1215,10 +1206,10 @@ open Purelib.Topology.Chain
 /-- Derive the actual positive clearance of each same physical endpoint chord from its original strict source cell. -/
 private def clearances := DependentVector.ofFn (fun index : Fin leaves.length =>
   (sourcePrepared index).halfPlane_segment_clearance (sourceCell index)
-    (firstPoints index) (lastPoints index) (firstPoint_original index) (lastPoint_original index)
-    (fun time _ => defined time) (targetCurves index) (vectorOfFn_apply _ index)
-    (targetPrepared.get index) (targetPivots index) (vectorOfFn_apply _ index)
-    (minima index) (vectorOfFn_apply _ index))
+    ⟨⟨firstPoints index, lastPoints index, targetCurves index, targetPrepared.get index,
+        targetPivots index, minima index⟩,
+      ⟨firstPoint_original index, lastPoint_original index, fun time _ => defined time,
+        vectorOfFn_apply _ index, vectorOfFn_apply _ index, vectorOfFn_apply _ index⟩⟩)
 /-- The same original chord preparations have their genuine proper unit parameter intervals. -/
 private theorem chordProper (index : Fin leaves.length) :
     (targetPrepared.get index).edge.start < (targetPrepared.get index).edge.stop := by
@@ -1334,23 +1325,23 @@ private theorem comparedEntry_original (index : Fin leaves.length) :
     (Fin.cast comparedCount index).val (Fin.cast comparedCount index).isLt bound
   have retained := getElem_congr comparedInventory
     (Eq.refl (Fin.cast comparedCount index).val) bound
-  exact (congrArg (fun entry : Turn.Path.Winding.Resolution.LeafComparison trace.outputPrepared.edge 1 =>
+  exact (congrArg (fun entry : Turn.Path.Winding.Resolution.LeafComparison trace.output.outputPrepared.edge 1 =>
     entry.1.coverLeaf) (vectorOfFn_apply _ index)).trans (mapped.symm.trans retained)
 /-- Retain exact source preparation views once without rebuilding any curve, differential or edge. -/
 private def sourcePreparations := DependentVector.ofFn sourcePrepared
 /-- The compared occurrence's restricted original edge is the same stored physical source edge. -/
 private theorem comparedEdge (index : Fin leaves.length) :
-    trace.outputPrepared.edge.restrict (comparedEntries index).1.1.lower
+    trace.output.outputPrepared.edge.restrict (comparedEntries index).1.1.lower
       (comparedEntries index).1.1.upper = (sourcePreparations.get index).edge := by
-  have actual := congrArg (fun leaf : Turn.Path.Cover.Leaf trace.outputPrepared.edge =>
-    trace.outputPrepared.edge.restrict leaf.1.lower leaf.1.upper) (comparedEntry_original index)
-  have retained := congrArg (fun value : Prepared trace.horizontal.curve
+  have actual := congrArg (fun leaf : Turn.Path.Cover.Leaf trace.output.outputPrepared.edge =>
+    trace.output.outputPrepared.edge.restrict leaf.1.lower leaf.1.upper) (comparedEntry_original index)
+  have retained := congrArg (fun value : Prepared trace.output.horizontal.curve
     (physical index).start (physical index).finish => value.edge) (bank.pieces_original index)
   have endpoints := congrArg (fun span : Partition.Interval =>
-    trace.outputPrepared.edge.restrict span.start span.finish) (physical_original index)
+    trace.output.outputPrepared.edge.restrict span.start span.finish) (physical_original index)
   have stored := (sourcePrepared_edge index).trans retained
   have source : (sourcePrepared index).edge =
-      trace.outputPrepared.edge.restrict (leaves[index.val]'index.isLt).1.lower
+      trace.output.outputPrepared.edge.restrict (leaves[index.val]'index.isLt).1.lower
         (leaves[index.val]'index.isLt).1.upper := stored.trans endpoints
   exact actual.trans (source.symm.trans
     (congrArg (fun value => value.edge) (DependentVector.ofFn_get sourcePrepared index)).symm)
@@ -1371,7 +1362,7 @@ private theorem sourceScan_interval (index : Fin leaves.length) :
   rewrite [show sourceScans.get index = (comparedEntries index).2.cast (comparedEdge index) from
     DependentVector.ofFn_get _ index]
   exact (Winding.Comparison.cast_interval _ _).trans
-    (actual.1.trans (congrArg (fun leaf : Turn.Path.Cover.Leaf trace.outputPrepared.edge => leaf.1)
+    (actual.1.trans (congrArg (fun leaf : Turn.Path.Cover.Leaf trace.output.outputPrepared.edge => leaf.1)
       (comparedEntry_original index)))
 /-- Retain the original strict source payloads through exact edge and interval display adoption. -/
 private def comparisonCells : DependentVector (fun index : Fin leaves.length =>
@@ -1385,7 +1376,7 @@ private theorem comparedEntries_original : List.ofFn comparedEntries =
     FrameCurve.comparison.resolution.comparedLeaves FrameCurve.comparison.traversal.positive
       FrameCurve.comparison.traversal.initial FrameCurve.comparison.traversal.terminal := by
   change List.ofFn (fun index => comparedEntries index) = comparedLeaves
-  have identity (entries : List (Turn.Path.Winding.Resolution.LeafComparison trace.outputPrepared.edge 1)) :
+  have identity (entries : List (Turn.Path.Winding.Resolution.LeafComparison trace.output.outputPrepared.edge 1)) :
       entries.map (fun entry => entry) = entries := by
     induction entries with
     | nil => rfl
@@ -1398,15 +1389,16 @@ private theorem comparedEntries_original : List.ofFn comparedEntries =
 private theorem chordCrossings :
     (positions.map (fun index => (scans.get index).traversal.crossings)).foldr Int.add 0 =
       FrameCurve.comparison.traversal.crossings := by
-  apply trace.outputPrepared.cover_segment_crossings FrameCurve.comparison comparedEntries comparedEntries_original
-    (fun _ : Fin leaves.length => trace.horizontal.curve)
+  apply trace.output.outputPrepared.cover_segment_crossings FrameCurve.comparison
+    comparedEntries comparedEntries_original
+    (fun _ : Fin leaves.length => trace.output.horizontal.curve)
     (fun index => (leaves[index.val]'index.isLt).1.lower)
     (fun index => (leaves[index.val]'index.isLt).1.upper)
     sourcePreparations comparedEdge sourceScans (fun index => DependentVector.ofFn_get _ index)
     comparisonCells (fun _ time _ => defined time) firstPoints lastPoints
-    (fun index => (firstPoint_original index).trans (congrArg trace.horizontal.curve.point
+    (fun index => (firstPoint_original index).trans (congrArg trace.output.horizontal.curve.point
       (congrArg Rat.Interval.Bounds.lower (sourceScan_interval index)).symm))
-    (fun index => (lastPoint_original index).trans (congrArg trace.horizontal.curve.point
+    (fun index => (lastPoint_original index).trans (congrArg trace.output.horizontal.curve.point
       (congrArg Rat.Interval.Bounds.upper (sourceScan_interval index)).symm))
     targetCurves (fun index => vectorOfFn_apply _ index) targetPrepared scans
 /-- The retained shared-cut vertices form the same actual ordered endpoint path. -/
@@ -1531,13 +1523,14 @@ open Purelib.Algebra.Quadratic (Pair)
 open Purelib.Geometry.Rational.Plane.Turn (Direction)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 /-- The actual first shared physical cut reads the original root scanner's initial endpoint. -/
-private theorem initialCut_original : points 0 = trace.horizontal.curve.point FrameCurve.comparison.interval.lower :=
-  (vectorOfFn_apply _ _).trans (congrArg trace.horizontal.curve.point
+private theorem initialCut_original :
+    points 0 = trace.output.horizontal.curve.point FrameCurve.comparison.interval.lower :=
+  (vectorOfFn_apply _ _).trans (congrArg trace.output.horizontal.curve.point
     (Partition.Interval.Chain.endpoint_initial physicalChain))
 /-- The actual last shared physical cut reads the original root scanner's terminal endpoint. -/
 private theorem terminalCut_original : points (Fin.last physicalWord.length) =
-    trace.horizontal.curve.point FrameCurve.comparison.interval.upper :=
-  (vectorOfFn_apply _ _).trans (congrArg trace.horizontal.curve.point
+    trace.output.horizontal.curve.point FrameCurve.comparison.interval.upper :=
+  (vectorOfFn_apply _ _).trans (congrArg trace.output.horizontal.curve.point
     (Partition.Interval.Chain.endpoint_last physicalWord FrameCurve.comparison.interval.upper))
 /-- Read the original root scanner's actual saved initial direction without constructing another normalization. -/
 private def firstPhase := FrameCurve.comparison.traversal.initial.direction
@@ -1548,28 +1541,28 @@ private theorem firstPhase_original : firstPhase.value =
     Direction.normalizedPair (⟨(points 0).re, (points 0).im⟩ : Pair Rational 1) := by
   have original := congrArg Direction.value FrameCurve.comparison.traversal.initial.direction_eq
   change Direction.normalizedPair _ = firstPhase.value at original
-  have physical : trace.outputPrepared.position 1 FrameCurve.comparison.interval.lower =
+  have physical : trace.output.outputPrepared.position 1 FrameCurve.comparison.interval.lower =
       (⟨(points 0).re, (points 0).im⟩ : Pair Rational 1) :=
     Pair.ext (congrArg Canonical.re initialCut_original).symm (congrArg Canonical.im initialCut_original).symm
-  exact original.symm.trans ((trace.outputPrepared.normalized_sample 1 _
+  exact original.symm.trans ((trace.output.outputPrepared.normalized_sample 1 _
     FrameCurve.comparison.traversal.initial (defined _)).trans (congrArg Direction.normalizedPair physical))
 /-- The original terminal normalization retains the actual same final physical cut point. -/
 private theorem lastPhase_original : lastPhase.value = Direction.normalizedPair
     (⟨(points (Fin.last physicalWord.length)).re, (points (Fin.last physicalWord.length)).im⟩ : Pair Rational 1) := by
   have original := congrArg Direction.value FrameCurve.comparison.traversal.terminal.direction_eq
   change Direction.normalizedPair _ = lastPhase.value at original
-  have physical : trace.outputPrepared.position 1 FrameCurve.comparison.interval.upper =
+  have physical : trace.output.outputPrepared.position 1 FrameCurve.comparison.interval.upper =
       (⟨(points (Fin.last physicalWord.length)).re, (points (Fin.last physicalWord.length)).im⟩ : Pair Rational 1) :=
     Pair.ext (congrArg Canonical.re terminalCut_original).symm (congrArg Canonical.im terminalCut_original).symm
-  exact original.symm.trans ((trace.outputPrepared.normalized_sample 1 _
+  exact original.symm.trans ((trace.output.outputPrepared.normalized_sample 1 _
     FrameCurve.comparison.traversal.terminal (defined _)).trans (congrArg Direction.normalizedPair physical))
 /-- The original root scanner and true quotient domain exclude zero at the first actual physical cut. -/
 private theorem firstNonzero : (⟨(points 0).re, (points 0).im⟩ : Pair Rational 1) ≠ 0 := by
-  have inside : trace.outputPrepared.edge.start ≤ FrameCurve.comparison.interval.lower ∧
-      FrameCurve.comparison.interval.lower ≤ trace.outputPrepared.edge.stop := by
+  have inside : trace.output.outputPrepared.edge.start ≤ FrameCurve.comparison.interval.lower ∧
+      FrameCurve.comparison.interval.lower ≤ trace.output.outputPrepared.edge.stop := by
     rewrite [← FrameCurve.comparison.start_eq, ← FrameCurve.comparison.stop_eq]
     exact ⟨Basic.le_refl _, FrameCurve.comparison.interval.valid⟩
-  have actual := trace.outputPrepared.point_nonzero_of_comparison 1 FrameCurve.comparison _ inside (defined _)
+  have actual := trace.output.outputPrepared.point_nonzero_of_comparison 1 FrameCurve.comparison _ inside (defined _)
   intro zero
   apply actual
   have real := congrArg Pair.re zero
@@ -1581,11 +1574,11 @@ private theorem firstNonzero : (⟨(points 0).re, (points 0).im⟩ : Pair Ration
 private theorem lastNonzero :
     (⟨(points (Fin.last physicalWord.length)).re,
       (points (Fin.last physicalWord.length)).im⟩ : Pair Rational 1) ≠ 0 := by
-  have inside : trace.outputPrepared.edge.start ≤ FrameCurve.comparison.interval.upper ∧
-      FrameCurve.comparison.interval.upper ≤ trace.outputPrepared.edge.stop := by
+  have inside : trace.output.outputPrepared.edge.start ≤ FrameCurve.comparison.interval.upper ∧
+      FrameCurve.comparison.interval.upper ≤ trace.output.outputPrepared.edge.stop := by
     rewrite [← FrameCurve.comparison.start_eq, ← FrameCurve.comparison.stop_eq]
     exact ⟨FrameCurve.comparison.interval.valid, Basic.le_refl _⟩
-  have actual := trace.outputPrepared.point_nonzero_of_comparison 1 FrameCurve.comparison _ inside (defined _)
+  have actual := trace.output.outputPrepared.point_nonzero_of_comparison 1 FrameCurve.comparison _ inside (defined _)
   intro zero
   apply actual
   have real := congrArg Pair.re zero
@@ -1671,20 +1664,21 @@ private theorem canonicalCount : Primitive.wordCrossings scans positions =
   exact (Primitive.wordCrossings_eq _ _).trans ((fold _).trans chordCrossings)
 /-- The same nonconstant shear Trace stays in the actual closed upper half-plane on its original scan interval. -/
 private theorem rootImaginary_nonnegative (time : Rational)
-    (inside : FrameCurve.comparison.interval.Contains time) : 0 ≤ trace.outputPrepared.edge.imagPart.eval time := by
+    (inside : FrameCurve.comparison.interval.Contains time) :
+    0 ≤ trace.output.outputPrepared.edge.imagPart.eval time := by
   have nonnegativeTime : 0 ≤ time := initial ▸ inside.1
   have point := congrArg (fun curve : RationalCurve => (curve.point time).im) Normalized.raw_original
   rewrite [Line.segment_point] at point
-  change (trace.horizontal.curve.point time).im = 0 + time * (2 - 0) at point
-  have nonnegativePoint : 0 ≤ (trace.horizontal.curve.point time).im := by
+  change (trace.output.horizontal.curve.point time).im = 0 + time * (2 - 0) at point
+  have nonnegativePoint : 0 ≤ (trace.output.horizontal.curve.point time).im := by
     rewrite [point, show (0 : Rational) + time * (2 - 0) = time * 2 by ring1]
     exact Arithmetic.mul_nonneg_direct nonnegativeTime (by decide)
-  have reading := congrArg Pair.im (trace.outputPrepared.value_eq 1 time (defined time))
-  change trace.outputPrepared.edge.imagPart.eval time =
-    (trace.horizontal.curve.denominatorAt time).normSq * (trace.horizontal.curve.point time).im at reading
+  have reading := congrArg Pair.im (trace.output.outputPrepared.value_eq 1 time (defined time))
+  change trace.output.outputPrepared.edge.imagPart.eval time =
+    (trace.output.horizontal.curve.denominatorAt time).normSq * (trace.output.horizontal.curve.point time).im at reading
   rewrite [reading]
   exact Arithmetic.mul_nonneg_direct
-    (trace.outputPrepared.scale_positive time (defined time)).le nonnegativePoint
+    (trace.output.outputPrepared.scale_positive time (defined time)).le nonnegativePoint
 /-- Genuine full-interval geometry derives the actual same root scanner's zero signed period coefficient. -/
 private theorem rootCrossings_zero : FrameCurve.comparison.traversal.crossings = 0 :=
   FrameCurve.comparison.traversal.crossings_eq.trans
@@ -1696,196 +1690,72 @@ private def scanReading := CoherentNamed.add
   (subtractName lastEndpoint.1 firstEndpoint.1)
   (CoherentNamed.mul (CoherentNamed.Coherence.exact (FrameCurve.comparison.traversal.crossings : Canonical))
     canonicalFolds.1)
+/-- Retained radial chord vertices and whole-chord preparations for the metric-transport canonical word. -/
+private def wordVertices : Prepared.RadialWordVertices (Vertex := Fin (physicalWord.length + 1)) wordEntries :=
+  ⟨⟨points, starts, finishes, targetCurves, targetPrepared, sources.programs⟩,
+    ⟨pointFirst_original, pointLast_original, radialCurve_original, fun index => (programs_original index 1).symm⟩⟩
+/-- Retained radial partition cell-program bank for the metric-transport canonical word. -/
+private def wordRadialBank : Prepared.RadialCellBank points starts finishes targetCurves :=
+  ⟨radialPartitions, radialBanks, radialPhysical,
+    fun index cell => by
+      dsimp only [radialPhysical]
+      rewrite [DependentVector.ofFn_get]
+      exact CellPrograms.physicals_get (radialBanks.get index) cell,
+    radialPrograms,
+    fun index cell => by
+      dsimp only [radialPrograms]
+      rewrite [DependentVector.ofFn_get]
+      exact CellPrograms.programs_get (radialBanks.get index) cell⟩
+/-- Retained radial scans, matrices, restrictions, floors and projected preparations for the canonical word. -/
+private def wordRadialProjections : Prepared.RadialProjectionBank wordVertices wordRadialBank :=
+  ⟨scans, radialMatrices, radialRestricted, radialMinimum,
+    radialMatrix_original, radialRestricted_original, radialMinimum_original_reading, radialProjected⟩
+/-- Retained output folds and radial cell inventory for the metric-transport canonical word. -/
+private def wordFolds : Prepared.WordFoldOutputs wordEntries wordVertices wordRadialBank :=
+  ⟨positions, output, targetOutput, radialOutput,
+    bank.outputSum_original.trans (congrArg RefinementProgram.outputSum sourceWord_original.symm),
+    targetOutput_original.trans (congrArg RefinementProgram.outputSum targetWord_original.symm),
+    radialOccurrences, rfl, radialOutput_original⟩
+/-- Retained head banks, radial rows and whole geometric folds for the metric-transport canonical word. -/
+private def wordHeads : Prepared.WordFoldHeads wordVertices wordRadialBank wordFolds :=
+  ⟨⟨sources.heads, radialHeads, radialRows, targetGeometric, radialGeometric⟩,
+    ⟨sources.head_original, radialHead_original, fun index => vectorOfFn_apply _ index,
+      congrArg RefinementProgram.geometricSum chordWord_original.symm, rfl⟩⟩
+/-- Retained canonical period source, path endpoints and endpoint prefix folds for the canonical word. -/
+private def wordEndpointContext : Prepared.CanonicalEndpointContext wordVertices wordFolds :=
+  ⟨⟨canonical, canonicalPeriod, rfl, canonicalHeads, fun entry => vectorOfFn_apply _ entry⟩,
+    ⟨_, _, chordPath, firstPhase, lastPhase, firstPrefix, lastPrefix,
+      ⟨firstNonzero, lastNonzero, firstPhase_original, lastPhase_original⟩⟩,
+    ⟨⟨firstRaw, lastRaw, canonicalFolds, firstEndpoint, lastEndpoint⟩,
+      ⟨Endpoint.folds_geometric _ _ _ _ _, Endpoint.folds_geometric _ _ _ _ _, rfl, rfl, rfl⟩⟩,
+    ⟨firstPrefixOutput, lastPrefixOutput, rfl, rfl,
+      Endpoint.folds_output _ _ _ _ _ (fun entry => vectorOfFn_apply _ entry) rfl,
+      Endpoint.folds_output _ _ _ _ _ (fun entry => vectorOfFn_apply _ entry) rfl, canonicalOutput_original⟩⟩
 /-- Genuine retained whole, chord, radial and endpoint constructors derive the same whole source's canonical reading. -/
 private def wholeCanonicalMeaning := Prepared.cover_whole_canonical_ofWholeObservations
-  (count := leaves.length)
-  (curves := pairedCurves)
-  (intervals := pairedIntervals)
-  (preparations := pairedPrepared)
-  (imaginary := axes)
-  (partials := fun index side => (partials index) side)
-  (partials_original := partials_original)
-  (pivots := fun index side => (pivots index) side)
-  (transverses := fun index side => (transverses index) side)
-  (pivotDerivatives := fun index side => (pivotDerivatives index) side)
-  (transverseDerivatives := fun index side => (transverseDerivatives index) side)
-  (pivots_original := pivots_original)
-  (transverses_original := transverses_original)
-  (pivotDerivatives_original := pivotDerivatives_original)
-  (transverseDerivatives_original := transverseDerivatives_original)
-  (radii := slopes.radii)
-  (factors := slopes.factors)
-  (factors_original := slopes.factor_original)
-  (cells := sourceCell)
-  (sourcePivots_original := sourcePivot_original)
-  (sourceTransverses_original := sourceTransverse_original)
-  (firstPoints := firstPoints)
-  (lastPoints := lastPoints)
-  (firstPoints_original := firstPoint_original)
-  (lastPoints_original := lastPoint_original)
-  (defined := fun _ time _ => defined time)
-  (chords_original := fun index => vectorOfFn_apply _ index)
-  (chordIntervals_original := fun _ => rfl)
-  (values := fun index side => (slopes.values.get index).get side)
-  (floors := fun index side => (slopes.floors index) side)
-  (sourceFloors_original := slopes.sourceFloor_original)
-  (chordFloors_original := slopes.targetFloor_original)
-  (radiusBounds := fun index => (slopes.radius_original index).symm.le)
-  (programs := fun index side => (programs index) side)
-  (common := common)
-  (sourceHeads := bank.heads)
-  (targetHeads := sources.heads)
-  (sourceHeads_original := fun index => (bank.heads_original index).trans
-    (congrArg RefinementProgram.output (programs_original index 0).symm))
-  (targetHeads_original := fun index => (sources.head_original index).trans
-    (congrArg RefinementProgram.output (programs_original index 1).symm))
-  (raw := fun _ => raw)
-  (rawOriginal := sourceRaw_original)
-  (lower := fun _ => floor)
-  (upper := fun _ => realBounds.value + imaginaryBounds.value)
-  (numeratorBound := fun index => ((physical index).finish - (physical index).start) ^ 2 *
-    ((realBounds.value + imaginaryBounds.value) * (realDerivativeBounds.value + imaginaryDerivativeBounds.value)))
-  (sources := sourceViews)
-  (sourceProgramsOriginal := fun index => (programs_original index 0).trans (sourceViews_program index).symm)
-  (chords := fun index => targetPrepared.get index)
-  (chordPivots := targetPivots)
-  (chordPivotsOriginal := fun index => vectorOfFn_apply _ index)
-  (chordMinimum := minima)
-  (chordCeiling := ceilings)
-  (chordMinimumOriginal := fun index => vectorOfFn_apply _ index)
-  (chordCeilingOriginal := fun index => vectorOfFn_apply _ index)
-  (chordExpressions := expressions)
-  (chordExpressionsOriginal := fun index => vectorOfFn_apply _ index)
-  (chordNumeratorBound := numeratorBounds)
-  (chordNumeratorBoundOriginal := fun index => vectorOfFn_apply _ index)
-  (chordReciprocal := reciprocals)
-  (chordReciprocalOriginal := fun index => vectorOfFn_apply _ index)
-  (chordScaled := scaledNumerators)
-  (chordResidual := residuals)
-  (chordScaledOriginal := fun index => vectorOfFn_apply _ index)
-  (chordResidualOriginal := fun index => vectorOfFn_apply _ index)
-  (chordBlock := blocks)
-  (chordBlockOriginal := fun index => vectorOfFn_apply _ index)
-  (chordConstructorOriginal := fun index => (programs_original index 1).symm ▸ sources.program_original index)
-  (commonLower := fun _ => 1)
-  (commonUpper := fun index => 1 + 2 * ((-slopes.radii index) ^ 2 + (slopes.radii index - -slopes.radii index) ^ 2))
-  (commonBound := fun index => 4 * (slopes.radii index - -slopes.radii index) ^ 2)
-  (commonSources := fun index => slopes.sources.get index)
-  (commonOriginal := fun index => vectorOfFn_apply _ index)
-  (point := points)
-  (starts := starts)
-  (finishes := finishes)
-  (pointFirstOriginal := pointFirst_original)
-  (pointLastOriginal := pointLast_original)
-  (radialCurves := targetCurves)
-  (radialCurvesOriginal := radialCurve_original)
-  (radialWhole := targetPrepared)
-  (radialScans := scans)
-  (radialPartitions := radialPartitions)
-  (radialBanks := radialBanks)
-  (radialPhysical := radialPhysical)
-  (radialPhysicalOriginal := fun index cell => by
-    dsimp only [radialPhysical]
-    rewrite [DependentVector.ofFn_get]
-    exact CellPrograms.physicals_get (radialBanks.get index) cell)
-  (radialPrograms := radialPrograms)
-  (radialProgramsOriginal := fun index cell => by
-    dsimp only [radialPrograms]
-    rewrite [DependentVector.ofFn_get]
-    exact CellPrograms.programs_get (radialBanks.get index) cell)
-  (chordPrograms := sources.programs)
-  (chordProgramsOriginal := fun index => (programs_original index 1).symm)
-  (word := positions)
-  (sourceOutput := output)
-  (chordOutput := targetOutput)
-  (radialOutput := radialOutput)
-  (sourceOutputOriginal := bank.outputSum_original.trans
-    (congrArg RefinementProgram.outputSum sourceWord_original.symm))
-  (chordOutputOriginal := targetOutput_original.trans
-    (congrArg RefinementProgram.outputSum targetWord_original.symm))
-  (radialOccurrences := radialOccurrences)
-  (radialInventory := rfl)
-  (radialOutputOriginal := radialOutput_original)
-  (chordHeads := sources.heads)
-  (chordHeadsOriginal := sources.head_original)
-  (radialHeads := radialHeads)
-  (radialHeadsOriginal := radialHead_original)
-  (radialRows := radialRows)
-  (radialRowsOriginal := fun index => vectorOfFn_apply _ index)
-  (chordGeometric := targetGeometric)
-  (radialGeometric := radialGeometric)
-  (chordGeometricOriginal := congrArg RefinementProgram.geometricSum chordWord_original.symm)
-  (radialGeometricOriginal := rfl)
-  (canonical := canonical)
-  (period := canonicalPeriod)
-  (periodOriginal := rfl)
-  (radialMatrices := radialMatrices)
-  (radialRestricted := radialRestricted)
-  (radialMinimum := radialMinimum)
-  (radialMatricesOriginal := radialMatrix_original)
-  (radialRestrictedOriginal := radialRestricted_original)
-  (radialMinimumOriginal := radialMinimum_original_reading)
-  (radialProjected := radialProjected)
-  (path := chordPath)
-  (firstPhase := firstPhase)
-  (lastPhase := lastPhase)
-  (initial := firstPrefix)
-  (terminal := lastPrefix)
-  (firstNonzero := firstNonzero)
-  (lastNonzero := lastNonzero)
-  (firstOriginal := firstPhase_original)
-  (lastOriginal := lastPhase_original)
-  (firstRaw := firstRaw)
-  (lastRaw := lastRaw)
-  (periodFold := canonicalFolds)
-  (firstFold := firstEndpoint)
-  (lastFold := lastEndpoint)
-  (firstRawOriginal := Endpoint.folds_geometric _ _ _ _ _)
-  (lastRawOriginal := Endpoint.folds_geometric _ _ _ _ _)
-  (periodGeometricOriginal := rfl)
-  (firstFoldOriginal := rfl)
-  (lastFoldOriginal := rfl)
-  (quarterHeads := canonicalHeads)
-  (quarterHeadsOriginal := fun entry => vectorOfFn_apply _ entry)
-  (firstHead := firstPrefixOutput)
-  (lastHead := lastPrefixOutput)
-  (firstHeadOriginal := rfl)
-  (lastHeadOriginal := rfl)
-  (firstRawOutput := Endpoint.folds_output _ _ _ _ _ (fun entry => vectorOfFn_apply _ entry) rfl)
-  (lastRawOutput := Endpoint.folds_output _ _ _ _ _ (fun entry => vectorOfFn_apply _ entry) rfl)
-  (periodOutputOriginal := canonicalOutput_original)
-  (sourceComparison := comparison)
-  (radialComparison := radialComparison)
-  (radialComparisonOriginal := rfl)
-  (canonicalComparison := canonicalMeaning)
-  (_canonicalComparisonOriginal := rfl)
-  (root := trace.outputPrepared)
-  (rootScan := FrameCurve.comparison)
-  (entries := comparedEntries)
-  (entriesOriginal := comparedEntries_original)
+  wordEntries wordReadbacks wordSources wordVertices wordRadialBank
+  wordFolds wordRadialProjections wordHeads wordEndpointContext
+  ⟨comparison, radialComparison, rfl, canonicalMeaning, rfl⟩
+  (root := trace.output.outputPrepared) (rootScan := FrameCurve.comparison)
+  (entries := comparedEntries) (entriesOriginal := comparedEntries_original)
   (scanStarts := fun index => (leaves[index.val]'index.isLt).1.lower)
   (scanStops := fun index => (leaves[index.val]'index.isLt).1.upper)
-  (sourceScanPreparations := sourcePreparations)
-  (sourceScanEdges := comparedEdge)
-  (sourceScans := sourceScans)
-  (sourceScansOriginal := fun index => DependentVector.ofFn_get _ index)
-  (sourceScanCells := comparisonCells)
-  (sourceScanDefined := fun _ time _ => defined time)
-  (sourceScanFirst := fun index => (firstPoint_original index).trans (congrArg trace.horizontal.curve.point
+  (sourceScanPreparations := sourcePreparations) (sourceScanEdges := comparedEdge)
+  (sourceScans := sourceScans) (sourceScansOriginal := fun index => DependentVector.ofFn_get _ index)
+  (sourceScanCells := comparisonCells) (sourceScanDefined := fun _ time _ => defined time)
+  (sourceScanFirst := fun index => (firstPoint_original index).trans (congrArg trace.output.horizontal.curve.point
     (congrArg Rat.Interval.Bounds.lower (sourceScan_interval index)).symm))
-  (sourceScanLast := fun index => (lastPoint_original index).trans (congrArg trace.horizontal.curve.point
+  (sourceScanLast := fun index => (lastPoint_original index).trans (congrArg trace.output.horizontal.curve.point
     (congrArg Rat.Interval.Bounds.upper (sourceScan_interval index)).symm))
-  (wordOriginal := rfl)
-  (scanReading := scanReading)
-  (scanReadingOriginal := rfl)
+  (wordOriginal := rfl) (scanReading := scanReading) (scanReadingOriginal := rfl)
   (wholeProper := by decide)
   (wholeLeaves := leaves)
   (wholeLeavesOriginal := rfl)
   (wholePhysical := physical)
   (wholePhysicalOriginal := physical_original)
   (wholePieces := fun index => bank.pieces.get index)
-  (wholePartials := trace.edgePartials)
-  (wholePartialsOriginal := trace.edgePartials_eq)
+  (wholePartials := trace.output.edgePartials)
+  (wholePartialsOriginal := trace.output.edgePartials_eq)
   (wholeRaw := raw)
   (wholeRawOriginal := rfl)
   (wholeLower := floor)
@@ -1923,7 +1793,7 @@ private def wholeCanonicalMeaning := Prepared.cover_whole_canonical_ofWholeObser
   (wholeMeaning := Cover.comparison)
   (wholeMeaningOriginal := bank.output_equivalent_ofObservations_original
     (positive := Rat.Fraction.Cast.Order.natCast_pos_direct (n := 1) (Nat.zero_lt_succ 0))
-    trace.edgePartials trace.edgePartials_eq rfl initial terminal (by decide) (fun _ _ _ => defined _)
+    trace.output.edgePartials trace.output.edgePartials_eq rfl initial terminal (by decide) (fun _ _ _ => defined _)
     parameterReciprocal rfl normalized normalized_length
     (fun index => getElem_ofFn _ (Fin.cast normalized_length index) index.isLt)
     word rfl output bank.outputSum_original wholeGeometric geometric rfl rfl)
@@ -1956,22 +1826,22 @@ example : adopted.product = segment.product ∧ adopted.edge = segment.edge ∧
     Segment.ofComparison_comparison _ _ _ _ _⟩
 /-- The actual original cleared shear ordinate is the same affine physical coordinate on the whole interval. -/
 private theorem raw_imaginary (time : Rational) :
-    trace.outputPrepared.edge.imagPart.eval time = (0 : Rational) + time * (2 - 0) := by
+    trace.output.outputPrepared.edge.imagPart.eval time = (0 : Rational) + time * (2 - 0) := by
   have position := congrArg (fun curve : Purelib.RationalFunctions.Curve.RationalCurve => (curve.point time).im)
     raw_original
   rewrite [Line.segment_point] at position
-  change (trace.horizontal.curve.point time).im = (0 : Rational) + time * (2 - 0) at position
-  have reading := congrArg Pair.im (trace.outputPrepared.value_eq 1 time (Cover.defined time))
-  change trace.outputPrepared.edge.imagPart.eval time =
-    (trace.horizontal.curve.denominatorAt time).normSq * (trace.horizontal.curve.point time).im at reading
+  change (trace.output.horizontal.curve.point time).im = (0 : Rational) + time * (2 - 0) at position
+  have reading := congrArg Pair.im (trace.output.outputPrepared.value_eq 1 time (Cover.defined time))
+  change trace.output.outputPrepared.edge.imagPart.eval time =
+    (trace.output.horizontal.curve.denominatorAt time).normSq * (trace.output.horizontal.curve.point time).im at reading
   rewrite [output_denominatorAt, position] at reading
   exact reading.trans (by change (1 : Rational) * (0 + time * (2 - 0)) = _; ring1)
 /-- Whole original real-coordinate positivity supplies the genuine strict-pivot law for the raw shear scan. -/
 private theorem raw_products :
     Comparison.CoordinateProducts FrameCurve.comparison false := by
   intro time _
-  change 0 < trace.outputPrepared.edge.realPart.eval FrameCurve.comparison.interval.lower *
-    trace.outputPrepared.edge.realPart.eval time
+  change 0 < trace.output.outputPrepared.edge.realPart.eval FrameCurve.comparison.interval.lower *
+    trace.output.outputPrepared.edge.realPart.eval time
   rewrite [output_real, output_real]
   decide
 /-- Both actual normalized endpoint coordinates have the same strictly positive retained real pivot. -/
@@ -1989,7 +1859,7 @@ original axis and cut conventions.
 -/
 private theorem normalized_readings :
     segment.comparison.traversal.turn = FrameCurve.comparison.traversal.turn ∧
-      segment.edge.doubledWinding = trace.outputPrepared.edge.doubledWinding := by
+      segment.edge.doubledWinding = trace.output.outputPrepared.edge.doubledWinding := by
   have retained := Comparison.readings_eq_of_affine_endpoint_scale_of_products
     FrameCurve.comparison segment.compared (⟨1, 0⟩ : Canonical) ⟨1, 2⟩
     (point (Direction.one : Direction 1)) (point segment.product)
@@ -2498,9 +2368,9 @@ private theorem raw_last (index : Fin leaves.length) (last : index.val + 1 = lea
   have vertex : finishes index = Fin.last physicalWord.length := by
     apply Fin.ext
     exact last.trans physicalWord_length.symm
-  have original : lastPoints index = trace.horizontal.curve.point FrameCurve.comparison.interval.upper :=
+  have original : lastPoints index = trace.output.horizontal.curve.point FrameCurve.comparison.interval.upper :=
     (pointLast_original index).trans ((congrArg points vertex).trans terminalCut_original)
-  exact (targetPrepared.get index).sample_direction_eq_of_point_eq trace.outputPrepared 1
+  exact (targetPrepared.get index).sample_direction_eq_of_point_eq trace.output.outputPrepared 1
     (scans.get index).interval.upper FrameCurve.comparison.interval.upper
     (scans.get index).traversal.terminal FrameCurve.comparison.traversal.terminal
     (raw_defined index _) (defined _) ((rawLast_point index).trans original)
@@ -2508,9 +2378,9 @@ private theorem raw_last (index : Fin leaves.length) (last : index.val + 1 = lea
 private theorem raw_first : (scans.get ⟨0, leafCount_positive⟩).traversal.initial.direction = firstPhase := by
   let index : Fin leaves.length := ⟨0, leafCount_positive⟩
   have vertex : starts index = (0 : Fin (physicalWord.length + 1)) := Fin.ext rfl
-  have original : firstPoints index = trace.horizontal.curve.point FrameCurve.comparison.interval.lower :=
+  have original : firstPoints index = trace.output.horizontal.curve.point FrameCurve.comparison.interval.lower :=
     (pointFirst_original index).trans ((congrArg points vertex).trans initialCut_original)
-  exact (targetPrepared.get index).sample_direction_eq_of_point_eq trace.outputPrepared 1
+  exact (targetPrepared.get index).sample_direction_eq_of_point_eq trace.output.outputPrepared 1
     (scans.get index).interval.lower FrameCurve.comparison.interval.lower
     (scans.get index).traversal.initial FrameCurve.comparison.traversal.initial
     (raw_defined index _) (defined _) ((rawFirst_point index).trans original)
@@ -2898,7 +2768,7 @@ private def image := RationalMap.Horizontal.ofMap map 0
 private def imageDifferential := RationalCurve.Differential.ofCurve image.curve
 
 /-- The parabola's true formal tangent curve is the already retained Trace output curve. -/
-private theorem image_tangent_curve : imageDifferential.tangentCurve = FrameCurve.trace.outputCurve := by
+private theorem image_tangent_curve : imageDifferential.tangentCurve = FrameCurve.trace.output.outputCurve := by
   apply congrArg₂ RationalCurve.mk <;> decide
 
 /-- The actual image quotient reads the same original chart image at every physical parameter. -/
@@ -2940,14 +2810,14 @@ private theorem source_acceleration (time : Rational) : sourceTangent.differenti
   exact actual
 
 /-- The original Trace output is the full affine tangent line of the actual mapped parabola. -/
-private theorem image_tangent_line : FrameCurve.trace.outputCurve = Line.segment 1 (⟨1, 2⟩ : Canonical) := by
+private theorem image_tangent_line : FrameCurve.trace.output.outputCurve = Line.segment 1 (⟨1, 2⟩ : Canonical) := by
   apply congrArg₂ RationalCurve.mk <;> decide
 
 /-- The same retained Trace differential has its true formal acceleration, without differentiating a pointwise law. -/
 private theorem image_acceleration (time : Rational) :
-    FrameCurve.trace.outputPrepared.differential.tangent time = (⟨0, 2⟩ : Canonical) := by
+    FrameCurve.trace.output.outputPrepared.differential.tangent time = (⟨0, 2⟩ : Canonical) := by
   have actual := Line.segment_tangent 1 (⟨1, 2⟩ : Canonical)
-    (FrameCurve.trace.outputPrepared.differential.cast image_tangent_line) time
+    (FrameCurve.trace.output.outputPrepared.differential.cast image_tangent_line) time
   rewrite [RationalCurve.Differential.cast_tangent] at actual
   exact actual.trans (by
     apply Basic.ext <;> dsimp only [Basic.sub_re, Basic.sub_im, Basic.one_re, Basic.one_im] <;> ring1)
@@ -2959,8 +2829,8 @@ private theorem first_jacobian_partial : expressions.jacobianDerivatives.get 0 =
 
 /-- Actual formal Jacobian and curve partials supply the complete pushed acceleration equation. -/
 private theorem image_acceleration_original (time : Rational) :
-    (⟨(FrameCurve.trace.outputPrepared.differential.tangent time).re,
-      (FrameCurve.trace.outputPrepared.differential.tangent time).im⟩ : Point Rational) =
+    (⟨(FrameCurve.trace.output.outputPrepared.differential.tangent time).re,
+      (FrameCurve.trace.output.outputPrepared.differential.tangent time).im⟩ : Point Rational) =
       (FrameCurve.data time).pushforwardDerivative
         ⟨(FrameCurve.sourceDifferential.tangent time).re, (FrameCurve.sourceDifferential.tangent time).im⟩
         ⟨(FrameCurve.sourceDifferential.tangent time).re, (FrameCurve.sourceDifferential.tangent time).im⟩
@@ -2981,7 +2851,7 @@ private theorem expressions_at {metric : Field} (expressions : Field.Expressions
 /-- Both actual original curves have the derived intrinsic coefficient relation under the retained nonlinear chart. -/
 private theorem coefficient_covariance (time : Rational) :
     Connection.Geodesic.curveCoefficient FrameCurve.factor FrameCurve.connectionExpressions
-      imageDifferential FrameCurve.trace.outputPrepared image_tangent_curve.symm time =
+      imageDifferential FrameCurve.trace.output.outputPrepared image_tangent_curve.symm time =
       Connection.Geodesic.curveCoefficient sourceFactor sourceExpressions
         FrameCurve.sourceDifferential sourceTangent rfl time := by
   have targetOriginal := expressions_at targetData.expressions (FrameCurve.data time).image
@@ -3004,7 +2874,7 @@ private theorem coefficient_covariance (time : Rational) :
     (sourceFactor.density_positive _
       (pullback.source_admitted (FrameCurve.data time) (FrameCurve.target_admitted time)))
     FrameCurve.sourceDifferential imageDifferential
-    sourceTangent.differential FrameCurve.trace.outputPrepared.differential
+    sourceTangent.differential FrameCurve.trace.output.outputPrepared.differential
     rfl image_tangent_curve.symm time rfl (image_point time) (image_velocity time) (image_acceleration_original time)
   exact actual.trans (Basic.one_mul _)
 
@@ -3020,8 +2890,8 @@ private def imageVelocity (time : Rational) : Point Rational :=
 
 /-- Read the physical image acceleration from the same retained Trace differential. -/
 private def imageAcceleration (time : Rational) : Point Rational :=
-  ⟨(FrameCurve.trace.outputPrepared.differential.tangent time).re,
-    (FrameCurve.trace.outputPrepared.differential.tangent time).im⟩
+  ⟨(FrameCurve.trace.output.outputPrepared.differential.tangent time).re,
+    (FrameCurve.trace.output.outputPrepared.differential.tangent time).im⟩
 
 /-- The original first raised coefficient field has genuine finite zero cross-product identities. -/
 private theorem target_first_zero :
@@ -3097,7 +2967,7 @@ private theorem target_value (time : Rational) :
 
 /-- The retained unit-interval tangent coefficient reads the same formal velocity and acceleration caches. -/
 private theorem ordinary_reading (time : Rational) :
-    FrameCurve.trace.outputPrepared.turningCoefficient 1 time =
+    FrameCurve.trace.output.outputPrepared.turningCoefficient 1 time =
       (⟨Purelib.Geometry.Rational.Plane.Turn.Differential.eta
         (⟨(imageVelocity time).x, (imageVelocity time).y⟩ : Pair Rational 1)
         ⟨(imageAcceleration time).x, (imageAcceleration time).y⟩, 0⟩ : Canonical) := by
@@ -3116,8 +2986,8 @@ private theorem ordinary_reading (time : Rational) :
 /-- Actual positive metric and curve caches identify the intrinsic quotient with the retained ordinary source. -/
 private theorem target_ordinary (time : Rational) :
     Connection.Geodesic.curveCoefficient FrameCurve.factor FrameCurve.connectionExpressions
-      imageDifferential FrameCurve.trace.outputPrepared image_tangent_curve.symm time =
-      FrameCurve.trace.outputPrepared.turningCoefficient 1 time := by
+      imageDifferential FrameCurve.trace.output.outputPrepared image_tangent_curve.symm time =
+      FrameCurve.trace.output.outputPrepared.turningCoefficient 1 time := by
   have point := congrArg (fun value : Point Rational =>
     Connection.Geodesic.expressionValue FrameCurve.factor.factorization FrameCurve.connectionExpressions value
       (imageVelocity time) (imageVelocity time) (imageAcceleration time)) (image_point time)
@@ -3142,7 +3012,7 @@ private theorem physical_geodesic_admitted : Source.physicalProgram.Admits
 /-- The actual independent angular programme also retains the mapped physical curve's target geodesic meaning. -/
 private theorem target_geodesic_admitted : Source.angularProgram.Admits
     (Connection.Geodesic.curveCoefficient FrameCurve.factor FrameCurve.connectionExpressions
-      imageDifferential FrameCurve.trace.outputPrepared image_tangent_curve.symm) :=
+      imageDifferential FrameCurve.trace.output.outputPrepared image_tangent_curve.symm) :=
   Source.angular_admitted.congr (fun time _ _ => (target_ordinary time).symm)
 
 /-- The existing completed comparison and both original saved outputs retain their derived intrinsic chart meanings. -/
@@ -3156,7 +3026,7 @@ example : Source.physicalProgram.Admits
       FrameCurve.sourceDifferential sourceTangent rfl) ∧
     Source.angularProgram.Admits
       (Connection.Geodesic.curveCoefficient FrameCurve.factor FrameCurve.connectionExpressions
-        imageDifferential FrameCurve.trace.outputPrepared image_tangent_curve.symm) :=
+        imageDifferential FrameCurve.trace.output.outputPrepared image_tangent_curve.symm) :=
   ⟨physical_geodesic_admitted, target_geodesic_admitted⟩
 
 /-- Chart transport keeps the same previously completed two-head and two-geometric observation comparison. -/
@@ -3181,7 +3051,7 @@ open Purelib.RationalFunctions.Curve (RationalCurve)
 open Purelib.RationalFunctions.Curve.Canonical
 
 /-- The missing horizontal view retains the old prepared source map. -/
-private def sourcePath := RationalMap.Horizontal.ofMap trace.source 0
+private def sourcePath := RationalMap.Horizontal.ofMap trace.coordinate.source 0
 
 /-- The actual formal quotient differential belongs to that same source-map view. -/
 private def sourceTangent := RationalCurve.Differential.ofCurve sourcePath.curve
@@ -3197,28 +3067,35 @@ private theorem sourcePoint (time : Rational) :
 private theorem sourceVelocity (time : Rational) :
     (⟨(sourceTangent.tangent time).re, (sourceTangent.tangent time).im⟩ : Point Rational) =
       prepared.chartTangent time := by
-  have actual := sourcePath.tangent_of_partials sourceTangent trace.sourcePartials trace.sourcePartials_eq time
+  have actual := sourcePath.tangent_of_partials sourceTangent
+    trace.coordinate.sourcePartials trace.coordinate.sourcePartials_eq time
     (trace.source_defined time (Line.segment_defined 0 1 time))
   rewrite [actual]
   exact trace.source_first time (Line.segment_defined 0 1 time)
 
+set_option genInjectivity false in
+/-- The exact original cache tuple keeps the supplied field map, physical source and shared clearing as indices. -/
+private structure CachesOfField (field : RationalMap) (source : RationalMap)
+    (clearing : Purelib.RationalFunctions.Multivariate.RationalFunction.Composition.Source
+      (Point.environment source)) where
+  /-- The retained expression bank of the supplied field map. -/
+  fieldExpressions : RationalMap.Expressions field
+  /-- The composed output rational map. -/
+  output : RationalMap
+  /-- Realization linking the field, source, clearing and composed output map. -/
+  composition : Realization field source clearing output
+  /-- Horizontal restriction of the composed output map along the zero axis. -/
+  horizontal : RationalMap.Horizontal output 0
+  /-- Formal quotient differential of the horizontal rational curve. -/
+  differential : horizontal.curve.Differential
+  /-- Cached first partial derivatives of the composed output map. -/
+  partials : RationalMap.FirstDerivatives
+  /-- Specification equations certifying the cached first partial derivatives. -/
+  partials_eq : RationalMap.FirstDerivatives.Equations output partials
+
 /-- The exact supplied map/curve/derivative caches of the genuinely transported field. -/
 private abbrev Caches (vector : Point Rational) :=
-  (_fieldExpressions : RationalMap.Expressions (Transport.field initial vector)) ×
-  (output : RationalMap) ×
-  (_composition : Realization (Transport.field initial vector) trace.source trace.clearing output) ×
-  (horizontal : RationalMap.Horizontal output 0) ×
-  (_differential : horizontal.curve.Differential) ×
-    { partials : RationalMap.FirstDerivatives // RationalMap.FirstDerivatives.Equations output partials }
-
-/-- The exact original cache tuple keeps the supplied field map, physical source and shared clearing as indices. -/
-private abbrev CachesOfField (field : RationalMap) (source : RationalMap)
-    (clearing : Purelib.RationalFunctions.Multivariate.RationalFunction.Composition.Source
-      (Point.environment source)) :=
-  (_fieldExpressions : RationalMap.Expressions field) ×
-  (output : RationalMap) × (_composition : Realization field source clearing output) ×
-  (horizontal : RationalMap.Horizontal output 0) × (_differential : horizontal.curve.Differential) ×
-    {partials : RationalMap.FirstDerivatives // RationalMap.FirstDerivatives.Equations output partials}
+  CachesOfField (Transport.field initial vector) trace.coordinate.source trace.coordinate.clearing
 
 /-- Compose one supplied field with one actual source using its same retained expression bank and shared clearing. -/
 private def cachesOfField (field : RationalMap) (fieldExpressions : RationalMap.Expressions field)
@@ -3229,15 +3106,20 @@ private def cachesOfField (field : RationalMap) (fieldExpressions : RationalMap.
   let horizontal := RationalMap.Horizontal.ofMap output.1 0
   let differential := RationalCurve.Differential.ofCurve horizontal.curve
   let partials := RationalMap.FirstDerivatives.ofMap output.1
-  ⟨fieldExpressions, output.1, output.2, horizontal, differential,
-    ⟨partials, RationalMap.FirstDerivatives.ofMap_equations output.1⟩⟩
+  { fieldExpressions := fieldExpressions
+    output := output.1
+    composition := output.2
+    horizontal := horizontal
+    differential := differential
+    partials := partials
+    partials_eq := RationalMap.FirstDerivatives.ofMap_equations output.1 }
 
 /-- Retain the original field map at its genuine first construction alongside the same complete original cache. -/
 private def completeRetained (vector : Point Rational) :
     (field : RationalMap) × {_cached : Caches vector // field = Transport.field initial vector} :=
   let field := Transport.field initial vector
   let fieldExpressions := RationalMap.Expressions.ofMap field
-  let cached := cachesOfField field fieldExpressions trace.source trace.clearing
+  let cached := cachesOfField field fieldExpressions trace.coordinate.source trace.coordinate.clearing
   ⟨field, cached, rfl⟩
 
 /-- The original completion API projects the same complete cache while its producer retains the actual field map. -/
@@ -3247,12 +3129,17 @@ private def complete (vector : Point Rational) : Caches vector := (completeRetai
 private theorem complete_original (vector : Point Rational) : complete vector =
   let field := Transport.field initial vector
   let fieldExpressions := RationalMap.Expressions.ofMap field
-  let output := Realization.ofMaps field trace.source trace.clearing
+  let output := Realization.ofMaps field trace.coordinate.source trace.coordinate.clearing
   let horizontal := RationalMap.Horizontal.ofMap output.1 0
   let differential := RationalCurve.Differential.ofCurve horizontal.curve
   let partials := RationalMap.FirstDerivatives.ofMap output.1
-  ⟨fieldExpressions, output.1, output.2, horizontal, differential,
-    ⟨partials, RationalMap.FirstDerivatives.ofMap_equations output.1⟩⟩ := rfl
+  { fieldExpressions := fieldExpressions
+    output := output.1
+    composition := output.2
+    horizontal := horizontal
+    differential := differential
+    partials := partials
+    partials_eq := RationalMap.FirstDerivatives.ofMap_equations output.1 } := rfl
 
 /-- The retained first construction keeps exactly the same original completed cache pointer. -/
 private theorem completeRetained_first (vector : Point Rational) :
@@ -3275,7 +3162,7 @@ private theorem PointValues.transport_original {first last : Point Rational} (sa
 
 /-- Adopt the supplied original point and inverse values without computing either cache again. -/
 private def atSource (time : Rational) (retained : PointValues (prepared.chartPoint time)) :
-    PointValues (trace.source.eval ⟨time, 0⟩) :=
+    PointValues (trace.coordinate.source.eval ⟨time, 0⟩) :=
   PointValues.transport (trace.source_eval time (Line.segment_defined 0 1 time)).symm retained
 
 /-- Point adoption retains the same complete cache transport and genuine old point identity. -/
@@ -3287,12 +3174,12 @@ private theorem atSource_original (time : Rational) (retained : PointValues (pre
 private theorem tangent (vector : Point Rational) (cached : Caches vector) (time : Rational)
     (retained : PointValues (prepared.chartPoint time))
     (_original : retained.2.1 = data time) :
-    (⟨(cached.2.2.2.2.1.tangent time).re, (cached.2.2.2.2.1.tangent time).im⟩ : Point Rational) =
+    (⟨(cached.differential.tangent time).re, (cached.differential.tangent time).im⟩ : Point Rational) =
       transform ((atSource time retained).2.2.along (prepared.chartTangent time))
         (transform initial.jacobian vector) := by
-  have actual := Transport.field_curve_tangent initial vector cached.2.2.1 sourcePath cached.2.2.2.1
-    sourceTangent cached.2.2.2.2.1 cached.1 trace.sourcePartials trace.sourcePartials_eq
-    cached.2.2.2.2.2.val cached.2.2.2.2.2.property time
+  have actual := Transport.field_curve_tangent initial vector cached.composition sourcePath cached.horizontal
+    sourceTangent cached.differential cached.fieldExpressions trace.coordinate.sourcePartials
+    trace.coordinate.sourcePartials_eq cached.partials cached.partials_eq time
     (trace.source_defined time (Line.segment_defined 0 1 time)) (atSource time retained).2.1
     (atSource time retained).2.2
   rewrite [sourceVelocity] at actual
@@ -3309,15 +3196,16 @@ private theorem parallel (vector : Point Rational) (cached : Caches vector) (tim
     {targetAdmitted : metric.Admitted (atSource time retained).2.1.image}
     {targetData : Field.Differential metric (atSource time retained).2.1.image targetAdmitted}
     (target : Connection targetData)
-    {sourceAdmitted : pullback.source.Admitted (trace.source.eval ⟨time, 0⟩)}
-    {sourceData : Field.Differential pullback.source (trace.source.eval ⟨time, 0⟩) sourceAdmitted}
+    {sourceAdmitted : pullback.source.Admitted (trace.coordinate.source.eval ⟨time, 0⟩)}
+    {sourceData : Field.Differential pullback.source (trace.coordinate.source.eval ⟨time, 0⟩) sourceAdmitted}
     (source : Connection sourceData) :
     source.covariantDerivative (prepared.chartTangent time)
-      ⟨(cached.2.2.2.1.curve.point time).re, (cached.2.2.2.1.curve.point time).im⟩
-      ⟨(cached.2.2.2.2.1.tangent time).re, (cached.2.2.2.2.1.tangent time).im⟩ = ⟨0, 0⟩ := by
-  have actual := Transport.field_curve_parallel_constant 1 pullback initial vector cached.2.2.1 sourcePath
-    cached.2.2.2.1 sourceTangent cached.2.2.2.2.1 cached.1 trace.sourcePartials trace.sourcePartials_eq
-    cached.2.2.2.2.2.val cached.2.2.2.2.2.property time
+      ⟨(cached.horizontal.curve.point time).re, (cached.horizontal.curve.point time).im⟩
+      ⟨(cached.differential.tangent time).re, (cached.differential.tangent time).im⟩ = ⟨0, 0⟩ := by
+  have actual := Transport.field_curve_parallel_constant 1 pullback initial vector cached.composition sourcePath
+    cached.horizontal sourceTangent cached.differential cached.fieldExpressions
+    trace.coordinate.sourcePartials trace.coordinate.sourcePartials_eq
+    cached.partials cached.partials_eq time
     (trace.source_defined time (Line.segment_defined 0 1 time)) (atSource time retained).2.1
     (atSource time retained).2.2 target source
   rewrite [sourceVelocity] at actual
@@ -3325,24 +3213,24 @@ private theorem parallel (vector : Point Rational) (cached : Caches vector) (tim
 
 /-- The genuine original start point makes the same exact transported quotient attain every supplied initial vector. -/
 private theorem initial_value (vector : Point Rational) (cached : Caches vector) :
-    (⟨(cached.2.2.2.1.curve.point 0).re, (cached.2.2.2.1.curve.point 0).im⟩ : Point Rational) = vector := by
-  apply Transport.field_curve_initial initial vector cached.2.2.1 cached.2.2.2.1 0
+    (⟨(cached.horizontal.curve.point 0).re, (cached.horizontal.curve.point 0).im⟩ : Point Rational) = vector := by
+  apply Transport.field_curve_initial initial vector cached.composition cached.horizontal 0
     (trace.source_defined 0 (Line.segment_defined 0 1 0))
   exact (trace.source_eval 0 (Line.segment_defined 0 1 0)).trans (source_point 0)
 
 /-- The same original metric measures the actual composed transport curve by its original initial quadrance. -/
 private theorem metric_value (vector : Point Rational) (cached : Caches vector) (time : Rational)
     (retained : PointValues (prepared.chartPoint time)) (_original : retained.2.1 = data time) :
-    (pullback.source.formAt (trace.source.eval ⟨time, 0⟩)).quadrance
-      ⟨(cached.2.2.2.1.curve.point time).re, (cached.2.2.2.1.curve.point time).im⟩ =
+    (pullback.source.formAt (trace.coordinate.source.eval ⟨time, 0⟩)).quadrance
+      ⟨(cached.horizontal.curve.point time).re, (cached.horizontal.curve.point time).im⟩ =
         (pullback.source.formAt first).quadrance vector :=
-  Transport.field_curve_quadrance_constant 1 pullback initial vector cached.2.2.1 cached.2.2.2.1 time
+  Transport.field_curve_quadrance_constant 1 pullback initial vector cached.composition cached.horizontal time
     (trace.source_defined time (Line.segment_defined 0 1 time)) (atSource time retained).2.1
 
 /-- The actual constructed transported curve attains the original seed for every supplied vector. -/
 private theorem constructed_initial (vector : Point Rational) :
-    (⟨((complete vector).2.2.2.1.curve.point 0).re,
-      ((complete vector).2.2.2.1.curve.point 0).im⟩ : Point Rational) = vector :=
+    (⟨((complete vector).horizontal.curve.point 0).re,
+      ((complete vector).horizontal.curve.point 0).im⟩ : Point Rational) = vector :=
   initial_value vector (complete vector)
 
 end TestPurelib.Geometry.MetricTransport.FrameCurve.ExactPath
@@ -3376,14 +3264,14 @@ private def sourceFrame (time : Rational) := Geodesic.sourceFactor.frame (Geodes
 
 /-- The original supplied composed field is read at the same true physical source point. -/
 private theorem fieldPoint (cached : Caches (⟨1, 0⟩ : Point Rational)) (time : Rational) :
-    (⟨(cached.2.2.2.1.curve.point time).re, (cached.2.2.2.1.curve.point time).im⟩ : Point Rational) =
+    (⟨(cached.horizontal.curve.point time).re, (cached.horizontal.curve.point time).im⟩ : Point Rational) =
       (Transport.field initial (⟨1, 0⟩ : Point Rational)).eval (prepared.chartPoint time) := by
   have domain := Transport.frame_defined (map_admitted time) (transform initial.jacobian (⟨1, 0⟩ : Point Rational))
   have originalDomain : (Transport.field initial (⟨1, 0⟩ : Point Rational)).Defined
-      (trace.source.eval ⟨time, 0⟩) := by
+      (trace.coordinate.source.eval ⟨time, 0⟩) := by
     rewrite [trace.source_eval time (Line.segment_defined 0 1 time)]
     exact domain
-  have original := Transport.field_curve_point initial (⟨1, 0⟩ : Point Rational) cached.2.2.1 cached.2.2.2.1
+  have original := Transport.field_curve_point initial (⟨1, 0⟩ : Point Rational) cached.composition cached.horizontal
     time (trace.source_defined time (Line.segment_defined 0 1 time)) originalDomain
   rewrite [trace.source_eval time (Line.segment_defined 0 1 time)] at original
   exact original
@@ -3396,8 +3284,8 @@ physical field curve and original frame-correction trace remain distinct.
 -/
 private theorem coordinatePoint (cached : Caches (⟨1, 0⟩ : Point Rational)) (time : Rational) :
     transform (sourceFrame time).map.matrix
-      ⟨(cached.2.2.2.1.curve.point time).re, (cached.2.2.2.1.curve.point time).im⟩ =
-        ⟨(trace.outputCurve.point time).re, -(trace.outputCurve.point time).im⟩ := by
+      ⟨(cached.horizontal.curve.point time).re, (cached.horizontal.curve.point time).im⟩ =
+        ⟨(trace.output.outputCurve.point time).re, -(trace.output.outputCurve.point time).im⟩ := by
   rewrite [fieldPoint]
   have actual := Transport.field_frame_coordinates initial (data time) pullback (Geodesic.sourceMetricData time)
     Geodesic.sourceFactor (sourceFrame time) (⟨1, 0⟩ : Point Rational) seed
@@ -3446,19 +3334,21 @@ private theorem sourceVelocity (time : Rational) : prepared.chartTangent time = 
 
 /-- The original composed-field differential reads its genuine original first partial on the actual unit source. -/
 private theorem fieldTangent (cached : Caches (⟨1, 0⟩ : Point Rational)) (time : Rational) :
-    (⟨(cached.2.2.2.2.1.tangent time).re, (cached.2.2.2.2.1.tangent time).im⟩ : Point Rational) =
-      ⟨((cached.1.first.get 0).get 0).eval (Point.environment (prepared.chartPoint time)),
-        ((cached.1.first.get 0).get 1).eval (Point.environment (prepared.chartPoint time))⟩ := by
+    (⟨(cached.differential.tangent time).re, (cached.differential.tangent time).im⟩ : Point Rational) =
+      ⟨((cached.fieldExpressions.first.get 0).get 0).eval (Point.environment (prepared.chartPoint time)),
+        ((cached.fieldExpressions.first.get 0).get 1).eval (Point.environment (prepared.chartPoint time))⟩ := by
   have domain := Transport.frame_defined (map_admitted time) (transform initial.jacobian (⟨1, 0⟩ : Point Rational))
   have originalDomain : (Transport.field initial (⟨1, 0⟩ : Point Rational)).Defined
-      (trace.source.eval ⟨time, 0⟩) := by
+      (trace.coordinate.source.eval ⟨time, 0⟩) := by
     rewrite [trace.source_eval time (Line.segment_defined 0 1 time)]
     exact domain
-  have first := cached.2.2.1.first_compose_of_partials cached.1.first cached.1.first_eq
-    trace.sourcePartials trace.sourcePartials_eq cached.2.2.2.2.2.val cached.2.2.2.2.2.property
+  have first := cached.composition.first_compose_of_partials cached.fieldExpressions.first
+    cached.fieldExpressions.first_eq trace.coordinate.sourcePartials trace.coordinate.sourcePartials_eq
+    cached.partials cached.partials_eq
     (⟨time, 0⟩ : Point Rational) (trace.source_defined time (Line.segment_defined 0 1 time)) originalDomain 0 0
-  have second := cached.2.2.1.first_compose_of_partials cached.1.first cached.1.first_eq
-    trace.sourcePartials trace.sourcePartials_eq cached.2.2.2.2.2.val cached.2.2.2.2.2.property
+  have second := cached.composition.first_compose_of_partials cached.fieldExpressions.first
+    cached.fieldExpressions.first_eq trace.coordinate.sourcePartials trace.coordinate.sourcePartials_eq
+    cached.partials cached.partials_eq
     (⟨time, 0⟩ : Point Rational) (trace.source_defined time (Line.segment_defined 0 1 time)) originalDomain 0 1
   have source := trace.source_first time (Line.segment_defined 0 1 time)
   rewrite [sourceVelocity] at source
@@ -3466,9 +3356,9 @@ private theorem fieldTangent (cached : Caches (⟨1, 0⟩ : Point Rational)) (ti
   have sourceY := congrArg Point.y source
   dsimp only at sourceX sourceY
   rewrite [sourceX, sourceY, trace.source_eval time (Line.segment_defined 0 1 time)] at first second
-  rewrite [cached.2.2.2.1.tangent_of_partials cached.2.2.2.2.1 cached.2.2.2.2.2.val
-    cached.2.2.2.2.2.property time
-    (cached.2.2.1.defined ⟨time, 0⟩ (trace.source_defined time (Line.segment_defined 0 1 time)) originalDomain)]
+  rewrite [cached.horizontal.tangent_of_partials cached.differential cached.partials
+    cached.partials_eq time
+    (cached.composition.defined ⟨time, 0⟩ (trace.source_defined time (Line.segment_defined 0 1 time)) originalDomain)]
   apply Point.ext
   · apply first.trans
     ring1
@@ -3485,10 +3375,10 @@ private theorem inverseCoordinates :
 
 /-- The metric-frame velocity uses the actual field tangent and retained metric partials. -/
 private def velocityPoint (cached : Caches (⟨1, 0⟩ : Point Rational)) (time : Rational) : Point Rational :=
-  let value := (⟨(cached.2.2.2.1.curve.point time).re,
-    (cached.2.2.2.1.curve.point time).im⟩ : Point Rational)
-  let derivative := (⟨(cached.2.2.2.2.1.tangent time).re,
-    (cached.2.2.2.2.1.tangent time).im⟩ : Point Rational)
+  let value := (⟨(cached.horizontal.curve.point time).re,
+    (cached.horizontal.curve.point time).im⟩ : Point Rational)
+  let derivative := (⟨(cached.differential.tangent time).re,
+    (cached.differential.tangent time).im⟩ : Point Rational)
   ⟨((Geodesic.sourceMetricData time).first.get 0).a * value.x +
       ((Geodesic.sourceMetricData time).first.get 0).b * value.y +
       (Geodesic.sourceMetricData time).form.matrix.a * derivative.x +
@@ -3503,8 +3393,8 @@ value is the conjugate of the retained frame trace's genuine tangent.
 private theorem coordinateTangent (cached : Caches (⟨1, 0⟩ : Point Rational)) (time : Rational)
     (values : inverse.Values (data time)) :
     velocityPoint cached time =
-      ⟨(trace.outputPrepared.differential.tangent time).re,
-        -(trace.outputPrepared.differential.tangent time).im⟩ := by
+      ⟨(trace.output.outputPrepared.differential.tangent time).re,
+        -(trace.output.outputPrepared.differential.tangent time).im⟩ := by
   have domain := FrameChange.inverse_coordinates_defined (mapData := data time) (pullback := pullback)
     (sourceFactor := Geodesic.sourceFactor) (targetAdmitted := target_admitted time)
     (sourceAdmitted := pullback.source_admitted (data time) (target_admitted time))
@@ -3520,7 +3410,7 @@ private theorem coordinateTangent (cached : Caches (⟨1, 0⟩ : Point Rational)
     coordinateDefined, RationalFunction.derivative_eval_constant,
     RationalFunction.eval_constant, RationalFunction.derivative_eval_coordinate] at second
   have derivative := Transport.field_frame_first initial (data time) pullback (Geodesic.sourceMetricData time)
-    Geodesic.sourceFactor values (⟨1, 0⟩ : Point Rational) cached.1 seed 0
+    Geodesic.sourceFactor values (⟨1, 0⟩ : Point Rational) cached.fieldExpressions seed 0
     (targetAdmitted := target_admitted time)
   dsimp only at derivative
   rewrite [RationalFunction.derivative_eval_constant, RationalFunction.eval_constant] at derivative
@@ -3537,10 +3427,12 @@ private theorem coordinateTangent (cached : Caches (⟨1, 0⟩ : Point Rational)
   dsimp only at derivativeX derivativeY
   apply Point.ext
   · exact derivativeX
-  · change ((cached.1.first.get 0).get 1).eval (Point.environment (prepared.chartPoint time)) = -(2 : Rational)
+  · change ((cached.fieldExpressions.first.get 0).get 1).eval (Point.environment (prepared.chartPoint time)) =
+      -(2 : Rational)
     calc
       _ = 0 * ((Transport.field initial (⟨1, 0⟩ : Point Rational)).eval (prepared.chartPoint time)).y +
-          1 * ((cached.1.first.get 0).get 1).eval (Point.environment (prepared.chartPoint time)) := by ring1
+          1 * ((cached.fieldExpressions.first.get 0).get 1).eval (Point.environment (prepared.chartPoint time)) := by
+        ring1
       _ = _ := derivativeY
       _ = _ := by
         rewrite [ite_eq_left (rfl : (0 : Fin 2) = 0)]
@@ -3549,7 +3441,7 @@ private theorem coordinateTangent (cached : Caches (⟨1, 0⟩ : Point Rational)
 /-- The actual metric-frame position reads the supplied transported quotient and original frame map. -/
 private def position (cached : Caches (⟨1, 0⟩ : Point Rational)) (time : Rational) : Pair Rational 1 :=
   let value := transform (sourceFrame time).map.matrix
-    ⟨(cached.2.2.2.1.curve.point time).re, (cached.2.2.2.1.curve.point time).im⟩
+    ⟨(cached.horizontal.curve.point time).re, (cached.horizontal.curve.point time).im⟩
   ⟨value.x, value.y⟩
 
 /-- Read the original field velocity in the same parameter-one pair coordinates. -/
@@ -3571,8 +3463,8 @@ private theorem conjugated_pair_position {curve : RationalCurve} {start stop : R
 
 /-- Read the original metric-frame position as a conjugated parameter-one pair. -/
 private theorem position_original (cached : Caches (⟨1, 0⟩ : Point Rational)) (time : Rational) :
-    position cached time = (trace.outputPrepared.position 1 time).conjugate :=
-  conjugated_pair_position trace.outputPrepared time (coordinatePoint cached time)
+    position cached time = (trace.output.outputPrepared.position 1 time).conjugate :=
+  conjugated_pair_position trace.output.outputPrepared time (coordinatePoint cached time)
 
 /-- A conjugated tangent coordinate equality reads the same retained preparation's pair tangent. -/
 private theorem conjugated_pair_tangent {curve : RationalCurve} {start stop : Rational}
@@ -3585,8 +3477,8 @@ private theorem conjugated_pair_tangent {curve : RationalCurve} {start stop : Ra
 /-- Read the original formal tangent as a conjugated parameter-one pair. -/
 private theorem velocity_original (cached : Caches (⟨1, 0⟩ : Point Rational)) (time : Rational)
     (values : inverse.Values (data time)) :
-    velocity cached time = (trace.outputPrepared.tangent 1 time).conjugate :=
-  conjugated_pair_tangent trace.outputPrepared time (coordinates := velocityPoint cached time)
+    velocity cached time = (trace.output.outputPrepared.tangent 1 time).conjugate :=
+  conjugated_pair_tangent trace.output.outputPrepared time (coordinates := velocityPoint cached time)
     (coordinateTangent cached time values)
 
 /-- The actual transported field's metric-frame angular differential is the negative original frame correction.
@@ -3600,7 +3492,7 @@ private theorem eta (cached : Caches (⟨1, 0⟩ : Point Rational)) (time : Rati
     (values : inverse.Values (data time)) :
     Turn.Differential.eta (position cached time) (velocity cached time) = -change.alongCurve prepared time := by
   have point := position_original cached time
-  have tangent : velocity cached time = (trace.outputPrepared.tangent 1 time).conjugate :=
+  have tangent : velocity cached time = (trace.output.outputPrepared.tangent 1 time).conjugate :=
     velocity_original cached time values
   rewrite [point, tangent, Turn.Differential.conjugate]
   exact congrArg Neg.neg (trace.eta time (Line.segment_defined 0 1 time) (data time) (frame time)).symm
@@ -3616,9 +3508,9 @@ private def coordinatePrepared := Turning.Prepared.ofDifferential coordinateDiff
 
 /-- The actual affine coordinate view is the pointwise conjugate of the unchanged original frame trace. -/
 private theorem coordinatePosition (time : Rational) :
-    coordinatePrepared.position 1 time = (trace.outputPrepared.position 1 time).conjugate := by
+    coordinatePrepared.position 1 time = (trace.output.outputPrepared.position 1 time).conjugate := by
   change (⟨(coordinateCurve.point time).re, (coordinateCurve.point time).im⟩ : Pair Rational 1) = _
-  change _ = (⟨(trace.outputCurve.point time).re, (trace.outputCurve.point time).im⟩ :
+  change _ = (⟨(trace.output.outputCurve.point time).re, (trace.output.outputCurve.point time).im⟩ :
     Pair Rational 1).conjugate
   rewrite [Geodesic.image_tangent_line]
   dsimp only [coordinateCurve]
@@ -3636,11 +3528,11 @@ private theorem field_position (cached : Caches (⟨1, 0⟩ : Point Rational)) (
 /-- The actual affine view's genuine formal differential is the same metric-frame product derivative. -/
 private theorem field_velocity (cached : Caches (⟨1, 0⟩ : Point Rational)) (time : Rational)
     (values : inverse.Values (data time)) : velocity cached time = coordinatePrepared.tangent 1 time := by
-  have actual : velocity cached time = (trace.outputPrepared.tangent 1 time).conjugate :=
+  have actual : velocity cached time = (trace.output.outputPrepared.tangent 1 time).conjugate :=
     velocity_original cached time values
   apply actual.trans
-  change (⟨(trace.outputPrepared.differential.tangent time).re,
-    -(trace.outputPrepared.differential.tangent time).im⟩ : Pair Rational 1) =
+  change (⟨(trace.output.outputPrepared.differential.tangent time).re,
+    -(trace.output.outputPrepared.differential.tangent time).im⟩ : Pair Rational 1) =
       ⟨(coordinateDifferential.tangent time).re, (coordinateDifferential.tangent time).im⟩
   have tangent := Line.segment_tangent 1 (⟨1, -2⟩ : Canonical) coordinateDifferential time
   rewrite [Geodesic.image_acceleration]
@@ -3669,9 +3561,9 @@ private def coordinateComparison : Winding.Comparison coordinatePrepared.edge 1 
   Winding.Comparison.scan coordinatePrepared.edge (by decide) (by decide) coordinateClearance
 
 /-- The original frame trace's genuine affine positions retain the full source endpoint data. -/
-private theorem tracePosition (time : Rational) : trace.outputPrepared.position 1 time =
+private theorem tracePosition (time : Rational) : trace.output.outputPrepared.position 1 time =
     (⟨1 + time * (1 - 1), 0 + time * (2 - 0)⟩ : Pair Rational 1) := by
-  change (⟨(trace.outputCurve.point time).re, (trace.outputCurve.point time).im⟩ : Pair Rational 1) = _
+  change (⟨(trace.output.outputCurve.point time).re, (trace.output.outputCurve.point time).im⟩ : Pair Rational 1) = _
   rewrite [Geodesic.image_tangent_line, Line.segment_point]
   apply Pair.ext <;> dsimp only [Gaussian.Basic.one_re, Gaussian.Basic.one_im]
 
@@ -3701,7 +3593,7 @@ private theorem scanner_readings :
           Turn.Direction.branchCarry comparison.traversal.turn.direction Turn.Direction.one := by
   have multiple : ∀ time : Rational, 0 ≤ time → time ≤ 1 →
       coordinatePrepared.position 1 time = (⟨1, 0⟩ : Pair Rational 1) *
-        (trace.outputPrepared.position 1 time).conjugate := by
+        (trace.output.outputPrepared.position 1 time).conjugate := by
     intro time _ _
     apply (coordinatePosition time).trans
     apply Pair.ext
@@ -3714,8 +3606,8 @@ private theorem scanner_readings :
   have supported : (1 : Rational) * 2 - 0 * 1 ≠ 0 ∨
       (⟨1, 2⟩ : Pair Rational 1) = ⟨1, 0⟩ := Or.inl (by decide)
   have actual := Turning.Prepared.affine_similarity_readings
-    (curve := trace.horizontal.curve) (otherCurve := coordinateCurve) (parameter := 1)
-    trace.outputPrepared coordinatePrepared comparison coordinateComparison
+    (curve := trace.output.horizontal.curve) (otherCurve := coordinateCurve) (parameter := 1)
+    trace.output.outputPrepared coordinatePrepared comparison coordinateComparison
     (⟨1, 0⟩ : Pair Rational 1) ⟨1, 2⟩ (⟨1, 0⟩ : Pair Rational 1) (by decide) true
     (fun time _ _ => trace.defined time (Line.segment_defined 0 1 time)
       (change.coordinates_defined (factor := factor) (data time) (target_admitted time)))
@@ -3794,12 +3686,12 @@ private def sourcePreparations : DependentVector (fun side : Fin 4 => Turning.Pr
 
 /-- The original first source map is adopted literally before the three missing side restrictions. -/
 private def sources : VectorData RationalMap 4 :=
-  .cons trace.source (.cons ((sourcePreparations.get 1).rationalMap 0)
+  .cons trace.coordinate.source (.cons ((sourcePreparations.get 1).rationalMap 0)
     (.cons ((sourcePreparations.get 2).rationalMap 0) (.cons ((sourcePreparations.get 3).rationalMap 0) .nil)))
 
 /-- The first map uses its old complete source factory; the other maps use their actual original preparations. -/
 private theorem sources_original (side : Fin 4) : sources side = (sourcePreparations.get side).rationalMap 0 := by
-  refine Fin.cases trace.source_eq (fun side => ?_) side
+  refine Fin.cases trace.coordinate.source_eq (fun side => ?_) side
   refine Fin.cases rfl (fun side => Fin.cases rfl (fun side => Fin.cases rfl (fun empty => Fin.elim0 empty) side)
     side) side
 
@@ -3822,18 +3714,13 @@ private theorem sourcePoint (side : Fin 4) (time : Rational) :
 
 /-- The original first clearing is retained before the three genuinely missing guarded side-composition clearings. -/
 private def clearings : DependentVector (fun side : Fin 4 => Source (Point.environment (sources side))) :=
-  .cons trace.clearing (.cons (Source.ofCoordinates (Point.environment (sources 1)))
+  .cons trace.coordinate.clearing (.cons (Source.ofCoordinates (Point.environment (sources 1)))
     (.cons (Source.ofCoordinates (Point.environment (sources 2)))
       (.cons (Source.ofCoordinates (Point.environment (sources 3))) .nil)))
 
 /-- The exact original transported-field cache tuple keeps each physical source and clearing as its indices. -/
 private abbrev FieldCaches (source : RationalMap) (clearing : Source (Point.environment source)) :=
-  (_fieldExpressions : RationalMap.Expressions (Transport.field initial (⟨1, 0⟩ : Point Rational))) ×
-  (output : RationalMap) ×
-  (_composition : Realization (Transport.field initial (⟨1, 0⟩ : Point Rational)) source clearing output) ×
-  (horizontal : RationalMap.Horizontal output 0) ×
-  (_differential : horizontal.curve.Differential) ×
-    {partials : RationalMap.FirstDerivatives // RationalMap.FirstDerivatives.Equations output partials}
+  CachesOfField (Transport.field initial (⟨1, 0⟩ : Point Rational)) source clearing
 
 /-- Build from the supplied actual map before transporting only the completed cache tuple's original owner indices. -/
 private def missingOfField (fieldMap : RationalMap)
@@ -3854,8 +3741,13 @@ private theorem missingOfField_original (fieldMap : RationalMap)
        let horizontal := RationalMap.Horizontal.ofMap output.1 0
        let differential := Differential.ofCurve horizontal.curve
        let partials := RationalMap.FirstDerivatives.ofMap output.1
-       ⟨field, output.1, output.2, horizontal, differential,
-         ⟨partials, RationalMap.FirstDerivatives.ofMap_equations output.1⟩⟩) := by
+       { fieldExpressions := field
+         output := output.1
+         composition := output.2
+         horizontal := horizontal
+         differential := differential
+         partials := partials
+         partials_eq := RationalMap.FirstDerivatives.ofMap_equations output.1 }) := by
   cases fieldMapOriginal
   rfl
 
@@ -3869,7 +3761,7 @@ private def fields (fieldMap : RationalMap)
     (fieldMapOriginal : fieldMap = Transport.field initial (⟨1, 0⟩ : Point Rational))
     (first : Caches (⟨1, 0⟩ : Point Rational)) :
     DependentVector (fun side : Fin 4 => FieldCaches (sources side) (clearings.get side)) :=
-  let field := first.1
+  let field := first.fieldExpressions
   let right := missingOfField fieldMap fieldMapOriginal field (sources 1) (clearings.get 1)
   let top := missingOfField fieldMap fieldMapOriginal field (sources 2) (clearings.get 2)
   let left := missingOfField fieldMap fieldMapOriginal field (sources 3) (clearings.get 3)
@@ -3883,7 +3775,7 @@ private theorem fields_original (fieldMap : RationalMap)
     (fieldMapOriginal : fieldMap = Transport.field initial (⟨1, 0⟩ : Point Rational))
     (first : Caches (⟨1, 0⟩ : Point Rational)) :
     fields fieldMap fieldMapOriginal first =
-      (let field := first.1
+      (let field := first.fieldExpressions
        let right := cachesOfField (Transport.field initial (⟨1, 0⟩ : Point Rational))
          field (sources 1) (clearings.get 1)
        let top := cachesOfField (Transport.field initial (⟨1, 0⟩ : Point Rational))
@@ -3927,12 +3819,12 @@ private theorem fieldValue (point : Point Rational) {admitted : expressions.Admi
 /-- Every retained side curve reads the same original global field on its actual physical source. -/
 private theorem physicalPoint (first : Caches (⟨1, 0⟩ : Point Rational)) (side : Fin 4) (time : Rational) :
     let cached := (fields fieldMap fieldMapOriginal first).get side
-    (⟨(cached.2.2.2.1.curve.point time).re, (cached.2.2.2.1.curve.point time).im⟩ : Point Rational) =
+    (⟨(cached.horizontal.curve.point time).re, (cached.horizontal.curve.point time).im⟩ : Point Rational) =
       ⟨1, -2 * ((sources side).eval ⟨time, 0⟩).x⟩ := by
   let cached := (fields fieldMap fieldMapOriginal first).get side
   let current := RationalMap.Differential.ofPoint expressions ((sources side).eval ⟨time, 0⟩)
     (mapAdmitted ((sources side).eval ⟨time, 0⟩))
-  have point := Transport.field_curve_point initial (⟨1, 0⟩ : Point Rational) cached.2.2.1 cached.2.2.2.1 time
+  have point := Transport.field_curve_point initial (⟨1, 0⟩ : Point Rational) cached.composition cached.horizontal time
     (sourceDefined side time)
     (Transport.frame_defined (mapAdmitted ((sources side).eval ⟨time, 0⟩))
       (transform initial.jacobian (⟨1, 0⟩ : Point Rational)))
@@ -3941,12 +3833,12 @@ private theorem physicalPoint (first : Caches (⟨1, 0⟩ : Point Rational)) (si
 /-- Genuine inverse-Jacobian cancellation excludes zero along each actual retained physical field curve. -/
 private theorem physicalNonzero (first : Caches (⟨1, 0⟩ : Point Rational)) (side : Fin 4) (time : Rational) :
     let cached := (fields fieldMap fieldMapOriginal first).get side
-    (⟨(cached.2.2.2.1.curve.point time).re, (cached.2.2.2.1.curve.point time).im⟩ : Point Rational) ≠ ⟨0, 0⟩ := by
+    (⟨(cached.horizontal.curve.point time).re, (cached.horizontal.curve.point time).im⟩ : Point Rational) ≠ ⟨0, 0⟩ := by
   let cached := (fields fieldMap fieldMapOriginal first).get side
   let current := RationalMap.Differential.ofPoint expressions ((sources side).eval ⟨time, 0⟩)
     (mapAdmitted ((sources side).eval ⟨time, 0⟩))
   exact Transport.field_curve_nonzero initial (⟨1, 0⟩ : Point Rational) (by decide)
-    cached.2.2.1 cached.2.2.2.1 time (sourceDefined side time) current
+    cached.composition cached.horizontal time (sourceDefined side time) current
 
 /-- The shear's actual metric frame fixes this same normalized transported vector at every physical point.
 
@@ -3985,14 +3877,14 @@ private abbrev FieldBank := DependentVector (fun side : Fin 4 => FieldCaches (so
 
 /-- The original preparation family clears each same actual composed physical field curve. -/
 private abbrev PreparationBank (bank : FieldBank) :=
-  DependentVector (fun side : Fin 4 => Turning.Prepared ((bank.get side).2.2.2.1.curve) 0 1)
+  DependentVector (fun side : Fin 4 => Turning.Prepared ((bank.get side).horizontal.curve) 0 1)
 
 /-- Build only the missing physical field preparations from the supplied original differentials. -/
 private def physicalPreparations (bank : FieldBank) : PreparationBank bank :=
-  DependentVector.ofFn fun side => Turning.Prepared.ofDifferential (bank.get side).2.2.2.2.1 0 1
+  DependentVector.ofFn fun side => Turning.Prepared.ofDifferential (bank.get side).differential 0 1
 
 /-- The exact old first constructed field has its original literal unit denominator table. -/
-private theorem firstDenominator : ((complete (⟨1, 0⟩ : Point Rational)).2.2.2.1.curve).denominator =
+private theorem firstDenominator : ((complete (⟨1, 0⟩ : Point Rational)).horizontal.curve).denominator =
     DensePolynomial.constant 1 := rfl
 
 /-- Every actual retained physical field curve has the unit denominator supplied by its genuine original factory.
@@ -4003,11 +3895,12 @@ coefficient readbacks; no comparison or proposed count occurs in this law.
 -/
 private theorem fieldDenominator (first : Caches (⟨1, 0⟩ : Point Rational))
     (firstOriginal : first = complete (⟨1, 0⟩ : Point Rational)) (side : Fin 4) :
-    (((fields fieldMap fieldMapOriginal first).get side).2.2.2.1.curve).denominator = DensePolynomial.constant 1 := by
+    (((fields fieldMap fieldMapOriginal first).get side).horizontal.curve).denominator =
+      DensePolynomial.constant 1 := by
   cases fieldMapOriginal
-  have head : (((fields _ rfl first).get 0).2.2.2.1.curve).denominator =
+  have head : (((fields _ rfl first).get 0).horizontal.curve).denominator =
       DensePolynomial.constant 1 :=
-    (congrArg (fun cache : Caches (⟨1, 0⟩ : Point Rational) => cache.2.2.2.1.curve.denominator)
+    (congrArg (fun cache : Caches (⟨1, 0⟩ : Point Rational) => cache.horizontal.curve.denominator)
       firstOriginal).trans firstDenominator
   refine Fin.cases head (fun side => ?_) side
   refine Fin.cases rfl (fun side => Fin.cases rfl (fun side => Fin.cases rfl (fun empty => Fin.elim0 empty) side)
@@ -4017,7 +3910,7 @@ private theorem fieldDenominator (first : Caches (⟨1, 0⟩ : Point Rational))
 private theorem bankDenominator (first : Caches (⟨1, 0⟩ : Point Rational))
     (firstOriginal : first = complete (⟨1, 0⟩ : Point Rational))
     (bank : FieldBank) (bankOriginal : bank = fields fieldMap fieldMapOriginal first) (side : Fin 4) (time : Rational) :
-    ((bank.get side).2.2.2.1.curve).denominatorAt time = 1 := by
+    ((bank.get side).horizontal.curve).denominatorAt time = 1 := by
   cases bankOriginal
   dsimp only [RationalCurve.denominatorAt]
   rewrite [fieldDenominator first firstOriginal side, DensePolynomial.eval_constant]
@@ -4027,7 +3920,7 @@ private theorem bankDenominator (first : Caches (⟨1, 0⟩ : Point Rational))
 private theorem bankDefined (first : Caches (⟨1, 0⟩ : Point Rational))
     (firstOriginal : first = complete (⟨1, 0⟩ : Point Rational))
     (bank : FieldBank) (bankOriginal : bank = fields fieldMap fieldMapOriginal first) (side : Fin 4) (time : Rational) :
-    ((bank.get side).2.2.2.1.curve).denominatorAt time ≠ 0 := by
+    ((bank.get side).horizontal.curve).denominatorAt time ≠ 0 := by
   rewrite [bankDenominator first firstOriginal bank bankOriginal side time]
   exact (by decide : (1 : Canonical) ≠ 0)
 
@@ -4044,8 +3937,8 @@ private theorem physicalReal (first : Caches (⟨1, 0⟩ : Point Rational))
   have scaled := congrArg Pair.re ((preparations.get side).value_eq 1 time
     (bankDefined first firstOriginal (fields fieldMap fieldMapOriginal first) rfl side time))
   change (preparations.get side).edge.realPart.eval time =
-    (((fields fieldMap fieldMapOriginal first).get side).2.2.2.1.curve.denominatorAt time).normSq *
-      (((fields fieldMap fieldMapOriginal first).get side).2.2.2.1.curve.point time).re at scaled
+    (((fields fieldMap fieldMapOriginal first).get side).horizontal.curve.denominatorAt time).normSq *
+      (((fields fieldMap fieldMapOriginal first).get side).horizontal.curve.point time).re at scaled
   rewrite [bankDenominator first firstOriginal (fields fieldMap fieldMapOriginal first) rfl side time, point] at scaled
   exact scaled.trans (by decide)
 
@@ -4467,10 +4360,10 @@ private theorem physicalFramePoint (first : Caches (⟨1, 0⟩ : Point Rational)
       (⟨1, 0⟩ : Point Rational)) :
     let cached := (fields fieldMap fieldMapOriginal first).get side
     transform sourceFrame.map.matrix
-        (⟨(cached.2.2.2.1.curve.point time).re, (cached.2.2.2.1.curve.point time).im⟩ : Point Rational) =
-      (⟨(cached.2.2.2.1.curve.point time).re, (cached.2.2.2.1.curve.point time).im⟩ : Point Rational) := by
+        (⟨(cached.horizontal.curve.point time).re, (cached.horizontal.curve.point time).im⟩ : Point Rational) =
+      (⟨(cached.horizontal.curve.point time).re, (cached.horizontal.curve.point time).im⟩ : Point Rational) := by
   let cached := (fields fieldMap fieldMapOriginal first).get side
-  have actual := Transport.field_curve_point initial (⟨1, 0⟩ : Point Rational) cached.2.2.1 cached.2.2.2.1 time
+  have actual := Transport.field_curve_point initial (⟨1, 0⟩ : Point Rational) cached.composition cached.horizontal time
     (sourceDefined side time) (Transport.frame_defined admitted (transform initial.jacobian (⟨1, 0⟩ : Point Rational)))
   exact (congrArg (transform sourceFrame.map.matrix) actual).trans
     ((metricFrameValue _ current sourceData sourceFrame (targetAdmitted := targetAdmitted)).trans actual.symm)
@@ -4927,7 +4820,7 @@ private theorem sampleSource (stage : Nat) : program.approximation.sample stage 
 /-- The actual retained physical field derivative table comes from its original guarded composition factory. -/
 private theorem numeratorDerivativeOriginal (first : Caches (⟨1, 0⟩ : Point Rational))
     (firstOriginal : first = complete (⟨1, 0⟩ : Point Rational)) (side : Fin 4) :
-    ((fields fieldMap fieldMapOriginal first).get side).2.2.2.2.1.numeratorDerivative =
+    ((fields fieldMap fieldMapOriginal first).get side).differential.numeratorDerivative =
       if side.val = 0 then DensePolynomial.constant (⟨0, -2⟩ : Canonical)
       else if side.val = 2 then DensePolynomial.constant (⟨0, 2⟩ : Canonical) else 0 := by
   cases fieldMapOriginal
@@ -4939,8 +4832,8 @@ private theorem numeratorDerivativeOriginal (first : Caches (⟨1, 0⟩ : Point 
 /-- The original zero denominator derivative is read from the same genuine unit-denominator factory. -/
 private theorem denominatorDerivativeOriginal (first : Caches (⟨1, 0⟩ : Point Rational))
     (firstOriginal : first = complete (⟨1, 0⟩ : Point Rational)) (side : Fin 4) :
-    ((fields fieldMap fieldMapOriginal first).get side).2.2.2.2.1.denominatorDerivative = 0 := by
-  rewrite [((fields fieldMap fieldMapOriginal first).get side).2.2.2.2.1.denominatorDerivative_eq,
+    ((fields fieldMap fieldMapOriginal first).get side).differential.denominatorDerivative = 0 := by
+  rewrite [((fields fieldMap fieldMapOriginal first).get side).differential.denominatorDerivative_eq,
     fieldDenominator first firstOriginal side]
   rfl
 
@@ -4954,9 +4847,9 @@ private theorem physicalTangent (first : Caches (⟨1, 0⟩ : Point Rational))
       (⟨0, -2 * ((finish side).re - (start side).re)⟩ : Pair Rational 1) := by
   cases bankOriginal
   have numerator := (preparations.get side).differential.numeratorDerivative_eq.trans
-    ((fields fieldMap fieldMapOriginal first).get side).2.2.2.2.1.numeratorDerivative_eq.symm
+    ((fields fieldMap fieldMapOriginal first).get side).differential.numeratorDerivative_eq.symm
   have denominator := (preparations.get side).differential.denominatorDerivative_eq.trans
-    ((fields fieldMap fieldMapOriginal first).get side).2.2.2.2.1.denominatorDerivative_eq.symm
+    ((fields fieldMap fieldMapOriginal first).get side).differential.denominatorDerivative_eq.symm
   have scalar : (preparations.get side).differential.tangent time =
       (⟨0, -2 * ((finish side).re - (start side).re)⟩ : Canonical) := by
     dsimp only [Differential.tangent]
@@ -5582,7 +5475,7 @@ private def metricCachesAt {point : Point Rational} (current : ExactPath.PointVa
 
 /-- Construct only missing actual non-diagonal metric point/connection caches on the original retained source path. -/
 private def metricCaches (time : Rational) :=
-  metricCachesAt (point := trace.source.eval ⟨time, 0⟩) (currentCaches time)
+  metricCachesAt (point := trace.coordinate.source.eval ⟨time, 0⟩) (currentCaches time)
 
 /-- The actual composed quotient field is parallel for the retained non-diagonal determinant-five metric.
 
@@ -5592,11 +5485,12 @@ from the same genuine constant-Gram expressions and original pullback.
 -/
 private theorem parallel (vector : Point Rational) (cached : ExactPath.Caches vector) (time : Rational) :
     (metricCaches time).2.2.2.covariantDerivative (prepared.chartTangent time)
-      ⟨(cached.2.2.2.1.curve.point time).re, (cached.2.2.2.1.curve.point time).im⟩
-      ⟨(cached.2.2.2.2.1.tangent time).re, (cached.2.2.2.2.1.tangent time).im⟩ = ⟨0, 0⟩ := by
-  have actual := Transport.field_curve_parallel_gram form pullback initial vector cached.2.2.1
-    ExactPath.sourcePath cached.2.2.2.1 ExactPath.sourceTangent cached.2.2.2.2.1 cached.1
-    trace.sourcePartials trace.sourcePartials_eq cached.2.2.2.2.2.val cached.2.2.2.2.2.property time
+      ⟨(cached.horizontal.curve.point time).re, (cached.horizontal.curve.point time).im⟩
+      ⟨(cached.differential.tangent time).re, (cached.differential.tangent time).im⟩ = ⟨0, 0⟩ := by
+  have actual := Transport.field_curve_parallel_gram form pullback initial vector cached.composition
+    ExactPath.sourcePath cached.horizontal ExactPath.sourceTangent cached.differential cached.fieldExpressions
+    trace.coordinate.sourcePartials trace.coordinate.sourcePartials_eq
+    cached.partials cached.partials_eq time
     (trace.source_defined time (Line.segment_defined 0 1 time)) (currentCaches time).2.1
     (currentCaches time).2.2 (metricCaches time).2.2.1 (metricCaches time).2.2.2
   rewrite [ExactPath.sourceVelocity] at actual
@@ -5605,12 +5499,12 @@ private theorem parallel (vector : Point Rational) (cached : ExactPath.Caches ve
 /-- Both actual original quotient-field curves preserve their full non-diagonal initial pairing. -/
 private theorem pairing (left right : Point Rational)
     (first : ExactPath.Caches left) (second : ExactPath.Caches right) (time : Rational) :
-    (pullback.source.formAt (trace.source.eval ⟨time, 0⟩)).pairing
-      ⟨(first.2.2.2.1.curve.point time).re, (first.2.2.2.1.curve.point time).im⟩
-      ⟨(second.2.2.2.1.curve.point time).re, (second.2.2.2.1.curve.point time).im⟩ =
+    (pullback.source.formAt (trace.coordinate.source.eval ⟨time, 0⟩)).pairing
+      ⟨(first.horizontal.curve.point time).re, (first.horizontal.curve.point time).im⟩
+      ⟨(second.horizontal.curve.point time).re, (second.horizontal.curve.point time).im⟩ =
         (pullback.source.formAt TestPurelib.Geometry.MetricTransport.first).pairing left right :=
-  Transport.field_curve_pairing_gram form pullback initial left right first.2.2.1 second.2.2.1
-    first.2.2.2.1 second.2.2.2.1 time (trace.source_defined time (Line.segment_defined 0 1 time))
+  Transport.field_curve_pairing_gram form pullback initial left right first.composition second.composition
+    first.horizontal second.horizontal time (trace.source_defined time (Line.segment_defined 0 1 time))
     (currentCaches time).2.1
 
 /-- The actual left field is the exact first field cache already retained by the original closed physical filling. -/
@@ -5626,13 +5520,13 @@ private def rightRetained := ExactPath.completeRetained (⟨3, 4⟩ : Point Rati
 /-- The same actual old field curve has its genuine non-diagonal parallel equation at every original parameter. -/
 private theorem actualParallel (time : Rational) :
     (metricCaches time).2.2.2.covariantDerivative (prepared.chartTangent time)
-      ⟨(leftCache.2.2.2.1.curve.point time).re, (leftCache.2.2.2.1.curve.point time).im⟩
-      ⟨(leftCache.2.2.2.2.1.tangent time).re, (leftCache.2.2.2.2.1.tangent time).im⟩ = ⟨0, 0⟩ :=
+      ⟨(leftCache.horizontal.curve.point time).re, (leftCache.horizontal.curve.point time).im⟩
+      ⟨(leftCache.differential.tangent time).re, (leftCache.differential.tangent time).im⟩ = ⟨0, 0⟩ :=
   parallel (⟨1, 0⟩ : Point Rational) leftCache time
 
 /-- The same original starting point gives the original vector on the actual retained non-diagonal field path. -/
 private theorem actualInitial :
-    (⟨(leftCache.2.2.2.1.curve.point 0).re, (leftCache.2.2.2.1.curve.point 0).im⟩ : Point Rational) = ⟨1, 0⟩ :=
+    (⟨(leftCache.horizontal.curve.point 0).re, (leftCache.horizontal.curve.point 0).im⟩ : Point Rational) = ⟨1, 0⟩ :=
   ExactPath.initial_value _ leftCache
 
 /-- The source's actual initial non-diagonal Gram pairing retains its exact rational cross contribution. -/
@@ -5646,9 +5540,10 @@ private theorem initialPairing :
 
 /-- The two genuine retained field curves preserve the actual nonzero Gram cross pairing at every original time. -/
 private theorem actualPairing (time : Rational) :
-    (pullback.source.formAt (trace.source.eval ⟨time, 0⟩)).pairing
-      ⟨(leftCache.2.2.2.1.curve.point time).re, (leftCache.2.2.2.1.curve.point time).im⟩
-      ⟨(rightRetained.2.val.2.2.2.1.curve.point time).re, (rightRetained.2.val.2.2.2.1.curve.point time).im⟩ = 10 :=
+    (pullback.source.formAt (trace.coordinate.source.eval ⟨time, 0⟩)).pairing
+      ⟨(leftCache.horizontal.curve.point time).re, (leftCache.horizontal.curve.point time).im⟩
+      ⟨(rightRetained.2.val.horizontal.curve.point time).re,
+        (rightRetained.2.val.horizontal.curve.point time).im⟩ = 10 :=
   (pairing (⟨1, 0⟩ : Point Rational) ⟨3, 4⟩ leftCache rightRetained.2.val time).trans initialPairing
 
 end TestPurelib.Geometry.MetricTransport.ConstantGram.Path
@@ -5666,7 +5561,7 @@ private def parameter : Rational := 5
 private theorem positive : 0 < parameter := by decide
 
 /-- Construct only the missing weighted raw expression from the original edge and formal partials. -/
-private def raw := trace.outputPrepared.turningExpression trace.edgePartials parameter
+private def raw := trace.output.outputPrepared.turningExpression trace.output.edgePartials parameter
 
 /-- Share the weighted denominator reciprocal outside every original leaf callback. -/
 private def reciprocal := (realBounds.value + parameter * imaginaryBounds.value)⁻¹
@@ -5682,19 +5577,19 @@ unchanged. Only the missing parameter-five source data are constructed;
 the reciprocal and contraction schedule are shared by the whole and leaf
 sources.
 -/
-private def bank := CoverSources.prepareQuadratic trace.outputPrepared FrameCurve.comparison.interval
-  FrameCurve.comparison.traversal.cover leaves rfl physical physical_original trace.edgePartials
+private def bank := CoverSources.prepareQuadratic trace.output.outputPrepared FrameCurve.comparison.interval
+  FrameCurve.comparison.traversal.cover leaves rfl physical physical_original trace.output.edgePartials
   realBounds imaginaryBounds realDerivativeBounds imaginaryDerivativeBounds rfl rfl rfl rfl
   initial_inside terminal_inside floors rfl floor rfl parameter positive raw rfl reciprocal rfl block rfl
 
 /-- The actual parameter-five whole source admits the retained curve's genuine weighted turning coefficient. -/
-private theorem admitted : bank.whole.program.Admits (trace.outputPrepared.turningCoefficient parameter) :=
-  bank.whole_admitted trace.edgePartials trace.edgePartials_eq rfl (fun _ _ _ => defined _) positive
+private theorem admitted : bank.whole.program.Admits (trace.output.outputPrepared.turningCoefficient parameter) :=
+  bank.whole_admitted trace.output.edgePartials trace.output.edgePartials_eq rfl (fun _ _ _ => defined _) positive
 
 /-- Every source leaf retains its original preparation and true parameter-five coefficient admission. -/
 private theorem leaf_admitted (index : Fin leaves.length) :
     (bank.sources.get index).program.Admits ((bank.pieces.get index).turningCoefficient parameter) :=
-  bank.admitted trace.edgePartials trace.edgePartials_eq rfl (fun _ _ _ _ => defined _) index positive
+  bank.admitted trace.output.edgePartials trace.output.edgePartials_eq rfl (fun _ _ _ _ => defined _) index positive
 
 end TestPurelib.Geometry.MetricTransport.FrameCurve.Source.Cover.Quadratic
 
@@ -6064,7 +5959,7 @@ private def localComparisons := DependentVector.ofFn (fun index : Fin leaves.len
   geometry.quadratic_output_equivalent_ofObservations index positive (fun time _ => defined time)
     (expressions index) (vectorOfFn_apply _ index) (ceilings index) (vectorOfFn_apply _ index)
     (numeratorBounds index) (vectorOfFn_apply _ index) (sources.get index)
-    trace.edgePartials trace.edgePartials_eq rfl (fun _ _ _ _ => defined _)
+    trace.output.edgePartials trace.output.edgePartials_eq rfl (fun _ _ _ _ => defined _)
     (fun side => (partials index) side) (partials_original index)
     (fun side => (pivots index) side) (fun side => (transverses index) side)
     (fun side => (pivotDerivatives index) side) (fun side => (transverseDerivatives index) side)
@@ -6158,7 +6053,8 @@ private def wholeGeometric := bank.whole.program.geometric
 private def geometric := RefinementProgram.geometricSum sourceWord
 
 /-- Genuine cover normalization compares the original whole source to its retained leaf-head fold. -/
-private def wholeComparison := bank.output_equivalent_ofObservations trace.edgePartials trace.edgePartials_eq rfl
+private def wholeComparison :=
+  bank.output_equivalent_ofObservations trace.output.edgePartials trace.output.edgePartials_eq rfl
   initial terminal (by decide) (fun _ _ _ => defined _) Cover.parameterReciprocal rfl
   Cover.normalized Cover.normalized_length
   (fun index => getElem_ofFn _ (Fin.cast Cover.normalized_length index) index.isLt)
@@ -6261,10 +6157,11 @@ private theorem curve_original (index : Fin leaves.length) :
 private theorem chord_bounds (index : Fin leaves.length) : RefinementProgram.RationalBounds
     (expressions index) (min 1 parameter * geometry.minima index) (ceilings index) (numeratorBounds index) :=
   Prepared.quadratic_halfPlane_segment_bounds (geometry.source index) (geometry.cell index)
-    (geometry.first index) (geometry.last index) (geometry.first_point index) (geometry.last_point index)
-    (fun time _ => defined time) (geometry.curves index) (geometry.curves_original index)
-    (geometry.preparations.get index) (geometry.pivots index) (geometry.pivots_source index)
-    (geometry.minima index) (geometry.minima_source index) parameter positive
+    ⟨⟨geometry.first index, geometry.last index, geometry.curves index, geometry.preparations.get index,
+        geometry.pivots index, geometry.minima index⟩,
+      ⟨geometry.first_point index, geometry.last_point index, fun time _ => defined time,
+        geometry.curves_original index, geometry.pivots_source index, geometry.minima_source index⟩⟩
+    parameter positive
     (expressions index) (vectorOfFn_apply _ index) (ceilings index) (vectorOfFn_apply _ index)
     (numeratorBounds index) (vectorOfFn_apply _ index)
 
@@ -7178,20 +7075,21 @@ private theorem wholeScan_caches : HEq wholeScan.resolution FrameCurve.compariso
 
 /-- The source bank and adopted whole scan share the same complete strict whole-path cover. -/
 private theorem wholeScan_cover : FrameCurve.comparison.traversal.cover =
-    Eq.ndrec (motive := fun span => Path.Cover trace.outputPrepared.edge span)
+    Eq.ndrec (motive := fun span => Path.Cover trace.output.outputPrepared.edge span)
       wholeScan.traversal.cover wholeScan_interval :=
   (FrameCurve.comparison.withParameter_cover positive).symm
 
 /-- Every adopted polynomial path value stays nonzero throughout the original full interval. -/
 private theorem wholeScan_nonzero (time : Rational) (inside : wholeScan.interval.Contains time) :
-    trace.outputPrepared.edge.realPart.eval time ≠ 0 ∨ trace.outputPrepared.edge.imagPart.eval time ≠ 0 := by
+    trace.output.outputPrepared.edge.realPart.eval time ≠ 0 ∨
+      trace.output.outputPrepared.edge.imagPart.eval time ≠ 0 := by
   apply wholeScan.eval_ne_zero
   exact ⟨wholeScan.start_eq ▸ inside.1, wholeScan.stop_eq ▸ inside.2⟩
 
 /-- The original rational curve is nonzero throughout the whole interval on its retained denominator domains. -/
 private theorem wholePoint_nonzero (time : Rational) (inside : wholeScan.interval.Contains time) :
-    trace.horizontal.curve.point time ≠ 0 := by
-  apply trace.outputPrepared.point_nonzero_of_comparison parameter wholeScan time _ (defined time)
+    trace.output.horizontal.curve.point time ≠ 0 := by
+  apply trace.output.outputPrepared.point_nonzero_of_comparison parameter wholeScan time _ (defined time)
   exact ⟨wholeScan.start_eq ▸ inside.1, wholeScan.stop_eq ▸ inside.2⟩
 
 /-- The original-edge scan display retains each actual chord scan's independently computed integer. -/
@@ -7222,17 +7120,17 @@ private theorem wholeCount : Primitive.wordCrossings scans Cover.Chords.position
     ((fold _).trans ((congrArg (fun values : List Int => values.foldr Int.add 0) table).trans actual))
 
 /-- The independently retained Cauchy-index raw winding keeps both original open endpoint cut phases. -/
-private theorem wholeRaw : trace.outputPrepared.edge.doubledWinding =
-    Path.Winding.quarterPhase trace.outputPrepared.edge trace.outputPrepared.edge.stop -
-      Path.Winding.quarterPhase trace.outputPrepared.edge trace.outputPrepared.edge.start +
+private theorem wholeRaw : trace.output.outputPrepared.edge.doubledWinding =
+    Path.Winding.quarterPhase trace.output.outputPrepared.edge trace.output.outputPrepared.edge.stop -
+      Path.Winding.quarterPhase trace.output.outputPrepared.edge trace.output.outputPrepared.edge.start +
       4 * Primitive.wordCrossings scans Cover.Chords.positions := by
   rewrite [wholeCount]
   exact wholeScan.raw_eq
 
 /-- The raw winding also reads the actual final absolute lift of that same adopted whole traversal. -/
-private theorem wholeRaw_final : trace.outputPrepared.edge.doubledWinding =
-    Path.Winding.quarterPhase trace.outputPrepared.edge trace.outputPrepared.edge.stop -
-      Path.Winding.quarterPhase trace.outputPrepared.edge trace.outputPrepared.edge.start +
+private theorem wholeRaw_final : trace.output.outputPrepared.edge.doubledWinding =
+    Path.Winding.quarterPhase trace.output.outputPrepared.edge trace.output.outputPrepared.edge.stop -
+      Path.Winding.quarterPhase trace.output.outputPrepared.edge trace.output.outputPrepared.edge.start +
       4 * (Lifted.compose (Lifted.positiveTurn wholeScan.traversal.positive wholeScan.traversal.initial.direction)
         wholeScan.traversal.turn).winding := wholeScan.raw_eq_final_winding
 
@@ -7315,14 +7213,15 @@ open Diamond.Source
 open Purelib.Geometry.Rational.Plane.Turn
 
 /-- The original root's genuine initial shared cut belongs to the same adopted whole interval. -/
-private theorem initialPhysical : Cover.Chords.points 0 = trace.horizontal.curve.point wholeScan.interval.lower :=
-  Cover.Chords.initialCut_original.trans (congrArg trace.horizontal.curve.point
+private theorem initialPhysical :
+    Cover.Chords.points 0 = trace.output.horizontal.curve.point wholeScan.interval.lower :=
+  Cover.Chords.initialCut_original.trans (congrArg trace.output.horizontal.curve.point
     (congrArg Purelib.Data.Rat.Interval.Bounds.lower wholeScan_interval.symm))
 
 /-- The original root's genuine final shared cut belongs to the same adopted whole interval. -/
 private theorem terminalPhysical : Cover.Chords.points (Fin.last Cover.Chords.physicalWord.length) =
-    trace.horizontal.curve.point wholeScan.interval.upper :=
-  Cover.Chords.terminalCut_original.trans (congrArg trace.horizontal.curve.point
+    trace.output.horizontal.curve.point wholeScan.interval.upper :=
+  Cover.Chords.terminalCut_original.trans (congrArg trace.output.horizontal.curve.point
     (congrArg Purelib.Data.Rat.Interval.Bounds.upper wholeScan_interval.symm))
 
 /-- Adopt the saved initial fold controller through only its proved actual whole-scanner phase index. -/
@@ -7343,9 +7242,9 @@ private theorem sharedCount : Primitive.wordCrossings scans Cover.Chords.positio
     scans (fun index => paired_edge index 1) scan_original Cover.Chords.positions positions_original.symm
 
 /-- The reusable cover law preserves the independent raw winding and both actual open endpoint cut terms. -/
-private theorem sharedRaw : trace.outputPrepared.edge.doubledWinding =
-    Path.Winding.quarterPhase trace.outputPrepared.edge trace.outputPrepared.edge.stop -
-      Path.Winding.quarterPhase trace.outputPrepared.edge trace.outputPrepared.edge.start +
+private theorem sharedRaw : trace.output.outputPrepared.edge.doubledWinding =
+    Path.Winding.quarterPhase trace.output.outputPrepared.edge trace.output.outputPrepared.edge.stop -
+      Path.Winding.quarterPhase trace.output.outputPrepared.edge trace.output.outputPrepared.edge.start +
       4 * Primitive.wordCrossings scans Cover.Chords.positions :=
   geometry.canonical_raw_ofComparisons wholeScan wholeScan_interval wholeScan_cover (fun _ time _ => defined time)
     scans (fun index => paired_edge index 1) scan_original Cover.Chords.positions positions_original.symm
@@ -7395,9 +7294,9 @@ private theorem sharedCount : Primitive.wordCrossings Quadratic.Chords.oldGeomet
   Quadratic.Chords.oldGeometry.canonical_count FrameCurve.comparison rfl rfl (fun _ time _ => defined time)
 
 /-- The same original Gaussian source bank keeps its independent raw winding and both actual endpoint cuts. -/
-private theorem sharedRaw : trace.outputPrepared.edge.doubledWinding =
-    Path.Winding.quarterPhase trace.outputPrepared.edge trace.outputPrepared.edge.stop -
-      Path.Winding.quarterPhase trace.outputPrepared.edge trace.outputPrepared.edge.start +
+private theorem sharedRaw : trace.output.outputPrepared.edge.doubledWinding =
+    Path.Winding.quarterPhase trace.output.outputPrepared.edge trace.output.outputPrepared.edge.stop -
+      Path.Winding.quarterPhase trace.output.outputPrepared.edge trace.output.outputPrepared.edge.start +
       4 * Primitive.wordCrossings Quadratic.Chords.oldGeometry.comparisons Quadratic.Chords.oldGeometry.positions :=
   Quadratic.Chords.oldGeometry.canonical_raw_ofComparisons FrameCurve.comparison rfl rfl
     (fun _ time _ => defined time) Quadratic.Chords.oldGeometry.comparisons (fun _ => rfl) (fun _ => HEq.rfl)
@@ -8055,20 +7954,20 @@ private theorem imageMatrix_partial (point : Point Rational) :
 /-- The genuinely missing coframe-image row retains the original field and its actual prepared image/first bank. -/
 private abbrev Image (side : Fin 4) :=
   (image : Turning.Prepared.MatrixImage (ExactPath.Filled.filledRetained.2.1.get side) imageMatrix) ×
-  Turning.Prepared image.2.1.curve 0 1 ×
+  Turning.Prepared image.horizontal.curve 0 1 ×
   { first : RationalMap.FirstDerivatives //
-    RationalMap.FirstDerivatives.Equations (RationalMap.matrixAction imageMatrix image.1.val) first }
+    RationalMap.FirstDerivatives.Equations (RationalMap.matrixAction imageMatrix image.coordinates.val) first }
 
 /-- Construct each missing coframe image and true first table once in its original stored occurrence. -/
 private def images : DependentVector Image :=
   DependentVector.ofFn fun side =>
     let completed := (ExactPath.Filled.filledRetained.2.1.get side).prepareMatrixImage imageMatrix
-    let first := RationalMap.FirstDerivatives.ofMap (RationalMap.matrixAction imageMatrix completed.1.1.val)
+    let first := RationalMap.FirstDerivatives.ofMap (RationalMap.matrixAction imageMatrix completed.1.coordinates.val)
     ⟨completed.1, completed.2, ⟨first, RationalMap.FirstDerivatives.ofMap_equations _⟩⟩
 
 /-- The actual saved field domain is inherited unchanged from its original guarded composition. -/
 private theorem field_defined (side : Fin 4) (time : Rational) :
-    ((ExactPath.Filled.filledRetained.1.get side).2.2.2.1.curve).denominatorAt time ≠ 0 :=
+    ((ExactPath.Filled.filledRetained.1.get side).horizontal.curve).denominatorAt time ≠ 0 :=
   ExactPath.Filled.bankDefined (ExactPath.completeRetained (⟨1, 0⟩ : Point Rational)).2.val rfl
     ExactPath.Filled.filledRetained.1 rfl side time
 
@@ -8099,7 +7998,7 @@ private def ImageTangent {curve : RationalCurve} (prepared : Turning.Prepared cu
 /-- Read the actual fixed coframe action on a supplied original curve and retained image. -/
 private theorem image_point_generic {curve : RationalCurve} (prepared : Turning.Prepared curve 0 1)
     (image : Turning.Prepared.MatrixImage prepared imageMatrix)
-    (target : Turning.Prepared image.2.1.curve 0 1) (time coordinate : Rational)
+    (target : Turning.Prepared image.horizontal.curve 0 1) (time coordinate : Rational)
     (defined : curve.denominatorAt time ≠ 0)
     (original : prepared.chartPoint time = (⟨1, -2 * coordinate⟩ : Point Rational)) :
     ImagePosition target time coordinate := by
@@ -8113,8 +8012,8 @@ private theorem image_point_generic {curve : RationalCurve} (prepared : Turning.
 private theorem old_field_point (side : Fin 4) (time : Rational) :
     (ExactPath.Filled.filledRetained.2.1.get side).chartPoint time =
       (⟨1, -2 * ((ExactPath.Filled.sources side).eval ⟨time, 0⟩).x⟩ : Point Rational) := by
-  change (⟨((ExactPath.Filled.filledRetained.1.get side).2.2.2.1.curve.point time).re,
-    ((ExactPath.Filled.filledRetained.1.get side).2.2.2.1.curve.point time).im⟩ : Point Rational) = _
+  change (⟨((ExactPath.Filled.filledRetained.1.get side).horizontal.curve.point time).re,
+    ((ExactPath.Filled.filledRetained.1.get side).horizontal.curve.point time).im⟩ : Point Rational) = _
   rewrite [ExactPath.Filled.retained_fields]
   exact ExactPath.Filled.physicalPoint
     (fieldMap := (ExactPath.completeRetained (⟨1, 0⟩ : Point Rational)).1)
@@ -8123,9 +8022,9 @@ private theorem old_field_point (side : Fin 4) (time : Rational) :
 
 /-- The fixed action reads the same original retained image row at its actual physical field point. -/
 private theorem image_point_ofCaches (side : Fin 4) (retained : Image side) (time : Rational) :
-    ImagePosition (curve := retained.1.2.1.curve) retained.2.1 time
+    ImagePosition (curve := retained.1.horizontal.curve) retained.2.1 time
       ((ExactPath.Filled.sources side).eval ⟨time, 0⟩).x :=
-  image_point_generic (curve := (ExactPath.Filled.filledRetained.1.get side).2.2.2.1.curve)
+  image_point_generic (curve := (ExactPath.Filled.filledRetained.1.get side).horizontal.curve)
     (ExactPath.Filled.filledRetained.2.1.get side) retained.1 retained.2.1
     time ((ExactPath.Filled.sources side).eval ⟨time, 0⟩).x
     (field_defined side time) (old_field_point side time)
@@ -8133,9 +8032,10 @@ private theorem image_point_ofCaches (side : Fin 4) (retained : Image side) (tim
 /-- Actual image and source derivative banks give the original fixed-action first jet. -/
 private theorem image_tangent_generic {curve : RationalCurve} (prepared : Turning.Prepared curve 0 1)
     (image : Turning.Prepared.MatrixImage prepared imageMatrix)
-    (target : Turning.Prepared image.2.1.curve 0 1)
+    (target : Turning.Prepared image.horizontal.curve 0 1)
     (first : RationalMap.FirstDerivatives)
-    (equations : RationalMap.FirstDerivatives.Equations (RationalMap.matrixAction imageMatrix image.1.val) first)
+    (equations : RationalMap.FirstDerivatives.Equations
+      (RationalMap.matrixAction imageMatrix image.coordinates.val) first)
     (time speed : Rational) (defined : curve.denominatorAt time ≠ 0)
     (original : prepared.chartTangent time = (⟨0, -2 * speed⟩ : Point Rational)) :
     ImageTangent target time speed := by
@@ -8146,7 +8046,7 @@ private theorem image_tangent_generic {curve : RationalCurve} (prepared : Turnin
     at original
   rewrite [imageMatrix_partial, imageMatrix_value, original] at tangent
   have actual := tangent.trans (image_jet_scalar (prepared.chartPoint time) speed)
-  have same := (target.differential.tangent_readback time).trans (image.2.2.tangent_readback time).symm
+  have same := (target.differential.tangent_readback time).trans (image.differential.tangent_readback time).symm
   exact Pair.ext
     ((congrArg Canonical.re same).trans (congrArg Point.x actual))
     ((congrArg Canonical.im same).trans (congrArg Point.y actual))
@@ -8171,9 +8071,9 @@ private theorem old_field_tangent (side : Fin 4) (time : Rational) :
 
 /-- Specialize the genuine first-jet law to the same supplied original coframe-image row. -/
 private theorem image_tangent_ofCaches (side : Fin 4) (retained : Image side) (time : Rational) :
-    ImageTangent (curve := retained.1.2.1.curve) retained.2.1 time
+    ImageTangent (curve := retained.1.horizontal.curve) retained.2.1 time
       ((ExactPath.Filled.finish side).re - (ExactPath.Filled.start side).re) :=
-  image_tangent_generic (curve := (ExactPath.Filled.filledRetained.1.get side).2.2.2.1.curve)
+  image_tangent_generic (curve := (ExactPath.Filled.filledRetained.1.get side).horizontal.curve)
     (ExactPath.Filled.filledRetained.2.1.get side) retained.1 retained.2.1
     retained.2.2.val retained.2.2.property time
     ((ExactPath.Filled.finish side).re - (ExactPath.Filled.start side).re)
@@ -8261,7 +8161,7 @@ private def ImageCoefficient {curve : RationalCurve} (prepared : Turning.Prepare
 
 /-- Actual local positivity and the original point/jet caches derive the image/source coefficient relation. -/
 private theorem image_coefficient (side : Fin 4) (retained : Image side) (time : Rational) :
-    ImageCoefficient (curve := retained.1.2.1.curve) retained.2.1 time (coefficient side time) := by
+    ImageCoefficient (curve := retained.1.horizontal.curve) retained.2.1 time (coefficient side time) := by
   let point := (ExactPath.Filled.sources side).eval ⟨time, 0⟩
   have metric := metric_values point (ExactPath.Filled.mapAdmitted point)
   let current := RationalMap.Differential.ofPoint expressions point (ExactPath.Filled.mapAdmitted point)
@@ -8271,7 +8171,7 @@ private theorem image_coefficient (side : Fin 4) (retained : Image side) (time :
   change (pullback.source.formAt point).matrix.a = 2 + 4 * point.x + 12 * point.x ^ 2 at reading
   change 0 < (pullback.source.formAt point).matrix.a at first
   rewrite [reading] at first
-  have actual := image_coefficient_generic (curve := retained.1.2.1.curve) retained.2.1 time point.x
+  have actual := image_coefficient_generic (curve := retained.1.horizontal.curve) retained.2.1 time point.x
     ((ExactPath.Filled.finish side).re - (ExactPath.Filled.start side).re)
     (image_point_ofCaches side retained time) (image_tangent_ofCaches side retained time) first.ne'
   have source := coefficient_value side time
@@ -8319,8 +8219,8 @@ private theorem angular_admission_generic {curve : RationalCurve} (prepared : Tu
 
 /-- Every new angular source is admitted by the actual original field/coframe position and first jet. -/
 private theorem angular_admitted (side : Fin 4) (retained : Image side) :
-    AngularAdmission (curve := retained.1.2.1.curve) retained.2.1 (angularPrograms.get side) :=
-  angular_admission_generic (curve := retained.1.2.1.curve) retained.2.1
+    AngularAdmission (curve := retained.1.horizontal.curve) retained.2.1 (angularPrograms.get side) :=
+  angular_admission_generic (curve := retained.1.horizontal.curve) retained.2.1
     (programs.get side) (angularPrograms.get side) (coefficient side)
     (programs_admitted side) (angularPrograms_original side) (fun time => image_coefficient side retained time)
 
@@ -8397,7 +8297,7 @@ private def angularZero : Equivalence.NamedEquivalent angularWhole.name (Coheren
 
 /-- The completed production image bank uses the actual original angular programmes and side indices. -/
 private theorem actual_angular_admitted (side : Fin 4) :
-    AngularAdmission (curve := (images.get side).1.2.1.curve) (images.get side).2.1 (angularPrograms.get side) :=
+    AngularAdmission (curve := (images.get side).1.horizontal.curve) (images.get side).2.1 (angularPrograms.get side) :=
   angular_admitted side (images.get side)
 
 /-- The actual coframe value at an original native horizontal coordinate. -/
@@ -8429,9 +8329,9 @@ private theorem native_endpoints (side : Fin 4) :
 
 /-- Every original side keeps its actual endpoints under the same retained coframe-image cache. -/
 private theorem image_endpoints (side : Fin 4) (retained : Image side) :
-    ImageEndpoints (curve := retained.1.2.1.curve) retained.2.1
+    ImageEndpoints (curve := retained.1.horizontal.curve) retained.2.1
       (boundaryImage (ExactPath.Filled.start side).re) (boundaryImage (ExactPath.Filled.finish side).re) :=
-  image_endpoints_generic (curve := retained.1.2.1.curve) retained.2.1 _ _ _ _
+  image_endpoints_generic (curve := retained.1.horizontal.curve) retained.2.1 _ _ _ _
     (native_endpoints side).1 (native_endpoints side).2
     (image_point_ofCaches side retained 0) (image_point_ofCaches side retained 1)
 
@@ -8493,7 +8393,7 @@ private theorem image_point_norm {curve : RationalCurve} (prepared : Turning.Pre
 
 /-- The original field curve retains its true unit denominator on every original side. -/
 private theorem field_denominator (side : Fin 4) (time : Rational) :
-    ((ExactPath.Filled.filledRetained.1.get side).2.2.2.1.curve).denominatorAt time = 1 :=
+    ((ExactPath.Filled.filledRetained.1.get side).horizontal.curve).denominatorAt time = 1 :=
   ExactPath.Filled.bankDenominator
     (fieldMap := (ExactPath.completeRetained (⟨1, 0⟩ : Point Rational)).1)
     (fieldMapOriginal := (ExactPath.completeRetained (⟨1, 0⟩ : Point Rational)).2.property)
@@ -8509,13 +8409,13 @@ private theorem real_norm (value : Rational) : (⟨value, 0⟩ : Canonical).norm
 private theorem image_denominator {curve : RationalCurve} (prepared : Turning.Prepared curve 0 1)
     (image : Turning.Prepared.MatrixImage prepared imageMatrix) (time : Rational)
     (denominator : curve.denominatorAt time = 1) :
-    image.2.1.curve.denominatorAt time ≠ 0 ∧ 1 ≤ (image.2.1.curve.denominatorAt time).normSq := by
+    image.horizontal.curve.denominatorAt time ≠ 0 ∧ 1 ≤ (image.horizontal.curve.denominatorAt time).normSq := by
   have sourceDefined : curve.denominatorAt time ≠ 0 := by
     rewrite [denominator]
     exact (by decide : (1 : Canonical) ≠ 0)
   have coordinate (component : Fin 2) :
-      1 ≤ (Point.environment image.1.val component).denominator.eval (Point.environment ⟨time, 0⟩) := by
-    rewrite [image.1.property, prepared.rationalMap_denominator 0 ⟨time, 0⟩ component]
+      1 ≤ (Point.environment image.coordinates.val component).denominator.eval (Point.environment ⟨time, 0⟩) := by
+    rewrite [image.coordinates.property, prepared.rationalMap_denominator 0 ⟨time, 0⟩ component]
     change 1 ≤ (curve.denominatorAt time).normSq
     rewrite [denominator]
     exact (by decide : (1 : Rational) ≤ 1)
@@ -8525,7 +8425,7 @@ private theorem image_denominator {curve : RationalCurve} (prepared : Turning.Pr
     change 1 ≤ (Sparse.constant (1 : Rational)).eval _
     rewrite [Sparse.eval_constant]
     exact Fraction.Order.Basic.le_refl _
-  have bounds := RationalMap.matrixAction_denominator_lower imageMatrix image.1.val ⟨time, 0⟩ 1 1
+  have bounds := RationalMap.matrixAction_denominator_lower imageMatrix image.coordinates.val ⟨time, 0⟩ 1 1
     (by decide) (by decide) ⟨constant 2, constant (-1), constant 0, constant 1⟩
     ⟨coordinate 0, coordinate 1⟩
   change 1 ≤ _ ∧ 1 ≤ _ at bounds
@@ -8535,13 +8435,13 @@ private theorem image_denominator {curve : RationalCurve} (prepared : Turning.Pr
   have square := Bounds.Square.sq_le_sq_of_nonneg product (by decide : (0 : Rational) ≤ 1)
     ((by decide : (0 : Rational) ≤ 1).trans product)
   refine ⟨image.defined time sourceDefined (imageMatrix_defined ⟨time, 0⟩), ?_⟩
-  rewrite [image.2.1.denominator_coordinates, real_norm]
+  rewrite [image.horizontal.denominator_coordinates, real_norm]
   exact square
 
 /-- Construct the one missing image comparison from its actual raw denominator and point floors. -/
 private def imageComparison {curve : RationalCurve} (prepared : Turning.Prepared curve 0 1)
     (image : Turning.Prepared.MatrixImage prepared imageMatrix)
-    (target : Turning.Prepared image.2.1.curve 0 1)
+    (target : Turning.Prepared image.horizontal.curve 0 1)
     (denominator : ∀ time, curve.denominatorAt time = 1)
     (coordinates : Rational → Rational) (points : ∀ time, ImagePosition target time (coordinates time)) :
     Winding.Comparison target.edge 5 :=
@@ -8627,10 +8527,10 @@ private theorem comparison_intervals {firstCurve lastCurve : RationalCurve}
 /-- The genuine unreduced image path is its actual denominator multiple of the retained matrix action. -/
 private theorem image_raw_action {curve : RationalCurve} (prepared : Turning.Prepared curve 0 1)
     (image : Turning.Prepared.MatrixImage prepared imageMatrix)
-    (target : Turning.Prepared image.2.1.curve 0 1) (time : Rational)
+    (target : Turning.Prepared image.horizontal.curve 0 1) (time : Rational)
     (denominator : curve.denominatorAt time = 1) :
     Turn.Path.value target.edge 5 time =
-      Pair.scale (image.2.1.curve.denominatorAt time).normSq
+      Pair.scale (image.horizontal.curve.denominatorAt time).normSq
         ⟨2 * (Turn.Path.value prepared.edge 5 time).re + (-1) * (Turn.Path.value prepared.edge 5 time).im,
           1 * (Turn.Path.value prepared.edge 5 time).im⟩ := by
   have defined : curve.denominatorAt time ≠ 0 := by
@@ -8666,7 +8566,7 @@ private def ScanReadings {firstEdge lastEdge : Purelib.Polynomial.Dense.Rational
 /-- Positive triangular geometry relates the same two retained independent comparisons. -/
 private theorem image_readings_generic {curve : RationalCurve} (prepared : Turning.Prepared curve 0 1)
     (image : Turning.Prepared.MatrixImage prepared imageMatrix)
-    (target : Turning.Prepared image.2.1.curve 0 1)
+    (target : Turning.Prepared image.horizontal.curve 0 1)
     (source : Winding.Comparison prepared.edge 5)
     (comparison : Winding.Comparison target.edge 5)
     (denominator : ∀ time, curve.denominatorAt time = 1) : ScanReadings source comparison := by
@@ -8676,7 +8576,7 @@ private theorem image_readings_generic {curve : RationalCurve} (prepared : Turni
     decide
   have actual := source.positive_triangular_readings comparison
     (comparison_intervals prepared target source comparison) proper
-    (fun _ => 2) (fun _ => -1) (fun _ => 1) (fun time => (image.2.1.curve.denominatorAt time).normSq)
+    (fun _ => 2) (fun _ => -1) (fun _ => 1) (fun time => (image.horizontal.curve.denominatorAt time).normSq)
     2 1 1 (by decide) (by decide) (by decide) (fun _ _ => by constructor; decide; constructor <;> decide)
     (fun time _ => target.scale_positive time (image_denominator prepared image time (denominator time)).1)
     (fun time _ => image_raw_action prepared image target time (denominator time))

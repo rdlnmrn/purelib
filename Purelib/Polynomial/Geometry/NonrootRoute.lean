@@ -14,7 +14,7 @@ import Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Polynomial.Elimination.Axis.Preparation
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Polynomial.Geometry.Grid.Extension.Path
+import Purelib.Polynomial.Geometry.Grid.Extension.NonrootConnector
 import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
 

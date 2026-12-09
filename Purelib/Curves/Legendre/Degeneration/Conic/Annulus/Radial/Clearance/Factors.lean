@@ -176,7 +176,7 @@ theorem cofactor_movement_half (site : Fin 2) (parameter : Canonical) (original 
     (inside : (box site parameter original regular).Contains value) :
     Norm.Basic.normSq (UnitRoot.seed site ^ 2 - (unitPolynomial site).eval value) ≤ (1 / 2 : Fraction.Rational) :=
   (cofactor_movement_le site parameter original regular inside).trans
-    ((Arithmetic.mul_le_mul_of_nonneg_left_direct (halfGap_bound site parameter bound)
+    ((Arithmetic.mul_le_mul_of_nonneg_left_direct (halfGap_normSq_le site parameter bound)
       (by decide +kernel)).trans (by decide +kernel))
 
 /-- An original paid parallel-quarter target ordinate remains in the source's identical retained signed square.

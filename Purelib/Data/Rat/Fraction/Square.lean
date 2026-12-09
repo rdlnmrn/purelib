@@ -2,7 +2,7 @@ module
 import Purelib.Data.Int.Arithmetic
 public import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction
-public import Purelib.Data.Nat.Coprime.Arithmetic
+import Purelib.Data.Nat.Coprime.Arithmetic
 
 open Purelib.Data.Nat
 

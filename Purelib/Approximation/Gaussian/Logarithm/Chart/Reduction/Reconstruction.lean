@@ -1,5 +1,5 @@
 module
-public import Purelib.Data.Rat.Fraction.Compatibility
+import Purelib.Data.Rat.Fraction.Compatibility
 public import Purelib.Approximation.Gaussian.Equivalence.Coherence
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Approximation.Gaussian.Equivalence

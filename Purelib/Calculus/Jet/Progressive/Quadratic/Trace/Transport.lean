@@ -43,54 +43,132 @@ set_option genInjectivity false in
 
 The increment and certificate sequence are parameters, preserving their identity. The retained scale and center bound
 control the increment, base, output, slope and remainder at all displayed indices. -/
-structure Transport (increment : Nat →
-  Canonical)
+structure Transport (increment : Nat → Canonical)
     (certificates : (index : Nat) → Certificate (increment index)) where
-  /-- The common rational scale of the geometric closeness allowance. -/ errorScale : Rat.Fraction.Rational
-  /-- The common geometric error scale is nonnegative. -/ errorScale_nonneg : 0 ≤ errorScale
-  /-- The increment samples at any two ordered indices differ by quadrance at most the earlier geometric allowance. -/
-    increment_later_close : ∀ {earlier later : Nat}, earlier ≤ later →
-    Canonical.normSq (increment later - increment earlier) ≤
-      quarterRadius errorScale earlier
-  /-- The base samples at any two ordered indices differ by quadrance at most the earlier geometric allowance. -/
-    base_later_close : ∀ {earlier later : Nat}, earlier ≤ later →
-    Canonical.normSq ((certificates later).base - (certificates earlier).base) ≤
-      quarterRadius errorScale earlier
-  /-- The output samples at any two ordered indices differ by quadrance at most the earlier geometric allowance. -/
-    output_later_close : ∀ {earlier later : Nat}, earlier ≤ later →
-    Canonical.normSq ((certificates later).output - (certificates earlier).output) ≤
-      quarterRadius errorScale earlier
-  /-- The slope samples at any two ordered indices differ by quadrance at most the earlier geometric allowance. -/
-    slope_later_close : ∀ {earlier later : Nat}, earlier ≤ later →
-    Canonical.normSq ((certificates later).slope - (certificates earlier).slope) ≤
-      quarterRadius errorScale earlier
-  /-- The remainder samples at any two ordered indices differ by quadrance at most the earlier geometric allowance. -/
-    remainder_later_close : ∀ {earlier later : Nat}, earlier ≤ later →
-    Canonical.normSq ((certificates later).remainder -
-      (certificates earlier).remainder) ≤
-        quarterRadius errorScale earlier
-  /-- The common rational upper bound for the five displayed quadrances. -/ centerBound : Rat.Fraction.Rational
-  /-- The common quadrance bound is nonnegative. -/ centerBound_nonneg : 0 ≤ centerBound
-  /-- Every displayed increment sample has quadrance at most the common center bound. -/ increment_bounded : ∀ index,
-    Canonical.normSq (increment index) ≤ centerBound
-  /-- Every displayed base sample has quadrance at most the common center bound. -/ base_bounded : ∀ index,
-    Canonical.normSq (certificates index).base ≤ centerBound
-  /-- Every displayed output sample has quadrance at most the common center bound. -/ output_bounded : ∀ index,
-    Canonical.normSq (certificates index).output ≤ centerBound
-  /-- Every displayed slope sample has quadrance at most the common center bound. -/ slope_bounded : ∀ index,
-    Canonical.normSq (certificates index).slope ≤ centerBound
-  /-- Every displayed remainder sample has quadrance at most the common center bound. -/ remainder_bounded : ∀ index,
-    Canonical.normSq (certificates index).remainder ≤ centerBound
+  /-- The common rational scale of the geometric closeness allowance. -/
+  errorScale : Rat.Fraction.Rational
+  /-- The common rational upper bound for the five displayed quadrances. -/
+  centerBound : Rat.Fraction.Rational
+  /-- Geometric closeness laws for the increment, base, output, slope and remainder sequences. -/
+  closeness : TraceClosenessLaws increment
+    (fun index => (certificates index).base)
+    (fun index => (certificates index).output)
+    (fun index => (certificates index).slope)
+    (fun index => (certificates index).remainder)
+    errorScale
+  /-- Uniform quadrance bounds for the increment, base, output, slope and remainder sequences. -/
+  bounds : TraceBoundLaws increment
+    (fun index => (certificates index).base)
+    (fun index => (certificates index).output)
+    (fun index => (certificates index).slope)
+    (fun index => (certificates index).remainder)
+    centerBound
 
 constructive_injectivity Transport
 
-namespace Transport.mk
+namespace Transport
 
-end Transport.mk
+open Purelib.Data in
+open Purelib.Calculus.Jet.Quadratic.Basic in
+/-- The common geometric error scale is nonnegative. -/
+theorem errorScale_nonneg {increment : Nat → Canonical}
+    {certificates : (index : Nat) → Certificate (increment index)}
+    (transport : Transport increment certificates) : 0 ≤ transport.errorScale :=
+  transport.closeness.errorScale_nonneg
 
-namespace Transport.mk
+open Purelib.Calculus.Jet.Quadratic.Basic in
+/-- The increment samples at any two ordered indices differ by quadrance at most the earlier geometric allowance. -/
+theorem increment_later_close {increment : Nat → Canonical}
+    {certificates : (index : Nat) → Certificate (increment index)}
+    (transport : Transport increment certificates) {earlier later : Nat} (order : earlier ≤ later) :
+    Canonical.normSq (increment later - increment earlier) ≤ quarterRadius transport.errorScale earlier :=
+  transport.closeness.increment_later_close order
 
-end Transport.mk
+open Purelib.Calculus.Jet.Quadratic.Basic in
+/-- The base samples at any two ordered indices differ by quadrance at most the earlier geometric allowance. -/
+theorem base_later_close {increment : Nat → Canonical}
+    {certificates : (index : Nat) → Certificate (increment index)}
+    (transport : Transport increment certificates) {earlier later : Nat} (order : earlier ≤ later) :
+    Canonical.normSq ((certificates later).base - (certificates earlier).base) ≤
+      quarterRadius transport.errorScale earlier :=
+  transport.closeness.base_later_close order
+
+open Purelib.Calculus.Jet.Quadratic.Basic in
+/-- The output samples at any two ordered indices differ by quadrance at most the earlier geometric allowance. -/
+theorem output_later_close {increment : Nat → Canonical}
+    {certificates : (index : Nat) → Certificate (increment index)}
+    (transport : Transport increment certificates) {earlier later : Nat} (order : earlier ≤ later) :
+    Canonical.normSq ((certificates later).output - (certificates earlier).output) ≤
+      quarterRadius transport.errorScale earlier :=
+  transport.closeness.output_later_close order
+
+open Purelib.Calculus.Jet.Quadratic.Basic in
+/-- The slope samples at any two ordered indices differ by quadrance at most the earlier geometric allowance. -/
+theorem slope_later_close {increment : Nat → Canonical}
+    {certificates : (index : Nat) → Certificate (increment index)}
+    (transport : Transport increment certificates) {earlier later : Nat} (order : earlier ≤ later) :
+    Canonical.normSq ((certificates later).slope - (certificates earlier).slope) ≤
+      quarterRadius transport.errorScale earlier :=
+  transport.closeness.slope_later_close order
+
+open Purelib.Calculus.Jet.Quadratic.Basic in
+/-- The remainder samples at any two ordered indices differ by quadrance at most the earlier geometric allowance. -/
+theorem remainder_later_close {increment : Nat → Canonical}
+    {certificates : (index : Nat) → Certificate (increment index)}
+    (transport : Transport increment certificates) {earlier later : Nat} (order : earlier ≤ later) :
+    Canonical.normSq ((certificates later).remainder - (certificates earlier).remainder) ≤
+      quarterRadius transport.errorScale earlier :=
+  transport.closeness.remainder_later_close order
+
+open Purelib.Data in
+open Purelib.Calculus.Jet.Quadratic.Basic in
+/-- The common quadrance bound is nonnegative. -/
+theorem centerBound_nonneg {increment : Nat → Canonical}
+    {certificates : (index : Nat) → Certificate (increment index)}
+    (transport : Transport increment certificates) : 0 ≤ transport.centerBound :=
+  transport.bounds.centerBound_nonneg
+
+open Purelib.Calculus.Jet.Quadratic.Basic in
+/-- Every displayed increment sample has quadrance at most the common center bound. -/
+theorem increment_bounded {increment : Nat → Canonical}
+    {certificates : (index : Nat) → Certificate (increment index)}
+    (transport : Transport increment certificates) (index : Nat) :
+    Canonical.normSq (increment index) ≤ transport.centerBound :=
+  transport.bounds.increment_bounded index
+
+open Purelib.Calculus.Jet.Quadratic.Basic in
+/-- Every displayed base sample has quadrance at most the common center bound. -/
+theorem base_bounded {increment : Nat → Canonical}
+    {certificates : (index : Nat) → Certificate (increment index)}
+    (transport : Transport increment certificates) (index : Nat) :
+    Canonical.normSq (certificates index).base ≤ transport.centerBound :=
+  transport.bounds.base_bounded index
+
+open Purelib.Calculus.Jet.Quadratic.Basic in
+/-- Every displayed output sample has quadrance at most the common center bound. -/
+theorem output_bounded {increment : Nat → Canonical}
+    {certificates : (index : Nat) → Certificate (increment index)}
+    (transport : Transport increment certificates) (index : Nat) :
+    Canonical.normSq (certificates index).output ≤ transport.centerBound :=
+  transport.bounds.output_bounded index
+
+open Purelib.Calculus.Jet.Quadratic.Basic in
+/-- Every displayed slope sample has quadrance at most the common center bound. -/
+theorem slope_bounded {increment : Nat → Canonical}
+    {certificates : (index : Nat) → Certificate (increment index)}
+    (transport : Transport increment certificates) (index : Nat) :
+    Canonical.normSq (certificates index).slope ≤ transport.centerBound :=
+  transport.bounds.slope_bounded index
+
+open Purelib.Calculus.Jet.Quadratic.Basic in
+/-- Every displayed remainder sample has quadrance at most the common center bound. -/
+theorem remainder_bounded {increment : Nat → Canonical}
+    {certificates : (index : Nat) → Certificate (increment index)}
+    (transport : Transport increment certificates) (index : Nat) :
+    Canonical.normSq (certificates index).remainder ≤ transport.centerBound :=
+  transport.bounds.remainder_bounded index
+
+end Transport
 
 open Purelib.Data in
 open Purelib.Calculus.Jet.Quadratic.Basic in
@@ -98,25 +176,14 @@ open Purelib.Calculus.Jet.Quadratic.Basic in
 
 The resulting trace uses exactly the supplied sequence, scale, center bound and estimates; no samples or certificates
 are recomputed. -/
-def ofTransport {increment : Nat →
-  Canonical}
+def ofTransport {increment : Nat → Canonical}
     {certificates : (index : Nat) → Certificate (increment index)}
     (transport : Transport increment certificates) : Trace increment :=
   { certificate := certificates
     errorScale := transport.errorScale
-    errorScale_nonneg := transport.errorScale_nonneg
-    increment_later_close := transport.increment_later_close
-    base_later_close := transport.base_later_close
-    output_later_close := transport.output_later_close
-    slope_later_close := transport.slope_later_close
-    remainder_later_close := transport.remainder_later_close
     centerBound := transport.centerBound
-    centerBound_nonneg := transport.centerBound_nonneg
-    increment_bounded := transport.increment_bounded
-    base_bounded := transport.base_bounded
-    output_bounded := transport.output_bounded
-    slope_bounded := transport.slope_bounded
-    remainder_bounded := transport.remainder_bounded }
+    closeness := transport.closeness
+    bounds := transport.bounds }
 end Trace
 
 end Purelib.Calculus.Jet.Progressive.Quadratic.Trace

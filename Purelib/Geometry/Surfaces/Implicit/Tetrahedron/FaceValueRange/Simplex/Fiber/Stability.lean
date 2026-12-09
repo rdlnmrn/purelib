@@ -7,8 +7,8 @@ import Purelib.Data.Rat.Fraction.Order.Field
 
 namespace Purelib.Geometry.Surfaces.Implicit.FaceValueRange.Simplex.RowSigned
 
-open Purelib.Approximation.Rational.Bernstein (SignSeparated)
-open Purelib.Approximation.Rational.Bernstein.SignSeparated (clockScaleFloor secantFloor ratioWindow)
+open Purelib.Polynomial.Ascending.Rational.Bernstein (SignSeparated)
+open Purelib.Polynomial.Ascending.Rational.Bernstein.SignSeparated (clockScaleFloor secantFloor ratioWindow)
 open Purelib.Data.Rat
 open Fraction (Rational)
 open Fraction.Order

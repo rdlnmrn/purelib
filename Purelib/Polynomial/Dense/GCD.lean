@@ -14,7 +14,7 @@ import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Nat.Basic
 import Purelib.Tactic.Ring
 -- Existing public consumers use the retained order transport API through this owner.
-public import Mathlib.Order.Basic
+import Mathlib.Order.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!
@@ -38,6 +38,36 @@ variable {K : Type*} [ExplicitField K] [DecidableEq K]
 public abbrev CoefficientPolynomial (K : Type*) := DensePolynomial K
 
 set_option genInjectivity false in
+/-- Normalization, degree and nonvanishing laws for one extended Euclidean polynomial output. -/
+public structure BezoutStructuralLaws (p q gcd pFactor qFactor : CoefficientPolynomial K) : Prop where
+  /-- The retained common factor is already normalized. -/
+  normalized : gcd.normalize = gcd
+  /-- A nonzero left input bounds the natural degree of the common factor. -/
+  degreeLeLeft : p.isZero = false → gcd.natDegree ≤ p.natDegree
+  /-- A nonzero right input bounds the natural degree of the common factor. -/
+  degreeLeRight : q.isZero = false → gcd.natDegree ≤ q.natDegree
+  /-- The retained left cofactor is already normalized. -/
+  pFactorNormalized : pFactor.normalize = pFactor
+  /-- The retained right cofactor is already normalized. -/
+  qFactorNormalized : qFactor.normalize = qFactor
+  /-- At least one nonzero input forces the retained common factor to be nonzero. -/
+  nonzero : p.isZero = false ∨ q.isZero = false → gcd.isZero = false
+
+set_option genInjectivity false in
+/-- Pointwise Horner evaluation identities for one extended Euclidean polynomial output. -/
+public structure BezoutEvalLaws (p q gcd left right pFactor qFactor factorLeft factorRight :
+    CoefficientPolynomial K) : Prop where
+  /-- At each point, the common factor is the retained linear combination of the input polynomials. -/
+  identity : ∀ x : K, gcd.eval x = left.eval x * p.eval x + right.eval x * q.eval x
+  /-- At each point, the left input factors through the retained common factor and left cofactor. -/
+  pIdentity : ∀ x : K, p.eval x = gcd.eval x * pFactor.eval x
+  /-- At each point, the right input factors through the retained common factor and right cofactor. -/
+  qIdentity : ∀ x : K, q.eval x = gcd.eval x * qFactor.eval x
+  /-- At each point, the displayed combination of the two cofactors equals one. -/
+  factorIdentity : ∀ x : K,
+    1 = factorLeft.eval x * pFactor.eval x + factorRight.eval x * qFactor.eval x
+
+set_option genInjectivity false in
 /-- Output of finite extended Euclid, with the three identities needed by
 root and common-factor arguments exposed pointwise through Horner evaluation.
 
@@ -45,36 +75,82 @@ The original common factor and two original cofactors retain normalization, degr
 ordered coefficient polynomials certify both input factorizations and the same unit Bezout combination of the retained
 cofactors. -/
 public structure BezoutResult (p q : CoefficientPolynomial K) where
-  /-- The normalized polynomial common factor retained by the algorithm. -/ gcd : CoefficientPolynomial K
-  /-- The retained common factor is already normalized. -/ normalized : gcd.normalize = gcd
-  /-- A nonzero left input bounds the natural degree of the common factor. -/ degreeLeLeft : p.isZero = false →
-    gcd.natDegree ≤ p.natDegree
-  /-- A nonzero right input bounds the natural degree of the common factor. -/ degreeLeRight : q.isZero = false →
-    gcd.natDegree ≤ q.natDegree
-  /-- The coefficient multiplying the left input in the common-factor identity. -/ left : CoefficientPolynomial K
-  /-- The coefficient multiplying the right input in the common-factor identity. -/ right : CoefficientPolynomial K
-  /-- The retained cofactor of the left input. -/ pFactor : CoefficientPolynomial K
-  /-- The retained left cofactor is already normalized. -/ pFactorNormalized : pFactor.normalize = pFactor
-  /-- The retained cofactor of the right input. -/ qFactor : CoefficientPolynomial K
-  /-- The retained right cofactor is already normalized. -/ qFactorNormalized : qFactor.normalize = qFactor
-  /-- The coefficient multiplying the left cofactor in their unit Bezout identity. -/ factorLeft :
-    CoefficientPolynomial K
-  /-- The coefficient multiplying the right cofactor in their unit Bezout identity. -/ factorRight :
-    CoefficientPolynomial K
-  /-- At each point, the common factor is the retained linear combination of the input polynomials. -/ identity : ∀ x :
-    K,
-    gcd.eval x = left.eval x * p.eval x + right.eval x * q.eval x
-  /-- At each point, the left input factors through the retained common factor and left cofactor. -/ pIdentity : ∀ x :
-    K, p.eval x = gcd.eval x * pFactor.eval x
-  /-- At each point, the right input factors through the retained common factor and right cofactor. -/ qIdentity : ∀ x :
-    K, q.eval x = gcd.eval x * qFactor.eval x
-  /-- At each point, the displayed combination of the two cofactors equals one. -/ factorIdentity : ∀ x : K,
-    1 = factorLeft.eval x * pFactor.eval x +
-      factorRight.eval x * qFactor.eval x
-  /-- At least one nonzero input forces the retained common factor to be nonzero. -/ nonzero : p.isZero = false ∨
-    q.isZero = false → gcd.isZero = false
+  /-- The normalized polynomial common factor retained by the algorithm. -/
+  gcd : CoefficientPolynomial K
+  /-- The coefficient multiplying the left input in the common-factor identity. -/
+  left : CoefficientPolynomial K
+  /-- The coefficient multiplying the right input in the common-factor identity. -/
+  right : CoefficientPolynomial K
+  /-- The retained cofactor of the left input. -/
+  pFactor : CoefficientPolynomial K
+  /-- The retained cofactor of the right input. -/
+  qFactor : CoefficientPolynomial K
+  /-- The coefficient multiplying the left cofactor in their unit Bezout identity. -/
+  factorLeft : CoefficientPolynomial K
+  /-- The coefficient multiplying the right cofactor in their unit Bezout identity. -/
+  factorRight : CoefficientPolynomial K
+  /-- Normalization, degree and nonvanishing certificates for the retained polynomials. -/
+  structural : BezoutStructuralLaws p q gcd pFactor qFactor
+  /-- Pointwise Horner evaluation identities for the Bézout and factorization relations. -/
+  evalLaws : BezoutEvalLaws p q gcd left right pFactor qFactor factorLeft factorRight
 
 constructive_injectivity BezoutResult
+
+namespace BezoutResult
+
+variable {p q : CoefficientPolynomial K}
+
+/-- The retained common factor is already normalized. -/
+public theorem normalized (result : BezoutResult p q) : result.gcd.normalize = result.gcd :=
+  result.structural.normalized
+
+/-- A nonzero left input bounds the natural degree of the common factor. -/
+public theorem degreeLeLeft (result : BezoutResult p q) :
+    p.isZero = false → result.gcd.natDegree ≤ p.natDegree :=
+  result.structural.degreeLeLeft
+
+/-- A nonzero right input bounds the natural degree of the common factor. -/
+public theorem degreeLeRight (result : BezoutResult p q) :
+    q.isZero = false → result.gcd.natDegree ≤ q.natDegree :=
+  result.structural.degreeLeRight
+
+/-- The retained left cofactor is already normalized. -/
+public theorem pFactorNormalized (result : BezoutResult p q) :
+    result.pFactor.normalize = result.pFactor :=
+  result.structural.pFactorNormalized
+
+/-- The retained right cofactor is already normalized. -/
+public theorem qFactorNormalized (result : BezoutResult p q) :
+    result.qFactor.normalize = result.qFactor :=
+  result.structural.qFactorNormalized
+
+/-- At each point, the common factor is the retained linear combination of the input polynomials. -/
+public theorem identity (result : BezoutResult p q) :
+    ∀ x : K, result.gcd.eval x = result.left.eval x * p.eval x + result.right.eval x * q.eval x :=
+  result.evalLaws.identity
+
+/-- At each point, the left input factors through the retained common factor and left cofactor. -/
+public theorem pIdentity (result : BezoutResult p q) :
+    ∀ x : K, p.eval x = result.gcd.eval x * result.pFactor.eval x :=
+  result.evalLaws.pIdentity
+
+/-- At each point, the right input factors through the retained common factor and right cofactor. -/
+public theorem qIdentity (result : BezoutResult p q) :
+    ∀ x : K, q.eval x = result.gcd.eval x * result.qFactor.eval x :=
+  result.evalLaws.qIdentity
+
+/-- At each point, the displayed combination of the two cofactors equals one. -/
+public theorem factorIdentity (result : BezoutResult p q) :
+    ∀ x : K, 1 = result.factorLeft.eval x * result.pFactor.eval x +
+      result.factorRight.eval x * result.qFactor.eval x :=
+  result.evalLaws.factorIdentity
+
+/-- At least one nonzero input forces the retained common factor to be nonzero. -/
+public theorem nonzero (result : BezoutResult p q) :
+    p.isZero = false ∨ q.isZero = false → result.gcd.isZero = false :=
+  result.structural.nonzero
+
+end BezoutResult
 
 namespace BezoutResult.mk
 
@@ -90,52 +166,54 @@ namespace extendedGCD
 @[expose] public def zeroResult (p q : CoefficientPolynomial K) (qZero : q.isZero = true) :
     BezoutResult p q :=
   { gcd := p.normalize
-    normalized := DensePolynomial.normalize_normalize p
-    degreeLeLeft := by
-      intro _
-      rewrite [DensePolynomial.natDegree_normalize]
-      exact Nat.le_refl _
-    degreeLeRight := by
-      intro qNonzero
-      rw [qZero] at qNonzero
-      exact Bool.noConfusion qNonzero
     left := DensePolynomial.constant 1
     right := 0
     pFactor := (DensePolynomial.constant 1).normalize
-    pFactorNormalized := DensePolynomial.normalize_normalize _
     qFactor := 0
-    qFactorNormalized := DensePolynomial.normalize_zero
     factorLeft := DensePolynomial.constant 1
     factorRight := 0
-    identity := by
-      intro x
-      rewrite [DensePolynomial.eval_normalize, DensePolynomial.eval_constant,
-        DensePolynomial.eval_zero, one_mul, zero_mul, add_zero]
-      exact Eq.refl _
-    pIdentity := by
-      intro x
-      rewrite [DensePolynomial.eval_normalize, DensePolynomial.eval_normalize,
-        DensePolynomial.eval_constant, mul_one]
-      exact Eq.refl _
-    qIdentity := by
-      intro x
-      rewrite [DensePolynomial.eval_eq_zero_of_isZero qZero,
-        DensePolynomial.eval_normalize, DensePolynomial.eval_zero, mul_zero]
-      exact Eq.refl _
-    factorIdentity := by
-      intro x
-      rewrite [DensePolynomial.eval_normalize, DensePolynomial.eval_constant,
-        DensePolynomial.eval_zero, one_mul, zero_mul, add_zero]
-      exact Eq.refl _
-    nonzero := by
-      intro inputsNonzero
-      have pNonzero : p.isZero = false := by
-        rcases inputsNonzero with pNonzero | qNonzero
-        · exact pNonzero
-        · rw [qZero] at qNonzero
+    structural :=
+      { normalized := DensePolynomial.normalize_normalize p
+        degreeLeLeft := by
+          intro _
+          rewrite [DensePolynomial.natDegree_normalize]
+          exact Nat.le_refl _
+        degreeLeRight := by
+          intro qNonzero
+          rw [qZero] at qNonzero
           exact Bool.noConfusion qNonzero
-      change p.normalize.isZero = false
-      exact (DensePolynomial.isZero_normalize p).trans pNonzero }
+        pFactorNormalized := DensePolynomial.normalize_normalize _
+        qFactorNormalized := DensePolynomial.normalize_zero
+        nonzero := by
+          intro inputsNonzero
+          have pNonzero : p.isZero = false := by
+            rcases inputsNonzero with pNonzero | qNonzero
+            · exact pNonzero
+            · rw [qZero] at qNonzero
+              exact Bool.noConfusion qNonzero
+          change p.normalize.isZero = false
+          exact (DensePolynomial.isZero_normalize p).trans pNonzero }
+    evalLaws :=
+      { identity := by
+          intro x
+          rewrite [DensePolynomial.eval_normalize, DensePolynomial.eval_constant,
+            DensePolynomial.eval_zero, one_mul, zero_mul, add_zero]
+          exact Eq.refl _
+        pIdentity := by
+          intro x
+          rewrite [DensePolynomial.eval_normalize, DensePolynomial.eval_normalize,
+            DensePolynomial.eval_constant, mul_one]
+          exact Eq.refl _
+        qIdentity := by
+          intro x
+          rewrite [DensePolynomial.eval_eq_zero_of_isZero qZero,
+            DensePolynomial.eval_normalize, DensePolynomial.eval_zero, mul_zero]
+          exact Eq.refl _
+        factorIdentity := by
+          intro x
+          rewrite [DensePolynomial.eval_normalize, DensePolynomial.eval_constant,
+            DensePolynomial.eval_zero, one_mul, zero_mul, add_zero]
+          exact Eq.refl _ } }
 
 /-- Zero Euclidean fuel uses the original coefficient-count bound to certify the terminal right input. -/
 @[expose] public def zero :
@@ -166,89 +244,91 @@ updates the original ordered factors and Bezout coefficients. -/
     let recursiveResult := recursiveCall q dm.remainder remainderBound
     exact
       { gcd := recursiveResult.gcd
-        normalized := recursiveResult.normalized
-        degreeLeLeft := by
-          intro pNonzero
-          by_cases remainderZero : dm.remainder.isZero = true
-          · have qDegreeLe : q.natDegree ≤ p.natDegree := by
-              by_cases pSmaller : p.natDegree < q.natDegree
-              · have remainderEq : dm.remainder = p.normalize :=
-                  (DensePolynomial.divMod_of_natDegree_lt (p := p) (q := q) pSmaller).2
-                have normalizedNonzero : p.normalize.isZero = false := by
-                  exact (DensePolynomial.isZero_normalize p).trans pNonzero
-                have remainderNonzero : dm.remainder.isZero = false := by
-                  exact (congrArg
-                    (fun polynomial : CoefficientPolynomial K => polynomial.isZero)
-                    remainderEq).trans normalizedNonzero
-                rw [remainderZero] at remainderNonzero
-                exact Bool.noConfusion remainderNonzero
-              · exact Nat.le_of_not_gt pSmaller
-            exact (recursiveResult.degreeLeLeft qNonzero).trans qDegreeLe
-          · have remainderNonzero : dm.remainder.isZero = false :=
-                Decide.bool_eq_false_of_not_eq_true dm.remainder.isZero remainderZero
-            have remainderCountLe :
-                dm.remainder.degreeCount ≤ p.degreeCount := by
-              exact DensePolynomial.divMod_remainder_degreeCount_le p q
-            have remainderCount :=
-              DensePolynomial.natDegree_add_one_eq_degreeCount remainderNonzero
-            have pCount := DensePolynomial.natDegree_add_one_eq_degreeCount pNonzero
-            have degreeLe : dm.remainder.natDegree ≤ p.natDegree := by
-              rewrite [← remainderCount, ← pCount] at remainderCountLe
-              exact Nat.le_of_succ_le_succ remainderCountLe
-            exact (recursiveResult.degreeLeRight remainderNonzero).trans degreeLe
-        degreeLeRight := by
-          intro qNonzeroProof
-          exact recursiveResult.degreeLeLeft qNonzeroProof
         left := recursiveResult.right
         right := recursiveResult.left - recursiveResult.right * dm.quotient
         pFactor := recursiveResult.qFactor +
           recursiveResult.pFactor * dm.quotient
-        pFactorNormalized := DensePolynomial.normalize_add _ _
         qFactor := recursiveResult.pFactor
-        qFactorNormalized := recursiveResult.pFactorNormalized
         factorLeft := recursiveResult.factorRight
         factorRight := recursiveResult.factorLeft -
           recursiveResult.factorRight * dm.quotient
-        identity := by
-          intro x
-          rw [DensePolynomial.eval_sub, DensePolynomial.eval_mul]
-          calc
-            recursiveResult.gcd.eval x =
-                recursiveResult.left.eval x * q.eval x +
-                  recursiveResult.right.eval x * dm.remainder.eval x :=
-              recursiveResult.identity x
-            _ = recursiveResult.right.eval x * p.eval x +
-                (recursiveResult.left.eval x -
-                  recursiveResult.right.eval x * dm.quotient.eval x) *
-                  q.eval x := by
-              rw [← DensePolynomial.divMod_eval_equation p q x]
+        structural :=
+          { normalized := recursiveResult.normalized
+            degreeLeLeft := by
+              intro pNonzero
+              by_cases remainderZero : dm.remainder.isZero = true
+              · have qDegreeLe : q.natDegree ≤ p.natDegree := by
+                  by_cases pSmaller : p.natDegree < q.natDegree
+                  · have remainderEq : dm.remainder = p.normalize :=
+                      (DensePolynomial.divMod_of_natDegree_lt (p := p) (q := q) pSmaller).2
+                    have normalizedNonzero : p.normalize.isZero = false := by
+                      exact (DensePolynomial.isZero_normalize p).trans pNonzero
+                    have remainderNonzero : dm.remainder.isZero = false := by
+                      exact (congrArg
+                        (fun polynomial : CoefficientPolynomial K => polynomial.isZero)
+                        remainderEq).trans normalizedNonzero
+                    rw [remainderZero] at remainderNonzero
+                    exact Bool.noConfusion remainderNonzero
+                  · exact Nat.le_of_not_gt pSmaller
+                exact (recursiveResult.degreeLeLeft qNonzero).trans qDegreeLe
+              · have remainderNonzero : dm.remainder.isZero = false :=
+                    Decide.bool_eq_false_of_not_eq_true dm.remainder.isZero remainderZero
+                have remainderCountLe :
+                    dm.remainder.degreeCount ≤ p.degreeCount := by
+                  exact DensePolynomial.divMod_remainder_degreeCount_le p q
+                have remainderCount :=
+                  DensePolynomial.natDegree_add_one_eq_degreeCount remainderNonzero
+                have pCount := DensePolynomial.natDegree_add_one_eq_degreeCount pNonzero
+                have degreeLe : dm.remainder.natDegree ≤ p.natDegree := by
+                  rewrite [← remainderCount, ← pCount] at remainderCountLe
+                  exact Nat.le_of_succ_le_succ remainderCountLe
+                exact (recursiveResult.degreeLeRight remainderNonzero).trans degreeLe
+            degreeLeRight := by
+              intro qNonzeroProof
+              exact recursiveResult.degreeLeLeft qNonzeroProof
+            pFactorNormalized := DensePolynomial.normalize_add _ _
+            qFactorNormalized := recursiveResult.pFactorNormalized
+            nonzero := by
+              intro _
+              apply recursiveResult.nonzero
+              exact Or.inl qNonzero }
+        evalLaws :=
+          { identity := by
+              intro x
+              rw [DensePolynomial.eval_sub, DensePolynomial.eval_mul]
+              calc
+                recursiveResult.gcd.eval x =
+                    recursiveResult.left.eval x * q.eval x +
+                      recursiveResult.right.eval x * dm.remainder.eval x :=
+                  recursiveResult.identity x
+                _ = recursiveResult.right.eval x * p.eval x +
+                    (recursiveResult.left.eval x -
+                      recursiveResult.right.eval x * dm.quotient.eval x) *
+                      q.eval x := by
+                  rw [← DensePolynomial.divMod_eval_equation p q x]
+                  ring1
+            pIdentity := by
+              intro x
+              rw [DensePolynomial.eval_add, DensePolynomial.eval_mul, ← DensePolynomial.divMod_eval_equation p q x,
+                recursiveResult.pIdentity x, recursiveResult.qIdentity x]
               ring1
-        pIdentity := by
-          intro x
-          rw [DensePolynomial.eval_add, DensePolynomial.eval_mul, ← DensePolynomial.divMod_eval_equation p q x,
-            recursiveResult.pIdentity x, recursiveResult.qIdentity x]
-          ring1
-        qIdentity := recursiveResult.pIdentity
-        factorIdentity := by
-          intro x
-          rw [DensePolynomial.eval_add, DensePolynomial.eval_mul, DensePolynomial.eval_sub,
-            DensePolynomial.eval_mul]
-          calc
-            1 = recursiveResult.factorLeft.eval x *
-                  recursiveResult.pFactor.eval x +
-                recursiveResult.factorRight.eval x *
-                  recursiveResult.qFactor.eval x :=
-              recursiveResult.factorIdentity x
-            _ = recursiveResult.factorRight.eval x *
-                  (recursiveResult.qFactor.eval x +
-                    recursiveResult.pFactor.eval x * dm.quotient.eval x) +
-                (recursiveResult.factorLeft.eval x -
-                  recursiveResult.factorRight.eval x * dm.quotient.eval x) *
-                  recursiveResult.pFactor.eval x := by ring1
-        nonzero := by
-          intro _
-          apply recursiveResult.nonzero
-          exact Or.inl qNonzero }
+            qIdentity := recursiveResult.pIdentity
+            factorIdentity := by
+              intro x
+              rw [DensePolynomial.eval_add, DensePolynomial.eval_mul, DensePolynomial.eval_sub,
+                DensePolynomial.eval_mul]
+              calc
+                1 = recursiveResult.factorLeft.eval x *
+                      recursiveResult.pFactor.eval x +
+                    recursiveResult.factorRight.eval x *
+                      recursiveResult.qFactor.eval x :=
+                  recursiveResult.factorIdentity x
+                _ = recursiveResult.factorRight.eval x *
+                      (recursiveResult.qFactor.eval x +
+                        recursiveResult.pFactor.eval x * dm.quotient.eval x) +
+                    (recursiveResult.factorLeft.eval x -
+                      recursiveResult.factorRight.eval x * dm.quotient.eval x) *
+                      recursiveResult.pFactor.eval x := by ring1 } }
 
 end extendedGCD
 

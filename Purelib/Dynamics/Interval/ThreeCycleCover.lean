@@ -215,13 +215,13 @@ def build {first second third : CoherentNamed}
     firstSecondDistinct
     (firstThirdDistinct_of_cycle firstStep thirdStep firstSecondDistinct)
     (secondThirdDistinct_of_cycle secondStep thirdStep firstSecondDistinct)
-  have possible := orientation sorted.lower sorted.middle sorted.upper sorted.lower_ne_middle
-    sorted.lower_ne_upper sorted.middle_ne_upper
+  have possible := orientation sorted.lower sorted.middle sorted.upper sorted.orderLaws.lower_ne_middle
+    sorted.orderLaws.lower_ne_upper sorted.orderLaws.middle_ne_upper
   if forward : next sorted.lower = sorted.middle then
     have rest : next sorted.middle = sorted.upper ∧ next sorted.upper = sorted.lower := by
       rcases possible with ordered | reversed
       · exact ordered.2
-      · exact False.elim (sorted.middle_ne_upper (forward.symm.trans reversed.1))
+      · exact False.elim (sorted.orderLaws.middle_ne_upper (forward.symm.trans reversed.1))
     let graph := Forward.build polynomial (Sidecar.threeChannels first second third sorted.lower)
       (Sidecar.threeChannels first second third sorted.middle) (Sidecar.threeChannels first second third sorted.upper)
       sorted.lower_middle sorted.middle_upper

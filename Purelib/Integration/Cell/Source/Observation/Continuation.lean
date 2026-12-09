@@ -1,7 +1,8 @@
 module
+public import Purelib.Data.List.Attach
 public import Purelib.Integration.Cell.Source.Observation
 public import Purelib.Integration.Cell.Source.Producer
-import Purelib.Data.List.Map
+public import Purelib.Data.List.Map
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!

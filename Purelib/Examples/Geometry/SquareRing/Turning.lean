@@ -223,18 +223,19 @@ variable {metric : Field} {grid clock : Quadrature} {spatial : Nat}
     ring metric grid clock spatial)
 
 /-- The original slot observation in the same full-turn units as its retained component. -/
-private def normalizedCorner (slot : Slot) : Rational := samples.exterior.corners.get slot / samples.divisor
+private def normalizedCorner (slot : Slot) : Rational :=
+  samples.exterior.corners.get slot / samples.divisorCache.value
 
 /-- The exact observer corner adopts the original Gram form, turn rays, clock and reference divisor. -/
 private theorem normalizedCorner_eq (slot : Slot) :
     normalizedCorner samples slot =
       (metric.formAt (points (originalEdge slot).finish)).affineCornerReading grid clock (ray slot) (ray (next slot)) :=
     by
-  let saved := samples.jets
+  let saved := samples.jetsCache.value
   have successor : saved.boundary.traversal.forward slot = next slot :=
     congrArg (fun value => value.traversal.forward slot) (saved_boundary saved)
   unfold normalizedCorner
-  rw [samples.exterior.corners_eq, samples.divisor_eq]
+  rw [samples.exterior.corners_eq, samples.divisorCache.eq]
   unfold Gram.affineCornerReading
   apply congrArg (fun total : Rational => total / grid.fullTurnDenominator)
   apply ClockCell.taggedReading_congr
@@ -252,13 +253,14 @@ private theorem normalizedCorner_eq (slot : Slot) :
   rw [show vertex = _ from terminal, show incoming = _ from first, show outgoing = _ from last, successor]
 
 /-- The retained component sums its individual normalized original corner slots. -/
-private theorem cornerComponent_readback (i : Fin samples.jets.boundary.decomposition.components.length) :
-    samples.cornerComponent i = (((samples.jets.boundary.component i).nodes).map (normalizedCorner samples)).sum := by
+private theorem cornerComponent_readback (i : Fin samples.jetsCache.value.boundary.decomposition.components.length) :
+    samples.cornerComponent i =
+      (((samples.jetsCache.value.boundary.component i).nodes).map (normalizedCorner samples)).sum := by
   rw [samples.cornerComponent_eq]
-  let nodes := (samples.jets.boundary.component i).nodes
+  let nodes := (samples.jetsCache.value.boundary.component i).nodes
   let raw (slot : Slot) := samples.exterior.corners.get slot
-  have distributed := Rat.Linear.sum_mul_right raw samples.divisor⁻¹ nodes
-  change (nodes.map raw).sum / samples.divisor = _
+  have distributed := Rat.Linear.sum_mul_right raw samples.divisorCache.value⁻¹ nodes
+  change (nodes.map raw).sum / samples.divisorCache.value = _
   rw [Fraction.Field.div_eq_mul_inv_direct, ← distributed]
   exact Rat.Linear.sum_congr _ _ nodes (fun _ _ => rfl)
 
@@ -268,11 +270,12 @@ end
 public theorem observed_corner_cycle_count {metric : Field} {grid clock : Quadrature} {spatial : Nat}
     (samples : @Sewing.PeriodSamples 8 16 strips (fun _ => []) points layout identifications preparation Contains
       ring metric grid clock spatial) :
-    samples.jets.boundary.decomposition.components.length = 2 := by
+    samples.jetsCache.value.boundary.decomposition.components.length = 2 := by
   have count := congrArg (fun labels : List (List (Fin 16)) => labels.length) boundaryLabels_eq
   unfold boundaryLabels at count
   rw [Map.length_map] at count
-  exact (congrArg (fun value => value.decomposition.components.length) (saved_boundary samples.jets)).trans count
+  exact (congrArg (fun value => value.decomposition.components.length)
+    (saved_boundary samples.jetsCache.value)).trans count
 
 /-- On the shared Euclidean grid, the original outer and inner cycles read exactly one and minus one.
 
@@ -282,9 +285,9 @@ collinear subdivisions remain in the lists and contribute zero.
 public theorem euclidean_corner_winding {grid : Quadrature} {spatial : Nat}
     (samples : @Sewing.PeriodSamples 8 16 strips (fun _ => []) points layout identifications preparation Contains
       ring Metric.euclidean grid grid spatial)
-    (component : Fin samples.jets.boundary.decomposition.components.length) :
+    (component : Fin samples.jetsCache.value.boundary.decomposition.components.length) :
     samples.cornerComponent component = (if component.val = 0 then 1 else -1) := by
-  let nodes := (samples.jets.boundary.component component).nodes
+  let nodes := (samples.jetsCache.value.boundary.component component).nodes
   rw [cornerComponent_readback samples]
   have each (slot : Slot) (_member : slot ∈ nodes) : normalizedCorner samples slot = expected slot := by
     rw [normalizedCorner_eq samples]
@@ -301,7 +304,7 @@ public theorem euclidean_corner_winding {grid : Quadrature} {spatial : Nat}
       rw [choiceOriginal] at actual
       rw [actual.2.1, actual.2.2]
       exact Gram.affineCornerReading_axis_unit grid choice.speed actual.1 choice.verticalFirst choice.sameSign
-  exact (Rat.Linear.sum_congr _ _ nodes each).trans (cycle_counts samples.jets component).2
+  exact (Rat.Linear.sum_congr _ _ nodes each).trans (cycle_counts samples.jetsCache.value component).2
 
 /-- One original varying-metric corner pays its signed angle, with zero error at straight subdivisions. -/
 private theorem varying_corner_paid {grid clock : Quadrature} {spatial : Nat}
@@ -345,16 +348,16 @@ same physical endpoint of each true turn.
 public theorem varying_corner_winding {grid clock : Quadrature} {spatial : Nat}
     (samples : @Sewing.PeriodSamples 8 16 strips (fun _ => []) points layout identifications preparation Contains
       ring Metric.varying grid clock spatial)
-    (component : Fin samples.jets.boundary.decomposition.components.length) :
+    (component : Fin samples.jetsCache.value.boundary.decomposition.components.length) :
     Fraction.abs (samples.cornerComponent component - (if component.val = 0 then 1 else -1)) ≤
       Gram.axisCornerClockBudget grid clock cornerDeterminants := by
-  let nodes := (samples.jets.boundary.component component).nodes
+  let nodes := (samples.jetsCache.value.boundary.component component).nodes
   let budget := Gram.axisCornerClockBudget grid clock cornerDeterminants
   let localError (slot : Slot) := cornerWeight slot * (budget / 4)
   have each (slot : Slot) (_member : slot ∈ nodes) :
       Fraction.abs (normalizedCorner samples slot - expected slot) ≤ localError slot :=
     varying_corner_paid samples slot
-  have counted := cycle_counts samples.jets component
+  have counted := cycle_counts samples.jetsCache.value component
   rw [cornerComponent_readback samples, ← counted.2]
   have fold := Rat.sum_sub_le (normalizedCorner samples) expected localError nodes each
   have mass : (nodes.map localError).sum = budget := by
@@ -384,7 +387,7 @@ private theorem corner_total_eq {metric : Field} {grid clock : Quadrature} {spat
     (samples : @Sewing.PeriodSamples 8 16 strips (fun _ => []) points layout identifications preparation Contains
       ring metric grid clock spatial) :
     samples.corners = (List.ofFn samples.cornerComponent).sum := by
-  let saved := samples.jets.boundary
+  let saved := samples.jetsCache.value.boundary
   let components := saved.decomposition.components
   let occurrences := List.ofFn (fun slot : Slot => slot)
   let normalized := normalizedCorner samples
@@ -394,7 +397,7 @@ private theorem corner_total_eq {metric : Field} {grid clock : Quadrature} {spat
     have original : List.ofFn samples.exterior.corners.get = occurrences.map raw :=
       (OfFn.Basic.map_ofFn (function := fun slot : Slot => slot) (transform := raw)).symm
     rw [original, Fraction.Field.div_eq_mul_inv_direct]
-    have folded := Rat.Linear.sum_mul_right raw samples.divisor⁻¹ occurrences
+    have folded := Rat.Linear.sum_mul_right raw samples.divisorCache.value⁻¹ occurrences
     exact folded.symm.trans (Rat.Linear.sum_congr _ _ occurrences (fun _ _ => rfl))
   have original := sum_perm normalized saved.inventory_permutation
   have componentsOriginal : components = List.ofFn saved.component :=
@@ -411,11 +414,13 @@ private theorem corner_total_two {metric : Field} {grid clock : Quadrature} {spa
     (samples : @Sewing.PeriodSamples 8 16 strips (fun _ => []) points layout identifications preparation Contains
       ring metric grid clock spatial) :
     let arity := observed_corner_cycle_count samples
-    let outer : Fin samples.jets.boundary.decomposition.components.length := ⟨0, arity.symm ▸ (by decide +kernel)⟩
-    let hole : Fin samples.jets.boundary.decomposition.components.length := ⟨1, arity.symm ▸ (by decide +kernel)⟩
+    let outer : Fin samples.jetsCache.value.boundary.decomposition.components.length :=
+      ⟨0, arity.symm ▸ (by decide +kernel)⟩
+    let hole : Fin samples.jetsCache.value.boundary.decomposition.components.length :=
+      ⟨1, arity.symm ▸ (by decide +kernel)⟩
     samples.corners = samples.cornerComponent outer + samples.cornerComponent hole := by
   let arity := observed_corner_cycle_count samples
-  let original (index : Fin 2) : Fin samples.jets.boundary.decomposition.components.length :=
+  let original (index : Fin 2) : Fin samples.jetsCache.value.boundary.decomposition.components.length :=
     ⟨index.val, arity.symm ▸ index.isLt⟩
   have matching : List.ofFn samples.cornerComponent =
       List.ofFn (fun index => samples.cornerComponent (original index)) :=
@@ -431,8 +436,10 @@ public theorem euclidean_corner_total {grid : Quadrature} {spatial : Nat}
       ring Metric.euclidean grid grid spatial) :
     samples.corners = 0 := by
   let arity := observed_corner_cycle_count samples
-  let outer : Fin samples.jets.boundary.decomposition.components.length := ⟨0, arity.symm ▸ (by decide +kernel)⟩
-  let hole : Fin samples.jets.boundary.decomposition.components.length := ⟨1, arity.symm ▸ (by decide +kernel)⟩
+  let outer : Fin samples.jetsCache.value.boundary.decomposition.components.length :=
+    ⟨0, arity.symm ▸ (by decide +kernel)⟩
+  let hole : Fin samples.jetsCache.value.boundary.decomposition.components.length :=
+    ⟨1, arity.symm ▸ (by decide +kernel)⟩
   have fold : samples.corners = samples.cornerComponent outer + samples.cornerComponent hole := corner_total_two samples
   have positive : samples.cornerComponent outer = 1 := by
     have winding := euclidean_corner_winding samples outer
@@ -451,8 +458,10 @@ public theorem varying_corner_total_le {grid clock : Quadrature} {spatial : Nat}
       ring Metric.varying grid clock spatial) :
     Fraction.abs samples.corners ≤ 2 * Gram.axisCornerClockBudget grid clock cornerDeterminants := by
   let arity := observed_corner_cycle_count samples
-  let outer : Fin samples.jets.boundary.decomposition.components.length := ⟨0, arity.symm ▸ (by decide +kernel)⟩
-  let hole : Fin samples.jets.boundary.decomposition.components.length := ⟨1, arity.symm ▸ (by decide +kernel)⟩
+  let outer : Fin samples.jetsCache.value.boundary.decomposition.components.length :=
+    ⟨0, arity.symm ▸ (by decide +kernel)⟩
+  let hole : Fin samples.jetsCache.value.boundary.decomposition.components.length :=
+    ⟨1, arity.symm ▸ (by decide +kernel)⟩
   have fold : samples.corners = samples.cornerComponent outer + samples.cornerComponent hole := corner_total_two samples
   have positive := varying_corner_winding samples outer
   have negative := varying_corner_winding samples hole
@@ -552,9 +561,9 @@ private theorem original_slot_angular_zero {metric : Field} {grid clock : Quadra
     (samples : @Sewing.PeriodSamples 8 16 strips (fun _ => []) points layout identifications preparation Contains
       ring metric grid clock spatial) (mixed : metric.xy = .constant 0)
     (slot : Slot) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    samples.jets.geodesicCoefficient samples.connection grid slot time =
-      samples.jets.connectionCoefficient samples.connection grid slot time := by
-  let saved := samples.jets
+    samples.jetsCache.value.geodesicCoefficient samples.connection grid slot time =
+      samples.jetsCache.value.connectionCoefficient samples.connection grid slot time := by
+  let saved := samples.jetsCache.value
   let corner := layout.incidence.property.boundaryCorner slot
   let jet := saved.edges.get slot
   let position := point (jet.curve.point time)

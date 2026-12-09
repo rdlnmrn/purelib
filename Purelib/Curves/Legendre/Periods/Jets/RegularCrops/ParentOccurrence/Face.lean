@@ -3,11 +3,13 @@ module
 public import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.ParentOccurrence.Source
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Comparison.Endpoints.CommonReadings.Handoffs
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Comparison.ScalarBudgets
-import Purelib.Curves.Legendre.Periods.Jets.Source.Observations.Primitive
+public import Purelib.Curves.Legendre.Periods.Jets.Source.Observations.Primitive
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Primitive
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+public import Purelib.Riemann.Readings.UniformPreparedRequests.Covered
+import Purelib.Integration.Polynomial.Gaussian.Cell.Primitive.Restriction
 
 /-! # Shared numerical readings on a retained physical crop
 
@@ -72,28 +74,56 @@ variable (leaf : CroppedLeaf occurrence retained)
 variable {fragments : Nat} {scalarTarget : Rational}
 variable (budgets : FaceScalarBudgets basis fragments scalarTarget domains)
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
+open Purelib.Riemann.RootContinuation
+
+attribute [local irreducible]
+  Purelib.Curves.Legendre.Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+
+set_option genInjectivity false in
 /-- The common numerical preparation, requests, readings and primitive jumps for one original crop.
 
 Both connector paths start from the retained face entries. The common mesh
 pays for their parent splits and the actual physical split before either
 numerical request or shared reading is constructed.
 -/
-@[expose] def FaceReadings (tolerance : Rational) (positive : 0 < tolerance) : Type _ :=
-  let lower := CoveredTracedPath.build retained.compared.acquired.inward.path
-    retained.compared.acquired.inward.within
-    (retained.compared.acquired.pointFrame.owners retained.compared.acquired.selected.index)
-  let upper := CoveredTracedPath.build leaf.upper.acquired.outward.path leaf.upper.acquired.outward.within
-    (leaf.upper.acquired.faceFrame.owners leaf.upper.acquired.entry.sheet)
-  let lowerParents := ParentCache.build lower basis sheet
-  let upperParents := ParentCache.build upper basis sheet
-  let lowerSelection := retained.compared.acquired.faceFrame.select lower.traced.finishOwner
-  let upperSelection := leaf.upper.acquired.pointFrame.select upper.traced.finishOwner
-  (prepared : CommonReadings.Preparation (lowerParents := lowerParents) (upperParents := upperParents)
-    (scalar := retained.compared.scalarBudget budgets) tolerance positive) ×
-  (requested : CommonReadings.Requests (prepared := prepared) (lowerEq := rfl) (lowerParentsEq := rfl)
-    (lowerSelection := lowerSelection) (lowerSelectionEq := rfl) (forwardEq := rfl)
-    (upperParentsEq := rfl) (upperSelection := upperSelection) (upperSelectionEq := rfl)) ×
-  (observed : CommonReadings.Readings (requested := requested)) × observed.PrimitiveJumps
+structure FaceReadings (tolerance : Rational) (positive : 0 < tolerance) where
+  /-- The shared common-reading preparation on the traced lower and upper connector parent caches. -/
+  prepared : CommonReadings.Preparation
+    (lowerParents := ParentCache.build
+      (CoveredTracedPath.build retained.compared.acquired.inward.path
+        retained.compared.acquired.inward.within
+        (retained.compared.acquired.pointFrame.owners retained.compared.acquired.selected.index))
+      basis sheet)
+    (upperParents := ParentCache.build
+      (CoveredTracedPath.build leaf.upper.acquired.outward.path leaf.upper.acquired.outward.within
+        (leaf.upper.acquired.faceFrame.owners leaf.upper.acquired.entry.sheet))
+      basis sheet)
+    (scalar := retained.compared.scalarBudget budgets) tolerance positive
+  /-- The paired lower and upper numerical requests built on the retained preparation. -/
+  requested : CommonReadings.Requests (prepared := prepared) (lowerEq := rfl) (lowerParentsEq := rfl)
+    (lowerSelection := retained.compared.acquired.faceFrame.select
+      (CoveredTracedPath.build retained.compared.acquired.inward.path
+        retained.compared.acquired.inward.within
+        (retained.compared.acquired.pointFrame.owners retained.compared.acquired.selected.index)).traced.finishOwner)
+    (lowerSelectionEq := rfl) (forwardEq := rfl) (upperParentsEq := rfl)
+    (upperSelection := leaf.upper.acquired.pointFrame.select
+      (CoveredTracedPath.build leaf.upper.acquired.outward.path leaf.upper.acquired.outward.within
+        (leaf.upper.acquired.faceFrame.owners leaf.upper.acquired.entry.sheet)).traced.finishOwner)
+    (upperSelectionEq := rfl)
+  /-- The shared numerical and primitive readings acquired from the paired requests. -/
+  observed : CommonReadings.Readings (requested := requested)
+  /-- The primitive endpoint jumps and error bounds derived from the shared readings. -/
+  jumps : observed.PrimitiveJumps
+
+end
 
 /-- Construct one common reading and primitive-jump bank on the given physical crop.
 
@@ -132,9 +162,9 @@ theorem face_valueZero_error_le {tolerance : Rational} {positive : 0 < tolerance
     (source : PreparedParent request.patch localCount sourceFloor sourceCovered sourceTargets)
     (zero : basis.exponent = 0) (row : Row)
     (models : PreparedParent.CroppedModels source row interval.lower interval.upper) :
-    Norm.Basic.normSq ((face.2.1.lowerRequest.integralSample + face.2.1.upperRequest.integralSample) -
+    Norm.Basic.normSq ((face.requested.lowerRequest.integralSample + face.requested.upperRequest.integralSample) -
       (models.cell 0).integralSample) ≤
-      2 * (2 * (face.2.2.2.bound + tolerance) +
+      2 * (2 * (face.jumps.bound + tolerance) +
         2 * (source.preparation.query.valueZero_primitiveComparison frame basis zero
           (source.primitiveView request.patchPrimitive)).bound * (interval.upper - interval.lower) ^ 2) := by
   let comparison := source.preparation.query.valueZero_primitiveComparison frame basis zero
@@ -156,14 +186,14 @@ theorem face_valueZero_error_le {tolerance : Rational} {positive : 0 < tolerance
   change Norm.Basic.normSq (comparison.value.eval (Cast.Path.ofCoordinate interval.upper) -
     comparison.value.eval (Cast.Path.ofCoordinate interval.lower) - (models.cell 0).integralSample) ≤ _ at sourceBound
   rewrite [valueEq, point interval.upper, point interval.lower, ← fragment.last_eq, ← fragment.first_eq] at sourceBound
-  have faceBound := face.2.2.2.replacement_le
-  have decomposition : (face.2.1.lowerRequest.integralSample + face.2.1.upperRequest.integralSample) -
+  have faceBound := face.jumps.replacement_le
+  have decomposition : (face.requested.lowerRequest.integralSample + face.requested.upperRequest.integralSample) -
       (models.cell 0).integralSample =
     (request.request.model.primitive.value.eval fragment.last -
       request.request.model.primitive.value.eval fragment.first - (models.cell 0).integralSample) -
     (request.request.model.primitive.value.eval fragment.last -
       request.request.model.primitive.value.eval fragment.first -
-        (face.2.1.lowerRequest.integralSample + face.2.1.upperRequest.integralSample)) := by ring1
+        (face.requested.lowerRequest.integralSample + face.requested.upperRequest.integralSample)) := by ring1
   rewrite [decomposition]
   exact (Norm.Bounds.normSq_sub_le_two _ _).trans
     ((Arithmetic.mul_le_mul_of_nonneg_left_direct
@@ -185,9 +215,9 @@ theorem face_valueZero_of_patch {tolerance : Rational} {positive : 0 < tolerance
       Purelib.Riemann.Normalization.InverseRootPrimitive.PrimitiveModel (patch.neighborhood localCount)
         request.request.index (Purelib.Riemann.Readings.PreparedPrimitiveSamples.differentialNumerator basis)) same)
       request.patchPrimitive
-    Norm.Basic.normSq ((face.2.1.lowerRequest.integralSample + face.2.1.upperRequest.integralSample) -
+    Norm.Basic.normSq ((face.requested.lowerRequest.integralSample + face.requested.upperRequest.integralSample) -
       (models.cell 0).integralSample) ≤
-      2 * (2 * (face.2.2.2.bound + tolerance) +
+      2 * (2 * (face.jumps.bound + tolerance) +
         2 * (source.preparation.query.valueZero_primitiveComparison frame basis zero
           (source.primitiveView primitive)).bound * (interval.upper - interval.lower) ^ 2) := by
   cases same

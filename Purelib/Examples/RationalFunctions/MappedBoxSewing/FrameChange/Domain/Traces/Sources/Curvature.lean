@@ -96,13 +96,13 @@ public theorem leaf_form_admitted (side : Fin 4) (index : Fin (leaves.get side).
           (((physical.get side) index).start +
             (((physical.get side) index).finish - ((physical.get side) index).start) * time), 0⟩ : Canonical)) := by
   have outputDefined (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-      (retained.get side).outputCurve.denominatorAt time ≠ 0 := by
+      (retained.get side).output.outputCurve.denominatorAt time ≠ 0 := by
     rewrite [Traces.output_curve_original]
     exact Traces.defined side time lower upper
   have admitted := (banks.get side).admitted
     (positive := natCast_pos_direct (n := 1) (Nat.zero_lt_succ 0))
-    (retained.get side).edgePartials
-    (retained.get side).edgePartials_eq (vectorOfFn_apply _ side) (by
+    (retained.get side).output.edgePartials
+    (retained.get side).output.edgePartials_eq (vectorOfFn_apply _ side) (by
       intro entry time lower upper
       have inside := leaf_parameter_inside side entry time lower upper
       exact outputDefined _ inside.1 inside.2) index
@@ -126,19 +126,20 @@ open Purelib.Geometry.Rational.Plane.Turn.Path
 
 /-- The same original unit frame denominator retains the exact polynomial position readback. -/
 public theorem frame_scan_value (side : Fin 4) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    Path.value (Traces.retained.get side).outputPrepared.edge 1 time =
-      (Traces.retained.get side).outputPrepared.position 1 time := by
-    have actual := (Traces.retained.get side).outputPrepared.value_eq 1 time
+    Path.value (Traces.retained.get side).output.outputPrepared.edge 1 time =
+      (Traces.retained.get side).output.outputPrepared.position 1 time := by
+    have actual := (Traces.retained.get side).output.outputPrepared.value_eq 1 time
       (by
         rewrite [Traces.output_curve_original]
         exact Traces.defined side time lower upper)
-    have denominator : (Traces.retained.get side).outputCurve.denominatorAt time = 1 := by
+    have denominator : (Traces.retained.get side).output.outputCurve.denominatorAt time = 1 := by
       rewrite [Traces.output_curve_original]
       exact Traces.Sources.denominator_value side time
     have scale := (congrArg Canonical.normSq denominator).trans
       (by decide : (1 : Canonical).normSq = 1)
     exact actual.trans ((congrArg (fun amount =>
-      Pair.scale amount ((Traces.retained.get side).outputPrepared.position 1 time)) scale).trans (Pair.scale_one _))
+      Pair.scale amount ((Traces.retained.get side).output.outputPrepared.position 1 time))
+        scale).trans (Pair.scale_one _))
 /-- The same saved Relative unit denominator retains the original polynomial position readback. -/
 public theorem relative_scan_value (side : Fin 4) (time : Rational) :
     Path.value (retained.get side).preparation.edge 1 time =
@@ -153,15 +154,15 @@ public theorem relative_scan_value (side : Fin 4) (time : Rational) :
       Pair.scale amount ((retained.get side).preparation.position 1 time)) scale).trans (Pair.scale_one _))
 /-- The original nonlinear frame and Relative positions multiply to the same scaled physical side tangent. -/
 public theorem physical_frame_product (side : Fin 4) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    (Traces.retained.get side).outputPrepared.position 1 time *
+    (Traces.retained.get side).output.outputPrepared.position 1 time *
       (retained.get side).preparation.position 1 time =
       Pair.scale ((1 + ((sourcePoints time).get side).y ^ 2) ^ 2) ((Side.prepared side).position 1 time) := by
-    have outputPoint : (Traces.retained.get side).outputCurve.point time =
+    have outputPoint : (Traces.retained.get side).output.outputCurve.point time =
         (⟨1 - ((sourcePoints time).get side).y ^ 2, 2 * ((sourcePoints time).get side).y⟩ : Canonical) := by
       rewrite [Traces.output_curve_original]
       exact Traces.point_value side time lower upper
     have frame := congrArg (fun z : Canonical => (⟨z.re, z.im⟩ : Pair Rational 1)) outputPoint
-    change (Traces.retained.get side).outputPrepared.position 1 time = _ at frame
+    change (Traces.retained.get side).output.outputPrepared.position 1 time = _ at frame
     exact (congrArg₂ (fun first last : Pair Rational 1 => first * last)
       frame (relative_position side time lower upper)).trans
         ((product_position_scalar ((sourcePoints time).get side).x ((sourcePoints time).get side).y
@@ -173,14 +174,14 @@ public theorem physical_frame_product (side : Fin 4) (time : Rational) (lower : 
 private theorem physical_scan_product (side : Fin 4) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
     Path.value (Side.edge side) 1 time =
       Pair.scale (((1 + ((sourcePoints time).get side).y ^ 2) ^ 2)⁻¹)
-        (Path.value (Traces.retained.get side).outputPrepared.edge 1 time *
+        (Path.value (Traces.retained.get side).output.outputPrepared.edge 1 time *
           Path.value (retained.get side).preparation.edge 1 time) := by
   let clearing := (1 + ((sourcePoints time).get side).y ^ 2) ^ 2
   have circlePositive : 0 < 1 + ((sourcePoints time).get side).y ^ 2 :=
     (Traces.axis_scale_positive side time).trans_eq (by ring1)
   have nonzero : clearing ≠ 0 :=
     (Arithmetic.exact_rational_sq_pos circlePositive.ne').ne'
-  have product : Path.value (Traces.retained.get side).outputPrepared.edge 1 time *
+  have product : Path.value (Traces.retained.get side).output.outputPrepared.edge 1 time *
       Path.value (retained.get side).preparation.edge 1 time =
       Pair.scale clearing (Path.value (Side.edge side) 1 time) :=
     (congrArg₂ (fun first last : Pair Rational 1 => first * last)

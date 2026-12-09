@@ -104,12 +104,23 @@ namespace Jacobian.Boundary.SurfaceReference.NativeFrame.Sides.Radial.Programme.
 public def sourceSpine (entry : Fin 2) : Realization.Sources (original entry) :=
   ⟨actual entry, PUnit.unit⟩
 
-/-- The exact original tuple retains its same one-segment realization, radial source and complete fourteen tables. -/
-@[expose] public def Input (entry : Fin 2) :=
-  (original : Realization (by decide : (0 : Rational) < 1)
+section
+
+attribute [local irreducible] Sides.Radial.scans Lifted.positiveTurn Lifted.inverse Lifted.compose
+
+set_option genInjectivity false in
+/-- The exact original cache retains its same one-segment realization, radial source and complete fourteen tables. -/
+public structure Input (entry : Fin 2) where
+  /-- The retained original one-segment turning realization. -/
+  original : Realization (by decide : (0 : Rational) < 1)
     (fun _ : Unit => (Sides.Radial.scans.get entry).traversal.turn)
-      (Sides.Radial.scans.get entry).traversal.initial.direction [()]) ×
-    (source : Sources original) × Sources.Observation original source 1 rfl
+      (Sides.Radial.scans.get entry).traversal.initial.direction [()]
+  /-- The retained source spine over that realization. -/
+  source : Sources original
+  /-- The retained completed fourteen-table radial observation over that realization and source spine. -/
+  observation : Sources.Observation original source 1 rfl
+
+end
 
 /-- Build only the missing typed radial views and whole folds, retaining both path/spine wrappers once beside them. -/
 @[expose] public def inputs : DependentVector Input := .ofFn fun entry =>
@@ -118,17 +129,17 @@ public def sourceSpine (entry : Fin 2) : Realization.Sources (original entry) :=
   ⟨path, source, Sources.Observation.prepare path source 1 rfl⟩
 
 /-- Read the same completed fourteen-table observation without rebuilding any path, source, head or fold. -/
-public abbrev observed (entry : Fin 2) := (inputs.get entry).2.2
+public abbrev observed (entry : Fin 2) := (inputs.get entry).observation
 
 /-- The retained original path is the same genuine one-segment constructor. -/
-public theorem input_original (entry : Fin 2) : (inputs.get entry).1 = original entry :=
-  congrArg (fun actual : Input entry => actual.1) (DependentVector.ofFn_get _ entry)
+public theorem input_original (entry : Fin 2) : (inputs.get entry).original = original entry :=
+  congrArg (fun actual : Input entry => actual.original) (DependentVector.ofFn_get _ entry)
 
-/-- Read the same actual original source curve at the retained dependent tuple. -/
-private def inputCurve (entry : Fin 2) (actual : Input entry) := Sources.curve actual.1 actual.2.1 (0 : Fin 1)
+/-- Read the same actual original source curve at the retained dependent cache. -/
+private def inputCurve (entry : Fin 2) (actual : Input entry) := Sources.curve actual.original actual.source (0 : Fin 1)
 
 /-- The sole retained whole-curve row is exactly the supplied normalized source curve. -/
-private theorem observed_curve (entry : Fin 2) : (observed entry).curves 0 = (actual entry).curve := by
+private theorem observed_curve (entry : Fin 2) : (observed entry).chords.curves 0 = (actual entry).curve := by
   have clause {base : Direction (1 : Rational)} {lift : Lifted (1 : Rational)}
       (segment : Segment base lift) (source : Segment.Sources segment) :
       Realization.Sources.curve
@@ -138,12 +149,12 @@ private theorem observed_curve (entry : Fin 2) : (observed entry).curves 0 = (ac
             base () [] segment (.nil segment.product)) from by
             dsimp only [Realization.Sources]
             exact ⟨source, PUnit.unit⟩) (0 : Fin 1) = source.curve := rfl
-  exact ((observed entry).curves_eq 0).trans
+  exact ((observed entry).chords.curves_eq 0).trans
     ((congrArg (inputCurve entry) (DependentVector.ofFn_get _ entry)).trans
       (clause (segments.get entry) (actual entry)))
 
 /-- The original table retains the complete supplied preparation under erased curve-index transport. -/
-private theorem observed_prepared (entry : Fin 2) : HEq ((observed entry).whole.get 0) (prepared entry) := by
+private theorem observed_prepared (entry : Fin 2) : HEq ((observed entry).chords.whole.get 0) (prepared entry) := by
   have clause {base : Direction (1 : Rational)} {lift : Lifted (1 : Rational)}
       (segment : Segment base lift) (source : Segment.Sources segment) :
       HEq (Realization.Sources.prepared
@@ -154,31 +165,31 @@ private theorem observed_prepared (entry : Fin 2) : HEq ((observed entry).whole.
             dsimp only [Realization.Sources]
             exact ⟨source, PUnit.unit⟩) (0 : Fin 1)) source.prepared := HEq.rfl
   have reader {first last : Input entry} (same : first = last) :
-      HEq (Sources.prepared first.1 first.2.1 (0 : Fin 1))
-        (Sources.prepared last.1 last.2.1 (0 : Fin 1)) := by
+      HEq (Sources.prepared first.original first.source (0 : Fin 1))
+        (Sources.prepared last.original last.source (0 : Fin 1)) := by
     cases same
     rfl
-  exact (heq_of_eq ((observed entry).whole_eq 0)).trans
+  exact (heq_of_eq ((observed entry).chords.whole_eq 0)).trans
     ((CurvePrepared.cast_original _ _).trans
       ((reader (DependentVector.ofFn_get _ entry)).trans (clause (segments.get entry) (actual entry))))
 
 /-- Genuine normalized whole admission concerns that same retained table preparation. -/
 private theorem observed_admitted (entry : Fin 2) : (sources.get entry).program.Admits
-    (((observed entry).whole.get 0).turningCoefficient 1) :=
+    (((observed entry).chords.whole.get 0).turningCoefficient 1) :=
   (admitted entry).congr fun time _ _ =>
-    (CurvePrepared.turningCoefficient_heq (observed_curve entry) ((observed entry).whole.get 0)
+    (CurvePrepared.turningCoefficient_heq (observed_curve entry) ((observed entry).chords.whole.get 0)
       (prepared entry) (observed_prepared entry) 1 time).symm
 
 /-- Retain only the missing one-row list spine over the same already saved radial cell programmes. -/
 private def rowWords : VectorData (List RefinementProgram) 2 := vectorOfFn fun entry =>
-  List.ofFn ((observed entry).programs.get 0)
+  List.ofFn ((observed entry).programRows.programs.get 0)
 
 /-- The saved row word uses those same bounded cell programmes in their original order. -/
 private theorem rowWord_original (entry : Fin 2) : rowWords.get entry =
-    List.ofFn ((observed entry).programs.get 0) := vectorOfFn_apply _ entry
+    List.ofFn ((observed entry).programRows.programs.get 0) := vectorOfFn_apply _ entry
 
 /-- The original radial occurrence type retains its sole row and genuine partition bounds. -/
-private abbrev Cell (entry : Fin 2) := (row : Fin 1) × Fin ((observed entry).partitions.get row).count
+private abbrev Cell (entry : Fin 2) := (row : Fin 1) × Fin ((observed entry).chords.partitions.get row).count
 
 /-- The original one-segment realization has exactly its sole bounded row occurrence. -/
 private theorem positions (entry : Fin 2) : (original entry).positions = [0] :=
@@ -186,57 +197,58 @@ private theorem positions (entry : Fin 2) : (original entry).positions = [0] :=
 
 /-- The complete original radial programme word is exactly its same saved sole row word. -/
 private theorem cell_word (entry : Fin 2) :
-    (observed entry).occurrences.map (fun cell => ((observed entry).programs.get cell.1) cell.2) =
+    (observed entry).summary.occurrences.map (fun cell => ((observed entry).programRows.programs.get cell.1) cell.2) =
       rowWords.get entry := by
   let rows (row : Fin 1) : List (Cell entry) := List.ofFn fun cell => ⟨row, cell⟩
-  let program (cell : Cell entry) := ((observed entry).programs.get cell.1) cell.2
-  have cells : (observed entry).occurrences = (original entry).positions.flatMap rows :=
-    (observed entry).occurrences_eq.trans
-      ((Primitive.wordCells_eq (observed entry).partitions (inputs.get entry).1.positions).trans
+  let program (cell : Cell entry) := ((observed entry).programRows.programs.get cell.1) cell.2
+  have cells : (observed entry).summary.occurrences = (original entry).positions.flatMap rows :=
+    (observed entry).summary.occurrences_eq.trans
+      ((Primitive.wordCells_eq (observed entry).chords.partitions (inputs.get entry).original.positions).trans
         (congrArg (fun path => path.positions.flatMap rows) (input_original entry)))
   have single {Item : Type} (row : Fin 1 → List Item) : ([0] : List (Fin 1)).flatMap row = row 0 := by
     change row 0 ++ [] = row 0
     exact List.append_nil _
-  have ordered : (observed entry).occurrences = rows 0 := cells.trans
+  have ordered : (observed entry).summary.occurrences = rows 0 := cells.trans
     ((congrArg (fun word : List (Fin 1) => word.flatMap rows) (positions entry)).trans (single rows))
   exact (congrArg (List.map program) ordered).trans
     (Purelib.Data.List.OfFn.Basic.map_ofFn.trans (rowWord_original entry).symm)
 
 /-- The supplied whole radial output is that same saved row's original programme fold. -/
-private theorem radial_output_original (entry : Fin 2) : (observed entry).folds.1 =
+private theorem radial_output_original (entry : Fin 2) : (observed entry).summary.folds.1 =
     RefinementProgram.outputSum (rowWords.get entry) :=
-  (observed entry).folds_output.trans
+  (observed entry).summary.folds_output.trans
     (congrArg RefinementProgram.outputSum (cell_word entry))
 
 /-- The supplied whole radial geometry is the same row's original geometric fold. -/
-private theorem radial_geometric_original (entry : Fin 2) : (observed entry).folds.2 =
+private theorem radial_geometric_original (entry : Fin 2) : (observed entry).summary.folds.2 =
     RefinementProgram.geometricSum (rowWords.get entry) :=
-  (observed entry).folds_geometric.trans
+  (observed entry).summary.folds_geometric.trans
     (congrArg RefinementProgram.geometricSum (cell_word entry))
 
 /-- Genuine partition admission compares both supplied normalized whole and retained radial observations. -/
 private def compared (entry : Fin 2) : NamedEquivalent
-    (Programme.observations.get entry).output.name (observed entry).folds.1.name :=
-  ((observed entry).whole.get 0).partition_output_equivalent_ofObservations 1
-    ((observed entry).partitions.get 0) (Line.Radial.cellAt ((observed entry).partitions.get 0)) (fun _ => rfl)
-    ((observed entry).physical.get 0) (sources.get entry).program (observed_admitted entry)
-    ((observed entry).programs.get 0) (fun cell => (observed entry).admitted 0 cell)
-    (rowWords.get entry) (rowWord_original entry) ((observed entry).heads.get 0)
+    (Programme.observations.get entry).output.name (observed entry).summary.folds.1.name :=
+  ((observed entry).chords.whole.get 0).partition_output_equivalent_ofObservations 1
+    ((observed entry).chords.partitions.get 0)
+    (Line.Radial.cellAt ((observed entry).chords.partitions.get 0)) (fun _ => rfl)
+    ((observed entry).programRows.physical.get 0) (sources.get entry).program (observed_admitted entry)
+    ((observed entry).programRows.programs.get 0) (fun cell => (observed entry).admitted 0 cell)
+    (rowWords.get entry) (rowWord_original entry) ((observed entry).programRows.heads.get 0)
     (fun cell => (observed entry).heads_original 0 cell)
-    (Programme.observations.get entry).output (observed entry).folds.1
+    (Programme.observations.get entry).output (observed entry).summary.folds.1
     (Programme.observations.get entry).output_original (radial_output_original entry)
-    (Programme.observations.get entry).geometric (observed entry).folds.2
+    (Programme.observations.get entry).geometric (observed entry).summary.folds.2
     (Programme.observations.get entry).geometric_original (radial_geometric_original entry)
 
 /-- Cache each same supplied radial whole fold beside its once-completed partition controller. -/
 public def comparisons : DependentVector fun entry : Fin 2 =>
     (CoherentNamed × GeometricApproximation) ×
-      NamedEquivalent (Programme.observations.get entry).output.name (observed entry).folds.1.name :=
-  .ofFn fun entry => ((observed entry).folds, compared entry)
+      NamedEquivalent (Programme.observations.get entry).output.name (observed entry).summary.folds.1.name :=
+  .ofFn fun entry => ((observed entry).summary.folds, compared entry)
 
 /-- Read the genuine physical-side to same radial-cell output comparison with both retained controllers. -/
 @[expose] public def physical_meaning (entry : Fin 2) : NamedEquivalent
-    (originalObservation entry).output.name (observed entry).folds.1.name :=
+    (originalObservation entry).output.name (observed entry).summary.folds.1.name :=
   (whole_meaning entry).trans (comparisons.get entry).2
 
 end Jacobian.Boundary.SurfaceReference.NativeFrame.Sides.Radial.Programme.Cells

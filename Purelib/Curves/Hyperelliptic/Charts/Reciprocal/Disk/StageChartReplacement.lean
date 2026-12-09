@@ -179,10 +179,11 @@ paid area bound. -/
   let compared := request.cap.evaluateWithReadings polynomial readings capReadingLater
   let evaluated : SideRequests.StageRequest.Evaluation request sample depth
     readingIndex :=
-    ⟨original, rfl, sample, HEq.rfl, compared, compared.boundary.first,
-      compared.boundary.first_value.trans compared.firstValue_eq.symm, compared.boundary.last,
-      (compared.boundary.last_value compared.firstValue).trans compared.joined.lastValue_eq.symm,
-      compared.boundary.firstReading, rfl, compared.boundary.lastReading, rfl⟩
+    ⟨original, sample, compared, compared.boundary.first, compared.boundary.last,
+      compared.boundary.firstReading, compared.boundary.lastReading,
+      ⟨rfl, HEq.rfl, compared.boundary.first_value.trans compared.firstValue_eq.symm,
+        (compared.boundary.last_value compared.firstValue).trans compared.joined.lastValue_eq.symm,
+        rfl, rfl⟩⟩
   let replaced := JoinedCharts.Replacement.build plan.charts polynomial.cells
     vertices request.cap.endpoints readings compared.firstValue
   exact ⟨evaluated, plan.charts, vertices, (Data.Nat.Order.le_max_right _ _).trans capIndices, endpointReadingLater,

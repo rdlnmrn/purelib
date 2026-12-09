@@ -2,7 +2,7 @@ module
 
 public import Purelib.Data.Rat.Fraction
 public import Purelib.Data.Rat.Fraction.Arithmetic
-public import Purelib.Data.Rat.Fraction.Cast
+import Purelib.Data.Rat.Fraction.Cast
 public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.QuotientFreeOmega

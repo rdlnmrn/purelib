@@ -14,7 +14,6 @@ import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Riemann.Integration.PreparedDyadicRefinements
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 

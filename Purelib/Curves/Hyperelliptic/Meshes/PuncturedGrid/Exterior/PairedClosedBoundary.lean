@@ -66,7 +66,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
@@ -111,6 +110,7 @@ open Purelib
 open Purelib.Integration
 open Purelib.Riemann
 
+open Purelib.Integration.Path.JoinedTraceIncrements
 open Purelib.Riemann.Normalization
 
 open Purelib.Data.Rat.Fraction.Compatibility
@@ -128,48 +128,117 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     regular domains program)
 
 set_option genInjectivity false in
-/-- The actual closed exterior comparison with original paired sources and the full joined chart loop.
-
-Its root-closing certificate retains both source and chart area bounds, component totals and all connector
-contributions. -/
-structure OddClosedBoundaryComparison (other : Differentials.Basic.Differential genus) (requested :
-  InverseRootPolynomial.Coordinate) (minimum : Nat) where
-  /-- The original paired parent request on the complete exterior program cache. -/ original :
-    PairedParentRequest.Request regular other program.cache.parents (requested /
-    128) minimum
-  /-- The first original covers are exactly the surface preparation's source covers. -/ original_left : original.left =
-    prepared.sourceCovers
-  /-- The allocated paired boundary request on the original parent plan. -/ request :
-    PairedParentBoundaries.BoundaryBankRequest original (requested / 128)
-  /-- The actual closing-root request on that same boundary request. -/ closed :
-    PairedClosedBoundary.ClosedRequest request (requested / 128)
-  /-- The retained successful closed-boundary certificate. -/ certified : closed.Certificate
-  /-- The original source primitives retained by the certified boundary evaluation. -/ sources :
-    BoundarySourceRequests.Sources certified.retained.boundary
-  /-- The comparison of those exact retained sources with their chart paths. -/ charts : sources.ChartComparison
-    certified.retained.boundary
-  /-- The cached total and area of the complete closed chart trace increments. -/ chartLoop :
-    Path.PairedIncrementArea.Summary ((Path.JoinedTraceIncrements.VertexTrace.increments
-    (Evaluation.closedChartTrace
-    certified.retained.boundary) id))
+/-- Cover identity, chart-loop area decomposition and boundedness laws for `OddClosedBoundaryComparison`. -/
+structure OddClosedBoundaryComparisonLaws {other : Differentials.Basic.Differential genus}
+    (requested : InverseRootPolynomial.Coordinate) {minimum : Nat}
+    (original : PairedParentRequest.Request regular other program.cache.parents (requested / 128) minimum)
+    {request : PairedParentBoundaries.BoundaryBankRequest original (requested / 128)}
+    {closed : PairedClosedBoundary.ClosedRequest request (requested / 128)}
+    (certified : closed.Certificate)
+    (sources : BoundarySourceRequests.Sources certified.retained.boundary)
+    (chartLoop : Path.PairedIncrementArea.Summary
+      (VertexTrace.increments
+        (Evaluation.closedChartTrace certified.retained.boundary) id)) : Prop where
+  /-- The first original covers are exactly the surface preparation's source covers. -/
+  original_left : original.left = prepared.sourceCovers
   /-- The cached chart-loop area equals all original chart areas, internal connectors, parent connectors and the closing
-    connector. -/ chartLoop_area : chartLoop.areaValue = FiniteSum.Fin.sumFin (fun i =>
+    connector. -/
+  chartLoop_area : chartLoop.areaValue = FiniteSum.Fin.sumFin (fun i =>
     (certified.retained.boundary.entries.get i).chartArea) +
     (PairedBoundaryClosure.Evaluation.internalConnectors
       certified.retained.boundary) +
     FiniteSum.Fin.sumFin (PairedBoundaryClosure.Evaluation.parentConnector
       certified.retained.boundary) +
     certified.closing.connector
-  /-- The complete cached chart-loop area meets the requested tolerance. -/ chartLoop_bounded :
-    Gaussian.Norm.Basic.normSq chartLoop.areaValue < requested
-  /-- The retained complete source-path area meets the requested tolerance. -/ source_bounded :
-    Gaussian.Norm.Basic.normSq sources.path.areaValue < requested
-  /-- Both retained source-path totals meet the requested component bound. -/ source_total_bounded :
-    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded sources.path.totalValue requested
-  /-- The certified closed boundary area meets the requested tolerance. -/ bounded : Gaussian.Norm.Basic.normSq
-    certified.area < requested
+  /-- The complete cached chart-loop area meets the requested tolerance. -/
+  chartLoop_bounded : Gaussian.Norm.Basic.normSq chartLoop.areaValue < requested
+  /-- The retained complete source-path area meets the requested tolerance. -/
+  source_bounded : Gaussian.Norm.Basic.normSq sources.path.areaValue < requested
+  /-- Both retained source-path totals meet the requested component bound. -/
+  source_total_bounded : Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded sources.path.totalValue requested
+  /-- The certified closed boundary area meets the requested tolerance. -/
+  bounded : Gaussian.Norm.Basic.normSq certified.area < requested
+
+set_option genInjectivity false in
+/-- The actual closed exterior comparison with original paired sources and the full joined chart loop.
+
+Its root-closing certificate retains both source and chart area bounds, component totals and all connector
+contributions. -/
+structure OddClosedBoundaryComparison (other : Differentials.Basic.Differential genus)
+    (requested : InverseRootPolynomial.Coordinate) (minimum : Nat) where
+  /-- The original paired parent request on the complete exterior program cache. -/
+  original : PairedParentRequest.Request regular other program.cache.parents (requested / 128) minimum
+  /-- The allocated paired boundary request on the original parent plan. -/
+  request : PairedParentBoundaries.BoundaryBankRequest original (requested / 128)
+  /-- The actual closing-root request on that same boundary request. -/
+  closed : PairedClosedBoundary.ClosedRequest request (requested / 128)
+  /-- The retained successful closed-boundary certificate. -/
+  certified : closed.Certificate
+  /-- The original source primitives retained by the certified boundary evaluation. -/
+  sources : BoundarySourceRequests.Sources certified.retained.boundary
+  /-- The comparison of those exact retained sources with their chart paths. -/
+  charts : sources.ChartComparison certified.retained.boundary
+  /-- The cached total and area of the complete closed chart trace increments. -/
+  chartLoop : Path.PairedIncrementArea.Summary
+    (VertexTrace.increments
+      (Evaluation.closedChartTrace certified.retained.boundary) id)
+  /-- Cover identity, chart-loop area decomposition and boundedness laws for this comparison. -/
+  laws : OddClosedBoundaryComparisonLaws prepared requested original certified sources chartLoop
 
 constructive_injectivity OddClosedBoundaryComparison
+
+namespace OddClosedBoundaryComparison
+
+/-- The first original covers are exactly the surface preparation's source covers. -/
+theorem original_left {other : Differentials.Basic.Differential genus}
+    {requested : InverseRootPolynomial.Coordinate} {minimum : Nat}
+    (comparison : prepared.OddClosedBoundaryComparison other requested minimum) :
+    comparison.original.left = prepared.sourceCovers :=
+  comparison.laws.original_left
+
+/-- The cached chart-loop area equals all original chart areas, internal connectors, parent connectors and the closing
+connector. -/
+theorem chartLoop_area {other : Differentials.Basic.Differential genus}
+    {requested : InverseRootPolynomial.Coordinate} {minimum : Nat}
+    (comparison : prepared.OddClosedBoundaryComparison other requested minimum) :
+    comparison.chartLoop.areaValue = FiniteSum.Fin.sumFin (fun i =>
+      (comparison.certified.retained.boundary.entries.get i).chartArea) +
+      (PairedBoundaryClosure.Evaluation.internalConnectors
+        comparison.certified.retained.boundary) +
+      FiniteSum.Fin.sumFin (PairedBoundaryClosure.Evaluation.parentConnector
+        comparison.certified.retained.boundary) +
+      comparison.certified.closing.connector :=
+  comparison.laws.chartLoop_area
+
+/-- The complete cached chart-loop area meets the requested tolerance. -/
+theorem chartLoop_bounded {other : Differentials.Basic.Differential genus}
+    {requested : InverseRootPolynomial.Coordinate} {minimum : Nat}
+    (comparison : prepared.OddClosedBoundaryComparison other requested minimum) :
+    Gaussian.Norm.Basic.normSq comparison.chartLoop.areaValue < requested :=
+  comparison.laws.chartLoop_bounded
+
+/-- The retained complete source-path area meets the requested tolerance. -/
+theorem source_bounded {other : Differentials.Basic.Differential genus}
+    {requested : InverseRootPolynomial.Coordinate} {minimum : Nat}
+    (comparison : prepared.OddClosedBoundaryComparison other requested minimum) :
+    Gaussian.Norm.Basic.normSq comparison.sources.path.areaValue < requested :=
+  comparison.laws.source_bounded
+
+/-- Both retained source-path totals meet the requested component bound. -/
+theorem source_total_bounded {other : Differentials.Basic.Differential genus}
+    {requested : InverseRootPolynomial.Coordinate} {minimum : Nat}
+    (comparison : prepared.OddClosedBoundaryComparison other requested minimum) :
+    Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded comparison.sources.path.totalValue requested :=
+  comparison.laws.source_total_bounded
+
+/-- The certified closed boundary area meets the requested tolerance. -/
+theorem bounded {other : Differentials.Basic.Differential genus}
+    {requested : InverseRootPolynomial.Coordinate} {minimum : Nat}
+    (comparison : prepared.OddClosedBoundaryComparison other requested minimum) :
+    Gaussian.Norm.Basic.normSq comparison.certified.area < requested :=
+  comparison.laws.bounded
+
+end OddClosedBoundaryComparison
 
 /-- Reuse the surface's first-differential covers and the original period
 cache. Recasting the second numerator preserves that cache's root geometry.
@@ -325,9 +394,9 @@ The original program supplies its own root return, including both odd laps. -/
   have sourceTotal : Readings.PrimitiveAreaBounds.PrimitivePoint.Bounded sources.path.totalValue requested :=
     ⟨scalar _ _ _ charts.total_accurate.1 insertedTotal.1 closingTotal.1,
       scalar _ _ _ charts.total_accurate.2 insertedTotal.2 closingTotal.2⟩
-  exact ⟨original, rfl, request, closed, certified, sources,
-    charts, chartLoop, chartEq, chartBound.trans_le chartPaid, sourceSum.trans_le sourcePaid,
-    sourceTotal, certified.bounded.trans_le paid⟩
+  exact ⟨original, request, closed, certified, sources, charts, chartLoop,
+    ⟨rfl, chartEq, chartBound.trans_le chartPaid, sourceSum.trans_le sourcePaid,
+      sourceTotal, certified.bounded.trans_le paid⟩⟩
 
 /-- The constructed closed comparison's slope is the maximum of the two original retained cover maxima. -/
 theorem oddClosedBoundaryComparison_slope (other : Differentials.Basic.Differential genus)

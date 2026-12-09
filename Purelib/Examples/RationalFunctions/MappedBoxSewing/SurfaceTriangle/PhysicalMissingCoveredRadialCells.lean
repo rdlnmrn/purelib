@@ -18,7 +18,6 @@ import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Data.Rat.Geometric.Contraction
 public import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Sources.Cover.Chords
 import Purelib.Data.List.OfFn.Basic
-import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Data.Vector.Dependent.Rows
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Rat.Fraction.Field
@@ -273,7 +272,7 @@ private theorem word_enumeration (root : Fin 2) (index : Fin (leaves.get root).l
 /-- Whole-to-row factors retain the original chord and its genuine cell fold. -/
 @[expose] public def Meaning (root : Fin 2) (index : Fin (leaves.get root).length) :=
   NamedEquivalent ((ChordSources.observations.get root).get index).output.name
-    ((folds.get root).get index).1.name
+    ((folds.get root).get index).value.name
 
 /-- Original whole and cell admissions derive the partition payment through their exact saved observations. -/
 public def compareAt (root : Fin 2) (index : Fin (leaves.get root).length) : Meaning root index :=

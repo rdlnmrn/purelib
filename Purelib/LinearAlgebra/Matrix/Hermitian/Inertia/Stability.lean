@@ -1,11 +1,19 @@
 module
+import Purelib.Algebra.Ring.Multiplication
+import Purelib.LinearAlgebra.Matrix.Hermitian.Inertia.Comparison
+import Purelib.LinearAlgebra.Matrix.Hermitian.QuadraticForm.Diagonal
+import Purelib.LinearAlgebra.Matrix.NormalForm.Kernel
+public import Purelib.LinearAlgebra.Matrix.Hermitian.QuadraticForm
 
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Inertia.Congruence
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization.Gap
+import Purelib.LinearAlgebra.Matrix.Hermitian.Inertia.Congruence
+public import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization.Inverse
+public import Purelib.LinearAlgebra.Matrix.Hermitian.Inertia
+public import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Basic
 public import Purelib.LinearAlgebra.Matrix.Blocks
 import Purelib.LinearAlgebra.Matrix.Blocks.Multiplication
+import Purelib.LinearAlgebra.Matrix.Rectangular.Blocks
 import Purelib.LinearAlgebra.Matrix.Rectangular.Identity
-import Purelib.LinearAlgebra.Gaussian.Norm
+public import Purelib.LinearAlgebra.Gaussian.Norm
 import Purelib.Algebra.FiniteSum.Gaussian
 import Purelib.Data.Gaussian.Norm.Sum.Indexed
 import Purelib.Data.Rat.Bounds.Abs
@@ -257,29 +265,10 @@ theorem rectangularAdjoint_mul {r s t : Nat}
   intro index
   rw [Gaussian.Basic.conj_mul, rectangularAdjoint_apply, rectangularAdjoint_apply, _root_.mul_comm]
 
-private theorem rect_mul_zero {r s t : Nat} (matrix : Rectangular Canonical r s) :
-    Rectangular.mul matrix (Rectangular.ofFn fun _ _ => 0 : Rectangular Canonical s t) =
-      Rectangular.ofFn fun _ _ => 0 := by
-  apply Rectangular.ext
-  intro i j
-  rw [Rectangular.mul_at, Rectangular.ofFn_apply]
-  calc
-    _ = sumFin (fun _ : Fin s => (0 : Canonical)) :=
-      sumFin_congr (fun k => by rw [Rectangular.ofFn_apply, mul_zero])
-    _ = 0 := sumFin_zero
+open Rectangular renaming mul_zeros → rect_mul_zero, zeros_mul → rect_zero_mul
 
-private theorem rect_zero_mul {r s t : Nat} (matrix : Rectangular Canonical s t) :
-    Rectangular.mul (Rectangular.ofFn fun _ _ => 0 : Rectangular Canonical r s) matrix =
-      Rectangular.ofFn fun _ _ => 0 := by
-  apply Rectangular.ext
-  intro i j
-  rw [Rectangular.mul_at, Rectangular.ofFn_apply]
-  calc
-    _ = sumFin (fun _ : Fin s => (0 : Canonical)) :=
-      sumFin_congr (fun k => by rw [Rectangular.ofFn_apply, zero_mul])
-    _ = 0 := sumFin_zero
-
-private theorem rect_adjoint_zero {r s : Nat} :
+/-- The adjoint of a zero rectangular block is zero with the dimensions exchanged. -/
+theorem rectangularAdjoint_zero {r s : Nat} :
     rectangularAdjoint (Rectangular.ofFn fun _ _ => 0 : Rectangular Canonical r s) =
       Rectangular.ofFn fun _ _ => 0 := by
   apply Rectangular.ext
@@ -302,6 +291,36 @@ private theorem castAdd_ne_of_ne {m n : Nat} {row column : Fin m} (h : row ≠ c
     Fin.castAdd n row ≠ Fin.castAdd n column :=
   fun eq => h (Fin.ext (show row.val = column.val from congrArg (fun x : Fin (m + n) => x.val) eq))
 
+/-- Multiplication of two block-diagonal matrices respects the two original summands. -/
+theorem mul_blockDiagonal {m n : Nat} (a c : SquareMatrix Canonical m) (b d : SquareMatrix Canonical n) :
+    let z : Rectangular Canonical m n := Rectangular.ofFn fun _ _ => 0
+    let w : Rectangular Canonical n m := Rectangular.ofFn fun _ _ => 0
+    mul (Blocks.block a z w b) (Blocks.block c z w d) = Blocks.block (mul a c) z w (mul b d) := by
+  intro z w
+  rw [Blocks.block_mul]
+  apply Rectangular.ext
+  intro i j
+  rcases addCases_split i with ⟨i, rfl⟩ | ⟨i, rfl⟩ <;>
+    rcases addCases_split j with ⟨j, rfl⟩ | ⟨j, rfl⟩
+  · rw [Blocks.block_ll, Blocks.block_ll, Rectangular.ofFn_apply, rect_zero_mul, Rectangular.ofFn_apply, add_zero]
+    rfl
+  · rw [Blocks.block_lr, Blocks.block_lr, Rectangular.ofFn_apply, rect_zero_mul, rect_mul_zero]
+    dsimp only [z]
+    rw [Rectangular.ofFn_apply, add_zero]
+  · rw [Blocks.block_rl, Blocks.block_rl, Rectangular.ofFn_apply, rect_zero_mul, rect_mul_zero]
+    dsimp only [w]
+    rw [Rectangular.ofFn_apply, add_zero]
+  · rw [Blocks.block_rr, Blocks.block_rr, Rectangular.ofFn_apply, rect_zero_mul, Rectangular.ofFn_apply, zero_add]
+    rfl
+
+/-- Taking an adjoint leaves the two zero off-diagonal rectangles in place. -/
+theorem adjoint_blockDiagonal {m n : Nat} (a : SquareMatrix Canonical m) (b : SquareMatrix Canonical n) :
+    let z : Rectangular Canonical m n := Rectangular.ofFn fun _ _ => 0
+    let w : Rectangular Canonical n m := Rectangular.ofFn fun _ _ => 0
+    adjoint (Blocks.block a z w b) = Blocks.block (adjoint a) z w (adjoint b) := by
+  intro z w
+  rw [adjoint_block, rectangularAdjoint_zero, rectangularAdjoint_zero]
+
 private theorem natAdd_ne_of_ne {m n : Nat} {row column : Fin n} (h : row ≠ column) :
     Fin.natAdd m row ≠ Fin.natAdd m column :=
   fun eq => h (Fin.ext (by
@@ -322,7 +341,7 @@ def Diagonalization.blockDiagonal {m n : Nat}
   have fullHermitian : IsHermitian full := by
     apply (isHermitian_iff_adjoint full).mpr
     rw [adjoint_block, (isHermitian_iff_adjoint left).mp hLeft,
-      (isHermitian_iff_adjoint right).mp hRight, rect_adjoint_zero, rect_adjoint_zero]
+      (isHermitian_iff_adjoint right).mp hRight, rectangularAdjoint_zero, rectangularAdjoint_zero]
   let basis := Blocks.block leftDiag.basis zeroMN zeroNM rightDiag.basis
   let invBasis := Blocks.block leftDiag.basisInverse.inverse zeroMN zeroNM rightDiag.basisInverse.inverse
   have leftId : mul invBasis basis = scaleIdentity 1 := by
@@ -389,7 +408,7 @@ def Diagonalization.blockDiagonal {m n : Nat}
     · rw [Blocks.block_rr]
       exact rightDiag.diagonal_valid row column (fun eq => different (congrArg (Fin.natAdd m) eq))
   have cong : mul (mul (adjoint basis) full) basis = diagMat := by
-    rw [adjoint_block, rect_adjoint_zero, rect_adjoint_zero, Blocks.block_mul, Blocks.block_mul]
+    rw [adjoint_block, rectangularAdjoint_zero, rectangularAdjoint_zero, Blocks.block_mul, Blocks.block_mul]
     apply Rectangular.ext
     intro row column
     rcases addCases_split row with ⟨row, rfl⟩ | ⟨row, rfl⟩ <;>
@@ -457,7 +476,7 @@ theorem Diagonalization.signCounts_blockDiagonal {m n : Nat}
   have fullHermitian : IsHermitian full := by
     apply (isHermitian_iff_adjoint full).mpr
     rw [adjoint_block, (isHermitian_iff_adjoint left).mp hLeft,
-      (isHermitian_iff_adjoint right).mp hRight, rect_adjoint_zero, rect_adjoint_zero]
+      (isHermitian_iff_adjoint right).mp hRight, rectangularAdjoint_zero, rectangularAdjoint_zero]
   let assembled := Diagonalization.blockDiagonal hLeft hRight leftDiag rightDiag
   rw [Diagonalization.signCounts_eq fullHermitian fullDiag assembled]
   unfold Diagonalization.signCounts
@@ -737,7 +756,7 @@ theorem Diagonalization.signCounts_blockSchur {m n : Nat}
           Rectangular.ofFn_apply, zero_add]
         exact congrArg (fun M : Rectangular Canonical n n => M row column) (Rectangular.mul_unit bb)
     rw [Multiplication.mul_assoc, firstStep, adjoint_block, adjoint_unit, adjoint_unit,
-      rect_adjoint_zero, Blocks.block_mul]
+      rectangularAdjoint_zero, Blocks.block_mul]
     apply Rectangular.ext
     intro row column
     rcases addCases_split row with ⟨row, rfl⟩ | ⟨row, rfl⟩ <;>
@@ -832,6 +851,31 @@ theorem ClearInverse.inertiaRadiusSq_pos {n : Nat} {matrix : SquareMatrix Canoni
     rw [add_zero] at shifted
     exact termNonneg.trans_lt shifted
   exact div_pos_direct numPos denPos
+
+/-- A clear Hermitian diagonalization has zero nullity. -/
+theorem ClearInverse.signCounts_zero {n : Nat} {matrix : SquareMatrix Canonical n}
+    {result : Diagonalization matrix} (hermitian : IsHermitian matrix)
+    (clear : ClearInverse result) :
+    result.signCounts.zero = 0 := by
+  have aux : ∀ {k : Nat} (f : Fin k → Rational),
+      (∀ i, f i ≠ 0) → (SignCounts.ofFamily f).zero = 0 := by
+    intro k f nz
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+        change (if f 0 < 0 then _ else if 0 < f 0 then _ else _ : SignCounts).zero = 0
+        by_cases neg0 : f 0 < 0
+        · rw [ite_eq_left neg0]; exact ih (fun i => f i.succ) (fun i => nz i.succ)
+        · rw [ite_eq_right neg0]
+          by_cases pos0 : 0 < f 0
+          · rw [ite_eq_left pos0]; exact ih (fun i => f i.succ) (fun i => nz i.succ)
+          · exact (nz 0 (SignCounts.eq_zero_of_neither _ neg0 pos0)).elim
+  apply aux
+  intro i reZero
+  apply clear.nonzero i
+  apply Gaussian.Basic.ext
+  · exact reZero
+  · exact result.diagonal_entry_im_zero hermitian i
 
 /-- Bound the squared norm of a quadratic form by the matrix and vector squared norms. -/
 theorem normSq_quadraticForm_le {n : Nat} (error : SquareMatrix Canonical n)
@@ -1154,26 +1198,7 @@ theorem ClearInverse.signCounts_perturbation {n : Nat} {matrix : SquareMatrix Ca
         ring1
       rw [← arith]
       exact subPos
-  have zeroSrc : result.signCounts.zero = 0 := by
-    have zeroCount : ∀ {k : Nat} (f : Fin k → Rational),
-        (∀ i, f i ≠ 0) → (SignCounts.ofFamily f).zero = 0 := by
-      intro k f nz
-      induction k with
-      | zero => rfl
-      | succ k ih =>
-          change (if f 0 < 0 then _ else if 0 < f 0 then _ else _ : SignCounts).zero = 0
-          by_cases neg0 : f 0 < 0
-          · rw [ite_eq_left neg0]; exact ih (fun i => f i.succ) (fun i => nz i.succ)
-          · rw [ite_eq_right neg0]
-            by_cases pos0 : 0 < f 0
-            · rw [ite_eq_left pos0]; exact ih (fun i => f i.succ) (fun i => nz i.succ)
-            · exact (nz 0 (SignCounts.eq_zero_of_neither _ neg0 pos0)).elim
-    apply zeroCount
-    intro i reZero
-    apply clear.nonzero i
-    apply Gaussian.Basic.ext
-    · exact reZero
-    · exact result.diagonal_entry_im_zero hermitian i
+  have zeroSrc := clear.signCounts_zero hermitian
   have totSrc := result.signCounts_total
   have totCand := candDiag.signCounts_total
   cases hC : candDiag.signCounts with

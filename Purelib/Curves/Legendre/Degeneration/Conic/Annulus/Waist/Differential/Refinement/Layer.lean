@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Refinement.Piece
 import Purelib.Algebra.Quadratic.Pair.Polynomial
-public import Purelib.Integration.Polynomial.Gaussian.Path.Uniform
+import Purelib.Integration.Polynomial.Gaussian.Path.Uniform
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring

@@ -5,7 +5,7 @@ public import Purelib.Geometry.Polygons.SignedArea.CoordinateBoundary.Balance
 import Purelib.Geometry.Triangles.ClippedTriangle.Fan
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.List.OfFn.Basic
-import Purelib.Integration.Energy.AffineTriangle
+import Purelib.Geometry.Triangles.SignedArea
 import Purelib.Tactic.Ring
 
 /-! # Exact signed alignment by further cuts and oriented boundary matching -/
@@ -16,9 +16,10 @@ open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr sumFin_succ)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.List.OfFn
 open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Data.Vector (DependentVector)
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Triangles.ClippedTriangle.Fan (areaSum_append)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 /-- Sum the exact signed area over the ordered finite groups of occurrences. -/
@@ -44,19 +45,53 @@ public def selectedLeafFaces (clip : HalfspaceClip lines original) (leaf : Fin c
 public theorem selectedLeafFaces_eq (clip : HalfspaceClip lines original) (leaf : Fin clip.work.leaves.length) :
     clip.selectedLeafFaces leaf = if (clip.cells.get leaf).whole then [clip.work.leaves.get leaf] else [] := (rfl)
 
+/-- Collect selected leaves linearly along the cell spine without `O(n²)` indexing. -/
+private def collectSelectedFaces {lines : List (Canonical × Canonical)} :
+    (leaves : List CoordinateTriangle) →
+    DependentVector (fun child : Fin leaves.length => HalfspaceCell lines (leaves.get child)) →
+    List CoordinateTriangle
+  | [], .nil => []
+  | triangle :: rest, .cons cell tail =>
+      let remaining := collectSelectedFaces rest tail
+      if cell.whole then triangle :: remaining else remaining
+
+/-- Linear selected-face collection agrees with flattening `List.ofFn`. -/
+private theorem collectSelectedFaces_eq {lines : List (Canonical × Canonical)} :
+    (leaves : List CoordinateTriangle) →
+    (cells : DependentVector (fun child : Fin leaves.length => HalfspaceCell lines (leaves.get child))) →
+    collectSelectedFaces leaves cells =
+      (List.ofFn fun leaf : Fin leaves.length =>
+        if (cells.get leaf).whole then [leaves.get leaf] else []).flatten
+  | [], .nil => by rw [List.ofFn_zero]; rfl
+  | triangle :: rest, .cons cell tail => by
+      rw [Basic.ofFn_succ]
+      change (if cell.whole then triangle :: collectSelectedFaces rest tail else collectSelectedFaces rest tail) =
+        (if cell.whole then [triangle] else []) ++
+          (List.ofFn fun leaf : Fin rest.length => if (tail.get leaf).whole then [rest.get leaf] else []).flatten
+      rw [collectSelectedFaces_eq rest tail]
+      cases cell.whole <;> rfl
+
+/-- Transporting the leaf list equality preserves linear selected-face collection. -/
+private theorem collectSelectedFaces_transport {lines : List (Canonical × Canonical)}
+    {fast orig : List CoordinateTriangle} (h : fast = orig)
+    (cells : DependentVector (fun child : Fin orig.length => HalfspaceCell lines (orig.get child))) :
+    collectSelectedFaces fast (h.symm ▸ cells) = collectSelectedFaces orig cells := by
+  cases h
+  rfl
+
 /-- Transport the original selected face occurrences in their original leaf order. -/
 public def selectedFaces (clip : HalfspaceClip lines original) : List CoordinateTriangle :=
-  (List.ofFn clip.selectedLeafFaces).flatten
+  collectSelectedFaces clip.work.leavesFast (clip.work.leavesFast_eq.symm ▸ clip.cells)
 
 /-- The selected triangle list has exactly the original signed clip area. -/
 public theorem selectedFaces_area (clip : HalfspaceClip lines original) :
     CoordinateFan.areaSum clip.selectedFaces = clip.selectedArea := by
   unfold selectedFaces
-  rw [areaSum_flatten_ofFn, clip.selectedArea_eq]
+  rw [collectSelectedFaces_transport clip.work.leavesFast_eq clip.cells, collectSelectedFaces_eq,
+    areaSum_flatten_ofFn, clip.selectedArea_eq]
   apply sumFin_congr
   intro leaf
   rw [clip.selectedLeafArea_eq]
-  dsimp only [selectedLeafFaces]
   by_cases whole : (clip.cells.get leaf).whole = true
   · rw [ite_eq_left whole, ite_eq_left whole]
     change coordinateTriangleArea _ _ _ + 0 = _

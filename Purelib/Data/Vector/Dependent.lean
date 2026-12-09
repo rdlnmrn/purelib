@@ -112,6 +112,62 @@ theorem ofFn_congr : ∀ {size : Nat} {family : Fin size → Type u}
           (ofFn_congr (fun index => first index.succ) (fun index => second index.succ)
             (fun index => equal index.succ)))
 
+/-- Transform each retained dependent entry once, preserving its original index and value in the result type.
+
+Structural recursion consumes the original stored spine. Each output type
+may depend on the same input payload, and each transformation receives
+that actual payload before the original tail is traversed.
+-/
+@[expose] def mapValues : {size : Nat} → {family : Fin size → Type u} →
+    (entries : DependentVector family) →
+    {target : (index : Fin size) → family index → Type v} →
+    ((index : Fin size) → (entry : family index) → target index entry) →
+    DependentVector (fun index => target index (entries.get index))
+  | _, _, .nil, _, _ => .nil
+  | _ + 1, _, .cons head tail, target, transform =>
+      .cons (transform 0 head)
+        (mapValues tail (target := fun index entry => target index.succ entry)
+          (fun index entry => transform index.succ entry))
+
+/-- Reading a transformed entry recovers the transformation of the same retained input entry. -/
+theorem mapValues_get : ∀ {size : Nat} {family : Fin size → Type u}
+    (entries : DependentVector family)
+    {target : (index : Fin size) → family index → Type v}
+    (transform : (index : Fin size) → (entry : family index) → target index entry) (index : Fin size),
+    (entries.mapValues transform).get index = transform index (entries.get index)
+  | _, _, .nil, _, _, index => Fin.elim0 index
+  | _, _, .cons _ _, _, _, ⟨0, _⟩ => rfl
+  | _, _, .cons _ tail, _, transform, ⟨index + 1, bound⟩ =>
+      mapValues_get tail (fun position entry => transform position.succ entry)
+        ⟨index, Nat.lt_of_succ_lt_succ bound⟩
+
+/-- A selected original left entry or every original right entry, each with its exact stored-value identity.
+
+The source vector remains the parent of every bounded lookup. Success
+retains the selected payload itself; exhaustion retains all right payloads
+in their original order with pointwise identities to the same source spine.
+-/
+abbrev Selection {size : Nat} {left : Fin size → Type u} {right : Fin size → Type v}
+    (entries : DependentVector (fun index => PSum (left index) (right index))) :=
+  PSum ((index : Fin size) × {value : left index // entries.get index = .inl value})
+    {values : DependentVector right // ∀ index, entries.get index = .inr (values.get index)}
+
+/-- Select the first retained left entry or retain every original right payload after finite exhaustion.
+
+Structural recursion consumes the existing stored spine. No producer or
+lookup is rerun to construct a selected payload; both branches retain exact
+pointwise identities to their original parent entries.
+-/
+@[expose] def selectLeft : {size : Nat} → {left : Fin size → Type u} → {right : Fin size → Type v} →
+    (entries : DependentVector (fun index => PSum (left index) (right index))) → Selection entries
+  | _, _, _, .nil => .inr ⟨.nil, fun index => Fin.elim0 index⟩
+  | _, _, _, .cons (.inl value) _ => .inl ⟨0, value, rfl⟩
+  | _, _, _, .cons (.inr rejected) tail =>
+      match tail.selectLeft with
+      | .inl selected => .inl ⟨selected.1.succ, selected.2.val, selected.2.property⟩
+      | .inr remaining => .inr ⟨.cons rejected remaining.val,
+          fun index => Fin.cases rfl (fun position => remaining.property position) index⟩
+
 /-- Fold the maximum natural weight over retained dependent entries.
 
 The weight reads both the original index and its already stored entry. The empty

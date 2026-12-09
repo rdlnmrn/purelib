@@ -14,7 +14,7 @@ import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Boundary.PolarizedWordArea
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CanonicalEdgeValues
@@ -77,7 +77,7 @@ open Purelib.Integration.Path
 open Purelib.Polynomial.Geometry.Grid.Extension
 open Purelib.Riemann.Periods
 open Purelib.Topology.Polygon
-open Purelib.Topology.Surface.Boundary.PolarizedWordArea
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Rat.Fraction (Rational)

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.TrimEndpoint.PolygonWindingFrameWord
-public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.TrimEndpoint.PolygonWindingAffine
+import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.TrimEndpoint.PolygonWindingAffine
 public import Purelib.Geometry.Rational.Plane.Turn.Differential.Chord.Curve.Word
 import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Bounds.Abs

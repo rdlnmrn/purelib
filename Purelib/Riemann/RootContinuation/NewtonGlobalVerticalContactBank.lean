@@ -23,7 +23,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CrossingPairSums
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PieceIndices
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PerimeterTraces
 import Purelib.Riemann.RootContinuation.NewtonRequestedObservationEnergy
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.GridLiftedFaces
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
@@ -40,7 +39,6 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.Budget.Surface.Contact
 import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
 import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic

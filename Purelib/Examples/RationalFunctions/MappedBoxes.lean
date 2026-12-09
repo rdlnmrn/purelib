@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Examples.RationalFunctions.ReversingChart.Source
-public import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions.Map
+import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions.Map
 public import Purelib.Geometry.Rectangle.Partition.PreparedRectangleOverlap
 public import Purelib.Geometry.Rational.Box.CoordinateMap
 import Purelib.Data.Rat.Bounds.Square

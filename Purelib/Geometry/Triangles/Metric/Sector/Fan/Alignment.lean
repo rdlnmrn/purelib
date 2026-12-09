@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Triangles.Metric.Refinement
-public import Purelib.Data.Fin.Check
+import Purelib.Data.Fin.Check
 import Purelib.Geometry.Plane.Sector.Dissection
 import Purelib.Geometry.Plane.Point.Vector
 import Purelib.Data.Rat.Fraction.Order.Field

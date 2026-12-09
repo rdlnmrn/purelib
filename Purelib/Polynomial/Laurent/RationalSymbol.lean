@@ -14,6 +14,7 @@ import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Polynomial.Winding.Circle.Product
 
 /-!
 # General rational symbols `P / Q` and finite state/recurrence realizations
@@ -123,36 +124,37 @@ end Symbol
 /-! ## General boundary-clear rational realization and independent quotient winding -/
 
 set_option genInjectivity false in
+/-- Complete boundary-clear circle realization of one normalized polynomial factor `p`,
+retaining its unit-circle boundary substitutions, whole-circle clearance, argument-principle
+root inventory, and zero-shift recurrence normal form. -/
+structure FactorRealization (p : CoefficientPolynomial) where
+  /-- Unit-circle boundary substitutions of `p`. -/
+  paths : Boundary.Substitutions p
+  /-- Whole-circle clearance of `p`. -/
+  clearance : Boundary.Clearance paths
+  /-- Independent argument-principle root inventory of `p`. -/
+  comp : CircleComparison paths clearance
+  /-- Retained zero-shift recurrence normal form of `p`. -/
+  recurrence : RootRecurrence comp.inventory comp.argument 0
+
+set_option genInjectivity false in
 /-- Complete finite realization of a boundary-clear rational symbol `f = P / Q`.
 
-Retains both numerator and denominator boundary clearances, both actual zero-shift
-recurrence normal forms (`numRec` and `denRec`), and the independent unit-circle
-quotient chart-event winding (`quotientReading`) on `P / Q`. -/
+Retains both numerator and denominator circle realizations (`num` and `den`)
+and the independent unit-circle quotient chart-event winding (`quotientReading`) on `P / Q`. -/
 structure QuotientRealization (sym : Symbol) where
-  /-- Numerator unit-circle boundary substitutions. -/
-  numPaths : Boundary.Substitutions sym.num
-  /-- Denominator unit-circle boundary substitutions. -/
-  denPaths : Boundary.Substitutions sym.den
-  /-- Whole-circle clearance for the numerator `P`. -/
-  numClearance : Boundary.Clearance numPaths
-  /-- Whole-circle clearance for the denominator `Q`. -/
-  denClearance : Boundary.Clearance denPaths
-  /-- Independent argument-principle root inventory of the numerator `P`. -/
-  numComp : CircleComparison numPaths numClearance
-  /-- Independent argument-principle root inventory of the denominator `Q`. -/
-  denComp : CircleComparison denPaths denClearance
-  /-- Retained numerator zero-shift recurrence normal form. -/
-  numRec : RootRecurrence numComp.inventory numComp.argument 0
-  /-- Retained denominator zero-shift recurrence normal form. -/
-  denRec : RootRecurrence denComp.inventory denComp.argument 0
+  /-- Complete circle realization of the numerator `P`. -/
+  num : FactorRealization sym.num
+  /-- Complete circle realization of the denominator `Q`. -/
+  den : FactorRealization sym.den
   /-- Retained conjugate-denominator quotient paths for `P / Q`. -/
-  quotientPaths : Paths numPaths denPaths
+  quotientPaths : Paths num.paths den.paths
   /-- Quotient paths are the exact automatic constructor. -/
-  quotientPaths_eq : quotientPaths = Paths.prepare numPaths denPaths
+  quotientPaths_eq : quotientPaths = Paths.prepare num.paths den.paths
   /-- Independent unit-circle chart-event winding reading of the actual quotient `P / Q`. -/
-  quotientReading : Reading quotientPaths numClearance denClearance
+  quotientReading : Reading quotientPaths num.clearance den.clearance
   /-- Quotient reading is the exact independent constructor. -/
-  quotientReading_eq : quotientReading = Reading.prepare quotientPaths numClearance denClearance
+  quotientReading_eq : quotientReading = Reading.prepare quotientPaths num.clearance den.clearance
 
 namespace QuotientRealization
 
@@ -171,10 +173,13 @@ numerator and denominator clearance certificates. -/
     (fun h => False.elim (Nat.not_lt_zero 0 h))
   let denRec := RootRecurrence.prepare denComp.inventory denComp.argument 0
     (fun h => False.elim (Nat.not_lt_zero 0 h))
-  let quotientPaths := Paths.prepare numPaths denPaths
-  let quotientReading := Reading.prepare quotientPaths numClearance denClearance
-  { numPaths, denPaths, numClearance, denClearance, numComp, denComp, numRec, denRec
-    quotientPaths, quotientPaths_eq := rfl, quotientReading, quotientReading_eq := rfl }
+  let num : FactorRealization sym.num :=
+    { paths := numPaths, clearance := numClearance, comp := numComp, recurrence := numRec }
+  let den : FactorRealization sym.den :=
+    { paths := denPaths, clearance := denClearance, comp := denComp, recurrence := denRec }
+  let quotientPaths := Paths.prepare num.paths den.paths
+  let quotientReading := Reading.prepare quotientPaths num.clearance den.clearance
+  { num, den, quotientPaths, quotientPaths_eq := rfl, quotientReading, quotientReading_eq := rfl }
 
 /-- Prepare a realization directly from boundary-chart clearances `Boundary.Clearance`. -/
 @[expose] def ofClearance (sym : Symbol)
@@ -187,34 +192,37 @@ numerator and denominator clearance certificates. -/
     (fun h => False.elim (Nat.not_lt_zero 0 h))
   let denRec := RootRecurrence.prepare denComp.inventory denComp.argument 0
     (fun h => False.elim (Nat.not_lt_zero 0 h))
-  let quotientPaths := Paths.prepare numPaths denPaths
-  let quotientReading := Reading.prepare quotientPaths numClearance denClearance
-  { numPaths, denPaths, numClearance, denClearance, numComp, denComp, numRec, denRec
-    quotientPaths, quotientPaths_eq := rfl, quotientReading, quotientReading_eq := rfl }
+  let num : FactorRealization sym.num :=
+    { paths := numPaths, clearance := numClearance, comp := numComp, recurrence := numRec }
+  let den : FactorRealization sym.den :=
+    { paths := denPaths, clearance := denClearance, comp := denComp, recurrence := denRec }
+  let quotientPaths := Paths.prepare num.paths den.paths
+  let quotientReading := Reading.prepare quotientPaths num.clearance den.clearance
+  { num, den, quotientPaths, quotientPaths_eq := rfl, quotientReading, quotientReading_eq := rfl }
 
 variable {sym : Symbol}
 
 /-- Signed boundary index read directly from the two retained recurrence normal forms
-`numRec.defect - denRec.defect`. -/
+`num.recurrence.defect - den.recurrence.defect`. -/
 @[expose] def boundaryIndex (r : QuotientRealization sym) : Int :=
-  RootRecurrence.defect r.numRec - RootRecurrence.defect r.denRec
+  RootRecurrence.defect r.num.recurrence - RootRecurrence.defect r.den.recurrence
 
 /-- **Fundamental rational Toeplitz index law:**
 `boundaryIndex(P / Q) = insideMultiplicity(Q) - insideMultiplicity(P)`. -/
 theorem boundaryIndex_eq_insideMultiplicity_sub (r : QuotientRealization sym) :
-    r.boundaryIndex = (r.denComp.inventory.insideCount : Int) - (r.numComp.inventory.insideCount : Int) := by
+    r.boundaryIndex = (r.den.comp.inventory.insideCount : Int) - (r.num.comp.inventory.insideCount : Int) := by
   unfold boundaryIndex
-  rw [RootRecurrence.defect_eq r.numRec, RootRecurrence.defect_eq r.denRec]
+  rw [RootRecurrence.defect_eq r.num.recurrence, RootRecurrence.defect_eq r.den.recurrence]
   ring1
 
 /-- The independently computed unit-circle quotient winding equals
 `insideMultiplicity(P) - insideMultiplicity(Q)`. -/
 theorem quotientWinding_eq_sub (r : QuotientRealization sym) :
     r.quotientReading.winding =
-      (r.numComp.inventory.insideCount : Int) - (r.denComp.inventory.insideCount : Int) := by
+      (r.num.comp.inventory.insideCount : Int) - (r.den.comp.inventory.insideCount : Int) := by
   have hRaw := (r.quotientReading.raw_eq.symm.trans
-    (raw_eq_sub r.quotientPaths r.numClearance r.denClearance)).trans
-    (congrArg₂ (fun a b : Int => a - b) r.numComp.raw_eq r.denComp.raw_eq)
+    (raw_eq_sub r.quotientPaths r.num.clearance r.den.clearance)).trans
+    (congrArg₂ (fun a b : Int => a - b) r.num.comp.raw_eq r.den.comp.raw_eq)
   exact Purelib.Data.Int.Arithmetic.eq_of_mul_eq_mul_left (by decide : (4 : Int) ≠ 0)
     (hRaw.trans (by ring1))
 
@@ -228,18 +236,18 @@ theorem boundaryIndex_eq_neg_quotientWinding (r : QuotientRealization sym) :
 theorem definedAt_unit (r : QuotientRealization sym) {z : Canonical} (hUnit : z.normSq = 1) :
     sym.DefinedAt z := by
   intro hZero
-  have hLow := r.denComp.margin.toCertificate.lower z hUnit
+  have hLow := r.den.comp.margin.toCertificate.lower z hUnit
   rw [hZero, Gaussian.Norm.Basic.normSq_zero] at hLow
-  exact not_lt_of_ge hLow r.denComp.margin.toCertificate.positive
+  exact not_lt_of_ge hLow r.den.comp.margin.toCertificate.positive
 
 /-- The rational symbol is nonzero at every unit-circle point (`P(z) / Q(z) ≠ 0`). -/
 theorem eval_ne_zero_unit (r : QuotientRealization sym) {z : Canonical} (hUnit : z.normSq = 1) :
     sym.eval z ≠ 0 := by
   have hNumNe : sym.num.eval z ≠ 0 := by
     intro hZero
-    have hLow := r.numComp.margin.toCertificate.lower z hUnit
+    have hLow := r.num.comp.margin.toCertificate.lower z hUnit
     rw [hZero, Gaussian.Norm.Basic.normSq_zero] at hLow
-    exact not_lt_of_ge hLow r.numComp.margin.toCertificate.positive
+    exact not_lt_of_ge hLow r.num.comp.margin.toCertificate.positive
   have hDenNe := r.definedAt_unit hUnit
   intro hEval0
   have hMul := congrArg (fun x => x * sym.den.eval z) hEval0
@@ -254,25 +262,25 @@ theorem equivalent_realizations_agree {s₁ s₂ : Symbol}
     (hEquiv : Symbol.EquivOnCircle s₁ s₂) :
     r₁.boundaryIndex = r₂.boundaryIndex ∧
     r₁.quotientReading.winding = r₂.quotientReading.winding := by
-  let cP1 := r₁.numComp.margin.toCertificate
-  let cQ1 := r₁.denComp.margin.toCertificate
-  let cP2 := r₂.numComp.margin.toCertificate
-  let cQ2 := r₂.denComp.margin.toCertificate
+  let cP1 := r₁.num.comp.margin.toCertificate
+  let cQ1 := r₁.den.comp.margin.toCertificate
+  let cP2 := r₂.num.comp.margin.toCertificate
+  let cQ2 := r₂.den.comp.margin.toCertificate
   let pL := Boundary.Substitutions.prepare (s₁.num * s₂.den)
   let pR := Boundary.Substitutions.prepare (s₂.num * s₁.den)
   have hRawEq := raw_eq_of_eval_eq (cP1.product cQ2) pL pR (fun z hUnit => by
     rw [DensePolynomial.eval_mul, DensePolynomial.eval_mul]
     exact (hEquiv z hUnit).symm)
-  have hMulL := raw_mul cP1 cQ2 r₁.numPaths r₂.denPaths pL
-  have hMulR := raw_mul cP2 cQ1 r₂.numPaths r₁.denPaths pR
-  have hSum : circleRaw r₁.numPaths + circleRaw r₂.denPaths =
-      circleRaw r₂.numPaths + circleRaw r₁.denPaths :=
+  have hMulL := raw_mul cP1 cQ2 r₁.num.paths r₂.den.paths pL
+  have hMulR := raw_mul cP2 cQ1 r₂.num.paths r₁.den.paths pR
+  have hSum : circleRaw r₁.num.paths + circleRaw r₂.den.paths =
+      circleRaw r₂.num.paths + circleRaw r₁.den.paths :=
     hMulL.symm.trans (hRawEq.symm.trans hMulR)
-  rw [r₁.numComp.raw_eq, r₂.denComp.raw_eq, r₂.numComp.raw_eq, r₁.denComp.raw_eq] at hSum
+  rw [r₁.num.comp.raw_eq, r₂.den.comp.raw_eq, r₂.num.comp.raw_eq, r₁.den.comp.raw_eq] at hSum
   have hW : r₁.quotientReading.winding = r₂.quotientReading.winding := by
     rw [r₁.quotientWinding_eq_sub, r₂.quotientWinding_eq_sub]
-    have h4 : (4 : Int) * ((r₁.numComp.inventory.insideCount : Int) - (r₁.denComp.inventory.insideCount : Int)) =
-        (4 : Int) * ((r₂.numComp.inventory.insideCount : Int) - (r₂.denComp.inventory.insideCount : Int)) := by
+    have h4 : (4 : Int) * ((r₁.num.comp.inventory.insideCount : Int) - (r₁.den.comp.inventory.insideCount : Int)) =
+        (4 : Int) * ((r₂.num.comp.inventory.insideCount : Int) - (r₂.den.comp.inventory.insideCount : Int)) := by
       omega0
     exact Purelib.Data.Int.Arithmetic.eq_of_mul_eq_mul_left (by decide : (4 : Int) ≠ 0) h4
   have hIdx : r₁.boundaryIndex = r₂.boundaryIndex := by
@@ -362,8 +370,8 @@ and a realization of `P / Q`. -/
 @[expose] def prepare {baseSym : Symbol} (cancelled : QuotientRealization baseSym)
     (factor : CoefficientPolynomial) (hFactorNz : factor.isZero = false)
     (factorCert : Certificate factor) : CommonFactorExtension baseSym factor hFactorNz :=
-  let numCert := factorCert.product cancelled.numComp.margin.toCertificate
-  let denCert := factorCert.product cancelled.denComp.margin.toCertificate
+  let numCert := factorCert.product cancelled.num.comp.margin.toCertificate
+  let denCert := factorCert.product cancelled.den.comp.margin.toCertificate
   let uncancelled := QuotientRealization.prepare (scaleCommonFactor baseSym factor hFactorNz) numCert denCert
   { factorCert, cancelled, uncancelled }
 
@@ -671,18 +679,18 @@ theorem stateIndex_eq_quotient_boundaryIndex (r : ExplicitStateRealization sym) 
     have hCol := r.normal.rank_le_columns
     have hRow := r.normal.rank_le_rows
     omega0
-  have hNumDeg : r.numSplit.inside.natDegree = r.quotient.numComp.inventory.insideCount := by
+  have hNumDeg : r.numSplit.inside.natDegree = r.quotient.num.comp.inventory.insideCount := by
     have hRaw1 := r.numSplit.raw_eq
-    have hRaw2 := r.quotient.numComp.raw_eq
+    have hRaw2 := r.quotient.num.comp.raw_eq
     have hEq := raw_eq_of_eval_eq r.numSplit.toCertificate
-      (Boundary.Substitutions.prepare sym.num) r.quotient.numPaths (fun _ _ => rfl)
+      (Boundary.Substitutions.prepare sym.num) r.quotient.num.paths (fun _ _ => rfl)
     rw [hRaw1, hRaw2] at hEq
     omega0
-  have hDenDeg : r.denSplit.inside.natDegree = r.quotient.denComp.inventory.insideCount := by
+  have hDenDeg : r.denSplit.inside.natDegree = r.quotient.den.comp.inventory.insideCount := by
     have hRaw1 := r.denSplit.raw_eq
-    have hRaw2 := r.quotient.denComp.raw_eq
+    have hRaw2 := r.quotient.den.comp.raw_eq
     have hEq := raw_eq_of_eval_eq r.denSplit.toCertificate
-      (Boundary.Substitutions.prepare sym.den) r.quotient.denPaths (fun _ _ => rfl)
+      (Boundary.Substitutions.prepare sym.den) r.quotient.den.paths (fun _ _ => rfl)
     rw [hRaw1, hRaw2] at hEq
     omega0
   refine ⟨?_, hRank⟩

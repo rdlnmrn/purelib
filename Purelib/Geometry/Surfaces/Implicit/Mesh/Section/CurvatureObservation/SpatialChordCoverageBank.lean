@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.CurvatureObservation.SpatialChordCoverage
-public import Purelib.Geometry.Triangles.BoxRefinement.IncidenceBoundary
+import Purelib.Geometry.Triangles.BoxRefinement.IncidenceBoundary
 import Purelib.Data.Fin
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Tactic.QuotientFreeOmega

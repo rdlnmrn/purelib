@@ -3,7 +3,7 @@ module
 import Purelib.Algebra.Field.Midpoint
 -- Retained public numeral and subtraction parents use their original operations.
 public import Purelib.Data.Nat.Order
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Geometry.Plane.Line.Affine
 import Purelib.Geometry.Plane.Line.Incidence

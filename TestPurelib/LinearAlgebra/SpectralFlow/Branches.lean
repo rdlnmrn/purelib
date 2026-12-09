@@ -51,6 +51,46 @@ private def assertTrue (label : String) (cond : Bool) : IO Unit := do
   if !cond then
     throw (IO.userError s!"FAIL [{label}]")
 
+/-- The three-vertex path has eigenvalues `-√2, 0, √2`; the triangle has `-1, -1, 2`. -/
+private def checkCharacteristicCuts : IO Unit := do
+  let path : SquareMatrix Canonical 3 := SquareMatrix.matrixOfFn fun i j =>
+    if i.val + j.val = 1 ∨ i.val + j.val = 3 then 1 else 0
+  have hp : IsHermitian path := by
+    intro i j
+    dsimp only [path]
+    rw [SquareMatrix.matrixOfFn_apply, SquareMatrix.matrixOfFn_apply, Nat.add_comm j.val i.val]
+    split <;> rfl
+  let ps := spectralCuts.cuts path hp
+  match ps with
+  | [a, b, c] =>
+    let quad : Purelib.Polynomial.Dense.Rational.Basic.CoordinatePolynomial := ⟨[1, 0, -2]⟩
+    assertTrue "path graph irrational pair and central zero"
+      (decide (a.evalSign quad = .zero) && decide (c.evalSign quad = .zero) &&
+        a.compareRat (-1) == .lt && b.compareRat 0 == .eq && c.compareRat 1 == .gt)
+    assertTrue "path graph total multiplicity and exact inertia split at zero"
+      (a.multiplicity + b.multiplicity + c.multiplicity == 3 &&
+        spectralCuts.below path hp 0 == 1 &&
+        spectralCuts.atThreshold path hp 0 == 1 &&
+        spectralCuts.above path hp 0 == 1)
+  | _ => throw (IO.userError "path graph did not return three distinct characteristic roots")
+  let triangle : SquareMatrix Canonical 3 := SquareMatrix.matrixOfFn fun i j => if i = j then 0 else 1
+  have ht : IsHermitian triangle := by
+    intro i j
+    dsimp only [triangle]
+    rw [SquareMatrix.matrixOfFn_apply, SquareMatrix.matrixOfFn_apply]
+    by_cases same : i = j
+    · rw [ite_eq_left same, ite_eq_left same.symm]; rfl
+    · rw [ite_eq_right same, ite_eq_right (Ne.symm same)]; rfl
+  let ts := spectralCuts.cuts triangle ht
+  assertTrue "triangle repeated eigenvalue and exact threshold inertia split"
+    (decide (ts.map (·.multiplicity) = [2, 1]) &&
+      spectralCuts.below triangle ht (-1) == 0 &&
+      spectralCuts.atThreshold triangle ht (-1) == 2 &&
+      spectralCuts.above triangle ht (-1) == 1 &&
+      spectralCuts.below triangle ht 0 == 2 &&
+      spectralCuts.atThreshold triangle ht 0 == 0 &&
+      spectralCuts.above triangle ht 0 == 1)
+
 /-! ## Compile-time regression theorems -/
 
 /-- Milestone 1 regression: `SpectralPartition.prepare`, budget refinement `Relation.Refinement`,
@@ -143,6 +183,7 @@ private def permValues {m : Nat} (perm : Bijection.Basic.Permutation m) : List N
 
 /-- Run all runtime checks covering Milestones 1–5 and all 5 worked constructions. -/
 def run : IO Unit := do
+  checkCharacteristicCuts
   -- 1. Milestone 1: Eigenvalue fibre preparation, budget refinement, and ordinal selection
   let p0 := SpectralPartition.prepare separatedMidMatrix separatedMidMatrix_hermitian 0
   let p2 := p0.refine 2

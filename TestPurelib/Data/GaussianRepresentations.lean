@@ -2,7 +2,7 @@ module
 
 import Purelib.Data.ComplexContinuedFraction.Encoding.Sector.Basic
 import Purelib.Data.Gaussian.Basic
-public import Purelib.Data.GaussianInt.Basic
+import Purelib.Data.GaussianInt.Basic
 import Purelib.Data.GaussianInt.Embedding
 import Purelib.Data.GaussianInt.Norm.Basic
 

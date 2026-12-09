@@ -227,7 +227,7 @@ import Purelib.Polynomial.Multivariate.Rational.Bounds
 import Purelib.Geometry.Rational.Box.Segment
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Topology.Surface.Triangulation.Edge
-import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Geometry.Rational.Affine
 import Purelib.Geometry.Rational.Box.Refinement

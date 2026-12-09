@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist
-import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Coordinates
 import Purelib.Geometry.Gaussian.UnitCircle.Quarter
 import Purelib.Geometry.Gaussian.UnitCircle.Stereographic
 import Purelib.Data.Gaussian.Norm.Weighted
@@ -129,9 +129,9 @@ theorem phase_distance_le (left right : Fraction.Rational)
       Norm.Basic.normSq ((phase a).value - (phase b).value) ≤ 64 * (b - a) ^ 2 := by
     rewrite [phase_third_chart a ⟨lower, order.trans upper⟩, phase_third_chart b ⟨lower.trans order, upper⟩]
     exact chart_distance .third 2 a b
-  have fourth (a b : Fraction.Rational) (lower : 3 / 4 ≤ a) (upper : b ≤ 1) (order : a ≤ b) :
+  have fourth (a b : Fraction.Rational) (lower : 3 / 4 ≤ a) (_upper : b ≤ 1) (order : a ≤ b) :
       Norm.Basic.normSq ((phase a).value - (phase b).value) ≤ 64 * (b - a) ^ 2 := by
-    rewrite [phase_fourth_chart a ⟨lower, order.trans upper⟩, phase_fourth_chart b ⟨lower.trans order, upper⟩]
+    rewrite [phase_fourth_chart a lower, phase_fourth_chart b (lower.trans order)]
     exact chart_distance .fourth 3 a b
   exact joinedQuarter_distance_le (fun position => (phase position).value) 64
     first second third fourth left right leftInside rightInside

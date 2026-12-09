@@ -1,5 +1,5 @@
 module
-public import Purelib.Data.List.Membership
+import Purelib.Data.List.Membership
 
 public import Purelib.Polynomial.Clearance.Box.Line.Restriction
 import Purelib.Data.Rat.Fraction
@@ -201,6 +201,23 @@ public theorem adjacent_pairwise (entries : List Alpha) (ordered : entries.Pairw
             rewrite [equal]
             exact Fraction.Order.Basic.le_refl _
           · exact ((List.pairwise_cons.mp tailOrdered).1 interval.lower member).le
+
+/-- A duplicate adjacent interval would violate its original strict endpoint order. -/
+public theorem adjacent_nodup (entries : List Alpha)
+    (ordered : entries.Pairwise (fun first last => key first < key last)) :
+    (adjacent entries ordered).Nodup := by
+  have pairs := ClearGrid.Interval.adjacent_pairwise entries ordered
+  generalize same : ClearGrid.Interval.adjacent entries ordered = intervals at pairs ⊢
+  clear same
+  induction intervals with
+  | nil => exact .nil
+  | cons head tail ih =>
+      apply List.Pairwise.cons
+      · intro other member equal
+        have before := (List.pairwise_cons.mp pairs).1 other member
+        cases equal
+        exact head.ordered.2 before
+      · exact ih (List.pairwise_cons.mp pairs).2
 
 end ClearGrid.Interval
 

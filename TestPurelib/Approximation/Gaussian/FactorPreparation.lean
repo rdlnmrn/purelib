@@ -30,17 +30,17 @@ private def identity : NamedEquivalent
 /-- The original factor observation retains both actual exact operand states and witnesses. -/
 private def observed := Prepared.Factor.observe (Coherence.exact 2) (Coherence.exact 3) 6 (by decide +kernel) identity
 
-example : observed.firstWitness = 2 := rfl
-example : observed.secondWitness = 3 := rfl
-example : observed.first = Coherence.exact 2 := observed.first_eq
-example : observed.second = Coherence.exact 3 := observed.second_eq
+example : observed.firstSample.witness = 2 := rfl
+example : observed.secondSample.witness = 3 := rfl
+example : observed.inputs.first = Coherence.exact 2 := observed.inputs.first_eq
+example : observed.inputs.second = Coherence.exact 3 := observed.inputs.second_eq
 
-example : observed.bound = 20 := by
-  rewrite [observed.bound_eq]
+example : observed.budgets.bound = 20 := by
+  rewrite [observed.budgets.bound_eq]
   decide +kernel
 
-example : observed.norm = 36 := by
-  rewrite [observed.norm_eq]
+example : observed.budgets.norm = 36 := by
+  rewrite [observed.budgets.norm_eq]
   decide +kernel
 
 example : Prepared (Coherence.exact 2) := observed.prepare

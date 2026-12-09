@@ -2,7 +2,7 @@ module
 
 public import Purelib.Algebra.Ring.GaussianReading.FiniteSum
 public import Purelib.LinearAlgebra.Matrix.Rectangular
-public import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Gaussian.Norm.Weight
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity

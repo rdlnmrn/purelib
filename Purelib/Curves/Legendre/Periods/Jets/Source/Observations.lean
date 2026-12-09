@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Integrands
+public import Purelib.Data.Cached
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Cells
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path
 public import Purelib.Curves.Legendre.Periods.Jets.Specification
@@ -24,6 +25,7 @@ public section
 namespace Purelib.Curves.Legendre.Periods.Jets.Source
 
 open Purelib
+open Purelib.Data (Cached)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat.Fraction (Rational)
@@ -124,6 +126,53 @@ private theorem valueOne_numerator (parameter : Canonical) :
   ContinuedNeighborhood.Point patch (models.coordinate.point input)
 
 set_option genInjectivity false in
+/-- The six original divided coefficient channels at one continued point query. -/
+structure ChannelReadings (sample : ContinuedNeighborhood.Point patch point)
+    (requests : IntegrandRequests uniformBounds floor (allowance / 4)) where
+  /-- The original unweighted value channel's retained factor and divided coefficients. -/
+  valueZero : Channel (sample := sample) (Specification.valueSpecification parameter 0) 0 Basic.constantOnePolynomial
+  /-- The original coordinate-weighted value channel's retained scalar data. -/
+  valueOne : Channel (sample := sample) (Specification.valueSpecification parameter 1) 0 Basic.coordinatePolynomial
+  /-- The original first differentiated channel's retained actual scaled numerator. -/
+  firstZero : Channel (sample := sample) (Specification.firstDerivativeSpecification parameter 0) 1
+    requests.numerators.firstZero.value
+  /-- The original coordinate-weighted differentiated channel's retained scaled numerator. -/
+  firstOne : Channel (sample := sample) (Specification.firstDerivativeSpecification parameter 1) 1
+    requests.numerators.firstOne.value
+  /-- The original second differentiated channel's retained actual scaled numerator. -/
+  secondZero : Channel (sample := sample) (Specification.secondDerivativeSpecification parameter 0) 2
+    requests.numerators.secondZero.value
+  /-- The original coordinate-weighted second differentiated channel's retained numerator. -/
+  secondOne : Channel (sample := sample) (Specification.secondDerivativeSpecification parameter 1) 2
+    requests.numerators.secondOne.value
+
+constructive_injectivity ChannelReadings
+
+set_option genInjectivity false in
+/-- Combined coefficient ceiling, shared root precision, selected root witness and cached model reading. -/
+structure ReadingsRoot {requests : IntegrandRequests uniformBounds floor (allowance / 4)}
+    (sample : ContinuedNeighborhood.Point patch point) (channels : ChannelReadings sample requests) where
+  /-- The additional retained nonnegative coefficient ceiling for concurrent endpoint readings. -/
+  extra : Rational
+  /-- The additional coefficient allocation cannot reduce the shared precision ceiling. -/
+  extra_nonnegative : 0 ≤ extra
+  /-- The cached sum of the six actual divided generator-coefficient quadrances. -/
+  sixCeiling : Cached (Norm.Basic.normSq channels.valueZero.denotation.value.im +
+    (Norm.Basic.normSq channels.valueOne.denotation.value.im +
+      (Norm.Basic.normSq channels.firstZero.denotation.value.im +
+        (Norm.Basic.normSq channels.firstOne.denotation.value.im +
+          (Norm.Basic.normSq channels.secondZero.denotation.value.im +
+            Norm.Basic.normSq channels.secondOne.denotation.value.im)))))
+  /-- The cached combined integrand and endpoint coefficient ceiling. -/
+  ceiling : Cached (sixCeiling.value + extra)
+  /-- The one retained root precision paying all six actual coefficient radii. -/
+  precision : ReadingPrecision ceiling.value allowance
+  /-- The original root witness selected once at the actual source model stage. -/
+  root : PrimitiveRoot sample request.selection.stage precision.target
+  /-- The one cached observation of the original source model and its shared odd-power tables. -/
+  reading : Cached (root.readModel request.model request.model_eq request.models.powers)
+
+set_option genInjectivity false in
 /-- The six original divided coefficient caches and one common original root reading for an actual segment query.
 
 The selected source model and uniform request owner remain indexed. The
@@ -137,54 +186,69 @@ structure Readings (models : CellModels request start finish allowance)
   /-- The original point's retained parameter inverse and scalar bound factors. -/
   bounds : PrimitiveBounds sample
   /-- The cached square of the same parameter reciprocal. -/
-  inverseSquare : Canonical
-  /-- The cached square reads the original point's parameter inverse. -/
-  inverseSquare_eq : inverseSquare = bounds.parameterInverse ^ 2
+  inverseSquare : Cached (bounds.parameterInverse ^ 2)
   /-- The cached cube of that same reciprocal. -/
-  inverseCube : Canonical
-  /-- The cached cube reads the same retained original parameter inverse. -/
-  inverseCube_eq : inverseCube = bounds.parameterInverse ^ 3
-  /-- The original unweighted value channel's retained factor and divided coefficients. -/
-  valueZero : Channel (sample := sample) (Specification.valueSpecification parameter 0) 0 Basic.constantOnePolynomial
-  /-- The original coordinate-weighted value channel's retained scalar data. -/
-  valueOne : Channel (sample := sample) (Specification.valueSpecification parameter 1) 0 Basic.coordinatePolynomial
-  /-- The original first differentiated channel's retained actual scaled numerator. -/
-  firstZero : Channel (sample := sample) (Specification.firstDerivativeSpecification parameter 0) 1
-    requests.firstNumeratorZero
-  /-- The original coordinate-weighted differentiated channel's retained scaled numerator. -/
-  firstOne : Channel (sample := sample) (Specification.firstDerivativeSpecification parameter 1) 1
-    requests.firstNumeratorOne
-  /-- The original second differentiated channel's retained actual scaled numerator. -/
-  secondZero : Channel (sample := sample) (Specification.secondDerivativeSpecification parameter 0) 2
-    requests.secondNumeratorZero
-  /-- The original coordinate-weighted second differentiated channel's retained numerator. -/
-  secondOne : Channel (sample := sample) (Specification.secondDerivativeSpecification parameter 1) 2
-    requests.secondNumeratorOne
-  /-- The additional retained nonnegative coefficient ceiling for concurrent endpoint readings. -/
-  extra : Rational
-  /-- The additional coefficient allocation cannot reduce the shared precision ceiling. -/
-  extra_nonnegative : 0 ≤ extra
-  /-- The cached sum of the six actual divided generator-coefficient quadrances. -/
-  sixCeiling : Rational
-  /-- The six-channel sum reads exactly these retained original coefficient pairs. -/
-  sixCeiling_eq : sixCeiling = Norm.Basic.normSq valueZero.denotation.value.im +
-    (Norm.Basic.normSq valueOne.denotation.value.im + (Norm.Basic.normSq firstZero.denotation.value.im +
-      (Norm.Basic.normSq firstOne.denotation.value.im + (Norm.Basic.normSq secondZero.denotation.value.im +
-        Norm.Basic.normSq secondOne.denotation.value.im))))
-  /-- The cached combined integrand and endpoint coefficient ceiling. -/
-  ceiling : Rational
-  /-- The common precision consumes both original retained allocations. -/
-  ceiling_eq : ceiling = sixCeiling + extra
-  /-- The one retained root precision paying all six actual coefficient radii. -/
-  precision : ReadingPrecision ceiling allowance
-  /-- The original root witness selected once at the actual source model stage. -/
-  root : PrimitiveRoot sample request.selection.stage precision.target
-  /-- The one cached observation of the original source model and its shared odd-power tables. -/
-  reading : PrimitiveReading sample request.selection.stage request.model request.models.powers
-  /-- The cached model reading consumes this same original shared root witness. -/
-  reading_eq : reading = root.readModel request.model request.model_eq request.models.powers
+  inverseCube : Cached (bounds.parameterInverse ^ 3)
+  /-- The six retained original divided coefficient channels at this query point. -/
+  channels : ChannelReadings sample requests
+  /-- The retained coefficient ceiling, shared root precision, root witness and model reading. -/
+  rootData : ReadingsRoot (request := request) (allowance := allowance) sample channels
 
 constructive_injectivity Readings
+
+namespace Readings
+
+/-- The additional retained nonnegative coefficient ceiling for concurrent endpoint readings. -/
+abbrev extra {models : CellModels request start finish allowance}
+    {requests : IntegrandRequests uniformBounds floor (allowance / 4)} {input : Rational}
+    (retained : Readings models requests input) : Rational :=
+  retained.rootData.extra
+
+/-- The additional coefficient allocation cannot reduce the shared precision ceiling. -/
+theorem extra_nonnegative {models : CellModels request start finish allowance}
+    {requests : IntegrandRequests uniformBounds floor (allowance / 4)} {input : Rational}
+    (retained : Readings models requests input) : 0 ≤ retained.extra :=
+  retained.rootData.extra_nonnegative
+
+/-- The cached sum of the six actual divided generator-coefficient quadrances. -/
+abbrev sixCeiling {models : CellModels request start finish allowance}
+    {requests : IntegrandRequests uniformBounds floor (allowance / 4)} {input : Rational}
+    (retained : Readings models requests input) :
+    Cached (Norm.Basic.normSq retained.channels.valueZero.denotation.value.im +
+      (Norm.Basic.normSq retained.channels.valueOne.denotation.value.im +
+        (Norm.Basic.normSq retained.channels.firstZero.denotation.value.im +
+          (Norm.Basic.normSq retained.channels.firstOne.denotation.value.im +
+            (Norm.Basic.normSq retained.channels.secondZero.denotation.value.im +
+              Norm.Basic.normSq retained.channels.secondOne.denotation.value.im))))) :=
+  retained.rootData.sixCeiling
+
+/-- The cached combined integrand and endpoint coefficient ceiling. -/
+abbrev ceiling {models : CellModels request start finish allowance}
+    {requests : IntegrandRequests uniformBounds floor (allowance / 4)} {input : Rational}
+    (retained : Readings models requests input) : Cached (retained.sixCeiling.value + retained.extra) :=
+  retained.rootData.ceiling
+
+/-- The one retained root precision paying all six actual coefficient radii. -/
+abbrev precision {models : CellModels request start finish allowance}
+    {requests : IntegrandRequests uniformBounds floor (allowance / 4)} {input : Rational}
+    (retained : Readings models requests input) : ReadingPrecision retained.ceiling.value allowance :=
+  retained.rootData.precision
+
+/-- The original root witness selected once at the actual source model stage. -/
+abbrev root {models : CellModels request start finish allowance}
+    {requests : IntegrandRequests uniformBounds floor (allowance / 4)} {input : Rational}
+    (retained : Readings models requests input) :
+    PrimitiveRoot retained.sample request.selection.stage retained.precision.target :=
+  retained.rootData.root
+
+/-- The one cached observation of the original source model and its shared odd-power tables. -/
+abbrev reading {models : CellModels request start finish allowance}
+    {requests : IntegrandRequests uniformBounds floor (allowance / 4)} {input : Rational}
+    (retained : Readings models requests input) :
+    Cached (retained.root.readModel request.model request.model_eq request.models.powers) :=
+  retained.rootData.reading
+
+end Readings
 
 /-- Construct all six original coefficient channels and their shared point, inverse factors and root reading once. -/
 @[noinline, nospecialize] def readings (models : CellModels request start finish allowance)
@@ -197,41 +261,46 @@ constructive_injectivity Readings
   have inside : patch.box.Contains point := models.coordinate.point_inside startInside finishInside lower upper
   let sample := ContinuedNeighborhood.Point.acquire patch point inside
   let bounds := sample.primitiveBounds
-  let inverseSquare := bounds.parameterInverse * bounds.parameterInverse
-  have inverseSquareEq : inverseSquare = bounds.parameterInverse ^ 2 := by ring1
-  let inverseCube := inverseSquare * bounds.parameterInverse
-  have inverseCubeEq : inverseCube = bounds.parameterInverse ^ 3 := by
-    change inverseSquare * bounds.parameterInverse = _
+  let inverseSquareVal := bounds.parameterInverse * bounds.parameterInverse
+  have inverseSquareEq : inverseSquareVal = bounds.parameterInverse ^ 2 := by ring1
+  let inverseSquare : Cached (bounds.parameterInverse ^ 2) := Cached.ofEq inverseSquareVal inverseSquareEq
+  let inverseCubeVal := inverseSquare.value * bounds.parameterInverse
+  have inverseCubeEq : inverseCubeVal = bounds.parameterInverse ^ 3 := by
+    change inverseSquareVal * bounds.parameterInverse = _
     rewrite [inverseSquareEq]
     ring1
+  let inverseCube : Cached (bounds.parameterInverse ^ 3) := Cached.ofEq inverseCubeVal inverseCubeEq
   let valueZero := Channel.retain sample bounds (Specification.valueSpecification parameter 0) 0
     Basic.constantOnePolynomial (valueZero_numerator parameter) ⟨bounds.parameterInverse, by exact (pow_one _).symm⟩
   let valueOne := Channel.retain sample bounds (Specification.valueSpecification parameter 1) 0
     Basic.coordinatePolynomial (valueOne_numerator parameter) ⟨bounds.parameterInverse, by exact (pow_one _).symm⟩
   let firstZero := Channel.retain sample bounds (Specification.firstDerivativeSpecification parameter 0) 1
-    requests.firstNumeratorZero requests.firstNumeratorZero_eq ⟨inverseSquare, inverseSquareEq⟩
+    requests.numerators.firstZero.value requests.numerators.firstZero.eq ⟨inverseSquare.value, inverseSquare.eq⟩
   let firstOne := Channel.retain sample bounds (Specification.firstDerivativeSpecification parameter 1) 1
-    requests.firstNumeratorOne requests.firstNumeratorOne_eq ⟨inverseSquare, inverseSquareEq⟩
+    requests.numerators.firstOne.value requests.numerators.firstOne.eq ⟨inverseSquare.value, inverseSquare.eq⟩
   let secondZero := Channel.retain sample bounds (Specification.secondDerivativeSpecification parameter 0) 2
-    requests.secondNumeratorZero requests.secondNumeratorZero_eq ⟨inverseCube, inverseCubeEq⟩
+    requests.numerators.secondZero.value requests.numerators.secondZero.eq ⟨inverseCube.value, inverseCube.eq⟩
   let secondOne := Channel.retain sample bounds (Specification.secondDerivativeSpecification parameter 1) 2
-    requests.secondNumeratorOne requests.secondNumeratorOne_eq ⟨inverseCube, inverseCubeEq⟩
-  let sixCeiling := Norm.Basic.normSq valueZero.denotation.value.im +
-    (Norm.Basic.normSq valueOne.denotation.value.im + (Norm.Basic.normSq firstZero.denotation.value.im +
-      (Norm.Basic.normSq firstOne.denotation.value.im + (Norm.Basic.normSq secondZero.denotation.value.im +
-        Norm.Basic.normSq secondOne.denotation.value.im))))
-  have sixNonnegative : 0 ≤ sixCeiling :=
+    requests.numerators.secondOne.value requests.numerators.secondOne.eq ⟨inverseCube.value, inverseCube.eq⟩
+  let channels : ChannelReadings sample requests :=
+    ⟨valueZero, valueOne, firstZero, firstOne, secondZero, secondOne⟩
+  let sixCeiling := Cached.of (Norm.Basic.normSq channels.valueZero.denotation.value.im +
+    (Norm.Basic.normSq channels.valueOne.denotation.value.im +
+      (Norm.Basic.normSq channels.firstZero.denotation.value.im +
+        (Norm.Basic.normSq channels.firstOne.denotation.value.im +
+          (Norm.Basic.normSq channels.secondZero.denotation.value.im +
+            Norm.Basic.normSq channels.secondOne.denotation.value.im)))))
+  have sixNonnegative : 0 ≤ sixCeiling.value :=
     add_nonneg (Norm.Basic.normSq_nonneg _) (add_nonneg (Norm.Basic.normSq_nonneg _)
       (add_nonneg (Norm.Basic.normSq_nonneg _) (add_nonneg (Norm.Basic.normSq_nonneg _)
         (add_nonneg (Norm.Basic.normSq_nonneg _) (Norm.Basic.normSq_nonneg _)))))
-  let ceiling := sixCeiling + extra
-  have nonnegative : 0 ≤ ceiling := add_nonneg sixNonnegative extraNonnegative
-  let precision := ReadingPrecision.build ceiling allowance nonnegative positive
+  let ceiling := Cached.of (sixCeiling.value + extra)
+  have nonnegative : 0 ≤ ceiling.value := add_nonneg sixNonnegative extraNonnegative
+  let precision := ReadingPrecision.build ceiling.value allowance nonnegative positive
   let root := selectPrimitiveRoot sample request.selection.stage precision.target precision.target_positive
-  let reading := root.readModel request.model request.model_eq request.models.powers
-  exact ⟨sample, bounds, inverseSquare, inverseSquareEq, inverseCube, inverseCubeEq,
-    valueZero, valueOne, firstZero, firstOne, secondZero, secondOne, extra, extraNonnegative,
-    sixCeiling, rfl, ceiling, rfl, precision, root, reading, rfl⟩
+  let reading := Cached.of (root.readModel request.model request.model_eq request.models.powers)
+  exact ⟨sample, bounds, inverseSquare, inverseCube, channels,
+    ⟨extra, extraNonnegative, sixCeiling, ceiling, precision, root, reading⟩⟩
 
 /-- The shared reading constructor preserves the supplied additional coefficient allocation. -/
 theorem readings_extra (models : CellModels request start finish allowance)
@@ -259,13 +328,13 @@ theorem readings_sample (models : CellModels request start finish allowance)
 /-- The additional endpoint allocation is paid by the same combined precision ceiling. -/
 theorem Readings.extra_le {models : CellModels request start finish allowance}
     {requests : IntegrandRequests uniformBounds floor (allowance / 4)} {input : Rational}
-    (retained : Readings models requests input) : retained.extra ≤ retained.ceiling := by
-  have nonnegative : 0 ≤ retained.sixCeiling := by
-    rewrite [retained.sixCeiling_eq]
+    (retained : Readings models requests input) : retained.extra ≤ retained.ceiling.value := by
+  have nonnegative : 0 ≤ retained.sixCeiling.value := by
+    rewrite [retained.sixCeiling.eq]
     exact add_nonneg (Norm.Basic.normSq_nonneg _) (add_nonneg (Norm.Basic.normSq_nonneg _)
       (add_nonneg (Norm.Basic.normSq_nonneg _) (add_nonneg (Norm.Basic.normSq_nonneg _)
         (add_nonneg (Norm.Basic.normSq_nonneg _) (Norm.Basic.normSq_nonneg _)))))
-  rewrite [retained.ceiling_eq]
+  rewrite [retained.ceiling.eq]
   exact le_add_of_nonneg_left nonnegative
 
 /-- Six retained nonnegative quadrances each lie below their original sum. -/
@@ -292,24 +361,24 @@ private theorem six_bounds (a b c d e f : Rational)
 private theorem coefficient_bounds {models : CellModels request start finish allowance}
     {requests : IntegrandRequests uniformBounds floor (allowance / 4)} {input : Rational}
     (retained : Readings models requests input) :
-    Norm.Basic.normSq retained.valueZero.denotation.value.im ≤ retained.ceiling ∧
-      Norm.Basic.normSq retained.valueOne.denotation.value.im ≤ retained.ceiling ∧
-      Norm.Basic.normSq retained.firstZero.denotation.value.im ≤ retained.ceiling ∧
-      Norm.Basic.normSq retained.firstOne.denotation.value.im ≤ retained.ceiling ∧
-      Norm.Basic.normSq retained.secondZero.denotation.value.im ≤ retained.ceiling ∧
-      Norm.Basic.normSq retained.secondOne.denotation.value.im ≤ retained.ceiling := by
-  have bounds : Norm.Basic.normSq retained.valueZero.denotation.value.im ≤ retained.sixCeiling ∧
-      Norm.Basic.normSq retained.valueOne.denotation.value.im ≤ retained.sixCeiling ∧
-      Norm.Basic.normSq retained.firstZero.denotation.value.im ≤ retained.sixCeiling ∧
-      Norm.Basic.normSq retained.firstOne.denotation.value.im ≤ retained.sixCeiling ∧
-      Norm.Basic.normSq retained.secondZero.denotation.value.im ≤ retained.sixCeiling ∧
-      Norm.Basic.normSq retained.secondOne.denotation.value.im ≤ retained.sixCeiling := by
-    rewrite [retained.sixCeiling_eq]
+    Norm.Basic.normSq retained.channels.valueZero.denotation.value.im ≤ retained.ceiling.value ∧
+      Norm.Basic.normSq retained.channels.valueOne.denotation.value.im ≤ retained.ceiling.value ∧
+      Norm.Basic.normSq retained.channels.firstZero.denotation.value.im ≤ retained.ceiling.value ∧
+      Norm.Basic.normSq retained.channels.firstOne.denotation.value.im ≤ retained.ceiling.value ∧
+      Norm.Basic.normSq retained.channels.secondZero.denotation.value.im ≤ retained.ceiling.value ∧
+      Norm.Basic.normSq retained.channels.secondOne.denotation.value.im ≤ retained.ceiling.value := by
+  have bounds : Norm.Basic.normSq retained.channels.valueZero.denotation.value.im ≤ retained.sixCeiling.value ∧
+      Norm.Basic.normSq retained.channels.valueOne.denotation.value.im ≤ retained.sixCeiling.value ∧
+      Norm.Basic.normSq retained.channels.firstZero.denotation.value.im ≤ retained.sixCeiling.value ∧
+      Norm.Basic.normSq retained.channels.firstOne.denotation.value.im ≤ retained.sixCeiling.value ∧
+      Norm.Basic.normSq retained.channels.secondZero.denotation.value.im ≤ retained.sixCeiling.value ∧
+      Norm.Basic.normSq retained.channels.secondOne.denotation.value.im ≤ retained.sixCeiling.value := by
+    rewrite [retained.sixCeiling.eq]
     exact six_bounds _ _ _ _ _ _ (Norm.Basic.normSq_nonneg _) (Norm.Basic.normSq_nonneg _)
       (Norm.Basic.normSq_nonneg _) (Norm.Basic.normSq_nonneg _)
       (Norm.Basic.normSq_nonneg _) (Norm.Basic.normSq_nonneg _)
-  have larger : retained.sixCeiling ≤ retained.ceiling := by
-    rewrite [retained.ceiling_eq]
+  have larger : retained.sixCeiling.value ≤ retained.ceiling.value := by
+    rewrite [retained.ceiling.eq]
     exact le_add_of_nonneg_right retained.extra_nonnegative
   exact ⟨bounds.1.trans larger, bounds.2.1.trans larger, bounds.2.2.1.trans larger,
     bounds.2.2.2.1.trans larger, bounds.2.2.2.2.1.trans larger, bounds.2.2.2.2.2.trans larger⟩
@@ -345,8 +414,9 @@ private def observeChannel (frame : Paths.Frame parameter)
     rewrite [UniformRequest.castNumerator_stage]
     exact stage
   exact Jets.UniformObservation.ofContinuedPrimitive (Fibre.frameCurve frame) differential pairs pairs_eq
-    liftedCell pullback input sample inside actualRequest sameModel precision root reading sameReading
-    channel.denotation value paid coefficient_le
+    liftedCell pullback input sample inside actualRequest
+    ⟨model, sameModel, powers, ceiling, precision, root, reading, sameReading, channel.denotation, value⟩
+    paid coefficient_le
 
 /-- The single-channel constructor retains the same input point certificate as its actual algebraic generator. -/
 private theorem observeChannel_root_name (frame : Paths.Frame parameter)
@@ -427,23 +497,23 @@ local and semantic error guarantees; the source tables are never reevaluated. -/
     extra extraNonnegative
   have inside := models.coordinate.point_inside startInside finishInside lower upper
   have bounds := coefficient_bounds retained
-  let valueZero := observeChannel frame liftedCell models.valueZero input retained.valueZero rfl requests.valueZero
-    request.model_eq retained.precision retained.root retained.reading retained.reading_eq
+  let valueZero := observeChannel frame liftedCell models.valueZero input retained.channels.valueZero rfl
+    requests.valueZero request.model_eq retained.precision retained.root retained.reading.value retained.reading.eq
     (IntegrandRequests.valueZero_readback request.models _) inside (requests.valueZero_stage_le.trans stage) bounds.1
-  let valueOne := observeChannel frame liftedCell models.valueOne input retained.valueOne rfl requests.valueOne
-    request.model_eq retained.precision retained.root retained.reading retained.reading_eq
+  let valueOne := observeChannel frame liftedCell models.valueOne input retained.channels.valueOne rfl
+    requests.valueOne request.model_eq retained.precision retained.root retained.reading.value retained.reading.eq
     (IntegrandRequests.valueOne_readback request.models _) inside (requests.valueOne_stage_le.trans stage) bounds.2.1
-  let firstZero := observeChannel frame liftedCell models.firstZero input retained.firstZero rfl requests.firstZero
-    request.model_eq retained.precision retained.root retained.reading retained.reading_eq
+  let firstZero := observeChannel frame liftedCell models.firstZero input retained.channels.firstZero rfl
+    requests.firstZero request.model_eq retained.precision retained.root retained.reading.value retained.reading.eq
     (requests.firstZero_readback request.models _) inside (requests.firstZero_stage_le.trans stage) bounds.2.2.1
-  let firstOne := observeChannel frame liftedCell models.firstOne input retained.firstOne rfl requests.firstOne
-    request.model_eq retained.precision retained.root retained.reading retained.reading_eq
+  let firstOne := observeChannel frame liftedCell models.firstOne input retained.channels.firstOne rfl
+    requests.firstOne request.model_eq retained.precision retained.root retained.reading.value retained.reading.eq
     (requests.firstOne_readback request.models _) inside (requests.firstOne_stage_le.trans stage) bounds.2.2.2.1
-  let secondZero := observeChannel frame liftedCell models.secondZero input retained.secondZero rfl requests.secondZero
-    request.model_eq retained.precision retained.root retained.reading retained.reading_eq
+  let secondZero := observeChannel frame liftedCell models.secondZero input retained.channels.secondZero rfl
+    requests.secondZero request.model_eq retained.precision retained.root retained.reading.value retained.reading.eq
     (requests.secondZero_readback request.models _) inside (requests.secondZero_stage_le.trans stage) bounds.2.2.2.2.1
-  let secondOne := observeChannel frame liftedCell models.secondOne input retained.secondOne rfl requests.secondOne
-    request.model_eq retained.precision retained.root retained.reading retained.reading_eq
+  let secondOne := observeChannel frame liftedCell models.secondOne input retained.channels.secondOne rfl
+    requests.secondOne request.model_eq retained.precision retained.root retained.reading.value retained.reading.eq
     (requests.secondOne_readback request.models _) inside (requests.secondOne_stage_le.trans stage) bounds.2.2.2.2.2
   exact ⟨retained, valueZero, valueOne, firstZero, firstOne, secondZero, secondOne⟩
 

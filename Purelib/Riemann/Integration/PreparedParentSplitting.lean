@@ -11,7 +11,6 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Paths.PreparedPathTrace
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Polynomial.Clearance.Box.Region

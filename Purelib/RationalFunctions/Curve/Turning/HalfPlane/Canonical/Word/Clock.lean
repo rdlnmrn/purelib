@@ -50,7 +50,7 @@ variable {count : Nat} {curves : Fin count → RationalCurve}
 
 /-- The real part of the retained word's actual coherent geometric fold. -/
 public def wholeSample (saved : Preparation roots scans canonical period) (stage : Nat) : Rational :=
-  (saved.whole.2.1.sample stage).re
+  (saved.whole.geometric.sample stage).re
 
 /-- The same ordered word read on a shared physical unit clock. -/
 @[expose] public def taggedReading (_saved : Preparation roots scans canonical period)
@@ -75,9 +75,9 @@ private theorem geometricSum_real (stage : Nat) (word : List RefinementProgram) 
 /-- The whole sample retains the original model reading at each original position. -/
 public theorem wholeSample_eq (saved : Preparation roots scans canonical period) (stage : Nat) :
     saved.wholeSample stage =
-      (List.ofFn fun index => ((saved.1 index).model stage).integralSample.re).sum := by
+      (List.ofFn fun index => ((saved.programs index).model stage).integralSample.re).sum := by
   unfold wholeSample
-  rw [RefinementProgram.observedFold_geometric saved.1 saved.2.1
+  rw [RefinementProgram.observedFold_geometric saved.programs saved.observations
     (List.ofFn fun index : Fin count => index) saved.whole, geometricSum_real,
     Map.map_map, OfFn.Basic.map_ofFn]
   rfl
@@ -96,9 +96,9 @@ against the same ordered word, including an empty word.
   let positions := List.ofFn fun index : Fin count => index
   let coefficient (index : Fin count) (time : Rational) := ((roots index).turningCoefficient 1 time).re
   let variation (index : Fin count) :=
-    (roots index).euclideanTurningSlope (scans index) (saved.input.defined index)
+    (roots index).euclideanTurningSlope (scans index) (saved.input.segments index).cover.defined
   let slope := nonnegativeMaximum (positions.map fun index => (variation index).val)
-  let modelScale := nonnegativeMaximum (positions.map fun index => (saved.1 index).errorScale)
+  let modelScale := nonnegativeMaximum (positions.map fun index => (saved.programs index).errorScale)
   let multiplier : Rational := 4 * ((count : Rational) + 1)
   let localRadius := radius / multiplier
   have countNonnegative : (0 : Rational) ≤ count := Fraction.Cast.Order.natCast_le_direct (Nat.zero_le count)
@@ -126,17 +126,17 @@ against the same ordered word, including an empty word.
     apply Arithmetic.le_of_sq_le_sq_direct localPositive.le
     rw [Fraction.Field.mul_pow_direct, Dyadic.half_pow_sq, ← quarterRadius_eq_mul_pow]
     exact clockSquare
-  let sample (index : Fin count) := ((saved.1 index).model stage).integralSample.re
+  let sample (index : Fin count) := ((saved.programs index).model stage).integralSample.re
   let tag (index : Fin count) := Cell.taggedReading clock.cells (coefficient index)
   have piece (index : Fin count) (member : index ∈ positions) :
       Fraction.abs (sample index - tag index) ≤ 4 * localRadius := by
-    have programBound : (saved.1 index).errorScale ≤ modelScale :=
+    have programBound : (saved.programs index).errorScale ≤ modelScale :=
       le_nonnegativeMaximum_of_mem (Map.mem_map_of_mem member)
     have slopeBound : (variation index).val ≤ slope :=
       le_nonnegativeMaximum_of_mem (Map.mem_map_of_mem member)
     have start := (scans index).start_eq.trans (roots index).edge_start
     have finish := (scans index).stop_eq.trans (roots index).edge_stop
-    have admission := (saved.input.admitted index).congr
+    have admission := (saved.input.segments index).readback.admitted.congr
       (second := fun time => (⟨coefficient index time, 0⟩ : Canonical)) (fun _ _ _ => rfl)
     have bound := admission.dyadic_tagged_sample_re_sub_le stage QuarterPeriod.span ⟨rfl, rfl⟩ clock.depth
       localPositive.le (variation index).property.1 ((quarterRadius_scale_mono programBound stage).trans modelPaid)
@@ -194,21 +194,21 @@ The grid floor is independent of the framed curve programs and their
 scans. The retained canonical stage connects these two comparisons.
 -/
 @[noinline] public def periodSampleCutoff (saved : Preparation roots scans canonical period) (turns : Int)
-    (meaning : Equivalence.NamedEquivalent saved.whole.1.name
+    (meaning : Equivalence.NamedEquivalent saved.whole.value.name
       (Coherent.Additive.Multiple.intMultiple turns period.1).name)
     (radius : Rational) (positive : 0 < radius) :
     {first : Nat // ∀ stage (grid : QuarterPeriod.Quadrature),
       first ≤ stage → periodGridDepth canonical turns radius ≤ grid.depth →
         Fraction.abs (saved.wholeSample stage - (turns : Rational) * (4 * grid.read 1)) ≤ radius} := by
-  let source := saved.whole.2.1
+  let source := saved.whole.geometric
   let scalar := GeometricApproximation.exact (turns : Canonical)
   let target := scalar.mul period.2
-  have periodCompared := saved.input.periodCompared
+  have periodCompared := saved.input.periodData.compared
   have product := mul_agreesWith (CoherentNamed.Coherence.exact (turns : Canonical)) period.1
     scalar period.2 target (geometricExact_equivalent_exact _).symm periodCompared
     (GeometricApproximation.mul_sample scalar period.2)
   have compared : Equivalence.NamedEquivalent source.toApproximation.toNamed target.toApproximation.toNamed :=
-    saved.whole.2.2.val.symm.trans (meaning.trans
+    saved.whole.relation.symm.trans (meaning.trans
       ((Coherent.Additive.Multiple.intMultiple_mul period.1 turns).trans product))
   let equivalent := Equivalence.Equivalent.trans (Equivalence.Equivalent.toNamed_sampling source.toApproximation).symm
     (Equivalence.Equivalent.trans compared (Equivalence.Equivalent.toNamed_sampling target.toApproximation))
@@ -235,7 +235,7 @@ scans. The retained canonical stage connects these two comparisons.
   let canonicalSample := ((RefinementProgram.geometricSum canonical.word).sample reference).re
   have targetRead : (target.sample reference).re = (turns : Rational) * canonicalSample := by
     dsimp only [target, scalar, canonicalSample]
-    rw [GeometricApproximation.mul_sample, GeometricApproximation.exact_sample, saved.input.periodGeometric,
+    rw [GeometricApproximation.mul_sample, GeometricApproximation.exact_sample, saved.input.periodData.geometric,
       Purelib.Data.Gaussian.Basic.mul_re, integer_real, Purelib.Data.Gaussian.Cast.intCast_im]
     ring1
   have periodPositive : 0 < periodTolerance turns radius := Field.div_pos_direct positive (periodMultiplier_pos _)
@@ -269,7 +269,7 @@ scans. The retained canonical stage connects these two comparisons.
 
 /-- Read the same calibrated word directly on its original tagged clock in signed period units. -/
 @[noinline] public def taggedPeriodClockCutoff (saved : Preparation roots scans canonical period) (turns : Int)
-    (meaning : Equivalence.NamedEquivalent saved.whole.1.name
+    (meaning : Equivalence.NamedEquivalent saved.whole.value.name
       (Coherent.Additive.Multiple.intMultiple turns period.1).name)
     (radius : Rational) (positive : 0 < radius) :
     {depth : Nat // ∀ (grid clock : QuarterPeriod.Quadrature),

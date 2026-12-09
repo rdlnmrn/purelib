@@ -49,14 +49,16 @@ def representation :
   Observation := Cell
   Possible cell value := cell.Contains value
   witness cell := cell.center
-  witness_possible cell := cell.contains_center
   Refines inner outer := inner.Refines outer
-  refines_refl := Cell.refines_refl
-  refines_trans := Cell.refines_trans
-  possible_persists refines possible := refines possible
   precisionSq cell := cell.precisionSq
-  precisionSq_nonneg cell := cell.precisionSq_nonneg
   boundary := .redundant
+  laws := by
+    exact
+      { witness_possible := fun cell => cell.contains_center
+        refines_refl := Cell.refines_refl
+        refines_trans := Cell.refines_trans
+        possible_persists := fun refines possible => refines possible
+        precisionSq_nonneg := fun cell => cell.precisionSq_nonneg }
 
 /-- Forget signed syntax while retaining its exact closed-square enclosure as a Gaussian-rational ball. -/
 def toBall : Observation.ObservationMap

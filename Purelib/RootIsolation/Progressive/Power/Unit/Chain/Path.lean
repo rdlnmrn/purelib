@@ -10,36 +10,21 @@ import Purelib.Data.Gaussian.Norm.Nonzero
 import Purelib.RootIsolation.Power.Unit.Move.Budget
 import Purelib.RootIsolation.Progressive.Power.Unit.Frame
 
-open Purelib
+/-! Chamber paths along unit-circle parameter chains for `Z^d - w`. -/
 
+public section
+
+open Purelib
 open Purelib.RootIsolation
 
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
 namespace Purelib.RootIsolation.Power.Unit.Chain.Basic
+namespace UnitChain
 
 open Purelib.Data.Gaussian
-namespace UnitChain
 
 /-- Forget the unit-vertex packaging and execute every certified edge as the
 three finite chamber overlaps supplied by `unitSmallMovePath`. -/
-def toPath {degree : Data.Nat.Positive.RootDegree}
+@[expose] def toPath {degree : Data.Nat.Positive.RootDegree}
   {degreeAtLeastTwo : 2 ≤ degree.value} :
     {start finish : Geometry.Gaussian.UnitCircle.Basic.UnitVertex} →
       Power.Unit.Chain.Basic.UnitChain degree degreeAtLeastTwo start finish →
@@ -50,33 +35,6 @@ def toPath {degree : Data.Nat.Positive.RootDegree}
   | _, _, .cons small remaining =>
       (Progressive.Power.Unit.Move.Path.unitSmallMovePath _ _ degree degreeAtLeastTwo small).append
         remaining.toPath
-end UnitChain
-end Purelib.RootIsolation.Power.Unit.Chain.Basic
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Chain.Basic
-
-open Purelib.Data.Gaussian
-namespace UnitChain
 
 /-- Converting concatenated unit chains to chamber paths preserves their original path concatenation. -/
 theorem toPath_append
@@ -92,6 +50,7 @@ theorem toPath_append
       exact (Progressive.Chamber.Path.Basic.ChamberPath.append_assoc
         (Progressive.Power.Unit.Move.Path.unitSmallMovePath _ _ degree degreeAtLeastTwo small)
         remaining.toPath second.toPath).symm
+
 end UnitChain
 end Purelib.RootIsolation.Power.Unit.Chain.Basic
 

@@ -790,7 +790,7 @@ theorem quadraticSum_sample {first second : CoherentNamed} (left : Sidecar first
   unfold quadraticSum
   let result := PolynomialResidual.QuadraticSum.ofResiduals (first_eq ▸ left.residual) (second_eq ▸ right.residual)
   have reading := result.residualCertificate_sample index
-  rewrite [result.first_eq, result.second_eq] at reading
+  rewrite [result.first.residual_eq, result.second.residual_eq] at reading
   exact reading.trans (congrArg₂ (· + ·)
     (congrArg (fun source => source.sample index)
       (PolynomialResidual.cast_polynomial_source first_eq left.residual))

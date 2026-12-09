@@ -16,7 +16,6 @@ import Purelib.Geometry.Rectangle.Partition.RectangularUniformGeometry
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
 import Purelib.Riemann.Integration.PreparedCoveredParentLists
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Integration.PreparedParentSplitting
 import Purelib.Riemann.Meshes.PuncturedGridFaces

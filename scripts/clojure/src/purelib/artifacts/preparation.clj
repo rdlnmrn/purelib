@@ -2,9 +2,10 @@
   "Shared complete-header preparation, bound artifact bytes and retained import routes."
   (:require [purelib.artifacts.bytes :as b] [purelib.artifacts.names :as names]
             [purelib.artifacts.imports :as imports] [purelib.artifacts.inputs :as compiled]
-            [purelib.kernel.inputs :as inputs]
+            [purelib.jvm :as jvm] [purelib.kernel.inputs :as inputs]
             [purelib.nanoda.planning :as planning])
-  (:import [java.nio.file Path]))
+  (:import [java.nio.file Path]
+           [java.util.concurrent Callable ConcurrentHashMap ExecutionException ExecutorService Future]))
 
 (set! *warn-on-reflection* true)
 
@@ -53,8 +54,24 @@
                                 (catch java.nio.file.NoSuchFileException _ nil)))
                 (str "compiled package resolution changed: " package))))
 (defn verify-resolutions! [{:keys [context resolutions]}]
-  (doseq [[module expected] resolutions]
-    (b/require! (= expected (str (canonical (imports/find-olean (:search context) module)))) (str "compiled module resolution changed: " module))))
+  (let [search (:search context)
+        pkg-cache (ConcurrentHashMap.)
+        items (vec resolutions)
+        n (count items)
+        check-one! (fn [[module expected]]
+                     (b/require! (= expected (str (canonical (imports/find-olean search pkg-cache module))))
+                                 (str "compiled module resolution changed: " module)))
+        threads (int (min 32 (max 1 (.availableProcessors (Runtime/getRuntime))) n))]
+    (if (or (<= threads 1) (< n 256))
+      (run! check-one! items)
+      (let [chunk-size (long (max 1 (quot (+ n threads -1) threads)))
+            chunks (mapv #(subvec items % (min n (+ % chunk-size))) (range 0 n chunk-size))]
+        (jvm/with-worker-pool! (count chunks) 30
+          (fn [^ExecutorService pool]
+            (let [futures (mapv #(.submit pool ^Callable (fn [] (run! check-one! %))) chunks)]
+              (doseq [^Future fut futures]
+                (try (.get fut)
+                     (catch ExecutionException e (throw (or (.getCause e) e))))))))))))
 (defn verify! [prepared]
   (verify-packages! prepared)
   (if (get-in prepared [:context :frozen-inputs])

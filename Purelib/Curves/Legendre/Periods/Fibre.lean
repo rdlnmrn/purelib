@@ -21,13 +21,10 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 public import Purelib.Curves.Legendre.Paths
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
-import Init.Prelude
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
 import Purelib.Geometry.Path.Gaussian.Lifted.Family
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
-import Purelib.RootIsolation.Progressive.Chamber.Basic
 import Purelib.RootIsolation.Progressive.Chamber.Frame
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -37,41 +34,34 @@ import Purelib.Data.Fin.Bijection.Search
 import Purelib.Data.Fin.Bijection.Basic
 import Purelib.Data.Vector.Dependent
 
-open Purelib
-
-open Purelib.Approximation.Gaussian.Vector
-
-open Purelib.Curves
-
-open Purelib.Curves.Legendre
-
-open Purelib.Integration
-
-open Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
-
-open Purelib.Riemann.Periods
-
-section
-@[expose] public section
-
 /-!
 # Finite Gauss--Manin continuation for the Legendre family
 
 Finite root and homology continuation along an open parameter path produces
 endpoint periods by the *dual* (transposed) homology action on actual
-target-fibre programs.  It does not equate periods on different Legendre
-curves.  Shrinking comparisons remain available below as a generic way to
+target-fibre programs. It does not equate periods on different Legendre
+curves. Shrinking comparisons remain available below as a generic way to
 prove that two refinement programs name the same value, without attaching
 that stronger statement to changing-fibre continuation.
 -/
 
+public section
+
 namespace Purelib.Curves.Legendre.Periods.Fibre
+
+open Purelib
+open Purelib.Approximation.Gaussian.Vector
+open Purelib.Curves
+open Purelib.Curves.Legendre
+open Purelib.Integration
+open Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
+open Purelib.Riemann.Periods
 
 /-! ## Exact endpoint fibres -/
 
 /-- The genus-one curve carried by one Legendre root frame. Its finite squarefree certificate is reused from the
 displayed simple-root chamber. -/
-def frameCurve {parameter : Data.Gaussian.Basic.Canonical} (frame :
+@[expose] def frameCurve {parameter : Data.Gaussian.Basic.Canonical} (frame :
   Paths.Frame parameter) :
     Hyperelliptic.Basic.HyperellipticCurve 1 where
   polynomial := Paths.polynomial parameter
@@ -102,7 +92,7 @@ constructive_injectivity Purelib.Curves.Legendre.Periods.Fibre.FibreData
 namespace FibreData
 
 /-- The `a` and `b` refinement programs in locked column-vector order. -/
-def rawRefinement {parameter : Data.Gaussian.Basic.Canonical}
+@[expose] def rawRefinement {parameter : Data.Gaussian.Basic.Canonical}
   {frame : Paths.Frame parameter}
     (data : Curves.Legendre.Periods.Fibre.FibreData frame) (coordinate : Fin 2) :
       Program.Gaussian.Basic.RefinementProgram :=
@@ -112,7 +102,7 @@ def rawRefinement {parameter : Data.Gaussian.Basic.Canonical}
     (data.periods.bProgram 0 0).integral
 
 /-- The productive raw period vector in the same order. -/
-def rawPeriods {parameter : Data.Gaussian.Basic.Canonical} {frame
+@[expose] def rawPeriods {parameter : Data.Gaussian.Basic.Canonical} {frame
   : Paths.Frame parameter}
     (data : Curves.Legendre.Periods.Fibre.FibreData frame) : Operational.Basic.RawPeriodVector :=
   fun coordinate => (data.rawRefinement coordinate).output
@@ -135,16 +125,9 @@ theorem rawRefinement_one {parameter :
     (data : Curves.Legendre.Periods.Fibre.FibreData frame) :
     data.rawRefinement 1 = (data.periods.bProgram 0 0).integral := by
   unfold Periods.Fibre.FibreData.rawRefinement
-  rw [ite_eq_right (by decide : (1 : Fin 2) ≠ 0)]
+  rw [ite_eq_right (Fin.ne_of_val_ne (Nat.succ_ne_zero 0))]
 
 end FibreData
-end Purelib.Curves.Legendre.Periods.Fibre
-
-end
-
-public section
-
-namespace Purelib.Curves.Legendre.Periods.Fibre
 
 open Purelib.Curves.Hyperelliptic.Branches
 open Purelib.Data.Fin (Bijection)
@@ -177,7 +160,7 @@ def branchLabels {parameter : Data.Gaussian.Basic.Canonical} (frame : Paths.Fram
         (Paths.polynomial parameter) cell.box = 4 :=
       Hyperelliptic.Branches.BranchCellWinding.selected_winding_four bank index
     FactorGeometry.branchInBox cell.box_proper
-      (fun zero => (by decide +kernel : (4 : Int) ≠ 0) (winding.symm.trans zero))
+      (fun zero => (Int.ofNat_ne_zero.mpr (Nat.succ_ne_zero 3)) (winding.symm.trans zero))
   let map := fun position : Fin 3 => (selected.get position).val
   have injective : Function.Injective map := by
     intro first last same
@@ -248,10 +231,11 @@ The original branch-family separation excludes vertical separation at the
 common ordinate. Reversed horizontal separation would reverse the given
 point order. The retained bijection identifies both original cell indices.
 -/
-theorem left_of (labels : BranchLabels frame bank) {first last : Fin 3} (different : first ≠ last)
+theorem left_of (labels : BranchLabels frame bank) {first last : Fin 3}
     (ordinate : (Paths.branchPoint parameter first).im = (Paths.branchPoint parameter last).im)
     (ordered : (Paths.branchPoint parameter first).re < (Paths.branchPoint parameter last).re) :
     (bank.cell (labels.val.backward first)).box.xUpper < (bank.cell (labels.val.backward last)).box.xLower := by
+  have different : first ≠ last := fun equal => lt_irrefl _ (equal ▸ ordered)
   have distinct : labels.val.backward first ≠ labels.val.backward last := by
     intro equal
     exact different ((labels.val.forward_backward first).symm.trans
@@ -321,10 +305,10 @@ theorem branchWindow_selected {parameter : Data.Gaussian.Basic.Canonical} {frame
     (positive : 0 < parameter.re) (unit : parameter.re < 1) (index : BranchIsolation.Data.Index branches) :
     (bank.toBranchCellBank.cell index).box.Refines (branchWindowBox bank labels 1) ↔
       labels.val.forward index ≠ 0 := by
-  have beforeZero := labels.left_of (first := 0) (last := 1) (by decide +kernel)
+  have beforeZero := labels.left_of (first := 0) (last := 1)
     (show (Paths.branchPoint parameter 0).im = (Paths.branchPoint parameter 1).im from real.symm)
     (show (Paths.branchPoint parameter 0).re < (Paths.branchPoint parameter 1).re from positive)
-  have beforeUnit := labels.left_of (first := 1) (last := 2) (by decide +kernel)
+  have beforeUnit := labels.left_of (first := 1) (last := 2)
     (show (Paths.branchPoint parameter 1).im = (Paths.branchPoint parameter 2).im from real)
     (show (Paths.branchPoint parameter 1).re < (Paths.branchPoint parameter 2).re from unit)
   constructor
@@ -438,7 +422,7 @@ theorem window_labels (labels : BranchLabels frame bank) (real : parameter.im = 
       (bank.cell index).box.yLower < 0 ∧ 0 < (bank.cell index).box.yUpper := by
     have winding := BranchCellWinding.selected_winding_four bank index
     exact FactorGeometry.real_axis_of_winding real (bank.cell index).box_proper (bank.cell index).boundaryClearance
-      (fun zero => (by decide +kernel : (4 : Int) ≠ 0) (winding.symm.trans zero))
+      (fun zero => (Int.ofNat_ne_zero.mpr (Nat.succ_ne_zero 3)) (winding.symm.trans zero))
   have ordinate (index : Fin 3) : (Paths.branchPoint parameter index).im = 0 := by
     rcases Data.Fin.Cases.three index with zero | moving | one <;> subst index
     · rfl
@@ -463,7 +447,6 @@ theorem window_labels (labels : BranchLabels frame bank) (real : parameter.im = 
       rcases Nat.lt_or_eq_of_le before with strict | same
       · have actual := labels.left_of
           (first := labels.val.forward first) (last := labels.val.forward last)
-          (fun equal => Nat.ne_of_lt strict (congrArg Fin.val equal))
           ((ordinate _).trans (ordinate _).symm) (increasing _ _ strict)
         rewrite [labels.val.backward_forward first, labels.val.backward_forward last] at actual
         have impossible := (bank.cell first).box_proper.1.trans
@@ -498,3 +481,5 @@ theorem window_labels (labels : BranchLabels frame bank) (real : parameter.im = 
 end BranchLabels
 
 end Purelib.Curves.Legendre.Periods.Fibre
+
+end

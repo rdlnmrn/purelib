@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Edge.Observation
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Geodesic
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Geodesic
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period.Boundary
 import Purelib.Data.Rat.Bounds.Abs
 

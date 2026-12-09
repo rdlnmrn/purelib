@@ -1,6 +1,5 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedEndpointSafeRefinement
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Approximation.Gaussian.Equivalence

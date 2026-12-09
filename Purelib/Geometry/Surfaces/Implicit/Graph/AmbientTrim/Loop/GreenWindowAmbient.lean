@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.GreenWindowMask
-public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.AreaBounds
+import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.AreaBounds
 -- Read the actual window and pivot mask on the retained physical signed coordinate tables.
 import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.GreenWindowArea
 import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.ContactTube.FillBank

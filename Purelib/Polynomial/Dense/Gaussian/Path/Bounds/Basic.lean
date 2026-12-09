@@ -2,6 +2,7 @@ module
 
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Interval.Radius
+public import Purelib.Data.Cached
 import Purelib.Data.Gaussian.Cast
 import Purelib.Polynomial.Dense.Rational.Bounds.Lipschitz
 import Purelib.Data.Rat.Fraction
@@ -42,6 +43,7 @@ parameter polynomials and numerical bounds are cached with their exact laws.
 namespace Purelib.Polynomial.Dense.Gaussian.Path.Bounds.Basic
 
 open Purelib.Data.Gaussian
+open Purelib.Polynomial.Clearance.Pair.Cover (Retained)
 open Purelib.Data.Gaussian.Basic (Canonical)
 
 open Purelib
@@ -51,6 +53,35 @@ open Purelib.Polynomial
 open Purelib.Geometry.Rational
 
 set_option genInjectivity false in
+/-- Cached affine parameter polynomial and its real and imaginary coordinate tables on one oriented line. -/
+public structure PathComponents (polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial)
+    (origin direction : Canonical) where
+  /-- The retained Gaussian coefficient table for composition with the original oriented line. -/
+  parameterPolynomial : Cached (Substitution.Affine.composeLine polynomial origin direction)
+  /-- The retained real coordinate polynomial of the parameter table. -/
+  realPolynomial : Cached (Components.realPart parameterPolynomial.value)
+  /-- The retained imaginary coordinate polynomial of the parameter table. -/
+  imagPolynomial : Cached (Components.imagPart parameterPolynomial.value)
+
+constructive_injectivity PathComponents
+
+set_option genInjectivity false in
+/-- Cached interval component enclosures, lower-endpoint sample, value ceiling and squared-Lipschitz slope. -/
+public structure CoarseEstimates (parameterPolynomial : Basic.CanonicalCoefficients.CoefficientPolynomial)
+    (realPolynomial imagPolynomial : Rational.Basic.CoordinatePolynomial) (interval : Interval.Bounds) where
+  /-- The cached component enclosures indexed by the retained coordinate tables and original interval. -/
+  enclosures : Clearance.Pair.Enclosure.Components realPolynomial imagPolynomial interval
+  /-- The cached exact Gaussian value at the interval's lower endpoint. -/
+  sample : Cached (parameterPolynomial.eval (Cast.Path.ofCoordinate interval.lower))
+  /-- The retained quadrance ceiling read from the cached component enclosures. -/
+  valueBound : Cached enclosures.normCeiling
+  /-- The cached sum of the real and imaginary squared-Lipschitz bounds. -/
+  slopeBound : Cached (Lipschitz.denseEvalSqLipschitzBound realPolynomial interval +
+    Lipschitz.denseEvalSqLipschitzBound imagPolynomial interval)
+
+constructive_injectivity CoarseEstimates
+
+set_option genInjectivity false in
 /-- Executable geometry and estimates for one polynomial on the exact line
 `origin + t * direction`; the oriented direction is never changed.
 
@@ -58,36 +89,18 @@ The record retains the composed parameter polynomial, coordinate tables, interva
 quantitative floors. Each cache is linked to its exact construction on the supplied oriented affine path. -/
 public structure Data (polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial) (origin direction : Canonical)
     (interval : Interval.Bounds) where
-  /-- The retained Gaussian coefficient table for composition with the original oriented line. -/ parameterPolynomial :
-    Basic.CanonicalCoefficients.CoefficientPolynomial
-  /-- The cached parameter polynomial is exactly the original affine substitution. -/ parameterPolynomial_eq :
-    parameterPolynomial = Substitution.Affine.composeLine polynomial origin direction
-  /-- The retained real coordinate polynomial of the parameter table. -/ realPolynomial :
-    Rational.Basic.CoordinatePolynomial
-  /-- The retained real table is exactly the parameter polynomial's real-part table. -/ realPolynomial_eq :
-    realPolynomial = Components.realPart parameterPolynomial
-  /-- The retained imaginary coordinate polynomial of the parameter table. -/ imagPolynomial :
-    Rational.Basic.CoordinatePolynomial
-  /-- The retained imaginary table is exactly the parameter polynomial's imaginary-part table. -/ imagPolynomial_eq :
-    imagPolynomial = Components.imagPart parameterPolynomial
-  /-- The cached component enclosures indexed by the retained coordinate tables and original interval. -/ enclosures :
-    Clearance.Pair.Enclosure.Components realPolynomial imagPolynomial interval
-  /-- The cached exact Gaussian value at the interval's lower endpoint. -/ sample : Canonical
-  /-- The cached sample equals parameter-polynomial evaluation at the retained lower endpoint. -/ sample_eq : sample =
-    parameterPolynomial.eval (Cast.Path.ofCoordinate interval.lower)
-  /-- The retained quadrance ceiling read from the cached component enclosures. -/ valueBound : Fraction.Rational
-  /-- The value ceiling is exactly the cached enclosure ceiling. -/ valueBound_eq : valueBound = enclosures.normCeiling
-  /-- The cached sum of the real and imaginary squared-Lipschitz bounds. -/ slopeBound : Fraction.Rational
-  /-- The slope cache equals the two coefficient-computed coordinate bounds on the original interval. -/ slopeBound_eq :
-    slopeBound = Lipschitz.denseEvalSqLipschitzBound realPolynomial interval +
-    Lipschitz.denseEvalSqLipschitzBound imagPolynomial interval
-  /-- The optional retained refinement cover for the exact coordinate tables and interval. -/ clearance : Option
-    (Clearance.Pair.Cover.Retained realPolynomial imagPolynomial interval)
-  /-- The combined sample, enclosure and optional-cover quadrance floor. -/ lowerBound : Fraction.Rational
-  /-- The cached floor is exactly the maximum of the three retained lower-bound proposals. -/ lowerBound_eq : lowerBound
-    = max (max (Norm.Basic.normSq sample / 2 -
-    slopeBound * Interval.Radius.sampleRadiusSq interval interval.lower) enclosures.normFloor)
-      (Clearance.Pair.Cover.Retained.optionalNorm clearance)
+  /-- The cached affine parameter polynomial and its real and imaginary coordinate tables. -/
+  components : PathComponents polynomial origin direction
+  /-- The cached enclosures, lower-endpoint sample, value ceiling and squared-Lipschitz slope. -/
+  estimates : CoarseEstimates components.parameterPolynomial.value components.realPolynomial.value
+    components.imagPolynomial.value interval
+  /-- The optional retained refinement cover for the exact coordinate tables and interval. -/
+  clearance : Option (Retained components.realPolynomial.value
+    components.imagPolynomial.value interval)
+  /-- The combined sample, enclosure and optional-cover quadrance floor cache. -/
+  lowerBoundCache : Cached (max (max (Norm.Basic.normSq estimates.sample.value / 2 -
+    estimates.slopeBound.value * Interval.Radius.sampleRadiusSq interval interval.lower)
+      estimates.enclosures.normFloor) (Retained.optionalNorm clearance))
 
 constructive_injectivity Data
 
@@ -108,24 +121,100 @@ caches, their coefficient-derived slope and the stronger sample/enclosure floor 
   let sample := parameterPolynomial.eval (Cast.Path.ofCoordinate interval.lower)
   let slopeBound := Lipschitz.denseEvalSqLipschitzBound realPolynomial interval +
     Lipschitz.denseEvalSqLipschitzBound imagPolynomial interval
-  { parameterPolynomial, parameterPolynomial_eq := rfl
-    realPolynomial, realPolynomial_eq := rfl
-    imagPolynomial, imagPolynomial_eq := rfl
-    enclosures
-    sample, sample_eq := rfl
-    valueBound := enclosures.normCeiling, valueBound_eq := rfl
-    slopeBound, slopeBound_eq := rfl
+  { components :=
+      { parameterPolynomial := ⟨parameterPolynomial, rfl⟩
+        realPolynomial := ⟨realPolynomial, rfl⟩
+        imagPolynomial := ⟨imagPolynomial, rfl⟩ }
+    estimates :=
+      { enclosures
+        sample := ⟨sample, rfl⟩
+        valueBound := ⟨enclosures.normCeiling, rfl⟩
+        slopeBound := ⟨slopeBound, rfl⟩ }
     clearance := none
-    lowerBound := max (Norm.Basic.normSq sample / 2 -
-      slopeBound * Interval.Radius.sampleRadiusSq interval interval.lower) enclosures.normFloor
-    lowerBound_eq := by
-      exact (Fraction.Order.Basic.max_eq_left (enclosures.normFloor_nonnegative.trans (Fraction.Order.Basic.le_max_right
-        _ _))).symm }
+    lowerBoundCache :=
+      ⟨max (Norm.Basic.normSq sample / 2 -
+        slopeBound * Interval.Radius.sampleRadiusSq interval interval.lower) enclosures.normFloor,
+        (Fraction.Order.Basic.max_eq_left (enclosures.normFloor_nonnegative.trans
+          (Fraction.Order.Basic.le_max_right _ _))).symm⟩ }
 
 namespace Data
 
 variable {polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial} {origin direction : Canonical} {interval :
   Interval.Bounds}
+
+/-- The retained Gaussian coefficient table for composition with the original oriented line. -/
+public abbrev parameterPolynomial (data : Data polynomial origin direction interval) :
+    Basic.CanonicalCoefficients.CoefficientPolynomial :=
+  data.components.parameterPolynomial.value
+
+/-- The cached parameter polynomial is exactly the original affine substitution. -/
+public theorem parameterPolynomial_eq (data : Data polynomial origin direction interval) :
+    data.parameterPolynomial = Substitution.Affine.composeLine polynomial origin direction :=
+  data.components.parameterPolynomial.eq
+
+/-- The retained real coordinate polynomial of the parameter table. -/
+public abbrev realPolynomial (data : Data polynomial origin direction interval) :
+    Rational.Basic.CoordinatePolynomial :=
+  data.components.realPolynomial.value
+
+/-- The retained real table is exactly the parameter polynomial's real-part table. -/
+public theorem realPolynomial_eq (data : Data polynomial origin direction interval) :
+    data.realPolynomial = Components.realPart data.parameterPolynomial :=
+  data.components.realPolynomial.eq
+
+/-- The retained imaginary coordinate polynomial of the parameter table. -/
+public abbrev imagPolynomial (data : Data polynomial origin direction interval) :
+    Rational.Basic.CoordinatePolynomial :=
+  data.components.imagPolynomial.value
+
+/-- The retained imaginary table is exactly the parameter polynomial's imaginary-part table. -/
+public theorem imagPolynomial_eq (data : Data polynomial origin direction interval) :
+    data.imagPolynomial = Components.imagPart data.parameterPolynomial :=
+  data.components.imagPolynomial.eq
+
+/-- The cached component enclosures indexed by the retained coordinate tables and original interval. -/
+public abbrev enclosures (data : Data polynomial origin direction interval) :
+    Clearance.Pair.Enclosure.Components data.realPolynomial data.imagPolynomial interval :=
+  data.estimates.enclosures
+
+/-- The cached exact Gaussian value at the interval's lower endpoint. -/
+public abbrev sample (data : Data polynomial origin direction interval) : Canonical :=
+  data.estimates.sample.value
+
+/-- The cached sample equals parameter-polynomial evaluation at the retained lower endpoint. -/
+public theorem sample_eq (data : Data polynomial origin direction interval) :
+    data.sample = data.parameterPolynomial.eval (Cast.Path.ofCoordinate interval.lower) :=
+  data.estimates.sample.eq
+
+/-- The retained quadrance ceiling read from the cached component enclosures. -/
+public abbrev valueBound (data : Data polynomial origin direction interval) : Fraction.Rational :=
+  data.estimates.valueBound.value
+
+/-- The value ceiling is exactly the cached enclosure ceiling. -/
+public theorem valueBound_eq (data : Data polynomial origin direction interval) :
+    data.valueBound = data.enclosures.normCeiling :=
+  data.estimates.valueBound.eq
+
+/-- The cached sum of the real and imaginary squared-Lipschitz bounds. -/
+public abbrev slopeBound (data : Data polynomial origin direction interval) : Fraction.Rational :=
+  data.estimates.slopeBound.value
+
+/-- The slope cache equals the two coefficient-computed coordinate bounds on the original interval. -/
+public theorem slopeBound_eq (data : Data polynomial origin direction interval) :
+    data.slopeBound = Lipschitz.denseEvalSqLipschitzBound data.realPolynomial interval +
+      Lipschitz.denseEvalSqLipschitzBound data.imagPolynomial interval :=
+  data.estimates.slopeBound.eq
+
+/-- The combined sample, enclosure and optional-cover quadrance floor. -/
+public abbrev lowerBound (data : Data polynomial origin direction interval) : Fraction.Rational :=
+  data.lowerBoundCache.value
+
+/-- The cached floor is exactly the maximum of the three retained lower-bound proposals. -/
+public theorem lowerBound_eq (data : Data polynomial origin direction interval) :
+    data.lowerBound = max (max (Norm.Basic.normSq data.sample / 2 -
+      data.slopeBound * Interval.Radius.sampleRadiusSq interval interval.lower) data.enclosures.normFloor)
+        (Retained.optionalNorm data.clearance) :=
+  data.lowerBoundCache.eq
 
 /-- Evaluate the retained parameter polynomial at the supplied exact rational parameter.
 
@@ -215,7 +304,7 @@ The readback combines the cached enclosure coordinate floor with the optional re
 enclosure fold or refinement. -/
 @[expose] public def coordinateLower (data : Data polynomial origin direction interval)
   : Fraction.Rational :=
-  max data.enclosures.coordinateFloor (Clearance.Pair.Cover.Retained.optionalCoordinate data.clearance)
+  max data.enclosures.coordinateFloor (Retained.optionalCoordinate data.clearance)
 
 /-- The combined enclosure and retained-cover coordinate floor is nonnegative.
 
@@ -235,7 +324,7 @@ public theorem coordinateLower_le_value (data : Data polynomial origin direction
       by
   have bound := data.enclosures.coordinateFloor_le inside
   rw [data.real_eval, data.imag_eval] at bound
-  have extra := Clearance.Pair.Cover.Retained.optionalCoordinate_le data.clearance inside
+  have extra := Retained.optionalCoordinate_le data.clearance inside
   rw [data.real_eval, data.imag_eval] at extra
   exact Fraction.Order.Basic.max_le bound extra
 
@@ -258,7 +347,7 @@ public theorem lowerBound_nonnegative (data : Data polynomial origin direction
   interval) :
     0 ≤ data.lowerBound := by
   rw [data.lowerBound_eq]
-  exact (Clearance.Pair.Cover.Retained.optionalNorm_nonnegative data.clearance).trans (Fraction.Order.Basic.le_max_right
+  exact (Retained.optionalNorm_nonnegative data.clearance).trans (Fraction.Order.Basic.le_max_right
     _ _)
 
 /-- Every previously certified positive sample margin is preserved.
@@ -301,14 +390,20 @@ interval; both coordinate evaluations and their Horner slopes are reused. -/
     Clearance.Pair.Sample.Certificate data.realPolynomial data.imagPolynomial interval :=
   let radiusSq := Interval.Radius.sampleRadiusSq interval interval.lower
   { sample := data.sample
-    sample_eq := by
-      rw [data.sample_eq]
-      exact Basic.ext
-        (data.real_eval (parameter := interval.lower)).symm
-        (data.imag_eval (parameter := interval.lower)).symm
-    slopeBound := data.slopeBound, slopeBound_eq := data.slopeBound_eq
-    radiusSq, radiusSq_eq := rfl
-    normFloor := Norm.Basic.normSq data.sample / 2 - data.slopeBound * radiusSq, normFloor_eq := rfl }
+    slopeBound := data.slopeBound
+    radiusSq
+    normFloor := Norm.Basic.normSq data.sample / 2 - data.slopeBound * radiusSq
+    laws := by
+      exact {
+        sample_eq := by
+          rw [data.sample_eq]
+          exact Basic.ext
+            (data.real_eval (parameter := interval.lower)).symm
+            (data.imag_eval (parameter := interval.lower)).symm
+        slopeBound_eq := data.slopeBound_eq
+        radiusSq_eq := rfl
+        normFloor_eq := rfl
+      } }
 
 /-- The computed lower bound is valid even when neither proposal gives a
 positive margin.  Such a zero bound is inconclusive, not a root certificate.
@@ -327,7 +422,7 @@ public theorem lowerBound_le_value (data : Data polynomial origin direction inte
     · have bound := data.enclosures.normFloor_le inside
       rw [data.real_eval, data.imag_eval] at bound
       exact bound
-  · have bound := Clearance.Pair.Cover.Retained.optionalNorm_le data.clearance inside
+  · have bound := Retained.optionalNorm_le data.clearance inside
     rw [data.real_eval, data.imag_eval] at bound
     exact bound
 

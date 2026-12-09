@@ -1,7 +1,8 @@
 module
+import Purelib.Integration.Partition.Interval.Reading.Split
 
 public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Corner
-public import Purelib.Geometry.Plane.Metric.Turning.AffineClock
+import Purelib.Geometry.Plane.Metric.Turning.AffineClock
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring

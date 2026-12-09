@@ -4,6 +4,8 @@ public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Transfer.Target
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Curvature.Reading
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Transition.TargetFaceCoverageRadialMass
 import Purelib.Algebra.FiniteSum.Fin
+import Purelib.Algebra.FiniteSum.Fin.Balanced
+import Purelib.Data.List.OfFn.Basic
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -14,7 +16,8 @@ import Purelib.Data.Rat.Fraction.Field
 namespace Purelib.Geometry.Surfaces.Implicit.SectionInput.Prepared.CommonCut.TargetBank
 
 open Purelib.Algebra.FiniteSum.Fin
-  (sumFin sumFin_congr sumFin_ite_eq sumFin_mul_right sumFin_neg sumFin_sub sumFin_swap sumFin_zero)
+  (sumFin sumFin_congr sumFin_ite_eq sumFin_mul_right sumFin_neg sumFin_sub sumFin_swap sumFin_zero
+    sumListBalanced sumListBalanced_eq)
 open Purelib.Algebra.FiniteSum.Rational.Order.IndexedBudget (sumFin_le)
 open Purelib.Data.Fin (Check)
 open Purelib.Data.Rat
@@ -205,6 +208,21 @@ public theorem readings_sub_le (firstBank : RadialMassBank covers covered origin
     abs_mul_direct, abs_of_nonnegative inverse, Fraction.Field.div_eq_mul_inv_direct]
   exact Arithmetic.mul_le_mul_of_nonneg_right_direct bound inverse
 
+/-- Extract the scalar fees from a dependent payment vector in one linear pass. -/
+private def extractFees : {n : Nat} → {P : Fin n → Rational → Prop} →
+    DependentVector (fun i : Fin n => {fee : Rational // P i fee}) → List Rational
+  | 0, _, .nil => []
+  | _ + 1, _, .cons head tail => head.val :: extractFees tail
+
+/-- Linear fee extraction preserves the exact `List.ofFn` order. -/
+private theorem extractFees_eq : {n : Nat} → {P : Fin n → Rational → Prop} →
+    (vec : DependentVector (fun i : Fin n => {fee : Rational // P i fee})) →
+    extractFees vec = List.ofFn (fun i => (vec.get i).val)
+  | 0, _, .nil => by rw [List.ofFn_zero]; rfl
+  | _ + 1, _, .cons head tail => by
+      rw [Purelib.Data.List.OfFn.Basic.ofFn_succ]
+      exact congrArg (head.val :: ·) (extractFees_eq tail)
+
 /-- Materialize one certified allowance per original global child and normalize their signed difference.
 
 The stored child bounds already refer to the two actual native
@@ -217,8 +235,9 @@ public def readingsGap (firstBank : RadialMassBank covers covered original)
     (childPayments : DependentVector fun child : Fin stage.faceCount =>
       {fee : Rational // Fraction.abs (lastBank.childQuarter child - firstBank.childQuarter child) ≤ fee}) :
     {fee : Rational // Fraction.abs (otherReading.value - original.value) ≤ fee} :=
-  ⟨sumFin (fun child => (childPayments.get child).val) / quarter.fullTurnDenominator,
-    readings_sub_le firstBank lastBank firstPaid lastPaid _ (fun child => (childPayments.get child).property)⟩
+  ⟨sumListBalanced (extractFees childPayments) / quarter.fullTurnDenominator, by
+    rw [sumListBalanced_eq, extractFees_eq]
+    exact readings_sub_le firstBank lastBank firstPaid lastPaid _ (fun child => (childPayments.get child).property)⟩
 
 end RadialMassBank
 

@@ -9,7 +9,6 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Interval.Basic
 import Purelib.Geometry.Gaussian.UnitCircle.Quarter
 import Purelib.Geometry.Rational.Affine.Segment
-
 import Purelib.Geometry.Rational.Affine
 import Purelib.Polynomial.Clearance.Pair.Basic
 import Purelib.Polynomial.Dense.Basic
@@ -27,43 +26,21 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
+/-! Uniform boundary clearance along the unit-circle circuit of `Z^d - w`. -/
+
+public section
+
 open Purelib.Geometry.Gaussian.UnitCircle
-
 open Purelib.Polynomial.Dense.Gaussian
-
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Polynomial.Clearance.Pair.Basic (Certificate)
-
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
-
 open Purelib
-
 open Purelib.Data.Rat
-
 open Purelib.Geometry.Rational
-
 open Purelib.Polynomial
-
 open Purelib.RootIsolation
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
 
 namespace Purelib.RootIsolation.Power.Unit.Circuit.Clearance
 
@@ -103,31 +80,6 @@ theorem unitCircuitRotatedLine_real_ge_one
           sourceBound oneMinusNonnegative)
         (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
           targetBound timeInside.1)
-end Purelib.RootIsolation.Power.Unit.Circuit.Clearance
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Circuit.Clearance
-
-open Purelib.Data.Gaussian
 
 /-- Every point of a rotated retained quarter chord has quadrance at least one. -/
 theorem unitCircuitRotatedLine_normSq_ge_one
@@ -154,31 +106,7 @@ theorem unitCircuitRotatedLine_normSq_ge_one
     simpa only [one_pow] using powered
   exact realSquare.trans (le_add_of_nonneg_right
     (Fraction.Order.Arithmetic.sq_nonneg_direct value.im))
-end Purelib.RootIsolation.Power.Unit.Circuit.Clearance
 
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Circuit.Clearance
-
-open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Norm.Basic (normSq_mul)
 
 /-- Every point of the original retained quarter chord has quadrance at least one half. -/
@@ -204,35 +132,10 @@ theorem unitCircuitCoordinateLine_normSq_ge_half
   calc
     (1 : Fraction.Rational) ≤ 2 * normSq point := rotatedLower
     _ = normSq point * 2 := by ring1
-end Purelib.RootIsolation.Power.Unit.Circuit.Clearance
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Circuit.Clearance
-
-open Purelib.Data.Gaussian
 
 /-- The same chord carries a coordinate clearance; it follows from the
 rotated real-coordinate bound and the exact norm two of the rotation. -/
-def unitCircuitCoordinateEdgeCertificate
+@[expose] def unitCircuitCoordinateEdgeCertificate
     (quarter : UnitCircuitQuarter) (degree : RootDegree)
     (degreeAtLeastTwo : 2 ≤ degree.value) {index : Nat}
     (indexBound : index < Subdivision.unitCircuitStepCount degree degreeAtLeastTwo) :
@@ -257,34 +160,9 @@ def unitCircuitCoordinateEdgeCertificate
       Monomial.Coordinate.coordinatePolynomial_eval, normSq] using
       unitCircuitCoordinateLine_normSq_ge_half quarter degree degreeAtLeastTwo
         indexBound timeInside
-end Purelib.RootIsolation.Power.Unit.Circuit.Clearance
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Circuit.Clearance
-
-open Purelib.Data.Gaussian
 
 /-- Quantitative nonvanishing of one rotated stereographic chord. -/
-def unitCircuitRotatedEdgeCertificate
+@[expose] def unitCircuitRotatedEdgeCertificate
     (quarter : UnitCircuitQuarter) (degree : RootDegree)
     (degreeAtLeastTwo : 2 ≤ degree.value) {index : Nat}
     (indexBound : index < Subdivision.unitCircuitStepCount degree degreeAtLeastTwo) :
@@ -306,31 +184,6 @@ def unitCircuitRotatedEdgeCertificate
       Path.Components.eval_pathImag, normSq] using
       unitCircuitRotatedLine_normSq_ge_one quarter degree degreeAtLeastTwo
         indexBound timeInside
-end Purelib.RootIsolation.Power.Unit.Circuit.Clearance
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Circuit.Clearance
-
-open Purelib.Data.Gaussian
 
 /-- The finite right-half-plane formula for one rotated rational quarter
 edge. -/
@@ -376,6 +229,7 @@ theorem unitCircuitRotatedEdgeHalfPlaneFormula
       simpa only [interval] using (show (0 : Fraction.Rational) < 1 by decide))
     positive
   simpa only [A, B, source, direction, interval] using formula
+
 end Purelib.RootIsolation.Power.Unit.Circuit.Clearance
 
 end

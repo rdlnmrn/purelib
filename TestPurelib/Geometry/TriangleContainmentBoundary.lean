@@ -21,11 +21,11 @@ private def bc : Point Rational := ⟨1, 1⟩
 private def ca : Point Rational := ⟨0, 1⟩
 
 private def abWeights : Weights ab a b c :=
-  ⟨1 / 2, 1 / 2, 0, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨⟨1 / 2, by decide⟩, ⟨1 / 2, by decide⟩, ⟨0, by decide⟩, by decide, by decide⟩
 private def bcWeights : Weights bc a b c :=
-  ⟨0, 1 / 2, 1 / 2, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨⟨0, by decide⟩, ⟨1 / 2, by decide⟩, ⟨1 / 2, by decide⟩, by decide, by decide⟩
 private def caWeights : Weights ca a b c :=
-  ⟨1 / 2, 0, 1 / 2, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨⟨1 / 2, by decide⟩, ⟨0, by decide⟩, ⟨1 / 2, by decide⟩, by decide, by decide⟩
 
 /-- The original first cyclic side is selected from the general theorem. -/
 private theorem firstSide : StrictSide ab a b a b := by

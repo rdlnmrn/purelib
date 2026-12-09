@@ -36,6 +36,23 @@ variable {prepared : Prepared input} {inventory : PositiveInventory clearance in
 variable {argument : PositiveArgument inventory}
 
 set_option genInjectivity false in
+/-- Label, floor, excess and common-floor laws for `Outside`. -/
+structure OutsideLaws (bounds : Family argument) (owners : Owners prepared inventory)
+    (selected : Vec Bool prepared.bank.blocks.length)
+    (floors : Vec Rational prepared.bank.blocks.length)
+    (excesses : List Rational) (minimum commonFloor : Rational) : Prop where
+  /-- Every outside label is the complement of the same retained inside label. -/
+  selected_eq : selected = vectorOfFn (fun index => !owners.selection.labels index)
+  /-- Each floor consumes the same original context's cached bound. -/
+  floors_eq : floors = vectorOfFn (fun index => (bounds.boundsAt (owners.occurrences index).context).floor)
+  /-- Outside floors contribute their excess above one; other blocks contribute one. -/
+  excesses_eq : excesses = List.ofFn (fun index => if selected index then floors index - 1 else 1)
+  /-- The retained minimum belongs to that exact displayed excess table. -/
+  minimum_eq : minimum = Minimum.positiveMinimum excesses
+  /-- Adding one transports the positive excess back to root quadrance. -/
+  commonFloor_eq : commonFloor = 1 + minimum
+
+set_option genInjectivity false in
 /-- Cached outside labels, original physical floors and their common strict lower endpoint.
 
 Only original outside labels use their floor minus one in the finite
@@ -46,24 +63,16 @@ an outside condition on any inside or zero root.
 structure Outside (bounds : Family argument) (owners : Owners prepared inventory) where
   /-- The outside labels are materialized once in original block order. -/
   selected : Vec Bool prepared.bank.blocks.length
-  /-- Every outside label is the complement of the same retained inside label. -/
-  selected_eq : selected = vectorOfFn (fun index => !owners.selection.labels index)
   /-- The original physical floor is retained once at each original owner. -/
   floors : Vec Rational prepared.bank.blocks.length
-  /-- Each floor consumes the same original context's cached bound. -/
-  floors_eq : floors = vectorOfFn (fun index => (bounds.boundsAt (owners.occurrences index).context).floor)
   /-- The finite positive excess table reuses those same label and floor caches. -/
   excesses : List Rational
-  /-- Outside floors contribute their excess above one; other blocks contribute one. -/
-  excesses_eq : excesses = List.ofFn (fun index => if selected index then floors index - 1 else 1)
   /-- The finite excess minimum is computed once. -/
   minimum : Rational
-  /-- The retained minimum belongs to that exact displayed excess table. -/
-  minimum_eq : minimum = Minimum.positiveMinimum excesses
   /-- The common physical floor is computed from the same retained minimum. -/
   commonFloor : Rational
-  /-- Adding one transports the positive excess back to root quadrance. -/
-  commonFloor_eq : commonFloor = 1 + minimum
+  /-- Label, floor, excess and common-floor laws. -/
+  laws : OutsideLaws bounds owners selected floors excesses minimum commonFloor
 
 constructive_injectivity Outside
 
@@ -76,10 +85,35 @@ namespace Outside
   let excesses := List.ofFn (fun index => if selected index then floors index - 1 else 1)
   let minimum := Minimum.positiveMinimum excesses
   let commonFloor := 1 + minimum
-  { selected, selected_eq := rfl, floors, floors_eq := rfl, excesses, excesses_eq := rfl
-    minimum, minimum_eq := rfl, commonFloor, commonFloor_eq := rfl }
+  { selected, floors, excesses, minimum, commonFloor
+    laws := { selected_eq := rfl, floors_eq := rfl, excesses_eq := rfl, minimum_eq := rfl, commonFloor_eq := rfl } }
 
 variable {bounds : Family argument} {owners : Owners prepared inventory}
+
+/-- Every outside label is the complement of the same retained inside label. -/
+theorem selected_eq (retained : Outside bounds owners) :
+    retained.selected = vectorOfFn (fun index => !owners.selection.labels index) :=
+  retained.laws.selected_eq
+
+/-- Each floor consumes the same original context's cached bound. -/
+theorem floors_eq (retained : Outside bounds owners) :
+    retained.floors = vectorOfFn (fun index => (bounds.boundsAt (owners.occurrences index).context).floor) :=
+  retained.laws.floors_eq
+
+/-- Outside floors contribute their excess above one; other blocks contribute one. -/
+theorem excesses_eq (retained : Outside bounds owners) :
+    retained.excesses = List.ofFn (fun index => if retained.selected index then retained.floors index - 1 else 1) :=
+  retained.laws.excesses_eq
+
+/-- The retained minimum belongs to that exact displayed excess table. -/
+theorem minimum_eq (retained : Outside bounds owners) :
+    retained.minimum = Minimum.positiveMinimum retained.excesses :=
+  retained.laws.minimum_eq
+
+/-- Adding one transports the positive excess back to root quadrance. -/
+theorem commonFloor_eq (retained : Outside bounds owners) :
+    retained.commonFloor = 1 + retained.minimum :=
+  retained.laws.commonFloor_eq
 
 /-- A retained outside label complements the same original geometric occurrence's inside decision. -/
 theorem selected_at (retained : Outside bounds owners) (index : Fin prepared.bank.blocks.length) :
@@ -155,13 +189,15 @@ theorem common_le (retained : Outside bounds owners) (index : Fin prepared.bank.
 /-- Complete retained cache equations restore the original source-fixed constructor. -/
 theorem restore (retained : Outside bounds owners) : retained = prepare bounds owners := by
   cases retained with
-  | mk selected selectedEq floors floorsEq excesses excessesEq minimum minimumEq commonFloor commonFloorEq =>
-      cases selectedEq
-      cases floorsEq
-      cases excessesEq
-      cases minimumEq
-      cases commonFloorEq
-      rfl
+  | mk selected floors excesses minimum commonFloor laws =>
+      cases laws with
+      | mk selectedEq floorsEq excessesEq minimumEq commonFloorEq =>
+          cases selectedEq
+          cases floorsEq
+          cases excessesEq
+          cases minimumEq
+          cases commonFloorEq
+          rfl
 
 end Outside
 end Purelib.RootIsolation.Multiplicity.Circle.Roots.Reading.Bounds

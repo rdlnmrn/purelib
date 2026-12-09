@@ -18,7 +18,6 @@ public import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Band.Parameters
 public import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Linearization
 public import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Squarefree
 import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Taylor
-import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
@@ -109,9 +108,9 @@ The source and target lie in the same ambient box, and the squared Newton displa
 radius. -/
 theorem newtonError_le_bandBudget
     {p : CoefficientPolynomial} {ambient source : Box}
-    {squarefree : SquarefreeCertificate p}
-    (newton : Squarefree.NewtonCenterCertificate
-      p ambient source squarefree)
+    {separation : Dense.Gaussian.Derivative.Separation.Basic.Certificate p ambient}
+    (newton : Certificate.SeparatedNewtonCenterCertificate
+      p ambient source separation)
     (sourceRefines : source.Refines ambient) {r : Fraction.Rational}
     (band : Box.Band.Basic.BandBox (Anchor.anchorNewtonCenter p source) r)
     (targetRefines : band.box.Refines ambient)
@@ -145,14 +144,14 @@ theorem newtonError_le_bandBudget
 For a nonnegative band radius, the squared norm is at least the derivative margin times the squared radius. -/
 theorem newtonLinearization_band_boundary_lower
     {p : CoefficientPolynomial} {ambient source : Box}
-    {squarefree : SquarefreeCertificate p}
-    (newton : Squarefree.NewtonCenterCertificate
-      p ambient source squarefree)
+    {separation : Dense.Gaussian.Derivative.Separation.Basic.Certificate p ambient}
+    (newton : Certificate.SeparatedNewtonCenterCertificate
+      p ambient source separation)
     {r : Fraction.Rational}
     (band : Box.Band.Basic.BandBox (Anchor.anchorNewtonCenter p source) r)
     (radiusNonnegative : 0 ≤ r) {z : Gaussian.Basic.Canonical}
     (boundary : Box.Boundary.OnBoxBoundary band.box z) :
-    Squarefree.derivativeMargin squarefree ambient * r ^ 2 ≤
+    separation.margin * r ^ 2 ≤
       Gaussian.Norm.Basic.normSq ((Linearization.newtonLinearization p source).eval
         z) := by
   have radial := band.radial_lower radiusNonnegative boundary
@@ -162,7 +161,7 @@ theorem newtonLinearization_band_boundary_lower
     (Gaussian.Norm.Basic.normSq_nonneg
       ((GCD.derivative p).eval source.anchor))
   calc
-    Squarefree.derivativeMargin squarefree ambient * r ^ 2 ≤
+    separation.margin * r ^ 2 ≤
         Gaussian.Norm.Basic.normSq ((GCD.derivative p).eval source.anchor) *
           Gaussian.Norm.Basic.normSq (z - Anchor.anchorNewtonCenter p source) :=
             productLower
@@ -173,24 +172,24 @@ theorem newtonLinearization_band_boundary_lower
 
 /-- Positive norm gap left after the complete band Taylor budget. -/
 def bandDominanceMargin {p :
-  CoefficientPolynomial}
-    (squarefree : SquarefreeCertificate p) (ambient : Box)
+  Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
+    (separation : Dense.Gaussian.Derivative.Separation.Basic.Certificate p ambient)
     (r : Fraction.Rational) : Fraction.Rational :=
-  Squarefree.derivativeMargin squarefree ambient * r ^ 2 -
+  separation.margin * r ^ 2 -
     bandErrorBudget p ambient r
 
 /-- The band dominance margin is positive when the doubled Taylor coefficient fits below the derivative margin.
 
 The radius must be strictly positive; the margin subtracts the complete band error budget. -/
 theorem bandDominanceMargin_pos
-    {p : CoefficientPolynomial} {ambient : Box}
-    (squarefree : SquarefreeCertificate p) {r : Fraction.Rational}
+    {p : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
+    (separation : Dense.Gaussian.Derivative.Separation.Basic.Certificate p ambient) {r : Fraction.Rational}
     (positive : 0 < r)
     (taylorSmall :
       2 * (Parameters.extractionBandTaylorCoefficient *
         Bounds.Box.Taylor.denseTaylorRemainderBound p ambient * r ^ 2) ≤
-          Squarefree.derivativeMargin squarefree ambient) :
-    0 < bandDominanceMargin squarefree ambient r := by
+          separation.margin) :
+    0 < bandDominanceMargin separation r := by
   let base := Parameters.extractionBandTaylorCoefficient *
     Bounds.Box.Taylor.denseTaylorRemainderBound p ambient * r ^ 2
   have radiusSquarePositive :=
@@ -207,7 +206,7 @@ theorem bandDominanceMargin_pos
       _ < base + base :=
         Arithmetic.add_lt_add_right_direct basePositive base
       _ = 2 * base := by ring1
-  have baseBelowMargin : base < Squarefree.derivativeMargin squarefree ambient :=
+  have baseBelowMargin : base < separation.margin :=
     baseStrict.trans_le taylorSmall
   have scaled := Arithmetic.mul_lt_mul_of_pos_right_direct
     baseBelowMargin radiusSquarePositive
@@ -216,7 +215,7 @@ theorem bandDominanceMargin_pos
     bandErrorBudget p ambient r = base * r ^ 2 := by
       dsimp only [bandErrorBudget, base]
       ring1
-    _ < Squarefree.derivativeMargin squarefree ambient * r ^ 2 := scaled
+    _ < separation.margin * r ^ 2 := scaled
 
 end Purelib.Polynomial.Dense.Gaussian.Newton.Box.Band.Bounds
 

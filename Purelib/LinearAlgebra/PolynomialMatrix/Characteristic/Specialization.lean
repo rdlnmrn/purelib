@@ -2,7 +2,7 @@ module
 
 public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
 public import Purelib.LinearAlgebra.PolynomialMatrix.Pencil
-public import Purelib.LinearAlgebra.PolynomialMatrix.Determinant.Leading
+import Purelib.LinearAlgebra.PolynomialMatrix.Determinant.Leading
 import Purelib.Polynomial.Dense.Gaussian.Extensionality
 
 /-! Coefficient-level specialization of the actual characteristic determinant. -/

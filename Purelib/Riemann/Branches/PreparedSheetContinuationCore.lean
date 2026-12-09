@@ -1,6 +1,5 @@
 module
 import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.Riemann.RootContinuation.SquareRootReconditioning
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Basic
@@ -65,6 +64,8 @@ All requests and checks are finite rational data.
 variable {mode : Purelib.Polynomial.Geometry.ClearPath.ClearSegment.Mode}
 
 namespace Purelib.Riemann.Branches.PreparedSheetContinuation
+
+open Purelib.RootIsolation.Track
 
 open Purelib.Data.Rat
 
@@ -935,6 +936,81 @@ private theorem coefficientRetry_eq_none_of_moved_carries
   · rw [coefficientRetry?, coefficientRetryWithThresholds?, coefficientRetryWithCandidates?, dite_eq_right ownerReady]
 
 open Purelib.Riemann.Branches in
+/-- Zero-retry branch of `preparedWithCandidates`, factored out so equation unfolding stays instant. -/
+@[expose] public def preparedWithCandidatesZero
+    {polynomial : GaussianPolynomial} {ambient : Box}
+    {start finish : Gaussian}
+    (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode)
+    (current : Endpoint)
+    (request : StepRequest)
+    (readiness : ReadinessThresholds segment request.rootDiameter)
+    (owner : Owner (polynomial.eval (segment.pointAt current.parameter)))
+    (source : OwnerCandidates owner) :
+    Owner (polynomial.eval (segment.pointAt current.parameter)) :=
+  let uniformCache := Thunk.mk fun _ => uniformPrepared segment current owner request
+  let baseline := baselinePreparedWithCandidates segment current owner request readiness source uniformCache
+  if ClearSheetContinuation.variationBound segment
+      current.parameter request.endpoint.parameter <
+        baseline.track.initial.clearance.bound then
+    baseline
+  else uniformCache.get
+
+open Purelib.Riemann.Branches in
+/-- One successor-retry step of `preparedWithCandidates`, parameterized by its tail continuation. -/
+@[expose] public def preparedWithCandidatesStep
+    {polynomial : GaussianPolynomial} {ambient : Box}
+    {start finish : Gaussian}
+    (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode)
+    (current : Endpoint)
+    (request : StepRequest)
+    (readiness : ReadinessThresholds segment request.rootDiameter)
+    (retries : Nat)
+    (owner : Owner (polynomial.eval (segment.pointAt current.parameter)))
+    (source : OwnerCandidates owner)
+    (next : (owner : Owner (polynomial.eval (segment.pointAt current.parameter))) → OwnerCandidates owner →
+      Owner (polynomial.eval (segment.pointAt current.parameter))) :
+    Owner (polynomial.eval (segment.pointAt current.parameter)) :=
+  let uniformCache := Thunk.mk fun _ => uniformPrepared segment current owner request
+  let baseline := baselinePreparedWithCandidates segment current owner request readiness source uniformCache
+  if ClearSheetContinuation.variationBound segment
+      current.parameter request.endpoint.parameter <
+        baseline.track.initial.clearance.bound then
+    baseline
+  else
+    letI := readiness.check (current := current) (request := request) owner
+    if retries + 1 = preparationRetryCount ∧ ¬ AlreadyPrepared segment current owner request then
+      let uniform := uniformCache.get
+      if ClearSheetContinuation.variationBound segment
+          current.parameter request.endpoint.parameter <
+            uniform.track.initial.clearance.bound then
+        uniform
+      else
+        let moved := source.moved.get.val
+        next moved (OwnerCandidates.build moved)
+    else
+      let moved := source.moved.get.val
+      let target := OwnerCandidates.build moved
+      match coefficientRetryWithCandidates? segment current owner request moved readiness source target with
+      | some coefficient => coefficient.value
+      | none => next moved target
+
+open Purelib.Riemann.Branches in
+/-- Structural retry-counter loop backing `preparedWithCandidates` so zero/succ unfold by `rfl`. -/
+@[expose] public def preparedWithCandidatesLoop
+    {polynomial : GaussianPolynomial} {ambient : Box}
+    {start finish : Gaussian}
+    (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode)
+    (current : Endpoint)
+    (request : StepRequest)
+    (readiness : ReadinessThresholds segment request.rootDiameter) :
+    Nat → (owner : Owner (polynomial.eval (segment.pointAt current.parameter))) → OwnerCandidates owner →
+      Owner (polynomial.eval (segment.pointAt current.parameter))
+  | 0 => preparedWithCandidatesZero segment current request readiness
+  | retries + 1 => fun owner source =>
+      preparedWithCandidatesStep segment current request readiness retries owner source
+        (preparedWithCandidatesLoop segment current request readiness retries)
+
+open Purelib.Riemann.Branches in
 /-- Prepare a root owner with a bounded sequence of recentering and coefficient retries.
 
 Each stage shares one thunk for uniform preparation. Successful carrying candidates are retained; exhaustion returns the
@@ -945,41 +1021,11 @@ uniform fallback, preserving readiness without claiming that every requested mov
     (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode)
     (current : Endpoint)
     (request : StepRequest)
-    (readiness : ReadinessThresholds segment request.rootDiameter) :
-    (owner : Owner (polynomial.eval (segment.pointAt current.parameter))) → OwnerCandidates owner → Nat →
-      Owner (polynomial.eval (segment.pointAt current.parameter))
-  | owner, source, 0 =>
-      let uniformCache := Thunk.mk fun _ => uniformPrepared segment current owner request
-      let baseline := baselinePreparedWithCandidates segment current owner request readiness source uniformCache
-      if ClearSheetContinuation.variationBound segment
-          current.parameter request.endpoint.parameter <
-            baseline.track.initial.clearance.bound then
-        baseline
-      else uniformCache.get
-  | owner, source, retries + 1 =>
-      let uniformCache := Thunk.mk fun _ => uniformPrepared segment current owner request
-      let baseline := baselinePreparedWithCandidates segment current owner request readiness source uniformCache
-      if ClearSheetContinuation.variationBound segment
-          current.parameter request.endpoint.parameter <
-            baseline.track.initial.clearance.bound then
-        baseline
-      else
-        letI := readiness.check (current := current) (request := request) owner
-        if retries + 1 = preparationRetryCount ∧ ¬ AlreadyPrepared segment current owner request then
-          let uniform := uniformCache.get
-          if ClearSheetContinuation.variationBound segment
-              current.parameter request.endpoint.parameter <
-                uniform.track.initial.clearance.bound then
-            uniform
-          else
-            let moved := source.moved.get.val
-            preparedWithCandidates segment current request readiness moved (OwnerCandidates.build moved) retries
-        else
-          let moved := source.moved.get.val
-          let target := OwnerCandidates.build moved
-          match coefficientRetryWithCandidates? segment current owner request moved readiness source target with
-          | some coefficient => coefficient.value
-          | none => preparedWithCandidates segment current request readiness moved target retries
+    (readiness : ReadinessThresholds segment request.rootDiameter)
+    (owner : Owner (polynomial.eval (segment.pointAt current.parameter))) (source : OwnerCandidates owner)
+    (retries : Nat) :
+      Owner (polynomial.eval (segment.pointAt current.parameter)) :=
+  preparedWithCandidatesLoop segment current request readiness retries owner source
 
 open Purelib.Riemann.Branches in
 /-- Prepare with the supplied readiness thresholds and the original finite retry allowance. -/
@@ -1092,8 +1138,9 @@ public theorem preparedWithRetries_zero :
            baseline.track.initial.clearance.bound then
          baseline
        else uniformCache.get) := by
-  unfold preparedWithRetries preparedWithThresholds
-  rewrite [preparedWithCandidates]
+  change preparedWithCandidatesZero segment current request
+      (ReadinessThresholds.build segment request.rootDiameter) owner (OwnerCandidates.build owner) = _
+  unfold preparedWithCandidatesZero
   dsimp only
   rw [baselinePreparedWithCandidates_eq]
 
@@ -1117,8 +1164,9 @@ public theorem preparedWithRetries_succ (retries : Nat) :
          | some coefficient => coefficient.value
          | none => preparedWithRetries segment current moved request retries) := by
   let canonical := ReadinessThresholds.build segment request.rootDiameter
-  conv_lhs => unfold preparedWithRetries preparedWithThresholds
-  rewrite [preparedWithCandidates.eq_2 segment current request canonical owner (OwnerCandidates.build owner) retries]
+  change preparedWithCandidatesStep segment current request canonical retries owner (OwnerCandidates.build owner)
+      (preparedWithCandidatesLoop segment current request canonical retries) = _
+  unfold preparedWithCandidatesStep
   dsimp only
   rewrite [baselinePreparedWithCandidates_eq, readiness_check_eq]
   let uniformCache := Thunk.mk fun _ => uniformPrepared segment current owner request
@@ -2290,7 +2338,7 @@ owner. -/
       result.track.initial.box := by
     change (CoherentRoot.state result.track 1).box.StrictInterior
       result.track.initial.box
-    exact SquareRootTrackEquivalence.state_strict_initial_of_pos
+    exact Comparison.state_strict_initial_of_pos
       result.track (by decide)
   have tailStrictParent : tail.track.initial.box.StrictInterior
       relation.parent.track.initial.box :=
@@ -2911,14 +2959,16 @@ public theorem requestedFloorQuadraticAdvance
     exact transport.2.2.1
   exact ⟨same, same.symm ▸ transport⟩
 
+variable
+  {polynomial : GaussianPolynomial} {ambient : Box}
+  {start finish : Gaussian}
+
 open Purelib.RootIsolation.SquareRoot.Clearance in
 /-- Exact box and clearance readings of cached advancement, with ambient dominance and the retained quadratic budget.
 
 Each equality concerns the actual advanced owner and the given prepared cache. The five scalar bounds retain the four
 ambient sides and their resulting clearance separately. -/
 public structure ExactAmbientAdvanceCache
-    {polynomial : GaussianPolynomial} {ambient : Box}
-    {start finish : Gaussian}
     (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode)
     (within : segment.WithinAmbient) (left : Endpoint)
     (owner : Owner (polynomial.eval (segment.pointAt left.parameter)))
@@ -5326,68 +5376,118 @@ end CachedSource
 
 /-! ## Congruent continuation from equivalent prepared occurrences -/
 
-open Purelib.Polynomial in
-open Purelib.Riemann.Branches in
-open Purelib.Riemann.RootContinuation in
+section
+open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
+open Purelib.Riemann.Branches
+open Purelib.Riemann.RootContinuation
+
+set_option genInjectivity false in
+/-- Variation bounds supporting continuation of one original root owner through its fresh and bridge-tail clearances. -/
+public structure VariationCongruenceSide
+    {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
+    (segment : ClearSegment polynomial ambient start finish mode)
+    (left right : Endpoint)
+    (owner : Owner (polynomial.eval (segment.pointAt left.parameter))) : Prop where
+  /-- The variation fits the original owner's clearance. -/
+  small : ClearSheetContinuation.variationBound segment left.parameter right.parameter <
+    owner.track.initial.clearance.bound
+  /-- The variation fits the owner's retained fresh-source clearance. -/
+  fresh : ClearSheetContinuation.variationBound segment left.parameter right.parameter <
+    SquareRootTrackEquivalence.freshSourceClearance
+      (segment.pointAt_eval_ne_zero left.parameter left.inside) owner
+  /-- The variation fits the owner's retained bridge-tail clearance. -/
+  bridge : ClearSheetContinuation.variationBound segment left.parameter right.parameter <
+    SquareRootTrackEquivalence.bridgeTailClearance
+      (segment.pointAt_eval_ne_zero left.parameter left.inside) owner
+
+set_option genInjectivity false in
 /-- Seven strict variation bounds needed to compare continuation of two original root owners.
 
 The bounds separately retain both source clearances, both fresh-owner clearances, both bridge-tail clearances, and the
 first owner's fresh common clearance. -/
 public structure VariationCongruenceSmall
-    {polynomial : GaussianPolynomial} {ambient : Box}
-    {start finish : Gaussian}
-    (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode)
+    {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
+    (segment : ClearSegment polynomial ambient start finish mode)
     (left right : Endpoint)
-    (first second : Owner
-      (polynomial.eval (segment.pointAt left.parameter))) : Prop where
-  /-- The variation fits the first original owner's clearance. -/ firstSmall : ClearSheetContinuation.variationBound
-    segment
-    left.parameter right.parameter < first.track.initial.clearance.bound
-  /-- The variation fits the second original owner's clearance. -/ secondSmall : ClearSheetContinuation.variationBound
-    segment
-    left.parameter right.parameter < second.track.initial.clearance.bound
-  /-- The variation fits the first owner's retained fresh-source clearance. -/ firstFresh :
-    ClearSheetContinuation.variationBound segment
-    left.parameter right.parameter <
-      SquareRootTrackEquivalence.freshSourceClearance
-        (segment.pointAt_eval_ne_zero left.parameter left.inside) first
-  /-- The variation fits the second owner's retained fresh-source clearance. -/ secondFresh :
-    ClearSheetContinuation.variationBound segment
-    left.parameter right.parameter <
-      SquareRootTrackEquivalence.freshSourceClearance
-        (segment.pointAt_eval_ne_zero left.parameter left.inside) second
-  /-- The variation fits the first owner's retained bridge-tail clearance. -/ firstBridge :
-    ClearSheetContinuation.variationBound segment
-    left.parameter right.parameter <
-      SquareRootTrackEquivalence.bridgeTailClearance
-        (segment.pointAt_eval_ne_zero left.parameter left.inside) first
-  /-- The variation fits the second owner's retained bridge-tail clearance. -/ secondBridge :
-    ClearSheetContinuation.variationBound segment
-    left.parameter right.parameter <
-      SquareRootTrackEquivalence.bridgeTailClearance
-        (segment.pointAt_eval_ne_zero left.parameter left.inside) second
-  /-- The variation fits the first owner's retained fresh-common clearance. -/ freshCommon :
-    ClearSheetContinuation.variationBound segment
-    left.parameter right.parameter <
-      SquareRootTrackEquivalence.freshCommonClearance
-        (segment.pointAt_eval_ne_zero left.parameter left.inside) first
+    (first second : Owner (polynomial.eval (segment.pointAt left.parameter))) : Prop where
+  /-- The variation bounds for the first original root owner. -/
+  firstSide : VariationCongruenceSide segment left right first
+  /-- The variation bounds for the second original root owner. -/
+  secondSide : VariationCongruenceSide segment left right second
+  /-- The variation fits the first owner's retained fresh-common clearance. -/
+  freshCommon : ClearSheetContinuation.variationBound segment left.parameter right.parameter <
+    SquareRootTrackEquivalence.freshCommonClearance
+      (segment.pointAt_eval_ne_zero left.parameter left.inside) first
 
 namespace VariationCongruenceSmall
 
+/-- The variation fits the first original owner's clearance. -/
+public theorem firstSmall {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
+    {segment : ClearSegment polynomial ambient start finish mode} {left right : Endpoint}
+    {first second : Owner (polynomial.eval (segment.pointAt left.parameter))}
+    (small : VariationCongruenceSmall segment left right first second) :
+    ClearSheetContinuation.variationBound segment left.parameter right.parameter <
+      first.track.initial.clearance.bound :=
+  small.firstSide.small
+
+/-- The variation fits the second original owner's clearance. -/
+public theorem secondSmall {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
+    {segment : ClearSegment polynomial ambient start finish mode} {left right : Endpoint}
+    {first second : Owner (polynomial.eval (segment.pointAt left.parameter))}
+    (small : VariationCongruenceSmall segment left right first second) :
+    ClearSheetContinuation.variationBound segment left.parameter right.parameter <
+      second.track.initial.clearance.bound :=
+  small.secondSide.small
+
+/-- The variation fits the first owner's retained fresh-source clearance. -/
+public theorem firstFresh {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
+    {segment : ClearSegment polynomial ambient start finish mode} {left right : Endpoint}
+    {first second : Owner (polynomial.eval (segment.pointAt left.parameter))}
+    (small : VariationCongruenceSmall segment left right first second) :
+    ClearSheetContinuation.variationBound segment left.parameter right.parameter <
+      SquareRootTrackEquivalence.freshSourceClearance
+        (segment.pointAt_eval_ne_zero left.parameter left.inside) first :=
+  small.firstSide.fresh
+
+/-- The variation fits the second owner's retained fresh-source clearance. -/
+public theorem secondFresh {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
+    {segment : ClearSegment polynomial ambient start finish mode} {left right : Endpoint}
+    {first second : Owner (polynomial.eval (segment.pointAt left.parameter))}
+    (small : VariationCongruenceSmall segment left right first second) :
+    ClearSheetContinuation.variationBound segment left.parameter right.parameter <
+      SquareRootTrackEquivalence.freshSourceClearance
+        (segment.pointAt_eval_ne_zero left.parameter left.inside) second :=
+  small.secondSide.fresh
+
+/-- The variation fits the first owner's retained bridge-tail clearance. -/
+public theorem firstBridge {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
+    {segment : ClearSegment polynomial ambient start finish mode} {left right : Endpoint}
+    {first second : Owner (polynomial.eval (segment.pointAt left.parameter))}
+    (small : VariationCongruenceSmall segment left right first second) :
+    ClearSheetContinuation.variationBound segment left.parameter right.parameter <
+      SquareRootTrackEquivalence.bridgeTailClearance
+        (segment.pointAt_eval_ne_zero left.parameter left.inside) first :=
+  small.firstSide.bridge
+
+/-- The variation fits the second owner's retained bridge-tail clearance. -/
+public theorem secondBridge {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
+    {segment : ClearSegment polynomial ambient start finish mode} {left right : Endpoint}
+    {first second : Owner (polynomial.eval (segment.pointAt left.parameter))}
+    (small : VariationCongruenceSmall segment left right first second) :
+    ClearSheetContinuation.variationBound segment left.parameter right.parameter <
+      SquareRootTrackEquivalence.bridgeTailClearance
+        (segment.pointAt_eval_ne_zero left.parameter left.inside) second :=
+  small.secondSide.bridge
+
 open Purelib.Data.Gaussian in
-open Purelib.Polynomial in
-open Purelib.Riemann.Branches in
-open Purelib.Riemann.RootContinuation in
 /-- Turn the seven variation bounds into the corresponding squared-displacement continuation bounds using ambient
 containment. -/
 public theorem toContinuationCongruenceSmall
-    {polynomial : GaussianPolynomial} {ambient : Box}
-    {start finish : Gaussian}
-    {segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode}
+    {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Gaussian}
+    {segment : ClearSegment polynomial ambient start finish mode}
     (within : segment.WithinAmbient)
     {left right : Endpoint}
-    {first second : Owner
-      (polynomial.eval (segment.pointAt left.parameter))}
+    {first second : Owner (polynomial.eval (segment.pointAt left.parameter))}
     (small : VariationCongruenceSmall segment left right first second) :
     SquareRootTrackEquivalence.ContinuationCongruenceSmall
       (segment.pointAt_eval_ne_zero left.parameter left.inside) first second
@@ -5396,15 +5496,19 @@ public theorem toContinuationCongruenceSmall
     ClearSheetContinuation.evaluation_variation_le segment within
       left.parameter right.parameter left.inside right.inside
   exact
-    { firstSmall := (by simpa only [Norm.Basic.normSq_eq_canonical] using (variation.trans_lt small.firstSmall))
-      secondSmall := (by simpa only [Norm.Basic.normSq_eq_canonical] using (variation.trans_lt small.secondSmall))
-      firstFresh := (by simpa only [Norm.Basic.normSq_eq_canonical] using (variation.trans_lt small.firstFresh))
-      secondFresh := (by simpa only [Norm.Basic.normSq_eq_canonical] using (variation.trans_lt small.secondFresh))
-      firstBridge := (by simpa only [Norm.Basic.normSq_eq_canonical] using (variation.trans_lt small.firstBridge))
-      secondBridge := (by simpa only [Norm.Basic.normSq_eq_canonical] using (variation.trans_lt small.secondBridge))
-      freshCommon := (by simpa only [Norm.Basic.normSq_eq_canonical] using (variation.trans_lt small.freshCommon)) }
+    { firstSide :=
+        { small := by simpa only [Norm.Basic.normSq_eq_canonical] using (variation.trans_lt small.firstSmall)
+          fresh := by simpa only [Norm.Basic.normSq_eq_canonical] using (variation.trans_lt small.firstFresh)
+          bridge := by simpa only [Norm.Basic.normSq_eq_canonical] using (variation.trans_lt small.firstBridge) }
+      secondSide :=
+        { small := by simpa only [Norm.Basic.normSq_eq_canonical] using (variation.trans_lt small.secondSmall)
+          fresh := by simpa only [Norm.Basic.normSq_eq_canonical] using (variation.trans_lt small.secondFresh)
+          bridge := by simpa only [Norm.Basic.normSq_eq_canonical] using (variation.trans_lt small.secondBridge) }
+      freshCommon := by simpa only [Norm.Basic.normSq_eq_canonical] using (variation.trans_lt small.freshCommon) }
 
 end VariationCongruenceSmall
+
+end
 
 open Purelib.Approximation.Gaussian in
 open Purelib.Polynomial in

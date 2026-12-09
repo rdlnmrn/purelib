@@ -9,12 +9,11 @@ import Purelib.Data.List.Membership
 public import Purelib.Data.Vector.Dependent
 
 public import Purelib.Geometry.Plane.Metric.Connection.Transport.Word.Dyadic
-public import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Geometry.Plane.Metric.Connection.Transport.Step.Bounds
 import Purelib.RationalFunctions.Curve.Turning.Map
 import Purelib.Data.List.Fold
 import Purelib.Data.List.Map
-import Init.Data.List.Scan.Basic
 public import Purelib.Data.List.Scan
 import Purelib.Data.List.Reverse
 import Purelib.Data.Gaussian.Norm.Product
@@ -62,8 +61,8 @@ variable {coefficient : Rational → Rational} {rotationFactory : Rational → R
 /-- Original physical and normalized prefix-list caches indexed by the same retained word and factor lists. -/
 @[expose] def Path (bank : Bank scale path source coefficient rotationFactory product normalizerFamily) : Type :=
   { prefixes : List Canonical × List Canonical //
-    prefixes.1 = bank.cached.rotationFactors.scanl product 1 ∧
-      prefixes.2 = bank.cached.physicalFactors.scanl product 1 }
+    prefixes.1 = Scan.scanl product 1 bank.cached.rotationFactors ∧
+      prefixes.2 = Scan.scanl product 1 bank.cached.physicalFactors }
 
 namespace Path
 
@@ -71,14 +70,14 @@ variable {bank : Bank scale path source coefficient rotationFactory product norm
 
 /-- Adopt supplied original prefix lists and their actual original scan equations without recomputing either list. -/
 @[expose] def ofLists (rotations physical : List Canonical)
-    (rotations_eq : rotations = bank.cached.rotationFactors.scanl product 1)
-    (physical_eq : physical = bank.cached.physicalFactors.scanl product 1) : Path bank :=
+    (rotations_eq : rotations = Scan.scanl product 1 bank.cached.rotationFactors)
+    (physical_eq : physical = Scan.scanl product 1 bank.cached.physicalFactors) : Path bank :=
   ⟨(rotations, physical), rotations_eq, physical_eq⟩
 
 /-- Construct the two original scan caches once from the supplied original bank's retained factor lists. -/
 @[expose] def ofBank (bank : Bank scale path source coefficient rotationFactory product normalizerFamily) : Path bank :=
-  let rotations := bank.cached.rotationFactors.scanl product 1
-  let physical := bank.cached.physicalFactors.scanl product 1
+  let rotations := Scan.scanl product 1 bank.cached.rotationFactors
+  let physical := Scan.scanl product 1 bank.cached.physicalFactors
   ofLists rotations physical rfl rfl
 
 /-- Read the actual retained normalized prefix-list pointer. -/
@@ -89,11 +88,11 @@ variable {bank : Bank scale path source coefficient rotationFactory product norm
 
 /-- The original normalized prefix list is its same retained factor-list scan. -/
 theorem rotations_eq (reading : Path bank) :
-    reading.rotations = bank.cached.rotationFactors.scanl product 1 := reading.property.1
+    reading.rotations = Scan.scanl product 1 bank.cached.rotationFactors := reading.property.1
 
 /-- The original physical prefix list is its same retained factor-list scan. -/
 theorem physical_eq (reading : Path bank) :
-    reading.physical = bank.cached.physicalFactors.scanl product 1 := reading.property.2
+    reading.physical = Scan.scanl product 1 bank.cached.physicalFactors := reading.property.2
 
 /-- The original normalized prefix cache has one endpoint reading more than the actual occurrence inventory. -/
 theorem rotations_length (reading : Path bank) : reading.rotations.length = bank.entries.length + 1 := by
@@ -136,8 +135,8 @@ theorem physical_length (reading : Path bank) : reading.physical.length = bank.e
 /-- The prefix builder preserves the complete original pair of once-computed chronological scans. -/
 theorem ofBank_original (bank : Bank scale path source coefficient rotationFactory product normalizerFamily) :
     ofBank bank =
-      let rotations := bank.cached.rotationFactors.scanl product 1
-      let physical := bank.cached.physicalFactors.scanl product 1
+      let rotations := Scan.scanl product 1 bank.cached.rotationFactors
+      let physical := Scan.scanl product 1 bank.cached.physicalFactors
       (⟨(rotations, physical), rfl, rfl⟩ : Path bank) := rfl
 
 /-- The actual stored normalized prefix is the chronological left fold of its retained preceding factors. -/

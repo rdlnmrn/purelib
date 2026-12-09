@@ -85,7 +85,6 @@ def apartify {source : Approximation.Gaussian.Process}
   ball state := source.ball state.source
   Possible state value := source.Possible state.source value
   witness state := source.witness state.source
-  possible_inside possible := source.possible_inside possible
   refine state target positive := by
     let apartTarget := possibleApart.lowerSq / 12
     let inputTarget := Common.commonTarget target apartTarget
@@ -103,16 +102,19 @@ def apartify {source : Approximation.Gaussian.Process}
     exact
       { source := refined
         wholeBallLower := certificate.lower }
-  refine_persists := by
-    intro state target positive value possible
-    exact source.refine_persists state.source _ _ possible
-  accurate := by
-    intro state target positive
-    exact (source.accurate state.source _ _).trans
-      (Common.commonTarget_lt_left positive possibleApart.twelfth_pos)
   centerBound := source.centerBound
-  centerBound_nonneg := source.centerBound_nonneg
-  center_bounded state := source.center_bounded state.source
+  laws := by
+    exact
+      { possible_inside := fun possible => source.possible_inside possible
+        refine_persists := by
+          intro state target positive value possible
+          exact source.refine_persists state.source _ _ possible
+        accurate := by
+          intro state target positive
+          exact (source.accurate state.source _ _).trans
+            (Common.commonTarget_lt_left positive possibleApart.twelfth_pos)
+        centerBound_nonneg := source.centerBound_nonneg
+        center_bounded := fun state => source.center_bounded state.source }
 
 /-- Uniform ball apartness of the apartified process. -/
 def apartifyApart {source :

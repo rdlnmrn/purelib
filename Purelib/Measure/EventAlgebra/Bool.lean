@@ -38,16 +38,18 @@ def boolEventAlgebra : EventAlgebra Bool where
         | true => exact List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))
   codeEq left right := inferInstance
   evaluate code item := if item then code.2 else code.1
-  empty := (false, false)
-  univ := (true, true)
-  complement code := (!code.1, !code.2)
-  union left right := (left.1 || right.1, left.2 || right.2)
-  intersection left right := (left.1 && right.1, left.2 && right.2)
-  evaluate_empty item := by cases item <;> rfl
-  evaluate_univ item := by cases item <;> rfl
-  evaluate_complement event item := by cases item <;> rfl
-  evaluate_union left right item := by cases item <;> rfl
-  evaluate_intersection left right item := by cases item <;> rfl
+  ops :=
+    { empty := (false, false)
+      univ := (true, true)
+      complement := fun code => (!code.1, !code.2)
+      union := fun left right => (left.1 || right.1, left.2 || right.2)
+      intersection := fun left right => (left.1 && right.1, left.2 && right.2) }
+  laws :=
+    { evaluate_empty := fun item => by cases item <;> rfl
+      evaluate_univ := fun item => by cases item <;> rfl
+      evaluate_complement := fun event item => by cases item <;> rfl
+      evaluate_union := fun left right item => by cases item <;> rfl
+      evaluate_intersection := fun left right item => by cases item <;> rfl }
 
 end Purelib.Measure
 

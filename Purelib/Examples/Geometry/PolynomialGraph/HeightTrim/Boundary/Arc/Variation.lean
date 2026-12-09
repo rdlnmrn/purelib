@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Arc.Reading
-public import Purelib.Geometry.Rational.Box.Polynomial.Variation
+import Purelib.Geometry.Rational.Box.Polynomial.Variation
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod.NormalizedDensity
 -- The direction of the original negative clock gives its original positive abscissa bounds.
 import Purelib.Data.Rat.Bounds.Abs

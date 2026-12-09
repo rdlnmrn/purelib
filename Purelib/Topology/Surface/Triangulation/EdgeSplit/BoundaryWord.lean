@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Topology.Surface.Triangulation.Boundary.Components
-public import Purelib.Topology.Chain.PathBoundary.Cycle
-public import Purelib.Topology.Surface.Triangulation.EdgeSplit.Incidence
+import Purelib.Topology.Chain.PathBoundary.Cycle
+import Purelib.Topology.Surface.Triangulation.EdgeSplit.Incidence
 public import Purelib.Topology.Surface.Triangulation.EdgeSplit.Interior.Incidence
 
 /-! # Transport of the original directed boundary words under both edge splits -/

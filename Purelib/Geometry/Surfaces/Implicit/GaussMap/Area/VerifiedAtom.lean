@@ -5,6 +5,7 @@ public import Purelib.Geometry.Triangles.BoxRefinement.LineCuts.RectangleCover
 public import Purelib.Geometry.Triangles.BoxRefinement.InteriorDisjoint.SeparatingEdges
 public import Purelib.Geometry.Triangles.BoxRefinement.IncidenceBoundary.OuterClearance
 import Purelib.Geometry.Rational.Box.Dimensions
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Normalize the original clipped reading using checked projected atom geometry -/
 
@@ -18,7 +19,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.Content (boxContent)
 open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.ClippedTriangle.Fan (cellArea)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 

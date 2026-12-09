@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.Ring.Defs
 public import Purelib.Algebra.Field.ExplicitField
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 public import Purelib.Curves.Elliptic.Weierstrass
 public import Purelib.Curves.Elliptic.Isomorphism
 public import Purelib.Geometry.Projective.Plane.Basic
@@ -588,7 +588,7 @@ theorem swap_sigma1 [DecidableEq K] {H : Mat3 K} (hDet : H.det ≠ 0) (f : BiqFl
 theorem swap_sigma2 [DecidableEq K] {H : Mat3 K} (hDet : H.det ≠ 0) (f : BiqFlag H) :
     (f.sigma2 hDet).swap.Eq (f.swap.sigma1 (by rw [Mat3.det_transpose]; exact hDet)) := by
   have hTT : H.transpose.transpose = H := by
-    unfold Mat3.transpose; exact Mat3.ext rfl rfl rfl rfl rfl rfl rfl rfl rfl
+    unfold Mat3.transpose; exact Mat3.ext rfl rfl rfl
   refine ⟨?_, P1Point.eq_refl _⟩
   unfold swap sigma1 sigma2
   unfold swap
@@ -724,8 +724,10 @@ theorem biqToFlag_sigma1 [DecidableEq K] (hTwo : (2 : K) ≠ 0) {C D : SmoothCon
       cp.mat.transpose.mulVec (dp.eval hTwo f.s.u0 f.s.u1 f.s.nonzero).toDual.coords := by
     have hTrans : (dp.mat.transpose.mul cp.mat).transpose = cp.mat.transpose.mul dp.mat := by
       unfold Mat3.mul Mat3.transpose
-      exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-        (by ring1) (by ring1) (by ring1) (by ring1)
+      exact Mat3.ext
+        (Vec3.ext (by ring1) (by ring1) (by ring1))
+        (Vec3.ext (by ring1) (by ring1) (by ring1))
+        (Vec3.ext (by ring1) (by ring1) (by ring1))
     rw [hTrans, Mat3.mulVec_mul]; rfl
   unfold biqToFlag BiqFlag.sigma1 BiqFlag.sigma2 BiqFlag.swap PonceletFlag.sigma1
   dsimp only
@@ -759,9 +761,9 @@ theorem biqToFlag_step [DecidableEq K] (hTwo : (2 : K) ≠ 0) {C D : SmoothConic
 
 /-- Upper-triangular Möbius matrix `T(h₀₁, h₀₂)` aligning row 0 of `H` to `(0, 1, 0)`. -/
 @[expose] def alignMat (h01 h02 : K) : Mat3 K :=
-  ⟨1 / h01 ^ 2, -(2 * h02) / h01 ^ 2, h02 ^ 2 / h01 ^ 2,
-   0, 1 / h01, -h02 / h01,
-   0, 0, 1⟩
+  ⟨⟨1 / h01 ^ 2, -(2 * h02) / h01 ^ 2, h02 ^ 2 / h01 ^ 2⟩,
+   ⟨0, 1 / h01, -h02 / h01⟩,
+   ⟨0, 0, 1⟩⟩
 
 /-- Determinant of `alignMat h01 h02` is `1 / h01³ ≠ 0`. -/
 theorem alignMat_det {h01 : K} (hh : h01 ≠ 0) (h02 : K) :
@@ -850,7 +852,7 @@ namespace BiqChart
 
 /-- The aligned `3 × 3` matrix `H̃ = [[0, 1, 0], [a₂, a₁, a₀], [b₂, b₁, b₀]]`. -/
 @[expose] def mat (ch : BiqChart K) : Mat3 K :=
-  ⟨0, 1, 0, ch.a2, ch.a1, ch.a0, ch.b2, ch.b1, ch.b0⟩
+  ⟨⟨0, 1, 0⟩, ⟨ch.a2, ch.a1, ch.a0⟩, ⟨ch.b2, ch.b1, ch.b0⟩⟩
 
 /-- `ch.mat.det = ch.a0 * ch.b2 - ch.a2 * ch.b0`. -/
 theorem mat_det (ch : BiqChart K) : ch.mat.det = ch.a0 * ch.b2 - ch.a2 * ch.b0 := by
@@ -2092,17 +2094,18 @@ theorem toElliptic_injective [DecidableEq K] (hTwo : (2 : K) ≠ 0) (ch : BiqCha
     have hInv : H.a01 * H.a01⁻¹ = 1 := ExplicitField.mul_inv_cancel _ h01
     have hSq : H.a01 ^ 2 * (H.a01 ^ 2)⁻¹ = 1 :=
       ExplicitField.mul_inv_cancel _ (ExplicitField.square_nonzero_of_nonzero h01)
-    unfold Ht T alignMat Mat3.mul
+    unfold Ht T alignMat Mat3.mul Mat3.a00 Mat3.a01 Mat3.a02
+    dsimp only [Mat3.a00, Mat3.a01, Mat3.a02] at h00 hInv
     dsimp only
     rw [h00, ExplicitField.div_eq_mul_inv, ExplicitField.div_eq_mul_inv,
       ExplicitField.div_eq_mul_inv, ExplicitField.div_eq_mul_inv, ExplicitField.div_eq_mul_inv]
     refine ⟨by ring1, ?_, ?_⟩
-    · calc 0 * (-(2 * H.a02) * (H.a01 ^ 2)⁻¹) + H.a01 * (1 * H.a01⁻¹) + H.a02 * 0
-          = H.a01 * H.a01⁻¹ := by ring1
+    · calc 0 * (-(2 * H.row0.s) * (H.row0.r ^ 2)⁻¹) + H.row0.r * (1 * H.row0.r⁻¹) + H.row0.s * 0
+          = H.row0.r * H.row0.r⁻¹ := by ring1
         _ = 1 := hInv
-    · calc 0 * (H.a02 ^ 2 * (H.a01 ^ 2)⁻¹) + H.a01 * (-H.a02 * H.a01⁻¹) + H.a02 * 1
-          = -H.a02 * (H.a01 * H.a01⁻¹) + H.a02 := by ring1
-        _ = -H.a02 * 1 + H.a02 := by rw [hInv]
+    · calc 0 * (H.row0.s ^ 2 * (H.row0.r ^ 2)⁻¹) + H.row0.r * (-H.row0.s * H.row0.r⁻¹) + H.row0.s * 1
+          = -H.row0.s * (H.row0.r * H.row0.r⁻¹) + H.row0.s := by ring1
+        _ = -H.row0.s * 1 + H.row0.s := by rw [hInv]
         _ = 0 := by ring1
   have hDetHt : Ht.det ≠ 0 := by
     unfold Ht; rw [Mat3.det_mul, alignMat_det h01 H.a02]
@@ -2113,7 +2116,10 @@ theorem toElliptic_injective [DecidableEq K] (hTwo : (2 : K) ≠ 0) (ch : BiqCha
           _ = 0 := by ring1))
         (ExplicitField.pow_ne_zero_of_ne_zero h01 3))
   have hDetForm : Ht.a12 * Ht.a20 - Ht.a10 * Ht.a22 = Ht.det := by
-    unfold Mat3.det; rw [hRow0.1, hRow0.2.1, hRow0.2.2]; ring1
+    unfold Mat3.det
+    dsimp only [Mat3.a00, Mat3.a01, Mat3.a02] at hRow0
+    dsimp only [Mat3.a10, Mat3.a12, Mat3.a20, Mat3.a22]
+    rw [hRow0.1, hRow0.2.1, hRow0.2.2]; ring1
   -- Show pencil cubic of (J_pos, K_Ht) is scaled by h01^2 from (J_pos, K_H)!
   have hDiscHt :
       let d0 := (Ht.a12 * Ht.a20 - Ht.a10 * Ht.a22) ^ 2 / 2
@@ -2236,8 +2242,8 @@ theorem toElliptic_injective [DecidableEq K] (hTwo : (2 : K) ≠ 0) (ch : BiqCha
         _ = (1 / H.a01 ^ 2) ^ 3 *
               ((H.a01 ^ 2) ^ 3 * (pencilDelta3 (stdJPos K) KH / KH.det) * (T.det ^ 2 * KH.det)) := by ring1
     -- Match KHt against the explicit closed forms on ⟨0, 1, 0, Ht.a10, ...⟩!
-    have hHtEq : Ht = ⟨0, 1, 0, Ht.a10, Ht.a11, Ht.a12, Ht.a20, Ht.a21, Ht.a22⟩ :=
-      Mat3.ext hRow0.1 hRow0.2.1 hRow0.2.2 rfl rfl rfl rfl rfl rfl
+    have hHtEq : Ht = ⟨⟨0, 1, 0⟩, ⟨Ht.a10, Ht.a11, Ht.a12⟩, ⟨Ht.a20, Ht.a21, Ht.a22⟩⟩ :=
+      Mat3.ext (Vec3.ext hRow0.1 hRow0.2.1 hRow0.2.2) rfl rfl
     have hDiscKHt : cubicDisc (pencilDelta2 (stdJPos K) KHt / KHt.det)
         ((pencilDelta1 (stdJPos K) KHt / KHt.det) * (pencilDelta3 (stdJPos K) KHt / KHt.det))
         ((pencilDelta3 (stdJPos K) KHt / KHt.det) ^ 2) ≠ 0 := by
@@ -2295,12 +2301,12 @@ theorem toElliptic_injective [DecidableEq K] (hTwo : (2 : K) ≠ 0) (ch : BiqCha
       · unfold pencilDelta3 stdJPos Sym3.det; ring1
     rw [hClosed.1, hClosed.2.1, hClosed.2.2.1, hClosed.2.2.2] at hDiscKHt
     exact hDiscKHt
-  { a2 := Ht.a10
-    a1 := Ht.a11
-    a0 := Ht.a12
-    b2 := Ht.a20
-    b1 := Ht.a21
-    b0 := Ht.a22
+  { a2 := Ht.row1.t
+    a1 := Ht.row1.r
+    a0 := Ht.row1.s
+    b2 := Ht.row2.t
+    b1 := Ht.row2.r
+    b0 := Ht.row2.s
     detHt_ne_zero := by rw [hDetForm]; exact hDetHt
     disc_ne_zero := hDiscHt }
 
@@ -2366,15 +2372,16 @@ theorem alignP1_eq_iff [DecidableEq K] {h01 : K} (hh : h01 ≠ 0) (h02 : K) (u v
     have hMatEq : (ofIncidence hTwo H h00 h01 hDet hSm).mat = H.mul (alignMat H.a01 H.a02) := by
       have hInv : H.a01 * H.a01⁻¹ = 1 := ExplicitField.mul_inv_cancel _ h01
       unfold ofIncidence mat alignMat Mat3.mul
+      dsimp only [Mat3.a00, Mat3.a01, Mat3.a02] at h00 hInv
       dsimp only
       rw [h00, ExplicitField.div_eq_mul_inv, ExplicitField.div_eq_mul_inv,
         ExplicitField.div_eq_mul_inv, ExplicitField.div_eq_mul_inv, ExplicitField.div_eq_mul_inv]
-      refine Mat3.ext (by ring1) ?_ ?_ rfl rfl rfl rfl rfl rfl
-      · calc (1 : K) = H.a01 * H.a01⁻¹ := hInv.symm
-          _ = 0 * (-(2 * H.a02) * (H.a01 ^ 2)⁻¹) + H.a01 * (1 * H.a01⁻¹) + H.a02 * 0 := by ring1
-      · calc (0 : K) = -H.a02 * 1 + H.a02 := by ring1
-          _ = -H.a02 * (H.a01 * H.a01⁻¹) + H.a02 := by rw [hInv]
-          _ = 0 * (H.a02 ^ 2 * (H.a01 ^ 2)⁻¹) + H.a01 * (-H.a02 * H.a01⁻¹) + H.a02 * 1 := by ring1
+      refine Mat3.ext (Vec3.ext (by ring1) ?_ ?_) rfl rfl
+      · calc (1 : K) = H.row0.r * H.row0.r⁻¹ := hInv.symm
+          _ = 0 * (-(2 * H.row0.s) * (H.row0.r ^ 2)⁻¹) + H.row0.r * (1 * H.row0.r⁻¹) + H.row0.s * 0 := by ring1
+      · calc (0 : K) = -H.row0.s * 1 + H.row0.s := by ring1
+          _ = -H.row0.s * (H.row0.r * H.row0.r⁻¹) + H.row0.s := by rw [hInv]
+          _ = 0 * (H.row0.s ^ 2 * (H.row0.r ^ 2)⁻¹) + H.row0.r * (-H.row0.s * H.row0.r⁻¹) + H.row0.s * 1 := by ring1
     unfold evalBiq
     rw [hMatEq, Mat3.mulVec_mul, alignMat_mulVec_alignP1]
     exact f.onBiq⟩
@@ -2396,15 +2403,15 @@ theorem alignFlag_sigma2 [DecidableEq K] (hTwo : (2 : K) ≠ 0) (H : Mat3 K)
   have hMatEq : ch.mat = H.mul (alignMat H.a01 H.a02) := by
     have hInv : H.a01 * H.a01⁻¹ = 1 := ExplicitField.mul_inv_cancel _ h01
     unfold ch ofIncidence mat alignMat Mat3.mul
-    dsimp only
+    dsimp only [Mat3.a00, Mat3.a01, Mat3.a02] at h00 hInv ⊢
     rw [h00, ExplicitField.div_eq_mul_inv, ExplicitField.div_eq_mul_inv,
       ExplicitField.div_eq_mul_inv, ExplicitField.div_eq_mul_inv, ExplicitField.div_eq_mul_inv]
-    refine Mat3.ext (by ring1) ?_ ?_ rfl rfl rfl rfl rfl rfl
-    · calc (1 : K) = H.a01 * H.a01⁻¹ := hInv.symm
-        _ = 0 * (-(2 * H.a02) * (H.a01 ^ 2)⁻¹) + H.a01 * (1 * H.a01⁻¹) + H.a02 * 0 := by ring1
-    · calc (0 : K) = -H.a02 * 1 + H.a02 := by ring1
-        _ = -H.a02 * (H.a01 * H.a01⁻¹) + H.a02 := by rw [hInv]
-        _ = 0 * (H.a02 ^ 2 * (H.a01 ^ 2)⁻¹) + H.a01 * (-H.a02 * H.a01⁻¹) + H.a02 * 1 := by ring1
+    refine Mat3.ext (Vec3.ext (by ring1) ?_ ?_) rfl rfl
+    · calc (1 : K) = H.row0.r * H.row0.r⁻¹ := hInv.symm
+        _ = 0 * (-(2 * H.row0.s) * (H.row0.r ^ 2)⁻¹) + H.row0.r * (1 * H.row0.r⁻¹) + H.row0.s * 0 := by ring1
+    · calc (0 : K) = -H.row0.s * 1 + H.row0.s := by ring1
+        _ = -H.row0.s * (H.row0.r * H.row0.r⁻¹) + H.row0.s := by rw [hInv]
+        _ = 0 * (H.row0.s ^ 2 * (H.row0.r ^ 2)⁻¹) + H.row0.r * (-H.row0.s * H.row0.r⁻¹) + H.row0.s * 1 := by ring1
   have hVecEq : ch.mat.mulVec (alignP1 h01 H.a02 f.u).veronese = H.mulVec f.u.veronese := by
     rw [hMatEq, Mat3.mulVec_mul, alignMat_mulVec_alignP1]
   unfold alignFlag BiqFlag.sigma2
@@ -2463,15 +2470,15 @@ theorem alignFlag_sigma1 [DecidableEq K] (hTwo : (2 : K) ≠ 0) (H : Mat3 K)
     have hMatEq : ch.mat = H.mul (alignMat H.a01 H.a02) := by
       have hInv : H.a01 * H.a01⁻¹ = 1 := ExplicitField.mul_inv_cancel _ h01
       unfold ch ofIncidence mat alignMat Mat3.mul
-      dsimp only
+      dsimp only [Mat3.a00, Mat3.a01, Mat3.a02] at h00 hInv ⊢
       rw [h00, ExplicitField.div_eq_mul_inv, ExplicitField.div_eq_mul_inv,
         ExplicitField.div_eq_mul_inv, ExplicitField.div_eq_mul_inv, ExplicitField.div_eq_mul_inv]
-      refine Mat3.ext (by ring1) ?_ ?_ rfl rfl rfl rfl rfl rfl
-      · calc (1 : K) = H.a01 * H.a01⁻¹ := hInv.symm
-          _ = 0 * (-(2 * H.a02) * (H.a01 ^ 2)⁻¹) + H.a01 * (1 * H.a01⁻¹) + H.a02 * 0 := by ring1
-      · calc (0 : K) = -H.a02 * 1 + H.a02 := by ring1
-          _ = -H.a02 * (H.a01 * H.a01⁻¹) + H.a02 := by rw [hInv]
-          _ = 0 * (H.a02 ^ 2 * (H.a01 ^ 2)⁻¹) + H.a01 * (-H.a02 * H.a01⁻¹) + H.a02 * 1 := by ring1
+      refine Mat3.ext (Vec3.ext (by ring1) ?_ ?_) rfl rfl
+      · calc (1 : K) = H.row0.r * H.row0.r⁻¹ := hInv.symm
+          _ = 0 * (-(2 * H.row0.s) * (H.row0.r ^ 2)⁻¹) + H.row0.r * (1 * H.row0.r⁻¹) + H.row0.s * 0 := by ring1
+      · calc (0 : K) = -H.row0.s * 1 + H.row0.s := by ring1
+          _ = -H.row0.s * (H.row0.r * H.row0.r⁻¹) + H.row0.s := by rw [hInv]
+          _ = 0 * (H.row0.s ^ 2 * (H.row0.r ^ 2)⁻¹) + H.row0.r * (-H.row0.s * H.row0.r⁻¹) + H.row0.s * 1 := by ring1
     set w := H.transpose.mulVec f.s.veronese
     have hvEq : v = (alignMat H.a01 H.a02).transpose.mulVec w := by
       dsimp only [v, w]
@@ -2479,8 +2486,10 @@ theorem alignFlag_sigma1 [DecidableEq K] (hTwo : (2 : K) ≠ 0) (H : Mat3 K)
       have hTrans : (H.mul (alignMat H.a01 H.a02)).transpose =
           (alignMat H.a01 H.a02).transpose.mul H.transpose := by
         unfold Mat3.mul Mat3.transpose
-        exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-          (by ring1) (by ring1) (by ring1) (by ring1)
+        exact Mat3.ext
+          (Vec3.ext (by ring1) (by ring1) (by ring1))
+          (Vec3.ext (by ring1) (by ring1) (by ring1))
+          (Vec3.ext (by ring1) (by ring1) (by ring1))
       rw [hTrans, Mat3.mulVec_mul]
     have hDiscW : w.r ^ 2 - 4 * w.t * w.s = 0 := by
       unfold BiqFlag.sigma1 BiqFlag.sigma2 BiqFlag.swap at hFixH
@@ -2524,15 +2533,15 @@ private theorem ofIncidence_mat (hTwo : (2 : K) ≠ 0) (H : Mat3 K)
     (ofIncidence hTwo H h00 h01 hDet hSmH).mat = H.mul (alignMat H.a01 H.a02) := by
   have hInv : H.a01 * H.a01⁻¹ = 1 := ExplicitField.mul_inv_cancel _ h01
   unfold ofIncidence mat alignMat Mat3.mul
-  dsimp only
+  dsimp only [Mat3.a00, Mat3.a01, Mat3.a02] at h00 hInv ⊢
   rw [h00, ExplicitField.div_eq_mul_inv, ExplicitField.div_eq_mul_inv,
     ExplicitField.div_eq_mul_inv, ExplicitField.div_eq_mul_inv, ExplicitField.div_eq_mul_inv]
-  refine Mat3.ext (by ring1) ?_ ?_ rfl rfl rfl rfl rfl rfl
-  · calc (1 : K) = H.a01 * H.a01⁻¹ := hInv.symm
-      _ = 0 * (-(2 * H.a02) * (H.a01 ^ 2)⁻¹) + H.a01 * (1 * H.a01⁻¹) + H.a02 * 0 := by ring1
-  · calc (0 : K) = -H.a02 * 1 + H.a02 := by ring1
-      _ = -H.a02 * (H.a01 * H.a01⁻¹) + H.a02 := by rw [hInv]
-      _ = 0 * (H.a02 ^ 2 * (H.a01 ^ 2)⁻¹) + H.a01 * (-H.a02 * H.a01⁻¹) + H.a02 * 1 := by ring1
+  refine Mat3.ext (Vec3.ext (by ring1) ?_ ?_) rfl rfl
+  · calc (1 : K) = H.row0.r * H.row0.r⁻¹ := hInv.symm
+      _ = 0 * (-(2 * H.row0.s) * (H.row0.r ^ 2)⁻¹) + H.row0.r * (1 * H.row0.r⁻¹) + H.row0.s * 0 := by ring1
+  · calc (0 : K) = -H.row0.s * 1 + H.row0.s := by ring1
+      _ = -H.row0.s * (H.row0.r * H.row0.r⁻¹) + H.row0.s := by rw [hInv]
+      _ = 0 * (H.row0.s ^ 2 * (H.row0.r ^ 2)⁻¹) + H.row0.r * (-H.row0.s * H.row0.r⁻¹) + H.row0.s * 1 := by ring1
 
 /-- Generic scaling relationship between `(ofIncidence H).pencilCurve` and `pencilCurve C D hSm`
 for any invertible matrix `H` (`H₀₀ = 0, H₀₁ ≠ 0`) whose Gram pencil invariants are scaled by `κ`. -/

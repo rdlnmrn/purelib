@@ -152,85 +152,83 @@ open Purelib.Topology.Surface.Triangulation
 section
 
 variable {SourceCell TargetCell : Type}
-variable (source : VectorData (List SourceCell) 4) (target : VectorData (List TargetCell) 4)
-variable (sourceProgram : SourceCell → CachedProgram) (targetProgram : TargetCell → RefinementProgram)
-variable (sourceHeads : SourceCell → CoherentNamed) (targetHeads : TargetCell → CoherentNamed)
-variable (sourceOriginal : ∀ cell, sourceHeads cell = (sourceProgram cell).output)
-variable (targetOriginal : ∀ cell, targetHeads cell = (targetProgram cell).output)
-variable (rows : DependentVector (fun quarter : Quadrant =>
+  (source : VectorData (List SourceCell) 4) (target : VectorData (List TargetCell) 4)
+  (sourceProgram : SourceCell → CachedProgram) (targetProgram : TargetCell → RefinementProgram)
+  (sourceHeads : SourceCell → CoherentNamed) (targetHeads : TargetCell → CoherentNamed)
+  (sourceOriginal : ∀ cell, sourceHeads cell = (sourceProgram cell).output)
+  (targetOriginal : ∀ cell, targetHeads cell = (targetProgram cell).output)
+  (rows : DependentVector (fun quarter : Quadrant =>
     Sum.OutputComparison ((source quarter).map sourceHeads) ((target quarter).map targetHeads)))
-variable (hemisphere circle first last : CoherentNamed)
-variable (hemisphereOriginal : hemisphere = Sum.sumList ((Surface.hemisphereCells source).map sourceHeads))
-variable (circleOriginal : circle = Sum.sumList ((Surface.hemisphereCells target).map targetHeads))
-variable (firstOriginal : first = Sum.sumList ((Surface.cells source).map sourceHeads))
-variable (lastOriginal : last = Sum.sumList ((Surface.cells target).map targetHeads))
-
-variable {boundaries : Boundaries}
-variable (arcs : Boundaries.Preparations boundaries)
-variable (triangles caps : Quadrant → RationalMap)
-variable (triangleOriginal : ∀ quarter, triangles quarter = Triangle.Radial.Map.ofQuadrant quarter)
-variable (capOriginal : ∀ quarter, caps quarter = Cap.Map.ofPrepared (arcs.get quarter))
-variable (triangleExpressions : ∀ quarter, RationalMap.Expressions (triangles quarter))
-variable (capExpressions : ∀ quarter, RationalMap.Expressions (caps quarter))
-variable (triangleFamilies : ∀ quarter, Triangle.Integral.ModelFamily (triangleExpressions quarter))
-variable (capFamilies : Quadrant → Cap.Integral.ModelFamily)
-variable (trianglePrograms capPrograms : Quadrant → CachedProgram)
-variable (triangleFactory : ∀ quarter, trianglePrograms quarter = Triangle.Integral.programOfFamily
+  (hemisphere circle first last : CoherentNamed)
+  (hemisphereOriginal : hemisphere = Sum.sumList ((Surface.hemisphereCells source).map sourceHeads))
+  (circleOriginal : circle = Sum.sumList ((Surface.hemisphereCells target).map targetHeads))
+  (firstOriginal : first = Sum.sumList ((Surface.cells source).map sourceHeads))
+  (lastOriginal : last = Sum.sumList ((Surface.cells target).map targetHeads))
+  {boundaries : Boundaries}
+  (arcs : Boundaries.Preparations boundaries)
+  (triangles caps : Quadrant → RationalMap)
+  (triangleOriginal : ∀ quarter, triangles quarter = Triangle.Radial.Map.ofQuadrant quarter)
+  (capOriginal : ∀ quarter, caps quarter = Cap.Map.ofPrepared (arcs.get quarter))
+  (triangleExpressions : ∀ quarter, RationalMap.Expressions (triangles quarter))
+  (capExpressions : ∀ quarter, RationalMap.Expressions (caps quarter))
+  (triangleFamilies : ∀ quarter, Triangle.Integral.ModelFamily (triangleExpressions quarter))
+  (capFamilies : Quadrant → Cap.Integral.ModelFamily)
+  (trianglePrograms capPrograms : Quadrant → CachedProgram)
+  (triangleFactory : ∀ quarter, trianglePrograms quarter = Triangle.Integral.programOfFamily
     (triangleOriginal quarter) (triangleExpressions quarter) (triangleFamilies quarter))
-variable (capFactory : ∀ quarter, capPrograms quarter = Cap.Integral.programOfFamily
+  (capFactory : ∀ quarter, capPrograms quarter = Cap.Integral.programOfFamily
     (arcs.get quarter) (capOriginal quarter) (capExpressions quarter) (capFamilies quarter))
-variable (rowPrograms : ∀ quarter, (source quarter).map sourceProgram =
+  (rowPrograms : ∀ quarter, (source quarter).map sourceProgram =
     [trianglePrograms quarter, capPrograms quarter])
-variable {metricPartials : Field.Expressions Stereographic.metric}
-variable {connection : Connection.Expressions Stereographic.metric metricPartials}
-variable {curvature : Curvature.Expressions connection}
-variable (scaled : Connection.Scaled curvature densityFactor.factorization)
-variable (values : ∀ point : Point Rational, Curvature.Values connection point (metric_admitted point))
-
-variable (surface : Surface.CurvatureComparison source target sourceProgram targetProgram
+  {metricPartials : Field.Expressions Stereographic.metric}
+  {connection : Connection.Expressions Stereographic.metric metricPartials}
+  {curvature : Curvature.Expressions connection}
+  (scaled : Connection.Scaled curvature densityFactor.factorization)
+  (values : ∀ point : Point Rational, Curvature.Values connection point (metric_admitted point))
+  (surface : Surface.CurvatureComparison source target sourceProgram targetProgram
     triangles caps triangleExpressions capExpressions triangleFamilies capFamilies trianglePrograms capPrograms scaled)
-variable (surfaceOriginal : surface = Surface.ofPrograms source target sourceProgram targetProgram
+  (surfaceOriginal : surface = Surface.ofPrograms source target sourceProgram targetProgram
     sourceHeads targetHeads sourceOriginal targetOriginal rows hemisphere circle first last hemisphereOriginal
     circleOriginal firstOriginal lastOriginal arcs triangles caps triangleOriginal capOriginal triangleExpressions
     capExpressions triangleFamilies capFamilies trianglePrograms capPrograms triangleFactory capFactory rowPrograms
     scaled values)
-variable (diamond : DiamondSource 1)
-variable (seed : Chart.Anchored.AnchoredChart (CoherentNamed.Coherence.exact 1))
-variable (firstDifferential : RationalCurve.Differential (Circle.circle 1))
-variable (secondDifferential : RationalCurve.Differential (Circle.circle Constants.imaginaryUnit))
-variable (thirdDifferential : RationalCurve.Differential (Circle.circle (-1)))
-variable (fourthDifferential : RationalCurve.Differential (Circle.circle (-Constants.imaginaryUnit)))
-variable (kernelProgram : RefinementProgram)
-variable (kernelAdmitted : kernelProgram.Admits (fun time => Circle.kernel.eval (Cast.Path.ofCoordinate time)))
-variable (kernels programs : List RefinementProgram)
-variable (kernelsOriginal : kernels = [kernelProgram, kernelProgram, kernelProgram, kernelProgram])
-variable (programsOriginal : programs = (Circle.Logarithm.unitLoop seed).2.programs.map
+  (diamond : DiamondSource 1)
+  (seed : Chart.Anchored.AnchoredChart (CoherentNamed.Coherence.exact 1))
+  (firstDifferential : RationalCurve.Differential (Circle.circle 1))
+  (secondDifferential : RationalCurve.Differential (Circle.circle Constants.imaginaryUnit))
+  (thirdDifferential : RationalCurve.Differential (Circle.circle (-1)))
+  (fourthDifferential : RationalCurve.Differential (Circle.circle (-Constants.imaginaryUnit)))
+  (kernelProgram : RefinementProgram)
+  (kernelAdmitted : kernelProgram.Admits (fun time => Circle.kernel.eval (Cast.Path.ofCoordinate time)))
+  (kernels programs : List RefinementProgram)
+  (kernelsOriginal : kernels = [kernelProgram, kernelProgram, kernelProgram, kernelProgram])
+  (programsOriginal : programs = (Circle.Logarithm.unitLoop seed).2.programs.map
     (fun program => program.scale (⟨0, -1⟩ : Canonical)))
-variable (targetWord : (Surface.hemisphereCells target).map targetProgram = programs)
-variable (diamondHeads : VectorData CoherentNamed 4)
-variable (kernelHeads : VectorData CoherentNamed kernels.length)
-variable (programHeads : VectorData CoherentNamed programs.length)
-variable (diamondHeadsOriginal : ∀ index : Quadrant, diamondHeads index = (diamond.programs index).output)
-variable (kernelHeadsOriginal : ∀ index : Fin kernels.length,
+  (targetWord : (Surface.hemisphereCells target).map targetProgram = programs)
+  (diamondHeads : VectorData CoherentNamed 4)
+  (kernelHeads : VectorData CoherentNamed kernels.length)
+  (programHeads : VectorData CoherentNamed programs.length)
+  (diamondHeadsOriginal : ∀ index : Quadrant, diamondHeads index = (diamond.programs index).output)
+  (kernelHeadsOriginal : ∀ index : Fin kernels.length,
     kernelHeads index = (kernels[index.val]'index.isLt).output)
-variable (programHeadsOriginal : ∀ index : Fin programs.length,
+  (programHeadsOriginal : ∀ index : Fin programs.length,
     programHeads index = (programs[index.val]'index.isLt).output)
-variable (diamondOutput kernelOutput : CoherentNamed)
-variable (kernelGeometric circleGeometric : GeometricApproximation)
-variable (diamondOriginal : diamondOutput = RefinementProgram.outputSum diamond.word)
-variable (kernelOriginal : kernelOutput = RefinementProgram.outputSum kernels)
-variable (circleProgramOriginal : circle = RefinementProgram.outputSum programs)
-variable (kernelGeometricOriginal : kernelGeometric = RefinementProgram.geometricSum kernels)
-variable (circleGeometricOriginal : circleGeometric = RefinementProgram.geometricSum programs)
-variable (compared : RefinementProgram.OutputSumComparison programs diamond.word)
-variable (comparedOriginal : compared = Circle.Logarithm.unitLoop_diamond_compare diamond seed
+  (diamondOutput kernelOutput : CoherentNamed)
+  (kernelGeometric circleGeometric : GeometricApproximation)
+  (diamondOriginal : diamondOutput = RefinementProgram.outputSum diamond.word)
+  (kernelOriginal : kernelOutput = RefinementProgram.outputSum kernels)
+  (circleProgramOriginal : circle = RefinementProgram.outputSum programs)
+  (kernelGeometricOriginal : kernelGeometric = RefinementProgram.geometricSum kernels)
+  (circleGeometricOriginal : circleGeometric = RefinementProgram.geometricSum programs)
+  (compared : RefinementProgram.OutputSumComparison programs diamond.word)
+  (comparedOriginal : compared = Circle.Logarithm.unitLoop_diamond_compare diamond seed
     firstDifferential secondDifferential thirdDifferential fourthDifferential kernelProgram kernelAdmitted
     kernels programs kernelsOriginal programsOriginal diamondHeads kernelHeads programHeads
     diamondHeadsOriginal kernelHeadsOriginal programHeadsOriginal diamondOutput kernelOutput circle
     kernelGeometric circleGeometric diamondOriginal kernelOriginal circleProgramOriginal
     kernelGeometricOriginal circleGeometricOriginal)
-variable (doubled : Equivalence.NamedEquivalent last.name (CoherentNamed.add circle circle).name)
-variable (doubledOriginal : doubled = Sum.append_ofObservations targetHeads
+  (doubled : Equivalence.NamedEquivalent last.name (CoherentNamed.add circle circle).name)
+  (doubledOriginal : doubled = Sum.append_ofObservations targetHeads
     (Surface.hemisphereCells target) (Surface.hemisphereCells target)
     circle circle last circleOriginal circleOriginal lastOriginal)
 
@@ -261,10 +259,10 @@ def ofObservations :
   have sourceHeads := Surface.ofRows_original source target sourceProgram targetProgram
     sourceHeads targetHeads sourceOriginal targetOriginal rows hemisphere circle first last hemisphereOriginal
     circleOriginal firstOriginal lastOriginal
-  have firstHead : surface.val.1 = first := (congrArg (fun actual => actual.1) surfaceValue).trans sourceHeads.1
-  have lastHead : surface.val.2.1 = last := (congrArg (fun actual => actual.2.1) surfaceValue).trans sourceHeads.2
+  have firstHead : surface.val.first = first := (congrArg (fun actual => actual.first) surfaceValue).trans sourceHeads.1
+  have lastHead : surface.val.last = last := (congrArg (fun actual => actual.last) surfaceValue).trans sourceHeads.2
   let surfaceEnd := Eq.ndrec (motive := fun actual =>
-    Equivalence.NamedEquivalent surface.val.1.name actual.name) surface.val.2.2.val lastHead
+    Equivalence.NamedEquivalent surface.val.first.name actual.name) surface.val.comparison lastHead
   let surfaceReading := Eq.ndrec (motive := fun actual =>
     Equivalence.NamedEquivalent actual.name last.name) surfaceEnd firstHead
   have periodHeads := Circle.Logarithm.unitLoop_diamond_compare_original diamond seed

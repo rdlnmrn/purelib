@@ -51,7 +51,16 @@ default to true when their provider is loaded.
 | `linter.style.docString.empty` | Empty docstrings. |
 | `linter.style.setOption` | Debugging options left in source and selected problematic option settings. |
 | `linter.style.nameCheck` | Double underscores in declaration names. |
+| `linter.style.numericStructProj` | Positional numeric projections (`.1`, `.2`, ...) on named `structure`s (standard positional wrappers `Prod`, `PProd`, `MProd`, `And`, `Iff`, `Subtype`, `Sigma`, `PSigma`, `ULift`, `PLift` remain allowed; native plugin `scripts/linting/NumericStructProj.lean`). |
 | `linter.unusedImports` | Unused explicit private `import` statements in `module` files (checked natively by `BuiltinLint` via `Lake.CLI.Shake`). |
+| `linter.privateOnlyPublicImport` | Explicit `public import` statements used only in private proofs/definitions and never needed by the exported public interface (checked natively by `BuiltinLint`). |
+| `linter.structureFields` | Non-class `structure`s exceeding 10 own fields (hard zero-exception kernel check via `Lean.getStructureInfo?` in `BuiltinLint`). |
+| `linter.structureOriginalWitnesses` | Non-class `structure`s exceeding 3 `*_original`/`*Original` witness fields (hard zero-exception kernel check in `BuiltinLint`). |
+| `linter.structureSoA` | Non-class `structure`s with parallel SoA field clusters (hard zero-exception kernel check in `BuiltinLint`). |
+| `linter.structureUncachedEqPairs` | Non-class `structure`s exceeding 3 uncached `(x, x_eq/xEq/x_spec)` pairs (hard zero-exception kernel check in `BuiltinLint`). |
+| `linter.structureExtendsTotalFields` | Non-class `structure ... extends` hierarchies exceeding 12 total flattened (inherited + own) fields (checked natively by `BuiltinLint`). |
+| `linter.structureNestedSigmaField` | Directly nested `Sigma`/`PSigma` (≥ 2 levels) in any non-class `structure` field type (checked natively by `BuiltinLint`). |
+| `linter.structureWideProdField` | Top-level ≥ 4-way anonymous `Prod`/`PProd`/`MProd` tuples in any non-class `structure` field type (checked natively by `BuiltinLint`). |
 
 The first three are Core checks. The other checks run through the native
 providers even when a source has no direct or transitive Mathlib import.
@@ -85,23 +94,83 @@ opening and a short qualifier, or use an existing owned type name; check
 collisions, bindings and instance selection. Keep openings shared by the file
 or coherent group rather than repeating them before individual declarations.
 
-## Unused private imports
+## Unused private imports and private-only public imports
 
 The native `BuiltinLint` worker (`scripts/linting/BuiltinLint.lean`, run during
-`environmentVerification` in `verifyModules` and `verify`) runs
-`[linter.unusedImports]` using `Lake.CLI.Shake` over each `module` file's
-compiled environment. It flags explicit private `import` lines that are neither
-directly referenced nor sole providers of any transitive dependency.
+`environmentVerification` in `verifyModules` and `verify`) runs two import
+hygiene checks over each `module` file's compiled environment:
 
-- `public import` and `import all` lines are always preserved.
+- `[linter.unusedImports]` uses `Lake.CLI.Shake` to flag explicit private
+  `import` lines that are neither directly referenced nor sole providers of any
+  transitive dependency.
+- `[linter.privateOnlyPublicImport]` splits each module's references into
+  exported public-interface references (exported `.olean` types, un-erased
+  `@[expose]` definition bodies and their generated `_proof_*` helpers, and
+  exported extra module uses) versus full references, and flags explicit
+  `public import` lines that are used only privately and are not the sole
+  public provider of any transitively referenced public dependency.
+
+- `import all` lines and pure re-export facade modules (modules with no local
+  exported declarations) are always preserved by
+  `[linter.privateOnlyPublicImport]`.
 - Files containing top-level anonymous `example` / `#check` commands (whose
-  references are not persisted to `.olean` constants) are skipped automatically,
-  and `meta import` lines are preserved in files using `#guard` or `#eval`.
-- When a private import is intentionally kept solely for a compile-time effect
-  (such as a `deriving` handler or a reducible alias unfolded during
-  elaboration), append `-- shake: keep` to that import line. For pure
-  regression/coverage aggregator modules (such as `TestPurelib/All.lean`), mark
-  the header `module -- shake: keep-all`.
+  references are not persisted to `.olean` constants) are skipped automatically
+  by `[linter.unusedImports]`, and `meta import` lines are preserved in files
+  using `#guard` or `#eval`.
+- When a private or public import is intentionally kept for a compile-time or
+  tactic/elaborator effect (such as a `deriving` handler, a reducible alias
+  unfolded during elaboration, a `@[specialize]`/`@[inline]` compiler
+  requirement, or a tactic's generated proof-term dependencies), append
+  `-- shake: keep` to that import line. For pure regression/coverage aggregator
+  modules (such as `TestPurelib/All.lean`), mark the header
+  `module -- shake: keep-all`.
+
+## Structure and declaration size limits
+
+`purelib.source.structure-limits` (enforced by `scripts/check-purelib-surfaces.sh`
+and every checked Lake build via `build_scan.clj`) enforces ratcheted ceilings
+for new declarations while locking existing exceptions at their exact current
+size:
+
+- **8 fields** per `structure` (decompose into named AoS sub-records or use
+  `Purelib.Data.Cached`; hard kernel cap of **10 fields** enforced by
+  `[linter.structureFields]` with zero exceptions, and existing 9–10-field
+  structures are ratcheted).
+- **15 header binders** per `structure` (zero grandfathered exceptions; bundle
+  repeated parameters into a compact context `structure` or scoped `variable`
+  block).
+- **At most 1 parent**, **at most 8 own fields**, and **at most 12 total
+  flattened fields** on non-class `structure ... extends` (zero grandfathered
+  exceptions; prefer explicit composition fields `base : A`).
+- **No SoA parallel-field clusters** in a `structure` (zero grandfathered
+  exceptions, enforced in both source scanning and kernel `[linter.structureSoA]`;
+  flags ≥ 3 paired symmetric-prefix stems such as `left/right`,
+  `lower/upper`, `lo/hi`, `num/den`, `min/max`, `source/target`, `before/after`,
+  `inner/outer`, `start/end`, `prev/next`, `head/tail`, `top/bottom`, `old/new`,
+  `pos/neg`, `re/im`, ≥ 2 `first/second/third` stems, or ≥ 4 numbered `*0`..`*3`
+  fields; prefer named AoS sub-records or `Fin k`-indexed fields).
+- **At most 3 `*_original`/`*Original` witness fields** per `structure` (zero
+  grandfathered exceptions, enforced in both source scanning and kernel
+  `[linter.structureOriginalWitnesses]`; reference the parent owner directly
+  instead of copying parent fields).
+- **At most 3 uncached `(x, x_eq/xEq/x_spec)` pairs** per `structure` (zero
+  grandfathered exceptions, enforced in both source scanning and kernel
+  `[linter.structureUncachedEqPairs]`; pair cached values with
+  `Purelib.Data.Cached` or a separate `Prop` laws bundle).
+- **15 binders** per `inductive` constructor (zero grandfathered exceptions;
+  bundle non-recursive arguments into compact payload `structure`s while keeping
+  recursive children directly on the constructor).
+- **30 binders** per `def`/`abbrev`/`theorem`/`lemma` header (zero grandfathered
+  exceptions).
+- **No nested `Sigma`/`PSigma`** (≥ 2 levels) and **no ≥ 4-way `Prod` (`×`)**
+  in `abbrev`/`def : Type*` type aliases or non-class `structure` field types
+  (zero grandfathered exceptions; replace with nominal `structure`s).
+- **50 `variable` lines** per module (zero grandfathered exceptions; bundle
+  repeated telescopes into context `structure`s or multi-line `variable` blocks).
+- **No stale ratchets** (enforced by `scripts/check-purelib-surfaces.sh`): every
+  entry in every ratchet table must exist in the active inventory and match its
+  exact observed count above the default limit; shrinking or removing an
+  exception requires tightening or deleting its ratchet in the same change.
 
 ## Running and coverage
 
@@ -147,8 +216,8 @@ built first; focused project builds prepare them as dependencies.
 
 The warning-fatal full build enforces the selected syntax linters across all
 default targets, and `verifyModules` enforces `BuiltinLint` (including
-`[linter.unusedImports]`), source checks and prepared projection checks across
-every active module.
+`[linter.unusedImports]` and `[linter.privateOnlyPublicImport]`), source checks
+and prepared projection checks across every active module.
 
 The built-in environment pass reads exported module data; it is not a
 private-body audit and does not run Batteries' separate `@[env_linter]` checks.
@@ -167,7 +236,7 @@ Remaining optional conventions include:
   which conflict with deliberate implementation and regression modules.
 - Batteries' theorem-documentation and underscore-in-definition-name checks.
 
-When removing or narrowing imports (including `public import`s, which
-`[linter.unusedImports]` intentionally leaves alone), check retained public
-paths, execution phases, synthesized instances and proof routes as required by
-`AGENTS.md`; a successful build alone is insufficient.
+When removing or narrowing imports (including `public import`s flagged by
+`[linter.privateOnlyPublicImport]`), check retained public paths, execution
+phases, synthesized instances and proof routes as required by `AGENTS.md`; a
+successful build alone is insufficient.

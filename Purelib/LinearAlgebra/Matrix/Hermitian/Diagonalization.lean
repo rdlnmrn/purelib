@@ -1,6 +1,7 @@
 module
 
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Reduction
+public import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Fin
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -11,6 +12,7 @@ public section
 namespace Purelib.LinearAlgebra.Matrix.Hermitian
 
 open Purelib.Data
+open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_succ sumFin_congr sumFin_zero)
 open Gaussian.Basic (Canonical conj)
 open Purelib.LinearAlgebra renaming Matrix -> SquareMatrix
 open Multiplication (mul)
@@ -116,16 +118,61 @@ theorem diagonal_congruence {n : Nat} (pivot : Canonical) (tail basis : SquareMa
 
 namespace Diagonalization
 
-/-- A pointwise zero matrix is diagonalized by the original identity basis. -/
-@[expose] def ofZero {n : Nat} (matrix : SquareMatrix Canonical n)
-    (allZero : ∀ row column, matrix row column = 0) : Diagonalization matrix where
-  history := .zero matrix allZero
+/-- Retain a diagonal matrix in its original basis with its given finite reduction history. -/
+@[expose] def ofDiagonal {n : Nat} {matrix : SquareMatrix Canonical n} (history : DiagonalHistory matrix)
+    (diagonal : IsDiagonal matrix) : Diagonalization matrix where
+  history := history
   basis := Multiplication.scaleIdentity 1
   basisInverse := ScaledInverse.identity n
   basisInverse_scalar := rfl
   diagonal := matrix
-  diagonal_valid := fun row column _ => allZero row column
+  diagonal_valid := diagonal
   congruence := by rw [adjoint_unit, Multiplication.unit_mul, Multiplication.mul_unit]
+
+/-- A pointwise zero matrix is diagonalized by the original identity basis. -/
+@[expose] def ofZero {n : Nat} (matrix : SquareMatrix Canonical n)
+    (allZero : ∀ row column, matrix row column = 0) : Diagonalization matrix :=
+  ofDiagonal (.zero matrix allZero) (fun row column _ => allZero row column)
+
+/-- Multiply an `(n + 1) × (n + 1)` basis on the right by `Blocks.diagonal 1 tailBasis`,
+skipping zero and unit entries of `tailBasis`. -/
+@[expose] def extendBasis {n : Nat} (firstBasis : SquareMatrix Canonical (n + 1))
+    (tailBasis : SquareMatrix Canonical n) : SquareMatrix Canonical (n + 1) :=
+  matrixOfFn fun row col =>
+    Fin.cases (firstBasis row 0)
+      (fun j =>
+        sumFin fun k : Fin n =>
+          let t := tailBasis k j
+          if t = 0 then 0 else if t = 1 then firstBasis row k.succ else firstBasis row k.succ * t)
+      col
+
+private theorem extendBasis_eq_mul {n : Nat} (firstBasis : SquareMatrix Canonical (n + 1))
+    (tailBasis : SquareMatrix Canonical n) :
+    extendBasis firstBasis tailBasis = mul firstBasis (Blocks.diagonal 1 tailBasis) := by
+  apply matrix_ext
+  intro row col
+  rw [extendBasis, matrixOfFn_apply, Multiplication.mul_apply, sumFin_succ]
+  refine Fin.cases_induction ?_ (fun j => ?_) col
+  · change firstBasis row 0 =
+      firstBasis row 0 * Blocks.diagonal 1 tailBasis 0 0 +
+        sumFin (fun k : Fin n => firstBasis row k.succ * Blocks.diagonal 1 tailBasis k.succ 0)
+    rw [Blocks.diagonal_zero_zero, mul_one]
+    have hTail0 : sumFin
+        (fun k : Fin n => firstBasis row k.succ * Blocks.diagonal 1 tailBasis k.succ 0) = 0 :=
+      (sumFin_congr fun k => by
+        rw [Blocks.diagonal_succ_zero, mul_zero]).trans sumFin_zero
+    rw [hTail0, add_zero]
+  · rw [Fin.cases_succ, Blocks.diagonal_zero_succ, mul_zero, zero_add]
+    apply sumFin_congr
+    intro k
+    rw [Blocks.diagonal_succ_succ]
+    dsimp only
+    by_cases ht0 : tailBasis k j = 0
+    · rw [ite_eq_left ht0, ht0, mul_zero]
+    · rw [ite_eq_right ht0]
+      by_cases ht1 : tailBasis k j = 1
+      · rw [ite_eq_left ht1, ht1, mul_one]
+      · rw [ite_eq_right ht1]
 
 /-- Extend one actual reduction by a diagonalization of its exact retained tail.
 
@@ -135,10 +182,18 @@ reduction and tail owner. -/
 @[expose] def extend {n : Nat} {matrix : SquareMatrix Canonical (n + 1)}
     (reduction : Reduction matrix) (tail : Diagonalization reduction.leading.tail) : Diagonalization matrix :=
   let firstBasis := reduction.finalBasis
-  let extendedBasis := Blocks.diagonal 1 tail.basis
-  let basis := mul firstBasis extendedBasis
+  let basis := extendBasis firstBasis tail.basis
   let extendedInverse := ScaledInverse.diagonal tail.basisInverse tail.basisInverse_scalar
-  let inverse := ScaledInverse.mul reduction.finalInverse reduction.finalInverse_scalar extendedInverse rfl
+  let prodInverse := ScaledInverse.mul reduction.finalInverse reduction.finalInverse_scalar extendedInverse rfl
+  let inverse : ScaledInverse basis :=
+    { scalar := 1
+      inverse := prodInverse.inverse
+      left_identity := by
+        change mul prodInverse.inverse (extendBasis firstBasis tail.basis) = _
+        rw [extendBasis_eq_mul]; exact prodInverse.left_identity
+      right_identity := by
+        change mul (extendBasis firstBasis tail.basis) prodInverse.inverse = _
+        rw [extendBasis_eq_mul]; exact prodInverse.right_identity }
   let diagonal := Blocks.diagonal (reduction.prepared 0 0) tail.diagonal
   { history := .step reduction tail.history
     basis := basis
@@ -147,7 +202,8 @@ reduction and tail owner. -/
     diagonal := diagonal
     diagonal_valid := diagonal_extension (reduction.prepared 0 0) tail.diagonal_valid
     congruence := by
-      rw [congruence_mul, reduction.finalCongruence, diagonal_congruence, tail.congruence] }
+      change mul (mul (adjoint (extendBasis firstBasis tail.basis)) matrix) (extendBasis firstBasis tail.basis) = _
+      rw [extendBasis_eq_mul, congruence_mul, reduction.finalCongruence, diagonal_congruence, tail.congruence] }
 
 /-- Compute a finite diagonalization of any displayed Hermitian Gaussian matrix.
 

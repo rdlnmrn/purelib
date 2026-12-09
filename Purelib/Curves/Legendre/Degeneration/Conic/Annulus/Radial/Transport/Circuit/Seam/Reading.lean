@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Circuit
-public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Comparison
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Comparison
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial
 import Purelib.RootIsolation.SquareRoot.Owner.Transport
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence

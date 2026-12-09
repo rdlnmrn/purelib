@@ -196,7 +196,7 @@ private def meshPeriodPreparation : Bool :=
     let upper := reading.observations.get 1
     decide (saved.face.unresolved = [] ∧ saved.unresolvedSeams = [] ∧
       lower.areaInTurns = 0 ∧ upper.areaInTurns = 0 ∧
-      0 < lower.corners ∧ 0 < upper.corners ∧ lower.period = upper.period ∧
+      0 < lower.totals.corners ∧ 0 < upper.totals.corners ∧ lower.period = upper.period ∧
       reading.samples.area = 0 ∧ reading.samples.smooth = 0 ∧ reading.samples.corners = reading.samples.total)
   | _ => false
 

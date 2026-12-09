@@ -24,7 +24,6 @@ import Purelib.Integration.Path.Dyadic.DyadicPairedPrimitivePaths
 import Purelib.Integration.Path.DyadicConjugateIncrementComparison
 import Purelib.Integration.Path.PairedAreaBlocks
 import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PrimitiveAreaBounds

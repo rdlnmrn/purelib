@@ -181,7 +181,8 @@ theorem build_x_compatible (domains : Face.DomainBanks.FaceDomainBank frames fac
         lastDepth).entries.get last).partition.x.intervals := by
   rw [RegularMeshes.build_x_intervals,
     RegularMeshes.build_x_intervals]
-  exact RegularMeshes.axis_intervals_eq _ _ lowerEq upperEq _
+  exact RegularMeshes.axis_intervals_eq faces[first.val].cell.box_proper.1
+    faces[last.val].cell.box_proper.1 lowerEq upperEq _
 
 /-- Original faces with equal vertical bounds retain equal y interval lists across independent sheets and depths. -/
 theorem build_y_compatible (domains : Face.DomainBanks.FaceDomainBank frames faces)
@@ -195,7 +196,8 @@ theorem build_y_compatible (domains : Face.DomainBanks.FaceDomainBank frames fac
         lastDepth).entries.get last).partition.y.intervals := by
   rw [RegularMeshes.build_y_intervals,
     RegularMeshes.build_y_intervals]
-  exact RegularMeshes.axis_intervals_eq _ _ lowerEq upperEq _
+  exact RegularMeshes.axis_intervals_eq faces[first.val].cell.box_proper.2
+    faces[last.val].cell.box_proper.2 lowerEq upperEq _
 
 /-- The dependent bank of deferred energy preparations for every original retained face domain. -/
 abbrev Preflights (domains : Face.DomainBanks.FaceDomainBank frames faces) (sheet :

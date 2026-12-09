@@ -2,12 +2,14 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Append
 import Purelib.Data.List.Flatten
+import Purelib.Data.List.OfFn.Basic
 import Purelib.Topology.Chain.PathBoundary
 
 import Purelib.Topology.Mesh.EdgeCancellation
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.PolygonSewing
 public import Purelib.Topology.Surface.Cut.Patch
+public import Purelib.Topology.Mesh.IndexedQuadrilaterals.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Batteries.Logic
@@ -54,6 +56,7 @@ open Purelib.Topology.Polygon.Stokes (EdgeReordering OrientedEdge OrientedTriang
 open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
 open Purelib.Topology.Surface.Sewing.PolygonSewing.PolygonStokes (BoundarySplit sew_ordering sew_closed)
 open Purelib.Topology.Surface.Cut.Patch (CutPatch)
+open Purelib.Topology.Mesh.IndexedQuadrilaterals (IndexedQuadrilateral)
 
 set_option genInjectivity false in
 /-- A finite schedule of original triangle leaves and specified boundary-position joins.
@@ -237,6 +240,76 @@ The result caches the new tree, boundary, seam list and cut assembly while prese
     cut := first.cut.sew second.cut firstSplit secondSplit opposite seam
     assembly := .sew first.assembly second.assembly firstSplit secondSplit opposite seam }
 
+/-- Sew an indexed quadrilateral's original two faces along their opposite diagonal occurrences.
+
+The retained tree selects the last edge of the first triangle and the first
+edge of the second. Its cut assembly keeps the same original face family,
+one diagonal seam and all four exterior sides in their cyclic order.
+-/
+@[expose] def quadrilateral (quad : IndexedQuadrilateral vertexCount) (firstIndex secondIndex : Fin faceCount)
+    (firstFace : faces firstIndex = quad.firstTriangle) (secondFace : faces secondIndex = quad.secondTriangle) :
+    SewnPatch faces :=
+  let first := triangle faces firstIndex
+  let second := triangle faces secondIndex
+  let firstSplit : BoundarySplit first.boundary :=
+    { before := [⟨quad.first, quad.second⟩, ⟨quad.second, quad.third⟩]
+      edge := quad.diagonal
+      after := []
+      equation := by change (faces firstIndex).boundary = _; rewrite [firstFace]; rfl }
+  let secondSplit : BoundarySplit second.boundary :=
+    { before := []
+      edge := quad.diagonal.reverse
+      after := [⟨quad.third, quad.fourth⟩, ⟨quad.fourth, quad.first⟩]
+      equation := by change (faces secondIndex).boundary = _; rewrite [secondFace]; rfl }
+  sew first second firstSplit secondSplit rfl
+
+/-- The sewn quadrilateral retains its original four exterior edge occurrences. -/
+theorem quadrilateral_boundary (quad : IndexedQuadrilateral vertexCount) (firstIndex secondIndex : Fin faceCount)
+    (firstFace : faces firstIndex = quad.firstTriangle) (secondFace : faces secondIndex = quad.secondTriangle) :
+    (quadrilateral quad firstIndex secondIndex firstFace secondFace).boundary = quad.boundary := rfl
+
+/-- The original diagonal is the sole seam retained by the quadrilateral sewing. -/
+theorem quadrilateral_seams (quad : IndexedQuadrilateral vertexCount) (firstIndex secondIndex : Fin faceCount)
+    (firstFace : faces firstIndex = quad.firstTriangle) (secondFace : faces secondIndex = quad.secondTriangle) :
+    (quadrilateral quad firstIndex secondIndex firstFace secondFace).seams = [quad.diagonal] := rfl
+
+/-- The sewn quadrilateral retains both original bounded face indices in their original order. -/
+theorem quadrilateral_faces (quad : IndexedQuadrilateral vertexCount) (firstIndex secondIndex : Fin faceCount)
+    (firstFace : faces firstIndex = quad.firstTriangle) (secondFace : faces secondIndex = quad.secondTriangle) :
+    (quadrilateral quad firstIndex secondIndex firstFace secondFace).faceIndices = [firstIndex, secondIndex] := rfl
+
+/-- Sew two original quadrilaterals at the specified opposite exterior edge occurrences.
+
+Each quadrilateral keeps its two original face indices and diagonal seam.
+The join retains the selected exterior seam and every other boundary
+occurrence, together with the checked four-face cut assembly.
+-/
+@[expose] def quadrilaterals (first second : IndexedQuadrilateral vertexCount)
+    (firstSplit : BoundarySplit first.boundary) (secondSplit : BoundarySplit second.boundary)
+    (opposite : secondSplit.edge = firstSplit.edge.reverse) : SewnPatch (first.pairedFaces second) :=
+  let left := quadrilateral first 0 1 rfl rfl
+  let right := quadrilateral second 2 3 rfl rfl
+  sew left right firstSplit secondSplit opposite
+
+/-- Sewing two quadrilaterals retains the cyclic remainders of their selected original boundaries. -/
+theorem quadrilaterals_boundary (first second : IndexedQuadrilateral vertexCount)
+    (firstSplit : BoundarySplit first.boundary) (secondSplit : BoundarySplit second.boundary)
+    (opposite : secondSplit.edge = firstSplit.edge.reverse) :
+    (quadrilaterals first second firstSplit secondSplit opposite).boundary = firstSplit.rest ++ secondSplit.rest := rfl
+
+/-- The sewn quadrilateral pair retains the selected exterior seam and both original diagonal seams. -/
+theorem quadrilaterals_seams (first second : IndexedQuadrilateral vertexCount)
+    (firstSplit : BoundarySplit first.boundary) (secondSplit : BoundarySplit second.boundary)
+    (opposite : secondSplit.edge = firstSplit.edge.reverse) :
+    (quadrilaterals first second firstSplit secondSplit opposite).seams =
+      [firstSplit.edge, first.diagonal, second.diagonal] := rfl
+
+/-- The sewn quadrilateral pair retains all four original face indices in their original order. -/
+theorem quadrilaterals_faces (first second : IndexedQuadrilateral vertexCount)
+    (firstSplit : BoundarySplit first.boundary) (secondSplit : BoundarySplit second.boundary)
+    (opposite : secondSplit.edge = firstSplit.edge.reverse) :
+    (quadrilaterals first second firstSplit secondSplit opposite).faceIndices = [0, 1, 2, 3] := rfl
+
 /-- The retained patch boundary has two more edges than its original face-index list. -/
 theorem boundary_length (patch : SewnPatch faces) : patch.boundary.length = patch.faceIndices.length + 2 :=
   by
@@ -254,6 +327,35 @@ theorem incidence (patch : SewnPatch faces) :
       Stokes.pairedEdgeOccurrences patch.seams) := by
   rw [patch.faceIndices_eq]
   exact patch.history.incidence
+
+/-- Read a complete retained face table as its original triangulation without replaying the sewing. -/
+def triangulation (patch : SewnPatch faces)
+    (complete : patch.faceIndices = List.ofFn (fun index : Fin faceCount => index)) :
+    Stokes.Triangulation vertexCount faceCount := by
+  have original : patch.faceIndices.flatMap (fun index => (faces index).boundary) =
+      Stokes.triangleEdgeOccurrences faces :=
+    (congrArg (fun indices => indices.flatMap (fun index => (faces index).boundary)) complete).trans
+      ((Flatten.flatMap_map Stokes.OrientedTriangle.boundary faces (List.ofFn (fun index => index))).symm.trans
+        (congrArg (fun triangles => triangles.flatMap Stokes.OrientedTriangle.boundary)
+          (OfFn.Basic.map_ofFn (function := fun index : Fin faceCount => index) (transform := faces))))
+  exact ⟨faces, patch.boundary, patch.seams,
+    Eq.mp (congrArg (fun edges => Stokes.EdgeReordering edges
+      (patch.boundary ++ Stokes.pairedEdgeOccurrences patch.seams)) original) patch.incidence⟩
+
+/-- The triangulation reads exactly the same original bounded face. -/
+theorem triangulation_faces (patch : SewnPatch faces)
+    (complete : patch.faceIndices = List.ofFn (fun index : Fin faceCount => index)) (index : Fin faceCount) :
+    (patch.triangulation complete).faces index = faces index := by rfl
+
+/-- The triangulation keeps the same retained boundary word. -/
+theorem triangulation_boundary (patch : SewnPatch faces)
+    (complete : patch.faceIndices = List.ofFn (fun index : Fin faceCount => index)) :
+    (patch.triangulation complete).boundary = patch.boundary := by rfl
+
+/-- The triangulation keeps the same retained oriented seam representatives. -/
+theorem triangulation_internalEdges (patch : SewnPatch faces)
+    (complete : patch.faceIndices = List.ofFn (fun index : Fin faceCount => index)) :
+    (patch.triangulation complete).internalEdges = patch.seams := by rfl
 
 /-- Every original surface primitive reads the same area on the retained boundary and included face incidences. -/
 theorem boundary_area (patch : SewnPatch faces) (primitive : Fin vertexCount → Stokes.PrimitivePoint) :

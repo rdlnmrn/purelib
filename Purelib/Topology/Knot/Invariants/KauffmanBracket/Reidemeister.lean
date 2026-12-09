@@ -1222,24 +1222,94 @@ Slot layout:
   let raw' := if raw < 4 then smoothOffset ori₁ raw else 4 + smoothOffset ori₂ (raw - 4)
   bigonLocalSlot antiParallel raw'
 
+/-- Flat lookup table equal to `bigonLocalSmooth ap true false` for fast kernel certificate checks. -/
+private def bigonTableTF (antiParallel : Bool) (u : Fin 8) : Fin 8 :=
+  if !antiParallel then
+    match u.val with
+    | 0 => ⟨6, by decide⟩ | 1 => ⟨4, by decide⟩ | 2 => ⟨3, by decide⟩ | 3 => ⟨2, by decide⟩
+    | 4 => ⟨1, by decide⟩ | 5 => ⟨7, by decide⟩ | 6 => ⟨0, by decide⟩ | _ => ⟨5, by decide⟩
+  else
+    match u.val with
+    | 0 => ⟨1, by decide⟩ | 1 => ⟨0, by decide⟩ | 2 => ⟨6, by decide⟩ | 3 => ⟨5, by decide⟩
+    | 4 => ⟨7, by decide⟩ | 5 => ⟨3, by decide⟩ | 6 => ⟨2, by decide⟩ | _ => ⟨4, by decide⟩
+
+/-- Flat lookup table equal to `bigonLocalSmooth ap false true` for fast kernel certificate checks. -/
+private def bigonTableFT (antiParallel : Bool) (u : Fin 8) : Fin 8 :=
+  if !antiParallel then
+    match u.val with
+    | 0 => ⟨1, by decide⟩ | 1 => ⟨0, by decide⟩ | 2 => ⟨7, by decide⟩ | 3 => ⟨5, by decide⟩
+    | 4 => ⟨6, by decide⟩ | 5 => ⟨3, by decide⟩ | 6 => ⟨4, by decide⟩ | _ => ⟨2, by decide⟩
+  else
+    match u.val with
+    | 0 => ⟨7, by decide⟩ | 1 => ⟨4, by decide⟩ | 2 => ⟨3, by decide⟩ | 3 => ⟨2, by decide⟩
+    | 4 => ⟨1, by decide⟩ | 5 => ⟨6, by decide⟩ | 6 => ⟨5, by decide⟩ | _ => ⟨0, by decide⟩
+
+/-- Flat lookup table equal to `bigonLocalSmooth ap ap ap` for fast kernel certificate checks. -/
+private def bigonTableLoop (antiParallel : Bool) (u : Fin 8) : Fin 8 :=
+  if !antiParallel then
+    match u.val with
+    | 0 => ⟨1, by decide⟩ | 1 => ⟨0, by decide⟩ | 2 => ⟨3, by decide⟩ | 3 => ⟨2, by decide⟩
+    | 4 => ⟨6, by decide⟩ | 5 => ⟨7, by decide⟩ | 6 => ⟨4, by decide⟩ | _ => ⟨5, by decide⟩
+  else
+    match u.val with
+    | 0 => ⟨1, by decide⟩ | 1 => ⟨0, by decide⟩ | 2 => ⟨3, by decide⟩ | 3 => ⟨2, by decide⟩
+    | 4 => ⟨7, by decide⟩ | 5 => ⟨6, by decide⟩ | 6 => ⟨5, by decide⟩ | _ => ⟨4, by decide⟩
+
+private theorem bigonLocalSmooth_eq_tableTF (antiParallel : Bool) (u : Fin 8) :
+    bigonLocalSmooth antiParallel true false u = bigonTableTF antiParallel u := by
+  revert antiParallel u; decide
+
+private theorem bigonLocalSmooth_eq_tableFT (antiParallel : Bool) (u : Fin 8) :
+    bigonLocalSmooth antiParallel false true u = bigonTableFT antiParallel u := by
+  revert antiParallel u; decide
+
+private theorem bigonLocalSmooth_eq_tableLoop (antiParallel : Bool) (u : Fin 8) :
+    bigonLocalSmooth antiParallel antiParallel antiParallel u = bigonTableLoop antiParallel u := by
+  revert antiParallel u; decide
+
+private theorem bigonCertTF_FT_check (antiParallel : Bool) :
+    checkLocalTangleCert (k := 4) (j := 4) (K₁ := 0) (K₂ := 0) bigonIntEdge
+      (bigonTableTF antiParallel) (bigonTableFT antiParallel)
+      (fun r => False.elim (Nat.not_lt_zero r.val r.isLt))
+      (fun r => False.elim (Nat.not_lt_zero r.val r.isLt))
+      (fun _ => none) (fun _ => none) = true := by
+  cases antiParallel <;> decide +kernel
+
 /-- Kernel-checked `LocalTangleCert` matching `(true, false)` and `(false, true)` of a parallel or anti-parallel
   bigon. -/
 private def bigonCertTF_FT (antiParallel : Bool) :
     LocalTangleCert 4 4 0 0 bigonIntEdge
-      (bigonLocalSmooth antiParallel true false)
-      (bigonLocalSmooth antiParallel false true) :=
+      (bigonTableTF antiParallel)
+      (bigonTableFT antiParallel) :=
   mkLocalTangleCert bigonIntEdge _ _
     (fun r => False.elim (Nat.not_lt_zero r.val r.isLt))
     (fun r => False.elim (Nat.not_lt_zero r.val r.isLt))
     (fun _ => none) (fun _ => none)
-    (by cases antiParallel <;> decide +kernel)
+    (bigonCertTF_FT_check antiParallel)
+
+private theorem bigonCertTF_Loop_check (antiParallel : Bool) :
+    checkLocalTangleCert (k := 4) (j := 4) (K₁ := 0) (K₂ := 2) bigonIntEdge
+      (bigonTableTF antiParallel) (bigonTableLoop antiParallel)
+      (fun r => False.elim (Nat.not_lt_zero r.val r.isLt))
+      (fun r => if r.val = 0 then ⟨4, by decide⟩ else ⟨5, by decide⟩)
+      (fun _ => none)
+      (fun u =>
+        if !antiParallel then
+          if u.val = 4 || u.val = 7 then some ⟨0, by decide⟩
+          else if u.val = 5 || u.val = 6 then some ⟨1, by decide⟩
+          else none
+        else
+          if u.val = 4 || u.val = 6 then some ⟨0, by decide⟩
+          else if u.val = 5 || u.val = 7 then some ⟨1, by decide⟩
+          else none) = true := by
+  cases antiParallel <;> decide +kernel
 
 /-- Kernel-checked `LocalTangleCert` matching `(true, false)` and `(false, false)` (parallel, `+1` loop)
 or `(true, false)` and `(true, true)` (anti-parallel, `+1` loop). -/
 private def bigonCertTF_Loop (antiParallel : Bool) :
     LocalTangleCert 4 4 0 2 bigonIntEdge
-      (bigonLocalSmooth antiParallel true false)
-      (bigonLocalSmooth antiParallel antiParallel antiParallel) :=
+      (bigonTableTF antiParallel)
+      (bigonTableLoop antiParallel) :=
   mkLocalTangleCert bigonIntEdge _ _
     (fun r => False.elim (Nat.not_lt_zero r.val r.isLt))
     (fun r => if r.val = 0 then ⟨4, by decide⟩ else ⟨5, by decide⟩)
@@ -1253,7 +1323,7 @@ private def bigonCertTF_Loop (antiParallel : Bool) :
         if u.val = 4 || u.val = 6 then some ⟨0, by decide⟩
         else if u.val = 5 || u.val = 7 then some ⟨1, by decide⟩
         else none)
-    (by cases antiParallel <;> decide +kernel)
+    (bigonCertTF_Loop_check antiParallel)
 
 private theorem bigonLocalPos_lt (antiParallel : Bool) (u : Fin 8) :
     bigonLocalPos antiParallel u < 8 := by
@@ -1293,6 +1363,79 @@ private theorem bigonIdNextSlot_target (antiParallel : Bool) (i : Fin 4) :
     bigonIdTargetIdx antiParallel (bigonIdNextSlot antiParallel i) =
       bigonIdTargetIdx antiParallel ⟨4 + i.val, by have := i.isLt; omega0⟩ := by
   revert antiParallel i; decide
+
+private def bigonO2Slot (ap : Bool) : Fin 8 := if ap then ⟨3, by decide⟩ else ⟨1, by decide⟩
+
+private def bigonI2Slot (ap : Bool) : Fin 8 := if ap then ⟨1, by decide⟩ else ⟨3, by decide⟩
+
+private theorem bigonIdTarget_s0 (ap : Bool) :
+    bigonIdTargetIdx ap (bigonLocalSmooth ap (!ap) (!ap) ⟨0, by decide⟩) = ⟨1, by decide⟩ := by
+  revert ap; decide
+
+private theorem bigonIdTarget_s2 (ap : Bool) :
+    bigonIdTargetIdx ap (bigonLocalSmooth ap (!ap) (!ap) ⟨2, by decide⟩) = ⟨0, by decide⟩ := by
+  revert ap; decide
+
+private theorem bigonIdTarget_o2 (ap : Bool) :
+    bigonIdTargetIdx ap (bigonLocalSmooth ap (!ap) (!ap) (bigonO2Slot ap)) = ⟨3, by decide⟩ := by
+  revert ap; decide
+
+private theorem bigonIdTarget_i2 (ap : Bool) :
+    bigonIdTargetIdx ap (bigonLocalSmooth ap (!ap) (!ap) (bigonI2Slot ap)) = ⟨2, by decide⟩ := by
+  revert ap; decide
+
+private theorem bigonIdTarget_b0 (ap : Bool) : bigonIdTargetIdx ap ⟨0, by decide⟩ = ⟨0, by decide⟩ := by
+  revert ap; decide
+
+private theorem bigonIdTarget_b2 (ap : Bool) : bigonIdTargetIdx ap ⟨2, by decide⟩ = ⟨1, by decide⟩ := by
+  revert ap; decide
+
+private theorem bigonIdTarget_b1 (ap : Bool) :
+    bigonIdTargetIdx ap ⟨1, by decide⟩ = if ap then ⟨3, by decide⟩ else ⟨2, by decide⟩ := by
+  revert ap; decide
+
+private theorem bigonIdTarget_b3 (ap : Bool) :
+    bigonIdTargetIdx ap ⟨3, by decide⟩ = if ap then ⟨2, by decide⟩ else ⟨3, by decide⟩ := by
+  revert ap; decide
+
+/-- Finite port-routing law for internal bigon slots: even raw offsets route via `step2.backward` on
+odd `Fin 4` indices, odd raw offsets route via `step2.forward` on even `Fin 4` indices. -/
+private theorem bigonInt_portRoute (ap : Bool) (i : Fin 4) :
+    let p := bigonLocalPos ap ⟨4 + i.val, by have := i.isLt; omega0⟩
+    let q := bigonLocalPos ap ⟨4 + (bigonIntEdge i).val, by have := (bigonIntEdge i).isLt; omega0⟩
+    let rv : Fin 4 := ⟨p / 2, by have := bigonLocalPos_lt ap ⟨4 + i.val, by have := i.isLt; omega0⟩; omega0⟩
+    let src := (bigonPerm4 ap).backward rv
+    (p % 2 = 0 →
+      (src.val = 1 ∨ src.val = 3) ∧
+      2 * ((bigonPerm4 ap).forward ⟨src.val - 1, by have := src.isLt; omega0⟩).val + 1 = q) ∧
+    (p % 2 ≠ 0 →
+      (src.val = 0 ∨ src.val = 2) ∧
+      2 * ((bigonPerm4 ap).forward ⟨(src.val + 1) % 4, by omega0⟩).val = q) := by
+  revert ap i; decide
+
+private theorem bigonBdry0_port (ap : Bool) :
+    bigonLocalPos ap ⟨0, by decide⟩ = 0 ∧ ((bigonPerm4 ap).backward ⟨0, by decide⟩).val = 0 := by
+  revert ap; decide
+
+private theorem bigonBdry2_port (ap : Bool) :
+    bigonLocalPos ap ⟨2, by decide⟩ = 5 ∧ ((bigonPerm4 ap).backward ⟨2, by decide⟩).val = 1 := by
+  revert ap; decide
+
+private theorem bigonBdry1_port_false :
+    bigonLocalPos false ⟨1, by decide⟩ = 2 ∧ ((bigonPerm4 false).backward ⟨1, by decide⟩).val = 2 := by
+  decide
+
+private theorem bigonBdry1_port_true :
+    bigonLocalPos true ⟨1, by decide⟩ = 3 ∧ ((bigonPerm4 true).backward ⟨1, by decide⟩).val = 3 := by
+  decide
+
+private theorem bigonBdry3_port_false :
+    bigonLocalPos false ⟨3, by decide⟩ = 7 ∧ ((bigonPerm4 false).backward ⟨3, by decide⟩).val = 3 := by
+  decide
+
+private theorem bigonBdry3_port_true :
+    bigonLocalPos true ⟨3, by decide⟩ = 6 ∧ ((bigonPerm4 true).backward ⟨3, by decide⟩).val = 2 := by
+  decide
 
 /-- Helper describing the exact `glue` action of `addBigon` on old and fresh ports. -/
 private theorem addBigon_edge_eval (D : LinkDiagram)
@@ -1502,129 +1645,157 @@ private theorem addBigon_edge_eval (D : LinkDiagram)
           outHalf (⟨2 * n + rv, by omega0⟩ : Fin (2 * D'.crossings)) :=
         Fin.ext (by change 4 * n + 2 * rv + 1 = 2 * (2 * n + rv) + 1; omega0)
       rw [hEq, edgeInvFwd_out]
-    cases antiParallel with
-    | false =>
-        refine ⟨fun i => ?_, ?_, ?_, ?_, ?_⟩
-        · rcases i with ⟨iv, hiv⟩
-          match iv, hiv with
-          | 0, _ =>
-              change edgeInvFwd D' ⟨4 * n + 2 * 0 + 1, _⟩ = ⟨4 * n + 4, _⟩
-              rw [hOutPort 0 (by decide), hD'GlueFwd_new 0 (by decide)]
-              change inHalf (reord.forward (step2.forward ⟨2 * n + 0, _⟩)) = _
-              rw [hStep2Fwd_new ⟨0, by decide⟩]
-              change inHalf (reord.forward ⟨2 * n + 1, _⟩) = _
-              rw [(hReordNew 1 (by decide)).1]
-              exact Fin.ext (by change 2 * (2 * n + 2) = 4 * n + 4; omega0)
-          | 1, _ =>
-              change edgeInvFwd D' ⟨4 * n + 2 * 2, _⟩ = ⟨4 * n + 1, _⟩
-              rw [hInPort 2 (by decide), hD'GlueBwd_new 2 (by decide)]
-              change outHalf (reord.forward (step2.backward ⟨2 * n + 1, _⟩)) = _
-              rw [hStep2Bwd_new ⟨1, by decide⟩]
-              change outHalf (reord.forward ⟨2 * n + 0, _⟩) = _
-              rw [(hReordNew 0 (by decide)).1]
-              exact Fin.ext (by change 2 * (2 * n + 0) + 1 = 4 * n + 1; omega0)
-          | 2, _ =>
-              change edgeInvFwd D' ⟨4 * n + 2 * 1 + 1, _⟩ = ⟨4 * n + 6, _⟩
-              rw [hOutPort 1 (by decide), hD'GlueFwd_new 1 (by decide)]
-              change inHalf (reord.forward (step2.forward ⟨2 * n + 2, _⟩)) = _
-              rw [hStep2Fwd_new ⟨2, by decide⟩]
-              change inHalf (reord.forward ⟨2 * n + 3, _⟩) = _
-              rw [(hReordNew 3 (by decide)).1]
-              exact Fin.ext (by change 2 * (2 * n + 3) = 4 * n + 6; omega0)
-          | 3, _ =>
-              change edgeInvFwd D' ⟨4 * n + 2 * 3, _⟩ = ⟨4 * n + 3, _⟩
-              rw [hInPort 3 (by decide), hD'GlueBwd_new 3 (by decide)]
-              change outHalf (reord.forward (step2.backward ⟨2 * n + 3, _⟩)) = _
-              rw [hStep2Bwd_new ⟨3, by decide⟩]
-              change outHalf (reord.forward ⟨2 * n + 2, _⟩) = _
-              rw [(hReordNew 2 (by decide)).1]
-              exact Fin.ext (by change 2 * (2 * n + 1) + 1 = 4 * n + 3; omega0)
-          | iv + 4, hiv => exact False.elim (by omega0)
-        · change edgeInvFwd D' ⟨4 * n + 2 * 0, _⟩ = _
-          rw [hInPort 0 (by decide), hD'GlueBwd_new 0 (by decide)]
-          change outHalf (reord.forward (step2.backward ⟨2 * n + 0, _⟩)) = _
-          rw [hStep2Bwd_new ⟨0, by decide⟩]
-          change outHalf (reord.forward ⟨e₁.val, _⟩) = _
-          rw [(hReordOld e₁).1]; rfl
-        · change edgeInvFwd D' ⟨4 * n + 2 * 2 + 1, _⟩ = _
-          rw [hOutPort 2 (by decide), hD'GlueFwd_new 2 (by decide)]
-          change inHalf (reord.forward (step2.forward ⟨2 * n + 1, _⟩)) = _
-          rw [hStep2Fwd_new ⟨1, by decide⟩]
-          change inHalf (reord.forward ⟨(D.glue.forward e₁).val, _⟩) = _
-          rw [(hReordOld (D.glue.forward e₁)).1]; rfl
-        · change edgeInvFwd D' ⟨4 * n + 2 * 1, _⟩ = _
-          rw [hInPort 1 (by decide), hD'GlueBwd_new 1 (by decide)]
-          change outHalf (reord.forward (step2.backward ⟨2 * n + 2, _⟩)) = _
-          rw [hStep2Bwd_new ⟨2, by decide⟩]
-          change outHalf (reord.forward ⟨e₂.val, _⟩) = _
-          rw [(hReordOld e₂).1]; rfl
-        · change edgeInvFwd D' ⟨4 * n + 2 * 3 + 1, _⟩ = _
-          rw [hOutPort 3 (by decide), hD'GlueFwd_new 3 (by decide)]
-          change inHalf (reord.forward (step2.forward ⟨2 * n + 3, _⟩)) = _
-          rw [hStep2Fwd_new ⟨3, by decide⟩]
-          change inHalf (reord.forward ⟨(D.glue.forward e₂).val, _⟩) = _
-          rw [(hReordOld (D.glue.forward e₂)).1]; rfl
-    | true =>
-        refine ⟨fun i => ?_, ?_, ?_, ?_, ?_⟩
-        · rcases i with ⟨iv, hiv⟩
-          match iv, hiv with
-          | 0, _ =>
-              change edgeInvFwd D' ⟨4 * n + 2 * 0 + 1, _⟩ = ⟨4 * n + 4, _⟩
-              rw [hOutPort 0 (by decide), hD'GlueFwd_new 0 (by decide)]
-              change inHalf (reord.forward (step2.forward ⟨2 * n + 0, _⟩)) = _
-              rw [hStep2Fwd_new ⟨0, by decide⟩]
-              change inHalf (reord.forward ⟨2 * n + 1, _⟩) = _
-              rw [(hReordNew 1 (by decide)).1]
-              exact Fin.ext (by change 2 * (2 * n + 2) = 4 * n + 4; omega0)
-          | 1, _ =>
-              change edgeInvFwd D' ⟨4 * n + 2 * 2, _⟩ = ⟨4 * n + 1, _⟩
-              rw [hInPort 2 (by decide), hD'GlueBwd_new 2 (by decide)]
-              change outHalf (reord.forward (step2.backward ⟨2 * n + 1, _⟩)) = _
-              rw [hStep2Bwd_new ⟨1, by decide⟩]
-              change outHalf (reord.forward ⟨2 * n + 0, _⟩) = _
-              rw [(hReordNew 0 (by decide)).1]
-              exact Fin.ext (by change 2 * (2 * n + 0) + 1 = 4 * n + 1; omega0)
-          | 2, _ =>
-              change edgeInvFwd D' ⟨4 * n + 2 * 3 + 1, _⟩ = ⟨4 * n + 2, _⟩
-              rw [hOutPort 3 (by decide), hD'GlueFwd_new 3 (by decide)]
-              change inHalf (reord.forward (step2.forward ⟨2 * n + 2, _⟩)) = _
-              rw [hStep2Fwd_new ⟨2, by decide⟩]
-              change inHalf (reord.forward ⟨2 * n + 3, _⟩) = _
-              rw [(hReordNew 3 (by decide)).1]
-              exact Fin.ext (by change 2 * (2 * n + 1) = 4 * n + 2; omega0)
-          | 3, _ =>
-              change edgeInvFwd D' ⟨4 * n + 2 * 1, _⟩ = ⟨4 * n + 7, _⟩
-              rw [hInPort 1 (by decide), hD'GlueBwd_new 1 (by decide)]
-              change outHalf (reord.forward (step2.backward ⟨2 * n + 3, _⟩)) = _
-              rw [hStep2Bwd_new ⟨3, by decide⟩]
-              change outHalf (reord.forward ⟨2 * n + 2, _⟩) = _
-              rw [(hReordNew 2 (by decide)).1]
-              exact Fin.ext (by change 2 * (2 * n + 3) + 1 = 4 * n + 7; omega0)
-          | iv + 4, hiv => exact False.elim (by omega0)
-        · change edgeInvFwd D' ⟨4 * n + 2 * 0, _⟩ = _
-          rw [hInPort 0 (by decide), hD'GlueBwd_new 0 (by decide)]
-          change outHalf (reord.forward (step2.backward ⟨2 * n + 0, _⟩)) = _
-          rw [hStep2Bwd_new ⟨0, by decide⟩]
-          change outHalf (reord.forward ⟨e₁.val, _⟩) = _
-          rw [(hReordOld e₁).1]; rfl
-        · change edgeInvFwd D' ⟨4 * n + 2 * 2 + 1, _⟩ = _
-          rw [hOutPort 2 (by decide), hD'GlueFwd_new 2 (by decide)]
-          change inHalf (reord.forward (step2.forward ⟨2 * n + 1, _⟩)) = _
-          rw [hStep2Fwd_new ⟨1, by decide⟩]
-          change inHalf (reord.forward ⟨(D.glue.forward e₁).val, _⟩) = _
-          rw [(hReordOld (D.glue.forward e₁)).1]; rfl
-        · change edgeInvFwd D' ⟨4 * n + 2 * 1 + 1, _⟩ = _
-          rw [hOutPort 1 (by decide), hD'GlueFwd_new 1 (by decide)]
-          change inHalf (reord.forward (step2.forward ⟨2 * n + 3, _⟩)) = _
-          rw [hStep2Fwd_new ⟨3, by decide⟩]
-          change inHalf (reord.forward ⟨(D.glue.forward e₂).val, _⟩) = _
-          rw [(hReordOld (D.glue.forward e₂)).1]; rfl
-        · change edgeInvFwd D' ⟨4 * n + 2 * 3, _⟩ = _
-          rw [hInPort 3 (by decide), hD'GlueBwd_new 3 (by decide)]
-          change outHalf (reord.forward (step2.backward ⟨2 * n + 2, _⟩)) = _
-          rw [hStep2Bwd_new ⟨2, by decide⟩]
-          change outHalf (reord.forward ⟨e₂.val, _⟩) = _
-          rw [(hReordOld e₂).1]; rfl
+    have hBdryIn : ∀ (u : Fin 8) (rv : Fin 4) (src : Fin 4) (e : Fin (2 * n)),
+        bigonLocalPos antiParallel u = 2 * rv.val →
+        ((bigonPerm4 antiParallel).backward rv).val = src.val →
+        step2.backward ⟨2 * n + src.val, by have := src.isLt; omega0⟩ =
+          ⟨e.val, by have := e.isLt; omega0⟩ →
+        edgeInvFwd D' ⟨4 * n + bigonLocalPos antiParallel u,
+            by have := bigonLocalPos_lt antiParallel u; omega0⟩ =
+          ⟨(outHalf e).val, by have := (outHalf e).isLt; omega0⟩ := by
+      intro u rv src e hPos hSrc hStep
+      have hFin1 : (⟨4 * n + bigonLocalPos antiParallel u,
+          by have := bigonLocalPos_lt antiParallel u; omega0⟩ : Fin (4 * D'.crossings)) =
+          ⟨4 * n + 2 * rv.val, by have := rv.isLt; omega0⟩ :=
+        Fin.ext (by change 4 * n + bigonLocalPos antiParallel u = 4 * n + 2 * rv.val; rw [hPos])
+      rw [hFin1, hInPort rv.val rv.isLt, hD'GlueBwd_new rv.val rv.isLt]
+      have hFin2 : (⟨2 * n + ((bigonPerm4 antiParallel).backward ⟨rv.val, rv.isLt⟩).val,
+          by have := ((bigonPerm4 antiParallel).backward ⟨rv.val, rv.isLt⟩).isLt; omega0⟩ :
+            Fin (2 * D.crossings + 2 + 2)) =
+          ⟨2 * n + src.val, by have := src.isLt; omega0⟩ :=
+        Fin.ext (by change 2 * n + ((bigonPerm4 antiParallel).backward rv).val = 2 * n + src.val; rw [hSrc])
+      rw [hFin2, hStep, (hReordOld e).1]; rfl
+    have hBdryOut : ∀ (u : Fin 8) (rv : Fin 4) (src : Fin 4) (e : Fin (2 * n)),
+        bigonLocalPos antiParallel u = 2 * rv.val + 1 →
+        ((bigonPerm4 antiParallel).backward rv).val = src.val →
+        step2.forward ⟨2 * n + src.val, by have := src.isLt; omega0⟩ =
+          ⟨e.val, by have := e.isLt; omega0⟩ →
+        edgeInvFwd D' ⟨4 * n + bigonLocalPos antiParallel u,
+            by have := bigonLocalPos_lt antiParallel u; omega0⟩ =
+          ⟨(inHalf e).val, by have := (inHalf e).isLt; omega0⟩ := by
+      intro u rv src e hPos hSrc hStep
+      have hFin1 : (⟨4 * n + bigonLocalPos antiParallel u,
+          by have := bigonLocalPos_lt antiParallel u; omega0⟩ : Fin (4 * D'.crossings)) =
+          ⟨4 * n + 2 * rv.val + 1, by have := rv.isLt; omega0⟩ :=
+        Fin.ext (by change 4 * n + bigonLocalPos antiParallel u = 4 * n + 2 * rv.val + 1; omega0)
+      rw [hFin1, hOutPort rv.val rv.isLt, hD'GlueFwd_new rv.val rv.isLt]
+      have hFin2 : (⟨2 * n + ((bigonPerm4 antiParallel).backward ⟨rv.val, rv.isLt⟩).val,
+          by have := ((bigonPerm4 antiParallel).backward ⟨rv.val, rv.isLt⟩).isLt; omega0⟩ :
+            Fin (2 * D.crossings + 2 + 2)) =
+          ⟨2 * n + src.val, by have := src.isLt; omega0⟩ :=
+        Fin.ext (by change 2 * n + ((bigonPerm4 antiParallel).backward rv).val = 2 * n + src.val; rw [hSrc])
+      rw [hFin2, hStep, (hReordOld e).1]; rfl
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    · intro i
+      let p := bigonLocalPos antiParallel ⟨4 + i.val, by have := i.isLt; omega0⟩
+      let rv : Fin 4 := ⟨p / 2, by have := bigonLocalPos_lt antiParallel ⟨4 + i.val, by have := i.isLt; omega0⟩; omega0⟩
+      let src := (bigonPerm4 antiParallel).backward rv
+      have hRoute := bigonInt_portRoute antiParallel i
+      by_cases hEven : p % 2 = 0
+      · have ⟨hSrcOdd, hTarget⟩ := hRoute.1 hEven
+        have hpLt : p < 8 := bigonLocalPos_lt antiParallel ⟨4 + i.val, by have := i.isLt; omega0⟩
+        have hFin1 : (⟨4 * n + p, by omega0⟩ : Fin (4 * D'.crossings)) =
+            ⟨4 * n + 2 * rv.val, by have := rv.isLt; omega0⟩ :=
+          Fin.ext (by change 4 * n + p = 4 * n + 2 * (p / 2); omega0)
+        change edgeInvFwd D' ⟨4 * n + p, _⟩ = _
+        rw [hFin1, hInPort rv.val rv.isLt, hD'GlueBwd_new rv.val rv.isLt]
+        have hStepVal : step2.backward ⟨2 * n + src.val, by have := src.isLt; omega0⟩ =
+            ⟨2 * n + (src.val - 1), by have := src.isLt; omega0⟩ := by
+          rcases hSrcOdd with h1 | h3
+          · have h1' : src.val = 1 := h1
+            have hFinS : (⟨2 * n + src.val, by have := src.isLt; omega0⟩ : Fin (2 * D.crossings + 2 + 2)) =
+                ⟨2 * n + (⟨1, by decide⟩ : Fin 4).val, by omega0⟩ :=
+              Fin.ext (by change 2 * n + src.val = 2 * n + 1; rw [h1'])
+            rw [hFinS, hStep2Bwd_new ⟨1, by decide⟩]
+            exact Fin.ext (by change 2 * n + 0 = 2 * n + (src.val - 1); rw [h1'])
+          · have h3' : src.val = 3 := h3
+            have hFinS : (⟨2 * n + src.val, by have := src.isLt; omega0⟩ : Fin (2 * D.crossings + 2 + 2)) =
+                ⟨2 * n + (⟨3, by decide⟩ : Fin 4).val, by omega0⟩ :=
+              Fin.ext (by change 2 * n + src.val = 2 * n + 3; rw [h3'])
+            rw [hFinS, hStep2Bwd_new ⟨3, by decide⟩]
+            exact Fin.ext (by change 2 * n + 2 = 2 * n + (src.val - 1); rw [h3'])
+        change outHalf (reord.forward (step2.backward ⟨2 * n + src.val, _⟩)) = _
+        rw [hStepVal, (hReordNew (src.val - 1) (by have := src.isLt; omega0)).1]
+        have hTgt : 2 * ((bigonPerm4 antiParallel).forward ⟨src.val - 1, by have := src.isLt; omega0⟩).val + 1 =
+            bigonLocalPos antiParallel ⟨4 + (bigonIntEdge i).val, by have := (bigonIntEdge i).isLt; omega0⟩ := hTarget
+        exact Fin.ext (by
+          change 2 * (2 * n + ((bigonPerm4 antiParallel).forward ⟨src.val - 1, _⟩).val) + 1 =
+            4 * n + bigonLocalPos antiParallel ⟨4 + (bigonIntEdge i).val, _⟩
+          omega0)
+      · have ⟨hSrcEven, hTarget⟩ := hRoute.2 hEven
+        have hpLt : p < 8 := bigonLocalPos_lt antiParallel ⟨4 + i.val, by have := i.isLt; omega0⟩
+        have hFin1 : (⟨4 * n + p, by omega0⟩ : Fin (4 * D'.crossings)) =
+            ⟨4 * n + 2 * rv.val + 1, by have := rv.isLt; omega0⟩ :=
+          Fin.ext (by change 4 * n + p = 4 * n + 2 * (p / 2) + 1; omega0)
+        change edgeInvFwd D' ⟨4 * n + p, _⟩ = _
+        rw [hFin1, hOutPort rv.val rv.isLt, hD'GlueFwd_new rv.val rv.isLt]
+        have hSrcLt3 : src.val + 1 < 4 := by
+          rcases hSrcEven with h0 | h2
+          · have h0' : src.val = 0 := h0; omega0
+          · have h2' : src.val = 2 := h2; omega0
+        have hStepVal : step2.forward ⟨2 * n + src.val, by have := src.isLt; omega0⟩ =
+            ⟨2 * n + (src.val + 1), by change 2 * n + (src.val + 1) < 2 * n + 2 + 2; omega0⟩ := by
+          rcases hSrcEven with h0 | h2
+          · have h0' : src.val = 0 := h0
+            have hFinS : (⟨2 * n + src.val, by have := src.isLt; omega0⟩ : Fin (2 * D.crossings + 2 + 2)) =
+                ⟨2 * n + (⟨0, by decide⟩ : Fin 4).val, by omega0⟩ :=
+              Fin.ext (by change 2 * n + src.val = 2 * n + 0; rw [h0'])
+            rw [hFinS, hStep2Fwd_new ⟨0, by decide⟩]
+            exact Fin.ext (by change 2 * n + 1 = 2 * n + (src.val + 1); rw [h0'])
+          · have h2' : src.val = 2 := h2
+            have hFinS : (⟨2 * n + src.val, by have := src.isLt; omega0⟩ : Fin (2 * D.crossings + 2 + 2)) =
+                ⟨2 * n + (⟨2, by decide⟩ : Fin 4).val, by omega0⟩ :=
+              Fin.ext (by change 2 * n + src.val = 2 * n + 2; rw [h2'])
+            rw [hFinS, hStep2Fwd_new ⟨2, by decide⟩]
+            exact Fin.ext (by change 2 * n + 3 = 2 * n + (src.val + 1); rw [h2'])
+        have hModEq : (⟨src.val + 1, hSrcLt3⟩ : Fin 4) = ⟨(src.val + 1) % 4, by omega0⟩ :=
+          Fin.ext (Nat.mod_eq_of_lt hSrcLt3).symm
+        change inHalf (reord.forward (step2.forward ⟨2 * n + src.val, _⟩)) = _
+        rw [hStepVal, (hReordNew (src.val + 1) hSrcLt3).1]
+        have hTgt : 2 * ((bigonPerm4 antiParallel).forward ⟨(src.val + 1) % 4, by omega0⟩).val =
+            bigonLocalPos antiParallel ⟨4 + (bigonIntEdge i).val, by have := (bigonIntEdge i).isLt; omega0⟩ := hTarget
+        exact Fin.ext (by
+          change 2 * (2 * n + ((bigonPerm4 antiParallel).forward ⟨src.val + 1, hSrcLt3⟩).val) =
+            4 * n + bigonLocalPos antiParallel ⟨4 + (bigonIntEdge i).val, _⟩
+          rw [hModEq]; omega0)
+    · have ⟨hP, hS⟩ := bigonBdry0_port antiParallel
+      exact hBdryIn ⟨0, by decide⟩ ⟨0, by decide⟩ ⟨0, by decide⟩ e₁ hP hS
+        (by rw [hStep2Bwd_new ⟨0, by decide⟩]; rfl)
+    · have ⟨hP, hS⟩ := bigonBdry2_port antiParallel
+      exact hBdryOut ⟨2, by decide⟩ ⟨2, by decide⟩ ⟨1, by decide⟩ (D.glue.forward e₁)
+        hP hS (by rw [hStep2Fwd_new ⟨1, by decide⟩]; rfl)
+    · by_cases hAp : antiParallel = true
+      · rw [ite_eq_left hAp]
+        have hP : bigonLocalPos antiParallel ⟨1, by decide⟩ = 2 * 1 + 1 := by
+          rw [hAp]; exact bigonBdry1_port_true.1
+        have hS : ((bigonPerm4 antiParallel).backward ⟨1, by decide⟩).val = 3 := by
+          rw [hAp]; exact bigonBdry1_port_true.2
+        exact hBdryOut ⟨1, by decide⟩ ⟨1, by decide⟩ ⟨3, by decide⟩ (D.glue.forward e₂)
+          hP hS (by rw [hStep2Fwd_new ⟨3, by decide⟩]; rfl)
+      · rw [ite_eq_right hAp]
+        have hF : antiParallel = false := Bool.eq_false_iff.mpr hAp
+        have hP : bigonLocalPos antiParallel ⟨1, by decide⟩ = 2 * 1 := by
+          rw [hF]; exact bigonBdry1_port_false.1
+        have hS : ((bigonPerm4 antiParallel).backward ⟨1, by decide⟩).val = 2 := by
+          rw [hF]; exact bigonBdry1_port_false.2
+        exact hBdryIn ⟨1, by decide⟩ ⟨1, by decide⟩ ⟨2, by decide⟩ e₂
+          hP hS (by rw [hStep2Bwd_new ⟨2, by decide⟩]; rfl)
+    · by_cases hAp : antiParallel = true
+      · rw [ite_eq_left hAp]
+        have hP : bigonLocalPos antiParallel ⟨3, by decide⟩ = 2 * 3 := by
+          rw [hAp]; exact bigonBdry3_port_true.1
+        have hS : ((bigonPerm4 antiParallel).backward ⟨3, by decide⟩).val = 2 := by
+          rw [hAp]; exact bigonBdry3_port_true.2
+        exact hBdryIn ⟨3, by decide⟩ ⟨3, by decide⟩ ⟨2, by decide⟩ e₂
+          hP hS (by rw [hStep2Bwd_new ⟨2, by decide⟩]; rfl)
+      · rw [ite_eq_right hAp]
+        have hF : antiParallel = false := Bool.eq_false_iff.mpr hAp
+        have hP : bigonLocalPos antiParallel ⟨3, by decide⟩ = 2 * 3 + 1 := by
+          rw [hF]; exact bigonBdry3_port_false.1
+        have hS : ((bigonPerm4 antiParallel).backward ⟨3, by decide⟩).val = 3 := by
+          rw [hF]; exact bigonBdry3_port_false.2
+        exact hBdryOut ⟨3, by decide⟩ ⟨3, by decide⟩ ⟨3, by decide⟩ (D.glue.forward e₂)
+          hP hS (by rw [hStep2Fwd_new ⟨3, by decide⟩]; rfl)
   refine ⟨hNewAll.1, hNewAll.2.1, hNewAll.2.2.1, hNewAll.2.2.2.1, hNewAll.2.2.2.2, ?_⟩
   intro x h1 h2 h3 h4
   let p : Fin (2 * n) := ⟨x.val / 2, by have := x.isLt; omega0⟩
@@ -1795,9 +1966,10 @@ private theorem addBigon_stateCircles_all (D : LinkDiagram)
     have hOrb := orbitCount_of_localTangle (edgeInv D')
       (smoothInv D' (mkState true false)) (smoothInv D' (mkState false true))
       loc hLocInj bigonIntEdge
-      (bigonLocalSmooth antiParallel true false) (bigonLocalSmooth antiParallel false true)
+      (bigonTableTF antiParallel) (bigonTableFT antiParallel)
       hIntE
-      (hSmoothLoc true false) (hSmoothLoc false true)
+      (fun u => (hSmoothLoc true false u).trans (congrArg loc (bigonLocalSmooth_eq_tableTF antiParallel u)))
+      (fun u => (hSmoothLoc false true u).trans (congrArg loc (bigonLocalSmooth_eq_tableFT antiParallel u)))
       (hExtS true false false true)
       (bigonCertTF_FT antiParallel)
     have h1 := two_mul_stateCircles D' (mkState true false)
@@ -1810,9 +1982,11 @@ private theorem addBigon_stateCircles_all (D : LinkDiagram)
     have hOrb := orbitCount_of_localTangle (edgeInv D')
       (smoothInv D' (mkState true false)) (smoothInv D' (mkState antiParallel antiParallel))
       loc hLocInj bigonIntEdge
-      (bigonLocalSmooth antiParallel true false) (bigonLocalSmooth antiParallel antiParallel antiParallel)
+      (bigonTableTF antiParallel) (bigonTableLoop antiParallel)
       hIntE
-      (hSmoothLoc true false) (hSmoothLoc antiParallel antiParallel)
+      (fun u => (hSmoothLoc true false u).trans (congrArg loc (bigonLocalSmooth_eq_tableTF antiParallel u)))
+      (fun u => (hSmoothLoc antiParallel antiParallel u).trans
+        (congrArg loc (bigonLocalSmooth_eq_tableLoop antiParallel u)))
       (hExtS true false antiParallel antiParallel)
       (bigonCertTF_Loop antiParallel)
     have h1 := two_mul_stateCircles D' (mkState true false)
@@ -1847,26 +2021,24 @@ private theorem addBigon_stateCircles_all (D : LinkDiagram)
     have hE_I1 : edgeInvFwd D' (emb hI1) = loc ⟨2, by decide⟩ := by
       have h2 : edgeInvFwd D' (loc ⟨2, by decide⟩) = emb hI1 := hB2
       rw [← h2, edgeInvFwd_inv]
-    have hE_O2 : edgeInvFwd D' (emb hO2) = if antiParallel then loc ⟨3, by decide⟩ else loc ⟨1, by decide⟩ := by
-      cases antiParallel
-      · rw [ite_eq_right (by decide : false ≠ true)]
-        have hB1' : edgeInvFwd D' (loc ⟨1, by decide⟩) = emb hO2 := by
-          rw [hB1, ite_eq_right (by decide : false ≠ true)]
-        rw [← hB1', edgeInvFwd_inv]
-      · rw [ite_eq_left rfl]
-        have hB3' : edgeInvFwd D' (loc ⟨3, by decide⟩) = emb hO2 := by
-          rw [hB3, ite_eq_left rfl]
+    have hE_O2 : edgeInvFwd D' (emb hO2) = loc (bigonO2Slot antiParallel) := by
+      unfold bigonO2Slot
+      by_cases hAp : antiParallel = true
+      · rw [ite_eq_left hAp]
+        have hB3' : edgeInvFwd D' (loc ⟨3, by decide⟩) = emb hO2 := by rw [hB3, ite_eq_left hAp]
         rw [← hB3', edgeInvFwd_inv]
-    have hE_I2 : edgeInvFwd D' (emb hI2) = if antiParallel then loc ⟨1, by decide⟩ else loc ⟨3, by decide⟩ := by
-      cases antiParallel
-      · rw [ite_eq_right (by decide : false ≠ true)]
-        have hB3' : edgeInvFwd D' (loc ⟨3, by decide⟩) = emb hI2 := by
-          rw [hB3, ite_eq_right (by decide : false ≠ true)]
-        rw [← hB3', edgeInvFwd_inv]
-      · rw [ite_eq_left rfl]
-        have hB1' : edgeInvFwd D' (loc ⟨1, by decide⟩) = emb hI2 := by
-          rw [hB1, ite_eq_left rfl]
+      · rw [ite_eq_right hAp]
+        have hB1' : edgeInvFwd D' (loc ⟨1, by decide⟩) = emb hO2 := by rw [hB1, ite_eq_right hAp]
         rw [← hB1', edgeInvFwd_inv]
+    have hE_I2 : edgeInvFwd D' (emb hI2) = loc (bigonI2Slot antiParallel) := by
+      unfold bigonI2Slot
+      by_cases hAp : antiParallel = true
+      · rw [ite_eq_left hAp]
+        have hB1' : edgeInvFwd D' (loc ⟨1, by decide⟩) = emb hI2 := by rw [hB1, ite_eq_left hAp]
+        rw [← hB1', edgeInvFwd_inv]
+      · rw [ite_eq_right hAp]
+        have hB3' : edgeInvFwd D' (loc ⟨3, by decide⟩) = emb hI2 := by rw [hB3, ite_eq_right hAp]
+        rw [← hB3', edgeInvFwd_inv]
     let targetOfIdx (k : Fin 4) : Fin (4 * n) :=
       match k.val with
       | 0 => f.forward hI1
@@ -1887,38 +2059,48 @@ private theorem addBigon_stateCircles_all (D : LinkDiagram)
         match uv, huv with
         | 0, _ =>
             rw [hB0, hSmoothOld]
-            cases antiParallel <;> (
-              change emb (smoothInvFwd D s (outHalf e₁)) =
-                emb (smoothInvFwd D s (edgeInvFwd D (inHalf (D.glue.forward e₁))))
-              rw [edgeInvFwd_in, D.glue.backward_forward])
+            have hT : targetOf ⟨0, by decide⟩ = f.forward hI1 := congrArg targetOfIdx (bigonIdTarget_b0 antiParallel)
+            rw [hT]
+            change emb (smoothInvFwd D s (outHalf e₁)) =
+              emb (smoothInvFwd D s (edgeInvFwd D (inHalf (D.glue.forward e₁))))
+            rw [edgeInvFwd_in, D.glue.backward_forward]
         | 1, _ =>
             rw [hB1]
-            cases antiParallel
-            · rw [ite_eq_right (by decide : false ≠ true), hSmoothOld]
-              change emb (smoothInvFwd D s (outHalf e₂)) =
-                emb (smoothInvFwd D s (edgeInvFwd D (inHalf (D.glue.forward e₂))))
-              rw [edgeInvFwd_in, D.glue.backward_forward]
-            · rw [ite_eq_left rfl, hSmoothOld]
+            have hT : targetOf ⟨1, by decide⟩ =
+                targetOfIdx (if antiParallel then ⟨3, by decide⟩ else ⟨2, by decide⟩) :=
+              congrArg targetOfIdx (bigonIdTarget_b1 antiParallel)
+            rw [hT]
+            by_cases hAp : antiParallel = true
+            · rw [ite_eq_left hAp, ite_eq_left hAp, hSmoothOld]
               change emb (smoothInvFwd D s (inHalf (D.glue.forward e₂))) =
                 emb (smoothInvFwd D s (edgeInvFwd D (outHalf e₂)))
               rw [edgeInvFwd_out]
+            · rw [ite_eq_right hAp, ite_eq_right hAp, hSmoothOld]
+              change emb (smoothInvFwd D s (outHalf e₂)) =
+                emb (smoothInvFwd D s (edgeInvFwd D (inHalf (D.glue.forward e₂))))
+              rw [edgeInvFwd_in, D.glue.backward_forward]
         | 2, _ =>
             rw [hB2, hSmoothOld]
-            cases antiParallel <;> (
-              change emb (smoothInvFwd D s (inHalf (D.glue.forward e₁))) =
-                emb (smoothInvFwd D s (edgeInvFwd D (outHalf e₁)))
-              rw [edgeInvFwd_out])
+            have hT : targetOf ⟨2, by decide⟩ = f.forward hO1 := congrArg targetOfIdx (bigonIdTarget_b2 antiParallel)
+            rw [hT]
+            change emb (smoothInvFwd D s (inHalf (D.glue.forward e₁))) =
+              emb (smoothInvFwd D s (edgeInvFwd D (outHalf e₁)))
+            rw [edgeInvFwd_out]
         | 3, _ =>
             rw [hB3]
-            cases antiParallel
-            · rw [ite_eq_right (by decide : false ≠ true), hSmoothOld]
-              change emb (smoothInvFwd D s (inHalf (D.glue.forward e₂))) =
-                emb (smoothInvFwd D s (edgeInvFwd D (outHalf e₂)))
-              rw [edgeInvFwd_out]
-            · rw [ite_eq_left rfl, hSmoothOld]
+            have hT : targetOf ⟨3, by decide⟩ =
+                targetOfIdx (if antiParallel then ⟨2, by decide⟩ else ⟨3, by decide⟩) :=
+              congrArg targetOfIdx (bigonIdTarget_b3 antiParallel)
+            rw [hT]
+            by_cases hAp : antiParallel = true
+            · rw [ite_eq_left hAp, ite_eq_left hAp, hSmoothOld]
               change emb (smoothInvFwd D s (outHalf e₂)) =
                 emb (smoothInvFwd D s (edgeInvFwd D (inHalf (D.glue.forward e₂))))
               rw [edgeInvFwd_in, D.glue.backward_forward]
+            · rw [ite_eq_right hAp, ite_eq_right hAp, hSmoothOld]
+              change emb (smoothInvFwd D s (inHalf (D.glue.forward e₂))) =
+                emb (smoothInvFwd D s (edgeInvFwd D (outHalf e₂)))
+              rw [edgeInvFwd_out]
         | uv + 4, huv =>
             have hGe : 4 ≤ (⟨uv + 4, huv⟩ : Fin 8).val := by change 4 ≤ uv + 4; omega0
             exact False.elim (Nat.not_le.mpr hu4 hGe)
@@ -1957,36 +2139,22 @@ private theorem addBigon_stateCircles_all (D : LinkDiagram)
         ∃ u : Fin 8, f'.forward (emb x) = loc u ∧ targetOf u = f.forward x := by
       intro x hx
       rcases hx with rfl | rfl | rfl | rfl
-      · refine ⟨bigonLocalSmooth antiParallel (!antiParallel) (!antiParallel) ⟨0, by decide⟩, ?_, ?_⟩
-        · change (smoothInv D' sId).forward (edgeInvFwd D' (emb hO1)) = _
-          rw [hE_O1, hSmoothLoc]
-        · cases antiParallel <;> rfl
-      · refine ⟨bigonLocalSmooth antiParallel (!antiParallel) (!antiParallel) ⟨2, by decide⟩, ?_, ?_⟩
-        · change (smoothInv D' sId).forward (edgeInvFwd D' (emb hI1)) = _
-          rw [hE_I1, hSmoothLoc]
-        · cases antiParallel <;> rfl
-      · cases antiParallel with
-        | false =>
-            refine ⟨bigonLocalSmooth false true true ⟨1, by decide⟩, ?_, rfl⟩
-            change (smoothInv D' (mkState true true)).forward (edgeInvFwd D' (emb hO2)) = _
-            rw [hE_O2, ite_eq_right (by decide : false ≠ true)]
-            exact hSmoothLoc true true ⟨1, by decide⟩
-        | true =>
-            refine ⟨bigonLocalSmooth true false false ⟨3, by decide⟩, ?_, rfl⟩
-            change (smoothInv D' (mkState false false)).forward (edgeInvFwd D' (emb hO2)) = _
-            rw [hE_O2, ite_eq_left rfl]
-            exact hSmoothLoc false false ⟨3, by decide⟩
-      · cases antiParallel with
-        | false =>
-            refine ⟨bigonLocalSmooth false true true ⟨3, by decide⟩, ?_, rfl⟩
-            change (smoothInv D' (mkState true true)).forward (edgeInvFwd D' (emb hI2)) = _
-            rw [hE_I2, ite_eq_right (by decide : false ≠ true)]
-            exact hSmoothLoc true true ⟨3, by decide⟩
-        | true =>
-            refine ⟨bigonLocalSmooth true false false ⟨1, by decide⟩, ?_, rfl⟩
-            change (smoothInv D' (mkState false false)).forward (edgeInvFwd D' (emb hI2)) = _
-            rw [hE_I2, ite_eq_left rfl]
-            exact hSmoothLoc false false ⟨1, by decide⟩
+      · refine ⟨bigonLocalSmooth antiParallel (!antiParallel) (!antiParallel) ⟨0, by decide⟩, ?_,
+            congrArg targetOfIdx (bigonIdTarget_s0 antiParallel)⟩
+        change (smoothInv D' sId).forward (edgeInvFwd D' (emb hO1)) = _
+        rw [hE_O1, hSmoothLoc]
+      · refine ⟨bigonLocalSmooth antiParallel (!antiParallel) (!antiParallel) ⟨2, by decide⟩, ?_,
+            congrArg targetOfIdx (bigonIdTarget_s2 antiParallel)⟩
+        change (smoothInv D' sId).forward (edgeInvFwd D' (emb hI1)) = _
+        rw [hE_I1, hSmoothLoc]
+      · refine ⟨bigonLocalSmooth antiParallel (!antiParallel) (!antiParallel) (bigonO2Slot antiParallel), ?_,
+            congrArg targetOfIdx (bigonIdTarget_o2 antiParallel)⟩
+        change (smoothInv D' sId).forward (edgeInvFwd D' (emb hO2)) = _
+        rw [hE_O2, hSmoothLoc]
+      · refine ⟨bigonLocalSmooth antiParallel (!antiParallel) (!antiParallel) (bigonI2Slot antiParallel), ?_,
+            congrArg targetOfIdx (bigonIdTarget_i2 antiParallel)⟩
+        change (smoothInv D' sId).forward (edgeInvFwd D' (emb hI2)) = _
+        rw [hE_I2, hSmoothLoc]
     have hLocSlotOfNew : ∀ y : Fin (4 * D'.crossings), ¬ (y.val < 4 * n) →
         ∃ u : Fin 8, loc u = y := by
       intro y hy

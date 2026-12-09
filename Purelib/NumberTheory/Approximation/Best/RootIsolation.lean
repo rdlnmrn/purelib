@@ -426,6 +426,45 @@ theorem trackNextBestApproximation_or_exactTerminal
   exact result
 
 set_option genInjectivity false in
+/-- Refinement, accuracy, sample-anchor and polynomial-residual laws for a track best-approximation response. -/
+structure TrackBestRefinementLaws
+    {p : CoefficientPolynomial} {ambient : Geometry.Rational.Box}
+    (current : State.WindingOne.Basic.WindingOneState p ambient)
+    (epsilon : Fraction.Rational)
+    (refined : State.WindingOne.Basic.WindingOneState p ambient)
+    (sample : NaturalDenominator) : Prop where
+  /-- The retained state refines the supplied current box. -/
+  refinesCurrent : refined.box.Refines current.box
+  /-- The retained box meets the requested squared-diagonal bound. -/
+  accurate : refined.box.diagonalSq ≤ epsilon ^ 2
+  /-- The sample represents the retained refined box anchor exactly. -/
+  sampleValue : sample.value = refined.box.anchor
+  /-- The retained refined box contains the sample value. -/
+  sampleInside : refined.box.Contains sample.value
+  /-- The polynomial residual at the sample meets the bound determined by the original ambient and refined boxes. -/
+  residualLe : Gaussian.Norm.Basic.normSq (p.eval sample.value) ≤
+    Dense.Gaussian.Bounds.Box.Residual.anchorResidualBound p ambient refined.box
+
+set_option genInjectivity false in
+/-- Best-approximant table and consecutive-successor laws for a track best-approximation response. -/
+structure TrackBestApproximationLaws (sample : NaturalDenominator)
+    (approximants : List GaussianInt.Pair.Basic.ConvergentPair)
+    (next? : GaussianInt.Pair.Basic.ConvergentPair → Option GaussianInt.Pair.Basic.ConvergentPair) : Prop where
+  /-- The retained sample has at least one listed best approximant. -/
+  approximantsNonempty : approximants ≠ []
+  /-- The retained list contains all and only best approximants to this sample value. -/
+  memApproximantsIff : ∀ pair : GaussianInt.Pair.Basic.ConvergentPair,
+    pair ∈ approximants ↔ Basic.IsBest sample.value pair
+  /-- Every selected pair is consecutive best above its supplied predecessor for this sample. -/
+  nextSound : ∀ {lower next : GaussianInt.Pair.Basic.ConvergentPair}, next? lower = some next →
+    Consecutive.Basic.AreConsecutiveBest sample.value lower next
+  /-- Every best pair has a selected consecutive successor or zero error for this sample. -/
+  nextOrTerminal : ∀ {lower : GaussianInt.Pair.Basic.ConvergentPair}, Basic.IsBest sample.value lower →
+    (∃ next : GaussianInt.Pair.Basic.ConvergentPair, next? lower = some next ∧
+      Consecutive.Basic.AreConsecutiveBest sample.value lower next) ∨
+      Error.errorQuadrance sample.value lower = 0
+
+set_option genInjectivity false in
 /-- One finite response of any RFAP-I root-approximation track, packaged with
 its refinement, residual, complete all-best table, and total next-best step. -/
 structure TrackBestResponse
@@ -434,35 +473,92 @@ structure TrackBestResponse
     (track : Track.Basic.WindingOneTrack p ambient) (current :
       State.WindingOne.Basic.WindingOneState p ambient)
     (epsilon : Fraction.Rational) (epsilonPositive : 0 < epsilon) where
-  /-- The retained winding-one state in the original polynomial and ambient box. -/ refined :
-    State.WindingOne.Basic.WindingOneState p ambient
-  /-- The retained state refines the supplied current box. -/ refinesCurrent : refined.box.Refines current.box
-  /-- The retained box meets the requested squared-diagonal bound. -/ accurate : refined.box.diagonalSq ≤ epsilon ^ 2
-  /-- The retained rational sample with one positive natural common denominator. -/ sample :
-    NaturalDenominator
-  /-- The sample represents the retained refined box anchor exactly. -/ sampleValue : sample.value = refined.box.anchor
-  /-- The retained refined box contains the sample value. -/ sampleInside : refined.box.Contains sample.value
-  /-- The polynomial residual at the sample meets the bound determined by the original ambient and refined boxes. -/
-    residualLe : Gaussian.Norm.Basic.normSq (p.eval sample.value) ≤
-    Dense.Gaussian.Bounds.Box.Residual.anchorResidualBound p ambient refined.box
-  /-- The retained finite best-approximation list for the sample value. -/ approximants : List
-    GaussianInt.Pair.Basic.ConvergentPair
-  /-- The retained sample has at least one listed best approximant. -/ approximantsNonempty : approximants ≠ []
-  /-- The retained list contains all and only best approximants to this sample value. -/ memApproximantsIff : ∀ pair :
-    GaussianInt.Pair.Basic.ConvergentPair,
-    pair ∈ approximants ↔ Basic.IsBest sample.value pair
-  /-- The retained deterministic successor selector for this sample. -/ next? : GaussianInt.Pair.Basic.ConvergentPair →
-    Option GaussianInt.Pair.Basic.ConvergentPair
-  /-- Every selected pair is consecutive best above its supplied predecessor for this sample. -/ nextSound : ∀ {lower
-    next : GaussianInt.Pair.Basic.ConvergentPair}, next? lower = some next →
-    Consecutive.Basic.AreConsecutiveBest sample.value lower next
-  /-- Every best pair has a selected consecutive successor or zero error for this sample. -/ nextOrTerminal : ∀ {lower :
-    GaussianInt.Pair.Basic.ConvergentPair}, Basic.IsBest sample.value lower →
-    (∃ next : GaussianInt.Pair.Basic.ConvergentPair, next? lower = some next ∧
-      Consecutive.Basic.AreConsecutiveBest sample.value lower next) ∨
-      Error.errorQuadrance sample.value lower = 0
+  /-- The retained winding-one state in the original polynomial and ambient box. -/
+  refined : State.WindingOne.Basic.WindingOneState p ambient
+  /-- The retained rational sample with one positive natural common denominator. -/
+  sample : NaturalDenominator
+  /-- The retained finite best-approximation list for the sample value. -/
+  approximants : List GaussianInt.Pair.Basic.ConvergentPair
+  /-- The retained deterministic successor selector for this sample. -/
+  next? : GaussianInt.Pair.Basic.ConvergentPair → Option GaussianInt.Pair.Basic.ConvergentPair
+  /-- Refinement, accuracy, sample-anchor and polynomial-residual laws for this response. -/
+  refinementLaws : TrackBestRefinementLaws current epsilon refined sample
+  /-- Best-approximant table and consecutive-successor laws for this response. -/
+  approximationLaws : TrackBestApproximationLaws sample approximants next?
 
 constructive_injectivity TrackBestResponse
+
+namespace TrackBestResponse
+
+variable {p : CoefficientPolynomial} {ambient : Geometry.Rational.Box}
+  {degreePositive : 0 < p.natDegree}
+  {track : Track.Basic.WindingOneTrack p ambient}
+  {current : State.WindingOne.Basic.WindingOneState p ambient}
+  {epsilon : Fraction.Rational} {epsilonPositive : 0 < epsilon}
+
+/-- The retained state refines the supplied current box. -/
+theorem refinesCurrent
+    (response : TrackBestResponse degreePositive track current epsilon epsilonPositive) :
+    response.refined.box.Refines current.box :=
+  response.refinementLaws.refinesCurrent
+
+/-- The retained box meets the requested squared-diagonal bound. -/
+theorem accurate
+    (response : TrackBestResponse degreePositive track current epsilon epsilonPositive) :
+    response.refined.box.diagonalSq ≤ epsilon ^ 2 :=
+  response.refinementLaws.accurate
+
+/-- The sample represents the retained refined box anchor exactly. -/
+theorem sampleValue
+    (response : TrackBestResponse degreePositive track current epsilon epsilonPositive) :
+    response.sample.value = response.refined.box.anchor :=
+  response.refinementLaws.sampleValue
+
+/-- The retained refined box contains the sample value. -/
+theorem sampleInside
+    (response : TrackBestResponse degreePositive track current epsilon epsilonPositive) :
+    response.refined.box.Contains response.sample.value :=
+  response.refinementLaws.sampleInside
+
+/-- The polynomial residual at the sample meets the bound determined by the original ambient and refined boxes. -/
+theorem residualLe
+    (response : TrackBestResponse degreePositive track current epsilon epsilonPositive) :
+    Gaussian.Norm.Basic.normSq (p.eval response.sample.value) ≤
+      Dense.Gaussian.Bounds.Box.Residual.anchorResidualBound p ambient response.refined.box :=
+  response.refinementLaws.residualLe
+
+/-- The retained sample has at least one listed best approximant. -/
+theorem approximantsNonempty
+    (response : TrackBestResponse degreePositive track current epsilon epsilonPositive) :
+    response.approximants ≠ [] :=
+  response.approximationLaws.approximantsNonempty
+
+/-- The retained list contains all and only best approximants to this sample value. -/
+theorem memApproximantsIff
+    (response : TrackBestResponse degreePositive track current epsilon epsilonPositive)
+    (pair : GaussianInt.Pair.Basic.ConvergentPair) :
+    pair ∈ response.approximants ↔ Basic.IsBest response.sample.value pair :=
+  response.approximationLaws.memApproximantsIff pair
+
+/-- Every selected pair is consecutive best above its supplied predecessor for this sample. -/
+theorem nextSound
+    (response : TrackBestResponse degreePositive track current epsilon epsilonPositive)
+    {lower next : GaussianInt.Pair.Basic.ConvergentPair}
+    (selected : response.next? lower = some next) :
+    Consecutive.Basic.AreConsecutiveBest response.sample.value lower next :=
+  response.approximationLaws.nextSound selected
+
+/-- Every best pair has a selected consecutive successor or zero error for this sample. -/
+theorem nextOrTerminal
+    (response : TrackBestResponse degreePositive track current epsilon epsilonPositive)
+    {lower : GaussianInt.Pair.Basic.ConvergentPair}
+    (best : Basic.IsBest response.sample.value lower) :
+    (∃ next : GaussianInt.Pair.Basic.ConvergentPair, response.next? lower = some next ∧
+      Consecutive.Basic.AreConsecutiveBest response.sample.value lower next) ∨
+      Error.errorQuadrance response.sample.value lower = 0 :=
+  response.approximationLaws.nextOrTerminal best
+
+end TrackBestResponse
 
 /-- Construct the complete proof-bearing response package by finite
 calculation from an RFAP-I track call. -/
@@ -474,25 +570,27 @@ def respondToTrack
     (epsilon : Fraction.Rational) (epsilonPositive : 0 < epsilon) :
     TrackBestResponse degreePositive track current epsilon epsilonPositive where
   refined := trackResponseState track current epsilon epsilonPositive
-  refinesCurrent := trackResponseState_refines track current epsilon
-    epsilonPositive
-  accurate := trackResponseState_accurate track current epsilon epsilonPositive
   sample := trackResponseSample track current epsilon epsilonPositive
-  sampleValue := trackResponseSample_value track current epsilon epsilonPositive
-  sampleInside := trackResponseSample_inside track current epsilon epsilonPositive
-  residualLe := trackResponseSample_residual_le degreePositive track current
-    epsilon epsilonPositive
   approximants := trackBestApproximations track current epsilon epsilonPositive
-  approximantsNonempty := trackBestApproximations_nonempty track current epsilon
-    epsilonPositive
-  memApproximantsIff := fun pair => by
-    exact mem_bestApproximations_iff
-      (trackResponseSample track current epsilon epsilonPositive) pair
   next? := trackNextBestApproximation? track current epsilon epsilonPositive
-  nextSound := fun selected => by
-    exact nextBestApproximation?_sound selected
-  nextOrTerminal := fun best => by
-    exact nextBestApproximation_or_exactTerminal best
+  refinementLaws :=
+    { refinesCurrent := trackResponseState_refines track current epsilon
+        epsilonPositive
+      accurate := trackResponseState_accurate track current epsilon epsilonPositive
+      sampleValue := trackResponseSample_value track current epsilon epsilonPositive
+      sampleInside := trackResponseSample_inside track current epsilon epsilonPositive
+      residualLe := trackResponseSample_residual_le degreePositive track current
+        epsilon epsilonPositive }
+  approximationLaws :=
+    { approximantsNonempty := trackBestApproximations_nonempty track current epsilon
+        epsilonPositive
+      memApproximantsIff := fun pair => by
+        exact mem_bestApproximations_iff
+          (trackResponseSample track current epsilon epsilonPositive) pair
+      nextSound := fun selected => by
+        exact nextBestApproximation?_sound selected
+      nextOrTerminal := fun best => by
+        exact nextBestApproximation_or_exactTerminal best }
 
 /-- On any track best-approximation response, the next-best selector returns `none` iff the supplied best pair has
 zero error at the refined sample. -/

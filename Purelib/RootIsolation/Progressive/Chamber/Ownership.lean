@@ -1,6 +1,6 @@
 module
-meta import Purelib.Elab.ConstructiveInjectivity
 
+meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
@@ -14,30 +14,16 @@ import Purelib.RootIsolation.Owner.Local.Basic
 import Purelib.RootIsolation.Progressive.Chamber.State
 import Purelib.RootIsolation.Progressive.Continuation.Basic
 
+/-! Root ownership on certified simple-root chambers. -/
+
+public section
+
 open Purelib.Geometry.Rational
-
 open Purelib.Polynomial
-
 open Purelib.RootIsolation
 
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
 namespace Purelib.RootIsolation.Progressive.Chamber.Ownership
+
 open Purelib.Data.Gaussian
 
 /-! ## Effective algebraic closure on the certified simple-root locus -/
@@ -59,31 +45,13 @@ constructive_injectivity ChamberOwnership
 
 end Purelib.RootIsolation.Progressive.Chamber.Ownership
 
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
 namespace Purelib.RootIsolation.Progressive.Chamber.Basic.SimpleRootChamber
+
 open Purelib.Data.Gaussian
 
 /-- Every live owner of the executable continuation retains its original and
 uniquely determined finite owner index. -/
-def ownershipAt
+@[expose] def ownershipAt
     {reference : Dense.Gaussian.Coefficient.Progressive.Table.CoefficientTable} (chamber :
       Progressive.Chamber.Basic.SimpleRootChamber reference)
     (history : Progressive.Chamber.History.ChamberRequestHistory) (index : chamber.Index) :

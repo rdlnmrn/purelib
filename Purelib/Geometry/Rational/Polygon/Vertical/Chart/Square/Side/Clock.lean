@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Rational.Polygon.Vertical.Chart.Square.Side.Curve
-public import Purelib.Geometry.Plane.Point.RationalMap.Affine
+import Purelib.Geometry.Plane.Point.RationalMap.Affine
 import Purelib.Geometry.Plane.Point.Vector
 import Purelib.Geometry.Triangles.Crossing.Chain
 import Purelib.Polynomial.Multivariate.Evaluation

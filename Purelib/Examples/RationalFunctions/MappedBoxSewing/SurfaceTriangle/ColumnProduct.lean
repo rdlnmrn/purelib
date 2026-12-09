@@ -21,7 +21,6 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jac
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jacobian.Boundary.SurfaceReference
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.PhysicalSources.Relative
 
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 import Purelib.Geometry.Rational.Plane.Turn.Lifted.Sum
 import Purelib.RationalFunctions.Curve.Turning
@@ -41,7 +40,6 @@ import Purelib.Geometry.Plane.Metric.Curvature.Expressions
 import Purelib.Geometry.Plane.Metric.Connection.Expressions
 import Purelib.Geometry.Plane.Metric.Field.Pullback
 import Purelib.Geometry.Plane.Metric.Field
-import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Geometry.Plane.Point.RationalMap
@@ -50,9 +48,7 @@ import Purelib.RationalFunctions.Multivariate.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
 import Purelib.Geometry.Rational.Affine
-import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 import Purelib.Algebra.Quadratic.Pair.Basic
 import Purelib.Data.Gaussian.Basic
@@ -107,10 +103,10 @@ private theorem stationary_endpoints : (Traces.Sources.scans.get 0).traversal.te
   apply Sample.direction_eq_of_source_eq
   have first := congrArg Interval.Bounds.lower (Traces.Sources.scan_interval 0)
   have last := congrArg Interval.Bounds.upper (Traces.Sources.scan_interval 0)
-  exact (congrArg (Path.value (Traces.retained.get 0).outputPrepared.edge (1 : Rational)) last).trans
+  exact (congrArg (Path.value (Traces.retained.get 0).output.outputPrepared.edge (1 : Rational)) last).trans
     ((first_phase 1 (by decide) (by decide)).trans
       ((first_phase 0 (by decide) (by decide)).symm.trans
-        (congrArg (Path.value (Traces.retained.get 0).outputPrepared.edge (1 : Rational)) first).symm))
+        (congrArg (Path.value (Traces.retained.get 0).output.outputPrepared.edge (1 : Rational)) first).symm))
 
 /-- The retained phase occurrences meet in geometric order, including the constant corner intervals. -/
 private theorem phase_meets (index : Fin 6) : (phase index).traversal.terminal.direction =
@@ -170,7 +166,7 @@ turn, cut crossing or source-output identity is used to obtain it.
 -/
 private theorem product_value (index : Fin 6) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
     Path.value ((whole.get index).edges 1) 1 time = Pair.scale (productFactor index time)
-      (Path.value (Traces.retained.get (phaseIndex index)).outputPrepared.edge 1 time *
+      (Path.value (Traces.retained.get (phaseIndex index)).output.outputPrepared.edge 1 time *
         Path.value ((Coframe.Triangle.whole index).edges 1) 1 time) := by
   let point := nativePoint index time
   let ray := Coframe.Triangle.inputRay index time
@@ -178,7 +174,7 @@ private theorem product_value (index : Fin 6) (time : Rational) (lower : 0 ≤ t
     ⟨(1 - point.y ^ 2) * ray.x - 2 * (1 + point.x) * point.y * ray.y,
       2 * point.y * ray.x + 2 * (1 + point.x) * ray.y⟩
   have original := PhysicalSources.Relative.product_position_scalar point.x point.y ray.x ray.y
-  have product : Path.value (Traces.retained.get (phaseIndex index)).outputPrepared.edge 1 time *
+  have product : Path.value (Traces.retained.get (phaseIndex index)).output.outputPrepared.edge 1 time *
       Path.value ((Coframe.Triangle.whole index).edges 1) 1 time =
       Pair.scale ((1 + point.y ^ 2) ^ 2) image := by
     rewrite [phase_value index time lower upper, coframe_value index time]
@@ -330,7 +326,6 @@ private theorem product_carries :
         (normalized 0).traversal.initial.direction :=
   Comparison.sum_product_crossings_of_paths phase normalized normalized physical (by decide)
     product_crossings JacobianTriangle.word phase_path normalized_path
-
 
 end Column
 

@@ -45,6 +45,8 @@ variable {leftColumns leftRows rightColumns rightRows : Nat}
   {leftCuts : GridCuts leftGeometry} {rightCuts : GridCuts rightGeometry} {leftBox rightBox : Box}
   {left : ObservationMesh leftCuts leftBox} {right : ObservationMesh rightCuts rightBox} {depth : Nat}
 
+open Purelib.Riemann.Paths.RectangularPairedSegments (PairedSegmentPiece)
+
 /-- Transport through exact interval-list equality preserves the original bounded-index interval. -/
 private theorem interval_cast {first last : List PreparedAxisPartitions.Interval} (equal : first =
   last)
@@ -79,7 +81,11 @@ theorem left_corner {rightRow : Fin right.partition.y.intervals.length} {height 
   · refine (congrArg (fun vertex => trace.leftValue values (trace.vertices.indexed vertex))
       (ite_eq_right (by decide : false ≠ true))).trans ?_
     rw [leftValue, trace.first_point, trace.first_index, side.pieces_eq]
-    dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox]
+    dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox,
+      PairedSegmentPiece.leftColumn,
+      PairedSegmentPiece.leftRow,
+      PairedSegmentPiece.rightColumn,
+      PairedSegmentPiece.rightRow]
     rw [equal]
     dsimp only [exteriorCornerOwner, PreparedRectangleCuts.corner,
       PreparedRectangleCuts.intervalBox]
@@ -87,7 +93,11 @@ theorem left_corner {rightRow : Fin right.partition.y.intervals.length} {height 
   · refine (congrArg (fun vertex => trace.leftValue values (trace.vertices.indexed vertex))
       (ite_eq_right (by decide : false ≠ true))).trans ?_
     rw [leftValue, trace.first_point, trace.first_index, side.pieces_eq]
-    dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox]
+    dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox,
+      PairedSegmentPiece.leftColumn,
+      PairedSegmentPiece.leftRow,
+      PairedSegmentPiece.rightColumn,
+      PairedSegmentPiece.rightRow]
     rw [equal]
     dsimp only [exteriorCornerOwner, PreparedRectangleCuts.corner,
       PreparedRectangleCuts.intervalBox]
@@ -95,7 +105,11 @@ theorem left_corner {rightRow : Fin right.partition.y.intervals.length} {height 
   · refine (congrArg (fun vertex => trace.leftValue values (trace.vertices.indexed vertex))
       (ite_eq_left (Eq.refl true))).trans ?_
     rw [leftValue, trace.last_point, trace.last_index, side.pieces_eq]
-    dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox]
+    dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox,
+      PairedSegmentPiece.leftColumn,
+      PairedSegmentPiece.leftRow,
+      PairedSegmentPiece.rightColumn,
+      PairedSegmentPiece.rightRow]
     rw [equal]
     dsimp only [exteriorCornerOwner, PreparedRectangleCuts.corner,
       PreparedRectangleCuts.intervalBox]
@@ -103,7 +117,11 @@ theorem left_corner {rightRow : Fin right.partition.y.intervals.length} {height 
   · refine (congrArg (fun vertex => trace.leftValue values (trace.vertices.indexed vertex))
       (ite_eq_left (Eq.refl true))).trans ?_
     rw [leftValue, trace.last_point, trace.last_index, side.pieces_eq]
-    dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox]
+    dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox,
+      PairedSegmentPiece.leftColumn,
+      PairedSegmentPiece.leftRow,
+      PairedSegmentPiece.rightColumn,
+      PairedSegmentPiece.rightRow]
     rw [equal]
     dsimp only [exteriorCornerOwner, PreparedRectangleCuts.corner,
       PreparedRectangleCuts.intervalBox]
@@ -141,7 +159,11 @@ theorem right_corner {leftRow : Fin left.partition.y.intervals.length} {height :
   · refine (congrArg (fun vertex => trace.rightValue values (trace.vertices.indexed vertex))
       (ite_eq_right (by decide : false ≠ true))).trans ?_
     rw [rightValue, trace.first_point, trace.first_index, side.pieces_eq]
-    dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox]
+    dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox,
+      PairedSegmentPiece.leftColumn,
+      PairedSegmentPiece.leftRow,
+      PairedSegmentPiece.rightColumn,
+      PairedSegmentPiece.rightRow]
     rw [firstIndex]
     dsimp only [exteriorCornerOwner, PreparedRectangleCuts.corner,
       PreparedRectangleCuts.intervalBox]
@@ -152,7 +174,11 @@ theorem right_corner {leftRow : Fin left.partition.y.intervals.length} {height :
   · refine (congrArg (fun vertex => trace.rightValue values (trace.vertices.indexed vertex))
       (ite_eq_right (by decide : false ≠ true))).trans ?_
     rw [rightValue, trace.first_point, trace.first_index, side.pieces_eq]
-    dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox]
+    dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox,
+      PairedSegmentPiece.leftColumn,
+      PairedSegmentPiece.leftRow,
+      PairedSegmentPiece.rightColumn,
+      PairedSegmentPiece.rightRow]
     rw [firstIndex]
     dsimp only [exteriorCornerOwner, PreparedRectangleCuts.corner,
       PreparedRectangleCuts.intervalBox]
@@ -163,7 +189,11 @@ theorem right_corner {leftRow : Fin left.partition.y.intervals.length} {height :
   · refine (congrArg (fun vertex => trace.rightValue values (trace.vertices.indexed vertex))
       (ite_eq_left (Eq.refl true))).trans ?_
     rw [rightValue, trace.last_point, trace.last_index, side.pieces_eq]
-    dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox]
+    dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox,
+      PairedSegmentPiece.leftColumn,
+      PairedSegmentPiece.leftRow,
+      PairedSegmentPiece.rightColumn,
+      PairedSegmentPiece.rightRow]
     rw [lastIndex]
     dsimp only [exteriorCornerOwner, PreparedRectangleCuts.corner,
       PreparedRectangleCuts.intervalBox]
@@ -174,7 +204,11 @@ theorem right_corner {leftRow : Fin left.partition.y.intervals.length} {height :
   · refine (congrArg (fun vertex => trace.rightValue values (trace.vertices.indexed vertex))
       (ite_eq_left (Eq.refl true))).trans ?_
     rw [rightValue, trace.last_point, trace.last_index, side.pieces_eq]
-    dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox]
+    dsimp only [BoxOwner.horizontalPiece, PreparedRectangleCuts.intervalBox,
+      PairedSegmentPiece.leftColumn,
+      PairedSegmentPiece.leftRow,
+      PairedSegmentPiece.rightColumn,
+      PairedSegmentPiece.rightRow]
     rw [lastIndex]
     dsimp only [exteriorCornerOwner, PreparedRectangleCuts.corner,
       PreparedRectangleCuts.intervalBox]
@@ -211,7 +245,11 @@ theorem left_corner {rightColumn : Fin right.partition.x.intervals.length} {hori
   · refine (congrArg (fun vertex => trace.leftValue values (trace.vertices.indexed vertex))
       (ite_eq_right (by decide : false ≠ true))).trans ?_
     rw [leftValue, trace.first_point, trace.first_index, side.pieces_eq]
-    dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox]
+    dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox,
+      PairedSegmentPiece.leftColumn,
+      PairedSegmentPiece.leftRow,
+      PairedSegmentPiece.rightColumn,
+      PairedSegmentPiece.rightRow]
     rw [equal]
     dsimp only [exteriorCornerOwner, PreparedRectangleCuts.corner,
       PreparedRectangleCuts.intervalBox]
@@ -219,7 +257,11 @@ theorem left_corner {rightColumn : Fin right.partition.x.intervals.length} {hori
   · refine (congrArg (fun vertex => trace.leftValue values (trace.vertices.indexed vertex))
       (ite_eq_right (by decide : false ≠ true))).trans ?_
     rw [leftValue, trace.first_point, trace.first_index, side.pieces_eq]
-    dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox]
+    dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox,
+      PairedSegmentPiece.leftColumn,
+      PairedSegmentPiece.leftRow,
+      PairedSegmentPiece.rightColumn,
+      PairedSegmentPiece.rightRow]
     rw [equal]
     dsimp only [exteriorCornerOwner, PreparedRectangleCuts.corner,
       PreparedRectangleCuts.intervalBox]
@@ -227,7 +269,11 @@ theorem left_corner {rightColumn : Fin right.partition.x.intervals.length} {hori
   · refine (congrArg (fun vertex => trace.leftValue values (trace.vertices.indexed vertex))
       (ite_eq_left (Eq.refl true))).trans ?_
     rw [leftValue, trace.last_point, trace.last_index, side.pieces_eq]
-    dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox]
+    dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox,
+      PairedSegmentPiece.leftColumn,
+      PairedSegmentPiece.leftRow,
+      PairedSegmentPiece.rightColumn,
+      PairedSegmentPiece.rightRow]
     rw [equal]
     dsimp only [exteriorCornerOwner, PreparedRectangleCuts.corner,
       PreparedRectangleCuts.intervalBox]
@@ -235,7 +281,11 @@ theorem left_corner {rightColumn : Fin right.partition.x.intervals.length} {hori
   · refine (congrArg (fun vertex => trace.leftValue values (trace.vertices.indexed vertex))
       (ite_eq_left (Eq.refl true))).trans ?_
     rw [leftValue, trace.last_point, trace.last_index, side.pieces_eq]
-    dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox]
+    dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox,
+      PairedSegmentPiece.leftColumn,
+      PairedSegmentPiece.leftRow,
+      PairedSegmentPiece.rightColumn,
+      PairedSegmentPiece.rightRow]
     rw [equal]
     dsimp only [exteriorCornerOwner, PreparedRectangleCuts.corner,
       PreparedRectangleCuts.intervalBox]
@@ -272,7 +322,11 @@ theorem right_corner {leftColumn : Fin left.partition.x.intervals.length} {horiz
   · refine (congrArg (fun vertex => trace.rightValue values (trace.vertices.indexed vertex))
       (ite_eq_right (by decide : false ≠ true))).trans ?_
     rw [rightValue, trace.first_point, trace.first_index, side.pieces_eq]
-    dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox]
+    dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox,
+      PairedSegmentPiece.leftColumn,
+      PairedSegmentPiece.leftRow,
+      PairedSegmentPiece.rightColumn,
+      PairedSegmentPiece.rightRow]
     rw [firstIndex]
     dsimp only [exteriorCornerOwner, PreparedRectangleCuts.corner,
       PreparedRectangleCuts.intervalBox]
@@ -282,7 +336,11 @@ theorem right_corner {leftColumn : Fin left.partition.x.intervals.length} {horiz
   · refine (congrArg (fun vertex => trace.rightValue values (trace.vertices.indexed vertex))
       (ite_eq_right (by decide : false ≠ true))).trans ?_
     rw [rightValue, trace.first_point, trace.first_index, side.pieces_eq]
-    dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox]
+    dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox,
+      PairedSegmentPiece.leftColumn,
+      PairedSegmentPiece.leftRow,
+      PairedSegmentPiece.rightColumn,
+      PairedSegmentPiece.rightRow]
     rw [firstIndex]
     dsimp only [exteriorCornerOwner, PreparedRectangleCuts.corner,
       PreparedRectangleCuts.intervalBox]
@@ -292,7 +350,11 @@ theorem right_corner {leftColumn : Fin left.partition.x.intervals.length} {horiz
   · refine (congrArg (fun vertex => trace.rightValue values (trace.vertices.indexed vertex))
       (ite_eq_left (Eq.refl true))).trans ?_
     rw [rightValue, trace.last_point, trace.last_index, side.pieces_eq]
-    dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox]
+    dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox,
+      PairedSegmentPiece.leftColumn,
+      PairedSegmentPiece.leftRow,
+      PairedSegmentPiece.rightColumn,
+      PairedSegmentPiece.rightRow]
     rw [lastIndex]
     dsimp only [exteriorCornerOwner, PreparedRectangleCuts.corner,
       PreparedRectangleCuts.intervalBox]
@@ -302,7 +364,11 @@ theorem right_corner {leftColumn : Fin left.partition.x.intervals.length} {horiz
   · refine (congrArg (fun vertex => trace.rightValue values (trace.vertices.indexed vertex))
       (ite_eq_left (Eq.refl true))).trans ?_
     rw [rightValue, trace.last_point, trace.last_index, side.pieces_eq]
-    dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox]
+    dsimp only [BoxOwner.verticalPiece, PreparedRectangleCuts.intervalBox,
+      PairedSegmentPiece.leftColumn,
+      PairedSegmentPiece.leftRow,
+      PairedSegmentPiece.rightColumn,
+      PairedSegmentPiece.rightRow]
     rw [lastIndex]
     dsimp only [exteriorCornerOwner, PreparedRectangleCuts.corner,
       PreparedRectangleCuts.intervalBox]

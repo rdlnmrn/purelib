@@ -25,36 +25,18 @@ import Purelib.Polynomial.Power.Gaussian
 import Purelib.RootIsolation.Owner.Local.Basic
 import Purelib.RootIsolation.Progressive.Chamber.Frame
 
+/-! Chamber paths for small equal-norm power-family moves. -/
+
+public section
+
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.RootIsolation.Owner.Bridge.Basic (OwnerBridge)
 open Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Budget (GlobalMoveSmall)
-
 open Purelib
-
 open Purelib.Data
-
 open Purelib.Geometry.Rational
-
 open Purelib.RootIsolation
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
 
 namespace Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Path
 
@@ -66,7 +48,7 @@ open Purelib.Data.Gaussian
 
 Transport its polynomial identities to the source and intermediate target chamber frames while retaining the same box.
 -/
-def moveBridge
+@[expose] def moveBridge
     {source target : Canonical}
     (sourceNonzero : source ≠ 0) (targetNonzero : target ≠ 0)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
@@ -88,31 +70,6 @@ def moveBridge
     (Frame.Basic.chamberFrame_polynomial sourceNonzero degree degreeAtLeastTwo).symm
     (Frame.transportedFrame_polynomial sourceNonzero targetNonzero degree
       degreeAtLeastTwo small.toMoveSmall).symm
-end Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Path
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Path
-
-open Purelib.Data.Gaussian
 
 /-- The forward move bridge retains exactly the corresponding source chamber owner box. -/
 @[simp] theorem moveBridge_box
@@ -131,34 +88,9 @@ open Purelib.Data.Gaussian
       ((Frame.Basic.chamberFrame sourceNonzero degree degreeAtLeastTwo).owner index)).box =
     ((Frame.Basic.chamberFrame sourceNonzero degree degreeAtLeastTwo).owner index).box
   exact Owner.Local.Transport.castOwner_box _ _
-end Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Path
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Path
-
-open Purelib.Data.Gaussian
 
 /-- Build the chamber overlap from the original same-label matching and forward Rouché bridges. -/
-def moveOverlap
+@[expose] def moveOverlap
     {source target : Canonical}
     (sourceNonzero : source ≠ 0) (targetNonzero : target ≠ 0)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
@@ -180,36 +112,12 @@ def moveOverlap
       Data.Fin.Bijection.cast_forward]
     rw (config := {transparency := .default}) [Frame.transportedFrame_owner_box]
     exact Box.refines_refl _
-end Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Path
 
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Path
-
-open Purelib.Data.Gaussian
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 
 /-- A complete finite chamber step: first carry the old boxes by Rouché,
 then rebase through a refined common target-polynomial box. -/
-def smallMovePath
+@[expose] def smallMovePath
     {source target : Canonical}
     (sourceNonzero : source ≠ 0) (targetNonzero : target ≠ 0)
     (equalNorm : normSq source = normSq target)
@@ -240,7 +148,7 @@ inductive EqualNormChain (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.
       EqualNormChain degree degreeAtLeastTwo sourceNonzero finishNonzero
 
 /-- Lower an arbitrary equal-norm parameter chain to its composite certified chamber path. -/
-def EqualNormChain.toChamberPath {degree : RootDegree} {degreeAtLeastTwo : 2 ≤ degree.value}
+@[expose] def EqualNormChain.toChamberPath {degree : RootDegree} {degreeAtLeastTwo : 2 ≤ degree.value}
     {start finish : Canonical} {startNonzero : start ≠ 0} {finishNonzero : finish ≠ 0} :
     EqualNormChain degree degreeAtLeastTwo startNonzero finishNonzero →
       Chamber.Path.Basic.ChamberPath
@@ -252,7 +160,7 @@ def EqualNormChain.toChamberPath {degree : RootDegree} {degreeAtLeastTwo : 2 ≤
         remaining.toChamberPath
 
 /-- Compose two compatible equal-norm chains at their shared intermediate parameter. -/
-def EqualNormChain.append {degree : RootDegree} {degreeAtLeastTwo : 2 ≤ degree.value}
+@[expose] def EqualNormChain.append {degree : RootDegree} {degreeAtLeastTwo : 2 ≤ degree.value}
     {first middle last : Canonical}
     {firstNonzero : first ≠ 0} {middleNonzero : middle ≠ 0} {lastNonzero : last ≠ 0} :
     EqualNormChain degree degreeAtLeastTwo firstNonzero middleNonzero →
@@ -263,23 +171,12 @@ def EqualNormChain.append {degree : RootDegree} {degreeAtLeastTwo : 2 ≤ degree
       .cons sourceNonzero middleNonzero equalNorm small (remaining.append second)
 
 /-- Iterate a closed equal-norm loop around an arbitrary nonzero basepoint `base ≠ 0` `turns` times. -/
-def EqualNormChain.repeatClosed {degree : RootDegree} {degreeAtLeastTwo : 2 ≤ degree.value}
+@[expose] def EqualNormChain.repeatClosed {degree : RootDegree} {degreeAtLeastTwo : 2 ≤ degree.value}
     {base : Canonical} {baseNonzero : base ≠ 0}
     (loop : EqualNormChain degree degreeAtLeastTwo baseNonzero baseNonzero) :
     Nat → EqualNormChain degree degreeAtLeastTwo baseNonzero baseNonzero
   | 0 => .nil baseNonzero
   | n + 1 => loop.append (loop.repeatClosed n)
-
-end Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Path
-
-end
-
-section
-public section
-
-namespace Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Path
-
-open Purelib.Data.Gaussian
 
 /-- Lowering preserves chain composition as chamber-path concatenation. -/
 theorem EqualNormChain.toChamberPath_append {degree : RootDegree} {degreeAtLeastTwo : 2 ≤ degree.value}

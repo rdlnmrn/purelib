@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Embedding
+import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Embedding
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Fin.Rational

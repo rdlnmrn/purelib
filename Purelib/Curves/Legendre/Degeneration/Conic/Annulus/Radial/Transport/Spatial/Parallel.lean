@@ -106,32 +106,78 @@ theorem interval_inside (regular : parameter ≠ criticalValue site)
   ClearBoxPaths.Route (Paths.polynomial parameter) (box site parameter quarter first regular)
     (coordinate site parameter 2 quarter positive first) (coordinate site parameter 2 quarter positive last)
 
+set_option genInjectivity false in
+/-- Factory equalities for the retained reading caches, sharp clearance and spatial route of one spatial block. -/
+structure GeometryLaws (reading : Reading actual first firstInside) (targetReading : Reading actual last lastInside)
+    (regular : parameter ≠ criticalValue site) (payment : (last - first) ^ 2 ≤ quarterRadius 1 7)
+    (source : Reading actual first firstInside) (target : Reading actual last lastInside)
+    (clearance : ClearanceType (quarter := quarter) (first := first) regular)
+    (route : RouteType (positive := positive) (quarter := quarter) (first := first) (last := last) regular) :
+    Prop where
+  /-- The complete source Reading is the supplied original cache. -/
+  source_eq : source = reading
+  /-- The complete target Reading is the supplied original cache. -/
+  target_eq : target = targetReading
+  /-- The clearance is the whole original factory on the same parameter, quarter source and admission proof. -/
+  clearance_eq : clearance = Radial.Clearance.clearance site parameter (Waist.direction quarter first)
+    regular actual.data.bound
+  /-- The spatial Route is the whole original paid factory using the identical retained clearance cache. -/
+  route_eq : route = ClearBoxPaths.Route.build clearance
+    (coordinate site parameter 2 quarter positive first) (coordinate site parameter 2 quarter positive last)
+    (source_inside (positive := positive) regular)
+    (target_inside (positive := positive) regular payment)
+
+set_option genInjectivity false in
 /-- The two original Reading caches and whole sharp-clearance/route factories retained for one actual spatial block.
 
-Each value is an existing parent container. The exact subtype equations bind
+Each value is an existing parent container. The exact field equations bind
 the retained reading pair, region clearance and paid L route to their original
 inputs and completed factories. No root request or owner attachment occurs in
 this geometry construction, so later covered blocks accept genuine handoffs.
 -/
-@[expose] def Geometry (reading : Reading actual first firstInside) (targetReading : Reading actual last lastInside)
+structure Geometry (reading : Reading actual first firstInside) (targetReading : Reading actual last lastInside)
     (regular : parameter ≠ criticalValue site)
-    (payment : (last - first) ^ 2 ≤ quarterRadius 1 7) : Type 1 :=
-  { retained : Reading actual first firstInside × Reading actual last lastInside //
-      retained.1 = reading ∧ retained.2 = targetReading } ×
-    Σ clearance : { retained : ClearanceType (quarter := quarter) (first := first) regular //
-        retained = Radial.Clearance.clearance site parameter (Waist.direction quarter first)
-          regular actual.data.bound },
-      { route : RouteType (positive := positive) (quarter := quarter) (first := first) (last := last) regular //
-        route = ClearBoxPaths.Route.build clearance.val
-          (coordinate site parameter 2 quarter positive first) (coordinate site parameter 2 quarter positive last)
-          (source_inside (positive := positive) regular)
-          (target_inside (positive := positive) regular payment) }
+    (payment : (last - first) ^ 2 ≤ quarterRadius 1 7) : Type 1 where
+  /-- The identical entire original source Reading retained beside the spatial geometry. -/
+  source : Reading actual first firstInside
+  /-- The identical entire original target Reading with its separate original cofactor/cubic channels. -/
+  target : Reading actual last lastInside
+  /-- The complete original branch-factor RegionClearance cache retained by this geometry. -/
+  clearance : ClearanceType (quarter := quarter) (first := first) regular
+  /-- The complete original spatial L Route retained on that exact branch-factor-clear square. -/
+  route : RouteType (positive := positive) (quarter := quarter) (first := first) (last := last) regular
+  /-- Factory equalities certifying the retained readings, clearance and spatial route. -/
+  laws : GeometryLaws reading targetReading regular payment source target clearance route
 
 namespace Geometry
 
 variable {reading : Reading actual first firstInside} {targetReading : Reading actual last lastInside}
 variable {regular : parameter ≠ criticalValue site}
 variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
+
+/-- The complete source Reading is the supplied original cache. -/
+theorem source_eq (geometry : Geometry reading targetReading regular payment) :
+    geometry.source = reading :=
+  geometry.laws.source_eq
+
+/-- The complete target Reading is the supplied original cache. -/
+theorem target_eq (geometry : Geometry reading targetReading regular payment) :
+    geometry.target = targetReading :=
+  geometry.laws.target_eq
+
+/-- The clearance is the whole original factory on the same parameter, quarter source and admission proof. -/
+theorem clearance_eq (geometry : Geometry reading targetReading regular payment) :
+    geometry.clearance = Radial.Clearance.clearance site parameter (Waist.direction quarter first)
+      regular actual.data.bound :=
+  geometry.laws.clearance_eq
+
+/-- The spatial Route is the whole original paid factory using the identical retained clearance cache. -/
+theorem route_eq (geometry : Geometry reading targetReading regular payment) :
+    geometry.route = ClearBoxPaths.Route.build geometry.clearance
+      (coordinate site parameter 2 quarter positive first) (coordinate site parameter 2 quarter positive last)
+      (source_inside (positive := positive) regular)
+      (target_inside (positive := positive) regular payment) :=
+  geometry.laws.route_eq
 
 /-- Retain completed sharp geometry with the identical original reading caches and factory equations. -/
 @[expose] def ofCompleted (reading : Reading actual first firstInside) (targetReading : Reading actual last lastInside)
@@ -143,7 +189,7 @@ variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
       (coordinate site parameter 2 quarter positive first) (coordinate site parameter 2 quarter positive last)
       (source_inside (positive := positive) regular)
       (target_inside (positive := positive) regular payment)) : Geometry reading targetReading regular payment :=
-  ⟨⟨⟨reading, targetReading⟩, rfl, rfl⟩, ⟨⟨clearance, clearance_eq⟩, ⟨route, route_eq⟩⟩⟩
+  ⟨reading, targetReading, clearance, route, ⟨rfl, rfl, clearance_eq, route_eq⟩⟩
 
 /-- Compute the factor-paid clearance and actual spatial Route once, retaining both supplied Reading caches. -/
 def build (reading : Reading actual first firstInside) (targetReading : Reading actual last lastInside)
@@ -160,26 +206,6 @@ def build (reading : Reading actual first firstInside) (targetReading : Reading 
       (target_inside (positive := positive) regular payment)
   ofCompleted reading targetReading clearance retainedClearance.property route rfl
 
-/-- Read the identical entire original source Reading retained beside the spatial geometry. -/
-@[expose] def source (geometry : Geometry reading targetReading regular payment) : Reading actual first firstInside :=
-  geometry.1.val.1
-
-/-- Read the identical entire original target Reading with its separate original cofactor/cubic channels. -/
-@[expose] def target (geometry : Geometry reading targetReading regular payment) : Reading actual last lastInside :=
-  geometry.1.val.2
-
-/-- The complete source Reading is the supplied original cache. -/
-theorem source_eq (geometry : Geometry reading targetReading regular payment) : geometry.source = reading :=
-  geometry.1.property.1
-
-/-- The complete target Reading is the supplied original cache. -/
-theorem target_eq (geometry : Geometry reading targetReading regular payment) : geometry.target = targetReading :=
-  geometry.1.property.2
-
-/-- Read the complete original branch-factor RegionClearance cache retained by this geometry. -/
-@[expose] def clearance (geometry : Geometry reading targetReading regular payment) :
-    ClearanceType (quarter := quarter) (first := first) regular := geometry.2.1.val
-
 /-- Build an actual finite rectangular model cover from this same retained sharp geometry and source Owner.
 
 The original factor-clear radius proves box properness, and the original
@@ -194,23 +220,6 @@ def primitiveCover (geometry : Geometry reading targetReading regular payment)
   RectangularPatch.acquireAt geometry.clearance
     (Box.Square.Centered.centeredSquare_proper _ (Radial.Clearance.radius_positive site parameter regular))
     (coordinate site parameter 2 quarter positive first) (source_inside (positive := positive) regular) sourceOwner
-
-/-- The clearance is the whole original factory on the same parameter, quarter source and intrinsic admission proof. -/
-theorem clearance_eq (geometry : Geometry reading targetReading regular payment) : geometry.clearance =
-    Radial.Clearance.clearance site parameter (Waist.direction quarter first) regular actual.data.bound :=
-  geometry.2.1.property
-
-/-- Read the complete original spatial L Route retained on that exact branch-factor-clear square. -/
-@[expose] def route (geometry : Geometry reading targetReading regular payment) :
-    RouteType (positive := positive) (quarter := quarter) (first := first) (last := last) regular := geometry.2.2.val
-
-/-- The spatial Route is the whole original paid factory using the identical retained clearance cache. -/
-theorem route_eq (geometry : Geometry reading targetReading regular payment) : geometry.route =
-    ClearBoxPaths.Route.build geometry.clearance
-      (coordinate site parameter 2 quarter positive first) (coordinate site parameter 2 quarter positive last)
-      (source_inside (positive := positive) regular)
-      (target_inside (positive := positive) regular payment) :=
-  geometry.2.2.property
 
 /-- Retaining completed geometry preserves its entire original clearance value. -/
 theorem ofCompleted_clearance (reading : Reading actual first firstInside)
@@ -666,6 +675,39 @@ theorem mesh_inside (depth : Nat) : Inside (0 :: DyadicTrace.tail depth (0 : Fra
   | head => exact ⟨Fraction.Order.Basic.le_refl _, by decide +kernel⟩
   | tail _ retained => exact DyadicTrace.tail_inside depth (by decide +kernel) retained
 
+section
+
+attribute [local irreducible] Readings.ofLeg Readings.Samples.build Readings.Edges.ofLeg
+  Readings.Edges.chain DyadicTrace.tail coordinate
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add
+
+set_option genInjectivity false in
+/-- Factory equalities for the retained reading, sample, edge and chain banks of one sampled root trace. -/
+structure RootTraceLaws (leg : Leg site parameter quarter) {budgetAccuracy : Leg.TraceAccuracy leg}
+    (budget : Leg.TraceBudget leg budgetAccuracy)
+    (readings : Readings leg.actual
+      (0 :: DyadicTrace.tail budget.selection.stage (0 : Fraction.Rational) 1)
+      (mesh_inside budget.selection.stage))
+    (samples : Readings.Samples readings (leg.source.traceRequest leg.regular))
+    (edges : Readings.Edges samples)
+    (chain : SquareRootTrace.Chain (Paths.polynomial parameter) samples.head.2.val samples.tail.values
+      (coordinate site parameter 2 quarter (by decide +kernel) 0)
+      ((DyadicTrace.tail budget.selection.stage (0 : Fraction.Rational) 1).map
+        (coordinate site parameter 2 quarter (by decide +kernel)))) : Prop where
+  /-- The Reading bank is the exact original producer on this same Leg and selected mesh. -/
+  readings_eq : readings = Readings.ofLeg leg
+    (0 :: DyadicTrace.tail budget.selection.stage (0 : Fraction.Rational) 1)
+    (mesh_inside budget.selection.stage)
+  /-- The complete retained sample bank is the original once-materialized producer on those same Reading entries. -/
+  samples_eq : samples = Readings.Samples.build readings (leg.source.traceRequest leg.regular)
+  /-- Every retained Edge is from the same budget, actual Reading bank and actual product bank. -/
+  edges_eq : edges = Readings.Edges.ofLeg leg budget readings samples
+  /-- The complete retained Chain is the original direct fold of the same stored Edge bank. -/
+  chain_eq : chain = Readings.Edges.chain edges
+
+set_option genInjectivity false in
 /-- An exact cache view of one original sampled Chain and its actual retained vertex and edge banks.
 
 Only original dependent containers, original Reading/ResidualObservation/
@@ -673,24 +715,52 @@ Edge values and the original Chain are retained. The additional invariant is
 literal shared endpoint consumption: edges use the cached product entries,
 and the Chain folds those same Edge values without producer calls.
 -/
-@[expose] def RootTrace (leg : Leg site parameter quarter) {budgetAccuracy : Leg.TraceAccuracy leg}
-    (budget : Leg.TraceBudget leg budgetAccuracy) : Type 1 :=
-  let times := DyadicTrace.tail budget.selection.stage (0 : Fraction.Rational) 1
-  Σ readings : {retained : Readings leg.actual (0 :: times) (mesh_inside budget.selection.stage) //
-      retained = Readings.ofLeg leg (0 :: times) (mesh_inside budget.selection.stage)},
-  Σ samples : {retained : Readings.Samples readings.val (leg.source.traceRequest leg.regular) //
-      retained = Readings.Samples.build readings.val (leg.source.traceRequest leg.regular)},
-  Σ edges : {retained : Readings.Edges samples.val //
-      retained = Readings.Edges.ofLeg leg budget readings.val samples.val},
-    {retained : SquareRootTrace.Chain (Paths.polynomial parameter) samples.val.head.2.val samples.val.tail.values
-        (coordinate site parameter 2 quarter (by decide +kernel) 0)
-        (times.map (coordinate site parameter 2 quarter (by decide +kernel))) //
-      retained = Readings.Edges.chain edges.val}
+structure RootTrace (leg : Leg site parameter quarter) {budgetAccuracy : Leg.TraceAccuracy leg}
+    (budget : Leg.TraceBudget leg budgetAccuracy) : Type 1 where
+  /-- The identical complete original Reading bank at the actual selected depth. -/
+  readings : Readings leg.actual
+    (0 :: DyadicTrace.tail budget.selection.stage (0 : Fraction.Rational) 1)
+    (mesh_inside budget.selection.stage)
+  /-- The stored original observation/product bank without another request or multiplication. -/
+  samples : Readings.Samples readings (leg.source.traceRequest leg.regular)
+  /-- The stored complete Edge bank with its exact neighboring cached endpoints. -/
+  edges : Readings.Edges samples
+  /-- The original sampled Chain retaining those same complete Edge values and literal shared endpoints. -/
+  chain : SquareRootTrace.Chain (Paths.polynomial parameter) samples.head.2.val samples.tail.values
+    (coordinate site parameter 2 quarter (by decide +kernel) 0)
+    ((DyadicTrace.tail budget.selection.stage (0 : Fraction.Rational) 1).map
+      (coordinate site parameter 2 quarter (by decide +kernel)))
+  /-- Factory equalities certifying the stored reading, sample, edge and chain banks. -/
+  laws : RootTraceLaws leg budget readings samples edges chain
+
+end
 
 namespace RootTrace
 
 variable {leg : Leg site parameter quarter} {budgetAccuracy : Leg.TraceAccuracy leg}
 variable {budget : Leg.TraceBudget leg budgetAccuracy}
+
+/-- The Reading bank is the exact original producer on this same Leg and selected mesh. -/
+theorem readings_eq (trace : RootTrace leg budget) :
+    trace.readings = Readings.ofLeg leg
+      (0 :: DyadicTrace.tail budget.selection.stage (0 : Fraction.Rational) 1)
+      (mesh_inside budget.selection.stage) :=
+  trace.laws.readings_eq
+
+/-- The complete retained sample bank is the original once-materialized producer on those same Reading entries. -/
+theorem samples_eq (trace : RootTrace leg budget) :
+    trace.samples = Readings.Samples.build trace.readings (leg.source.traceRequest leg.regular) :=
+  trace.laws.samples_eq
+
+/-- Every retained Edge is from the same budget, actual Reading bank and actual product bank. -/
+theorem edges_eq (trace : RootTrace leg budget) :
+    trace.edges = Readings.Edges.ofLeg leg budget trace.readings trace.samples :=
+  trace.laws.edges_eq
+
+/-- The complete retained Chain is the original direct fold of the same stored Edge bank. -/
+theorem chain_eq (trace : RootTrace leg budget) :
+    trace.chain = Readings.Edges.chain trace.edges :=
+  trace.laws.chain_eq
 
 /-- Materialize every original endpoint Reading/request/product once, then consume the same neighboring edge caches.
 
@@ -706,42 +776,7 @@ comparison is a separate certificate and is not presumed by this builder.
   let samples := Readings.Samples.build readings (leg.source.traceRequest leg.regular)
   let edges := Readings.Edges.ofLeg leg budget readings samples
   let chain := Readings.Edges.chain edges
-  ⟨⟨readings, rfl⟩, ⟨⟨samples, rfl⟩, ⟨⟨edges, rfl⟩, ⟨chain, rfl⟩⟩⟩⟩
-
-/-- Read the identical complete original Reading bank at the actual selected depth. -/
-@[expose] def readings (trace : RootTrace leg budget) :
-    Readings leg.actual (0 :: DyadicTrace.tail budget.selection.stage (0 : Fraction.Rational) 1)
-      (mesh_inside budget.selection.stage) := trace.1.val
-
-/-- The Reading bank is the exact original producer on this same Leg and selected mesh. -/
-theorem readings_eq (trace : RootTrace leg budget) : trace.readings =
-    Readings.ofLeg leg (0 :: DyadicTrace.tail budget.selection.stage (0 : Fraction.Rational) 1)
-      (mesh_inside budget.selection.stage) := trace.1.property
-
-/-- Read the stored original observation/product bank without another request or multiplication. -/
-@[expose] def samples (trace : RootTrace leg budget) :
-    Readings.Samples trace.readings (leg.source.traceRequest leg.regular) := trace.2.1.val
-
-/-- The complete retained sample bank is the original once-materialized producer on those same Reading entries. -/
-theorem samples_eq (trace : RootTrace leg budget) : trace.samples =
-    Readings.Samples.build trace.readings (leg.source.traceRequest leg.regular) := trace.2.1.property
-
-/-- Read the stored complete Edge bank with its exact neighboring cached endpoints. -/
-@[expose] def edges (trace : RootTrace leg budget) : Readings.Edges trace.samples := trace.2.2.1.val
-
-/-- Every retained Edge is from the same budget, actual Reading bank and actual product bank. -/
-theorem edges_eq (trace : RootTrace leg budget) : trace.edges =
-    Readings.Edges.ofLeg leg budget trace.readings trace.samples := trace.2.2.1.property
-
-/-- Read the original sampled Chain retaining those same complete Edge values and literal shared endpoints. -/
-@[expose] def chain (trace : RootTrace leg budget) :
-    SquareRootTrace.Chain (Paths.polynomial parameter) trace.samples.head.2.val trace.samples.tail.values
-      (coordinate site parameter 2 quarter (by decide +kernel) 0)
-      ((DyadicTrace.tail budget.selection.stage (0 : Fraction.Rational) 1).map
-        (coordinate site parameter 2 quarter (by decide +kernel))) := trace.2.2.2.val
-
-/-- The complete retained Chain is the original direct fold of the same stored Edge bank. -/
-theorem chain_eq (trace : RootTrace leg budget) : trace.chain = Readings.Edges.chain trace.edges := trace.2.2.2.property
+  ⟨readings, samples, edges, chain, ⟨rfl, rfl, rfl, rfl⟩⟩
 
 /-- The sampled Chain keeps precisely one root edge per original selected dyadic edge. -/
 theorem count (trace : RootTrace leg budget) : trace.samples.tail.values.length = 2 ^ budget.selection.stage :=
@@ -947,6 +982,34 @@ theorem quarter_seams (site : Fin 2) (parameter : Canonical) :
   exact ⟨join Waist.directions_join.1, join Waist.directions_join.2.1,
     join Waist.directions_join.2.2.1, join Waist.directions_join.2.2.2⟩
 
+section
+
+attribute [local irreducible] Readings.ofLeg Geometries.build cover
+  coordinate
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add
+
+set_option genInjectivity false in
+/-- Factory equalities for the retained leg, readings, geometries, source attachment and covered chain. -/
+structure CoverageLaws (original : Leg site parameter quarter) (leg : Leg site parameter quarter)
+    (readings : Readings leg.actual (0 :: times) times_inside)
+    (geometries : Geometries readings leg.regular _ times_steps times_payment)
+    (source : Source leg.source leg.sourcePrepared)
+    (chain : Chain (positive := by decide +kernel) 0 times source.attached.owner) : Prop where
+  /-- The complete retained Leg is the supplied original owner, not a reconstruction from its coordinate values. -/
+  leg_eq : leg = original
+  /-- The retained table consumes the identical original Leg endpoint cache and prepared quarter. -/
+  readings_eq : readings = Readings.ofLeg leg (0 :: times) times_inside
+  /-- The complete geometry bank is the original factory on those exact retained Reading objects. -/
+  geometries_eq : geometries = Geometries.build readings leg.regular _ times_steps times_payment
+  /-- The source attachment is the original factory on the same retained source reading and prepared channel. -/
+  source_eq : source = Source.build leg.source leg.sourcePrepared
+  /-- The complete stored chain consumes the same retained geometry bank and source attachment. -/
+  chain_eq : chain = cover 0 times times_inside readings leg.regular _ times_steps times_payment
+    geometries source.attached.owner
+
+set_option genInjectivity false in
 /-- One original quarter and all its actual reading, geometry, attachment and covered-chain caches.
 
 Every component is an existing owner/container. Factory equalities link the
@@ -954,17 +1017,21 @@ same materialized banks to the consumed original covered chain. The complete
 Leg retains its target reading independently of the continued finish Owner;
 no matching coordinate is used to identify these distinct owners.
 -/
-@[expose] def Coverage (original : Leg site parameter quarter) : Type 1 :=
-  Σ leg : {retained : Leg site parameter quarter // retained = original},
-  Σ readings : {retained : Readings leg.val.actual (0 :: times) times_inside //
-      retained = Readings.ofLeg leg.val (0 :: times) times_inside},
-  Σ geometries : {retained : Geometries readings.val leg.val.regular _ times_steps times_payment //
-      retained = Geometries.build readings.val leg.val.regular _ times_steps times_payment},
-  Σ source : {retained : Source leg.val.source leg.val.sourcePrepared //
-      retained = Source.build leg.val.source leg.val.sourcePrepared},
-    {retained : Chain (positive := by decide +kernel) 0 times source.val.attached.owner //
-      retained = cover 0 times times_inside readings.val leg.val.regular _ times_steps times_payment
-        geometries.val source.val.attached.owner}
+structure Coverage (original : Leg site parameter quarter) : Type 1 where
+  /-- The complete original retained Leg, including its root preparation, endpoint readings and apart caches. -/
+  leg : Leg site parameter quarter
+  /-- The same complete materialized original quarter Reading table. -/
+  readings : Readings leg.actual (0 :: times) times_inside
+  /-- Every retained original sharp geometry without invoking its clearance or Route builder. -/
+  geometries : Geometries readings leg.regular _ times_steps times_payment
+  /-- The identical original completed source attachment, with its own retained product-channel comparison. -/
+  source : Source leg.source leg.sourcePrepared
+  /-- The stored complete original covered chain and its actual terminal owner. -/
+  chain : Chain (positive := by decide +kernel) 0 times source.attached.owner
+  /-- Factory equalities certifying the stored leg, readings, geometries, source and chain. -/
+  laws : CoverageLaws original leg readings geometries source chain
+
+end
 
 namespace Coverage
 
@@ -975,23 +1042,34 @@ def build (leg : Leg site parameter quarter) : Coverage leg :=
   let source := Source.build leg.source leg.sourcePrepared
   let chain := cover 0 times times_inside readings leg.regular _ times_steps times_payment
     geometries source.attached.owner
-  ⟨⟨leg, rfl⟩, ⟨⟨readings, rfl⟩, ⟨⟨geometries, rfl⟩, ⟨⟨source, rfl⟩, ⟨chain, rfl⟩⟩⟩⟩⟩
+  ⟨leg, readings, geometries, source, chain, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
 
 variable {original : Leg site parameter quarter}
 
-/-- Read the complete original retained Leg, including its root preparation, both endpoint readings and apart caches. -/
-@[expose] def leg (coverage : Coverage original) : Leg site parameter quarter := coverage.1.val
-
 /-- The complete retained Leg is the supplied original owner, not a reconstruction from its coordinate values. -/
-theorem leg_eq (coverage : Coverage original) : coverage.leg = original := coverage.1.property
-
-/-- Read the same complete materialized original quarter Reading table. -/
-@[expose] def readings (coverage : Coverage original) : Readings coverage.leg.actual (0 :: times) times_inside :=
-  coverage.2.1.val
+theorem leg_eq (coverage : Coverage original) : coverage.leg = original :=
+  coverage.laws.leg_eq
 
 /-- The retained table consumes the identical original Leg endpoint cache and prepared quarter. -/
-theorem readings_eq (coverage : Coverage original) : coverage.readings =
-    Readings.ofLeg coverage.leg (0 :: times) times_inside := coverage.2.1.property
+theorem readings_eq (coverage : Coverage original) :
+    coverage.readings = Readings.ofLeg coverage.leg (0 :: times) times_inside :=
+  coverage.laws.readings_eq
+
+/-- The complete geometry bank is the original factory on those exact retained Reading objects. -/
+theorem geometries_eq (coverage : Coverage original) :
+    coverage.geometries = Geometries.build coverage.readings coverage.leg.regular _ times_steps times_payment :=
+  coverage.laws.geometries_eq
+
+/-- The source attachment is the original factory on the same retained source reading and prepared channel. -/
+theorem source_eq (coverage : Coverage original) :
+    coverage.source = Source.build coverage.leg.source coverage.leg.sourcePrepared :=
+  coverage.laws.source_eq
+
+/-- The complete stored chain consumes the same retained geometry bank and source attachment. -/
+theorem chain_eq (coverage : Coverage original) :
+    coverage.chain = cover 0 times times_inside coverage.readings coverage.leg.regular _ times_steps times_payment
+      coverage.geometries coverage.source.attached.owner :=
+  coverage.laws.chain_eq
 
 /-- The first actual mesh entry is the identical complete original Leg source query. -/
 theorem readings_source (coverage : Coverage original) :
@@ -1011,31 +1089,6 @@ theorem readings_target (coverage : Coverage original) :
   rewrite [coverage.readings_eq, Readings.get_ofLeg]
   exact coverage.leg.readingAt_of_one _ _
     ((DyadicTrace.indexed_last (0 : Fraction.Rational) times).trans times_terminal)
-
-/-- Read every retained original sharp geometry without invoking its clearance or Route builder. -/
-@[expose] def geometries (coverage : Coverage original) :
-    Geometries coverage.readings coverage.leg.regular _ times_steps times_payment := coverage.2.2.1.val
-
-/-- The complete geometry bank is the original factory on those exact retained Reading objects. -/
-theorem geometries_eq (coverage : Coverage original) : coverage.geometries =
-    Geometries.build coverage.readings coverage.leg.regular _ times_steps times_payment := coverage.2.2.1.property
-
-/-- Read the identical original completed source attachment, with its own retained product-channel comparison. -/
-@[expose] def source (coverage : Coverage original) : Source coverage.leg.source coverage.leg.sourcePrepared :=
-  coverage.2.2.2.1.val
-
-/-- The source attachment is the original factory on the same retained source reading and prepared channel. -/
-theorem source_eq (coverage : Coverage original) : coverage.source =
-    Source.build coverage.leg.source coverage.leg.sourcePrepared := coverage.2.2.2.1.property
-
-/-- Read the stored complete original covered chain and its actual terminal owner. -/
-@[expose] def chain (coverage : Coverage original) :
-    Chain (positive := by decide +kernel) 0 times coverage.source.attached.owner := coverage.2.2.2.2.val
-
-/-- The complete stored chain consumes the same retained geometry bank and source attachment. -/
-theorem chain_eq (coverage : Coverage original) : coverage.chain =
-    cover 0 times times_inside coverage.readings coverage.leg.regular _ times_steps times_payment
-      coverage.geometries coverage.source.attached.owner := coverage.2.2.2.2.property
 
 /-- Continue the same retained original quarter geometry from a supplied actual source owner.
 

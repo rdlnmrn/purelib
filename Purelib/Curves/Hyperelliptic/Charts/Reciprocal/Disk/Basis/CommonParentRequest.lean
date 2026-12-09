@@ -102,48 +102,81 @@ theorem chart_local_le_square {depth floor sourceFloor : Nat} {target allowance 
       (Arithmetic.sq_nonneg_direct _))
 
 set_option genInjectivity false in
+/-- Retained restoration, depth-refinement, coordinate and arc requests for `BasisCommonParentRequest`. -/
+structure BasisCommonGeometryData (common : CommonCover.BasisCommonCover cover covers minimum)
+    (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
+    (allowance : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat) where
+  /-- The retained restoration allocation for the same parent allowance. -/
+  restoration : Budget.Trace.Restoration.BasisCommonRestorationAllowance allowance
+  /-- The common-cover refinement at the supplied floor. -/
+  refinement : CommonDepthRequest.BasisCommonDepthRequest common allowance floor
+  /-- The retained coordinate requests on the original common intervals. -/
+  coordinates : CommonCoordinateRequest.BasisCommonCoordinateRequest regular
+    common.intervals refinement.depth
+  /-- The arc requests using those same coordinates and basis bounds. -/
+  arcs : CommonArcRequest.BasisCommonArcRequest common basis coordinates allowance
+
+set_option genInjectivity false in
+/-- Cached chart allowance, chart, connector, prepared-area and threshold data for `BasisCommonParentRequest`. -/
+structure BasisCommonChartData (common : CommonCover.BasisCommonCover cover covers minimum)
+    (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
+    (allowance coefficientTarget : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat)
+    (geometry : BasisCommonGeometryData common basis allowance floor) where
+  /-- The cached allowance used by every chart request. -/
+  chartAllowance : Normalization.InverseRootPolynomial.Coordinate
+  /-- The original chart requests using the retained arc depth and tolerance. -/
+  charts : CommonChartBudget.BasisCommonChartBudget common regular geometry.arcs.depth
+    geometry.arcs.tolerance chartAllowance floor floor
+  /-- The physical connector requests on those original chart requests. -/
+  connectors : CommonConnectorBudget.BasisCommonConnectorBudget basis charts.requests
+    allowance floor
+  /-- The prepared integral and coefficient request on the same common cover. -/
+  prepared : PreparedAreaRequest.BasisPreparedAreaRequest regular common allowance
+    coefficientTarget floor
+  /-- The cached joint chart and prepared-integral threshold. -/
+  index : Nat
+  /-- The cached stage floor for acquiring the actual chart readings. -/
+  readingFloor : Nat
+
+set_option genInjectivity false in
+/-- Allowance-positivity, chart-budget and threshold laws for `BasisCommonParentRequest`. -/
+structure BasisCommonParentRequestLaws (common : CommonCover.BasisCommonCover cover covers minimum)
+    (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
+    (allowance coefficientTarget : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat)
+    (geometry : BasisCommonGeometryData common basis allowance floor)
+    (chartData : BasisCommonChartData common basis allowance coefficientTarget floor geometry) : Prop where
+  /-- The original parent allowance is positive. -/
+  positive : 0 < allowance
+  /-- The chart allowance is the minimum of one, the parent allowance and the incoming restoration allowance. -/
+  chartAllowance_eq :
+    chartData.chartAllowance = min 1 (min allowance geometry.restoration.incomingAllowance)
+  /-- The cached chart allowance is positive. -/
+  chart_positive : 0 < chartData.chartAllowance
+  /-- The chart allowance is paid by the parent allowance. -/
+  chart_le : chartData.chartAllowance ≤ allowance
+  /-- The local chart error is paid by the incoming restoration allowance. -/
+  source_le : chartData.charts.localAllowance ≤ geometry.restoration.incomingAllowance
+  /-- The joint threshold is the maximum of the original prepared and chart thresholds. -/
+  index_eq : chartData.index = max chartData.prepared.request.index chartData.charts.requests.index
+  /-- The reading floor includes the supplied floor and every retained connector junction stage. -/
+  readingFloor_eq :
+    chartData.readingFloor =
+      max floor (CommonJunctions.Junctions.stage chartData.charts.requests chartData.connectors.junctions)
+
+set_option genInjectivity false in
 /-- A complete common-parent geometric and numerical request on the original shared cover.
 
 It retains coordinate and arc refinements, restoration and chart allowances, physical connector requests and the
 prepared integral request before any polynomial acquisition. -/
-structure BasisCommonParentRequest (common : CommonCover.BasisCommonCover
-  cover covers minimum)
+structure BasisCommonParentRequest (common : CommonCover.BasisCommonCover cover covers minimum)
     (basis : ReciprocalPaddedBasisBounds.BasisBounds bounds)
     (allowance coefficientTarget : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat) where
-  /-- The original parent allowance is positive. -/ positive : 0 < allowance
-  /-- The retained restoration allocation for the same parent allowance. -/ restoration :
-    Budget.Trace.Restoration.BasisCommonRestorationAllowance allowance
-  /-- The common-cover refinement at the supplied floor. -/ refinement :
-    CommonDepthRequest.BasisCommonDepthRequest common allowance floor
-  /-- The retained coordinate requests on the original common intervals. -/ coordinates :
-    CommonCoordinateRequest.BasisCommonCoordinateRequest regular
-    common.intervals refinement.depth
-  /-- The arc requests using those same coordinates and basis bounds. -/ arcs :
-    CommonArcRequest.BasisCommonArcRequest common basis coordinates allowance
-  /-- The cached allowance used by every chart request. -/ chartAllowance :
-    Normalization.InverseRootPolynomial.Coordinate
-  /-- The chart allowance is the minimum of one, the parent allowance and the incoming restoration allowance. -/
-    chartAllowance_eq : chartAllowance = min 1 (min allowance restoration.incomingAllowance)
-  /-- The cached chart allowance is positive. -/ chart_positive : 0 < chartAllowance
-  /-- The chart allowance is paid by the parent allowance. -/ chart_le : chartAllowance ≤ allowance
-  /-- The original chart requests using the retained arc depth and tolerance. -/ charts :
-    CommonChartBudget.BasisCommonChartBudget common regular arcs.depth
-    arcs.tolerance chartAllowance floor floor
-  /-- The local chart error is paid by the incoming restoration allowance. -/ source_le : charts.localAllowance ≤
-    restoration.incomingAllowance
-  /-- The physical connector requests on those original chart requests. -/ connectors :
-    CommonConnectorBudget.BasisCommonConnectorBudget basis charts.requests
-    allowance floor
-  /-- The prepared integral and coefficient request on the same common cover. -/ prepared :
-    PreparedAreaRequest.BasisPreparedAreaRequest regular common allowance
-    coefficientTarget floor
-  /-- The cached joint chart and prepared-integral threshold. -/ index : Nat
-  /-- The joint threshold is the maximum of the original prepared and chart thresholds. -/ index_eq : index = max
-    prepared.request.index charts.requests.index
-  /-- The cached stage floor for acquiring the actual chart readings. -/ readingFloor : Nat
-  /-- The reading floor includes the supplied floor and every retained connector junction stage. -/ readingFloor_eq :
-    readingFloor = max floor (CommonJunctions.Junctions.stage charts.requests
-    connectors.junctions)
+  /-- The retained restoration, refinement, coordinate and arc requests. -/
+  geometry : BasisCommonGeometryData common basis allowance floor
+  /-- The cached chart allowance, chart, connector, prepared-area and threshold data. -/
+  chartData : BasisCommonChartData common basis allowance coefficientTarget floor geometry
+  /-- The allowance-positivity, chart-budget and threshold laws. -/
+  laws : BasisCommonParentRequestLaws common basis allowance coefficientTarget floor geometry chartData
 
 constructive_injectivity BasisCommonParentRequest
 
@@ -188,14 +221,105 @@ and reading thresholds. -/
     allowance positive floor
   let prepared := PreparedAreaRequest.BasisPreparedAreaRequest.build regular
     common allowance coefficientTarget positive coefficientPositive floor
-  exact ⟨positive, restoration, refinement, coordinates, arcs, chartAllowance, rfl, chartPositive,
-    (Basic.min_le_right _ _).trans (Basic.min_le_left _
-      _), charts, sourceLe, connectors, prepared,
-    max prepared.request.index charts.requests.index, rfl,
-    max floor (CommonJunctions.Junctions.stage charts.requests
-      connectors.junctions), rfl⟩
+  exact ⟨⟨restoration, refinement, coordinates, arcs⟩,
+    ⟨chartAllowance, charts, connectors, prepared,
+      max prepared.request.index charts.requests.index,
+      max floor (CommonJunctions.Junctions.stage charts.requests connectors.junctions)⟩,
+    ⟨positive, rfl, chartPositive, (Basic.min_le_right _ _).trans (Basic.min_le_left _ _),
+      sourceLe, rfl, rfl⟩⟩
 
 variable {allowance coefficientTarget : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+
+/-- The retained restoration allocation for the same parent allowance. -/
+abbrev restoration (request : BasisCommonParentRequest common basis allowance coefficientTarget floor) :
+    Budget.Trace.Restoration.BasisCommonRestorationAllowance allowance :=
+  request.geometry.restoration
+
+/-- The common-cover refinement at the supplied floor. -/
+abbrev refinement (request : BasisCommonParentRequest common basis allowance coefficientTarget floor) :
+    CommonDepthRequest.BasisCommonDepthRequest common allowance floor :=
+  request.geometry.refinement
+
+/-- The retained coordinate requests on the original common intervals. -/
+abbrev coordinates (request : BasisCommonParentRequest common basis allowance coefficientTarget floor) :
+    CommonCoordinateRequest.BasisCommonCoordinateRequest regular common.intervals request.refinement.depth :=
+  request.geometry.coordinates
+
+/-- The arc requests using those same coordinates and basis bounds. -/
+abbrev arcs (request : BasisCommonParentRequest common basis allowance coefficientTarget floor) :
+    CommonArcRequest.BasisCommonArcRequest common basis request.coordinates allowance :=
+  request.geometry.arcs
+
+/-- The cached allowance used by every chart request. -/
+abbrev chartAllowance (request : BasisCommonParentRequest common basis allowance coefficientTarget floor) :
+    Normalization.InverseRootPolynomial.Coordinate :=
+  request.chartData.chartAllowance
+
+/-- The original chart requests using the retained arc depth and tolerance. -/
+abbrev charts (request : BasisCommonParentRequest common basis allowance coefficientTarget floor) :
+    CommonChartBudget.BasisCommonChartBudget common regular request.arcs.depth
+      request.arcs.tolerance request.chartAllowance floor floor :=
+  request.chartData.charts
+
+/-- The physical connector requests on those original chart requests. -/
+abbrev connectors (request : BasisCommonParentRequest common basis allowance coefficientTarget floor) :
+    CommonConnectorBudget.BasisCommonConnectorBudget basis request.charts.requests allowance floor :=
+  request.chartData.connectors
+
+/-- The prepared integral and coefficient request on the same common cover. -/
+abbrev prepared (request : BasisCommonParentRequest common basis allowance coefficientTarget floor) :
+    PreparedAreaRequest.BasisPreparedAreaRequest regular common allowance coefficientTarget floor :=
+  request.chartData.prepared
+
+/-- The cached joint chart and prepared-integral threshold. -/
+abbrev index (request : BasisCommonParentRequest common basis allowance coefficientTarget floor) : Nat :=
+  request.chartData.index
+
+/-- The cached stage floor for acquiring the actual chart readings. -/
+abbrev readingFloor (request : BasisCommonParentRequest common basis allowance coefficientTarget floor) : Nat :=
+  request.chartData.readingFloor
+
+/-- The original parent allowance is positive. -/
+theorem positive (request : BasisCommonParentRequest common basis allowance coefficientTarget floor) :
+    0 < allowance :=
+  request.laws.positive
+
+/-- The chart allowance is the minimum of one, the parent allowance and the incoming restoration allowance. -/
+theorem chartAllowance_eq
+    (request : BasisCommonParentRequest common basis allowance coefficientTarget floor) :
+    request.chartAllowance = min 1 (min allowance request.restoration.incomingAllowance) :=
+  request.laws.chartAllowance_eq
+
+/-- The cached chart allowance is positive. -/
+theorem chart_positive
+    (request : BasisCommonParentRequest common basis allowance coefficientTarget floor) :
+    0 < request.chartAllowance :=
+  request.laws.chart_positive
+
+/-- The chart allowance is paid by the parent allowance. -/
+theorem chart_le
+    (request : BasisCommonParentRequest common basis allowance coefficientTarget floor) :
+    request.chartAllowance ≤ allowance :=
+  request.laws.chart_le
+
+/-- The local chart error is paid by the incoming restoration allowance. -/
+theorem source_le
+    (request : BasisCommonParentRequest common basis allowance coefficientTarget floor) :
+    request.charts.localAllowance ≤ request.restoration.incomingAllowance :=
+  request.laws.source_le
+
+/-- The joint threshold is the maximum of the original prepared and chart thresholds. -/
+theorem index_eq
+    (request : BasisCommonParentRequest common basis allowance coefficientTarget floor) :
+    request.index = max request.prepared.request.index request.charts.requests.index :=
+  request.laws.index_eq
+
+/-- The reading floor includes the supplied floor and every retained connector junction stage. -/
+theorem readingFloor_eq
+    (request : BasisCommonParentRequest common basis allowance coefficientTarget floor) :
+    request.readingFloor =
+      max floor (CommonJunctions.Junctions.stage request.charts.requests request.connectors.junctions) :=
+  request.laws.readingFloor_eq
 
 /-- The retained arc depth is at least the original common refinement depth. -/
 theorem refinement_le (request : BasisCommonParentRequest

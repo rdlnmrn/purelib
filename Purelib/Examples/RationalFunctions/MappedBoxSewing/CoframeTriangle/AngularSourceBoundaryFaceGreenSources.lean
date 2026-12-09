@@ -126,64 +126,63 @@ private theorem raw_view (position : Fin 3) : RawWord.view position =
   (raw_geometric position).symm.trans (CoframeSources.rawView_observation rawObservations position).symm
 
 /-- The original forward whole fold keeps every raw programme observation in its actual cyclic order. -/
-public theorem raw_forward_original : RawWord.forwardFolds.1 =
+public theorem raw_forward_original : RawWord.forwardFolds.value =
     Sum.sumList (CoframeSources.rawWord.map (CoframeSources.rawHead rawObservations)) :=
-  RawWord.forwardFolds.2.2.property.1.trans (congrArg Sum.sumList
+  RawWord.forwardFolds.value_eq.trans (congrArg Sum.sumList
     (Map.map_congr_left (function := RawWord.head) (other := CoframeSources.rawHead rawObservations)
       (values := CoframeSources.rawWord) (fun position _ => raw_head position)))
 
 /-- The original reverse-order fold changes occurrence order while retaining the same forward programmes. -/
-public theorem raw_reverse_original : RawWord.reverseFolds.1 =
+public theorem raw_reverse_original : RawWord.reverseFolds.value =
     Sum.sumList (CoframeSources.rawReverseWord.map (CoframeSources.rawHead rawObservations)) :=
-  RawWord.reverseFolds.2.2.property.1.trans (congrArg Sum.sumList
+  RawWord.reverseFolds.value_eq.trans (congrArg Sum.sumList
     (Map.map_congr_left (function := RawWord.head) (other := CoframeSources.rawHead rawObservations)
       (values := CoframeSources.rawReverseWord) (fun position _ => raw_head position)))
 
 /-- The forward sampler fold is the same saved geometric fold over the original raw views. -/
-public theorem raw_forward_geometric : RawWord.forwardFolds.2.1 =
+public theorem raw_forward_geometric : RawWord.forwardFolds.geometric =
     Sum.geometricList (CoframeSources.rawWord.map (CoframeSources.rawView rawObservations)) :=
-  RawWord.forwardFolds.2.2.property.2.trans (congrArg Sum.geometricList
+  RawWord.forwardFolds.geometric_eq.trans (congrArg Sum.geometricList
     (Map.map_congr_left (function := RawWord.view) (other := CoframeSources.rawView rawObservations)
       (values := CoframeSources.rawWord) (fun position _ => raw_view position)))
 
 /-- The reverse sampler fold retains the same original view cache at every reversed occurrence. -/
-public theorem raw_reverse_geometric : RawWord.reverseFolds.2.1 =
+public theorem raw_reverse_geometric : RawWord.reverseFolds.geometric =
     Sum.geometricList (CoframeSources.rawReverseWord.map (CoframeSources.rawView rawObservations)) :=
-  RawWord.reverseFolds.2.2.property.2.trans (congrArg Sum.geometricList
+  RawWord.reverseFolds.geometric_eq.trans (congrArg Sum.geometricList
     (Map.map_congr_left (function := RawWord.view) (other := CoframeSources.rawView rawObservations)
       (values := CoframeSources.rawReverseWord) (fun position _ => raw_view position)))
 
 /-- Only the missing signed-word payment is constructed from the same three saved raw/left factors and folds. -/
-public def rawCompared : NamedEquivalent cornerOutput.name (CoherentNamed.neg RawWord.forwardFolds.1).name :=
+public def rawCompared : NamedEquivalent cornerOutput.name (CoherentNamed.neg RawWord.forwardFolds.value).name :=
   CoframeSources.raw_corners_compared observations rawObservations rawPairs
-    RawWord.forwardFolds.1 RawWord.reverseFolds.1 cornerOutput
-    raw_forward_original raw_reverse_original rfl RawWord.forwardFolds.2.1 RawWord.reverseFolds.2.1
-    raw_forward_geometric raw_reverse_geometric RawWord.forwardFolds.2.2.val RawWord.reverseFolds.2.2.val
+    RawWord.forwardFolds.value RawWord.reverseFolds.value cornerOutput
+    raw_forward_original raw_reverse_original rfl RawWord.forwardFolds.geometric RawWord.reverseFolds.geometric
+    raw_forward_geometric raw_reverse_geometric RawWord.forwardFolds.relation RawWord.reverseFolds.relation
 
 /-- The six terminal sources consume the old Green factor and the completed actual raw-word factor without replay. -/
-@[expose] public def terminalRaw : NamedEquivalent Period.output.name RawWord.forwardFolds.1.name :=
+@[expose] public def terminalRaw : NamedEquivalent Period.output.name RawWord.forwardFolds.value.name :=
   CoframeSources.raw_compared localGreen observations zeros Connectors.faceMeanings sideZeros
     Sewing.outerOutput Period.output Period.leftOutput cornerOutput
     outer_original terminal_original left_original rfl
     (some areaZero) (some sewing) none (some Period.split)
-    rawObservations rawPairs RawWord.forwardFolds.1 RawWord.reverseFolds.1
-    raw_forward_original raw_reverse_original RawWord.forwardFolds.2.1 RawWord.reverseFolds.2.1
-    raw_forward_geometric raw_reverse_geometric RawWord.forwardFolds.2.2.val RawWord.reverseFolds.2.2.val
+    rawObservations rawPairs RawWord.forwardFolds.value RawWord.reverseFolds.value
+    raw_forward_original raw_reverse_original RawWord.forwardFolds.geometric RawWord.reverseFolds.geometric
+    raw_forward_geometric raw_reverse_geometric RawWord.forwardFolds.relation RawWord.reverseFolds.relation
     (some compared) (some rawCompared)
 
 /-- The actual whole comparison is exactly the cached two-factor branch with its paid double-negation removal. -/
 private theorem terminal_raw_original : terminalRaw =
-    compared.trans ((coherentNeg_respects cornerOutput (CoherentNamed.neg RawWord.forwardFolds.1)
-      rawCompared).trans (coherent_doubleNeg RawWord.forwardFolds.1).symm) :=
+    compared.trans ((coherentNeg_respects cornerOutput (CoherentNamed.neg RawWord.forwardFolds.value)
+      rawCompared).trans (coherent_doubleNeg RawWord.forwardFolds.value).symm) :=
   CoframeSources.raw_compared_saved localGreen observations zeros Connectors.faceMeanings sideZeros
     Sewing.outerOutput Period.output Period.leftOutput cornerOutput
     outer_original terminal_original left_original rfl
     (some areaZero) (some sewing) none (some Period.split)
-    rawObservations rawPairs RawWord.forwardFolds.1 RawWord.reverseFolds.1
-    raw_forward_original raw_reverse_original RawWord.forwardFolds.2.1 RawWord.reverseFolds.2.1
-    raw_forward_geometric raw_reverse_geometric RawWord.forwardFolds.2.2.val RawWord.reverseFolds.2.2.val
+    rawObservations rawPairs RawWord.forwardFolds.value RawWord.reverseFolds.value
+    raw_forward_original raw_reverse_original RawWord.forwardFolds.geometric RawWord.reverseFolds.geometric
+    raw_forward_geometric raw_reverse_geometric RawWord.forwardFolds.relation RawWord.reverseFolds.relation
     compared rawCompared
-
 
 end Coframe.Triangle.Angular.Source.Boundary.FaceGreen
 

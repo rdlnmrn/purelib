@@ -242,7 +242,7 @@ theorem edge_reordering {lines : List (Canonical × Canonical)} {triangle : Coor
     {vertexCount : Nat} (vertices : Fin work.leaves.length → Fin 3 → Fin vertexCount) :
     Stokes.EdgeReordering (Stokes.triangleEdgeOccurrences (indexedFace vertices))
       ((incidenceBank retained).map (edge vertices)) := by
-  apply Stokes.EdgeReordering.ofPermutation
+  apply Stokes.EdgeReordering.ofPerm
   rw [← faceSides_edges vertices]
   exact Permutation.map (edge vertices) (faceSides_perm_incidenceBank retained)
 

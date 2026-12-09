@@ -1,9 +1,9 @@
 module
 import Purelib.Data.Rat.Fraction
-public import Purelib.Calculus.Jet.Progressive.Quadratic.Program.Arithmetic
+import Purelib.Calculus.Jet.Progressive.Quadratic.Program.Arithmetic
 import Purelib.Calculus.Jet.Progressive.Quadratic.Program.Basic
-public import Purelib.Calculus.Jet.Progressive.Quadratic.Program.CCL.Request
-public import TestPurelib.Calculus.Jet.Progressive.QuadraticTrace
+import Purelib.Calculus.Jet.Progressive.Quadratic.Program.CCL.Request
+import TestPurelib.Calculus.Jet.Progressive.QuadraticTrace
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -14,7 +14,7 @@ open Purelib.Data.Rat
 open Purelib.Calculus.Jet.Progressive
 
 section
-@[expose] public section
+section
 
 /-! Changing-input regressions for synchronized quadratic CCL traces and calculations. -/
 

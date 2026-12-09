@@ -1,7 +1,7 @@
 module
 import Purelib.Algebra.NatCast
 import Purelib.Data.Rat.Fraction
-public import Purelib.Data.Rat.Fraction.Cast
+import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic

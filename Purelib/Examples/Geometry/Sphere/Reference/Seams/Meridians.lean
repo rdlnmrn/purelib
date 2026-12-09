@@ -71,6 +71,7 @@ import Purelib.Geometry.Space.Sphere.Stereographic.Transition
 import Purelib.RationalFunctions.Ascending.Rational.Evaluation
 
 public import Purelib.Examples.Geometry.Sphere.Ordinary
+import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Sector
 
 /-!
 # Reference Seams Meridians on the original stereographic sphere

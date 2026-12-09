@@ -1,4 +1,7 @@
 module
+import Purelib.Polynomial.Winding.Circle.Product
+import Purelib.Data.Gaussian.Conjugate.Arithmetic
+public import Purelib.Data.Gaussian.Field
 
 public import Purelib.Polynomial.Winding.Circle.Operations
 public import Purelib.Polynomial.Dense.Gaussian.Conjugate

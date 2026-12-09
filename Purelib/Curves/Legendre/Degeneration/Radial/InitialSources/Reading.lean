@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Radial.InitialSources.Dispatch
-public import Purelib.Curves.Legendre.Degeneration.Radial.SegmentReading.ComparisonRepeat
+import Purelib.Curves.Legendre.Degeneration.Radial.SegmentReading.ComparisonRepeat
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Data.Fin
 
@@ -39,61 +39,62 @@ open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (C
 open Purelib.Riemann.RootContinuation
 open Segment.Reading.Payment
 
-variable {site : Fin 2} {parameter : Canonical} {firstQuarter lastQuarter : UnitCircuitQuarter}
-variable {firstPositive lastPositive : (0 : Fraction.Rational) < 2}
-variable {firstActual : Transport.Quarter site parameter 2 firstQuarter firstPositive}
-variable {lastActual : Transport.Quarter site parameter 2 lastQuarter lastPositive}
-variable {firstReference firstTargetTime lastReference lastTargetTime : Fraction.Rational}
-variable {firstReferenceInside : FixedRootBoxPath.Inside firstReference}
-variable {firstTargetInside : FixedRootBoxPath.Inside firstTargetTime}
-variable {lastReferenceInside : FixedRootBoxPath.Inside lastReference}
-variable {lastTargetInside : FixedRootBoxPath.Inside lastTargetTime}
-variable {firstSource : Transport.Reading firstActual firstReference firstReferenceInside}
-variable {firstTarget : Transport.Reading firstActual firstTargetTime firstTargetInside}
-variable {lastSource : Transport.Reading lastActual lastReference lastReferenceInside}
-variable {lastTarget : Transport.Reading lastActual lastTargetTime lastTargetInside}
-variable {firstAnchor : Parameter.Anchor firstSource.lift} {lastAnchor : Parameter.Anchor lastSource.lift}
-variable {firstBudgets : Budgets firstAnchor} {lastBudgets : Budgets lastAnchor}
-variable {firstPayment : (firstTargetTime - firstReference) ^ 2 ≤ quarterRadius 1 7}
-variable {lastPayment : (lastTargetTime - lastReference) ^ 2 ≤ quarterRadius 1 7}
-variable (firstGeometry : Spatial.Parallel.Geometry firstSource firstTarget firstAnchor.regular firstPayment)
-variable (lastGeometry : Spatial.Parallel.Geometry lastSource lastTarget lastAnchor.regular lastPayment)
-variable (firstEntry : Initial firstSource)
-variable {firstFinish : Canonical}
-variable (firstPath : ClearPath (Paths.polynomial parameter) (sourceBox firstAnchor)
-  (Spatial.coordinate site parameter 2 firstQuarter firstPositive firstReference)
-  firstFinish)
-variable (firstWithin : firstPath.WithinAmbient) (firstFactors : Path firstBudgets firstPath firstWithin)
-variable (firstPaid : CoveredTracedPath.Acquisition.Spine
-  (fun {_start _finish} segment => widthRequest firstAnchor segment) firstPath firstWithin firstEntry.owner)
-variable (firstRetained : Cache firstEntry firstPath firstWithin firstFactors firstPaid)
-variable {frame : Paths.Frame parameter} {basis : Differential 1} {sheet : Fin 2} {count floor : Nat}
-variable {baseStart baseFinish : LiftedPoint 2} {original : LiftedPath 2 baseStart baseFinish} {stage : Nat}
-variable {targets : CellEndpoints.Targets original stage}
-variable (firstKept : Physical.Spine.Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
-  (sheet := sheet) (targets := targets)
-  (fun {_start _finish} segment => widthRequest firstAnchor segment) firstPath firstWithin firstEntry.owner firstPaid)
-variable (firstOuter : Fin (Physical.Spine.Sources.parentWords
-  (fun {_start _finish} segment => widthRequest firstAnchor segment)
-  firstPath firstWithin firstEntry.owner firstPaid firstKept).length)
-variable (firstChild : Fin (Physical.Spine.Sources.segmentAt
-  (fun {_start _finish} segment => widthRequest firstAnchor segment)
-  firstPath firstWithin firstEntry.owner firstPaid firstKept firstOuter).parents.covered.parents.length)
-variable (firstOrigin : SourceAt firstEntry firstPath firstWithin firstFactors firstPaid firstRetained firstKept
-  firstOuter firstChild)
-variable (firstFactory : firstOrigin = Cache.sourceAt firstEntry firstPath firstWithin firstFactors firstPaid
-  firstRetained firstKept firstOuter firstChild)
-variable (firstVisits : ∀ point, firstPath.HalfOpen point → firstGeometry.route.path.HalfOpen point)
-variable {lastStart lastFinish : Canonical}
-variable {lastSegment : ClearSegment (Paths.polynomial parameter) (sourceBox lastAnchor) lastStart lastFinish}
-variable {lastWithin : lastSegment.WithinAmbient} {lastCompleted : Segment lastBudgets lastSegment lastWithin}
-variable {lastTime : Fraction.Rational} {lastInside : FixedRootBoxPath.Inside lastTime}
-variable (last : Segment.Reading lastCompleted lastTime lastInside)
-variable (firstWidth : (firstReference - firstTargetTime) ^ 2 ≤ quarterRadius 1 10)
-variable (lastWidth : (lastReference - lastTargetTime) ^ 2 ≤ quarterRadius 1 10)
-variable (lastVisit : lastGeometry.route.path.HalfOpen (lastSegment.pointAt lastTime))
-variable (point_eq : point firstEntry firstPath firstWithin firstFactors firstPaid firstRetained firstKept
-  firstOuter firstChild firstOrigin = lastSegment.pointAt lastTime)
+variable
+  {site : Fin 2} {parameter : Canonical} {firstQuarter lastQuarter : UnitCircuitQuarter}
+  {firstPositive lastPositive : (0 : Fraction.Rational) < 2}
+  {firstActual : Transport.Quarter site parameter 2 firstQuarter firstPositive}
+  {lastActual : Transport.Quarter site parameter 2 lastQuarter lastPositive}
+  {firstReference firstTargetTime lastReference lastTargetTime : Fraction.Rational}
+  {firstReferenceInside : FixedRootBoxPath.Inside firstReference}
+  {firstTargetInside : FixedRootBoxPath.Inside firstTargetTime}
+  {lastReferenceInside : FixedRootBoxPath.Inside lastReference}
+  {lastTargetInside : FixedRootBoxPath.Inside lastTargetTime}
+  {firstSource : Transport.Reading firstActual firstReference firstReferenceInside}
+  {firstTarget : Transport.Reading firstActual firstTargetTime firstTargetInside}
+  {lastSource : Transport.Reading lastActual lastReference lastReferenceInside}
+  {lastTarget : Transport.Reading lastActual lastTargetTime lastTargetInside}
+  {firstAnchor : Parameter.Anchor firstSource.lift} {lastAnchor : Parameter.Anchor lastSource.lift}
+  {firstBudgets : Budgets firstAnchor} {lastBudgets : Budgets lastAnchor}
+  {firstPayment : (firstTargetTime - firstReference) ^ 2 ≤ quarterRadius 1 7}
+  {lastPayment : (lastTargetTime - lastReference) ^ 2 ≤ quarterRadius 1 7}
+  (firstGeometry : Spatial.Parallel.Geometry firstSource firstTarget firstAnchor.regular firstPayment)
+  (lastGeometry : Spatial.Parallel.Geometry lastSource lastTarget lastAnchor.regular lastPayment)
+  (firstEntry : Initial firstSource)
+  {firstFinish : Canonical}
+  (firstPath : ClearPath (Paths.polynomial parameter) (sourceBox firstAnchor)
+    (Spatial.coordinate site parameter 2 firstQuarter firstPositive firstReference)
+    firstFinish)
+  (firstWithin : firstPath.WithinAmbient) (firstFactors : Path firstBudgets firstPath firstWithin)
+  (firstPaid : CoveredTracedPath.Acquisition.Spine
+    (fun {_start _finish} segment => widthRequest firstAnchor segment) firstPath firstWithin firstEntry.owner)
+  (firstRetained : Cache firstEntry firstPath firstWithin firstFactors firstPaid)
+  {frame : Paths.Frame parameter} {basis : Differential 1} {sheet : Fin 2} {count floor : Nat}
+  {baseStart baseFinish : LiftedPoint 2} {original : LiftedPath 2 baseStart baseFinish} {stage : Nat}
+  {targets : CellEndpoints.Targets original stage}
+  (firstKept : Physical.Spine.Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
+    (sheet := sheet) (targets := targets)
+    (fun {_start _finish} segment => widthRequest firstAnchor segment) firstPath firstWithin firstEntry.owner firstPaid)
+  (firstOuter : Fin (Physical.Spine.Sources.parentWords
+    (fun {_start _finish} segment => widthRequest firstAnchor segment)
+    firstPath firstWithin firstEntry.owner firstPaid firstKept).length)
+  (firstChild : Fin (Physical.Spine.Sources.segmentAt
+    (fun {_start _finish} segment => widthRequest firstAnchor segment)
+    firstPath firstWithin firstEntry.owner firstPaid firstKept firstOuter).parents.covered.parents.length)
+  (firstOrigin : SourceAt firstEntry firstPath firstWithin firstFactors firstPaid firstRetained firstKept
+    firstOuter firstChild)
+  (firstFactory : firstOrigin = Cache.sourceAt firstEntry firstPath firstWithin firstFactors firstPaid
+    firstRetained firstKept firstOuter firstChild)
+  (firstVisits : ∀ point, firstPath.HalfOpen point → firstGeometry.route.path.HalfOpen point)
+  {lastStart lastFinish : Canonical}
+  {lastSegment : ClearSegment (Paths.polynomial parameter) (sourceBox lastAnchor) lastStart lastFinish}
+  {lastWithin : lastSegment.WithinAmbient} {lastCompleted : Segment lastBudgets lastSegment lastWithin}
+  {lastTime : Fraction.Rational} {lastInside : FixedRootBoxPath.Inside lastTime}
+  (last : Segment.Reading lastCompleted lastTime lastInside)
+  (firstWidth : (firstReference - firstTargetTime) ^ 2 ≤ quarterRadius 1 10)
+  (lastWidth : (lastReference - lastTargetTime) ^ 2 ≤ quarterRadius 1 10)
+  (lastVisit : lastGeometry.route.path.HalfOpen (lastSegment.pointAt lastTime))
+  (point_eq : point firstEntry firstPath firstWithin firstFactors firstPaid firstRetained firstKept
+    firstOuter firstChild firstOrigin = lastSegment.pointAt lastTime)
 
 attribute [local irreducible] Transport.Spatial.coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
@@ -130,7 +131,7 @@ def agree_with_reading :
             cases firstOrigin with
             | inl _previous =>
                 exact Reading.Comparison.agree_at_repeat firstGeometry lastGeometry
-                  firstRetained.1.val last firstWidth lastWidth firstVisit lastVisit point_eq
+                  firstRetained.first last firstWidth lastWidth firstVisit lastVisit point_eq
             | inr current =>
                 exact Reading.Comparison.agree_at_repeat firstGeometry lastGeometry
                   current.1 last firstWidth lastWidth firstVisit lastVisit point_eq
@@ -145,7 +146,7 @@ def agree_with_reading :
                 cases firstOrigin with
                 | inl _previous =>
                     exact Reading.Comparison.agree_at_repeat firstGeometry lastGeometry
-                      firstRetained.1.1.val last firstWidth lastWidth firstVisit lastVisit point_eq
+                      firstRetained.1.first last firstWidth lastWidth firstVisit lastVisit point_eq
                 | inr current =>
                     exact Reading.Comparison.agree_at_repeat firstGeometry lastGeometry
                       current.1 last firstWidth lastWidth firstVisit lastVisit point_eq
@@ -165,32 +166,33 @@ def agree_with_reading :
                 | following empty => exact Fin.elim0 empty
           | cons _third _tail => exact nomatch firstRetained
 
-variable (lastEntry : Initial lastSource)
-variable (lastPath : ClearPath (Paths.polynomial parameter) (sourceBox lastAnchor)
-  (Spatial.coordinate site parameter 2 lastQuarter lastPositive lastReference)
-  (Spatial.coordinate site parameter 2 lastQuarter lastPositive lastTargetTime))
-variable (lastWithinPath : lastPath.WithinAmbient) (lastFactors : Path lastBudgets lastPath lastWithinPath)
-variable (lastPaid : CoveredTracedPath.Acquisition.Spine
-  (fun {_start _finish} segment => widthRequest lastAnchor segment) lastPath lastWithinPath lastEntry.owner)
-variable (lastRetained : Cache lastEntry lastPath lastWithinPath lastFactors lastPaid)
-variable (lastKept : Physical.Spine.Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
-  (sheet := sheet) (targets := targets)
-  (fun {_start _finish} segment => widthRequest lastAnchor segment)
-  lastPath lastWithinPath lastEntry.owner lastPaid)
-variable (lastOuter : Fin (Physical.Spine.Sources.parentWords
-  (fun {_start _finish} segment => widthRequest lastAnchor segment)
-  lastPath lastWithinPath lastEntry.owner lastPaid lastKept).length)
-variable (lastChild : Fin (Physical.Spine.Sources.segmentAt
-  (fun {_start _finish} segment => widthRequest lastAnchor segment)
-  lastPath lastWithinPath lastEntry.owner lastPaid lastKept lastOuter).parents.covered.parents.length)
-variable (lastOrigin : SourceAt lastEntry lastPath lastWithinPath lastFactors lastPaid lastRetained lastKept
-  lastOuter lastChild)
-variable (lastFactory : lastOrigin = Cache.sourceAt lastEntry lastPath lastWithinPath lastFactors lastPaid
-  lastRetained lastKept lastOuter lastChild)
-variable (lastPath_eq : lastPath = lastGeometry.route.path)
-variable (samePoint : point firstEntry firstPath firstWithin firstFactors firstPaid firstRetained firstKept
-  firstOuter firstChild firstOrigin = point lastEntry lastPath lastWithinPath lastFactors lastPaid lastRetained
-    lastKept lastOuter lastChild lastOrigin)
+variable
+  (lastEntry : Initial lastSource)
+  (lastPath : ClearPath (Paths.polynomial parameter) (sourceBox lastAnchor)
+    (Spatial.coordinate site parameter 2 lastQuarter lastPositive lastReference)
+    (Spatial.coordinate site parameter 2 lastQuarter lastPositive lastTargetTime))
+  (lastWithinPath : lastPath.WithinAmbient) (lastFactors : Path lastBudgets lastPath lastWithinPath)
+  (lastPaid : CoveredTracedPath.Acquisition.Spine
+    (fun {_start _finish} segment => widthRequest lastAnchor segment) lastPath lastWithinPath lastEntry.owner)
+  (lastRetained : Cache lastEntry lastPath lastWithinPath lastFactors lastPaid)
+  (lastKept : Physical.Spine.Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
+    (sheet := sheet) (targets := targets)
+    (fun {_start _finish} segment => widthRequest lastAnchor segment)
+    lastPath lastWithinPath lastEntry.owner lastPaid)
+  (lastOuter : Fin (Physical.Spine.Sources.parentWords
+    (fun {_start _finish} segment => widthRequest lastAnchor segment)
+    lastPath lastWithinPath lastEntry.owner lastPaid lastKept).length)
+  (lastChild : Fin (Physical.Spine.Sources.segmentAt
+    (fun {_start _finish} segment => widthRequest lastAnchor segment)
+    lastPath lastWithinPath lastEntry.owner lastPaid lastKept lastOuter).parents.covered.parents.length)
+  (lastOrigin : SourceAt lastEntry lastPath lastWithinPath lastFactors lastPaid lastRetained lastKept
+    lastOuter lastChild)
+  (lastFactory : lastOrigin = Cache.sourceAt lastEntry lastPath lastWithinPath lastFactors lastPaid
+    lastRetained lastKept lastOuter lastChild)
+  (lastPath_eq : lastPath = lastGeometry.route.path)
+  (samePoint : point firstEntry firstPath firstWithin firstFactors firstPaid firstRetained firstKept
+    firstOuter firstChild firstOrigin = point lastEntry lastPath lastWithinPath lastFactors lastPaid lastRetained
+      lastKept lastOuter lastChild lastOrigin)
 
 /-- Repeated Route occurrences derive signed full-cubic agreement from both unchanged retained source-origin caches.
 
@@ -230,7 +232,7 @@ def agree_at_repeat :
             | inl _previous =>
                 exact (agree_with_reading lastGeometry firstGeometry lastEntry lastPath lastWithinPath
                   lastFactors lastPaid lastRetained lastKept lastOuter lastChild lastOrigin lastFactory
-                  lastVisits firstRetained.1.val lastWidth firstWidth firstVisit samePoint.symm).symm
+                  lastVisits firstRetained.first lastWidth firstWidth firstVisit samePoint.symm).symm
             | inr current =>
                 exact (agree_with_reading lastGeometry firstGeometry lastEntry lastPath lastWithinPath
                   lastFactors lastPaid lastRetained lastKept lastOuter lastChild lastOrigin lastFactory
@@ -247,7 +249,7 @@ def agree_at_repeat :
                 | inl _previous =>
                     exact (agree_with_reading lastGeometry firstGeometry lastEntry lastPath lastWithinPath
                       lastFactors lastPaid lastRetained lastKept lastOuter lastChild lastOrigin lastFactory
-                      lastVisits firstRetained.1.1.val lastWidth firstWidth firstVisit samePoint.symm).symm
+                      lastVisits firstRetained.1.first lastWidth firstWidth firstVisit samePoint.symm).symm
                 | inr current =>
                     exact (agree_with_reading lastGeometry firstGeometry lastEntry lastPath lastWithinPath
                       lastFactors lastPaid lastRetained lastKept lastOuter lastChild lastOrigin lastFactory

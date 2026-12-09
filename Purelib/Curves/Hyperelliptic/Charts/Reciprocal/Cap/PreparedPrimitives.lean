@@ -27,7 +27,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Polynomial.Dense.Derivative
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Riemann.Normalization.InverseRootPolynomial
@@ -180,49 +179,80 @@ refinement or integration is repeated. -/
     sample.retained.primitive.primitive
 
 set_option genInjectivity false in
+/-- Cached budget, cap request, numerator bound, scales, stages, spatial budget and block for `Request`. -/
+structure RequestData (data : ParentData cap differential count parent) (floor : Nat) where
+  /-- The retained quarter target shared by cap and integration comparisons. -/
+  budget : InverseRootPolynomial.Coordinate
+  /-- The retained original cap endpoint and segment comparison request. -/
+  capRequest : PrimitiveComparison.Request data.data budget floor
+  /-- The cached finite squared-norm ceiling for the original reversed differential numerator. -/
+  numeratorBound : InverseRootPolynomial.Coordinate
+  /-- The cached original prepared-integral root error scale. -/
+  scale : InverseRootPolynomial.Coordinate
+  /-- The selected polynomial stage paying the original integration allocation. -/
+  modelIndex : Nat
+  /-- The shared original polynomial stage paying both cap and integration requests. -/
+  index : Nat
+  /-- The retained finite spatial budget on the original parent movement and model bounds. -/
+  spatial : SpatialBudget (budget / 8) (PreparedPrimitiveRequests.movement parent)
+    (4 * (4 * data.comparison.primitiveBounds.bound) * PreparedPrimitiveRequests.movement parent)
+    (PreparedPrimitiveRequests.errorWeight (curve := HyperellipticReciprocalCurve.reciprocalCurve curve)
+      data.terminal.neighborhood.patch numeratorBound (PreparedPrimitiveRequests.movement parent))
+    (PreparedPrimitiveRequests.preparedScale parent)
+    (PreparedPrimitiveRequests.denominatorLower (curve := HyperellipticReciprocalCurve.reciprocalCurve curve)
+      data.terminal.neighborhood.patch)
+    (PreparedPrimitiveRequests.preparationDepth parent)
+  /-- The actual original direct parent refinement block selected by the retained spatial budget. -/
+  block : DirectParentBlock parent
+
+set_option genInjectivity false in
+/-- Target-positivity, quarter-budget and numerator-ceiling laws for `Request`. -/
+structure RequestBudgetLaws (data : ParentData cap differential count parent)
+    (target : InverseRootPolynomial.Coordinate) (floor : Nat)
+    (payload : RequestData data floor) : Prop where
+  /-- The original requested increment accuracy target is strictly positive. -/
+  positive : 0 < target
+  /-- The retained budget is exactly one quarter of the original target. -/
+  budget_eq : payload.budget = target / 4
+  /-- The cached numerator ceiling is nonnegative. -/
+  numerator_nonnegative : 0 ≤ payload.numeratorBound
+  /-- The original differential numerator satisfies the cached ceiling throughout the retained neighborhood. -/
+  numerator_le :
+    ∀ point, data.terminal.neighborhood.patch.box.Contains point →
+      Basic.normSq ((differentialNumerator
+        (HyperellipticReciprocal.reversedDifferential differential)).eval point) ≤ payload.numeratorBound
+
+set_option genInjectivity false in
+/-- Root-scale, stage-selection and direct-block alignment laws for `Request`. -/
+structure RequestStageLaws (data : ParentData cap differential count parent) (floor : Nat)
+    (payload : RequestData data floor) : Prop where
+  /-- The scale uses the original neighborhood, numerator ceiling and retained parent movement. -/
+  scale_eq :
+    payload.scale =
+      PreparedPrimitiveRequests.rootScale (curve := HyperellipticReciprocalCurve.reciprocalCurve curve)
+        data.terminal.neighborhood.patch payload.numeratorBound (PreparedPrimitiveRequests.movement parent)
+  /-- The model stage is the original finite geometric search with the requested floor. -/
+  modelIndex_eq : payload.modelIndex = firstQuarterBelow payload.scale floor ((payload.budget / 8) / 3)
+  /-- The shared stage is the maximum of the original cap and integration floors. -/
+  index_eq : payload.index = max payload.capRequest.index payload.modelIndex
+  /-- The retained child block has exactly the selected spatial depth. -/
+  block_depth : payload.block.depth = payload.spatial.depth
+  /-- The retained child block has exactly the selected root-diameter bound. -/
+  block_rootDiameter : payload.block.rootDiameter = payload.spatial.rootDiameter
+
+set_option genInjectivity false in
 /-- A shared cap and prepared-integral accuracy request on the original retained parent patch.
 
 It keeps the numerator ceiling, polynomial floor and actual spatial child block, with exact equations tying each cache
 to the original request. -/
-structure Request (data : ParentData cap differential count parent) (target : InverseRootPolynomial.Coordinate) (floor :
-  Nat) where
-  /-- The original requested increment accuracy target is strictly positive. -/ positive : 0 < target
-  /-- The retained quarter target shared by cap and integration comparisons. -/ budget :
-    InverseRootPolynomial.Coordinate
-  /-- The retained budget is exactly one quarter of the original target. -/ budget_eq : budget = target / 4
-  /-- The retained original cap endpoint and segment comparison request. -/ capRequest : PrimitiveComparison.Request
-    data.data budget floor
-  /-- The cached finite squared-norm ceiling for the original reversed differential numerator. -/ numeratorBound :
-    InverseRootPolynomial.Coordinate
-  /-- The cached numerator ceiling is nonnegative. -/ numerator_nonnegative : 0 ≤ numeratorBound
-  /-- The original differential numerator satisfies the cached ceiling throughout the retained neighborhood. -/
-    numerator_le : ∀ point, data.terminal.neighborhood.patch.box.Contains point →
-    Basic.normSq ((differentialNumerator
-      (HyperellipticReciprocal.reversedDifferential differential)).eval point) ≤ numeratorBound
-  /-- The cached original prepared-integral root error scale. -/ scale : InverseRootPolynomial.Coordinate
-  /-- The scale uses the original neighborhood, numerator ceiling and retained parent movement. -/ scale_eq : scale =
-    PreparedPrimitiveRequests.rootScale (curve := HyperellipticReciprocalCurve.reciprocalCurve curve)
-    data.terminal.neighborhood.patch numeratorBound
-    (PreparedPrimitiveRequests.movement parent)
-  /-- The selected polynomial stage paying the original integration allocation. -/ modelIndex : Nat
-  /-- The model stage is the original finite geometric search with the requested floor. -/ modelIndex_eq : modelIndex =
-    firstQuarterBelow scale floor ((budget / 8) / 3)
-  /-- The shared original polynomial stage paying both cap and integration requests. -/ index : Nat
-  /-- The shared stage is the maximum of the original cap and integration floors. -/ index_eq : index = max
-    capRequest.index modelIndex
-  /-- The retained finite spatial budget on the original parent movement and model bounds. -/ spatial :
-    SpatialBudget (budget / 8) (PreparedPrimitiveRequests.movement parent)
-    (4 * (4 * data.comparison.primitiveBounds.bound) * PreparedPrimitiveRequests.movement parent)
-    (PreparedPrimitiveRequests.errorWeight (curve := HyperellipticReciprocalCurve.reciprocalCurve curve)
-      data.terminal.neighborhood.patch numeratorBound (PreparedPrimitiveRequests.movement parent))
-    (PreparedPrimitiveRequests.preparedScale parent) (PreparedPrimitiveRequests.denominatorLower (curve :=
-      HyperellipticReciprocalCurve.reciprocalCurve curve) data.terminal.neighborhood.patch)
-    (PreparedPrimitiveRequests.preparationDepth parent)
-  /-- The actual original direct parent refinement block selected by the retained spatial budget. -/ block :
-    DirectParentBlock parent
-  /-- The retained child block has exactly the selected spatial depth. -/ block_depth : block.depth = spatial.depth
-  /-- The retained child block has exactly the selected root-diameter bound. -/ block_rootDiameter : block.rootDiameter
-    = spatial.rootDiameter
+structure Request (data : ParentData cap differential count parent)
+    (target : InverseRootPolynomial.Coordinate) (floor : Nat) where
+  /-- The cached budget, cap request, numerator bound, scales, stages, spatial budget and block. -/
+  payload : RequestData data floor
+  /-- The target-positivity, quarter-budget and numerator-ceiling laws. -/
+  budgetLaws : RequestBudgetLaws data target floor payload
+  /-- The root-scale, stage-selection and direct-block alignment laws. -/
+  stageLaws : RequestStageLaws data floor payload
 
 constructive_injectivity Request
 
@@ -265,12 +295,99 @@ namespace Request
       (curve := HyperellipticReciprocalCurve.reciprocalCurve curve) _)
   let block := directParentBlockAtDepth parent proper spatial.rootDiameter
     spatial.rootDiameter_positive spatial.depth spatial.prepared_depth
-  ⟨positive, budget, rfl, capRequest, numeratorBound,
-    (Gaussian.Bounds.Box.denseHornerNormBounds_nonneg _ _).1,
-    (fun _ inside => Gaussian.Bounds.Box.normSq_eval_le_denseEvalNormBound _ inside),
-    scale, rfl, modelIndex, rfl, max capRequest.index modelIndex, rfl, spatial, block, rfl, rfl⟩
+  ⟨⟨budget, capRequest, numeratorBound, scale, modelIndex, max capRequest.index modelIndex, spatial, block⟩,
+    ⟨positive, rfl, (Gaussian.Bounds.Box.denseHornerNormBounds_nonneg _ _).1,
+      (fun _ inside => Gaussian.Bounds.Box.normSq_eval_le_denseEvalNormBound _ inside)⟩,
+    ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
 
 variable {target : InverseRootPolynomial.Coordinate} {floor : Nat}
+
+/-- The retained quarter target shared by cap and integration comparisons. -/
+abbrev budget (request : Request data target floor) : InverseRootPolynomial.Coordinate :=
+  request.payload.budget
+
+/-- The retained original cap endpoint and segment comparison request. -/
+abbrev capRequest (request : Request data target floor) :
+    PrimitiveComparison.Request data.data request.budget floor :=
+  request.payload.capRequest
+
+/-- The cached finite squared-norm ceiling for the original reversed differential numerator. -/
+abbrev numeratorBound (request : Request data target floor) : InverseRootPolynomial.Coordinate :=
+  request.payload.numeratorBound
+
+/-- The cached original prepared-integral root error scale. -/
+abbrev scale (request : Request data target floor) : InverseRootPolynomial.Coordinate :=
+  request.payload.scale
+
+/-- The selected polynomial stage paying the original integration allocation. -/
+abbrev modelIndex (request : Request data target floor) : Nat :=
+  request.payload.modelIndex
+
+/-- The shared original polynomial stage paying both cap and integration requests. -/
+abbrev index (request : Request data target floor) : Nat :=
+  request.payload.index
+
+/-- The retained finite spatial budget on the original parent movement and model bounds. -/
+abbrev spatial (request : Request data target floor) :
+    SpatialBudget (request.budget / 8) (PreparedPrimitiveRequests.movement parent)
+      (4 * (4 * data.comparison.primitiveBounds.bound) * PreparedPrimitiveRequests.movement parent)
+      (PreparedPrimitiveRequests.errorWeight (curve := HyperellipticReciprocalCurve.reciprocalCurve curve)
+        data.terminal.neighborhood.patch request.numeratorBound (PreparedPrimitiveRequests.movement parent))
+      (PreparedPrimitiveRequests.preparedScale parent)
+      (PreparedPrimitiveRequests.denominatorLower (curve := HyperellipticReciprocalCurve.reciprocalCurve curve)
+        data.terminal.neighborhood.patch)
+      (PreparedPrimitiveRequests.preparationDepth parent) :=
+  request.payload.spatial
+
+/-- The actual original direct parent refinement block selected by the retained spatial budget. -/
+abbrev block (request : Request data target floor) : DirectParentBlock parent :=
+  request.payload.block
+
+/-- The original requested increment accuracy target is strictly positive. -/
+theorem positive (request : Request data target floor) : 0 < target :=
+  request.budgetLaws.positive
+
+/-- The retained budget is exactly one quarter of the original target. -/
+theorem budget_eq (request : Request data target floor) : request.budget = target / 4 :=
+  request.budgetLaws.budget_eq
+
+/-- The cached numerator ceiling is nonnegative. -/
+theorem numerator_nonnegative (request : Request data target floor) : 0 ≤ request.numeratorBound :=
+  request.budgetLaws.numerator_nonnegative
+
+/-- The original differential numerator satisfies the cached ceiling throughout the retained neighborhood. -/
+theorem numerator_le (request : Request data target floor) :
+    ∀ point, data.terminal.neighborhood.patch.box.Contains point →
+      Basic.normSq ((differentialNumerator
+        (HyperellipticReciprocal.reversedDifferential differential)).eval point) ≤ request.numeratorBound :=
+  request.budgetLaws.numerator_le
+
+/-- The scale uses the original neighborhood, numerator ceiling and retained parent movement. -/
+theorem scale_eq (request : Request data target floor) :
+    request.scale =
+      PreparedPrimitiveRequests.rootScale (curve := HyperellipticReciprocalCurve.reciprocalCurve curve)
+        data.terminal.neighborhood.patch request.numeratorBound (PreparedPrimitiveRequests.movement parent) :=
+  request.stageLaws.scale_eq
+
+/-- The model stage is the original finite geometric search with the requested floor. -/
+theorem modelIndex_eq (request : Request data target floor) :
+    request.modelIndex = firstQuarterBelow request.scale floor ((request.budget / 8) / 3) :=
+  request.stageLaws.modelIndex_eq
+
+/-- The shared stage is the maximum of the original cap and integration floors. -/
+theorem index_eq (request : Request data target floor) :
+    request.index = max request.capRequest.index request.modelIndex :=
+  request.stageLaws.index_eq
+
+/-- The retained child block has exactly the selected spatial depth. -/
+theorem block_depth (request : Request data target floor) :
+    request.block.depth = request.spatial.depth :=
+  request.stageLaws.block_depth
+
+/-- The retained child block has exactly the selected root-diameter bound. -/
+theorem block_rootDiameter (request : Request data target floor) :
+    request.block.rootDiameter = request.spatial.rootDiameter :=
+  request.stageLaws.block_rootDiameter
 
 /-- The retained quarter-target comparison budget is strictly positive. -/
 theorem budget_positive (request : Request data target

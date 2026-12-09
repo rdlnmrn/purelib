@@ -576,7 +576,7 @@ theorem FilteredIncidence.selectedArea_eq_faceSides {box : Box} {original : Coor
     rw [OfFn.Basic.ofFn_cast lengthEqual]
   rw [edges] at area
   exact area.trans (CoordinateBoundary.edgeSum_reordering _
-    (Stokes.EdgeReordering.ofPermutation
+    (Stokes.EdgeReordering.ofPerm
       (Permutation.map (edge cornerIndex) work.enumeratedSides_perm_faceSides)))
 
 /-- The selected original face-side fold is the boundary plus exposed-seam fold.
@@ -592,7 +592,7 @@ theorem FilteredIncidence.faceSides_area {box : Box} {original : CoordinateTrian
     CoordinateBoundary.edgeSum (CoordinateTriangulation.vertexAt
       (CoordinateTriangulation.triangleVertices (boxLineSequence box original).leaves))
       ((work.boundarySides ++ work.exposedSides).map (edge cornerIndex)) := by
-  have reorder := Stokes.EdgeReordering.ofPermutation
+  have reorder := Stokes.EdgeReordering.ofPerm
     (Permutation.map (edge cornerIndex) work.faceSides_perm_incidenceSides)
   rw [CoordinateBoundary.edgeSum_reordering _ reorder, work.incidenceSides_eq,
     work.internalSides_eq, Map.map_append, Map.map_append, Map.map_append,

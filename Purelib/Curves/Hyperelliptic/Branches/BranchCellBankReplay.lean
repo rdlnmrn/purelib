@@ -12,7 +12,7 @@ import Purelib.RootIsolation.Exact.Canonical
 public import Purelib.RootIsolation.Track.Newton.Canonical
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-import Purelib.RootIsolation.SquareRoot.Grid.Branch.Location
+import Purelib.RootIsolation.Grid.Branch.Location
 public import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 public import Purelib.Curves.Hyperelliptic.Branches.BranchIsolationReplay
 import Mathlib.Algebra.Ring.Defs
@@ -27,7 +27,6 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Extension
-import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.RootIsolation.Track.Basic
 
 open Purelib
@@ -48,7 +47,7 @@ open Purelib.RootIsolation
 
 open Purelib.RootIsolation.Exact
 
-open Purelib.RootIsolation.SquareRoot.Grid.Branch.Location
+open Purelib.RootIsolation.Grid.Branch.Location
 
 open Purelib.RootIsolation.State
 
@@ -67,7 +66,7 @@ open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply vector_ext)
 open Purelib.Curves.Hyperelliptic.Branches.BranchCellBank (BranchCellRow)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchGrid (branchGrid refinedState_mem_branchStates)
 open _root_.Purelib.Polynomial.Geometry.Grid.FromStates (ofStates_x_bounds ofStates_y_bounds)
-open Purelib.RootIsolation.SquareRoot.Grid.Branch.Location (BranchBudget BranchLocation)
+open Purelib.RootIsolation.Grid.Branch.Location (BranchBudget BranchLocation)
 
 variable {genus : Nat} (curve : HyperellipticCurve genus)
   (branches : Purelib.Curves.Hyperelliptic.Branches.BranchIsolation.Data curve) (higher : 1 <

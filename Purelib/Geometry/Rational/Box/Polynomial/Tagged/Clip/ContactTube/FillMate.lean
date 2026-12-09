@@ -1,11 +1,11 @@
 module
 
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Contact.Ports
-public import Purelib.Integration.Partition.Interval.Reading
-public import Purelib.Integration.Partition.Interval.Dyadic
+import Purelib.Integration.Partition.Interval.Reading
+import Purelib.Integration.Partition.Interval.Dyadic
 import Purelib.Data.List.Fold
 import Purelib.Data.List.Map
-import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Tactic.Ring
 
 /-! # Common kept edge cuts and exact flux cancellation across original leaf mates -/

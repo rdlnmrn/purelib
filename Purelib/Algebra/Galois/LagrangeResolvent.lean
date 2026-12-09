@@ -1609,7 +1609,7 @@ theorem baseChange_normal_expand {ext : CyclicPrimeExt (AlgElem F.toFinAlgebra) 
           baseChangePure (φ := φ) (iterateHom ext.sigma j.val nb.gen)
             (φ.toFun (nb.coords (AlgElem.basisVec i) j) * ⟨rowSlice z.val i⟩) := by
         apply sumFin_congr; intro i
-        conv_lhs => rw [nb.span_eq (AlgElem.basisVec i)]
+        conv_lhs => rw [nb.laws.span_eq (AlgElem.basisVec i)]
         rw [baseChangePure_sumFin_left]
         apply sumFin_congr; intro j
         rw [baseChangePure_smul_mid]
@@ -1631,11 +1631,11 @@ theorem normalCoordBase_pure {ext : CyclicPrimeExt (AlgElem F.toFinAlgebra) p}
     | zero =>
         intro _
         have hZ : nb.coords 0 j = 0 := by
-          have h := nb.coords_smul 0 0 j
+          have h := nb.laws.coords_smul 0 0 j
           rw [AlgElem.zero_smul, zero_mul] at h; exact h
         exact hZ
     | succ m ih =>
-        intro g; rw [sumFin_succ, nb.coords_add, ih, sumFin_succ]
+        intro g; rw [sumFin_succ, nb.laws.coords_add, ih, sumFin_succ]
   calc
     sumFin (fun i : Fin p => φ.toFun (nb.coords (AlgElem.basisVec i) j) *
         ⟨rowSlice (baseChangePure (φ := φ) e b).val i⟩)
@@ -1649,7 +1649,7 @@ theorem normalCoordBase_pure {ext : CyclicPrimeExt (AlgElem F.toFinAlgebra) p}
           apply congrArg φ.toFun
           conv_rhs => rw [AlgElem.eq_sumFin_basisVec e, hCoordsSum]
           apply sumFin_congr; intro i
-          exact (nb.coords_smul (e.val i) (AlgElem.basisVec i) j).symm
+          exact (nb.laws.coords_smul (e.val i) (AlgElem.basisVec i) j).symm
 
 theorem normalCoordBase_add {ext : CyclicPrimeExt (AlgElem F.toFinAlgebra) p}
     (nb : CyclicNormalBasis ext) {B : FinAlgebra K dB} {φ : AlgHom F.toFinAlgebra B}
@@ -1708,7 +1708,7 @@ theorem normalCoordBase_sigma {ext : CyclicPrimeExt (AlgElem F.toFinAlgebra) p}
             · have hEq : k.val + 1 = p := by have := k.isLt; omega0
               rw [hEq, Nat.mod_self, ext.sigma_pow_p]; rfl
           rw [hMod, normalCoordBase_pure,
-            nb.coords_basis j ⟨(k.val + 1) % p, Nat.mod_lt _ hp⟩]
+            nb.laws.coords_basis j ⟨(k.val + 1) % p, Nat.mod_lt _ hp⟩]
           by_cases hEq : j = ⟨(k.val + 1) % p, Nat.mod_lt _ hp⟩
           · have hkEq : k = ⟨(j.val + p - 1) % p, Nat.mod_lt _ hp⟩ := by
               have hJ : j.val = (k.val + 1) % p := congrArg Fin.val hEq
@@ -1799,7 +1799,7 @@ theorem extractBase_baseChangeInr {ext : CyclicPrimeExt (AlgElem F.toFinAlgebra)
               sumFin fun j : Fin p =>
                 AlgElem.smul (nb.coords 1 ⟨(j.val + p - 1) % p, Nat.mod_lt _ hp⟩)
                   (iterateHom ext.sigma j.val nb.gen) := by
-            conv_lhs => rw [← hSig, nb.span_eq 1, ext.sigma.map_sumFin]
+            conv_lhs => rw [← hSig, nb.laws.span_eq 1, ext.sigma.map_sumFin]
             let fwd : Fin p → Fin p := fun j => ⟨(j.val + 1) % p, Nat.mod_lt _ hp⟩
             let bwd : Fin p → Fin p := fun j => ⟨(j.val + p - 1) % p, Nat.mod_lt _ hp⟩
             have hBF : ∀ j : Fin p, bwd (fwd j) = j := fun j => Fin.ext (by
@@ -1856,9 +1856,9 @@ theorem extractBase_baseChangeInr {ext : CyclicPrimeExt (AlgElem F.toFinAlgebra)
                     apply AlgElem.ext; intro r
                     rw [AlgElem.smul_val, vecSmul_apply, AlgElem.sub_val, vecSub_apply,
                       AlgElem.smul_val, vecSmul_apply, AlgElem.smul_val, vecSmul_apply]; ring1
-              _ = 1 - 1 := by rw [← nb.span_eq 1, ← hExp]
+              _ = 1 - 1 := by rw [← nb.laws.span_eq 1, ← hExp]
               _ = 0 := by ring1
-          have hZ := nb.indep _ hDiff ⟨k + 1, hk⟩
+          have hZ := nb.laws.indep _ hDiff ⟨k + 1, hk⟩
           have hIdx : (⟨(k + 1 + p - 1) % p, Nat.mod_lt _ hp⟩ : Fin p) = ⟨k, Nat.lt_of_succ_lt hk⟩ := by
             apply Fin.ext; dsimp only
             have hV : k + 1 + p - 1 = p * 1 + k := by omega0
@@ -1879,14 +1879,14 @@ theorem extractBase_baseChangeInr {ext : CyclicPrimeExt (AlgElem F.toFinAlgebra)
         sumFin (fun j : Fin p => AlgElem.smul (nb.coords 1 ⟨0, hp⟩) (iterateHom ext.sigma j.val nb.gen))
             = sumFin (fun j : Fin p => AlgElem.smul (nb.coords 1 j) (iterateHom ext.sigma j.val nb.gen)) :=
               sumFin_congr fun j => congrArg (fun c => AlgElem.smul c _) (hAllEq j.val j.isLt).symm
-        _ = 1 := (nb.span_eq 1).symm
+        _ = 1 := (nb.laws.span_eq 1).symm
     have hInv := congrArg (· * (traceScalar ext nb.gen)⁻¹) hProd1
-    rw [one_mul, mul_assoc, ExplicitField.mul_inv_cancel _ nb.traceGen_ne_zero, mul_one] at hInv
+    rw [one_mul, mul_assoc, ExplicitField.mul_inv_cancel _ nb.laws.traceGen_ne_zero, mul_one] at hInv
     exact hInv
   unfold extractBase
   change φ.toFun (traceScalar ext nb.gen) * normalCoordBase nb (baseChangePure (φ := φ) 1 b) ⟨0, hp⟩ = b
   rw [normalCoordBase_pure, hCoord1, ← mul_assoc, ← φ.map_mul,
-    ExplicitField.mul_inv_cancel _ nb.traceGen_ne_zero, φ.map_one, one_mul]
+    ExplicitField.mul_inv_cancel _ nb.laws.traceGen_ne_zero, φ.map_one, one_mul]
 
 theorem extractBase_add {ext : CyclicPrimeExt (AlgElem F.toFinAlgebra) p}
     (nb : CyclicNormalBasis ext) {B : FinAlgebra K dB} {φ : AlgHom F.toFinAlgebra B}
@@ -2542,11 +2542,11 @@ def resolventUnitInverse (hK : CharZeroField K)
           rw [hEq]
     rw [hMod]
   -- 5. C^T * C = inr ∘ φ ∘ traceGram
-  have hCTC : ∀ a b : Fin p, matMul (fun i j => C j i) C a b = inr.toFun (φ.toFun (nb.traceGram a b)) := by
+  have hCTC : ∀ a b : Fin p, matMul (fun i j => C j i) C a b = inr.toFun (φ.toFun (nb.gram.matrix a b)) := by
     intro a b
     unfold matMul; rw [finSum_eq_sumFin]
     dsimp only [C]
-    rw [nb.traceGram_def a b]
+    rw [nb.gram.matrix_def a b]
     let inv : Fin p → Fin p := fun i => ⟨(p - i.val) % p, Nat.mod_lt _ hp⟩
     have hInv : ∀ i : Fin p, inv (inv i) = i := fun i => Fin.ext (by
       dsimp only [inv]
@@ -2606,37 +2606,37 @@ def resolventUnitInverse (hK : CharZeroField K)
             change baseChangePure (φ := φ) (AlgElem.smul _ 1) 1 = baseChangePure (φ := φ) 1 _
             rw [baseChangePure_smul_mid, mul_one]
   -- 6. det(traceGram) * det(traceGramInv) = 1
-  have hDetTInv : det nb.traceGram * det nb.traceGramInv = 1 := by
+  have hDetTInv : det nb.gram.matrix * det nb.gram.inv = 1 := by
     calc
-      det nb.traceGram * det nb.traceGramInv = det (matMul nb.traceGram nb.traceGramInv) :=
+      det nb.gram.matrix * det nb.gram.inv = det (matMul nb.gram.matrix nb.gram.inv) :=
         (det_mul _ _).symm
       _ = det (idMat p) := det_congr fun i j => by
-            unfold matMul idMat; rw [finSum_eq_sumFin]; exact nb.traceGram_mul_inv i j
+            unfold matMul idMat; rw [finSum_eq_sumFin]; exact nb.gram.mul_inv i j
       _ = 1 := det_id p
   -- 7. Assemble explicit inverse uInv
-  let detTInv : S := inr.toFun (φ.toFun (det nb.traceGramInv))
+  let detTInv : S := inr.toFun (φ.toFun (det nb.gram.inv))
   let otherProd : S := prodFin fun m : Fin p => if m = ⟨1, ext.pPrime.one_lt⟩ then 1 else R m
   let uInv : S := detTInv * det C * otherProd
   refine ⟨uInv, ?_⟩
-  have hDetC2 : det C * det C = inr.toFun (φ.toFun (det nb.traceGram)) := by
+  have hDetC2 : det C * det C = inr.toFun (φ.toFun (det nb.gram.matrix)) := by
     calc
       det C * det C = det (fun i j => C j i) * det C := by rw [hDetCT]
       _ = det (matMul (fun i j => C j i) C) := (det_mul _ _).symm
-      _ = det (fun a b => inr.toFun (φ.toFun (nb.traceGram a b))) := det_congr hCTC
-      _ = inr.toFun (φ.toFun (det nb.traceGram)) :=
+      _ = det (fun a b => inr.toFun (φ.toFun (nb.gram.matrix a b))) := det_congr hCTC
+      _ = inr.toFun (φ.toFun (det nb.gram.matrix)) :=
             det_hom (fun c => inr.toFun (φ.toFun c))
               (by rw [φ.map_zero, inr.map_zero])
               (by rw [φ.map_one, inr.map_one])
               (fun a b => by rw [φ.map_add, inr.map_add])
               (fun a => by rw [φ.map_neg, inr.map_neg])
-              (fun a b => by rw [φ.map_mul, inr.map_mul]) nb.traceGram
+              (fun a b => by rw [φ.map_mul, inr.map_mul]) nb.gram.matrix
   have hSplit : det C = R ⟨1, ext.pPrime.one_lt⟩ * otherProd :=
     hDetC_eq_prod.trans (prodFin_split_at ⟨1, ext.pPrime.one_lt⟩ R)
   calc
     R ⟨1, ext.pPrime.one_lt⟩ * uInv
         = detTInv * (det C * (R ⟨1, ext.pPrime.one_lt⟩ * otherProd)) := by dsimp only [uInv]; ring1
     _ = detTInv * (det C * det C) := by rw [← hSplit]
-    _ = inr.toFun (φ.toFun (det nb.traceGram * det nb.traceGramInv)) := by
+    _ = inr.toFun (φ.toFun (det nb.gram.matrix * det nb.gram.inv)) := by
           rw [hDetC2]; dsimp only [detTInv]; rw [φ.map_mul, inr.map_mul]; ring1
     _ = 1 := by rw [hDetTInv, φ.map_one, inr.map_one]
 

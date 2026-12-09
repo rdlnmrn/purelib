@@ -4,8 +4,9 @@ public import TestPurelib.Curves.Legendre.PeriodVariation.Sampling
 public import Purelib.Curves.Legendre.Periods.Jets.Connection.Operational
 public import Purelib.Curves.Legendre.Periods.Jets.PicardFuchs.Operational
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Derivative.Taylor
-import Purelib.Curves.Legendre.Paths
+import Purelib.Curves.Legendre.Paths.Polynomial
 public import Purelib.Geometry.Rational.Box.Square.Centered
+import Purelib.Data.Gaussian.Norm.Reciprocal
 
 /-! # Uniform spatial expansions of the original Legendre primitives
 

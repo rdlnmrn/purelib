@@ -10,7 +10,7 @@ import Purelib.Data.Gaussian.Cast
 public import Purelib.Geometry.Plane.Metric.Connection.Conformal.Square
 public import Purelib.Geometry.Plane.Point.RationalMap.Curve
 public import Purelib.Geometry.Plane.Point.RationalMap.Curve.Composition
-public import Purelib.RationalFunctions.Curve.Canonical.Circle.Differential
+import Purelib.RationalFunctions.Curve.Canonical.Circle.Differential
 public import Purelib.RationalFunctions.Curve.Canonical.Circle.Quadratic
 public import Purelib.RationalFunctions.Curve.Turning.Map
 import Purelib.RationalFunctions.Curve.Turning.Map.Differential

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Polynomial.Laurent.Toeplitz.Deformation
-public import Purelib.Polynomial.Dense.Gaussian.Substitution.Affine
+import Purelib.Polynomial.Dense.Gaussian.Substitution.Affine
 public import Purelib.Polynomial.Dense.Division.Synthetic
 import Purelib.Polynomial.Winding.Circle.Comparison
 import Purelib.Polynomial.Winding.Circle.Operations
@@ -713,45 +713,90 @@ theorem scalePoly_one_raw_eq {p : CoefficientPolynomial}
     rw [one_mul])
 
 set_option genInjectivity false in
-/-- Certified isolated transverse unit-circle crossing event on `[lo, hi]`.
-
-Retains the exact crossing parameter `time ∈ (lo, hi)`, unit-circle root `point ∈ S¹`, exact
-algebraic multiplicity `multiplicity ≥ 1` with polynomial factorization `(z - point)^m * cofactor`,
-strictly signed radial crossing velocity, and uniform inner/outer annulus clearances proving
-the exact index jump `±multiplicity`. -/
-structure CrossingEvent (path : Laurent.Path) (lo hi : Rational) where
+/-- Interval ordering, unit-circle vanishing, positivity, and cofactor factorization laws for `CrossingContact`. -/
+structure CrossingContactLaws (path : Laurent.Path) (lo hi time : Rational) (point : Canonical)
+    (multiplicity : Nat) (cofactor : CoefficientPolynomial) : Prop where
   /-- Strict cell ordering `lo < hi`. -/
   proper : lo < hi
-  /-- Exact crossing parameter `time ∈ (lo, hi)`. -/
-  time : Rational
   /-- `lo < time`. -/
   lo_lt_time : lo < time
   /-- `time < hi`. -/
   time_lt_hi : time < hi
-  /-- Exact unit-circle crossing root `z₀`. -/
-  point : Canonical
   /-- `z₀` lies on the exact rational unit circle. -/
   point_unit : point.normSq = 1
   /-- The original Laurent symbol vanishes at `(time, point)`. -/
   vanishes : (path.symbol time).eval point = 0
-  /-- Exact algebraic multiplicity `m ≥ 1` of `z₀` at `time`. -/
-  multiplicity : Nat
   /-- Positive multiplicity `0 < m`. -/
   mult_pos : 0 < multiplicity
-  /-- Retained cofactor polynomial `q(z)` with `P_{time}(z) = (z - z₀)^m * q(z)`. -/
-  cofactor : CoefficientPolynomial
   /-- Exact polynomial factorization at `time`. -/
   factorization : ∀ z : Canonical,
     ((path.symbol time).polynomialize path.shape.rawShift).eval z =
       (z - point) ^ multiplicity * cofactor.eval z
   /-- The cofactor does not vanish at `point`. -/
   cofactor_ne_zero : cofactor.eval point ≠ 0
-  /-- Certified radial crossing direction (`insideToOutside` or `outsideToInside`). -/
-  direction : CrossingDirection
-  /-- Strictly signed radial crossing velocity matching `direction`. -/
-  radial_sign : match direction with
-    | .insideToOutside => 0 < radialVelocity path path.shape.rawShift time point multiplicity
-    | .outsideToInside => radialVelocity path path.shape.rawShift time point multiplicity < 0
+
+set_option genInjectivity false in
+/-- Exact unit-circle contact parameter, root, algebraic multiplicity, and cofactor factorization on `[lo, hi]`. -/
+structure CrossingContact (path : Laurent.Path) (lo hi : Rational) where
+  /-- Exact crossing parameter `time ∈ (lo, hi)`. -/
+  time : Rational
+  /-- Exact unit-circle crossing root `z₀`. -/
+  point : Canonical
+  /-- Exact algebraic multiplicity `m ≥ 1` of `z₀` at `time`. -/
+  multiplicity : Nat
+  /-- Retained cofactor polynomial `q(z)` with `P_{time}(z) = (z - z₀)^m * q(z)`. -/
+  cofactor : CoefficientPolynomial
+  /-- Ordering, vanishing, multiplicity, and factorization laws for the crossing contact. -/
+  laws : CrossingContactLaws path lo hi time point multiplicity cofactor
+
+constructive_injectivity CrossingContact
+
+namespace CrossingContact
+
+/-- Strict cell ordering `lo < hi`. -/
+theorem proper {path : Laurent.Path} {lo hi : Rational} (c : CrossingContact path lo hi) : lo < hi :=
+  c.laws.proper
+
+/-- `lo < time`. -/
+theorem lo_lt_time {path : Laurent.Path} {lo hi : Rational} (c : CrossingContact path lo hi) : lo < c.time :=
+  c.laws.lo_lt_time
+
+/-- `time < hi`. -/
+theorem time_lt_hi {path : Laurent.Path} {lo hi : Rational} (c : CrossingContact path lo hi) : c.time < hi :=
+  c.laws.time_lt_hi
+
+/-- `z₀` lies on the exact rational unit circle. -/
+theorem point_unit {path : Laurent.Path} {lo hi : Rational} (c : CrossingContact path lo hi) :
+    c.point.normSq = 1 :=
+  c.laws.point_unit
+
+/-- The original Laurent symbol vanishes at `(time, point)`. -/
+theorem vanishes {path : Laurent.Path} {lo hi : Rational} (c : CrossingContact path lo hi) :
+    (path.symbol c.time).eval c.point = 0 :=
+  c.laws.vanishes
+
+/-- Positive multiplicity `0 < m`. -/
+theorem mult_pos {path : Laurent.Path} {lo hi : Rational} (c : CrossingContact path lo hi) :
+    0 < c.multiplicity :=
+  c.laws.mult_pos
+
+/-- Exact polynomial factorization at `time`. -/
+theorem factorization {path : Laurent.Path} {lo hi : Rational} (c : CrossingContact path lo hi) (z : Canonical) :
+    ((path.symbol c.time).polynomialize path.shape.rawShift).eval z =
+      (z - c.point) ^ c.multiplicity * c.cofactor.eval z :=
+  c.laws.factorization z
+
+/-- The cofactor does not vanish at `point`. -/
+theorem cofactor_ne_zero {path : Laurent.Path} {lo hi : Rational} (c : CrossingContact path lo hi) :
+    c.cofactor.eval c.point ≠ 0 :=
+  c.laws.cofactor_ne_zero
+
+end CrossingContact
+
+set_option genInjectivity false in
+/-- Uniform annulus and endpoint radial clearances certifying the local winding jump on `[lo, hi]`. -/
+structure CrossingAnnulus (path : Laurent.Path) (lo hi : Rational)
+    (direction : CrossingDirection) (multiplicity : Nat) where
   /-- Inner annulus radius `0 < innerRadius < 1`. -/
   innerRadius : Rational
   /-- Outer annulus radius `1 < outerRadius`. -/
@@ -782,13 +827,34 @@ structure CrossingEvent (path : Laurent.Path) (lo hi : Rational) where
       (scalePoly innerRadius ((path.symbol lo).polynomialize path.shape.rawShift))) =
       4 * (multiplicity : Int)
 
+constructive_injectivity CrossingAnnulus
+
+set_option genInjectivity false in
+/-- Certified isolated transverse unit-circle crossing event on `[lo, hi]`.
+
+Retains the exact crossing contact root and factorization, strictly signed radial crossing
+velocity, and uniform inner/outer annulus clearances proving the exact index jump `±multiplicity`. -/
+structure CrossingEvent (path : Laurent.Path) (lo hi : Rational) where
+  /-- Exact crossing parameter, unit-circle root, algebraic multiplicity, and cofactor factorization. -/
+  contact : CrossingContact path lo hi
+  /-- Certified radial crossing direction (`insideToOutside` or `outsideToInside`). -/
+  direction : CrossingDirection
+  /-- Strictly signed radial crossing velocity matching `direction`. -/
+  radial_sign : match direction with
+    | .insideToOutside =>
+        0 < radialVelocity path path.shape.rawShift contact.time contact.point contact.multiplicity
+    | .outsideToInside =>
+        radialVelocity path path.shape.rawShift contact.time contact.point contact.multiplicity < 0
+  /-- Uniform annulus and endpoint radial clearances certifying the winding jump. -/
+  annulus : CrossingAnnulus path lo hi direction contact.multiplicity
+
 constructive_injectivity CrossingEvent
 
 namespace CrossingEvent
 
 /-- Signed index jump contributed by this crossing event (`+m` inside-to-outside, `-m` outside-to-inside). -/
 @[expose] def signedJump {path : Laurent.Path} {lo hi : Rational} (ev : CrossingEvent path lo hi) : Int :=
-  ev.direction.sign * (ev.multiplicity : Int)
+  ev.direction.sign * (ev.contact.multiplicity : Int)
 
 /-- Extract a unit-circle clearance `Certificate p` from `Uniform (radialPath p 1 r)` at `s = 0`. -/
 def radialPath_unit_cert_start {p : CoefficientPolynomial} {r : Rational}
@@ -819,52 +885,58 @@ def radialPath_unit_cert_end {p : CoefficientPolynomial} {r : Rational}
     rwa [hOne] at hLow
 
 /-- Exact common-polynomialization raw winding jump across a certified `CrossingEvent`
-(endpoint unit-circle clearances are derived directly from `ev.radialLeft` and `ev.radialRight`). -/
+(endpoint unit-circle clearances are derived directly from `ev.annulus.radialLeft` and `ev.annulus.radialRight`). -/
 theorem common_raw_jump {path : Laurent.Path} {lo hi : Rational} (ev : CrossingEvent path lo hi)
     (leftCommon : Boundary.Substitutions ((path.symbol lo).polynomialize path.shape.rawShift))
     (rightCommon : Boundary.Substitutions ((path.symbol hi).polynomialize path.shape.rawShift)) :
     Winding.Circle.raw leftCommon - Winding.Circle.raw rightCommon = 4 * ev.signedJump := by
   cases ev with
-  | mk _ _ _ _ _ _ _ mult _ _ _ _ dir _ rIn rOut _ _ _ uIn uOut radL radR annDiff =>
-      let shift := path.shape.rawShift
-      let pL := (path.symbol lo).polynomialize shift
-      let pR := (path.symbol hi).polynomialize shift
-      let pL1 := Boundary.Substitutions.prepare (scalePoly 1 pL)
-      let pR1 := Boundary.Substitutions.prepare (scalePoly 1 pR)
-      let pLIn := Boundary.Substitutions.prepare (scalePoly rIn pL)
-      let pLOut := Boundary.Substitutions.prepare (scalePoly rOut pL)
-      let pRIn := Boundary.Substitutions.prepare (scalePoly rIn pR)
-      let pROut := Boundary.Substitutions.prepare (scalePoly rOut pR)
-      have hInEq : Winding.Circle.raw pRIn = Winding.Circle.raw pLIn :=
-        scalePath_raw_eq uIn pLIn pRIn
-      have hOutEq : Winding.Circle.raw pROut = Winding.Circle.raw pLOut :=
-        scalePath_raw_eq uOut pLOut pROut
-      cases dir with
-      | insideToOutside =>
-          have hL1 : Winding.Circle.raw pL1 = Winding.Circle.raw leftCommon :=
-            scalePoly_one_raw_eq (radialPath_unit_cert_start radL) leftCommon pL1
-          have hR1 : Winding.Circle.raw pR1 = Winding.Circle.raw rightCommon :=
-            scalePoly_one_raw_eq (radialPath_unit_cert_end radR) rightCommon pR1
-          have hLeftToOut : Winding.Circle.raw pLOut = Winding.Circle.raw pL1 :=
-            radialPath_raw_eq radL pL1 pLOut
-          have hRightToIn : Winding.Circle.raw pR1 = Winding.Circle.raw pRIn :=
-            radialPath_raw_eq radR pRIn pR1
-          change Winding.Circle.raw leftCommon - Winding.Circle.raw rightCommon = 4 * ((1 : Int) * (mult : Int))
-          rw [← hL1, ← hR1, ← hLeftToOut, hRightToIn, hInEq, one_mul]
-          exact annDiff
-      | outsideToInside =>
-          have hL1 : Winding.Circle.raw pL1 = Winding.Circle.raw leftCommon :=
-            scalePoly_one_raw_eq (radialPath_unit_cert_end radL) leftCommon pL1
-          have hR1 : Winding.Circle.raw pR1 = Winding.Circle.raw rightCommon :=
-            scalePoly_one_raw_eq (radialPath_unit_cert_start radR) rightCommon pR1
-          have hLeftToIn : Winding.Circle.raw pL1 = Winding.Circle.raw pLIn :=
-            radialPath_raw_eq radL pLIn pL1
-          have hRightToOut : Winding.Circle.raw pROut = Winding.Circle.raw pR1 :=
-            radialPath_raw_eq radR pR1 pROut
-          change Winding.Circle.raw leftCommon - Winding.Circle.raw rightCommon = 4 * ((-1 : Int) * (mult : Int))
-          rw [← hL1, ← hR1, hLeftToIn, ← hRightToOut, hOutEq]
-          have hAnn : Winding.Circle.raw pLOut - Winding.Circle.raw pLIn = 4 * (mult : Int) := annDiff
-          omega0
+  | mk contact dir _ annulus =>
+      cases contact with
+      | mk _ _ mult _ _ =>
+          cases annulus with
+          | mk rIn rOut _ _ _ uIn uOut radL radR annDiff =>
+              let shift := path.shape.rawShift
+              let pL := (path.symbol lo).polynomialize shift
+              let pR := (path.symbol hi).polynomialize shift
+              let pL1 := Boundary.Substitutions.prepare (scalePoly 1 pL)
+              let pR1 := Boundary.Substitutions.prepare (scalePoly 1 pR)
+              let pLIn := Boundary.Substitutions.prepare (scalePoly rIn pL)
+              let pLOut := Boundary.Substitutions.prepare (scalePoly rOut pL)
+              let pRIn := Boundary.Substitutions.prepare (scalePoly rIn pR)
+              let pROut := Boundary.Substitutions.prepare (scalePoly rOut pR)
+              have hInEq : Winding.Circle.raw pRIn = Winding.Circle.raw pLIn :=
+                scalePath_raw_eq uIn pLIn pRIn
+              have hOutEq : Winding.Circle.raw pROut = Winding.Circle.raw pLOut :=
+                scalePath_raw_eq uOut pLOut pROut
+              cases dir with
+              | insideToOutside =>
+                  have hL1 : Winding.Circle.raw pL1 = Winding.Circle.raw leftCommon :=
+                    scalePoly_one_raw_eq (radialPath_unit_cert_start radL) leftCommon pL1
+                  have hR1 : Winding.Circle.raw pR1 = Winding.Circle.raw rightCommon :=
+                    scalePoly_one_raw_eq (radialPath_unit_cert_end radR) rightCommon pR1
+                  have hLeftToOut : Winding.Circle.raw pLOut = Winding.Circle.raw pL1 :=
+                    radialPath_raw_eq radL pL1 pLOut
+                  have hRightToIn : Winding.Circle.raw pR1 = Winding.Circle.raw pRIn :=
+                    radialPath_raw_eq radR pRIn pR1
+                  change Winding.Circle.raw leftCommon - Winding.Circle.raw rightCommon =
+                    4 * ((1 : Int) * (mult : Int))
+                  rw [← hL1, ← hR1, ← hLeftToOut, hRightToIn, hInEq, one_mul]
+                  exact annDiff
+              | outsideToInside =>
+                  have hL1 : Winding.Circle.raw pL1 = Winding.Circle.raw leftCommon :=
+                    scalePoly_one_raw_eq (radialPath_unit_cert_end radL) leftCommon pL1
+                  have hR1 : Winding.Circle.raw pR1 = Winding.Circle.raw rightCommon :=
+                    scalePoly_one_raw_eq (radialPath_unit_cert_start radR) rightCommon pR1
+                  have hLeftToIn : Winding.Circle.raw pL1 = Winding.Circle.raw pLIn :=
+                    radialPath_raw_eq radL pLIn pL1
+                  have hRightToOut : Winding.Circle.raw pROut = Winding.Circle.raw pR1 :=
+                    radialPath_raw_eq radR pR1 pROut
+                  change Winding.Circle.raw leftCommon - Winding.Circle.raw rightCommon =
+                    4 * ((-1 : Int) * (mult : Int))
+                  rw [← hL1, ← hR1, hLeftToIn, ← hRightToOut, hOutEq]
+                  have hAnn : Winding.Circle.raw pLOut - Winding.Circle.raw pLIn = 4 * (mult : Int) := annDiff
+                  omega0
 
 /-- Exact actual `Toeplitz.Comparison.index` jump across a certified `CrossingEvent`. -/
 theorem index_jump {path : Laurent.Path} {lo hi : Rational} (ev : CrossingEvent path lo hi)
@@ -916,7 +988,7 @@ namespace CrossingInventory
 @[expose] def totalOutward {path : Laurent.Path} : {lo hi : Rational} → CrossingInventory path lo hi → Nat
   | _, _, .clear _ => 0
   | _, _, .crossing ev => match ev.direction with
-      | .insideToOutside => ev.multiplicity
+      | .insideToOutside => ev.contact.multiplicity
       | .outsideToInside => 0
   | _, _, .join _ left right => left.totalOutward + right.totalOutward
 
@@ -925,7 +997,7 @@ namespace CrossingInventory
   | _, _, .clear _ => 0
   | _, _, .crossing ev => match ev.direction with
       | .insideToOutside => 0
-      | .outsideToInside => ev.multiplicity
+      | .outsideToInside => ev.contact.multiplicity
   | _, _, .join _ left right => left.totalInward + right.totalInward
 
 /-- `signedCrossings` equals `totalOutward - totalInward`. -/

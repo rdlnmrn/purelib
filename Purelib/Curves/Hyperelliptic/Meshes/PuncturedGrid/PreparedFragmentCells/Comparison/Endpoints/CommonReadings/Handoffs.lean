@@ -7,6 +7,7 @@ import Purelib.Algebra.FiniteSum.Fin.Rational
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Approximation.Gaussian.Equivalence
+import Purelib.Approximation.Gaussian.Process.Apart.Preparation
 import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -213,24 +214,54 @@ theorem target_eq : handoffs.target = OwnerJoin.acquire (Numerical.covered reque
     fragment.last upper.sample.owner :=
   .cons (OwnerLink.stationary curve.polynomial fragment.last handoffs.target) (.nil fragment.last upper.sample.owner)
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Approximation.Gaussian.Process.Apart.Preparation.apartify
+  Primitive.localRequest Requests Handoffs
+
+set_option genInjectivity false in
+/-- Exact local-request and spine-observation factory laws for `RootObservations`. -/
+structure RootObservationsLaws (rootRequest : AccuracyRequest) (accuracy : AccuracyRequest)
+    (source : Primitive.Spine (Expression.generator (radicand := curve.polynomial)) accuracy handoffs.sourcePath)
+    (anchor : Primitive.Spine (Expression.generator (radicand := curve.polynomial)) accuracy handoffs.anchorPath)
+    (target : Primitive.Spine (Expression.generator (radicand := curve.polynomial)) accuracy handoffs.targetPath) :
+    Prop where
+  /-- The actual local request is the original aggregate factory on three retained stationary occurrences. -/
+  accuracy_eq : accuracy = Primitive.localRequest rootRequest 3
+  /-- The complete source observation cache is the original factory on the literal cached source link. -/
+  source_eq : source = Primitive.Spine.build (expression := Expression.generator) handoffs.sourcePath
+    ⟨Expression.defined_generator fragment.first, Expression.defined_generator fragment.first⟩
+  /-- The complete anchor observation cache is the original factory on the literal cached anchor link. -/
+  anchor_eq : anchor = Primitive.Spine.build (expression := Expression.generator) handoffs.anchorPath
+    ⟨Expression.defined_generator location.face.cell.box.anchor,
+      Expression.defined_generator location.face.cell.box.anchor⟩
+  /-- The complete target observation cache is the original factory on the literal cached target link. -/
+  target_eq : target = Primitive.Spine.build (expression := Expression.generator) handoffs.targetPath
+    ⟨Expression.defined_generator fragment.last, Expression.defined_generator fragment.last⟩
+
+set_option genInjectivity false in
 /-- One count-derived root-observation request and three whole original observation executions on these exact links.
 
 Only the formal root generator is observed. The analytic primitive caches
 remain separate inputs; this observation cache does not normalize their
 constants or supply their domain/canonical attachment.
 -/
-@[expose] def RootObservations (rootRequest : AccuracyRequest) :=
-  Σ accuracy : {value : AccuracyRequest // value = Primitive.localRequest rootRequest 3},
-  {value : Primitive.Spine (Expression.generator (radicand := curve.polynomial)) accuracy.val handoffs.sourcePath //
-    value = Primitive.Spine.build (expression := Expression.generator) handoffs.sourcePath
-      ⟨Expression.defined_generator fragment.first, Expression.defined_generator fragment.first⟩} ×
-  {value : Primitive.Spine (Expression.generator (radicand := curve.polynomial)) accuracy.val handoffs.anchorPath //
-    value = Primitive.Spine.build (expression := Expression.generator) handoffs.anchorPath
-      ⟨Expression.defined_generator location.face.cell.box.anchor,
-        Expression.defined_generator location.face.cell.box.anchor⟩} ×
-  {value : Primitive.Spine (Expression.generator (radicand := curve.polynomial)) accuracy.val handoffs.targetPath //
-    value = Primitive.Spine.build (expression := Expression.generator) handoffs.targetPath
-      ⟨Expression.defined_generator fragment.last, Expression.defined_generator fragment.last⟩}
+structure RootObservations (rootRequest : AccuracyRequest) where
+  /-- The actual common count-derived request selected before the six new endpoint observations. -/
+  accuracy : AccuracyRequest
+  /-- The entire original source observation execution and its actual signed comparison. -/
+  source : Primitive.Spine (Expression.generator (radicand := curve.polynomial)) accuracy handoffs.sourcePath
+  /-- The entire original anchor observation execution on the two distinct numerical endpoint Owners. -/
+  anchor : Primitive.Spine (Expression.generator (radicand := curve.polynomial)) accuracy handoffs.anchorPath
+  /-- The entire original target observation execution without replacing the retained upper Point Owner. -/
+  target : Primitive.Spine (Expression.generator (radicand := curve.polynomial)) accuracy handoffs.targetPath
+  /-- Exact local-request and spine-observation factory laws for these root observations. -/
+  laws : handoffs.RootObservationsLaws rootRequest accuracy source anchor target
+
+end
 
 end Retained
 
@@ -249,41 +280,35 @@ def build (handoffs : Handoffs (requested := requested)) (rootRequest : Accuracy
         Expression.defined_generator location.face.cell.box.anchor⟩
   let target := Primitive.Spine.build (expression := Expression.generator) (accuracy := accuracy) handoffs.targetPath
     ⟨Expression.defined_generator fragment.last, Expression.defined_generator fragment.last⟩
-  ⟨⟨accuracy, rfl⟩, ⟨source, rfl⟩, ⟨anchor, rfl⟩, ⟨target, rfl⟩⟩
+  ⟨accuracy, source, anchor, target, ⟨rfl, rfl, rfl, rfl⟩⟩
 
-variable {rootRequest : AccuracyRequest} (roots : handoffs.RootObservations rootRequest)
-
-/-- Read the actual common count-derived request selected before the six new endpoint observations. -/
-def accuracy : AccuracyRequest := roots.1.val
-
-/-- Read the entire original source observation execution and its actual signed comparison. -/
-def source : Primitive.Spine (Expression.generator (radicand := curve.polynomial)) roots.accuracy
-    handoffs.sourcePath := roots.2.1.val
-
-/-- Read the entire original anchor observation execution on the two distinct numerical endpoint Owners. -/
-def anchor : Primitive.Spine (Expression.generator (radicand := curve.polynomial)) roots.accuracy
-    handoffs.anchorPath := roots.2.2.1.val
-
-/-- Read the entire original target observation execution without replacing the retained upper Point Owner. -/
-def target : Primitive.Spine (Expression.generator (radicand := curve.polynomial)) roots.accuracy
-    handoffs.targetPath := roots.2.2.2.val
+variable {rootRequest : AccuracyRequest}
 
 /-- The actual local request is the original aggregate factory on three retained stationary occurrences. -/
-theorem accuracy_eq : roots.accuracy = Primitive.localRequest rootRequest 3 := roots.1.property
+theorem accuracy_eq (roots : handoffs.RootObservations rootRequest) :
+    roots.accuracy = Primitive.localRequest rootRequest 3 :=
+  roots.laws.accuracy_eq
 
 /-- The complete source observation cache is the original factory on the literal cached source link. -/
-theorem source_eq : roots.source = Primitive.Spine.build (expression := Expression.generator) handoffs.sourcePath
-    ⟨Expression.defined_generator fragment.first, Expression.defined_generator fragment.first⟩ := roots.2.1.property
+theorem source_eq (roots : handoffs.RootObservations rootRequest) :
+    roots.source = Primitive.Spine.build (expression := Expression.generator) handoffs.sourcePath
+      ⟨Expression.defined_generator fragment.first, Expression.defined_generator fragment.first⟩ :=
+  roots.laws.source_eq
 
 /-- The complete anchor observation cache is the original factory on the literal cached anchor link. -/
-theorem anchor_eq : roots.anchor = Primitive.Spine.build (expression := Expression.generator) handoffs.anchorPath
-    ⟨Expression.defined_generator location.face.cell.box.anchor,
+theorem anchor_eq (roots : handoffs.RootObservations rootRequest) :
+    roots.anchor = Primitive.Spine.build (expression := Expression.generator) handoffs.anchorPath
+      ⟨Expression.defined_generator location.face.cell.box.anchor,
         Expression.defined_generator location.face.cell.box.anchor⟩ :=
-  roots.2.2.1.property
+  roots.laws.anchor_eq
 
 /-- The complete target observation cache is the original factory on the literal cached target link. -/
-theorem target_eq : roots.target = Primitive.Spine.build (expression := Expression.generator) handoffs.targetPath
-    ⟨Expression.defined_generator fragment.last, Expression.defined_generator fragment.last⟩ := roots.2.2.2.property
+theorem target_eq (roots : handoffs.RootObservations rootRequest) :
+    roots.target = Primitive.Spine.build (expression := Expression.generator) handoffs.targetPath
+      ⟨Expression.defined_generator fragment.last, Expression.defined_generator fragment.last⟩ :=
+  roots.laws.target_eq
+
+variable (roots : handoffs.RootObservations rootRequest)
 
 /-- The source root-expression jump is the actual last-minus-first observation difference, without a zero claim. -/
 theorem source_increment : Norm.Sum.Basic.gaussianSum roots.source.jumps =
@@ -308,7 +333,8 @@ theorem jumps_length : roots.jumps.length = 3 := by
   change roots.source.jumps.length = 1 at source
   change roots.anchor.jumps.length = 1 at anchor
   change roots.target.jumps.length = 1 at target
-  rewrite [jumps, Append.length_append, Append.length_append, source, anchor, target]
+  change (roots.source.jumps ++ (roots.anchor.jumps ++ roots.target.jumps)).length = 3
+  rewrite [Append.length_append, Append.length_append, source, anchor, target]
   rfl
 
 /-- Every actual stationary root-expression jump is paid by its own unchanged endpoint observations and link. -/

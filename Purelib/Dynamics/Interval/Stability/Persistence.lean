@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Dynamics.Interval.PolyIVT
+import Purelib.Dynamics.Interval.PolyIVT
 public import Purelib.Dynamics.Interval.ReturnSite
 public import Purelib.Polynomial.Dense.Derivative
 public import Purelib.RootIsolation.Real.SlopeHorner

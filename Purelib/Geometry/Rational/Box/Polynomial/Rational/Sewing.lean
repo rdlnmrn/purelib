@@ -8,7 +8,6 @@ import Purelib.RationalFunctions.Curve.Differential
 import Purelib.Tactic.Ring
 
 public import Purelib.Geometry.Rational.Box.Polynomial.Rational.Source
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 public import Purelib.Topology.Surface.Triangulation.Incidence.Permutation
 import Purelib.Data.List.OfFn.Basic
 public import Purelib.Data.Vector.Dependent
@@ -1130,7 +1129,8 @@ def compare_reversed_row {firstCount lastCount : Nat}
     (fold : Sum.ObservedFold (fun step => (lastObservations (read (path.step step)).1
       (read (path.step step)).2).output) (fun step => (lastObservations (read (path.step step)).1
       (read (path.step step)).2).geometric) path.positions) :
-    Equivalence.NamedEquivalent (CoherentNamed.neg (firstObservations source.1 source.2).output).name fold.1.name := by
+    Equivalence.NamedEquivalent (CoherentNamed.neg (firstObservations source.1 source.2).output).name
+      fold.value.name := by
   exact RefinementProgram.reversed_path_output_equivalent_ofObservedFold path
     (fun step => (lastPrograms.get (read step).1).get (read step).2)
     (fun step => RationalForm.coefficient forms ((lastCurves.get (read step).1).get (read step).2)
@@ -1251,7 +1251,7 @@ def compare_sewn_refinement {firstVertexCount firstCount lastVertexCount lastCou
       (transform := occurrenceProgram firstPrograms)).symm.trans
         (congrArg (List.map (occurrenceProgram firstPrograms)) (Data.List.OfFn.Basic.ofFn_getElem firstOuter))
   have targetWord : word.flatMap cells = lastOuter := wordOriginal.symm
-  have rowOriginal (index : Fin firstOuter.length) : (folds index).1 =
+  have rowOriginal (index : Fin firstOuter.length) : (folds index).value =
       RefinementProgram.outputSum ((cells index).map target) := by
     have readback := RefinementProgram.observedFold_output
       (fun step => target (read index ((paths index).step step)))
@@ -1261,7 +1261,7 @@ def compare_sewn_refinement {firstVertexCount firstCount lastVertexCount lastCou
     have mapped := (paths index).map_readSteps (read index) target
     exact readback.trans (congrArg RefinementProgram.outputSum (same.trans mapped.symm))
   have rowCompared (index : Fin firstOuter.length) : Equivalence.NamedEquivalent
-      (sourceHeads index).name (folds index).1.name := by
+      (sourceHeads index).name (folds index).value.name := by
     let original := firstOuter[index.val]'index.isLt
     exact RefinementProgram.path_whole_output_equivalent_ofObservedFold (paths index)
       (fun step => target (read index step))
@@ -1294,12 +1294,12 @@ def compare_sewn_refinement {firstVertexCount firstCount lastVertexCount lastCou
     (fun index => (firstObservations (firstOuter[index.val]'index.isLt).1
       (firstOuter[index.val]'index.isLt).2).output_original)
     (fun occurrence => (lastObservations occurrence.1 occurrence.2).output_original)
-    (fun index => (folds index).1) rowOriginal rowCompared word firstOutput lastOutput sourceOriginal targetOriginal
+    (fun index => (folds index).value) rowOriginal rowCompared word firstOutput lastOutput sourceOriginal targetOriginal
   have original := RefinementProgram.outputSum_flatMap_compare_ofObservations_original source cells target
     sourceHeads targetHeads (fun index => (firstObservations (firstOuter[index.val]'index.isLt).1
       (firstOuter[index.val]'index.isLt).2).output_original)
     (fun occurrence => (lastObservations occurrence.1 occurrence.2).output_original)
-    (fun index => (folds index).1) rowOriginal rowCompared word firstOutput lastOutput sourceOriginal targetOriginal
+    (fun index => (folds index).value) rowOriginal rowCompared word firstOutput lastOutput sourceOriginal targetOriginal
   have boundary : Equivalence.NamedEquivalent firstOutput.name lastOutput.name :=
     Eq.ndrec (motive := fun head : CoherentNamed => Equivalence.NamedEquivalent head.name lastOutput.name)
       (Eq.ndrec (motive := fun head : CoherentNamed => Equivalence.NamedEquivalent compared.first.name head.name)
@@ -1453,14 +1453,14 @@ def compare_sewn_reversed_refinement {firstVertexCount firstCount lastVertexCoun
     DependentVector.ofFn folds
   let adopted (index : Fin firstOuter.length) : Sum.ObservedFold targetHeads targetViews (cells index) :=
     let retained := savedFolds.get index
-    ⟨retained.1, retained.2.1, ⟨retained.2.2.val,
-      retained.2.2.property.1.trans (congrArg Sum.sumList (rowHeads index)),
-      retained.2.2.property.2.trans (congrArg Sum.geometricList (rowViews index))⟩⟩
+    ⟨retained.value, retained.geometric, retained.relation,
+      retained.value_eq.trans (congrArg Sum.sumList (rowHeads index)),
+      retained.geometric_eq.trans (congrArg Sum.geometricList (rowViews index))⟩
   let locals : DependentVector (fun index : Fin firstOuter.length =>
       Sum.ObservedFold targetHeads targetViews (cells index)) := DependentVector.ofFn adopted
-  let rows := fun index : Fin firstOuter.length => (locals.get index).1
-  have rowOutput (index : Fin firstOuter.length) : rows index = (savedFolds.get index).1 :=
-    congrArg (fun value : Sum.ObservedFold targetHeads targetViews (cells index) => value.1)
+  let rows := fun index : Fin firstOuter.length => (locals.get index).value
+  have rowOutput (index : Fin firstOuter.length) : rows index = (savedFolds.get index).value :=
+    congrArg (fun value : Sum.ObservedFold targetHeads targetViews (cells index) => value.value)
       (DependentVector.ofFn_get adopted index)
   have rowComparison (index : Fin firstOuter.length) :
       Equivalence.NamedEquivalent (CoherentNamed.neg (sourceHeads index)).name (rows index).name := by
@@ -1480,22 +1480,22 @@ def compare_sewn_reversed_refinement {firstVertexCount firstCount lastVertexCoun
   have forwardComparison : Equivalence.NamedEquivalent firstOutput.name forwardView.toApproximation.toNamed :=
     Sum.equivalent_geometric_ofHeadComparisons sourceHeads sourceViews sourceComparison word
       firstOutput forwardView sourceHeadsOriginal rfl
-  have sourceReordered : Equivalence.NamedEquivalent firstOutput.name reverseSource.1.name :=
+  have sourceReordered : Equivalence.NamedEquivalent firstOutput.name reverseSource.value.name :=
     Sum.reordering_ofComparisons sourceHeads sourceViews (Purelib.Data.List.Permutation.reverse word)
-      firstOutput reverseSource.1 forwardView reverseSource.2.1 sourceHeadsOriginal
-      reverseSource.2.2.property.1 rfl reverseSource.2.2.property.2 forwardComparison reverseSource.2.2.val
+      firstOutput reverseSource.value forwardView reverseSource.geometric sourceHeadsOriginal
+      reverseSource.value_eq rfl reverseSource.geometric_eq forwardComparison reverseSource.relation
   let factor := CoherentNamed.Coherence.exact (-1)
   have scaledRow (index : Fin firstOuter.length) : Equivalence.NamedEquivalent (rows index).name
       (CoherentNamed.mul factor (sourceHeads index)).name :=
     (rowComparison index).symm.trans
       (Arithmetic.Mul.coherentMul_minus_one_left (sourceHeads index)).symm
-  have groupedScaled : Equivalence.NamedEquivalent grouped.name (CoherentNamed.mul factor reverseSource.1).name :=
-    Sum.scaled_ofObservations sourceHeads rows factor scaledRow backward reverseSource.1 grouped
-      reverseSource.2.2.property.1 rfl
+  have groupedScaled : Equivalence.NamedEquivalent grouped.name (CoherentNamed.mul factor reverseSource.value).name :=
+    Sum.scaled_ofObservations sourceHeads rows factor scaledRow backward reverseSource.value grouped
+      reverseSource.value_eq rfl
   have boundary : Equivalence.NamedEquivalent lastOutput.name (CoherentNamed.neg firstOutput).name :=
     groupedComparison.trans (groupedScaled.trans
-      ((Arithmetic.Mul.coherentMul_minus_one_left reverseSource.1).trans
-        (coherentNeg_respects reverseSource.1 firstOutput sourceReordered.symm)))
+      ((Arithmetic.Mul.coherentMul_minus_one_left reverseSource.value).trans
+        (coherentNeg_respects reverseSource.value firstOutput sourceReordered.symm)))
   have firstSewn := sewn firstCells first forms firstCurves firstDifferentials firstAdmitted
     firstHeads firstHeadOriginal firstOuter firstPairs firstIncidence firstOpposite firstOutput firstOutputOriginal
   have lastSewn := sewn lastCells last forms lastCurves lastDifferentials lastAdmitted

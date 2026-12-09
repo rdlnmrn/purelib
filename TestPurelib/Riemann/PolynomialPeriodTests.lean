@@ -8,7 +8,7 @@ import Purelib.Riemann.Periods.PeriodPolicies
 import Purelib.Riemann.Periods.PeriodReplay
 
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank
-public import Purelib.Riemann.Periods.PolynomialPeriodObservation
+import Purelib.Riemann.Periods.PolynomialPeriodObservation
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -40,7 +40,7 @@ open Purelib.Riemann.Periods
 
 open Purelib.Riemann.Periods.PreparedRootSafePeriodPrograms
 
-@[expose] public section
+section
 
 /-!
 Kernel regressions for the polynomial-first input boundary.  Accepted-input
@@ -75,7 +75,7 @@ theorem corrected_replay_initial_programs
 
 /-- Classify exact polynomial-period input failure as zero, constant, square-times-constant or an invalid
 differential/cycle index. -/
-public def failureTag {polynomial :
+private def failureTag {polynomial :
   Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {selection : Selection} :
     Failure polynomial selection → Nat
   | .zero _ => 0
@@ -85,7 +85,7 @@ public def failureTag {polynomial :
   | .invalidIndex _ (.cycle ..) => 4
 
 /-- Prepare the original polynomial and period selection, retaining the exact failure class or an accepted-input tag. -/
-public def inputTag (polynomial : Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial)
+private def inputTag (polynomial : Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial)
   (selection : Selection) : Nat
   :=
   match prepare polynomial selection with
@@ -114,10 +114,10 @@ theorem reduced_genus_controls_indices :
   decide +kernel
 
 /-- The retained zero-floor period-observation policy with an empty refinement schedule. -/
-public def policy : PeriodPolicies.Policy := ⟨⟨0, 0⟩, ⟨0, []⟩⟩
+private def policy : PeriodPolicies.Policy := ⟨⟨0, 0⟩, ⟨0, []⟩⟩
 
 /-- The retained period request at index zero with positive allowance one. -/
-public def request : PeriodPolicies.Request := ⟨0, 1, by decide⟩
+private def request : PeriodPolicies.Request := ⟨0, 1, by decide⟩
 
 /-- A nonzero bit request_public with an invalid index is rejected before a source program is forced; this is not a
 successful numerical-observation test. -/

@@ -38,17 +38,17 @@ read without changing the cell owner or recomputing a subdivision. -/
   CauchyIndex.Reduced.reducedCauchyIndex2 numerator denominator
     cell.interval.lower cell.interval.upper
 
-/-- The root cell index equals the sum of the indices over every leaf of a finite safe subdivision.
+/-- Any reduced Cauchy index telescopes over every leaf of a finite safe subdivision.
 
 Each retained safe split supplies additive index agreement at its
 actual cut. The original ordered leaf lists and integer sum fold
 compose that same finite decomposition over the requested depth. -/
-public theorem build_cellIndex2_sum
-    (numerator denominator : Dense.Rational.Basic.CoordinatePolynomial)
-    (denominatorNonzero : denominator.isZero = false)
+public theorem build_cellIndex2_sum_for
+    (numerator denominator guardNumerator guardDenominator : Dense.Rational.Basic.CoordinatePolynomial)
+    (guardNonzero : guardDenominator.isZero = false)
     (depth : Nat) (root : Interval.Proper.Cell) :
     cellIndex2 numerator denominator root =
-      ((Subdivision.build numerator denominator denominatorNonzero depth
+      ((Subdivision.build guardNumerator guardDenominator guardNonzero depth
         root).leaves.map
         (cellIndex2 numerator denominator)).sum := by
   induction depth generalizing root with
@@ -57,7 +57,7 @@ public theorem build_cellIndex2_sum
         cellIndex2 numerator denominator root + 0
       exact (Int.add_zero _).symm
   | succ depth inductionHypothesis =>
-      let data := CauchyIndex.EventPartition.Cut.safeSplit numerator denominator denominatorNonzero root
+      let data := CauchyIndex.EventPartition.Cut.safeSplit guardNumerator guardDenominator guardNonzero root
       have splitIndex : cellIndex2 numerator denominator root =
           cellIndex2 numerator denominator data.leftCell +
             cellIndex2 numerator denominator data.rightCell := by
@@ -71,19 +71,34 @@ public theorem build_cellIndex2_sum
         inductionHypothesis data.rightCell]
       change
         ((Subdivision.build
-          numerator denominator denominatorNonzero depth data.leftCell).leaves.map
+          guardNumerator guardDenominator guardNonzero depth data.leftCell).leaves.map
             (cellIndex2 numerator denominator)).sum +
           ((Subdivision.build
-            numerator denominator denominatorNonzero depth data.rightCell).leaves.map
+            guardNumerator guardDenominator guardNonzero depth data.rightCell).leaves.map
               (cellIndex2 numerator denominator)).sum =
         (((Subdivision.build
-          numerator denominator denominatorNonzero depth data.leftCell).leaves ++
+          guardNumerator guardDenominator guardNonzero depth data.leftCell).leaves ++
           (Subdivision.build
-            numerator denominator denominatorNonzero depth data.rightCell).leaves).map
+            guardNumerator guardDenominator guardNonzero depth data.rightCell).leaves).map
               (cellIndex2 numerator denominator)).sum
       rw [Data.List.Map.map_append]
       exact (Data.List.Fold.sum_append Data.Int.Arithmetic.zero_add
         Data.Int.Arithmetic.add_assoc _ _).symm
+
+/-- The root cell index equals the sum of the indices over every leaf of a finite safe subdivision.
+
+Each retained safe split supplies additive index agreement at its
+actual cut. The original ordered leaf lists and integer sum fold
+compose that same finite decomposition over the requested depth. -/
+public theorem build_cellIndex2_sum
+    (numerator denominator : Dense.Rational.Basic.CoordinatePolynomial)
+    (denominatorNonzero : denominator.isZero = false)
+    (depth : Nat) (root : Interval.Proper.Cell) :
+    cellIndex2 numerator denominator root =
+      ((Subdivision.build numerator denominator denominatorNonzero depth
+        root).leaves.map
+        (cellIndex2 numerator denominator)).sum :=
+  build_cellIndex2_sum_for numerator denominator numerator denominator denominatorNonzero depth root
 
 /-- Read the local doubled index from a certified event and its four endpoint signs.
 

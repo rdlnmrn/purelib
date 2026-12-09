@@ -187,6 +187,7 @@ theorem localRequest_requestFor (accuracy : AccuracyRequest) (count : Nat) :
     localRequest (requestFor accuracy count) count = accuracy :=
   AccuracyRequest.eq_of_tolerance_eq (Aggregate.perTerm_targetFor accuracy.tolerance count)
 
+set_option genInjectivity false in
 /-- One automatic original-path observation acquisition retains its actual vertex list, local request and whole spine.
 
 The literal vertex-list readback is computed once from the supplied path.
@@ -196,12 +197,20 @@ observation. Every original observation and stationary Comparison is then
 retained in the same actual Spine, with its whole factory equation. No
 OwnerPath or continuation is reconstructed.
 -/
-@[expose] def Acquisition (path : OwnerPath polynomial start left finish right)
-    (defined : Defined expression path) (request : AccuracyRequest) :=
-  Σ vertices : { retained : List Canonical // retained = path.vertices },
-    Σ accuracy : { retained : AccuracyRequest // retained = localRequest request (vertices.val.length + 1) },
-      { observed : Spine expression accuracy.val path //
-        observed = Spine.build (expression := expression) (accuracy := accuracy.val) path defined }
+structure Acquisition (path : OwnerPath polynomial start left finish right)
+    (defined : Defined expression path) (request : AccuracyRequest) where
+  /-- The exact retained original owner-path vertex list used for the finite count budget. -/
+  vertices : List Canonical
+  /-- The count uses precisely the same original owner-path vertex list. -/
+  vertices_eq : vertices = path.vertices
+  /-- The same actual original local request computed before all retained primitive observations. -/
+  accuracy : AccuracyRequest
+  /-- The retained original local request is the exact count-dependent aggregate factory on these stored vertices. -/
+  accuracy_eq : accuracy = localRequest request (vertices.length + 1)
+  /-- The entire actual ordered original primitive-observation and stationary-comparison cache unchanged. -/
+  observed : Spine expression accuracy path
+  /-- The entire observation spine is the same factory result at this retained request and original path. -/
+  observed_eq : observed = Spine.build (expression := expression) (accuracy := accuracy) path defined
 
 namespace Acquisition
 
@@ -213,7 +222,7 @@ def build (path : OwnerPath polynomial start left finish right) (defined : Defin
   let vertices := path.vertices
   let accuracy := localRequest request (vertices.length + 1)
   let observed := Spine.build (expression := expression) (accuracy := accuracy) path defined
-  ⟨⟨vertices, rfl⟩, ⟨accuracy, rfl⟩, ⟨observed, rfl⟩⟩
+  ⟨vertices, rfl, accuracy, rfl, observed, rfl⟩
 
 /-- Retain the original vertex list once before computing requests and observing the SAME supplied path.
 
@@ -225,7 +234,7 @@ def ofVertices (path : OwnerPath polynomial start left finish right) (defined : 
     Acquisition path defined request :=
   let accuracy := localRequest request (vertices.length + 1)
   let observed := Spine.build (expression := expression) (accuracy := accuracy) path defined
-  ⟨⟨vertices, same⟩, ⟨accuracy, rfl⟩, ⟨observed, rfl⟩⟩
+  ⟨vertices, same, accuracy, rfl, observed, rfl⟩
 
 /-- The whole original vertex/accuracy/observation cache is its SAME original factory on the retained exact list. -/
 theorem ofVertices_eq (path : OwnerPath polynomial start left finish right) (defined : Defined expression path)
@@ -235,26 +244,6 @@ theorem ofVertices_eq (path : OwnerPath polynomial start left finish right) (def
   rfl
 
 variable (acquired : Acquisition path defined request)
-
-/-- Read the exact retained original owner-path vertex list used for the finite count budget. -/
-@[expose] def vertices : List Canonical := acquired.1.val
-
-/-- Read the same actual original local request computed before all retained primitive observations. -/
-@[expose] def accuracy : AccuracyRequest := acquired.2.1.val
-
-/-- Read the entire actual ordered original primitive-observation and stationary-comparison cache unchanged. -/
-@[expose] def observed : Spine expression acquired.accuracy path := acquired.2.2.val
-
-/-- The count uses precisely the same original owner-path vertex list. -/
-theorem vertices_eq : acquired.vertices = path.vertices := acquired.1.property
-
-/-- The retained original local request is the exact count-dependent aggregate factory on these stored vertices. -/
-theorem accuracy_eq : acquired.accuracy = localRequest request (acquired.vertices.length + 1) :=
-  acquired.2.1.property
-
-/-- The entire observation spine is the same factory result at this retained request and original path. -/
-theorem observed_eq : acquired.observed = Spine.build (expression := expression) (accuracy := acquired.accuracy)
-    path defined := acquired.2.2.property
 
 /-- The same retained request and original vertex-list readbacks give the exact count-dependent local allocation. -/
 theorem accuracy_tolerance : acquired.accuracy.tolerance =
@@ -272,19 +261,11 @@ theorem error_lt : Norm.Basic.normSq (Norm.Sum.Basic.gaussianSum acquired.observ
 /-- Every complete original acquisition is the identical whole factory result fixed by its retained cache laws. -/
 theorem eq_build : acquired = build path defined request := by
   cases acquired with
-  | mk vertices rest =>
-    cases vertices with
-    | mk vertices verticesEq =>
+  | mk vertices verticesEq accuracy accuracyEq observed observedEq =>
       cases verticesEq
-      cases rest with
-      | mk accuracy observed =>
-        cases accuracy with
-        | mk accuracy accuracyEq =>
-          cases accuracyEq
-          cases observed with
-          | mk observed observedEq =>
-            cases observedEq
-            rfl
+      cases accuracyEq
+      cases observedEq
+      rfl
 
 end Acquisition
 
@@ -376,18 +357,26 @@ namespace Closed
 
 variable (accuracy : AccuracyRequest)
 
+set_option genInjectivity false in
 /-- An exact-local-accuracy acquisition retains its original vertex list, inverse request and closing execution.
 
 The count is computed before observations. The inverse aggregate request
 makes the original observer's local request exactly the supplied accuracy,
 while every retained observation and comparison is constructed only once.
 -/
-@[expose] def Requested :=
-  Σ vertices : { retained : List Canonical // retained = returning.vertices },
-    Σ request : { retained : AccuracyRequest //
-        retained = requestFor accuracy (vertices.val.length + 1) },
-      { closed : Closed returning defined join request.val //
-        closed = Closed.ofVertices returning defined join request.val vertices.val vertices.property }
+structure Requested where
+  /-- The identical original vertex list cached before the request and observer factories. -/
+  vertices : List Canonical
+  /-- The count uses the SAME literal original path vertices. -/
+  vertices_eq : vertices = returning.vertices
+  /-- The exact original whole-path request computed from the supplied local accuracy and stored count. -/
+  request : AccuracyRequest
+  /-- The whole-path request is the original inverse allocator on the identical retained count and local request. -/
+  request_eq : request = requestFor accuracy (vertices.length + 1)
+  /-- The complete actual old observation/closing execution at its exact original request. -/
+  closed : Closed returning defined join request
+  /-- The completed old cache is the actual cached-vertices factory, without a second observer or join. -/
+  closed_factory_eq : closed = Closed.ofVertices returning defined join request vertices vertices_eq
 
 namespace Requested
 
@@ -397,29 +386,10 @@ def build : Closed.Requested returning defined join accuracy :=
   let vertices := returning.vertices
   let request := requestFor accuracy (vertices.length + 1)
   let closed := Closed.ofVertices returning defined join request vertices rfl
-  ⟨⟨vertices, rfl⟩, ⟨request, rfl⟩, ⟨closed, rfl⟩⟩
+  ⟨vertices, rfl, request, rfl, closed, rfl⟩
 
 variable {returning defined join accuracy}
 variable (retained : Closed.Requested returning defined join accuracy)
-
-/-- Read the identical original vertex list cached before the request and observer factories. -/
-@[expose] def vertices : List Canonical := retained.1.val
-
-/-- Read the exact original whole-path request computed from the supplied local accuracy and stored count. -/
-@[expose] def request : AccuracyRequest := retained.2.1.val
-
-/-- Read the complete actual old observation/closing execution at its exact original request. -/
-@[expose] def closed : Closed returning defined join retained.request := retained.2.2.val
-
-/-- The count uses the SAME literal original path vertices. -/
-theorem vertices_eq : retained.vertices = returning.vertices := retained.1.property
-
-/-- The whole-path request is the original inverse allocator on the identical retained count and local request. -/
-theorem request_eq : retained.request = requestFor accuracy (retained.vertices.length + 1) := retained.2.1.property
-
-/-- The completed old cache is the actual cached-vertices factory, with neither a second observer nor a second join. -/
-theorem closed_factory_eq : retained.closed = Closed.ofVertices returning defined join retained.request
-    retained.vertices retained.vertices_eq := retained.2.2.property
 
 /-- The completed cache also obeys the original whole closing factory's exact contract. -/
 theorem closed_eq : retained.closed = Closed.build returning defined join retained.request :=

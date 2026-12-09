@@ -6,7 +6,7 @@ public import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.
 public import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Product
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Norm.Bounds
+public import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 import Purelib.Data.Nat.Order

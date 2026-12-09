@@ -429,11 +429,12 @@ def certifySubdivision {genus : Nat}
   | .next left owner request cached ordered small remaining => by
       let head : PreparedConstantModels.PreparedEdge curve
           differential :=
-        { ambient := ambient
-          start := start
-          finish := finish
-          segment := segment
-          within := within
+        { base :=
+            { ambient := ambient
+              start := start
+              finish := finish
+              segment := segment
+              within := within }
           left := left
           owner := owner
           request := request
@@ -479,11 +480,12 @@ def certifyCenteredSubdivision {genus : Nat}
   | .next left owner request cached ordered small remaining, centers => by
       let head : PreparedConstantModels.PreparedEdge curve
           differential :=
-        { ambient := ambient
-          start := start
-          finish := finish
-          segment := segment
-          within := within
+        { base :=
+            { ambient := ambient
+              start := start
+              finish := finish
+              segment := segment
+              within := within }
           left := left
           owner := owner
           request := request

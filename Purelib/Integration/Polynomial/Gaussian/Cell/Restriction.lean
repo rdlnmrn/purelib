@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Integration.Polynomial.Gaussian.Cell.Allowance
-public import Purelib.Polynomial.Ascending.Gaussian.Restriction.Integral
+import Purelib.Polynomial.Ascending.Gaussian.Restriction.Integral
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 import Purelib.Data.Gaussian.RationalEmbedding
 public import Purelib.Polynomial.Ascending.Gaussian.Restriction.Cached

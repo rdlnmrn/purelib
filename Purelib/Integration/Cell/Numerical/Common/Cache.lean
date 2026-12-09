@@ -21,8 +21,7 @@ open Purelib.Integration.Partition
     PointPair leftSource rightSource interval tag inside request :=
   let leftPair := pairFromObservation interval tag inside request left
   let rightPair := pairFromObservation interval tag inside request right
-  ⟨leftPair.leftOrigin, leftPair.leftPoint, leftPair.left_eq,
-    rightPair.rightOrigin, rightPair.rightPoint, rightPair.right_eq⟩
+  ⟨leftPair.leftSide, rightPair.rightSide⟩
 
 /-- Select each common source point from its own original point bank. -/
 @[expose] def cachedPair {leftSource rightSource : Fraction.Rational → BoundProcess}

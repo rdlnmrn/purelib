@@ -6,6 +6,7 @@ import Purelib.Geometry.Triangles.ClippedTriangle.Fan.Provenance
 import Purelib.Geometry.Triangles.ClippedTriangle.Fan.Rectangle.Bounds
 import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction.Field
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Geometric support of actual indexed nonzero clip weights -/
 
@@ -20,7 +21,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Triangles (LiesOnTriangle)
 open Purelib.Geometry.Triangles.ClippedTriangle (toPoint)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 /-- A nonzero ordered area sum retains an occurrence with nonzero signed area. -/

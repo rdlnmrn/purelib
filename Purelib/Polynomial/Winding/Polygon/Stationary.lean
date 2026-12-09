@@ -102,4 +102,14 @@ theorem chainRaw_cons_self (polynomial : Dense.Gaussian.Basic.CanonicalCoefficie
   rw [Basic.chainRaw, segment_self_doubledWinding polynomial point nonzero,
     Data.Int.Arithmetic.zero_add]
 
+/-- Closing a chain already at its nonvanishing base preserves its original raw winding. -/
+theorem closedRaw_eq_chainRaw (polynomial : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial)
+    (base : Gaussian.Basic.Canonical) (vertices : List Gaussian.Basic.Canonical)
+    (closed : Purelib.Geometry.Rational.Polygon.Chain.terminal base vertices = base)
+    (nonzero : polynomial.eval base ≠ 0) :
+    Basic.closedRaw polynomial base vertices = Basic.chainRaw polynomial base vertices := by
+  rewrite [Basic.closedRaw, Basic.chainRaw_append, closed, Basic.chainRaw,
+    segment_self_doubledWinding polynomial base nonzero, Basic.chainRaw, Data.Int.Arithmetic.zero_add]
+  exact Int.add_zero _
+
 end Purelib.Polynomial.Winding.Polygon.Stationary

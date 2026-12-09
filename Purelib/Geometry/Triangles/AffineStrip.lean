@@ -8,6 +8,7 @@ import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Exact triangular strips with one unchanged projected coordinate -/
 
@@ -21,7 +22,7 @@ open Purelib.Geometry.Plane (Point)
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Plane.Point.Affine (affineCombination affineCombinationThree)
 open Purelib.Geometry.Triangles.ClippedTriangle (Axis cutCoordinate toCanonical toPoint)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 /-- Shift the displayed planar point perpendicular to its unchanged coordinate. -/

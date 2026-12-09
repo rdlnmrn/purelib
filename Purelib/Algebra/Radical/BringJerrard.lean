@@ -118,37 +118,40 @@ private theorem evalBringJerrard_expand {V : Type*} (R : RingEval V) (t : Canoni
     change R.eqv (R.add (R.ofGaussian 0)
       (R.mul (R.ofGaussian ((bringJerrardCoeffs ⟨0, by omega0⟩).eval (fun _ => t))) (R.pow z 0))) _
     rw [hc0]
-    exact R.eqv_trans (R.zero_add _)
-      (R.eqv_trans (R.mul_congr (R.eqv_refl _) (R.pow_zero z)) (R.mul_one _))
+    exact R.equivalence.eqv_trans (R.arithmetic.zero_add _)
+      (R.equivalence.eqv_trans
+        (R.equivalence.mul_congr (R.equivalence.eqv_refl _) (R.arithmetic.pow_zero z)) (R.mul_one _))
   have hAux2 : R.eqv (evalGenericMonicAux R (fun k => (bringJerrardCoeffs k).eval (fun _ => t)) z 2)
       (R.add z (R.ofGaussian t)) := by
     change R.eqv (R.add (evalGenericMonicAux R (fun k => (bringJerrardCoeffs k).eval (fun _ => t)) z 1)
       (R.mul (R.ofGaussian ((bringJerrardCoeffs ⟨1, by omega0⟩).eval (fun _ => t))) (R.pow z 1))) _
     rw [hc1]
     have hz1 : R.eqv (R.mul (R.ofGaussian 1) (R.pow z 1)) z :=
-      R.eqv_trans (R.one_mul (R.pow z 1))
-        (R.eqv_trans (R.pow_succ z 0)
-          (R.eqv_trans (R.mul_congr (R.pow_zero z) (R.eqv_refl z)) (R.one_mul z)))
-    exact R.eqv_trans (R.add_congr hAux1 hz1) (R.add_comm (R.ofGaussian t) z)
+      R.equivalence.eqv_trans (R.arithmetic.one_mul (R.pow z 1))
+        (R.equivalence.eqv_trans (R.arithmetic.pow_succ z 0)
+          (R.equivalence.eqv_trans
+            (R.equivalence.mul_congr (R.arithmetic.pow_zero z) (R.equivalence.eqv_refl z))
+            (R.arithmetic.one_mul z)))
+    exact R.equivalence.eqv_trans (R.equivalence.add_congr hAux1 hz1) (R.arithmetic.add_comm (R.ofGaussian t) z)
   have hAux3 : R.eqv (evalGenericMonicAux R (fun k => (bringJerrardCoeffs k).eval (fun _ => t)) z 3)
       (R.add z (R.ofGaussian t)) := by
     change R.eqv (R.add (evalGenericMonicAux R (fun k => (bringJerrardCoeffs k).eval (fun _ => t)) z 2)
       (R.mul (R.ofGaussian ((bringJerrardCoeffs ⟨2, by omega0⟩).eval (fun _ => t))) (R.pow z 2))) _
     rw [hc2]
-    exact R.eqv_trans (R.add_congr hAux2 (R.zero_mul _)) (R.add_zero _)
+    exact R.equivalence.eqv_trans (R.equivalence.add_congr hAux2 (R.zero_mul _)) (R.add_zero _)
   have hAux4 : R.eqv (evalGenericMonicAux R (fun k => (bringJerrardCoeffs k).eval (fun _ => t)) z 4)
       (R.add z (R.ofGaussian t)) := by
     change R.eqv (R.add (evalGenericMonicAux R (fun k => (bringJerrardCoeffs k).eval (fun _ => t)) z 3)
       (R.mul (R.ofGaussian ((bringJerrardCoeffs ⟨3, by omega0⟩).eval (fun _ => t))) (R.pow z 3))) _
     rw [hc3]
-    exact R.eqv_trans (R.add_congr hAux3 (R.zero_mul _)) (R.add_zero _)
+    exact R.equivalence.eqv_trans (R.equivalence.add_congr hAux3 (R.zero_mul _)) (R.add_zero _)
   have hAux5 : R.eqv (evalGenericMonicAux R (fun k => (bringJerrardCoeffs k).eval (fun _ => t)) z 5)
       (R.add z (R.ofGaussian t)) := by
     change R.eqv (R.add (evalGenericMonicAux R (fun k => (bringJerrardCoeffs k).eval (fun _ => t)) z 4)
       (R.mul (R.ofGaussian ((bringJerrardCoeffs ⟨4, by omega0⟩).eval (fun _ => t))) (R.pow z 4))) _
     rw [hc4]
-    exact R.eqv_trans (R.add_congr hAux4 (R.zero_mul _)) (R.add_zero _)
-  exact R.add_congr (R.eqv_refl _) hAux5
+    exact R.equivalence.eqv_trans (R.equivalence.add_congr hAux4 (R.zero_mul _)) (R.add_zero _)
+  exact R.equivalence.add_congr (R.equivalence.eqv_refl _) hAux5
 
 private theorem evalDepressedQuintic_expand {V : Type*} (R : RingEval V)
     (c1 c0 : Rational) (w : V) :
@@ -159,27 +162,34 @@ private theorem evalDepressedQuintic_expand {V : Type*} (R : RingEval V)
   have hOne : (⟨1, 0⟩ : Canonical) = 1 := rfl
   have hStep : ∀ {acc : V} {k : Nat}, R.eqv acc (R.pow w k) →
       R.eqv (R.add (R.mul acc w) (R.ofGaussian 0)) (R.pow w (k + 1)) := fun hAcc =>
-    R.eqv_trans (R.add_zero _)
-      (R.eqv_trans (R.mul_congr hAcc (R.eqv_refl w)) (R.eqv_symm (R.pow_succ w _)))
+    R.equivalence.eqv_trans (R.add_zero _)
+      (R.equivalence.eqv_trans (R.equivalence.mul_congr hAcc (R.equivalence.eqv_refl w))
+        (R.equivalence.eqv_symm (R.arithmetic.pow_succ w _)))
   have h0 : R.eqv (R.add (R.mul (R.ofGaussian 0) w) (R.ofGaussian 1)) (R.pow w 0) :=
-    R.eqv_trans (R.add_congr (R.zero_mul w) (R.eqv_refl _))
-      (R.eqv_trans (R.zero_add (R.ofGaussian 1)) (R.eqv_symm (R.pow_zero w)))
+    R.equivalence.eqv_trans (R.equivalence.add_congr (R.zero_mul w) (R.equivalence.eqv_refl _))
+      (R.equivalence.eqv_trans (R.arithmetic.zero_add (R.ofGaussian 1))
+        (R.equivalence.eqv_symm (R.arithmetic.pow_zero w)))
   have h1 := hStep h0
   have h2 := hStep h1
   have h3 := hStep h2
   have h4 : R.eqv (R.add (R.mul _ w) (R.ofGaussian ⟨c1, 0⟩)) (R.add (R.pow w 4) (R.ofGaussian ⟨c1, 0⟩)) :=
-    R.add_congr (R.eqv_trans (R.mul_congr h3 (R.eqv_refl w)) (R.eqv_symm (R.pow_succ w 3))) (R.eqv_refl _)
+    R.equivalence.add_congr
+      (R.equivalence.eqv_trans (R.equivalence.mul_congr h3 (R.equivalence.eqv_refl w))
+        (R.equivalence.eqv_symm (R.arithmetic.pow_succ w 3))) (R.equivalence.eqv_refl _)
   have h5 : R.eqv (R.mul (R.add (R.pow w 4) (R.ofGaussian ⟨c1, 0⟩)) w)
       (R.add (R.pow w 5) (R.mul (R.ofGaussian ⟨c1, 0⟩) w)) :=
-    R.eqv_trans (R.right_distrib (R.pow w 4) (R.ofGaussian ⟨c1, 0⟩) w)
-      (R.add_congr (R.eqv_symm (R.pow_succ w 4)) (R.eqv_refl _))
+    R.equivalence.eqv_trans (R.right_distrib (R.pow w 4) (R.ofGaussian ⟨c1, 0⟩) w)
+      (R.equivalence.add_congr (R.equivalence.eqv_symm (R.arithmetic.pow_succ w 4)) (R.equivalence.eqv_refl _))
   change R.eqv
     (R.add (R.mul (R.add (R.mul (R.add (R.mul (R.add (R.mul (R.add (R.mul (R.add
       (R.mul (R.ofGaussian 0) w) (R.ofGaussian ⟨1, 0⟩)) w) (R.ofGaussian ⟨0, 0⟩)) w) (R.ofGaussian ⟨0, 0⟩)) w)
       (R.ofGaussian ⟨0, 0⟩)) w) (R.ofGaussian ⟨c1, 0⟩)) w) (R.ofGaussian ⟨c0, 0⟩)) _
   rw [hZero, hOne]
-  exact R.eqv_trans (R.add_congr (R.eqv_trans (R.mul_congr h4 (R.eqv_refl w)) h5) (R.eqv_refl _))
-    (R.add_assoc _ _ _)
+  exact R.equivalence.eqv_trans
+    (R.equivalence.add_congr
+      (R.equivalence.eqv_trans (R.equivalence.mul_congr h4 (R.equivalence.eqv_refl w)) h5)
+      (R.equivalence.eqv_refl _))
+    (R.arithmetic.add_assoc _ _ _)
 
 private theorem bjScale_pow4 (k : Nat) :
     bjScale k ^ 4 = (⟨-(4 * (k : Rational) ^ 4), 0⟩ : Canonical) := by
@@ -255,8 +265,8 @@ private theorem isZero_depressed_of_bringJerrard {k : Nat} (hk : 1 ≤ k) {z : B
       (ringEval.add (mul (ofGaussian (s ^ 5)) (ringEval.pow z 5))
         (ringEval.add (mul (ofGaussian (s ^ 5)) z)
           (mul (ofGaussian (s ^ 5)) (ofGaussian (bjPoint k))))) :=
-    approxEq_trans (ringEval.left_distrib _ _ _)
-      (BallValue.add_congr (approxEq_refl _) (ringEval.left_distrib _ _ _))
+    approxEq_trans (ringEval.arithmetic.left_distrib _ _ _)
+      (BallValue.add_congr (approxEq_refl _) (ringEval.arithmetic.left_distrib _ _ _))
   have hTerm1 : ApproxEq (mul (ofGaussian (s ^ 5)) (ringEval.pow z 5)) (ringEval.pow w 5) := by
     have hPowS : ApproxEq (ofGaussian (s ^ 5)) (ringEval.pow (ofGaussian s) 5) := by
       have hOfPow : ∀ (c : Canonical) (m : Nat), ApproxEq (ofGaussian (c ^ m)) (ringEval.pow (ofGaussian c) m) := by
@@ -265,7 +275,7 @@ private theorem isZero_depressed_of_bringJerrard {k : Nat} (hk : 1 ≤ k) {z : B
         | succ m ihm =>
             have hM : c ^ (m + 1) = c ^ m * c := rfl
             rw [hM]
-            exact approxEq_trans (ringEval.ofGaussian_mul (c ^ m) c)
+            exact approxEq_trans (ringEval.embedding.ofGaussian_mul (c ^ m) c)
               (BallValue.mul_congr ihm (approxEq_refl _))
       exact hOfPow s 5
     exact approxEq_trans (BallValue.mul_congr hPowS (approxEq_refl _))
@@ -273,13 +283,13 @@ private theorem isZero_depressed_of_bringJerrard {k : Nat} (hk : 1 ≤ k) {z : B
   have hTerm2 : ApproxEq (mul (ofGaussian (s ^ 5)) z) (mul (ofGaussian ⟨-(4 * (k : Rational) ^ 4), 0⟩) w) := by
     have hS5 : s ^ 5 = s ^ 4 * s := by ring1
     have h1 : ApproxEq (ofGaussian (s ^ 5)) (mul (ofGaussian (s ^ 4)) (ofGaussian s)) := by
-      rw [hS5]; exact ringEval.ofGaussian_mul (s ^ 4) s
+      rw [hS5]; exact ringEval.embedding.ofGaussian_mul (s ^ 4) s
     have h2 : ApproxEq (mul (ofGaussian (s ^ 5)) z) (mul (ofGaussian (s ^ 4)) w) :=
       approxEq_trans (BallValue.mul_congr h1 (approxEq_refl z)) (BallValue.mul_assoc _ _ _)
     rw [bjScale_pow4 k] at h2
     exact h2
   have hTerm3 : ApproxEq (mul (ofGaussian (s ^ 5)) (ofGaussian (bjPoint k))) (ofGaussian ⟨2, 0⟩) := by
-    have h1 := approxEq_symm (ringEval.ofGaussian_mul (s ^ 5) (bjPoint k))
+    have h1 := approxEq_symm (ringEval.embedding.ofGaussian_mul (s ^ 5) (bjPoint k))
     rw [bjScale_pow5_mul_bjPoint hk] at h1
     exact h1
   have hSumEq : ApproxEq
@@ -570,11 +580,11 @@ theorem bring_jerrard_pointwise_unsolvable {h : Nat} (Phi : RadicalFormula 1 h)
           (ofGaussian (outDen.eval (fun _ => tStart))⁻¹) valStart)
         have h5 : ApproxEq (mul (ofGaussian (outDen.eval (fun _ => tStart)))
             (ofGaussian (outDen.eval (fun _ => tStart))⁻¹)) (ofGaussian 1) := by
-          have := ringEval.ofGaussian_mul (outDen.eval (fun _ => tStart)) (outDen.eval (fun _ => tStart))⁻¹
+          have := ringEval.embedding.ofGaussian_mul (outDen.eval (fun _ => tStart)) (outDen.eval (fun _ => tStart))⁻¹
           rw [hInv] at this; exact approxEq_symm this
         exact approxEq_trans h1
           (approxEq_trans h2 (approxEq_trans h3 (approxEq_trans h4
-            (approxEq_trans (BallValue.mul_congr h5 (approxEq_refl _)) (ringEval.one_mul valStart)))))
+            (approxEq_trans (BallValue.mul_congr h5 (approxEq_refl _)) (ringEval.arithmetic.one_mul valStart)))))
       have hRootBranchStart : IsZero (evalCurveMonic ringEval bringJerrardCoeffs tStart
           (branchOutput T outNum outDen (fun _ => tStart) vStart)) := by
         have hCongr : ApproxEq (evalCurveMonic ringEval bringJerrardCoeffs tStart

@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Rational.Polygon.Turning
 public import Purelib.Geometry.Rational.Plane.Turn.Lifted.Correction
-public import Purelib.Polynomial.Winding.Polygon.Reversal
+import Purelib.Polynomial.Winding.Polygon.Reversal
 import Purelib.Polynomial.Winding.Polygon.Basic
 import Purelib.Geometry.Rational.Polygon.Chain
 import Purelib.Data.Int.Arithmetic
@@ -221,6 +221,50 @@ end Branch
 
 end Branches
 
+namespace Reversal
+
+set_option genInjectivity false in
+/-- Retained reversed starting vertex and ordered reversed target word of an original turning chain. -/
+structure Word (start : Canonical) (vertices : List Canonical) where
+  /-- The cached actual source of the reversed word. -/
+  source : Canonical
+  /-- The reversed source is the original chain's terminal source. -/
+  source_eq : source = Polygon.Chain.terminal start vertices
+  /-- The cached ordered original vertices traversed in reverse. -/
+  targets : List Canonical
+  /-- The cached targets are the actual reversed original word, including repeated occurrences. -/
+  targets_eq : targets = Polygon.Chain.reversedTargets start vertices
+
+set_option genInjectivity false in
+/-- Retained reversed initial and terminal directions read from the original chain's endpoint caches. -/
+structure Endpoints {polynomial : CoefficientPolynomial} {parameter : Rational} {positive : 0 < parameter}
+    {start : Canonical} {vertices : List Canonical}
+    (original : Chain polynomial parameter positive start vertices) where
+  /-- The actual reversed source direction read from the original terminal cache. -/
+  initial : Direction parameter
+  /-- The source direction is the same retained original terminal direction. -/
+  initial_eq : initial = original.terminalDirection
+  /-- The actual reversed terminal direction read from the original initial cache. -/
+  terminal : Direction parameter
+  /-- The terminal direction is the same retained original initial direction. -/
+  terminal_eq : terminal = original.initialDirection
+
+set_option genInjectivity false in
+/-- Retained negated crossing count and inverse lifted displacement of an original turning chain. -/
+structure Displacement {polynomial : CoefficientPolynomial} {parameter : Rational} {positive : 0 < parameter}
+    {start : Canonical} {vertices : List Canonical}
+    (original : Chain polynomial parameter positive start vertices) where
+  /-- The cached signed geometric correction of the reversed whole path. -/
+  crossings : Int
+  /-- Reversal negates the original whole-path crossing correction. -/
+  crossings_eq : crossings = -original.crossings
+  /-- The cached actual signed inverse of the original complete lifted displacement. -/
+  turn : Lifted parameter
+  /-- The cached reversed displacement is the inverse of the actual original displacement. -/
+  turn_eq : turn = original.turn.inverse
+
+end Reversal
+
 set_option genInjectivity false in
 /-- A cached signed reversal retaining its complete original chain and actual reversed vertex word.
 
@@ -232,30 +276,12 @@ structure Reversal (polynomial : CoefficientPolynomial) (parameter : Rational) (
     (start : Canonical) (vertices : List Canonical) where
   /-- The exact original chain, including all original edge caches and occurrences. -/
   original : Chain polynomial parameter positive start vertices
-  /-- The cached actual source of the reversed word. -/
-  source : Canonical
-  /-- The reversed source is the original chain's terminal source. -/
-  source_eq : source = Polygon.Chain.terminal start vertices
-  /-- The cached ordered original vertices traversed in reverse. -/
-  targets : List Canonical
-  /-- The cached targets are the actual reversed original word, including repeated occurrences. -/
-  targets_eq : targets = Polygon.Chain.reversedTargets start vertices
-  /-- The actual reversed source direction read from the original terminal cache. -/
-  initial : Direction parameter
-  /-- The source direction is the same retained original terminal direction. -/
-  initial_eq : initial = original.terminalDirection
-  /-- The actual reversed terminal direction read from the original initial cache. -/
-  terminal : Direction parameter
-  /-- The terminal direction is the same retained original initial direction. -/
-  terminal_eq : terminal = original.initialDirection
-  /-- The cached signed geometric correction of the reversed whole path. -/
-  crossings : Int
-  /-- Reversal negates the original whole-path crossing correction. -/
-  crossings_eq : crossings = -original.crossings
-  /-- The cached actual signed inverse of the original complete lifted displacement. -/
-  turn : Lifted parameter
-  /-- The cached reversed displacement is the inverse of the actual original displacement. -/
-  turn_eq : turn = original.turn.inverse
+  /-- The cached reversed source vertex and ordered reversed target word. -/
+  word : Reversal.Word start vertices
+  /-- The cached reversed initial and terminal endpoint directions. -/
+  endpoints : Reversal.Endpoints original
+  /-- The cached negated crossings and inverse lifted displacement. -/
+  displacement : Reversal.Displacement original
 
 constructive_injectivity Reversal
 
@@ -269,9 +295,87 @@ constructive_injectivity Reversal
   let terminal := chain.initialDirection
   let crossings := -chain.crossings
   let displacement := chain.turn.inverse
-  ⟨chain, source, rfl, targets, rfl, initial, rfl, terminal, rfl, crossings, rfl, displacement, rfl⟩
+  ⟨chain, ⟨source, rfl, targets, rfl⟩, ⟨initial, rfl, terminal, rfl⟩, ⟨crossings, rfl, displacement, rfl⟩⟩
 
 namespace Reversal
+
+/-- The cached actual source of the reversed word. -/
+abbrev source {polynomial : CoefficientPolynomial} {parameter : Rational} {positive : 0 < parameter}
+    {start : Canonical} {vertices : List Canonical}
+    (reversal : Reversal polynomial parameter positive start vertices) : Canonical :=
+  reversal.word.source
+
+/-- The reversed source is the original chain's terminal source. -/
+theorem source_eq {polynomial : CoefficientPolynomial} {parameter : Rational} {positive : 0 < parameter}
+    {start : Canonical} {vertices : List Canonical}
+    (reversal : Reversal polynomial parameter positive start vertices) :
+    reversal.source = Polygon.Chain.terminal start vertices :=
+  reversal.word.source_eq
+
+/-- The cached ordered original vertices traversed in reverse. -/
+abbrev targets {polynomial : CoefficientPolynomial} {parameter : Rational} {positive : 0 < parameter}
+    {start : Canonical} {vertices : List Canonical}
+    (reversal : Reversal polynomial parameter positive start vertices) : List Canonical :=
+  reversal.word.targets
+
+/-- The cached targets are the actual reversed original word, including repeated occurrences. -/
+theorem targets_eq {polynomial : CoefficientPolynomial} {parameter : Rational} {positive : 0 < parameter}
+    {start : Canonical} {vertices : List Canonical}
+    (reversal : Reversal polynomial parameter positive start vertices) :
+    reversal.targets = Polygon.Chain.reversedTargets start vertices :=
+  reversal.word.targets_eq
+
+/-- The actual reversed source direction read from the original terminal cache. -/
+abbrev initial {polynomial : CoefficientPolynomial} {parameter : Rational} {positive : 0 < parameter}
+    {start : Canonical} {vertices : List Canonical}
+    (reversal : Reversal polynomial parameter positive start vertices) : Direction parameter :=
+  reversal.endpoints.initial
+
+/-- The source direction is the same retained original terminal direction. -/
+theorem initial_eq {polynomial : CoefficientPolynomial} {parameter : Rational} {positive : 0 < parameter}
+    {start : Canonical} {vertices : List Canonical}
+    (reversal : Reversal polynomial parameter positive start vertices) :
+    reversal.initial = reversal.original.terminalDirection :=
+  reversal.endpoints.initial_eq
+
+/-- The actual reversed terminal direction read from the original initial cache. -/
+abbrev terminal {polynomial : CoefficientPolynomial} {parameter : Rational} {positive : 0 < parameter}
+    {start : Canonical} {vertices : List Canonical}
+    (reversal : Reversal polynomial parameter positive start vertices) : Direction parameter :=
+  reversal.endpoints.terminal
+
+/-- The terminal direction is the same retained original initial direction. -/
+theorem terminal_eq {polynomial : CoefficientPolynomial} {parameter : Rational} {positive : 0 < parameter}
+    {start : Canonical} {vertices : List Canonical}
+    (reversal : Reversal polynomial parameter positive start vertices) :
+    reversal.terminal = reversal.original.initialDirection :=
+  reversal.endpoints.terminal_eq
+
+/-- The cached signed geometric correction of the reversed whole path. -/
+abbrev crossings {polynomial : CoefficientPolynomial} {parameter : Rational} {positive : 0 < parameter}
+    {start : Canonical} {vertices : List Canonical}
+    (reversal : Reversal polynomial parameter positive start vertices) : Int :=
+  reversal.displacement.crossings
+
+/-- Reversal negates the original whole-path crossing correction. -/
+theorem crossings_eq {polynomial : CoefficientPolynomial} {parameter : Rational} {positive : 0 < parameter}
+    {start : Canonical} {vertices : List Canonical}
+    (reversal : Reversal polynomial parameter positive start vertices) :
+    reversal.crossings = -reversal.original.crossings :=
+  reversal.displacement.crossings_eq
+
+/-- The cached actual signed inverse of the original complete lifted displacement. -/
+abbrev turn {polynomial : CoefficientPolynomial} {parameter : Rational} {positive : 0 < parameter}
+    {start : Canonical} {vertices : List Canonical}
+    (reversal : Reversal polynomial parameter positive start vertices) : Lifted parameter :=
+  reversal.displacement.turn
+
+/-- The cached reversed displacement is the inverse of the actual original displacement. -/
+theorem turn_eq {polynomial : CoefficientPolynomial} {parameter : Rational} {positive : 0 < parameter}
+    {start : Canonical} {vertices : List Canonical}
+    (reversal : Reversal polynomial parameter positive start vertices) :
+    reversal.turn = reversal.original.turn.inverse :=
+  reversal.displacement.turn_eq
 
 /-- Adopt the same complete cached reversal at an equal original vertex word. -/
 def castVertices {polynomial : CoefficientPolynomial} {parameter : Rational} {positive : 0 < parameter}

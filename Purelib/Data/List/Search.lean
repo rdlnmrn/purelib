@@ -20,6 +20,30 @@ open Purelib.Data.Rat
 
 variable {Alpha : Type u}
 
+/-- Select an original bounded position satisfying a decidable predicate when a displayed member satisfies it.
+
+Structural recursion tests each retained head before its tail. The result
+keeps the actual source-list bound and acceptance of that same lookup;
+the existence proof only excludes the exhausted-list case.
+-/
+@[expose] public def selectIndex (keep : Alpha → Prop) [DecidablePred keep] :
+    (values : List Alpha) → (∃ value ∈ values, keep value) →
+      {index : Fin values.length // keep (values[index.val]'index.isLt)}
+  | [], present => False.elim (by
+      obtain ⟨value, impossible, _⟩ := present
+      nomatch impossible)
+  | head :: tail, present =>
+      if accepted : keep head then
+        ⟨⟨0, Nat.zero_lt_succ _⟩, accepted⟩
+      else
+        let remaining : ∃ value ∈ tail, keep value := by
+          obtain ⟨value, member, kept⟩ := present
+          cases member with
+          | head => exact (accepted kept).elim
+          | tail _ member => exact ⟨value, member, kept⟩
+        let selected := selectIndex keep tail remaining
+        ⟨⟨selected.val.val + 1, Nat.succ_lt_succ selected.val.isLt⟩, selected.property⟩
+
 /-- A Boolean finite-list search succeeds when a displayed member satisfies its
 predicate.
 

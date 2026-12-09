@@ -1,10 +1,13 @@
 module
 
-public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Dyadic
+import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Dyadic
+public import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Endpoints
+import Purelib.Data.List.Append
 public import Purelib.Data.List.Flatten.Occurrence
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Integration.Partition.Interval.Chain.Indexed
 import Purelib.Data.List.Flatten
+import Purelib.Data.List.Flatten.Index
 import Purelib.Data.List.Map
 import Purelib.Data.List.Append
 import Purelib.Data.List.GetD
@@ -31,6 +34,65 @@ open Purelib.Data.Rat.Fraction
 open Purelib.Data.List
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Integration.Partition (Interval)
+
+/-- A sum of dyadic depths refines every original coarse edge into its exact ordered target block.
+
+Both halves at each original midpoint retain their order and endpoint
+records. No strictness, distinctness or numerical owner is required.
+-/
+theorem dyadicTargets_refine (earlier additional : Nat) (left right : Endpoint) :
+    dyadicTargets (earlier + additional) left right =
+      (dyadicEdges earlier left right).flatMap (fun edge => dyadicTargets additional edge.left edge.right) := by
+  induction earlier generalizing left right with
+  | zero =>
+      rewrite [Nat.zero_add]
+      change dyadicTargets additional left right = dyadicTargets additional left right ++ []
+      exact (Append.append_nil _).symm
+  | succ earlier inductionHypothesis =>
+      let middle : Endpoint :=
+        ⟨midpoint left.parameter right.parameter, midpoint_inside left.inside right.inside⟩
+      rewrite [Nat.succ_add]
+      change dyadicTargets (earlier + additional) left middle ++
+          dyadicTargets (earlier + additional) middle right =
+        (dyadicEdges earlier left middle ++ dyadicEdges earlier middle right).flatMap
+          (fun edge => dyadicTargets additional edge.left edge.right)
+      rewrite [Flatten.flatMap_append]
+      exact congrArg₂ List.append (inductionHypothesis left middle) (inductionHypothesis middle right)
+
+/-- Refining the original consecutive target word preserves its whole original final Endpoint record.
+
+Every block ends at its same original target. Structural concatenation
+therefore keeps the final occurrence even when endpoint values repeat.
+-/
+theorem refinedTargets_finalTarget (additional : Nat) (left : Endpoint) (targets : List Endpoint) :
+    finalTarget left ((parameterEdgesFrom left targets).flatMap
+      (fun edge => dyadicTargets additional edge.left edge.right)) = finalTarget left targets := by
+  induction targets generalizing left with
+  | nil => rfl
+  | cons next remaining inductionHypothesis =>
+      change finalTarget left (dyadicTargets additional left next ++
+        (parameterEdgesFrom next remaining).flatMap
+          (fun edge => dyadicTargets additional edge.left edge.right)) = finalTarget next remaining
+      rewrite [finalTarget_append, dyadicTargets_finalTarget]
+      exact inductionHypothesis next
+
+/-- Refinement multiplies the actual target occurrence count by the exact binary block size.
+
+Every original consecutive edge contributes its complete original dyadic
+target list, including stationary or repeated occurrences.
+-/
+theorem refinedTargets_length (additional : Nat) (left : Endpoint) (targets : List Endpoint) :
+    ((parameterEdgesFrom left targets).flatMap
+      (fun edge => dyadicTargets additional edge.left edge.right)).length = targets.length * 2 ^ additional := by
+  induction targets generalizing left with
+  | nil => exact (Nat.zero_mul _).symm
+  | cons next remaining inductionHypothesis =>
+      change (dyadicTargets additional left next ++
+        (parameterEdgesFrom next remaining).flatMap
+          (fun edge => dyadicTargets additional edge.left edge.right)).length =
+        (remaining.length + 1) * 2 ^ additional
+      rewrite [Append.length_append, dyadicTargets_length, inductionHypothesis]
+      exact (Nat.add_comm _ _).trans (Nat.succ_mul _ _).symm
 
 namespace ParameterEdge
 
@@ -116,6 +178,46 @@ theorem refinementBlocks_comm (first last : Nat) (left right : Endpoint) :
   (refinementBlocks_eq first last left right).symm.trans
     ((congrArg (fun depth => dyadicEdges depth left right) (Nat.add_comm first last)).trans
       (refinementBlocks_eq last first left right))
+
+/-- Insert the bounded child of one original edge at its exact ordinal in the complete refined word.
+
+The original row and child determine the index through their uniform
+dyadic block width. The entire child edge keeps its original endpoints.
+-/
+def refinedEdgeIndex (coarse additional : Nat) (left right : Endpoint)
+    (row : Fin (dyadicEdges coarse left right).length)
+    (child : Fin (dyadicEdges additional ((dyadicEdges coarse left right).get row).left
+      ((dyadicEdges coarse left right).get row).right).length) :
+    Fin (dyadicEdges (coarse + additional) left right).length :=
+  let edges := dyadicEdges coarse left right
+  let fiber := fun edge : ParameterEdge => dyadicEdges additional edge.left edge.right
+  let width := 2 ^ additional
+  let column : Fin width := Fin.cast (dyadicEdges_length additional (edges.get row).left (edges.get row).right) child
+  let offset := Flatten.flatMap_index_lt edges fiber width
+    (fun edge _ => dyadicEdges_length additional edge.left edge.right) row column
+  Fin.cast (congrArg List.length (dyadicEdges_add coarse additional left right)).symm
+    (Fin.mk (row.val * width + column.val) offset)
+
+/-- The whole child edge at its global refinement ordinal has both original local endpoints. -/
+theorem refinedEdge_eq (coarse additional : Nat) (left right : Endpoint)
+    (row : Fin (dyadicEdges coarse left right).length)
+    (child : Fin (dyadicEdges additional ((dyadicEdges coarse left right).get row).left
+      ((dyadicEdges coarse left right).get row).right).length) :
+    (dyadicEdges (coarse + additional) left right).get (refinedEdgeIndex coarse additional left right row child) =
+      (dyadicEdges additional ((dyadicEdges coarse left right).get row).left
+        ((dyadicEdges coarse left right).get row).right).get child := by
+  let edges := dyadicEdges coarse left right
+  let fiber := fun edge : ParameterEdge => dyadicEdges additional edge.left edge.right
+  let width := 2 ^ additional
+  let lengths : ∀ edge ∈ edges, (fiber edge).length = width :=
+    fun edge _ => dyadicEdges_length additional edge.left edge.right
+  let column : Fin width := Fin.cast (lengths (edges.get row) (List.get_mem _ _)) child
+  let offset := Flatten.flatMap_index_lt edges fiber width lengths row column
+  let index : Fin (edges.flatMap fiber).length := ⟨row.val * width + column.val, offset⟩
+  have joined := Data.List.at_cast (dyadicEdges_add coarse additional left right).symm index
+  have rowRead := Flatten.getElem_flatMap_uniform edges fiber width lengths
+    row.val row.isLt column.val column.isLt offset
+  exact joined.trans rowRead
 
 /-- Locate one actual refined occurrence in its exact original coarse fiber and retain the full prefix identity.
 
@@ -327,6 +429,56 @@ theorem place_val (coarse additional : Nat) (left right : Endpoint)
   exact code.trans coordinates
 
 end refinementOccurrence
+
+/-- Decode the parent ordinal of the same original uniformly refined edge.
+
+The second-coordinate size is the original dyadic block width. The
+index remains an ordinal in the exact retained coarse edge word.
+-/
+def refinedParentIndex (coarse additional : Nat) (left right : Endpoint)
+    (index : Fin (dyadicEdges (coarse + additional) left right).length) :
+    Fin (dyadicEdges coarse left right).length :=
+  let count := 2 ^ additional
+  let lengthRead : (dyadicEdges (coarse + additional) left right).length =
+      count * (dyadicEdges coarse left right).length :=
+    (dyadicEdges_length _ _ _).trans
+      ((Nat.pow_add 2 coarse additional).trans
+        ((Nat.mul_comm (2 ^ coarse) count).trans (congrArg (count * ·) (dyadicEdges_length _ _ _).symm)))
+  Data.Fin.Product.Code.first (Nat.pow_pos (by decide : 0 < 2)) (Fin.cast lengthRead index)
+
+/-- The arithmetic parent decoder selects the original retained occurrence's same coarse ordinal. -/
+theorem refinedParentIndex_eq (coarse additional : Nat) (left right : Endpoint)
+    (index : Fin (dyadicEdges (coarse + additional) left right).length) :
+    refinedParentIndex coarse additional left right index =
+      refinementOccurrence.coarseIndex (refinementOccurrence coarse additional left right index) := by
+  let actual := refinementOccurrence coarse additional left right index
+  let parent := refinementOccurrence.coarseIndex actual
+  let slot := refinementOccurrence.localIndex actual
+  let coarseEdge := refinementOccurrence.coarseEdge actual
+  let width := 2 ^ additional
+  let column : Fin width := Fin.cast (dyadicEdges_length additional coarseEdge.left coarseEdge.right) slot
+  have offset : index.val = parent.val * width + column.val :=
+    (refinementOccurrence.offset actual).trans
+      (congrArg (fun length => length + slot.val) (refinementOccurrence.prefix_length actual))
+  apply Fin.ext
+  change index.val / width = parent.val
+  exact (congrArg (· / width) offset).trans (Data.Fin.Product.Code.div_code parent.val column)
+
+/-- Both endpoints of the original adjacent child stay in the same decoded parent edge. -/
+theorem refinedParentIndex_bounds (coarse additional : Nat) (left right : Endpoint)
+    (index : Fin (dyadicEdges (coarse + additional) left right).length)
+    (ordered : left.parameter ≤ right.parameter) :
+    let parent := (dyadicEdges coarse left right).get (refinedParentIndex coarse additional left right index)
+    let child := (dyadicEdges (coarse + additional) left right).get index
+    parent.left.parameter ≤ child.left.parameter ∧ child.left.parameter ≤ child.right.parameter ∧
+      child.right.parameter ≤ parent.right.parameter := by
+  let child := (dyadicEdges (coarse + additional) left right).get index
+  let within (position : Fin (dyadicEdges coarse left right).length) : Prop :=
+    let parent := (dyadicEdges coarse left right).get position
+    parent.left.parameter ≤ child.left.parameter ∧ child.left.parameter ≤ child.right.parameter ∧
+      child.right.parameter ≤ parent.right.parameter
+  have same := congrArg within (refinedParentIndex_eq coarse additional left right index)
+  exact same.mpr (refinementOccurrence.bounds (refinementOccurrence coarse additional left right index) ordered)
 
 /-- Transport an original refined occurrence through the SAME complete dyadic word at the commuted depth sum. -/
 @[expose] def commutedIndex (first last : Nat) (left right : Endpoint)

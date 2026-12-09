@@ -3,7 +3,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Bool.Decide
 import Purelib.Data.Fin
 import Purelib.Polynomial.Dense.Bivariate.Gaussian.Lift
-public import Purelib.Polynomial.Dense.Bivariate.Gaussian.Reflection.Basic
+import Purelib.Polynomial.Dense.Bivariate.Gaussian.Reflection.Basic
 import Purelib.Polynomial.Dense.Gaussian.Coefficients.Constants
 import Purelib.Polynomial.Dense.Gaussian.Multiplication.Coordinate
 import Purelib.Polynomial.Dense.Rational.CauchyIndex.Basic
@@ -11,7 +11,7 @@ import Purelib.Polynomial.Dense.Rational.SignedRemainder.Basic
 import Purelib.Polynomial.Dense.Rational.SignedRemainder.Variation
 import Purelib.Algebra.Field.Embedding
 import Purelib.Data.Gaussian.Basic
-public import Purelib.Data.Gaussian.Field
+import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Resource.Model
 import Purelib.Data.List.Map
 import Purelib.Data.List.GetD
@@ -22,7 +22,7 @@ import Purelib.Data.Nat.Induction
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Basic
-public import Purelib.Data.Rat.Sign.Variation
+import Purelib.Data.Rat.Sign.Variation
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.PolynomialMatrix.Basic
 import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Compute
@@ -33,7 +33,7 @@ import Purelib.Polynomial.Dense.Bivariate.Resultant
 import Purelib.Polynomial.Dense.Division.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Components
-public import Purelib.Polynomial.Dense.Map
+import Purelib.Polynomial.Dense.Map
 import Purelib.Polynomial.Dense.Rational.Basic
 import Purelib.Polynomial.Elimination.Separated.Bezout
 import Purelib.Polynomial.Elimination.Separated.Sylvester

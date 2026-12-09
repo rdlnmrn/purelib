@@ -13,7 +13,7 @@ import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Measure.Distribution.Basic
 import Purelib.Data.Rat.Distance.Basic
 
-import Purelib.CCL.Measure.Basic
+public import Purelib.CCL.Measure.Basic
 public import Purelib.Measure.Distribution.Enclosure.Threshold
 import Purelib.Measure.Classified.Distribution
 import Purelib.Data.Rat.Fraction.Order.Basic

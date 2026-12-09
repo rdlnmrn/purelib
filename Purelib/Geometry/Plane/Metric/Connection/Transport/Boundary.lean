@@ -2,8 +2,8 @@ module
 public import Purelib.Geometry.Plane.Metric.Connection.Transport.Step.Coframe
 import Purelib.Geometry.Plane.Point.RationalMap.Curve
 import Purelib.Geometry.Plane.Metric.Connection.Transport.Step.Bounds
-public import Purelib.Integration.Program.Gaussian.Admission.Reparameterization.Chain
-import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Integration.Program.Gaussian.Admission.Reparameterization.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Tactic.Ring
 
 public import Purelib.Geometry.Plane.Metric.Connection.Transport.Word.Source
@@ -1320,7 +1320,7 @@ def compare_frame_ofObservedFold
     (epsilon : Rational) (positive : 0 < epsilon) (paid : totalError ≤ epsilon / 512)
     (sourceStart leftStart rightStart : Nat) :
     Equivalence.Comparison (Name.Sampling.approximation sourceOutput.name)
-      (Name.Sampling.approximation fold.1.name) leftStart rightStart epsilon := by
+      (Name.Sampling.approximation fold.value.name) leftStart rightStart epsilon := by
   let width := fun item => (intervals item).finish - (intervals item).start
   let time := fun item parameter => (intervals item).start + width item * parameter
   have affine := Partition.Interval.Chain.affine_data intervals items chain
@@ -1395,7 +1395,7 @@ def FrameComparisonOriginal {metric : Field} {sourceCurve : RationalCurve}
     (errorOriginal : totalError = 8 * (items.length : Rational) *
       Squares.coordinateSum (items.map (fun item => allowance item / (quadratic * floor item))))
     (positive : 0 < epsilon) (paid : totalError ≤ epsilon / 512) (sourceStart : Nat)
-    (same : target = fold.1),
+    (same : target = fold.value),
     comparison = Eq.ndrec (motive := fun head : CoherentNamed =>
       Equivalence.Comparison (Name.Sampling.approximation output.name)
         (Name.Sampling.approximation head.name) leftStart rightStart epsilon)
@@ -1447,7 +1447,7 @@ theorem frame_comparison_original_ofFactory
       Squares.coordinateSum (items.map (fun item => allowance item / (quadratic * floor item))))
     (epsilon : Rational) (positive : 0 < epsilon) (paid : totalError ≤ epsilon / 512)
     (sourceStart leftStart rightStart : Nat)
-    (target : CoherentNamed) (same : target = fold.1)
+    (target : CoherentNamed) (same : target = fold.value)
     (comparison : Equivalence.Comparison (Name.Sampling.approximation sourceOutput.name)
       (Name.Sampling.approximation target.name) leftStart rightStart epsilon)
     (factory : comparison = Eq.ndrec (motive := fun head : CoherentNamed =>

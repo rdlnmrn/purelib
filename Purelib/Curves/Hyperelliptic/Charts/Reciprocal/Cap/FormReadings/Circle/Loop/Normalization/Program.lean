@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Loop.Normalization.Radius
-public import Purelib.Approximation.Gaussian.Geometric.Comparison
+import Purelib.Approximation.Gaussian.Geometric.Comparison
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Bounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Loop.Principal
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Integral.Logarithmic
@@ -186,7 +186,7 @@ attribute [local irreducible] Sources sources Sources.channel Sources.normalizer
 
 variable {origin : Owners.Point cap 0} {jet : InfinityCoefficients.Jet curve}
     {remainder : InverseSquareRoot.ResidualFactor (InfinityCoefficients.radicand curve) genus jet.val}
-    {principal : jet.Principal data.1.val differential.scale}
+    {principal : jet.Principal data.padded.val differential.scale}
     {primitive : Antiderivative.ReciprocalPrimitive principal.val genus}
 
 /-- One intrinsically radius-paid normalized-loop request retains its original sources and actual comparison.
@@ -203,7 +203,7 @@ abbrev Request (origin : Owners.Point cap 0)
     (edges : DyadicEdges 0 start finish)
     (jetBounds : jet.Bounds collar.box) (anchor : Division.Prepared (RootCoordinates.originJetFactor origin jet))
     (setup : RootCoordinates.JetFactors.View origin jet root bounds jetBounds anchor)
-    (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1)
+    (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.padded)
     (leftStart rightStart : Nat) (target : Fraction.Rational) (positive : 0 < target) :=
   let chosen := chooseBase origin table setup.val.1 errorBounds target positive
   (actual : Sources (data := data) chosen.property.1 chosen.property.2.1 chosen.property.2.2.1
@@ -228,7 +228,7 @@ def compareCoefficient (origin : Owners.Point cap 0)
     (edges : DyadicEdges 0 start finish)
     (jetBounds : jet.Bounds collar.box) (anchor : Division.Prepared (RootCoordinates.originJetFactor origin jet))
     (setup : RootCoordinates.JetFactors.View origin jet root bounds jetBounds anchor)
-    (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1)
+    (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.padded)
     (leftStart rightStart : Nat) (target : Fraction.Rational) (positive : 0 < target)
     (circuit : let chosen := chooseBase origin table setup.val.1 errorBounds target positive
       Integral.Circuit chosen.val chosen.property.1)
@@ -313,7 +313,7 @@ def request (origin : Owners.Point cap 0)
     (edges : DyadicEdges 0 start finish)
     (jetBounds : jet.Bounds collar.box) (anchor : Division.Prepared (RootCoordinates.originJetFactor origin jet))
     (setup : RootCoordinates.JetFactors.View origin jet root bounds jetBounds anchor)
-    (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1)
+    (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.padded)
     (leftStart rightStart : Nat) (target : Fraction.Rational) (positive : 0 < target) :
     Request origin table pairs degreeBound bounds edges jetBounds anchor setup errorBounds
       leftStart rightStart target positive :=
@@ -335,7 +335,7 @@ variable (origin : Owners.Point cap 0)
     (edges : DyadicEdges 0 start finish)
     (jetBounds : jet.Bounds collar.box) (anchor : Division.Prepared (RootCoordinates.originJetFactor origin jet))
     (setup : RootCoordinates.JetFactors.View origin jet root bounds jetBounds anchor)
-    (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1)
+    (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.padded)
 
 /-- The actual normalized cap programme and its same retained comparison at one requested geometric stage.
 

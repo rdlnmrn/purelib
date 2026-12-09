@@ -1,4 +1,5 @@
 module
+import Purelib.Data.Vector.Dependent.Subtype
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.TrimEndpoint.PolygonWinding
 public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Trim.Frame.Direction

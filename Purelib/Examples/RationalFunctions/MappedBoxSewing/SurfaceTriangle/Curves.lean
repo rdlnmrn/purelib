@@ -149,14 +149,14 @@ unchanged. Only the missing mapped position and first-jet caches above
 are used; no new vector preparation, scan or source observation is made.
 -/
 private theorem first_velocity (time : Rational) :
-    let square := firstOriginal.1.source.denominator.eval (Point.environment (⟨1, time⟩ : Point Rational)) ^ 2
+    let square := firstOriginal.field.source.denominator.eval (Point.environment (⟨1, time⟩ : Point Rational)) ^ 2
     0 < square ∧ Point.Vector.scale square
       (⟨((differentials.get 0).tangent time).re, ((differentials.get 0).tangent time).im⟩ : Point Rational) =
-        Grid.image (firstOriginal.1.coordinates 0) (firstOriginal.1.coordinates 1) ⟨1, time⟩ := by
+        Grid.image (firstOriginal.field.coordinates 0) (firstOriginal.field.coordinates 1) ⟨1, time⟩ := by
   have mapDefined : slopeMap.Defined ((parameterMaps.get 0).eval (⟨time, 0⟩ : Point Rational)) := by
     rewrite [parameter_value]
     exact slope_defined ⟨((sourcePoints time).get 0).x, ((sourcePoints time).get 0).y⟩
-  have actual := firstOriginal.1.terminal_tangent_of_realization (positions.get 0).2
+  have actual := firstOriginal.field.terminal_tangent_of_realization (positions.get 0).2
     (sourceSides.get 0) (curves.get 0) (sourcePreparations.get 0).differential (differentials.get 0)
     (sourceExpressions.get 0).first (sourceExpressions.get 0).first_eq (firsts.get 0) (first_equations 0)
     (RationalFunction.coordinate 0) ((RationalFunction.coordinate 0).derivative 0) rfl
@@ -174,14 +174,14 @@ private theorem first_velocity (time : Rational) :
 
 /-- The independent second original triangle side retains its actual nonlinear image velocity and clearing square. -/
 private theorem second_velocity (time : Rational) :
-    let square := secondOriginal.1.source.denominator.eval (Point.environment (⟨1, time⟩ : Point Rational)) ^ 2
+    let square := secondOriginal.field.source.denominator.eval (Point.environment (⟨1, time⟩ : Point Rational)) ^ 2
     0 < square ∧ Point.Vector.scale square
       (⟨((differentials.get 1).tangent time).re, ((differentials.get 1).tangent time).im⟩ : Point Rational) =
-        Grid.image (secondOriginal.1.coordinates 0) (secondOriginal.1.coordinates 1) ⟨1, time⟩ := by
+        Grid.image (secondOriginal.field.coordinates 0) (secondOriginal.field.coordinates 1) ⟨1, time⟩ := by
   have mapDefined : slopeMap.Defined ((parameterMaps.get 1).eval (⟨time, 0⟩ : Point Rational)) := by
     rewrite [parameter_value]
     exact slope_defined ⟨((sourcePoints time).get 1).x, ((sourcePoints time).get 1).y⟩
-  have actual := secondOriginal.1.terminal_tangent_of_realization (positions.get 1).2
+  have actual := secondOriginal.field.terminal_tangent_of_realization (positions.get 1).2
     (sourceSides.get 1) (curves.get 1) (sourcePreparations.get 1).differential (differentials.get 1)
     (sourceExpressions.get 1).first (sourceExpressions.get 1).first_eq (firsts.get 1) (first_equations 1)
     (RationalFunction.coordinate 0) ((RationalFunction.coordinate 0).derivative 0) rfl
@@ -199,7 +199,7 @@ private theorem second_velocity (time : Rational) :
 
 /-- The same retained first physical scan reads the positive-cleared genuine mapped curve velocity. -/
 private theorem first_scan_value (time : Rational) :
-    Pair.scale (firstOriginal.1.source.denominator.eval (Point.environment (⟨1, time⟩ : Point Rational)) ^ 2)
+    Pair.scale (firstOriginal.field.source.denominator.eval (Point.environment (⟨1, time⟩ : Point Rational)) ^ 2)
       (⟨((differentials.get 0).tangent time).re, ((differentials.get 0).tangent time).im⟩ : Pair Rational 1) =
         Path.value (PhysicalSources.edge false 0) 1 time := by
   have velocity := congrArg (fun point : Point Rational => (⟨point.x, point.y⟩ : Pair Rational 1))
@@ -211,7 +211,7 @@ private theorem first_scan_value (time : Rational) :
 
 /-- The independent second physical scan retains its own positive clearing and actual mapped velocity. -/
 private theorem second_scan_value (time : Rational) :
-    Pair.scale (secondOriginal.1.source.denominator.eval (Point.environment (⟨1, time⟩ : Point Rational)) ^ 2)
+    Pair.scale (secondOriginal.field.source.denominator.eval (Point.environment (⟨1, time⟩ : Point Rational)) ^ 2)
       (⟨((differentials.get 1).tangent time).re, ((differentials.get 1).tangent time).im⟩ : Pair Rational 1) =
         Path.value (PhysicalSources.edge false 1) 1 time := by
   have velocity := congrArg (fun point : Point Rational => (⟨point.x, point.y⟩ : Pair Rational 1))
@@ -228,7 +228,7 @@ private theorem first_nonzero (time : Rational) (lower : 0 ≤ time) (upper : ti
   have velocity := first_scan_value time
   rewrite [zero] at velocity
   have vanished : Pair.scale
-      (firstOriginal.1.source.denominator.eval (Point.environment (⟨1, time⟩ : Point Rational)) ^ 2)
+      (firstOriginal.field.source.denominator.eval (Point.environment (⟨1, time⟩ : Point Rational)) ^ 2)
       (⟨(0 : Canonical).re, (0 : Canonical).im⟩ : Pair Rational 1) = 0 := by
     apply Pair.ext <;> change _ * (0 : Rational) = 0 <;> ring1
   have retained : Path.value (PhysicalSources.edge false 0) 1 time ≠ 0 :=
@@ -242,7 +242,7 @@ private theorem second_nonzero (time : Rational) (lower : 0 ≤ time) (upper : t
   have velocity := second_scan_value time
   rewrite [zero] at velocity
   have vanished : Pair.scale
-      (secondOriginal.1.source.denominator.eval (Point.environment (⟨1, time⟩ : Point Rational)) ^ 2)
+      (secondOriginal.field.source.denominator.eval (Point.environment (⟨1, time⟩ : Point Rational)) ^ 2)
       (⟨(0 : Canonical).re, (0 : Canonical).im⟩ : Pair Rational 1) = 0 := by
     apply Pair.ext <;> change _ * (0 : Rational) = 0 <;> ring1
   have retained : Path.value (PhysicalSources.edge false 1) 1 time ≠ 0 :=

@@ -1,11 +1,12 @@
 module
 
 public import scripts.checkpoint.RootRefinement
-import TestPurelib.Approximation.Gaussian.MultiplicityAdmission
+import TestPurelib.Approximation.Gaussian.NameAgreement
 import scripts.checkpoint.CoherentRoot
 import scripts.checkpoint.CoherentRootSamples
 import scripts.checkpoint.InitialExtraction
 import Purelib.Riemann.RootContinuation.CoherentRoot.Chamber.Power
+import Purelib.Polynomial.Power.Gaussian.Reference
 import Purelib.RootIsolation.Progressive.Power.Unit.Move.Path.Preparation
 import Purelib.RootIsolation.Progressive.Power.Unit.Move.Frame.Preparation
 import Purelib.RootIsolation.Progressive.Power.Unit.Frame.Preparation
@@ -36,16 +37,6 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 import Purelib.System.IO
-import Init.System.IO
-import Init.System.IOError
-meta import Purelib.Riemann.RootContinuation.CoherentRoot.Chamber
-meta import Purelib.Riemann.RootContinuation.CoherentRoot.Chamber.Arithmetic
-meta import Purelib.Riemann.RootContinuation.CoherentRoot.Reconditioning
-meta import Purelib.RootIsolation.Progressive.Power.Unit.Move.Path
-meta import Purelib.RootIsolation.Progressive.Power.Unit.Vertex
-meta import Purelib.RootIsolation.Power.Unit.Circuit.Vertex
-meta import Purelib.RootIsolation.Power.Unit.Circuit.Point
-meta import Purelib.RootIsolation.Power.Unit.Circuit.Subdivision
 
 /-!
 # Prepared arbitrary-degree branch transport and numerical restart clients
@@ -209,7 +200,7 @@ variable {source target : Canonical}
     (targetUnit : Gaussian.Norm.Basic.normSq target = 1)
     (degree : Nat.Positive.RootDegree) (degreeTwo : 2 ≤ degree.value)
     (small : Power.Unit.Move.Budget.UnitMoveSmall sourceUnit targetUnit degree degreeTwo)
-    (index : Fin (Power.Gaussian.Progressive.Coefficients.coefficientTable target degree).degree)
+    (index : Fin (Purelib.Polynomial.Power.Gaussian.reference target degree).degree)
     (prepared : Owner.Local.Preparation.Prepared
       ((Unit.Move.Frame.unitTransportedFrame sourceUnit targetUnit degree degreeTwo small).owner index))
 
@@ -459,7 +450,7 @@ private def report (message : String) : IO Unit := do
     report "cubic-continuation: paying original before/after restart arithmetic"
     let before := CoherentRoot.Arithmetic.ofRoots .mul originalRoot.certificate originalRoot.certificate
     let after := CoherentRoot.Reconditioning.Arithmetic.ofRestarts before restart restart
-    MultiplicityAdmission.checkAgreement
+    NameAgreement.checkAgreement
       (after.resultEquivalent firstFrame.input firstFrame.input) 1 2 ⟨1, by decide⟩
     report "cubic-continuation: retaining the distinct second original continued branch"
     let otherIndex : firstFrame.Index := ⟨1, (by decide : 1 < 2).trans_le firstFrame.chamber.degreeAtLeastTwo⟩
@@ -470,7 +461,7 @@ private def report (message : String) : IO Unit := do
     let forward := Chamber.Arithmetic.ofTraces .mul trace otherTrace
     let backward := Chamber.Arithmetic.ofTraces .mul otherTrace trace
     report "cubic-continuation: paying coincident products with both original branch traces retained"
-    MultiplicityAdmission.checkAgreement
+    NameAgreement.checkAgreement
       (forward.productReverseEquivalent backward) 2 3 ⟨1, by decide⟩
     report "cubic-continuation: restart arithmetic and distinct-branch coincident products paid"
   | false =>
@@ -528,7 +519,7 @@ private def checkIndependentEndpoint {parameter : Canonical} (nonzeroTarget : pa
   let endpointSamples ← CoherentRootCheckpoint.namedSamples endpoint.certificate endpointInput
     endpointElimination (Chamber.Root.refine_eq endpoint endpointSame) columns winding
     (join directory "endpoint-identification/trace-endpoint") [request.rightIndex]
-  MultiplicityAdmission.checkAgreement
+  NameAgreement.checkAgreement
     (first := targetRoot.value.name) (second := endpoint.certificate.value.name) equivalent 1 2 ⟨1, by decide⟩
     (some targetSamples) (some endpointSamples) ⟨request, rfl⟩
   report "cubic-continuation: independent target and actual assignment trace endpoint paid from original saved states"

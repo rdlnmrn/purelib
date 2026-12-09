@@ -79,6 +79,20 @@ private theorem firstRay_eq_lastRay_of_empty (ascending : Bool) (empty : cells =
   | next => cases empty
 
 set_option genInjectivity false in
+/-- The specification equalities retained by a `FrameWord`. -/
+public structure FrameWordLaws (axis : Axis) (forward ascending : Bool)
+    (source target : PortRay axis forward) (inside : List (PortRay axis forward))
+    (scans : List (PortSegment axis forward)) : Prop where
+  /-- The exact scans use the retained source, target, and every original inner ray. -/
+  scans_eq : scans = frameSegments cells source target inside
+  /-- The source is the original directed cached endpoint. -/
+  source_eq : source.val = path.firstRay ascending
+  /-- The target is the original directed cached endpoint. -/
+  target_eq : target.val = path.lastRay ascending
+  /-- No original finite interior observation was added or removed. -/
+  inside_eq : inside.map Subtype.val = (path.directedInside ascending).map Prod.snd
+
+set_option genInjectivity false in
 /-- A checked directed original angular path in one strict coordinate half-plane. -/
 public structure FrameWord (axis : Axis) (forward ascending : Bool) where
   /-- The source ray is the actual directed cached frame at the original source clock. -/
@@ -89,16 +103,34 @@ public structure FrameWord (axis : Axis) (forward ascending : Bool) where
   inside : List (PortRay axis forward)
   /-- The actual affine scans of the consecutive directed original nodes. -/
   scans : List (PortSegment axis forward)
-  /-- The exact scans use the retained source, target, and every original inner ray. -/
-  scans_eq : scans = frameSegments cells source target inside
-  /-- The source is the original directed cached endpoint. -/
-  source_eq : source.val = path.firstRay ascending
-  /-- The target is the original directed cached endpoint. -/
-  target_eq : target.val = path.lastRay ascending
-  /-- No original finite interior observation was added or removed. -/
-  inside_eq : inside.map Subtype.val = (path.directedInside ascending).map Prod.snd
+  /-- The retained specification equalities for the directed frame word. -/
+  laws : path.FrameWordLaws axis forward ascending source target inside scans
 
 variable {path}
+
+/-- The exact scans use the retained source, target, and every original inner ray. -/
+public theorem FrameWord.scans_eq {axis : Axis} {forward ascending : Bool}
+    (word : path.FrameWord axis forward ascending) :
+    word.scans = frameSegments cells word.source word.target word.inside :=
+  word.laws.scans_eq
+
+/-- The source is the original directed cached endpoint. -/
+public theorem FrameWord.source_eq {axis : Axis} {forward ascending : Bool}
+    (word : path.FrameWord axis forward ascending) :
+    word.source.val = path.firstRay ascending :=
+  word.laws.source_eq
+
+/-- The target is the original directed cached endpoint. -/
+public theorem FrameWord.target_eq {axis : Axis} {forward ascending : Bool}
+    (word : path.FrameWord axis forward ascending) :
+    word.target.val = path.lastRay ascending :=
+  word.laws.target_eq
+
+/-- No original finite interior observation was added or removed. -/
+public theorem FrameWord.inside_eq {axis : Axis} {forward ascending : Bool}
+    (word : path.FrameWord axis forward ascending) :
+    word.inside.map Subtype.val = (path.directedInside ascending).map Prod.snd :=
+  word.laws.inside_eq
 
 /-- An empty original angular path retains no internal affine scan. -/
 public theorem FrameWord.scans_empty {axis : Axis} {forward ascending : Bool}
@@ -197,7 +229,7 @@ public def checkFrameWord (axis : Axis) (forward ascending : Bool) : path.FrameW
         let left : PortRay axis forward := ⟨a, source⟩
         let right : PortRay axis forward := ⟨b, target⟩
         let scans := frameSegments cells left right interior.val
-        .ready ⟨left, right, interior.val, scans, rfl, rfl, rfl, interior.property⟩
+        .ready ⟨left, right, interior.val, scans, ⟨rfl, rfl, rfl, interior.property⟩⟩
       | .inr ⟨tag, original, failed⟩ => .insideUnresolved tag original failed
     else .targetUnresolved target
   else .sourceUnresolved source

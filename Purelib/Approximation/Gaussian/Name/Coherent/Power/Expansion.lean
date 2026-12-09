@@ -37,17 +37,26 @@ def namedPower_exact_mul (value : Canonical) (named : CoherentNamed) (exponent :
       (namedPower named exponent) (namedPower named exponent) (namedPower_exact value exponent)
       (NamedEquivalent.refl _))
 
+set_option genInjectivity false in
 /-- The original coherent powers and a regular difference factor at the same exponent.
 
 The source and principal powers retain their exact constructors. Their
 operational comparison factors the difference using the same supplied
 coherent multiplier, including at exponent zero.
 -/
-abbrev FactoredDifference (source principal factor : CoherentNamed) (exponent : Nat) :=
-  (left : { value : CoherentNamed // value = namedPower source exponent }) ×
-  (right : { value : CoherentNamed // value = namedPower principal exponent }) ×
-  (correction : CoherentNamed) ×
-    NamedEquivalent left.val.name (right.val.add (factor.mul correction)).name
+structure FactoredDifference (source principal factor : CoherentNamed) (exponent : Nat) where
+  /-- The retained source power at the requested exponent. -/
+  left : CoherentNamed
+  /-- The source power is literally `namedPower source exponent`. -/
+  left_eq : left = namedPower source exponent
+  /-- The retained principal power at the requested exponent. -/
+  right : CoherentNamed
+  /-- The principal power is literally `namedPower principal exponent`. -/
+  right_eq : right = namedPower principal exponent
+  /-- The regular difference correction factor multiplying the supplied factor. -/
+  correction : CoherentNamed
+  /-- The operational comparison equating the source power to the principal power plus the factored correction. -/
+  equivalent : NamedEquivalent left.name (right.add (factor.mul correction)).name
 
 /-- Move a common factor outside a product while retaining all three original channels. -/
 private def mul_swap_middle (left factor right : CoherentNamed) :
@@ -62,16 +71,16 @@ private def FactoredDifference.successor (source principal factor error : Cohere
     (identity : NamedEquivalent source.name (principal.add (factor.mul error)).name) {exponent : Nat}
     (previous : FactoredDifference source principal factor exponent) :
     FactoredDifference source principal factor (exponent + 1) := by
-  let left := previous.1.val
-  let right := previous.2.1.val
-  let old := previous.2.2.1
+  let left := previous.left
+  let right := previous.right
+  let old := previous.correction
   let leftNext := left.mul source
   let rightNext := right.mul principal
   let head := right.mul error
   let tail := old.mul source
   let correction := head.add tail
   have first := coherentMul_respects left (right.add (factor.mul old)) source source
-    previous.2.2.2 (NamedEquivalent.refl _)
+    previous.equivalent (NamedEquivalent.refl _)
   have distributed := Distributive.coherentAdd_mul_right right (factor.mul old) source
   have principalStep := (coherentMul_respects right right source (principal.add (factor.mul error))
     (NamedEquivalent.refl _) identity).trans (Distributive.coherentMul_add_left right principal (factor.mul error))
@@ -85,8 +94,8 @@ private def FactoredDifference.successor (source principal factor error : Cohere
   have last := coherentAdd_respects rightNext rightNext
     ((right.mul (factor.mul error)).add (factor.mul tail)) (factor.mul correction)
     (NamedEquivalent.refl _) factored
-  exact ⟨⟨leftNext, congrArg (fun value => value.mul source) previous.1.property⟩,
-    ⟨rightNext, congrArg (fun value => value.mul principal) previous.2.1.property⟩, correction,
+  exact ⟨leftNext, congrArg (fun value => value.mul source) previous.left_eq,
+    rightNext, congrArg (fun value => value.mul principal) previous.right_eq, correction,
     first.trans (distributed.trans (second.trans (third.trans last)))⟩
 
 /-- Power the original input comparison while keeping the same displayed common factor.
@@ -103,7 +112,7 @@ def FactoredDifference.build (source principal factor error : CoherentNamed)
       let zero := Coherence.exact 0
       have erased := coherentAdd_respects one one (factor.mul zero) zero (NamedEquivalent.refl _)
         (Mul.coherentMul_zero_right factor)
-      exact ⟨⟨namedPower source 0, rfl⟩, ⟨one, rfl⟩, zero,
+      exact ⟨namedPower source 0, rfl, one, rfl, zero,
         (erased.trans (Add.coherentAdd_zero_right one)).symm⟩
   | exponent + 1 =>
       successor source principal factor error identity (build source principal factor error identity exponent)
@@ -148,8 +157,8 @@ def buildBounded (source principal factor error : CoherentNamed)
     (exponent : Nat) →
       (result : { value : FactoredDifference source principal factor exponent //
         value = build source principal factor error identity exponent }) ×
-        TailBound result.val.2.1.val (bounds sourceUpper principalUpper errorUpper exponent).1 ×
-        TailBound result.val.2.2.1 (bounds sourceUpper principalUpper errorUpper exponent).2
+        TailBound result.val.right (bounds sourceUpper principalUpper errorUpper exponent).1 ×
+        TailBound result.val.correction (bounds sourceUpper principalUpper errorUpper exponent).2
   | 0 => by
       have one : (Coherence.exact 1).name.process.centerBound ≤ 1 := normSq_one.le
       have zero : (Coherence.exact 0).name.process.centerBound ≤ 0 := normSq_zero.le

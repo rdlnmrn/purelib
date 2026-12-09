@@ -83,8 +83,49 @@ private abbrev Gaussian := Basic.Canonical
 /-- The original rational box carrier with retained coordinate bounds. -/
 private abbrev Box := Geometry.Rational.Box
 
-open Purelib.Data.Rat in
-open Purelib.Geometry.Rational in
+section
+
+open Purelib.Data.Rat
+open Purelib.Geometry.Rational
+
+set_option genInjectivity false in
+/-- Alignment, refinement, continuation-allowance and root-lower-bound laws for a continued neighborhood. -/
+structure ContinuedNeighborhoodOriginLaws (polynomial : Polynomial) (count : Nat)
+    (base : SeededNeighborhood polynomial count) (origin : Owner (polynomial.eval base.site.center))
+    (continuationAllowance rootLower : Fraction.Rational) : Prop where
+  /-- The retained seed-owner box refines the original origin-owner box. -/
+  owner_refines : base.seed.owner.track.initial.box.Refines origin.track.initial.box
+  /-- Every root in the retained seed-owner box has squared seed mismatch at most one two-hundred-fifty-sixth. -/
+  aligned : ∀ root, base.seed.owner.track.initial.box.Contains root →
+    normSq (1 - root * base.seed.value) ≤ 1 / 256
+  /-- The allowance equals the exact minimum of the original contour and four ambient-side clearances. -/
+  continuationAllowance_eq : continuationAllowance = min base.seed.owner.track.initial.clearance.bound
+    (min base.seed.owner.track.initial.ambientLeftClearance.bound
+      (min base.seed.owner.track.initial.ambientRightClearance.bound
+        (min base.seed.owner.track.initial.ambientBottomClearance.bound
+          base.seed.owner.track.initial.ambientTopClearance.bound)))
+  /-- The retained common continuation allowance is strictly positive. -/
+  continuationAllowance_positive : 0 < continuationAllowance
+  /-- The root lower bound equals one quarter divided by the original seed norm squared plus one. -/
+  rootLower_eq : rootLower = (1 / 4) / (normSq base.seed.value + 1)
+  /-- The cached root squared-norm lower bound is strictly positive. -/
+  rootLower_positive : 0 < rootLower
+
+set_option genInjectivity false in
+/-- Radius, centered-box and pointwise movement laws for a continued neighborhood. -/
+structure ContinuedNeighborhoodBoxLaws (polynomial : Polynomial) (count : Nat)
+    (base : SeededNeighborhood polynomial count) (continuationAllowance radius : Fraction.Rational)
+    (box : Geometry.Rational.Box) : Prop where
+  /-- The retained radius is no larger than the original seeded-neighborhood radius. -/
+  radius_bound : radius ≤ base.radius
+  /-- The retained continuation radius is strictly positive. -/
+  radius_positive : 0 < radius
+  /-- The box is centered at the original observation point with the retained radius. -/
+  box_eq : box = BoxTransport.centeredBox base.site.center radius radius_positive.le
+  /-- Every point of the retained box has parameter movement strictly below the exact continuation allowance. -/
+  movement_small : ∀ point, box.Contains point →
+    normSq (polynomial.eval base.site.center - polynomial.eval point) < continuationAllowance
+
 set_option genInjectivity false in
 /-- An aligned seeded neighborhood with a certified continuation radius and uniform root-norm lower bound.
 
@@ -92,45 +133,94 @@ The retained seed owner refines the original origin owner. The continuation allo
 contour and four ambient-side clearances, and all parameter movements on the exact centered box lie strictly below it.
 -/
 structure ContinuedNeighborhood (polynomial : Polynomial) (count : Nat) where
-  /-- The original aligned seeded observation neighborhood and its inverse-root model. -/ base : SeededNeighborhood
-    polynomial count
-  /-- The original root owner at the seeded site's exact center evaluation. -/ origin : Owner (polynomial.eval
-    base.site.center)
-  /-- The retained seed-owner box refines the original origin-owner box. -/ owner_refines :
-    base.seed.owner.track.initial.box.Refines origin.track.initial.box
-  /-- Every root in the retained seed-owner box has squared seed mismatch at most one two-hundred-fifty-sixth. -/
-    aligned : forall root, base.seed.owner.track.initial.box.Contains root ->
-    normSq (1 - root * base.seed.value) <= 1 / 256
-  /-- The retained common contour and ambient-side clearance allowance. -/ continuationAllowance : Fraction.Rational
-  /-- The allowance equals the exact minimum of the original contour and four ambient-side clearances. -/
-    continuationAllowance_eq : continuationAllowance = min base.seed.owner.track.initial.clearance.bound
-    (min base.seed.owner.track.initial.ambientLeftClearance.bound
-      (min base.seed.owner.track.initial.ambientRightClearance.bound
-        (min base.seed.owner.track.initial.ambientBottomClearance.bound
-          base.seed.owner.track.initial.ambientTopClearance.bound)))
-  /-- The retained common continuation allowance is strictly positive. -/ continuationAllowance_positive : 0 <
-    continuationAllowance
-  /-- The retained positive centered continuation radius. -/ radius : Fraction.Rational
-  /-- The retained radius is no larger than the original seeded-neighborhood radius. -/ radius_bound : radius ≤
-    base.radius
-  /-- The retained continuation radius is strictly positive. -/ radius_positive : 0 < radius
-  /-- The exact centered box carrying the continuation movement certificate. -/ box : Geometry.Rational.Box
-  /-- The box is centered at the original observation point with the retained radius. -/ box_eq : box =
-    BoxTransport.centeredBox base.site.center radius radius_positive.le
-  /-- Every point of the retained box has parameter movement strictly below the exact continuation allowance. -/
-    movement_small : ∀ point, box.Contains point →
-    normSq (polynomial.eval base.site.center - polynomial.eval point) < continuationAllowance
-  /-- The cached positive lower bound on squared norms of roots in the original seed-owner box. -/ rootLower :
-    Fraction.Rational
-  /-- The root lower bound equals one quarter divided by the original seed norm squared plus one. -/ rootLower_eq :
-    rootLower = (1 / 4) / (normSq base.seed.value + 1)
-  /-- The cached root squared-norm lower bound is strictly positive. -/ rootLower_positive : 0 < rootLower
+  /-- The original aligned seeded observation neighborhood and its inverse-root model. -/
+  base : SeededNeighborhood polynomial count
+  /-- The original root owner at the seeded site's exact center evaluation. -/
+  origin : Owner (polynomial.eval base.site.center)
+  /-- The retained common contour and ambient-side clearance allowance. -/
+  continuationAllowance : Fraction.Rational
+  /-- The retained positive centered continuation radius. -/
+  radius : Fraction.Rational
+  /-- The exact centered box carrying the continuation movement certificate. -/
+  box : Geometry.Rational.Box
+  /-- The cached positive lower bound on squared norms of roots in the original seed-owner box. -/
+  rootLower : Fraction.Rational
+  /-- Alignment, refinement, continuation-allowance and root-lower-bound laws. -/
+  originLaws : ContinuedNeighborhoodOriginLaws polynomial count base origin continuationAllowance rootLower
+  /-- Radius, centered-box and pointwise movement laws. -/
+  boxLaws : ContinuedNeighborhoodBoxLaws polynomial count base continuationAllowance radius box
 
 constructive_injectivity ContinuedNeighborhood
+
+end
 
 namespace ContinuedNeighborhood
 
 variable {polynomial : Polynomial} {count : Nat}
+
+section
+
+open Purelib.Data.Rat
+open Purelib.Geometry.Rational
+
+/-- The retained seed-owner box refines the original origin-owner box. -/
+theorem owner_refines (patch : ContinuedNeighborhood polynomial count) :
+    patch.base.seed.owner.track.initial.box.Refines patch.origin.track.initial.box :=
+  patch.originLaws.owner_refines
+
+/-- Every root in the retained seed-owner box has squared seed mismatch at most one two-hundred-fifty-sixth. -/
+theorem aligned (patch : ContinuedNeighborhood polynomial count) :
+    ∀ root, patch.base.seed.owner.track.initial.box.Contains root →
+      normSq (1 - root * patch.base.seed.value) ≤ 1 / 256 :=
+  patch.originLaws.aligned
+
+/-- The allowance equals the exact minimum of the original contour and four ambient-side clearances. -/
+theorem continuationAllowance_eq (patch : ContinuedNeighborhood polynomial count) :
+    patch.continuationAllowance = min patch.base.seed.owner.track.initial.clearance.bound
+      (min patch.base.seed.owner.track.initial.ambientLeftClearance.bound
+        (min patch.base.seed.owner.track.initial.ambientRightClearance.bound
+          (min patch.base.seed.owner.track.initial.ambientBottomClearance.bound
+            patch.base.seed.owner.track.initial.ambientTopClearance.bound))) :=
+  patch.originLaws.continuationAllowance_eq
+
+/-- The retained common continuation allowance is strictly positive. -/
+theorem continuationAllowance_positive (patch : ContinuedNeighborhood polynomial count) :
+    0 < patch.continuationAllowance :=
+  patch.originLaws.continuationAllowance_positive
+
+/-- The retained radius is no larger than the original seeded-neighborhood radius. -/
+theorem radius_bound (patch : ContinuedNeighborhood polynomial count) :
+    patch.radius ≤ patch.base.radius :=
+  patch.boxLaws.radius_bound
+
+/-- The retained continuation radius is strictly positive. -/
+theorem radius_positive (patch : ContinuedNeighborhood polynomial count) :
+    0 < patch.radius :=
+  patch.boxLaws.radius_positive
+
+/-- The box is centered at the original observation point with the retained radius. -/
+theorem box_eq (patch : ContinuedNeighborhood polynomial count) :
+    patch.box = BoxTransport.centeredBox patch.base.site.center patch.radius
+      patch.radius_positive.le :=
+  patch.boxLaws.box_eq
+
+/-- Every point of the retained box has parameter movement strictly below the exact continuation allowance. -/
+theorem movement_small (patch : ContinuedNeighborhood polynomial count) :
+    ∀ point, patch.box.Contains point →
+      normSq (polynomial.eval patch.base.site.center - polynomial.eval point) < patch.continuationAllowance :=
+  patch.boxLaws.movement_small
+
+/-- The root lower bound equals one quarter divided by the original seed norm squared plus one. -/
+theorem rootLower_eq (patch : ContinuedNeighborhood polynomial count) :
+    patch.rootLower = (1 / 4) / (normSq patch.base.seed.value + 1) :=
+  patch.originLaws.rootLower_eq
+
+/-- The cached root squared-norm lower bound is strictly positive. -/
+theorem rootLower_positive (patch : ContinuedNeighborhood polynomial count) :
+    0 < patch.rootLower :=
+  patch.originLaws.rootLower_positive
+
+end
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
@@ -184,22 +274,24 @@ quarter divided by the seed norm squared plus one. -/
     (variationRadius_positive allowancePositive base.site.denominatorSlope_positive.le)
   { base := base
     origin := origin
-    owner_refines := refines
-    aligned := aligned
     continuationAllowance := allowance
-    continuationAllowance_eq := rfl
-    continuationAllowance_positive := allowancePositive
     radius := radius
-    radius_bound := Basic.min_le_left _ _
-    radius_positive := positive
     box := BoxTransport.centeredBox base.site.center radius positive.le
-    box_eq := rfl
-    movement_small := fun _ inside => movement_of_radius base allowancePositive positive.le
-      (Basic.min_le_left _ _) (Basic.min_le_right _ _) inside
     rootLower := (1 / 4) / (normSq base.seed.value + 1)
-    rootLower_eq := rfl
-    rootLower_positive := Field.div_pos_direct (by decide)
-      (Arithmetic.add_pos_of_nonneg_of_pos_direct (normSq_nonneg _) (by decide)) }
+    originLaws :=
+      { owner_refines := refines
+        aligned := aligned
+        continuationAllowance_eq := rfl
+        continuationAllowance_positive := allowancePositive
+        rootLower_eq := rfl
+        rootLower_positive := Field.div_pos_direct (by decide)
+          (Arithmetic.add_pos_of_nonneg_of_pos_direct (normSq_nonneg _) (by decide)) }
+    boxLaws :=
+      { radius_bound := Basic.min_le_left _ _
+        radius_positive := positive
+        box_eq := rfl
+        movement_small := fun _ inside => movement_of_radius base allowancePositive positive.le
+          (Basic.min_le_left _ _) (Basic.min_le_right _ _) inside } }
 
 open Purelib.Data.Rat in
 /-- The original seeded continuation radius retains its exact variation-radius payment.
@@ -246,13 +338,18 @@ supplied neighborhood. -/
       positive.le).Contains point →
       normSq (polynomial.eval patch.base.site.center - polynomial.eval point) < patch.continuationAllowance) :
     ContinuedNeighborhood polynomial count :=
-  { patch with
+  { base := patch.base
+    origin := patch.origin
+    continuationAllowance := patch.continuationAllowance
     radius := radius
-    radius_bound := baseBound
-    radius_positive := positive
     box := BoxTransport.centeredBox patch.base.site.center radius positive.le
-    box_eq := rfl
-    movement_small := movement }
+    rootLower := patch.rootLower
+    originLaws := patch.originLaws
+    boxLaws :=
+      { radius_bound := baseBound
+        radius_positive := positive
+        box_eq := rfl
+        movement_small := movement } }
 
 section
 open Purelib.Riemann.Normalization

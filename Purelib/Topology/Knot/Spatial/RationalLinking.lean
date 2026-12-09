@@ -174,25 +174,106 @@ tetrahedron `(a, b, c, d)`, `-1` if strictly inside negatively-oriented `(a, b, 
   else if f0 < 0 ∧ f1 < 0 ∧ f2 < 0 ∧ f3 < 0 then -1
   else 0
 
+set_option genInjectivity false in
+/-- A point `x` avoids all four face planes of tetrahedron `(a, b, c, d)`. -/
+structure PointTetFacesGeneric (a b c d x : Point3) : Prop where
+  /-- `x` avoids face `ABC`. -/
+  faceABC : orient3 a b c x ≠ 0
+  /-- `x` avoids face `ABD`. -/
+  faceABD : orient3 a b d x ≠ 0
+  /-- `x` avoids face `ACD`. -/
+  faceACD : orient3 a c d x ≠ 0
+  /-- `x` avoids face `BCD`. -/
+  faceBCD : orient3 b c d x ≠ 0
+
+set_option genInjectivity false in
+/-- The line of segment `seg` avoids all six edges of tetrahedron `(a, b, c, d)`. -/
+structure SegmentTetEdgesGeneric (a b c d : Point3) (seg : Segment3) : Prop where
+  /-- Segment line avoids edge `AB`. -/
+  eAB : orient3 seg.start seg.finish a b ≠ 0
+  /-- Segment line avoids edge `AC`. -/
+  eAC : orient3 seg.start seg.finish a c ≠ 0
+  /-- Segment line avoids edge `AD`. -/
+  eAD : orient3 seg.start seg.finish a d ≠ 0
+  /-- Segment line avoids edge `BC`. -/
+  eBC : orient3 seg.start seg.finish b c ≠ 0
+  /-- Segment line avoids edge `BD`. -/
+  eBD : orient3 seg.start seg.finish b d ≠ 0
+  /-- Segment line avoids edge `CD`. -/
+  eCD : orient3 seg.start seg.finish c d ≠ 0
+
+set_option genInjectivity false in
 /-- Generic position of a segment `seg` relative to a non-degenerate tetrahedron `(a, b, c, d)`:
 non-zero volume, endpoints avoid all 4 face planes, and the segment line avoids all 6 edges. -/
 structure SegmentTetGeneric (a b c d : Point3) (seg : Segment3) : Prop where
   /-- Tetrahedron has nonzero signed volume. -/
   volNe : orient3 a b c d ≠ 0
-  /-- `seg.start` avoids face `ABC`. -/ p0Ne : orient3 a b c seg.start ≠ 0
-  /-- `seg.start` avoids face `ABD`. -/ p1Ne : orient3 a b d seg.start ≠ 0
-  /-- `seg.start` avoids face `ACD`. -/ p2Ne : orient3 a c d seg.start ≠ 0
-  /-- `seg.start` avoids face `BCD`. -/ p3Ne : orient3 b c d seg.start ≠ 0
-  /-- `seg.finish` avoids face `ABC`. -/ q0Ne : orient3 a b c seg.finish ≠ 0
-  /-- `seg.finish` avoids face `ABD`. -/ q1Ne : orient3 a b d seg.finish ≠ 0
-  /-- `seg.finish` avoids face `ACD`. -/ q2Ne : orient3 a c d seg.finish ≠ 0
-  /-- `seg.finish` avoids face `BCD`. -/ q3Ne : orient3 b c d seg.finish ≠ 0
-  /-- Segment line avoids edge `AB`. -/ eAB : orient3 seg.start seg.finish a b ≠ 0
-  /-- Segment line avoids edge `AC`. -/ eAC : orient3 seg.start seg.finish a c ≠ 0
-  /-- Segment line avoids edge `AD`. -/ eAD : orient3 seg.start seg.finish a d ≠ 0
-  /-- Segment line avoids edge `BC`. -/ eBC : orient3 seg.start seg.finish b c ≠ 0
-  /-- Segment line avoids edge `BD`. -/ eBD : orient3 seg.start seg.finish b d ≠ 0
-  /-- Segment line avoids edge `CD`. -/ eCD : orient3 seg.start seg.finish c d ≠ 0
+  /-- `seg.start` avoids all four face planes of `(a, b, c, d)`. -/
+  startFaces : PointTetFacesGeneric a b c d seg.start
+  /-- `seg.finish` avoids all four face planes of `(a, b, c, d)`. -/
+  finishFaces : PointTetFacesGeneric a b c d seg.finish
+  /-- Segment line avoids all six edges of `(a, b, c, d)`. -/
+  edges : SegmentTetEdgesGeneric a b c d seg
+
+namespace SegmentTetGeneric
+
+/-- `seg.start` avoids face `ABC`. -/
+theorem p0Ne {a b c d : Point3} {seg : Segment3} (h : SegmentTetGeneric a b c d seg) :
+    orient3 a b c seg.start ≠ 0 := h.startFaces.faceABC
+
+/-- `seg.start` avoids face `ABD`. -/
+theorem p1Ne {a b c d : Point3} {seg : Segment3} (h : SegmentTetGeneric a b c d seg) :
+    orient3 a b d seg.start ≠ 0 := h.startFaces.faceABD
+
+/-- `seg.start` avoids face `ACD`. -/
+theorem p2Ne {a b c d : Point3} {seg : Segment3} (h : SegmentTetGeneric a b c d seg) :
+    orient3 a c d seg.start ≠ 0 := h.startFaces.faceACD
+
+/-- `seg.start` avoids face `BCD`. -/
+theorem p3Ne {a b c d : Point3} {seg : Segment3} (h : SegmentTetGeneric a b c d seg) :
+    orient3 b c d seg.start ≠ 0 := h.startFaces.faceBCD
+
+/-- `seg.finish` avoids face `ABC`. -/
+theorem q0Ne {a b c d : Point3} {seg : Segment3} (h : SegmentTetGeneric a b c d seg) :
+    orient3 a b c seg.finish ≠ 0 := h.finishFaces.faceABC
+
+/-- `seg.finish` avoids face `ABD`. -/
+theorem q1Ne {a b c d : Point3} {seg : Segment3} (h : SegmentTetGeneric a b c d seg) :
+    orient3 a b d seg.finish ≠ 0 := h.finishFaces.faceABD
+
+/-- `seg.finish` avoids face `ACD`. -/
+theorem q2Ne {a b c d : Point3} {seg : Segment3} (h : SegmentTetGeneric a b c d seg) :
+    orient3 a c d seg.finish ≠ 0 := h.finishFaces.faceACD
+
+/-- `seg.finish` avoids face `BCD`. -/
+theorem q3Ne {a b c d : Point3} {seg : Segment3} (h : SegmentTetGeneric a b c d seg) :
+    orient3 b c d seg.finish ≠ 0 := h.finishFaces.faceBCD
+
+/-- Segment line avoids edge `AB`. -/
+theorem eAB {a b c d : Point3} {seg : Segment3} (h : SegmentTetGeneric a b c d seg) :
+    orient3 seg.start seg.finish a b ≠ 0 := h.edges.eAB
+
+/-- Segment line avoids edge `AC`. -/
+theorem eAC {a b c d : Point3} {seg : Segment3} (h : SegmentTetGeneric a b c d seg) :
+    orient3 seg.start seg.finish a c ≠ 0 := h.edges.eAC
+
+/-- Segment line avoids edge `AD`. -/
+theorem eAD {a b c d : Point3} {seg : Segment3} (h : SegmentTetGeneric a b c d seg) :
+    orient3 seg.start seg.finish a d ≠ 0 := h.edges.eAD
+
+/-- Segment line avoids edge `BC`. -/
+theorem eBC {a b c d : Point3} {seg : Segment3} (h : SegmentTetGeneric a b c d seg) :
+    orient3 seg.start seg.finish b c ≠ 0 := h.edges.eBC
+
+/-- Segment line avoids edge `BD`. -/
+theorem eBD {a b c d : Point3} {seg : Segment3} (h : SegmentTetGeneric a b c d seg) :
+    orient3 seg.start seg.finish b d ≠ 0 := h.edges.eBD
+
+/-- Segment line avoids edge `CD`. -/
+theorem eCD {a b c d : Point3} {seg : Segment3} (h : SegmentTetGeneric a b c d seg) :
+    orient3 seg.start seg.finish c d ≠ 0 := h.edges.eCD
+
+end SegmentTetGeneric
 
 /-- Four-face Plücker sum identity for any tetrahedron `(a, b, c, d)` and point `x`. -/
 theorem orient3_tetrahedron_sum (a b c d x : Point3) :
@@ -200,35 +281,81 @@ theorem orient3_tetrahedron_sum (a b c d x : Point3) :
       orient3 a b c d := by
   unfold orient3 Point3.dot Point3.sub cross; ring1
 
+private theorem orient3_eq_cross_dot (a b c d : Point3) :
+    orient3 a b c d = Point3.dot (cross (Point3.sub b a) (Point3.sub c a)) (Point3.sub d a) := by
+  unfold orient3 Point3.dot Point3.sub cross; ring1
+
+private theorem dot_det2_eq_cross_dot (n1 n2 u v : Point3) :
+    Point3.dot n1 v * (-Point3.dot n2 u) - Point3.dot n1 u * (-Point3.dot n2 v) =
+      Point3.dot (cross n1 n2) (cross u v) := by
+  unfold Point3.dot cross; ring1
+
+private theorem cross_cross_shared_dot (u v w r : Point3) :
+    Point3.dot (cross (cross u v) (cross u w)) r =
+      Point3.dot u (cross v w) * Point3.dot u r := by
+  unfold Point3.dot cross; ring1
+
+private theorem orient3_pqab_eq (a b p q : Point3) :
+    orient3 p q a b = Point3.dot (Point3.sub b a) (cross (Point3.sub p a) (Point3.sub q a)) := by
+  unfold orient3 Point3.dot Point3.sub cross; ring1
+
 private theorem plucker_01 (a b c d p q : Point3) :
     orient3 a b c q * (-orient3 a b d p) - orient3 a b c p * (-orient3 a b d q) =
       orient3 a b c d * orient3 p q a b := by
-  unfold orient3 Point3.dot Point3.sub cross; ring1
+  rw [orient3_eq_cross_dot a b c q, orient3_eq_cross_dot a b d p,
+      orient3_eq_cross_dot a b c p, orient3_eq_cross_dot a b d q,
+      dot_det2_eq_cross_dot, cross_cross_shared_dot, ← orient3_pqab_eq a b p q]
+  rfl
 
 private theorem plucker_02 (a b c d p q : Point3) :
     orient3 a b c q * orient3 a c d p - orient3 a b c p * orient3 a c d q =
       orient3 a b c d * orient3 p q c a := by
-  unfold orient3 Point3.dot Point3.sub cross; ring1
+  have h := plucker_01 c a b d p q
+  rw [← orient3_cyclic_abc c a b q, ← orient3_cyclic_abc c a b p, ← orient3_cyclic_abc c a b d,
+      orient3_swap_ab a c d p, orient3_swap_ab a c d q] at h
+  have hL : orient3 a b c q * orient3 a c d p - orient3 a b c p * orient3 a c d q =
+      orient3 a b c q * - -orient3 a c d p - orient3 a b c p * - -orient3 a c d q := by ring1
+  rw [hL]; exact h
 
 private theorem plucker_03 (a b c d p q : Point3) :
     orient3 a b c q * (-orient3 b c d p) - orient3 a b c p * (-orient3 b c d q) =
       orient3 a b c d * orient3 p q b c := by
-  unfold orient3 Point3.dot Point3.sub cross; ring1
+  have h := plucker_01 b c a d p q
+  rw [orient3_cyclic_abc a b c q, orient3_cyclic_abc a b c p, orient3_cyclic_abc a b c d] at h
+  exact h
 
 private theorem plucker_12 (a b c d p q : Point3) :
     (-orient3 a b d q) * orient3 a c d p - (-orient3 a b d p) * orient3 a c d q =
       orient3 a b c d * orient3 p q a d := by
-  unfold orient3 Point3.dot Point3.sub cross; ring1
+  have h := plucker_01 a d b c p q
+  rw [orient3_swap_bc a b d q, orient3_swap_bc a b d p, orient3_swap_bc a c d p,
+      orient3_swap_bc a c d q, orient3_swap_bc a b d c, orient3_swap_cd a b c d] at h
+  have hL : (-orient3 a b d q) * orient3 a c d p - (-orient3 a b d p) * orient3 a c d q =
+      -orient3 a b d q * - -orient3 a c d p - -orient3 a b d p * - -orient3 a c d q := by ring1
+  have hR : orient3 a b c d * orient3 p q a d = - -orient3 a b c d * orient3 p q a d := by ring1
+  rw [hL, hR]; exact h
 
 private theorem plucker_13 (a b c d p q : Point3) :
     (-orient3 a b d q) * (-orient3 b c d p) - (-orient3 a b d p) * (-orient3 b c d q) =
       orient3 a b c d * orient3 p q d b := by
-  unfold orient3 Point3.dot Point3.sub cross; ring1
+  have h := plucker_01 d b a c p q
+  have hdba : ∀ x, orient3 d b a x = -orient3 a b d x := fun x => by
+    rw [orient3_swap_ab b d a x, orient3_swap_bc b a d x, orient3_swap_ab a b d x]; ring1
+  have hdbc : ∀ x, orient3 d b c x = orient3 b c d x := fun x =>
+    (orient3_cyclic_abc c d b x).trans (orient3_cyclic_abc b c d x)
+  rw [hdba q, hdba p, hdba c, hdbc p, hdbc q, orient3_swap_cd a b c d] at h
+  have hR : orient3 a b c d * orient3 p q d b = - -orient3 a b c d * orient3 p q d b := by ring1
+  rw [hR]; exact h
 
 private theorem plucker_23 (a b c d p q : Point3) :
     orient3 a c d q * (-orient3 b c d p) - orient3 a c d p * (-orient3 b c d q) =
       orient3 a b c d * orient3 p q c d := by
-  unfold orient3 Point3.dot Point3.sub cross; ring1
+  have h := plucker_01 c d a b p q
+  rw [orient3_cyclic_abc a c d q, orient3_cyclic_abc a c d p, orient3_cyclic_abc a c d b,
+      orient3_cyclic_abc b c d p, orient3_cyclic_abc b c d q,
+      orient3_swap_cd a c b d, orient3_swap_bc a b c d] at h
+  have hR : orient3 a b c d * orient3 p q c d = - -orient3 a b c d * orient3 p q c d := by ring1
+  rw [hR]; exact h
 
 /-- Crossing sign of one linear function `(p_i, q_i)` among a 4-tuple `(p, q)` on `Fin 4`. -/
 private def cross4 (p q : Fin 4 → Rational) (i : Fin 4) : Int :=
@@ -1386,20 +1513,23 @@ theorem tetrahedron_pierce_coboundary {a b c d : Point3} {seg : Segment3}
         intro x y z w; unfold orient3 Point3.dot Point3.sub cross; ring1
       exact
         { volNe := fun h => hVol'.2 (h ▸ Order.Basic.le_refl (0 : Rational))
-          p0Ne := hSw1 a b c seg.start ▸ hNegNe hGen.p0Ne
-          p1Ne := hGen.p2Ne
-          p2Ne := hGen.p1Ne
-          p3Ne := hSw2 b c d seg.start ▸ hNegNe hGen.p3Ne
-          q0Ne := hSw1 a b c seg.finish ▸ hNegNe hGen.q0Ne
-          q1Ne := hGen.q2Ne
-          q2Ne := hGen.q1Ne
-          q3Ne := hSw2 b c d seg.finish ▸ hNegNe hGen.q3Ne
-          eAB := hGen.eAC
-          eAC := hGen.eAB
-          eAD := hGen.eAD
-          eBC := hSw3 seg.start seg.finish b c ▸ hNegNe hGen.eBC
-          eBD := hGen.eCD
-          eCD := hGen.eBD }
+          startFaces :=
+            { faceABC := hSw1 a b c seg.start ▸ hNegNe hGen.p0Ne
+              faceABD := hGen.p2Ne
+              faceACD := hGen.p1Ne
+              faceBCD := hSw2 b c d seg.start ▸ hNegNe hGen.p3Ne }
+          finishFaces :=
+            { faceABC := hSw1 a b c seg.finish ▸ hNegNe hGen.q0Ne
+              faceABD := hGen.q2Ne
+              faceACD := hGen.q1Ne
+              faceBCD := hSw2 b c d seg.finish ▸ hNegNe hGen.q3Ne }
+          edges :=
+            { eAB := hGen.eAC
+              eAC := hGen.eAB
+              eAD := hGen.eAD
+              eBC := hSw3 seg.start seg.finish b c ▸ hNegNe hGen.eBC
+              eBD := hGen.eCD
+              eCD := hGen.eBD } }
     have hMain := tetrahedron_coboundary_pos hGen' hVol'
     have hInSwap : ∀ x : Point3, inTetrahedron a c b d x = -inTetrahedron a b c d x := by
       intro x

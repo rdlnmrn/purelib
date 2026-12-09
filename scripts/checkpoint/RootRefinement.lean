@@ -6,7 +6,7 @@ import Purelib.System.FilePath
 import Purelib.Data.String.Parsing
 
 meta import Purelib.Elab.ConstructiveInjectivity
-meta import Purelib.Elab.Deriving.Json
+meta import Purelib.Data.Json.Deriving
 import Purelib.Data.Json.Codec
 import Purelib.Data.Int.Decimal
 import Purelib.Data.Json.Basic
@@ -18,8 +18,7 @@ import Purelib.RootIsolation.SquareRoot.Replay.QuadraticSampleReplay
 import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Dense.Rational.SignedRemainder.Basic
 import Purelib.Polynomial.Dense.Rational.SignedRemainder.Variation
-import Purelib.Approximation.Gaussian.Grid.Box
-import Purelib.Approximation.Gaussian.Grid.Replay
+import Purelib.Geometry.Rational.Box.Grid
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Rounding.Floor
 import Purelib.Data.Vector.Basic
@@ -986,7 +985,7 @@ open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminati
 
 variable {m : Type → Type} [Monad m] [MonadLiftT IO m] [MonadLiftT BaseIO m] [MonadExceptOf IO.Error m]
 
-open Purelib.Approximation.Gaussian.Grid.Replay (Witness)
+open Purelib.Geometry.Rational.Box.Grid.Replay (Witness)
 open Purelib.RootIsolation.Newton.Search.Replay.Input (Invalid)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Data.Rat.Fraction renaming Rational -> Coordinate
@@ -1295,7 +1294,7 @@ including its actual cofactors; no canonical axis family is substituted. -/
 @[expose, noinline] def generateRounding (box : Rational.Box) (epsilon : Coordinate)
     (extraBits : Nat) (proposal : Gaussian) : Witness :=
   dbg_trace "ROOT_TRACE_ROUNDING_GENERATOR_FORCED"
-  let spacing := Gaussian.Grid.Box.grid box epsilon extraBits
+  let spacing := Rational.Box.Grid.grid box epsilon extraBits
   ⟨Floor.floor (proposal.re / spacing),
     Floor.floor (proposal.im / spacing)⟩
 
@@ -1422,7 +1421,7 @@ variable {p : GaussianPolynomial} {ambient : Rational.Box} {degreeBound : Nat}
     pending.band.box.yUpper (by
     rw [pending.band_eq]; exact Elimination.Axis.Band.selectedBand_top_nonzero elimination center pending.positive)
   return ⟨left.val, right.val, bottom.val, top.val,
-    left.property, right.property, bottom.property, top.property⟩
+    ⟨left.property, right.property, bottom.property, top.property⟩⟩
 
 /-- Recursion is bounded independently of disk contents. Checking a saved entry never invokes either proposal generator.
 -/

@@ -19,6 +19,7 @@ import Purelib.Data.List.Map
 public import Purelib.Data.List.GetD
 import Purelib.Data.List.Reverse
 import Purelib.Tactic.Ring
+import Purelib.LinearAlgebra.SpectralFlow.Clusters.MonicShape
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! Operational spectral-coordinate factors from a certified coefficient prefix. -/

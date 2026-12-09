@@ -149,54 +149,55 @@ private def triToQuadDelta : DeltaStep triLink quadLink where
   targetEq := rfl
   triangleNondeg := by unfold Triangle3.Nondegenerate; decide
   sourceEmbedded := triLinkEmbedded
-  disjointSameComp := by
-    intro ⟨j, hj⟩ hNonAdj
-    match j, hj with
-    | 0, _ => exact False.elim (hNonAdj (Or.inl rfl))
-    | 1, _ => exact False.elim (hNonAdj (Or.inr (Or.inl (Fin.ext rfl))))
-    | 2, _ => exact False.elim (hNonAdj (Or.inr (Or.inr (Fin.ext (by change (2 + 1) % 3 = 0; decide)))))
-  disjointOtherComp := by
-    intro ⟨c₂, hc₂⟩ hDiff
-    match c₂, hc₂ with
-    | 0, _ => exact False.elim (hDiff rfl)
-  sepACSameComp := by
-    intro ⟨j, hj⟩ hjNe hjNext
-    match j, hj with
-    | 0, _ => exact False.elim (hjNe rfl)
-    | 1, _ =>
-        exact
-          { normal := Point3.ofInt 1 1 0
-            cut := 2
-            margin := 2
-            marginPositive := by decide
-            firstStartLe := by decide
-            firstFinishLe := by decide
-            secondStartGe := by decide +revert
-            secondFinishGe := by decide +revert }
-    | 2, _ => exact False.elim (hjNext (Fin.ext (by change (2 + 1) % 3 = 0; decide)))
-  sepCBSameComp := by
-    intro ⟨j, hj⟩ hjNe hjNext
-    match j, hj with
-    | 0, _ => exact False.elim (hjNe rfl)
-    | 1, _ => exact False.elim (hjNext (Fin.ext rfl))
-    | 2, _ =>
-        exact
-          { normal := Point3.ofInt (-1) 0 0
-            cut := (-2 : Rational)
-            margin := 2
-            marginPositive := by decide
-            firstStartLe := by decide
-            firstFinishLe := by decide
-            secondStartGe := by decide +revert
-            secondFinishGe := by decide +revert }
-  sepACOtherComp := by
-    intro ⟨c₂, hc₂⟩ hDiff
-    match c₂, hc₂ with
-    | 0, _ => exact False.elim (hDiff rfl)
-  sepCBOtherComp := by
-    intro ⟨c₂, hc₂⟩ hDiff
-    match c₂, hc₂ with
-    | 0, _ => exact False.elim (hDiff rfl)
+  certificates :=
+    { disjointSameComp := by
+        intro ⟨j, hj⟩ hNonAdj
+        match j, hj with
+        | 0, _ => exact False.elim (hNonAdj (Or.inl rfl))
+        | 1, _ => exact False.elim (hNonAdj (Or.inr (Or.inl (Fin.ext rfl))))
+        | 2, _ => exact False.elim (hNonAdj (Or.inr (Or.inr (Fin.ext (by change (2 + 1) % 3 = 0; decide)))))
+      disjointOtherComp := by
+        intro ⟨c₂, hc₂⟩ hDiff
+        match c₂, hc₂ with
+        | 0, _ => exact False.elim (hDiff rfl)
+      sepACSameComp := by
+        intro ⟨j, hj⟩ hjNe hjNext
+        match j, hj with
+        | 0, _ => exact False.elim (hjNe rfl)
+        | 1, _ =>
+            exact
+              { normal := Point3.ofInt 1 1 0
+                cut := 2
+                margin := 2
+                marginPositive := by decide
+                firstStartLe := by decide
+                firstFinishLe := by decide
+                secondStartGe := by decide +revert
+                secondFinishGe := by decide +revert }
+        | 2, _ => exact False.elim (hjNext (Fin.ext (by change (2 + 1) % 3 = 0; decide)))
+      sepCBSameComp := by
+        intro ⟨j, hj⟩ hjNe hjNext
+        match j, hj with
+        | 0, _ => exact False.elim (hjNe rfl)
+        | 1, _ => exact False.elim (hjNext (Fin.ext rfl))
+        | 2, _ =>
+            exact
+              { normal := Point3.ofInt (-1) 0 0
+                cut := (-2 : Rational)
+                margin := 2
+                marginPositive := by decide
+                firstStartLe := by decide
+                firstFinishLe := by decide
+                secondStartGe := by decide +revert
+                secondFinishGe := by decide +revert }
+      sepACOtherComp := by
+        intro ⟨c₂, hc₂⟩ hDiff
+        match c₂, hc₂ with
+        | 0, _ => exact False.elim (hDiff rfl)
+      sepCBOtherComp := by
+        intro ⟨c₂, hc₂⟩ hDiff
+        match c₂, hc₂ with
+        | 0, _ => exact False.elim (hDiff rfl) }
 
 private theorem tri_quad_delta_verified :
     DeltaEquivalent triLink quadLink ∧

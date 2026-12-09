@@ -6,6 +6,7 @@ public import Purelib.LinearAlgebra.Matrix.Determinant.Coherent
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Polynomial.Approximation.CoherentEvaluation
 import Purelib.Data.Gaussian.Field
+import Purelib.LinearAlgebra.SpectralFlow.Clusters.MonicShape
 
 /-! Evaluation of the retained progressive characteristic channels. -/
 

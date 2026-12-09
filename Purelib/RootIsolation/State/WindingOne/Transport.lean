@@ -1,4 +1,5 @@
 module
+public import Purelib.Polynomial.Clearance.Box.Line.Restriction
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.RootIsolation.State.WindingOne.Basic
@@ -59,6 +60,51 @@ def castWindingOneState
   subst rightPolynomial
   subst rightAmbient
   rfl
+
+section Enclosure
+
+open Purelib.Data.Rat
+open Purelib.Polynomial.Dense.Gaussian.Bounds
+open Purelib.Polynomial.Clearance.Box.Dominance
+
+/-- Retain an original winding-one box in a larger ambient with genuine extended line clearances.
+
+The source contains the original coefficient root square. The same actual
+exterior allowance extends all four original line certificates; the box,
+properness, boundary clearance and exact winding remain unchanged. This is
+an ambient extension, not an equality transport of a shrinking track.
+-/
+def enclose
+    {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {source : Box}
+    (state : WindingOneState p source) (degreePositive : 0 < p.natDegree)
+    (ambient : Box) (rootIncluded : (RootRadius.Box.largeSquareBox p).Refines source)
+    (included : source.Refines ambient) (bound : Fraction.Rational) (positive : 0 < bound)
+    (bound_eq : bound = Leading.exteriorClearanceBound p ambient) : WindingOneState p ambient where
+  box := state.box
+  refinesAmbient := state.refinesAmbient.trans included
+  proper := state.proper
+  clearance := state.clearance
+  rawWindingFour := state.rawWindingFour
+  ambientLeftClearance := state.ambientLeftClearance.enclose degreePositive ambient rootIncluded included
+    ⟨state.refinesAmbient.1, state.box.x_valid.trans state.refinesAmbient.2.1⟩ bound positive bound_eq
+  ambientRightClearance := state.ambientRightClearance.enclose degreePositive ambient rootIncluded included
+    ⟨state.refinesAmbient.1.trans state.box.x_valid, state.refinesAmbient.2.1⟩ bound positive bound_eq
+  ambientBottomClearance := state.ambientBottomClearance.enclose degreePositive ambient rootIncluded included
+    ⟨state.refinesAmbient.2.2.1, state.box.y_valid.trans state.refinesAmbient.2.2.2⟩ bound positive bound_eq
+  ambientTopClearance := state.ambientTopClearance.enclose degreePositive ambient rootIncluded included
+    ⟨state.refinesAmbient.2.2.1.trans state.box.y_valid, state.refinesAmbient.2.2.2⟩ bound positive bound_eq
+
+/-- Genuine ambient enclosure keeps the original winding-one box exactly. -/
+theorem enclose_box
+    {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {source : Box}
+    (state : WindingOneState p source) (degreePositive : 0 < p.natDegree)
+    (ambient : Box) (rootIncluded : (RootRadius.Box.largeSquareBox p).Refines source)
+    (included : source.Refines ambient) (bound : Fraction.Rational) (positive : 0 < bound)
+    (bound_eq : bound = Leading.exteriorClearanceBound p ambient) :
+    (enclose state degreePositive ambient rootIncluded included bound positive bound_eq).box = state.box := by
+  rfl
+
+end Enclosure
 
 end Purelib.RootIsolation.State.WindingOne.Transport
 

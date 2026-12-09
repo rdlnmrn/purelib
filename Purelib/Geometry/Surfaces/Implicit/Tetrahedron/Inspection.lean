@@ -3,7 +3,7 @@ module
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.FaceValueRange
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.DirectionalRange
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Inspection.Regularity
-public import Purelib.Data.Fin.Check
+import Purelib.Data.Fin.Check
 public import Purelib.Data.Vector.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Dependent
@@ -105,6 +105,23 @@ public theorem negative (readings : VertexReadings equation box index) (vertex :
 end VertexReadings
 
 set_option genInjectivity false in
+/-- The directional secant ranges and optional refinements for a mixed tetrahedron. -/
+public structure MixedSlope (equation : Sparse Rational 3) (box : Box) (index : Fin 6)
+    {readings : VertexReadings equation box index}
+    (first : { vertex : Fin 4 // readings.label vertex = false })
+    (last : { vertex : Fin 4 // readings.label vertex = true }) where
+  /-- Original coordinate secant ranges on the enclosing box. -/
+  secants : SecantRanges equation box
+  /-- The original coarse directional interval from independent coordinate bounds. -/
+  coarse : Bounds
+  /-- The coarse range is computed from the retained secants and original face difference intervals. -/
+  coarse_eq : coarse = secants.directional (faceDisplacements box index first last)
+  /-- The directional interval from the projected faces, if the coarse lower endpoint was inconclusive. -/
+  correlated : Option {range : Bounds // range = secants.correlatedDirection index first last}
+  /-- The endpoint projections if neither cheaper lower endpoint was positive. -/
+  endpoint : Option {range : Bounds // range = secants.endpointDirection index first last}
+
+set_option genInjectivity false in
 /-- The retained evidence for a tetrahedron with both negative and positive vertices. -/
 public structure MixedAttempt {equation : Sparse Rational 3} {box : Box} {index : Fin 6}
     (readings : VertexReadings equation box index) where
@@ -118,16 +135,8 @@ public structure MixedAttempt {equation : Sparse Rational 3} {box : Box} {index 
   firstRange : FaceValueRange.Attempt equation box index false first
   /-- The range on the box of the original true-labeled face. -/
   lastRange : FaceValueRange.Attempt equation box index true last
-  /-- Original coordinate secant ranges on the enclosing box. -/
-  secants : SecantRanges equation box
-  /-- The original coarse directional interval from independent coordinate bounds. -/
-  coarseSlope : Bounds
-  /-- The coarse range is computed from the retained secants and original face difference intervals. -/
-  coarseSlope_eq : coarseSlope = secants.directional (faceDisplacements box index first last)
-  /-- The directional interval from the projected faces, if the coarse lower endpoint was inconclusive. -/
-  correlatedSlope : Option {range : Bounds // range = secants.correlatedDirection index first last}
-  /-- The endpoint projections if neither cheaper lower endpoint was positive. -/
-  endpointSlope : Option {range : Bounds // range = secants.endpointDirection index first last}
+  /-- The directional secant ranges and optional refinements. -/
+  slopes : MixedSlope equation box index first last
   /-- A checked normalized crossing may supply uniform original clock and derivative bounds. -/
   regularity : Option (FiberRegularity equation box index readings.label)
 
@@ -136,14 +145,37 @@ namespace MixedAttempt
 variable {equation : Sparse Rational 3} {box : Box} {index : Fin 6}
   {readings : VertexReadings equation box index}
 
+/-- Original coordinate secant ranges on the enclosing box. -/
+public abbrev secants (attempt : MixedAttempt readings) : SecantRanges equation box :=
+  attempt.slopes.secants
+
+/-- The original coarse directional interval from independent coordinate bounds. -/
+public abbrev coarseSlope (attempt : MixedAttempt readings) : Bounds :=
+  attempt.slopes.coarse
+
+/-- The coarse range is computed from the retained secants and original face difference intervals. -/
+public theorem coarseSlope_eq (attempt : MixedAttempt readings) :
+    attempt.coarseSlope = attempt.secants.directional (faceDisplacements box index attempt.first attempt.last) :=
+  attempt.slopes.coarse_eq
+
+/-- The directional interval from the projected faces, if the coarse lower endpoint was inconclusive. -/
+public abbrev correlatedSlope (attempt : MixedAttempt readings) :
+    Option {range : Bounds // range = attempt.secants.correlatedDirection index attempt.first attempt.last} :=
+  attempt.slopes.correlated
+
+/-- The endpoint projections if neither cheaper lower endpoint was positive. -/
+public abbrev endpointSlope (attempt : MixedAttempt readings) :
+    Option {range : Bounds // range = attempt.secants.endpointDirection index attempt.first attempt.last} :=
+  attempt.slopes.endpoint
+
 /-- Read the last computed directional interval, keeping all earlier attempted ranges. -/
 public def slope (attempt : MixedAttempt readings) : Bounds :=
-  match attempt.endpointSlope with
+  match attempt.slopes.endpoint with
   | some range => range.val
   | none =>
-    match attempt.correlatedSlope with
+    match attempt.slopes.correlated with
     | some range => range.val
-    | none => attempt.coarseSlope
+    | none => attempt.slopes.coarse
 
 /-- Select the clock floor of the retained regularity check or the direct directional check. -/
 public def clockFloor (attempt : MixedAttempt readings) : Rational :=
@@ -182,7 +214,7 @@ public def inspect (readings : VertexReadings equation box index)
     | none => none
     | some previous =>
       if 0 < previous.val.lower then none else some ⟨secants.endpointDirection index first last, rfl⟩
-  ⟨nonzero, first, last, firstRange, lastRange, secants, coarse, rfl, correlation, endpoint, none⟩
+  ⟨nonzero, first, last, firstRange, lastRange, ⟨secants, coarse, rfl, correlation, endpoint⟩, none⟩
 
 set_option genInjectivity false in
 /-- The signs and positive clock floor for the original tetrahedral bracket family. -/
@@ -213,16 +245,16 @@ public theorem pairing_contains (attempt : MixedAttempt readings) (fiber : Tetra
     (factors : Fin 3 → Rational) (inside : ∀ axis, (attempt.secants axis).range.Contains (factors axis)) :
     attempt.slope.Contains
       (SecantRanges.coordinatePairing (fiberDisplacement fiber (box.tetrahedronVertices index)) factors) := by
-  cases chosen : attempt.endpointSlope with
+  cases chosen : attempt.slopes.endpoint with
   | some endpoint =>
     rw [slope, chosen]
     dsimp only
     rw [endpoint.property]
     exact attempt.secants.endpointDirection_contains index attempt.first attempt.last fiber factors inside
   | none =>
-    cases selected : attempt.correlatedSlope with
+    cases selected : attempt.slopes.correlated with
     | none =>
-      rw [slope, chosen, selected, attempt.coarseSlope_eq]
+      rw [slope, chosen, selected, attempt.slopes.coarse_eq]
       exact attempt.secants.directional_contains
         (faceDisplacements_contains box index attempt.first attempt.last fiber) inside
     | some correlated =>

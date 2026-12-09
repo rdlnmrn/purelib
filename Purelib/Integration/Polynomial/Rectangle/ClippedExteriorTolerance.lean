@@ -4,7 +4,7 @@ public import Purelib.Algebra.NatCast
 
 public import Purelib.Approximation.Rational.Budget.Aggregate
 public import Purelib.Approximation.Rational.Budget.Weighted
-public import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 public import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Data.Rat.Fraction.Order.Basic

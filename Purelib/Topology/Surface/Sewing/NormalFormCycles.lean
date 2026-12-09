@@ -90,55 +90,90 @@ variable {source target : Nat} {labels : Fin source → Fin target} {edges : Lis
   {raw : List (Handle.Basic.PivotIndices word.alphabet.count)}
 
 set_option genInjectivity false in
+/-- The specification equalities retained by `NormalFormCycles`. -/
+structure NormalFormCyclesLaws (normal : NormalForm pairing.paired raw)
+    (bank : ChordCycleBank.Sample routes pairing primitive values)
+    (weights : LinearAlgebra.Matrix.IntegralMatrix word.alphabet.count)
+    (chains : Data.Vector (CutCycleChain labels (edges.map (OrientedEdge.map labels))) word.alphabet.count)
+    (jumps physical errors : Data.Vector PrimitivePoint word.alphabet.count) : Prop where
+  /-- The weights are exactly the original reduction's cycle rows. -/
+  weights_eq : weights = normal.reduction.cycleRows
+  /-- Each chain reuses the original chord-cycle bank with its retained row weights. -/
+  chains_eq : ∀ row, chains row = ⟨word.alphabet.count, routes.cycles, weights row⟩
+  /-- Each jump is the weighted reading of the original sample jump vector. -/
+  jumps_eq : ∀ row, jumps row = Pairing.linear (weights row) bank.jumps
+  /-- Each physical contribution uses the same original row weights and sample bank. -/
+  physical_eq : ∀ row, physical row = Pairing.linear (weights row) bank.physical
+  /-- Each transported error uses the same original row weights and sample bank. -/
+  errors_eq : ∀ row, errors row = Pairing.linear (weights row) bank.errors
+
+set_option genInjectivity false in
 /-- Actual closed cut-cycle chains for the original computed normal-form rows.
 
 The retained integer weights act on one fixed chord bank; separate jump, physical and local-error caches preserve the
 complete primitive readback. -/
-structure NormalFormCycles (normal : NormalForm pairing.paired raw) (bank :
-  ChordCycleBank.Sample
-  routes pairing primitive values) where
-  /-- Cached integer rows computed by the original retained normal-form reduction. -/ weights :
-    LinearAlgebra.Matrix.IntegralMatrix word.alphabet.count
-  /-- The weights are exactly the original reduction's cycle rows. -/ weights_eq : weights = normal.reduction.cycleRows
-  /-- Cached actual integer combinations of the original chord cycles. -/ chains : Data.Vector
-    (CutCycleChains.CutCycleChain labels (edges.map (OrientedEdge.map labels))) word.alphabet.count
-  /-- Each chain reuses the original chord-cycle bank with its retained row weights. -/ chains_eq : ∀ row, chains row =
-    ⟨word.alphabet.count, routes.cycles, weights row⟩
-  /-- Cached integer-weighted original chord jumps. -/ jumps : Data.Vector Stokes.PrimitivePoint
-    word.alphabet.count
-  /-- Each jump is the weighted reading of the original sample jump vector. -/ jumps_eq : ∀ row, jumps row =
-    Pairing.linear (weights row) bank.jumps
-  /-- Cached integer-weighted physical contributions. -/ physical : Data.Vector Stokes.PrimitivePoint
-    word.alphabet.count
-  /-- Each physical contribution uses the same original row weights and sample bank. -/ physical_eq : ∀ row, physical
-    row = Pairing.linear (weights row) bank.physical
-  /-- Cached integer-weighted local increment errors. -/ errors : Data.Vector Stokes.PrimitivePoint
-    word.alphabet.count
-  /-- Each transported error uses the same original row weights and sample bank. -/ errors_eq : ∀ row, errors row =
-    Pairing.linear (weights row) bank.errors
+structure NormalFormCycles (normal : NormalForm pairing.paired raw)
+    (bank : ChordCycleBank.Sample routes pairing primitive values) where
+  /-- Cached integer rows computed by the original retained normal-form reduction. -/
+  weights : LinearAlgebra.Matrix.IntegralMatrix word.alphabet.count
+  /-- Cached actual integer combinations of the original chord cycles. -/
+  chains : Data.Vector (CutCycleChain labels (edges.map (OrientedEdge.map labels))) word.alphabet.count
+  /-- Cached integer-weighted original chord jumps. -/
+  jumps : Data.Vector PrimitivePoint word.alphabet.count
+  /-- Cached integer-weighted physical contributions. -/
+  physical : Data.Vector PrimitivePoint word.alphabet.count
+  /-- Cached integer-weighted local increment errors. -/
+  errors : Data.Vector PrimitivePoint word.alphabet.count
+  /-- The retained specification equalities for the cycle chains and transported readings. -/
+  laws : NormalFormCyclesLaws normal bank weights chains jumps physical errors
 
 constructive_injectivity NormalFormCycles
 
 namespace NormalFormCycles
 
-variable {normal : NormalForm pairing.paired raw} {bank : ChordCycleBank.Sample routes pairing
-  primitive values}
+variable {normal : NormalForm pairing.paired raw}
+  {bank : ChordCycleBank.Sample routes pairing primitive values}
+
+/-- The weights are exactly the original reduction's cycle rows. -/
+theorem weights_eq (sample : NormalFormCycles normal bank) :
+    sample.weights = normal.reduction.cycleRows :=
+  sample.laws.weights_eq
+
+/-- Each chain reuses the original chord-cycle bank with its retained row weights. -/
+theorem chains_eq (sample : NormalFormCycles normal bank) (row : Fin word.alphabet.count) :
+    sample.chains row = ⟨word.alphabet.count, routes.cycles, sample.weights row⟩ :=
+  sample.laws.chains_eq row
+
+/-- Each jump is the weighted reading of the original sample jump vector. -/
+theorem jumps_eq (sample : NormalFormCycles normal bank) (row : Fin word.alphabet.count) :
+    sample.jumps row = Pairing.linear (sample.weights row) bank.jumps :=
+  sample.laws.jumps_eq row
+
+/-- Each physical contribution uses the same original row weights and sample bank. -/
+theorem physical_eq (sample : NormalFormCycles normal bank) (row : Fin word.alphabet.count) :
+    sample.physical row = Pairing.linear (sample.weights row) bank.physical :=
+  sample.laws.physical_eq row
+
+/-- Each transported error uses the same original row weights and sample bank. -/
+theorem errors_eq (sample : NormalFormCycles normal bank) (row : Fin word.alphabet.count) :
+    sample.errors row = Pairing.linear (sample.weights row) bank.errors :=
+  sample.laws.errors_eq row
 
 /-- Cache original normal-form cycle weights, actual chains and all three transported sample readings. -/
-@[expose] def build (normal : NormalForm pairing.paired raw) (bank : ChordCycleBank.Sample
-  routes
-  pairing primitive values) :
-    NormalFormCycles normal bank :=
+@[expose] def build (normal : NormalForm pairing.paired raw)
+    (bank : ChordCycleBank.Sample routes pairing primitive values) : NormalFormCycles normal bank :=
   let weights := normal.reduction.cycleRows
-  { weights := weights, weights_eq := rfl
-    chains := Data.Vector.Basic.vectorOfFn fun row => ⟨word.alphabet.count, routes.cycles, weights row⟩
-    chains_eq := Data.Vector.Basic.vectorOfFn_apply _
-    jumps := Data.Vector.Basic.vectorOfFn fun row => Pairing.linear (weights row) bank.jumps
-    jumps_eq := Data.Vector.Basic.vectorOfFn_apply _
-    physical := Data.Vector.Basic.vectorOfFn fun row => Pairing.linear (weights row) bank.physical
-    physical_eq := Data.Vector.Basic.vectorOfFn_apply _
-    errors := Data.Vector.Basic.vectorOfFn fun row => Pairing.linear (weights row) bank.errors
-    errors_eq := Data.Vector.Basic.vectorOfFn_apply _ }
+  { weights := weights
+    chains := vectorOfFn fun row => ⟨word.alphabet.count, routes.cycles, weights row⟩
+    jumps := vectorOfFn fun row => Pairing.linear (weights row) bank.jumps
+    physical := vectorOfFn fun row => Pairing.linear (weights row) bank.physical
+    errors := vectorOfFn fun row => Pairing.linear (weights row) bank.errors
+    laws :=
+      { weights_eq := rfl
+        chains_eq := vectorOfFn_apply _
+        jumps_eq := vectorOfFn_apply _
+        physical_eq := vectorOfFn_apply _
+        errors_eq := vectorOfFn_apply _ } }
 
 /-- Evaluating an original retained normal-form chain gives its cached primitive jump. -/
 theorem increment_eq (sample : NormalFormCycles normal bank) (row : Fin word.alphabet.count) :

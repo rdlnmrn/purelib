@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Partition.FiberMotion
-public import Purelib.Geometry.Space.Box.Partition.Segment
+import Purelib.Geometry.Space.Box.Partition.Segment
 -- Read the original local motion's actual choices and stored weights.
 import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Inspection.FiberMotion.Stability.Cell
 import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Partition.Interpolant

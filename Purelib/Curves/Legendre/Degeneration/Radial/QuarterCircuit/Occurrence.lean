@@ -65,21 +65,21 @@ variable (sources : Execution.Cache.Sources (frame := frame) (basis := basis) (m
 
 /-- Read the SAME actual old-or-fine quarter's original ordered Block words. -/
 @[expose] def blockWords : Fin 4 → List (List (CenteredEdge (Fibre.frameCurve frame) basis)) :=
-  Data.Fin.cases (Realization.Sources.parentWords execution.first sources.1)
-    (Data.Fin.cases (Realization.Sources.parentWords execution.second.paid sources.2.1)
-      (Data.Fin.cases (Realization.Sources.parentWords execution.third.paid sources.2.2.1)
-        (fun _ : Fin 1 => Realization.Sources.parentWords execution.fourth.paid sources.2.2.2)))
+  Data.Fin.cases (Realization.Sources.parentWords execution.first sources.first)
+    (Data.Fin.cases (Realization.Sources.parentWords execution.second.paid sources.second)
+      (Data.Fin.cases (Realization.Sources.parentWords execution.third.paid sources.third)
+        (fun _ : Fin 1 => Realization.Sources.parentWords execution.fourth.paid sources.fourth)))
 
 /-- Actual Block flattening is precisely the retained parent list of that SAME selected quarter. -/
 theorem blockWords_flatten (quarter : Fin 4) :
     (blockWords sources quarter).flatten = (quarterSource sources quarter).2.geometry.parents := by
   refine Data.Fin.cases_induction ?_ (fun second => ?_) quarter
-  · exact (Realization.Sources.assemble_parents execution.first sources.1).symm
+  · exact (Realization.Sources.assemble_parents execution.first sources.first).symm
   · refine Data.Fin.cases_induction ?_ (fun third => ?_) second
-    · exact (Realization.Sources.assemble_parents execution.second.paid sources.2.1).symm
+    · exact (Realization.Sources.assemble_parents execution.second.paid sources.second).symm
     · refine Data.Fin.cases_induction ?_ (fun _fourth => ?_) third
-      · exact (Realization.Sources.assemble_parents execution.third.paid sources.2.2.1).symm
-      · exact (Realization.Sources.assemble_parents execution.fourth.paid sources.2.2.2).symm
+      · exact (Realization.Sources.assemble_parents execution.third.paid sources.third).symm
+      · exact (Realization.Sources.assemble_parents execution.fourth.paid sources.fourth).symm
 
 /-- Change only the local bound to the identical actual quarter Block flattening. -/
 @[expose] def blockFlattenedIndex (quarter : Fin 4)
@@ -104,31 +104,31 @@ theorem locateBlock_eq (quarter : Fin 4) (index : Fin (quarterSource sources qua
 @[expose] def BlockEntry : (quarter : Fin 4) → Fin (blockWords sources quarter).length → Type 1 :=
   Data.Fin.casesDependent
     (motive := fun q : Fin 4 => Fin (blockWords sources q).length → Type 1)
-    (fun outer => Realization.Sources.BlockEntry execution.first sources.1 outer)
+    (fun outer => Realization.Sources.BlockEntry execution.first sources.first outer)
     (fun second => Data.Fin.casesDependent
       (motive := fun q : Fin 3 => Fin (blockWords sources q.succ).length → Type 1)
-      (fun outer => Realization.Sources.BlockEntry execution.second.paid sources.2.1 outer)
+      (fun outer => Realization.Sources.BlockEntry execution.second.paid sources.second outer)
       (fun third => Data.Fin.casesDependent
         (motive := fun q : Fin 2 => Fin (blockWords sources q.succ.succ).length → Type 1)
-        (fun outer => Realization.Sources.BlockEntry execution.third.paid sources.2.2.1 outer)
+        (fun outer => Realization.Sources.BlockEntry execution.third.paid sources.third outer)
         (fun _ : Fin 1 => fun outer =>
-          Realization.Sources.BlockEntry execution.fourth.paid sources.2.2.2 outer) third) second)
+          Realization.Sources.BlockEntry execution.fourth.paid sources.fourth outer) third) second)
 
 /-- Read the SAME retained whole Block/source input without reconstructing a query, geometry or paid acquisition. -/
 @[expose] def blockEntry : (quarter : Fin 4) → (outer : Fin (blockWords sources quarter).length) →
     BlockEntry sources quarter outer :=
   Data.Fin.casesDependent
     (motive := fun q : Fin 4 => (outer : Fin (blockWords sources q).length) → BlockEntry sources q outer)
-    (fun outer => Realization.Sources.blockEntry execution.first sources.1 outer)
+    (fun outer => Realization.Sources.blockEntry execution.first sources.first outer)
     (fun second => Data.Fin.casesDependent
       (motive := fun q : Fin 3 => (outer : Fin (blockWords sources q.succ).length) → BlockEntry sources q.succ outer)
-      (fun outer => Realization.Sources.blockEntry execution.second.paid sources.2.1 outer)
+      (fun outer => Realization.Sources.blockEntry execution.second.paid sources.second outer)
       (fun third => Data.Fin.casesDependent
         (motive := fun q : Fin 2 => (outer : Fin (blockWords sources q.succ.succ).length) →
           BlockEntry sources q.succ.succ outer)
-        (fun outer => Realization.Sources.blockEntry execution.third.paid sources.2.2.1 outer)
+        (fun outer => Realization.Sources.blockEntry execution.third.paid sources.third outer)
         (fun _ : Fin 1 => fun outer =>
-          Realization.Sources.blockEntry execution.fourth.paid sources.2.2.2 outer) third) second)
+          Realization.Sources.blockEntry execution.fourth.paid sources.fourth outer) third) second)
 
 /-- Read an actual supplied Block's SAME complete covering/preparation pair and original source cache equations. -/
 @[expose] def entrySources : (quarter : Fin 4) → (outer : Fin (blockWords sources quarter).length) →
@@ -141,22 +141,22 @@ theorem locateBlock_eq (quarter : Fin 4) (index : Fin (quarterSource sources qua
           Blocks.Sources.SourcePair (frame := frame) (basis := basis)
             (count := modelCount) (floor := floor) (sourceTargets := sourceTargets)
             ((blockWords sources q)[outer.val]'outer.isLt))
-    (fun outer picked => Realization.Sources.blockSources execution.first sources.1 outer picked)
+    (fun outer picked => Realization.Sources.blockSources execution.first sources.first outer picked)
     (fun second => Data.Fin.casesDependent
       (motive := fun q : Fin 3 => (outer : Fin (blockWords sources q.succ).length) → BlockEntry sources q.succ outer →
           Blocks.Sources.SourcePair (frame := frame) (basis := basis)
             (count := modelCount) (floor := floor) (sourceTargets := sourceTargets)
             ((blockWords sources q.succ)[outer.val]'outer.isLt))
-      (fun outer picked => Realization.Sources.blockSources execution.second.paid sources.2.1 outer picked)
+      (fun outer picked => Realization.Sources.blockSources execution.second.paid sources.second outer picked)
       (fun third => Data.Fin.casesDependent
         (motive := fun q : Fin 2 => (outer : Fin (blockWords sources q.succ.succ).length) →
         BlockEntry sources q.succ.succ outer →
           Blocks.Sources.SourcePair (frame := frame) (basis := basis)
             (count := modelCount) (floor := floor) (sourceTargets := sourceTargets)
             ((blockWords sources q.succ.succ)[outer.val]'outer.isLt))
-        (fun outer picked => Realization.Sources.blockSources execution.third.paid sources.2.2.1 outer picked)
+        (fun outer picked => Realization.Sources.blockSources execution.third.paid sources.third outer picked)
         (fun _ : Fin 1 => fun outer picked =>
-          Realization.Sources.blockSources execution.fourth.paid sources.2.2.2 outer picked) third) second)
+          Realization.Sources.blockSources execution.fourth.paid sources.fourth outer picked) third) second)
 
 /-- Read the SAME complete selected Block source pair at the supplied literal quarter/child occurrence.
 
@@ -188,15 +188,15 @@ theorem blockPrepared_heq (quarter : Fin 4) (index : Fin (quarterSource sources 
   revert index position
   refine Data.Fin.cases_induction ?_ (fun second => ?_) quarter
   · intro index position
-    exact Realization.Sources.prepared_heq execution.first sources.1 index position
+    exact Realization.Sources.prepared_heq execution.first sources.first index position
   · refine Data.Fin.cases_induction ?_ (fun third => ?_) second
     · intro index position
-      exact Realization.Sources.prepared_heq execution.second.paid sources.2.1 index position
+      exact Realization.Sources.prepared_heq execution.second.paid sources.second index position
     · refine Data.Fin.cases_induction ?_ (fun _fourth => ?_) third
       · intro index position
-        exact Realization.Sources.prepared_heq execution.third.paid sources.2.2.1 index position
+        exact Realization.Sources.prepared_heq execution.third.paid sources.third index position
       · intro index position
-        exact Realization.Sources.prepared_heq execution.fourth.paid sources.2.2.2 index position
+        exact Realization.Sources.prepared_heq execution.fourth.paid sources.fourth index position
 
 end Execution.Cache.Sources
 
@@ -295,8 +295,8 @@ it does not execute a source acquisition or observation.
       Blocks.Sources.SourcePair (frame := frame) (basis := basis)
         (count := modelCount) (floor := floor) (sourceTargets := sourceTargets)
         ((blockWords sources quarter)[position.1.val]'position.1.isLt))
-    (fun index position => Quarter.Sources.selectedSources execution.first sources.1
-          (Realization.Sources.ofStepsIndex rfl execution.first sources.1 index) position)
+    (fun index position => Quarter.Sources.selectedSources execution.first sources.first
+          (Realization.Sources.ofStepsIndex rfl execution.first sources.first index) position)
     (fun second => Data.Fin.casesDependent
         (motive := fun q : Fin 3 =>
           (index : Fin (quarterSource sources q.succ).2.geometry.parents.length) →
@@ -305,8 +305,8 @@ it does not execute a source acquisition or observation.
           Blocks.Sources.SourcePair (frame := frame) (basis := basis)
             (count := modelCount) (floor := floor) (sourceTargets := sourceTargets)
             ((blockWords sources q.succ)[position.1.val]'position.1.isLt))
-      (fun index position => Quarter.Sources.selectedSources execution.second.paid sources.2.1
-          (Realization.Sources.ofStepsIndex rfl execution.second.paid sources.2.1 index) position)
+      (fun index position => Quarter.Sources.selectedSources execution.second.paid sources.second
+          (Realization.Sources.ofStepsIndex rfl execution.second.paid sources.second index) position)
       (fun third => Data.Fin.casesDependent
         (motive := fun q : Fin 2 =>
           (index : Fin (quarterSource sources q.succ.succ).2.geometry.parents.length) →
@@ -315,11 +315,11 @@ it does not execute a source acquisition or observation.
           Blocks.Sources.SourcePair (frame := frame) (basis := basis)
             (count := modelCount) (floor := floor) (sourceTargets := sourceTargets)
             ((blockWords sources q.succ.succ)[position.1.val]'position.1.isLt))
-        (fun index position => Quarter.Sources.selectedSources execution.third.paid sources.2.2.1
-          (Realization.Sources.ofStepsIndex rfl execution.third.paid sources.2.2.1 index) position)
+        (fun index position => Quarter.Sources.selectedSources execution.third.paid sources.third
+          (Realization.Sources.ofStepsIndex rfl execution.third.paid sources.third index) position)
         (fun _fourth : Fin 1 => fun index position =>
-          Quarter.Sources.selectedSources execution.fourth.paid sources.2.2.2
-            (Realization.Sources.ofStepsIndex rfl execution.fourth.paid sources.2.2.2 index) position)
+          Quarter.Sources.selectedSources execution.fourth.paid sources.fourth
+            (Realization.Sources.ofStepsIndex rfl execution.fourth.paid sources.fourth index) position)
           third) second)) quarter index position
 
 /-- Shared Block descent preserves the complete original Steps source pair at every actual retained occurrence. -/
@@ -330,15 +330,15 @@ theorem blockSources_eq_original (quarter : Fin 4)
   revert index position
   refine Data.Fin.cases_induction ?_ (fun second => ?_) quarter
   · intro index position
-    exact Realization.Sources.selectedSources_ofSteps rfl execution.first sources.1 index position
+    exact Realization.Sources.selectedSources_ofSteps rfl execution.first sources.first index position
   · refine Data.Fin.cases_induction ?_ (fun third => ?_) second
     · intro index position
-      exact Realization.Sources.selectedSources_ofSteps rfl execution.second.paid sources.2.1 index position
+      exact Realization.Sources.selectedSources_ofSteps rfl execution.second.paid sources.second index position
     · refine Data.Fin.cases_induction ?_ (fun _fourth => ?_) third
       · intro index position
-        exact Realization.Sources.selectedSources_ofSteps rfl execution.third.paid sources.2.2.1 index position
+        exact Realization.Sources.selectedSources_ofSteps rfl execution.third.paid sources.third index position
       · intro index position
-        exact Realization.Sources.selectedSources_ofSteps rfl execution.fourth.paid sources.2.2.2 index position
+        exact Realization.Sources.selectedSources_ofSteps rfl execution.fourth.paid sources.fourth index position
 
 /-- The original old-input parent remains exactly its actual selected Block child, including query data. -/
 theorem blockParent_eq (quarter : Fin 4) (index : Fin (quarterSource sources quarter).2.geometry.parents.length)

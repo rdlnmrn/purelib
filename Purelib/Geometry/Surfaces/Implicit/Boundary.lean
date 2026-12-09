@@ -268,21 +268,28 @@ public def verify (inspection : BoundaryInspection equation partition) : Outcome
       | .invalid index unclear => .inconclusive direction true index unclear
       | .valid upper => False.elim (unresolved ⟨lower, upper⟩)
 
+set_option genInjectivity false in
 /-- An original boundary leaf whose retained signed enclosure does not exclude zero. -/
-public abbrev Unresolved (inspection : BoundaryInspection equation partition) :=
-  { row : (direction : Fin 3) × (upper : Bool) × Fin (partition.getFace direction upper).leaves.length //
-    ¬ ((inspection.getFace row.1 row.2.1).get row.2.2).Excluded }
+public structure Unresolved (inspection : BoundaryInspection equation partition) where
+  /-- The spatial axis normal to the original boundary face. -/
+  direction : Fin 3
+  /-- Whether the leaf lies on the upper or lower face along that axis. -/
+  upper : Bool
+  /-- The original leaf index within that face's retained partition. -/
+  index : Fin (partition.getFace direction upper).leaves.length
+  /-- Proof that the retained sign check at this leaf does not exclude zero. -/
+  unclear : ¬ ((inspection.getFace direction upper).get index).Excluded
 
 /-- Read the original cached range and strict-sign decision at an unresolved boundary leaf. -/
 public abbrev Unresolved.inspection {inspection : BoundaryInspection equation partition} (row : inspection.Unresolved) :
-    BoundaryLeaf equation ((partition.getFace row.val.1 row.val.2.1).leaves.get row.val.2.2) :=
-  (inspection.getFace row.val.1 row.val.2.1).get row.val.2.2
+    BoundaryLeaf equation ((partition.getFace row.direction row.upper).leaves.get row.index) :=
+  (inspection.getFace row.direction row.upper).get row.index
 
 /-- Keep an original leaf if its saved sign test is unresolved. -/
 private def unresolvedAt (inspection : BoundaryInspection equation partition) (direction : Fin 3) (upper : Bool)
     (index : Fin (partition.getFace direction upper).leaves.length) : Option inspection.Unresolved :=
   if excluded : ((inspection.getFace direction upper).get index).Excluded then none
-  else some ⟨⟨direction, upper, index⟩, excluded⟩
+  else some ⟨direction, upper, index, excluded⟩
 
 /-- List every unresolved boundary leaf in original direction, side, and leaf order.
 
@@ -298,7 +305,7 @@ public def unresolved (inspection : BoundaryInspection equation partition) : Lis
 /-- Every original nonexcluding boundary row occurs in the complete diagnostic list. -/
 public theorem unresolved_complete (inspection : BoundaryInspection equation partition) (row : inspection.Unresolved) :
     row ∈ inspection.unresolved := by
-  rcases row with ⟨⟨direction, upper, index⟩, unclear⟩
+  rcases row with ⟨direction, upper, index, unclear⟩
   unfold unresolved
   apply Flatten.mem_flatMap.mpr
   refine ⟨direction, OfFn.Basic.mem_ofFn.mpr ⟨direction, rfl⟩, ?_⟩

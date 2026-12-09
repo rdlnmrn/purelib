@@ -1,8 +1,7 @@
 module
 import Purelib.Data.Rat.Fraction.Arithmetic
-public import Purelib.System.IO
+import Purelib.System.IO
 import Purelib.Data.String.Basic
-public import Init.Data.ToString.Extra
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Riemann.RootContinuation.SquareRootDegree
@@ -16,8 +15,8 @@ import Purelib.Riemann.Readings.BoundedPreparedBanks
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 
 import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticAxisElimination
-public import Purelib.RootIsolation.SquareRoot.Preparation.Bank.Adaptive
-public import Purelib.Data.Task.Parallel
+import Purelib.RootIsolation.SquareRoot.Preparation.Bank.Adaptive
+import Purelib.Data.Task.Parallel
 import Init.Prelude
 import Init.System.IO
 import Init.System.IOError
@@ -66,7 +65,7 @@ open Purelib.RootIsolation.SquareRoot.Clearance
 
 open Purelib.RootIsolation.SquareRoot.Preparation.Bank
 
-public section
+section
 
 /-!
 Small executable bank-selection regression, independent of generated period
@@ -86,10 +85,10 @@ open Purelib.Data.Gaussian.Components.Basic (point)
 open Purelib.Data.Gaussian.Norm.Basic (normSq_eq_canonical)
 
 /-- The exact rational slope one over 256. -/
-@[expose] def slope : Fraction.Rational := 1 / Fraction.Cast.fromInt 256
+def slope : Fraction.Rational := 1 / Fraction.Cast.fromInt 256
 
 /-- The affine Gaussian polynomial with constant term one and slope one over 256. -/
-@[expose] def polynomial : GaussianPolynomial := ⟨[⟨slope, 0⟩, 1]⟩
+def polynomial : GaussianPolynomial := ⟨[⟨slope, 0⟩, 1]⟩
 
 /-- Evaluation of the affine polynomial agrees with its explicit linear expression. -/
 theorem polynomial_eval (value : Adaptive.Gaussian) :
@@ -107,7 +106,7 @@ theorem initial_nonzero : polynomial.eval (Components.Basic.point 0 0) ≠ 0 := 
   decide
 
 /-- The rational rectangle containing the unit real segment and imaginary interval [-1, 1]. -/
-@[expose] def ambient : Adaptive.Box where
+def ambient : Adaptive.Box where
   xLower := 0
   xUpper := 1
   yLower := -1
@@ -116,7 +115,7 @@ theorem initial_nonzero : polynomial.eval (Components.Basic.point 0 0) ≠ 0 := 
   y_valid := by decide
 
 /-- A unit squared-norm lower bound along the real line inside the ambient rectangle. -/
-@[expose] def clearance : Line.Basic.HorizontalLineClearance polynomial ambient 0 where
+def clearance : Line.Basic.HorizontalLineClearance polynomial ambient 0 where
   bound := 1
   positive := by decide
   lower := by
@@ -136,12 +135,12 @@ theorem initial_nonzero : polynomial.eval (Components.Basic.point 0 0) ≠ 0 := 
       bound 2
 
 /-- The certified clear horizontal segment from zero to one. -/
-@[expose] def segment : ClearPath.ClearSegment polynomial ambient (Components.Basic.point 0 0) (Components.Basic.point 1
+def segment : ClearPath.ClearSegment polynomial ambient (Components.Basic.point 0 0) (Components.Basic.point 1
   0) :=
   .horizontal 0 1 0 (by decide) (by decide) (by decide) (by decide) clearance
 
 /-- The one-segment clear path from zero to one. -/
-@[expose] def path : ClearPath polynomial ambient (Components.Basic.point 0 0)
+def path : ClearPath polynomial ambient (Components.Basic.point 0 0)
   (Components.Basic.point 1 0) :=
   .cons segment (.nil _)
 
@@ -149,7 +148,7 @@ theorem initial_nonzero : polynomial.eval (Components.Basic.point 0 0) ≠ 0 := 
 theorem within : path.WithinAmbient := .cons ⟨by decide, by decide⟩ (.nil _)
 
 /-- The rational rectangle around the positive square root of one. -/
-@[expose] def rootBox : Adaptive.Box where
+def rootBox : Adaptive.Box where
   xLower := 7 / 8
   xUpper := 9 / 8
   yLower := -1 / 8
@@ -160,7 +159,7 @@ theorem within : path.WithinAmbient := .cons ⟨by decide, by decide⟩ (.nil _)
 /-- Check strict box shape, boundary determinants and winding before constructing the original square-root owner.
 
 Failure returns no owner; success retains the exact box and the original nonzero parameter. -/
-@[expose] def owner? : Option (Adaptive.Owner (polynomial.eval (Components.Basic.point 0 0))) :=
+def owner? : Option (Adaptive.Owner (polynomial.eval (Components.Basic.point 0 0))) :=
   let parameter := polynomial.eval (Components.Basic.point 0 0)
   if proper : rootBox.xLower < rootBox.xUpper ∧ rootBox.yLower < rootBox.yUpper then
     if left : QuadraticAxisElimination.verticalDeterminant parameter rootBox.xLower ≠ 0 then
@@ -181,7 +180,7 @@ Failure returns no owner; success retains the exact box and the original nonzero
 /-- Check bounded inconclusivity, coarser bank selection and ordered parallel bank construction.
 
 Every selected bank retains its original owner, requested diameter, minimum depth and exact dyadic cell count. -/
-@[expose] def run : IO Unit := do
+def run : IO Unit := do
   let some owner := owner? | throw (IO.userError "small root box rejected")
   let task := Task.ofPath path within owner
   let positive : (0 : Adaptive.Coordinate) < 1 := by decide
@@ -227,4 +226,4 @@ Every selected bank retains its original owner, requested diameter, minimum dept
 end AdaptivePreparedBanksHarness
 
 /-- Run the executable adaptive-bank regression. -/
-@[expose] def main : IO Unit := AdaptivePreparedBanksHarness.run
+public def main : IO Unit := AdaptivePreparedBanksHarness.run

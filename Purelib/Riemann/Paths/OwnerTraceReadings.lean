@@ -25,6 +25,7 @@ import Purelib.Approximation.Gaussian.Sequence.Process
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.RootIsolation.Track.Basic
+import Purelib.RootIsolation.Track.Comparison
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -56,6 +57,7 @@ preparation or recentering changes an owner's presentation, not its root.
 
 namespace Purelib.Riemann.Paths.OwnerTraceReadings
 
+open Purelib.RootIsolation.Track
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Riemann.RootContinuation.SquareRootTrace
@@ -298,7 +300,7 @@ def approximationEquivalentOfRefines (outer inner : Owner parameter)
       outer.parameterNonzero outer.track inner.track strict
   · let common := inner.refineAt 1
     have commonStrict : common.track.initial.box.StrictInterior inner.track.initial.box :=
-      SquareRootTrackEquivalence.state_strict_initial_of_pos inner.track (by decide)
+      Comparison.state_strict_initial_of_pos inner.track (by decide)
     let outerToCommon := SquareRootTrackEquivalence.approximationEquivalent_of_initial_strict
       outer.parameterNonzero outer.track common.track
           ((Geometry.Rational.Box.Refinement.StrictInterior.Boxes.trans_refines
@@ -458,23 +460,24 @@ def stationaryEdge (polynomial : Polynomial.Dense.Gaussian.Basic.CanonicalCoeffi
     Edge polynomial first.value second.value point point :=
   let data : EdgeData polynomial first.value second.value point point :=
     { rootNorm := first.norm
-      rootNorm_eq := first.norm_eq
       distance := normSq (second.value - first.value)
-      distance_eq := rfl
       residual := first.residualNorm
-      residual_eq := first.residualNorm_eq
       variation := 0
-      variation_eq := by
-        intro time
-        rw [Dense.Basic.DensePolynomial.eval_zero]
-        have stationary : Affine.line point (point - point) time = point := by
-          unfold Affine.line
-          ring1
-        rw [stationary, Basic.sub_self]
       movementBound := 0
-      movementBound_valid := by
-        intro time _inside
-        rw [Dense.Basic.DensePolynomial.eval_zero, Basic.Canonical.normSq_zero] }
+      laws :=
+        { rootNorm_eq := first.norm_eq
+          distance_eq := rfl
+          residual_eq := first.residualNorm_eq
+          variation_eq := by
+            intro time
+            rw [Dense.Basic.DensePolynomial.eval_zero]
+            have stationary : Affine.line point (point - point) time = point := by
+              unfold Affine.line
+              ring1
+            rw [stationary, Basic.sub_self]
+          movementBound_valid := by
+            intro time _inside
+            rw [Dense.Basic.DensePolynomial.eval_zero, Basic.Canonical.normSq_zero] } }
   { data := data
     checked := ⟨join.leftTail.lower_positive.trans_le first.lower,
       join.distance first second firstLater secondLater, first.residual_small,

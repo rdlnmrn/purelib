@@ -10,7 +10,7 @@ public import Purelib.Data.Nat.Order
 import Init.Prelude
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
-import Mathlib.Algebra.NeZero
+public import Mathlib.Algebra.NeZero
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs

@@ -10,7 +10,7 @@ import Purelib.Approximation.Gaussian.Enclosure.Ball.Imaginary.Positive
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Curves.Legendre.Acquisition.Automatic.Positive
-public import Purelib.Curves.Legendre.Acquisition.Positive
+import Purelib.Curves.Legendre.Acquisition.Positive
 
 import Purelib.Curves.Legendre.GuaranteedFold
 import Init.Prelude

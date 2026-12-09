@@ -1,5 +1,6 @@
 module
 
+import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Observation
 public import Purelib.Approximation.Gaussian.Equivalence.Observation
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -96,18 +97,24 @@ theorem interpretation_budget (request : AccuracyRequest) :
       congrArg (fun scalar : Fraction.Rational => request.tolerance * scalar) (by decide +kernel)
     _ = _ := Fraction.Field.mul_comm _ _
 
+set_option genInjectivity false in
 /-- One cached denotation, its independent paid reading and the original observation comparison.
 
 The denotation retains the complete original interpretation factory on
 the supplied square certificate. Both new selected comparison samples and
 the old actual arithmetic observation remain in existing owned records.
 -/
-abbrev Interpretation (retained : Reading differential point sheet apart state rootObservation accuracy)
-    (identity : PowerIdentity sheet 2 (radicand.eval point)) : Type 1 :=
-  (denotation : { original : Expression.Denotation differential.coefficient point sheet //
-    original = differential.interpret point sheet identity apart }) ×
-  (requested : Equivalence.Observation.Request denotation.val.channel (radiusRequest accuracy).tolerance) ×
-  Equivalence.Observation.Comparison retained.asObservation requested.reading (comparisonRequest accuracy).tolerance
+structure Interpretation (retained : Reading differential point sheet apart state rootObservation accuracy)
+    (identity : PowerIdentity sheet 2 (radicand.eval point)) : Type 1 where
+  /-- The retained original algebraic denotation without reconstructing it. -/
+  denotation : Expression.Denotation differential.coefficient point sheet
+  /-- The cached denotation is the complete original interpretation on the supplied square certificate. -/
+  denotation_eq : denotation = differential.interpret point sheet identity apart
+  /-- The independently selected algebraic observation and its original paid request. -/
+  requested : Equivalence.Observation.Request denotation.channel (radiusRequest accuracy).tolerance
+  /-- The existing comparison retaining the old witness and the actual new tail selection. -/
+  comparison : Equivalence.Observation.Comparison retained.asObservation requested.reading
+    (comparisonRequest accuracy).tolerance
 
 /-- Interpret the original sheet and request its algebraic observation without another numerical observation. -/
 def requestInterpretation (retained : Reading differential point sheet apart state rootObservation accuracy)
@@ -116,30 +123,12 @@ def requestInterpretation (retained : Reading differential point sheet apart sta
   let requested := Equivalence.Observation.Request.build denotation.channel
     (radiusRequest accuracy).tolerance (radiusRequest accuracy).positive
   let comparison := retained.compareDenotation denotation requested.reading (comparisonRequest accuracy)
-  ⟨⟨denotation, rfl⟩, requested, comparison⟩
+  ⟨denotation, rfl, requested, comparison⟩
 
 namespace Interpretation
 
 variable {retained : Reading differential point sheet apart state rootObservation accuracy}
 variable {identity : PowerIdentity sheet 2 (radicand.eval point)}
-
-/-- Read the one retained original algebraic denotation without reconstructing it. -/
-@[expose] def denotation (interpreted : Interpretation retained identity) :
-    Expression.Denotation differential.coefficient point sheet := interpreted.1.val
-
-/-- The cached denotation is the complete original interpretation on the supplied square certificate. -/
-theorem denotation_eq (interpreted : Interpretation retained identity) :
-    interpreted.denotation = differential.interpret point sheet identity apart := interpreted.1.property
-
-/-- Read the independently selected algebraic observation and its original paid request. -/
-@[expose] def requested (interpreted : Interpretation retained identity) :
-    Equivalence.Observation.Request interpreted.denotation.channel (radiusRequest accuracy).tolerance :=
-  interpreted.2.1
-
-/-- Read the existing comparison retaining the old witness and the actual new tail selection. -/
-@[expose] def comparison (interpreted : Interpretation retained identity) :
-    Equivalence.Observation.Comparison retained.asObservation interpreted.requested.reading
-      (comparisonRequest accuracy).tolerance := interpreted.2.2
 
 /-- The old arithmetic witness and actual algebraic reading pay their computed shared finite accuracy.
 

@@ -26,7 +26,7 @@ import Purelib.LinearAlgebra.Matrix.Integral.Word
 
 import Purelib.Curves.Legendre.Paths
 public import Purelib.Curves.Legendre.PeriodMonodromy
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Init.Core
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
@@ -92,13 +92,12 @@ combined preparation at the exact intermediate output where it is needed.
 
 namespace Purelib.Curves.Legendre.GuaranteedFold
 
-open Purelib.Riemann.Integration.LegendreFractionalWords
-open Purelib.Riemann.Integration.LegendreModularMonodromy
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic (fractionalLinear)
 
 /-- A Gaussian name retaining its coherent sample realization. -/
 abbrev CoherentNamed := Coherent.CoherentNamed
 /-- A finite two-dimensional integral matrix for the original period action. -/
-abbrev IntegralMatrix := Basic.IntegralMatrix
+abbrev IntegralMatrix := LinearAlgebra.Matrix.Basic.IntegralMatrix
 /-- Exact Gaussian rational curve parameters. -/
 abbrev Gaussian := Data.Gaussian.Basic.Canonical
 /-- Operational equivalence of retained Gaussian names. -/

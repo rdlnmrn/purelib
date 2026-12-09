@@ -6,7 +6,6 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Fin.Cases
 import Purelib.Data.Fin
 import Purelib.RootIsolation.Owner.Local.Basic
-import Purelib.RootIsolation.Progressive.Chamber.Target
 import Purelib.Curves.Legendre.Coefficients.Exact
 import Purelib.Curves.Legendre.Conventions
 import Purelib.Curves.Legendre.Paths
@@ -47,7 +46,6 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 import Purelib.RootIsolation.Progressive.Braid.Projected.Frame
-import Purelib.RootIsolation.Progressive.Chamber.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
 import Purelib.Topology.Knot.Braid.Basic
@@ -762,16 +760,11 @@ The original coefficient table, separated owner family, coefficient allowance bo
 certificate are retained together. -/
 @[expose] def lowerLeftChamber :
   Progressive.Chamber.Frame.ChamberFrame where
-  reference := Exact.coefficientTable lowerLeftParameter
+  reference := Legendre.Paths.reference lowerLeftParameter
   chamber :=
     { degreeAtLeastTwo := by decide
       squarefree := lowerLeftSquarefree
       owners := lowerLeftOwnerFamily
-      referenceSmall := Exact.coefficientTable_allowances_lt _
-        (Progressive.Chamber.Target.simpleRootChamberTarget_pos
-          (Exact.coefficientTable lowerLeftParameter)
-            lowerLeftSquarefree
-          lowerLeftOwnerFamily)
       referenceMaximality :=
         (FTA.Squarefree.Build.Box.prove lowerLeftIsolationInput).boxes.maximality }
 
@@ -781,16 +774,11 @@ The original coefficient table, separated owner family, coefficient allowance bo
 certificate are retained together. -/
 @[expose] def lowerRightChamber :
   Progressive.Chamber.Frame.ChamberFrame where
-  reference := Exact.coefficientTable lowerRightParameter
+  reference := Legendre.Paths.reference lowerRightParameter
   chamber :=
     { degreeAtLeastTwo := by decide
       squarefree := lowerRightSquarefree
       owners := lowerRightOwnerFamily
-      referenceSmall := Exact.coefficientTable_allowances_lt _
-        (Progressive.Chamber.Target.simpleRootChamberTarget_pos
-          (Exact.coefficientTable lowerRightParameter)
-            lowerRightSquarefree
-          lowerRightOwnerFamily)
       referenceMaximality :=
         (FTA.Squarefree.Build.Box.prove lowerRightIsolationInput).boxes.maximality }
 

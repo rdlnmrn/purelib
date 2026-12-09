@@ -1,6 +1,6 @@
 module
 import Purelib.Algebra.Group.Basic
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Curves.Hyperelliptic.Basic

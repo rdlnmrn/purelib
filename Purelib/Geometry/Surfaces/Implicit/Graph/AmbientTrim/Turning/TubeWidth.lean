@@ -3,7 +3,7 @@ module
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Turning.Tube
 -- The width proof uses the exact original rate interval read by the tube.
 public import Purelib.Integration.Partition.Interval.Dyadic.Refinement
-public import Purelib.Data.Rat.Interval.Arithmetic.Width
+import Purelib.Data.Rat.Interval.Arithmetic.Width
 -- The original tube box reads its actual transverse window and paid pivot bounds.
 import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.ContactTube.Partition
 import Purelib.Algebra.FiniteSum.Rational.Order

@@ -1,8 +1,10 @@
 module
+public import Purelib.Polynomial.Dense.Roots.Product.Derivative
+public import Purelib.Polynomial.Recurrence.Mode.Coefficients
 
 public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Roots.Images.Factorization
 public import Purelib.Polynomial.Dense.Gaussian.Coprime.Readings
-public import Purelib.Polynomial.Dense.Derivative.Map
+import Purelib.Polynomial.Dense.Derivative.Map
 public import Purelib.Data.List.DependentProduct
 meta import Purelib.Elab.ConstructiveInjectivity
 

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Basic
-public import Purelib.RationalFunctions.Reduction.ConstantDenominator
+import Purelib.RationalFunctions.Reduction.ConstantDenominator
 
 /-!
 # Original and reduced exact polynomial roots

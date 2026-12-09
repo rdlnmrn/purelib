@@ -30,63 +30,28 @@ variable {firstSample : ContinuedNeighborhood.Point patch start.coordinate}
 variable {lastSample : ContinuedNeighborhood.Point patch finish.coordinate}
 variable {allowance firstAllocation lastAllocation target : Rational}
 
+set_option genInjectivity false in
 /-- One actual source selection, six physical cell models, the original Cell and its paid six-channel query.
 
 Both endpoint plans are attached to the same retained model stage. The
 Cell's complete factory equation binds its exact original lifted segment,
 request, models and endpoint containments; the Query keeps that same Cell.
 -/
-abbrev Preparation (requests : IntegrandRequests bounds floor (allowance / 4))
+structure Preparation (requests : IntegrandRequests bounds floor (allowance / 4))
     (firstPlan : EndpointPlan firstSample firstFloor firstAllocation)
     (lastPlan : EndpointPlan lastSample lastFloor lastAllocation)
     (startInside : patch.box.Contains start.coordinate) (finishInside : patch.box.Contains finish.coordinate)
-    (target : Rational) (positive : 0 < target) :=
-  (attached : EndpointPlan.AttachedPair requests cache firstPlan lastPlan target positive) ×
-  (models : CellModels attached.source start.coordinate finish.coordinate allowance) ×
-  (cell : { original : Cell (parameter := parameter) lifted //
-    original = Cell.ofModels attached.source lifted models startInside finishInside }) ×
-  Query cell.val
-
-namespace Preparation
-
-variable {requests : IntegrandRequests bounds floor (allowance / 4)}
-variable {firstPlan : EndpointPlan firstSample firstFloor firstAllocation}
-variable {lastPlan : EndpointPlan lastSample lastFloor lastAllocation}
-variable {startInside : patch.box.Contains start.coordinate} {finishInside : patch.box.Contains finish.coordinate}
-variable {positive : 0 < target}
-
-/-- Read both actual endpoint attachments and their single retained original source request. -/
-@[expose] def attached
-    (prepared : Preparation (cache := cache) (lifted := lifted)
-      requests firstPlan lastPlan startInside finishInside target positive) :
-    EndpointPlan.AttachedPair requests cache firstPlan lastPlan target positive := prepared.1
-
-/-- Read the identical retained coordinate and six polynomial pullbacks of that selected original model. -/
-@[expose] def models
-    (prepared : Preparation (cache := cache) (lifted := lifted)
-      requests firstPlan lastPlan startInside finishInside target positive) :
-    CellModels prepared.attached.source start.coordinate finish.coordinate allowance := prepared.2.1
-
-/-- Read the original spatial source Cell without constructing another request or cell list. -/
-@[expose] def cell
-    (prepared : Preparation (cache := cache) (lifted := lifted)
-      requests firstPlan lastPlan startInside finishInside target positive) :
-    Cell (parameter := parameter) lifted := prepared.2.2.1.val
-
-/-- The original Cell retains the complete selected source, six-model cache and physical endpoint admission. -/
-theorem cell_eq
-    (prepared : Preparation (cache := cache) (lifted := lifted)
-      requests firstPlan lastPlan startInside finishInside target positive) :
-    prepared.cell = Cell.ofModels prepared.attached.source lifted prepared.models startInside finishInside :=
-  prepared.2.2.1.property
-
-/-- Read the existing six-channel query tied to this identical complete original Cell. -/
-@[expose] def query
-    (prepared : Preparation (cache := cache) (lifted := lifted)
-      requests firstPlan lastPlan startInside finishInside target positive) :
-    Query prepared.cell := prepared.2.2.2
-
-end Preparation
+    (target : Rational) (positive : 0 < target) where
+  /-- Both actual endpoint attachments and their single retained original source request. -/
+  attached : EndpointPlan.AttachedPair requests cache firstPlan lastPlan target positive
+  /-- The retained coordinate and six polynomial pullbacks of that selected original model. -/
+  models : CellModels attached.source start.coordinate finish.coordinate allowance
+  /-- The original spatial source Cell built from the selected source and six-model cache. -/
+  cell : Cell (parameter := parameter) lifted
+  /-- The original Cell retains the complete selected source, six-model cache and physical endpoint admission. -/
+  cell_eq : cell = Cell.ofModels attached.source lifted models startInside finishInside
+  /-- The existing six-channel query tied to this identical complete original Cell. -/
+  query : Query cell
 
 variable (lifted)
 
@@ -109,7 +74,7 @@ def prepare
   let cell := Cell.ofModels attached.source lifted models startInside finishInside
   let query := Query.ofModels attached.source models startInside finishInside requests allowancePositive
     attached.integrands_paid cell rfl
-  ⟨attached, models, ⟨cell, rfl⟩, query⟩
+  ⟨attached, models, cell, rfl, query⟩
 
 end Purelib.Curves.Legendre.Periods.Jets.Source.Cell
 

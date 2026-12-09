@@ -10,7 +10,7 @@ import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-public import Purelib.RootIsolation.SquareRoot.Grid.Branch.Location
+public import Purelib.RootIsolation.Grid.Branch.Location
 public import Purelib.Polynomial.Geometry.Grid.Extension
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
@@ -20,7 +20,6 @@ import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Geometry.Grid.Inclusion.CellParents
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
 
@@ -48,8 +47,8 @@ open Purelib.Geometry
 open Purelib.Polynomial.Geometry
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.FromStates
-open Purelib.RootIsolation.SquareRoot.Grid.Branch
-open Purelib.RootIsolation.SquareRoot.Grid.Branch.Location
+open Purelib.RootIsolation.Grid.Branch
+open Purelib.RootIsolation.Grid.Branch.Location
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
@@ -59,7 +58,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchGrid
   (branchGrid refinedState_mem_branchStates)
 open _root_.Purelib.Polynomial.Geometry.Grid.FromStates
   (ofStates_x_bounds ofStates_y_bounds)
-open Purelib.RootIsolation.SquareRoot.Grid.Branch.Location (BranchBudget BranchLocation)
+open Purelib.RootIsolation.Grid.Branch.Location (BranchBudget BranchLocation)
 open Purelib.Polynomial.Geometry.Grid.Extension (CoordinateInclusion)
 
 namespace BranchCellBank

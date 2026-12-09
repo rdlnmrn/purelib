@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Topology.Surface.Triangulation.EdgeSplit.Interior.Gluing
+import Purelib.Topology.Surface.Triangulation.EdgeSplit.Interior.Gluing
 public import Purelib.Topology.Surface.Triangulation.Subdivision
 
 /-! # Refine one directed original paired boundary occurrence into three -/

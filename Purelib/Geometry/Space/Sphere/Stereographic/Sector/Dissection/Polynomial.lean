@@ -4,7 +4,7 @@ public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Triangle.Radial
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Polynomial
 public import Purelib.Geometry.Space.Sphere.Stereographic.Primitive.Polynomial.Pullback
 public import Purelib.Geometry.Rational.Box.Polynomial.Green
-public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Boundary.Polynomial
+import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Boundary.Polynomial
 import Purelib.Geometry.Space.Sphere.Stereographic.Primitive.Polynomial.Pullback.Bounds
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Polynomial.Differential
 import Purelib.Polynomial.Multivariate.Rational.Integral.Bounds
@@ -307,7 +307,7 @@ theorem moments_kernel_error_le {capMap : RationalMap} {boundaries : Boundaries}
         (center x y - model.eval (Point.environment ⟨x, y⟩)) ^ 2 ≤ modelError) :
       (Sparse.rectangleIntegral Box.unit target - Sparse.rectangleIntegral Box.unit model) ^ 2 ≤
         8 * (targetError + modelError) := by
-    have estimate := Sparse.rectangleIntegral_sq_le Box.unit (Sparse.sub target model)
+    have estimate := Sparse.rectangleIntegral_sq_le_four Box.unit (Sparse.sub target model)
       (2 * (targetError + modelError)) (by
         intro x y xl xu yl yu
         rewrite [Sparse.eval_sub]

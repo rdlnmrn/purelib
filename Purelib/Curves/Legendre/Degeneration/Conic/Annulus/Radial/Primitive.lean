@@ -1,5 +1,6 @@
 module
 
+import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Factorization
 public import Purelib.Approximation.Gaussian.Provenance.Power
@@ -51,30 +52,55 @@ def squareIdentity (reading : Transport.Reading actual time inside) (prepared : 
       ((Paths.polynomial parameter).eval (point site parameter 2 (Waist.direction quarter time) positive).base) :=
   PowerIdentity.transport (PowerIdentity.ofSquare reading.lift.square) prepared.equivalent.symm
 
+set_option genInjectivity false in
+/-- Factory equalities for original numerical, reduced-coefficient and uncancelled factored primitive evaluators. -/
+structure ValuesLaws (primitive : OddPowerDifferential (Paths.polynomial parameter))
+    (reading : Transport.Reading actual time inside) (prepared : Division.Prepared reading.lift.value)
+    (identity : PowerIdentity prepared.denominator 2
+      ((Paths.polynomial parameter).eval
+        (point site parameter 2 (Waist.direction quarter time) positive).base))
+    (interpretation : Expression.Denotation primitive.coefficient
+      (point site parameter 2 (Waist.direction quarter time) positive).base prepared.denominator)
+    (value factored : CoherentNamed) : Prop where
+  /-- The retained prepared-sheet identity is the original square transport factory. -/
+  identity_eq : identity = squareIdentity reading prepared
+  /-- The retained interpretation is its exact original factory at the same cached coefficient and sheet identity. -/
+  interpretation_eq : interpretation =
+    primitive.interpret (point site parameter 2 (Waist.direction quarter time) positive).base
+      prepared.denominator identity prepared.apart
+  /-- The actual primitive evaluator is the original numerical factory on the same prepared sheet. -/
+  value_eq : value =
+    primitive.value (point site parameter 2 (Waist.direction quarter time) positive).base
+      prepared.denominator prepared.apart
+  /-- The factored cache is the same original evaluator specialization with its complete odd reciprocal power. -/
+  factored_eq : factored =
+    primitive.factorizedValue (point site parameter 2 (Waist.direction quarter time) positive).base
+      reading.lift.unitRoot.value reading.lift.unitRoot.apart
+      (point site parameter 2 (Waist.direction quarter time) positive).ordinate
+      (point site parameter 2 (Waist.direction quarter time) positive).ordinate⁻¹
+
+set_option genInjectivity false in
 /-- Retain original numerical, reduced-coefficient and uncancelled factored primitive evaluators at one identical lift.
 
 The original primitive's polynomial index and cached coefficient expression
 remain indices. Each value is its complete original factory, and every factory
 consumes the same retained preparation or original cofactor certificate once.
 -/
-@[expose] def Values (primitive : OddPowerDifferential (Paths.polynomial parameter))
-    (reading : Transport.Reading actual time inside) (prepared : Division.Prepared reading.lift.value) :=
-  Σ identity : { retained : PowerIdentity prepared.denominator 2
-        ((Paths.polynomial parameter).eval
-          (point site parameter 2 (Waist.direction quarter time) positive).base) //
-      retained = squareIdentity reading prepared },
-    { interpretation : Expression.Denotation primitive.coefficient
-          (point site parameter 2 (Waist.direction quarter time) positive).base prepared.denominator //
-        interpretation = primitive.interpret
-          (point site parameter 2 (Waist.direction quarter time) positive).base
-          prepared.denominator identity.val prepared.apart } ×
-      { value : CoherentNamed // value = primitive.value
-          (point site parameter 2 (Waist.direction quarter time) positive).base prepared.denominator prepared.apart } ×
-        { factored : CoherentNamed // factored = primitive.factorizedValue
-          (point site parameter 2 (Waist.direction quarter time) positive).base
-          reading.lift.unitRoot.value reading.lift.unitRoot.apart
-          (point site parameter 2 (Waist.direction quarter time) positive).ordinate
-          (point site parameter 2 (Waist.direction quarter time) positive).ordinate⁻¹ }
+structure Values (primitive : OddPowerDifferential (Paths.polynomial parameter))
+    (reading : Transport.Reading actual time inside) (prepared : Division.Prepared reading.lift.value) where
+  /-- The original finite-power identity retained on the exact prepared full-sheet channel. -/
+  identity : PowerIdentity prepared.denominator 2
+    ((Paths.polynomial parameter).eval
+      (point site parameter 2 (Waist.direction quarter time) positive).base)
+  /-- The actual interpretation of the original unchanged reduced coefficient-expression cache. -/
+  interpretation : Expression.Denotation primitive.coefficient
+    (point site parameter 2 (Waist.direction quarter time) positive).base prepared.denominator
+  /-- The independently retained original productive primitive coefficient evaluator. -/
+  value : CoherentNamed
+  /-- The actual uncancelled coefficient specialization on the identical original cofactor channel. -/
+  factored : CoherentNamed
+  /-- Factory equalities certifying the four retained primitive evaluators. -/
+  laws : ValuesLaws primitive reading prepared identity interpretation value factored
 
 namespace Values
 
@@ -91,46 +117,38 @@ def build (primitive : OddPowerDifferential (Paths.polynomial parameter))
     reading.lift.unitRoot.value reading.lift.unitRoot.apart
     (point site parameter 2 (Waist.direction quarter time) positive).ordinate
     (point site parameter 2 (Waist.direction quarter time) positive).ordinate⁻¹
-  ⟨⟨identity, rfl⟩, ⟨⟨interpretation, rfl⟩, ⟨⟨value, rfl⟩, ⟨factored, rfl⟩⟩⟩⟩
+  ⟨identity, interpretation, value, factored, ⟨rfl, rfl, rfl, rfl⟩⟩
 
 variable {primitive : OddPowerDifferential (Paths.polynomial parameter)}
 variable {reading : Transport.Reading actual time inside} {prepared : Division.Prepared reading.lift.value}
 
-/-- Read the original finite-power identity retained on the exact prepared full-sheet channel. -/
-@[expose] def identity (values : Values primitive reading prepared) : PowerIdentity prepared.denominator 2
-    ((Paths.polynomial parameter).eval
-      (point site parameter 2 (Waist.direction quarter time) positive).base) := values.1.val
-
-/-- Read the actual interpretation of the original unchanged reduced coefficient-expression cache. -/
-@[expose] def interpretation (values : Values primitive reading prepared) : Expression.Denotation primitive.coefficient
-    (point site parameter 2 (Waist.direction quarter time) positive).base prepared.denominator := values.2.1.val
-
-/-- Read the independently retained original productive primitive coefficient evaluator. -/
-@[expose] def value (values : Values primitive reading prepared) : CoherentNamed := values.2.2.1.val
-
-/-- Read the actual uncancelled coefficient specialization on the identical original cofactor channel. -/
-@[expose] def factored (values : Values primitive reading prepared) : CoherentNamed := values.2.2.2.val
-
 /-- The retained prepared-sheet identity is the original square transport factory. -/
 theorem identity_eq (values : Values primitive reading prepared) :
-    values.identity = squareIdentity reading prepared := values.1.property
+    values.identity = squareIdentity reading prepared :=
+  values.laws.identity_eq
 
 /-- The retained interpretation is its exact original factory at the same cached coefficient and sheet identity. -/
-theorem interpretation_eq (values : Values primitive reading prepared) : values.interpretation =
-    primitive.interpret (point site parameter 2 (Waist.direction quarter time) positive).base
-      prepared.denominator values.identity prepared.apart := values.2.1.property
+theorem interpretation_eq (values : Values primitive reading prepared) :
+    values.interpretation =
+      primitive.interpret (point site parameter 2 (Waist.direction quarter time) positive).base
+        prepared.denominator values.identity prepared.apart :=
+  values.laws.interpretation_eq
 
 /-- The actual primitive evaluator is the original numerical factory on the same prepared sheet. -/
-theorem value_eq (values : Values primitive reading prepared) : values.value =
-    primitive.value (point site parameter 2 (Waist.direction quarter time) positive).base
-      prepared.denominator prepared.apart := values.2.2.1.property
+theorem value_eq (values : Values primitive reading prepared) :
+    values.value =
+      primitive.value (point site parameter 2 (Waist.direction quarter time) positive).base
+        prepared.denominator prepared.apart :=
+  values.laws.value_eq
 
 /-- The factored cache is the same original evaluator specialization with its complete odd reciprocal power. -/
-theorem factored_eq (values : Values primitive reading prepared) : values.factored =
-    primitive.factorizedValue (point site parameter 2 (Waist.direction quarter time) positive).base
-      reading.lift.unitRoot.value reading.lift.unitRoot.apart
-      (point site parameter 2 (Waist.direction quarter time) positive).ordinate
-      (point site parameter 2 (Waist.direction quarter time) positive).ordinate⁻¹ := values.2.2.2.property
+theorem factored_eq (values : Values primitive reading prepared) :
+    values.factored =
+      primitive.factorizedValue (point site parameter 2 (Waist.direction quarter time) positive).base
+        reading.lift.unitRoot.value reading.lift.unitRoot.apart
+        (point site parameter 2 (Waist.direction quarter time) positive).ordinate
+        (point site parameter 2 (Waist.direction quarter time) positive).ordinate⁻¹ :=
+  values.laws.factored_eq
 
 /-- Both retained primitive evaluators agree through the original coefficient interpretation machinery. -/
 def agrees_interpretation (values : Values primitive reading prepared) :

@@ -7,6 +7,7 @@ import Purelib.Geometry.Space.Sphere.Stereographic.Cells
 import Purelib.Integration.Polynomial.Gaussian.Segment.Rational
 import Purelib.Integration.Program.Gaussian.Combination
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Logarithm.Loop
+import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchor.Unit
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
@@ -26,6 +27,8 @@ caches and independently read nonzero finite moments and source samples.
 -/
 
 namespace TestPurelib.Geometry.SphereDissectionIntegral
+
+open Purelib.Approximation.Gaussian.Coherent.Additive.Sum (sumNamed)
 
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -72,7 +75,7 @@ example (index : Quadrant) {request : Purelib.Integration.CertifiedProgram.Reque
 
 /-- The original eight-face source sum is the proved two-period output of the same actual original source banks. -/
 example : Equivalence.NamedEquivalent
-    (PeriodMatrix.sumNamed fun face : Fin 8 => CoherentNamed.add
+    (sumNamed fun face : Fin 8 => CoherentNamed.add
       (trianglePrograms.get (Cells.quadrant face)).output (capPrograms.get (Cells.quadrant face)).output).name
     (CoherentNamed.add (RefinementProgram.outputSum realPeriodPrograms)
       (RefinementProgram.outputSum realPeriodPrograms)).name := sphere_two_periods

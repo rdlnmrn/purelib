@@ -53,7 +53,7 @@ theorem inside (request : Norm.Radial.Request radius parameters.rootBoundTotal b
     (collar : width ^ 2 < (Norm.Basic.normSq (nodes[index.val]'(sampled.matched.nodeBound index)) - 1) ^ 2)
     (inside : Norm.Basic.normSq (nodes[index.val]'(sampled.matched.nodeBound index)) < 1) :
     Norm.Basic.normSq (sampled.realization.finalReading.read (tower.blocks[index.val]'index.isLt).point) ≤
-      request.ceiling :=
+      request.collar.ceiling :=
   request.inside _ _ candidateBounded (sampled.realization.root_normSq_le index) collar inside
     (sampled.displacement request index) (le_refl request.cap)
 
@@ -63,7 +63,7 @@ theorem outside (request : Norm.Radial.Request radius parameters.rootBoundTotal 
     (candidateBounded : Norm.Basic.normSq (nodes[index.val]'(sampled.matched.nodeBound index)) ≤ radius)
     (collar : width ^ 2 < (Norm.Basic.normSq (nodes[index.val]'(sampled.matched.nodeBound index)) - 1) ^ 2)
     (outside : 1 < Norm.Basic.normSq (nodes[index.val]'(sampled.matched.nodeBound index))) :
-    request.floor ≤
+    request.collar.floor ≤
       Norm.Basic.normSq (sampled.realization.finalReading.read (tower.blocks[index.val]'index.isLt).point) :=
   request.outside _ _ candidateBounded (sampled.realization.root_normSq_le index) collar outside
     (sampled.displacement request index) (le_refl request.cap)

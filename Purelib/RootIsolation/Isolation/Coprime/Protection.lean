@@ -10,7 +10,7 @@ public import Purelib.Polynomial.Dense.Gaussian.Coprime.Bounds.Protection
 import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 public import Purelib.RootIsolation.Track.Basic
-public import Purelib.RootIsolation.State.WindingOne.Coprime
+import Purelib.RootIsolation.State.WindingOne.Coprime
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Boundary

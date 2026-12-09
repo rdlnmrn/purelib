@@ -78,8 +78,8 @@ public theorem linearPointFromReadings_affine_distance (signs : FaceSigns vertic
   have observed := scalar observation observationCap observationBound
   have paid := first.atTime_affine_distance last observation (first.affineZero readings)
     (last.affineZero readings) firstInside.1.le firstInside.2.le lastInside.1.le lastInside.2.le observed.1 observed.2
-  rw [signs.linearPointFromReadings_eq_atTime left leftMixed readings original (signed first).1 (signed first).2,
-    signs.linearPointFromReadings_eq_atTime right rightMixed readings original (signed last).1 (signed last).2]
+  rw [signs.linearPointFromReadings_eq_atTime left leftMixed readings original,
+    signs.linearPointFromReadings_eq_atTime right rightMixed readings original]
   have clockNonnegative := (Arithmetic.abs_nonneg_direct _).trans clock
   exact paid.trans (Arithmetic.add_le_add_direct (Basic.le_refl _)
     ((Arithmetic.mul_le_mul_of_nonneg_right_direct clock (Arithmetic.abs_nonneg_direct _)).trans

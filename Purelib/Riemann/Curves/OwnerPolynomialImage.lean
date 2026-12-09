@@ -93,26 +93,27 @@ def valueImage (edge : Edge polynomial first last start finish) :
     Edge Monomial.Coordinate.coordinatePolynomial first last (polynomial.eval start) (polynomial.eval finish) where
   data := {
     rootNorm := edge.data.rootNorm
-    rootNorm_eq := edge.data.rootNorm_eq
     distance := edge.data.distance
-    distance_eq := edge.data.distance_eq
     residual := edge.data.residual
-    residual_eq := by rw [Monomial.Coordinate.coordinatePolynomial_eval]; exact edge.data.residual_eq
     variation := Dense.Basic.DensePolynomial.scale (polynomial.eval finish - polynomial.eval start)
       Monomial.Coordinate.coordinatePolynomial
-    variation_eq := by
-      intro time
-      rw [Dense.Basic.DensePolynomial.eval_scale, Monomial.Coordinate.coordinatePolynomial_eval,
-        Monomial.Coordinate.coordinatePolynomial_eval, Monomial.Coordinate.coordinatePolynomial_eval]
-      unfold Affine.line
-      ring1
     movementBound := edge.data.movementBound
-    movementBound_valid := by
-      intro time inside
-      rw [Dense.Basic.DensePolynomial.eval_scale, Monomial.Coordinate.coordinatePolynomial_eval]
-      have endpoint := edge.data.movement_le (time := 1) (by constructor <;> decide)
-      rw [Affine.Segment.line_segment_one] at endpoint
-      exact (scaled_movement _ time inside).trans endpoint }
+    laws :=
+      { rootNorm_eq := edge.data.rootNorm_eq
+        distance_eq := edge.data.distance_eq
+        residual_eq := by rw [Monomial.Coordinate.coordinatePolynomial_eval]; exact edge.data.residual_eq
+        variation_eq := by
+          intro time
+          rw [Dense.Basic.DensePolynomial.eval_scale, Monomial.Coordinate.coordinatePolynomial_eval,
+            Monomial.Coordinate.coordinatePolynomial_eval, Monomial.Coordinate.coordinatePolynomial_eval]
+          unfold Affine.line
+          ring1
+        movementBound_valid := by
+          intro time inside
+          rw [Dense.Basic.DensePolynomial.eval_scale, Monomial.Coordinate.coordinatePolynomial_eval]
+          have endpoint := edge.data.movement_le (time := 1) (by constructor <;> decide)
+          rw [Affine.Segment.line_segment_one] at endpoint
+          exact (scaled_movement _ time inside).trans endpoint } }
   checked := edge.checked
 
 open Purelib.Polynomial in
@@ -225,15 +226,19 @@ The original retained tails, readiness indices and realized checked edge are rei
 evaluation equality; no root or tail is selected again. -/
 def valueImage (link : OwnerLink polynomial start finish left right) :
     OwnerLink Monomial.Coordinate.coordinatePolynomial (polynomial.eval start) (polynomial.eval finish) (valueOwner
-      left) (valueOwner right) :=
-  let firstEq := (Monomial.Coordinate.coordinatePolynomial_eval (polynomial.eval start)).symm
-  let lastEq := (Monomial.Coordinate.coordinatePolynomial_eval (polynomial.eval finish)).symm
-  have firstBound : (reindexTail firstEq link.leftTail).first ≤ link.leftIndex :=
-    (reindexTail_first firstEq link.leftTail).trans_le link.left_ge
-  have lastBound : (reindexTail lastEq link.rightTail).first ≤ link.rightIndex :=
-    (reindexTail_first lastEq link.rightTail).trans_le link.right_ge
-  ⟨reindexTail firstEq link.leftTail, reindexTail lastEq link.rightTail, link.leftIndex,
-    link.rightIndex, firstBound, lastBound, realizeValueImage link⟩
+      left) (valueOwner right) := by
+  unfold valueOwner
+  exact
+    { leftSide :=
+        { tail := reindexTail (Monomial.Coordinate.coordinatePolynomial_eval (polynomial.eval start)).symm link.leftTail
+          index := link.leftIndex
+          index_ge := (reindexTail_first _ link.leftTail).trans_le link.left_ge }
+      rightSide :=
+        { tail := reindexTail (Monomial.Coordinate.coordinatePolynomial_eval (polynomial.eval finish)).symm
+            link.rightTail
+          index := link.rightIndex
+          index_ge := (reindexTail_first _ link.rightTail).trans_le link.right_ge }
+      realize := realizeValueImage link }
 
 /-- The original retained owner link and its polynomial-value image have the same doubled winding. -/
 theorem valueImage_winding (link : OwnerLink polynomial start finish left right) :

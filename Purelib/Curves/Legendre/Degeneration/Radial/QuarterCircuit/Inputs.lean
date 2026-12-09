@@ -114,15 +114,43 @@ theorem ten_le : 10 ≤ depth.val := by
 
 end Depth
 
-/-- Four complete original coarse caches are retained before choosing any finer layer. -/
-@[expose] def CoarseCircuit :=
-  Coarse circuit.first × (Coarse circuit.second × (Coarse circuit.third × Coarse circuit.fourth))
+section
 
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
+open Purelib.Riemann.RootContinuation
+
+attribute [local irreducible]
+  Purelib.Curves.Legendre.Paths.polynomial
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+  Fraction.mul Fraction.add Fraction.sub Fraction.square
+
+set_option genInjectivity false in
+/-- Four complete original coarse caches are retained before choosing any finer layer. -/
+structure CoarseCircuit where
+  /-- The retained depth-seven coarse envelope cache on the first quarter. -/
+  first : Coarse circuit.first
+  /-- The retained depth-seven coarse envelope cache on the second quarter. -/
+  second : Coarse circuit.second
+  /-- The retained depth-seven coarse envelope cache on the third quarter. -/
+  third : Coarse circuit.third
+  /-- The retained depth-seven coarse envelope cache on the fourth quarter. -/
+  fourth : Coarse circuit.fourth
+
+set_option genInjectivity false in
 /-- All four scalar depth choices are retained before the first new layer observation. -/
-@[expose] def DepthCircuit (coarse : CoarseCircuit (circuit := circuit)) (accuracy target : AccuracyRequest) :=
-  Depth data coarse.1 accuracy target ×
-    (Depth data coarse.2.1 accuracy target ×
-      (Depth data coarse.2.2.1 accuracy target × Depth data coarse.2.2.2 accuracy target))
+structure DepthCircuit (coarse : CoarseCircuit (circuit := circuit)) (accuracy target : AccuracyRequest) where
+  /-- The retained sufficient depth choice on the first quarter. -/
+  first : Depth data coarse.first accuracy target
+  /-- The retained sufficient depth choice on the second quarter. -/
+  second : Depth data coarse.second accuracy target
+  /-- The retained sufficient depth choice on the third quarter. -/
+  third : Depth data coarse.third accuracy target
+  /-- The retained sufficient depth choice on the fourth quarter. -/
+  fourth : Depth data coarse.fourth accuracy target
+
+end
 
 variable (row : Fin 6)
 variable (sourceFactories : SourceFactories circuit) (targetFactories : TargetFactories circuit)
@@ -134,38 +162,65 @@ variable (sourceFactories : SourceFactories circuit) (targetFactories : TargetFa
   match quarter with
   | .first => { retained : Input.Numerical (data := data row) circuit.first //
       retained = Input.Numerical.ofQueries (leg := circuit.first) (data := data row) accuracy
-        depths.1.val depths.1.enough (sourceQuery sourceFactories .first) (targetQuery targetFactories .first) }
+        depths.first.val depths.first.enough (sourceQuery sourceFactories .first)
+        (targetQuery targetFactories .first) }
   | .second => { retained : Input.Numerical (data := data row) circuit.second //
       retained = Input.Numerical.ofQueries (leg := circuit.second) (data := data row) accuracy
-        depths.2.1.val depths.2.1.enough (sourceQuery sourceFactories .second) (targetQuery targetFactories .second) }
+        depths.second.val depths.second.enough (sourceQuery sourceFactories .second)
+        (targetQuery targetFactories .second) }
   | .third => { retained : Input.Numerical (data := data row) circuit.third //
       retained = Input.Numerical.ofQueries (leg := circuit.third) (data := data row) accuracy
-        depths.2.2.1.val depths.2.2.1.enough (sourceQuery sourceFactories .third) (targetQuery targetFactories .third) }
+        depths.third.val depths.third.enough (sourceQuery sourceFactories .third)
+        (targetQuery targetFactories .third) }
   | .fourth => { retained : Input.Numerical (data := data row) circuit.fourth //
       retained = Input.Numerical.ofQueries (leg := circuit.fourth) (data := data row) accuracy
-        depths.2.2.2.val depths.2.2.2.enough
+        depths.fourth.val depths.fourth.enough
         (sourceQuery sourceFactories .fourth) (targetQuery targetFactories .fourth) }
 
 end FineInputs
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
+open Purelib.Riemann.RootContinuation
+
+attribute [local irreducible]
+  Purelib.Curves.Legendre.Paths.polynomial
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+  Fraction.mul Fraction.add Fraction.sub Fraction.square
+
+set_option genInjectivity false in
 /-- Four genuine fine inputs retain the requests, coarse caches, paid depths and complete endpoint query factories.
 
 The first two levels are complete requests and an allocation computed before
 any fine observations. The four actual numerical inputs are the original
 ofQueries results, not transported old Steps or caller-supplied successes.
 -/
-@[expose] def FineInputs (circuit : Transport.Circuit site parameter)
+structure FineInputs (circuit : Transport.Circuit site parameter)
     (data : (index : Fin 6) →
       Bounds.Data site parameter (Specification.Table.forms parameter index))
     (row : Fin 6) (accuracy target : AccuracyRequest)
-    (sourceFactories : FineInputs.SourceFactories circuit) (targetFactories : FineInputs.TargetFactories circuit) :=
-  Σ requests : { retained : AccuracyRequest × AccuracyRequest // retained = (accuracy, target) },
-    Σ coarse : FineInputs.CoarseCircuit (circuit := circuit),
-      Σ depths : FineInputs.DepthCircuit data coarse requests.val.1 requests.val.2,
-        FineInputs.Observed data row sourceFactories targetFactories requests.val.1 depths .first ×
-          (FineInputs.Observed data row sourceFactories targetFactories requests.val.1 depths .second ×
-            (FineInputs.Observed data row sourceFactories targetFactories requests.val.1 depths .third ×
-              FineInputs.Observed data row sourceFactories targetFactories requests.val.1 depths .fourth))
+    (sourceFactories : FineInputs.SourceFactories circuit) (targetFactories : FineInputs.TargetFactories circuit) where
+  /-- The complete original public accuracy and target values used before all fine observations. -/
+  requests : AccuracyRequest × AccuracyRequest
+  /-- The retained accuracy and target are the original public request values. -/
+  requests_eq : requests = (accuracy, target)
+  /-- The identical four complete coarse envelope caches and their original factories. -/
+  coarse : FineInputs.CoarseCircuit (circuit := circuit)
+  /-- The identical four pre-observation sufficient depth choices on those same request/cache owners. -/
+  depths : FineInputs.DepthCircuit data coarse requests.1 requests.2
+  /-- The first observed fine numerical layer and its original `ofQueries` factory receipt. -/
+  firstObserved : FineInputs.Observed data row sourceFactories targetFactories requests.1 depths .first
+  /-- The second observed fine numerical layer and its original `ofQueries` factory receipt. -/
+  secondObserved : FineInputs.Observed data row sourceFactories targetFactories requests.1 depths .second
+  /-- The third observed fine numerical layer and its original `ofQueries` factory receipt. -/
+  thirdObserved : FineInputs.Observed data row sourceFactories targetFactories requests.1 depths .third
+  /-- The fourth observed fine numerical layer and its original `ofQueries` factory receipt. -/
+  fourthObserved : FineInputs.Observed data row sourceFactories targetFactories requests.1 depths .fourth
+
+end
 
 namespace FineInputs
 
@@ -191,23 +246,22 @@ def acquire (circuit : Transport.Circuit site parameter)
   let coarseFourth := Numerators.build (quarter := .fourth) circuit.fourth.regular 7
     UniformPrimitiveMesh.firstEndpoint UniformPrimitiveMesh.lastEndpoint
   let coarse : CoarseCircuit (circuit := circuit) :=
-    (⟨coarseFirst, rfl⟩, ⟨coarseSecond, rfl⟩, ⟨coarseThird, rfl⟩, ⟨coarseFourth, rfl⟩)
+    ⟨⟨coarseFirst, rfl⟩, ⟨coarseSecond, rfl⟩, ⟨coarseThird, rfl⟩, ⟨coarseFourth, rfl⟩⟩
   let firstDepth := max (Numerators.minimum data coarseFirst accuracy target) 10
   let secondDepth := max (Numerators.minimum data coarseSecond accuracy target) 10
   let thirdDepth := max (Numerators.minimum data coarseThird accuracy target) 10
   let fourthDepth := max (Numerators.minimum data coarseFourth accuracy target) 10
   let depths : DepthCircuit data coarse accuracy target :=
-    (⟨firstDepth, rfl⟩, ⟨secondDepth, rfl⟩, ⟨thirdDepth, rfl⟩, ⟨fourthDepth, rfl⟩)
+    ⟨⟨firstDepth, rfl⟩, ⟨secondDepth, rfl⟩, ⟨thirdDepth, rfl⟩, ⟨fourthDepth, rfl⟩⟩
   let first := Input.Numerical.ofQueries (leg := circuit.first) (data := data row) accuracy
-    firstDepth depths.1.enough (sourceQuery sourceFactories .first) (targetQuery targetFactories .first)
+    firstDepth depths.first.enough (sourceQuery sourceFactories .first) (targetQuery targetFactories .first)
   let second := Input.Numerical.ofQueries (leg := circuit.second) (data := data row) accuracy
-    secondDepth depths.2.1.enough (sourceQuery sourceFactories .second) (targetQuery targetFactories .second)
+    secondDepth depths.second.enough (sourceQuery sourceFactories .second) (targetQuery targetFactories .second)
   let third := Input.Numerical.ofQueries (leg := circuit.third) (data := data row) accuracy
-    thirdDepth depths.2.2.1.enough (sourceQuery sourceFactories .third) (targetQuery targetFactories .third)
+    thirdDepth depths.third.enough (sourceQuery sourceFactories .third) (targetQuery targetFactories .third)
   let fourth := Input.Numerical.ofQueries (leg := circuit.fourth) (data := data row) accuracy
-    fourthDepth depths.2.2.2.enough (sourceQuery sourceFactories .fourth) (targetQuery targetFactories .fourth)
-  ⟨⟨(accuracy, target), rfl⟩, coarse, depths,
-    (⟨first, rfl⟩, ⟨second, rfl⟩, ⟨third, rfl⟩, ⟨fourth, rfl⟩)⟩
+    fourthDepth depths.fourth.enough (sourceQuery sourceFactories .fourth) (targetQuery targetFactories .fourth)
+  ⟨(accuracy, target), rfl, coarse, depths, ⟨first, rfl⟩, ⟨second, rfl⟩, ⟨third, rfl⟩, ⟨fourth, rfl⟩⟩
 
 /-- Authenticate and observe a GIVEN original four-quarter circuit without executing its constructor again. -/
 def ofQuarters (circuit : Transport.Circuit site parameter)
@@ -280,32 +334,19 @@ def ofCircuitBuild (circuit : Transport.Circuit site parameter)
     cases same
     exact Transport.Circuit.build_target_eq site parameter regular bound)
 
-
 variable (kept : FineInputs circuit data row accuracy target sourceFactories targetFactories)
 
-/-- Read the complete original public accuracy and target values used before all fine observations. -/
-@[expose] def requests : AccuracyRequest × AccuracyRequest := kept.1.val
-
-/-- The retained accuracy and target are the original public request values. -/
-theorem requests_eq : kept.requests = (accuracy, target) := kept.1.property
-
-/-- Read the identical four complete coarse envelope caches and their original factories. -/
-@[expose] def coarse : CoarseCircuit (circuit := circuit) := kept.2.1
-
-/-- Read the identical four pre-observation sufficient depth choices on those same request/cache owners. -/
-@[expose] def depths : DepthCircuit data kept.coarse kept.requests.1 kept.requests.2 := kept.2.2.1
-
 /-- Read the first actual fine numerical input without any midpoint or source observation. -/
-@[expose] def firstNumerical : Input.Numerical (data := data row) circuit.first := kept.2.2.2.1.val
+@[expose] def firstNumerical : Input.Numerical (data := data row) circuit.first := kept.firstObserved.val
 
 /-- Read the second actual fine numerical input without any midpoint or source observation. -/
-@[expose] def secondNumerical : Input.Numerical (data := data row) circuit.second := kept.2.2.2.2.1.val
+@[expose] def secondNumerical : Input.Numerical (data := data row) circuit.second := kept.secondObserved.val
 
 /-- Read the third actual fine numerical input without any midpoint or source observation. -/
-@[expose] def thirdNumerical : Input.Numerical (data := data row) circuit.third := kept.2.2.2.2.2.1.val
+@[expose] def thirdNumerical : Input.Numerical (data := data row) circuit.third := kept.thirdObserved.val
 
 /-- Read the fourth actual fine numerical input without any midpoint or source observation. -/
-@[expose] def fourthNumerical : Input.Numerical (data := data row) circuit.fourth := kept.2.2.2.2.2.2.val
+@[expose] def fourthNumerical : Input.Numerical (data := data row) circuit.fourth := kept.fourthObserved.val
 
 /-- The first input retains the actual original differential and bounds together with its complete numerical cache. -/
 @[expose] def first : Input.Fine circuit.first :=
@@ -325,158 +366,158 @@ theorem requests_eq : kept.requests = (accuracy, target) := kept.1.property
 
 /-- The first retained numerical cache is the complete original once-produced ofQueries value. -/
 theorem first_factory : kept.firstNumerical = Input.Numerical.ofQueries
-    (leg := circuit.first) (data := data row) kept.requests.1 kept.depths.1.val
-    kept.depths.1.enough (sourceQuery sourceFactories .first) (targetQuery targetFactories .first) :=
-  kept.2.2.2.1.property
+    (leg := circuit.first) (data := data row) kept.requests.1 kept.depths.first.val
+    kept.depths.first.enough (sourceQuery sourceFactories .first) (targetQuery targetFactories .first) :=
+  kept.firstObserved.property
 
 /-- The actual first numerical depth pays the SAME fixed-coarse schedule on the original retained requests. -/
 theorem first_minimum_le :
-    Numerators.minimum data kept.coarse.1.val kept.requests.1 kept.requests.2 ≤ kept.firstNumerical.depth := by
+    Numerators.minimum data kept.coarse.first.val kept.requests.1 kept.requests.2 ≤ kept.firstNumerical.depth := by
   rewrite [kept.first_factory]
   exact Eq.subst (motive := fun depth => _ ≤ depth)
     (Input.Numerical.ofQueries_depth (leg := circuit.first) (data := data row)
-      kept.requests.1 kept.depths.1.val kept.depths.1.enough
+      kept.requests.1 kept.depths.first.val kept.depths.first.enough
       (sourceQuery sourceFactories .first) (targetQuery targetFactories .first)).symm
-    kept.depths.1.minimum_le
+    kept.depths.first.minimum_le
 
 /-- The actual first numerical input also pays the independent depth-ten repeat-window condition. -/
 theorem first_ten_le : 10 ≤ kept.firstNumerical.depth := by
   rewrite [kept.first_factory]
   exact Eq.subst (motive := fun depth => _ ≤ depth)
     (Input.Numerical.ofQueries_depth (leg := circuit.first) (data := data row)
-      kept.requests.1 kept.depths.1.val kept.depths.1.enough
+      kept.requests.1 kept.depths.first.val kept.depths.first.enough
       (sourceQuery sourceFactories .first) (targetQuery targetFactories .first)).symm
-    kept.depths.1.ten_le
+    kept.depths.first.ten_le
 
 /-- The first new layer forwards the SAME complete original retained source Reading. -/
 theorem first_source_heq : HEq kept.firstNumerical.initial.source circuit.first.source := by
   rewrite [kept.first_factory]
   exact Input.Numerical.ofQueries_source_heq (leg := circuit.first) (data := data row)
-    kept.requests.1 kept.depths.1.val kept.depths.1.enough
+    kept.requests.1 kept.depths.first.val kept.depths.first.enough
     (sourceQuery sourceFactories .first) (targetQuery targetFactories .first)
 
 /-- The first new input forwards the SAME entire original target-query cache. -/
 theorem first_finish_heq : HEq kept.firstNumerical.finish (targetQuery targetFactories .first) := by
   rewrite [kept.first_factory]
   exact Input.Numerical.ofQueries_finish_heq (leg := circuit.first) (data := data row)
-    kept.requests.1 kept.depths.1.val kept.depths.1.enough
+    kept.requests.1 kept.depths.first.val kept.depths.first.enough
     (sourceQuery sourceFactories .first) (targetQuery targetFactories .first)
 
 /-- The second retained numerical cache is the complete original once-produced ofQueries value. -/
 theorem second_factory : kept.secondNumerical = Input.Numerical.ofQueries
-    (leg := circuit.second) (data := data row) kept.requests.1 kept.depths.2.1.val
-    kept.depths.2.1.enough (sourceQuery sourceFactories .second) (targetQuery targetFactories .second) :=
-  kept.2.2.2.2.1.property
+    (leg := circuit.second) (data := data row) kept.requests.1 kept.depths.second.val
+    kept.depths.second.enough (sourceQuery sourceFactories .second) (targetQuery targetFactories .second) :=
+  kept.secondObserved.property
 
 /-- The actual second numerical depth pays the SAME fixed-coarse schedule on the original retained requests. -/
 theorem second_minimum_le :
-    Numerators.minimum data kept.coarse.2.1.val kept.requests.1 kept.requests.2 ≤ kept.secondNumerical.depth := by
+    Numerators.minimum data kept.coarse.second.val kept.requests.1 kept.requests.2 ≤ kept.secondNumerical.depth := by
   rewrite [kept.second_factory]
   exact Eq.subst (motive := fun depth => _ ≤ depth)
     (Input.Numerical.ofQueries_depth (leg := circuit.second) (data := data row)
-      kept.requests.1 kept.depths.2.1.val kept.depths.2.1.enough
+      kept.requests.1 kept.depths.second.val kept.depths.second.enough
       (sourceQuery sourceFactories .second) (targetQuery targetFactories .second)).symm
-    kept.depths.2.1.minimum_le
+    kept.depths.second.minimum_le
 
 /-- The actual second numerical input also pays the independent depth-ten repeat-window condition. -/
 theorem second_ten_le : 10 ≤ kept.secondNumerical.depth := by
   rewrite [kept.second_factory]
   exact Eq.subst (motive := fun depth => _ ≤ depth)
     (Input.Numerical.ofQueries_depth (leg := circuit.second) (data := data row)
-      kept.requests.1 kept.depths.2.1.val kept.depths.2.1.enough
+      kept.requests.1 kept.depths.second.val kept.depths.second.enough
       (sourceQuery sourceFactories .second) (targetQuery targetFactories .second)).symm
-    kept.depths.2.1.ten_le
+    kept.depths.second.ten_le
 
 /-- The second new layer forwards the SAME complete original retained source Reading. -/
 theorem second_source_heq : HEq kept.secondNumerical.initial.source circuit.second.source := by
   rewrite [kept.second_factory]
   exact Input.Numerical.ofQueries_source_heq (leg := circuit.second) (data := data row)
-    kept.requests.1 kept.depths.2.1.val kept.depths.2.1.enough
+    kept.requests.1 kept.depths.second.val kept.depths.second.enough
     (sourceQuery sourceFactories .second) (targetQuery targetFactories .second)
 
 /-- The second new input forwards the SAME entire original target-query cache. -/
 theorem second_finish_heq : HEq kept.secondNumerical.finish (targetQuery targetFactories .second) := by
   rewrite [kept.second_factory]
   exact Input.Numerical.ofQueries_finish_heq (leg := circuit.second) (data := data row)
-    kept.requests.1 kept.depths.2.1.val kept.depths.2.1.enough
+    kept.requests.1 kept.depths.second.val kept.depths.second.enough
     (sourceQuery sourceFactories .second) (targetQuery targetFactories .second)
 
 /-- The third retained numerical cache is the complete original once-produced ofQueries value. -/
 theorem third_factory : kept.thirdNumerical = Input.Numerical.ofQueries
-    (leg := circuit.third) (data := data row) kept.requests.1 kept.depths.2.2.1.val
-    kept.depths.2.2.1.enough (sourceQuery sourceFactories .third) (targetQuery targetFactories .third) :=
-  kept.2.2.2.2.2.1.property
+    (leg := circuit.third) (data := data row) kept.requests.1 kept.depths.third.val
+    kept.depths.third.enough (sourceQuery sourceFactories .third) (targetQuery targetFactories .third) :=
+  kept.thirdObserved.property
 
 /-- The actual third numerical depth pays the SAME fixed-coarse schedule on the original retained requests. -/
 theorem third_minimum_le :
-    Numerators.minimum data kept.coarse.2.2.1.val kept.requests.1 kept.requests.2 ≤ kept.thirdNumerical.depth := by
+    Numerators.minimum data kept.coarse.third.val kept.requests.1 kept.requests.2 ≤ kept.thirdNumerical.depth := by
   rewrite [kept.third_factory]
   exact Eq.subst (motive := fun depth => _ ≤ depth)
     (Input.Numerical.ofQueries_depth (leg := circuit.third) (data := data row)
-      kept.requests.1 kept.depths.2.2.1.val kept.depths.2.2.1.enough
+      kept.requests.1 kept.depths.third.val kept.depths.third.enough
       (sourceQuery sourceFactories .third) (targetQuery targetFactories .third)).symm
-    kept.depths.2.2.1.minimum_le
+    kept.depths.third.minimum_le
 
 /-- The actual third numerical input also pays the independent depth-ten repeat-window condition. -/
 theorem third_ten_le : 10 ≤ kept.thirdNumerical.depth := by
   rewrite [kept.third_factory]
   exact Eq.subst (motive := fun depth => _ ≤ depth)
     (Input.Numerical.ofQueries_depth (leg := circuit.third) (data := data row)
-      kept.requests.1 kept.depths.2.2.1.val kept.depths.2.2.1.enough
+      kept.requests.1 kept.depths.third.val kept.depths.third.enough
       (sourceQuery sourceFactories .third) (targetQuery targetFactories .third)).symm
-    kept.depths.2.2.1.ten_le
+    kept.depths.third.ten_le
 
 /-- The third new layer forwards the SAME complete original retained source Reading. -/
 theorem third_source_heq : HEq kept.thirdNumerical.initial.source circuit.third.source := by
   rewrite [kept.third_factory]
   exact Input.Numerical.ofQueries_source_heq (leg := circuit.third) (data := data row)
-    kept.requests.1 kept.depths.2.2.1.val kept.depths.2.2.1.enough
+    kept.requests.1 kept.depths.third.val kept.depths.third.enough
     (sourceQuery sourceFactories .third) (targetQuery targetFactories .third)
 
 /-- The third new input forwards the SAME entire original target-query cache. -/
 theorem third_finish_heq : HEq kept.thirdNumerical.finish (targetQuery targetFactories .third) := by
   rewrite [kept.third_factory]
   exact Input.Numerical.ofQueries_finish_heq (leg := circuit.third) (data := data row)
-    kept.requests.1 kept.depths.2.2.1.val kept.depths.2.2.1.enough
+    kept.requests.1 kept.depths.third.val kept.depths.third.enough
     (sourceQuery sourceFactories .third) (targetQuery targetFactories .third)
 
 /-- The fourth retained numerical cache is the complete original once-produced ofQueries value. -/
 theorem fourth_factory : kept.fourthNumerical = Input.Numerical.ofQueries
-    (leg := circuit.fourth) (data := data row) kept.requests.1 kept.depths.2.2.2.val
-    kept.depths.2.2.2.enough (sourceQuery sourceFactories .fourth) (targetQuery targetFactories .fourth) :=
-  kept.2.2.2.2.2.2.property
+    (leg := circuit.fourth) (data := data row) kept.requests.1 kept.depths.fourth.val
+    kept.depths.fourth.enough (sourceQuery sourceFactories .fourth) (targetQuery targetFactories .fourth) :=
+  kept.fourthObserved.property
 
 /-- The actual fourth numerical depth pays the SAME fixed-coarse schedule on the original retained requests. -/
 theorem fourth_minimum_le :
-    Numerators.minimum data kept.coarse.2.2.2.val kept.requests.1 kept.requests.2 ≤ kept.fourthNumerical.depth := by
+    Numerators.minimum data kept.coarse.fourth.val kept.requests.1 kept.requests.2 ≤ kept.fourthNumerical.depth := by
   rewrite [kept.fourth_factory]
   exact Eq.subst (motive := fun depth => _ ≤ depth)
     (Input.Numerical.ofQueries_depth (leg := circuit.fourth) (data := data row)
-      kept.requests.1 kept.depths.2.2.2.val kept.depths.2.2.2.enough
+      kept.requests.1 kept.depths.fourth.val kept.depths.fourth.enough
       (sourceQuery sourceFactories .fourth) (targetQuery targetFactories .fourth)).symm
-    kept.depths.2.2.2.minimum_le
+    kept.depths.fourth.minimum_le
 
 /-- The actual fourth numerical input also pays the independent depth-ten repeat-window condition. -/
 theorem fourth_ten_le : 10 ≤ kept.fourthNumerical.depth := by
   rewrite [kept.fourth_factory]
   exact Eq.subst (motive := fun depth => _ ≤ depth)
     (Input.Numerical.ofQueries_depth (leg := circuit.fourth) (data := data row)
-      kept.requests.1 kept.depths.2.2.2.val kept.depths.2.2.2.enough
+      kept.requests.1 kept.depths.fourth.val kept.depths.fourth.enough
       (sourceQuery sourceFactories .fourth) (targetQuery targetFactories .fourth)).symm
-    kept.depths.2.2.2.ten_le
+    kept.depths.fourth.ten_le
 
 /-- The fourth new layer forwards the SAME complete original retained source Reading. -/
 theorem fourth_source_heq : HEq kept.fourthNumerical.initial.source circuit.fourth.source := by
   rewrite [kept.fourth_factory]
   exact Input.Numerical.ofQueries_source_heq (leg := circuit.fourth) (data := data row)
-    kept.requests.1 kept.depths.2.2.2.val kept.depths.2.2.2.enough
+    kept.requests.1 kept.depths.fourth.val kept.depths.fourth.enough
     (sourceQuery sourceFactories .fourth) (targetQuery targetFactories .fourth)
 
 /-- The fourth new input forwards the SAME entire original target-query cache. -/
 theorem fourth_finish_heq : HEq kept.fourthNumerical.finish (targetQuery targetFactories .fourth) := by
   rewrite [kept.fourth_factory]
   exact Input.Numerical.ofQueries_finish_heq (leg := circuit.fourth) (data := data row)
-    kept.requests.1 kept.depths.2.2.2.val kept.depths.2.2.2.enough
+    kept.requests.1 kept.depths.fourth.val kept.depths.fourth.enough
     (sourceQuery sourceFactories .fourth) (targetQuery targetFactories .fourth)
 
 /-- Exact initial-query time transport preserves the original first source lift. -/
@@ -525,19 +566,38 @@ def agreement : InitialAgreement kept.firstNumerical.initial.lowerEndpoint kept.
 
 end InitialSource
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
+open Purelib.Riemann.RootContinuation
+
+attribute [local irreducible]
+  Purelib.Curves.Legendre.Paths.polynomial
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+  Fraction.mul Fraction.add Fraction.sub Fraction.square
+
+set_option genInjectivity false in
 /-- A fine execution retains the source attachment, first paid realization and ordered continuation/closing caches. -/
-@[expose] def Execution :=
-  Σ source : InitialSource (circuit := circuit),
-    Σ initial : { retained : Input.Realization (.inr kept.first) (source.owner (kept := kept))
-          (source.agreement (kept := kept)) //
-        retained = Input.Realization.build (.inr kept.first) (source.owner (kept := kept))
-          (source.agreement (kept := kept)) },
-      { retained : Circuit.Execution.Cache (circuit := circuit) (firstInput := .inr kept.first)
-          (sourceOwner := source.owner (kept := kept)) (agreement := source.agreement (kept := kept))
-          initial.val (.inr kept.second) (.inr kept.third) (.inr kept.fourth) //
-        retained = Circuit.Execution.Cache.build (circuit := circuit) (firstInput := .inr kept.first)
-          (sourceOwner := source.owner (kept := kept)) (agreement := source.agreement (kept := kept))
-          initial.val (.inr kept.second) (.inr kept.third) (.inr kept.fourth) }
+structure Execution where
+  /-- The actual original first source attachment with its complete factory, not a replacement Owner. -/
+  source : InitialSource (circuit := circuit)
+  /-- The complete initial paid realization without executing it again. -/
+  initial : Input.Realization (.inr kept.first) (source.owner (kept := kept)) (source.agreement (kept := kept))
+  /-- The initial realization is the exact original producer on the SAME retained source attachment and agreement. -/
+  initial_eq : initial = Input.Realization.build (.inr kept.first) (source.owner (kept := kept))
+    (source.agreement (kept := kept))
+  /-- The complete ordered circuit cache on the four actual fine inputs and same acquired source Owner. -/
+  paid : Circuit.Execution.Cache (circuit := circuit) (firstInput := .inr kept.first)
+    (sourceOwner := source.owner (kept := kept)) (agreement := source.agreement (kept := kept))
+    initial (.inr kept.second) (.inr kept.third) (.inr kept.fourth)
+  /-- The complete ordered execution retains the original continuation/closing cache on these same fine inputs. -/
+  paid_eq : paid = Circuit.Execution.Cache.build (circuit := circuit) (firstInput := .inr kept.first)
+    (sourceOwner := source.owner (kept := kept)) (agreement := source.agreement (kept := kept))
+    initial (.inr kept.second) (.inr kept.third) (.inr kept.fourth)
+
+end
 
 namespace Execution
 
@@ -550,32 +610,9 @@ def build : Execution kept :=
   let execution := Circuit.Execution.Cache.build (circuit := circuit) (firstInput := .inr kept.first)
     (sourceOwner := retainedSource.owner (kept := kept)) (agreement := retainedSource.agreement (kept := kept))
     initial (.inr kept.second) (.inr kept.third) (.inr kept.fourth)
-  ⟨retainedSource, ⟨initial, rfl⟩, ⟨execution, rfl⟩⟩
+  ⟨retainedSource, initial, rfl, execution, rfl⟩
 
 variable {kept} (retained : Execution kept)
-
-/-- Read the actual original first source attachment with its complete factory, not a replacement Owner. -/
-@[expose] def source : InitialSource (circuit := circuit) := retained.1
-
-/-- Read the complete initial paid realization without executing it again. -/
-@[expose] def initial : Input.Realization (.inr kept.first) (retained.source.owner (kept := kept))
-    (retained.source.agreement (kept := kept)) := retained.2.1.val
-
-/-- Read the complete ordered circuit cache on the four actual fine inputs and same acquired source Owner. -/
-@[expose] def paid : Circuit.Execution.Cache (circuit := circuit) (firstInput := .inr kept.first)
-    (sourceOwner := retained.source.owner (kept := kept)) (agreement := retained.source.agreement (kept := kept))
-    retained.initial (.inr kept.second) (.inr kept.third) (.inr kept.fourth) := retained.2.2.val
-
-/-- The initial realization is the exact original producer on the SAME retained source attachment and agreement. -/
-theorem initial_eq : retained.initial =
-    Input.Realization.build (.inr kept.first) (retained.source.owner (kept := kept))
-      (retained.source.agreement (kept := kept)) := retained.2.1.property
-
-/-- The complete ordered execution retains the original continuation/closing cache on these same fine inputs. -/
-theorem paid_eq : retained.paid =
-    Circuit.Execution.Cache.build (circuit := circuit) (firstInput := .inr kept.first)
-      (sourceOwner := retained.source.owner (kept := kept)) (agreement := retained.source.agreement (kept := kept))
-      retained.initial (.inr kept.second) (.inr kept.third) (.inr kept.fourth) := retained.2.2.property
 
 variable {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {modelCount floor : Nat} {sheet : Fin 2}
@@ -592,18 +629,38 @@ end Execution
 
 end FineInputs
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
+open Purelib.Riemann.RootContinuation
+
+attribute [local irreducible]
+  Purelib.Curves.Legendre.Paths.polynomial
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+  Fraction.mul Fraction.add Fraction.sub Fraction.square
+
+set_option genInjectivity false in
 /-- Four actual numerical inputs prepared at the geometric repeat-window depth.
 
 These inputs carry their own numerical accuracy and endpoint queries.  The
 depth pays the geometric width condition; it does not assert the stronger
 six-row numerical schedule retained by `FineInputs`.
 -/
-@[expose] def GeometryInputs (circuit : Transport.Circuit site parameter)
+structure GeometryInputs (circuit : Transport.Circuit site parameter)
     (data : (index : Fin 6) → Bounds.Data site parameter (Specification.Table.forms parameter index))
-    (row : Fin 6) :=
-  Input.Numerical (data := data row) circuit.first ×
-    (Input.Numerical (data := data row) circuit.second ×
-      (Input.Numerical (data := data row) circuit.third × Input.Numerical (data := data row) circuit.fourth))
+    (row : Fin 6) where
+  /-- The actual stored first numerical layer at the geometric repeat-window depth. -/
+  firstNumerical : Input.Numerical (data := data row) circuit.first
+  /-- The actual stored second numerical layer at the geometric repeat-window depth. -/
+  secondNumerical : Input.Numerical (data := data row) circuit.second
+  /-- The actual stored third numerical layer at the geometric repeat-window depth. -/
+  thirdNumerical : Input.Numerical (data := data row) circuit.third
+  /-- The actual stored fourth numerical layer at the geometric repeat-window depth. -/
+  fourthNumerical : Input.Numerical (data := data row) circuit.fourth
+
+end
 
 namespace GeometryInputs
 
@@ -617,13 +674,14 @@ def acquire (accuracy : AccuracyRequest) (sourceFactories : FineInputs.SourceFac
   let numeric := fun quarter => Input.Numerical.ofQueries (data := data row)
     (leg := circuit.leg quarter) accuracy 10 (by decide +kernel)
     (FineInputs.sourceQuery sourceFactories quarter) (FineInputs.targetQuery targetFactories quarter)
-  (numeric .first, numeric .second, numeric .third, numeric .fourth)
+  ⟨numeric .first, numeric .second, numeric .third, numeric .fourth⟩
 
 /-- All four acquired layers pay the depth-ten repeated-visit geometry condition. -/
 theorem acquire_depths (accuracy : AccuracyRequest) (sourceFactories : FineInputs.SourceFactories circuit)
     (targetFactories : FineInputs.TargetFactories circuit) :
     let inputs := acquire (data := data) (row := row) accuracy sourceFactories targetFactories
-    inputs.1.depth = 10 ∧ inputs.2.1.depth = 10 ∧ inputs.2.2.1.depth = 10 ∧ inputs.2.2.2.depth = 10 := by
+    inputs.firstNumerical.depth = 10 ∧ inputs.secondNumerical.depth = 10 ∧
+      inputs.thirdNumerical.depth = 10 ∧ inputs.fourthNumerical.depth = 10 := by
   dsimp only [acquire]
   exact ⟨Input.Numerical.ofQueries_depth _ _ _ _ _, Input.Numerical.ofQueries_depth _ _ _ _ _,
     Input.Numerical.ofQueries_depth _ _ _ _ _, Input.Numerical.ofQueries_depth _ _ _ _ _⟩
@@ -649,7 +707,8 @@ theorem ofCircuitBuild_depths (circuit : Transport.Circuit site parameter)
     (data : (index : Fin 6) → Bounds.Data site parameter (Specification.Table.forms parameter index))
     (row : Fin 6) (accuracy : AccuracyRequest) :
     let inputs := ofCircuitBuild circuit regular bound same data row accuracy
-    inputs.1.depth = 10 ∧ inputs.2.1.depth = 10 ∧ inputs.2.2.1.depth = 10 ∧ inputs.2.2.2.depth = 10 := by
+    inputs.firstNumerical.depth = 10 ∧ inputs.secondNumerical.depth = 10 ∧
+      inputs.thirdNumerical.depth = 10 ∧ inputs.fourthNumerical.depth = 10 := by
   unfold ofCircuitBuild
   exact acquire_depths accuracy _ _
 
@@ -657,58 +716,77 @@ variable (inputs : GeometryInputs circuit data row)
 
 /-- The first fine input uses the actual stored first numerical layer. -/
 @[expose] def first : Input.Fine circuit.first :=
-  ⟨Paths.polynomial parameter, Specification.Table.forms parameter row, data row, inputs.1⟩
+  ⟨Paths.polynomial parameter, Specification.Table.forms parameter row, data row, inputs.firstNumerical⟩
 
 /-- The second fine input uses the actual stored second numerical layer. -/
 @[expose] def second : Input.Fine circuit.second :=
-  ⟨Paths.polynomial parameter, Specification.Table.forms parameter row, data row, inputs.2.1⟩
+  ⟨Paths.polynomial parameter, Specification.Table.forms parameter row, data row, inputs.secondNumerical⟩
 
 /-- The third fine input uses the actual stored third numerical layer. -/
 @[expose] def third : Input.Fine circuit.third :=
-  ⟨Paths.polynomial parameter, Specification.Table.forms parameter row, data row, inputs.2.2.1⟩
+  ⟨Paths.polynomial parameter, Specification.Table.forms parameter row, data row, inputs.thirdNumerical⟩
 
 /-- The fourth fine input uses the actual stored fourth numerical layer. -/
 @[expose] def fourth : Input.Fine circuit.fourth :=
-  ⟨Paths.polynomial parameter, Specification.Table.forms parameter row, data row, inputs.2.2.2⟩
+  ⟨Paths.polynomial parameter, Specification.Table.forms parameter row, data row, inputs.fourthNumerical⟩
 
 /-- The actual first input and source factory identify their original source lift values. -/
 theorem first_value (sourceFactories : FineInputs.SourceFactories circuit) :
-    inputs.1.initial.source.lift.value = circuit.first.source.lift.value := by
+    inputs.firstNumerical.initial.source.lift.value = circuit.first.source.lift.value := by
   have queried := congrArg (Transport.Reading.castTime
-    (lastInside := (by decide +kernel : FixedRootBoxPath.Inside 0)) inputs.1.atSource)
-    inputs.1.queried.readback
+    (lastInside := (by decide +kernel : FixedRootBoxPath.Inside 0)) inputs.firstNumerical.atSource)
+    inputs.firstNumerical.queried.readback
   have built := Transport.Reading.castTime_build (actual := circuit.first.actual)
-    (firstInside := inputs.1.initial.within inputs.1.initial.span.lower
-      ⟨Fraction.Order.Basic.le_refl _, inputs.1.initial.span.valid⟩)
-    (lastInside := (by decide +kernel : FixedRootBoxPath.Inside 0)) inputs.1.atSource
+    (firstInside := inputs.firstNumerical.initial.within inputs.firstNumerical.initial.span.lower
+      ⟨Fraction.Order.Basic.le_refl _, inputs.firstNumerical.initial.span.valid⟩)
+    (lastInside := (by decide +kernel : FixedRootBoxPath.Inside 0)) inputs.firstNumerical.atSource
   have equal := queried.trans (built.trans (sourceFactories .first).symm)
   exact (Transport.Reading.castTime_lift_value
     (lastInside := (by decide +kernel : FixedRootBoxPath.Inside 0))
-    inputs.1.atSource inputs.1.initial.source).symm.trans
+    inputs.firstNumerical.atSource inputs.firstNumerical.initial.source).symm.trans
       (congrArg (fun reading => reading.lift.value) equal)
 
 /-- Reindex the original source Owner to this actual first numerical input. -/
 @[expose] def sourceOwner (source : FineInputs.InitialSource (circuit := circuit)) :
-    OwnerAt site parameter .first (of_decide_eq_true rfl) inputs.1.initial.lowerEndpoint :=
+    OwnerAt site parameter .first (of_decide_eq_true rfl) inputs.firstNumerical.initial.lowerEndpoint :=
   castOwnerParameter (congrArg (fun time : Fraction.Rational =>
     (Paths.polynomial parameter).eval (coordinate site parameter 2 .first (of_decide_eq_true rfl) time))
-      inputs.1.atSource.symm) source.val.attached.owner
+      inputs.firstNumerical.atSource.symm) source.val.attached.owner
 
 /-- The original attachment and actual source factory give the initial signed agreement. -/
 def sourceAgreement (sourceFactories : FineInputs.SourceFactories circuit)
     (source : FineInputs.InitialSource (circuit := circuit)) :
-    InitialAgreement inputs.1.initial.lowerEndpoint inputs.1.initial.source (inputs.sourceOwner source) :=
+    InitialAgreement inputs.firstNumerical.initial.lowerEndpoint inputs.firstNumerical.initial.source
+      (inputs.sourceOwner source) :=
   NamedEquivalent.transport (congrArg (fun value => value.name) (inputs.first_value sourceFactories)).symm
     (ownerRootName_castOwnerParameter _ source.val.attached.owner).symm source.val.agrees
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
+open Purelib.Riemann.RootContinuation
+
+attribute [local irreducible]
+  Purelib.Curves.Legendre.Paths.polynomial
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+  Fraction.mul Fraction.add Fraction.sub Fraction.square
+
+set_option genInjectivity false in
 /-- A geometry execution retains the source attachment, initial realization and actual closed circuit cache. -/
-@[expose] def Execution (sourceFactories : FineInputs.SourceFactories circuit) :=
-  Σ source : FineInputs.InitialSource (circuit := circuit),
-    Σ initial : Input.Realization (.inr inputs.first) (inputs.sourceOwner source)
-      (inputs.sourceAgreement sourceFactories source),
-      Circuit.Execution.Cache (circuit := circuit) (firstInput := .inr inputs.first)
-        (sourceOwner := inputs.sourceOwner source) (agreement := inputs.sourceAgreement sourceFactories source)
-        initial (.inr inputs.second) (.inr inputs.third) (.inr inputs.fourth)
+structure Execution (sourceFactories : FineInputs.SourceFactories circuit) where
+  /-- The original source attachment used by this execution. -/
+  source : FineInputs.InitialSource (circuit := circuit)
+  /-- The stored initial realization on that source attachment. -/
+  initial : Input.Realization (.inr inputs.first) (inputs.sourceOwner source)
+    (inputs.sourceAgreement sourceFactories source)
+  /-- The stored ordered circuit and its literal closing continuation. -/
+  paid : Circuit.Execution.Cache (circuit := circuit) (firstInput := .inr inputs.first)
+    (sourceOwner := inputs.sourceOwner source) (agreement := inputs.sourceAgreement sourceFactories source)
+    initial (.inr inputs.second) (.inr inputs.third) (.inr inputs.fourth)
+
+end
 
 /-- Build the original ordered execution, including the literal return, on these stored geometric inputs. -/
 def execute (sourceFactories : FineInputs.SourceFactories circuit) : inputs.Execution sourceFactories :=
@@ -725,19 +803,6 @@ namespace Execution
 
 variable {inputs} {sourceFactories : FineInputs.SourceFactories circuit}
 variable (execution : inputs.Execution sourceFactories)
-
-/-- The original source attachment used by this execution. -/
-@[expose] def source : FineInputs.InitialSource (circuit := circuit) := execution.1
-
-/-- The stored initial realization on that source attachment. -/
-@[expose] def initial : Input.Realization (.inr inputs.first) (inputs.sourceOwner execution.source)
-    (inputs.sourceAgreement sourceFactories execution.source) := execution.2.1
-
-/-- The stored ordered circuit and its literal closing continuation. -/
-@[expose] def paid : Circuit.Execution.Cache (circuit := circuit) (firstInput := .inr inputs.first)
-    (sourceOwner := inputs.sourceOwner execution.source)
-    (agreement := inputs.sourceAgreement sourceFactories execution.source)
-    execution.initial (.inr inputs.second) (.inr inputs.third) (.inr inputs.fourth) := execution.2.2
 
 variable {frame : Paths.Frame parameter} {basis : Differential 1}
 variable {modelCount floor : Nat} {sheet : Fin 2}

@@ -50,6 +50,25 @@ namespace Horizontal
 @[expose] def dense (polynomial : Ascending.Rational.Basic.CoefficientPolynomial) : DensePolynomial Canonical :=
   Ascending.Gaussian.Dense.Evaluation.toDense (Ascending.Gaussian.RationalEmbedding.Basic.ofRational polynomial)
 
+set_option genInjectivity false in
+/-- One retained horizontal coordinate restriction with its converted dense numerator and denominator tables. -/
+structure Coordinate (expression : Purelib.RationalFunctions.Multivariate.RationalFunction 2)
+    (ordinate : Rational) where
+  /-- The retained original horizontal rational restriction. -/
+  restriction : RationalPolynomial
+  /-- The restriction comes from that same original coordinate expression and ordinate. -/
+  restriction_eq : restriction = expression.horizontal ordinate
+  /-- The converted original numerator table. -/
+  numerator : DensePolynomial Canonical
+  /-- The conversion consumes the same retained numerator. -/
+  numerator_eq : numerator = dense restriction.numerator
+  /-- The converted original denominator table. -/
+  denominator : DensePolynomial Canonical
+  /-- The conversion consumes the same retained denominator. -/
+  denominator_eq : denominator = dense restriction.denominator
+
+constructive_injectivity Coordinate
+
 end Horizontal
 
 set_option genInjectivity false in
@@ -62,43 +81,69 @@ bank adds this construction provenance to the original curve owner, with no
 new point, parameter domain or derivative owner.
 -/
 structure Horizontal (map : RationalMap) (ordinate : Rational) where
-  /-- The retained original first-coordinate horizontal restriction. -/
-  first : RationalPolynomial
-  /-- The first coordinate is restricted from that same original map and ordinate. -/
-  first_eq : first = map.x.horizontal ordinate
-  /-- The retained original second-coordinate horizontal restriction. -/
-  second : RationalPolynomial
-  /-- The second coordinate is restricted from that same original map and ordinate. -/
-  second_eq : second = map.y.horizontal ordinate
-  /-- The converted original first-coordinate numerator. -/
-  firstNumerator : DensePolynomial Canonical
-  /-- The conversion consumes the same retained first-coordinate numerator. -/
-  firstNumerator_eq : firstNumerator = Horizontal.dense first.numerator
-  /-- The converted original first-coordinate denominator. -/
-  firstDenominator : DensePolynomial Canonical
-  /-- The conversion consumes the same retained first-coordinate denominator. -/
-  firstDenominator_eq : firstDenominator = Horizontal.dense first.denominator
-  /-- The converted original second-coordinate numerator. -/
-  secondNumerator : DensePolynomial Canonical
-  /-- The conversion consumes the same retained second-coordinate numerator. -/
-  secondNumerator_eq : secondNumerator = Horizontal.dense second.numerator
-  /-- The converted original second-coordinate denominator. -/
-  secondDenominator : DensePolynomial Canonical
-  /-- The conversion consumes the same retained second-coordinate denominator. -/
-  secondDenominator_eq : secondDenominator = Horizontal.dense second.denominator
+  /-- The retained original first-coordinate horizontal restriction and converted dense tables. -/
+  firstCoord : Horizontal.Coordinate map.x ordinate
+  /-- The retained original second-coordinate horizontal restriction and converted dense tables. -/
+  secondCoord : Horizontal.Coordinate map.y ordinate
   /-- The actual original Gaussian quotient curve, with both polynomial products cached once. -/
   curve : RationalCurve
   /-- The curve uses these same converted coordinate tables and their actual common denominator. -/
   curve_eq : curve =
-    ⟨firstNumerator * secondDenominator +
-      DensePolynomial.scale (⟨0, 1⟩ : Canonical) (secondNumerator * firstDenominator),
-      firstDenominator * secondDenominator⟩
+    ⟨firstCoord.numerator * secondCoord.denominator +
+      DensePolynomial.scale (⟨0, 1⟩ : Canonical) (secondCoord.numerator * firstCoord.denominator),
+      firstCoord.denominator * secondCoord.denominator⟩
 
 constructive_injectivity Horizontal
 
 namespace Horizontal
 
 variable {map : RationalMap} {ordinate : Rational}
+
+/-- The retained original first-coordinate horizontal restriction. -/
+abbrev first (value : Horizontal map ordinate) : RationalPolynomial := value.firstCoord.restriction
+
+/-- The first coordinate is restricted from that same original map and ordinate. -/
+theorem first_eq (value : Horizontal map ordinate) : value.first = map.x.horizontal ordinate :=
+  value.firstCoord.restriction_eq
+
+/-- The retained original second-coordinate horizontal restriction. -/
+abbrev second (value : Horizontal map ordinate) : RationalPolynomial := value.secondCoord.restriction
+
+/-- The second coordinate is restricted from that same original map and ordinate. -/
+theorem second_eq (value : Horizontal map ordinate) : value.second = map.y.horizontal ordinate :=
+  value.secondCoord.restriction_eq
+
+/-- The converted original first-coordinate numerator. -/
+abbrev firstNumerator (value : Horizontal map ordinate) : DensePolynomial Canonical := value.firstCoord.numerator
+
+/-- The conversion consumes the same retained first-coordinate numerator. -/
+theorem firstNumerator_eq (value : Horizontal map ordinate) :
+    value.firstNumerator = Horizontal.dense value.first.numerator :=
+  value.firstCoord.numerator_eq
+
+/-- The converted original first-coordinate denominator. -/
+abbrev firstDenominator (value : Horizontal map ordinate) : DensePolynomial Canonical := value.firstCoord.denominator
+
+/-- The conversion consumes the same retained first-coordinate denominator. -/
+theorem firstDenominator_eq (value : Horizontal map ordinate) :
+    value.firstDenominator = Horizontal.dense value.first.denominator :=
+  value.firstCoord.denominator_eq
+
+/-- The converted original second-coordinate numerator. -/
+abbrev secondNumerator (value : Horizontal map ordinate) : DensePolynomial Canonical := value.secondCoord.numerator
+
+/-- The conversion consumes the same retained second-coordinate numerator. -/
+theorem secondNumerator_eq (value : Horizontal map ordinate) :
+    value.secondNumerator = Horizontal.dense value.second.numerator :=
+  value.secondCoord.numerator_eq
+
+/-- The converted original second-coordinate denominator. -/
+abbrev secondDenominator (value : Horizontal map ordinate) : DensePolynomial Canonical := value.secondCoord.denominator
+
+/-- The conversion consumes the same retained second-coordinate denominator. -/
+theorem secondDenominator_eq (value : Horizontal map ordinate) :
+    value.secondDenominator = Horizontal.dense value.second.denominator :=
+  value.secondCoord.denominator_eq
 
 /-- Adopt supplied original coordinate restrictions and cache their conversions and combined quotient curve once. -/
 @[expose] def ofRestrictions (map : RationalMap) (ordinate : Rational)
@@ -111,8 +156,9 @@ variable {map : RationalMap} {ordinate : Rational}
   let numerator := firstNumerator * secondDenominator +
     DensePolynomial.scale (⟨0, 1⟩ : Canonical) (secondNumerator * firstDenominator)
   let denominator := firstDenominator * secondDenominator
-  ⟨first, first_eq, second, second_eq, firstNumerator, rfl, firstDenominator, rfl,
-    secondNumerator, rfl, secondDenominator, rfl, ⟨numerator, denominator⟩, rfl⟩
+  ⟨⟨first, first_eq, firstNumerator, rfl, firstDenominator, rfl⟩,
+    ⟨second, second_eq, secondNumerator, rfl, secondDenominator, rfl⟩,
+    ⟨numerator, denominator⟩, rfl⟩
 
 /-- Restrict both actual original map coordinates once, then construct their cached original Gaussian curve. -/
 @[expose] def ofMap (map : RationalMap) (ordinate : Rational) : Horizontal map ordinate :=

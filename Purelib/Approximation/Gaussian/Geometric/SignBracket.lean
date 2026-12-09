@@ -5,7 +5,7 @@ public import Purelib.Approximation.Gaussian.Geometric
 public import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Approximation.Gaussian.Name.RealInterval
 public import Purelib.Data.Gaussian.RationalEmbedding
-public import Purelib.Data.Rat.Interval.Bounds
+import Purelib.Data.Rat.Interval.Bounds
 public import Purelib.Approximation.Gaussian.Name.Coherent.Conjugation
 
 /-!

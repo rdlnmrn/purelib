@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Dynamics.Interval.Chaos.MonotoneAB
-public import Purelib.Dynamics.Interval.Chaos.NestedPullback
+import Purelib.Dynamics.Interval.Chaos.NestedPullback
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction.Field
@@ -207,98 +207,102 @@ def ScrambledPair.ofStreams (input : Input) (σ τ : Nat → Bool)
       second := tY.channel
       firstReal := tX.isReal
       secondReal := tY.isReal
-      hullLower := ref.partition.hullLower
-      hullUpper := ref.partition.hullUpper
-      firstInHull := refinedChannel_inHull ref σ
-      secondInHull := refinedChannel_inHull ref τ
-      sepGap := gapStrict.gap / 4
-      sepGap_pos := quarter_pos gapStrict.positive
-      divergeIndex := fun k => divergeIndex3 (hDiff k).val
-      divergeIndex_ge := fun k => (hDiff k).property.1.trans (le_divergeIndex3 (hDiff k).val)
-      limsupSeparated := fun k => by
-        let j := (hDiff k).val
-        have hNe : σ j ≠ τ j := (hDiff k).property.2
-        let vX := (refinedChannel_visits ref σ j).2.1
-        let vY := (refinedChannel_visits ref τ j).2.1
-        cases hSX : σ j with
-        | false =>
-          cases hSY : τ j with
-          | false => exact False.elim (hNe (hSX.trans hSY.symm))
-          | true =>
-            rw [hSX] at vX; rw [hSY] at vY
-            cases hF : ref.isForward with
-            | true =>
-              have h0 : refRegion ref 0 = ⟨0, by decide⟩ := by unfold refRegion; rw [hF]; rfl
-              have h2 : refRegion ref 2 = ⟨2, by decide⟩ := by unfold refRegion; rw [hF]; rfl
-              rw [h0] at vX; rw [h2] at vY
-              exact separationOfApproxLe vX.2 gapStrict vY.1
+      hull :=
+        { hullLower := ref.partition.hullLower
+          hullUpper := ref.partition.hullUpper
+          firstInHull := refinedChannel_inHull ref σ
+          secondInHull := refinedChannel_inHull ref τ }
+      limsup :=
+        { sepGap := gapStrict.gap / 4
+          sepGap_pos := quarter_pos gapStrict.positive
+          divergeIndex := fun k => divergeIndex3 (hDiff k).val
+          divergeIndex_ge := fun k => (hDiff k).property.1.trans (le_divergeIndex3 (hDiff k).val)
+          limsupSeparated := fun k => by
+            let j := (hDiff k).val
+            have hNe : σ j ≠ τ j := (hDiff k).property.2
+            let vX := (refinedChannel_visits ref σ j).2.1
+            let vY := (refinedChannel_visits ref τ j).2.1
+            cases hSX : σ j with
             | false =>
-              have h0 : refRegion ref 0 = ⟨2, by decide⟩ := by unfold refRegion; rw [hF]; rfl
-              have h2 : refRegion ref 2 = ⟨0, by decide⟩ := by unfold refRegion; rw [hF]; rfl
-              rw [h0] at vX; rw [h2] at vY
-              exact separationOfApproxLeRev vY.2 gapStrict vX.1
-        | true =>
-          cases hSY : τ j with
-          | true => exact False.elim (hNe (hSX.trans hSY.symm))
-          | false =>
-            rw [hSX] at vX; rw [hSY] at vY
-            cases hF : ref.isForward with
+              cases hSY : τ j with
+              | false => exact False.elim (hNe (hSX.trans hSY.symm))
+              | true =>
+                rw [hSX] at vX; rw [hSY] at vY
+                cases hF : ref.isForward with
+                | true =>
+                  have h0 : refRegion ref 0 = ⟨0, by decide⟩ := by unfold refRegion; rw [hF]; rfl
+                  have h2 : refRegion ref 2 = ⟨2, by decide⟩ := by unfold refRegion; rw [hF]; rfl
+                  rw [h0] at vX; rw [h2] at vY
+                  exact separationOfApproxLe vX.2 gapStrict vY.1
+                | false =>
+                  have h0 : refRegion ref 0 = ⟨2, by decide⟩ := by unfold refRegion; rw [hF]; rfl
+                  have h2 : refRegion ref 2 = ⟨0, by decide⟩ := by unfold refRegion; rw [hF]; rfl
+                  rw [h0] at vX; rw [h2] at vY
+                  exact separationOfApproxLeRev vY.2 gapStrict vX.1
             | true =>
-              have h0 : refRegion ref 0 = ⟨0, by decide⟩ := by unfold refRegion; rw [hF]; rfl
-              have h2 : refRegion ref 2 = ⟨2, by decide⟩ := by unfold refRegion; rw [hF]; rfl
-              rw [h2] at vX; rw [h0] at vY
-              exact separationOfApproxLeRev vY.2 gapStrict vX.1
-            | false =>
-              have h0 : refRegion ref 0 = ⟨2, by decide⟩ := by unfold refRegion; rw [hF]; rfl
-              have h2 : refRegion ref 2 = ⟨0, by decide⟩ := by unfold refRegion; rw [hF]; rfl
-              rw [h2] at vX; rw [h0] at vY
-              exact separationOfApproxLe vX.2 gapStrict vY.1
-      approachIndex := approachIndex3
-      approachIndex_ge := le_approachIndex3
-      approachBox := fun k => (sharedApproachBox ref (k + 1)).bracket
-      firstInApproachBox := fun k => (refinedChannel_visits ref σ k).1
-      secondInApproachBox := fun k => (refinedChannel_visits ref τ k).1
-      liminfApproach := fun eps epsPos =>
-        let ⟨K, hK⟩ := halvingThreshold W0 hW0 eps epsPos
-        ⟨K, fun k hKk => by
-          rw [sharedApproachBox_width ref (k + 1)]
-          exact hK k hKk⟩
-      periodicSepGap := gapStrict.gap / 64
-      periodicSepGap_pos := div_pos_direct gapStrict.positive rat64_pos
-      separatedFromPeriodic := fun z p hp hPer m =>
-        buildPeriodicSeparation input.polynomial tX.channel avoidIndex3 le_avoidIndex3 gapStrict
-          (fun k => by
-            let v0 := (refinedChannel_visits ref σ k).2.2.1
-            let v2 := (refinedChannel_visits ref σ k).2.2.2
-            cases hF : ref.isForward with
-            | true =>
-              have h0 : refRegion ref 0 = ⟨0, by decide⟩ := by unfold refRegion; rw [hF]; rfl
-              have h2 : refRegion ref 2 = ⟨2, by decide⟩ := by unfold refRegion; rw [hF]; rfl
-              rw [h0] at v0; rw [h2] at v2
-              exact .inl ⟨v0.2, v2.1⟩
-            | false =>
-              have h0 : refRegion ref 0 = ⟨2, by decide⟩ := by unfold refRegion; rw [hF]; rfl
-              have h2 : refRegion ref 2 = ⟨0, by decide⟩ := by unfold refRegion; rw [hF]; rfl
-              rw [h0] at v0; rw [h2] at v2
-              exact .inr ⟨v2.2, v0.1⟩)
-          z p hp hPer m
-      secondSeparatedFromPeriodic := fun z p hp hPer m =>
-        buildPeriodicSeparation input.polynomial tY.channel avoidIndex3 le_avoidIndex3 gapStrict
-          (fun k => by
-            let v0 := (refinedChannel_visits ref τ k).2.2.1
-            let v2 := (refinedChannel_visits ref τ k).2.2.2
-            cases hF : ref.isForward with
-            | true =>
-              have h0 : refRegion ref 0 = ⟨0, by decide⟩ := by unfold refRegion; rw [hF]; rfl
-              have h2 : refRegion ref 2 = ⟨2, by decide⟩ := by unfold refRegion; rw [hF]; rfl
-              rw [h0] at v0; rw [h2] at v2
-              exact .inl ⟨v0.2, v2.1⟩
-            | false =>
-              have h0 : refRegion ref 0 = ⟨2, by decide⟩ := by unfold refRegion; rw [hF]; rfl
-              have h2 : refRegion ref 2 = ⟨0, by decide⟩ := by unfold refRegion; rw [hF]; rfl
-              rw [h0] at v0; rw [h2] at v2
-              exact .inr ⟨v2.2, v0.1⟩)
-          z p hp hPer m }
+              cases hSY : τ j with
+              | true => exact False.elim (hNe (hSX.trans hSY.symm))
+              | false =>
+                rw [hSX] at vX; rw [hSY] at vY
+                cases hF : ref.isForward with
+                | true =>
+                  have h0 : refRegion ref 0 = ⟨0, by decide⟩ := by unfold refRegion; rw [hF]; rfl
+                  have h2 : refRegion ref 2 = ⟨2, by decide⟩ := by unfold refRegion; rw [hF]; rfl
+                  rw [h2] at vX; rw [h0] at vY
+                  exact separationOfApproxLeRev vY.2 gapStrict vX.1
+                | false =>
+                  have h0 : refRegion ref 0 = ⟨2, by decide⟩ := by unfold refRegion; rw [hF]; rfl
+                  have h2 : refRegion ref 2 = ⟨0, by decide⟩ := by unfold refRegion; rw [hF]; rfl
+                  rw [h2] at vX; rw [h0] at vY
+                  exact separationOfApproxLe vX.2 gapStrict vY.1 }
+      liminf :=
+        { approachIndex := approachIndex3
+          approachIndex_ge := le_approachIndex3
+          approachBox := fun k => (sharedApproachBox ref (k + 1)).bracket
+          firstInApproachBox := fun k => (refinedChannel_visits ref σ k).1
+          secondInApproachBox := fun k => (refinedChannel_visits ref τ k).1
+          liminfApproach := fun eps epsPos =>
+            let ⟨K, hK⟩ := halvingThreshold W0 hW0 eps epsPos
+            ⟨K, fun k hKk => by
+              rw [sharedApproachBox_width ref (k + 1)]
+              exact hK k hKk⟩ }
+      periodic :=
+        { periodicSepGap := gapStrict.gap / 64
+          periodicSepGap_pos := div_pos_direct gapStrict.positive rat64_pos
+          separatedFromPeriodic := fun z p hp hPer m =>
+            buildPeriodicSeparation input.polynomial tX.channel avoidIndex3 le_avoidIndex3 gapStrict
+              (fun k => by
+                let v0 := (refinedChannel_visits ref σ k).2.2.1
+                let v2 := (refinedChannel_visits ref σ k).2.2.2
+                cases hF : ref.isForward with
+                | true =>
+                  have h0 : refRegion ref 0 = ⟨0, by decide⟩ := by unfold refRegion; rw [hF]; rfl
+                  have h2 : refRegion ref 2 = ⟨2, by decide⟩ := by unfold refRegion; rw [hF]; rfl
+                  rw [h0] at v0; rw [h2] at v2
+                  exact .inl ⟨v0.2, v2.1⟩
+                | false =>
+                  have h0 : refRegion ref 0 = ⟨2, by decide⟩ := by unfold refRegion; rw [hF]; rfl
+                  have h2 : refRegion ref 2 = ⟨0, by decide⟩ := by unfold refRegion; rw [hF]; rfl
+                  rw [h0] at v0; rw [h2] at v2
+                  exact .inr ⟨v2.2, v0.1⟩)
+              z p hp hPer m
+          secondSeparatedFromPeriodic := fun z p hp hPer m =>
+            buildPeriodicSeparation input.polynomial tY.channel avoidIndex3 le_avoidIndex3 gapStrict
+              (fun k => by
+                let v0 := (refinedChannel_visits ref τ k).2.2.1
+                let v2 := (refinedChannel_visits ref τ k).2.2.2
+                cases hF : ref.isForward with
+                | true =>
+                  have h0 : refRegion ref 0 = ⟨0, by decide⟩ := by unfold refRegion; rw [hF]; rfl
+                  have h2 : refRegion ref 2 = ⟨2, by decide⟩ := by unfold refRegion; rw [hF]; rfl
+                  rw [h0] at v0; rw [h2] at v2
+                  exact .inl ⟨v0.2, v2.1⟩
+                | false =>
+                  have h0 : refRegion ref 0 = ⟨2, by decide⟩ := by unfold refRegion; rw [hF]; rfl
+                  have h2 : refRegion ref 2 = ⟨0, by decide⟩ := by unfold refRegion; rw [hF]; rfl
+                  rw [h0] at v0; rw [h2] at v2
+                  exact .inr ⟨v2.2, v0.1⟩)
+              z p hp hPer m } }
 
 /-- **Universal Constructive Li–Yorke Theorem (`ScrambledPair.build`):**
 Every validated three-cycle `Input` constructively produces a certified `ScrambledPair`
@@ -362,58 +366,62 @@ def ofStreams (sys : MonotoneABSystem polynomial) (σ τ : Nat → Bool)
       second := tY.channel
       firstReal := tX.isReal
       secondReal := tY.isReal
-      hullLower := Coherence.exact (realPoint sys.a0)
-      hullUpper := Coherence.exact (realPoint sys.b1)
-      firstInHull := inHullOf tX (sys.abTower_initial σ)
-      secondInHull := inHullOf tY (sys.abTower_initial τ)
-      sepGap := gapStrict.gap / 4
-      sepGap_pos := quarter_pos gapStrict.positive
-      divergeIndex := fun k => abDivergeIndex (hDiff k).val
-      divergeIndex_ge := fun k => (hDiff k).property.1.trans (le_abDivergeIndex (hDiff k).val)
-      limsupSeparated := fun k => by
-        let j := (hDiff k).val
-        have hNe : σ j ≠ τ j := (hDiff k).property.2
-        let vX := (sys.abChannel_visits σ j).2.1
-        let vY := (sys.abChannel_visits τ j).2.1
-        cases hSX : σ j with
-        | false =>
-          cases hSY : τ j with
-          | false => exact False.elim (hNe (hSX.trans hSY.symm))
-          | true =>
-            rw [hSX] at vX; rw [hSY] at vY; dsimp only [regLo, regHi] at vX vY
-            exact separationOfApproxLe vX.2 gapStrict vY.1
-        | true =>
-          cases hSY : τ j with
-          | true => exact False.elim (hNe (hSX.trans hSY.symm))
-          | false =>
-            rw [hSX] at vX; rw [hSY] at vY; dsimp only [regLo, regHi] at vX vY
-            exact separationOfApproxLeRev vY.2 gapStrict vX.1
-      approachIndex := abApproachIndex
-      approachIndex_ge := le_abApproachIndex
-      approachBox := fun k => (sys.sharedApproachAB (k + 1)).bracket
-      firstInApproachBox := fun k => (sys.abChannel_visits σ k).1
-      secondInApproachBox := fun k => (sys.abChannel_visits τ k).1
-      liminfApproach := fun eps epsPos =>
-        let ⟨K, hK⟩ := halvingThreshold W0 hW0 eps epsPos
-        ⟨K, fun k hKk => by
-          rw [sys.sharedApproachAB_width (k + 1)]
-          exact hK k hKk⟩
-      periodicSepGap := gapStrict.gap / 64
-      periodicSepGap_pos := div_pos_direct gapStrict.positive rat64_pos
-      separatedFromPeriodic := fun z p hp hPer m =>
-        buildPeriodicSeparation polynomial tX.channel abAvoidIndex le_abAvoidIndex gapStrict
-          (fun k =>
-            let v0 := (sys.abChannel_visits σ k).2.2.1
-            let v1 := (sys.abChannel_visits σ k).2.2.2
-            .inl ⟨v0.2, v1.1⟩)
-          z p hp hPer m
-      secondSeparatedFromPeriodic := fun z p hp hPer m =>
-        buildPeriodicSeparation polynomial tY.channel abAvoidIndex le_abAvoidIndex gapStrict
-          (fun k =>
-            let v0 := (sys.abChannel_visits τ k).2.2.1
-            let v1 := (sys.abChannel_visits τ k).2.2.2
-            .inl ⟨v0.2, v1.1⟩)
-          z p hp hPer m }
+      hull :=
+        { hullLower := Coherence.exact (realPoint sys.a0)
+          hullUpper := Coherence.exact (realPoint sys.b1)
+          firstInHull := inHullOf tX (sys.abTower_initial σ)
+          secondInHull := inHullOf tY (sys.abTower_initial τ) }
+      limsup :=
+        { sepGap := gapStrict.gap / 4
+          sepGap_pos := quarter_pos gapStrict.positive
+          divergeIndex := fun k => abDivergeIndex (hDiff k).val
+          divergeIndex_ge := fun k => (hDiff k).property.1.trans (le_abDivergeIndex (hDiff k).val)
+          limsupSeparated := fun k => by
+            let j := (hDiff k).val
+            have hNe : σ j ≠ τ j := (hDiff k).property.2
+            let vX := (sys.abChannel_visits σ j).2.1
+            let vY := (sys.abChannel_visits τ j).2.1
+            cases hSX : σ j with
+            | false =>
+              cases hSY : τ j with
+              | false => exact False.elim (hNe (hSX.trans hSY.symm))
+              | true =>
+                rw [hSX] at vX; rw [hSY] at vY; dsimp only [regLo, regHi] at vX vY
+                exact separationOfApproxLe vX.2 gapStrict vY.1
+            | true =>
+              cases hSY : τ j with
+              | true => exact False.elim (hNe (hSX.trans hSY.symm))
+              | false =>
+                rw [hSX] at vX; rw [hSY] at vY; dsimp only [regLo, regHi] at vX vY
+                exact separationOfApproxLeRev vY.2 gapStrict vX.1 }
+      liminf :=
+        { approachIndex := abApproachIndex
+          approachIndex_ge := le_abApproachIndex
+          approachBox := fun k => (sys.sharedApproachAB (k + 1)).bracket
+          firstInApproachBox := fun k => (sys.abChannel_visits σ k).1
+          secondInApproachBox := fun k => (sys.abChannel_visits τ k).1
+          liminfApproach := fun eps epsPos =>
+            let ⟨K, hK⟩ := halvingThreshold W0 hW0 eps epsPos
+            ⟨K, fun k hKk => by
+              rw [sys.sharedApproachAB_width (k + 1)]
+              exact hK k hKk⟩ }
+      periodic :=
+        { periodicSepGap := gapStrict.gap / 64
+          periodicSepGap_pos := div_pos_direct gapStrict.positive rat64_pos
+          separatedFromPeriodic := fun z p hp hPer m =>
+            buildPeriodicSeparation polynomial tX.channel abAvoidIndex le_abAvoidIndex gapStrict
+              (fun k =>
+                let v0 := (sys.abChannel_visits σ k).2.2.1
+                let v1 := (sys.abChannel_visits σ k).2.2.2
+                .inl ⟨v0.2, v1.1⟩)
+              z p hp hPer m
+          secondSeparatedFromPeriodic := fun z p hp hPer m =>
+            buildPeriodicSeparation polynomial tY.channel abAvoidIndex le_abAvoidIndex gapStrict
+              (fun k =>
+                let v0 := (sys.abChannel_visits τ k).2.2.1
+                let v1 := (sys.abChannel_visits τ k).2.2.2
+                .inl ⟨v0.2, v1.1⟩)
+              z p hp hPer m } }
 
 /-- **Fast Executable Monotone `{A, B}` Li–Yorke Scrambled Pair.** -/
 def buildScrambledPair (sys : MonotoneABSystem polynomial) : ScrambledPair polynomial :=

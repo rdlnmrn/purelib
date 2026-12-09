@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Approximation.Gaussian.Geometric.SignBracket
-public import Purelib.Polynomial.Approximation.Gaussian.Residual.Localization
-public import Purelib.Polynomial.Dense.Rational.Bounds.Lipschitz
+import Purelib.Polynomial.Approximation.Gaussian.Residual.Localization
+import Purelib.Polynomial.Dense.Rational.Bounds.Lipschitz
 public import Purelib.Polynomial.Dense.Rational.Map.Gaussian
 public import Purelib.Approximation.Gaussian.Provenance.PolynomialRoot
 import Purelib.Data.Gaussian.RationalEmbedding

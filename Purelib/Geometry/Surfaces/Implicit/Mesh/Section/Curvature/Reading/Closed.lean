@@ -21,40 +21,9 @@ open Purelib.Geometry.Space (Box)
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 
-namespace MeshProposal.Preparation
-
-variable {ambientCount faceCount : Nat} {values : Fin ambientCount → Rational}
-  {source : Fin faceCount → Fin 3 → EdgeRoot values} {proposal : MeshProposal source}
-
-/-- Read the original certified closed mesh when the assembly actually succeeded. -/
-public def readyMesh? (attempt : Preparation proposal) : Option (SectionMesh proposal) :=
-  match attempt with
-  | .ready mesh => some mesh
-  | _ => none
-
-/-- Finding a ready mesh identifies the complete original assembly outcome. -/
-private theorem readyMesh_eq (attempt : Preparation proposal) (mesh : SectionMesh proposal)
-    (same : attempt.readyMesh? = some mesh) : attempt = .ready mesh := by
-  cases attempt
-  case ready original =>
-    change some original = some mesh at same
-    cases same
-    rfl
-  all_goals cases same
-
-end MeshProposal.Preparation
-
 namespace SectionInput
 
 variable {box : Box} {equation : Sparse Rational 3} {depth : Nat}
-
-/-- Read the checked section input and preparation directly from the actual generated outcome. -/
-public def GeometryOutcome.prepared? (attempt : GeometryOutcome box equation depth) :
-    Option ((chosen : SectionInput box) × Prepared chosen equation) :=
-  match attempt with
-  | .sections _ _ grid (.prepared prepared) =>
-    some ⟨ofPerturbed grid (BoundaryPartition.bisect box (Box.Partition.roundSchedule depth)), prepared⟩
-  | _ => none
 
 set_option genInjectivity false in
 /-- The five finite capacities of a closed polynomial curvature attempt. -/

@@ -50,11 +50,6 @@ centre bounds and the retained denominator lower quadrance. -/
     rcases left.witness state.1 with ⟨x, xPossible⟩
     rcases right.witness state.2 with ⟨y, yPossible⟩
     exact ⟨x / y, x, y, xPossible, yPossible, rfl⟩
-  possible_inside := by
-    rintro state value ⟨x, y, xPossible, yPossible, rfl⟩
-    exact Ball.contains_div
-      (Apart.atState apart state.2) (left.possible_inside xPossible)
-      (right.possible_inside yPossible)
   refine state target positive :=
     -- As for multiplication, the target uses only the global bounds, so
     -- evaluating the two current balls here would be redundant finite work.
@@ -72,60 +67,67 @@ centre bounds and the retained denominator lower quadrance. -/
       leftName rightName apart.lowerSq apart.positive positive
     (left.refine state.1 inputTarget inputPositive,
       right.refine state.2 inputTarget inputPositive)
-  refine_persists := by
-    rintro state target positive value
-      ⟨x, y, xPossible, yPossible, equal⟩
-    exact ⟨x, y,
-      left.refine_persists state.1 _ _ xPossible,
-      right.refine_persists state.2 _ _ yPossible,
-      equal⟩
-  accurate := by
-    intro state target positive
-    let leftName := Name.centerOnly (left.ball state.1).center
-      left.centerBound left.centerBound_nonneg (left.center_bounded state.1)
-    let rightName := Name.centerOnly (right.ball state.2).center
-      right.centerBound right.centerBound_nonneg (right.center_bounded state.2)
-    apply Name.div_radius_lt leftName rightName apart.lowerSq apart.positive
-    · exact positive
-    · exact left.accurate state.1 _ _
-    · exact right.accurate state.2 _ _
-    · exact left.center_bounded _
-    · exact right.center_bounded _
-    · rfl
   centerBound := left.centerBound / apart.lowerSq
-  centerBound_nonneg :=
-    Fraction.Order.Field.div_nonneg_direct left.centerBound_nonneg
-      apart.positive.le
-  center_bounded := by
-    intro state
-    have centerLower : apart.lowerSq ≤ Basic.normSq (right.ball state.2).center :=
-      apart.lower state.2 (right.ball state.2).contains_center
-    have centerPositive : 0 < Basic.normSq (right.ball state.2).center :=
-      apart.positive.trans_le centerLower
-    have centerNonzero : (right.ball state.2).center ≠ 0 := by
-      intro centerZero
-      rw [centerZero, Basic.normSq_zero] at centerPositive
-      exact (lt_irrefl _ centerPositive).elim
-    change Basic.normSq
-      ((left.ball state.1).center / (right.ball state.2).center) ≤
-      left.centerBound / apart.lowerSq
-    rw [Data.Gaussian.Field.normSq_div _ _ centerNonzero]
-    calc
-      Basic.normSq (left.ball state.1).center *
-          (Basic.normSq (right.ball state.2).center)⁻¹ =
-          Basic.normSq (left.ball state.1).center /
-            Basic.normSq (right.ball state.2).center := rfl
-      _ ≤ left.centerBound / Basic.normSq (right.ball state.2).center := by
-        apply (Fraction.Order.Field.div_le_iff_pos centerPositive).2
-        calc
-          Basic.normSq (left.ball state.1).center ≤ left.centerBound :=
-            left.center_bounded state.1
-          _ = (left.centerBound / Basic.normSq (right.ball state.2).center) *
-              Basic.normSq (right.ball state.2).center :=
-            (Fraction.Field.div_mul_cancel_of_ne
-              left.centerBound _ centerPositive.ne').symm
-      _ ≤ left.centerBound / apart.lowerSq :=
-        Fraction.Order.Field.div_le_div_of_nonneg_left_direct
-          left.centerBound_nonneg apart.positive centerLower
+  laws := by
+    exact
+      { possible_inside := by
+          rintro state value ⟨x, y, xPossible, yPossible, rfl⟩
+          exact Ball.contains_div
+            (Apart.atState apart state.2) (left.possible_inside xPossible)
+            (right.possible_inside yPossible)
+        refine_persists := by
+          rintro state target positive value
+            ⟨x, y, xPossible, yPossible, equal⟩
+          exact ⟨x, y,
+            left.refine_persists state.1 _ _ xPossible,
+            right.refine_persists state.2 _ _ yPossible,
+            equal⟩
+        accurate := by
+          intro state target positive
+          let leftName := Name.centerOnly (left.ball state.1).center
+            left.centerBound left.centerBound_nonneg (left.center_bounded state.1)
+          let rightName := Name.centerOnly (right.ball state.2).center
+            right.centerBound right.centerBound_nonneg (right.center_bounded state.2)
+          apply Name.div_radius_lt leftName rightName apart.lowerSq apart.positive
+          · exact positive
+          · exact left.accurate state.1 _ _
+          · exact right.accurate state.2 _ _
+          · exact left.center_bounded _
+          · exact right.center_bounded _
+          · rfl
+        centerBound_nonneg :=
+          Fraction.Order.Field.div_nonneg_direct left.centerBound_nonneg
+            apart.positive.le
+        center_bounded := by
+          intro state
+          have centerLower : apart.lowerSq ≤ Basic.normSq (right.ball state.2).center :=
+            apart.lower state.2 (right.ball state.2).contains_center
+          have centerPositive : 0 < Basic.normSq (right.ball state.2).center :=
+            apart.positive.trans_le centerLower
+          have centerNonzero : (right.ball state.2).center ≠ 0 := by
+            intro centerZero
+            rw [centerZero, Basic.normSq_zero] at centerPositive
+            exact (lt_irrefl _ centerPositive).elim
+          change Basic.normSq
+            ((left.ball state.1).center / (right.ball state.2).center) ≤
+            left.centerBound / apart.lowerSq
+          rw [Data.Gaussian.Field.normSq_div _ _ centerNonzero]
+          calc
+            Basic.normSq (left.ball state.1).center *
+                (Basic.normSq (right.ball state.2).center)⁻¹ =
+                Basic.normSq (left.ball state.1).center /
+                  Basic.normSq (right.ball state.2).center := rfl
+            _ ≤ left.centerBound / Basic.normSq (right.ball state.2).center := by
+              apply (Fraction.Order.Field.div_le_iff_pos centerPositive).2
+              calc
+                Basic.normSq (left.ball state.1).center ≤ left.centerBound :=
+                  left.center_bounded state.1
+                _ = (left.centerBound / Basic.normSq (right.ball state.2).center) *
+                    Basic.normSq (right.ball state.2).center :=
+                  (Fraction.Field.div_mul_cancel_of_ne
+                    left.centerBound _ centerPositive.ne').symm
+            _ ≤ left.centerBound / apart.lowerSq :=
+              Fraction.Order.Field.div_le_div_of_nonneg_left_direct
+                left.centerBound_nonneg apart.positive centerLower }
 
 end Purelib.Approximation.Gaussian.Process

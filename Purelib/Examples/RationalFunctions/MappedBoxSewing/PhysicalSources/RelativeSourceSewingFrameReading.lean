@@ -20,7 +20,6 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.PhysicalSources.Relati
 
 import Purelib.Data.Int.Arithmetic
 import Purelib.Geometry.Rational.Polygon.Turning.Realization
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 import Purelib.Geometry.Rational.Plane.Turn.Lifted.Sum
 import Purelib.RationalFunctions.Curve.Turning
@@ -40,7 +39,6 @@ import Purelib.Geometry.Plane.Metric.Curvature.Expressions
 import Purelib.Geometry.Plane.Metric.Connection.Expressions
 import Purelib.Geometry.Plane.Metric.Field.Pullback
 import Purelib.Geometry.Plane.Metric.Field
-import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Geometry.Plane.Point.RationalMap
@@ -50,7 +48,6 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
 import Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate
 import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
-import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 import Purelib.Algebra.Quadratic.Pair.Basic
 

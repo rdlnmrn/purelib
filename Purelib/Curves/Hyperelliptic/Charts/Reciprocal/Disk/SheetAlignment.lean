@@ -249,7 +249,7 @@ theorem flip_eq_points (sample : Sample comparison capSample)
     rw [eval_overlapPolynomial]
     exact SignAlignment.dot_squared_lower (SignAlignment.build _ _)
       (leftResidual parameter inside) (rightResidual parameter inside)
-      sample.retained.inverse.bound_small regular_small
+      sample.retained.inverse.bound_sixteenth regular_small
         majorantPositive
       (by
         have scalar := Box.normSq_eval_le_denseEvalNormMajorant
@@ -270,10 +270,10 @@ theorem flip_eq_points (sample : Sample comparison capSample)
         (capSample.inverse.value.eval (line first (last - first) 1))).flip := by
     rw [SignAlignment.flip_eq_dot_sign (SignAlignment.build _ _)
       (leftResidual 0 zeroInside) (rightResidual 0 zeroInside)
-      sample.retained.inverse.bound_small regular_small,
+      sample.retained.inverse.bound_sixteenth regular_small,
       SignAlignment.flip_eq_dot_sign (SignAlignment.build _ _)
       (leftResidual 1 oneInside) (rightResidual 1 oneInside)
-      sample.retained.inverse.bound_small regular_small,
+      sample.retained.inverse.bound_sixteenth regular_small,
         signs]
   have atZero : line first (last - first) 0 = first := by
     apply Basic.ext <;> simp only [line, Cast.ofCoordinate_re, Cast.ofCoordinate_im,
@@ -333,7 +333,7 @@ private theorem later_small {polynomial : Polynomial} {localBox : Rational.Box}
   rw [Model.refine_bound]
   apply (quarterRadius_antitone model.bound_nonnegative later).trans
   rw [quarterRadius_eq_mul_pow]
-  have scaled := Arithmetic.mul_le_mul_of_nonneg_right_direct model.bound_small
+  have scaled := Arithmetic.mul_le_mul_of_nonneg_right_direct model.bound_sixteenth
     (by decide +kernel : (0 : Coordinate) ≤ (1 / 4) ^ 2)
   exact scaled.trans_eq (by decide +kernel : (1 / 16 : Coordinate) * (1 / 4) ^ 2 = 1 / 256)
 
@@ -391,7 +391,7 @@ theorem distance_le (alignment : RegularAlignment sample)
     (data.boundary.point ⟨edge.left.inside.1.trans between.1, between.2.trans edge.right.inside.2⟩))
   rw [Norm.Basic.normSq_eq_canonical] at leftResidual rightResidual
   have scalar := (alignment.atPoint parameter between).distance_le leftResidual rightResidual
-    sample.retained.inverse.bound_small
+    sample.retained.inverse.bound_sixteenth
   simp only [← Norm.Basic.normSq_eq_canonical] at scalar
   exact scalar
 

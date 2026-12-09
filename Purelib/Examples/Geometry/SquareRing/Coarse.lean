@@ -2,7 +2,7 @@ module
 
 public import Purelib.Examples.Geometry.SquareRing
 public import Purelib.Data.Fin.Bijection.Basic
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Affine
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Affine
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Permutation

@@ -4,7 +4,6 @@ public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar.Quadrature
 public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar.Boundary
 public import Purelib.Geometry.Plane.RationalForm.Green.Directed
 import Purelib.Geometry.Plane.Point.RationalMap.OneForm
-import Purelib.Geometry.Rational.Box.Polynomial.Rational.Source.Curve
 import Purelib.Data.List.Rat.Linear
 import Purelib.Tactic.Ring
 

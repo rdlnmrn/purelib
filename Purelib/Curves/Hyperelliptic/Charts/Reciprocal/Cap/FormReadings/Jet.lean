@@ -158,15 +158,15 @@ original chart degree, scale and padded numerator.
 def jet_equivalent (cached : Coefficient differential prepared) (nonzero : parameter ≠ 0)
     (pairs : differential.denominatorPairs = 0) (bound : differential.numerator.natDegree ≤ 2 * genus)
     (regular : Owners.Point cap (Primitives.point curve parameter))
-    (certificateEq : prepared.1.certificate = regular.certificate)
+    (certificateEq : prepared.regular.certificate = regular.certificate)
     (origin : Owners.Point cap 0) (jet : InfinityCoefficients.Jet curve)
     (remainder : InverseSquareRoot.ResidualFactor (InfinityCoefficients.radicand curve) genus jet.val)
     (coefficientCache : { value : Canonical // value = Evaluation.eval jet.val (Primitives.point curve parameter) })
     (residualCache : { value : Canonical //
       value = Evaluation.eval remainder.val (Primitives.point curve parameter) })
     (factor : Division.Prepared (origin.certificate.value.add
-      (prepared.1.certificate.value.mul (Coherence.exact coefficientCache.val))))
-    (error : Owners.Point.JetRemainder regular ⟨prepared.1.certificate, certificateEq⟩ origin jet remainder
+      (prepared.regular.certificate.value.mul (Coherence.exact coefficientCache.val))))
+    (error : Owners.Point.JetRemainder regular ⟨prepared.regular.certificate, certificateEq⟩ origin jet remainder
       coefficientCache residualCache factor)
     (polynomial : { value : Dense.Basic.DensePolynomial Canonical //
       value = Reciprocal.padded differential.numerator (2 * genus) })
@@ -180,11 +180,12 @@ def jet_equivalent (cached : Coefficient differential prepared) (nonzero : param
     rewrite [cached.numerator_padded nonzero bound polynomial]
     exact ExplicitField.div_mul_cancel _
       (ExplicitField.pow_ne_zero_of_ne_zero (ExplicitField.pow_ne_zero_of_ne_zero nonzero _) _)
-  have expandedEq := Owners.Point.JetRemainder.Result.scale prepared.1.certificate origin
+  have expandedEq := Owners.Point.JetRemainder.Result.scale prepared.regular.certificate origin
     coefficientCache.val (point ^ (genus + 1)) error.result cached.numerator cleared clearing
   have original := cached.quotient_equivalent pairs cached.numerator (cached.numerator_cleared nonzero)
   change NamedEquivalent
-    (div (Coherence.exact cached.numerator) prepared.1.certificate.value prepared.1.certificate.apart).name
+    (div (Coherence.exact cached.numerator) prepared.regular.certificate.value
+      prepared.regular.certificate.apart).name
     ((div (Coherence.exact (cached.numerator * coefficientCache.val))
       origin.certificate.value origin.certificate.apart).add
         ((Coherence.exact cleared).mul error.error)).name at expandedEq
@@ -231,16 +232,16 @@ def jetComparison (reading : Reading differential cap parameter inside target)
     (nonzero : parameter ≠ 0) (pairs : differential.denominatorPairs = 0)
     (bound : differential.numerator.natDegree ≤ 2 * genus)
     (regular : Owners.Point cap (Primitives.point curve parameter))
-    (certificateEq : reading.1.1.certificate = regular.certificate)
+    (certificateEq : reading.prepared.regular.certificate = regular.certificate)
     (origin : Owners.Point cap 0) (jet : InfinityCoefficients.Jet curve)
     (remainder : InverseSquareRoot.ResidualFactor (InfinityCoefficients.radicand curve) genus jet.val)
     (coefficientCache : { value : Canonical // value = Evaluation.eval jet.val (Primitives.point curve parameter) })
     (residualCache : { value : Canonical //
       value = Evaluation.eval remainder.val (Primitives.point curve parameter) })
     (factor : Division.Prepared (origin.certificate.value.add
-      (reading.1.1.certificate.value.mul (Coherence.exact coefficientCache.val))))
-    (error : Owners.Point.JetRemainder regular ⟨reading.1.1.certificate, certificateEq⟩ origin jet remainder
-      coefficientCache residualCache factor)
+      (reading.prepared.regular.certificate.value.mul (Coherence.exact coefficientCache.val))))
+    (error : Owners.Point.JetRemainder regular ⟨reading.prepared.regular.certificate, certificateEq⟩
+      origin jet remainder coefficientCache residualCache factor)
     (polynomial : { value : Dense.Basic.DensePolynomial Canonical //
       value = Reciprocal.padded differential.numerator (2 * genus) })
     (retained : jet.Principal polynomial.val differential.scale)
@@ -261,44 +262,54 @@ def jetComparison (reading : Reading differential cap parameter inside target)
     (-differential.scale * polynomial.val.eval (Primitives.point curve parameter)))).mul error.error
   let observed := Request.buildSum principal errorValue expandedTarget expandedPositive
   let expanded := observed.1
-  let equivalent := reading.2.1.jet_equivalent nonzero pairs bound regular certificateEq
+  let equivalent := reading.cached.jet_equivalent nonzero pairs bound regular certificateEq
     origin jet remainder coefficientCache residualCache factor error polynomial retained primitive
   exact ⟨expanded, observed.2, Comparison.build reading.request.reading expanded.reading equivalent accuracy positive⟩
 
+set_option genInjectivity false in
 /-- The retained finite expansion caches and actual comparison of one original whole-form reading.
 
-This is an exact dependent-pair view of the original coefficient readings,
+This nominal record retains the original coefficient readings,
 Prepared factor, JetRemainder, Request, same-state operand Readings and
 Comparison owners. The same original numerical certificate indexes the Point
 view; that view is not
 stored as a second root channel or selected by another root procedure.
 -/
-abbrev Jet (reading : Reading differential cap parameter inside target)
+structure Jet (reading : Reading differential cap parameter inside target)
     (origin : Owners.Point cap 0) (jet : InfinityCoefficients.Jet curve)
     (remainder : InverseSquareRoot.ResidualFactor (InfinityCoefficients.radicand curve) genus jet.val)
     (polynomial : { value : Dense.Basic.DensePolynomial Canonical //
       value = Reciprocal.padded differential.numerator (2 * genus) })
     (retained : jet.Principal polynomial.val differential.scale)
     (primitive : Antiderivative.ReciprocalPrimitive retained.val genus)
-    (expandedTarget accuracy : Fraction.Rational) :=
-  let regular := Owners.Point.build cap (Primitives.point curve parameter) inside reading.1.1
-  let certificateEq := (Owners.Point.build_certificate cap _ inside reading.1.1).symm
-  (coefficientCache : { value : Canonical //
-    value = Evaluation.eval jet.val (Primitives.point curve parameter) }) ×
-  (residualCache : { value : Canonical //
-    value = Evaluation.eval remainder.val (Primitives.point curve parameter) }) ×
-  (factor : Division.Prepared (origin.certificate.value.add
-    (reading.1.1.certificate.value.mul (Coherence.exact coefficientCache.val)))) ×
-  (error : Owners.Point.JetRemainder regular ⟨reading.1.1.certificate, certificateEq⟩ origin jet remainder
-    coefficientCache residualCache factor) ×
-  (expanded : Request (Coefficient.jetChannel (parameter := parameter)
-    origin retained primitive error.error) expandedTarget) ×
-  Observation.Reading.SumParts
+    (expandedTarget accuracy : Fraction.Rational) where
+  /-- The cached evaluation of the finite inverse jet at the cap coordinate. -/
+  coefficientCache : { value : Canonical //
+    value = Evaluation.eval jet.val (Primitives.point curve parameter) }
+  /-- The cached evaluation of the inverse-jet residual factor at the cap coordinate. -/
+  residualCache : { value : Canonical //
+    value = Evaluation.eval remainder.val (Primitives.point curve parameter) }
+  /-- The prepared division-safe rationalizing factor for the origin and regular certificates. -/
+  factor : Division.Prepared (origin.certificate.value.add
+    (reading.prepared.regular.certificate.value.mul (Coherence.exact coefficientCache.val)))
+  /-- The actual retained inverse-root remainder and its complete original quotient caches. -/
+  error : Owners.Point.JetRemainder
+    (Owners.Point.build cap (Primitives.point curve parameter) inside reading.prepared.regular)
+    ⟨reading.prepared.regular.certificate,
+      (Owners.Point.build_certificate cap _ inside reading.prepared.regular).symm⟩
+    origin jet remainder coefficientCache residualCache factor
+  /-- The actual request of the finite expansion using that same retained error channel. -/
+  request : Request (Coefficient.jetChannel (parameter := parameter)
+    origin retained primitive error.error) expandedTarget
+  /-- Both actual operand readings retained from the same expanded sum state. -/
+  parts : Observation.Reading.SumParts
     (div (Coherence.exact (Coefficient.principalValue (parameter := parameter) retained primitive))
       origin.certificate.value origin.certificate.apart)
     ((Coherence.exact ((Primitives.degree curve : Canonical) *
       (-differential.scale * polynomial.val.eval (Primitives.point curve parameter)))).mul error.error)
-    expanded.reading × Comparison reading.request.reading expanded.reading accuracy
+    request.reading
+  /-- The actual original observation comparison without rerunning its finite procedure. -/
+  comparison : Comparison reading.request.reading request.reading accuracy
 
 /-- Construct the actual finite expansion observation using the supplied original factor-preparation handler.
 
@@ -321,13 +332,13 @@ def jet (reading : Reading differential cap parameter inside target)
     (prepareFactor : (coefficientCache : { value : Canonical //
       value = Evaluation.eval jet.val (Primitives.point curve parameter) }) →
         Division.Prepared (origin.certificate.value.add
-          (reading.1.1.certificate.value.mul (Coherence.exact coefficientCache.val))))
+          (reading.prepared.regular.certificate.value.mul (Coherence.exact coefficientCache.val))))
     (expandedTarget : Fraction.Rational) (expandedPositive : 0 < expandedTarget)
     (accuracy : Fraction.Rational) (positive : 0 < accuracy) :
     Jet reading origin jet remainder polynomial retained primitive expandedTarget accuracy := by
-  let regular := Owners.Point.build cap (Primitives.point curve parameter) inside reading.1.1
-  have certificateEq : reading.1.1.certificate = regular.certificate :=
-    (Owners.Point.build_certificate cap _ inside reading.1.1).symm
+  let regular := Owners.Point.build cap (Primitives.point curve parameter) inside reading.prepared.regular
+  have certificateEq : reading.prepared.regular.certificate = regular.certificate :=
+    (Owners.Point.build_certificate cap _ inside reading.prepared.regular).symm
   let coefficientCache : { value : Canonical //
       value = Evaluation.eval jet.val (Primitives.point curve parameter) } :=
     ⟨Evaluation.eval jet.val (Primitives.point curve parameter), rfl⟩
@@ -335,7 +346,7 @@ def jet (reading : Reading differential cap parameter inside target)
       value = Evaluation.eval remainder.val (Primitives.point curve parameter) } :=
     ⟨Evaluation.eval remainder.val (Primitives.point curve parameter), rfl⟩
   let factor := prepareFactor coefficientCache
-  let error := regular.inverseJetRemainder ⟨reading.1.1.certificate, certificateEq⟩
+  let error := regular.inverseJetRemainder ⟨reading.prepared.regular.certificate, certificateEq⟩
     origin jet remainder coefficientCache residualCache factor
   let compared := reading.jetComparison nonzero pairs bound regular certificateEq origin jet remainder
     coefficientCache residualCache factor error polynomial retained primitive
@@ -353,26 +364,10 @@ variable {reading : Reading differential cap parameter inside target}
   {primitive : Antiderivative.ReciprocalPrimitive retained.val genus}
   {expandedTarget accuracy : Fraction.Rational}
 
-/-- Read the actual retained inverse-root remainder and its complete original quotient caches. -/
-abbrev error (stored : Jet reading origin jet remainder polynomial retained primitive expandedTarget accuracy) :=
-  stored.2.2.2.1
-
-/-- Read the actual request of the finite expansion using that same retained error channel. -/
-abbrev request (stored : Jet reading origin jet remainder polynomial retained primitive expandedTarget accuracy) :=
-  stored.2.2.2.2.1
-
-/-- Read both actual operand readings retained from the same expanded sum state. -/
-abbrev parts (stored : Jet reading origin jet remainder polynomial retained primitive expandedTarget accuracy) :=
-  stored.2.2.2.2.2.1
-
-/-- Read the actual original observation comparison without rerunning its finite procedure. -/
-abbrev comparison (stored : Jet reading origin jet remainder polynomial retained primitive expandedTarget accuracy) :=
-  stored.2.2.2.2.2.2
-
 /-- The comparison retains the same actual original requested reading value. -/
 theorem source_value (stored : Jet reading origin jet remainder polynomial retained primitive expandedTarget accuracy) :
     stored.comparison.leftObservation.value = reading.request.reading.value :=
-  congrArg (fun value : Observation.Reading reading.2.1.channel => value.value)
+  congrArg (fun value : Observation.Reading reading.cached.channel => value.value)
     stored.comparison.leftObservation_eq
 
 /-- The comparison retains the same actual finite expansion requested reading value. -/

@@ -10,12 +10,11 @@ import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Curves.Hyperelliptic.Basic
-import Purelib.Curves.Hyperelliptic.Integration.Energy.Prepared
+public import Purelib.Curves.Hyperelliptic.Integration.Energy.Prepared
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Content
-import Purelib.Integration.Energy.AffineTriangle
 import Purelib.Polynomial.Geometry.EvaluationLower
 
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
@@ -25,6 +24,7 @@ public import Purelib.Riemann.Integration.RectangularSharedPrimitives
 import Purelib.Riemann.Normalization.InverseModelDensity
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
+import Purelib.Geometry.Triangles.SignedArea
 
 @[expose] public section
 
@@ -41,7 +41,7 @@ error budget rather than assuming every sampled triangle is positive.
 namespace Purelib.Riemann.Meshes.RectangularObservationMesh.ObservationMesh
 
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian Box)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Riemann.Normalization.RectangularInverseModels (Geometry Bank)
 open Purelib.Riemann.Paths.RectangularSegmentSplitting (GridCuts)
 open Purelib.Riemann.Integration.RectangularOwnedTriangulation (ModelTriangle)
@@ -63,7 +63,7 @@ open Purelib.Integration in
 def faceArea (mesh : ObservationMesh cuts box)
   (face : Fin (mesh.triangles.map ModelTriangle.triangle).length) : Coordinate :=
   let triangle := mesh.surface.mesh.triangulation.faces face
-  Energy.AffineTriangle.coordinateTriangleArea (mesh.surface.mesh.coordinate triangle.first)
+  coordinateTriangleArea (mesh.surface.mesh.coordinate triangle.first)
     (mesh.surface.mesh.coordinate triangle.second) (mesh.surface.mesh.coordinate triangle.third)
 
 open Purelib.Geometry in

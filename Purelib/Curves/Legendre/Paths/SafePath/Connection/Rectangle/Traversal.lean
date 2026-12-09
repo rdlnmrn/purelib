@@ -247,21 +247,24 @@ def cell {box : Box} (zero : Box.OutsideSide.Prepared box 0) (one : Box.OutsideS
   let alongClearance := clearance zero one alongInside
   { parameter := orientation.swapPoint box slot
     clearance := clearance zero one base
-    across := orientation.onVector (horizontalDirection box)
-    along := orientation.onVector (verticalDirection box)
-    acrossWidth := width columns
-    alongWidth := width rows
-    acrossZero := acrossClearance.zeroLower
-    acrossOne := acrossClearance.oneLower
-    alongZero := alongClearance.zeroLower
-    alongOne := alongClearance.oneLower
+    across :=
+      { direction := orientation.onVector (horizontalDirection box)
+        width := width columns
+        zero := acrossClearance.zeroLower
+        one := acrossClearance.oneLower }
+    along :=
+      { direction := orientation.onVector (verticalDirection box)
+        width := width rows
+        zero := alongClearance.zeroLower
+        one := alongClearance.oneLower }
     entered := orientation.tracePrefix box slot.castSucc initial (swapStart slot)
-    coefficients := orientation.suffixCoefficients box slot
-    widths := suffixWidths box slot
-    count := suffixCount slot
-    positive := fun index before =>
-      widths_positive box columnsPositive rowsPositive slot.castSucc (swapStart slot + 2 + index)
-        (suffix_index_lt slot before) }
+    suffix :=
+      { coefficients := orientation.suffixCoefficients box slot
+        widths := suffixWidths box slot
+        count := suffixCount slot
+        positive := fun index before =>
+          widths_positive box columnsPositive rowsPositive slot.castSucc (swapStart slot + 2 + index)
+            (suffix_index_lt slot before) } }
 
 /-- The two actual Euler steps at this original location read the specified geometric step data. -/
 private theorem prefix_exchange (box : Box) (slot : Fin (rows * columns))
@@ -328,16 +331,17 @@ theorem cell_entered (slot : Fin (rows * columns)) :
 /-- The exchange retains the full shifted suffix coefficient and width functions and the original suffix length. -/
 theorem cell_suffix (slot : Fin (rows * columns)) :
     let exchange := orientation.cell zero one columnsPositive rowsPositive initial slot
-    exchange.coefficients = orientation.suffixCoefficients box slot ∧ exchange.widths = suffixWidths box slot ∧
-      exchange.count = suffixCount slot :=
+    exchange.suffix.coefficients = orientation.suffixCoefficients box slot ∧
+      exchange.suffix.widths = suffixWidths box slot ∧
+      exchange.suffix.count = suffixCount slot :=
   ⟨rfl, rfl, rfl⟩
 
 /-- The original step sizes and directions read the two corresponding sides of the same retained rectangle. -/
 theorem cell_directions (slot : Fin (rows * columns)) :
     let exchange := orientation.cell zero one columnsPositive rowsPositive initial slot
-    exchange.across = orientation.onVector (horizontalDirection box) ∧
-      exchange.along = orientation.onVector (verticalDirection box) ∧
-      exchange.acrossWidth = width columns ∧ exchange.alongWidth = width rows :=
+    exchange.across.direction = orientation.onVector (horizontalDirection box) ∧
+      exchange.along.direction = orientation.onVector (verticalDirection box) ∧
+      exchange.across.width = width columns ∧ exchange.along.width = width rows :=
   ⟨rfl, rfl, rfl, rfl⟩
 
 /-- Taking the original across-first cell and suffix returns the independently executed earlier route endpoint. -/
@@ -443,15 +447,15 @@ theorem cell_entered (slot : Fin (rows * columns)) :
 /-- The exchange retains the full shifted suffix coefficient and width functions and the original suffix length. -/
 theorem cell_suffix (slot : Fin (rows * columns)) :
     let exchange := cell zero one columnsPositive rowsPositive initial slot
-    exchange.coefficients = suffixCoefficients box slot ∧ exchange.widths = suffixWidths box slot ∧
-      exchange.count = suffixCount slot :=
+    exchange.suffix.coefficients = suffixCoefficients box slot ∧ exchange.suffix.widths = suffixWidths box slot ∧
+      exchange.suffix.count = suffixCount slot :=
   Orientation.increasing.cell_suffix zero one columnsPositive rowsPositive initial slot
 
 /-- The original step sizes and directions read the two corresponding sides of the same retained rectangle. -/
 theorem cell_directions (slot : Fin (rows * columns)) :
     let exchange := cell zero one columnsPositive rowsPositive initial slot
-    exchange.across = horizontalDirection box ∧ exchange.along = verticalDirection box ∧
-      exchange.acrossWidth = width columns ∧ exchange.alongWidth = width rows :=
+    exchange.across.direction = horizontalDirection box ∧ exchange.along.direction = verticalDirection box ∧
+      exchange.across.width = width columns ∧ exchange.along.width = width rows :=
   Orientation.increasing.cell_directions zero one columnsPositive rowsPositive initial slot
 
 /-- Taking the original across-first cell and suffix returns the independently executed earlier route endpoint. -/

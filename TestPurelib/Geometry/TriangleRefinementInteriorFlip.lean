@@ -2,6 +2,7 @@ module
 
 import Purelib.Geometry.Triangles.BoxRefinement.InteriorDisjoint.Flip
 import Purelib.Geometry.Triangles.BoxRefinement.InteriorDisjoint.Edge
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! Ordinary-import checks for flip occurrence geometry. -/
 
@@ -12,11 +13,11 @@ open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles (LiesOnTriangle)
 open Purelib.Geometry.Triangles.Crossing.Chain (point)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-- A bounded crossing whose second diagonal begins on the first. -/
 private def endpointCrossing : DiagonalCrossing ⟨0, 0⟩ ⟨1, 0⟩ ⟨2, 0⟩ ⟨1, 1⟩ :=
-  ⟨⟨1, 0⟩, 1 / 2, 0, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨⟨1, 0⟩, ⟨1 / 2, by decide, by decide, by decide⟩, ⟨0, by decide, by decide, by decide⟩⟩
 
 /-- The old first face collapses while both replacement faces have nonzero area. -/
 example : coordinateTriangleArea ⟨0, 0⟩ ⟨1, 0⟩ ⟨2, 0⟩ = 0 ∧
@@ -35,10 +36,11 @@ example : coordinateTriangleArea ⟨0, 0⟩ ⟨1, 0⟩ ⟨2, 0⟩ ≠ 0 ∨
 example {original : CoordinateTriangle}
     (previous : Refinement original [⟨⟨0, 0⟩, ⟨1, 0⟩, ⟨2, 0⟩⟩, ⟨⟨0, 0⟩, ⟨2, 0⟩, ⟨1, 1⟩⟩])
     (unique : previous.StrictInteriorUnique) :
-    (Refinement.flip [] [] [] ⟨0, 0⟩ ⟨1, 0⟩ ⟨2, 0⟩ ⟨1, 1⟩
+    (Refinement.flip [] [] []
       ⟨⟨0, 0⟩, ⟨1, 0⟩, ⟨2, 0⟩⟩ ⟨⟨0, 0⟩, ⟨2, 0⟩, ⟨1, 1⟩⟩
       ⟨⟨0, 0⟩, ⟨1, 0⟩, ⟨1, 1⟩⟩ ⟨⟨1, 0⟩, ⟨2, 0⟩, ⟨1, 1⟩⟩
-      (.inl rfl) (.inl rfl) (.inl rfl) (.inl rfl) endpointCrossing previous).StrictInteriorUnique :=
+      ⟨⟨0, 0⟩, ⟨1, 0⟩, ⟨2, 0⟩, ⟨1, 1⟩, .inl rfl, .inl rfl, .inl rfl, .inl rfl, endpointCrossing⟩
+      previous).StrictInteriorUnique :=
   Refinement.flip_strictInteriorUnique [] [] [] ⟨0, 0⟩ ⟨1, 0⟩ ⟨2, 0⟩ ⟨1, 1⟩
     ⟨⟨0, 0⟩, ⟨1, 0⟩, ⟨2, 0⟩⟩ ⟨⟨0, 0⟩, ⟨2, 0⟩, ⟨1, 1⟩⟩
     ⟨⟨0, 0⟩, ⟨1, 0⟩, ⟨1, 1⟩⟩ ⟨⟨1, 0⟩, ⟨2, 0⟩, ⟨1, 1⟩⟩
@@ -86,12 +88,13 @@ private theorem secondSplitUnique : secondSplit.StrictInteriorUnique :=
 
 /-- The two selected old diagonals meet at their retained rational fractions. -/
 private def crossing : DiagonalCrossing c n m b :=
-  ⟨⟨4 / 3, 4 / 3⟩, 2 / 3, 1 / 3, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨⟨4 / 3, 4 / 3⟩, ⟨2 / 3, by decide, by decide, by decide⟩, ⟨1 / 3, by decide, by decide, by decide⟩⟩
 
 /-- A real two-insertion refinement supports a flip across a retained middle occurrence. -/
-example : (Refinement.flip [] [⟨n, a, m⟩] [] c n m b
+example : (Refinement.flip [] [⟨n, a, m⟩] []
     ⟨c, n, m⟩ ⟨m, b, c⟩ ⟨c, n, b⟩ ⟨n, m, b⟩
-    (.inl rfl) (.inr (.inl rfl)) (.inl rfl) (.inl rfl) crossing secondSplit).StrictInteriorUnique :=
+    ⟨c, n, m, b, .inl rfl, .inr (.inl rfl), .inl rfl, .inl rfl, crossing⟩
+    secondSplit).StrictInteriorUnique :=
   Refinement.flip_strictInteriorUnique [] [⟨n, a, m⟩] [] c n m b
     ⟨c, n, m⟩ ⟨m, b, c⟩ ⟨c, n, b⟩ ⟨n, m, b⟩
     (.inl rfl) (.inr (.inl rfl)) (.inl rfl) (.inl rfl) crossing secondSplit secondSplitUnique
@@ -116,12 +119,13 @@ private theorem repeatedSplitUnique : repeatedSplit.StrictInteriorUnique :=
 
 /-- Both diagonals meet at an endpoint, with one diagonal collapsed. -/
 private def repeatedCrossing : DiagonalCrossing a a c a :=
-  ⟨a, 0, 0, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨a, ⟨0, by decide, by decide, by decide⟩, ⟨0, by decide, by decide, by decide⟩⟩
 
 /-- The two equal actual old occurrences can be flipped without identifying their indices. -/
-example : (Refinement.flip [] [] [triangle] a a c a
+example : (Refinement.flip [] [] [triangle]
     ⟨a, a, c⟩ ⟨a, a, c⟩ ⟨a, a, a⟩ ⟨a, c, a⟩
-    (.inl rfl) (.inr (.inr rfl)) (.inl rfl) (.inl rfl) repeatedCrossing repeatedSplit).StrictInteriorUnique :=
+    ⟨a, a, c, a, .inl rfl, .inr (.inr rfl), .inl rfl, .inl rfl, repeatedCrossing⟩
+    repeatedSplit).StrictInteriorUnique :=
   Refinement.flip_strictInteriorUnique [] [] [triangle] a a c a
     ⟨a, a, c⟩ ⟨a, a, c⟩ ⟨a, a, a⟩ ⟨a, c, a⟩
     (.inl rfl) (.inr (.inr rfl)) (.inl rfl) (.inl rfl) repeatedCrossing repeatedSplit repeatedSplitUnique
@@ -130,16 +134,17 @@ example : (Refinement.flip [] [] [triangle] a a c a
 example {original : CoordinateTriangle}
     (previous : Refinement original [⟨a, a, c⟩, ⟨c, n, m⟩, ⟨a, a, c⟩, ⟨m, b, c⟩, ⟨a, a, c⟩])
     (unique : previous.StrictInteriorUnique) :
-    (Refinement.flip [⟨a, a, c⟩] [⟨a, a, c⟩] [⟨a, a, c⟩] c n m b
+    (Refinement.flip [⟨a, a, c⟩] [⟨a, a, c⟩] [⟨a, a, c⟩]
       ⟨c, n, m⟩ ⟨m, b, c⟩ ⟨c, n, b⟩ ⟨n, m, b⟩
-      (.inl rfl) (.inr (.inl rfl)) (.inl rfl) (.inl rfl) crossing previous).StrictInteriorUnique :=
+      ⟨c, n, m, b, .inl rfl, .inr (.inl rfl), .inl rfl, .inl rfl, crossing⟩
+      previous).StrictInteriorUnique :=
   Refinement.flip_strictInteriorUnique [⟨a, a, c⟩] [⟨a, a, c⟩] [⟨a, a, c⟩] c n m b
     ⟨c, n, m⟩ ⟨m, b, c⟩ ⟨c, n, b⟩ ⟨n, m, b⟩
     (.inl rfl) (.inr (.inl rfl)) (.inl rfl) (.inl rfl) crossing previous unique
 
 /-- Reversing the second diagonal also reverses the signed replacement areas. -/
 private def reversedCrossing : DiagonalCrossing c b m n :=
-  ⟨⟨4 / 3, 4 / 3⟩, 2 / 3, 2 / 3, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨⟨4 / 3, 4 / 3⟩, ⟨2 / 3, by decide, by decide, by decide⟩, ⟨2 / 3, by decide, by decide, by decide⟩⟩
 
 example : coordinateTriangleArea c b n < 0 ∧ coordinateTriangleArea b m n < 0 := by
   constructor <;> decide
@@ -147,8 +152,9 @@ example : coordinateTriangleArea c b n < 0 ∧ coordinateTriangleArea b m n < 0 
 /-- Negative orientation is accepted with the actual ordered face presentations. -/
 example {original : CoordinateTriangle} (previous : Refinement original [⟨c, b, m⟩, ⟨c, m, n⟩])
     (unique : previous.StrictInteriorUnique) :
-    (Refinement.flip [] [] [] c b m n ⟨c, b, m⟩ ⟨c, m, n⟩ ⟨c, b, n⟩ ⟨b, m, n⟩
-      (.inl rfl) (.inl rfl) (.inl rfl) (.inl rfl) reversedCrossing previous).StrictInteriorUnique :=
+    (Refinement.flip [] [] [] ⟨c, b, m⟩ ⟨c, m, n⟩ ⟨c, b, n⟩ ⟨b, m, n⟩
+      ⟨c, b, m, n, .inl rfl, .inl rfl, .inl rfl, .inl rfl, reversedCrossing⟩
+      previous).StrictInteriorUnique :=
   Refinement.flip_strictInteriorUnique [] [] [] c b m n ⟨c, b, m⟩ ⟨c, m, n⟩ ⟨c, b, n⟩ ⟨b, m, n⟩
     (.inl rfl) (.inl rfl) (.inl rfl) (.inl rfl) reversedCrossing previous unique
 

@@ -2,26 +2,19 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Data.List.Flatten
-import Purelib.Data.List.Map
-import Purelib.Geometry.Rational.Box.Basic
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 public import Purelib.Data.Vector.Dependent
-public import Purelib.Polynomial.Geometry.Grid.FramedAxisNeighbors
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.SplitLocations
-public import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
+import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
+public import Purelib.Polynomial.Geometry.Grid.ClearGrid.Cell.Neighbors
 public import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Geometry.Grid.AxisNeighbors
 import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib
@@ -61,28 +54,6 @@ open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces RegularFace Branc
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid
 open _root_.Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell Interval VerticalLine HorizontalLine)
 
-namespace Purelib.Riemann.Meshes.GridLiftedDualSteps.GridSide
-
-/-- The original directed face side and neighboring box share exactly their transverse extents and boundary coordinate.
--/
-@[expose] def Matches : GridSide →
-  Box → Box → Prop
-  | .bottom, first, next => first.xLower = next.xLower ∧ first.xUpper = next.xUpper ∧ first.yLower = next.yUpper
-  | .top, first, next => first.xLower = next.xLower ∧ first.xUpper = next.xUpper ∧ first.yUpper = next.yLower
-  | .left, first, next => first.yLower = next.yLower ∧ first.yUpper = next.yUpper ∧ first.xLower = next.xUpper
-  | .right, first, next => first.yLower = next.yLower ∧ first.yUpper = next.yUpper ∧ first.xUpper = next.xLower
-
-/-- The original directed face side lies exactly on the corresponding ambient boundary. -/
-@[expose] def Exterior : GridSide →
-  Box → Box → Prop
-  | .bottom, face, ambient => face.yLower = ambient.yLower
-  | .top, face, ambient => face.yUpper = ambient.yUpper
-  | .left, face, ambient => face.xLower = ambient.xLower
-  | .right, face, ambient => face.xUpper = ambient.xUpper
-
-end Purelib.Riemann.Meshes.GridLiftedDualSteps.GridSide
-
-section
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Branches.Cuts (Ambient)
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
@@ -109,67 +80,15 @@ end Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces
 
 open Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces (SideNeighbor)
 
-namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors.BranchCellBank.PuncturedFaces
-
-/-- Pairing retained horizontal and vertical grid intervals gives an actual cell of the original grid. -/
-public theorem cell_member (horizontal : Grid.Interval (VerticalLine.coordinate (polynomial := curve.polynomial)
-  (ambient := Ambient curve)))
-    (vertical : Grid.Interval (HorizontalLine.coordinate (polynomial := curve.polynomial) (ambient := Ambient
-      curve)))
-    (hMember : horizontal ∈ bank.grid.xIntervals) (vMember : vertical ∈ bank.grid.yIntervals) :
-    (⟨horizontal, vertical⟩ : Grid.Cell curve.polynomial (Ambient curve)) ∈ bank.grid.cells :=
-  Flatten.mem_flatMap.mpr ⟨horizontal, hMember, Map.mem_map.mpr ⟨vertical, vMember, rfl⟩⟩
-
-end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors.BranchCellBank.PuncturedFaces
-
 namespace Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces.SideNeighbor
 
 /-- Inspect the original framed grid's adjacent axis interval and retain its exact cell location or ambient-boundary
 equality. -/
-@[expose] def build (faces :
-  PuncturedFaces bank) (frame : AmbientFrame bank.grid)
-    (face : RegularFace bank) : (side : GridSide) →
-      SideNeighbor faces face side
-  | .bottom =>
-      match Predecessor.build face.cell.vertical (Cell.intervals_mem face.cell face.member).2
-        (Ambient curve).yLower frame.yLower (fun line _ => line.inside.1) with
-      | .previous found =>
-          let cell : Grid.Cell curve.polynomial (Ambient curve) := ⟨face.cell.horizontal, found.interval⟩
-          let member :=
-            RegularSideNeighbors.BranchCellBank.PuncturedFaces.cell_member
-            face.cell.horizontal found.interval (Cell.intervals_mem face.cell face.member).1 found.member
-          .neighbor cell member ⟨rfl, rfl, found.endpoint_eq.symm⟩ (faces.locate cell member)
-      | .exterior equal => .exterior equal
-  | .top =>
-      match Successor.build face.cell.vertical (Cell.intervals_mem face.cell face.member).2
-        (Ambient curve).yUpper frame.yUpper (fun line _ => line.inside.2) with
-      | .next found =>
-          let cell : Grid.Cell curve.polynomial (Ambient curve) := ⟨face.cell.horizontal, found.interval⟩
-          let member :=
-            RegularSideNeighbors.BranchCellBank.PuncturedFaces.cell_member
-            face.cell.horizontal found.interval (Cell.intervals_mem face.cell face.member).1 found.member
-          .neighbor cell member ⟨rfl, rfl, found.endpoint_eq.symm⟩ (faces.locate cell member)
-      | .exterior equal => .exterior equal
-  | .left =>
-      match Predecessor.build face.cell.horizontal (Cell.intervals_mem face.cell face.member).1
-        (Ambient curve).xLower frame.xLower (fun line _ => line.inside.1) with
-      | .previous found =>
-          let cell : Grid.Cell curve.polynomial (Ambient curve) := ⟨found.interval, face.cell.vertical⟩
-          let member :=
-            RegularSideNeighbors.BranchCellBank.PuncturedFaces.cell_member
-            found.interval face.cell.vertical found.member (Cell.intervals_mem face.cell face.member).2
-          .neighbor cell member ⟨rfl, rfl, found.endpoint_eq.symm⟩ (faces.locate cell member)
-      | .exterior equal => .exterior equal
-  | .right =>
-      match Successor.build face.cell.horizontal (Cell.intervals_mem face.cell face.member).1
-        (Ambient curve).xUpper frame.xUpper (fun line _ => line.inside.2) with
-      | .next found =>
-          let cell : Grid.Cell curve.polynomial (Ambient curve) := ⟨found.interval, face.cell.vertical⟩
-          let member :=
-            RegularSideNeighbors.BranchCellBank.PuncturedFaces.cell_member
-            found.interval face.cell.vertical found.member (Cell.intervals_mem face.cell face.member).2
-          .neighbor cell member ⟨rfl, rfl, found.endpoint_eq.symm⟩ (faces.locate cell member)
-      | .exterior equal => .exterior equal
+@[expose] def build (faces : PuncturedFaces bank) (frame : AmbientFrame bank.grid)
+    (face : RegularFace bank) (side : GridSide) : SideNeighbor faces face side :=
+  match Cell.Neighbor.build frame face.cell face.member side with
+  | .adjacent cell member matching => .neighbor cell member matching (faces.locate cell member)
+  | .exterior equal => .exterior equal
 
 end Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces.SideNeighbor
 
@@ -235,5 +154,4 @@ namespace Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces.NeighborBank
 
 end Purelib.Riemann.Meshes.PuncturedGridFaces.PuncturedFaces.NeighborBank
 
-end
 end

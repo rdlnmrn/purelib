@@ -1,4 +1,5 @@
 module
+import Purelib.Integration.Program.Gaussian.Admission.Reversal
 import Purelib.LinearAlgebra.Coordinates2.Matrix.RationalFunctions
 import Purelib.Geometry.Plane.Point.RationalMap.Composition
 public import Purelib.Geometry.Surfaces.Atlas
@@ -44,50 +45,50 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Data.List
 
 variable {Index : Type}
-variable {metrics : Index → Field} {maps : Index → RationalMap}
-variable {expressions : ∀ index, RationalMap.Expressions (maps index)}
-variable {curves : Index → RationalCurve}
-variable (prepared : ∀ index, RationalCurve.Turning.Prepared (curves index) 0 1)
-variable (mapAdmitted : ∀ index time, (expressions index).Admitted ((prepared index).chartPoint time))
-variable (mapData : ∀ index time,
-  RationalMap.Differential (expressions index) ((prepared index).chartPoint time) (mapAdmitted index time))
-variable (pullbacks : ∀ index, Field.Pullback (metrics index) (expressions index))
-variable {targetAdmitted : ∀ index time, (metrics index).Admitted (mapData index time).image}
-variable {targetData : ∀ index time,
-  Field.Differential (metrics index) (mapData index time).image (targetAdmitted index time)}
-variable {targetPartials : ∀ index, Field.Expressions (metrics index)}
-variable {targetExpressions : ∀ index, Expressions (metrics index) (targetPartials index)}
-variable {targetRetained : ∀ index time, (targetData index time).expressions = targetPartials index}
-variable {targetConnection : ∀ index time, Connection (targetData index time)}
-variable (targetDifferential : ∀ index time,
-  Differential (targetExpressions index) (targetData index time) (targetRetained index time)
-    (targetConnection index time))
-variable {sourceAdmitted : ∀ index time, (pullbacks index).source.Admitted ((prepared index).chartPoint time)}
-variable {sourceData : ∀ index time,
-  Field.Differential (pullbacks index).source ((prepared index).chartPoint time) (sourceAdmitted index time)}
-variable {sourcePartials : ∀ index, Field.Expressions (pullbacks index).source}
-variable {sourceExpressions : ∀ index, Expressions (pullbacks index).source (sourcePartials index)}
-variable {sourceRetained : ∀ index time, (sourceData index time).expressions = sourcePartials index}
-variable {sourceConnection : ∀ index time, Connection (sourceData index time)}
-variable (sourceDifferential : ∀ index time,
-  Differential (sourceExpressions index) (sourceData index time) (sourceRetained index time)
-    (sourceConnection index time))
-variable {targetCurvature : ∀ index, Curvature.Expressions (targetExpressions index)}
-variable {sourceCurvature : ∀ index, Curvature.Expressions (sourceExpressions index)}
-variable {parameters : Index → Rational} {targetDensity sourceDensity : Index → RationalFunction 2}
-variable {targetFactors : ∀ index,
-  Field.DeterminantFactor (metrics index) (parameters index) (targetDensity index)}
-variable {sourceFactors : ∀ index,
-  Field.DeterminantFactor (pullbacks index).source (parameters index) (sourceDensity index)}
-variable (frames : ∀ index time,
-  Gram.Frame (targetData index time).form ((targetFactors index).parameterMap (targetData index time))
-    (⟨1, 0⟩ : Point Rational))
-variable (targetScaled : ∀ index, Scaled (targetCurvature index) (targetFactors index).factorization)
-variable (sourceScaled : ∀ index, Scaled (sourceCurvature index) (sourceFactors index).factorization)
-variable (changes : ∀ index, FrameChange (targetScaled index) (pullbacks index))
-variable (orientation : Index → Rational) (orientationSquare : ∀ index, orientation index * orientation index = 1)
-variable (orientationPositive : ∀ index time, 0 < orientation index * (mapData index time).factor)
-variable (curveDefined : ∀ index time, 0 ≤ time → time ≤ 1 → (curves index).denominatorAt time ≠ 0)
+  {metrics : Index → Field} {maps : Index → RationalMap}
+  {expressions : ∀ index, RationalMap.Expressions (maps index)}
+  {curves : Index → RationalCurve}
+  (prepared : ∀ index, RationalCurve.Turning.Prepared (curves index) 0 1)
+  (mapAdmitted : ∀ index time, (expressions index).Admitted ((prepared index).chartPoint time))
+  (mapData : ∀ index time,
+    RationalMap.Differential (expressions index) ((prepared index).chartPoint time) (mapAdmitted index time))
+  (pullbacks : ∀ index, Field.Pullback (metrics index) (expressions index))
+  {targetAdmitted : ∀ index time, (metrics index).Admitted (mapData index time).image}
+  {targetData : ∀ index time,
+    Field.Differential (metrics index) (mapData index time).image (targetAdmitted index time)}
+  {targetPartials : ∀ index, Field.Expressions (metrics index)}
+  {targetExpressions : ∀ index, Expressions (metrics index) (targetPartials index)}
+  {targetRetained : ∀ index time, (targetData index time).expressions = targetPartials index}
+  {targetConnection : ∀ index time, Connection (targetData index time)}
+  (targetDifferential : ∀ index time,
+    Differential (targetExpressions index) (targetData index time) (targetRetained index time)
+      (targetConnection index time))
+  {sourceAdmitted : ∀ index time, (pullbacks index).source.Admitted ((prepared index).chartPoint time)}
+  {sourceData : ∀ index time,
+    Field.Differential (pullbacks index).source ((prepared index).chartPoint time) (sourceAdmitted index time)}
+  {sourcePartials : ∀ index, Field.Expressions (pullbacks index).source}
+  {sourceExpressions : ∀ index, Expressions (pullbacks index).source (sourcePartials index)}
+  {sourceRetained : ∀ index time, (sourceData index time).expressions = sourcePartials index}
+  {sourceConnection : ∀ index time, Connection (sourceData index time)}
+  (sourceDifferential : ∀ index time,
+    Differential (sourceExpressions index) (sourceData index time) (sourceRetained index time)
+      (sourceConnection index time))
+  {targetCurvature : ∀ index, Curvature.Expressions (targetExpressions index)}
+  {sourceCurvature : ∀ index, Curvature.Expressions (sourceExpressions index)}
+  {parameters : Index → Rational} {targetDensity sourceDensity : Index → RationalFunction 2}
+  {targetFactors : ∀ index,
+    Field.DeterminantFactor (metrics index) (parameters index) (targetDensity index)}
+  {sourceFactors : ∀ index,
+    Field.DeterminantFactor (pullbacks index).source (parameters index) (sourceDensity index)}
+  (frames : ∀ index time,
+    Gram.Frame (targetData index time).form ((targetFactors index).parameterMap (targetData index time))
+      (⟨1, 0⟩ : Point Rational))
+  (targetScaled : ∀ index, Scaled (targetCurvature index) (targetFactors index).factorization)
+  (sourceScaled : ∀ index, Scaled (sourceCurvature index) (sourceFactors index).factorization)
+  (changes : ∀ index, FrameChange (targetScaled index) (pullbacks index))
+  (orientation : Index → Rational) (orientationSquare : ∀ index, orientation index * orientation index = 1)
+  (orientationPositive : ∀ index time, 0 < orientation index * (mapData index time).factor)
+  (curveDefined : ∀ index time, 0 ≤ time → time ≤ 1 → (curves index).denominatorAt time ≠ 0)
 
 include targetDifferential sourceDifferential frames orientationSquare orientationPositive curveDefined
 
@@ -252,12 +253,12 @@ def addition (targetCurves : Index → RationalCurve)
 section
 
 variable {targetFactorizations : ∀ index,
-  Field.DeterminantFactor.Factorization (metrics index) (parameters index) (targetDensity index)}
-variable {sourceFactorizations : ∀ index,
-  Field.DeterminantFactor.Factorization (pullbacks index).source (parameters index) (sourceDensity index)}
-variable (localTargetScaled : ∀ index, Scaled (targetCurvature index) (targetFactorizations index))
-variable (localSourceScaled : ∀ index, Scaled (sourceCurvature index) (sourceFactorizations index))
-variable (localChanges : ∀ index, FrameChange (localTargetScaled index) (pullbacks index))
+    Field.DeterminantFactor.Factorization (metrics index) (parameters index) (targetDensity index)}
+  {sourceFactorizations : ∀ index,
+    Field.DeterminantFactor.Factorization (pullbacks index).source (parameters index) (sourceDensity index)}
+  (localTargetScaled : ∀ index, Scaled (targetCurvature index) (targetFactorizations index))
+  (localSourceScaled : ∀ index, Scaled (sourceCurvature index) (sourceFactorizations index))
+  (localChanges : ∀ index, FrameChange (localTargetScaled index) (pullbacks index))
 
 omit targetDifferential sourceDifferential frames orientationPositive curveDefined in
 /-- Actual positive unit-domain density readings derive the retained indexed frame-source addition.
@@ -552,50 +553,49 @@ theorem target_of_atlas_curves
     (targetPrepared : RationalCurve.Turning.Prepared target targetStart targetStop)
     (chart parameter sourceMap targetMap imageMap parameterizedMap : RationalMap)
     (transition : Atlas.Transition sourcePosition targetCoordinates sourceDomain targetRegion chart)
-    (targetChart : Atlas.Chart targetPosition targetCoordinates targetDomain targetRegion)
-    (inside : ∀ time, 0 ≤ time → time ≤ 1 → sourceDomain (sourcePrepared.chartPoint time))
-    (overlap : ∀ time, 0 ≤ time → time ≤ 1 → targetRegion (sourcePosition (sourcePrepared.chartPoint time)))
-    (sourceOriginal : sourceMap = sourcePrepared.rationalMap 0)
-    (targetOriginal : targetMap = targetPrepared.rationalMap 0)
-    (imageSource : Composition.Source (Point.environment sourceMap))
-    (parameterSource : Composition.Source (Point.environment parameter))
-    (imageOriginal : ∀ component, Composition.Realization (Point.environment chart component)
-      imageSource (Point.environment imageMap component))
-    (parameterizedOriginal : ∀ component, Composition.Realization (Point.environment targetMap component)
-      parameterSource (Point.environment parameterizedMap component))
-    (sourcePartials : RationalMap.FirstDerivatives)
-    (sourceEquations : RationalMap.FirstDerivatives.Equations sourceMap sourcePartials)
-    (targetPartials : RationalMap.FirstDerivatives)
-    (targetEquations : RationalMap.FirstDerivatives.Equations targetMap targetPartials)
-    (chartExpressions : RationalMap.Expressions chart)
-    (parameterPartials : RationalMap.FirstDerivatives)
-    (parameterEquations : RationalMap.FirstDerivatives.Equations parameter parameterPartials)
-    (imagePartials : RationalMap.FirstDerivatives)
-    (imageEquations : RationalMap.FirstDerivatives.Equations imageMap imagePartials)
-    (parameterizedPartials : RationalMap.FirstDerivatives)
-    (parameterizedEquations : RationalMap.FirstDerivatives.Equations parameterizedMap parameterizedPartials)
-    (identities : ∀ component, (Point.environment imageMap component).Identity
-      (Point.environment parameterizedMap component))
-    (forms composed : VectorData (RationalFunction 2) 2)
-    (composedOriginal : RationalMap.ComposedForm chart forms composed)
-    (mappedTime speed : Rational → Rational)
-    (sourceDefined : ∀ time, 0 ≤ time → time ≤ 1 → source.denominatorAt time ≠ 0)
-    (targetDefined : ∀ time, 0 ≤ time → time ≤ 1 → target.denominatorAt (mappedTime time) ≠ 0)
-    (imageDefined : ∀ time, 0 ≤ time → time ≤ 1 → imageMap.Defined (⟨time, 0⟩ : Point Rational))
-    (parameterDefined : ∀ time, 0 ≤ time → time ≤ 1 → parameter.Defined (⟨time, 0⟩ : Point Rational))
-    (parameterValue : ∀ time, 0 ≤ time → time ≤ 1 →
-      (parameter.eval (⟨time, 0⟩ : Point Rational)).x = mappedTime time)
-    (parameterJet : ∀ time, 0 ≤ time → time ≤ 1 → ((parameterPartials.get 0).get 0).eval
-      (Point.environment (⟨time, 0⟩ : Point Rational)) = speed time)
-    (formsDefined : ∀ point, targetDomain point → ∀ component,
-      (forms.get component).Defined (Point.environment point))
-    (mapAdmitted : ∀ time, 0 ≤ time → time ≤ 1 → chartExpressions.Admitted (sourcePrepared.chartPoint time))
-    (mapData : ∀ time lower upper, RationalMap.Differential chartExpressions
-      (sourcePrepared.chartPoint time) (mapAdmitted time lower upper))
-    (program : RefinementProgram)
-    (admitted : program.Admits (fun time =>
+    (targetChart : Atlas.Chart targetPosition targetCoordinates targetDomain targetRegion) :
+    (∀ time, 0 ≤ time → time ≤ 1 → sourceDomain (sourcePrepared.chartPoint time)) →
+    (∀ time, 0 ≤ time → time ≤ 1 → targetRegion (sourcePosition (sourcePrepared.chartPoint time))) →
+    sourceMap = sourcePrepared.rationalMap 0 →
+    targetMap = targetPrepared.rationalMap 0 →
+    ∀ (imageSource : Composition.Source (Point.environment sourceMap))
+      (parameterSource : Composition.Source (Point.environment parameter)),
+    (∀ component, Composition.Realization (Point.environment chart component)
+      imageSource (Point.environment imageMap component)) →
+    (∀ component, Composition.Realization (Point.environment targetMap component)
+      parameterSource (Point.environment parameterizedMap component)) →
+    ∀ (sourcePartials : RationalMap.FirstDerivatives),
+    RationalMap.FirstDerivatives.Equations sourceMap sourcePartials →
+    ∀ (targetPartials : RationalMap.FirstDerivatives),
+    RationalMap.FirstDerivatives.Equations targetMap targetPartials →
+    ∀ (chartExpressions : RationalMap.Expressions chart) (parameterPartials : RationalMap.FirstDerivatives),
+    RationalMap.FirstDerivatives.Equations parameter parameterPartials →
+    ∀ (imagePartials : RationalMap.FirstDerivatives),
+    RationalMap.FirstDerivatives.Equations imageMap imagePartials →
+    ∀ (parameterizedPartials : RationalMap.FirstDerivatives),
+    RationalMap.FirstDerivatives.Equations parameterizedMap parameterizedPartials →
+    (∀ component, (Point.environment imageMap component).Identity
+      (Point.environment parameterizedMap component)) →
+    ∀ (forms composed : VectorData (RationalFunction 2) 2),
+    RationalMap.ComposedForm chart forms composed →
+    ∀ (mappedTime speed : Rational → Rational),
+    (∀ time, 0 ≤ time → time ≤ 1 → source.denominatorAt time ≠ 0) →
+    (∀ time, 0 ≤ time → time ≤ 1 → target.denominatorAt (mappedTime time) ≠ 0) →
+    (∀ time, 0 ≤ time → time ≤ 1 → imageMap.Defined (⟨time, 0⟩ : Point Rational)) →
+    (∀ time, 0 ≤ time → time ≤ 1 → parameter.Defined (⟨time, 0⟩ : Point Rational)) →
+    (∀ time, 0 ≤ time → time ≤ 1 →
+      (parameter.eval (⟨time, 0⟩ : Point Rational)).x = mappedTime time) →
+    (∀ time, 0 ≤ time → time ≤ 1 → ((parameterPartials.get 0).get 0).eval
+      (Point.environment (⟨time, 0⟩ : Point Rational)) = speed time) →
+    (∀ point, targetDomain point → ∀ component,
+      (forms.get component).Defined (Point.environment point)) →
+    ∀ (mapAdmitted : ∀ time, 0 ≤ time → time ≤ 1 → chartExpressions.Admitted (sourcePrepared.chartPoint time))
+      (mapData : ∀ time lower upper, RationalMap.Differential chartExpressions
+        (sourcePrepared.chartPoint time) (mapAdmitted time lower upper))
+      (program : RefinementProgram),
+    program.Admits (fun time =>
       RationalForm.coefficient forms target targetPrepared.differential (mappedTime time) *
-        (⟨speed time, 0⟩ : Canonical))) :
+        (⟨speed time, 0⟩ : Canonical)) →
     (∀ (time : Rational) (_lower : 0 ≤ time) (_upper : time ≤ 1),
       targetDomain (targetPrepared.chartPoint (mappedTime time)) ∧
       targetPosition (targetPrepared.chartPoint (mappedTime time)) =
@@ -613,6 +613,11 @@ theorem target_of_atlas_curves
       (⟨orientation * RationalForm.value forms (mapData time lower upper).image
         (Point.Vector.transform (mapData time lower upper).jacobian (sourcePrepared.chartTangent time)), 0⟩ :
           Canonical)) := by
+  intro inside overlap sourceOriginal targetOriginal imageSource parameterSource imageOriginal parameterizedOriginal
+    sourcePartials sourceEquations targetPartials targetEquations chartExpressions parameterPartials parameterEquations
+    imagePartials imageEquations parameterizedPartials parameterizedEquations identities forms composed composedOriginal
+    mappedTime speed sourceDefined targetDefined imageDefined parameterDefined parameterValue parameterJet formsDefined
+    _mapAdmitted mapData program admitted
   have chartDefined (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
       chart.Defined (sourcePrepared.chartPoint time) := by
     let point : Point Rational := ⟨time, 0⟩
@@ -701,27 +706,27 @@ open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
 section
 
 variable {Item : Type}
-variable (source common correction : Item → RefinementProgram)
-variable (sourceForms commonForms angularForms : Item → VectorData (RationalFunction 2) 2)
-variable (sourceCurves commonCurves : Item → RationalCurve)
-variable (sourceDifferentials : ∀ item, (sourceCurves item).Differential)
-variable (commonDifferentials : ∀ item, (commonCurves item).Differential)
-variable (_sourceDefined : ∀ item time, 0 ≤ time → time ≤ 1 → (sourceCurves item).denominatorAt time ≠ 0)
-variable (_commonDefined : ∀ item time, 0 ≤ time → time ≤ 1 → (commonCurves item).denominatorAt time ≠ 0)
-variable (sourceAdmission : ∀ item, (source item).Admits
-  (RationalForm.coefficient (sourceForms item) (sourceCurves item) (sourceDifferentials item)))
-variable (commonAdmission : ∀ item, (common item).Admits
-  (RationalForm.coefficient (commonForms item) (commonCurves item) (commonDifferentials item)))
-variable (angularAdmission : ∀ item, (correction item).Admits
-  (RationalForm.coefficient (angularForms item) (sourceCurves item) (sourceDifferentials item)))
-variable (localCoefficients : ∀ item time, 0 ≤ time → time ≤ 1 →
-  RationalForm.coefficient (sourceForms item) (sourceCurves item) (sourceDifferentials item) time =
-    RationalForm.coefficient (commonForms item) (commonCurves item) (commonDifferentials item) time +
-      RationalForm.coefficient (angularForms item) (sourceCurves item) (sourceDifferentials item) time)
-variable (sourceOutputs commonOutputs angularOutputs : Item → CoherentNamed)
-variable (source_eq : ∀ item, sourceOutputs item = (source item).output)
-variable (common_eq : ∀ item, commonOutputs item = (common item).output)
-variable (angular_eq : ∀ item, angularOutputs item = (correction item).output)
+  (source common correction : Item → RefinementProgram)
+  (sourceForms commonForms angularForms : Item → VectorData (RationalFunction 2) 2)
+  (sourceCurves commonCurves : Item → RationalCurve)
+  (sourceDifferentials : ∀ item, (sourceCurves item).Differential)
+  (commonDifferentials : ∀ item, (commonCurves item).Differential)
+  (_sourceDefined : ∀ item time, 0 ≤ time → time ≤ 1 → (sourceCurves item).denominatorAt time ≠ 0)
+  (_commonDefined : ∀ item time, 0 ≤ time → time ≤ 1 → (commonCurves item).denominatorAt time ≠ 0)
+  (sourceAdmission : ∀ item, (source item).Admits
+    (RationalForm.coefficient (sourceForms item) (sourceCurves item) (sourceDifferentials item)))
+  (commonAdmission : ∀ item, (common item).Admits
+    (RationalForm.coefficient (commonForms item) (commonCurves item) (commonDifferentials item)))
+  (angularAdmission : ∀ item, (correction item).Admits
+    (RationalForm.coefficient (angularForms item) (sourceCurves item) (sourceDifferentials item)))
+  (localCoefficients : ∀ item time, 0 ≤ time → time ≤ 1 →
+    RationalForm.coefficient (sourceForms item) (sourceCurves item) (sourceDifferentials item) time =
+      RationalForm.coefficient (commonForms item) (commonCurves item) (commonDifferentials item) time +
+        RationalForm.coefficient (angularForms item) (sourceCurves item) (sourceDifferentials item) time)
+  (sourceOutputs commonOutputs angularOutputs : Item → CoherentNamed)
+  (source_eq : ∀ item, sourceOutputs item = (source item).output)
+  (common_eq : ∀ item, commonOutputs item = (common item).output)
+  (angular_eq : ∀ item, angularOutputs item = (correction item).output)
 
 /-- Assemble actual local physical source admissions into three retained finite output folds.
 
@@ -821,20 +826,20 @@ private def pairedAngularIndexed {Item : Type} (heads : Item → CoherentNamed) 
       (CoherentNamed.add (heads (pairs.get index).1) (heads (pairs.get index).2)).name (phases index).name) →
     Sum.OutputComparison ((pairs.flatMap (fun pair => [pair.1, pair.2])).map heads) (List.ofFn phases)
   | [], _, _ => ⟨CoherentNamed.Coherence.exact 0, CoherentNamed.Coherence.exact 0,
-      ⟨Equivalence.NamedEquivalent.refl _, rfl, rfl⟩⟩
+      Equivalence.NamedEquivalent.refl _, rfl, rfl⟩
   | pair :: tail, phases, meanings =>
       let retained := pairedAngularIndexed heads tail (fun index => phases index.succ)
         (fun index => meanings index.succ)
       let left := heads pair.1
       let right := heads pair.2
       let phase := phases 0
-      let comparison := pairedAngular_step left right phase retained.1 retained.2.1
-        (meanings 0) retained.2.2.val
-      ⟨CoherentNamed.add left (CoherentNamed.add right retained.1), CoherentNamed.add phase retained.2.1,
-        ⟨comparison, congrArg (fun value => CoherentNamed.add left (CoherentNamed.add right value))
-          retained.2.2.property.1, by
-            rw [OfFn.Basic.ofFn_succ]
-            exact congrArg (CoherentNamed.add phase) retained.2.2.property.2⟩⟩
+      let comparison := pairedAngular_step left right phase retained.first retained.last
+        (meanings 0) retained.comparison
+      ⟨CoherentNamed.add left (CoherentNamed.add right retained.first), CoherentNamed.add phase retained.last,
+        comparison, congrArg (fun value => CoherentNamed.add left (CoherentNamed.add right value)) retained.source_eq,
+        by
+          rw [OfFn.Basic.ofFn_succ]
+          exact congrArg (CoherentNamed.add phase) retained.target_eq⟩
 
 /-- Group the original seam list when each phase depends only on its two side labels. -/
 private def pairedAngular {Item : Type} (heads : Item → CoherentNamed)
@@ -844,17 +849,17 @@ private def pairedAngular {Item : Type} (heads : Item → CoherentNamed)
       (CoherentNamed.add (heads pair.1) (heads pair.2)).name (phases pair).name) →
     Sum.OutputComparison ((pairs.flatMap (fun pair => [pair.1, pair.2])).map heads) (pairs.map phases)
   | [], _ => ⟨CoherentNamed.Coherence.exact 0, CoherentNamed.Coherence.exact 0,
-      ⟨Equivalence.NamedEquivalent.refl _, rfl, rfl⟩⟩
+      Equivalence.NamedEquivalent.refl _, rfl, rfl⟩
   | pair :: tail, meanings =>
       let retained := pairedAngular heads phases tail (fun entry member => meanings entry (List.Mem.tail pair member))
       let left := heads pair.1
       let right := heads pair.2
       let phase := phases pair
-      let comparison := pairedAngular_step left right phase retained.1 retained.2.1
-        (meanings pair (List.Mem.head tail)) retained.2.2.val
-      ⟨CoherentNamed.add left (CoherentNamed.add right retained.1), CoherentNamed.add phase retained.2.1,
-        ⟨comparison, congrArg (fun value => CoherentNamed.add left (CoherentNamed.add right value))
-          retained.2.2.property.1, congrArg (fun value => CoherentNamed.add phase value) retained.2.2.property.2⟩⟩
+      let comparison := pairedAngular_step left right phase retained.first retained.last
+        (meanings pair (List.Mem.head tail)) retained.comparison
+      ⟨CoherentNamed.add left (CoherentNamed.add right retained.first), CoherentNamed.add phase retained.last,
+        comparison, congrArg (fun value => CoherentNamed.add left (CoherentNamed.add right value)) retained.source_eq,
+        congrArg (fun value => CoherentNamed.add phase value) retained.target_eq⟩
 
 /-- Read the signed exterior-minus-full frame charge through the original paired observations.
 
@@ -893,13 +898,13 @@ private def angular_charge_ofComparedPairs {Item : Type}
     (Sum.geometricList (inventory.map views)) (Sum.geometricList ((outer ++ innerWord).map views))
     adoptedFull rfl rfl rfl
   let appended := Sum.append_ofObservations heads outer innerWord boundary.third inner joined adoptedOuter rfl rfl
-  let unpairedAdded := Sum.append_ofObservations heads unpaired pairedWord unpairedWhole paired.1 inner
-    unpairedOriginal paired.2.2.property.1 rfl
-  let adopted := paired.2.2.val.transport rfl (congrArg CoherentNamed.name
-    (paired.2.2.property.2.trans phaseOriginal.symm))
+  let unpairedAdded := Sum.append_ofObservations heads unpaired pairedWord unpairedWhole paired.first inner
+    unpairedOriginal paired.source_eq rfl
+  let adopted := paired.comparison.transport rfl (congrArg CoherentNamed.name
+    (paired.target_eq.trans phaseOriginal.symm))
   let interior := CoherentNamed.add unpairedWhole phaseWhole
   let interiorRead := unpairedAdded.trans
-    (Congruence.coherentAdd_respects unpairedWhole unpairedWhole paired.1 phaseWhole
+    (Congruence.coherentAdd_respects unpairedWhole unpairedWhole paired.first phaseWhole
       (Equivalence.NamedEquivalent.refl _) adopted)
   let exterior := boundary.third
   let fullRead := order.trans (appended.trans

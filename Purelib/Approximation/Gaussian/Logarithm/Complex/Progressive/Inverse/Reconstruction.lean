@@ -5,7 +5,7 @@ public import Purelib.Approximation.Gaussian.Logarithm.Complex.Progressive.Inver
 import Purelib.Approximation.Gaussian.Logarithm.Complex.Progressive.Local.Domain
 import Purelib.Approximation.Gaussian.Logarithm.Complex.Progressive.Local.Sampling
 import Purelib.Approximation.Gaussian.Logarithm.Local.Inverse.Polynomial.Error
-public import Purelib.Approximation.Gaussian.Logarithm.Local.Inverse.Sequence
+import Purelib.Approximation.Gaussian.Logarithm.Local.Inverse.Sequence
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Sequence
@@ -19,7 +19,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Geometric.Quarter
-public import Purelib.Geometry.Projective.Homography.Cayley.Bounds
+import Purelib.Geometry.Projective.Homography.Cayley.Bounds
 
 import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude

@@ -12,7 +12,7 @@ import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Ascending.Gaussian.Restriction.Cached
-import Purelib.Integration.Partition.Interval
+import Purelib.Data.Rat.Interval.Partition
 import Purelib.Integration.Polynomial.Gaussian.Segment.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic

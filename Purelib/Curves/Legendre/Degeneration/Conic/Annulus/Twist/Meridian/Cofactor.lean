@@ -2,9 +2,8 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Transport
 public import Purelib.Curves.Legendre.Degeneration.UnitRoot.Transport
-import Purelib.Curves.Legendre.Degeneration.Conic
+public import Purelib.Curves.Legendre.Degeneration.Conic
 import Purelib.Curves.Legendre.Degeneration.Conic.Rotation
-import Purelib.Curves.Legendre.Degeneration.Conic.Annulus
 import Purelib.Curves.Legendre.Degeneration
 import Purelib.Riemann.RootContinuation.FixedRootBoxBudget
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence

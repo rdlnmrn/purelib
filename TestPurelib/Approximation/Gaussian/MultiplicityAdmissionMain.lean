@@ -1,6 +1,7 @@
 module
 
 import TestPurelib.Approximation.Gaussian.MultiplicityAdmission
+import TestPurelib.Approximation.Gaussian.NameAgreement
 import scripts.checkpoint.Multiplicity
 import scripts.checkpoint.RawSubdivision
 import scripts.checkpoint.RootRefinement
@@ -109,7 +110,7 @@ private def prepareBank (inputControl : WindingCheckpoint.Control IO) (request :
                     let right := Name.Sampling.approximation admission.channel.name
                     let rightValue := right.sample paid.rightIndex
                     let rightSamples := Sequence.SamplePrefix.ofEntries right [⟨paid.rightIndex, rightValue, rfl⟩]
-                    MultiplicityAdmission.checkAgreement equivalent 0 0 target
+                    NameAgreement.checkAgreement equivalent 0 0 target
                       (some samples) (some rightSamples) ⟨paid, rfl⟩
                     Purelib.System.IO.println
                       s!"productive p: END occurrence {occurrence}, original productive request paid"

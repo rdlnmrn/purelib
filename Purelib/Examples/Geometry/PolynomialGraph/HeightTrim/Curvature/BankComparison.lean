@@ -1,15 +1,16 @@
 module
 
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Tagged
 public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Curvature.PhysicalGrid
-public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Curvature.Sewn
+import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Curvature.Sewn
 -- The exact upper profile and indexed tag laws reduce their original owners.
 import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Topology.Truncation
 import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Curvature.MaskedArea
 -- The bank-sum proof reduces the actual single-cell construction and the period scalar.
-import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Topology.Sewing
+public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Topology.Sewing
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing
-import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Algebra.FiniteSum.Rational.Squares
 import Purelib.Data.List.GetD
@@ -307,7 +308,7 @@ variable {grid clock : Quadrature} {spatial : Nat}
 /-- Normalized curvature on the original single occurrence of one of the two banks. -/
 private def normalizedBank (samples : Sewing.PeriodSamples (saved.sewnDiskRegion proper)
     (polynomialMetric height) grid clock spatial) (bank : Fin 2) : Rational :=
-  ((samples.areas.get bank).get (saved.diskOriginalCell proper bank)).total / samples.divisor
+  ((samples.areas.get bank).get (saved.diskOriginalCell proper bank)).total / samples.divisorCache.value
 
 /-- The actual normalized sum retains the original two bank contributions. -/
 private theorem periodCurvature_bank_sum
@@ -329,7 +330,7 @@ private theorem periodCurvature_bank_sum
   have first := single 0
   have last := single 1
   change ((List.ofFn fun cell => ((samples.areas.get (0 : Fin 2)).get cell).total).sum +
-    ((List.ofFn fun cell => ((samples.areas.get (1 : Fin 2)).get cell).total).sum + 0)) / samples.divisor = _
+    ((List.ofFn fun cell => ((samples.areas.get (1 : Fin 2)).get cell).total).sum + 0)) / samples.divisorCache.value = _
   rw [first, last]
   simp only [-eq_self, -iff_self, Fraction.Field.div_eq_mul_inv_direct]
   ring1

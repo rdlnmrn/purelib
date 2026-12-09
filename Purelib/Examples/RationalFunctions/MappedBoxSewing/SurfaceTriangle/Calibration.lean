@@ -6,7 +6,6 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jac
 public import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jacobian.Boundary.SurfaceReference
 
 import Purelib.Geometry.Plane.Metric.Frame
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 public import Purelib.Topology.Surface.Triangulation.Quadrilateral
 public import Purelib.Geometry.Rational.Plane.Turn.Lifted.Sum
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange

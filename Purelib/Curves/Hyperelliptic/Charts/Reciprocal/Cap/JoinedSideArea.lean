@@ -27,7 +27,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Integration.Path.IncrementAreaJoins
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Topology.SquareRootContinuationChain
@@ -152,50 +151,180 @@ theorem floor_le (request : AreaRequest data totalTarget areaTarget
   floor) : floor ≤ request.index := request.separated.floor_le
 
 set_option genInjectivity false in
-/-- Cached original fine polygons with their actual connectors and complete paid path summary. -/
-structure Evaluation (request : AreaRequest data totalTarget
-  areaTarget floor)
+/-- Cached separated evaluation, junctions, stage, connections, summaries and blocks for `Evaluation`. -/
+structure EvaluationData (request : AreaRequest data totalTarget areaTarget floor)
     (capSample : Primitives.Sample cap differential capIndex box) where
-  /-- The retained separated-polygon request or its exact evaluated cache. -/ separated :
-    SeparatedAreaRequest.Evaluation request.separated capSample
-  /-- The retained operational endpoint comparisons in actual parent-boundary order. -/ junctions : List
-    (Junction request.budget.tolerance)
-  /-- The cached common chart-reading stage for polygons and junction comparisons. -/ stage : Nat
-  /-- Both indices of every retained endpoint comparison fit the common stage. -/ junction_indices : ∀ item ∈ junctions,
-    item.comparison.leftIndex ≤ stage ∧ item.comparison.rightIndex ≤ stage
-  /-- The actual retained polygon gaps are exactly the compared endpoint-stream differences. -/ junction_values :
-    separated.fine.gaps = junctions.map (fun item => item.source.first.sample stage - item.source.last.sample stage)
-  /-- The cached incoming connectors and complete retained fine polygon paths. -/ connections : List
-    (InverseRootPolynomial.Gaussian × List InverseRootPolynomial.Gaussian)
+  /-- The retained separated-polygon request or its exact evaluated cache. -/
+  separated : SeparatedAreaRequest.Evaluation request.separated capSample
+  /-- The retained operational endpoint comparisons in actual parent-boundary order. -/
+  junctions : List (Junction request.budget.tolerance)
+  /-- The cached common chart-reading stage for polygons and junction comparisons. -/
+  stage : Nat
+  /-- The cached incoming connectors and complete retained fine polygon paths. -/
+  connections : List (InverseRootPolynomial.Gaussian × List InverseRootPolynomial.Gaussian)
+  /-- The cached complete connected-chart path summary, including internal and cross terms. -/
+  chart : Summary (connections.map (fun block => block.1 :: block.2)).flatten
+  /-- The cached original integration-path summary. -/
+  right : Summary (separated.polynomial.pairs.map Prod.snd).flatten
+  /-- The original retained direct-refinement blocks. -/
+  blocks : DirectBlockRefinement data.cache.parents
+
+set_option genInjectivity false in
+/-- Junction-stage, connection-block and connected-area decomposition laws for `Evaluation`. -/
+structure EvaluationConnectionLaws (request : AreaRequest data totalTarget areaTarget floor)
+    (capSample : Primitives.Sample cap differential capIndex box)
+    (payload : EvaluationData request capSample) : Prop where
+  /-- Both indices of every retained endpoint comparison fit the common stage. -/
+  junction_indices :
+    ∀ item ∈ payload.junctions,
+      item.comparison.leftIndex ≤ payload.stage ∧ item.comparison.rightIndex ≤ payload.stage
+  /-- The actual retained polygon gaps are exactly the compared endpoint-stream differences. -/
+  junction_values :
+    payload.separated.fine.gaps =
+      payload.junctions.map (fun item => item.source.first.sample payload.stage - item.source.last.sample payload.stage)
   /-- The connection blocks are exactly those of the retained fine polygons with zero initial connector. -/
-    connections_eq : connections = separated.fine.connectedBlocks 0
-  /-- The connection-block count is exactly the original retained parent count. -/ connection_count : connections.length
-    = data.parentCount
-  /-- Every actual incoming connector satisfies the paid shared tolerance. -/ connections_small : ∀ block ∈ connections,
-    Basic.normSq block.1 ≤ request.budget.tolerance
-  /-- The cached complete connected-chart path summary, including internal and cross terms. -/ chart :
-    Summary (connections.map (fun block => block.1 :: block.2)).flatten
-  /-- The complete area splits into actual block areas plus the polygon of their retained totals. -/ chart_decomposition
-    : chart.area = gaussianSum (connections.map (fun block => pathArea
-    (block.1 :: block.2))) +
-    pathArea (connections.map (fun block => block.1 + gaussianSum
-      block.2))
-  /-- The cached original integration-path summary. -/ right : Summary (separated.polynomial.pairs.map
-    Prod.snd).flatten
-  /-- The integration summary is exactly the separated comparison's retained summary. -/ right_eq : right =
-    separated.right
-  /-- The original retained direct-refinement blocks. -/ blocks : DirectBlockRefinement
-    data.cache.parents
-  /-- The refinement blocks are exactly those retained by the separated comparison. -/ blocks_eq : blocks =
-    separated.blocks
-  /-- The integration total reads the exact original refined path-model sample. -/ right_total : right.total =
-    (PathModel.mk (blocks.children.map CenteredEdge.model)).integralSample
-  /-- The actual connected-chart and integration totals satisfy the requested target. -/ total_close :
-    Basic.normSq (chart.total - right.total) < totalTarget
-  /-- The actual connected-chart and integration areas satisfy the requested target. -/ area_close :
-    Basic.normSq (chart.area - right.area) < areaTarget
+  connections_eq : payload.connections = payload.separated.fine.connectedBlocks 0
+  /-- The connection-block count is exactly the original retained parent count. -/
+  connection_count : payload.connections.length = data.parentCount
+  /-- Every actual incoming connector satisfies the paid shared tolerance. -/
+  connections_small : ∀ block ∈ payload.connections, Basic.normSq block.1 ≤ request.budget.tolerance
+  /-- The complete area splits into actual block areas plus the polygon of their retained totals. -/
+  chart_decomposition :
+    payload.chart.area =
+      gaussianSum (payload.connections.map (fun block => pathArea (block.1 :: block.2))) +
+        pathArea (payload.connections.map (fun block => block.1 + gaussianSum block.2))
+
+set_option genInjectivity false in
+/-- Integration readback and paid connected-path discrepancy laws for `Evaluation`. -/
+structure EvaluationComparisonLaws (request : AreaRequest data totalTarget areaTarget floor)
+    (capSample : Primitives.Sample cap differential capIndex box)
+    (payload : EvaluationData request capSample) : Prop where
+  /-- The integration summary is exactly the separated comparison's retained summary. -/
+  right_eq : payload.right = payload.separated.right
+  /-- The refinement blocks are exactly those retained by the separated comparison. -/
+  blocks_eq : payload.blocks = payload.separated.blocks
+  /-- The integration total reads the exact original refined path-model sample. -/
+  right_total :
+    payload.right.total = (PathModel.mk (payload.blocks.children.map CenteredEdge.model)).integralSample
+  /-- The actual connected-chart and integration totals satisfy the requested target. -/
+  total_close : Basic.normSq (payload.chart.total - payload.right.total) < totalTarget
+  /-- The actual connected-chart and integration areas satisfy the requested target. -/
+  area_close : Basic.normSq (payload.chart.area - payload.right.area) < areaTarget
+
+set_option genInjectivity false in
+/-- Cached original fine polygons with their actual connectors and complete paid path summary. -/
+structure Evaluation (request : AreaRequest data totalTarget areaTarget floor)
+    (capSample : Primitives.Sample cap differential capIndex box) where
+  /-- The cached separated evaluation, junctions, stage, connections, summaries and blocks. -/
+  payload : EvaluationData request capSample
+  /-- The junction-stage, connection-block and connected-area decomposition laws. -/
+  connectionLaws : EvaluationConnectionLaws request capSample payload
+  /-- The integration readback and paid connected-path discrepancy laws. -/
+  comparisonLaws : EvaluationComparisonLaws request capSample payload
 
 constructive_injectivity Evaluation
+
+namespace Evaluation
+
+variable {request : AreaRequest data totalTarget areaTarget floor}
+  {capSample : Primitives.Sample cap differential capIndex box}
+
+/-- The retained separated-polygon request or its exact evaluated cache. -/
+abbrev separated (evaluated : Evaluation request capSample) :
+    SeparatedAreaRequest.Evaluation request.separated capSample :=
+  evaluated.payload.separated
+
+/-- The retained operational endpoint comparisons in actual parent-boundary order. -/
+abbrev junctions (evaluated : Evaluation request capSample) :
+    List (Junction request.budget.tolerance) :=
+  evaluated.payload.junctions
+
+/-- The cached common chart-reading stage for polygons and junction comparisons. -/
+abbrev stage (evaluated : Evaluation request capSample) : Nat :=
+  evaluated.payload.stage
+
+/-- The cached incoming connectors and complete retained fine polygon paths. -/
+abbrev connections (evaluated : Evaluation request capSample) :
+    List (InverseRootPolynomial.Gaussian × List InverseRootPolynomial.Gaussian) :=
+  evaluated.payload.connections
+
+/-- The cached complete connected-chart path summary, including internal and cross terms. -/
+abbrev chart (evaluated : Evaluation request capSample) :
+    Summary (evaluated.connections.map (fun block => block.1 :: block.2)).flatten :=
+  evaluated.payload.chart
+
+/-- The cached original integration-path summary. -/
+abbrev right (evaluated : Evaluation request capSample) :
+    Summary (evaluated.separated.polynomial.pairs.map Prod.snd).flatten :=
+  evaluated.payload.right
+
+/-- The original retained direct-refinement blocks. -/
+abbrev blocks (evaluated : Evaluation request capSample) :
+    DirectBlockRefinement data.cache.parents :=
+  evaluated.payload.blocks
+
+/-- Both indices of every retained endpoint comparison fit the common stage. -/
+theorem junction_indices (evaluated : Evaluation request capSample) :
+    ∀ item ∈ evaluated.junctions,
+      item.comparison.leftIndex ≤ evaluated.stage ∧ item.comparison.rightIndex ≤ evaluated.stage :=
+  evaluated.connectionLaws.junction_indices
+
+/-- The actual retained polygon gaps are exactly the compared endpoint-stream differences. -/
+theorem junction_values (evaluated : Evaluation request capSample) :
+    evaluated.separated.fine.gaps =
+      evaluated.junctions.map (fun item =>
+        item.source.first.sample evaluated.stage - item.source.last.sample evaluated.stage) :=
+  evaluated.connectionLaws.junction_values
+
+/-- The connection blocks are exactly those of the retained fine polygons with zero initial connector. -/
+theorem connections_eq (evaluated : Evaluation request capSample) :
+    evaluated.connections = evaluated.separated.fine.connectedBlocks 0 :=
+  evaluated.connectionLaws.connections_eq
+
+/-- The connection-block count is exactly the original retained parent count. -/
+theorem connection_count (evaluated : Evaluation request capSample) :
+    evaluated.connections.length = data.parentCount :=
+  evaluated.connectionLaws.connection_count
+
+/-- Every actual incoming connector satisfies the paid shared tolerance. -/
+theorem connections_small (evaluated : Evaluation request capSample) :
+    ∀ block ∈ evaluated.connections, Basic.normSq block.1 ≤ request.budget.tolerance :=
+  evaluated.connectionLaws.connections_small
+
+/-- The complete area splits into actual block areas plus the polygon of their retained totals. -/
+theorem chart_decomposition (evaluated : Evaluation request capSample) :
+    evaluated.chart.area =
+      gaussianSum (evaluated.connections.map (fun block => pathArea (block.1 :: block.2))) +
+        pathArea (evaluated.connections.map (fun block => block.1 + gaussianSum block.2)) :=
+  evaluated.connectionLaws.chart_decomposition
+
+/-- The integration summary is exactly the separated comparison's retained summary. -/
+theorem right_eq (evaluated : Evaluation request capSample) :
+    evaluated.right = evaluated.separated.right :=
+  evaluated.comparisonLaws.right_eq
+
+/-- The refinement blocks are exactly those retained by the separated comparison. -/
+theorem blocks_eq (evaluated : Evaluation request capSample) :
+    evaluated.blocks = evaluated.separated.blocks :=
+  evaluated.comparisonLaws.blocks_eq
+
+/-- The integration total reads the exact original refined path-model sample. -/
+theorem right_total (evaluated : Evaluation request capSample) :
+    evaluated.right.total =
+      (PathModel.mk (evaluated.blocks.children.map CenteredEdge.model)).integralSample :=
+  evaluated.comparisonLaws.right_total
+
+/-- The actual connected-chart and integration totals satisfy the requested target. -/
+theorem total_close (evaluated : Evaluation request capSample) :
+    Basic.normSq (evaluated.chart.total - evaluated.right.total) < totalTarget :=
+  evaluated.comparisonLaws.total_close
+
+/-- The actual connected-chart and integration areas satisfy the requested target. -/
+theorem area_close (evaluated : Evaluation request capSample) :
+    Basic.normSq (evaluated.chart.area - evaluated.right.area) < areaTarget :=
+  evaluated.comparisonLaws.area_close
+
+end Evaluation
 
 /-- Assemble the comparison from retained polynomial samples and certified fine readings. Additional endpoint
 comparisons may raise the common stage before this constructor, without repeating polynomial evaluation. -/
@@ -259,12 +388,11 @@ comparisons may raise the common stage before this constructor, without repeatin
     rw [chart.area_eq, IncrementArea.pathArea_flatten]
     repeat' rewrite [Map.map_map]
     dsimp only [Function.comp_def, gaussianSum]
-  exact ⟨separated, junctions, stage, junctionIndices,
-    junctionValues, connections, rfl, connectionCount, small, chart, decomposition,
-    separated.right, rfl, separated.blocks, rfl, separated.right_total,
-    Bounds.normSq_sub_lt_of_quarter_bounds totalClose separated.total_close,
-      Bounds.normSq_sub_lt_of_quarter_bounds areaClose
-      separated.area_close⟩
+  exact ⟨⟨separated, junctions, stage, connections, chart, separated.right, separated.blocks⟩,
+    ⟨junctionIndices, junctionValues, rfl, connectionCount, small, decomposition⟩,
+    ⟨rfl, rfl, separated.right_total,
+      Bounds.normSq_sub_lt_of_quarter_bounds totalClose separated.total_close,
+      Bounds.normSq_sub_lt_of_quarter_bounds areaClose separated.area_close⟩⟩
 
 /-- Evaluate the original polynomial caches once, compare actual endpoint streams and refine all polygons to their
 shared paid reading stage. -/

@@ -26,6 +26,25 @@ open Purelib.Data.Rat
 open Purelib.Integration.Partition
 
 set_option genInjectivity false in
+/-- Retained parent cell, original point state, retagged observation and overlap for one side of a common reading. -/
+structure CommonReadingSide {source : Fraction.Rational → BoundProcess}
+    (frontier : NumericalFrontier source) (child : Partition.Interval)
+    (ownerIndex : Nat) (ownerParent : Partition.Interval)
+    (tag : Fraction.Rational) (tagInside : child.start ≤ tag ∧ tag ≤ child.finish)
+    (request : AccuracyRequest) where
+  /-- The actual cell at its retained original parent index. -/
+  cell : {cell : IntegrationCell (NumericalPoint source) //
+    Purelib.Data.List.getElem? frontier.cells ownerIndex = some cell ∧ cell.item.interval = ownerParent}
+  /-- The actual point-process request and cached interval. -/
+  point : NumericalPoint source
+  /-- The original point whose state supplies the common-tag observation. -/
+  origin : NumericalPoint source
+  /-- The observation uses its original selected point and state. -/
+  point_eq : point = origin.retag child tag tagInside.1 tagInside.2 request
+  /-- The original cell range overlaps the actual point interval. -/
+  overlap : cell.val.range.Overlaps point.reading
+
+set_option genInjectivity false in
 /-- Two actual numerical requests at one common child of the original frontiers.
 
 The indexed owners select the original left and right cells. Both numerical
@@ -34,51 +53,164 @@ their selected original states, requests and interval readbacks. Each original
 cell range overlaps its corresponding actual point interval. -/
 structure CommonReading {leftSource rightSource : Fraction.Rational → BoundProcess}
     (left : NumericalFrontier leftSource) (right : NumericalFrontier rightSource) (request : AccuracyRequest) where
-  /-- The original common child and its two indexed parent owners. -/ entry :
-    Unit.Common.CommonEntry left.partition right.partition
-  /-- The common child is a valid positive-length unit interval. -/ valid : entry.child.Valid
-  /-- The common rational query tag. -/ tag : Fraction.Rational
-  /-- The tag lies in the original closed common child. -/ tag_inside :
-    entry.child.start ≤ tag ∧ tag ≤ entry.child.finish
-  /-- The actual left cell at its retained original parent index. -/ leftCell :
-    {cell : IntegrationCell (NumericalPoint leftSource) //
-      Purelib.Data.List.getElem? left.cells entry.leftOwner.index = some cell ∧
-        cell.item.interval = entry.leftOwner.parent}
-  /-- The actual right cell at its retained original parent index. -/ rightCell :
-    {cell : IntegrationCell (NumericalPoint rightSource) //
-      Purelib.Data.List.getElem? right.cells entry.rightOwner.index = some cell ∧
-        cell.item.interval = entry.rightOwner.parent}
-  /-- The actual left point-process request and cached interval. -/ leftPoint : NumericalPoint leftSource
-  /-- The original left point whose state supplies the common-tag observation. -/ leftOrigin : NumericalPoint leftSource
-  /-- The left observation uses its original selected point and state. -/ left_point_eq :
-    leftPoint = leftOrigin.retag entry.child tag tag_inside.1 tag_inside.2 request
-  /-- The actual right point-process request and cached interval. -/ rightPoint : NumericalPoint rightSource
-  /-- The original right point whose state supplies the common-tag observation. -/ rightOrigin :
-    NumericalPoint rightSource
-  /-- The right observation uses its original selected point and state. -/ right_point_eq :
-    rightPoint = rightOrigin.retag entry.child tag tag_inside.1 tag_inside.2 request
-  /-- The original left range overlaps the actual left point interval. -/ left_overlap :
-    leftCell.val.range.Overlaps leftPoint.reading
-  /-- The original right range overlaps the actual right point interval. -/ right_overlap :
-    rightCell.val.range.Overlaps rightPoint.reading
+  /-- The original common child and its two indexed parent owners. -/
+  entry : Unit.Common.CommonEntry left.partition right.partition
+  /-- The common child is a valid positive-length unit interval. -/
+  valid : entry.child.Valid
+  /-- The common rational query tag. -/
+  tag : Fraction.Rational
+  /-- The tag lies in the original closed common child. -/
+  tag_inside : entry.child.start ≤ tag ∧ tag ≤ entry.child.finish
+  /-- The left parent cell, selected original point, retagged observation and range overlap. -/
+  leftSide : CommonReadingSide left entry.child entry.leftOwner.index entry.leftOwner.parent tag tag_inside request
+  /-- The right parent cell, selected original point, retagged observation and range overlap. -/
+  rightSide : CommonReadingSide right entry.child entry.rightOwner.index entry.rightOwner.parent tag tag_inside request
 
 constructive_injectivity CommonReading
+
+namespace CommonReading
+
+/-- The actual left cell at its retained original parent index. -/
+abbrev leftCell {leftSource rightSource : Fraction.Rational → BoundProcess}
+    {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource}
+    {request : AccuracyRequest} (reading : CommonReading left right request) :
+    {cell : IntegrationCell (NumericalPoint leftSource) //
+      Purelib.Data.List.getElem? left.cells reading.entry.leftOwner.index = some cell ∧
+        cell.item.interval = reading.entry.leftOwner.parent} :=
+  reading.leftSide.cell
+
+/-- The actual right cell at its retained original parent index. -/
+abbrev rightCell {leftSource rightSource : Fraction.Rational → BoundProcess}
+    {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource}
+    {request : AccuracyRequest} (reading : CommonReading left right request) :
+    {cell : IntegrationCell (NumericalPoint rightSource) //
+      Purelib.Data.List.getElem? right.cells reading.entry.rightOwner.index = some cell ∧
+        cell.item.interval = reading.entry.rightOwner.parent} :=
+  reading.rightSide.cell
+
+/-- The actual left point-process request and cached interval. -/
+abbrev leftPoint {leftSource rightSource : Fraction.Rational → BoundProcess}
+    {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource}
+    {request : AccuracyRequest} (reading : CommonReading left right request) : NumericalPoint leftSource :=
+  reading.leftSide.point
+
+/-- The original left point whose state supplies the common-tag observation. -/
+abbrev leftOrigin {leftSource rightSource : Fraction.Rational → BoundProcess}
+    {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource}
+    {request : AccuracyRequest} (reading : CommonReading left right request) : NumericalPoint leftSource :=
+  reading.leftSide.origin
+
+/-- The left observation uses its original selected point and state. -/
+theorem left_point_eq {leftSource rightSource : Fraction.Rational → BoundProcess}
+    {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource}
+    {request : AccuracyRequest} (reading : CommonReading left right request) :
+    reading.leftPoint = reading.leftOrigin.retag reading.entry.child reading.tag
+      reading.tag_inside.1 reading.tag_inside.2 request :=
+  reading.leftSide.point_eq
+
+/-- The actual right point-process request and cached interval. -/
+abbrev rightPoint {leftSource rightSource : Fraction.Rational → BoundProcess}
+    {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource}
+    {request : AccuracyRequest} (reading : CommonReading left right request) : NumericalPoint rightSource :=
+  reading.rightSide.point
+
+/-- The original right point whose state supplies the common-tag observation. -/
+abbrev rightOrigin {leftSource rightSource : Fraction.Rational → BoundProcess}
+    {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource}
+    {request : AccuracyRequest} (reading : CommonReading left right request) : NumericalPoint rightSource :=
+  reading.rightSide.origin
+
+/-- The right observation uses its original selected point and state. -/
+theorem right_point_eq {leftSource rightSource : Fraction.Rational → BoundProcess}
+    {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource}
+    {request : AccuracyRequest} (reading : CommonReading left right request) :
+    reading.rightPoint = reading.rightOrigin.retag reading.entry.child reading.tag
+      reading.tag_inside.1 reading.tag_inside.2 request :=
+  reading.rightSide.point_eq
+
+/-- The original left range overlaps the actual left point interval. -/
+theorem left_overlap {leftSource rightSource : Fraction.Rational → BoundProcess}
+    {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource}
+    {request : AccuracyRequest} (reading : CommonReading left right request) :
+    reading.leftCell.val.range.Overlaps reading.leftPoint.reading :=
+  reading.leftSide.overlap
+
+/-- The original right range overlaps the actual right point interval. -/
+theorem right_overlap {leftSource rightSource : Fraction.Rational → BoundProcess}
+    {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource}
+    {request : AccuracyRequest} (reading : CommonReading left right request) :
+    reading.rightCell.val.range.Overlaps reading.rightPoint.reading :=
+  reading.rightSide.overlap
+
+end CommonReading
+
+set_option genInjectivity false in
+/-- One actual point observation and its selected original state owner at a common tag. -/
+structure PointPairSide (source : Fraction.Rational → BoundProcess) (interval : Partition.Interval)
+    (tag : Fraction.Rational) (tagInside : interval.start ≤ tag ∧ tag ≤ interval.finish)
+    (request : AccuracyRequest) where
+  /-- The selected point state before the displayed retag. -/ origin : NumericalPoint source
+  /-- The actual observation. -/ point : NumericalPoint source
+  /-- The observation is the displayed retag of its selected original point. -/ point_eq :
+    point = origin.retag interval tag tagInside.1 tagInside.2 request
 
 set_option genInjectivity false in
 /-- Two actual point observations and their selected original state owners at one common tag. -/
 structure PointPair (leftSource rightSource : Fraction.Rational → BoundProcess) (interval : Partition.Interval)
     (tag : Fraction.Rational) (tagInside : interval.start ≤ tag ∧ tag ≤ interval.finish)
     (request : AccuracyRequest) where
-  /-- The selected left point state before the displayed retag. -/ leftOrigin : NumericalPoint leftSource
-  /-- The actual left observation. -/ leftPoint : NumericalPoint leftSource
-  /-- The left observation is the displayed retag of its selected original point. -/ left_eq :
-    leftPoint = leftOrigin.retag interval tag tagInside.1 tagInside.2 request
-  /-- The selected right point state before the displayed retag. -/ rightOrigin : NumericalPoint rightSource
-  /-- The actual right observation. -/ rightPoint : NumericalPoint rightSource
-  /-- The right observation is the displayed retag of its selected original point. -/ right_eq :
-    rightPoint = rightOrigin.retag interval tag tagInside.1 tagInside.2 request
+  /-- The left selected state, actual observation and retag law. -/
+  leftSide : PointPairSide leftSource interval tag tagInside request
+  /-- The right selected state, actual observation and retag law. -/
+  rightSide : PointPairSide rightSource interval tag tagInside request
 
 constructive_injectivity PointPair
+
+namespace PointPair
+
+/-- The selected left point state before the displayed retag. -/
+abbrev leftOrigin {leftSource rightSource : Fraction.Rational → BoundProcess} {interval : Partition.Interval}
+    {tag : Fraction.Rational} {tagInside : interval.start ≤ tag ∧ tag ≤ interval.finish}
+    {request : AccuracyRequest} (pair : PointPair leftSource rightSource interval tag tagInside request) :
+    NumericalPoint leftSource :=
+  pair.leftSide.origin
+
+/-- The actual left observation. -/
+abbrev leftPoint {leftSource rightSource : Fraction.Rational → BoundProcess} {interval : Partition.Interval}
+    {tag : Fraction.Rational} {tagInside : interval.start ≤ tag ∧ tag ≤ interval.finish}
+    {request : AccuracyRequest} (pair : PointPair leftSource rightSource interval tag tagInside request) :
+    NumericalPoint leftSource :=
+  pair.leftSide.point
+
+/-- The left observation is the displayed retag of its selected original point. -/
+theorem left_eq {leftSource rightSource : Fraction.Rational → BoundProcess} {interval : Partition.Interval}
+    {tag : Fraction.Rational} {tagInside : interval.start ≤ tag ∧ tag ≤ interval.finish}
+    {request : AccuracyRequest} (pair : PointPair leftSource rightSource interval tag tagInside request) :
+    pair.leftPoint = pair.leftOrigin.retag interval tag tagInside.1 tagInside.2 request :=
+  pair.leftSide.point_eq
+
+/-- The selected right point state before the displayed retag. -/
+abbrev rightOrigin {leftSource rightSource : Fraction.Rational → BoundProcess} {interval : Partition.Interval}
+    {tag : Fraction.Rational} {tagInside : interval.start ≤ tag ∧ tag ≤ interval.finish}
+    {request : AccuracyRequest} (pair : PointPair leftSource rightSource interval tag tagInside request) :
+    NumericalPoint rightSource :=
+  pair.rightSide.origin
+
+/-- The actual right observation. -/
+abbrev rightPoint {leftSource rightSource : Fraction.Rational → BoundProcess} {interval : Partition.Interval}
+    {tag : Fraction.Rational} {tagInside : interval.start ≤ tag ∧ tag ≤ interval.finish}
+    {request : AccuracyRequest} (pair : PointPair leftSource rightSource interval tag tagInside request) :
+    NumericalPoint rightSource :=
+  pair.rightSide.point
+
+/-- The right observation is the displayed retag of its selected original point. -/
+theorem right_eq {leftSource rightSource : Fraction.Rational → BoundProcess} {interval : Partition.Interval}
+    {tag : Fraction.Rational} {tagInside : interval.start ≤ tag ∧ tag ≤ interval.finish}
+    {request : AccuracyRequest} (pair : PointPair leftSource rightSource interval tag tagInside request) :
+    pair.rightPoint = pair.rightOrigin.retag interval tag tagInside.1 tagInside.2 request :=
+  pair.rightSide.point_eq
+
+end PointPair
 
 /-- Make the two original independent parent-point observations. -/
 @[expose] def independentPair {leftSource rightSource : Fraction.Rational → BoundProcess}
@@ -86,8 +218,8 @@ constructive_injectivity PointPair
     (tagInside : interval.start ≤ tag ∧ tag ≤ interval.finish) (request : AccuracyRequest)
     (left : NumericalPoint leftSource) (right : NumericalPoint rightSource) :
     PointPair leftSource rightSource interval tag tagInside request :=
-  ⟨left, left.retag interval tag tagInside.1 tagInside.2 request, rfl,
-    right, right.retag interval tag tagInside.1 tagInside.2 request, rfl⟩
+  ⟨⟨left, left.retag interval tag tagInside.1 tagInside.2 request, rfl⟩,
+    ⟨right, right.retag interval tag tagInside.1 tagInside.2 request, rfl⟩⟩
 
 /-- Make both sides of a common child from one returned numerical observation. -/
 @[expose] def pairFromObservation {source : Fraction.Rational → BoundProcess}
@@ -100,7 +232,7 @@ constructive_injectivity PointPair
   let point := original.move interval tag tagInside.1 tagInside.2 same
   have point_eq : point = original.retag interval tag tagInside.1 tagInside.2 request :=
     (original.retag_reused_of_eq interval tag tagInside.1 tagInside.2 request same selected.property.2.2).symm
-  exact ⟨original, point, point_eq, original, point, point_eq⟩
+  exact ⟨⟨original, point, point_eq⟩, ⟨original, point, point_eq⟩⟩
 
 /-- Select one actual observation from a common source bank and retain it on both sides. -/
 @[expose] def cachedPair {source : Fraction.Rational → BoundProcess} (cached : List (NumericalPoint source))
@@ -166,16 +298,18 @@ theorem cachedPair_points_eq {source : Fraction.Rational → BoundProcess} (cach
       valid := valid
       tag := tag
       tag_inside := tagInside
-      leftCell := leftCell
-      rightCell := rightCell
-      leftPoint := leftPoint
-      leftOrigin := pair.leftOrigin
-      left_point_eq := pair.left_eq
-      rightPoint := rightPoint
-      rightOrigin := pair.rightOrigin
-      right_point_eq := pair.right_eq
-      left_overlap := leftOverlap
-      right_overlap := rightOverlap }
+      leftSide :=
+        { cell := leftCell
+          point := leftPoint
+          origin := pair.leftOrigin
+          point_eq := pair.left_eq
+          overlap := leftOverlap }
+      rightSide :=
+        { cell := rightCell
+          point := rightPoint
+          origin := pair.rightOrigin
+          point_eq := pair.right_eq
+          overlap := rightOverlap } }
 
 /-- Make two actual requests at a rational tag in an indexed common child. -/
 @[expose] def readCommonWith {leftSource rightSource : Fraction.Rational → BoundProcess}

@@ -97,13 +97,17 @@ private theorem sweep_allLocated (mesh : SectionMesh proposal) :
   exact final.2.2.2.allLocated (sweep_geometry mesh (sufficientFuel shared) start regular)
     (trace.sufficientFuel_not_exhausted (Stage.start_planes mesh.manifold.incidence points))
 
+set_option genInjectivity false in
 /-- The complete retained common cut of one original closed mesh over both ambient partitions. -/
-public abbrev Completed (mesh : SectionMesh proposal) (target : box.Partition) :=
-    (shared : CommonRefinement input.partition target) ×
-      (start : Stage mesh.owner (AffineFaceCut.oldPosition prepared proposal)) ×
-      { trace : Sweep shared start (sufficientFuel shared) //
-        let final := Sweep.result start trace
-        ∀ child, (final.2.2.1.get child).Located }
+public structure Completed (mesh : SectionMesh proposal) (target : box.Partition) where
+  /-- The common refinement of both ambient partitions. -/
+  shared : CommonRefinement input.partition target
+  /-- The initial affine-cut stage from the original mesh. -/
+  start : Stage mesh.owner (AffineFaceCut.oldPosition prepared proposal)
+  /-- The completed sweep trace with the computed sufficient fuel. -/
+  trace : Sweep shared start (sufficientFuel shared)
+  /-- Every terminal child of the sweep is located in both partitions. -/
+  allLocated : ∀ child, ((Sweep.result start trace).2.2.1.get child).Located
 
 /-- Refine the actual checked closed mesh along both partitions with no submitted fuel or geometry premise.
 
@@ -115,20 +119,20 @@ public def complete (mesh : SectionMesh proposal) (target : box.Partition) : Com
   let shared := input.partition.common target
   let start := Stage.start mesh.manifold.incidence (AffineFaceCut.oldPosition prepared proposal)
   let trace := sweep shared prepared.proper (sufficientFuel shared) start
-  ⟨shared, start, ⟨trace, sweep_allLocated (shared := shared) mesh⟩⟩
+  ⟨shared, start, trace, sweep_allLocated (shared := shared) mesh⟩
 
 /-- The actual completed source stage has no repeated cut plane. -/
 public theorem complete_final_unique (mesh : SectionMesh proposal) (target : box.Partition) :
     let saved := complete mesh target
-    (saved.2.2.val.result saved.2.1).1.planes.Nodup := by
+    (saved.trace.result saved.start).1.planes.Nodup := by
   let saved := complete mesh target
-  have empty : saved.2.1.planes = [] :=
+  have empty : saved.start.planes = [] :=
     Stage.start_planes mesh.manifold.incidence (AffineFaceCut.oldPosition prepared proposal)
-  have unique : saved.2.1.planes.Nodup := empty.symm ▸ List.Pairwise.nil
-  have admitted : ∀ plane, plane ∈ saved.2.1.planes → plane ∈ candidatePlanes saved.1 := by
+  have unique : saved.start.planes.Nodup := empty.symm ▸ List.Pairwise.nil
+  have admitted : ∀ plane, plane ∈ saved.start.planes → plane ∈ candidatePlanes saved.shared := by
     intro plane observed
     rw [empty] at observed
     nomatch observed
-  exact (saved.2.2.val.history unique admitted).1
+  exact (saved.trace.history unique admitted).1
 
 end Purelib.Geometry.Surfaces.Implicit.SectionInput.Prepared.CommonCut

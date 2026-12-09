@@ -3,6 +3,7 @@ module
 public import Purelib.LinearAlgebra.SpectralFlow.Computation
 public import Purelib.LinearAlgebra.SpectralFlow.Crossings.HigherOrder
 public import Purelib.Data.Rat.Rounding.Floor
+import Purelib.Data.Rat.Geometric.Depth
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -28,7 +29,6 @@ open Rat.Fraction.Order
 open Rat.Fraction.Order.Arithmetic
 open Rat.Fraction.Order.Field
 open Rat.Rounding.Floor (ceilNat le_natCast_ceilNat_of_nonneg)
-open Gaussian.Basic (Canonical)
 open Purelib.Algebra.FiniteSum.Rational.Order (weight_sum_nonnegative)
 open Purelib.Algebra.FiniteSum.Rational.Order.IndexedBudget (sumFin_le)
 open Purelib.LinearAlgebra renaming Matrix → SquareMatrix
@@ -427,13 +427,8 @@ theorem resolve_of_contraction {n : Nat} {clearanceBudget : Nat}
         have qPos : 0 < q := div_pos_direct
           (Rat.Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ _))
           (Rat.Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ _))
-        have qPowNonneg : 0 ≤ q ^ nextDepth := pow_nonneg_direct qPos.le nextDepth
-        have powStepEq : q ^ nextDepth * (q * (u - l)) = q ^ (nextDepth + 1) * (u - l) := by
-          rw [pow_succ]; ring1
-        have hLeftWidth : q ^ nextDepth * (mid - l) ≤ w.cellWidth :=
-          ((mul_le_mul_of_nonneg_left_direct hLeftShrink qPowNonneg).trans_eq powStepEq).trans hWidth
-        have hRightWidth : q ^ nextDepth * (u - mid) ≤ w.cellWidth :=
-          ((mul_le_mul_of_nonneg_left_direct hRightShrink qPowNonneg).trans_eq powStepEq).trans hWidth
+        have hLeftWidth := (Rat.Geometric.Depth.contracted_width_le qPos.le nextDepth hLeftShrink).trans hWidth
+        have hRightWidth := (Rat.Geometric.Depth.contracted_width_le qPos.le nextDepth hRightShrink).trans hWidth
         obtain ⟨leftSeg, hLeft⟩ := w.resolve_of_contraction nextDepth l mid lLt.le lGe
           (mLt.le.trans uLe) lClear midDetNe hLeftWidth
         obtain ⟨rightSeg, hRight⟩ := w.resolve_of_contraction nextDepth mid u mLt.le
@@ -550,7 +545,7 @@ theorem resolve_of_halving {n : Nat} {clearanceBudget : Nat}
       ∃ model,
         resolveJoinCrossing leftPiece rightPiece leftHerm rightHerm joinTime joinEntries
           clearanceBudget refineBudget lCut rCut lGe lLt rGt rLe = .transverse model ∧
-        lCut ≤ model.leftCut ∧ model.rightCut ≤ rCut
+        lCut ≤ model.cuts.leftCut ∧ model.cuts.rightCut ≤ rCut
   | 0, lCut, rCut, lGe, lLt, rGt, rLe, hL, hR => by
       have hL1 : leftPiece.stop - lCut ≤ jw.joinRadius := by
         rw [pow_zero, Rat.Fraction.Field.div_eq_mul_inv_direct] at hL
@@ -655,7 +650,7 @@ theorem resolve_cuts {n : Nat} {clearanceBudget : Nat}
     ∃ model,
       resolveJoinCrossing leftPiece rightPiece leftHerm rightHerm joinTime joinEntries
         clearanceBudget refineBudget lCut rCut lGe lLt rGt rLe = .transverse model ∧
-      lCut ≤ model.leftCut ∧ model.rightCut ≤ rCut := by
+      lCut ≤ model.cuts.leftCut ∧ model.cuts.rightCut ≤ rCut := by
   have powPos : (0 : Rational) < (2 : Rational) ^ refineBudget :=
     pow_pos_direct (by decide : (0 : Rational) < 2) refineBudget
   have lWidthLe : leftPiece.stop - lCut ≤ leftPiece.stop - leftPiece.start := by
@@ -797,7 +792,7 @@ theorem exists_plan {n : Nat} {clearanceBudget : Nat}
       rw [← hBudget] at headEq
       obtain ⟨tailPlan⟩ := ihTail hDTail hJoin nxt.start (Basic.le_refl _) (chainHeadOrdered rest)
         joinDetNeNxt endDetNe
-      exact ⟨.clearJoin startGe startLt pw.detNonzero jClear jEq headSeg headEq tailPlan⟩
+      exact ⟨.clearJoin startGe startLt ⟨pw.detNonzero, jClear, jEq, headSeg, headEq⟩ tailPlan⟩
   | @singularJoin p nxt tl ord herm bounds entries rest pw jIdx jZero jEq jw tw ihTail =>
       have hDHead : pw.requiredSearchDepth ≤ request.searchDepth := (nat_le_max_left _ _).trans hDepth
       have hDTail : tw.requiredSearchDepth ≤ request.searchDepth := (nat_le_max_right _ _).trans hDepth
@@ -811,26 +806,22 @@ theorem exists_plan {n : Nat} {clearanceBudget : Nat}
       obtain ⟨joinModel, joinEq, lCutLeModel, modelLeRCut⟩ :=
         jw.resolve_cuts hJHead lCut rCut (startGe.trans sLtL.le) lLtStop startLtR rLtStop.le
       rw [← hBudget] at joinEq
-      have startLeCut : startPoint ≤ joinModel.leftCut := sLtL.le.trans lCutLeModel
-      have rightCutLtStop : joinModel.rightCut < nxt.stop := modelLeRCut.trans_lt rLtStop
-      have leftCutDetNe : Laplace.scalarDeterminant n (p.eval joinModel.leftCut) ≠ 0 := by
-        intro h0
-        have eqStop := joinModel.left_only_join_singular joinModel.leftCut
-          ⟨Basic.le_refl _, joinModel.leftCut_lt.le⟩ h0
-        exact (not_lt_of_ge (eqStop ▸ Basic.le_refl p.stop)) joinModel.leftCut_lt
-      have rightCutDetNe : Laplace.scalarDeterminant n (nxt.eval joinModel.rightCut) ≠ 0 := by
-        intro h0
-        have eqStart := joinModel.right_only_join_singular joinModel.rightCut
-          ⟨joinModel.rightCut_gt.le, Basic.le_refl _⟩ h0
-        exact (not_lt_of_ge (eqStart ▸ Basic.le_refl nxt.start)) joinModel.rightCut_gt
-      obtain ⟨headSeg, headEq⟩ := pw.resolve_subinterval hDHead startPoint joinModel.leftCut startLeCut
-        startGe joinModel.leftCut_lt.le startDetNe leftCutDetNe
+      have startLeCut : startPoint ≤ joinModel.cuts.leftCut := sLtL.le.trans lCutLeModel
+      have rightCutLtStop : joinModel.cuts.rightCut < nxt.stop := modelLeRCut.trans_lt rLtStop
+      obtain ⟨leftCutDetNe, rightCutDetNe⟩ := joinModel.cuts_regular
+      obtain ⟨headSeg, headEq⟩ := pw.resolve_subinterval hDHead startPoint joinModel.cuts.leftCut startLeCut
+        startGe joinModel.cuts.leftCut_lt.le startDetNe leftCutDetNe
       rw [← hBudget] at headEq
-      obtain ⟨tailPlan⟩ := ihTail hDTail hJTail joinModel.rightCut joinModel.rightCut_gt.le rightCutLtStop
+      obtain ⟨tailPlan⟩ := ihTail hDTail hJTail joinModel.cuts.rightCut joinModel.cuts.rightCut_gt.le rightCutLtStop
         rightCutDetNe endDetNe
-      exact ⟨.singularJoin startGe startLt pw.detNonzero nxtDetNe jIdx jZero jEq
-        lCut sLtL lLtStop lCutNe lCutEq rCut startLtR rLtStop rCutNe rCutEq
-        joinModel joinEq startLeCut rightCutLtStop headSeg headEq tailPlan⟩
+      let lCutW : ClearCutWitness p.determinant startPoint p.stop startLt :=
+        ⟨lCut, sLtL, lLtStop, lCutNe, lCutEq⟩
+      let rCutW : ClearCutWitness nxt.determinant nxt.start nxt.stop (chainHeadOrdered rest) :=
+        ⟨rCut, startLtR, rLtStop, rCutNe, rCutEq⟩
+      let joinRes : SingularJoinResolution request herm rest.headHermitian bounds entries
+          startPoint startGe startLt (chainHeadOrdered rest) :=
+        ⟨pw.detNonzero, jIdx, jZero, jEq, lCutW, rCutW, joinModel, joinEq, startLeCut, rightCutLtStop⟩
+      exact ⟨.singularJoin startGe startLt ⟨nxtDetNe, joinRes, headSeg, headEq⟩ tailPlan⟩
 
 end TransversePathWitnessFrom
 
@@ -904,36 +895,15 @@ end TransversePathWitness
 
 /-! ## 3. Direct constructor from uniform clearance bounds (gap + Lipschitz slope) -/
 
-/-- Build a `TransversePieceWitness` directly from an explicit uniform action-gap lower bound `g > 0`
-on a clear piece (where `det(H(t)) ≠ 0` everywhere on `[piece.start, piece.stop]`), deriving
-`detNonzero` and `cellWidth` directly from `g` and `piece.variationSlope`. -/
-def TransversePieceWitness.ofUniformClearance {n : Nat} (clearanceBudget : Nat)
-    (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
-    (ordered : piece.start < piece.stop)
-    (gap : Rational) (gapPos : 0 < gap)
-    (uniformClear : ∀ t : Rational, piece.start ≤ t ∧ t ≤ piece.stop →
-      ∃ clear : Diagonalization.EndpointClear (piece.prepareAt hermitian t).diagonalization,
-        (piece.prepareAt hermitian t).outcome = .clear clear ∧
-        gap ≤ clear.inverse.inertiaRadiusSq)
-    (noObstruction : ∀ (l u : Rational) (ord : l ≤ u),
-      piece.start ≤ l → u ≤ piece.stop →
-      ∀ sL sU sOrd sIn f obs,
-        tryFactorsOnInterval piece hermitian l u ord clearanceBudget
-          (extractRealSquarefreeFactors piece.determinant) ≠ .obstructed sL sU sOrd sIn f obs) :
-    TransversePieceWitness clearanceBudget piece hermitian :=
-  have detNonzero : piece.determinant.isZero = false := by
-    obtain ⟨clear0, _, _⟩ := uniformClear piece.start ⟨Basic.le_refl _, ordered.le⟩
-    have hDetNe := determinant_ne_zero_of_endpointClear piece.start clear0
-    cases hZ : piece.determinant.isZero with
-    | false => rfl
-    | true =>
-        exfalso
-        apply hDetNe
-        rw [← piece.eval_determinant piece.start]
-        exact DensePolynomial.eval_eq_zero_of_isZero hZ ⟨piece.start, 0⟩
-  let fullBox := parameterBox piece.start piece.stop ordered.le
-  let slope := piece.variationSlope fullBox
-  let width : Rational := min 1 (gap / (2 * slope + 1))
+/-- Sufficient local cell width derived from a uniform inverse-gap lower bound and the piece's Lipschitz slope. -/
+@[expose] def uniformClearanceWidth {n : Nat} (piece : RawPiece n) (ordered : piece.start ≤ piece.stop)
+    (gap : Rational) : Rational :=
+  min 1 (gap / (2 * piece.variationSlope (parameterBox piece.start piece.stop ordered) + 1))
+
+/-- The local cell width derived from a positive uniform gap is strictly positive. -/
+theorem uniformClearanceWidth_pos {n : Nat} (piece : RawPiece n) (ordered : piece.start ≤ piece.stop)
+    {gap : Rational} (gapPos : 0 < gap) : 0 < uniformClearanceWidth piece ordered gap := by
+  let slope := piece.variationSlope (parameterBox piece.start piece.stop ordered)
   have slopeNonneg : 0 ≤ slope := by
     unfold slope RawPiece.variationSlope
     exact weight_sum_nonnegative _ fun r =>
@@ -944,62 +914,211 @@ def TransversePieceWitness.ofUniformClearance {n : Nat} (clearanceBudget : Nat)
     have h2 := add_lt_add_left_direct (by decide : (0 : Rational) < 1) (2 * slope)
     rw [add_zero] at h2
     exact h1.trans_lt h2
-  have widthPos : 0 < width := Basic.lt_min (by decide : (0 : Rational) < 1) (div_pos_direct gapPos denomPos)
-  { detNonzero := detNonzero
-    cellWidth := width
-    cellWidth_pos := widthPos
-    noObstruction := noObstruction
-    localResolution := fun l u ord lGe uLe wLe _ _ => by
-      obtain ⟨clearL, hOutL, hGapL⟩ := uniformClear l ⟨lGe, ord.trans uLe⟩
-      have subRefines : (parameterBox l u ord).Refines fullBox :=
-        ⟨lGe, uLe, Basic.le_refl _, Basic.le_refl _⟩
-      have slopeLe : piece.variationSlope (parameterBox l u ord) ≤ slope := by
-        unfold slope RawPiece.variationSlope
-        exact sumFin_le fun r => sumFin_le fun c =>
-          Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Monotonicity.denseLipschitzBound_le_of_refines
-            (piece.entries r c) subRefines
-      have subSlopeNonneg : 0 ≤ piece.variationSlope (parameterBox l u ord) := by
-        unfold RawPiece.variationSlope
-        exact weight_sum_nonnegative _ fun r =>
-          weight_sum_nonnegative _ fun c =>
-            (Purelib.Polynomial.Dense.Gaussian.Bounds.Box.denseLipschitzBound_pos _ _).le
-      have wLe1 : u - l ≤ 1 := wLe.trans (Basic.min_le_left _ _)
-      have wLeFrac : u - l ≤ gap / (2 * slope + 1) := wLe.trans (Basic.min_le_right _ _)
-      have wNonneg : 0 ≤ u - l := sub_nonneg_direct ord
-      have wSqLe : (u - l) ^ 2 ≤ gap / (2 * slope + 1) := by
-        rw [pow_two]
-        have h1 := mul_le_mul_of_nonneg_left_direct wLe1 wNonneg
-        rw [mul_one] at h1
-        exact h1.trans wLeFrac
-      have varLtGap : piece.variationSlope (parameterBox l u ord) * (u - l) ^ 2 < gap := by
-        have h1 : piece.variationSlope (parameterBox l u ord) * (u - l) ^ 2 ≤ slope * (gap / (2 * slope + 1)) :=
-          (mul_le_mul_of_nonneg_right_direct slopeLe (sq_nonneg_direct (u - l))).trans
-            (mul_le_mul_of_nonneg_left_direct wSqLe slopeNonneg)
-        have h2 : slope / (2 * slope + 1) < 1 := by
-          have sLt : slope < 2 * slope + 1 := by
-            have h0 : 0 < slope + 1 := by
-              have h := add_lt_add_left_direct (by decide : (0 : Rational) < 1) slope
-              rw [add_zero] at h
-              exact slopeNonneg.trans_lt h
-            have h := add_lt_add_left_direct h0 slope
-            rw [add_zero] at h
-            exact h.trans_eq (by ring1)
-          have h := mul_lt_mul_of_pos_right_direct sLt (inv_pos_direct denomPos)
-          rw [Rat.Fraction.Field.mul_inv_cancel _ denomPos.ne.symm,
-            ← Rat.Fraction.Field.div_eq_mul_inv_direct] at h
-          exact h
-        have h3 : slope * (gap / (2 * slope + 1)) = (slope / (2 * slope + 1)) * gap := by
-          rw [Rat.Fraction.Field.div_eq_mul_inv_direct, Rat.Fraction.Field.div_eq_mul_inv_direct]
+  exact Basic.lt_min (by decide : (0 : Rational) < 1) (div_pos_direct gapPos denomPos)
+
+/-- Under a uniform gap lower bound, every subinterval of width at most `uniformClearanceWidth` passes zero-budget
+direct interval clearance. -/
+theorem uniformClearance_direct {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
+    (ordered : piece.start ≤ piece.stop) {gap : Rational} (gapPos : 0 < gap)
+    (uniformClear : ∀ t : Rational, piece.start ≤ t ∧ t ≤ piece.stop →
+      ∃ clear : Diagonalization.EndpointClear (piece.prepareAt hermitian t).diagonalization,
+        gap ≤ clear.inverse.inertiaRadiusSq)
+    {l u : Rational} (ord : l ≤ u) (lGe : piece.start ≤ l) (uLe : u ≤ piece.stop)
+    (wLe : u - l ≤ uniformClearanceWidth piece ordered gap) :
+    ∃ cert : IntervalClearance piece hermitian l u ord,
+      certifyIntervalClearance piece hermitian 0 l u ord = .certified cert := by
+  let fullBox := parameterBox piece.start piece.stop ordered
+  let slope := piece.variationSlope fullBox
+  have slopeNonneg : 0 ≤ slope := by
+    unfold slope RawPiece.variationSlope
+    exact weight_sum_nonnegative _ fun r =>
+      weight_sum_nonnegative _ fun c =>
+        (Purelib.Polynomial.Dense.Gaussian.Bounds.Box.denseLipschitzBound_pos _ _).le
+  have denomPos : 0 < 2 * slope + 1 := by
+    have h1 : (0 : Rational) ≤ 2 * slope := mul_nonneg_direct (by decide : (0 : Rational) ≤ 2) slopeNonneg
+    have h2 := add_lt_add_left_direct (by decide : (0 : Rational) < 1) (2 * slope)
+    rw [add_zero] at h2
+    exact h1.trans_lt h2
+  obtain ⟨clearL, hGapL⟩ := uniformClear l ⟨lGe, ord.trans uLe⟩
+  have hOutL := endpointClear_outcome_eq (piece.prepareAt hermitian l) clearL
+  have subRefines : (parameterBox l u ord).Refines fullBox :=
+    ⟨lGe, uLe, Basic.le_refl _, Basic.le_refl _⟩
+  have slopeLe : piece.variationSlope (parameterBox l u ord) ≤ slope := by
+    unfold slope RawPiece.variationSlope
+    exact sumFin_le fun r => sumFin_le fun c =>
+      Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Monotonicity.denseLipschitzBound_le_of_refines
+        (piece.entries r c) subRefines
+  have wLe1 : u - l ≤ 1 := wLe.trans (Basic.min_le_left _ _)
+  have wLeFrac : u - l ≤ gap / (2 * slope + 1) := wLe.trans (Basic.min_le_right _ _)
+  have wNonneg : 0 ≤ u - l := sub_nonneg_direct ord
+  have wSqLe : (u - l) ^ 2 ≤ gap / (2 * slope + 1) := by
+    rw [pow_two]
+    have h1 := mul_le_mul_of_nonneg_left_direct wLe1 wNonneg
+    rw [mul_one] at h1
+    exact h1.trans wLeFrac
+  have varLtGap : piece.variationSlope (parameterBox l u ord) * (u - l) ^ 2 < gap := by
+    have h1 : piece.variationSlope (parameterBox l u ord) * (u - l) ^ 2 ≤ slope * (gap / (2 * slope + 1)) :=
+      (mul_le_mul_of_nonneg_right_direct slopeLe (sq_nonneg_direct (u - l))).trans
+        (mul_le_mul_of_nonneg_left_direct wSqLe slopeNonneg)
+    have h2 : slope / (2 * slope + 1) < 1 := by
+      have sLt : slope < 2 * slope + 1 := by
+        have h0 : 0 < slope + 1 := by
+          have h := add_lt_add_left_direct (by decide : (0 : Rational) < 1) slope
+          rw [add_zero] at h
+          exact slopeNonneg.trans_lt h
+        have h := add_lt_add_left_direct h0 slope
+        rw [add_zero] at h
+        exact h.trans_eq (by ring1)
+      have h := mul_lt_mul_of_pos_right_direct sLt (inv_pos_direct denomPos)
+      rw [Rat.Fraction.Field.mul_inv_cancel _ denomPos.ne.symm,
+        ← Rat.Fraction.Field.div_eq_mul_inv_direct] at h
+      exact h
+    have h3 : slope * (gap / (2 * slope + 1)) = (slope / (2 * slope + 1)) * gap := by
+      rw [Rat.Fraction.Field.div_eq_mul_inv_direct, Rat.Fraction.Field.div_eq_mul_inv_direct]
+      ring1
+    rw [h3] at h1
+    have h4 := mul_lt_mul_of_pos_right_direct h2 gapPos
+    rw [one_mul] at h4
+    exact h1.trans_lt h4
+  have varLtRad : piece.variationSlope (parameterBox l u ord) * (u - l) ^ 2 < clearL.inverse.inertiaRadiusSq :=
+    varLtGap.trans_le hGapL
+  exact ⟨.direct ord l ⟨Basic.le_refl _, ord⟩ (piece.prepareAt hermitian l) clearL hOutL varLtRad,
+    certifyIntervalClearance_eq_direct_left piece hermitian 0 l u ord clearL hOutL varLtRad⟩
+
+/-- Under a uniform gap lower bound, the determinant polynomial is not identically zero. -/
+theorem detNonzero_of_uniformClearance {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
+    (ordered : piece.start ≤ piece.stop) {gap : Rational}
+    (uniformClear : ∀ t : Rational, piece.start ≤ t ∧ t ≤ piece.stop →
+      ∃ clear : Diagonalization.EndpointClear (piece.prepareAt hermitian t).diagonalization,
+        gap ≤ clear.inverse.inertiaRadiusSq) :
+    piece.determinant.isZero = false := by
+  obtain ⟨clear0, _⟩ := uniformClear piece.start ⟨Basic.le_refl _, ordered⟩
+  have hDetNe := determinant_ne_zero_of_endpointClear piece.start clear0
+  cases hZ : piece.determinant.isZero with
+  | false => rfl
+  | true =>
+      exfalso
+      apply hDetNe
+      rw [← piece.eval_determinant piece.start]
+      exact DensePolynomial.eval_eq_zero_of_isZero hZ ⟨piece.start, 0⟩
+
+/-- Constructive finite bisection: under a uniform gap lower bound on `[piece.start, piece.stop]`,
+the Hermitian `signCounts` are identical at every two rational parameters of the piece. -/
+theorem signCounts_eq_of_uniformClearance {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
+    (ordered : piece.start ≤ piece.stop) {gap : Rational} (gapPos : 0 < gap)
+    (uniformClear : ∀ t : Rational, piece.start ≤ t ∧ t ≤ piece.stop →
+      ∃ clear : Diagonalization.EndpointClear (piece.prepareAt hermitian t).diagonalization,
+        gap ≤ clear.inverse.inertiaRadiusSq)
+    {a b : Rational} (ha : piece.start ≤ a ∧ a ≤ piece.stop) (hb : piece.start ≤ b ∧ b ≤ piece.stop) :
+    (Diagonalization.build (piece.eval a) (piece.eval_hermitian hermitian a)).signCounts =
+      (Diagonalization.build (piece.eval b) (piece.eval_hermitian hermitian b)).signCounts := by
+  let width := uniformClearanceWidth piece ordered gap
+  have widthPos : 0 < width := uniformClearanceWidth_pos piece ordered gapPos
+  have bisect : ∀ (k : Nat) (l u : Rational), l ≤ u → piece.start ≤ l → u ≤ piece.stop →
+      (u - l) / (2 : Rational) ^ k ≤ width →
+      (Diagonalization.build (piece.eval l) (piece.eval_hermitian hermitian l)).signCounts =
+        (Diagonalization.build (piece.eval u) (piece.eval_hermitian hermitian u)).signCounts := by
+    intro k
+    induction k with
+    | zero =>
+        intro l u ord lGe uLe hW
+        have hW0 : u - l ≤ width := by
+          rw [pow_zero, Rat.Fraction.Field.div_eq_mul_inv_direct] at hW
+          have hInv1 : (1 : Rational)⁻¹ = 1 := by decide
+          rw [hInv1, mul_one] at hW
+          exact hW
+        obtain ⟨cert, _⟩ := uniformClearance_direct piece hermitian ordered gapPos uniformClear ord lGe uLe hW0
+        exact cert.signCounts_endpoints.symm
+    | succ k ih =>
+        intro l u ord lGe uLe hW
+        let m : Rational := (l + u) / 2
+        have twoPos : (0 : Rational) < 2 := by decide
+        have halfPos : (0 : Rational) < (2 : Rational)⁻¹ := inv_pos_direct twoPos
+        have lLeM : l ≤ m := by
+          have hAdd := add_le_add_direct (Basic.le_refl l) ord
+          have hScaled := mul_le_mul_of_nonneg_right_direct hAdd halfPos.le
+          have hL : (l + l) * (2 : Rational)⁻¹ = l := by
+            calc
+              (l + l) * (2 : Rational)⁻¹ = l * (2 * (2 : Rational)⁻¹) := by ring1
+              _ = l * 1 := by rw [Rat.Fraction.Field.mul_inv_cancel 2 twoPos.ne.symm]
+              _ = l := mul_one _
+          rw [hL, ← Rat.Fraction.Field.div_eq_mul_inv_direct] at hScaled
+          exact hScaled
+        have mLeU : m ≤ u := by
+          have hAdd := add_le_add_direct ord (Basic.le_refl u)
+          have hScaled := mul_le_mul_of_nonneg_right_direct hAdd halfPos.le
+          have hR : (u + u) * (2 : Rational)⁻¹ = u := by
+            calc
+              (u + u) * (2 : Rational)⁻¹ = u * (2 * (2 : Rational)⁻¹) := by ring1
+              _ = u * 1 := by rw [Rat.Fraction.Field.mul_inv_cancel 2 twoPos.ne.symm]
+              _ = u := mul_one _
+          rw [hR, ← Rat.Fraction.Field.div_eq_mul_inv_direct] at hScaled
+          exact hScaled
+        have invProd : ((2 : Rational) ^ k * 2)⁻¹ = ((2 : Rational) ^ k)⁻¹ * (2 : Rational)⁻¹ := by
+          have powPos : (0 : Rational) < (2 : Rational) ^ k := pow_pos_direct twoPos k
+          have pNe : (2 : Rational) ^ k * 2 ≠ 0 := (mul_pos_direct powPos twoPos).ne.symm
+          have hCancel : ((2 : Rational) ^ k * 2) * (((2 : Rational) ^ k)⁻¹ * (2 : Rational)⁻¹) = 1 := by
+            calc
+              ((2 : Rational) ^ k * 2) * (((2 : Rational) ^ k)⁻¹ * (2 : Rational)⁻¹) =
+                  ((2 : Rational) ^ k * ((2 : Rational) ^ k)⁻¹) * (2 * (2 : Rational)⁻¹) := by ring1
+              _ = 1 * 1 := by
+                  rw [Rat.Fraction.Field.mul_inv_cancel _ powPos.ne.symm,
+                    Rat.Fraction.Field.mul_inv_cancel 2 twoPos.ne.symm]
+              _ = 1 := mul_one 1
+          have hMul := congrArg (((2 : Rational) ^ k * 2)⁻¹ * ·) hCancel
+          rw [← mul_assoc, Rat.Fraction.Field.inv_mul_cancel _ pNe, one_mul, mul_one] at hMul
+          exact hMul.symm
+        have stepHalf : (u - l) / 2 / (2 : Rational) ^ k = (u - l) / (2 : Rational) ^ (k + 1) := by
+          rw [pow_succ, Rat.Fraction.Field.div_eq_mul_inv_direct, Rat.Fraction.Field.div_eq_mul_inv_direct,
+            Rat.Fraction.Field.div_eq_mul_inv_direct, invProd]
           ring1
-        rw [h3] at h1
-        have h4 := mul_lt_mul_of_pos_right_direct h2 gapPos
-        rw [one_mul] at h4
-        exact h1.trans_lt h4
-      have varLtRad : piece.variationSlope (parameterBox l u ord) * (u - l) ^ 2 < clearL.inverse.inertiaRadiusSq :=
-        varLtGap.trans_le hGapL
-      left
-      exact ⟨.direct ord l ⟨Basic.le_refl _, ord⟩ (piece.prepareAt hermitian l) clearL hOutL varLtRad,
-        certifyIntervalClearance_eq_direct_left piece hermitian 0 l u ord clearL hOutL varLtRad⟩ }
+        have hLeftHalf : m - l = (u - l) / 2 := by
+          unfold m
+          rw [Rat.Fraction.Field.div_eq_mul_inv_direct, Rat.Fraction.Field.div_eq_mul_inv_direct]
+          have h2 : (2 : Rational)⁻¹ - 1 = -((2 : Rational)⁻¹) := by decide
+          calc
+            (l + u) * (2 : Rational)⁻¹ - l = u * (2 : Rational)⁻¹ + l * ((2 : Rational)⁻¹ - 1) := by ring1
+            _ = u * (2 : Rational)⁻¹ + l * -((2 : Rational)⁻¹) := by rw [h2]
+            _ = (u - l) * (2 : Rational)⁻¹ := by ring1
+        have hRightHalf : u - m = (u - l) / 2 := by
+          unfold m
+          rw [Rat.Fraction.Field.div_eq_mul_inv_direct, Rat.Fraction.Field.div_eq_mul_inv_direct]
+          have h2 : (1 : Rational) - (2 : Rational)⁻¹ = (2 : Rational)⁻¹ := by decide
+          calc
+            u - (l + u) * (2 : Rational)⁻¹ = u * (1 - (2 : Rational)⁻¹) - l * (2 : Rational)⁻¹ := by ring1
+            _ = u * (2 : Rational)⁻¹ - l * (2 : Rational)⁻¹ := by rw [h2]
+            _ = (u - l) * (2 : Rational)⁻¹ := by ring1
+        have hLeft := ih l m lLeM lGe (mLeU.trans uLe) (by rw [hLeftHalf, stepHalf]; exact hW)
+        have hRight := ih m u mLeU (lGe.trans lLeM) uLe (by rw [hRightHalf, stepHalf]; exact hW)
+        exact hLeft.trans hRight
+  rcases Basic.le_total a b with hLe | hGe
+  · exact bisect (sufficientJoinDepth (b - a) width) a b hLe ha.1 hb.2
+      (halving_le_of_sufficientJoinDepth (sub_nonneg_direct hLe) widthPos (Nat.le_refl _))
+  · exact (bisect (sufficientJoinDepth (a - b) width) b a hGe hb.1 ha.2
+      (halving_le_of_sufficientJoinDepth (sub_nonneg_direct hGe) widthPos (Nat.le_refl _))).symm
+
+/-- Build a `TransversePieceWitness` directly from an explicit uniform action-gap lower bound `g > 0`
+on a clear piece (where `det(H(t)) ≠ 0` everywhere on `[piece.start, piece.stop]`), deriving
+`detNonzero` and `cellWidth` directly from `g` and `piece.variationSlope`. -/
+def TransversePieceWitness.ofUniformClearance {n : Nat} (clearanceBudget : Nat)
+    (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
+    (ordered : piece.start ≤ piece.stop)
+    (gap : Rational) (gapPos : 0 < gap)
+    (uniformClear : ∀ t : Rational, piece.start ≤ t ∧ t ≤ piece.stop →
+      ∃ clear : Diagonalization.EndpointClear (piece.prepareAt hermitian t).diagonalization,
+        gap ≤ clear.inverse.inertiaRadiusSq)
+    (noObstruction : ∀ (l u : Rational) (ord : l ≤ u),
+      piece.start ≤ l → u ≤ piece.stop →
+      ∀ sL sU sOrd sIn f obs,
+        tryFactorsOnInterval piece hermitian l u ord clearanceBudget
+          (extractRealSquarefreeFactors piece.determinant) ≠ .obstructed sL sU sOrd sIn f obs) :
+    TransversePieceWitness clearanceBudget piece hermitian where
+  detNonzero := detNonzero_of_uniformClearance piece hermitian ordered uniformClear
+  cellWidth := uniformClearanceWidth piece ordered gap
+  cellWidth_pos := uniformClearanceWidth_pos piece ordered gapPos
+  noObstruction := noObstruction
+  localResolution := fun _ _ ord lGe uLe wLe _ _ =>
+    Or.inl (uniformClearance_direct piece hermitian ordered gapPos uniformClear ord lGe uLe wLe)
 
 /-! ## 4. Sufficiency and termination for higher-order isolated crossings (`prepareIsolated`) -/
 
@@ -1079,13 +1198,8 @@ theorem resolve_of_contraction {n : Nat} {clearanceBudget : Nat}
         have qPos : 0 < q := div_pos_direct
           (Rat.Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ _))
           (Rat.Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ _))
-        have qPowNonneg : 0 ≤ q ^ nextDepth := pow_nonneg_direct qPos.le nextDepth
-        have powStepEq : q ^ nextDepth * (q * (u - l)) = q ^ (nextDepth + 1) * (u - l) := by
-          rw [pow_succ]; ring1
-        have hLeftWidth : q ^ nextDepth * (mid - l) ≤ w.cellWidth :=
-          ((mul_le_mul_of_nonneg_left_direct hLeftShrink qPowNonneg).trans_eq powStepEq).trans hWidth
-        have hRightWidth : q ^ nextDepth * (u - mid) ≤ w.cellWidth :=
-          ((mul_le_mul_of_nonneg_left_direct hRightShrink qPowNonneg).trans_eq powStepEq).trans hWidth
+        have hLeftWidth := (Rat.Geometric.Depth.contracted_width_le qPos.le nextDepth hLeftShrink).trans hWidth
+        have hRightWidth := (Rat.Geometric.Depth.contracted_width_le qPos.le nextDepth hRightShrink).trans hWidth
         obtain ⟨leftSeg, hLeft⟩ := w.resolve_of_contraction nextDepth l mid lLt.le lGe
           (mLt.le.trans uLe) lClear midDetNe hLeftWidth
         obtain ⟨rightSeg, hRight⟩ := w.resolve_of_contraction nextDepth mid u mLt.le
@@ -1146,86 +1260,17 @@ theorem resolve_subinterval {n : Nat} {clearanceBudget : Nat}
 on a clear piece (deriving `detNonzero` automatically and requiring no `noObstruction` hypothesis). -/
 def ofUniformClearance {n : Nat} (clearanceBudget : Nat)
     (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
-    (ordered : piece.start < piece.stop)
+    (ordered : piece.start ≤ piece.stop)
     (gap : Rational) (gapPos : 0 < gap)
     (uniformClear : ∀ t : Rational, piece.start ≤ t ∧ t ≤ piece.stop →
       ∃ clear : Diagonalization.EndpointClear (piece.prepareAt hermitian t).diagonalization,
-        (piece.prepareAt hermitian t).outcome = .clear clear ∧
         gap ≤ clear.inverse.inertiaRadiusSq) :
-    IsolatedPieceWitness clearanceBudget piece hermitian :=
-  have detNonzero : piece.determinant.isZero = false := by
-    obtain ⟨clear0, _, _⟩ := uniformClear piece.start ⟨Basic.le_refl _, ordered.le⟩
-    have hDetNe := determinant_ne_zero_of_endpointClear piece.start clear0
-    cases hZ : piece.determinant.isZero with
-    | false => rfl
-    | true =>
-        exfalso
-        apply hDetNe
-        rw [← piece.eval_determinant piece.start]
-        exact DensePolynomial.eval_eq_zero_of_isZero hZ ⟨piece.start, 0⟩
-  let fullBox := parameterBox piece.start piece.stop ordered.le
-  let slope := piece.variationSlope fullBox
-  let width : Rational := min 1 (gap / (2 * slope + 1))
-  have slopeNonneg : 0 ≤ slope := by
-    unfold slope RawPiece.variationSlope
-    exact weight_sum_nonnegative _ fun r =>
-      weight_sum_nonnegative _ fun c =>
-        (Purelib.Polynomial.Dense.Gaussian.Bounds.Box.denseLipschitzBound_pos _ _).le
-  have denomPos : 0 < 2 * slope + 1 := by
-    have h1 : (0 : Rational) ≤ 2 * slope := mul_nonneg_direct (by decide : (0 : Rational) ≤ 2) slopeNonneg
-    have h2 := add_lt_add_left_direct (by decide : (0 : Rational) < 1) (2 * slope)
-    rw [add_zero] at h2
-    exact h1.trans_lt h2
-  have widthPos : 0 < width := Basic.lt_min (by decide : (0 : Rational) < 1) (div_pos_direct gapPos denomPos)
-  { detNonzero := detNonzero
-    cellWidth := width
-    cellWidth_pos := widthPos
-    localResolution := fun l u ord lGe uLe wLe _ _ => by
-      obtain ⟨clearL, hOutL, hGapL⟩ := uniformClear l ⟨lGe, ord.trans uLe⟩
-      have subRefines : (parameterBox l u ord).Refines fullBox :=
-        ⟨lGe, uLe, Basic.le_refl _, Basic.le_refl _⟩
-      have slopeLe : piece.variationSlope (parameterBox l u ord) ≤ slope := by
-        unfold slope RawPiece.variationSlope
-        exact sumFin_le fun r => sumFin_le fun c =>
-          Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Monotonicity.denseLipschitzBound_le_of_refines
-            (piece.entries r c) subRefines
-      have wLe1 : u - l ≤ 1 := wLe.trans (Basic.min_le_left _ _)
-      have wLeFrac : u - l ≤ gap / (2 * slope + 1) := wLe.trans (Basic.min_le_right _ _)
-      have wNonneg : 0 ≤ u - l := sub_nonneg_direct ord
-      have wSqLe : (u - l) ^ 2 ≤ gap / (2 * slope + 1) := by
-        rw [pow_two]
-        have h1 := mul_le_mul_of_nonneg_left_direct wLe1 wNonneg
-        rw [mul_one] at h1
-        exact h1.trans wLeFrac
-      have varLtGap : piece.variationSlope (parameterBox l u ord) * (u - l) ^ 2 < gap := by
-        have h1 : piece.variationSlope (parameterBox l u ord) * (u - l) ^ 2 ≤ slope * (gap / (2 * slope + 1)) :=
-          (mul_le_mul_of_nonneg_right_direct slopeLe (sq_nonneg_direct (u - l))).trans
-            (mul_le_mul_of_nonneg_left_direct wSqLe slopeNonneg)
-        have h2 : slope / (2 * slope + 1) < 1 := by
-          have sLt : slope < 2 * slope + 1 := by
-            have h0 : 0 < slope + 1 := by
-              have h := add_lt_add_left_direct (by decide : (0 : Rational) < 1) slope
-              rw [add_zero] at h
-              exact slopeNonneg.trans_lt h
-            have h := add_lt_add_left_direct h0 slope
-            rw [add_zero] at h
-            exact h.trans_eq (by ring1)
-          have h := mul_lt_mul_of_pos_right_direct sLt (inv_pos_direct denomPos)
-          rw [Rat.Fraction.Field.mul_inv_cancel _ denomPos.ne.symm,
-            ← Rat.Fraction.Field.div_eq_mul_inv_direct] at h
-          exact h
-        have h3 : slope * (gap / (2 * slope + 1)) = (slope / (2 * slope + 1)) * gap := by
-          rw [Rat.Fraction.Field.div_eq_mul_inv_direct, Rat.Fraction.Field.div_eq_mul_inv_direct]
-          ring1
-        rw [h3] at h1
-        have h4 := mul_lt_mul_of_pos_right_direct h2 gapPos
-        rw [one_mul] at h4
-        exact h1.trans_lt h4
-      have varLtRad : piece.variationSlope (parameterBox l u ord) * (u - l) ^ 2 < clearL.inverse.inertiaRadiusSq :=
-        varLtGap.trans_le hGapL
-      left
-      exact ⟨.direct ord l ⟨Basic.le_refl _, ord⟩ (piece.prepareAt hermitian l) clearL hOutL varLtRad,
-        certifyIntervalClearance_eq_direct_left piece hermitian 0 l u ord clearL hOutL varLtRad⟩ }
+    IsolatedPieceWitness clearanceBudget piece hermitian where
+  detNonzero := detNonzero_of_uniformClearance piece hermitian ordered uniformClear
+  cellWidth := uniformClearanceWidth piece ordered gap
+  cellWidth_pos := uniformClearanceWidth_pos piece ordered gapPos
+  localResolution := fun _ _ ord lGe uLe wLe _ _ =>
+    Or.inl (uniformClearance_direct piece hermitian ordered gapPos uniformClear ord lGe uLe wLe)
 
 end IsolatedPieceWitness
 
@@ -1320,7 +1365,7 @@ theorem exists_plan {n : Nat} {clearanceBudget : Nat}
       rw [← hBudget] at headEq
       obtain ⟨tailPlan⟩ := ihTail hDTail hJoin nxt.start (Basic.le_refl _) (chainHeadOrdered rest)
         joinDetNeNxt endDetNe
-      exact ⟨.clearJoin startGe startLt pw.detNonzero jClear jEq headSeg headEq tailPlan⟩
+      exact ⟨.clearJoin startGe startLt ⟨pw.detNonzero, jClear, jEq, headSeg, headEq⟩ tailPlan⟩
   | @singularJoin p nxt tl ord herm bounds entries rest pw jIdx jZero jEq jw tw ihTail =>
       have hDHead : pw.requiredSearchDepth ≤ request.searchDepth := (nat_le_max_left _ _).trans hDepth
       have hDTail : tw.requiredSearchDepth ≤ request.searchDepth := (nat_le_max_right _ _).trans hDepth
@@ -1334,26 +1379,22 @@ theorem exists_plan {n : Nat} {clearanceBudget : Nat}
       obtain ⟨joinModel, joinEq, lCutLeModel, modelLeRCut⟩ :=
         jw.resolve_cuts hJHead lCut rCut (startGe.trans sLtL.le) lLtStop startLtR rLtStop.le
       rw [← hBudget] at joinEq
-      have startLeCut : startPoint ≤ joinModel.leftCut := sLtL.le.trans lCutLeModel
-      have rightCutLtStop : joinModel.rightCut < nxt.stop := modelLeRCut.trans_lt rLtStop
-      have leftCutDetNe : Laplace.scalarDeterminant n (p.eval joinModel.leftCut) ≠ 0 := by
-        intro h0
-        have eqStop := joinModel.left_only_join_singular joinModel.leftCut
-          ⟨Basic.le_refl _, joinModel.leftCut_lt.le⟩ h0
-        exact (not_lt_of_ge (eqStop ▸ Basic.le_refl p.stop)) joinModel.leftCut_lt
-      have rightCutDetNe : Laplace.scalarDeterminant n (nxt.eval joinModel.rightCut) ≠ 0 := by
-        intro h0
-        have eqStart := joinModel.right_only_join_singular joinModel.rightCut
-          ⟨joinModel.rightCut_gt.le, Basic.le_refl _⟩ h0
-        exact (not_lt_of_ge (eqStart ▸ Basic.le_refl nxt.start)) joinModel.rightCut_gt
-      obtain ⟨headSeg, headEq⟩ := pw.resolve_subinterval hDHead startPoint joinModel.leftCut startLeCut
-        startGe joinModel.leftCut_lt.le startDetNe leftCutDetNe
+      have startLeCut : startPoint ≤ joinModel.cuts.leftCut := sLtL.le.trans lCutLeModel
+      have rightCutLtStop : joinModel.cuts.rightCut < nxt.stop := modelLeRCut.trans_lt rLtStop
+      obtain ⟨leftCutDetNe, rightCutDetNe⟩ := joinModel.cuts_regular
+      obtain ⟨headSeg, headEq⟩ := pw.resolve_subinterval hDHead startPoint joinModel.cuts.leftCut startLeCut
+        startGe joinModel.cuts.leftCut_lt.le startDetNe leftCutDetNe
       rw [← hBudget] at headEq
-      obtain ⟨tailPlan⟩ := ihTail hDTail hJTail joinModel.rightCut joinModel.rightCut_gt.le rightCutLtStop
+      obtain ⟨tailPlan⟩ := ihTail hDTail hJTail joinModel.cuts.rightCut joinModel.cuts.rightCut_gt.le rightCutLtStop
         rightCutDetNe endDetNe
-      exact ⟨.singularJoin startGe startLt pw.detNonzero jIdx jZero jEq
-        lCut sLtL lLtStop lCutNe lCutEq rCut startLtR rLtStop rCutNe rCutEq
-        joinModel joinEq startLeCut rightCutLtStop headSeg headEq tailPlan⟩
+      let lCutW : ClearCutWitness p.determinant startPoint p.stop startLt :=
+        ⟨lCut, sLtL, lLtStop, lCutNe, lCutEq⟩
+      let rCutW : ClearCutWitness nxt.determinant nxt.start nxt.stop (chainHeadOrdered rest) :=
+        ⟨rCut, startLtR, rLtStop, rCutNe, rCutEq⟩
+      let joinRes : SingularJoinResolution request herm rest.headHermitian bounds entries
+          startPoint startGe startLt (chainHeadOrdered rest) :=
+        ⟨pw.detNonzero, jIdx, jZero, jEq, lCutW, rCutW, joinModel, joinEq, startLeCut, rightCutLtStop⟩
+      exact ⟨.singularJoin startGe startLt ⟨joinRes, headSeg, headEq⟩ tailPlan⟩
 
 end IsolatedPathWitnessFrom
 

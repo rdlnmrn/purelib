@@ -23,10 +23,10 @@ variable {curve : RationalCurve} {source : BranchAt curve} {targets : List (Bran
 variable {start stop parameter : Rational} {prepared : Turning.Prepared curve start stop}
 variable {whole : Winding.Comparison prepared.edge parameter}
 variable {word : Oriented prepared.differential source targets}
-variable {strict : ∀ index, (word.sourceIndex index).1 ≠ (word.targetIndex index).1 →
+variable {strict : ∀ index, (word.sourceIndex index).time ≠ (word.targetIndex index).time →
   Cell.Oriented.Strict (word.step index)}
-variable {sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).1}
-variable {targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).1}
+variable {sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).time}
+variable {targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).time}
 
 /-- The stored mapped occurrences of the original bank, indexed in word order. -/
 abbrev RestrictionBank.MappedWord (bank : RestrictionBank prepared whole word strict sourceInside targetInside) :=
@@ -83,7 +83,7 @@ theorem RestrictionBank.MappedWord.crossings_eq_bank
 
 /-- The actual word endpoints induce the original restriction chain when they meet the whole edge. -/
 theorem restrictionInterval_chain_of_endpoints
-    (first : source.1 = prepared.edge.start) (last : (terminal word).1 = prepared.edge.stop) :
+    (first : source.time = prepared.edge.start) (last : (terminal word).time = prepared.edge.stop) :
     EndpointInterval.Chain prepared.edge.start prepared.edge.stop (word.positions.map (restrictionInterval word)) := by
   rw [← first, ← last]
   exact word.restrictionInterval_chain
@@ -94,7 +94,7 @@ The supplied lift starts at the independently compared whole edge's original
 initial direction. Every occurrence uses the stored bank entry in word order.
 -/
 def RestrictionBank.sequential (bank : RestrictionBank prepared whole word strict sourceInside targetInside)
-    (first : source.1 = prepared.edge.start) (last : (terminal word).1 = prepared.edge.stop)
+    (first : source.time = prepared.edge.start) (last : (terminal word).time = prepared.edge.stop)
     (initial : Turn.Lifted parameter) (meeting : initial.direction = whole.traversal.initial.direction) :
     Branch.Mixed.Sequential bank.entries.get word.positions initial :=
   Branch.Mixed.Sequential.ofRestrictions whole (restrictionInterval word) bank.entries.get word.positions
@@ -103,7 +103,7 @@ def RestrictionBank.sequential (bank : RestrictionBank prepared whole word stric
 /-- The saved final word lift is the complete final lift of the independent whole branch. -/
 theorem RestrictionBank.sequential_final
     (bank : RestrictionBank prepared whole word strict sourceInside targetInside)
-    (first : source.1 = prepared.edge.start) (last : (terminal word).1 = prepared.edge.stop)
+    (first : source.time = prepared.edge.start) (last : (terminal word).time = prepared.edge.stop)
     (initial : Turn.Lifted parameter) (meeting : initial.direction = whole.traversal.initial.direction) :
     (bank.sequential first last initial meeting).final = (Branch.ofComparison whole initial meeting).final :=
   Branch.Mixed.Sequential.ofRestrictions_final whole (restrictionInterval word) bank.entries.get word.positions
@@ -112,7 +112,7 @@ theorem RestrictionBank.sequential_final
 /-- The saved word's final winding reads the independent whole's signed crossing count. -/
 theorem RestrictionBank.sequential_winding
     (bank : RestrictionBank prepared whole word strict sourceInside targetInside)
-    (first : source.1 = prepared.edge.start) (last : (terminal word).1 = prepared.edge.stop)
+    (first : source.time = prepared.edge.start) (last : (terminal word).time = prepared.edge.stop)
     (initial : Turn.Lifted parameter) (meeting : initial.direction = whole.traversal.initial.direction) :
     (bank.sequential first last initial meeting).final.winding = initial.winding + whole.traversal.crossings :=
   bank.final_winding (bank.sequential first last initial meeting) (restrictionInterval_chain_of_endpoints first last)
@@ -120,7 +120,7 @@ theorem RestrictionBank.sequential_winding
 /-- The ordered stored mapped crossings recover the independent whole scan. -/
 theorem RestrictionBank.MappedWord.crossings_eq_whole
     {bank : RestrictionBank prepared whole word strict sourceInside targetInside} (mapped : bank.MappedWord)
-    (first : source.1 = prepared.edge.start) (last : (terminal word).1 = prepared.edge.stop) :
+    (first : source.time = prepared.edge.start) (last : (terminal word).time = prepared.edge.stop) :
     mapped.crossings = whole.traversal.crossings :=
   mapped.crossings_eq_bank.trans (bank.crossings (restrictionInterval_chain_of_endpoints first last))
 
@@ -128,7 +128,7 @@ theorem RestrictionBank.MappedWord.crossings_eq_whole
 theorem RestrictionBank.MappedWord.final_winding
     {bank : RestrictionBank prepared whole word strict sourceInside targetInside} (mapped : bank.MappedWord)
     {initial : Turn.Lifted parameter} (branches : Branch.Mixed.Sequential bank.entries.get word.positions initial)
-    (first : source.1 = prepared.edge.start) (last : (terminal word).1 = prepared.edge.stop) :
+    (first : source.time = prepared.edge.start) (last : (terminal word).time = prepared.edge.stop) :
     branches.final.winding = initial.winding + mapped.crossings := by
   rw [mapped.crossings_eq_whole first last]
   exact bank.final_winding branches (restrictionInterval_chain_of_endpoints first last)
@@ -141,7 +141,7 @@ whole traversal's actual terminal direction; its winding is not prescribed.
 -/
 def RestrictionBank.correction
     (bank : RestrictionBank prepared whole word strict sourceInside targetInside)
-    (first : source.1 = prepared.edge.start) (last : (terminal word).1 = prepared.edge.stop)
+    (first : source.time = prepared.edge.start) (last : (terminal word).time = prepared.edge.stop)
     {initial : Turn.Lifted parameter} (meeting : initial.direction = whole.traversal.initial.direction)
     (branches : Branch.Mixed.Sequential bank.entries.get word.positions initial)
     (target : Turn.Lifted parameter) (target_eq : target.direction = whole.traversal.terminal.direction) :
@@ -154,7 +154,7 @@ def RestrictionBank.correction
 /-- The retained target-minus-source correction reads the independent whole crossing count. -/
 theorem RestrictionBank.correction_value
     (bank : RestrictionBank prepared whole word strict sourceInside targetInside)
-    (first : source.1 = prepared.edge.start) (last : (terminal word).1 = prepared.edge.stop)
+    (first : source.time = prepared.edge.start) (last : (terminal word).time = prepared.edge.stop)
     {initial : Turn.Lifted parameter} (meeting : initial.direction = whole.traversal.initial.direction)
     (branches : Branch.Mixed.Sequential bank.entries.get word.positions initial)
     (target : Turn.Lifted parameter) (target_eq : target.direction = whole.traversal.terminal.direction) :
@@ -166,7 +166,7 @@ theorem RestrictionBank.correction_value
 /-- The same correction reads the ordered signed crossings of the retained mapped word. -/
 theorem RestrictionBank.MappedWord.correction_value
     {bank : RestrictionBank prepared whole word strict sourceInside targetInside} (mapped : bank.MappedWord)
-    (first : source.1 = prepared.edge.start) (last : (terminal word).1 = prepared.edge.stop)
+    (first : source.time = prepared.edge.start) (last : (terminal word).time = prepared.edge.stop)
     {initial : Turn.Lifted parameter} (meeting : initial.direction = whole.traversal.initial.direction)
     (branches : Branch.Mixed.Sequential bank.entries.get word.positions initial)
     (target : Turn.Lifted parameter) (target_eq : target.direction = whole.traversal.terminal.direction) :
@@ -178,7 +178,7 @@ theorem RestrictionBank.MappedWord.correction_value
 /-- The computed complete turns compose the saved sequential final into the original target. -/
 theorem RestrictionBank.correction_sound
     (bank : RestrictionBank prepared whole word strict sourceInside targetInside)
-    (first : source.1 = prepared.edge.start) (last : (terminal word).1 = prepared.edge.stop)
+    (first : source.time = prepared.edge.start) (last : (terminal word).time = prepared.edge.stop)
     {initial : Turn.Lifted parameter} (meeting : initial.direction = whole.traversal.initial.direction)
     (branches : Branch.Mixed.Sequential bank.entries.get word.positions initial)
     (target : Turn.Lifted parameter) (target_eq : target.direction = whole.traversal.terminal.direction) :
@@ -190,7 +190,7 @@ theorem RestrictionBank.correction_sound
 /-- Any complete-turn decomposition of these same saved lifts has the computed integer. -/
 theorem RestrictionBank.correction_unique
     (bank : RestrictionBank prepared whole word strict sourceInside targetInside)
-    (first : source.1 = prepared.edge.start) (last : (terminal word).1 = prepared.edge.stop)
+    (first : source.time = prepared.edge.start) (last : (terminal word).time = prepared.edge.stop)
     {initial : Turn.Lifted parameter} (meeting : initial.direction = whole.traversal.initial.direction)
     (branches : Branch.Mixed.Sequential bank.entries.get word.positions initial)
     (target : Turn.Lifted parameter) (target_eq : target.direction = whole.traversal.terminal.direction)
@@ -202,7 +202,7 @@ theorem RestrictionBank.correction_unique
 /-- The computed correction is zero exactly when the saved final and target lifts coincide. -/
 theorem RestrictionBank.correction_zero_iff
     (bank : RestrictionBank prepared whole word strict sourceInside targetInside)
-    (first : source.1 = prepared.edge.start) (last : (terminal word).1 = prepared.edge.stop)
+    (first : source.time = prepared.edge.start) (last : (terminal word).time = prepared.edge.stop)
     {initial : Turn.Lifted parameter} (meeting : initial.direction = whole.traversal.initial.direction)
     (branches : Branch.Mixed.Sequential bank.entries.get word.positions initial)
     (target : Turn.Lifted parameter) (target_eq : target.direction = whole.traversal.terminal.direction) :

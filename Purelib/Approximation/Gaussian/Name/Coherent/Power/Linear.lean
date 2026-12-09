@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Approximation.Gaussian.Name.Coherent.Power
-public import Purelib.Polynomial.Multivariate.Gaussian.Normalization
+import Purelib.Polynomial.Multivariate.Gaussian.Normalization
 import Purelib.Approximation.Gaussian.Arithmetic.Distributive
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
 import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic

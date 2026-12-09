@@ -1,7 +1,7 @@
 module
-public import Purelib.Algebra.Group.Basic
+import Purelib.Algebra.Group.Basic
 public import Purelib.Data.Nat.Order
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 import Purelib.Geometry.Trigonometry.Spread.Triple
 import Purelib.Polynomial.Recurrence.Spread.Basic
 import Purelib.Polynomial.Recurrence.Spread.Triple

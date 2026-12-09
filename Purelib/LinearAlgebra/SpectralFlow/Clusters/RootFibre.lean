@@ -27,7 +27,7 @@ def FullCellPreparation.endpointFibres
     (prepared : FullCellPreparation positive budget ordered height heightPositive proper
       (hermitian := hermitian) cell) :
     Option (OwnerFibre prepared.leftBoundary.spectrum (spectralRectangle left right height ordered heightPositive)
-      budget × ((upper : RationalSpectrum piece cell.upper) ×
+      budget × ((upper : BoxSpectrum piece cell.upper) ×
         OwnerFibre upper (spectralRectangle left right height ordered heightPositive) budget)) :=
   CellCountOutcome.ownerFibres positive ordered height heightPositive proper
     prepared.leftBoundary prepared.rightBoundary cell.upper ⟨cell.ordered, le_rfl⟩ prepared.outcome
@@ -61,10 +61,8 @@ theorem FullCellPreparation.endpointFibres_covers
     (prepared : FullCellPreparation positive budget ordered height heightPositive proper
       (hermitian := hermitian) cell)
     (first : OwnerFibre prepared.leftBoundary.spectrum (spectralRectangle left right height ordered heightPositive)
-      budget) (upper : RationalSpectrum piece cell.upper)
+      budget) (upper : BoxSpectrum piece cell.upper)
     (last : OwnerFibre upper (spectralRectangle left right height ordered heightPositive) budget)
-    (_reading : prepared.endpointFibres positive budget ordered height heightPositive proper =
-      some (first, ⟨upper, last⟩))
     (firstIndex : ResultIndex prepared.leftBoundary.spectrum.result) (lastIndex : ResultIndex upper.result) :
     (∃ entry ∈ first.val, entry.1 = firstIndex ∧
       (entry ∈ first.inside ∨ entry ∈ first.outside ∨ entry ∈ first.unresolved)) ∧
@@ -79,7 +77,7 @@ def ExactIncidences.endpointFibres {pieces : List (RawPiece n)}
     (index : Fin incidences.occurrences.length) :
     Option (OwnerFibre (incidences.prepared index).leftBoundary.spectrum
       (spectralRectangle left right height ordered heightPositive) budget ×
-      ((upper : RationalSpectrum (pieces.get (incidences.occurrences.get index).1)
+      ((upper : BoxSpectrum (pieces.get (incidences.occurrences.get index).1)
           (incidences.occurrences.get index).cell.upper) ×
         OwnerFibre upper (spectralRectangle left right height ordered heightPositive) budget)) :=
   (incidences.prepared index).endpointFibres positive budget ordered height heightPositive proper
@@ -91,11 +89,9 @@ theorem ExactIncidences.endpointFibres_covers {pieces : List (RawPiece n)}
     (index : Fin incidences.occurrences.length)
     (first : OwnerFibre (incidences.prepared index).leftBoundary.spectrum
       (spectralRectangle left right height ordered heightPositive) budget)
-    (upper : RationalSpectrum (pieces.get (incidences.occurrences.get index).1)
+    (upper : BoxSpectrum (pieces.get (incidences.occurrences.get index).1)
       (incidences.occurrences.get index).cell.upper)
     (last : OwnerFibre upper (spectralRectangle left right height ordered heightPositive) budget)
-    (reading : incidences.endpointFibres positive budget ordered height heightPositive proper index =
-      some (first, ⟨upper, last⟩))
     (firstIndex : ResultIndex (incidences.prepared index).leftBoundary.spectrum.result)
     (lastIndex : ResultIndex upper.result) :
     (∃ entry ∈ first.val, entry.1 = firstIndex ∧
@@ -103,6 +99,6 @@ theorem ExactIncidences.endpointFibres_covers {pieces : List (RawPiece n)}
     (∃ entry ∈ last.val, entry.1 = lastIndex ∧
       (entry ∈ last.inside ∨ entry ∈ last.outside ∨ entry ∈ last.unresolved)) :=
   (incidences.prepared index).endpointFibres_covers positive budget ordered height heightPositive proper
-    first upper last reading firstIndex lastIndex
+    first upper last firstIndex lastIndex
 
 end Purelib.LinearAlgebra.SpectralFlow.Clusters

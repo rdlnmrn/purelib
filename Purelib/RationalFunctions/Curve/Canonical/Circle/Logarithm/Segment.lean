@@ -215,48 +215,33 @@ theorem width_square_le (endpoint : Rational) : (width endpoint (count endpoint)
     ring1
   exact same.trans_le (actual.trans_eq (by decide))
 
+set_option genInjectivity false in
 /-- Retain the actual final point, original anchored chart and original primitive path over their same endpoint.
 
 The point cache has an exact readback to the supplied physical target.
 The separately retained original output prevents implicit path endpoints
 from reconstructing the same chart reading at every join. Both caches
-carry exact original-owner equations; no chart, program or primitive owner
-is copied into a new nominal record.
+carry exact original-owner equations.
 -/
-abbrev Realization (source : CoherentNamed) (target : Canonical) : Type 2 :=
-  (point : {value : Canonical // value = target}) ×
-    (terminal : Chart.Anchored.AnchoredChart (CoherentNamed.Coherence.exact point.val)) ×
-      (output : {value : CoherentNamed // value = terminal.output}) × PrimitivePath source output.val
+structure Realization (source : CoherentNamed) (target : Canonical) : Type 2 where
+  /-- The same actual retained final circle point. -/
+  point : Canonical
+  /-- The retained physical point is the original supplied target. -/
+  point_eq : point = target
+  /-- The original anchored terminal chart at the same retained actual point cache. -/
+  terminal : Chart.Anchored.AnchoredChart (CoherentNamed.Coherence.exact point)
+  /-- The same cached original terminal output. -/
+  output : CoherentNamed
+  /-- The retained output is that of the same actual original terminal chart. -/
+  output_eq : output = terminal.output
+  /-- The exact retained original primitive path without rebuilding its source edges or programs. -/
+  path : PrimitivePath source output
 
 namespace Realization
 
-/-- Read the same actual retained final circle point. -/
-@[expose] def point {source : CoherentNamed} {target : Canonical} (retained : Realization source target) : Canonical :=
-  retained.1.val
-
-/-- The retained physical point is the original supplied target. -/
-theorem point_eq {source : CoherentNamed} {target : Canonical} (retained : Realization source target) :
-    retained.point = target := retained.1.property
-
-/-- Read the original anchored terminal chart at the same retained actual point cache. -/
-@[expose] def terminal {source : CoherentNamed} {target : Canonical} (retained : Realization source target) :
-    Chart.Anchored.AnchoredChart (CoherentNamed.Coherence.exact retained.point) := retained.2.1
-
-/-- Read the same cached original terminal output. -/
-@[expose] def output {source : CoherentNamed} {target : Canonical} (retained : Realization source target) :
-    CoherentNamed := retained.2.2.1.val
-
-/-- The retained output is that of the same actual original terminal chart. -/
-theorem output_eq {source : CoherentNamed} {target : Canonical} (retained : Realization source target) :
-    retained.output = retained.terminal.output := retained.2.2.1.property
-
-/-- Read the exact retained original primitive path without rebuilding its source edges or programs. -/
-@[expose] def path {source : CoherentNamed} {target : Canonical} (retained : Realization source target) :
-    PrimitivePath source retained.output := retained.2.2.2
-
 /-- Read the actual ordered original programs without elaborating a fresh endpoint-dependent path view. -/
 @[expose] def programs {source : CoherentNamed} {target : Canonical} (retained : Realization source target) :
-    List RefinementProgram := retained.2.2.2.programs
+    List RefinementProgram := retained.path.programs
 
 /-- Adopt the same actual point, chart and primitive path at an equal original target.
 
@@ -265,7 +250,7 @@ cache stays that of the supplied original realization.
 -/
 def castTarget {source : CoherentNamed} {first last : Canonical}
     (retained : Realization source first) (same : first = last) : Realization source last :=
-  ⟨⟨retained.1.val, retained.1.property.trans same⟩, retained.2.1, retained.2.2⟩
+  ⟨retained.point, retained.point_eq.trans same, retained.terminal, retained.output, retained.output_eq, retained.path⟩
 
 /-- Equal-target adoption preserves all actual original source-program occurrences. -/
 theorem castTarget_programs {source : CoherentNamed} {first last : Canonical}
@@ -275,23 +260,33 @@ theorem castTarget_programs {source : CoherentNamed} {first last : Canonical}
 
 end Realization
 
-/-- Exact cache tuple for one original primitive edge and its actual target point and chart. -/
-private abbrev TargetEdge (source : CoherentNamed) (target : Canonical) : Type 1 :=
-  (point : {value : Canonical // value = target}) ×
-    (terminal : Chart.Anchored.AnchoredChart (CoherentNamed.Coherence.exact point.val)) ×
-      (output : {value : CoherentNamed // value = terminal.output}) × PrimitiveEdge source output.val
+set_option genInjectivity false in
+/-- Exact cache structure for one original primitive edge and its actual target point and chart. -/
+private structure TargetEdge (source : CoherentNamed) (target : Canonical) : Type 1 where
+  /-- The retained actual target circle point. -/
+  point : Canonical
+  /-- The retained target point equals the supplied target. -/
+  point_eq : point = target
+  /-- The original anchored terminal chart at the retained target point. -/
+  terminal : Chart.Anchored.AnchoredChart (CoherentNamed.Coherence.exact point)
+  /-- The cached original terminal output. -/
+  output : CoherentNamed
+  /-- The retained output equals that of the retained terminal chart. -/
+  output_eq : output = terminal.output
+  /-- The retained original primitive edge into that cached output. -/
+  edge : PrimitiveEdge source output
 
 /-- Prepend the supplied original edge to its exact endpoint-compatible retained continuation. -/
 private def prepend {source : CoherentNamed} {middle finish : Canonical}
-    (edge : TargetEdge source middle) (later : Realization edge.2.2.1.val finish) :
+    (edge : TargetEdge source middle) (later : Realization edge.output finish) :
     Realization source finish :=
-  ⟨later.1, later.2.1, later.2.2.1,
-    .cons (start := source) (middle := edge.2.2.1.val) (finish := later.output) edge.2.2.2 later.2.2.2⟩
+  ⟨later.point, later.point_eq, later.terminal, later.output, later.output_eq,
+    .cons (start := source) (middle := edge.output) (finish := later.output) edge.edge later.path⟩
 
 /-- The supplied original edge contributes exactly its same program before the retained continuation. -/
 private theorem prepend_programs {source : CoherentNamed} {middle finish : Canonical}
-    (edge : TargetEdge source middle) (later : Realization edge.2.2.1.val finish) :
-    (prepend edge later).programs = edge.2.2.2.program :: later.programs := rfl
+    (edge : TargetEdge source middle) (later : Realization edge.output finish) :
+    (prepend edge later).programs = edge.edge.program :: later.programs := rfl
 
 /-- Retain the actual relative windows in the same consecutive occurrence order as the original source path. -/
 @[expose] def windows (step : Rational) : Nat → Nat → List (Rational × Rational)
@@ -351,7 +346,7 @@ private def advance (base : Canonical) (baseNonzero : base ≠ 0)
   let edge := source.reanchorExactEdgeOfOutput sourceNonzero targetPoint denominator bound terminal
     (source.reanchorExact_cache_eq sourceNonzero targetPoint denominator bound sourceOutput sourceOutput_eq)
     terminalOutput rfl reduced rfl (coordinate := coordinate) stages
-  ⟨⟨targetPoint, rfl⟩, terminal, ⟨terminalOutput, rfl⟩, sourceOutput_eq.symm ▸ edge⟩
+  ⟨targetPoint, rfl, terminal, terminalOutput, rfl, sourceOutput_eq.symm ▸ edge⟩
 
 /-- The original stage models of each retained edge admit its actual signed restoring-window coefficient. -/
 private theorem advance_admission (base : Canonical) (baseNonzero : base ≠ 0)
@@ -363,7 +358,7 @@ private theorem advance_admission (base : Canonical) (baseNonzero : base ≠ 0)
     (differential : (circle base).Differential) :
     RestoredAdmission differential
       (advance base baseNonzero curve curve_eq step small index sourcePoint sourcePoint_eq source
-        sourceOutput sourceOutput_eq).2.2.2.program
+        sourceOutput sourceOutput_eq).edge.program
       (parameter step index) (increment step index) := by
   cases sourceOutput_eq
   dsimp only [advance]
@@ -400,7 +395,7 @@ private theorem advance_singletons (base : Canonical) (baseNonzero : base ≠ 0)
     (source : Chart.Anchored.AnchoredChart (CoherentNamed.Coherence.exact sourcePoint))
     (sourceOutput : CoherentNamed) (sourceOutput_eq : sourceOutput = source.output) (stage : Nat) :
     ∃ cell, ((advance base baseNonzero curve curve_eq step small index sourcePoint sourcePoint_eq
-      source sourceOutput sourceOutput_eq).2.2.2.program.model stage).cells = [cell] := by
+      source sourceOutput sourceOutput_eq).edge.program.model stage).cells = [cell] := by
   cases sourceOutput_eq
   dsimp only [advance]
   rewrite [Chart.Anchored.AnchoredChart.reanchorExactEdgeOfOutput_program, Local.Primitive.program_model]
@@ -416,12 +411,12 @@ private def buildFrom (base : Canonical) (baseNonzero : base ≠ 0)
     (sourceOutput : CoherentNamed) → (sourceOutput_eq : sourceOutput = source.output) →
     Realization sourceOutput (curve.point (parameter step (index + remaining)))
   | 0, index, sourcePoint, sourcePoint_eq, source, sourceOutput, sourceOutput_eq =>
-      ⟨⟨sourcePoint, sourcePoint_eq⟩, source, ⟨sourceOutput, sourceOutput_eq⟩, .nil sourceOutput⟩
+      ⟨sourcePoint, sourcePoint_eq, source, sourceOutput, sourceOutput_eq, .nil sourceOutput⟩
   | remaining + 1, index, sourcePoint, sourcePoint_eq, source, sourceOutput, sourceOutput_eq =>
       let next := advance base baseNonzero curve curve_eq step small index sourcePoint sourcePoint_eq source
         sourceOutput sourceOutput_eq
       let later := buildFrom base baseNonzero curve curve_eq step small remaining (index + 1)
-        next.1.val next.1.property next.2.1 next.2.2.1.val next.2.2.1.property
+        next.point next.point_eq next.terminal next.output next.output_eq
       (prepend next later).castTarget (congrArg (fun index => curve.point (parameter step index))
         (show index + 1 + remaining = index + (remaining + 1) by omega0))
 
@@ -436,7 +431,7 @@ private theorem buildFrom_length (base : Canonical) (baseNonzero : base ≠ 0)
       let next := advance base baseNonzero curve curve_eq step small index sourcePoint sourcePoint_eq source
         sourceOutput sourceOutput_eq
       have later := buildFrom_length base baseNonzero curve curve_eq step small remaining (index + 1)
-        next.1.val next.1.property next.2.1 next.2.2.1.val next.2.2.1.property
+        next.point next.point_eq next.terminal next.output next.output_eq
       dsimp only [buildFrom]
       rewrite [Realization.castTarget_programs, prepend_programs, List.length_cons]
       exact congrArg Nat.succ later
@@ -457,7 +452,7 @@ private theorem buildFrom_admission (base : Canonical) (baseNonzero : base ≠ 0
       have first := advance_admission base baseNonzero curve curve_eq step small index sourcePoint sourcePoint_eq
         source sourceOutput sourceOutput_eq differential
       have later := buildFrom_admission base baseNonzero curve curve_eq step small differential remaining (index + 1)
-        next.1.val next.1.property next.2.1 next.2.2.1.val next.2.2.1.property
+        next.point next.point_eq next.terminal next.output next.output_eq
       dsimp only [buildFrom, windows]
       rewrite [Realization.castTarget_programs, prepend_programs]
       exact List.Forall₂.cons first later
@@ -482,7 +477,7 @@ private theorem buildFrom_singletons (base : Canonical) (baseNonzero : base ≠ 
         source sourceOutput sourceOutput_eq stage
     | tail _ member =>
       exact buildFrom_singletons base baseNonzero curve curve_eq step small remaining (index + 1)
-        next.1.val next.1.property next.2.1 next.2.2.1.val next.2.2.1.property program member stage
+        next.point next.point_eq next.terminal next.output next.output_eq program member stage
 
 /-- Read the actual bounded occurrence of the retained consecutive window list. -/
 theorem windows_get (step : Rational) : ∀ remaining start (index : Fin remaining)

@@ -92,9 +92,9 @@ namespace FaceBank
         request.request.index (Purelib.Riemann.Readings.PreparedPrimitiveSamples.differentialNumerator basis)) same)
       request.patchPrimitive
     let face := bank.entry kept budgets tolerance positive index position
-    Norm.Basic.normSq ((face.2.1.lowerRequest.integralSample + face.2.1.upperRequest.integralSample) -
+    Norm.Basic.normSq ((face.requested.lowerRequest.integralSample + face.requested.upperRequest.integralSample) -
       ((models.entry index position).cell 0).integralSample) ≤
-      2 * (2 * (face.2.2.2.bound + tolerance) +
+      2 * (2 * (face.jumps.bound + tolerance) +
         2 * (source.preparation.query.valueZero_primitiveComparison frame basis zero
           (source.primitiveView primitive)).bound * (interval.upper - interval.lower) ^ 2)
 

@@ -392,26 +392,55 @@ theorem rebudget_requests {previous : Fraction.Rational}
   unfold rebudget
   rfl
 
+set_option genInjectivity false in
+/-- Exact input, post-bank comparison, discrepancy-list and sum laws for `RouteChartRequest.Comparisons`. -/
+structure ComparisonsLaws {polynomial : Option (Ordinary curve.polynomial)}
+    (request : RouteChartRequest assigned differential domains target polynomial) {stage : Nat}
+    (shared : Face.PrimitiveData.FacePrimitiveBank differential stage domains
+      (numerator := PreparedPrimitiveSamples.numerator curve.polynomial differential polynomial))
+    (readings : TrianglePrimitiveReadings.TriangleReadings shared mesh)
+    (inputs : RouteChartRequest assigned differential domains target polynomial ×
+      Face.PrimitiveData.FacePrimitiveBank differential stage domains
+        (numerator := PreparedPrimitiveSamples.numerator curve.polynomial differential polynomial) ×
+      TrianglePrimitiveReadings.TriangleReadings shared mesh)
+    (cached : request.requests.Comparisons shared)
+    (errors : List Gaussian.Basic.Canonical) (sum : Gaussian.Basic.Canonical) : Prop where
+  /-- The complete original numerical input owners remain the literal supplied caches. -/
+  inputs_eq : inputs = (request, shared, readings)
+  /-- The retained ordered cache has its one original post-bank factory. -/
+  cached_eq : cached = request.requests.compare shared
+  /-- The discrepancy list reads the original assigned routes and the same canonical triangle bank. -/
+  errors_eq : errors = assigned.values
+    (fun edge route => route.sourceEdge.increment readings.values -
+      CanonicalEdgeValues.edgeValuation mesh readings.values edge)
+  /-- The cached chart residual is the literal sum of its retained ordered changes. -/
+  sum_eq : sum = Gaussian.Norm.Sum.Basic.gaussianSum errors
+
+set_option genInjectivity false in
 /-- The actual post-bank contact products together with their once-read ordered discrepancies and sum.
 
 The numerical list retains the literal signed chart changes on the SAME
 triangle bank. The supplied primitive bank, its independent offsets and
 stages, the whole request and triangle readings remain actual input data.
 -/
-@[expose] def Comparisons {polynomial : Option (Ordinary curve.polynomial)}
+structure Comparisons {polynomial : Option (Ordinary curve.polynomial)}
     (request : RouteChartRequest assigned differential domains target polynomial) {stage : Nat}
     (shared : Face.PrimitiveData.FacePrimitiveBank differential stage domains
       (numerator := PreparedPrimitiveSamples.numerator curve.polynomial differential polynomial))
-    (readings : TrianglePrimitiveReadings.TriangleReadings shared mesh) : Type _ :=
-  {value : RouteChartRequest assigned differential domains target polynomial ×
-      Face.PrimitiveData.FacePrimitiveBank differential stage domains
-        (numerator := PreparedPrimitiveSamples.numerator curve.polynomial differential polynomial) ×
-      TrianglePrimitiveReadings.TriangleReadings shared mesh // value = (request, shared, readings)} ×
-  (Σ _cached : {value : request.requests.Comparisons shared // value = request.requests.compare shared},
-  Σ errors : {value : List Gaussian.Basic.Canonical // value = assigned.values
-      (fun edge route => route.sourceEdge.increment readings.values -
-        CanonicalEdgeValues.edgeValuation mesh readings.values edge)},
-  {value : Gaussian.Basic.Canonical // value = Gaussian.Norm.Sum.Basic.gaussianSum errors.val})
+    (readings : TrianglePrimitiveReadings.TriangleReadings shared mesh) where
+  /-- The same original request, primitive bank and complete triangle readings. -/
+  inputs : RouteChartRequest assigned differential domains target polynomial ×
+    Face.PrimitiveData.FacePrimitiveBank differential stage domains
+      (numerator := PreparedPrimitiveSamples.numerator curve.polynomial differential polynomial) ×
+    TrianglePrimitiveReadings.TriangleReadings shared mesh
+  /-- The once-executed original ordered contact comparison products. -/
+  cached : request.requests.Comparisons shared
+  /-- The actual ordered signed chart discrepancies without evaluating them again. -/
+  errors : List Gaussian.Basic.Canonical
+  /-- The cached signed discrepancy sum without another numerical fold. -/
+  sum : Gaussian.Basic.Canonical
+  /-- Exact input, post-bank comparison, discrepancy-list and sum laws for these comparisons. -/
+  laws : request.ComparisonsLaws shared readings inputs cached errors sum
 
 /-- Compare each retained chart contact once, then cache its actual ordered discrepancies and signed sum. -/
 def compare {polynomial : Option (Ordinary curve.polynomial)}
@@ -419,16 +448,11 @@ def compare {polynomial : Option (Ordinary curve.polynomial)}
     (shared : Face.PrimitiveData.FacePrimitiveBank differential stage domains
       (numerator := PreparedPrimitiveSamples.numerator curve.polynomial differential polynomial))
     (readings : TrianglePrimitiveReadings.TriangleReadings shared mesh) : request.Comparisons shared readings :=
-  let cached : {value : request.requests.Comparisons shared // value = request.requests.compare shared} :=
-    ⟨request.requests.compare shared, rfl⟩
-  let errors : {value : List Gaussian.Basic.Canonical // value = assigned.values
-      (fun edge route => route.sourceEdge.increment readings.values -
-        CanonicalEdgeValues.edgeValuation mesh readings.values edge)} :=
-    ⟨assigned.values (fun edge route => route.sourceEdge.increment readings.values -
-      CanonicalEdgeValues.edgeValuation mesh readings.values edge), rfl⟩
-  let total : {value : Gaussian.Basic.Canonical // value = Gaussian.Norm.Sum.Basic.gaussianSum errors.val} :=
-    ⟨Gaussian.Norm.Sum.Basic.gaussianSum errors.val, rfl⟩
-  ⟨⟨(request, shared, readings), rfl⟩, cached, errors, total⟩
+  let cached := request.requests.compare shared
+  let errors := assigned.values (fun edge route => route.sourceEdge.increment readings.values -
+    CanonicalEdgeValues.edgeValuation mesh readings.values edge)
+  let total := Gaussian.Norm.Sum.Basic.gaussianSum errors
+  ⟨(request, shared, readings), cached, errors, total, ⟨rfl, rfl, rfl, rfl⟩⟩
 
 namespace Comparisons
 
@@ -437,33 +461,30 @@ variable {polynomial : Option (Ordinary curve.polynomial)}
     {shared : Face.PrimitiveData.FacePrimitiveBank differential stage domains
       (numerator := PreparedPrimitiveSamples.numerator curve.polynomial differential polynomial)}
     {readings : TrianglePrimitiveReadings.TriangleReadings shared mesh}
-    (kept : request.Comparisons shared readings)
-
-/-- Read the SAME original request, primitive bank and complete triangle readings. -/
-@[expose] def inputs := kept.1.val
 
 /-- The complete original numerical input owners remain the literal supplied caches. -/
-theorem inputs_eq : kept.inputs = (request, shared, readings) := kept.1.property
-
-/-- Read the once-executed original ordered contact comparison products. -/
-@[expose] def cached : request.requests.Comparisons shared := kept.2.1.val
+theorem inputs_eq (kept : request.Comparisons shared readings) :
+    kept.inputs = (request, shared, readings) :=
+  kept.laws.inputs_eq
 
 /-- The retained ordered cache has its one original post-bank factory. -/
-theorem cached_eq : kept.cached = request.requests.compare shared := kept.2.1.property
+theorem cached_eq (kept : request.Comparisons shared readings) :
+    kept.cached = request.requests.compare shared :=
+  kept.laws.cached_eq
 
-/-- Read the actual ordered signed chart discrepancies without evaluating them again. -/
-@[expose] def errors : List Gaussian.Basic.Canonical := kept.2.2.1.val
-
-/-- The discrepancy list reads the original assigned routes and the SAME canonical triangle bank. -/
-theorem errors_eq : kept.errors = assigned.values
-    (fun edge route => route.sourceEdge.increment readings.values -
-      CanonicalEdgeValues.edgeValuation mesh readings.values edge) := kept.2.2.1.property
-
-/-- Read the cached signed discrepancy sum without another numerical fold. -/
-@[expose] def sum : Gaussian.Basic.Canonical := kept.2.2.2.val
+/-- The discrepancy list reads the original assigned routes and the same canonical triangle bank. -/
+theorem errors_eq (kept : request.Comparisons shared readings) :
+    kept.errors = assigned.values
+      (fun edge route => route.sourceEdge.increment readings.values -
+        CanonicalEdgeValues.edgeValuation mesh readings.values edge) :=
+  kept.laws.errors_eq
 
 /-- The cached chart residual is the literal sum of its retained ordered changes. -/
-theorem sum_eq : kept.sum = Gaussian.Norm.Sum.Basic.gaussianSum kept.errors := kept.2.2.2.property
+theorem sum_eq (kept : request.Comparisons shared readings) :
+    kept.sum = Gaussian.Norm.Sum.Basic.gaussianSum kept.errors :=
+  kept.laws.sum_eq
+
+variable (kept : request.Comparisons shared readings)
 
 /-- Every original route occurrence contributes one retained signed chart discrepancy. -/
 theorem errors_length : kept.errors.length = word.length :=

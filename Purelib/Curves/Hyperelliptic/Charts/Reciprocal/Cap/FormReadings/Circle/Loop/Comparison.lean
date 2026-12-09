@@ -54,7 +54,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
   {data : Polynomials differential} {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
   {origin : Owners.Point cap 0} {jet : InfinityCoefficients.Jet curve}
   {remainder : InverseSquareRoot.ResidualFactor (InfinityCoefficients.radicand curve) genus jet.val}
-  {retained : jet.Principal data.1.val differential.scale}
+  {retained : jet.Principal data.padded.val differential.scale}
   {primitive : Antiderivative.ReciprocalPrimitive retained.val genus}
 
 variable (circuit : Integral.Circuit base nonzero) (cached : data.Bounds base)
@@ -75,11 +75,11 @@ variable (circuit : Integral.Circuit base nonzero) (cached : data.Bounds base)
 
 /-- The actual realized expansion and its complete retained original source cache have the same requested mesh index. -/
 theorem realized_indices (index : Fin Integral.quarters.length) (depth : Nat) :
-    (((expanded.val.get index).1.stage depth).model.1 = depth) ∧
-      (((expanded.val.get index).1.stage depth).model.2.1.val.model.1 = depth) := by
+    (((expanded.val.get index).1.stage depth).model.index = depth) ∧
+      (((expanded.val.get index).1.stage depth).model.original.val.model.1 = depth) := by
   have outer := (congrArg (fun bank : Expanded (origin := origin) (jet := jet) (remainder := remainder)
     (retained := retained) (primitive := primitive) stored.val =>
-    ((bank.get index).1.stage depth).model.1) expanded.property).trans
+    ((bank.get index).1.stage depth).model.index) expanded.property).trans
       (realize_stage_index circuit.1 cached pairs degreeBound bounds edges stored jetBounds anchor setup
         prepared near index depth)
   exact ⟨outer, (Readings.Jets.Model.source_index ((expanded.val.get index).1.stage depth).model
@@ -147,36 +147,36 @@ Request and its same original reading. The finite form/principal and
 principal/parameter estimates are composed before the numerical tail
 ceiling is weakened to one. The radius factor remains in the offset.
 -/
-theorem quarter_distance_le (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1)
-    (nearError : Norm.Basic.normSq base ≤ errorBounds.1.1.val ^ 2)
+theorem quarter_distance_le (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.padded)
+    (nearError : Norm.Basic.normSq base ≤ errorBounds.radius.val ^ 2)
     (parameterCached : ParameterPrimitives retained circuit) (index : Fin Integral.quarters.length) (depth : Nat)
     (reciprocal : Equivalence.Observation.Request
       (div (Coherence.exact 1) origin.certificate.value origin.certificate.apart)
       (Readings.Jets.principalTarget cached jetBounds (quarterRadius 1 depth))) :
-    Norm.Basic.normSq (((stored.val.get index).2.2.stage depth).sample -
+    Norm.Basic.normSq (((stored.val.get index).program.stage depth).sample -
       reciprocal.reading.value * (Integral.Dyadic.model
         (Integral.quarterBase base (Integral.quarters[index.val]'index.isLt)) (circuit.1.get index).1
         (ParameterPrimitives.Program.coefficient parameterCached) depth start finish).integralSample) ≤
       16 * Norm.Basic.normSq base * errorBounds.readingUpper 1 +
         quarterRadius (1120 * Norm.Basic.normSq base) depth := by
   let quarter := Integral.quarters[index.val]'index.isLt
-  let source := (stored.val.get index).2.2
+  let source := (stored.val.get index).program
   let actual := (expanded.val.get index).1.stage depth
-  let original := actual.model.2.1
+  let original := actual.model.original
   let precision := quarterRadius 1 original.val.model.1
   let allowance : { value : Fraction.Rational // 0 ≤ value } := ⟨0, Fraction.Order.Basic.le_refl _⟩
   let sourceAllowance : Option { value : Fraction.Rational // 0 ≤ value } :=
-    some ⟨(stored.val.get index).2.1.val.val * precision,
-      Arithmetic.mul_nonneg_direct (stored.val.get index).2.1.val.property
+    some ⟨(stored.val.get index).budget.val.val * precision,
+      Arithmetic.mul_nonneg_direct (stored.val.get index).budget.val.property
         (quarterRadius_nonneg (by decide) original.val.model.1)⟩
   have indices := realized_indices circuit cached pairs degreeBound bounds edges stored jetBounds anchor setup
     prepared near expanded index depth
   have whole : original.val = source.stage depth := original.property.trans (congrArg source.stage indices.1)
   have pathSample := original.val.sample_eq.trans
-    ((Circle.operations_sample start finish (stored.val.get index).2.1.val original.val.model).trans
+    ((Circle.operations_sample start finish (stored.val.get index).budget.val original.val.model).trans
       (Stage.sample original.val.model.2))
   have sourceSample : (source.stage depth).sample =
-      (original.val.model.2.1.model sourceAllowance).integralSample :=
+      (original.val.model.2.stored.model sourceAllowance).integralSample :=
     (congrArg (fun value => value.sample) whole).symm.trans pathSample
   have sameTarget := ((Readings.Jets.principalTarget_onQuarter cached jetBounds quarter precision).trans
     (congrArg (fun value => Readings.Jets.principalTarget cached jetBounds (quarterRadius 1 value))
@@ -184,7 +184,7 @@ theorem quarter_distance_le (errorBounds : Readings.Jets.ErrorBounds origin jet 
   let request := reciprocal.transportTarget sameTarget
   have precisionPositive : 0 < precision := quarterRadius_pos (by decide) original.val.model.1
   have close := Readings.Jets.ErrorBounds.model_parameter_distance_le (cached.onQuarter quarter) jetBounds
-    (Integral.quarterBase_ne_zero base nonzero quarter) degreeBound errorBounds actual.model.2.2 parameterCached
+    (Integral.quarterBase_ne_zero base nonzero quarter) degreeBound errorBounds actual.model.jets parameterCached
     precisionPositive precisionPositive precisionPositive
     ((Integral.quarterBase_normSq base quarter).trans_le nearError)
     precisionPositive precisionPositive request sourceAllowance allowance
@@ -225,8 +225,8 @@ order. The numerical tail stays multiplied by the actual base quadrance.
 -/
 theorem loop_distance_le
     (supplied : { value : stored.val.Result // value = stored.val.concatenate })
-    (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1)
-    (nearError : Norm.Basic.normSq base ≤ errorBounds.1.1.val ^ 2)
+    (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.padded)
+    (nearError : Norm.Basic.normSq base ≤ errorBounds.radius.val ^ 2)
     (parameterCached : ParameterPrimitives retained circuit) (depth : Nat)
     (reciprocal : Equivalence.Observation.Request
       (div (Coherence.exact 1) origin.certificate.value origin.certificate.apart)
@@ -235,7 +235,7 @@ theorem loop_distance_le
       (circuit.1.dyadicModel (ParameterPrimitives.Program.coefficient parameterCached) depth).integralSample) ≤
       256 * Norm.Basic.normSq base * errorBounds.readingUpper 1 +
         quarterRadius (17920 * Norm.Basic.normSq base) depth := by
-  let sample (index : Fin Integral.quarters.length) := ((stored.val.get index).2.2.stage depth).sample
+  let sample (index : Fin Integral.quarters.length) := ((stored.val.get index).program.stage depth).sample
   let reference (index : Fin Integral.quarters.length) := reciprocal.reading.value *
     (Integral.Dyadic.model (Integral.quarterBase base (Integral.quarters[index.val]'index.isLt))
       (circuit.1.get index).1 (ParameterPrimitives.Program.coefficient parameterCached)
@@ -311,8 +311,8 @@ logarithmic depth, exact sample and target. Both programmes therefore use
 the same original dyadic depth, whose proved floor pays the requested
 geometric allowance without identifying independently chosen meshes.
 -/
-theorem selected_weighted_distance_le (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1)
-    (nearError : Norm.Basic.normSq base ≤ errorBounds.1.1.val ^ 2) (index : Nat) :
+theorem selected_weighted_distance_le (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.padded)
+    (nearError : Norm.Basic.normSq base ≤ errorBounds.radius.val ^ 2) (index : Nat) :
     Norm.Basic.normSq ((selected.val.1.stage index).sample - (weighted.val.1.stage index).sample) ≤
       256 * Norm.Basic.normSq base * errorBounds.readingUpper 1 +
         quarterRadius (17920 * Norm.Basic.normSq base) index := by
@@ -364,8 +364,8 @@ weighted programme's geometric output comparison pay both requested
 starts. The tail offset remains in the returned squared tolerance; this
 does not assert equivalence at a fixed nonzero circle radius.
 -/
-def comparePrincipal (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1)
-    (nearError : Norm.Basic.normSq base ≤ errorBounds.1.1.val ^ 2)
+def comparePrincipal (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.padded)
+    (nearError : Norm.Basic.normSq base ≤ errorBounds.radius.val ^ 2)
     (leftStart rightStart : Nat) (target : Fraction.Rational) (positive : 0 < target) :
     Equivalence.Comparison (Name.Sampling.approximation supplied.val.1.output.name)
       (Name.Sampling.approximation weighted.val.1.output.name) leftStart rightStart
@@ -395,8 +395,8 @@ origin reciprocal, finite pivot and actual logarithmic circuit channel.
 Composing that saved procedure with the same-mesh whole-loop comparison
 retains the coefficient-tail offset and both requested starting indices.
 -/
-def compareLogarithmic (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1)
-    (nearError : Norm.Basic.normSq base ≤ errorBounds.1.1.val ^ 2)
+def compareLogarithmic (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.padded)
+    (nearError : Norm.Basic.normSq base ≤ errorBounds.radius.val ^ 2)
     (leftStart rightStart : Nat) (target : Fraction.Rational) (positive : 0 < target) :
     Equivalence.Comparison (Name.Sampling.approximation supplied.val.1.output.name)
       (Name.Sampling.approximation ((div (Coherence.exact 1) origin.certificate.value origin.certificate.apart).mul
@@ -421,7 +421,7 @@ Request stream and independently paid logarithmic schedule then yield
 this comparison at the requested starts. The result concerns the actual
 loop output and does not assert equality at a fixed nonzero radius.
 -/
-def compareShrinking (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1)
+def compareShrinking (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.padded)
     (leftStart rightStart : Nat) (target : Fraction.Rational) (positive : 0 < target)
     (small : Norm.Basic.normSq base ≤
       errorBounds.baseBudget (SmallWidth.shrinkingWidth 2 target / 16384)) :

@@ -340,6 +340,37 @@ theorem kernelVector_eq_basis (coordinates : Vec K (columns - normal.rank)) :
   intro row
   rw [vectorOfFn_apply, vectorOfFn_apply, zero_add]
 
+/-- The rows of the inverse source basis that read the free coordinates of the original kernel. -/
+@[expose] def kernelCoordinateMatrix : Rectangular K (columns - normal.rank) columns :=
+  Rectangular.ofFn fun i j => (Split.drop normal.rank_le_columns normal.sourceInverse.inverse) i j
+
+/-- The coordinate matrix reads exactly the retained free coordinates of an original vector. -/
+theorem kernelCoordinateMatrix_apply (v : Vec K columns) :
+    Rectangular.apply normal.kernelCoordinateMatrix v = normal.kernelCoordinates v := by
+  apply vector_ext
+  intro i
+  rw [kernelCoordinates, Split.drop_apply, sourceCoordinates, Rectangular.apply_at, Rectangular.apply_at]
+  apply sumFin_congr
+  intro j
+  rw [kernelCoordinateMatrix, Rectangular.ofFn_apply, Split.drop_apply]
+
+/-- A rectangular map written in the free kernel coordinates of two given normal forms. -/
+def kernelMap {s t : Nat} {target : Rectangular K s t} (other : NormalForm target) (T : Rectangular K t columns) :
+    Rectangular K (t - other.rank) (columns - normal.rank) :=
+  Rectangular.mul other.kernelCoordinateMatrix (Rectangular.mul T normal.kernelBasis)
+
+/-- On a map sending the original kernel into the target kernel, the free-coordinate map recovers its full action. -/
+theorem kernelMap_commutes {s t : Nat} {target : Rectangular K s t} (other : NormalForm target)
+    (T : Rectangular K t columns)
+    (maps : ∀ v, Rectangular.apply matrix v = vectorOfFn (fun _ => 0) →
+      Rectangular.apply target (Rectangular.apply T v) = vectorOfFn (fun _ => 0))
+    (u : Vec K (columns - normal.rank)) :
+    other.kernelVector (Rectangular.apply (normal.kernelMap other T) u) =
+      Rectangular.apply T (normal.kernelVector u) := by
+  rw [kernelMap, Rectangular.apply_mul, Rectangular.apply_mul, other.kernelCoordinateMatrix_apply,
+    ← normal.kernelVector_eq_basis]
+  exact other.kernelVector_coordinates _ (maps _ (normal.matrix_kernelVector u))
+
 /-- Constructing an image vector is the literal finite combination of its retained image columns. -/
 theorem imageVector_eq_basis (coordinates : Vec K normal.rank) :
     normal.imageVector coordinates = Rectangular.apply normal.imageBasis coordinates := by

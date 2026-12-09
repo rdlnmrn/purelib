@@ -1,10 +1,11 @@
 module
+import Purelib.Data.Gaussian.Conjugate.Arithmetic
 
 public import Purelib.RationalFunctions.Curve.Product
-public import Purelib.Polynomial.Dense.Gaussian.Conjugate
+import Purelib.Polynomial.Dense.Gaussian.Conjugate
 import Purelib.RationalFunctions.Curve.Differential
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Field
+public import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 
 /-!

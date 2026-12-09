@@ -2,7 +2,7 @@ module
 
 public import Purelib.Algebra.Monogenic.Coordinates.Reading.Parameters
 public import Purelib.Data.Rat.SmallWidth
-public import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 

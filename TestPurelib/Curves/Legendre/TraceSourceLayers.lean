@@ -61,7 +61,7 @@ def Acquisition
   let scalar := initial.layerAt trace.budget.fine.selection.stage
   Σ prepared : OwnerTrace.NumericalSources bounds forms trace bank retained scalar factory caches
       modelFloor scalarFloor pairCurrent target positive sourceAccuracy requestStage,
-    OwnerTrace.NumericalLayerRows bounds forms prepared.2.1.val prepared.2.2.1.val.2
+    OwnerTrace.NumericalLayerRows bounds forms prepared.rows prepared.floors.2
       (prepared.inputSpans bounds forms rfl unitSpan)
 
 /-- Compute numerical maxima and one whole source bank before acquiring scalar rows from their stored caches. -/
@@ -96,7 +96,7 @@ def Accuracy : Prop :=
     (channel : Fin 6),
     let times := DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1
     let scalar := (DependentProduct.get times actual.2 edge).1.val
-    let primitive := (scalar.1.2.1.val.primitive channel).primitive.value
+    let primitive := (scalar.prepared.requested.primitive channel).primitive.value
     normSq (primitive.eval (coordinate site parameter 2 quarter (by decide +kernel)
         (DyadicTrace.indexed 0 times edge.succ)) -
       primitive.eval (coordinate site parameter 2 quarter (by decide +kernel)
@@ -135,8 +135,8 @@ example
     (actual : Acquisition (initial := initial) bounds forms trace bank retained factory caches modelFloor scalarFloor
       pairCurrent target positive sourceAccuracy requestStage unitSpan)
     (edge : Fin (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1).length) :
-    CoefficientRequests.Precisions.depth bounds (DependentProduct.get _ actual.2 edge).1.val.2.1.val
-      actual.1.2.2.1.val.2 = actual.1.2.2.1.val.2 :=
+    CoefficientRequests.Precisions.depth bounds (DependentProduct.get _ actual.2 edge).1.val.selected
+      actual.1.floors.2 = actual.1.floors.2 :=
   OwnerTrace.NumericalSources.layers_depth bounds forms trace bank retained
     (initial.layerAt trace.budget.fine.selection.stage) factory caches modelFloor scalarFloor pairCurrent
     target positive sourceAccuracy requestStage actual.1 rfl unitSpan actual.2 edge
@@ -154,12 +154,12 @@ example
       pairCurrent target positive sourceAccuracy requestStage unitSpan)
     (edge : Fin (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1).length) :
     let times := DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1
-    let sources := actual.1.2.2.2.val
-    let input := DependentProduct.get times actual.1.1.val edge
-    ∃ inside : edge.val < sources.2.2.2.2.val.length,
+    let sources := actual.1.sources
+    let input := DependentProduct.get times actual.1.inputs edge
+    ∃ inside : edge.val < sources.rows.length,
       Source.Cell.PreparedParents.CellRow (frame := frame) (basis := basis) (count := 1)
-        (parents := input.2.parents) input.2.covered actual.1.2.2.1.val.1 sources.2.1.val
-        (sources.2.2.2.2.val[edge.val]'inside) :=
+        (parents := input.2.parents) input.2.covered actual.1.floors.1 sources.targets
+        (sources.rows[edge.val]'inside) :=
   OwnerTrace.NumericalSources.row_origins bounds forms trace bank retained
     (initial.layerAt trace.budget.fine.selection.stage) factory caches modelFloor scalarFloor pairCurrent
     target positive sourceAccuracy requestStage actual.1 edge
@@ -225,16 +225,16 @@ example
       (initial.layerAt trace.budget.fine.selection.stage) factory caches modelFloor scalarFloor pairCurrent
       target positive sourceAccuracy rfl unitSpan sourceFloor leftStart rightStart)
     (channel : Fin 6) (leftLater rightLater : Nat)
-    (leftPaid : request.1.stage ≤ leftLater)
-    (rightPaid : trace.budget.fine.selection.stage + request.2.1.2.2.1.val.2 ≤ rightLater) :
+    (leftPaid : request.selected.stage ≤ leftLater)
+    (rightPaid : trace.budget.fine.selection.stage + request.prepared.floors.2 ≤ rightLater) :
     let original := fun index => Source.Cell.prepareCovered caches.covered sourceFloor
       (CellEndpoints.Targets.build caches.centeredChain.path index)
     normSq
       (((Source.Cell.PreparedParents.program caches.covered caches.centeredChain original channel).model
           leftLater).integralSample -
         ((initial.reweight (forms.get channel)).program.model rightLater).integralSample) < target := by
-  have indices := request.2.2.2.2.property channel
-  exact (request.2.2.2.2.val.get channel).close (indices.1.trans_le leftPaid) (indices.2.trans_le rightPaid)
+  have indices := request.indices channel
+  exact (request.comparisons.get channel).close (indices.1.trans_le leftPaid) (indices.2.trans_le rightPaid)
 
 /-- Retain the actual global raw bank and both original sampler receipts for all six named comparisons. -/
 def compareNamed

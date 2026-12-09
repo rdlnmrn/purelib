@@ -6,10 +6,10 @@ import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Fold.Basic
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Fold.Comparison
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Curves.Legendre.Monodromy
+public import Purelib.Curves.Legendre.Monodromy.Matrices
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Integral.Word
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+public import Purelib.Riemann.Integration.LegendreModularMonodromy
 import Init.Prelude
 
 namespace Purelib.Curves.Legendre.FractionalWords.Standard

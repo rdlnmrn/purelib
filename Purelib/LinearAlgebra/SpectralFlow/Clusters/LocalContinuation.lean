@@ -1,12 +1,11 @@
 module
 
-public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Fibre.Weight
+public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Fibre.Readback
 public import Purelib.RootIsolation.Multiplicity.Site.Winding
 import Purelib.Polynomial.Clearance.Box.Dominance.Sum
 import Purelib.Polynomial.Clearance.Box.Boundary.Operations
 import Purelib.Polynomial.Winding.Box.Product
 import Purelib.Polynomial.Dense.Gaussian.Extensionality
-import Purelib.Data.Int.Arithmetic
 
 /-! Transport a protected original factor site to a nearby characteristic slice. -/
 
@@ -102,7 +101,7 @@ inductive SiteContinuationAttempt where
       (targetClearance : BoundaryClearance (atParameter piece.entries ⟨target, 0⟩) site.state.box)
       (clearanceEq : targetClearance = characteristicClearance_of_close piece parameterBox site.state.box
         site.state.proper targetInside sourceInside (siteCharacteristicClearance site) payment)
-      (spectrum : RationalSpectrum piece target) (spectrumEq : spectrum = RationalSpectrum.prepare piece target)
+      (spectrum : BoxSpectrum piece target) (spectrumEq : spectrum = BoxSpectrum.prepare piece target)
       (attempt : SliceCountAttempt spectrum site.state.box site.state.proper targetClearance positive budget)
       (attemptEq : attempt = prepareSliceCount spectrum site.state.box site.state.proper targetClearance
         positive budget)
@@ -114,7 +113,7 @@ inductive SiteContinuationAttempt where
       characteristicVariation piece parameterBox site.state.box < (siteCharacteristicClearance site).bound then
     let clearance := characteristicClearance_of_close piece parameterBox site.state.box site.state.proper
       targetInside sourceInside (siteCharacteristicClearance site) payment
-    let spectrum := RationalSpectrum.prepare piece target
+    let spectrum := BoxSpectrum.prepare piece target
     let attempt := prepareSliceCount spectrum site.state.box site.state.proper clearance positive budget
     exact .paid payment clearance rfl spectrum rfl attempt rfl
   else
@@ -128,7 +127,7 @@ coefficient variation; the target owners are those of its own spectrum.
 theorem siteTargetCount_eq_multiplicity
     (payment : Gaussian.Norm.Basic.normSq ((⟨target, 0⟩ : Canonical) - ⟨source, 0⟩) *
       characteristicVariation piece parameterBox site.state.box < (siteCharacteristicClearance site).bound)
-    (spectrum : RationalSpectrum piece target)
+    (spectrum : BoxSpectrum piece target)
     (attempt : SliceCountAttempt spectrum site.state.box site.state.proper
       (characteristicClearance_of_close piece parameterBox site.state.box site.state.proper targetInside sourceInside
         (siteCharacteristicClearance site) payment) positive budget)
@@ -139,10 +138,7 @@ theorem siteTargetCount_eq_multiplicity
   have comparison := characteristicWinding_eq_of_close piece parameterBox site.state.box site.state.proper
     targetInside sourceInside (siteCharacteristicClearance site) payment
   have sourceWinding := siteCharacteristicWinding site
-  have equal : (4 : Int) * (count : Int) = 4 * (site.context.focus.multiplicity : Int) :=
-    targetWinding.symm.trans (comparison.trans sourceWinding)
-  apply Int.ofNat.inj
-  exact Data.Int.Arithmetic.eq_of_mul_eq_mul_left (by decide : (4 : Int) ≠ 0) equal
+  exact nat_eq_of_four_mul_eq (targetWinding.symm.trans (comparison.trans sourceWinding))
 
 /-- A resolved target contains an original target owner in the protected source box.
 
@@ -153,25 +149,28 @@ claimed when several roots occupy the box.
 theorem siteTarget_owner
     (payment : Gaussian.Norm.Basic.normSq ((⟨target, 0⟩ : Canonical) - ⟨source, 0⟩) *
       characteristicVariation piece parameterBox site.state.box < (siteCharacteristicClearance site).bound)
-    (spectrum : RationalSpectrum piece target)
+    (spectrum : BoxSpectrum piece target)
     (attempt : SliceCountAttempt spectrum site.state.box site.state.proper
       (characteristicClearance_of_close piece parameterBox site.state.box site.state.proper targetInside sourceInside
         (siteCharacteristicClearance site) payment) positive budget)
     (count : Nat) (resolved : attempt.count = some count) :
-    ∃ fibre, SliceCountAttempt.fibre site.state.proper
-        (characteristicClearance_of_close piece parameterBox site.state.box site.state.proper targetInside sourceInside
-          (siteCharacteristicClearance site) payment) positive attempt = some fibre ∧
+    let fibre := SliceCountAttempt.fibre site.state.proper
+      (characteristicClearance_of_close piece parameterBox site.state.box site.state.proper targetInside sourceInside
+        (siteCharacteristicClearance site) payment) positive attempt
+    fibre.insideWeight = site.context.focus.multiplicity ∧
       ∃ entry ∈ fibre.inside, ∃ stage, ∀ later, stage ≤ later →
         site.state.box.StrictContains
           ((resultOwnerApproximation spectrum.result spectrum.readbacks entry.1).sample later) := by
-  obtain ⟨fibre, fibreEq, weightEq⟩ := SliceCountAttempt.count_eq_insideWeight spectrum site.state.box budget
+  let fibre := SliceCountAttempt.fibre site.state.proper
+    (characteristicClearance_of_close piece parameterBox site.state.box site.state.proper targetInside sourceInside
+      (siteCharacteristicClearance site) payment) positive attempt
+  have weightEq : fibre.insideWeight = count := SliceCountAttempt.count_eq_insideWeight spectrum site.state.box budget
     site.state.proper _ positive attempt count resolved
   have countEq := siteTargetCount_eq_multiplicity parameterBox sourceInside targetInside site positive budget
     payment spectrum attempt count resolved
-  have weightPositive : 0 < fibre.insideWeight := by
-    rw [weightEq, countEq]
-    exact site.context.focus.multiplicityPositive
-  refine ⟨fibre, fibreEq, ?_⟩
+  have multiplicityEq : fibre.insideWeight = site.context.focus.multiplicity := weightEq.trans countEq
+  have weightPositive : 0 < fibre.insideWeight := multiplicityEq ▸ site.context.focus.multiplicityPositive
+  refine ⟨multiplicityEq, ?_⟩
   cases entries : fibre.inside with
   | nil =>
     have zero : fibre.insideWeight = 0 := by

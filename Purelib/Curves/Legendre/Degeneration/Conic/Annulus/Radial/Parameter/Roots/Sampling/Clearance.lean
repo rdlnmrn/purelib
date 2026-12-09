@@ -37,14 +37,15 @@ variable {roots : Roots step sourcePrepared} {sourceAccuracy targetAccuracy : Ac
 def clearance (pair : Pair roots sourceAccuracy targetAccuracy) :
     CertifiedSquareRoot.Sampling.Clearance pair.source pair.target :=
   { sourceFloor := (9 / Fraction.Cast.fromInt 65536) * Norm.Basic.normSq (halfGap site parameter)
-    sourcePositive := Fraction.Order.Arithmetic.mul_pos_direct (by decide +kernel) anchor.gapNorm_positive
-    sourceLower := pair.source_candidate_uniform
     targetFloor := (9 / Fraction.Cast.fromInt 16384) * Norm.Basic.normSq (halfGap site parameter)
-    targetPositive := Fraction.Order.Arithmetic.mul_pos_direct (by decide +kernel) anchor.gapNorm_positive
-    targetLower := pair.target_candidate_uniform
     sumFloor := (9 / Fraction.Cast.fromInt 65536) * Norm.Basic.normSq (halfGap site parameter)
     sumPositive := Fraction.Order.Arithmetic.mul_pos_direct (by decide +kernel) anchor.gapNorm_positive
-    sumLower := pair.sum_uniform }
+    sumLower := pair.sum_uniform
+    laws :=
+      { sourcePositive := Fraction.Order.Arithmetic.mul_pos_direct (by decide +kernel) anchor.gapNorm_positive
+        sourceLower := pair.source_candidate_uniform
+        targetPositive := Fraction.Order.Arithmetic.mul_pos_direct (by decide +kernel) anchor.gapNorm_positive
+        targetLower := pair.target_candidate_uniform } }
 
 /-- The original paired observation clearance retains its uniform half-gap source margin. -/
 theorem clearance_sourceFloor (pair : Pair roots sourceAccuracy targetAccuracy) :

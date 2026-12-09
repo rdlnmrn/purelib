@@ -133,31 +133,47 @@ abbrev EndInside {leftSheet rightSheet : Fin 2}
   (rightDomain.geometry.box (rightReadings.owners rightFirst).column
     (rightReadings.owners rightFirst).row).Contains finish
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.Normalization.InverseRootPolynomial.Model.refine
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.normalize
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.mulPolynomial
+  PrimitiveOverlapBounds.build PrimitiveEdgeAnchor.build
+
+set_option genInjectivity false in
 /-- Exact original transition, overlap-bound and primitive-anchor caches on these two actual selected cells. -/
-abbrev Preparation (covered : EndInside leftData rightData leftReadings rightReadings leftFirst rightFirst
-    (finish := finish)) :=
-  Σ _bounds : {value : PrimitiveOverlapBounds
-      (leftFace.clearance.restrict
-        (leftDomain.patch.cell_refines (leftReadings.owners leftFirst).column (leftReadings.owners leftFirst).row))
-      numerator //
-    value = PrimitiveOverlapBounds.build
-      (leftFace.clearance.restrict
-        (leftDomain.patch.cell_refines (leftReadings.owners leftFirst).column (leftReadings.owners leftFirst).row))
-      numerator},
-  Σ edge : {value : EdgeTransition ((leftData.readingCell leftReadings leftFirst).model.refine (leftIndex + 2))
-      ((rightData.readingCell rightReadings rightFirst).model.refine (rightIndex + 2)) start finish //
-    value = ContinuedComparison.junctionTransition leftPoint rightPoint leftPointInside leftEntry rightEntry joined
-      differential (leftData.readingCell leftReadings leftFirst) (rightData.readingCell rightReadings rightFirst)
-      (leftData.readingCell_inside leftReadings leftFirst leftStart)
-      (rightData.readingCell_inside rightReadings rightFirst rightStart) leftIndex rightIndex covered.1 covered.2},
-  {value : PrimitiveEdgeAnchor edge.val
-      (leftData.primitives.dense (leftReadings.owners leftFirst).column
-        (leftReadings.owners leftFirst).row).value
-      (rightData.primitives.dense (rightReadings.owners rightFirst).column
-        (rightReadings.owners rightFirst).row).value //
-    value = PrimitiveEdgeAnchor.build edge.val
-      (leftData.primitives.dense (leftReadings.owners leftFirst).column (leftReadings.owners leftFirst).row).value
-      (rightData.primitives.dense (rightReadings.owners rightFirst).column (rightReadings.owners rightFirst).row).value}
+structure Preparation (covered : EndInside leftData rightData leftReadings rightReadings leftFirst rightFirst
+    (finish := finish)) where
+  /-- The whole original overlap-bound factory on the selected left cell and same differential. -/
+  bounds : PrimitiveOverlapBounds
+    (leftFace.clearance.restrict
+      (leftDomain.patch.cell_refines (leftReadings.owners leftFirst).column (leftReadings.owners leftFirst).row))
+    numerator
+  /-- The overlap bounds are literally constructed on the selected left cell and numerator. -/
+  bounds_eq : bounds = PrimitiveOverlapBounds.build
+    (leftFace.clearance.restrict
+      (leftDomain.patch.cell_refines (leftReadings.owners leftFirst).column (leftReadings.owners leftFirst).row))
+    numerator
+  /-- The original unflipped transition built from the literal cached junction. -/
+  edge : EdgeTransition ((leftData.readingCell leftReadings leftFirst).model.refine (leftIndex + 2))
+    ((rightData.readingCell rightReadings rightFirst).model.refine (rightIndex + 2)) start finish
+  /-- The transition is literally `ContinuedComparison.junctionTransition` on the supplied junction inputs. -/
+  edge_eq : edge = ContinuedComparison.junctionTransition leftPoint rightPoint leftPointInside leftEntry rightEntry
+    joined differential (leftData.readingCell leftReadings leftFirst)
+    (rightData.readingCell rightReadings rightFirst)
+    (leftData.readingCell_inside leftReadings leftFirst leftStart)
+    (rightData.readingCell_inside rightReadings rightFirst rightStart) leftIndex rightIndex covered.1 covered.2
+  /-- The whole original primitive-anchor cache, retaining its actual nonzero offset. -/
+  anchor : PrimitiveEdgeAnchor edge
+    (leftData.primitives.dense (leftReadings.owners leftFirst).column (leftReadings.owners leftFirst).row).value
+    (rightData.primitives.dense (rightReadings.owners rightFirst).column (rightReadings.owners rightFirst).row).value
+  /-- The primitive anchor is literally built from the retained transition and dense primitives. -/
+  anchor_eq : anchor = PrimitiveEdgeAnchor.build edge
+    (leftData.primitives.dense (leftReadings.owners leftFirst).column (leftReadings.owners leftFirst).row).value
+    (rightData.primitives.dense (rightReadings.owners rightFirst).column (rightReadings.owners rightFirst).row).value
+
+end
 
 /-- Prepare actual cell comparisons and the real start offset once, using the existing signed junction. -/
 def prepare (covered : EndInside leftData rightData leftReadings rightReadings leftFirst rightFirst
@@ -174,34 +190,106 @@ def prepare (covered : EndInside leftData rightData leftReadings rightReadings l
   let anchor := PrimitiveEdgeAnchor.build edge
     (leftData.primitives.dense (leftReadings.owners leftFirst).column (leftReadings.owners leftFirst).row).value
     (rightData.primitives.dense (rightReadings.owners rightFirst).column (rightReadings.owners rightFirst).row).value
-  ⟨⟨bounds, rfl⟩, ⟨edge, rfl⟩, ⟨anchor, rfl⟩⟩
+  ⟨bounds, rfl, edge, rfl, anchor, rfl⟩
 
+set_option genInjectivity false in
+/-- The finite coverage outcome of a junction attempt: either a retained preparation or an uncovered proof. -/
+inductive AttemptOutcome where
+  /-- Both selected old cells contain the finish endpoint, retaining the exact original preparation cache. -/
+  | covered (inside : EndInside leftData rightData leftReadings rightReadings leftFirst rightFirst (finish := finish))
+      (prepared : Preparation leftPoint rightPoint leftPointInside leftEntry rightEntry joined leftData rightData
+        leftReadings rightReadings leftFirst rightFirst leftStart rightStart inside)
+      (prepared_eq : prepared = prepare leftPoint rightPoint leftPointInside leftEntry rightEntry joined leftData
+        rightData leftReadings rightReadings leftFirst rightFirst leftStart rightStart inside)
+  /-- At least one selected old cell fails to contain the finish endpoint. -/
+  | uncovered (outside : ¬EndInside leftData rightData leftReadings rightReadings leftFirst rightFirst
+      (finish := finish))
+
+set_option genInjectivity false in
+/-- Retained domain primitive bank and point readings for one side of a junction attempt. -/
+structure SideBank {face : RegularFace bank} {models : FaceModels frames face} {sheet : Fin 2}
+    {domain : PeriodDomain models sheet} {form : Differential genus} {stage size : Nat}
+    {points : Fin size → Canonical}
+    (data : DomainPrimitives domain form stage (numerator := numerator))
+    (readings : PointReadings data.anchors data.offsets points) where
+  /-- The retained domain primitive bank. -/
+  primitives : DomainPrimitives domain form stage (numerator := numerator)
+  /-- The retained primitive bank is literally the supplied `data`. -/
+  primitives_eq : primitives = data
+  /-- The retained point readings. -/
+  observed : PointReadings data.anchors data.offsets points
+  /-- The retained readings are literally the supplied `readings`. -/
+  observed_eq : observed = readings
+
+set_option genInjectivity false in
+/-- Retained domain primitive banks and point readings for both sides of a junction attempt. -/
+structure RetainedBanks where
+  /-- The retained left domain primitive bank and point readings. -/
+  left : SideBank leftData leftReadings
+  /-- The retained right domain primitive bank and point readings. -/
+  right : SideBank rightData rightReadings
+
+set_option genInjectivity false in
+/-- Retained continued-neighborhood sample and face entry for one side of a junction attempt. -/
+structure SideEntry {face : RegularFace bank} {models : FaceModels frames face}
+    {origin : Canonical} {count : Nat} {patch : ContinuedNeighborhood curve.polynomial count}
+    (point : ContinuedNeighborhood.Point patch origin) (entry : Entry models origin point.owner) where
+  /-- The retained continued-neighborhood point. -/
+  sample : ContinuedNeighborhood.Point patch origin
+  /-- The retained point is literally the supplied `point`. -/
+  sample_eq : sample = point
+  /-- The retained face entry. -/
+  faceEntry : Entry models origin point.owner
+  /-- The retained entry is literally the supplied `entry`. -/
+  faceEntry_eq : faceEntry = entry
+
+set_option genInjectivity false in
+/-- Retained continued-neighborhood samples, face entries and stationary owner join of a junction attempt. -/
+structure RetainedJoin where
+  /-- The retained left continued-neighborhood sample and face entry. -/
+  left : SideEntry leftPoint leftEntry
+  /-- The retained right continued-neighborhood sample and face entry. -/
+  right : SideEntry rightPoint rightEntry
+  /-- The retained stationary owner join at the start point. -/
+  ownerJoin : OwnerJoin leftPoint.owner rightPoint.owner
+  /-- The retained join is literally the supplied `joined`. -/
+  ownerJoin_eq : ownerJoin = joined
+
+set_option genInjectivity false in
+/-- Retained start-reading indices, comparison endpoints and numerical stage indices of a junction attempt. -/
+structure RetainedCoordinates where
+  /-- The retained pair of start reading indices. -/
+  firstIndices : Fin leftSize × Fin rightSize
+  /-- The retained start indices are literally `(leftFirst, rightFirst)`. -/
+  firstIndices_eq : firstIndices = (leftFirst, rightFirst)
+  /-- The retained pair of start and finish endpoints. -/
+  endpoints : Canonical × Canonical
+  /-- The retained endpoints are literally `(start, finish)`. -/
+  endpoints_eq : endpoints = (start, finish)
+  /-- The retained pair of numerical stage indices. -/
+  stageIndices : Nat × Nat
+  /-- The retained stage indices are literally `(leftIndex, rightIndex)`. -/
+  stageIndices_eq : stageIndices = (leftIndex, rightIndex)
+
+set_option genInjectivity false in
 /-- The finite preparation outcome retains both complete old domains, observations and literal junction inputs.
 
 Success keeps the actual transition/anchor caches. Inconclusivity retains
 the exact attempted endpoints and failure of coverage in the two selected
 old cells. Neither branch upgrades any old observation stage.
 -/
-abbrev Attempt :=
-  {value : DomainPrimitives leftDomain differential leftIndex (numerator := numerator) ×
-      DomainPrimitives rightDomain differential rightIndex
-        (numerator := numerator) ×
-      PointReadings leftData.anchors leftData.offsets leftPoints ×
-      PointReadings rightData.anchors rightData.offsets rightPoints ×
-      ContinuedNeighborhood.Point leftPatch start × ContinuedNeighborhood.Point rightPatch start ×
-      Entry leftModels start leftPoint.owner × Entry rightModels start rightPoint.owner ×
-      OwnerJoin leftPoint.owner rightPoint.owner × (Fin leftSize × Fin rightSize) ×
-      (Canonical × Canonical) × (Nat × Nat) //
-    value = (leftData, rightData, leftReadings, rightReadings, leftPoint, rightPoint, leftEntry, rightEntry, joined,
-      (leftFirst, rightFirst), (start, finish), (leftIndex, rightIndex))} ×
-  ((Σ covered : {_value : Unit // EndInside leftData rightData leftReadings rightReadings leftFirst rightFirst
-      (finish := finish)},
-    {value : Preparation leftPoint rightPoint leftPointInside leftEntry rightEntry joined leftData rightData
-        leftReadings rightReadings leftFirst rightFirst leftStart rightStart covered.property //
-      value = prepare leftPoint rightPoint leftPointInside leftEntry rightEntry joined leftData rightData
-        leftReadings rightReadings leftFirst rightFirst leftStart rightStart covered.property}) ⊕
-    {_value : Unit //
-      ¬EndInside leftData rightData leftReadings rightReadings leftFirst rightFirst (finish := finish)})
+structure Attempt where
+  /-- The retained left and right domain primitive banks and point readings. -/
+  banks : RetainedBanks (leftPoint := leftPoint) (rightPoint := rightPoint)
+    (leftEntry := leftEntry) (rightEntry := rightEntry) leftData rightData leftReadings rightReadings
+  /-- The retained samples, face entries and stationary owner join at the start point. -/
+  join : RetainedJoin leftPoint rightPoint leftEntry rightEntry joined
+  /-- The retained start-reading indices, comparison endpoints and numerical stage indices. -/
+  coordinates : RetainedCoordinates (start := start) (finish := finish)
+    (leftIndex := leftIndex) (rightIndex := rightIndex) leftFirst rightFirst
+  /-- The finite coverage check and resulting preparation or uncovered proof. -/
+  outcome : AttemptOutcome leftPoint rightPoint leftPointInside leftEntry rightEntry joined leftData rightData
+    leftReadings rightReadings leftFirst rightFirst leftStart rightStart (finish := finish)
 
 /-- Check the actual selected-cell endpoint incidence and prepare only a fully supported comparison.
 
@@ -210,9 +298,6 @@ check, not a query/Point/Entry execution or final comparison premise.
 -/
 def attempt : Attempt leftPoint rightPoint leftPointInside leftEntry rightEntry joined leftData rightData
     leftReadings rightReadings leftFirst rightFirst leftStart rightStart (finish := finish) :=
-  let originals := (leftData, rightData, leftReadings, rightReadings, leftPoint, rightPoint,
-    leftEntry, rightEntry, joined,
-    (leftFirst, rightFirst), (start, finish), (leftIndex, rightIndex))
   letI : Decidable (EndInside leftData rightData leftReadings rightReadings leftFirst rightFirst
       (finish := finish)) := by
     unfold EndInside Geometry.Rational.Box.Contains
@@ -220,8 +305,15 @@ def attempt : Attempt leftPoint rightPoint leftPointInside leftEntry rightEntry 
   if covered : EndInside leftData rightData leftReadings rightReadings leftFirst rightFirst (finish := finish) then
     let prepared := prepare leftPoint rightPoint leftPointInside leftEntry rightEntry joined leftData rightData
       leftReadings rightReadings leftFirst rightFirst leftStart rightStart covered
-    (⟨originals, rfl⟩, Sum.inl ⟨⟨(), covered⟩, ⟨prepared, rfl⟩⟩)
-  else (⟨originals, rfl⟩, Sum.inr ⟨(), covered⟩)
+    ⟨⟨⟨leftData, rfl, leftReadings, rfl⟩, ⟨rightData, rfl, rightReadings, rfl⟩⟩,
+      ⟨⟨leftPoint, rfl, leftEntry, rfl⟩, ⟨rightPoint, rfl, rightEntry, rfl⟩, joined, rfl⟩,
+      ⟨(leftFirst, rightFirst), rfl, (start, finish), rfl, (leftIndex, rightIndex), rfl⟩,
+      .covered covered prepared rfl⟩
+  else
+    ⟨⟨⟨leftData, rfl, leftReadings, rfl⟩, ⟨rightData, rfl, rightReadings, rfl⟩⟩,
+      ⟨⟨leftPoint, rfl, leftEntry, rfl⟩, ⟨rightPoint, rfl, rightEntry, rfl⟩, joined, rfl⟩,
+      ⟨(leftFirst, rightFirst), rfl, (start, finish), rfl, (leftIndex, rightIndex), rfl⟩,
+      .uncovered covered⟩
 
 namespace Preparation
 
@@ -230,22 +322,6 @@ variable {leftReadings rightReadings leftFirst rightFirst leftStart rightStart}
 variable {covered : EndInside leftData rightData leftReadings rightReadings leftFirst rightFirst (finish := finish)}
 variable (prepared : Preparation leftPoint rightPoint leftPointInside leftEntry rightEntry joined leftData rightData
   leftReadings rightReadings leftFirst rightFirst leftStart rightStart covered)
-
-/-- Read the whole original overlap-bound factory on the selected left cell and same differential. -/
-def bounds : PrimitiveOverlapBounds
-    (leftFace.clearance.restrict
-      (leftDomain.patch.cell_refines (leftReadings.owners leftFirst).column (leftReadings.owners leftFirst).row))
-    numerator := prepared.1.val
-
-/-- Read the original unflipped transition built from the literal cached junction. -/
-def edge : EdgeTransition ((leftData.readingCell leftReadings leftFirst).model.refine (leftIndex + 2))
-    ((rightData.readingCell rightReadings rightFirst).model.refine (rightIndex + 2)) start finish := prepared.2.1.val
-
-/-- Read the whole original primitive-anchor cache, retaining its actual nonzero offset. -/
-def anchor : PrimitiveEdgeAnchor prepared.edge
-    (leftData.primitives.dense (leftReadings.owners leftFirst).column (leftReadings.owners leftFirst).row).value
-    (rightData.primitives.dense (rightReadings.owners rightFirst).column (rightReadings.owners rightFirst).row).value :=
-  prepared.2.2.val
 
 /-- The computed endpoint gap retains BOTH old global primitive offsets and the actual raw primitive anchor. -/
 def gap : Canonical :=
@@ -263,7 +339,7 @@ def charge : Rational :=
 
 /-- The actual derived transition retains the unflipped old-sheet sign. -/
 theorem sign_eq : prepared.edge.sign = 1 :=
-  (congrArg (fun value => value.sign) prepared.2.1.property).trans
+  (congrArg (fun value => value.sign) prepared.edge_eq).trans
     (ContinuedComparison.junctionTransition_sign leftPoint rightPoint leftPointInside leftEntry rightEntry joined
       differential (leftData.readingCell leftReadings leftFirst) (rightData.readingCell rightReadings rightFirst)
       (leftData.readingCell_inside leftReadings leftFirst leftStart)
@@ -338,29 +414,50 @@ section EndpointReadings
 variable (leftLast : Fin leftSize) (rightLast : Fin rightSize)
 variable (leftFinish : leftPoints leftLast = finish) (rightFinish : rightPoints rightLast = finish)
 
+set_option genInjectivity false in
+/-- Exact index, endpoint, aligned-value, error and bound laws for `EndpointErrors`. -/
+structure EndpointErrorsLaws (indices : Fin leftSize × Fin rightSize)
+    (aligned values : Canonical × Canonical) (bound : Rational) : Prop where
+  /-- The retained endpoint indices are literally `(leftLast, rightLast)`. -/
+  indices_eq : indices = (leftLast, rightLast)
+  /-- Both retained endpoint reading indices evaluate to the common comparison finish point. -/
+  endpoints_eq : leftPoints leftLast = finish ∧ rightPoints rightLast = finish
+  /-- The aligned values are literally the selected-cell aligned primitive evaluations at `finish`. -/
+  aligned_eq : aligned =
+    (leftData.anchors.alignedValue leftData.offsets (leftReadings.owners leftFirst).column
+      (leftReadings.owners leftFirst).row finish,
+    rightData.anchors.alignedValue rightData.offsets (rightReadings.owners rightFirst).column
+      (rightReadings.owners rightFirst).row finish)
+  /-- The retained ownership errors are their complete original scalar factory. -/
+  values_eq : values =
+    (leftReadings.values leftLast -
+      leftData.anchors.alignedValue leftData.offsets (leftReadings.owners leftFirst).column
+        (leftReadings.owners leftFirst).row finish,
+    rightReadings.values rightLast -
+      rightData.anchors.alignedValue rightData.offsets (rightReadings.owners rightFirst).column
+        (rightReadings.owners rightFirst).row finish)
+  /-- The allowance retains the actual two endpoint errors and the derived original model charge. -/
+  bound_eq : bound =
+    4 * Norm.Basic.normSq values.1 + 4 * prepared.charge + 2 * Norm.Basic.normSq values.2
+
+set_option genInjectivity false in
 /-- Retain actual endpoint occurrences and their two computed ownership errors with the full finite comparison bound.
 
 The source reading values, selected-cell aligned endpoints and original
 model charge remain distinct. Endpoint errors are computed, never set to
 zero or identified with root-expression observation errors.
 -/
-abbrev EndpointErrors :=
-  {value : Fin leftSize × Fin rightSize // value = (leftLast, rightLast)} ×
-  {_value : Unit // leftPoints leftLast = finish ∧ rightPoints rightLast = finish} ×
-  {value : Canonical × Canonical // value =
-    (leftData.anchors.alignedValue leftData.offsets (leftReadings.owners leftFirst).column
-      (leftReadings.owners leftFirst).row finish,
-    rightData.anchors.alignedValue rightData.offsets (rightReadings.owners rightFirst).column
-      (rightReadings.owners rightFirst).row finish)} ×
-  (Σ errors : {value : Canonical × Canonical // value =
-      (leftReadings.values leftLast -
-        leftData.anchors.alignedValue leftData.offsets (leftReadings.owners leftFirst).column
-          (leftReadings.owners leftFirst).row finish,
-      rightReadings.values rightLast -
-        rightData.anchors.alignedValue rightData.offsets (rightReadings.owners rightFirst).column
-          (rightReadings.owners rightFirst).row finish)},
-  {value : Rational // value = 4 * Norm.Basic.normSq errors.val.1 + 4 * prepared.charge +
-    2 * Norm.Basic.normSq errors.val.2})
+structure EndpointErrors where
+  /-- The pair of retained endpoint reading indices. -/
+  indices : Fin leftSize × Fin rightSize
+  /-- The two selected-cell aligned primitive values at the common comparison finish point. -/
+  aligned : Canonical × Canonical
+  /-- Both actual computed endpoint-owner discrepancies without evaluating primitives again. -/
+  values : Canonical × Canonical
+  /-- The original finite allowance computed from those SAME discrepancies and the model comparison charge. -/
+  bound : Rational
+  /-- Exact index, endpoint, aligned-value, error and bound laws for these endpoint errors. -/
+  laws : prepared.EndpointErrorsLaws leftLast rightLast indices aligned values bound
 
 /-- Evaluate the two aligned endpoints once and compute the original readings' actual finite error allowance. -/
 def endpointErrors : prepared.EndpointErrors leftLast rightLast :=
@@ -371,32 +468,50 @@ def endpointErrors : prepared.EndpointErrors leftLast rightLast :=
   let leftError := leftReadings.values leftLast - first
   let rightError := rightReadings.values rightLast - last
   let bound := 4 * Norm.Basic.normSq leftError + 4 * prepared.charge + 2 * Norm.Basic.normSq rightError
-  (⟨(leftLast, rightLast), rfl⟩, ⟨(), leftFinish, rightFinish⟩,
-    ⟨(first, last), rfl⟩, ⟨⟨(leftError, rightError), rfl⟩, ⟨bound, rfl⟩⟩)
+  ⟨(leftLast, rightLast), (first, last), (leftError, rightError), bound,
+    ⟨rfl, ⟨leftFinish, rightFinish⟩, rfl, rfl, rfl⟩⟩
 
 namespace EndpointErrors
 
-variable {prepared leftLast rightLast} (errors : prepared.EndpointErrors leftLast rightLast)
+variable {prepared leftLast rightLast}
 
-/-- Read both actual computed endpoint-owner discrepancies without evaluating primitives again. -/
-def values : Canonical × Canonical := errors.2.2.2.1.val
+/-- The retained endpoint indices are literally `(leftLast, rightLast)`. -/
+theorem indices_eq (errors : prepared.EndpointErrors leftLast rightLast) :
+    errors.indices = (leftLast, rightLast) :=
+  errors.laws.indices_eq
 
-/-- Read the original finite allowance computed from those SAME discrepancies and the model comparison charge. -/
-def bound : Rational := errors.2.2.2.2.val
+/-- Both retained endpoint reading indices evaluate to the common comparison finish point. -/
+theorem endpoints_eq (errors : prepared.EndpointErrors leftLast rightLast) :
+    leftPoints leftLast = finish ∧ rightPoints rightLast = finish :=
+  errors.laws.endpoints_eq
+
+/-- The aligned values are literally the selected-cell aligned primitive evaluations at `finish`. -/
+theorem aligned_eq (errors : prepared.EndpointErrors leftLast rightLast) :
+    errors.aligned =
+      (leftData.anchors.alignedValue leftData.offsets (leftReadings.owners leftFirst).column
+        (leftReadings.owners leftFirst).row finish,
+      rightData.anchors.alignedValue rightData.offsets (rightReadings.owners rightFirst).column
+        (rightReadings.owners rightFirst).row finish) :=
+  errors.laws.aligned_eq
 
 /-- The retained ownership errors are their complete original scalar factory. -/
-theorem values_eq : errors.values =
-    (leftReadings.values leftLast -
-      leftData.anchors.alignedValue leftData.offsets (leftReadings.owners leftFirst).column
-        (leftReadings.owners leftFirst).row finish,
-    rightReadings.values rightLast -
-      rightData.anchors.alignedValue rightData.offsets (rightReadings.owners rightFirst).column
-        (rightReadings.owners rightFirst).row finish) := errors.2.2.2.1.property
+theorem values_eq (errors : prepared.EndpointErrors leftLast rightLast) :
+    errors.values =
+      (leftReadings.values leftLast -
+        leftData.anchors.alignedValue leftData.offsets (leftReadings.owners leftFirst).column
+          (leftReadings.owners leftFirst).row finish,
+      rightReadings.values rightLast -
+        rightData.anchors.alignedValue rightData.offsets (rightReadings.owners rightFirst).column
+          (rightReadings.owners rightFirst).row finish) :=
+  errors.laws.values_eq
 
 /-- The allowance retains the actual two endpoint errors and the derived original model charge. -/
-theorem bound_eq : errors.bound =
-    4 * Norm.Basic.normSq errors.values.1 + 4 * prepared.charge + 2 * Norm.Basic.normSq errors.values.2 :=
-  errors.2.2.2.2.property
+theorem bound_eq (errors : prepared.EndpointErrors leftLast rightLast) :
+    errors.bound =
+      4 * Norm.Basic.normSq errors.values.1 + 4 * prepared.charge + 2 * Norm.Basic.normSq errors.values.2 :=
+  errors.laws.bound_eq
+
+variable (errors : prepared.EndpointErrors leftLast rightLast)
 
 /-- The original two retained reading increments differ by at most the computed finite allowance.
 
@@ -483,26 +598,26 @@ old-reading difference. Both old offsets and the raw primitive anchor
 remain unchanged; the complete failure stays in the supplied Attempt.
 -/
 @[expose] def GapReading :=
-  match attempted.2 with
-  | Sum.inl ready =>
-      {value : Canonical // value = ready.2.val.gap ∧
+  match attempted.outcome with
+  | .covered _ prepared _ =>
+      {value : Canonical // value = prepared.gap ∧
         value = leftReadings.values leftFirst - rightReadings.values rightFirst}
-  | Sum.inr _ => Unit
+  | .uncovered _ => Unit
 
 /-- Compute the original preparation gap once, retaining its actual old-reading law without another attempt. -/
 def readGap : GapReading attempted := by
   unfold GapReading
-  cases attempted.2 with
-  | inl ready =>
-      let gap := ready.2.val.gap
-      exact ⟨gap, rfl, ready.2.val.gap_eq⟩
-  | inr _ => exact ()
+  cases attempted.outcome with
+  | covered _ prepared _ =>
+      let gap := prepared.gap
+      exact ⟨gap, rfl, prepared.gap_eq⟩
+  | uncovered _ => exact ()
 
 /-- A displayed scalar equals the same successful preparation's original gap, excluding an uncovered outcome. -/
 @[expose] def PreparedGap (value : Canonical) : Prop :=
-  match attempted.2 with
-  | Sum.inl ready => value = ready.2.val.gap
-  | Sum.inr _ => False
+  match attempted.outcome with
+  | .covered _ prepared _ => value = prepared.gap
+  | .uncovered _ => False
 
 /-- A successful gap from the actual supplied outcome and its two unchanged old reading occurrences.
 
@@ -524,19 +639,15 @@ def gapOfCovered (reading : GapReading attempted)
     (covered : EndInside leftData rightData leftReadings rightReadings leftFirst rightFirst (finish := finish)) :
     Gap attempted := by
   unfold Gap PreparedGap
-  refine Sum.casesOn
-    (motive := fun outcome =>
-      GapReading (attempted.1, outcome) →
-      {value : Canonical // value = leftReadings.values leftFirst - rightReadings.values rightFirst ∧
-        match outcome with
-        | Sum.inl ready => value = ready.2.val.gap
-        | Sum.inr _ => False})
-    attempted.2 ?_ ?_ reading
-  · intro ready reading
-    unfold GapReading at reading
-    exact ⟨reading.val, reading.property.2, reading.property.1⟩
-  · intro uncovered _reading
-    exact False.elim (uncovered.property covered)
+  unfold GapReading at reading
+  revert reading
+  cases attempted.outcome with
+  | covered _ _ _ =>
+      intro reading
+      exact ⟨reading.val, reading.property.2, reading.property.1⟩
+  | uncovered outside =>
+      intro _reading
+      exact False.elim (outside covered)
 
 end Attempt
 

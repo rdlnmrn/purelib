@@ -6,7 +6,7 @@ import Purelib.Riemann.Readings.BoundedPreparedBanks
 import Purelib.Riemann.Readings.BoundedPreparedSource
 
 import Purelib.RootIsolation.SquareRoot.Preparation.Bank.Cache
-public import Purelib.RootIsolation.SquareRoot.Preparation.Bank.Adaptive
+import Purelib.RootIsolation.SquareRoot.Preparation.Bank.Adaptive
 
 open Purelib.Polynomial.Geometry
 
@@ -22,7 +22,7 @@ open Purelib.RootIsolation.SquareRoot.Preparation.Bank
 
 open Purelib.RootIsolation.SquareRoot.Preparation.Bank.Cache
 
-@[expose] public section
+section
 
 /-!
 Structural regressions for certified coarser bank selection.  These use the

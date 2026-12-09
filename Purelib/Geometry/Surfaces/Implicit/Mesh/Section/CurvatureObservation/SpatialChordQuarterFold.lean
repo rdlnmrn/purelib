@@ -12,6 +12,7 @@ import Purelib.Data.Rat.Interval.Arithmetic.Width
 import Purelib.Geometry.Surfaces.Implicit.GaussMap.Area.Chord
 import Purelib.Geometry.Surfaces.Implicit.GaussMap.Preimages.Coordinates
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Bound the absolute projected fan of an original near-fold radial cell -/
 
@@ -28,7 +29,7 @@ open Fraction renaming abs → ratAbs
 open Fraction.Order
 open Interval (Bounds)
 open Purelib.Geometry.Triangles.ClippedTriangle.Fan (absoluteAreaSum)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)

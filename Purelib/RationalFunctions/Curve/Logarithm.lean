@@ -45,28 +45,24 @@ open Purelib.RationalFunctions.Ascending.Rational.Basic (RationalPolynomial)
 open Purelib.Geometry.Rational.Plane.Turn
 open Purelib.Data.Rat.Fraction.Order
 
+set_option genInjectivity false in
 /-- An original parameter, original anchored chart and certified cache of that chart's actual output.
 
 The output is retained data, with equality to the original chart operation.
 Finite source-word constructors read this same cache for their nominal
 primitive endpoints instead of rebuilding the original output program.
 -/
-abbrev BranchAt (curve : RationalCurve) :=
-  (time : Rational) × (chart : Chart.Anchored.AnchoredChart (CoherentNamed.Coherence.exact (curve.point time))) ×
-    { output : CoherentNamed // output = chart.output }
+structure BranchAt (curve : RationalCurve) where
+  /-- The original curve parameter. -/
+  time : Rational
+  /-- The original retained anchored chart. -/
+  chart : Chart.Anchored.AnchoredChart (CoherentNamed.Coherence.exact (curve.point time))
+  /-- The same retained actual anchored output cache. -/
+  output : CoherentNamed
+  /-- The retained output cache has the original anchored chart's literal meaning. -/
+  output_eq : output = chart.output
 
 namespace BranchAt
-
-/-- Read the original retained anchored chart. -/
-@[expose] def chart {curve : RationalCurve} (branch : BranchAt curve) :
-    Chart.Anchored.AnchoredChart (CoherentNamed.Coherence.exact (curve.point branch.1)) := branch.2.1
-
-/-- Read the same retained actual anchored output cache. -/
-@[expose] def output {curve : RationalCurve} (branch : BranchAt curve) : CoherentNamed := branch.2.2.val
-
-/-- The retained output cache has the original anchored chart's literal meaning. -/
-theorem output_eq {curve : RationalCurve} (branch : BranchAt curve) : output branch = (chart branch).output :=
-  branch.2.2.property
 
 /-- Adopt an original chart and supplied actual output cache through their literal original equation. -/
 @[expose] def ofOutput {curve : RationalCurve} (time : Rational)
@@ -91,7 +87,7 @@ and its actual output cache is retained literally. Curve domains and
 physical differential admissions remain with subsequent source cells.
 -/
 @[expose] def onCurve {curve : RationalCurve} (source : BranchAt curve) (target : RationalCurve) (time : Rational)
-    (point_eq : curve.point source.1 = target.point time) : BranchAt target :=
+    (point_eq : curve.point source.time = target.point time) : BranchAt target :=
   let transported := (chart (curve := curve) source).castExact point_eq
   ofOutput (curve := target) time transported (output (curve := curve) source)
     ((output_eq (curve := curve) source).trans
@@ -99,16 +95,16 @@ physical differential admissions remain with subsequent source cells.
 
 /-- Point transport retains the supplied target curve parameter. -/
 theorem onCurve_time {curve : RationalCurve} (source : BranchAt curve) (target : RationalCurve) (time : Rational)
-    (point_eq : curve.point source.1 = target.point time) : (onCurve source target time point_eq).1 = time := rfl
+    (point_eq : curve.point source.time = target.point time) : (onCurve source target time point_eq).time = time := rfl
 
 /-- Point transport adopts the exact original anchored chart through its original exact-input transport. -/
 theorem onCurve_chart {curve : RationalCurve} (source : BranchAt curve) (target : RationalCurve) (time : Rational)
-    (point_eq : curve.point source.1 = target.point time) :
+    (point_eq : curve.point source.time = target.point time) :
     chart (onCurve source target time point_eq) = (chart source).castExact point_eq := rfl
 
 /-- Changing the curve owner at a shared physical point retains the same actual output cache literally. -/
 theorem onCurve_output {curve : RationalCurve} (source : BranchAt curve) (target : RationalCurve) (time : Rational)
-    (point_eq : curve.point source.1 = target.point time) :
+    (point_eq : curve.point source.time = target.point time) :
     output (curve := target) (onCurve (curve := curve) source target time point_eq) =
       output (curve := curve) source :=
   ofOutput_output (curve := target) time ((chart (curve := curve) source).castExact point_eq)
@@ -123,26 +119,26 @@ cache, and no source program or physical traversal is inserted. Each
 neighboring source cell keeps its own original curve and differential.
 -/
 @[expose] def pathOnCurve {curve : RationalCurve} (source : BranchAt curve)
-    (target : RationalCurve) (time : Rational) (point_eq : curve.point source.1 = target.point time) :
+    (target : RationalCurve) (time : Rational) (point_eq : curve.point source.time = target.point time) :
     PrimitivePath (output source) (output (onCurve source target time point_eq)) :=
   (PrimitivePath.nil (output source)).castEndpoints rfl (onCurve_output source target time point_eq).symm
 
 /-- Sewing at an actual shared physical point adds no original program occurrence. -/
 theorem pathOnCurve_programs {curve : RationalCurve} (source : BranchAt curve)
-    (target : RationalCurve) (time : Rational) (point_eq : curve.point source.1 = target.point time) :
+    (target : RationalCurve) (time : Rational) (point_eq : curve.point source.time = target.point time) :
     (pathOnCurve source target time point_eq).programs = [] :=
   PrimitivePath.castEndpoints_programs _ _ _
 
 /-- Sewing at an actual shared physical point retains the exact empty source sum. -/
 theorem pathOnCurve_integralSum {curve : RationalCurve} (source : BranchAt curve)
-    (target : RationalCurve) (time : Rational) (point_eq : curve.point source.1 = target.point time) :
+    (target : RationalCurve) (time : Rational) (point_eq : curve.point source.time = target.point time) :
     (pathOnCurve source target time point_eq).integralSum = CoherentNamed.Coherence.exact 0 :=
   PrimitivePath.castEndpoints_integralSum _ _ _
 
 /-- Original point zero exclusion transfers through the same proved shared physical point. -/
 theorem onCurve_nonzero {curve : RationalCurve} (source : BranchAt curve) (target : RationalCurve) (time : Rational)
-    (point_eq : curve.point source.1 = target.point time) (nonzero : curve.point source.1 ≠ 0) :
-    target.point (onCurve source target time point_eq).1 ≠ 0 := point_eq ▸ nonzero
+    (point_eq : curve.point source.time = target.point time) (nonzero : curve.point source.time ≠ 0) :
+    target.point (onCurve source target time point_eq).time ≠ 0 := point_eq ▸ nonzero
 
 /-- Shift an original anchored branch by a supplied actual unit-exponential source increment, caching its output once.
 
@@ -154,12 +150,12 @@ its actual correction and output are newly materialized.
     (unit : Equivalence.NamedEquivalent (Exponential.Progressive.Range.Name.named increment.name) (Named.exact 1)) :
     BranchAt curve :=
   let shifted := (chart source).translateUnit increment unit
-  ofChart source.1 shifted
+  ofChart source.time shifted
 
 /-- Shifting an original branch retains its actual original curve parameter. -/
 theorem translateUnit_time {curve : RationalCurve} (source : BranchAt curve) (increment : CoherentNamed)
     (unit : Equivalence.NamedEquivalent (Exponential.Progressive.Range.Name.named increment.name) (Named.exact 1)) :
-    (translateUnit source increment unit).1 = source.1 := rfl
+    (translateUnit source increment unit).time = source.time := rfl
 
 /-- Shifting an original branch retains the exact original chart-translation owner. -/
 theorem translateUnit_chart {curve : RationalCurve} (source : BranchAt curve) (increment : CoherentNamed)
@@ -189,10 +185,11 @@ new chart and its one computed output are retained in the original branch
 view; subsequent source cells adopt these data through erased equations.
 -/
 @[expose] def reanchor {curve : RationalCurve} (source : BranchAt curve) (time : Rational)
-    (nonzero : curve.point source.1 ≠ 0)
-    (denominator : (curve.point source.1)⁻¹ * curve.point time + 1 ≠ 0)
+    (nonzero : curve.point source.time ≠ 0)
+    (denominator : (curve.point source.time)⁻¹ * curve.point time + 1 ≠ 0)
     (bound : Gaussian.Norm.Basic.normSq
-      (((curve.point source.1)⁻¹ * curve.point time - 1) / ((curve.point source.1)⁻¹ * curve.point time + 1)) ≤ 1 / 9) :
+      (((curve.point source.time)⁻¹ * curve.point time - 1) /
+        ((curve.point source.time)⁻¹ * curve.point time + 1)) ≤ 1 / 9) :
     BranchAt curve :=
   let target := (chart source).reanchorExact nonzero (curve.point time) denominator bound
     (some ⟨output source, output_eq source⟩)
@@ -200,18 +197,20 @@ view; subsequent source cells adopt these data through erased equations.
 
 /-- The cached branch continuation retains its supplied physical target parameter. -/
 theorem reanchor_time {curve : RationalCurve} (source : BranchAt curve) (time : Rational)
-    (nonzero : curve.point source.1 ≠ 0)
-    (denominator : (curve.point source.1)⁻¹ * curve.point time + 1 ≠ 0)
+    (nonzero : curve.point source.time ≠ 0)
+    (denominator : (curve.point source.time)⁻¹ * curve.point time + 1 ≠ 0)
     (bound : Gaussian.Norm.Basic.normSq
-      (((curve.point source.1)⁻¹ * curve.point time - 1) / ((curve.point source.1)⁻¹ * curve.point time + 1)) ≤ 1 / 9) :
-    (reanchor source time nonzero denominator bound).1 = time := rfl
+      (((curve.point source.time)⁻¹ * curve.point time - 1) /
+        ((curve.point source.time)⁻¹ * curve.point time + 1)) ≤ 1 / 9) :
+    (reanchor source time nonzero denominator bound).time = time := rfl
 
 /-- Cached continuation adopts the exact original reanchored chart, with no branch replacement. -/
 theorem reanchor_chart {curve : RationalCurve} (source : BranchAt curve) (time : Rational)
-    (nonzero : curve.point source.1 ≠ 0)
-    (denominator : (curve.point source.1)⁻¹ * curve.point time + 1 ≠ 0)
+    (nonzero : curve.point source.time ≠ 0)
+    (denominator : (curve.point source.time)⁻¹ * curve.point time + 1 ≠ 0)
     (bound : Gaussian.Norm.Basic.normSq
-      (((curve.point source.1)⁻¹ * curve.point time - 1) / ((curve.point source.1)⁻¹ * curve.point time + 1)) ≤ 1 / 9) :
+      (((curve.point source.time)⁻¹ * curve.point time - 1) /
+        ((curve.point source.time)⁻¹ * curve.point time + 1)) ≤ 1 / 9) :
     chart (reanchor source time nonzero denominator bound) =
       (chart source).reanchorExact nonzero (curve.point time) denominator bound :=
   (chart source).reanchorExact_cache_eq nonzero (curve.point time) denominator bound
@@ -219,12 +218,14 @@ theorem reanchor_chart {curve : RationalCurve} (source : BranchAt curve) (time :
 
 /-- The actual retained continuation reads the original inverse-anchor Cayley endpoint. -/
 theorem reanchor_reduced {curve : RationalCurve} (source : BranchAt curve) (time : Rational)
-    (nonzero : curve.point source.1 ≠ 0)
-    (denominator : (curve.point source.1)⁻¹ * curve.point time + 1 ≠ 0)
+    (nonzero : curve.point source.time ≠ 0)
+    (denominator : (curve.point source.time)⁻¹ * curve.point time + 1 ≠ 0)
     (bound : Gaussian.Norm.Basic.normSq
-      (((curve.point source.1)⁻¹ * curve.point time - 1) / ((curve.point source.1)⁻¹ * curve.point time + 1)) ≤ 1 / 9) :
+      (((curve.point source.time)⁻¹ * curve.point time - 1) /
+        ((curve.point source.time)⁻¹ * curve.point time + 1)) ≤ 1 / 9) :
     Reconstruction.exactReducedValue (curve.point time) (chart (reanchor source time nonzero denominator bound)).chart =
-      ((curve.point source.1)⁻¹ * curve.point time - 1) / ((curve.point source.1)⁻¹ * curve.point time + 1) := rfl
+      ((curve.point source.time)⁻¹ * curve.point time - 1) /
+        ((curve.point source.time)⁻¹ * curve.point time + 1) := rfl
 
 end BranchAt
 
@@ -367,7 +368,7 @@ structure Pullback {curve : RationalCurve} (differential : Differential curve)
     curve.point (map.eval (Gaussian.Cast.Path.ofCoordinate parameter)).re ≠ 0
   /-- The actual inverse-anchor Cayley coordinate equals the retained reduced segment at every point. -/
   point : ∀ parameter, 0 ≤ parameter → parameter ≤ 1 →
-    let actual := (curve.point source.1)⁻¹ * curve.point (map.eval (Gaussian.Cast.Path.ofCoordinate parameter)).re
+    let actual := (curve.point source.time)⁻¹ * curve.point (map.eval (Gaussian.Cast.Path.ofCoordinate parameter)).re
     (actual - 1) / (actual + 1) = Affine.line 0 finish parameter
   /-- The actual source Cayley differential pulls back to the same original curve quotient tangent and map Jacobian. -/
   differential : ∀ parameter, 0 ≤ parameter → parameter ≤ 1 →
@@ -386,7 +387,7 @@ source integral, winding or transition-period relation is an input.
 -/
 theorem ofCleared {curve : RationalCurve} (differential : Differential curve)
     (source : BranchAt curve) (finish : Canonical) (map : RationalPolynomial)
-    (sourceNonzero : curve.point source.1 ≠ 0) (finishBound : Gaussian.Norm.Basic.normSq finish ≤ 1 / 9)
+    (sourceNonzero : curve.point source.time ≠ 0) (finishBound : Gaussian.Norm.Basic.normSq finish ≤ 1 / 9)
     (defined : ∀ parameter, 0 ≤ parameter → parameter ≤ 1 →
       curve.denominatorAt (map.eval (Gaussian.Cast.Path.ofCoordinate parameter)).re ≠ 0)
     (nonzero : ∀ parameter, 0 ≤ parameter → parameter ≤ 1 →
@@ -394,16 +395,16 @@ theorem ofCleared {curve : RationalCurve} (differential : Differential curve)
     (point : ∀ parameter, 0 ≤ parameter → parameter ≤ 1 →
       curve.point (map.eval (Gaussian.Cast.Path.ofCoordinate parameter)).re *
           (1 - Affine.line 0 finish parameter) =
-        curve.point source.1 * (1 + Affine.line 0 finish parameter))
+        curve.point source.time * (1 + Affine.line 0 finish parameter))
     (tangent : ∀ parameter, 0 ≤ parameter → parameter ≤ 1 →
       (differential.tangent (map.eval (Gaussian.Cast.Path.ofCoordinate parameter)).re *
           map.derivativeEval (Gaussian.Cast.Path.ofCoordinate parameter)) *
           (1 - Affine.line 0 finish parameter) ^ 2 =
-        2 * curve.point source.1 * finish) : Pullback differential source finish map := by
+        2 * curve.point source.time * finish) : Pullback differential source finish map := by
   refine ⟨defined, nonzero, ?_, ?_⟩
   · intro parameter lower upper
     let q := Affine.line 0 finish parameter
-    let actual := (curve.point source.1)⁻¹ * curve.point (map.eval (Gaussian.Cast.Path.ofCoordinate parameter)).re
+    let actual := (curve.point source.time)⁻¹ * curve.point (map.eval (Gaussian.Cast.Path.ofCoordinate parameter)).re
     have reconstructed : actual * (1 - q) = 1 + q := by
       dsimp only [actual]
       rw [Gaussian.Basic.mul_assoc, point parameter lower upper, ← Gaussian.Basic.mul_assoc,
@@ -435,7 +436,7 @@ theorem ofCleared {curve : RationalCurve} (differential : Differential curve)
       apply Gaussian.Field.mul_right_cancel_of_ne unitDenominator
       calc
         _ = ((v * jacobian) * (1 - q) ^ 2) * (1 + q) := by ring1
-        _ = (2 * curve.point source.1 * finish) * (1 + q) := by rw [tangent parameter lower upper]
+        _ = (2 * curve.point source.time * finish) * (1 + q) := by rw [tangent parameter lower upper]
         _ = 2 * finish * (z * (1 - q)) := by rw [point parameter lower upper]; ring1
         _ = _ := by ring1
     apply Gaussian.Field.mul_right_cancel_of_ne (nonzero parameter lower upper)
@@ -459,7 +460,7 @@ end Pullback
 /-- Bind a retained source-cell payload to its original parameter coverage and physical differential. -/
 @[expose] def CellLaw {curve : RationalCurve} (differential : Differential curve) (source target : BranchAt curve)
     (data : CellData source target) : Prop :=
-  Parameterization data.1 source.1 target.1 ∧ Admission differential data.2.program data.1
+  Parameterization data.1 source.time target.time ∧ Admission differential data.2.program data.1
 
 /-- A certified view of the actual physical map and original primitive edge.
 
@@ -492,7 +493,8 @@ transition or integral value.
 -/
 @[expose] def ofProgramEq {curve : RationalCurve} {differential : Differential curve}
     {oldSource oldTarget : BranchAt curve} (cell : Cell differential oldSource oldTarget)
-    (source target : BranchAt curve) (source_time : source.1 = oldSource.1) (target_time : target.1 = oldTarget.1)
+    (source target : BranchAt curve) (source_time : source.time = oldSource.time)
+    (target_time : target.time = oldTarget.time)
     (edge : PrimitiveEdge (BranchAt.output source) (BranchAt.output target))
     (program_eq : edge.program = cell.val.2.program) : Cell differential source target :=
   ofData differential source target (cell.val.1, edge) ⟨by
@@ -523,7 +525,8 @@ theorem ofData_primitive {curve : RationalCurve} (differential : Differential cu
 /-- Actual-program adoption retains the supplied original physical map literally. -/
 theorem ofProgramEq_map {curve : RationalCurve} {differential : Differential curve}
     {oldSource oldTarget : BranchAt curve} (cell : Cell differential oldSource oldTarget)
-    (source target : BranchAt curve) (source_time : source.1 = oldSource.1) (target_time : target.1 = oldTarget.1)
+    (source target : BranchAt curve) (source_time : source.time = oldSource.time)
+    (target_time : target.time = oldTarget.time)
     (edge : PrimitiveEdge (BranchAt.output source) (BranchAt.output target))
     (program_eq : edge.program = cell.val.2.program) :
     map (ofProgramEq cell source target source_time target_time edge program_eq) = map cell := rfl
@@ -531,7 +534,8 @@ theorem ofProgramEq_map {curve : RationalCurve} {differential : Differential cur
 /-- Actual-program adoption retains the supplied complete anchored primitive edge literally. -/
 theorem ofProgramEq_primitive {curve : RationalCurve} {differential : Differential curve}
     {oldSource oldTarget : BranchAt curve} (cell : Cell differential oldSource oldTarget)
-    (source target : BranchAt curve) (source_time : source.1 = oldSource.1) (target_time : target.1 = oldTarget.1)
+    (source target : BranchAt curve) (source_time : source.time = oldSource.time)
+    (target_time : target.time = oldTarget.time)
     (edge : PrimitiveEdge (BranchAt.output source) (BranchAt.output target))
     (program_eq : edge.program = cell.val.2.program) :
     primitive (ofProgramEq cell source target source_time target_time edge program_eq) = edge := rfl
@@ -539,7 +543,8 @@ theorem ofProgramEq_primitive {curve : RationalCurve} {differential : Differenti
 /-- Actual-program adoption keeps the same original program cache at the new anchored endpoints. -/
 theorem ofProgramEq_program {curve : RationalCurve} {differential : Differential curve}
     {oldSource oldTarget : BranchAt curve} (cell : Cell differential oldSource oldTarget)
-    (source target : BranchAt curve) (source_time : source.1 = oldSource.1) (target_time : target.1 = oldTarget.1)
+    (source target : BranchAt curve) (source_time : source.time = oldSource.time)
+    (target_time : target.time = oldTarget.time)
     (edge : PrimitiveEdge (BranchAt.output source) (BranchAt.output target))
     (program_eq : edge.program = cell.val.2.program) :
     (primitive (ofProgramEq cell source target source_time target_time edge program_eq)).program =
@@ -549,7 +554,7 @@ theorem ofProgramEq_program {curve : RationalCurve} {differential : Differential
 
 /-- The retained physical map covers the same original endpoint interval. -/
 theorem parameterization {curve : RationalCurve} {differential : Differential curve} {source target : BranchAt curve}
-    (cell : Cell differential source target) : Parameterization (map cell) source.1 target.1 := cell.property.1
+    (cell : Cell differential source target) : Parameterization (map cell) source.time target.time := cell.property.1
 
 /-- The same original source program admits the actual mapped physical differential. -/
 theorem admission {curve : RationalCurve} {differential : Differential curve} {source target : BranchAt curve}
@@ -563,21 +568,21 @@ owners. The constructor computes only the original reanchored primitive
 edge; the actual source derivative remainder proves its whole-cell payment.
 -/
 @[expose] def ofReanchor {curve : RationalCurve} (differential : Differential curve) (source target : BranchAt curve)
-    (nonzero : curve.point source.1 ≠ 0)
-    (denominator : (curve.point source.1)⁻¹ * curve.point target.1 + 1 ≠ 0)
+    (nonzero : curve.point source.time ≠ 0)
+    (denominator : (curve.point source.time)⁻¹ * curve.point target.time + 1 ≠ 0)
     (bound : Gaussian.Norm.Basic.normSq
-      (((curve.point source.1)⁻¹ * curve.point target.1 - 1) /
-        ((curve.point source.1)⁻¹ * curve.point target.1 + 1)) ≤ 1 / 9)
+      (((curve.point source.time)⁻¹ * curve.point target.time - 1) /
+        ((curve.point source.time)⁻¹ * curve.point target.time + 1)) ≤ 1 / 9)
     (target_eq : BranchAt.chart target =
-      (BranchAt.chart source).reanchorExact nonzero (curve.point target.1) denominator bound)
+      (BranchAt.chart source).reanchorExact nonzero (curve.point target.time) denominator bound)
     {coordinate : Spatial.Coordinate 0
-      (Reconstruction.exactReducedValue (curve.point target.1) (BranchAt.chart target).chart)}
+      (Reconstruction.exactReducedValue (curve.point target.time) (BranchAt.chart target).chart)}
     (stages : ∀ depth, Local.Primitive.Stage coordinate depth)
-    (map : RationalPolynomial) (parameterization : Parameterization map source.1 target.1)
+    (map : RationalPolynomial) (parameterization : Parameterization map source.time target.time)
     (pullback : Pullback differential source
-      (Reconstruction.exactReducedValue (curve.point target.1) (BranchAt.chart target).chart) map) :
+      (Reconstruction.exactReducedValue (curve.point target.time) (BranchAt.chart target).chart) map) :
     Cell differential source target := by
-  let edge := (BranchAt.chart source).reanchorExactEdge nonzero (curve.point target.1) denominator bound
+  let edge := (BranchAt.chart source).reanchorExactEdge nonzero (curve.point target.time) denominator bound
     (BranchAt.chart target) target_eq stages
   let adopted := edge.castEndpoints (BranchAt.output_eq source).symm (BranchAt.output_eq target).symm
   refine ⟨⟨map, adopted⟩, ?_⟩
@@ -596,7 +601,7 @@ edge; the actual source derivative remainder proves its whole-cell payment.
   cases member with
   | head =>
     have admission := (stages depth).weighted_cell_differential_error_le (by decide)
-      (Reconstruction.exactReducedValue_disk (curve.point target.1) (BranchAt.chart target).chart)
+      (Reconstruction.exactReducedValue_disk (curve.point target.time) (BranchAt.chart target).chart)
       parameter lower upper
     rw [Gaussian.Basic.sub_zero, pullback.differential parameter lower upper] at admission
     exact admission
@@ -604,19 +609,19 @@ edge; the actual source derivative remainder proves its whole-cell payment.
 
 /-- A reanchored physical cell retains the supplied rational map literally. -/
 theorem ofReanchor_map {curve : RationalCurve} (differential : Differential curve) (source target : BranchAt curve)
-    (nonzero : curve.point source.1 ≠ 0)
-    (denominator : (curve.point source.1)⁻¹ * curve.point target.1 + 1 ≠ 0)
+    (nonzero : curve.point source.time ≠ 0)
+    (denominator : (curve.point source.time)⁻¹ * curve.point target.time + 1 ≠ 0)
     (bound : Gaussian.Norm.Basic.normSq
-      (((curve.point source.1)⁻¹ * curve.point target.1 - 1) /
-        ((curve.point source.1)⁻¹ * curve.point target.1 + 1)) ≤ 1 / 9)
+      (((curve.point source.time)⁻¹ * curve.point target.time - 1) /
+        ((curve.point source.time)⁻¹ * curve.point target.time + 1)) ≤ 1 / 9)
     (target_eq : BranchAt.chart target =
-      (BranchAt.chart source).reanchorExact nonzero (curve.point target.1) denominator bound)
+      (BranchAt.chart source).reanchorExact nonzero (curve.point target.time) denominator bound)
     {coordinate : Spatial.Coordinate 0
-      (Reconstruction.exactReducedValue (curve.point target.1) (BranchAt.chart target).chart)}
+      (Reconstruction.exactReducedValue (curve.point target.time) (BranchAt.chart target).chart)}
     (stages : ∀ depth, Local.Primitive.Stage coordinate depth)
-    (map : RationalPolynomial) (parameterization : Parameterization map source.1 target.1)
+    (map : RationalPolynomial) (parameterization : Parameterization map source.time target.time)
     (pullback : Pullback differential source
-      (Reconstruction.exactReducedValue (curve.point target.1) (BranchAt.chart target).chart) map) :
+      (Reconstruction.exactReducedValue (curve.point target.time) (BranchAt.chart target).chart) map) :
     Cell.map (ofReanchor differential source target nonzero denominator bound target_eq stages map
       parameterization pullback) =
       map := by
@@ -625,19 +630,19 @@ theorem ofReanchor_map {curve : RationalCurve} (differential : Differential curv
 
 /-- The retained physical cell consumes the exact supplied original source-stage model at every depth. -/
 theorem ofReanchor_model {curve : RationalCurve} (differential : Differential curve) (source target : BranchAt curve)
-    (nonzero : curve.point source.1 ≠ 0)
-    (denominator : (curve.point source.1)⁻¹ * curve.point target.1 + 1 ≠ 0)
+    (nonzero : curve.point source.time ≠ 0)
+    (denominator : (curve.point source.time)⁻¹ * curve.point target.time + 1 ≠ 0)
     (bound : Gaussian.Norm.Basic.normSq
-      (((curve.point source.1)⁻¹ * curve.point target.1 - 1) /
-        ((curve.point source.1)⁻¹ * curve.point target.1 + 1)) ≤ 1 / 9)
+      (((curve.point source.time)⁻¹ * curve.point target.time - 1) /
+        ((curve.point source.time)⁻¹ * curve.point target.time + 1)) ≤ 1 / 9)
     (target_eq : BranchAt.chart target =
-      (BranchAt.chart source).reanchorExact nonzero (curve.point target.1) denominator bound)
+      (BranchAt.chart source).reanchorExact nonzero (curve.point target.time) denominator bound)
     {coordinate : Spatial.Coordinate 0
-      (Reconstruction.exactReducedValue (curve.point target.1) (BranchAt.chart target).chart)}
+      (Reconstruction.exactReducedValue (curve.point target.time) (BranchAt.chart target).chart)}
     (stages : ∀ depth, Local.Primitive.Stage coordinate depth)
-    (map : RationalPolynomial) (parameterization : Parameterization map source.1 target.1)
+    (map : RationalPolynomial) (parameterization : Parameterization map source.time target.time)
     (pullback : Pullback differential source
-      (Reconstruction.exactReducedValue (curve.point target.1) (BranchAt.chart target).chart) map) (depth : Nat) :
+      (Reconstruction.exactReducedValue (curve.point target.time) (BranchAt.chart target).chart) map) (depth : Nat) :
     (Cell.primitive (ofReanchor differential source target nonzero denominator bound target_eq stages map
       parameterization pullback)).program.model depth = (stages depth).path := by
   unfold ofReanchor Cell.primitive
@@ -651,34 +656,34 @@ owners. Equality transports only the stage indices, so independent anchored
 continuations can consume the same original coordinate and derivative caches.
 -/
 @[expose] def ofReanchorReduced {curve : RationalCurve} (differential : Differential curve)
-    (source target : BranchAt curve) (nonzero : curve.point source.1 ≠ 0)
-    (denominator : (curve.point source.1)⁻¹ * curve.point target.1 + 1 ≠ 0)
+    (source target : BranchAt curve) (nonzero : curve.point source.time ≠ 0)
+    (denominator : (curve.point source.time)⁻¹ * curve.point target.time + 1 ≠ 0)
     (bound : Gaussian.Norm.Basic.normSq
-      (((curve.point source.1)⁻¹ * curve.point target.1 - 1) /
-        ((curve.point source.1)⁻¹ * curve.point target.1 + 1)) ≤ 1 / 9)
+      (((curve.point source.time)⁻¹ * curve.point target.time - 1) /
+        ((curve.point source.time)⁻¹ * curve.point target.time + 1)) ≤ 1 / 9)
     (target_eq : BranchAt.chart target =
-      (BranchAt.chart source).reanchorExact nonzero (curve.point target.1) denominator bound)
+      (BranchAt.chart source).reanchorExact nonzero (curve.point target.time) denominator bound)
     (finish : Canonical)
-    (reduced_eq : Reconstruction.exactReducedValue (curve.point target.1) (BranchAt.chart target).chart = finish)
+    (reduced_eq : Reconstruction.exactReducedValue (curve.point target.time) (BranchAt.chart target).chart = finish)
     {coordinate : Spatial.Coordinate 0 finish} (stages : ∀ depth, Local.Primitive.Stage coordinate depth)
-    (map : RationalPolynomial) (parameterization : Parameterization map source.1 target.1)
+    (map : RationalPolynomial) (parameterization : Parameterization map source.time target.time)
     (pullback : Pullback differential source finish map) : Cell differential source target := by
   cases reduced_eq
   exact ofReanchor differential source target nonzero denominator bound target_eq stages map parameterization pullback
 
 /-- Reduced-point index transport retains the exact supplied source program, including every original stage cache. -/
 theorem ofReanchorReduced_program {curve : RationalCurve} (differential : Differential curve)
-    (source target : BranchAt curve) (nonzero : curve.point source.1 ≠ 0)
-    (denominator : (curve.point source.1)⁻¹ * curve.point target.1 + 1 ≠ 0)
+    (source target : BranchAt curve) (nonzero : curve.point source.time ≠ 0)
+    (denominator : (curve.point source.time)⁻¹ * curve.point target.time + 1 ≠ 0)
     (bound : Gaussian.Norm.Basic.normSq
-      (((curve.point source.1)⁻¹ * curve.point target.1 - 1) /
-        ((curve.point source.1)⁻¹ * curve.point target.1 + 1)) ≤ 1 / 9)
+      (((curve.point source.time)⁻¹ * curve.point target.time - 1) /
+        ((curve.point source.time)⁻¹ * curve.point target.time + 1)) ≤ 1 / 9)
     (target_eq : BranchAt.chart target =
-      (BranchAt.chart source).reanchorExact nonzero (curve.point target.1) denominator bound)
+      (BranchAt.chart source).reanchorExact nonzero (curve.point target.time) denominator bound)
     (finish : Canonical)
-    (reduced_eq : Reconstruction.exactReducedValue (curve.point target.1) (BranchAt.chart target).chart = finish)
+    (reduced_eq : Reconstruction.exactReducedValue (curve.point target.time) (BranchAt.chart target).chart = finish)
     {coordinate : Spatial.Coordinate 0 finish} (stages : ∀ depth, Local.Primitive.Stage coordinate depth)
-    (map : RationalPolynomial) (parameterization : Parameterization map source.1 target.1)
+    (map : RationalPolynomial) (parameterization : Parameterization map source.time target.time)
     (pullback : Pullback differential source finish map) (finishBound : Gaussian.Norm.Basic.normSq finish ≤ 1 / 9) :
     (Cell.primitive (ofReanchorReduced differential source target nonzero denominator bound target_eq finish reduced_eq
       stages map parameterization pullback)).program = Local.Primitive.program stages (by decide) finishBound := by
@@ -690,7 +695,7 @@ end Cell
 
 /-- An original dependent finite source word on one retained curve and one supplied derivative cache. -/
 abbrev Word {curve : RationalCurve} (differential : Differential curve) :=
-  Data.List.Path (Cell differential) (fun source : BranchAt curve => curve.point source.1 ≠ 0)
+  Data.List.Path (Cell differential) (fun source : BranchAt curve => curve.point source.time ≠ 0)
 
 namespace Word
 
@@ -735,8 +740,8 @@ theorem admission : {source : BranchAt curve} → {targets : List (BranchAt curv
 
 /-- Every original source word has ordered physical parameter endpoints. -/
 theorem ordered : {source : BranchAt curve} → {targets : List (BranchAt curve)} →
-    (word : Word differential source targets) → source.1 ≤ (terminal word).1
-  | source, _, .nil _ _ => Basic.le_refl source.1
+    (word : Word differential source targets) → source.time ≤ (terminal word).time
+  | source, _, .nil _ _ => Basic.le_refl source.time
   | _, _, .cons cell tail => (Cell.parameterization cell).ordered.trans (ordered tail)
 
 /-- The exact ordered map word covers every original physical parameter between its original endpoints.
@@ -746,16 +751,17 @@ cell parameter. The finite proof uses local constructive coverage and the
 actual shared source-target parameter at every original step.
 -/
 theorem covers : {source : BranchAt curve} → {targets : List (BranchAt curve)} →
-    (word : Word differential source targets) → (time : Rational) → source.1 ≤ time → time ≤ (terminal word).1 →
-    time = source.1 ∨ ∃ map, map ∈ (maps word) ∧ ∃ parameter : Rational,
+    (word : Word differential source targets) → (time : Rational) → source.time ≤ time →
+    time ≤ (terminal word).time →
+    time = source.time ∨ ∃ map, map ∈ (maps word) ∧ ∃ parameter : Rational,
       0 ≤ parameter ∧ parameter ≤ 1 ∧
         map.eval (Gaussian.Cast.Path.ofCoordinate parameter) = Gaussian.Cast.Path.ofCoordinate time
   | source, _, .nil _ _, time, lower, upper => .inl (Basic.le_antisymm _ _ upper lower)
   | _, _, .cons (finish := middle) cell tail, time, lower, upper => by
-    by_cases before : time ≤ middle.1
+    by_cases before : time ≤ middle.time
     · obtain ⟨parameter, insideLower, insideUpper, reading⟩ := (Cell.parameterization cell).covers time lower before
       exact .inr ⟨(Cell.map cell), .head _, parameter, insideLower, insideUpper, reading⟩
-    · have after : middle.1 ≤ time := (Basic.le_total middle.1 time).resolve_right before
+    · have after : middle.time ≤ time := (Basic.le_total middle.time time).resolve_right before
       cases covers tail time after upper with
       | inl equal =>
         obtain ⟨parameter, insideLower, insideUpper, reading⟩ := (Cell.parameterization cell).covers time lower
@@ -772,18 +778,18 @@ Constructive parameter coverage transfers it to the entire original
 physical interval; an empty word uses its retained endpoint certificate.
 -/
 theorem nonzero : {source : BranchAt curve} → {targets : List (BranchAt curve)} →
-    (word : Word differential source targets) → (time : Rational) → source.1 ≤ time →
-      time ≤ (terminal word).1 → curve.point time ≠ 0
+    (word : Word differential source targets) → (time : Rational) → source.time ≤ time →
+      time ≤ (terminal word).time → curve.point time ≠ 0
   | _, _, .nil _ included, time, lower, upper =>
       (Basic.le_antisymm _ _ upper lower).symm ▸ included
   | _, _, .cons (finish := middle) cell tail, time, lower, upper => by
-    by_cases before : time ≤ middle.1
+    by_cases before : time ≤ middle.time
     · obtain ⟨parameter, insideLower, insideUpper, reading⟩ :=
         (Cell.parameterization cell).covers time lower before
       have excluded := ((Cell.admission cell) 0 parameter insideLower insideUpper).2.1
       rw [reading] at excluded
       exact excluded
-    · exact nonzero tail time ((Basic.le_total middle.1 time).resolve_right before) upper
+    · exact nonzero tail time ((Basic.le_total middle.time time).resolve_right before) upper
 
 /-- The actual assembled source program output has the original continued anchored endpoint meaning. -/
 def integral_eq_difference {source : BranchAt curve} {targets : List (BranchAt curve)}
@@ -802,7 +808,7 @@ endpoint equations bind both owners without replacing either cache bank.
 def branch {source : BranchAt curve} {targets : List (BranchAt curve)}
     (word : Word differential source targets) {start stop : Rational} (prepared : Turning.Prepared curve start stop)
     (comparison : Path.Winding.Comparison prepared.edge (1 : Rational))
-    (_source_eq : source.1 = start) (_terminal_eq : (terminal word).1 = stop)
+    (_source_eq : source.time = start) (_terminal_eq : (terminal word).time = stop)
     (_differential_eq : prepared.differential = differential)
     (initial : Lifted (1 : Rational)) (initial_eq : initial.direction = comparison.traversal.initial.direction) :
     Path.Branch comparison.traversal initial := Path.Branch.ofComparison comparison initial initial_eq

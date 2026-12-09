@@ -1205,8 +1205,10 @@ public theorem evalCast_atom {K : Type} [CommRing K] {m : Nat} (i : Fin m) (env 
 
 public theorem evalCast_add {K : Type} [CommRing K] {m : Nat}
     (p q : Sparse Int m) (env : Fin m → K) :
-    evalCast (Sparse.add p q) env = evalCast p env + evalCast q env :=
-  termsEvalCast_accumulate env p.terms q.terms
+    evalCast (Sparse.add p q) env = evalCast p env + evalCast q env := by
+  change termsEvalCast env (Terms.merge p.terms q.terms) = _
+  rw [Terms.merge_eq_accumulate p.canonical q.canonical]
+  exact termsEvalCast_accumulate env p.terms q.terms
 
 public theorem evalCast_neg {K : Type} [CommRing K] {m : Nat}
     (p : Sparse Int m) (env : Fin m → K) :
@@ -1236,7 +1238,12 @@ public theorem evalCast_sub {K : Type} [CommRing K] {m : Nat}
 public theorem evalCast_mul {K : Type} [CommRing K] {m : Nat}
     (p q : Sparse Int m) (env : Fin m → K) :
     evalCast (Sparse.mul p q) env = evalCast p env * evalCast q env := by
-  change termsEvalCast env (Terms.multiply p.terms q.terms []) = _
+  change termsEvalCast env (Terms.multiplyBalanced p.terms q.terms) = _
+  rw [Terms.multiplyBalanced_hom Eq (0 : K) (· + ·) (fun _ => rfl) Eq.symm Eq.trans
+    (fun h1 h2 => congrArg₂ (· + ·) h1 h2) add_zero add_assoc add_comm
+    (termsEvalCast env) rfl (termsEvalCast_accumulate env)
+    (fun t rs => ((t.coefficient : K) * t.monomial.eval env) * termsEvalCast env rs)
+    (termsEvalCast_multiplyTerm env) p.terms q.terms q.canonical]
   rw [termsEvalCast_multiply]
   change evalCast p env * evalCast q env + 0 = _
   ring0

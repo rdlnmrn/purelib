@@ -1,5 +1,4 @@
 module
-meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.RootIsolation.SquareRoot.Grid.Walk
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -24,7 +23,7 @@ import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewingRetraction
 import Purelib.Topology.Surface.Sewing.VertexSewing
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
-public import Purelib.Topology.Surface.Boundary.BoundaryCaps
+public import Purelib.Topology.Surface.Boundary.BoundaryCaps.Attachment
 public import Purelib.Topology.Surface.Sewing.AreaChainTests
 import Init.Data.List.OfFn
 import Init.Data.Nat.Basic
@@ -150,7 +149,7 @@ private theorem componentWords_flatten (components : List (SurfaceComponent regu
       exact congrArg (List.append _) ih
 
 /-- Every actual retained component word is a closed original lifted exterior path. -/
-private theorem componentWords_closed (components : List (SurfaceComponent regular domains
+theorem componentWords_closed (components : List (SurfaceComponent regular domains
   differential)) :
     ∀ word ∈ AllSurfacePreparation.componentWords components, ∃
       anchor,
@@ -201,41 +200,99 @@ theorem vertex_ne_apex {original components : Nat} (first : Fin original) (last 
 
 end CapAttachment
 
-set_option genInjectivity false in
-/-- Retain all generated faces and the proof-producing incidence result. No root trace, parent preparation, or numerical
-cap request is repeated. -/
-structure CapAttachment (prepared : ExteriorProgram.AllSurfacePreparation regular domains differential) where
-  /-- The cached actual original exterior component words. -/ words : List (List (Stokes.OrientedEdge
-    lifted.vertices.count))
-  /-- The cached words are exactly those read from the retained prepared surface components. -/ words_eq : words =
-    AllSurfacePreparation.componentWords prepared.components
-  /-- The cached oppositely oriented fan triangles on the actual retained component words. -/ caps : List
-    (Stokes.OrientedTriangle (lifted.vertices.count + words.length))
-  /-- The cap triangles are exactly the original fan construction with one retained new apex per component. -/ caps_eq :
-    caps = BoundaryCaps.fans
-    CapAttachment.vertex words
-    CapAttachment.apex
-  /-- The cached original surface triangles followed by the actual attached fan triangles. -/ triangles : List
-    (Stokes.OrientedTriangle (lifted.vertices.count + words.length))
-  /-- The complete triangle cache is exactly the original face embedding followed by the retained caps. -/ triangles_eq
-    : triangles = (List.ofFn lifted.mesh.triangulation.faces).map (OrientedTriangle.map
-    CapAttachment.vertex) ++ caps
-  /-- The cached original physical branch-hole boundary edges in the extended vertex set. -/ holes : List
-    (Stokes.OrientedEdge (lifted.vertices.count + words.length))
-  /-- The hole cache is exactly the embedded flattening of the original retained branch-hole boundaries. -/ holes_eq :
-    holes = ((base.faces.holes.map (fun hole => hole.liftedBoundary lifted.vertices lifted.edges)).flatten).map
-    (OrientedEdge.map
-      CapAttachment.vertex)
-  /-- The checked finite indexing of these exact retained surface and cap triangles. -/ indexed : Indexed
-    triangles
+/-- The exact exterior-fan specialization of the retained boundary attachment.
 
-constructive_injectivity CapAttachment
+The original exterior component owner, word-dependent vertex bound and
+fan equality are retained. The subtype adds no mesh, coordinate or
+numerical cache to the one original attachment parent.
+-/
+abbrev CapAttachment (prepared : ExteriorProgram.AllSurfacePreparation regular domains differential) :=
+  {attached : BoundaryCaps.Attachment lifted.mesh.triangulation
+      (fun words => lifted.vertices.count + words.length)
+      (fun words => @CapAttachment.vertex lifted.vertices.count words.length)
+      (AllSurfacePreparation.componentWords prepared.components)
+      (base.faces.holes.map (fun hole => hole.liftedBoundary lifted.vertices lifted.edges)) //
+    attached.caps = BoundaryCaps.fans CapAttachment.vertex attached.words CapAttachment.apex}
 
 namespace CapAttachment
 
 variable {prepared :
   ExteriorProgram.AllSurfacePreparation
   regular domains differential}
+
+/-- Read the same cached exterior component words from the original attachment. -/
+@[expose] def words (self : CapAttachment prepared) :
+    List (List (Stokes.OrientedEdge lifted.vertices.count)) := self.val.words
+
+/-- The retained exterior words equal the same original prepared component words. -/
+theorem words_eq (self : CapAttachment prepared) :
+    self.words = AllSurfacePreparation.componentWords prepared.components := self.val.words_eq
+
+/-- Read the same cached fan triangles from the original attachment. -/
+@[expose] def caps (self : CapAttachment prepared) :
+    List (Stokes.OrientedTriangle (lifted.vertices.count + self.words.length)) := self.val.caps
+
+/-- The retained cap triangles are precisely the original exterior fans. -/
+theorem caps_eq (self : CapAttachment prepared) :
+    self.caps = BoundaryCaps.fans CapAttachment.vertex self.words CapAttachment.apex := self.property
+
+/-- Read the same cached complete source-and-cap face list. -/
+@[expose] def triangles (self : CapAttachment prepared) :
+    List (Stokes.OrientedTriangle (lifted.vertices.count + self.words.length)) := self.val.triangles
+
+/-- The complete face cache retains the original embedded source faces and actual fans in order. -/
+theorem triangles_eq (self : CapAttachment prepared) :
+    self.triangles = (List.ofFn lifted.mesh.triangulation.faces).map
+      (OrientedTriangle.map CapAttachment.vertex) ++ self.caps := self.val.triangles_eq
+
+/-- Read the same cached physical branch-hole edge word. -/
+@[expose] def holes (self : CapAttachment prepared) :
+    List (Stokes.OrientedEdge (lifted.vertices.count + self.words.length)) := self.val.holes
+
+/-- The retained physical hole cache is the original embedded ordered branch-hole word. -/
+theorem holes_eq (self : CapAttachment prepared) :
+    self.holes = ((base.faces.holes.map (fun hole => hole.liftedBoundary lifted.vertices lifted.edges)).flatten).map
+      (OrientedEdge.map CapAttachment.vertex) := self.val.holes_eq
+
+/-- Read the same saved complete face indexing and triangulation. -/
+@[expose] def indexed (self : CapAttachment prepared) : Indexed self.triangles := self.val.indexed
+
+/-- Retain supplied exterior-fan caches with their original exact readbacks.
+
+All numerical fields are supplied unchanged. The closed original words
+and their exact fan equality prove the intrinsic incidence proposition;
+no fan, face, index, cancellation or coordinate producer is executed.
+-/
+@[expose] def ofFans
+    (words : List (List (Stokes.OrientedEdge lifted.vertices.count)))
+    (words_eq : words = AllSurfacePreparation.componentWords prepared.components)
+    (caps : List (Stokes.OrientedTriangle (lifted.vertices.count + words.length)))
+    (caps_eq : caps = BoundaryCaps.fans CapAttachment.vertex words CapAttachment.apex)
+    (triangles : List (Stokes.OrientedTriangle (lifted.vertices.count + words.length)))
+    (triangles_eq : triangles = (List.ofFn lifted.mesh.triangulation.faces).map
+      (OrientedTriangle.map CapAttachment.vertex) ++ caps)
+    (holes : List (Stokes.OrientedEdge (lifted.vertices.count + words.length)))
+    (holes_eq : holes =
+      ((base.faces.holes.map (fun hole => hole.liftedBoundary lifted.vertices lifted.edges)).flatten).map
+        (OrientedEdge.map CapAttachment.vertex))
+    (indexed : Indexed triangles) : CapAttachment prepared := by
+  have closed : ∀ word ∈ words, ∃ anchor,
+      PathEndpoints OrientedEdge.start OrientedEdge.finish word anchor anchor := by
+    intro word member
+    have original : word ∈ AllSurfacePreparation.componentWords prepared.components :=
+      Eq.mp (congrArg (fun entries => word ∈ entries) words_eq) member
+    exact AllSurfacePreparation.componentWords_closed prepared.components word original
+  have fanIncidence := BoundaryCaps.fans_incidence CapAttachment.vertex words CapAttachment.apex closed
+  have incidence : ∃ internal : List (Stokes.OrientedEdge (lifted.vertices.count + words.length)),
+      Stokes.EdgeReordering (caps.flatMap Stokes.OrientedTriangle.boundary)
+        (((words.flatten.map (OrientedEdge.map CapAttachment.vertex)).reverse.map Stokes.OrientedEdge.reverse) ++
+          Stokes.pairedEdgeOccurrences internal) :=
+    Eq.mp (congrArg (fun faces : List (Stokes.OrientedTriangle (lifted.vertices.count + words.length)) =>
+      ∃ internal : List (Stokes.OrientedEdge (lifted.vertices.count + words.length)),
+        Stokes.EdgeReordering (faces.flatMap Stokes.OrientedTriangle.boundary)
+          (((words.flatten.map (OrientedEdge.map CapAttachment.vertex)).reverse.map Stokes.OrientedEdge.reverse) ++
+            Stokes.pairedEdgeOccurrences internal)) caps_eq.symm) fanIncidence
+  exact ⟨⟨words, words_eq, caps, incidence, triangles, triangles_eq, holes, holes_eq, indexed⟩, caps_eq⟩
 
 /-- Cache the actual exterior words, original faces, attached fans and retained hole boundaries with their finite
 triangle indexing. -/
@@ -253,7 +310,7 @@ triangle indexing. -/
     (OrientedEdge.map
       (CapAttachment.vertex (components :=
       words.length)))
-  ⟨words, rfl, caps, rfl, triangles, rfl, holes, rfl, Indexed.build triangles⟩
+  CapAttachment.ofFans words rfl caps rfl triangles rfl holes rfl (Indexed.build triangles)
 
 /-- The cached component words flatten to exactly the original retained exterior boundary list. -/
 theorem words_flatten (attached :

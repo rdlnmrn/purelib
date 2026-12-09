@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Plane.Metric.Connection.Expressions
-public import Purelib.Geometry.Plane.Metric.Connection.Frame
+import Purelib.Geometry.Plane.Metric.Connection.Frame
 public import Purelib.Geometry.Rational.Plane.Turn.Differential.VariableParameter
 public import Purelib.RationalFunctions.Curve.Differential
 public import Purelib.RationalFunctions.Multivariate.Identity

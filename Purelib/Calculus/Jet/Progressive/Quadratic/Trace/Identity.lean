@@ -1,4 +1,12 @@
 module
+public import Purelib.Approximation.Gaussian.Geometric
+public import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Transport.Channel
+import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Transport
+import Purelib.Calculus.Jet.Quadratic.Basic
+import Purelib.Approximation.Gaussian.Sequence.Geometric.Channel
+public import Purelib.Approximation.Gaussian.Sequence.Geometric.Channel.Arithmetic
+import Purelib.Data.Rat.Fraction.Field
+import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Data.Rat.Geometric.QuarterRadius
@@ -49,59 +57,105 @@ def identityOfGeometricApproximation (source :
     Trace source.sample where
   certificate index := Trace.identityCertificate (source.sample index)
   errorScale := scale
-  errorScale_nonneg := scaleNonnegative
-  increment_later_close := by
-    intro earlier later order
-    rw [← radius_eq earlier]
-    simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using source.later_close order
-  base_later_close := by
-    intro earlier later order
-    change Canonical.normSq ((0 : Canonical) - 0) ≤ _
-    rw [_root_.sub_self, Canonical.normSq_zero]
-    exact quarterRadius_nonneg
-      scaleNonnegative earlier
-  output_later_close := by
-    intro earlier later order
-    change Canonical.normSq
-      (source.sample later - source.sample earlier) ≤ _
-    simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using
-      (source.later_close order).trans_eq (radius_eq earlier)
-  slope_later_close := by
-    intro earlier later order
-    change Canonical.normSq ((1 : Canonical) - 1) ≤ _
-    rw [_root_.sub_self, Canonical.normSq_zero]
-    exact quarterRadius_nonneg
-      scaleNonnegative earlier
-  remainder_later_close := by
-    intro earlier later order
-    change Canonical.normSq ((0 : Canonical) - 0) ≤ _
-    rw [_root_.sub_self, Canonical.normSq_zero]
-    exact quarterRadius_nonneg
-      scaleNonnegative earlier
   centerBound := 1 + source.centerBound
-  centerBound_nonneg := add_nonneg (by decide) source.centerBound_nonneg
-  increment_bounded index := by
-    have bounded := (source.sample_bounded index).trans
-      (le_add_of_nonneg_left (by decide : (0 : Rat.Fraction.Rational) ≤ 1))
-    simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using bounded
-  base_bounded index := by
-    change Canonical.normSq (0 : Canonical) ≤ 1 + source.centerBound
-    rw [Canonical.normSq_zero]
-    exact add_nonneg (by decide) source.centerBound_nonneg
-  output_bounded index := by
-    change Canonical.normSq (source.sample index) ≤ _
-    have bounded := (source.sample_bounded index).trans
-      (le_add_of_nonneg_left (by decide : (0 : Rat.Fraction.Rational) ≤ 1))
-    simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using bounded
-  slope_bounded index := by
-    change Canonical.normSq (1 : Canonical) ≤ 1 + source.centerBound
-    rw [Canonical.normSq_one]
-    exact le_add_of_nonneg_right source.centerBound_nonneg
-  remainder_bounded index := by
-    change Canonical.normSq (0 : Canonical) ≤ 1 + source.centerBound
-    rw [Canonical.normSq_zero]
-    exact add_nonneg (by decide) source.centerBound_nonneg
+  closeness :=
+    { errorScale_nonneg := scaleNonnegative
+      increment_later_close := by
+        intro earlier later order
+        rw [← radius_eq earlier]
+        simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using source.later_close order
+      base_later_close := by
+        intro earlier later order
+        change Canonical.normSq ((0 : Canonical) - 0) ≤ _
+        rw [_root_.sub_self, Canonical.normSq_zero]
+        exact quarterRadius_nonneg scaleNonnegative earlier
+      output_later_close := by
+        intro earlier later order
+        change Canonical.normSq (source.sample later - source.sample earlier) ≤ _
+        simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using
+          (source.later_close order).trans_eq (radius_eq earlier)
+      slope_later_close := by
+        intro earlier later order
+        change Canonical.normSq ((1 : Canonical) - 1) ≤ _
+        rw [_root_.sub_self, Canonical.normSq_zero]
+        exact quarterRadius_nonneg scaleNonnegative earlier
+      remainder_later_close := by
+        intro earlier later order
+        change Canonical.normSq ((0 : Canonical) - 0) ≤ _
+        rw [_root_.sub_self, Canonical.normSq_zero]
+        exact quarterRadius_nonneg scaleNonnegative earlier }
+  bounds :=
+    { centerBound_nonneg := add_nonneg (by decide) source.centerBound_nonneg
+      increment_bounded := fun index => by
+        have bounded := (source.sample_bounded index).trans
+          (le_add_of_nonneg_left (by decide : (0 : Rat.Fraction.Rational) ≤ 1))
+        simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using bounded
+      base_bounded := fun index => by
+        change Canonical.normSq (0 : Canonical) ≤ 1 + source.centerBound
+        rw [Canonical.normSq_zero]
+        exact add_nonneg (by decide) source.centerBound_nonneg
+      output_bounded := fun index => by
+        change Canonical.normSq (source.sample index) ≤ _
+        have bounded := (source.sample_bounded index).trans
+          (le_add_of_nonneg_left (by decide : (0 : Rat.Fraction.Rational) ≤ 1))
+        simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using bounded
+      slope_bounded := fun index => by
+        change Canonical.normSq (1 : Canonical) ≤ 1 + source.centerBound
+        rw [Canonical.normSq_one]
+        exact le_add_of_nonneg_right source.centerBound_nonneg
+      remainder_bounded := fun index => by
+        change Canonical.normSq (0 : Canonical) ≤ 1 + source.centerBound
+        rw [Canonical.normSq_zero]
+        exact add_nonneg (by decide) source.centerBound_nonneg }
 end Trace
+
+section ActualInputDifferences
+
+open Purelib
+open Purelib.Data
+open Purelib.Data.Rat
+open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
+open Purelib.Approximation.Gaussian.Sequence.Geometric (Channel)
+
+/-- Trace the actual difference of two retained geometric inputs in their own coordinate.
+
+The increment, base and output keep the supplied original samplers. The
+coefficient is exactly one and the remainder is zero at every stage;
+ordinary channel transport retains their actual conservative bounds.
+-/
+def differenceOfGeometricApproximations
+    (first second increment : GeometricApproximation)
+    (difference : ∀ stage, first.sample stage - second.sample stage = increment.sample stage) :
+    {trace : Trace increment.sample // ∀ stage,
+      (trace.certificate stage).output = first.sample stage ∧
+      (trace.certificate stage).base = second.sample stage ∧
+      (trace.certificate stage).slope = 1 ∧ (trace.certificate stage).factor = 0} := by
+  let certificates := fun stage =>
+    ({ base := second.sample stage
+       output := first.sample stage
+       slope := 1
+       remainder := 0
+       expansion := by rewrite [← difference stage]; ring1
+       factor := 0
+       factor_nonneg := Fraction.Order.Basic.le_refl 0
+       remainder_le := by
+         rewrite [Canonical.normSq_zero, Fraction.Field.zero_mul_direct]
+         exact Fraction.Order.Basic.le_refl 0 } : Calculus.Jet.Quadratic.Basic.Certificate (increment.sample stage))
+  let incrementField : Channel increment.sample :=
+    ⟨increment.errorScale, increment.errorScale_nonneg, increment.later_close,
+      increment.centerBound, increment.centerBound_nonneg, increment.sample_bounded⟩
+  let firstField : Channel first.sample :=
+    ⟨first.errorScale, first.errorScale_nonneg, first.later_close,
+      first.centerBound, first.centerBound_nonneg, first.sample_bounded⟩
+  let secondField : Channel second.sample :=
+    ⟨second.errorScale, second.errorScale_nonneg, second.later_close,
+      second.centerBound, second.centerBound_nonneg, second.sample_bounded⟩
+  let trace := Trace.ofTransport (certificates := certificates)
+    (Trace.Transport.Channel.transportOfChannels incrementField secondField firstField
+      (Channel.exact 1) (Channel.exact 0))
+  exact ⟨trace, fun _ => ⟨rfl, rfl, rfl, rfl⟩⟩
+
+end ActualInputDifferences
 
 end Purelib.Calculus.Jet.Progressive.Quadratic.Trace
 

@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Plane.Point.Vector
 public import Purelib.LinearAlgebra.Coordinates2.Invertible
-public import Purelib.Data.Rat.Fraction.Order.Field
+import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Bounds.Square
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.LinearAlgebra.Coordinates2.Matrix

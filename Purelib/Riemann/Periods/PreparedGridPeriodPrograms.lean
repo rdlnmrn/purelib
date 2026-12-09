@@ -1,6 +1,5 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Integration.PreparedRefinementProgramCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
@@ -132,10 +131,14 @@ def initial
       initialAllowanceBound := fun target => allowances target.index
       initialAllowance_le := by
         intro target
-        change _ ≤ Vector.Basic.vectorOfFn _ target.index
-        rw [Vector.Basic.vectorOfFn_apply]
-        cases target
-        exact le_rfl }
+        cases target with
+        | mk index =>
+          let entry (position : Fin genus) :=
+            (PathModel.mk
+              ((data.parents.map (recastCenteredEdge (PeriodMatrix.standardDifferential position))).map
+                CenteredEdge.model)).aggregateAllowance
+          change entry index ≤ allowances index
+          exact le_of_eq (Vector.Basic.vectorOfFn_apply entry index).symm }
   ⟨state, rfl, RootChain.changeFinish
     (preparedPathRootChain curve source 0 closed.traced.prepared) (by
     rw [← closed.traced.finishOwner_eq]

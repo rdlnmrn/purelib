@@ -5,6 +5,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 public import Purelib.Data.Gaussian.Norm.Power
 import Purelib.Data.Gaussian.Power
+import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 public import Purelib.Geometry.Rational.Box.Refinement
@@ -28,6 +29,7 @@ data; constancy along an edge and consistency around mesh cycles are separate.
 
 namespace Purelib.Riemann.Normalization.InverseModelOverlap
 
+open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian Polynomial Box half correction
   residualStep correction_residual residualStep_contracts Model)
 
@@ -235,8 +237,8 @@ namespace Model
 /-- Restrict an inverse-root model to a contained box while reusing both polynomial caches.
 
 The value, residual and budget remain unchanged; containment transports the pointwise residual proof. -/
-def restrictTo {polynomial : Polynomial} {outer inner : Box} (model : Model polynomial outer)
-    (refines : inner.Refines outer) : Model polynomial inner where
+def restrictTo {polynomial : Polynomial} {outer inner : Box} {degree : RootDegree}
+    (model : Model polynomial outer degree) (refines : inner.Refines outer) : Model polynomial inner degree where
   value := model.value
   residual := model.residual
   residual_eq := model.residual_eq
@@ -281,7 +283,7 @@ theorem distance_le (sample : OverlapSample left right point)
     (leftInside : leftBox.Contains point) (rightInside : rightBox.Contains point) :
     normSq (sample.leftValue - sample.alignment.value) ≤
       6 * (left.bound + right.bound) * normSq sample.leftValue := by
-  apply sample.alignment.distance_le (parameter := polynomial.eval point) ?_ ?_ left.bound_small
+  apply sample.alignment.distance_le (parameter := polynomial.eval point) ?_ ?_ left.bound_sixteenth
   · rw [sample.leftValue_eq, ← left.residual_eq]
     exact left.residualBound point leftInside
   · rw [sample.rightValue_eq, ← right.residual_eq]
@@ -291,8 +293,8 @@ theorem distance_le (sample : OverlapSample left right point)
 theorem distance_lt_opposite (sample : OverlapSample left right point)
     (leftInside : leftBox.Contains point) (rightInside : rightBox.Contains point) :
     normSq (sample.leftValue - sample.alignment.value) < normSq (sample.leftValue + sample.alignment.value) := by
-  apply sample.alignment.distance_lt_opposite (parameter := polynomial.eval point) ?_ ?_ left.bound_small
-    right.bound_small
+  apply sample.alignment.distance_lt_opposite (parameter := polynomial.eval point) ?_ ?_ left.bound_sixteenth
+    right.bound_sixteenth
   · rw [sample.leftValue_eq, ← left.residual_eq]
     exact left.residualBound point leftInside
   · rw [sample.rightValue_eq, ← right.residual_eq]

@@ -52,62 +52,35 @@ variable (rightReadings : PointReadings rightData.anchors rightData.offsets righ
 variable (leftFirst : Fin leftSize) (rightFirst : Fin rightSize)
 variable (leftStart : leftPoints leftFirst = start) (rightStart : rightPoints rightFirst = start)
 
+set_option genInjectivity false in
 /-- One exact original attempt and gap-reading factory, with success derived on those same cached values. -/
-abbrev CachedGap :=
-  Σ attempted : {value : Attempt leftPoint rightPoint leftPointInside leftEntry rightEntry joined leftData rightData
-      leftReadings rightReadings leftFirst rightFirst leftStart rightStart (finish := finish) //
-    value = attempt leftPoint rightPoint leftPointInside leftEntry rightEntry joined leftData rightData
-      leftReadings rightReadings leftFirst rightFirst leftStart rightStart (finish := finish)},
-  {value : Attempt.GapReading attempted.val // value = Attempt.readGap attempted.val} × Attempt.Gap attempted.val
+structure CachedGap where
+  /-- The whole actual attempt and its original retained inputs. -/
+  attempted : Attempt leftPoint rightPoint leftPointInside leftEntry rightEntry joined leftData rightData
+    leftReadings rightReadings leftFirst rightFirst leftStart rightStart (finish := finish)
+  /-- The complete attempt is its original actual factory. -/
+  attempted_eq : attempted = attempt leftPoint rightPoint leftPointInside leftEntry rightEntry joined
+    leftData rightData leftReadings rightReadings leftFirst rightFirst leftStart rightStart (finish := finish)
+  /-- The same already computed success reading. -/
+  reading : Attempt.GapReading attempted
+  /-- The stored reading is the original readGap on the same retained attempt. -/
+  reading_eq : reading = Attempt.readGap attempted
+  /-- The successful old-bank difference without another primitive evaluation. -/
+  value : Canonical
+  /-- The scalar is the difference of the two original old reading occurrences. -/
+  value_eq : value = leftReadings.values leftFirst - rightReadings.values rightFirst
+  /-- The scalar belongs to the SAME actual successful preparation, never an uncovered replacement. -/
+  prepared : Attempt.PreparedGap attempted value
 
 /-- Execute one original covered attempt and one gap read, preserving both independent old numerical banks. -/
 def cacheGap (covered : EndInside leftData rightData leftReadings rightReadings leftFirst rightFirst
     (finish := finish)) :
     CachedGap leftPoint rightPoint leftPointInside leftEntry rightEntry joined leftData rightData
       leftReadings rightReadings leftFirst rightFirst leftStart rightStart (finish := finish) :=
-  let attempted : {value : Attempt leftPoint rightPoint leftPointInside leftEntry rightEntry joined leftData rightData
-      leftReadings rightReadings leftFirst rightFirst leftStart rightStart (finish := finish) //
-    value = attempt leftPoint rightPoint leftPointInside leftEntry rightEntry joined leftData rightData
-      leftReadings rightReadings leftFirst rightFirst leftStart rightStart (finish := finish)} :=
-    ⟨attempt leftPoint rightPoint leftPointInside leftEntry rightEntry joined leftData rightData
-      leftReadings rightReadings leftFirst rightFirst leftStart rightStart (finish := finish), rfl⟩
-  let reading : {value : Attempt.GapReading attempted.val // value = Attempt.readGap attempted.val} :=
-    ⟨Attempt.readGap attempted.val, rfl⟩
-  let gap := Attempt.gapOfCovered attempted.val reading.val covered
-  ⟨attempted, reading, gap⟩
-
-namespace CachedGap
-
-variable {leftPoint rightPoint leftPointInside leftEntry rightEntry joined leftData rightData}
-variable {leftReadings rightReadings leftFirst rightFirst leftStart rightStart}
-variable (cached : CachedGap leftPoint rightPoint leftPointInside leftEntry rightEntry joined leftData rightData
-  leftReadings rightReadings leftFirst rightFirst leftStart rightStart (finish := finish))
-
-/-- Read the whole actual attempt and its original retained inputs. -/
-@[expose] def attempted : Attempt leftPoint rightPoint leftPointInside leftEntry rightEntry joined leftData rightData
-    leftReadings rightReadings leftFirst rightFirst leftStart rightStart (finish := finish) := cached.1.val
-
-/-- Read the same already computed success reading. -/
-@[expose] def reading : Attempt.GapReading cached.attempted := cached.2.1.val
-
-/-- Read the successful old-bank difference without another primitive evaluation. -/
-@[expose] def value : Canonical := cached.2.2.val
-
-/-- The complete attempt is its original actual factory. -/
-theorem attempted_eq : cached.attempted = attempt leftPoint rightPoint leftPointInside leftEntry rightEntry joined
-    leftData rightData leftReadings rightReadings leftFirst rightFirst leftStart rightStart (finish := finish) :=
-  cached.1.property
-
-/-- The stored reading is the original readGap on the same retained attempt. -/
-theorem reading_eq : cached.reading = Attempt.readGap cached.attempted := cached.2.1.property
-
-/-- The scalar is the difference of the two original old reading occurrences. -/
-theorem value_eq : cached.value = leftReadings.values leftFirst - rightReadings.values rightFirst :=
-  cached.2.2.property.1
-
-/-- The scalar belongs to the SAME actual successful preparation, never an uncovered replacement. -/
-theorem prepared : Attempt.PreparedGap cached.attempted cached.value := cached.2.2.property.2
-
-end CachedGap
+  let attempted := attempt leftPoint rightPoint leftPointInside leftEntry rightEntry joined leftData rightData
+    leftReadings rightReadings leftFirst rightFirst leftStart rightStart (finish := finish)
+  let reading := Attempt.readGap attempted
+  let gap := Attempt.gapOfCovered attempted reading covered
+  ⟨attempted, rfl, reading, rfl, gap.val, gap.property.1, gap.property.2⟩
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData.DomainPrimitives.Junction

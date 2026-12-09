@@ -1,7 +1,7 @@
 module
 
 public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Phase.Order
-public import Purelib.Data.List.Permutation
+import Purelib.Data.List.Permutation
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Map
 import Purelib.Data.List.Pairwise

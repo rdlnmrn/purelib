@@ -5,6 +5,7 @@ public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.
 public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Collar.Exchange.Rank
 import Purelib.Data.List.Attach
 import Purelib.Data.List.Map
+import Purelib.Data.List.Permutation
 
 /-! # Exact ordering of the actual crossing occurrences in a collar
 

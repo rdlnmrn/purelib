@@ -1,5 +1,6 @@
 module
 
+import Purelib.Curves.Legendre.PicardFuchs.Clearance.Path
 public import Purelib.Curves.Legendre.Paths.AxisSegment
 public import Purelib.Curves.Legendre.Periods.Jets.Connection.Variation
 public import Purelib.Calculus.Linear.Euler.Blocks
@@ -12,6 +13,7 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Algebra.Recurrence.Affine.Constant
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
+meta import Purelib.Elab.ConstructiveInjectivity
 
 /-! # Independent connection execution on whole safe Legendre axes
 
@@ -89,10 +91,10 @@ private theorem gridFraction_in_unit (count index : Nat) (positive : 0 < count) 
       ((Cast.Order.natCast_le_direct (m := index) (n := count) before).trans_eq
         (Field.one_mul _).symm)⟩
 
-/-- Every actual finite grid coefficient is bounded by the same precomputed whole-axis ceiling. -/
-theorem connectionCoefficients_le (count : Nat) (positive : 0 < count) (index : Nat) (before : index < count) :
+/-- Every actual finite grid coefficient, including the terminal vertex, is bounded by the whole-axis ceiling. -/
+theorem connectionCoefficients_le (count : Nat) (positive : 0 < count) (index : Nat) (before : index ≤ count) :
     Norm.matrix (segment.connectionCoefficients count index) ≤ safe.connectionCoefficientCeiling := by
-  have unit := gridFraction_in_unit count index positive (Nat.le_of_lt before)
+  have unit := gridFraction_in_unit count index positive before
   exact (Connection.alongMatrix_norm _ _).trans_le
     (mul_le_mul_of_nonneg_left_direct (safe.connectionMatrix_le _ unit.1 unit.2)
       (Norm.Basic.normSq_nonneg (finish - start)))
@@ -268,18 +270,32 @@ theorem reverseConnectionCoefficients_defect_le (count index : Nat) (positive : 
   rewrite [width, complement] at bound
   exact bound
 
+set_option genInjectivity false in
 /-- The actual selected coarse/fine counts and independently computed Euler endpoint with their whole factories.
 
-The coarse subtype binds the original interval selector. The fine count
+The coarse field binds the original interval selector. The fine count
 retains that coarse count times the requested refinement and its positive
 bound. The endpoint retains the full execution on that same grid.
 -/
-@[expose] def ConnectionPreparation (refinement : Nat) (initial : Vec Canonical 2) : Type _ :=
-  Σ coarse : {value : Nat // value = Euler.intervalCount 2 safe.connectionCoefficientCeiling
-      safe.connectionCoefficientCeiling_nonnegative},
-  Σ count : {value : Nat // value = coarse.val * refinement ∧ 0 < value},
-    {value : Vec Canonical 2 // value = Euler.trace (segment.connectionCoefficients count.val)
-      (fun _ => 1 / (count.val : Rational)) initial count.val}
+structure ConnectionPreparation (refinement : Nat) (initial : Vec Canonical 2) where
+  /-- The computed coarse interval count. -/
+  coarse : Nat
+  /-- The retained coarse count is its whole original interval-selector result. -/
+  coarse_eq : coarse = Euler.intervalCount 2 safe.connectionCoefficientCeiling
+    safe.connectionCoefficientCeiling_nonnegative
+  /-- The actual fine count retained before coefficient execution. -/
+  count : Nat
+  /-- The retained fine count is the selected coarse count times the requested refinement. -/
+  count_mul : count = coarse * refinement
+  /-- The actual retained grid has a positive fine count. -/
+  count_positive : 0 < count
+  /-- The independently executed connection endpoint. -/
+  value : Vec Canonical 2
+  /-- The retained endpoint is its original whole Euler execution on the retained actual grid. -/
+  value_eq : value = Euler.trace (segment.connectionCoefficients count)
+    (fun _ => 1 / (count : Rational)) initial count
+
+constructive_injectivity ConnectionPreparation
 
 /-- Execute the original axis from an already retained whole-axis interval selection.
 
@@ -298,8 +314,8 @@ def prepareConnectionFromCoarse
   let coefficients := segment.connectionCoefficients count
   let widths := fun _ : Nat => 1 / (count : Rational)
   let value := Euler.traceForward coefficients widths initial count
-  ⟨coarse, ⟨count, rfl, Nat.mul_pos coarsePositive positive⟩,
-    ⟨value, Euler.traceForward_eq coefficients widths initial count⟩⟩
+  ⟨coarse.val, coarse.property, count, rfl, Nat.mul_pos coarsePositive positive,
+    value, Euler.traceForward_eq coefficients widths initial count⟩
 
 /-- Construct the independent axis connection endpoint from its actual clearances and a positive refinement.
 
@@ -329,31 +345,11 @@ namespace ConnectionPreparation
 variable {safe} {refinement : Nat} {initial : Vec Canonical 2}
 variable (prepared : safe.ConnectionPreparation refinement initial)
 
-/-- Read the same computed coarse count without repeating its interval search. -/
-@[expose] def coarse : Nat := prepared.1.val
-
-/-- The retained coarse count is its whole original interval-selector result. -/
-theorem coarse_eq : prepared.coarse = Euler.intervalCount 2 safe.connectionCoefficientCeiling
-    safe.connectionCoefficientCeiling_nonnegative := prepared.1.property
-
-/-- Read the same actual fine count retained before coefficient execution. -/
-@[expose] def count : Nat := prepared.2.1.val
-
 /-- The same retained fine count is the selected coarse count times the actual requested refinement. -/
 theorem count_eq : prepared.count =
     Euler.intervalCount 2 safe.connectionCoefficientCeiling safe.connectionCoefficientCeiling_nonnegative *
       refinement :=
-  prepared.2.1.property.1.trans (congrArg (fun value : Nat => value * refinement) prepared.coarse_eq)
-
-/-- The actual retained grid has a positive fine count. -/
-theorem count_positive : 0 < prepared.count := prepared.2.1.property.2
-
-/-- Read the same independently executed connection endpoint. -/
-@[expose] def value : Vec Canonical 2 := prepared.2.2.val
-
-/-- The retained endpoint is its original whole Euler execution on the retained actual grid. -/
-theorem value_eq : prepared.value = Euler.trace (segment.connectionCoefficients prepared.count)
-    (fun _ => 1 / (prepared.count : Rational)) initial prepared.count := prepared.2.2.property
+  prepared.count_mul.trans (congrArg (fun value : Nat => value * refinement) prepared.coarse_eq)
 
 /-- Exact count transport reads the same endpoint on the original selected grid without executing it again. -/
 theorem trace_eq : prepared.value =
@@ -383,18 +379,25 @@ Both original initial vectors and endpoint caches remain separate.
 The coefficient ceiling and coarse interval count pay growth internally;
 the actual original traces have zero local defects.
 -/
-theorem difference_le (positive : 0 < refinement) {otherInitial : Vec Canonical 2}
+theorem difference_le {otherInitial : Vec Canonical 2}
     (other : safe.ConnectionPreparation refinement otherInitial) :
     Norm.vector (zipWith (fun first last => first - last) prepared.value other.value) ≤
       Algebra.Recurrence.Affine.iterate (fun _ => 2) (fun _ => 0) 1
         (Euler.intervalCount 2 safe.connectionCoefficientCeiling safe.connectionCoefficientCeiling_nonnegative) *
       Norm.vector (zipWith (fun first last => first - last) initial otherInitial) := by
+  have positive : 0 < refinement := by
+    have posProd : 0 < prepared.coarse * refinement := prepared.count_mul ▸ prepared.count_positive
+    revert posProd
+    generalize prepared.coarse = c
+    cases refinement with
+    | zero => intro h; rw [Nat.mul_zero] at h; exact (Nat.lt_irrefl 0 h).elim
+    | succ k => intro _; exact Nat.zero_lt_succ k
   let coarse := Euler.intervalCount 2 safe.connectionCoefficientCeiling
     safe.connectionCoefficientCeiling_nonnegative
   have bound := Euler.trace_difference_blocks_le (segment.connectionCoefficients (coarse * refinement))
     initial otherInitial safe.connectionCoefficientCeiling safe.connectionCoefficientCeiling_nonnegative
     refinement positive (fun index before => safe.connectionCoefficients_le (coarse * refinement)
-      (Nat.mul_pos (Euler.intervalCount_positive 2 _ _) positive) index before)
+      (Nat.mul_pos (Euler.intervalCount_positive 2 _ _) positive) index (Nat.le_of_lt before))
   have same := congrArg₂ (fun first last : Vec Canonical 2 =>
     Norm.vector (zipWith (fun left right => left - right) first last) ≤
       Algebra.Recurrence.Affine.iterate (fun _ => 2) (fun _ => 0) 1 coarse *
@@ -408,15 +411,15 @@ theorem difference_le (positive : 0 < refinement) {otherInitial : Vec Canonical 
 
 /-- The cached coarse-count amplification is nonnegative. -/
 theorem amplification_nonnegative : 0 ≤ prepared.amplification :=
-  Algebra.Recurrence.Affine.iterate_nonnegative _ _ _ _ (by decide +kernel)
-    (fun _ _ => by decide +kernel) (fun _ _ => by decide +kernel)
+  Algebra.Recurrence.Affine.iterate_nonnegative _ _ _ _ zero_le_one
+    (fun _ _ => (Cast.Order.natCast_pos_direct Nat.zero_lt_two).le) (fun _ _ => le_rfl)
 
 /-- Two retained axis endpoints satisfy initial-value stability with the first cache's actual growth factor. -/
-theorem difference_le_amplification (positive : 0 < refinement) {otherInitial : Vec Canonical 2}
+theorem difference_le_amplification (_positive : 0 < refinement) {otherInitial : Vec Canonical 2}
     (other : safe.ConnectionPreparation refinement otherInitial) :
     Norm.vector (zipWith (fun first last => first - last) prepared.value other.value) ≤
       prepared.amplification * Norm.vector (zipWith (fun first last => first - last) initial otherInitial) := by
-  have bound := prepared.difference_le positive other
+  have bound := prepared.difference_le other
   have same := congrArg (fun count : Nat =>
     Norm.vector (zipWith (fun first last => first - last) prepared.value other.value) ≤
       Algebra.Recurrence.Affine.iterate (fun _ => 2) (fun _ => 0) 1 count *

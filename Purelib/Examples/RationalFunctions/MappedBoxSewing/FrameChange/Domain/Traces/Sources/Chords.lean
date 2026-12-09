@@ -76,7 +76,7 @@ open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 namespace Chords
 /-- The same actual composed trace denominator is globally one by its original retained coefficient table. -/
 public theorem domain (side : Fin 4) (time : Rational) :
-    (retained.get side).outputCurve.denominatorAt time ≠ 0 := by
+    (retained.get side).output.outputCurve.denominatorAt time ≠ 0 := by
   rewrite [output_curve_original, denominator_value]
   decide
 /-- Construct only missing shared chord geometry on each same retained original physical cover. -/
@@ -85,7 +85,7 @@ public theorem domain (side : Fin 4) (time : Rational) :
 /-- Original strict source cells keep their same actual physical-curve denominator domains. -/
 public theorem domains (side : Fin 4) (index : Fin (leaves.get side).length) (time : Rational)
     (_inside : ((leaves.get side)[index.val]'index.isLt).1.Contains time) :
-    (retained.get side).outputCurve.denominatorAt time ≠ 0 := domain side time
+    (retained.get side).output.outputCurve.denominatorAt time ≠ 0 := domain side time
 /-- Compute only the missing source coefficient arrays from the same shared geometric endpoint and floor caches. -/
 @[expose] public def coefficients : DependentVector (fun side => SegmentSources.Coefficients
     (geometry.get side).first (geometry.get side).last (geometry.get side).minima) := .ofFn fun side =>
@@ -93,7 +93,7 @@ public theorem domains (side : Fin 4) (index : Fin (leaves.get side).length) (ti
   SegmentSources.Coefficients.prepare actual.first actual.last actual.minima
 /-- The raw chord source bank retains its same original physical source cells and exact quotient-cache indices. -/
 @[expose] public def Bank (side : Fin 4) : Type 1 := SegmentSources
-  (fun _ => (retained.get side).outputCurve)
+  (fun _ => (retained.get side).output.outputCurve)
   (fun index => ((leaves.get side)[index.val]'index.isLt).1)
   (geometry.get side).source (geometry.get side).cell (geometry.get side).first (geometry.get side).last
   (geometry.get side).first_point (geometry.get side).last_point (domains side)
@@ -109,7 +109,7 @@ public theorem domains (side : Fin 4) (index : Fin (leaves.get side).length) (ti
   (coefficients.get side).blocks (coefficients.get side).block_original
 /-- Genuine retained physical geometry derives only the missing original raw-chord programs, views and heads. -/
 public def prepare (side : Fin 4) : Bank side := SegmentSources.ofCoefficients
-  (fun _ => (retained.get side).outputCurve)
+  (fun _ => (retained.get side).output.outputCurve)
   (fun index => ((leaves.get side)[index.val]'index.isLt).1)
   (geometry.get side).source (geometry.get side).cell (geometry.get side).first (geometry.get side).last
   (geometry.get side).first_point (geometry.get side).last_point (domains side)

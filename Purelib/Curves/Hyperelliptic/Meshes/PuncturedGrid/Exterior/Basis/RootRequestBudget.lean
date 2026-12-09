@@ -17,7 +17,7 @@ import Purelib.Integration.Budget.Path.Aggregation
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Riemann.Normalization.InverseRootPolynomial
-public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.HierarchicalRequest
+public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.HierarchicalTargets
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -58,26 +58,7 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfacePreparation
     regular domains program}
 
-variable {bounds : Charts.Reciprocal.ReciprocalPaddedInverse.UniformBounds regular.padded}
-  {retained : Preparation.CommonBasisPreparation prepared}
-  {basis : Charts.Reciprocal.ReciprocalPaddedBasisBounds.BasisBounds bounds}
-  {target coefficientTarget : InverseRootPolynomial.Coordinate} {coverFloor floor index minimum stage
-    energyFloor radialDepth : Nat}
-  {box : Rational.Box} {capSample : Charts.Reciprocal.Cap.Primitives.Sample cap
-    differential index box}
-  {polynomials : CapBasisEnergy.RegularBasisPolynomials cap index box}
-
 namespace CommonBasisRequest
-
-variable {request : Preparation.CommonBasisRequest retained basis
-  target coefficientTarget coverFloor floor}
-  {plans : request.Plans capSample polynomials minimum} {inputs : retained.Inputs index}
-  {readings : Charts.Reciprocal.Disk.Basis.CommonParentPlans.Readings retained.anchors retained.sources
-    request.schedule.bank plans inputs stage}
-
-variable {fans : Connection.CommonBasisRequest.FanPreparation request
-  plans inputs readings energyFloor}
-  {coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus}
 
 namespace Sampled
 

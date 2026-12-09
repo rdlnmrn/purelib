@@ -10,7 +10,7 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Bounds.Quarter
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-public import Purelib.Data.Rat.Fraction.Order.Field
+import Purelib.Data.Rat.Fraction.Order.Field
 public import Purelib.Approximation.Gaussian.Process.Addition
 import Init.Prelude
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic

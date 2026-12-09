@@ -6,7 +6,7 @@ import Purelib.Approximation.Gaussian.Division.Cancellation
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Bridge
-public import Purelib.Data.Gaussian.Norm.Separation
+import Purelib.Data.Gaussian.Norm.Separation
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 import Purelib.Approximation.Gaussian.Name.Sampling
@@ -52,8 +52,8 @@ theorem upper_positive (right : CoherentNamed) : 0 < upper right := by
   exact Order.Arithmetic.mul_pos_direct (by decide) ((by decide : (0 : Rational) < 1).trans_le shifted)
 
 set_option genInjectivity false in
-/-- Cached original operand observations and budgets certifying separation of the first product factor. -/
-structure Observation (left right : CoherentNamed) (point : Basic.Canonical) where
+/-- Retained original operands, nonzero comparison point, and supplied product identity. -/
+structure Inputs (left right : CoherentNamed) (point : Basic.Canonical) where
   /-- The entire original first operand retained as executable data. -/
   first : CoherentNamed
   /-- The retained first operand is the original input owner. -/
@@ -68,30 +68,85 @@ structure Observation (left right : CoherentNamed) (point : Basic.Canonical) whe
   value_eq : value = point
   /-- The supplied operational relation between the original product and exact point. -/
   identity : NamedEquivalent (CoherentNamed.mul left right).name (Coherence.exact point).name
-  /-- The cached point squared norm. -/
-  norm : Rational
+
+set_option genInjectivity false in
+/-- Defining equations and positivity laws for cached factor-separation budgets. -/
+structure BudgetsLaws (right : CoherentNamed) (point : Basic.Canonical)
+    (norm bound target precision : Rational) : Prop where
   /-- The squared norm is computed from the same original point. -/
   norm_eq : norm = Norm.Basic.normSq point
   /-- The cached norm is strictly positive. -/
   norm_positive : 0 < norm
-  /-- The actual cached second operand witness bound. -/
-  bound : Rational
   /-- The bound uses the original second operand's centre bound. -/
   bound_eq : bound = upper right
   /-- The cached witness bound is strictly positive. -/
   bound_positive : 0 < bound
-  /-- The product-comparison squared tolerance. -/
-  target : Rational
   /-- The comparison tolerance pays one sixteenth of the retained norm. -/
   target_eq : target = norm / 16
   /-- The comparison request is strictly positive. -/
   target_positive : 0 < target
-  /-- The extra original first operand squared-radius request. -/
-  precision : Rational
   /-- The operand request pays the same comparison tolerance and second factor bound. -/
   precision_eq : precision = target / (4 * bound)
   /-- The extra operand request is strictly positive. -/
   precision_positive : 0 < precision
+
+set_option genInjectivity false in
+/-- Cached positive norm, witness upper bound, comparison tolerance, and operand precision budgets. -/
+structure Budgets (right : CoherentNamed) (point : Basic.Canonical) where
+  /-- The cached point squared norm. -/
+  norm : Rational
+  /-- The actual cached second operand witness bound. -/
+  bound : Rational
+  /-- The product-comparison squared tolerance. -/
+  target : Rational
+  /-- The extra original first operand squared-radius request. -/
+  precision : Rational
+  /-- Defining equations and positivity laws for these budgets. -/
+  laws : BudgetsLaws right point norm bound target precision
+
+namespace Budgets
+
+variable {right : CoherentNamed} {point : Basic.Canonical}
+
+/-- The squared norm is computed from the same original point. -/
+theorem norm_eq (budgets : Budgets right point) : budgets.norm = Norm.Basic.normSq point :=
+  budgets.laws.norm_eq
+
+/-- The cached norm is strictly positive. -/
+theorem norm_positive (budgets : Budgets right point) : 0 < budgets.norm :=
+  budgets.laws.norm_positive
+
+/-- The bound uses the original second operand's centre bound. -/
+theorem bound_eq (budgets : Budgets right point) : budgets.bound = upper right :=
+  budgets.laws.bound_eq
+
+/-- The cached witness bound is strictly positive. -/
+theorem bound_positive (budgets : Budgets right point) : 0 < budgets.bound :=
+  budgets.laws.bound_positive
+
+/-- The comparison tolerance pays one sixteenth of the retained norm. -/
+theorem target_eq (budgets : Budgets right point) : budgets.target = budgets.norm / 16 :=
+  budgets.laws.target_eq
+
+/-- The comparison request is strictly positive. -/
+theorem target_positive (budgets : Budgets right point) : 0 < budgets.target :=
+  budgets.laws.target_positive
+
+/-- The operand request pays the same comparison tolerance and second factor bound. -/
+theorem precision_eq (budgets : Budgets right point) :
+    budgets.precision = budgets.target / (4 * budgets.bound) :=
+  budgets.laws.precision_eq
+
+/-- The extra operand request is strictly positive. -/
+theorem precision_positive (budgets : Budgets right point) : 0 < budgets.precision :=
+  budgets.laws.precision_positive
+
+end Budgets
+
+set_option genInjectivity false in
+/-- Cached sampled product approximation, finite comparison, and refined common sample stage. -/
+structure ComparisonStage (left right : CoherentNamed) (point : Basic.Canonical)
+    (target precision : Rational) where
   /-- The actual canonical equal-index product approximation. -/
   product : ApproximationData
   /-- The cached approximation uses these same original operand names. -/
@@ -104,6 +159,10 @@ structure Observation (left right : CoherentNamed) (point : Basic.Canonical) whe
   index_eq : index = Search.firstQuarterBelow 1 comparison.leftIndex precision
   /-- The common index meets the retained comparison's original product stage. -/
   index_ge : comparison.leftIndex ≤ index
+
+set_option genInjectivity false in
+/-- Cached original first-operand sampling state, witness, and enclosure radius at the common stage. -/
+structure FirstSample (left : CoherentNamed) (index : Nat) (precision : Rational) where
   /-- The original first operand state and canonical retry position. -/
   source : Refinement.State left
   /-- The retained source is the exact original canonical sampling state. -/
@@ -111,29 +170,47 @@ structure Observation (left right : CoherentNamed) (point : Basic.Canonical) whe
   /-- The retained canonical retry position follows all performed sampling steps. -/
   next_eq : source.nextIndex = index + 1
   /-- The cached first operand witness. -/
-  firstWitness : Basic.Canonical
+  witness : Basic.Canonical
   /-- The witness is read from the same cached source state. -/
-  firstWitness_eq : firstWitness = (left.name.process.witness source.source).val
+  witness_eq : witness = (left.name.process.witness source.source).val
   /-- The cached witness is possible at the actual retained first operand state. -/
-  first_possible : left.name.process.Possible source.source firstWitness
-  /-- The cached original second operand sampling state. -/
-  secondSource : right.name.process.State
-  /-- The second operand state uses the same original common sample index. -/
-  secondSource_eq : secondSource = Process.Sampling.stateAt right.name.process right.name.state index
-  /-- The cached second operand witness. -/
-  secondWitness : Basic.Canonical
-  /-- The witness is read from the actual cached second operand state. -/
-  secondWitness_eq : secondWitness = (right.name.process.witness secondSource).val
-  /-- The cached second operand witness meets the retained original bound. -/
-  second_bounded : Norm.Basic.normSq secondWitness ≤ bound
+  possible : left.name.process.Possible source.source witness
   /-- The cached first operand enclosure radius. -/
   radius : Rational
   /-- The radius is read from the same original retained first operand state. -/
   radius_eq : radius = (left.name.process.ball source.source).radiusSq
   /-- The actual retained source meets the extra operand precision request. -/
   radius_lt : radius < precision
+
+set_option genInjectivity false in
+/-- Cached original second-operand sampling state, witness, and upper norm bound at the common stage. -/
+structure SecondSample (right : CoherentNamed) (index : Nat) (bound : Rational) where
+  /-- The cached original second operand sampling state. -/
+  source : right.name.process.State
+  /-- The second operand state uses the same original common sample index. -/
+  source_eq : source = Process.Sampling.stateAt right.name.process right.name.state index
+  /-- The cached second operand witness. -/
+  witness : Basic.Canonical
+  /-- The witness is read from the actual cached second operand state. -/
+  witness_eq : witness = (right.name.process.witness source).val
+  /-- The cached second operand witness meets the retained original bound. -/
+  bounded : Norm.Basic.normSq witness ≤ bound
+
+set_option genInjectivity false in
+/-- Cached original operand observations and budgets certifying separation of the first product factor. -/
+structure Observation (left right : CoherentNamed) (point : Basic.Canonical) where
+  /-- Retained original operands, comparison point, and supplied product identity. -/
+  inputs : Inputs left right point
+  /-- Retained positive norm, witness bound, comparison tolerance, and operand precision budgets. -/
+  budgets : Budgets right point
+  /-- Retained product approximation, comparison, and common sampling stage. -/
+  stage : ComparisonStage left right point budgets.target budgets.precision
+  /-- Retained first-operand sampling state, witness, and enclosure radius. -/
+  firstSample : FirstSample left stage.index budgets.precision
+  /-- Retained second-operand sampling state, witness, and upper bound. -/
+  secondSample : SecondSample right stage.index budgets.bound
   /-- The actual cached operand witnesses meet the retained product-comparison tolerance. -/
-  product_close : Norm.Basic.normSq (firstWitness * secondWitness - point) < target
+  product_close : Norm.Basic.normSq (firstSample.witness * secondSample.witness - point) < budgets.target
 
 constructive_injectivity Observation
 
@@ -169,132 +246,139 @@ constructive_injectivity Observation
   have close := comparison.close indexGe (Nat.le_refl comparison.rightIndex)
   change Norm.Basic.normSq (firstWitness * secondWitness - point) < target at close
   exact
-    { first := left
-      first_eq := rfl
-      second := right
-      second_eq := rfl
-      value := point
-      value_eq := rfl
-      identity := identity
-      norm := norm
-      norm_eq := rfl
-      norm_positive := normPositive
-      bound := bound
-      bound_eq := rfl
-      bound_positive := boundPositive
-      target := target
-      target_eq := rfl
-      target_positive := targetPositive
-      precision := precision
-      precision_eq := rfl
-      precision_positive := precisionPositive
-      product := product
-      product_eq := rfl
-      comparison := comparison
-      index := index
-      index_eq := rfl
-      index_ge := indexGe
-      source := source
-      source_eq := Refinement.State.sampled_source left index
-      next_eq := Refinement.State.sampled_nextIndex left index
-      firstWitness := firstWitness
-      firstWitness_eq := rfl
-      first_possible := (left.name.process.witness sourceState).property
-      secondSource := secondSource
-      secondSource_eq := rfl
-      secondWitness := secondWitness
-      secondWitness_eq := rfl
-      second_bounded := Process.Sampling.witnessAt_bounded right.name.process right.name.state index
-      radius := radius
-      radius_eq := rfl
-      radius_lt := (Refinement.State.sampled_accurate left index).trans indexAccurate
+    { inputs :=
+        { first := left
+          first_eq := rfl
+          second := right
+          second_eq := rfl
+          value := point
+          value_eq := rfl
+          identity := identity }
+      budgets :=
+        { norm := norm
+          bound := bound
+          target := target
+          precision := precision
+          laws :=
+            { norm_eq := rfl
+              norm_positive := normPositive
+              bound_eq := rfl
+              bound_positive := boundPositive
+              target_eq := rfl
+              target_positive := targetPositive
+              precision_eq := rfl
+              precision_positive := precisionPositive } }
+      stage :=
+        { product := product
+          product_eq := rfl
+          comparison := comparison
+          index := index
+          index_eq := rfl
+          index_ge := indexGe }
+      firstSample :=
+        { source := source
+          source_eq := Refinement.State.sampled_source left index
+          next_eq := Refinement.State.sampled_nextIndex left index
+          witness := firstWitness
+          witness_eq := rfl
+          possible := (left.name.process.witness sourceState).property
+          radius := radius
+          radius_eq := rfl
+          radius_lt := (Refinement.State.sampled_accurate left index).trans indexAccurate }
+      secondSample :=
+        { source := secondSource
+          source_eq := rfl
+          witness := secondWitness
+          witness_eq := rfl
+          bounded := Process.Sampling.witnessAt_bounded right.name.process right.name.state index }
       product_close := close }
 
 /-- Four retained product tolerances equal one quarter of the same cached point norm. -/
 theorem Observation.four_target {left right : CoherentNamed} {point : Basic.Canonical}
-    (observation : Observation left right point) : 4 * observation.target = observation.norm / 4 := by
+    (observation : Observation left right point) : 4 * observation.budgets.target = observation.budgets.norm / 4 := by
   apply Field.mul_right_cancel_of_ne (c := (4 : Rational)) (by decide)
   calc
-    (4 * observation.target) * 4 = observation.target * 16 := by ring1
-    _ = observation.norm := by
-      rewrite [observation.target_eq]
+    (4 * observation.budgets.target) * 4 = observation.budgets.target * 16 := by ring1
+    _ = observation.budgets.norm := by
+      rewrite [observation.budgets.target_eq]
       exact Field.div_mul_cancel_of_ne _ _ (by decide)
-    _ = (observation.norm / 4) * 4 := (Field.div_mul_cancel_of_ne _ _ (by decide)).symm
+    _ = (observation.budgets.norm / 4) * 4 := (Field.div_mul_cancel_of_ne _ _ (by decide)).symm
 
 /-- Every original candidate at the cached first operand state meets the computed positive factor lower bound. -/
 theorem Observation.candidate_lower {left right : CoherentNamed} {point : Basic.Canonical}
     (observation : Observation left right point) {value : Basic.Canonical}
-    (possible : left.name.process.Possible observation.source.source value) :
-    observation.norm / 4 / observation.bound ≤ Norm.Basic.normSq value := by
-  let center := (left.name.process.ball observation.source.source).center
+    (possible : left.name.process.Possible observation.firstSample.source.source value) :
+    observation.budgets.norm / 4 / observation.budgets.bound ≤ Norm.Basic.normSq value := by
+  let budgets := observation.budgets
+  let first := observation.firstSample
+  let second := observation.secondSample
+  let center := (left.name.process.ball first.source.source).center
   have valueInside := left.name.process.possible_inside possible
-  have witnessInside := left.name.process.possible_inside observation.first_possible
+  have witnessInside := left.name.process.possible_inside first.possible
   change Norm.Basic.normSq (value - center) ≤ _ at valueInside
-  change Norm.Basic.normSq (observation.firstWitness - center) ≤ _ at witnessInside
-  rewrite [← observation.radius_eq] at valueInside witnessInside
-  have reverseInside : Norm.Basic.normSq (center - observation.firstWitness) ≤ observation.radius := by
+  change Norm.Basic.normSq (first.witness - center) ≤ _ at witnessInside
+  rewrite [← first.radius_eq] at valueInside witnessInside
+  have reverseInside : Norm.Basic.normSq (center - first.witness) ≤ first.radius := by
     rewrite [Norm.Bounds.normSq_sub_symm]
     exact witnessInside
-  have deviation : Norm.Basic.normSq (value - observation.firstWitness) ≤ 4 * observation.radius := by
+  have deviation : Norm.Basic.normSq (value - first.witness) ≤ 4 * first.radius := by
     calc
-      Norm.Basic.normSq (value - observation.firstWitness) ≤
-          2 * (Norm.Basic.normSq (value - center) + Norm.Basic.normSq (center - observation.firstWitness)) :=
-        Norm.Bounds.normSq_sub_le_via value center observation.firstWitness
-      _ ≤ 2 * (observation.radius + observation.radius) :=
+      Norm.Basic.normSq (value - first.witness) ≤
+          2 * (Norm.Basic.normSq (value - center) + Norm.Basic.normSq (center - first.witness)) :=
+        Norm.Bounds.normSq_sub_le_via value center first.witness
+      _ ≤ 2 * (first.radius + first.radius) :=
         Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
           (Order.Arithmetic.add_le_add_direct valueInside reverseInside) (by decide)
-      _ = 4 * observation.radius := by ring1
-  have radiusNonnegative : 0 ≤ observation.radius := by
-    rewrite [observation.radius_eq]
-    exact (left.name.process.ball observation.source.source).radiusSq_nonneg
-  have denominatorPositive : 0 < 4 * observation.bound :=
-    Order.Arithmetic.mul_pos_direct (by decide) observation.bound_positive
-  have movement : Norm.Basic.normSq
-      ((value - observation.firstWitness) * observation.secondWitness) < observation.target := by
+      _ = 4 * first.radius := by ring1
+  have radiusNonnegative : 0 ≤ first.radius := by
+    rewrite [first.radius_eq]
+    exact (left.name.process.ball first.source.source).radiusSq_nonneg
+  have denominatorPositive : 0 < 4 * budgets.bound :=
+    Order.Arithmetic.mul_pos_direct (by decide) budgets.bound_positive
+  have movement : Norm.Basic.normSq ((value - first.witness) * second.witness) < budgets.target := by
     calc
-      Norm.Basic.normSq ((value - observation.firstWitness) * observation.secondWitness) =
-          Norm.Basic.normSq (value - observation.firstWitness) * Norm.Basic.normSq observation.secondWitness :=
+      Norm.Basic.normSq ((value - first.witness) * second.witness) =
+          Norm.Basic.normSq (value - first.witness) * Norm.Basic.normSq second.witness :=
         Norm.Basic.normSq_mul _ _
-      _ ≤ (4 * observation.radius) * observation.bound :=
-        Order.Arithmetic.mul_le_mul_direct deviation observation.second_bounded
-          (Norm.Basic.normSq_nonneg observation.secondWitness)
+      _ ≤ (4 * first.radius) * budgets.bound :=
+        Order.Arithmetic.mul_le_mul_direct deviation second.bounded
+          (Norm.Basic.normSq_nonneg second.witness)
           (Order.Arithmetic.mul_nonneg_direct (by decide) radiusNonnegative)
-      _ = observation.radius * (4 * observation.bound) := by ring1
-      _ < observation.precision * (4 * observation.bound) :=
-        Order.Arithmetic.mul_lt_mul_of_pos_right_direct observation.radius_lt denominatorPositive
-      _ = observation.target := by
-        rewrite [observation.precision_eq]
+      _ = first.radius * (4 * budgets.bound) := by ring1
+      _ < budgets.precision * (4 * budgets.bound) :=
+        Order.Arithmetic.mul_lt_mul_of_pos_right_direct first.radius_lt denominatorPositive
+      _ = budgets.target := by
+        rewrite [budgets.precision_eq]
         exact Field.div_mul_cancel_of_ne _ _ denominatorPositive.ne'
-  have movement_eq : value * observation.secondWitness - observation.firstWitness * observation.secondWitness =
-      (value - observation.firstWitness) * observation.secondWitness := by ring1
-  have productClose : Norm.Basic.normSq (value * observation.secondWitness - point) <
-      4 * observation.target := by
+  have movement_eq : value * second.witness - first.witness * second.witness =
+      (value - first.witness) * second.witness := by ring1
+  have productClose : Norm.Basic.normSq (value * second.witness - point) < 4 * budgets.target := by
     calc
-      Norm.Basic.normSq (value * observation.secondWitness - point) ≤
-          2 * (Norm.Basic.normSq (value * observation.secondWitness -
-            observation.firstWitness * observation.secondWitness) +
-            Norm.Basic.normSq (observation.firstWitness * observation.secondWitness - point)) :=
+      Norm.Basic.normSq (value * second.witness - point) ≤
+          2 * (Norm.Basic.normSq (value * second.witness - first.witness * second.witness) +
+            Norm.Basic.normSq (first.witness * second.witness - point)) :=
         Norm.Bounds.normSq_sub_le_via _ _ _
-      _ < 2 * (observation.target + observation.target) := by
+      _ < 2 * (budgets.target + budgets.target) := by
         rewrite [movement_eq]
         exact Order.Arithmetic.mul_lt_mul_of_pos_left_direct (by decide)
           (Order.Arithmetic.add_lt_add_direct movement observation.product_close)
-      _ = 4 * observation.target := by ring1
+      _ = 4 * budgets.target := by ring1
   rewrite [observation.four_target] at productClose
-  have reverseClose : Norm.Basic.normSq (point - value * observation.secondWitness) ≤ Norm.Basic.normSq point / 4 := by
-    rewrite [Norm.Bounds.normSq_sub_symm, ← observation.norm_eq]
+  have reverseClose : Norm.Basic.normSq (point - value * second.witness) ≤ Norm.Basic.normSq point / 4 := by
+    rewrite [Norm.Bounds.normSq_sub_symm, ← budgets.norm_eq]
     exact productClose.le
-  have productLower := Norm.Bounds.quarter_normSq_le_of_close point (value * observation.secondWitness) reverseClose
-  rewrite [← observation.norm_eq] at productLower
-  exact Norm.Bounds.factor_normSq_lower observation.bound_positive observation.second_bounded productLower
+  have productLower := Norm.Bounds.quarter_normSq_le_of_close point (value * second.witness) reverseClose
+  rewrite [← budgets.norm_eq] at productLower
+  exact Norm.Bounds.factor_normSq_lower budgets.bound_positive second.bounded productLower
 
 /-- The retained observation gives candidate apartness throughout the future of its original first operand state. -/
 def Observation.evidence {left right : CoherentNamed} {point : Basic.Canonical}
     (observation : Observation left right point) :
-    Process.Apart.Possible.PossibleApart (Process.Based.based left.name.process observation.source.source) where
-  lowerSq := observation.norm / 4 / observation.bound
+    Process.Apart.Possible.PossibleApart
+      (Process.Based.based left.name.process observation.firstSample.source.source) where
+  lowerSq := observation.budgets.norm / 4 / observation.budgets.bound
   positive := Order.Field.div_pos_direct
-    (Order.Field.div_pos_direct observation.norm_positive (by decide)) observation.bound_positive
+    (Order.Field.div_pos_direct observation.budgets.norm_positive (by decide)) observation.budgets.bound_positive
   lower := by
     intro state value possible
     exact observation.candidate_lower (state.persists possible)
@@ -302,7 +386,7 @@ def Observation.evidence {left right : CoherentNamed} {point : Basic.Canonical}
 /-- Prepare the original first operand using the same retained source and computed candidate lower bound. -/
 def Observation.prepare {left right : CoherentNamed} {point : Basic.Canonical}
     (observation : Observation left right point) : Prepared left :=
-  Prepared.ofEvidence observation.source observation.evidence
+  Prepared.ofEvidence observation.firstSample.source observation.evidence
 
 end Purelib.Approximation.Gaussian.Division.Prepared.Factor
 

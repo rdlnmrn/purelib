@@ -11,7 +11,6 @@ import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Riemann.Meshes.GridLiftedMesh
 public import Purelib.Topology.Mesh.QuadrilateralDual
 import Purelib.Data.Gaussian.Basic
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Riemann.Meshes.GridLiftedFaces
 import Purelib.Topology.Polygon.Stokes

@@ -260,6 +260,21 @@ theorem faceAt_oldFace_quadrances (original : FaceBank owner sourceInputs) (chec
     rewrite (config := {transparency := .default}) [Face.reindex_quadrances, originalFace_oldFace]
     rfl
 
+set_option genInjectivity false in
+/-- One retained original incident face together with its lookup equation and local two-child split cache. -/
+structure ParentSplit (original : FaceBank owner sourceInputs) (checked : Incidence sourceGluing)
+    (selected : Fin owner.internalEdges.length) (side : Bool)
+    (segment : SegmentAt sourceInputs checked selected side) where
+  /-- The selected original face is retained outside target entry-producing functions. -/
+  face : Face owner (checked.corner (.interior selected side)).face
+    (sourceInputs (checked.corner (.interior selected side)).face)
+  /-- The retained face is the same exact original face cache lookup. -/
+  face_eq : face = original.get (checked.corner (.interior selected side)).face
+  /-- The two local children retain their original edge-split caches. -/
+  children : Face.EdgeSplit face (checked.corner (.interior selected side)).position segment
+
+constructive_injectivity ParentSplit
+
 end Interior
 
 set_option genInjectivity false in
@@ -272,24 +287,14 @@ The local Face.EdgeSplit owners remain unchanged and are consumed directly.
 -/
 structure Interior (original : FaceBank owner sourceInputs) (checked : Incidence sourceGluing)
     (selected : Fin owner.internalEdges.length) (edge : Interior.Segment sourceInputs checked selected) where
-  /-- The selected forward original face is retained outside target entry-producing functions. -/
-  firstFace : Face owner (checked.corner (.interior selected false)).face
-    (sourceInputs (checked.corner (.interior selected false)).face)
-  /-- The retained forward face is the same exact original face cache lookup. -/
-  firstFace_eq : firstFace = original.get (checked.corner (.interior selected false)).face
-  /-- The selected opposite original face is retained outside target entry-producing functions. -/
-  secondFace : Face owner (checked.corner (.interior selected true)).face
-    (sourceInputs (checked.corner (.interior selected true)).face)
-  /-- The retained opposite face is the same exact original face cache lookup. -/
-  secondFace_eq : secondFace = original.get (checked.corner (.interior selected true)).face
+  /-- The selected forward original face and its local two-child split cache. -/
+  first : Interior.ParentSplit original checked selected false edge
   /-- The opposite chart interpolation is retained once at its original parent endpoints. -/
   opposite : Interior.SegmentAt sourceInputs checked selected true
   /-- Both original parents use complementary fractions of the same selected original cell. -/
   opposite_eq : opposite.fraction = 1 - edge.fraction
-  /-- The two forward-parent children retain their original local caches. -/
-  firstChildren : Face.EdgeSplit firstFace (checked.corner (.interior selected false)).position edge
-  /-- The two opposite-parent children retain their original local caches. -/
-  secondChildren : Face.EdgeSplit secondFace (checked.corner (.interior selected true)).position opposite
+  /-- The selected opposite original face and its local two-child split cache. -/
+  second : Interior.ParentSplit original checked selected true opposite
   /-- All actual target chart inputs are materialized once. -/
   inputs : VectorData FaceData (faceCount + 3)
   /-- Each target input keeps its exact original-parent chart route. -/
@@ -298,7 +303,8 @@ structure Interior (original : FaceBank owner sourceInputs) (checked : Incidence
   bank : FaceBank (ofEdge checked selected) inputs
   /-- Every stored target outcome consumes its retained original parent or actual child cache. -/
   face_eq : ∀ index, bank.get index = Face.castData (input_eq index).symm
-    (Interior.faceAt original checked selected firstFace secondFace edge opposite firstChildren secondChildren index)
+    (Interior.faceAt original checked selected first.face second.face edge opposite
+      first.children second.children index)
 
 constructive_injectivity Interior
 
@@ -306,6 +312,38 @@ namespace Interior
 
 variable {original : FaceBank owner sourceInputs} {checked : Incidence sourceGluing}
   {selected : Fin owner.internalEdges.length} {edge : Segment sourceInputs checked selected}
+
+/-- The selected forward original face is retained outside target entry-producing functions. -/
+abbrev firstFace (value : Interior original checked selected edge) :
+    Face owner (checked.corner (.interior selected false)).face
+      (sourceInputs (checked.corner (.interior selected false)).face) :=
+  value.first.face
+
+/-- The retained forward face is the same exact original face cache lookup. -/
+theorem firstFace_eq (value : Interior original checked selected edge) :
+    value.firstFace = original.get (checked.corner (.interior selected false)).face :=
+  value.first.face_eq
+
+/-- The selected opposite original face is retained outside target entry-producing functions. -/
+abbrev secondFace (value : Interior original checked selected edge) :
+    Face owner (checked.corner (.interior selected true)).face
+      (sourceInputs (checked.corner (.interior selected true)).face) :=
+  value.second.face
+
+/-- The retained opposite face is the same exact original face cache lookup. -/
+theorem secondFace_eq (value : Interior original checked selected edge) :
+    value.secondFace = original.get (checked.corner (.interior selected true)).face :=
+  value.second.face_eq
+
+/-- The two forward-parent children retain their original local caches. -/
+abbrev firstChildren (value : Interior original checked selected edge) :
+    Face.EdgeSplit value.firstFace (checked.corner (.interior selected false)).position edge :=
+  value.first.children
+
+/-- The two opposite-parent children retain their original local caches. -/
+abbrev secondChildren (value : Interior original checked selected edge) :
+    Face.EdgeSplit value.secondFace (checked.corner (.interior selected true)).position value.opposite :=
+  value.second.children
 
 /-- Materialize all four children and untouched outcomes from the same requested original interior cell. -/
 @[expose] def ofSegment (original : FaceBank owner sourceInputs) (checked : Incidence sourceGluing)
@@ -321,7 +359,7 @@ variable {original : FaceBank owner sourceInputs} {checked : Incidence sourceGlu
   let prepared := fun index => Face.castData (input_eq index).symm
     (faceAt original checked selected firstFace secondFace edge opposite firstChildren secondChildren index)
   let bank := FaceBank.ofFaces prepared
-  ⟨firstFace, rfl, secondFace, rfl, opposite, rfl, firstChildren, secondChildren,
+  ⟨⟨firstFace, rfl, firstChildren⟩, opposite, rfl, ⟨secondFace, rfl, secondChildren⟩,
     inputs, input_eq, bank, FaceBank.ofFaces_get prepared⟩
 
 /-- Each target outcome executes its retained original or child quadrance vector. -/

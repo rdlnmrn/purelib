@@ -22,13 +22,13 @@ variable {firstStart secondStart : Nat} {count : Nat} {candidates : Fin count �
 example (certificate : CoherentRoot.PairSeparation first second firstStart secondStart)
     (left right : Fin count) (left_eq : candidates left = first.approximation)
     (right_eq : candidates right = second.approximation) :
-    (certificate.toPairBound candidates left right left_eq right_eq).leftIndex = certificate.leftIndex := rfl
+    (certificate.toPairBound candidates left right left_eq right_eq).leftIndex = certificate.left.index := rfl
 
 example (certificate : CoherentRoot.PairSeparation first second firstStart secondStart)
     (left right : Fin count) (left_eq : candidates left = first.approximation)
     (right_eq : candidates right = second.approximation) (different : left ≠ right)
-    (leftLater rightLater : Nat) (leftOrder : certificate.leftIndex ≤ leftLater)
-    (rightOrder : certificate.rightIndex ≤ rightLater) :
+    (leftLater rightLater : Nat) (leftOrder : certificate.left.index ≤ leftLater)
+    (rightOrder : certificate.right.index ≤ rightLater) :
     certificate.separation.gap ^ 2 ≤
       normSq ((candidates left).sample leftLater - (candidates right).sample rightLater) :=
   (certificate.toPairBound candidates left right left_eq right_eq).lower different leftLater rightLater

@@ -1,8 +1,10 @@
 module
 
+public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Topology.Period
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Preparation
 public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Comparison.Truncation
-public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Corner.Comparison
-public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Curvature.BankComparison
+import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Corner.Comparison
+import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Curvature.BankComparison
 -- The original self-stage read reduces its own two extension spans without changing the retained clocks.
 import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Comparison
 import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Arc.Enclosure
@@ -10,7 +12,7 @@ import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Arc.Reading
 import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Straight.Enclosure
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Crossing.Reading
 -- Read the original signed total of the exact checked winding samples.
-import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period.Winding.Geometry
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period.Winding.Geometry
 import Purelib.Data.List.Rat.Linear
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Tactic.Ring
@@ -130,8 +132,8 @@ public theorem cappedPeriod_legacy_paid
     (banks : Sewing.CheckedBanks (saved.sewnDiskLayout proper)) (request : Request)
     (cornerClock lowerClock upperClock : Quadrature) (verticalDepth endpointDepth : Nat) (extra : Rational) :
     let reading := cappedPeriod native banks request
-    let grid := reading.1
-    let clock := reading.2.1
+    let grid := reading.grid
+    let clock := reading.clock
     let spatial := clock.depth
     let old := saved.cappedGaussBonnetReading grid cornerClock lowerClock upperClock
       verticalDepth clock.depth endpointDepth extra
@@ -139,11 +141,11 @@ public theorem cappedPeriod_legacy_paid
       verticalDepth spatial extra
     Fraction.abs (old - 1) ≤ retag + Fraction.abs (reading.total - 1) ∧ (reading.total - 1) ^ 2 < request.targetSq := by
   let reading := cappedPeriod native banks request
-  let samples := reading.2.2.val
-  let old := saved.cappedGaussBonnetReading reading.1 cornerClock lowerClock upperClock
-    verticalDepth reading.2.1.depth endpointDepth extra
-  let retag := saved.cappedPeriodReadbackAllowance proper reading.1 reading.2.1 cornerClock lowerClock upperClock
-    verticalDepth reading.2.1.depth extra
+  let samples := reading.samples
+  let old := saved.cappedGaussBonnetReading reading.grid cornerClock lowerClock upperClock
+    verticalDepth reading.clock.depth endpointDepth extra
+  let retag := saved.cappedPeriodReadbackAllowance proper reading.grid reading.clock cornerClock lowerClock upperClock
+    verticalDepth reading.clock.depth extra
   change Fraction.abs (old - 1) ≤ retag + Fraction.abs (reading.total - 1) ∧
     (reading.total - 1) ^ 2 < request.targetSq
   have paid := saved.cappedGaussBonnetReading_sub_periodSamples_le proper samples cornerClock lowerClock upperClock

@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Polynomial.Laurent.Circle
+import Purelib.Polynomial.Laurent.Circle
 
 /-!
 # Original Laurent circle winding construction chains

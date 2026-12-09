@@ -11,6 +11,7 @@ import Purelib.Geometry.Triangles.ClippedTriangle.Fan.Orientation
 import Purelib.Geometry.Triangles.ClippedTriangle.Fan.Provenance
 import Purelib.Geometry.Triangles.BoxSeparation
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Actual rectangle cuts of a triangle
 
@@ -34,7 +35,7 @@ open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Plane (Point)
 open Purelib.Geometry.Plane.Point
 open Purelib.Geometry.Triangles
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 /-- An original half-plane bound survives all earlier actual cuts. -/
@@ -1044,12 +1045,11 @@ theorem cellArea_refinement (box : Box) {original : CoordinateTriangle} {faces :
       have same : cellArea box old = cellArea box new :=
         (cellArea_cycle box first).trans (cellArea_cycle box second).symm
       exact (cellArea_replace box before after [new] old same).symm.trans ih
-  | flip before between after a b c d left right newLeft newRight first second newFirst newSecond
-      crossing previous ih =>
+  | flip before between after left right newLeft newRight step previous ih =>
       have pair : cellArea box left + cellArea box right = cellArea box newLeft + cellArea box newRight := by
-        rw [cellArea_cycle box first, cellArea_cycle box second, cellArea_cycle box newFirst,
-          cellArea_cycle box newSecond]
-        exact cellArea_diagonal_flip box crossing
+        rw [cellArea_cycle box step.first, cellArea_cycle box step.second, cellArea_cycle box step.newFirst,
+          cellArea_cycle box step.newSecond]
+        exact cellArea_diagonal_flip box step.crossing
       exact (cellArea_replace_pair box before between after left right newLeft newRight pair).symm.trans ih
 
 end Purelib.Geometry.Triangles.ClippedTriangle.Planar

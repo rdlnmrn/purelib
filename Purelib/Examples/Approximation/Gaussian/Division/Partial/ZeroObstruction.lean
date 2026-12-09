@@ -69,23 +69,25 @@ def paddedZeroProcess :
       radiusSq_nonneg := (radius_positive index).le }
   Possible _ value := value = 0
   witness _ := ⟨0, rfl⟩
-  possible_inside := by
-    intro index value equal
-    subst value
-    change Norm.Basic.normSq (0 - 0) ≤ radius
-      index
-    simpa only [Basic.sub_self,
-      Norm.Basic.normSq_zero] using (radius_positive index).le
   refine index target _ := Geometric.Search.firstQuarterBelow 1 index target
-  refine_persists := by intro index target positive value possible; exact possible
-  accurate index target positive :=
-    Geometric.Search.firstQuarterBelow_accurate 1 (by decide) index target positive
   centerBound := 0
-  centerBound_nonneg := le_rfl
-  center_bounded := by
-    intro index
-    change Norm.Basic.normSq (0 : Basic.Canonical) ≤ (0 : Rational)
-    decide
+  laws := by
+    exact
+      { possible_inside := by
+          intro index value equal
+          subst value
+          change Norm.Basic.normSq (0 - 0) ≤ radius
+            index
+          simpa only [Basic.sub_self,
+            Norm.Basic.normSq_zero] using (radius_positive index).le
+        refine_persists := by intro index target positive value possible; exact possible
+        accurate := fun index target positive =>
+          Geometric.Search.firstQuarterBelow_accurate 1 (by decide) index target positive
+        centerBound_nonneg := le_rfl
+        center_bounded := by
+          intro index
+          change Norm.Basic.normSq (0 : Basic.Canonical) ≤ (0 : Rational)
+          decide }
 
 /-- Coherence data for the padded-zero process.
 

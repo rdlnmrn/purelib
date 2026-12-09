@@ -1,6 +1,6 @@
 module
 import Purelib.Data.Gaussian.Basic
-public import Purelib.Algebra.Power.Gaussian.ExactRoot.Family
+import Purelib.Algebra.Power.Gaussian.ExactRoot.Family
 import Purelib.Data.Nat.Positive
 
 import Mathlib.Algebra.Ring.Defs
@@ -14,7 +14,7 @@ open Purelib.Algebra.Power.Gaussian.ExactRoot.Family
 open Purelib.Data.Nat
 
 section
-@[expose] public section
+section
 
 /-!
 # Finite root families, branch-selected roots, and rational powers

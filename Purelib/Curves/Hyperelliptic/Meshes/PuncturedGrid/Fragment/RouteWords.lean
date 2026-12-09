@@ -173,11 +173,16 @@ order. -/
   | _, .nil => 0
   | _, .cons _ _ budget tail => max (RouteContacts.RouteContact.Budget.index budget) tail.index
 
+set_option genInjectivity false in
 /-- One actual bounded request occurrence, retaining its complete route, contact and selected numerical budget. -/
-@[expose] def Entry (piece : RootedWords.LiftedFragment axes domains mesh source count target)
-    (polynomial : Option (Ordinary curve.polynomial) := none) : Type _ :=
-  Σ location : MeshPathWalks.EdgeRoute mesh piece.occurrence.side.edge,
-    Σ contact : RouteContacts.RouteContact piece location, contact.Budget allowance polynomial
+structure Entry (piece : RootedWords.LiftedFragment axes domains mesh source count target)
+    (polynomial : Option (Ordinary curve.polynomial) := none) where
+  /-- The selected edge route for this original lifted fragment occurrence. -/
+  location : MeshPathWalks.EdgeRoute mesh piece.occurrence.side.edge
+  /-- The shared route contact built on the fragment and selected edge route. -/
+  contact : RouteContacts.RouteContact piece location
+  /-- The numerical budget selected for this contact at the shared allowance and polynomial. -/
+  budget : contact.Budget allowance polynomial
 
 /-- The complete route/contact geometry of one retained occurrence, independent of its numerical specification. -/
 @[expose] def Geometry (piece : RootedWords.LiftedFragment axes domains mesh source count target) : Type _ :=
@@ -200,13 +205,13 @@ order. -/
     (requests : RouteRequests allowance pieces polynomial) (position : Fin pieces.length) :
     Geometry (pieces[position.val]'position.isLt) :=
   let selected := requests.at position
-  ⟨selected.1, selected.2.1⟩
+  ⟨selected.location, selected.contact⟩
 
 /-- Each actual stored numerical request floor is bounded by the same whole request maximum. -/
 theorem at_index_le {polynomial : Option (Ordinary curve.polynomial)} :
     ∀ {pieces : List (RootedWords.LiftedFragment axes domains mesh source count target)}
       (requests : RouteRequests allowance pieces polynomial) (position : Fin pieces.length),
-      RouteContacts.RouteContact.Budget.index (requests.at position).2.2 ≤ requests.index
+      RouteContacts.RouteContact.Budget.index (requests.at position).budget ≤ requests.index
   | _, .nil, position => Fin.elim0 position
   | _, .cons _location _contact _budget _remaining, ⟨0, _bound⟩ => Nat.Order.le_max_left _ _
   | _, .cons _location _contact _budget remaining, ⟨position + 1, bound⟩ =>
@@ -267,7 +272,7 @@ theorem onNumerator_at (ordinary : Ordinary curve.polynomial) (positive : 0 < al
       (requests : RouteRequests allowance pieces) (position : Fin pieces.length),
       (requests.onNumerator ordinary positive).at position =
         (let original := requests.at position
-         (⟨original.1, original.2.1, original.2.1.prepareBudget allowance positive (some ordinary)⟩ :
+         (⟨original.location, original.contact, original.contact.prepareBudget allowance positive (some ordinary)⟩ :
            Entry (allowance := allowance) (pieces[position.val]'position.isLt) (some ordinary)))
   | _, .nil, position => Fin.elim0 position
   | _, .cons _location _contact _budget _remaining, ⟨0, _bound⟩ => rfl
@@ -341,7 +346,7 @@ theorem values_eq_ofFn {pieces : List (RootedWords.LiftedFragment axes domains m
     (requests : RouteRequests allowance pieces polynomial) (shared : Face.CommonMeshes.FaceSharedMeshes budgets
         numerics) :
     requests.values shared = List.ofFn (fun position : Fin pieces.length =>
-      RouteContacts.routeValue (pieces[position.val]'position.isLt) (requests.at position).1 shared) := by
+      RouteContacts.routeValue (pieces[position.val]'position.isLt) (requests.at position).location shared) := by
   induction pieces with
   | nil => cases requests; rfl
   | cons piece pieces following =>
@@ -350,7 +355,7 @@ theorem values_eq_ofFn {pieces : List (RootedWords.LiftedFragment axes domains m
           exact (congrArg (List.cons (RouteContacts.routeValue piece location shared)) (following remaining)).trans
             (Data.List.OfFn.Basic.ofFn_succ (function := fun position : Fin (piece :: pieces).length =>
               RouteContacts.routeValue ((piece :: pieces)[position.val]'position.isLt)
-                ((RouteRequests.cons location contact budget remaining).at position).1 shared)).symm
+                ((RouteRequests.cons location contact budget remaining).at position).location shared)).symm
 
 /-- There is one comparison error per original fragment occurrence. -/
 theorem errors_length {pieces : List (RootedWords.LiftedFragment
@@ -368,7 +373,7 @@ theorem errors_eq_ofFn {pieces : List (RootedWords.LiftedFragment axes domains m
         numerics) :
     requests.errors shared = List.ofFn (fun position : Fin pieces.length =>
       (pieces[position.val]'position.isLt).value shared -
-        RouteContacts.routeValue (pieces[position.val]'position.isLt) (requests.at position).1 shared) := by
+        RouteContacts.routeValue (pieces[position.val]'position.isLt) (requests.at position).location shared) := by
   induction pieces with
   | nil => cases requests; rfl
   | cons piece pieces following =>
@@ -379,7 +384,7 @@ theorem errors_eq_ofFn {pieces : List (RootedWords.LiftedFragment axes domains m
             (Data.List.OfFn.Basic.ofFn_succ (function := fun position : Fin (piece :: pieces).length =>
               ((piece :: pieces)[position.val]'position.isLt).value shared -
                 RouteContacts.routeValue ((piece :: pieces)[position.val]'position.isLt)
-                  ((RouteRequests.cons location contact budget remaining).at position).1 shared)).symm
+                  ((RouteRequests.cons location contact budget remaining).at position).location shared)).symm
 
 /-- The total error is exactly the original fragment sum minus its retained route-reading sum. -/
 theorem errors_sum {pieces : List (RootedWords.LiftedFragment axes

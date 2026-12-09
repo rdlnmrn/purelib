@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Geometry.Triangles.BoxRefinement.StrictCrossing
+import Purelib.Geometry.Triangles.BoxRefinement.LineCuts
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
@@ -18,8 +19,6 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Triangles.Crossing.Chain (point)
-open Purelib.Geometry.Plane (Point)
-open Purelib.Geometry.Plane.Point
 
 /-- Reverse the second segment while retaining the crossing and first parameter.
 
@@ -28,15 +27,10 @@ segments; the affine reading remains the original retained coordinate.
 -/
 @[expose] def reverseSecond {a b c d : Canonical} (value : DiagonalCrossing a b c d) :
     DiagonalCrossing a d c b := by
-  have upper : 1 - value.secondTime ≤ 1 := Arithmetic.le_of_sub_nonneg_direct (by
-    have same : (1 : Rational) - (1 - value.secondTime) = value.secondTime := by ring1
-    rw [same]
-    exact value.secondLower)
-  have reading : Affine.affineCombination (1 - value.secondTime) (point b) value.secondTime (point d) =
-      Affine.affineCombination (1 - (1 - value.secondTime)) (point d) (1 - value.secondTime) (point b) := by
-    apply Point.ext <;> dsimp only [Affine.affineCombination] <;> ring1
-  exact ⟨value.crossing, value.firstTime, 1 - value.secondTime, value.firstLower, value.firstUpper,
-    Arithmetic.sub_nonneg_direct value.secondUpper, upper, value.first_eq, value.second_eq.trans reading⟩
+  have bounds := reverse_bounds value.secondTime value.secondLower value.secondUpper
+  have reading := reverse_point (point b) (point d) value.secondTime
+  exact ⟨value.crossing, value.first,
+    ⟨1 - value.secondTime, bounds.1, bounds.2, (value.second_eq.trans reading).symm⟩⟩
 
 /-- Reversal preserves both strict interior bounds of each segment parameter. -/
 theorem reverseSecond_strict {a b c d : Canonical} (value : DiagonalCrossing a b c d)

@@ -2,7 +2,10 @@ module
 
 public import Purelib.Riemann.Branches.ClearSheetContinuation
 public import Purelib.Data.Rat.Geometric.QuarterRadius
+import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Riemann.Meshes.UniformPrimitiveMesh
+import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Interpolation
+import Purelib.Geometry.Rational.Affine
 import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
@@ -23,6 +26,9 @@ open Purelib
 open Purelib.Data.List
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction.Order
+open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Data.Gaussian.Norm.Basic (normSq)
+open Purelib.Geometry.Rational
 open Purelib.Riemann.Meshes
 
 /-- Every original dyadic edge lies in its original ordered interval with the SAME left-to-right orientation. -/
@@ -77,6 +83,53 @@ theorem dyadicEdges_width_le (depth minimum : Nat) (enough : minimum ≤ depth) 
   rewrite [UniformPrimitiveMesh.dyadicEdges_width depth left right edge member]
   exact (quarterRadius_scale_mono (endpoint_width_le_one left right ordered) depth).trans
     (quarterRadius_antitone (of_decide_eq_true rfl : (0 : Fraction.Rational) ≤ 1) enough)
+
+/-- Points in the same original unit dyadic edge obey its affine quadrance bound.
+
+The two clocks may be selected independently inside the retained edge. The
+bound uses the original direction's quadrance and the same dyadic depth.
+-/
+theorem dyadicEdges_affine_distance_le (depth : Nat) (origin direction : Canonical)
+    (edge : ParameterEdge) (member : edge ∈ dyadicEdges depth
+      ⟨0, by constructor <;> decide⟩ ⟨1, by constructor <;> decide⟩)
+    (first last : Endpoint)
+    (firstInside : edge.left.parameter ≤ first.parameter ∧ first.parameter ≤ edge.right.parameter)
+    (lastInside : edge.left.parameter ≤ last.parameter ∧ last.parameter ≤ edge.right.parameter) :
+    normSq (Affine.line origin direction first.parameter -
+      Affine.line origin direction last.parameter) ≤
+        quarterRadius (normSq direction) depth := by
+  have gap := (edge.squared_between_le first.parameter last.parameter firstInside lastInside).trans_eq
+    ((dyadicEdges_displacement depth
+      (⟨0, by constructor <;> decide⟩ : Endpoint) ⟨1, by constructor <;> decide⟩ member).trans
+        (congrArg (fun value : Fraction.Rational => quarterRadius value depth)
+          (show ((0 : Fraction.Rational) - 1) ^ 2 = 1 by decide)))
+  have scaled := Arithmetic.mul_le_mul_of_nonneg_left_direct gap
+    (Data.Gaussian.Norm.Basic.normSq_nonneg direction)
+  have scalar : normSq direction * quarterRadius 1 depth =
+      quarterRadius (normSq direction) depth := by
+    simp only [-eq_self, -iff_self, quarterRadius_eq_mul_pow]
+    ring1
+  exact (Affine.normSq_line_sub origin direction first.parameter last.parameter).trans_le
+    (scaled.trans_eq scalar)
+
+/-- A retained finite depth payment bounds every pair of readings in the same original dyadic edge.
+
+The affine map and the original edge occurrence are unchanged. Both
+readings may be selected independently inside that edge; every depth
+beyond the saved search stage pays the same retained positive request.
+-/
+theorem dyadicEdges_affine_distance_lt {initial depth : Nat} (origin direction : Canonical)
+    {target : Fraction.Rational}
+    (selection : Approximation.Rational.Geometric.Search.Selection (normSq direction) initial target)
+    (later : selection.stage ≤ depth) (edge : ParameterEdge)
+    (member : edge ∈ dyadicEdges depth
+      ⟨0, by constructor <;> decide⟩ ⟨1, by constructor <;> decide⟩)
+    (first last : Endpoint)
+    (firstInside : edge.left.parameter ≤ first.parameter ∧ first.parameter ≤ edge.right.parameter)
+    (lastInside : edge.left.parameter ≤ last.parameter ∧ last.parameter ≤ edge.right.parameter) :
+    normSq (Affine.line origin direction first.parameter - Affine.line origin direction last.parameter) < target :=
+  (dyadicEdges_affine_distance_le depth origin direction edge member first last firstInside lastInside).trans_lt
+    (selection.later_accurate later)
 
 /-- The original constant parameter edge occurs at every dyadic depth of that same constant interval.
 

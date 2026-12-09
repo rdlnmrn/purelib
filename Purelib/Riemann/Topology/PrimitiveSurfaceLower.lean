@@ -28,6 +28,7 @@ import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
 import Purelib.Riemann.Topology.PreparedSurfacePartitions
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
+import Purelib.Riemann.Topology.TriangulatedPartition
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Geometry.Rational.Box.Bounds
@@ -36,6 +37,9 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.Topology.PrimitiveSurfaceBudget
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
+
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -64,7 +68,8 @@ private abbrev Box := Geometry.Rational.Box
 open Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 open Purelib.Riemann.Integration.PrimitiveBasis (Coefficients PrimitiveBasisPreflight)
 open _root_.Purelib.Riemann.Topology (PrimitiveSurfaceBudget)
-open Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation (TriangulatedPartition boxTriangles)
+open Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation (boxTriangles)
+open _root_.Purelib.Riemann.Topology (TriangulatedPartition)
 open _root_.Purelib.Riemann.Topology (PrimitiveBoxSurface)
 open _root_.Purelib.Riemann.Topology.PrimitiveBoxSurface (PrimitiveFaceReading)
 open Purelib.Geometry.Rectangle.Partition.PreparedBoxBoundary (rectangleBoundary)
@@ -237,11 +242,11 @@ theorem cell_energy_le_affineEnergy (readings : PrimitiveBoxSurface.Readings sur
       (by rw [boxEq, readings.point_eq]; exact (surface.face_inside face).1)
   rw [(readings.sample coefficients).affineEnergy_eq]
   have weighted (face : Fin surface.faceCount) :
-      AffineTriangle.coordinateTriangleArea
+      coordinateTriangleArea
         (surface.mesh.mesh.coordinate (surface.mesh.mesh.triangulation.faces face).first)
         (surface.mesh.mesh.coordinate (surface.mesh.mesh.triangulation.faces face).second)
         (surface.mesh.mesh.coordinate (surface.mesh.mesh.triangulation.faces face).third) * (cell.densityLower / 4) ≤
-      AffineTriangle.coordinateTriangleArea
+      coordinateTriangleArea
         (surface.mesh.mesh.coordinate (surface.mesh.mesh.triangulation.faces face).first)
         (surface.mesh.mesh.coordinate (surface.mesh.mesh.triangulation.faces face).second)
         (surface.mesh.mesh.coordinate (surface.mesh.mesh.triangulation.faces face).third) *

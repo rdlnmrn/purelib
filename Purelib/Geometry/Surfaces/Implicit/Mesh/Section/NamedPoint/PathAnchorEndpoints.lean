@@ -1,4 +1,5 @@
 module
+import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.NamedPoint.Path.Face
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.NamedPoint.PathAnchorReturn
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.NamedPoint.Path.Endpoints

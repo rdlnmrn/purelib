@@ -1,8 +1,8 @@
 module
 
-public import Purelib.LinearAlgebra.SpectralFlow.Clusters.RootCell
+import Purelib.LinearAlgebra.SpectralFlow.Clusters.RootCell
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.RootFamily
-public import TestPurelib.LinearAlgebra.Matrix.RootCellCheck.Base
+import TestPurelib.LinearAlgebra.Matrix.RootCellCheck.Base
 public import TestPurelib.LinearAlgebra.Matrix.RootCellCheck.Conjugate
 public import TestPurelib.LinearAlgebra.Matrix.RootCellCheck.Family
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.QuadraticEvent
@@ -475,8 +475,8 @@ universe u
           let last : Fin 2 := ⟨1, by decide⟩
           let parameterIndex := source.companion.firstIndex
           let powers := eventBlockPowers 2 _ 1 1
-          let firstRow := Purelib.Data.Fin.Product.Code.encode (first, parameterIndex)
-          let lastRow := Purelib.Data.Fin.Product.Code.encode (last, parameterIndex)
+          let firstRow := Fin.mkDivMod first parameterIndex
+          let lastRow := Fin.mkDivMod last parameterIndex
           let firstValue := Purelib.LinearAlgebra.Matrix.Multiplication.matrixVector source.matrix powers firstRow
           let lastValue := Purelib.LinearAlgebra.Matrix.Multiplication.matrixVector source.matrix powers lastRow
           let expectedLast := -Purelib.Algebra.FiniteSum.Fin.sumFin (fun column : Fin 2 =>
@@ -704,7 +704,7 @@ universe u
             (normSq parameter) (normSq sample) (normSq_nonneg parameter) (normSq_nonneg sample)
           let dimension := (factors.get wanted.factor).entry.part.polynomial.natDegree *
             candidate.owner.polynomial.natDegree
-          let multiplier := (dimension : Rational) ^ 2 * pencilBounds.inverseCeiling * pencilBounds.errorCeiling
+          let multiplier := (dimension : Rational) ^ 2 * pencilBounds.inverse.ceiling * pencilBounds.error.ceiling
           unless decide (normSq (pencilBounds.pencil.polynomial.eval value) ≤ sourceErrors * multiplier) do
             throw (IO.userError "fixed tensor pencil bound does not pay the original polynomial reading")
           Purelib.System.IO.println "stage: fixed tensor pencil polynomial bound checked"

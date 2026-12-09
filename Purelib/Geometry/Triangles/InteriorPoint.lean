@@ -4,7 +4,7 @@ public import Purelib.Geometry.Triangles.Containment
 
 public import Purelib.Geometry.Plane.Point.Affine
 public import Purelib.Geometry.Plane.Point.Vector
-public import Purelib.Data.Rat.Fraction.Order.Field
+import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -30,30 +30,35 @@ open Point.Determinant (positionDeterminant)
 attribute [local instance high] Purelib.Algebra.Group.Negation.subNegZeroMonoid
 
 set_option genInjectivity false in
+/-- One retained strictly positive rational barycentric coordinate. -/
+structure PositiveWeight where
+  /-- The rational barycentric coordinate. -/
+  value : Rational
+  /-- The coordinate is strictly positive. -/
+  positive : 0 < value
+
+constructive_injectivity PositiveWeight
+
+set_option genInjectivity false in
 /-- An original triangle's rational point with retained positive barycentric coordinates.
 
 The normalization and point equation bind the cached point to all three
 original vertices. Strict positivity excludes the edges and vertices.
 -/
 structure InteriorPoint (a b c : Point Rational) where
-  /-- The coefficient of the original first vertex. -/
-  firstWeight : Rational
-  /-- The coefficient of the original second vertex. -/
-  secondWeight : Rational
-  /-- The coefficient of the original third vertex. -/
-  thirdWeight : Rational
-  /-- The first coefficient is strictly positive. -/
-  firstPositive : 0 < firstWeight
-  /-- The second coefficient is strictly positive. -/
-  secondPositive : 0 < secondWeight
-  /-- The third coefficient is strictly positive. -/
-  thirdPositive : 0 < thirdWeight
+  /-- Strictly positive coefficient of the original first vertex. -/
+  firstEntry : PositiveWeight
+  /-- Strictly positive coefficient of the original second vertex. -/
+  secondEntry : PositiveWeight
+  /-- Strictly positive coefficient of the original third vertex. -/
+  thirdEntry : PositiveWeight
   /-- The original three coefficients are normalized. -/
-  normalized : firstWeight + secondWeight + thirdWeight = 1
+  normalized : firstEntry.value + secondEntry.value + thirdEntry.value = 1
   /-- The retained rational interior point. -/
   point : Point Rational
   /-- The cache is the affine combination of those original weighted vertices. -/
-  point_eq : point = Point.Affine.affineCombinationThree firstWeight a secondWeight b thirdWeight c
+  point_eq : point = Point.Affine.affineCombinationThree firstEntry.value a
+    secondEntry.value b thirdEntry.value c
 
 constructive_injectivity InteriorPoint
 
@@ -61,21 +66,36 @@ namespace InteriorPoint
 
 variable {a b c : Point Rational}
 
+/-- The coefficient of the original first vertex. -/
+abbrev firstWeight (value : InteriorPoint a b c) : Rational := value.firstEntry.value
+
+/-- The coefficient of the original second vertex. -/
+abbrev secondWeight (value : InteriorPoint a b c) : Rational := value.secondEntry.value
+
+/-- The coefficient of the original third vertex. -/
+abbrev thirdWeight (value : InteriorPoint a b c) : Rational := value.thirdEntry.value
+
+/-- The first coefficient is strictly positive. -/
+theorem firstPositive (value : InteriorPoint a b c) : 0 < value.firstWeight := value.firstEntry.positive
+
+/-- The second coefficient is strictly positive. -/
+theorem secondPositive (value : InteriorPoint a b c) : 0 < value.secondWeight := value.secondEntry.positive
+
+/-- The third coefficient is strictly positive. -/
+theorem thirdPositive (value : InteriorPoint a b c) : 0 < value.thirdWeight := value.thirdEntry.positive
+
 /-- Construct an interior point by computing the supplied normalized affine combination once. -/
 @[expose] def ofWeights (a b c : Point Rational) (first second third : Rational)
     (firstPositive : 0 < first) (secondPositive : 0 < second) (thirdPositive : 0 < third)
     (normalized : first + second + third = 1) : InteriorPoint a b c :=
-  ⟨first, second, third, firstPositive, secondPositive, thirdPositive, normalized,
+  ⟨⟨first, firstPositive⟩, ⟨second, secondPositive⟩, ⟨third, thirdPositive⟩, normalized,
     Point.Affine.affineCombinationThree first a second b third c, rfl⟩
 
 /-- Cyclically rotating the original vertices retains the same point and coefficients. -/
 @[expose] def rotate (value : InteriorPoint a b c) : InteriorPoint b c a where
-  firstWeight := value.secondWeight
-  secondWeight := value.thirdWeight
-  thirdWeight := value.firstWeight
-  firstPositive := value.secondPositive
-  secondPositive := value.thirdPositive
-  thirdPositive := value.firstPositive
+  firstEntry := value.secondEntry
+  secondEntry := value.thirdEntry
+  thirdEntry := value.firstEntry
   normalized := by
     calc
       _ = value.firstWeight + value.secondWeight + value.thirdWeight := by ring1
@@ -88,7 +108,7 @@ variable {a b c : Point Rational}
 theorem first_area (value : InteriorPoint a b c) :
     positionDeterminant (displacement a b) (displacement a value.point) =
       value.thirdWeight * positionDeterminant (displacement a b) (displacement a c) := by
-  have firstWeight : value.firstWeight = 1 - value.secondWeight - value.thirdWeight := by
+  have firstWeight : value.firstEntry.value = 1 - value.secondEntry.value - value.thirdEntry.value := by
     calc
       _ = (value.firstWeight + value.secondWeight + value.thirdWeight) -
           value.secondWeight - value.thirdWeight := by ring1
@@ -445,14 +465,14 @@ coefficient rows. The actual child point is adopted unchanged; its affine
 point is never recomputed.
 -/
 def substitute (value : InteriorPoint a b c) (child : InteriorPoint a b value.point) : InteriorPoint a b c where
-  firstWeight := child.firstWeight + child.thirdWeight * value.firstWeight
-  secondWeight := child.secondWeight + child.thirdWeight * value.secondWeight
-  thirdWeight := child.thirdWeight * value.thirdWeight
-  firstPositive := Arithmetic.add_pos_of_pos_of_nonneg_direct child.firstPositive
-    (Arithmetic.mul_pos_direct child.thirdPositive value.firstPositive).le
-  secondPositive := Arithmetic.add_pos_of_pos_of_nonneg_direct child.secondPositive
-    (Arithmetic.mul_pos_direct child.thirdPositive value.secondPositive).le
-  thirdPositive := Arithmetic.mul_pos_direct child.thirdPositive value.thirdPositive
+  firstEntry := ⟨child.firstWeight + child.thirdWeight * value.firstWeight,
+    Arithmetic.add_pos_of_pos_of_nonneg_direct child.firstPositive
+      (Arithmetic.mul_pos_direct child.thirdPositive value.firstPositive).le⟩
+  secondEntry := ⟨child.secondWeight + child.thirdWeight * value.secondWeight,
+    Arithmetic.add_pos_of_pos_of_nonneg_direct child.secondPositive
+      (Arithmetic.mul_pos_direct child.thirdPositive value.secondPositive).le⟩
+  thirdEntry := ⟨child.thirdWeight * value.thirdWeight,
+    Arithmetic.mul_pos_direct child.thirdPositive value.thirdPositive⟩
   normalized := by
     calc
       _ = child.firstWeight + child.secondWeight + child.thirdWeight *
@@ -490,9 +510,9 @@ theorem substitute_factory (value : InteriorPoint a b c) (child : InteriorPoint 
       (child.secondWeight + child.thirdWeight * value.secondWeight) b
       (child.thirdWeight * value.thirdWeight) c) :
     value.substitute child =
-      ⟨child.firstWeight + child.thirdWeight * value.firstWeight,
-        child.secondWeight + child.thirdWeight * value.secondWeight,
-        child.thirdWeight * value.thirdWeight, firstPositive, secondPositive, thirdPositive,
+      ⟨⟨child.firstWeight + child.thirdWeight * value.firstWeight, firstPositive⟩,
+        ⟨child.secondWeight + child.thirdWeight * value.secondWeight, secondPositive⟩,
+        ⟨child.thirdWeight * value.thirdWeight, thirdPositive⟩,
         normalized, child.point, pointOriginal⟩ := by rfl
 
 /-- A strict child witness uses the same existing positive-coordinate type at the original numbered vertices. -/
@@ -634,13 +654,15 @@ theorem first_child_gates (value sample : InteriorPoint a b c) :
       (value.thirdWeight * sample.firstWeight - value.firstWeight * sample.thirdWeight) *
         positionDeterminant (displacement a b) (displacement a c) := by
   have first (parent : InteriorPoint a b c) :
-      parent.firstWeight = 1 - parent.secondWeight - parent.thirdWeight := by
+      parent.firstEntry.value = 1 - parent.secondEntry.value - parent.thirdEntry.value := by
     calc
       _ = (parent.firstWeight + parent.secondWeight + parent.thirdWeight) -
           parent.secondWeight - parent.thirdWeight := by ring1
       _ = _ := congrArg (fun scalar : Rational => scalar - parent.secondWeight - parent.thirdWeight)
         parent.normalized
-  rewrite [value.point_eq, sample.point_eq, first value, first sample]
+  rewrite [value.point_eq, sample.point_eq]
+  dsimp only [InteriorPoint.firstWeight, InteriorPoint.secondWeight, InteriorPoint.thirdWeight]
+  rewrite [first value, first sample]
   constructor <;>
     dsimp only [displacement, positionDeterminant, Point.Affine.affineCombinationThree] <;>
     ring1
@@ -724,10 +746,9 @@ theorem first_child_interior_of_gates (value sample : InteriorPoint a b c)
           _ = value.thirdWeight * coordinate - weight * (scale * value.thirdWeight) :=
             congrArg (fun scalar : Rational => value.thirdWeight * coordinate - weight * scalar) cancellation.symm
           _ = _ := by ring1
-  refine ⟨⟨sample.firstWeight - scale * value.firstWeight,
-    sample.secondWeight - scale * value.secondWeight, scale,
-    positive _ _ _ gates.2 terminal, positive _ _ _ gates.1 initial,
-    Field.div_pos_direct sample.thirdPositive value.thirdPositive, ?_, sample.point, ?_⟩,
+  refine ⟨⟨⟨sample.firstWeight - scale * value.firstWeight, positive _ _ _ gates.2 terminal⟩,
+    ⟨sample.secondWeight - scale * value.secondWeight, positive _ _ _ gates.1 initial⟩,
+    ⟨scale, Field.div_pos_direct sample.thirdPositive value.thirdPositive⟩, ?_, sample.point, ?_⟩,
       rfl, rfl, rfl, rfl⟩
   · calc
       _ = sample.firstWeight + sample.secondWeight + scale * value.thirdWeight +
@@ -736,7 +757,8 @@ theorem first_child_interior_of_gates (value sample : InteriorPoint a b c)
         rewrite [value.normalized, cancellation]
         ring1
       _ = 1 := sample.normalized
-  · rewrite [value.point_eq]
+  · dsimp only
+    rewrite [value.point_eq]
     apply Eq.trans sample.point_eq
     apply Point.ext
     all_goals
@@ -768,8 +790,9 @@ def ofCornerRay (base first last direction : Point Rational) (area : Rational)
     InteriorPoint first last base :=
   let checked := LiesOnTriangle.corner_ray_strict base first last direction area areaPositive
     areaOriginal coordinates original time positive bounded gates point pointOriginal
-  ⟨time * coordinates.x, time * coordinates.y, 1 - time * coordinates.x - time * coordinates.y,
-    checked.1, checked.2.1, checked.2.2.1, checked.2.2.2.1, point, checked.2.2.2.2.symm⟩
+  ⟨⟨time * coordinates.x, checked.1⟩, ⟨time * coordinates.y, checked.2.1⟩,
+    ⟨1 - time * coordinates.x - time * coordinates.y, checked.2.2.1⟩,
+    checked.2.2.2.1, point, checked.2.2.2.2.symm⟩
 
 /-- The complete factory keeps the original sample and the same three calculated coefficients. -/
 theorem ofCornerRay_factory (base first last direction : Point Rational) (area : Rational)
@@ -788,8 +811,9 @@ theorem ofCornerRay_factory (base first last direction : Point Rational) (area :
       time positive bounded gates point pointOriginal =
       let checked := LiesOnTriangle.corner_ray_strict base first last direction area areaPositive
         areaOriginal coordinates original time positive bounded gates point pointOriginal
-      ⟨time * coordinates.x, time * coordinates.y, 1 - time * coordinates.x - time * coordinates.y,
-        checked.1, checked.2.1, checked.2.2.1, checked.2.2.2.1, point, checked.2.2.2.2.symm⟩ := by rfl
+      ⟨⟨time * coordinates.x, checked.1⟩, ⟨time * coordinates.y, checked.2.1⟩,
+        ⟨1 - time * coordinates.x - time * coordinates.y, checked.2.2.1⟩,
+        checked.2.2.2.1, point, checked.2.2.2.2.symm⟩ := by rfl
 
 /-- The positive barycentric view retains exactly the supplied original point. -/
 theorem ofCornerRay_point (base first last direction : Point Rational) (area : Rational)

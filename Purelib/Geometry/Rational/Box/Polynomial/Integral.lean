@@ -3,7 +3,7 @@ module
 public import Purelib.Geometry.Rational.Box.Polynomial.Program
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 public import Purelib.Integration.Program.Gaussian.Cached.Scale
-public import Purelib.Polynomial.Multivariate.Rational.Integral.Bounds
+import Purelib.Polynomial.Multivariate.Rational.Integral.Bounds
 public import Purelib.Polynomial.Multivariate.Rational.Integral.Subdivision
 public import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.Geometric
@@ -105,7 +105,7 @@ theorem coherent_of_residual (family : Family (box := box) horizontal vertical)
   intro earlier later ordered
   let first := Sparse.sub (Sparse.derivative 0 (vertical earlier)) (Sparse.derivative 1 (horizontal earlier))
   let second := Sparse.sub (Sparse.derivative 0 (vertical later)) (Sparse.derivative 1 (horizontal later))
-  have paid := Sparse.rectangleIntegral_sq_le box (Sparse.sub second first)
+  have paid := Sparse.rectangleIntegral_sq_le_four box (Sparse.sub second first)
     (quarterRadius (4 * scale) earlier) (by
       intro abscissa ordinate left right bottom top
       rewrite [Sparse.eval_sub]
@@ -191,7 +191,7 @@ theorem polynomial_error_le (integrates : Integrates family integrand scale prog
         8 * (quarterRadius scale depth + bound) *
           ((box.xUpper - box.xLower) * (box.yUpper - box.yLower)) ^ 2 := by
   let model := Sparse.sub (Sparse.derivative 0 (vertical depth)) (Sparse.derivative 1 (horizontal depth))
-  have paid := Sparse.rectangleIntegral_sq_le box (Sparse.sub model polynomial)
+  have paid := Sparse.rectangleIntegral_sq_le_four box (Sparse.sub model polynomial)
     (2 * (quarterRadius scale depth + bound)) (by
       intro abscissa ordinate left right bottom top
       let point : Canonical := ⟨abscissa, ordinate⟩

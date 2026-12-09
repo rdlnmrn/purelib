@@ -1,7 +1,10 @@
 module
 
+import Purelib.Dynamics.Rational.AlgebraicOrbit.Multiplier
 import Purelib.Dynamics.Rational.OrbitBracket
 import Purelib.Dynamics.Rational.PeriodThree
+import Purelib.Polynomial.Dense.Rational.CauchyIndex.SignQuery.Residue
+import Purelib.Polynomial.Dense.Rational.CauchyIndex.SignQuery.SturmTarski
 
 /-!
 # Regressions for rational covering, orbit brackets, and Period Three
@@ -17,6 +20,7 @@ namespace TestPurelib.Dynamics.Rational.Bracket
 
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Dynamics.Rational
 open Purelib.Dynamics.Rational.OrbitBracket
 open Purelib.Dynamics.Rational.PeriodThree
 open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
@@ -50,6 +54,82 @@ theorem quad29Over16_exact_threeCycle :
     quad29Over16.eval (-(1 / 4)) = -(7 / 4) :=
   ⟨by decide, by decide, by decide⟩
 
+/-- At the double fixed point of `x + x²`, the weight `2x` has only
+a single zero and still cancels the full reduced multiplier pole. -/
+private theorem doubleFixedPoint_pole_cancels :
+    let defining : CoordinatePolynomial := ⟨[1, 0, 0]⟩
+    let weight : CoordinatePolynomial := ⟨[2, 0]⟩
+    (Purelib.Polynomial.Dense.Rational.Pair.Reduction.reducedDenominator
+      (Purelib.Polynomial.Dense.Rational.CauchyIndex.signQueryNumerator defining weight) defining).eval 0 ≠ 0 := by
+  intro defining weight
+  exact (Purelib.Polynomial.Dense.Rational.CauchyIndex.signQuery_pole_cancels_iff
+    (defining := defining) (queried := weight) (by decide +kernel) (by decide +kernel)).mp (by decide +kernel)
+
+open Purelib.Algebra.Galois (RationalOrderedRoot evalPolyRing)
+open Purelib.Algebra.Galois.ArchimedeanOrderedField
+  (TaylorBounds rationalArchimedeanOrderedField rationalArchimedeanOrderedField_le_iff
+   rationalArchimedeanOrderedField_nonneg_iff)
+open Purelib.Polynomial.Dense.Rational.CauchyIndex (RootSign signQuery2 reducedDerivative_residue)
+
+/-- The cut `(1, 2)` selects the positive square root of two of multiplicity two.
+The exact algebraic query vanishes for `x² - 2`, is negative for `-x`, and is positive for `x`. -/
+private theorem doubleIrrationalRoot_queries :
+    let defining : CoordinatePolynomial := ⟨[1, 0, -4, 0, 4]⟩
+    (∃ root : RationalOrderedRoot defining 1 2, RootSign.HoldsAtRoot .zero ⟨[1, 0, -2]⟩ root) ∧
+      (∃ root : RationalOrderedRoot defining 1 2, RootSign.HoldsAtRoot .negative ⟨[-1, 0]⟩ root) ∧
+      ∃ root : RationalOrderedRoot defining 1 2, RootSign.HoldsAtRoot .positive ⟨[1, 0]⟩ root := by
+  intro defining
+  let cut : Interval.Bounds := ⟨1, 2, by decide +kernel⟩
+  have exactSign (queried : CoordinatePolynomial) (sign : RootSign)
+      (query : signQuery2 defining queried cut = sign.doubled) :
+      ∃ root : RationalOrderedRoot defining 1 2, RootSign.HoldsAtRoot sign queried root :=
+    (RootSign.Certificate.of_query (by decide +kernel) (by decide +kernel) (by decide +kernel) query).holdsAtRoot
+  exact ⟨exactSign ⟨[1, 0, -2]⟩ .zero (by decide +kernel),
+    exactSign ⟨[-1, 0]⟩ .negative (by decide +kernel),
+    exactSign ⟨[1, 0]⟩ .positive (by decide +kernel)⟩
+
+/-- Direct contract checks for `reducedDerivative_residue`, `RationalOrderedRoot.of_crossing`,
+and `TaylorBounds.eval_bounds`. -/
+private theorem signQuery_surface_contracts :
+    let defining : CoordinatePolynomial := ⟨[1, 0, -2]⟩
+    (∃ root : RationalOrderedRoot defining 1 2,
+      root.order.Le (root.order.abs (evalPolyRing root.embedding.ringMap defining root.point))
+        (root.embedding.ringMap.toFun
+          (TaylorBounds.ofPolynomial rationalArchimedeanOrderedField 2 defining).value)) ∧
+      (∃ m : Nat, 0 < m ∧
+        (Purelib.Polynomial.Dense.Rational.Pair.Reduction.reducedDenominator
+          (Purelib.Polynomial.Dense.Derivative.derivative (⟨[1, 0, 0]⟩ : CoordinatePolynomial))
+          ⟨[1, 0, 0]⟩).eval 0 = 0) := by
+  intro defining
+  let cut : Interval.Bounds := ⟨1, 2, by decide +kernel⟩
+  refine ⟨?_, ?_⟩
+  · let root := RationalOrderedRoot.of_crossing defining cut.valid (by decide +kernel)
+    have hLow : root.order.Le (-root.point) (root.embedding.ringMap.toFun (2 : Rational)) := by
+      have negLe : root.order.Le (-root.point) (-(root.embedding.ringMap.toFun (1 : Rational))) :=
+        root.order.neg_le_neg (root.order.le_of_lt root.above)
+      rw [← root.embedding.ringMap.map_neg] at negLe
+      exact root.order.le_trans negLe
+        (root.embedding.le ((rationalArchimedeanOrderedField_le_iff _ _).mpr (by decide +kernel)))
+    have hBound : root.order.Le (root.order.abs root.point) (root.embedding.ringMap.toFun (2 : Rational)) :=
+      root.order.abs_le_of_bounds (root.order.le_of_lt root.below) hLow
+    exact ⟨root, (TaylorBounds.eval_bounds root.embedding defining hBound hBound).1⟩
+  · obtain ⟨m, hm, hZero, _, _⟩ :=
+      reducedDerivative_residue
+        (defining := (⟨[1, 0, 0]⟩ : CoordinatePolynomial)) (point := 0) (by decide +kernel) (by decide +kernel)
+    exact ⟨m, hm, hZero⟩
+
+/-- Read a fixed point and check its exact neutral classification. -/
+private def checkNeutral (map : CoordinatePolynomial) (kind : AlgebraicOrbit.MultiplierKind) : IO Unit := do
+  let interval : Interval.Bounds := ⟨-1 / 16, 1 / 16, by decide +kernel⟩
+  match AlgebraicOrbit.check map 1 (by decide) interval none with
+  | .ok ⟨orbit, _⟩ =>
+    match orbit.multiplierSigns with
+    | .ok signs =>
+      unless signs.kind = some kind do
+        throw (IO.userError "the fixed point has the wrong neutral multiplier class")
+    | .error _ => throw (IO.userError "a neutral multiplier sign query was inconclusive")
+  | .error _ => throw (IO.userError "the neutral fixed point failed isolation")
+
 /-- Runtime verification of `quad29Over16` brackets of periods `1..6` and 4-step bisection. -/
 public def check : IO Unit := do
   for n in [1, 2, 3, 4, 5, 6] do
@@ -63,5 +143,24 @@ public def check : IO Unit := do
         throw (IO.userError s!"quad29Over16 period {n}: refined bracket escaped parent")
       unless ref.refined.bracket.width * (16 : Rational) = orb.bracket.width do
         throw (IO.userError s!"quad29Over16 period {n}: width did not scale by 2^4")
+  checkNeutral ⟨[-1, 0]⟩ .negativeNeutral
+  checkNeutral ⟨[1, 1, 0]⟩ .positiveNeutral
+  let exactOrbit := quad29Over16_algebraicPeriod4
+  match exactOrbit.multiplierSigns with
+  | .ok signs =>
+    unless signs.kind = some .negativeRepelling do
+      throw (IO.userError "period-four multiplier should be below minus one")
+  | .error _ => throw (IO.userError "period-four multiplier sign queries were inconclusive")
+  match AlgebraicOrbit.check quad29Over16 4 (by decide) exactOrbit.interval (some (fun i => i.val == 1)) with
+  | .ok ⟨{ minimality := .itinerary .., .. }, _⟩ => pure ()
+  | _ => throw (IO.userError "period-four algebraic orbit failed itinerary certification")
+  match AlgebraicOrbit.check quad29Over16 4 (by decide) exactOrbit.interval (some (fun _ => true)) with
+  | .error (.itinerary _ _) => pure ()
+  | _ => throw (IO.userError "period-four certification failed to reject a wrong sign itinerary")
+  let zeroCycle : CoordinatePolynomial := ⟨[1, 0, -1]⟩
+  let nearZero : Interval.Bounds := ⟨-1 / 16, 1 / 16, by decide +kernel⟩
+  match AlgebraicOrbit.check zeroCycle 2 (by decide) nearZero with
+  | .ok ⟨{ itinerary := none, .. }, _⟩ => pure ()
+  | _ => throw (IO.userError "zero-coordinate cycle failed sign-free certification")
 
 end TestPurelib.Dynamics.Rational.Bracket

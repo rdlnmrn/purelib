@@ -4,7 +4,7 @@ public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Parameter
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.ShiftedAcquisition.Linked
 import Purelib.Riemann.Integration.PreparedCoveredParentLists
 import Purelib.Riemann.Integration.PreparedCoveredParentLists.Entries
-public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain
+import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Admission
 import Purelib.Curves.Legendre.Periods.Jets.Variation.Point.Comparison
 import Purelib.Data.List.OfFn.Basic
@@ -44,33 +44,19 @@ open Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParent.ShiftedAcqu
 variable {parameter increment : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
     {target : Paths.Frame (parameter + increment)} {count : Nat}
 
+set_option genInjectivity false in
 /-- The joined actual shifted parent list, original covering spine and two exact geometric/signed endpoint chains. -/
-@[expose] def ShiftedGeometry (start finish : LiftedPoint 2) (first last : Named) :=
-  (parents : List (CenteredEdge (Fibre.frameCurve target) basis)) ×
-  CoveredParents count parents × CenteredPathChain parents (start := start) (finish := finish) ×
-    RootChain parents first last
+structure ShiftedGeometry (start finish : LiftedPoint 2) (first last : Named) where
+  /-- The cached concatenation of the exact actual shifted-acquisition parent lists. -/
+  parents : List (CenteredEdge (Fibre.frameCurve target) basis)
+  /-- The same original patches and endpoint witnesses on those actual concatenated parents. -/
+  covered : CoveredParents count parents
+  /-- The cached joined centered chain, preserving the original physical endpoints and sheet occurrences. -/
+  chain : CenteredPathChain parents (start := start) (finish := finish)
+  /-- The derived global signed root chain on the exact same cached parent list. -/
+  roots : RootChain parents first last
 
 namespace ShiftedGeometry
-
-/-- Read the cached concatenation of the exact actual shifted-acquisition parent lists. -/
-@[expose] def parents {start finish : LiftedPoint 2} {first last : Named}
-    (geometry : ShiftedGeometry (target := target) (basis := basis) (count := count) start finish first last) :=
-  geometry.1
-
-/-- Read the same original patches and endpoint witnesses on those actual concatenated parents. -/
-@[expose] def covered {start finish : LiftedPoint 2} {first last : Named}
-    (geometry : ShiftedGeometry (target := target) (basis := basis) (count := count) start finish first last) :
-    CoveredParents count geometry.parents := geometry.2.1
-
-/-- Read the cached joined centered chain, preserving the original physical endpoints and sheet occurrences. -/
-@[expose] def chain {start finish : LiftedPoint 2} {first last : Named}
-    (geometry : ShiftedGeometry (target := target) (basis := basis) (count := count) start finish first last) :
-    CenteredPathChain geometry.parents (start := start) (finish := finish) := geometry.2.2.1
-
-/-- Read the derived global signed root chain on the exact same cached parent list. -/
-@[expose] def roots {start finish : LiftedPoint 2} {first last : Named}
-    (geometry : ShiftedGeometry (target := target) (basis := basis) (count := count) start finish first last) :
-    RootChain geometry.parents first last := geometry.2.2.2
 
 section Joining
 
@@ -393,7 +379,7 @@ theorem build_parents_ne_nil (blocks : Blocks (target := target) prepared ranges
     (build (target := target) prepared ranges allocation admitted widths blocks geometry roots).parents ≠ [] := by
   intro empty
   have headNonempty := (DependentProduct.get (firstParent :: remaining) blocks 0).parents_ne_nil
-  dsimp only [build, join, parents] at empty
+  dsimp only [build, join] at empty
   generalize (DependentProduct.get (firstParent :: remaining) blocks 0).shifted.parents.covered.parents =
     headParents at headNonempty empty
   cases headParents with

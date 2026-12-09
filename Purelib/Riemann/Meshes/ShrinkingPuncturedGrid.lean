@@ -12,7 +12,7 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Polynomial.Geometry.Grid.Extension
 import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
-import Purelib.RootIsolation.SquareRoot.Grid.Branch.Location
+import Purelib.RootIsolation.Grid.Branch.Location
 public import Purelib.RootIsolation.SquareRoot.Grid.Branch.Neighborhoods
 public import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Polynomial.Clearance.Box.Boundary.RootRadius
@@ -50,7 +50,7 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank FramedBranchCellBank)
 open Purelib.Curves.Hyperelliptic.Branches.BranchCellBank (BranchCellRow)
-open Purelib.RootIsolation.SquareRoot.Grid.Branch.Location (BranchBudget)
+open Purelib.RootIsolation.Grid.Branch.Location (BranchBudget)
 open Purelib.RootIsolation.SquareRoot.Grid.Branch.Neighborhoods (BranchNeighborhoods)
 open Purelib.Riemann.Meshes (FramedPuncturedGrid)
 open Purelib.Riemann.Meshes.PuncturedGridFaces (BranchHole)
@@ -222,7 +222,7 @@ def ShrinkingPreparation.request {original : BranchCellBank curve branches highe
   let extension := FramedExtension.build original.grid preparation.clearance
     sample.listed
   let locations := BranchNeighborhoods.Locations.build sample extension
-    (BranchBudget.ofGrid extension.grid)
+    (RootIsolation.Grid.Branch.Location.BranchBudget.ofGrid extension.grid)
     (BranchIsolation.degreePositive curve) tracks
   Shrunk.ofLocations sample extension locations
 

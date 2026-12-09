@@ -2,6 +2,7 @@ module
 
 public import Purelib.Polynomial.Laurent.Polynomialization
 public import Purelib.Polynomial.Dense.ZeroMultiplicity
+public import Purelib.Data.Cached
 import Purelib.Polynomial.Dense.Leading
 import Purelib.Polynomial.Dense.Gaussian.Extensionality
 import Purelib.Data.Gaussian.Field
@@ -29,45 +30,142 @@ open Purelib.Polynomial.Dense.Basic
 open Purelib.Polynomial.Dense.Leading
 
 set_option genInjectivity false in
+/-- Cached raw shift, nonzero shifted dense table, trailing-zero core and trailing zero count. -/
+public structure NormalizedCore (source : LaurentPolynomial) where
+  /-- The cached sufficient shift before coefficient cancellation. -/
+  rawShift : Cached source.rawShift
+  /-- The cached original normalized shifted dense coefficient table. -/
+  shifted : Cached (source.polynomialize rawShift.value).normalize
+  /-- The actual shifted coefficient table is nonzero. -/
+  shifted_nonzero : shifted.value.isZero = false
+  /-- The cached original shifted table after removing trailing zeroes. -/
+  core : Cached shifted.value.zeroCore
+  /-- The cached length of the removed trailing zero block. -/
+  trailing : Cached shifted.value.zeroMultiplicity
+
+constructive_injectivity NormalizedCore
+
+set_option genInjectivity false in
+/-- Cached signed support endpoints, minimal pole order, ordinary polynomialization and zero-root multiplicity. -/
+public structure NormalizedSupport (rawShift trailing : Nat)
+    (core : DensePolynomial Gaussian.Basic.Canonical) where
+  /-- The lowest exponent after combining all repeated terms and cancellations. -/
+  lower : Cached ((trailing : Int) - (rawShift : Int))
+  /-- The highest exponent after combining all repeated terms and cancellations. -/
+  upper : Cached (lower.value + (core.natDegree : Int))
+  /-- The actual minimal natural pole-clearing shift. -/
+  poleOrder : Cached (rawShift - trailing)
+  /-- The cached ordinary dense polynomial at the minimal shift. -/
+  polynomial : Cached (DensePolynomial.shift (trailing - rawShift) core)
+  /-- The cached actual zero-root multiplicity of the ordinary polynomial. -/
+  zeroMultiplicity : Cached (trailing - rawShift)
+
+constructive_injectivity NormalizedSupport
+
+set_option genInjectivity false in
 /-- A nonzero normalized Laurent expression with its retained original coefficient computation.
 
 The shifted table and zero core refer to the same original finite source.
 The polynomial uses the smallest pole-clearing shift and keeps any actual
 zero-root multiplicity caused by positive lowest support. -/
 public structure Normalized (source : LaurentPolynomial) where
-  /-- The cached sufficient shift before coefficient cancellation. -/ rawShift : Nat
-  /-- The raw shift is computed from the original displayed exponents. -/ rawShift_spec : rawShift = source.rawShift
-  /-- The cached original normalized shifted dense coefficient table. -/
-  shifted : DensePolynomial Gaussian.Basic.Canonical
-  /-- The shifted table is the original finite polynomialization. -/
-  shifted_spec : shifted = (source.polynomialize rawShift).normalize
-  /-- The actual shifted coefficient table is nonzero. -/ shifted_nonzero : shifted.isZero = false
-  /-- The cached original shifted table after removing trailing zeroes. -/
-  core : DensePolynomial Gaussian.Basic.Canonical
-  /-- The core is computed by the original trailing-zero scan. -/ core_spec : core = shifted.zeroCore
-  /-- The cached length of the removed trailing zero block. -/ trailing : Nat
-  /-- The trailing count is the original shifted polynomial's zero multiplicity. -/
-  trailing_spec : trailing = shifted.zeroMultiplicity
-  /-- The lowest exponent after combining all repeated terms and cancellations. -/ lower : Int
-  /-- The lower endpoint includes the exact removed-zero compensation. -/
-  lower_spec : lower = (trailing : Int) - (rawShift : Int)
-  /-- The highest exponent after combining all repeated terms and cancellations. -/ upper : Int
-  /-- The upper endpoint retains the original nonzero core degree. -/
-  upper_spec : upper = lower + (core.natDegree : Int)
-  /-- The actual minimal natural pole-clearing shift. -/ poleOrder : Nat
-  /-- The minimal shift removes only the uncancelled negative support. -/
-  poleOrder_spec : poleOrder = rawShift - trailing
-  /-- The cached ordinary dense polynomial at the minimal shift. -/
-  polynomial : DensePolynomial Gaussian.Basic.Canonical
-  /-- Polynomialization retains every positive lowest-support zero root. -/
-  polynomial_spec : polynomial = DensePolynomial.shift (trailing - rawShift) core
-  /-- The cached actual zero-root multiplicity of the ordinary polynomial. -/ zeroMultiplicity : Nat
-  /-- The zero multiplicity counts the positive lowest support exactly. -/
-  zeroMultiplicity_spec : zeroMultiplicity = trailing - rawShift
+  /-- The cached raw shift, shifted dense polynomial, nonzero core and trailing zero count. -/
+  coreData : NormalizedCore source
+  /-- The cached support endpoints, minimal pole order, polynomialization and zero-root multiplicity. -/
+  support : NormalizedSupport coreData.rawShift.value coreData.trailing.value coreData.core.value
 
 constructive_injectivity Normalized
 
 namespace Normalized
+
+/-- The cached sufficient shift before coefficient cancellation. -/
+public abbrev rawShift {source : LaurentPolynomial} (result : Normalized source) : Nat :=
+  result.coreData.rawShift.value
+
+/-- The raw shift is computed from the original displayed exponents. -/
+public theorem rawShift_spec {source : LaurentPolynomial} (result : Normalized source) :
+    result.rawShift = source.rawShift :=
+  result.coreData.rawShift.eq
+
+/-- The cached original normalized shifted dense coefficient table. -/
+public abbrev shifted {source : LaurentPolynomial} (result : Normalized source) :
+    DensePolynomial Gaussian.Basic.Canonical :=
+  result.coreData.shifted.value
+
+/-- The shifted table is the original finite polynomialization. -/
+public theorem shifted_spec {source : LaurentPolynomial} (result : Normalized source) :
+    result.shifted = (source.polynomialize result.rawShift).normalize :=
+  result.coreData.shifted.eq
+
+/-- The actual shifted coefficient table is nonzero. -/
+public theorem shifted_nonzero {source : LaurentPolynomial} (result : Normalized source) :
+    result.shifted.isZero = false :=
+  result.coreData.shifted_nonzero
+
+/-- The cached original shifted table after removing trailing zeroes. -/
+public abbrev core {source : LaurentPolynomial} (result : Normalized source) :
+    DensePolynomial Gaussian.Basic.Canonical :=
+  result.coreData.core.value
+
+/-- The core is computed by the original trailing-zero scan. -/
+public theorem core_spec {source : LaurentPolynomial} (result : Normalized source) :
+    result.core = result.shifted.zeroCore :=
+  result.coreData.core.eq
+
+/-- The cached length of the removed trailing zero block. -/
+public abbrev trailing {source : LaurentPolynomial} (result : Normalized source) : Nat :=
+  result.coreData.trailing.value
+
+/-- The trailing count is the original shifted polynomial's zero multiplicity. -/
+public theorem trailing_spec {source : LaurentPolynomial} (result : Normalized source) :
+    result.trailing = result.shifted.zeroMultiplicity :=
+  result.coreData.trailing.eq
+
+/-- The lowest exponent after combining all repeated terms and cancellations. -/
+public abbrev lower {source : LaurentPolynomial} (result : Normalized source) : Int :=
+  result.support.lower.value
+
+/-- The lower endpoint includes the exact removed-zero compensation. -/
+public theorem lower_spec {source : LaurentPolynomial} (result : Normalized source) :
+    result.lower = (result.trailing : Int) - (result.rawShift : Int) :=
+  result.support.lower.eq
+
+/-- The highest exponent after combining all repeated terms and cancellations. -/
+public abbrev upper {source : LaurentPolynomial} (result : Normalized source) : Int :=
+  result.support.upper.value
+
+/-- The upper endpoint retains the original nonzero core degree. -/
+public theorem upper_spec {source : LaurentPolynomial} (result : Normalized source) :
+    result.upper = result.lower + (result.core.natDegree : Int) :=
+  result.support.upper.eq
+
+/-- The actual minimal natural pole-clearing shift. -/
+public abbrev poleOrder {source : LaurentPolynomial} (result : Normalized source) : Nat :=
+  result.support.poleOrder.value
+
+/-- The minimal shift removes only the uncancelled negative support. -/
+public theorem poleOrder_spec {source : LaurentPolynomial} (result : Normalized source) :
+    result.poleOrder = result.rawShift - result.trailing :=
+  result.support.poleOrder.eq
+
+/-- The cached ordinary dense polynomial at the minimal shift. -/
+public abbrev polynomial {source : LaurentPolynomial} (result : Normalized source) :
+    DensePolynomial Gaussian.Basic.Canonical :=
+  result.support.polynomial.value
+
+/-- Polynomialization retains every positive lowest-support zero root. -/
+public theorem polynomial_spec {source : LaurentPolynomial} (result : Normalized source) :
+    result.polynomial = DensePolynomial.shift (result.trailing - result.rawShift) result.core :=
+  result.support.polynomial.eq
+
+/-- The cached actual zero-root multiplicity of the ordinary polynomial. -/
+public abbrev zeroMultiplicity {source : LaurentPolynomial} (result : Normalized source) : Nat :=
+  result.support.zeroMultiplicity.value
+
+/-- The zero multiplicity counts the positive lowest support exactly. -/
+public theorem zeroMultiplicity_spec {source : LaurentPolynomial} (result : Normalized source) :
+    result.zeroMultiplicity = result.trailing - result.rawShift :=
+  result.support.zeroMultiplicity.eq
 
 /-- The cached shifted table retains its original leading normalization. -/
 public theorem shifted_normalized {source : LaurentPolynomial} (result : Normalized source) :
@@ -390,26 +488,19 @@ minimal pole order, polynomial and original zero-root multiplicity. -/
     let trailing := shifted.zeroMultiplicity
     let lower := (trailing : Int) - (rawShift : Int)
     .normalized
-      { rawShift := rawShift
-        rawShift_spec := rfl
-        shifted := shifted
-        shifted_spec := rfl
-        shifted_nonzero := by cases actual : shifted.isZero with
-          | false => rfl
-          | true => exact (zero actual).elim
-        core := core
-        core_spec := rfl
-        trailing := trailing
-        trailing_spec := rfl
-        lower := lower
-        lower_spec := rfl
-        upper := lower + (core.natDegree : Int)
-        upper_spec := rfl
-        poleOrder := rawShift - trailing
-        poleOrder_spec := rfl
-        polynomial := DensePolynomial.shift (trailing - rawShift) core
-        polynomial_spec := rfl
-        zeroMultiplicity := trailing - rawShift
-        zeroMultiplicity_spec := rfl }
+      { coreData :=
+          { rawShift := ⟨rawShift, rfl⟩
+            shifted := ⟨shifted, rfl⟩
+            shifted_nonzero := by cases actual : shifted.isZero with
+              | false => rfl
+              | true => exact (zero actual).elim
+            core := ⟨core, rfl⟩
+            trailing := ⟨trailing, rfl⟩ }
+        support :=
+          { lower := ⟨lower, rfl⟩
+            upper := ⟨lower + (core.natDegree : Int), rfl⟩
+            poleOrder := ⟨rawShift - trailing, rfl⟩
+            polynomial := ⟨DensePolynomial.shift (trailing - rawShift) core, rfl⟩
+            zeroMultiplicity := ⟨trailing - rawShift, rfl⟩ } }
 
 end Purelib.Polynomial.Laurent.Basic.LaurentPolynomial

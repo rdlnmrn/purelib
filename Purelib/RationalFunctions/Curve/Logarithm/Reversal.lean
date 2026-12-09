@@ -227,28 +227,28 @@ theorem defined (reversed : Reversal cell) (parameter : Rational) (lower : 0 ≤
 
 /-- The descending map starts at the actual original forward target. -/
 theorem first (reversed : Reversal cell) :
-    (map reversed).eval (Gaussian.Cast.Path.ofCoordinate 0) = Gaussian.Cast.Path.ofCoordinate target.1 := by
+    (map reversed).eval (Gaussian.Cast.Path.ofCoordinate 0) = Gaussian.Cast.Path.ofCoordinate target.time := by
   have reading := (relation reversed 0 (by decide) (by decide)).2.1
   rw [show (1 : Rational) - 0 = 1 by decide] at reading
   exact reading.trans (Cell.parameterization cell).last
 
 /-- The descending map ends at the actual original forward source. -/
 theorem last (reversed : Reversal cell) :
-    (map reversed).eval (Gaussian.Cast.Path.ofCoordinate 1) = Gaussian.Cast.Path.ofCoordinate source.1 := by
+    (map reversed).eval (Gaussian.Cast.Path.ofCoordinate 1) = Gaussian.Cast.Path.ofCoordinate source.time := by
   have reading := (relation reversed 1 (by decide) (by decide)).2.1
   rw [show (1 : Rational) - 1 = 0 by decide] at reading
   exact reading.trans (Cell.parameterization cell).first
 
 /-- Every actual descending reading stays within the same original physical interval. -/
 theorem range (reversed : Reversal cell) (parameter : Rational) (lower : 0 ≤ parameter) (upper : parameter ≤ 1) :
-    source.1 ≤ ((map reversed).eval (Gaussian.Cast.Path.ofCoordinate parameter)).re ∧
-      ((map reversed).eval (Gaussian.Cast.Path.ofCoordinate parameter)).re ≤ target.1 := by
+    source.time ≤ ((map reversed).eval (Gaussian.Cast.Path.ofCoordinate parameter)).re ∧
+      ((map reversed).eval (Gaussian.Cast.Path.ofCoordinate parameter)).re ≤ target.time := by
   rw [(relation reversed parameter lower upper).2.1]
   exact (Cell.parameterization cell).range (1 - parameter) (Arithmetic.sub_nonneg_direct upper)
     ((Arithmetic.sub_le_sub_left_direct lower 1).trans_eq (show (1 : Rational) - 0 = 1 by ring1))
 
 /-- Every original physical interval point has a constructive preimage in the actual descending map. -/
-theorem covers (reversed : Reversal cell) (time : Rational) (lower : source.1 ≤ time) (upper : time ≤ target.1) :
+theorem covers (reversed : Reversal cell) (time : Rational) (lower : source.time ≤ time) (upper : time ≤ target.time) :
     ∃ parameter : Rational, 0 ≤ parameter ∧ parameter ≤ 1 ∧
       (map reversed).eval (Gaussian.Cast.Path.ofCoordinate parameter) = Gaussian.Cast.Path.ofCoordinate time := by
   obtain ⟨parameter, insideLower, insideUpper, reading⟩ := (Cell.parameterization cell).covers time lower upper
@@ -349,14 +349,14 @@ theorem real (cell : Oriented differential source target) (parameter : Rational)
 
 /-- The actual chosen map starts at the supplied original source branch parameter. -/
 theorem first (cell : Oriented differential source target) :
-    (map cell).eval (Gaussian.Cast.Path.ofCoordinate 0) = Gaussian.Cast.Path.ofCoordinate source.1 := by
+    (map cell).eval (Gaussian.Cast.Path.ofCoordinate 0) = Gaussian.Cast.Path.ofCoordinate source.time := by
   cases cell with
   | inl cell => exact (Cell.parameterization cell).first
   | inr reversed => exact Reversal.first reversed.2
 
 /-- The actual chosen map ends at the supplied original target branch parameter. -/
 theorem last (cell : Oriented differential source target) :
-    (map cell).eval (Gaussian.Cast.Path.ofCoordinate 1) = Gaussian.Cast.Path.ofCoordinate target.1 := by
+    (map cell).eval (Gaussian.Cast.Path.ofCoordinate 1) = Gaussian.Cast.Path.ofCoordinate target.time := by
   cases cell with
   | inl cell => exact (Cell.parameterization cell).last
   | inr reversed => exact Reversal.last reversed.2
@@ -373,8 +373,8 @@ The two bounds follow the supplied orientation. A backward occurrence uses
 its retained parent cell's coverage and the actual complementary parameter.
 -/
 theorem covers (cell : Oriented differential source target) (time : Rational)
-    (inside : if isBackward cell then target.1 ≤ time ∧ time ≤ source.1
-      else source.1 ≤ time ∧ time ≤ target.1) :
+    (inside : if isBackward cell then target.time ≤ time ∧ time ≤ source.time
+      else source.time ≤ time ∧ time ≤ target.time) :
     ∃ parameter : Rational, 0 ≤ parameter ∧ parameter ≤ 1 ∧
       (map cell).eval (Gaussian.Cast.Path.ofCoordinate parameter) = Gaussian.Cast.Path.ofCoordinate time := by
   cases cell with
@@ -383,14 +383,14 @@ theorem covers (cell : Oriented differential source target) (time : Rational)
 
 /-- The sorted physical interval owned by the selected original cell. -/
 @[expose] def physicalInterval : Oriented differential source target → Rat.Interval.Bounds
-  | .inl cell => ⟨source.1, target.1, (Cell.parameterization cell).ordered⟩
-  | .inr reversed => ⟨target.1, source.1, (Cell.parameterization reversed.1).ordered⟩
+  | .inl cell => ⟨source.time, target.time, (Cell.parameterization cell).ordered⟩
+  | .inr reversed => ⟨target.time, source.time, (Cell.parameterization reversed.1).ordered⟩
 
 /-- The exact edge carrying the selected restriction's forward cover. -/
 @[expose] def coverEdge {start stop : Rational} (prepared : Turning.Prepared curve start stop) :
     Oriented prepared.differential source target → PolynomialEdge
-  | .inl _ => prepared.edge.restrict source.1 target.1
-  | .inr _ => (prepared.edge.restrict source.1 target.1).reverse
+  | .inl _ => prepared.edge.restrict source.time target.time
+  | .inr _ => (prepared.edge.restrict source.time target.time).reverse
 
 /-- Every cut of the supplied original restriction cover has a preimage under the selected map.
 
@@ -406,8 +406,8 @@ theorem cutPreimages {start stop : Rational} (prepared : Turning.Prepared curve 
       ⟨0, 1, by decide⟩ := by
   apply Cover.CutPreimages.ofCoverage
   intro time inside
-  have physical : if isBackward cell then target.1 ≤ time ∧ time ≤ source.1
-      else source.1 ≤ time ∧ time ≤ target.1 := by
+  have physical : if isBackward cell then target.time ≤ time ∧ time ≤ source.time
+      else source.time ≤ time ∧ time ≤ target.time := by
     cases cell with
     | inl original => exact inside
     | inr reversed => exact inside
@@ -490,8 +490,8 @@ original program admission at that preimage gives the original curve's
 nonzero denominator, without selecting an inverse or constructing a path.
 -/
 theorem curve_defined_on (cell : Oriented differential source target) (time : Rational)
-    (inside : if isBackward cell then target.1 ≤ time ∧ time ≤ source.1
-      else source.1 ≤ time ∧ time ≤ target.1) : curve.denominatorAt time ≠ 0 := by
+    (inside : if isBackward cell then target.time ≤ time ∧ time ≤ source.time
+      else source.time ≤ time ∧ time ≤ target.time) : curve.denominatorAt time ≠ 0 := by
   obtain ⟨parameter, lower, upper, original⟩ := covers cell time inside
   have defined := (admission cell 0 parameter lower upper).1
   rewrite [original] at defined
@@ -504,8 +504,8 @@ cell. The proof uses its actual preimage and original nonzero-point
 certificate, rather than a proposed endpoint, source or winding value.
 -/
 theorem point_nonzero_on (cell : Oriented differential source target) (time : Rational)
-    (inside : if isBackward cell then target.1 ≤ time ∧ time ≤ source.1
-      else source.1 ≤ time ∧ time ≤ target.1) : curve.point time ≠ 0 := by
+    (inside : if isBackward cell then target.time ≤ time ∧ time ≤ source.time
+      else source.time ≤ time ∧ time ≤ target.time) : curve.point time ≠ 0 := by
   obtain ⟨parameter, lower, upper, original⟩ := covers cell time inside
   have nonzero := (admission cell 0 parameter lower upper).2.1
   rewrite [original] at nonzero
@@ -513,7 +513,7 @@ theorem point_nonzero_on (cell : Oriented differential source target) (time : Ra
 
 /-- The physical endpoints are strictly ordered in the selected original orientation. -/
 @[expose] def Strict (cell : Oriented differential source target) : Prop :=
-  if isBackward cell then target.1 < source.1 else source.1 < target.1
+  if isBackward cell then target.time < source.time else source.time < target.time
 
 /-- Construct a strict original-cell restriction using a supplied original whole-interval clearance.
 
@@ -525,17 +525,17 @@ def restrictionEntryOfClearance {start stop parameter : Rational} (prepared : Tu
     (clearance : Polynomial.Clearance.Pair.Basic.Certificate
       prepared.edge.realPart prepared.edge.imagPart whole.interval)
     (cell : Oriented prepared.differential source target) (strict : Strict cell)
-    (sourceInside : whole.interval.Contains source.1) (targetInside : whole.interval.Contains target.1) :
+    (sourceInside : whole.interval.Contains source.time) (targetInside : whole.interval.Contains target.time) :
     Branch.Mixed.Entry
-      (prepared.edge.restrict source.1 target.1) parameter := by
+      (prepared.edge.restrict source.time target.time) parameter := by
   cases cell with
   | inl cell =>
       exact .forward (Winding.Comparison.ofClearance
-        (prepared.edge.restrict source.1 target.1) whole.traversal.positive strict
+        (prepared.edge.restrict source.time target.time) whole.traversal.positive strict
         (clearance.restrict ⟨sourceInside.1, targetInside.2⟩))
   | inr reversed =>
       exact .descending (Winding.Reversal.ofClearance
-        (prepared.edge.restrict source.1 target.1) whole.traversal.positive strict
+        (prepared.edge.restrict source.time target.time) whole.traversal.positive strict
         (clearance.restrict ⟨targetInside.1, sourceInside.2⟩))
 
 /-- Construct the actual signed winding entry for one strictly oriented original cell.
@@ -547,29 +547,28 @@ physical endpoints; no crossing count or branch equation is supplied.
 def restrictionEntry {start stop parameter : Rational} (prepared : Turning.Prepared curve start stop)
     (whole : Winding.Comparison prepared.edge parameter)
     (cell : Oriented prepared.differential source target) (strict : Strict cell)
-    (sourceInside : whole.interval.Contains source.1) (targetInside : whole.interval.Contains target.1) :
+    (sourceInside : whole.interval.Contains source.time) (targetInside : whole.interval.Contains target.time) :
     Branch.Mixed.Entry
-      (prepared.edge.restrict source.1 target.1) parameter :=
+      (prepared.edge.restrict source.time target.time) parameter :=
   restrictionEntryOfClearance prepared whole whole.retained_clearance cell strict sourceInside targetInside
-
 
 /-- A forward occurrence selects the original restriction and the whole scan's restricted clearance. -/
 theorem restrictionEntry_forward {start stop parameter : Rational} (prepared : Turning.Prepared curve start stop)
     (whole : Winding.Comparison prepared.edge parameter) (cell : Cell prepared.differential source target)
-    (strict : source.1 < target.1) (sourceInside : whole.interval.Contains source.1)
-    (targetInside : whole.interval.Contains target.1) :
+    (strict : source.time < target.time) (sourceInside : whole.interval.Contains source.time)
+    (targetInside : whole.interval.Contains target.time) :
     restrictionEntry prepared whole (forward cell) strict sourceInside targetInside =
-      .forward (Winding.Comparison.ofClearance (prepared.edge.restrict source.1 target.1)
+      .forward (Winding.Comparison.ofClearance (prepared.edge.restrict source.time target.time)
         whole.traversal.positive strict (whole.retained_clearance.restrict ⟨sourceInside.1, targetInside.2⟩)) :=
   (rfl)
 
 /-- A backward occurrence selects its original descending restriction and the same sorted clearance. -/
 theorem restrictionEntry_backward {start stop parameter : Rational} (prepared : Turning.Prepared curve start stop)
     (whole : Winding.Comparison prepared.edge parameter) (cell : Cell prepared.differential target source)
-    (reversed : Reversal cell) (strict : target.1 < source.1)
-    (sourceInside : whole.interval.Contains source.1) (targetInside : whole.interval.Contains target.1) :
+    (reversed : Reversal cell) (strict : target.time < source.time)
+    (sourceInside : whole.interval.Contains source.time) (targetInside : whole.interval.Contains target.time) :
     restrictionEntry prepared whole (backward cell reversed) strict sourceInside targetInside =
-      .descending (Winding.Reversal.ofClearance (prepared.edge.restrict source.1 target.1)
+      .descending (Winding.Reversal.ofClearance (prepared.edge.restrict source.time target.time)
         whole.traversal.positive strict (whole.retained_clearance.restrict ⟨targetInside.1, sourceInside.2⟩)) :=
   (rfl)
 
@@ -577,14 +576,14 @@ theorem restrictionEntry_backward {start stop parameter : Rational} (prepared : 
 theorem restrictionEntry_first {start stop : Rational} (prepared : Turning.Prepared curve start stop)
     (cell : Oriented prepared.differential source target) :
     (map cell).eval (Gaussian.Cast.Path.ofCoordinate 0) =
-      Gaussian.Cast.Path.ofCoordinate (prepared.edge.restrict source.1 target.1).start :=
+      Gaussian.Cast.Path.ofCoordinate (prepared.edge.restrict source.time target.time).start :=
   first cell
 
 /-- The original selected map ends at the entry's original restriction endpoint. -/
 theorem restrictionEntry_last {start stop : Rational} (prepared : Turning.Prepared curve start stop)
     (cell : Oriented prepared.differential source target) :
     (map cell).eval (Gaussian.Cast.Path.ofCoordinate 1) =
-      Gaussian.Cast.Path.ofCoordinate (prepared.edge.restrict source.1 target.1).stop :=
+      Gaussian.Cast.Path.ofCoordinate (prepared.edge.restrict source.time target.time).stop :=
   last cell
 
 /-- A stationary occurrence reads its own original physical parameter throughout its actual map.
@@ -593,10 +592,10 @@ The forward range or genuine reversal range bounds the real part at the
 same endpoint, and the original map's realness supplies the imaginary part.
 This applies to one occurrence without requiring its neighbors to be stationary.
 -/
-theorem stationary_map (cell : Oriented differential source target) (same : source.1 = target.1)
+theorem stationary_map (cell : Oriented differential source target) (same : source.time = target.time)
     (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    (map cell).eval (Gaussian.Cast.Path.ofCoordinate time) = Gaussian.Cast.Path.ofCoordinate source.1 := by
-  have range : ((map cell).eval (Gaussian.Cast.Path.ofCoordinate time)).re = source.1 := by
+    (map cell).eval (Gaussian.Cast.Path.ofCoordinate time) = Gaussian.Cast.Path.ofCoordinate source.time := by
+  have range : ((map cell).eval (Gaussian.Cast.Path.ofCoordinate time)).re = source.time := by
     cases cell with
     | inl forward =>
         have bounds := (Cell.parameterization forward).range time lower upper
@@ -620,12 +619,12 @@ def restrictionEntryWithClearance {start stop parameter : Rational} (prepared : 
     (clearance : Polynomial.Clearance.Pair.Basic.Certificate
       prepared.edge.realPart prepared.edge.imagPart whole.interval)
     (cell : Oriented prepared.differential source target)
-    (strict : source.1 ≠ target.1 → Strict cell)
-    (sourceInside : whole.interval.Contains source.1) (targetInside : whole.interval.Contains target.1) :
-    Branch.Mixed.Entry (prepared.edge.restrict source.1 target.1) parameter := by
-  by_cases same : source.1 = target.1
+    (strict : source.time ≠ target.time → Strict cell)
+    (sourceInside : whole.interval.Contains source.time) (targetInside : whole.interval.Contains target.time) :
+    Branch.Mixed.Entry (prepared.edge.restrict source.time target.time) parameter := by
+  by_cases same : source.time = target.time
   · rw [← same]
-    exact Winding.Stationary.entry whole.traversal.positive whole clearance source.1 sourceInside
+    exact Winding.Stationary.entry whole.traversal.positive whole clearance source.time sourceInside
   · exact restrictionEntryOfClearance prepared whole clearance cell (strict same) sourceInside targetInside
 
 /-- Construct the restriction entry of one original occurrence, including a stationary occurrence.
@@ -637,17 +636,17 @@ forward or reversed restriction. The original cell and its map remain the input.
 def restrictionEntryWithStationary {start stop parameter : Rational} (prepared : Turning.Prepared curve start stop)
     (whole : Winding.Comparison prepared.edge parameter)
     (cell : Oriented prepared.differential source target)
-    (strict : source.1 ≠ target.1 → Strict cell)
-    (sourceInside : whole.interval.Contains source.1) (targetInside : whole.interval.Contains target.1) :
-    Branch.Mixed.Entry (prepared.edge.restrict source.1 target.1) parameter :=
+    (strict : source.time ≠ target.time → Strict cell)
+    (sourceInside : whole.interval.Contains source.time) (targetInside : whole.interval.Contains target.time) :
+    Branch.Mixed.Entry (prepared.edge.restrict source.time target.time) parameter :=
   restrictionEntryWithClearance prepared whole whole.retained_clearance cell strict sourceInside targetInside
 
 /-- A moving occurrence selects the original strict oriented restriction entry. -/
 theorem restrictionEntryWithStationary_moving {start stop parameter : Rational}
     (prepared : Turning.Prepared curve start stop) (whole : Winding.Comparison prepared.edge parameter)
-    (cell : Oriented prepared.differential source target) (strict : source.1 ≠ target.1 → Strict cell)
-    (sourceInside : whole.interval.Contains source.1) (targetInside : whole.interval.Contains target.1)
-    (different : source.1 ≠ target.1) :
+    (cell : Oriented prepared.differential source target) (strict : source.time ≠ target.time → Strict cell)
+    (sourceInside : whole.interval.Contains source.time) (targetInside : whole.interval.Contains target.time)
+    (different : source.time ≠ target.time) :
     restrictionEntryWithStationary prepared whole cell strict sourceInside targetInside =
       restrictionEntry prepared whole cell (strict different) sourceInside targetInside := by
   unfold restrictionEntryWithStationary restrictionEntryWithClearance restrictionEntry
@@ -659,9 +658,9 @@ theorem restrictionEntryWithStationary_moving {start stop parameter : Rational}
 /-- A stationary original occurrence contributes the actual singleton's zero crossings. -/
 theorem restrictionEntryWithStationary_crossings {start stop parameter : Rational}
     (prepared : Turning.Prepared curve start stop) (whole : Winding.Comparison prepared.edge parameter)
-    (cell : Oriented prepared.differential source target) (strict : source.1 ≠ target.1 → Strict cell)
-    (sourceInside : whole.interval.Contains source.1) (targetInside : whole.interval.Contains target.1)
-    (same : source.1 = target.1) :
+    (cell : Oriented prepared.differential source target) (strict : source.time ≠ target.time → Strict cell)
+    (sourceInside : whole.interval.Contains source.time) (targetInside : whole.interval.Contains target.time)
+    (same : source.time = target.time) :
     (restrictionEntryWithStationary prepared whole cell strict sourceInside targetInside).crossings = 0 := by
   rcases source with ⟨sourceTime, sourceBranch⟩
   rcases target with ⟨targetTime, targetBranch⟩
@@ -680,7 +679,7 @@ namespace Word
 
 /-- The original dependent path with independently chosen forward or genuine reversed source-cell occurrences. -/
 abbrev Oriented {curve : RationalCurve} (differential : Differential curve) :=
-  Data.List.Path (Cell.Oriented differential) (fun source : BranchAt curve => curve.point source.1 ≠ 0)
+  Data.List.Path (Cell.Oriented differential) (fun source : BranchAt curve => curve.point source.time ≠ 0)
 
 namespace Oriented
 
@@ -826,14 +825,14 @@ open Purelib.Integration.Partition renaming Interval → EndpointInterval
 /-- The actual physical endpoints of each original ordered word occurrence. -/
 @[expose] def restrictionInterval {source : BranchAt curve} {targets : List (BranchAt curve)}
     (word : Oriented differential source targets) (index : Fin targets.length) : EndpointInterval :=
-  ⟨(word.sourceIndex index).1, (word.targetIndex index).1⟩
+  ⟨(word.sourceIndex index).time, (word.targetIndex index).time⟩
 
 /-- The original occurrence endpoints form a chain from the word's source to its terminal. -/
 theorem restrictionInterval_chain {source : BranchAt curve} {targets : List (BranchAt curve)}
     (word : Oriented differential source targets) :
-    EndpointInterval.Chain source.1 (terminal word).1 (word.positions.map (restrictionInterval word)) := by
+    EndpointInterval.Chain source.time (terminal word).time (word.positions.map (restrictionInterval word)) := by
   let read : ∀ {first last : BranchAt curve}, Cell.Oriented differential first last → EndpointInterval :=
-    fun {first} {last} _ => ⟨first.1, last.1⟩
+    fun {first} {last} _ => ⟨first.time, last.time⟩
   have ordered : word.positions.map (restrictionInterval word) = word.readSteps read :=
     word.map_positions read
   rw [ordered]
@@ -852,10 +851,10 @@ def restrictionEntries {source : BranchAt curve} {targets : List (BranchAt curve
     {start stop parameter : Rational} (prepared : Turning.Prepared curve start stop)
     (whole : Winding.Comparison prepared.edge parameter)
     (word : Oriented prepared.differential source targets)
-    (strict : ∀ index, (word.sourceIndex index).1 ≠ (word.targetIndex index).1 →
+    (strict : ∀ index, (word.sourceIndex index).time ≠ (word.targetIndex index).time →
       Cell.Oriented.Strict (word.step index))
-    (sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).1)
-    (targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).1)
+    (sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).time)
+    (targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).time)
     (index : Fin targets.length) :
     Branch.Mixed.Entry (prepared.edge.restrict (restrictionInterval word index).start
       (restrictionInterval word index).finish) parameter :=
@@ -867,11 +866,11 @@ theorem restrictionEntries_stationary {source : BranchAt curve} {targets : List 
     {start stop parameter : Rational} (prepared : Turning.Prepared curve start stop)
     (whole : Winding.Comparison prepared.edge parameter)
     (word : Oriented prepared.differential source targets)
-    (strict : ∀ index, (word.sourceIndex index).1 ≠ (word.targetIndex index).1 →
+    (strict : ∀ index, (word.sourceIndex index).time ≠ (word.targetIndex index).time →
       Cell.Oriented.Strict (word.step index))
-    (sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).1)
-    (targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).1)
-    (index : Fin targets.length) (same : (word.sourceIndex index).1 = (word.targetIndex index).1) :
+    (sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).time)
+    (targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).time)
+    (index : Fin targets.length) (same : (word.sourceIndex index).time = (word.targetIndex index).time) :
     (restrictionEntries prepared whole word strict sourceInside targetInside index).crossings = 0 :=
   Cell.Oriented.restrictionEntryWithStationary_crossings prepared whole (word.step index) (strict index)
     (sourceInside index) (targetInside index) same
@@ -887,10 +886,10 @@ structure RestrictionBank {source : BranchAt curve} {targets : List (BranchAt cu
     {start stop parameter : Rational} (prepared : Turning.Prepared curve start stop)
     (whole : Winding.Comparison prepared.edge parameter)
     (word : Oriented prepared.differential source targets)
-    (strict : ∀ index, (word.sourceIndex index).1 ≠ (word.targetIndex index).1 →
+    (strict : ∀ index, (word.sourceIndex index).time ≠ (word.targetIndex index).time →
       Cell.Oriented.Strict (word.step index))
-    (sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).1)
-    (targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).1) where
+    (sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).time)
+    (targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).time) where
   /-- The actual original curve. -/
   originalCurve : {value : RationalCurve // value = curve}
   /-- The actual original edge preparation. -/
@@ -918,10 +917,10 @@ def restrictionBank {source : BranchAt curve} {targets : List (BranchAt curve)}
     {start stop parameter : Rational} (prepared : Turning.Prepared curve start stop)
     (whole : Winding.Comparison prepared.edge parameter)
     (word : Oriented prepared.differential source targets)
-    (strict : ∀ index, (word.sourceIndex index).1 ≠ (word.targetIndex index).1 →
+    (strict : ∀ index, (word.sourceIndex index).time ≠ (word.targetIndex index).time →
       Cell.Oriented.Strict (word.step index))
-    (sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).1)
-    (targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).1) :
+    (sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).time)
+    (targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).time) :
     RestrictionBank prepared whole word strict sourceInside targetInside :=
   let clearance := whole.retained_clearance
   let entry := fun index => Cell.Oriented.restrictionEntryWithClearance prepared whole clearance
@@ -934,10 +933,10 @@ theorem RestrictionBank.entry_eq {source : BranchAt curve} {targets : List (Bran
     {start stop parameter : Rational} {prepared : Turning.Prepared curve start stop}
     {whole : Winding.Comparison prepared.edge parameter}
     {word : Oriented prepared.differential source targets}
-    {strict : ∀ index, (word.sourceIndex index).1 ≠ (word.targetIndex index).1 →
+    {strict : ∀ index, (word.sourceIndex index).time ≠ (word.targetIndex index).time →
       Cell.Oriented.Strict (word.step index)}
-    {sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).1}
-    {targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).1}
+    {sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).time}
+    {targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).time}
     (bank : RestrictionBank prepared whole word strict sourceInside targetInside) (index : Fin targets.length) :
     bank.entries.get index = restrictionEntries prepared whole word strict sourceInside targetInside index := by
   rw [bank.entries_original index, bank.clearance.property]
@@ -948,10 +947,10 @@ theorem RestrictionBank.crossings {source : BranchAt curve} {targets : List (Bra
     {start stop parameter : Rational} {prepared : Turning.Prepared curve start stop}
     {whole : Winding.Comparison prepared.edge parameter}
     {word : Oriented prepared.differential source targets}
-    {strict : ∀ index, (word.sourceIndex index).1 ≠ (word.targetIndex index).1 →
+    {strict : ∀ index, (word.sourceIndex index).time ≠ (word.targetIndex index).time →
       Cell.Oriented.Strict (word.step index)}
-    {sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).1}
-    {targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).1}
+    {sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).time}
+    {targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).time}
     (bank : RestrictionBank prepared whole word strict sourceInside targetInside)
     (chain : EndpointInterval.Chain prepared.edge.start prepared.edge.stop
       (word.positions.map (restrictionInterval word))) :
@@ -964,10 +963,10 @@ theorem RestrictionBank.final_winding {source : BranchAt curve} {targets : List 
     {start stop parameter : Rational} {prepared : Turning.Prepared curve start stop}
     {whole : Winding.Comparison prepared.edge parameter}
     {word : Oriented prepared.differential source targets}
-    {strict : ∀ index, (word.sourceIndex index).1 ≠ (word.targetIndex index).1 →
+    {strict : ∀ index, (word.sourceIndex index).time ≠ (word.targetIndex index).time →
       Cell.Oriented.Strict (word.step index)}
-    {sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).1}
-    {targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).1}
+    {sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).time}
+    {targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).time}
     (bank : RestrictionBank prepared whole word strict sourceInside targetInside)
     {initial : Geometry.Rational.Plane.Turn.Lifted parameter}
     (branches : Branch.Mixed.Sequential bank.entries.get word.positions initial)
@@ -981,10 +980,10 @@ theorem restriction_crossings {source : BranchAt curve} {targets : List (BranchA
     {start stop parameter : Rational} (prepared : Turning.Prepared curve start stop)
     (whole : Winding.Comparison prepared.edge parameter)
     (word : Oriented prepared.differential source targets)
-    (strict : ∀ index, (word.sourceIndex index).1 ≠ (word.targetIndex index).1 →
+    (strict : ∀ index, (word.sourceIndex index).time ≠ (word.targetIndex index).time →
       Cell.Oriented.Strict (word.step index))
-    (sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).1)
-    (targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).1)
+    (sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).time)
+    (targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).time)
     (chain : EndpointInterval.Chain prepared.edge.start prepared.edge.stop
       (word.positions.map (restrictionInterval word))) :
     (word.positions.map (fun index =>
@@ -998,10 +997,10 @@ theorem restriction_final_winding {source : BranchAt curve} {targets : List (Bra
     {start stop parameter : Rational} (prepared : Turning.Prepared curve start stop)
     (whole : Winding.Comparison prepared.edge parameter)
     (word : Oriented prepared.differential source targets)
-    (strict : ∀ index, (word.sourceIndex index).1 ≠ (word.targetIndex index).1 →
+    (strict : ∀ index, (word.sourceIndex index).time ≠ (word.targetIndex index).time →
       Cell.Oriented.Strict (word.step index))
-    (sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).1)
-    (targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).1)
+    (sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).time)
+    (targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).time)
     {initial : Geometry.Rational.Plane.Turn.Lifted parameter}
     (branches : Branch.Mixed.Sequential (restrictionEntries prepared whole word strict sourceInside targetInside)
       word.positions initial)

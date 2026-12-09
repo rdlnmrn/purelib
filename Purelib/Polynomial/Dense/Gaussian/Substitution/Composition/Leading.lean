@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Polynomial.Dense.Gaussian.Substitution.Composition
-public import Purelib.Polynomial.Dense.Composition.Leading
+import Purelib.Polynomial.Dense.Composition.Leading
 public import Purelib.Polynomial.Dense.Rational.Map.Gaussian.Degree
 public import Purelib.Polynomial.Dense.Rational.Ascending
 import Purelib.Polynomial.Dense.Gaussian.Degree

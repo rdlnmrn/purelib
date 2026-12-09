@@ -13,7 +13,6 @@ import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 import Purelib.Topology.Mesh.QuadrilateralDual
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Corners

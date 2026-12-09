@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Space.Tetrahedron.CommonFace
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Inspection.Clock
-import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Clock
+public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Approximation
 
 /-!
 # Crossing agreement on a common tetrahedral face

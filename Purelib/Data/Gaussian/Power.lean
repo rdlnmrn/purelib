@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Gaussian.Basic
 
-import Purelib.Data.Gaussian.Field
+public import Purelib.Data.Gaussian.Field
 public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction
@@ -9,6 +9,7 @@ import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 import Mathlib.Algebra.NeZero
 import Mathlib.Algebra.GroupWithZero.NeZero
+import Purelib.Algebra.Semiring.Normalization
 
 section
 @[expose] public section
@@ -160,6 +161,7 @@ namespace Purelib.Data.Gaussian.Power
 
 open _root_.Purelib.Polynomial.SquareFactorReduction
 open Purelib.Data.Gaussian
+open Purelib.Algebra.Semiring
 /-- A Gaussian power at the sum of two natural exponents is the product of the two powers.
 
 Natural induction splits the original power operation without changing its Gaussian multiplication or either exponent.
@@ -190,6 +192,24 @@ private theorem powerParity (value : Basic.Canonical)
       · rw [ite_eq_left even, even, pow_zero]
       · have odd : exponent % 2 = 1 := by omega
         rw [ite_eq_right even, odd, pow_one]
+
+/-- Inverting a finite power of a nonzero Gaussian equals the same finite power of its inverse.
+
+The same original nonzero factor makes its displayed power cancellable.
+Finite multiplication of the inverse identity gives the unit on both sides,
+so cancellation identifies the two actual Gaussian programs.
+-/
+public theorem inv_pow
+    (point : Basic.Canonical) (nonzero : point ≠ 0) (count : Nat) :
+    (point ^ count)⁻¹ = point⁻¹ ^ count := by
+  apply Field.mul_right_cancel_of_ne (pow_ne_zero_direct point nonzero count)
+  calc
+    (point ^ count)⁻¹ * point ^ count = 1 := Basic.Canonical.inv_mul_cancel _
+      (pow_ne_zero_direct point nonzero count)
+    _ = (point⁻¹ * point) ^ count := by
+      rw [Basic.Canonical.inv_mul_cancel point nonzero, one_pow]
+    _ = point⁻¹ ^ count * point ^ count := Normalization.product_pow _ _ _
+
 end Purelib.Data.Gaussian.Power
 end
 

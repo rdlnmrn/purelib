@@ -49,6 +49,12 @@ produce a finite table whose sum uses the same left fold and zero accumulator. -
         (fun a b => a + b) 0
 
 omit [DecidableEq K] in
+/-- The determinant of a one-dimensional matrix is its sole entry. -/
+theorem scalarDeterminant_one (matrix : SquareMatrix K 1) : scalarDeterminant 1 matrix = matrix 0 0 := by
+  change 0 + (-1 : K) ^ 0 * matrix 0 0 * 1 = matrix 0 0
+  rw [pow_zero, one_mul, mul_one, zero_add]
+
+omit [DecidableEq K] in
 /-- Entrywise equal finite matrices have equal scalar Laplace determinants.
 
 The original minor indices and finite summand table retain each bounded entry

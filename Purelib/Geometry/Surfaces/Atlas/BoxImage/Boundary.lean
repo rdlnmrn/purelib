@@ -110,7 +110,7 @@ private theorem guarded_iff_image_off_cover {forward inverse : RationalMap}
       (congrArg coordinate (chart.position_coordinates _ regionTag)).trans (coordinate_coordinatePoint tag)⟩
   · rintro ⟨parameter, member, _, originalImage⟩
     have strict : source.StrictContains (coordinate parameter) := by
-      rcases strict_or_boundary source member with strict | boundary
+      rcases (Box.Boundary.strict_or_boundary source _).mp member with strict | boundary
       · exact strict
       · obtain ⟨candidate, inCover, atCandidate⟩ := covers parameter boundary
         exact ((Mesh.separated_of_meetsCover_false leaf clear inCover).points_ne tagInLeaf atCandidate

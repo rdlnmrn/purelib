@@ -129,7 +129,8 @@ def pointEquivalent (interval : Interval.Bounds)
     (firstSample : ContinuedNeighborhood.Point patch (Primitives.point curve (actual.val.point first)))
     (lastSample : ContinuedNeighborhood.Point patch (Primitives.point curve (actual.val.point last)))
     (source : NamedEquivalent
-      (ownerRootName initial.1.val.channel.attachment.owner.parameterNonzero initial.1.val.channel.attachment.owner)
+      (ownerRootName initial.regular.channel.attachment.owner.parameterNonzero
+        initial.regular.channel.attachment.owner)
       firstSample.certificate.value.name) :
     NamedEquivalent finish.certificate.value.name lastSample.certificate.value.name := by
   have aligned (index : Nat) : RootAligned (overlapRefine cap.model index)
@@ -162,7 +163,7 @@ def adjacentJoin {nonzero : base ≠ 0} (entries : Integral.Entries base nonzero
     {lastPrepared : Preparation cap ((entries.get index.succ).1.val.point 0) lastInside
       (factors ((entries.get index.succ).1.val.point 0))}
     (first : Preparation.Attached firstPrepared) (last : Preparation.Attached lastPrepared) :
-    RootCoordinates.Overlap.Join first.2.1.overlap last.2.1.overlap :=
+    RootCoordinates.Overlap.Join first.retained.overlap last.retained.overlap :=
   Preparation.Attached.join first last (entries.join index)
 
 /-- The final and initial actual quarter occurrences close their supplied signed cap coordinates.
@@ -182,7 +183,7 @@ def closingJoin {nonzero : base ≠ 0} (entries : Integral.Entries base nonzero)
     {lastPrepared : Preparation cap ((entries.get ⟨0, by decide +kernel⟩).1.val.point 0) lastInside
       (factors ((entries.get ⟨0, by decide +kernel⟩).1.val.point 0))}
     (first : Preparation.Attached firstPrepared) (last : Preparation.Attached lastPrepared) :
-    RootCoordinates.Overlap.Join first.2.1.overlap last.2.1.overlap :=
+    RootCoordinates.Overlap.Join first.retained.overlap last.retained.overlap :=
   Preparation.Attached.join first last entries.closed
 
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle

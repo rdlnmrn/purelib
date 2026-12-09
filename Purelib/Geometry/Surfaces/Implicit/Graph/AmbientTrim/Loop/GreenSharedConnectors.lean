@@ -1,7 +1,9 @@
 module
 
+import Purelib.Data.List.OfFn.Basic
+
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.GreenSharedSeams
-public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.ChordConnectorPort
+import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.ChordConnectorPort
 import Purelib.Data.List.Rat.Sum
 import Purelib.Data.List.Rat.Linear
 import Purelib.Data.Rat.Bounds.Abs

@@ -185,6 +185,73 @@ private theorem pad_contains (range : Interval) {allowance clear omitted : Ratio
     exact (Arithmetic.add_le_add_direct remainder.2 covered.2).trans_eq (by ring1)
 
 set_option genInjectivity false in
+/-- The specification equalities and weight laws retained by a `ResolvedBank`. -/
+public structure ResolvedBankLaws (original : Observation mesh source) (cover : List Box)
+    (partition : List (Sample source) × List (Sample source))
+    (cells : List (IntegrationCell (Sample source))) (value : Rational) (bound : Interval) : Prop where
+  /-- The two retained words are the actual original cover partition. -/
+  partition_eq : partition = original.partitionCover id cover
+  /-- The integration cells retain the actual clear sample payloads. -/
+  cells_eq : cells.map IntegrationCell.item = partition.2
+  /-- Each resolved cell uses its original sample content as its integration weight. -/
+  cells_weight : ∀ cell ∈ cells, cell.weight = cell.item.weight
+  /-- The resolved reading uses the retained clear cells. -/
+  value_eq : value = weightedEvaluation Sample.value cells
+  /-- The same reading is the actual signed fold of the original clear sample word. -/
+  value_word_eq : value = (partition.2.map Sample.weighted).sum
+  /-- The resolved interval is the exact weighted endpoint fold. -/
+  bound_eq : bound = integralBound cells
+
+set_option genInjectivity false in
+/-- Retained clear-cell partition, integration cells and resolved signed reading for one cover. -/
+public structure ResolvedBank (original : Observation mesh source) (cover : List Box) where
+  /-- The original covered and clear sample words in original order. -/
+  partition : List (Sample source) × List (Sample source)
+  /-- The original cleared cells with their actual ranges and weights. -/
+  cells : List (IntegrationCell (Sample source))
+  /-- The original resolved signed sample fold. -/
+  value : Rational
+  /-- The interval determined from the original clear weights and signed endpoint readings. -/
+  bound : Interval
+  /-- The retained specification equalities and weight laws for the resolved bank. -/
+  laws : ResolvedBankLaws original cover partition cells value bound
+
+namespace ResolvedBank
+
+/-- The two retained words are the actual original cover partition. -/
+public theorem partition_eq {original : Observation mesh source} {cover : List Box}
+    (s : ResolvedBank original cover) : s.partition = original.partitionCover id cover :=
+  s.laws.partition_eq
+
+/-- The integration cells retain the actual clear sample payloads. -/
+public theorem cells_eq {original : Observation mesh source} {cover : List Box}
+    (s : ResolvedBank original cover) : s.cells.map IntegrationCell.item = s.partition.2 :=
+  s.laws.cells_eq
+
+/-- Each resolved cell uses its original sample content as its integration weight. -/
+public theorem cells_weight {original : Observation mesh source} {cover : List Box}
+    (s : ResolvedBank original cover) (cell : IntegrationCell (Sample source)) (member : cell ∈ s.cells) :
+    cell.weight = cell.item.weight :=
+  s.laws.cells_weight cell member
+
+/-- The resolved reading uses the retained clear cells. -/
+public theorem value_eq {original : Observation mesh source} {cover : List Box}
+    (s : ResolvedBank original cover) : s.value = weightedEvaluation Sample.value s.cells :=
+  s.laws.value_eq
+
+/-- The same reading is the actual signed fold of the original clear sample word. -/
+public theorem value_word_eq {original : Observation mesh source} {cover : List Box}
+    (s : ResolvedBank original cover) : s.value = (s.partition.2.map Sample.weighted).sum :=
+  s.laws.value_word_eq
+
+/-- The resolved interval is the exact weighted endpoint fold. -/
+public theorem bound_eq {original : Observation mesh source} {cover : List Box}
+    (s : ResolvedBank original cover) : s.bound = integralBound s.cells :=
+  s.laws.bound_eq
+
+end ResolvedBank
+
+set_option genInjectivity false in
 /-- A signed area enclosure derived from one original tagged observation and its independently paid boundary cover.
 
 The clear cells retain the original signed readings and weights. The cover
@@ -193,41 +260,23 @@ the same complete observation, including its bounded omitted contribution.
 -/
 public structure Bank (original : Observation mesh source) (cover : List Box)
     (margin ceiling : Rational) (marginNonnegative : 0 ≤ margin) where
-  /-- The original covered and clear sample words in original order. -/
-  partition : List (Sample source) × List (Sample source)
-  /-- The two retained words are the actual original cover partition. -/
-  partition_eq : partition = original.partitionCover id cover
-  /-- The original cleared cells with their actual ranges and weights. -/
-  cells : List (IntegrationCell (Sample source))
-  /-- The integration cells retain the actual clear sample payloads. -/
-  cells_eq : cells.map IntegrationCell.item = partition.2
-  /-- Each resolved cell uses its original sample content as its integration weight. -/
-  cells_weight : ∀ cell ∈ cells, cell.weight = cell.item.weight
-  /-- The original resolved signed sample fold. -/
-  resolved : Rational
-  /-- The resolved reading uses the retained clear cells. -/
-  resolved_eq : resolved = weightedEvaluation Sample.value cells
-  /-- The same reading is the actual signed fold of the original clear sample word. -/
-  resolved_word_eq : resolved = (partition.2.map Sample.weighted).sum
-  /-- The interval determined from the original clear weights and signed endpoint readings. -/
-  resolvedBound : Interval
-  /-- The resolved interval is the exact weighted endpoint fold. -/
-  resolvedBound_eq : resolvedBound = integralBound cells
+  /-- The retained clear-cell partition, integration cells and resolved signed reading. -/
+  resolved : ResolvedBank original cover
   /-- The retained geometric upper bound on the original unresolved parameter area. -/
   boundaryArea : Rational
   /-- The boundary area is the exact same enlarged original cover area. -/
   boundaryArea_eq : boundaryArea = coverArea cover margin marginNonnegative
   /-- The independently covered parameter area pays the actual original omitted weights. -/
-  boundaryArea_bound : (partition.1.map Sample.weight).sum ≤ boundaryArea
+  boundaryArea_bound : (resolved.partition.1.map Sample.weight).sum ≤ boundaryArea
   /-- The actual omitted signed observation has magnitude at most the paid density times area. -/
-  boundary_bound : -(boundaryArea * ceiling) ≤ original.total - resolved ∧
-    original.total - resolved ≤ boundaryArea * ceiling
+  boundary_bound : -(boundaryArea * ceiling) ≤ original.total - resolved.value ∧
+    original.total - resolved.value ≤ boundaryArea * ceiling
   /-- The original resolved interval expanded by the actual paid omitted magnitude. -/
   bound : Interval
   /-- The omitted magnitude shifts the exact resolved lower endpoint down. -/
-  bound_lower : bound.lower = resolvedBound.lower - boundaryArea * ceiling
+  bound_lower : bound.lower = resolved.bound.lower - boundaryArea * ceiling
   /-- The omitted magnitude shifts the exact resolved upper endpoint up. -/
-  bound_upper : bound.upper = resolvedBound.upper + boundaryArea * ceiling
+  bound_upper : bound.upper = resolved.bound.upper + boundaryArea * ceiling
   /-- The bound encloses the complete original signed tagged observation. -/
   contains : bound.Contains original.total
 
@@ -270,17 +319,20 @@ public def ofCover (original : Observation mesh source) (cover : List Box) (marg
   have clearInside : resolvedBound.Contains resolved :=
     weightedEvaluation_mem_integralBound Sample.value
       (fun cell member => (cellsOf_readbacks partition.2 clear cell member).2)
+  let resolvedBank : ResolvedBank original cover :=
+    { partition := partition
+      cells := cells
+      value := resolved
+      bound := resolvedBound
+      laws :=
+        { partition_eq := rfl
+          cells_eq := cellsOf_items partition.2 clear
+          cells_weight := fun cell member => (cellsOf_readbacks partition.2 clear cell member).1
+          value_eq := rfl
+          value_word_eq := cellsOf_total partition.2 clear
+          bound_eq := rfl } }
   refine {
-    partition := partition
-    partition_eq := rfl
-    cells := cells
-    cells_eq := cellsOf_items partition.2 clear
-    cells_weight := fun cell member => (cellsOf_readbacks partition.2 clear cell member).1
-    resolved := resolved
-    resolved_eq := rfl
-    resolved_word_eq := cellsOf_total partition.2 clear
-    resolvedBound := resolvedBound
-    resolvedBound_eq := rfl
+    resolved := resolvedBank
     boundaryArea := area
     boundaryArea_eq := rfl
     boundaryArea_bound := areaPaid
@@ -299,20 +351,20 @@ namespace Bank
 /-- The exact full area enclosure width is the original resolved width plus both boundary allowances. -/
 public theorem width_eq {original : Observation mesh source} {cover : List Box} {margin ceiling : Rational}
     {marginNonnegative : 0 ≤ margin} (saved : Bank original cover margin ceiling marginNonnegative) :
-    saved.bound.width = saved.resolvedBound.width + 2 * (saved.boundaryArea * ceiling) := by
-  change saved.bound.upper - saved.bound.lower = saved.resolvedBound.width + 2 * (saved.boundaryArea * ceiling)
+    saved.bound.width = saved.resolved.bound.width + 2 * (saved.boundaryArea * ceiling) := by
+  change saved.bound.upper - saved.bound.lower = saved.resolved.bound.width + 2 * (saved.boundaryArea * ceiling)
   rw [saved.bound_lower, saved.bound_upper]
-  change _ = (saved.resolvedBound.upper - saved.resolvedBound.lower) + 2 * (saved.boundaryArea * ceiling)
+  change _ = (saved.resolved.bound.upper - saved.resolved.bound.lower) + 2 * (saved.boundaryArea * ceiling)
   ring1
 
 /-- The original resolved signed reading differs from the full reading by at most the squared boundary allowance. -/
 public theorem boundary_squared_error {original : Observation mesh source} {cover : List Box}
     {margin ceiling : Rational} {marginNonnegative : 0 ≤ margin}
     (saved : Bank original cover margin ceiling marginNonnegative) :
-    (original.total - saved.resolved) ^ 2 ≤ (saved.boundaryArea * ceiling) ^ 2 := by
+    (original.total - saved.resolved.value) ^ 2 ≤ (saved.boundaryArea * ceiling) ^ 2 := by
   have lower := Arithmetic.neg_le_neg_direct saved.boundary_bound.1
   rw [show -(-(saved.boundaryArea * ceiling)) = saved.boundaryArea * ceiling by ring1] at lower
-  have magnitude : Fraction.abs (original.total - saved.resolved) ≤ saved.boundaryArea * ceiling :=
+  have magnitude : Fraction.abs (original.total - saved.resolved.value) ≤ saved.boundaryArea * ceiling :=
     Basic.max_le saved.boundary_bound.2 lower
   have squared := Arithmetic.pow_le_pow_direct (Arithmetic.abs_nonneg_direct _) magnitude 2
   rw [Bounds.Abs.abs_sq_direct] at squared

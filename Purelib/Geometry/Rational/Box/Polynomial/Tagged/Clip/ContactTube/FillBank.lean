@@ -8,7 +8,7 @@ public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Integration.Partition.Interval.Dyadic.Refinement
 -- The retained knot cache reads the same materialized original dyadic parts.
-import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.ContactTube.FillCut
 import Purelib.Tactic.QuotientFreeOmega
 
@@ -193,7 +193,6 @@ public def assembleWindows (clock : piece.Clock) (clockDepth rootDepth : Nat)
     assembleWindow piece window proper rootDepth (knots.get index) (same.symm ▸ terminal) atLeft
       (transportFiber piece same terminal rfl)
 
-
 /-- Read the actual root midpoint if the original finite pivot check was bracketed. -/
 private def observedMidpoint {time : Rational} {rootDepth : Nat} :
     FiberCheck piece time rootDepth → Option Rational
@@ -211,7 +210,6 @@ public theorem FilledWindow.adjacent_midpoint {first last : Bounds} {rootDepth :
       observedMidpoint piece (checkFiber piece last.lower rootDepth) :=
     congrArg (fun time => observedMidpoint piece (checkFiber piece time rootDepth)) join
   exact Option.some.inj (atFirst.symm.trans (shared.trans atLast))
-
 
 /-- Both exact original midpoint tags lie in the retained leaf's pivot interval. -/
 public theorem midpoint_inside {knot : Bounds} (within : knot.Refines (pivotSpan piece)) :

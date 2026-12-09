@@ -38,7 +38,7 @@ public theorem cappedPeriod_paid (native : Sewing.NativeWinding (saved.sewnDiskR
     (banks : Sewing.CheckedBanks (saved.sewnDiskLayout proper)) (request : Request) :
     ((cappedPeriod native banks request).total - 1) ^ 2 < request.targetSq := by
   let reading := cappedPeriod native banks request
-  have paid := reading.2.2.property
+  have paid := reading.within
   change (reading.total - ((saved.sewnDiskLayout proper).triangulation.eulerCharacteristic : Rational)) ^ 2 <
     request.targetSq at paid
   rw [saved.sewnDiskEuler proper] at paid

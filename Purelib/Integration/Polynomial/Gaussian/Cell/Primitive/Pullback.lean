@@ -118,13 +118,6 @@ theorem pullback_integral_error_le (cell : Basic.CellModel) (primitive : DensePr
   let right := DensePrimitive.ofPolynomial (displacedPolynomial cell) unitBox
   let composedRemainder := 2 * (primitive.remainderBound * displacementBound ^ 2 +
     Box.denseEvalNormBound coefficient box * remainderBound)
-  have composedNonnegative : 0 ≤ composedRemainder := by
-    apply Arithmetic.mul_nonneg_direct (by decide)
-    have first := Arithmetic.mul_nonneg_direct primitive.remainderBound_nonnegative
-      (Arithmetic.sq_nonneg_direct displacementBound)
-    have second := Arithmetic.mul_nonneg_direct
-      (Box.denseHornerNormBounds_nonneg coefficient box).1 remainderNonnegative
-    exact Arithmetic.add_le_add_direct first second
   have rightTaylor {x y : Rational} (xInside : unitInterval.Contains x) (yInside : unitInterval.Contains y) :
       Norm.Basic.normSq (right.value.eval (⟨x, 0⟩ : Canonical) - right.value.eval (⟨y, 0⟩ : Canonical) -
         (displacedPolynomial cell).eval (⟨y, 0⟩ : Canonical) * (⟨x - y, 0⟩ : Canonical)) ≤
@@ -152,7 +145,7 @@ theorem pullback_integral_error_le (cell : Basic.CellModel) (primitive : DensePr
     (fun parameter => right.value.eval (⟨parameter, 0⟩ : Canonical))
     (fun parameter => coefficient.eval (coordinate parameter) * tangent parameter)
     (fun parameter => (displacedPolynomial cell).eval (⟨parameter, 0⟩ : Canonical))
-    unitInterval composedRemainder right.remainderBound bound composedNonnegative right.remainderBound_nonnegative
+    unitInterval composedRemainder right.remainderBound bound
     (fun firstInside lastInside => pullback_increment_bound primitive coordinate tangent inside displacementBound
       remainderBound remainderNonnegative displacement remainder firstInside lastInside)
     rightTaylor uniform (first := 1) (last := 0) ⟨by decide, le_rfl⟩ ⟨le_rfl, by decide⟩

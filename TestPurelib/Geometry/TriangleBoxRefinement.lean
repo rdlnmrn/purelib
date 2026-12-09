@@ -7,6 +7,7 @@ import Purelib.Geometry.Triangles.ClippedTriangle.Planar.CellArea
 import Purelib.Tactic.Ring
 meta import Purelib.Geometry.Triangles.BoxRefinement
 meta import Purelib.Geometry.Triangles.BoxRefinement.Halfspaces.Area.Refinement
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! Ordinary-import clients for finite corner insertion data. -/
 
@@ -20,7 +21,7 @@ open Purelib.Geometry.Plane (Point)
 open Purelib.Geometry.Plane.Point
 open Purelib.Geometry.Triangles
 open Purelib.Geometry.Polygons.SignedArea
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.ClippedTriangle.Planar
 open Purelib.Geometry.Rational (Box)
@@ -855,8 +856,8 @@ example {original : CoordinateTriangle} (box : Box) (before between after : List
       (between ++ (⟨c 1, c 2, c 3⟩ : CoordinateTriangle) :: after))) := by
   dsimp only
   intro previous
-  exact .flip before between after _ _ _ _ _ _ _ _ (.inl rfl) (.inl rfl) (.inl rfl) (.inl rfl)
-    (DiagonalCrossing.box box) previous
+  exact .flip before between after _ _ _ _
+    ⟨_, _, _, _, .inl rfl, .inl rfl, .inl rfl, .inl rfl, DiagonalCrossing.box box⟩ previous
 
 /- The original unit box crossing retains both actual half-diagonal parameters. -/
 /-- info: true -/
@@ -894,7 +895,7 @@ private def inspect (a b c : Rational) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤
   let second : Point Rational := ⟨1, 0⟩
   let third : Point Rational := ⟨0, 1⟩
   let query := Affine.affineCombinationThree a first b second c third
-  let weights : LiesOnTriangle.Weights query first second third := ⟨a, b, c, ha, hb, hc, sum, rfl⟩
+  let weights : LiesOnTriangle.Weights query first second third := ⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩, sum, rfl⟩
   match insertion weights with
   | .secondThird time _ _ _ => (0, time)
   | .thirdFirst time _ _ _ => (1, time)
@@ -928,7 +929,7 @@ private def inspectSplit (time a b c : Rational) (lower : 0 ≤ time) (upper : t
   let second : Point Rational := ⟨1, 0⟩
   let third : Point Rational := ⟨0, 1⟩
   let query := Affine.affineCombinationThree a first b second c third
-  let weights : LiesOnTriangle.Weights query first second third := ⟨a, b, c, ha, hb, hc, sum, rfl⟩
+  let weights : LiesOnTriangle.Weights query first second third := ⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩, sum, rfl⟩
   (edgeSelect time lower upper rfl weights).val.val
 
 /-- Endpoint splits and both strict children keep their selected original occurrence. -/
@@ -2038,7 +2039,7 @@ example (box : Box) (triangle : CoordinateTriangle)
 
 /-- The two crossing diagonals in the boundary-touching construction meet at the same midpoint. -/
 private def firstFlip : DiagonalCrossing ⟨0, 2⟩ ⟨0, 1⟩ ⟨1, 0⟩ ⟨1, 1⟩ :=
-  ⟨⟨1 / 2, 1⟩, 1 / 2, 1 / 2, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨⟨1 / 2, 1⟩, ⟨1 / 2, by decide, by decide, by decide⟩, ⟨1 / 2, by decide, by decide, by decide⟩⟩
 
 /-- The actual diagonal flip preserves closed coverage for every query. -/
 example (query : Point Rational) :
@@ -2055,18 +2056,18 @@ example (query : Point Rational) :
 /-- The actual diagonal flip also preserves the ordered signed-area sum. -/
 example : CoordinateFan.areaSum [⟨⟨0, 2⟩, ⟨0, 1⟩, ⟨1, 0⟩⟩, ⟨⟨0, 2⟩, ⟨1, 0⟩, ⟨1, 1⟩⟩] =
     CoordinateFan.areaSum [⟨⟨0, 2⟩, ⟨0, 1⟩, ⟨1, 1⟩⟩, ⟨⟨0, 1⟩, ⟨1, 0⟩, ⟨1, 1⟩⟩] :=
-  firstFlip.area
+  DiagonalCrossing.area ⟨0, 2⟩ ⟨0, 1⟩ ⟨1, 0⟩ ⟨1, 1⟩
 
 /-- Coincident vertices and opposite endpoint fractions retain the same bounded crossing. -/
 private def collapsedFlip : DiagonalCrossing ⟨0, 0⟩ ⟨0, 0⟩ ⟨0, 0⟩ ⟨0, 0⟩ :=
-  ⟨⟨0, 0⟩, 0, 1, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨⟨0, 0⟩, ⟨0, by decide, by decide, by decide⟩, ⟨1, by decide, by decide, by decide⟩⟩
 
 /-- A collapsed diagonal flip retains its exact coverage at every query. -/
 example (query : Point Rational) := collapsedFlip.cover query
 
 /-- The unit box diagonals meet at the same retained center. -/
 private def boxFlip : DiagonalCrossing ⟨0, 1⟩ ⟨0, 0⟩ ⟨1, 0⟩ ⟨1, 1⟩ :=
-  ⟨⟨1 / 2, 1 / 2⟩, 1 / 2, 1 / 2, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨⟨1 / 2, 1 / 2⟩, ⟨1 / 2, by decide, by decide, by decide⟩, ⟨1 / 2, by decide, by decide, by decide⟩⟩
 
 /-- The second flip exposes the two exact box-diagonal triangles while preserving coverage. -/
 example (query : Point Rational) :
@@ -2207,9 +2208,9 @@ private def step3 : Refinement (face v0 v4 v5)
 /-- The first bounded diagonal flip introduces the original upper box side. -/
 private def step4 : Refinement (face v0 v4 v5)
     [face v3 v2 v5, face v3 v0 v1, face v4 v2 v1, face v3 v1 v2, face v0 v0 v4] :=
-  .flip [] [face v3 v0 v1, face v4 v2 v1] [face v0 v0 v4] v5 v3 v1 v2
+  .flip [] [face v3 v0 v1, face v4 v2 v1] [face v0 v0 v4]
     (face v5 v3 v1) (face v2 v5 v1) (face v3 v2 v5) (face v3 v1 v2)
-    (.inl rfl) (.inr (.inr rfl)) (.inr (.inl rfl)) (.inl rfl) firstFlip step3
+    ⟨v5, v3, v1, v2, .inl rfl, .inr (.inr rfl), .inr (.inl rfl), .inl rfl, firstFlip⟩ step3
 
 /-- Search the two actual opposite edge occurrences and split both at the retained point. -/
 private def synchronizedBoxEdge (middle : Canonical) : Option (Σ leaves, Refinement (face v0 v4 v5) leaves) :=
@@ -2394,9 +2395,9 @@ private def progressTag (targetFirst targetLast : Canonical) : Nat :=
 /-- The second bounded diagonal flip retains both literal requested box triangle occurrences. -/
 private def step5 : Refinement (face v0 v4 v5)
     [face v3 v2 v5, face v0 v2 v3, face v4 v2 v1, face v0 v1 v2, face v0 v0 v4] :=
-  .flip [face v3 v2 v5] [face v4 v2 v1] [face v0 v0 v4] v3 v0 v1 v2
+  .flip [face v3 v2 v5] [face v4 v2 v1] [face v0 v0 v4]
     (face v3 v0 v1) (face v3 v1 v2) (face v0 v2 v3) (face v0 v1 v2)
-    (.inl rfl) (.inl rfl) (.inr (.inl rfl)) (.inl rfl) boxFlip step4
+    ⟨v3, v0, v1, v2, .inl rfl, .inl rfl, .inr (.inl rfl), .inl rfl, boxFlip⟩ step4
 
 /-- Add a degenerate retained prefix before the face refined by the two actual flips. -/
 private def outerForFlip : Refinement (face v0 v4 v5) [face v0 v0 v5, face v0 v4 v5] :=
@@ -2413,7 +2414,7 @@ private def flipCount {original : CoordinateTriangle} {leaves : List CoordinateT
   | .original => 0
   | .insert _ _ _ _ _ previous => flipCount previous
   | .cyclic _ _ _ _ _ _ _ _ _ previous => flipCount previous
-  | .flip _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ previous => 1 + flipCount previous
+  | .flip _ _ _ _ _ _ _ _ previous => 1 + flipCount previous
 
 /-- The original farther right corner in the concrete box-line example. -/
 private def farRight : Canonical := ⟨3, 0⟩
@@ -2517,7 +2518,7 @@ private def insertionCount {original : CoordinateTriangle} {leaves : List Coordi
   | .original => 0
   | .insert _ _ _ _ _ previous => 1 + insertionCount previous
   | .cyclic _ _ _ _ _ _ _ _ _ previous => insertionCount previous
-  | .flip _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ previous => insertionCount previous
+  | .flip _ _ _ _ _ _ _ _ previous => insertionCount previous
 
 /-- Count successful positions retained before the exact first invalid side point. -/
 private def boundaryFailureDepth {first current : Canonical} {rest : List Canonical} :
@@ -2659,7 +2660,7 @@ private def hangingEdge : EdgeLocation v3 lowerThird
 
 /-- The hanging point is strictly inside the original nondegenerate triangle. -/
 private def hangingInterior : InteriorPoint (point v3) (point v0) (point v1) :=
-  ⟨1 / 2, 1 / 3, 1 / 6, by decide, by decide, by decide, by decide, point sharedMid, by decide⟩
+  ⟨⟨1 / 2, by decide⟩, ⟨1 / 3, by decide⟩, ⟨1 / 6, by decide⟩, by decide, point sharedMid, by decide⟩
 
 /-- The unpaired face and the original face both have nonzero signed area. -/
 example : coordinateTriangleArea v3 v0 v1 ≠ 0 ∧ coordinateTriangleArea v3 lowerThird v1 ≠ 0 := by
@@ -2773,7 +2774,7 @@ example : ∀ part ∈ [face v0 lowerThird lowerTwoThirds, face v0 lowerTwoThird
 
 /-- The first fan flip uses the actual crossing of the two displayed diagonals. -/
 private def topFanCrossing : DiagonalCrossing v0 v1 topMiddle v3 :=
-  ⟨⟨1 / 3, 2 / 3⟩, 2 / 3, 2 / 3, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨⟨1 / 3, 2 / 3⟩, ⟨2 / 3, by decide, by decide, by decide⟩, ⟨2 / 3, by decide, by decide, by decide⟩⟩
 
 /-- The retained top midpoint lies on the original upper box side. -/
 private def topMiddlePosition : DiagonalCrossing.SegmentPosition topMiddle v2 v3 :=

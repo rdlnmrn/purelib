@@ -11,7 +11,7 @@ import Purelib.Polynomial.Geometry.Grid.FromStates
 
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 public import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
-public import Purelib.RootIsolation.SquareRoot.Grid.Branch.Location
+public import Purelib.RootIsolation.Grid.Branch.Location
 public import Purelib.Data.Vector.Dependent
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Gaussian.Basic
@@ -43,6 +43,7 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial
 open Purelib.RootIsolation
 open Purelib.Data.List
+open Purelib.RootIsolation.Grid.Branch.Location (BranchBudget BranchLocation)
 
 variable {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Box} {count : Nat}
 
@@ -106,9 +107,9 @@ structure Locations (sample : BranchNeighborhoods original radius) {grid : Geome
   ambient}
     (extension : FramedClearGrid.FramedExtension grid sample.listed) where
   /-- The retained branch-location budget for the exact extended grid. -/ budget :
-    Location.BranchBudget extension.grid
+    BranchBudget extension.grid
   /-- The dependent vector of actual grid locations of the retained branch states. -/ entries :
-    Data.Vector.DependentVector fun index => Location.BranchLocation extension.grid
+    Data.Vector.DependentVector fun index => BranchLocation extension.grid
     (sample.states index)
 
 constructive_injectivity Locations
@@ -123,13 +124,13 @@ variable {sample : BranchNeighborhoods original radius} {grid : Geometry.Grid.Cl
 The supplied track and grid inclusion bounds retain the original indexed state and budget. -/
 @[expose] def acquire (sample : BranchNeighborhoods original radius) (extension :
   FramedClearGrid.FramedExtension grid sample.listed)
-    (budget : Location.BranchBudget extension.grid) (positive : 0 < polynomial.natDegree)
+    (budget : BranchBudget extension.grid) (positive : 0 < polynomial.natDegree)
     (tracks : Fin count → Track.Basic.WindingOneTrack polynomial ambient) (index : Fin count) :
-    Location.BranchLocation extension.grid (sample.states index) :=
+    BranchLocation extension.grid (sample.states index) :=
   let member := sample.state_mem index
   let x := FromStates.ofStates_x_bounds sample.listed member
   let y := FromStates.ofStates_y_bounds sample.listed member
-  Location.BranchLocation.acquire budget positive (tracks index) (sample.states index)
+  BranchLocation.acquire budget positive (tracks index) (sample.states index)
     (extension.statesIncluded.vertical _ x.1) (extension.statesIncluded.vertical _ x.2)
     (extension.statesIncluded.horizontal _ y.1) (extension.statesIncluded.horizontal _ y.2)
 
@@ -138,8 +139,8 @@ The supplied track and grid inclusion bounds retain the original indexed state a
 The dependent vector is computed from the supplied common budget and original track family. -/
 @[expose] def build (sample : BranchNeighborhoods original radius) (extension :
   FramedClearGrid.FramedExtension grid sample.listed)
-    (budget : Location.BranchBudget extension.grid) (positive : 0 < polynomial.natDegree)
-    (tracks : Fin count → Track.Basic.WindingOneTrack polynomial ambient) : Locations sample
+    (budget : BranchBudget extension.grid) (positive : 0 < polynomial.natDegree)
+    (tracks : Fin count → Track.Basic.WindingOneTrack polynomial ambient) : BranchNeighborhoods.Locations sample
       extension :=
   ⟨budget, Data.Vector.DependentVector.ofFn (acquire sample extension budget positive
     tracks)⟩

@@ -36,6 +36,7 @@ meta import Purelib.Data.Rat.Fraction
 meta import Purelib.Geometry.Space.Sphere.Stereographic.Sector.PhysicalGrid.Coherence
 meta import Purelib.Geometry.Space.Sphere.Stereographic.Sector.PhysicalGrid.PieceWidth
 meta import Purelib.Geometry.Space.Sphere.Stereographic.Sector.PhysicalGrid.Tagged
+import Purelib.Geometry.Triangles.SignedArea
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -413,7 +414,7 @@ open Purelib.Geometry.Triangles.Crossing
 open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.BoxRefinement.IncidenceBoundary
 open Purelib.Geometry.Polygons.SignedArea
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open Purelib.Geometry.Triangles.ClippedTriangle.Planar
 
@@ -469,7 +470,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.Gaussian
 open Purelib.Geometry.Triangles
 open Purelib.Geometry.Triangles.Crossing
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.BoxRefinement.IncidenceBoundary
 open Purelib.Geometry.Polygons.SignedArea
@@ -543,7 +544,7 @@ open Purelib.Geometry.Triangles.Crossing
 open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.BoxRefinement.IncidenceBoundary
 open Purelib.Geometry.Polygons.SignedArea
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open Purelib.Geometry.Triangles.ClippedTriangle.Planar
 
@@ -626,7 +627,7 @@ open Purelib.Geometry.Triangles.ClippedTriangle.Fan
 open Purelib.Geometry.Triangles
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Plane (Point)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-- Either chosen side of an independently built cut retains the original absolute fan area. -/
 private theorem original_cut (axis : ClippedTriangle.Axis) (cut : Rational)
@@ -985,7 +986,7 @@ open Purelib.Geometry.Rational.Box.Gaussian
 open Purelib.Geometry.Triangles
 open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.Crossing.Chain (point)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open Purelib.Geometry.Triangles.ClippedTriangle.Planar
 

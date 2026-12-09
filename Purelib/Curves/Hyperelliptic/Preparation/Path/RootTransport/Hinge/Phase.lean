@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Hinge.Projection
+public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Hinge
 public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Collar.Partition
 public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Phase.Sort
 public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Phase.WindowSchedule
@@ -9,6 +9,7 @@ import Purelib.RootIsolation.Track.Transport
 import Purelib.RootIsolation.FTA.Positive.Input
 import Purelib.Data.List.Attach
 import Purelib.Data.List.Map
+import Purelib.Data.List.Permutation
 
 /-! # Phase names and paid seams on the exact common winding boxes of two affine legs -/
 

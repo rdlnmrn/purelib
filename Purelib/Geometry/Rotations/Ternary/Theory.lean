@@ -134,6 +134,52 @@ end TernaryForm
 section MinkowskiClifford
 
 set_option genInjectivity false in
+/-- Preimage and scalar-normalized null-axis certificates for a parabolic classification. -/
+structure MinkowskiClifford.ParabolicAxisLaws (oneNonzero : (1 : K) ≠ 0)
+    (rotation : (TernaryForm.minkowski oneNonzero).SpecialOrthogonal)
+    (representative : (TernaryForm.minkowski oneNonzero).NonNullEvenClifford)
+    (axis : Coordinates3.Vector K) : Prop where
+  /-- The cached Clifford preimage acts as the original rotation. -/
+  represents : (NonNullEvenClifford.actionRotation representative) = rotation
+  /-- The retained Clifford representative has nonzero scalar coordinate. -/
+  representativeScalarNonzero : representative.toEvenClifford.scalar ≠ 0
+  /-- The retained axis is exactly the representative vector scaled by the inverse scalar coordinate. -/
+  axis_eq : axis = Coordinates3.Vector.scale representative.toEvenClifford.scalar⁻¹
+    representative.toEvenClifford.vector
+  /-- The normalized retained axis is Minkowski null. -/
+  axisNull : (TernaryForm.minkowski oneNonzero).IsNull axis
+  /-- The normalized retained axis is a nonzero vector. -/
+  axisNonzero : axis ≠ Coordinates3.Vector.zero
+
+set_option genInjectivity false in
+/-- Nonzero-parameter, normal-form, fixed-axis, unipotence and zero-handedness certificates for a parabolic rotation. -/
+structure MinkowskiClifford.ParabolicActionLaws (oneNonzero : (1 : K) ≠ 0)
+    (rotation : (TernaryForm.minkowski oneNonzero).SpecialOrthogonal)
+    {axis : Coordinates3.Vector K}
+    (coordinates : MinkowskiClifford.NullParameterWitness axis) (parameter : K) : Prop where
+  /-- The retained parabolic parameter is nonzero. -/
+  parameterNonzero : parameter ≠ 0
+  /-- The original rotation is exactly the family member at the retained conic coordinates and parameter. -/
+  rotation_eq :
+    rotation = MinkowskiClifford.parabolicRotationAt oneNonzero
+      (MinkowskiClifford.nullParameter coordinates.first coordinates.second)
+      (MinkowskiClifford.nullParameter_isNull oneNonzero coordinates.first coordinates.second)
+      parameter
+  /-- The original rotation fixes the null vector given by the retained conic coordinates. -/
+  fixedAxis :
+    (Isometry.act rotation.toIsometry) (MinkowskiClifford.nullParameter
+        coordinates.first coordinates.second) =
+      MinkowskiClifford.nullParameter coordinates.first coordinates.second
+  /-- The original rotation has characteristic polynomial `(X - 1)³`. -/
+  characteristicUnipotent : ∀ X : K, Matrix3.characteristicValue rotation.matrix X = (X - 1) ^ 3
+  /-- Every transversal perpendicular to the retained conic axis has zero handedness under the original rotation. -/
+  handednessZero : ∀ transversal : Coordinates3.Vector K,
+    (TernaryForm.minkowski oneNonzero).Perpendicular transversal
+      (MinkowskiClifford.nullParameter coordinates.first coordinates.second) →
+    Handedness.handednessDet (MinkowskiClifford.nullParameter coordinates.first coordinates.second)
+      transversal rotation.matrix = 0
+
+set_option genInjectivity false in
 /-- A retained parabolic normal form for one nonidentity half-spread-zero split-form rotation.
 
 The original Clifford preimage, scalar-normalized null axis, conic parameters and nonzero family parameter are cached
@@ -142,42 +188,113 @@ handedness. -/
 structure MinkowskiClifford.ParabolicClassification [DecidableEq K]
     (oneNonzero : (1 : K) ≠ 0) (twoNonzero : (2 : K) ≠ 0)
     (rotation : (TernaryForm.minkowski oneNonzero).SpecialOrthogonal) where
-  /-- The cached non-null Clifford preimage of the original rotation. -/ representative :
-    (TernaryForm.minkowski oneNonzero).NonNullEvenClifford
-  /-- The cached Clifford preimage acts as the original rotation. -/ represents : (NonNullEvenClifford.actionRotation
-    representative) = rotation
-  /-- The retained Clifford representative has nonzero scalar coordinate. -/ representativeScalarNonzero :
-    representative.toEvenClifford.scalar ≠ 0
-  /-- The cached scalar-normalized axis vector. -/ axis : Coordinates3.Vector K
-  /-- The retained axis is exactly the representative vector scaled by the inverse scalar coordinate. -/ axis_eq : axis
-    = Coordinates3.Vector.scale representative.toEvenClifford.scalar⁻¹
-    representative.toEvenClifford.vector
-  /-- The normalized retained axis is Minkowski null. -/ axisNull : (TernaryForm.minkowski oneNonzero).IsNull axis
-  /-- The normalized retained axis is a nonzero vector. -/ axisNonzero : axis ≠ Coordinates3.Vector.zero
-  /-- The retained complete null-conic parameter witness of the normalized axis. -/ coordinates :
-    MinkowskiClifford.NullParameterWitness axis
-  /-- The retained scalar parameter of the null-axis parabolic family. -/ parameter : K
-  /-- The retained parabolic parameter is nonzero. -/ parameterNonzero : parameter ≠ 0
-  /-- The original rotation is exactly the family member at the retained conic coordinates and parameter. -/ rotation_eq
-    :
-    rotation = MinkowskiClifford.parabolicRotationAt oneNonzero
-      (MinkowskiClifford.nullParameter coordinates.first coordinates.second)
-      (MinkowskiClifford.nullParameter_isNull oneNonzero coordinates.first coordinates.second)
-      parameter
-  /-- The original rotation fixes the null vector given by the retained conic coordinates. -/ fixedAxis :
-    (Isometry.act rotation.toIsometry) (MinkowskiClifford.nullParameter
-        coordinates.first coordinates.second) =
-      MinkowskiClifford.nullParameter coordinates.first coordinates.second
-  /-- The original rotation has characteristic polynomial `(X - 1)³`. -/ characteristicUnipotent : ∀ X : K,
-    Matrix3.characteristicValue rotation.matrix X = (X - 1) ^ 3
-  /-- Every transversal perpendicular to the retained conic axis has zero handedness under the original rotation. -/
-    handednessZero : ∀ transversal : Coordinates3.Vector K,
-    (TernaryForm.minkowski oneNonzero).Perpendicular transversal
-      (MinkowskiClifford.nullParameter coordinates.first coordinates.second) →
-    Handedness.handednessDet (MinkowskiClifford.nullParameter coordinates.first coordinates.second)
-      transversal rotation.matrix = 0
+  /-- The cached non-null Clifford preimage of the original rotation. -/
+  representative : (TernaryForm.minkowski oneNonzero).NonNullEvenClifford
+  /-- The cached scalar-normalized axis vector. -/
+  axis : Coordinates3.Vector K
+  /-- The retained complete null-conic parameter witness of the normalized axis. -/
+  coordinates : MinkowskiClifford.NullParameterWitness axis
+  /-- The retained scalar parameter of the null-axis parabolic family. -/
+  parameter : K
+  /-- Preimage and scalar-normalized null-axis certificates. -/
+  axisLaws : MinkowskiClifford.ParabolicAxisLaws oneNonzero rotation representative axis
+  /-- Normal-form, fixed-axis, unipotence and zero-handedness certificates. -/
+  actionLaws : MinkowskiClifford.ParabolicActionLaws oneNonzero rotation coordinates parameter
 
 constructive_injectivity MinkowskiClifford.ParabolicClassification
+
+/-- The cached Clifford preimage acts as the original rotation. -/
+theorem MinkowskiClifford.ParabolicClassification.represents [DecidableEq K]
+    {oneNonzero : (1 : K) ≠ 0} {twoNonzero : (2 : K) ≠ 0}
+    {rotation : (TernaryForm.minkowski oneNonzero).SpecialOrthogonal}
+    (classification : MinkowskiClifford.ParabolicClassification oneNonzero twoNonzero rotation) :
+    (NonNullEvenClifford.actionRotation classification.representative) = rotation :=
+  classification.axisLaws.represents
+
+/-- The retained Clifford representative has nonzero scalar coordinate. -/
+theorem MinkowskiClifford.ParabolicClassification.representativeScalarNonzero [DecidableEq K]
+    {oneNonzero : (1 : K) ≠ 0} {twoNonzero : (2 : K) ≠ 0}
+    {rotation : (TernaryForm.minkowski oneNonzero).SpecialOrthogonal}
+    (classification : MinkowskiClifford.ParabolicClassification oneNonzero twoNonzero rotation) :
+    classification.representative.toEvenClifford.scalar ≠ 0 :=
+  classification.axisLaws.representativeScalarNonzero
+
+/-- The retained axis is exactly the representative vector scaled by the inverse scalar coordinate. -/
+theorem MinkowskiClifford.ParabolicClassification.axis_eq [DecidableEq K]
+    {oneNonzero : (1 : K) ≠ 0} {twoNonzero : (2 : K) ≠ 0}
+    {rotation : (TernaryForm.minkowski oneNonzero).SpecialOrthogonal}
+    (classification : MinkowskiClifford.ParabolicClassification oneNonzero twoNonzero rotation) :
+    classification.axis =
+      Coordinates3.Vector.scale classification.representative.toEvenClifford.scalar⁻¹
+        classification.representative.toEvenClifford.vector :=
+  classification.axisLaws.axis_eq
+
+/-- The normalized retained axis is Minkowski null. -/
+theorem MinkowskiClifford.ParabolicClassification.axisNull [DecidableEq K]
+    {oneNonzero : (1 : K) ≠ 0} {twoNonzero : (2 : K) ≠ 0}
+    {rotation : (TernaryForm.minkowski oneNonzero).SpecialOrthogonal}
+    (classification : MinkowskiClifford.ParabolicClassification oneNonzero twoNonzero rotation) :
+    (TernaryForm.minkowski oneNonzero).IsNull classification.axis :=
+  classification.axisLaws.axisNull
+
+/-- The normalized retained axis is a nonzero vector. -/
+theorem MinkowskiClifford.ParabolicClassification.axisNonzero [DecidableEq K]
+    {oneNonzero : (1 : K) ≠ 0} {twoNonzero : (2 : K) ≠ 0}
+    {rotation : (TernaryForm.minkowski oneNonzero).SpecialOrthogonal}
+    (classification : MinkowskiClifford.ParabolicClassification oneNonzero twoNonzero rotation) :
+    classification.axis ≠ Coordinates3.Vector.zero :=
+  classification.axisLaws.axisNonzero
+
+/-- The retained parabolic parameter is nonzero. -/
+theorem MinkowskiClifford.ParabolicClassification.parameterNonzero [DecidableEq K]
+    {oneNonzero : (1 : K) ≠ 0} {twoNonzero : (2 : K) ≠ 0}
+    {rotation : (TernaryForm.minkowski oneNonzero).SpecialOrthogonal}
+    (classification : MinkowskiClifford.ParabolicClassification oneNonzero twoNonzero rotation) :
+    classification.parameter ≠ 0 :=
+  classification.actionLaws.parameterNonzero
+
+/-- The original rotation is exactly the family member at the retained conic coordinates and parameter. -/
+theorem MinkowskiClifford.ParabolicClassification.rotation_eq [DecidableEq K]
+    {oneNonzero : (1 : K) ≠ 0} {twoNonzero : (2 : K) ≠ 0}
+    {rotation : (TernaryForm.minkowski oneNonzero).SpecialOrthogonal}
+    (classification : MinkowskiClifford.ParabolicClassification oneNonzero twoNonzero rotation) :
+    rotation = MinkowskiClifford.parabolicRotationAt oneNonzero
+      (MinkowskiClifford.nullParameter classification.coordinates.first classification.coordinates.second)
+      (MinkowskiClifford.nullParameter_isNull oneNonzero
+        classification.coordinates.first classification.coordinates.second)
+      classification.parameter :=
+  classification.actionLaws.rotation_eq
+
+/-- The original rotation fixes the null vector given by the retained conic coordinates. -/
+theorem MinkowskiClifford.ParabolicClassification.fixedAxis [DecidableEq K]
+    {oneNonzero : (1 : K) ≠ 0} {twoNonzero : (2 : K) ≠ 0}
+    {rotation : (TernaryForm.minkowski oneNonzero).SpecialOrthogonal}
+    (classification : MinkowskiClifford.ParabolicClassification oneNonzero twoNonzero rotation) :
+    (Isometry.act rotation.toIsometry) (MinkowskiClifford.nullParameter
+        classification.coordinates.first classification.coordinates.second) =
+      MinkowskiClifford.nullParameter classification.coordinates.first classification.coordinates.second :=
+  classification.actionLaws.fixedAxis
+
+/-- The original rotation has characteristic polynomial `(X - 1)³`. -/
+theorem MinkowskiClifford.ParabolicClassification.characteristicUnipotent [DecidableEq K]
+    {oneNonzero : (1 : K) ≠ 0} {twoNonzero : (2 : K) ≠ 0}
+    {rotation : (TernaryForm.minkowski oneNonzero).SpecialOrthogonal}
+    (classification : MinkowskiClifford.ParabolicClassification oneNonzero twoNonzero rotation) :
+    ∀ X : K, Matrix3.characteristicValue rotation.matrix X = (X - 1) ^ 3 :=
+  classification.actionLaws.characteristicUnipotent
+
+/-- Every transversal perpendicular to the retained conic axis has zero handedness under the original rotation. -/
+theorem MinkowskiClifford.ParabolicClassification.handednessZero [DecidableEq K]
+    {oneNonzero : (1 : K) ≠ 0} {twoNonzero : (2 : K) ≠ 0}
+    {rotation : (TernaryForm.minkowski oneNonzero).SpecialOrthogonal}
+    (classification : MinkowskiClifford.ParabolicClassification oneNonzero twoNonzero rotation) :
+    ∀ transversal : Coordinates3.Vector K,
+      (TernaryForm.minkowski oneNonzero).Perpendicular transversal
+        (MinkowskiClifford.nullParameter classification.coordinates.first classification.coordinates.second) →
+      Handedness.handednessDet
+        (MinkowskiClifford.nullParameter classification.coordinates.first classification.coordinates.second)
+        transversal rotation.matrix = 0 :=
+  classification.actionLaws.handednessZero
 
 /-- For a displayed special-orthogonal matrix, the usual unipotent characteristic polynomial forces trace half spread
 zero. Evaluations at `1` and `-1` recover the trace without polynomial extensionality or an infinite-root argument. -/
@@ -389,19 +506,21 @@ def MinkowskiClifford.parabolicClassification [DecidableEq K]
           parameterAxisNull parameter := rfl
   refine
     { representative := representative
-      represents := represents
-      representativeScalarNonzero := scalarNonzero
       axis := axis
-      axis_eq := rfl
-      axisNull := axisNull
-      axisNonzero := axisNonzero
       coordinates := coordinates
       parameter := parameter
-      parameterNonzero := parameterNonzero
-      rotation_eq := rotationEq
-      fixedAxis := ?_
-      characteristicUnipotent := ?_
-      handednessZero := ?_ }
+      axisLaws :=
+        { represents := represents
+          representativeScalarNonzero := scalarNonzero
+          axis_eq := rfl
+          axisNull := axisNull
+          axisNonzero := axisNonzero }
+      actionLaws :=
+        { parameterNonzero := parameterNonzero
+          rotation_eq := rotationEq
+          fixedAxis := ?_
+          characteristicUnipotent := ?_
+          handednessZero := ?_ } }
   · rw [rotationEq]
     exact MinkowskiClifford.parabolicRotationAt_fixedAxis oneNonzero parameterAxis
       parameterAxisNull parameter

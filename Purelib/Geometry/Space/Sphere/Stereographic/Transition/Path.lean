@@ -3,7 +3,7 @@ module
 public import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Frame
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Boundaries
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Boundaries.Preparation
-public import Purelib.RationalFunctions.Curve.Turning.Quadratic
+import Purelib.RationalFunctions.Curve.Turning.Quadratic
 import Purelib.Geometry.Rational.Plane.Turn.Path.Cut
 import Purelib.Geometry.Rational.Plane.Turn.Lifted
 import Purelib.Geometry.Plane.Quadrant

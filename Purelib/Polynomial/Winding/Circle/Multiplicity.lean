@@ -1,4 +1,5 @@
 module
+import Purelib.Polynomial.Winding.Circle.Product
 
 public import Purelib.Polynomial.Winding.Circle.Operations
 public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Product

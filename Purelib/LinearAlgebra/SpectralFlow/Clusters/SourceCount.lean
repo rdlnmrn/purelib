@@ -18,13 +18,12 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path (RawPiece)
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
 open Purelib.RootIsolation
-open Purelib.Riemann.RootContinuation
 open Purelib.Polynomial
 open Dense.Gaussian.Squarefree.Decomposition
 open Clearance.Box.Boundary.Basic (BoundaryClearance)
 
 variable {n : Nat} {piece : RawPiece n} {t : Rational}
-variable (spectrum : RationalSpectrum piece t)
+variable (spectrum : BoxSpectrum piece t)
 variable (preprocessing : Compute.PositivePreprocessing (atParameter piece.entries ⟨t, 0⟩))
 variable (factors : List FTA.Multiplicity.Basic.BoxFactor) (nonempty : factors ≠ [])
 variable (pairwise : factors.Pairwise fun left right =>
@@ -46,7 +45,7 @@ set_option genInjectivity false in
 /-- One source-cleared factor attempt with its original index and cached data.
 
 The linear branch retains the actual scan count. The higher branch retains
-its clear region, local isolation, root cache, same original scans and the
+its clear region, local isolation, same original scans and the
 computed higher-factor attempt. Neither branch assumes a winding equality.
 -/
 inductive SourceFactorAttempt where
@@ -67,15 +66,13 @@ inductive SourceFactorAttempt where
       (output : Exact.Basic.Output (factors.get factor).entry.part.polynomial target
         (Exact.Divisibility.regionCount region))
       (outputEq : output = Exact.Divisibility.isolateRegion degree (factors.get factor).entry.part.squarefree
-        (boxes.elimination (Nat.lt_of_lt_of_le (by decide) degree)) region)
+        (boxes.elimination (Nat.lt_of_lt_of_le Nat.zero_lt_two degree)) region)
       (supportEq : output.support = target)
-      (cache : CoherentRoot.Family output.tracks)
-      (cacheEq : cache = CoherentRoot.Family.ofTracks (Nat.lt_of_lt_of_le (by decide) degree) output.tracks)
       (scans : List (IndexedRectangleAttempt spectrum output.support budget))
       (scansEq : supportEq ▸ scans = entries)
       (scansActual : scans = rectangleInventory spectrum output.support budget)
       (attempt : HigherFactorAttempt spectrum preprocessing factors nonempty pairwise observed factor boxes degree
-        branch output cache positive budget scans scansActual)
+        branch output positive budget scans scansActual)
 
 /-- Construct a factor attempt from the original source clearance and retained scans. -/
 @[expose] def prepareSourceFactor : SourceFactorAttempt spectrum preprocessing factors nonempty pairwise observed
@@ -89,18 +86,17 @@ inductive SourceFactorAttempt where
     let region := sourceFactorRegion spectrum preprocessing factors nonempty pairwise observed
       target proper clearance factor
     let output := Exact.Divisibility.isolateRegion degree (factors.get factor).entry.part.squarefree
-      (boxes.elimination (Nat.lt_of_lt_of_le (by decide) degree)) region
-    let cache := CoherentRoot.Family.ofTracks (Nat.lt_of_lt_of_le (by decide) degree) output.tracks
+      (boxes.elimination (Nat.lt_of_lt_of_le Nat.zero_lt_two degree)) region
     let attempt := prepareHigherFactor spectrum preprocessing factors nonempty pairwise observed factor boxes degree
-      branch output cache positive budget entries actual
-    exact .higher boxes degree branch region rfl output rfl rfl cache rfl entries rfl actual attempt
+      branch output positive budget entries actual
+    exact .higher boxes degree branch region rfl output rfl rfl entries rfl actual attempt
 
 /-- Read a factor count only when its retained classification and map resolved. -/
 @[expose] def SourceFactorAttempt.count :
     SourceFactorAttempt spectrum preprocessing factors nonempty pairwise observed target proper clearance positive
       budget entries actual factor → Option Nat
   | .linear _ _ _ count _ => count
-  | .higher _ _ _ _ _ _ _ _ _ _ _ _ _ attempt =>
+  | .higher _ _ _ _ _ _ _ _ _ _ _ attempt =>
     match attempt.outcome with
     | .complete _ _ _ => some attempt.inside.length
     | .mapUnresolved _ _ => none
@@ -116,13 +112,13 @@ theorem SourceFactorAttempt.forwardFailure
       positive budget entries actual factor) :
     match source with
     | .linear _ _ _ _ _ => True
-    | .higher _ _ _ _ _ _ _ _ _ _ _ _ _ attempt =>
+    | .higher _ _ _ _ _ _ _ _ _ _ _ attempt =>
       match attempt.outcome with
       | .mapUnresolved index _ => index ∈ attempt.unresolvedAssignments ∧ source.count = none
       | _ => True := by
   cases source with
   | linear _ _ _ _ _ => trivial
-  | higher boxes degree branch region regionEq output outputEq supportEq cache cacheEq scans scansEq scansActual
+  | higher boxes degree branch region regionEq output outputEq supportEq scans scansEq scansActual
       higher =>
     dsimp only
     cases outcome : higher.outcome with
@@ -131,7 +127,7 @@ theorem SourceFactorAttempt.forwardFailure
     | mapUnresolved index failure =>
       constructor
       · exact (HigherFactorAttempt.mem_unresolvedAssignments spectrum preprocessing factors nonempty pairwise
-          observed factor boxes degree branch output cache positive budget scans scansActual higher index).2 failure
+          observed factor boxes degree branch output positive budget scans scansActual higher index).2 failure
       · simp only [SourceFactorAttempt.count]
         rw [outcome]
 
@@ -147,7 +143,7 @@ theorem SourceFactorAttempt.winding
         target budget entries actual = some count := readingEq.symm.trans resolved
     exact linearInventory_winding spectrum preprocessing factors nonempty pairwise observed factor root degree branch
       target proper budget entries actual count same
-  | higher boxes degree branch region regionEq output outputEq supportEq cache cacheEq scans scansEq scansActual
+  | higher boxes degree branch region regionEq output outputEq supportEq scans scansEq scansActual
       higher =>
     cases result : higher.outcome with
     | mapUnresolved index failure =>
@@ -179,7 +175,7 @@ theorem SourceFactorAttempt.winding
         rw [supportEq]
         exact (output.tracks.get index).initial.refinesAmbient
       have winding := HigherFactorAttempt.winding spectrum preprocessing factors nonempty pairwise observed factor
-        boxes degree branch output cache positive budget scans scansActual higher region rfl
+        boxes degree branch output positive budget scans scansActual higher region rfl
         (supportEq.trans regionBox.symm) supported owner readback resolvedScans
       calc
         _ = Winding.Box.Basic.quadrupledBoxWinding (factors.get factor).entry.part.polynomial output.support :=
@@ -272,7 +268,8 @@ theorem prepareSourceFactors_winding (total : Nat)
   have sum := sourceFactorRow_winding spectrum preprocessing factors nonempty pairwise observed target proper clearance
     positive budget entries actual _ total resolved
   rw [prepareSourceFactors_entries] at sum
-  have source := spectrumPositiveWinding spectrum preprocessing factors nonempty pairwise observed target proper
+  have source := spectrumPositiveWinding spectrum preprocessing factors nonempty pairwise
+    observed target proper
     clearance
   exact source.trans sum
 

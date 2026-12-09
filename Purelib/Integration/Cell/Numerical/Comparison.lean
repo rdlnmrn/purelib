@@ -1,7 +1,7 @@
 module
 public import Purelib.Integration.Cell.Numerical
 public import Purelib.Integration.Cell.Partitioned
-public import Purelib.Approximation.Bound.Overlap
+import Purelib.Approximation.Bound.Overlap
 public import Purelib.Approximation.Bound.Operational
 import Purelib.Data.Rat.Interval.Comparison
 import Purelib.Data.Rat.Fraction.Order.Arithmetic

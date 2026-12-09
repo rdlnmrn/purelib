@@ -129,8 +129,8 @@ public def triangulation (saved : IntervalSewing first last) :
     Triangulation (segments + 1 + (firstVertices + lastVertices)) (firstFaces + lastFaces) :=
   let embedFirst := firstVertex (segments := segments) (firstVertices := firstVertices) (lastVertices := lastVertices)
   let embedLast := lastVertex (segments := segments) (firstVertices := firstVertices) (lastVertices := lastVertices)
-  let a := first.map embedFirst
-  let b := last.map embedLast
+  let a := first.mapVertices embedFirst
+  let b := last.mapVertices embedLast
   let left := saved.firstExterior.map (OrientedEdge.map embedFirst)
   let right := saved.lastExterior.map (OrientedEdge.map embedLast)
   let shared := interval segments firstVertices lastVertices
@@ -149,8 +149,8 @@ public def triangulation (saved : IntervalSewing first last) :
         have original := Permutation.map (OrientedEdge.map embedLast) saved.lastBoundary
         rw [Map.map_append, interval_last] at original
         exact original
-      have aBank := a.incidence.permutation.trans (Permutation.append_right p aBoundary)
-      have bBank := b.incidence.permutation.trans (Permutation.append_right q bBoundary)
+      have aBank := a.incidence.toPerm.trans (Permutation.append_right p aBoundary)
+      have bBank := b.incidence.toPerm.trans (Permutation.append_right q bBoundary)
       have original : List.Perm (triangleEdgeOccurrences (addCases a.faces b.faces))
           ((left ++ shared ++ p) ++ (right ++ reverse ++ q)) := by
         rw [edges_add]
@@ -166,7 +166,7 @@ public def triangulation (saved : IntervalSewing first last) :
         simpa only [Append.append_assoc] using swapped
       have paired := Permutation.append_left (left ++ right)
         (Permutation.append_right (p ++ q) (interval_pairing shared))
-      apply EdgeReordering.ofPermutation
+      apply EdgeReordering.ofPerm
       rw [pairedEdgeOccurrences_append, pairedEdgeOccurrences_append]
       exact original.trans (firstMove.trans (secondMove.trans (by
         simpa only [Append.append_assoc] using paired))) }
@@ -192,7 +192,7 @@ public theorem euler (saved : IntervalSewing first last) :
   have b := Permutation.length_eq saved.lastBoundary
   rw [Append.length_append, Map.length_map, intervalEdges_length] at a b
   unfold Stokes.Triangulation.eulerCharacteristic triangulation
-  dsimp only [Stokes.Triangulation.map]
+  dsimp only [Stokes.Triangulation.mapVertices]
   rw [Append.length_append, Append.length_append, Append.length_append,
     Map.length_map, Map.length_map, Map.length_map, Map.length_map]
   unfold interval

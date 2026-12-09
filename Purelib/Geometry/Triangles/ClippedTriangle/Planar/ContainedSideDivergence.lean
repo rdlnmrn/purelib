@@ -124,7 +124,7 @@ theorem BoundaryBanks.bottom_scalar_divergence_zero {box : Box} {face : Coordina
     IntervalFlux.divergence (occurrenceScalarBank 0 banks.bottom) (sideScalar 0 point) = 0 := by
   let reading := coordinateIndicator (boxLineSequence box face).leaves point
   have zero := work.boundary_exposed_endpoint_zero reading
-  have reorder := Stokes.EdgeReordering.ofPermutation (Permutation.map (edge cornerIndex) banks.partition)
+  have reorder := Stokes.EdgeReordering.ofPerm (Permutation.map (edge cornerIndex) banks.partition)
   rw [endpointSum_perm reading reorder, Map.map_append, Map.map_append, Map.map_append,
     endpointSum_append, endpointSum_append, endpointSum_append] at zero
   have rightZero := endpointSum_other_zero 1 point
@@ -160,7 +160,7 @@ theorem BoundaryBanks.right_scalar_divergence_zero {box : Box} {face : Coordinat
     IntervalFlux.divergence (occurrenceScalarBank 1 banks.right) (sideScalar 1 point) = 0 := by
   let reading := coordinateIndicator (boxLineSequence box face).leaves point
   have zero := work.boundary_exposed_endpoint_zero reading
-  have reorder := Stokes.EdgeReordering.ofPermutation (Permutation.map (edge cornerIndex) banks.partition)
+  have reorder := Stokes.EdgeReordering.ofPerm (Permutation.map (edge cornerIndex) banks.partition)
   rw [endpointSum_perm reading reorder, Map.map_append, Map.map_append, Map.map_append,
     endpointSum_append, endpointSum_append, endpointSum_append] at zero
   have bottomZero := endpointSum_other_zero 0 point
@@ -196,7 +196,7 @@ theorem BoundaryBanks.top_scalar_divergence_zero {box : Box} {face : CoordinateT
     IntervalFlux.divergence (occurrenceScalarBank 2 banks.top) (sideScalar 2 point) = 0 := by
   let reading := coordinateIndicator (boxLineSequence box face).leaves point
   have zero := work.boundary_exposed_endpoint_zero reading
-  have reorder := Stokes.EdgeReordering.ofPermutation (Permutation.map (edge cornerIndex) banks.partition)
+  have reorder := Stokes.EdgeReordering.ofPerm (Permutation.map (edge cornerIndex) banks.partition)
   rw [endpointSum_perm reading reorder, Map.map_append, Map.map_append, Map.map_append,
     endpointSum_append, endpointSum_append, endpointSum_append] at zero
   have bottomZero := endpointSum_other_zero 0 point
@@ -232,7 +232,7 @@ theorem BoundaryBanks.left_scalar_divergence_zero {box : Box} {face : Coordinate
     IntervalFlux.divergence (occurrenceScalarBank 3 banks.left) (sideScalar 3 point) = 0 := by
   let reading := coordinateIndicator (boxLineSequence box face).leaves point
   have zero := work.boundary_exposed_endpoint_zero reading
-  have reorder := Stokes.EdgeReordering.ofPermutation (Permutation.map (edge cornerIndex) banks.partition)
+  have reorder := Stokes.EdgeReordering.ofPerm (Permutation.map (edge cornerIndex) banks.partition)
   rw [endpointSum_perm reading reorder, Map.map_append, Map.map_append, Map.map_append,
     endpointSum_append, endpointSum_append, endpointSum_append] at zero
   have bottomZero := endpointSum_other_zero 0 point

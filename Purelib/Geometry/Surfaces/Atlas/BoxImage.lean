@@ -12,7 +12,6 @@ import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Geometric.Depth
 import Purelib.Tactic.Ring
 
-open Purelib.Data.Rat.Geometric
 /-!
 # Exact membership of original chart-box images
 
@@ -27,16 +26,17 @@ public section
 namespace Purelib.Geometry.Surfaces.Atlas.Chart
 
 open Purelib.Data.Rat
+open Purelib.Data.Rat.Geometric
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Rat.Interval (Bounds)
 open Purelib.Data.Rat.Interval.Bisection
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Data.Gaussian.Norm.Basic (normSq normSq_nonneg)
+open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.List.Membership (mem_append)
 open Purelib.Geometry.Plane (Point)
 open Purelib.Geometry.Rational
-open Purelib.Geometry.Rational.Box.Boundary (OnBoxBoundary)
+open Purelib.Geometry.Rational.Box.Boundary (OnBoxBoundary strict_or_boundary)
 open Purelib.Geometry.Polygons.SignedArea.CoordinateFan (coordinate)
 
 /-- Read a physical coordinate point in the original plane point carrier. -/
@@ -94,7 +94,7 @@ private theorem half_sq_pow (depth : Nat) :
   calc
     _ = (1 / 2 : Rational) ^ (depth * 2) := (pow_mul _ _ _).symm
     _ = _ := by
-      rewrite [Nat.mul_comm depth 2, pow_mul, show (1 / 2 : Rational) ^ 2 = 1 / 4 by decide]
+      rewrite [Nat.mul_comm depth 2, pow_mul, show (1 / 2 : Rational) ^ 2 = 1 / 4 by decide +kernel]
       rfl
 
 /-- Opposite original inverse tests force a genuine mapped boundary arbitrarily near the same physical leaf.
@@ -122,7 +122,7 @@ theorem boundary_near_of_opposite (chart : Chart forward inverse domain region) 
     ∃ point, leaf.Contains point ∧ ∃ parameter : Point Rational,
       OnBoxBoundary source (coordinate parameter) ∧
         normSq (point - coordinate (forward parameter)) ≤ radius ^ 2 := by
-  let interval : Bounds := ⟨0, 1, by decide⟩
+  let interval : Bounds := ⟨0, 1, zero_le_one⟩
   let path := Affine.line first (last - first)
   let test (time : Rational) := inverseMem inverse source (path time)
   have lower : test interval.lower := by
@@ -139,7 +139,8 @@ theorem boundary_near_of_opposite (chart : Chart forward inverse domain region) 
   let depth := Depth.rateDepth (1 / 4) scale (radius ^ 2)
   have scaleNonnegative : 0 ≤ scale := Arithmetic.mul_nonneg_direct
     (Arithmetic.mul_nonneg_direct forwardNonnegative inverseNonnegative) leaf.diagonalSq_nonneg
-  have paid := Depth.rateDepth_sufficient (by decide : (0 : Rational) ≤ 1 / 4) (by decide)
+  have quarterNonneg : (0 : Rational) ≤ 1 / 4 := by decide +kernel
+  have paid := Depth.rateDepth_sufficient quarterNonneg (by decide +kernel)
     scaleNonnegative (Arithmetic.pow_pos_direct positive 2)
   obtain ⟨part, partMember, fromInside, toOutside⟩ := opposite_part test depth interval lower upper
   let active := path part.lower
@@ -180,7 +181,7 @@ theorem boundary_near_of_opposite (chart : Chart forward inverse domain region) 
       _ = part.width ^ 2 := by unfold Bounds.width; ring1
       _ = ((1 / 2 : Rational) ^ depth) ^ 2 := by
         rewrite [parts_width depth interval partMember]
-        have one : interval.width = 1 := by decide
+        have one : interval.width = 1 := by change (1 : Rational) - 0 = 1; ring1
         rewrite [one, Fraction.Field.one_mul]
         rfl
       _ = _ := half_sq_pow depth
@@ -189,7 +190,7 @@ theorem boundary_near_of_opposite (chart : Chart forward inverse domain region) 
     rewrite [Affine.normSq_line_sub, width]
     exact Arithmetic.mul_le_mul_of_nonneg_right_direct
       (leaf.normSq_sub_le_diagonalSq lastInside firstInside)
-      (Arithmetic.pow_nonneg_direct (by decide : (0 : Rational) ≤ 1 / 4) depth)
+      (Arithmetic.pow_nonneg_direct quarterNonneg depth)
   refine ⟨active, inActive, boundary, boundaryOn, physicalNear.trans ?_⟩
   calc
     _ ≤ forwardScale * (inverseScale * (leaf.diagonalSq * (1 / 4 : Rational) ^ depth)) :=
@@ -197,22 +198,6 @@ theorem boundary_near_of_opposite (chart : Chart forward inverse domain region) 
         (Arithmetic.mul_le_mul_of_nonneg_left_direct distance inverseNonnegative) forwardNonnegative
     _ = (1 / 4 : Rational) ^ depth * scale := by unfold scale; ring1
     _ ≤ _ := paid
-
-/-- Closed box membership distinguishes the strict interior from an actual boundary endpoint equality. -/
-theorem strict_or_boundary (box : Box) {point : Canonical} (inside : box.Contains point) :
-    box.StrictContains point ∨ OnBoxBoundary box point := by
-  have strict {a b : Rational} (order : a ≤ b) (unequal : a ≠ b) : a < b :=
-    ⟨order, fun reverse => unequal (Basic.le_antisymm a b order reverse)⟩
-  by_cases left : point.re = box.xLower
-  · exact Or.inr ⟨inside, Or.inl left⟩
-  by_cases right : point.re = box.xUpper
-  · exact Or.inr ⟨inside, Or.inr (Or.inl right)⟩
-  by_cases bottom : point.im = box.yLower
-  · exact Or.inr ⟨inside, Or.inr (Or.inr (Or.inl bottom))⟩
-  by_cases top : point.im = box.yUpper
-  · exact Or.inr ⟨inside, Or.inr (Or.inr (Or.inr top))⟩
-  exact Or.inl ⟨strict inside.1 (fun same => left same.symm), strict inside.2.1 right,
-    strict inside.2.2.1 (fun same => bottom same.symm), strict inside.2.2.2 top⟩
 
 /-- The physical leaf meets the stated positive-radius neighborhood of the genuine mapped box boundary. -/
 @[expose] def nearBoundary (forward : Point Rational → Point Rational) (source leaf : Box)
@@ -252,7 +237,7 @@ theorem inverseMem_strict_of_clear (chart : Chart forward inverse domain region)
     (clear : ¬ nearBoundary forward source leaf radius) {point : Canonical} (inLeaf : leaf.Contains point)
     (admitted : region (coordinatePoint point)) (member : inverseMem inverse source point) :
     source.StrictContains (coordinate (inverse (coordinatePoint point))) := by
-  rcases strict_or_boundary source member with strict | boundary
+  rcases (strict_or_boundary source _).mp member with strict | boundary
   · exact strict
   · have registered : coordinate (forward (inverse (coordinatePoint point))) = point :=
       (congrArg coordinate (chart.position_coordinates _ admitted)).trans (coordinate_coordinatePoint point)

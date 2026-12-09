@@ -54,20 +54,25 @@ def channelEquivalent (cached : CachedSource segment current owner request)
     (polynomial.eval (segment.pointAt current.parameter)) => certificate.value.name) root_eq
   exact NamedEquivalent.transport rfl retainedName.symm (agreement.trans cached.sourceEquivalent)
 
+set_option genInjectivity false in
 /-- Actual original channel requests and their retained paid comparison after one exact cached preparation.
 
 The existing request objects preserve their original states, finite witnesses,
 radii and request equations. The existing Comparison retains both inputs,
 actual based views, tail indices, sampled readings and residual bound.
 -/
-@[expose] def PaidComparison (cached : CachedSource segment current owner request)
+structure PaidComparison (cached : CachedSource segment current owner request)
     (root : CertifiedSquareRoot.Certificate (polynomial.eval (segment.pointAt current.parameter)))
     (_root_eq : root = cached.preparedOwner.certificate cached.preparedOwner.parameterNonzero)
-    (channel : CoherentNamed) (accuracy : Fraction.Rational) : Type 1 :=
-  Σ first : Equivalence.Observation.Request channel (accuracy / 64),
-    Σ last : Equivalence.Observation.Request root.value (accuracy / 64),
-      { compared : Equivalence.Observation.Comparison first.reading last.reading (accuracy / 16) //
-          compared.bound ≤ accuracy }
+    (channel : CoherentNamed) (accuracy : Fraction.Rational) : Type 1 where
+  /-- The complete original channel request retained by the preparation comparison. -/
+  first : Equivalence.Observation.Request channel (accuracy / 64)
+  /-- The entire original prepared certificate request, preserving its actual state and finite witness. -/
+  last : Equivalence.Observation.Request root.value (accuracy / 64)
+  /-- The complete original operational comparison on those same two retained possible readings. -/
+  comparison : Equivalence.Observation.Comparison first.reading last.reading (accuracy / 16)
+  /-- The comparison's certified bound pays the supplied accuracy. -/
+  bound_le : comparison.bound ≤ accuracy
 
 /-- Reuse the exact supplied prepared root certificate and derive one paid actual two-reading comparison.
 
@@ -122,24 +127,12 @@ variable {root : CertifiedSquareRoot.Certificate (polynomial.eval (segment.point
 variable {root_eq : root = cached.preparedOwner.certificate cached.preparedOwner.parameterNonzero}
 variable {channel : CoherentNamed} {accuracy : Fraction.Rational}
 
-/-- Read the complete original channel request retained by the preparation comparison. -/
-@[expose] def first (paid : PaidComparison cached root root_eq channel accuracy) :
-    Equivalence.Observation.Request channel (accuracy / 64) := paid.1
-
-/-- Read the entire original prepared Certificate request, preserving its actual state and finite witness. -/
-@[expose] def last (paid : PaidComparison cached root root_eq channel accuracy) :
-    Equivalence.Observation.Request root.value (accuracy / 64) := paid.2.1
-
-/-- Read the complete original operational comparison on those same two retained possible readings. -/
-@[expose] def comparison (paid : PaidComparison cached root root_eq channel accuracy) :
-    Equivalence.Observation.Comparison paid.first.reading paid.last.reading (accuracy / 16) := paid.2.2.val
-
 /-- The exact actual difference of the retained original readings pays the supplied accuracy. -/
 theorem residual_le (paid : PaidComparison cached root root_eq channel accuracy) :
     Norm.Basic.normSq (paid.first.reading.value - paid.last.reading.value) ≤ accuracy := by
   have bound := paid.comparison.residual_le
   rewrite [paid.comparison.residual_eq] at bound
-  exact bound.trans paid.2.2.property
+  exact bound.trans paid.bound_le
 
 end PaidComparison
 

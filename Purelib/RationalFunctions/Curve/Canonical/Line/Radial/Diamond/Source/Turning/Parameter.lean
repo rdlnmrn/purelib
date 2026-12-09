@@ -210,13 +210,14 @@ public def parameter_equivalent
       (sourceViews side) (scaledViews side) (sourceViewsOriginal side) (scaledViewsOriginal side)
     Eq.ndrec (motive := fun scalar => NamedEquivalent (targetOutputs side).name
       (CoherentNamed.mul scalar (sourceOutputs side)).name) relation coefficientOriginal.symm
-  let prefixRelation := Endpoint.Prefix.transport_output change positive first.arc last.arc
-    (imagesOriginal first.arc.quadrant) (preparations.get first.arc.quadrant) imageInterval
-    (matrices first.arc.quadrant) (matricesOriginal first.arc.quadrant) (floors first.arc.quadrant)
-    (floorsOriginal first.arc.quadrant) restricted restrictedOriginal arcTangent arcRemainder
-    arcTangentOriginal arcRemainderOriginal factor factorOriginal scaledPrefix scaledPrefixOriginal
-    first.prefixOutput last.prefixOutput scaledPrefixHead first.prefixOutput_eq last.prefixOutput_eq
-    scaledPrefixHeadOriginal prefixView scaledPrefixView prefixViewOriginal scaledPrefixViewOriginal
+  let prefixRelation := Endpoint.Prefix.transport_output change first.arc last.arc
+    (preparations.get first.arc.quadrant) imageInterval (matrices first.arc.quadrant) (floors first.arc.quadrant)
+    restricted arcTangent arcRemainder factor scaledPrefix
+    first.prefixOutput last.prefixOutput scaledPrefixHead prefixView scaledPrefixView
+    positive (imagesOriginal first.arc.quadrant) (matricesOriginal first.arc.quadrant)
+    (floorsOriginal first.arc.quadrant) restrictedOriginal arcTangentOriginal arcRemainderOriginal
+    factorOriginal scaledPrefixOriginal first.prefixOutput_eq last.prefixOutput_eq
+    scaledPrefixHeadOriginal prefixViewOriginal scaledPrefixViewOriginal
   let arcMeaning := Eq.ndrec (motive := fun scalar => NamedEquivalent last.prefixOutput.name
     (CoherentNamed.mul scalar first.prefixOutput).name) prefixRelation coefficientOriginal.symm
   exact reading_from_heads change positive turn first last factor factorOriginal coefficient coefficientOriginal

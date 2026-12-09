@@ -4,7 +4,7 @@ import Init.Core
 public import Purelib.Polynomial.Dense.Rational.Basic
 public import Purelib.Polynomial.Dense.Rational.Evaluation
 -- The exposed indexed scan retains the original finite-table decomposition proof.
-public import Purelib.Data.List.OfFn.Basic
+import Purelib.Data.List.OfFn.Basic
 import Purelib.Polynomial.Dense.Rational.Roots.FiniteBound
 
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -449,9 +449,8 @@ public theorem firstNonzero_exists (p : Basic.CoordinatePolynomial) (points : Li
   cases search : firstNonzero p points with
   | none =>
       have allZero := (firstNonzero_eq_none_iff p points).mp search
-      have impossible := Roots.FiniteBound.nodup_zeros_length_lt_degreeCount p nonzero points
-        nodup allZero
-      exact (Nat.not_lt_of_ge degreeBound impossible).elim
+      have zero := Roots.FiniteBound.isZero_of_nodup_zeros p points nodup degreeBound allZero
+      exact Bool.noConfusion (zero.symm.trans nonzero)
   | some x => exact ⟨x, rfl⟩
 
 end Purelib.Polynomial.Dense.Rational.Nonzero.Search.List

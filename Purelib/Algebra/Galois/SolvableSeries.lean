@@ -1709,23 +1709,42 @@ constructive_injectivity CyclicPrimeExt
 /-! ## Automorphism groups, Dedekind independence, fixed subfields, and Artin's theorem -/
 
 set_option genInjectivity false in
+/-- Identity, multiplication, and faithfulness laws for an explicit automorphism group. -/
+structure AutoGroupLaws {K : Type*} [ExplicitField K] {N : Nat} (L : FinFieldExt K N)
+    (G : FinGroup) (aut : Fin G.order → AlgHom L.toFinAlgebra L.toFinAlgebra) : Prop where
+  /-- The identity index acts as the identity map. -/
+  aut_id : ∀ x, (aut G.id).toFun x = x
+  /-- Action respects group multiplication. -/
+  aut_mul : ∀ a b x, (aut (G.mul a b)).toFun x = (aut a).toFun ((aut b).toFun x)
+  /-- Faithfulness: distinct group elements act differently on `L`. -/
+  faithful : ∀ a b, (∀ x, (aut a).toFun x = (aut b).toFun x) → a = b
+
+set_option genInjectivity false in
 /-- Explicit finite group of `K`-algebra automorphisms of `L : FinFieldExt K N`. -/
 structure AutoGroup {K : Type*} [ExplicitField K] {N : Nat} (L : FinFieldExt K N)
     extends FinGroup where
   /-- Action of each group element as a `K`-algebra endomorphism of `L`. -/
   aut : Fin order → AlgHom L.toFinAlgebra L.toFinAlgebra
-  /-- The identity index acts as the identity map. -/
-  aut_id : ∀ x, (aut id).toFun x = x
-  /-- Action respects group multiplication. -/
-  aut_mul : ∀ a b x, (aut (mul a b)).toFun x = (aut a).toFun ((aut b).toFun x)
-  /-- Faithfulness: distinct group elements act differently on `L`. -/
-  faithful : ∀ a b, (∀ x, (aut a).toFun x = (aut b).toFun x) → a = b
+  /-- Identity, multiplication, and faithfulness laws for the action. -/
+  laws : AutoGroupLaws L toFinGroup aut
 
 constructive_injectivity AutoGroup
 
 namespace AutoGroup
 
 variable {K : Type*} [ExplicitField K] {N : Nat} {L : FinFieldExt K N}
+
+/-- The identity index acts as the identity map. -/
+theorem aut_id (G : AutoGroup L) : ∀ x, (G.aut G.id).toFun x = x :=
+  G.laws.aut_id
+
+/-- Action respects group multiplication. -/
+theorem aut_mul (G : AutoGroup L) : ∀ a b x, (G.aut (G.mul a b)).toFun x = (G.aut a).toFun ((G.aut b).toFun x) :=
+  G.laws.aut_mul
+
+/-- Faithfulness: distinct group elements act differently on `L`. -/
+theorem faithful (G : AutoGroup L) : ∀ a b, (∀ x, (G.aut a).toFun x = (G.aut b).toFun x) → a = b :=
+  G.laws.faithful
 
 /-- Galois hypothesis: `Fix_L(G) = K`. -/
 @[expose] def IsGalois (G : AutoGroup L) : Prop :=

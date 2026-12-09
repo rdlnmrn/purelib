@@ -582,30 +582,131 @@ theorem sources_cells_blockRows {sheet : Fin 2}
     (blockRows_flatten (frame := frame) (basis := basis) (floor := floor) (targets := targets)
       caches prepared channel).symm
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
+/-- Factory and channel-flattening laws for a global block-source acquisition. -/
+structure BlockSourcesLaws {sheet : Fin 2}
+    {start finish : Canonical} {source : Owner ((Fibre.frameCurve frame).polynomial.eval start)}
+    {target : Owner ((Fibre.frameCurve frame).polynomial.eval finish)}
+    {blocks : Blocks (Fibre.frameCurve frame).polynomial start source finish target}
+    (caches : Blocks.ParentCaches (curve := Fibre.frameCurve frame) basis sheet blocks) (floor stage : Nat)
+    (chain : CenteredPathChain caches.parents (start := ⟨start, sheet⟩) (finish := ⟨finish, sheet⟩))
+    (targets : CellEndpoints.Targets chain.path stage)
+    (prepared : PreparedParents (frame := frame) (basis := basis) (count := 1)
+      (parents := caches.parents) caches.covered floor targets)
+    (whole : Path parameter chain.path)
+    (rows : List (DependentVector (fun _ : Fin 6 => List CellModel))) : Prop where
+  /-- The retained centered chain equals the original caches centeredChain. -/
+  chain_eq : chain = caches.centeredChain
+  /-- The retained global targets equal the original CellEndpoints.Targets.build factory. -/
+  targets_eq : targets = CellEndpoints.Targets.build chain.path stage
+  /-- The retained prepared-parent product equals the original prepareCovered factory. -/
+  prepared_eq : prepared = prepareCovered caches.covered floor targets
+  /-- The retained whole source path equals the original sources factory. -/
+  whole_eq : whole = sources caches.covered prepared chain
+  /-- The retained block rows equal the original blockRows factory on the stored prepared product. -/
+  rows_eq : rows = blockRows caches prepared
+  /-- Every channel of the whole source path equals the flattened retained block-row lists. -/
+  whole_cells_eq : ∀ channel : Fin 6, whole.cells channel = (rows.map (fun row => row.get channel)).flatten
+
+set_option genInjectivity false in
 /-- The complete same-owner global source acquisition with its retained factory equations and six row lists.
 
-This exact Sigma names the existing centered chain, global Targets,
-original prepared product, whole Source.Path and actual cached row lists.
-It introduces no alternative geometric or numerical owner.
+The structure names the existing centered chain, global Targets, original
+prepared product, whole Source.Path and actual cached row lists. It
+introduces no alternative geometric or numerical owner.
 -/
-@[expose] def BlockSources {sheet : Fin 2}
+structure BlockSources {sheet : Fin 2}
     {start finish : Canonical} {source : Owner ((Fibre.frameCurve frame).polynomial.eval start)}
     {target : Owner ((Fibre.frameCurve frame).polynomial.eval finish)}
     {blocks : Blocks (Fibre.frameCurve frame).polynomial start source finish target}
     (caches : Blocks.ParentCaches (curve := Fibre.frameCurve frame)
-      basis sheet blocks) (floor stage : Nat) :=
-    Σ chain : {actual : CenteredPathChain caches.parents
-        (start := ⟨start, sheet⟩) (finish := ⟨finish, sheet⟩) // actual = caches.centeredChain},
-    Σ targets : {actual : CellEndpoints.Targets chain.val.path stage //
-      actual = CellEndpoints.Targets.build chain.val.path stage},
-    Σ prepared : {actual : PreparedParents (frame := frame) (basis := basis) (count := 1)
-        (parents := caches.parents) caches.covered floor targets.val //
-      actual = prepareCovered caches.covered floor targets.val},
-    Σ whole : {actual : Path parameter chain.val.path //
-      actual = sources caches.covered prepared.val chain.val},
-    {rows : List (DependentVector (fun _ : Fin 6 => List CellModel)) //
-      rows = blockRows caches prepared.val ∧
-        ∀ channel : Fin 6, whole.val.cells channel = (rows.map (fun row => row.get channel)).flatten}
+      basis sheet blocks) (floor stage : Nat) where
+  /-- The retained global centered path chain of the original parent caches. -/
+  chain : CenteredPathChain caches.parents (start := ⟨start, sheet⟩) (finish := ⟨finish, sheet⟩)
+  /-- The global endpoint targets built on the retained centered chain at the requested stage. -/
+  targets : CellEndpoints.Targets chain.path stage
+  /-- The original global prepared-parent product on the retained cover, floor and targets. -/
+  prepared : PreparedParents (frame := frame) (basis := basis) (count := 1)
+    (parents := caches.parents) caches.covered floor targets
+  /-- The whole six-channel source path constructed from the retained prepared parents and chain. -/
+  whole : Path parameter chain.path
+  /-- The materialized six-channel cell-list rows at each original covered-block boundary. -/
+  rows : List (DependentVector (fun _ : Fin 6 => List CellModel))
+  /-- Factory and channel-flattening laws for the retained global source acquisition. -/
+  laws : BlockSourcesLaws caches floor stage chain targets prepared whole rows
+
+end
+
+namespace BlockSources
+
+/-- The retained centered chain equals the original caches centeredChain. -/
+theorem chain_eq {sheet : Fin 2}
+    {start finish : Canonical} {source : Owner ((Fibre.frameCurve frame).polynomial.eval start)}
+    {target : Owner ((Fibre.frameCurve frame).polynomial.eval finish)}
+    {blocks : Blocks (Fibre.frameCurve frame).polynomial start source finish target}
+    {caches : Blocks.ParentCaches (curve := Fibre.frameCurve frame) basis sheet blocks} {floor stage : Nat}
+    (retained : BlockSources caches floor stage) : retained.chain = caches.centeredChain :=
+  retained.laws.chain_eq
+
+/-- The retained global targets equal the original CellEndpoints.Targets.build factory. -/
+theorem targets_eq {sheet : Fin 2}
+    {start finish : Canonical} {source : Owner ((Fibre.frameCurve frame).polynomial.eval start)}
+    {target : Owner ((Fibre.frameCurve frame).polynomial.eval finish)}
+    {blocks : Blocks (Fibre.frameCurve frame).polynomial start source finish target}
+    {caches : Blocks.ParentCaches (curve := Fibre.frameCurve frame) basis sheet blocks} {floor stage : Nat}
+    (retained : BlockSources caches floor stage) :
+    retained.targets = CellEndpoints.Targets.build retained.chain.path stage :=
+  retained.laws.targets_eq
+
+/-- The retained prepared-parent product equals the original prepareCovered factory. -/
+theorem prepared_eq {sheet : Fin 2}
+    {start finish : Canonical} {source : Owner ((Fibre.frameCurve frame).polynomial.eval start)}
+    {target : Owner ((Fibre.frameCurve frame).polynomial.eval finish)}
+    {blocks : Blocks (Fibre.frameCurve frame).polynomial start source finish target}
+    {caches : Blocks.ParentCaches (curve := Fibre.frameCurve frame) basis sheet blocks} {floor stage : Nat}
+    (retained : BlockSources caches floor stage) :
+    retained.prepared = prepareCovered caches.covered floor retained.targets :=
+  retained.laws.prepared_eq
+
+/-- The retained whole source path equals the original sources factory. -/
+theorem whole_eq {sheet : Fin 2}
+    {start finish : Canonical} {source : Owner ((Fibre.frameCurve frame).polynomial.eval start)}
+    {target : Owner ((Fibre.frameCurve frame).polynomial.eval finish)}
+    {blocks : Blocks (Fibre.frameCurve frame).polynomial start source finish target}
+    {caches : Blocks.ParentCaches (curve := Fibre.frameCurve frame) basis sheet blocks} {floor stage : Nat}
+    (retained : BlockSources caches floor stage) :
+    retained.whole = sources caches.covered retained.prepared retained.chain :=
+  retained.laws.whole_eq
+
+/-- The retained block rows equal the original blockRows factory on the stored prepared product. -/
+theorem rows_eq {sheet : Fin 2}
+    {start finish : Canonical} {source : Owner ((Fibre.frameCurve frame).polynomial.eval start)}
+    {target : Owner ((Fibre.frameCurve frame).polynomial.eval finish)}
+    {blocks : Blocks (Fibre.frameCurve frame).polynomial start source finish target}
+    {caches : Blocks.ParentCaches (curve := Fibre.frameCurve frame) basis sheet blocks} {floor stage : Nat}
+    (retained : BlockSources caches floor stage) :
+    retained.rows = blockRows caches retained.prepared :=
+  retained.laws.rows_eq
+
+/-- Every channel of the whole source path equals the flattened retained block-row lists. -/
+theorem whole_cells_eq {sheet : Fin 2}
+    {start finish : Canonical} {source : Owner ((Fibre.frameCurve frame).polynomial.eval start)}
+    {target : Owner ((Fibre.frameCurve frame).polynomial.eval finish)}
+    {blocks : Blocks (Fibre.frameCurve frame).polynomial start source finish target}
+    {caches : Blocks.ParentCaches (curve := Fibre.frameCurve frame) basis sheet blocks} {floor stage : Nat}
+    (retained : BlockSources caches floor stage) :
+    ∀ channel : Fin 6, retained.whole.cells channel = (retained.rows.map (fun row => row.get channel)).flatten :=
+  retained.laws.whole_cells_eq
+
+end BlockSources
 
 /-- Construct the retained global source acquisition once on the supplied original parent caches. -/
 @[expose] def blockSources {sheet : Fin 2}
@@ -620,9 +721,8 @@ It introduces no alternative geometric or numerical owner.
   let prepared := prepareCovered caches.covered floor targets
   let whole := sources caches.covered prepared chain
   let rows := blockRows caches prepared
-  refine ⟨⟨chain, rfl⟩, ⟨targets, rfl⟩, ⟨prepared, rfl⟩, ⟨whole, rfl⟩, ⟨rows, rfl, ?_⟩⟩
-  intro channel
-  exact sources_cells_blockRows caches prepared channel
+  exact ⟨chain, targets, prepared, whole, rows,
+    ⟨rfl, rfl, rfl, rfl, rfl, fun channel => sources_cells_blockRows caches prepared channel⟩⟩
 
 end BlockRows
 
@@ -1338,6 +1438,7 @@ Selection owners; it adds no alternate primitive or request certificate.
       (Specification.Table.forms parameter channel).denominatorPairs,
     Search.Selection budget.scale current target))
 
+set_option genInjectivity false in
 /-- Retain all actual pair entries, their six computed stage maxima and the one global model floor.
 
 The maxima are calculated from the stored budget selections, never from
@@ -1345,12 +1446,18 @@ new selections or source requests. The existing finite list maximum and
 dependent-vector maximum retain the exact computed floor, including an
 empty parent list. Source/model acquisition is a later operation.
 -/
-@[expose] def PairSelections : Type 1 :=
-  Σ entries : PairEntries common pairCover current target,
-  Σ maxima : {actual : DependentVector (fun _ : Fin 6 => Nat) //
-    actual = DependentVector.ofFn (fun channel => Maximum.listMaximum
-      (DependentProduct.mapToList parents (entries.get channel) (fun _ selected => selected.2.stage)))},
-  {actual : Nat // actual = maxima.val.maximum (fun _ stage => stage)}
+structure PairSelections : Type 1 where
+  /-- The six parent-indexed dependent products of original primitive-pair budgets and selections. -/
+  entries : PairEntries common pairCover current target
+  /-- The six computed per-channel stage maxima derived from the stored selections. -/
+  maxima : DependentVector (fun _ : Fin 6 => Nat)
+  /-- The retained per-channel maxima equal the finite list maxima of the stored selection stages. -/
+  maxima_eq : maxima = DependentVector.ofFn (fun channel => Maximum.listMaximum
+    (DependentProduct.mapToList parents (entries.get channel) (fun _ selected => selected.2.stage)))
+  /-- The single computed global model floor covering every channel and parent selection. -/
+  modelFloor : Nat
+  /-- The retained global model floor equals the dependent-vector maximum of the six channel maxima. -/
+  modelFloor_eq : modelFloor = maxima.maximum (fun _ stage => stage)
 
 /-- Build each original pair budget and selection once, then compute one retained global floor.
 
@@ -1372,7 +1479,7 @@ def pairSelections (positive : 0 < target) : PairSelections common pairCover cur
   let maxima := DependentVector.ofFn (fun channel => Maximum.listMaximum
     (DependentProduct.mapToList parents (entries.get channel) (fun _ selected => selected.2.stage)))
   let floor := maxima.maximum (fun _ stage => stage)
-  ⟨entries, ⟨maxima, rfl⟩, ⟨floor, rfl⟩⟩
+  ⟨entries, maxima, rfl, floor, rfl⟩
 
 namespace PairSelections
 
@@ -1381,10 +1488,7 @@ variable {common pairCover current target}
 /-- Read the identical stored channel/parent pair and its original finite payment. -/
 @[expose] def entry (selected : PairSelections common pairCover current target)
     (channel : Fin 6) (index : Fin parents.length) :=
-  DependentProduct.get parents (selected.1.get channel) index
-
-/-- Read the one computed floor retained with these exact original pair selections. -/
-@[expose] def modelFloor (selected : PairSelections common pairCover current target) : Nat := selected.2.2.val
+  DependentProduct.get parents (selected.entries.get channel) index
 
 /-- Every actual retained channel/parent payment is covered by the same computed global floor.
 
@@ -1395,7 +1499,7 @@ no source/model selection or cached pair is reconstructed.
 theorem stage_le (selected : PairSelections common pairCover current target)
     (channel : Fin 6) (index : Fin parents.length) :
     (selected.entry channel index).2.stage ≤ selected.modelFloor := by
-  let row := selected.1.get channel
+  let row := selected.entries.get channel
   let weights := DependentProduct.mapToList parents row (fun _ paid => paid.2.stage)
   have readback := DependentProduct.get_mapToList parents row (fun _ paid => paid.2.stage) index
   have member : (selected.entry channel index).2.stage ∈ weights := by
@@ -1406,12 +1510,11 @@ theorem stage_le (selected : PairSelections common pairCover current target)
     have actual : weights[index.val]'bounded ∈ weights := _root_.List.getElem_mem bounded
     exact readback ▸ actual
   have below := Maximum.member_le_listMaximum weights _ member
-  have maximum_eq : (selected.2.1.val.get channel) = Maximum.listMaximum weights := by
-    have same := congrArg (fun values => values.get channel) selected.2.1.property
+  have maximum_eq : (selected.maxima.get channel) = Maximum.listMaximum weights := by
+    have same := congrArg (fun values => values.get channel) selected.maxima_eq
     exact same.trans (DependentVector.ofFn_get _ channel)
-  have global := selected.2.1.val.get_le_maximum (fun _ stage => stage) channel
-  have floor_eq : selected.modelFloor = selected.2.1.val.maximum (fun _ stage => stage) := selected.2.2.property
-  exact (below.trans_eq maximum_eq.symm).trans (global.trans_eq floor_eq.symm)
+  have global := selected.maxima.get_le_maximum (fun _ stage => stage) channel
+  exact (below.trans_eq maximum_eq.symm).trans (global.trans_eq selected.modelFloor_eq.symm)
 
 end PairSelections
 

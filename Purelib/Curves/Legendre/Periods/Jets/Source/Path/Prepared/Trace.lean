@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Row
-public import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility.Endpoints
+import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility.Endpoints
 public import Purelib.Riemann.Paths.OwnerTracePath.Primitive
 import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian.Comparison
 import Purelib.Approximation.Gaussian.Equivalence.Observation

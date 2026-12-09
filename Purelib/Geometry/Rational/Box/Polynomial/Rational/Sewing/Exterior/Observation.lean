@@ -72,7 +72,7 @@ def compareSide (subdivision : ExteriorSubdivision owner face vertex cells word)
     (savedPath : {value : type_of% (subdivision.path position) // value = subdivision.path position})
     (fold : Sum.ObservedFold (fun index => (observations (savedPath.val.step index).val).output)
       (fun index => (observations (savedPath.val.step index).val).geometric) savedPath.val.positions) :
-    NamedEquivalent referenceObserved.output.name fold.1.name := by
+    NamedEquivalent referenceObserved.output.name fold.value.name := by
   let path := savedPath.val
   let occurrence := fun index => (path.step index).val
   let interval := fun index => occurrenceInterval cells coordinate (occurrence index)

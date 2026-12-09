@@ -90,119 +90,154 @@ section InitialPotential
 open Purelib.Geometry.Rational.Plane.Turn (Direction)
 
 set_option genInjectivity false in
+/-- Retained unit-circle period programme, fold caches and unit phase direction. -/
+private structure UnitPeriodWitness where
+  /-- The canonical unit-radius radial diamond source. -/
+  canonical : Source 1
+  /-- The retained period programme for the unit diamond. -/
+  period : CertifiedProgram.Program periodOperations
+  /-- The retained period programme matches the canonical source. -/
+  period_eq : period = canonical.periodProgram
+  /-- The cached period output and geometric sum fold. -/
+  periodFold : CoherentNamed × GeometricApproximation
+  /-- The period output equals the word output sum. -/
+  periodOutput : periodFold.1 = RefinementProgram.outputSum canonical.word
+  /-- The period geometric fold equals the word geometric sum. -/
+  periodGeometric : periodFold.2 = RefinementProgram.geometricSum canonical.word
+  /-- The unit phase direction on the positive real ray. -/
+  phase : Direction 1
+  /-- The unit phase direction has value `(1, 0)`. -/
+  unitPhase : phase.value = ⟨1, 0⟩
+
+set_option genInjectivity false in
+/-- Retained initial included-cut prefix programme, raw fold and combined fold caches. -/
+private structure UnitPrefixWitness (periodData : UnitPeriodWitness) where
+  /-- The initial prefix for the unit phase direction. -/
+  initial : Endpoint.Prefix periodData.canonical periodData.phase
+  /-- The cached output head of the initial prefix programme. -/
+  head : CoherentNamed
+  /-- The cached head equals the prefix programme output. -/
+  head_eq : head = initial.program.output
+  /-- The cached raw prefix output and geometric fold. -/
+  raw : CoherentNamed × GeometricApproximation
+  /-- The raw output equals the occurrence output sum. -/
+  rawOutput : raw.1 = RefinementProgram.outputSum
+    ((Endpoint.occurrences initial.quadrant).map (Endpoint.program periodData.canonical initial.program))
+  /-- The raw geometric fold equals the occurrence geometric sum. -/
+  rawGeometric : raw.2 = RefinementProgram.geometricSum
+    ((Endpoint.occurrences initial.quadrant).map (Endpoint.program periodData.canonical initial.program))
+  /-- The combined initial prefix fold cache. -/
+  firstFold : CoherentNamed × GeometricApproximation
+  /-- The combined fold equals the endpoint fold combination. -/
+  fold_eq : firstFold = Endpoint.ofFolds initial.quadrant initial.time raw periodData.periodFold
+
+set_option genInjectivity false in
+/-- Retained endpoint observation, quarter heads and fold comparison certificates. -/
+private structure UnitObservationWitness (periodData : UnitPeriodWitness)
+    (prefixData : UnitPrefixWitness periodData) where
+  /-- The cached endpoint observation for the unit phase. -/
+  actual : Endpoint.Observation periodData.canonical periodData.periodFold periodData.phase
+  /-- The observation is built from the retained prefix caches. -/
+  actual_eq : actual = Endpoint.Observation.ofCaches prefixData.initial prefixData.head prefixData.head_eq
+    prefixData.raw prefixData.rawOutput prefixData.rawGeometric prefixData.firstFold prefixData.fold_eq
+  /-- The observation fold equals the retained combined fold. -/
+  actualFold_eq : actual.fold = prefixData.firstFold
+  /-- The cached outputs of the four canonical quarter programmes. -/
+  quarterHeads : VectorData CoherentNamed 4
+  /-- Each quarter head equals the corresponding canonical programme output. -/
+  quarters_eq : ∀ entry, quarterHeads entry = (periodData.canonical.programs entry).output
+  /-- Equivalence between raw prefix output and geometric fold. -/
+  rawCompared : NamedEquivalent prefixData.raw.1.name (PeriodMatrix.geometricNamed prefixData.raw.2).name
+  /-- The raw comparison comes from the retained fold equivalence. -/
+  rawCompared_eq : rawCompared = Endpoint.folds_equivalent periodData.canonical prefixData.initial.quadrant
+    prefixData.initial.program quarterHeads prefixData.head quarters_eq prefixData.head_eq
+    prefixData.raw prefixData.rawOutput prefixData.rawGeometric
+  /-- Equivalence between period output and geometric fold. -/
+  periodCompared : NamedEquivalent periodData.periodFold.1.name
+    (PeriodMatrix.geometricNamed periodData.periodFold.2).name
+  /-- The period comparison comes from the retained four-quarter sum equivalence. -/
+  periodCompared_eq : periodCompared = RefinementProgram.outputSum_equivalent_geometricSum_ofObservations
+    (fun entry : Fin 4 => periodData.canonical.programs entry) quarterHeads quarters_eq [0, 1, 2, 3]
+    periodData.periodFold.1 periodData.periodFold.2 periodData.periodOutput periodData.periodGeometric
+
+set_option genInjectivity false in
+/-- Retained norm-one and unit-prefix zero calibration certificates. -/
+private structure UnitZeroWitness (periodData : UnitPeriodWitness) (prefixData : UnitPrefixWitness periodData)
+    (obsData : UnitObservationWitness periodData prefixData) where
+  /-- Equivalence between combined prefix output and geometric fold. -/
+  firstCompared : NamedEquivalent prefixData.firstFold.1.name
+    (PeriodMatrix.geometricNamed prefixData.firstFold.2).name
+  /-- The combined comparison comes from the endpoint equivalence lemma. -/
+  firstCompared_eq : firstCompared = Endpoint.equivalent prefixData.initial.quadrant prefixData.initial.time
+    prefixData.raw periodData.periodFold prefixData.firstFold prefixData.fold_eq
+    obsData.rawCompared obsData.periodCompared
+  /-- Strict positivity proof of the unit norm. -/
+  normPositive : 0 < (1 : Rational)
+  /-- The positive logarithm output at unit norm. -/
+  normName : CoherentNamed
+  /-- The unit norm name equals the positive logarithm at `1`. -/
+  norm_eq : normName = Positive.Coherent.positiveLog (Named.exact 1) (PositiveReal.exact 1 normPositive)
+  /-- Equivalence of the unit norm logarithm with zero. -/
+  normZero : NamedEquivalent normName.name (CoherentNamed.Coherence.exact 0).name
+  /-- The unit norm zero equivalence comes from the output lemma. -/
+  normZero_eq : normZero = Positive.Coherent.one_ofOutput normPositive normName norm_eq
+  /-- Equivalence of the unit prefix output with zero. -/
+  prefixZero : NamedEquivalent prefixData.firstFold.1.name (CoherentNamed.Coherence.exact 0).name
+  /-- The unit prefix zero equivalence comes from the observation comparison lemma. -/
+  prefixZero_eq : prefixZero = Eq.ndrec
+    (motive := fun fold : CoherentNamed × GeometricApproximation =>
+      NamedEquivalent fold.1.name (CoherentNamed.Coherence.exact 0).name)
+    (Endpoint.Observation.zero_ofComparison periodData.canonical periodData.period periodData.period_eq
+      periodData.periodFold periodData.periodGeometric periodData.phase periodData.unitPhase obsData.actual
+      (Eq.ndrec (motive := fun fold : CoherentNamed × GeometricApproximation =>
+        NamedEquivalent fold.1.name (PeriodMatrix.geometricNamed fold.2).name)
+        firstCompared obsData.actualFold_eq.symm)) obsData.actualFold_eq
+
+set_option genInjectivity false in
+/-- Retained unit-seed and initial potential zero calibration certificates. -/
+private structure UnitPotentialWitness (periodData : UnitPeriodWitness) (prefixData : UnitPrefixWitness periodData)
+    (obsData : UnitObservationWitness periodData prefixData)
+    (zeroData : UnitZeroWitness periodData prefixData obsData) where
+  /-- Equivalence of the unit anchor output with zero. -/
+  seedZero : NamedEquivalent Chart.Anchor.Unit.exactOneAnchor.output.name (CoherentNamed.Coherence.exact 0).name
+  /-- The seed zero equivalence comes from the local chart output at `1`. -/
+  seedZero_eq : seedZero = (Arithmetic.Add.coherentAdd_zero_right _).trans
+    (Chart.Primitive.localOutput_zero 1 Chart.Anchor.Unit.exactOneAnchor.chart (of_decide_eq_true rfl))
+  /-- The assembled unit-endpoint potential. -/
+  potential : CoherentNamed
+  /-- The potential combines half the norm logarithm with `i` times the prefix output. -/
+  potential_eq : potential = CoherentNamed.add
+    (CoherentNamed.mul (CoherentNamed.Coherence.exact Constants.half) zeroData.normName)
+    (CoherentNamed.mul (CoherentNamed.Coherence.exact Constants.imaginaryUnit) prefixData.firstFold.1)
+  /-- Equivalence of the assembled potential with zero. -/
+  potentialZero : NamedEquivalent potential.name (CoherentNamed.Coherence.exact 0).name
+  /-- The potential zero equivalence comes from the unit-potential lemma. -/
+  potentialZero_eq : potentialZero = Word.Oriented.unitPotentialZero zeroData.normName prefixData.firstFold.1
+    potential potential_eq zeroData.normZero zeroData.prefixZero
+
+set_option genInjectivity false in
 /-- Erased original positive-log and included-cut Prefix factories retain the actual unit-seed calibration. -/
 private inductive SourceReading.UnitWitness : (potential : CoherentNamed) →
     NamedEquivalent potential.name Chart.Anchor.Unit.exactOneAnchor.output.name → Prop where
   /-- Retain the genuine unit-potential programme, Prefix, observation and completed controller equations. -/
   | ofObservations
-      {canonical :
-        Source 1}
-      {period :
-        CertifiedProgram.Program periodOperations}
-      {periodOriginal :
-        period = canonical.periodProgram}
-      {periodFold :
-        CoherentNamed × GeometricApproximation}
-      {periodOutput :
-        periodFold.1 = RefinementProgram.outputSum canonical.word}
-      {periodGeometric :
-        periodFold.2 = RefinementProgram.geometricSum canonical.word}
-      {phase :
-        Direction 1}
-      {unitPhase :
-        phase.value = ⟨1, 0⟩}
-      {initial :
-        Endpoint.Prefix canonical phase}
-      {head :
-        CoherentNamed}
-      {headOriginal :
-        head = initial.program.output}
-      {raw :
-        CoherentNamed × GeometricApproximation}
-      {rawOutput :
-        raw.1 = RefinementProgram.outputSum
-        ((Endpoint.occurrences initial.quadrant).map (Endpoint.program canonical initial.program))}
-      {rawGeometric :
-        raw.2 = RefinementProgram.geometricSum
-        ((Endpoint.occurrences initial.quadrant).map (Endpoint.program canonical initial.program))}
-      {firstFold :
-        CoherentNamed × GeometricApproximation}
-      {foldOriginal :
-        firstFold = Endpoint.ofFolds initial.quadrant initial.time raw periodFold}
-      {actual :
-        Endpoint.Observation canonical periodFold phase}
-      {actualOriginal :
-        actual = Endpoint.Observation.ofCaches initial head headOriginal raw rawOutput rawGeometric
-        firstFold foldOriginal}
-      {actualFoldOriginal :
-        actual.fold = firstFold}
-      {quarterHeads :
-        Purelib.Data.Vector CoherentNamed 4}
-      {quartersOriginal :
-        ∀ entry, quarterHeads entry = (canonical.programs entry).output}
-      {rawCompared :
-        NamedEquivalent raw.1.name (PeriodMatrix.geometricNamed raw.2).name}
-      {rawComparedOriginal :
-        rawCompared = Endpoint.folds_equivalent canonical initial.quadrant
-        initial.program quarterHeads head quartersOriginal headOriginal raw rawOutput rawGeometric}
-      {periodCompared :
-        NamedEquivalent periodFold.1.name (PeriodMatrix.geometricNamed periodFold.2).name}
-      {periodComparedOriginal :
-        periodCompared = RefinementProgram.outputSum_equivalent_geometricSum_ofObservations
-        (fun entry : Fin 4 => canonical.programs entry) quarterHeads quartersOriginal [0, 1, 2, 3]
-        periodFold.1 periodFold.2 periodOutput periodGeometric}
-      {firstCompared :
-        NamedEquivalent firstFold.1.name (PeriodMatrix.geometricNamed firstFold.2).name}
-      {firstComparedOriginal :
-        firstCompared = Endpoint.equivalent initial.quadrant initial.time
-        raw periodFold firstFold foldOriginal rawCompared periodCompared}
-      {normPositive :
-        0 < (1 : Rational)}
-      {normName :
-        CoherentNamed}
-      {normOriginal :
-        normName = Positive.Coherent.positiveLog (Named.exact 1) (PositiveReal.exact 1 normPositive)}
-      {normZero :
-        NamedEquivalent normName.name (CoherentNamed.Coherence.exact 0).name}
-      {normZeroOriginal :
-        normZero = Positive.Coherent.one_ofOutput normPositive normName normOriginal}
-      {prefixZero :
-        NamedEquivalent firstFold.1.name (CoherentNamed.Coherence.exact 0).name}
-      {prefixZeroOriginal :
-        prefixZero = Eq.ndrec
-        (motive := fun fold : CoherentNamed × GeometricApproximation =>
-        NamedEquivalent fold.1.name (CoherentNamed.Coherence.exact 0).name)
-        (Endpoint.Observation.zero_ofComparison canonical period periodOriginal periodFold periodGeometric phase
-        unitPhase actual (Eq.ndrec
-        (motive := fun fold : CoherentNamed × GeometricApproximation =>
-        NamedEquivalent fold.1.name (PeriodMatrix.geometricNamed fold.2).name)
-        firstCompared actualFoldOriginal.symm)) actualFoldOriginal}
-      {seedZero :
-        NamedEquivalent Chart.Anchor.Unit.exactOneAnchor.output.name
-        (CoherentNamed.Coherence.exact 0).name}
-      {seedZeroOriginal :
-        seedZero = (Arithmetic.Add.coherentAdd_zero_right _).trans
-        (Chart.Primitive.localOutput_zero 1 Chart.Anchor.Unit.exactOneAnchor.chart (of_decide_eq_true rfl))}
-      {potential :
-        CoherentNamed}
-      {potentialOriginal :
-        potential = CoherentNamed.add
-        (CoherentNamed.mul (CoherentNamed.Coherence.exact Constants.half) normName)
-        (CoherentNamed.mul (CoherentNamed.Coherence.exact Constants.imaginaryUnit) firstFold.1)}
-      {potentialZero :
-        NamedEquivalent potential.name (CoherentNamed.Coherence.exact 0).name}
-      {potentialZeroOriginal :
-        potentialZero =
-        Word.Oriented.unitPotentialZero normName firstFold.1 potential potentialOriginal normZero prefixZero}
-      (completed : NamedEquivalent potential.name Chart.Anchor.Unit.exactOneAnchor.output.name)
-      (completedOriginal : completed =
-        Word.Oriented.unit_potential_ofObservations canonical period periodOriginal periodFold periodOutput
-          periodGeometric phase unitPhase initial head headOriginal raw rawOutput rawGeometric firstFold
-          foldOriginal actual actualOriginal actualFoldOriginal quarterHeads quartersOriginal rawCompared
-          rawComparedOriginal periodCompared periodComparedOriginal firstCompared firstComparedOriginal normPositive
-          normName normOriginal normZero normZeroOriginal prefixZero prefixZeroOriginal seedZero seedZeroOriginal
-          potential potentialOriginal potentialZero potentialZeroOriginal) :
-      SourceReading.UnitWitness potential completed
+      {periodData : UnitPeriodWitness}
+      {prefixData : UnitPrefixWitness periodData}
+      {obsData : UnitObservationWitness periodData prefixData}
+      {zeroData : UnitZeroWitness periodData prefixData obsData}
+      {potData : UnitPotentialWitness periodData prefixData obsData zeroData}
+      (completed : NamedEquivalent potData.potential.name Chart.Anchor.Unit.exactOneAnchor.output.name)
+      (completed_eq : completed =
+        Word.Oriented.unit_potential_ofObservations periodData.canonical periodData.period periodData.period_eq
+          periodData.periodFold periodData.periodOutput periodData.periodGeometric periodData.phase
+          periodData.unitPhase prefixData.initial prefixData.head prefixData.head_eq prefixData.raw
+          prefixData.rawOutput prefixData.rawGeometric prefixData.firstFold prefixData.fold_eq obsData.actual
+          obsData.actual_eq obsData.actualFold_eq obsData.quarterHeads obsData.quarters_eq obsData.rawCompared
+          obsData.rawCompared_eq obsData.periodCompared obsData.periodCompared_eq zeroData.firstCompared
+          zeroData.firstCompared_eq zeroData.normPositive zeroData.normName zeroData.norm_eq zeroData.normZero
+          zeroData.normZero_eq zeroData.prefixZero zeroData.prefixZero_eq potData.seedZero potData.seedZero_eq
+          potData.potential potData.potential_eq potData.potentialZero potData.potentialZero_eq) :
+      SourceReading.UnitWitness potData.potential completed
 
 /-- The supplied first-potential calibration has the actual original norm-one, Prefix and unit-seed factories. -/
 def SourceReading.UnitOriginal (potential : CoherentNamed)
@@ -322,12 +357,20 @@ theorem SourceReading.UnitOriginal.ofObservations
         periodCompared periodComparedOriginal firstCompared firstComparedOriginal normPositive normName normOriginal
         normZero normZeroOriginal prefixZero prefixZeroOriginal seedZero seedZeroOriginal potential
         potentialOriginal potentialZero potentialZeroOriginal) : SourceReading.UnitOriginal potential completed :=
-    @SourceReading.UnitWitness.ofObservations canonical period periodOriginal periodFold periodOutput
-      periodGeometric phase unitPhase initial head headOriginal raw rawOutput rawGeometric firstFold foldOriginal
-      actual actualOriginal actualFoldOriginal quarterHeads quartersOriginal rawCompared rawComparedOriginal
-      periodCompared periodComparedOriginal firstCompared firstComparedOriginal normPositive normName normOriginal
-      normZero normZeroOriginal prefixZero prefixZeroOriginal seedZero seedZeroOriginal potential potentialOriginal
-      potentialZero potentialZeroOriginal completed completedOriginal
+    let periodData : UnitPeriodWitness :=
+      ⟨canonical, period, periodOriginal, periodFold, periodOutput, periodGeometric, phase, unitPhase⟩
+    let prefixData : UnitPrefixWitness periodData :=
+      ⟨initial, head, headOriginal, raw, rawOutput, rawGeometric, firstFold, foldOriginal⟩
+    let obsData : UnitObservationWitness periodData prefixData :=
+      ⟨actual, actualOriginal, actualFoldOriginal, quarterHeads, quartersOriginal, rawCompared,
+        rawComparedOriginal, periodCompared, periodComparedOriginal⟩
+    let zeroData : UnitZeroWitness periodData prefixData obsData :=
+      ⟨firstCompared, firstComparedOriginal, normPositive, normName, normOriginal, normZero,
+        normZeroOriginal, prefixZero, prefixZeroOriginal⟩
+    let potData : UnitPotentialWitness periodData prefixData obsData zeroData :=
+      ⟨seedZero, seedZeroOriginal, potential, potentialOriginal, potentialZero, potentialZeroOriginal⟩
+    @SourceReading.UnitWitness.ofObservations periodData prefixData obsData zeroData potData
+      completed completedOriginal
 
 end UnitFactory
 
@@ -499,6 +542,183 @@ private def continuedPathReading {Vertex : Type u} {Step : Vertex → Vertex →
     (finishOriginal.trans (congrArg endpoint (leftPath.append_terminal tail)).symm)
 
 set_option genInjectivity false in
+/-- Retained per-occurrence readings, source certificates and indexed path fold caches. -/
+private structure PathFoldWitness {Vertex : Type u} {Step : Vertex → Vertex → Type v} {Included : Vertex → Prop}
+    (endpoint : Vertex → CoherentNamed)
+    (source : ∀ {first last}, Step first last → PrimitivePath (endpoint first) (endpoint last))
+    (observed : ∀ {first last} (step : Step first last), PrimitivePath.Integral (source step))
+    {first : Vertex} {vertices : List Vertex} (path : Data.List.Path Step Included first vertices)
+    (period : CoherentNamed) where
+  /-- Occurrence endpoint potentials along the path. -/
+  anchors : Fin (vertices.length + 1) → CoherentNamed
+  /-- Independently scanned crossing counts along the path. -/
+  counts : Fin vertices.length → Int
+  /-- Per-occurrence endpoint readings along the path. -/
+  readings : ∀ index, Endpoint.Reading (observed (path.step index)).output
+    (anchors index.castSucc) (anchors index.succ) period (counts index)
+  /-- Per-occurrence original source certificates along the path. -/
+  sourceCerts : ∀ index, Original (observed (path.step index))
+    (anchors index.castSucc) (anchors index.succ) period (counts index) (readings index)
+  /-- The cached summed step output along the path. -/
+  output : CoherentNamed
+  /-- The cached output equals the path step output sum. -/
+  output_eq : output = Sum.sumList (path.readSteps (fun step => (observed step).output))
+  /-- The completed indexed endpoint-fold tuple. -/
+  completed : PathReading path anchors counts period output
+  /-- The completed tuple matches the indexed path observation fold. -/
+  completed_eq : completed = Endpoint.Reading.path_ofIndexedObservations period
+    (fun step => (observed step).output) path anchors counts readings output output_eq
+
+set_option genInjectivity false in
+/-- Retained whole-path FTC, unit calibration and finished controller witnesses. -/
+private structure PathFinishWitness {Vertex : Type u} {Step : Vertex → Vertex → Type v} {Included : Vertex → Prop}
+    (endpoint : Vertex → CoherentNamed)
+    (source : ∀ {first last}, Step first last → PrimitivePath (endpoint first) (endpoint last))
+    (observed : ∀ {first last} (step : Step first last), PrimitivePath.Integral (source step))
+    {first : Vertex} {vertices : List Vertex} (path : Data.List.Path Step Included first vertices)
+    (potential period : CoherentNamed) (count : Int)
+    (fold : PathFoldWitness endpoint source observed path period) where
+  /-- Whole-path fundamental theorem of calculus equivalence. -/
+  whole : NamedEquivalent fold.output.name (primitiveDifference (endpoint first) (endpoint path.terminal)).name
+  /-- The whole comparison comes from the path observation FTC. -/
+  whole_eq : whole = PrimitivePath.Integral.pathComparison_ofObservations endpoint source observed
+    path fold.output fold.output_eq
+  /-- Unit-seed calibration equivalence for the initial anchor. -/
+  calibration : NamedEquivalent (fold.anchors ⟨0, Nat.succ_pos vertices.length⟩).name
+    Chart.Anchor.Unit.exactOneAnchor.output.name
+  /-- Original unit-seed calibration provenance certificate. -/
+  calibrationCert : UnitOriginal (fold.anchors ⟨0, Nat.succ_pos vertices.length⟩) calibration
+  /-- The initial vertex endpoint equals the unit anchor output. -/
+  seed_eq : endpoint first = Chart.Anchor.Unit.exactOneAnchor.output
+  /-- The completed finished endpoint reading at the path terminal. -/
+  finished : Endpoint.Reading (endpoint path.terminal) (CoherentNamed.Coherence.exact 0)
+    (fold.anchors (Fin.last vertices.length)) period fold.completed.2.1.val
+  /-- The finished reading matches the comparison-based finishing factory. -/
+  finished_eq : finished = Endpoint.Reading.finish_ofComparisons fold.output
+    (fold.anchors ⟨0, Nat.succ_pos vertices.length⟩) (fold.anchors (Fin.last vertices.length)) period
+    (endpoint first) (endpoint path.terminal) fold.completed.2.1.val fold.completed.2.2
+    (whole.trans (Arithmetic.Add.coherentAdd_comm (CoherentNamed.neg (endpoint first)) (endpoint path.terminal)))
+    (Word.Oriented.unitSeedCalibration (endpoint first) (fold.anchors ⟨0, Nat.succ_pos vertices.length⟩)
+      seed_eq calibration)
+  /-- The target potential matches the terminal anchor. -/
+  potential_eq : potential = fold.anchors (Fin.last vertices.length)
+  /-- The target count matches the completed fold count. -/
+  count_eq : count = fold.completed.2.1.val
+
+set_option genInjectivity false in
+/-- Retained singleton step, source reading and whole-FTC witnesses. -/
+private structure IntegralStepWitness {Vertex : Type u} {Step : Vertex → Vertex → Type v} {Included : Vertex → Prop}
+    (endpoint : Vertex → CoherentNamed)
+    (source : ∀ {first last}, Step first last → PrimitivePath (endpoint first) (endpoint last))
+    (observed : ∀ {first last} (step : Step first last), PrimitivePath.Integral (source step))
+    {first : Vertex} {vertices : List Vertex} (path : Data.List.Path Step Included first vertices)
+    (potential period : CoherentNamed) (count : Int) where
+  /-- The singleton path step from the start vertex to the terminal. -/
+  step : Step first path.terminal
+  /-- Inclusion witness for the terminal vertex. -/
+  included : Included path.terminal
+  /-- Heterogeneous equality identifying the path with the singleton step. -/
+  path_eq : HEq path (Data.List.Path.cons step (Data.List.Path.nil path.terminal included))
+  /-- The initial potential at the start of the singleton step. -/
+  initialPotential : CoherentNamed
+  /-- The endpoint reading of the retained step integral. -/
+  reading : Endpoint.Reading (observed step).output initialPotential potential period count
+  /-- Original source provenance for the step reading. -/
+  sourceCert : Original (observed step) initialPotential potential period count reading
+  /-- Whole-step fundamental theorem of calculus equivalence. -/
+  whole : NamedEquivalent (observed step).output.name
+    (primitiveDifference (endpoint first) (endpoint path.terminal)).name
+  /-- The whole comparison equals the observed step integral comparison. -/
+  whole_eq : whole = (observed step).comparison
+
+set_option genInjectivity false in
+/-- Retained unit calibration and finished reading for a singleton step integral. -/
+private structure IntegralFinishCalib {Vertex : Type u} {Step : Vertex → Vertex → Type v} {Included : Vertex → Prop}
+    (endpoint : Vertex → CoherentNamed)
+    (source : ∀ {first last}, Step first last → PrimitivePath (endpoint first) (endpoint last))
+    (observed : ∀ {first last} (step : Step first last), PrimitivePath.Integral (source step))
+    {first : Vertex} {vertices : List Vertex} (path : Data.List.Path Step Included first vertices)
+    (potential period : CoherentNamed) (count : Int)
+    (stepData : IntegralStepWitness endpoint source observed path potential period count) where
+  /-- Unit-seed calibration equivalence for the initial potential. -/
+  calibration : NamedEquivalent stepData.initialPotential.name Chart.Anchor.Unit.exactOneAnchor.output.name
+  /-- Original unit-seed calibration provenance certificate. -/
+  calibrationCert : UnitOriginal stepData.initialPotential calibration
+  /-- The start vertex endpoint equals the unit anchor output. -/
+  seed_eq : endpoint first = Chart.Anchor.Unit.exactOneAnchor.output
+  /-- The finished endpoint reading at the path terminal. -/
+  actual : Endpoint.Reading (endpoint path.terminal) (CoherentNamed.Coherence.exact 0) potential period count
+  /-- The finished reading matches the comparison-based finishing factory. -/
+  actual_eq : actual = Endpoint.Reading.finish_ofComparisons (observed stepData.step).output
+    stepData.initialPotential potential period (endpoint first) (endpoint path.terminal) count stepData.reading
+    (stepData.whole.trans (Arithmetic.Add.coherentAdd_comm (CoherentNamed.neg (endpoint first))
+      (endpoint path.terminal)))
+    (Word.Oriented.unitSeedCalibration (endpoint first) stepData.initialPotential seed_eq calibration)
+
+set_option genInjectivity false in
+/-- Retained whole-tail FTC and endpoint output caches for path continuation. -/
+private structure AppendTailLink {Vertex : Type u} {Step : Vertex → Vertex → Type v} {Included : Vertex → Prop}
+    (endpoint : Vertex → CoherentNamed)
+    (source : ∀ {first last}, Step first last → PrimitivePath (endpoint first) (endpoint last))
+    (observed : ∀ {first last} (step : Step first last), PrimitivePath.Integral (source step))
+    {first : Vertex} {left right : List Vertex}
+    (leftPath : Data.List.Path Step Included first left)
+    (tail : Data.List.Path Step Included leftPath.terminal right)
+    (period : CoherentNamed) (tailFold : PathFoldWitness endpoint source observed tail period) where
+  /-- Whole-tail fundamental theorem of calculus equivalence. -/
+  whole : NamedEquivalent tailFold.output.name
+    (primitiveDifference (endpoint leftPath.terminal) (endpoint tail.terminal)).name
+  /-- The whole-tail comparison comes from the tail path observation FTC. -/
+  whole_eq : whole = PrimitivePath.Integral.pathComparison_ofObservations endpoint source observed
+    tail tailFold.output tailFold.output_eq
+  /-- Cached endpoint output at the prefix-tail junction. -/
+  junctionOutput : CoherentNamed
+  /-- Cached endpoint output at the tail terminal. -/
+  terminalOutput : CoherentNamed
+  /-- The junction cache equals the prefix terminal endpoint. -/
+  junctionOutput_eq : junctionOutput = endpoint leftPath.terminal
+  /-- The terminal cache equals the tail terminal endpoint. -/
+  terminalOutput_eq : terminalOutput = endpoint tail.terminal
+
+set_option genInjectivity false in
+/-- Retained single-step integral and original source reading for continuation. -/
+private structure AppendStepWitness {Vertex : Type u} {Step : Vertex → Vertex → Type v} {Included : Vertex → Prop}
+    (endpoint : Vertex → CoherentNamed)
+    (source : ∀ {first last}, Step first last → PrimitivePath (endpoint first) (endpoint last))
+    (observed : ∀ {first last} (step : Step first last), PrimitivePath.Integral (source step))
+    {first : Vertex} (next : Vertex) {left : List Vertex}
+    (leftPath : Data.List.Path Step Included first left)
+    (firstPotential lastPotential period : CoherentNamed) where
+  /-- The single step extending the prefix path. -/
+  step : Step leftPath.terminal next
+  /-- Inclusion witness for the extended terminal vertex. -/
+  included : Included next
+  /-- The scanned crossing count for the single step. -/
+  count : Int
+  /-- The retained primitive-path integral for the step. -/
+  integral : PrimitivePath.Integral (source step)
+  /-- The retained integral equals the observed step integral. -/
+  integral_eq : integral = observed step
+  /-- The endpoint reading of the step integral. -/
+  reading : Endpoint.Reading integral.output firstPotential lastPotential period count
+  /-- Original source provenance for the step reading. -/
+  sourceCert : Original integral firstPotential lastPotential period count reading
+
+set_option genInjectivity false in
+/-- Retained junction and terminal endpoint output caches for single-step continuation. -/
+private structure AppendStepCache {Vertex : Type u} {Step : Vertex → Vertex → Type v} {Included : Vertex → Prop}
+    (endpoint : Vertex → CoherentNamed) {first : Vertex} (next : Vertex) {left : List Vertex}
+    (leftPath : Data.List.Path Step Included first left) where
+  /-- Cached endpoint output at the prefix terminal. -/
+  junctionOutput : CoherentNamed
+  /-- Cached endpoint output at the next vertex. -/
+  terminalOutput : CoherentNamed
+  /-- The junction cache equals the prefix terminal endpoint. -/
+  junctionOutput_eq : junctionOutput = endpoint leftPath.terminal
+  /-- The terminal cache equals the next vertex endpoint. -/
+  terminalOutput_eq : terminalOutput = endpoint next
+
+set_option genInjectivity false in
 /-- Erased provenance records the actual heterogeneous path finish and all original chunk and calibration owners. -/
 private inductive FinishWitness {Vertex : Type u} {Step : Vertex → Vertex → Type v} {Included : Vertex → Prop}
     (endpoint : Vertex → CoherentNamed)
@@ -511,112 +731,56 @@ private inductive FinishWitness {Vertex : Type u} {Step : Vertex → Vertex → 
   | ofPath
       {first : Vertex} {vertices : List Vertex} {path : Data.List.Path Step Included first vertices}
       {potential period : CoherentNamed} {count : Int}
-      (anchors : Fin (vertices.length + 1) → CoherentNamed) (counts : Fin vertices.length → Int)
-      (readings : ∀ index, Endpoint.Reading (observed (path.step index)).output
-        (anchors index.castSucc) (anchors index.succ) period (counts index))
-      (originals : ∀ index, Original (observed (path.step index))
-        (anchors index.castSucc) (anchors index.succ) period (counts index) (readings index))
-      (output : CoherentNamed)
-      (outputOriginal : output = Sum.sumList (path.readSteps (fun step => (observed step).output)))
-      (completed : PathReading path anchors counts period output)
-      (completedOriginal : completed = Endpoint.Reading.path_ofIndexedObservations period
-        (fun step => (observed step).output) path anchors counts readings output outputOriginal)
-      (whole : NamedEquivalent output.name (primitiveDifference (endpoint first) (endpoint path.terminal)).name)
-      (wholeOriginal : whole = PrimitivePath.Integral.pathComparison_ofObservations endpoint source observed
-        path output outputOriginal)
-      (calibration : NamedEquivalent (anchors ⟨0, Nat.succ_pos vertices.length⟩).name
-        Chart.Anchor.Unit.exactOneAnchor.output.name)
-      (calibrationOriginal : UnitOriginal (anchors ⟨0, Nat.succ_pos vertices.length⟩) calibration)
-      (seedOriginal : endpoint first = Chart.Anchor.Unit.exactOneAnchor.output)
-      (finished : Endpoint.Reading (endpoint path.terminal) (CoherentNamed.Coherence.exact 0)
-        (anchors (Fin.last vertices.length)) period completed.2.1.val)
-      (finishedOriginal : finished = Endpoint.Reading.finish_ofComparisons output
-        (anchors ⟨0, Nat.succ_pos vertices.length⟩) (anchors (Fin.last vertices.length)) period
-        (endpoint first) (endpoint path.terminal) completed.2.1.val completed.2.2
-        (whole.trans (Arithmetic.Add.coherentAdd_comm (CoherentNamed.neg (endpoint first)) (endpoint path.terminal)))
-        (Word.Oriented.unitSeedCalibration (endpoint first) (anchors ⟨0, Nat.succ_pos vertices.length⟩)
-          seedOriginal calibration))
-      (potentialOriginal : potential = anchors (Fin.last vertices.length))
-      (countOriginal : count = completed.2.1.val)
+      (fold : PathFoldWitness endpoint source observed path period)
+      (finish : PathFinishWitness endpoint source observed path potential period count fold)
       (actual : Endpoint.Reading (endpoint path.terminal) (CoherentNamed.Coherence.exact 0) potential period count)
-      (actualOriginal : HEq actual (finishPath_ofObservations (originals := originals)
-        (calibrationOriginal := calibrationOriginal) endpoint source observed path anchors counts period readings
-        output outputOriginal completed completedOriginal whole wholeOriginal calibration
-        seedOriginal finished finishedOriginal)) :
+      (actual_eq : HEq actual (finishPath_ofObservations (originals := fold.sourceCerts)
+        (calibrationOriginal := finish.calibrationCert) endpoint source observed path fold.anchors fold.counts
+        period fold.readings fold.output fold.output_eq fold.completed fold.completed_eq finish.whole finish.whole_eq
+        finish.calibration finish.seed_eq finish.finished finish.finished_eq)) :
       FinishWitness endpoint source observed path potential period count actual
   /-- Retain the same singleton original source Integral, whole FTC, unit calibration and completed finish. -/
   | ofIntegral
       {first : Vertex} {vertices : List Vertex} {path : Data.List.Path Step Included first vertices}
       {potential period : CoherentNamed} {count : Int}
-      (step : Step first path.terminal) (included : Included path.terminal)
-      (pathOriginal : HEq path (Data.List.Path.cons step (Data.List.Path.nil path.terminal included)))
-      (initialPotential : CoherentNamed)
-      (reading : Endpoint.Reading (observed step).output initialPotential potential period count)
-      (sourceOriginal : Original (observed step) initialPotential potential period count reading)
-      (whole : NamedEquivalent (observed step).output.name
-        (primitiveDifference (endpoint first) (endpoint path.terminal)).name)
-      (wholeOriginal : whole = (observed step).comparison)
-      (calibration : NamedEquivalent initialPotential.name Chart.Anchor.Unit.exactOneAnchor.output.name)
-      (calibrationOriginal : UnitOriginal initialPotential calibration)
-      (seedOriginal : endpoint first = Chart.Anchor.Unit.exactOneAnchor.output)
-      (actual : Endpoint.Reading (endpoint path.terminal) (CoherentNamed.Coherence.exact 0) potential period count)
-      (actualOriginal : actual = Endpoint.Reading.finish_ofComparisons (observed step).output initialPotential potential
-        period (endpoint first) (endpoint path.terminal) count reading
-        (whole.trans (Arithmetic.Add.coherentAdd_comm (CoherentNamed.neg (endpoint first)) (endpoint path.terminal)))
-        (Word.Oriented.unitSeedCalibration (endpoint first) initialPotential seedOriginal calibration)) :
-      FinishWitness endpoint source observed path potential period count actual
+      (stepData : IntegralStepWitness endpoint source observed path potential period count)
+      (calibData : IntegralFinishCalib endpoint source observed path potential period count stepData) :
+      FinishWitness endpoint source observed path potential period count calibData.actual
   /-- A genuine completed prefix continues through the same supplied tail observations and original FTC. -/
   | ofAppend
       {first : Vertex} {left right : List Vertex}
       (leftPath : Data.List.Path Step Included first left)
       (tail : Data.List.Path Step Included leftPath.terminal right)
-      (anchors : Fin (right.length + 1) → CoherentNamed) (counts : Fin right.length → Int)
       (period : CoherentNamed) (initialCount : Int)
+      (tailFold : PathFoldWitness endpoint source observed tail period)
       (initial : Endpoint.Reading (endpoint leftPath.terminal) (CoherentNamed.Coherence.exact 0)
-        (anchors ⟨0, Nat.succ_pos right.length⟩) period initialCount)
-      (initialOriginal : @FinishWitness Vertex Step Included endpoint (@source) (@observed)
-        first left leftPath (anchors ⟨0, Nat.succ_pos right.length⟩) period initialCount initial)
-      (readings : ∀ index, Endpoint.Reading (observed (tail.step index)).output
-        (anchors index.castSucc) (anchors index.succ) period (counts index))
-      (originals : ∀ index, Original (observed (tail.step index))
-        (anchors index.castSucc) (anchors index.succ) period (counts index) (readings index))
-      (output : CoherentNamed)
-      (outputOriginal : output = Sum.sumList (tail.readSteps (fun step => (observed step).output)))
-      (completed : PathReading tail anchors counts period output)
-      (completedOriginal : completed = Endpoint.Reading.path_ofIndexedObservations period
-        (fun step => (observed step).output) tail anchors counts readings output outputOriginal)
-      (whole : NamedEquivalent output.name
-        (primitiveDifference (endpoint leftPath.terminal) (endpoint tail.terminal)).name)
-      (wholeOriginal : whole = PrimitivePath.Integral.pathComparison_ofObservations endpoint source observed
-        tail output outputOriginal)
-      (start finish : CoherentNamed)
-      (startOriginal : start = endpoint leftPath.terminal) (finishOriginal : finish = endpoint tail.terminal) :
-      FinishWitness endpoint source observed (leftPath.append tail) (anchors (Fin.last right.length)) period
-        (initialCount + completed.2.1.val)
-        (continuedPathReading endpoint leftPath tail (anchors ⟨0, Nat.succ_pos right.length⟩)
-          (anchors (Fin.last right.length)) period initialCount completed.2.1.val initial output completed.2.2
-          start finish startOriginal finishOriginal whole)
-
+        (tailFold.anchors ⟨0, Nat.succ_pos right.length⟩) period initialCount)
+      (initialCert : @FinishWitness Vertex Step Included endpoint (@source) (@observed)
+        first left leftPath (tailFold.anchors ⟨0, Nat.succ_pos right.length⟩) period initialCount initial)
+      (link : AppendTailLink endpoint source observed leftPath tail period tailFold) :
+      FinishWitness endpoint source observed (leftPath.append tail) (tailFold.anchors (Fin.last right.length)) period
+        (initialCount + tailFold.completed.2.1.val)
+        (continuedPathReading endpoint leftPath tail (tailFold.anchors ⟨0, Nat.succ_pos right.length⟩)
+          (tailFold.anchors (Fin.last right.length)) period initialCount tailFold.completed.2.1.val initial
+          tailFold.output tailFold.completed.2.2 link.junctionOutput link.terminalOutput link.junctionOutput_eq
+          link.terminalOutput_eq link.whole)
   /-- Continue an original certified finish by the same single retained source Integral and its whole FTC. -/
   | ofAppendIntegral
       {first next : Vertex} {left : List Vertex}
       (leftPath : Data.List.Path Step Included first left)
-      (step : Step leftPath.terminal next) (included : Included next)
-      (firstPotential lastPotential period : CoherentNamed) (initialCount count : Int)
+      (firstPotential lastPotential period : CoherentNamed) (initialCount : Int)
       (initial : Endpoint.Reading (endpoint leftPath.terminal) (CoherentNamed.Coherence.exact 0)
         firstPotential period initialCount)
-      (initialOriginal : @FinishWitness Vertex Step Included endpoint (@source) (@observed)
+      (initialCert : @FinishWitness Vertex Step Included endpoint (@source) (@observed)
         first left leftPath firstPotential period initialCount initial)
-      (integral : PrimitivePath.Integral (source step)) (integralOriginal : integral = observed step)
-      (reading : Endpoint.Reading integral.output firstPotential lastPotential period count)
-      (sourceOriginal : Original integral firstPotential lastPotential period count reading)
-      (start finish : CoherentNamed)
-      (startOriginal : start = endpoint leftPath.terminal) (finishOriginal : finish = endpoint next) :
-      FinishWitness endpoint source observed (leftPath.append (.cons step (.nil next included)))
-        lastPotential period (initialCount + count)
-        (continuedPathReading endpoint leftPath (.cons step (.nil next included)) firstPotential
-          lastPotential period initialCount count initial integral.output reading
-          start finish startOriginal finishOriginal integral.comparison)
+      (stepData : AppendStepWitness endpoint source observed next leftPath firstPotential lastPotential period)
+      (cache : AppendStepCache endpoint next leftPath) :
+      FinishWitness endpoint source observed (leftPath.append (.cons stepData.step (.nil next stepData.included)))
+        lastPotential period (initialCount + stepData.count)
+        (continuedPathReading endpoint leftPath (.cons stepData.step (.nil next stepData.included)) firstPotential
+          lastPotential period initialCount stepData.count initial stepData.integral.output stepData.reading
+          cache.junctionOutput cache.terminalOutput cache.junctionOutput_eq cache.terminalOutput_eq
+          stepData.integral.comparison)
 
 /-- The exact completed original heterogeneous path finish keeps its actual source, Integral and unit-seed provenance.
 
@@ -727,9 +891,11 @@ def Finished.append (endpoint : Vertex → CoherentNamed)
   ⟨continuedPathReading endpoint leftPath tail (anchors ⟨0, Nat.succ_pos right.length⟩)
       (anchors (Fin.last right.length)) period initialCount completed.2.1.val initial.comparison output
       completed.2.2 start finish startOriginal finishOriginal whole,
-    FinishWitness.ofAppend leftPath tail anchors counts period initialCount initial.comparison initial.original
-      readings originals output outputOriginal completed completedOriginal whole wholeOriginal
-      start finish startOriginal finishOriginal⟩
+    let tailFold : PathFoldWitness endpoint source observed tail period :=
+      ⟨anchors, counts, readings, originals, output, outputOriginal, completed, completedOriginal⟩
+    let link : AppendTailLink endpoint source observed leftPath tail period tailFold :=
+      ⟨whole, wholeOriginal, start, finish, startOriginal, finishOriginal⟩
+    FinishWitness.ofAppend leftPath tail period initialCount tailFold initial.comparison initial.original link⟩
 
 /-- Continue a certified initial branch through the same retained single source Integral.
 
@@ -757,9 +923,12 @@ def Finished.appendIntegral (endpoint : Vertex → CoherentNamed)
   ⟨continuedPathReading endpoint leftPath (.cons step (.nil next included)) firstPotential lastPotential
       period initialCount count initial.comparison integral.output tailSource.comparison
       start finish startOriginal finishOriginal integral.comparison,
-    FinishWitness.ofAppendIntegral leftPath step included firstPotential lastPotential period initialCount count
-      initial.comparison initial.original integral integralOriginal tailSource.comparison tailSource.original
-      start finish startOriginal finishOriginal⟩
+    let stepData : AppendStepWitness endpoint source observed next leftPath firstPotential lastPotential period :=
+      ⟨step, included, count, integral, integralOriginal, tailSource.comparison, tailSource.original⟩
+    let cache : AppendStepCache endpoint next leftPath :=
+      ⟨start, finish, startOriginal, finishOriginal⟩
+    FinishWitness.ofAppendIntegral leftPath firstPotential lastPotential period initialCount
+      initial.comparison initial.original stepData cache⟩
 
 end ContinuedPath
 
@@ -808,9 +977,13 @@ def Finished.ofObservations
       (anchors index.castSucc) (anchors index.succ) period (counts index) (readings index))
     (calibrationOriginal : UnitOriginal (anchors ⟨0, Nat.succ_pos vertices.length⟩) calibration) :
     Finished endpoint source observed path (anchors (Fin.last vertices.length)) period completed.2.1.val :=
-  ⟨finished, FinishWitness.ofPath anchors counts readings originals output outputOriginal
-    completed completedOriginal whole wholeOriginal calibration calibrationOriginal seedOriginal
-    finished finishedOriginal rfl rfl finished (by
+  ⟨finished,
+    let fold : PathFoldWitness endpoint source observed path period :=
+      ⟨anchors, counts, readings, originals, output, outputOriginal, completed, completedOriginal⟩
+    let finish : PathFinishWitness endpoint source observed path (anchors (Fin.last vertices.length)) period
+        completed.2.1.val fold :=
+      ⟨whole, wholeOriginal, calibration, calibrationOriginal, seedOriginal, finished, finishedOriginal, rfl, rfl⟩
+    FinishWitness.ofPath fold finish finished (by
       exact (HEq.rfl : HEq finished finished).trans (heq_of_eq
         (finishPath_ofObservations_previous (originals := originals) (calibrationOriginal := calibrationOriginal)
           endpoint source observed path anchors counts period readings output outputOriginal completed
@@ -860,8 +1033,12 @@ finish remain unchanged. No outer zero fold, replacement programme or
 alternative completed controller is constructed.
 -/
 def Finished.ofIntegral : Finished endpoint source observed path potential period count :=
-  ⟨actual, FinishWitness.ofIntegral step included pathOriginal initialPotential reading sourceOriginal
-    whole wholeOriginal calibration calibrationOriginal seedOriginal actual actualOriginal⟩
+  ⟨actual,
+    let stepData : IntegralStepWitness endpoint source observed path potential period count :=
+      ⟨step, included, pathOriginal, initialPotential, reading, sourceOriginal, whole, wholeOriginal⟩
+    let calibData : IntegralFinishCalib endpoint source observed path potential period count stepData :=
+      ⟨calibration, calibrationOriginal, seedOriginal, actual, actualOriginal⟩
+    FinishWitness.ofIntegral stepData calibData⟩
 
 /-- Direct original-Integral adoption preserves the complete same finished comparison. -/
 theorem Finished.ofIntegral_comparison :

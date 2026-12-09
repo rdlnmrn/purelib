@@ -1,7 +1,8 @@
 module
 
+import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Circuit
-public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Jets
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Jets
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Bounds
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Program
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Primitive
@@ -28,7 +29,6 @@ import Purelib.Data.List.GetD
 import Purelib.Data.Nat.List.Maximum
 import Purelib.Data.Gaussian.Norm.Sum.Indexed
 import Purelib.Riemann.Readings.UniformPreparedRequests
-import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.RootIsolation.SquareRoot.Owner.Transport
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.OwnerTrace
@@ -72,6 +72,36 @@ open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Po
 open Purelib.Riemann.Normalization
 open Purelib.Polynomial.Dense.Power (OddPowers)
 open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
+
+set_option genInjectivity false in
+/-- Nominal bundle retaining one coarse occurrence's edge, anchored cache, piece, precision, and source. -/
+private structure ParentPrecisionBundle.{u₁, u₂, u₃, u₄, u₅} {Edge : Type u₁} {Anchored : Edge → Type u₂}
+    {Piece : Type u₃} (edgeSpec : Edge) (anchoredSpec : (e : Edge) → Anchored e) (pieceSpec : Piece)
+    (PrecisionT : (e : Edge) → Anchored e → Piece → Type u₄) (SourceT : (e : Edge) → Anchored e → Type u₅) where
+  /-- The coarse trace edge selected by the upper-endpoint locator. -/
+  edge : {actual : Edge // actual = edgeSpec}
+  /-- The retained anchored primitive cache looked up at the selected edge. -/
+  anchored : {actual : Anchored edge.val // actual = anchoredSpec edge.val}
+  /-- The transported coarse scalar piece at the original bounded occurrence. -/
+  initial : {actual : Piece // actual = pieceSpec}
+  /-- The paid scalar-model precision data for this coarse piece. -/
+  precision : PrecisionT edge.val anchored.val initial.val
+  /-- The prepared curve source associated with the retained anchored target. -/
+  source : SourceT edge.val anchored.val
+
+set_option genInjectivity false in
+/-- Nominal bundle retaining the parent plan, common stage, fine refinement, and ordered coefficient requests. -/
+private structure RequestedScalarRefinementBundle.{u₁, u₂, u₃} {ValuesT : Type u₁} {FineT : Nat → Type u₂}
+    (stageSpec : ValuesT → Nat)
+    (RequestT : (v : ValuesT) → (s : {n : Nat // n = stageSpec v}) → FineT s.val → Type u₃) where
+  /-- The retained ordered coarse-piece bank of parent inputs and paid precisions. -/
+  values : ValuesT
+  /-- The once-computed common Taylor stage covering every retained parent precision. -/
+  stage : {stage : Nat // stage = stageSpec values}
+  /-- The advanced common fine scalar layer and its coarse-indexed cell partition. -/
+  fine : FineT stage.val
+  /-- The ordered per-parent coefficient requests on the retained common fine layer. -/
+  requests : RequestT values stage fine
 open Purelib.Riemann.Paths
 open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
 open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
@@ -658,8 +688,9 @@ same displayed full cubic as the retained parallel circuit.
 private def spatialRequest (site : Fin 2) (quarter : UnitCircuitQuarter)
     (frame : Paths.Frame (parameter site)) (target : Fraction.Rational) (positive : 0 < target) :
     Parallel.OwnerTrace.Covered.PrimitiveRequest (comparedSpatial site quarter) (Periods.Fibre.frameCurve frame) rfl
-      ⟨0⟩ 0 target :=
-  (comparedSpatial site quarter).primitiveRequest (Periods.Fibre.frameCurve frame) rfl ⟨0⟩ 0 target positive
+      ⟨⟨0, by decide⟩⟩ 0 target :=
+  (comparedSpatial site quarter).primitiveRequest (Periods.Fibre.frameCurve frame) rfl
+    ⟨⟨0, by decide⟩⟩ 0 target positive
 
 attribute [local irreducible] spatialRequest
 
@@ -672,7 +703,7 @@ theorem spatial_request_original (site : Fin 2) (quarter : UnitCircuitQuarter)
 /-- The primitive bank retains the identical original fine Blocks with their actual moving targets and paid joins. -/
 theorem spatial_request_blocks (site : Fin 2) (quarter : UnitCircuitQuarter)
     (frame : Paths.Frame (parameter site)) (target : Fraction.Rational) (positive : 0 < target) :
-    HEq (spatialRequest site quarter frame target positive).2.1.val
+    HEq (spatialRequest site quarter frame target positive).2.retained
       (spatialRequest site quarter frame target positive).1.val.blocksAtTarget :=
   Parallel.OwnerTrace.Covered.PrimitiveRequest.blocks_heq (spatialRequest site quarter frame target positive)
 
@@ -684,10 +715,10 @@ sum with the separate original curved scalar integral program.
 -/
 theorem spatial_request_accurate (site : Fin 2) (quarter : UnitCircuitQuarter)
     (frame : Paths.Frame (parameter site)) (target : Fraction.Rational) (positive : 0 < target) :
-    Norm.Basic.normSq ((spatialRequest site quarter frame target positive).2.2.2.primitiveSum -
-      (spatialRequest site quarter frame target positive).2.2.2.integralSample) < target := by
+    Norm.Basic.normSq ((spatialRequest site quarter frame target positive).2.sumRequest.primitiveSum -
+      (spatialRequest site quarter frame target positive).2.sumRequest.integralSample) < target := by
   rewrite [Norm.Basic.normSq_eq_canonical]
-  exact (spatialRequest site quarter frame target positive).2.2.2.accurate
+  exact (spatialRequest site quarter frame target positive).2.sumRequest.accurate
 
 /-- Cache one original whole-ambient primitive bound on the existing retained spatial Leg. -/
 public def primitiveBounds (site : Fin 2) (quarter : UnitCircuitQuarter) :
@@ -754,8 +785,6 @@ private def primitiveOwnerTrace (site : Fin 2) (quarter : UnitCircuitQuarter) :
 attribute [local irreducible] primitiveOwnerTrace
 
 section EntryBank
-
-attribute [local irreducible] Parallel.OwnerMove.PrimitiveTarget.Anchored
 
 variable (site : Fin 2) (quarter : UnitCircuitQuarter)
 variable (coverage : Parallel.Coverage ((circuit site).leg quarter))
@@ -879,7 +908,7 @@ private theorem valueLayerPrimitive_original (trace : EntryTrace site quarter co
     valueLayerPrimitive site quarter coverage coarse bounds trace bank retained.val extra times sameTimes
       layer original index =
       Parallel.OwnerMove.PrimitiveTarget.anchor bounds
-        (Entries.get bank.val selected).2.2 count := by
+        (Entries.get bank.val selected).move count := by
   dsimp only [valueLayerPrimitive]
   exact (DependentProduct.get_castItems sameTimes retained.val _).trans
     ((congrArg (fun actual : Entries.Primitives bounds bank.val count =>
@@ -902,8 +931,8 @@ private def primitiveBankParentPoints (trace : EntryTrace site quarter coverage 
     (covered :
       let selected : Fin (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1).length :=
         ⟨edge.val, by rewrite [← sameTimes]; exact edge.isLt⟩
-      Parallel.Covered (trace.geometries.get selected) (Entries.get bank.val selected).1)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0) :
+      Parallel.Covered (trace.geometries.get selected) (Entries.get bank.val selected).actual)
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨⟨0, by decide⟩⟩ 0) :
     let selected := DependentProduct.get times (DependentProduct.castItems sameTimes retained) edge
     Parallel.OwnerMove.PrimitiveTarget.ParentPoints bounds selected.target selected.sourcePoint frame covered cache :=
   let selected := DependentProduct.get times (DependentProduct.castItems sameTimes retained) edge
@@ -922,14 +951,15 @@ open Purelib.Algebra
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
 
+set_option genInjectivity false in
 /-- The same actual coarse occurrence retains its computed edge, original root cache, initial piece and paid model.
 
-The existing Sigma/subtype view keeps whole actual inputs as runtime
-caches beside the original Precision and prepared source. Future child
-requests consume those entries without another root-bank or coarse-piece
-lookup. All factory equations and index/domain evidence remain erased.
+This nominal view keeps whole actual inputs as runtime caches beside the
+original Precision and prepared source. Future child requests consume those
+entries without another root-bank or coarse-piece lookup. All factory
+equations and index/domain evidence remain erased.
 -/
-private def ParentPrecision (trace : EntryTrace site quarter coverage coarse bounds)
+private abbrev ParentPrecision (trace : EntryTrace site quarter coverage coarse bounds)
     (bank : {actual : Entries trace.moves // actual = Parallel.OwnerMoves.entries trace.moves})
     {count : Nat} (retained : Entries.Primitives bounds bank.val count)
     (times : List Fraction.Rational)
@@ -938,14 +968,14 @@ private def ParentPrecision (trace : EntryTrace site quarter coverage coarse bou
     (original : parents = (valuePiece site quarter).layerAt trace.budget.fine.selection.stage)
     (index : Fin parents.pieces.length)
     (modelFloor scalarFloor : Nat) (target : Fraction.Rational) (positive : 0 < target) : Type 1 :=
-  let selected := valueLayerEdge site quarter trace.budget.fine.selection.stage 0 times sameTimes
-    parents original index coverage
-  let roots := DependentProduct.castItems sameTimes retained
-  Σ edge : {actual : Fin times.length // actual = selected.val},
-  Σ anchored : {actual // actual = DependentProduct.get times roots edge.val},
-  Σ initial : {actual // actual = valueLayerPiece site quarter parents index coverage},
-    ScalarModels.Precision bounds anchored.val.target initial.val modelFloor scalarFloor target positive ×
-      CurveSource bounds anchored.val.target
+  ParentPrecisionBundle
+    (valueLayerEdge site quarter trace.budget.fine.selection.stage 0 times sameTimes
+      parents original index coverage).val
+    (fun edge => DependentProduct.get times (DependentProduct.castItems sameTimes retained) edge)
+    (valueLayerPiece site quarter parents index coverage)
+    (fun _ anchored initial =>
+      ScalarModels.Precision bounds anchored.target initial modelFloor scalarFloor target positive)
+    (fun _ anchored => CurveSource bounds anchored.target)
 
 /-- The ordered original coarse-piece bank of whole retained parent inputs and actual paid Precisions. -/
 private def ParentPrecisions (trace : EntryTrace site quarter coverage coarse bounds)
@@ -972,7 +1002,7 @@ private def parentPrecisionStages (trace : EntryTrace site quarter coverage coar
     (values : ParentPrecisions site quarter coverage coarse bounds trace bank retained times sameTimes
       parents original modelFloor scalarFloor target positive) : List Nat :=
   DependentProduct.mapToList parents.pieces values (fun _ value =>
-    (ScalarModels.Precision.taylor bounds (positive := positive) value.2.2.2.1).stage)
+    (ScalarModels.Precision.taylor (bounds := bounds) (positive := positive) value.precision).stage)
 
 /-- Compute the original finite-list maximum of actual retained parent Taylor stages, with zero for an empty bank. -/
 private def parentPrecisionStage (trace : EntryTrace site quarter coverage coarse bounds)
@@ -1025,7 +1055,12 @@ private def parentPrecisions (trace : EntryTrace site quarter coverage coarse bo
         (cellDifferential := differential) (cellData := data)
         bounds anchored.target initial modelFloor scalarFloor target positive
       let prepared := curveSource bounds anchored.target
-      exact ⟨⟨selected.val, rfl⟩, ⟨anchored, rfl⟩, ⟨initial, rfl⟩, choice, prepared⟩)
+      exact
+        { edge := ⟨selected.val, rfl⟩
+          anchored := ⟨anchored, rfl⟩
+          initial := ⟨initial, rfl⟩
+          precision := choice
+          source := prepared })
   let stage := parentPrecisionStage site quarter coverage coarse bounds trace bank retained times sameTimes
       parents original modelFloor scalarFloor target positive values
   ⟨values, ⟨stage, rfl⟩⟩
@@ -1048,14 +1083,14 @@ private theorem parentPrecisionStage_covers (trace : EntryTrace site quarter cov
     (values : ParentPrecisions site quarter coverage coarse bounds trace bank retained times sameTimes
       parents original modelFloor scalarFloor target positive)
     (index : Fin parents.pieces.length) :
-    (ScalarModels.Precision.taylor bounds (positive := positive)
-      (DependentProduct.get parents.pieces values index).2.2.2.1).stage ≤
+    (ScalarModels.Precision.taylor (bounds := bounds) (positive := positive)
+      (DependentProduct.get parents.pieces values index).precision).stage ≤
         parentPrecisionStage site quarter coverage coarse bounds trace bank retained times sameTimes
       parents original modelFloor scalarFloor target positive values := by
   let mapped : (index : Fin parents.pieces.length) →
       ParentPrecision site quarter coverage coarse bounds trace bank retained times sameTimes
       parents original index modelFloor scalarFloor target positive → Nat :=
-    fun _ value => (ScalarModels.Precision.taylor bounds (positive := positive) value.2.2.2.1).stage
+    fun _ value => (ScalarModels.Precision.taylor (bounds := bounds) (positive := positive) value.precision).stage
   have readback := DependentProduct.get_mapToList parents.pieces values mapped index
   have bound := Maximum.member_le_listMaximum
     (DependentProduct.mapToList parents.pieces values mapped) _
@@ -1116,16 +1151,16 @@ private def ParentScalarRequest (trace : EntryTrace site quarter coverage coarse
     change index.val < (parents.transport (scalarQuarter_eq site quarter coverage)).pieces.length
     rewrite [parents.transport_count]
     exact index.isLt⟩
-  Σ layer : Refinement.Layer row.2.2.1.val stage.val,
-    {_requests : ScalarModels.LayerRequests bounds row.2.1.val row.2.2.2.2
-        (ScalarModels.Precision.models bounds (positive := positive) row.2.2.2.1) layer
-        (ScalarModels.coefficientTarget row.2.2.1.val target) //
-      Norm.Basic.normSq ((ScalarModels.Precision.models bounds (positive := positive)
-          row.2.2.2.1).common.primitive.value.eval
-          (coordinate site (parameter site) 2 quarter (by decide +kernel) row.2.2.1.val.span.upper) -
-        (ScalarModels.Precision.models bounds (positive := positive)
-          row.2.2.2.1).common.primitive.value.eval
-          (coordinate site (parameter site) 2 quarter (by decide +kernel) row.2.2.1.val.span.lower) -
+  Σ layer : Refinement.Layer row.initial.val stage.val,
+    {_requests : ScalarModels.LayerRequests bounds row.anchored.val row.source
+        (ScalarModels.Precision.models (bounds := bounds) (positive := positive) row.precision) layer
+        (ScalarModels.coefficientTarget row.initial.val target) //
+      Norm.Basic.normSq ((ScalarModels.Precision.models (bounds := bounds) (positive := positive)
+          row.precision).common.primitive.value.eval
+          (coordinate site (parameter site) 2 quarter (by decide +kernel) row.initial.val.span.upper) -
+        (ScalarModels.Precision.models (bounds := bounds) (positive := positive)
+          row.precision).common.primitive.value.eval
+          (coordinate site (parameter site) 2 quarter (by decide +kernel) row.initial.val.span.lower) -
         layer.model.integralSample) < target ∧
           layer.model.cells = (fine.2.get actualIndex).2.val}
 
@@ -1154,10 +1189,10 @@ private def primitiveBankScalarRequests (trace : EntryTrace site quarter coverag
     ParentScalarRequest site quarter coverage coarse bounds trace bank retained times sameTimes
       parents original modelFloor scalarFloor target positive values stage fine index := by
   let row := DependentProduct.get parents.pieces values index
-  let anchored := row.2.1.val
-  let initial := row.2.2.1.val
-  let value := row.2.2.2.1
-  let prepared := row.2.2.2.2
+  let anchored := row.anchored.val
+  let initial := row.initial.val
+  let value := row.precision
+  let prepared := row.source
   let actualParents := valueLayerOnCoverage site quarter parents coverage
   let actualIndex : Fin actualParents.pieces.length := ⟨index.val, by
     change index.val < (parents.transport (scalarQuarter_eq site quarter coverage)).pieces.length
@@ -1165,14 +1200,14 @@ private def primitiveBankScalarRequests (trace : EntryTrace site quarter coverag
     exact index.isLt⟩
   let parent : {kept : Refinement.Piece (valueData site) coverage.leg.actual actualParents.accuracy //
       kept = actualParents.pieces[actualIndex.val]'actualIndex.isLt} :=
-    ⟨initial, row.2.2.1.property⟩
+    ⟨initial, row.initial.property⟩
   let layer := fine.2.layer actualIndex parent
   have spans := fine.2.layer_spans actualIndex parent
   have floor := parentPrecisionStage_covers site quarter coverage coarse bounds trace bank retained
     times sameTimes parents original modelFloor scalarFloor target positive values index
-  have paid : (ScalarModels.Precision.taylor bounds (positive := positive) value).stage ≤ stage.val :=
+  have paid : (ScalarModels.Precision.taylor (bounds := bounds) (positive := positive) value).stage ≤ stage.val :=
     floor.trans_eq stage.property.symm
-  let edge : Fin times.length := row.1.val
+  let edge : Fin times.length := row.edge.val
   let canonical : Fin (DyadicTrace.tail trace.budget.fine.selection.stage
       (0 : Fraction.Rational) 1).length :=
     ⟨edge.val, Nat.lt_of_lt_of_le edge.isLt (congrArg List.length sameTimes).le⟩
@@ -1183,13 +1218,13 @@ private def primitiveBankScalarRequests (trace : EntryTrace site quarter coverag
       initial.span.upper = DyadicTrace.indexed 0 times edge.succ := by
     constructor
     · exact (congrArg (fun piece : Refinement.Piece (valueData site) coverage.leg.actual actualParents.accuracy =>
-          piece.span.lower) row.2.2.1.property).trans
+          piece.span.lower) row.initial.property).trans
         (raw.1.symm.trans (congrArg (fun edge : Fin times.length =>
-          DyadicTrace.indexed 0 times edge.castSucc) row.1.property).symm)
+          DyadicTrace.indexed 0 times edge.castSucc) row.edge.property).symm)
     · exact (congrArg (fun piece : Refinement.Piece (valueData site) coverage.leg.actual actualParents.accuracy =>
-          piece.span.upper) row.2.2.1.property).trans
+          piece.span.upper) row.initial.property).trans
         (raw.2.symm.trans (congrArg (fun edge : Fin times.length =>
-          DyadicTrace.indexed 0 times edge.succ) row.1.property).symm)
+          DyadicTrace.indexed 0 times edge.succ) row.edge.property).symm)
   have leftReadback : DyadicTrace.indexed 0 times edge.castSucc = DyadicTrace.indexed 0
       (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1) canonical.castSucc :=
     (Data.List.at_cast (congrArg (List.cons (0 : Fraction.Rational)) sameTimes) edge.castSucc).symm
@@ -1220,7 +1255,7 @@ private def primitiveBankScalarRequests (trace : EntryTrace site quarter coverag
     (modelFloor := modelFloor) (scalarFloor := scalarFloor) (target := target) anchored value
     (stage := ⟨stage.val, paid⟩) spanCanonical layer spans requests
   let polynomial : CoefficientPolynomial :=
-    (ScalarModels.Precision.models bounds (positive := positive) value).common.primitive.value
+    (ScalarModels.Precision.models (bounds := bounds) (positive := positive) value).common.primitive.value
   let evaluate : Fraction.Rational → Canonical := fun time =>
     polynomial.eval (coordinate site (parameter site) 2 quarter (by decide +kernel) time)
   let sample : Canonical := layer.model.integralSample
@@ -1269,7 +1304,7 @@ private def primitiveBankRequests (trace : EntryTrace site quarter coverage coar
       parents original modelFloor scalarFloor target positive values stage fine index)
 
 /-- The same complete parent plan, original fine scalar programme and its actual ordered coefficient-request bank. -/
-private def RequestedScalarRefinement (trace : EntryTrace site quarter coverage coarse bounds)
+private abbrev RequestedScalarRefinement (trace : EntryTrace site quarter coverage coarse bounds)
     (bank : {actual : Entries trace.moves // actual = Parallel.OwnerMoves.entries trace.moves})
     {count : Nat} (retained : Entries.Primitives bounds bank.val count)
     (times : List Fraction.Rational)
@@ -1277,14 +1312,15 @@ private def RequestedScalarRefinement (trace : EntryTrace site quarter coverage 
     (parents : Refinement.Layer (valuePiece site quarter) trace.budget.fine.selection.stage)
     (original : parents = (valuePiece site quarter).layerAt trace.budget.fine.selection.stage)
     (modelFloor scalarFloor : Nat) (target : Fraction.Rational) (positive : 0 < target) : Type 1 :=
-  Σ selected : (Σ values : ParentPrecisions site quarter coverage coarse bounds trace bank retained times sameTimes
-      parents original modelFloor scalarFloor target positive,
-      {stage : Nat // stage = parentPrecisionStage site quarter coverage coarse bounds
-        trace bank retained times sameTimes parents original modelFloor scalarFloor target positive values}),
-  Σ fine : ValueLayerRefinement site quarter coverage parents selected.2.val,
-    DependentProduct parents.pieces (fun index =>
+  RequestedScalarRefinementBundle
+    (ValuesT := ParentPrecisions site quarter coverage coarse bounds trace bank retained times sameTimes
+      parents original modelFloor scalarFloor target positive)
+    (FineT := fun stage => ValueLayerRefinement site quarter coverage parents stage)
+    (fun values => parentPrecisionStage site quarter coverage coarse bounds
+      trace bank retained times sameTimes parents original modelFloor scalarFloor target positive values)
+    (fun values stage fine => DependentProduct parents.pieces (fun index =>
       ParentScalarRequest site quarter coverage coarse bounds trace bank retained times sameTimes
-        parents original modelFloor scalarFloor target positive selected.1 selected.2 fine index)
+        parents original modelFloor scalarFloor target positive values stage fine index))
 
 /-- Construct the retained common-stage scalar refinement and every actual per-parent coefficient request once.
 
@@ -1307,7 +1343,10 @@ private def primitiveBankRequestedRefinement (trace : EntryTrace site quarter co
     parents original modelFloor scalarFloor target positive
   let requests := primitiveBankRequests site quarter coverage coarse bounds trace bank retained times sameTimes
     parents original modelFloor scalarFloor target positive completed.1.1 completed.1.2 completed.2
-  ⟨completed.1, completed.2, requests⟩
+  { values := completed.1.1
+    stage := completed.1.2
+    fine := completed.2
+    requests := requests }
 
 /-- Evaluate the same retained common primitive at its actual original parent endpoints.
 
@@ -1326,11 +1365,11 @@ private def parentBoundary (trace : EntryTrace site quarter coverage coarse boun
     (index : Fin parents.pieces.length)
     (row : ParentPrecision site quarter coverage coarse bounds trace bank retained times sameTimes
       parents original index modelFloor scalarFloor target positive) : Canonical :=
-  let model := ScalarModels.Precision.models bounds (positive := positive) row.2.2.2.1
+  let model := ScalarModels.Precision.models (bounds := bounds) (positive := positive) row.precision
   model.common.primitive.value.eval
-      (coordinate site (parameter site) 2 quarter (by decide +kernel) row.2.2.1.val.span.upper) -
+      (coordinate site (parameter site) 2 quarter (by decide +kernel) row.initial.val.span.upper) -
     model.common.primitive.value.eval
-      (coordinate site (parameter site) 2 quarter (by decide +kernel) row.2.2.1.val.span.lower)
+      (coordinate site (parameter site) 2 quarter (by decide +kernel) row.initial.val.span.lower)
 
 /-- Actual retained parent requests bound the original whole fine scalar programme at their genuine count-squared cost.
 
@@ -1409,9 +1448,9 @@ private def QuarterScalarRefinement (trace : EntryTrace site quarter coverage co
     Norm.Basic.normSq (FiniteSum.Fin.sumFin (fun index : Fin parents.pieces.length =>
         parentBoundary site quarter coverage coarse bounds trace bank retained times sameTimes
           parents original modelFloor scalarFloor perTarget perPositive index
-            (DependentProduct.get parents.pieces completed.1.1 index)) -
+            (DependentProduct.get parents.pieces completed.values index)) -
       ((valuePiece site quarter).program.model
-        (trace.budget.fine.selection.stage + completed.1.2.val)).integralSample) < target}
+        (trace.budget.fine.selection.stage + completed.stage.val)).integralSample) < target}
 
 /-- Compute every actual coefficient/scalar stage needed to meet an arbitrary whole-quarter squared-error request.
 
@@ -1439,7 +1478,7 @@ private def primitiveBankQuarterRequest (trace : EntryTrace site quarter coverag
     times sameTimes parents original modelFloor scalarFloor perTarget perPositive
   have summed := primitiveBank_scalar_error_le site quarter coverage coarse bounds trace bank retained
     times sameTimes parents original modelFloor scalarFloor perTarget perPositive
-      completed.1.1 completed.1.2 completed.2.1 completed.2.2
+      completed.values completed.stage completed.fine completed.requests
   have paid : weight * perTarget ≤ target / 2 :=
     Budget.Weighted.mul_allowance_le halfPositive.le nonnegative
   exact ⟨completed, (summed.trans paid).trans_lt (Fraction.Order.Field.half_lt_self positive)⟩

@@ -52,7 +52,7 @@ variable {finish : Rational} {parts : List Partition.Interval} {route : RootFibr
     (firstPaid : ∀ pair, firstCell.PairPaid pair) (remaining : Projected budget count rest middleFibre) : Type 2 :=
   match remaining with
   | .nil _ => PUnit
-  | .cons _ _ nextCell nextPaid _ => Switch firstCell nextCell firstPaid nextPaid
+  | .cons _ next _ => Switch firstCell next.cell firstPaid next.payment
 
 /-- Build the one actual consecutive chart switch, leaving the final cell without a switch. -/
 public def Following.prepare (firstCell : RootFamilyStep.ProjectionCell firstStep firstChart)
@@ -60,8 +60,8 @@ public def Following.prepare (firstCell : RootFamilyStep.ProjectionCell firstSte
     Following firstCell firstPaid remaining :=
   match remaining with
   | .nil _ => PUnit.unit
-  | .cons _ _ nextCell nextPaid _ =>
-    let change := firstCell.transition nextCell firstPaid nextPaid
+  | .cons _ next _ =>
+    let change := firstCell.transition next.cell firstPaid next.payment
     ⟨change, rfl, change.preparePhases, rfl⟩
 
 end Purelib.Curves.Hyperelliptic.Preparation.Path.Prepared.RootFamilyTrace.Projected

@@ -3,7 +3,6 @@ import Purelib.Data.List.Membership
 import Purelib.Data.List.Map
 import Purelib.Topology.Chain.PathBoundary
 
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 public import Purelib.Topology.Surface.Cut.JumpPaths

@@ -17,40 +17,109 @@ or enumeration of an ambient carrier is formed.
 namespace Purelib.Measure
 
 set_option genInjectivity false in
+/-- Boolean code operations retained on an event-code carrier. -/
+structure EventAlgebraOps (Code : Type) where
+  /-- The retained code for the constantly false event. -/
+  empty : Code
+  /-- The retained code for the constantly true event. -/
+  univ : Code
+  /-- Construct the complement code in the same carrier. -/
+  complement : Code → Code
+  /-- Construct the union code in the same carrier. -/
+  union : Code → Code → Code
+  /-- Construct the intersection code in the same carrier. -/
+  intersection : Code → Code → Code
+
+set_option genInjectivity false in
+/-- Pointwise Boolean evaluation certificates for the retained operations of an `EventAlgebra`. -/
+structure EventAlgebraLaws {Code α : Type} (evaluate : Code → α → Bool)
+    (ops : EventAlgebraOps Code) : Prop where
+  /-- The retained empty code evaluates to false at every payload. -/
+  evaluate_empty : ∀ item, evaluate ops.empty item = false
+  /-- The retained universal code evaluates to true at every payload. -/
+  evaluate_univ : ∀ item, evaluate ops.univ item = true
+  /-- Complement code evaluation is Boolean negation of the original evaluation. -/
+  evaluate_complement : ∀ event item, evaluate (ops.complement event) item = !(evaluate event item)
+  /-- Union code evaluation is Boolean disjunction of the two original evaluations. -/
+  evaluate_union : ∀ left right item,
+    evaluate (ops.union left right) item = (evaluate left item || evaluate right item)
+  /-- Intersection code evaluation is Boolean conjunction of the two original evaluations. -/
+  evaluate_intersection : ∀ left right item,
+    evaluate (ops.intersection left right) item = (evaluate left item && evaluate right item)
+
+set_option genInjectivity false in
 /-- Retain a finite executable event-code algebra with its complete code list and Boolean evaluation laws.
 
 The displayed list covers every code and code equality is decidable. Empty, universal, complement, union and
 intersection operations retain codes in this same carrier with pointwise Boolean correctness certificates. -/
 structure EventAlgebra (α : Type) where
-  /-- The exact event-code carrier retained by this algebra. -/ Code : Type
-  /-- The displayed finite list covering all event codes. -/ codes : List Code
-  /-- Every code occurs in the retained enumeration. -/ listed : ∀ code, code ∈ codes
-  /-- Executable decidable equality on the exact retained code carrier. -/ codeEq : (left right : Code) → Decidable
-    (left = right)
-  /-- Read each retained code as a Boolean event on payloads. -/ evaluate : Code → α → Bool
-  /-- The retained code for the constantly false event. -/ empty : Code
-  /-- The retained code for the constantly true event. -/ univ : Code
-  /-- Construct the complement code in the same carrier. -/ complement : Code → Code
-  /-- Construct the union code in the same carrier. -/ union : Code → Code → Code
-  /-- Construct the intersection code in the same carrier. -/ intersection : Code → Code → Code
-  /-- The retained empty code evaluates to false at every payload. -/ evaluate_empty : ∀ item, evaluate empty item =
-    false
-  /-- The retained universal code evaluates to true at every payload. -/ evaluate_univ : ∀ item, evaluate univ item =
-    true
-  /-- Complement code evaluation is Boolean negation of the original evaluation. -/ evaluate_complement : ∀ event item,
-    evaluate (complement event) item = !(evaluate event item)
-  /-- Union code evaluation is Boolean disjunction of the two original evaluations. -/ evaluate_union : ∀ left right
-    item,
-    evaluate (union left right) item =
-      (evaluate left item || evaluate right item)
-  /-- Intersection code evaluation is Boolean conjunction of the two original evaluations. -/ evaluate_intersection : ∀
-    left right item,
-    evaluate (intersection left right) item =
-      (evaluate left item && evaluate right item)
+  /-- The exact event-code carrier retained by this algebra. -/
+  Code : Type
+  /-- The displayed finite list covering all event codes. -/
+  codes : List Code
+  /-- Every code occurs in the retained enumeration. -/
+  listed : ∀ code, code ∈ codes
+  /-- Executable decidable equality on the exact retained code carrier. -/
+  codeEq : (left right : Code) → Decidable (left = right)
+  /-- Read each retained code as a Boolean event on payloads. -/
+  evaluate : Code → α → Bool
+  /-- Retained empty, universal, complement, union and intersection operations on codes. -/
+  ops : EventAlgebraOps Code
+  /-- Pointwise Boolean evaluation laws for the retained code operations. -/
+  laws : EventAlgebraLaws evaluate ops
 
 constructive_injectivity EventAlgebra
 
 namespace EventAlgebra
+
+/-- The retained code for the constantly false event. -/
+abbrev empty {α : Type} (algebra : EventAlgebra α) : algebra.Code :=
+  algebra.ops.empty
+
+/-- The retained code for the constantly true event. -/
+abbrev univ {α : Type} (algebra : EventAlgebra α) : algebra.Code :=
+  algebra.ops.univ
+
+/-- Construct the complement code in the same carrier. -/
+abbrev complement {α : Type} (algebra : EventAlgebra α) : algebra.Code → algebra.Code :=
+  algebra.ops.complement
+
+/-- Construct the union code in the same carrier. -/
+abbrev union {α : Type} (algebra : EventAlgebra α) : algebra.Code → algebra.Code → algebra.Code :=
+  algebra.ops.union
+
+/-- Construct the intersection code in the same carrier. -/
+abbrev intersection {α : Type} (algebra : EventAlgebra α) : algebra.Code → algebra.Code → algebra.Code :=
+  algebra.ops.intersection
+
+/-- The retained empty code evaluates to false at every payload. -/
+theorem evaluate_empty {α : Type} (algebra : EventAlgebra α) :
+    ∀ item, algebra.evaluate algebra.empty item = false :=
+  algebra.laws.evaluate_empty
+
+/-- The retained universal code evaluates to true at every payload. -/
+theorem evaluate_univ {α : Type} (algebra : EventAlgebra α) :
+    ∀ item, algebra.evaluate algebra.univ item = true :=
+  algebra.laws.evaluate_univ
+
+/-- Complement code evaluation is Boolean negation of the original evaluation. -/
+theorem evaluate_complement {α : Type} (algebra : EventAlgebra α) :
+    ∀ event item, algebra.evaluate (algebra.complement event) item = !(algebra.evaluate event item) :=
+  algebra.laws.evaluate_complement
+
+/-- Union code evaluation is Boolean disjunction of the two original evaluations. -/
+theorem evaluate_union {α : Type} (algebra : EventAlgebra α) :
+    ∀ left right item,
+      algebra.evaluate (algebra.union left right) item =
+        (algebra.evaluate left item || algebra.evaluate right item) :=
+  algebra.laws.evaluate_union
+
+/-- Intersection code evaluation is Boolean conjunction of the two original evaluations. -/
+theorem evaluate_intersection {α : Type} (algebra : EventAlgebra α) :
+    ∀ left right item,
+      algebra.evaluate (algebra.intersection left right) item =
+        (algebra.evaluate left item && algebra.evaluate right item) :=
+  algebra.laws.evaluate_intersection
 
 /-- Pull the retained event algebra back along a payload function while preserving its exact code carrier, enumeration
 and operations. -/
@@ -61,19 +130,13 @@ def comap {α β : Type} (algebra : EventAlgebra β)
   listed := algebra.listed
   codeEq := algebra.codeEq
   evaluate event item := algebra.evaluate event (function item)
-  empty := algebra.empty
-  univ := algebra.univ
-  complement := algebra.complement
-  union := algebra.union
-  intersection := algebra.intersection
-  evaluate_empty item := algebra.evaluate_empty (function item)
-  evaluate_univ item := algebra.evaluate_univ (function item)
-  evaluate_complement event item :=
-    algebra.evaluate_complement event (function item)
-  evaluate_union left right item :=
-    algebra.evaluate_union left right (function item)
-  evaluate_intersection left right item :=
-    algebra.evaluate_intersection left right (function item)
+  ops := algebra.ops
+  laws :=
+    { evaluate_empty := fun item => algebra.evaluate_empty (function item)
+      evaluate_univ := fun item => algebra.evaluate_univ (function item)
+      evaluate_complement := fun event item => algebra.evaluate_complement event (function item)
+      evaluate_union := fun left right item => algebra.evaluate_union left right (function item)
+      evaluate_intersection := fun left right item => algebra.evaluate_intersection left right (function item) }
 
 /-- Evaluating a pulled-back code is original evaluation after the supplied payload map. -/
 @[simp] theorem comap_evaluate {α β : Type}

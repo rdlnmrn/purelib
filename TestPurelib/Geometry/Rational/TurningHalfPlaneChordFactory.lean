@@ -52,14 +52,17 @@ example :
       scaledNumerator residual scaledOriginal residualOriginal block blockOriginal
     source.reciprocal = reciprocal ∧ source.scaledNumerator = scaledNumerator ∧ source.residual = residual ∧
       source.block = block ∧
-    segmentProgramOriginal (unit.source index) (unit.cell index) (unit.first index) (unit.last index)
-      (unit.first_point index) (unit.last_point index) domain (unit.curves index) (unit.curves_original index)
-      (unit.preparations.get index) (unit.pivots index) (unit.pivots_source index)
-      (unit.minima index) ceiling (unit.minima_source index)
-      (unit.unitQuadraticSource_ceiling index ceiling ceilingOriginal)
-      expression expressionOriginal numeratorBound numeratorOriginal reciprocal reciprocalOriginal
-      scaledNumerator residual scaledOriginal residualOriginal block
-      (by simpa only [min_self, Data.Rat.Fraction.Field.one_mul] using blockOriginal) source.program := by
+    segmentProgramOriginal (unit.source index) (unit.cell index)
+      ⟨⟨unit.first index, unit.last index, unit.curves index, unit.preparations.get index,
+          unit.pivots index, unit.minima index⟩,
+        ⟨unit.first_point index, unit.last_point index, domain, unit.curves_original index,
+          unit.pivots_source index, unit.minima_source index⟩⟩
+      ⟨ceiling, unit.unitQuadraticSource_ceiling index ceiling ceilingOriginal,
+        expression, expressionOriginal, numeratorBound, numeratorOriginal⟩
+      ⟨⟨reciprocal, scaledNumerator, residual, block⟩,
+        ⟨reciprocalOriginal, scaledOriginal, residualOriginal,
+          by simpa only [min_self, Data.Rat.Fraction.Field.one_mul] using blockOriginal⟩⟩
+      source.program := by
   have fields := unit.prepareQuadraticSource_original index (by decide) domain expression expressionOriginal
     ceiling ceilingOriginal numeratorBound numeratorOriginal reciprocal reciprocalOriginal
     scaledNumerator residual scaledOriginal residualOriginal block blockOriginal

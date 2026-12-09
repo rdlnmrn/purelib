@@ -31,6 +31,7 @@ open Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Coprime.Side.PositiveS
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Clearance.Circle (Certificate)
 open Multiplicity.Roots.Stages.Reading renaming Request → StageRequest, Budget → StageBudget
+open Purelib.Polynomial.Recurrence.Mode.Reading renaming Combination → ModeCombination
 
 variable {source opposite : CoefficientPolynomial} {input : PositiveSideInput source opposite}
 variable {clearance : Certificate source} {family : PositiveFamily input}
@@ -49,8 +50,31 @@ abbrev Ceilings (retained : Recurrence argument rows) := Vec Rational retained.p
 /-- The exact original synchronized schedule type keeps every source and coefficient owner. -/
 abbrev Schedule (retained : Recurrence argument rows) (orders : Orders retained) (ceilings : Ceilings retained)
     (coefficients : Coefficients retained) (epsilon : Rational) (count : Nat) :=
-  Polynomial.Recurrence.Mode.Reading.Combination retained.owners.selection orders retained.parameters.finalWeight
+  ModeCombination retained.owners.selection orders retained.parameters.finalWeight
     retained.parameters.finalGain ceilings coefficients epsilon count
+
+set_option genInjectivity false in
+/-- Positivity, ceiling-bound and defining constructor laws for `Request`. -/
+structure RequestLaws (retained : Recurrence argument rows) (coefficients : Coefficients retained)
+    (epsilon : Rational) (count : Nat) (ceilings : Ceilings retained) (orders : Orders retained)
+    (schedule : Schedule retained orders ceilings coefficients epsilon count)
+    (stages : StageRequest retained.parameters schedule.errors.tolerance) : Prop where
+  /-- The finite combination quadrance request is positive. -/
+  epsilonPositive : 0 < epsilon
+  /-- The ceiling vector reads the same already retained geometric bounds and root owners. -/
+  ceilings_eq : ceilings = retained.bounds.ceilings retained.owners
+  /-- The same selected ceilings are nonnegative. -/
+  ceilingsNonnegative : ∀ index, retained.owners.selection.labels index = true → 0 ≤ ceilings index
+  /-- The same selected ceilings lie strictly inside the unit boundary. -/
+  ceilingsInside : ∀ index, retained.owners.selection.labels index = true → ceilings index < 1
+  /-- The order cache is just the original complete selection-equality transport. -/
+  orders_eq : orders = Reading.Modes.boundaryOrders retained.boundary
+  /-- The complete schedule consumes those exact retained original caches. -/
+  schedule_eq : schedule = ModeCombination.prepare retained.owners.selection orders
+    retained.parameters.finalWeight retained.parameters.finalGain retained.parameters.finalGain_nonnegative
+    ceilings ceilingsNonnegative ceilingsInside coefficients epsilon epsilonPositive count
+  /-- The stage request is computed once from the same original schedule. -/
+  stages_eq : stages = StageRequest.prepare retained.parameters schedule.errors.tolerance schedule.tolerance_positive
 
 set_option genInjectivity false in
 /-- A source-fixed synchronized-combination request and its one original whole-context payment.
@@ -61,34 +85,65 @@ its strictly positive tolerance determines the complete backward stage request.
 -/
 structure Request (retained : Recurrence argument rows) (coefficients : Coefficients retained)
     (epsilon : Rational) (count : Nat) where
-  /-- The finite combination quadrance request is positive. -/
-  epsilonPositive : 0 < epsilon
   /-- The once-materialized original per-block physical ceilings. -/
   ceilings : Ceilings retained
-  /-- The ceiling vector reads the same already retained geometric bounds and root owners. -/
-  ceilings_eq : ceilings = retained.bounds.ceilings retained.owners
-  /-- The same selected ceilings are nonnegative. -/
-  ceilingsNonnegative : ∀ index, retained.owners.selection.labels index = true → 0 ≤ ceilings index
-  /-- The same selected ceilings lie strictly inside the unit boundary. -/
-  ceilingsInside : ∀ index, retained.owners.selection.labels index = true → ceilings index < 1
   /-- The same actual boundary's already retained generalized occurrence orders. -/
   orders : Orders retained
-  /-- The order cache is just the original complete selection-equality transport. -/
-  orders_eq : orders = Reading.Modes.boundaryOrders retained.boundary
   /-- The original synchronized coefficient-weighted schedule, prepared before observing a model. -/
   schedule : Schedule retained orders ceilings coefficients epsilon count
-  /-- The complete schedule consumes those exact retained original caches. -/
-  schedule_eq : schedule = Polynomial.Recurrence.Mode.Reading.Combination.prepare retained.owners.selection orders
-    retained.parameters.finalWeight retained.parameters.finalGain retained.parameters.finalGain_nonnegative
-    ceilings ceilingsNonnegative ceilingsInside coefficients epsilon epsilonPositive count
   /-- The original whole-context stage request pays that same computed endpoint tolerance. -/
-  stages : StageRequest retained.parameters schedule.tolerance
-  /-- The stage request is computed once from the same original schedule. -/
-  stages_eq : stages = StageRequest.prepare retained.parameters schedule.tolerance schedule.tolerance_positive
+  stages : StageRequest retained.parameters schedule.errors.tolerance
+  /-- Positivity, ceiling-bound and defining constructor laws. -/
+  laws : RequestLaws retained coefficients epsilon count ceilings orders schedule stages
 
 constructive_injectivity Request
 
 namespace Request
+
+/-- The finite combination quadrance request is positive. -/
+theorem epsilonPositive {retained : Recurrence argument rows} {coefficients : Coefficients retained}
+    {epsilon : Rational} {count : Nat} (request : Request retained coefficients epsilon count) : 0 < epsilon :=
+  request.laws.epsilonPositive
+
+/-- The ceiling vector reads the same already retained geometric bounds and root owners. -/
+theorem ceilings_eq {retained : Recurrence argument rows} {coefficients : Coefficients retained}
+    {epsilon : Rational} {count : Nat} (request : Request retained coefficients epsilon count) :
+    request.ceilings = retained.bounds.ceilings retained.owners :=
+  request.laws.ceilings_eq
+
+/-- The same selected ceilings are nonnegative. -/
+theorem ceilingsNonnegative {retained : Recurrence argument rows} {coefficients : Coefficients retained}
+    {epsilon : Rational} {count : Nat} (request : Request retained coefficients epsilon count) :
+    ∀ index, retained.owners.selection.labels index = true → 0 ≤ request.ceilings index :=
+  request.laws.ceilingsNonnegative
+
+/-- The same selected ceilings lie strictly inside the unit boundary. -/
+theorem ceilingsInside {retained : Recurrence argument rows} {coefficients : Coefficients retained}
+    {epsilon : Rational} {count : Nat} (request : Request retained coefficients epsilon count) :
+    ∀ index, retained.owners.selection.labels index = true → request.ceilings index < 1 :=
+  request.laws.ceilingsInside
+
+/-- The order cache is just the original complete selection-equality transport. -/
+theorem orders_eq {retained : Recurrence argument rows} {coefficients : Coefficients retained}
+    {epsilon : Rational} {count : Nat} (request : Request retained coefficients epsilon count) :
+    request.orders = Reading.Modes.boundaryOrders retained.boundary :=
+  request.laws.orders_eq
+
+/-- The complete schedule consumes those exact retained original caches. -/
+theorem schedule_eq {retained : Recurrence argument rows} {coefficients : Coefficients retained}
+    {epsilon : Rational} {count : Nat} (request : Request retained coefficients epsilon count) :
+    request.schedule = ModeCombination.prepare retained.owners.selection request.orders
+      retained.parameters.finalWeight retained.parameters.finalGain retained.parameters.finalGain_nonnegative
+      request.ceilings request.ceilingsNonnegative request.ceilingsInside coefficients epsilon
+      request.epsilonPositive count :=
+  request.laws.schedule_eq
+
+/-- The stage request is computed once from the same original schedule. -/
+theorem stages_eq {retained : Recurrence argument rows} {coefficients : Coefficients retained}
+    {epsilon : Rational} {count : Nat} (request : Request retained coefficients epsilon count) :
+    request.stages =
+      StageRequest.prepare retained.parameters request.schedule.errors.tolerance request.schedule.tolerance_positive :=
+  request.laws.stages_eq
 
 /-- Retain checked complete schedules and budgets without replaying their producers or original parents. -/
 @[expose] def ofCaches (retained : Recurrence argument rows) (coefficients : Coefficients retained)
@@ -98,14 +153,22 @@ namespace Request
     (ceilingsInside : ∀ index, retained.owners.selection.labels index = true → ceilings index < 1)
     (orders : Orders retained) (ordersEq : orders = Reading.Modes.boundaryOrders retained.boundary)
     (schedule : Schedule retained orders ceilings coefficients epsilon count)
-    (scheduleEq : schedule = Polynomial.Recurrence.Mode.Reading.Combination.prepare retained.owners.selection orders
+    (scheduleEq : schedule = ModeCombination.prepare retained.owners.selection orders
       retained.parameters.finalWeight retained.parameters.finalGain retained.parameters.finalGain_nonnegative
       ceilings ceilingsNonnegative ceilingsInside coefficients epsilon epsilonPositive count)
-    (stages : StageRequest retained.parameters schedule.tolerance)
-    (stagesEq : stages = StageRequest.prepare retained.parameters schedule.tolerance schedule.tolerance_positive) :
+    (stages : StageRequest retained.parameters schedule.errors.tolerance)
+    (stagesEq : stages = StageRequest.prepare retained.parameters schedule.errors.tolerance
+      schedule.tolerance_positive) :
     Request retained coefficients epsilon count :=
-  { epsilonPositive, ceilings, ceilings_eq := ceilingsEq, ceilingsNonnegative, ceilingsInside
-    orders, orders_eq := ordersEq, schedule, schedule_eq := scheduleEq, stages, stages_eq := stagesEq }
+  { ceilings, orders, schedule, stages
+    laws :=
+      { epsilonPositive
+        ceilings_eq := ceilingsEq
+        ceilingsNonnegative
+        ceilingsInside
+        orders_eq := ordersEq
+        schedule_eq := scheduleEq
+        stages_eq := stagesEq } }
 
 /-- Prepare one common weighted window and its original backward context budget before any observations. -/
 @[expose] def prepare (retained : Recurrence argument rows) (coefficients : Coefficients retained)
@@ -116,10 +179,10 @@ namespace Request
     retained.bounds.ceilings_nonnegative retained.owners index
   let ceilingsInside := fun index accepted => retained.bounds.ceilings_inside retained.owners index accepted
   let orders := Reading.Modes.boundaryOrders retained.boundary
-  let schedule := Polynomial.Recurrence.Mode.Reading.Combination.prepare retained.owners.selection orders
+  let schedule := ModeCombination.prepare retained.owners.selection orders
     retained.parameters.finalWeight retained.parameters.finalGain retained.parameters.finalGain_nonnegative
     ceilings ceilingsNonnegative ceilingsInside coefficients epsilon epsilonPositive count
-  let stages := StageRequest.prepare retained.parameters schedule.tolerance schedule.tolerance_positive
+  let stages := StageRequest.prepare retained.parameters schedule.errors.tolerance schedule.tolerance_positive
   ofCaches retained coefficients epsilon count epsilonPositive ceilings rfl ceilingsNonnegative ceilingsInside
     orders rfl schedule rfl stages rfl
 
@@ -146,7 +209,7 @@ equality to this specialized request's model producer is unnecessary.
 theorem association_window_lt (request : Request retained coefficients epsilon count)
     {target tolerance : Rational} {budget : StageBudget retained.parameters target tolerance}
     (association : Reading.Bank.Association retained.prepared.separation.prepared.contexts_eq argument
-      retained.bounds budget) (paid : association.model.finalReading.error ≤ request.schedule.tolerance)
+      retained.bounds budget) (paid : association.model.finalReading.error ≤ request.schedule.errors.tolerance)
     (offset : Fin count) :
     Norm.Basic.normSq (association.model.finalReading.read (request.schedule.value offset)) < epsilon :=
   request.schedule.window_lt association.model.finalReading association.final_gain paid
@@ -161,11 +224,12 @@ theorem ofCaches_eq_prepare (retained : Recurrence argument rows) (coefficients 
     (ceilingsInside : ∀ index, retained.owners.selection.labels index = true → ceilings index < 1)
     (orders : Orders retained) (ordersEq : orders = Reading.Modes.boundaryOrders retained.boundary)
     (schedule : Schedule retained orders ceilings coefficients epsilon count)
-    (scheduleEq : schedule = Polynomial.Recurrence.Mode.Reading.Combination.prepare retained.owners.selection orders
+    (scheduleEq : schedule = ModeCombination.prepare retained.owners.selection orders
       retained.parameters.finalWeight retained.parameters.finalGain retained.parameters.finalGain_nonnegative
       ceilings ceilingsNonnegative ceilingsInside coefficients epsilon epsilonPositive count)
-    (stages : StageRequest retained.parameters schedule.tolerance)
-    (stagesEq : stages = StageRequest.prepare retained.parameters schedule.tolerance schedule.tolerance_positive) :
+    (stages : StageRequest retained.parameters schedule.errors.tolerance)
+    (stagesEq : stages = StageRequest.prepare retained.parameters schedule.errors.tolerance
+      schedule.tolerance_positive) :
     ofCaches retained coefficients epsilon count epsilonPositive ceilings ceilingsEq ceilingsNonnegative ceilingsInside
       orders ordersEq schedule scheduleEq stages stagesEq =
         prepare retained coefficients epsilon epsilonPositive count := by
@@ -179,9 +243,11 @@ theorem ofCaches_eq_prepare (retained : Recurrence argument rows) (coefficients 
 theorem restore (request : Request retained coefficients epsilon count) :
     request = prepare retained coefficients epsilon request.epsilonPositive count := by
   cases request with
-  | mk positive ceilings ceilingsEq nonnegative inside orders ordersEq schedule scheduleEq stages stagesEq =>
-      exact ofCaches_eq_prepare retained coefficients epsilon count positive ceilings ceilingsEq nonnegative inside
-        orders ordersEq schedule scheduleEq stages stagesEq
+  | mk ceilings orders schedule stages laws =>
+      cases laws with
+      | mk positive ceilingsEq nonnegative inside ordersEq scheduleEq stagesEq =>
+          exact ofCaches_eq_prepare retained coefficients epsilon count positive ceilings ceilingsEq nonnegative inside
+            orders ordersEq schedule scheduleEq stages stagesEq
 
 end Request
 
@@ -224,11 +290,13 @@ theorem gain_eq (observation : Observation request) :
     observation.reading.gain = retained.parameters.finalGain := observation.association.final_gain
 
 /-- The actual common model strictly pays the same retained weighted-combination tolerance. -/
-theorem error_lt (observation : Observation request) : observation.reading.error < request.schedule.tolerance :=
+theorem error_lt (observation : Observation request) :
+    observation.reading.error < request.schedule.errors.tolerance :=
   observation.association.error_lt
 
 /-- The same common model weakly pays every actual cached weighted-product coefficient. -/
-theorem error_le (observation : Observation request) : observation.reading.error ≤ request.schedule.tolerance :=
+theorem error_le (observation : Observation request) :
+    observation.reading.error ≤ request.schedule.errors.tolerance :=
   observation.association.error_le
 
 /-- The actual original formal combination is small throughout its one computed common finite window. -/

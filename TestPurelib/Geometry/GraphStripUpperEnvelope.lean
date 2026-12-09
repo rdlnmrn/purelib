@@ -1,5 +1,6 @@
 module
 
+import Purelib.Examples.Geometry.GraphStrip.QuadraticCrossings
 import Purelib.Examples.Geometry.GraphStrip.LineParabola.Reading
 import Purelib.Examples.Geometry.GraphStrip.UpperEnvelope.Comparison
 import Purelib.Examples.Geometry.GraphStrip.UpperEnvelope.Euclidean.Reading
@@ -202,5 +203,24 @@ example :
     (Arithmetic.pow_le_pow_direct (by decide +kernel) normalized 2)
 
 end DecreasingLine
+
+end TestPurelib.Geometry.GraphStripUpperEnvelope
+
+namespace TestPurelib.Geometry.GraphStripUpperEnvelope
+
+open Purelib.Examples.Geometry.GraphStrip
+
+/-- The exact quadratic-extension crossing leaves one positive Euclidean exterior turn. -/
+example := QuadraticCrossings.upperEnvelope_winding
+
+/-- The line–parabola crossing has the same exact Euclidean exterior winding. -/
+example := QuadraticCrossings.lineParabola_winding
+
+/-- The crossing heights, corner spread/cross values, and spread-plus-cross identities hold. -/
+example := QuadraticCrossings.upperEnvelope_height
+example := QuadraticCrossings.upperEnvelope_corner
+example := QuadraticCrossings.lineParabola_height
+example := QuadraticCrossings.lineParabola_corner
+example := QuadraticCrossings.crossing_spread_add_cross
 
 end TestPurelib.Geometry.GraphStripUpperEnvelope

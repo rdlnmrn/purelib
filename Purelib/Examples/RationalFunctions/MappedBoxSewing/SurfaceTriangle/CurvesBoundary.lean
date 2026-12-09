@@ -17,7 +17,6 @@ public import Purelib.RationalFunctions.Curve.Differential
 
 public import Purelib.Geometry.Plane.Point.RationalMap.Contraction
 import Purelib.Geometry.Surfaces.Triangulation.Face.Coframe
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 public import Purelib.Geometry.Rational.Plane.Turn.Path.Filling.Grid.Jacobian
 public import Purelib.RationalFunctions.Curve.Turning
@@ -30,7 +29,6 @@ public import Purelib.RationalFunctions.Multivariate.Identity
 public import Purelib.Geometry.Plane.Point.RationalMap.Curve
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Plane.Metric.Gram
 public import Purelib.Geometry.Plane.Point.Basic
 public import Purelib.Geometry.Plane.Point.RationalMap
 import Purelib.Polynomial.Multivariate.Sparse
@@ -39,7 +37,6 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
 public import Purelib.RationalFunctions.Multivariate.Composition.Guarded
 import Purelib.RationalFunctions.Multivariate.Differential
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
 import Purelib.Geometry.Rational.Affine
 public import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Geometry.Triangles.Metric

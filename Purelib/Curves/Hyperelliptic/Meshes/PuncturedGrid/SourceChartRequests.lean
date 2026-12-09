@@ -8,7 +8,7 @@ import Purelib.Approximation.Gaussian.Budget.Aggregate
 import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Ordinary
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples.Numerator
 import Purelib.Data.Nat.Order
-public import Purelib.Data.List.Membership
+import Purelib.Data.List.Membership
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Hyperelliptic.Basic

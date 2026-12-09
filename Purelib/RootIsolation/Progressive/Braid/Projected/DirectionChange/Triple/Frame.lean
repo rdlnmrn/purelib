@@ -44,7 +44,7 @@ indices. Its numerical window, anchor time and sign come from the table.
 public def Events.crossingAt? {count : Nat} {boxes : Fin count → Box} {first last : Rational}
     (events : Events boxes first last) (left right : Fin count) :
     Option (Crossing first last (boxes left) (boxes right)) :=
-  let pair := Code.encode (left, right)
+  let pair := Code.encodePair (left, right)
   match events.get pair with
   | .crossing crossing =>
       some (Eq.mp (congrArg₂ (Crossing first last)
@@ -59,7 +59,7 @@ private theorem Events.crossingAt?_ne_none {count : Nat} {boxes : Fin count → 
     (inRight : (boxes right).Contains b)
     (tie : (rotate (interpolate first last parameter) a).re = (rotate (interpolate first last parameter) b).re) :
     events.crossingAt? left right ≠ none := by
-  let pair := Code.encode (left, right)
+  let pair := Code.encodePair (left, right)
   have leftBox := congrArg boxes (Code.left_encode (left, right))
   have rightBox := congrArg boxes (Code.right_encode (left, right))
   have before := Eq.mpr (congrArg₂ (Before first) leftBox rightBox) initial
@@ -171,7 +171,7 @@ public theorem quiet_order {a b : Fin count} (quiet : ∀ pair, Quiet boxes firs
     (initial : Before first (boxes a) (boxes b)) {parameter : Rational} (unit : 0 ≤ parameter ∧ parameter ≤ 1)
     {aPoint bPoint : Canonical} (inA : (boxes a).Contains aPoint) (inB : (boxes b).Contains bPoint) :
     (rotate (interpolate first last parameter) aPoint).re < (rotate (interpolate first last parameter) bPoint).re := by
-  have preserved := quiet (Code.encode (a, b))
+  have preserved := quiet (Code.encodePair (a, b))
   unfold Quiet at preserved
   rw [Code.left_encode, Code.right_encode] at preserved
   exact before_interpolate initial (preserved outside initial) unit inA inB

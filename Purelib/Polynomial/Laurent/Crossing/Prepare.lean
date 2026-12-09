@@ -502,22 +502,27 @@ private def tryAnnulusWidths (path : Laurent.Path) (lo hi mid : Rational)
             Winding.Circle.raw (Boundary.Substitutions.prepare (scalePoly rOut pL)) -
               Winding.Circle.raw (Boundary.Substitutions.prepare (scalePoly rIn pL))
           if hDiff : rawDiff = 4 * (m : Int) then
+            let contact : CrossingContact path lo hi :=
+              { time := mid, point := z₀, multiplicity := m, cofactor
+                laws :=
+                  { proper := hOrd, lo_lt_time := hLoMid, time_lt_hi := hMidHi
+                    point_unit := unit, vanishes := hZero, mult_pos := mPos
+                    factorization := hFac, cofactor_ne_zero := hCofNe } }
             match dir, hRadSign with
             | .insideToOutside, hRadPos =>
                 match certifyUniform (radialPath pL 1 rOut) circleDepth,
                       certifyUniform (radialPath pR rIn 1) circleDepth with
                 | some uRadL, some uRadR =>
                     some
-                      { proper := hOrd, time := mid, lo_lt_time := hLoMid, time_lt_hi := hMidHi
-                        point := z₀, point_unit := unit, vanishes := hZero
-                        multiplicity := m, mult_pos := mPos, cofactor, factorization := hFac
-                        cofactor_ne_zero := hCofNe, direction := .insideToOutside
+                      { contact
+                        direction := .insideToOutside
                         radial_sign := hRadPos
-                        innerRadius := rIn, outerRadius := rOut
-                        inner_pos := rInPos, inner_lt_one := rInLt1, one_lt_outer := oneLtROut
-                        innerUniform := uIn, outerUniform := uOut
-                        radialLeft := uRadL, radialRight := uRadR
-                        annulus_raw_diff := hDiff }
+                        annulus :=
+                          { innerRadius := rIn, outerRadius := rOut
+                            inner_pos := rInPos, inner_lt_one := rInLt1, one_lt_outer := oneLtROut
+                            innerUniform := uIn, outerUniform := uOut
+                            radialLeft := uRadL, radialRight := uRadR
+                            annulus_raw_diff := hDiff } }
                 | _, _ => tryAnnulusWidths path lo hi mid hOrd hLoMid hMidHi z₀ unit hZero
                     m mPos cofactor hFac hCofNe .insideToOutside hRadPos circleDepth rest
             | .outsideToInside, hRadNeg =>
@@ -525,16 +530,15 @@ private def tryAnnulusWidths (path : Laurent.Path) (lo hi mid : Rational)
                       certifyUniform (radialPath pR 1 rOut) circleDepth with
                 | some uRadL, some uRadR =>
                     some
-                      { proper := hOrd, time := mid, lo_lt_time := hLoMid, time_lt_hi := hMidHi
-                        point := z₀, point_unit := unit, vanishes := hZero
-                        multiplicity := m, mult_pos := mPos, cofactor, factorization := hFac
-                        cofactor_ne_zero := hCofNe, direction := .outsideToInside
+                      { contact
+                        direction := .outsideToInside
                         radial_sign := hRadNeg
-                        innerRadius := rIn, outerRadius := rOut
-                        inner_pos := rInPos, inner_lt_one := rInLt1, one_lt_outer := oneLtROut
-                        innerUniform := uIn, outerUniform := uOut
-                        radialLeft := uRadL, radialRight := uRadR
-                        annulus_raw_diff := hDiff }
+                        annulus :=
+                          { innerRadius := rIn, outerRadius := rOut
+                            inner_pos := rInPos, inner_lt_one := rInLt1, one_lt_outer := oneLtROut
+                            innerUniform := uIn, outerUniform := uOut
+                            radialLeft := uRadL, radialRight := uRadR
+                            annulus_raw_diff := hDiff } }
                 | _, _ => tryAnnulusWidths path lo hi mid hOrd hLoMid hMidHi z₀ unit hZero
                     m mPos cofactor hFac hCofNe .outsideToInside hRadNeg circleDepth rest
           else
@@ -802,6 +806,12 @@ private def tryAnnulusWidthsHigher (path : Laurent.Path) (lo hi mid : Rational)
                       if rawOutL = rawOutM then
                         if rawInL = rawInR then
                           if rawOutL = rawOutR then
+            let contact : HigherOrderContact path lo hi :=
+              { time := mid, point := z₀, multiplicity := m, cofactor
+                laws :=
+                  { proper := hOrd, lo_lt_time := hLoMid, time_lt_hi := hMidHi
+                    point_unit := unit, vanishes := hZero, mult_pos := mPos
+                    factorization := hFac, cofactor_ne_zero := hCofNe } }
             match beh, behEq with
             | .insideToOutside, hBeh =>
                 match certifyUniform (radialPath pL 1 rOut) circleDepth,
@@ -811,15 +821,16 @@ private def tryAnnulusWidthsHigher (path : Laurent.Path) (lo hi mid : Rational)
                           certifyUniform (scalePath subPath shift rOut) circleDepth with
                     | some uIn, some uOut =>
                         some
-                          { proper := hOrd, time := mid, lo_lt_time := hLoMid, time_lt_hi := hMidHi
-                            point := z₀, point_unit := unit, vanishes := hZero
-                            multiplicity := m, mult_pos := mPos, cofactor, factorization := hFac
-                            cofactor_ne_zero := hCofNe, crossingOrder := order, order_pos := orderPos
-                            radialCoeff := coeff, radialCoeff_ne := coeffNe, behavior := .insideToOutside
-                            behavior_eq := hBeh, innerRadius := rIn, outerRadius := rOut
-                            inner_pos := rInPos, inner_lt_one := rInLt1, one_lt_outer := oneLtROut
-                            innerUniform := uIn, outerUniform := uOut
-                            radialLeft := uRadL, radialRight := uRadR, annulus_raw_diff := hDiff }
+                          { contact
+                            jet :=
+                              { crossingOrder := order, order_pos := orderPos
+                                radialCoeff := coeff, radialCoeff_ne := coeffNe
+                                behavior := .insideToOutside, behavior_eq := hBeh }
+                            annulus :=
+                              { innerRadius := rIn, outerRadius := rOut
+                                inner_pos := rInPos, inner_lt_one := rInLt1, one_lt_outer := oneLtROut
+                                innerUniform := uIn, outerUniform := uOut
+                                radialLeft := uRadL, radialRight := uRadR, annulus_raw_diff := hDiff } }
                     | _, _ => retry
                 | _, _ => retry
             | .outsideToInside, hBeh =>
@@ -830,15 +841,16 @@ private def tryAnnulusWidthsHigher (path : Laurent.Path) (lo hi mid : Rational)
                           certifyUniform (scalePath subPath shift rOut) circleDepth with
                     | some uIn, some uOut =>
                         some
-                          { proper := hOrd, time := mid, lo_lt_time := hLoMid, time_lt_hi := hMidHi
-                            point := z₀, point_unit := unit, vanishes := hZero
-                            multiplicity := m, mult_pos := mPos, cofactor, factorization := hFac
-                            cofactor_ne_zero := hCofNe, crossingOrder := order, order_pos := orderPos
-                            radialCoeff := coeff, radialCoeff_ne := coeffNe, behavior := .outsideToInside
-                            behavior_eq := hBeh, innerRadius := rIn, outerRadius := rOut
-                            inner_pos := rInPos, inner_lt_one := rInLt1, one_lt_outer := oneLtROut
-                            innerUniform := uIn, outerUniform := uOut
-                            radialLeft := uRadL, radialRight := uRadR, annulus_raw_diff := hDiff }
+                          { contact
+                            jet :=
+                              { crossingOrder := order, order_pos := orderPos
+                                radialCoeff := coeff, radialCoeff_ne := coeffNe
+                                behavior := .outsideToInside, behavior_eq := hBeh }
+                            annulus :=
+                              { innerRadius := rIn, outerRadius := rOut
+                                inner_pos := rInPos, inner_lt_one := rInLt1, one_lt_outer := oneLtROut
+                                innerUniform := uIn, outerUniform := uOut
+                                radialLeft := uRadL, radialRight := uRadR, annulus_raw_diff := hDiff } }
                     | _, _ => retry
                 | _, _ => retry
             | .innerTangency, hBeh =>
@@ -849,15 +861,16 @@ private def tryAnnulusWidthsHigher (path : Laurent.Path) (lo hi mid : Rational)
                           certifyUniform (scalePath subPath shift rOut) circleDepth with
                     | some uIn, some uOut =>
                         some
-                          { proper := hOrd, time := mid, lo_lt_time := hLoMid, time_lt_hi := hMidHi
-                            point := z₀, point_unit := unit, vanishes := hZero
-                            multiplicity := m, mult_pos := mPos, cofactor, factorization := hFac
-                            cofactor_ne_zero := hCofNe, crossingOrder := order, order_pos := orderPos
-                            radialCoeff := coeff, radialCoeff_ne := coeffNe, behavior := .innerTangency
-                            behavior_eq := hBeh, innerRadius := rIn, outerRadius := rOut
-                            inner_pos := rInPos, inner_lt_one := rInLt1, one_lt_outer := oneLtROut
-                            innerUniform := uIn, outerUniform := uOut
-                            radialLeft := uRadL, radialRight := uRadR, annulus_raw_diff := hDiff }
+                          { contact
+                            jet :=
+                              { crossingOrder := order, order_pos := orderPos
+                                radialCoeff := coeff, radialCoeff_ne := coeffNe
+                                behavior := .innerTangency, behavior_eq := hBeh }
+                            annulus :=
+                              { innerRadius := rIn, outerRadius := rOut
+                                inner_pos := rInPos, inner_lt_one := rInLt1, one_lt_outer := oneLtROut
+                                innerUniform := uIn, outerUniform := uOut
+                                radialLeft := uRadL, radialRight := uRadR, annulus_raw_diff := hDiff } }
                     | _, _ => retry
                 | _, _ => retry
             | .outerTangency, hBeh =>
@@ -868,15 +881,16 @@ private def tryAnnulusWidthsHigher (path : Laurent.Path) (lo hi mid : Rational)
                           certifyUniform (scalePath subPath shift rOut) circleDepth with
                     | some uIn, some uOut =>
                         some
-                          { proper := hOrd, time := mid, lo_lt_time := hLoMid, time_lt_hi := hMidHi
-                            point := z₀, point_unit := unit, vanishes := hZero
-                            multiplicity := m, mult_pos := mPos, cofactor, factorization := hFac
-                            cofactor_ne_zero := hCofNe, crossingOrder := order, order_pos := orderPos
-                            radialCoeff := coeff, radialCoeff_ne := coeffNe, behavior := .outerTangency
-                            behavior_eq := hBeh, innerRadius := rIn, outerRadius := rOut
-                            inner_pos := rInPos, inner_lt_one := rInLt1, one_lt_outer := oneLtROut
-                            innerUniform := uIn, outerUniform := uOut
-                            radialLeft := uRadL, radialRight := uRadR, annulus_raw_diff := hDiff }
+                          { contact
+                            jet :=
+                              { crossingOrder := order, order_pos := orderPos
+                                radialCoeff := coeff, radialCoeff_ne := coeffNe
+                                behavior := .outerTangency, behavior_eq := hBeh }
+                            annulus :=
+                              { innerRadius := rIn, outerRadius := rOut
+                                inner_pos := rInPos, inner_lt_one := rInLt1, one_lt_outer := oneLtROut
+                                innerUniform := uIn, outerUniform := uOut
+                                radialLeft := uRadL, radialRight := uRadR, annulus_raw_diff := hDiff } }
                     | _, _ => retry
                 | _, _ => retry
                           else retry

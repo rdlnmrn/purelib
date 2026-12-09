@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Fin
 import Purelib.Data.List.Append
-public import Purelib.Data.List.OfFn.Basic
+import Purelib.Data.List.OfFn.Basic
 
 import Purelib.Integration.Path.Dyadic.DyadicTrace
 public import Purelib.Integration.Path.JoinedTrace

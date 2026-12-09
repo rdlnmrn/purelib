@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Dynamics.Interval.Entropy.OrbitFamily
-public import Purelib.Dynamics.Interval.Markov.Pullback
+import Purelib.Dynamics.Interval.Markov.Pullback
 import Purelib.Approximation.Gaussian.Equivalence.Observation
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
 import Purelib.Data.Gaussian.Norm.Coordinates

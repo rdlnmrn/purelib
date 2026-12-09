@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Lift.Bernstein.Spatial.Tangent
-public import Purelib.Approximation.Rational.Bernstein.Triangle.Metric.Curvature
-public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod.Observation.Scale
+public import Purelib.Geometry.Surfaces.Bernstein.Metric.Curvature
+import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod.Observation.Scale
 import Purelib.Data.List.Rat.Linear
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Arithmetic

@@ -77,30 +77,49 @@ end
 
 set_option genInjectivity false in
 open Purelib.Approximation in
+/-- Target positivity and defining equations for an inverse-accuracy request. -/
+structure InverseRequestLaws (channel : RootChannel model point) (target : Coordinate) (floor : Nat)
+    (upper residualTarget rootTarget : Coordinate)
+    (comparison : Gaussian.Equivalence.Comparison
+      (channel.samples.approximation channel.small channel.inside)
+      (Gaussian.Name.Sampling.approximation channel.certificate.value.name) floor floor rootTarget)
+    (residualIndex index : Nat) : Prop where
+  /-- The requested squared inverse error is strictly positive. -/
+  positive : 0 < target
+  /-- The cached ceiling is the original channel's inverse bound. -/
+  upper_eq : upper = (inverseBound channel)
+  /-- The residual tolerance is one quarter of the target times the root's squared apartness lower bound. -/
+  residualTarget_eq : residualTarget = target * channel.certificate.apart.certificate.lowerSq / 4
+  /-- The comparison tolerance divides the residual target by the cached inverse ceiling plus one. -/
+  rootTarget_eq : rootTarget = residualTarget / (upper + 1)
+  /-- The residual stage is the original geometric search from the requested floor. -/
+  residualIndex_eq : residualIndex = Rational.Geometric.Search.firstQuarterBelow model.bound floor residualTarget
+  /-- The retained model stage is the maximum of the residual stage and comparison's left stage. -/
+  index_eq : index = max residualIndex comparison.leftIndex
+
+set_option genInjectivity false in
+open Purelib.Approximation in
 /-- A finite accuracy request comparing the retained inverse polynomial with its operational root inverse.
 
 The record caches residual and root-comparison targets, the original comparison, the geometric residual stage, and a
 model stage dominating both retained requirements. Its indices preserve the requested floor. -/
 structure InverseRequest (channel : RootChannel model point) (target : Coordinate) (floor : Nat) where
-  /-- The requested squared inverse error is strictly positive. -/ positive : 0 < target
-  /-- The cached uniform inverse-value ceiling. -/ upper : Coordinate
-  /-- The cached ceiling is the original channel's inverse bound. -/ upper_eq : upper = (inverseBound channel)
-  /-- The retained polynomial residual tolerance. -/ residualTarget : Coordinate
-  /-- The residual tolerance is one quarter of the target times the root's squared apartness lower bound. -/
-    residualTarget_eq : residualTarget = target * channel.certificate.apart.certificate.lowerSq / 4
-  /-- The retained tolerance for the root-sample comparison. -/ rootTarget : Coordinate
-  /-- The comparison tolerance divides the residual target by the cached inverse ceiling plus one. -/ rootTarget_eq :
-    rootTarget = residualTarget / (upper + 1)
-  /-- The actual comparison of retained Newton samples and root-name readings at the requested floor. -/ comparison :
-    Gaussian.Equivalence.Comparison
+  /-- The cached uniform inverse-value ceiling. -/
+  upper : Coordinate
+  /-- The retained polynomial residual tolerance. -/
+  residualTarget : Coordinate
+  /-- The retained tolerance for the root-sample comparison. -/
+  rootTarget : Coordinate
+  /-- The actual comparison of retained Newton samples and root-name readings at the requested floor. -/
+  comparison : Gaussian.Equivalence.Comparison
     (channel.samples.approximation channel.small channel.inside)
     (Gaussian.Name.Sampling.approximation channel.certificate.value.name) floor floor rootTarget
-  /-- The selected finite model stage for the polynomial residual. -/ residualIndex : Nat
-  /-- The residual stage is the original geometric search from the requested floor. -/ residualIndex_eq : residualIndex
-    = Rational.Geometric.Search.firstQuarterBelow model.bound floor residualTarget
-  /-- The model stage paying both the residual and sample-comparison requirements. -/ index : Nat
-  /-- The retained model stage is the maximum of the residual stage and comparison's left stage. -/ index_eq : index =
-    max residualIndex comparison.leftIndex
+  /-- The selected finite model stage for the polynomial residual. -/
+  residualIndex : Nat
+  /-- The model stage paying both the residual and sample-comparison requirements. -/
+  index : Nat
+  /-- The positivity and defining equations for this request. -/
+  laws : InverseRequestLaws channel target floor upper residualTarget rootTarget comparison residualIndex index
 
 constructive_injectivity InverseRequest
 
@@ -123,10 +142,39 @@ stage combines the geometric search with the original comparison stage. -/
     (Arithmetic.add_pos_of_nonneg_of_pos_direct (inverseBound_nonnegative channel) (by decide))
   let comparison := channel.samples_equivalent.compare floor floor rootTarget rootPositive
   let residualIndex := Rational.Geometric.Search.firstQuarterBelow model.bound floor residualTarget
-  ⟨positive, upper, rfl, residualTarget, rfl, rootTarget, rfl, comparison, residualIndex, rfl,
-    max residualIndex comparison.leftIndex, rfl⟩
+  ⟨upper, residualTarget, rootTarget, comparison, residualIndex, max residualIndex comparison.leftIndex,
+    ⟨positive, rfl, rfl, rfl, rfl, rfl⟩⟩
 
 variable {channel : RootChannel model point} {target : Coordinate} {floor : Nat}
+
+/-- The requested squared inverse error is strictly positive. -/
+theorem positive (request : InverseRequest channel target floor) : 0 < target :=
+  request.laws.positive
+
+/-- The cached ceiling is the original channel's inverse bound. -/
+theorem upper_eq (request : InverseRequest channel target floor) : request.upper = (inverseBound channel) :=
+  request.laws.upper_eq
+
+/-- The residual tolerance is one quarter of the target times the root's squared apartness lower bound. -/
+theorem residualTarget_eq (request : InverseRequest channel target floor) :
+    request.residualTarget = target * channel.certificate.apart.certificate.lowerSq / 4 :=
+  request.laws.residualTarget_eq
+
+/-- The comparison tolerance divides the residual target by the cached inverse ceiling plus one. -/
+theorem rootTarget_eq (request : InverseRequest channel target floor) :
+    request.rootTarget = request.residualTarget / (request.upper + 1) :=
+  request.laws.rootTarget_eq
+
+open Purelib.Approximation in
+/-- The residual stage is the original geometric search from the requested floor. -/
+theorem residualIndex_eq (request : InverseRequest channel target floor) :
+    request.residualIndex = Rational.Geometric.Search.firstQuarterBelow model.bound floor request.residualTarget :=
+  request.laws.residualIndex_eq
+
+/-- The retained model stage is the maximum of the residual stage and comparison's left stage. -/
+theorem index_eq (request : InverseRequest channel target floor) :
+    request.index = max request.residualIndex request.comparison.leftIndex :=
+  request.laws.index_eq
 
 /-- The retained model stage respects the requested floor.
 

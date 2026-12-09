@@ -66,35 +66,76 @@ abbrev NamedEquivalent := Purelib.Approximation.Gaussian.Equivalence.NamedEquiva
 
 set_option genInjectivity false in
 open Purelib.Polynomial.Dense.Gaussian in
+/-- Movement bounds and defining equations for a fixed root-box budget. -/
+structure BudgetLaws {source : Gaussian} (owner : Owner source)
+    (movement sourceClearance majorant margin clearance : Coordinate) : Prop where
+  /-- The original movement allowance is nonnegative. -/
+  movement_nonnegative : 0 ≤ movement
+  /-- The movement allowance is strictly smaller than the original source contour clearance. -/
+  movement_lt : movement < owner.track.initial.clearance.bound
+  /-- The cache equals the exact original initial contour-clearance bound. -/
+  sourceClearance_eq : sourceClearance = owner.track.initial.clearance.bound
+  /-- The cache equals the exact original dense polynomial box majorant. -/
+  majorant_eq : majorant =
+    Bounds.Box.denseEvalNormMajorant (SquareRootReconditioning.rootPolynomial source) owner.track.initial.box
+  /-- The margin equals the cached source clearance minus the retained movement. -/
+  margin_eq : margin = sourceClearance - movement
+  /-- The target clearance equals the squared retained margin divided by four times the original majorant. -/
+  clearance_eq : clearance = margin ^ 2 / (4 * majorant)
+
+set_option genInjectivity false in
 /-- Cached movement and target-clearance bounds for the exact initial box of an original root owner.
 
 The nonnegative movement lies below the original contour clearance. Exact equations retain the polynomial norm majorant,
 remaining margin and squared-margin clearance used at every permitted target. -/
 structure Budget {source : Gaussian} (owner : Owner source) where
-  /-- The retained upper bound on squared source-to-target parameter movement. -/ movement : Coordinate
-  /-- The original movement allowance is nonnegative. -/ movement_nonnegative : 0 ≤ movement
-  /-- The movement allowance is strictly smaller than the original source contour clearance. -/ movement_lt : movement <
-    owner.track.initial.clearance.bound
-  /-- The cached contour clearance of the original source owner's initial box. -/ sourceClearance : Coordinate
-  /-- The cache equals the exact original initial contour-clearance bound. -/ sourceClearance_eq : sourceClearance =
-    owner.track.initial.clearance.bound
-  /-- The cached dense squared-norm majorant of the original source root polynomial on its initial box. -/ majorant :
-    Coordinate
-  /-- The cache equals the exact original dense polynomial box majorant. -/ majorant_eq : majorant =
-    Bounds.Box.denseEvalNormMajorant
-    (SquareRootReconditioning.rootPolynomial source) owner.track.initial.box
-  /-- The retained boundary margin after paying the full movement allowance. -/ margin : Coordinate
-  /-- The margin equals the cached source clearance minus the retained movement. -/ margin_eq : margin = sourceClearance
-    - movement
-  /-- The retained common positive target-clearance bound on the original fixed box. -/ clearance : Coordinate
-  /-- The target clearance equals the squared retained margin divided by four times the original majorant. -/
-    clearance_eq : clearance = margin ^ 2 / (4 * majorant)
+  /-- The retained upper bound on squared source-to-target parameter movement. -/
+  movement : Coordinate
+  /-- The cached contour clearance of the original source owner's initial box. -/
+  sourceClearance : Coordinate
+  /-- The cached dense squared-norm majorant of the original source root polynomial on its initial box. -/
+  majorant : Coordinate
+  /-- The retained boundary margin after paying the full movement allowance. -/
+  margin : Coordinate
+  /-- The retained common positive target-clearance bound on the original fixed box. -/
+  clearance : Coordinate
+  /-- The movement bounds and defining equations for this budget. -/
+  laws : BudgetLaws owner movement sourceClearance majorant margin clearance
 
 constructive_injectivity Budget
 
 namespace Budget
 
 variable {source : Gaussian} {owner : Owner source}
+
+/-- The original movement allowance is nonnegative. -/
+theorem movement_nonnegative (budget : Budget owner) : 0 ≤ budget.movement :=
+  budget.laws.movement_nonnegative
+
+/-- The movement allowance is strictly smaller than the original source contour clearance. -/
+theorem movement_lt (budget : Budget owner) : budget.movement < owner.track.initial.clearance.bound :=
+  budget.laws.movement_lt
+
+/-- The cache equals the exact original initial contour-clearance bound. -/
+theorem sourceClearance_eq (budget : Budget owner) :
+    budget.sourceClearance = owner.track.initial.clearance.bound :=
+  budget.laws.sourceClearance_eq
+
+open Purelib.Polynomial.Dense.Gaussian in
+/-- The cache equals the exact original dense polynomial box majorant. -/
+theorem majorant_eq (budget : Budget owner) :
+    budget.majorant =
+      Bounds.Box.denseEvalNormMajorant (SquareRootReconditioning.rootPolynomial source) owner.track.initial.box :=
+  budget.laws.majorant_eq
+
+/-- The margin equals the cached source clearance minus the retained movement. -/
+theorem margin_eq (budget : Budget owner) : budget.margin = budget.sourceClearance - budget.movement :=
+  budget.laws.margin_eq
+
+/-- The target clearance equals the squared retained margin divided by four times the original majorant. -/
+theorem clearance_eq (budget : Budget owner) :
+    budget.clearance = budget.margin ^ 2 / (4 * budget.majorant) :=
+  budget.laws.clearance_eq
 
 section
 open Purelib.Polynomial.Dense.Gaussian
@@ -109,7 +150,7 @@ formula without replacing the owner or box. -/
     (SquareRootReconditioning.rootPolynomial source) owner.track.initial.box
   let margin := sourceClearance - movement
   let clearance := margin ^ 2 / (4 * majorant)
-  ⟨movement, nonnegative, small, sourceClearance, rfl, majorant, rfl, margin, rfl, clearance, rfl⟩
+  ⟨movement, sourceClearance, majorant, margin, clearance, ⟨nonnegative, small, rfl, rfl, rfl, rfl⟩⟩
 
 /-- The cached dense polynomial squared-norm majorant is strictly positive. -/
 theorem majorant_positive (budget : Budget owner) : 0 < budget.majorant := by

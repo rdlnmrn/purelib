@@ -1,6 +1,7 @@
 module
+import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Embedding
 
-public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Embedding.Support
+import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Embedding.Support
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Lift
 import Purelib.Data.Fin.Bijection.Transposition
 import Purelib.Geometry.Space.Box.Partition.Tetrahedra.Intersection.Facet

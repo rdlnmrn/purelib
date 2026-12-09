@@ -298,6 +298,42 @@ variable {K : Type*} [ExplicitField K]
 section
 
 set_option genInjectivity false in
+/-- Additive one-parameter subgroup laws for a fixed-axis parabolic rotation family. -/
+structure NullAxisParabolicGroupLaws (oneNonzero : (1 : K) ≠ 0) (axis : Coordinates3.Vector K)
+    (axisNull : (TernaryForm.minkowski oneNonzero).IsNull axis)
+    (rotation : K → (TernaryForm.minkowski oneNonzero).SpecialOrthogonal) : Prop where
+  /-- Every family member is exactly the stated parameterized null-axis Clifford rotation. -/
+  rotation_spec : ∀ parameter : K,
+    rotation parameter = parabolicRotationAt oneNonzero axis axisNull parameter
+  /-- The family member at zero is the identity. -/
+  rotation_zero : rotation 0 = SpecialOrthogonal.identity (TernaryForm.minkowski oneNonzero)
+  /-- Parameter addition corresponds to the row-order product of rotations. -/
+  rotation_add : ∀ left right : K,
+    rotation (left + right) = SpecialOrthogonal.mul (rotation left) (rotation right)
+  /-- Parameter negation corresponds to rotation inversion. -/
+  rotation_neg : ∀ parameter : K,
+    rotation (-parameter) = SpecialOrthogonal.inverse (rotation parameter)
+
+set_option genInjectivity false in
+/-- Geometric action, unipotence, zero-handedness and injectivity laws for a null-axis parabolic family. -/
+structure NullAxisParabolicProperties (oneNonzero : (1 : K) ≠ 0) (axis : Coordinates3.Vector K)
+    (rotation : K → (TernaryForm.minkowski oneNonzero).SpecialOrthogonal) : Prop where
+  /-- Every retained family member fixes the original null axis. -/
+  fixedAxis : ∀ parameter : K, (Isometry.act (rotation parameter).toIsometry) axis = axis
+  /-- Every parameter has characteristic polynomial `(X - 1)³`. -/
+  characteristicUnipotent : ∀ parameter X : K,
+    Matrix3.characteristicValue (rotation parameter).matrix X = (X - 1) ^ 3
+  /-- Every parameter and perpendicular transversal give zero handedness on the retained axis. -/
+  handednessZero : ∀ (parameter : K) (transversal : Coordinates3.Vector K),
+    (TernaryForm.minkowski oneNonzero).Perpendicular transversal axis →
+      Handedness.handednessDet axis transversal (rotation parameter).matrix = 0
+  /-- Every nonzero parameter gives a matrix different from the identity. -/
+  nonidentity : ∀ parameter : K, parameter ≠ 0 →
+    (rotation parameter).matrix ≠ Matrix3.identity
+  /-- The retained parameter-to-rotation map is injective. -/
+  injective : Function.Injective rotation
+
+set_option genInjectivity false in
 /-- An explicit additive one-parameter subgroup on a fixed nonzero null axis.
 
 The original fixed axis supplies every retained rotation. The zero, addition,
@@ -305,39 +341,83 @@ inversion and injectivity certificates concern the same parameterized family. -/
 structure NullAxisParabolicFamily
   [DecidableEq K]
     (oneNonzero : (1 : K) ≠ 0) (twoNonzero : (2 : K) ≠ 0) where
-  /-- The retained original Minkowski null axis. -/ axis : Coordinates3.Vector K
-  /-- The retained axis has zero Minkowski quadrance. -/ axisNull : (TernaryForm.minkowski oneNonzero).IsNull axis
-  /-- The retained axis is a nonzero vector. -/ axisNonzero : axis ≠ Coordinates3.Vector.zero
-  /-- The retained special orthogonal rotation at each scalar parameter. -/ rotation : K → (TernaryForm.minkowski
-    oneNonzero).SpecialOrthogonal
-  /-- Every family member is exactly the stated parameterized null-axis Clifford rotation. -/ rotation_spec : ∀
-    parameter : K,
-    rotation parameter = parabolicRotationAt oneNonzero
-      axis axisNull parameter
-  /-- The family member at zero is the identity. -/ rotation_zero : rotation 0 =
-    SpecialOrthogonal.identity
-      (TernaryForm.minkowski oneNonzero)
-  /-- Parameter addition corresponds to the row-order product of rotations. -/ rotation_add : ∀ left right : K,
-    rotation (left + right) =
-      SpecialOrthogonal.mul (rotation left) (rotation right)
-  /-- Parameter negation corresponds to rotation inversion. -/ rotation_neg : ∀ parameter : K,
-    rotation (-parameter) =
-      SpecialOrthogonal.inverse (rotation parameter)
-  /-- Every retained family member fixes the original null axis. -/
-  fixedAxis : ∀ parameter : K, (Isometry.act (rotation
-    parameter).toIsometry) axis = axis
-  /-- Every parameter has characteristic polynomial `(X - 1)³`. -/ characteristicUnipotent : ∀ parameter X : K,
-    Matrix3.characteristicValue (rotation parameter).matrix X = (X - 1) ^ 3
-  /-- Every parameter and perpendicular transversal give zero handedness on the retained axis. -/ handednessZero : ∀
-    (parameter : K) (transversal : Coordinates3.Vector K),
-    (TernaryForm.minkowski oneNonzero).Perpendicular transversal axis →
-      Handedness.handednessDet axis transversal (rotation parameter).matrix = 0
-  /-- Every nonzero parameter gives a matrix different from the identity. -/ nonidentity : ∀ parameter : K, parameter ≠
-    0 →
-    (rotation parameter).matrix ≠ Matrix3.identity
-  /-- The retained parameter-to-rotation map is injective. -/ injective : Function.Injective rotation
+  /-- The retained original Minkowski null axis. -/
+  axis : Coordinates3.Vector K
+  /-- The retained axis has zero Minkowski quadrance. -/
+  axisNull : (TernaryForm.minkowski oneNonzero).IsNull axis
+  /-- The retained axis is a nonzero vector. -/
+  axisNonzero : axis ≠ Coordinates3.Vector.zero
+  /-- The retained special orthogonal rotation at each scalar parameter. -/
+  rotation : K → (TernaryForm.minkowski oneNonzero).SpecialOrthogonal
+  /-- Formula, identity, addition and inversion laws for the rotation family. -/
+  groupLaws : NullAxisParabolicGroupLaws oneNonzero axis axisNull rotation
+  /-- Fixed-axis, unipotence, handedness, nonidentity and injectivity laws for the family. -/
+  properties : NullAxisParabolicProperties oneNonzero axis rotation
 
 constructive_injectivity NullAxisParabolicFamily
+
+namespace NullAxisParabolicFamily
+
+/-- Every family member is exactly the stated parameterized null-axis Clifford rotation. -/
+theorem rotation_spec [DecidableEq K] {oneNonzero : (1 : K) ≠ 0} {twoNonzero : (2 : K) ≠ 0}
+    (family : NullAxisParabolicFamily oneNonzero twoNonzero) :
+    ∀ parameter : K,
+      family.rotation parameter = parabolicRotationAt oneNonzero family.axis family.axisNull parameter :=
+  family.groupLaws.rotation_spec
+
+/-- The family member at zero is the identity. -/
+theorem rotation_zero [DecidableEq K] {oneNonzero : (1 : K) ≠ 0} {twoNonzero : (2 : K) ≠ 0}
+    (family : NullAxisParabolicFamily oneNonzero twoNonzero) :
+    family.rotation 0 = SpecialOrthogonal.identity (TernaryForm.minkowski oneNonzero) :=
+  family.groupLaws.rotation_zero
+
+/-- Parameter addition corresponds to the row-order product of rotations. -/
+theorem rotation_add [DecidableEq K] {oneNonzero : (1 : K) ≠ 0} {twoNonzero : (2 : K) ≠ 0}
+    (family : NullAxisParabolicFamily oneNonzero twoNonzero) :
+    ∀ left right : K,
+      family.rotation (left + right) = SpecialOrthogonal.mul (family.rotation left) (family.rotation right) :=
+  family.groupLaws.rotation_add
+
+/-- Parameter negation corresponds to rotation inversion. -/
+theorem rotation_neg [DecidableEq K] {oneNonzero : (1 : K) ≠ 0} {twoNonzero : (2 : K) ≠ 0}
+    (family : NullAxisParabolicFamily oneNonzero twoNonzero) :
+    ∀ parameter : K,
+      family.rotation (-parameter) = SpecialOrthogonal.inverse (family.rotation parameter) :=
+  family.groupLaws.rotation_neg
+
+/-- Every retained family member fixes the original null axis. -/
+theorem fixedAxis [DecidableEq K] {oneNonzero : (1 : K) ≠ 0} {twoNonzero : (2 : K) ≠ 0}
+    (family : NullAxisParabolicFamily oneNonzero twoNonzero) :
+    ∀ parameter : K, (Isometry.act (family.rotation parameter).toIsometry) family.axis = family.axis :=
+  family.properties.fixedAxis
+
+/-- Every parameter has characteristic polynomial `(X - 1)³`. -/
+theorem characteristicUnipotent [DecidableEq K] {oneNonzero : (1 : K) ≠ 0} {twoNonzero : (2 : K) ≠ 0}
+    (family : NullAxisParabolicFamily oneNonzero twoNonzero) :
+    ∀ parameter X : K, Matrix3.characteristicValue (family.rotation parameter).matrix X = (X - 1) ^ 3 :=
+  family.properties.characteristicUnipotent
+
+/-- Every parameter and perpendicular transversal give zero handedness on the retained axis. -/
+theorem handednessZero [DecidableEq K] {oneNonzero : (1 : K) ≠ 0} {twoNonzero : (2 : K) ≠ 0}
+    (family : NullAxisParabolicFamily oneNonzero twoNonzero) :
+    ∀ (parameter : K) (transversal : Coordinates3.Vector K),
+      (TernaryForm.minkowski oneNonzero).Perpendicular transversal family.axis →
+        Handedness.handednessDet family.axis transversal (family.rotation parameter).matrix = 0 :=
+  family.properties.handednessZero
+
+/-- Every nonzero parameter gives a matrix different from the identity. -/
+theorem nonidentity [DecidableEq K] {oneNonzero : (1 : K) ≠ 0} {twoNonzero : (2 : K) ≠ 0}
+    (family : NullAxisParabolicFamily oneNonzero twoNonzero) :
+    ∀ parameter : K, parameter ≠ 0 → (family.rotation parameter).matrix ≠ Matrix3.identity :=
+  family.properties.nonidentity
+
+/-- The retained parameter-to-rotation map is injective. -/
+theorem injective [DecidableEq K] {oneNonzero : (1 : K) ≠ 0} {twoNonzero : (2 : K) ≠ 0}
+    (family : NullAxisParabolicFamily oneNonzero twoNonzero) :
+    Function.Injective family.rotation :=
+  family.properties.injective
+
+end NullAxisParabolicFamily
 
 end
 end Purelib.Geometry.Rotations.Ternary.Split.Parabolic.MinkowskiClifford
@@ -1080,27 +1160,18 @@ def nullAxisParabolicFamily [DecidableEq K]
   axisNull := null
   axisNonzero := nonzero
   rotation := parabolicRotationAt oneNonzero axis null
-  rotation_spec := fun _ => rfl
-  rotation_zero := parabolicRotationAt_zero oneNonzero axis
-    null
-  rotation_add := parabolicRotationAt_add oneNonzero axis
-    null
-  rotation_neg := parabolicRotationAt_neg oneNonzero axis
-    null
-  fixedAxis := parabolicRotationAt_fixedAxis oneNonzero
-    axis null
-  characteristicUnipotent :=
-    parabolicRotationAt_characteristic oneNonzero axis null
-  handednessZero := fun parameter transversal perpendicular =>
-    parabolicRotationAt_handedness_zero oneNonzero axis
-      transversal null
-      perpendicular parameter
-  nonidentity :=
-    parabolicRotationAt_nonidentity oneNonzero twoNonzero
-      axis null nonzero
-  injective :=
-    parabolicRotationAt_injective oneNonzero twoNonzero
-      axis null nonzero
+  groupLaws :=
+    { rotation_spec := fun _ => rfl
+      rotation_zero := parabolicRotationAt_zero oneNonzero axis null
+      rotation_add := parabolicRotationAt_add oneNonzero axis null
+      rotation_neg := parabolicRotationAt_neg oneNonzero axis null }
+  properties :=
+    { fixedAxis := parabolicRotationAt_fixedAxis oneNonzero axis null
+      characteristicUnipotent := parabolicRotationAt_characteristic oneNonzero axis null
+      handednessZero := fun parameter transversal perpendicular =>
+        parabolicRotationAt_handedness_zero oneNonzero axis transversal null perpendicular parameter
+      nonidentity := parabolicRotationAt_nonidentity oneNonzero twoNonzero axis null nonzero
+      injective := parabolicRotationAt_injective oneNonzero twoNonzero axis null nonzero }
 end
 end Purelib.Geometry.Rotations.Ternary.Split.Parabolic.MinkowskiClifford
 

@@ -1,4 +1,5 @@
 module
+import Purelib.Data.List.Append
 
 public import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Basic
 public import Purelib.Computation.Query.Boundary

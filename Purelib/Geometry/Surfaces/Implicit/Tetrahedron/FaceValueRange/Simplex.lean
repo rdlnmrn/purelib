@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.FaceValueRange
 public import Purelib.Polynomial.Multivariate.Rational.CoefficientPartition
-public import Purelib.Polynomial.Multivariate.Rational.Homogeneous.Composition
+import Purelib.Polynomial.Multivariate.Rational.Homogeneous.Composition
 import Purelib.Algebra.FiniteSum.Fin
 
 /-!

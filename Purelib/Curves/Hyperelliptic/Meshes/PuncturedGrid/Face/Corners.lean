@@ -13,7 +13,6 @@ import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Init.Prelude

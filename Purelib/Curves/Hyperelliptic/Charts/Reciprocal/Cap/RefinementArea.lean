@@ -34,6 +34,7 @@ import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Rational.Affine.ReciprocalRadial
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Rat.Fraction.Order
@@ -63,6 +64,8 @@ The existing energy cache supplies the polynomial and its finite coefficient
 and Taylor bounds. These control every actual inverse source arc, and hence
 the area difference between any coarse depth and any further finite depth.
 -/
+
+open Purelib.Geometry.Rational.Affine
 
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RefinementArea
 
@@ -153,8 +156,8 @@ theorem inverse_arc_increment_le (bounds : EnergyBounds sample) {first
     (side : PreparedBoundarySegments.SameSide (Branches.Cuts.Ambient curve) first last)
     {left right : Fraction.Rational} (leftUnit : 0 ≤ left ∧ left ≤ 1) (rightUnit : 0 ≤ right ∧ right ≤ 1) :
     Gaussian.Norm.Basic.normSq (sample.primitive.value.eval
-      ((ReciprocalRadialGeometry.source first last right)⁻¹) -
-      sample.primitive.value.eval ((ReciprocalRadialGeometry.source first last left)⁻¹))
+      ((ReciprocalRadial.source first last right)⁻¹) -
+      sample.primitive.value.eval ((ReciprocalRadial.source first last left)⁻¹))
         ≤ arcSlope bounds * (right - left) ^ 2 := by
   have leftDisk := ReciprocalExteriorCollar.inverse_inDisk curve
     (ReciprocalRadialGeometry.source_boundary firstInside lastInside side leftUnit)
@@ -182,7 +185,7 @@ theorem arc_refinement_bound (bounds : EnergyBounds sample) {first last
         quarterRadius (areaScale bounds)
         coarse := by
   have estimate := Path.Dyadic.DyadicAreaRefinement.dyadicArea_refinement_bound
-    (fun parameter => sample.primitive.value.eval ((ReciprocalRadialGeometry.source
+    (fun parameter => sample.primitive.value.eval ((ReciprocalRadial.source
       first last parameter)⁻¹))
     (arcSlope_nonnegative bounds) (fun _ _ leftUnit rightUnit =>
       inverse_arc_increment_le bounds firstInside lastInside side
@@ -194,7 +197,7 @@ theorem arc_refinement_bound (bounds : EnergyBounds sample) {first last
 /-- The affine source segment between an original centered parent's endpoints is exactly its retained point map. -/
 private theorem parent_source (parent : Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)
   (parameter : Fraction.Rational) :
-    ReciprocalRadialGeometry.source (parent.edge.point 0) (parent.edge.point 1)
+    ReciprocalRadial.source (parent.edge.point 0) (parent.edge.point 1)
       parameter = parent.edge.point parameter := by
   change parent.edge.localSegment.pointAt 0 + Gaussian.Scale.scale parameter
     (parent.edge.localSegment.pointAt 1 - parent.edge.localSegment.pointAt 0) = parent.edge.localSegment.pointAt

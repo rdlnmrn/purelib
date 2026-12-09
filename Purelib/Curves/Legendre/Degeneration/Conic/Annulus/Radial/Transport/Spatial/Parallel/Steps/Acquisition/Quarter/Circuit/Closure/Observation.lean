@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Circuit.Closure
-public import Purelib.Riemann.Paths.OwnerTraceReadings.Observation
+import Purelib.Riemann.Paths.OwnerTraceReadings.Observation
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Observation.OwnerPath
 import Purelib.Data.Rat.AccuracyRequest
 

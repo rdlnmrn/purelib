@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Nat.Order
-meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Rational.Budget.Aggregate
@@ -47,7 +46,7 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RequestedStandar
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PathChartRoutes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SignedFaceChartRequests
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.SegmentAxisGroups
-public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.WordPoints
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.WordPoints
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.SourceAncestry
 import Init.Data.List.Basic
 import Init.Data.List.OfFn
@@ -212,98 +211,112 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.BoundaryReadings
 
 set_option genInjectivity false in
+/-- Nominal routing and seam payload for one standard boundary side, parameterized abstractly so structure generation
+does not repeat the ambient hyperelliptic telescope. -/
+structure SideRouting.{u₁, u₂, u₃, u₄}
+    (Word : Type u₁) (Ancestry : Prop)
+    (RouteReq : Word → Type u₂) (Routes : ∀ w, RouteReq w → Type u₃)
+    (RoutesEq : ∀ w r, Routes w r → Prop)
+    (Seams : Word → Type u₄) (Junctions : Word → Prop) where
+  /-- The actual rooted fragment word with retained endpoint owners. -/ word : Word
+  /-- Directed source refinement of the parent chain after recasting to the differential. -/ ancestry : Ancestry
+  /-- Retained canonical-route requests for every fragment. -/ routeRequest : RouteReq word
+  /-- Cached route readings on the shared numerical mesh bank. -/ routes : Routes word routeRequest
+  /-- Cached route values equal the retained canonical fragment readings in original order. -/
+  routes_eq : RoutesEq word routeRequest routes
+  /-- Actual closed chart transition bank on those same cached meshes. -/ seams : Seams word
+  /-- Root junctions remain valid across the complete word and its closing repetition. -/ junctions : Junctions word
+
+set_option genInjectivity false in
+/-- Nominal fine-mesh and chart-request payload for one standard boundary side. -/
+structure SideMesh.{u₁, u₂, u₃}
+    (Readings : Type u₁) (Charts : Type u₂) (ChartsLater : Charts → Prop)
+    (FaceReq : Type u₃) (FacesLater : FaceReq → Prop) (Small : Readings → Prop) where
+  /-- Actual routed face-word readings on the shared mesh bank. -/ readings : Readings
+  /-- Route-spine chart request at one sixteenth of the complete target. -/ charts : Charts
+  /-- The shared bank stage pays every retained route chart request. -/ charts_later : ChartsLater charts
+  /-- Signed correction-face chart request at the local target. -/ faceRequest : FaceReq
+  /-- The shared bank stage pays the retained signed face request. -/ faces_later : FacesLater faceRequest
+  /-- The mesh word bound is less than one sixteenth of the complete target. -/ small : Small readings
+
+set_option genInjectivity false in
+/-- Combined routing and fine-mesh payload for one standard boundary side. -/
+structure SideReadings.{u₁, u₂} (Routing : Type u₁) (Mesh : Type u₂) where
+  /-- Retained fragment word, route requests, route readings and closed seams. -/ routing : Routing
+  /-- Retained fine-mesh word readings, route-spine charts and signed face requests. -/ mesh : Mesh
+
+set_option genInjectivity false in
 /-- The complete grid-coordinate bank is included before any mesh is built, so every retained routed corner has a
 certified fine-mesh reading. -/
-structure StandardBoundaryReadings (row : IntersectionRow lifted integral index) (differential : Fin
-  genus)
-    (minimum : Nat) (target : Rational) (domains : DomainBanks.FaceDomainBank lifted.frames
-      base.faces.regulars)
+structure StandardBoundaryReadings (row : IntersectionRow lifted integral index) (differential : Fin genus)
+    (minimum : Nat) (target : Rational) (domains : DomainBanks.FaceDomainBank lifted.frames base.faces.regulars)
     (extraPoints : List Data.Gaussian.Basic.Canonical) : Type 3 where
   /-- The original complete standard-boundary tolerance is strictly positive. -/ positive : 0 < target
   /-- The cached combined number of original A and B routed face occurrences. -/ count : Nat
-  /-- The count is exactly the sum of the original two routed face-word lengths. -/ count_eq : count =
-    row.pair.aFaces.geometry.indexed.length + row.pair.bFaces.geometry.indexed.length
+  /-- The count is exactly the sum of the original two routed face-word lengths. -/
+  count_eq : count = row.pair.aFaces.geometry.indexed.length + row.pair.bFaces.geometry.indexed.length
   /-- The original A/B period readings sharing one numerical bank and the complete retained grid-coordinate and
-    extra-point list. -/ original : RequestedSharedReadings row differential minimum
+    extra-point list. -/
+  original : RequestedSharedReadings row differential minimum
     (Aggregate.perTerm (target / 16) count) domains
     (List.ofFn lifted.vertices.coordinate ++ extraPoints)
   /-- The retained requested lower bound on the common numerical stage. -/ numericalFloor : Nat
-  /-- The actual original shared bank stage pays that retained numerical floor. -/ numericalFloor_le : numericalFloor ≤
-    original.shared.numericalIndex
-  /-- The actual rooted original A fragment word with both retained endpoint owners. -/ aWord : LiftedSources.Rooted
-    original.assignments.a lifted.mesh
-    original.comparison.a.cover.retained.current.state.start.coordinate row.period.tours.root
-    original.comparison.a.cover.retained.current.state.finish.coordinate row.period.tours.root
-  /-- The actual rooted original B fragment word with both retained endpoint owners. -/ bWord : LiftedSources.Rooted
-    original.assignments.b lifted.mesh
-    original.comparison.b.cover.retained.current.state.start.coordinate row.period.tours.root
-    original.comparison.b.cover.retained.current.state.finish.coordinate row.period.tours.root
-  /-- The original A parent chain's directed source refinement after recasting to the retained differential. -/
-    a_ancestry : DirectedRefinement
-    (row.period.aInitial.state.parents.map (PreparedEdgeRecasting.recastCenteredEdge (PeriodMatrix.standardDifferential
-      differential)))
-    (original.comparison.a.cover.retained.current.state.parents.map
-      (PreparedEdgeRecasting.recastCenteredEdge (PeriodMatrix.standardDifferential differential)))
-  /-- The original B parent chain's directed source refinement after recasting to the retained differential. -/
-    b_ancestry : DirectedRefinement
-    (row.period.bInitial.state.parents.map (PreparedEdgeRecasting.recastCenteredEdge (PeriodMatrix.standardDifferential
-      differential)))
-    (original.comparison.b.cover.retained.current.state.parents.map
-      (PreparedEdgeRecasting.recastCenteredEdge (PeriodMatrix.standardDifferential differential)))
-  /-- The retained canonical-route requests for every original A fragment. -/ aRouteRequest : RouteRequest
-    aWord.pieces (target / 16)
-  /-- The retained canonical-route requests for every original B fragment. -/ bRouteRequest : RouteRequest
-    bWord.pieces (target / 16)
-  /-- The cached original A route readings on the shared numerical mesh bank. -/ aRoutes : aRouteRequest.Readings
-    original.shared.meshes
-  /-- The cached original B route readings on the shared numerical mesh bank. -/ bRoutes : bRouteRequest.Readings
-    original.shared.meshes
-  /-- The cached A route values equal the actual retained canonical fragment readings in original order. -/ aRoutes_eq :
-    aRoutes.values = aWord.pieces.map (fun piece => RouteContacts.routeValue piece (RouteWords.canonicalRoute piece)
-    original.shared.meshes)
-  /-- The cached B route values equal the actual retained canonical fragment readings in original order. -/ bRoutes_eq :
-    bRoutes.values = bWord.pieces.map (fun piece => RouteContacts.routeValue piece (RouteWords.canonicalRoute piece)
-    original.shared.meshes)
-  /-- The actual closed original A chart transition bank on those same cached meshes. -/ aSeams :
-    ClosedSeams original.shared.meshes aWord.pieces
-  /-- The actual closed original B chart transition bank on those same cached meshes. -/ bSeams :
-    ClosedSeams original.shared.meshes bWord.pieces
-  /-- The original A root junctions remain valid across the complete word and its closing repetition. -/ a_junctions :
-    WordJunctions.Junctions (aWord.pieces ++ aWord.pieces)
-  /-- The original B root junctions remain valid across the complete word and its closing repetition. -/ b_junctions :
-    WordJunctions.Junctions (bWord.pieces ++ bWord.pieces)
-  /-- The actual original A routed face-word readings on the shared mesh bank. -/ a : MeshWordReadings
-    original.shared.meshes row.pair.aFaces.geometry
-  /-- The actual original B routed face-word readings on the shared mesh bank. -/ b : MeshWordReadings
-    original.shared.meshes row.pair.bFaces.geometry
-  /-- The original triangle readings evaluated from the same retained shared primitive bank. -/ triangles :
-    TriangleReadings original.shared.numerics lifted.mesh
-  /-- The original A route-spine chart request at one sixteenth of the retained complete target. -/ aCharts :
-    RouteChartRequest row.pair.aFaces.geometry.routeSpine
-    (PeriodMatrix.standardDifferential differential) domains (target / 16)
-  /-- The original B route-spine chart request at one sixteenth of the retained complete target. -/ bCharts :
-    RouteChartRequest row.pair.bFaces.geometry.routeSpine
-    (PeriodMatrix.standardDifferential differential) domains (target / 16)
-  /-- The common original bank stage pays every retained A route chart request. -/ aCharts_later : aCharts.index ≤
-    original.shared.numericalIndex
-  /-- The common original bank stage pays every retained B route chart request. -/ bCharts_later : bCharts.index ≤
-    original.shared.numericalIndex
-  /-- The original signed A correction-face chart request at the retained local target. -/ aFaceRequest :
-    SignedFaceChartRequest lifted.mesh row.coordinates.routes.a.correction
-    (PeriodMatrix.standardDifferential differential) domains (target / 16)
-  /-- The original signed B correction-face chart request at the retained local target. -/ bFaceRequest :
-    SignedFaceChartRequest lifted.mesh row.coordinates.routes.b.correction
-    (PeriodMatrix.standardDifferential differential) domains (target / 16)
-  /-- The common original bank stage pays the retained signed A face request. -/ aFaces_later : aFaceRequest.index ≤
-    original.shared.numericalIndex
-  /-- The common original bank stage pays the retained signed B face request. -/ bFaces_later : bFaceRequest.index ≤
-    original.shared.numericalIndex
-  /-- The original A mesh word bound is less than one sixteenth of the complete target. -/ a_small : a.bound < target /
-    16
-  /-- The original B mesh word bound is less than one sixteenth of the complete target. -/ b_small : b.bound < target /
-    16
-
-constructive_injectivity StandardBoundaryReadings
+  /-- The actual original shared bank stage pays that retained numerical floor. -/
+  numericalFloor_le : numericalFloor ≤ original.shared.numericalIndex
+  /-- The original triangle readings evaluated from the same retained shared primitive bank. -/
+  triangles : TriangleReadings original.shared.numerics lifted.mesh
+  /-- The original A side routing, seam, chart and mesh readings. -/
+  aSide : SideReadings
+    (SideRouting
+      (LiftedSources.Rooted original.assignments.a lifted.mesh
+        original.comparison.a.cover.retained.current.state.start.coordinate row.period.tours.root
+        original.comparison.a.cover.retained.current.state.finish.coordinate row.period.tours.root)
+      (DirectedRefinement
+        (row.period.aInitial.state.parents.map
+          (PreparedEdgeRecasting.recastCenteredEdge (PeriodMatrix.standardDifferential differential)))
+        (original.comparison.a.cover.retained.current.state.parents.map
+          (PreparedEdgeRecasting.recastCenteredEdge (PeriodMatrix.standardDifferential differential))))
+      (fun word => RouteRequest word.pieces (target / 16))
+      (fun _ req => req.Readings original.shared.meshes)
+      (fun word _ routes => routes.values = word.pieces.map
+        (fun piece => RouteContacts.routeValue piece (RouteWords.canonicalRoute piece) original.shared.meshes))
+      (fun word => ClosedSeams original.shared.meshes word.pieces)
+      (fun word => WordJunctions.Junctions (word.pieces ++ word.pieces)))
+    (SideMesh
+      (MeshWordReadings original.shared.meshes row.pair.aFaces.geometry)
+      (RouteChartRequest row.pair.aFaces.geometry.routeSpine
+        (PeriodMatrix.standardDifferential differential) domains (target / 16))
+      (fun charts => charts.index ≤ original.shared.numericalIndex)
+      (SignedFaceChartRequest lifted.mesh row.coordinates.routes.a.correction
+        (PeriodMatrix.standardDifferential differential) domains (target / 16))
+      (fun faceReq => faceReq.index ≤ original.shared.numericalIndex)
+      (fun readings => readings.bound < target / 16))
+  /-- The original B side routing, seam, chart and mesh readings. -/
+  bSide : SideReadings
+    (SideRouting
+      (LiftedSources.Rooted original.assignments.b lifted.mesh
+        original.comparison.b.cover.retained.current.state.start.coordinate row.period.tours.root
+        original.comparison.b.cover.retained.current.state.finish.coordinate row.period.tours.root)
+      (DirectedRefinement
+        (row.period.bInitial.state.parents.map
+          (PreparedEdgeRecasting.recastCenteredEdge (PeriodMatrix.standardDifferential differential)))
+        (original.comparison.b.cover.retained.current.state.parents.map
+          (PreparedEdgeRecasting.recastCenteredEdge (PeriodMatrix.standardDifferential differential))))
+      (fun word => RouteRequest word.pieces (target / 16))
+      (fun _ req => req.Readings original.shared.meshes)
+      (fun word _ routes => routes.values = word.pieces.map
+        (fun piece => RouteContacts.routeValue piece (RouteWords.canonicalRoute piece) original.shared.meshes))
+      (fun word => ClosedSeams original.shared.meshes word.pieces)
+      (fun word => WordJunctions.Junctions (word.pieces ++ word.pieces)))
+    (SideMesh
+      (MeshWordReadings original.shared.meshes row.pair.bFaces.geometry)
+      (RouteChartRequest row.pair.bFaces.geometry.routeSpine
+        (PeriodMatrix.standardDifferential differential) domains (target / 16))
+      (fun charts => charts.index ≤ original.shared.numericalIndex)
+      (SignedFaceChartRequest lifted.mesh row.coordinates.routes.b.correction
+        (PeriodMatrix.standardDifferential differential) domains (target / 16))
+      (fun faceReq => faceReq.index ≤ original.shared.numericalIndex)
+      (fun readings => readings.bound < target / 16))
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.BoundaryReadings
 
@@ -337,26 +350,22 @@ theorem ownership_allowance {inner : Rational} (positive : 0 < inner) (pieces : 
 set_option genInjectivity false in
 /-- The acquisition closure retains the already prepared paths, routes and chart requests. A later supplied numerical
 bank is used without rebuilding those preparations or replacing its primitive values. -/
-structure Preparation (row : IntersectionRow lifted integral index) (differential : Fin genus) (minimum
-  : Nat)
+structure Preparation (row : IntersectionRow lifted integral index) (differential : Fin genus) (minimum : Nat)
     (target : Rational) (domains : DomainBanks.FaceDomainBank lifted.frames base.faces.regulars)
     (extraPoints : List Data.Gaussian.Basic.Canonical) (numericalFloor : Nat) : Type 3 where
   /-- The retained common stage paying all original path, route, chart and scalar preparations. -/ index : Nat
   /-- Acquire the prepared original boundary readings from the supplied later numerical bank, retaining exact bank and
-    floor identity. -/ readWith : ∀ {stage : Nat} (numerics : FacePrimitiveBank
+    floor identity. -/
+  readWith : ∀ {stage : Nat} (numerics : FacePrimitiveBank
     (PeriodMatrix.standardDifferential differential) stage domains), index ≤ stage →
-    { readings : StandardBoundaryReadings row
-      differential minimum target domains extraPoints //
-      SharedAt readings
-        numerics numericalFloor }
-
-constructive_injectivity Preparation
+    { readings : StandardBoundaryReadings row differential minimum target domains extraPoints //
+      SharedAt readings numerics numericalFloor }
 
 /-- Prepare both original standard words and all route, chart and face requests once.
 
 The returned acquisition closure consumes a supplied later numerical bank and preserves every original path, source
 ancestry and stage floor. -/
-@[expose] def prepare (row : IntersectionRow lifted integral index) (differential : Fin genus) (minimum
+def prepare (row : IntersectionRow lifted integral index) (differential : Fin genus) (minimum
   : Nat)
     (target : Rational) (positive : 0 < target) (domains : DomainBanks.FaceDomainBank lifted.frames
       base.faces.regulars)
@@ -455,25 +464,37 @@ ancestry and stage floor. -/
     (bWord.rooted.castFinish
       (congrArg (fun point : Lifted.Basic.LiftedPoint 2 => point.coordinate)
         original.comparison.b.cover.retained.current.closed))
+  have aAncestry : DirectedRefinement
+      (row.period.aInitial.state.parents.map
+        (PreparedEdgeRecasting.recastCenteredEdge (PeriodMatrix.standardDifferential differential)))
+      (original.comparison.a.cover.retained.current.state.parents.map
+        (PreparedEdgeRecasting.recastCenteredEdge (PeriodMatrix.standardDifferential differential))) := by
+    apply DirectedRefinement.recast
+    rw [original.comparison.a.cover.retained.current_eq]
+    exact RootClosedState.statesDirected row.period.aInitial
+      (PreparedRefinementProgramCore.standardDifferentials genus) _
+  have bAncestry : DirectedRefinement
+      (row.period.bInitial.state.parents.map
+        (PreparedEdgeRecasting.recastCenteredEdge (PeriodMatrix.standardDifferential differential)))
+      (original.comparison.b.cover.retained.current.state.parents.map
+        (PreparedEdgeRecasting.recastCenteredEdge (PeriodMatrix.standardDifferential differential))) := by
+    apply DirectedRefinement.recast
+    rw [original.comparison.b.cover.retained.current_eq]
+    exact RootClosedState.statesDirected row.period.bInitial
+      (PreparedRefinementProgramCore.standardDifferentials genus) _
   let readings : StandardBoundaryReadings row
-    differential minimum target domains extraPoints := by
-    refine ⟨positive, count, rfl, original, numericalFloor,
-    (Data.Nat.Order.le_max_left _ _).trans extraLater, aWord, bWord, ?_, ?_, aRouteRequest, bRouteRequest, aRoutes,
-      bRoutes,
-    aRoutes.values_eq.trans (RouteRequests.build_values ..),
-    bRoutes.values_eq.trans (RouteRequests.build_values ..), aSeams, bSeams, aJunctions, bJunctions, a, b,
-    TriangleReadings.build original.shared.numerics lifted.mesh, aCharts, bCharts,
-    (Data.Nat.Order.le_max_left _ _).trans chartLater, (Data.Nat.Order.le_max_right _ _).trans chartLater,
-    aFaces, bFaces, (Data.Nat.Order.le_max_left _ _).trans faceLater, (Data.Nat.Order.le_max_right _ _).trans faceLater,
-      aSmall, bSmall⟩
-    · apply DirectedRefinement.recast
-      rw [original.comparison.a.cover.retained.current_eq]
-      exact RootClosedState.statesDirected row.period.aInitial (PreparedRefinementProgramCore.standardDifferentials
-        genus) _
-    · apply DirectedRefinement.recast
-      rw [original.comparison.b.cover.retained.current_eq]
-      exact RootClosedState.statesDirected row.period.bInitial (PreparedRefinementProgramCore.standardDifferentials
-        genus) _
+    differential minimum target domains extraPoints :=
+    ⟨positive, count, rfl, original, numericalFloor,
+      (Data.Nat.Order.le_max_left _ _).trans extraLater,
+      TriangleReadings.build original.shared.numerics lifted.mesh,
+      ⟨⟨aWord, aAncestry, aRouteRequest, aRoutes,
+          aRoutes.values_eq.trans (RouteRequests.build_values ..), aSeams, aJunctions⟩,
+        ⟨a, aCharts, (Data.Nat.Order.le_max_left _ _).trans chartLater,
+          aFaces, (Data.Nat.Order.le_max_left _ _).trans faceLater, aSmall⟩⟩,
+      ⟨⟨bWord, bAncestry, bRouteRequest, bRoutes,
+          bRoutes.values_eq.trans (RouteRequests.build_values ..), bSeams, bJunctions⟩,
+        ⟨b, bCharts, (Data.Nat.Order.le_max_right _ _).trans chartLater,
+          bFaces, (Data.Nat.Order.le_max_right _ _).trans faceLater, bSmall⟩⟩⟩
   exact ⟨readings, rfl, HEq.rfl, rfl⟩
 
 /-- Prepare the original complete A/B boundary schedule and acquire one shared primitive bank at its retained paid
@@ -497,7 +518,11 @@ theorem build_numericalFloor (row : IntersectionRow lifted integral index) (diff
       base.faces.regulars)
     (extraPoints : List Data.Gaussian.Basic.Canonical) (numericalFloor : Nat) :
     (build row differential
-      minimum target positive domains extraPoints numericalFloor).numericalFloor = numericalFloor := rfl
+      minimum target positive domains extraPoints numericalFloor).numericalFloor = numericalFloor :=
+  let prepared := prepare
+    row differential minimum target positive domains extraPoints numericalFloor
+  (prepared.readWith (FacePrimitiveBank.build
+    (PeriodMatrix.standardDifferential differential) prepared.index domains) le_rfl).property.2.2
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.BoundaryReadings.StandardBoundaryReadings
 
@@ -516,7 +541,7 @@ theorem a_sources (readings :
   TourSources.refine
     (TourSources.recast
       (SourceAncestry.a_initial_sources row)
-      (PeriodMatrix.standardDifferential differential)) readings.a_ancestry
+      (PeriodMatrix.standardDifferential differential)) readings.aSide.routing.ancestry
 
 /-- The B word retains its own actual connector and both boundary paths. -/
 theorem b_sources (readings :
@@ -528,68 +553,68 @@ theorem b_sources (readings :
   TourSources.refine
     (TourSources.recast
       (SourceAncestry.b_initial_sources row)
-      (PeriodMatrix.standardDifferential differential)) readings.b_ancestry
+      (PeriodMatrix.standardDifferential differential)) readings.bSide.routing.ancestry
 
 /-- All original A segment groups are certified on the actual cached flat word, with the original root joins and
 four-leg traversal order. -/
 theorem a_sourceWords (readings :
   StandardBoundaryReadings row differential minimum
   target domains extraPoints) :
-    SourceWords.TourSourceWords row.period.tours.aTour row.period.tours.root row.period.tours.root readings.aWord.pieces
-      := by
+    SourceWords.TourSourceWords row.period.tours.aTour row.period.tours.root row.period.tours.root
+      readings.aSide.routing.word.pieces := by
   have words := TourSourceWords.ofParents readings.a_sources
-    (LiftedSources.parentGroups readings.aWord.sources)
+    (LiftedSources.parentGroups readings.aSide.routing.word.sources)
     (RootChain.recast
       (PeriodMatrix.standardDifferential differential)
       readings.original.comparison.a.cover.retained.current.roots)
   exact (congrArg (SourceWords.TourSourceWords row.period.tours.aTour row.period.tours.root row.period.tours.root)
-    readings.aWord.pieces_eq).mpr words
+    readings.aSide.routing.word.pieces_eq).mpr words
 
 /-- The retained B fragment word has the same exact source-group readback. -/
 theorem b_sourceWords (readings :
   StandardBoundaryReadings row differential minimum
   target domains extraPoints) :
-    SourceWords.TourSourceWords row.period.tours.bTour row.period.tours.root row.period.tours.root readings.bWord.pieces
-      := by
+    SourceWords.TourSourceWords row.period.tours.bTour row.period.tours.root row.period.tours.root
+      readings.bSide.routing.word.pieces := by
   have words := TourSourceWords.ofParents readings.b_sources
-    (LiftedSources.parentGroups readings.bWord.sources)
+    (LiftedSources.parentGroups readings.bSide.routing.word.sources)
     (RootChain.recast
       (PeriodMatrix.standardDifferential differential)
       readings.original.comparison.b.cover.retained.current.roots)
   exact (congrArg (SourceWords.TourSourceWords row.period.tours.bTour row.period.tours.root row.period.tours.root)
-    readings.bWord.pieces_eq).mpr words
+    readings.bSide.routing.word.pieces_eq).mpr words
 
 /-- The actual A word retains its source segments and root joins after stationary increments are removed. -/
 theorem a_movingSourceWords (readings :
   StandardBoundaryReadings row differential minimum
   target domains extraPoints) :
     SourceWords.TourSourceWords row.period.tours.aTour row.period.tours.root row.period.tours.root
-      (LiftedFragment.movingPieces readings.aWord.pieces) := readings.a_sourceWords.moving
+      (LiftedFragment.movingPieces readings.aSide.routing.word.pieces) := readings.a_sourceWords.moving
 
 /-- Removing stationary occurrences preserves the exact cached A route sum. -/
 theorem a_moving_sum (readings :
   StandardBoundaryReadings row differential minimum
   target domains extraPoints) :
-    Sum.Basic.gaussianSum ((LiftedFragment.movingPieces readings.aWord.pieces).map
+    Sum.Basic.gaussianSum ((LiftedFragment.movingPieces readings.aSide.routing.word.pieces).map
       (fun piece => RouteContacts.routeValue piece (RouteWords.canonicalRoute piece) readings.original.shared.meshes)) =
-        readings.aRoutes.sum := by
-  rw [LiftedFragment.movingPieces_sum, readings.aRoutes.sum_eq, readings.aRoutes_eq]
+        readings.aSide.routing.routes.sum := by
+  rw [LiftedFragment.movingPieces_sum, readings.aSide.routing.routes.sum_eq, readings.aSide.routing.routes_eq]
 
 /-- The actual B word retains its source segments and root joins after stationary increments are removed. -/
 theorem b_movingSourceWords (readings :
   StandardBoundaryReadings row differential minimum
   target domains extraPoints) :
     SourceWords.TourSourceWords row.period.tours.bTour row.period.tours.root row.period.tours.root
-      (LiftedFragment.movingPieces readings.bWord.pieces) := readings.b_sourceWords.moving
+      (LiftedFragment.movingPieces readings.bSide.routing.word.pieces) := readings.b_sourceWords.moving
 
 /-- Removing stationary occurrences preserves the exact cached B route sum. -/
 theorem b_moving_sum (readings :
   StandardBoundaryReadings row differential minimum
   target domains extraPoints) :
-    Sum.Basic.gaussianSum ((LiftedFragment.movingPieces readings.bWord.pieces).map
+    Sum.Basic.gaussianSum ((LiftedFragment.movingPieces readings.bSide.routing.word.pieces).map
       (fun piece => RouteContacts.routeValue piece (RouteWords.canonicalRoute piece) readings.original.shared.meshes)) =
-        readings.bRoutes.sum := by
-  rw [LiftedFragment.movingPieces_sum, readings.bRoutes.sum_eq, readings.bRoutes_eq]
+        readings.bSide.routing.routes.sum := by
+  rw [LiftedFragment.movingPieces_sum, readings.bSide.routing.routes.sum_eq, readings.bSide.routing.routes_eq]
 
 /-- The actual moving A word is grouped into the complete adjacent axis intervals used by the original four-leg grid
 split. -/
@@ -597,7 +622,7 @@ theorem a_axisWords (readings :
   StandardBoundaryReadings row differential minimum
   target domains extraPoints) :
     AxisTourWords row.period.tours.aTour row.period.tours.root row.period.tours.root
-      (LiftedFragment.movingPieces readings.aWord.pieces) := by
+      (LiftedFragment.movingPieces readings.aSide.routing.word.pieces) := by
   apply TourSourceWords.group_axes readings.a_movingSourceWords (fun _ member => (LiftedFragment.movingPieces_mem
     member).2)
   rw [← row.source_eq]
@@ -609,7 +634,7 @@ theorem b_axisWords (readings :
   StandardBoundaryReadings row differential minimum
   target domains extraPoints) :
     AxisTourWords row.period.tours.bTour row.period.tours.root row.period.tours.root
-      (LiftedFragment.movingPieces readings.bWord.pieces) := by
+      (LiftedFragment.movingPieces readings.bSide.routing.word.pieces) := by
   apply TourSourceWords.group_axes readings.b_movingSourceWords (fun _ member => (LiftedFragment.movingPieces_mem
     member).2)
   rw [← row.source_eq]
@@ -620,28 +645,28 @@ parent boundaries. -/
 theorem a_pair_junction (readings :
   StandardBoundaryReadings row differential minimum
   target domains extraPoints)
-    (before after) (left right) (equal : readings.aWord.pieces = before ++ left :: right :: after) :
+    (before after) (left right) (equal : readings.aSide.routing.word.pieces = before ++ left :: right :: after) :
     Junction left right :=
   Junctions.at_pair before after ((congrArg WordJunctions.Junctions equal).mp (RootedWord.junctions
-    readings.aWord.rooted))
+    readings.aSide.routing.word.rooted))
 
 /-- The same actual-word readback for the retained B path. -/
 theorem b_pair_junction (readings :
   StandardBoundaryReadings row differential minimum
   target domains extraPoints)
-    (before after) (left right) (equal : readings.bWord.pieces = before ++ left :: right :: after) :
+    (before after) (left right) (equal : readings.bSide.routing.word.pieces = before ++ left :: right :: after) :
     Junction left right :=
   Junctions.at_pair before after ((congrArg WordJunctions.Junctions equal).mp (RootedWord.junctions
-    readings.bWord.rooted))
+    readings.bSide.routing.word.rooted))
 
 /-- The actual cached original A fragment word closes with its retained coordinate and root owner. -/
 theorem a_rooted_closed (readings :
   StandardBoundaryReadings row differential minimum
   target domains extraPoints) :
-    LiftedFragment.RootedWord readings.aWord.pieces
+    LiftedFragment.RootedWord readings.aSide.routing.word.pieces
       readings.original.comparison.a.cover.retained.current.state.start.coordinate row.period.tours.root
       readings.original.comparison.a.cover.retained.current.state.start.coordinate row.period.tours.root := by
-  have word := readings.aWord.rooted
+  have word := readings.aSide.routing.word.rooted
   have closed := congrArg (fun point : Lifted.Basic.LiftedPoint 2 => point.coordinate)
     readings.original.comparison.a.cover.retained.current.closed
   exact word.castFinish closed
@@ -650,10 +675,10 @@ theorem a_rooted_closed (readings :
 theorem b_rooted_closed (readings :
   StandardBoundaryReadings row differential minimum
   target domains extraPoints) :
-    LiftedFragment.RootedWord readings.bWord.pieces
+    LiftedFragment.RootedWord readings.bSide.routing.word.pieces
       readings.original.comparison.b.cover.retained.current.state.start.coordinate row.period.tours.root
       readings.original.comparison.b.cover.retained.current.state.start.coordinate row.period.tours.root := by
-  have word := readings.bWord.rooted
+  have word := readings.bSide.routing.word.rooted
   have closed := congrArg (fun point : Lifted.Basic.LiftedPoint 2 => point.coordinate)
     readings.original.comparison.b.cover.retained.current.closed
   exact word.castFinish closed
@@ -662,22 +687,24 @@ theorem b_rooted_closed (readings :
 theorem a_seam_sum_eq (readings :
   StandardBoundaryReadings row differential minimum
   target domains extraPoints) :
-    readings.aSeams.sum = readings.original.shared.a.value :=
-  readings.aSeams.original_eq.trans (readings.aWord.sum_eq readings.original.shared.a)
+    readings.aSide.routing.seams.sum = readings.original.shared.a.value :=
+  readings.aSide.routing.seams.original_eq.trans (readings.aSide.routing.word.sum_eq readings.original.shared.a)
 
 /-- The original B seam sum reads the same cached shared period value after exact same-chart cancellation. -/
 theorem b_seam_sum_eq (readings :
   StandardBoundaryReadings row differential minimum
   target domains extraPoints) :
-    readings.bSeams.sum = readings.original.shared.b.value :=
-  readings.bSeams.original_eq.trans (readings.bWord.sum_eq readings.original.shared.b)
+    readings.bSide.routing.seams.sum = readings.original.shared.b.value :=
+  readings.bSide.routing.seams.original_eq.trans (readings.bSide.routing.word.sum_eq readings.original.shared.b)
 
 /-- Every actual retained A seam point belongs to the original shared point bank. -/
 theorem a_seam_point (readings :
   StandardBoundaryReadings row differential minimum
   target domains extraPoints)
-    (seam) (member : seam ∈ readings.aSeams.entries) : seam.left.last ∈ readings.original.shared.points := by
-  have present := (Rooted.endpoints_mem readings.aWord (readings.aSeams.entries_mem seam member).1).2
+    (seam) (member : seam ∈ readings.aSide.routing.seams.entries) : seam.left.last ∈ readings.original.shared.points :=
+    by
+  have present :=
+    (Rooted.endpoints_mem readings.aSide.routing.word (readings.aSide.routing.seams.entries_mem seam member).1).2
   exact (congrArg (fun bank : List Data.Gaussian.Basic.Canonical => seam.left.last ∈ bank)
     readings.original.shared.points_eq).mpr
     (List.mem_append_left _ (List.mem_append_left _ present))
@@ -686,8 +713,10 @@ theorem a_seam_point (readings :
 theorem b_seam_point (readings :
   StandardBoundaryReadings row differential minimum
   target domains extraPoints)
-    (seam) (member : seam ∈ readings.bSeams.entries) : seam.left.last ∈ readings.original.shared.points := by
-  have present := (Rooted.endpoints_mem readings.bWord (readings.bSeams.entries_mem seam member).1).2
+    (seam) (member : seam ∈ readings.bSide.routing.seams.entries) : seam.left.last ∈ readings.original.shared.points :=
+    by
+  have present :=
+    (Rooted.endpoints_mem readings.bSide.routing.word (readings.bSide.routing.seams.entries_mem seam member).1).2
   exact (congrArg (fun bank : List Data.Gaussian.Basic.Canonical => seam.left.last ∈ bank)
     readings.original.shared.points_eq).mpr
     (List.mem_append_left _ (List.mem_append_right _ present))
@@ -700,14 +729,14 @@ theorem b_seam_point (readings :
   StandardBoundaryReadings row differential minimum
   target domains extraPoints) : Type 2 :=
   elementType
-    readings.aSeams.entries
+    readings.aSide.routing.seams.entries
 
 /-- The exact type of the original retained B contact seams. -/
 @[expose] def BContactSeam (readings :
   StandardBoundaryReadings row differential minimum
   target domains extraPoints) : Type 2 :=
   elementType
-    readings.bSeams.entries
+    readings.bSide.routing.seams.entries
 
 /-- The original quantitative comparison request between two retained A seams. -/
 @[expose] def AContactRequest (readings :
@@ -732,14 +761,14 @@ theorem b_seam_point (readings :
   StandardBoundaryReadings row differential minimum
   target domains extraPoints)
     (seam : AContactSeam
-      readings) : Prop := seam ∈ readings.aSeams.entries
+      readings) : Prop := seam ∈ readings.aSide.routing.seams.entries
 
 /-- Membership in the actual retained original B seam list. -/
 @[expose] def BContactMember (readings :
   StandardBoundaryReadings row differential minimum
   target domains extraPoints)
     (seam : BContactSeam
-      readings) : Prop := seam ∈ readings.bSeams.entries
+      readings) : Prop := seam ∈ readings.bSide.routing.seams.entries
 
 /-- The original shared numerical stage pays the retained A contact request. -/
 @[expose] def AContactLater (readings :
@@ -833,24 +862,22 @@ theorem b_original_accurate (readings :
 theorem a_routes_accurate (readings :
   StandardBoundaryReadings row differential minimum
   target domains extraPoints) :
-    Basic.normSq (readings.original.shared.a.value - readings.aRoutes.sum) < target / 16 :=
-      by
-  have estimate := readings.aRoutes.accurate
-  change Basic.normSq (Sum.Basic.gaussianSum (readings.aWord.values
-    readings.original.shared.meshes) - readings.aRoutes.sum) < target / 16 at estimate
-  rw [readings.aWord.sum_eq readings.original.shared.a] at estimate
+    Basic.normSq (readings.original.shared.a.value - readings.aSide.routing.routes.sum) < target / 16 := by
+  have estimate := readings.aSide.routing.routes.accurate
+  change Basic.normSq (Sum.Basic.gaussianSum (readings.aSide.routing.word.values
+    readings.original.shared.meshes) - readings.aSide.routing.routes.sum) < target / 16 at estimate
+  rw [readings.aSide.routing.word.sum_eq readings.original.shared.a] at estimate
   exact estimate
 
 /-- The complete original B route sum approximates its cached shared reading within the retained paid local target. -/
 theorem b_routes_accurate (readings :
   StandardBoundaryReadings row differential minimum
   target domains extraPoints) :
-    Basic.normSq (readings.original.shared.b.value - readings.bRoutes.sum) < target / 16 :=
-      by
-  have estimate := readings.bRoutes.accurate
-  change Basic.normSq (Sum.Basic.gaussianSum (readings.bWord.values
-    readings.original.shared.meshes) - readings.bRoutes.sum) < target / 16 at estimate
-  rw [readings.bWord.sum_eq readings.original.shared.b] at estimate
+    Basic.normSq (readings.original.shared.b.value - readings.bSide.routing.routes.sum) < target / 16 := by
+  have estimate := readings.bSide.routing.routes.accurate
+  change Basic.normSq (Sum.Basic.gaussianSum (readings.bSide.routing.word.values
+    readings.original.shared.meshes) - readings.bSide.routing.routes.sum) < target / 16 at estimate
+  rw [readings.bSide.routing.word.sum_eq readings.original.shared.b] at estimate
   exact estimate
 
 /-- Combine the paid original corner, routing and period errors while retaining the actual mesh-minus-route discrepancy
@@ -897,11 +924,11 @@ theorem a_boundary_error (readings :
       (row.pair.aFaces.geometry.values fun _ route => route.sourceEdge.increment readings.triangles.values) -
       (((PreparedRefinementPrograms.rawPeriodDataOfData curve branches).aProgram differential index).integral.model
         stage).integralSample) <
-        4 * Basic.normSq (readings.a.value - readings.aRoutes.sum) + target := by
-  rw [← readings.a.cornerValue_eq_triangles readings.triangles]
+        4 * Basic.normSq (readings.aSide.mesh.readings.value - readings.aSide.routing.routes.sum) + target := by
+  rw [← readings.aSide.mesh.readings.cornerValue_eq_triangles readings.triangles]
   exact compose
-    readings.positive (readings.a.accurate.trans_lt readings.a_small) readings.a_routes_accurate
-    (readings.a_original_accurate stage later)
+    readings.positive (readings.aSide.mesh.readings.accurate.trans_lt readings.aSide.mesh.small)
+    readings.a_routes_accurate (readings.a_original_accurate stage later)
 
 /-- The original B triangle boundary approximates the retained period sample with all numerical errors paid and the
 actual mesh-versus-route discrepancy explicit. -/
@@ -913,11 +940,11 @@ theorem b_boundary_error (readings :
       (row.pair.bFaces.geometry.values fun _ route => route.sourceEdge.increment readings.triangles.values) -
       (((PreparedRefinementPrograms.rawPeriodDataOfData curve branches).bProgram differential index).integral.model
         stage).integralSample) <
-        4 * Basic.normSq (readings.b.value - readings.bRoutes.sum) + target := by
-  rw [← readings.b.cornerValue_eq_triangles readings.triangles]
+        4 * Basic.normSq (readings.bSide.mesh.readings.value - readings.bSide.routing.routes.sum) + target := by
+  rw [← readings.bSide.mesh.readings.cornerValue_eq_triangles readings.triangles]
   exact compose
-    readings.positive (readings.b.accurate.trans_lt readings.b_small) readings.b_routes_accurate
-    (readings.b_original_accurate stage later)
+    readings.positive (readings.bSide.mesh.readings.accurate.trans_lt readings.bSide.mesh.small)
+    readings.b_routes_accurate (readings.b_original_accurate stage later)
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.BoundaryReadings.StandardBoundaryReadings
 

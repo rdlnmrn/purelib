@@ -67,6 +67,23 @@ theorem unit_factor (matrix : Rectangular K (rows + 1) (columns + 1))
     ring0
 
 set_option genInjectivity false in
+/-- Unit-pivot, unit-scalar inverse, Schur-residual and block-reduction laws for a unit reduction. -/
+structure UnitReductionLaws (matrix : Rectangular K (rows + 1) (columns + 1))
+    (leadingInverse : K) (source : SquareMatrix K (columns + 1)) (sourceInverse : ScaledInverse source)
+    (target : SquareMatrix K (rows + 1)) (targetInverse : ScaledInverse target)
+    (residual : Rectangular K rows columns) : Prop where
+  /-- Multiplication of that original leading coefficient and this inverse is one. -/
+  leading_unit : Blocks.head matrix * leadingInverse = 1
+  /-- The retained source certificate has scalar one. -/
+  source_scalar : sourceInverse.scalar = 1
+  /-- The retained target certificate has scalar one. -/
+  target_scalar : targetInverse.scalar = 1
+  /-- The retained residual is the original fraction-free Schur rectangle. -/
+  residual_eq : residual = schur matrix
+  /-- The actual original coordinate product has this leading identity and retained residual. -/
+  reduction : Blocks.diagonal 1 residual = Rectangular.mul (Rectangular.mul target matrix) source
+
+set_option genInjectivity false in
 /-- One unit pivot with its actual coordinate changes and retained original residual.
 
 The original nonempty rectangle indexes every certificate. Both coordinate
@@ -76,30 +93,47 @@ cached Schur rectangle is the next finite reduction problem.
 structure UnitReduction (matrix : Rectangular K (rows + 1) (columns + 1)) where
   /-- The retained specific inverse of the original leading coefficient. -/
   leadingInverse : K
-  /-- Multiplication of that original leading coefficient and this inverse is one. -/
-  leading_unit : Blocks.head matrix * leadingInverse = 1
   /-- The actual retained source change. -/
   source : SquareMatrix K (columns + 1)
   /-- The original inverse certificate of the retained source change. -/
   sourceInverse : ScaledInverse source
-  /-- The retained source certificate has scalar one. -/
-  source_scalar : sourceInverse.scalar = 1
   /-- The actual retained target change. -/
   target : SquareMatrix K (rows + 1)
   /-- The original inverse certificate of the retained target change. -/
   targetInverse : ScaledInverse target
-  /-- The retained target certificate has scalar one. -/
-  target_scalar : targetInverse.scalar = 1
   /-- The retained next rectangle after removing the leading identity coordinate. -/
   residual : Rectangular K rows columns
-  /-- The retained residual is the original fraction-free Schur rectangle. -/
-  residual_eq : residual = schur matrix
-  /-- The actual original coordinate product has this leading identity and retained residual. -/
-  reduction : Blocks.diagonal 1 residual = Rectangular.mul (Rectangular.mul target matrix) source
+  /-- Unit-pivot, unit-scalar inverse, Schur-residual and block-reduction laws. -/
+  laws : UnitReductionLaws matrix leadingInverse source sourceInverse target targetInverse residual
 
 constructive_injectivity UnitReduction
 
 namespace UnitReduction
+
+/-- Multiplication of that original leading coefficient and this inverse is one. -/
+theorem leading_unit {matrix : Rectangular K (rows + 1) (columns + 1)} (step : UnitReduction matrix) :
+    Blocks.head matrix * step.leadingInverse = 1 :=
+  step.laws.leading_unit
+
+/-- The retained source certificate has scalar one. -/
+theorem source_scalar {matrix : Rectangular K (rows + 1) (columns + 1)} (step : UnitReduction matrix) :
+    step.sourceInverse.scalar = 1 :=
+  step.laws.source_scalar
+
+/-- The retained target certificate has scalar one. -/
+theorem target_scalar {matrix : Rectangular K (rows + 1) (columns + 1)} (step : UnitReduction matrix) :
+    step.targetInverse.scalar = 1 :=
+  step.laws.target_scalar
+
+/-- The retained residual is the original fraction-free Schur rectangle. -/
+theorem residual_eq {matrix : Rectangular K (rows + 1) (columns + 1)} (step : UnitReduction matrix) :
+    step.residual = schur matrix :=
+  step.laws.residual_eq
+
+/-- The actual original coordinate product has this leading identity and retained residual. -/
+theorem reduction {matrix : Rectangular K (rows + 1) (columns + 1)} (step : UnitReduction matrix) :
+    Blocks.diagonal 1 step.residual = Rectangular.mul (Rectangular.mul step.target matrix) step.source :=
+  step.laws.reduction
 
 /-- Construct one actual unit-pivot reduction using its specific leading inverse.
 
@@ -123,16 +157,17 @@ the original Schur rectangle is computed and cached once.
   let sourceInverse := ScaledInverse.transpose sourceBaseInverse
   let residual := schur matrix
   { leadingInverse := inverse
-    leading_unit := unit
     source := source
     sourceInverse := sourceInverse
-    source_scalar := rfl
     target := target
     targetInverse := targetInverse
-    target_scalar := rfl
     residual := residual
-    residual_eq := rfl
-    reduction := unit_factor matrix inverse unit }
+    laws :=
+      { leading_unit := unit
+        source_scalar := rfl
+        target_scalar := rfl
+        residual_eq := rfl
+        reduction := unit_factor matrix inverse unit } }
 
 end UnitReduction
 

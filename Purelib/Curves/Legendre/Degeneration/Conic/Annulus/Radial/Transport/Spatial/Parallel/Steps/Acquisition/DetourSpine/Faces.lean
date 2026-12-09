@@ -72,6 +72,15 @@ variable {elimination : AxisEliminationCertificate (Paths.polynomial parameter) 
 variable {clearances : AxisClearances elimination}
 variable (lifted : LiftedPuncturedGrid base)
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
 /-- The complete retained word view of an original signed spine with its actual nonempty target certificate.
 
 The first and terminal actual root selections, final point and complete
@@ -79,7 +88,7 @@ owner-walk assignment are cached values. The terminal index equals the
 original cached-edge transport. Only defining indices mention the
 aggregate factory; construction consumes the same head and tail Walks.
 -/
-@[expose] def Faces
+structure Faces
     (pointReferences : ∀ point, FromStates.ContainsVertex base.bank.grid point →
       WindingOneLoop (Paths.polynomial parameter) point)
     (targets : List Endpoint) (current : Endpoint)
@@ -98,31 +107,49 @@ aggregate factory; construction consumes the same head and tail Walks.
     (prepared : DetourSpine elimination clearances base.bank.grid pointReferences
       targets current reading originalOwner original sourceOwner agreement
         paid lines onGrid heads supplied)
-    (nonempty : targets ≠ []) :=
-  let source := Geometry.Lines.Bank.head
-    (elimination := elimination) (clearances := clearances) (regular := regular) lines
-  let incoming := entryOwner elimination clearances base.bank.grid pointReferences
-    targets current reading originalOwner original sourceOwner agreement
-    paid lines onGrid heads supplied prepared nonempty
-  let returned := lastReturn elimination clearances base.bank.grid pointReferences
-    targets current reading originalOwner original sourceOwner agreement
-    paid lines onGrid heads supplied prepared nonempty
-  Σ selected : RootOwnerFrames.OwnerSelection
-      (lifted.frames.frameAt source.point (onGrid source.point (List.Mem.head _))).owners incoming,
-  Σ last : { value : Canonical // value = Geometry.move elimination regular
-      (coordinate site parameter 2 unitQuarter radiusPositive (finalTarget current targets).parameter) },
-  Σ assigned : { faces : OwnerWalkFaces lifted.mesh
-        ((prepareDetourOn elimination clearances paid lines base.bank.grid onGrid).2.val.castEndpoints
-          source.point_eq.symm last.property.symm) incoming //
-      faces.sheet = selected.index },
-    let lastOn := Eq.mpr (congrArg (FromStates.ContainsVertex base.bank.grid) last.property)
-      (prepareDetourOn elimination clearances paid lines base.bank.grid onGrid).2.property
-    { terminal : RootOwnerFrames.NameSelection
-        (fun index => ownerName ((lifted.frames.frameAt last.val lastOn).owners index))
-        (ownerName returned.2.1) //
-      EdgeBank.RootEdgeBank.target lifted.edges
-        ((prepareDetourOn elimination clearances paid lines base.bank.grid onGrid).2.val.castEndpoints
-          source.point_eq.symm last.property.symm) assigned.val.sheet = terminal.index }
+    (nonempty : targets ≠ []) where
+  /-- The unchanged selected starting occurrence of this actual signed spine. -/
+  sourceSelection : RootOwnerFrames.OwnerSelection
+    (lifted.frames.frameAt
+      (Geometry.Lines.Bank.head
+        (elimination := elimination) (clearances := clearances) (regular := regular) lines).point
+      (onGrid (Geometry.Lines.Bank.head
+        (elimination := elimination) (clearances := clearances) (regular := regular) lines).point
+        (List.Mem.head _))).owners
+    (entryOwner elimination clearances base.bank.grid pointReferences
+      targets current reading originalOwner original sourceOwner agreement
+      paid lines onGrid heads supplied prepared nonempty)
+  /-- The actual cached terminal point and its original moved-coordinate identity. -/
+  finishPoint : { value : Canonical // value = Geometry.move elimination regular
+    (coordinate site parameter 2 unitQuarter radiusPositive (finalTarget current targets).parameter) }
+  /-- The complete retained ordered face assignment, including all original directed occurrences. -/
+  assignment : OwnerWalkFaces lifted.mesh
+    ((prepareDetourOn elimination clearances paid lines base.bank.grid onGrid).2.val.castEndpoints
+      (Geometry.Lines.Bank.head
+        (elimination := elimination) (clearances := clearances) (regular := regular) lines).point_eq.symm
+      finishPoint.property.symm)
+    (entryOwner elimination clearances base.bank.grid pointReferences
+      targets current reading originalOwner original sourceOwner agreement
+      paid lines onGrid heads supplied prepared nonempty)
+  /-- The retained face assignment starts on the original selected source index. -/
+  assignment_sheet : assignment.sheet = sourceSelection.index
+  /-- The cached classification of the actual terminal middle root in its retained grid frame. -/
+  terminalSelection : RootOwnerFrames.NameSelection
+    (fun index => ownerName ((lifted.frames.frameAt finishPoint.val
+      (Eq.mpr (congrArg (FromStates.ContainsVertex base.bank.grid) finishPoint.property)
+        (prepareDetourOn elimination clearances paid lines base.bank.grid onGrid).2.property)).owners index))
+    (ownerName (lastReturn elimination clearances base.bank.grid pointReferences
+      targets current reading originalOwner original sourceOwner agreement
+      paid lines onGrid heads supplied prepared nonempty).middle)
+  /-- The saved grid-edge transport reaches the retained actual terminal root's selected frame index. -/
+  terminal_eq :
+    EdgeBank.RootEdgeBank.target lifted.edges
+      ((prepareDetourOn elimination clearances paid lines base.bank.grid onGrid).2.val.castEndpoints
+        (Geometry.Lines.Bank.head
+          (elimination := elimination) (clearances := clearances) (regular := regular) lines).point_eq.symm
+        finishPoint.property.symm) assignment.sheet = terminalSelection.index
+
+end
 
 /-- The exact retained singleton signed spine is assigned once, including its true terminal Owner. -/
 private def faces_single
@@ -194,7 +221,7 @@ private def faces_single
     (congrArg (fun value => OwnerWalkFaces lifted.mesh value (Block.DetourCache.entryOwner cached)) same.symm) joined
   have assignedSheet : assigned.sheet = selected.index :=
     (sheet_transport same.symm joined).trans (left.append_sheet right cached.val.2.1.val related)
-  refine ⟨selected, ⟨⟨next.point, next.point_eq⟩, ⟨⟨assigned, assignedSheet⟩, ⟨before, ?_⟩⟩⟩⟩
+  refine ⟨selected, ⟨next.point, next.point_eq⟩, assigned, assignedSheet, before, ?_⟩
   have transported := congrArg₂
     (fun walk sheet => EdgeBank.RootEdgeBank.target lifted.edges walk sheet) same assignedSheet
   have appended := EdgeBank.RootEdgeBank.target_append lifted.edges actualWalk (Walks.Walk.nil next.point)
@@ -247,26 +274,26 @@ private def faces_cons
       cached.val.2.1.val.traced.finishOwner
   let left := OwnerWalkFaces.ofSelection lifted.mesh actualWalk
     (onGrid source.point (List.Mem.head _)) selected
-  let right := tail.2.2.1.val
+  let right := tail.assignment
   let targetReference := (LoopMonodromy.BranchCellBank.referenceAt base.bank.toBranchCellBank next.point
     (onGrid next.point (List.Mem.tail _ (List.Mem.head _)))).toLoop
   let related := cached.returnEntryEquivalent original.tail.headGeometry.clearance targetReference
     cached.finishOwner (NamedEquivalent.refl (ownerName cached.finishOwner)) prepared.2.1.val.1.val
     (lifted.frames.frameAt next.point (onGrid next.point (List.Mem.tail _ (List.Mem.head _))))
-      before tail.1
+      before tail.sourceSelection
   let joined := left.append right cached.val.2.1.val ⟨related.symm⟩
   have same :
       (prepareDetourOn elimination clearances paid lines base.bank.grid onGrid).2.val.castEndpoints
-        source.point_eq.symm tail.2.1.property.symm =
+        source.point_eq.symm tail.finishPoint.property.symm =
       actualWalk.append
         ((prepareDetourOn elimination clearances paid.tail suffix base.bank.grid
           (fun point member => onGrid point (List.Mem.tail _ member))).2.val.castEndpoints
-            next.point_eq.symm tail.2.1.property.symm) :=
-    (congrArg (fun value => value.castEndpoints source.point_eq.symm tail.2.1.property.symm)
+            next.point_eq.symm tail.finishPoint.property.symm) :=
+    (congrArg (fun value => value.castEndpoints source.point_eq.symm tail.finishPoint.property.symm)
       (prepareDetourOn_cons elimination clearances base.bank.grid paid lines onGrid heads)).trans
         (Walks.Walk.castEndpoints_append _ _ source.point_eq.symm next.point_eq.symm
-          tail.2.1.property.symm)
-  have sheet_transport : ∀ {one two : Walks.Walk base.bank.grid source.point tail.2.1.val}
+          tail.finishPoint.property.symm)
+  have sheet_transport : ∀ {one two : Walks.Walk base.bank.grid source.point tail.finishPoint.val}
       (equal : one = two) (faces : OwnerWalkFaces lifted.mesh one (Block.DetourCache.entryOwner cached)),
       (Eq.mp (congrArg (fun value => OwnerWalkFaces lifted.mesh value (Block.DetourCache.entryOwner cached))
         equal) faces).sheet =
@@ -278,71 +305,18 @@ private def faces_cons
     (congrArg (fun value => OwnerWalkFaces lifted.mesh value (Block.DetourCache.entryOwner cached)) same.symm) joined
   have assignedSheet : assigned.sheet = selected.index :=
     (sheet_transport same.symm joined).trans (left.append_sheet right cached.val.2.1.val ⟨related.symm⟩)
-  refine ⟨selected, ⟨tail.2.1, ⟨⟨assigned, assignedSheet⟩, ⟨tail.2.2.2.val, ?_⟩⟩⟩⟩
+  refine ⟨selected, tail.finishPoint, assigned, assignedSheet, tail.terminalSelection, ?_⟩
   have transported := congrArg₂
     (fun walk sheet => EdgeBank.RootEdgeBank.target lifted.edges walk sheet) same assignedSheet
   let tailWalk := (prepareDetourOn elimination clearances paid.tail suffix base.bank.grid
     (fun point member => onGrid point (List.Mem.tail _ member))).2.val.castEndpoints
-      next.point_eq.symm tail.2.1.property.symm
+      next.point_eq.symm tail.finishPoint.property.symm
   have appended := EdgeBank.RootEdgeBank.target_append lifted.edges actualWalk tailWalk selected.index
   have handoff := left.target_eq right cached.val.2.1.val ⟨related.symm⟩
   have afterHandoff := congrArg (EdgeBank.RootEdgeBank.target lifted.edges tailWalk) handoff
-  exact transported.trans (appended.trans (afterHandoff.trans tail.2.2.2.property))
+  exact transported.trans (appended.trans (afterHandoff.trans tail.terminal_eq))
 
-namespace Faces
-
-variable {lifted}
-variable
-    {pointReferences : ∀ point, FromStates.ContainsVertex base.bank.grid point →
-      WindingOneLoop (Paths.polynomial parameter) point}
-    {targets : List Endpoint} {current : Endpoint}
-    {reading : ReadingAt actual current}
-    {originalOwner : OwnerAt site parameter unitQuarter radiusPositive current}
-    {original : Steps actual regular current reading originalOwner targets}
-    {sourceOwner : OwnerAt site parameter unitQuarter radiusPositive current}
-    {agreement : InitialAgreement current reading sourceOwner}
-    {paid : Acquisition original sourceOwner agreement}
-    {lines : Lines paid elimination clearances}
-    {onGrid : ∀ point ∈ Geometry.Lines.Bank.points
-      (elimination := elimination) (clearances := clearances) (regular := regular) lines,
-      FromStates.ContainsVertex base.bank.grid point}
-    {heads : DetourWalkCache elimination clearances base.bank.grid paid lines onGrid}
-    {supplied : Option (Block.Start sourceOwner)}
-    {prepared : DetourSpine elimination clearances base.bank.grid pointReferences
-      targets current reading originalOwner original sourceOwner agreement
-        paid lines onGrid heads supplied}
-    {nonempty : targets ≠ []}
-variable (retained : Faces lifted pointReferences targets current reading originalOwner original
-  sourceOwner agreement paid lines onGrid heads supplied prepared nonempty)
-
-/-- Read the unchanged selected starting occurrence of this actual signed spine. -/
-@[expose] def sourceSelection := retained.1
-
-/-- Read the actual cached terminal point and its original moved-coordinate identity. -/
-@[expose] def finishPoint := retained.2.1
-
-/-- Read the complete retained ordered face assignment, including all original directed occurrences. -/
-@[expose] def assignment := retained.2.2.1.val
-
-/-- Read the cached classification of the actual terminal middle root in its retained grid frame. -/
-@[expose] def terminalSelection := retained.2.2.2.val
-
-/-- The retained face assignment starts on the original selected source index. -/
-theorem assignment_sheet : retained.assignment.sheet = retained.sourceSelection.index :=
-  retained.2.2.1.property
-
-/-- The saved grid-edge transport reaches the retained actual terminal root's selected frame index. -/
-theorem terminal_eq :
-    EdgeBank.RootEdgeBank.target lifted.edges
-      ((prepareDetourOn elimination clearances paid lines base.bank.grid onGrid).2.val.castEndpoints
-        (Geometry.Lines.Bank.head
-          (elimination := elimination) (clearances := clearances) (regular := regular) lines).point_eq.symm
-        retained.finishPoint.property.symm) retained.assignment.sheet = retained.terminalSelection.index :=
-  retained.2.2.2.property
-
-end Faces
-
-attribute [local irreducible] Faces Steps.Acquisition Block Geometry coordinate
+attribute [local irreducible] Steps.Acquisition coordinate
   Block.DetourCache DetourWalkCache
 
 /-- Assign the actual nonempty signed spine by its retained singleton and cons operations. -/

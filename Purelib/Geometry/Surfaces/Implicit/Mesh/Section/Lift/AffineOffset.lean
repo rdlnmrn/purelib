@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift.Continuity
-public import Purelib.Data.Rat.Interval.Arithmetic
+import Purelib.Data.Rat.Interval.Arithmetic
 import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift.TangentComparisonBounds
 import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Partition.Interpolant
 import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Inspection.Clock

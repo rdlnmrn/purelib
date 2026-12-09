@@ -5,6 +5,7 @@ public import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction.Order.Field
 public import Purelib.Data.Rat.Rounding.Floor
 
@@ -16,6 +17,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Nat.BitWidth
 import Purelib.Algebra.NatCast
 
+open Purelib.Data.Rat.Fraction
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Explicit finite geometric refinement
@@ -79,11 +81,11 @@ public theorem terminal_quarterRadius_lt {scale target : Fraction.Rational}
       simpa only [NatCast.pow, Nat.cast_ofNat] using castBound
   have twoPowLeFourPow : (2 : Fraction.Rational) ^ exponent ≤
       (4 : Fraction.Rational) ^ exponent :=
-    Fraction.Order.Arithmetic.pow_le_pow_direct (by decide) (by decide) exponent
+    Order.Arithmetic.pow_le_pow_direct (by decide) (by decide) exponent
   have quotientLtPower : quotient < (4 : Fraction.Rational) ^ exponent :=
     quotientLtTwoPow.trans_le (twoPowMonotone.trans twoPowLeFourPow)
   have powerPositive : 0 < (4 : Fraction.Rational) ^ exponent :=
-    Fraction.Order.Arithmetic.pow_pos_direct (by decide) exponent
+    Order.Arithmetic.pow_pos_direct (by decide) exponent
   have scaled : scale < (4 : Fraction.Rational) ^ exponent * target := by
     exact (Fraction.Order.Field.div_lt_iff_pos targetPositive).mp
       quotientLtPower
@@ -205,44 +207,103 @@ public theorem firstQuarterBelow_accurate (scale : Fraction.Rational)
   exact Search.terminal_quarterRadius_lt scaleNonnegative targetPositive current
 
 set_option genInjectivity false in
-/-- A retained successful bounded quarter-radius search with the original scale, request and starting stage.
-
-The quotient, ceiling, finite fuel, returned stage and attained allowance
-carry their exact defining equations. The same scan proves both stage bounds
-and payment of the retained positive request. -/
-structure Selection (scale : Fraction.Rational) (current : Nat) (target : Fraction.Rational) where
+/-- Sign, defining-cache, stage-bound and accuracy laws for a bounded quarter-radius `Selection`. -/
+structure SelectionLaws (scale : Fraction.Rational) (current : Nat) (target quotient : Fraction.Rational)
+    (ceiling fuel stage : Nat) (allowance : Fraction.Rational) : Prop where
   /-- The retained original scale is nonnegative. -/
   scaleNonnegative : 0 ≤ scale
   /-- The retained positive accuracy request. -/
   targetPositive : 0 < target
-  /-- The cached scale-to-request quotient used to choose finite scan fuel. -/
-  quotient : Fraction.Rational
   /-- The quotient uses the original retained scale and request. -/
   quotient_eq : quotient = scale / target
-  /-- The cached natural ceiling of that same quotient. -/
-  ceiling : Nat
   /-- The ceiling was computed on the retained quotient. -/
   ceiling_eq : ceiling = Floor.ceilNat quotient
-  /-- The cached binary-width scan budget. -/
-  fuel : Nat
   /-- The budget is the binary width of the retained ceiling. -/
   fuel_eq : fuel = Nat.log2 ceiling + 1
-  /-- The actual returned stage of the original bounded scan. -/
-  stage : Nat
   /-- The scan consumes the retained scale, request, starting stage and fuel. -/
   stage_eq : stage = Search.scanFirstBelow scale target current fuel
   /-- The returned stage does not precede the requested starting stage. -/
   lower : current ≤ stage
   /-- The returned stage spends no more than the retained finite fuel. -/
   upper : stage ≤ current + fuel
-  /-- The actual allowance attained at the returned stage. -/
-  allowance : Fraction.Rational
   /-- The allowance uses the retained scale and returned stage. -/
   allowance_eq : allowance = quarterRadius scale stage
   /-- The attained allowance strictly pays the original accuracy request. -/
   accurate : allowance < target
 
+set_option genInjectivity false in
+/-- A retained successful bounded quarter-radius search with the original scale, request and starting stage.
+
+The quotient, ceiling, finite fuel, returned stage and attained allowance
+carry their exact defining equations. The same scan proves both stage bounds
+and payment of the retained positive request. -/
+structure Selection (scale : Fraction.Rational) (current : Nat) (target : Fraction.Rational) where
+  /-- The cached scale-to-request quotient used to choose finite scan fuel. -/
+  quotient : Fraction.Rational
+  /-- The cached natural ceiling of that same quotient. -/
+  ceiling : Nat
+  /-- The cached binary-width scan budget. -/
+  fuel : Nat
+  /-- The actual returned stage of the original bounded scan. -/
+  stage : Nat
+  /-- The actual allowance attained at the returned stage. -/
+  allowance : Fraction.Rational
+  /-- Sign, defining-cache, stage-bound and accuracy laws for this bounded search. -/
+  laws : SelectionLaws scale current target quotient ceiling fuel stage allowance
+
 constructive_injectivity Selection
+
+namespace Selection
+
+variable {scale : Fraction.Rational} {current : Nat} {target : Fraction.Rational}
+
+/-- The retained original scale is nonnegative. -/
+public theorem scaleNonnegative (selection : Selection scale current target) : 0 ≤ scale :=
+  selection.laws.scaleNonnegative
+
+/-- The retained positive accuracy request. -/
+public theorem targetPositive (selection : Selection scale current target) : 0 < target :=
+  selection.laws.targetPositive
+
+/-- The quotient uses the original retained scale and request. -/
+public theorem quotient_eq (selection : Selection scale current target) :
+    selection.quotient = scale / target :=
+  selection.laws.quotient_eq
+
+/-- The ceiling was computed on the retained quotient. -/
+public theorem ceiling_eq (selection : Selection scale current target) :
+    selection.ceiling = Floor.ceilNat selection.quotient :=
+  selection.laws.ceiling_eq
+
+/-- The budget is the binary width of the retained ceiling. -/
+public theorem fuel_eq (selection : Selection scale current target) :
+    selection.fuel = Nat.log2 selection.ceiling + 1 :=
+  selection.laws.fuel_eq
+
+/-- The scan consumes the retained scale, request, starting stage and fuel. -/
+public theorem stage_eq (selection : Selection scale current target) :
+    selection.stage = Search.scanFirstBelow scale target current selection.fuel :=
+  selection.laws.stage_eq
+
+/-- The returned stage does not precede the requested starting stage. -/
+public theorem lower (selection : Selection scale current target) : current ≤ selection.stage :=
+  selection.laws.lower
+
+/-- The returned stage spends no more than the retained finite fuel. -/
+public theorem upper (selection : Selection scale current target) :
+    selection.stage ≤ current + selection.fuel :=
+  selection.laws.upper
+
+/-- The allowance uses the retained scale and returned stage. -/
+public theorem allowance_eq (selection : Selection scale current target) :
+    selection.allowance = quarterRadius scale selection.stage :=
+  selection.laws.allowance_eq
+
+/-- The attained allowance strictly pays the original accuracy request. -/
+public theorem accurate (selection : Selection scale current target) : selection.allowance < target :=
+  selection.laws.accurate
+
+end Selection
 
 /-- Compute and retain one certified quarter-radius search without repeating its fuel or allowance calculations. -/
 @[expose] def Selection.build (scale : Fraction.Rational) (scaleNonnegative : 0 ≤ scale) (current : Nat)
@@ -252,9 +313,10 @@ constructive_injectivity Selection
   let fuel := Nat.log2 ceiling + 1
   let stage := scanFirstBelow scale target current fuel
   let allowance := quarterRadius scale stage
-  ⟨scaleNonnegative, targetPositive, quotient, rfl, ceiling, rfl, fuel, rfl, stage, rfl,
-    scanFirstBelow_ge _ _ _ _, scanFirstBelow_le_add _ _ _ _, allowance, rfl,
-    scanFirstBelow_accurate _ _ _ _ (terminal_quarterRadius_lt scaleNonnegative targetPositive current)⟩
+  ⟨quotient, ceiling, fuel, stage, allowance,
+    ⟨scaleNonnegative, targetPositive, rfl, rfl, rfl, rfl,
+      scanFirstBelow_ge _ _ _ _, scanFirstBelow_le_add _ _ _ _, rfl,
+      scanFirstBelow_accurate _ _ _ _ (terminal_quarterRadius_lt scaleNonnegative targetPositive current)⟩⟩
 
 /-- Any retained later stage also strictly pays the same original quarter-radius request. -/
 theorem Selection.later_accurate {scale target : Fraction.Rational} {current later : Nat}
@@ -263,5 +325,63 @@ theorem Selection.later_accurate {scale target : Fraction.Rational} {current lat
   have monotone := quarterRadius_antitone selection.scaleNonnegative lower
   rewrite [← selection.allowance_eq] at monotone
   exact monotone.trans_lt selection.accurate
+
+/-- One retained quarter-radius payment controls a spatial term and two independent reading tails.
+
+The spatial depth and both observation indices may be raised separately.
+The original selection and its requested tolerance are retained throughout;
+no comparison clock is replaced by a synchronized sample index.
+-/
+theorem Selection.spatial_pair_bound {spaceScale residualScale target : Fraction.Rational}
+    {start : Nat} (selection : Selection (spaceScale + 2 * residualScale) start target)
+    (spaceNonnegative : 0 ≤ spaceScale) (residualNonnegative : 0 ≤ residualScale)
+    {depth firstIndex lastIndex : Nat} {distanceSquared : Fraction.Rational}
+    (depthLater : selection.stage ≤ depth)
+    (spatial : distanceSquared ≤ quarterRadius 1 depth)
+    (firstLater : selection.stage ≤ firstIndex) (lastLater : selection.stage ≤ lastIndex) :
+    spaceScale * distanceSquared + residualScale *
+      (quarterRadius 1 firstIndex + quarterRadius 1 lastIndex) < target := by
+  let allowance := quarterRadius 1 selection.stage
+  have spatialPaid : distanceSquared ≤ allowance :=
+    spatial.trans (quarterRadius_antitone (show (0 : Fraction.Rational) ≤ 1 by decide) depthLater)
+  have firstPaid : quarterRadius 1 firstIndex ≤ allowance :=
+    quarterRadius_antitone (show (0 : Fraction.Rational) ≤ 1 by decide) firstLater
+  have lastPaid : quarterRadius 1 lastIndex ≤ allowance :=
+    quarterRadius_antitone (show (0 : Fraction.Rational) ≤ 1 by decide) lastLater
+  have paid := Order.Arithmetic.add_le_add_direct
+    (Order.Arithmetic.mul_le_mul_of_nonneg_left_direct spatialPaid spaceNonnegative)
+    (Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
+      (Order.Arithmetic.add_le_add_direct firstPaid lastPaid) residualNonnegative)
+  have scalar : spaceScale * allowance + residualScale * (allowance + allowance) =
+      quarterRadius (spaceScale + 2 * residualScale) selection.stage := by
+    dsimp only [allowance]
+    simp only [quarterRadius_eq_mul_pow]
+    ring1
+  exact (paid.trans_eq scalar).trans_lt (selection.later_accurate (Nat.le_refl selection.stage))
+
+/-- A finite geometric tail cannot enlarge a fixed rational upper bound.
+
+A putative positive gap supplies one positive request. The original
+finite quarter-radius search selects a later index contradicting that
+gap; no completed value or limiting argument is used.
+-/
+theorem le_of_later_add_quarterRadius {value bound scale : Fraction.Rational}
+    (nonnegative : 0 ≤ scale) (start : Nat)
+    (bounded : ∀ index, start ≤ index → value ≤ bound + quarterRadius scale index) :
+    value ≤ bound := by
+  apply Order.Arithmetic.le_of_not_gt_direct
+  intro smaller
+  let gap := value - bound
+  have gapPositive : 0 < gap := Order.Arithmetic.sub_pos_direct smaller
+  have halfPositive : 0 < gap / 2 := Fraction.Order.Field.div_pos_direct gapPositive (by decide)
+  let index := firstQuarterBelow scale start (gap / 2)
+  have indexLater : start ≤ index := firstQuarterBelow_ge scale start (gap / 2)
+  have small : quarterRadius scale index < gap / 2 :=
+    firstQuarterBelow_accurate scale nonnegative start (gap / 2) halfPositive
+  have below : bound + quarterRadius scale index < bound + gap :=
+    Order.Arithmetic.add_lt_add_left_direct (small.trans (Fraction.Order.Field.half_lt_self gapPositive)) bound
+  have exactGap : bound + gap = value :=
+    (Fraction.Field.add_comm bound gap).trans (_root_.sub_add_cancel value bound)
+  exact lt_irrefl value (((bounded index indexLater).trans_lt below).trans_eq exactGap)
 
 end Purelib.Approximation.Rational.Geometric.Search

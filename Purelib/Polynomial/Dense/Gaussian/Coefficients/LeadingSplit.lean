@@ -1,7 +1,7 @@
 module
 
 import Purelib.Polynomial.Dense.Gaussian.Degree
-public import Purelib.Polynomial.Dense.Gaussian.Arithmetic
+import Purelib.Polynomial.Dense.Gaussian.Arithmetic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Arithmetic

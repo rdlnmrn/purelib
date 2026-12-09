@@ -55,7 +55,7 @@ private theorem different_of_before {slope : Rational} {a b : Fin count}
 /-- A pair involving an outside owner cannot be the original singleton crossing. -/
 private theorem outside_code {a b : Fin count}
     (outside : (a ≠ Code.left pair ∧ a ≠ Code.right pair) ∨ (b ≠ Code.left pair ∧ b ≠ Code.right pair)) :
-    Code.encode (a, b) ≠ pair := by
+    Code.encodePair (a, b) ≠ pair := by
   intro same
   cases outside with
   | inl outside => exact outside.1 ((Code.left_encode (a, b)).symm.trans (congrArg Code.left same))
@@ -68,10 +68,10 @@ private theorem singleton_quiet (block : Block events) (orders : Orders boxes fi
     (outside : (a ≠ Code.left pair ∧ a ≠ Code.right pair) ∨ (b ≠ Code.left pair ∧ b ≠ Code.right pair)) :
     Before (interpolate first last block.interval.lower) (boxes a) (boxes b) ↔
       Before (interpolate first last block.interval.upper) (boxes a) (boxes b) := by
-  have forward : Code.encode (a, b) ∉ block.indices := by
+  have forward : Code.encodePair (a, b) ∉ block.indices := by
     rw [only]
     exact fun member => outside_code outside (Purelib.Data.List.Membership.mem_singleton.mp member)
-  have reverse : Code.encode (b, a) ∉ block.indices := by
+  have reverse : Code.encodePair (b, a) ∉ block.indices := by
     rw [only]
     exact fun member => outside_code (outside.elim Or.inr Or.inl)
       (Purelib.Data.List.Membership.mem_singleton.mp member)

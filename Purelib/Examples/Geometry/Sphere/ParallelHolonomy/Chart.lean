@@ -104,7 +104,7 @@ private abbrev phaseScan := QuotientTrace.quotientComparisons.get 0
 public abbrev phaseBranch := (QuotientTrace.anchoredPhaseWalk.get 0).2
 
 /-- Apply the original chart phase to the same saved middle field. -/
-public def oppositeCurve := (QuotientTrace.traces.get 0).outputCurve.mul (fields.curves.get 1)
+public def oppositeCurve := (QuotientTrace.traces.get 0).output.outputCurve.mul (fields.curves.get 1)
 
 /-- The prepared phase product is exactly the original opposite-field construction. -/
 private theorem opposite_original : oppositeCurve = QuotientTrace.oppositeField latitude 0 := by
@@ -145,7 +145,7 @@ private theorem middle_defined (time : Rational) :
 
 /-- The genuine phase curve has its original nonzero denominator. -/
 private theorem phase_defined (time : Rational) :
-    (QuotientTrace.traces.get 0).outputCurve.denominatorAt time ≠ 0 := by
+    (QuotientTrace.traces.get 0).output.outputCurve.denominatorAt time ≠ 0 := by
   intro zero
   have positive := QuotientTrace.output_denominator_one_le 0 time
   rewrite [zero, (show (0 : Canonical).normSq = 0 by decide)] at positive
@@ -182,7 +182,7 @@ private theorem opposite_directions :
       phaseScan.traversal.initial.direction primaryScan.traversal.initial.direction ∧
     oppositeScan.traversal.terminal.direction = Direction.multiply phaseScan.traversal.positive
       phaseScan.traversal.terminal.direction primaryScan.traversal.terminal.direction :=
-  let phase := (QuotientTrace.traces.get 0).outputPrepared
+  let phase := (QuotientTrace.traces.get 0).output.outputPrepared
   Prepared.product_directions phase primaryMiddle opposite phaseScan primaryScan oppositeScan
     (same_interval primaryMiddle phase primaryScan phaseScan) (same_interval opposite phase oppositeScan phaseScan)
     (fun time _ => phase_defined time) (fun time _ => middle_defined time)
@@ -413,12 +413,12 @@ private theorem image_crossings : oppositeScan.traversal.crossings = 0 := by
 /-- The source entry uses its retained paid canonical endpoint from the same sector row. -/
 private def nativeFirst (reading : Reading) : Endpoint.Observation Canonical.canonical Canonical.canonicalFolds
     outwardBranch.final.direction :=
-  (reading.preparation.input.initials 1).cast primaryBranch.initial_eq.symm
+  ((reading.preparation.input.segments 1).endpoints.initial).cast primaryBranch.initial_eq.symm
 
 /-- The source terminal uses the same retained independent native scan and paid anchor. -/
 private def nativeLast (reading : Reading) : Endpoint.Observation Canonical.canonical Canonical.canonicalFolds
     primaryBranch.final.direction :=
-  (reading.preparation.input.terminals 1).cast primaryBranch.terminal_eq.symm
+  ((reading.preparation.input.segments 1).endpoints.terminal).cast primaryBranch.terminal_eq.symm
 
 /-- The phase entry reuses the actual saved primary-to-opposite phase anchor. -/
 private def phaseFirst : Endpoint.Observation Canonical.canonical Canonical.canonicalFolds enteringPhase.direction :=
@@ -449,12 +449,12 @@ open Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Signed
 
 /-- The native entry preserves both actual folds under its original index transports. -/
 private theorem nativeFirst_fold (reading : Reading) :
-    (nativeFirst reading).fold = (reading.preparation.input.initials 1).fold :=
+    (nativeFirst reading).fold = (reading.preparation.input.segments 1).endpoints.initial.fold :=
   (Endpoint.Observation.cast_fold _ _)
 
 /-- The native terminal preserves both actual folds under its original index transports. -/
 private theorem nativeLast_fold (reading : Reading) :
-    (nativeLast reading).fold = (reading.preparation.input.terminals 1).fold :=
+    (nativeLast reading).fold = (reading.preparation.input.segments 1).endpoints.terminal.fold :=
   (Endpoint.Observation.cast_fold _ _)
 
 /-- The same native and phase east anchors have equivalent saved normalized readings. -/
@@ -467,7 +467,7 @@ private def east_meeting (reading : Reading) :
   have nativeCompared : NamedEquivalent (nativeFirst reading).fold.1.name
       (PeriodMatrix.geometricNamed (nativeFirst reading).fold.2).name := by
     rw [nativeFirst_fold]
-    exact reading.preparation.input.initialCompared 1
+    exact (reading.preparation.input.segments 1).endpoints.initialCompared
   exact Endpoint.Observation.equivalent_ofComparisons Canonical.canonical Canonical.canonical.periodProgram rfl
     Canonical.canonicalFolds rfl _ _ (phase_terminal.trans native_initial.symm) phaseLast (nativeFirst reading)
     phaseCompared nativeCompared
@@ -535,9 +535,9 @@ private def kernelPaid (reading : Reading) :
     Endpoint.Reading Descending.kernelObservation.output
       (nativeFirst reading).fold.1 (nativeLast reading).fold.1 Canonical.canonicalFolds.1
       (scan 1).traversal.crossings := by
-  let saved := reading.preparation.2.1 (1 : Fin 3)
+  let saved := reading.preparation.observations (1 : Fin 3)
   let kernel := Descending.kernelObservation
-  let savedAdmission := (reading.preparation.input.admitted 1).congr
+  let savedAdmission := (reading.preparation.input.segments 1).readback.admitted.congr
     (fun time _ _ => (Purelib.Data.Gaussian.Basic.one_mul ((root 1).turningCoefficient 1 time)).symm)
   let compared := RefinementProgram.Admits.scaled_observations_equivalent 1
     (CoherentNamed.Coherence.exact 1) rfl kernel_admitted savedAdmission kernel saved
@@ -597,11 +597,19 @@ private def motionPaid (reading : Reading)
       (imageLast reading).fold.1 Canonical.canonicalFolds.1 count)
     reanchored image_crossings.symm
 
+set_option genInjectivity false in
 /-- The paid sector passage retains both certified native anchors around the original kernel observation. -/
-public abbrev PaidPassage (reading : Reading) :=
-  (first : {head : CoherentNamed // head = (reading.preparation.input.initials 1).fold.1}) ×
-  (last : {head : CoherentNamed // head = (reading.preparation.input.terminals 1).fold.1}) ×
-  Endpoint.Chart.Passage Canonical.canonical Canonical.canonicalFolds first.val last.val
+public structure PaidPassage (reading : Reading) where
+  /-- The retained initial native anchor head. -/
+  first : CoherentNamed
+  /-- The initial anchor equals the reading's initial endpoint fold. -/
+  firstOriginal : first = (reading.preparation.input.segments 1).endpoints.initial.fold.1
+  /-- The retained terminal native anchor head. -/
+  last : CoherentNamed
+  /-- The terminal anchor equals the reading's terminal endpoint fold. -/
+  lastOriginal : last = (reading.preparation.input.segments 1).endpoints.terminal.fold.1
+  /-- The certified chart passage connecting the two retained anchors through the kernel observation. -/
+  passage : Endpoint.Chart.Passage Canonical.canonical Canonical.canonicalFolds first last
     Descending.kernelObservation
 
 /-- A paid actual sector passage adopts the existing source, mapped and phase scans and both true endpoint products. -/
@@ -612,43 +620,59 @@ public def paidPassage (reading : Reading) : PaidPassage reading :=
   let motion := Descending.arcObservation
   let entry := Endpoint.Chart.phaseHead phaseFirst.fold.1 Canonical.canonicalFolds.1 enteringPhase
   let exit := Endpoint.Chart.phaseHead phaseLast.fold.1 Canonical.canonicalFolds.1 phaseBranch.final
-  ⟨⟨first.fold.1, congrArg Prod.fst (nativeFirst_fold reading)⟩,
-    ⟨last.fold.1, congrArg Prod.fst (nativeLast_fold reading)⟩, {
-      phaseEdge := (QuotientTrace.traces.get 0).outputPrepared.edge
+  let branches : Endpoint.Chart.PassageBranches 1 := {
+    scans := {
+      phaseEdge := (QuotientTrace.traces.get 0).output.outputPrepared.edge
       sourceEdge := (root 1).edge
       imageEdge := opposite.edge
       phase := phaseScan
       source := scan 1
-      image := oppositeScan
-      phaseInitial := enteringPhase
-      sourceInitial := outwardBranch.final
-      phaseBranch := phaseBranch
-      sourceBranch := primaryBranch
-      product := oppositeProduct
-      phaseFirst := phaseFirst
-      phaseLast := phaseLast
-      sourceFirst := first
-      sourceLast := last
-      imageFirst := imageFirst
-      imageLast := imageLast reading
-      sourceFirstOriginal := rfl
-      sourceLastOriginal := rfl
-      entry := entryPaid reading
-      exit := exitPaid reading
-      motionProgram := SideSources.arcProgram
-      motion := motion
-      motionReading := motionPaid reading native
-      nativeReading := native
-      entryHead := entry
-      exitHead := exit
-      entryHeadOriginal := rfl
-      exitHeadOriginal := rfl
-      corrected := CoherentNamed.add entry (CoherentNamed.add motion.output (CoherentNamed.neg exit))
-      correctedOriginal := rfl }⟩
+      image := oppositeScan }
+    phaseInitial := enteringPhase
+    sourceInitial := outwardBranch.final
+    phaseBranch := phaseBranch
+    sourceBranch := primaryBranch
+    product := oppositeProduct }
+  let endpoints : Endpoint.Chart.PassageEndpoints Canonical.canonical Canonical.canonicalFolds
+      first.fold.1 last.fold.1 branches := {
+    phaseFirst := phaseFirst
+    phaseLast := phaseLast
+    sourceFirst := first
+    sourceLast := last
+    imageFirst := imageFirst
+    imageLast := imageLast reading
+    sourceFirstOriginal := rfl
+    sourceLastOriginal := rfl }
+  let readings : Endpoint.Chart.PassageReadings Canonical.canonical Canonical.canonicalFolds
+      first.fold.1 last.fold.1 Descending.kernelObservation branches endpoints := {
+    entry := entryPaid reading
+    exit := exitPaid reading
+    motionProgram := SideSources.arcProgram
+    motion := motion
+    motionReading := motionPaid reading native
+    nativeReading := native }
+  let heads : Endpoint.Chart.PassageHeads Canonical.canonicalFolds.1
+      branches.phaseInitial branches.phaseBranch.final
+      endpoints.phaseFirst.fold.1 endpoints.phaseLast.fold.1 readings.motion.output := {
+    entryHead := entry
+    exitHead := exit
+    entryHeadOriginal := rfl
+    exitHeadOriginal := rfl
+    corrected := CoherentNamed.add entry (CoherentNamed.add motion.output (CoherentNamed.neg exit))
+    correctedOriginal := rfl }
+  { first := first.fold.1
+    firstOriginal := congrArg Prod.fst (nativeFirst_fold reading)
+    last := last.fold.1
+    lastOriginal := congrArg Prod.fst (nativeLast_fold reading)
+    passage := {
+      branches := branches
+      endpoints := endpoints
+      readings := readings
+      heads := heads } }
 
 /-- Compare the supplied paid passage with the original signed negative arc. -/
 private def signed_passage_of {reading : Reading} (actual : PaidPassage reading) :
-    NamedEquivalent (CoherentNamed.neg actual.2.2.corrected).name (observe 1).output.name := by
+    NamedEquivalent (CoherentNamed.neg actual.passage.heads.corrected).name (observe 1).output.name := by
   let kernel := Descending.kernelObservation
   have native : NamedEquivalent SideSources.arcHead.name (CoherentNamed.neg kernel.output).name := by
     rw [Descending.observations_original.2.2.2.1]
@@ -656,40 +680,40 @@ private def signed_passage_of {reading : Reading} (actual : PaidPassage reading)
       ((Add.coherentAdd_comm _ _).trans (Descending.cancellation 0))
   have arc : (observe 1).output = SideSources.arcHead := (observe 1).output_original
   rw [arc]
-  exact (coherentNeg_respects _ _ actual.2.2.equivalent).trans native.symm
+  exact (coherentNeg_respects _ _ actual.passage.equivalent).trans native.symm
 
 /-- The paid phase comparison uses the supplied passage's actual original anchors and branch. -/
 private def paired_phase_of {reading : Reading} (actual : PaidPassage reading)
     (original : actual = paidPassage reading) :
     NamedEquivalent (QuotientTrace.pairedPhaseHead 0).name
-      (subtractName actual.2.2.exitHead actual.2.2.entryHead).name := by
-  let row := actual.2.2
-  have first : row.phaseFirst.fold = (Canonical.initials.get 0).fold := by
-    change actual.2.2.phaseFirst.fold = _
+      (subtractName actual.passage.heads.exitHead actual.passage.heads.entryHead).name := by
+  let row := actual.passage
+  have first : row.endpoints.phaseFirst.fold = (Canonical.initials.get 0).fold := by
+    change actual.passage.endpoints.phaseFirst.fold = _
     rw [original]
     change phaseFirst.fold = _
     exact Endpoint.Observation.cast_fold _ _
-  have last : row.phaseLast.fold = (Canonical.terminals.get 0).fold := by
-    change actual.2.2.phaseLast.fold = _
+  have last : row.endpoints.phaseLast.fold = (Canonical.terminals.get 0).fold := by
+    change actual.passage.endpoints.phaseLast.fold = _
     rw [original]
     change phaseLast.fold = _
     exact Endpoint.Observation.cast_fold _ _
   have winding : phaseBranch.final.winding - enteringPhase.winding =
-      row.phaseBranch.final.winding - row.phaseInitial.winding := by
-    change _ = actual.2.2.phaseBranch.final.winding - actual.2.2.phaseInitial.winding
+      row.branches.phaseBranch.final.winding - row.branches.phaseInitial.winding := by
+    change _ = actual.passage.branches.phaseBranch.final.winding - actual.passage.branches.phaseInitial.winding
     rw [original]
     rfl
   let retained := Endpoint.Reading.reanchor _ _ _ _ _ _ _ phaseReading
     ((NamedEquivalent.refl _).transport rfl (congrArg (fun value => value.1.name) first.symm))
     ((NamedEquivalent.refl _).transport rfl (congrArg (fun value => value.1.name) last.symm))
   let signed := Eq.ndrec (motive := fun count =>
-    Endpoint.Reading (QuotientTrace.pairedPhaseHead 0) row.phaseFirst.fold.1 row.phaseLast.fold.1
+    Endpoint.Reading (QuotientTrace.pairedPhaseHead 0) row.endpoints.phaseFirst.fold.1 row.endpoints.phaseLast.fold.1
       Canonical.canonicalFolds.1 count) retained winding
   exact signed.trans row.phase_displacement.symm
 
 /-- The signed corrected chart passage agrees with the original paid negative arc of the filled sector. -/
 public def signed_passage (reading : Reading) :
-    NamedEquivalent (CoherentNamed.neg (paidPassage reading).2.2.corrected).name (observe 1).output.name :=
+    NamedEquivalent (CoherentNamed.neg (paidPassage reading).passage.heads.corrected).name (observe 1).output.name :=
   signed_passage_of (paidPassage reading)
 
 /-- The two actual paired side programmes read the unwrapped phase displacement of the same passage.
@@ -699,8 +723,9 @@ own clock. The entry and exit names retain that same phase lift at the two
 ends of the passage.
 -/
 public def paired_phase_ofPassage (reading : Reading) :
-    let row := (paidPassage reading).2.2
-    NamedEquivalent (QuotientTrace.pairedPhaseHead 0).name (subtractName row.exitHead row.entryHead).name :=
+    let row := (paidPassage reading).passage
+    NamedEquivalent (QuotientTrace.pairedPhaseHead 0).name
+      (subtractName row.heads.exitHead row.heads.entryHead).name :=
   paired_phase_of (paidPassage reading) rfl
 
 /-- Retain the paid sector passage and both comparisons that use its cached observations.
@@ -711,9 +736,9 @@ two saved phase anchors.
 -/
 public def passageComparisons (reading : Reading) :
     (actual : {passage : PaidPassage reading // passage = paidPassage reading}) ×
-    NamedEquivalent (CoherentNamed.neg actual.val.2.2.corrected).name (observe 1).output.name ×
+    NamedEquivalent (CoherentNamed.neg actual.val.passage.heads.corrected).name (observe 1).output.name ×
     NamedEquivalent (QuotientTrace.pairedPhaseHead 0).name
-      (subtractName actual.val.2.2.exitHead actual.val.2.2.entryHead).name :=
+      (subtractName actual.val.passage.heads.exitHead actual.val.passage.heads.entryHead).name :=
   let actual := paidPassage reading
   ⟨⟨actual, rfl⟩, signed_passage_of actual, paired_phase_of actual rfl⟩
 
@@ -845,12 +870,13 @@ private def return_anchor_scale {phase : Direction 1}
   let data := returnImages
   let side := first.initial.quadrant
   let cachedPrefix := ParameterImages.Prefix.ofImages data first.initial
-  let compared := Endpoint.Prefix.transport_output meridianChange (by decide) first.initial last.initial
-    (data.curves_eq side) (data.preparations.get side) cachedPrefix.interval (data.matrices side)
-    (data.matrices_eq side) (data.floors side) (data.floors_eq side) cachedPrefix.matrix cachedPrefix.matrix_eq
-    cachedPrefix.tangent cachedPrefix.remainder cachedPrefix.tangent_eq cachedPrefix.remainder_eq
-    data.factor data.factor_eq cachedPrefix.program cachedPrefix.program_eq first.head last.head cachedPrefix.head
-    first.head_eq last.head_eq cachedPrefix.head_eq cachedPrefix.sourceView cachedPrefix.scaledView
+  let compared := Endpoint.Prefix.transport_output meridianChange first.initial last.initial
+    (data.preparations.get side) cachedPrefix.interval (data.matrices side) (data.floors side)
+    cachedPrefix.matrix cachedPrefix.tangent cachedPrefix.remainder data.factor cachedPrefix.program
+    first.head last.head cachedPrefix.head cachedPrefix.sourceView cachedPrefix.scaledView
+    (by decide) (data.curves_eq side) (data.matrices_eq side) (data.floors_eq side)
+    cachedPrefix.matrix_eq cachedPrefix.tangent_eq cachedPrefix.remainder_eq data.factor_eq
+    cachedPrefix.program_eq first.head_eq last.head_eq cachedPrefix.head_eq
     cachedPrefix.sourceView_eq cachedPrefix.scaledView_eq
   let prefixScale := Eq.ndrec (motive := fun coefficient =>
     NamedEquivalent last.head.name (CoherentNamed.mul coefficient first.head).name) compared data.coefficient_eq.symm
@@ -996,18 +1022,21 @@ private def returnPassage :
   let imageExit := returnAnchor.cast (congrArg Lifted.direction return_image_finish).symm
   let entry := Endpoint.Chart.phaseHead phaseEntry.fold.1 returnPeriod.1 returnPhase
   let exit := Endpoint.Chart.phaseHead phaseExit.fold.1 returnPeriod.1 returnPhaseBranch.final
-  {
-    phaseEdge := returnPhasePrepared.edge
-    sourceEdge := returnPrepared.edge
-    imageEdge := returnPrepared.edge
-    phase := returnPhaseScan
-    source := returnScan
-    image := returnScan
+  let branches : Endpoint.Chart.PassageBranches 4 := {
+    scans := {
+      phaseEdge := returnPhasePrepared.edge
+      sourceEdge := returnPrepared.edge
+      imageEdge := returnPrepared.edge
+      phase := returnPhaseScan
+      source := returnScan
+      image := returnScan }
     phaseInitial := returnPhase
     sourceInitial := returnInitial
     phaseBranch := returnPhaseBranch
     sourceBranch := returnBranch
-    product := returnProduct
+    product := returnProduct }
+  let endpoints : Endpoint.Chart.PassageEndpoints returnReference returnPeriod
+      returnAnchor.fold.1 returnAnchor.fold.1 branches := {
     phaseFirst := phaseEntry
     phaseLast := phaseExit
     sourceFirst := returnAnchor
@@ -1015,7 +1044,9 @@ private def returnPassage :
     imageFirst := imageEntry
     imageLast := imageExit
     sourceFirstOriginal := rfl
-    sourceLastOriginal := congrArg Prod.fst (Endpoint.Observation.cast_fold _ _)
+    sourceLastOriginal := congrArg Prod.fst (Endpoint.Observation.cast_fold _ _) }
+  let readings : Endpoint.Chart.PassageReadings returnReference returnPeriod
+      returnAnchor.fold.1 returnAnchor.fold.1 returnObserved branches endpoints := {
     entry := return_product_reading returnPhase returnInitial _ rfl phaseEntry returnAnchor imageEntry
     exit := return_product_reading returnPhaseBranch.final returnBranch.final _ returnProduct.property
       phaseExit sourceExit imageExit
@@ -1024,13 +1055,20 @@ private def returnPassage :
     motionReading := return_motion imageEntry.fold.1 imageExit.fold.1
       (congrArg Prod.fst (Endpoint.Observation.cast_fold _ _))
       (congrArg Prod.fst (Endpoint.Observation.cast_fold _ _))
-    nativeReading := return_motion returnAnchor.fold.1 returnAnchor.fold.1 rfl rfl
+    nativeReading := return_motion returnAnchor.fold.1 returnAnchor.fold.1 rfl rfl }
+  let heads : Endpoint.Chart.PassageHeads returnPeriod.1
+      branches.phaseInitial branches.phaseBranch.final
+      endpoints.phaseFirst.fold.1 endpoints.phaseLast.fold.1 readings.motion.output := {
     entryHead := entry
     exitHead := exit
     entryHeadOriginal := rfl
     exitHeadOriginal := rfl
     corrected := CoherentNamed.add entry (CoherentNamed.add returnObserved.output (CoherentNamed.neg exit))
     correctedOriginal := rfl }
+  { branches := branches
+    endpoints := endpoints
+    readings := readings
+    heads := heads }
 
 /-- The true inverse terminal phase restores the original native-field lift at the chart change. -/
 private theorem return_restored :
@@ -1053,6 +1091,22 @@ private theorem return_original : returnBranch.final =
     _ = transport originalLift := congrArg transport (returningBranch.final_eq.symm.trans returning_original)
 
 set_option genInjectivity false in
+/-- Arriving period, transition anchors, signed cut count and chronological join reading for a mixed return. -/
+public structure MixedReturnJoin where
+  /-- The independently integrated returning canonical period. -/
+  period : CoherentNamed × GeometricApproximation
+  /-- The original pre-transition image anchor expressed in the arriving units. -/
+  depart : CoherentNamed
+  /-- The original independently paid arriving image anchor. -/
+  arrive : CoherentNamed
+  /-- The paid outgoing inverse product followed by the actual incoming product. -/
+  head : CoherentNamed
+  /-- The exact signed integer change at the chart transition. -/
+  count : Int
+  /-- The chronological chart join pays the original two anchor observations. -/
+  join : Endpoint.Reading head depart arrive period.1 count
+
+set_option genInjectivity false in
 /-- The actual equatorial passage continues at the returning meridian in its own period units.
 
 The chronological payment preserves the signed cut change. The signed arc
@@ -1066,27 +1120,47 @@ public structure MixedReturn (reading : Reading) where
   terminal : Lifted 4
   /-- The final lift reads the original complete sphere walk in the returning chart's units. -/
   terminalOriginal : terminal = Lifted.transport meridianChange (by decide) (by decide) originalLift
-  /-- The independently integrated returning canonical period. -/
-  period : CoherentNamed × GeometricApproximation
-  /-- The original pre-transition image anchor expressed in the arriving units. -/
-  depart : CoherentNamed
-  /-- The original independently paid arriving image anchor. -/
-  arrive : CoherentNamed
-  /-- The paid outgoing inverse product followed by the actual incoming product. -/
-  head : CoherentNamed
-  /-- The exact signed integer change at the chart transition. -/
-  count : Int
+  /-- Arriving period, transition anchors, signed cut count and chronological join reading. -/
+  transition : MixedReturnJoin
   /-- The signed count comes from the original lifted frame and field. -/
-  countOriginal : count = (Lifted.transport meridianChange (by decide) (by decide)
-    (Lifted.compose phaseBranch.final.inverse arc.2.2.product.val.final)).winding -
-      arc.2.2.product.val.final.winding
-  /-- The chronological chart join pays the original two anchor observations. -/
-  join : Endpoint.Reading head depart arrive period.1 count
+  countOriginal : transition.count = (Lifted.transport meridianChange (by decide) (by decide)
+    (Lifted.compose phaseBranch.final.inverse arc.passage.branches.product.val.final)).winding -
+      arc.passage.branches.product.val.final.winding
   /-- The corrected equatorial row agrees with the original signed arc. -/
-  signedArc : NamedEquivalent (CoherentNamed.neg arc.2.2.corrected).name (observe 1).output.name
+  signedArc : NamedEquivalent (CoherentNamed.neg arc.passage.heads.corrected).name (observe 1).output.name
   /-- The paired interior phase agrees with the same row's saved phase anchors. -/
   pairedPhase : NamedEquivalent (QuotientTrace.pairedPhaseHead 0).name
-    (subtractName arc.2.2.exitHead arc.2.2.entryHead).name
+    (subtractName arc.passage.heads.exitHead arc.passage.heads.entryHead).name
+
+namespace MixedReturn
+
+/-- The independently integrated returning canonical period. -/
+public abbrev period {reading : Reading} (mixed : MixedReturn reading) :
+    CoherentNamed × GeometricApproximation :=
+  mixed.transition.period
+
+/-- The original pre-transition image anchor expressed in the arriving units. -/
+public abbrev depart {reading : Reading} (mixed : MixedReturn reading) : CoherentNamed :=
+  mixed.transition.depart
+
+/-- The original independently paid arriving image anchor. -/
+public abbrev arrive {reading : Reading} (mixed : MixedReturn reading) : CoherentNamed :=
+  mixed.transition.arrive
+
+/-- The paid outgoing inverse product followed by the actual incoming product. -/
+public abbrev head {reading : Reading} (mixed : MixedReturn reading) : CoherentNamed :=
+  mixed.transition.head
+
+/-- The exact signed integer change at the chart transition. -/
+public abbrev count {reading : Reading} (mixed : MixedReturn reading) : Int :=
+  mixed.transition.count
+
+/-- The chronological chart join pays the original two anchor observations. -/
+public abbrev join {reading : Reading} (mixed : MixedReturn reading) :
+    Endpoint.Reading mixed.head mixed.depart mixed.arrive mixed.period.1 mixed.count :=
+  mixed.transition.join
+
+end MixedReturn
 
 /-- The original filled sphere walk joins its equatorial passage to the re-presented returning meridian.
 
@@ -1097,32 +1171,33 @@ transition continues the original scan and its original lift.
 public def mixedReturning (reading : Reading) : MixedReturn reading := by
   let original := passageComparisons reading
   let arc := original.1.val
-  let left := arc.2.2
+  let left := arc.passage
   let right := returnPassage
   let transport := Lifted.transport meridianChange (by decide) returnReference.positive
-  have meeting : transport left.sourceBranch.final = right.sourceInitial :=
+  have meeting : transport left.branches.sourceBranch.final = right.branches.sourceInitial :=
     congrArg transport return_restored.symm
   let transition := transport phaseBranch.final.inverse
-  have transitionOriginal : transition = Lifted.compose (transport left.phaseBranch.final).inverse right.phaseInitial :=
+  have transitionOriginal : transition = Lifted.compose
+      (transport left.branches.phaseBranch.final).inverse right.branches.phaseInitial :=
     (Lifted.transport_inverse_eq meridianChange (by decide) returnReference.positive phaseBranch.final).trans
       (Lifted.compose_zero returnReference.positive _).symm
-  let outgoing := returnEndpoint (transport left.product.val.final).direction
+  let outgoing := returnEndpoint (transport left.branches.product.val.final).direction
   let nativeAnchor := returnAnchor.cast (congrArg Lifted.direction meeting).symm
   have nativeScale : NamedEquivalent returnAnchor.fold.1.name
-      (CoherentNamed.mul returnImages.coefficient arc.2.1.val).name := by
-    have compared := return_anchor_scale left.sourceLast nativeAnchor
+      (CoherentNamed.mul returnImages.coefficient arc.last).name := by
+    have compared := return_anchor_scale left.endpoints.sourceLast nativeAnchor
     change NamedEquivalent (returnAnchor.cast _).fold.1.name
-      (CoherentNamed.mul returnImages.coefficient left.sourceLast.fold.1).name at compared
+      (CoherentNamed.mul returnImages.coefficient left.endpoints.sourceLast.fold.1).name at compared
     rewrite (config := {transparency := .default})
-      [Endpoint.Observation.cast_fold, left.sourceLastOriginal] at compared
+      [Endpoint.Observation.cast_fold, left.endpoints.sourceLastOriginal] at compared
     exact compared
   have coefficient : returnImages.coefficient =
       CoherentNamed.Coherence.exact (⟨meridianChange.factor, 0⟩ : Canonical) :=
     returnImages.coefficient_eq.trans (congrArg CoherentNamed.Coherence.exact returnImages.factor_eq)
   let joined := left.joined_inParameter right meridianChange (by decide) meeting transition transitionOriginal
-    outgoing returnImages.coefficient coefficient nativeScale (return_anchor_scale left.imageLast outgoing)
+    outgoing returnImages.coefficient coefficient nativeScale (return_anchor_scale left.endpoints.imageLast outgoing)
     return_period_scale
-  have arrived : Lifted.compose transition (transport left.product.val.final) = returnInitial :=
+  have arrived : Lifted.compose transition (transport left.branches.product.val.final) = returnInitial :=
     (Lifted.transport_compose meridianChange (by decide) returnReference.positive
       phaseBranch.final.inverse oppositeBranch.final).symm
   let continued := joined.1.val
@@ -1131,18 +1206,19 @@ public def mixedReturning (reading : Reading) : MixedReturn reading := by
       ((congrArg (fun initial => Lifted.compose initial returnScan.traversal.turn) arrived).trans
         returnBranch.final_eq.symm)
   have count := joined.2.1.property.2.trans
-    (congrArg (fun value : Lifted 4 => value.winding - left.product.val.final.winding) return_image_start)
+    (congrArg (fun value : Lifted 4 => value.winding - left.branches.product.val.final.winding) return_image_start)
   exact {
     arc := arc
     terminal := continued.final
     terminalOriginal := terminal.trans return_original
-    period := returnPeriod
-    depart := outgoing.fold.1
-    arrive := right.imageFirst.fold.1
-    head := _
-    count := joined.2.1.val
+    transition :=
+      { period := returnPeriod
+        depart := outgoing.fold.1
+        arrive := right.endpoints.imageFirst.fold.1
+        head := _
+        count := joined.2.1.val
+        join := joined.2.2 }
     countOriginal := count
-    join := joined.2.2
     signedArc := original.2.1
     pairedPhase := original.2.2 }
 

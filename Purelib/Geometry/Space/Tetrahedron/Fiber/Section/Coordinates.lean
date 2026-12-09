@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Space.Tetrahedron.Fiber.Section.Quadrilateral
-public import Purelib.Algebra.FiniteSum.Bijection
+import Purelib.Algebra.FiniteSum.Bijection
 import Purelib.Data.Fin
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring

@@ -37,7 +37,7 @@ import Purelib.Geometry.Plane.Metric.Field.Pullback
 import Purelib.Geometry.Plane.Metric.Field
 import Purelib.Geometry.Plane.Point.RationalMap
 import Purelib.RationalFunctions.Multivariate.Basic
-import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 import Purelib.Algebra.Quadratic.Pair.Basic
 import Purelib.RationalFunctions.Ascending.Rational.Basic
@@ -175,14 +175,14 @@ private theorem leafCount_positive (root : Fin 4) : 0 < (leaves.get root).length
     (covers.get root).leaves_length_pos
 /-- The original first shared cut is the actual physical Trace's same initial parameter point. -/
 private theorem initialCut_original (root : Fin 4) :
-    (geometry.get root).points 0 = (retained.get root).outputCurve.point 0 :=
-  ((geometry.get root).points_original _).trans (congrArg (retained.get root).outputCurve.point
+    (geometry.get root).points 0 = (retained.get root).output.outputCurve.point 0 :=
+  ((geometry.get root).points_original _).trans (congrArg (retained.get root).output.outputCurve.point
     (Partition.Interval.Chain.endpoint_initial (geometry.get root).chain))
 /-- The retained final shared cut reads the same actual physical Trace terminal point. -/
 private theorem terminalCut_original (root : Fin 4) :
     (geometry.get root).points (Fin.last (geometry.get root).word.length) =
-      (retained.get root).outputCurve.point 1 :=
-  ((geometry.get root).points_original _).trans (congrArg (retained.get root).outputCurve.point
+      (retained.get root).output.outputCurve.point 1 :=
+  ((geometry.get root).points_original _).trans (congrArg (retained.get root).output.outputCurve.point
     (Partition.Interval.Chain.endpoint_last (geometry.get root).word 1))
 /-- Each original raw chord is defined on its whole parameter line by the same retained endpoint segment. -/
 private theorem raw_defined (root : Fin 4) (index : Fin (leaves.get root).length) (time : Rational) :
@@ -248,17 +248,17 @@ private theorem raw_last (root : Fin 4) (index : Fin (leaves.get root).length)
   have vertex : (geometry.get root).finishes index = Fin.last (geometry.get root).word.length :=
     Fin.ext (((geometry.get root).finishes_val index).trans
       (last.trans (geometry.get root).word_length.symm))
-  have original : (geometry.get root).last index = (retained.get root).outputCurve.point 1 :=
+  have original : (geometry.get root).last index = (retained.get root).output.outputCurve.point 1 :=
     ((geometry.get root).last_original index).trans
       ((congrArg (geometry.get root).points vertex).trans (terminalCut_original root))
   have rootParameter : (scans.get root).interval.upper = 1 :=
     congrArg Purelib.Data.Rat.Interval.Bounds.upper (scan_interval root)
   have matched := ((geometry.get root).preparations.get index).sample_direction_eq_of_point_eq
-    (retained.get root).outputPrepared 1 ((geometry.get root).comparisons.get index).interval.upper
+    (retained.get root).output.outputPrepared 1 ((geometry.get root).comparisons.get index).interval.upper
     (scans.get root).interval.upper ((geometry.get root).comparisons.get index).traversal.terminal
     (scans.get root).traversal.terminal (raw_defined root index _) (domain root _)
     ((rawLast_point root index).trans (original.trans
-      (congrArg (retained.get root).outputCurve.point rootParameter).symm))
+      (congrArg (retained.get root).output.outputCurve.point rootParameter).symm))
   exact matched.trans (vectorOfFn_apply (fun root : Fin 4 =>
     (scans.get root).traversal.terminal.direction) root).symm
 /-- The first raw chord sample meets the same retained original physical root initial anchor. -/
@@ -268,17 +268,17 @@ private theorem raw_first (root : Fin 4) :
   let index : Fin (leaves.get root).length := ⟨0, leafCount_positive root⟩
   have vertex : (geometry.get root).starts index = (0 : Fin ((geometry.get root).word.length + 1)) :=
     Fin.ext ((geometry.get root).starts_val index)
-  have original : (geometry.get root).first index = (retained.get root).outputCurve.point 0 :=
+  have original : (geometry.get root).first index = (retained.get root).output.outputCurve.point 0 :=
     ((geometry.get root).first_original index).trans
       ((congrArg (geometry.get root).points vertex).trans (initialCut_original root))
   have rootParameter : (scans.get root).interval.lower = 0 :=
     congrArg Purelib.Data.Rat.Interval.Bounds.lower (scan_interval root)
   have matched := ((geometry.get root).preparations.get index).sample_direction_eq_of_point_eq
-    (retained.get root).outputPrepared 1 ((geometry.get root).comparisons.get index).interval.lower
+    (retained.get root).output.outputPrepared 1 ((geometry.get root).comparisons.get index).interval.lower
     (scans.get root).interval.lower ((geometry.get root).comparisons.get index).traversal.initial
     (scans.get root).traversal.initial (raw_defined root index _) (domain root _)
     ((rawFirst_point root index).trans (original.trans
-      (congrArg (retained.get root).outputCurve.point rootParameter).symm))
+      (congrArg (retained.get root).output.outputCurve.point rootParameter).symm))
   exact matched.trans (vectorOfFn_apply (fun root : Fin 4 =>
     (scans.get root).traversal.initial.direction) root).symm
 /-- Read the original raw initial direction at a genuine shared vertex and the same last anchor beyond it. -/

@@ -1,8 +1,9 @@
 module
 
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation.Cell
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Euler
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Boundary
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Curvature.Chain
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Curvature.Chain
 import Purelib.Geometry.Rational.Box.Polynomial.Green
 
 /-! # Whole-region Gauss–Bonnet on a generated chain of rational graph slabs -/
@@ -61,9 +62,9 @@ private def comparePolynomialChainAreaOfUncut (checked : Prepared strip cuts dep
   let compared := checked.slabs.compareChainArea parent (checked.slabs.curvatureFamilies expressions original)
     area children parentSamples (checked.slabs.curvaturePrograms_sample expressions original)
   have aligned := congrArg (fun program : CachedProgram =>
-    NamedEquivalent compared.1.1.name program.output.name) areaOriginal
+    NamedEquivalent compared.1.value.name program.output.name) areaOriginal
   exact (⟨compared.1, aligned ▸ compared.2⟩ :
-    (fold : type_of% compared.1) × NamedEquivalent fold.1.name
+    (fold : type_of% compared.1) × NamedEquivalent fold.value.name
       (checked.uncut.slabs.curvaturePrograms expressions original checked.uncutCell).output.name)
 
 /-- Read the original signed polynomial area from all of its generated slabs. -/
@@ -94,20 +95,20 @@ directed boundary and vertex terms are then assembled in their usual period.
     (canonical : Source parameter) (period : CoherentNamed × GeometricApproximation)
     (angular : WordInputs.Preparation (fun index => (frame.get (Frame.occurrence index)).direction)
       (fun index => scans (Frame.occurrence index)) canonical period)
-    (full : NamedEquivalent angular.2.2.1.1.name period.1.name) :
+    (full : NamedEquivalent angular.whole.value.name period.1.name) :
     {program : CachedProgram //
       program = checked.uncut.slabs.curvaturePrograms expressions original checked.uncutCell} ×
     (area : type_of% (comparePolynomialChainArea checked expressions original)) ×
       type_of% (preparePolynomialEulerTerms checked.uncut checked.uncutCell expressions
         (strip.forward_unit lowerUnit upperUnit) original (factor.restrict checked.uncut_contains) scaled identities
         (fun point inside => metricAdmitted point (checked.uncut_contains point inside))
-        frame scans canonical period angular full (some ⟨area.1.1, area.2⟩)) :=
+        frame scans canonical period angular full (some ⟨area.1.value, area.2⟩)) :=
   let program := checked.uncut.slabs.curvaturePrograms expressions original checked.uncutCell
   let area := comparePolynomialChainAreaOfUncut checked expressions original program rfl
   let native := preparePolynomialEulerTerms checked.uncut checked.uncutCell expressions
     (strip.forward_unit lowerUnit upperUnit) original (factor.restrict checked.uncut_contains) scaled identities
     (fun point inside => metricAdmitted point (checked.uncut_contains point inside))
-    frame scans canonical period angular full (some ⟨area.1.1, area.2⟩)
+    frame scans canonical period angular full (some ⟨area.1.value, area.2⟩)
   ⟨⟨program, rfl⟩, area, native⟩
 
 /-- Keep the original slab-area fold and the actual uncut intrinsic and corner terms together. -/
@@ -128,12 +129,12 @@ directed boundary and vertex terms are then assembled in their usual period.
     (canonical : Source parameter) (period : CoherentNamed × GeometricApproximation)
     (angular : WordInputs.Preparation (fun index => (frame.get (Frame.occurrence index)).direction)
       (fun index => scans (Frame.occurrence index)) canonical period)
-    (full : NamedEquivalent angular.2.2.1.1.name period.1.name) :
+    (full : NamedEquivalent angular.whole.value.name period.1.name) :
     (area : type_of% (comparePolynomialChainArea checked expressions original)) ×
       type_of% (preparePolynomialEulerTerms checked.uncut checked.uncutCell expressions
         (strip.forward_unit lowerUnit upperUnit) original (factor.restrict checked.uncut_contains) scaled identities
         (fun point inside => metricAdmitted point (checked.uncut_contains point inside))
-        frame scans canonical period angular full (some ⟨area.1.1, area.2⟩)) :=
+        frame scans canonical period angular full (some ⟨area.1.value, area.2⟩)) :=
   (preparePolynomialChainWithUncut checked expressions lowerUnit upperUnit original factor scaled
     identities metricAdmitted frame scans canonical period angular full).2
 
@@ -163,7 +164,7 @@ both directed readings of every generated interior seam.
     (canonical : Source parameter) (period : CoherentNamed × GeometricApproximation)
     (angular : WordInputs.Preparation (fun index => (frame.get (Frame.occurrence index)).direction)
       (fun index => scans (Frame.occurrence index)) canonical period)
-    (full : NamedEquivalent angular.2.2.1.1.name period.1.name) (paidPeriod : Division.Prepared period.1)
+    (full : NamedEquivalent angular.whole.value.name period.1.name) (paidPeriod : Division.Prepared period.1)
     (target : Rational) (positive : 0 < target) :
     type_of% checked.coverage × type_of% checked.slabs.exterior ×
       type_of% (comparePolynomialChainArea checked expressions original) ×
@@ -177,7 +178,7 @@ both directed readings of every generated interior seam.
   let reading := readPolynomialEulerOfArea uncut only expressions (strip.forward_unit lowerUnit upperUnit) original
     (factor.restrict checked.uncut_contains) scaled identities
     (fun point inside => metricAdmitted point (checked.uncut_contains point inside))
-    frame scans canonical period angular full paidPeriod (some ⟨compared.1.1, compared.2⟩) target positive
+    frame scans canonical period angular full paidPeriod (some ⟨compared.1.value, compared.2⟩) target positive
   ⟨checked.coverage, checked.slabs.exterior, compared, reading⟩
 
 /-- Convert the numerical unit in a payment to a separately known equal integer Euler count. -/

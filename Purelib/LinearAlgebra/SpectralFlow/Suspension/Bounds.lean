@@ -1,7 +1,7 @@
 module
 
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Gram
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Coercivity.Determinant
+import Purelib.LinearAlgebra.Matrix.Hermitian.Coercivity.Determinant
 public import Purelib.LinearAlgebra.PolynomialMatrix.Basic
 public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Indexed

@@ -30,7 +30,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedPairedRadialRibbon
 import Purelib.Data.Vector.Dependent
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
@@ -232,34 +231,45 @@ endpoint owners. -/
       : Nat := plan.index
 
 set_option genInjectivity false in
+/-- Budget, allowance and stage-maximum laws for a linked junction schedule. -/
+structure LinkedRequestLaws (junctionTarget : Coordinate) (joins : InternalJoins request)
+    (insertionScale allowance : Coordinate)
+    (junctions : JunctionPlans request joins allowance) (index : Nat) : Prop where
+  /-- The insertion scale is exactly the retained fourth-power count and source-slope expression. -/
+  insertionScale_eq : insertionScale = 32 * ((2 * original.plans.length - 1 : Nat) : Coordinate)^4 *
+    (4 * (original.slope + 1))
+  /-- The common allowance is the minimum of the aggregate target, unit ceiling and retained insertion budget. -/
+  allowance_eq : allowance = min (Aggregate.perTerm junctionTarget (original.plans.length - 1))
+    (min 1 (Weighted.allowance (junctionTarget / 2) insertionScale))
+  /-- The actual common retained junction allowance is strictly positive. -/
+  positive : 0 < allowance
+  /-- The retained junction allowance is at most one. -/
+  small : allowance ≤ 1
+  /-- The cached insertion scale times the original allowance is below the complete junction target. -/
+  insertion_paid : insertionScale * allowance < junctionTarget
+  /-- The complete original adjacent-parent count pays the sum of all retained junction errors. -/
+  paid : ((original.plans.length - 1 : Nat) : Coordinate) *
+    (((original.plans.length - 1 : Nat) : Coordinate) * allowance) < junctionTarget
+  /-- The cached junction stage is exactly the maximum of the original retained plan stages. -/
+  index_eq : index = junctions.maximum (junctionIndexWeight request)
+
+set_option genInjectivity false in
 /-- The complete paid junction schedule for the original retained parent boundary family.
 
 It keeps each sheet-aware endpoint join and pays both connector insertion and the whole junction error sum. -/
 structure LinkedRequest (junctionTarget : Coordinate) where
-  /-- The original retained endpoint-owner joins on every actual adjacent parent pair. -/ joins :
-    InternalJoins request
-  /-- The cached connector insertion scale from the original parent count and source slope. -/ insertionScale :
-    Coordinate
-  /-- The insertion scale is exactly the retained fourth-power count and source-slope expression. -/ insertionScale_eq :
-    insertionScale = 32 * ((2 * original.plans.length - 1 : Nat) : Coordinate)^4 * (4 *
-    (original.slope + 1))
-  /-- The cached common positive allowance paid to every original junction. -/ allowance :
-    Coordinate
-  /-- The common allowance is the minimum of the aggregate target, unit ceiling and retained insertion budget. -/
-    allowance_eq : allowance = min (Aggregate.perTerm junctionTarget (original.plans.length - 1))
-    (min 1 (Weighted.allowance (junctionTarget / 2) insertionScale))
-  /-- The actual common retained junction allowance is strictly positive. -/ positive : 0 < allowance
-  /-- The retained junction allowance is at most one. -/ small : allowance ≤ 1
-  /-- The cached insertion scale times the original allowance is below the complete junction target. -/ insertion_paid :
-    insertionScale * allowance < junctionTarget
-  /-- The complete original adjacent-parent count pays the sum of all retained junction errors. -/ paid :
-    ((original.plans.length - 1 : Nat) : Coordinate) *
-    (((original.plans.length - 1 : Nat) : Coordinate) * allowance) < junctionTarget
-  /-- The dependent actual comparison plan on each original retained endpoint join. -/ junctions :
-    JunctionPlans request joins allowance
-  /-- The cached common reading stage paying the complete junction plan bank. -/ index : Nat
-  /-- The cached junction stage is exactly the maximum of the original retained plan stages. -/ index_eq : index =
-    junctions.maximum (junctionIndexWeight request)
+  /-- The original retained endpoint-owner joins on every actual adjacent parent pair. -/
+  joins : InternalJoins request
+  /-- The cached connector insertion scale from the original parent count and source slope. -/
+  insertionScale : Coordinate
+  /-- The cached common positive allowance paid to every original junction. -/
+  allowance : Coordinate
+  /-- The dependent actual comparison plan on each original retained endpoint join. -/
+  junctions : JunctionPlans request joins allowance
+  /-- The cached common reading stage paying the complete junction plan bank. -/
+  index : Nat
+  /-- Budget, allowance and stage-maximum laws for the retained linked junction schedule. -/
+  laws : LinkedRequestLaws request junctionTarget joins insertionScale allowance junctions index
 
 constructive_injectivity LinkedRequest
 
@@ -305,12 +315,54 @@ complete junction plan bank. -/
     (leftParent i)
     (rightParent i)
     (joins.get i) allowance allowancePositive minimum)
-  exact ⟨joins, insertionScale, rfl, allowance, rfl, allowancePositive, (Basic.min_le_right _ _).trans
-    (Basic.min_le_left _ _), insertionPaid, countPaid,
-    junctions, junctions.maximum (junctionIndexWeight
-      request), rfl⟩
+  exact ⟨joins, insertionScale, allowance, junctions,
+    junctions.maximum (junctionIndexWeight request),
+    ⟨rfl, rfl, allowancePositive, (Basic.min_le_right _ _).trans (Basic.min_le_left _ _),
+      insertionPaid, countPaid, rfl⟩⟩
 
 variable {request}
+
+namespace LinkedRequest
+
+/-- The insertion scale is exactly the retained fourth-power count and source-slope expression. -/
+theorem insertionScale_eq {junctionTarget : Coordinate} (linked : LinkedRequest request junctionTarget) :
+    linked.insertionScale = 32 * ((2 * original.plans.length - 1 : Nat) : Coordinate)^4 *
+      (4 * (original.slope + 1)) :=
+  linked.laws.insertionScale_eq
+
+/-- The common allowance is the minimum of the aggregate target, unit ceiling and retained insertion budget. -/
+theorem allowance_eq {junctionTarget : Coordinate} (linked : LinkedRequest request junctionTarget) :
+    linked.allowance = min (Aggregate.perTerm junctionTarget (original.plans.length - 1))
+      (min 1 (Weighted.allowance (junctionTarget / 2) linked.insertionScale)) :=
+  linked.laws.allowance_eq
+
+/-- The actual common retained junction allowance is strictly positive. -/
+theorem positive {junctionTarget : Coordinate} (linked : LinkedRequest request junctionTarget) :
+    0 < linked.allowance :=
+  linked.laws.positive
+
+/-- The retained junction allowance is at most one. -/
+theorem small {junctionTarget : Coordinate} (linked : LinkedRequest request junctionTarget) :
+    linked.allowance ≤ 1 :=
+  linked.laws.small
+
+/-- The cached insertion scale times the original allowance is below the complete junction target. -/
+theorem insertion_paid {junctionTarget : Coordinate} (linked : LinkedRequest request junctionTarget) :
+    linked.insertionScale * linked.allowance < junctionTarget :=
+  linked.laws.insertion_paid
+
+/-- The complete original adjacent-parent count pays the sum of all retained junction errors. -/
+theorem paid {junctionTarget : Coordinate} (linked : LinkedRequest request junctionTarget) :
+    ((original.plans.length - 1 : Nat) : Coordinate) *
+      (((original.plans.length - 1 : Nat) : Coordinate) * linked.allowance) < junctionTarget :=
+  linked.laws.paid
+
+/-- The cached junction stage is exactly the maximum of the original retained plan stages. -/
+theorem index_eq {junctionTarget : Coordinate} (linked : LinkedRequest request junctionTarget) :
+    linked.index = linked.junctions.maximum (junctionIndexWeight request) :=
+  linked.laws.index_eq
+
+end LinkedRequest
 
 /-- The first retained value minus the last retained value, with zero for an empty bank. -/
 @[expose] def endDifference {n : Nat} (first last : Fin n → Gaussian) : Gaussian :=
@@ -484,40 +536,102 @@ theorem Evaluation.linkedBoundary_eq (evaluated : request.Evaluation) :
   ring1
 
 set_option genInjectivity false in
+/-- Floor, increment, error-readback and area-bound laws for a linked boundary certificate. -/
+structure LinkedRequest.CertificateLaws {junctionTarget : Coordinate}
+    (linked : LinkedRequest request junctionTarget) (boundary : request.Evaluation)
+    (errors : Data.Vector Gaussian (original.plans.length - 1))
+    (error area : Gaussian) : Prop where
+  /-- The retained boundary reading floor pays the complete original junction schedule. -/
+  readingFloor_le : linked.index ≤ boundary.externalFloor
+  /-- Every actual retained cross-parent primitive increment satisfies the common paid junction allowance. -/
+  increments_bounded : ∀ i, PrimitivePoint.Bounded
+    (Evaluation.junctionIncrement boundary (leftParent i) (rightParent i)) linked.allowance
+  /-- Each cached error is exactly its original retained adjacent-parent junction error. -/
+  errors_eq : ∀ i, errors i = Evaluation.junctionError boundary (leftParent i) (rightParent i)
+  /-- The complete error cache is exactly the sum of the original error vector. -/
+  error_eq : error = sumFin errors
+  /-- The complete retained error sum satisfies the requested strict junction bound. -/
+  error_bounded : normSq error < junctionTarget
+  /-- The linked area cache equals the actual original boundary area minus its cached total junction error. -/
+  area_eq : area = boundary.area - error
+  /-- The linked area cache reads the complete original source, connector and radial-boundary decomposition. -/
+  boundary_eq : area = Evaluation.linkedBoundary boundary
+  /-- The actual linked area satisfies the combined original boundary and junction target bound. -/
+  bounded : normSq area < 2 * (requested + junctionTarget)
+
+set_option genInjectivity false in
 /-- The acquired original boundary family with every paid junction correction cached.
 
 Its actual error vector and complete linked area retain exact readbacks and the requested whole bound. -/
 structure LinkedRequest.Certificate {junctionTarget : Coordinate} (linked :
   LinkedRequest request junctionTarget) where
-  /-- The actual original parent boundary acquisition at the shared external reading floor. -/ boundary :
-    request.Evaluation
-  /-- The retained boundary reading floor pays the complete original junction schedule. -/ readingFloor_le :
-    linked.index ≤ boundary.externalFloor
-  /-- Every actual retained cross-parent primitive increment satisfies the common paid junction allowance. -/
-    increments_bounded : ∀ i, PrimitivePoint.Bounded
-    (Evaluation.junctionIncrement boundary (leftParent
-      i) (rightParent i)) linked.allowance
-  /-- The cached actual junction-error vector in original adjacent-parent order. -/ errors : Data.Vector
-    Gaussian (original.plans.length - 1)
-  /-- Each cached error is exactly its original retained adjacent-parent junction error. -/ errors_eq : ∀ i, errors i =
-    Evaluation.junctionError boundary (leftParent i)
-    (rightParent i)
-  /-- The cached sum of all actual retained junction errors. -/ error : Gaussian
-  /-- The complete error cache is exactly the sum of the original error vector. -/ error_eq : error =
-    sumFin errors
-  /-- The complete retained error sum satisfies the requested strict junction bound. -/ error_bounded :
-    normSq error < junctionTarget
-  /-- The cached actual linked boundary area after all retained junction errors are subtracted. -/ area :
-    Gaussian
-  /-- The linked area cache equals the actual original boundary area minus its cached total junction error. -/ area_eq :
-    area = boundary.area - error
-  /-- The linked area cache reads the complete original source, connector and radial-boundary decomposition. -/
-    boundary_eq : area = Evaluation.linkedBoundary
-    boundary
-  /-- The actual linked area satisfies the combined original boundary and junction target bound. -/ bounded :
-    normSq area < 2 * (requested + junctionTarget)
+  /-- The actual original parent boundary acquisition at the shared external reading floor. -/
+  boundary : request.Evaluation
+  /-- The cached actual junction-error vector in original adjacent-parent order. -/
+  errors : Data.Vector Gaussian (original.plans.length - 1)
+  /-- The cached sum of all actual retained junction errors. -/
+  error : Gaussian
+  /-- The cached actual linked boundary area after all retained junction errors are subtracted. -/
+  area : Gaussian
+  /-- Floor, increment, error-readback and area-bound laws for the linked certificate. -/
+  laws : LinkedRequest.CertificateLaws linked boundary errors error area
 
 constructive_injectivity LinkedRequest.Certificate
+
+namespace LinkedRequest.Certificate
+
+/-- The retained boundary reading floor pays the complete original junction schedule. -/
+theorem readingFloor_le {junctionTarget : Coordinate} {linked : LinkedRequest request junctionTarget}
+    (certificate : LinkedRequest.Certificate linked) :
+    linked.index ≤ certificate.boundary.externalFloor :=
+  certificate.laws.readingFloor_le
+
+/-- Every actual retained cross-parent primitive increment satisfies the common paid junction allowance. -/
+theorem increments_bounded {junctionTarget : Coordinate} {linked : LinkedRequest request junctionTarget}
+    (certificate : LinkedRequest.Certificate linked) :
+    ∀ i, PrimitivePoint.Bounded
+      (Evaluation.junctionIncrement certificate.boundary (leftParent i) (rightParent i))
+      linked.allowance :=
+  certificate.laws.increments_bounded
+
+/-- Each cached error is exactly its original retained adjacent-parent junction error. -/
+theorem errors_eq {junctionTarget : Coordinate} {linked : LinkedRequest request junctionTarget}
+    (certificate : LinkedRequest.Certificate linked) :
+    ∀ i, certificate.errors i =
+      Evaluation.junctionError certificate.boundary (leftParent i) (rightParent i) :=
+  certificate.laws.errors_eq
+
+/-- The complete error cache is exactly the sum of the original error vector. -/
+theorem error_eq {junctionTarget : Coordinate} {linked : LinkedRequest request junctionTarget}
+    (certificate : LinkedRequest.Certificate linked) :
+    certificate.error = sumFin certificate.errors :=
+  certificate.laws.error_eq
+
+/-- The complete retained error sum satisfies the requested strict junction bound. -/
+theorem error_bounded {junctionTarget : Coordinate} {linked : LinkedRequest request junctionTarget}
+    (certificate : LinkedRequest.Certificate linked) :
+    normSq certificate.error < junctionTarget :=
+  certificate.laws.error_bounded
+
+/-- The linked area cache equals the actual original boundary area minus its cached total junction error. -/
+theorem area_eq {junctionTarget : Coordinate} {linked : LinkedRequest request junctionTarget}
+    (certificate : LinkedRequest.Certificate linked) :
+    certificate.area = certificate.boundary.area - certificate.error :=
+  certificate.laws.area_eq
+
+/-- The linked area cache reads the complete original source, connector and radial-boundary decomposition. -/
+theorem boundary_eq {junctionTarget : Coordinate} {linked : LinkedRequest request junctionTarget}
+    (certificate : LinkedRequest.Certificate linked) :
+    certificate.area = Evaluation.linkedBoundary certificate.boundary :=
+  certificate.laws.boundary_eq
+
+/-- The actual linked area satisfies the combined original boundary and junction target bound. -/
+theorem bounded {junctionTarget : Coordinate} {linked : LinkedRequest request junctionTarget}
+    (certificate : LinkedRequest.Certificate linked) :
+    normSq certificate.area < 2 * (requested + junctionTarget) :=
+  certificate.laws.bounded
+
+end LinkedRequest.Certificate
 
 /-- Acquire the original boundary once at a paid floor, cache every actual junction error, and retain the complete
 linked area and bounds. -/
@@ -561,7 +675,7 @@ linked area and bounds. -/
     (((DependentVector.get_le_maximum
       (junctionIndexWeight request) linked.junctions
       i).trans_eq linked.index_eq.symm).trans later) branch
-  exact ⟨boundary, later, incrementsBounded, errors, errorsEq, error, rfl, errorBound,
-    boundary.area - error, rfl, boundaryEq, bound⟩
+  exact ⟨boundary, errors, error, boundary.area - error,
+    ⟨later, incrementsBounded, errorsEq, rfl, errorBound, rfl, boundaryEq, bound⟩⟩
 
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedBoundaryClosure

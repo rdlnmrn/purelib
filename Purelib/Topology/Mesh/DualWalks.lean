@@ -60,6 +60,16 @@ def faceIndices : {first last : Fin faceCount} → DualWalks.DualWalk faces firs
   | _, last, .nil _ => [last]
   | first, _, .cons _ _ _ tail => first :: tail.faceIndices
 
+/-- Every crossed edge finishes at the same vertex in the ordered direction around its star.
+
+The opposite occurrence in the next face starts at that vertex. Each
+step therefore continues the oriented corner link rather than reversing
+its direction, while the empty walk has no crossed edge.
+-/
+def Around (vertex : Fin vertexCount) : {first last : Fin faceCount} → DualWalks.DualWalk faces first last → Prop
+  | _, _, .nil _ => True
+  | _, _, .cons edge _ _ tail => edge.finish = vertex ∧ Around vertex tail
+
 /-- A finite face walk preserves any predicate closed under actual shared edge steps. No decidable equality of
 proof-bearing faces is needed. -/
 theorem preserves (predicate : Fin faceCount → Prop)

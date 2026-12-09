@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Topology.Surface.Triangulation.EdgeSplit.Interior.Gluing
+import Purelib.Topology.Surface.Triangulation.EdgeSplit.Interior.Gluing
 public import Purelib.Topology.Surface.Triangulation.EdgeSplit.Interior.Arc
 public import Purelib.Topology.Surface.Triangulation.Subdivision
 import Purelib.Topology.Surface.Triangulation.EdgeSplit.Interior.Link
@@ -61,14 +61,36 @@ public theorem vertex_read (placement : PairPlacement point slots index requeste
 end PairPlacement
 
 set_option genInjectivity false in
-/-- The actual triangulation, geometry and occurrence placements during original-pair subdivision.
+/-- Preservation laws linking a subdivision schedule back to its original incidence and positions. -/
+public structure ScheduleLaws {vertexCount faceTail : Nat}
+    {owner : Stokes.Triangulation vertexCount (faceTail + 1)} {gluing : Gluing owner}
+    (source : Incidence sourceGluing) (points : Fin vertices → Point)
+    (checked : Incidence gluing) (point : Fin vertexCount → Point)
+    (oldVertex : Fin vertices → Fin vertexCount) (slot : Slot original → Slot owner)
+    (faceParent : Fin (faceTail + 1) → Fin (otherFaces + 1)) : Prop where
+  /-- Original vertex indices retain their values. -/
+  oldVertex_index : ∀ vertex, (oldVertex vertex).val = vertex.val
+  /-- Original vertex positions retain their actual supplied readings. -/
+  oldVertex_point : ∀ vertex, point (oldVertex vertex) = points vertex
+  /-- Distinct original occurrences always remain distinct current slots. -/
+  slot_injective : ∀ first last, slot first = slot last → first = last
+  /-- Original outgoing slots remain in children of their same original triangle. -/
+  slot_parent : ∀ originalSlot, faceParent (checked.corner (slot originalSlot)).face =
+    (source.corner originalSlot).face
+  /-- The current outgoing occurrence starts at its same original vertex. -/
+  slot_vertex : ∀ originalSlot, (checked.corner (slot originalSlot)).vertex =
+    oldVertex (source.corner originalSlot).vertex
+  /-- Current vertices include the full original bounded vertex bank. -/
+  originalBound : vertices ≤ vertexCount
+  /-- Interior moves preserve the original boundary occurrence count. -/
+  boundary_count : owner.boundary.length = original.boundary.length
+  /-- Each original boundary occurrence keeps its physical index and mapped endpoints. -/
+  boundary_read : ∀ index : Fin original.boundary.length,
+    owner.boundary.get ⟨index.val, boundary_count.symm ▸ index.isLt⟩ = (original.boundary.get index).map oldVertex
 
-The request is indexed by the actual original paired edge bank. The current
-slot map retains each original outgoing occurrence, and every current face
-retains its original owner. The accumulating path witnesses the exact moves.
--/
-public structure Schedule (source : Incidence sourceGluing) (points : Fin vertices → Point)
-    (request : Fin original.internalEdges.length → Option Point) where
+set_option genInjectivity false in
+/-- The current triangulation, gluing, incidence and vertex positions of an interior-split schedule. -/
+public structure ScheduleState (Point : Type u) where
   /-- The actual current vertex count. -/
   vertexCount : Nat
   /-- The predecessor of the actual current face count. -/
@@ -81,66 +103,86 @@ public structure Schedule (source : Incidence sourceGluing) (points : Fin vertic
   checked : Incidence gluing
   /-- Read all current original and inserted vertex positions. -/
   point : Fin vertexCount → Point
+
+set_option genInjectivity false in
+/-- The actual triangulation, geometry and occurrence placements during original-pair subdivision.
+
+The request is indexed by the actual original paired edge bank. The current
+slot map retains each original outgoing occurrence, and every current face
+retains its original owner. The accumulating path witnesses the exact moves.
+-/
+public structure Schedule (source : Incidence sourceGluing) (points : Fin vertices → Point)
+    (request : Fin original.internalEdges.length → Option Point) where
+  /-- The current triangulation, gluing, incidence and vertex positions. -/
+  state : ScheduleState Point
   /-- The same bounded original vertex in the current bank. -/
-  oldVertex : Fin vertices → Fin vertexCount
-  /-- Original vertex indices retain their values. -/
-  oldVertex_index : ∀ vertex, (oldVertex vertex).val = vertex.val
-  /-- Original vertex positions retain their actual supplied readings. -/
-  oldVertex_point : ∀ vertex, point (oldVertex vertex) = points vertex
+  oldVertex : Fin vertices → Fin state.vertexCount
   /-- The actual current outgoing slot for each original oriented occurrence. -/
-  slot : Slot original → Slot owner
-  /-- Distinct original occurrences always remain distinct current slots. -/
-  slot_injective : ∀ first last, slot first = slot last → first = last
+  slot : Slot original → Slot state.owner
   /-- The actual original triangle parent of any current triangle occurrence. -/
-  faceParent : Fin (faceTail + 1) → Fin (otherFaces + 1)
-  /-- Original outgoing slots remain in children of their same original triangle. -/
-  slot_parent : ∀ originalSlot, faceParent (checked.corner (slot originalSlot)).face =
-    (source.corner originalSlot).face
-  /-- The current outgoing occurrence starts at its same original vertex. -/
-  slot_vertex : ∀ originalSlot, (checked.corner (slot originalSlot)).vertex =
-    oldVertex (source.corner originalSlot).vertex
+  faceParent : Fin (state.faceTail + 1) → Fin (otherFaces + 1)
   /-- All original pairs retain exact current intact or inserted placements. -/
-  pair : (index : Fin original.internalEdges.length) → PairPlacement point slot index (request index)
-  /-- Current vertices include the full original bounded vertex bank. -/
-  originalBound : vertices ≤ vertexCount
-  /-- Interior moves preserve the original boundary occurrence count. -/
-  boundary_count : owner.boundary.length = original.boundary.length
-  /-- Each original boundary occurrence keeps its physical index and mapped endpoints. -/
-  boundary_read : ∀ index : Fin original.boundary.length,
-    owner.boundary.get ⟨index.val, boundary_count.symm ▸ index.isLt⟩ = (original.boundary.get index).map oldVertex
+  pair : (index : Fin original.internalEdges.length) → PairPlacement state.point slot index (request index)
   /-- The actual subdivision chain from the same original triangulation. -/
-  path : Subdivision original owner
+  path : Subdivision original state.owner
+  /-- Vertex, slot, ancestry, bound, and boundary preservation laws for the current state. -/
+  laws : ScheduleLaws source points state.checked state.point oldVertex slot faceParent
 
 namespace Schedule
 
 variable {source : Incidence sourceGluing} {points : Fin vertices → Point}
   {request : Fin original.internalEdges.length → Option Point}
 
+/-- The actual current vertex count. -/
+public abbrev vertexCount (saved : Schedule source points request) : Nat := saved.state.vertexCount
+
+/-- The predecessor of the actual current face count. -/
+public abbrev faceTail (saved : Schedule source points request) : Nat := saved.state.faceTail
+
+/-- The actual triangulation after the retained moves. -/
+public abbrev owner (saved : Schedule source points request) :
+    Stokes.Triangulation saved.vertexCount (saved.faceTail + 1) :=
+  saved.state.owner
+
+/-- Its actual gluing. -/
+public abbrev gluing (saved : Schedule source points request) : Gluing saved.owner :=
+  saved.state.gluing
+
+/-- Checked current occurrence incidence. -/
+public abbrev checked (saved : Schedule source points request) : Incidence saved.gluing :=
+  saved.state.checked
+
+/-- Read all current original and inserted vertex positions. -/
+public abbrev point (saved : Schedule source points request) : Fin saved.vertexCount → Point :=
+  saved.state.point
+
 /-- Start from the original incidence and exact original vertex positions. -/
 public def start (source : Incidence sourceGluing) (points : Fin vertices → Point)
     (request : Fin original.internalEdges.length → Option Point) : Schedule source points request where
-  vertexCount := vertices
-  faceTail := otherFaces
-  owner := original
-  gluing := sourceGluing
-  checked := source
-  point := points
+  state :=
+    { vertexCount := vertices
+      faceTail := otherFaces
+      owner := original
+      gluing := sourceGluing
+      checked := source
+      point := points }
   oldVertex := id
-  oldVertex_index := fun _ => rfl
-  oldVertex_point := fun _ => rfl
   slot := id
-  slot_injective := fun _ _ same => same
   faceParent := id
-  slot_parent := fun _ => rfl
-  slot_vertex := fun _ => rfl
   pair := fun index => .intact index (fun _ => rfl)
-  originalBound := Nat.le_refl _
-  boundary_count := rfl
-  boundary_read := fun index => by
-    change original.boundary.get index = (original.boundary.get index).map id
-    cases original.boundary.get index
-    rfl
   path := .retain
+  laws :=
+    { oldVertex_index := fun _ => rfl
+      oldVertex_point := fun _ => rfl
+      slot_injective := fun _ _ same => same
+      slot_parent := fun _ => rfl
+      slot_vertex := fun _ => rfl
+      originalBound := Nat.le_refl _
+      boundary_count := rfl
+      boundary_read := fun index => by
+        change original.boundary.get index = (original.boundary.get index).map id
+        cases original.boundary.get index
+        rfl }
 
 /-- The two original directed occurrences of an intact pair read the same original endpoints. -/
 public theorem intact_edge (saved : Schedule source points request) (index : Fin original.internalEdges.length)
@@ -153,13 +195,13 @@ public theorem intact_edge (saved : Schedule source points request) (index : Fin
   let live : Slot saved.owner := .interior current reversed
   let opposite : Slot saved.owner := .interior current (!reversed)
   have startAt : live.edge.start = saved.oldVertex initial.edge.start := by
-    have reads := saved.slot_vertex initial
+    have reads := saved.laws.slot_vertex initial
     rw [show saved.slot initial = live from sides reversed] at reads
     exact (congrArg Stokes.OrientedEdge.start (saved.checked.corner_edge live)).symm.trans
       (reads.trans (congrArg (fun edge : Stokes.OrientedEdge vertices => saved.oldVertex edge.start)
         (source.corner_edge initial)))
   have endAt : opposite.edge.start = saved.oldVertex against.edge.start := by
-    have reads := saved.slot_vertex against
+    have reads := saved.laws.slot_vertex against
     rw [show saved.slot against = opposite from sides (!reversed)] at reads
     exact (congrArg Stokes.OrientedEdge.start (saved.checked.corner_edge opposite)).symm.trans
       (reads.trans (congrArg (fun edge : Stokes.OrientedEdge vertices => saved.oldVertex edge.start)
@@ -180,7 +222,7 @@ private def pairAfter (saved : Schedule source points request) (chosen : Fin ori
     PairPlacement (Data.Fin.lastCases sample saved.point)
       (fun slot => oldSlot saved.checked selected (saved.slot slot)) index (request index) := by
   if same : index = chosen then
-    refine .inserted (newVertex saved.vertexCount) saved.originalBound ?_
+    refine .inserted (newVertex saved.vertexCount) saved.laws.originalBound ?_
     exact (congrArg some (Data.Fin.lastCases_last sample saved.point)).trans
       (accepted.symm.trans (congrArg request same.symm))
   else
@@ -193,7 +235,7 @@ private def pairAfter (saved : Schedule source points request) (chosen : Fin ori
         intro equal
         have slots := (preserved false).trans
           ((congrArg (fun pair => Slot.interior pair false) equal).trans (sides false).symm)
-        have originalSlots := saved.slot_injective (.interior index false) (.interior chosen false) slots
+        have originalSlots := saved.laws.slot_injective (.interior index false) (.interior chosen false) slots
         exact same (Slot.interior.inj originalSlots).1
       refine .intact (oldInternalIndex saved.checked selected current different) (fun reversed => ?_)
       exact (congrArg (oldSlot saved.checked selected) (preserved reversed)).trans
@@ -204,33 +246,36 @@ private def splitAt (saved : Schedule source points request) (chosen : Fin origi
     (selected : Fin saved.owner.internalEdges.length)
     (sides : ∀ reversed, saved.slot (.interior chosen reversed) = .interior selected reversed)
     (sample : Point) (accepted : request chosen = some sample) : Schedule source points request where
-  vertexCount := saved.vertexCount + 1
-  faceTail := saved.faceTail + 2
-  owner := ofEdge saved.checked selected
-  gluing := Interior.gluing saved.checked selected
-  checked := incidence saved.checked selected
-  point := Data.Fin.lastCases sample saved.point
+  state :=
+    { vertexCount := saved.vertexCount + 1
+      faceTail := saved.faceTail + 2
+      owner := ofEdge saved.checked selected
+      gluing := Interior.gluing saved.checked selected
+      checked := incidence saved.checked selected
+      point := Data.Fin.lastCases sample saved.point }
   oldVertex := fun vertex => Insertion.oldVertex (saved.oldVertex vertex)
-  oldVertex_index := saved.oldVertex_index
-  oldVertex_point := fun vertex =>
-    (Data.Fin.lastCases_castSucc sample saved.point (saved.oldVertex vertex)).trans (saved.oldVertex_point vertex)
   slot := fun slot => oldSlot saved.checked selected (saved.slot slot)
-  slot_injective := fun first last same => saved.slot_injective first last
-    (oldSlot_injective saved.checked selected _ _ same)
   faceParent := fun face => saved.faceParent (parentFace saved.checked selected face)
-  slot_parent := fun originalSlot => by
-    rw [incidence_oldSlot, parentFace_edgeCorner]
-    exact saved.slot_parent originalSlot
-  slot_vertex := fun originalSlot => by
-    rw [incidence_oldSlot, edgeCorner_vertex, saved.slot_vertex]
   pair := pairAfter saved chosen selected sides sample accepted
-  originalBound := Nat.le_trans saved.originalBound (Nat.le_succ _)
-  boundary_count := (Interior.boundary_count saved.checked selected).trans saved.boundary_count
-  boundary_read := fun index =>
-    let previous : Fin saved.owner.boundary.length := ⟨index.val, saved.boundary_count.symm ▸ index.isLt⟩
-    let old := Interior.oldBoundary_readback saved.checked selected previous
-    old.trans (congrArg (Stokes.OrientedEdge.map Insertion.oldVertex) (saved.boundary_read index))
   path := .splitInterior saved.path saved.checked selected
+  laws :=
+    { oldVertex_index := saved.laws.oldVertex_index
+      oldVertex_point := fun vertex =>
+        (Data.Fin.lastCases_castSucc sample saved.point (saved.oldVertex vertex)).trans
+          (saved.laws.oldVertex_point vertex)
+      slot_injective := fun first last same => saved.laws.slot_injective first last
+        (oldSlot_injective saved.checked selected _ _ same)
+      slot_parent := fun originalSlot => by
+        rw [incidence_oldSlot, parentFace_edgeCorner]
+        exact saved.laws.slot_parent originalSlot
+      slot_vertex := fun originalSlot => by
+        rw [incidence_oldSlot, edgeCorner_vertex, saved.laws.slot_vertex]
+      originalBound := Nat.le_trans saved.laws.originalBound (Nat.le_succ _)
+      boundary_count := (Interior.boundary_count saved.checked selected).trans saved.laws.boundary_count
+      boundary_read := fun index =>
+        let previous : Fin saved.owner.boundary.length := ⟨index.val, saved.laws.boundary_count.symm ▸ index.isLt⟩
+        let old := Interior.oldBoundary_readback saved.checked selected previous
+        old.trans (congrArg (Stokes.OrientedEdge.map Insertion.oldVertex) (saved.laws.boundary_read index)) }
 
 /-- The selected original pair records the exact new appended sample produced by this split. -/
 private theorem splitAt_new (saved : Schedule source points request) (chosen : Fin original.internalEdges.length)
@@ -524,7 +569,7 @@ private def splitRadial (saved : Schedule source points request) (index : Fin or
       cases side
       · exact parentFace_child saved.checked selected parent 0
       · exact parentFace_child saved.checked selected parent 1
-    have ancestry := saved.slot_parent (.interior index parent)
+    have ancestry := saved.laws.slot_parent (.interior index parent)
     rw [sides parent] at ancestry
     exact (congrArg saved.faceParent fromSelected).trans ancestry
 
@@ -571,7 +616,7 @@ public def startFace (source : Incidence sourceGluing) (points : Fin vertices �
 public theorem UntouchedFace.parent {saved : Schedule source points request} {face : Fin (otherFaces + 1)}
     (placed : UntouchedFace saved face) : saved.faceParent placed.current = face := by
   let slot := source.slot (⟨face, 0⟩ : Corner original)
-  have parent := saved.slot_parent slot
+  have parent := saved.laws.slot_parent slot
   change saved.faceParent (saved.checked.corner (saved.slot slot)).face = (source.corner slot).face at parent
   rw [show saved.checked.corner (saved.slot slot) = ⟨placed.current, 0⟩ from placed.corner 0,
     show source.corner slot = ⟨face, 0⟩ from source.corner_slot ⟨face, 0⟩] at parent
@@ -595,7 +640,7 @@ public theorem UntouchedFace.previous_vertex {saved : Schedule source points req
   let opposite := (source.corner slot).previous
   have transport := placed.corner_of_slot (source.slot opposite) (by rw [source.corner_slot]; exact inside)
   rw [source.corner_slot] at transport
-  have label := saved.slot_vertex (source.slot opposite)
+  have label := saved.laws.slot_vertex (source.slot opposite)
   rw [source.corner_slot, transport] at label
   rw [placed.corner_of_slot slot inside]
   exact label
@@ -611,7 +656,7 @@ private def keepFaceChoice (saved : Schedule source points request) (index : Fin
   | split selected sides sample accepted _ =>
     have different (side : Bool) : placed.current ≠ (saved.checked.corner (.interior selected side)).face := by
       intro same
-      have selectedParent := saved.slot_parent (.interior index side)
+      have selectedParent := saved.laws.slot_parent (.interior index side)
       rw [sides side] at selectedParent
       exact elsewhere sample accepted side
         (selectedParent.symm.trans ((congrArg saved.faceParent same).symm.trans placed.parent))
@@ -689,7 +734,8 @@ private def vertexChordHead (saved : Schedule source points request) (index : Fi
     rw [radial.sides side] at opposite
     have sameSample := Option.some.inj (radial.requested.symm.trans accepted)
     have read := (kept.points false).trans radial.points
-    rw [opposite, saved.oldVertex_index, saved.oldVertex_point, sameSample] at read
+    dsimp only [Schedule.point] at read
+    rw [opposite, saved.laws.oldVertex_index, saved.laws.oldVertex_point, sameSample] at read
     refine ⟨kept.retained, edge.start, ?_, congrArg (fun entry => entry.1.2) read, ?_, fun reversed =>
       (kept.faces reversed).trans (radial.faces reversed)⟩
     · have recorded := step.appended sample accepted fresh
@@ -699,7 +745,7 @@ private def vertexChordHead (saved : Schedule source points request) (index : Fi
       exact record.trans (congrArg some (Fin.ext ((finalIndex.trans initialIndex).trans edgeIndex.symm)))
     · have finishIndex : edge.finish.val = oldOriginal.val := congrArg (fun entry => entry.2.1) read
       have finish : edge.finish = ended.target.oldVertex oldOriginal :=
-        Fin.ext (finishIndex.trans (ended.target.oldVertex_index oldOriginal).symm)
+        Fin.ext (finishIndex.trans (ended.target.laws.oldVertex_index oldOriginal).symm)
       change edge = ⟨edge.start, ended.target.oldVertex oldOriginal⟩
       rw [← finish]
 
@@ -786,7 +832,7 @@ public def beginChord (saved : Schedule source points request) (arc : Arc source
         intro same
         have slotEq := (exitSides false).trans
           ((congrArg (fun index => Slot.interior index false) same).trans (sides false).symm)
-        exact arc.different (Slot.interior.inj (saved.slot_injective _ _ slotEq)).1
+        exact arc.different (Slot.interior.inj (saved.laws.slot_injective _ _ slotEq)).1
       have entryCorner := face.corner_of_slot (.interior arc.entry arc.entrySide) rfl
       have exitCorner := face.corner_of_slot (.interior arc.exit arc.exitSide) arc.sameFace
       rw [sides arc.entrySide] at entryCorner
@@ -823,9 +869,9 @@ private def keepPendingChoice (saved : Schedule source points request) (arc : Ar
     let corner := saved.checked.corner (saved.slot slot)
     have apart (side : Bool) : corner.face ≠ (saved.checked.corner (.interior selected side)).face := by
       intro touched
-      have chosen := saved.slot_parent (.interior index side)
+      have chosen := saved.laws.slot_parent (.interior index side)
       rw [sides side] at chosen
-      have parent := (saved.slot_parent slot).trans arc.sameFace
+      have parent := (saved.laws.slot_parent slot).trans arc.sameFace
       have same := chosen.symm.trans ((congrArg saved.faceParent touched).symm.trans parent)
       have noRequest := only index (Ne.symm differentFirst) different side same
       have contradiction := noRequest.symm.trans accepted
@@ -1210,8 +1256,8 @@ private theorem localAdmissible (saved : Schedule source points request)
     (saved.checked.corner_edge (.interior selected side)).trans (saved.intact_edge chosen selected sides side)
   have starts : corner.vertex = saved.oldVertex originalEdge.start := congrArg Stokes.OrientedEdge.start read
   have ends : corner.next.vertex = saved.oldVertex originalEdge.finish := congrArg Stokes.OrientedEdge.finish read
-  change admissible (saved.point corner.vertex) (saved.point corner.next.vertex) sample
-  rw [starts, ends, saved.oldVertex_point, saved.oldVertex_point]
+  change admissible (saved.state.point corner.vertex) (saved.state.point corner.next.vertex) sample
+  rw [starts, ends, saved.laws.oldVertex_point, saved.laws.oldVertex_point]
   cases side
   · exact tested chosen sample accepted
   · have backwards : (Slot.interior chosen true : Slot original).edge =

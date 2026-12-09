@@ -1,20 +1,19 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Transfer.RadialOverlayLiftArea
-public import Purelib.Data.Rat.Interval.Arithmetic.Width
+import Purelib.Data.Rat.Interval.Arithmetic.Width
 public import Purelib.Geometry.Triangles.BoxRefinement.Halfspaces.Area
 import Purelib.Geometry.Triangles.BoxRefinement.Halfspaces.Area.Refinement
-import Purelib.Integration.Energy.AffineTriangle
 import Purelib.Data.Rat.Interval.Arithmetic.Positive
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Surfaces.Triangulation.AffineCut.Central.Differential
 import Purelib.Geometry.Triangles.BoxRefinement.LineCuts
-import Purelib.Integration.Energy.AffineTriangle
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Local determinant variation on the actual common clip leaf -/
 
@@ -33,11 +32,11 @@ open Interval.Arithmetic
     dividePositive dividePositive_contains)
 open Purelib.Geometry.Plane (Point)
 open Purelib.Geometry.Plane.Point.Determinant (positionDeterminant)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Geometry.Plane.Point (RationalMap environment)
 open Purelib.Geometry.Space (Box)
 open Purelib.Geometry.Polygons.SignedArea
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Geometry.Surfaces.Triangulation.AffineCut (centralSlope scaledWeightMass_eq)
 open Purelib.Geometry.Triangles.BoxRefinement (HalfspaceClip coordinateCorner areaSum_flatten_ofFn)
 open Purelib.Geometry.Triangles.Crossing.Chain (point)

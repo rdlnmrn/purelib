@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.Polynomial.AmbientTrim.Boundary.Turning
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Contact.Clock
-public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod.DeterminantRange
+import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod.DeterminantRange
 import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Turning.RangeBudget
 import Purelib.Data.Rat.Interval.Arithmetic.Positive
 import Purelib.Data.Rat.Interval.Arithmetic.Square

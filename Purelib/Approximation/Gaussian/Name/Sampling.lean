@@ -1,5 +1,4 @@
 module
-import Purelib.Approximation.Gaussian.Logarithm.Local.Horner.Sample
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Approximation.Gaussian.Name.Basic
 public import Purelib.Approximation.Gaussian.Process.Sampling
@@ -54,8 +53,6 @@ branch correction.
 -/
 
 namespace Purelib.Approximation.Gaussian.Name.Sampling
-
-attribute [local irreducible] Purelib.Approximation.Gaussian.Logarithm.Local.Horner.Sample.sample
 
 /-- The displayed Gaussian witness after the indexed canonical refinement of the original name. -/
 def ComplexLog.inputSample (input : Named)

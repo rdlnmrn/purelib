@@ -1,11 +1,11 @@
 module
-public import Purelib.Examples.Approximation.Gaussian.Acquisition.Signed.WorkedExamples
+import Purelib.Examples.Approximation.Gaussian.Acquisition.Signed.WorkedExamples
 import Purelib.Data.Gaussian.Basic
-public import Purelib.Approximation.Gaussian.Acquisition.Positive.Obstruction
+import Purelib.Approximation.Gaussian.Acquisition.Positive.Obstruction
 import Purelib.Approximation.Gaussian.Acquisition.Positive.Search
 import Purelib.Approximation.Gaussian.Acquisition.State
 import Purelib.Approximation.Gaussian.Acquisition.State.Schedule
-public import TestPurelib.Curves.Legendre.SignedAcquisition
+import TestPurelib.Curves.Legendre.SignedAcquisition
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Process.Imaginary.Positive
 import Purelib.Control.FiniteRunner.Basic
@@ -23,7 +23,7 @@ open Purelib.Approximation.Gaussian.Acquisition.Positive.Obstruction
 open Purelib.Approximation.Gaussian.Acquisition.State
 
 section
-@[expose] public section
+section
 
 namespace TestPurelib.Curves.Legendre.PositivityObstructions
 

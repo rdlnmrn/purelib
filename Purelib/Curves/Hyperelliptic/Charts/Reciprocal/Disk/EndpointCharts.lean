@@ -181,46 +181,59 @@ the original pair requirement. -/
     max request.readingIndex (max firstRequest.stage lastRequest.stage), rfl⟩
 
 set_option genInjectivity false in
+/-- Chart-value, accuracy, square-residual and nonzeroness laws for one evaluated endpoint. -/
+structure EvaluationEndpointLaws
+    (parent : Riemann.Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)
+    (capSample : Primitives.Sample cap differential index box) (chartTarget : Coordinate)
+    (parameter : Coordinate) (coordinate value chartValue : Gaussian) : Prop where
+  /-- The cached value uses the original reciprocal parameter in even degree and actual root coordinate in odd
+  degree. -/
+  value_eq : chartValue = if HyperellipticReciprocal.originOrder curve = 0 then
+    coordinate * capSample.primitive.value.eval (parent.edge.point parameter)⁻¹
+    else capSample.primitive.value.eval coordinate
+  /-- The original endpoint value is within the retained chart target of its cached chart value. -/
+  close : Basic.normSq (value - chartValue) < chartTarget
+  /-- The original root-coordinate square residual satisfies the chart target. -/
+  square : Basic.normSq (coordinate * coordinate -
+    (parent.edge.point parameter)⁻¹ ^ HyperellipticReciprocal.originOrder curve) < chartTarget
+  /-- The actual retained root-coordinate reading is nonzero. -/
+  nonzero : coordinate ≠ 0
+
+set_option genInjectivity false in
+/-- Chart-increment and original-arc discrepancy laws for `Evaluation`. -/
+structure EvaluationIncrementLaws (plan : ChartPlan request capSample chartTarget minimum)
+    (sample : ArcSamples.Sample comparison capSample) (stage : Nat)
+    (original : PairRequest.Evaluation request sample stage) (first last increment : Gaussian) : Prop where
+  /-- The cached chart increment is exactly the last value minus the first. -/
+  increment_eq : increment = last - first
+  /-- The original endpoint-pair increment differs from the cached chart increment by less than four chart targets. -/
+  increment_close : Basic.normSq (original.increment - increment) < 4 * chartTarget
+  /-- The original retained arc increment satisfies the combined pair and chart discrepancy bound. -/
+  arc_close : Basic.normSq (sample.increment - increment) < 2 * (target + 4 * chartTarget)
+
+set_option genInjectivity false in
 /-- The original endpoint pair evaluated at its actual retained root coordinates in the shared polynomial chart.
 
 Both values, square residuals and nonzeroness certificates are cached together with the exact increment and original arc
 discrepancy. -/
-structure Evaluation (plan : ChartPlan request capSample
-  chartTarget minimum)
+structure Evaluation (plan : ChartPlan request capSample chartTarget minimum)
     (sample : ArcSamples.Sample comparison capSample) (stage : Nat) where
-  /-- The cached evaluation of the actual original arc endpoint pair. -/ original : PairRequest.Evaluation request
-    sample stage
-  /-- The cached polynomial-chart value at the actual original first root reading. -/ first :
-    Gaussian
-  /-- The cached first value uses the original reciprocal parameter in even degree and actual root coordinate in odd
-    degree. -/ first_eq : first = if HyperellipticReciprocal.originOrder curve = 0 then
-    original.firstReading.coordinate * capSample.primitive.value.eval (parent.edge.point edge.left.parameter)⁻¹
-    else capSample.primitive.value.eval original.firstReading.coordinate
-  /-- The cached polynomial-chart value at the actual original last root reading. -/ last :
-    Gaussian
-  /-- The cached last value uses the original reciprocal parameter in even degree and actual root coordinate in odd
-    degree. -/ last_eq : last = if HyperellipticReciprocal.originOrder curve = 0 then
-    original.lastReading.coordinate * capSample.primitive.value.eval (parent.edge.point edge.right.parameter)⁻¹
-    else capSample.primitive.value.eval original.lastReading.coordinate
-  /-- The original first endpoint value is within the retained chart target of its cached chart value. -/ first_close :
-    Basic.normSq (original.firstValue - first) < chartTarget
-  /-- The original last endpoint value is within the retained chart target of its cached chart value. -/ last_close :
-    Basic.normSq (original.lastValue - last) < chartTarget
-  /-- The original first root-coordinate square residual satisfies the chart target. -/ first_square :
-    Basic.normSq (original.firstReading.coordinate * original.firstReading.coordinate -
-    (parent.edge.point edge.left.parameter)⁻¹ ^ HyperellipticReciprocal.originOrder curve) < chartTarget
-  /-- The original last root-coordinate square residual satisfies the chart target. -/ last_square :
-    Basic.normSq (original.lastReading.coordinate * original.lastReading.coordinate -
-    (parent.edge.point edge.right.parameter)⁻¹ ^ HyperellipticReciprocal.originOrder curve) < chartTarget
-  /-- The actual retained first root-coordinate reading is nonzero. -/ first_nonzero : original.firstReading.coordinate
-    ≠ 0
-  /-- The actual retained last root-coordinate reading is nonzero. -/ last_nonzero : original.lastReading.coordinate ≠ 0
-  /-- The cached difference of the original endpoint chart values. -/ increment : Gaussian
-  /-- The cached chart increment is exactly the last value minus the first. -/ increment_eq : increment = last - first
-  /-- The original endpoint-pair increment differs from the cached chart increment by less than four chart targets. -/
-    increment_close : Basic.normSq (original.increment - increment) < 4 * chartTarget
-  /-- The original retained arc increment satisfies the combined pair and chart discrepancy bound. -/ arc_close :
-    Basic.normSq (sample.increment - increment) < 2 * (target + 4 * chartTarget)
+  /-- The cached evaluation of the actual original arc endpoint pair. -/
+  original : PairRequest.Evaluation request sample stage
+  /-- The cached polynomial-chart value at the actual original first root reading. -/
+  first : Gaussian
+  /-- The cached polynomial-chart value at the actual original last root reading. -/
+  last : Gaussian
+  /-- The cached difference of the original endpoint chart values. -/
+  increment : Gaussian
+  /-- The first-endpoint chart-value, residual and nonzeroness laws. -/
+  firstLaws : EvaluationEndpointLaws parent capSample chartTarget edge.left.parameter
+    original.firstReading.coordinate original.firstValue first
+  /-- The last-endpoint chart-value, residual and nonzeroness laws. -/
+  lastLaws : EvaluationEndpointLaws parent capSample chartTarget edge.right.parameter
+    original.lastReading.coordinate original.lastValue last
+  /-- The chart-increment and arc-discrepancy laws. -/
+  incrementLaws : EvaluationIncrementLaws plan sample stage original first last increment
 
 constructive_injectivity Evaluation
 
@@ -270,15 +283,81 @@ arc discrepancy without replacing either cached coordinate. -/
   have arcClose := (Bounds.normSq_sub_le_via sample.increment original.increment increment).trans_lt
     (Fraction.Order.Arithmetic.mul_lt_mul_of_pos_left_direct (by decide : (0 : Coordinate) < 2)
       (Fraction.Order.Arithmetic.add_lt_add_direct original.close incrementClose))
-  exact ⟨original, first.value, first.value_eq, last.value, last.value_eq, firstAccurate, lastAccurate,
-    first.square_accurate.trans_le firstLe, last.square_accurate.trans_le lastLe,
-    firstNonzero, lastNonzero, increment, rfl, incrementClose, arcClose⟩
+  exact ⟨original, first.value, last.value, increment,
+    ⟨first.value_eq, firstAccurate, first.square_accurate.trans_le firstLe, firstNonzero⟩,
+    ⟨last.value_eq, lastAccurate, last.square_accurate.trans_le lastLe, lastNonzero⟩,
+    ⟨rfl, incrementClose, arcClose⟩⟩
 
 namespace Evaluation
 
 variable {plan : ChartPlan request capSample
   chartTarget minimum}
   {sample : ArcSamples.Sample comparison capSample} {stage : Nat}
+
+/-- The cached first value uses the original reciprocal parameter in even degree and actual root coordinate in odd
+degree. -/
+theorem first_eq (evaluated : Evaluation plan sample stage) :
+    evaluated.first = if HyperellipticReciprocal.originOrder curve = 0 then
+      evaluated.original.firstReading.coordinate *
+        capSample.primitive.value.eval (parent.edge.point edge.left.parameter)⁻¹
+      else capSample.primitive.value.eval evaluated.original.firstReading.coordinate :=
+  evaluated.firstLaws.value_eq
+
+/-- The cached last value uses the original reciprocal parameter in even degree and actual root coordinate in odd
+degree. -/
+theorem last_eq (evaluated : Evaluation plan sample stage) :
+    evaluated.last = if HyperellipticReciprocal.originOrder curve = 0 then
+      evaluated.original.lastReading.coordinate *
+        capSample.primitive.value.eval (parent.edge.point edge.right.parameter)⁻¹
+      else capSample.primitive.value.eval evaluated.original.lastReading.coordinate :=
+  evaluated.lastLaws.value_eq
+
+/-- The original first endpoint value is within the retained chart target of its cached chart value. -/
+theorem first_close (evaluated : Evaluation plan sample stage) :
+    Basic.normSq (evaluated.original.firstValue - evaluated.first) < chartTarget :=
+  evaluated.firstLaws.close
+
+/-- The original last endpoint value is within the retained chart target of its cached chart value. -/
+theorem last_close (evaluated : Evaluation plan sample stage) :
+    Basic.normSq (evaluated.original.lastValue - evaluated.last) < chartTarget :=
+  evaluated.lastLaws.close
+
+/-- The original first root-coordinate square residual satisfies the chart target. -/
+theorem first_square (evaluated : Evaluation plan sample stage) :
+    Basic.normSq (evaluated.original.firstReading.coordinate * evaluated.original.firstReading.coordinate -
+      (parent.edge.point edge.left.parameter)⁻¹ ^ HyperellipticReciprocal.originOrder curve) < chartTarget :=
+  evaluated.firstLaws.square
+
+/-- The original last root-coordinate square residual satisfies the chart target. -/
+theorem last_square (evaluated : Evaluation plan sample stage) :
+    Basic.normSq (evaluated.original.lastReading.coordinate * evaluated.original.lastReading.coordinate -
+      (parent.edge.point edge.right.parameter)⁻¹ ^ HyperellipticReciprocal.originOrder curve) < chartTarget :=
+  evaluated.lastLaws.square
+
+/-- The actual retained first root-coordinate reading is nonzero. -/
+theorem first_nonzero (evaluated : Evaluation plan sample stage) :
+    evaluated.original.firstReading.coordinate ≠ 0 :=
+  evaluated.firstLaws.nonzero
+
+/-- The actual retained last root-coordinate reading is nonzero. -/
+theorem last_nonzero (evaluated : Evaluation plan sample stage) :
+    evaluated.original.lastReading.coordinate ≠ 0 :=
+  evaluated.lastLaws.nonzero
+
+/-- The cached chart increment is exactly the last value minus the first. -/
+theorem increment_eq (evaluated : Evaluation plan sample stage) :
+    evaluated.increment = evaluated.last - evaluated.first :=
+  evaluated.incrementLaws.increment_eq
+
+/-- The original endpoint-pair increment differs from the cached chart increment by less than four chart targets. -/
+theorem increment_close (evaluated : Evaluation plan sample stage) :
+    Basic.normSq (evaluated.original.increment - evaluated.increment) < 4 * chartTarget :=
+  evaluated.incrementLaws.increment_close
+
+/-- The original retained arc increment satisfies the combined pair and chart discrepancy bound. -/
+theorem arc_close (evaluated : Evaluation plan sample stage) :
+    Basic.normSq (sample.increment - evaluated.increment) < 2 * (target + 4 * chartTarget) :=
+  evaluated.incrementLaws.arc_close
 
 /-- Odd-degree chart values use the original retained t coordinates.
 

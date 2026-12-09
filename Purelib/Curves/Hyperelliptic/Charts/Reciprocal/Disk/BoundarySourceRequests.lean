@@ -155,39 +155,98 @@ theorem proper_member {parents : List (CenteredEdge curve differential)}
     · exact ih proper.2 member
 
 set_option genInjectivity false in
+/-- Specification equalities for controlled source requests, endpoint caches and increments on one parent. -/
+structure ControlledEntryLaws (i : Fin original.plans.length)
+    (first : SourceRequest (ChartParent original i).parent original.allowance minimum)
+    (second : SourceRequest (recastCenteredEdge other (ChartParent original i).parent)
+      original.allowance minimum)
+    (firstPoint lastPoint : PrimitivePoint)
+    (firstIncrement secondIncrement : Gaussian) : Prop where
+  /-- The first original controlled request uses the exact acquired source primitive polynomial. -/
+  first_eq :
+    first.localRequest.request.model.primitive.value =
+      (evaluated.entries.get i).samples.source.primitive.value
+  /-- The second original controlled request uses the exact acquired recast source primitive polynomial. -/
+  second_eq :
+    second.localRequest.request.model.primitive.value =
+      (evaluated.entries.get i).samples.otherSource.primitive.value
+  /-- The first point cache equals the retained original paired source value at zero. -/
+  firstPoint_eq :
+    firstPoint = CommonRibbonRequest.sourceValues
+      (evaluated.entries.get i).samples.source (evaluated.entries.get i).samples.otherSource 0
+  /-- The last point cache equals the retained original paired source value at one. -/
+  lastPoint_eq :
+    lastPoint = CommonRibbonRequest.sourceValues
+      (evaluated.entries.get i).samples.source (evaluated.entries.get i).samples.otherSource 1
+  /-- The first increment cache is exactly the actual original local request increment. -/
+  firstIncrement_eq : firstIncrement = increment first.localRequest
+  /-- The second increment cache is exactly the actual original recast request increment. -/
+  secondIncrement_eq : secondIncrement = increment second.localRequest
+
+set_option genInjectivity false in
 /-- The two controlled original source requests and their cached endpoint data on one retained parent.
 
 Both requests reuse the exact acquired primitive polynomials and preserve their original point and increment readbacks.
 -/
 structure ControlledEntry (i : Fin original.plans.length) where
-  /-- The original first controlled source request on this exact retained parent. -/ first :
-    SourceRequest (ChartParent original i).parent original.allowance
-    minimum
-  /-- The original second controlled request on this retained parent recast to the other differential. -/ second :
-    SourceRequest (recastCenteredEdge other
-    (ChartParent original i).parent) original.allowance minimum
-  /-- The first original controlled request uses the exact acquired source primitive polynomial. -/ first_eq :
-    first.localRequest.request.model.primitive.value = (evaluated.entries.get i).samples.source.primitive.value
-  /-- The second original controlled request uses the exact acquired recast source primitive polynomial. -/ second_eq :
-    second.localRequest.request.model.primitive.value = (evaluated.entries.get i).samples.otherSource.primitive.value
-  /-- The cached actual paired original source value at the parent's first parameter. -/ firstPoint :
-    PrimitivePoint
-  /-- The first point cache equals the retained original paired source value at zero. -/ firstPoint_eq : firstPoint =
-    CommonRibbonRequest.sourceValues
-    (evaluated.entries.get i).samples.source (evaluated.entries.get i).samples.otherSource 0
-  /-- The cached actual paired original source value at the parent's last parameter. -/ lastPoint :
-    PrimitivePoint
-  /-- The last point cache equals the retained original paired source value at one. -/ lastPoint_eq : lastPoint =
-    CommonRibbonRequest.sourceValues
-    (evaluated.entries.get i).samples.source (evaluated.entries.get i).samples.otherSource 1
-  /-- The cached first original controlled source increment. -/ firstIncrement : Gaussian
-  /-- The first increment cache is exactly the actual original local request increment. -/ firstIncrement_eq :
-    firstIncrement = increment first.localRequest
-  /-- The cached second original controlled source increment. -/ secondIncrement : Gaussian
-  /-- The second increment cache is exactly the actual original recast request increment. -/ secondIncrement_eq :
-    secondIncrement = increment second.localRequest
+  /-- The original first controlled source request on this exact retained parent. -/
+  first : SourceRequest (ChartParent original i).parent original.allowance minimum
+  /-- The original second controlled request on this retained parent recast to the other differential. -/
+  second : SourceRequest (recastCenteredEdge other (ChartParent original i).parent)
+    original.allowance minimum
+  /-- The cached actual paired original source value at the parent's first parameter. -/
+  firstPoint : PrimitivePoint
+  /-- The cached actual paired original source value at the parent's last parameter. -/
+  lastPoint : PrimitivePoint
+  /-- The cached first original controlled source increment. -/
+  firstIncrement : Gaussian
+  /-- The cached second original controlled source increment. -/
+  secondIncrement : Gaussian
+  /-- Specification equalities for the controlled source requests, endpoint caches and increments. -/
+  laws : ControlledEntryLaws evaluated i first second firstPoint lastPoint
+    firstIncrement secondIncrement
 
 constructive_injectivity ControlledEntry
+
+/-- The first original controlled request uses the exact acquired source primitive polynomial. -/
+theorem ControlledEntry.first_eq {evaluated : BoundaryBankRequest.Evaluation request}
+    {i : Fin original.plans.length} (entry : ControlledEntry evaluated i) :
+    entry.first.localRequest.request.model.primitive.value =
+      (evaluated.entries.get i).samples.source.primitive.value :=
+  entry.laws.first_eq
+
+/-- The second original controlled request uses the exact acquired recast source primitive polynomial. -/
+theorem ControlledEntry.second_eq {evaluated : BoundaryBankRequest.Evaluation request}
+    {i : Fin original.plans.length} (entry : ControlledEntry evaluated i) :
+    entry.second.localRequest.request.model.primitive.value =
+      (evaluated.entries.get i).samples.otherSource.primitive.value :=
+  entry.laws.second_eq
+
+/-- The first point cache equals the retained original paired source value at zero. -/
+theorem ControlledEntry.firstPoint_eq {evaluated : BoundaryBankRequest.Evaluation request}
+    {i : Fin original.plans.length} (entry : ControlledEntry evaluated i) :
+    entry.firstPoint = CommonRibbonRequest.sourceValues
+      (evaluated.entries.get i).samples.source (evaluated.entries.get i).samples.otherSource 0 :=
+  entry.laws.firstPoint_eq
+
+/-- The last point cache equals the retained original paired source value at one. -/
+theorem ControlledEntry.lastPoint_eq {evaluated : BoundaryBankRequest.Evaluation request}
+    {i : Fin original.plans.length} (entry : ControlledEntry evaluated i) :
+    entry.lastPoint = CommonRibbonRequest.sourceValues
+      (evaluated.entries.get i).samples.source (evaluated.entries.get i).samples.otherSource 1 :=
+  entry.laws.lastPoint_eq
+
+/-- The first increment cache is exactly the actual original local request increment. -/
+theorem ControlledEntry.firstIncrement_eq {evaluated : BoundaryBankRequest.Evaluation request}
+    {i : Fin original.plans.length} (entry : ControlledEntry evaluated i) :
+    entry.firstIncrement = increment entry.first.localRequest :=
+  entry.laws.firstIncrement_eq
+
+/-- The second increment cache is exactly the actual original recast request increment. -/
+theorem ControlledEntry.secondIncrement_eq {evaluated : BoundaryBankRequest.Evaluation request}
+    {i : Fin original.plans.length} (entry : ControlledEntry evaluated i) :
+    entry.secondIncrement = increment entry.second.localRequest :=
+  entry.laws.secondIncrement_eq
 
 /-- Reuse both acquired original primitive samples to prepare their controlled requests and cache the exact endpoint
 values and increments. -/
@@ -218,11 +277,21 @@ values and increments. -/
     dsimp only [increment, -eq_self, -iff_self]
     rw [plan.otherSource.sourceRequest_primitive proper _ secondLater]
     rfl
-  exact ⟨first, second,
-    plan.source.sourceRequest_primitive proper _ firstLater,
-    plan.otherSource.sourceRequest_primitive proper _ secondLater,
-    firstPoint, rfl, lastPoint, rfl,
-    lastPoint.left - firstPoint.left, firstIncrement, lastPoint.right - firstPoint.right, secondIncrement⟩
+  exact
+    { first
+      second
+      firstPoint
+      lastPoint
+      firstIncrement := lastPoint.left - firstPoint.left
+      secondIncrement := lastPoint.right - firstPoint.right
+      laws := by
+        exact
+          { first_eq := plan.source.sourceRequest_primitive proper _ firstLater
+            second_eq := plan.otherSource.sourceRequest_primitive proper _ secondLater
+            firstPoint_eq := rfl
+            lastPoint_eq := rfl
+            firstIncrement_eq := firstIncrement
+            secondIncrement_eq := secondIncrement } }
 
 /-- The complete original controlled entry bank indexed by the retained parent plans. -/
 @[expose] def ControlledEntries := DependentVector

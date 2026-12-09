@@ -2,6 +2,7 @@ module
 
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Data.Fin.Product.Code
+import Purelib.Data.Fin
 
 /-!
 # Stored finite dependent matrices
@@ -15,13 +16,13 @@ public section
 
 namespace Purelib.Data.Vector
 
-open Purelib.Data.Fin.Product
+open Purelib.Data.Fin (divNat modNat divNat_mkDivMod modNat_mkDivMod mkDivMod_divNat_modNat)
 
 universe u v
 
 /-- A finite dependent matrix stored in one row-major spine at its original row and column types. -/
 abbrev DependentMatrix {rows columns : Nat} (family : Fin rows → Fin columns → Type u) :=
-  DependentVector (fun position : Fin (rows * columns) => family (Code.left position) (Code.right position))
+  DependentVector (fun position : Fin (rows * columns) => family (divNat position) (modNat position))
 
 namespace DependentMatrix
 
@@ -52,11 +53,12 @@ theorem transportEntry_reading {K : Type v} (reading : ∀ row column, family ro
 
 /-- Read the complete stored entry at its original bounded row and column. -/
 @[expose] def get (matrix : DependentMatrix family) (row : Fin rows) (column : Fin columns) : family row column :=
-  transportEntry (DependentVector.get matrix (Code.encode (row, column))) (Code.left_encode _) (Code.right_encode _)
+  transportEntry (DependentVector.get matrix (_root_.Fin.mkDivMod row column))
+    (divNat_mkDivMod row column) (modNat_mkDivMod row column)
 
 /-- Materialize each original matrix entry once in increasing row-major order. -/
 def ofFn (producer : ∀ row column, family row column) : DependentMatrix family :=
-  DependentVector.ofFn (fun position => producer (Code.left position) (Code.right position))
+  DependentVector.ofFn (fun position => producer (divNat position) (modNat position))
 
 /-- Materialize checked original matrix entries in their unchanged row-major order.
 
@@ -68,35 +70,35 @@ def ofFnM {m : Type u → Type v} [Monad m] {α : Type u}
     (producer : ∀ row column, family row column)
     (load : ∀ row column, m {entry : family row column // entry = producer row column})
     (use : {matrix : DependentMatrix family // matrix = ofFn producer} → m α) : m α :=
-  DependentVector.ofFnM (fun position => producer (Code.left position) (Code.right position))
-    (fun position => load (Code.left position) (Code.right position)) use
+  DependentVector.ofFnM (fun position => producer (divNat position) (modNat position))
+    (fun position => load (divNat position) (modNat position)) use
 
 /-- Reading a materialized matrix returns the complete original producer entry at the same bounded indices. -/
 theorem ofFn_get (producer : ∀ row column, family row column) (row : Fin rows) (column : Fin columns) :
     get (ofFn producer) row column = producer row column := by
   unfold get ofFn
   rewrite [DependentVector.ofFn_get]
-  exact transportEntry_producer producer (Code.left_encode _) (Code.right_encode _)
+  exact transportEntry_producer producer (divNat_mkDivMod row column) (modNat_mkDivMod row column)
 
 /-- A scalar matrix reading consumes the same original stored spine entry without rebuilding it. -/
 theorem get_reading {K : Type v} (reading : ∀ row column, family row column → K)
     (matrix : DependentMatrix family) (row : Fin rows) (column : Fin columns) :
     reading row column (get matrix row column) =
-      reading (Code.left (Code.encode (row, column))) (Code.right (Code.encode (row, column)))
-        (DependentVector.get matrix (Code.encode (row, column))) :=
+      reading (divNat (_root_.Fin.mkDivMod row column)) (modNat (_root_.Fin.mkDivMod row column))
+        (DependentVector.get matrix (_root_.Fin.mkDivMod row column)) :=
   transportEntry_reading reading _ _ _
 
 /-- Fold the largest natural weight over the same stored matrix entries. -/
 def maximum (matrix : DependentMatrix family) (weight : ∀ row column, family row column → Nat) : Nat :=
-  DependentVector.maximum (fun position value => weight (Code.left position) (Code.right position) value) matrix
+  DependentVector.maximum (fun position value => weight (divNat position) (modNat position) value) matrix
 
 /-- Every original matrix entry's natural weight fits the maximum of the same retained entries. -/
 theorem get_le_maximum (matrix : DependentMatrix family) (weight : ∀ row column, family row column → Nat)
     (row : Fin rows) (column : Fin columns) : weight row column (get matrix row column) ≤ maximum matrix weight :=
   (get_reading weight matrix row column).symm ▸
     (DependentVector.get_le_maximum
-      (fun position value => weight (Code.left position) (Code.right position) value)
-      matrix (Code.encode (row, column)))
+      (fun position value => weight (divNat position) (modNat position) value)
+      matrix (_root_.Fin.mkDivMod row column))
 
 /-- A ceiling for every original entry bounds the maximum of the same retained matrix. -/
 theorem maximum_le (matrix : DependentMatrix family) (weight : ∀ row column, family row column → Nat)
@@ -104,10 +106,10 @@ theorem maximum_le (matrix : DependentMatrix family) (weight : ∀ row column, f
     maximum matrix weight ≤ ceiling := by
   apply DependentVector.maximum_le
   intro position
-  have same := (get_reading weight matrix (Code.left position) (Code.right position)).trans
-    (congrArg (fun index => weight (Code.left index) (Code.right index) (DependentVector.get matrix index))
-      (Code.encode_decode position))
-  exact same ▸ bounded (Code.left position) (Code.right position)
+  have same := (get_reading weight matrix (divNat position) (modNat position)).trans
+    (congrArg (fun index => weight (divNat index) (modNat index) (DependentVector.get matrix index))
+      (mkDivMod_divNat_modNat position))
+  exact same ▸ bounded (divNat position) (modNat position)
 
 end DependentMatrix
 

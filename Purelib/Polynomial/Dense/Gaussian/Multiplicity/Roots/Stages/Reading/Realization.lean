@@ -82,6 +82,15 @@ inductive Trace {entries : List PositiveEntry} {contexts : List (PositiveContext
 
 constructive_injectivity Trace
 
+section
+
+variable
+  {entries : List PositiveEntry} {contexts : List (PositiveContext entries)}
+  {indices : List (Fin contexts.length)} {K : Type u} [ring : CommRing K] [equality : DecidableEq K]
+  {function : Canonical → K} {stages : Stages contexts indices K ring equality function}
+  {radii : Fin contexts.length → Rational} {parent : Weight K} {gain target tolerance : Rational}
+  {parameters : Parameters radii stages parent gain}
+
 set_option genInjectivity false in
 /-- A cached common final reading with the original paid realization at every factor tower.
 
@@ -89,16 +98,14 @@ The endpoint is stored directly for executable access. Its trace certifies
 that the same retained original towers and intermediate readings construct
 it, including the precise backward requirements of the fixed budget.
 -/
-structure Realization {entries : List PositiveEntry} {contexts : List (PositiveContext entries)}
-    {indices : List (Fin contexts.length)} {K : Type u} [ring : CommRing K] [equality : DecidableEq K]
-    {function : Canonical → K} {stages : Stages contexts indices K ring equality function}
-    {radii : Fin contexts.length → Rational} {parent : Weight K} {gain target tolerance : Rational}
-    {parameters : Parameters radii stages parent gain} (budget : Budget parameters target tolerance)
+structure Realization (budget : Budget parameters target tolerance)
     (reading : GaussianReading parent function) (gain_eq : reading.gain = gain) where
   /-- The same cached reading of the common original final coefficient algebra. -/
   finalReading : Endpoint parameters
   /-- Every original factor realization produces this same endpoint through the retained budget. -/
   trace : Trace budget reading gain_eq finalReading
+
+end
 
 constructive_injectivity Realization
 

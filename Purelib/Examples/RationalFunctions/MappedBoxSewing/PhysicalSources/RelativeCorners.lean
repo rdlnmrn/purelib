@@ -519,7 +519,7 @@ public abbrev RadialObservation (side : Fin 4) :=
 
 /-- The actual corner reading retains both adjacent whole anchors and its independently computed signed count. -/
 public abbrev RadialReading (side : Fin 4) (actual : RadialObservation side) :=
-  Endpoint.Reading actual.folds.1 (firstAnchors.get side).fold.1 (lastAnchors.get side).fold.1
+  Endpoint.Reading actual.summary.folds.1 (firstAnchors.get side).fold.1 (lastAnchors.get side).fold.1
     Anchors.canonicalFolds.1 (scans.get side).traversal.crossings
 
 /-- Cache the missing corner table observation and its completed canonical controller together once. -/
@@ -531,7 +531,7 @@ public def radialResults : DependentVector fun side : Fin 4 =>
   let reading : RadialReading side actual := actual.reading_ofFolds Anchors.canonical
     Anchors.canonicalFolds Anchors.canonicalOutput_original rfl
     Anchors.canonicalHeads Anchors.canonicalHead_original
-    (firstAnchors.get side) (terminalAnchor side) actual.folds.1
+    (firstAnchors.get side) (terminalAnchor side) actual.summary.folds.1
     (firstAnchors.get side).fold.1 (lastAnchors.get side).fold.1 (scans.get side).traversal.crossings
     rfl rfl (congrArg Prod.fst (terminal_fold side)) (actual.crossings_eq.trans (original_crossings side))
   ⟨actual, reading⟩

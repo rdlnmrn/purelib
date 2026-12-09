@@ -12,33 +12,15 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+/-! Step-size budgets for small unit-circle moves of `Z^d - w`. -/
+
+public section
+
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
-
 open Purelib.Data
-
 open Purelib
-
 open Purelib.Data.Rat
-
 open Purelib.RootIsolation
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
 
 namespace Purelib.RootIsolation.Power.Unit.Move.Budget
 
@@ -54,27 +36,8 @@ structure UnitMoveSmall
     Power.Unit.Clearance.uniformRobustClearance degree degreeAtLeastTwo
   /-- The same squared displacement is at most the fixed power-lift margin of one over 128. -/ liftMargin : normSq
     (source - target) ≤ (1 / 128 : Fraction.Rational)
+
 end Purelib.RootIsolation.Power.Unit.Move.Budget
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
 
 namespace Purelib.RootIsolation.Power.Unit.Move.Budget.UnitMoveSmall
 
@@ -95,6 +58,7 @@ theorem reflexive
         (n := 1) (by decide)).le
       (Fraction.Cast.Order.natCast_pos_direct
         (n := 128) (by decide)).le
+
 end Purelib.RootIsolation.Power.Unit.Move.Budget.UnitMoveSmall
 
 end

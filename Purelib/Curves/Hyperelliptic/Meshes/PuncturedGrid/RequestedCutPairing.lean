@@ -139,42 +139,138 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     FaceDomainBank lifted.frames base.faces.regulars}
 
 set_option genInjectivity false in
+/-- Retained cut refinements, sheet preflights, exterior/crossing/corner budgets, and bilinear sewing requests for
+`CutPairingRequest`. -/
+structure CutPairingRequests (lifted : LiftedPuncturedGrid base)
+    (domains : FaceDomainBank lifted.frames base.faces.regulars)
+    (i j : Fin genus) (target : Rational) (floor : Nat) where
+  /-- The shared retained cut refinements on the original face domains. -/
+  cuts : CommonCuts domains
+  /-- The original numerical preflights on each sheet. -/
+  fixed : (sheet : Fin 2) → Preflights domains sheet
+  /-- The prepared exterior boundary request with its allocated fraction of the target. -/
+  exterior : ExteriorBoundaryRequest (fun sheet => RegularMeshes.build domains cuts sheet 0) fixed
+    ((((target / 4) / 4) / 4) / 4)
+  /-- The actual crossing bank of the retained exterior request and lifted mesh. -/
+  crossings : Matched.CrossingBank exterior.prepared.energy lifted.mesh
+  /-- The complete crossing replacement request on the actual retained crossing bank. -/
+  total : CrossingRequests.TotalRequest crossings i j 0 0 (((((target / 4) / 4) / 4) / 4) / 4) floor
+  /-- The retained common corner replacement budget. -/
+  corner : CornerRequest fixed i j (((target / 4) / 4) / 4)
+  /-- The original bilinear sewing preparations for the two basis differentials. -/
+  preparation : BilinearPreparation lifted.cutPolygon domains i j
+  /-- The paid sewing request on those exact retained preparations. -/
+  sewing : BilinearPreparation.Request preparation ((target / 4) / 4) floor
+
+set_option genInjectivity false in
+/-- Target-positivity and common stage-domination laws for `CutPairingRequest`. -/
+structure CutPairingLaws {lifted : LiftedPuncturedGrid base}
+    {domains : FaceDomainBank lifted.frames base.faces.regulars}
+    {i j : Fin genus} {target : Rational} {floor : Nat}
+    (requests : CutPairingRequests lifted domains i j target floor) (index : Nat) : Prop where
+  /-- The requested cut-pairing target is strictly positive. -/
+  positive : 0 < target
+  /-- The original requested floor is at most the retained common stage. -/
+  floor_le : floor ≤ index
+  /-- The exterior ownership threshold is at most the retained common stage. -/
+  ownership_le : requests.exterior.prepared.ownership.index ≤ index
+  /-- The crossing replacement threshold is at most the retained common stage. -/
+  crossing_le : requests.total.allocated.index ≤ index
+  /-- The corner replacement threshold is at most the retained common stage. -/
+  corner_le : requests.corner.index ≤ index
+  /-- The sewing threshold is at most the retained common stage. -/
+  sewing_le : requests.sewing.index ≤ index
+
+set_option genInjectivity false in
 /-- No scalar accuracy, sewing compatibility, or successful stage search is supplied by the caller. The request retains
 every prepared input. -/
 structure CutPairingRequest (lifted : LiftedPuncturedGrid base)
     (domains : FaceDomainBank lifted.frames base.faces.regulars)
     (i j : Fin genus) (target : Rational) (floor : Nat) where
-  /-- The requested cut-pairing target is strictly positive. -/ positive : 0 < target
-  /-- The shared retained cut refinements on the original face domains. -/ cuts : CommonCuts domains
-  /-- The original numerical preflights on each sheet. -/ fixed : (sheet : Fin 2) → Preflights domains
-    sheet
-  /-- The prepared exterior boundary request with its allocated fraction of the target. -/ exterior :
-    ExteriorBoundaryRequest (fun sheet => RegularMeshes.build domains cuts sheet 0) fixed
-    ((((target / 4) / 4) / 4) / 4)
-  /-- The actual crossing bank of the retained exterior request and lifted mesh. -/ crossings :
-    Matched.CrossingBank exterior.prepared.energy lifted.mesh
-  /-- The complete crossing replacement request on the actual retained crossing bank. -/ total :
-    CrossingRequests.TotalRequest crossings i j 0 0 (((((target / 4) / 4) / 4) / 4) / 4) floor
-  /-- The retained common corner replacement budget. -/ corner : CornerRequest fixed i j (((target
-    / 4) / 4) / 4)
-  /-- The original bilinear sewing preparations for the two basis differentials. -/ preparation :
-    BilinearPreparation lifted.cutPolygon domains i j
-  /-- The paid sewing request on those exact retained preparations. -/ sewing : BilinearPreparation.Request preparation
-    ((target / 4) / 4) floor
-  /-- The common stage paying every ownership, crossing, corner and sewing threshold. -/ index : Nat
-  /-- The original requested floor is at most the retained common stage. -/ floor_le : floor ≤ index
-  /-- The exterior ownership threshold is at most the retained common stage. -/ ownership_le :
-    exterior.prepared.ownership.index ≤ index
-  /-- The crossing replacement threshold is at most the retained common stage. -/ crossing_le : total.allocated.index ≤
-    index
-  /-- The corner replacement threshold is at most the retained common stage. -/ corner_le : corner.index ≤ index
-  /-- The sewing threshold is at most the retained common stage. -/ sewing_le : sewing.index ≤ index
+  /-- Prepared cut refinements, preflights, exterior/crossing/corner requests, and bilinear sewing requests. -/
+  requests : CutPairingRequests lifted domains i j target floor
+  /-- The common stage paying every ownership, crossing, corner and sewing threshold. -/
+  index : Nat
+  /-- Target-positivity and stage-domination laws for this cut-pairing request. -/
+  laws : CutPairingLaws requests index
 
 constructive_injectivity CutPairingRequest
 
 namespace CutPairingRequest
 
 variable {i j : Fin genus} {target : Rational} {floor : Nat}
+
+/-- The requested cut-pairing target is strictly positive. -/
+theorem positive (request : CutPairingRequest lifted domains i j target floor) :
+    0 < target :=
+  request.laws.positive
+
+/-- The shared retained cut refinements on the original face domains. -/
+abbrev cuts (request : CutPairingRequest lifted domains i j target floor) :
+    CommonCuts domains :=
+  request.requests.cuts
+
+/-- The original numerical preflights on each sheet. -/
+abbrev fixed (request : CutPairingRequest lifted domains i j target floor) :
+    (sheet : Fin 2) → Preflights domains sheet :=
+  request.requests.fixed
+
+/-- The prepared exterior boundary request with its allocated fraction of the target. -/
+abbrev exterior (request : CutPairingRequest lifted domains i j target floor) :
+    ExteriorBoundaryRequest (fun sheet => RegularMeshes.build domains request.cuts sheet 0)
+      request.fixed ((((target / 4) / 4) / 4) / 4) :=
+  request.requests.exterior
+
+/-- The actual crossing bank of the retained exterior request and lifted mesh. -/
+abbrev crossings (request : CutPairingRequest lifted domains i j target floor) :
+    Matched.CrossingBank request.exterior.prepared.energy lifted.mesh :=
+  request.requests.crossings
+
+/-- The complete crossing replacement request on the actual retained crossing bank. -/
+abbrev total (request : CutPairingRequest lifted domains i j target floor) :
+    CrossingRequests.TotalRequest request.crossings i j 0 0
+      (((((target / 4) / 4) / 4) / 4) / 4) floor :=
+  request.requests.total
+
+/-- The retained common corner replacement budget. -/
+abbrev corner (request : CutPairingRequest lifted domains i j target floor) :
+    CornerRequest request.fixed i j (((target / 4) / 4) / 4) :=
+  request.requests.corner
+
+/-- The original bilinear sewing preparations for the two basis differentials. -/
+abbrev preparation (request : CutPairingRequest lifted domains i j target floor) :
+    BilinearPreparation lifted.cutPolygon domains i j :=
+  request.requests.preparation
+
+/-- The paid sewing request on those exact retained preparations. -/
+abbrev sewing (request : CutPairingRequest lifted domains i j target floor) :
+    BilinearPreparation.Request request.preparation ((target / 4) / 4) floor :=
+  request.requests.sewing
+
+/-- The original requested floor is at most the retained common stage. -/
+theorem floor_le (request : CutPairingRequest lifted domains i j target floor) :
+    floor ≤ request.index :=
+  request.laws.floor_le
+
+/-- The exterior ownership threshold is at most the retained common stage. -/
+theorem ownership_le (request : CutPairingRequest lifted domains i j target floor) :
+    request.exterior.prepared.ownership.index ≤ request.index :=
+  request.laws.ownership_le
+
+/-- The crossing replacement threshold is at most the retained common stage. -/
+theorem crossing_le (request : CutPairingRequest lifted domains i j target floor) :
+    request.total.allocated.index ≤ request.index :=
+  request.laws.crossing_le
+
+/-- The corner replacement threshold is at most the retained common stage. -/
+theorem corner_le (request : CutPairingRequest lifted domains i j target floor) :
+    request.corner.index ≤ request.index :=
+  request.laws.corner_le
+
+/-- The sewing threshold is at most the retained common stage. -/
+theorem sewing_le (request : CutPairingRequest lifted domains i j target floor) :
+    request.sewing.index ≤ request.index :=
+  request.laws.sewing_le
 
 /-- Prepare all original cut-pairing requests and cache a common paid stage for the supplied positive target. -/
 @[expose] def build (lifted : LiftedPuncturedGrid base) (domains : FaceDomainBank lifted.frames
@@ -197,43 +293,48 @@ variable {i j : Fin genus} {target : Rational} {floor : Nat}
   let sewing := BilinearPreparation.Request.build preparation ((target / 4) / 4) (quarter localPositive) floor
   let index := max (max exterior.prepared.ownership.index total.allocated.index) (max corner.index sewing.index)
   have sewingLe : sewing.index ≤ index := (Data.Nat.Order.le_max_right _ _).trans (Data.Nat.Order.le_max_right _ _)
-  exact ⟨positive, cuts, fixed, exterior, crossings, total, corner, preparation, sewing, index,
-    sewing.floor_le.trans sewingLe,
-    (Data.Nat.Order.le_max_left _ _).trans (Data.Nat.Order.le_max_left _ _),
-    (Data.Nat.Order.le_max_right _ _).trans (Data.Nat.Order.le_max_left _ _),
-    (Data.Nat.Order.le_max_left _ _).trans (Data.Nat.Order.le_max_right _ _), sewingLe⟩
+  exact ⟨⟨cuts, fixed, exterior, crossings, total, corner, preparation, sewing⟩, index,
+    ⟨positive, sewing.floor_le.trans sewingLe,
+      (Data.Nat.Order.le_max_left _ _).trans (Data.Nat.Order.le_max_left _ _),
+      (Data.Nat.Order.le_max_right _ _).trans (Data.Nat.Order.le_max_left _ _),
+      (Data.Nat.Order.le_max_left _ _).trans (Data.Nat.Order.le_max_right _ _), sewingLe⟩⟩
+
+set_option genInjectivity false in
+/-- The sewn cut-surface samples, canonical cut-boundary word sample and integral pairing for `Readings`. -/
+structure SurfaceReadings {stage : Nat} {cache : Numerics domains stage}
+    (left : TriangleReadings (cache.get i) lifted.mesh)
+    (right : TriangleReadings (cache.get j) lifted.mesh) where
+  /-- The sewn surface built from the exact first triangle readings. -/
+  leftSurface : CachedSample lifted.cutPolygon.patch left.values
+  /-- The sewn surface built from the exact second triangle readings. -/
+  rightSurface : CachedSample lifted.cutPolygon.patch right.values
+  /-- The bilinear surface sample retaining both original sewn owners. -/
+  surface : Bilinear.Samples leftSurface rightSurface
+  /-- The actual canonical cut-boundary word sample on the retained surface values. -/
+  word : CutBoundaryWord.AreaSample lifted.cutBoundaryWord surface.values
+    (surface.values lifted.cutPolygon.patch.cut.anchor)
+  /-- The original integral pairing of the canonical cut-boundary word. -/
+  integral : Topology.Surface.Cut.IntegralPairing.CutBoundaryWord lifted.cutBoundaryWord
 
 set_option genInjectivity false in
 /-- The caller may supply a later shared bank without repeating its numerical preparation. All comparison samples retain
 that same bank. -/
-structure Readings (request : CutPairingRequest lifted
-  domains i j target floor)
+structure Readings (request : CutPairingRequest lifted domains i j target floor)
     {stage : Nat} (cache : Numerics domains stage) where
-  /-- The actual first differential's triangle readings from the shared numerical cache. -/ left :
-    TriangleReadings (cache.get i) lifted.mesh
-  /-- The actual second differential's triangle readings from that same cache. -/ right :
-    TriangleReadings (cache.get j) lifted.mesh
-  /-- The acquired crossing samples on the normalization of the same numerical cache. -/ crossings :
-    CrossingRequests.Samples request.total.allocated cache.normalize
-  /-- The retained original face perimeters on the supplied cache. -/ original : Matched.FacePerimeters (request
-    := request.exterior.prepared.energy) cache i j
-  /-- The retained face perimeters on the normalization of that same cache. -/ normalized :
-    Matched.FacePerimeters (request := request.exterior.prepared.energy) cache.normalize i j
-  /-- The sewn surface built from the exact first triangle readings. -/ leftSurface : CachedSample
-    lifted.cutPolygon.patch left.values
-  /-- The sewn surface built from the exact second triangle readings. -/ rightSurface :
-    CachedSample lifted.cutPolygon.patch right.values
-  /-- The bilinear surface sample retaining both original sewn owners. -/ surface :
-    Bilinear.Samples leftSurface
-    rightSurface
-  /-- The actual canonical cut-boundary word sample on the retained surface values. -/ word : CutBoundaryWord.AreaSample
-    lifted.cutBoundaryWord surface.values
-    (surface.values lifted.cutPolygon.patch.cut.anchor)
-  /-- The original integral pairing of the canonical cut-boundary word. -/ integral :
-    Topology.Surface.Cut.IntegralPairing.CutBoundaryWord
-    lifted.cutBoundaryWord
-  /-- The retained regular-face neighbor bank for the original framed grid. -/ neighbors : NeighborBank
-    base.faces
+  /-- The actual first differential's triangle readings from the shared numerical cache. -/
+  left : TriangleReadings (cache.get i) lifted.mesh
+  /-- The actual second differential's triangle readings from that same cache. -/
+  right : TriangleReadings (cache.get j) lifted.mesh
+  /-- The acquired crossing samples on the normalization of the same numerical cache. -/
+  crossings : CrossingRequests.Samples request.total.allocated cache.normalize
+  /-- The retained original face perimeters on the supplied cache. -/
+  original : Matched.FacePerimeters (request := request.exterior.prepared.energy) cache i j
+  /-- The retained face perimeters on the normalization of that same cache. -/
+  normalized : Matched.FacePerimeters (request := request.exterior.prepared.energy) cache.normalize i j
+  /-- The sewn cut-surface, cut-boundary word and integral-pairing samples built from `left` and `right`. -/
+  cutSurface : SurfaceReadings left right
+  /-- The retained regular-face neighbor bank for the original framed grid. -/
+  neighbors : NeighborBank base.faces
 
 constructive_injectivity Readings
 
@@ -243,6 +344,32 @@ variable {request : CutPairingRequest lifted
   domains i j target floor}
   {stage : Nat} {cache : Numerics
     domains stage}
+
+/-- The sewn surface built from the exact first triangle readings. -/
+abbrev leftSurface (readings : Readings request cache) :
+    CachedSample lifted.cutPolygon.patch readings.left.values :=
+  readings.cutSurface.leftSurface
+
+/-- The sewn surface built from the exact second triangle readings. -/
+abbrev rightSurface (readings : Readings request cache) :
+    CachedSample lifted.cutPolygon.patch readings.right.values :=
+  readings.cutSurface.rightSurface
+
+/-- The bilinear surface sample retaining both original sewn owners. -/
+abbrev surface (readings : Readings request cache) :
+    Bilinear.Samples readings.leftSurface readings.rightSurface :=
+  readings.cutSurface.surface
+
+/-- The actual canonical cut-boundary word sample on the retained surface values. -/
+abbrev word (readings : Readings request cache) :
+    CutBoundaryWord.AreaSample lifted.cutBoundaryWord readings.surface.values
+      (readings.surface.values lifted.cutPolygon.patch.cut.anchor) :=
+  readings.cutSurface.word
+
+/-- The original integral pairing of the canonical cut-boundary word. -/
+abbrev integral (readings : Readings request cache) :
+    Topology.Surface.Cut.IntegralPairing.CutBoundaryWord lifted.cutBoundaryWord :=
+  readings.cutSurface.integral
 
 /-- Retain supplied triangle readings when the standard-period comparison has already acquired them on this numerical
 bank. -/
@@ -256,8 +383,8 @@ bank. -/
   let surface := Bilinear.build leftSurface rightSurface
   ⟨left, right, Samples.build request.total.allocated cache.normalize,
     FacePerimeters.build cache i j, FacePerimeters.build cache.normalize i j,
-    leftSurface, rightSurface, surface, surface.wordSample lifted.cutBoundaryWord,
-    lifted.cutIntegralPairing, NeighborBank.build base.faces base.bank.frame⟩
+    ⟨leftSurface, rightSurface, surface, surface.wordSample lifted.cutBoundaryWord,
+      lifted.cutIntegralPairing⟩, NeighborBank.build base.faces base.bank.frame⟩
 
 /-- Acquire both original triangle readings once and build the complete comparison on the same numerical cache. -/
 @[expose] def build (request : CutPairingRequest lifted

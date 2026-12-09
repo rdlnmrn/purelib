@@ -20,7 +20,6 @@ public import Purelib.Examples.RationalFunctions.MappedBoxSewing.PhysicalSources
 
 import Purelib.Approximation.Gaussian.Coherent.Additive
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint.Observation
@@ -31,16 +30,11 @@ import Purelib.RationalFunctions.Curve.Basic
 public import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
 import Purelib.Integration.Program.Comparison
 import Purelib.Approximation.Gaussian.Geometric
-import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 public import Purelib.Data.Vector.Dependent
 import Purelib.Data.Vector.Basic
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
-import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Geometry.Plane.Point.Basic
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
-import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Approximation.Gaussian.Coherent.Additive.Sum.Observation
 import Purelib.Algebra.Quadratic.Pair.Basic
 public import Purelib.Approximation.Gaussian.Name.Coherent
@@ -200,11 +194,11 @@ private theorem endpointPhase : (Direction.one : Direction 1).value =
 private def canonicalObservedFold : Sum.ObservedFold
     (fun cell : Cell => ((observations.get cell.1).get cell.2).output)
     (fun cell : Cell => ((observations.get cell.1).get cell.2).geometric) cells :=
-  ⟨folds.1, folds.2, ⟨foldCompared, rfl, rfl⟩⟩
+  ⟨folds.1, folds.2, foldCompared, rfl, rfl⟩
 
 /-- The adopted global cell fold retains both complete original folds and their same original controller. -/
-private theorem canonicalObservedFold_retained : canonicalObservedFold.1 = folds.1 ∧
-    canonicalObservedFold.2.1 = folds.2 ∧ canonicalObservedFold.2.2.val = foldCompared := ⟨rfl, rfl, rfl⟩
+private theorem canonicalObservedFold_retained : canonicalObservedFold.value = folds.1 ∧
+    canonicalObservedFold.geometric = folds.2 ∧ canonicalObservedFold.relation = foldCompared := ⟨rfl, rfl, rfl⟩
 
 /-- The actual original coframe word admits supplied genuine endpoint caches without dropping either cut term.
 

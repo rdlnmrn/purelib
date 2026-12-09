@@ -68,13 +68,13 @@ namespace IndependentSeams
     IndependentSeams samples reverseClock :=
   let reversed := fun index => (layout.incidence.property.internalCornerPair index).2
   if same : reverseClock.depth = clock.depth then
-    let read := fun index => samples.occurrenceGeodesic.atCorner (reversed index)
+    let read := fun index => samples.occurrenceSamples.geodesic.atCorner (reversed index)
     ⟨vectorOfFn read, fun index => by
       have cells : reverseClock.cells = clock.cells :=
         reverseClock.cells_eq.trans ((congrArg _ same).trans clock.cells_eq.symm)
       dsimp only
       rw [vectorOfFn_apply, cells]
-      exact samples.occurrenceGeodesic.atCorner_eq (reversed index)⟩
+      exact samples.occurrenceSamples.geodesic.atCorner_eq (reversed index)⟩
   else
     let read := fun index => Cell.taggedReading reverseClock.cells
       ((samples.occurrences.atCorner (reversed index)).smoothCoefficient samples.connection grid)
@@ -84,7 +84,7 @@ namespace IndependentSeams
 def pairResidual (saved : IndependentSeams samples reverseClock)
     (index : Fin layout.triangulation.internalEdges.length) : Rational :=
   let pair := layout.incidence.property.internalCornerPair index
-  samples.occurrenceGeodesic.atCorner pair.1 + saved.reverse.get index
+  samples.occurrenceSamples.geodesic.atCorner pair.1 + saved.reverse.get index
 
 /-- The signed residue splits into the reverse endpoint correction and the original first jet's clock discrepancy.
 
@@ -98,7 +98,7 @@ theorem pairResidual_eq (saved : IndependentSeams samples reverseClock)
     let forward := samples.occurrences.atCorner pair.1
     let read := forward.smoothCoefficient samples.connection grid
     saved.pairResidual index = (1 / 2 : Rational) ^ reverseClock.depth * (read 0 - read 1) +
-      (samples.occurrenceGeodesic.atCorner pair.1 - Cell.taggedReading reverseClock.cells read) := by
+      (samples.occurrenceSamples.geodesic.atCorner pair.1 - Cell.taggedReading reverseClock.cells read) := by
   let pair := layout.incidence.property.internalCornerPair index
   let first := samples.occurrences.atCorner pair.1
   let last := samples.occurrences.atCorner pair.2
@@ -107,7 +107,7 @@ theorem pairResidual_eq (saved : IndependentSeams samples reverseClock)
     layout.incidence.property.mate_internal_corner index false
   have reversed := prepared.geodesicReading_add_reverse_eq region.accepted mating first last
     samples.connection samples.connection grid reverseClock
-  let actual := samples.occurrenceGeodesic.atCorner pair.1
+  let actual := samples.occurrenceSamples.geodesic.atCorner pair.1
   let reverse := Cell.taggedReading reverseClock.cells (last.smoothCoefficient samples.connection grid)
   let refined := Cell.taggedReading reverseClock.cells read
   change refined + reverse = (1 / 2 : Rational) ^ reverseClock.depth * (read 0 - read 1) at reversed
@@ -121,22 +121,22 @@ theorem pairResidual_eq (saved : IndependentSeams samples reverseClock)
 theorem reverse_eq_of_depth (saved : IndependentSeams samples reverseClock)
     (same : reverseClock.depth = clock.depth) (index : Fin layout.triangulation.internalEdges.length) :
     saved.reverse.get index =
-      samples.occurrenceGeodesic.atCorner (layout.incidence.property.internalCornerPair index).2 := by
+      samples.occurrenceSamples.geodesic.atCorner (layout.incidence.property.internalCornerPair index).2 := by
   have cells : reverseClock.cells = clock.cells :=
     reverseClock.cells_eq.trans ((congrArg _ same).trans clock.cells_eq.symm)
-  rw [saved.reverse_eq index, cells, samples.occurrenceGeodesic.atCorner_eq]
+  rw [saved.reverse_eq index, cells, samples.occurrenceSamples.geodesic.atCorner_eq]
 
 /-- Read the same original directed occurrence, substituting the stored reverse-clock reading only at its mates. -/
 def atCorner (saved : IndependentSeams samples reverseClock) (corner : Corner layout.triangulation) : Rational :=
   match layout.incidence.property.slot corner with
   | .interior index true => saved.reverse.get index
-  | _ => samples.occurrenceGeodesic.atCorner corner
+  | _ => samples.occurrenceSamples.geodesic.atCorner corner
 
 /-- Exterior occurrences keep their exact original cached forward-clock observations. -/
 theorem atCorner_boundary (saved : IndependentSeams samples reverseClock)
     (index : Fin layout.triangulation.boundary.length) :
     let corner := layout.incidence.property.boundaryCorner index
-    saved.atCorner corner = samples.occurrenceGeodesic.atCorner corner := by
+    saved.atCorner corner = samples.occurrenceSamples.geodesic.atCorner corner := by
   unfold atCorner
   dsimp only
   rw [layout.incidence.property.boundaryCorner_slot]
@@ -207,14 +207,14 @@ theorem rawWholeGeodesic_eq_faceOccurrences (saved : IndependentSeams samples re
 /-- With equal depths the whole reading is exactly the original common-clock face-ordered sum. -/
 theorem rawWholeGeodesic_eq_of_depth (saved : IndependentSeams samples reverseClock)
     (same : reverseClock.depth = clock.depth) :
-    saved.rawWholeGeodesic = samples.occurrenceGeodesic.whole := by
+    saved.rawWholeGeodesic = samples.occurrenceSamples.geodesic.whole := by
   unfold rawWholeGeodesic seamResidual
-  rw [samples.rawGeodesic_eq_exterior, samples.occurrenceGeodesic.whole_eq_exterior_add_pairs,
+  rw [samples.rawGeodesic_eq_exterior, samples.occurrenceSamples.geodesic.whole_eq_exterior_add_pairs,
     layout.incidence.property.internalCornerPairs_original, OfFn.Basic.map_ofFn]
-  apply congrArg (samples.occurrenceGeodesic.exterior + ·)
+  apply congrArg (samples.occurrenceSamples.geodesic.exterior + ·)
   apply congrArg List.sum
   exact OfFn.Basic.ofFn_congr (fun i => congrArg
-    (samples.occurrenceGeodesic.atCorner (layout.incidence.property.internalCornerPair i).1 + ·)
+    (samples.occurrenceSamples.geodesic.atCorner (layout.incidence.property.internalCornerPair i).1 + ·)
     (saved.reverse_eq_of_depth same i))
 
 /-- The original Green comparison is independent of the two smooth seam clocks. -/
@@ -224,11 +224,11 @@ def greenResidual (_saved : IndependentSeams samples reverseClock) : Rational :=
 /-- The original exterior winding error and all independently clocked smooth seam errors share this allowance. -/
 def windingAllowance (saved : IndependentSeams samples reverseClock) : Rational :=
   Fraction.abs (samples.rawAngular + samples.rawCorners -
-    (layout.triangulation.eulerCharacteristic : Rational) * samples.divisor) + saved.seamAllowance
+    (layout.triangulation.eulerCharacteristic : Rational) * samples.divisorCache.value) + saved.seamAllowance
 
 /-- The squared Euler error of the whole smooth measurement before removing its paid internal smooth terms. -/
 def residualSq (saved : IndependentSeams samples reverseClock) : Rational :=
-  ((samples.rawCurvature + saved.rawWholeGeodesic + samples.rawCorners) / samples.divisor -
+  ((samples.rawCurvature + saved.rawWholeGeodesic + samples.rawCorners) / samples.divisorCache.value -
     (layout.triangulation.eulerCharacteristic : Rational)) ^ 2
 
 /-- Both exterior and whole readings pay the original request from the same independently clocked seam observations. -/
@@ -236,7 +236,7 @@ theorem paid (saved : IndependentSeams samples reverseClock) (request : Observat
     (green : saved.greenResidual ≤ Square.pairTarget 4 1 request.targetSq)
     (winding : saved.windingAllowance ≤ Square.pairTarget 4 1 request.targetSq) :
     samples.residualSq < request.targetSq ∧ saved.residualSq < request.targetSq := by
-  let expected := (layout.triangulation.eulerCharacteristic : Rational) * samples.divisor
+  let expected := (layout.triangulation.eulerCharacteristic : Rational) * samples.divisorCache.value
   let exterior := samples.rawAngular + samples.rawCorners - expected
   have seamNonnegative : 0 ≤ saved.seamAllowance :=
     (Arithmetic.abs_nonneg_direct saved.seamResidual).trans saved.abs_seamResidual_le
@@ -256,9 +256,9 @@ theorem paid (saved : IndependentSeams samples reverseClock) (request : Observat
       (Arithmetic.add_le_add_direct (Basic.le_refl _) saved.abs_seamResidual_le)
   refine ⟨samples.paid request green (exteriorBound.trans winding), ?_⟩
   exact paidPeriodEuler samples.rawCurvature saved.rawWholeGeodesic samples.rawCorners
-    (samples.rawAngular + saved.seamResidual) samples.rawConnection samples.divisor
+    (samples.rawAngular + saved.seamResidual) samples.rawConnection samples.divisorCache.value
     layout.triangulation.eulerCharacteristic 4 request.targetSq (by decide +kernel)
-    (grid.four_le_fullTurnDenominator.trans_eq samples.divisor_eq.symm) request.positive readback green
+    (grid.four_le_fullTurnDenominator.trans_eq samples.divisorCache.eq.symm) request.positive readback green
     (wholeBound.trans winding)
 
 end IndependentSeams

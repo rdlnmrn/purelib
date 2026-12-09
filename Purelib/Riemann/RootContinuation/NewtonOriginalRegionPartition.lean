@@ -31,6 +31,7 @@ surface. Signed areas and both sheet occurrences are preserved exactly. -/
 namespace Purelib.Riemann.RootContinuation.NewtonOriginalRegionPartition.NewtonGrid
 
 open Purelib.Data
+open Purelib.Riemann.Meshes.PuncturedGridFaces (FaceSplit)
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)
@@ -144,7 +145,7 @@ theorem original_regions_area_partition (surface : CachedSample
     sumValues (fun face => (selected face.cell).area) base.faces.regulars +
       sumValues (fun hole => (selected hole.cell).area) base.faces.holes =
         surface.boundaryArea := by
-  rw [base.faces.regulars_eq, base.faces.holes_eq, base.faces.split.sum_eq (fun cell => (selected cell).area)]
+  rw [base.faces.regulars_eq, base.faces.holes_eq, FaceSplit.sum_eq (fun cell => (selected cell).area) base.faces.split]
   exact original_cells_area_partition surface selected
 
 end

@@ -78,20 +78,26 @@ open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Integration.Path in
 open Purelib.Riemann.Readings in
+set_option genInjectivity false in
 /-- Cached original primitive and numerical path summaries with paid area and endpoint errors.
 
 The retained local target and requested parent bank index both actual increment lists, with separate guarantees against
 the same overall target. -/
-@[expose] def FullAreaRequest (request : PreparedBandRequest fixed target) (other : Differential
-  genus)
-    (count : Nat) (parents : List (CenteredEdge curve differential)) (areaTarget : Fraction.Rational) :=
-  (localTarget : Fraction.Rational) ×
-  (prepared : RequestedPrimitiveParents request other count localTarget parents) ×
-  (numerical : PairedIncrementArea.Summary prepared.bank.incrementBlocks.flatten) ×
-    { primitive : PairedIncrementArea.Summary prepared.primitives.primitiveBlocks.flatten //
-      normSq (primitive.areaValue - numerical.areaValue) ≤ areaTarget ∧
-      PrimitiveAreaBounds.PrimitivePoint.Bounded
-        (primitive.totalValue.sub numerical.totalValue) areaTarget }
+structure FullAreaRequest (request : PreparedBandRequest fixed target) (other : Differential genus)
+    (count : Nat) (parents : List (CenteredEdge curve differential)) (areaTarget : Fraction.Rational) where
+  /-- The retained local area target allocated to each original parent. -/
+  localTarget : Fraction.Rational
+  /-- The retained requested parent bank at that local target. -/
+  prepared : RequestedPrimitiveParents request other count localTarget parents
+  /-- The cached numerical increment-area summary for the retained bank. -/
+  numerical : PairedIncrementArea.Summary prepared.bank.incrementBlocks.flatten
+  /-- The cached primitive increment-area summary for the retained primitive blocks. -/
+  primitive : PairedIncrementArea.Summary prepared.primitives.primitiveBlocks.flatten
+  /-- The primitive and numerical path areas differ within the overall area target. -/
+  area_le : normSq (primitive.areaValue - numerical.areaValue) ≤ areaTarget
+  /-- The primitive and numerical path totals differ componentwise within the overall area target. -/
+  total_bounded : PrimitiveAreaBounds.PrimitivePoint.Bounded
+    (primitive.totalValue.sub numerical.totalValue) areaTarget
 
 open Purelib.Approximation.Rational in
 open Purelib.Curves.Hyperelliptic in
@@ -157,8 +163,8 @@ both cached summaries and their separate payments. -/
   have endpointPaid : n^2 * localTarget ≤ areaTarget :=
     (Arithmetic.mul_le_mul_of_nonneg_right_direct weightGe localPositive.le).trans paid
   have endpoints := prepared.total_error_le localPositive.le primitive numerical
-  refine ⟨localTarget, prepared, numerical, primitive, ?_, endpoints.1.trans endpointPaid, endpoints.2.trans
-    endpointPaid⟩
+  refine ⟨localTarget, prepared, numerical, primitive, ?_,
+    ⟨endpoints.1.trans endpointPaid, endpoints.2.trans endpointPaid⟩⟩
   rw [primitive.area_eq, numerical.area_eq]
   exact bounded.trans paid
 
@@ -214,6 +220,6 @@ summary. -/
       differential sheet 0)
     {areaTarget : Fraction.Rational} (result : FullAreaRequest request other 0 traced.covered.parents areaTarget) :
     PairedBoundarySide request other segment within owner sheet :=
-  ⟨traced.covered, traced.budget, traced.fits, result.2.1.bank, result.2.2.1⟩
+  ⟨traced.covered, traced.budget, traced.fits, result.prepared.bank, result.numerical⟩
 
 end Purelib.Riemann.RootContinuation.RequestedNewtonPrimitiveSide

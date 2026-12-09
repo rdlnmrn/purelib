@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Triangles.Metric.Lifted
-public import Purelib.Geometry.Plane.Metric.Similarity
+import Purelib.Geometry.Plane.Metric.Similarity
 public import Purelib.Geometry.Plane.Point.Affine
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Algebra.Group.Negation

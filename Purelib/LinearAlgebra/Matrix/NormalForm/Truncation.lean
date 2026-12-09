@@ -1,7 +1,7 @@
 module
 
 public import Purelib.LinearAlgebra.Matrix.NormalForm.Reduction
-public import Purelib.LinearAlgebra.Matrix.Rectangular.Identity
+import Purelib.LinearAlgebra.Matrix.Rectangular.Identity
 
 /-!
 # Initial rectangles of retained invertible matrices
@@ -41,50 +41,54 @@ theorem cast_rank {otherRows otherColumns : Nat} {matrix : Rectangular K size cu
 @[expose] def ofInitialRows (bound : cut ≤ size) (inverse : ScaledInverse matrix)
     (unit : inverse.scalar = 1) : NormalForm (Rectangular.takeRows bound matrix) where
   rank := cut
-  rank_le_rows := Nat.le_refl _
-  rank_le_columns := bound
   source := inverse.inverse
   sourceInverse := inverse.symm unit
-  source_scalar := rfl
   target := Multiplication.scaleIdentity 1
   targetInverse := ScaledInverse.identity cut
-  target_scalar := rfl
   reduced := Rectangular.takeRows bound (Multiplication.scaleIdentity 1)
-  reduced_eq := by
-    rw [Rectangular.unit_mul, ← Rectangular.takeRows_mul]
-    exact congrArg (Rectangular.takeRows bound)
-      (inverse.right_identity.trans (congrArg Multiplication.scaleIdentity unit)).symm
-  reduced_apply := by
-    intro row column
-    rw [Rectangular.takeRows_at, Multiplication.scaleIdentity_apply]
-    by_cases same : row.val = column.val
-    · rw [ite_eq_left (Fin.ext same), ite_eq_left ⟨same, row.isLt⟩]
-    · rw [ite_eq_right (fun equal => same (congrArg Fin.val equal)), ite_eq_right (fun condition => same condition.1)]
+  laws :=
+    { rank_le_rows := Nat.le_refl _
+      rank_le_columns := bound
+      source_scalar := rfl
+      target_scalar := rfl
+      reduced_eq := by
+        rw [Rectangular.unit_mul, ← Rectangular.takeRows_mul]
+        exact congrArg (Rectangular.takeRows bound)
+          (inverse.right_identity.trans (congrArg Multiplication.scaleIdentity unit)).symm
+      reduced_apply := by
+        intro row column
+        rw [Rectangular.takeRows_at, Multiplication.scaleIdentity_apply]
+        by_cases same : row.val = column.val
+        · rw [ite_eq_left (Fin.ext same), ite_eq_left ⟨same, row.isLt⟩]
+        · rw [ite_eq_right (fun equal => same (congrArg Fin.val equal)),
+            ite_eq_right (fun condition => same condition.1)] }
 
 /-- Normalize the original initial columns using the same retained square inverse on the left. -/
 @[expose] def ofInitialColumns (bound : cut ≤ size) (inverse : ScaledInverse matrix)
     (unit : inverse.scalar = 1) : NormalForm (Rectangular.takeColumns bound matrix) where
   rank := cut
-  rank_le_rows := bound
-  rank_le_columns := Nat.le_refl _
   source := Multiplication.scaleIdentity 1
   sourceInverse := ScaledInverse.identity cut
-  source_scalar := rfl
   target := inverse.inverse
   targetInverse := inverse.symm unit
-  target_scalar := rfl
   reduced := Rectangular.takeColumns bound (Multiplication.scaleIdentity 1)
-  reduced_eq := by
-    rw [Rectangular.mul_unit, ← Rectangular.takeColumns_mul]
-    exact congrArg (Rectangular.takeColumns bound)
-      (inverse.left_identity.trans (congrArg Multiplication.scaleIdentity unit)).symm
-  reduced_apply := by
-    intro row column
-    rw [Rectangular.takeColumns_at, Multiplication.scaleIdentity_apply]
-    by_cases same : row.val = column.val
-    · have inside : row.val < cut := same ▸ column.isLt
-      rw [ite_eq_left (Fin.ext same), ite_eq_left ⟨same, inside⟩]
-    · rw [ite_eq_right (fun equal => same (congrArg Fin.val equal)), ite_eq_right (fun condition => same condition.1)]
+  laws :=
+    { rank_le_rows := bound
+      rank_le_columns := Nat.le_refl _
+      source_scalar := rfl
+      target_scalar := rfl
+      reduced_eq := by
+        rw [Rectangular.mul_unit, ← Rectangular.takeColumns_mul]
+        exact congrArg (Rectangular.takeColumns bound)
+          (inverse.left_identity.trans (congrArg Multiplication.scaleIdentity unit)).symm
+      reduced_apply := by
+        intro row column
+        rw [Rectangular.takeColumns_at, Multiplication.scaleIdentity_apply]
+        by_cases same : row.val = column.val
+        · have inside : row.val < cut := same ▸ column.isLt
+          rw [ite_eq_left (Fin.ext same), ite_eq_left ⟨same, inside⟩]
+        · rw [ite_eq_right (fun equal => same (congrArg Fin.val equal)),
+            ite_eq_right (fun condition => same condition.1)] }
 
 /-- The initial-row constructor retains exactly its actual row count as the identity-block size. -/
 theorem ofInitialRows_rank (bound : cut ≤ size) (inverse : ScaledInverse matrix) (unit : inverse.scalar = 1) :

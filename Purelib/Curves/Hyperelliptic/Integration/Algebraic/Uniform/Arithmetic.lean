@@ -1,8 +1,9 @@
 module
 
+import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
 public import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Uniform
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Observation.Interpretation
-public import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian.Comparison
+import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian.Comparison
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Distance
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation

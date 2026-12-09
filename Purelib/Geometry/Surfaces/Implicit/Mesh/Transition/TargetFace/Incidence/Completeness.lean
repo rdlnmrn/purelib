@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Embedding.Support
+import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Embedding.Support
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Transition.TargetFace.Incidence
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Fin

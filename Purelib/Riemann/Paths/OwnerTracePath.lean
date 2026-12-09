@@ -88,6 +88,17 @@ def inTail (sample : OwnerReading owner) (tail : OwnerTail owner)
 end OwnerReading
 
 open Purelib.Data.Gaussian in
+set_option genInjectivity false in
+/-- One endpoint tail and its required lower reading index for an `OwnerLink`. -/
+structure OwnerLinkSide {parameter : Basic.Canonical} (owner : Owner parameter) where
+  /-- The retained original owner approximation tail. -/
+  tail : OwnerTail owner
+  /-- The exact lower reading index required on the original tail. -/
+  index : Nat
+  /-- The reading threshold is no earlier than the original tail start. -/
+  index_ge : tail.first ≤ index
+
+open Purelib.Data.Gaussian in
 open Purelib.Polynomial.Dense.Gaussian in
 set_option genInjectivity false in
 /-- A retained link between two original root owners with separate tail thresholds and a certified trace-edge
@@ -98,23 +109,57 @@ preserving both owners and cached tails. -/
 structure OwnerLink (polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial) (start
   finish : Basic.Canonical)
     (left : Owner (polynomial.eval start)) (right : Owner (polynomial.eval finish)) where
-  /-- The retained original left-owner approximation tail. -/ leftTail : OwnerTail left
-  /-- The retained original right-owner approximation tail. -/ rightTail : OwnerTail right
-  /-- The exact lower reading index required on the original left tail. -/ leftIndex : Nat
-  /-- The exact lower reading index required on the original right tail. -/ rightIndex : Nat
-  /-- The left reading threshold is no earlier than the original left tail start. -/ left_ge : leftTail.first ≤
-    leftIndex
-  /-- The right reading threshold is no earlier than the original right tail start. -/ right_ge : rightTail.first ≤
-    rightIndex
+  /-- The retained left-owner tail and reading threshold. -/
+  leftSide : OwnerLinkSide left
+  /-- The retained right-owner tail and reading threshold. -/
+  rightSide : OwnerLinkSide right
   /-- Every pair of retained readings beyond both thresholds yields a certified edge over the original base endpoints.
   -/
-  realize : ∀ (first : OwnerTail.Reading leftTail) (second : OwnerTail.Reading rightTail),
-    leftIndex ≤ first.index → rightIndex ≤ second.index →
+  realize : ∀ (first : OwnerTail.Reading leftSide.tail) (second : OwnerTail.Reading rightSide.tail),
+    leftSide.index ≤ first.index → rightSide.index ≤ second.index →
       Edge polynomial first.value second.value start finish
 
 constructive_injectivity OwnerLink
 
 namespace OwnerLink
+
+/-- The retained original left-owner approximation tail. -/
+abbrev leftTail {polynomial : Dense} {start finish : Gaussian}
+    {left : Owner (polynomial.eval start)} {right : Owner (polynomial.eval finish)}
+    (link : OwnerLink polynomial start finish left right) : OwnerTail left :=
+  link.leftSide.tail
+
+/-- The retained original right-owner approximation tail. -/
+abbrev rightTail {polynomial : Dense} {start finish : Gaussian}
+    {left : Owner (polynomial.eval start)} {right : Owner (polynomial.eval finish)}
+    (link : OwnerLink polynomial start finish left right) : OwnerTail right :=
+  link.rightSide.tail
+
+/-- The exact lower reading index required on the original left tail. -/
+abbrev leftIndex {polynomial : Dense} {start finish : Gaussian}
+    {left : Owner (polynomial.eval start)} {right : Owner (polynomial.eval finish)}
+    (link : OwnerLink polynomial start finish left right) : Nat :=
+  link.leftSide.index
+
+/-- The exact lower reading index required on the original right tail. -/
+abbrev rightIndex {polynomial : Dense} {start finish : Gaussian}
+    {left : Owner (polynomial.eval start)} {right : Owner (polynomial.eval finish)}
+    (link : OwnerLink polynomial start finish left right) : Nat :=
+  link.rightSide.index
+
+/-- The left reading threshold is no earlier than the original left tail start. -/
+theorem left_ge {polynomial : Dense} {start finish : Gaussian}
+    {left : Owner (polynomial.eval start)} {right : Owner (polynomial.eval finish)}
+    (link : OwnerLink polynomial start finish left right) :
+    link.leftTail.first ≤ link.leftIndex :=
+  link.leftSide.index_ge
+
+/-- The right reading threshold is no earlier than the original right tail start. -/
+theorem right_ge {polynomial : Dense} {start finish : Gaussian}
+    {left : Owner (polynomial.eval start)} {right : Owner (polynomial.eval finish)}
+    (link : OwnerLink polynomial start finish left right) :
+    link.rightTail.first ≤ link.rightIndex :=
+  link.rightSide.index_ge
 
 open Purelib.Data.Gaussian in
 open Purelib.Polynomial.Dense.Gaussian in
@@ -124,12 +169,8 @@ def stationary (polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial) 
   Basic.Canonical)
     {left right : Owner (polynomial.eval point)} (join : OwnerJoin left right) :
     OwnerLink polynomial point point left right where
-  leftTail := join.leftTail
-  rightTail := join.rightTail
-  leftIndex := join.comparison.leftIndex
-  rightIndex := join.comparison.rightIndex
-  left_ge := join.comparison.left_ge
-  right_ge := join.comparison.right_ge
+  leftSide := ⟨join.leftTail, join.comparison.leftIndex, join.comparison.left_ge⟩
+  rightSide := ⟨join.rightTail, join.comparison.rightIndex, join.comparison.right_ge⟩
   realize := join.stationaryEdge polynomial point
 
 section
@@ -156,12 +197,8 @@ def ofRefiningBox {polynomial : Basic.CanonicalCoefficients.CoefficientPolynomia
     (diameter : left.track.initial.box.diagonalSq ≤ lower / 1024)
     (movement : data.movementBound ≤ lower ^ 2 / 1024) :
     OwnerLink polynomial baseStart baseFinish left right where
-  leftTail := leftTail
-  rightTail := rightTail
-  leftIndex := leftTail.first
-  rightIndex := rightTail.first
-  left_ge := Nat.le_refl _
-  right_ge := Nat.le_refl _
+  leftSide := ⟨leftTail, leftTail.first, Nat.le_refl _⟩
+  rightSide := ⟨rightTail, rightTail.first, Nat.le_refl _⟩
   realize := by
     intro first second _ _
     have normLower : lower ≤ first.norm := by
@@ -319,38 +356,31 @@ theorem append_assoc {first second third fourth : Basic.Canonical}
   | cons edge tail inductionHypothesis =>
       exact congrArg (OwnerPath.cons edge) (inductionHypothesis middle)
 
+set_option genInjectivity false in
 /-- An exact prefix and suffix of one retained original owner path at their actual shared owner.
 
 The original links and endpoint owners remain indexed by the supplied path.
 Concatenating the retained pieces recovers that complete original value.
 -/
-def Split {start finish : Basic.Canonical}
+structure Split {start finish : Basic.Canonical}
     {source : Owner (polynomial.eval start)} {target : Owner (polynomial.eval finish)}
-    (path : OwnerPath polynomial start source finish target) : Type :=
-  Σ point : Basic.Canonical, Σ owner : Owner (polynomial.eval point),
-  Σ initial : OwnerPath polynomial start source point owner,
-    {suffix : OwnerPath polynomial point owner finish target // initial.append suffix = path}
+    (path : OwnerPath polynomial start source finish target) : Type where
+  /-- The actual shared geometric endpoint of the two original path pieces. -/
+  point : Basic.Canonical
+  /-- The same original root owner at the retained split endpoint. -/
+  owner : Owner (polynomial.eval point)
+  /-- The retained original links preceding this exact owner occurrence. -/
+  initial : OwnerPath polynomial start source point owner
+  /-- The literal retained original suffix at this owner occurrence. -/
+  remaining : OwnerPath polynomial point owner finish target
+  /-- Concatenating both retained pieces recovers the complete supplied original owner path. -/
+  append_eq : initial.append remaining = path
 
 namespace Split
 
 variable {start finish : Basic.Canonical}
 variable {source : Owner (polynomial.eval start)} {target : Owner (polynomial.eval finish)}
 variable {path : OwnerPath polynomial start source finish target}
-
-/-- Read the actual shared geometric endpoint of the two original path pieces. -/
-def point (split : Split path) : Basic.Canonical := split.1
-
-/-- Read the same original root owner at the retained split endpoint. -/
-def owner (split : Split path) : Owner (polynomial.eval split.point) := split.2.1
-
-/-- Read the retained original links preceding this exact owner occurrence. -/
-def initial (split : Split path) : OwnerPath polynomial start source split.point split.owner := split.2.2.1
-
-/-- Read the literal retained original suffix at this owner occurrence. -/
-def remaining (split : Split path) : OwnerPath polynomial split.point split.owner finish target := split.2.2.2.val
-
-/-- Concatenating both retained pieces recovers the complete supplied original owner path. -/
-theorem append_eq (split : Split path) : split.initial.append split.remaining = path := split.2.2.2.property
 
 /-- Every retained prefix vertex occurs in the same original whole path. -/
 theorem prefix_member (split : Split path) (point : Basic.Canonical) (member : point ∈ split.initial.vertices) :
@@ -371,12 +401,12 @@ actual terminal owner. No root, tail, observation or comparison is acquired.
 def splitAt : (steps : Nat) → ∀ {start finish : Basic.Canonical}
     {source : Owner (polynomial.eval start)} {target : Owner (polynomial.eval finish)}
     (path : OwnerPath polynomial start source finish target), Split path
-  | 0, start, _, source, _, path => ⟨start, source, .nil start source, ⟨path, rfl⟩⟩
-  | _ + 1, _, _, _, _, .nil point owner => ⟨point, owner, .nil point owner, ⟨.nil point owner, rfl⟩⟩
+  | 0, start, _, source, _, path => ⟨start, source, .nil start source, path, rfl⟩
+  | _ + 1, _, _, _, _, .nil point owner => ⟨point, owner, .nil point owner, .nil point owner, rfl⟩
   | steps + 1, _, _, _, _, .cons edge tail =>
       let rest := splitAt steps tail
       ⟨rest.point, rest.owner, .cons edge rest.initial,
-        ⟨rest.remaining, congrArg (OwnerPath.cons edge) rest.append_eq⟩⟩
+        rest.remaining, congrArg (OwnerPath.cons edge) rest.append_eq⟩
 
 /-- Exact endpoint transport preserves the split's actual intermediate point and whole original owner.
 

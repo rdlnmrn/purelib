@@ -77,7 +77,7 @@ def closingGap {root : Named} {point : LiftedPoint 2}
       (lastIndex := lastIndex) (atFirst := atFirst) (atLast := atLast)
       (geometry := geometry) (roots := roots)) :=
   selectedGap kept budgets bank views (banked.last lastIndex).selected
-    (banked.first firstIndex).selected step.2.1.val
+    (banked.first firstIndex).selected step.joined
 
 end FaceBank
 end
@@ -119,7 +119,7 @@ theorem closingGap_value
     (closingGap kept budgets bank views banked firstIndex lastIndex atFirst atLast geometry roots step).value =
       (selectedReadings kept budgets bank views lastIndex (banked.last lastIndex).selected).2.values 1 -
       (selectedReadings kept budgets bank views firstIndex (banked.first firstIndex).selected).2.values 0 :=
-  selectedGap_value kept budgets bank views _ _ step.2.1.val
+  selectedGap_value kept budgets bank views _ _ step.joined
 
 /-- A closing gap reads the actual indexed last and first endpoints.
 
@@ -160,7 +160,7 @@ theorem closing_indexed_value
       (views.entry kept budgets bank lastIndex (banked.last lastIndex).selected.position).values 1 -
       (views.entry kept budgets bank firstIndex (banked.first firstIndex).selected.position).values 0 :=
   selectedGap_indexed_value kept budgets bank views (banked.last lastIndex).selected
-    (banked.first firstIndex).selected step.2.1.val
+    (banked.first firstIndex).selected step.joined
 
 end FaceBank
 end Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents.Trace.Physical.Spine.Sources.RegularCrops

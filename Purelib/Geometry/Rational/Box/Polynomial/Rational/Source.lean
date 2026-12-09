@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Geometry.Rational.Box.Polynomial.Rational
+public import Purelib.Geometry.Rational.Box.Polynomial.Rational.SideCoefficient
 public import Purelib.Integration.Program.Gaussian.Admission
 public import Purelib.Integration.Program.Gaussian.Combination
 import Purelib.Integration.CertifiedProgram.Comparison
@@ -48,26 +49,6 @@ open Purelib.Integration
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Riemann.Periods
-
-/-- Read the same original horizontal coefficient along the increasing bottom side, with its true displacement. -/
-@[expose] def bottomCoefficient (box : Box) (horizontal : RationalFunction 2) (time : Rational) : Canonical :=
-  ⟨(box.xUpper - box.xLower) * horizontal.eval (fun component =>
-    if component.val = 0 then box.xLower + time * (box.xUpper - box.xLower) else box.yLower), 0⟩
-
-/-- Read the same original vertical coefficient along the increasing right side, with its true displacement. -/
-@[expose] def rightCoefficient (box : Box) (vertical : RationalFunction 2) (time : Rational) : Canonical :=
-  ⟨(box.yUpper - box.yLower) * vertical.eval (fun component =>
-    if component.val = 0 then box.xUpper else box.yLower + time * (box.yUpper - box.yLower)), 0⟩
-
-/-- Read the original horizontal coefficient along the descending top side, retaining its negative displacement. -/
-@[expose] def topCoefficient (box : Box) (horizontal : RationalFunction 2) (time : Rational) : Canonical :=
-  ⟨(box.xLower - box.xUpper) * horizontal.eval (fun component =>
-    if component.val = 0 then box.xUpper + time * (box.xLower - box.xUpper) else box.yUpper), 0⟩
-
-/-- Read the original vertical coefficient along the descending left side, retaining its negative displacement. -/
-@[expose] def leftCoefficient (box : Box) (vertical : RationalFunction 2) (time : Rational) : Canonical :=
-  ⟨(box.yLower - box.yUpper) * vertical.eval (fun component =>
-    if component.val = 0 then box.xLower else box.yUpper + time * (box.yLower - box.yUpper)), 0⟩
 
 namespace PolynomialBoundary.Family
 
@@ -1080,21 +1061,21 @@ def prepareScalarImage {box : Box} {horizontal vertical : Nat → Sparse Rationa
         (observations side).comparison (targetObservations side).comparison).symm
       Eq.ndrec (motive := fun retained : CoherentNamed => NamedEquivalent (targetObservations side).output.name
         (CoherentNamed.mul retained (observations side).output).name) actual coefficientOriginal.symm
-    have before : whole.1 = original.sides :=
+    have before : whole.value = original.sides :=
       (RefinementProgram.observedFold_output (fun side => programs.get side) observations
         ([0, 1, 2, 3] : List (Fin 4)) whole).trans original.sides_eq.symm
-    have after : targetWhole.1 = RefinementProgram.outputSum (sidePrograms targetPrograms) :=
+    have after : targetWhole.value = RefinementProgram.outputSum (sidePrograms targetPrograms) :=
       RefinementProgram.observedFold_output (fun side => targetPrograms.get side) targetObservations
         ([0, 1, 2, 3] : List (Fin 4)) targetWhole
     let wholeMeaning := Sum.scaled_ofObservations (fun side => (observations side).output)
-      (fun side => (targetObservations side).output) coefficient sides [0, 1, 2, 3] whole.1 targetWhole.1
-      whole.2.2.property.1 targetWhole.2.2.property.1
+      (fun side => (targetObservations side).output) coefficient sides [0, 1, 2, 3] whole.value targetWhole.value
+      whole.value_eq targetWhole.value_eq
     let oldMeaning := Product.Congruence.coherentMul_respects coefficient coefficient original.area original.sides
       (NamedEquivalent.refl _) original.comparison
-    have sidesMeaning : NamedEquivalent targetWhole.1.name (CoherentNamed.mul coefficient original.sides).name :=
-      Eq.mp (congrArg (fun head : CoherentNamed => NamedEquivalent targetWhole.1.name
+    have sidesMeaning : NamedEquivalent targetWhole.value.name (CoherentNamed.mul coefficient original.sides).name :=
+      Eq.mp (congrArg (fun head : CoherentNamed => NamedEquivalent targetWhole.value.name
         (CoherentNamed.mul coefficient head).name) before) wholeMeaning
-    let target := ofOutputs targetArea targetWhole.1 targetAreaOriginal after
+    let target := ofOutputs targetArea targetWhole.value targetAreaOriginal after
       (areaMeaning.trans (oldMeaning.trans sidesMeaning.symm))
     exact ⟨target, areaMeaning, sidesMeaning⟩
 

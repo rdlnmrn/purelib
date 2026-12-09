@@ -116,6 +116,7 @@
     (doseq [target ["+ConLeche.Verify.Frontend.Olean.Files:olean"
                     "+ConLeche.Driver.Run:olean"
                     "+Main:olean"
+                    "+ConLeche.Verify.Driver.Modular:olean"
                     "con-leche"
                     "con-ron-dump-pins"]]
       (println "Building con-leche target" target)

@@ -1,7 +1,6 @@
 module
 
 public import Purelib.Computation.Machine.Halting
-import Purelib.Data.List.Append
 
 /-!
 # Invocation of original finite machine computations

@@ -97,7 +97,7 @@ namespace SourceAt
           intro _within _factors _paid retained kept outer
           cases outer using Data.Fin.casesDependent with
           | first =>
-            exact fun _child origin => Entry.Cache.SourceAt.point retained.1.val origin
+            exact fun _child origin => Entry.Cache.SourceAt.point retained.first origin
           | following empty => exact Fin.elim0 empty
       | cons _second rest =>
           cases rest with
@@ -105,7 +105,7 @@ namespace SourceAt
               intro _within _factors _paid retained kept outer
               cases outer using Data.Fin.casesDependent with
               | first =>
-                exact fun _child origin => Entry.Cache.SourceAt.point retained.1.1.val origin
+                exact fun _child origin => Entry.Cache.SourceAt.point retained.1.first origin
               | following next =>
                 cases next using Data.Fin.casesDependent with
                 | first =>
@@ -143,7 +143,7 @@ namespace SourceAt
           intro _within _factors _paid retained kept outer
           cases outer using Data.Fin.casesDependent with
           | first =>
-            exact fun _child origin => Entry.Cache.SourceAt.channel retained.1.val origin
+            exact fun _child origin => Entry.Cache.SourceAt.channel retained.first origin
           | following empty => exact Fin.elim0 empty
       | cons _second rest =>
           cases rest with
@@ -151,7 +151,7 @@ namespace SourceAt
               intro _within _factors _paid retained kept outer
               cases outer using Data.Fin.casesDependent with
               | first =>
-                exact fun _child origin => Entry.Cache.SourceAt.channel retained.1.1.val origin
+                exact fun _child origin => Entry.Cache.SourceAt.channel retained.1.first origin
               | following next =>
                 cases next using Data.Fin.casesDependent with
                 | first =>
@@ -191,7 +191,7 @@ namespace SourceAt
           intro _within _factors _paid retained kept outer
           cases outer using Data.Fin.casesDependent with
           | first =>
-            exact fun _child origin => Entry.Cache.SourceAt.product retained.1.val origin
+            exact fun _child origin => Entry.Cache.SourceAt.product retained.first origin
           | following empty => exact Fin.elim0 empty
       | cons _second rest =>
           cases rest with
@@ -199,7 +199,7 @@ namespace SourceAt
               intro _within _factors _paid retained kept outer
               cases outer using Data.Fin.casesDependent with
               | first =>
-                exact fun _child origin => Entry.Cache.SourceAt.product retained.1.1.val origin
+                exact fun _child origin => Entry.Cache.SourceAt.product retained.1.first origin
               | following next =>
                 cases next using Data.Fin.casesDependent with
                 | first =>

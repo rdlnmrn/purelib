@@ -139,28 +139,29 @@ accuracy and ownership certificates without another executable stage query. -/
       ⟨selectedIndex (control program) request, program.stage (selectedIndex (control program) request)⟩ :=
     recorded.selectedExchange_eq
   { index := exchange.query
-    index_eq := by rw [exchange_eq]; rfl
-    index_ge := by
-      rw [exchange_eq]
-      exact (program.prepare request).index_ge
     cache := exchange.reply
-    cache_eq := by rw [exchange_eq]
     radiusSq := recorded.observation.selected.ball.radiusSq
-    radiusSq_eq := by
-      rw [recorded.selected_radius, exchange_eq]
-      exact (program.prepare request).radiusSq_eq
-    radiusSq_nonnegative := by
-      rw [recorded.selected_radius]
-      exact (program.prepare request).radiusSq_nonnegative
-    radiusSq_accurate := by
-      rw [recorded.selected_radius]
-      exact (program.prepare request).radiusSq_accurate
-    allowance_accurate := by
-      rw [exchange_eq]
-      exact (program.prepare request).allowance_accurate
-    center_bounded := by
-      rw [exchange_eq]
-      exact (program.prepare request).center_bounded }
+    laws :=
+      { index_eq := by rw [exchange_eq]; rfl
+        index_ge := by
+          rw [exchange_eq]
+          exact (program.prepare request).index_ge
+        cache_eq := by rw [exchange_eq]
+        radiusSq_eq := by
+          rw [recorded.selected_radius, exchange_eq]
+          exact (program.prepare request).radiusSq_eq
+        radiusSq_nonnegative := by
+          rw [recorded.selected_radius]
+          exact (program.prepare request).radiusSq_nonnegative
+        radiusSq_accurate := by
+          rw [recorded.selected_radius]
+          exact (program.prepare request).radiusSq_accurate
+        allowance_accurate := by
+          rw [exchange_eq]
+          exact (program.prepare request).allowance_accurate
+        center_bounded := by
+          rw [exchange_eq]
+          exact (program.prepare request).center_bounded } }
 
 /-- The recovered prepared request retains the identical selected reply cache from its original record. -/
 theorem Recorded.preparedRequest_cache {program : CachedProgram} {request : Request} {count : Nat}

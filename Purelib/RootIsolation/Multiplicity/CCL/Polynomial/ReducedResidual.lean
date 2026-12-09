@@ -8,6 +8,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
+import Purelib.RationalFunctions.Reduction.ConstantDenominator
 
 /-!
 # Retained residuals through polynomial reduction

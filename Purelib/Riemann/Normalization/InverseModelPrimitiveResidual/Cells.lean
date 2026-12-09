@@ -75,21 +75,47 @@ theorem differential_factory (bounds : PrimitiveResidualBounds root residual pri
     bounds.differential = OddPowerDifferential.ofCoefficients polynomial bounds.coefficient 1 half :=
   packaged_differential_factory bounds
 
+set_option genInjectivity false in
+/-- Factory equalities for the cached inverse, powers, potential, density and spatial pullback of `Cell`. -/
+structure CellLaws (bounds : PrimitiveResidualBounds root residual primitive 0)
+    {start finish : Gaussian} (coordinate : Spatial.Coordinate start finish)
+    (stage : Nat) (allowance : Coordinate) (nonnegative : 0 ≤ allowance)
+    (inverse : Model polynomial box) (powers : OddPowers inverse.value)
+    (value density : Polynomial)
+    (pullback : Spatial.Pullback coordinate density allowance) : Prop where
+  /-- The stored inverse is exactly the original finite Newton refinement. -/
+  inverse_eq : inverse = initial.refine stage
+  /-- The stored power cache is the original complete factory value. -/
+  powers_eq : powers = OddPowers.build inverse.value
+  /-- The potential table uses the original numerator and the same retained inverse. -/
+  value_eq : value = numerator * inverse.value
+  /-- The density table uses the original cleared coefficient and retained inverse cube. -/
+  density_eq : density = bounds.coefficient.scale half * powers.cube
+  /-- The integration cell is the original complete pullback on the retained coordinate and density. -/
+  pullback_eq : pullback = Spatial.Pullback.build coordinate density allowance nonnegative
+
+set_option genInjectivity false in
 /-- The complete inverse, powers, potential, density and original spatial cell at one actual finite stage.
 
 Every table retains its whole factory equation. The potential and density
 consume the same retained inverse model, while the density uses the cube
 already stored in its original power cache.
 -/
-@[expose] def Cell (bounds : PrimitiveResidualBounds root residual primitive 0)
+structure Cell (bounds : PrimitiveResidualBounds root residual primitive 0)
     {start finish : Gaussian} (coordinate : Spatial.Coordinate start finish)
-    (stage : Nat) (allowance : Coordinate) (nonnegative : 0 ≤ allowance) : Type _ :=
-  (inverse : { value : Model polynomial box // value = initial.refine stage }) ×
-  (powers : { value : OddPowers inverse.val.value // value = OddPowers.build inverse.val.value }) ×
-  (_value : { value : Polynomial // value = numerator * inverse.val.value }) ×
-  (density : { value : Polynomial // value = bounds.coefficient.scale half * powers.val.cube }) ×
-  { pulled : Spatial.Pullback coordinate density.val allowance //
-    pulled = Spatial.Pullback.build coordinate density.val allowance nonnegative }
+    (stage : Nat) (allowance : Coordinate) (nonnegative : 0 ≤ allowance) : Type _ where
+  /-- The finite original inverse model stored by the cell. -/
+  inverse : Model polynomial box
+  /-- The cached powers of that exact retained inverse model. -/
+  powers : OddPowers inverse.value
+  /-- The numerator-times-inverse potential polynomial stored by the cell. -/
+  value : Polynomial
+  /-- The cubic algebraic density using the same model and power cache. -/
+  density : Polynomial
+  /-- The original compiled integration cell consuming that retained density. -/
+  pullback : Spatial.Pullback coordinate density allowance
+  /-- The factory equalities identifying all five retained tables. -/
+  laws : CellLaws bounds coordinate stage allowance nonnegative inverse powers value density pullback
 
 namespace Cell
 
@@ -97,13 +123,30 @@ variable {bounds : PrimitiveResidualBounds root residual primitive 0}
     {start finish : Gaussian} {coordinate : Spatial.Coordinate start finish}
     {stage : Nat} {allowance : Coordinate} {nonnegative : 0 ≤ allowance}
 
-/-- Read the same finite original inverse model stored by the cell. -/
-def inverse (retained : Cell bounds coordinate stage allowance nonnegative) : Model polynomial box :=
-  retained.1.val
+/-- The stored inverse is exactly the original finite Newton refinement. -/
+theorem inverse_eq (retained : Cell bounds coordinate stage allowance nonnegative) :
+    retained.inverse = initial.refine stage :=
+  retained.laws.inverse_eq
 
-/-- Read the cached powers of that exact retained inverse model. -/
-def powers (retained : Cell bounds coordinate stage allowance nonnegative) :
-    OddPowers retained.inverse.value := retained.2.1.val
+/-- The stored power cache is the original complete factory value. -/
+theorem powers_eq (retained : Cell bounds coordinate stage allowance nonnegative) :
+    retained.powers = OddPowers.build retained.inverse.value :=
+  retained.laws.powers_eq
+
+/-- The potential table uses the original numerator and the same retained inverse. -/
+theorem value_eq (retained : Cell bounds coordinate stage allowance nonnegative) :
+    retained.value = numerator * retained.inverse.value :=
+  retained.laws.value_eq
+
+/-- The density table uses the original cleared coefficient and retained inverse cube. -/
+theorem density_eq (retained : Cell bounds coordinate stage allowance nonnegative) :
+    retained.density = bounds.coefficient.scale half * retained.powers.cube :=
+  retained.laws.density_eq
+
+/-- The integration cell is the original complete pullback on the retained coordinate and density. -/
+theorem pullback_eq (retained : Cell bounds coordinate stage allowance nonnegative) :
+    retained.pullback = Spatial.Pullback.build coordinate retained.density allowance nonnegative :=
+  retained.laws.pullback_eq
 
 /-- The retained cube satisfies the original inverse ceiling at every actual model stage.
 
@@ -120,64 +163,6 @@ theorem cube_norm_le (retained : Cell bounds coordinate stage allowance nonnegat
   exact cube.trans_le ((Norm.Power.normSq_pow _ 3).trans_le
     (Arithmetic.pow_le_pow_direct (Norm.Basic.normSq_nonneg _) value 3))
 
-/-- Read the numerator-times-inverse potential polynomial stored by the cell. -/
-def value (retained : Cell bounds coordinate stage allowance nonnegative) : Polynomial :=
-  retained.2.2.1.val
-
-/-- Read the cubic algebraic density using the same model and power cache. -/
-def density (retained : Cell bounds coordinate stage allowance nonnegative) : Polynomial :=
-  retained.2.2.2.1.val
-
-/-- Read the original compiled integration cell consuming that retained density. -/
-def pullback (retained : Cell bounds coordinate stage allowance nonnegative) :
-    Spatial.Pullback coordinate retained.density allowance := retained.2.2.2.2.val
-
-/-- The stored inverse is exactly the original finite Newton refinement. -/
-private theorem packaged_inverse_eq (retained : Cell bounds coordinate stage allowance nonnegative) :
-    retained.inverse = initial.refine stage := retained.1.property
-
-/-- The stored inverse is exactly the original finite Newton refinement. -/
-theorem inverse_eq (retained : Cell bounds coordinate stage allowance nonnegative) :
-    retained.inverse = initial.refine stage :=
-  packaged_inverse_eq retained
-
-/-- The stored power cache is the original complete factory value. -/
-private theorem packaged_powers_eq (retained : Cell bounds coordinate stage allowance nonnegative) :
-    retained.powers = OddPowers.build retained.inverse.value := retained.2.1.property
-
-/-- The stored power cache is the original complete factory value. -/
-theorem powers_eq (retained : Cell bounds coordinate stage allowance nonnegative) :
-    retained.powers = OddPowers.build retained.inverse.value :=
-  packaged_powers_eq retained
-
-/-- The potential table uses the original numerator and the same retained inverse. -/
-private theorem packaged_value_eq (retained : Cell bounds coordinate stage allowance nonnegative) :
-    retained.value = numerator * retained.inverse.value := retained.2.2.1.property
-
-/-- The potential table uses the original numerator and the same retained inverse. -/
-theorem value_eq (retained : Cell bounds coordinate stage allowance nonnegative) :
-    retained.value = numerator * retained.inverse.value :=
-  packaged_value_eq retained
-
-/-- The density table uses the original cleared coefficient and retained inverse cube. -/
-private theorem packaged_density_eq (retained : Cell bounds coordinate stage allowance nonnegative) :
-    retained.density = bounds.coefficient.scale half * retained.powers.cube := retained.2.2.2.1.property
-
-/-- The density table uses the original cleared coefficient and retained inverse cube. -/
-theorem density_eq (retained : Cell bounds coordinate stage allowance nonnegative) :
-    retained.density = bounds.coefficient.scale half * retained.powers.cube :=
-  packaged_density_eq retained
-
-/-- The integration cell is the original complete pullback on the retained coordinate and density. -/
-private theorem packaged_pullback_eq (retained : Cell bounds coordinate stage allowance nonnegative) :
-    retained.pullback = Spatial.Pullback.build coordinate retained.density allowance nonnegative :=
-  retained.2.2.2.2.property
-
-/-- The integration cell is the original complete pullback on the retained coordinate and density. -/
-theorem pullback_eq (retained : Cell bounds coordinate stage allowance nonnegative) :
-    retained.pullback = Spatial.Pullback.build coordinate retained.density allowance nonnegative :=
-  packaged_pullback_eq retained
-
 /-- Construct all five original tables once after the finite stage is fixed. -/
 def build (bounds : PrimitiveResidualBounds root residual primitive 0)
     {start finish : Gaussian} (coordinate : Spatial.Coordinate start finish)
@@ -188,7 +173,7 @@ def build (bounds : PrimitiveResidualBounds root residual primitive 0)
   let value := numerator * inverse.value
   let density := bounds.coefficient.scale half * powers.cube
   let pulled := Spatial.Pullback.build coordinate density allowance nonnegative
-  ⟨⟨inverse, rfl⟩, ⟨powers, rfl⟩, ⟨value, rfl⟩, ⟨density, rfl⟩, ⟨pulled, rfl⟩⟩
+  ⟨inverse, powers, value, density, pulled, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
 
 /-- The complete cell contains precisely the five original once-computed factory values. -/
 private theorem packaged_build_factory (bounds : PrimitiveResidualBounds root residual primitive 0)
@@ -200,7 +185,7 @@ private theorem packaged_build_factory (bounds : PrimitiveResidualBounds root re
        let value := numerator * inverse.value
        let density := bounds.coefficient.scale half * powers.cube
        let pulled := Spatial.Pullback.build coordinate density allowance nonnegative
-       ⟨⟨inverse, rfl⟩, ⟨powers, rfl⟩, ⟨value, rfl⟩, ⟨density, rfl⟩, ⟨pulled, rfl⟩⟩ :
+       ⟨inverse, powers, value, density, pulled, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩ :
         Cell bounds coordinate stage allowance nonnegative) := by rfl
 
 /-- The complete cell contains precisely the five original once-computed factory values. -/
@@ -213,7 +198,7 @@ theorem build_factory (bounds : PrimitiveResidualBounds root residual primitive 
        let value := numerator * inverse.value
        let density := bounds.coefficient.scale half * powers.cube
        let pulled := Spatial.Pullback.build coordinate density allowance nonnegative
-       ⟨⟨inverse, rfl⟩, ⟨powers, rfl⟩, ⟨value, rfl⟩, ⟨density, rfl⟩, ⟨pulled, rfl⟩⟩ :
+       ⟨inverse, powers, value, density, pulled, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩ :
         Cell bounds coordinate stage allowance nonnegative) :=
   packaged_build_factory bounds coordinate stage allowance nonnegative
 
@@ -347,7 +332,8 @@ def observe (retained : Cell bounds coordinate depth allowance positive.le)
     rfl
   let value := retainPrimitiveValue reading 1 numerator original retained.density compiled ⟨factor, rfl⟩
   exact Jets.UniformObservation.ofContinuedPrimitive curve bounds.differential 1 rfl lifted
-    retained.pullback input sample inside request retained.inverse_eq precision root reading rfl original value
+    retained.pullback input sample inside request
+    ⟨retained.inverse, retained.inverse_eq, retained.powers, ceiling, precision, root, reading, rfl, original, value⟩
     later (Data.Rat.Fraction.Order.Basic.le_refl _)
 
 /-- The cubic-density observation retains the actual supplied Point's root name. -/

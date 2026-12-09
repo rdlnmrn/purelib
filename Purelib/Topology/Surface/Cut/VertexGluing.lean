@@ -86,6 +86,135 @@ theorem PairVertexJoin.projected {source target : Nat} {labels : Fin source → 
   | symm previous ih => exact ih.symm
   | trans left right ihLeft ihRight => exact ihLeft.trans ihRight
 
+namespace PairVertexJoin
+
+/-- Pair-generated joins preserve every predicate respected by both matched endpoints. -/
+private theorem preserves {source target : Nat} {labels : Fin source → Fin target}
+    {pairs : List (ProjectedEdgePair labels)} {first last : Fin source}
+    (joined : PairVertexJoin pairs first last) (predicate : Fin source → Prop)
+    (matched : ∀ pair ∈ pairs,
+      (predicate pair.first.start ↔ predicate pair.second.finish) ∧
+        (predicate pair.first.finish ↔ predicate pair.second.start)) :
+    predicate first ↔ predicate last := by
+  induction joined with
+  | refl => exact Iff.rfl
+  | start pair member => exact (matched pair member).1
+  | finish pair member => exact (matched pair member).2
+  | symm previous ih => exact ih.symm
+  | trans left right ihLeft ihRight => exact ihLeft.trans ihRight
+
+/-- A sole cut pair has four distinct endpoints when every surface vertex remains on the physical boundary.
+
+The original simple cut boundary separates residual sources from paired
+sources. A collapsed matched endpoint would have a singleton join fiber,
+whereas its surface label has a distinct residual source. Complete active
+label fibers exclude that collapse, and projected nonloops separate the
+remaining endpoint pairs.
+-/
+theorem endpoints_nodup {source target : Nat} {labels : Fin source → Fin target}
+    {edges : List (OrientedEdge source)} (pairing : ProjectedEdgePairing labels edges)
+    (pair : ProjectedEdgePair labels) (single : pairing.pairs = [pair])
+    (simple : (edges.map OrientedEdge.start).Nodup)
+    (nonloop : ∀ edge ∈ edges, labels edge.start ≠ labels edge.finish)
+    (joined : ∀ first ∈ edges.map OrientedEdge.start, ∀ last ∈ edges.map OrientedEdge.start,
+      labels first = labels last → PairVertexJoin [pair] first last)
+    (covers : ∀ vertex : Fin target, ∃ edge ∈ pairing.boundary, labels edge.start = vertex) :
+    [pair.first.start, pair.first.finish, pair.second.start, pair.second.finish].Nodup := by
+  have sourceOrdering {left right : List (OrientedEdge source)}
+      (ordering : Stokes.EdgeReordering left right) :
+      List.Perm (left.map OrientedEdge.start) (right.map OrientedEdge.start) := by
+    induction ordering with
+    | nil => exact .nil
+    | cons edge rest ih => exact .cons edge.start ih
+    | swap first second rest => exact .swap second.start first.start _
+    | trans first second ihFirst ihSecond => exact .trans ihFirst ihSecond
+  have unique := Permutation.nodup (sourceOrdering pairing.incidence) simple
+  rewrite [Map.map_append] at unique
+  have separated := (Permutation.nodup_append_parts unique).2.2
+  have firstPaired : pair.first.start ∈
+      (ProjectedEdgePair.occurrences pairing.pairs).map OrientedEdge.start := by
+    rewrite [single]
+    exact List.mem_cons_self
+  have secondPaired : pair.second.start ∈
+      (ProjectedEdgePair.occurrences pairing.pairs).map OrientedEdge.start := by
+    rewrite [single]
+    exact List.mem_cons_of_mem _ List.mem_cons_self
+  have firstOriginal : pair.first ∈ edges :=
+    (SewingProjection.EdgeReordering.mem_iff pairing.incidence pair.first).mpr
+      (Membership.mem_append.mpr (.inr (by rewrite [single]; exact List.mem_cons_self)))
+  have secondOriginal : pair.second ∈ edges :=
+    (SewingProjection.EdgeReordering.mem_iff pairing.incidence pair.second).mpr
+      (Membership.mem_append.mpr (.inr (by rewrite [single]; exact List.mem_cons_of_mem _ List.mem_cons_self)))
+  have firstSource := Map.mem_map_of_mem (f := OrientedEdge.start) firstOriginal
+  have secondSource := Map.mem_map_of_mem (f := OrientedEdge.start) secondOriginal
+  have projected := nonloop pair.first firstOriginal
+  have secondStart := congrArg OrientedEdge.start pair.opposite
+  have secondFinish := congrArg OrientedEdge.finish pair.opposite
+  change labels pair.second.start = labels pair.first.finish at secondStart
+  change labels pair.second.finish = labels pair.first.start at secondFinish
+  have firstApart : pair.first.start ≠ pair.first.finish :=
+    fun equal => projected (congrArg labels equal)
+  have secondApart : pair.second.start ≠ pair.second.finish :=
+    fun equal => projected (secondFinish.symm.trans ((congrArg labels equal).symm.trans secondStart))
+  have startsApart : pair.first.start ≠ pair.second.start :=
+    fun equal => projected ((congrArg labels equal).trans secondStart)
+  have finishesApart : pair.first.finish ≠ pair.second.finish :=
+    fun equal => projected ((congrArg labels equal).trans secondFinish).symm
+  have fixed (vertex : Fin source)
+      (firstStable : pair.first.start = vertex ↔ pair.second.finish = vertex)
+      (secondStable : pair.first.finish = vertex ↔ pair.second.start = vertex)
+      {last : Fin source} (path : PairVertexJoin [pair] vertex last) : last = vertex := by
+    have transported := path.preserves (fun candidate => candidate = vertex) (by
+      intro candidate member
+      have same := Membership.mem_singleton.mp member
+      cases same
+      exact ⟨firstStable, secondStable⟩)
+    exact transported.mp rfl
+  have startNotFinish : pair.first.start ≠ pair.second.finish := by
+    intro collapsed
+    obtain ⟨edge, member, sourceEq⟩ := covers (labels pair.first.start)
+    have originalSource := Map.mem_map_of_mem (f := OrientedEdge.start) (pairing.boundary_subset member)
+    have path := joined pair.first.start firstSource edge.start originalSource sourceEq.symm
+    have same : edge.start = pair.first.start := fixed pair.first.start
+      ⟨fun _ => collapsed.symm, fun _ => rfl⟩
+      ⟨fun equal => (firstApart equal.symm).elim,
+        fun equal => (secondApart (equal.trans collapsed)).elim⟩ path
+    exact separated edge.start (Map.mem_map_of_mem member) pair.first.start firstPaired same
+  have finishNotStart : pair.first.finish ≠ pair.second.start := by
+    intro collapsed
+    obtain ⟨edge, member, sourceEq⟩ := covers (labels pair.second.start)
+    have originalSource := Map.mem_map_of_mem (f := OrientedEdge.start) (pairing.boundary_subset member)
+    have path := joined pair.second.start secondSource edge.start originalSource sourceEq.symm
+    have same : edge.start = pair.second.start := fixed pair.second.start
+      ⟨fun equal => (firstApart (equal.trans collapsed.symm)).elim,
+        fun equal => (secondApart equal.symm).elim⟩
+      ⟨fun _ => rfl, fun _ => collapsed⟩ path
+    exact separated edge.start (Map.mem_map_of_mem member) pair.second.start secondPaired same
+  have firstUnique : [pair.first.start, pair.first.finish].Nodup :=
+    List.pairwise_cons.mpr ⟨fun value member equal =>
+      firstApart (equal.trans (Membership.mem_singleton.mp member)), Nodup.nodup_singleton _⟩
+  have secondUnique : [pair.second.start, pair.second.finish].Nodup :=
+    List.pairwise_cons.mpr ⟨fun value member equal =>
+      secondApart (equal.trans (Membership.mem_singleton.mp member)), Nodup.nodup_singleton _⟩
+  apply Nodup.nodup_append firstUnique secondUnique
+  intro first firstMember last lastMember equal
+  rcases Membership.mem_cons.mp firstMember with same | firstMember
+  · cases same
+    rcases Membership.mem_cons.mp lastMember with same | lastMember
+    · cases same; exact startsApart equal
+    · have same := Membership.mem_singleton.mp lastMember
+      cases same
+      exact startNotFinish equal
+  · have same := Membership.mem_singleton.mp firstMember
+    cases same
+    rcases Membership.mem_cons.mp lastMember with same | lastMember
+    · cases same; exact finishNotStart equal
+    · have same := Membership.mem_singleton.mp lastMember
+      cases same
+      exact finishesApart equal
+
+end PairVertexJoin
+
 namespace ProjectedEdgePair
 
 /-- Paired occurrence expansion preserves concatenation of pair lists. -/

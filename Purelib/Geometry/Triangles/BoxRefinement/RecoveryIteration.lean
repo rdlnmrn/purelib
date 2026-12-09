@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Triangles.BoxRefinement.RecoverySelection
-public import Purelib.Geometry.Triangles.BoxRefinement.RecoveryDecrease
+import Purelib.Geometry.Triangles.BoxRefinement.RecoveryDecrease
 public import Purelib.Geometry.Triangles.BoxRefinement.RecoveryReadback
 -- Reduce the complete decision readiness predicate in its impossible branches.
 import Purelib.Geometry.Triangles.BoxRefinement.ProgressDecision

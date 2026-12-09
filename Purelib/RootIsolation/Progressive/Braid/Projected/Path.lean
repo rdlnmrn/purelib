@@ -89,6 +89,14 @@ def stepCount {strands : Nat} :
   | _, _, .nil _ => 0
   | _, _, .cons _ remaining => remaining.stepCount + 1
 
+/-- A complete projected path retains the same rational rotation slope at its original endpoints. -/
+theorem slope_eq {strands : Nat} {start finish : ProjectedFrame strands}
+    (path : Progressive.Braid.Projected.Path.ProjectedPath start finish) :
+    start.slope = finish.slope := by
+  induction path with
+  | nil frame => rfl
+  | cons step remaining inductionHypothesis => exact step.slope_eq.trans inductionHypothesis
+
 /-- Join projected paths at their exact shared projected frame. -/
 def append {strands : Nat}
     {start middle finish : ProjectedFrame strands}

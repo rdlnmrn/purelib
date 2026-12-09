@@ -2,8 +2,7 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Meridian.Boundary
 public import Purelib.Riemann.RootContinuation.FixedRootBoxPath.Preparation.Reading
-import Purelib.Curves.Legendre.Degeneration.Conic
-import Purelib.Curves.Legendre.Degeneration.Conic.Annulus
+public import Purelib.Curves.Legendre.Degeneration.Conic
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Meridian.Cofactor
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Variation
 import Purelib.Curves.Legendre.Degeneration.UnitRoot

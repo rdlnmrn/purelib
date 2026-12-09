@@ -2,7 +2,7 @@ module
 
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-public import Purelib.Data.Gaussian.Norm.Bounds
+import Purelib.Data.Gaussian.Norm.Bounds
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 
@@ -235,7 +235,7 @@ theorem two_steps_small {polynomial : Polynomial} {box : Box} (model : Model pol
   change model.bound / 4 / 4 ≤ 1 / 256
   apply (Field.div_le_iff_pos (by decide : (0 : Coordinate) < 4)).2
   apply (Field.div_le_iff_pos (by decide : (0 : Coordinate) < 4)).2
-  exact model.bound_small.trans_eq (by decide +kernel : (1 / 16 : Coordinate) = (1 / 256) * 4 * 4)
+  exact model.bound_sixteenth.trans_eq (by decide +kernel : (1 / 16 : Coordinate) = (1 / 256) * 4 * 4)
 
 /-- Retain the original model if overlap-ready, otherwise take one or two certified correction steps.
 
@@ -252,7 +252,7 @@ def ofModel {polynomial : Polynomial} {box : Box} (model : Model polynomial box)
         (by decide : (0 : Coordinate) < 4)).2
       apply (Field.div_le_iff_pos
         (by decide : (0 : Coordinate) < 4)).2
-      exact model.bound_small.trans_eq
+      exact model.bound_sixteenth.trans_eq
         (by decide +kernel : (1 / 16 : Coordinate) = (1 / 256) * 4 * 4)⟩
 
 end

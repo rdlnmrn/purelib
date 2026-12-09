@@ -10,7 +10,7 @@ import Purelib.Data.Rat.Interval.Basic
 import Purelib.Geometry.Projective.Chordal.Matrix.WeightLower
 import Purelib.Geometry.Projective.Line.Gaussian
 import Purelib.Geometry.Projective.Line.Hermitian
-public import Purelib.Geometry.Projective.Line.Matrix
+import Purelib.Geometry.Projective.Line.Matrix
 import Purelib.Geometry.Projective.Line.Matrix.Gaussian
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 import Purelib.Polynomial.Dense.Gaussian.Components

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Dynamics.Interval.AlgebraicCoeff.QuadField
-public import Purelib.Dynamics.Interval.RationalMap.IVT
+import Purelib.Dynamics.Interval.RationalMap.IVT
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
@@ -36,6 +36,7 @@ import Purelib.Polynomial.Dense.Rational.Map.Gaussian
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealComparisonOrder
 
 /-!
 # Constructive IVT and Galois-norm non-vanishing for quadratic-field polynomials

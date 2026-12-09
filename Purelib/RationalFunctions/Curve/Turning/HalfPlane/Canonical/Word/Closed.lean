@@ -1,7 +1,7 @@
 module
 
 public import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Canonical.Word.Enclosure
-public import Purelib.Topology.Chain.PathBoundary.Cycle
+import Purelib.Topology.Chain.PathBoundary.Cycle
 import Purelib.Data.List.OfFn.Basic
 
 /-! # Period comparison along an actual closed source list -/
@@ -78,7 +78,7 @@ public def period_multiple_of_list {Label : Type} (word : List Label) (positive 
     (winding : Int)
     (charge : Lifted.sum input.positive (fun item => (scans item).traversal.turn) word =
       Lifted.integerTurns input.positive winding) :
-    NamedEquivalent whole.1.name (Additive.Multiple.intMultiple winding periodView.1).name := by
+    NamedEquivalent whole.value.name (Additive.Multiple.intMultiple winding periodView.1).name := by
   let indices := List.ofFn fun index : Fin word.length => index
   let first : Fin word.length := ⟨0, positive⟩
   let last : Fin word.length := ⟨word.length - 1, Nat.sub_lt positive (Nat.zero_lt_succ 0)⟩
@@ -114,7 +114,7 @@ public def period_multiple_of_list {Label : Type} (word : List Label) (positive 
     (periodGeometric : period.2 = RefinementProgram.geometricSum canonical.word) :
     (actual : Preparation (fun index => roots (word.get index)) (fun index => scans (word.get index))
       canonical period) ×
-    NamedEquivalent actual.whole.1.name (Additive.Multiple.intMultiple
+    NamedEquivalent actual.whole.value.name (Additive.Multiple.intMultiple
       ((word.map fun item => (scans item).traversal.crossings).foldl Int.add 0) period.1).name := by
   let actual := ofUnitScansEnclosed (fun index => roots (word.get index)) (fun index => scans (word.get index))
     (fun index => defined (word.get index)) canonical heads headsOriginal period periodOutput periodGeometric

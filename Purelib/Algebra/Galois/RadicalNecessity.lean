@@ -3,7 +3,7 @@ module
 public import Mathlib.Algebra.Ring.Defs
 public import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.Galois.Constructible
-public import Purelib.Algebra.Galois.Correspondence
+import Purelib.Algebra.Galois.Correspondence
 public import Purelib.Algebra.Galois.CyclotomicRadical
 public import Purelib.Algebra.Galois.ExplicitAlgebra
 public import Purelib.Algebra.Galois.Factorizer
@@ -250,11 +250,12 @@ private def baseFieldExtAutoGroup {K : Type u} [ExplicitField K] [DecidableEq K]
       inv_mul := fun _ => rfl
       mul_inv := fun _ => rfl
       aut := fun _ => AlgHom.id B.toFinAlgebra
-      aut_id := fun _ => rfl
-      aut_mul := fun _ _ _ => rfl
-      faithful := fun a b _ => Fin.ext
-        ((Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ a.isLt)).trans
-         (Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ b.isLt)).symm) }
+      laws :=
+        { aut_id := fun _ => rfl
+          aut_mul := fun _ _ _ => rfl
+          faithful := fun a b _ => Fin.ext
+            ((Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ a.isLt)).trans
+             (Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ b.isLt)).symm) } }
   have hGal : G.IsGalois := fun x _ =>
     ⟨x.val 0, AlgElem.ext fun i => by
       have hi : i = 0 := Fin.ext (Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ i.isLt))

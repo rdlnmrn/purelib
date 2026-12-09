@@ -197,7 +197,7 @@ theorem step_differentialResidual_bound (model : Model polynomial box) {point : 
     _ ≤ ((9 / 4 : Coordinate) * (1 / 16)) * normSq (differentialResidual polynomial model.value point) :=
       Rat.Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
         (Rat.Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
-          ((model.residualBound point inside).trans model.bound_small) (by decide +kernel))
+          ((model.residualBound point inside).trans model.bound_sixteenth) (by decide +kernel))
             (normSq_nonneg _)
     _ ≤ (1 / 4 : Coordinate) * normSq (differentialResidual polynomial model.value point) :=
       Rat.Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct (by decide +kernel)
@@ -210,33 +210,67 @@ end Model
 
 set_option genInjectivity false in
 open Purelib.Polynomial in
+/-- Evaluation, ceiling and formal-error laws for `DifferentialResidualBounds`. -/
+structure DifferentialResidualBoundsLaws {polynomial : Polynomial} {box : Box}
+    (model : Model polynomial box) (value : Polynomial) (bound : Coordinate)
+    (exactError exactDerivative : Expression polynomial) : Prop where
+  /-- Evaluation equals the exact model's differential residual at every point. -/
+  value_eq : ∀ point, value.eval point = differentialResidual polynomial model.value point
+  /-- The ceiling is the exact coefficient bound on the retained model box. -/
+  bound_eq : bound = Dense.Gaussian.Bounds.Box.denseEvalNormBound value box
+  /-- The retained error is the canonical original-model error expression. -/
+  exactError_eq : exactError = inverseModelError polynomial model.value
+  /-- The derivative was computed from the retained original error expression. -/
+  exactDerivative_eq : exactDerivative = exactError.derivative
+  /-- The cached residual is the exact finite coefficient error equation. -/
+  errorEquation : ErrorEquation polynomial value exactError exactDerivative
+
+set_option genInjectivity false in
 /-- A cached polynomial for the initial differential residual and its finite norm ceiling.
 
 The evaluation identity binds the polynomial to the exact model; the bound is the coefficient estimate on that model's
 box. -/
 structure DifferentialResidualBounds {polynomial : Polynomial} {box : Box} (model : Model polynomial box) where
   /-- The retained differential-residual polynomial. -/ value : Polynomial
-  /-- Evaluation equals the exact model's differential residual at every point. -/ value_eq : ∀ point, value.eval point
-    = differentialResidual polynomial model.value point
   /-- The cached finite squared-norm ceiling. -/ bound : Coordinate
-  /-- The ceiling is the exact coefficient bound on the retained model box. -/ bound_eq : bound =
-    Dense.Gaussian.Bounds.Box.denseEvalNormBound value box
   /-- The retained exact error uses the same original polynomial model and formal inverse root. -/
   exactError : Expression polynomial
-  /-- The retained error is the canonical original-model error expression. -/
-  exactError_eq : exactError = inverseModelError polynomial model.value
   /-- The cached formal derivative of that same error expression. -/
   exactDerivative : Expression polynomial
-  /-- The derivative was computed from the retained original error expression. -/
-  exactDerivative_eq : exactDerivative = exactError.derivative
-  /-- The cached residual is the exact finite coefficient error equation. -/
-  errorEquation : ErrorEquation polynomial value exactError exactDerivative
+  /-- The evaluation, box-ceiling and formal-error laws for the retained caches. -/
+  laws : DifferentialResidualBoundsLaws model value bound exactError exactDerivative
 
 constructive_injectivity DifferentialResidualBounds
 
 namespace DifferentialResidualBounds
 
 variable {polynomial : Polynomial} {box : Box} {model : Model polynomial box}
+
+/-- Evaluation equals the exact model's differential residual at every point. -/
+theorem value_eq (bounds : DifferentialResidualBounds model) :
+    ∀ point, bounds.value.eval point = differentialResidual polynomial model.value point :=
+  bounds.laws.value_eq
+
+open Purelib.Polynomial in
+/-- The ceiling is the exact coefficient bound on the retained model box. -/
+theorem bound_eq (bounds : DifferentialResidualBounds model) :
+    bounds.bound = Dense.Gaussian.Bounds.Box.denseEvalNormBound bounds.value box :=
+  bounds.laws.bound_eq
+
+/-- The retained error is the canonical original-model error expression. -/
+theorem exactError_eq (bounds : DifferentialResidualBounds model) :
+    bounds.exactError = inverseModelError polynomial model.value :=
+  bounds.laws.exactError_eq
+
+/-- The derivative was computed from the retained original error expression. -/
+theorem exactDerivative_eq (bounds : DifferentialResidualBounds model) :
+    bounds.exactDerivative = bounds.exactError.derivative :=
+  bounds.laws.exactDerivative_eq
+
+/-- The cached residual is the exact finite coefficient error equation. -/
+theorem errorEquation (bounds : DifferentialResidualBounds model) :
+    ErrorEquation polynomial bounds.value bounds.exactError bounds.exactDerivative :=
+  bounds.laws.errorEquation
 
 section
 open Purelib.Polynomial
@@ -245,9 +279,9 @@ open Purelib.Polynomial
   let value := differentialResidualPolynomial polynomial model.value
   let error := inverseModelError polynomial model.value
   let slope := error.derivative
-  ⟨value, differentialResidualPolynomial_eval polynomial model.value,
-    Dense.Gaussian.Bounds.Box.denseEvalNormBound value box, rfl,
-    error, rfl, slope, rfl, inverseModelError_equation polynomial model.value⟩
+  ⟨value, Dense.Gaussian.Bounds.Box.denseEvalNormBound value box, error, slope,
+    ⟨differentialResidualPolynomial_eval polynomial model.value, rfl, rfl, rfl,
+      inverseModelError_equation polynomial model.value⟩⟩
 
 /-- The cached differential-residual ceiling is nonnegative. -/
 theorem bound_nonnegative (bounds : DifferentialResidualBounds model) : 0 ≤ bounds.bound := by

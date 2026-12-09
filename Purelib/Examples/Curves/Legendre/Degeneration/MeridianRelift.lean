@@ -317,12 +317,12 @@ private def readCofactorState {site : Fin 2} {base radicand : GeometricApproxima
     (finish : (first last : Canonical) → (UnitRoot.box site).Contains first →
       Norm.Basic.normSq (first - last) < (1 / 16 : Rational) → IO Unit)
     (state : patch.root.name.process.State) (rightIndex : Nat) : IO Unit := do
-  let stream := patch.2.2.val
-  let channel := stream.2.2.1
+  let stream := patch.stream.val
+  let channel := stream.channel
   let index := sequenceIndex channel.property state
-  let budget := patch.2.1.val
-  let within := UnitRoot.Transport.samples_movement site base radicand inside samples patch.1 patch.2.1
-  let separated := UnitRoot.Transport.separated site patch.1 patch.2.1
+  let budget := patch.paid.val
+  let within := UnitRoot.Transport.samples_movement site base radicand inside samples patch.reference patch.paid
+  let separated := UnitRoot.Transport.separated site patch.reference patch.paid
   let parameter := radicand.sample index
   let cached : { value : Canonical // value = radicand.sample index } := ⟨parameter, rfl⟩
   let nonzero := FixedRootBoxBudget.Budget.sample_nonzero budget radicand within separated index cached
@@ -356,7 +356,7 @@ private def readCofactorState {site : Fin 2} {base radicand : GeometricApproxima
       let _comparison := root.equivalent_nested (SquareRootReconditioning.isolationInput owner.parameterNonzero)
         numerical result.val.strict
       have ownerBox : owner.track.initial.box = UnitRoot.box site :=
-        (budget.ownerAt_box nonzero movement).trans (UnitRoot.Transport.reference_box site patch.1)
+        (budget.ownerAt_box nonzero movement).trans (UnitRoot.Transport.reference_box site patch.reference)
       have signed : (UnitRoot.box site).Contains anchor :=
         Eq.mp (congrArg (fun region : Purelib.Geometry.Rational.Box => region.Contains anchor) ownerBox)
           result.property.2.1
@@ -382,10 +382,10 @@ public def run : IO Unit := do
   let reading := largeTransport.readNamedRelift regular localBound admitted reference rfl budget
     (UnitRoot.Transport.budget_movement 0) planned.1.property started profile planned.2 quarterTime 0
   let compared := reading.2.2
-  let signed := reading.1.2.2.2.2.val
-  let patch := signed.2.1.val
+  let signed := reading.1.2.lifted.val
+  let patch := signed.roots.val
   let exactLift := compared.1.val
-  let native := reading.1.2.2.2.1.val
+  let native := reading.1.2.native.val
   let enclosing := native.2.val
   let target := largeTransport (1 / 4) original
   have exactSigned : exactLift.unitOwner.track.initial.box.Refines (UnitRoot.box 0) := by
@@ -393,10 +393,10 @@ public def run : IO Unit := do
     exact largeTransport.unit_refines original regular localBound admitted reference budget
       (UnitRoot.Transport.budget_movement 0) planned.1.property (1 / 4) reading.2.1.val
   have radicandsClose (index : Nat) :
-      Norm.Basic.normSq (signed.1.val.source.sample index - Lift.cofactor target) ≤ (1 / 64 : Rational) := by
+      Norm.Basic.normSq (signed.cofactor.val.source.sample index - Lift.cofactor target) ≤ (1 / 64 : Rational) := by
     change Norm.Basic.normSq
-      (signed.1.val.source.sample index - (unitPolynomial 0).eval target.base) ≤ (1 / 64 : Rational)
-    rewrite [NamedReconstruction.cofactor_samples reading.1.1.val enclosing signed.1 index,
+      (signed.cofactor.val.source.sample index - (unitPolynomial 0).eval target.base) ≤ (1 / 64 : Rational)
+    rewrite [NamedReconstruction.cofactor_samples reading.1.1.val enclosing signed.cofactor index,
       Radial.Clearance.cofactor_distance]
     have contains := enclosing.contains index
     change enclosing.ball.Contains (enclosing.source.sample index) at contains
@@ -404,9 +404,9 @@ public def run : IO Unit := do
     exact contains
   let actual := reading.1.1.val
   let prepared := reading.1.2
-  let finish := compareCubic (site := 0) actual.2.2.1.val target.ordinate prepared.2.1
-    patch.root exactLift.unitRoot.value signed.2.2.1.val exactLift.value
-    signed.2.2.1.property exactLift.value_eq compared.2.2
+  let finish := compareCubic (site := 0) actual.ordinate.val target.ordinate prepared.onOrdinate
+    patch.root exactLift.unitRoot.value signed.ordinate.val exactLift.value
+    signed.ordinate.property exactLift.value_eq compared.2.2
   checkpoint "Checking the cofactor comparison."
   observe (left := patch.root.name) compared.2.1
     (readCofactorState patch exactLift.unitOwner exactLift.unitRoot exactLift.unitRoot_eq

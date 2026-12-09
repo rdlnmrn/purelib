@@ -15,7 +15,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapGeometry
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Caps
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedCapFamily
@@ -42,6 +41,7 @@ import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Geometry.Rational.Affine.ReciprocalRadial
 
 open Purelib.Topology
 
@@ -69,6 +69,8 @@ open Purelib
 
 /-! Full paired increment paths on the forward attachment words. Cross-edge
 terms are retained until the certified word endpoints cancel them. -/
+open Purelib.Geometry.Rational.Affine
+
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry.Bilinear
 
 open Purelib.Topology.Polygon.Stokes (OrientedEdge PrimitivePoint edgeArea)
@@ -79,19 +81,19 @@ open Purelib.Data.Gaussian.Basic.Canonical
 def arcIncrements (values : Gaussian.Basic.Canonical → PrimitivePoint) (depth : Nat) (first last
   : Gaussian.Basic.Canonical) : List PrimitivePoint :=
   Path.Dyadic.DyadicPairedPrimitivePaths.increments (fun parameter => values
-    (ReciprocalRadialGeometry.source first last parameter)⁻¹) depth 0 1
+    (ReciprocalRadial.source first last parameter)⁻¹) depth 0 1
 
 /-- The original affine source path starts at its first endpoint. -/
 private theorem source_zero (first last : Gaussian.Basic.Canonical) :
-  ReciprocalRadialGeometry.source first last 0 = first := by
-  apply Gaussian.Basic.ext <;> simp only [ReciprocalRadialGeometry.source,
+  ReciprocalRadial.source first last 0 = first := by
+  apply Gaussian.Basic.ext <;> simp only [ReciprocalRadial.source,
     Gaussian.Basic.add_re, Gaussian.Basic.add_im, Gaussian.Basic.sub_re, Gaussian.Basic.sub_im,
     Gaussian.Scale.scale_re, Gaussian.Scale.scale_im] <;> ring1
 
 /-- The original affine source path ends at its last endpoint. -/
 private theorem source_one (first last : Gaussian.Basic.Canonical) :
-  ReciprocalRadialGeometry.source first last 1 = last := by
-  apply Gaussian.Basic.ext <;> simp only [ReciprocalRadialGeometry.source,
+  ReciprocalRadial.source first last 1 = last := by
+  apply Gaussian.Basic.ext <;> simp only [ReciprocalRadial.source,
     Gaussian.Basic.add_re, Gaussian.Basic.add_im, Gaussian.Basic.sub_re, Gaussian.Basic.sub_im,
     Gaussian.Scale.scale_re, Gaussian.Scale.scale_im] <;> ring1
 

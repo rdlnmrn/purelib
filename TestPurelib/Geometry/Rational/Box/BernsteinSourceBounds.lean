@@ -24,10 +24,10 @@ theorem chart_bounds (faces : (face : Fin faceCount) → FaceInputs (parameters 
     let horizontal := (faces face).horizontal cell
     let vertical := (faces face).vertical cell
     let scale := (faces face).areaScales cell
-    let source : Canonical → Rational := fun point => -((views face).orientation cell) *
-      ((views face).physicalScaled cell).curvatureCoefficient.eval
-        (Point.environment (((views face).composites cell).eval ⟨point.re, point.im⟩)) *
-      ((views face).compositeExpressions cell).determinant.eval
+    let source : Canonical → Rational := fun point => -((views face).cells cell).orientation.sign *
+      ((views face).cells cell).physical.scaled.curvatureCoefficient.eval
+        (Point.environment (((views face).cells cell).composite.map.eval ⟨point.re, point.im⟩)) *
+      ((views face).cells cell).composite.expressions.determinant.eval
         (fun component => if component.val = 0 then point.re else point.im)
     0 < Family.Integrates.sourceTolerance box horizontal vertical scale target ∧
       (∀ point, box.Contains point → source point ^ 2 ≤

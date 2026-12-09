@@ -4,7 +4,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Vector.Basic
 
 import Purelib.Topology.Polygon.Stokes
-public import Purelib.Topology.Surface.Sewing.PolygonSewing
+import Purelib.Topology.Surface.Sewing.PolygonSewing
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Topology.Surface.Word.Selection
 import Purelib.Topology.Surface.Word.SignedWord

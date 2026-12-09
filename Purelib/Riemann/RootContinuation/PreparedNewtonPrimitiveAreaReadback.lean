@@ -1,6 +1,5 @@
 module
 import Purelib.Data.List.Map
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Paths.PreparedPrimitivePaths
 import Purelib.Riemann.RootContinuation.NewtonBandBounds
@@ -146,8 +145,8 @@ theorem primitiveIncrementPairs_prefix (paired : PairedBoundaryParent request pa
     (second : PrimitiveComparison paired.refinement.second count index) (length : Nat) :
     PairedIncrementArea.total (((paired.primitiveIncrementPairs first second).map Prod.fst).take length) =
       paired.primitiveVertex first second length := by
-  have bounded := PreparedPrimitivePaths.pairedPrimitive_prefix first.2.1.primitive.value.eval
-    second.2.1.primitive.value.eval paired.refinement.first.block.chain length
+  have bounded := PreparedPrimitivePaths.pairedPrimitive_prefix first.model.primitive.value.eval
+    second.model.primitive.value.eval paired.refinement.first.block.chain length
   simpa only [primitiveIncrementPairs, Data.List.Map.map_map, Function.comp_def, primitiveVertex,
     PreparedPrimitivePaths.pairedPrimitiveIncrements, parent.edge.point_zero, -eq_self, -iff_self] using bounded
 
@@ -230,14 +229,16 @@ theorem primitiveIncrementPairs_total (paired : PairedBoundaryParent request par
     (first : PrimitiveComparison paired.refinement.first count index)
     (second : PrimitiveComparison paired.refinement.second count index) :
     PairedIncrementArea.total ((paired.primitiveIncrementPairs first second).map Prod.fst) =
-      (⟨first.2.2.increment, second.2.2.increment⟩ : PrimitivePoint) := by
-  rw [first.2.2.increment_eq, second.2.2.increment_eq]
+      (⟨first.comparison.increment, second.comparison.increment⟩ : PrimitivePoint) := by
+  rw [first.comparison.increment_eq, second.comparison.increment_eq]
   change PairedIncrementArea.total _ =
-    (⟨first.2.1.primitive.value.eval (parent.edge.point 1) - first.2.1.primitive.value.eval (parent.edge.point 0),
-      second.2.1.primitive.value.eval (parent.edge.point 1) - second.2.1.primitive.value.eval (parent.edge.point 0)⟩ :
+    (⟨first.model.primitive.value.eval (parent.edge.point 1) -
+        first.model.primitive.value.eval (parent.edge.point 0),
+      second.model.primitive.value.eval (parent.edge.point 1) -
+        second.model.primitive.value.eval (parent.edge.point 0)⟩ :
         PrimitivePoint)
-  have exactTotal := PreparedPrimitivePaths.pairedPrimitive_total first.2.1.primitive.value.eval
-    second.2.1.primitive.value.eval paired.refinement.first.block.chain
+  have exactTotal := PreparedPrimitivePaths.pairedPrimitive_total first.model.primitive.value.eval
+    second.model.primitive.value.eval paired.refinement.first.block.chain
   simpa only [primitiveIncrementPairs, Data.List.Map.map_map, Function.comp_def,
     PreparedPrimitivePaths.pairedPrimitiveIncrements, parent.edge.point_zero, parent.edge.point_one, -eq_self,
       -iff_self] using exactTotal
@@ -280,7 +281,8 @@ variable {genus count index : Nat} {curve : HyperellipticCurve genus} {different
 @[expose] def primitiveTotals : {parents : List (CenteredEdge curve differential)} →
     {bank : PairedBoundaryParents request other parents} → PairedParentPrimitives count bank → List PrimitivePoint
   | _, _, .nil => []
-  | _, _, .cons first second rest => ⟨first.2.2.increment, second.2.2.increment⟩ :: rest.primitiveTotals
+  | _, _, .cons first second rest =>
+      ⟨first.comparison.increment, second.comparison.increment⟩ :: rest.primitiveTotals
 
 open Purelib.Integration.Path in
 /-- The totals of the original primitive blocks read back the exact retained increment pairs. -/

@@ -4,8 +4,7 @@ public import Init.Prelude
 public import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
 
-section
-@[expose] public section
+public section
 
 /-!
 # Finite Gauss--Manin continuation for the Legendre family
@@ -21,23 +20,20 @@ that stronger statement to changing-fibre continuation.
 namespace Purelib.Approximation.Schedule.Common
 
 set_option genInjectivity false in
+/-- A deterministic monotone stage stream meeting every requested floor. -/
+structure ScheduleStream where
+  /-- The stage selected for each request. -/ index : Nat → Nat
+  /-- The selected stage meets the requested floor. -/ ge : ∀ request, request ≤ index request
+  /-- Selected stages increase monotonically with requests. -/ mono :
+    ∀ {first second}, first ≤ second → index first ≤ index second
+
+set_option genInjectivity false in
 /-- A deterministic common finite schedule. Every request is advanced to explicit source, target, and comparison
 indices, and each index stream is monotone. -/
 structure CommonSchedule where
-  /-- The source stage selected for each request. -/ sourceIndex : Nat -> Nat
-  /-- The target stage selected for each request. -/ targetIndex : Nat -> Nat
-  /-- The comparison stage selected for each request. -/ comparisonIndex : Nat -> Nat
-  /-- The selected source stage meets the requested floor. -/ source_ge : forall request, request ≤ sourceIndex request
-  /-- The selected target stage meets the requested floor. -/ target_ge : forall request, request ≤ targetIndex request
-  /-- The selected comparison stage meets the requested floor. -/ comparison_ge : forall request, request ≤
-    comparisonIndex request
-  /-- Source stages increase monotonically with requests. -/ source_mono : forall {first second}, first ≤ second ->
-    sourceIndex first ≤ sourceIndex second
-  /-- Target stages increase monotonically with requests. -/ target_mono : forall {first second}, first ≤ second ->
-    targetIndex first ≤ targetIndex second
-  /-- Comparison stages increase monotonically with requests. -/ comparison_mono : forall {first second}, first ≤ second
-    ->
-    comparisonIndex first ≤ comparisonIndex second
+  /-- The monotone source stage stream. -/ source : ScheduleStream
+  /-- The monotone target stage stream. -/ target : ScheduleStream
+  /-- The monotone comparison stage stream. -/ comparison : ScheduleStream
 
 constructive_injectivity CommonSchedule
 
@@ -45,21 +41,63 @@ namespace CommonSchedule
 
 open Purelib.Data.Nat
 
+/-- The source stage selected for each request. -/
+abbrev sourceIndex (schedule : CommonSchedule) : Nat → Nat := schedule.source.index
+
+/-- The target stage selected for each request. -/
+abbrev targetIndex (schedule : CommonSchedule) : Nat → Nat := schedule.target.index
+
+/-- The comparison stage selected for each request. -/
+abbrev comparisonIndex (schedule : CommonSchedule) : Nat → Nat := schedule.comparison.index
+
+/-- The selected source stage meets the requested floor. -/
+theorem source_ge (schedule : CommonSchedule) (request : Nat) :
+    request ≤ schedule.sourceIndex request :=
+  schedule.source.ge request
+
+/-- The selected target stage meets the requested floor. -/
+theorem target_ge (schedule : CommonSchedule) (request : Nat) :
+    request ≤ schedule.targetIndex request :=
+  schedule.target.ge request
+
+/-- The selected comparison stage meets the requested floor. -/
+theorem comparison_ge (schedule : CommonSchedule) (request : Nat) :
+    request ≤ schedule.comparisonIndex request :=
+  schedule.comparison.ge request
+
+/-- Source stages increase monotonically with requests. -/
+theorem source_mono (schedule : CommonSchedule) {first second : Nat} (order : first ≤ second) :
+    schedule.sourceIndex first ≤ schedule.sourceIndex second :=
+  schedule.source.mono order
+
+/-- Target stages increase monotonically with requests. -/
+theorem target_mono (schedule : CommonSchedule) {first second : Nat} (order : first ≤ second) :
+    schedule.targetIndex first ≤ schedule.targetIndex second :=
+  schedule.target.mono order
+
+/-- Comparison stages increase monotonically with requests. -/
+theorem comparison_mono (schedule : CommonSchedule) {first second : Nat} (order : first ≤ second) :
+    schedule.comparisonIndex first ≤ schedule.comparisonIndex second :=
+  schedule.comparison.mono order
+
 /-- Advance both retained schedules to their coordinatewise maximum.
 
 Each selected stream remains monotone and meets both original floors. The
 original schedules remain available to transport their cached comparisons
 to these later indices. -/
-def join (left right : CommonSchedule) : CommonSchedule where
-  sourceIndex := fun request => max (left.sourceIndex request) (right.sourceIndex request)
-  targetIndex := fun request => max (left.targetIndex request) (right.targetIndex request)
-  comparisonIndex := fun request => max (left.comparisonIndex request) (right.comparisonIndex request)
-  source_ge := fun request => Nat.le_trans (left.source_ge request) (Order.le_max_left _ _)
-  target_ge := fun request => Nat.le_trans (left.target_ge request) (Order.le_max_left _ _)
-  comparison_ge := fun request => Nat.le_trans (left.comparison_ge request) (Order.le_max_left _ _)
-  source_mono := fun order => Order.max_le_max (left.source_mono order) (right.source_mono order)
-  target_mono := fun order => Order.max_le_max (left.target_mono order) (right.target_mono order)
-  comparison_mono := fun order => Order.max_le_max (left.comparison_mono order) (right.comparison_mono order)
+@[expose] def join (left right : CommonSchedule) : CommonSchedule where
+  source :=
+    { index := fun request => max (left.sourceIndex request) (right.sourceIndex request)
+      ge := fun request => Nat.le_trans (left.source_ge request) (Order.le_max_left _ _)
+      mono := fun order => Order.max_le_max (left.source_mono order) (right.source_mono order) }
+  target :=
+    { index := fun request => max (left.targetIndex request) (right.targetIndex request)
+      ge := fun request => Nat.le_trans (left.target_ge request) (Order.le_max_left _ _)
+      mono := fun order => Order.max_le_max (left.target_mono order) (right.target_mono order) }
+  comparison :=
+    { index := fun request => max (left.comparisonIndex request) (right.comparisonIndex request)
+      ge := fun request => Nat.le_trans (left.comparison_ge request) (Order.le_max_left _ _)
+      mono := fun order => Order.max_le_max (left.comparison_mono order) (right.comparison_mono order) }
 
 /-- The joined target stream is at least the first original target stream. -/
 theorem target_le_join_left (left right : CommonSchedule) (request : Nat) :
@@ -79,17 +117,19 @@ theorem comparison_le_join_right (left right : CommonSchedule) (request : Nat) :
 
 open Purelib
 /-- The request itself is a deterministic common schedule. -/
-def identity : Approximation.Schedule.Common.CommonSchedule
-  where
-  sourceIndex := id
-  targetIndex := id
-  comparisonIndex := id
-  source_ge := fun request => Nat.le_refl request
-  target_ge := fun request => Nat.le_refl request
-  comparison_ge := fun request => Nat.le_refl request
-  source_mono := fun order => order
-  target_mono := fun order => order
-  comparison_mono := fun order => order
+@[expose] def identity : Approximation.Schedule.Common.CommonSchedule where
+  source :=
+    { index := id
+      ge := fun request => Nat.le_refl request
+      mono := fun order => order }
+  target :=
+    { index := id
+      ge := fun request => Nat.le_refl request
+      mono := fun order => order }
+  comparison :=
+    { index := id
+      ge := fun request => Nat.le_refl request
+      mono := fun order => order }
 
 /-- The identity schedule selects the requested source stage. -/
 @[simp] theorem identity_sourceIndex (request : Nat) :

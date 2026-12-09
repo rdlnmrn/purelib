@@ -1,6 +1,9 @@
 module
 
-public import Purelib.Examples.Geometry.GraphStrip.LineParabola.Euler.Metric
+public import Purelib.Examples.Geometry.GraphStrip.LineParabola
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Crossing.Area
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Crossing.Corner
+import Purelib.Examples.Geometry.GraphStrip.LineParabola.Euler.Metric
 public import Purelib.Examples.Geometry.GraphStrip.UpperEnvelope.Euclidean.Turning
 import Purelib.Data.List.Rat.Linear
 import Purelib.Data.Rat.Fraction.Order.Field

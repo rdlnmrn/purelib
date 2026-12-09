@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Stage.Entries
-public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Preparation.Endpoint.Occurrence
+import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Preparation.Endpoint.Occurrence
 import Purelib.Riemann.Topology.PreparedRefinementRootChains.Occurrence
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain.Occurrence
 
@@ -74,43 +74,43 @@ variable {parent : CenteredEdge (Fibre.frameCurve frame) basis}
     {index rootStage : Nat} (attempt : StageAttempt covered chain index floor rootStage)
 
 /-- The actual bounded bank position of an original source occurrence, retaining its literal natural index. -/
-@[expose] def sourceKey (position : Fin (parent :: parents).length) : Fin attempt.2.2.1.val.length :=
+@[expose] def sourceKey (position : Fin (parent :: parents).length) : Fin attempt.bank.length :=
   ⟨position.val, Eq.mp (congrArg (fun size => position.val < size) attempt.bank_length.symm) position.isLt⟩
 
 /-- The actual first bank value at one exact original covered-parent occurrence. -/
 def sourceAt (position : Fin (parent :: parents).length) :
-    Vertex.Bank.FoundAt attempt.2.2.1.val
+    Vertex.Bank.FoundAt attempt.bank
       (PreparedParent.startPoint ((parent :: parents)[position.val]'position.isLt))
       (attempt.sourceKey position) :=
-  Vertex.Bank.atPoint attempt.2.2.1.val (attempt.sourceKey position) _
-    (congrArg (fun entry : Vertex.Entry parameter attempt.1.val.endpoint => entry.point)
+  Vertex.Bank.atPoint attempt.bank (attempt.sourceKey position) _
+    (congrArg (fun entry : Vertex.Entry parameter attempt.targets.endpoint => entry.point)
       (attempt.bank_getElem position (attempt.sourceKey position).isLt))
 
 /-- The positional lookup identifies the same complete original request and source Point, with no new request. -/
 theorem sourceFound_name (position : Fin (parent :: parents).length)
-    (found : Vertex.Bank.FoundAt attempt.2.2.1.val
+    (found : Vertex.Bank.FoundAt attempt.bank
       (PreparedParent.startPoint ((parent :: parents)[position.val]'position.isLt))
       (attempt.sourceKey position)) :
     found.original.sample.certificate.value.name =
-      (attempt.2.1.entry position).firstSample.certificate.value.name := by
+      (attempt.prepared.entry position).firstSample.certificate.value.name := by
   have entryEq := found.entry_eq.trans
     (attempt.bank_getElem position (attempt.sourceKey position).isLt)
-  have retained := congrArg (fun entry : Vertex.Entry parameter attempt.1.val.endpoint =>
+  have retained := congrArg (fun entry : Vertex.Entry parameter attempt.targets.endpoint =>
     entry.original.sample.certificate.value.name) entryEq
   change found.entry.original.sample.certificate.value.name =
-    (attempt.2.1.entry position).firstVertex.val.sample.certificate.value.name at retained
+    (attempt.prepared.entry position).firstVertex.val.sample.certificate.value.name at retained
   have vertexName := congrArg
     (fun vertex : Vertex parameter (PreparedParent.startPoint
       ((parent :: parents)[position.val]'position.isLt)) => vertex.sample.certificate.value.name)
-    (attempt.2.1.entry position).firstVertex.property
+    (attempt.prepared.entry position).firstVertex.property
   have sampleName := congrArg
     (fun sample : ContinuedNeighborhood.Point _ _ => sample.certificate.value.name)
-    (Vertex.ofPoint_sample (attempt.2.1.entry position).firstSample)
+    (Vertex.ofPoint_sample (attempt.prepared.entry position).firstSample)
   exact found.original_name.trans (retained.trans (vertexName.trans sampleName))
 
 /-- The complete positional bank selections materialized once at the original source occurrences. -/
 abbrev SourceLookups :=
-  DependentProduct (parent :: parents) (fun position => Vertex.Bank.FoundAt attempt.2.2.1.val
+  DependentProduct (parent :: parents) (fun position => Vertex.Bank.FoundAt attempt.bank
     (PreparedParent.startPoint ((parent :: parents)[position.val]'position.isLt))
     (attempt.sourceKey position))
 
@@ -120,7 +120,7 @@ def sourceLookups : SourceLookups attempt :=
 
 /-- Read one same stored positional lookup without another bounded list lookup or source request. -/
 def lookupAt (lookups : SourceLookups attempt) (position : Fin (parent :: parents).length) :
-    Vertex.Bank.FoundAt attempt.2.2.1.val
+    Vertex.Bank.FoundAt attempt.bank
       (PreparedParent.startPoint ((parent :: parents)[position.val]'position.isLt))
       (attempt.sourceKey position) :=
   DependentProduct.get (parent :: parents) lookups position
@@ -137,7 +137,7 @@ theorem sourceLookups_get (position : Fin (parent :: parents).length) :
   attempt.packaged_sourceLookups_get position
 
 /-- The closed boundary key list uses each source position once and returns literally to its first bank position. -/
-@[expose] def boundaryKey (position : Fin ((parent :: parents).length + 1)) : Fin attempt.2.2.1.val.length :=
+@[expose] def boundaryKey (position : Fin ((parent :: parents).length + 1)) : Fin attempt.bank.length :=
   if inside : position.val < (parent :: parents).length then attempt.sourceKey ⟨position.val, inside⟩
   else attempt.sourceKey 0
 
@@ -231,14 +231,14 @@ def followingEquivalent {root : Named} (roots : RootChain (parent :: parents) ro
 
 /-- The actual source entry selected at a cell's starting boundary key. -/
 def startingAt (lookups : SourceLookups attempt) (position : Fin (parent :: parents).length) :
-    Vertex.Bank.FoundAt attempt.2.2.1.val
+    Vertex.Bank.FoundAt attempt.bank
       (PreparedParent.startPoint ((parent :: parents)[position.val]'position.isLt))
       (attempt.boundaryKey position.castSucc) :=
   (attempt.lookupAt lookups position).castKey (attempt.boundaryKey_start position).symm
 
 /-- The actual following source entry transported only through the whole original physical endpoint equality. -/
 def finishingAt (lookups : SourceLookups attempt) (position : Fin (parent :: parents).length) :
-    Vertex.Bank.FoundAt attempt.2.2.1.val
+    Vertex.Bank.FoundAt attempt.bank
       (PreparedParent.finishPoint ((parent :: parents)[position.val]'position.isLt))
       (attempt.boundaryKey position.succ) :=
   ((attempt.lookupAt lookups (followingIndex parent parents position)).castPoint
@@ -247,24 +247,24 @@ def finishingAt (lookups : SourceLookups attempt) (position : Fin (parent :: par
 
 /-- The initial source sample is attached to its same actual cached occurrence by original factory readback only. -/
 def startingEquivalent (lookups : SourceLookups attempt) (position : Fin (parent :: parents).length) :
-    NamedEquivalent (attempt.2.1.entry position).firstSample.certificate.value.name
+    NamedEquivalent (attempt.prepared.entry position).firstSample.certificate.value.name
       (attempt.startingAt lookups position).original.sample.certificate.value.name :=
   NamedEquivalent.transport rfl
     ((attempt.sourceFound_name position (attempt.lookupAt lookups position)).symm.trans
       ((attempt.lookupAt lookups position).castKey_name (attempt.boundaryKey_start position).symm).symm)
-    (NamedEquivalent.refl (attempt.2.1.entry position).firstSample.certificate.value.name)
+    (NamedEquivalent.refl (attempt.prepared.entry position).firstSample.certificate.value.name)
 
 /-- The original root chain and query-to-source laws attach the finish to the next actual cache. -/
 def finishingEquivalent (lookups : SourceLookups attempt) {root : Named}
     (roots : RootChain (parent :: parents) root root)
     (position : Fin (parent :: parents).length) :
-    NamedEquivalent (attempt.2.1.entry position).lastSample.certificate.value.name
+    NamedEquivalent (attempt.prepared.entry position).lastSample.certificate.value.name
       (attempt.finishingAt lookups position).original.sample.certificate.value.name :=
   let next := followingIndex parent parents position
   let following := attempt.lookupAt lookups next
   let physical := following_point chain position
-  let compared := (attempt.2.1.entry position).lastQueryEquivalent.symm.trans
-    ((followingEquivalent roots position).trans (attempt.2.1.entry next).firstQueryEquivalent)
+  let compared := (attempt.prepared.entry position).lastQueryEquivalent.symm.trans
+    ((followingEquivalent roots position).trans (attempt.prepared.entry next).firstQueryEquivalent)
   let names := (attempt.sourceFound_name next (attempt.lookupAt lookups next)).symm.trans
     ((following.castPoint_name physical).symm.trans
       ((following.castPoint physical).castKey_name (attempt.boundaryKey_finish position).symm).symm)
@@ -278,9 +278,9 @@ including the literal return key; neither bank nor source work is replayed.
 -/
 def admitOccurrence (lookups : SourceLookups attempt) {root : Named} (roots : RootChain (parent :: parents) root root)
     (position : Fin (parent :: parents).length) :
-    Cell.OccurrenceAdmission (attempt.2.1.entry position).preparation.cell attempt.1.val attempt.2.2.1.val
+    Cell.OccurrenceAdmission (attempt.prepared.entry position).preparation.cell attempt.targets attempt.bank
       (attempt.boundaryKey position.castSucc) (attempt.boundaryKey position.succ) :=
-  let prepared := attempt.2.1.entry position
+  let prepared := attempt.prepared.entry position
   let first := attempt.startingAt lookups position
   let last := attempt.finishingAt lookups position
   let firstEquivalent := attempt.startingEquivalent lookups position
@@ -291,7 +291,7 @@ def admitOccurrence (lookups : SourceLookups attempt) {root : Named} (roots : Ro
     prepared.preparation.attached.firstAttachment firstEquivalent firstRefinement
   let finishing := prepared.preparation.occurrenceEndpoint last prepared.lastPlan.val
     prepared.preparation.attached.lastAttachment lastEquivalent lastRefinement
-  Cell.OccurrenceAdmission.build prepared.preparation.cell attempt.1.val attempt.2.2.1.val
+  Cell.OccurrenceAdmission.build prepared.preparation.cell attempt.targets attempt.bank
     (PreparedParent.cost ((parent :: parents)[position.val]'position.isLt))
     (by rewrite [prepared.displacement_eq]; exact Data.Rat.Fraction.Order.Basic.le_refl _)
     prepared.target_eq starting finishing
@@ -299,7 +299,7 @@ def admitOccurrence (lookups : SourceLookups attempt) {root : Named} (roots : Ro
 /-- Materialize actual admissions in parent order once, retaining their independent original refinements. -/
 def occurrenceEntries (lookups : SourceLookups attempt) {root : Named}
     (roots : RootChain (parent :: parents) root root) :
-    OccurrenceEntries covered attempt.2.1 attempt.2.2.1.val attempt.boundaryKey :=
+    OccurrenceEntries covered attempt.prepared attempt.bank attempt.boundaryKey :=
   DependentProduct.ofFn (parent :: parents) (fun position => attempt.admitOccurrence lookups roots position)
 
 /-- Each stored original admission is exactly its once-only supplied per-occurrence factory value. -/
@@ -321,43 +321,50 @@ theorem occurrenceEntries_get (lookups : SourceLookups attempt) {root : Named}
 
 /-- The old first-match base still selects the literal first source entry of this same materialized bank. -/
 theorem base_entry :
-    attempt.2.2.1.val[(attempt.boundaryKey 0).val]'(attempt.boundaryKey 0).isLt = attempt.2.2.2.1.entry := by
+    attempt.bank[(attempt.boundaryKey 0).val]'(attempt.boundaryKey 0).isLt = attempt.base.entry := by
   have first := attempt.bank_getElem 0 (attempt.sourceKey 0).isLt
-  have selected : Vertex.Bank.find attempt.2.2.1.val (PreparedParent.startPoint parent) =
-      some (Vertex.Entry.request attempt.2.1.1.firstVertex.val
-        attempt.1.val.endpoint attempt.1.val.endpoint_positive) := by
-    rewrite [attempt.2.2.1.property]
+  have selected : Vertex.Bank.find attempt.bank (PreparedParent.startPoint parent) =
+      some (Vertex.Entry.request attempt.prepared.1.firstVertex.val
+        attempt.targets.endpoint attempt.targets.endpoint_positive) := by
+    rewrite [attempt.bank_eq]
     cases covered with
     | cons patch inside remaining =>
       exact Vertex.Bank.find_cons_eq _ _ _ rfl
-  have same := Option.some.inj (selected.symm.trans attempt.2.2.2.1.present)
+  have same := Option.some.inj (selected.symm.trans attempt.base.present)
   have keyEq : attempt.boundaryKey 0 = attempt.sourceKey 0 := attempt.boundaryKey_start 0
-  have positionEq := congrArg (fun key : Fin attempt.2.2.1.val.length =>
-    attempt.2.2.1.val[key.val]'key.isLt) keyEq
+  have positionEq := congrArg (fun key : Fin attempt.bank.length =>
+    attempt.bank[key.val]'key.isLt) keyEq
   exact positionEq.trans (first.trans same)
 
 /-- Close the same cached admission product without repeating its entry producer. -/
 def closeOccurrences
-    (entries : OccurrenceEntries covered attempt.2.1 attempt.2.2.1.val attempt.boundaryKey) :
-    OccurrenceAdmissions attempt.1.val attempt.2.2.1.val (sources covered attempt.2.1 chain)
+    (entries : OccurrenceEntries covered attempt.prepared attempt.bank attempt.boundaryKey) :
+    OccurrenceAdmissions attempt.targets attempt.bank (sources covered attempt.prepared chain)
       (attempt.boundaryKey 0) (attempt.boundaryKey 0) :=
-  Eq.mp (congrArg (fun key => OccurrenceAdmissions attempt.1.val attempt.2.2.1.val
-    (sources covered attempt.2.1 chain) (attempt.boundaryKey 0) key) attempt.boundaryKey_last)
-    (OccurrenceEntries.admissions covered attempt.2.1 chain attempt.boundaryKey entries)
+  Eq.mp (congrArg (fun key => OccurrenceAdmissions attempt.targets attempt.bank
+    (sources covered attempt.prepared chain) (attempt.boundaryKey 0) key) attempt.boundaryKey_last)
+    (OccurrenceEntries.admissions covered attempt.prepared chain attempt.boundaryKey entries)
 
+set_option genInjectivity false in
 /-- Retain the old attempt and computed occurrence admissions before the same original Stage consumes them.
 
 The old point-only check outcomes remain unchanged data. This distinct
 completion does not label a new keyed selection as an old Found or claim
 that the old Ready decision succeeded.
 -/
-abbrev OccurrenceCompletion (attempt : StageAttempt covered chain index floor rootStage) :=
-  (_lookups : {value : SourceLookups attempt // value = attempt.sourceLookups}) ×
-  (entries : OccurrenceEntries covered attempt.2.1 attempt.2.2.1.val attempt.boundaryKey) ×
-  {result : Stage parameter ⟨PreparedParent.startPoint parent, chain.path⟩ index //
-    result = Stage.ofOccurrenceAdmissions attempt.1.val attempt.1.property attempt.2.2.1.val
-      attempt.2.2.2.1 (sources covered attempt.2.1 chain) (attempt.boundaryKey 0)
-      (attempt.closeOccurrences entries) attempt.base_entry}
+structure OccurrenceCompletion (attempt : StageAttempt covered chain index floor rootStage) where
+  /-- The once-materialized positional bank selections shared by both incident endpoint admissions. -/
+  lookups : SourceLookups attempt
+  /-- The complete lookup product equals its original readonly selection factory. -/
+  lookups_eq : lookups = attempt.sourceLookups
+  /-- The complete materialized original admission product at every parent occurrence. -/
+  entries : OccurrenceEntries covered attempt.prepared attempt.bank attempt.boundaryKey
+  /-- The original Stage constructed from this same stored admission product. -/
+  stage : Stage parameter ⟨PreparedParent.startPoint parent, chain.path⟩ index
+  /-- The retained Stage consumes its original target, bank, base, sources and cached admissions. -/
+  stage_eq : stage = Stage.ofOccurrenceAdmissions attempt.targets attempt.targets_eq attempt.bank
+    attempt.base (sources covered attempt.prepared chain) (attempt.boundaryKey 0)
+    (attempt.closeOccurrences entries) attempt.base_entry
 
 /-- Complete the retained stage attempt using its actual occurrence keys and genuine closed root-chain witnesses.
 
@@ -370,44 +377,17 @@ def completeOccurrences {root : Named} (roots : RootChain (parent :: parents) ro
     {_completed : OccurrenceCompletion retained // retained = attempt} :=
   let lookups := attempt.sourceLookups
   let entries := attempt.occurrenceEntries lookups roots
-  let result := Stage.ofOccurrenceAdmissions attempt.1.val attempt.1.property attempt.2.2.1.val
-    attempt.2.2.2.1 (sources covered attempt.2.1 chain) (attempt.boundaryKey 0)
+  let result := Stage.ofOccurrenceAdmissions attempt.targets attempt.targets_eq attempt.bank
+    attempt.base (sources covered attempt.prepared chain) (attempt.boundaryKey 0)
     (attempt.closeOccurrences entries) attempt.base_entry
-  ⟨attempt, ⟨⟨⟨lookups, rfl⟩, entries, ⟨result, rfl⟩⟩, rfl⟩⟩
+  ⟨attempt, ⟨⟨lookups, rfl, entries, result, rfl⟩, rfl⟩⟩
 
 namespace OccurrenceCompletion
 
 variable {attempt} (completed : OccurrenceCompletion attempt)
 
-/-- Read the same once-materialized positional selections, shared by both incident endpoint admissions. -/
-def lookups : SourceLookups attempt := completed.1.val
-
-/-- The complete lookup product has its original readonly selection factory. -/
-private theorem packaged_lookups_eq : completed.lookups = attempt.sourceLookups := completed.1.property
-
-/-- The complete lookup product has its original readonly selection factory. -/
-theorem lookups_eq : completed.lookups = attempt.sourceLookups := completed.packaged_lookups_eq
-
-/-- Read the complete materialized original admission product without another endpoint refinement or comparison. -/
-def entries : OccurrenceEntries covered attempt.2.1 attempt.2.2.1.val attempt.boundaryKey := completed.2.1
-
-/-- Read the original Stage already constructed from this same stored admission product. -/
-def stage : Stage parameter ⟨PreparedParent.startPoint parent, chain.path⟩ index := completed.2.2.val
-
-/-- The retained Stage consumes exactly its original target, bank, base, sources and complete cached admissions. -/
-private theorem packaged_stage_eq :
-    completed.stage = Stage.ofOccurrenceAdmissions attempt.1.val attempt.1.property attempt.2.2.1.val
-      attempt.2.2.2.1 (sources covered attempt.2.1 chain) (attempt.boundaryKey 0)
-      (attempt.closeOccurrences completed.entries) attempt.base_entry := completed.2.2.property
-
-/-- The retained Stage consumes exactly its original target, bank, base, sources and complete cached admissions. -/
-theorem stage_eq :
-    completed.stage = Stage.ofOccurrenceAdmissions attempt.1.val attempt.1.property attempt.2.2.1.val
-      attempt.2.2.2.1 (sources covered attempt.2.1 chain) (attempt.boundaryKey 0)
-      (attempt.closeOccurrences completed.entries) attempt.base_entry := completed.packaged_stage_eq
-
 /-- The completed Stage retains exactly the original source cells of this same attempt and physical chain. -/
-theorem stage_sources : completed.stage.sources = sources covered attempt.2.1 chain :=
+theorem stage_sources : completed.stage.sources = sources covered attempt.prepared chain :=
   congrArg (fun actual : Stage parameter ⟨PreparedParent.startPoint parent, chain.path⟩ index => actual.sources)
     completed.stage_eq
 
@@ -424,10 +404,10 @@ private theorem packaged_completeOccurrences_factory {root : Named}
     attempt.completeOccurrences roots =
       let lookups := attempt.sourceLookups
       let entries := attempt.occurrenceEntries lookups roots
-      let result := Stage.ofOccurrenceAdmissions attempt.1.val attempt.1.property attempt.2.2.1.val
-        attempt.2.2.2.1 (sources covered attempt.2.1 chain) (attempt.boundaryKey 0)
+      let result := Stage.ofOccurrenceAdmissions attempt.targets attempt.targets_eq attempt.bank
+        attempt.base (sources covered attempt.prepared chain) (attempt.boundaryKey 0)
         (attempt.closeOccurrences entries) attempt.base_entry
-      ⟨attempt, ⟨⟨⟨lookups, rfl⟩, entries, ⟨result, rfl⟩⟩, rfl⟩⟩ := by
+      ⟨attempt, ⟨⟨lookups, rfl, entries, result, rfl⟩, rfl⟩⟩ := by
   unfold completeOccurrences
   rfl
 
@@ -436,10 +416,10 @@ theorem completeOccurrences_factory {root : Named} (roots : RootChain (parent ::
     attempt.completeOccurrences roots =
       let lookups := attempt.sourceLookups
       let entries := attempt.occurrenceEntries lookups roots
-      let result := Stage.ofOccurrenceAdmissions attempt.1.val attempt.1.property attempt.2.2.1.val
-        attempt.2.2.2.1 (sources covered attempt.2.1 chain) (attempt.boundaryKey 0)
+      let result := Stage.ofOccurrenceAdmissions attempt.targets attempt.targets_eq attempt.bank
+        attempt.base (sources covered attempt.prepared chain) (attempt.boundaryKey 0)
         (attempt.closeOccurrences entries) attempt.base_entry
-      ⟨attempt, ⟨⟨⟨lookups, rfl⟩, entries, ⟨result, rfl⟩⟩, rfl⟩⟩ := attempt.packaged_completeOccurrences_factory roots
+      ⟨attempt, ⟨⟨lookups, rfl, entries, result, rfl⟩, rfl⟩⟩ := attempt.packaged_completeOccurrences_factory roots
 
 end StageAttempt
 

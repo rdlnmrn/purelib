@@ -40,6 +40,43 @@
                                                     :kernel_ConstantInfo false}) ir-only)))))
             {:requests [] :project-count 0 :canonical-count 0 :lines [] :ir []} modules)))
 
+(defn shortest-axiom-path
+  "Find the lexicographically first shortest retained dependency path from `root` to `axiom`."
+  [service root axiom]
+  (let [^HashMap projections (:projections service)
+        ^HashMap answers (:answers service)
+        parents (HashMap.)]
+    (.put parents root nil)
+    (loop [queue (conj clojure.lang.PersistentQueue/EMPTY root)]
+      (when (seq queue)
+        (let [current (peek queue)
+              queue (pop queue)]
+          (if (= current axiom)
+            (loop [node current path ()]
+              (if node
+                (recur (.get parents node) (conj path node))
+                (vec path)))
+            (let [deps (->> (.get projections current)
+                            distinct
+                            (remove #(.containsKey parents %))
+                            (filter (fn [dep]
+                                      (or (= dep axiom)
+                                          (some #{axiom} (.get answers dep)))))
+                            (sort names/compare))]
+              (doseq [dep deps]
+                (.put parents dep current))
+              (recur (into queue deps)))))))))
+
+(defn- format-axiom-failure [service [r axioms]]
+  (let [root (:name r)
+        header (str "\n  " (:module r) ": " (names/render root) ": ["
+                    (str/join ", " (map names/render axioms)) "]")
+        paths (keep (fn [axiom]
+                      (when-some [path (shortest-axiom-path service root axiom)]
+                        (str "\n    path: " (str/join " -> " (map names/render path)))))
+                    axioms)]
+    (apply str header paths)))
+
 (defn dirty-records
   "Follow the already observed dependencies of dirty roots and retain external edges."
   [env service project roots]
@@ -125,7 +162,8 @@
   "Check axiom closure, retained logical construction exclusions, and optional IR execution coverage."
   ([request policy] (check request policy nil))
   ([request policy context] (check request policy context nil))
-  ([request policy context {:keys [source-check! check-execution-coverage bind-logical-roots]}]
+  ([request policy context {:keys [source-check! check-execution-coverage bind-logical-roots write-diagnostics]
+                            :or {write-diagnostics true}}]
    (let [project (get request "project") assigned (get request "assigned")
          {:keys [env metadata context selected]} (open-scope request policy context)
          _ (obs/release-import-arena! env)
@@ -146,24 +184,26 @@
                                             (b/require! (some? dependencies) "missing retained audit graph dependencies")
                                             dependencies)))
            construction-failures (remove #(= "conditional_construction" (:kind %)) construction-findings)
-           roots (mapv (fn [[r axioms]] {:kind "root" :owner (.get ^HashMap (:owners env) (:name r))
-                                         :scanned_module (:module r) :name (names/render (:name r))
-                                         :canonical (:canonical r) :axioms (mapv names/render axioms)}) (map vector requests answers))
-           dirty (dirty-records env service (set project) (mapv #(get-in % [0 :name]) failures))
+           failed? (or (seq failures) (seq construction-failures))
            _ (imports/verify! context)
            result (get request "result")
-           _ (graph/write-lines! (str result ".closures.jsonl") (map json/write-str (into roots dirty)))
-           _ (graph/write-lines! (str result ".constructions.jsonl") (map json/write-str construction-findings))
+           _ (when (or write-diagnostics failed?)
+               (let [roots (mapv (fn [[r axioms]] {:kind "root" :owner (.get ^HashMap (:owners env) (:name r))
+                                                   :scanned_module (:module r) :name (names/render (:name r))
+                                                   :canonical (:canonical r) :axioms (mapv names/render axioms)})
+                                 (map vector requests answers))
+                     dirty (dirty-records env service (set project) (mapv #(get-in % [0 :name]) failures))]
+                 (graph/write-lines! (str result ".closures.jsonl") (map json/write-str (into roots dirty)))
+                 (graph/write-lines! (str result ".constructions.jsonl") (map json/write-str construction-findings))))
            _ (when (get request "report_ir_only")
                (graph/write-lines! (str result ".ir-only.jsonl") (map json/write-str (:ir selected))))]
-       (if (or (seq failures) (seq construction-failures))
+       (if failed?
          {:ok false :message
           (str/join "\n"
                     (cond-> []
                       (seq failures)
                       (conj (str "unexpected project axiom closures: " (count failures) " declarations"
-                                 (str/join (map (fn [[r axioms]] (str "\n  " (:module r) ": " (names/render (:name r)) ": ["
-                                                                      (str/join ", " (map names/render axioms)) "]"))
+                                 (str/join (map #(format-axiom-failure service %)
                                                 (take 30 (sort (fn [[a _] [c _]] (names/compare (:name a) (:name c))) failures))))
                                  "\ncomplete roots and dirty dependency edges: " result ".closures.jsonl"))
                       (seq construction-failures)

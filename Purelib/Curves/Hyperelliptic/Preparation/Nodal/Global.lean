@@ -84,7 +84,15 @@ private def nodeOfLinearGCD {polynomial : CoefficientPolynomial} {genus : Nat}
     rewrite [common.qIdentity point, Dense.Derivative.eval_derivative_mul] at derivative
     change _ = (GCD.derivative common.gcd).eval point * common.pFactor.eval point +
       common.gcd.eval point * (GCD.derivative common.pFactor).eval point at derivative
-    rewrite [linearSlope root.normalizedCoeffs point, root.eval_eq point] at derivative
+    have rootEval (p : Canonical) : common.gcd.eval p = root.leading * (p - root.point) := by
+      have h0 : root.leading * root.point + root.trailing = 0 :=
+        (root.eval_eq root.point).symm.trans root.root
+      rw [root.eval_eq p]
+      calc
+        root.leading * p + root.trailing =
+            root.leading * (p - root.point) + (root.leading * root.point + root.trailing) := by ring1
+        _ = root.leading * (p - root.point) := by rw [h0, add_zero]
+    rewrite [linearSlope root.normalizedCoeffs point, rootEval point] at derivative
     apply Canonical.mul_right_cancel_of_nonzero root.leadingNonzero
     change _ = (linearFactor root.point).eval point *
       (common.qFactor - GCD.derivative common.pFactor).eval point * root.leading
@@ -150,7 +158,15 @@ private def nodeOfLinearGCD {polynomial : CoefficientPolynomial} {genus : Nat}
     Coprime.Evaluation.coprimeCertificateOfIdentity cofactor (GCD.derivative cofactor)
       (.inl cofactorNonzero) left right bezout
   have equation (point : Canonical) : polynomial.eval point = square.eval point * cofactor.eval point := by
-    rewrite [common.pIdentity point, quotientEval point, root.eval_eq point]
+    have rootEval : common.gcd.eval point = root.leading * (point - root.point) := by
+      have h0 : root.leading * root.point + root.trailing = 0 :=
+        (root.eval_eq root.point).symm.trans root.root
+      rw [root.eval_eq point]
+      calc
+        root.leading * point + root.trailing =
+            root.leading * (point - root.point) + (root.leading * root.point + root.trailing) := by ring1
+        _ = root.leading * (point - root.point) := by rw [h0, add_zero]
+    rewrite [common.pIdentity point, quotientEval point, rootEval]
     change _ = (Power.power (linearFactor root.point) 2).eval point *
       (DensePolynomial.scale root.leading tail).eval point
     rewrite [Power.eval_power, linearFactor_eval, DensePolynomial.eval_scale]

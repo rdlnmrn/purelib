@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Data.Gaussian.Norm.Reciprocal
-public import Purelib.Data.Gaussian.Norm.Product
+import Purelib.Data.Gaussian.Norm.Product
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 

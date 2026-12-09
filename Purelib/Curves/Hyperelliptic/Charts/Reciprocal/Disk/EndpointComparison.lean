@@ -133,29 +133,35 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
     parameter}
 
 set_option genInjectivity false in
+/-- Defining radicand and ceiling equalities retained by an endpoint comparison `Data`. -/
+structure DataLaws (regular : RegularBounds.Data cap) (owned : Point cap model parameter) (radicand : Gaussian)
+    (inverseUpper productScale coefficientUpper : Coordinate) : Prop where
+  /-- The cached radicand equals the original reciprocal curve polynomial at this endpoint. -/
+  radicand_eq : radicand = (HyperellipticReciprocal.polynomial curve).eval (parent.edge.point parameter)⁻¹
+  /-- The inverse ceiling is exactly the reciprocal of the original root apartness lower bound. -/
+  inverseUpper_eq : inverseUpper = owned.root.channel.certificate.apart.certificate.lowerSq⁻¹
+  /-- The product scale is twice the original radicand squared norm times the sum of the retained inverse ceilings. -/
+  productScale_eq : productScale = 2 * Basic.normSq radicand * (regular.inverseUpper + inverseUpper)
+  /-- The coefficient ceiling uses the actual inverse coordinate power and the shared original cap factor bound. -/
+  coefficientUpper_eq : coefficientUpper = Basic.normSq ((parent.edge.point parameter)⁻¹ ^
+    (1 - HyperellipticReciprocal.originOrder curve)) * regular.factorUpper
+
+set_option genInjectivity false in
 /-- The original endpoint radicand and inverse-product and coefficient ceilings.
 
 All cached bounds refer to the actual retained reciprocal root channel and shared regular cap model before choosing a
 polynomial stage. -/
 structure Data (regular : RegularBounds.Data cap) (owned : Point cap model parameter) where
-  /-- The cached original reciprocal radicand at the actual inverse source point. -/ radicand :
-    Gaussian
-  /-- The cached radicand equals the original reciprocal curve polynomial at this endpoint. -/ radicand_eq : radicand =
-    (HyperellipticReciprocal.polynomial curve).eval (parent.edge.point parameter)⁻¹
-  /-- The cached squared-norm ceiling for the original reciprocal root inverse. -/ inverseUpper :
-    Coordinate
-  /-- The inverse ceiling is exactly the reciprocal of the original root apartness lower bound. -/ inverseUpper_eq :
-    inverseUpper = owned.root.channel.certificate.apart.certificate.lowerSq⁻¹
-  /-- The cached discrepancy scale for the original paired inverse product. -/ productScale :
-    Coordinate
-  /-- The product scale is twice the original radicand squared norm times the sum of the retained inverse ceilings. -/
-    productScale_eq : productScale = 2 * Basic.normSq radicand * (regular.inverseUpper +
-    inverseUpper)
-  /-- The cached squared-norm ceiling for the original endpoint primitive coefficient. -/ coefficientUpper :
-    Coordinate
-  /-- The coefficient ceiling uses the actual inverse coordinate power and the shared original cap factor bound. -/
-    coefficientUpper_eq : coefficientUpper = Basic.normSq ((parent.edge.point parameter)⁻¹ ^
-    (1 - HyperellipticReciprocal.originOrder curve)) * regular.factorUpper
+  /-- The cached original reciprocal radicand at the actual inverse source point. -/
+  radicand : Gaussian
+  /-- The cached squared-norm ceiling for the original reciprocal root inverse. -/
+  inverseUpper : Coordinate
+  /-- The cached discrepancy scale for the original paired inverse product. -/
+  productScale : Coordinate
+  /-- The cached squared-norm ceiling for the original endpoint primitive coefficient. -/
+  coefficientUpper : Coordinate
+  /-- The retained radicand and ceiling equalities. -/
+  laws : DataLaws regular owned radicand inverseUpper productScale coefficientUpper
 
 constructive_injectivity Data
 
@@ -163,13 +169,40 @@ namespace Data
 
 /-- Cache the original endpoint radicand, inverse ceiling and coefficient-adjusted product scale. -/
 @[expose] def build (regular : RegularBounds.Data cap) (owned : Point cap model parameter) :
-  Data regular owned :=
+    Data regular owned :=
   let parameterValue := owned.root.channel.samples.parameter
   let inverseUpper := owned.root.channel.certificate.apart.certificate.lowerSq⁻¹
-  ⟨parameterValue, owned.root.channel.samples.parameter_eq, inverseUpper, rfl,
-    2 * Basic.normSq parameterValue * (regular.inverseUpper + inverseUpper), rfl,
-    Basic.normSq ((parent.edge.point parameter)⁻¹ ^ (1 - HyperellipticReciprocal.originOrder
-      curve)) * regular.factorUpper, rfl⟩
+  { radicand := parameterValue
+    inverseUpper := inverseUpper
+    productScale := 2 * Basic.normSq parameterValue * (regular.inverseUpper + inverseUpper)
+    coefficientUpper := Basic.normSq ((parent.edge.point parameter)⁻¹ ^
+      (1 - HyperellipticReciprocal.originOrder curve)) * regular.factorUpper
+    laws :=
+      { radicand_eq := owned.root.channel.samples.parameter_eq
+        inverseUpper_eq := rfl
+        productScale_eq := rfl
+        coefficientUpper_eq := rfl } }
+
+/-- The cached radicand equals the original reciprocal curve polynomial at this endpoint. -/
+theorem radicand_eq (data : Data regular owned) :
+    data.radicand = (HyperellipticReciprocal.polynomial curve).eval (parent.edge.point parameter)⁻¹ :=
+  data.laws.radicand_eq
+
+/-- The inverse ceiling is exactly the reciprocal of the original root apartness lower bound. -/
+theorem inverseUpper_eq (data : Data regular owned) :
+    data.inverseUpper = owned.root.channel.certificate.apart.certificate.lowerSq⁻¹ :=
+  data.laws.inverseUpper_eq
+
+/-- The product scale is twice the original radicand squared norm times the sum of the retained inverse ceilings. -/
+theorem productScale_eq (data : Data regular owned) :
+    data.productScale = 2 * Basic.normSq data.radicand * (regular.inverseUpper + data.inverseUpper) :=
+  data.laws.productScale_eq
+
+/-- The coefficient ceiling uses the actual inverse coordinate power and the shared original cap factor bound. -/
+theorem coefficientUpper_eq (data : Data regular owned) :
+    data.coefficientUpper = Basic.normSq ((parent.edge.point parameter)⁻¹ ^
+      (1 - HyperellipticReciprocal.originOrder curve)) * regular.factorUpper :=
+  data.laws.coefficientUpper_eq
 
 /-- The retained original root apartness gives a positive inverse ceiling. -/
 theorem inverseUpper_positive (data : Data regular owned)

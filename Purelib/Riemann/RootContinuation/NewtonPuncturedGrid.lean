@@ -25,7 +25,7 @@ public import Purelib.Riemann.RootContinuation.PreparedNewtonBandFamilies
 import Purelib.Riemann.RootContinuation.NewtonBandBounds
 import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 import Purelib.RootIsolation.SquareRoot.Grid.Branch.Neighborhoods
-import Purelib.RootIsolation.SquareRoot.Grid.Branch.Location
+import Purelib.RootIsolation.Grid.Branch.Location
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -129,7 +129,7 @@ open Purelib.RootIsolation.SquareRoot.Grid.Branch.Neighborhoods.BranchNeighborho
 open _root_.Purelib.Polynomial.Geometry.Grid.FramedClearGrid (FramedExtension)
 open Purelib.Polynomial.Geometry.Grid.ClearGrid (VerticalLine HorizontalLine)
 open _root_.Purelib.Polynomial.Geometry.Grid.FromStates (ofStates_x_bounds ofStates_y_bounds)
-open Purelib.RootIsolation.SquareRoot.Grid.Branch.Location (BranchBudget)
+open Purelib.RootIsolation.Grid.Branch.Location (BranchBudget)
 open Purelib.Riemann.Meshes.PuncturedGridFaces (PuncturedFaces BranchHole)
 open Purelib.Riemann.Meshes (FramedPuncturedGrid)
 
@@ -346,7 +346,7 @@ locations form the shrunk bank and punctured faces. -/
   let extension := FramedExtension.build original.grid
     preparation.shrinking.clearance bands.neighborhoods.listed
   let locations := Locations.build bands.neighborhoods
-    extension (BranchBudget.ofGrid extension.grid)
+    extension (RootIsolation.Grid.Branch.Location.BranchBudget.ofGrid extension.grid)
     (BranchIsolation.degreePositive curve) (fun index => branches.track higher index)
   ofLocations bands extension locations
 

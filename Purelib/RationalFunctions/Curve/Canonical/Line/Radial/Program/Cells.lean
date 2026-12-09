@@ -54,31 +54,170 @@ open Purelib.RationalFunctions.Ascending.Rational.Basic (RationalPolynomial)
 open Purelib.Polynomial.Ascending.Rational.Basic (CoefficientPolynomial)
 open Purelib.Polynomial.Ascending.Rational
 
+namespace CellPrograms
+
+set_option genInjectivity false in
+/-- Retained executable preparations, radial matrices, denominator floor and projected curve for `CellGeometry`. -/
+structure CellGeometryData (source : RationalCurve) (cell : Interval) where
+  /-- The same stored physical cell preparation without reconstructing its derivative bank. -/
+  physical : Prepared source cell.lower cell.upper
+  /-- The same actual radial parameter matrix stored beside its physical source cell. -/
+  matrix : Matrix2 Rational
+  /-- The stored affine restriction of the same original radial matrix. -/
+  restricted : Matrix2 Rational
+  /-- The same stored radial projection denominator floor. -/
+  minimum : Rational
+  /-- The projected rational curve for the same original source and radial matrix. -/
+  projectedCurve : RationalCurve
+  /-- The stored preparation of the projected curve on the same bounded cell. -/
+  projected : Prepared projectedCurve cell.lower cell.upper
+
+set_option genInjectivity false in
+/-- Defining radial-matrix, floor and projection provenance equations for `CellGeometryData`. -/
+structure CellGeometryLaws (source : RationalCurve) (first last : Canonical) (cell : Interval)
+    (data : CellGeometryData source cell) : Prop where
+  /-- The stored matrix retains its original quadrant, physical endpoints and bounded cell. -/
+  matrix_eq : data.matrix = parameterMatrix (quadrant first last cell) first last
+  /-- The stored restriction retains the same matrix and original physical cell endpoints. -/
+  restricted_eq : data.restricted = Parameter.restrict data.matrix cell.lower cell.upper
+  /-- The projection floor retains its original physical endpoints, quadrant and bounded cell. -/
+  minimum_eq : data.minimum = floor (quadrant first last cell) first last cell
+  /-- The projected curve retains the same source and stored radial matrix. -/
+  projectedCurve_eq : data.projectedCurve = project source data.matrix
+
+set_option genInjectivity false in
+/-- Retained parameter-independent radial geometry, matrices, denominator floor and projected preparation of one cell.
+
+These geometric caches depend only on the source curve, segment endpoints and
+bounded interval, so weighted source programs can reuse them without replay.
+-/
+structure CellGeometry (source : RationalCurve) (first last : Canonical) (cell : Interval) where
+  /-- The retained executable preparations, radial matrices, denominator floor and projected curve. -/
+  data : CellGeometryData source cell
+  /-- The defining radial-matrix, floor and projection provenance laws. -/
+  laws : CellGeometryLaws source first last cell data
+
+namespace CellGeometry
+
+variable {source : RationalCurve} {first last : Canonical} {cell : Interval}
+  (geometry : CellGeometry source first last cell)
+
+/-- Read the stored physical cell preparation without reconstructing its derivative bank. -/
+abbrev physical : Prepared source cell.lower cell.upper := geometry.data.physical
+
+/-- Read the stored radial parameter matrix beside its physical source cell. -/
+abbrev matrix : Matrix2 Rational := geometry.data.matrix
+
+/-- The stored matrix retains its original quadrant, physical endpoints and bounded cell. -/
+theorem matrix_original : geometry.matrix = parameterMatrix (quadrant first last cell) first last :=
+  geometry.laws.matrix_eq
+
+/-- Read the stored affine restriction of the same original radial matrix. -/
+abbrev restricted : Matrix2 Rational := geometry.data.restricted
+
+/-- The stored restriction retains the same matrix and original physical cell endpoints. -/
+theorem restricted_original : geometry.restricted = Parameter.restrict geometry.matrix cell.lower cell.upper :=
+  geometry.laws.restricted_eq
+
+/-- Read the stored radial projection denominator floor. -/
+abbrev minimum : Rational := geometry.data.minimum
+
+/-- The projection floor retains its original physical endpoints, quadrant and bounded cell. -/
+theorem minimum_original : geometry.minimum = floor (quadrant first last cell) first last cell :=
+  geometry.laws.minimum_eq
+
+/-- Read the projected rational curve for the same original source and radial matrix. -/
+abbrev projectedCurve : RationalCurve := geometry.data.projectedCurve
+
+/-- The projected curve retains the same source and stored radial matrix. -/
+theorem projectedCurve_original : geometry.projectedCurve = project source geometry.matrix :=
+  geometry.laws.projectedCurve_eq
+
+/-- Read the stored preparation of the projected curve on the same bounded cell. -/
+abbrev projected : Prepared geometry.projectedCurve cell.lower cell.upper := geometry.data.projected
+
+end CellGeometry
+
+set_option genInjectivity false in
+/-- Retained original preparations, projection caches, programme and output head of one bounded radial cell.
+
+The nominal structure keeps the retained radial cell geometry together with
+its rational expression caches, admitted source program and output head. No
+source/period or scanner comparison is a field.
+-/
+structure Entry (source : RationalCurve) (first last : Canonical) (parameter : Rational)
+    (cell : Interval) where
+  /-- The retained parameter-independent physical/projected preparations, matrices and denominator floor. -/
+  geometry : CellGeometry source first last cell
+  /-- The retained rational turning expression for this bounded cell. -/
+  expression : RationalPolynomial
+  /-- The retained reciprocal-scaled numerator polynomial. -/
+  scaled : CoefficientPolynomial
+  /-- The retained reciprocal residual polynomial. -/
+  residual : CoefficientPolynomial
+  /-- The same original source program of the supplied bounded cell. -/
+  program : RefinementProgram
+  /-- The stored program genuinely admits its retained physical preparation's coefficient. -/
+  admitted : program.Admits (geometry.physical.turningCoefficient parameter)
+  /-- The actual completed program output head without invoking its output factory. -/
+  head : CoherentNamed
+  /-- The retained head belongs to that exact stored original source program. -/
+  head_original : head = program.output
+
+namespace Entry
+
+variable {source : RationalCurve} {first last : Canonical} {parameter : Rational} {cell : Interval}
+  (entry : Entry source first last parameter cell)
+
+/-- Read the stored physical cell preparation without reconstructing its derivative bank. -/
+abbrev physical : Prepared source cell.lower cell.upper := entry.geometry.physical
+
+/-- Read the stored radial parameter matrix beside its physical source cell. -/
+abbrev matrix : Matrix2 Rational := entry.geometry.matrix
+
+/-- The stored matrix retains its original quadrant, physical endpoints and bounded cell. -/
+theorem matrix_original : entry.matrix = parameterMatrix (quadrant first last cell) first last :=
+  entry.geometry.matrix_original
+
+/-- Read the stored affine restriction of the same original radial matrix. -/
+abbrev restricted : Matrix2 Rational := entry.geometry.restricted
+
+/-- The stored restriction retains the same matrix and original physical cell endpoints. -/
+theorem restricted_original : entry.restricted = Parameter.restrict entry.matrix cell.lower cell.upper :=
+  entry.geometry.restricted_original
+
+/-- Read the stored radial projection denominator floor. -/
+abbrev minimum : Rational := entry.geometry.minimum
+
+/-- The projection floor retains its original physical endpoints, quadrant and bounded cell. -/
+theorem minimum_original : entry.minimum = floor (quadrant first last cell) first last cell :=
+  entry.geometry.minimum_original
+
+/-- Read the projected rational curve for the same original source and radial matrix. -/
+abbrev projectedCurve : RationalCurve := entry.geometry.projectedCurve
+
+/-- The projected curve retains the same source and stored radial matrix. -/
+theorem projectedCurve_original : entry.projectedCurve = project source entry.matrix :=
+  entry.geometry.projectedCurve_original
+
+/-- Read the stored preparation of the projected curve on the same bounded cell. -/
+abbrev projected : Prepared entry.projectedCurve cell.lower cell.upper := entry.geometry.projected
+
+end Entry
+
+end CellPrograms
+
 /-- Actual radial-cell programs retain their source, preparations, bounded partition and completed output heads.
 
-This exact dependent tuple stores the original matrices, denominator floors,
-projected curves/preparations and rational expression caches beside each
-admitted source program. It preserves cell order and nominal source indices;
-no source/period or scanner comparison is a field.
+Each entry is a nominal structure storing the original matrices, denominator
+floors, projected curves/preparations and rational expression caches beside
+each admitted source program. It preserves cell order and nominal source
+indices; no source/period or scanner comparison is a field.
 -/
 abbrev CellPrograms (source : RationalCurve) (first last : Canonical) (parameter : Rational)
     (actual : AxisPartition 0 1 (cuts first last)) :=
   DependentVector fun entry : Fin actual.count =>
-    let cell := cellAt actual entry
-    (physical : Prepared source cell.lower cell.upper) ×
-    (matrix : {value : Matrix2 Rational // value = parameterMatrix
-      (quadrant first last cell)
-      first last}) ×
-    (_restricted : {value : Matrix2 Rational // value = Parameter.restrict matrix.val cell.lower cell.upper}) ×
-    (_minimum : {value : Rational // value = floor
-      (quadrant first last cell)
-      first last cell}) ×
-    (projectedCurve : {value : RationalCurve //
-      value = project source matrix.val}) ×
-    (_projected : Prepared projectedCurve.val cell.lower cell.upper) ×
-    (_expression : RationalPolynomial) × (_scaled : CoefficientPolynomial) × (_residual : CoefficientPolynomial) ×
-    (program : {value : RefinementProgram // value.Admits (physical.turningCoefficient parameter)}) ×
-    {output : CoherentNamed // output = program.val.output}
+    CellPrograms.Entry source first last parameter (cellAt actual entry)
 
 namespace CellPrograms
 
@@ -136,14 +275,14 @@ def ofBounds : CellPrograms source first last parameter actual :=
       exact Line.turningExpression_coefficient source first last source_original physical parameter expression rfl time
         (positive.trans_le (uniform time initial terminal).1).ne'
     let output := program.output
-    ⟨physical, ⟨matrix, rfl⟩, ⟨restricted, rfl⟩, ⟨minimum, rfl⟩,
-      ⟨projectedCurve, projected_original⟩, projected, expression, scaled, residual,
-      ⟨program, admitted⟩, ⟨output, rfl⟩⟩
+    ⟨⟨⟨physical, matrix, restricted, minimum, projectedCurve, projected⟩,
+        ⟨rfl, rfl, rfl, projected_original⟩⟩,
+      expression, scaled, residual, program, admitted, output, rfl⟩
 
-/-- The bound-derived cell bank keeps the complete original restricted whole preparation in its first field. -/
+/-- The bound-derived cell bank keeps the complete original restricted whole preparation in its physical field. -/
 theorem ofBounds_physical (entry : Fin actual.count) :
     ((ofBounds source first last source_original parameter actual curve whole lower upper reciprocal block
-      positive normBounds reciprocal_original block_original).get entry).1 =
+      positive normBounds reciprocal_original block_original).get entry).physical =
       whole.restrict (cellAt actual entry).lower (cellAt actual entry).upper := by
   dsimp only [ofBounds]
   rewrite [DependentVector.ofFn_get]
@@ -156,55 +295,55 @@ variable {actual : AxisPartition 0 1 (cuts first last)} (cells : CellPrograms so
 
 /-- Read the same stored physical cell preparation without reconstructing its derivative bank. -/
 def physical (entry : Fin actual.count) :
-    Prepared source (cellAt actual entry).lower (cellAt actual entry).upper := (cells.get entry).1
+    Prepared source (cellAt actual entry).lower (cellAt actual entry).upper := (cells.get entry).physical
 
 /-- Read the same original source program of the supplied bounded cell. -/
-def program (entry : Fin actual.count) : RefinementProgram := (cells.get entry).2.2.2.2.2.2.2.2.2.1.val
+def program (entry : Fin actual.count) : RefinementProgram := (cells.get entry).program
 
 /-- The stored program genuinely admits its retained physical preparation's coefficient. -/
 theorem admitted (entry : Fin actual.count) :
     (program cells entry).Admits ((physical cells entry).turningCoefficient parameter) :=
-  (cells.get entry).2.2.2.2.2.2.2.2.2.1.property
+  (cells.get entry).admitted
 
 /-- Read the actual completed program output head without invoking its output factory. -/
-def head (entry : Fin actual.count) : CoherentNamed := (cells.get entry).2.2.2.2.2.2.2.2.2.2.val
+def head (entry : Fin actual.count) : CoherentNamed := (cells.get entry).head
 
 /-- The retained head belongs to that exact stored original source program. -/
 theorem head_original (entry : Fin actual.count) : head cells entry = (program cells entry).output :=
-  (cells.get entry).2.2.2.2.2.2.2.2.2.2.property
+  (cells.get entry).head_original
 
 /-- Read the same actual radial parameter matrix stored beside its physical source cell. -/
-def matrix (entry : Fin actual.count) : Matrix2 Rational := (cells.get entry).2.1.val
+def matrix (entry : Fin actual.count) : Matrix2 Rational := (cells.get entry).matrix
 
 /-- The stored matrix retains its original quadrant, physical endpoints and bounded cell. -/
 theorem matrix_original (entry : Fin actual.count) : matrix cells entry =
-    parameterMatrix (quadrant first last (cellAt actual entry)) first last := (cells.get entry).2.1.property
+    parameterMatrix (quadrant first last (cellAt actual entry)) first last := (cells.get entry).matrix_original
 
 /-- Read the stored affine restriction of the same original radial matrix. -/
-def restricted (entry : Fin actual.count) : Matrix2 Rational := (cells.get entry).2.2.1.val
+def restricted (entry : Fin actual.count) : Matrix2 Rational := (cells.get entry).restricted
 
 /-- The stored restriction retains the same matrix and original physical cell endpoints. -/
 theorem restricted_original (entry : Fin actual.count) : restricted cells entry =
     Parameter.restrict (matrix cells entry) (cellAt actual entry).lower (cellAt actual entry).upper :=
-  (cells.get entry).2.2.1.property
+  (cells.get entry).restricted_original
 
 /-- Read the same stored radial projection denominator floor. -/
-def minimum (entry : Fin actual.count) : Rational := (cells.get entry).2.2.2.1.val
+def minimum (entry : Fin actual.count) : Rational := (cells.get entry).minimum
 
 /-- The projection floor retains its original physical endpoints, quadrant and bounded cell. -/
 theorem minimum_original (entry : Fin actual.count) : minimum cells entry =
     floor (quadrant first last (cellAt actual entry)) first last (cellAt actual entry) :=
-  (cells.get entry).2.2.2.1.property
+  (cells.get entry).minimum_original
 
 /-- Adopt the complete stored projected preparation under its same original source and matrix equation. -/
 def projected (entry : Fin actual.count) :
     Prepared (project source (matrix cells entry)) (cellAt actual entry).lower (cellAt actual entry).upper :=
-  ((cells.get entry).2.2.2.2.2.1).cast (cells.get entry).2.2.2.2.1.property
+  (cells.get entry).projected.cast (cells.get entry).projectedCurve_original
 
 /-- The projected view retains the entire same stored preparation and its derivative/edge caches. -/
 theorem projected_original (entry : Fin actual.count) :
-    HEq (projected cells entry) (cells.get entry).2.2.2.2.2.1 :=
-  ((cells.get entry).2.2.2.2.2.1).cast_original (cells.get entry).2.2.2.2.1.property
+    HEq (projected cells entry) (cells.get entry).projected :=
+  (cells.get entry).projected.cast_original (cells.get entry).projectedCurve_original
 
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
@@ -444,46 +583,45 @@ variable (blockOriginal : block = Purelib.Data.Rat.Geometric.Contraction.block l
 open Purelib.RationalFunctions.Ascending.Rational.Basic (RationalPolynomial)
 open Purelib.Polynomial.Ascending.Rational.Basic (CoefficientPolynomial)
 
-/-- Construct the weighted programme and output tail for the same retained radial cell.
+/-- Construct the weighted programme and output fields while keeping the same retained radial cell geometry.
 
 The supplied original physical preparation and scalar caches determine the
 expression, scaled numerator, residual, admitted programme and output.
 -/
-private def ofGeometryTail (entry : Fin actual.count)
-    (cellPhysical : RationalCurve.Turning.Prepared source (cellAt actual entry).lower (cellAt actual entry).upper)
+private def ofGeometryEntry (entry : Fin actual.count)
+    (retained : Entry source first last oldParameter (cellAt actual entry))
     (sourceOriginal : source = Line.segment first last) (parameter lower upper reciprocal : Rational)
     (block : Nat) (positive : 0 < lower)
     (normBounds : ∀ time, 0 ≤ time → time ≤ 1 →
-      lower ≤ (cellPhysical.position parameter
+      lower ≤ (retained.physical.position parameter
         ((cellAt actual entry).lower + ((cellAt actual entry).upper - (cellAt actual entry).lower) * time)).norm ∧
-      (cellPhysical.position parameter
+      (retained.physical.position parameter
         ((cellAt actual entry).lower +
           ((cellAt actual entry).upper - (cellAt actual entry).lower) * time)).norm ≤ upper)
     (reciprocalOriginal : reciprocal = upper⁻¹)
     (blockOriginal : block = Purelib.Data.Rat.Geometric.Contraction.block lower upper) :
-    (_expression : RationalPolynomial) × (_scaled : CoefficientPolynomial) × (_residual : CoefficientPolynomial) ×
-    (program : {value : RefinementProgram // value.Admits (cellPhysical.turningCoefficient parameter)}) ×
-    {output : CoherentNamed // output = program.val.output} :=
-    let cell := cellAt actual entry
-    let expression := Line.turningExpression first last parameter cell.lower cell.upper
-    let numeratorBound := ((cell.upper - cell.lower) * (first.re * last.im - first.im * last.re)) ^ 2
-    have bounds : RefinementProgram.RationalBounds expression lower upper numeratorBound :=
-      Line.turningExpression_bounds source first last sourceOriginal cellPhysical parameter expression rfl
-        lower upper positive (normBounds)
-    let scaled := Basic.scale reciprocal expression.numerator
-    let residual := Reciprocal.residual expression.denominator reciprocal
-    let program := RefinementProgram.ofRationalCaches expression lower upper numeratorBound reciprocal
-      bounds reciprocalOriginal scaled residual rfl rfl block blockOriginal
-    have admitted : program.Admits (cellPhysical.turningCoefficient parameter) := by
-      apply (RefinementProgram.ofRationalCaches_admits expression lower upper numeratorBound reciprocal
-        bounds reciprocalOriginal scaled residual rfl rfl block blockOriginal).congr
-      intro time initial terminal
-      exact Line.turningExpression_coefficient source first last sourceOriginal cellPhysical
-        parameter expression rfl time (positive.trans_le (normBounds time initial terminal).1).ne'
-    let output := program.output
-    ⟨expression, scaled, residual, ⟨program, admitted⟩, ⟨output, rfl⟩⟩
+    Entry source first last parameter (cellAt actual entry) :=
+  let cell := cellAt actual entry
+  let cellPhysical := retained.physical
+  let expression := Line.turningExpression first last parameter cell.lower cell.upper
+  let numeratorBound := ((cell.upper - cell.lower) * (first.re * last.im - first.im * last.re)) ^ 2
+  have bounds : RefinementProgram.RationalBounds expression lower upper numeratorBound :=
+    Line.turningExpression_bounds source first last sourceOriginal cellPhysical parameter expression rfl
+      lower upper positive normBounds
+  let scaled := Basic.scale reciprocal expression.numerator
+  let residual := Reciprocal.residual expression.denominator reciprocal
+  let program := RefinementProgram.ofRationalCaches expression lower upper numeratorBound reciprocal
+    bounds reciprocalOriginal scaled residual rfl rfl block blockOriginal
+  have admitted : program.Admits (cellPhysical.turningCoefficient parameter) := by
+    apply (RefinementProgram.ofRationalCaches_admits expression lower upper numeratorBound reciprocal
+      bounds reciprocalOriginal scaled residual rfl rfl block blockOriginal).congr
+    intro time initial terminal
+    exact Line.turningExpression_coefficient source first last sourceOriginal cellPhysical
+      parameter expression rfl time (positive.trans_le (normBounds time initial terminal).1).ne'
+  let output := program.output
+  ⟨retained.geometry, expression, scaled, residual, program, admitted, output, rfl⟩
 
-/-- Retain each original radial geometry tuple while constructing its missing weighted source programme.
+/-- Retain each original radial geometry entry while constructing its missing weighted source programme.
 
 The original physical and projected preparations, radial matrix, affine
 restriction and denominator floor remain supplied values. Genuine norm
@@ -503,22 +641,20 @@ def ofGeometry (original : CellPrograms source first last oldParameter actual)
     (blockOriginal : block = Purelib.Data.Rat.Geometric.Contraction.block lower upper) :
     CellPrograms source first last parameter actual :=
   DependentVector.ofFn fun entry =>
-    let retained := original.get entry
-    let tail := ofGeometryTail entry retained.1 sourceOriginal parameter lower upper reciprocal block positive
+    ofGeometryEntry entry (original.get entry) sourceOriginal parameter lower upper reciprocal block positive
       (normBounds entry) reciprocalOriginal blockOriginal
-    ⟨retained.1, retained.2.1, retained.2.2.1, retained.2.2.2.1, retained.2.2.2.2.1, retained.2.2.2.2.2.1, tail⟩
 
 /-- Weighted source adoption preserves all six complete original geometric fields. -/
 theorem ofGeometry_original (entry : Fin actual.count) :
     let adopted := (ofGeometry original sourceOriginal parameter lower upper reciprocal block positive
       normBounds reciprocalOriginal blockOriginal).get entry
     let retained := original.get entry
-    adopted.1 = retained.1 ∧ adopted.2.1 = retained.2.1 ∧ HEq adopted.2.2.1 retained.2.2.1 ∧
-      adopted.2.2.2.1 = retained.2.2.2.1 ∧ HEq adopted.2.2.2.2.1 retained.2.2.2.2.1 ∧
-      HEq adopted.2.2.2.2.2.1 retained.2.2.2.2.2.1 := by
+    adopted.physical = retained.physical ∧ adopted.matrix = retained.matrix ∧
+      adopted.restricted = retained.restricted ∧ adopted.minimum = retained.minimum ∧
+      adopted.projectedCurve = retained.projectedCurve ∧ HEq adopted.projected retained.projected := by
   dsimp only [ofGeometry]
   rewrite [DependentVector.ofFn_get]
-  exact ⟨rfl, rfl, HEq.rfl, rfl, HEq.rfl, HEq.rfl⟩
+  exact ⟨rfl, rfl, rfl, rfl, rfl, HEq.rfl⟩
 
 /-- The new weighted cell retains the same complete original physical preparation. -/
 theorem ofGeometry_physical (entry : Fin actual.count) :

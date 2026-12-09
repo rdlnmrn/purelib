@@ -26,6 +26,7 @@ meta import Purelib.Geometry.Triangles.BoxRefinement.RecoveryIncidence.BankSelec
 meta import Purelib.Geometry.Triangles.BoxRefinement.RecoveryIncidence.BankIteration
 meta import Purelib.Data.Rat.Fraction.Arithmetic
 meta import Purelib.Data.Rat.Fraction.Field
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! A fixed local configuration for a protected face under a recovery flip.
 
@@ -38,7 +39,7 @@ namespace TestPurelib.Geometry.TriangleRecoveryProtectedFaceGeometry
 
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Triangles.BoxRefinement
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 /-- An ordinary import exposes the exact bounded-flip area condition. -/

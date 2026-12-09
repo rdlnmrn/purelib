@@ -1,6 +1,6 @@
 module
 
-import Purelib.Curves.Hyperelliptic.Family
+import Purelib.Curves.Hyperelliptic.Family.Nodal
 import Purelib.Curves.Hyperelliptic.PicardLefschetz
 import Purelib.Curves.Hyperelliptic.Preparation.Nodal
 import Purelib.Curves.Legendre.Monodromy
@@ -43,24 +43,25 @@ open Purelib.Topology.Surface.CellularHomology.GenusOne
 /-- Legendre site-0 Picard–Lefschetz certifies local radius, winding two, `zeroMatrix`, and nontriviality. -/
 example :
     let res := legendrePicardLefschetzTheorem 0
-    res.smoothingWinding = 2 ∧
-    (0 < res.radiusSq) ∧
-    (∀ v, res.monodromy v = Action.actMatrix Monodromy.zeroMatrix v) ∧
-    (∀ v, res.inverseMonodromy (res.monodromy v) = v) ∧
-    (res.monodromy (bCycle (0 : Fin 1)) ≠ bCycle (0 : Fin 1)) := by
+    res.patch.smoothingWinding = 2 ∧
+    (0 < res.patch.radiusSq) ∧
+    (∀ v, res.action.monodromy v = Action.actMatrix Monodromy.zeroMatrix v) ∧
+    (∀ v, res.action.inverseMonodromy (res.action.monodromy v) = v) ∧
+    (res.action.monodromy (bCycle (0 : Fin 1)) ≠ bCycle (0 : Fin 1)) := by
   let res := legendrePicardLefschetzTheorem 0
-  exact ⟨res.smoothingWinding_eq, res.radiusSq_pos, res.agrees_with_matrix, res.inverse_left,
-    (legendrePicardLefschetz_nontrivial 0).1⟩
+  exact ⟨res.patch.smoothingWinding_eq, res.patch.radiusSq_pos, res.compatibility.agrees_with_matrix,
+    res.action.inverse_left, (legendrePicardLefschetz_nontrivial 0).1⟩
 
 /-- Legendre site-1 Picard–Lefschetz certifies local radius, winding two, and `oneMatrix`. -/
 example :
     let res := legendrePicardLefschetzTheorem 1
-    res.smoothingWinding = 2 ∧
-    (0 < res.radiusSq) ∧
-    (∀ v, res.monodromy v = Action.actMatrix Monodromy.oneMatrix v) ∧
-    (∀ v, res.inverseMonodromy (res.monodromy v) = v) := by
+    res.patch.smoothingWinding = 2 ∧
+    (0 < res.patch.radiusSq) ∧
+    (∀ v, res.action.monodromy v = Action.actMatrix Monodromy.oneMatrix v) ∧
+    (∀ v, res.action.inverseMonodromy (res.action.monodromy v) = v) := by
   let res := legendrePicardLefschetzTheorem 1
-  exact ⟨res.smoothingWinding_eq, res.radiusSq_pos, res.agrees_with_matrix, res.inverse_left⟩
+  exact ⟨res.patch.smoothingWinding_eq, res.patch.radiusSq_pos, res.compatibility.agrees_with_matrix,
+    res.action.inverse_left⟩
 
 /-- Positive and negative transverse local twists match signed braid generators and differ on duals. -/
 example (site : Fin 2) :
@@ -168,32 +169,32 @@ private def oddGenusTwoFamily : SimpleNodalHyperellipticFamily where
 /-- Even-degree (`2g + 2 = 4`) genus-one simple nodal family satisfies `picardLefschetzTheorem`. -/
 example :
     let res := picardLefschetzTheorem evenGenusOneFamily
-    0 < res.localRadiusSq ∧
-    res.smoothingMultiplicity = 1 ∧
-    (∀ v, res.inverseMonodromy (res.monodromy v) = v) ∧
-    (res.monodromy (bCycle (0 : Fin 1)) ≠ res.inverseMonodromy (bCycle (0 : Fin 1))) := by
+    0 < res.degeneration.localRadiusSq ∧
+    res.degeneration.smoothingMultiplicity = 1 ∧
+    (∀ v, res.action.inverseMonodromy (res.action.monodromy v) = v) ∧
+    (res.action.monodromy (bCycle (0 : Fin 1)) ≠ res.action.inverseMonodromy (bCycle (0 : Fin 1))) := by
   let res := picardLefschetzTheorem evenGenusOneFamily
-  exact ⟨res.localRadiusSq_pos, res.smoothingMultiplicity_eq, res.inverse_left,
+  exact ⟨res.degeneration.localRadiusSq_pos, res.degeneration.smoothingMultiplicity_eq, res.action.inverse_left,
     picardLefschetz_positive_ne_negative evenGenusOneFamily (by decide +kernel)⟩
 
 /-- Odd-degree (`2g + 1 = 5`) genus-two simple nodal family fixes complementary handle `1` (both forward
 and inverse, without `genusPos`), fixes all A-cycles, and acts nontrivially on the dual cycle. -/
 example (handle : Fin 2) :
     let res := picardLefschetzTheorem oddGenusTwoFamily
-    0 < res.localRadiusSq ∧
-    res.smoothingMultiplicity = 1 ∧
-    res.monodromy (aCycle (1 : Fin 2)) = aCycle (1 : Fin 2) ∧
-    res.monodromy (bCycle (1 : Fin 2)) = bCycle (1 : Fin 2) ∧
-    res.inverseMonodromy (aCycle (1 : Fin 2)) = aCycle (1 : Fin 2) ∧
-    res.inverseMonodromy (bCycle (1 : Fin 2)) = bCycle (1 : Fin 2) ∧
-    res.monodromy (aCycle handle) = aCycle handle ∧
-    (res.monodromy (bCycle (0 : Fin 2)) ≠ bCycle (0 : Fin 2)) ∧
-    (res.monodromy (bCycle (0 : Fin 2)) ≠ res.inverseMonodromy (bCycle (0 : Fin 2))) := by
+    0 < res.degeneration.localRadiusSq ∧
+    res.degeneration.smoothingMultiplicity = 1 ∧
+    res.action.monodromy (aCycle (1 : Fin 2)) = aCycle (1 : Fin 2) ∧
+    res.action.monodromy (bCycle (1 : Fin 2)) = bCycle (1 : Fin 2) ∧
+    res.action.inverseMonodromy (aCycle (1 : Fin 2)) = aCycle (1 : Fin 2) ∧
+    res.action.inverseMonodromy (bCycle (1 : Fin 2)) = bCycle (1 : Fin 2) ∧
+    res.action.monodromy (aCycle handle) = aCycle handle ∧
+    (res.action.monodromy (bCycle (0 : Fin 2)) ≠ bCycle (0 : Fin 2)) ∧
+    (res.action.monodromy (bCycle (0 : Fin 2)) ≠ res.action.inverseMonodromy (bCycle (0 : Fin 2))) := by
   let res := picardLefschetzTheorem oddGenusTwoFamily
   have hOther := picardLefschetz_fixes_other_handles oddGenusTwoFamily (1 : Fin 2) (by decide +kernel)
   have hA := picardLefschetz_fixes_all_aCycles oddGenusTwoFamily handle
   have hNonId := picardLefschetz_monodromy_ne_id oddGenusTwoFamily (by decide +kernel)
-  exact ⟨res.localRadiusSq_pos, res.smoothingMultiplicity_eq,
+  exact ⟨res.degeneration.localRadiusSq_pos, res.degeneration.smoothingMultiplicity_eq,
     hOther.1, hOther.2.1, hOther.2.2.1, hOther.2.2.2, hA.1, hNonId.1,
     picardLefschetz_positive_ne_negative oddGenusTwoFamily (by decide +kernel)⟩
 

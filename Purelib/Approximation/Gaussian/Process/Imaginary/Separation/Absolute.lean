@@ -3,9 +3,8 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 public import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Basic
-public import Purelib.Data.Rat.Bounds.Abs
+import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Riemann.Integration.LegendreModularMonodromy
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -32,9 +31,8 @@ then prepare arbitrary words in either half-plane.
 
 namespace Purelib.Approximation.Gaussian.Process.Imaginary.Separation
 
-open Purelib.Riemann.Integration.LegendreModularMonodromy
-open Purelib.Data.Gaussian.Cast (integralGaussian)
 open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Basic.Canonical
 
 /-- The familiar absolute-coordinate hypothesis supplies the squared datum. -/
@@ -42,7 +40,7 @@ def ofAbsolute {tau :
   Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed}
   (state : tau.name.process.State)
     (gap : Fraction.Rational) (positive : 0 < gap)
-    (lower : ∀ {value : Gaussian}, tau.name.process.Possible state value → gap ≤ Fraction.abs value.im) :
+    (lower : ∀ {value : Canonical}, tau.name.process.Possible state value → gap ≤ Fraction.abs value.im) :
     Separation tau :=
   { state := state
     gap := gap

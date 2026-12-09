@@ -38,7 +38,6 @@ import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Normalization.InverseRootPrimitive
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Polynomial.Dense.Evaluation
@@ -73,15 +72,15 @@ open Purelib.Polynomial.Dense.Gaussian in
 The exact model remainder, neighborhood numerator bound, inverse-error scale, dyadic depth and target determine the
 original three terms. -/
 @[expose] def errorDensity (comparison : PrimitiveComparison request count index) : Coordinate :=
-  2 * comparison.2.1.primitive.remainderBound * quarterRadius (movement parent) request.block.depth +
+  2 * comparison.model.primitive.remainderBound * quarterRadius (movement parent) request.block.depth +
     (4 * Bounds.Box.denseEvalNormBound (differentialNumerator differential)
-      (comparison.1.patch.neighborhood count).box *
-      quarterRadius (comparison.1.patch.neighborhood count).inverseErrorScale index + 40 * target)
+      (comparison.coverage.patch.neighborhood count).box *
+      quarterRadius (comparison.coverage.patch.neighborhood count).inverseErrorScale index + 40 * target)
 
 /-- The cached original comparison bound equals its error density times parent movement. -/
 theorem bound_eq_density (comparison : PrimitiveComparison request count index) :
-    comparison.2.2.bound = comparison.errorDensity * movement parent := by
-  rw [comparison.2.2.bound_eq]
+    comparison.comparison.bound = comparison.errorDensity * movement parent := by
+  rw [comparison.comparison.bound_eq]
   unfold errorDensity
   ring1
 
@@ -96,19 +95,22 @@ The child's membership supplies its original model accuracy and patch containmen
 evaluates both endpoints. -/
 theorem child_error_le (comparison : PrimitiveComparison request count index)
     {child : CenteredEdge curve differential} (member : child ∈ request.block.children) :
-    Data.Gaussian.Norm.Basic.normSq (comparison.2.1.primitive.value.eval (child.edge.point 1) -
-      comparison.2.1.primitive.value.eval (child.edge.point 0) - child.model.integralSample) ≤
+    Data.Gaussian.Norm.Basic.normSq (comparison.model.primitive.value.eval (child.edge.point 1) -
+      comparison.model.primitive.value.eval (child.edge.point 0) - child.model.integralSample) ≤
         comparison.errorDensity * quarterRadius (movement parent) request.block.depth := by
-  have starts := PreparedPrimitivePaths.block_starts_inside request.block (comparison.1.patch.neighborhood count).box
-    (comparison.1.patch.start_inside count) comparison.1.finishInside
-  have finishes := PreparedPrimitivePaths.block_finishes_inside request.block (comparison.1.patch.neighborhood
-    count).box
-    (comparison.1.patch.start_inside count) comparison.1.finishInside
+  have starts := PreparedPrimitivePaths.block_starts_inside request.block
+    (comparison.coverage.patch.neighborhood count).box
+    (comparison.coverage.patch.start_inside count) comparison.coverage.finishInside
+  have finishes := PreparedPrimitivePaths.block_finishes_inside request.block
+    (comparison.coverage.patch.neighborhood count).box
+    (comparison.coverage.patch.start_inside count) comparison.coverage.finishInside
   have numeratorLe := Bounds.Box.normSq_eval_le_denseEvalNormBound
     (differentialNumerator differential) (starts child member)
   rw [Norm.Basic.normSq_eq_canonical] at numeratorLe
-  have bounded := UniformPreparedPrimitives.children_bounded comparison.1.patch comparison.2.1 request.block.roots
-    (Bounds.Box.denseEvalNormBound (differentialNumerator differential) (comparison.1.patch.neighborhood count).box)
+  have bounded := UniformPreparedPrimitives.children_bounded comparison.coverage.patch comparison.model
+    request.block.roots
+    (Bounds.Box.denseEvalNormBound (differentialNumerator differential)
+      (comparison.coverage.patch.neighborhood count).box)
     target (quarterRadius (movement parent) request.block.depth) child member (starts child member)
       (finishes child member)
     numeratorLe
@@ -149,8 +151,8 @@ recast of that child. -/
     (first : PrimitiveComparison paired.refinement.first count index)
     (second : PrimitiveComparison paired.refinement.second count index) : List (PrimitivePoint × PrimitivePoint) :=
   paired.refinement.first.block.children.map fun child =>
-    (⟨first.2.1.primitive.value.eval (child.edge.point 1) - first.2.1.primitive.value.eval (child.edge.point 0),
-      second.2.1.primitive.value.eval (child.edge.point 1) - second.2.1.primitive.value.eval (child.edge.point 0)⟩,
+    (⟨first.model.primitive.value.eval (child.edge.point 1) - first.model.primitive.value.eval (child.edge.point 0),
+      second.model.primitive.value.eval (child.edge.point 1) - second.model.primitive.value.eval (child.edge.point 0)⟩,
       ⟨child.model.integralSample, (recastCenteredEdge other child).model.integralSample⟩)
 
 open Purelib.Riemann.RootContinuation in

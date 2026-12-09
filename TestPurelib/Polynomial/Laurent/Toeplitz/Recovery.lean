@@ -81,12 +81,12 @@ private def positive {polynomial opposite : CoefficientPolynomial}
     have _ := request.restore
     have _ := zeroRequest.restore
     have _ := retained.recurrence.horizon_satisfies
-      (request.schedule.start + retained.recurrence.fullWord.length) coefficients
+      (request.schedule.window.start + retained.recurrence.fullWord.length) coefficients
     unless decide (0 < request.schedule.tolerance) && decide (0 < zeroRequest.schedule.tolerance) &&
         decide (1 < request.outside.commonFloor) do
       throw (IO.userError "the pre-observation recovery requests lost their positive paid tolerances")
     System.IO.println s!"Public recovery: mixed and zero requests fixed before observation; \
-      mixed-start{request.schedule.start}, zero-start{zeroRequest.schedule.start}."
+      mixed-start{request.schedule.window.start}, zero-start{zeroRequest.schedule.window.start}."
     let observation := Observation.prepare request
     let zeroObservation := Observation.prepare zeroRequest
     have _ := observation.restore
@@ -107,17 +107,17 @@ private def positive {polynomial opposite : CoefficientPolynomial}
       let root := retained.prepared.bank.block tag
       let order := retained.recurrence.basis.occurrences.orders column
       let expected : Canonical := if root.point = embedding (1 / 2) then 1 else if order = 0 then -1 else 1
-      have _ := observation.observed.coefficientValues_eq column
-      unless decide (observation.observed.coefficientValues column = expected) &&
-          decide (zeroObservation.observed.coefficientValues column = 0) do
+      have _ := observation.observed.readbacks.coefficientValues_eq column
+      unless decide (observation.observed.readbacks.coefficientValues column = expected) &&
+          decide (zeroObservation.observed.readbacks.coefficientValues column = 0) do
         throw (IO.userError "the actual common reading changed an original physical coefficient")
       if selected : request.outside.selected tag = true then
         queried := queried + 1
         have _ := observation.outside tag selected
-        if evidence : lower ≤ Norm.Basic.normSq (observation.observed.coefficientValues column) then
+        if evidence : lower ≤ Norm.Basic.normSq (observation.observed.readbacks.coefficientValues column) then
           let witness := observation.obstruction column selected evidence
-          let time := request.schedule.start + witness.val.val
-          let value := observation.observed.values witness.val
+          let time := request.schedule.window.start + witness.val.val
+          let value := observation.observed.readbacks.values witness.val
           let independent : Canonical := (1 / 2 : Canonical) ^ time - (2 : Canonical) ^ time +
             if time = 0 then 0 else (time : Canonical) * (2 : Canonical) ^ (time - 1)
           unless decide (target < Norm.Basic.normSq value) && decide (value = independent) do
@@ -133,8 +133,8 @@ private def positive {polynomial opposite : CoefficientPolynomial}
               have _ := coefficientSmall
               for index in List.ofFn (fun index : Fin retained.recurrence.fullWord.length => index) do
                 have _ := allSmall index
-                unless decide (zeroObservation.observed.values index = 0) &&
-                    decide (Norm.Basic.normSq (zeroObservation.observed.values index) ≤ target) do
+                unless decide (zeroObservation.observed.readbacks.values index = 0) &&
+                    decide (Norm.Basic.normSq (zeroObservation.observed.readbacks.values index) ≤ target) do
                   throw (IO.userError "the retained inconclusive outcome lost its actual zero window")
         else
           throw (IO.userError "the same-ledger zero request changed the original outside label")

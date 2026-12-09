@@ -70,6 +70,20 @@ end Decomposition.Basic
 
 namespace Decomposition.Basic
 
+/-- Each retained occurrence divides the complete product, including repeated occurrences. -/
+theorem factorProduct_factor {f : Factor} {fs : List Factor} (mem : f ∈ fs) :
+    ∃ g : Basic.CanonicalCoefficients.CoefficientPolynomial, ∀ z,
+      (factorProduct fs).eval z = f.polynomial.eval z * g.eval z := by
+  induction fs with
+  | nil => cases mem
+  | cons a rest ih =>
+    cases mem with
+    | head => exact ⟨factorProduct rest, Basic.DensePolynomial.eval_mul _ _⟩
+    | tail _ m =>
+      obtain ⟨g, eq⟩ := ih m
+      refine ⟨a.polynomial * g, fun z => ?_⟩
+      rw [factorProduct, Basic.DensePolynomial.eval_mul, Basic.DensePolynomial.eval_mul, eq z, mul_left_comm]
+
 /-- Evaluating the product of two appended occurrence lists equals the product of their separate evaluations. -/
 theorem factorProduct_append_eval (left right : List Factor) (point :
   Gaussian.Basic.Canonical) :

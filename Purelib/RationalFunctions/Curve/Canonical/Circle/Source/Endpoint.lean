@@ -1,4 +1,5 @@
 module
+import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Primitive.Interval
 
 public import Purelib.RationalFunctions.Curve.Canonical.Circle.Parameter.Partition
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint
@@ -910,12 +911,13 @@ theorem chord_endpoint_sample_le (canonical : Diamond.Source 1)
       decide
   have lastPoint := endpointPrefix.point_rescale _ nonzero phase_original length length_original
   have finishPoint := finish_original.trans lastPoint
-  have paid := Primitive.weighted_interval_sample_le canonical period period_original prepared cells cells_original
-    bank bank_original endpointPrefix.quadrant (Parameter.quadrantValue endpointPrefix.quadrant 0)
-      endpointPrefix.time 1 length
-    (Parameter.quadrantValue_inside endpointPrefix.quadrant 0 initialDomain) endpointPrefix.bounds 1 finish
-    firstPoint finishPoint physical matrix matrix_original (by decide) lengthPositive floor tangentBound remainderBound
-    floor_original tangent_original remainder_original program admitted
+  have paid := Primitive.weighted_interval_sample_le canonical period prepared cells bank
+    endpointPrefix.quadrant (Parameter.quadrantValue endpointPrefix.quadrant 0) endpointPrefix.time 1 length
+    1 finish physical matrix floor tangentBound remainderBound program
+    period_original cells_original bank_original
+    (Parameter.quadrantValue_inside endpointPrefix.quadrant 0 initialDomain) endpointPrefix.bounds
+    firstPoint finishPoint matrix_original (by decide) lengthPositive
+    floor_original tangent_original remainder_original admitted
   have sum : primitiveSum bank (Parameter.quadrantIntervals endpoint) =
       (bank.get endpointPrefix.quadrant).value.eval (⟨endpointPrefix.time, 0⟩ : Canonical) -
         (bank.get endpointPrefix.quadrant).value.eval

@@ -10,7 +10,7 @@ import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Inspection.FiberMotion.Inv
 import Purelib.Data.Rat.Geometric.Depth
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Fin
-import Purelib.Data.Gaussian.RationalEmbedding
+public import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Rat.Order
 import Purelib.Data.Rat.Bounds.Abs

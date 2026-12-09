@@ -1,14 +1,15 @@
 module
 
 public import Purelib.Polynomial.Dense.Gaussian.Degree
+public import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
 
-import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
+import Purelib.Data.Gaussian.Field
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
@@ -149,3 +150,57 @@ theorem eval_eq_leading_mul_sub {polynomial : Basic.CanonicalCoefficients.Coeffi
 end Purelib.Polynomial.Dense.Gaussian.Roots.Linear
 
 end
+
+public section
+
+namespace Purelib.Polynomial.Dense.Gaussian.Roots.Linear.RootData
+
+open Purelib.Data
+open Purelib.Polynomial.Dense
+open Purelib.Algebra.Field
+
+variable {polynomial : Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
+
+/-- The original linear polynomial evaluates by the same retained leading and trailing coefficients. -/
+theorem eval_eq (data : RootData polynomial) (point : Data.Gaussian.Basic.Canonical) :
+    polynomial.eval point = data.leading * point + data.trailing := by
+  rw [← Basic.DensePolynomial.eval_normalize polynomial point]
+  change Basic.DensePolynomial.evalCoeffs point polynomial.normalize.coeffs = _
+  rw [data.normalizedCoeffs]
+  simp only [Basic.DensePolynomial.evalCoeffs, List.foldl_cons, List.foldl_nil, zero_mul, zero_add,
+    -eq_self, -iff_self]
+  rfl
+
+/-- Compute the affine inverse displacement from one retained source center and actual target value. -/
+@[expose] def inverseAt (data : RootData polynomial) (center target : Data.Gaussian.Basic.Canonical) :
+    Data.Gaussian.Basic.Canonical := center + target * data.leading⁻¹
+
+/-- The affine inverse based at an actual original root has the displayed original polynomial value. -/
+theorem eval_inverseAt (data : RootData polynomial) (center : Data.Gaussian.Basic.Canonical)
+    (centerRoot : polynomial.eval center = 0) (target : Data.Gaussian.Basic.Canonical) :
+    polynomial.eval (data.inverseAt center target) = target := by
+  have centerEquation : data.leading * center + data.trailing = 0 := (data.eval_eq center).symm.trans centerRoot
+  rw [data.eval_eq]
+  unfold inverseAt
+  calc
+    data.leading * (center + target * data.leading⁻¹) + data.trailing =
+        (data.leading * center + data.trailing) + (data.leading * data.leading⁻¹) * target := by ring1
+    _ = target := by
+      rw [centerEquation, ExplicitField.mul_inv_cancel data.leading data.leadingNonzero, one_mul, zero_add]
+
+/-- The zero target returns the exact retained center without selecting another linear root. -/
+theorem inverseAt_zero (data : RootData polynomial) (center : Data.Gaussian.Basic.Canonical) :
+    data.inverseAt center 0 = center := by
+  unfold inverseAt
+  rw [zero_mul, add_zero]
+
+/-- The actual automatic derivative of the original linear polynomial is its retained nonzero leading coefficient. -/
+theorem derivative_eval (data : RootData polynomial) (point : Data.Gaussian.Basic.Canonical) :
+    (GCD.derivative polynomial).eval point = data.leading := by
+  change (Derivative.derivative polynomial).eval point = data.leading
+  rw [← Derivative.derivative_normalize polynomial, Derivative.eval_derivative, data.normalizedCoeffs]
+  simp only [Derivative.evalDerivativeCoeffs, List.foldl_cons, List.foldl_nil, Derivative.evalDerivativeStep,
+    zero_mul, zero_add, -eq_self, -iff_self]
+  rfl
+
+end Purelib.Polynomial.Dense.Gaussian.Roots.Linear.RootData

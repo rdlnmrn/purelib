@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Trim.Crossing.Turning
-public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Trim.Motion.Tangent
+import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Trim.Motion.Tangent
 
 /-! # Original slice readings compared to their retained trim tangent -/
 

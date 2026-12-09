@@ -79,36 +79,79 @@ variable {vertexCount faceCount : Nat} {faces : Fin faceCount → OrientedTriang
   {patch : SewnPatch faces}
 
 set_option genInjectivity false in
+/-- Positivity, nonnegativity and exact allowance readback laws for `AreaRequest`. -/
+structure AreaRequestLaws (patch : SewnPatch faces) (magnitude target : Coordinate) (profile : Shape)
+    (amplification weight error tolerance : Coordinate) : Prop where
+  /-- The requested total area-error target is strictly positive. -/
+  positive : 0 < target
+  /-- The supplied primitive magnitude bound is nonnegative. -/
+  nonnegative : 0 ≤ magnitude
+  /-- The retained profile is computed from the exact original assembly. -/
+  profile_eq : profile = shape patch.assembly
+  /-- The amplification is the retained profile depth times its factor. -/
+  amplification_eq : amplification = (profile.depth : Coordinate) * profile.factor
+  /-- The area weight is thirty-two times the supplied magnitude plus one. -/
+  weight_eq : weight = 32 * (magnitude + 1)
+  /-- The local error pays the weighted total target over the complete retained face count. -/
+  error_eq : error = min 1 (Aggregate.perTerm (Weighted.allowance target weight) patch.cut.triangles.length)
+  /-- The contact tolerance pays the retained local error under assembly amplification. -/
+  tolerance_eq : tolerance = Weighted.allowance error amplification
+
+set_option genInjectivity false in
 /-- Cached contact tolerance paying the complete bilinear sewing area error.
 
 The retained assembly profile determines amplification; the magnitude bound, full face count and positive target
 determine the weighted local error and contact tolerance. -/
 structure AreaRequest (patch : SewnPatch faces) (magnitude target : Coordinate) where
-  /-- The requested total area-error target is strictly positive. -/ positive : 0 < target
-  /-- The supplied primitive magnitude bound is nonnegative. -/ nonnegative : 0 ≤ magnitude
-  /-- Cached sewing depth and amplification profile of the original assembly. -/ profile : Shape
-  /-- The retained profile is computed from the exact original assembly. -/ profile_eq : profile =
-    shape patch.assembly
-  /-- Cached conversion factor from contact tolerance to face allowance. -/ amplification :
-    Coordinate
-  /-- The amplification is the retained profile depth times its factor. -/ amplification_eq : amplification =
-    (profile.depth : Coordinate) * profile.factor
-  /-- Cached factor converting primitive increment error to bilinear area error. -/ weight :
-    Coordinate
-  /-- The area weight is thirty-two times the supplied magnitude plus one. -/ weight_eq : weight = 32 * (magnitude + 1)
-  /-- Cached local face-error allowance, capped at one. -/ error : Coordinate
-  /-- The local error pays the weighted total target over the complete retained face count. -/ error_eq : error = min 1
-    (Aggregate.perTerm
-    (Weighted.allowance target weight) patch.cut.triangles.length)
-  /-- Cached contact tolerance consumed by both original scalar samples. -/ tolerance : Coordinate
-  /-- The contact tolerance pays the retained local error under assembly amplification. -/ tolerance_eq : tolerance =
-    Weighted.allowance error amplification
+  /-- Cached sewing depth and amplification profile of the original assembly. -/
+  profile : Shape
+  /-- Cached conversion factor from contact tolerance to face allowance. -/
+  amplification : Coordinate
+  /-- Cached factor converting primitive increment error to bilinear area error. -/
+  weight : Coordinate
+  /-- Cached local face-error allowance, capped at one. -/
+  error : Coordinate
+  /-- Cached contact tolerance consumed by both original scalar samples. -/
+  tolerance : Coordinate
+  /-- Positivity, nonnegativity and exact allowance readback laws. -/
+  laws : AreaRequestLaws patch magnitude target profile amplification weight error tolerance
 
 constructive_injectivity AreaRequest
 
 namespace AreaRequest
 
 variable {magnitude target : Coordinate}
+
+/-- The requested total area-error target is strictly positive. -/
+theorem positive (request : AreaRequest patch magnitude target) : 0 < target :=
+  request.laws.positive
+
+/-- The supplied primitive magnitude bound is nonnegative. -/
+theorem nonnegative (request : AreaRequest patch magnitude target) : 0 ≤ magnitude :=
+  request.laws.nonnegative
+
+/-- The retained profile is computed from the exact original assembly. -/
+theorem profile_eq (request : AreaRequest patch magnitude target) : request.profile = shape patch.assembly :=
+  request.laws.profile_eq
+
+/-- The amplification is the retained profile depth times its factor. -/
+theorem amplification_eq (request : AreaRequest patch magnitude target) :
+    request.amplification = (request.profile.depth : Coordinate) * request.profile.factor :=
+  request.laws.amplification_eq
+
+/-- The area weight is thirty-two times the supplied magnitude plus one. -/
+theorem weight_eq (request : AreaRequest patch magnitude target) : request.weight = 32 * (magnitude + 1) :=
+  request.laws.weight_eq
+
+/-- The local error pays the weighted total target over the complete retained face count. -/
+theorem error_eq (request : AreaRequest patch magnitude target) :
+    request.error = min 1 (Aggregate.perTerm (Weighted.allowance target request.weight) patch.cut.triangles.length) :=
+  request.laws.error_eq
+
+/-- The contact tolerance pays the retained local error under assembly amplification. -/
+theorem tolerance_eq (request : AreaRequest patch magnitude target) :
+    request.tolerance = Weighted.allowance request.error request.amplification :=
+  request.laws.tolerance_eq
 
 /-- Cache the original assembly profile and all weighted allowances for the supplied magnitude and target. -/
 @[expose] def build (patch : SewnPatch faces) (magnitude target : Coordinate)
@@ -119,10 +162,11 @@ variable {magnitude target : Coordinate}
   let weight := 32 * (magnitude + 1)
   let error := min 1 (Aggregate.perTerm
     (Weighted.allowance target weight) patch.cut.triangles.length)
-  ⟨positive, nonnegative, profile, rfl, amplification, by
-    dsimp only [amplification]
-    rw [Aggregate.countCoordinate_eq, Aggregate.countCoordinate_eq],
-    weight, rfl, error, rfl, Weighted.allowance error amplification, rfl⟩
+  ⟨profile, amplification, weight, error, Weighted.allowance error amplification, by
+    exact ⟨positive, nonnegative, rfl, by
+      dsimp only [amplification]
+      rw [Aggregate.countCoordinate_eq, Aggregate.countCoordinate_eq],
+      rfl, rfl, rfl⟩⟩
 
 /-- The retained assembly amplification is nonnegative. -/
 theorem amplification_nonnegative (request : AreaRequest patch magnitude target) : 0 ≤ request.amplification :=

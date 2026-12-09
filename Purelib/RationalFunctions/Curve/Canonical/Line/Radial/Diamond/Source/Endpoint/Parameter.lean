@@ -117,28 +117,31 @@ comparison of the two independently retained prefix sources. The supplied
 scaled program, three output heads and two geometric views are the actual
 cached operands; no prefix, program, preparation or observer is replayed.
 -/
-def transport_output (change : Pair.ParameterMap Rational source target) (positive : 0 < change.factor)
+def transport_output (change : Pair.ParameterMap Rational source target)
     {sourceBank : Source source} {targetBank : Source target} {phase : Direction source}
     (first : Prefix sourceBank phase) (last : Prefix targetBank (Direction.transport change phase))
-    {image : RationalCurve}
-    (image_eq : image = parameterSegment change ⟨(Quadrant.axis first.quadrant).x,
-      (Quadrant.axis first.quadrant).y⟩ ⟨(Quadrant.axis (Quadrant.next first.quadrant)).x,
-        (Quadrant.axis (Quadrant.next first.quadrant)).y⟩)
-    (wholeImage : Prepared image 0 1) (imageInterval : Prepared image 0 first.time)
-    (matrix : Matrix2 Rational) (matrix_eq : matrix = parameterWeights change first.quadrant)
-    (floor : Rational) (floor_eq : floor = min (parameterWeight change first.quadrant)
-      (parameterWeight change (Quadrant.next first.quadrant)))
-    (restricted : Matrix2 Rational) (restricted_eq : restricted = Parameter.restrict matrix 0 first.time)
-    (tangent remainder : Rational) (tangent_eq : tangent = restricted.determinant ^ 2 / floor ^ 4)
-    (remainder_eq : remainder = (restricted.determinant * restricted.c) ^ 2 / floor ^ 6)
-    (factor : Canonical) (factor_eq : factor = ⟨change.factor, 0⟩)
-    (scaled : RefinementProgram) (scaled_eq : scaled = first.program.scale factor)
+    {image : RationalCurve} (wholeImage : Prepared image 0 1) (imageInterval : Prepared image 0 first.time)
+    (matrix : Matrix2 Rational) (floor : Rational) (restricted : Matrix2 Rational)
+    (tangent remainder : Rational) (factor : Canonical) (scaled : RefinementProgram)
     (sourceOutput targetOutput scaledOutput : CoherentNamed)
-    (sourceOriginal : sourceOutput = first.program.output) (targetOriginal : targetOutput = last.program.output)
-    (scaledOriginal : scaledOutput = scaled.output) (sourceGeometric scaledGeometric : GeometricApproximation)
-    (sourceGeometricOriginal : sourceGeometric = first.program.geometric)
-    (scaledGeometricOriginal : scaledGeometric = scaled.geometric) :
+    (sourceGeometric scaledGeometric : GeometricApproximation) :
+    0 < change.factor →
+    image = parameterSegment change ⟨(Quadrant.axis first.quadrant).x,
+      (Quadrant.axis first.quadrant).y⟩ ⟨(Quadrant.axis (Quadrant.next first.quadrant)).x,
+        (Quadrant.axis (Quadrant.next first.quadrant)).y⟩ →
+    matrix = parameterWeights change first.quadrant →
+    floor = min (parameterWeight change first.quadrant)
+      (parameterWeight change (Quadrant.next first.quadrant)) →
+    restricted = Parameter.restrict matrix 0 first.time →
+    tangent = restricted.determinant ^ 2 / floor ^ 4 →
+    remainder = (restricted.determinant * restricted.c) ^ 2 / floor ^ 6 →
+    factor = ⟨change.factor, 0⟩ → scaled = first.program.scale factor →
+    sourceOutput = first.program.output → targetOutput = last.program.output →
+    scaledOutput = scaled.output → sourceGeometric = first.program.geometric →
+    scaledGeometric = scaled.geometric →
     NamedEquivalent targetOutput.name (Arithmetic.Mul.scaleName factor sourceOutput).name := by
+  intro positive image_eq matrix_eq floor_eq restricted_eq tangent_eq remainder_eq factor_eq scaled_eq
+    sourceOriginal targetOriginal scaledOriginal sourceGeometricOriginal scaledGeometricOriginal
   have sameQuadrant := transport_quadrant change positive first last
   let targetInterval := last.prepared.cast (congrArg targetBank.curves sameQuadrant)
   have targetAdmitted : last.program.Admits (targetInterval.turningCoefficient target) :=
@@ -154,12 +157,14 @@ def transport_output (change : Pair.ParameterMap Rational source target) (positi
   have terminal : last.time = Parameter.value matrix first.time :=
     (transport_time change positive first last).trans
       (congrArg (fun actual => Parameter.value actual first.time) matrix_eq).symm
-  let comparison := parameter_weighted_interval change sourceBank targetBank positive first.quadrant image_eq
-    wholeImage matrix matrix_eq floor floor_eq 0 first.time ⟨by decide, by decide⟩ first.bounds 0 last.time
-    initial terminal first.prepared targetInterval imageInterval restricted restricted_eq tangent remainder
-    tangent_eq remainder_eq first.program last.program scaled
-    (scaled_eq.trans (congrArg (fun scalar => first.program.scale scalar) factor_eq)) first.admitted targetAdmitted
-    targetOutput scaledOutput targetOriginal scaledOriginal
+  let comparison := parameter_weighted_interval change sourceBank targetBank first.quadrant
+    wholeImage matrix floor 0 first.time 0 last.time
+    first.prepared targetInterval imageInterval restricted tangent remainder
+    first.program last.program scaled targetOutput scaledOutput
+    positive image_eq matrix_eq floor_eq ⟨by decide, by decide⟩ first.bounds
+    initial terminal restricted_eq tangent_eq remainder_eq
+    (scaled_eq.trans (congrArg (fun scalar => first.program.scale scalar) factor_eq))
+    first.admitted targetAdmitted targetOriginal scaledOriginal
   let scaleComparison := Program.Comparison.scaleProgram_output_equivalent_ofObservations factor first.program
     scaled scaled_eq sourceOutput scaledOutput sourceGeometric scaledGeometric
     sourceOriginal scaledOriginal sourceGeometricOriginal scaledGeometricOriginal

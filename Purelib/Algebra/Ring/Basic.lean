@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.Ring.Defs
 public import Purelib.Algebra.Group.Basic
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 
 namespace Purelib.Algebra.Ring
 

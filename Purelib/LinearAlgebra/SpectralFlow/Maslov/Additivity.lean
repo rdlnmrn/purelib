@@ -33,7 +33,6 @@ open Purelib.LinearAlgebra.Gaussian
 open Purelib.LinearAlgebra.PolynomialMatrix
 open Purelib.LinearAlgebra.Symplectic
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Polynomial.Dense.Gaussian.Components (realPart imagPart eval_realPart eval_imagPart)
 open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
 open Purelib.Polynomial.Dense.Rational.Pair.Product (eval_productReal eval_productImag)
 open Purelib.Polynomial.Dense.Rational.CauchyIndex.Basic
@@ -152,28 +151,53 @@ theorem blockDiag_actionGap {m n : Nat} (A : SquareMatrix Canonical m) (B : Squa
     ((mul_le_mul_of_nonneg_right_direct (Basic.min_le_left g1 g2) (Norm.vector_nonnegative v1)).trans (gap1 v1))
     ((mul_le_mul_of_nonneg_right_direct (Basic.min_le_right g1 g2) (Norm.vector_nonnegative v2)).trans (gap2 v2))
 
-/-- Last piece of `LagrangianPath.directSum mesh` is the direct sum of the two last pieces. -/
-theorem directSum_lastPiece {m n : Nat} :
-    {p1 : LagrangianPiece m} → {t1 : List (LagrangianPiece m)} →
-    {p2 : LagrangianPiece n} → {t2 : List (LagrangianPiece n)} →
-    {path1 : LagrangianPath (p1 :: t1)} → {path2 : LagrangianPath (p2 :: t2)} →
-    (mesh : LagrangianPath.SameMesh path1 path2) →
-    (LagrangianPath.directSum mesh).lastPiece.stop = path1.lastPiece.stop ∧
-    path1.lastPiece.stop = path2.lastPiece.stop ∧
-    (LagrangianPath.directSum mesh).lastPiece.xEntries =
-      directSumPolyMatrix path1.lastPiece.xEntries path2.lastPiece.xEntries ∧
-    (LagrangianPath.directSum mesh).lastPiece.yEntries =
-      directSumPolyMatrix path1.lastPiece.yEntries path2.lastPiece.yEntries
-  | _, [], _, [], .single _, .single _, .single _ hStop => ⟨rfl, hStop, rfl, rfl⟩
-  | _, _ :: _, _, _ :: _, .cons _ _ _ _ _ _, .cons _ _ _ _ _ _, .cons _ _ tail =>
-      directSum_lastPiece tail
+/-- Helper: raw Cauchy index of `pieceSouriauEdge (p1.directSum p2)` decomposes with endpoint
+product vertex corrections. -/
+private theorem pieceSouriauEdge_directSum_rawIndex {m n : Nat}
+    (p1 : LagrangianPiece m) (p2 : LagrangianPiece n)
+    (hS : p1.start = p2.start) (hE : p1.stop = p2.stop) :
+    (pieceSouriauEdge (p1.directSum p2 hS hE)).rawIndex =
+      (pieceSouriauEdge p1).rawIndex + (pieceSouriauEdge p2).rawIndex -
+        ClearEdge.productVertexCorrection
+          (souriauRay (p1.evalX p1.start) (p1.evalY p1.start))
+          (souriauRay (p2.evalX p2.start) (p2.evalY p2.start)) +
+        ClearEdge.productVertexCorrection
+          (souriauRay (p1.evalX p1.stop) (p1.evalY p1.stop))
+          (souriauRay (p2.evalX p2.stop) (p2.evalY p2.stop)) := by
+  let eD := pieceSouriauEdge (p1.directSum p2 hS hE)
+  let e1 := pieceSouriauEdge p1
+  let e2 := pieceSouriauEdge p2
+  have hL : e1.lower = e2.lower :=
+    (pieceSouriauEdge_lower p1).trans (hS.trans (pieceSouriauEdge_lower p2).symm)
+  have hU : e1.upper = e2.upper :=
+    (pieceSouriauEdge_upper p1).trans (hE.trans (pieceSouriauEdge_upper p2).symm)
+  have hF : e1.forward = e2.forward :=
+    (pieceSouriauEdge_forward p1).trans (pieceSouriauEdge_forward p2).symm
+  let eP := e1.mul e2 hL hU hF
+  have hEval (t : Rational) : eD.evalAt t = eP.evalAt t := by
+    dsimp only [eD, eP, e1, e2]
+    rw [pieceSouriauEdge_evalAt, mulEdge_evalAt, pieceSouriauEdge_evalAt, pieceSouriauEdge_evalAt]
+    change souriauRay (Evaluation.evalMatrix ⟨t, 0⟩ (directSumPolyMatrix p1.xEntries p2.xEntries))
+      (Evaluation.evalMatrix ⟨t, 0⟩ (directSumPolyMatrix p1.yEntries p2.yEntries)) = _
+    rw [eval_directSumPolyMatrix, eval_directSumPolyMatrix, souriauRay_blockDiag]; rfl
+  have hRaw : eD.rawIndex = eP.rawIndex :=
+    rawIndex_eq_of_evalAt_eq eD eP
+      ((pieceSouriauEdge_lower (p1.directSum p2 hS hE)).trans
+        ((mulEdge_lower e1 e2 hL hU hF).trans (pieceSouriauEdge_lower p1)).symm)
+      ((pieceSouriauEdge_upper (p1.directSum p2 hS hE)).trans
+        ((mulEdge_upper e1 e2 hL hU hF).trans (pieceSouriauEdge_upper p1)).symm)
+      ((pieceSouriauEdge_forward (p1.directSum p2 hS hE)).trans
+        ((mulEdge_forward e1 e2 hL hU hF).trans (pieceSouriauEdge_forward p1)).symm)
+      hEval
+  rw [hRaw, e1.mul_rawIndex e2 hL hU hF, pieceSouriauEdge_startVal, pieceSouriauEdge_startVal,
+    pieceSouriauEdge_stopVal, pieceSouriauEdge_stopVal]
 
 /-- Helper: raw Cauchy index of `pathSouriauChain (directSum mesh)` equals the sum of the two raw indices
 plus endpoint product vertex corrections. -/
-private theorem pathSouriauChain_directSum_rawIndex {m n : Nat} :
-    {q1 : LagrangianPiece m} → {r1 : List (LagrangianPiece m)} →
-    {q2 : LagrangianPiece n} → {r2 : List (LagrangianPiece n)} →
-    {ch1 : LagrangianPath (q1 :: r1)} → {ch2 : LagrangianPath (q2 :: r2)} →
+private theorem pathSouriauChain_directSum_rawIndex {m n : Nat}
+    {q1 : LagrangianPiece m} {r1 : List (LagrangianPiece m)}
+    {q2 : LagrangianPiece n} {r2 : List (LagrangianPiece n)}
+    {ch1 : LagrangianPath (q1 :: r1)} {ch2 : LagrangianPath (q2 :: r2)} :
     (ms : LagrangianPath.SameMesh ch1 ch2) →
     (pathSouriauChain (LagrangianPath.directSum ms)).rawIndex =
       (pathSouriauChain ch1).rawIndex + (pathSouriauChain ch2).rawIndex -
@@ -181,86 +205,16 @@ private theorem pathSouriauChain_directSum_rawIndex {m n : Nat} :
           (souriauRay ch1.startX ch1.startY) (souriauRay ch2.startX ch2.startY) +
         ClearEdge.productVertexCorrection
           (souriauRay ch1.stopX ch1.stopY) (souriauRay ch2.stopX ch2.stopY)
-  | p1, [], p2, [], .single _, .single _, .single hS hE => by
-      have hPieceProd : (pieceSouriauEdge (p1.directSum p2 hS hE)).rawIndex =
-          (pieceSouriauEdge p1).rawIndex + (pieceSouriauEdge p2).rawIndex -
-            ClearEdge.productVertexCorrection
-              (souriauRay (p1.evalX p1.start) (p1.evalY p1.start))
-              (souriauRay (p2.evalX p2.start) (p2.evalY p2.start)) +
-            ClearEdge.productVertexCorrection
-              (souriauRay (p1.evalX p1.stop) (p1.evalY p1.stop))
-              (souriauRay (p2.evalX p2.stop) (p2.evalY p2.stop)) := by
-        let eD := pieceSouriauEdge (p1.directSum p2 hS hE)
-        let e1 := pieceSouriauEdge p1
-        let e2 := pieceSouriauEdge p2
-        have hL : e1.lower = e2.lower :=
-          (pieceSouriauEdge_lower p1).trans (hS.trans (pieceSouriauEdge_lower p2).symm)
-        have hU : e1.upper = e2.upper :=
-          (pieceSouriauEdge_upper p1).trans (hE.trans (pieceSouriauEdge_upper p2).symm)
-        have hF : e1.forward = e2.forward :=
-          (pieceSouriauEdge_forward p1).trans (pieceSouriauEdge_forward p2).symm
-        let eP := e1.mul e2 hL hU hF
-        have hEval (t : Rational) : eD.evalAt t = eP.evalAt t := by
-          dsimp only [eD, eP, e1, e2]
-          rw [pieceSouriauEdge_evalAt, mulEdge_evalAt, pieceSouriauEdge_evalAt, pieceSouriauEdge_evalAt]
-          change souriauRay (Evaluation.evalMatrix ⟨t, 0⟩ (directSumPolyMatrix p1.xEntries p2.xEntries))
-            (Evaluation.evalMatrix ⟨t, 0⟩ (directSumPolyMatrix p1.yEntries p2.yEntries)) = _
-          rw [eval_directSumPolyMatrix, eval_directSumPolyMatrix, souriauRay_blockDiag]; rfl
-        have hRaw : eD.rawIndex = eP.rawIndex :=
-          rawIndex_eq_of_evalAt_eq eD eP
-            ((pieceSouriauEdge_lower (p1.directSum p2 hS hE)).trans
-              ((mulEdge_lower e1 e2 hL hU hF).trans (pieceSouriauEdge_lower p1)).symm)
-            ((pieceSouriauEdge_upper (p1.directSum p2 hS hE)).trans
-              ((mulEdge_upper e1 e2 hL hU hF).trans (pieceSouriauEdge_upper p1)).symm)
-            ((pieceSouriauEdge_forward (p1.directSum p2 hS hE)).trans
-              ((mulEdge_forward e1 e2 hL hU hF).trans (pieceSouriauEdge_forward p1)).symm)
-            hEval
-        rw [hRaw, e1.mul_rawIndex e2 hL hU hF, pieceSouriauEdge_startVal, pieceSouriauEdge_startVal,
-          pieceSouriauEdge_stopVal, pieceSouriauEdge_stopVal]
+  | @LagrangianPath.SameMesh.single _ _ p1 p2 hS hE => by
       change (pathSouriauChain (.single (p1.directSum p2 hS hE))).rawIndex = _
       rw [pathSouriauChain_single_rawIndex, pathSouriauChain_single_rawIndex,
-        pathSouriauChain_single_rawIndex, hPieceProd]
+        pathSouriauChain_single_rawIndex, pieceSouriauEdge_directSum_rawIndex p1 p2 hS hE]
       rfl
-  | p1, n1 :: r1, p2, n2 :: r2, .cons _ _ b1 x1 y1 tail1, .cons _ _ b2 x2 y2 tail2,
-      .cons hS hE tailMs => by
-      have hPieceProd : (pieceSouriauEdge (p1.directSum p2 hS hE)).rawIndex =
-          (pieceSouriauEdge p1).rawIndex + (pieceSouriauEdge p2).rawIndex -
-            ClearEdge.productVertexCorrection
-              (souriauRay (p1.evalX p1.start) (p1.evalY p1.start))
-              (souriauRay (p2.evalX p2.start) (p2.evalY p2.start)) +
-            ClearEdge.productVertexCorrection
-              (souriauRay (p1.evalX p1.stop) (p1.evalY p1.stop))
-              (souriauRay (p2.evalX p2.stop) (p2.evalY p2.stop)) := by
-        let eD := pieceSouriauEdge (p1.directSum p2 hS hE)
-        let e1 := pieceSouriauEdge p1
-        let e2 := pieceSouriauEdge p2
-        have hL : e1.lower = e2.lower :=
-          (pieceSouriauEdge_lower p1).trans (hS.trans (pieceSouriauEdge_lower p2).symm)
-        have hU : e1.upper = e2.upper :=
-          (pieceSouriauEdge_upper p1).trans (hE.trans (pieceSouriauEdge_upper p2).symm)
-        have hF : e1.forward = e2.forward :=
-          (pieceSouriauEdge_forward p1).trans (pieceSouriauEdge_forward p2).symm
-        let eP := e1.mul e2 hL hU hF
-        have hEval (t : Rational) : eD.evalAt t = eP.evalAt t := by
-          dsimp only [eD, eP, e1, e2]
-          rw [pieceSouriauEdge_evalAt, mulEdge_evalAt, pieceSouriauEdge_evalAt, pieceSouriauEdge_evalAt]
-          change souriauRay (Evaluation.evalMatrix ⟨t, 0⟩ (directSumPolyMatrix p1.xEntries p2.xEntries))
-            (Evaluation.evalMatrix ⟨t, 0⟩ (directSumPolyMatrix p1.yEntries p2.yEntries)) = _
-          rw [eval_directSumPolyMatrix, eval_directSumPolyMatrix, souriauRay_blockDiag]; rfl
-        have hRaw : eD.rawIndex = eP.rawIndex :=
-          rawIndex_eq_of_evalAt_eq eD eP
-            ((pieceSouriauEdge_lower (p1.directSum p2 hS hE)).trans
-              ((mulEdge_lower e1 e2 hL hU hF).trans (pieceSouriauEdge_lower p1)).symm)
-            ((pieceSouriauEdge_upper (p1.directSum p2 hS hE)).trans
-              ((mulEdge_upper e1 e2 hL hU hF).trans (pieceSouriauEdge_upper p1)).symm)
-            ((pieceSouriauEdge_forward (p1.directSum p2 hS hE)).trans
-              ((mulEdge_forward e1 e2 hL hU hF).trans (pieceSouriauEdge_forward p1)).symm)
-            hEval
-        rw [hRaw, e1.mul_rawIndex e2 hL hU hF, pieceSouriauEdge_startVal, pieceSouriauEdge_startVal,
-          pieceSouriauEdge_stopVal, pieceSouriauEdge_stopVal]
+  | @LagrangianPath.SameMesh.cons _ _ p1 n1 _ b1 x1 y1 tail1 p2 n2 _ b2 x2 y2 tail2
+      hS hE tailMs => by
       have hStep : (pathSouriauChain (LagrangianPath.directSum
-            (@LagrangianPath.SameMesh.cons _ _ p1 n1 r1 b1 x1 y1 tail1
-              p2 n2 r2 b2 x2 y2 tail2 hS hE tailMs))).rawIndex =
+            (@LagrangianPath.SameMesh.cons _ _ p1 n1 _ b1 x1 y1 tail1
+              p2 n2 _ b2 x2 y2 tail2 hS hE tailMs))).rawIndex =
           (pieceSouriauEdge (p1.directSum p2 hS hE)).rawIndex +
             (pathSouriauChain (LagrangianPath.directSum tailMs)).rawIndex := by
         change (pathSouriauChain (.cons (p1.directSum p2 hS hE) (LagrangianPath.directSumHead tailMs) _ _ _
@@ -281,7 +235,8 @@ private theorem pathSouriauChain_directSum_rawIndex {m n : Nat} :
       have hE1Y : (LagrangianPath.cons p1 n1 b1 x1 y1 tail1).stopY = tail1.stopY := rfl
       have hE2 : (LagrangianPath.cons p2 n2 b2 x2 y2 tail2).stopX = tail2.stopX := rfl
       have hE2Y : (LagrangianPath.cons p2 n2 b2 x2 y2 tail2).stopY = tail2.stopY := rfl
-      rw [hStep, hPieceProd, ih, pathSouriauChain_cons_rawIndex, pathSouriauChain_cons_rawIndex,
+      rw [hStep, pieceSouriauEdge_directSum_rawIndex p1 p2 hS hE, ih,
+        pathSouriauChain_cons_rawIndex, pathSouriauChain_cons_rawIndex,
         hJ1, hJ2, hS1, hS1Y, hS2, hS2Y, hE1, hE1Y, hE2, hE2Y]
       ring1
 
@@ -451,6 +406,120 @@ theorem maslovIndex_directSum {m n : Nat}
   rw [hRaw, h41, h42] at h4
   rw [maslovIndex_eq_winding, maslovIndex_eq_winding, maslovIndex_eq_winding]
   change LD.winding = L1.winding + L2.winding
+  omega0
+
+/-- Exact concatenation additivity for closed Lagrangian loops, with no endpoint transversality assumptions. -/
+theorem closedMaslovIndex_concat {n : Nat}
+    {p1 : LagrangianPiece n} {t1 : List (LagrangianPiece n)}
+    {p2 : LagrangianPiece n} {t2 : List (LagrangianPiece n)}
+    (first : LagrangianPath (p1 :: t1)) (second : LagrangianPath (p2 :: t2))
+    (hB : first.stopParam = second.startParam)
+    (hX : first.stopX = second.startX) (hY : first.stopY = second.startY)
+    (c1 : souriauRay first.stopX first.stopY = souriauRay first.startX first.startY)
+    (c2 : souriauRay second.stopX second.stopY = souriauRay second.startX second.startY) :
+    let both := first.concat second hB hX hY
+    have hClose : souriauRay both.stopX both.stopY = souriauRay both.startX both.startY := by
+      have hStartX : both.startX = first.startX := by cases first <;> rfl
+      have hStartY : both.startY = first.startY := by cases first <;> rfl
+      have hStopX : both.stopX = second.stopX := by
+        unfold LagrangianPath.stopX; rw [first.concat_lastPiece second hB hX hY]
+      have hStopY : both.stopY = second.stopY := by
+        unfold LagrangianPath.stopY; rw [first.concat_lastPiece second hB hX hY]
+      rw [hStartX, hStartY, hStopX, hStopY, c2, ← hX, ← hY, c1]
+    closedMaslovIndex both hClose = closedMaslovIndex first c1 + closedMaslovIndex second c2 := by
+  intro both hClose
+  let L : ClosedLoop := ⟨souriauRay both.startX both.startY, ClearChain.transportStop hClose (pathSouriauChain both)⟩
+  let L1 : ClosedLoop := ⟨souriauRay first.startX first.startY, ClearChain.transportStop c1 (pathSouriauChain first)⟩
+  let L2 : ClosedLoop := ⟨souriauRay second.startX second.startY, ClearChain.transportStop c2 (pathSouriauChain second)⟩
+  have h4 := L.rawWinding_eq_four_mul_winding
+  have h41 := L1.rawWinding_eq_four_mul_winding
+  have h42 := L2.rawWinding_eq_four_mul_winding
+  have hR : L.rawWinding = L1.rawWinding + L2.rawWinding := by
+    dsimp only [L, L1, L2, ClosedLoop.rawWinding]
+    rw [transportStop_rawIndex, transportStop_rawIndex, transportStop_rawIndex]
+    exact pathSouriauChain_concat_rawIndex first second hB hX hY
+  rw [closedMaslovIndex_eq_rawIndex, closedMaslovIndex_eq_rawIndex, closedMaslovIndex_eq_rawIndex]
+  have e : L.rawWinding = (pathSouriauChain both).rawIndex := transportStop_rawIndex _ _
+  have e1 : L1.rawWinding = (pathSouriauChain first).rawIndex := transportStop_rawIndex _ _
+  have e2 : L2.rawWinding = (pathSouriauChain second).rawIndex := transportStop_rawIndex _ _
+  have w : L.winding = L.rawWinding / 4 := rfl
+  have w1 : L1.winding = L1.rawWinding / 4 := rfl
+  have w2 : L2.winding = L2.rawWinding / 4 := rfl
+  rw [← e, ← e1, ← e2, ← w, ← w1, ← w2]
+  rw [hR, h41, h42] at h4
+  omega0
+
+/-- Exact direct-sum additivity for closed Lagrangian loops, with no endpoint transversality assumptions. -/
+theorem closedMaslovIndex_directSum {m n : Nat}
+    {p1 : LagrangianPiece m} {t1 : List (LagrangianPiece m)}
+    {p2 : LagrangianPiece n} {t2 : List (LagrangianPiece n)}
+    {path1 : LagrangianPath (p1 :: t1)} {path2 : LagrangianPath (p2 :: t2)}
+    (mesh : LagrangianPath.SameMesh path1 path2)
+    (c1 : souriauRay path1.stopX path1.stopY = souriauRay path1.startX path1.startY)
+    (c2 : souriauRay path2.stopX path2.stopY = souriauRay path2.startX path2.startY) :
+    let both := LagrangianPath.directSum mesh
+    have hClose : souriauRay both.stopX both.stopY = souriauRay both.startX both.startY := by
+      have hStart : both.startX =
+          block path1.startX (Rectangular.ofFn fun _ _ => 0) (Rectangular.ofFn fun _ _ => 0) path2.startX ∧
+          both.startY =
+          block path1.startY (Rectangular.ofFn fun _ _ => 0) (Rectangular.ofFn fun _ _ => 0) path2.startY := by
+        cases mesh with
+        | single hS _ =>
+          constructor
+          · change Evaluation.evalMatrix ⟨p1.start, 0⟩ (directSumPolyMatrix p1.xEntries p2.xEntries) =
+              block (Evaluation.evalMatrix ⟨p1.start, 0⟩ p1.xEntries) (Rectangular.ofFn fun _ _ => 0)
+                (Rectangular.ofFn fun _ _ => 0) (Evaluation.evalMatrix ⟨p2.start, 0⟩ p2.xEntries)
+            rw [eval_directSumPolyMatrix, hS]
+          · change Evaluation.evalMatrix ⟨p1.start, 0⟩ (directSumPolyMatrix p1.yEntries p2.yEntries) =
+              block (Evaluation.evalMatrix ⟨p1.start, 0⟩ p1.yEntries) (Rectangular.ofFn fun _ _ => 0)
+                (Rectangular.ofFn fun _ _ => 0) (Evaluation.evalMatrix ⟨p2.start, 0⟩ p2.yEntries)
+            rw [eval_directSumPolyMatrix, hS]
+        | cons hS _ _ =>
+          constructor
+          · change Evaluation.evalMatrix ⟨p1.start, 0⟩ (directSumPolyMatrix p1.xEntries p2.xEntries) =
+              block (Evaluation.evalMatrix ⟨p1.start, 0⟩ p1.xEntries) (Rectangular.ofFn fun _ _ => 0)
+                (Rectangular.ofFn fun _ _ => 0) (Evaluation.evalMatrix ⟨p2.start, 0⟩ p2.xEntries)
+            rw [eval_directSumPolyMatrix, hS]
+          · change Evaluation.evalMatrix ⟨p1.start, 0⟩ (directSumPolyMatrix p1.yEntries p2.yEntries) =
+              block (Evaluation.evalMatrix ⟨p1.start, 0⟩ p1.yEntries) (Rectangular.ofFn fun _ _ => 0)
+                (Rectangular.ofFn fun _ _ => 0) (Evaluation.evalMatrix ⟨p2.start, 0⟩ p2.yEntries)
+            rw [eval_directSumPolyMatrix, hS]
+      have hStop : both.stopX =
+          block path1.stopX (Rectangular.ofFn fun _ _ => 0) (Rectangular.ofFn fun _ _ => 0) path2.stopX ∧
+          both.stopY =
+          block path1.stopY (Rectangular.ofFn fun _ _ => 0) (Rectangular.ofFn fun _ _ => 0) path2.stopY := by
+        have ⟨hS1, hS2, hXE, hYE⟩ := directSum_lastPiece mesh
+        exact ⟨by unfold LagrangianPath.stopX LagrangianPiece.evalX; rw [hS1, hXE, eval_directSumPolyMatrix, hS2],
+               by unfold LagrangianPath.stopY LagrangianPiece.evalY; rw [hS1, hYE, eval_directSumPolyMatrix, hS2]⟩
+      rw [hStart.1, hStart.2, hStop.1, hStop.2, souriauRay_blockDiag, souriauRay_blockDiag, c1, c2]
+    closedMaslovIndex both hClose = closedMaslovIndex path1 c1 + closedMaslovIndex path2 c2 := by
+  intro both hClose
+  let L : ClosedLoop := ⟨souriauRay both.startX both.startY, ClearChain.transportStop hClose (pathSouriauChain both)⟩
+  let L1 : ClosedLoop := ⟨souriauRay path1.startX path1.startY, ClearChain.transportStop c1 (pathSouriauChain path1)⟩
+  let L2 : ClosedLoop := ⟨souriauRay path2.startX path2.startY, ClearChain.transportStop c2 (pathSouriauChain path2)⟩
+  have h4 := L.rawWinding_eq_four_mul_winding
+  have h41 := L1.rawWinding_eq_four_mul_winding
+  have h42 := L2.rawWinding_eq_four_mul_winding
+  have hR : L.rawWinding = L1.rawWinding + L2.rawWinding := by
+    dsimp only [L, L1, L2, ClosedLoop.rawWinding]
+    rw [transportStop_rawIndex, transportStop_rawIndex, transportStop_rawIndex,
+      pathSouriauChain_directSum_rawIndex mesh]
+    have hCorr : ClearEdge.productVertexCorrection (souriauRay path1.stopX path1.stopY)
+        (souriauRay path2.stopX path2.stopY) =
+        ClearEdge.productVertexCorrection (souriauRay path1.startX path1.startY)
+        (souriauRay path2.startX path2.startY) :=
+      congrArg₂ ClearEdge.productVertexCorrection c1 c2
+    rw [hCorr]
+    ring1
+  rw [closedMaslovIndex_eq_rawIndex, closedMaslovIndex_eq_rawIndex, closedMaslovIndex_eq_rawIndex]
+  have e : L.rawWinding = (pathSouriauChain both).rawIndex := transportStop_rawIndex _ _
+  have e1 : L1.rawWinding = (pathSouriauChain path1).rawIndex := transportStop_rawIndex _ _
+  have e2 : L2.rawWinding = (pathSouriauChain path2).rawIndex := transportStop_rawIndex _ _
+  have w : L.winding = L.rawWinding / 4 := rfl
+  have w1 : L1.winding = L1.rawWinding / 4 := rfl
+  have w2 : L2.winding = L2.rawWinding / 4 := rfl
+  rw [← e, ← e1, ← e2, ← w, ← w1, ← w2]
+  rw [hR, h41, h42] at h4
   omega0
 
 end Purelib.LinearAlgebra.SpectralFlow.Maslov

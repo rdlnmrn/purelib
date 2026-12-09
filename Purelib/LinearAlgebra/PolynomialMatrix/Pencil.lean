@@ -1,7 +1,7 @@
 module
 
 public import Purelib.LinearAlgebra.PolynomialMatrix.Leading.Triangular
-public import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Evaluation
+import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Evaluation
 public import Purelib.LinearAlgebra.PolynomialMatrix.Pencil.Preparation
 public import Purelib.LinearAlgebra.PolynomialMatrix.Pencil.Adjugate
 import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Basic

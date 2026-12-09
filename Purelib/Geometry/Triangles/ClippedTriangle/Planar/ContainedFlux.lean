@@ -6,6 +6,7 @@ import Purelib.Geometry.Triangles.BoxRefinement.RecoveryBoundaryExclusion
 -- Read the retained original-boundary constructor's indexed source and cyclic slot.
 import Purelib.Geometry.Triangles.BoxRefinement
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Boundary occurrences for a contained box -/
 
@@ -27,7 +28,7 @@ open Purelib.Geometry.Rational.Box.Gaussian
 open Purelib.Geometry.Triangles
 open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.BoxRefinement.IncidenceBoundary
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Geometry.Triangles.Crossing (side)
 open Purelib.Geometry.Triangles.Crossing.Chain (point)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)

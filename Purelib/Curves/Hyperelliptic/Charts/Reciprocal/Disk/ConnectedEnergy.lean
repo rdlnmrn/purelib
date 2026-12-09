@@ -124,27 +124,69 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
     Plan charts sample}
 
 set_option genInjectivity false in
+/-- Allowance readback, positivity, budget payment and depth-maximum laws for `EnergyPreparation`. -/
+structure EnergyPreparationLaws (evaluated : Evaluation plan depth readingIndex) (energyTarget : Coordinate)
+    (energyFloor : Nat) (allowance : Coordinate)
+    (preparations : EnergyPreparations allowance energyFloor evaluated.original.separated.parents
+      evaluated.replacements)
+    (minimum : Nat) : Prop where
+  /-- The allowance is the target divided by the original parent count plus one. -/
+  allowance_eq : allowance = energyTarget / ((parents.length : Coordinate) + 1)
+  /-- The retained common parent allowance is strictly positive. -/
+  allowance_positive : 0 < allowance
+  /-- The original parent count times the allowance is strictly below the whole energy target. -/
+  allowance_paid : (parents.length : Coordinate) * allowance < energyTarget
+  /-- The common depth threshold is the actual retained preparation maximum. -/
+  minimum_eq : minimum = preparations.maximum evaluated.original.separated.parents evaluated.replacements
+
+set_option genInjectivity false in
 /-- A common coefficient cache and retained parent fan requests for the complete acquired exterior path.
 
 The original parent count pays the shared positive energy allowance before any common-depth fan is evaluated. -/
 structure EnergyPreparation (evaluated : Evaluation plan depth readingIndex) (energyTarget :
   Coordinate) (energyFloor : Nat) where
-  /-- The cached energy allowance per actual original parent. -/ allowance : Coordinate
-  /-- The allowance is the target divided by the original parent count plus one. -/ allowance_eq : allowance =
-    energyTarget / ((parents.length : Coordinate) + 1)
-  /-- The retained common parent allowance is strictly positive. -/ allowance_positive : 0 < allowance
-  /-- The original parent count times the allowance is strictly below the whole energy target. -/ allowance_paid :
-    (parents.length : Coordinate) * allowance < energyTarget
-  /-- The shared original cap-polynomial coefficient bounds on the radial domain. -/ bounds : EnergyBounds
-    sample RootRadialGeometry.domain
-  /-- The actual original parent fan requests on the acquired chart replacements. -/ preparations :
-    EnergyPreparations allowance energyFloor evaluated.original.separated.parents
+  /-- The cached energy allowance per actual original parent. -/
+  allowance : Coordinate
+  /-- The shared original cap-polynomial coefficient bounds on the radial domain. -/
+  bounds : EnergyBounds sample RootRadialGeometry.domain
+  /-- The actual original parent fan requests on the acquired chart replacements. -/
+  preparations : EnergyPreparations allowance energyFloor evaluated.original.separated.parents
     evaluated.replacements
-  /-- The cached maximum of the original parent fan depths. -/ minimum : Nat
-  /-- The common depth threshold is the actual retained preparation maximum. -/ minimum_eq : minimum =
-    preparations.maximum evaluated.original.separated.parents evaluated.replacements
+  /-- The cached maximum of the original parent fan depths. -/
+  minimum : Nat
+  /-- Allowance readback, positivity, budget payment and depth-maximum laws. -/
+  laws : EnergyPreparationLaws evaluated energyTarget energyFloor allowance preparations minimum
 
 constructive_injectivity EnergyPreparation
+
+namespace EnergyPreparation
+
+/-- The allowance is the target divided by the original parent count plus one. -/
+theorem allowance_eq {evaluated : Evaluation plan depth readingIndex} {energyTarget : Coordinate}
+    {energyFloor : Nat} (preparation : EnergyPreparation evaluated energyTarget energyFloor) :
+    preparation.allowance = energyTarget / ((parents.length : Coordinate) + 1) :=
+  preparation.laws.allowance_eq
+
+/-- The retained common parent allowance is strictly positive. -/
+theorem allowance_positive {evaluated : Evaluation plan depth readingIndex} {energyTarget : Coordinate}
+    {energyFloor : Nat} (preparation : EnergyPreparation evaluated energyTarget energyFloor) :
+    0 < preparation.allowance :=
+  preparation.laws.allowance_positive
+
+/-- The original parent count times the allowance is strictly below the whole energy target. -/
+theorem allowance_paid {evaluated : Evaluation plan depth readingIndex} {energyTarget : Coordinate}
+    {energyFloor : Nat} (preparation : EnergyPreparation evaluated energyTarget energyFloor) :
+    (parents.length : Coordinate) * preparation.allowance < energyTarget :=
+  preparation.laws.allowance_paid
+
+/-- The common depth threshold is the actual retained preparation maximum. -/
+theorem minimum_eq {evaluated : Evaluation plan depth readingIndex} {energyTarget : Coordinate}
+    {energyFloor : Nat} (preparation : EnergyPreparation evaluated energyTarget energyFloor) :
+    preparation.minimum =
+      preparation.preparations.maximum evaluated.original.separated.parents evaluated.replacements :=
+  preparation.laws.minimum_eq
+
+end EnergyPreparation
 
 set_option genInjectivity false in
 /-- The complete retained odd-energy evaluation at one common radial depth.
@@ -193,8 +235,9 @@ namespace Evaluation
         exact Fraction.Field.div_mul_cancel_of_ne _ _ denominatorPositive.ne')
   let preparations := SideEnergyRequests.prepareEnergy bounds allowance allowancePositive energyFloor
     evaluated.original.separated.parents evaluated.replacements
-  exact ⟨allowance, rfl, allowancePositive, allowancePaid, bounds, preparations,
-    preparations.maximum evaluated.original.separated.parents evaluated.replacements, rfl⟩
+  exact ⟨allowance, bounds, preparations,
+    preparations.maximum evaluated.original.separated.parents evaluated.replacements,
+    ⟨rfl, allowancePositive, allowancePaid, rfl⟩⟩
 
 end Evaluation
 

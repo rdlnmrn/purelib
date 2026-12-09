@@ -1,10 +1,12 @@
 module
+import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts.SourceSides
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Membership
 meta import Purelib.Elab.ConstructiveInjectivity
 
 import Purelib.Data.List.Permutation
 public import Purelib.Topology.Mesh.TriangleSourceUniqueness
+public import Purelib.Data.Fin.Cyclic.Successor
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch
 import Purelib.Topology.Surface.Sewing.SewingProjection
@@ -194,6 +196,26 @@ theorem positive (bank : BoundaryContactBank patch pairing) (contact :
   rcases Data.List.OfFn.Basic.mem_ofFn.mp member with ⟨index, equal⟩
   rw [← equal]
   exact BoundaryContactSources.positive (bank.entries.get index)
+
+open Purelib.Data.Fin.Cyclic.Successor (cyclicSuccessor) in
+open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts (boundarySource_last) in
+/-- The actual exposed-contact constructor uses consecutive native corners for both original sides.
+
+The retained dependent entry selects the same bounded pair on the
+original cut. Both source corner indices come from its original
+boundary edge searches.
+-/
+theorem build_cyclic (patch : CutPatch faces indices boundary)
+    (pairing : ProjectedEdgePairing patch.vertexLabels patch.boundary)
+    (index : Fin pairing.pairs.length) :
+    let contact := ((build patch pairing).entries.get index).contact
+    contact.left.last = cyclicSuccessor (by decide) contact.left.first ∧
+      contact.right.last = cyclicSuccessor (by decide) contact.right.first := by
+  unfold build
+  rw [DependentVector.ofFn_get]
+  let pair := pairing.pairs[index.val]'index.isLt
+  have members := paired_boundary_members pairing pair (List.getElem_mem _)
+  exact ⟨boundarySource_last patch pair.first members.1, boundarySource_last patch pair.second members.2⟩
 
 end BoundaryContactSources.BoundaryContactBank
 end Purelib.Topology.Surface.Boundary

@@ -14,6 +14,7 @@ import Purelib.Geometry.Triangles.BoxRefinement.RecoveryIncidence.BankSequence
 import Purelib.Geometry.Triangles.BoxRefinement.RecoveryIncidence.BankProtected.Recovered
 -- Reduce the original neighboring sides to their selected face indices.
 import Purelib.Geometry.Triangles.BoxRefinement.FlipIndexed
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Face geometry along ordered bank recovery
 
@@ -29,7 +30,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.Gaussian
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-- A surviving side lands in a replacement face or keeps its original face.
 

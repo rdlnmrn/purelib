@@ -5,6 +5,7 @@ public import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Frame.Sourc
 import Purelib.Geometry.Plane.Metric.Connection.Expressions
 import Purelib.Geometry.Plane.Metric.Curvature.Expressions
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Logarithm.Loop
+import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Coherent.Additive.Multiple
@@ -26,6 +27,8 @@ source identity; no period or curvature charge is defined from that count.
 public section
 
 namespace Purelib.Geometry.Space.Sphere.Stereographic.Atlas
+
+open Purelib.Approximation.Gaussian.Coherent.Additive.Sum (sumNamed)
 
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -92,7 +95,7 @@ theorem circleOutput_eq : circleOutput = RefinementProgram.outputSum Integral.re
   exact Eq.trans (show circleOutput = RefinementProgram.outputSum Integral.realPeriodPrograms from rfl) (Eq.refl _)
 
 /-- Add the actual original two density-program outputs at each of the eight original curved chart faces. -/
-def densityOutput := PeriodMatrix.sumNamed fun face : Fin 8 => CoherentNamed.add
+def densityOutput := sumNamed fun face : Fin 8 => CoherentNamed.add
   (Integral.trianglePrograms.get (Cells.quadrant face)).output (Integral.capPrograms.get (Cells.quadrant face)).output
 
 /-- Retain the original sphere metric partial bank before its actual connection and correction expressions. -/

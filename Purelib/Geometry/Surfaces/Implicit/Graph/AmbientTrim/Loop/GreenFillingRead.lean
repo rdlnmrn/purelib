@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.GreenFillingArc
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.FillingAreaRetag
-public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Filling.SideComparisonSewing
+import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Filling.SideComparisonSewing
 -- Expand the exact area and side folds of the retained observations.
 import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Filling.SideSewing
 import Purelib.Data.List.Fold
@@ -85,6 +85,24 @@ public theorem readRow_curve (area : AreaRetag saved spatial.depth) (index : Fin
   rfl
 
 set_option genInjectivity false in
+/-- Exact readback laws for the cached rows, sides, overlay and fluxes of `GreenReading`. -/
+public structure GreenReadingLaws (saved : Filling cycle clockDepth rootDepth) (spatial : Quadrature)
+    (overlayDepth : Nat) (area : AreaRetag saved spatial.depth)
+    (arcs : (index : Fin cycle.word.length) → GreenArc saved index) (rows : List GreenRow)
+    (sides : List FillingSide.Occurrence) (sewn : FillingSide.Sewing (FillingSide.refineAll sides))
+    (keptFlux exposedFlux : Rational) : Prop where
+  /-- Every cache row reads exactly its original arc and area occurrence. -/
+  rows_eq : rows = List.ofFn (fun index => readRow area index (arcs index))
+  /-- Every original side is retained exactly once in the sewn input word. -/
+  sides_eq : sides = saved.keptSides ++ rows.flatMap GreenRow.sides
+  /-- The overlay was computed on the same exact original side word. -/
+  sewn_eq : sewn = FillingSide.sew sides
+  /-- The cached kept-side sum uses the complete same retained kept word. -/
+  keptFlux_eq : keptFlux = FillingSide.fluxSum saved.keptSides spatial.depth (axisConnection height grid)
+  /-- The cached exposed term uses exactly the output occurrences of the checked overlay. -/
+  exposedFlux_eq : exposedFlux = FillingSide.fluxSum sewn.exposed overlayDepth (axisConnection height grid)
+
+set_option genInjectivity false in
 /-- One whole finite Green observation keeps both original area and actual refined exposed side readings.
 
 All fields are computed from the actual retained filling. The original
@@ -99,28 +117,42 @@ public structure GreenReading (saved : Filling cycle clockDepth rootDepth) (spat
   arcs : (index : Fin cycle.word.length) → GreenArc saved index
   /-- The cached independently observed resulting original rows. -/
   rows : List GreenRow
-  /-- Every cache row reads exactly its original arc and area occurrence. -/
-  rows_eq : rows = List.ofFn (fun index => readRow area index (arcs index))
   /-- The actual aggregate original Cartesian side word, including the strict kept leaves. -/
   sides : List FillingSide.Occurrence
-  /-- Every original side is retained exactly once in the sewn input word. -/
-  sides_eq : sides = saved.keptSides ++ rows.flatMap GreenRow.sides
   /-- The actual reciprocal overlay on these exact original occurrences. -/
   sewn : FillingSide.Sewing (FillingSide.refineAll sides)
-  /-- The overlay was computed on the same exact original side word. -/
-  sewn_eq : sewn = FillingSide.sew sides
   /-- The retained strict kept-side reading on the original physical tags. -/
   keptFlux : Rational
-  /-- The cached kept-side sum uses the complete same retained kept word. -/
-  keptFlux_eq : keptFlux = FillingSide.fluxSum saved.keptSides spatial.depth (axisConnection height grid)
   /-- The actual refined exposed signed Cartesian term of the entire filling. -/
   exposedFlux : Rational
-  /-- The cached exposed term uses exactly the output occurrences of the checked overlay. -/
-  exposedFlux_eq : exposedFlux = FillingSide.fluxSum sewn.exposed overlayDepth (axisConnection height grid)
+  /-- Exact readback laws for the retained caches. -/
+  laws : GreenReadingLaws saved spatial overlayDepth area arcs rows sides sewn keptFlux exposedFlux
 
 namespace GreenReading
 
 variable {overlayDepth : Nat} (read : GreenReading saved spatial overlayDepth)
+
+/-- Every cache row reads exactly its original arc and area occurrence. -/
+public theorem rows_eq : read.rows = List.ofFn (fun index => readRow read.area index (read.arcs index)) :=
+  read.laws.rows_eq
+
+/-- Every original side is retained exactly once in the sewn input word. -/
+public theorem sides_eq : read.sides = saved.keptSides ++ read.rows.flatMap GreenRow.sides :=
+  read.laws.sides_eq
+
+/-- The overlay was computed on the same exact original side word. -/
+public theorem sewn_eq : read.sewn = FillingSide.sew read.sides :=
+  read.laws.sewn_eq
+
+/-- The cached kept-side sum uses the complete same retained kept word. -/
+public theorem keptFlux_eq :
+    read.keptFlux = FillingSide.fluxSum saved.keptSides spatial.depth (axisConnection height grid) :=
+  read.laws.keptFlux_eq
+
+/-- The cached exposed term uses exactly the output occurrences of the checked overlay. -/
+public theorem exposedFlux_eq :
+    read.exposedFlux = FillingSide.fluxSum read.sewn.exposed overlayDepth (axisConnection height grid) :=
+  read.laws.exposedFlux_eq
 
 /-- Read precisely the original cached true Gaussian area mask. -/
 public def originalArea : Rational := saved.keptArea + (read.area.rows.map AreaRetagRow.original).sum
@@ -230,8 +262,9 @@ public def readGreen (area : AreaRetag saved spatial.depth)
   let sides := saved.keptSides ++ rows.flatMap GreenRow.sides
   let sewn := FillingSide.sew sides
   let coefficient := axisConnection height grid
-  ⟨area, arcs, rows, rfl, sides, rfl, sewn, rfl,
-    FillingSide.fluxSum saved.keptSides spatial.depth coefficient, rfl,
-    FillingSide.fluxSum sewn.exposed overlayDepth coefficient, rfl⟩
+  ⟨area, arcs, rows, sides, sewn,
+    FillingSide.fluxSum saved.keptSides spatial.depth coefficient,
+    FillingSide.fluxSum sewn.exposed overlayDepth coefficient,
+    ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
 
 end Purelib.Geometry.Surfaces.Implicit.Graph.ContactLoop.Filling

@@ -4,7 +4,6 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Nat.Order
 public import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -24,6 +23,7 @@ import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.RootIsolation.Track.Basic
+import Purelib.RootIsolation.Track.Comparison
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Riemann.RootContinuation.SquareRootDegree
@@ -47,6 +47,8 @@ an executable construction, not an assumed common root or an infinite limit.
 -/
 
 namespace Purelib.Riemann.RootContinuation.RootOwnerCommonRefinement
+
+open Purelib.RootIsolation.Track
 
 open Purelib.Data
 open Purelib.Data.Rat
@@ -191,7 +193,7 @@ an exact second-owner refinement index whose diameter and anchor proximity estab
       (ownerRootName second.parameterNonzero second)) : CommonRefinement first second := by
   let inner := first.refineAt 1
   have innerStrict : inner.track.initial.box.StrictInterior first.track.initial.box :=
-    state_strict_initial_of_pos first.track (by decide)
+    Comparison.state_strict_initial_of_pos first.track (by decide)
   let radius := interiorRadius inner.track.initial.box first.track.initial.box
   have radiusPositive : 0 < radius := interiorRadius_positive innerStrict
   let target := radius ^ 2 / 4
@@ -253,7 +255,7 @@ an exact second-owner refinement index whose diameter and anchor proximity estab
     ⟨owner.track.initial.box.xUpper, owner.track.initial.box.yUpper⟩
     ⟨owner.track.initial.box.x_valid, le_rfl, owner.track.initial.box.y_valid, le_rfl⟩
   exact ⟨index, owner, rfl, ⟨anchorInside.1, cornerInside.2.1, anchorInside.2.2.1, cornerInside.2.2.2⟩,
-    state_strict_initial_of_pos second.track indexPositive⟩
+    Comparison.state_strict_initial_of_pos second.track indexPositive⟩
 
 end Purelib.Riemann.RootContinuation.RootOwnerCommonRefinement
 

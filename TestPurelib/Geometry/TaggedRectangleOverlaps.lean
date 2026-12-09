@@ -201,7 +201,7 @@ private theorem clipped_rectangle_in_period {count : Nat} {parameters : Fin coun
       let budget := Sum.occurrenceTarget target (areaWord atlas)
       let rows := faceChartRows atlas views face budget retained.val.1
       Norm.Basic.normSq ((faceChartTotals atlas views face budget rows).2 - ⟨sourceTotal, 0⟩) ≤ affineError) :
-    let source := Equivalence.Observation.Request.buildObserved (atlas face).area.1 target positive
+    let source := Equivalence.Observation.Request.buildObserved (atlas face).area.area target positive
     let period := Equivalence.Observation.Request.buildObserved quotient.prepared.denominator target positive
     let observed := (atlas face).observeCurvature quotient source.2.val period.2.val
     let budget := Sum.occurrenceTarget target (areaWord atlas)
@@ -215,7 +215,7 @@ private theorem clipped_rectangle_in_period {count : Nat} {parameters : Fin coun
         (sourceReading (sources[i.val]'i.isLt) - (targets[j.val]'j.isLt).value) ^ 2))
     Norm.Basic.normSq (observed.2.val.witness.val - -(⟨targetTotal, 0⟩ : Canonical) / period.2.val.witness.val) ≤
       2 * (2 * (witnessBound + affineError) + mass * energy) / quotient.prepared.apart.certificate.lowerSq := by
-  let source := Equivalence.Observation.Request.buildObserved (atlas face).area.1 target positive
+  let source := Equivalence.Observation.Request.buildObserved (atlas face).area.area target positive
   let period := Equivalence.Observation.Request.buildObserved quotient.prepared.denominator target positive
   let budget := Sum.occurrenceTarget target (areaWord atlas)
   let rows := faceChartRows atlas views face budget retained.val.1

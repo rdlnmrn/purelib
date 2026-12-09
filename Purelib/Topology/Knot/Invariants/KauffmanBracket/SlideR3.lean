@@ -428,22 +428,22 @@ private theorem r3Half_conj_properties (D : LinkDiagram) (cfg : R3Config D) :
     have hCiEq : (r3LeftSlotInfo u₁).1 = (r3LeftSlotInfo u₂).1 := by
       have h1 : (r3LeftSlotInfo u₁).1 < 3 := r3LeftSlotInfo_fst_lt u₁
       have h2 : (r3LeftSlotInfo u₂).1 < 3 := r3LeftSlotInfo_fst_lt u₂
-      have := cfg.hab; have := cfg.hac; have := cfg.hbc
+      have := cfg.laws.hab; have := cfg.laws.hac; have := cfg.laws.hbc
       by_cases a1 : (r3LeftSlotInfo u₁).1 = 0 <;> by_cases a2 : (r3LeftSlotInfo u₂).1 = 0
       · exact a1.trans a2.symm
       · rw [ite_eq_left a1, ite_eq_right a2] at hDiv
         by_cases b2 : (r3LeftSlotInfo u₂).1 = 1
-        · rw [ite_eq_left b2] at hDiv; exact False.elim (cfg.hab hDiv)
-        · rw [ite_eq_right b2] at hDiv; exact False.elim (cfg.hac hDiv)
+        · rw [ite_eq_left b2] at hDiv; exact False.elim (cfg.laws.hab hDiv)
+        · rw [ite_eq_right b2] at hDiv; exact False.elim (cfg.laws.hac hDiv)
       · rw [ite_eq_right a1, ite_eq_left a2] at hDiv
         by_cases b1 : (r3LeftSlotInfo u₁).1 = 1
-        · rw [ite_eq_left b1] at hDiv; exact False.elim (cfg.hab hDiv.symm)
-        · rw [ite_eq_right b1] at hDiv; exact False.elim (cfg.hac hDiv.symm)
+        · rw [ite_eq_left b1] at hDiv; exact False.elim (cfg.laws.hab hDiv.symm)
+        · rw [ite_eq_right b1] at hDiv; exact False.elim (cfg.laws.hac hDiv.symm)
       · rw [ite_eq_right a1, ite_eq_right a2] at hDiv
         by_cases b1 : (r3LeftSlotInfo u₁).1 = 1 <;> by_cases b2 : (r3LeftSlotInfo u₂).1 = 1
         · exact b1.trans b2.symm
-        · rw [ite_eq_left b1, ite_eq_right b2] at hDiv; exact False.elim (cfg.hbc hDiv)
-        · rw [ite_eq_right b1, ite_eq_left b2] at hDiv; exact False.elim (cfg.hbc hDiv.symm)
+        · rw [ite_eq_left b1, ite_eq_right b2] at hDiv; exact False.elim (cfg.laws.hbc hDiv)
+        · rw [ite_eq_right b1, ite_eq_left b2] at hDiv; exact False.elim (cfg.laws.hbc hDiv.symm)
         · omega0
     rw [← r3LeftOfInfo_slot u₁, ← r3LeftOfInfo_slot u₂, hCiEq, hMod]
   have hIntE : ∀ i : Fin 6,
@@ -458,42 +458,42 @@ private theorem r3Half_conj_properties (D : LinkDiagram) (cfg : R3Config D) :
         have hR : loc ⟨7, by decide⟩ = inHalf (overPort cfg.b) :=
           Fin.ext (by change 4 * cfg.b.val + 0 = 2 * (2 * cfg.b.val); omega0)
         change edgeInvFwd D (loc ⟨6, by decide⟩) = loc ⟨7, by decide⟩
-        rw [hL, hR, edgeInvFwd_out, cfg.edgeAB]
+        rw [hL, hR, edgeInvFwd_out, cfg.laws.edgeAB]
     | 1, _ =>
         have hL : loc ⟨7, by decide⟩ = inHalf (overPort cfg.b) :=
           Fin.ext (by change 4 * cfg.b.val + 0 = 2 * (2 * cfg.b.val); omega0)
         have hR : loc ⟨6, by decide⟩ = outHalf (overPort cfg.a) :=
           Fin.ext (by change 4 * cfg.a.val + 1 = 2 * (2 * cfg.a.val) + 1; omega0)
         change edgeInvFwd D (loc ⟨7, by decide⟩) = loc ⟨6, by decide⟩
-        rw [hL, hR, edgeInvFwd_in, ← cfg.edgeAB, D.glue.backward_forward]
+        rw [hL, hR, edgeInvFwd_in, ← cfg.laws.edgeAB, D.glue.backward_forward]
     | 2, _ =>
         have hL : loc ⟨8, by decide⟩ = outHalf (underPort cfg.a) :=
           Fin.ext (by change 4 * cfg.a.val + 3 = 2 * (2 * cfg.a.val + 1) + 1; omega0)
         have hR : loc ⟨9, by decide⟩ = inHalf (overPort cfg.c) :=
           Fin.ext (by change 4 * cfg.c.val + 0 = 2 * (2 * cfg.c.val); omega0)
         change edgeInvFwd D (loc ⟨8, by decide⟩) = loc ⟨9, by decide⟩
-        rw [hL, hR, edgeInvFwd_out, cfg.edgeAC]
+        rw [hL, hR, edgeInvFwd_out, cfg.laws.edgeAC]
     | 3, _ =>
         have hL : loc ⟨9, by decide⟩ = inHalf (overPort cfg.c) :=
           Fin.ext (by change 4 * cfg.c.val + 0 = 2 * (2 * cfg.c.val); omega0)
         have hR : loc ⟨8, by decide⟩ = outHalf (underPort cfg.a) :=
           Fin.ext (by change 4 * cfg.a.val + 3 = 2 * (2 * cfg.a.val + 1) + 1; omega0)
         change edgeInvFwd D (loc ⟨9, by decide⟩) = loc ⟨8, by decide⟩
-        rw [hL, hR, edgeInvFwd_in, ← cfg.edgeAC, D.glue.backward_forward]
+        rw [hL, hR, edgeInvFwd_in, ← cfg.laws.edgeAC, D.glue.backward_forward]
     | 4, _ =>
         have hL : loc ⟨10, by decide⟩ = outHalf (underPort cfg.b) :=
           Fin.ext (by change 4 * cfg.b.val + 3 = 2 * (2 * cfg.b.val + 1) + 1; omega0)
         have hR : loc ⟨11, by decide⟩ = inHalf (underPort cfg.c) :=
           Fin.ext (by change 4 * cfg.c.val + 2 = 2 * (2 * cfg.c.val + 1); omega0)
         change edgeInvFwd D (loc ⟨10, by decide⟩) = loc ⟨11, by decide⟩
-        rw [hL, hR, edgeInvFwd_out, cfg.edgeBC]
+        rw [hL, hR, edgeInvFwd_out, cfg.laws.edgeBC]
     | 5, _ =>
         have hL : loc ⟨11, by decide⟩ = inHalf (underPort cfg.c) :=
           Fin.ext (by change 4 * cfg.c.val + 2 = 2 * (2 * cfg.c.val + 1); omega0)
         have hR : loc ⟨10, by decide⟩ = outHalf (underPort cfg.b) :=
           Fin.ext (by change 4 * cfg.b.val + 3 = 2 * (2 * cfg.b.val + 1) + 1; omega0)
         change edgeInvFwd D (loc ⟨11, by decide⟩) = loc ⟨10, by decide⟩
-        rw [hL, hR, edgeInvFwd_in, ← cfg.edgeBC, D.glue.backward_forward]
+        rw [hL, hR, edgeInvFwd_in, ← cfg.laws.edgeBC, D.glue.backward_forward]
     | iv + 6, hiv => exact False.elim (by omega0)
   let halfBij := r3Half cfg
   have hR3HalfPort : ∀ p : Fin (2 * n),
@@ -541,7 +541,7 @@ private theorem r3Half_conj_properties (D : LinkDiagram) (cfg : R3Config D) :
         (r3Cycle cfg).forward (underPort cfg.c) = underPort cfg.b ∧
         (r3Cycle cfg).forward (underPort cfg.b) = underPort cfg.a ∧
         (r3Cycle cfg).forward (underPort cfg.a) = overPort cfg.a := by
-      have h1 := cfg.hab; have h2 := cfg.hac; have h3 := cfg.hbc
+      have h1 := cfg.laws.hab; have h2 := cfg.laws.hac; have h3 := cfg.laws.hbc
       refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
       · unfold r3Cycle r3CycleFwd; dsimp only; rw [ite_eq_left rfl]
       · unfold r3Cycle r3CycleFwd; dsimp only
@@ -700,9 +700,9 @@ private theorem slideR3_smooth_facts (D : LinkDiagram) (cfg : R3Config D) :
       (r3ConjSmooth D cfg (r3StateOf D cfg s oa ob oc)).forward h = smoothInvFwd D s h) := by
   let D' := slideR3 D cfg
   let n := D.crossings
-  have hab : cfg.a ≠ cfg.b := fun h => cfg.hab (congrArg Fin.val h)
-  have hac : cfg.a ≠ cfg.c := fun h => cfg.hac (congrArg Fin.val h)
-  have hbc : cfg.b ≠ cfg.c := fun h => cfg.hbc (congrArg Fin.val h)
+  have hab : cfg.a ≠ cfg.b := fun h => cfg.laws.hab (congrArg Fin.val h)
+  have hac : cfg.a ≠ cfg.c := fun h => cfg.laws.hac (congrArg Fin.val h)
+  have hbc : cfg.b ≠ cfg.c := fun h => cfg.laws.hbc (congrArg Fin.val h)
   let infoToHalf := r3InfoToHalf cfg
   let loc := r3Loc cfg
   let halfBij := r3Half cfg
@@ -737,14 +737,14 @@ private theorem slideR3_smooth_facts (D : LinkDiagram) (cfg : R3Config D) :
       by_cases h0 : ci = 0
       · subst h0; apply Fin.ext
         change (smoothInvFwd D (r3StateOf D cfg s oa ob oc) ⟨4 * cfg.a.val + r, _⟩).val = _
-        rw [smoothInvFwd_eval D (r3StateOf D cfg s oa ob oc) cfg.a r hr, cfg.signA]
+        rw [smoothInvFwd_eval D (r3StateOf D cfg s oa ob oc) cfg.a r hr, cfg.laws.signA]
         have hSa : r3StateOf D cfg s oa ob oc cfg.a =
             (if cfg.sign == .positive then !oa else oa) := ite_eq_left rfl
         rw [hSa, hOriMk oa]; rfl
       · by_cases h1 : ci = 1
         · subst h1; apply Fin.ext
           change (smoothInvFwd D (r3StateOf D cfg s oa ob oc) ⟨4 * cfg.b.val + r, _⟩).val = _
-          rw [smoothInvFwd_eval D (r3StateOf D cfg s oa ob oc) cfg.b r hr, cfg.signB]
+          rw [smoothInvFwd_eval D (r3StateOf D cfg s oa ob oc) cfg.b r hr, cfg.laws.signB]
           have hSb : r3StateOf D cfg s oa ob oc cfg.b =
               (if cfg.sign == .positive then !ob else ob) := by
             unfold r3StateOf setTriple; rw [ite_eq_right hab.symm, ite_eq_left rfl]
@@ -753,7 +753,7 @@ private theorem slideR3_smooth_facts (D : LinkDiagram) (cfg : R3Config D) :
             Fin.ext (by
               unfold infoToHalf r3InfoToHalf; dsimp only; rw [ite_eq_right h0, ite_eq_right h1])
           rw [hC]; apply Fin.ext
-          rw [smoothInvFwd_eval D (r3StateOf D cfg s oa ob oc) cfg.c r hr, cfg.signC]
+          rw [smoothInvFwd_eval D (r3StateOf D cfg s oa ob oc) cfg.c r hr, cfg.laws.signC]
           have hSc : r3StateOf D cfg s oa ob oc cfg.c =
               (if cfg.sign == .positive then !oc else oc) := by
             unfold r3StateOf setTriple
@@ -798,7 +798,7 @@ private theorem slideR3_smooth_facts (D : LinkDiagram) (cfg : R3Config D) :
       · subst h0; apply Fin.ext
         change (smoothInvFwd D' (r3StateOf D cfg s oa ob oc) ⟨4 * cfg.a.val + r, _⟩).val = _
         rw [smoothInvFwd_eval D' (r3StateOf D cfg s oa ob oc) cfg.a r hr]
-        have hSg : D'.signs cfg.a = cfg.sign := cfg.signA
+        have hSg : D'.signs cfg.a = cfg.sign := cfg.laws.signA
         have hSa : r3StateOf D cfg s oa ob oc cfg.a =
             (if cfg.sign == .positive then !oa else oa) := ite_eq_left rfl
         rw [hSg, hSa, hOriMk oa]; rfl
@@ -806,7 +806,7 @@ private theorem slideR3_smooth_facts (D : LinkDiagram) (cfg : R3Config D) :
         · subst h1; apply Fin.ext
           change (smoothInvFwd D' (r3StateOf D cfg s oa ob oc) ⟨4 * cfg.b.val + r, _⟩).val = _
           rw [smoothInvFwd_eval D' (r3StateOf D cfg s oa ob oc) cfg.b r hr]
-          have hSg : D'.signs cfg.b = cfg.sign := cfg.signB
+          have hSg : D'.signs cfg.b = cfg.sign := cfg.laws.signB
           have hSb : r3StateOf D cfg s oa ob oc cfg.b =
               (if cfg.sign == .positive then !ob else ob) := by
             unfold r3StateOf setTriple; rw [ite_eq_right hab.symm, ite_eq_left rfl]
@@ -817,7 +817,7 @@ private theorem slideR3_smooth_facts (D : LinkDiagram) (cfg : R3Config D) :
           rw [hC]; apply Fin.ext
           change (smoothInvFwd D' (r3StateOf D cfg s oa ob oc) ⟨4 * cfg.c.val + r, _⟩).val = _
           rw [smoothInvFwd_eval D' (r3StateOf D cfg s oa ob oc) cfg.c r hr]
-          have hSg : D'.signs cfg.c = cfg.sign := cfg.signC
+          have hSg : D'.signs cfg.c = cfg.sign := cfg.laws.signC
           have hSc : r3StateOf D cfg s oa ob oc cfg.c =
               (if cfg.sign == .positive then !oc else oc) := by
             unfold r3StateOf setTriple
@@ -981,9 +981,9 @@ theorem bracket_slideR3 (D : LinkDiagram) (cfg : R3Config D) :
   let D' := slideR3 D cfg
   let n := D.crossings
   have hPosC : 0 < n := by have := cfg.a.isLt; omega0
-  have hab : cfg.a ≠ cfg.b := fun h => cfg.hab (congrArg Fin.val h)
-  have hac : cfg.a ≠ cfg.c := fun h => cfg.hac (congrArg Fin.val h)
-  have hbc : cfg.b ≠ cfg.c := fun h => cfg.hbc (congrArg Fin.val h)
+  have hab : cfg.a ≠ cfg.b := fun h => cfg.laws.hab (congrArg Fin.val h)
+  have hac : cfg.a ≠ cfg.c := fun h => cfg.laws.hac (congrArg Fin.val h)
+  have hbc : cfg.b ≠ cfg.c := fun h => cfg.laws.hbc (congrArg Fin.val h)
   -- Group both brackets by the 8 combinations at `(cfg.a, cfg.b, cfg.c)` and compare term-by-term!
   unfold bracket
   change sumStates n (stateTerm D') = sumStates n (stateTerm D)

@@ -26,7 +26,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
 import Purelib.Data.Gaussian.Norm.Basic

@@ -39,7 +39,6 @@ import Purelib.Riemann.Integration.PreparedPairedModelAccuracy
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Normalization.InverseRootPrimitive
 import Purelib.Riemann.Integration.PreparedModelAccuracy
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
@@ -185,7 +184,8 @@ theorem primitive_area_error_le (paired : PairedBoundaryParent request parent ot
         (24 * ((PreparedNewtonBandSamples.Sample.preparedDensity request.sample fixed request.error +
           PreparedNewtonBandSamples.Sample.preparedDensity request.sample otherProfile request.error) *
             PreparedPrimitiveRequests.movement parent) *
-          max first.2.2.bound second.2.2.bound + 16 * (max first.2.2.bound second.2.2.bound)^2) := by
+          max first.comparison.bound second.comparison.bound +
+            16 * (max first.comparison.bound second.comparison.bound)^2) := by
   have estimate := Norm.Sum.Indexed.normSq_sumFin_le
     (fun edge : Fin (PreparedNewtonPairedIncrements.PairedBoundaryParent.increments paired).length =>
       edgeArea (paired.primitiveVertex first second edge.val)
@@ -231,7 +231,8 @@ theorem primitive_trace_area_error_le (paired : PairedBoundaryParent request par
         (24 * ((PreparedNewtonBandSamples.Sample.preparedDensity request.sample fixed request.error +
           PreparedNewtonBandSamples.Sample.preparedDensity request.sample otherProfile request.error) *
             PreparedPrimitiveRequests.movement parent) *
-          max first.2.2.bound second.2.2.bound + 16 * (max first.2.2.bound second.2.2.bound)^2) := by
+          max first.comparison.bound second.comparison.bound +
+            16 * (max first.comparison.bound second.comparison.bound)^2) := by
   have bounded := paired.primitive_area_error_le otherProfile first second
   rw [paired.numerical_area_readback] at bounded
   exact bounded

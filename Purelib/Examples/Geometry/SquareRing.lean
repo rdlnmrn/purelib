@@ -12,7 +12,7 @@ import Purelib.Tactic.Ring
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Triangulation
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing
-import Purelib.Integration.Partition.Interval.Chain -- shake: keep
+import Purelib.Data.Rat.Interval.Partition.Chain -- shake: keep
 -- The accepted check reduces the bounded occurrence-matching table.
 import Purelib.Topology.Surface.Triangulation.Incidence.Permutation -- shake: keep
 import Purelib.Data.List.Permutation -- shake: keep

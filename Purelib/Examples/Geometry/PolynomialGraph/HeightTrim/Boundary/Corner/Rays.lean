@@ -8,6 +8,7 @@ import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Cap.Sewn
 import Purelib.Data.Fin.Cases
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
+public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Cap.Clock
 
 /-! # The exact projective rays of the original capped height trim -/
 

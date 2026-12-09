@@ -2,6 +2,7 @@ module
 
 import Purelib.Polynomial.Laurent.Toeplitz.Shift
 import Purelib.System.IO
+import Purelib.RootIsolation.Multiplicity.Circle.Comparison.Shift
 
 /-!
 # Original shifted inventories and actual Laurent recurrence indices

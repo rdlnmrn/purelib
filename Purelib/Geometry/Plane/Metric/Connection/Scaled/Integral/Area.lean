@@ -71,6 +71,50 @@ variable {parameter : Rational} {faceMetric : Metric.Field} {facePartials : Metr
   {faceFactor : DeterminantFactor.Factorization faceMetric parameter faceDensity}
   {faceScaled : Scaled faceCurvature faceFactor}
 
+namespace SameChartArea
+
+set_option genInjectivity false in
+/-- Rational coefficient identities linking one cell metric to the face metric in the same chart. -/
+structure MetricIdentities (first last : Metric.Field) : Prop where
+  /-- The original first metric coefficients agree as rational expressions in the same chart. -/
+  xx : first.xx.Identity last.xx
+  /-- The original mixed metric coefficients agree as rational expressions in the same chart. -/
+  xy : first.xy.Identity last.xy
+  /-- The original last metric coefficients agree as rational expressions in the same chart. -/
+  yy : first.yy.Identity last.yy
+
+set_option genInjectivity false in
+/-- Pointwise region domain, metric admissions and retained curvature value caches at one box point. -/
+structure PointJets {cellMetric : Metric.Field} {cellPartials : Metric.Field.Expressions cellMetric}
+    (cellConnection : Metric.Connection.Expressions cellMetric cellPartials)
+    {targetMetric : Metric.Field} {targetPartials : Metric.Field.Expressions targetMetric}
+    (targetConnection : Metric.Connection.Expressions targetMetric targetPartials)
+    (region : RationalMap) (point : Canonical) where
+  /-- The original region map is defined at this box point, including collapsed boundaries. -/
+  regionDefined : region.Defined ⟨point.re, point.im⟩
+  /-- The original cell metric is admitted at the actual region point. -/
+  cellAdmitted : cellMetric.Admitted (region.eval ⟨point.re, point.im⟩)
+  /-- The original face metric is admitted at that same actual region point. -/
+  faceAdmitted : targetMetric.Admitted (region.eval ⟨point.re, point.im⟩)
+  /-- Both cell derivatives and curvature retain their complete original value cache at that same point. -/
+  cellValues : Metric.Curvature.Values cellConnection (region.eval ⟨point.re, point.im⟩) cellAdmitted
+  /-- Both face derivatives and curvature retain their complete original value cache at that same point. -/
+  faceValues : Metric.Curvature.Values targetConnection (region.eval ⟨point.re, point.im⟩) faceAdmitted
+
+set_option genInjectivity false in
+/-- Pointwise cell and face density-domain and positivity witnesses at one mapped region point. -/
+structure PointDensities (cellDensity targetDensity : RationalFunction 2) (point : Point Rational) : Prop where
+  /-- The original cell density denominator is genuinely nonzero at the actual region point. -/
+  cellDefined : cellDensity.Defined (Point.environment point)
+  /-- The original face density denominator is genuinely nonzero at that same point. -/
+  faceDefined : targetDensity.Defined (Point.environment point)
+  /-- The original cell density has its actual positive reading at that point. -/
+  cellPositive : 0 < cellDensity.eval (Point.environment point)
+  /-- The original face density has its actual positive reading at that same point. -/
+  facePositive : 0 < targetDensity.eval (Point.environment point)
+
+end SameChartArea
+
 set_option genInjectivity false in
 /-- Actual same-chart, equal-parameter metric identities attach original area programmes to their original face metric.
 
@@ -87,43 +131,86 @@ structure SameChartArea
     (faceScaled : Scaled faceCurvature faceFactor) where
   /-- Every original cell has the same actual quadratic parameter as the original face. -/
   parameters : ∀ cell, frameParameters cell = parameter
-  /-- The original first metric coefficients agree as rational expressions in the same chart. -/
-  xx : ∀ cell, (metrics cell).xx.Identity faceMetric.xx
-  /-- The original mixed metric coefficients agree as rational expressions in the same chart. -/
-  xy : ∀ cell, (metrics cell).xy.Identity faceMetric.xy
-  /-- The original last metric coefficients agree as rational expressions in the same chart. -/
-  yy : ∀ cell, (metrics cell).yy.Identity faceMetric.yy
-  /-- The original region map is defined throughout its actual parameter box, including collapsed boundaries. -/
-  regionDefined : ∀ cell (point : Canonical), (boxes cell).Contains point →
-    (maps cell).Defined ⟨point.re, point.im⟩
-  /-- The original cell metric is admitted at every actual region point. -/
-  cellAdmitted : ∀ cell (point : Canonical), (boxes cell).Contains point →
-    (metrics cell).Admitted ((maps cell).eval ⟨point.re, point.im⟩)
-  /-- The original face metric is admitted at those same actual region points. -/
-  faceAdmitted : ∀ cell (point : Canonical), (boxes cell).Contains point →
-    faceMetric.Admitted ((maps cell).eval ⟨point.re, point.im⟩)
-  /-- Both cell derivatives and curvature retain their complete original value cache at that same point. -/
-  cellValues : ∀ cell (point : Canonical) (inside : (boxes cell).Contains point),
-    Metric.Curvature.Values (connections cell) ((maps cell).eval ⟨point.re, point.im⟩)
-      (cellAdmitted cell point inside)
-  /-- Both face derivatives and curvature retain their complete original value cache at that same point. -/
-  faceValues : ∀ cell (point : Canonical) (inside : (boxes cell).Contains point),
-    Metric.Curvature.Values faceConnections ((maps cell).eval ⟨point.re, point.im⟩)
-      (faceAdmitted cell point inside)
-  /-- The original cell density denominator is genuinely nonzero at the actual region point. -/
-  cellDefined : ∀ cell (point : Canonical), (boxes cell).Contains point →
-    (densities cell).Defined (Point.environment ((maps cell).eval ⟨point.re, point.im⟩))
-  /-- The original face density denominator is genuinely nonzero at that same point. -/
-  faceDefined : ∀ cell (point : Canonical), (boxes cell).Contains point →
-    faceDensity.Defined (Point.environment ((maps cell).eval ⟨point.re, point.im⟩))
-  /-- The original cell density has its actual positive reading on the retained box domain. -/
-  cellPositive : ∀ cell (point : Canonical), (boxes cell).Contains point →
-    0 < (densities cell).eval (Point.environment ((maps cell).eval ⟨point.re, point.im⟩))
-  /-- The original face density has its actual positive reading on that same domain. -/
-  facePositive : ∀ cell (point : Canonical), (boxes cell).Contains point →
-    0 < faceDensity.eval (Point.environment ((maps cell).eval ⟨point.re, point.im⟩))
+  /-- Actual rational metric identities linking each cell metric to the face metric. -/
+  identities : ∀ cell, SameChartArea.MetricIdentities (metrics cell) faceMetric
+  /-- Pointwise region domains, metric admissions and curvature value caches across each closed box. -/
+  jets : ∀ cell (point : Canonical), (boxes cell).Contains point →
+    SameChartArea.PointJets (connections cell) faceConnections (maps cell) point
+  /-- Pointwise cell and face density-domain and positivity witnesses across each closed box. -/
+  pointDensities : ∀ cell (point : Canonical), (boxes cell).Contains point →
+    SameChartArea.PointDensities (densities cell) faceDensity ((maps cell).eval ⟨point.re, point.im⟩)
 
 namespace SameChartArea
+
+/-- The original first metric coefficients agree as rational expressions in the same chart. -/
+theorem xx (view : SameChartArea input faceScaled) (cell : Fin count) :
+    (metrics cell).xx.Identity faceMetric.xx :=
+  (view.identities cell).xx
+
+/-- The original mixed metric coefficients agree as rational expressions in the same chart. -/
+theorem xy (view : SameChartArea input faceScaled) (cell : Fin count) :
+    (metrics cell).xy.Identity faceMetric.xy :=
+  (view.identities cell).xy
+
+/-- The original last metric coefficients agree as rational expressions in the same chart. -/
+theorem yy (view : SameChartArea input faceScaled) (cell : Fin count) :
+    (metrics cell).yy.Identity faceMetric.yy :=
+  (view.identities cell).yy
+
+/-- The original region map is defined throughout its actual parameter box, including collapsed boundaries. -/
+theorem regionDefined (view : SameChartArea input faceScaled) (cell : Fin count) (point : Canonical)
+    (inside : (boxes cell).Contains point) : (maps cell).Defined ⟨point.re, point.im⟩ :=
+  (view.jets cell point inside).regionDefined
+
+/-- The original cell metric is admitted at every actual region point. -/
+theorem cellAdmitted (view : SameChartArea input faceScaled) (cell : Fin count) (point : Canonical)
+    (inside : (boxes cell).Contains point) :
+    (metrics cell).Admitted ((maps cell).eval ⟨point.re, point.im⟩) :=
+  (view.jets cell point inside).cellAdmitted
+
+/-- The original face metric is admitted at those same actual region points. -/
+theorem faceAdmitted (view : SameChartArea input faceScaled) (cell : Fin count) (point : Canonical)
+    (inside : (boxes cell).Contains point) :
+    faceMetric.Admitted ((maps cell).eval ⟨point.re, point.im⟩) :=
+  (view.jets cell point inside).faceAdmitted
+
+/-- Both cell derivatives and curvature retain their complete original value cache at that same point. -/
+abbrev cellValues (view : SameChartArea input faceScaled) (cell : Fin count) (point : Canonical)
+    (inside : (boxes cell).Contains point) :
+    Metric.Curvature.Values (connections cell) ((maps cell).eval ⟨point.re, point.im⟩)
+      (view.cellAdmitted cell point inside) :=
+  (view.jets cell point inside).cellValues
+
+/-- Both face derivatives and curvature retain their complete original value cache at that same point. -/
+abbrev faceValues (view : SameChartArea input faceScaled) (cell : Fin count) (point : Canonical)
+    (inside : (boxes cell).Contains point) :
+    Metric.Curvature.Values faceConnections ((maps cell).eval ⟨point.re, point.im⟩)
+      (view.faceAdmitted cell point inside) :=
+  (view.jets cell point inside).faceValues
+
+/-- The original cell density denominator is genuinely nonzero at the actual region point. -/
+theorem cellDefined (view : SameChartArea input faceScaled) (cell : Fin count) (point : Canonical)
+    (inside : (boxes cell).Contains point) :
+    (densities cell).Defined (Point.environment ((maps cell).eval ⟨point.re, point.im⟩)) :=
+  (view.pointDensities cell point inside).cellDefined
+
+/-- The original face density denominator is genuinely nonzero at that same point. -/
+theorem faceDefined (view : SameChartArea input faceScaled) (cell : Fin count) (point : Canonical)
+    (inside : (boxes cell).Contains point) :
+    faceDensity.Defined (Point.environment ((maps cell).eval ⟨point.re, point.im⟩)) :=
+  (view.pointDensities cell point inside).faceDefined
+
+/-- The original cell density has its actual positive reading on the retained box domain. -/
+theorem cellPositive (view : SameChartArea input faceScaled) (cell : Fin count) (point : Canonical)
+    (inside : (boxes cell).Contains point) :
+    0 < (densities cell).eval (Point.environment ((maps cell).eval ⟨point.re, point.im⟩)) :=
+  (view.pointDensities cell point inside).cellPositive
+
+/-- The original face density has its actual positive reading on that same domain. -/
+theorem facePositive (view : SameChartArea input faceScaled) (cell : Fin count) (point : Canonical)
+    (inside : (boxes cell).Contains point) :
+    0 < faceDensity.eval (Point.environment ((maps cell).eval ⟨point.re, point.im⟩)) :=
+  (view.pointDensities cell point inside).facePositive
 
 /-- Read the same original face determinant certificate at a genuinely equal original cell parameter. -/
 theorem factorAt (view : SameChartArea input faceScaled) (cell : Fin count) :
@@ -330,6 +417,154 @@ end SameChartArea
 
 end SameChart
 
+namespace ChartArea
+
+set_option genInjectivity false in
+/-- Retained derivative, curvature, determinant-factor and scaled-connection banks for one metric and parameter. -/
+structure ScaledMetric (metric : Metric.Field) (parameter : Rational) where
+  /-- The retained metric first-derivative bank. -/
+  partials : Metric.Field.Expressions metric
+  /-- The retained metric connection-expression bank. -/
+  connection : Metric.Connection.Expressions metric partials
+  /-- The retained metric curvature-expression bank. -/
+  curvature : Metric.Curvature.Expressions connection
+  /-- The retained signed determinant-density expression. -/
+  density : RationalFunction 2
+  /-- The retained determinant factorization at the cell parameter. -/
+  factor : DeterminantFactor.Factorization metric parameter density
+  /-- The retained scaled curvature and connection-form cache. -/
+  scaled : Scaled curvature factor
+
+set_option genInjectivity false in
+/-- Retained outer chart map, derivative tables and metric pullback for one cell. -/
+structure OuterChart (physicalMetric : Metric.Field) where
+  /-- The retained actual outer chart map. -/
+  map : RationalMap
+  /-- The original first and second banks of that outer chart. -/
+  expressions : RationalMap.Expressions map
+  /-- The original outer chart third-derivative table. -/
+  third : RationalMap.ThirdDerivatives expressions
+  /-- The actual original metric pullback through that chart. -/
+  pullback : Metric.Field.Pullback physicalMetric expressions
+
+set_option genInjectivity false in
+/-- Actual rational coefficient identities between two metric fields in the same chart. -/
+structure MetricIdentities (first last : Metric.Field) : Prop where
+  /-- Actual first-coefficient identity preserving the independent original metric owners. -/
+  xx : first.xx.Identity last.xx
+  /-- Actual mixed-coefficient identity preserving the independent original metric owners. -/
+  xy : first.xy.Identity last.xy
+  /-- Actual last-coefficient identity preserving the independent original metric owners. -/
+  yy : first.yy.Identity last.yy
+
+set_option genInjectivity false in
+/-- Pointwise region, chart-jet, third-derivative and curvature value caches at one box point. -/
+structure PointJets {metric : Metric.Field} {partials : Metric.Field.Expressions metric}
+    (connection : Metric.Connection.Expressions metric partials)
+    {physicalMetric : Metric.Field} {physicalPartials : Metric.Field.Expressions physicalMetric}
+    (physicalConnection : Metric.Connection.Expressions physicalMetric physicalPartials)
+    (outer : OuterChart physicalMetric)
+    {localPartials : Metric.Field.Expressions outer.pullback.source}
+    (localConnection : Metric.Connection.Expressions outer.pullback.source localPartials)
+    (region : RationalMap) (point : Canonical) where
+  /-- The original forward region map is defined at this box point. -/
+  regionDefined : region.Defined ⟨point.re, point.im⟩
+  /-- The actual outer chart is admitted at the original region point. -/
+  chartAdmitted : outer.expressions.Admitted (region.eval ⟨point.re, point.im⟩)
+  /-- The actual retained outer chart differential at that original point. -/
+  chartData : RationalMap.Differential outer.expressions (region.eval ⟨point.re, point.im⟩) chartAdmitted
+  /-- The original third-jet value cache over that retained differential. -/
+  thirdValues : outer.third.Values chartData
+  /-- The original native metric is admitted at its actual region point. -/
+  cellAdmitted : metric.Admitted (region.eval ⟨point.re, point.im⟩)
+  /-- The retained original native curvature values at that point. -/
+  cellValues : Metric.Curvature.Values connection (region.eval ⟨point.re, point.im⟩) cellAdmitted
+  /-- The original physical metric is admitted at the actual retained chart image. -/
+  physicalAdmitted : physicalMetric.Admitted chartData.image
+  /-- The retained original physical curvature values at that image. -/
+  physicalValues : Metric.Curvature.Values physicalConnection chartData.image physicalAdmitted
+  /-- The retained original local curvature values on the literal pullback owner. -/
+  localValues : Metric.Curvature.Values localConnection (region.eval ⟨point.re, point.im⟩)
+    (outer.pullback.source_admitted chartData physicalAdmitted)
+
+set_option genInjectivity false in
+/-- Pointwise density-domain and positivity certificates for native, pullback and physical metrics. -/
+structure PointDensities (cellDensity localDensity physicalDensity : RationalFunction 2)
+    (sourcePoint chartImage : Point Rational) : Prop where
+  /-- The original cell density denominator is nonzero at the actual region point. -/
+  cellDefined : cellDensity.Defined (Point.environment sourcePoint)
+  /-- The original local density denominator is nonzero at that same point. -/
+  localDefined : localDensity.Defined (Point.environment sourcePoint)
+  /-- The original physical density denominator is nonzero at the actual chart image. -/
+  physicalDefined : physicalDensity.Defined (Point.environment chartImage)
+  /-- The original cell density reading is genuinely positive at that point. -/
+  cellPositive : 0 < cellDensity.eval (Point.environment sourcePoint)
+  /-- The original local density reading is genuinely positive at that same point. -/
+  localPositive : 0 < localDensity.eval (Point.environment sourcePoint)
+  /-- The original physical density reading is genuinely positive at the actual chart image. -/
+  physicalPositive : 0 < physicalDensity.eval (Point.environment chartImage)
+
+set_option genInjectivity false in
+/-- Retained forward composite region map, derivative bank and chart-product readbacks for one cell. -/
+structure CompositeMap (box : Box) {region : RationalMap} (regionExpressions : RationalMap.Expressions region)
+    (chartImage : ∀ (point : Canonical), box.Contains point → Point Rational)
+    (chartJacobian : ∀ (point : Canonical), box.Contains point → Matrix2 Rational) where
+  /-- The original forward composite region map in the physical chart. -/
+  map : RationalMap
+  /-- The original first and second banks of that composite map. -/
+  expressions : RationalMap.Expressions map
+  /-- The composite map is defined on the whole original closed box. -/
+  defined : ∀ (point : Canonical), box.Contains point → map.Defined ⟨point.re, point.im⟩
+  /-- The original composite map reads the genuine retained chart image. -/
+  image : ∀ (point : Canonical) (inside : box.Contains point), map.eval ⟨point.re, point.im⟩ = chartImage point inside
+  /-- The whole original composite Jacobian is the true chart-times-region Jacobian product. -/
+  jacobian : ∀ (point : Canonical) (inside : box.Contains point),
+    Matrix2.RationalFunctions.eval (Point.environment ⟨point.re, point.im⟩) expressions.jacobian =
+      Matrix2.mul (chartJacobian point inside)
+        (Matrix2.RationalFunctions.eval (Point.environment ⟨point.re, point.im⟩) regionExpressions.jacobian)
+
+set_option genInjectivity false in
+/-- Retained signed orientation unit and chart-determinant positivity for one cell. -/
+structure Orientation (box : Box) (chartFactor : ∀ (point : Canonical), box.Contains point → Rational) where
+  /-- The retained signed orientation of the actual chart. -/
+  sign : Rational
+  /-- The original orientation is a true signed unit. -/
+  square : sign * sign = 1
+  /-- The signed actual chart determinant is genuinely positive across the box. -/
+  positive : ∀ (point : Canonical) (inside : box.Contains point), 0 < sign * chartFactor point inside
+
+set_option genInjectivity false in
+/-- Complete per-cell physical chart, curvature, composite and orientation bundle. -/
+structure Cell {metric : Metric.Field} {partials : Metric.Field.Expressions metric}
+    (connection : Metric.Connection.Expressions metric partials)
+    (parameter : Rational) (density : RationalFunction 2)
+    (box : Box) {region : RationalMap} (regionExpressions : RationalMap.Expressions region) where
+  /-- The original physical metric in this retained cell chart. -/
+  physicalMetric : Metric.Field
+  /-- The retained physical derivative, curvature, factor and scaled-connection chain. -/
+  physical : ScaledMetric physicalMetric parameter
+  /-- The retained outer chart map, derivative banks and metric pullback. -/
+  chart : OuterChart physicalMetric
+  /-- The retained local derivative, curvature, factor and scaled-connection chain on the pullback metric. -/
+  localMetric : ScaledMetric chart.pullback.source parameter
+  /-- Actual rational metric identities linking the original native metric to the literal pullback metric. -/
+  identities : MetricIdentities metric chart.pullback.source
+  /-- Pointwise region, chart-jet, third-jet and curvature value caches across the closed box. -/
+  jets : ∀ (point : Canonical), box.Contains point →
+    PointJets connection physical.connection chart localMetric.connection region point
+  /-- Pointwise native, local and physical density-domain and positivity witnesses across the closed box. -/
+  densities : ∀ (point : Canonical) (inside : box.Contains point),
+    PointDensities density localMetric.density physical.density
+      (region.eval ⟨point.re, point.im⟩) (jets point inside).chartData.image
+  /-- The retained forward composite map, derivative bank and Jacobian-product laws. -/
+  composite : CompositeMap box regionExpressions
+    (fun point inside => (jets point inside).chartData.image)
+    (fun point inside => (jets point inside).chartData.jacobian)
+  /-- The retained signed chart orientation and determinant-positivity laws. -/
+  orientation : Orientation box (fun point inside => (jets point inside).chartData.factor)
+
+end ChartArea
+
 set_option genInjectivity false in
 /-- Actual chart and curvature caches interpret original cell programmes in their retained physical charts.
 
@@ -342,127 +577,19 @@ construction operands; no Integrates or curvature-equality conclusion is a field
 -/
 structure ChartArea
     (input : Scaled.Sources scaled boxes horizontal vertical maps expressions families curlScales areas programs) where
-  /-- The original physical metric in each retained cell chart. -/
-  physicalMetrics : Fin count → Metric.Field
-  /-- The actual original physical metric first banks. -/
-  physicalPartials : ∀ cell, Metric.Field.Expressions (physicalMetrics cell)
-  /-- The actual original physical connection banks. -/
-  physicalConnections : ∀ cell, Metric.Connection.Expressions (physicalMetrics cell) (physicalPartials cell)
-  /-- The original physical curvature expression banks. -/
-  physicalCurvatures : ∀ cell, Metric.Curvature.Expressions (physicalConnections cell)
-  /-- The original physical signed density expressions. -/
-  physicalDensities : Fin count → RationalFunction 2
-  /-- Each physical factor retains the same parameter as its original native cell. -/
-  physicalFactors : ∀ cell, DeterminantFactor.Factorization
-    (physicalMetrics cell) (frameParameters cell) (physicalDensities cell)
-  /-- The actual original physical scaled curvature caches. -/
-  physicalScaled : ∀ cell, Scaled (physicalCurvatures cell) (physicalFactors cell)
-  /-- The retained actual outer chart maps. -/
-  charts : Fin count → RationalMap
-  /-- The original first and second banks of those same outer charts. -/
-  chartExpressions : ∀ cell, RationalMap.Expressions (charts cell)
-  /-- The actual original metric pullbacks through those charts. -/
-  pullbacks : ∀ cell, Metric.Field.Pullback (physicalMetrics cell) (chartExpressions cell)
-  /-- The retained first metric banks on the literal original pullback fields. -/
-  localPartials : ∀ cell, Metric.Field.Expressions (pullbacks cell).source
-  /-- The retained local connection banks on those same pullback fields. -/
-  localConnections : ∀ cell, Metric.Connection.Expressions (pullbacks cell).source (localPartials cell)
-  /-- The retained local curvature expression banks. -/
-  localCurvatures : ∀ cell, Metric.Curvature.Expressions (localConnections cell)
-  /-- The retained original local signed density expressions. -/
-  localDensities : Fin count → RationalFunction 2
-  /-- The actual local factors retain each original cell parameter. -/
-  localFactors : ∀ cell, DeterminantFactor.Factorization
-    (pullbacks cell).source (frameParameters cell) (localDensities cell)
-  /-- The actual original local scaled curvature caches. -/
-  localScaled : ∀ cell, Scaled (localCurvatures cell) (localFactors cell)
-  /-- Actual first-coefficient identities preserve the independent original native metric owners. -/
-  xx : ∀ cell, (metrics cell).xx.Identity (pullbacks cell).source.xx
-  /-- Actual mixed-coefficient identities preserve the independent original native metric owners. -/
-  xy : ∀ cell, (metrics cell).xy.Identity (pullbacks cell).source.xy
-  /-- Actual last-coefficient identities preserve the independent original native metric owners. -/
-  yy : ∀ cell, (metrics cell).yy.Identity (pullbacks cell).source.yy
-  /-- The original forward region maps are defined on their full closed parameter boxes. -/
-  regionDefined : ∀ cell (point : Canonical), (boxes cell).Contains point →
-    (maps cell).Defined ⟨point.re, point.im⟩
-  /-- The actual outer charts are admitted at the original region points. -/
-  chartAdmitted : ∀ cell (point : Canonical), (boxes cell).Contains point →
-    (chartExpressions cell).Admitted ((maps cell).eval ⟨point.re, point.im⟩)
-  /-- The actual retained outer chart differentials at those same original points. -/
-  chartData : ∀ cell (point : Canonical) (inside : (boxes cell).Contains point),
-    RationalMap.Differential (chartExpressions cell) ((maps cell).eval ⟨point.re, point.im⟩)
-      (chartAdmitted cell point inside)
-  /-- The original outer chart third-derivative tables. -/
-  third : ∀ cell, RationalMap.ThirdDerivatives (chartExpressions cell)
-  /-- The original third-jet value caches over those same retained differentials. -/
-  thirdValues : ∀ cell (point : Canonical) (inside : (boxes cell).Contains point),
-    (third cell).Values (chartData cell point inside)
-  /-- The original native metrics are admitted at their actual region points. -/
-  cellAdmitted : ∀ cell (point : Canonical), (boxes cell).Contains point →
-    (metrics cell).Admitted ((maps cell).eval ⟨point.re, point.im⟩)
-  /-- The retained original native curvature values. -/
-  cellValues : ∀ cell (point : Canonical) (inside : (boxes cell).Contains point),
-    Metric.Curvature.Values (connections cell) ((maps cell).eval ⟨point.re, point.im⟩)
-      (cellAdmitted cell point inside)
-  /-- The original physical metrics are admitted at the actual retained chart images. -/
-  physicalAdmitted : ∀ cell (point : Canonical) (inside : (boxes cell).Contains point),
-    (physicalMetrics cell).Admitted (chartData cell point inside).image
-  /-- The retained original physical curvature values. -/
-  physicalValues : ∀ cell (point : Canonical) (inside : (boxes cell).Contains point),
-    Metric.Curvature.Values (physicalConnections cell) (chartData cell point inside).image
-      (physicalAdmitted cell point inside)
-  /-- The retained original local curvature values on the literal pullback owners. -/
-  localValues : ∀ cell (point : Canonical) (inside : (boxes cell).Contains point),
-    Metric.Curvature.Values (localConnections cell) ((maps cell).eval ⟨point.re, point.im⟩)
-      ((pullbacks cell).source_admitted (chartData cell point inside) (physicalAdmitted cell point inside))
-  /-- The original cell density denominators are nonzero at actual region points. -/
-  cellDefined : ∀ cell (point : Canonical), (boxes cell).Contains point →
-    (densities cell).Defined (Point.environment ((maps cell).eval ⟨point.re, point.im⟩))
-  /-- The original local density denominators are nonzero at those same points. -/
-  localDefined : ∀ cell (point : Canonical), (boxes cell).Contains point →
-    (localDensities cell).Defined (Point.environment ((maps cell).eval ⟨point.re, point.im⟩))
-  /-- The original physical density denominators are nonzero at actual chart images. -/
-  physicalDefined : ∀ cell (point : Canonical) (inside : (boxes cell).Contains point),
-    (physicalDensities cell).Defined (Point.environment (chartData cell point inside).image)
-  /-- The original cell density readings are genuinely positive on the actual box domain. -/
-  cellPositive : ∀ cell (point : Canonical), (boxes cell).Contains point →
-    0 < (densities cell).eval (Point.environment ((maps cell).eval ⟨point.re, point.im⟩))
-  /-- The original local density readings are genuinely positive on that same domain. -/
-  localPositive : ∀ cell (point : Canonical), (boxes cell).Contains point →
-    0 < (localDensities cell).eval (Point.environment ((maps cell).eval ⟨point.re, point.im⟩))
-  /-- The original physical density readings are genuinely positive at actual chart images. -/
-  physicalPositive : ∀ cell (point : Canonical) (inside : (boxes cell).Contains point),
-    0 < (physicalDensities cell).eval (Point.environment (chartData cell point inside).image)
-  /-- The original forward composite region maps in the physical charts. -/
-  composites : Fin count → RationalMap
-  /-- The original first and second banks of those same composites. -/
-  compositeExpressions : ∀ cell, RationalMap.Expressions (composites cell)
-  /-- The same composites are defined on the whole original closed box. -/
-  compositeDefined : ∀ cell (point : Canonical), (boxes cell).Contains point →
-    (composites cell).Defined ⟨point.re, point.im⟩
-  /-- The original composite maps read the genuine retained chart images. -/
-  compositeImage : ∀ cell (point : Canonical) (inside : (boxes cell).Contains point),
-    (composites cell).eval ⟨point.re, point.im⟩ = (chartData cell point inside).image
-  /-- The whole original composite Jacobian is the true chart-times-region Jacobian product. -/
-  compositeJacobian : ∀ cell (point : Canonical) (inside : (boxes cell).Contains point),
-    Matrix2.RationalFunctions.eval (Point.environment ⟨point.re, point.im⟩) (compositeExpressions cell).jacobian =
-      Matrix2.mul (chartData cell point inside).jacobian
-        (Matrix2.RationalFunctions.eval (Point.environment ⟨point.re, point.im⟩) (expressions cell).jacobian)
-  /-- The retained signed orientation of each actual chart. -/
-  orientation : Fin count → Rational
-  /-- Each original orientation is a true signed unit. -/
-  orientationSquare : ∀ cell, orientation cell * orientation cell = 1
-  /-- The signed actual chart determinant is genuinely positive. -/
-  orientationPositive : ∀ cell (point : Canonical) (inside : (boxes cell).Contains point),
-    0 < orientation cell * (chartData cell point inside).factor
+  /-- The retained per-cell physical chart, curvature, composite and orientation bundles. -/
+  cells : ∀ cell : Fin count, ChartArea.Cell (connections cell) (frameParameters cell) (densities cell)
+    (boxes cell) (expressions cell)
 
 namespace ChartArea
 
 /-- The actual pullback admits the same original region point without a global density extension. -/
 theorem localAdmitted (view : ChartArea input) (cell : Fin count)
     (point : Canonical) (inside : (boxes cell).Contains point) :
-    (view.pullbacks cell).source.Admitted ((maps cell).eval ⟨point.re, point.im⟩) :=
-  (view.pullbacks cell).source_admitted (view.chartData cell point inside) (view.physicalAdmitted cell point inside)
+    (view.cells cell).chart.pullback.source.Admitted ((maps cell).eval ⟨point.re, point.im⟩) :=
+  (view.cells cell).chart.pullback.source_admitted
+    ((view.cells cell).jets point inside).chartData
+    ((view.cells cell).jets point inside).physicalAdmitted
 
 /-- The original native-side programme admits the same side in the actual chart-pullback metric.
 
@@ -478,7 +605,7 @@ theorem side_admitted (view : ChartArea input) (cell : Fin count) (side : Fin 4)
     (admitted : ((programs.get cell).get side).Admits
       (RationalForm.coefficient (scaled cell).forms curve differential)) :
     ((programs.get cell).get side).Admits
-      (RationalForm.coefficient (view.localScaled cell).forms curve differential) := by
+      (RationalForm.coefficient (view.cells cell).localMetric.scaled.forms curve differential) := by
   apply admitted.congr
   intro time lower upper
   obtain ⟨point, velocity, _, onSide, _, curvePoint, _⟩ := geometry time lower upper
@@ -488,11 +615,13 @@ theorem side_admitted (view : ChartArea input) (cell : Fin count) (side : Fin 4)
     rewrite [onSide]
     exact Box.contains_line (Corners.sideStart_inside (boxes cell) side) (Corners.sideFinish_inside (boxes cell) side)
       ⟨lower, upper⟩
-  have values := Scaled.value_eq_of_identities (view.cellValues cell original inside).differential
-    (view.localValues cell original inside).differential (scaled cell) (view.localScaled cell)
-    (view.xx cell) (view.xy cell) (view.yy cell) (view.cellDefined cell original inside)
-    (view.localDefined cell original inside) (view.cellPositive cell original inside)
-    (view.localPositive cell original inside)
+  let cellView := view.cells cell
+  let jet := cellView.jets original inside
+  let densityData := cellView.densities original inside
+  have values := Scaled.value_eq_of_identities jet.cellValues.differential
+    jet.localValues.differential (scaled cell) cellView.localMetric.scaled
+    cellView.identities.xx cellView.identities.xy cellView.identities.yy densityData.cellDefined
+    densityData.localDefined densityData.cellPositive densityData.localPositive
     ⟨(differential.tangent time).re, (differential.tangent time).im⟩
   dsimp only [RationalForm.coefficient]
   rewrite [curvePoint]
@@ -500,20 +629,40 @@ theorem side_admitted (view : ChartArea input) (cell : Fin count) (side : Fin 4)
 
 /-- The original local source-bank type retains each actual original cell parameter. -/
 abbrev Source (view : ChartArea input) :=
-  Scaled.Sources view.localScaled boxes horizontal vertical maps expressions
+  Scaled.Sources (fun cell => (view.cells cell).localMetric.scaled) boxes horizontal vertical maps expressions
     families curlScales areas programs
 
 /-- Genuine native metric identities retain the original bank under its actual chart-pullback owners. -/
 def sources (view : ChartArea input) : view.Source :=
-  Scaled.Sources.of_metric_identities view.localScaled view.xx view.xy view.yy
-    view.cellAdmitted view.localAdmitted view.cellValues view.localValues
-    view.cellDefined view.localDefined view.cellPositive view.localPositive input
+  Scaled.Sources.of_metric_identities (fun cell => (view.cells cell).localMetric.scaled)
+    (fun cell => (view.cells cell).identities.xx)
+    (fun cell => (view.cells cell).identities.xy)
+    (fun cell => (view.cells cell).identities.yy)
+    (fun cell point inside => ((view.cells cell).jets point inside).cellAdmitted)
+    view.localAdmitted
+    (fun cell point inside => ((view.cells cell).jets point inside).cellValues)
+    (fun cell point inside => ((view.cells cell).jets point inside).localValues)
+    (fun cell point inside => ((view.cells cell).densities point inside).cellDefined)
+    (fun cell point inside => ((view.cells cell).densities point inside).localDefined)
+    (fun cell point inside => ((view.cells cell).densities point inside).cellPositive)
+    (fun cell point inside => ((view.cells cell).densities point inside).localPositive)
+    input
 
 /-- Chart interpretation preserves the complete original programme/source comparison bank. -/
 theorem sources_bank (view : ChartArea input) : view.sources.bank = input.bank :=
-  Scaled.Sources.of_metric_identities_bank view.localScaled view.xx view.xy view.yy
-    view.cellAdmitted view.localAdmitted view.cellValues view.localValues
-    view.cellDefined view.localDefined view.cellPositive view.localPositive input
+  Scaled.Sources.of_metric_identities_bank (fun cell => (view.cells cell).localMetric.scaled)
+    (fun cell => (view.cells cell).identities.xx)
+    (fun cell => (view.cells cell).identities.xy)
+    (fun cell => (view.cells cell).identities.yy)
+    (fun cell point inside => ((view.cells cell).jets point inside).cellAdmitted)
+    view.localAdmitted
+    (fun cell point inside => ((view.cells cell).jets point inside).cellValues)
+    (fun cell point inside => ((view.cells cell).jets point inside).localValues)
+    (fun cell point inside => ((view.cells cell).densities point inside).cellDefined)
+    (fun cell point inside => ((view.cells cell).densities point inside).localDefined)
+    (fun cell point inside => ((view.cells cell).densities point inside).cellPositive)
+    (fun cell point inside => ((view.cells cell).densities point inside).localPositive)
+    input
 
 /-- Actual chart-after-region jets interpret the same cached programme in its retained physical curvature chain.
 
@@ -524,23 +673,38 @@ unchanged, and no integral equality or multiplicity is assumed.
 -/
 theorem integrates_ofSources (view : ChartArea input) (retained : view.Source) (cell : Fin count) :
     Family.Integrates (families cell)
-      (fun point => -(view.orientation cell) * (view.physicalScaled cell).curvatureCoefficient.eval
-        (Point.environment ((view.composites cell).eval ⟨point.re, point.im⟩)) *
-          (view.compositeExpressions cell).determinant.eval
+      (fun point => -(view.cells cell).orientation.sign *
+        (view.cells cell).physical.scaled.curvatureCoefficient.eval
+          (Point.environment ((view.cells cell).composite.map.eval ⟨point.re, point.im⟩)) *
+          (view.cells cell).composite.expressions.determinant.eval
             (fun component => if component.val = 0 then point.re else point.im))
       (curlScales cell) (areas.get cell) :=
   Scaled.Sources.integrates_chart
-    (physicalScaled := view.physicalScaled) (chartPartials := view.chartExpressions) (pullbacks := view.pullbacks)
-    (localScaled := view.localScaled) (regionPartials := expressions)
-    (compositePartials := view.compositeExpressions) (regionDefined := view.regionDefined)
-    (chartAdmitted := view.chartAdmitted) (chartData := view.chartData)
-    (compositeDefined := view.compositeDefined) (compositeImage := view.compositeImage)
-    (compositeJacobian := view.compositeJacobian) (third := view.third) (thirdValues := view.thirdValues)
-    (physicalAdmitted := view.physicalAdmitted) (physicalValues := view.physicalValues)
-    (localValues := view.localValues) (physicalDefined := view.physicalDefined) (localDefined := view.localDefined)
-    (physicalPositive := view.physicalPositive) (localPositive := view.localPositive)
-    (orientation := view.orientation) (orientationSquare := view.orientationSquare)
-    (orientationPositive := view.orientationPositive) retained cell
+    (physicalScaled := fun cell => (view.cells cell).physical.scaled)
+    (chartPartials := fun cell => (view.cells cell).chart.expressions)
+    (pullbacks := fun cell => (view.cells cell).chart.pullback)
+    (localScaled := fun cell => (view.cells cell).localMetric.scaled)
+    (regionPartials := expressions)
+    (compositePartials := fun cell => (view.cells cell).composite.expressions)
+    (regionDefined := fun cell point inside => ((view.cells cell).jets point inside).regionDefined)
+    (chartAdmitted := fun cell point inside => ((view.cells cell).jets point inside).chartAdmitted)
+    (chartData := fun cell point inside => ((view.cells cell).jets point inside).chartData)
+    (compositeDefined := fun cell => (view.cells cell).composite.defined)
+    (compositeImage := fun cell => (view.cells cell).composite.image)
+    (compositeJacobian := fun cell => (view.cells cell).composite.jacobian)
+    (third := fun cell => (view.cells cell).chart.third)
+    (thirdValues := fun cell point inside => ((view.cells cell).jets point inside).thirdValues)
+    (physicalAdmitted := fun cell point inside => ((view.cells cell).jets point inside).physicalAdmitted)
+    (physicalValues := fun cell point inside => ((view.cells cell).jets point inside).physicalValues)
+    (localValues := fun cell point inside => ((view.cells cell).jets point inside).localValues)
+    (physicalDefined := fun cell point inside => ((view.cells cell).densities point inside).physicalDefined)
+    (localDefined := fun cell point inside => ((view.cells cell).densities point inside).localDefined)
+    (physicalPositive := fun cell point inside => ((view.cells cell).densities point inside).physicalPositive)
+    (localPositive := fun cell point inside => ((view.cells cell).densities point inside).localPositive)
+    (orientation := fun cell => (view.cells cell).orientation.sign)
+    (orientationSquare := fun cell => (view.cells cell).orientation.square)
+    (orientationPositive := fun cell => (view.cells cell).orientation.positive)
+    retained cell
 
 /-- A genuine positive parameter map gives the same original area programme its physical face-unit meaning.
 
@@ -559,51 +723,53 @@ theorem integrates_units_ofSources (view : ChartArea input) (retained : view.Sou
     {unitFactor : DeterminantFactor.Factorization unitMetric unitParameter unitDensity}
     (unitScaled : Scaled unitCurvature unitFactor)
     (change : Pair.ParameterMap Rational (frameParameters cell) unitParameter) (positive : 0 < change.factor)
-    (xx : (view.physicalMetrics cell).xx.Identity unitMetric.xx)
-    (xy : (view.physicalMetrics cell).xy.Identity unitMetric.xy)
-    (yy : (view.physicalMetrics cell).yy.Identity unitMetric.yy)
+    (xx : (view.cells cell).physicalMetric.xx.Identity unitMetric.xx)
+    (xy : (view.cells cell).physicalMetric.xy.Identity unitMetric.xy)
+    (yy : (view.cells cell).physicalMetric.yy.Identity unitMetric.yy)
     (unitAdmitted : (point : Canonical) → (inside : (boxes cell).Contains point) →
-      unitMetric.Admitted (view.chartData cell point inside).image)
+      unitMetric.Admitted ((view.cells cell).jets point inside).chartData.image)
     (unitValues : (point : Canonical) → (inside : (boxes cell).Contains point) →
-      Metric.Curvature.Values unitConnections (view.chartData cell point inside).image (unitAdmitted point inside))
+      Metric.Curvature.Values unitConnections ((view.cells cell).jets point inside).chartData.image
+        (unitAdmitted point inside))
     (unitDefined : ∀ (point : Canonical) (inside : (boxes cell).Contains point),
-      unitDensity.Defined (Point.environment (view.chartData cell point inside).image))
+      unitDensity.Defined (Point.environment ((view.cells cell).jets point inside).chartData.image))
     (unitPositive : ∀ (point : Canonical) (inside : (boxes cell).Contains point),
-      0 < unitDensity.eval (Point.environment (view.chartData cell point inside).image))
+      0 < unitDensity.eval (Point.environment ((view.cells cell).jets point inside).chartData.image))
     (factor : Canonical) (factorOriginal : factor = ⟨change.factor, 0⟩) :
     Family.Integrates ((families cell).scale change.factor positive.ne')
-      (fun point => -(view.orientation cell) * unitScaled.curvatureCoefficient.eval
-        (Point.environment ((view.composites cell).eval ⟨point.re, point.im⟩)) *
-          (view.compositeExpressions cell).determinant.eval
+      (fun point => -(view.cells cell).orientation.sign * unitScaled.curvatureCoefficient.eval
+        (Point.environment ((view.cells cell).composite.map.eval ⟨point.re, point.im⟩)) *
+          (view.cells cell).composite.expressions.determinant.eval
             (fun component => if component.val = 0 then point.re else point.im))
       (change.factor * change.factor * curlScales cell) ((areas.get cell).scale factor) := by
+  let cellView := view.cells cell
   have original := (view.integrates_ofSources retained cell).scale change.factor positive.ne'
   have interpreted : Family.Integrates ((families cell).scale change.factor positive.ne')
-      (fun point => -(view.orientation cell) * unitScaled.curvatureCoefficient.eval
-        (Point.environment ((view.composites cell).eval ⟨point.re, point.im⟩)) *
-          (view.compositeExpressions cell).determinant.eval
+      (fun point => -cellView.orientation.sign * unitScaled.curvatureCoefficient.eval
+        (Point.environment (cellView.composite.map.eval ⟨point.re, point.im⟩)) *
+          cellView.composite.expressions.determinant.eval
             (fun component => if component.val = 0 then point.re else point.im))
       (change.factor * change.factor * curlScales cell)
       ((areas.get cell).scale (⟨change.factor, 0⟩ : Canonical)) := by
     refine ⟨original.nonnegative, original.scale_le, original.sample, ?_⟩
     intro stage point inside
-    have actual := (view.physicalScaled cell).curvature_scale_of_identities unitScaled
-      change.factor positive change.parameter_eq (view.physicalValues cell point inside).curvature
-      (unitValues point inside).curvature xx xy yy (view.physicalDefined cell point inside)
-      (unitDefined point inside) (view.physicalPositive cell point inside) (unitPositive point inside)
+    have actual := cellView.physical.scaled.curvature_scale_of_identities unitScaled
+      change.factor positive change.parameter_eq (cellView.jets point inside).physicalValues.curvature
+      (unitValues point inside).curvature xx xy yy (cellView.densities point inside).physicalDefined
+      (unitDefined point inside) (cellView.densities point inside).physicalPositive (unitPositive point inside)
     have coefficient : unitScaled.curvatureCoefficient.eval
-        (Point.environment ((view.composites cell).eval ⟨point.re, point.im⟩)) =
-          change.factor * (view.physicalScaled cell).curvatureCoefficient.eval
-            (Point.environment ((view.composites cell).eval ⟨point.re, point.im⟩)) := by
-      rewrite [view.compositeImage cell point inside]
+        (Point.environment (cellView.composite.map.eval ⟨point.re, point.im⟩)) =
+          change.factor * cellView.physical.scaled.curvatureCoefficient.eval
+            (Point.environment (cellView.composite.map.eval ⟨point.re, point.im⟩)) := by
+      rewrite [cellView.composite.image point inside]
       exact actual
-    have signed : -(view.orientation cell) * unitScaled.curvatureCoefficient.eval
-        (Point.environment ((view.composites cell).eval ⟨point.re, point.im⟩)) *
-          (view.compositeExpressions cell).determinant.eval
+    have signed : -cellView.orientation.sign * unitScaled.curvatureCoefficient.eval
+        (Point.environment (cellView.composite.map.eval ⟨point.re, point.im⟩)) *
+          cellView.composite.expressions.determinant.eval
             (fun component => if component.val = 0 then point.re else point.im) =
-        change.factor * (-(view.orientation cell) * (view.physicalScaled cell).curvatureCoefficient.eval
-          (Point.environment ((view.composites cell).eval ⟨point.re, point.im⟩)) *
-            (view.compositeExpressions cell).determinant.eval
+        change.factor * (-cellView.orientation.sign * cellView.physical.scaled.curvatureCoefficient.eval
+          (Point.environment (cellView.composite.map.eval ⟨point.re, point.im⟩)) *
+            cellView.composite.expressions.determinant.eval
               (fun component => if component.val = 0 then point.re else point.im)) := by
       rewrite [coefficient]
       ring1
@@ -619,23 +785,25 @@ boundaries. No inverse for the region Jacobian is required.
 -/
 theorem composite_determinant (view : ChartArea input) (cell : Fin count) (point : Canonical)
     (inside : (boxes cell).Contains point) :
-    (view.compositeExpressions cell).determinant.eval (Point.environment ⟨point.re, point.im⟩) =
-      (view.chartData cell point inside).factor * (expressions cell).determinant.eval
+    (view.cells cell).composite.expressions.determinant.eval (Point.environment ⟨point.re, point.im⟩) =
+      ((view.cells cell).jets point inside).chartData.factor * (expressions cell).determinant.eval
         (Point.environment ⟨point.re, point.im⟩) := by
+  let cellView := view.cells cell
+  let jet := cellView.jets point inside
   calc
     _ = (Matrix2.RationalFunctions.eval (Point.environment ⟨point.re, point.im⟩)
-        (view.compositeExpressions cell).jacobian).determinant :=
-      (view.compositeExpressions cell).determinant_eval _ (view.compositeDefined cell point inside)
-    _ = ((view.chartData cell point inside).jacobian.mul
+        cellView.composite.expressions.jacobian).determinant :=
+      cellView.composite.expressions.determinant_eval _ (cellView.composite.defined point inside)
+    _ = (jet.chartData.jacobian.mul
         (Matrix2.RationalFunctions.eval (Point.environment ⟨point.re, point.im⟩)
           (expressions cell).jacobian)).determinant :=
-      congrArg Matrix2.determinant (view.compositeJacobian cell point inside)
-    _ = (view.chartData cell point inside).jacobian.determinant *
+      congrArg Matrix2.determinant (cellView.composite.jacobian point inside)
+    _ = jet.chartData.jacobian.determinant *
         (Matrix2.RationalFunctions.eval (Point.environment ⟨point.re, point.im⟩)
           (expressions cell).jacobian).determinant := Matrix2.determinant_mul _ _
     _ = _ := congrArg₂ (fun first last : Rational => first * last)
-      (view.chartData cell point inside).factor_eq.symm
-      ((expressions cell).determinant_eval _ (view.regionDefined cell point inside)).symm
+      jet.chartData.factor_eq.symm
+      ((expressions cell).determinant_eval _ jet.regionDefined).symm
 
 /-- A genuine orientation-compatible native determinant makes the actual composite Jacobian positive.
 
@@ -645,17 +813,17 @@ is needed only at the queried parameter; collapsed boundaries stay intact.
 -/
 theorem composite_positive (view : ChartArea input) (cell : Fin count) (point : Canonical)
     (inside : (boxes cell).Contains point)
-    (regionPositive : 0 < view.orientation cell * (expressions cell).determinant.eval
+    (regionPositive : 0 < (view.cells cell).orientation.sign * (expressions cell).determinant.eval
       (Point.environment ⟨point.re, point.im⟩)) :
-    0 < (view.compositeExpressions cell).determinant.eval (Point.environment ⟨point.re, point.im⟩) := by
+    0 < (view.cells cell).composite.expressions.determinant.eval (Point.environment ⟨point.re, point.im⟩) := by
   have paid := Arithmetic.mul_pos_direct
-    (view.orientationPositive cell point inside) regionPositive
+    ((view.cells cell).orientation.positive point inside) regionPositive
   have product (orientation first last : Rational) (square : orientation * orientation = 1) :
       (orientation * first) * (orientation * last) = first * last := by
     calc
       _ = (orientation * orientation) * (first * last) := by ring1
       _ = _ := by rewrite [square]; ring1
-  rewrite [product _ _ _ (view.orientationSquare cell)] at paid
+  rewrite [product _ _ _ (view.cells cell).orientation.square] at paid
   exact Eq.mpr (congrArg (fun value : Rational => 0 < value) (view.composite_determinant cell point inside)) paid
 
 open Purelib.Geometry.Rational.Affine
@@ -690,24 +858,27 @@ def sideChartData (view : ChartArea input) (cell : Fin count) (side : Fin 4) {cu
       (Corners.sideFinish (boxes cell) side - Corners.sideStart (boxes cell) side) time
     let inside : (boxes cell).Contains point := Box.contains_line
       (Corners.sideStart_inside (boxes cell) side) (Corners.sideFinish_inside (boxes cell) side) ⟨lower, upper⟩
-    PSigma fun admitted : (view.chartExpressions cell).Admitted (prepared.chartPoint time) =>
-      PSigma fun data : RationalMap.Differential (view.chartExpressions cell)
+    PSigma fun admitted : (view.cells cell).chart.expressions.Admitted (prepared.chartPoint time) =>
+      PSigma fun data : RationalMap.Differential (view.cells cell).chart.expressions
         (prepared.chartPoint time) admitted =>
-      PSigma fun physical : (view.physicalMetrics cell).Admitted data.image =>
-      {values : Metric.Curvature.Values (view.physicalConnections cell) data.image physical //
-        HEq data (view.chartData cell point inside) ∧ HEq values (view.physicalValues cell point inside)} := by
+      PSigma fun physical : (view.cells cell).physicalMetric.Admitted data.image =>
+      {values : Metric.Curvature.Values (view.cells cell).physical.connection data.image physical //
+        HEq data ((view.cells cell).jets point inside).chartData ∧
+          HEq values ((view.cells cell).jets point inside).physicalValues} := by
   let point := line (Corners.sideStart (boxes cell) side)
     (Corners.sideFinish (boxes cell) side - Corners.sideStart (boxes cell) side) time
   let inside : (boxes cell).Contains point := Box.contains_line
     (Corners.sideStart_inside (boxes cell) side) (Corners.sideFinish_inside (boxes cell) side) ⟨lower, upper⟩
+  let cellView := view.cells cell
+  let jet := cellView.jets point inside
   have coordinatePoint := prepared.rationalMap_eval 0 (⟨time, 0⟩ : Point Rational) sourceDefined
   rw [Point.environment_zero] at coordinatePoint
   have sourcePoint : prepared.chartPoint time = (maps cell).eval ⟨point.re, point.im⟩ := coordinatePoint.symm.trans
     (TransportGeometry.base_eval prepared cell side geometry time lower upper sourceDefined)
-  exact transportChartData (view.chartExpressions cell) sourcePoint
-    (view.chartAdmitted cell point inside) (view.chartData cell point inside) (view.physicalMetrics cell)
-    (view.physicalPartials cell) (view.physicalConnections cell) (view.physicalAdmitted cell point inside)
-    (view.physicalValues cell point inside)
+  exact transportChartData cellView.chart.expressions sourcePoint
+    jet.chartAdmitted jet.chartData cellView.physicalMetric
+    cellView.physical.partials cellView.physical.connection jet.physicalAdmitted
+    jet.physicalValues
 
 /-- Transport the existing local chain and pointwise density evidence through the same chart jet. -/
 private def transportLocal {metric : Metric.Field} {map : RationalMap}
@@ -746,42 +917,47 @@ def sideLocalValues (view : ChartArea input) (cell : Fin count) (side : Fin 4) {
     (geometry : TransportGeometry (boxes := boxes) (maps := maps) (expressions := expressions)
       cell side prepared.differential)
     (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) (sourceDefined : curve.denominatorAt time ≠ 0)
-    (retained : PSigma fun admitted : (view.chartExpressions cell).Admitted (prepared.chartPoint time) =>
-      PSigma fun data : RationalMap.Differential (view.chartExpressions cell) (prepared.chartPoint time) admitted =>
-      PSigma fun physical : (view.physicalMetrics cell).Admitted data.image =>
-      {values : Metric.Curvature.Values (view.physicalConnections cell) data.image physical //
+    (retained : PSigma fun admitted : (view.cells cell).chart.expressions.Admitted (prepared.chartPoint time) =>
+      PSigma fun data : RationalMap.Differential (view.cells cell).chart.expressions
+        (prepared.chartPoint time) admitted =>
+      PSigma fun physical : (view.cells cell).physicalMetric.Admitted data.image =>
+      {values : Metric.Curvature.Values (view.cells cell).physical.connection data.image physical //
         let point := line (Corners.sideStart (boxes cell) side)
           (Corners.sideFinish (boxes cell) side - Corners.sideStart (boxes cell) side) time
         let inside : (boxes cell).Contains point := Box.contains_line
           (Corners.sideStart_inside (boxes cell) side) (Corners.sideFinish_inside (boxes cell) side) ⟨lower, upper⟩
-        HEq data (view.chartData cell point inside) ∧ HEq values (view.physicalValues cell point inside)})
+        HEq data ((view.cells cell).jets point inside).chartData ∧
+          HEq values ((view.cells cell).jets point inside).physicalValues})
     :
     let point := line (Corners.sideStart (boxes cell) side)
       (Corners.sideFinish (boxes cell) side - Corners.sideStart (boxes cell) side) time
     let inside : (boxes cell).Contains point := Box.contains_line
       (Corners.sideStart_inside (boxes cell) side) (Corners.sideFinish_inside (boxes cell) side) ⟨lower, upper⟩
-    {values : Metric.Curvature.Values (view.localConnections cell) (prepared.chartPoint time)
-      ((view.pullbacks cell).source_admitted retained.2.1 retained.2.2.1) //
-      HEq values (view.localValues cell point inside) ∧
-      (view.localDensities cell).Defined (Point.environment (prepared.chartPoint time)) ∧
-      0 < (view.localDensities cell).eval (Point.environment (prepared.chartPoint time)) ∧
-      (view.physicalDensities cell).Defined (Point.environment retained.2.1.image) ∧
-      0 < (view.physicalDensities cell).eval (Point.environment retained.2.1.image) ∧
-      0 < view.orientation cell * retained.2.1.factor} := by
+    {values : Metric.Curvature.Values (view.cells cell).localMetric.connection (prepared.chartPoint time)
+      ((view.cells cell).chart.pullback.source_admitted retained.2.1 retained.2.2.1) //
+      HEq values ((view.cells cell).jets point inside).localValues ∧
+      (view.cells cell).localMetric.density.Defined (Point.environment (prepared.chartPoint time)) ∧
+      0 < (view.cells cell).localMetric.density.eval (Point.environment (prepared.chartPoint time)) ∧
+      (view.cells cell).physical.density.Defined (Point.environment retained.2.1.image) ∧
+      0 < (view.cells cell).physical.density.eval (Point.environment retained.2.1.image) ∧
+      0 < (view.cells cell).orientation.sign * retained.2.1.factor} := by
   let point := line (Corners.sideStart (boxes cell) side)
     (Corners.sideFinish (boxes cell) side - Corners.sideStart (boxes cell) side) time
   let inside : (boxes cell).Contains point := Box.contains_line
     (Corners.sideStart_inside (boxes cell) side) (Corners.sideFinish_inside (boxes cell) side) ⟨lower, upper⟩
+  let cellView := view.cells cell
+  let jet := cellView.jets point inside
+  let densityData := cellView.densities point inside
   have coordinatePoint := prepared.rationalMap_eval 0 (⟨time, 0⟩ : Point Rational) sourceDefined
   rw [Point.environment_zero] at coordinatePoint
   have sourcePoint : prepared.chartPoint time = (maps cell).eval ⟨point.re, point.im⟩ := coordinatePoint.symm.trans
     (TransportGeometry.base_eval prepared cell side geometry time lower upper sourceDefined)
-  exact transportLocal (view.pullbacks cell) (view.localConnections cell) (view.localDensities cell)
-    (view.physicalDensities cell) (view.orientation cell) sourcePoint retained.2.1 (view.chartData cell point inside)
-    retained.2.2.2.property.1 retained.2.2.1 (view.physicalAdmitted cell point inside)
-    (view.localValues cell point inside) (view.localDefined cell point inside) (view.localPositive cell point inside)
-    (view.physicalDefined cell point inside) (view.physicalPositive cell point inside)
-    (view.orientationPositive cell point inside)
+  exact transportLocal cellView.chart.pullback cellView.localMetric.connection cellView.localMetric.density
+    cellView.physical.density cellView.orientation.sign sourcePoint retained.2.1 jet.chartData
+    retained.2.2.2.property.1 retained.2.2.1 jet.physicalAdmitted
+    jet.localValues densityData.localDefined densityData.localPositive
+    densityData.physicalDefined densityData.physicalPositive
+    (cellView.orientation.positive point inside)
 
 /-- Construct a pointwise physical frame from the original side chart and numeric values.
 
@@ -789,28 +965,30 @@ The same chart, physical and local curvature chains remain operands. The density
 required only at the supplied chart image and no original numeric curvature cache is rebuilt.
 -/
 def sideFrame (view : ChartArea input) (cell : Fin count) {point : Point Rational}
-    {chartAdmitted : (view.chartExpressions cell).Admitted point}
-    (chart : RationalMap.Differential (view.chartExpressions cell) point chartAdmitted)
-    (physical : (view.physicalMetrics cell).Admitted chart.image)
-    (physicalValues : Metric.Curvature.Values (view.physicalConnections cell) chart.image physical)
-    (localValues : Metric.Curvature.Values (view.localConnections cell) point
-      ((view.pullbacks cell).source_admitted chart physical))
-    (defined : (view.physicalDensities cell).Defined (Point.environment chart.image))
-    (positive : 0 < (view.physicalDensities cell).eval (Point.environment chart.image)) :
-    {saved : RationalMap.Differential (view.chartExpressions cell) point chartAdmitted // saved = chart} ×
-    {saved : Metric.Curvature.Values (view.physicalConnections cell) chart.image physical // saved = physicalValues} ×
-    {saved : Metric.Curvature.Values (view.localConnections cell) point
-      ((view.pullbacks cell).source_admitted chart physical) // saved = localValues} ×
+    {chartAdmitted : (view.cells cell).chart.expressions.Admitted point}
+    (chart : RationalMap.Differential (view.cells cell).chart.expressions point chartAdmitted)
+    (physical : (view.cells cell).physicalMetric.Admitted chart.image)
+    (physicalValues : Metric.Curvature.Values (view.cells cell).physical.connection chart.image physical)
+    (localValues : Metric.Curvature.Values (view.cells cell).localMetric.connection point
+      ((view.cells cell).chart.pullback.source_admitted chart physical))
+    (defined : (view.cells cell).physical.density.Defined (Point.environment chart.image))
+    (positive : 0 < (view.cells cell).physical.density.eval (Point.environment chart.image)) :
+    {saved : RationalMap.Differential (view.cells cell).chart.expressions point chartAdmitted // saved = chart} ×
+    {saved : Metric.Curvature.Values (view.cells cell).physical.connection chart.image physical //
+      saved = physicalValues} ×
+    {saved : Metric.Curvature.Values (view.cells cell).localMetric.connection point
+      ((view.cells cell).chart.pullback.source_admitted chart physical) // saved = localValues} ×
     (change : Pair.ParameterMap Rational physicalValues.data.form.determinant
       (frameParameters cell)) ×
     {_frame : Metric.Gram.Frame physicalValues.data.form change (⟨1, 0⟩ : Point Rational) //
-      change.factor = (view.physicalDensities cell).eval (Point.environment chart.image)} := by
+      change.factor = (view.cells cell).physical.density.eval (Point.environment chart.image)} := by
+  let cellView := view.cells cell
   let domain : Point Rational → Prop := fun candidate => candidate = chart.image
-  have on : DeterminantFactor.On (view.physicalMetrics cell) (frameParameters cell)
-      (view.physicalDensities cell) domain :=
-    DeterminantFactor.On.ofIdentity (view.physicalFactors cell).parameter_positive
+  have on : DeterminantFactor.On cellView.physicalMetric (frameParameters cell)
+      cellView.physical.density domain :=
+    DeterminantFactor.On.ofIdentity cellView.physical.factor.parameter_positive
       (fun candidate same _ => same.symm ▸ defined) (fun candidate same _ => same.symm ▸ positive)
-      (view.physicalFactors cell).identity
+      cellView.physical.factor.identity
   let change := on.parameterMap physicalValues.data rfl
   have factorOriginal := on.parameterMap_factor physicalValues.data rfl
   let frame := on.frameOfMap physicalValues.data rfl change factorOriginal
@@ -828,8 +1006,8 @@ def imageSide (view : ChartArea input) (cell : Fin count) (side : Fin 4) {curve 
     (geometry : TransportGeometry (boxes := boxes) (maps := maps) (expressions := expressions)
       cell side prepared.differential)
     (sourceDefined : ∀ time, 0 ≤ time → time ≤ 1 → curve.denominatorAt time ≠ 0)
-    (value : prepared.Composition (view.charts cell)) :
-    {image : prepared.Composition (view.charts cell) // image = value ∧
+    (value : prepared.Composition (view.cells cell).chart.map) :
+    {image : prepared.Composition (view.cells cell).chart.map // image = value ∧
       ∀ time, 0 ≤ time → time ≤ 1 → curve.denominatorAt time ≠ 0 ∧
         image.target.curve.denominatorAt time ≠ 0} := by
   refine ⟨value, rfl, ?_⟩
@@ -843,8 +1021,9 @@ def imageSide (view : ChartArea input) (cell : Fin count) (side : Fin 4) {curve 
   rw [Point.environment_zero] at coordinatePoint
   have sourcePoint : prepared.chartPoint time = (maps cell).eval ⟨point.re, point.im⟩ := coordinatePoint.symm.trans
     (TransportGeometry.base_eval prepared cell side geometry time lower upper (sourceDefined time lower upper))
-  have chartDefined : (view.charts cell).Defined (prepared.chartPoint time) :=
-    Eq.mpr (congrArg (view.charts cell).Defined sourcePoint) (view.chartAdmitted cell point inside).1
+  have chartDefined : (view.cells cell).chart.map.Defined (prepared.chartPoint time) :=
+    Eq.mpr (congrArg (view.cells cell).chart.map.Defined sourcePoint)
+      ((view.cells cell).jets point inside).chartAdmitted.1
   exact ⟨sourceDefined time lower upper, value.defined time (sourceDefined time lower upper) chartDefined⟩
 
 /-- The retained image curve has the same point and tangent as the original chart's retained numeric jet.
@@ -857,7 +1036,7 @@ theorem imageSide_readback (view : ChartArea input) (cell : Fin count) (side : F
     (prepared : Prepared curve 0 1)
     (geometry : TransportGeometry (boxes := boxes) (maps := maps) (expressions := expressions)
       cell side prepared.differential)
-    (value : prepared.Composition (view.charts cell))
+    (value : prepared.Composition (view.cells cell).chart.map)
     (sourceFirst : RationalMap.FirstDerivatives)
     (sourceEquations : RationalMap.FirstDerivatives.Equations value.coordinates.val sourceFirst)
     (targetFirst : RationalMap.FirstDerivatives)
@@ -867,7 +1046,7 @@ theorem imageSide_readback (view : ChartArea input) (cell : Fin count) (side : F
       (Corners.sideFinish (boxes cell) side - Corners.sideStart (boxes cell) side) time
     let inside : (boxes cell).Contains point := Box.contains_line
       (Corners.sideStart_inside (boxes cell) side) (Corners.sideFinish_inside (boxes cell) side) ⟨lower, upper⟩
-    let data := view.chartData cell point inside
+    let data := ((view.cells cell).jets point inside).chartData
     (⟨(value.target.curve.point time).re, (value.target.curve.point time).im⟩ : Point Rational) = data.image ∧
       (⟨(value.differential.tangent time).re, (value.differential.tangent time).im⟩ : Point Rational) =
         Point.Vector.transform data.jacobian (prepared.chartTangent time) := by
@@ -875,17 +1054,18 @@ theorem imageSide_readback (view : ChartArea input) (cell : Fin count) (side : F
     (Corners.sideFinish (boxes cell) side - Corners.sideStart (boxes cell) side) time
   let inside : (boxes cell).Contains point := Box.contains_line
     (Corners.sideStart_inside (boxes cell) side) (Corners.sideFinish_inside (boxes cell) side) ⟨lower, upper⟩
-  let data := view.chartData cell point inside
+  let cellView := view.cells cell
+  let data := (cellView.jets point inside).chartData
   have coordinatePoint := prepared.rationalMap_eval 0 (⟨time, 0⟩ : Point Rational) sourceDefined
   rw [Point.environment_zero] at coordinatePoint
   have sourcePoint : prepared.chartPoint time = (maps cell).eval ⟨point.re, point.im⟩ := coordinatePoint.symm.trans
     (TransportGeometry.base_eval prepared cell side geometry time lower upper sourceDefined)
-  have chartDefined : (view.charts cell).Defined (prepared.chartPoint time) :=
-    Eq.mpr (congrArg (view.charts cell).Defined sourcePoint) (view.chartAdmitted cell point inside).1
+  have chartDefined : cellView.chart.map.Defined (prepared.chartPoint time) :=
+    Eq.mpr (congrArg cellView.chart.map.Defined sourcePoint) (cellView.jets point inside).chartAdmitted.1
   have pointReading := value.target.point time (value.result_defined time sourceDefined chartDefined)
   rw [value.result_eval time sourceDefined chartDefined, sourcePoint, ← data.image_eq] at pointReading
   refine ⟨Point.ext (congrArg Canonical.re pointReading) (congrArg Canonical.im pointReading), ?_⟩
-  exact value.tangent_at (view.chartExpressions cell) data sourceFirst sourceEquations targetFirst
+  exact value.tangent_at cellView.chart.expressions data sourceFirst sourceEquations targetFirst
     targetEquations time sourceDefined sourcePoint
 
 /-- Equal retained chart jets have the same image and Jacobian readings. -/
@@ -910,7 +1090,7 @@ theorem imageSide_sideChartData (view : ChartArea input) (cell : Fin count) (sid
     (prepared : Prepared curve 0 1)
     (geometry : TransportGeometry (boxes := boxes) (maps := maps) (expressions := expressions)
       cell side prepared.differential)
-    (value : prepared.Composition (view.charts cell))
+    (value : prepared.Composition (view.cells cell).chart.map)
     (sourceFirst : RationalMap.FirstDerivatives)
     (sourceEquations : RationalMap.FirstDerivatives.Equations value.coordinates.val sourceFirst)
     (targetFirst : RationalMap.FirstDerivatives)

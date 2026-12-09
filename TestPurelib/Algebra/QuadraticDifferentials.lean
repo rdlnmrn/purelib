@@ -1,5 +1,6 @@
 module
 
+import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
 import Purelib.Algebra.Quadratic.Pair.Polynomial.Parameter
 import Purelib.Riemann.Normalization.InverseModelDifferentialResidual
 import Purelib.Riemann.Normalization.InverseModelPrimitiveResidual

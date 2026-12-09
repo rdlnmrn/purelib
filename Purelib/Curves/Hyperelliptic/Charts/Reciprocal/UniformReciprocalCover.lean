@@ -363,7 +363,7 @@ theorem distance_le (cell : Cell data edge) (index : Nat)
   have rightResidual := ReciprocalInverseModelOverlap.residual right
     (PreparedExteriorReciprocal.parent_point_nonzero data.boundary inside) (cell.contains parameter between)
   rw [Basic.normSq_eq_canonical] at leftResidual rightResidual
-  have bound := alignment.distance_le leftResidual rightResidual left.bound_small
+  have bound := alignment.distance_le leftResidual rightResidual left.bound_sixteenth
   simp only [← Basic.normSq_eq_canonical] at bound
   have selected : alignment.value = ReciprocalInverseModelOverlap.value curve right (parent.edge.point parameter) := by
     rw [alignment.value_eq, cell.flip_false index parameter between]

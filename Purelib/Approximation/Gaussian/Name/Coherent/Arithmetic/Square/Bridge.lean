@@ -8,7 +8,7 @@ public import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Approximation.Gaussian.Process.Coherence.Basic
-public import Purelib.Approximation.Gaussian.Process.Coherence.Sampling
+import Purelib.Approximation.Gaussian.Process.Coherence.Sampling
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Gaussian.Request.Basic
 import Purelib.Approximation.Gaussian.Request.Multiplication

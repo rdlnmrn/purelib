@@ -23,7 +23,6 @@ public import Purelib.Examples.RationalFunctions.MappedBoxSewing.NativeFrame.End
 public import Purelib.Examples.RationalFunctions.MappedBoxSewing.Traces.SourcesChordsAnchors
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jacobian.Boundary.SurfaceReference
 
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint.Observation
 import Purelib.RationalFunctions.Curve.Turning
@@ -36,11 +35,7 @@ import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Integration.Program.Gaussian.Combination
 public import Purelib.Data.Vector.Dependent
 import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Polynomial.Multivariate.Sparse
-import Purelib.Data.Rat.Fraction.Field
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
-import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 public import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Data.Gaussian.Basic

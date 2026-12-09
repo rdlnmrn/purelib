@@ -36,7 +36,7 @@ import Purelib.Integration.Program.Gaussian.Combination
 public import Purelib.Data.Vector.Dependent
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Approximation.Gaussian.Coherent.Additive.Sum.Observation
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 import Purelib.RationalFunctions.Ascending.Rational.Basic

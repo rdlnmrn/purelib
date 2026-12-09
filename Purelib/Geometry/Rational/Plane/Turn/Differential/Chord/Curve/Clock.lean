@@ -1,7 +1,9 @@
 module
+import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Segment.HalfPlane
+public import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
 
 public import Purelib.Geometry.Rational.Plane.Turn.Differential.Chord.Curve.Scan
-public import Purelib.Geometry.Rational.Plane.Turn.Differential.Chord.Clock
+import Purelib.Geometry.Rational.Plane.Turn.Differential.Chord.Clock
 import Purelib.Integration.Partition.Interval.Reading.Reversal
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Tactic.Ring

@@ -4,7 +4,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Grid
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Grid.Refinement
-public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Density
+import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Density
 public import Purelib.Data.List.Membership
 public import Purelib.Data.Rat.Dyadic.PowerCeiling
 

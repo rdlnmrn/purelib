@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Payment
 public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling.Product.Request
 public import Purelib.Riemann.Branches.PreparedSheetContinuation.CachedSource.Transport
-public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Clearance.Trace
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Clearance.Trace
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Advance
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring

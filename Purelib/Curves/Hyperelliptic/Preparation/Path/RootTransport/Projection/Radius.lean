@@ -9,6 +9,7 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
 import Purelib.RootIsolation.Newton.Restart.Separated.Boundary
 import Purelib.Tactic.Ring
+import Purelib.RootIsolation.Newton.Restart.Separated.Overlap.Separation
 
 /-! # A uniform restart radius paid by a separating projection
 
@@ -52,17 +53,18 @@ public def withRadiusCap (original : RootStepBudget bounds) (cap : Rational) (po
   refine
     { movement := original.movement
       radius := radius
-      radiusPositive := radiusPositive
-      radiusSmall := (Arithmetic.mul_le_mul_of_nonneg_left_direct radiusLe
-        (by decide +kernel : (0 : Rational) ≤ 2)).trans_lt original.radiusSmall
-      taylorQuarterPaid := ?_
       derivativeBound := original.derivativeBound
-      derivativePositive := original.derivativePositive
-      derivativeUpper := original.derivativeUpper
       floor := floor
-      floor_eq := rfl
-      floorPositive := SeparatedRestartInput.boundaryFloor_positive bounds.separation.positive radiusPositive
-        original.derivativePositive }
+      laws :=
+        { radiusPositive := radiusPositive
+          radiusSmall := (Arithmetic.mul_le_mul_of_nonneg_left_direct radiusLe
+            (by decide +kernel : (0 : Rational) ≤ 2)).trans_lt original.radiusSmall
+          taylorQuarterPaid := ?_
+          derivativePositive := original.derivativePositive
+          derivativeUpper := original.derivativeUpper
+          floor_eq := rfl
+          floorPositive := SeparatedRestartInput.boundaryFloor_positive bounds.separation.positive radiusPositive
+            original.derivativePositive } }
   intro parameter inside
   have positiveCoefficient := denseTaylorRemainderBound_pos (data.polynomialAt parameter) bounds.fibreBox
   have scaleNonnegative := Arithmetic.mul_nonneg_direct (by decide +kernel : (0 : Rational) ≤ 36)

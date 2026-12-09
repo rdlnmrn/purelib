@@ -123,7 +123,7 @@ example : isRegularResult (eliminateFormula splitDenomFormula) = true := by
             rw [h2Eq]
             exact approxEq_trans (BallValue.mul_congr (BallValue.ofGaussian_add 1 1) (approxEq_refl _))
               (approxEq_trans (BallValue.mul_comm _ _)
-                (approxEq_trans (ringEval.left_distrib r0 one one)
+                (approxEq_trans (ringEval.arithmetic.left_distrib r0 one one)
                   (BallValue.add_congr (ringEval.mul_one r0) (ringEval.mul_one r0))))
           exact approxEq_trans hAdd (BallValue.add_congr (approxEq_refl _) (approxEq_symm (ringEval.neg_neg r0)))
         have h2rZ : IsZero (mul (ofGaussian 2) r0) := approxEq_trans h2r hZ
@@ -139,7 +139,7 @@ example : isRegularResult (eliminateFormula splitDenomFormula) = true := by
             rw [h2Eq]
             exact approxEq_trans (BallValue.mul_congr (BallValue.ofGaussian_add 1 1) (approxEq_refl _))
               (approxEq_trans (BallValue.mul_comm _ _)
-                (approxEq_trans (ringEval.left_distrib r0 one one)
+                (approxEq_trans (ringEval.arithmetic.left_distrib r0 one one)
                   (BallValue.add_congr (ringEval.mul_one r0) (ringEval.mul_one r0))))
           exact approxEq_trans hAdd (BallValue.add_congr (approxEq_refl _) (approxEq_symm (ringEval.neg_neg r0)))
         have hr0Ge : BallValue.NormSqGe r0 (min 1 (normSq (pt.val 0))) :=

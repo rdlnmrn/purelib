@@ -10,6 +10,7 @@ import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
 import Purelib.Approximation.Gaussian.Sequence.Constant
 import Purelib.Approximation.Gaussian.Process.Coherence.Basic
 import Purelib.Data.Gaussian.Basic
+public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -66,6 +67,46 @@ open Purelib.Data.Rat.Fraction.Order
     (Equivalent.trans
       (Congruence.sampledProductApproximation_respects leftEquivalent rightEquivalent)
       (Equivalent.symm (Bridge.coherentMul_toSampled leftTwo rightTwo)))
+
+/-- Compare two supplied coherent products with the same original retained anchor.
+
+Both changing factors and both product values are supplied caches. The
+common anchor is sampled independently at the two observation clocks.
+Separate positive requests pay that synchronization and the two original
+stateful product bridges. The unchanged bound uses the actual sampler
+ceilings and the same pointwise comparison margins.
+-/
+def commonAnchorComparison (firstFactor lastFactor anchor : CoherentNamed)
+    (firstProduct : {value : CoherentNamed // value = CoherentNamed.mul anchor firstFactor})
+    (lastProduct : {value : CoherentNamed // value = CoherentNamed.mul anchor lastFactor})
+    {factorAllowance anchorAllowance bridgeAllowance : Fraction.Rational}
+    (factorComparison : Comparison (Sampling.approximation lastFactor.name)
+      (Sampling.approximation firstFactor.name) 0 0 factorAllowance)
+    (anchorPositive : 0 < anchorAllowance) (bridgePositive : 0 < bridgeAllowance)
+    (targetStart sourceStart : Nat) :
+    let productBound := 2 * (anchorAllowance * (Sampling.approximation lastFactor.name).centerBound +
+      (Sampling.approximation anchor.name).centerBound * factorAllowance) +
+      anchorAllowance + factorAllowance
+    (target : {program : CoherentNamed // program = lastProduct.val}) ×
+      (source : {program : CoherentNamed // program = firstProduct.val}) ×
+        Comparison (Sampling.approximation target.val.name) (Sampling.approximation source.val.name)
+          targetStart sourceStart (2 * (bridgeAllowance + 2 * (productBound + bridgeAllowance))) := by
+  let anchorComparison := (NamedEquivalent.refl anchor.name).compare 0 0 anchorAllowance anchorPositive
+  let pointwise := Congruence.pointwiseComparison anchorComparison factorComparison
+    (sampledProductApproximation_sample anchor.name lastFactor.name)
+    (sampledProductApproximation_sample anchor.name firstFactor.name)
+  let firstBridge := (Bridge.coherentMul_toSampled anchor lastFactor).compare
+    targetStart 0 bridgeAllowance bridgePositive
+  let lastBridge := (Bridge.coherentMul_toSampled anchor firstFactor).compare
+    sourceStart 0 bridgeAllowance bridgePositive
+  let compared := firstBridge.trans (pointwise.trans lastBridge.symm)
+  let retained := compared.withSamples (Sampling.approximation lastProduct.val.name)
+    (Sampling.approximation firstProduct.val.name)
+    (fun stage => congrArg (fun item : CoherentNamed => (Sampling.approximation item.name).sample stage)
+      lastProduct.property)
+    (fun stage => congrArg (fun item : CoherentNamed => (Sampling.approximation item.name).sample stage)
+      firstProduct.property)
+  exact ⟨⟨lastProduct.val, rfl⟩, ⟨firstProduct.val, rfl⟩, retained⟩
 
 /-- Multiply a retained comparison against zero by an exact Gaussian coefficient.
 
@@ -152,6 +193,25 @@ stateful multiplication and pointwise comparisons with that same exact factor.
       leftEquivalent (Exact.exact_toConstantNamed factor))
     (Multiplication.Bridge.mulToNamed_equivalent_pointwise chart
       (Constant.constantApproximation factor) scaled samples)
+
+/-- Operational equality of both original inputs compares their supplied pointwise products with one common factor.
+
+The actual input approximations, factor and both product programs remain
+arguments. The original two multiplication bridges and coherent product
+congruence consume those same samples; neither pointwise product is rebuilt.
+-/
+@[expose] def pointwiseMul_respects (first last factor firstProduct lastProduct : ApproximationData)
+    (equivalent : NamedEquivalent first.toNamed last.toNamed)
+    (firstSamples : ∀ stage, firstProduct.sample stage = first.sample stage * factor.sample stage)
+    (lastSamples : ∀ stage, lastProduct.sample stage = last.sample stage * factor.sample stage) :
+    NamedEquivalent firstProduct.toNamed lastProduct.toNamed :=
+  let left := CoherentNamed.ofApproximation first
+  let right := CoherentNamed.ofApproximation last
+  let multiplier := CoherentNamed.ofApproximation factor
+  let firstBridge := Multiplication.Bridge.mulToNamed_equivalent_pointwise first factor firstProduct firstSamples
+  let lastBridge := Multiplication.Bridge.mulToNamed_equivalent_pointwise last factor lastProduct lastSamples
+  firstBridge.symm.trans
+    ((coherentMul_respects left right multiplier multiplier equivalent (NamedEquivalent.refl _)).trans lastBridge)
 
 end
 

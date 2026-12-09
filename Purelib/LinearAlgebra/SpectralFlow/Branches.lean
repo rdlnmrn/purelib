@@ -1,6 +1,7 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Branches.Fibre
+public import Purelib.LinearAlgebra.SpectralFlow.Branches.SpectralCuts
 public import Purelib.LinearAlgebra.SpectralFlow.Branches.Refinement
 public import Purelib.LinearAlgebra.SpectralFlow.Branches.Projection
 public import Purelib.LinearAlgebra.SpectralFlow.Branches.Subspace

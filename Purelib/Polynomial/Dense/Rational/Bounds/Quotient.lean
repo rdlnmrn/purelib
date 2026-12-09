@@ -636,142 +636,232 @@ theorem normalize_kernel (numerator denominator numeratorDerivative denominatorD
       simp only [Fraction.Field.div_eq_mul_inv_direct]
       ring1
 
+namespace Values
+
+set_option genInjectivity false in
+/-- Provenance equalities for one polynomial's Horner, derivative-Horner, and Taylor caches on an interval. -/
+structure ComponentLaws (polynomial derivative : CoordinatePolynomial) (interval : Interval.Bounds)
+    (horner derivativeHorner : Bounds.Horner) (taylor : Rational) : Prop where
+  /-- The retained Horner object equals the original finite Horner bound on the interval. -/
+  horner_eq : horner = Lipschitz.denseHornerSqBounds polynomial interval
+  /-- The retained derivative Horner object equals the original finite Horner bound of the derivative table. -/
+  derivativeHorner_eq : derivativeHorner = Lipschitz.denseHornerSqBounds derivative interval
+  /-- The retained Taylor scalar equals the original finite Taylor remainder bound on the interval. -/
+  taylor_eq : taylor = Taylor.taylorRemainderBound polynomial interval
+
+set_option genInjectivity false in
+/-- Retained Horner, derivative-Horner, and Taylor bound caches for one quotient polynomial on an interval. -/
+structure Component (polynomial derivative : CoordinatePolynomial) (interval : Interval.Bounds) where
+  /-- The retained original polynomial Horner object. -/
+  horner : Bounds.Horner
+  /-- The retained derivative-table Horner object. -/
+  derivativeHorner : Bounds.Horner
+  /-- The retained polynomial Taylor remainder bound. -/
+  taylor : Rational
+  /-- Provenance equalities linking all three caches to their original coefficient folds. -/
+  laws : ComponentLaws polynomial derivative interval horner derivativeHorner taylor
+
+end Values
+
 set_option genInjectivity false in
 /-- Six original quotient bound objects retain their actual polynomial and interval provenance.
 
-The record holds four Horner objects and two scalar Taylor bounds.
-Every component carries its original coefficient-fold equality; the source
-polynomials, supplied derivative tables and interval remain type indices.
+The record pairs the retained numerator and denominator bound components,
+each holding its Horner object, derivative-Horner object, scalar Taylor bound,
+and exact coefficient-fold provenance. The source polynomials, supplied
+derivative tables and interval remain type indices.
 No curve, program or mathematical parent is copied into a new nominal owner.
 -/
 structure Values (numerator denominator numeratorDerivative denominatorDerivative : CoordinatePolynomial)
     (interval : Interval.Bounds) where
-  /-- The retained original numerator Horner object. -/
-  numeratorBounds : Bounds.Horner
-  /-- The retained numerator object has its genuine original finite Horner provenance. -/
-  numeratorBounds_original : numeratorBounds = Lipschitz.denseHornerSqBounds numerator interval
-  /-- The retained original denominator Horner object. -/
-  denominatorBounds : Bounds.Horner
-  /-- The retained denominator object has its genuine original finite Horner provenance. -/
-  denominatorBounds_original : denominatorBounds = Lipschitz.denseHornerSqBounds denominator interval
-  /-- The same retained numerator-derivative Horner object. -/
-  numeratorDerivativeBounds : Bounds.Horner
-  /-- The retained numerator-derivative object reads the same actual original derivative table. -/
-  numeratorDerivativeBounds_original :
-    numeratorDerivativeBounds = Lipschitz.denseHornerSqBounds numeratorDerivative interval
-  /-- The same retained denominator-derivative Horner object. -/
-  denominatorDerivativeBounds : Bounds.Horner
-  /-- The retained denominator-derivative object reads that same actual original derivative table. -/
-  denominatorDerivativeBounds_original :
-    denominatorDerivativeBounds = Lipschitz.denseHornerSqBounds denominatorDerivative interval
-  /-- The actual cached numerator Taylor bound from its original coefficient owner. -/
-  numeratorTaylor : Rational
-  /-- The retained numerator Taylor scalar has its exact original coefficient-fold equation. -/
-  numeratorTaylor_original : numeratorTaylor = Taylor.taylorRemainderBound numerator interval
-  /-- The actual cached denominator Taylor bound from that same original interval. -/
-  denominatorTaylor : Rational
-  /-- The retained denominator Taylor scalar has its exact original coefficient-fold equation. -/
-  denominatorTaylor_original : denominatorTaylor = Taylor.taylorRemainderBound denominator interval
+  /-- The retained numerator Horner, derivative-Horner, and Taylor caches with provenance. -/
+  numeratorSide : Values.Component numerator numeratorDerivative interval
+  /-- The retained denominator Horner, derivative-Horner, and Taylor caches with provenance. -/
+  denominatorSide : Values.Component denominator denominatorDerivative interval
 
 namespace Values
 
 variable {numerator denominator numeratorDerivative denominatorDerivative : CoordinatePolynomial}
 variable {interval : Interval.Bounds}
 
+/-- The retained original numerator Horner object. -/
+abbrev numeratorBounds
+    (values : Values numerator denominator numeratorDerivative denominatorDerivative interval) :
+    Bounds.Horner :=
+  values.numeratorSide.horner
+
+/-- The retained numerator object has its genuine original finite Horner provenance. -/
+theorem numeratorBounds_original
+    (values : Values numerator denominator numeratorDerivative denominatorDerivative interval) :
+    values.numeratorBounds = Lipschitz.denseHornerSqBounds numerator interval :=
+  values.numeratorSide.laws.horner_eq
+
+/-- The retained original denominator Horner object. -/
+abbrev denominatorBounds
+    (values : Values numerator denominator numeratorDerivative denominatorDerivative interval) :
+    Bounds.Horner :=
+  values.denominatorSide.horner
+
+/-- The retained denominator object has its genuine original finite Horner provenance. -/
+theorem denominatorBounds_original
+    (values : Values numerator denominator numeratorDerivative denominatorDerivative interval) :
+    values.denominatorBounds = Lipschitz.denseHornerSqBounds denominator interval :=
+  values.denominatorSide.laws.horner_eq
+
+/-- The same retained numerator-derivative Horner object. -/
+abbrev numeratorDerivativeBounds
+    (values : Values numerator denominator numeratorDerivative denominatorDerivative interval) :
+    Bounds.Horner :=
+  values.numeratorSide.derivativeHorner
+
+/-- The retained numerator-derivative object reads the same actual original derivative table. -/
+theorem numeratorDerivativeBounds_original
+    (values : Values numerator denominator numeratorDerivative denominatorDerivative interval) :
+    values.numeratorDerivativeBounds = Lipschitz.denseHornerSqBounds numeratorDerivative interval :=
+  values.numeratorSide.laws.derivativeHorner_eq
+
+/-- The same retained denominator-derivative Horner object. -/
+abbrev denominatorDerivativeBounds
+    (values : Values numerator denominator numeratorDerivative denominatorDerivative interval) :
+    Bounds.Horner :=
+  values.denominatorSide.derivativeHorner
+
+/-- The retained denominator-derivative object reads that same actual original derivative table. -/
+theorem denominatorDerivativeBounds_original
+    (values : Values numerator denominator numeratorDerivative denominatorDerivative interval) :
+    values.denominatorDerivativeBounds = Lipschitz.denseHornerSqBounds denominatorDerivative interval :=
+  values.denominatorSide.laws.derivativeHorner_eq
+
+/-- The actual cached numerator Taylor bound from its original coefficient owner. -/
+abbrev numeratorTaylor
+    (values : Values numerator denominator numeratorDerivative denominatorDerivative interval) :
+    Rational :=
+  values.numeratorSide.taylor
+
+/-- The retained numerator Taylor scalar has its exact original coefficient-fold equation. -/
+theorem numeratorTaylor_original
+    (values : Values numerator denominator numeratorDerivative denominatorDerivative interval) :
+    values.numeratorTaylor = Taylor.taylorRemainderBound numerator interval :=
+  values.numeratorSide.laws.taylor_eq
+
+/-- The actual cached denominator Taylor bound from that same original interval. -/
+abbrev denominatorTaylor
+    (values : Values numerator denominator numeratorDerivative denominatorDerivative interval) :
+    Rational :=
+  values.denominatorSide.taylor
+
+/-- The retained denominator Taylor scalar has its exact original coefficient-fold equation. -/
+theorem denominatorTaylor_original
+    (values : Values numerator denominator numeratorDerivative denominatorDerivative interval) :
+    values.denominatorTaylor = Taylor.taylorRemainderBound denominator interval :=
+  values.denominatorSide.laws.taylor_eq
+
 /-- Adopt the same six actual quotient-bound caches with their exact original readbacks. -/
-def ofBounds (numeratorBounds denominatorBounds numeratorDerivativeBounds denominatorDerivativeBounds : Bounds.Horner)
-    (numerator_original : numeratorBounds = Lipschitz.denseHornerSqBounds numerator interval)
-    (denominator_original : denominatorBounds = Lipschitz.denseHornerSqBounds denominator interval)
+def ofBounds (numeratorHorner denominatorHorner numeratorDerivativeHorner denominatorDerivativeHorner : Bounds.Horner)
+    (numerator_original : numeratorHorner = Lipschitz.denseHornerSqBounds numerator interval)
+    (denominator_original : denominatorHorner = Lipschitz.denseHornerSqBounds denominator interval)
     (numeratorDerivative_original :
-      numeratorDerivativeBounds = Lipschitz.denseHornerSqBounds numeratorDerivative interval)
+      numeratorDerivativeHorner = Lipschitz.denseHornerSqBounds numeratorDerivative interval)
     (denominatorDerivative_original :
-      denominatorDerivativeBounds = Lipschitz.denseHornerSqBounds denominatorDerivative interval)
-    (numeratorTaylor denominatorTaylor : Rational)
-    (numeratorTaylor_original : numeratorTaylor = Taylor.taylorRemainderBound numerator interval)
-    (denominatorTaylor_original : denominatorTaylor = Taylor.taylorRemainderBound denominator interval) :
+      denominatorDerivativeHorner = Lipschitz.denseHornerSqBounds denominatorDerivative interval)
+    (numeratorTaylorBound denominatorTaylorBound : Rational)
+    (numeratorTaylor_original : numeratorTaylorBound = Taylor.taylorRemainderBound numerator interval)
+    (denominatorTaylor_original : denominatorTaylorBound = Taylor.taylorRemainderBound denominator interval) :
     Values numerator denominator numeratorDerivative denominatorDerivative interval :=
-  ⟨numeratorBounds, numerator_original, denominatorBounds, denominator_original,
-    numeratorDerivativeBounds, numeratorDerivative_original,
-    denominatorDerivativeBounds, denominatorDerivative_original,
-    numeratorTaylor, numeratorTaylor_original, denominatorTaylor, denominatorTaylor_original⟩
+  { numeratorSide :=
+      { horner := numeratorHorner
+        derivativeHorner := numeratorDerivativeHorner
+        taylor := numeratorTaylorBound
+        laws :=
+          { horner_eq := numerator_original
+            derivativeHorner_eq := numeratorDerivative_original
+            taylor_eq := numeratorTaylor_original } }
+    denominatorSide :=
+      { horner := denominatorHorner
+        derivativeHorner := denominatorDerivativeHorner
+        taylor := denominatorTaylorBound
+        laws :=
+          { horner_eq := denominator_original
+            derivativeHorner_eq := denominatorDerivative_original
+            taylor_eq := denominatorTaylor_original } } }
 
 /-- Compute each of the six original finite quotient bounds once for the supplied actual tables and interval. -/
 def ofPolynomials (numerator denominator numeratorDerivative denominatorDerivative : CoordinatePolynomial)
     (interval : Interval.Bounds) : Values numerator denominator numeratorDerivative denominatorDerivative interval :=
-  let numeratorBounds := Lipschitz.denseHornerSqBounds numerator interval
-  let denominatorBounds := Lipschitz.denseHornerSqBounds denominator interval
-  let numeratorDerivativeBounds := Lipschitz.denseHornerSqBounds numeratorDerivative interval
-  let denominatorDerivativeBounds := Lipschitz.denseHornerSqBounds denominatorDerivative interval
-  let numeratorTaylor := Taylor.taylorRemainderBound numerator interval
-  let denominatorTaylor := Taylor.taylorRemainderBound denominator interval
-  ofBounds numeratorBounds denominatorBounds numeratorDerivativeBounds denominatorDerivativeBounds
-    rfl rfl rfl rfl numeratorTaylor denominatorTaylor rfl rfl
+  let numeratorHorner := Lipschitz.denseHornerSqBounds numerator interval
+  let denominatorHorner := Lipschitz.denseHornerSqBounds denominator interval
+  let numeratorDerivativeHorner := Lipschitz.denseHornerSqBounds numeratorDerivative interval
+  let denominatorDerivativeHorner := Lipschitz.denseHornerSqBounds denominatorDerivative interval
+  let numeratorTaylorBound := Taylor.taylorRemainderBound numerator interval
+  let denominatorTaylorBound := Taylor.taylorRemainderBound denominator interval
+  ofBounds numeratorHorner denominatorHorner numeratorDerivativeHorner denominatorDerivativeHorner
+    rfl rfl rfl rfl numeratorTaylorBound denominatorTaylorBound rfl rfl
 
 section Adoption
 
-variable (numeratorBounds denominatorBounds numeratorDerivativeBounds denominatorDerivativeBounds : Bounds.Horner)
-variable (numerator_original : numeratorBounds = Lipschitz.denseHornerSqBounds numerator interval)
-variable (denominator_original : denominatorBounds = Lipschitz.denseHornerSqBounds denominator interval)
+variable (numeratorHorner denominatorHorner numeratorDerivativeHorner denominatorDerivativeHorner : Bounds.Horner)
+variable (numerator_original : numeratorHorner = Lipschitz.denseHornerSqBounds numerator interval)
+variable (denominator_original : denominatorHorner = Lipschitz.denseHornerSqBounds denominator interval)
 variable (numeratorDerivative_original :
-  numeratorDerivativeBounds = Lipschitz.denseHornerSqBounds numeratorDerivative interval)
+  numeratorDerivativeHorner = Lipschitz.denseHornerSqBounds numeratorDerivative interval)
 variable (denominatorDerivative_original :
-  denominatorDerivativeBounds = Lipschitz.denseHornerSqBounds denominatorDerivative interval)
-variable (numeratorTaylor denominatorTaylor : Rational)
-variable (numeratorTaylor_original : numeratorTaylor = Taylor.taylorRemainderBound numerator interval)
-variable (denominatorTaylor_original : denominatorTaylor = Taylor.taylorRemainderBound denominator interval)
+  denominatorDerivativeHorner = Lipschitz.denseHornerSqBounds denominatorDerivative interval)
+variable (numeratorTaylorBound denominatorTaylorBound : Rational)
+variable (numeratorTaylor_original : numeratorTaylorBound = Taylor.taylorRemainderBound numerator interval)
+variable (denominatorTaylor_original : denominatorTaylorBound = Taylor.taylorRemainderBound denominator interval)
 
 /-- Six-cache adoption returns the same supplied numerator Horner object. -/
 theorem ofBounds_numeratorBounds :
-    (ofBounds numeratorBounds denominatorBounds numeratorDerivativeBounds denominatorDerivativeBounds
+    (ofBounds numeratorHorner denominatorHorner numeratorDerivativeHorner denominatorDerivativeHorner
       numerator_original denominator_original numeratorDerivative_original denominatorDerivative_original
-      numeratorTaylor denominatorTaylor
+      numeratorTaylorBound denominatorTaylorBound
       numeratorTaylor_original denominatorTaylor_original).numeratorBounds =
-      numeratorBounds := by
+      numeratorHorner := by
   exact Eq.trans rfl rfl
 
 /-- Six-cache adoption returns the same supplied denominator Horner object. -/
 theorem ofBounds_denominatorBounds :
-    (ofBounds numeratorBounds denominatorBounds numeratorDerivativeBounds denominatorDerivativeBounds
+    (ofBounds numeratorHorner denominatorHorner numeratorDerivativeHorner denominatorDerivativeHorner
       numerator_original denominator_original numeratorDerivative_original denominatorDerivative_original
-      numeratorTaylor denominatorTaylor
+      numeratorTaylorBound denominatorTaylorBound
       numeratorTaylor_original denominatorTaylor_original).denominatorBounds =
-      denominatorBounds := by
+      denominatorHorner := by
   exact Eq.trans rfl rfl
 
 /-- Six-cache adoption returns the same supplied numerator-derivative Horner object. -/
 theorem ofBounds_numeratorDerivativeBounds :
-    (ofBounds numeratorBounds denominatorBounds numeratorDerivativeBounds denominatorDerivativeBounds
+    (ofBounds numeratorHorner denominatorHorner numeratorDerivativeHorner denominatorDerivativeHorner
       numerator_original denominator_original numeratorDerivative_original denominatorDerivative_original
-      numeratorTaylor denominatorTaylor
+      numeratorTaylorBound denominatorTaylorBound
       numeratorTaylor_original denominatorTaylor_original).numeratorDerivativeBounds =
-      numeratorDerivativeBounds := by
+      numeratorDerivativeHorner := by
   exact Eq.trans rfl rfl
 
 /-- Six-cache adoption returns the same supplied denominator-derivative Horner object. -/
 theorem ofBounds_denominatorDerivativeBounds :
-    (ofBounds numeratorBounds denominatorBounds numeratorDerivativeBounds denominatorDerivativeBounds
+    (ofBounds numeratorHorner denominatorHorner numeratorDerivativeHorner denominatorDerivativeHorner
       numerator_original denominator_original numeratorDerivative_original denominatorDerivative_original
-      numeratorTaylor denominatorTaylor
+      numeratorTaylorBound denominatorTaylorBound
       numeratorTaylor_original denominatorTaylor_original).denominatorDerivativeBounds =
-      denominatorDerivativeBounds := by
+      denominatorDerivativeHorner := by
   exact Eq.trans rfl rfl
 
 /-- Six-cache adoption returns the same supplied numerator Taylor scalar. -/
 theorem ofBounds_numeratorTaylor :
-    (ofBounds numeratorBounds denominatorBounds numeratorDerivativeBounds denominatorDerivativeBounds
+    (ofBounds numeratorHorner denominatorHorner numeratorDerivativeHorner denominatorDerivativeHorner
       numerator_original denominator_original numeratorDerivative_original denominatorDerivative_original
-      numeratorTaylor denominatorTaylor
+      numeratorTaylorBound denominatorTaylorBound
       numeratorTaylor_original denominatorTaylor_original).numeratorTaylor =
-      numeratorTaylor := by
+      numeratorTaylorBound := by
   exact Eq.trans rfl rfl
 
 /-- Six-cache adoption returns the same supplied denominator Taylor scalar. -/
 theorem ofBounds_denominatorTaylor :
-    (ofBounds numeratorBounds denominatorBounds numeratorDerivativeBounds denominatorDerivativeBounds
+    (ofBounds numeratorHorner denominatorHorner numeratorDerivativeHorner denominatorDerivativeHorner
       numerator_original denominator_original numeratorDerivative_original denominatorDerivative_original
-      numeratorTaylor denominatorTaylor
+      numeratorTaylorBound denominatorTaylorBound
       numeratorTaylor_original denominatorTaylor_original).denominatorTaylor =
-      denominatorTaylor := by
+      denominatorTaylorBound := by
   exact Eq.trans rfl rfl
 
 end Adoption

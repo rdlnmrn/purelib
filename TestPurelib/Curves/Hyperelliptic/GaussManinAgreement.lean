@@ -2,9 +2,9 @@ module
 
 import Purelib.Data.Rat.AccuracyRequest
 import Purelib.Curves.Hyperelliptic.Family
-import Purelib.Curves.Hyperelliptic.GaussManin.Agreement
+import Purelib.Curves.Hyperelliptic.GaussManin.Connection
 import Purelib.Curves.Hyperelliptic.PicardLefschetz
-import Purelib.Curves.Legendre.GaussManin.Agreement
+import Purelib.Curves.Legendre.GaussManin.Connection
 import Purelib.Curves.Legendre.Paths.SafePath
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
@@ -60,7 +60,7 @@ example :
     let inside : legendreRegularFamily.region ⟨1 / 4, 2⟩ :=
       (legendreRegularFamily_region _).mpr ⟨by decide +kernel, by decide +kernel⟩
     let pkg := pathAgreement legendreRegularFamily (.nil ⟨1 / 4, 2⟩ inside)
-    pkg.transport.targetCurve = pkg.transport.sourceCurve ∧
+    pkg.transport.target.curve = pkg.transport.source.curve ∧
     pkg.transport.certifiedWord = some ⟨legendreRegularFamily.degree, []⟩ ∧
     pkg.startConnection.fibre.val.polynomial = pkg.finishConnection.fibre.val.polynomial :=
   pathAgreement_stationary legendreRegularFamily ⟨1 / 4, 2⟩
@@ -71,14 +71,14 @@ including inverse intersection preservation, inverse vanishing-cycle fixation, a
 example (family : SimpleNodalHyperellipticFamily)
     (cycle left right : FirstHomology family.genus) :
     let pl := picardLefschetzTheorem family
-    intersection (pl.monodromy left) (pl.monodromy right) = intersection left right ∧
-    intersection (pl.inverseMonodromy left) (pl.inverseMonodromy right) = intersection left right ∧
-    pl.inverseMonodromy (pl.monodromy cycle) = cycle ∧
-    pl.monodromy (pl.inverseMonodromy cycle) = cycle ∧
-    pl.monodromy pl.vanishingCycle = pl.vanishingCycle ∧
-    pl.inverseMonodromy pl.vanishingCycle = pl.vanishingCycle ∧
-    (intersection cycle pl.vanishingCycle = 0 →
-      pl.monodromy cycle = cycle ∧ pl.inverseMonodromy cycle = cycle) :=
+    intersection (pl.action.monodromy left) (pl.action.monodromy right) = intersection left right ∧
+    intersection (pl.action.inverseMonodromy left) (pl.action.inverseMonodromy right) = intersection left right ∧
+    pl.action.inverseMonodromy (pl.action.monodromy cycle) = cycle ∧
+    pl.action.monodromy (pl.action.inverseMonodromy cycle) = cycle ∧
+    pl.action.monodromy pl.action.vanishingCycle = pl.action.vanishingCycle ∧
+    pl.action.inverseMonodromy pl.action.vanishingCycle = pl.action.vanishingCycle ∧
+    (intersection cycle pl.action.vanishingCycle = 0 →
+      pl.action.monodromy cycle = cycle ∧ pl.action.inverseMonodromy cycle = cycle) :=
   nodalMonodromy_agreement family cycle left right
 
 end TestPurelib.Curves.Hyperelliptic.GaussManinAgreement

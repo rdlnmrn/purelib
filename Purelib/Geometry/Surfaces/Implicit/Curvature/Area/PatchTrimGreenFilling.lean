@@ -1,4 +1,5 @@
 module
+import Purelib.Data.List.Membership
 
 public import Purelib.Geometry.Surfaces.Implicit.Curvature.Area.Patch.Trim.Green
 public import Purelib.Geometry.Surfaces.Implicit.Curvature.Area.Patch.Trim.Omission

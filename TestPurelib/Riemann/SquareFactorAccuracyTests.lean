@@ -6,7 +6,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 import Purelib.Integration.Algebraic.SquareFactor.CoefficientBounds
 import Purelib.Integration.Algebraic.SquareFactor.PathInput
-public import Purelib.Integration.Algebraic.SquareFactor.Accuracy
+import Purelib.Integration.Algebraic.SquareFactor.Accuracy
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -27,7 +27,7 @@ open Purelib.Data.Rat
 
 open Purelib.Integration.Algebraic.SquareFactor
 
-@[expose] public section
+section
 
 /-!
 Kernel regressions of the coefficient-generated numerical requests.  These
@@ -49,7 +49,7 @@ abbrev Coordinate := Fraction.Rational
 
 The result records positivity of the selected root diameter and payment of the combined parameter and root error;
 rejected or unresolved inputs return no snapshot. -/
-public def snapshot (polynomial : SquareFactor.GaussianPolynomial) (request : SquareFactor.Request)
+private def snapshot (polynomial : SquareFactor.GaussianPolynomial) (request : SquareFactor.Request)
     (segment : PathInput.Segment) (target : Coordinate) : Option Bool :=
   if positive : 0 < target then
     match PathInput.prepare polynomial request segment with
@@ -76,7 +76,7 @@ theorem repeated_factor_numerical_requests :
   constructor <;> decide +kernel
 
 /-- Read the accepted original segment's computed root norm floor and parameter/root coefficient slopes. -/
-public def coefficientBudget (polynomial : SquareFactor.GaussianPolynomial) (request : SquareFactor.Request)
+private def coefficientBudget (polynomial : SquareFactor.GaussianPolynomial) (request : SquareFactor.Request)
     (segment : PathInput.Segment) : Option (Coordinate × Coordinate × Coordinate) :=
   match PathInput.prepare polynomial request segment with
   | .error _ => none

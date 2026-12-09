@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Plane.Metric.Connection.Scaled
 import Purelib.LinearAlgebra.Coordinates2.Matrix.RationalFunctions
-public import Purelib.Geometry.Plane.Metric.Curvature.Pullback
+import Purelib.Geometry.Plane.Metric.Curvature.Pullback
 public import Purelib.Geometry.Plane.Metric.Field.DeterminantFactor.Pullback
 import Purelib.Geometry.Plane.Metric.Field.Pullback
 import Purelib.Geometry.Plane.Point.RationalMap

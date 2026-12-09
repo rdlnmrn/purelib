@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Topology.Surface.Triangulation.EdgeSplit
-public import Purelib.Data.List.GetD
+import Purelib.Data.List.GetD
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Data.List.Map
 import Purelib.Data.List.Append

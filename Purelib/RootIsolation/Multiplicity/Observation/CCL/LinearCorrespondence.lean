@@ -1,7 +1,7 @@
 module
 
 public import Purelib.RootIsolation.Multiplicity.Observation.CCL.Admission
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Linear
+import Purelib.Riemann.RootContinuation.CoherentRoot.Linear
 import Purelib.Polynomial.Dense.Gaussian.Roots.Linear.Evaluation
 
 /-!

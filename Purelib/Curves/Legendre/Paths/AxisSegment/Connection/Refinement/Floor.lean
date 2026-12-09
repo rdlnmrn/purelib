@@ -70,7 +70,7 @@ theorem value_difference_le_atFloor {firstRefinement lastRefinement floor : Nat}
   let factor := safe.connectionRefinementDefectFactor * nextBound
   let scale := Euler.endpointScale first.coarse factor
   let lastPositive := floorPositive.trans_le lastFloor
-  let comparison := safe.prepareConnectionFromCoarse last.1 lastRefinement lastPositive initial
+  let comparison := safe.prepareConnectionFromCoarse ⟨last.coarse, last.coarse_eq⟩ lastRefinement lastPositive initial
   have factorLE : first.refinementFactor ≤ factor := factor_le_of_initialBound first bounded
   have scaleLE : Euler.endpointScale first.coarse first.refinementFactor ≤ scale :=
     mul_le_mul_of_nonneg_left_direct factorLE
@@ -112,7 +112,7 @@ theorem value_difference_le_atFloor_squared {firstRefinement lastRefinement floo
   let scale := Euler.endpointScale first.coarse factor
   let denominator := (16 : Rational) ^ 3 * (floor : Rational) ^ 2
   let lastPositive := floorPositive.trans_le lastFloor
-  let comparison := safe.prepareConnectionFromCoarse last.1 lastRefinement lastPositive initial
+  let comparison := safe.prepareConnectionFromCoarse ⟨last.coarse, last.coarse_eq⟩ lastRefinement lastPositive initial
   have coarsePositive : 0 < first.coarse := first.coarse_eq.symm ▸ Euler.intervalCount_positive 2 _ _
   have coarseLarge : 16 ≤ first.coarse := first.coarse_eq.symm ▸
     Euler.intervalCount_ge_sixteen 2 _ safe.connectionCoefficientCeiling_nonnegative

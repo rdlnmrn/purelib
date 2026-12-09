@@ -142,13 +142,13 @@ private meta def checkSchedules : IO Unit := do
     ((firstShift.mul firstShift).compareAcross (secondShift.mul secondShift) (fun _ => stateLaw) forms)
   let result := ChannelCursor.compareSchedules left right law
     [⟨1, by decide +kernel, 2⟩] [⟨1, by decide +kernel, 3⟩]
-  unless result.sourceLeft.cursor.machine.emitted.length = 1 ∧
-      result.sourceRight.cursor.machine.emitted.length = 2 ∧
-      result.outputLeft.cursor.machine.emitted.length = 3 ∧
-      result.outputRight.cursor.machine.emitted.length = 5 do
+  unless result.leftExecution.source.cursor.machine.emitted.length = 1 ∧
+      result.rightExecution.source.cursor.machine.emitted.length = 2 ∧
+      result.leftExecution.output.cursor.machine.emitted.length = 3 ∧
+      result.rightExecution.output.cursor.machine.emitted.length = 5 do
     throw (IO.userError "independent normalized schedules did not preserve their own prefixes and requested lengths")
-  unless ChannelCursor.scheduledBitCount result.requestsLeft = 2 ∧
-      ChannelCursor.scheduledBitCount result.requestsRight = 3 do
+  unless ChannelCursor.scheduledBitCount result.leftExecution.requests = 2 ∧
+      ChannelCursor.scheduledBitCount result.rightExecution.requests = 3 do
     throw (IO.userError "schedule comparison discarded the two actual original requests")
 
 #eval checkSchedules

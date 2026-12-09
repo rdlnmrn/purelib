@@ -4,7 +4,7 @@ public import Purelib.Geometry.Triangles.Containment
 public import Purelib.Geometry.Triangles.Crossing.Side
 public import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
-public import Purelib.Data.Rat.Fraction.Order.Field
+import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -27,27 +27,59 @@ open Purelib.Geometry.Plane.Point
 open Purelib.Geometry.Triangles.Crossing (side)
 
 set_option genInjectivity false in
+/-- One retained nonnegative rational barycentric coordinate. -/
+structure NonnegativeWeight where
+  /-- The rational barycentric coordinate. -/
+  value : Rational
+  /-- The coordinate is nonnegative. -/
+  nonnegative : 0 ≤ value
+
+constructive_injectivity NonnegativeWeight
+
+set_option genInjectivity false in
 /-- A displayed nonnegative barycentric witness at the original point and vertices. -/
 structure Weights (point first second third : Point Rational) where
-  /-- Weight of the first vertex. -/
-  firstWeight : Rational
-  /-- Weight of the second vertex. -/
-  secondWeight : Rational
-  /-- Weight of the third vertex. -/
-  thirdWeight : Rational
-  /-- The first weight is nonnegative. -/
-  firstNonnegative : 0 ≤ firstWeight
-  /-- The second weight is nonnegative. -/
-  secondNonnegative : 0 ≤ secondWeight
-  /-- The third weight is nonnegative. -/
-  thirdNonnegative : 0 ≤ thirdWeight
+  /-- Nonnegative weight of the first vertex. -/
+  firstEntry : NonnegativeWeight
+  /-- Nonnegative weight of the second vertex. -/
+  secondEntry : NonnegativeWeight
+  /-- Nonnegative weight of the third vertex. -/
+  thirdEntry : NonnegativeWeight
   /-- The original weights sum to one. -/
-  normalized : firstWeight + secondWeight + thirdWeight = 1
+  normalized : firstEntry.value + secondEntry.value + thirdEntry.value = 1
   /-- The original affine combination is the supplied point. -/
-  readback : Affine.affineCombinationThree firstWeight first secondWeight second
-    thirdWeight third = point
+  readback : Affine.affineCombinationThree firstEntry.value first secondEntry.value second
+    thirdEntry.value third = point
 
 constructive_injectivity Weights
+
+namespace Weights
+
+/-- Weight of the first vertex. -/
+abbrev firstWeight {point first second third : Point Rational}
+    (weights : Weights point first second third) : Rational := weights.firstEntry.value
+
+/-- Weight of the second vertex. -/
+abbrev secondWeight {point first second third : Point Rational}
+    (weights : Weights point first second third) : Rational := weights.secondEntry.value
+
+/-- Weight of the third vertex. -/
+abbrev thirdWeight {point first second third : Point Rational}
+    (weights : Weights point first second third) : Rational := weights.thirdEntry.value
+
+/-- The first weight is nonnegative. -/
+theorem firstNonnegative {point first second third : Point Rational}
+    (weights : Weights point first second third) : 0 ≤ weights.firstWeight := weights.firstEntry.nonnegative
+
+/-- The second weight is nonnegative. -/
+theorem secondNonnegative {point first second third : Point Rational}
+    (weights : Weights point first second third) : 0 ≤ weights.secondWeight := weights.secondEntry.nonnegative
+
+/-- The third weight is nonnegative. -/
+theorem thirdNonnegative {point first second third : Point Rational}
+    (weights : Weights point first second third) : 0 ≤ weights.thirdWeight := weights.thirdEntry.nonnegative
+
+end Weights
 
 /-- The retained weights prove membership in the original triangle. -/
 theorem Weights.contains {point first second third : Point Rational}
@@ -61,7 +93,7 @@ theorem Weights.contains {point first second third : Point Rational}
     Option (Weights point first second third) :=
   if h : 0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c ∧ a + b + c = 1 ∧
       Affine.affineCombinationThree a first b second c third = point then
-    some ⟨a, b, c, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩
+    some ⟨⟨a, h.1⟩, ⟨b, h.2.1⟩, ⟨c, h.2.2.1⟩, h.2.2.2.1, h.2.2.2.2⟩
   else none
 
 /-- A supplied correct candidate is retained by the checker. -/
@@ -308,8 +340,7 @@ theorem swap_member {point first second third : Point Rational}
 @[expose] def swapDecision {point first second third : Point Rational}
     (result : Decision point second first third) : Decision point first second third :=
   match result with
-  | .inside weights => .inside ⟨weights.secondWeight, weights.firstWeight, weights.thirdWeight,
-      weights.secondNonnegative, weights.firstNonnegative, weights.thirdNonnegative,
+  | .inside weights => .inside ⟨weights.secondEntry, weights.firstEntry, weights.thirdEntry,
       (show weights.secondWeight + weights.firstWeight + weights.thirdWeight =
           weights.firstWeight + weights.secondWeight + weights.thirdWeight by ring1).trans weights.normalized,
       (show Affine.affineCombinationThree weights.secondWeight first weights.firstWeight second
@@ -322,8 +353,7 @@ theorem swap_member {point first second third : Point Rational}
 @[expose] def rotateDecision {point first second third : Point Rational}
     (result : Decision point second third first) : Decision point first second third :=
   match result with
-  | .inside weights => .inside ⟨weights.thirdWeight, weights.firstWeight, weights.secondWeight,
-      weights.thirdNonnegative, weights.firstNonnegative, weights.secondNonnegative,
+  | .inside weights => .inside ⟨weights.thirdEntry, weights.firstEntry, weights.secondEntry,
       (show weights.thirdWeight + weights.firstWeight + weights.secondWeight =
           weights.firstWeight + weights.secondWeight + weights.thirdWeight by ring1).trans weights.normalized,
       (show Affine.affineCombinationThree weights.thirdWeight first weights.firstWeight second
@@ -361,7 +391,7 @@ theorem member_collapsed {point first second third : Point Rational}
 @[expose] def decideCollapsed (point first second third : Point Rational)
     (secondEq : second = first) (thirdEq : third = first) : Decision point first second third :=
   if h : point = first then
-    .inside ⟨1, 0, 0, by decide, by decide, by decide, by ring1, by
+    .inside ⟨⟨1, by decide⟩, ⟨0, by decide⟩, ⟨0, by decide⟩, by ring1, by
       rewrite [h]
       apply Point.ext <;> dsimp only [Affine.affineCombinationThree] <;> ring1⟩
   else .outside (fun member => h (member_collapsed member secondEq thirdEq))
@@ -375,7 +405,7 @@ theorem member_collapsed {point first second third : Point Rational}
   let t := (point.x - first.x) / (third.x - first.x)
   if h : 0 ≤ 1 - t ∧ 0 ≤ (0 : Rational) ∧ 0 ≤ t ∧ (1 - t) + 0 + t = 1 ∧
       Affine.affineCombinationThree (1 - t) first 0 second t third = point then
-    .inside ⟨1 - t, 0, t, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩
+    .inside ⟨⟨1 - t, h.1⟩, ⟨0, h.2.1⟩, ⟨t, h.2.2.1⟩, h.2.2.2.1, h.2.2.2.2⟩
   else .outside (fun member =>
     let bounds := member_x_bounds member firstSecond firstThird secondThird
     h (edge_x_candidate member areaZero increasing bounds.1 bounds.2))
@@ -389,7 +419,7 @@ theorem member_collapsed {point first second third : Point Rational}
   let t := (point.y - first.y) / (third.y - first.y)
   if h : 0 ≤ 1 - t ∧ 0 ≤ (0 : Rational) ∧ 0 ≤ t ∧ (1 - t) + 0 + t = 1 ∧
       Affine.affineCombinationThree (1 - t) first 0 second t third = point then
-    .inside ⟨1 - t, 0, t, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩
+    .inside ⟨⟨1 - t, h.1⟩, ⟨0, h.2.1⟩, ⟨t, h.2.2.1⟩, h.2.2.2.1, h.2.2.2.2⟩
   else .outside (fun member =>
     let bounds := member_y_bounds member firstSecond firstThird secondThird
     h (edge_y_candidate member areaZero increasing bounds.1 bounds.2))
@@ -617,7 +647,7 @@ Success retains the actual weights; rejection proves nonmembership.
   let c := side point first second / side third first second
   if h : 0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c ∧ a + b + c = 1 ∧
       Affine.affineCombinationThree a first b second c third = point then
-    .inside ⟨a, b, c, h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩
+    .inside ⟨⟨a, h.1⟩, ⟨b, h.2.1⟩, ⟨c, h.2.2.1⟩, h.2.2.2.1, h.2.2.2.2⟩
   else .outside (fun member => h (candidate_valid point first second third nonzero member))
 
 /-- Decide the original rational barycentric proposition, including degenerate triangles.

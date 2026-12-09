@@ -6,7 +6,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.LinearAlgebra.Matrix.Basic
 
 import Purelib.Riemann.Periods.PeriodMatrix
-public import Purelib.Riemann.Integration.ScalarTailLower
+import Purelib.Riemann.Integration.ScalarTailLower
 import Init.Core
 import Init.Data.Nat.Basic
 import Init.Prelude
@@ -35,7 +35,7 @@ open Purelib.Riemann.Integration
 
 open Purelib.Riemann.Periods
 
-@[expose] public section
+section
 
 /-! Regression: the canonical scalar may vanish in a discarded prefix of a coherent named matrix.
 The executed finite request starts with scalar zero, selects anchor 17, and reads scalar 1/256

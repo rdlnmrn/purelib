@@ -85,7 +85,7 @@ private theorem varying_winding_paid (request : Observation.Request) (grid clock
     (clockLater : Gram.axisCornerClockDepth cornerDeterminants (Square.pairTarget 4 1 request.targetSq / 32) ≤
       clock.depth) :
     Fraction.abs (samples.rawAngular + samples.rawCorners -
-      (layout.triangulation.eulerCharacteristic : Rational) * samples.divisor) ≤
+      (layout.triangulation.eulerCharacteristic : Rational) * samples.divisorCache.value) ≤
       Square.pairTarget 4 1 request.targetSq := by
   let radius := Square.pairTarget 4 1 request.targetSq
   have positive : 0 < radius := Square.pairTarget_pos (by decide +kernel) (by decide +kernel) request.positive
@@ -94,16 +94,16 @@ private theorem varying_winding_paid (request : Observation.Request) (grid clock
     (radius / 32) smallPositive periodLater clockLater
   have corner := (varying_corner_total_le samples).trans
     (Arithmetic.mul_le_mul_of_nonneg_left_direct budget (by decide +kernel : (0 : Rational) ≤ 2))
-  have divisorLower : 0 ≤ samples.divisor :=
-    (by decide +kernel : (0 : Rational) ≤ 4).trans (samples.divisor_eq.symm ▸ grid.four_le_fullTurnDenominator)
-  have divisorUpper : samples.divisor ≤ 16 := samples.divisor_eq.symm ▸ period_upper grid
+  have divisorLower : 0 ≤ samples.divisorCache.value :=
+    (by decide +kernel : (0 : Rational) ≤ 4).trans (samples.divisorCache.eq.symm ▸ grid.four_le_fullTurnDenominator)
+  have divisorUpper : samples.divisorCache.value ≤ 16 := samples.divisorCache.eq.symm ▸ period_upper grid
   have raw := Arithmetic.mul_le_mul_direct corner divisorUpper divisorLower
     (Arithmetic.abs_nonneg_direct samples.corners |>.trans corner)
   have zero : samples.rawAngular = 0 := by
     rw [samples.rawAngular_eq, varying_rawGeodesic_eq_rawConnection samples]
     ring1
   rw [zero, eulerCharacteristic, show ((0 : Int) : Rational) = 0 by decide +kernel]
-  have residual : 0 + samples.rawCorners - 0 * samples.divisor = samples.rawCorners := by ring1
+  have residual : 0 + samples.rawCorners - 0 * samples.divisorCache.value = samples.rawCorners := by ring1
   rw [residual, samples.rawCorners_eq, abs_mul_direct, abs_of_nonnegative divisorLower]
   refine raw.trans_eq ?_
   calc

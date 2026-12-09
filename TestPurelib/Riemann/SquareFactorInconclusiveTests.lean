@@ -6,7 +6,7 @@ import Purelib.Polynomial.Clearance.Pair.Cover.Leaf
 import Purelib.Polynomial.Dense.Rational.Basic
 
 import Purelib.Integration.Algebraic.SquareFactor.PathInput
-public import Purelib.Integration.Algebraic.SquareFactor.ObservationInput
+import Purelib.Integration.Algebraic.SquareFactor.ObservationInput
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -37,7 +37,7 @@ open Purelib.Polynomial.Dense.Rational.Basic
 
 open Purelib.Polynomial.Geometry
 
-@[expose] public section
+section
 
 /-!
 # Kernel checks of the public certified-inconclusivity boundary
@@ -67,7 +67,7 @@ deriving DecidableEq
 constructive_injectivity LeafSummary
 
 /-- Read the exact interval, depth and enclosure bounds from the original retained clearance snapshot. -/
-public def summarize {realPolynomial imagPolynomial : Purelib.Polynomial.Dense.Rational.Basic.CoordinatePolynomial}
+private def summarize {realPolynomial imagPolynomial : Purelib.Polynomial.Dense.Rational.Basic.CoordinatePolynomial}
     {source : Leaf.Source realPolynomial imagPolynomial}
     (snapshot : PolynomialClearanceCover.Snapshot source) : LeafSummary :=
   ⟨snapshot.parameters.lower, snapshot.parameters.upper, snapshot.depth, snapshot.data.normFloor,
@@ -77,7 +77,7 @@ public def summarize {realPolynomial imagPolynomial : Purelib.Polynomial.Dense.R
 set_option backward.match.sparseCases false in
 /-- Read the exhausted original radicand-clearance budget and every unresolved leaf of the displayed quadratic segment.
 -/
-public def radicandReport : Option (Nat × List LeafSummary) :=
+private def radicandReport : Option (Nat × List LeafSummary) :=
   match ObservationInput.prepare
       ⟨[1, 0, -2]⟩ (.original 0) ⟨-2, 2⟩ 0 .originalCoordinate with
   | .error (.inconclusive _ _ (.radicand _ (.exhausted _ report _))) =>
@@ -172,7 +172,7 @@ theorem radicand_failure_returns_exact_cells_and_bounds :
 
 set_option backward.match.sparseCases false in
 /-- Read the exhausted original-coordinate clearance budget and its exact unresolved parameter cells. -/
-public def originalCoordinateReport : Option (Nat × List (PathInput.Coordinate × PathInput.Coordinate × Nat)) :=
+private def originalCoordinateReport : Option (Nat × List (PathInput.Coordinate × PathInput.Coordinate × Nat)) :=
   match ObservationInput.prepare
       ⟨[1, 0, 1, 0, 0]⟩ (.original 1) ⟨-1, 1⟩ 0 .originalCoordinate with
   | .error (.originalCoordinateUncertified _ _ (.exhausted _ report _)) =>
@@ -189,7 +189,7 @@ theorem original_coordinate_failure_also_returns_a_certificate :
 
 set_option backward.match.sparseCases false in
 /-- Read the exact endpoint obstruction and whether either clearance refinement was performed. -/
-public def exactOriginalObstruction : Option (PathInput.Coordinate × Bool × Bool) :=
+private def exactOriginalObstruction : Option (PathInput.Coordinate × Bool × Bool) :=
   match ObservationInput.prepare
       ⟨[1, 0, -2, 0, 0]⟩ (.original 1) ⟨0, 2⟩ 0 .originalCoordinate with
   | .error (.originalCoordinateObstruction _ data endpoint _) =>

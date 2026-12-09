@@ -66,42 +66,32 @@ namespace ParentOccurrence
 
 end ParentOccurrence
 
+set_option genInjectivity false in
 /-- One literal selected SegmentSources and original child incidence, retaining its actual ambient and width owner.
 
 SegmentSources already owns the whole acquired Segment, Parents and source
-product. The outer two Sigma indices expose the original ambient and width
+product. The ambient and width fields expose the original ambient and width
 when lookup crosses Blocks with different sharp boxes. No field of a root
 Owner, trace or observation is copied into a replacement representation.
 -/
-@[expose] def ParentOccurrence (parent : CenteredEdge (Fibre.frameCurve frame) basis) :=
-  Σ ambient : Geometry.Rational.Box,
-    Σ width : ParentOccurrence.Width (parameter := parameter) ambient,
-      Σ selected : ParentOccurrence.Selected (frame := frame) (basis := basis) (count := count) (floor := floor)
-          (sheet := sheet) (targets := targets) width,
-        ParentOccurrence.Child parent selected
+structure ParentOccurrence (parent : CenteredEdge (Fibre.frameCurve frame) basis) where
+  /-- Read the actual original sharp ambient of this selected acquired Segment. -/
+  ambient : Geometry.Rational.Box
+  /-- Read the same original physical width-request family, retaining its complete actual closure. -/
+  width : ParentOccurrence.Width (parameter := parameter) ambient
+  /-- Read the whole existing acquired Segment/Parents/source tuple without running any producer. -/
+  selected : ParentOccurrence.Selected (frame := frame) (basis := basis) (count := count) (floor := floor)
+    (sheet := sheet) (targets := targets) width
+  /-- Read the exact original selected centered-child position. -/
+  child : Fin selected.parents.covered.parents.length
+  /-- The displayed aggregate parent is the entire original selected child, not merely its coordinate or root name. -/
+  parent_eq : parent = selected.parents.covered.parents[child.val]'child.isLt
 
 namespace ParentOccurrence
 
 variable {parent : CenteredEdge (Fibre.frameCurve frame) basis}
 variable (occurrence : ParentOccurrence (frame := frame) (basis := basis) (count := count) (floor := floor)
   (sheet := sheet) (targets := targets) parent)
-
-/-- Read the actual original sharp ambient of this selected acquired Segment. -/
-@[expose] def ambient : Geometry.Rational.Box := occurrence.1
-
-/-- Read the same original physical width-request family, retaining its complete actual closure. -/
-@[expose] def width : Width (parameter := parameter) occurrence.ambient := occurrence.2.1
-
-/-- Read the whole existing acquired Segment/Parents/source tuple without running any producer. -/
-@[expose] def selected : Selected (frame := frame) (basis := basis) (count := count) (floor := floor)
-    (sheet := sheet) (targets := targets) occurrence.width := occurrence.2.2.1
-
-/-- Read the exact original selected centered-child position. -/
-@[expose] def child : Fin occurrence.selected.parents.covered.parents.length := occurrence.2.2.2.val
-
-/-- The displayed aggregate parent is the entire original selected child, not merely its coordinate or root name. -/
-theorem parent_eq : parent = occurrence.selected.parents.covered.parents[
-    occurrence.child.val]'occurrence.child.isLt := occurrence.2.2.2.property
 
 /-- Transport only the exact whole-parent index of this same selected occurrence view. -/
 @[expose] def castParent {next : CenteredEdge (Fibre.frameCurve frame) basis} (equal : parent = next) :

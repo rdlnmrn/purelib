@@ -26,6 +26,24 @@ open Purelib.Algebra.FiniteSum.Fin
 open Purelib.Algebra.FiniteSum.Rational.Order
 
 set_option genInjectivity false in
+/-- Nonnegativity and caching specification equalities for finite radius and growth power tables. -/
+structure RadiusLaws (count : Nat) (radius : Rational)
+    (powers : Vector Rational (count + 1)) (powerTotal growth : Rational)
+    (growthPowers : Vector Rational (count + 1)) (growthTotal : Rational) : Prop where
+  /-- The original squared-radius bound is nonnegative. -/
+  nonnegative : 0 ≤ radius
+  /-- Each retained radius power has its same bounded exponent. -/
+  powers_eq : ∀ index, powers index = radius ^ index.val
+  /-- The radius total consumes the same stored finite table. -/
+  powerTotal_eq : powerTotal = sumFin (fun index : Fin count => powers index.castSucc)
+  /-- The stored growth factor has its original rational expression. -/
+  growth_eq : growth = 2 * (1 + radius)
+  /-- Each retained growth power has its same bounded exponent. -/
+  growthPowers_eq : ∀ index, growthPowers index = growth ^ index.val
+  /-- The growth total consumes the same stored finite table. -/
+  growthTotal_eq : growthTotal = sumFin (fun index : Fin count => growthPowers index.castSucc)
+
+set_option genInjectivity false in
 /-- Cached finite powers and their totals for one nonnegative squared-radius bound.
 
 The radius and finite count remain indices. Both power tables retain the
@@ -33,32 +51,52 @@ initial unit and their final successor entry; each total sums exactly the
 first displayed count of entries.
 -/
 structure Radius (count : Nat) (radius : Rational) where
-  /-- The original squared-radius bound is nonnegative. -/
-  nonnegative : 0 ≤ radius
   /-- The materialized successive powers of the same fixed radius. -/
   powers : Vector Rational (count + 1)
-  /-- Each retained radius power has its same bounded exponent. -/
-  powers_eq : ∀ index, powers index = radius ^ index.val
   /-- The stored sum of the first original radius powers. -/
   powerTotal : Rational
-  /-- The radius total consumes the same stored finite table. -/
-  powerTotal_eq : powerTotal = sumFin (fun index : Fin count => powers index.castSucc)
   /-- The stored squared-error growth factor for this same radius. -/
   growth : Rational
-  /-- The stored growth factor has its original rational expression. -/
-  growth_eq : growth = 2 * (1 + radius)
   /-- The materialized successive powers of the stored growth factor. -/
   growthPowers : Vector Rational (count + 1)
-  /-- Each retained growth power has its same bounded exponent. -/
-  growthPowers_eq : ∀ index, growthPowers index = growth ^ index.val
   /-- The stored sum of the first original growth powers. -/
   growthTotal : Rational
-  /-- The growth total consumes the same stored finite table. -/
-  growthTotal_eq : growthTotal = sumFin (fun index : Fin count => growthPowers index.castSucc)
+  /-- Nonnegativity and caching specification equalities for the retained power tables. -/
+  laws : RadiusLaws count radius powers powerTotal growth growthPowers growthTotal
 
 constructive_injectivity Radius
 
 namespace Radius
+
+/-- The original squared-radius bound is nonnegative. -/
+theorem nonnegative {count : Nat} {radius : Rational} (bounds : Radius count radius) :
+    0 ≤ radius :=
+  bounds.laws.nonnegative
+
+/-- Each retained radius power has its same bounded exponent. -/
+theorem powers_eq {count : Nat} {radius : Rational} (bounds : Radius count radius) :
+    ∀ index, bounds.powers index = radius ^ index.val :=
+  bounds.laws.powers_eq
+
+/-- The radius total consumes the same stored finite table. -/
+theorem powerTotal_eq {count : Nat} {radius : Rational} (bounds : Radius count radius) :
+    bounds.powerTotal = sumFin (fun index : Fin count => bounds.powers index.castSucc) :=
+  bounds.laws.powerTotal_eq
+
+/-- The stored growth factor has its original rational expression. -/
+theorem growth_eq {count : Nat} {radius : Rational} (bounds : Radius count radius) :
+    bounds.growth = 2 * (1 + radius) :=
+  bounds.laws.growth_eq
+
+/-- Each retained growth power has its same bounded exponent. -/
+theorem growthPowers_eq {count : Nat} {radius : Rational} (bounds : Radius count radius) :
+    ∀ index, bounds.growthPowers index = bounds.growth ^ index.val :=
+  bounds.laws.growthPowers_eq
+
+/-- The growth total consumes the same stored finite table. -/
+theorem growthTotal_eq {count : Nat} {radius : Rational} (bounds : Radius count radius) :
+    bounds.growthTotal = sumFin (fun index : Fin count => bounds.growthPowers index.castSucc) :=
+  bounds.laws.growthTotal_eq
 
 /-- The original structural scan reads the same natural power at every bounded position. -/
 theorem scan_power (base : Rational) {count : Nat} (edges : Vector Unit count)
@@ -77,17 +115,18 @@ theorem scan_power (base : Rational) {count : Nat} (edges : Vector Unit count)
   let powers := scan (fun value (_ : Unit) => value * radius) 1 edges
   let growth := 2 * (1 + radius)
   let growthPowers := scan (fun value (_ : Unit) => value * growth) 1 edges
-  { nonnegative
-    powers
-    powers_eq := scan_power radius edges
+  { powers
     powerTotal := sumFin (fun index : Fin count => powers index.castSucc)
-    powerTotal_eq := rfl
     growth
-    growth_eq := rfl
     growthPowers
-    growthPowers_eq := scan_power growth edges
     growthTotal := sumFin (fun index : Fin count => growthPowers index.castSucc)
-    growthTotal_eq := rfl }
+    laws :=
+      { nonnegative
+        powers_eq := scan_power radius edges
+        powerTotal_eq := rfl
+        growth_eq := rfl
+        growthPowers_eq := scan_power growth edges
+        growthTotal_eq := rfl } }
 
 variable {count : Nat} {radius : Rational}
 

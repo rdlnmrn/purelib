@@ -86,12 +86,8 @@ def ownerPath (budget : PreparedTraceBudget segment left right)
       let moving : OwnerLink polynomial (segment.pointAt current.parameter)
           (segment.pointAt request.endpoint.parameter) cached.preparedOwner
           (PreparedSheetContinuation.transported segment within current owner request safe) :=
-        { leftTail := sourceJoin.rightTail
-          rightTail := targetJoin.leftTail
-          leftIndex := sourceJoin.rightTail.first
-          rightIndex := targetJoin.leftTail.first
-          left_ge := le_rfl
-          right_ge := le_rfl
+        { leftSide := ⟨sourceJoin.rightTail, sourceJoin.rightTail.first, le_rfl⟩
+          rightSide := ⟨targetJoin.leftTail, targetJoin.leftTail.first, le_rfl⟩
           realize := fun first second _ _ =>
             PreparedTraceEdges.PreparedTraceBudget.edge
               budget within current owner request cached ordered safe fits.1 fits.2.1 first second }

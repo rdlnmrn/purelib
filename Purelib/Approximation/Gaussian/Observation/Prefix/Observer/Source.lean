@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Approximation.Gaussian.Observation.Prefix.Observer
-public import Purelib.Computation.Machine.Numerical.Cached
-import Purelib.Computation.Machine.Numerical.Simulation
+public import Purelib.Approximation.Gaussian.Observation.Machine.Numerical.Cached
+import Purelib.Approximation.Gaussian.Observation.Machine.Numerical.Simulation
 import Purelib.Computation.Query.Path
 public import Purelib.Approximation.Gaussian.Observation.Prefix.Source
 public import Purelib.Approximation.Gaussian.Observation.Prefix.Continuation

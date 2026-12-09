@@ -23,6 +23,7 @@ import Purelib.Integration.Path.Dyadic.RadialTriangles
 public import Purelib.Riemann.RootContinuation.RootRadialRefinement
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.EnergyRequest
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 public section
 
@@ -40,7 +41,7 @@ open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_zero)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
@@ -114,7 +115,7 @@ Cache its vertex readings and face coefficients once, then retain the affine sur
   let surface := Topology.PreparedSurfaceCoercivity.AffineSurfaceSample.ofVertices parameters.mesh.mesh.triangulation
     refinement.coordinates values coefficients radius radiusPositive
   have nonnegative : 0 ≤ surface.affineEnergy := by
-    change 0 ≤ FiniteSum.Fin.sumFin (fun face => Energy.AffineTriangle.coordinateTriangleArea
+    change 0 ≤ FiniteSum.Fin.sumFin (fun face => coordinateTriangleArea
       (refinement.coordinates (parameters.mesh.mesh.triangulation.faces face).first)
       (refinement.coordinates (parameters.mesh.mesh.triangulation.faces face).second)
       (refinement.coordinates (parameters.mesh.mesh.triangulation.faces face).third) *

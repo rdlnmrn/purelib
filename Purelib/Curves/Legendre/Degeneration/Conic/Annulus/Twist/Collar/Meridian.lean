@@ -70,6 +70,23 @@ private def phase_product (forward backward loop : CoherentNamed) (loopPower : C
   exact (Laws.coherentMul_left_comm first loop last).trans collapsed
 
 set_option genInjectivity false in
+/-- Factory-origin laws for the shared phase factors of both meridian transports. -/
+structure CollarPhasesLaws {height : GeometricApproximation}
+    (clipped : { value : GeometricApproximation // value = height.clipReal }) (time : Rational)
+    (radial : Collar.PhaseNames (height := height) clipped time)
+    (forward backward loop moving : CoherentNamed) : Prop where
+  /-- The paired phase was constructed by the original collar phase factory. -/
+  radial_eq : radial = Collar.phaseNames (height := height) clipped time
+  /-- The forward square uses the actual cached forward phase twice. -/
+  forward_eq : forward = radial.2.val.forward.mul radial.2.val.forward
+  /-- The backward square uses the actual cached backward phase twice. -/
+  backward_eq : backward = radial.2.val.backward.mul radial.2.val.backward
+  /-- The exact cache uses the phase of the given meridian time. -/
+  loop_eq : loop = Coherence.exact ((Twist.phase time).value ^ 2)
+  /-- The moving factor uses the actual loop and backward radial square. -/
+  moving_eq : moving = loop.mul backward
+
+set_option genInjectivity false in
 /-- The shared phase factors of both meridian transports on a retained collar profile.
 
 The squared radial phases retain their original factories. The factor
@@ -80,26 +97,57 @@ structure CollarPhases {height : GeometricApproximation}
     (clipped : { value : GeometricApproximation // value = height.clipReal }) (time : Rational) where
   /-- The actual paired radial phase at this time on the original profile. -/
   radial : Collar.PhaseNames (height := height) clipped time
-  /-- The paired phase was constructed by the original collar phase factory. -/
-  radial_eq : radial = Collar.phaseNames (height := height) clipped time
   /-- The squared forward radial phase. -/
   forward : CoherentNamed
-  /-- The forward square uses the actual cached forward phase twice. -/
-  forward_eq : forward = radial.2.val.1.mul radial.2.val.1
   /-- The squared conjugate radial phase. -/
   backward : CoherentNamed
-  /-- The backward square uses the actual cached backward phase twice. -/
-  backward_eq : backward = radial.2.val.2.1.mul radial.2.val.2.1
   /-- The original exact squared meridian phase. -/
   loop : CoherentNamed
-  /-- The exact cache uses the phase of the given meridian time. -/
-  loop_eq : loop = Coherence.exact ((Twist.phase time).value ^ 2)
   /-- The transport factor carrying the moving smoothing parameter. -/
   moving : CoherentNamed
-  /-- The moving factor uses the actual loop and backward radial square. -/
-  moving_eq : moving = loop.mul backward
   /-- The actual two factors change the conic product by the squared loop phase. -/
   product : NamedEquivalent (forward.mul moving).name (Named.exact ((Twist.phase time).value ^ 2))
+  /-- Factory-origin laws for the retained radial, loop and moving factors. -/
+  laws : CollarPhasesLaws clipped time radial forward backward loop moving
+
+namespace CollarPhases
+
+/-- The paired phase was constructed by the original collar phase factory. -/
+theorem radial_eq {height : GeometricApproximation}
+    {clipped : { value : GeometricApproximation // value = height.clipReal }} {time : Rational}
+    (phases : CollarPhases (height := height) clipped time) :
+    phases.radial = Collar.phaseNames (height := height) clipped time :=
+  phases.laws.radial_eq
+
+/-- The forward square uses the actual cached forward phase twice. -/
+theorem forward_eq {height : GeometricApproximation}
+    {clipped : { value : GeometricApproximation // value = height.clipReal }} {time : Rational}
+    (phases : CollarPhases (height := height) clipped time) :
+    phases.forward = phases.radial.2.val.forward.mul phases.radial.2.val.forward :=
+  phases.laws.forward_eq
+
+/-- The backward square uses the actual cached backward phase twice. -/
+theorem backward_eq {height : GeometricApproximation}
+    {clipped : { value : GeometricApproximation // value = height.clipReal }} {time : Rational}
+    (phases : CollarPhases (height := height) clipped time) :
+    phases.backward = phases.radial.2.val.backward.mul phases.radial.2.val.backward :=
+  phases.laws.backward_eq
+
+/-- The exact cache uses the phase of the given meridian time. -/
+theorem loop_eq {height : GeometricApproximation}
+    {clipped : { value : GeometricApproximation // value = height.clipReal }} {time : Rational}
+    (phases : CollarPhases (height := height) clipped time) :
+    phases.loop = Coherence.exact ((Twist.phase time).value ^ 2) :=
+  phases.laws.loop_eq
+
+/-- The moving factor uses the actual loop and backward radial square. -/
+theorem moving_eq {height : GeometricApproximation}
+    {clipped : { value : GeometricApproximation // value = height.clipReal }} {time : Rational}
+    (phases : CollarPhases (height := height) clipped time) :
+    phases.moving = phases.loop.mul phases.backward :=
+  phases.laws.moving_eq
+
+end CollarPhases
 
 /-- Prepare the common meridian factors once from the actual collar profile.
 
@@ -109,16 +157,16 @@ comparison. Associativity and commutativity isolate the single loop factor.
 def collarPhases (profile : Profile channels bound) (time : Rational) :
     CollarPhases (height := profile.1.val) profile.2 time := by
   let radial := Collar.phaseNames (height := profile.1.val) profile.2 time
-  let forwardPhase := radial.2.val.1
-  let backwardPhase := radial.2.val.2.1
+  let forwardPhase := radial.2.val.forward
+  let backwardPhase := radial.2.val.backward
   let forward := forwardPhase.mul forwardPhase
   let backward := backwardPhase.mul backwardPhase
   let loopPower := (Twist.phase time).value ^ 2
   let loop := Coherence.exact loopPower
   let moving := loop.mul backward
-  have product := phase_product forwardPhase backwardPhase loop loopPower radial.2.val.2.2
+  have product := phase_product forwardPhase backwardPhase loop loopPower radial.2.val.unit
     (NamedEquivalent.refl loop.name)
-  exact ⟨radial, rfl, forward, rfl, backward, rfl, loop, rfl, moving, rfl, product⟩
+  exact ⟨radial, forward, backward, loop, moving, product, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
 
 set_option genInjectivity false in
 /-- An actual named conic image of the supplied channels over the displayed meridian time.

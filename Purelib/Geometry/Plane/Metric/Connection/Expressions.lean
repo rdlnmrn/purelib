@@ -54,6 +54,24 @@ namespace Expressions
 end Expressions
 
 set_option genInjectivity false in
+/-- The specification equalities retained by `Expressions`. -/
+structure ExpressionsLaws (metric : Field) (partials : Field.Expressions metric)
+    (determinant : RationalFunction 2) (inverse : Field) (lowered : Data.Vector Field 2)
+    (coefficientsCache : Thunk (Data.Vector Field 2))
+    (derivativesCache : Thunk (Data.Vector (Data.Vector Field 2) 2)) : Prop where
+  /-- The determinant cache comes from the original symmetric coefficient owners. -/
+  determinant_eq : determinant = metric.determinant
+  /-- The inverse consumes that exact determinant cache. -/
+  inverse_eq : inverse = metric.inverseOfDeterminant determinant
+  /-- Their actual input is the original retained metric partial bank. -/
+  lowered_eq : ∀ index, lowered.get index = Expressions.firstKind partials index
+  /-- Raising consumes the same retained inverse and first-kind caches. -/
+  coefficientsCache_eq : ∀ index, coefficientsCache.get.get index = Expressions.raise inverse lowered index
+  /-- Differentiation consumes its actual retained raised coefficient input. -/
+  derivativesCache_eq : ∀ direction component,
+    (derivativesCache.get.get direction).get component = (coefficientsCache.get.get component).differentiate direction
+
+set_option genInjectivity false in
 /-- Original rational connection coefficients with their retained coordinate derivative bank.
 
 The original metric and its actual partial bank index every expression cache.
@@ -63,31 +81,48 @@ denominator and metric-agreement laws are proved on the admitted domain.
 structure Expressions (metric : Field) (partials : Field.Expressions metric) where
   /-- The retained determinant expression of the original coefficient field. -/
   determinant : RationalFunction 2
-  /-- The determinant cache comes from the original symmetric coefficient owners. -/
-  determinant_eq : determinant = metric.determinant
   /-- The retained original rational inverse coefficient field. -/
   inverse : Field
-  /-- The inverse consumes that exact determinant cache. -/
-  inverse_eq : inverse = metric.inverseOfDeterminant determinant
   /-- The two retained first-kind expression matrices. -/
   lowered : Data.Vector Field 2
-  /-- Their actual input is the original retained metric partial bank. -/
-  lowered_eq : ∀ index, lowered.get index = Expressions.firstKind partials index
   /-- The two retained raised Levi–Civita expression matrices, computed on demand. -/
   coefficientsCache : Thunk (Data.Vector Field 2)
-  /-- Raising consumes the same retained inverse and first-kind caches. -/
-  coefficientsCache_eq : ∀ index, coefficientsCache.get.get index = Expressions.raise inverse lowered index
   /-- Both coordinate partials of each raised coefficient expression, computed on demand. -/
   derivativesCache : Thunk (Data.Vector (Data.Vector Field 2) 2)
-  /-- Differentiation consumes its actual retained raised coefficient input. -/
-  derivativesCache_eq : ∀ direction component,
-    (derivativesCache.get.get direction).get component = (coefficientsCache.get.get component).differentiate direction
+  /-- The retained specification equalities for the connection expression caches. -/
+  laws : ExpressionsLaws metric partials determinant inverse lowered coefficientsCache derivativesCache
 
 constructive_injectivity Expressions
 
 namespace Expressions
 
 variable {metric : Field} {partials : Field.Expressions metric}
+
+/-- The determinant cache comes from the original symmetric coefficient owners. -/
+theorem determinant_eq (expressions : Expressions metric partials) :
+    expressions.determinant = metric.determinant :=
+  expressions.laws.determinant_eq
+
+/-- The inverse consumes that exact determinant cache. -/
+theorem inverse_eq (expressions : Expressions metric partials) :
+    expressions.inverse = metric.inverseOfDeterminant expressions.determinant :=
+  expressions.laws.inverse_eq
+
+/-- Their actual input is the original retained metric partial bank. -/
+theorem lowered_eq (expressions : Expressions metric partials) (index : Fin 2) :
+    expressions.lowered.get index = firstKind partials index :=
+  expressions.laws.lowered_eq index
+
+/-- Raising consumes the same retained inverse and first-kind caches. -/
+theorem coefficientsCache_eq (expressions : Expressions metric partials) (index : Fin 2) :
+    expressions.coefficientsCache.get.get index = raise expressions.inverse expressions.lowered index :=
+  expressions.laws.coefficientsCache_eq index
+
+/-- Differentiation consumes its actual retained raised coefficient input. -/
+theorem derivativesCache_eq (expressions : Expressions metric partials) (direction component : Fin 2) :
+    (expressions.derivativesCache.get.get direction).get component =
+      (expressions.coefficientsCache.get.get component).differentiate direction :=
+  expressions.laws.derivativesCache_eq direction component
 
 /-- Read the original raised Levi–Civita coefficients, computing them on first demand. -/
 @[expose] def coefficients (expressions : Expressions metric partials) : Data.Vector Field 2 :=
@@ -121,12 +156,12 @@ can use the same connection data without expanding these symbolic expressions.
   let row := fun direction =>
     vectorOfFn (fun component => (coefficients.get.get component).differentiate direction)
   let derivatives := Thunk.mk fun _ => vectorOfFn row
-  ⟨determinant, rfl, inverse, rfl, lowered, fun index => vectorOfFn_apply _ index,
-    coefficients, fun index => vectorOfFn_apply _ index,
-    derivatives, fun direction component => by
-      change ((vectorOfFn row).get direction).get component = _
-      rewrite [vectorOfFn_apply row]
-      exact vectorOfFn_apply _ component⟩
+  ⟨determinant, inverse, lowered, coefficients, derivatives,
+    ⟨rfl, rfl, fun index => vectorOfFn_apply _ index, fun index => vectorOfFn_apply _ index,
+      fun direction component => by
+        change ((vectorOfFn row).get direction).get component = _
+        rewrite [vectorOfFn_apply row]
+        exact vectorOfFn_apply _ component⟩⟩
 
 /-- The retained determinant expression is defined throughout the original coefficient domain. -/
 theorem determinant_defined (expressions : Expressions metric partials) (point : Point Rational)

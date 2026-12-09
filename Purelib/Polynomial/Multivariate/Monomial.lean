@@ -143,6 +143,20 @@ theorem less_of_not_less_of_ne {arity : Nat} {left right : Monomial arity}
 theorem not_less_reverse {arity : Nat} {left right : Monomial arity} (smaller : Less left right) :
     ¬ Less right left := fun greater => less_irrefl left (less_trans smaller greater)
 
+/-- Adding the same exponent vector on the left preserves strict lexicographic order. -/
+theorem add_less_right {arity : Nat} (shift : Monomial arity) {left right : Monomial arity}
+    (smaller : Less left right) : Less (add shift left) (add shift right) := by
+  induction shift with
+  | nil => cases left; cases right; exact False.elim smaller
+  | cons s tail ih =>
+      cases left with
+      | cons a leftTail =>
+          cases right with
+          | cons b rightTail =>
+              cases smaller with
+              | inl ab => exact Or.inl (by omega0)
+              | inr ab => exact Or.inr ⟨by omega0, ih ab.2⟩
+
 /-- Componentwise exponent addition preserves the original vector when its right input is zero. -/
 theorem add_zero {arity : Nat} (monomial : Monomial arity) : add monomial (zero arity) = monomial := by
   induction monomial with

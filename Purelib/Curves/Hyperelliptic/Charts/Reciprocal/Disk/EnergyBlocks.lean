@@ -90,45 +90,139 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
     differential index box}
 
 set_option genInjectivity false in
+/-- One cached radial endpoint reading with its sample evaluation and finite radial area. -/
+structure RadialEndpoint (sample : Cap.Primitives.Sample cap differential index box) (depth : Nat) where
+  /-- The original retained root-coordinate reading. -/
+  root : Normalization.InverseRootPolynomial.Gaussian
+  /-- The original chart value at the retained root reading. -/
+  value : Normalization.InverseRootPolynomial.Gaussian
+  /-- The retained value is exactly the original sample polynomial evaluated at its root. -/
+  value_eq : value = sample.primitive.value.eval root
+  /-- The retained original radial area at the root and shared depth. -/
+  radial : Normalization.InverseRootPolynomial.Gaussian
+  /-- The radial value equals its exact original finite radial-area computation. -/
+  radial_eq : radial = RootContinuation.RootRadialGeometry.radialArea sample.primitive.value.eval depth root
+
+set_option genInjectivity false in
+/-- Total, energy lower-bound and residual laws for one cached odd-cap energy block. -/
+structure EnergyBlockLaws (target energyTarget : Normalization.InverseRootPolynomial.Coordinate)
+    {depth : Nat} (first last : RadialEndpoint sample depth)
+    {path : List Normalization.InverseRootPolynomial.Gaussian}
+    (summary : Path.IncrementArea.Summary path)
+    (energy error : Normalization.InverseRootPolynomial.Gaussian) : Prop where
+  /-- The retained path total equals the original last chart value minus the first. -/
+  total_eq : summary.total = last.value - first.value
+  /-- The retained imaginary fan energy divided by four is at least minus the energy target. -/
+  lower : -energyTarget ≤ energy.im / 4
+  /-- The residual is exactly fan energy minus the original path, endpoint and radial boundary expression. -/
+  error_eq : error = energy - (-summary.area - Path.BoundaryRibbon.area first.value last.value +
+    last.radial - first.radial)
+  /-- The retained residual squared norm is at most the original comparison target. -/
+  bounded : Gaussian.Norm.Basic.normSq error ≤ target
+
+set_option genInjectivity false in
 /-- A cached odd-cap chart energy with its original path, radial endpoints and paid error.
 
 Keep the actual sample, depth, endpoint evaluations, finite path summary and imaginary-energy lower bound. -/
 structure EnergyBlock (sample : Cap.Primitives.Sample cap differential index box)
     (depth : Nat) (target energyTarget : Normalization.InverseRootPolynomial.Coordinate) where
-  /-- The original first retained root-coordinate reading. -/ firstRoot : Normalization.InverseRootPolynomial.Gaussian
-  /-- The original final retained root-coordinate reading. -/ lastRoot : Normalization.InverseRootPolynomial.Gaussian
-  /-- The original chart value at the retained first root reading. -/ firstValue :
-    Normalization.InverseRootPolynomial.Gaussian
-  /-- The original chart value at the retained final root reading. -/ lastValue :
-    Normalization.InverseRootPolynomial.Gaussian
-  /-- The retained first value is exactly the original sample polynomial evaluated at its first root. -/ first_value :
-    firstValue = sample.primitive.value.eval firstRoot
-  /-- The retained final value is exactly the original sample polynomial evaluated at its final root. -/ last_value :
-    lastValue = sample.primitive.value.eval lastRoot
-  /-- The retained original radial area at the first root and shared depth. -/ firstRadial :
-    Normalization.InverseRootPolynomial.Gaussian
-  /-- The retained original radial area at the final root and shared depth. -/ lastRadial :
-    Normalization.InverseRootPolynomial.Gaussian
-  /-- The first radial value equals its exact original finite radial-area computation. -/ first_radial : firstRadial =
-    RootContinuation.RootRadialGeometry.radialArea sample.primitive.value.eval depth firstRoot
-  /-- The final radial value equals its exact original finite radial-area computation. -/ last_radial : lastRadial =
-    RootContinuation.RootRadialGeometry.radialArea sample.primitive.value.eval depth lastRoot
-  /-- The original complete chart increment path. -/ path : List Normalization.InverseRootPolynomial.Gaussian
-  /-- The finite area summary of the exact retained chart path. -/ summary : Path.IncrementArea.Summary path
-  /-- The retained path total equals the original last chart value minus the first. -/ total_eq : summary.total =
-    lastValue - firstValue
-  /-- The actual retained fan energy. -/ energy : Normalization.InverseRootPolynomial.Gaussian
-  /-- The retained imaginary fan energy divided by four is at least minus the energy target. -/ lower : -energyTarget ≤
-    energy.im / 4
-  /-- The retained fan-minus-boundary Gaussian residual. -/ error : Normalization.InverseRootPolynomial.Gaussian
-  /-- The residual is exactly fan energy minus the original path, endpoint and radial boundary expression. -/ error_eq :
-    error = energy - (-summary.area - Path.BoundaryRibbon.area firstValue lastValue + lastRadial - firstRadial)
-  /-- The retained residual squared norm is at most the original comparison target. -/ bounded :
-    Gaussian.Norm.Basic.normSq error ≤ target
+  /-- The cached initial radial endpoint reading and evaluation. -/
+  first : RadialEndpoint sample depth
+  /-- The cached final radial endpoint reading and evaluation. -/
+  last : RadialEndpoint sample depth
+  /-- The original complete chart increment path. -/
+  path : List Normalization.InverseRootPolynomial.Gaussian
+  /-- The finite area summary of the exact retained chart path. -/
+  summary : Path.IncrementArea.Summary path
+  /-- The actual retained fan energy. -/
+  energy : Normalization.InverseRootPolynomial.Gaussian
+  /-- The retained fan-minus-boundary Gaussian residual. -/
+  error : Normalization.InverseRootPolynomial.Gaussian
+  /-- Total, imaginary-energy and residual comparison laws for the retained block. -/
+  laws : EnergyBlockLaws target energyTarget first last summary energy error
 
 constructive_injectivity EnergyBlock
 
 namespace EnergyBlock
+
+section
+
+variable {depth : Nat} {target energyTarget : Normalization.InverseRootPolynomial.Coordinate}
+
+/-- The original first retained root-coordinate reading. -/
+abbrev firstRoot (block : EnergyBlock sample depth target energyTarget) :
+    Normalization.InverseRootPolynomial.Gaussian :=
+  block.first.root
+
+/-- The original final retained root-coordinate reading. -/
+abbrev lastRoot (block : EnergyBlock sample depth target energyTarget) :
+    Normalization.InverseRootPolynomial.Gaussian :=
+  block.last.root
+
+/-- The original chart value at the retained first root reading. -/
+abbrev firstValue (block : EnergyBlock sample depth target energyTarget) :
+    Normalization.InverseRootPolynomial.Gaussian :=
+  block.first.value
+
+/-- The original chart value at the retained final root reading. -/
+abbrev lastValue (block : EnergyBlock sample depth target energyTarget) :
+    Normalization.InverseRootPolynomial.Gaussian :=
+  block.last.value
+
+/-- The retained original radial area at the first root and shared depth. -/
+abbrev firstRadial (block : EnergyBlock sample depth target energyTarget) :
+    Normalization.InverseRootPolynomial.Gaussian :=
+  block.first.radial
+
+/-- The retained original radial area at the final root and shared depth. -/
+abbrev lastRadial (block : EnergyBlock sample depth target energyTarget) :
+    Normalization.InverseRootPolynomial.Gaussian :=
+  block.last.radial
+
+/-- The retained first value is exactly the original sample polynomial evaluated at its first root. -/
+theorem first_value (block : EnergyBlock sample depth target energyTarget) :
+    block.firstValue = sample.primitive.value.eval block.firstRoot :=
+  block.first.value_eq
+
+/-- The retained final value is exactly the original sample polynomial evaluated at its final root. -/
+theorem last_value (block : EnergyBlock sample depth target energyTarget) :
+    block.lastValue = sample.primitive.value.eval block.lastRoot :=
+  block.last.value_eq
+
+/-- The first radial value equals its exact original finite radial-area computation. -/
+theorem first_radial (block : EnergyBlock sample depth target energyTarget) :
+    block.firstRadial =
+      RootContinuation.RootRadialGeometry.radialArea sample.primitive.value.eval depth block.firstRoot :=
+  block.first.radial_eq
+
+/-- The final radial value equals its exact original finite radial-area computation. -/
+theorem last_radial (block : EnergyBlock sample depth target energyTarget) :
+    block.lastRadial =
+      RootContinuation.RootRadialGeometry.radialArea sample.primitive.value.eval depth block.lastRoot :=
+  block.last.radial_eq
+
+/-- The retained path total equals the original last chart value minus the first. -/
+theorem total_eq (block : EnergyBlock sample depth target energyTarget) :
+    block.summary.total = block.lastValue - block.firstValue :=
+  block.laws.total_eq
+
+/-- The retained imaginary fan energy divided by four is at least minus the energy target. -/
+theorem lower (block : EnergyBlock sample depth target energyTarget) :
+    -energyTarget ≤ block.energy.im / 4 :=
+  block.laws.lower
+
+/-- The residual is exactly fan energy minus the original path, endpoint and radial boundary expression. -/
+theorem error_eq (block : EnergyBlock sample depth target energyTarget) :
+    block.error = block.energy - (-block.summary.area -
+      Path.BoundaryRibbon.area block.firstValue block.lastValue + block.lastRadial - block.firstRadial) :=
+  block.laws.error_eq
+
+/-- The retained residual squared norm is at most the original comparison target. -/
+theorem bounded (block : EnergyBlock sample depth target energyTarget) :
+    Gaussian.Norm.Basic.normSq block.error ≤ target :=
+  block.laws.bounded
+
+end
 
 variable {count : Nat} {parent : Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential}
   {patch : Branches.UniformPrimitiveSheetCompatibility.PreparedPatch parent} {data :
@@ -164,10 +258,10 @@ variable {count : Nat} {parent : Integration.PreparedSubdivisionModelCore.Center
     ChartEnergyBoundary.AreaRequest.Evaluation.RequestedEnergy.chart_boundary_close
     energy branch
   rw [sameDepth] at estimate
-  refine ⟨evaluated.vertices.first.root.coordinate, evaluated.vertices.last.root.coordinate,
-    evaluated.vertices.first.chartValue, evaluated.vertices.last.chartValue, ?_, ?_,
-    firstRadial, terminalRadial, rfl, rfl, evaluated.vertices.path.chartPath, evaluated.vertices.path.chart,
-    evaluated.vertices.path.chart_total, energy.area, energy.lower.le, error, rfl, estimate.le⟩
+  refine ⟨⟨evaluated.vertices.first.root.coordinate, evaluated.vertices.first.chartValue, ?_, firstRadial, rfl⟩,
+    ⟨evaluated.vertices.last.root.coordinate, evaluated.vertices.last.chartValue, ?_, terminalRadial, rfl⟩,
+    evaluated.vertices.path.chartPath, evaluated.vertices.path.chart, energy.area, error,
+    ⟨evaluated.vertices.path.chart_total, energy.lower.le, rfl, estimate.le⟩⟩
   · have value := evaluated.vertices.first.chart_eq
     rewrite [branch, ite_eq_right (by decide : ¬ (1 : Nat) = 0)] at value
     exact value

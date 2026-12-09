@@ -1,10 +1,13 @@
 module
+import Purelib.Geometry.Triangles.BoxRefinement.LineCuts
+meta import Purelib.Geometry.Triangles.BoxRefinement.LineCuts
 
 import Purelib.Geometry.Triangles.BoxRefinement.RecoveryIncidence.BoxLoopExclusion
 import Purelib.Geometry.Triangles.BoxRefinement.RecoveryIncidence.BoxMatching
 meta import Purelib.Geometry.Triangles.BoxRefinement.RecoveryIncidence.BoxMatching
 meta import Purelib.Data.Rat.Fraction.Arithmetic
 meta import Purelib.Data.Rat.Fraction.Field
+import Purelib.Geometry.Triangles.BoxRefinement.RecoveryBoundaryExclusion
 
 /-! Explore the retained four-cut box loop occurrences. -/
 

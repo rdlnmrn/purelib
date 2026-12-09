@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Legendre.Paths.Projection
 import Purelib.Curves.Legendre.Paths
 public import Purelib.Data.Fin
-public import Purelib.Geometry.Rational.Box.Square.Centered.Rotation
+import Purelib.Geometry.Rational.Box.Square.Centered.Rotation
 import Purelib.Data.Fin.Bijection.Transposition
 import Purelib.Data.Fin.Cases
 import Purelib.Data.Rat.Fraction.Order.Arithmetic

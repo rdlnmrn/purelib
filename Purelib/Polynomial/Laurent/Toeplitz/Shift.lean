@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Polynomial.Laurent.Toeplitz
-public import Purelib.RootIsolation.Multiplicity.Circle.Comparison.Shift
+import Purelib.RootIsolation.Multiplicity.Circle.Comparison.Shift
 
 /-!
 # Nonminimal polynomializing shifts of the same Laurent index

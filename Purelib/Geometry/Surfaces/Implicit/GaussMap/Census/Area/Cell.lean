@@ -1,4 +1,5 @@
 module
+public import Purelib.Geometry.Surfaces.Implicit.GaussMap.Area.Quarter
 
 public import Purelib.Geometry.Surfaces.Implicit.GaussMap.Census.Area.Quarter
 public import Purelib.Geometry.Surfaces.Implicit.GaussMap.Census.Height.Inspection

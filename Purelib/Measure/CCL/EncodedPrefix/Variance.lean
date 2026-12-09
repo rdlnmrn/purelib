@@ -12,7 +12,7 @@ import Purelib.Geometry.Projective.Line.Gaussian
 import Purelib.Measure.Distribution.Basic
 import Purelib.Data.Rat.Distance.Basic
 
-import Purelib.CCL.Measure.Basic
+public import Purelib.CCL.Measure.Basic
 import Purelib.Geometry.Projective.Line.Basic
 public import Purelib.Measure.Distribution.Moments.Basic
 import Purelib.Measure.Distribution.Moments.Stability

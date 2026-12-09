@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Nat.Order
-meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Curves.Hyperelliptic.Basic
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -18,7 +17,7 @@ public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.SourceRootReading
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Basis.SourceSurfaceAcquisition
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.MeshCompatibility
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PartitionBankCompatibility
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.Preparation
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.CommonPreparation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.SurfaceRunSchedules
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.BasisArcRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
@@ -71,6 +70,24 @@ open Purelib.Data.Rat
 
 open Purelib.Riemann.Normalization
 
+set_option genInjectivity false in
+/-- Nominal six-component coercivity schedule payload, parameterized abstractly so structure generation does not
+duplicate the ambient hyperelliptic telescope. -/
+structure CoercivityBundle.{u₁, u₂, u₃, u₄, u₅, u₆} (Poly : Type u₁) (Roots : Poly → Type u₂)
+    (Num : Type u₃) (Energy : Type u₄) (Contacts : Type u₅) (Rem : Type u₆) where
+  /-- The cached reciprocal basis polynomials acquired at the retained source index and collar box. -/
+  polynomials : Poly
+  /-- The computed root-source readings and radial fans using these exact polynomial samples. -/
+  roots : Roots polynomials
+  /-- The shared physical and observation owner schedule for the acquired geometry. -/
+  numerical : Num
+  /-- The positive surface-energy request using the retained common allowance. -/
+  energy : Energy
+  /-- The original contact request on the retained mesh, compatibility witnesses and perimeter traces. -/
+  contacts : Contacts
+  /-- The retained remaining-boundary request on the original excision and perimeter traces. -/
+  remaining : Rem
+
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
   {higher : 1 < curve.polynomial.natDegree} {original : Branches.BranchCellBank curve branches higher}
@@ -114,46 +131,30 @@ variable {bounds : Charts.Reciprocal.ReciprocalPaddedInverse.UniformBounds regul
       sheet pieceDepth) surfaceFixed error}
   (acquired : SourceSurfaceAcquisition
     seedSchedules initialSurface basis energyTarget coefficientTarget traceFloor floor)
-
   (vertices : (outer : Fin component.prepared.occurrences.length) →
     Fin (PuncturedGrid.Exterior.Basis.SurfaceRunSchedules.RequestedSurfaceRuns.capacities
       (shared.source.select firstIndex) acquired.geometry.spatial.refined outer) → Nat)
   (energyFloor faceFloor : Nat)
-
   (excision : AllHoles.Excision.AllHoleExcision grid lifted)
+  (compatible : Surface.PartitionBankCompatibility.Compatible partitions)
+  (allowance : InverseRootPolynomial.Coordinate)
 
-  (compatible : Surface.PartitionBankCompatibility.Compatible partitions) (allowance :
-    InverseRootPolynomial.Coordinate)
-
-set_option genInjectivity false in
 /-- Retain all coefficient-independent requests before choosing a numerical face stage. -/
-structure CoercivitySchedule where
-  /-- The cached reciprocal basis polynomials acquired at the retained source index and collar box. -/ polynomials :
-    PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap acquired.index collar.box
-  /-- The computed root-source readings and radial fans using these exact polynomial samples. -/ roots :
-    SourceRootReadings.RequestedSurfaceRuns.SourceSurfaceAcquisition.RootReadings
-    acquired (polynomials.get firstIndex) polynomials energyFloor
-  /-- The shared physical and observation owner schedule for the acquired geometry. -/ numerical :
-    NumericalAcquisition
-    acquired.geometry vertices
-  /-- The positive surface-energy request using the retained common allowance. -/ energy :
-    Topology.NewtonGlobalSurfaceEnergy.SynchronizedSurfaceRequests.GlobalEnergyRequest acquired.geometry.surface
-    allowance allowance allowance
-  /-- The original contact request on the retained mesh, compatibility witnesses and perimeter traces. -/ contacts :
-    RootContinuation.NewtonGlobalContactRequest.SynchronizedSurfaceRequests.GlobalContactRequest
-    acquired.geometry.surface compatible lifted.mesh
-    (Topology.NewtonGlobalSurfaceBoundary.SynchronizedSurfaceRequests.PerimeterTraces.build acquired.geometry.surface)
-      allowance faceFloor
-  /-- The retained remaining-boundary request on the original excision and perimeter traces. -/ remaining :
-    Complement.BandBoundary.SynchronizedSurfaceRequests.RemainingBandRequest excision
-    (Topology.NewtonGlobalSurfaceBoundary.SynchronizedSurfaceRequests.PerimeterTraces.build acquired.geometry.surface)
-    faceFloor
-  /-- The common face stage paying the floor and all retained numerical requests. -/ index : Nat
-  /-- The stage is exactly the finite maximum of the floor, owners, energy, contact and remaining-boundary thresholds.
-  -/
-  index_eq : index = max faceFloor (max numerical.index (max energy.index (max contacts.index remaining.index)))
-
-constructive_injectivity CoercivitySchedule
+@[expose] def CoercivitySchedule :=
+  CoercivityBundle
+    (PuncturedGrid.Exterior.CapBasisEnergy.RegularBasisPolynomials cap acquired.index collar.box)
+    (fun polynomials => SourceRootReadings.RequestedSurfaceRuns.SourceSurfaceAcquisition.RootReadings
+      acquired (polynomials.get firstIndex) polynomials energyFloor)
+    (NumericalAcquisition acquired.geometry vertices)
+    (Topology.NewtonGlobalSurfaceEnergy.SynchronizedSurfaceRequests.GlobalEnergyRequest acquired.geometry.surface
+      allowance allowance allowance)
+    (RootContinuation.NewtonGlobalContactRequest.SynchronizedSurfaceRequests.GlobalContactRequest
+      acquired.geometry.surface compatible lifted.mesh
+      (Topology.NewtonGlobalSurfaceBoundary.SynchronizedSurfaceRequests.PerimeterTraces.build acquired.geometry.surface)
+        allowance faceFloor)
+    (Complement.BandBoundary.SynchronizedSurfaceRequests.RemainingBandRequest excision
+      (Topology.NewtonGlobalSurfaceBoundary.SynchronizedSurfaceRequests.PerimeterTraces.build acquired.geometry.surface)
+      faceFloor)
 
 namespace CoercivitySchedule
 
@@ -161,7 +162,7 @@ namespace CoercivitySchedule
 
 The common face stage is their finite maximum. Every later coefficient evaluation consumes these exact cached polynomial
 and request banks. -/
-@[expose] def build (positive : 0 < allowance) (branch :
+def build (positive : 0 < allowance) (branch :
   Charts.Reciprocal.HyperellipticReciprocal.originOrder curve = 1) :
     CoercivitySchedule shared acquired
       vertices energyFloor faceFloor excision compatible allowance :=
@@ -184,39 +185,37 @@ and request banks. -/
   let remaining :=
     Complement.BandBoundary.SynchronizedSurfaceRequests.RemainingBandRequest.build excision
     traces faceFloor
-  ⟨polynomials, roots, numerical, energy, contacts, remaining,
-    max faceFloor (max numerical.index (max energy.index (max contacts.index remaining.index))), rfl⟩
+  ⟨polynomials, roots, numerical, energy, contacts, remaining⟩
 
 variable {shared acquired vertices energyFloor faceFloor excision compatible allowance}
   (schedule : CoercivitySchedule
     shared acquired vertices energyFloor faceFloor excision compatible allowance)
 
+/-- The common face stage paying the floor and all retained numerical requests. -/
+@[expose] def index : Nat :=
+  max faceFloor (max schedule.numerical.index
+    (max schedule.energy.index (max schedule.contacts.index schedule.remaining.index)))
+
 /-- The prescribed face floor is bounded by the common coercivity stage. -/
-theorem floor_le : faceFloor ≤ schedule.index := by
-  rw [schedule.index_eq]
-  exact Data.Nat.Order.le_max_left _ _
+theorem floor_le : faceFloor ≤ schedule.index :=
+  Data.Nat.Order.le_max_left _ _
 
 /-- The retained physical and observation owner threshold is bounded by the common coercivity stage. -/
-theorem numerical_le : schedule.numerical.index ≤ schedule.index := by
-  rw [schedule.index_eq]
-  exact (Data.Nat.Order.le_max_left _ _).trans (Data.Nat.Order.le_max_right _ _)
+theorem numerical_le : schedule.numerical.index ≤ schedule.index :=
+  (Data.Nat.Order.le_max_left _ _).trans (Data.Nat.Order.le_max_right _ _)
 
 /-- The retained positive surface-energy threshold is bounded by the common coercivity stage. -/
-theorem energy_le : schedule.energy.index ≤ schedule.index := by
-  rw [schedule.index_eq]
-  exact (Data.Nat.Order.le_max_left _ _).trans ((Data.Nat.Order.le_max_right _ _).trans (Data.Nat.Order.le_max_right _
-    _))
+theorem energy_le : schedule.energy.index ≤ schedule.index :=
+  (Data.Nat.Order.le_max_left _ _).trans ((Data.Nat.Order.le_max_right _ _).trans (Data.Nat.Order.le_max_right _ _))
 
 /-- The retained contact threshold is bounded by the common coercivity stage. -/
-theorem contacts_le : schedule.contacts.index ≤ schedule.index := by
-  rw [schedule.index_eq]
-  exact (Data.Nat.Order.le_max_left _ _).trans ((Data.Nat.Order.le_max_right _ _).trans ((Data.Nat.Order.le_max_right _
+theorem contacts_le : schedule.contacts.index ≤ schedule.index :=
+  (Data.Nat.Order.le_max_left _ _).trans ((Data.Nat.Order.le_max_right _ _).trans ((Data.Nat.Order.le_max_right _
     _).trans (Data.Nat.Order.le_max_right _ _)))
 
 /-- The retained remaining-boundary threshold is bounded by the common coercivity stage. -/
-theorem remaining_le : schedule.remaining.index ≤ schedule.index := by
-  rw [schedule.index_eq]
-  exact (Data.Nat.Order.le_max_right _ _).trans ((Data.Nat.Order.le_max_right _ _).trans ((Data.Nat.Order.le_max_right _
+theorem remaining_le : schedule.remaining.index ≤ schedule.index :=
+  (Data.Nat.Order.le_max_right _ _).trans ((Data.Nat.Order.le_max_right _ _).trans ((Data.Nat.Order.le_max_right _
     _).trans (Data.Nat.Order.le_max_right _ _)))
 
 /-- The acquired observation surface threshold is bounded by the common coercivity stage. -/

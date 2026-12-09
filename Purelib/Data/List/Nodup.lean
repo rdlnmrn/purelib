@@ -209,7 +209,7 @@ public theorem reverse {Alpha : Type} : {entries : List Alpha} → entries.Nodup
 
 Both arguments belong to the original list. Its mapped list has no repeated
 entries, so equality of the two images forces equality of the arguments. -/
-public theorem eq_of_map_eq_of_mem {α β : Type} (map : α → β) {items : List α}
+public theorem eq_of_map_eq_of_mem {α : Type u} {β : Type v} (map : α → β) {items : List α}
     (unique : (items.map map).Nodup) {first last : α} (firstMember : first ∈ items) (lastMember : last ∈ items)
     (equal : map first = map last) : first = last := by
   induction items with
@@ -299,7 +299,7 @@ public theorem
     (involutive : ∀ value ∈ values, involution (involution value) = value)
     (fixedPointFree : ∀ value ∈ values, involution value ≠ value) :
     ∃ half : Nat, values.length = half + half := by
-  let : DecidableEq Alpha := eqDecidable
+  let _ : DecidableEq Alpha := eqDecidable
   cases values with
   | nil => exact ⟨0, rfl⟩
   | cons head tail =>
@@ -390,7 +390,7 @@ public theorem
     (contained : ∀ value ∈ selected, value ∈ carrier)
     (lengthEqual : selected.length = carrier.length)
     {value : Alpha} (valueMember : value ∈ carrier) : value ∈ selected := open Purelib in by
-  let : DecidableEq Alpha := eqDecidable
+  let _ : DecidableEq Alpha := eqDecidable
   by_cases selectedMember : value ∈ selected
   · exact selectedMember
   · have extendedNodup : (value :: selected).Nodup := by

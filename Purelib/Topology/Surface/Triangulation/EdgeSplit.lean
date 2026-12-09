@@ -197,7 +197,7 @@ private theorem remaining_incidence (checked : Incidence sourceGluing) (index : 
   let tail := Stokes.triangleEdgeOccurrences (fun remaining : Fin faceCount =>
     (owner.faces ((faceOrder selected.face).forward remaining.succ)).map oldVertex)
   have old := (Stokes.triangleEdgeOccurrences_reindex (fun position => (owner.faces position).map oldVertex)
-    (faceOrder selected.face)).trans ((owner.map oldVertex).incidence)
+    (faceOrder selected.face)).trans ((owner.mapVertices oldVertex).incidence)
   have sourceOccurrences : Stokes.triangleEdgeOccurrences
       (fun position => (owner.faces ((faceOrder selected.face).forward position)).map oldVertex) =
       ((owner.faces selected.face).map oldVertex).boundary ++ tail := by
@@ -222,7 +222,7 @@ private theorem remaining_incidence (checked : Incidence sourceGluing) (index : 
           ((owner.boundary.drop (index.val + 1)).map (Stokes.OrientedEdge.map oldVertex) ++
           Stokes.pairedEdgeOccurrences (owner.internalEdges.map (Stokes.OrientedEdge.map oldVertex)))) := by
     rewrite [← selectedEdge] at split
-    dsimp only [Stokes.Triangulation.map] at reordered
+    dsimp only [Stokes.Triangulation.mapVertices] at reordered
     rewrite [← split] at reordered
     exact (by
       simpa only [List.map_cons, List.map_nil, List.nil_append, List.cons_append, Append.append_assoc] using reordered)

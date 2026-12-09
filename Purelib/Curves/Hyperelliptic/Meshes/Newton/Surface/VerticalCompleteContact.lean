@@ -17,7 +17,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PerimeterTraces
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Surface.PieceIndices
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.EndpointPolygonPreparation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Riemann.Meshes.GridLiftedMesh
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
 import Purelib.Riemann.RootContinuation.NewtonGlobalContactEnergy
@@ -68,7 +67,6 @@ import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Riemann.Readings.RectangularPairedEndpointReadings
 import Purelib.Riemann.Topology.NewtonObservationSurfaceEnergy
 import Purelib.Riemann.Topology.NewtonObservationSurfacePartition
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 
 public section
 

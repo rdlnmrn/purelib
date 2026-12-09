@@ -72,19 +72,47 @@ variable (lower upper : Rational)
 variable (lowerInside : 0 ≤ lower ∧ lower ≤ 1) (upperInside : 0 ≤ upper ∧ upper ≤ 1)
 variable (operation : PreparedTraceBudget.Trace.CropComparisons parent lower upper lowerInside upperInside)
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation
+open Purelib.Data.Rat
+
+attribute [local irreducible]
+  Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Fraction.square
+  CoherentRoot.StateCache.Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+  Fraction.mul Fraction.add Fraction.sub
+
+set_option genInjectivity false in
 /-- The original supplied crop, its genuine vertex evidence and all actual source/model/moving caches. -/
-@[expose] def Crop :=
-  Σ original : {value : PreparedTraceBudget.Trace.CropComparisons parent lower upper lowerInside upperInside //
-    value = operation ∧ ∀ first last, (value.2 first last).vertices = [parent.edge.point upper]},
-  Σ queries : RootedQueries (frame := frame) prepared,
-  Σ endpoints : {values : RootedQuery (frame := frame) prepared lower lowerInside ×
-      RootedQuery (frame := frame) prepared upper upperInside //
-    values = (queries lower lowerInside, queries upper upperInside)},
-  Σ _models : CroppedModels prepared row lower upper,
-  {moving : OwnerPath (Paths.polynomial parameter)
-      (parent.edge.point lower) endpoints.val.1.direct.owner
-      (parent.edge.point upper) endpoints.val.2.direct.owner //
-    moving = original.val.2 endpoints.val.1.direct endpoints.val.2.direct}
+structure Crop where
+  /-- The entire original supplied crop closure, including its retained endpoint-comparison functions. -/
+  physical : PreparedTraceBudget.Trace.CropComparisons parent lower upper lowerInside upperInside
+  /-- The complete stored crop operation is the original supplied value, with no lookup or reconstruction. -/
+  physical_eq : physical = operation
+  /-- The stored actual operation retains its genuine one-target occurrence certificate. -/
+  physical_vertices : ∀ first last, (physical.2 first last).vertices = [parent.edge.point upper]
+  /-- The productive original source-query callback without preparing another model. -/
+  queries : RootedQueries (frame := frame) prepared
+  /-- Both complete actual endpoint answers with their separate source bundles, direct Queries and root evidence. -/
+  endpoints : RootedQuery (frame := frame) prepared lower lowerInside ×
+    RootedQuery (frame := frame) prepared upper upperInside
+  /-- Both retained endpoint answers are the exact callback executions at the lower and upper fractions. -/
+  endpoints_eq : endpoints = (queries lower lowerInside, queries upper upperInside)
+  /-- All seven actual cached polynomial restrictions unchanged. -/
+  models : CroppedModels prepared row lower upper
+  /-- The actual once-executed moving crop with its two retained direct Query Owners. -/
+  moving : OwnerPath (Paths.polynomial parameter)
+    (parent.edge.point lower) endpoints.1.direct.owner
+    (parent.edge.point upper) endpoints.2.direct.owner
+  /-- The retained moving crop is the supplied operation evaluated on both retained direct Queries. -/
+  moving_eq : moving = physical.2 endpoints.1.direct endpoints.2.direct
+
+end
 
 namespace Crop
 
@@ -104,39 +132,17 @@ def build
   let last := queries upper upperInside
   let models := CroppedModels.build prepared row lower upper
   let moving := operation.2 first.direct last.direct
-  ⟨⟨operation, rfl, vertices⟩, queries, ⟨⟨first, last⟩, rfl⟩, models, ⟨moving, rfl⟩⟩
+  ⟨operation, rfl, vertices, queries, (first, last), rfl, models, moving, rfl⟩
 
 variable {prepared lower upper lowerInside upperInside operation}
 variable (cropped : Crop (frame := frame) (basis := basis) (row := row)
   prepared lower upper lowerInside upperInside operation)
 
-/-- Read the entire original supplied crop closure, including its retained endpoint-comparison functions. -/
-abbrev physical := cropped.1.val
-
-/-- Read the productive original source-query callback without preparing another model. -/
-abbrev queries := cropped.2.1
-
-/-- Read both complete actual endpoint answers with their separate source bundles, direct Queries and root evidence. -/
-abbrev endpoints := cropped.2.2.1.val
-
-/-- Read all seven actual cached polynomial restrictions unchanged. -/
-abbrev models := cropped.2.2.2.1
-
-/-- Read the actual once-executed moving crop with its two retained direct Query Owners. -/
-abbrev moving := cropped.2.2.2.2.val
-
-/-- The complete stored crop operation is the original supplied value, with no lookup or reconstruction. -/
-theorem physical_eq : cropped.physical = operation := cropped.1.property.1
-
-/-- The stored actual operation retains its genuine one-target occurrence certificate. -/
-theorem physical_vertices : ∀ first last, (cropped.physical.2 first last).vertices = [parent.edge.point upper] :=
-  cropped.1.property.2
-
 /-- The original moving path retains exactly its certified target occurrence, including degenerate intervals. -/
 theorem moving_vertices : cropped.moving.vertices = [parent.edge.point upper] :=
   (congrArg (fun path : OwnerPath (Paths.polynomial parameter)
     (parent.edge.point lower) cropped.endpoints.1.direct.owner
-    (parent.edge.point upper) cropped.endpoints.2.direct.owner => path.vertices) cropped.2.2.2.2.property).trans
+    (parent.edge.point upper) cropped.endpoints.2.direct.owner => path.vertices) cropped.moving_eq).trans
       (cropped.physical_vertices cropped.endpoints.1.direct cropped.endpoints.2.direct)
 
 /-- Reindex an entire actual cached endpoint answer along equality of its original rational parameter. -/
@@ -257,27 +263,51 @@ theorem integral_le : Norm.Basic.normSq
       (Order.Arithmetic.add_le_add_direct primitive endpoints)
       (of_decide_eq_true rfl : (0 : Rational) ≤ 2)).trans_eq (by ring1))
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation
+open Purelib.Data.Rat
+
+attribute [local irreducible]
+  Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Fraction.square
+  CoherentRoot.StateCache.Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+  Fraction.mul Fraction.add Fraction.sub
+
+set_option genInjectivity false in
 /-- Two actual physical Points, their independent direct-Query comparisons, both new joins and their actual payments. -/
-@[expose] def Points (requested : AccuracyRequest) :=
-  Σ samples :
-      {value : ContinuedNeighborhood.Point (patch.neighborhood count)
-          (parent.edge.point lower) //
-        value = prepared.sampleAt lower lowerInside} ×
-      {value : ContinuedNeighborhood.Point (patch.neighborhood count)
-          (parent.edge.point upper) //
-        value = prepared.sampleAt upper upperInside},
-  Σ roots : NamedEquivalent (ownerName cropped.endpoints.1.direct.owner) samples.1.val.certificate.value.name ×
-      NamedEquivalent (ownerName cropped.endpoints.2.direct.owner) samples.2.val.certificate.value.name,
-  Σ joins :
-      {value : OwnerJoin samples.1.val.owner cropped.endpoints.1.direct.owner //
-        value = OwnerJoin.acquire samples.1.val.owner cropped.endpoints.1.direct.owner roots.1.symm} ×
-      {value : OwnerJoin cropped.endpoints.2.direct.owner samples.2.val.owner //
-        value = OwnerJoin.acquire cropped.endpoints.2.direct.owner samples.2.val.owner roots.2},
-  Σ joined : Primitive.Spine.WithJoins observed.sampled joins.1.val joins.2.val,
-    {payment : Primitive.Spine.Payment joined.observed requested
-        (cropped.moving.withJoins joins.1.val joins.2.val).vertices.length //
-      payment = Primitive.Spine.Payment.build joined.observed requested
-        (cropped.moving.withJoins joins.1.val joins.2.val).vertices.length rfl}
+structure Points (requested : AccuracyRequest) where
+  /-- Both actual independent physical Point caches with their original sampleAt equations. -/
+  samples :
+    {value : ContinuedNeighborhood.Point (patch.neighborhood count)
+        (parent.edge.point lower) //
+      value = prepared.sampleAt lower lowerInside} ×
+    {value : ContinuedNeighborhood.Point (patch.neighborhood count)
+        (parent.edge.point upper) //
+      value = prepared.sampleAt upper upperInside}
+  /-- The retained actual Query/Point root comparisons unchanged. -/
+  roots : NamedEquivalent (ownerName cropped.endpoints.1.direct.owner) samples.1.val.certificate.value.name ×
+    NamedEquivalent (ownerName cropped.endpoints.2.direct.owner) samples.2.val.certificate.value.name
+  /-- The two complete new endpoint joins and both acquisition equations. -/
+  joins :
+    {value : OwnerJoin samples.1.val.owner cropped.endpoints.1.direct.owner //
+      value = OwnerJoin.acquire samples.1.val.owner cropped.endpoints.1.direct.owner roots.1.symm} ×
+    {value : OwnerJoin cropped.endpoints.2.direct.owner samples.2.val.owner //
+      value = OwnerJoin.acquire cropped.endpoints.2.direct.owner samples.2.val.owner roots.2}
+  /-- The actual Point-owned complete Spine containing the same original moving observation cache. -/
+  joined : Primitive.Spine.WithJoins observed.sampled joins.1.val joins.2.val
+  /-- The actual stationary-error allocation outcome, including its original unpaid result. -/
+  payment : Primitive.Spine.Payment joined.observed requested
+    (cropped.moving.withJoins joins.1.val joins.2.val).vertices.length
+  /-- The retained payment is the original allocation factory on the joined Spine and actual vertex count. -/
+  payment_eq : payment = Primitive.Spine.Payment.build joined.observed requested
+    (cropped.moving.withJoins joins.1.val joins.2.val).vertices.length rfl
+
+end
 
 namespace Points
 
@@ -302,7 +332,7 @@ private def pack (requested : AccuracyRequest)
       (cropped.moving.withJoins source target).vertices.length rfl) :
     observed.Points requested :=
   ⟨⟨⟨first, firstEq⟩, ⟨last, lastEq⟩⟩, ⟨firstRoot, lastRoot⟩,
-    ⟨⟨source, sourceEq⟩, ⟨target, targetEq⟩⟩, joined, ⟨payment, paymentEq⟩⟩
+    ⟨⟨source, sourceEq⟩, ⟨target, targetEq⟩⟩, joined, payment, paymentEq⟩
 
 /-- Attach two retained Points and their actual root relations without unfolding their acquisition factories. -/
 private def attach (requested : AccuracyRequest)
@@ -344,21 +374,6 @@ def build (requested : AccuracyRequest) : observed.Points requested :=
 variable {observed} {requested : AccuracyRequest}
 variable (points : observed.Points requested)
 
-/-- Read both actual independent physical Point caches with their original sampleAt equations. -/
-abbrev samples := points.1
-
-/-- Read the retained actual Query/Point root comparisons unchanged. -/
-abbrev roots := points.2.1
-
-/-- Read the two complete new endpoint joins and both acquisition equations. -/
-abbrev joins := points.2.2.1
-
-/-- Read the actual Point-owned complete Spine containing the same original moving observation cache. -/
-abbrev joined := points.2.2.2.1
-
-/-- Read the actual stationary-error allocation outcome, including its original unpaid result. -/
-abbrev payment := points.2.2.2.2.val
-
 /-- Both actual endpoint joins and the genuine moving occurrence give exactly three retained path links. -/
 theorem count_eq_three :
     (cropped.moving.withJoins points.joins.1.val points.joins.2.val).vertices.length = 3 := by
@@ -390,12 +405,33 @@ end Observation
 
 variable (prepared lower upper lowerInside upperInside operation)
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation
+open Purelib.Data.Rat
+
+attribute [local irreducible]
+  Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Fraction.square
+  CoherentRoot.StateCache.Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+  Fraction.mul Fraction.add Fraction.sub
+
+set_option genInjectivity false in
 /-- The actual crop, real restricted models, moving observations and separately paid physical endpoint attachments. -/
-@[expose] def Acquisition (comparisonRequest requested : AccuracyRequest) :=
-  Σ cropped : Crop (frame := frame) (basis := basis) (row := row)
-      prepared lower upper lowerInside upperInside operation,
-  Σ observed : cropped.Observation (accuracy := accuracy) comparisonRequest,
-    observed.Points requested
+structure Acquisition (comparisonRequest requested : AccuracyRequest) where
+  /-- The retained source crop, rooted endpoint queries, restricted models and moving path. -/
+  cropped : Crop (frame := frame) (basis := basis) (row := row)
+    prepared lower upper lowerInside upperInside operation
+  /-- The moving observation execution and both endpoint source/observation comparison caches. -/
+  observed : cropped.Observation (accuracy := accuracy) comparisonRequest
+  /-- Both physical endpoint Points, root comparisons, endpoint joins and stationary-error payment. -/
+  points : observed.Points requested
+
+end
 
 namespace Acquisition
 

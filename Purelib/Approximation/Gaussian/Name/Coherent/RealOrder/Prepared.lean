@@ -308,56 +308,57 @@ private def shiftedProcess (gapPos : 0 < gap) (signSq : sign ^ 2 = 1)
     witness
       | none => channel.name.process.witness base
       | some a => apartProc.witness a
-    possible_inside := by
-      intro state v possible
-      cases state with
-      | none =>
-          exact shifted_contains_axis gapPos signSq
-            (Coherent.possible_normSq_le channel.coherent possible)
-            (lower possible) (candidateBound_nonneg channel base)
-      | some a => exact apartProc.possible_inside possible
     refine
       | none, target, positive =>
           some (apartProc.refine
             (Preparation.prepareApartState apart (Process.Based.BasedState.initial channel.name.process base))
             target positive)
       | some a, target, positive => some (apartProc.refine a target positive)
-    refine_persists := by
-      intro state target positive v possible
-      cases state with
-      | none =>
-          have step := apartProc.refine_persists
-            (Preparation.prepareApartState apart (Process.Based.BasedState.initial channel.name.process base))
-            target positive possible
-          exact (Preparation.prepareApartState apart
-            (Process.Based.BasedState.initial channel.name.process base)).source.persists step
-      | some a => exact apartProc.refine_persists a target positive possible
-    accurate := by
-      intro state target positive
-      cases state with
-      | none =>
-          exact apartProc.accurate
-            (Preparation.prepareApartState apart (Process.Based.BasedState.initial channel.name.process base))
-            target positive
-      | some a => exact apartProc.accurate a target positive
     centerBound := normSq (initialBall channel base imag gap sign).center + apartProc.centerBound
-    centerBound_nonneg := add_nonneg_rat (normSq_nonneg _) apartProc.centerBound_nonneg
-    center_bounded := by
-      intro state
-      cases state with
-      | none =>
-          have h := add_le_add_direct (le_refl (normSq (initialBall channel base imag gap sign).center))
-            apartProc.centerBound_nonneg
-          have eqL : normSq (initialBall channel base imag gap sign).center + 0 =
-              normSq (initialBall channel base imag gap sign).center := by ring1
-          rw [eqL] at h
-          exact h
-      | some a =>
-          have h := add_le_add_direct (normSq_nonneg (initialBall channel base imag gap sign).center)
-            (apartProc.center_bounded a)
-          have eqL : 0 + normSq (apartProc.ball a).center = normSq (apartProc.ball a).center := by ring1
-          rw [eqL] at h
-          exact h }
+    laws :=
+      { possible_inside := by
+          intro state v possible
+          cases state with
+          | none =>
+              exact shifted_contains_axis gapPos signSq
+                (Coherent.possible_normSq_le channel.coherent possible)
+                (lower possible) (candidateBound_nonneg channel base)
+          | some a => exact apartProc.possible_inside possible
+        refine_persists := by
+          intro state target positive v possible
+          cases state with
+          | none =>
+              have step := apartProc.refine_persists
+                (Preparation.prepareApartState apart (Process.Based.BasedState.initial channel.name.process base))
+                target positive possible
+              exact (Preparation.prepareApartState apart
+                (Process.Based.BasedState.initial channel.name.process base)).source.persists step
+          | some a => exact apartProc.refine_persists a target positive possible
+        accurate := by
+          intro state target positive
+          cases state with
+          | none =>
+              exact apartProc.accurate
+                (Preparation.prepareApartState apart (Process.Based.BasedState.initial channel.name.process base))
+                target positive
+          | some a => exact apartProc.accurate a target positive
+        centerBound_nonneg := add_nonneg_rat (normSq_nonneg _) apartProc.centerBound_nonneg
+        center_bounded := by
+          intro state
+          cases state with
+          | none =>
+              have h := add_le_add_direct (le_refl (normSq (initialBall channel base imag gap sign).center))
+                apartProc.centerBound_nonneg
+              have eqL : normSq (initialBall channel base imag gap sign).center + 0 =
+                  normSq (initialBall channel base imag gap sign).center := by ring1
+              rw [eqL] at h
+              exact h
+          | some a =>
+              have h := add_le_add_direct (normSq_nonneg (initialBall channel base imag gap sign).center)
+                (apartProc.center_bounded a)
+              have eqL : 0 + normSq (apartProc.ball a).center = normSq (apartProc.ball a).center := by ring1
+              rw [eqL] at h
+              exact h } }
 
 /-- Uniform whole-ball apartness of the shifted-initial process. -/
 private def shiftedApart (gapPos : 0 < gap) (signSq : sign ^ 2 = 1)

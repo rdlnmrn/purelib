@@ -15,9 +15,11 @@ import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Surface.Sewing.SewingForest
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveBoundary
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts
+public import Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts.Totals
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveRefinement
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
+import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples.ContactAccounting
 public import Purelib.Topology.Surface.Sewing.Bilinear.Refinement
 import Purelib.Topology.Surface.Sewing.SewingConnected
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -123,6 +125,38 @@ theorem source_sum (polygon : SewingForest.SinglePolygon forest) {localValues : 
   apply (sum_permutation value polygon.coverage).trans
   rw [OfFn.Basic.map_ofFn]
   exact sum_ofFn value
+
+/-- The two paid contact totals bound the paired area error against all original faces.
+
+Both totals use the original contact bank and the request's common tolerance.
+Polygon coverage converts the estimate over stored trace positions to the sum in
+original face order.
+-/
+theorem AreaRequest.accurate_sources_of_contactTotals
+    (polygon : SewingForest.SinglePolygon forest) {magnitude target : Coordinate}
+    (request : Requests.AreaRequest polygon.patch magnitude target)
+    (contacts : ContactBank polygon.patch.assembly)
+    {leftLocal rightLocal : Fin faceCount → PrimitiveValues 3}
+    {left : CachedSample polygon.patch leftLocal} {right : CachedSample polygon.patch rightLocal}
+    (sample : Samples left right)
+    (leftPaid : contacts.totalMismatch leftLocal ≤ request.tolerance)
+    (rightPaid : contacts.totalMismatch rightLocal ≤ request.tolerance)
+    (bounded : ∀ source (index : Fin 3),
+      PrimitivePoint.Bounded (⟨leftLocal source index - leftLocal source 0,
+        rightLocal source index - rightLocal source 0⟩ : PrimitivePoint) magnitude) :
+    normSq (sample.boundaryArea - sumFin (fun source => triangleWedgeArea
+      ⟨leftLocal source 0, rightLocal source 0⟩
+      ⟨leftLocal source 1, rightLocal source 1⟩
+      ⟨leftLocal source 2, rightLocal source 2⟩)) < target := by
+  have estimate := request.accurate sample (left.localAccuracy_of_contactTotal contacts leftPaid)
+    (right.localAccuracy_of_contactTotal contacts rightPaid)
+    (fun position => bounded (Errors.traceAt left position).source)
+  have equal := source_sum polygon left (fun source => triangleWedgeArea
+    ⟨leftLocal source 0, rightLocal source 0⟩
+    ⟨leftLocal source 1, rightLocal source 1⟩
+    ⟨leftLocal source 2, rightLocal source 2⟩)
+  rw [equal] at estimate
+  exact estimate
 
 /-- The shared bilinear refinement bounds error against the complete original face-area sum.
 

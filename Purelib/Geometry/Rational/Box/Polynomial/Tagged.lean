@@ -1,4 +1,5 @@
 module
+import Purelib.Polynomial.Multivariate.Rational.Integral.Bounds
 
 meta import Purelib.Elab.ConstructiveInjectivity
 

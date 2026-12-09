@@ -14,7 +14,6 @@ namespace Purelib.Polynomial.Dense.Gaussian.Roots.Linear.RootData
 
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
-open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 
 /-- The original polynomial evaluates as its retained leading coefficient times displacement from its exact root.
@@ -22,15 +21,9 @@ open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientP
 The normalized two-entry table and the original polynomial's normalization
 readback identify the same affine expression at every displayed point.
 -/
-theorem eval_eq {polynomial : CoefficientPolynomial} (data : RootData polynomial) (point : Canonical) :
+theorem eval_eq_mul_displacement {polynomial : CoefficientPolynomial} (data : RootData polynomial) (point : Canonical) :
     polynomial.eval point = data.leading * (point - data.point) := by
-  have original : polynomial.eval point = data.leading * point + data.trailing := by
-    rewrite [← DensePolynomial.eval_normalize polynomial point]
-    change DensePolynomial.evalCoeffs point polynomial.normalize.coeffs = _
-    rewrite [data.normalizedCoeffs]
-    simp only [DensePolynomial.evalCoeffs, List.foldl_cons, List.foldl_nil, zero_mul, zero_add,
-      -eq_self, -iff_self]
-    rfl
+  have original := data.eval_eq point
   have cancel : data.leading * (data.trailing * data.leading⁻¹) = data.trailing :=
     (Basic.mul_assoc _ _ _).symm.trans
       ((congrArg (fun value => value * data.leading⁻¹) (Basic.mul_comm _ _)).trans
@@ -51,12 +44,12 @@ theorem factorization {polynomial : CoefficientPolynomial} (data : RootData poly
   apply Factorization.Identity.factorizationOfCandidateEvals
   intro point _
   rewrite [Constants.gaussianConstant_eval, Linear.Translated.translatedCoordinate_eval]
-  exact data.eval_eq point
+  exact data.eval_eq_mul_displacement point
 
 /-- Multiplication by the retained inverse slope recovers the exact displacement from the original polynomial value. -/
 theorem displacement_eq {polynomial : CoefficientPolynomial} (data : RootData polynomial) (point : Canonical) :
     point - data.point = data.leading⁻¹ * polynomial.eval point := by
-  rewrite [data.eval_eq point, ← Basic.mul_assoc,
+  rewrite [data.eval_eq_mul_displacement point, ← Basic.mul_assoc,
     Canonical.inv_mul_cancel data.leading data.leadingNonzero, Basic.one_mul]
   rfl
 

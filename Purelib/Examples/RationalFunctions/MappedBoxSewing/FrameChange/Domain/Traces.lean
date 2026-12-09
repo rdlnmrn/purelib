@@ -89,12 +89,12 @@ private theorem retained_original (side : Fin 4) : retained.get side =
   DependentVector.ofFn_get _ side
 /-- This constructor prepares the very same horizontal quotient as its output curve. -/
 public theorem output_curve_original (side : Fin 4) :
-    (retained.get side).outputCurve = (retained.get side).horizontal.curve := by
+    (retained.get side).output.outputCurve = (retained.get side).output.horizontal.curve := by
   rewrite [retained_original]
   rfl
 /-- Each actual trace source is the same original physical side's quotient map. -/
 private theorem source_original (side : Fin 4) :
-    (retained.get side).source = (sourcePreparations.get side).rationalMap 0 := by
+    (retained.get side).coordinate.source = (sourcePreparations.get side).rationalMap 0 := by
   rewrite [retained_original]
   exact Scaled.FrameChange.Trace.ofFrameCaches_source _ _ _ _ _ _
 /-- The actual retained frame coordinate has its genuine finite polynomial real table. -/
@@ -126,26 +126,26 @@ public theorem coordinate_value (side : Fin 4) (time : Rational) (lower : 0 ≤ 
     rfl
 /-- The original map and target-metric domains define every actual composed frame curve on the whole side. -/
 public theorem defined (side : Fin 4) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    (retained.get side).horizontal.curve.denominatorAt time ≠ 0 :=
-  (retained.get side).horizontal.defined time
+    (retained.get side).output.horizontal.curve.denominatorAt time ≠ 0 :=
+  (retained.get side).output.horizontal.defined time
     ((retained.get side).coordinates_defined time (source_defined side time lower upper)
       (physicalChange.coordinates_defined (factor := flatFactor) (unitMapData side time lower upper)
         (unitTargetAdmitted side time lower upper)))
 /-- Every actual side trace reads the same physical frame coordinates at the original prepared source point. -/
 private theorem point (side : Fin 4) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    (retained.get side).horizontal.curve.point time =
+    (retained.get side).output.horizontal.curve.point time =
       (⟨(physicalChange.coordinates.eval ((sourcePreparations.get side).chartPoint time)).x,
         (physicalChange.coordinates.eval ((sourcePreparations.get side).chartPoint time)).y⟩ : Canonical) := by
   have frameDefined := physicalChange.coordinates_defined (factor := flatFactor)
     (unitMapData side time lower upper) (unitTargetAdmitted side time lower upper)
   have sourceDefined := source_defined side time lower upper
-  have actual := (retained.get side).horizontal.point time
+  have actual := (retained.get side).output.horizontal.point time
     ((retained.get side).coordinates_defined time sourceDefined frameDefined)
   rewrite [(retained.get side).coordinates_eval time sourceDefined frameDefined] at actual
   exact actual
 /-- The retained quotient frame curve reads its actual whole-time radial-circle polynomial coordinates. -/
 public theorem point_value (side : Fin 4) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    (retained.get side).horizontal.curve.point time =
+    (retained.get side).output.horizontal.curve.point time =
       (⟨1 - ((sourcePoints time).get side).y ^ 2, 2 * ((sourcePoints time).get side).y⟩ : Canonical) := by
   rewrite [point side time lower upper, coordinate_value side time lower upper]
   rfl
@@ -162,8 +162,8 @@ asserting a source-period, seam-word or scanner comparison.
 -/
 private theorem moving_axis (cell : Fin 2) (side : Fin 4) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
-    (⟨((retained.get side).horizontal.curve.point time).re,
-      ((retained.get side).horizontal.curve.point time).im⟩ : Point Rational) =
+    (⟨((retained.get side).output.horizontal.curve.point time).re,
+      ((retained.get side).output.horizontal.curve.point time).im⟩ : Point Rational) =
       Point.Vector.scale (((sourcePoints time).get side).y ^ 2 + 1)
         (movingAxis (⟨(((curves.get cell).get side).point time).re,
           (((curves.get cell).get side).point time).im⟩ : Point Rational)) := by
@@ -180,7 +180,7 @@ private theorem moving_axis (cell : Fin 2) (side : Fin 4) (time : Rational)
     exact products.2.symm.trans (by ring1)
 /-- The genuine original admitted Jacobian and target frame exclude zero throughout each retained side trace. -/
 public theorem nonzero (side : Fin 4) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    (retained.get side).outputPrepared.position 1 time ≠ 0 :=
+    (retained.get side).output.outputPrepared.position 1 time ≠ 0 :=
   (retained.get side).nonzero (factor := flatFactor) time (source_defined side time lower upper)
     (unitMapData side time lower upper) (unitFrame side time lower upper)
 /-- The original angular program already admits this exact physical frame-form contraction. -/
@@ -198,23 +198,23 @@ this meaning. Program models, errors, chronological controllers, saved
 heads and the whole zero/removal branch remain unchanged.
 -/
 public theorem turning_admitted (side : Fin 4) : (angularPrograms.get side).Admits
-    ((retained.get side).outputPrepared.turningCoefficient 1) :=
+    ((retained.get side).output.outputPrepared.turningCoefficient 1) :=
   (retained.get side).turning_admitted_of_form (factor := flatFactor)
     (fun time inside => source_defined side time inside.1 inside.2)
     (fun time inside => unitMapData side time inside.1 inside.2)
     (fun time inside => unitFrame side time inside.1 inside.2)
     (angularPrograms.get side) (form_admitted side)
 /-- The actual right-side trace starts on the original positive real ray. -/
-private theorem initial : (retained.get 1).horizontal.curve.point 0 = (⟨1, 0⟩ : Canonical) := by
+private theorem initial : (retained.get 1).output.horizontal.curve.point 0 = (⟨1, 0⟩ : Canonical) := by
   rewrite [point_value 1 0 (by decide) (by decide)]
   decide
 /-- The same actual right-side trace finishes on the original positive imaginary ray. -/
-private theorem terminal : (retained.get 1).horizontal.curve.point 1 = (⟨0, 2⟩ : Canonical) := by
+private theorem terminal : (retained.get 1).output.horizontal.curve.point 1 = (⟨0, 2⟩ : Canonical) := by
   rewrite [point_value 1 1 (by decide) (by decide)]
   decide
 /-- The retained physical correction trace has genuinely distinct endpoints, independently of any scanner or period. -/
 public theorem endpoints_distinct :
-    (retained.get 1).horizontal.curve.point 0 ≠ (retained.get 1).horizontal.curve.point 1 := by
+    (retained.get 1).output.horizontal.curve.point 0 ≠ (retained.get 1).output.horizontal.curve.point 1 := by
   rewrite [initial, terminal]
   decide
 /-- Each physically admitted trace program keeps its independently retained original angular observation. -/

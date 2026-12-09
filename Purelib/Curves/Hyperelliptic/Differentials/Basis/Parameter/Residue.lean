@@ -170,10 +170,10 @@ def even_coordinates (curve : HyperellipticCurve genus)
     (bound : numerator.natDegree ≤ 4 * genus + 2)
     (zero : tripleCoefficient genus genus jet.val numerator = 0) :
     { coordinates : {value // combination curve jet value =
-      (reduced.2.1.val.remainder.numerator.scale reduced.2.1.val.remainder.scale).normalize} //
-      reduced.2.2 = .inl coordinates } := by
-  have residue := even_remainder_zero curve even jet preparation reduced.1 reduced.2.1.val bound zero
-  cases same : reduced.2.2 with
+      (reduced.degree.remainder.numerator.scale reduced.degree.remainder.scale).normalize} //
+      reduced.decomposition = .inl coordinates } := by
+  have residue := even_remainder_zero curve even jet preparation reduced.chain reduced.degree bound zero
+  cases same : reduced.decomposition with
   | inl coordinates => exact ⟨coordinates, rfl⟩
   | inr obstruction => exact (obstruction.property.2 (obstruction.property.1.trans residue)).elim
 

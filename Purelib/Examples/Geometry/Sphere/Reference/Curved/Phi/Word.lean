@@ -1,7 +1,5 @@
 module
 
-import Purelib.Geometry.Plane.Metric.Field.Pullback
-
 import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Canonical.Word
 import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Sources.Cover
 import Purelib.Geometry.Surfaces.Atlas.Coverage
@@ -56,15 +54,13 @@ import Purelib.Geometry.Rational.Plane.Turn.Path.Cover
 import Purelib.Topology.Surface.Triangulation.Octahedron
 import Purelib.Geometry.Plane.Point.RationalMap.Curve
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Geometry.Space.Sphere.Stereographic
-import Purelib.Geometry.Plane.Metric.Field.DeterminantFactor.Frame
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Differential
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 
 import Purelib.Geometry.Rational.Plane.Turn.Path.Expression
 
-public import Purelib.Examples.Geometry.Sphere.Reference.Curved.Phi.Vertex
+import Purelib.Examples.Geometry.Sphere.Reference.Curved.Phi.Vertex
 public import Purelib.Examples.Geometry.Sphere.Reference.Curved.Phi.Area
 
 /-!
@@ -96,9 +92,9 @@ public abbrev AngularCover (quarter : Quadrant) (index : Fin 6) (image : Image q
   CoverSources image.2 scan.interval scan.traversal.cover scan.traversal.cover.leaves
     (fun leaf => (scan.traversal.cover.leaves[leaf.val]'leaf.isLt).interval)
     source.raw (sourceClearance quarter index image).bound
-    (source.real.value + source.imaginary.value)
-    ((source.real.value + source.imaginary.value) *
-      (source.realDerivative.value + source.imaginaryDerivative.value))
+    (source.bounds.real.value + source.bounds.imaginary.value)
+    ((source.bounds.real.value + source.bounds.imaginary.value) *
+      (source.bounds.realDerivative.value + source.bounds.imaginaryDerivative.value))
 
 /-- Complete the actual scanned cover from the original source tuple without replaying its programme or observation. -/
 private def angularCover (quarter : Quadrant) (index : Fin 6) (image : Image quarter index false)
@@ -112,12 +108,14 @@ private def angularCover (quarter : Quadrant) (index : Fin 6) (image : Image qua
     have actual := cover.leaves_bounds _ (List.getElem_mem leaf.isLt)
     exact ⟨⟨actual.1, (cover.leaves[leaf.val]'leaf.isLt).1.valid.trans actual.2⟩,
       ⟨actual.1.trans (cover.leaves[leaf.val]'leaf.isLt).1.valid, actual.2⟩⟩
-  let upper := source.real.value + source.imaginary.value
+  let upper := source.bounds.real.value + source.bounds.imaginary.value
   let reciprocal := upper⁻¹
   let block := Contraction.block (sourceClearance quarter index image).bound upper
   exact CoverSources.prepareOfWhole image.2 scan.interval cover cover.leaves rfl physical (fun _ => rfl)
-    scan.interval source.partials source.real source.imaginary source.realDerivative source.imaginaryDerivative
-    source.real_eq source.imaginary_eq source.realDerivative_eq source.imaginaryDerivative_eq
+    scan.interval source.partials source.bounds.real source.bounds.imaginary
+    source.bounds.realDerivative source.bounds.imaginaryDerivative
+    source.bounds.real_eq source.bounds.imaginary_eq
+    source.bounds.realDerivative_eq source.bounds.imaginaryDerivative_eq
     (fun leaf => (endpoints leaf).1) (fun leaf => (endpoints leaf).2)
     (sourceClearance quarter index image).bound (sourceClearance quarter index image).positive
     (angular_source_lower quarter index image scan) source.raw source.raw_eq
@@ -219,7 +217,7 @@ open Purelib.RationalFunctions.Curve.RationalCurve.Turning.Prepared.CoverSources
 
 /-- Read the original image curves as one compact indexed parent column. -/
 @[expose] public def coveredCurves (quarter : Quadrant) (images : CoveredImages quarter) :=
-  fun index : Fin 6 => (images.get index).1.2.1.curve
+  fun index : Fin 6 => (images.get index).1.horizontal.curve
 
 /-- Read the original preparations without replacing their original curve parents. -/
 @[expose] public def coveredRoots (quarter : Quadrant) (images : CoveredImages quarter) :
@@ -287,13 +285,13 @@ private def coveredFloors (quarter : Quadrant) (images : CoveredImages quarter) 
 /-- Read the upper column from its original retained coordinate Horner values. -/
 private def coveredUppers (quarter : Quadrant) (images : CoveredImages quarter)
     (scans : CoveredScans quarter images) (sources : CoveredSources quarter images scans) :=
-  fun index : Fin 6 => (sources.get index).real.value + (sources.get index).imaginary.value
+  fun index : Fin 6 => (sources.get index).bounds.real.value + (sources.get index).bounds.imaginary.value
 
 /-- Read the numerator budget column from those same original Horner and derivative values. -/
 private def coveredNumerators (quarter : Quadrant) (images : CoveredImages quarter)
     (scans : CoveredScans quarter images) (sources : CoveredSources quarter images scans) :=
   fun index : Fin 6 => coveredUppers quarter images scans sources index *
-    ((sources.get index).realDerivative.value + (sources.get index).imaginaryDerivative.value)
+    ((sources.get index).bounds.realDerivative.value + (sources.get index).bounds.imaginaryDerivative.value)
 
 /-- Read an original scanned leaf interval with its retained finite bound. -/
 private def coveredPhysical (quarter : Quadrant) (images : CoveredImages quarter)
@@ -305,7 +303,7 @@ private def coveredPhysical (quarter : Quadrant) (images : CoveredImages quarter
 private theorem coveredDomains (quarter : Quadrant) (images : CoveredImages quarter)
     (scans : CoveredScans quarter images) (index : Fin 6) (time : Rational)
     (inside : (scans.get index).interval.Contains time) :
-    (images.get index).1.2.1.curve.denominatorAt time ≠ 0 :=
+    (images.get index).1.horizontal.curve.denominatorAt time ≠ 0 :=
   source_image_defined quarter index (images.get index) time
     (Eq.mp (congrArg (fun value : Rational => value ≤ time)
       ((scans.get index).start_eq.trans (images.get index).2.edge_start)) inside.1)
@@ -354,7 +352,7 @@ public theorem prepareCoveredWordFromCovers_bank (quarter : Quadrant) (images : 
     (scans : CoveredScans quarter images) (sources : CoveredSources quarter images scans)
     (whole : CoveredWhole quarter images scans sources) (covers : AngularCovers quarter images scans sources)
     (index : Fin 6) :
-    HEq ((prepareCoveredWordFromCovers quarter images scans sources whole covers).banks index)
+    HEq (((prepareCoveredWordFromCovers quarter images scans sources whole covers).segments index).cover.bank)
       (covers.val.get index) := by
   exact Chords.WordInputs.ofCoversSelecting_bank (roots := coveredRoots quarter images)
     (scans := coveredScans quarter images scans) (positive := by decide)
@@ -400,7 +398,7 @@ open Purelib.Examples.Geometry.Sphere.QuotientTrace.Sources.ChordPrograms.Weight
     (scans : CoveredScans quarter images)
     (sources : CoveredSources quarter images scans) (whole : CoveredWhole quarter images scans sources)
     (input : CoveredWordInputs quarter images scans sources whole) (rows : input.Readings) :
-    NamedEquivalent whole.1.name Realized.Canonical.canonicalFolds.1.name := by
+    NamedEquivalent whole.value.name Realized.Canonical.canonicalFolds.1.name := by
   have joined := source_direction_meetings quarter images scans
   have meetings (left right : Fin 6) (adjacent : left.val + 1 = right.val) :
       (scans.get left).traversal.terminal.direction = (scans.get right).traversal.initial.direction := by
@@ -451,7 +449,7 @@ open Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Signed
     (exteriorOriginal : exterior = Sum.sumList (([1, 3, 5] : List (Fin 6)).map
       (fun index => (imageAngularObservation quarter images scans sources index).output))) :
     NamedEquivalent (CoherentNamed.add
-      (CoherentNamed.add (positiveCurvature quarter) nativeIntrinsicFold.1) exterior).name
+      (CoherentNamed.add (positiveCurvature quarter) nativeIntrinsicFold.value) exterior).name
       Realized.Canonical.canonicalFolds.1.name := by
   let period := covered_image_period quarter phase images scans sources whole input rows
 
@@ -464,7 +462,7 @@ open Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Signed
   let angularOriginal := fun side : Fin 3 =>
     (imageAngularObservation quarter images scans sources (sideSlot side)).output_original
   let connectionOriginal := fun side : Fin 3 => (connectionObservation quarter side).output_original
-  have firstWhole : nativeIntrinsicFold.1 = RefinementProgram.outputSum ([0, 1, 2].map source) :=
+  have firstWhole : nativeIntrinsicFold.value = RefinementProgram.outputSum ([0, 1, 2].map source) :=
     RefinementProgram.observedFold_output source (fun _ => PhysicalSources.Intrinsic.zeroObserved)
       [0, 1, 2] nativeIntrinsicFold
   have secondWhole : native.1 = RefinementProgram.outputSum ([0, 1, 2].map angular) :=
@@ -476,12 +474,12 @@ open Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Signed
   let compared := fun side : Fin 3 => fun _member : side ∈ [0, 1, 2] => retained.get side
   let boundary := RefinementProgram.outputSum_add_ofWholeObservations source angular (connectionProgram quarter)
     sourceHeads angularHeads connectionHeads sourceOriginal angularOriginal connectionOriginal [0, 1, 2] compared
-    nativeIntrinsicFold.1 native.1 (connectionWhole quarter) firstWhole secondWhole thirdWhole
+    nativeIntrinsicFold.value native.1 (connectionWhole quarter) firstWhole secondWhole thirdWhole
   have readings := RefinementProgram.outputSum_add_ofWholeObservations_outputs
     source angular (connectionProgram quarter) sourceHeads angularHeads connectionHeads
     sourceOriginal angularOriginal connectionOriginal [0, 1, 2] compared
-    nativeIntrinsicFold.1 native.1 (connectionWhole quarter) firstWhole secondWhole thirdWhole
-  have addition : NamedEquivalent nativeIntrinsicFold.1.name
+    nativeIntrinsicFold.value native.1 (connectionWhole quarter) firstWhole secondWhole thirdWhole
+  have addition : NamedEquivalent nativeIntrinsicFold.value.name
       (CoherentNamed.add native.1 (connectionWhole quarter)).name :=
     Eq.mp (congrArg₂ (fun first last : CoherentNamed => NamedEquivalent first.name last.name)
       readings.1 (congrArg₂ CoherentNamed.add readings.2.1 readings.2.2)) boundary.equivalent
@@ -493,7 +491,7 @@ open Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Signed
       (CoherentNamed.add (connectionWhole quarter) zero) (NamedEquivalent.refl _)
       (Arithmetic.Add.coherentAdd_zero_right (connectionWhole quarter)).symm)
   let assembled := Geodesic.Source.frame_cancel (areaWhole quarter) (positiveCurvature quarter)
-    nativeIntrinsicFold.1 native.1 (connectionWhole quarter) zero zero exterior
+    nativeIntrinsicFold.value native.1 (connectionWhole quarter) zero zero exterior
     (positiveCurvature_original quarter) stokes frameBoundary
   let reduced := assembled.trans (Arithmetic.Add.addRightZero (CoherentNamed.add native.1 exterior)
     (CoherentNamed.add zero (CoherentNamed.neg zero)) (Arithmetic.Neg.coherentAdd_neg_right_ofCaches zero _ rfl))
@@ -531,7 +529,7 @@ The original target/phase construction remains independently retained.
   let heads := fun position : Fin 3 => (imageAngularObservation quarter images scans sources
     (exteriorSlot (Occurrence.previousPosition position))).output
   let ordered := (previous_exterior_whole quarter images scans sources exterior exteriorOriginal).symm
-  refine ⟨Geodesic.Source.excess_of_period (CoherentNamed.add (positiveCurvature quarter) nativeIntrinsicFold.1)
+  refine ⟨Geodesic.Source.excess_of_period (CoherentNamed.add (positiveCurvature quarter) nativeIntrinsicFold.value)
     exterior Weights.Euler.half Realized.Canonical.canonicalFolds.1 Weights.Euler.twiceHalf physical
     heads (fun position => (corners.get position).1) ordered
     (fun position => (corners.get position).2.property) cornerWhole cornerOriginal excess excessOriginal,
@@ -572,11 +570,11 @@ private theorem nativeRegion_physical_interior (face : Fin 8) (cell : Fin 2) (po
     Cells.Interior face (nativeRegionPosition face ((nativeRegionMap (face, cell)).eval point)) := by
   apply (Cells.position_interior_iff face _).mpr
   rcases (by decide : ∀ cell : Fin 2, cell = 0 ∨ cell = 1) cell with rfl | rfl
-  · rewrite [(caches.2.get (Cells.quadrant face)).1.property,
+  · rewrite [(caches.2.get (Cells.quadrant face)).map_eq,
       nativeTriangle_image face point inside.contains, Curvature.triangle_original]
     exact Triangle.Radial.Map.strict_contains (Cells.quadrant face) point
       inside.1 inside.2.1 inside.2.2.1 inside.2.2.2
-  · rewrite [(caches.2.get (Cells.quadrant face)).1.property,
+  · rewrite [(caches.2.get (Cells.quadrant face)).map_eq,
       nativeCap_image face point inside.contains, cap_original]
     exact Cap.Map.strict_contains (preparations.get (Cells.quadrant face)) point
       inside.1 inside.2.1 inside.2.2.1 inside.2.2.2.le
@@ -628,12 +626,12 @@ open Purelib.Examples.Geometry.Sphere.Reference.Seams.Links.Rows
 
 /-- The retained three-entry intrinsic fold has its actual zero-programme meaning. -/
 private def nativeIntrinsicFold_zero :
-    NamedEquivalent nativeIntrinsicFold.1.name (CoherentNamed.Coherence.exact 0).name := by
+    NamedEquivalent nativeIntrinsicFold.value.name (CoherentNamed.Coherence.exact 0).name := by
   let head := PhysicalSources.Intrinsic.zeroObserved.output
   let zero := CoherentNamed.Coherence.exact 0
-  have original : nativeIntrinsicFold.1 =
+  have original : nativeIntrinsicFold.value =
       CoherentNamed.add head (CoherentNamed.add head (CoherentNamed.add head zero)) :=
-    nativeIntrinsicFold.2.2.property.1
+    nativeIntrinsicFold.value_eq
   let last := (Add.coherentAdd_zero_right head).trans zeroBoundaryMeaning
   let middle := (Congruence.coherentAdd_respects head zero (CoherentNamed.add head zero) zero
     zeroBoundaryMeaning last).trans (Add.coherentAdd_zero_left zero)
@@ -661,10 +659,10 @@ meaning, and the old intrinsic zero observation pays the remaining term.
   let exterior := Sum.sumList (([1, 3, 5] : List (Fin 6)).map
     (fun index => (imageAngularObservation quarter images scans sources index).output))
   have actual := covered_native_physical_face quarter phase images scans sources whole input rows
-    (some retained) (some native) completed.1 completed.2.1 completed.2.2.2.property.1
-    exterior rfl completed.2.2.1 completed.2.2.2.property.2
+    (some retained) (some native) completed.corners completed.cornerWhole completed.cornerWhole_eq
+    exterior rfl completed.excess completed.excess_eq
   exact actual.val.trans ((Congruence.coherentAdd_respects (positiveCurvature quarter)
-    (positiveCurvature quarter) nativeIntrinsicFold.1 (CoherentNamed.Coherence.exact 0)
+    (positiveCurvature quarter) nativeIntrinsicFold.value (CoherentNamed.Coherence.exact 0)
     (NamedEquivalent.refl _) nativeIntrinsicFold_zero).trans (Add.coherentAdd_zero_right _))
 
 section
@@ -716,21 +714,21 @@ and signed multiplicity remain distinct from this source comparison.
     NamedEquivalent meshCurvatureWhole.name meshEulerPeriod.name := by
   let meanings := coveredFaceCurvatures phases images scans sources wholes inputs rows sides native faces
   have localOriginal (face : Fin 8) : meshFaceExcess images scans sources faces face =
-      CoherentNamed.add (locals.get face).1 (CoherentNamed.neg Weights.Euler.half) :=
+      CoherentNamed.add (locals.get face).value (CoherentNamed.neg Weights.Euler.half) :=
     (mesh_face_excess_original images scans sources faces face).trans
       (congrArg (fun head => CoherentNamed.add head (CoherentNamed.neg Weights.Euler.half))
         ((mesh_corner_whole_original images scans sources faces face).trans
-          (locals.get face).2.2.property.1.symm))
+          (locals.get face).value_eq.symm))
   let grouped := balance.excess_of_faces locals (meshFaceExcess images scans sources faces)
     localOriginal meshFaceView excess
   let compared := fun face : Fin 8 => (meanings.get (Cells.quadrant face)).trans (mesh_curvature_view face)
   let localReading := Sum.equivalent_geometric_ofHeadComparisons
     (meshFaceExcess images scans sources faces) meshFaceView compared
-    (List.ofFn (fun face : Fin 8 => face)) excess.1 excess.2.1
-    excess.2.2.property.1 excess.2.2.property.2
+    (List.ofFn (fun face : Fin 8 => face)) excess.value excess.geometric
+    excess.value_eq excess.geometric_eq
   let physical := Sum.equivalent_geometric_ofHeadComparisons
     (fun face : Fin 8 => positiveCurvature (Cells.quadrant face)) meshFaceView mesh_curvature_view
-    (List.ofFn (fun face : Fin 8 => face)) meshCurvatureWhole excess.2.1 rfl excess.2.2.property.2
+    (List.ofFn (fun face : Fin 8 => face)) meshCurvatureWhole excess.geometric rfl excess.geometric_eq
   exact physical.trans (localReading.symm.trans (grouped.trans
     (mesh_excess_period images scans sources faces folds.1 folds.2 balance)))
 

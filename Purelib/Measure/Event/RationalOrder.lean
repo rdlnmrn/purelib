@@ -1,7 +1,6 @@
 module
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
-import Purelib.CCL.Measure.Basic
 import Purelib.Data.Rat.Fraction
 public import Purelib.Data.Function.Rat.Algebra
 import Purelib.Data.Rat.Distance.Basic

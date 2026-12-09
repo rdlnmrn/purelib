@@ -3,7 +3,7 @@ module
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.GreenWindowAreaCartesian
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Contact.ClockSplit
 import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Contact.ClockSupport
-import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.AreaBounds
+public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.AreaBounds
 import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Refinement
 import Purelib.Data.List.Rat.Linear
 import Purelib.Integration.Partition.Interval.Reading.Split

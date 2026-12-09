@@ -373,7 +373,7 @@ ready old Commons are reused by the original completion operation. The same
 completed request family supplies all six programme and source-stage owners.
 -/
 def ofAttempts (attempts : (index : Nat) → StageAttempt covered chain index floor rootStage)
-    (distinct : ∀ index, Vertex.Bank.Distinct (attempts index).2.2.1.val) {root : Named}
+    (distinct : ∀ index, Vertex.Bank.Distinct (attempts index).bank) {root : Named}
     (roots : RootChain (parent :: parents) root root) :
     (actual : SynchronizedPeriodJet frame) ×
       Connection.ConnectionCertificate actual × PicardFuchs.PicardFuchsCertificate actual :=

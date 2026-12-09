@@ -6,6 +6,7 @@ import Purelib.Data.Fin.Check
 import Purelib.Geometry.Surfaces.Triangulation.Atlas.Source.Faces.Period.Samples.Budget
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
 import Purelib.Data.List.Filter
+import Purelib.Data.Vector.Dependent.Parallel
 
 /-! # The original interior vertex attempts of one chart mesh -/
 
@@ -70,7 +71,7 @@ vertex-defect inventory.
   let canonical := Thunk.mk fun _ => Source.build 1 (by decide +kernel)
   let allowance := PeriodSamples.localAllowance mesh.surface request
   let positive := PeriodSamples.localAllowance_positive mesh.surface request
-  let rows := DependentVector.ofFn fun index =>
+  let rows := DependentVector.ofFnParallelWith 8 fun index =>
     program.checkClosedVertex column (mesh.surface.interiorVertices.get index) (interior_closed index)
       canonical allowance positive
   ⟨germs, shared, column, rows⟩

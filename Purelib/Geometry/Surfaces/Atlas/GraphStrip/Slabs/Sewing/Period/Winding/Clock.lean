@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period.Winding.Word
-public import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Canonical.Word.Components
+import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Canonical.Word.Components
 
 /-! # One tagged clock for the actual original exterior cycles -/
 
@@ -71,7 +71,7 @@ actual scans and can be transported from the unframed geometry.
   let entry (component : Component saved.boundary.traversal) :
       (actual : WordInputs.Preparation (fun index => roots ((saved.calibratedComponentWord component).get index))
         (fun index => scans ((saved.calibratedComponentWord component).get index)) canonical period) ×
-      NamedEquivalent actual.whole.1.name (Additive.Multiple.intMultiple (charge component) period.1).name := by
+      NamedEquivalent actual.whole.value.name (Additive.Multiple.intMultiple (charge component) period.1).name := by
     let actual := saved.calibratedComponent_sources connection admitted scans component canonical heads headsOriginal
       period periodOutput periodGeometric
     exact ⟨actual.1, chargeOriginal component ▸ actual.2⟩

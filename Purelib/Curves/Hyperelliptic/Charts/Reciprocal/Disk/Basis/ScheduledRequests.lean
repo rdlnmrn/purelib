@@ -53,7 +53,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 

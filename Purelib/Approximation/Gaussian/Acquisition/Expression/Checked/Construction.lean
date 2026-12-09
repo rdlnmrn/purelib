@@ -170,17 +170,17 @@ def namedEquivalent {other : Fin arity → Annotated} {expression : Expr arity}
   | .inverse child _ prepared _ _ _, .inverse other _ otherPrepared _ _ _ =>
       prepared.quotient_respects_equivalent otherPrepared (namedEquivalent child other atoms) (NamedEquivalent.refl _)
   | .inverse child _ prepared _ _ _, .inverseGenerator other _ otherCache _ =>
-      NamedEquivalent.transport rfl (congrArg CoherentNamed.name otherCache.2.2.2.output_eq.symm)
+      NamedEquivalent.transport rfl (congrArg CoherentNamed.name otherCache.certificate.preparation.output_eq.symm)
         (prepared.quotient_respects_equivalent otherCache.prepared
           (namedEquivalent child other atoms) (NamedEquivalent.refl _))
   | .inverseGenerator child _ cache _, .inverse other _ otherPrepared _ _ _ =>
-      NamedEquivalent.transport (congrArg CoherentNamed.name cache.2.2.2.output_eq.symm) rfl
+      NamedEquivalent.transport (congrArg CoherentNamed.name cache.certificate.preparation.output_eq.symm) rfl
         (cache.prepared.quotient_respects_equivalent otherPrepared
           (namedEquivalent child other atoms) (NamedEquivalent.refl _))
   | .inverseGenerator child _ cache _, .inverseGenerator other _ otherCache _ =>
       NamedEquivalent.transport
-        (congrArg CoherentNamed.name cache.2.2.2.output_eq.symm)
-        (congrArg CoherentNamed.name otherCache.2.2.2.output_eq.symm)
+        (congrArg CoherentNamed.name cache.certificate.preparation.output_eq.symm)
+        (congrArg CoherentNamed.name otherCache.certificate.preparation.output_eq.symm)
         (cache.prepared.quotient_respects_equivalent otherCache.prepared
           (namedEquivalent child other atoms) (NamedEquivalent.refl _))
 termination_by structural first
@@ -221,10 +221,10 @@ at this explicit boundary.
   | _, _, .inverse _ _ _ _ result _ => result
   | _, _, .inverseGenerator child cached inverseCache _ =>
       let sidecar := match cached with | some sidecar => sidecar | none => child.buildSidecar
-      let certificate := inverseCache.2.2.2
-      let reciprocal := Residual.Reciprocal.ofPrepared sidecar.residual certificate.prepared
-      show Algebraic.Sidecar certificate.output from
-        certificate.output_eq.symm ▸ sidecar.reciprocalFromCache reciprocal
+      let certificate := inverseCache.certificate
+      let reciprocal := Residual.Reciprocal.ofPrepared sidecar.residual certificate.preparation.prepared
+      show Algebraic.Sidecar certificate.preparation.output from
+        certificate.preparation.output_eq.symm ▸ sidecar.reciprocalFromCache reciprocal
 
 /-- Read an existing original polynomial view without traversing or evaluating the construction again. -/
 @[expose] def polynomial : {expression : Expr arity} → {channel : CoherentNamed} →
@@ -479,15 +479,24 @@ normalization consumes its original retained compilation only when demanded.
         ⟨coherent.1, coherent.2.1, Or.inr polynomial.property⟩, rfl⟩
   | original, coherent => ⟨original, coherent, rfl⟩
 
+set_option genInjectivity false in
 /-- An exact completion view retains its actual channel/tree and any already stored full output.
 
-The subtype binds all optional child caches and the optional output cache to
+The invariants bind all optional child caches and the optional output cache to
 actual construction equalities. It is a view of the original owners, not a new
 completion record, and it performs no generic Sidecar computation.
 -/
-abbrev Result (environment : Fin arity → Annotated) (expression : Expr arity) :=
-  (channel : CoherentNamed) × (construction : Construction environment expression channel) ×
-    {cached : Option (Algebraic.Sidecar channel) // construction.CacheCoherent ∧ construction.CacheMatches cached}
+structure Result (environment : Fin arity → Annotated) (expression : Expr arity) where
+  /-- The actual retained numerical channel, without reconstructing it from an erased index. -/
+  channel : CoherentNamed
+  /-- The actual original checked construction. -/
+  construction : Construction environment expression channel
+  /-- The actual optional stored full output, without materializing an absent cache. -/
+  cached : Option (Algebraic.Sidecar channel)
+  /-- Every original child cache agrees with its actual retained construction. -/
+  coherent : construction.CacheCoherent
+  /-- An actual stored output belongs to this same retained construction. -/
+  cacheMatches : construction.CacheMatches cached
 
 end Construction
 
@@ -511,17 +520,6 @@ namespace Construction.Result
 
 variable {environment : Fin arity → Annotated}
 
-/-- Read the actual retained numerical channel, without reconstructing it from an erased index. -/
-@[expose] def channel {expression : Expr arity} (result : Result environment expression) : CoherentNamed := result.1
-
-/-- Read the actual original checked construction. -/
-@[expose] def construction {expression : Expr arity} (result : Result environment expression) :
-    Construction environment expression result.channel := result.2.1
-
-/-- Read the actual optional stored full output, without materializing an absent cache. -/
-@[expose] def cached {expression : Expr arity} (result : Result environment expression) :
-    Option (Algebraic.Sidecar result.channel) := result.2.2.val
-
 /-- Compare the actual original result channels without demanding either optional full materialization.
 
 A dependent spine stores one delayed comparison at each original atom index.
@@ -535,21 +533,12 @@ def namedEquivalent {other : Fin arity → Annotated} {expression : Expr arity}
   let comparisons := DependentVector.ofFn (fun index : Fin arity => Thunk.mk fun _ => atoms index)
   Construction.namedEquivalent first.construction second.construction (fun index => (comparisons.get index).get)
 
-/-- Every original child cache agrees with its actual retained construction. -/
-theorem coherent {expression : Expr arity} (result : Result environment expression) :
-    result.construction.CacheCoherent :=
-  result.2.2.property.1
-
-/-- An actual stored output belongs to this same retained construction. -/
-theorem cacheMatches {expression : Expr arity} (result : Result environment expression) :
-    result.construction.CacheMatches result.cached := result.2.2.property.2
-
 /-- Request this same construction's original polynomial cache without materializing a generic Sidecar. -/
 @[expose] def preparePolynomial {expression : Expr arity} (child : Result environment expression) :
     Result environment expression :=
   let retained := child.construction.preparePolynomial child.coherent
-  ⟨child.channel, retained.val, ⟨child.cached, retained.property.1, fun sidecar selected =>
-    (child.cacheMatches sidecar selected).trans retained.property.2.symm⟩⟩
+  ⟨child.channel, retained.val, child.cached, retained.property.1, fun sidecar selected =>
+    (child.cacheMatches sidecar selected).trans retained.property.2.symm⟩
 
 /-- A polynomial request preserves the complete actual numerical owner. -/
 theorem preparePolynomial_channel {expression : Expr arity} (child : Result environment expression) :
@@ -564,8 +553,8 @@ theorem preparePolynomial_cached {expression : Expr arity} (child : Result envir
     (retained : Result environment expression) × Option (Prepared retained.channel) :=
   let actual := child.construction.prepareDenominator child.coherent
   let retained : Result environment expression :=
-    ⟨child.channel, actual.1.val, ⟨child.cached, actual.1.property.1, fun sidecar selected =>
-      (child.cacheMatches sidecar selected).trans actual.1.property.2.2.symm⟩⟩
+    ⟨child.channel, actual.1.val, child.cached, actual.1.property.1, fun sidecar selected =>
+      (child.cacheMatches sidecar selected).trans actual.1.property.2.2.symm⟩
   ⟨retained, actual.2⟩
 
 /-- A structural denominator request retains the exact original numerical output channel. -/
@@ -585,8 +574,8 @@ theorem prepareDenominator_checked {expression : Expr arity} (child : Result env
         retained.polynomial = construction.polynomial ∧ retained.buildSidecar = construction.buildSidecar} ×
         Option (Prepared channel) =>
     let retained : Result environment expression :=
-      ⟨channel, actual.1.val, ⟨sidecar, actual.1.property.1, fun value selected =>
-        (cacheOrigin value selected).trans actual.1.property.2.2.symm⟩⟩
+      ⟨channel, actual.1.val, sidecar, actual.1.property.1, fun value selected =>
+        (cacheOrigin value selected).trans actual.1.property.2.2.symm⟩
     (⟨retained, actual.2⟩ : (retained : Result environment expression) × Option (Prepared retained.channel))
   exact congrArg retain (Construction.prepareDenominator_checked construction coherent checked)
 
@@ -595,8 +584,8 @@ theorem prepareDenominator_checked {expression : Expr arity} (child : Result env
     (certificate : Base.Certificate cached) : Result environment (.base expression) :=
   let polynomial := PolynomialCache.ofPolynomial none
   ⟨cached.channel, .base cached certificate (none, polynomial),
-    ⟨certificate.cached, Or.inl rfl,
-      fun result selected => certificate.cached_eq result selected⟩⟩
+    certificate.cached, Or.inl rfl,
+      fun result selected => certificate.cached_eq result selected⟩
 
 /-- Retain complete original admissions at their actual bounded compiler without forcing generic elimination. -/
 @[expose] def base {expression : Basic.Expr arity} (cached : Base.Cached environment expression)
@@ -618,8 +607,8 @@ theorem prepareDenominator_checked {expression : Expr arity} (child : Result env
   let child := child.preparePolynomial
   let polynomial := PolynomialCache.ofPolynomial (child.construction.polynomial.map Polynomial.neg)
   ⟨CoherentNamed.neg child.channel, .neg child.construction child.cached polynomial,
-    ⟨none, ⟨child.coherent, child.cacheMatches, PolynomialCache.ofPolynomial_polynomial _⟩,
-      fun _ impossible => by cases impossible⟩⟩
+    none, ⟨child.coherent, child.cacheMatches, PolynomialCache.ofPolynomial_polynomial _⟩,
+      fun _ impossible => by cases impossible⟩
 
 /-- Add the same original ordered channels while retaining both existing materialization caches. -/
 @[expose] def add {left right : Expr arity} (first : Result environment left) (second : Result environment right) :
@@ -630,8 +619,8 @@ theorem prepareDenominator_checked {expression : Expr arity} (child : Result env
     (Polynomial.combine Polynomial.add first.construction.polynomial second.construction.polynomial)
   ⟨CoherentNamed.add first.channel second.channel,
     .add first.construction first.cached second.construction second.cached polynomial none,
-    ⟨none, ⟨first.coherent, first.cacheMatches, second.coherent, second.cacheMatches,
-      PolynomialCache.ofPolynomial_polynomial _⟩, fun _ impossible => by cases impossible⟩⟩
+    none, ⟨first.coherent, first.cacheMatches, second.coherent, second.cacheMatches,
+      PolynomialCache.ofPolynomial_polynomial _⟩, fun _ impossible => by cases impossible⟩
 
 /-- Subtract the same original ordered channels while retaining both existing materialization caches. -/
 @[expose] def sub {left right : Expr arity} (first : Result environment left) (second : Result environment right) :
@@ -642,8 +631,8 @@ theorem prepareDenominator_checked {expression : Expr arity} (child : Result env
     (Polynomial.combine Polynomial.sub first.construction.polynomial second.construction.polynomial)
   ⟨CoherentNamed.add first.channel (CoherentNamed.neg second.channel),
     .sub first.construction first.cached second.construction second.cached polynomial,
-    ⟨none, ⟨first.coherent, first.cacheMatches, second.coherent, second.cacheMatches,
-      PolynomialCache.ofPolynomial_polynomial _⟩, fun _ impossible => by cases impossible⟩⟩
+    none, ⟨first.coherent, first.cacheMatches, second.coherent, second.cacheMatches,
+      PolynomialCache.ofPolynomial_polynomial _⟩, fun _ impossible => by cases impossible⟩
 
 /-- Multiply the same original ordered channels while retaining both existing materialization caches. -/
 @[expose] def mul {left right : Expr arity} (first : Result environment left) (second : Result environment right) :
@@ -654,8 +643,8 @@ theorem prepareDenominator_checked {expression : Expr arity} (child : Result env
     (Polynomial.combine Polynomial.mul first.construction.polynomial second.construction.polynomial)
   ⟨CoherentNamed.mul first.channel second.channel,
     .mul first.construction first.cached second.construction second.cached polynomial,
-    ⟨none, ⟨first.coherent, first.cacheMatches, second.coherent, second.cacheMatches,
-      PolynomialCache.ofPolynomial_polynomial _⟩, fun _ impossible => by cases impossible⟩⟩
+    none, ⟨first.coherent, first.cacheMatches, second.coherent, second.cacheMatches,
+      PolynomialCache.ofPolynomial_polynomial _⟩, fun _ impossible => by cases impossible⟩
 
 /-- Retain the original finite power and inspect an already stored child Sidecar once, without materializing an
 absent one. -/
@@ -677,8 +666,8 @@ absent one. -/
   let polynomial := PolynomialCache.ofPolynomial
     (child.construction.polynomial.map (fun input => input.pow exponent))
   exact ⟨Power.namedPower child.channel exponent, .pow child.construction exponent cached polynomial,
-    ⟨none, ⟨child.coherent, cacheMatches, PolynomialCache.ofPolynomial_polynomial _⟩,
-      fun _ impossible => by cases impossible⟩⟩
+    none, ⟨child.coherent, cacheMatches, PolynomialCache.ofPolynomial_polynomial _⟩,
+      fun _ impossible => by cases impossible⟩
 
 /-- Conjugate the same original channel while retaining its actual optional materialization. -/
 @[expose] def conj {expression : Expr arity} (child : Result environment expression) :
@@ -686,8 +675,8 @@ absent one. -/
   let child := child.preparePolynomial
   let polynomial := PolynomialCache.ofPolynomial (child.construction.polynomial.map Polynomial.conj)
   ⟨CoherentNamed.conj child.channel, .conj child.construction child.cached polynomial,
-    ⟨none, ⟨child.coherent, child.cacheMatches, PolynomialCache.ofPolynomial_polynomial _⟩,
-      fun _ impossible => by cases impossible⟩⟩
+    none, ⟨child.coherent, child.cacheMatches, PolynomialCache.ofPolynomial_polynomial _⟩,
+      fun _ impossible => by cases impossible⟩
 
 /-- Store an actual materialized reciprocal, preserving its original child, preparation, residual cache and result. -/
 @[expose] def ofReciprocal {expression : Expr arity} (child : Completed environment expression)
@@ -696,8 +685,8 @@ absent one. -/
     (resultEq : result = child.sidecar.reciprocalFromCache cache) : Result environment (.inverse expression) :=
   ⟨prepared.quotient (CoherentNamed.Coherence.exact 1),
     .inverse child.construction child.sidecar prepared cache result resultEq,
-    ⟨some result, ⟨child.cache_coherent, child.sidecar_eq⟩,
-      fun _ selected => Option.some.inj selected.symm⟩⟩
+    some result, ⟨child.cache_coherent, child.sidecar_eq⟩,
+      fun _ selected => Option.some.inj selected.symm⟩
 
 /-- Complete an exact reciprocal from this same retained original generator certificate. -/
 @[expose] def inverseGenerator {expression : Expr arity} (child : Result environment expression)
@@ -705,8 +694,8 @@ absent one. -/
     Result environment (.inverse expression) :=
   let polynomial := PolynomialCache.ofPolynomial none
   ⟨cache.output, .inverseGenerator child.construction child.cached cache ⟨none, source, polynomial⟩,
-    ⟨none, ⟨child.coherent, child.cacheMatches, Or.inl rfl⟩,
-      fun _ impossible => by cases impossible⟩⟩
+    none, ⟨child.coherent, child.cacheMatches, Or.inl rfl⟩,
+      fun _ impossible => by cases impossible⟩
 
 /-- Check an available exact polynomial once and retain its actual original ordered generator attempts.
 
@@ -719,12 +708,12 @@ materialization fallback; no new generator is inferred from a composite output.
     (supplied : Option (Prepared child.channel) := none) :
     (retained : Result environment expression) × Option (GeneratorInverse.Selected environment retained.channel) :=
   match expression, child, supplied with
-  | _, ⟨_, .base cached certificate old, sidecar⟩, supplied =>
+  | _, ⟨_, .base cached certificate old, cachedSidecar, coherent, cacheMatches⟩, supplied =>
       let checked := match old.1 with
         | some result => result
         | none => ⟨supplied, ⟨certificate.inverseCheck supplied, rfl⟩⟩
       let retained : Result environment (.base _) :=
-        ⟨cached.channel, .base cached certificate (some checked, old.2), sidecar⟩
+        ⟨cached.channel, .base cached certificate (some checked, old.2), cachedSidecar, coherent, cacheMatches⟩
       let inverseCache : Option (GeneratorInverse.Selected environment retained.channel) :=
         match checked.2.val with
         | none => none
@@ -735,57 +724,49 @@ materialization fallback; no new generator is inferred from a composite output.
                 some ⟨⟨cached.compiled.bindings.length, Basic.Binding.channels cached.compiled.bindings,
                   result.1.polynomial, inverseCertificate⟩,
                   ⟨Polynomial.ofOriginal cached.compiled.bindings certificate.generatorSlots result.1.polynomial,
-                    ⟨inverseCertificate, rfl, (certificate.get_generatorSlots inverseCertificate.index).trans
+                    ⟨inverseCertificate, rfl, (certificate.get_generatorSlots inverseCertificate.reduction.index).trans
                       (result.1.polynomial.inverseCheck_generator certificate.generator
                         result.2 inverseCertificate selected)⟩⟩⟩
       ⟨retained, inverseCache⟩
-  | _, ⟨_, .neg original stored polynomialCache, retained⟩, supplied =>
+  | _, ⟨_, .neg original stored polynomialCache, cachedSidecar, coherent, cacheMatches⟩, supplied =>
       let checked := polynomialCache.checkInverse supplied
-      let coherent := retained.property.1
-      ⟨⟨_, .neg original stored checked.1,
-        ⟨retained.val, ⟨coherent.1, coherent.2.1,
-          (polynomialCache.checkInverse_polynomial supplied).trans coherent.2.2⟩,
-          retained.property.2⟩⟩, checked.2⟩
-  | _, ⟨_, .conj original stored polynomialCache, retained⟩, supplied =>
+      ⟨⟨_, .neg original stored checked.1, cachedSidecar,
+        ⟨coherent.1, coherent.2.1, (polynomialCache.checkInverse_polynomial supplied).trans coherent.2.2⟩,
+        cacheMatches⟩, checked.2⟩
+  | _, ⟨_, .conj original stored polynomialCache, cachedSidecar, coherent, cacheMatches⟩, supplied =>
       let checked := polynomialCache.checkInverse supplied
-      let coherent := retained.property.1
-      ⟨⟨_, .conj original stored checked.1,
-        ⟨retained.val, ⟨coherent.1, coherent.2.1,
-          (polynomialCache.checkInverse_polynomial supplied).trans coherent.2.2⟩,
-          retained.property.2⟩⟩, checked.2⟩
-  | _, ⟨_, .add first firstStored second secondStored polynomialCache sum, retained⟩, supplied =>
+      ⟨⟨_, .conj original stored checked.1, cachedSidecar,
+        ⟨coherent.1, coherent.2.1, (polynomialCache.checkInverse_polynomial supplied).trans coherent.2.2⟩,
+        cacheMatches⟩, checked.2⟩
+  | _, ⟨_, .add first firstStored second secondStored polynomialCache sum, cachedSidecar, coherent, cacheMatches⟩,
+      supplied =>
       let checked := polynomialCache.checkInverse supplied
-      let coherent := retained.property.1
-      ⟨⟨_, .add first firstStored second secondStored checked.1 sum,
-        ⟨retained.val, ⟨coherent.1, coherent.2.1, coherent.2.2.1, coherent.2.2.2.1,
-          (polynomialCache.checkInverse_polynomial supplied).trans coherent.2.2.2.2⟩, retained.property.2⟩⟩, checked.2⟩
-  | _, ⟨_, .sub first firstStored second secondStored polynomialCache, retained⟩, supplied =>
+      ⟨⟨_, .add first firstStored second secondStored checked.1 sum, cachedSidecar,
+        ⟨coherent.1, coherent.2.1, coherent.2.2.1, coherent.2.2.2.1,
+          (polynomialCache.checkInverse_polynomial supplied).trans coherent.2.2.2.2⟩, cacheMatches⟩, checked.2⟩
+  | _, ⟨_, .sub first firstStored second secondStored polynomialCache, cachedSidecar, coherent, cacheMatches⟩,
+      supplied =>
       let checked := polynomialCache.checkInverse supplied
-      let coherent := retained.property.1
-      ⟨⟨_, .sub first firstStored second secondStored checked.1,
-        ⟨retained.val, ⟨coherent.1, coherent.2.1, coherent.2.2.1, coherent.2.2.2.1,
-          (polynomialCache.checkInverse_polynomial supplied).trans coherent.2.2.2.2⟩, retained.property.2⟩⟩, checked.2⟩
-  | _, ⟨_, .mul first firstStored second secondStored polynomialCache, retained⟩, supplied =>
+      ⟨⟨_, .sub first firstStored second secondStored checked.1, cachedSidecar,
+        ⟨coherent.1, coherent.2.1, coherent.2.2.1, coherent.2.2.2.1,
+          (polynomialCache.checkInverse_polynomial supplied).trans coherent.2.2.2.2⟩, cacheMatches⟩, checked.2⟩
+  | _, ⟨_, .mul first firstStored second secondStored polynomialCache, cachedSidecar, coherent, cacheMatches⟩,
+      supplied =>
       let checked := polynomialCache.checkInverse supplied
-      let coherent := retained.property.1
-      ⟨⟨_, .mul first firstStored second secondStored checked.1,
-        ⟨retained.val, ⟨coherent.1, coherent.2.1, coherent.2.2.1, coherent.2.2.2.1,
-          (polynomialCache.checkInverse_polynomial supplied).trans coherent.2.2.2.2⟩, retained.property.2⟩⟩, checked.2⟩
-  | _, ⟨_, .pow original exponent stored polynomialCache, retained⟩, supplied =>
+      ⟨⟨_, .mul first firstStored second secondStored checked.1, cachedSidecar,
+        ⟨coherent.1, coherent.2.1, coherent.2.2.1, coherent.2.2.2.1,
+          (polynomialCache.checkInverse_polynomial supplied).trans coherent.2.2.2.2⟩, cacheMatches⟩, checked.2⟩
+  | _, ⟨_, .pow original exponent stored polynomialCache, cachedSidecar, coherent, cacheMatches⟩, supplied =>
       let checked := polynomialCache.checkInverse supplied
-      let coherent := retained.property.1
-      ⟨⟨_, .pow original exponent stored checked.1,
-        ⟨retained.val, ⟨coherent.1, coherent.2.1,
-          (polynomialCache.checkInverse_polynomial supplied).trans coherent.2.2⟩,
-          retained.property.2⟩⟩, checked.2⟩
-  | _, ⟨_, .inverseGenerator original stored inverseCache actual, retained⟩, supplied =>
-      let coherent := retained.property.1
+      ⟨⟨_, .pow original exponent stored checked.1, cachedSidecar,
+        ⟨coherent.1, coherent.2.1, (polynomialCache.checkInverse_polynomial supplied).trans coherent.2.2⟩,
+        cacheMatches⟩, checked.2⟩
+  | _, ⟨_, .inverseGenerator original stored inverseCache actual, cachedSidecar, coherent, cacheMatches⟩, supplied =>
       let prepared := actual.preparePolynomial coherent.2.2
       let checked := prepared.val.checkInverse supplied
-      ⟨⟨_, .inverseGenerator original stored inverseCache (actual.withPolynomial checked.1),
-        ⟨retained.val, ⟨coherent.1, coherent.2.1,
-          Or.inr ((prepared.val.checkInverse_polynomial supplied).trans prepared.property)⟩,
-          retained.property.2⟩⟩, checked.2⟩
+      ⟨⟨_, .inverseGenerator original stored inverseCache (actual.withPolynomial checked.1), cachedSidecar,
+        ⟨coherent.1, coherent.2.1, Or.inr ((prepared.val.checkInverse_polynomial supplied).trans prepared.property)⟩,
+        cacheMatches⟩, checked.2⟩
   | _, retained, _ => ⟨retained, none⟩
 
 end Construction.Result
@@ -798,8 +779,8 @@ variable {environment : Fin arity → Annotated}
 @[expose] def toResult {expression : Expr arity} (completed : Completed environment expression) :
     Construction.Result environment expression :=
   ⟨completed.channel, completed.construction,
-    ⟨some completed.sidecar, completed.cache_coherent, fun _ selected =>
-      (Option.some.inj selected.symm).trans completed.sidecar_eq⟩⟩
+    some completed.sidecar, completed.cache_coherent, fun _ selected =>
+      (Option.some.inj selected.symm).trans completed.sidecar_eq⟩
 
 /-- Compare complete original checked outputs while preserving their distinct construction and preparation caches. -/
 def namedEquivalent {other : Fin arity → Annotated} {expression : Expr arity}
@@ -921,14 +902,14 @@ variable {environment : Fin arity → Annotated}
 theorem checkInverse_channel {expression : Expr arity} (child : Result environment expression)
     (supplied : Option (Prepared child.channel) := none) :
     (child.checkInverse supplied).1.channel = child.channel := by
-  rcases child with ⟨channel, construction, cached⟩
+  rcases child with ⟨channel, construction, cached, coherent, cacheMatches⟩
   cases construction <;> rfl
 
 /-- A stored inverse guard preserves the whole Result and complete guard output for every proposed new request. -/
 theorem checkInverse_cached {expression : Expr arity} (child : Result environment expression)
     (supplied : Option (Prepared child.channel)) (existing : child.construction.inverseChecked = true) :
     (child.checkInverse supplied).1 = child ∧ child.checkInverse supplied = child.checkInverse none := by
-  rcases child with ⟨channel, construction, stored⟩
+  rcases child with ⟨channel, construction, stored, coherent, cacheMatches⟩
   cases construction with
   | base cached certificate retained =>
       rcases retained with ⟨checked, polynomial⟩
@@ -1064,10 +1045,12 @@ resolution, then stores that same value beside its once read decision.
     Σ result : (retained : Result environment expression) × Prepared.Decision retained.channel,
       Option (Resolution result.1 result.2) :=
   match expression, child with
-  | _, ⟨_, .inverseGenerator (input := input) original stored inverseCache actual, retained⟩ =>
+  | _, ⟨_, .inverseGenerator (input := input) original stored inverseCache actual, cachedSidecar, coherent,
+      cacheMatches⟩ =>
       let demanded := actual.demandReciprocal
       let result : Result environment (.inverse input) :=
-        ⟨inverseCache.output, .inverseGenerator original stored inverseCache demanded.1, retained⟩
+        ⟨inverseCache.output, .inverseGenerator original stored inverseCache demanded.1, cachedSidecar, coherent,
+          cacheMatches⟩
       ⟨⟨result, .prepared demanded.2⟩, none⟩
   | _, original =>
       let known := original.prepareDenominator
@@ -1094,10 +1077,12 @@ theorem decide_inverseGenerator_cached {expression : Expr arity} {channel : Cohe
     (retained : {cached : Option (Algebraic.Sidecar inverseCache.output) //
       (Construction.inverseGenerator original stored inverseCache actual).CacheCoherent ∧
       (Construction.inverseGenerator original stored inverseCache actual).CacheMatches cached}) :
-    decide (⟨inverseCache.output, .inverseGenerator original stored inverseCache actual, retained⟩ :
+    decide (⟨inverseCache.output, .inverseGenerator original stored inverseCache actual,
+        retained.val, retained.property.1, retained.property.2⟩ :
       Result environment (.inverse expression)) =
       ⟨⟨inverseCache.output, .inverseGenerator original stored inverseCache
-          (actual.withReciprocal (some receipt)), retained⟩, .prepared receipt.val.prepared⟩ := by
+          (actual.withReciprocal (some receipt)), retained.val, retained.property.1, retained.property.2⟩,
+        .prepared receipt.val.prepared⟩ := by
   unfold decide resolve GeneratorInverse.Caches.demandReciprocal
   dsimp only
   rewrite [selected]
@@ -1106,7 +1091,7 @@ theorem decide_inverseGenerator_cached {expression : Expr arity} {channel : Cohe
 /-- Exact decision requests preserve the actual original output owner across both exact and materialized routes. -/
 theorem decide_channel {expression : Expr arity} (child : Result environment expression) :
     child.decide.1.channel = child.channel := by
-  rcases child with ⟨channel, construction, cached⟩
+  rcases child with ⟨channel, construction, cached, coherent, cacheMatches⟩
   cases construction with
   | inverseGenerator _ _ _ _ => rfl
   | base _ _ _ | neg _ _ _ | add _ _ _ _ _ _ | sub _ _ _ _ _ | mul _ _ _ _ _

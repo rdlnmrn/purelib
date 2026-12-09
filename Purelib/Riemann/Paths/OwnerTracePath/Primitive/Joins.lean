@@ -125,13 +125,19 @@ private theorem packaged_attachSpines_last (first : Vertex expression start oute
   unfold attachSpines
   exact append_last _ _ _
 
+set_option genInjectivity false in
 /-- Two new outer observations, their genuine join comparisons and the complete original append execution. -/
-@[expose] def WithJoins :=
-  Σ first : Vertex expression start outerLeft accuracy,
-  Σ last : Vertex expression finish outerRight accuracy,
-  Σ compared : JoinComparisons moving source target first last,
-    {observed : Spine expression accuracy (path.withJoins source target) //
-      observed = attachSpines moving source target first last compared}
+structure WithJoins where
+  /-- The independent new outer source observation at its original Point Owner. -/
+  first : Vertex expression start outerLeft accuracy
+  /-- The separate new outer target observation unchanged. -/
+  last : Vertex expression finish outerRight accuracy
+  /-- Both actual original stationary comparison caches and their exact factories. -/
+  comparisons : JoinComparisons moving source target first last
+  /-- The complete actual appended observation cache without observing any moving vertex again. -/
+  observed : Spine expression accuracy (path.withJoins source target)
+  /-- The appended execution uses these same outer observations, actual comparisons and original moving cache. -/
+  observed_eq : observed = attachSpines moving source target first last comparisons
 
 /-- Observe both outer owners once and retain their actual join comparisons around the unchanged moving Spine. -/
 def withJoins (firstDefined : expression.Defined start) (lastDefined : expression.Defined finish) :
@@ -143,28 +149,12 @@ def withJoins (firstDefined : expression.Defined start) (lastDefined : expressio
   let compared : JoinComparisons moving source target first last :=
     ⟨⟨firstCompared, rfl⟩, ⟨lastCompared, rfl⟩⟩
   let observed := attachSpines moving source target first last compared
-  ⟨first, last, compared, ⟨observed, rfl⟩⟩
+  ⟨first, last, compared, observed, rfl⟩
 
 namespace WithJoins
 
 variable {moving source target}
 variable (kept : WithJoins moving source target)
-
-/-- Read the independent new outer source observation at its original Point Owner. -/
-abbrev first := kept.1
-
-/-- Read the separate new outer target observation unchanged. -/
-abbrev last := kept.2.1
-
-/-- Read both actual original stationary comparison caches and their exact factories. -/
-abbrev comparisons := kept.2.2.1
-
-/-- Read the complete actual appended observation cache without observing any moving vertex again. -/
-abbrev observed := kept.2.2.2.val
-
-/-- The complete appended execution uses these same outer observations, actual comparisons and original moving cache. -/
-theorem observed_eq : kept.observed = attachSpines moving source target kept.first kept.last kept.comparisons :=
-  kept.2.2.2.property
 
 /-- The appended execution starts at the entire retained outer source Vertex. -/
 theorem observed_first : kept.observed.first = kept.first :=

@@ -28,6 +28,8 @@ import Purelib.Tactic.Ring
 import Purelib.Data.Nat.Order
 import Purelib.Data.Nat.Subtraction
 
+open Purelib.Data.Rat.Fraction
+
 /-!
 # Sampling readback and operational comparison transport
 
@@ -43,9 +45,61 @@ open Purelib.Approximation
 open Purelib.Approximation.Gaussian.Name
 open Purelib.Approximation.Gaussian.Sequence
 open Purelib.Approximation.Rational.Geometric
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_antitone quarterRadius_eq_mul_pow)
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Data.Nat
+
+/-- Pay two quarter-radius residuals in a finite pairwise movement bound.
+
+The displayed samples, spatial term and independent residual scales are kept
+unchanged. One computed floor retains the requested start and pays both
+residuals for every independently later pair of observations.
+-/
+public def Comparison.quarterMovementFloor
+    (left right : ApproximationData) (leftScale rightScale factor spatial : Fraction.Rational)
+    (leftNonnegative : 0 ≤ leftScale) (rightNonnegative : 0 ≤ rightScale)
+    (factorNonnegative : 0 ≤ factor)
+    (bounded : ∀ leftStage rightStage,
+      Data.Gaussian.Norm.Basic.normSq (left.sample leftStage - right.sample rightStage) ≤
+        factor * (spatial + quarterRadius leftScale leftStage +
+          quarterRadius rightScale rightStage))
+    (start : Nat) {epsilon : Fraction.Rational} (positive : 0 < epsilon) :
+    {floor : Nat // start ≤ floor ∧ ∀ leftStage rightStage, floor ≤ leftStage → floor ≤ rightStage →
+      Data.Gaussian.Norm.Basic.normSq (left.sample leftStage - right.sample rightStage) <
+        factor * spatial + epsilon} := by
+  let scale := factor * (leftScale + rightScale)
+  have sumNonnegative : 0 ≤ leftScale + rightScale :=
+    (show (0 : Fraction.Rational) = 0 + 0 by ring1).trans_le
+      (Order.Arithmetic.add_le_add_direct leftNonnegative rightNonnegative)
+  have scaleNonnegative : 0 ≤ scale :=
+    Order.Arithmetic.mul_nonneg_direct factorNonnegative sumNonnegative
+  let floor := Search.firstQuarterBelow scale start epsilon
+  have floorAfter : start ≤ floor := Search.firstQuarterBelow_ge scale start epsilon
+  have paid : quarterRadius scale floor < epsilon :=
+    Search.firstQuarterBelow_accurate scale scaleNonnegative start epsilon positive
+  refine ⟨floor, floorAfter, ?_⟩
+  intro leftLater rightLater leftOrder rightOrder
+  have bound := bounded leftLater rightLater
+  have leftBound := quarterRadius_antitone leftNonnegative leftOrder
+  have rightBound := quarterRadius_antitone rightNonnegative rightOrder
+  have residualBound := Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
+    (Order.Arithmetic.add_le_add_direct leftBound rightBound) factorNonnegative
+  have scaleRead : factor * (quarterRadius leftScale floor +
+      quarterRadius rightScale floor) =
+      quarterRadius scale floor := by
+    simp only [quarterRadius_eq_mul_pow]
+    dsimp only [scale]
+    ring1
+  have split : factor *
+      (spatial + quarterRadius leftScale leftLater +
+        quarterRadius rightScale rightLater) =
+      factor * spatial + factor *
+        (quarterRadius leftScale leftLater + quarterRadius rightScale rightLater) := by
+    ring1
+  have boundedResidual := (bound.trans_eq split).trans
+    (Order.Arithmetic.add_le_add_direct (Fraction.Order.Basic.le_refl _) (residualBound.trans_eq scaleRead))
+  exact boundedResidual.trans_lt (Order.Arithmetic.add_lt_add_left_direct paid (factor * spatial))
 
 /-- The index of the original approximation selected by the canonical sampling path of the CCL name generated from it.
 
@@ -197,12 +251,12 @@ maximum of that index and the original right start for the other comparison inde
                 Norm.Bounds.normSq_sub_le_via _ _ _
             _ ≤ 2 * (approximation.radiusSq baseIndex +
                 approximation.radiusSq baseIndex) :=
-              Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
+              Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
                 (add_le_add leftClose rightClose) (by decide)
             _ < 2 * (smallTarget + smallTarget) :=
-              Fraction.Order.Arithmetic.mul_lt_mul_of_pos_left_direct
+              Order.Arithmetic.mul_lt_mul_of_pos_left_direct
                 (by decide)
-                (Fraction.Order.Arithmetic.add_lt_add_direct
+                (Order.Arithmetic.add_lt_add_direct
                   radiusSmall radiusSmall)
             _ = target := by
               dsimp only [smallTarget]

@@ -207,6 +207,40 @@ public def CurvaturePayment.paidBound {request : Request}
 
 end Mesh
 
+/-- Check and pay the original closed-mesh curvature gap reusing already-inspected radial mass banks. -/
+public def checkCurvatureWithBanks
+    {firstCovers : firstTarget.CoverBank firstReady} {lastCovers : lastTarget.CoverBank lastReady}
+    {firstCovered : ∀ face, firstCovers.Covered face} {lastCovered : ∀ face, lastCovers.Covered face}
+    {firstReading : CurvatureReading first firstSpatial firstExtra quarter}
+    {lastReading : CurvatureReading last lastSpatial lastExtra quarter}
+    (firstBank : RadialMassBank firstCovers firstCovered firstReading)
+    (firstPaid : ∀ face, firstBank.Paid face)
+    (lastBank : RadialMassBank lastCovers lastCovered lastReading)
+    (lastPaid : ∀ face, lastBank.Paid face)
+    (request : Request)
+    (estimate : CurvatureEstimate := .observed) :
+    CurvaturePayment firstCovers lastCovers firstCovered lastCovered firstReading lastReading request :=
+  let finish (bound : ReadingBound firstReading lastReading) :
+      CurvaturePayment firstCovers lastCovers firstCovered lastCovered firstReading lastReading request :=
+    if paid : bound.val ^ 2 < request.targetSq then
+      .paid bound (by
+        have squared := pow_le_pow_direct (abs_nonneg_direct _) bound.property 2
+        rw [abs_sq_direct] at squared
+        exact squared.trans_lt paid)
+    else .accuracy bound paid
+  match estimate with
+  | .observed =>
+    let fees := DependentVector.ofFn (observedFee firstBank lastBank)
+    finish (firstBank.readingsGap lastBank firstPaid lastPaid fees)
+  | .geometric =>
+    let payments := (curvatureFaces true fun child =>
+      payChild firstBank lastBank child .geometric).val
+    match ChildPayments.verify payments with
+    | .invalid child failed => .child firstBank lastBank firstPaid lastPaid payments child failed
+    | .valid complete =>
+      let fees := DependentVector.ofFn fun child => ChildPayments.read payments child (complete child)
+      finish (firstBank.readingsGap lastBank firstPaid lastPaid fees)
+
 /-- Check and pay the original closed-mesh curvature gap on the already verified common covering stage.
 
 The geometric route builds each child grid once at its original
@@ -230,25 +264,6 @@ public def checkCurvature
     match lastBank.verify with
     | .invalid face failed => .lastMass firstBank firstPaid lastBank face failed
     | .valid lastPaid =>
-      let finish (bound : ReadingBound firstReading lastReading) :
-          CurvaturePayment firstCovers lastCovers firstCovered lastCovered firstReading lastReading request :=
-        if paid : bound.val ^ 2 < request.targetSq then
-          .paid bound (by
-            have squared := pow_le_pow_direct (abs_nonneg_direct _) bound.property 2
-            rw [abs_sq_direct] at squared
-            exact squared.trans_lt paid)
-        else .accuracy bound paid
-      match estimate with
-      | .observed =>
-        let fees := DependentVector.ofFn (observedFee firstBank lastBank)
-        finish (firstBank.readingsGap lastBank firstPaid lastPaid fees)
-      | .geometric =>
-        let payments := (curvatureFaces true fun child =>
-          payChild firstBank lastBank child .geometric).val
-        match ChildPayments.verify payments with
-        | .invalid child failed => .child firstBank lastBank firstPaid lastPaid payments child failed
-        | .valid complete =>
-          let fees := DependentVector.ofFn fun child => ChildPayments.read payments child (complete child)
-          finish (firstBank.readingsGap lastBank firstPaid lastPaid fees)
+      checkCurvatureWithBanks firstBank firstPaid lastBank lastPaid request estimate
 
 end Purelib.Geometry.Surfaces.Implicit.SectionInput.Prepared.CommonCut.Overlay

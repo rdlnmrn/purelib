@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Winding.Cell
-public import Purelib.Geometry.Rational.Plane.Turn.Lifted.Fan
+import Purelib.Geometry.Rational.Plane.Turn.Lifted.Fan
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Winding.Reversal
 import Purelib.Geometry.Rational.Plane.Turn.Lifted.Subdivision
 import Purelib.Data.List.Permutation

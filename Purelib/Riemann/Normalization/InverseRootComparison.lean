@@ -232,7 +232,7 @@ theorem refine_mismatch_bound (model : Model polynomial box) (point : Gaussian.B
       have singleStep := correction_mismatch_bound rootErrorNonnegative rootResidual
         (by rw [<- (model.refine index).residual_eq]; exact
           by simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using
-            ((model.refine index).residualBound point inside).trans (model.refine index).bound_small) small
+            ((model.refine index).residualBound point inside).trans (model.refine index).bound_sixteenth) small
       have divided := Arithmetic.mul_le_mul_of_nonneg_right_direct inductionHypothesis
         (by decide : (0 : Rat.Fraction.Rational) <= (4 : Rat.Fraction.Rational)⁻¹)
       have noiseBound : 12 * rootError <= 16 * rootError :=

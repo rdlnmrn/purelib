@@ -13,40 +13,22 @@ public import Purelib.RootIsolation.Power.Unit.Clearance
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 
+/-! Robust local root owners on the unit circle for `Z^d - w`. -/
+
+public section
+
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
-
 open Purelib.Data
-
 open Purelib
-
 open Purelib.Polynomial
-
 open Purelib.RootIsolation
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
 
 namespace Purelib.RootIsolation.Progressive.Power.Unit.Owner
 
 open Purelib.Data.Gaussian
 
 /-- One explicit local owner at the common robust unit-circuit scale. -/
-def unitRobustOwner
+@[expose] def unitRobustOwner
     {parameter : Gaussian.Basic.Canonical} (parameterNonzero : parameter ≠ 0)
     (parameterUnit : normSq parameter = 1)
     (degree : Data.Nat.Positive.RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
@@ -60,34 +42,9 @@ def unitRobustOwner
       degree degreeAtLeastTwo index
     rawWindingFour := Power.Unit.Box.Winding.unitRobustBox_rawWindingFour parameterNonzero
       parameterUnit degree degreeAtLeastTwo index }
-end Purelib.RootIsolation.Progressive.Power.Unit.Owner
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Owner
-
-open Purelib.Data.Gaussian
 
 /-- The degree-many robust local owners at one exact unit parameter. -/
-def unitRobustOwnerFamily
+@[expose] def unitRobustOwnerFamily
     {parameter : Gaussian.Basic.Canonical} (parameterNonzero : parameter ≠ 0)
     (parameterUnit : normSq parameter = 1)
     (degree : Data.Nat.Positive.RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value) :
@@ -96,6 +53,7 @@ def unitRobustOwnerFamily
   owner := unitRobustOwner parameterNonzero parameterUnit degree degreeAtLeastTwo
   pairwiseSeparated := Power.Unit.Box.Separation.unitRobustBox_pairwiseSeparated parameterNonzero
     parameterUnit degree degreeAtLeastTwo
+
 end Purelib.RootIsolation.Progressive.Power.Unit.Owner
 
 end

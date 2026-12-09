@@ -180,30 +180,40 @@ end RegularCells.Budget
 namespace RegularCells
 
 set_option genInjectivity false in
+/-- Exact evaluation and dyadic-increment laws for a `RegularCell`. -/
+structure RegularCellLaws (retained : ComparedCell comparison source capSample depth)
+    (alignment : RegularAlignment retained.sample)
+    (firstValue lastValue increment : Gaussian) (capPath : List Gaussian) : Prop where
+  /-- The first value evaluates the actual retained signed primitive at the reciprocal left endpoint. -/
+  firstValue_eq : firstValue = alignment.primitive.eval (parent.edge.point edge.left.parameter)⁻¹
+  /-- The last value evaluates the actual retained signed primitive at the reciprocal right endpoint. -/
+  lastValue_eq : lastValue = alignment.primitive.eval (parent.edge.point edge.right.parameter)⁻¹
+  /-- The cached increment is exactly the original last signed value minus the first. -/
+  increment_eq : increment = lastValue - firstValue
+  /-- The retained path consists exactly of the original signed cap value's dyadic increments. -/
+  capPath_eq : capPath =
+    dyadicIncrements (RegularAlignment.capValue alignment) depth edge.left.parameter edge.right.parameter
+
+set_option genInjectivity false in
 /-- The original compared cell with a cached signed shared-cap path and its endpoint values.
 
 The actual retained source primitive and inverse sample remain unchanged; the shared primitive's sign and exact path
 summary are stored together. -/
 structure RegularCell (retained : ComparedCell comparison source capSample depth) where
-  /-- The retained sheet sign aligning the original sample with the shared cap primitive. -/ alignment :
-    RegularAlignment retained.sample
-  /-- The cached signed primitive value at the original first cell endpoint. -/ firstValue :
-    Gaussian
-  /-- The first value evaluates the actual retained signed primitive at the reciprocal left endpoint. -/ firstValue_eq :
-    firstValue = alignment.primitive.eval (parent.edge.point edge.left.parameter)⁻¹
-  /-- The cached signed primitive value at the original last cell endpoint. -/ lastValue :
-    Gaussian
-  /-- The last value evaluates the actual retained signed primitive at the reciprocal right endpoint. -/ lastValue_eq :
-    lastValue = alignment.primitive.eval (parent.edge.point edge.right.parameter)⁻¹
-  /-- The cached original signed-cap endpoint difference. -/ increment : Gaussian
-  /-- The cached increment is exactly the original last signed value minus the first. -/ increment_eq : increment =
-    lastValue - firstValue
-  /-- The cached original finite dyadic signed-cap increment path. -/ capPath : List Gaussian
-  /-- The retained path consists exactly of the original signed cap value's dyadic increments. -/ capPath_eq : capPath =
-    dyadicIncrements (RegularAlignment.capValue alignment) depth edge.left.parameter
-    edge.right.parameter
-  /-- The cached total and area certificate for the original signed-cap path. -/ capSummary : Summary
-    capPath
+  /-- The retained sheet sign aligning the original sample with the shared cap primitive. -/
+  alignment : RegularAlignment retained.sample
+  /-- The cached signed primitive value at the original first cell endpoint. -/
+  firstValue : Gaussian
+  /-- The cached signed primitive value at the original last cell endpoint. -/
+  lastValue : Gaussian
+  /-- The cached original signed-cap endpoint difference. -/
+  increment : Gaussian
+  /-- The cached original finite dyadic signed-cap increment path. -/
+  capPath : List Gaussian
+  /-- The cached total and area certificate for the original signed-cap path. -/
+  capSummary : Summary capPath
+  /-- The exact evaluation and dyadic-increment laws for the cached values and path. -/
+  laws : RegularCellLaws retained alignment firstValue lastValue increment capPath
 
 constructive_injectivity RegularCell
 
@@ -213,6 +223,27 @@ namespace RegularCells.RegularCell
 
 variable {retained : ComparedCell comparison source
   capSample depth}
+
+/-- The first value evaluates the actual retained signed primitive at the reciprocal left endpoint. -/
+theorem firstValue_eq (compared : RegularCell retained) :
+    compared.firstValue = compared.alignment.primitive.eval (parent.edge.point edge.left.parameter)⁻¹ :=
+  compared.laws.firstValue_eq
+
+/-- The last value evaluates the actual retained signed primitive at the reciprocal right endpoint. -/
+theorem lastValue_eq (compared : RegularCell retained) :
+    compared.lastValue = compared.alignment.primitive.eval (parent.edge.point edge.right.parameter)⁻¹ :=
+  compared.laws.lastValue_eq
+
+/-- The cached increment is exactly the original last signed value minus the first. -/
+theorem increment_eq (compared : RegularCell retained) :
+    compared.increment = compared.lastValue - compared.firstValue :=
+  compared.laws.increment_eq
+
+/-- The retained path consists exactly of the original signed cap value's dyadic increments. -/
+theorem capPath_eq (compared : RegularCell retained) :
+    compared.capPath =
+      dyadicIncrements (RegularAlignment.capValue compared.alignment) depth edge.left.parameter edge.right.parameter :=
+  compared.laws.capPath_eq
 
 /-- Reuse the original compared cells and cache their signed shared-cap endpoint values and finite increment paths. -/
 @[expose] def build (retained : ComparedCell comparison source capSample depth)
@@ -224,8 +255,8 @@ variable {retained : ComparedCell comparison source
   let capPath := dyadicIncrements (fun parameter => alignment.primitive.eval (parent.edge.point
     parameter)⁻¹ - firstValue)
     depth edge.left.parameter edge.right.parameter
-  exact ⟨alignment, firstValue, rfl, lastValue, rfl, lastValue - firstValue, rfl, capPath, rfl,
-    Summary.build capPath⟩
+  exact ⟨alignment, firstValue, lastValue, lastValue - firstValue, capPath,
+    Summary.build capPath, ⟨rfl, rfl, rfl, rfl⟩⟩
 
 /-- The cached original regular increment is exactly the signed shared primitive's cell increment. -/
 theorem increment_spec (compared : RegularCell retained) :

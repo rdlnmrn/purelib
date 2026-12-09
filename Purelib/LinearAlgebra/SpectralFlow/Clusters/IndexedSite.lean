@@ -1,7 +1,6 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.LocalContinuation
-public import Purelib.LinearAlgebra.SpectralFlow.Clusters.HigherInventory
 public import Purelib.RootIsolation.Multiplicity.Site.Realization
 import Purelib.Polynomial.Dense.Gaussian.Coprime.Operations
 public import Purelib.Polynomial.Dense.Gaussian.Unit
@@ -22,7 +21,7 @@ open Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition
 open Purelib.RootIsolation
 
 variable {n : Nat} {piece : RawPiece n} {t : Rational}
-variable (spectrum : RationalSpectrum piece t)
+variable (spectrum : BoxSpectrum piece t) (readbacks : ResultReadbacks piece t spectrum.result)
 variable (preprocessing : Compute.PositivePreprocessing (atParameter piece.entries ⟨t, 0⟩))
 variable (factors : List FTA.Multiplicity.Basic.BoxFactor) (nonempty : factors ≠ [])
 variable (pairwise : factors.Pairwise fun left right =>
@@ -43,7 +42,7 @@ The result retains the same cached root in the site's original realization.
 @[expose] def indexedHigherSite :
     (site : Multiplicity.Site.Basic.TrackSiteInput (atParameter piece.entries ⟨t, 0⟩)
       Gaussian.Unit.unitDenominator) ×' Multiplicity.Site.Realization site := by
-  let readback := higherReadback spectrum preprocessing factors nonempty pairwise observed factor
+  let readback := (readbacks.positiveFactors preprocessing factors nonempty pairwise observed).get factor
   let retained := readback.contextHigherRoot boxes degree branch index
   let normalizedSite : Multiplicity.Site.Basic.TrackSiteInput
       (atParameter piece.entries ⟨t, 0⟩).normalize Gaussian.Unit.unitDenominator :=

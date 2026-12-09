@@ -120,6 +120,7 @@ open Purelib.Riemann.Normalization
 open Purelib.Topology.Polygon.Stokes
 
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
+open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk
 
 variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -138,6 +139,35 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
 namespace EvenReadings
 
 set_option genInjectivity false in
+/-- Retained A/B exterior coefficient rows and their shared component allowance. -/
+structure EvenRowAllowances {periods : TourChordPeriods.ChordPeriods row.span prepared components}
+    (loops : PhysicalLoops periods) where
+  /-- The cached exterior coefficients of the original A-row split. -/
+  a : Exterior.RowCoefficients.ExteriorRowCoefficients loops.aSplit
+  /-- The cached exterior coefficients of the original B-row split. -/
+  b : Exterior.RowCoefficients.ExteriorRowCoefficients loops.bSplit
+  /-- The cached A-row per-component quarter-target allowance. -/
+  aTarget : Fraction.Rational
+  /-- The cached B-row per-component quarter-target allowance. -/
+  bTarget : Fraction.Rational
+  /-- The shared exterior component allowance. -/
+  allowance : Fraction.Rational
+
+set_option genInjectivity false in
+/-- Per-row allowance identities, minimum law and positivity for `EvenPreparation`. -/
+structure EvenPreparationLaws {periods : TourChordPeriods.ChordPeriods row.span prepared components}
+    {loops : PhysicalLoops periods} (target : Fraction.Rational)
+    (allowances : EvenRowAllowances loops) : Prop where
+  /-- The A-row allowance is computed from its retained coefficients. -/
+  aTarget_eq : allowances.aTarget = allowances.a.coefficients.perComponent (target / 4)
+  /-- The B-row allowance is computed from its retained coefficients. -/
+  bTarget_eq : allowances.bTarget = allowances.b.coefficients.perComponent (target / 4)
+  /-- The shared allowance is the minimum of both cached row allowances. -/
+  allowance_eq : allowances.allowance = min allowances.aTarget allowances.bTarget
+  /-- The shared component allowance is positive. -/
+  positive : 0 < allowances.allowance
+
+set_option genInjectivity false in
 /-- Original even-degree physical loops with paid exterior requests for both period rows.
 
 The cached row coefficients determine one positive component allowance, while the retained request also pays the
@@ -145,32 +175,72 @@ prescribed squared loss. -/
 structure EvenPreparation
     (periods : TourChordPeriods.ChordPeriods row.span prepared components)
     (domains : Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars)
-      (regular : Charts.Reciprocal.Disk.RegularBounds.Data cap)
+    (regular : RegularBounds.Data cap)
     (floor : Nat) (target loss : Fraction.Rational) : Type 3 where
-  /-- The original shared physical-loop decomposition for both period rows. -/ loops :
-    PhysicalLoops periods
-  /-- The cached exterior coefficients of the original A-row split. -/ a :
-    Exterior.RowCoefficients.ExteriorRowCoefficients loops.aSplit
-  /-- The cached exterior coefficients of the original B-row split. -/ b :
-    Exterior.RowCoefficients.ExteriorRowCoefficients loops.bSplit
-  /-- The cached A-row per-component quarter-target allowance. -/ aTarget : Fraction.Rational
-  /-- The A-row allowance is computed from its retained coefficients. -/ aTarget_eq : aTarget =
-    a.coefficients.perComponent (target / 4)
-  /-- The cached B-row per-component quarter-target allowance. -/ bTarget : Fraction.Rational
-  /-- The B-row allowance is computed from its retained coefficients. -/ bTarget_eq : bTarget =
-    b.coefficients.perComponent (target / 4)
-  /-- The shared exterior component allowance. -/ allowance : Fraction.Rational
-  /-- The shared allowance is the minimum of both cached row allowances. -/ allowance_eq : allowance = min aTarget
-    bTarget
-  /-- The shared component allowance is positive. -/ positive : 0 < allowance
-  /-- The original exterior surface preparation for the retained standard differential. -/ exterior :
-    Exterior.SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.AllSurfacePreparation
+  /-- The original shared physical-loop decomposition for both period rows. -/
+  loops : PhysicalLoops periods
+  /-- The cached exterior coefficient rows and shared component allowance for both period rows. -/
+  allowances : EvenRowAllowances loops
+  /-- The original exterior surface preparation for the retained standard differential. -/
+  exterior : Exterior.SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.AllSurfacePreparation
     regular domains (Periods.PeriodMatrix.standardDifferential differential)
-  /-- The paid exterior request at the original allowance, squared loss and stage floor. -/ ready :
-    Exterior.SurfaceRequests.AllSurfacePreparation.Request exterior allowance (loss ^
-    2) floor
+  /-- The paid exterior request at the original allowance, squared loss and stage floor. -/
+  ready : Exterior.SurfaceRequests.AllSurfacePreparation.Request exterior allowances.allowance (loss ^ 2) floor
+  /-- Per-row allowance identities, minimum law and positivity for this even preparation. -/
+  laws : EvenPreparationLaws target allowances
 
 constructive_injectivity EvenPreparation
+
+namespace EvenPreparation
+
+variable {periods : TourChordPeriods.ChordPeriods row.span prepared components}
+  {domains : Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars}
+  {regular : RegularBounds.Data cap}
+  {floor : Nat} {target loss : Fraction.Rational}
+
+/-- The cached exterior coefficients of the original A-row split. -/
+abbrev a (preparation : EvenPreparation periods domains regular floor target loss) :
+    Exterior.RowCoefficients.ExteriorRowCoefficients preparation.loops.aSplit :=
+  preparation.allowances.a
+
+/-- The cached exterior coefficients of the original B-row split. -/
+abbrev b (preparation : EvenPreparation periods domains regular floor target loss) :
+    Exterior.RowCoefficients.ExteriorRowCoefficients preparation.loops.bSplit :=
+  preparation.allowances.b
+
+/-- The cached A-row per-component quarter-target allowance. -/
+abbrev aTarget (preparation : EvenPreparation periods domains regular floor target loss) : Fraction.Rational :=
+  preparation.allowances.aTarget
+
+/-- The cached B-row per-component quarter-target allowance. -/
+abbrev bTarget (preparation : EvenPreparation periods domains regular floor target loss) : Fraction.Rational :=
+  preparation.allowances.bTarget
+
+/-- The shared exterior component allowance. -/
+abbrev allowance (preparation : EvenPreparation periods domains regular floor target loss) : Fraction.Rational :=
+  preparation.allowances.allowance
+
+/-- The A-row allowance is computed from its retained coefficients. -/
+theorem aTarget_eq (preparation : EvenPreparation periods domains regular floor target loss) :
+    preparation.aTarget = preparation.a.coefficients.perComponent (target / 4) :=
+  preparation.laws.aTarget_eq
+
+/-- The B-row allowance is computed from its retained coefficients. -/
+theorem bTarget_eq (preparation : EvenPreparation periods domains regular floor target loss) :
+    preparation.bTarget = preparation.b.coefficients.perComponent (target / 4) :=
+  preparation.laws.bTarget_eq
+
+/-- The shared allowance is the minimum of both cached row allowances. -/
+theorem allowance_eq (preparation : EvenPreparation periods domains regular floor target loss) :
+    preparation.allowance = min preparation.aTarget preparation.bTarget :=
+  preparation.laws.allowance_eq
+
+/-- The shared component allowance is positive. -/
+theorem positive (preparation : EvenPreparation periods domains regular floor target loss) :
+    0 < preparation.allowance :=
+  preparation.laws.positive
+
+end EvenPreparation
 
 set_option genInjectivity false in
 /-- The even exterior control on the same original numerical bank and triangle readings, with every retained exterior
@@ -178,7 +248,7 @@ word small. -/
 structure EvenExteriorReadings
     {periods : TourChordPeriods.ChordPeriods row.span prepared components}
     {domains : Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars}
-      {regular : Charts.Reciprocal.Disk.RegularBounds.Data cap}
+      {regular : RegularBounds.Data cap}
     {floor : Nat} {target loss : Fraction.Rational}
     (preparation : EvenPreparation periods domains regular
       floor target loss)
@@ -207,7 +277,7 @@ def EvenPayload
     (segments : Vector.DependentVector (fun entry =>
       PeriodSegmentBanks.SegmentBank (prepared.programs.programs entry).period))
     {domains : Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars}
-      {regular : Charts.Reciprocal.Disk.RegularBounds.Data cap}
+      {regular : RegularBounds.Data cap}
     {floor : Nat} {target loss : Fraction.Rational}
     (preparation : EvenPreparation periods domains regular
       floor target loss)
@@ -228,7 +298,7 @@ structure EvenReadings
     (segments : Vector.DependentVector (fun entry =>
       PeriodSegmentBanks.SegmentBank (prepared.programs.programs entry).period))
     (domains : Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars)
-      (regular : Charts.Reciprocal.Disk.RegularBounds.Data cap)
+      (regular : RegularBounds.Data cap)
     (minimum floor : Nat) (target loss : Fraction.Rational) (extraPoints : List Gaussian.Basic.Canonical) : Type 3 where
   /-- The retained original loop rows, component allowance and exterior request. -/ preparation :
     EvenReadings.EvenPreparation periods domains regular floor target loss
@@ -248,7 +318,7 @@ def build (periods : TourChordPeriods.ChordPeriods row.span prepared
     (segments : Vector.DependentVector (fun entry =>
       PeriodSegmentBanks.SegmentBank (prepared.programs.programs entry).period))
     (domains : Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars)
-      (regular : Charts.Reciprocal.Disk.RegularBounds.Data cap)
+      (regular : RegularBounds.Data cap)
     (degree : curve.polynomial.natDegree = 2 * genus + 2)
     (minimum floor : Nat) (target loss : Fraction.Rational) (positive : 0 < target) (lossPositive : 0 < loss)
     (extraPoints : List Gaussian := []) :
@@ -298,9 +368,8 @@ def build (periods : TourChordPeriods.ChordPeriods row.span prepared
     RegularBoundaryControl.evaluate
     ready degree lossPositive sample
     holes.comparison.readings.standard.original.shared.numerics later
-  let initial : EvenPreparation periods domains regular floor
-    target loss :=
-    ⟨loops, a, b, aTarget, rfl, bTarget, rfl, allowance, rfl, allowancePositive, exterior, ready⟩
+  let initial : EvenPreparation periods domains regular floor target loss :=
+    ⟨loops, ⟨a, b, aTarget, bTarget, allowance⟩, exterior, ready, ⟨rfl, rfl, rfl, allowancePositive⟩⟩
   exact ⟨initial, ⟨holes, ⟨⟨control, HEq.rfl,
     control.boundary_words_small holes.comparison.readings.standard.triangles⟩, rfl⟩⟩⟩
 

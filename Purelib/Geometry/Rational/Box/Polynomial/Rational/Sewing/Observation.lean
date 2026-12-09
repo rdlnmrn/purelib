@@ -50,11 +50,11 @@ def comparison_ofRows {count : Nat} {areas : VectorData CachedProgram count}
       Sum.OutputComparison ((rows.get index).map areaHeads) ((targets.get index).map heads)) :=
     .ofFn fun index =>
       ⟨CoherentNamed.add (areaHeads index) (CoherentNamed.Coherence.exact 0), (locals.get index).sides,
-        ⟨(Arithmetic.Add.coherentAdd_zero_right (areaHeads index)).trans (locals.get index).comparison,
-          by rewrite [rowsOriginal]; rfl, by
-            rewrite [targetsOriginal]
-            exact (locals.get index).sides_eq.trans
-              (head_word programs heads headOriginal [(index, 0), (index, 1), (index, 2), (index, 3)]).symm⟩⟩
+        (Arithmetic.Add.coherentAdd_zero_right (areaHeads index)).trans (locals.get index).comparison,
+        (by rewrite [rowsOriginal]; rfl), by
+          rewrite [targetsOriginal]
+          exact (locals.get index).sides_eq.trans
+            (head_word programs heads headOriginal [(index, 0), (index, 1), (index, 2), (index, 3)]).symm⟩
   have rowWord : ∀ word : List (Fin count), word.flatMap (fun index => rows.get index) = word := by
     intro word
     induction word with
@@ -82,7 +82,7 @@ def comparison_ofRows {count : Nat} {areas : VectorData CachedProgram count}
   have outputs := Sum.flatMap_ofObservations_original rows targets areaHeads heads meanings indices area sides
     first last
   exact Eq.mp (congrArg₂ (fun before after : CoherentNamed => Equivalence.NamedEquivalent before.name after.name)
-    outputs.1 outputs.2) compared.2.2.val
+    outputs.1 outputs.2) compared.comparison
 
 /-- Compare supplied whole heads using original canonical singleton and four-side rows. -/
 def comparison_ofOutputs {count : Nat} {areas : VectorData CachedProgram count}

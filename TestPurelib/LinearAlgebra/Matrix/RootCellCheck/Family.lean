@@ -1,7 +1,7 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.RootCell
-public import Purelib.LinearAlgebra.SpectralFlow.Clusters.RootFamily
+import Purelib.LinearAlgebra.SpectralFlow.Clusters.RootFamily
 public import TestPurelib.LinearAlgebra.Matrix.RootCellCheck.Base
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.RootFibre
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventCandidate.Tensor.Bounds
@@ -230,7 +230,7 @@ universe u
     (expectedPaid : Bool) : IO Unit := do
   let fibres : Option (OwnerFibre prepared.leftBoundary.spectrum
       (spectralRectangle (-2) 2 1 (by decide) (by decide)) 0 ×
-      ((upper : RationalSpectrum piece cell.upper) ×
+      ((upper : BoxSpectrum piece cell.upper) ×
         OwnerFibre upper (spectralRectangle (-2) 2 1 (by decide) (by decide)) 0)) :=
     prepared.endpointFibres (epsilon := 1) (by decide) 0 (left := -2) (right := 2)
       (by decide) 1 (by decide) (by constructor <;> decide +kernel)
@@ -245,7 +245,7 @@ universe u
       for lastEntry in last.val do
         have coverage := prepared.endpointFibres_covers (epsilon := 1) (by decide) 0
           (left := -2) (right := 2) (by decide) 1 (by decide) (by constructor <;> decide +kernel)
-          first upper last reading firstEntry.1 lastEntry.1
+          first upper last firstEntry.1 lastEntry.1
         let _ := coverage
 
 /-- Inspect the actual family outcome for an original before or interior root. -/
@@ -424,7 +424,7 @@ private def checkExhaustedOutcome {n : Nat} (piece : RawPiece n)
     chain firstPosition.2 attempts first.2 false
   checkFamilyOutcome piece (roots.get secondOwner.factor) secondOwner.factorRoot secondPosition.1
     chain secondPosition.2 attempts second.2 true
-  unless RootPositions.sameIndex firstOwner negative && RootPositions.sameIndex secondOwner positive do
+  unless RootIndex.sameIndex firstOwner negative && RootIndex.sameIndex secondOwner positive do
     throw (IO.userError "mesh family lost an original root owner")
 
 /-- The original nonroot-point separation's coefficient-derived refinement index. -/
@@ -489,7 +489,7 @@ theorem pointSeparationIndex_eq {polynomial : GaussianPolynomial} {ambient : Rat
       let rightSlice := prepareSpectralSlice coefficients ⟨2, 0⟩
       have exclusions := located.prepared_boundaries_not_zero root location.index mesh
         (epsilon := 1) (left := -2) (right := 2) (by decide) 0 (by decide) 1 (by decide)
-        (by constructor <;> decide +kernel) chain originalScan.source.source originalScan.source.agreement
+        (by constructor <;> decide +kernel) originalScan.source.source originalScan.source.agreement
         originalScan.source.real originalScan.source.sameReal actual coefficients leftSlice rightSlice
       let _ := exclusions
       match exhausted with
@@ -547,7 +547,7 @@ theorem pointSeparationIndex_eq {polynomial : GaussianPolynomial} {ambient : Rat
       let rightSlice := prepareSpectralSlice coefficients ⟨2, 0⟩
       have exclusions := located.prepared_boundaries_not_zero root location.index mesh
         (epsilon := 1) (left := -2) (right := 2) (by decide) 0 (by decide) 1 (by decide)
-        (by constructor <;> decide +kernel) chain originalScan.source.source originalScan.source.agreement
+        (by constructor <;> decide +kernel) originalScan.source.source originalScan.source.agreement
         originalScan.source.real originalScan.source.sameReal actual coefficients leftSlice rightSlice
       match observed : actual.outcome with
       | .paid _ _ _ _ _ _ _ _ _ _ _ _ _ _ =>

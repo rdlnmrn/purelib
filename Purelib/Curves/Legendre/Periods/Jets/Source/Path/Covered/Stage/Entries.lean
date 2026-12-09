@@ -64,8 +64,8 @@ variable {parent : CenteredEdge (Fibre.frameCurve frame) basis}
     {index rootStage : Nat} (attempt : StageAttempt covered chain index floor rootStage)
 
 /-- The SAME actual bank of a retained global attempt has exactly its original parent count. -/
-theorem bank_length : attempt.2.2.1.val.length = (parent :: parents).length :=
-  (congrArg List.length attempt.2.2.1.property).trans (requestBank_length covered attempt.2.1)
+theorem bank_length : attempt.bank.length = (parent :: parents).length :=
+  (congrArg List.length attempt.bank_eq).trans (requestBank_length covered attempt.prepared)
 
 /-- Every actual global bank occurrence retains the SAME source preparation and original global Targets.
 
@@ -74,17 +74,17 @@ identify its complete cached entry. Neither endpoint selection nor a source
 query is repeated, and no locally allocated target cache is substituted.
 -/
 theorem bank_getElem (sourceIndex : Fin (parent :: parents).length)
-    (bound : sourceIndex.val < attempt.2.2.1.val.length) :
-    attempt.2.2.1.val[sourceIndex.val]'bound =
-      Vertex.Entry.request (attempt.2.1.entry sourceIndex).firstVertex.val
-        attempt.1.val.endpoint attempt.1.val.endpoint_positive := by
-  have bankBound : sourceIndex.val < (requestBank covered attempt.2.1).length := by
+    (bound : sourceIndex.val < attempt.bank.length) :
+    attempt.bank[sourceIndex.val]'bound =
+      Vertex.Entry.request (attempt.prepared.entry sourceIndex).firstVertex.val
+        attempt.targets.endpoint attempt.targets.endpoint_positive := by
+  have bankBound : sourceIndex.val < (requestBank covered attempt.prepared).length := by
     rewrite [requestBank_length]
     exact sourceIndex.isLt
-  exact (getElem_congr attempt.2.2.1.property rfl bound).trans
-    (requestBank_getElem covered attempt.2.1 sourceIndex bankBound)
+  exact (getElem_congr attempt.bank_eq rfl bound).trans
+    (requestBank_getElem covered attempt.prepared sourceIndex bankBound)
 
-variable {point : LiftedPoint 2} {found : Vertex.Bank.Found attempt.2.2.1.val point}
+variable {point : LiftedPoint 2} {found : Vertex.Bank.Found attempt.bank point}
     (position : Vertex.Bank.Position (.found found))
 
 /-- Read the source occurrence of the SAME actual first bank match from its stored position.
@@ -106,8 +106,8 @@ selected readings together. Coordinate equality, Distinct and root-branch
 compatibility are not premises, and no source request is replayed.
 -/
 theorem found_entry_eq : found.entry =
-    Vertex.Entry.request (attempt.2.1.entry (attempt.foundSourceIndex position)).firstVertex.val
-      attempt.1.val.endpoint attempt.1.val.endpoint_positive :=
+    Vertex.Entry.request (attempt.prepared.entry (attempt.foundSourceIndex position)).firstVertex.val
+      attempt.targets.endpoint attempt.targets.endpoint_positive :=
   position.entry_eq.symm.trans
     (attempt.bank_getElem (attempt.foundSourceIndex position) position.index.isLt)
 
@@ -115,7 +115,7 @@ theorem found_entry_eq : found.entry =
 theorem found_source_point :
     PreparedParent.startPoint ((parent :: parents)[(attempt.foundSourceIndex position).val]'
       (attempt.foundSourceIndex position).isLt) = point :=
-  (congrArg (fun entry : Vertex.Entry parameter attempt.1.val.endpoint => entry.point)
+  (congrArg (fun entry : Vertex.Entry parameter attempt.targets.endpoint => entry.point)
     (attempt.found_entry_eq position)).symm.trans found.point_eq
 
 /-- The selected Found's actual root channel is the SAME original source sample at its stored occurrence.
@@ -125,19 +125,20 @@ original firstVertex factory law are used. No equality is inferred between
 different same-key source occurrences or between independently chosen roots.
 -/
 theorem found_source_name : found.original.sample.certificate.value.name =
-    (attempt.2.1.entry (attempt.foundSourceIndex position)).firstSample.certificate.value.name := by
-  have retained := congrArg (fun entry : Vertex.Entry parameter attempt.1.val.endpoint =>
+    (attempt.prepared.entry (attempt.foundSourceIndex position)).firstSample.certificate.value.name := by
+  have retained := congrArg (fun entry : Vertex.Entry parameter attempt.targets.endpoint =>
     entry.original.sample.certificate.value.name) (attempt.found_entry_eq position)
   change found.entry.original.sample.certificate.value.name =
-    (attempt.2.1.entry (attempt.foundSourceIndex position)).firstVertex.val.sample.certificate.value.name at retained
+    (attempt.prepared.entry (attempt.foundSourceIndex position)).firstVertex.val.sample.certificate.value.name
+      at retained
   have vertexName := congrArg
     (fun vertex : Vertex parameter (PreparedParent.startPoint
         ((parent :: parents)[(attempt.foundSourceIndex position).val]'
           (attempt.foundSourceIndex position).isLt)) => vertex.sample.certificate.value.name)
-    (attempt.2.1.entry (attempt.foundSourceIndex position)).firstVertex.property
+    (attempt.prepared.entry (attempt.foundSourceIndex position)).firstVertex.property
   have sampleName := congrArg
     (fun sample : ContinuedNeighborhood.Point _ _ => sample.certificate.value.name)
-    (Vertex.ofPoint_sample (attempt.2.1.entry (attempt.foundSourceIndex position)).firstSample)
+    (Vertex.ofPoint_sample (attempt.prepared.entry (attempt.foundSourceIndex position)).firstSample)
   have transported : found.original.sample.certificate.value.name =
       found.entry.original.sample.certificate.value.name := by
     cases found with
@@ -161,7 +162,7 @@ def foundQueryEquivalent :
             (attempt.foundSourceIndex position).isLt).edge.baseInside)
       found.original.sample.certificate.value.name :=
   NamedEquivalent.transport rfl (attempt.found_source_name position).symm
-    (attempt.2.1.entry (attempt.foundSourceIndex position)).firstQueryEquivalent
+    (attempt.prepared.entry (attempt.foundSourceIndex position)).firstQueryEquivalent
 
 end StageAttempt
 

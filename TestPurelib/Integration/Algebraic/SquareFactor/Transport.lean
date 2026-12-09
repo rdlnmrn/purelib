@@ -2,7 +2,7 @@ module
 import Purelib.Polynomial.Dense.Gaussian.Path.Bounds.Basic
 
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
-public import Purelib.Integration.Algebraic.SquareFactor.PathInput
+import Purelib.Integration.Algebraic.SquareFactor.PathInput
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
@@ -21,7 +21,7 @@ open Purelib.Integration.Algebraic.SquareFactor
 
 open Purelib.Polynomial.Dense.Gaussian
 
-@[expose] public section
+section
 
 /-!
 Kernel tests of the actual raw-coefficient reduction, cancellation, and

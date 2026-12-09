@@ -46,7 +46,7 @@ import Purelib.Topology.Surface.Word.NormalFormBudgets
 import Purelib.Topology.Surface.Word.ProjectedEdgePairs
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormRequests
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Approximation.Budget.WeightedRowBudgets
+import Purelib.Riemann.Readings.WeightedRowBudgets
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts

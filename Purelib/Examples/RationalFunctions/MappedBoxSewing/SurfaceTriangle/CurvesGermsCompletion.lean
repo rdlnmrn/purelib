@@ -13,7 +13,6 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jac
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.PhysicalSources.RelativeCorners
 import Purelib.RationalFunctions.Curve.Differential
 
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange
 import Purelib.RationalFunctions.Curve.Basic
@@ -23,11 +22,9 @@ import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Plane.Metric.Field.Constant
 import Purelib.Geometry.Plane.Metric.Euclidean
 import Purelib.Geometry.Plane.Metric.Field
-import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Point.RationalMap
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
 import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Geometry.Triangles.Metric
 import Purelib.Data.Gaussian.Basic
@@ -76,7 +73,7 @@ private theorem side_germ_assignment :
       source.corner.right = scale (-1)
         (⟨((derivatives.get (Corner.previousPosition occurrence.position)).tangent 1).re,
           ((derivatives.get (Corner.previousPosition occurrence.position)).tangent 1).im⟩ : Point Rational) ∧
-      source.1 = (⟨0, 0⟩ : Point Rational) ∧ target.1 = (⟨1, 0⟩ : Point Rational) ∧
+      source.base = (⟨0, 0⟩ : Point Rational) ∧ target.base = (⟨1, 0⟩ : Point Rational) ∧
       target = Sector.ofCorner
         (Purelib.Geometry.Triangles.Metric.Corner.ofRays data.2.form data.1.image left right oriented) := by
   intro curves derivatives

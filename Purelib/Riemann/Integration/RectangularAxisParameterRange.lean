@@ -14,7 +14,6 @@ The two divisions are retained as the executable parameter interval. -/
 namespace Purelib.Riemann.Integration.RectangularAxisParameterRange
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate)
 open Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions (Interval)
-open Purelib.Data.Rat.Fraction.Compatibility
 
 set_option genInjectivity false in
 /-- A retained parameter interval mapping exactly onto a physical subinterval.

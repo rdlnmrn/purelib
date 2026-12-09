@@ -1,9 +1,11 @@
 module
 
 public import Purelib.Geometry.Space.Tetrahedron.Fiber.Bracket
+public import Purelib.Data.Rat.Interval.Bisection.Bracket.Residual
 import Purelib.Geometry.Space.Tetrahedron.Fiber.Edge
 import Purelib.Data.Fin.Check
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Tactic.Ring
 
 /-!
 # Correspondence of implicit and linear tetrahedral sections
@@ -21,6 +23,7 @@ open Purelib.Algebra.FiniteSum.Fin
 open Purelib.Algebra.FiniteSum.Rational.Order (weight_le_sum weight_sum_nonnegative)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
+open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 open Purelib.Data.Rat.Interval.Bisection (Bracket)
 open Purelib.Geometry.Space.Tetrahedron (Barycentric Fiber)
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
@@ -217,11 +220,14 @@ public def linearPointFromReadings (signs : FaceSigns vertices labels level) (po
 /-- The affine projection uses the exact zero clock of the retained vertex readings. -/
 public theorem linearPointFromReadings_eq_atTime (signs : FaceSigns vertices labels level) (point : Barycentric)
     (mixed : point.Mixed labels) (values : Fin 4 → Rational)
-    (original : ∀ index, values index = level (vertices index))
-    (negative : (point.fiber labels mixed).first.affine values < 0)
-    (positive : 0 < (point.fiber labels mixed).last.affine values) :
+    (original : ∀ index, values index = level (vertices index)) :
     let fiber := point.fiber labels mixed
-    let inside := fiber.affineZero_inside values negative positive
+    have readback (endpoint : Barycentric) :
+        endpoint.affine values = endpoint.affine (fun index => level (vertices index)) :=
+      sumFin_congr (fun index => congrArg (fun value => endpoint.weight index * value) (original index))
+    let inside := fiber.affineZero_inside values
+      ((readback fiber.first).symm ▸ signs.affine_negative fiber)
+      ((readback fiber.last).symm ▸ signs.affine_positive_last fiber)
     (signs.linearPointFromReadings point mixed values original).val =
       fiber.atTime (fiber.affineZero values) inside.1.le inside.2.le := (rfl)
 
@@ -377,6 +383,26 @@ public theorem crossing_contains (signs : FaceSigns vertices labels level) (poin
   exact fiber.bracket_refine_contains vertices level
     (signs.negative fiber.first fiber.first_off) (signs.positive fiber.last fiber.last_off)
     strict (point.mass labels true) mixed.2.le mixed.clock_lt_one.le root depth
+
+/-- The original restriction at the sampled clock has a squared residual paid by its actual Lipschitz modulus. -/
+public theorem clock_residual (signs : FaceSigns vertices labels level) (point : Barycentric)
+    (mixed : point.Mixed labels) (slope : Rational)
+    (modulus : let saved := signs.crossing point mixed
+      ∀ first last, saved.interval.Contains first → saved.interval.Contains last →
+        ((point.fiber labels mixed).restrict vertices level last -
+          (point.fiber labels mixed).restrict vertices level first) ^ 2 ≤ slope * (last - first) ^ 2)
+    (depth : Nat) :
+    let saved := signs.crossing point mixed
+    ((point.fiber labels mixed).restrict vertices level (Bracket.latest (saved.refine depth)).interval.lower) ^ 2 ≤
+      slope * quarterRadius (saved.interval.width ^ 2) depth := by
+  dsimp only
+  have paid := (signs.crossing point mixed).clock_residual_sq slope modulus depth
+  let saved := signs.crossing point mixed
+  let value := (point.fiber labels mixed).restrict vertices level (Bracket.latest (saved.refine depth)).interval.lower
+  have same : (0 - value) ^ 2 = value ^ 2 := by ring1
+  change (0 - value) ^ 2 ≤ _ at paid
+  rewrite [same] at paid
+  exact paid
 
 end FaceSigns
 

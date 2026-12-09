@@ -16,13 +16,11 @@ open Purelib.Data.Rat.Fraction (Rational)
 variable {vertexCount facetCount : Nat}
 
 set_option genInjectivity false in
-/-- A checked polytope boundary with its actual triangle incidence and spatial Gram charts.
-
-The retained realization uses the original facet fan, global rational
-positions and derived vertex successors. Its triangle coverage refers to
-the half-space boundary of the original input.
--/
-public structure Prepared (body : Description vertexCount facetCount) where
+/-- Facet validity, separation, coverage, closure and spatial realization laws for a prepared polytope boundary. -/
+public structure PreparedLaws (body : Description vertexCount facetCount)
+    {gluing : Gluing body.triangulation} {orders : VectorData (LinkOrder body.triangulation) vertexCount}
+    (surface : Manifold gluing orders) (charts : Spatial.Charts body.triangulation body.positions)
+    (realization : Realization surface (Spatial.inputs charts)) : Prop where
   /-- Each original outward polygon satisfies the supporting and orientation conditions. -/
   valid : ∀ facet, (body.facets facet).Valid body.positions body.interior
   /-- Distinct original labels have distinct original rational spatial positions. -/
@@ -35,6 +33,17 @@ public structure Prepared (body : Description vertexCount facetCount) where
   nonempty : 0 < body.entries.length
   /-- Cancellation leaves no unpaired boundary edge. -/
   closed : body.triangulation.boundary.length = 0
+  /-- The original endpoint quadrances determine the stored edge metric matches. -/
+  realization_eq : realization = Realization.ofSpatial surface body.positions charts
+
+set_option genInjectivity false in
+/-- A checked polytope boundary with its actual triangle incidence and spatial Gram charts.
+
+The retained realization uses the original facet fan, global rational
+positions and derived vertex successors. Its triangle coverage refers to
+the half-space boundary of the original input.
+-/
+public structure Prepared (body : Description vertexCount facetCount) where
   /-- The actual gluing of the original triangle occurrences. -/
   gluing : Gluing body.triangulation
   /-- The original global vertex successor orders. -/
@@ -45,8 +54,46 @@ public structure Prepared (body : Description vertexCount facetCount) where
   charts : Spatial.Charts body.triangulation body.positions
   /-- The intrinsic metric realization assembled from the original spatial charts. -/
   realization : Realization surface (Spatial.inputs charts)
-  /-- The original endpoint quadrances determine the stored edge metric matches. -/
-  realization_eq : realization = Realization.ofSpatial surface body.positions charts
+  /-- Facet validity, separation, coverage, closure and spatial realization laws. -/
+  laws : PreparedLaws body surface charts realization
+
+namespace Prepared
+
+variable {body : Description vertexCount facetCount}
+
+/-- Each original outward polygon satisfies the supporting and orientation conditions. -/
+public theorem valid (saved : Prepared body) :
+    ∀ facet, (body.facets facet).Valid body.positions body.interior :=
+  saved.laws.valid
+
+/-- Distinct original labels have distinct original rational spatial positions. -/
+public theorem positionsSeparate (saved : Prepared body) :
+    ∀ first second, body.SeparatesPositions first second :=
+  saved.laws.positionsSeparate
+
+/-- Distinct facet polygons occupy distinct original supporting planes. -/
+public theorem planesSeparate (saved : Prepared body) :
+    ∀ first second, body.SeparatesPlanes first second :=
+  saved.laws.planesSeparate
+
+/-- The original supporting boundary is covered by its actual fan triangles. -/
+public theorem coverage (saved : Prepared body) : body.Coverage :=
+  saved.laws.coverage
+
+/-- There is at least one generated triangle. -/
+public theorem nonempty (saved : Prepared body) : 0 < body.entries.length :=
+  saved.laws.nonempty
+
+/-- Cancellation leaves no unpaired boundary edge. -/
+public theorem closed (saved : Prepared body) : body.triangulation.boundary.length = 0 :=
+  saved.laws.closed
+
+/-- The original endpoint quadrances determine the stored edge metric matches. -/
+public theorem realization_eq (saved : Prepared body) :
+    saved.realization = Realization.ofSpatial saved.surface body.positions saved.charts :=
+  saved.laws.realization_eq
+
+end Prepared
 
 set_option genInjectivity false in
 /-- The exact outcome of checking the original facet geometry and generated closed triangle bank. -/
@@ -137,8 +184,9 @@ supporting facet with its own actual fan triangle images.
         | .invalidTopology gluing orders result violation => .invalidTopology gluing orders result violation
         | .degenerateFace face violation => .degenerateFace face violation
         | .ready saved =>
-          .ready ⟨valid, positionsSeparate, planesSeparate, coverage, saved.nonempty, saved.closed, saved.gluing,
-            saved.orders, saved.surface, saved.charts, saved.realization, saved.realization_eq⟩)
+          .ready ⟨saved.gluing, saved.orders, saved.surface, saved.charts, saved.realization,
+            ⟨valid, positionsSeparate, planesSeparate, coverage, saved.nonempty, saved.closed,
+              saved.realization_eq⟩⟩)
       (fun first second violation => .coincidentVertices first second violation)
 
 /-- Each independently specified physical facet is exactly covered by its original generated fan. -/

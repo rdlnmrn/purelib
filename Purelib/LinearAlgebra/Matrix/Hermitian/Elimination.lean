@@ -151,6 +151,27 @@ theorem clearingTail_hermitian {n : Nat} (matrix : SquareMatrix Canonical (n + 1
   exact entry
 
 set_option genInjectivity false in
+/-- Reciprocal, basis, unit-scalar, Schur-tail and adjoint-congruence laws for a Hermitian leading reduction. -/
+structure LeadingReductionLaws {n : Nat} (matrix : SquareMatrix Canonical (n + 1))
+    (inverse : Canonical) (column : Data.Vector Canonical n)
+    (basis : SquareMatrix Canonical (n + 1)) (basisInverse : ScaledInverse basis)
+    (tail : SquareMatrix Canonical n) : Prop where
+  /-- The reciprocal is computed from the original leading entry. -/
+  inverse_eq : inverse = Gaussian.Field.inv (matrix 0 0)
+  /-- The original leading entry and retained reciprocal multiply to one. -/
+  unit : matrix 0 0 * inverse = 1
+  /-- The correction uses the original matrix and retained reciprocal. -/
+  column_eq : column = clearingColumn matrix inverse
+  /-- The basis uses the same cached correction column. -/
+  basis_eq : basis = Rectangular.transpose (Triangular.lower 1 column 1)
+  /-- The retained basis inverse has unit scalar. -/
+  basisInverse_scalar : basisInverse.scalar = 1
+  /-- The tail uses the original matrix and retained reciprocal. -/
+  tail_eq : tail = clearingTail matrix inverse
+  /-- The actual adjoint congruence has the original pivot and cached tail. -/
+  congruence : mul (mul (adjoint basis) matrix) basis = Blocks.diagonal (matrix 0 0) tail
+
+set_option genInjectivity false in
 /-- One Hermitian leading-pivot reduction retains its original matrix and computed factors.
 
 The reciprocal, basis, inverse certificate and Schur tail are tied to the same
@@ -158,32 +179,57 @@ original matrix by their defining equations and the checked congruence. -/
 structure LeadingReduction {n : Nat} (matrix : SquareMatrix Canonical (n + 1)) where
   /-- The computed reciprocal of the original leading entry. -/
   inverse : Canonical
-  /-- The reciprocal is computed from the original leading entry. -/
-  inverse_eq : inverse = Gaussian.Field.inv (matrix 0 0)
-  /-- The original leading entry and retained reciprocal multiply to one. -/
-  unit : matrix 0 0 * inverse = 1
   /-- The cached correction derived from the original leading row. -/
   column : Data.Vector Canonical n
-  /-- The correction uses the original matrix and retained reciprocal. -/
-  column_eq : column = clearingColumn matrix inverse
   /-- The actual cached upper change of basis. -/
   basis : SquareMatrix Canonical (n + 1)
-  /-- The basis uses the same cached correction column. -/
-  basis_eq : basis = Rectangular.transpose (Triangular.lower 1 column 1)
   /-- A retained two-sided inverse of the same basis. -/
   basisInverse : ScaledInverse basis
-  /-- The retained basis inverse has unit scalar. -/
-  basisInverse_scalar : basisInverse.scalar = 1
   /-- The computed Schur tail at the original successor indices. -/
   tail : SquareMatrix Canonical n
-  /-- The tail uses the original matrix and retained reciprocal. -/
-  tail_eq : tail = clearingTail matrix inverse
-  /-- The actual adjoint congruence has the original pivot and cached tail. -/
-  congruence : mul (mul (adjoint basis) matrix) basis = Blocks.diagonal (matrix 0 0) tail
+  /-- Defining equations and adjoint congruence certifying the retained leading reduction. -/
+  laws : LeadingReductionLaws matrix inverse column basis basisInverse tail
 
 constructive_injectivity LeadingReduction
 
 namespace LeadingReduction
+
+/-- The reciprocal is computed from the original leading entry. -/
+theorem inverse_eq {n : Nat} {matrix : SquareMatrix Canonical (n + 1)}
+    (reduction : LeadingReduction matrix) : reduction.inverse = Gaussian.Field.inv (matrix 0 0) :=
+  reduction.laws.inverse_eq
+
+/-- The original leading entry and retained reciprocal multiply to one. -/
+theorem unit {n : Nat} {matrix : SquareMatrix Canonical (n + 1)}
+    (reduction : LeadingReduction matrix) : matrix 0 0 * reduction.inverse = 1 :=
+  reduction.laws.unit
+
+/-- The correction uses the original matrix and retained reciprocal. -/
+theorem column_eq {n : Nat} {matrix : SquareMatrix Canonical (n + 1)}
+    (reduction : LeadingReduction matrix) : reduction.column = clearingColumn matrix reduction.inverse :=
+  reduction.laws.column_eq
+
+/-- The basis uses the same cached correction column. -/
+theorem basis_eq {n : Nat} {matrix : SquareMatrix Canonical (n + 1)}
+    (reduction : LeadingReduction matrix) :
+    reduction.basis = Rectangular.transpose (Triangular.lower 1 reduction.column 1) :=
+  reduction.laws.basis_eq
+
+/-- The retained basis inverse has unit scalar. -/
+theorem basisInverse_scalar {n : Nat} {matrix : SquareMatrix Canonical (n + 1)}
+    (reduction : LeadingReduction matrix) : reduction.basisInverse.scalar = 1 :=
+  reduction.laws.basisInverse_scalar
+
+/-- The tail uses the original matrix and retained reciprocal. -/
+theorem tail_eq {n : Nat} {matrix : SquareMatrix Canonical (n + 1)}
+    (reduction : LeadingReduction matrix) : reduction.tail = clearingTail matrix reduction.inverse :=
+  reduction.laws.tail_eq
+
+/-- The actual adjoint congruence has the original pivot and cached tail. -/
+theorem congruence {n : Nat} {matrix : SquareMatrix Canonical (n + 1)}
+    (reduction : LeadingReduction matrix) :
+    mul (mul (adjoint reduction.basis) matrix) reduction.basis = Blocks.diagonal (matrix 0 0) reduction.tail :=
+  reduction.laws.congruence
 
 /-- Compute the leading reduction of a Hermitian matrix with a nonzero leading entry.
 
@@ -199,17 +245,18 @@ certificate and the tail reuse the same reciprocal and original matrix. -/
     (Triangular.lowerInverse (1 : Canonical) 1 column 1 (one_mul 1) 1 (one_mul 1))
   let tail := clearingTail matrix inverse
   { inverse := inverse
-    inverse_eq := rfl
-    unit := Gaussian.Field.mul_inv (matrix 0 0) nonzero
     column := column
-    column_eq := rfl
     basis := basis
-    basis_eq := rfl
     basisInverse := basisInverse
-    basisInverse_scalar := rfl
     tail := tail
-    tail_eq := rfl
-    congruence := clearing_congruence matrix hermitian inverse (Gaussian.Field.mul_inv _ nonzero) }
+    laws :=
+      { inverse_eq := rfl
+        unit := Gaussian.Field.mul_inv (matrix 0 0) nonzero
+        column_eq := rfl
+        basis_eq := rfl
+        basisInverse_scalar := rfl
+        tail_eq := rfl
+        congruence := clearing_congruence matrix hermitian inverse (Gaussian.Field.mul_inv _ nonzero) } }
 
 /-- The retained tail of a leading reduction of a Hermitian matrix is Hermitian. -/
 theorem tail_hermitian {n : Nat} {matrix : SquareMatrix Canonical (n + 1)}

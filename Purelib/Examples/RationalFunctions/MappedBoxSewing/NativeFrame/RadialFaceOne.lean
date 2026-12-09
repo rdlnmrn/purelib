@@ -28,7 +28,6 @@ public import Purelib.Examples.RationalFunctions.MappedBoxSewing.PhysicalSources
 import Purelib.Approximation.Gaussian.Coherent.Additive
 public import Purelib.Geometry.Rational.Polygon.Turning.Realization
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Angular
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 public import Purelib.Geometry.Rational.Polygon.Turning.Realization.Source.Observation
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint.Observation
@@ -48,11 +47,8 @@ import Purelib.Integration.Program.Gaussian.Rational.Affine
 import Purelib.Integration.Program.Gaussian.Combination
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
-import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 public import Purelib.Algebra.Quadratic.Pair.Basic
 public import Purelib.Approximation.Gaussian.Name.Coherent
@@ -233,7 +229,7 @@ private theorem side_raw (entry : Fin 2) : (Source.preparations.get (sides.get e
 
 /-- The selected retained table entry has the same complete original independent crossing cache. -/
 public theorem table_crossings (row : Fin Connectors.word.length) :
-    (observed.comparisons.get row).traversal.crossings =
+    (observed.chords.comparisons.get row).traversal.crossings =
       (supplied row).comparison.traversal.crossings :=
   (observed.comparison_readings row).1.trans (source_crossings row)
 
@@ -247,20 +243,21 @@ public abbrev terminal (row : Fin Connectors.word.length) :=
 
 /-- The exact original singleton word uses the same retained radial cell occurrences. -/
 private theorem row_cells (row : Fin Connectors.word.length) : Normalized.Output.cellRows row =
-    Primitive.wordCells observed.partitions [row] := by
-  have expanded := Primitive.wordCells_eq observed.partitions [row]
-  change Primitive.wordCells observed.partitions [row] =
-    (List.ofFn fun cell : Fin (observed.partitions.get row).count =>
+    Primitive.wordCells observed.chords.partitions [row] := by
+  have expanded := Primitive.wordCells_eq observed.chords.partitions [row]
+  change Primitive.wordCells observed.chords.partitions [row] =
+    (List.ofFn fun cell : Fin (observed.chords.partitions.get row).count =>
       (⟨row, cell⟩ : Normalized.Output.Cell)) ++ [] at expanded
   exact (Normalized.Output.cellRow_original row).trans
     ((List.append_nil _).symm.trans expanded.symm)
 
 /-- This same singleton occurrence reads its own actual independent table scanner count. -/
 private theorem row_crossings (row : Fin Connectors.word.length) :
-    Primitive.wordCrossings observed.comparisons [row] = (observed.comparisons.get row).traversal.crossings := by
-  have expanded := Primitive.wordCrossings_eq observed.comparisons [row]
-  change Primitive.wordCrossings observed.comparisons [row] =
-    (observed.comparisons.get row).traversal.crossings + 0 at expanded
+    Primitive.wordCrossings observed.chords.comparisons [row] =
+      (observed.chords.comparisons.get row).traversal.crossings := by
+  have expanded := Primitive.wordCrossings_eq observed.chords.comparisons [row]
+  change Primitive.wordCrossings observed.chords.comparisons [row] =
+    (observed.chords.comparisons.get row).traversal.crossings + 0 at expanded
   exact expanded.trans (Int.add_zero _)
 
 /-- The same saved radial row reads its original scanner and two supplied complete endpoint tuples.
@@ -273,37 +270,39 @@ private def row_reading (row : Fin Connectors.word.length)
     (first : Endpoint.Observation Anchors.canonical Anchors.canonicalFolds (initial row))
     (last : Endpoint.Observation Anchors.canonical Anchors.canonicalFolds (terminal row)) :
     Endpoint.Reading (Normalized.Output.rowOutputs row) first.fold.1 last.fold.1 Anchors.canonicalFolds.1
-      (observed.comparisons.get row).traversal.crossings := by
-  have curvesOriginal entry : observed.curves entry =
+      (observed.chords.comparisons.get row).traversal.crossings := by
+  have curvesOriginal entry : observed.chords.curves entry =
       Line.segment (Turning.point (initial entry)) (Turning.point (terminal entry)) :=
-    (observed.curves_eq entry).trans (Sources.curve_endpoints Normalized.Period.original
+    (observed.chords.curves_eq entry).trans (Sources.curve_endpoints Normalized.Period.original
       Normalized.Period.sourceSpine entry)
   have phaseRead (phase : Direction (1 : Rational)) : phase.value = Direction.normalizedPair
       (⟨(Turning.point phase).re, (Turning.point phase).im⟩ : Pair Rational 1) :=
     (congrArg Direction.value (Direction.ofPair_value phase)).symm
   have programs := Normalized.Output.cellPrograms_original row
   change (Normalized.Output.cellRows row).map (fun occurrence =>
-    (observed.programs.get occurrence.1) occurrence.2) = Normalized.Output.rowWords row at programs
+    (observed.programRows.programs.get occurrence.1) occurrence.2) = Normalized.Output.rowWords row at programs
   have output := (Normalized.Output.rowOutput_original row).trans
     (congrArg RefinementProgram.outputSum programs).symm
   have geometric := (Normalized.Output.rowGeometric_original row).trans
     (congrArg RefinementProgram.geometricSum programs).symm
   have compared := CellPrograms.word_output_equivalent_of_prefixes 8 (by decide) Anchors.canonical
-    Anchors.canonical.periodProgram rfl Turning.point initial terminal observed.curves curvesOriginal
-    observed.whole observed.comparisons observed.partitions observed.matrices observed.restricted
-    observed.minimum observed.cells
-    (fun entry => congrArg (fun rows => rows.get entry) observed.matrices_eq)
-    (fun entry => congrArg (fun rows => rows.get entry) observed.restricted_eq)
-    (fun entry => congrArg (fun rows => rows.get entry) observed.minimum_eq)
-    observed.physical observed.projected observed.programs
-    (fun entry => congrArg (fun rows => rows.get entry) observed.physical_eq)
-    (fun entry => congrArg (fun rows => rows.get entry) observed.programs_eq)
+    Anchors.canonical.periodProgram rfl Turning.point initial terminal observed.chords.curves curvesOriginal
+    observed.chords.whole observed.chords.comparisons observed.chords.partitions
+    observed.geometry.matrices observed.geometry.restricted
+    observed.geometry.minimum observed.chords.cells
+    (fun entry => congrArg (fun rows => rows.get entry) observed.geometry.matrices_eq)
+    (fun entry => congrArg (fun rows => rows.get entry) observed.geometry.restricted_eq)
+    (fun entry => congrArg (fun rows => rows.get entry) observed.geometry.minimum_eq)
+    observed.programRows.physical observed.programRows.projected observed.programRows.programs
+    (fun entry => congrArg (fun rows => rows.get entry) observed.programRows.physical_eq)
+    (fun entry => congrArg (fun rows => rows.get entry) observed.programRows.programs_eq)
     (PathBoundary.PathEndpoints.cons (.nil (terminal row))) (Normalized.Output.cellRows row) (row_cells row)
     (Normalized.Output.rowGeometries row) geometric (initial row) (terminal row)
     first.initial last.initial (initial row).nonzero (terminal row).nonzero
     (phaseRead (initial row)) (phaseRead (terminal row)) first.raw last.raw Anchors.canonicalFolds
-    first.fold last.fold first.raw_geometric last.raw_geometric rfl first.fold_eq last.fold_eq observed.heads
-    (fun entry => congrArg (fun rows => rows.get entry) observed.heads_eq)
+    first.fold last.fold first.raw_geometric last.raw_geometric rfl first.fold_eq last.fold_eq
+    observed.programRows.heads
+    (fun entry => congrArg (fun rows => rows.get entry) observed.programRows.heads_eq)
     Anchors.canonicalHeads Anchors.canonicalHead_original first.head last.head first.head_eq last.head_eq
     (Normalized.Output.rowOutputs row) output first.raw_output last.raw_output Anchors.canonicalOutput_original
   exact Eq.ndrec (motive := fun count => Endpoint.Reading (Normalized.Output.rowOutputs row)
@@ -423,7 +422,7 @@ public theorem old_corner_crossings (entry : Fin 2) :
 
 /-- Original source normalization and whole positive transport derive the same independent native integer per row. -/
 public theorem native_crossings (entry : Fin 4) :
-    (observed.comparisons.get (rows.get entry)).traversal.crossings = counts.get entry := by
+    (observed.chords.comparisons.get (rows.get entry)).traversal.crossings = counts.get entry := by
   apply ((table_crossings (rows.get entry)).trans
     (supplied_crossings (Normalized.Output.occurrence (rows.get entry)))).trans
   have cases : ∀ selected : Fin 4, selected = 0 ∨ selected = 1 ∨ selected = 2 ∨ selected = 3 := by decide

@@ -408,7 +408,7 @@ example (polynomial : CoefficientPolynomial)
 /-- An inverse output is normalized from its actual stored inverse polynomial at the original generator position. -/
 example {arity : Nat} (bindings : Fin arity → CoherentNamed) (original : CoherentNamed)
     (input : Gaussian.Normalized bindings original) (inverse : Gaussian.Normalized.Inverse input) :
-    inverse.normalizeOutput.form = Sparse.ofDenseAt inverse.index inverse.inversePolynomial :=
+    inverse.normalizeOutput.form = Sparse.ofDenseAt inverse.reduction.index inverse.bezout.inversePolynomial :=
   inverse.normalizeOutput_form
 
 /-- A demanded compound guard retains its exact original ordered slot run. -/

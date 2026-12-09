@@ -335,37 +335,124 @@ theorem stereographicDenominator_positive
     (vector_quadrance_nonnegative proportion.vector)
 
 set_option genInjectivity false in
+/-- Orientation, root-bracket and stereographic-setup certificates for `UnitCandidate`. -/
+structure UnitCandidateSetupLaws (source : NonNullProportion Fraction.Rational) (scale : Nat)
+    (oriented : NonNullProportion Fraction.Rational)
+    (bracket : KernelApproximation.SqrtBracket (positiveNormTarget source) scale)
+    (root : Fraction.Rational) (raw : NonNullProportion Fraction.Rational)
+    (denominator : Fraction.Rational) : Prop where
+  /-- The retained orientation is exactly the computed sign adjustment of the source. -/
+  oriented_eq : oriented = orientNonnegative source
+  /-- The retained oriented representative is projectively equivalent to the original source. -/
+  oriented_equivalent : source.Equivalent oriented
+  /-- The cached root is exactly the retained bracket's upper endpoint. -/
+  root_eq : root = bracket.upper
+  /-- The retained root is strictly positive. -/
+  root_positive : 0 < root
+  /-- The raw representative is exactly the stereographic expression in the retained orientation and root. -/
+  raw_value : raw.toProportion = stereographicRaw oriented root
+  /-- The cached denominator is exactly the stereographic denominator in the retained orientation and root. -/
+  denominator_eq : denominator = stereographicDenominator oriented root
+
+set_option genInjectivity false in
+/-- Denominator-positivity, normalization and unit-kernel certificates for `UnitCandidate`. -/
+structure UnitCandidateUnitLaws (raw : NonNullProportion Fraction.Rational)
+    (denominator : Fraction.Rational) (unit : NonNullProportion Fraction.Rational) : Prop where
+  /-- The cached normalization denominator is positive. -/
+  denominator_positive : 0 < denominator
+  /-- The normalized representative is exactly the raw representative scaled by the retained denominator inverse. -/
+  unit_eq : unit = NonNullProportion.scale denominator⁻¹ (ExplicitField.inv_ne_zero denominator_positive.ne') raw
+  /-- The retained normalized representative has norm one. -/
+  unit_norm : unit.toProportion.norm = 1
+  /-- The raw and normalized representatives are projectively equivalent. -/
+  unit_equivalent_raw : raw.Equivalent unit
+  /-- The retained normalized representative belongs to the unit-quaternion kernel. -/
+  unit_hasUnitRepresentative : QuaternionObstruction.HasUnitRepresentative unit
+
+set_option genInjectivity false in
 /-- Cached finite data for one exact unit-quaternion candidate. -/
 structure UnitCandidate (source : NonNullProportion Fraction.Rational) (scale : Nat) where
-  /-- The cached representative with nonnegative scalar orientation. -/ oriented : NonNullProportion
-    Fraction.Rational
-  /-- The retained orientation is exactly the computed sign adjustment of the source. -/ oriented_eq : oriented =
-    orientNonnegative source
-  /-- The retained oriented representative is projectively equivalent to the original source. -/ oriented_equivalent :
-    source.Equivalent oriented
-  /-- The retained finite square-root bracket for the source norm at the requested scale. -/ bracket :
-    KernelApproximation.SqrtBracket (positiveNormTarget source) scale
-  /-- The cached rational upper endpoint of the root bracket. -/ root : Fraction.Rational
-  /-- The cached root is exactly the retained bracket's upper endpoint. -/ root_eq : root = bracket.upper
-  /-- The retained root is strictly positive. -/ root_positive : 0 < root
-  /-- The cached non-null raw stereographic representative. -/ raw : NonNullProportion
-    Fraction.Rational
-  /-- The raw representative is exactly the stereographic expression in the retained orientation and root. -/ raw_value
-    : raw.toProportion = stereographicRaw oriented root
-  /-- The cached stereographic normalization denominator. -/ denominator : Fraction.Rational
-  /-- The cached denominator is exactly the stereographic denominator in the retained orientation and root. -/
-    denominator_eq : denominator = stereographicDenominator oriented root
-  /-- The cached normalization denominator is positive. -/ denominator_positive : 0 < denominator
-  /-- The cached normalized quaternion representative. -/ unit : NonNullProportion Fraction.Rational
-  /-- The normalized representative is exactly the raw representative scaled by the retained denominator inverse. -/
-    unit_eq : unit = NonNullProportion.scale denominator⁻¹
-    (ExplicitField.inv_ne_zero denominator_positive.ne') raw
-  /-- The retained normalized representative has norm one. -/ unit_norm : unit.toProportion.norm = 1
-  /-- The raw and normalized representatives are projectively equivalent. -/ unit_equivalent_raw : raw.Equivalent unit
-  /-- The retained normalized representative belongs to the unit-quaternion kernel. -/ unit_hasUnitRepresentative :
-    (QuaternionObstruction.HasUnitRepresentative unit)
+  /-- The cached representative with nonnegative scalar orientation. -/
+  oriented : NonNullProportion Fraction.Rational
+  /-- The retained finite square-root bracket for the source norm at the requested scale. -/
+  bracket : KernelApproximation.SqrtBracket (positiveNormTarget source) scale
+  /-- The cached rational upper endpoint of the root bracket. -/
+  root : Fraction.Rational
+  /-- The cached non-null raw stereographic representative. -/
+  raw : NonNullProportion Fraction.Rational
+  /-- The cached stereographic normalization denominator. -/
+  denominator : Fraction.Rational
+  /-- The cached normalized quaternion representative. -/
+  unit : NonNullProportion Fraction.Rational
+  /-- Orientation, root-bracket and stereographic-setup certificates for this candidate. -/
+  setupLaws : UnitCandidateSetupLaws source scale oriented bracket root raw denominator
+  /-- Denominator-positivity, normalization and unit-kernel certificates for this candidate. -/
+  unitLaws : UnitCandidateUnitLaws raw denominator unit
 
 constructive_injectivity UnitCandidate
+
+namespace UnitCandidate
+
+/-- The retained orientation is exactly the computed sign adjustment of the source. -/
+theorem oriented_eq {source : NonNullProportion Fraction.Rational} {scale : Nat}
+    (candidate : UnitCandidate source scale) : candidate.oriented = orientNonnegative source :=
+  candidate.setupLaws.oriented_eq
+
+/-- The retained oriented representative is projectively equivalent to the original source. -/
+theorem oriented_equivalent {source : NonNullProportion Fraction.Rational} {scale : Nat}
+    (candidate : UnitCandidate source scale) : source.Equivalent candidate.oriented :=
+  candidate.setupLaws.oriented_equivalent
+
+/-- The cached root is exactly the retained bracket's upper endpoint. -/
+theorem root_eq {source : NonNullProportion Fraction.Rational} {scale : Nat}
+    (candidate : UnitCandidate source scale) : candidate.root = candidate.bracket.upper :=
+  candidate.setupLaws.root_eq
+
+/-- The retained root is strictly positive. -/
+theorem root_positive {source : NonNullProportion Fraction.Rational} {scale : Nat}
+    (candidate : UnitCandidate source scale) : 0 < candidate.root :=
+  candidate.setupLaws.root_positive
+
+/-- The raw representative is exactly the stereographic expression in the retained orientation and root. -/
+theorem raw_value {source : NonNullProportion Fraction.Rational} {scale : Nat}
+    (candidate : UnitCandidate source scale) :
+    candidate.raw.toProportion = stereographicRaw candidate.oriented candidate.root :=
+  candidate.setupLaws.raw_value
+
+/-- The cached denominator is exactly the stereographic denominator in the retained orientation and root. -/
+theorem denominator_eq {source : NonNullProportion Fraction.Rational} {scale : Nat}
+    (candidate : UnitCandidate source scale) :
+    candidate.denominator = stereographicDenominator candidate.oriented candidate.root :=
+  candidate.setupLaws.denominator_eq
+
+/-- The cached normalization denominator is positive. -/
+theorem denominator_positive {source : NonNullProportion Fraction.Rational} {scale : Nat}
+    (candidate : UnitCandidate source scale) : 0 < candidate.denominator :=
+  candidate.unitLaws.denominator_positive
+
+/-- The normalized representative is exactly the raw representative scaled by the retained denominator inverse. -/
+theorem unit_eq {source : NonNullProportion Fraction.Rational} {scale : Nat}
+    (candidate : UnitCandidate source scale) :
+    candidate.unit = NonNullProportion.scale candidate.denominator⁻¹
+      (ExplicitField.inv_ne_zero candidate.denominator_positive.ne') candidate.raw :=
+  candidate.unitLaws.unit_eq
+
+/-- The retained normalized representative has norm one. -/
+theorem unit_norm {source : NonNullProportion Fraction.Rational} {scale : Nat}
+    (candidate : UnitCandidate source scale) : candidate.unit.toProportion.norm = 1 :=
+  candidate.unitLaws.unit_norm
+
+/-- The raw and normalized representatives are projectively equivalent. -/
+theorem unit_equivalent_raw {source : NonNullProportion Fraction.Rational} {scale : Nat}
+    (candidate : UnitCandidate source scale) : candidate.raw.Equivalent candidate.unit :=
+  candidate.unitLaws.unit_equivalent_raw
+
+/-- The retained normalized representative belongs to the unit-quaternion kernel. -/
+theorem unit_hasUnitRepresentative {source : NonNullProportion Fraction.Rational} {scale : Nat}
+    (candidate : UnitCandidate source scale) : QuaternionObstruction.HasUnitRepresentative candidate.unit :=
+  candidate.unitLaws.unit_hasUnitRepresentative
+
+end UnitCandidate
 
 /-- Compute one rational norm-one candidate at the supplied finite square-root refinement. -/
 @[expose] def unitCandidate (source : NonNullProportion Fraction.Rational) (scale : Nat) :
@@ -404,22 +491,24 @@ constructive_injectivity UnitCandidate
       _ = 1 := by rw [denominatorCancel]; ring1
   refine
     { oriented := oriented
-      oriented_eq := rfl
-      oriented_equivalent := orientNonnegative_equivalent source
       bracket := bracket
       root := root
-      root_eq := rfl
-      root_positive := rootPositive
       raw := raw
-      raw_value := rfl
       denominator := denominator
-      denominator_eq := rfl
-      denominator_positive := denominatorPositive
       unit := unit
-      unit_eq := rfl
-      unit_norm := unitNorm
-      unit_equivalent_raw := ?_
-      unit_hasUnitRepresentative := ?_ }
+      setupLaws :=
+        { oriented_eq := rfl
+          oriented_equivalent := orientNonnegative_equivalent source
+          root_eq := rfl
+          root_positive := rootPositive
+          raw_value := rfl
+          denominator_eq := rfl }
+      unitLaws :=
+        { denominator_positive := denominatorPositive
+          unit_eq := rfl
+          unit_norm := unitNorm
+          unit_equivalent_raw := ?_
+          unit_hasUnitRepresentative := ?_ } }
   · refine ⟨denominator⁻¹,
       ExplicitField.inv_ne_zero denominatorPositive.ne', rfl⟩
   · refine ⟨1, unit.one_ne_zero, ?_⟩
@@ -781,39 +870,125 @@ theorem unitCandidate_matrixDistanceSq_lt_of_demand_lt
 /-! ## One finite certificate for one rational precision request -/
 
 set_option genInjectivity false in
+/-- Defining equations certifying every cached stage of a kernel-approximation certificate. -/
+structure KernelApproximationEquations (target : Basic.Rotation Fraction.Rational)
+    (radiusSq : Fraction.Rational) (source : NonNullProportion Fraction.Rational) (scale : Nat)
+    (candidate : UnitCandidate source scale) (approximant : NonNullProportion Fraction.Rational)
+    (rotation : Basic.Rotation Fraction.Rational) : Prop where
+  /-- The source is exactly the canonical inverse representative of the original target. -/
+  source_eq : source = RotationProportion.ofRotation target (by decide)
+  /-- The retained scale is exactly the numerator-based demand computed for the cached source and requested radius. -/
+  scale_eq : scale = precisionScale source radiusSq
+  /-- The candidate is exactly the finite construction at the retained source and scale. -/
+  candidate_eq : candidate = unitCandidate source scale
+  /-- The approximant is exactly the retained candidate's normalized quaternion. -/
+  approximant_eq : approximant = candidate.unit
+  /-- The retained rotation is exactly the action of the cached approximant. -/
+  rotation_eq : rotation = (NonNullProportion.rotation approximant)
+
+set_option genInjectivity false in
+/-- Positivity, representation, unit-kernel and matrix-error certificates for a kernel approximation. -/
+structure KernelApproximationBounds (target : Basic.Rotation Fraction.Rational)
+    (radiusSq : Fraction.Rational) (source : NonNullProportion Fraction.Rational)
+    (approximant : NonNullProportion Fraction.Rational)
+    (rotation : Basic.Rotation Fraction.Rational) : Prop where
+  /-- The original requested squared radius is positive. -/
+  radius_positive : 0 < radiusSq
+  /-- The cached source represents the original target rotation matrix. -/
+  source_represents : (NonNullProportion.rotationMatrix source) = target.matrix
+  /-- The cached approximant has norm one. -/
+  approximant_norm : approximant.toProportion.norm = 1
+  /-- The approximant belongs to the unit-quaternion kernel. -/
+  approximant_hasUnitRepresentative : (QuaternionObstruction.HasUnitRepresentative approximant)
+  /-- The squared entrywise matrix error from the original target is strictly below the requested radius. -/
+  error_lt : Distance.KernelApproximation.matrixDistanceSq rotation.matrix target.matrix < radiusSq
+
+set_option genInjectivity false in
 /-- The complete finite output for one target rotation and one positive rational squared radius. The canonical source
 representative, selected refinement, bracketed candidate, exact unit representative, associated rotation, and final
 error comparison are all retained as executable data. -/
 structure KernelApproximationCertificate (target : Basic.Rotation Fraction.Rational)
     (radiusSq : Fraction.Rational) where
-  /-- The original requested squared radius is positive. -/ radius_positive : 0 < radiusSq
-  /-- The cached canonical quaternion representative of the target rotation. -/ source :
-    NonNullProportion Fraction.Rational
-  /-- The source is exactly the canonical inverse representative of the original target. -/ source_eq : source =
-    RotationProportion.ofRotation target (by decide)
-  /-- The cached source represents the original target rotation matrix. -/ source_represents :
-    (NonNullProportion.rotationMatrix source) = target.matrix
-  /-- The retained natural refinement scale. -/ scale : Nat
-  /-- The retained scale is exactly the numerator-based demand computed for the cached source and requested radius. -/
-    scale_eq : scale = precisionScale source radiusSq
-  /-- The retained certified stereographic candidate for the original source and scale. -/ candidate : UnitCandidate
-    source scale
-  /-- The candidate is exactly the finite construction at the retained source and scale. -/ candidate_eq : candidate =
-    unitCandidate source scale
-  /-- The cached norm-one approximating quaternion. -/ approximant : NonNullProportion
-    Fraction.Rational
-  /-- The approximant is exactly the retained candidate's normalized quaternion. -/ approximant_eq : approximant =
-    candidate.unit
-  /-- The cached approximant has norm one. -/ approximant_norm : approximant.toProportion.norm = 1
-  /-- The approximant belongs to the unit-quaternion kernel. -/ approximant_hasUnitRepresentative :
-    (QuaternionObstruction.HasUnitRepresentative approximant)
-  /-- The cached certified rotation of the approximant. -/ rotation : Basic.Rotation Fraction.Rational
-  /-- The retained rotation is exactly the action of the cached approximant. -/ rotation_eq : rotation =
-    (NonNullProportion.rotation approximant)
-  /-- The squared entrywise matrix error from the original target is strictly below the requested radius. -/ error_lt :
-    Distance.KernelApproximation.matrixDistanceSq rotation.matrix target.matrix < radiusSq
+  /-- The cached canonical quaternion representative of the target rotation. -/
+  source : NonNullProportion Fraction.Rational
+  /-- The retained natural refinement scale. -/
+  scale : Nat
+  /-- The retained certified stereographic candidate for the original source and scale. -/
+  candidate : UnitCandidate source scale
+  /-- The cached norm-one approximating quaternion. -/
+  approximant : NonNullProportion Fraction.Rational
+  /-- The cached certified rotation of the approximant. -/
+  rotation : Basic.Rotation Fraction.Rational
+  /-- The defining equations linking the five cached stages. -/
+  equations : KernelApproximationEquations target radiusSq source scale candidate approximant rotation
+  /-- The positivity, representation, unit-norm and matrix-error bounds. -/
+  bounds : KernelApproximationBounds target radiusSq source approximant rotation
 
 constructive_injectivity KernelApproximationCertificate
+
+namespace KernelApproximationCertificate
+
+/-- The original requested squared radius is positive. -/
+theorem radius_positive {target : Basic.Rotation Fraction.Rational} {radiusSq : Fraction.Rational}
+    (certificate : KernelApproximationCertificate target radiusSq) : 0 < radiusSq :=
+  certificate.bounds.radius_positive
+
+/-- The source is exactly the canonical inverse representative of the original target. -/
+theorem source_eq {target : Basic.Rotation Fraction.Rational} {radiusSq : Fraction.Rational}
+    (certificate : KernelApproximationCertificate target radiusSq) :
+    certificate.source = RotationProportion.ofRotation target (by decide) :=
+  certificate.equations.source_eq
+
+/-- The cached source represents the original target rotation matrix. -/
+theorem source_represents {target : Basic.Rotation Fraction.Rational} {radiusSq : Fraction.Rational}
+    (certificate : KernelApproximationCertificate target radiusSq) :
+    (NonNullProportion.rotationMatrix certificate.source) = target.matrix :=
+  certificate.bounds.source_represents
+
+/-- The retained scale is exactly the numerator-based demand computed for the cached source and requested radius. -/
+theorem scale_eq {target : Basic.Rotation Fraction.Rational} {radiusSq : Fraction.Rational}
+    (certificate : KernelApproximationCertificate target radiusSq) :
+    certificate.scale = precisionScale certificate.source radiusSq :=
+  certificate.equations.scale_eq
+
+/-- The candidate is exactly the finite construction at the retained source and scale. -/
+theorem candidate_eq {target : Basic.Rotation Fraction.Rational} {radiusSq : Fraction.Rational}
+    (certificate : KernelApproximationCertificate target radiusSq) :
+    certificate.candidate = unitCandidate certificate.source certificate.scale :=
+  certificate.equations.candidate_eq
+
+/-- The approximant is exactly the retained candidate's normalized quaternion. -/
+theorem approximant_eq {target : Basic.Rotation Fraction.Rational} {radiusSq : Fraction.Rational}
+    (certificate : KernelApproximationCertificate target radiusSq) :
+    certificate.approximant = certificate.candidate.unit :=
+  certificate.equations.approximant_eq
+
+/-- The cached approximant has norm one. -/
+theorem approximant_norm {target : Basic.Rotation Fraction.Rational} {radiusSq : Fraction.Rational}
+    (certificate : KernelApproximationCertificate target radiusSq) :
+    certificate.approximant.toProportion.norm = 1 :=
+  certificate.bounds.approximant_norm
+
+/-- The approximant belongs to the unit-quaternion kernel. -/
+theorem approximant_hasUnitRepresentative {target : Basic.Rotation Fraction.Rational}
+    {radiusSq : Fraction.Rational}
+    (certificate : KernelApproximationCertificate target radiusSq) :
+    (QuaternionObstruction.HasUnitRepresentative certificate.approximant) :=
+  certificate.bounds.approximant_hasUnitRepresentative
+
+/-- The retained rotation is exactly the action of the cached approximant. -/
+theorem rotation_eq {target : Basic.Rotation Fraction.Rational} {radiusSq : Fraction.Rational}
+    (certificate : KernelApproximationCertificate target radiusSq) :
+    certificate.rotation = (NonNullProportion.rotation certificate.approximant) :=
+  certificate.equations.rotation_eq
+
+/-- The squared entrywise matrix error from the original target is strictly below the requested radius. -/
+theorem error_lt {target : Basic.Rotation Fraction.Rational} {radiusSq : Fraction.Rational}
+    (certificate : KernelApproximationCertificate target radiusSq) :
+    Distance.KernelApproximation.matrixDistanceSq certificate.rotation.matrix target.matrix < radiusSq :=
+  certificate.bounds.error_lt
+
+end KernelApproximationCertificate
 
 /-- Compute an exact rational unit-kernel approximation for one displayed rational rotation and one positive rational
 squared-radius request. The constructor performs only the canonical finite inverse, base-four integer square-root
@@ -844,22 +1019,23 @@ refinement, and fixed-coordinate rational arithmetic. -/
     rw [← sourceRepresents]
     exact sourceError
   exact
-    { radius_positive := radiusPositive
-      source := source
-      source_eq := rfl
-      source_represents := sourceRepresents
+    { source := source
       scale := scale
-      scale_eq := rfl
       candidate := candidate
-      candidate_eq := rfl
       approximant := candidate.unit
-      approximant_eq := rfl
-      approximant_norm := candidate.unit_norm
-      approximant_hasUnitRepresentative :=
-        candidate.unit_hasUnitRepresentative
       rotation := (NonNullProportion.rotation candidate.unit)
-      rotation_eq := rfl
-      error_lt := targetError }
+      equations :=
+        { source_eq := rfl
+          scale_eq := rfl
+          candidate_eq := rfl
+          approximant_eq := rfl
+          rotation_eq := rfl }
+      bounds :=
+        { radius_positive := radiusPositive
+          source_represents := sourceRepresents
+          approximant_norm := candidate.unit_norm
+          approximant_hasUnitRepresentative := candidate.unit_hasUnitRepresentative
+          error_lt := targetError } }
 
 /-- The candidate's stored rotation is in the unit-quaternion kernel. -/
 theorem unitCandidate_rotation_hasUnitQuaternion

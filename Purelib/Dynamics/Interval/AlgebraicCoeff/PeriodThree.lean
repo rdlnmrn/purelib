@@ -24,6 +24,8 @@ import Purelib.RootIsolation.Real.TotalBank
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Dynamics.Interval.RationalMap.IVT
+import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealComparisonOrder
 
 /-!
 # Period Three Implies Chaos for quadratic-field polynomials
@@ -63,42 +65,77 @@ open Purelib.Dynamics.Interval.RationalMap (weakTrans strict_not_equiv weak_not_
 open Purelib.RootIsolation.Real (TotalRealBank TotalRealSite isolateTotal)
 
 set_option genInjectivity false in
+/-- One certified algebraic cycle point with its coherent channel and algebraic sidecar. -/
+structure QuadCyclePoint : Type 2 where
+  /-- Coherent channel of the cycle point. -/
+  point : CoherentNamed
+  /-- Algebraic sidecar of the cycle point. -/
+  owner : Sidecar point
+
+set_option genInjectivity false in
+/-- Strictly ordered triple of algebraic cycle points with operational realness of the leftmost point. -/
+structure QuadCycleTriple : Type 2 where
+  /-- Leftmost point and algebraic sidecar. -/
+  first : QuadCyclePoint
+  /-- Middle point and algebraic sidecar. -/
+  second : QuadCyclePoint
+  /-- Rightmost point and algebraic sidecar. -/
+  third : QuadCyclePoint
+  /-- Operational realness of `first.point`. -/
+  p0Real : NamedEquivalent first.point.name first.point.conj.name
+  /-- Strict order `first.point < second.point`. -/
+  lt01 : Strict first.point second.point
+  /-- Strict order `second.point < third.point`. -/
+  lt12 : Strict second.point third.point
+
+set_option genInjectivity false in
 /-- Certified algebraic 3-cycle input for a polynomial `F ∈ ℚ(√d)[X]`. -/
 structure QuadInput : Type 2 where
   /-- Certified quadratic field specification `ℚ(√d)`. -/
   spec : QuadSpec
   /-- The polynomial map `F ∈ ℚ(√d)[X]`. -/
   map : QuadPoly
-  /-- Leftmost point of the 3-cycle. -/
-  p0 : CoherentNamed
-  /-- Middle point of the 3-cycle. -/
-  p1 : CoherentNamed
-  /-- Rightmost point of the 3-cycle. -/
-  p2 : CoherentNamed
-  /-- Algebraic sidecar of `p0`. -/
-  p0Owner : Sidecar p0
-  /-- Algebraic sidecar of `p1`. -/
-  p1Owner : Sidecar p1
-  /-- Algebraic sidecar of `p2`. -/
-  p2Owner : Sidecar p2
-  /-- Operational realness of `p0`. -/
-  p0Real : NamedEquivalent p0.name p0.conj.name
-  /-- Strict order `p0 < p1`. -/
-  lt01 : Strict p0 p1
-  /-- Strict order `p1 < p2`. -/
-  lt12 : Strict p1 p2
+  /-- Strictly ordered triple of cycle points, owners, realness and strict order witnesses. -/
+  triple : QuadCycleTriple
   /-- Certified 3-cycle orientation: either `p0 → p1 → p2 → p0` or `p0 → p2 → p1 → p0`. -/
   cycle :
-    (NamedEquivalent (map.evalCoherent spec.sqrtD p0).name p1.name ×
-     NamedEquivalent (map.evalCoherent spec.sqrtD p1).name p2.name ×
-     NamedEquivalent (map.evalCoherent spec.sqrtD p2).name p0.name) ⊕
-    (NamedEquivalent (map.evalCoherent spec.sqrtD p0).name p2.name ×
-     NamedEquivalent (map.evalCoherent spec.sqrtD p1).name p0.name ×
-     NamedEquivalent (map.evalCoherent spec.sqrtD p2).name p1.name)
+    (NamedEquivalent (map.evalCoherent spec.sqrtD triple.first.point).name triple.second.point.name ×
+     NamedEquivalent (map.evalCoherent spec.sqrtD triple.second.point).name triple.third.point.name ×
+     NamedEquivalent (map.evalCoherent spec.sqrtD triple.third.point).name triple.first.point.name) ⊕
+    (NamedEquivalent (map.evalCoherent spec.sqrtD triple.first.point).name triple.third.point.name ×
+     NamedEquivalent (map.evalCoherent spec.sqrtD triple.second.point).name triple.first.point.name ×
+     NamedEquivalent (map.evalCoherent spec.sqrtD triple.third.point).name triple.second.point.name)
 
 constructive_injectivity QuadInput
 
 namespace QuadInput
+
+/-- Leftmost point of the 3-cycle. -/
+abbrev p0 (input : QuadInput) : CoherentNamed := input.triple.first.point
+
+/-- Middle point of the 3-cycle. -/
+abbrev p1 (input : QuadInput) : CoherentNamed := input.triple.second.point
+
+/-- Rightmost point of the 3-cycle. -/
+abbrev p2 (input : QuadInput) : CoherentNamed := input.triple.third.point
+
+/-- Algebraic sidecar of `p0`. -/
+abbrev p0Owner (input : QuadInput) : Sidecar input.p0 := input.triple.first.owner
+
+/-- Algebraic sidecar of `p1`. -/
+abbrev p1Owner (input : QuadInput) : Sidecar input.p1 := input.triple.second.owner
+
+/-- Algebraic sidecar of `p2`. -/
+abbrev p2Owner (input : QuadInput) : Sidecar input.p2 := input.triple.third.owner
+
+/-- Operational realness of `p0`. -/
+abbrev p0Real (input : QuadInput) : NamedEquivalent input.p0.name input.p0.conj.name := input.triple.p0Real
+
+/-- Strict order `p0 < p1`. -/
+abbrev lt01 (input : QuadInput) : Strict input.p0 input.p1 := input.triple.lt01
+
+/-- Strict order `p1 < p2`. -/
+abbrev lt12 (input : QuadInput) : Strict input.p1 input.p2 := input.triple.lt12
 
 /-- Propagate operational realness across one `QuadPoly` evaluation step `F(a) ≃ b`. -/
 private def realOfStep (spec : QuadSpec) (F : QuadPoly) {a b : CoherentNamed}
@@ -156,17 +193,17 @@ def ofThreeCycle (spec : QuadSpec) (F : QuadPoly)
     | .inr dir => dir
   exact match cmpAB, cmpBC, cmpAC with
   | .inl ltAB, .inl ltBC, _ =>
-    ⟨spec, F, a, b, c, aOwner, bOwner, cOwner, aReal, ltAB, ltBC, .inl ⟨hAB, hBC, hCA⟩⟩
+    ⟨spec, F, ⟨⟨a, aOwner⟩, ⟨b, bOwner⟩, ⟨c, cOwner⟩, aReal, ltAB, ltBC⟩, .inl ⟨hAB, hBC, hCA⟩⟩
   | .inl _, .inr ltCB, .inl ltAC =>
-    ⟨spec, F, a, c, b, aOwner, cOwner, bOwner, aReal, ltAC, ltCB, .inr ⟨hAB, hCA, hBC⟩⟩
+    ⟨spec, F, ⟨⟨a, aOwner⟩, ⟨c, cOwner⟩, ⟨b, bOwner⟩, aReal, ltAC, ltCB⟩, .inr ⟨hAB, hCA, hBC⟩⟩
   | .inl ltAB, .inr _, .inr ltCA =>
-    ⟨spec, F, c, a, b, cOwner, aOwner, bOwner, cReal, ltCA, ltAB, .inl ⟨hCA, hAB, hBC⟩⟩
+    ⟨spec, F, ⟨⟨c, cOwner⟩, ⟨a, aOwner⟩, ⟨b, bOwner⟩, cReal, ltCA, ltAB⟩, .inl ⟨hCA, hAB, hBC⟩⟩
   | .inr ltBA, .inl _, .inl ltAC =>
-    ⟨spec, F, b, a, c, bOwner, aOwner, cOwner, bReal, ltBA, ltAC, .inr ⟨hBC, hAB, hCA⟩⟩
+    ⟨spec, F, ⟨⟨b, bOwner⟩, ⟨a, aOwner⟩, ⟨c, cOwner⟩, bReal, ltBA, ltAC⟩, .inr ⟨hBC, hAB, hCA⟩⟩
   | .inr _, .inl ltBC, .inr ltCA =>
-    ⟨spec, F, b, c, a, bOwner, cOwner, aOwner, bReal, ltBC, ltCA, .inl ⟨hBC, hCA, hAB⟩⟩
+    ⟨spec, F, ⟨⟨b, bOwner⟩, ⟨c, cOwner⟩, ⟨a, aOwner⟩, bReal, ltBC, ltCA⟩, .inl ⟨hBC, hCA, hAB⟩⟩
   | .inr ltBA, .inr ltCB, _ =>
-    ⟨spec, F, c, b, a, cOwner, bOwner, aOwner, cReal, ltCB, ltBA, .inr ⟨hCA, hBC, hAB⟩⟩
+    ⟨spec, F, ⟨⟨c, cOwner⟩, ⟨b, bOwner⟩, ⟨a, aOwner⟩, cReal, ltCB, ltBA⟩, .inr ⟨hCA, hBC, hAB⟩⟩
 
 end QuadInput
 

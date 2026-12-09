@@ -1,9 +1,10 @@
 module
+
+public import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Membership
 import Purelib.Algebra.FiniteSum.Fin
-import Purelib.Approximation.Gaussian.Arithmetic.Sampling
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Name.Apart
@@ -12,7 +13,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Approximation.Gaussian.Name.Coherent.Apart
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
-import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Process.Apart.Possible
 import Purelib.Approximation.Gaussian.Process.Apart.Preparation
@@ -47,7 +47,7 @@ import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Multiplication
 
 public import Purelib.LinearAlgebra.Gaussian.QuadraticForm
-public import Purelib.LinearAlgebra.Matrix.Inverse.PivotedScaledInverse
+import Purelib.LinearAlgebra.Matrix.Inverse.PivotedScaledInverse
 public import Purelib.Approximation.Matrix.PivotedScaledInverse
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Nat.Basic
@@ -64,6 +64,11 @@ import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 
+open Purelib.Approximation.Gaussian.Coherent.Additive.Sum (
+  sumNamed
+  sumNamed_respects
+  sumNamed_equivalent_geometricSum
+)
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Gaussian.Sequence.Arithmetic
 
@@ -409,88 +414,6 @@ apartness accepted by constructive apartification. -/
     intro state value possible
     exact apart.certificate.lower state
       (name.process.possible_inside possible)
-
-/-- Finite recursive addition of coherent names.  The empty sum uses the
-same synchronized zero approximation as the matrix identities below. -/
-@[expose] def sumNamed : {count : Nat} -> (Fin count -> CoherentNamed) -> CoherentNamed
-  | 0, _ => geometricNamed
-      (Geometric.GeometricApproximation.exact 0)
-  | count + 1, values =>
-      CoherentNamed.add (values 0)
-        (sumNamed fun index : Fin count => values index.succ)
-
-/-- Recursive actual CCL addition realizes the equal-index geometric sum
-whenever each displayed summand realizes its synchronized approximation. -/
-@[expose] def sumNamed_equivalent_geometricSum {count : Nat}
-    (values : Fin count -> CoherentNamed)
-    (sources : Fin count -> GeometricApproximation)
-    (equivalent : forall entry,
-      NamedEquivalent (values entry).name
-        (geometricNamed (sources entry)).name) :
-    NamedEquivalent (sumNamed values).name
-      (geometricNamed
-        (Geometric.GeometricApproximation.sum
-          sources)).name := by
-  induction count with
-  | zero =>
-      exact Equivalence.NamedEquivalent.refl _
-  | succ count inductionHypothesis =>
-      let tailValues := fun entry : Fin count => values entry.succ
-      let tailSources := fun entry : Fin count => sources entry.succ
-      let tailSum := sumNamed tailValues
-      let geometricTail := geometricNamed
-        (Geometric.GeometricApproximation.sum
-          tailSources)
-      have tailEquivalent : NamedEquivalent tailSum.name geometricTail.name :=
-        inductionHypothesis tailValues tailSources
-          (fun entry => equivalent entry.succ)
-      have replaceOperands : NamedEquivalent
-          (CoherentNamed.add
-            (values 0) tailSum).name
-          (CoherentNamed.add
-            (geometricNamed (sources 0)) geometricTail).name :=
-        Arithmetic.Sum.Congruence.coherentAdd_respects
-          (values 0) (geometricNamed (sources 0)) tailSum geometricTail
-          (equivalent 0) tailEquivalent
-      apply Equivalence.NamedEquivalent.trans replaceOperands
-      dsimp only [geometricTail, tailSources]
-      simpa only [geometricNamed,
-        CoherentNamed.add,
-        CoherentNamed.ofApproximation,
-        Geometric.GeometricApproximation.sum] using
-        Arithmetic.Sampling.addToNamed_equivalent_pointwise
-          (sources 0).toApproximation
-          (Geometric.GeometricApproximation.sum
-            tailSources).toApproximation
-          (Geometric.GeometricApproximation.add
-            (sources 0)
-            (Geometric.GeometricApproximation.sum
-              tailSources)).toApproximation
-          (by intro index; rfl)
-
-/-- Finite recursive sums respect operational equality term by term. -/
-@[expose] def sumNamed_respects {count : Nat}
-    (left right : Fin count -> CoherentNamed)
-    (equivalent : forall entry,
-      NamedEquivalent (left entry).name (right entry).name) :
-    NamedEquivalent (sumNamed left).name (sumNamed right).name := by
-  induction count with
-  | zero => exact Equivalence.NamedEquivalent.refl _
-  | succ count inductionHypothesis =>
-      change NamedEquivalent
-        (CoherentNamed.add (left 0)
-          (sumNamed fun entry : Fin count => left entry.succ)).name
-        (CoherentNamed.add (right 0)
-          (sumNamed fun entry : Fin count => right entry.succ)).name
-      exact Arithmetic.Sum.Congruence.coherentAdd_respects
-        (left 0) (right 0)
-        (sumNamed fun entry : Fin count => left entry.succ)
-        (sumNamed fun entry : Fin count => right entry.succ)
-        (equivalent 0)
-        (inductionHypothesis
-          (fun entry : Fin count => left entry.succ)
-          (fun entry : Fin count => right entry.succ)
-          (fun entry => equivalent entry.succ))
 
 /-- A recursive rational bound for a finite Gaussian sum.  Its shape mirrors
 `sumFin_succ`, using the explicit two-term squared-norm triangle bound at each

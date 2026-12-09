@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Implicit.Curvature.Period
 public import Purelib.Geometry.Surfaces.Implicit.Jet.Polynomial
-public import Purelib.Data.Rat.Interval.Bounds
+import Purelib.Data.Rat.Interval.Bounds
 public import Purelib.Algebra.FiniteSum.Fin.Rational
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Arithmetic

@@ -1,5 +1,6 @@
 module
 
+public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 public import Purelib.Approximation.Gaussian.Process.Observation
@@ -347,6 +348,55 @@ theorem cached_candidate_close (differential : OddPowerDifferential radicand) (p
   exact candidate_close differential point sheet apart state observation rootCache accuracy comparison possible
 
 set_option genInjectivity false in
+/-- Retained coefficient process, states, comparison and observations for `Reading`. -/
+structure ReadingData (accuracy : AccuracyRequest) where
+  /-- The retained original arithmetic coefficient name and process. -/
+  coefficient : CoherentNamed
+  /-- The cached second starting state of this exact original coefficient process. -/
+  paidStart : coefficient.name.process.State
+  /-- The existing comparison retains both original-start and paid-start arithmetic samplers. -/
+  comparison : Comparison
+    (Name.Sampling.approximation coefficient.name)
+    (Name.Sampling.approximation ({ process := coefficient.name.process, state := paidStart } : Named))
+    (minimumIndex accuracy) 0 (comparisonRequest accuracy).tolerance
+  /-- The actual independently selected original-start state. -/
+  originalState : coefficient.name.process.State
+  /-- The actual independently selected paid-start state. -/
+  paidState : coefficient.name.process.State
+  /-- The cached original-start arithmetic observation, with its actual witness and candidate predicate. -/
+  original : RootObservation
+  /-- The cached paid-start observation retains its own actual arithmetic witness. -/
+  paid : RootObservation
+
+set_option genInjectivity false in
+/-- Cache-readback and quantitative bound laws for `Reading`. -/
+structure ReadingLaws (differential : OddPowerDifferential radicand) (point : Canonical)
+    (sheet : CoherentNamed) (apart : Named.Apart sheet.name) (state : sheet.name.process.State)
+    (rootObservation : RootObservation) (accuracy : AccuracyRequest)
+    (data : ReadingData accuracy) : Prop where
+  /-- The original sheet observation's complete cache equality. -/
+  rootCache_eq : rootObservation = sheet.name.process.observation state
+  /-- The cache is the original odd-power evaluator on the retained original sheet channel. -/
+  coefficient_eq : data.coefficient = differential.value point sheet apart
+  /-- The second starting state places each reciprocal occurrence at the original paid sheet state. -/
+  paidStart_eq : data.paidStart =
+    cachedInitialState differential point sheet apart state data.coefficient coefficient_eq
+  /-- The original state belongs to the comparison's selected left index. -/
+  originalState_eq : data.originalState =
+    Process.Sampling.stateAt data.coefficient.name.process data.coefficient.name.state data.comparison.leftIndex
+  /-- The paid state belongs to the comparison's selected right index. -/
+  paidState_eq : data.paidState =
+    Process.Sampling.stateAt data.coefficient.name.process data.paidStart data.comparison.rightIndex
+  /-- The original observation is exactly that of the retained original process state. -/
+  original_eq : data.original = data.coefficient.name.process.observation data.originalState
+  /-- The paid observation is exactly that of the independently selected original process state. -/
+  paid_eq : data.paid = data.coefficient.name.process.observation data.paidState
+  /-- Every actual original observation candidate meets the internally computed scalar comparison bound. -/
+  close : ∀ {candidate : Canonical}, data.original.Possible candidate →
+    Norm.Basic.normSq (candidate - scalarReading differential point rootObservation) <
+      errorBound differential point sheet apart rootObservation accuracy
+
+set_option genInjectivity false in
 /-- An actual original arithmetic observation with both selected process states and the paid scalar comparison.
 
 The retained coefficient is the original odd-power evaluator. Its two starts
@@ -357,38 +407,143 @@ is used only as the scalar anchor of the proved quantitative bound.
 structure Reading (differential : OddPowerDifferential radicand) (point : Canonical)
     (sheet : CoherentNamed) (apart : Named.Apart sheet.name) (state : sheet.name.process.State)
     (rootObservation : RootObservation) (accuracy : AccuracyRequest) where
-  /-- The original sheet observation's complete cache equality. -/ rootCache_eq :
-    rootObservation = sheet.name.process.observation state
-  /-- The retained original arithmetic coefficient name and process. -/ coefficient : CoherentNamed
-  /-- The cache is the original odd-power evaluator on the retained original sheet channel. -/ coefficient_eq :
-    coefficient = differential.value point sheet apart
-  /-- The cached second starting state of this exact original coefficient process. -/ paidStart :
-    coefficient.name.process.State
-  /-- The second starting state places each reciprocal occurrence at the original paid sheet state. -/ paidStart_eq :
-    paidStart = cachedInitialState differential point sheet apart state coefficient coefficient_eq
-  /-- The existing comparison retains both original-start and paid-start arithmetic samplers. -/ comparison : Comparison
-    (Name.Sampling.approximation coefficient.name)
-    (Name.Sampling.approximation ({ process := coefficient.name.process, state := paidStart } : Named))
-    (minimumIndex accuracy) 0 (comparisonRequest accuracy).tolerance
-  /-- The actual independently selected original-start state. -/ originalState : coefficient.name.process.State
-  /-- The original state belongs to the comparison's selected left index. -/ originalState_eq : originalState =
-    Process.Sampling.stateAt coefficient.name.process coefficient.name.state comparison.leftIndex
-  /-- The actual independently selected paid-start state. -/ paidState : coefficient.name.process.State
-  /-- The paid state belongs to the comparison's selected right index. -/ paidState_eq : paidState =
-    Process.Sampling.stateAt coefficient.name.process paidStart comparison.rightIndex
-  /-- The cached original-start arithmetic observation, with its actual witness and candidate predicate. -/ original :
-    RootObservation
-  /-- The original observation is exactly that of the retained original process state. -/ original_eq :
-    original = coefficient.name.process.observation originalState
-  /-- The cached paid-start observation retains its own actual arithmetic witness. -/ paid : RootObservation
-  /-- The paid observation is exactly that of the independently selected original process state. -/ paid_eq :
-    paid = coefficient.name.process.observation paidState
-  /-- Every actual original observation candidate meets the internally computed scalar comparison bound. -/ close :
-    ∀ {candidate : Canonical}, original.Possible candidate →
-      Norm.Basic.normSq (candidate - scalarReading differential point rootObservation) <
-        errorBound differential point sheet apart rootObservation accuracy
+  /-- Retained coefficient process, states, comparison and observations. -/
+  data : ReadingData accuracy
+  /-- Cache-readback and quantitative bound laws for this reading. -/
+  laws : ReadingLaws differential point sheet apart state rootObservation accuracy data
 
 constructive_injectivity Reading
+
+namespace Reading
+
+/-- The retained original arithmetic coefficient name and process. -/
+abbrev coefficient {differential : OddPowerDifferential radicand} {point : Canonical} {sheet : CoherentNamed}
+    {apart : Named.Apart sheet.name} {state : sheet.name.process.State}
+    {rootObservation : RootObservation} {accuracy : AccuracyRequest}
+    (retained : Reading differential point sheet apart state rootObservation accuracy) : CoherentNamed :=
+  retained.data.coefficient
+
+/-- The cached second starting state of this exact original coefficient process. -/
+abbrev paidStart {differential : OddPowerDifferential radicand} {point : Canonical} {sheet : CoherentNamed}
+    {apart : Named.Apart sheet.name} {state : sheet.name.process.State}
+    {rootObservation : RootObservation} {accuracy : AccuracyRequest}
+    (retained : Reading differential point sheet apart state rootObservation accuracy) :
+    retained.coefficient.name.process.State :=
+  retained.data.paidStart
+
+/-- The existing comparison retains both original-start and paid-start arithmetic samplers. -/
+abbrev comparison {differential : OddPowerDifferential radicand} {point : Canonical} {sheet : CoherentNamed}
+    {apart : Named.Apart sheet.name} {state : sheet.name.process.State}
+    {rootObservation : RootObservation} {accuracy : AccuracyRequest}
+    (retained : Reading differential point sheet apart state rootObservation accuracy) :
+    Comparison (Name.Sampling.approximation retained.coefficient.name)
+      (Name.Sampling.approximation
+        ({ process := retained.coefficient.name.process, state := retained.paidStart } : Named))
+      (minimumIndex accuracy) 0 (comparisonRequest accuracy).tolerance :=
+  retained.data.comparison
+
+/-- The actual independently selected original-start state. -/
+abbrev originalState {differential : OddPowerDifferential radicand} {point : Canonical} {sheet : CoherentNamed}
+    {apart : Named.Apart sheet.name} {state : sheet.name.process.State}
+    {rootObservation : RootObservation} {accuracy : AccuracyRequest}
+    (retained : Reading differential point sheet apart state rootObservation accuracy) :
+    retained.coefficient.name.process.State :=
+  retained.data.originalState
+
+/-- The actual independently selected paid-start state. -/
+abbrev paidState {differential : OddPowerDifferential radicand} {point : Canonical} {sheet : CoherentNamed}
+    {apart : Named.Apart sheet.name} {state : sheet.name.process.State}
+    {rootObservation : RootObservation} {accuracy : AccuracyRequest}
+    (retained : Reading differential point sheet apart state rootObservation accuracy) :
+    retained.coefficient.name.process.State :=
+  retained.data.paidState
+
+/-- The cached original-start arithmetic observation, with its actual witness and candidate predicate. -/
+abbrev original {differential : OddPowerDifferential radicand} {point : Canonical} {sheet : CoherentNamed}
+    {apart : Named.Apart sheet.name} {state : sheet.name.process.State}
+    {rootObservation : RootObservation} {accuracy : AccuracyRequest}
+    (retained : Reading differential point sheet apart state rootObservation accuracy) : RootObservation :=
+  retained.data.original
+
+/-- The cached paid-start observation retains its own actual arithmetic witness. -/
+abbrev paid {differential : OddPowerDifferential radicand} {point : Canonical} {sheet : CoherentNamed}
+    {apart : Named.Apart sheet.name} {state : sheet.name.process.State}
+    {rootObservation : RootObservation} {accuracy : AccuracyRequest}
+    (retained : Reading differential point sheet apart state rootObservation accuracy) : RootObservation :=
+  retained.data.paid
+
+/-- The original sheet observation's complete cache equality. -/
+theorem rootCache_eq {differential : OddPowerDifferential radicand} {point : Canonical} {sheet : CoherentNamed}
+    {apart : Named.Apart sheet.name} {state : sheet.name.process.State}
+    {rootObservation : RootObservation} {accuracy : AccuracyRequest}
+    (retained : Reading differential point sheet apart state rootObservation accuracy) :
+    rootObservation = sheet.name.process.observation state :=
+  retained.laws.rootCache_eq
+
+/-- The cache is the original odd-power evaluator on the retained original sheet channel. -/
+theorem coefficient_eq {differential : OddPowerDifferential radicand} {point : Canonical} {sheet : CoherentNamed}
+    {apart : Named.Apart sheet.name} {state : sheet.name.process.State}
+    {rootObservation : RootObservation} {accuracy : AccuracyRequest}
+    (retained : Reading differential point sheet apart state rootObservation accuracy) :
+    retained.coefficient = differential.value point sheet apart :=
+  retained.laws.coefficient_eq
+
+/-- The second starting state places each reciprocal occurrence at the original paid sheet state. -/
+theorem paidStart_eq {differential : OddPowerDifferential radicand} {point : Canonical} {sheet : CoherentNamed}
+    {apart : Named.Apart sheet.name} {state : sheet.name.process.State}
+    {rootObservation : RootObservation} {accuracy : AccuracyRequest}
+    (retained : Reading differential point sheet apart state rootObservation accuracy) :
+    retained.paidStart =
+      cachedInitialState differential point sheet apart state retained.coefficient retained.coefficient_eq :=
+  retained.laws.paidStart_eq
+
+/-- The original state belongs to the comparison's selected left index. -/
+theorem originalState_eq {differential : OddPowerDifferential radicand} {point : Canonical} {sheet : CoherentNamed}
+    {apart : Named.Apart sheet.name} {state : sheet.name.process.State}
+    {rootObservation : RootObservation} {accuracy : AccuracyRequest}
+    (retained : Reading differential point sheet apart state rootObservation accuracy) :
+    retained.originalState =
+      Process.Sampling.stateAt retained.coefficient.name.process retained.coefficient.name.state
+        retained.comparison.leftIndex :=
+  retained.laws.originalState_eq
+
+/-- The paid state belongs to the comparison's selected right index. -/
+theorem paidState_eq {differential : OddPowerDifferential radicand} {point : Canonical} {sheet : CoherentNamed}
+    {apart : Named.Apart sheet.name} {state : sheet.name.process.State}
+    {rootObservation : RootObservation} {accuracy : AccuracyRequest}
+    (retained : Reading differential point sheet apart state rootObservation accuracy) :
+    retained.paidState =
+      Process.Sampling.stateAt retained.coefficient.name.process retained.paidStart
+        retained.comparison.rightIndex :=
+  retained.laws.paidState_eq
+
+/-- The original observation is exactly that of the retained original process state. -/
+theorem original_eq {differential : OddPowerDifferential radicand} {point : Canonical} {sheet : CoherentNamed}
+    {apart : Named.Apart sheet.name} {state : sheet.name.process.State}
+    {rootObservation : RootObservation} {accuracy : AccuracyRequest}
+    (retained : Reading differential point sheet apart state rootObservation accuracy) :
+    retained.original = retained.coefficient.name.process.observation retained.originalState :=
+  retained.laws.original_eq
+
+/-- The paid observation is exactly that of the independently selected original process state. -/
+theorem paid_eq {differential : OddPowerDifferential radicand} {point : Canonical} {sheet : CoherentNamed}
+    {apart : Named.Apart sheet.name} {state : sheet.name.process.State}
+    {rootObservation : RootObservation} {accuracy : AccuracyRequest}
+    (retained : Reading differential point sheet apart state rootObservation accuracy) :
+    retained.paid = retained.coefficient.name.process.observation retained.paidState :=
+  retained.laws.paid_eq
+
+/-- Every actual original observation candidate meets the internally computed scalar comparison bound. -/
+theorem close {differential : OddPowerDifferential radicand} {point : Canonical} {sheet : CoherentNamed}
+    {apart : Named.Apart sheet.name} {state : sheet.name.process.State}
+    {rootObservation : RootObservation} {accuracy : AccuracyRequest}
+    (retained : Reading differential point sheet apart state rootObservation accuracy) :
+    ∀ {candidate : Canonical}, retained.original.Possible candidate →
+      Norm.Basic.normSq (candidate - scalarReading differential point rootObservation) <
+        errorBound differential point sheet apart rootObservation accuracy :=
+  retained.laws.close
+
+end Reading
 
 /-- Observe the exact retained arithmetic evaluator cache through its original two-start comparison.
 
@@ -411,22 +566,24 @@ replace either selected witness.
   let original := coefficient.name.process.observation originalState
   let paid := coefficient.name.process.observation paidState
   exact
-    { rootCache_eq := cache_eq
-      coefficient := coefficient
-      coefficient_eq := coefficientCache
-      paidStart := paidStart
-      paidStart_eq := rfl
-      comparison := comparison
-      originalState := originalState
-      originalState_eq := rfl
-      paidState := paidState
-      paidState_eq := rfl
-      original := original
-      original_eq := rfl
-      paid := paid
-      paid_eq := rfl
-      close := cached_candidate_close differential point sheet apart state rootObservation cache_eq accuracy
-        coefficient coefficientCache paidStart rfl comparison }
+    { data :=
+        { coefficient := coefficient
+          paidStart := paidStart
+          comparison := comparison
+          originalState := originalState
+          paidState := paidState
+          original := original
+          paid := paid }
+      laws :=
+        { rootCache_eq := cache_eq
+          coefficient_eq := coefficientCache
+          paidStart_eq := rfl
+          originalState_eq := rfl
+          paidState_eq := rfl
+          original_eq := rfl
+          paid_eq := rfl
+          close := cached_candidate_close differential point sheet apart state rootObservation cache_eq accuracy
+            coefficient coefficientCache paidStart rfl comparison } }
 
 /-- The shared constructor retains the complete supplied evaluator cache as its original numerical owner. -/
 theorem requestWithEvaluator_coefficient (differential : OddPowerDifferential radicand) (point : Canonical)

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Triangulation.Occurrence
-public import Purelib.Geometry.Surfaces.Triangulation.Occurrence.Defect
+import Purelib.Geometry.Surfaces.Triangulation.Occurrence.Defect
 import Purelib.Geometry.Surfaces.Triangulation.Occurrence.Refinement.Defect
 import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Data.Vector.Basic

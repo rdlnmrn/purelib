@@ -1,10 +1,9 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Comparison
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 
@@ -35,7 +34,7 @@ operational equivalence to the original process.
 -/
 
 namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Output
-open Purelib.Riemann.Integration.LegendreModularMonodromy (fractionalDenominator fractionalLinear)
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic (fractionalDenominator fractionalLinear)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 
 /-! ## Ready output and schedule independence -/

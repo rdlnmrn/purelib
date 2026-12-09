@@ -8,7 +8,7 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Cof
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.SurfaceTriangle.CurvesAcceleration
 
 public import Purelib.Examples.RationalFunctions.MappedBoxSewing.CoframeTriangle.AngularPhysical
-public import Purelib.Examples.RationalFunctions.MappedBoxSewing.CoframeTriangle.AngularPhysicalComparison
+import Purelib.Examples.RationalFunctions.MappedBoxSewing.CoframeTriangle.AngularPhysicalComparison
 
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.CoframeTriangle.AngularSourceBoundary
 
@@ -26,7 +26,6 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Bas
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jacobian.Boundary.SurfaceReference
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.PhysicalSources.RelativeCorners
 
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 import Purelib.Geometry.Rational.Plane.Turn.Lifted.Sum
 import Purelib.Data.List.Permutation
@@ -50,7 +49,6 @@ import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Polynomial.Multivariate.Sparse
 import Purelib.RationalFunctions.Multivariate.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
 import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Geometry.Rational.Plane.Turn.Lifted.Parameter
 import Purelib.Geometry.Triangles.Metric.Lifted
@@ -58,7 +56,6 @@ import Purelib.Geometry.Triangles.Metric
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 import Purelib.Algebra.Quadratic.Pair.Basic
-import Purelib.Geometry.Rational.Box.Polynomial.Rational.Source
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Data.Gaussian.Basic
 import Purelib.Approximation.Gaussian.Equivalence

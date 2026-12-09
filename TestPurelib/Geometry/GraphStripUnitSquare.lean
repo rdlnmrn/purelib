@@ -87,7 +87,7 @@ private def exactSampleOutcome : Bool :=
           match early, paid with
           | .inconclusive _ _ _ _ (.isFalse _) _ _, .paid reading _ _ _ _ _ =>
               decide (reading.signed.curvatureTurns = 0 ∧ reading.signed.geodesicTurns = 0 ∧
-                reading.physicalResidualSq = 0 ∧ 0 < reading.signed.cornerTurns)
+                reading.residuals.physicalSq = 0 ∧ 0 < reading.signed.cornerTurns)
           | _, _ => false
       | _ => false
   | _ => false

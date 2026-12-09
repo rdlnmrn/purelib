@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Projection.Transition
 public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Collar.Partition
-public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Collar.Order
+import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Collar.Order
 
 /-! # Ordered projection blocks at the actual shared endpoint
 

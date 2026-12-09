@@ -42,7 +42,7 @@ def circle25 : SmoothConic Rational := outerCircle 25 (by decide +kernel)
 
 /-- Non-trivial projective transformation `g ∈ PGL₃(ℚ)` (shear + translation). -/
 def shearG : PGL3 Rational :=
-  ⟨⟨1, 2, 1, 0, 1, -1, 1, 0, 2⟩, by decide +kernel⟩
+  ⟨⟨⟨1, 2, 1⟩, ⟨0, 1, -1⟩, ⟨1, 0, 2⟩⟩, by decide +kernel⟩
 
 /-- Helper: distinctness of `p1` and `p2`. -/
 theorem p1_ne_p2 : ¬ p1.Eq p2 := fun h =>

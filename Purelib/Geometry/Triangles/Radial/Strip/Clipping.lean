@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Triangles.Radial.Strip.Area
-public import Purelib.Geometry.Triangles.ClippedTriangle.Fan.Overlap.Uniform
+import Purelib.Geometry.Triangles.ClippedTriangle.Fan.Overlap.Uniform
 public import Purelib.Geometry.Triangles.ClippedTriangle.Fan.Rectangle.Stability
 import Purelib.Geometry.Triangles.Containment
 import Purelib.Geometry.Triangles.Crossing
@@ -18,6 +18,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Algebra.FiniteSum.Rational.Squares
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Exact clipped area and tagged error for the regular radial strip -/
 
@@ -42,7 +43,7 @@ open Purelib.Geometry.Rational.Box.PolynomialBoundary.Tagged (Mesh)
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Triangles.ClippedTriangle.Fan
 open Purelib.Geometry.Triangles.Crossing.Chain (point reading)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 /-- The ordered triangle of the original radial segment from zero through the given scale. -/

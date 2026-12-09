@@ -40,7 +40,6 @@ public import Purelib.RationalFunctions.Multivariate.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.RationalFunctions.Multivariate.Composition.Guarded
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
 import Purelib.Geometry.Rational.Affine
 public import Purelib.Geometry.Surfaces.Triangulation.Face
 public import Purelib.Geometry.Plane.Point.Determinant
@@ -95,7 +94,7 @@ open Jacobian.Boundary.PhysicalSources.Relative
 
 /-- The source view retains the same nominal face and corner indices at its original native point. -/
 public theorem source_owner : occurrence.face = 1 ∧ occurrence.position = 0 ∧
-    source.1 = (reference.inputs occurrence.face).points occurrence.position := ⟨rfl, rfl, rfl⟩
+    source.base = (reference.inputs occurrence.face).points occurrence.position := ⟨rfl, rfl, rfl⟩
 
 /-- The actual chart differential remains indexed by the same retained source vertex and admission. -/
 public abbrev ChartData := RationalMap.Differential slopeExpressions (Corners.vertex 3)
@@ -118,7 +117,7 @@ private theorem data_original : HEq data
         (actual : ChartData) × ImageData actual) := by rfl
 
 /-- The existing pointwise source corner and nominal occurrence have the same actual retained native base. -/
-public theorem source_base : source.1 = Corners.vertex 3 := by
+public theorem source_base : source.base = Corners.vertex 3 := by
   change (reference.inputs 1).points 0 = Corners.vertex 3
   have native := congrArg (fun data => data.points (0 : Fin 3)) (reference.inputs_eq 1)
   rewrite [native, FaceData.ofPlanar_points]
@@ -286,7 +285,7 @@ private def change : Gram.Isometry (Corners.data.get 3).form data.2.form data.1.
 
 /-- The newly retained target corner has its actual image base and the same two source-jet parents. -/
 public theorem target_original :
-    target.1 = data.1.image ∧ target.corner.left = left ∧ target.corner.right = right :=
+    target.base = data.1.image ∧ target.corner.left = left ∧ target.corner.right = right :=
   ⟨rfl, (Triangles.Metric.Corner.ofRays_fields data.2.form data.1.image left right oriented).1,
     (Triangles.Metric.Corner.ofRays_fields data.2.form data.1.image left right oriented).2.1⟩
 

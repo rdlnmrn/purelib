@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Topology.Polygon.Stokes
+public import Purelib.Topology.Polygon.Stokes.EdgeReordering
 public import Purelib.Data.Fin.Bijection.Basic
 import Purelib.Data.List.Map
 import Purelib.Data.List.OfFn.Basic
@@ -53,38 +53,11 @@ end OrientedTriangle
 
 namespace EdgeReordering
 
-/-- Reverse an original incidence reordering while retaining both complete occurrence banks. -/
-theorem symm {edges left : List (OrientedEdge sourceCount)} (ordering : EdgeReordering edges left) :
-    EdgeReordering left edges := by
-  induction ordering with
-  | nil => exact .nil
-  | cons edge remaining retained => exact .cons edge retained
-  | swap first second remaining => exact .swap second first remaining
-  | trans first second retainedFirst retainedSecond => exact .trans retainedSecond retainedFirst
-
-/-- An occurrence permutation supplies the original minimal incidence reordering directly. -/
-theorem ofPermutation {left right : List (OrientedEdge sourceCount)} (ordering : List.Perm left right) :
-    EdgeReordering left right := by
-  induction ordering with
-  | nil => exact .nil
-  | cons edge remaining retained => exact .cons edge retained
-  | swap first second remaining => exact .swap second first remaining
-  | trans first second retainedFirst retainedSecond => exact .trans retainedFirst retainedSecond
-
-/-- Read the same finite occurrence reordering as the original list permutation relation. -/
-theorem permutation {left right : List (OrientedEdge sourceCount)} (ordering : EdgeReordering left right) :
-    List.Perm left right := by
-  induction ordering with
-  | nil => exact .nil
-  | cons edge remaining retained => exact .cons edge retained
-  | swap first second remaining => exact .swap second first remaining
-  | trans first second retainedFirst retainedSecond => exact .trans retainedFirst retainedSecond
-
 /-- Remove the two explicitly displayed copies of one occurrence from the same original incidence relation. -/
 theorem remove_same {edge : OrientedEdge sourceCount} {beforeLeft beforeRight afterLeft afterRight}
     (ordering : EdgeReordering (beforeLeft ++ edge :: afterLeft) (beforeRight ++ edge :: afterRight)) :
     EdgeReordering (beforeLeft ++ afterLeft) (beforeRight ++ afterRight) :=
-  ofPermutation (Permutation.remove_same ordering.permutation)
+  ofPerm (Permutation.remove_same ordering.toPerm)
 
 /-- Transport an original incidence reordering to its same mapped occurrence banks. -/
 theorem map (vertices : Fin sourceCount → Fin targetCount)
@@ -107,14 +80,6 @@ theorem pairedEdgeOccurrences_map (vertices : Fin sourceCount → Fin targetCoun
   | nil => rfl
   | cons edge remaining retained =>
       exact congrArg (List.cons (edge.map vertices)) (congrArg (List.cons (edge.reverse.map vertices)) retained)
-
-/-- Pairing a concatenated original cell bank concatenates its complete oriented occurrence banks. -/
-theorem pairedEdgeOccurrences_append (left right : List (OrientedEdge sourceCount)) :
-    pairedEdgeOccurrences (left ++ right) = pairedEdgeOccurrences left ++ pairedEdgeOccurrences right := by
-  induction left with
-  | nil => rfl
-  | cons edge remaining retained =>
-      exact congrArg (List.cons edge) (congrArg (List.cons edge.reverse) retained)
 
 /-- Display the selected original internal cell's two ordered occurrences at its exact original bank position. -/
 theorem pairedEdgeOccurrences_split (edges : List (OrientedEdge sourceCount)) (index : Fin edges.length) :
@@ -171,12 +136,13 @@ theorem triangleEdgeOccurrences_reindex (faces : Fin faceCount → OrientedTrian
     rewrite [← Flatten.flatMap_map OrientedTriangle.boundary faces, OfFn.Basic.map_ofFn]
     rfl
   rewrite [indexed, original] at occurrences
-  exact EdgeReordering.ofPermutation occurrences
+  exact EdgeReordering.ofPerm occurrences
 
 namespace Triangulation
 
 /-- Transport the complete original triangulation banks and their retained incidence along an explicit vertex map. -/
-@[expose] def map (vertices : Fin sourceCount → Fin targetCount) (owner : Triangulation sourceCount faceCount) :
+@[expose] def mapVertices (vertices : Fin sourceCount → Fin targetCount)
+    (owner : Triangulation sourceCount faceCount) :
     Triangulation targetCount faceCount where
   faces := fun index => (owner.faces index).map vertices
   boundary := owner.boundary.map (OrientedEdge.map vertices)

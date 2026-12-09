@@ -1,4 +1,6 @@
 module
+import Purelib.RootIsolation.State.WindingOne.Transport
+import Purelib.RootIsolation.Track.Newton.Build
 import Purelib.Data.Fin.Cardinality
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
@@ -64,31 +66,47 @@ theorem family_card_le_output_count
   rw [output.tracks_length] at cardinality
   exact cardinality
 
-/-- A pairwise-separated family on the coefficient-computed large square has size at most the original polynomial
-degree.
+/-- A separated family supported in an ambient enclosing the coefficient root square has size at most the degree.
 
-Use the original degree-many isolation output and its exact support equality to retain the finite owner-cardinality
-proof. -/
+The same original initial boxes extend into one finite symmetric support.
+Degree-many isolation and original output-owner injectivity are used only
+inside this proposition proof; no numerical root bank or track is replaced.
+-/
 theorem family_card_le_natDegree
-    {p : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
+    {p : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
     (degreeAtLeastTwo : 2 ≤ p.natDegree)
     (squarefree : Dense.Gaussian.Squarefree.Basic.SquarefreeCertificate p)
     {degreeBound : Nat}
     (elimination : Elimination.Axis.Certificate.AxisSafeCuts.AxisEliminationCertificate p degreeBound)
-    {familyCount : Nat}
-    (family : Fin familyCount → Track.Basic.WindingOneTrack p
-      (Dense.Gaussian.Bounds.RootRadius.Box.largeSquareBox p))
+    (rootIncluded : (Dense.Gaussian.Bounds.RootRadius.Box.largeSquareBox p).Refines ambient)
+    {familyCount : Nat} (family : Fin familyCount → Track.Basic.WindingOneTrack p ambient)
     (pairwise : ∀ left right, left ≠ right →
       (family left).initial.box.Separated (family right).initial.box) :
     familyCount ≤ p.natDegree := by
-  let output := Exact.LargeSquare.isolateLargeSquare
-    degreeAtLeastTwo squarefree elimination
-  apply family_card_le_output_count degreeAtLeastTwo squarefree
-    elimination output family
+  let radius := Dense.Gaussian.Bounds.RootRadius.Box.enclosingRadius p [ambient]
+  have radiusGe := Dense.Gaussian.Bounds.RootRadius.Box.enclosingRadius_ge_coefficients p [ambient]
+  let enclosing := Dense.Gaussian.Bounds.RootRadius.Box.enclosingSquare p [ambient]
+  have included : ambient.Refines enclosing :=
+    Dense.Gaussian.Bounds.RootRadius.Box.refines_enclosingSquare p List.mem_cons_self
+  have degreePositive : 0 < p.natDegree := (by decide : (0 : Nat) < 2).trans_le degreeAtLeastTwo
+  let bound := Clearance.Box.Dominance.Leading.exteriorClearanceBound p enclosing
+  have boundPositive := Clearance.Box.Dominance.Leading.exteriorClearanceBound_positive degreePositive enclosing
+  let states := fun index => State.WindingOne.Transport.enclose (family index).initial degreePositive
+    enclosing rootIncluded included bound boundPositive rfl
+  let extended := fun index => Track.Newton.Build.ofInitial degreeAtLeastTwo squarefree elimination (states index)
+  have initialRead (index : Fin familyCount) : (extended index).initial.box = (family index).initial.box :=
+    State.WindingOne.Transport.enclose_box (family index).initial degreePositive
+      enclosing rootIncluded included bound boundPositive rfl
+  let output := Exact.LargeSquare.isolateSymmetric degreeAtLeastTwo squarefree elimination (radius := radius) radiusGe
+  apply family_card_le_output_count degreeAtLeastTwo squarefree elimination output extended
   · intro index
-    rw [Exact.LargeSquare.isolateLargeSquare_support degreeAtLeastTwo squarefree elimination]
-    exact (family index).initial.refinesAmbient
-  · exact pairwise
+    rewrite [Exact.LargeSquare.isolateSymmetric_support degreeAtLeastTwo squarefree elimination radiusGe]
+    exact (states index).refinesAmbient
+  · intro first last different
+    have firstRead := initialRead first
+    have lastRead := initialRead last
+    exact Eq.mpr (congrArg₂ (fun left right : Box => left.Separated right) firstRead lastRead)
+      (pairwise first last different)
 
 end Purelib.RootIsolation.Exact.Ownership.Cardinality
 

@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Algebra.Quadratic.Pair.Gaussian.Realization.Admission
+public import Purelib.Approximation.Gaussian.Provenance.QuadraticAdmission
 public import Purelib.Algebra.Quadratic.Pair.Gaussian.Realization.Sidecar
 public import Purelib.Algebra.Quadratic.Pair.Gaussian.Rational
 import Purelib.Approximation.Gaussian.Provenance.Rational.Basic

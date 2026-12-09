@@ -7,7 +7,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.LinearAlgebra.Matrix.Multiplication
 import Purelib.Tactic.QuotientFreeOmega
-import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!
@@ -39,35 +38,6 @@ open Purelib.LinearAlgebra.SpectralFlow.Algebra
 open Purelib.LinearAlgebra.SpectralFlow.Crossings
 
 /-! ## 1. Zero-shift identification and zero-separated spectral partitions -/
-
-/-- Shifting a Hermitian matrix by `0` leaves it identically unchanged: `shiftHermitian A 0 = A`. -/
-theorem shiftHermitian_zero {n : Nat} (A : SquareMatrix Canonical n) :
-    shiftHermitian A 0 = A := by
-  apply SquareMatrix.matrix_ext
-  intro r c
-  unfold shiftHermitian
-  rw [SquareMatrix.Arithmetic.add_apply, SquareMatrix.Arithmetic.neg_apply, scaleIdentity_apply]
-  by_cases h : r = c
-  · rw [ite_eq_left h]
-    apply Gaussian.Basic.ext
-    · change (A r c).re + -(0 : Rational) = (A r c).re; ring1
-    · change (A r c).im + -(0 : Rational) = (A r c).im; ring1
-  · rw [ite_eq_right h]
-    apply Gaussian.Basic.ext
-    · change (A r c).re + -(0 : Rational) = (A r c).re; ring1
-    · change (A r c).im + -(0 : Rational) = (A r c).im; ring1
-
-/-- `negInertiaAt A hA 0` equals `(Diagonalization.build A hA).signCounts.negative`. -/
-theorem negInertiaAt_zero_eq {n : Nat} (A : SquareMatrix Canonical n) (hA : IsHermitian A) :
-    negInertiaAt A hA 0 = (Diagonalization.build A hA).signCounts.negative :=
-  congrArg SignCounts.negative
-    (signCounts_eq_of_matrix_eq (shiftHermitian_zero A) (isHermitian_shiftHermitian hA 0) hA)
-
-/-- `zeroInertiaAt A hA 0` equals `(Diagonalization.build A hA).signCounts.zero`. -/
-theorem zeroInertiaAt_zero_eq {n : Nat} (A : SquareMatrix Canonical n) (hA : IsHermitian A) :
-    zeroInertiaAt A hA 0 = (Diagonalization.build A hA).signCounts.zero :=
-  congrArg SignCounts.zero
-    (signCounts_eq_of_matrix_eq (shiftHermitian_zero A) (isHermitian_shiftHermitian hA 0) hA)
 
 set_option genInjectivity false in
 /-- A `SpectralPartition A hA` in which every window lies cleanly on one side of `0`

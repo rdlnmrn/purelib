@@ -3,7 +3,7 @@ module
 public import Purelib.Geometry.Surfaces.Implicit.Curvature.Area.Patch
 -- Read the selected original bracket's definition when applying its residual theorem.
 import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Neighborhood
-import Purelib.Data.Rat.Interval.Bisection.Bracket.Approximation
+import Purelib.Data.Rat.Interval.Bisection.Bracket.Residual
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Tactic.Ring
 
@@ -79,7 +79,7 @@ public theorem bracket_near_projected (patch : Patch equation box normal) {point
     exact oriented_gap_floor (fiber := fiber) secants patch.orientation firstInside lastInside ordered.le
   dsimp only [selectedBracket]
   exact initial.contains_of_residual patch.orientation.margin patch.orientation.margin_pos secant
-    (point normal) normalInside residual ((Arithmetic.abs_nonneg_direct _).trans small) error depth
+    (point normal) normalInside residual error depth
 
 /-- The exact original lower graph sample is within its bracket width and the paid normal displacement. -/
 public theorem liftAt_gap_of_residual (patch : Patch equation box normal) {point : Fin 3 → Rational}

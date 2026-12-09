@@ -10,7 +10,7 @@ import Purelib.LinearAlgebra.Alternating.Handle.Basic
 import Purelib.LinearAlgebra.Alternating.NormalForm.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
 
-public import Purelib.Approximation.Budget.WeightedRowBudgets
+public import Purelib.Riemann.Readings.WeightedRowBudgets
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.ChainPeriods
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.CyclePrograms
@@ -77,7 +77,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.CyclePrograms (CutCyc
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.ChainPeriods (ComponentSamples)
 open _root_.Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid (NormalFormPeriods)
 open Purelib.Riemann.Periods.WeightedPeriods (Coefficients Coordinate)
-open Purelib.Approximation.Budget.WeightedRowBudgets (CoefficientRows)
+open Purelib.Riemann.Readings.WeightedRowBudgets (CoefficientRows)
 open Purelib.Topology.Polygon.Stokes (PrimitivePoint)
 open Purelib.LinearAlgebra.Matrix (IntegralMatrix)
 open Purelib.LinearAlgebra.Alternating.Handle.Basic (PivotIndices)

@@ -1,10 +1,17 @@
 module
 
-public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Curvature
+public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift.Tangent
+public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Sampling
+public import Purelib.Algebra.FiniteSum.Fin
+public import Purelib.Geometry.Surfaces.Implicit.Curvature.Period.Transversal
+public import Purelib.Geometry.Surfaces.Implicit.Jet.Polynomial
+public import Purelib.Geometry.Surfaces.Implicit.Local
+public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift
+import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Curvature
 public import Purelib.Geometry.Triangles.Radial
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod.Quadrature
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Vector.Dependent
+public import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Partition.Interval.Bisection
 import Purelib.Tactic.Ring
 

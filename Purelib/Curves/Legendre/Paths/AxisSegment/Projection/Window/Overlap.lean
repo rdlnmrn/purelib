@@ -561,29 +561,22 @@ abbrev OverlapAt {start finish : Gaussian} {segment : AxisSegment start finish} 
     (bridges.sourceFrame prepared.2.1 ⟨le_rfl, prepared.1.parameters.valid⟩).projected
     (bridges.targetFrame prepared.2.2 ⟨prepared.1.parameters.valid, le_rfl⟩).projected
 
+set_option genInjectivity false in
 /-- Original owner-window samples, their cached bridge family and the resulting original projected overlap.
 
 Each existing object retains its original parameter, frame and polynomial
 indices. The original projected overlap uses those same endpoint sample
 and bridge caches and their actual projected-position agreement. -/
-abbrev PreparedWindow {start finish : Gaussian} {segment : AxisSegment start finish} {slope reading : Coordinate}
-    (collision : ProjectionCollision segment slope reading) :=
-  Σ prepared : WindowSamples collision,
-    Σ bridges : OwnerWindow.BridgesAt prepared.1 prepared.1.parameters.lower prepared.1.parameters.upper,
-      OverlapAt prepared bridges
+structure PreparedWindow {start finish : Gaussian} {segment : AxisSegment start finish} {slope reading : Coordinate}
+    (collision : ProjectionCollision segment slope reading) where
+  /-- Read the complete original window and two endpoint sample frames retained by this prepared owner window. -/
+  samples : WindowSamples collision
+  /-- Read the same original cached bridge family, including its actual source-factor vectors. -/
+  bridges : OwnerWindow.BridgesAt samples.1 samples.1.parameters.lower samples.1.parameters.upper
+  /-- Read the same retained original projected overlap at its original source and target frames. -/
+  overlap : OverlapAt samples bridges
 
 namespace PreparedWindow
-
-/-- Read the complete original window and two endpoint sample frames retained by this prepared owner window. -/
-@[expose] def samples {start finish : Gaussian} {segment : AxisSegment start finish} {slope reading : Coordinate}
-    {collision : ProjectionCollision segment slope reading} (prepared : PreparedWindow collision) :
-    WindowSamples collision := prepared.1
-
-/-- Read the same original cached bridge family, including its actual source-factor vectors. -/
-@[expose] def bridges {start finish : Gaussian} {segment : AxisSegment start finish} {slope reading : Coordinate}
-    {collision : ProjectionCollision segment slope reading} (prepared : PreparedWindow collision) :
-    OwnerWindow.BridgesAt prepared.samples.1 prepared.samples.1.parameters.lower prepared.samples.1.parameters.upper :=
-  prepared.2.1
 
 /-- Read the original source frame assembled from these same retained bridge left owners and source samples. -/
 @[expose] def sourceFrame {start finish : Gaussian} {segment : AxisSegment start finish} {slope reading : Coordinate}
@@ -636,11 +629,6 @@ theorem targetFrame_inChart {start finish : Gaussian} {segment : AxisSegment sta
     {collision : ProjectionCollision segment slope reading} (prepared : PreparedWindow collision) :
     prepared.targetFrame.InChart slope :=
   Paths.Frame.InChart.ofReadings prepared.targetFrame_slope prepared.targetFrame_logicalOrder
-
-/-- Read the same retained original projected overlap at its original source and target frames. -/
-@[expose] def overlap {start finish : Gaussian} {segment : AxisSegment start finish} {slope reading : Coordinate}
-    {collision : ProjectionCollision segment slope reading} (prepared : PreparedWindow collision) :
-    Paths.ProjectedOverlap prepared.sourceFrame.projected prepared.targetFrame.projected := prepared.2.2
 
 /-- Assemble the original safe parameter segment from this retained projected overlap and its same owner window.
 

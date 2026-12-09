@@ -3,6 +3,7 @@ module
 public import Purelib.Geometry.Triangles.BoxRefinement.InteriorDisjoint
 import Purelib.Geometry.Triangles.BoxRefinement.StrictOverlap
 import Purelib.Geometry.Triangles.InteriorPoint.Overlap
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Closed and strict points in refinement occurrences -/
 
@@ -16,7 +17,7 @@ open Purelib.Geometry.Plane.Point.Vector (displacement)
 open Purelib.Geometry.Plane.Point.Determinant (positionDeterminant)
 open Purelib.Geometry.Triangles
 open Purelib.Geometry.Triangles.Crossing.Chain (point)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea coordinateTriangleArea_cyclic)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea coordinateTriangleArea_cyclic)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 /-- A closed point in one nonzero occurrence and a strict point in another identify their indices.

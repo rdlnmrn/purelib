@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Rational.Polygon.Vertical.Chart.Square.Incidence
-public import Purelib.Topology.Surface.Triangulation.Incidence.Permutation
+import Purelib.Topology.Surface.Triangulation.Incidence.Permutation
 import Purelib.Data.List.Cartesian
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Membership

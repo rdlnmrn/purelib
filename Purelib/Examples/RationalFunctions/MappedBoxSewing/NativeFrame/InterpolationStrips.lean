@@ -32,7 +32,6 @@ import Purelib.Data.Int.Arithmetic
 import Purelib.Geometry.Rational.Plane.Turn.Path.Cover
 public import Purelib.Geometry.Rational.Polygon.Turning.Realization
 public import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Angular
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 public import Purelib.Geometry.Rational.Plane.Turn.Lifted.Sum
 public import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement.Source
@@ -61,7 +60,6 @@ import Purelib.Geometry.Plane.Point.RationalMap.Curve
 import Purelib.RationalFunctions.Curve.Turning.Map
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Geometry.Plane.Point.RationalMap
@@ -77,7 +75,6 @@ import Purelib.LinearAlgebra.Coordinates2.Matrix.RationalFunctions
 import Purelib.Polynomial.Multivariate.Rational.Bounds
 import Purelib.Topology.Surface.Triangulation.Edge
 import Purelib.Geometry.Rational.Affine
-import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Multivariate.Evaluation
 public import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
@@ -379,12 +376,12 @@ private def fillings : DependentVector fun jump : Fin 2 =>
 
 /-- Materialize each original boundary-side decomposition once at the same retained strip depth. -/
 private def decompositions : DependentVector fun jump : Fin 2 =>
-    DependentVector (fun index : Fin count => PreparedBoxPartitions.SideDecomposition (grid jump index).1) :=
-  .ofFn fun jump => .ofFn fun index => PreparedBoxPartitions.decomposeSides (grid jump index).1
+    DependentVector (fun index : Fin count => PreparedBoxPartitions.SideDecomposition (grid jump index).actualDepth) :=
+  .ofFn fun jump => .ofFn fun index => PreparedBoxPartitions.decomposeSides (grid jump index).actualDepth
 
 /-- Every saved strip decomposition retains its exact original depth constructor. -/
 private theorem decomposition_original (jump : Fin 2) (index : Fin count) :
-    (decompositions.get jump).get index = PreparedBoxPartitions.decomposeSides (grid jump index).1 := by
+    (decompositions.get jump).get index = PreparedBoxPartitions.decomposeSides (grid jump index).actualDepth := by
   dsimp only [decompositions]
   rewrite [DependentVector.ofFn_get, DependentVector.ofFn_get]
   rfl

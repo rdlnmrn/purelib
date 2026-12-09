@@ -38,18 +38,23 @@ variable {parameter : Rational} {source : Source parameter} {turn : Lifted param
   {outputs : VectorData CoherentNamed 4} {period : CoherentNamed × GeometricApproximation}
   {denominator : Division.Prepared comparison.first}
 
+set_option genInjectivity false in
 /-- Two actual request results retain their original signed-turn reading and initial empty recording.
 
 Both positive requests and their chronological successor relation remain
 indices. The original first and second results retain their snapshots,
 replies, refinement histories and strict accuracy certificates.
 -/
-abbrev Requests (actual : TurnObservation source turn comparison outputs period denominator)
-    (first second : Request) :=
-  (initial : {recording : Recording actual.reading.name.process actual.reading.name.state //
-    recording = Recording.initial actual.reading.name.process actual.reading.name.state}) ×
-  (before : Recording.RequestResult initial.val first) ×
-  Recording.RequestResult before.next second
+structure Requests (actual : TurnObservation source turn comparison outputs period denominator)
+    (first second : Request) where
+  /-- The initial empty recording of the completed signed-turn reading. -/
+  initial : Recording actual.reading.name.process actual.reading.name.state
+  /-- The initial recording is the canonical empty recording at that reading state. -/
+  initial_eq : initial = Recording.initial actual.reading.name.process actual.reading.name.state
+  /-- The retained first request result starting from that initial recording. -/
+  before : Recording.RequestResult initial first
+  /-- The retained second request result continuing from the first result's next recording. -/
+  after : Recording.RequestResult before.next second
 
 /-- Execute two supplied positive requests on the same completed reading, retaining each actual transition once. -/
 def requests (actual : TurnObservation source turn comparison outputs period denominator)
@@ -58,7 +63,7 @@ def requests (actual : TurnObservation source turn comparison outputs period den
   let initial := Recording.initial reading.name.process reading.name.state
   let before := initial.prepareRequest first
   let after := before.next.prepareRequest second
-  ⟨⟨initial, rfl⟩, before, after⟩
+  ⟨initial, rfl, before, after⟩
 
 namespace Requests
 
@@ -66,56 +71,56 @@ variable {actual : TurnObservation source turn comparison outputs period denomin
 
 /-- Both retained replies pay their own original positive squared-error requests. -/
 theorem accurate (completed : actual.Requests first second) :
-    completed.2.1.occurrence.reply.radiusSq < first.targetSq ∧
-      completed.2.2.occurrence.reply.radiusSq < second.targetSq := by
+    completed.before.occurrence.reply.radiusSq < first.targetSq ∧
+      completed.after.occurrence.reply.radiusSq < second.targetSq := by
   constructor
-  · have paid := completed.2.1.occurrence.accurate
-    rewrite [completed.2.1.questionEq] at paid
+  · have paid := completed.before.occurrence.accurate
+    rewrite [completed.before.questionEq] at paid
     exact paid
-  · have paid := completed.2.2.occurrence.accurate
-    rewrite [completed.2.2.questionEq] at paid
+  · have paid := completed.after.occurrence.accurate
+    rewrite [completed.after.questionEq] at paid
     exact paid
 
 /-- The exact final occurrence list contains the same two retained results in execution order. -/
 theorem occurrences (completed : actual.Requests first second) :
-    completed.2.2.next.occurrences =
-      [completed.2.1.occurrence, completed.2.2.occurrence] := by
-  have empty : completed.1.val.occurrences = [] :=
-    congrArg Recording.occurrences completed.1.property
-  exact completed.2.2.occurrencesEq.trans
-    ((congrArg (fun entries => entries ++ [completed.2.2.occurrence])
-      completed.2.1.occurrencesEq).trans
-      (congrArg (fun entries => (entries ++ [completed.2.1.occurrence]) ++
-        [completed.2.2.occurrence]) empty))
+    completed.after.next.occurrences =
+      [completed.before.occurrence, completed.after.occurrence] := by
+  have empty : completed.initial.occurrences = [] :=
+    congrArg Recording.occurrences completed.initial_eq
+  exact completed.after.occurrencesEq.trans
+    ((congrArg (fun entries => entries ++ [completed.after.occurrence])
+      completed.before.occurrencesEq).trans
+      (congrArg (fun entries => (entries ++ [completed.before.occurrence]) ++
+        [completed.after.occurrence]) empty))
 
 /-- The retained successor path records the two original requests, including repeated or differently ordered targets. -/
 theorem path (completed : actual.Requests first second) :
-    completed.2.2.next.current.path = [first, second] := by
-  have empty : completed.1.val.current.path = [] :=
-    congrArg (fun recording => recording.current.path) completed.1.property
-  exact completed.2.2.pathEq.trans
-    ((congrArg (fun entries => entries ++ [second]) completed.2.1.pathEq).trans
+    completed.after.next.current.path = [first, second] := by
+  have empty : completed.initial.current.path = [] :=
+    congrArg (fun recording => recording.current.path) completed.initial_eq
+  exact completed.after.pathEq.trans
+    ((congrArg (fun entries => entries ++ [second]) completed.before.pathEq).trans
       (congrArg (fun entries => (entries ++ [first]) ++ [second]) empty))
 
 /-- The first transition refines the same completed reading's original state. -/
 theorem first_state (completed : actual.Requests first second) :
-    completed.2.1.snapshot.state = actual.reading.name.process.refine actual.reading.name.state
+    completed.before.snapshot.state = actual.reading.name.process.refine actual.reading.name.state
       first.targetSq first.positive := by
-  have same := (congrArg (fun snapshot => snapshot.state) completed.2.1.snapshotEq).trans
-    (completed.1.val.current.request_state first)
-  have initial : completed.1.val.current.state = actual.reading.name.state :=
-    congrArg (fun recording => recording.current.state) completed.1.property
+  have same := (congrArg (fun snapshot => snapshot.state) completed.before.snapshotEq).trans
+    (completed.initial.current.request_state first)
+  have initial : completed.initial.current.state = actual.reading.name.state :=
+    congrArg (fun recording => recording.current.state) completed.initial_eq
   exact same.trans (congrArg (fun state => actual.reading.name.process.refine state
     first.targetSq first.positive) initial)
 
 /-- The second transition consumes the exact first cached snapshot rather than replaying its request. -/
 theorem second_state (completed : actual.Requests first second) :
-    completed.2.2.snapshot.state = actual.reading.name.process.refine completed.2.1.snapshot.state
+    completed.after.snapshot.state = actual.reading.name.process.refine completed.before.snapshot.state
       second.targetSq second.positive := by
-  exact ((congrArg (fun snapshot => snapshot.state) completed.2.2.snapshotEq).trans
-    (completed.2.1.next.current.request_state second)).trans
+  exact ((congrArg (fun snapshot => snapshot.state) completed.after.snapshotEq).trans
+    (completed.before.next.current.request_state second)).trans
       (congrArg (fun state => actual.reading.name.process.refine state second.targetSq second.positive)
-        (congrArg (fun snapshot => snapshot.state) completed.2.1.currentEq))
+        (congrArg (fun snapshot => snapshot.state) completed.before.currentEq))
 
 end Requests
 

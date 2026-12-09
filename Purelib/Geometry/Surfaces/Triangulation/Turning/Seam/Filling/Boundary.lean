@@ -130,33 +130,35 @@ abbrev CoordinateBuilder {first last : Fin faceCount} {word : Word common first 
     (retained : Transport bank word) :=
   (vector : Point Rational) → (nonzero : vector ≠ ⟨0, 0⟩) → retained.Coordinates vector nonzero
 
+section
+
+attribute [local irreducible] Purelib.Geometry.Plane.Metric.Gram.turn
+  Purelib.Geometry.Plane.Metric.Gram.pairing Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add
+
+set_option genInjectivity false in
 /-- A materialized original boundary transport and its independent coordinate builder retain their original filling.
 
-This exact dependent pair reuses Transport and coordinate refinements. Its
+This nominal structure reuses Transport and coordinate refinements. Its
 builder closes over already materialized original child products and inverses;
 its equality preserves the complete original transport, and its scanner law
 is derived from the retained original pieces rather than supplied as admission.
 -/
-abbrev Realizer {base : Fin faceCount} {word : Word common base base} (filling : Filling bank word) :=
-  PSigma fun retained : Transport bank word => PProd (retained = filling.transport)
-    (PSigma fun build : CoordinateBuilder retained => ∀ vector nonzero, (build vector nonzero).2.turn = filling.turn)
+structure Realizer {base : Fin faceCount} {word : Word common base base} (filling : Filling bank word) where
+  /-- Read the same stored original whole-boundary transport without reconstructing a product. -/
+  transport : Transport bank word
+  /-- The retained whole-boundary transport is exactly the original filling's complete transport. -/
+  transport_eq : transport = filling.transport
+  /-- Execute the retained original coordinate builder using its already stored original child transports. -/
+  build : CoordinateBuilder transport
+  /-- The actual original boundary scanner derives the same independently compared filling displacement. -/
+  build_turn : ∀ (vector : Point Rational) (nonzero : vector ≠ ⟨0, 0⟩),
+    (build vector nonzero).2.turn = filling.turn
+
+end
 
 namespace Realizer
 
 variable {base : Fin faceCount} {word : Word common base base} {filling : Filling bank word}
-
-/-- Read the same stored original whole-boundary transport without reconstructing a product. -/
-@[expose] def transport (value : Realizer filling) : Transport bank word := value.1
-
-/-- The retained whole-boundary transport is exactly the original filling's complete transport. -/
-theorem transport_eq (value : Realizer filling) : value.transport = filling.transport := value.2.1
-
-/-- Execute the retained original coordinate builder using its already stored original child transports. -/
-@[expose] def build (value : Realizer filling) : CoordinateBuilder value.transport := value.2.2.1
-
-/-- The actual original boundary scanner derives the same independently compared filling displacement. -/
-theorem build_turn (value : Realizer filling) (vector : Point Rational) (nonzero : vector ≠ ⟨0, 0⟩) :
-    (value.build vector nonzero).2.turn = filling.turn := value.2.2.2 vector nonzero
 
 /-- The independently realized boundary totals its same signed original enclosed vertex defects. -/
 theorem build_defects (value : Realizer filling) (vector : Point Rational) (nonzero : vector ≠ ⟨0, 0⟩) :

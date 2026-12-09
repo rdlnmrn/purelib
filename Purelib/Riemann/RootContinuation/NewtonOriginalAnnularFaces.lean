@@ -31,7 +31,7 @@ open Purelib.Data.List
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
 open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace BranchHole)
+open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace BranchHole FaceSplit)
 open Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell Interval)
 open Purelib.Polynomial.Geometry.Grid.CellBoundary (sumValues sumValues_congr sumValues_zero sumValues_add EdgeValues)
 open Purelib.Polynomial.Geometry.Grid.CellBoundary.EdgeValues
@@ -168,8 +168,8 @@ theorem sum_balance (annulus : OriginalAnnularFaces grid index) (value : Cell cu
       sumValues value annulus.window.cells := by
   rw [annulus.faces_eq, annulus.window.cells_eq, sumValues_filter,
     sumValues_filter]
-  have balance := grid.faces.split.sum_eq (fun cell => if cell.box.Refines (original.cell index).box then value cell
-    else 0)
+  have balance := FaceSplit.sum_eq (fun cell => if cell.box.Refines (original.cell index).box then value cell
+    else 0) grid.faces.split
   rw [← grid.faces.regulars_eq, ← grid.faces.holes_eq, hole_sum] at balance
   exact balance
 

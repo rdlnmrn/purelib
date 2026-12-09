@@ -4,7 +4,7 @@ public import Purelib.RationalFunctions.Curve.Canonical.Line.Weights
 public import Purelib.Integration.Program.Gaussian.Admission
 public import Purelib.Integration.Polynomial.Gaussian.Cell.Primitive
 public import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
-public import Purelib.Integration.Partition.Interval.Chain
+public import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Integration.Program.Gaussian.Admission.Reparameterization
@@ -540,36 +540,36 @@ public theorem weighted_subsegment_cell_sample_le_of_geometry {parameter : Ratio
     (a b weightedFirst weightedLast : Canonical) (first last initial terminal : Rational)
     {curve : RationalCurve} {start stop : Rational}
     (whole : Prepared (segment a b) 0 1) (part : Prepared curve start stop)
-    (first_eq : weightedFirst = ⟨initial * ((segment a b).point first).re,
-      initial * ((segment a b).point first).im⟩)
-    (last_eq : weightedLast = ⟨terminal * ((segment a b).point last).re,
-      terminal * ((segment a b).point last).im⟩)
-    (initialInside : 0 ≤ first ∧ first ≤ 1) (terminalInside : 0 ≤ last ∧ last ≤ 1)
-    (actualMatrix : Matrix2 Rational) (matrixOriginal : actualMatrix = Parameter.endpointWeights initial terminal)
-    (parameterPositive : 0 < parameter) (initialPositive : 0 < initial) (terminalPositive : 0 < terminal)
-    (floor tangentBound remainderBound : Rational) (floorOriginal : floor = min initial terminal)
-    (tangentOriginal : tangentBound = actualMatrix.determinant ^ 2 / floor ^ 4)
-    (remainderOriginal : remainderBound = (actualMatrix.determinant * actualMatrix.c) ^ 2 / floor ^ 6)
-    (wholeProgram target : RefinementProgram) (admitted : target.Admits (part.turningCoefficient parameter))
-
-    (pointOriginal : ∀ time, 0 ≤ time → time ≤ 1 →
+    (actualMatrix : Matrix2 Rational) (floor tangentBound remainderBound : Rational)
+    (wholeProgram target : RefinementProgram) (stage : Nat) (cell : CellModel)
+    (primitive : DensePrimitive (Primitive.displacedPolynomial cell) Primitive.unitBox) :
+    weightedFirst = ⟨initial * ((segment a b).point first).re, initial * ((segment a b).point first).im⟩ →
+    weightedLast = ⟨terminal * ((segment a b).point last).re, terminal * ((segment a b).point last).im⟩ →
+    (0 ≤ first ∧ first ≤ 1) → (0 ≤ last ∧ last ≤ 1) →
+    actualMatrix = Parameter.endpointWeights initial terminal →
+    0 < parameter → 0 < initial → 0 < terminal → floor = min initial terminal →
+    tangentBound = actualMatrix.determinant ^ 2 / floor ^ 4 →
+    remainderBound = (actualMatrix.determinant * actualMatrix.c) ^ 2 / floor ^ 6 →
+    target.Admits (part.turningCoefficient parameter) →
+    (∀ time, 0 ≤ time → time ≤ 1 →
       part.position parameter (start + (stop - start) * time) =
         ⟨weightedFirst.re + time * (weightedLast.re - weightedFirst.re),
-          weightedFirst.im + time * (weightedLast.im - weightedFirst.im)⟩)
-    (velocityOriginal : ∀ time, 0 ≤ time → time ≤ 1 →
+          weightedFirst.im + time * (weightedLast.im - weightedFirst.im)⟩) →
+    (∀ time, 0 ≤ time → time ≤ 1 →
       Pair.scale (stop - start) (part.tangent parameter (start + (stop - start) * time)) =
-        ⟨weightedLast.re - weightedFirst.re, weightedLast.im - weightedFirst.im⟩)
-    (wholeNonzero : ∀ time, 0 ≤ time → time ≤ 1 → whole.position parameter time ≠ 0)
-    (stage : Nat) (cell : CellModel) (singleton : (wholeProgram.model stage).cells = [cell])
-    (paid : ∀ time, 0 ≤ time → time ≤ 1 → Norm.Basic.normSq
+        ⟨weightedLast.re - weightedFirst.re, weightedLast.im - weightedFirst.im⟩) →
+    (∀ time, 0 ≤ time → time ≤ 1 → whole.position parameter time ≠ 0) →
+    (wholeProgram.model stage).cells = [cell] →
+    (∀ time, 0 ≤ time → time ≤ 1 → Norm.Basic.normSq
       (cell.displacement * Evaluation.eval cell.polynomial ⟨time, 0⟩ -
-        whole.turningCoefficient parameter time) ≤ cell.weightedAllowance)
-    (primitive : DensePrimitive (Primitive.displacedPolynomial cell) Primitive.unitBox)
-    (primitiveOriginal : primitive =
-      DensePrimitive.ofPolynomial (Primitive.displacedPolynomial cell) Primitive.unitBox) :
+        whole.turningCoefficient parameter time) ≤ cell.weightedAllowance) →
+    primitive = DensePrimitive.ofPolynomial (Primitive.displacedPolynomial cell) Primitive.unitBox →
     Norm.Basic.normSq (primitive.value.eval (⟨last, 0⟩ : Canonical) -
       primitive.value.eval (⟨first, 0⟩ : Canonical) - (target.model stage).integralSample) ≤
       quarterRadius (4 * ((last - first) ^ 2 * tangentBound * wholeProgram.errorScale + target.errorScale)) stage := by
+  intro first_eq last_eq initialInside terminalInside matrixOriginal parameterPositive initialPositive terminalPositive
+    floorOriginal tangentOriginal remainderOriginal admitted pointOriginal velocityOriginal wholeNonzero
+    singleton paid primitiveOriginal
   have floorPositive : 0 < floor :=
     (Order.Basic.lt_min initialPositive terminalPositive).trans_eq floorOriginal.symm
   have floorAt (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
@@ -663,32 +663,32 @@ comparison is selected or constructed by this estimate.
 public theorem weighted_subsegment_cell_sample_le {parameter : Rational}
     (a b weightedFirst weightedLast : Canonical) (first last initial terminal : Rational)
     (whole : Prepared (segment a b) 0 1) (part : Prepared (segment weightedFirst weightedLast) 0 1)
-    (first_eq : weightedFirst = ⟨initial * ((segment a b).point first).re,
-      initial * ((segment a b).point first).im⟩)
-    (last_eq : weightedLast = ⟨terminal * ((segment a b).point last).re,
-      terminal * ((segment a b).point last).im⟩)
-    (initialInside : 0 ≤ first ∧ first ≤ 1) (terminalInside : 0 ≤ last ∧ last ≤ 1)
-    (actualMatrix : Matrix2 Rational) (matrixOriginal : actualMatrix = Parameter.endpointWeights initial terminal)
-    (parameterPositive : 0 < parameter) (initialPositive : 0 < initial) (terminalPositive : 0 < terminal)
-    (floor tangentBound remainderBound : Rational) (floorOriginal : floor = min initial terminal)
-    (tangentOriginal : tangentBound = actualMatrix.determinant ^ 2 / floor ^ 4)
-    (remainderOriginal : remainderBound = (actualMatrix.determinant * actualMatrix.c) ^ 2 / floor ^ 6)
-    (wholeProgram target : RefinementProgram) (admitted : target.Admits (part.turningCoefficient parameter))
-    (wholeNonzero : ∀ time, 0 ≤ time → time ≤ 1 → whole.position parameter time ≠ 0)
-    (stage : Nat) (cell : CellModel) (singleton : (wholeProgram.model stage).cells = [cell])
-    (paid : ∀ time, 0 ≤ time → time ≤ 1 → Norm.Basic.normSq
+    (actualMatrix : Matrix2 Rational) (floor tangentBound remainderBound : Rational)
+    (wholeProgram target : RefinementProgram) (stage : Nat) (cell : CellModel)
+    (primitive : DensePrimitive (Primitive.displacedPolynomial cell) Primitive.unitBox) :
+    weightedFirst = ⟨initial * ((segment a b).point first).re, initial * ((segment a b).point first).im⟩ →
+    weightedLast = ⟨terminal * ((segment a b).point last).re, terminal * ((segment a b).point last).im⟩ →
+    (0 ≤ first ∧ first ≤ 1) → (0 ≤ last ∧ last ≤ 1) →
+    actualMatrix = Parameter.endpointWeights initial terminal →
+    0 < parameter → 0 < initial → 0 < terminal → floor = min initial terminal →
+    tangentBound = actualMatrix.determinant ^ 2 / floor ^ 4 →
+    remainderBound = (actualMatrix.determinant * actualMatrix.c) ^ 2 / floor ^ 6 →
+    target.Admits (part.turningCoefficient parameter) →
+    (∀ time, 0 ≤ time → time ≤ 1 → whole.position parameter time ≠ 0) →
+    (wholeProgram.model stage).cells = [cell] →
+    (∀ time, 0 ≤ time → time ≤ 1 → Norm.Basic.normSq
       (cell.displacement * Evaluation.eval cell.polynomial ⟨time, 0⟩ -
-        whole.turningCoefficient parameter time) ≤ cell.weightedAllowance)
-    (primitive : DensePrimitive (Primitive.displacedPolynomial cell) Primitive.unitBox)
-    (primitiveOriginal : primitive =
-      DensePrimitive.ofPolynomial (Primitive.displacedPolynomial cell) Primitive.unitBox) :
+        whole.turningCoefficient parameter time) ≤ cell.weightedAllowance) →
+    primitive = DensePrimitive.ofPolynomial (Primitive.displacedPolynomial cell) Primitive.unitBox →
     Norm.Basic.normSq (primitive.value.eval (⟨last, 0⟩ : Canonical) -
       primitive.value.eval (⟨first, 0⟩ : Canonical) - (target.model stage).integralSample) ≤
       quarterRadius (4 * ((last - first) ^ 2 * tangentBound * wholeProgram.errorScale + target.errorScale)) stage := by
+  intro first_eq last_eq initialInside terminalInside matrixOriginal parameterPositive initialPositive terminalPositive
+    floorOriginal tangentOriginal remainderOriginal admitted wholeNonzero singleton paid primitiveOriginal
   apply weighted_subsegment_cell_sample_le_of_geometry a b weightedFirst weightedLast first last initial terminal
-    whole part first_eq last_eq initialInside terminalInside actualMatrix matrixOriginal parameterPositive
-    initialPositive terminalPositive floor tangentBound remainderBound floorOriginal tangentOriginal remainderOriginal
-    wholeProgram target admitted ?_ ?_ wholeNonzero stage cell singleton paid primitive primitiveOriginal
+    whole part actualMatrix floor tangentBound remainderBound wholeProgram target stage cell primitive
+    first_eq last_eq initialInside terminalInside matrixOriginal parameterPositive initialPositive terminalPositive
+    floorOriginal tangentOriginal remainderOriginal admitted ?_ ?_ wholeNonzero singleton paid primitiveOriginal
   · intro time _ _
     dsimp only [Prepared.position]
     rewrite [show (0 : Rational) + (1 - 0) * time = time by ring1, segment_point]

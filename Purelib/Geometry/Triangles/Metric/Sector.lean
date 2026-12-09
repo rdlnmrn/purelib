@@ -1,4 +1,5 @@
 module
+public import Purelib.Geometry.Plane.Sector.Splitting
 import Purelib.Algebra.Quadratic.Pair.Parameter
 import Purelib.Geometry.Rational.Plane.Turn.Lifted.Parameter
 import Purelib.Geometry.Plane.Point.Vector
@@ -8,7 +9,7 @@ import Purelib.Geometry.Rational.Plane.Turn.Lifted.Sum
 import Purelib.Geometry.Triangles.Metric
 public import Purelib.Integration.Partition.Unit.Common
 import Purelib.Integration.Partition.Unit.Basic
-import Purelib.Integration.Partition.Interval
+import Purelib.Data.Rat.Interval.Partition
 import Purelib.Data.List.Map
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -18,7 +19,7 @@ import Purelib.Data.List.Flatten
 import Purelib.Data.Vector.Dependent
 
 public import Purelib.Geometry.Triangles.Metric.Refinement
-public import Purelib.Geometry.Triangles.Metric.Isometry
+import Purelib.Geometry.Triangles.Metric.Isometry
 import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Data.Rat.Fraction.Order.PositiveMul
 import Purelib.Tactic.Ring
@@ -64,6 +65,18 @@ variable {sourceForm middleForm targetForm : Gram Rational}
   {source : Sector sourceForm} {middle : Sector middleForm} {target : Sector targetForm}
 
 set_option genInjectivity false in
+/-- One retained positive rational ray-scaling correspondence under a linear chart map. -/
+structure RayScaling (matrix : Matrix2 Rational) (sourceRay targetRay : Point Rational) where
+  /-- The retained positive source-ray scale factor. -/
+  factor : Rational
+  /-- The retained ray scale factor is strictly positive. -/
+  positive : 0 < factor
+  /-- The target ray equals the scaled linear image of the source ray. -/
+  ray_eq : targetRay = ⟨factor * (transform matrix sourceRay).x, factor * (transform matrix sourceRay).y⟩
+
+constructive_injectivity RayScaling
+
+set_option genInjectivity false in
 /-- An actual oriented isometry of the two original half-open sectors, with independent positive ray factors.
 
 Both original Corner views remain indices. The retained matrix and Gram
@@ -76,24 +89,38 @@ structure Isometry (source : Sector sourceForm) (target : Sector targetForm) whe
   map : Matrix2.Invertible Rational
   /-- The same matrix is an actual oriented isometry between the original Gram owners. -/
   change : Gram.Isometry sourceForm targetForm map
-  /-- The actual target outgoing vector retains its positive source-ray factor. -/
-  leftFactor : Rational
-  /-- The retained outgoing-ray factor is strictly positive. -/
-  left_positive : 0 < leftFactor
-  /-- The actual target incoming vector retains its positive source-ray factor. -/
-  rightFactor : Rational
-  /-- The retained incoming-ray factor is strictly positive. -/
-  right_positive : 0 < rightFactor
-  /-- The outgoing vector equation uses the same original source cache and supplied matrix. -/
-  left_eq : target.corner.left = ⟨leftFactor * (transform map.matrix source.corner.left).x,
-    leftFactor * (transform map.matrix source.corner.left).y⟩
-  /-- The incoming vector equation uses the same original source cache and supplied matrix. -/
-  right_eq : target.corner.right = ⟨rightFactor * (transform map.matrix source.corner.right).x,
-    rightFactor * (transform map.matrix source.corner.right).y⟩
+  /-- The outgoing-ray positive scaling correspondence. -/
+  left : RayScaling map.matrix source.corner.left target.corner.left
+  /-- The incoming-ray positive scaling correspondence. -/
+  right : RayScaling map.matrix source.corner.right target.corner.right
 
 constructive_injectivity Isometry
 
 namespace Isometry
+
+/-- The actual target outgoing vector retains its positive source-ray factor. -/
+abbrev leftFactor (value : Isometry source target) : Rational := value.left.factor
+
+/-- The retained outgoing-ray factor is strictly positive. -/
+theorem left_positive (value : Isometry source target) : 0 < value.leftFactor := value.left.positive
+
+/-- The actual target incoming vector retains its positive source-ray factor. -/
+abbrev rightFactor (value : Isometry source target) : Rational := value.right.factor
+
+/-- The retained incoming-ray factor is strictly positive. -/
+theorem right_positive (value : Isometry source target) : 0 < value.rightFactor := value.right.positive
+
+/-- The outgoing vector equation uses the same original source cache and supplied matrix. -/
+theorem left_eq (value : Isometry source target) :
+    target.corner.left = ⟨value.leftFactor * (transform value.map.matrix source.corner.left).x,
+      value.leftFactor * (transform value.map.matrix source.corner.left).y⟩ :=
+  value.left.ray_eq
+
+/-- The incoming vector equation uses the same original source cache and supplied matrix. -/
+theorem right_eq (value : Isometry source target) :
+    target.corner.right = ⟨value.rightFactor * (transform value.map.matrix source.corner.right).x,
+      value.rightFactor * (transform value.map.matrix source.corner.right).y⟩ :=
+  value.right.ray_eq
 
 /-- Adopt positive rescalings of the same original rays in two charts with the same retained Gram form.
 
@@ -109,15 +136,17 @@ including distinct scale factors at an inherited edge endpoint.
   cases same
   let map := Matrix2.Invertible.identity (by decide : (1 : Rational) ≠ 0)
   let change := Gram.Isometry.identity sourceForm map rfl
-  exact ⟨map, change, leftFactor, left_positive, rightFactor, right_positive,
-    (by
-      have matrix : map.matrix = Matrix2.identity := rfl
-      rewrite [matrix, transform_identity]
-      exact left_eq),
-    (by
-      have matrix : map.matrix = Matrix2.identity := rfl
-      rewrite [matrix, transform_identity]
-      exact right_eq)⟩
+  exact ⟨map, change,
+    ⟨leftFactor, left_positive,
+      (by
+        have matrix : map.matrix = Matrix2.identity := rfl
+        rewrite [matrix, transform_identity]
+        exact left_eq)⟩,
+    ⟨rightFactor, right_positive,
+      (by
+        have matrix : map.matrix = Matrix2.identity := rfl
+        rewrite [matrix, transform_identity]
+        exact right_eq)⟩⟩
 
 /-- Retain the same original cached sector through its identity coordinate isometry. -/
 @[expose] def identity (sector : Sector sourceForm) : Isometry sector sector :=
@@ -132,7 +161,7 @@ including distinct scale factors at an inherited edge endpoint.
       leftFactor * (transform map.matrix source.corner.left).y⟩)
     (right_eq : target.corner.right = ⟨rightFactor * (transform map.matrix source.corner.right).x,
       rightFactor * (transform map.matrix source.corner.right).y⟩) : Isometry source target :=
-  ⟨map, change, leftFactor, left_positive, rightFactor, right_positive, left_eq, right_eq⟩
+  ⟨map, change, ⟨leftFactor, left_positive, left_eq⟩, ⟨rightFactor, right_positive, right_eq⟩⟩
 
 /-- The actual target corner pair is the supplied parameter image times both retained positive ray factors. -/
 theorem turn (value : Isometry source target) : target.corner.turn =

@@ -571,7 +571,7 @@ private theorem rays (index : Fin 3) :
       ((originalCorner_fields index).2.1.trans same.2.symm)⟩
 
 /-- All three nominal corner views keep the same actual inner-boundary physical vertex. -/
-private theorem center (index : Fin 3) : (view saved index).1 = positions 3 := by
+private theorem center (index : Fin 3) : (view saved index).base = positions 3 := by
   change (inputs (occurrences index).face).points (occurrences index).position = positions 3
   rcases Cases.three index with index | index | index <;> cases index
   all_goals decide
@@ -801,7 +801,7 @@ private theorem field_reading (metric : Field) (admitted : metric.Admitted (posi
     (datum : Field.Differential metric (positions 3) admitted) :
     let actual := pointwiseCorners datum.form
     datum.form = metric.formAt (positions 3) ∧
-      (∀ index : Fin 3, (view actual index).1 = positions 3) ∧
+      (∀ index : Fin 3, (view actual index).base = positions 3) ∧
       (List.ofFn occurrences).reverse = (Surface.Annulus.orders 3).corners ∧
       (pointwiseEndpoint datum.positive actual).value =
         Direction.normalizedPair (⟨datum.form.matrix.b, -1⟩ : Pair Rational datum.form.determinant) ∧

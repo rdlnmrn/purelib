@@ -9,7 +9,7 @@ import Purelib.Data.Nat.Positive
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Power.Gaussian
-import Purelib.Polynomial.Power.Gaussian.Progressive.Coefficients
+import Purelib.Polynomial.Power.Gaussian.Reference
 import Purelib.Polynomial.Power.Gaussian.Squarefree
 import Purelib.RootIsolation.Exact.Basic
 import Purelib.RootIsolation.Exact.Ownership.Basic
@@ -26,46 +26,24 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 import Purelib.RootIsolation.Owner.Local.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 
-open Purelib.Polynomial.Power.Gaussian.Progressive
+/-! Injective finite owner matching between transported and independent target tracks for unit-circle moves. -/
 
-open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Data.Nat.Positive (RootDegree)
-open Purelib.RootIsolation.Power.Unit.Move.Budget (UnitMoveSmall)
-
-open Purelib.Data.Gaussian.Norm.Basic (normSq)
-
-open Purelib
-
-open Purelib.Data
-
-open Purelib.Polynomial
-
-open Purelib.RootIsolation
-
-section
 public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
 
 namespace Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Matching
 
+open Purelib.Polynomial.Power.Gaussian
+open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Data.Nat.Positive (RootDegree)
+open Purelib.RootIsolation.Power.Unit.Move.Budget (UnitMoveSmall)
+open Purelib.Data.Gaussian.Norm.Basic (normSq)
+open Purelib
+open Purelib.Data
+open Purelib.Polynomial
+open Purelib.RootIsolation
 open Purelib.Data.Gaussian
 
 /-- The independently constructed target tracks have the same retained count as the target robust chamber. -/
@@ -74,7 +52,7 @@ theorem unitTargetTrackCountEq
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value) :
     (Power.Isolation.isolationResult (Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit) degree
         degreeAtLeastTwo).boxes.isolation.tracks.length =
-      (Coefficients.coefficientTable target degree).degree := by
+      (Power.Gaussian.reference target degree).degree := by
   calc
     (Power.Isolation.isolationResult (Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit) degree
         degreeAtLeastTwo).boxes.isolation.tracks.length =
@@ -82,33 +60,8 @@ theorem unitTargetTrackCountEq
       (Power.Isolation.isolationResult (Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit) degree
         degreeAtLeastTwo).boxes.isolation.tracks_length
     _ = degree.value := Power.Gaussian.rootPolynomial_degree target degree
-    _ = (Coefficients.coefficientTable target degree).degree :=
-      (Coefficients.coefficientTable_degree target degree).symm
-end Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Matching
-
-end
-
-section
-public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Matching
-
-open Purelib.Data.Gaussian
+    _ = (Power.Gaussian.reference target degree).degree :=
+      (Power.Gaussian.reference_degree target degree).symm
 
 /-- The indexed independent target track retains exactly the corresponding robust chamber owner box. -/
 @[simp] theorem unitTargetTrack_get_box_eq_chamber_owner
@@ -128,31 +81,6 @@ open Purelib.Data.Gaussian
     FTA.Squarefree.AdapterResult.trackAt, Exact.Basic.Output.trackAt,
     Exact.Basic.Output.trackIndex]
   rfl
-end Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Matching
-
-end
-
-section
-public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Matching
-
-open Purelib.Data.Gaussian
 
 /-- Select target owners for the original transported tracks using their retained refinement witnesses. -/
 @[expose] def unitTransportedOwnerSelection
@@ -160,7 +88,7 @@ open Purelib.Data.Gaussian
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
     (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
-    (index : Fin (Coefficients.coefficientTable target degree).degree) :
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
     Exact.Ownership.Basic.OwnerSelection
       (Power.Isolation.isolationResult (Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit) degree
         degreeAtLeastTwo).boxes.isolation
@@ -172,31 +100,6 @@ open Purelib.Data.Gaussian
         small index)
       (Move.Track.unitTransportedFrameTrack_supported sourceUnit targetUnit degree
         degreeAtLeastTwo small index)
-end Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Matching
-
-end
-
-section
-public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Matching
-
-open Purelib.Data.Gaussian
 
 /-- Read the original finite owner-assignment map from transported tracks to independent target owners. -/
 @[expose] def unitRebaseMap
@@ -204,36 +107,11 @@ open Purelib.Data.Gaussian
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
     (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo) :
-    Fin (Coefficients.coefficientTable target degree).degree →
-      Fin (Coefficients.coefficientTable target degree).degree := fun index =>
+    Fin (Power.Gaussian.reference target degree).degree →
+      Fin (Power.Gaussian.reference target degree).degree := fun index =>
   Fin.cast (unitTargetTrackCountEq targetUnit degree degreeAtLeastTwo)
     (unitTransportedOwnerSelection sourceUnit targetUnit degree degreeAtLeastTwo
       small index).owner
-end Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Matching
-
-end
-
-section
-public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Matching
-
-open Purelib.Data.Gaussian
 
 /-- The original transported-to-target owner assignment is injective. -/
 theorem unitRebaseMap_injective
@@ -246,7 +124,7 @@ theorem unitRebaseMap_injective
   let output :=
     (Power.Isolation.isolationResult (Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit) degree
       degreeAtLeastTwo).boxes.isolation
-  let family : Fin (Coefficients.coefficientTable target degree).degree →
+  let family : Fin (Power.Gaussian.reference target degree).degree →
       Track.Basic.WindingOneTrack (Power.Gaussian.rootPolynomial target degree)
         (Dense.Gaussian.Bounds.RootRadius.Box.largeSquareBox (Power.Gaussian.rootPolynomial target
           degree))
@@ -278,31 +156,6 @@ theorem unitRebaseMap_injective
   apply Fin.ext
   simpa only [-eq_self, -iff_self, unitRebaseMap, Fin.val_cast] using
     congrArg (fun index => index.val) equal
-end Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Matching
-
-end
-
-section
-public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Matching
-
-open Purelib.Data.Gaussian
 
 /-- Construct the finite bijective matching from the original injective owner assignment. -/
 @[expose] def unitRebaseMatching
@@ -311,36 +164,11 @@ open Purelib.Data.Gaussian
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
     (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo) :
     Data.Fin.Bijection
-      (Coefficients.coefficientTable target degree).degree
-      (Coefficients.coefficientTable target degree).degree :=
+      (Power.Gaussian.reference target degree).degree
+      (Power.Gaussian.reference target degree).degree :=
   Data.Fin.Bijection.ofInjectiveEndomap
     (unitRebaseMap sourceUnit targetUnit degree degreeAtLeastTwo small)
     (unitRebaseMap_injective sourceUnit targetUnit degree degreeAtLeastTwo small)
-end Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Matching
-
-end
-
-section
-public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Matching
-
-open Purelib.Data.Gaussian
 
 /-- The rebase matching's forward map is exactly the original retained owner-assignment map. -/
 @[simp] theorem unitRebaseMatching_forward
@@ -348,12 +176,13 @@ open Purelib.Data.Gaussian
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
     (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
-    (index : Fin (Coefficients.coefficientTable target degree).degree) :
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
     (unitRebaseMatching sourceUnit targetUnit degree degreeAtLeastTwo
       small).forward
         index =
       unitRebaseMap sourceUnit targetUnit degree degreeAtLeastTwo small index :=
   rfl
+
 end Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Matching
 
 end

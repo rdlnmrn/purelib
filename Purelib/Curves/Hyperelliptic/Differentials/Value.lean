@@ -1,10 +1,9 @@
 module
-public import Purelib.Approximation.Gaussian.Name.Coherent.Division.Equivalence
+public import Purelib.Approximation.Gaussian.Name.Coherent.Division.Power
 import Purelib.Data.Gaussian.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Apart
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 public import Purelib.Approximation.Gaussian.Name.Coherent.Power
 public import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -58,10 +57,10 @@ def differentialValue {genus : Nat}
     (sheetValue : Coherent.CoherentNamed)
     (apart : Named.Apart sheetValue.name) :
     Coherent.CoherentNamed :=
-  CoherentNamed.div
+  CoherentNamed.divPower
     (Power.namedPower (Coherence.exact point)
       differential.exponent)
-    sheetValue apart
+    sheetValue apart 1
 
 /-- Replacing the division-ready sheet name by an operationally equivalent one preserves the named differential
 coefficient. Apartness is supplied separately on the two finite processes; no lower bound is transported through an
@@ -78,10 +77,10 @@ def differentialValue_respects_sheet {genus : Nat}
   let numerator := Power.namedPower
     (Coherence.exact point)
       differential.exponent
-  exact Equivalence.coherentDiv_respects
+  exact CoherentNamed.divPower.respects
     numerator numerator first second firstApart secondApart
       (NamedEquivalent.refl numerator.name)
-      equivalent
+      equivalent 1
 
 /-- The differential coefficient center bound is the point norm power divided by the retained sheet lower bound. -/
 @[simp] theorem differentialValue_centerBound {genus : Nat}

@@ -82,12 +82,14 @@ open Purelib.Data.Rat
 open Purelib.Data.List (DependentProduct)
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Riemann.RootContinuation
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
 open Purelib.Riemann.Paths
 open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath OwnerLink)
 open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
 open Purelib.Riemann.Paths.OwnerTraceReadings (OwnerTail OwnerJoin ownerApproximation)
 open Purelib.Riemann.Branches.PreparedSheetContinuation (StepRequest CachedSource)
 open Purelib.Polynomial.Geometry.ClearPath (ClearSegment)
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
 open Purelib.Polynomial.Clearance.Box.Region (RegionClearance)
 open Purelib.Approximation
@@ -98,6 +100,12 @@ open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Cells (Model)
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
+  {limit : Option AccuracyRequest}
+  {leg : Leg site parameter quarter} {coarse : Leg.TraceBudget leg}
+  {first last : Fraction.Rational} {firstInside : FixedRootBoxPath.Inside first}
+  {lastInside : FixedRootBoxPath.Inside last}
+  {reading : Reading leg.actual first firstInside} {targetReading : Reading leg.actual last lastInside}
+  {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
 
 namespace OwnerBudget
 
@@ -179,11 +187,7 @@ owner or a certificate of target agreement.
 
 namespace PrimitiveBounds
 
-variable {leg : Leg site parameter quarter} {coarse : Leg.TraceBudget leg} {clearance : SourceClearance leg}
-variable {first last : Fraction.Rational} {firstInside : FixedRootBoxPath.Inside first}
-variable {lastInside : FixedRootBoxPath.Inside last}
-variable {reading : Reading leg.actual first firstInside} {targetReading : Reading leg.actual last lastInside}
-variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
+variable {clearance : SourceClearance leg}
 
 /-- Consume the same complete numerical primitive cache on an actual retained chord of this original Leg.
 
@@ -433,8 +437,13 @@ theorem accuracy_le_limit (leg : Leg site parameter quarter) {coarse : Leg.Trace
 
 end OwnerBudget
 
-variable {limit : Option AccuracyRequest}
+section
 
+attribute [local irreducible] OwnerBudget.accuracy
+  Entry.next CoherentRoot.StateCache.first
+  Fraction.mul Fraction.add Fraction.div
+
+set_option genInjectivity false in
 /-- The original refined TraceBudget with its actual source clearance and numerical preparation floor retained once.
 
 The coarse budget's entire original Horner cache is consumed unchanged. Its
@@ -442,16 +451,20 @@ old numerical selection is not used for owner moves. No coarse interior
 Reading or sample table is constructed. The finer table is materialized only
 after this bounded selection, retaining the original Leg's endpoint Readings.
 -/
-@[expose] def OwnerBudget (leg : Leg site parameter quarter) (coarse : Leg.TraceBudget leg)
-    (limit : optParam (Option AccuracyRequest) none) : Type :=
-  Σ clearance : OwnerBudget.SourceClearance leg,
-  Σ floor : OwnerBudget.Floor leg coarse clearance,
-    {retained : Leg.TraceBudget leg (OwnerBudget.accuracy leg floor limit) //
-      retained = Leg.TraceBudget.ofBounds leg coarse.bounds coarse.bounds_eq (OwnerBudget.accuracy leg floor limit)}
+structure OwnerBudget (leg : Leg site parameter quarter) (coarse : Leg.TraceBudget leg)
+    (limit : optParam (Option AccuracyRequest) none) : Type where
+  /-- The exact original source-region clearance stored by this actual budget. -/
+  clearance : OwnerBudget.SourceClearance leg
+  /-- The actual original numerical preparation floor without recomputing it for a chord. -/
+  floor : OwnerBudget.Floor leg coarse clearance
+  /-- The same actual refined original budget and its retained bounded search. -/
+  fine : Leg.TraceBudget leg (OwnerBudget.accuracy leg floor limit)
+  /-- The complete refined budget is the original factory consuming the identical retained coarse Horner cache. -/
+  fine_eq : fine = Leg.TraceBudget.ofBounds leg coarse.bounds coarse.bounds_eq (OwnerBudget.accuracy leg floor limit)
+
+end
 
 namespace OwnerBudget
-
-variable {leg : Leg site parameter quarter} {coarse : Leg.TraceBudget leg}
 
 /-- Compute the genuine source clearance, common preparation floor and one refined finite selection. -/
 @[expose] def build (leg : Leg site parameter quarter) (coarse : Leg.TraceBudget leg)
@@ -461,7 +474,7 @@ variable {leg : Leg site parameter quarter} {coarse : Leg.TraceBudget leg}
   let floor : Floor leg coarse clearance :=
     ⟨UniformSquareRootPreparation.predictedClearance (frame leg coarse clearance) (diameter site parameter), rfl⟩
   let fine := Leg.TraceBudget.ofBounds leg coarse.bounds coarse.bounds_eq (accuracy leg floor limit)
-  ⟨clearance, floor, ⟨fine, rfl⟩⟩
+  ⟨clearance, floor, fine, rfl⟩
 
 /-- The omitted cap retains the complete original budget factory, numerical caches and bounded search. -/
 theorem build_default (leg : Leg site parameter quarter) (coarse : Leg.TraceBudget leg) :
@@ -471,22 +484,8 @@ theorem build_default (leg : Leg site parameter quarter) (coarse : Leg.TraceBudg
     let floor : Floor leg coarse clearance :=
       ⟨UniformSquareRootPreparation.predictedClearance (frame leg coarse clearance) (diameter site parameter), rfl⟩
     let fine := Leg.TraceBudget.ofBounds leg coarse.bounds coarse.bounds_eq (accuracy leg floor)
-    ⟨clearance, floor, ⟨fine, rfl⟩⟩
+    ⟨clearance, floor, fine, rfl⟩
       : OwnerBudget leg coarse) := rfl
-
-/-- Read the exact original source-region clearance stored by this actual budget. -/
-@[expose] def clearance (budget : OwnerBudget leg coarse limit) : SourceClearance leg := budget.1
-
-/-- Read the actual original numerical preparation floor without recomputing it for a chord. -/
-@[expose] def floor (budget : OwnerBudget leg coarse limit) : Floor leg coarse budget.clearance := budget.2.1
-
-/-- Read the same actual refined original budget and its retained bounded search. -/
-@[expose] def fine (budget : OwnerBudget leg coarse limit) : Leg.TraceBudget leg (accuracy leg budget.floor limit) :=
-  budget.2.2.val
-
-/-- The complete refined budget is the original factory consuming the identical retained coarse Horner cache. -/
-theorem fine_eq (budget : OwnerBudget leg coarse limit) : budget.fine =
-    Leg.TraceBudget.ofBounds leg coarse.bounds coarse.bounds_eq (accuracy leg budget.floor limit) := budget.2.2.property
 
 /-- Every chord consumes the identical whole Horner cache rather than recomputing the original fold. -/
 theorem fine_bounds (budget : OwnerBudget leg coarse limit) : budget.fine.bounds = coarse.bounds := by
@@ -585,16 +584,6 @@ theorem floor_le_prepared (budget : OwnerBudget leg coarse limit)
       (mode := .region) (request := OwnerBudget.request leg.regular)
       (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source)
       cached)
-
-end OwnerBudget
-
-namespace OwnerBudget
-
-variable {leg : Leg site parameter quarter} {coarse : Leg.TraceBudget leg}
-variable {first last : Fraction.Rational} {firstInside : FixedRootBoxPath.Inside first}
-variable {lastInside : FixedRootBoxPath.Inside last}
-variable {reading : Reading leg.actual first firstInside} {targetReading : Reading leg.actual last lastInside}
-variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
 
 /-- The actual complete original source cache on one retained affine chart chord. -/
 @[expose] def StartCache (_budget : OwnerBudget leg coarse limit)
@@ -849,20 +838,31 @@ end Target
 
 end OwnerMove
 
+section
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval
+  Fraction.mul Fraction.add Fraction.div
+
+variable
+  {leg : Leg site parameter quarter} {coarse : Leg.TraceBudget leg}
+  (budget : OwnerBudget leg coarse limit)
+  {first last : Fraction.Rational} {firstInside : FixedRootBoxPath.Inside first}
+  {lastInside : FixedRootBoxPath.Inside last}
+  {reading : Reading leg.actual first firstInside} {targetReading : Reading leg.actual last lastInside}
+  {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
+
+set_option genInjectivity false in
 /-- The actual preparation, paid move, signed comparison and OwnerLink caches for one retained chart edge.
 
-This is an exact Sigma/subtype view of the original operation values, not a
-second continuation or comparison family. The genuine inherited source is
-prepared once. That fixed prepared owner is used to create the actual target
-before any residual comparison or later preparation. Every original factory
-identity remains attached to its whole retained value.
+This structure retains the original operation values, not a second
+continuation or comparison family. The genuine inherited source is prepared
+once. That fixed prepared owner is used to create the actual target before
+any residual comparison or later preparation. Every original factory identity
+remains attached to its whole retained value.
 -/
-@[expose] def OwnerMove {leg : Leg site parameter quarter} {coarse : Leg.TraceBudget leg}
-    (budget : OwnerBudget leg coarse limit)
-    {first last : Fraction.Rational} {firstInside : FixedRootBoxPath.Inside first}
-    {lastInside : FixedRootBoxPath.Inside last}
-    {reading : Reading leg.actual first firstInside} {targetReading : Reading leg.actual last lastInside}
-    {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
+structure OwnerMove
     (geometry : Geometry reading targetReading leg.regular payment)
     {oldFirst oldLast : Canonical}
     (data : SquareRootTrace.EdgeData (Paths.polynomial parameter) oldFirst oldLast
@@ -874,119 +874,128 @@ identity remains attached to its whole retained value.
     (source : Owner ((Paths.polynomial parameter).eval
       (coordinate site parameter 2 quarter (by decide +kernel) first)))
     (sourceAgreement : NamedEquivalent
-      (source.certificate source.parameterNonzero).value.name reading.lift.value.name) : Type :=
-  have movementPaid : leg.traceMovement coarse.bounds * (first - last) ^ 2 <
-      (OwnerBudget.accuracy leg budget.floor limit).val.tolerance :=
-    leg.source.residualTimeRequest_pays_lt (OwnerBudget.accuracy leg budget.floor limit).val
-      (leg.traceMovement coarse.bounds) (leg.traceMovement_nonnegative coarse.bounds coarse.bounds_eq)
-      (first - last) paid
-  Σ cached : OwnerMove.Preparation budget geometry source,
-  Σ joined : OwnerMove.Join source (CachedSource.startPrepared
+      (source.certificate source.parameterNonzero).value.name reading.lift.value.name) : Type where
+  /-- The retained source preparation cache with its production identity. -/
+  preparation : OwnerMove.Preparation budget geometry source
+  /-- The retained same-point join cache between the inherited and prepared source owners. -/
+  join : OwnerMove.Join source (CachedSource.startPrepared
+    (start := coordinate site parameter 2 quarter (by decide +kernel) first)
+    (finish := coordinate site parameter 2 quarter (by decide +kernel) last)
+    (mode := .region) (request := OwnerBudget.request leg.regular)
+    (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source)
+    preparation.val) (CachedSource.startAgreement
+    (start := coordinate site parameter 2 quarter (by decide +kernel) first)
+    (finish := coordinate site parameter 2 quarter (by decide +kernel) last)
+    (mode := .region) (request := OwnerBudget.request leg.regular)
+    (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source)
+    preparation.val)
+  /-- The retained paid target owner with its exact movement equation. -/
+  targetEntry : OwnerMove.Target
+    (sourceParameter := (Paths.polynomial parameter).eval
+      (coordinate site parameter 2 quarter (by decide +kernel) first))
+    (targetParameter := (Paths.polynomial parameter).eval
+      (coordinate site parameter 2 quarter (by decide +kernel) last))
+    (CachedSource.startPrepared
       (start := coordinate site parameter 2 quarter (by decide +kernel) first)
       (finish := coordinate site parameter 2 quarter (by decide +kernel) last)
       (mode := .region) (request := OwnerBudget.request leg.regular)
       (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source)
-      cached.val) (CachedSource.startAgreement
+      preparation.val) (OwnerBudget.target_nonzero geometry)
+    (budget.move_small (source := source) geometry preparation.val
+      (leg.source.residualTimeRequest_pays_lt (OwnerBudget.accuracy leg budget.floor limit).val
+        (leg.traceMovement coarse.bounds) (leg.traceMovement_nonnegative coarse.bounds coarse.bounds_eq)
+        (first - last) paid))
+  /-- The retained target owner tail with its exact acquisition equation. -/
+  tailEntry : OwnerMove.Tail targetEntry.val
+  /-- The retained square-residual comparison caches at their zero starts. -/
+  residualsEntry : OwnerMove.Residuals reading targetReading leg.regular (Reading.ownerDistance targetEntry.val) 0 0
+  /-- The retained signed comparison cache with its complete production equation. -/
+  compared : OwnerMove.Compared reading targetReading leg.regular
+    (CachedSource.startPrepared
       (start := coordinate site parameter 2 quarter (by decide +kernel) first)
       (finish := coordinate site parameter 2 quarter (by decide +kernel) last)
       (mode := .region) (request := OwnerBudget.request leg.regular)
       (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source)
-      cached.val),
-  Σ target : OwnerMove.Target
-      (sourceParameter := (Paths.polynomial parameter).eval
-        (coordinate site parameter 2 quarter (by decide +kernel) first))
-      (targetParameter := (Paths.polynomial parameter).eval
-        (coordinate site parameter 2 quarter (by decide +kernel) last))
-      (CachedSource.startPrepared
+      preparation.val) targetEntry.val
+    ((CachedSource.startAgreement
       (start := coordinate site parameter 2 quarter (by decide +kernel) first)
       (finish := coordinate site parameter 2 quarter (by decide +kernel) last)
       (mode := .region) (request := OwnerBudget.request leg.regular)
       (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source)
-      cached.val) (OwnerBudget.target_nonzero geometry)
-      (budget.move_small (source := source) geometry cached.val movementPaid),
-  Σ targetTail : OwnerMove.Tail target.val,
-  Σ residuals : OwnerMove.Residuals reading targetReading leg.regular (Reading.ownerDistance target.val) 0 0,
-  Σ _compared : OwnerMove.Compared reading targetReading leg.regular
-      (CachedSource.startPrepared
-      (start := coordinate site parameter 2 quarter (by decide +kernel) first)
-      (finish := coordinate site parameter 2 quarter (by decide +kernel) last)
-      (mode := .region) (request := OwnerBudget.request leg.regular)
-      (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source)
-      cached.val) target.val
-      ((CachedSource.startAgreement
-      (start := coordinate site parameter 2 quarter (by decide +kernel) first)
-      (finish := coordinate site parameter 2 quarter (by decide +kernel) last)
-      (mode := .region) (request := OwnerBudget.request leg.regular)
-      (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source)
-      cached.val).symm.trans sourceAgreement)
-      (OwnerMove.Target.refines
-      (sourceParameter := (Paths.polynomial parameter).eval
-        (coordinate site parameter 2 quarter (by decide +kernel) first))
-      (targetParameter := (Paths.polynomial parameter).eval
-        (coordinate site parameter 2 quarter (by decide +kernel) last))
-      (nonzero := OwnerBudget.target_nonzero geometry)
-      (small := budget.move_small (source := source) geometry cached.val movementPaid)
-      (source := (CachedSource.startPrepared
-      (start := coordinate site parameter 2 quarter (by decide +kernel) first)
-      (finish := coordinate site parameter 2 quarter (by decide +kernel) last)
-      (mode := .region) (request := OwnerBudget.request leg.regular)
-      (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source)
-      cached.val)) target)
-      (budget.prepared_small (source := source) geometry cached.val target.val)
-      (leg.traceMovement coarse.bounds) (leg.traceMovement_nonnegative coarse.bounds coarse.bounds_eq)
-      (coarse.movement_endpoints first last) (budget.pair_paid geometry target.val paid) 0 0 residuals.val,
-    OwnerMove.Link
-        (left := CachedSource.startPrepared
-          (start := coordinate site parameter 2 quarter (by decide +kernel) first)
-          (finish := coordinate site parameter 2 quarter (by decide +kernel) last)
-          (mode := .region) (request := OwnerBudget.request leg.regular)
-          (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source) cached.val)
-        (right := target.val) data joined.val.rightTail targetTail.val
-        (Radial.Clearance.rootFloor site parameter)
-        (Radial.Clearance.rootFloor_positive site parameter leg.regular)
-        (Radial.Clearance.rootFloor_le_sample site parameter (Waist.direction quarter first)
-          leg.regular leg.actual.data.bound (source_inside leg.regular) (CachedSource.startPrepared
-      (start := coordinate site parameter 2 quarter (by decide +kernel) first)
-      (finish := coordinate site parameter 2 quarter (by decide +kernel) last)
-      (mode := .region) (request := OwnerBudget.request leg.regular)
-      (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source)
-      cached.val))
-        (OwnerMove.Target.refines
+      preparation.val).symm.trans sourceAgreement)
+    (OwnerMove.Target.refines
       (sourceParameter := (Paths.polynomial parameter).eval
         (coordinate site parameter 2 quarter (by decide +kernel) first))
       (targetParameter := (Paths.polynomial parameter).eval
         (coordinate site parameter 2 quarter (by decide +kernel) last))
       (nonzero := OwnerBudget.target_nonzero geometry)
-      (small := budget.move_small (source := source) geometry cached.val movementPaid)
+      (small := budget.move_small (source := source) geometry preparation.val
+        (leg.source.residualTimeRequest_pays_lt (OwnerBudget.accuracy leg budget.floor limit).val
+          (leg.traceMovement coarse.bounds) (leg.traceMovement_nonnegative coarse.bounds coarse.bounds_eq)
+          (first - last) paid))
       (source := (CachedSource.startPrepared
+        (start := coordinate site parameter 2 quarter (by decide +kernel) first)
+        (finish := coordinate site parameter 2 quarter (by decide +kernel) last)
+        (mode := .region) (request := OwnerBudget.request leg.regular)
+        (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source)
+        preparation.val)) targetEntry)
+    (budget.prepared_small (source := source) geometry preparation.val targetEntry.val)
+    (leg.traceMovement coarse.bounds) (leg.traceMovement_nonnegative coarse.bounds coarse.bounds_eq)
+    (coarse.movement_endpoints first last) (budget.pair_paid geometry targetEntry.val paid) 0 0 residualsEntry.val
+  /-- The retained moving OwnerLink consuming the stored tails and edge data. -/
+  linkEntry : OwnerMove.Link
+    (left := CachedSource.startPrepared
       (start := coordinate site parameter 2 quarter (by decide +kernel) first)
       (finish := coordinate site parameter 2 quarter (by decide +kernel) last)
       (mode := .region) (request := OwnerBudget.request leg.regular)
-      (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source)
-      cached.val)) target)
-        (budget.prepared_link_diameter (source := source) geometry cached.val) dataPaid
+      (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source) preparation.val)
+    (right := targetEntry.val) data join.val.rightTail tailEntry.val
+    (Radial.Clearance.rootFloor site parameter)
+    (Radial.Clearance.rootFloor_positive site parameter leg.regular)
+    (Radial.Clearance.rootFloor_le_sample site parameter (Waist.direction quarter first)
+      leg.regular leg.actual.data.bound (source_inside leg.regular) (CachedSource.startPrepared
+        (start := coordinate site parameter 2 quarter (by decide +kernel) first)
+        (finish := coordinate site parameter 2 quarter (by decide +kernel) last)
+        (mode := .region) (request := OwnerBudget.request leg.regular)
+        (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source)
+        preparation.val))
+    (OwnerMove.Target.refines
+      (sourceParameter := (Paths.polynomial parameter).eval
+        (coordinate site parameter 2 quarter (by decide +kernel) first))
+      (targetParameter := (Paths.polynomial parameter).eval
+        (coordinate site parameter 2 quarter (by decide +kernel) last))
+      (nonzero := OwnerBudget.target_nonzero geometry)
+      (small := budget.move_small (source := source) geometry preparation.val
+        (leg.source.residualTimeRequest_pays_lt (OwnerBudget.accuracy leg budget.floor limit).val
+          (leg.traceMovement coarse.bounds) (leg.traceMovement_nonnegative coarse.bounds coarse.bounds_eq)
+          (first - last) paid))
+      (source := (CachedSource.startPrepared
+        (start := coordinate site parameter 2 quarter (by decide +kernel) first)
+        (finish := coordinate site parameter 2 quarter (by decide +kernel) last)
+        (mode := .region) (request := OwnerBudget.request leg.regular)
+        (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source)
+        preparation.val)) targetEntry)
+    (budget.prepared_link_diameter (source := source) geometry preparation.val) dataPaid
+
+end
 
 namespace OwnerMove
 
+variable {geometry : Geometry reading targetReading leg.regular payment} {oldFirst oldLast : Canonical}
+  {data : SquareRootTrace.EdgeData (Paths.polynomial parameter) oldFirst oldLast
+    (coordinate site parameter 2 quarter (by decide +kernel) first)
+    (coordinate site parameter 2 quarter (by decide +kernel) last)}
+  {dataPaid : data.movementBound ≤ Radial.Clearance.rootFloor site parameter ^ 2 / 1024}
+  {source : Owner ((Paths.polynomial parameter).eval
+    (coordinate site parameter 2 quarter (by decide +kernel) first))}
+  {sourceAgreement : NamedEquivalent
+    (source.certificate source.parameterNonzero).value.name reading.lift.value.name}
+
 section
 
-variable {leg : Leg site parameter quarter} {coarse : Leg.TraceBudget leg} {budget : OwnerBudget leg coarse limit}
-variable {first last : Fraction.Rational} {firstInside : FixedRootBoxPath.Inside first}
-variable {lastInside : FixedRootBoxPath.Inside last}
-variable {reading : Reading leg.actual first firstInside} {targetReading : Reading leg.actual last lastInside}
-variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
-variable {geometry : Geometry reading targetReading leg.regular payment}
-variable {oldFirst oldLast : Canonical}
-variable {data : SquareRootTrace.EdgeData (Paths.polynomial parameter) oldFirst oldLast
-  (coordinate site parameter 2 quarter (by decide +kernel) first)
-  (coordinate site parameter 2 quarter (by decide +kernel) last)}
-variable {paid : (first - last) ^ 2 < (leg.source.residualTimeRequest (OwnerBudget.accuracy leg budget.floor limit).val
-  (leg.traceMovement coarse.bounds) (leg.traceMovement_nonnegative coarse.bounds coarse.bounds_eq)).tolerance}
-variable {dataPaid : data.movementBound ≤ Radial.Clearance.rootFloor site parameter ^ 2 / 1024}
-variable {source : Owner ((Paths.polynomial parameter).eval
-  (coordinate site parameter 2 quarter (by decide +kernel) first))}
-variable {sourceAgreement : NamedEquivalent
-  (source.certificate source.parameterNonzero).value.name reading.lift.value.name}
+variable {budget : OwnerBudget leg coarse limit}
+  {paid : (first - last) ^ 2 < (leg.source.residualTimeRequest (OwnerBudget.accuracy leg budget.floor limit).val
+    (leg.traceMovement coarse.bounds) (leg.traceMovement_nonnegative coarse.bounds coarse.bounds_eq)).tolerance}
 
 /-- Prepare and move the inherited owner once, retaining the actual target before constructing its signed comparison. -/
 @[expose] def build (budget : OwnerBudget leg coarse limit)
@@ -1177,7 +1186,7 @@ variable {sourceAgreement : NamedEquivalent
 
 /-- Read the actual complete original source preparation without running its producer again. -/
 @[expose] def cached (move : OwnerMove budget geometry data paid dataPaid source sourceAgreement) :
-    OwnerBudget.StartCache budget geometry source := move.1.val
+    OwnerBudget.StartCache budget geometry source := move.preparation.val
 
 /-- Read the same cached prepared source at its original geometric point without preparing another owner.
 
@@ -1250,12 +1259,12 @@ private theorem prepared_clearance_bound
       (finish := coordinate site parameter 2 quarter (by decide +kernel) last)
       (mode := .region) (request := OwnerBudget.request leg.regular)
       (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source)
-      move.cached) := move.2.1.val
+      move.cached) := move.join.val
 
 /-- Read the very target created by the original paid move, preserving its actual track and fixed source box. -/
 @[expose] def target (move : OwnerMove budget geometry data paid dataPaid source sourceAgreement) :
     Owner ((Paths.polynomial parameter).eval
-      (coordinate site parameter 2 quarter (by decide +kernel) last)) := move.2.2.1.val
+      (coordinate site parameter 2 quarter (by decide +kernel) last)) := move.targetEntry.val
 
 /-- The complete target owner is the original advance on this retained cache and actual computed payment. -/
 theorem target_eq (move : OwnerMove budget geometry data paid dataPaid source sourceAgreement) :
@@ -1274,16 +1283,16 @@ theorem target_eq (move : OwnerMove budget geometry data paid dataPaid source so
         (leg.source.residualTimeRequest_pays_lt (OwnerBudget.accuracy leg budget.floor limit).val
           (leg.traceMovement coarse.bounds) (leg.traceMovement_nonnegative coarse.bounds coarse.bounds_eq)
           (first - last) paid)) :=
-  move.2.2.1.property
+  move.targetEntry.property
 
 /-- Read the same target tail acquired once on the actual moved owner. -/
 @[expose] def targetTail (move : OwnerMove budget geometry data paid dataPaid source sourceAgreement) :
-    OwnerTail move.target := move.2.2.2.1.val
+    OwnerTail move.target := move.tailEntry.val
 
 /-- Read both actual square-residual comparison caches attached to their original requested starts. -/
 @[expose] def residuals (move : OwnerMove budget geometry data paid dataPaid source sourceAgreement) :
     Reading.PairResiduals reading targetReading leg.regular (Reading.ownerDistance move.target) 0 0 :=
-  move.2.2.2.2.1.val
+  move.residualsEntry.val
 
 /-- The actual moved owner agrees with the retained target product through the computed signed comparison. -/
 @[expose] def agrees (move : OwnerMove budget geometry data paid dataPaid source sourceAgreement) :
@@ -1299,7 +1308,7 @@ theorem target_eq (move : OwnerMove budget geometry data paid dataPaid source so
       (finish := coordinate site parameter 2 quarter (by decide +kernel) last)
       (mode := .region) (request := OwnerBudget.request leg.regular)
       (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source) move.cached).symm.trans
-      sourceAgreement) move.residuals move.2.2.2.2.2.1.val
+      sourceAgreement) move.residuals move.compared.val
 
 /-- Read the original moving link consuming the identical source/target tails and retained EdgeData. -/
 @[expose] def link (move : OwnerMove budget geometry data paid dataPaid source sourceAgreement) :
@@ -1311,7 +1320,7 @@ theorem target_eq (move : OwnerMove budget geometry data paid dataPaid source so
       (mode := .region) (request := OwnerBudget.request leg.regular)
       (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source)
       move.cached) move.target :=
-  move.2.2.2.2.2.2.val
+  move.linkEntry.val
 
 /-- The actual inherited source, preparation join and paid moving link assemble the original OwnerPath. -/
 @[expose] def path (move : OwnerMove budget geometry data paid dataPaid source sourceAgreement) :
@@ -1416,27 +1425,12 @@ open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 open Purelib.Riemann.Branches
 open Purelib.Geometry.Rational (Box)
 
-variable {leg : Leg site parameter quarter} {coarse : Leg.TraceBudget leg}
 variable {clearance : OwnerBudget.SourceClearance leg}
-variable (bounds : OwnerBudget.PrimitiveBounds leg coarse clearance)
-variable {budget : OwnerBudget leg coarse (some bounds.timeRequest)}
-variable {first last : Fraction.Rational} {firstInside : FixedRootBoxPath.Inside first}
-variable {lastInside : FixedRootBoxPath.Inside last}
-variable {reading : Reading leg.actual first firstInside} {targetReading : Reading leg.actual last lastInside}
-variable {payment : (last - first) ^ 2 ≤ quarterRadius 1 7}
-variable {geometry : Geometry reading targetReading leg.regular payment}
-variable {oldFirst oldLast : Canonical}
-variable {data : SquareRootTrace.EdgeData (Paths.polynomial parameter) oldFirst oldLast
-  (coordinate site parameter 2 quarter (by decide +kernel) first)
-  (coordinate site parameter 2 quarter (by decide +kernel) last)}
-variable {paid : (first - last) ^ 2 < (leg.source.residualTimeRequest
-  (OwnerBudget.accuracy leg budget.floor (some bounds.timeRequest)).val
-  (leg.traceMovement coarse.bounds) (leg.traceMovement_nonnegative coarse.bounds coarse.bounds_eq)).tolerance}
-variable {dataPaid : data.movementBound ≤ Radial.Clearance.rootFloor site parameter ^ 2 / 1024}
-variable {source : Owner ((Paths.polynomial parameter).eval
-  (coordinate site parameter 2 quarter (by decide +kernel) first))}
-variable {sourceAgreement : NamedEquivalent
-  (source.certificate source.parameterNonzero).value.name reading.lift.value.name}
+  (bounds : OwnerBudget.PrimitiveBounds leg coarse clearance)
+  {budget : OwnerBudget leg coarse (some bounds.timeRequest)}
+  {paid : (first - last) ^ 2 < (leg.source.residualTimeRequest
+    (OwnerBudget.accuracy leg budget.floor (some bounds.timeRequest)).val
+    (leg.traceMovement coarse.bounds) (leg.traceMovement_nonnegative coarse.bounds coarse.bounds_eq)).tolerance}
 
 /-- The original uniform primitive seed on this same move's retained fixed prepared source.
 
@@ -1475,7 +1469,7 @@ theorem primitiveTarget_refines
       (mode := .region) (request := OwnerBudget.request leg.regular)
       (segment := geometry.chord coarse.bounds coarse.bounds_eq) (owner := source) move.cached)
     (nonzero := OwnerBudget.target_nonzero geometry)
-    (small := budget.move_small (source := source) geometry move.cached movementPaid) move.2.2.1
+    (small := budget.move_small (source := source) geometry move.cached movementPaid) move.targetEntry
   have original : move.target.track.initial.box.Refines move.prepared.track.initial.box := retained
   exact move.prepared_box ▸ original
 
@@ -1571,23 +1565,44 @@ positive cap rather than supplied as a successful comparison or coverage.
     (primitiveTarget_inside bounds move seed count) move.target
     (primitiveTarget_refines bounds move) small sample
 
+section
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  primitiveSeed
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval
+  Fraction.mul Fraction.add Fraction.div
+
+set_option genInjectivity false in
 /-- The retained actual move and its once-built original seed, neighborhood, target point and signed root link.
 
-This exact Sigma view retains the complete supplied OwnerMove and original
-cache values. Their full factory equations preserve source attachment and
-numerical channel identity without introducing a second root or comparison
-record family.
+This structure retains the complete supplied OwnerMove and original cache
+values. Their full factory equations preserve source attachment and numerical
+channel identity without introducing a second root or comparison record
+family.
 -/
-@[expose] def PrimitiveTarget
-    (move : OwnerMove budget geometry data paid dataPaid source sourceAgreement) (count : Nat) : Type :=
-  Σ retained : {actual : OwnerMove budget geometry data paid dataPaid source sourceAgreement // actual = move},
-  Σ seed : {actual : PrimitiveSeed bounds retained.val // actual = primitiveSeed bounds retained.val},
-  Σ patch : {actual : ContinuedNeighborhood (Paths.polynomial parameter) count //
-      actual = seed.val.neighborhood count},
-  Σ sample : ContinuedNeighborhood.Point patch.val
-      (coordinate site parameter 2 quarter (by decide +kernel) last),
-    NamedEquivalent
-      (retained.val.target.certificate retained.val.target.parameterNonzero).value.name sample.certificate.value.name
+structure PrimitiveTarget
+    (original : OwnerMove budget geometry data paid dataPaid source sourceAgreement) (count : Nat) : Type where
+  /-- The complete original paid move retained with its actual shared primitive values. -/
+  move : OwnerMove budget geometry data paid dataPaid source sourceAgreement
+  /-- The retained move is the entire supplied original value, including its target and source caches. -/
+  move_eq : move = original
+  /-- The original prepared primitive seed on the actual stored move's fixed source cache. -/
+  seed : PrimitiveSeed bounds move
+  /-- The stored seed is the complete original seed factory result on this same actual move. -/
+  seed_eq : seed = primitiveSeed bounds move
+  /-- The original continued neighborhood stored once beside its same seed. -/
+  patch : ContinuedNeighborhood (Paths.polynomial parameter) count
+  /-- The whole retained neighborhood is the original same-seed neighborhood at this refinement index. -/
+  patch_eq : patch = seed.neighborhood count
+  /-- The actual stored target Point without acquiring another owner or observation. -/
+  sample : ContinuedNeighborhood.Point patch
+    (coordinate site parameter 2 quarter (by decide +kernel) last)
+  /-- The same retained signed relation from the original moved target to the original patch Point. -/
+  equivalent : NamedEquivalent
+    (move.target.certificate move.target.parameterNonzero).value.name sample.certificate.value.name
+
+end
 
 /-- Build and retain each original shared primitive value once on the supplied actual paid move. -/
 @[expose] def primitiveTarget
@@ -1603,45 +1618,11 @@ record family.
       (coordinate site parameter 2 quarter (by decide +kernel) last) :=
     ContinuedNeighborhood.Point.acquire patch _ (primitiveTarget_inside bounds move seed count)
   let equivalent := primitiveTarget_equivalent bounds move seed count sample
-  ⟨⟨move, rfl⟩, ⟨seed, rfl⟩, ⟨patch, rfl⟩, sample, equivalent⟩
+  ⟨move, rfl, seed, rfl, patch, rfl, sample, equivalent⟩
 
 namespace PrimitiveTarget
 
 variable {original : OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count : Nat}
-
-/-- Read the complete original paid move retained with its actual shared primitive values. -/
-@[expose] def move (cached : PrimitiveTarget bounds original count) :
-    OwnerMove budget geometry data paid dataPaid source sourceAgreement := cached.1.val
-
-/-- The retained move is the entire supplied original value, including its target and source caches. -/
-theorem move_eq (cached : PrimitiveTarget bounds original count) : cached.move = original := cached.1.property
-
-/-- Read the original prepared primitive seed on the actual stored move's fixed source cache. -/
-@[expose] def seed (cached : PrimitiveTarget bounds original count) : PrimitiveSeed bounds cached.move :=
-  cached.2.1.val
-
-/-- The stored seed is the complete original seed factory result on this same actual move. -/
-theorem seed_eq (cached : PrimitiveTarget bounds original count) :
-    cached.seed = primitiveSeed bounds cached.move := cached.2.1.property
-
-/-- Read the original continued neighborhood stored once beside its same seed. -/
-@[expose] def patch (cached : PrimitiveTarget bounds original count) :
-    ContinuedNeighborhood (Paths.polynomial parameter) count := cached.2.2.1.val
-
-/-- The whole retained neighborhood is the original same-seed neighborhood at this refinement index. -/
-theorem patch_eq (cached : PrimitiveTarget bounds original count) :
-    cached.patch = cached.seed.neighborhood count := cached.2.2.1.property
-
-/-- Read the actual stored target Point without acquiring another owner or observation. -/
-@[expose] def sample (cached : PrimitiveTarget bounds original count) :
-    ContinuedNeighborhood.Point cached.patch
-      (coordinate site parameter 2 quarter (by decide +kernel) last) := cached.2.2.2.1
-
-/-- Read the same retained signed relation from the original moved target to the original patch Point. -/
-@[expose] def equivalent (cached : PrimitiveTarget bounds original count) :
-    NamedEquivalent
-      (cached.move.target.certificate cached.move.target.parameterNonzero).value.name
-      cached.sample.certificate.value.name := cached.2.2.2.2
 
 /-- Link the supplied original scalar target Reading to the same stored primitive Point and actual target move.
 
@@ -1940,19 +1921,35 @@ def sourceCoefficientRequest (cached : PrimitiveTarget bounds original count)
 
 end SourceScalarCell
 
+section
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval Fraction.mul Fraction.add Fraction.div
+
+set_option genInjectivity false in
 /-- The original source reading, actual paid source-to-seed comparison and its exact retained anchor.
 
-This exact Sigma view binds the complete original factory results. One
-reference is shared by all Points and parent-prefix comparisons on the
-same supplied primitive patch, with no alternative root or cache record.
+This structure binds the complete original factory results. One reference is
+shared by all Points and parent-prefix comparisons on the same supplied
+primitive patch, with no alternative root or cache record.
 -/
-@[expose] def Reference (cached : PrimitiveTarget bounds original count)
-    (sourcePoint : SourcePoint bounds cached) : Type :=
-  Σ retained : {actual : OwnerTail.Reading cached.move.joined.leftTail //
-      actual = cached.move.joined.leftReading},
-  Σ compared : {actual : SourceComparison bounds cached sourcePoint retained.val //
-      actual = sourceComparison bounds cached sourcePoint retained.val},
-    {anchor : Canonical // anchor = (ownerApproximation sourcePoint.1.owner).sample compared.val.rightIndex}
+structure Reference (cached : PrimitiveTarget bounds original count)
+    (sourcePoint : SourcePoint bounds cached) : Type where
+  /-- The same cached original source reading without another approximation request. -/
+  sourceReading : OwnerTail.Reading cached.move.joined.leftTail
+  /-- The retained source reading is the complete original join-reading factory result. -/
+  sourceReading_eq : sourceReading = cached.move.joined.leftReading
+  /-- The actual retained source-to-seed comparison with its original requested start and target. -/
+  comparison : SourceComparison bounds cached sourcePoint sourceReading
+  /-- The retained comparison is the complete original computed procedure result. -/
+  comparison_eq : comparison = sourceComparison bounds cached sourcePoint sourceReading
+  /-- The original seed-owner sample cached at the actual selected comparison index. -/
+  anchor : Canonical
+  /-- The retained anchor is the exact selected raw sample of that same original source Point owner. -/
+  anchor_eq : anchor = (ownerApproximation sourcePoint.1.owner).sample comparison.rightIndex
+
+end
 
 /-- Cache one actual source reading and computed seed alignment for the whole supplied primitive patch. -/
 @[expose] def reference (cached : PrimitiveTarget bounds original count)
@@ -1960,20 +1957,38 @@ same supplied primitive patch, with no alternative root or cache record.
   let retained := cached.move.joined.leftReading
   let compared := sourceComparison bounds cached sourcePoint retained
   let anchor := (ownerApproximation sourcePoint.1.owner).sample compared.rightIndex
-  ⟨⟨retained, rfl⟩, ⟨compared, rfl⟩, ⟨anchor, rfl⟩⟩
+  ⟨retained, rfl, compared, rfl, anchor, rfl⟩
 
+section
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval Fraction.mul Fraction.add Fraction.div
+
+set_option genInjectivity false in
 /-- One original primitive target together with its once-computed signed source Point and fixed source reference.
 
-The exact Sigma retains complete original factory values and equations on
-the supplied actual move. Both endpoint/root owners, the common seed and
+This structure retains complete original factory values and equations on the
+supplied actual move. Both endpoint/root owners, the common seed and
 neighborhood, source comparison, sampled anchor and all paid indices remain
 in their original owners; no alternate root or comparison family is added.
 -/
-@[expose] def Anchored (move : OwnerMove budget geometry data paid dataPaid source sourceAgreement)
-    (count : Nat) : Type :=
-  Σ target : {actual : PrimitiveTarget bounds move count // actual = primitiveTarget bounds move count},
-  Σ first : {actual : SourcePoint bounds target.val // actual = sourcePoint bounds target.val},
-    {actual : Reference bounds target.val first.val // actual = reference bounds target.val first.val}
+structure Anchored (move : OwnerMove budget geometry data paid dataPaid source sourceAgreement)
+    (count : Nat) : Type where
+  /-- The complete original target/seed/neighborhood/Point cache retained on the same actual move. -/
+  target : PrimitiveTarget bounds move count
+  /-- The retained target cache is the entire original primitive factory result on the same actual move. -/
+  target_eq : target = primitiveTarget bounds move count
+  /-- The same complete original signed source Point retained on the stored primitive target. -/
+  sourcePoint : SourcePoint bounds target
+  /-- The signed source Point is the whole original source factory result on the same retained target. -/
+  sourcePoint_eq : sourcePoint = PrimitiveTarget.sourcePoint bounds target
+  /-- The same actual fixed source reading, paid alignment comparison and sampled anchor. -/
+  reference : Reference bounds target sourcePoint
+  /-- The source reference is the entire original factory result consuming the same retained target and source Point. -/
+  reference_eq : reference = PrimitiveTarget.reference bounds target sourcePoint
+
+end
 
 /-- Prepare one original shared primitive target, signed source Point and actual source reference on the same paid move.
 
@@ -1986,35 +2001,7 @@ def anchor (move : OwnerMove budget geometry data paid dataPaid source sourceAgr
   let target := primitiveTarget bounds move count
   let first := sourcePoint bounds target
   let retained := reference bounds target first
-  ⟨⟨target, rfl⟩, ⟨first, rfl⟩, ⟨retained, rfl⟩⟩
-
-namespace Anchored
-
-variable {move : OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count : Nat}
-
-/-- Read the complete original target/seed/neighborhood/Point cache retained on the same actual move. -/
-@[expose] def target (value : Anchored bounds move count) : PrimitiveTarget bounds move count := value.1.val
-
-/-- The retained target cache is the entire original primitive factory result on the same actual move. -/
-theorem target_eq (value : Anchored bounds move count) :
-    value.target = primitiveTarget bounds move count := value.1.property
-
-/-- Read the same complete original signed source Point retained on the stored primitive target. -/
-@[expose] def sourcePoint (value : Anchored bounds move count) : SourcePoint bounds value.target := value.2.1.val
-
-/-- The signed source Point is the whole original source factory result on the same retained target. -/
-theorem sourcePoint_eq (value : Anchored bounds move count) :
-    value.sourcePoint = PrimitiveTarget.sourcePoint bounds value.target := value.2.1.property
-
-/-- Read the same actual fixed source reading, paid alignment comparison and sampled anchor. -/
-@[expose] def reference (value : Anchored bounds move count) : Reference bounds value.target value.sourcePoint :=
-  value.2.2.val
-
-/-- The source reference is the entire original factory result consuming the same retained target and source Point. -/
-theorem reference_eq (value : Anchored bounds move count) :
-    value.reference = PrimitiveTarget.reference bounds value.target value.sourcePoint := value.2.2.property
-
-end Anchored
+  ⟨target, rfl, first, rfl, retained, rfl⟩
 
 /-- The actual stored patch's seed box satisfies its own retained root-floor diameter bound. -/
 theorem patch_diameter (cached : PrimitiveTarget bounds original count) :
@@ -2023,32 +2010,9 @@ theorem patch_diameter (cached : PrimitiveTarget bounds original count) :
     patch.base.seed.owner.track.initial.box.diagonalSq ≤ patch.rootLower / 256) cached.patch_eq)
     (cached.seed.neighborhood_diameter count)
 
-namespace Reference
-
 variable {cached : PrimitiveTarget bounds original count} {sourcePoint : SourcePoint bounds cached}
 
-/-- Read the same cached original source reading without another approximation request. -/
-@[expose] def sourceReading (value : Reference bounds cached sourcePoint) :
-    OwnerTail.Reading cached.move.joined.leftTail := value.1.val
-
-/-- The retained source reading is the complete original join-reading factory result. -/
-theorem sourceReading_eq (value : Reference bounds cached sourcePoint) :
-    value.sourceReading = cached.move.joined.leftReading := value.1.property
-
-/-- Read the actual retained source-to-seed comparison with its original requested start and target. -/
-@[expose] def comparison (value : Reference bounds cached sourcePoint) :
-    SourceComparison bounds cached sourcePoint value.sourceReading := value.2.1.val
-
-/-- The retained comparison is the complete original computed procedure result. -/
-theorem comparison_eq (value : Reference bounds cached sourcePoint) :
-    value.comparison = sourceComparison bounds cached sourcePoint value.sourceReading := value.2.1.property
-
-/-- Read the original seed-owner sample cached at the actual selected comparison index. -/
-@[expose] def anchor (value : Reference bounds cached sourcePoint) : Canonical := value.2.2.val
-
-/-- The retained anchor is the exact selected raw sample of that same original source Point owner. -/
-theorem anchor_eq (value : Reference bounds cached sourcePoint) :
-    value.anchor = (ownerApproximation sourcePoint.1.owner).sample value.comparison.rightIndex := value.2.2.property
+namespace Reference
 
 /-- The actual retained reference reading has positive squared norm. -/
 theorem positive (value : Reference bounds cached sourcePoint) : 0 < value.sourceReading.norm :=
@@ -2363,40 +2327,64 @@ end CurveCompared
   exact NamedEquivalent.transport rfl
     (ContinuedNeighborhood.Point.castPatch_name cached.patch_eq.symm sample) compared
 
+section
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval Fraction.mul Fraction.add Fraction.div
+
+set_option genInjectivity false in
 /-- The original parent and fixed source, scalar Reading, actual interior move and same-patch Point retained together.
 
-Only existing exact Sigma and subtype views store these original values.
-The whole factory equations bind the actual cached work. The supplied parent
-retains its unchanged endpoint target and original source attachment.
+This structure retains these original values together with their whole factory
+equations. The supplied parent retains its unchanged endpoint target and
+original source attachment.
 -/
-@[expose] def CurvePoint (cached : PrimitiveTarget bounds original count) (time : Fraction.Rational)
+structure CurvePoint (cached : PrimitiveTarget bounds original count) (time : Fraction.Rational)
     {timeInside : FixedRootBoxPath.Inside time} (pointReading : Reading leg.actual time timeInside)
-    (interior : first < time ∧ time < last) : Type 1 :=
-  Σ parent : {actual : PrimitiveTarget bounds original count // actual = cached},
-  Σ prepared : CurveSource bounds parent.val,
-  Σ retainedReading : {actual : Reading leg.actual time timeInside // actual = pointReading},
-  Σ target : CurveTarget bounds parent.val prepared time ⟨interior.1.le, interior.2.le⟩,
-  Σ residuals : Residuals reading retainedReading.val leg.regular (Reading.ownerDistance target.val) 0 0,
-  Σ _compared : CurveCompared bounds parent.val prepared time retainedReading.val ⟨interior.1.le, interior.2.le⟩
-      target residuals.val,
-  Σ sample : ContinuedNeighborhood.Point parent.val.patch
-      (point site parameter 2 (Waist.direction quarter time) (by decide +kernel)).base,
-    NamedEquivalent (target.val.certificate target.val.parameterNonzero).value.name
-      sample.certificate.value.name
+    (interior : first < time ∧ time < last) : Type 1 where
+  /-- The whole original primitive parent, including its unchanged paid endpoint and fixed source caches. -/
+  parent : PrimitiveTarget bounds original count
+  /-- The interior cache retains the entire supplied original primitive parent. -/
+  parent_eq : parent = cached
+  /-- The original fixed prepared source actually consumed by this interior continuation. -/
+  prepared : CurveSource bounds parent
+  /-- The original interior scalar Reading with its unchanged cofactor and lift caches. -/
+  scalarReading : Reading leg.actual time timeInside
+  /-- The retained scalar Reading is the entire supplied original value. -/
+  scalarReading_eq : scalarReading = pointReading
+  /-- The actual intermediate continuation and its full original advance equation. -/
+  target : CurveTarget bounds parent prepared time ⟨interior.1.le, interior.2.le⟩
+  /-- Both actual original pair-residual comparisons at their unchanged zero starts. -/
+  residuals : Residuals reading scalarReading leg.regular (Reading.ownerDistance target.val) 0 0
+  /-- The actual signed owner comparison with its complete original producer equation. -/
+  compared : CurveCompared bounds parent prepared time scalarReading ⟨interior.1.le, interior.2.le⟩
+    target residuals.val
+  /-- The actual Point stored once on its retained parent's primitive neighborhood. -/
+  storedSample : ContinuedNeighborhood.Point parent.patch
+    (point site parameter 2 (Waist.direction quarter time) (by decide +kernel)).base
+  /-- The signed relation between the actual intermediate continuation and the stored parent Point. -/
+  storedEquivalent : NamedEquivalent (target.val.certificate target.val.parameterNonzero).value.name
+    storedSample.certificate.value.name
+
+end
+
+section CellScopes
+
+open Purelib.Algebra.Quadratic (Pair)
+open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
+
+variable {cellRadicand : Pair.Polynomial.Coefficients} {cellDifferential : OddPowerDifferential cellRadicand}
+  {cellData : WaistBounds site parameter cellDifferential} {span : Interval.Bounds}
+  {cellInside : FixedRootBoxPath.Inside span.lower} {cellReading : Reading leg.actual span.lower cellInside}
+  {cellAccuracy : AccuracyRequest}
 
 section CoefficientBudget
 
-open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Riemann.Normalization
 open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
 open Purelib.Polynomial.Dense.Power (OddPowers)
 open Purelib.Approximation.Rational.Geometric
-
-variable {cellRadicand : Purelib.Algebra.Quadratic.Pair.Polynomial.Coefficients}
-variable {cellDifferential : OddPowerDifferential cellRadicand}
-variable {cellData : WaistBounds site parameter cellDifferential}
-variable {span : Interval.Bounds} {cellInside : FixedRootBoxPath.Inside span.lower}
-variable {cellReading : Reading leg.actual span.lower cellInside} {cellAccuracy : AccuracyRequest}
 
 /-- The actual numerator ceiling multiplied by the original finite odd-power sensitivity.
 
@@ -2453,7 +2441,7 @@ private theorem modelErrorScale_nonnegative (cached : PrimitiveTarget bounds ori
   2 * coefficientWeight bounds cached data pairCount *
     ((Model.comparisonFloor reading cached.patch)⁻¹ *
       (Model.comparisonFloor reading cached.patch)⁻¹) *
-      (16 * (((25 / 4) * data.gapNorm) + 1) + 4) * initialAccuracy.tolerance
+      (16 * (((25 / 4) * data.gapNorm.value) + 1) + 4) * initialAccuracy.tolerance
 
 /-- The original coefficient's uniform sampling-error scale is nonnegative. -/
 private theorem samplingErrorScale_nonnegative (cached : PrimitiveTarget bounds original count)
@@ -2490,7 +2478,7 @@ def coefficientSelections (cached : PrimitiveTarget bounds original count)
   let inverseFloor := (Model.comparisonFloor reading cached.patch)⁻¹
   let modelScale := 2 * weight * cached.patch.inverseErrorScale
   let sampleScale := 2 * weight * (inverseFloor * inverseFloor) *
-    (16 * (((25 / 4) * data.gapNorm) + 1) + 4) * initialAccuracy.tolerance
+    (16 * (((25 / 4) * data.gapNorm.value) + 1) + 4) * initialAccuracy.tolerance
   let halfTarget := target / 2
   have halfPositive : 0 < halfTarget := Fraction.Order.Field.div_pos_direct positive (by decide +kernel)
   have modelNonnegative : 0 ≤ modelScale := modelErrorScale_nonnegative bounds cached data pairCount
@@ -2515,7 +2503,7 @@ theorem coefficientSelections_zero_eq (cached : PrimitiveTarget bounds original 
        let inverseFloor := (Model.comparisonFloor reading cached.patch)⁻¹
        let modelScale := 2 * weight * cached.patch.inverseErrorScale
        let sampleScale := 2 * weight * (inverseFloor * inverseFloor) *
-         (16 * (((25 / 4) * data.gapNorm) + 1) + 4) * initialAccuracy.tolerance
+         (16 * (((25 / 4) * data.gapNorm.value) + 1) + 4) * initialAccuracy.tolerance
        let halfTarget := target / 2
        have halfPositive : 0 < halfTarget := Fraction.Order.Field.div_pos_direct positive (by decide +kernel)
        (Search.Selection.build modelScale modelNonnegative modelFloor halfTarget halfPositive,
@@ -2544,10 +2532,10 @@ theorem coefficient_error_le (cached : PrimitiveTarget bounds original count)
     cell.primitiveResidual common.coefficient ≤
       quarterRadius (modelErrorScale bounds cached cellData pairCount) stage +
         quarterRadius (samplingErrorScale bounds cached cellData initialAccuracy pairCount) depth := by
-  have attained := request.2.2.property.2
+  have attained := request.residual_le
   have allowanceNonnegative : 0 ≤ cell.comparisonAllowance :=
-    (Norm.Basic.normSq_nonneg request.2.2.val.residual).trans
-      (request.2.2.val.residual_le.trans request.2.2.property.1)
+    (Norm.Basic.normSq_nonneg request.comparison.residual).trans
+      (request.comparison.residual_le.trans request.bound_le)
   have inverseNonnegative :=
     (Fraction.Order.Field.inv_pos_direct (Model.comparisonFloor_paid reading cached.patch leg.regular).1).le
   have errorNonnegative := Arithmetic.mul_nonneg_direct
@@ -2587,7 +2575,10 @@ theorem coefficient_error_le (cached : PrimitiveTarget bounds original count)
   rewrite [sameFloor] at uniform
   exact uniform.trans_eq (by
     unfold modelErrorScale samplingErrorScale coefficientWeight Model.comparisonAllowance
-    rewrite [accuracy_eq, ← cellData.gapNorm_eq]
+    set w := Differential.Bounds.tangentNumeratorBound cellData
+    set g := cellData.gapNorm.value
+    have hg : g = Norm.Basic.normSq (halfGap site parameter) := cellData.gapNorm.eq
+    rewrite [accuracy_eq, ← hg]
     cases pairCount <;> simp only [quarterRadius_eq_mul_pow] <;> ring1)
 
 /-- The computed two finite stages strictly pay the original coefficient request on the actual scalar cell and model.
@@ -2646,49 +2637,10 @@ namespace CurvePoint
     (equivalent : NamedEquivalent
       (target.val.certificate target.val.parameterNonzero).value.name sample.certificate.value.name) :
     CurvePoint bounds cached time pointReading interior :=
-  ⟨⟨cached, rfl⟩, prepared, ⟨pointReading, rfl⟩, target, residuals, compared, sample, equivalent⟩
+  ⟨cached, rfl, prepared, pointReading, rfl, target, residuals, compared, sample, equivalent⟩
 
-variable {cached : PrimitiveTarget bounds original count} {time : Fraction.Rational}
-variable {timeInside : FixedRootBoxPath.Inside time} {pointReading : Reading leg.actual time timeInside}
-variable {interior : first < time ∧ time < last}
-
-/-- Read the whole original primitive parent, including its unchanged paid endpoint and fixed source caches. -/
-@[expose] def parent (value : CurvePoint bounds cached time pointReading interior) :
-    PrimitiveTarget bounds original count := value.1.val
-
-/-- The interior cache retains the entire supplied original primitive parent. -/
-theorem parent_eq (value : CurvePoint bounds cached time pointReading interior) : value.parent = cached :=
-  value.1.property
-
-/-- Read the original fixed prepared source actually consumed by this interior continuation. -/
-@[expose] def prepared (value : CurvePoint bounds cached time pointReading interior) :
-    CurveSource bounds value.parent := value.2.1
-
-/-- Read the original interior scalar Reading with its unchanged cofactor and lift caches. -/
-@[expose] def scalarReading (value : CurvePoint bounds cached time pointReading interior) :
-    Reading leg.actual time timeInside := value.2.2.1.val
-
-/-- The retained scalar Reading is the entire supplied original value. -/
-theorem scalarReading_eq (value : CurvePoint bounds cached time pointReading interior) :
-    value.scalarReading = pointReading := value.2.2.1.property
-
-/-- Read the actual intermediate continuation and its full original advance equation. -/
-@[expose] def target (value : CurvePoint bounds cached time pointReading interior) :
-    CurveTarget bounds value.parent value.prepared time ⟨interior.1.le, interior.2.le⟩ := value.2.2.2.1
-
-/-- Read both actual original pair-residual comparisons at their unchanged zero starts. -/
-@[expose] def residuals (value : CurvePoint bounds cached time pointReading interior) :
-    Residuals reading value.scalarReading leg.regular (Reading.ownerDistance value.target.val) 0 0 := value.2.2.2.2.1
-
-/-- Read the actual signed owner comparison with its complete original producer equation. -/
-@[expose] def compared (value : CurvePoint bounds cached time pointReading interior) :
-    CurveCompared bounds value.parent value.prepared time value.scalarReading ⟨interior.1.le, interior.2.le⟩
-      value.target value.residuals.val := value.2.2.2.2.2.1
-
-/-- Read the actual Point stored once on its retained parent's primitive neighborhood. -/
-@[expose] def storedSample (value : CurvePoint bounds cached time pointReading interior) :
-    ContinuedNeighborhood.Point value.parent.patch
-      (point site parameter 2 (Waist.direction quarter time) (by decide +kernel)).base := value.2.2.2.2.2.2.1
+variable {time : Fraction.Rational} {timeInside : FixedRootBoxPath.Inside time}
+  {pointReading : Reading leg.actual time timeInside} {interior : first < time ∧ time < last}
 
 /-- Read the same Point on the supplied original primitive parent through its whole retained equality.
 
@@ -2717,7 +2669,7 @@ theorem sample_name (value : CurvePoint bounds cached time pointReading interior
 @[expose] def equivalent (value : CurvePoint bounds cached time pointReading interior) :
     NamedEquivalent (value.target.val.certificate value.target.val.parameterNonzero).value.name
       value.sample.certificate.value.name :=
-  NamedEquivalent.transport rfl value.sample_name.symm value.2.2.2.2.2.2.2
+  NamedEquivalent.transport rfl value.sample_name.symm value.storedEquivalent
 
 /-- The retained original scalar Reading has exactly its supplied input's numerical name. -/
 theorem scalarReading_name (value : CurvePoint bounds cached time pointReading interior) :
@@ -2735,7 +2687,7 @@ theorem scalarReading_name (value : CurvePoint bounds cached time pointReading i
 @[expose] def storedReadingEquivalent (value : CurvePoint bounds cached time pointReading interior) :
     NamedEquivalent value.scalarReading.lift.value.name
       value.storedSample.certificate.value.name :=
-  value.ownerAgreement.symm.trans value.2.2.2.2.2.2.2
+  value.ownerAgreement.symm.trans value.storedEquivalent
 
 /-- The original scalar Reading lies on the signed sheet of the same retained primitive Point.
 
@@ -2750,21 +2702,15 @@ inputs and original Point; no scalar query or root is constructed again.
 
 section ScalarCell
 
-open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point (PrimitiveReading)
 open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
 open Purelib.Riemann.Normalization
 open Purelib.Polynomial.Dense.Power (OddPowers)
 open Purelib.Approximation.Gaussian
 
-variable {cellRadicand : Purelib.Algebra.Quadratic.Pair.Polynomial.Coefficients}
-variable {cellDifferential : OddPowerDifferential cellRadicand}
-variable {cellData : WaistBounds site parameter cellDifferential}
-variable {span : Interval.Bounds} {cellInside : FixedRootBoxPath.Inside span.lower}
-variable {cellReading : Reading leg.actual span.lower cellInside}
-variable {cellInterior : first < span.lower ∧ span.lower < last} {cellAccuracy : AccuracyRequest}
-variable {stage : Nat} {inverse : InverseRootPolynomial.Model (Paths.polynomial parameter) cached.patch.base.box}
-variable {powers : OddPowers inverse.value}
+variable {cellInterior : first < span.lower ∧ span.lower < last} {stage : Nat}
+  {inverse : InverseRootPolynomial.Model (Paths.polynomial parameter) cached.patch.base.box}
+  {powers : OddPowers inverse.value}
 
 /-- Compare an actual scalar cell with the shared actual primitive-root reading on this same retained interior Point.
 
@@ -2896,9 +2842,9 @@ theorem coefficientRequest_comparison (value : CurvePoint bounds cached span.low
     (scale : ∀ location, numerator.eval location = cellDifferential.scale * cellDifferential.numerator.eval location)
     (sameModel : inverse = cached.patch.base.refine stage)
     (common : PrimitiveModel cached.patch stage numerator pairCount) :
-    (coefficientRequest (powers := powers) bounds value cell pairs scale sameModel common).2.2.val =
+    (coefficientRequest (powers := powers) bounds value cell pairs scale sameModel common).comparison =
       compareCell bounds value cell
-        (coefficientRequest (powers := powers) bounds value cell pairs scale sameModel common).2.1.val
+        (coefficientRequest (powers := powers) bounds value cell pairs scale sameModel common).shared
         cellAccuracy.tolerance cellAccuracy.positive := (rfl)
 
 end ScalarCell
@@ -2949,25 +2895,36 @@ theorem curvePoint_default (cached : PrimitiveTarget bounds original count) (tim
 
 section ScalarPoints
 
-open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Polynomial.Dense.Power (OddPowers)
 open Purelib.Riemann.Normalization
 open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
 
+section
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval Fraction.mul Fraction.add Fraction.div
+
+set_option genInjectivity false in
 /-- The computed source or strict-interior view of an actual scalar occurrence on its original primitive parent.
 
-The existing sum and dependent pairs retain either the identical source
-Point with its exact time transport, or the original whole CurvePoint with
-its actual continuation and signed comparison. No root, request or nominal
-Point family replaces either original branch.
+Each branch retains either the identical source Point with its exact time
+transport, or the original whole CurvePoint with its actual continuation and
+signed comparison. No root, request or nominal Point family replaces either
+original branch.
 -/
-@[expose] def ScalarPoint (cached : PrimitiveTarget bounds original count)
+inductive ScalarPoint (cached : PrimitiveTarget bounds original count)
     (sourcePoint : SourcePoint bounds cached) {span : Interval.Bounds}
     {scalarInside : FixedRootBoxPath.Inside span.lower} (scalarReading : Reading leg.actual span.lower scalarInside) :
-    Type 1 :=
-  (PSigma fun sameTime : span.lower = first => SourcePoint.At bounds cached sourcePoint span.lower sameTime) ⊕
-    (PSigma fun interior : first < span.lower ∧ span.lower < last =>
-      CurvePoint bounds cached span.lower scalarReading interior)
+    Type 1 where
+  /-- The scalar occurrence lies at the exact original source time and reuses the transported source Point. -/
+  | atSource (sameTime : span.lower = first)
+      (point : SourcePoint.At bounds cached sourcePoint span.lower sameTime)
+  /-- The scalar occurrence lies strictly inside the paid interval and retains its full interior CurvePoint. -/
+  | interior (within : first < span.lower ∧ span.lower < last)
+      (point : CurvePoint bounds cached span.lower scalarReading within)
+
+end
 
 /-- Construct the actual source or interior scalar link from retained original caches and intrinsic interval bounds.
 
@@ -2981,26 +2938,25 @@ def scalarPoint (cached : PrimitiveTarget bounds original count) (sourcePoint : 
     {scalarInside : FixedRootBoxPath.Inside span.lower} (scalarReading : Reading leg.actual span.lower scalarInside)
     (within : first ≤ span.lower ∧ span.lower < last) : ScalarPoint bounds cached sourcePoint scalarReading :=
   if sameTime : span.lower = first then
-    .inl ⟨sameTime, SourcePoint.atTime bounds cached sourcePoint span.lower sameTime⟩
+    .atSource sameTime (SourcePoint.atTime bounds cached sourcePoint span.lower sameTime)
   else
     have later : first < span.lower :=
       ⟨within.1, fun reverse => sameTime (Fraction.Order.Basic.le_antisymm _ _ reverse within.1)⟩
-    .inr ⟨⟨later, within.2⟩,
-      curvePointFromSource bounds cached prepared span.lower scalarReading ⟨later, within.2⟩⟩
+    .interior ⟨later, within.2⟩
+      (curvePointFromSource bounds cached prepared span.lower scalarReading ⟨later, within.2⟩)
 
 namespace ScalarPoint
 
-variable {cached : PrimitiveTarget bounds original count} {sourcePoint : SourcePoint bounds cached}
-variable {span : Interval.Bounds} {scalarInside : FixedRootBoxPath.Inside span.lower}
-variable {scalarReading : Reading leg.actual span.lower scalarInside}
+variable {scalarInside : FixedRootBoxPath.Inside span.lower}
+  {scalarReading : Reading leg.actual span.lower scalarInside}
 
 /-- Read the same original source or interior Point without a query or acquisition. -/
 @[expose] def sample (value : ScalarPoint bounds cached sourcePoint scalarReading) :
     ContinuedNeighborhood.Point cached.patch
       (coordinate site parameter 2 quarter (by decide +kernel) span.lower) :=
   match value with
-  | .inl retained => retained.snd.val
-  | .inr retained => retained.snd.sample
+  | .atSource _ retained => retained.val
+  | .interior _ retained => retained.sample
 
 /-- Request the actual scalar coefficient through its retained original source or strict-interior producer.
 
@@ -3022,9 +2978,9 @@ def coefficientRequest (value : ScalarPoint bounds cached sourcePoint scalarRead
     (common : PrimitiveModel cached.patch stage numerator pairCount) :
     Model.CoefficientRequest (sample := value.sample) (powers := powers) cell sameModel common :=
   match value with
-  | .inl retained => sourceCoefficientRequest bounds cached sourcePoint retained.fst retained.snd cell
+  | .atSource sameTime retained => sourceCoefficientRequest bounds cached sourcePoint sameTime retained cell
       pairs scale powers sameModel common
-  | .inr retained => CurvePoint.coefficientRequest (powers := powers) bounds retained.snd cell
+  | .interior _ retained => CurvePoint.coefficientRequest (powers := powers) bounds retained cell
       pairs scale sameModel common
 
 end ScalarPoint
@@ -3066,32 +3022,45 @@ open Purelib.Riemann.Normalization
 open Purelib.Riemann.Normalization.InverseRootPrimitive (PrimitiveModel)
 open Purelib.Polynomial.Dense.Power (OddPowers)
 open Purelib.Polynomial.Bounds (Horner)
-open Purelib.Algebra.Quadratic (Pair)
 open Radial.Differential.Refinement (Piece Layer)
 
+section
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval Fraction.mul Fraction.add Fraction.div
+
+set_option genInjectivity false in
 /-- The once-retained original inverse model, its complete odd powers and common primitive on one actual patch.
 
-The exact dependent pairs retain all three original factory results. Their
-same patch, refinement index and displayed numerator remain indices; no
-root, primitive record or polynomial presentation is reconstructed.
+This structure retains all three original factory results. Their same patch,
+refinement index and displayed numerator remain indices; no root, primitive
+record or polynomial presentation is reconstructed.
 -/
-@[expose] def ScalarModels (cached : PrimitiveTarget bounds original count) (index : Nat)
+structure ScalarModels (cached : PrimitiveTarget bounds original count) (index : Nat)
     (numerator : Pair.Polynomial.Coefficients) (pairCount : optParam Nat 0)
-    (supplied : Option (PrimitiveModel cached.patch index numerator pairCount) := none) : Type :=
-  Σ inverse : {actual : InverseRootPolynomial.Model (Paths.polynomial parameter) cached.patch.base.box //
-      actual = cached.patch.base.refine index},
-  Σ powers : {actual : OddPowers inverse.val.value // actual = OddPowers.build inverse.val.value},
-    {actual : PrimitiveModel cached.patch index numerator pairCount //
-      actual = match supplied with
-        | none => PrimitiveModel.ofPowers cached.patch index numerator inverse.val
-            (congrArg (fun model => model.value) inverse.property) powers.val pairCount
-        | some retained => retained}
+    (supplied : Option (PrimitiveModel cached.patch index numerator pairCount) := none) : Type where
+  /-- The complete original inverse model retained at this same actual refinement index. -/
+  inverse : InverseRootPolynomial.Model (Paths.polynomial parameter) cached.patch.base.box
+  /-- The retained whole inverse model is exactly the original refinement result. -/
+  inverse_eq : inverse = cached.patch.base.refine index
+  /-- The same complete odd-power cache computed on this actual retained inverse polynomial. -/
+  powers : OddPowers inverse.value
+  /-- The retained odd powers are the entire original factory result on this same inverse polynomial. -/
+  powers_eq : powers = OddPowers.build inverse.value
+  /-- The original common primitive retained on this same patch, numerator and model stage. -/
+  common : PrimitiveModel cached.patch index numerator pairCount
+  /-- The common primitive is the whole original factory result consuming the actual retained inverse model. -/
+  common_eq : common = match supplied with
+    | none => PrimitiveModel.ofPowers cached.patch index numerator inverse
+        (congrArg (fun model => model.value) inverse_eq) powers pairCount
+    | some retained => retained
+
+end
+
+variable {index : Nat} {numerator : Pair.Polynomial.Coefficients} {pairCount : Nat}
 
 namespace ScalarModels
-
-variable {cached : PrimitiveTarget bounds original count} {index : Nat}
-variable {numerator : Pair.Polynomial.Coefficients} {pairCount : Nat}
-variable {supplied : Option (PrimitiveModel cached.patch index numerator pairCount)}
 
 /-- The exact retained inverse and complete original odd powers at one indexed primitive parent.
 
@@ -3118,7 +3087,7 @@ this constructor performs no numerical operation or polynomial scaling.
         | none => PrimitiveModel.ofPowers cached.patch index numerator factors.1.val
             (congrArg (fun model => model.value) factors.1.property) factors.2.val pairCount
         | some retained => retained}) : ScalarModels bounds cached index numerator pairCount supplied :=
-  ⟨factors.1, factors.2, common⟩
+  ⟨factors.1.val, factors.1.property, factors.2.val, factors.2.property, common.val, common.property⟩
 
 /-- Attach the actual retained factors and common primitive to the original three-cache model view.
 
@@ -3165,7 +3134,7 @@ theorem scalarModels_default (cached : PrimitiveTarget bounds original count) (i
       (let inverse := cached.patch.base.refine index
        let powers := OddPowers.build inverse.value
        let common := PrimitiveModel.ofModel cached.patch index numerator inverse rfl
-       ⟨⟨inverse, rfl⟩, ⟨powers, rfl⟩, ⟨common, rfl⟩⟩) := (rfl)
+       ⟨inverse, rfl, powers, rfl, common, rfl⟩) := (rfl)
 
 /-- Supplying retained original factors forwards the complete factor/common construction without a second factory. -/
 theorem scalarModels_ofFactors (cached : PrimitiveTarget bounds original count) (index : Nat)
@@ -3177,51 +3146,9 @@ theorem scalarModels_ofFactors (cached : PrimitiveTarget bounds original count) 
 
 namespace ScalarModels
 
-variable {cached : PrimitiveTarget bounds original count} {index : Nat}
-variable {numerator : Pair.Polynomial.Coefficients} {pairCount : Nat}
-variable {supplied : Option (PrimitiveModel cached.patch index numerator pairCount)}
-
-/-- Read the complete original inverse model retained at this same actual refinement index. -/
-@[expose] def inverse (models : ScalarModels bounds cached index numerator pairCount supplied) :
-    InverseRootPolynomial.Model (Paths.polynomial parameter) cached.patch.base.box := models.1.val
-
-/-- The retained whole inverse model is exactly the original refinement result. -/
-theorem inverse_eq (models : ScalarModels bounds cached index numerator pairCount supplied) :
-    models.inverse = cached.patch.base.refine index := models.1.property
-
-/-- Read the same complete odd-power cache computed on this actual retained inverse polynomial. -/
-@[expose] def powers (models : ScalarModels bounds cached index numerator pairCount supplied) :
-    OddPowers models.inverse.value :=
-  models.2.1.val
-
-/-- The retained odd powers are the entire original factory result on this same inverse polynomial. -/
-theorem powers_eq (models : ScalarModels bounds cached index numerator pairCount supplied) :
-    models.powers = OddPowers.build models.inverse.value := models.2.1.property
-
-/-- Read the original common primitive retained on this same patch, numerator and model stage. -/
-@[expose] def common (models : ScalarModels bounds cached index numerator pairCount supplied) :
-    PrimitiveModel cached.patch index numerator pairCount := models.2.2.val
-
-/-- The common primitive is the whole original factory result consuming the actual retained inverse model. -/
-theorem common_eq (models : ScalarModels bounds cached index numerator pairCount supplied) :
-    models.common = match supplied with
-      | none => PrimitiveModel.ofPowers cached.patch index numerator models.inverse
-          (congrArg (fun model => model.value) models.inverse_eq) models.powers pairCount
-      | some retained => retained := by
-  cases supplied with
-  | none => exact models.2.2.property
-  | some retained => exact models.2.2.property
-
 section Requests
 
-open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Approximation.Rational.Geometric
-
-variable {cellRadicand : Pair.Polynomial.Coefficients}
-variable {cellDifferential : OddPowerDifferential cellRadicand}
-variable {cellData : WaistBounds site parameter cellDifferential}
-variable {span : Interval.Bounds} {cellInside : FixedRootBoxPath.Inside span.lower}
-variable {cellReading : Reading leg.actual span.lower cellInside} {cellAccuracy : AccuracyRequest}
 
 /-- One actual original scalar Point and whole coefficient request consuming the same retained model cache.
 
@@ -3413,14 +3340,12 @@ theorem scalarLayer_error_le (cached : PrimitiveTarget bounds original count)
 
 namespace ScalarModels
 
-open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Approximation.Rational.Geometric
 open Purelib.Polynomial.Dense.Gaussian.Bounds
 
-variable {cellRadicand : Pair.Polynomial.Coefficients}
-variable {cellDifferential : OddPowerDifferential cellRadicand}
-variable {cellData : WaistBounds site parameter cellDifferential}
 variable {initialAccuracy : AccuracyRequest}
+  {initial : Piece cellData leg.actual initialAccuracy} {modelFloor scalarFloor : Nat}
+  {target : Fraction.Rational} {positive : 0 < target}
 
 /-- The coefficient target whose actual squared-width weighted contribution pays half the final integral request. -/
 @[expose] def coefficientTarget (initial : Piece cellData leg.actual initialAccuracy)
@@ -3446,8 +3371,8 @@ changing inverse-model degrees or coefficients is presumed.
     {retainedCommon : Option (PrimitiveModel cached.patch index numerator pairCount)}
     (models : ScalarModels bounds cached index numerator pairCount retainedCommon)
     (initial : Piece cellData leg.actual initialAccuracy) (horner : Horner) : Fraction.Rational :=
-  4 * (models.common.primitive.remainderBound * ((25 / 4) * cellData.gapNorm) ^ 2 +
-    horner.value * ((25 / 4) * cellData.gapNorm)) * initial.span.width ^ 2 * initial.span.width ^ 2
+  4 * (models.common.primitive.remainderBound * ((25 / 4) * cellData.gapNorm.value) ^ 2 +
+    horner.value * ((25 / 4) * cellData.gapNorm.value)) * initial.span.width ^ 2 * initial.span.width ^ 2
 
 /-- The actual retained primitive and original box Horner cache have a nonnegative finite Taylor scale. -/
 theorem taylorScale_nonnegative {cached : PrimitiveTarget bounds original count} {index : Nat}
@@ -3484,26 +3409,34 @@ namespace Precision
     actual = coefficientSelections bounds cached cellData initialAccuracy modelFloor scalarFloor error
       (coefficientTarget_positive initial positive) pairCount}
 
+section
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval Fraction.mul Fraction.add Fraction.div
+
+set_option genInjectivity false in
 /-- An actual original three-cache model view at a retained sufficient model stage.
 
 The optional common primitive remains its whole original input. The proof
 compares only the original finite model Selection stage to this actual
 retained index; it is not a residual bound or successful comparison premise.
 -/
-@[expose] def Retained (cached : PrimitiveTarget bounds original count)
+structure Retained (cached : PrimitiveTarget bounds original count)
     (initial : Piece cellData leg.actual initialAccuracy) (modelFloor scalarFloor : Nat)
     (target : Fraction.Rational) (positive : 0 < target)
-    (numerator : Pair.Polynomial.Coefficients) (pairCount : Nat) : Type :=
-  {actual : Σ index : Nat,
-    Σ common : Option (PrimitiveModel cached.patch index numerator pairCount),
-      ScalarModels bounds cached index numerator pairCount common //
-    (coefficientSelections bounds cached cellData initialAccuracy modelFloor scalarFloor
-      (coefficientTarget initial target) (coefficientTarget_positive initial positive) pairCount).1.stage ≤
-        actual.1}
+    (numerator : Pair.Polynomial.Coefficients) (pairCount : Nat) : Type where
+  /-- The actual retained model refinement stage index. -/
+  index : Nat
+  /-- The optional supplied common primitive model at the retained stage. -/
+  common : Option (PrimitiveModel cached.patch index numerator pairCount)
+  /-- The actual retained three-cache scalar models view at the retained stage. -/
+  models : ScalarModels bounds cached index numerator pairCount common
+  /-- The retained model stage satisfies the computed finite model Selection floor. -/
+  stage_ge : (coefficientSelections bounds cached cellData initialAccuracy modelFloor scalarFloor
+    (coefficientTarget initial target) (coefficientTarget_positive initial positive) pairCount).1.stage ≤ index
 
-variable {cached : PrimitiveTarget bounds original count}
-variable {initial : Piece cellData leg.actual initialAccuracy} {modelFloor scalarFloor : Nat}
-variable {target : Fraction.Rational} {positive : 0 < target}
+end
 
 /-- Read the actual retained model index and common-primitive input, or the literal computed default stage. -/
 @[expose] def parameters (cached : PrimitiveTarget bounds original count)
@@ -3513,7 +3446,7 @@ variable {target : Fraction.Rational} {positive : 0 < target}
     Σ index : Nat, Option (PrimitiveModel cached.patch index numerator pairCount) :=
   match suppliedModels with
   | none => ⟨selected, none⟩
-  | some retained => ⟨retained.val.1, retained.val.2.1⟩
+  | some retained => ⟨retained.index, retained.common⟩
 
 /-- Consume the same supplied whole model view, or compute its original default once outside cell entries. -/
 private def modelsAt (cached : PrimitiveTarget bounds original count)
@@ -3524,10 +3457,17 @@ private def modelsAt (cached : PrimitiveTarget bounds original count)
     ScalarModels bounds cached actual.1 numerator pairCount actual.2 := by
   cases suppliedModels with
   | none => exact scalarModels bounds cached selected numerator pairCount
-  | some retained => exact retained.val.2.2
+  | some retained => exact retained.models
 
 end Precision
 
+section
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval Fraction.mul Fraction.add Fraction.div
+
+set_option genInjectivity false in
 /-- The original finite coefficient choices, actual model/Horner caches and subsequent Taylor selection.
 
 The omitted numerator, pair and retained-model inputs are the complete old
@@ -3535,25 +3475,39 @@ zero-pair constructor. A supplied original view retains its actual later
 model index and selected-floor proof; both the Taylor scale and subsequent
 requests consume that same stored polynomial and common primitive.
 -/
-@[expose] def Precision (cached : PrimitiveTarget bounds original count)
+structure Precision (cached : PrimitiveTarget bounds original count)
     (initial : Piece cellData leg.actual initialAccuracy) (modelFloor scalarFloor : Nat)
     (target : Fraction.Rational) (positive : 0 < target)
     (numerator : Pair.Polynomial.Coefficients := cellDifferential.numerator) (pairCount : optParam Nat 0)
     (suppliedModels : Option
       (Precision.Retained bounds cached initial modelFloor scalarFloor target positive numerator pairCount) := none) :
-    Type :=
-  let error := coefficientTarget initial target
-  Σ selected : {actual :
-      Search.Selection (modelErrorScale bounds cached cellData pairCount) modelFloor (error / 2) ×
-        Search.Selection (samplingErrorScale bounds cached cellData initialAccuracy pairCount)
-          scalarFloor (error / 2) //
-    actual = coefficientSelections bounds cached cellData initialAccuracy modelFloor scalarFloor error
-      (coefficientTarget_positive initial positive) pairCount},
-  let actual := Precision.parameters bounds cached numerator pairCount selected.val.1.stage suppliedModels
-  Σ models : ScalarModels bounds cached actual.1 numerator pairCount actual.2,
-  Σ horner : {actual : Horner // actual = Box.denseHornerNormBounds models.common.coefficient cached.patch.box},
-  Σ scale : {actual : Fraction.Rational // actual = taylorScale bounds models initial horner.val},
-    Search.Selection scale.val selected.val.2.stage (target / 2)
+    Type where
+  /-- Both whole original coefficient Selections retained before the actual model view was consumed. -/
+  coefficients :
+    Search.Selection (modelErrorScale bounds cached cellData pairCount) modelFloor
+      (coefficientTarget initial target / 2) ×
+      Search.Selection (samplingErrorScale bounds cached cellData initialAccuracy pairCount)
+        scalarFloor (coefficientTarget initial target / 2)
+  /-- The actual retained coefficient pair is the original finite search on the same numerator and odd index. -/
+  coefficients_eq : coefficients = coefficientSelections bounds cached cellData initialAccuracy
+    modelFloor scalarFloor (coefficientTarget initial target) (coefficientTarget_positive initial positive) pairCount
+  /-- The same original inverse, complete powers and common primitive at their actual retained stage. -/
+  models : ScalarModels bounds cached
+    (Precision.parameters bounds cached numerator pairCount coefficients.1.stage suppliedModels).1
+    numerator pairCount
+    (Precision.parameters bounds cached numerator pairCount coefficients.1.stage suppliedModels).2
+  /-- The whole original coefficient/box Horner fold retained once after the common primitive. -/
+  horner : Horner
+  /-- The original stored Horner fold belongs to the same actual common coefficient and primitive box. -/
+  horner_eq : horner = Box.denseHornerNormBounds models.common.coefficient cached.patch.box
+  /-- The actual finite Taylor scale computed on this same primitive and retained Horner fold. -/
+  scale : Fraction.Rational
+  /-- The retained Taylor scale uses this original span, actual common model and retained Horner value. -/
+  scale_eq : scale = taylorScale bounds models initial horner
+  /-- The complete scalar-stage selection, retaining its original floor, finite fuel and actual allowance. -/
+  taylor : Search.Selection scale coefficients.2.stage (target / 2)
+
+end
 
 namespace Precision
 
@@ -3579,7 +3533,7 @@ def ofModels (cached : PrimitiveTarget bounds original count)
   let scale := taylorScale bounds models initial horner
   let taylor := Search.Selection.build scale (taylorScale_nonnegative bounds models initial horner rfl)
     selected.2.stage (target / 2) (Fraction.Order.Field.div_pos_direct positive (by decide +kernel))
-  exact ⟨selections, models, ⟨horner, rfl⟩, ⟨scale, rfl⟩, taylor⟩
+  exact ⟨selections.val, selections.property, models, horner, rfl, scale, rfl, taylor⟩
 
 /-- The finite assembly retains both complete original input caches with their exact dependent indices. -/
 theorem ofModels_caches (cached : PrimitiveTarget bounds original count)
@@ -3593,7 +3547,7 @@ theorem ofModels_caches (cached : PrimitiveTarget bounds original count)
       ScalarModels bounds cached actual.1 numerator pairCount actual.2) :
     let actual := ofModels bounds cached initial modelFloor scalarFloor target positive
       numerator pairCount suppliedModels selections models
-    actual.1 = selections ∧ HEq actual.2.1 models := by
+    actual.coefficients = selections.val ∧ HEq actual.models models := by
   exact ⟨rfl, HEq.rfl⟩
 
 end Precision
@@ -3640,29 +3594,12 @@ theorem precision_default (cached : PrimitiveTarget bounds original count)
        let scale := taylorScale bounds models initial horner
        let taylor := Search.Selection.build scale (taylorScale_nonnegative bounds models initial horner rfl)
          selected.2.stage (target / 2) (Fraction.Order.Field.div_pos_direct positive (by decide +kernel))
-       ⟨⟨selected, rfl⟩, models, ⟨horner, rfl⟩, ⟨scale, rfl⟩, taylor⟩) := (rfl)
+       ⟨selected, rfl, models, horner, rfl, scale, rfl, taylor⟩) := (rfl)
 
 namespace Precision
 
-variable {cached : PrimitiveTarget bounds original count}
-variable {initial : Piece cellData leg.actual initialAccuracy} {modelFloor scalarFloor : Nat}
-variable {target : Fraction.Rational} {positive : 0 < target}
-variable {numerator : Pair.Polynomial.Coefficients} {pairCount : Nat}
 variable {suppliedModels : Option
   (Retained bounds cached initial modelFloor scalarFloor target positive numerator pairCount)}
-
-/-- Read both whole original coefficient Selections retained before the actual model view was consumed. -/
-@[expose] def coefficients
-    (value : Precision bounds cached initial modelFloor scalarFloor target positive
-      numerator pairCount suppliedModels) :=
-  value.1.val
-
-/-- The actual retained coefficient pair is the original finite search on the same numerator and odd index. -/
-theorem coefficients_eq
-    (value : Precision bounds cached initial modelFloor scalarFloor target positive
-      numerator pairCount suppliedModels) :
-    value.coefficients = coefficientSelections bounds cached cellData initialAccuracy modelFloor scalarFloor
-      (coefficientTarget initial target) (coefficientTarget_positive initial positive) pairCount := value.1.property
 
 /-- Read the original model's actual retained stage or the exact default coefficient stage. -/
 @[expose] def modelStage
@@ -3678,44 +3615,7 @@ theorem modelStage_ge
   cases suppliedModels with
   | none => exact Nat.le_refl _
   | some retained =>
-      exact (congrArg (fun pair => pair.1.stage) value.coefficients_eq).le.trans retained.property
-
-/-- Read the same original inverse, complete powers and common primitive at their actual retained stage. -/
-@[expose] def models
-    (value : Precision bounds cached initial modelFloor scalarFloor target positive
-      numerator pairCount suppliedModels) :
-    ScalarModels bounds cached value.modelStage numerator pairCount
-      (parameters bounds cached numerator pairCount value.coefficients.1.stage suppliedModels).2 := value.2.1
-
-/-- Read the whole original coefficient/box Horner fold retained once after the common primitive. -/
-@[expose] def horner
-    (value : Precision bounds cached initial modelFloor scalarFloor target positive
-      numerator pairCount suppliedModels) :
-    Horner := value.2.2.1.val
-
-/-- The original stored Horner fold belongs to the same actual common coefficient and primitive box. -/
-theorem horner_eq
-    (value : Precision bounds cached initial modelFloor scalarFloor target positive
-      numerator pairCount suppliedModels) :
-    value.horner = Box.denseHornerNormBounds value.models.common.coefficient cached.patch.box := value.2.2.1.property
-
-/-- Read the actual finite Taylor scale computed on this same primitive and retained Horner fold. -/
-@[expose] def scale
-    (value : Precision bounds cached initial modelFloor scalarFloor target positive
-      numerator pairCount suppliedModels) :
-    Fraction.Rational := value.2.2.2.1.val
-
-/-- The retained Taylor scale uses this original span, actual common model and retained Horner value. -/
-theorem scale_eq
-    (value : Precision bounds cached initial modelFloor scalarFloor target positive
-      numerator pairCount suppliedModels) :
-    value.scale = taylorScale bounds value.models initial value.horner := value.2.2.2.1.property
-
-/-- Read the complete scalar-stage selection, retaining its original floor, finite fuel and actual allowance. -/
-@[expose] def taylor
-    (value : Precision bounds cached initial modelFloor scalarFloor target positive
-      numerator pairCount suppliedModels) :
-    Search.Selection value.scale value.coefficients.2.stage (target / 2) := value.2.2.2.2
+      exact (congrArg (fun pair => pair.1.stage) value.coefficients_eq).le.trans retained.stage_ge
 
 /-- The original finite precision producer forwards the complete supplied inverse, powers and primitive view. -/
 theorem precision_models (cached : PrimitiveTarget bounds original count)
@@ -3725,7 +3625,7 @@ theorem precision_models (cached : PrimitiveTarget bounds original count)
     (retained : Retained bounds cached initial modelFloor scalarFloor target positive numerator pairCount)
     (selections : Option (Selections bounds cached initial modelFloor scalarFloor target positive pairCount)) :
     (precision bounds cached initial modelFloor scalarFloor target positive numerator pairCount
-      (some retained) selections).models = retained.val.2.2 := (rfl)
+      (some retained) selections).models = retained.models := (rfl)
 
 /-- The original finite precision producer retains the complete supplied pair of coefficient Selections. -/
 theorem precision_coefficients (cached : PrimitiveTarget bounds original count)
@@ -3793,7 +3693,7 @@ theorem accurate (retained : Anchored bounds original count)
   have errorPositive : 0 < coefficientTarget initial target := coefficientTarget_positive initial positive
   have bound := scalarLayer_error_le bounds retained.target initial span_eq layer spans value.models
     value.horner value.horner_eq ⟨coefficientTarget initial target, requests.residual_le bounds errorPositive⟩
-  have gapEqual := cellData.gapNorm_eq
+  have gapEqual := cellData.gapNorm.eq
   simp only [Norm.Basic.normSq_eq_canonical] at gapEqual bound ⊢
   have sameTaylor :
       4 * (value.models.common.primitive.remainderBound * ((25 / 4) * normSq (halfGap site parameter)) ^ 2 +
@@ -3827,6 +3727,8 @@ end Precision
 end ScalarModels
 
 end ScalarModels
+
+end CellScopes
 
 /-- The original ordered interior Reading occurrences paired with their actual same-parent primitive Points.
 
@@ -3955,21 +3857,38 @@ private theorem parent_prefix_paid (cached : PrimitiveTarget bounds original cou
     (Arithmetic.pow_le_pow_direct
       (Radial.Clearance.rootFloor_positive site parameter leg.regular).le rootLower 2) (by decide +kernel))
 
+section
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval Fraction.mul Fraction.add Fraction.div
+
+set_option genInjectivity false in
 /-- One actual parent's common Point, original raw comparison and original signed name relation.
 
 The bounded original parent occurrence remains the source owner and exact
-coordinate. This is a view of existing Point and comparison objects, not a
-new owner or comparison family.
+coordinate. This structure retains existing Point and comparison objects,
+not a new owner or comparison family.
 -/
-@[expose] def ParentPoint (cached : PrimitiveTarget bounds original count) (frame : Paths.Frame parameter)
+structure ParentPoint (cached : PrimitiveTarget bounds original count) (frame : Paths.Frame parameter)
     (covered : Covered geometry source)
     (cache : ParentCache (curve := Fibre.frameCurve frame) covered.block differential sheet)
-    (index : Fin cache.parents.length) : Type :=
-  let parent := cache.parents[index.val]'index.isLt
-  Σ sample : ContinuedNeighborhood.Point cached.patch (parent.edge.segment.pointAt parent.edge.left.parameter),
-  Σ _raw : Gaussian.Equivalence.Equivalent (ownerApproximation parent.edge.owner) (ownerApproximation sample.owner),
-    NamedEquivalent (parent.edge.owner.certificate parent.edge.owner.parameterNonzero).value.name
-      sample.certificate.value.name
+    (index : Fin cache.parents.length) : Type where
+  /-- The common neighborhood Point at this bounded parent's starting coordinate. -/
+  sample : ContinuedNeighborhood.Point cached.patch
+    ((cache.parents[index.val]'index.isLt).edge.segment.pointAt
+      (cache.parents[index.val]'index.isLt).edge.left.parameter)
+  /-- The raw approximation equivalence between the parent edge's owner and the common Point owner. -/
+  raw : Gaussian.Equivalence.Equivalent
+    (ownerApproximation (cache.parents[index.val]'index.isLt).edge.owner)
+    (ownerApproximation sample.owner)
+  /-- The signed named root equivalence between the parent edge's owner and the common Point certificate. -/
+  equivalent : NamedEquivalent
+    ((cache.parents[index.val]'index.isLt).edge.owner.certificate
+      (cache.parents[index.val]'index.isLt).edge.owner.parameterNonzero).value.name
+    sample.certificate.value.name
+
+end
 
 /-- Construct the actual parent's signed common Point from the retained reference and intrinsic original provenance.
 
@@ -4052,9 +3971,8 @@ theorem parentPoints_eq (cached : PrimitiveTarget bounds original count) (source
 
 namespace ParentPoints
 
-variable {cached : PrimitiveTarget bounds original count} {sourcePoint : SourcePoint bounds cached}
 variable {frame : Paths.Frame parameter} {covered : Covered geometry source}
-variable {cache : ParentCache (curve := Fibre.frameCurve frame) covered.block differential sheet}
+  {cache : ParentCache (curve := Fibre.frameCurve frame) covered.block differential sheet}
 
 /-- Read the identical retained whole shared Reference. -/
 @[expose] def reference (bank : ParentPoints bounds cached sourcePoint frame covered cache) :
@@ -4127,7 +4045,8 @@ def sourceEdge (bank : ParentPoints bounds cached sourcePoint frame covered cach
     have selected := endpoints.2
     rewrite [parent.edge.point_one] at selected
     exact selected
-  exact Jets.Source.Cell.PreparedParent.commonEdge prepared requested retained.1 retained.2.2 firstInside lastInside
+  exact Jets.Source.Cell.PreparedParent.commonEdge prepared requested
+    retained.sample retained.equivalent firstInside lastInside
 
 end SourceParents
 
@@ -4185,8 +4104,8 @@ theorem parent_boundary_mismatch_lt (cached : PrimitiveTarget bounds original co
       mismatchTarget := by
   obtain ⟨chain⟩ := cache.chain
   have bound := selections.refined_boundary_le positive cache.proper
-    (fun index => (DependentProduct.get cache.parents (ParentPoints.points bounds points) index).1)
-    (fun index => (DependentProduct.get cache.parents (ParentPoints.points bounds points) index).2.2)
+    (fun index => (DependentProduct.get cache.parents (ParentPoints.points bounds points) index).sample)
+    (fun index => (DependentProduct.get cache.parents (ParentPoints.points bounds points) index).equivalent)
     model later chain.toDirectPathChain floor
   have paid := Budget.Aggregate.count_mul_perTerm_lt mismatchPositive cache.parents.length
   have units : (cache.parents.length : Fraction.Rational) ^ 2 *
@@ -4250,40 +4169,140 @@ alone traverses the actual retained selection bank's finite maximum.
   | none => selections.val.stage
   | some retained => retained.1
 
+section
+
+variable (cached : PrimitiveTarget bounds original count) (frame : Paths.Frame parameter)
+  (covered : Covered geometry source)
+  (cache : ParentCache (curve := Fibre.frameCurve frame) covered.block differential sheet)
+  (requests : RequestedParents localCount (Budget.Aggregate.perTerm target cache.parents.length) cache.parents)
+  (positive : 0 < target) (mismatchTarget : Fraction.Rational) (mismatchPositive : 0 < mismatchTarget)
+  (retainedModel : Option (Model bounds cached frame covered cache requests mismatchTarget mismatchPositive))
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval Fraction.mul Fraction.add Fraction.div
+
+set_option genInjectivity false in
+/-- Defining factory equalities and accuracy laws for one parent integral request cache. -/
+structure Laws
+    (selections : Selections bounds cached frame covered cache requests mismatchTarget mismatchPositive)
+    (index : Nat)
+    (refined : RequestedParents localCount (Budget.Aggregate.perTerm target cache.parents.length) cache.parents)
+    (model : PrimitiveModel cached.patch index (differentialNumerator differential))
+    (boundary : Canonical)
+    (request : PrimitiveSumRequest cache.parents localCount target) : Prop where
+  /-- The stored model stage matches the computed or supplied floor selection. -/
+  index_eq : index = floor bounds cached frame covered cache requests mismatchTarget mismatchPositive
+    selections retainedModel
+  /-- The refined parent requests match the original refinement factory at the stored stage. -/
+  refined_eq : refined = requests.refine (Budget.Aggregate.perTerm_positive positive cache.parents.length)
+    cache.proper index
+  /-- The stored common primitive model matches the original indexed factory at the stored stage. -/
+  model_eq : model = PrimitiveModel.ofIndex cached.patch index (differentialNumerator differential)
+  /-- The retained boundary equals the difference of the common primitive at the two chart endpoints. -/
+  boundary_eq : boundary =
+    model.primitive.value.eval (coordinate site parameter 2 quarter (by decide +kernel) last) -
+      model.primitive.value.eval (coordinate site parameter 2 quarter (by decide +kernel) first)
+  /-- The aggregate request matches the original sum-request factory on the refined parent bank. -/
+  request_eq : request = PrimitiveSumRequest.ofRequests cache.parents target positive refined
+  /-- The stored original primitive sum meets its separately paid common-boundary mismatch target. -/
+  mismatch : normSq (request.primitiveSum - boundary) < mismatchTarget
+  /-- The actual retained child-block integral meets the sum of its original and common-boundary allowances. -/
+  accurate : normSq (boundary - request.integralSample) < 2 * (mismatchTarget + target)
+
+end
+
 end ParentIntegralRequest
 
+section
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval Fraction.mul Fraction.add Fraction.div
+
+set_option genInjectivity false in
 /-- The actual all-parent finite selections, common model, boundary value and paid original aggregate request.
 
-The exact Sigma view retains the original ordered bank refined to its
-computed common floor, or a supplied later paid model, and its once-evaluated
+This structure retains the original ordered bank refined to its computed
+common floor, or a supplied later paid model, and its once-evaluated
 boundary. Both mismatch and integration allowances remain explicit and
 separate, with the full original request factory retained by equality.
 -/
-@[expose] def ParentIntegralRequest (cached : PrimitiveTarget bounds original count) (frame : Paths.Frame parameter)
+structure ParentIntegralRequest (cached : PrimitiveTarget bounds original count) (frame : Paths.Frame parameter)
     (covered : Covered geometry source)
     (cache : ParentCache (curve := Fibre.frameCurve frame) covered.block differential sheet)
     (requests : RequestedParents localCount (Budget.Aggregate.perTerm target cache.parents.length)
       cache.parents) (positive : 0 < target) (mismatchTarget : Fraction.Rational)
     (mismatchPositive : 0 < mismatchTarget)
     (retainedModel : Option (ParentIntegralRequest.Model bounds cached frame covered cache requests
-      mismatchTarget mismatchPositive) := none) : Type 2 :=
-  Σ selections : ParentIntegralRequest.Selections bounds cached frame covered cache requests
-      mismatchTarget mismatchPositive,
-  Σ floor : {actual : Nat // actual = ParentIntegralRequest.floor bounds cached frame covered cache requests
-    mismatchTarget mismatchPositive selections retainedModel},
-  Σ refined : {actual : RequestedParents localCount
-      (Budget.Aggregate.perTerm target cache.parents.length) cache.parents //
-    actual = requests.refine (Budget.Aggregate.perTerm_positive positive cache.parents.length)
-      cache.proper floor.val},
-  Σ model : {actual : PrimitiveModel cached.patch floor.val (differentialNumerator differential) //
-    actual = PrimitiveModel.ofIndex cached.patch floor.val (differentialNumerator differential)},
-  Σ boundary : {actual : Canonical // actual =
-    model.val.primitive.value.eval (coordinate site parameter 2 quarter (by decide +kernel) last) -
-      model.val.primitive.value.eval (coordinate site parameter 2 quarter (by decide +kernel) first)},
-  {result : PrimitiveSumRequest cache.parents localCount target //
-    result = PrimitiveSumRequest.ofRequests cache.parents target positive refined.val ∧
-    normSq (result.primitiveSum - boundary.val) < mismatchTarget ∧
-    normSq (boundary.val - result.integralSample) < 2 * (mismatchTarget + target)}
+      mismatchTarget mismatchPositive) := none) : Type 2 where
+  /-- The actual ordered pair-selection cache with its complete original factory identity. -/
+  selections : ParentIntegralRequest.Selections bounds cached frame covered cache requests
+    mismatchTarget mismatchPositive
+  /-- The actual common-model stage stored in the original parent request. -/
+  index : Nat
+  /-- The original ordered parent requests refined to the common model stage. -/
+  refined : RequestedParents localCount (Budget.Aggregate.perTerm target cache.parents.length) cache.parents
+  /-- The whole actual common primitive model stored before evaluating its boundary. -/
+  model : PrimitiveModel cached.patch index (differentialNumerator differential)
+  /-- The exact once-computed boundary of the retained common primitive. -/
+  boundary : Canonical
+  /-- The complete original aggregate request and its actual child-block integral cache. -/
+  request : PrimitiveSumRequest cache.parents localCount target
+  /-- Defining factory equalities and accuracy laws for the retained parent request caches. -/
+  laws : ParentIntegralRequest.Laws bounds cached frame covered cache requests positive
+    mismatchTarget mismatchPositive retainedModel selections index refined model boundary request
+
+end
+
+namespace ParentIntegralRequest
+
+section
+
+variable {bounds} {cached : PrimitiveTarget bounds original count} {frame : Paths.Frame parameter}
+  {covered : Covered geometry source}
+  {cache : ParentCache (curve := Fibre.frameCurve frame) covered.block differential sheet}
+  {requests : RequestedParents localCount (Budget.Aggregate.perTerm target cache.parents.length) cache.parents}
+  {positive : 0 < target} {mismatchTarget : Fraction.Rational} {mismatchPositive : 0 < mismatchTarget}
+  {retainedModel : Option (Model bounds cached frame covered cache requests mismatchTarget mismatchPositive)}
+  (actual : ParentIntegralRequest bounds cached frame covered cache requests positive
+    mismatchTarget mismatchPositive retainedModel)
+
+/-- The stored model stage matches the computed or supplied floor selection. -/
+theorem index_eq : actual.index = floor bounds cached frame covered cache requests
+    mismatchTarget mismatchPositive actual.selections retainedModel :=
+  actual.laws.index_eq
+
+/-- The refined parent requests match the original refinement factory at the stored stage. -/
+theorem refined_eq : actual.refined = requests.refine (Budget.Aggregate.perTerm_positive positive cache.parents.length)
+    cache.proper actual.index :=
+  actual.laws.refined_eq
+
+/-- The stored common primitive model matches the original indexed factory at the stored stage. -/
+theorem model_eq :
+    actual.model = PrimitiveModel.ofIndex cached.patch actual.index (differentialNumerator differential) :=
+  actual.laws.model_eq
+
+/-- The retained boundary equals the difference of the common primitive at the two chart endpoints. -/
+theorem boundary_eq : actual.boundary =
+    actual.model.primitive.value.eval (coordinate site parameter 2 quarter (by decide +kernel) last) -
+      actual.model.primitive.value.eval (coordinate site parameter 2 quarter (by decide +kernel) first) :=
+  actual.laws.boundary_eq
+
+/-- The aggregate request matches the original sum-request factory on the refined parent bank. -/
+theorem request_eq : actual.request = PrimitiveSumRequest.ofRequests cache.parents target positive actual.refined :=
+  actual.laws.request_eq
+
+/-- The stored original primitive sum meets its separately paid common-boundary mismatch target. -/
+theorem mismatch : normSq (actual.request.primitiveSum - actual.boundary) < mismatchTarget := actual.laws.mismatch
+
+/-- The actual retained child-block integral meets the sum of its original and common-boundary allowances. -/
+theorem accurate : normSq (actual.boundary - actual.request.integralSample) < 2 * (mismatchTarget + target) :=
+  actual.laws.accurate
+
+end
+
+end ParentIntegralRequest
 
 /-- Compare the common boundary with the actual retained spatial parents and original integral caches.
 
@@ -4371,55 +4390,8 @@ def parentIntegralRequest (cached : PrimitiveTarget bounds original count)
   have attained := combined.trans_lt (Arithmetic.mul_lt_mul_of_pos_left_direct
     (by decide +kernel : (0 : Fraction.Rational) < 2)
     (Arithmetic.add_lt_add_direct firstBound lastBound))
-  exact ⟨⟨selections, retainedSelections.property⟩, ⟨floor, rfl⟩, integral.1, ⟨model, modelEq⟩, ⟨boundary, rfl⟩,
-    ⟨result, integral.2.property, resultMismatch, attained⟩⟩
-
-namespace ParentIntegralRequest
-
-variable {cached : PrimitiveTarget bounds original count} {frame : Paths.Frame parameter}
-variable {covered : Covered geometry source}
-variable {cache : ParentCache (curve := Fibre.frameCurve frame) covered.block differential sheet}
-variable {requests : RequestedParents localCount (Budget.Aggregate.perTerm target cache.parents.length)
-  cache.parents} {positive : 0 < target} {mismatchTarget : Fraction.Rational}
-variable {mismatchPositive : 0 < mismatchTarget}
-variable {retainedModel : Option (Model bounds cached frame covered cache requests
-  mismatchTarget mismatchPositive)}
-
-/-- Read the actual common-model stage stored in the original parent request. -/
-@[expose] def index
-    (value : ParentIntegralRequest bounds cached frame covered cache requests positive
-      mismatchTarget mismatchPositive retainedModel) : Nat := value.2.1.val
-
-/-- Read the whole actual common primitive model stored before evaluating its boundary. -/
-@[expose] def model
-    (value : ParentIntegralRequest bounds cached frame covered cache requests positive
-      mismatchTarget mismatchPositive retainedModel) :
-    PrimitiveModel cached.patch value.index (differentialNumerator differential) := value.2.2.2.1.val
-
-/-- Read the exact once-computed boundary of the retained common primitive. -/
-@[expose] def boundary
-    (value : ParentIntegralRequest bounds cached frame covered cache requests positive
-      mismatchTarget mismatchPositive retainedModel) : Canonical :=
-  value.2.2.2.2.1.val
-
-/-- Read the complete original aggregate request and its actual child-block integral cache. -/
-@[expose] def request
-    (value : ParentIntegralRequest bounds cached frame covered cache requests positive
-      mismatchTarget mismatchPositive retainedModel) :
-    PrimitiveSumRequest cache.parents localCount target := value.2.2.2.2.2.val
-
-/-- The stored original primitive sum meets its separately paid common-boundary mismatch target. -/
-theorem mismatch (value : ParentIntegralRequest bounds cached frame covered cache requests positive
-      mismatchTarget mismatchPositive retainedModel) :
-    normSq (value.request.primitiveSum - value.boundary) < mismatchTarget := value.2.2.2.2.2.property.2.1
-
-/-- The actual retained child-block integral meets the sum of its original and common-boundary allowances. -/
-theorem accurate (value : ParentIntegralRequest bounds cached frame covered cache requests positive
-      mismatchTarget mismatchPositive retainedModel) :
-    normSq (value.boundary - value.request.integralSample) < 2 * (mismatchTarget + target) :=
-  value.2.2.2.2.2.property.2.2
-
-end ParentIntegralRequest
+  exact ⟨⟨selections, retainedSelections.property⟩, floor, integral.1.val, model, boundary, result,
+    ⟨rfl, integral.1.property, modelEq, rfl, integral.2.property, resultMismatch, attained⟩⟩
 
 /-- The actual parent comparison refines a supplied aggregate once and reads its same whole result. -/
 theorem parentIntegralRequest_request_retained (cached : PrimitiveTarget bounds original count)

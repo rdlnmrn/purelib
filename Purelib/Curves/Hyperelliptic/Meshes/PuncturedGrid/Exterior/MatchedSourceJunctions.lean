@@ -151,12 +151,11 @@ public def locatedJunction (entry : PairedFragmentQueries.SourceEntry plan
     ⟨originalSecond.owners, fun vertex => (originalSecond.point_eq vertex).trans (pointEq vertex),
       originalSecond.values, originalSecond.value_eq⟩
   let sourceValue := PairedFragmentValues.sourceValues entry parameter
-  { entry := entry, member := member, piece := piece, count := 1, parameters := fun _ => parameter
-    inside := fun _ => inside, forward := true, ordered := fun _ => le_rfl
-    allowance := allowance, budget := budget, owners := owners, later := later
-    first := first, second := second, owned := Periods.CenteredBilinearPath.Sample.build
-      (PairedOwnedFragments.ownedValues first second)
-    source := Periods.CenteredBilinearPath.Sample.build (fun _ => sourceValue) }
+  { geometry := ⟨entry, member, piece, 1, fun _ => parameter, fun _ => inside, true, fun _ => le_rfl⟩
+    budgetData := ⟨allowance, budget, owners, later⟩
+    readings := ⟨first, second, Periods.CenteredBilinearPath.Sample.build
+      (PairedOwnedFragments.ownedValues first second),
+      Periods.CenteredBilinearPath.Sample.build (fun _ => sourceValue)⟩ }
 
 namespace SourceBlockParameters
 variable {lc lr rc rr : Nat} {lg : RectangularInverseModels.Geometry lc lr} {rg :

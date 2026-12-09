@@ -1,6 +1,8 @@
 module
+public import Purelib.Algebra.Box
 public import Purelib.Algebra.Quadratic.Pair.Prime
 public import Purelib.Approximation.Rational.Grid.Bounds
+public import Purelib.Calculus.Analytic
 public import Purelib.Curves
 public import Purelib.Data.ContinuedFraction.Matrix
 public import Purelib.Data.Gaussian.Fraction.NaturalDenominator.Norm
@@ -18,6 +20,7 @@ public import Purelib.Measure
 public import Purelib.Measure.CCL.EncodedPrefix.Variance
 public import Purelib.Measure.CCL.Prefix.Cumulative
 public import Purelib.Measure.CCL.Prefix.Interval
+public import Purelib.NumberTheory.Dirichlet
 public import Purelib.Polynomial.Approximation.Resource.Certificate
 public import Purelib.RationalFunctions.Approximation.Height.Resource
 public import Purelib.Riemann

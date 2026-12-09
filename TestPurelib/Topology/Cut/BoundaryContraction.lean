@@ -3,7 +3,7 @@ import Purelib.Data.Vector.Basic
 import Purelib.Data.List.Membership
 import Purelib.Topology.Chain.PathBoundary
 
-public import Purelib.Topology.Polygon.Stokes
+import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.BoundaryContraction
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Sewing.SimpleBoundaryCycles
@@ -40,7 +40,7 @@ open Purelib.Topology.Surface.Word.PairedWord
 
 open Purelib.Topology.Surface.Word.ProjectedEdgePairs
 
-@[expose] public section
+section
 
 /-!
 # Exact regressions for physical boundary contraction

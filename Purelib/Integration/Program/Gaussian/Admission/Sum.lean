@@ -2,7 +2,7 @@ module
 
 public import Purelib.Integration.Program.Gaussian.Admission
 public import Purelib.Integration.Program.Gaussian.Combination
-public import Purelib.Data.Gaussian.Norm.Sum.Bounds
+import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Algebra.FiniteSum.Rational.Squares
 import Purelib.Data.List.Map
 import Purelib.Tactic.Ring

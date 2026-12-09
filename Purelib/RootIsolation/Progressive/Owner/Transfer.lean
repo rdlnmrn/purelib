@@ -1,6 +1,6 @@
 module
-meta import Purelib.Elab.ConstructiveInjectivity
 
+meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -26,35 +26,20 @@ import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.RootIsolation.Owner.Local.Basic
 
+/-! Owner-family transfer across progressive coefficient readings. -/
+
+public section
+
 open Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table (CoefficientTable)
 open Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table.CoefficientTable (AllowancesLt)
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic (SquarefreeCertificate)
 open Purelib.RootIsolation.Owner.Family.Basic (OwnerFamily)
-
 open Purelib.Data.Rat
-
 open Purelib.Polynomial
-
 open Purelib.RootIsolation
 
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
 namespace Purelib.RootIsolation.Progressive.Owner.Transfer
+
 open Purelib.Data.Gaussian
 
 set_option genInjectivity false in
@@ -83,32 +68,14 @@ constructive_injectivity GuardedFamilyTransfer
 
 end Purelib.RootIsolation.Progressive.Owner.Transfer
 
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
 namespace Purelib.RootIsolation.Progressive.Owner.Transfer
-open Purelib.Data.Gaussian
 namespace GuardedFamilyTransfer
+
+open Purelib.Data.Gaussian
 
 /-- Build the complete family transfer at the common coefficient target
 computed from every current owner boundary. -/
-def ofComputedTarget
+@[expose] def ofComputedTarget
     (left right : CoefficientTable)
     (same : CoefficientTable.SameChannels left.entries right.entries)
     (degreeAtLeastTwo : 2 ≤ left.degree)
@@ -139,35 +106,9 @@ def ofComputedTarget
     exact (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
       commonLe scaleNonnegative).trans_lt localBudget
   rightSquarefree := rightSquarefree
-end GuardedFamilyTransfer
-
-end Purelib.RootIsolation.Progressive.Owner.Transfer
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Owner.Transfer
-open Purelib.Data.Gaussian
-namespace GuardedFamilyTransfer
 
 /-- Read the stable coefficient-channel comparison for the indexed original owner box. -/
-def ownerTransferAt
+@[expose] def ownerTransferAt
     {left right : CoefficientTable} {target : Fraction.Rational}
     {positive : 0 < target}
     (transfer : GuardedFamilyTransfer left right target positive)
@@ -180,37 +121,11 @@ def ownerTransferAt
   proper := (transfer.family.owner index).proper
   clearance := (transfer.family.owner index).clearance
   budget_lt := transfer.stable index
-end GuardedFamilyTransfer
-
-end Purelib.RootIsolation.Progressive.Owner.Transfer
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Owner.Transfer
-open Purelib.Data.Gaussian
-namespace GuardedFamilyTransfer
 
 /-- The canonical next-reading specialization: request every coefficient at
 the family-computed target, with the later allowance and channel proofs
 filled by coherence. -/
-def refineAtComputedTarget
+@[expose] def refineAtComputedTarget
     (table : CoefficientTable) (degreeAtLeastTwo : 2 ≤ table.degree)
     (family : OwnerFamily table.polynomial table.degree)
     (currentSmall : AllowancesLt table.entries
@@ -232,32 +147,6 @@ def refineAtComputedTarget
     (table.refine_allowances_lt (Stability.ownerFamilyStabilityTarget table family)
       (Stability.ownerFamilyStabilityTarget_pos table family))
     nextSquarefree
-end GuardedFamilyTransfer
-
-end Purelib.RootIsolation.Progressive.Owner.Transfer
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Owner.Transfer
-open Purelib.Data.Gaussian
-namespace GuardedFamilyTransfer
 
 /-- The later same-channel polynomial retains degree at least two. -/
 theorem rightDegreeAtLeastTwo
@@ -268,36 +157,10 @@ theorem rightDegreeAtLeastTwo
   rw [right.polynomial_natDegree,
     ← left.degree_eq_of_sameChannels transfer.same]
   exact transfer.degreeAtLeastTwo
-end GuardedFamilyTransfer
-
-end Purelib.RootIsolation.Progressive.Owner.Transfer
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Owner.Transfer
-open Purelib.Data.Gaussian
-namespace GuardedFamilyTransfer
 
 /-- The same rational owner boxes, now carrying winding and clearance for
 the later coefficient reading. -/
-def transportedFamily
+@[expose] def transportedFamily
     {left right : CoefficientTable} {target : Fraction.Rational}
     {positive : 0 < target}
     (transfer : GuardedFamilyTransfer left right target positive) :
@@ -310,35 +173,10 @@ def transportedFamily
         rw [(transfer.ownerTransferAt index).rightWinding_eq]
         exact (transfer.family.owner index).rawWindingFour }
   pairwiseSeparated := transfer.family.pairwiseSeparated
-end GuardedFamilyTransfer
-
-end Purelib.RootIsolation.Progressive.Owner.Transfer
-
-end
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Owner.Transfer
-open Purelib.Data.Gaussian
-namespace GuardedFamilyTransfer
 
 /-- Transport all owners and then strictly shrink them for the later exact
 rational polynomial. -/
-def refinedFamily
+@[expose] def refinedFamily
     {left right : CoefficientTable} {target : Fraction.Rational}
     {positive : 0 < target}
     (transfer : GuardedFamilyTransfer left right target positive)
@@ -346,32 +184,6 @@ def refinedFamily
     OwnerFamily right.polynomial left.degree :=
   transfer.transportedFamily.refine transfer.rightDegreeAtLeastTwo
     transfer.rightSquarefree epsilon epsilonPositive
-end GuardedFamilyTransfer
-
-end Purelib.RootIsolation.Progressive.Owner.Transfer
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Owner.Transfer
-open Purelib.Data.Gaussian
-namespace GuardedFamilyTransfer
 
 /-- Each transferred and refined owner box meets the supplied positive accuracy target. -/
 theorem refinedFamily_accurate
@@ -385,33 +197,6 @@ theorem refinedFamily_accurate
   transfer.transportedFamily.refine_accurate transfer.rightDegreeAtLeastTwo
     transfer.rightSquarefree epsilon epsilonPositive index
 
-end GuardedFamilyTransfer
-
-end Purelib.RootIsolation.Progressive.Owner.Transfer
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Owner.Transfer
-open Purelib.Data.Gaussian
-namespace GuardedFamilyTransfer
-
 /-- Each transferred and refined owner box refines the same original family box. -/
 theorem refinedFamily_nested
     {left right : CoefficientTable} {target : Fraction.Rational}
@@ -423,32 +208,6 @@ theorem refinedFamily_nested
       (transfer.family.owner index).box :=
   transfer.transportedFamily.refine_nested transfer.rightDegreeAtLeastTwo
     transfer.rightSquarefree epsilon epsilonPositive index
-end GuardedFamilyTransfer
-
-end Purelib.RootIsolation.Progressive.Owner.Transfer
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Owner.Transfer
-open Purelib.Data.Gaussian
-namespace GuardedFamilyTransfer
 
 /-- Each transferred and refined owner box lies strictly inside the same original family box. -/
 theorem refinedFamily_strict
@@ -461,8 +220,8 @@ theorem refinedFamily_strict
       (transfer.family.owner index).box :=
   transfer.transportedFamily.refine_strict transfer.rightDegreeAtLeastTwo
     transfer.rightSquarefree epsilon epsilonPositive index
-end GuardedFamilyTransfer
 
+end GuardedFamilyTransfer
 end Purelib.RootIsolation.Progressive.Owner.Transfer
 
 end

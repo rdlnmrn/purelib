@@ -1,4 +1,6 @@
 module
+import Purelib.LinearAlgebra.Matrix.Multiplication.Vector
+import Purelib.LinearAlgebra.Matrix.Multiplication
 
 public import Purelib.Calculus.Linear.Euler
 import Purelib.Data.Gaussian.Basic

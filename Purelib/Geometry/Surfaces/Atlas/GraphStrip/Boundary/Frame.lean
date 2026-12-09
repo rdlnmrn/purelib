@@ -145,9 +145,9 @@ public structure Image {curve : RationalCurve} (metric : Field) (density : Ratio
   /-- The original matrix-action quotient and its retained differential. -/
   action : Prepared.MatrixImage source coefficients
   /-- Prepare the actual original matrix-action quotient for turning. -/
-  direction : Prepared action.2.1.curve 0 1
+  direction : Prepared action.horizontal.curve 0 1
   /-- The turning preparation reuses the guarded matrix-image differential. -/
-  differential_eq : direction.differential = action.2.2
+  differential_eq : direction.differential = action.differential
 
 namespace Image
 
@@ -159,7 +159,7 @@ public def prepare (metric : Field) (density : RationalFunction 2)
     (position : RationalMap) (source : Prepared curve 0 1) : Image metric density position source :=
   let coefficients := along metric density position
   let action := Prepared.MatrixImage.prepare source coefficients
-  ⟨coefficients, rfl, action, Prepared.ofDifferential action.2.2 0 1,
+  ⟨coefficients, rfl, action, Prepared.ofDifferential action.differential 0 1,
     Prepared.ofDifferential_differential _ _ _⟩
 
 /-- The framed direction retains the exact original proper unit interval. -/
@@ -191,8 +191,8 @@ public theorem point_of_domains (saved : Image metric density positionMap source
     let atPoint := positionMap.eval ⟨time, 0⟩
     let action := transform (Matrix.RationalFunctions.eval (environment atPoint)
       (DeterminantFactor.frameExpressions metric density)) (source.chartPoint time)
-    saved.action.2.1.curve.denominatorAt time ≠ 0 ∧
-      saved.action.2.1.curve.point time = ⟨action.x, action.y⟩ := by
+    saved.action.horizontal.curve.denominatorAt time ≠ 0 ∧
+      saved.action.horizontal.curve.point time = ⟨action.x, action.y⟩ := by
   let point : Point Rational := ⟨time, 0⟩
   let matrix := DeterminantFactor.frameExpressions metric density
   have matrixDefined : Matrix.RationalFunctions.Defined matrix (environment (positionMap.eval point)) :=
@@ -228,8 +228,8 @@ public theorem point (saved : Image metric density positionMap source)
     let atPoint := positionMap.eval ⟨time, 0⟩
     let action := transform (Matrix.RationalFunctions.eval (environment atPoint)
       (DeterminantFactor.frameExpressions metric density)) (source.chartPoint time)
-    saved.action.2.1.curve.denominatorAt time ≠ 0 ∧
-      saved.action.2.1.curve.point time = ⟨action.x, action.y⟩ :=
+    saved.action.horizontal.curve.denominatorAt time ≠ 0 ∧
+      saved.action.horizontal.curve.point time = ⟨action.x, action.y⟩ :=
   saved.point_of_domains time curveDefined positionDefined admitted (factor.density_defined _ admitted inside)
 
 /-- Positive triangular frame values preserve the exact signed crossing count.
@@ -266,7 +266,7 @@ public theorem crossings_eq_of_domains (saved : Image metric density positionMap
   let mixed (time : Rational) := (metric.formAt (physical time)).matrix.b
   let last (time : Rational) := density.eval (environment (physical time))
   let sourceScale (time : Rational) := (curve.denominatorAt time).normSq
-  let imageScale (time : Rational) := (saved.action.2.1.curve.denominatorAt time).normSq
+  let imageScale (time : Rational) := (saved.action.horizontal.curve.denominatorAt time).normSq
   let ratio (time : Rational) := imageScale time / sourceScale time
   have lower {time : Rational} (inside : sourceScan.interval.Contains time) : 0 ≤ time := initial ▸ inside.1
   have upper {time : Rational} (inside : sourceScan.interval.Contains time) : time ≤ 1 := terminal ▸ inside.2
@@ -451,8 +451,8 @@ private theorem point_of_domains (saved : Bank metric density geometry sides cor
     let raw := (nativeAt geometry sides corners item).chartPoint time
     let actual := transform (Matrix.RationalFunctions.eval (environment atPoint)
       (DeterminantFactor.frameExpressions metric density)) raw
-    (saved.get item).action.2.1.curve.denominatorAt time ≠ 0 ∧
-      (saved.get item).action.2.1.curve.point time = ⟨actual.x, actual.y⟩ := by
+    (saved.get item).action.horizontal.curve.denominatorAt time ≠ 0 ∧
+      (saved.get item).action.horizontal.curve.point time = ⟨actual.x, actual.y⟩ := by
   have inside := position_mem regular item time lower upper
   exact (saved.get item).point_of_domains time
     (source_defined (geometry := geometry) regular proper expressions item time lower upper)
@@ -465,7 +465,7 @@ public theorem defined_of_domains (saved : Bank metric density geometry sides co
     (regular : strip.Regular) (proper : strip.horizontal.lower < strip.horizontal.upper)
     (expressions : RationalMap.Expressions strip.forward)
     (item : Sum Index Index) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    (saved.get item).action.2.1.curve.denominatorAt time ≠ 0 :=
+    (saved.get item).action.horizontal.curve.denominatorAt time ≠ 0 :=
   (saved.point_of_domains metricAdmitted densityDefined regular proper expressions item time lower upper).1
 
 /-- The original factored frame quotient retains its domain at each original clock point. -/
@@ -476,7 +476,7 @@ public theorem defined (saved : Bank metric density geometry sides corners)
     (regular : strip.Regular) (proper : strip.horizontal.lower < strip.horizontal.upper)
     (expressions : RationalMap.Expressions strip.forward)
     (item : Sum Index Index) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    (saved.get item).action.2.1.curve.denominatorAt time ≠ 0 :=
+    (saved.get item).action.horizontal.curve.denominatorAt time ≠ 0 :=
   saved.defined_of_domains metricAdmitted
     (fun point inside => factor.density_defined point (metricAdmitted point inside) inside)
     regular proper expressions item time lower upper

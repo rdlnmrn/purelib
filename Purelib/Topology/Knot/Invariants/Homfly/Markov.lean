@@ -114,7 +114,7 @@ private theorem findIndex_le_of_getAt :
     ∀ (p : List Nat) (j : Nat), j < p.length → findIndex (getAt j p) p ≤ j
   | [], _, hj => False.elim (Nat.not_lt_zero _ hj)
   | a :: rest, 0, _ => by
-      change (if a = a then 0 else _) ≤ 0; rw [ite_eq_left rfl]
+      change (if a = a then 0 else _) ≤ 0; rw [ite_eq_left rfl]; exact Nat.le_refl _
   | a :: rest, j + 1, hj => by
       change (if a = getAt j rest then 0 else findIndex (getAt j rest) rest + 1) ≤ j + 1
       by_cases hEq : a = getAt j rest
@@ -215,14 +215,14 @@ private theorem permOf_append_last {n : Nat} {p : List Nat} (hp : PermOf n p) :
       · rw [getAt_append_lt p [n] b (by rw [hp.1.1]; exact hbN)] at hEq
         exact hp.1.2 a b haN hbN hab hEq
       · have hbEq : b = n := by omega0
-        rw [hbEq, getAt_append_right p [n] n (by rw [hp.1.1])] at hEq
+        rw [hbEq, getAt_append_right p [n] n (by rw [hp.1.1]; exact Nat.le_refl _)] at hEq
         have hSub : n - p.length = 0 := by rw [hp.1.1]; omega0
         rw [hSub] at hEq
         have haLt := hp.2.1 a haN
         change getAt a p = n at hEq
         omega0
     · have haEq : a = n := by omega0
-      rw [haEq, getAt_append_right p [n] n (by rw [hp.1.1])] at hEq
+      rw [haEq, getAt_append_right p [n] n (by rw [hp.1.1]; exact Nat.le_refl _)] at hEq
       have hSub : n - p.length = 0 := by rw [hp.1.1]; omega0
       rw [hSub] at hEq
       have hbN : b < n := by omega0
@@ -234,7 +234,7 @@ private theorem permOf_append_last {n : Nat} {p : List Nat} (hp : PermOf n p) :
     · rw [getAt_append_lt p [n] k (by rw [hp.1.1]; exact hkN)]
       have := hp.2.1 k hkN; omega0
     · have hkEq : k = n := by omega0
-      rw [hkEq, getAt_append_right p [n] n (by rw [hp.1.1])]
+      rw [hkEq, getAt_append_right p [n] n (by rw [hp.1.1]; exact Nat.le_refl _)]
       have hSub : n - p.length = 0 := by rw [hp.1.1]; omega0
       rw [hSub]; change n < n + 1; omega0
   · by_cases hvN : v < n
@@ -884,7 +884,7 @@ private theorem condExp_embed_top (m : Nat) (hm : 1 ≤ m) {x : HeckeElem}
       getAt_append_lt p [m] (m - 1) (by rw [hp.1.1]; omega0)
     have hG2 : getAt (m - 1 + 1) (p ++ [m]) = m := by
       have hM : m - 1 + 1 = m := by omega0
-      rw [hM, getAt_append_right p [m] m (by rw [hp.1.1])]
+      rw [hM, getAt_append_right p [m] m (by rw [hp.1.1]; exact Nat.le_refl _)]
       have hSub : m - p.length = 0 := by rw [hp.1.1]; omega0
       rw [hSub]; rfl
     have hLt : getAt (m - 1) (p ++ [m]) < getAt (m - 1 + 1) (p ++ [m]) := by
@@ -908,7 +908,7 @@ private theorem condExp_embed_top (m : Nat) (hm : 1 ≤ m) {x : HeckeElem}
             getAt_swapAt_ne (m - 1) j (p ++ [m]) (by omega0) (by omega0),
             getAt_append_lt p [m] j (by rw [hp.1.1]; omega0)]
       · have hJEq : j = m - 1 := by omega0
-        rw [hJEq, getAt_deleteVal_ge _ (m - 1) (by rw [hFind]),
+        rw [hJEq, getAt_deleteVal_ge _ (m - 1) (by rw [hFind]; exact Nat.le_refl _),
             getAt_swapAt_right (m - 1) (p ++ [m]) (by rw [hLen]; omega0), hG1]
     rw [hDel]; rfl
   rw [hEq]
@@ -1398,11 +1398,11 @@ private theorem heckeLeftGenPos_embed_embed_top {m : Nat} (hm : 1 ≤ m) {x : He
   have hLen1 : (p ++ [m - 1]).length = m := hp1.1.1
   have hGm1 : getAt (m - 1) q = m - 1 := by
     rw [getAt_append_lt (p ++ [m - 1]) [m] (m - 1) (by rw [hLen1]; omega0),
-        getAt_append_right p [m - 1] (m - 1) (by rw [hp.1.1])]
+        getAt_append_right p [m - 1] (m - 1) (by rw [hp.1.1]; exact Nat.le_refl _)]
     have hSub : m - 1 - p.length = 0 := by rw [hp.1.1]; omega0
     rw [hSub]; rfl
   have hGm : getAt m q = m := by
-    rw [getAt_append_right (p ++ [m - 1]) [m] m (by rw [hLen1])]
+    rw [getAt_append_right (p ++ [m - 1]) [m] m (by rw [hLen1]; exact Nat.le_refl _)]
     have hSub : m - (p ++ [m - 1]).length = 0 := by rw [hLen1]; omega0
     rw [hSub]; rfl
   have hE : m - 1 + 1 = m := by omega0
@@ -1684,7 +1684,7 @@ private theorem condExp_right_genPos {m j : Nat} (hj : j + 1 < m) {x : HeckeElem
                   getAt_swapAt_ne j t p (by omega0) (by omega0),
                   getAt_deleteVal_lt p t (by omega0)]
             · by_cases hte : t = j
-              · rw [hte, getAt_deleteVal_ge _ j (by rw [hFindS]),
+              · rw [hte, getAt_deleteVal_ge _ j (by rw [hFindS]; exact Nat.le_refl _),
                     getAt_swapAt_right j p (by rw [hLen]; omega0),
                     getAt_deleteVal_lt p j (by omega0)]
               · rw [getAt_deleteVal_ge _ t (by rw [hFindS]; omega0),
@@ -1910,7 +1910,7 @@ private theorem heckeBasis_decomp {m : Nat} (hm : 1 ≤ m) {p : List Nat} (hp : 
                   getAt_swapAt_ne startIdx t q (by omega0) (by omega0),
                   getAt_deleteVal_lt q t (by rw [hF]; omega0)]
             · by_cases h2 : t = startIdx
-              · rw [h2, getAt_deleteVal_ge _ startIdx (by rw [hFS]),
+              · rw [h2, getAt_deleteVal_ge _ startIdx (by rw [hFS]; exact Nat.le_refl _),
                     getAt_swapAt_right startIdx q (by rw [hq.1.1]; exact hStart),
                     getAt_deleteVal_lt q startIdx (by rw [hF]; omega0)]
               · rw [getAt_deleteVal_ge _ t (by rw [hFS]; omega0),
@@ -1930,7 +1930,7 @@ private theorem heckeBasis_decomp {m : Nat} (hm : 1 ≤ m) {p : List Nat} (hp : 
               exact ⟨q', hUnf.trans hEqQ, hq', hDelQ.trans hDelS, by omega0⟩
     have hBase : PermOf (m + 1) (alpha ++ [m]) := permOf_append_last hpA
     have hGmB : getAt m (alpha ++ [m]) = m := by
-      rw [getAt_append_right alpha [m] m (by rw [hpA.1.1])]
+      rw [getAt_append_right alpha [m] m (by rw [hpA.1.1]; exact Nat.le_refl _)]
       rw [hpA.1.1, Nat.sub_self]; rfl
     have hStep1 : heckeGenPos (m - 1) (embedHecke m (heckeBasis alpha)) =
         heckeBasis (swapAt (m - 1) (alpha ++ [m])) := by
@@ -1958,7 +1958,7 @@ private theorem heckeBasis_decomp {m : Nat} (hm : 1 ≤ m) {p : List Nat} (hp : 
             getAt_swapAt_ne (m - 1) t (alpha ++ [m]) (by omega0) (by omega0),
             getAt_append_lt alpha [m] t (by rw [hpA.1.1]; omega0)]
       · have hEq : t = m - 1 := by omega0
-        rw [hEq, getAt_deleteVal_ge _ (m - 1) (by rw [hF1]),
+        rw [hEq, getAt_deleteVal_ge _ (m - 1) (by rw [hF1]; exact Nat.le_refl _),
             getAt_swapAt_right (m - 1) (alpha ++ [m]) (by rw [hBase.1.1]; omega0),
             getAt_append_lt alpha [m] (m - 1) (by rw [hpA.1.1]; omega0)]
     by_cases hZero : m - 1 - k = 0

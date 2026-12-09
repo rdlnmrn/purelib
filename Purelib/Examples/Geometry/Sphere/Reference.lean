@@ -1089,9 +1089,9 @@ private theorem source_opposite (time : Rational) (lower : 0 ≤ time) :
 public theorem frame_coefficient (quarter : Quadrant) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
     Windows.coefficient quarter time =
       (⟨-2 * (2 / (1 + time ^ 2)), 0⟩ : Canonical) := by
-  have prepared := (traces.get quarter).outputPrepared.turningCoefficient_unit 1 time
-  have turning := (traces.get quarter).outputPrepared.edge_turning (traces.get quarter).edgePartials
-    (traces.get quarter).edgePartials_eq time (Sources.defined quarter time)
+  have prepared := (traces.get quarter).output.outputPrepared.turningCoefficient_unit 1 time
+  have turning := (traces.get quarter).output.outputPrepared.edge_turning (traces.get quarter).output.edgePartials
+    (traces.get quarter).output.edgePartials_eq time (Sources.defined quarter time)
     (Windows.position_nonzero quarter time lower upper)
   have target := (traces.get quarter).turning time (boundaries.defined quarter 1 time)
     (data quarter time) (frames quarter time)
@@ -1505,7 +1505,7 @@ public def eulerObserved := actual.observeOfAnchor enumeration Realized.Canonica
   Realized.Canonical.canonicalHeads (vectorOfFn_apply _) anchor
 
 /-- The true original Euler source retains the exact SAME supplied complete anchor. -/
-private theorem euler_anchor : eulerObserved.1 = anchor :=
+private theorem euler_anchor : eulerObserved.anchor = anchor :=
   actual.observeOfAnchor_anchor enumeration Realized.Canonical.canonical Realized.Canonical.canonicalFolds
     Realized.Canonical.canonicalOutput_original rfl Realized.Canonical.canonicalHeads (vectorOfFn_apply _) anchor
 
@@ -1638,18 +1638,18 @@ that source with the empty mesh boundary. The complete canonical-minus-filled
 interior source is retained with its original sign and owner.
 -/
 @[expose] public def output := Sum.sumList
-  [Links.balance.1.1, quotientOutput, CoherentNamed.neg Links.balance.1.2.1]
+  [Links.balance.folds.1, quotientOutput, CoherentNamed.neg Links.balance.folds.2.1]
 
 /-- The original source balance has its actual frame/interior interpretation, with every correction preserved. -/
 public def balance_reading : NamedEquivalent Links.balance.output.name output.name := by
-  let tail := Sum.sumList [CoherentNamed.neg Links.balance.1.2.1]
+  let tail := Sum.sumList [CoherentNamed.neg Links.balance.folds.2.1]
   have middle := Sum.Congruence.coherentAdd_respects
     (CoherentNamed.neg eulerOutput) quotientOutput tail tail frame_euler.symm (NamedEquivalent.refl _)
   have actual := Sum.Congruence.coherentAdd_respects
-    Links.balance.1.1 Links.balance.1.1
+    Links.balance.folds.1 Links.balance.folds.1
     (CoherentNamed.add (CoherentNamed.neg eulerOutput) tail) (CoherentNamed.add quotientOutput tail)
     (NamedEquivalent.refl _) middle
-  have same := Links.balance.2.2.property
+  have same := Links.balance.output_eq
   exact Eq.ndrec (motive := fun head : CoherentNamed => NamedEquivalent head.name output.name)
     actual same.symm
 
@@ -2090,24 +2090,24 @@ private abbrev retained (vertex : Fin 6) := (cached.get vertex).interior (closed
 
 /-- The same retained original filling reads its actual star expression, including every original corner occurrence. -/
 private theorem filling_turn (vertex : Fin 6) :
-    (retained vertex).2.1.filling.turn =
+    (retained vertex).star.filling.turn =
       (Expression.interiorDefect (orders := Octahedron.orders)
       (realization := realization.bank) vertex).evaluate common :=
-  Seam.Filling.star_turn vertex (retained vertex).1 _ rfl
-    (retained vertex).2.1.1 (retained vertex).2.1.2.1
-    (retained vertex).2.1.2.2.1 (retained vertex).2.1.2.2.2.1 (retained vertex).2.1.2.2.2.2
+  Seam.Filling.star_turn vertex (retained vertex).closed _ rfl
+    (retained vertex).star.transport (retained vertex).star.corners
+    (retained vertex).star.backward (retained vertex).star.original_eq (retained vertex).star.period
 
 /-- The actual six source observations retain their computed, unequal canonical-minus-filled integers. -/
 private theorem corrections (vertex : Fin 6) :
     (interior vertex).1.val.2.2 = if vertex.val < 2 then 2 else if vertex.val = 2 then 0 else -2 := by
-  have actual := (retained vertex).2.2.1.sourceObservation_correction arcs
+  have actual := (retained vertex).realizer.sourceObservation_correction arcs
     Realized.Canonical.canonical Realized.Canonical.canonicalFolds
     (Seam.Filling.linkVector (realization := realization) vertex) (Seam.Filling.linkVector_nonzero vertex)
     (interior vertex)
   change (interior vertex).1.val.2.2 =
     (((Seam.Word.ofPath (common := common)
       ((Octahedron.surface.links vertex).closedPath (closed vertex))).reverse).displacement arcs).winding -
-      (retained vertex).2.1.filling.turn.winding at actual
+      (retained vertex).star.filling.turn.winding at actual
   have canonicalWinding := (congrArg (fun value : Lifted 1 => value.winding) (canonical_turn vertex)).trans
     (word_windings vertex)
   have filledWinding := (congrArg (fun value : Lifted 1 => value.winding) (filling_turn vertex)).trans

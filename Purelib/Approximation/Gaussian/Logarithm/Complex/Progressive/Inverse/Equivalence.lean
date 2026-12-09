@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Fraction
-public import Purelib.Data.Rat.Bounds.Fraction
+import Purelib.Data.Rat.Bounds.Fraction
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Logarithm.Complex.Progressive.Inverse.Diagonal
 public import Purelib.Approximation.Gaussian.Logarithm.Complex.Progressive.Inverse.Reconstruction

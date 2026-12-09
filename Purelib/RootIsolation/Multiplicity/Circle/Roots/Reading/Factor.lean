@@ -142,10 +142,10 @@ theorem inside (retained : Factor observation locations argument bounds budget l
       have original := Higher.inside retained index label
       change Norm.Basic.normSq
         (retained.model.realization.finalReading.read (tower.blocks[index.val]'index.isLt).point) ≤ bounds.ceiling
-      have same : retained.request.originalRadial.ceiling = bounds.ceiling :=
-        retained.request.originalRadial.ceiling_eq.trans
+      have same : retained.request.originalRadial.collar.ceiling = bounds.ceiling :=
+        retained.request.originalRadial.collar.ceiling_eq.trans
           ((congrArg (fun half : Rational => max 0 (1 - half))
-            retained.request.originalRadial.halfWidth_eq).trans bounds.ceiling_eq.symm)
+            retained.request.originalRadial.collar.halfWidth_eq).trans bounds.ceiling_eq.symm)
       exact same ▸ original
 
 /-- Each original outside label bounds its same actual formal-root reading by the retained physical floor. -/
@@ -166,10 +166,10 @@ theorem outside (retained : Factor observation locations argument bounds budget 
       have original := Higher.outside retained index label
       change bounds.floor ≤ Norm.Basic.normSq
         (retained.model.realization.finalReading.read (tower.blocks[index.val]'index.isLt).point)
-      have same : retained.request.originalRadial.floor = bounds.floor :=
-        retained.request.originalRadial.floor_eq.trans
+      have same : retained.request.originalRadial.collar.floor = bounds.floor :=
+        retained.request.originalRadial.collar.floor_eq.trans
           ((congrArg (fun half : Rational => 1 + half)
-            retained.request.originalRadial.halfWidth_eq).trans bounds.floor_eq.symm)
+            retained.request.originalRadial.collar.halfWidth_eq).trans bounds.floor_eq.symm)
       exact same ▸ original
 
 end Factor

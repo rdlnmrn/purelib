@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Primitive
-import Purelib.Riemann.Readings.UniformPreparedRequests.Covered
+public import Purelib.Riemann.Readings.UniformPreparedRequests.Covered
 import Purelib.Riemann.Readings.UniformPreparedRequests
 
 /-! # Retained comparisons for covered primitive requests

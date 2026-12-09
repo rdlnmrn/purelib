@@ -118,6 +118,21 @@ theorem build_index (word : BoundaryWord.CutBoundaryWord labels edges) {anchor :
       ⟨chord.pair.first.start, chord.pair.second.finish, route.path,
         congrArg OrientedEdge.finish chord.pair.opposite, route.supported⟩
 
+/-- Read the actual original positive-occurrence stem, with an empty stem for a physical slot. -/
+@[expose] def stem {anchor : Fin source}
+    (closed : PathEndpoints OrientedEdge.start OrientedEdge.finish edges anchor anchor) :
+    (coordinate : ChordCoordinate word) → CutPath.Projected labels anchor (coordinate.cycle anchor).start
+  | .boundary .. => CutPath.Projected.build labels [] (.nil _)
+  | .paired _ _ chord _ => chord.stem closed
+
+/-- The coordinate's retained stem uses only positive occurrences of the same cut boundary. -/
+theorem stem_positive (coordinate : ChordCoordinate word) {anchor : Fin source}
+    (closed : PathEndpoints OrientedEdge.start OrientedEdge.finish edges anchor anchor)
+    (edge : OrientedEdge source) (member : edge ∈ (coordinate.stem closed).cutEdges) : edge ∈ edges := by
+  cases coordinate with
+  | boundary => exact (List.not_mem_nil member).elim
+  | paired index twoSided chord route => exact chord.stem_positive closed edge member
+
 end ChordCycleBank.ChordCoordinate
 
 set_option genInjectivity false in
@@ -149,6 +164,11 @@ namespace ChordCycleBank
     indices_eq := fun index => by rw [Data.Vector.Basic.vectorOfFn_apply, ChordCycleBank.ChordCoordinate.build_index]
     cycles := Data.Vector.Basic.vectorOfFn fun index => (coordinates index).cycle anchor
     cycles_eq := Data.Vector.Basic.vectorOfFn_apply _ }
+
+/-- The original chord-bank construction retains the supplied cut anchor. -/
+theorem build_anchor (word : BoundaryWord.CutBoundaryWord labels edges) {anchor : Fin source}
+    (closed : PathEndpoints OrientedEdge.start OrientedEdge.finish edges anchor anchor) :
+    (build word closed).anchor = anchor := by rfl
 
 end ChordCycleBank
 
@@ -250,51 +270,80 @@ end ChordCycleBank.ChordCoordinateSample
 namespace ChordCycleBank
 
 set_option genInjectivity false in
+/-- The specification equalities retained by `ChordCycleBank.Sample`. -/
+structure SampleLaws (bank : ChordCycleBank word) (pairing : IntegralPairing word)
+    (primitive : Fin source → PrimitivePoint) (values : Fin word.alphabet.count → PrimitivePoint)
+    (coordinates : Data.Vector (ChordCoordinateSample pairing primitive values) word.alphabet.count)
+    (jumps physical errors : Data.Vector PrimitivePoint word.alphabet.count) : Prop where
+  /-- Each sample retains the exact coordinate from the original bank. -/
+  coordinates_eq : ∀ index, (coordinates index).coordinate = bank.coordinates index
+  /-- The jump vector reads those exact cached samples. -/
+  jumps_eq : ∀ index, jumps index = (coordinates index).jump
+  /-- The physical vector reads those exact cached samples. -/
+  physical_eq : ∀ index, physical index = (coordinates index).physical
+  /-- The error vector reads those exact cached samples. -/
+  errors_eq : ∀ index, errors index = (coordinates index).error
+
+set_option genInjectivity false in
 /-- Cached primitive readings indexed by one fixed original chord-geometry bank.
 
 Separate jump, physical and error vectors read the same dependent coordinate samples and preserve their original
 geometric ownership. -/
-structure Sample (bank : ChordCycleBank word) (pairing : Cut.IntegralPairing.CutBoundaryWord word) (primitive
-  : Fin source → Stokes.PrimitivePoint)
-    (values : Fin word.alphabet.count → Stokes.PrimitivePoint) where
-  /-- Cached dependent primitive samples for the original geometric coordinates. -/ coordinates :
-    Data.Vector (ChordCoordinateSample pairing primitive values) word.alphabet.count
-  /-- Each sample retains the exact coordinate from the original bank. -/ coordinates_eq : ∀ index, (coordinates
-    index).coordinate = bank.coordinates index
-  /-- Cached primitive jump of each retained coordinate sample. -/ jumps : Data.Vector
-    Stokes.PrimitivePoint word.alphabet.count
-  /-- The jump vector reads those exact cached samples. -/ jumps_eq : ∀ index, jumps index = (coordinates index).jump
-  /-- Cached physical-path contribution of each retained coordinate sample. -/ physical : Data.Vector
-    Stokes.PrimitivePoint word.alphabet.count
-  /-- The physical vector reads those exact cached samples. -/ physical_eq : ∀ index, physical index = (coordinates
-    index).physical
-  /-- Cached local increment error of each retained coordinate sample. -/ errors : Data.Vector
-    Stokes.PrimitivePoint word.alphabet.count
-  /-- The error vector reads those exact cached samples. -/ errors_eq : ∀ index, errors index = (coordinates
-    index).error
+structure Sample (bank : ChordCycleBank word) (pairing : IntegralPairing word)
+    (primitive : Fin source → PrimitivePoint) (values : Fin word.alphabet.count → PrimitivePoint) where
+  /-- Cached dependent primitive samples for the original geometric coordinates. -/
+  coordinates : Data.Vector (ChordCoordinateSample pairing primitive values) word.alphabet.count
+  /-- Cached primitive jump of each retained coordinate sample. -/
+  jumps : Data.Vector PrimitivePoint word.alphabet.count
+  /-- Cached physical-path contribution of each retained coordinate sample. -/
+  physical : Data.Vector PrimitivePoint word.alphabet.count
+  /-- Cached local increment error of each retained coordinate sample. -/
+  errors : Data.Vector PrimitivePoint word.alphabet.count
+  /-- The retained specification equalities for the primitive sample vectors. -/
+  laws : SampleLaws bank pairing primitive values coordinates jumps physical errors
 
 constructive_injectivity Sample
 
 /-- Request new primitive readings without selecting occurrences, constructing paths, or evaluating physical
 multiplicities again. -/
-@[expose] def sample (bank : ChordCycleBank word) (pairing : Cut.IntegralPairing.CutBoundaryWord word)
-  (primitive : Fin source → Stokes.PrimitivePoint)
-    (values : Fin word.alphabet.count → Stokes.PrimitivePoint) : Sample bank pairing primitive values :=
-  let coordinates := Data.Vector.Basic.vectorOfFn fun index => ChordCycleBank.ChordCoordinateSample.build pairing
-    primitive values (bank.coordinates index)
+@[expose] def sample (bank : ChordCycleBank word) (pairing : IntegralPairing word)
+    (primitive : Fin source → PrimitivePoint) (values : Fin word.alphabet.count → PrimitivePoint) :
+    Sample bank pairing primitive values :=
+  let coordinates := vectorOfFn fun index =>
+    ChordCoordinateSample.build pairing primitive values (bank.coordinates index)
   { coordinates := coordinates
-    coordinates_eq := fun index => by rw [Data.Vector.Basic.vectorOfFn_apply,
-      ChordCycleBank.ChordCoordinateSample.build_coordinate]
-    jumps := Data.Vector.Basic.vectorOfFn fun index => (coordinates index).jump
-    jumps_eq := Data.Vector.Basic.vectorOfFn_apply _
-    physical := Data.Vector.Basic.vectorOfFn fun index => (coordinates index).physical
-    physical_eq := Data.Vector.Basic.vectorOfFn_apply _
-    errors := Data.Vector.Basic.vectorOfFn fun index => (coordinates index).error
-    errors_eq := Data.Vector.Basic.vectorOfFn_apply _ }
+    jumps := vectorOfFn fun index => (coordinates index).jump
+    physical := vectorOfFn fun index => (coordinates index).physical
+    errors := vectorOfFn fun index => (coordinates index).error
+    laws :=
+      { coordinates_eq := fun index => by rw [vectorOfFn_apply, ChordCoordinateSample.build_coordinate]
+        jumps_eq := vectorOfFn_apply _
+        physical_eq := vectorOfFn_apply _
+        errors_eq := vectorOfFn_apply _ } }
 
 namespace Sample
 
 variable {bank : ChordCycleBank word}
+
+/-- Each sample retains the exact coordinate from the original bank. -/
+theorem coordinates_eq (sample : Sample bank pairing primitive values) (index : Fin word.alphabet.count) :
+    (sample.coordinates index).coordinate = bank.coordinates index :=
+  sample.laws.coordinates_eq index
+
+/-- The jump vector reads those exact cached samples. -/
+theorem jumps_eq (sample : Sample bank pairing primitive values) (index : Fin word.alphabet.count) :
+    sample.jumps index = (sample.coordinates index).jump :=
+  sample.laws.jumps_eq index
+
+/-- The physical vector reads those exact cached samples. -/
+theorem physical_eq (sample : Sample bank pairing primitive values) (index : Fin word.alphabet.count) :
+    sample.physical index = (sample.coordinates index).physical :=
+  sample.laws.physical_eq index
+
+/-- The error vector reads those exact cached samples. -/
+theorem errors_eq (sample : Sample bank pairing primitive values) (index : Fin word.alphabet.count) :
+    sample.errors index = (sample.coordinates index).error :=
+  sample.laws.errors_eq index
 
 /-- Each original bank cycle reads the corresponding cached sample jump. -/
 theorem cycle_jump (sample : Sample bank pairing primitive values) (index : Fin word.alphabet.count) :

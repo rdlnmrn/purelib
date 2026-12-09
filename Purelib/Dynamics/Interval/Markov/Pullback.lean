@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Dynamics.Interval.Markov.Graph
-public import Purelib.Dynamics.Interval.Itinerary.Pullback
+import Purelib.Dynamics.Interval.Itinerary.Pullback
 public import Purelib.Dynamics.Interval.ReturnSite
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
 import Purelib.Tactic.QuotientFreeOmega

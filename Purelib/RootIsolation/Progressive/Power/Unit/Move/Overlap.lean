@@ -24,47 +24,28 @@ import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.RootIsolation.Owner.Local.Basic
 import Purelib.RootIsolation.Progressive.Chamber.Frame
-public import Purelib.RootIsolation.Progressive.Power.Unit.Move.Budget
+import Purelib.RootIsolation.Progressive.Power.Unit.Move.Budget
+
+/-! Rouché chamber overlaps for small unit-circle power-family moves. -/
+
+public section
 
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.RootIsolation.Owner.Bridge.Basic (OwnerBridge)
 open Purelib.RootIsolation.Power.Unit.Move.Budget (UnitMoveSmall)
-
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
-
 open Purelib
-
 open Purelib.Data
-
 open Purelib.Geometry.Rational
-
 open Purelib.RootIsolation
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
 
 namespace Purelib.RootIsolation.Progressive.Power.Unit.Move.Overlap
 
 open Purelib.Data.Gaussian
 
 /-- Construct the original same-box Rouché bridge from a source robust owner to the transported target owner. -/
-def unitMoveBridge
+@[expose] def unitMoveBridge
     {source target : Canonical}
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
@@ -97,31 +78,6 @@ def unitMoveBridge
       sourceUnit degree degreeAtLeastTwo).symm
     (Frame.unitTransportedFrame_polynomial sourceUnit targetUnit degree
       degreeAtLeastTwo small).symm
-end Purelib.RootIsolation.Progressive.Power.Unit.Move.Overlap
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Move.Overlap
-
-open Purelib.Data.Gaussian
 
 /-- The unit-move bridge retains the exact indexed source robust box. -/
 @[simp] theorem unitMoveBridge_box
@@ -139,34 +95,9 @@ open Purelib.Data.Gaussian
         degree degreeAtLeastTwo).owner index).box := by
   rw [unitMoveBridge, OwnerBridge.cast_box]
   exact Owner.Local.Transport.castOwner_box _ _
-end Purelib.RootIsolation.Progressive.Power.Unit.Move.Overlap
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Move.Overlap
-
-open Purelib.Data.Gaussian
 
 /-- Build the chamber overlap using the original finite index casts and same-box Rouché bridges. -/
-def unitMoveOverlap
+@[expose] def unitMoveOverlap
     {source target : Canonical}
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
@@ -190,6 +121,7 @@ def unitMoveOverlap
       Data.Fin.Bijection.cast_forward,
       Frame.unitTransportedFrame_owner_box]
     exact Box.refines_refl _
+
 end Purelib.RootIsolation.Progressive.Power.Unit.Move.Overlap
 
 end

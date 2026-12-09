@@ -194,6 +194,33 @@ theorem pathAmplification_mono (profile : Shape) {first last : Nat} (order : fir
 
 end Shape
 
+/-- Bound the actual cached path allowance by the same staged contact-rate scale.
+
+The path uses its original ordered occurrences and the actual sewn face
+cache. The assembly depth and both path-length factors remain in the
+scale.
+-/
+theorem PathSources.cached_bound_le_of_rates {saved : SewnPatch faces}
+    {family : Nat → Fin faceCount → PrimitiveValues 3} {contacts : ContactBank saved.assembly}
+    (sample : CachedSample saved localValues) (rates : ContactRates contacts family) (stage : Nat)
+    (readback : ∀ source, localValues source = family stage source)
+    {edges : List (OrientedEdge saved.cut.count)} (sources : PathSources saved.cut edges) :
+    (CachedSample.pathSample sample sources).bound ≤
+      quarterRadius
+        ((Shape.pathAmplification (shape saved.assembly) edges.length : Rational) * rates.total) stage := by
+  have accurate : LocalAccuracy (quarterRadius rates.total stage) sample.sewn.readings := by
+    apply SewnPrimitiveContacts.localAccuracy_of_sourceContacts sample.sewn.readings
+    intro contact member
+    have listed : contact ∈ contacts.entries := contacts.entries_eq.symm ▸ member
+    have paid := rates.mismatch_le stage contact listed
+    simpa only [SourceContact.mismatch, SourceEdge.increment, readback, -eq_self, -iff_self] using paid
+  change (Sample.build sources sample.faces).bound ≤ _
+  rw [sample.faces_eq]
+  have paid := PathSources.build_bound_le sources sample.sewn.readings accurate
+  rw [← Shape.pathAmplification_cast] at paid
+  apply paid.trans_eq
+  rw [mul_comm, quarterRadius_mul, mul_comm]
+
 set_option genInjectivity false in
 /-- A common length bound pays an entire finite family with one local contact tolerance. Numeric fields and geometry are
 retained as data. -/

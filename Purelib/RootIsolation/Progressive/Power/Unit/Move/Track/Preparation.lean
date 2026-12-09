@@ -1,8 +1,10 @@
 module
 
+public import Purelib.RootIsolation.Progressive.Power.Unit.Move.Overlap.Preparation
+
 public import Purelib.RootIsolation.Progressive.Power.Unit.Move.Track
 public import Purelib.RootIsolation.Owner.Local.Preparation
-public import Purelib.RootIsolation.Owner.Family.Transport
+import Purelib.RootIsolation.Owner.Family.Transport
 import Purelib.RootIsolation.Progressive.Power.Unit.Owner
 import Purelib.RootIsolation.Progressive.Power.Owner.Transport
 import Purelib.RootIsolation.Power.Unit.Box
@@ -29,7 +31,7 @@ open Purelib.RootIsolation.Power.Unit.Move.Budget (UnitMoveSmall)
 open Purelib.Polynomial
 open Purelib.Data.Rat.Fraction.Order.Basic
 
-open Purelib.Polynomial.Power.Gaussian.Progressive
+open Purelib.Polynomial.Power.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box (largeSquareBox)
 
 /-- The original transported power family's raw state in its retained global square. -/
@@ -90,7 +92,7 @@ unchanged; the equality identifies the same original coefficient transport.
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeTwo : 2 ≤ degree.value)
     (small : UnitMoveSmall sourceUnit targetUnit degree degreeTwo)
-    (index : Fin (Coefficients.coefficientTable target degree).degree)
+    (index : Fin (Power.Gaussian.reference target degree).degree)
     (prepared : Owner.Local.Preparation.Prepared
       ((Frame.unitTransportedFrame sourceUnit targetUnit degree degreeTwo small).owner index)) :
     Owner.Local.Preparation.Prepared
@@ -99,7 +101,7 @@ unchanged; the equality identifies the same original coefficient transport.
           (unitMoveSourceDegreeIndex sourceUnit targetUnit degree degreeTwo index))
         (small.owner (unitMoveSourceDegreeIndex sourceUnit targetUnit degree degreeTwo index))) :=
   { owner := Owner.Local.Transport.castOwner
-      (Coefficients.coefficientTable_polynomial target degree) prepared.owner
+      (Power.Gaussian.reference_polynomial target degree) prepared.owner
     owner_eq := by
       rewrite [prepared.owner_eq]
       unfold Chamber.Frame.ChamberFrame.owner Frame.unitTransportedFrame
@@ -108,13 +110,13 @@ unchanged; the equality identifies the same original coefficient transport.
       dsimp only [Unit.Frame.robustChamberFrame, Chamber.Frame.ChamberFrame.owner]
       rewrite (config := {transparency := .default}) [Owner.Family.Transport.castOwnerFamilyFull_owner_target]
       change Owner.Local.Transport.castOwner
-        (Coefficients.coefficientTable_polynomial source degree)
+        (Power.Gaussian.reference_polynomial source degree)
         (Owner.Local.Transport.castOwner
-          (Coefficients.coefficientTable_polynomial source degree).symm
+          (Power.Gaussian.reference_polynomial source degree).symm
           (Unit.Owner.unitRobustOwner (nonzero_of_normSq_eq_one sourceUnit) sourceUnit degree degreeTwo
             (unitMoveSourceDegreeIndex sourceUnit targetUnit degree degreeTwo index))) = _
       exact Owner.Local.Transport.castOwner_inverse
-        (Coefficients.coefficientTable_polynomial source degree).symm _ }
+        (Power.Gaussian.reference_polynomial source degree).symm _ }
 
 /-- Read the original transported raw state from its actual retained transported frame owner.
 
@@ -126,7 +128,7 @@ supplies the unchanged source occurrence and ambient-refinement evidence.
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeTwo : 2 ≤ degree.value)
     (small : UnitMoveSmall sourceUnit targetUnit degree degreeTwo)
-    (index : Fin (Coefficients.coefficientTable target degree).degree)
+    (index : Fin (Power.Gaussian.reference target degree).degree)
     (prepared : Owner.Local.Preparation.Prepared
       ((Frame.unitTransportedFrame sourceUnit targetUnit degree degreeTwo small).owner index)) :
     { value : Raw target degree // value = unitTransportedRawState
@@ -164,7 +166,7 @@ theorem raw_box {source target : Canonical}
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeTwo : 2 ≤ degree.value)
     (small : UnitMoveSmall sourceUnit targetUnit degree degreeTwo)
-    (index : Fin (Coefficients.coefficientTable target degree).degree) :
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
     (unitTransportedRawState sourceUnit targetUnit degree degreeTwo small
       (unitMoveSourceDegreeIndex sourceUnit targetUnit degree degreeTwo index)).box =
       ((Frame.unitTransportedFrame sourceUnit targetUnit degree degreeTwo small).owner index).box := by
@@ -183,7 +185,7 @@ theorem raw_windingFour {source target : Canonical}
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeTwo : 2 ≤ degree.value)
     (small : UnitMoveSmall sourceUnit targetUnit degree degreeTwo)
-    (index : Fin (Coefficients.coefficientTable target degree).degree) :
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
     Winding.Box.Basic.quadrupledBoxWinding (Power.Gaussian.rootPolynomial target degree)
       (unitTransportedRawState sourceUnit targetUnit degree degreeTwo small
         (unitMoveSourceDegreeIndex sourceUnit targetUnit degree degreeTwo index)).box = 4 := by
@@ -198,7 +200,7 @@ theorem raw_supported {source target : Canonical}
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeTwo : 2 ≤ degree.value)
     (small : UnitMoveSmall sourceUnit targetUnit degree degreeTwo)
-    (index : Fin (Coefficients.coefficientTable target degree).degree) :
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
     (unitTransportedRawState sourceUnit targetUnit degree degreeTwo small
       (unitMoveSourceDegreeIndex sourceUnit targetUnit degree degreeTwo index)).box.Refines
       (Power.Isolation.isolationResult (nonzero_of_normSq_eq_one targetUnit) degree
@@ -214,7 +216,7 @@ theorem track_initial_refines_raw {source target : Canonical}
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeTwo : 2 ≤ degree.value)
     (small : UnitMoveSmall sourceUnit targetUnit degree degreeTwo)
-    (index : Fin (Coefficients.coefficientTable target degree).degree) :
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
     (unitTransportedFrameTrack sourceUnit targetUnit degree degreeTwo small index).initial.box.Refines
       (unitTransportedRawState sourceUnit targetUnit degree degreeTwo small
         (unitMoveSourceDegreeIndex sourceUnit targetUnit degree degreeTwo index)).box := by
@@ -227,7 +229,7 @@ variable {source target : Canonical}
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeTwo : 2 ≤ degree.value)
     (small : UnitMoveSmall sourceUnit targetUnit degree degreeTwo)
-    (index : Fin (Coefficients.coefficientTable target degree).degree)
+    (index : Fin (Power.Gaussian.reference target degree).degree)
     (prepared : Owner.Local.Preparation.Prepared
       ((Frame.unitTransportedFrame sourceUnit targetUnit degree degreeTwo small).owner index))
 
@@ -339,7 +341,7 @@ remain the paid cached output, with complete original-state readback.
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeTwo : 2 ≤ degree.value)
     (small : UnitMoveSmall sourceUnit targetUnit degree degreeTwo)
-    (index : Fin (Coefficients.coefficientTable target degree).degree)
+    (index : Fin (Power.Gaussian.reference target degree).degree)
     (state : { value : State target degree // value =
       unitTransportedIsolatedState sourceUnit targetUnit degree degreeTwo small
         (unitMoveSourceDegreeIndex sourceUnit targetUnit degree degreeTwo index) }) :
@@ -359,7 +361,7 @@ no canonical input or elimination producer is executed to rebuild its data.
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeTwo : 2 ≤ degree.value)
     (small : UnitMoveSmall sourceUnit targetUnit degree degreeTwo)
-    (index : Fin (Coefficients.coefficientTable target degree).degree)
+    (index : Fin (Power.Gaussian.reference target degree).degree)
     (input : FTA.Squarefree.Input (Power.Gaussian.rootPolynomial target degree))
     (inputEq : input = Power.Isolation.isolationInput (nonzero_of_normSq_eq_one targetUnit) degree degreeTwo)
     (elimination : Elimination.Axis.Certificate.AxisSafeCuts.AxisEliminationCertificate
@@ -381,7 +383,7 @@ theorem frameTrackFromCachedState_eq {source target : Canonical}
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeTwo : 2 ≤ degree.value)
     (small : UnitMoveSmall sourceUnit targetUnit degree degreeTwo)
-    (index : Fin (Coefficients.coefficientTable target degree).degree)
+    (index : Fin (Power.Gaussian.reference target degree).degree)
     (input : FTA.Squarefree.Input (Power.Gaussian.rootPolynomial target degree))
     (inputEq : input = Power.Isolation.isolationInput (nonzero_of_normSq_eq_one targetUnit) degree degreeTwo)
     (elimination : Elimination.Axis.Certificate.AxisSafeCuts.AxisEliminationCertificate
@@ -402,7 +404,7 @@ theorem refine_eq {source target : Canonical}
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeTwo : 2 ≤ degree.value)
     (small : UnitMoveSmall sourceUnit targetUnit degree degreeTwo)
-    (index : Fin (Coefficients.coefficientTable target degree).degree)
+    (index : Fin (Power.Gaussian.reference target degree).degree)
     (cachedTrack : { value : RootIsolation.Track.Basic.WindingOneTrack
       (Power.Gaussian.rootPolynomial target degree)
       (largeSquareBox (Power.Gaussian.rootPolynomial target degree)) //
@@ -416,6 +418,39 @@ theorem refine_eq {source target : Canonical}
   rcases cachedTrack with ⟨track, same⟩
   cases same
   rfl
+
+/-- Read the original raw transported state from the actual saved forward bridge.
+
+The bridge's right owner already contains the coefficient-transported box,
+clearance and winding data. The complete original bridge readback identifies
+that same transported frame occurrence without another forward Rouché call.
+-/
+@[expose] def rawFromBridge {source target : Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeTwo : 2 ≤ degree.value)
+    (small : UnitMoveSmall sourceUnit targetUnit degree degreeTwo)
+    (index : Fin (Power.Gaussian.reference target degree).degree)
+    (bridge : {value : Owner.Bridge.Basic.OwnerBridge
+        (Frame.robustChamberFrame (nonzero_of_normSq_eq_one sourceUnit) sourceUnit degree degreeTwo).polynomial
+        (Frame.unitTransportedFrame sourceUnit targetUnit degree degreeTwo small).polynomial //
+      value = Move.Overlap.unitMoveBridge sourceUnit targetUnit degree degreeTwo small
+        (Fin.cast (Move.Frame.unitMoveCountEq sourceUnit targetUnit degree degreeTwo).symm index)}) :
+    {value : Raw target degree // value = unitTransportedRawState sourceUnit targetUnit degree degreeTwo small
+      (unitMoveSourceDegreeIndex sourceUnit targetUnit degree degreeTwo index)} :=
+  let originalIndex := Fin.cast (Move.Frame.unitMoveCountEq sourceUnit targetUnit degree degreeTwo).symm index
+  let owner : Owner.Local.Preparation.Prepared
+      ((Frame.unitTransportedFrame sourceUnit targetUnit degree degreeTwo small).owner index) :=
+    { owner := bridge.val.rightOwner
+      owner_eq := by
+        have read := (congrArg Owner.Bridge.Basic.OwnerBridge.rightOwner bridge.property).trans
+          (Move.Overlap.Preparation.unitMoveBridge_rightOwner sourceUnit targetUnit degree degreeTwo small
+            originalIndex)
+        have scalar : Fin.cast (Move.Frame.unitMoveCountEq sourceUnit targetUnit degree degreeTwo) originalIndex =
+            index := by apply Fin.ext; rfl
+        exact read.trans (congrArg
+          (fun current => (Frame.unitTransportedFrame sourceUnit targetUnit degree degreeTwo small).owner current)
+          scalar) }
+  rawFromFrame sourceUnit targetUnit degree degreeTwo small index owner
 
 end Purelib.RootIsolation.Progressive.Power.Unit.Move.Track.Preparation
 

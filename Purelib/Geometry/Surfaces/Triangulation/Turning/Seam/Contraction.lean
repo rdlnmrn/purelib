@@ -135,28 +135,29 @@ end Word
 
 namespace Filling
 
-variable (bank : Bank common)
+set_option genInjectivity false in
+/-- The original star payload can be indexed by its supplied actual closed corner path. -/
+structure StarCache.At (bank : Bank common) (vertex : Fin vertexCount)
+    (path : Incidence.Path surface.incidence (surface.links vertex).first (surface.links vertex).first) where
+  /-- The retained original seam transport along the supplied closed corner path. -/
+  transport : Transport bank (Word.ofPath path)
+  /-- The independently scanned corner cache along the same closed corner path. -/
+  corners : CornerCache (common := common) path
+  /-- The genuine reversal cache belonging to the same corner scan. -/
+  backward : ReverseCache corners
+  /-- The reversal cache adopts the same original corner chain. -/
+  original_eq : backward.original = corners.chain
+  /-- The independently scanned positive face-period cache at the corner scan terminal. -/
+  period : PeriodCache corners
 
 /-- Original transport, corner, reversal and period caches for the same actual closed vertex star. -/
-abbrev StarCache (vertex : Fin vertexCount) (closed : (orders vertex).closed = true) :=
-  let path := (surface.links vertex).closedPath closed
-  Σ' _retained : Transport bank (Word.ofPath path),
-    Σ' corners : CornerCache (common := common) path,
-      Σ' backward : ReverseCache corners,
-        Σ' _original_eq : backward.original = corners.chain, PeriodCache corners
+abbrev StarCache (bank : Bank common) (vertex : Fin vertexCount) (closed : (orders vertex).closed = true) :=
+  StarCache.At bank vertex ((surface.links vertex).closedPath closed)
 
 namespace StarCache
 
-/-- The original star payload can be indexed by its supplied actual closed corner path. -/
-abbrev At (vertex : Fin vertexCount)
-    (path : Incidence.Path surface.incidence (surface.links vertex).first (surface.links vertex).first) :=
-  Σ' _retained : Transport bank (Word.ofPath path),
-    Σ' corners : CornerCache (common := common) path,
-      Σ' backward : ReverseCache corners,
-        Σ' _original_eq : backward.original = corners.chain, PeriodCache corners
-
 /-- Prepare the original star payload from one supplied actual path without constructing that path again. -/
-@[expose] def prepareAt (vertex : Fin vertexCount)
+@[expose] def prepareAt (bank : Bank common) (vertex : Fin vertexCount)
     (path : Incidence.Path surface.incidence (surface.links vertex).first (surface.links vertex).first) :
     At bank vertex path :=
   let retained := Transport.ofPath bank path
@@ -165,12 +166,12 @@ abbrev At (vertex : Fin vertexCount)
   ⟨retained, corners, backward, rfl, common.facePeriod (surface.links vertex).first.face corners.terminal⟩
 
 /-- Prepare each original star cache once from the unchanged original corner path and retained seam bank. -/
-@[expose] def prepare (vertex : Fin vertexCount) (closed : (orders vertex).closed = true) :
+@[expose] def prepare (bank : Bank common) (vertex : Fin vertexCount) (closed : (orders vertex).closed = true) :
     StarCache bank vertex closed :=
   let path := (surface.links vertex).closedPath closed
   prepareAt bank vertex path
 
-variable {bank}
+variable {bank : Bank common}
 
 /-- Adopt the same supplied original path and payload in the genuine star filling constructor.
 
@@ -182,7 +183,8 @@ replaying that link's path factory.
     (path : Incidence.Path surface.incidence (surface.links vertex).first (surface.links vertex).first)
     (pathOriginal : path = (surface.links vertex).closedPath closed)
     (cached : At bank vertex path) : Filling bank (Word.ofPath path).reverse :=
-  .star vertex closed path pathOriginal cached.1 cached.2.1 cached.2.2.1 cached.2.2.2.1 cached.2.2.2.2
+  .star vertex closed path pathOriginal cached.transport cached.corners cached.backward
+    cached.original_eq cached.period
 
 /-- Adopt the supplied original star caches directly in the original positive star filling constructor. -/
 @[expose] def filling {vertex : Fin vertexCount} {closed : (orders vertex).closed = true}
@@ -196,7 +198,7 @@ theorem filling_occurrences {vertex : Fin vertexCount} {closed : (orders vertex)
 
 /-- The original adopted positive star transport executes the inverse of its same supplied original cache. -/
 theorem filling_transport {vertex : Fin vertexCount} {closed : (orders vertex).closed = true}
-    (cached : StarCache bank vertex closed) : cached.filling.transport = cached.1.reverse bank := rfl
+    (cached : StarCache bank vertex closed) : cached.filling.transport = cached.transport.reverse bank := rfl
 
 end StarCache
 
@@ -524,37 +526,52 @@ theorem linkVector_nonzero (vertex : Fin vertexCount) :
   (realization.face (surface.links vertex).first.face).triangle.edgeVectorAt_nonzero
     (surface.links vertex).first.position
 
+section
+
+attribute [local irreducible] Purelib.Geometry.Plane.Metric.Gram.turn
+  Purelib.Geometry.Plane.Metric.Gram.pairing Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add
+
+set_option genInjectivity false in
 /-- A closed-link reading retains its actual original star, completed realizer and one saved coordinate result. -/
-abbrev ClosedLinkCache (bank : Bank common) (vertex : Fin vertexCount) :=
-  Σ' closed : (orders vertex).closed = true,
-    Σ' star : StarCache bank vertex closed,
-      Σ' realizer : Realizer star.filling,
-        Σ' actual : realizer.transport.Coordinates (linkVector (realization := realization) vertex)
-          (linkVector_nonzero vertex),
-          Σ' _actual_eq : actual = realizer.build (linkVector (realization := realization) vertex)
-            (linkVector_nonzero vertex), Σ' reading : Lifted parameter,
-              Σ' _reading_eq : reading = actual.2.turn,
-                {word : Word common (surface.links vertex).first.face (surface.links vertex).first.face //
-                  word = (Word.ofPath ((surface.links vertex).closedPath closed)).reverse}
+structure ClosedLinkCache (bank : Bank common) (vertex : Fin vertexCount) where
+  /-- The checked closed-link evidence for the original vertex. -/
+  closed : (orders vertex).closed = true
+  /-- The retained original star cache for the closed vertex link. -/
+  star : StarCache bank vertex closed
+  /-- The completed boundary realizer of the retained star filling. -/
+  realizer : Realizer star.filling
+  /-- The saved filled coordinate result at the original first link vector. -/
+  actual : realizer.transport.Coordinates (linkVector (realization := realization) vertex)
+    (linkVector_nonzero vertex)
+  /-- The saved coordinate result equals the output of the retained realizer builder. -/
+  actual_eq : actual = realizer.build (linkVector (realization := realization) vertex)
+    (linkVector_nonzero vertex)
+  /-- The saved full signed lifted turn of the coordinate result. -/
+  liftedTurn : Lifted parameter
+  /-- The saved lifted turn equals the coordinate refinement's scanned turn. -/
+  liftedTurn_eq : liftedTurn = actual.2.turn
+  /-- The once-materialized canonical seam word retained beside the original filled coordinate payload. -/
+  canonicalWord : {word : Word common (surface.links vertex).first.face (surface.links vertex).first.face //
+    word = (Word.ofPath ((surface.links vertex).closedPath closed)).reverse}
 
-namespace ClosedLinkCache
-
-/-- Read the same once-materialized canonical seam word retained beside the original filled coordinate payload. -/
-@[expose] def canonicalWord {bank : Bank common} {vertex : Fin vertexCount}
-    (cached : ClosedLinkCache bank vertex) :
-    {word : Word common (surface.links vertex).first.face (surface.links vertex).first.face //
-      word = (Word.ofPath ((surface.links vertex).closedPath cached.1)).reverse} :=
-  cached.2.2.2.2.2.2.2
-
-end ClosedLinkCache
-
+set_option genInjectivity false in
 /-- An open-link reading retains its actual original corner caches and the same once-joined coordinate refinement. -/
-abbrev OpenLinkCache (bank : Bank common) (vertex : Fin vertexCount) :=
-  Σ' openLink : (orders vertex).closed = false,
-    Σ' cached : BoundaryCache bank vertex openLink,
-      Σ' actual : CoordinateRealization.Refinement common.positive cached.corners.terminal cached.half.terminal
-        (cached.backward.targets ++ cached.half.points),
-        Σ' _actual_eq : actual = cached.refinement, Σ' reading : Lifted parameter, reading = actual.turn
+structure OpenLinkCache (bank : Bank common) (vertex : Fin vertexCount) where
+  /-- The checked open-link evidence for the original vertex. -/
+  openLink : (orders vertex).closed = false
+  /-- The retained original boundary cache for the open vertex link. -/
+  cached : BoundaryCache bank vertex openLink
+  /-- The once-joined coordinate refinement of the reversed corner scan and half-period. -/
+  actual : CoordinateRealization.Refinement common.positive cached.corners.terminal cached.half.terminal
+    (cached.backward.targets ++ cached.half.points)
+  /-- The retained refinement equals the boundary cache's refinement construction. -/
+  actual_eq : actual = cached.refinement
+  /-- The saved full signed lifted turn of the joined coordinate refinement. -/
+  liftedTurn : Lifted parameter
+  /-- The saved lifted turn equals the coordinate refinement's scanned turn. -/
+  liftedTurn_eq : liftedTurn = actual.turn
+
+end
 
 /-- The original checked link selects either its genuine closed-star reading or its genuine open-link reading.
 
@@ -605,7 +622,7 @@ def prepare (bank : Bank common) (arcs : bank.Arcs) (vertex : Fin vertexCount) :
       let actual := realizer.build input (linkVector_nonzero vertex)
       let reading := actual.2.turn
       let word := (Word.ofPath path).reverse
-      .inl ⟨closed, star, realizer, actual, rfl, reading, rfl, word, rfl⟩
+      .inl ⟨closed, star, realizer, actual, rfl, reading, rfl, ⟨word, rfl⟩⟩
   | false =>
       let cached := BoundaryCache.prepare bank vertex closed
       ofBoundaryCache bank vertex closed cached
@@ -623,7 +640,7 @@ private theorem prepare_original_proof (bank : Bank common) (arcs : bank.Arcs) (
          let actual := realizer.build input (linkVector_nonzero vertex)
          let reading := actual.2.turn
          let word := (Word.ofPath path).reverse
-         .inl ⟨closed, star, realizer, actual, rfl, reading, rfl, word, rfl⟩
+         .inl ⟨closed, star, realizer, actual, rfl, reading, rfl, ⟨word, rfl⟩⟩
      | false =>
          let cached := BoundaryCache.prepare bank vertex closed
          let actual := cached.refinement
@@ -643,7 +660,7 @@ theorem prepare_original (bank : Bank common) (arcs : bank.Arcs) (vertex : Fin v
          let actual := realizer.build input (linkVector_nonzero vertex)
          let reading := actual.2.turn
          let word := (Word.ofPath path).reverse
-         .inl ⟨closed, star, realizer, actual, rfl, reading, rfl, word, rfl⟩
+         .inl ⟨closed, star, realizer, actual, rfl, reading, rfl, ⟨word, rfl⟩⟩
      | false =>
          let cached := BoundaryCache.prepare bank vertex closed
          let actual := cached.refinement
@@ -653,8 +670,8 @@ theorem prepare_original (bank : Bank common) (arcs : bank.Arcs) (vertex : Fin v
 
 /-- Read the full signed displacement of the same saved original coordinate result without replaying a builder. -/
 def turn {vertex : Fin vertexCount} : LinkCache bank vertex → Lifted parameter
-  | .inl cached => cached.2.2.2.2.2.1
-  | .inr cached => cached.2.2.2.2.1
+  | .inl cached => cached.liftedTurn
+  | .inr cached => cached.liftedTurn
 
 /-- Selecting a genuine closed original link retains the same scalar interior contribution. -/
 private theorem closed_contribution (vertex : Fin vertexCount) (closed : (orders vertex).closed = true) :
@@ -680,7 +697,8 @@ theorem turn_eq {vertex : Fin vertexCount} (cached : LinkCache bank vertex) :
       rcases cached with ⟨closed, star, realizer, actual, actual_eq, reading, reading_eq, word⟩
       have scanned := (congrArg (fun result => result.2.turn) actual_eq).trans
         (realizer.build_turn (linkVector (realization := realization) vertex) (linkVector_nonzero vertex))
-      have original := star_turn vertex closed _ rfl star.1 star.2.1 star.2.2.1 star.2.2.2.1 star.2.2.2.2
+      have original := star_turn vertex closed _ rfl star.transport star.corners star.backward
+        star.original_eq star.period
       change reading = _
       exact (reading_eq.trans (scanned.trans original)).trans (closed_contribution vertex closed).symm
   | inr cached =>
@@ -779,7 +797,7 @@ corner and half-period scanners, is returned without rebuilding any cache.
 def boundary {vertex : Fin vertexCount} (cached : LinkCache bank vertex)
     (openLink : (orders vertex).closed = false) : OpenLinkCache bank vertex :=
   match cached with
-  | .inl actual => False.elim (Bool.noConfusion (actual.1.symm.trans openLink))
+  | .inl actual => False.elim (Bool.noConfusion (actual.closed.symm.trans openLink))
   | .inr actual => actual
 
 /-- Reading a saved open branch retains that same complete original tuple. -/
@@ -797,7 +815,7 @@ def interior {vertex : Fin vertexCount} (cached : LinkCache bank vertex)
     (closed : (orders vertex).closed = true) : ClosedLinkCache bank vertex :=
   match cached with
   | .inl actual => actual
-  | .inr actual => False.elim (Bool.noConfusion (actual.1.symm.trans closed))
+  | .inr actual => False.elim (Bool.noConfusion (actual.openLink.symm.trans closed))
 
 /-- Reading a saved interior branch retains that same complete original closed-star tuple. -/
 theorem interior_inl {vertex : Fin vertexCount} (actual : ClosedLinkCache bank vertex)
@@ -813,7 +831,7 @@ scanner without executing their factories again.
 theorem prepare_interior_realizer (bank : Bank common) (arcs : bank.Arcs)
     (vertex : Fin vertexCount) (closed : (orders vertex).closed = true) :
     let actual := (prepare bank arcs vertex).interior closed
-    actual.2.2.1 = realize arcs actual.2.1.filling := by
+    actual.realizer = realize arcs actual.star.filling := by
   dsimp only [prepare]
   split
   · dsimp only [interior]
@@ -985,19 +1003,19 @@ variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount
 
 /-- The closed branch preserves the same retained filled-turn field. -/
 private theorem turn_inl_proof (cached : ClosedLinkCache bank vertex) :
-    turn (.inl cached) = cached.2.2.2.2.2.1 := rfl
+    turn (.inl cached) = cached.liftedTurn := rfl
 
 /-- The actual closed branch reads its same already retained complete original filled turn. -/
 theorem turn_inl (cached : ClosedLinkCache bank vertex) :
-    turn (.inl cached) = cached.2.2.2.2.2.1 := turn_inl_proof cached
+    turn (.inl cached) = cached.liftedTurn := turn_inl_proof cached
 
 /-- The open branch preserves the same retained link-turn field. -/
 private theorem turn_inr_proof (cached : OpenLinkCache bank vertex) :
-    turn (.inr cached) = cached.2.2.2.2.1 := rfl
+    turn (.inr cached) = cached.liftedTurn := rfl
 
 /-- The actual open branch reads its same already retained complete original link turn. -/
 theorem turn_inr (cached : OpenLinkCache bank vertex) :
-    turn (.inr cached) = cached.2.2.2.2.1 := turn_inr_proof cached
+    turn (.inr cached) = cached.liftedTurn := turn_inr_proof cached
 
 end Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Filling.LinkCache
 

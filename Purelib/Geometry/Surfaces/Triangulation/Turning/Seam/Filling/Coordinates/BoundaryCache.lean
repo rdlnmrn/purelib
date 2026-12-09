@@ -35,34 +35,53 @@ variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount
   {realization : Realization surface inputs} {parameter : Rational}
   {common : CommonParameter realization.bank parameter} {bank : Bank common}
 
+set_option genInjectivity false in
 /-- The complete original open link retains its same corner list and independently scanned realization. -/
-abbrev BoundaryCorners (vertex : Fin vertexCount)
-    (path : Incidence.Path surface.incidence (surface.links vertex).first (surface.links vertex).last) :=
-  Σ' entries : List (Corner owner),
-    Σ' _entries_eq : entries = (surface.links vertex).first :: path.targets,
-      Polygon.Turning.Realization common.positive common.corner (Direction.one : Direction parameter) entries
+structure BoundaryCorners (vertex : Fin vertexCount)
+    (path : Incidence.Path surface.incidence (surface.links vertex).first (surface.links vertex).last) where
+  /-- The retained open-link corner list starting from the link's first corner. -/
+  entries : List (Corner owner)
+  /-- The corner list equals the link's first corner followed by the path targets. -/
+  entries_eq : entries = (surface.links vertex).first :: path.targets
+  /-- The independently scanned coordinate realization of the complete corner list. -/
+  corners : Polygon.Turning.Realization common.positive common.corner
+    (Direction.one : Direction parameter) entries
 
+set_option genInjectivity false in
 /-- One retained face's same three original corners independently realize the positive boundary half-unit. -/
-abbrev BoundaryHalf (vertex : Fin vertexCount) :=
-  Σ' entries : List (Corner owner),
-    Σ' _entries_eq : entries = [⟨(surface.links vertex).first.face, 0⟩,
-      ⟨(surface.links vertex).first.face, 1⟩, ⟨(surface.links vertex).first.face, 2⟩],
-      Polygon.Turning.Realization common.positive common.corner (Direction.one : Direction parameter) entries
+structure BoundaryHalf (vertex : Fin vertexCount) where
+  /-- The retained three-corner list of the link's first face. -/
+  entries : List (Corner owner)
+  /-- The three-corner list equals the three corners of the link's first face. -/
+  entries_eq : entries = [⟨(surface.links vertex).first.face, 0⟩,
+    ⟨(surface.links vertex).first.face, 1⟩, ⟨(surface.links vertex).first.face, 2⟩]
+  /-- The independently scanned coordinate realization of the face half-period. -/
+  half : Polygon.Turning.Realization common.positive common.corner
+    (Direction.one : Direction parameter) entries
 
+set_option genInjectivity false in
 /-- An original open-link cache retains its actual path, transport, full corner scan, reversal and face half-period.
 
 The checked nonempty link and its original endpoint indices remain parents.
 Every scanner is materialized independently from the retained positive face
 geometry; no boundary-turn or winding equality is an input.
 -/
-abbrev BoundaryCache (bank : Bank common) (vertex : Fin vertexCount)
-    (_openLink : (orders vertex).closed = false) :=
-  Σ' path : Incidence.Path surface.incidence (surface.links vertex).first (surface.links vertex).last,
-    Σ' _path_eq : path = (surface.links vertex).path,
-      Σ' _retained : Transport bank (Word.ofPath path),
-        Σ' corners : BoundaryCorners (common := common) vertex path,
-          Σ' backward : CoordinateRealization.Reversed corners.2.2,
-            Σ' _original_eq : backward.original = corners.2.2.chain, BoundaryHalf (common := common) vertex
+structure BoundaryCache (bank : Bank common) (vertex : Fin vertexCount)
+    (_openLink : (orders vertex).closed = false) where
+  /-- The stored original open-link incidence path. -/
+  linkPath : Incidence.Path surface.incidence (surface.links vertex).first (surface.links vertex).last
+  /-- The retained path equals the actual path of the original checked link. -/
+  linkPath_eq : linkPath = (surface.links vertex).path
+  /-- The retained complete original seam transport along the stored open-link path. -/
+  linkTransport : Transport bank (Word.ofPath linkPath)
+  /-- The retained corner list and independently scanned corner realization. -/
+  cornersCache : BoundaryCorners (common := common) vertex linkPath
+  /-- The actual original reversal cache belonging to the complete corner scan. -/
+  linkBackward : CoordinateRealization.Reversed cornersCache.corners
+  /-- The retained reversal adopts the same original full corner chain. -/
+  linkBackward_original : linkBackward.original = cornersCache.corners.chain
+  /-- The retained face-half corner list and independently scanned half-period. -/
+  halfCache : BoundaryHalf (common := common) vertex
 
 namespace BoundaryCache
 
@@ -175,14 +194,14 @@ theorem prepare_original (bank : Bank common) (vertex : Fin vertexCount)
   prepare_original_proof bank vertex openLink
 
 /-- Read the same stored original open-link path without traversing the checked link again. -/
-@[expose] def path (cached : BoundaryCache bank vertex openLink) := cached.1
+@[expose] def path (cached : BoundaryCache bank vertex openLink) := cached.linkPath
 
 /-- The retained path is the actual first-to-last path of the same original checked link. -/
 theorem path_eq (cached : BoundaryCache bank vertex openLink) :
-    cached.path = (surface.links vertex).path := cached.2.1
+    cached.path = (surface.links vertex).path := cached.linkPath_eq
 
 /-- Read the retained complete original seam transport of the same stored open-link path. -/
-@[expose] def transport (cached : BoundaryCache bank vertex openLink) := cached.2.2.1
+@[expose] def transport (cached : BoundaryCache bank vertex openLink) := cached.linkTransport
 
 /-- Supplied-path preparation reads the exact same original path payload. -/
 private theorem ofPath_path_proof (bank : Bank common) (vertex : Fin vertexCount)
@@ -219,32 +238,33 @@ theorem ofPath_transport (bank : Bank common) (vertex : Fin vertexCount)
   ofPath_transport_proof bank vertex openLink path pathOriginal retained
 
 /-- Read the same stored complete open-link corner word without traversing the path targets again. -/
-@[expose] def entries (cached : BoundaryCache bank vertex openLink) := cached.2.2.2.1.1
+@[expose] def entries (cached : BoundaryCache bank vertex openLink) := cached.cornersCache.entries
 
 /-- The retained complete word is the actual first corner followed by the same stored path targets. -/
 theorem entries_path (cached : BoundaryCache bank vertex openLink) :
-    cached.entries = (surface.links vertex).first :: cached.path.targets := cached.2.2.2.1.2.1
+    cached.entries = (surface.links vertex).first :: cached.path.targets := cached.cornersCache.entries_eq
 
 /-- Read the independently scanned complete original corner word, including its retained first corner. -/
-@[expose] def corners (cached : BoundaryCache bank vertex openLink) := cached.2.2.2.1.2.2
+@[expose] def corners (cached : BoundaryCache bank vertex openLink) := cached.cornersCache.corners
 
 /-- Read the actual original reversal cache belonging to that same complete corner scan. -/
-@[expose] def backward (cached : BoundaryCache bank vertex openLink) := cached.2.2.2.2.1
+@[expose] def backward (cached : BoundaryCache bank vertex openLink) := cached.linkBackward
 
 /-- The retained reversal adopts the same original full corner chain. -/
 theorem backward_original (cached : BoundaryCache bank vertex openLink) :
-    cached.backward.original = cached.corners.chain := cached.2.2.2.2.2.1
+    cached.backward.original = cached.corners.chain := cached.linkBackward_original
 
 /-- Read the same stored face-half corner word without reconstructing its three original occurrences. -/
-@[expose] def halfEntries (cached : BoundaryCache bank vertex openLink) := cached.2.2.2.2.2.2.1
+@[expose] def halfEntries (cached : BoundaryCache bank vertex openLink) := cached.halfCache.entries
 
 /-- Read the independently scanned original face half-period without preparing its corners again. -/
-@[expose] def half (cached : BoundaryCache bank vertex openLink) := cached.2.2.2.2.2.2.2.2
+@[expose] def half (cached : BoundaryCache bank vertex openLink) := cached.halfCache.half
 
 /-- The retained half-period uses the exact same three corners of the original first face. -/
 theorem half_entries (cached : BoundaryCache bank vertex openLink) :
     cached.halfEntries = [⟨(surface.links vertex).first.face, 0⟩,
-      ⟨(surface.links vertex).first.face, 1⟩, ⟨(surface.links vertex).first.face, 2⟩] := cached.2.2.2.2.2.2.2.1
+      ⟨(surface.links vertex).first.face, 1⟩, ⟨(surface.links vertex).first.face, 2⟩] :=
+  cached.halfCache.entries_eq
 
 /-- The complete retained open-link word enumerates exactly the same checked original corner order. -/
 theorem entries_eq (cached : BoundaryCache bank vertex openLink) :
@@ -360,23 +380,32 @@ open Purelib.Data.Fin.Bijection (Component)
 open Purelib.Data.List (Path)
 open Purelib.Topology.Surface.Triangulation (BoundaryComponents)
 
+set_option genInjectivity false in
 /-- Rebased open-link geometry retains its independently scanned corner, reverse and half-period caches.
 
 The same original boundary cache and its exact corner lists remain indices.
 The displayed refinement is materialized once from the retained reversal
 and half-period, with its complete defining equation.
 -/
-abbrev Based (cached : BoundaryCache bank vertex openLink) (base : Direction parameter) :=
-  Σ' corners : CoordinateRealization common.positive common.corner base cached.entries,
-    Σ' backward : CoordinateRealization.Reversed corners,
-      Σ' _original_eq : backward.original = corners.chain,
-        Σ' half : CoordinateRealization common.positive common.corner base cached.halfEntries,
-          Σ' points : List Canonical,
-            Σ' points_eq : points = backward.targets ++ half.points,
-              Σ' joined : CoordinateRealization.Refinement common.positive corners.terminal half.terminal points,
-                joined = CoordinateRealization.Refinement.appendOfPoints
-                  (CoordinateRealization.Refinement.backward corners backward _original_eq)
-                  (CoordinateRealization.Refinement.ofOriginal half) points points_eq
+structure Based (cached : BoundaryCache bank vertex openLink) (base : Direction parameter) where
+  /-- The independently scanned rebased full-corner realization. -/
+  corners : CoordinateRealization common.positive common.corner base cached.entries
+  /-- The supplied complete reversal of the same rebased full-corner realization. -/
+  backward : CoordinateRealization.Reversed corners
+  /-- The rebased reversal retains its same actual original comparison chain. -/
+  backward_original : backward.original = corners.chain
+  /-- The independently scanned rebased face half-period. -/
+  half : CoordinateRealization common.positive common.corner base cached.halfEntries
+  /-- The once-materialized reversed-corner and half-period point word. -/
+  points : List Canonical
+  /-- The retained point word joins the same reversal and actual half-period points. -/
+  points_eq : points = backward.targets ++ half.points
+  /-- The once-materialized reversed-corner and half-period refinement. -/
+  refinement : CoordinateRealization.Refinement common.positive corners.terminal half.terminal points
+  /-- The stored refinement joins the same retained reversal, half-period and supplied point cache. -/
+  refinement_eq : refinement = CoordinateRealization.Refinement.appendOfPoints
+    (CoordinateRealization.Refinement.backward corners backward backward_original)
+    (CoordinateRealization.Refinement.ofOriginal half) points points_eq
 
 /-- Realize a supplied open-link cache at a new ray using its same actual source comparisons.
 
@@ -400,37 +429,6 @@ def based (cached : BoundaryCache bank vertex openLink) (base : Direction parame
 namespace Based
 
 variable {cached : BoundaryCache bank vertex openLink} {base : Direction parameter}
-
-/-- Read the same independently scanned rebased full-corner realization. -/
-@[expose] def corners (value : Based cached base) := value.1
-
-/-- Read the supplied complete reversal of the same rebased full-corner realization. -/
-@[expose] def backward (value : Based cached base) := value.2.1
-
-/-- The rebased reversal retains its same actual original comparison chain. -/
-theorem backward_original (value : Based cached base) :
-    value.backward.original = value.corners.chain := value.2.2.1
-
-/-- Read the independently scanned rebased face half-period. -/
-@[expose] def half (value : Based cached base) := value.2.2.2.1
-
-/-- Read the same once-materialized reversed-corner and half-period point word. -/
-@[expose] def points (value : Based cached base) := value.2.2.2.2.1
-
-/-- The retained point word joins the same reversal and actual half-period points. -/
-theorem points_eq (value : Based cached base) :
-    value.points = value.backward.targets ++ value.half.points := value.2.2.2.2.2.1
-
-/-- Read the same once-materialized reversed-corner and half-period refinement. -/
-@[expose] def refinement (value : Based cached base) :
-    CoordinateRealization.Refinement common.positive value.corners.terminal value.half.terminal value.points :=
-  value.2.2.2.2.2.2.1
-
-/-- The stored refinement joins the same retained reversal, half-period and supplied point cache. -/
-theorem refinement_eq (value : Based cached base) :
-    value.refinement = CoordinateRealization.Refinement.appendOfPoints
-      (CoordinateRealization.Refinement.backward value.corners value.backward value.backward_original)
-      (CoordinateRealization.Refinement.ofOriginal value.half) value.points value.points_eq := value.2.2.2.2.2.2.2
 
 /-- The rebased full corner scan reads the same original checked corner word. -/
 theorem corners_turn (value : Based cached base) :

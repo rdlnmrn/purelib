@@ -1,10 +1,10 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Comparison.Endpoints.Numerical
-public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentAccuracy
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentAccuracy
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.ScalarBudgets
 public import Purelib.Integration.Polynomial.Rectangle.Accuracy.FragmentIndex
-public import Purelib.Riemann.Readings.UniformPreparedRequests.Face.Shared
+import Purelib.Riemann.Readings.UniformPreparedRequests.Face.Shared
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.CommonMeshes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.RequestedFragments
@@ -18,6 +18,7 @@ import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Tactic.Ring
 
+import Purelib.Approximation.Gaussian.Process.Apart.Preparation
 import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
@@ -30,7 +31,6 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.Interior
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedParentSplitting
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Integration.RectangularSharedPrimitives
@@ -85,6 +85,32 @@ open Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests (ControlledSum
 open Purelib.Riemann.Integration.RectangularSharedPrimitives.SharedPrimitiveValues (atPoint)
 open Purelib.Riemann.RootContinuation.RootOwnerFrames (OwnerSelection)
 open Purelib.Riemann.RootContinuation.RootPathTransport.TransportRow (Numerical)
+
+private theorem zero_lt_two : (0 : Rational) < 2 := by decide
+
+private theorem add_sub_add_cancel (a b c d : Canonical) :
+    (a + b) - (c + d) = (a - c) + (b - d) := by ring1
+
+private theorem sub_add_sub_cancel (a b c : Canonical) :
+    a - c = (a - b) + (b - c) := by ring1
+
+private theorem sub_add_sub_telescope (a b c : Canonical) :
+    (b - a) + (c - b) = c - a := by ring1
+
+private theorem two_mul_div16_add (t : Rational) :
+    2 * (t / 16 + t / 16) = t / 4 := by
+  apply mul_left_cancel_of_nonzero (factor := (4 : Rational)) (by decide +kernel)
+  calc
+    4 * (2 * (t / 16 + t / 16)) = (t / 16) * 16 := by ring1
+    _ = t := Field.div_mul_cancel_of_ne t 16 (by decide +kernel)
+    _ = 4 * (t / 4) :=
+      ((show 4 * (t / 4) = (t / 4) * 4 by ring1).trans
+        (Field.div_mul_cancel_of_ne t 4 (by decide +kernel))).symm
+
+private theorem two_mul_div4_add (t : Rational) :
+    2 * (t / 4 + t / 4) = t :=
+  (show 2 * (t / 4 + t / 4) = (t / 4) * 4 by ring1).trans
+    (Field.div_mul_cancel_of_ne t 4 (by decide +kernel))
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential : Differential genus}
 variable {branches : BranchIsolation.Data curve} {higher : 1 < curve.polynomial.natDegree}
@@ -141,37 +167,68 @@ theorem upper_reached (selected : CenteredEdge curve differential) (member : sel
   exact Eq.mp (congrArg (fun sheet => ParentReached location.face.cell.box
     (retained.compared.shared.models.frame.owners sheet) selected) upper.sheet_eq.symm) reached
 
+set_option genInjectivity false in
+/-- Factory-identity laws for the retained splits, joined bank, point list, mesh budget and fragment budget of
+`Preparation`. -/
+structure PreparationLaws (tolerance : Rational) (positive : 0 < tolerance)
+    (left : ParentSplits retained.compared.domain.cuts lowerParents.parents)
+    (right : ParentSplits retained.compared.domain.cuts upperParents.parents)
+    (joined : ParentSplits retained.compared.domain.cuts (lowerParents.parents ++ upperParents.parents))
+    (points : List Canonical)
+    (shared : DomainMeshBudget retained.compared.domain differential points
+      (Aggregate.perTerm scalarTarget fragments / 64))
+    (budget : FragmentAccuracy shared.globalBounds retained.compared.domain.steps
+      (joined.pieceCount + retained.compared.split.count) (tolerance / 16)) : Prop where
+  /-- The lower split cache is the complete original factory on the supplied actual lower parents. -/
+  left_eq : left = ParentSplits.build retained.compared.domain.cuts lowerParents.parents
+    (fun edge member =>
+      ⟨retained.compared.domain.covers (lower_reached (lowerParents := lowerParents) edge member).first_inside,
+        retained.compared.domain.covers (lower_reached (lowerParents := lowerParents) edge member).last_inside⟩)
+  /-- The upper split cache is the complete original factory on the supplied actual upper parents. -/
+  right_eq : right = ParentSplits.build retained.compared.domain.cuts upperParents.parents
+    (fun edge member =>
+      ⟨retained.compared.domain.covers (upper_reached (upperParents := upperParents) edge member).first_inside,
+        retained.compared.domain.covers (upper_reached (upperParents := upperParents) edge member).last_inside⟩)
+  /-- The whole joined cache is the original append on those two retained banks. -/
+  joined_eq : joined = left.append right
+  /-- The whole point bank preserves the actual physical split and all three endpoint occurrences. -/
+  points_eq : points = joined.points ++
+    (retained.compared.split.points ++ [fragment.first, location.face.cell.box.anchor, fragment.last])
+  /-- The shared mesh consumes the given original scalar certificate on its actual point list. -/
+  shared_eq : shared = scalar.meshBudget points
+  /-- The whole fragment budget is selected after the actual split counts and raised to the actual shared mesh stage. -/
+  budget_eq : budget =
+    let initial := FragmentAccuracy.build shared.globalBounds retained.compared.domain.steps
+      (joined.pieceCount + retained.compared.split.count) (tolerance / 16)
+      (Order.Field.div_pos_direct positive (by decide))
+    let stage := max shared.accuracy.index initial.grid.index
+    initial.atGridIndex stage (Data.Nat.Order.le_max_right _ _)
+
+set_option genInjectivity false in
 /-- The cached split banks, joined bank, point list, mesh budget and actual-count accuracy before request acquisition.
 
 All components retain their whole original factory equations. The original
 physical fragment split remains an input. Explicit endpoint extras also cover
 empty numerical parent words and preserve stationary or repeated points.
 -/
-@[expose] def Preparation (tolerance : Rational) (positive : 0 < tolerance) :=
-  Σ splits :
-    {value : ParentSplits retained.compared.domain.cuts lowerParents.parents //
-      value = ParentSplits.build retained.compared.domain.cuts lowerParents.parents (fun edge member =>
-        ⟨retained.compared.domain.covers (lower_reached (lowerParents := lowerParents) edge member).first_inside,
-          retained.compared.domain.covers (lower_reached (lowerParents := lowerParents) edge member).last_inside⟩)} ×
-    {value : ParentSplits retained.compared.domain.cuts upperParents.parents //
-      value = ParentSplits.build retained.compared.domain.cuts upperParents.parents (fun edge member =>
-        ⟨retained.compared.domain.covers (upper_reached (upperParents := upperParents) edge member).first_inside,
-          retained.compared.domain.covers (upper_reached (upperParents := upperParents) edge member).last_inside⟩)},
-  Σ joined : {value : ParentSplits retained.compared.domain.cuts (lowerParents.parents ++ upperParents.parents) //
-    value = splits.1.val.append splits.2.val},
-  Σ points : {value : List Canonical // value = joined.val.points ++
-    (retained.compared.split.points ++ [fragment.first, location.face.cell.box.anchor, fragment.last])},
-  Σ shared : {value : DomainMeshBudget retained.compared.domain differential points.val
-      (Aggregate.perTerm scalarTarget fragments / 64) //
-    value = scalar.meshBudget points.val},
-  {value : FragmentAccuracy shared.val.globalBounds retained.compared.domain.steps
-      (joined.val.pieceCount + retained.compared.split.count) (tolerance / 16) //
-    value =
-      let initial := FragmentAccuracy.build shared.val.globalBounds retained.compared.domain.steps
-        (joined.val.pieceCount + retained.compared.split.count) (tolerance / 16)
-        (Order.Field.div_pos_direct positive (by decide))
-      let stage := max shared.val.accuracy.index initial.grid.index
-      initial.atGridIndex stage (Data.Nat.Order.le_max_right _ _)}
+structure Preparation (tolerance : Rational) (positive : 0 < tolerance) where
+  /-- The same original lower split bank. -/
+  left : ParentSplits retained.compared.domain.cuts lowerParents.parents
+  /-- The same original upper split bank. -/
+  right : ParentSplits retained.compared.domain.cuts upperParents.parents
+  /-- The complete once-concatenated original split bank. -/
+  joined : ParentSplits retained.compared.domain.cuts (lowerParents.parents ++ upperParents.parents)
+  /-- The exact materialized endpoint occurrence list. -/
+  points : List Canonical
+  /-- The complete original mesh and scalar-majorant cache on that point list. -/
+  shared : DomainMeshBudget retained.compared.domain differential points
+    (Aggregate.perTerm scalarTarget fragments / 64)
+  /-- The computed actual-total-count fragment budget. -/
+  budget : FragmentAccuracy shared.globalBounds retained.compared.domain.steps
+    (joined.pieceCount + retained.compared.split.count) (tolerance / 16)
+  /-- Factory-identity laws for this common-readings preparation. -/
+  laws : PreparationLaws (lowerParents := lowerParents) (upperParents := upperParents) (scalar := scalar)
+    tolerance positive left right joined points shared budget
 
 namespace Preparation
 
@@ -199,50 +256,38 @@ def build (tolerance : Rational) (positive : 0 < tolerance) :
     (Order.Field.div_pos_direct positive (by decide))
   let stage := max shared.accuracy.index initial.grid.index
   let budget := initial.atGridIndex stage (Data.Nat.Order.le_max_right _ _)
-  ⟨⟨⟨left, rfl⟩, ⟨right, rfl⟩⟩, ⟨joined, rfl⟩, ⟨points, rfl⟩, ⟨shared, rfl⟩, ⟨budget, rfl⟩⟩
+  ⟨left, right, joined, points, shared, budget, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
 
 variable {tolerance : Rational} {positive : 0 < tolerance}
 variable (prepared : Preparation (lowerParents := lowerParents) (upperParents := upperParents)
   (scalar := scalar) tolerance positive)
-
-/-- Read the same original lower split bank. -/
-def left : ParentSplits retained.compared.domain.cuts lowerParents.parents := prepared.1.1.val
-
-/-- Read the same original upper split bank. -/
-def right : ParentSplits retained.compared.domain.cuts upperParents.parents := prepared.1.2.val
-
-/-- Read the complete once-concatenated original split bank. -/
-def joined : ParentSplits retained.compared.domain.cuts (lowerParents.parents ++ upperParents.parents) :=
-  prepared.2.1.val
-
-/-- Read the exact materialized endpoint occurrence list. -/
-def points : List Canonical := prepared.2.2.1.val
-
-/-- Read the complete original mesh and scalar-majorant cache on that point list. -/
-def shared : DomainMeshBudget retained.compared.domain differential prepared.points
-    (Aggregate.perTerm scalarTarget fragments / 64) :=
-  prepared.2.2.2.1.val
-
-/-- Read the computed actual-total-count fragment budget. -/
-def budget : FragmentAccuracy prepared.shared.globalBounds retained.compared.domain.steps
-    (prepared.joined.pieceCount + retained.compared.split.count) (tolerance / 16) := prepared.2.2.2.2.val
 
 /-- The lower split cache is the complete original factory on the supplied actual lower parents. -/
 theorem left_eq : prepared.left = ParentSplits.build retained.compared.domain.cuts lowerParents.parents
     (fun edge member =>
       ⟨retained.compared.domain.covers (lower_reached (lowerParents := lowerParents) edge member).first_inside,
         retained.compared.domain.covers (lower_reached (lowerParents := lowerParents) edge member).last_inside⟩) :=
-  prepared.1.1.property
+  prepared.laws.left_eq
 
 /-- The upper split cache is the complete original factory on the supplied actual upper parents. -/
 theorem right_eq : prepared.right = ParentSplits.build retained.compared.domain.cuts upperParents.parents
     (fun edge member =>
       ⟨retained.compared.domain.covers (upper_reached (upperParents := upperParents) edge member).first_inside,
         retained.compared.domain.covers (upper_reached (upperParents := upperParents) edge member).last_inside⟩) :=
-  prepared.1.2.property
+  prepared.laws.right_eq
+
+/-- The whole joined cache is the original append on those two retained banks. -/
+theorem joined_eq : prepared.joined = prepared.left.append prepared.right :=
+  prepared.laws.joined_eq
+
+/-- The whole point bank preserves the actual physical split and all three endpoint occurrences. -/
+theorem points_eq : prepared.points = prepared.joined.points ++
+    (retained.compared.split.points ++ [fragment.first, location.face.cell.box.anchor, fragment.last]) :=
+  prepared.laws.points_eq
 
 /-- The shared mesh consumes the given original scalar certificate on its actual point list. -/
-theorem shared_eq : prepared.shared = scalar.meshBudget prepared.points := prepared.2.2.2.1.property
+theorem shared_eq : prepared.shared = scalar.meshBudget prepared.points :=
+  prepared.laws.shared_eq
 
 /-- The whole fragment budget is selected after the actual split counts and raised to the actual shared mesh stage. -/
 theorem budget_eq : prepared.budget =
@@ -250,15 +295,8 @@ theorem budget_eq : prepared.budget =
       (prepared.joined.pieceCount + retained.compared.split.count) (tolerance / 16)
       (Order.Field.div_pos_direct positive (by decide))
     let stage := max prepared.shared.accuracy.index initial.grid.index
-    initial.atGridIndex stage (Data.Nat.Order.le_max_right _ _) := prepared.2.2.2.2.property
-
-/-- The whole joined cache is the original append on those two retained banks. -/
-theorem joined_eq : prepared.joined = prepared.left.append prepared.right := prepared.2.1.property
-
-/-- The whole point bank preserves the actual physical split and all three endpoint occurrences. -/
-theorem points_eq : prepared.points = prepared.joined.points ++
-    (retained.compared.split.points ++ [fragment.first, location.face.cell.box.anchor, fragment.last]) :=
-  prepared.2.2.1.property
+    initial.atGridIndex stage (Data.Nat.Order.le_max_right _ _) :=
+  prepared.laws.budget_eq
 
 /-- Both retained split banks share the original common mesh without rebuilding any split or vertex data.
 
@@ -311,7 +349,7 @@ theorem last_included : fragment.last ∈ prepared.points := by
 
 /-- The computed common fragment stage also pays the original shared mesh's ownership stage. -/
 theorem later : prepared.shared.accuracy.index ≤ prepared.budget.grid.index := by
-  have factory := prepared.2.2.2.2.property
+  have factory := prepared.budget_eq
   have indexEq := congrArg (fun value : FragmentAccuracy prepared.shared.globalBounds retained.compared.domain.steps
     (prepared.joined.pieceCount + retained.compared.split.count) (tolerance / 16) => value.grid.index) factory
   exact (Data.Nat.Order.le_max_left _ _).trans_eq indexEq.symm
@@ -489,19 +527,36 @@ def summarize (numerics : DomainPrimitives retained.compared.domain differential
     prepared.right_included (upper_reached (upperParents := upperParents))
   ⟨FragmentSum.build left, FragmentSum.build right⟩
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Approximation.Gaussian.Process.Apart.Preparation.apartify
+  DomainPrimitives.build DomainMeshReadings.build summarize Requests Summaries
+
+set_option genInjectivity false in
 /-- One numerical primitive cache, one shared reading execution and both complete original summaries.
 
 The original physical split is not rebuilt. The two summaries keep their
 separate requests and signed parent incidences, while anchors, offsets and
 all mesh vertex observations are literally shared.
 -/
-@[expose] def Readings :=
-  Σ numerics : {value : DomainPrimitives retained.compared.domain differential prepared.budget.grid.index //
-    value = DomainPrimitives.build retained.compared.domain differential prepared.budget.grid.index},
-  Σ shared : {value : DomainMeshReadings prepared.shared numerics.val //
-    value = DomainMeshReadings.build prepared.shared numerics.val prepared.later},
-  {values : Summaries (requested := requested) numerics.val shared.val //
-    values = summarize (requested := requested) numerics.val shared.val}
+structure Readings where
+  /-- The complete original primitive, anchor, offset and four-corner cache. -/
+  numerics : DomainPrimitives retained.compared.domain differential prepared.budget.grid.index
+  /-- The complete primitive cache is its original factory at the common paid index. -/
+  numerics_eq : numerics = DomainPrimitives.build retained.compared.domain differential prepared.budget.grid.index
+  /-- The one complete shared mesh-reading result. -/
+  shared : DomainMeshReadings prepared.shared numerics
+  /-- The complete mesh readings are the original factory on these literal anchors, offsets and mesh. -/
+  shared_eq : shared = DomainMeshReadings.build prepared.shared numerics prepared.later
+  /-- Both complete original summaries, retaining their original observation spines. -/
+  summaries : Summaries (requested := requested) numerics shared
+  /-- Both complete summaries are the same paired factory on the single retained reading result. -/
+  summaries_eq : summaries = summarize (requested := requested) numerics shared
+
+end
 
 namespace Readings
 
@@ -515,31 +570,9 @@ def build : Readings (requested := requested) :=
   let numerics := DomainPrimitives.build retained.compared.domain differential prepared.budget.grid.index
   let shared := DomainMeshReadings.build prepared.shared numerics prepared.later
   let summaries := summarize (requested := requested) numerics shared
-  ⟨⟨numerics, rfl⟩, ⟨shared, rfl⟩, ⟨summaries, rfl⟩⟩
+  ⟨numerics, rfl, shared, rfl, summaries, rfl⟩
 
 variable (observed : Readings (requested := requested))
-
-/-- Read the complete original primitive, anchor, offset and four-corner cache. -/
-def numerics : DomainPrimitives retained.compared.domain differential prepared.budget.grid.index := observed.1.val
-
-/-- Read the one complete shared mesh-reading result. -/
-def shared : DomainMeshReadings prepared.shared observed.numerics := observed.2.1.val
-
-/-- Read both complete original summaries, retaining their original observation spines. -/
-def summaries : Summaries (requested := requested) observed.numerics observed.shared :=
-  observed.2.2.val
-
-/-- The complete primitive cache is its original factory at the common paid index. -/
-theorem numerics_eq : observed.numerics = DomainPrimitives.build retained.compared.domain differential
-    prepared.budget.grid.index := observed.1.property
-
-/-- The complete mesh readings are the original factory on these literal anchors, offsets and mesh. -/
-theorem shared_eq : observed.shared = DomainMeshReadings.build prepared.shared observed.numerics prepared.later :=
-  observed.2.1.property
-
-/-- Both complete summaries are the same paired factory on the single retained reading result. -/
-theorem summaries_eq : observed.summaries =
-    summarize (requested := requested) observed.numerics observed.shared := observed.2.2.property
 
 /-- The actual lower fragment discrepancy is paid by the actual common-count allowance and retained request floor. -/
 theorem lower_bound_lt : observed.summaries.1.bound < tolerance / 16 := by
@@ -588,7 +621,7 @@ theorem increment : observed.summaries.1.value + observed.summaries.2.value =
     atPoint observed.shared.readings fragment.last -
       atPoint observed.shared.readings fragment.first := by
   rewrite [observed.lower_increment, observed.upper_increment]
-  ring1
+  exact sub_add_sub_telescope _ _ _
 
 /-- The actual two controlled primitive sums approximate the same retained endpoint increment quantitatively.
 
@@ -599,62 +632,30 @@ theorem primitive_accurate :
     normSq ((atPoint observed.shared.readings fragment.last -
       atPoint observed.shared.readings fragment.first) -
       (requested.lowerRequest.primitiveSum + requested.upperRequest.primitiveSum)) < tolerance / 4 := by
-  rewrite [← observed.increment]
-  have identity : (observed.summaries.1.value + observed.summaries.2.value) -
-      (requested.lowerRequest.primitiveSum + requested.upperRequest.primitiveSum) =
-      (observed.summaries.1.value - requested.lowerRequest.primitiveSum) +
-        (observed.summaries.2.value - requested.upperRequest.primitiveSum) := by ring1
-  rewrite [identity]
-  have paid := Order.Arithmetic.mul_lt_mul_of_pos_left_direct (by decide : (0 : Rational) < 2)
+  rewrite [← observed.increment, add_sub_add_cancel]
+  have paid := Order.Arithmetic.mul_lt_mul_of_pos_left_direct zero_lt_two
     (Order.Arithmetic.add_lt_add_direct observed.lower_accurate observed.upper_accurate)
-  exact (Norm.Bounds.normSq_add_le_two _ _).trans_lt (paid.trans_eq (by
-    apply mul_left_cancel_of_nonzero (factor := (4 : Rational)) (by decide +kernel)
-    calc
-      4 * (2 * (tolerance / 16 + tolerance / 16)) = (tolerance / 16) * 16 := by ring1
-      _ = tolerance := Field.div_mul_cancel_of_ne tolerance 16 (by decide +kernel)
-      _ = 4 * (tolerance / 4) :=
-        ((show 4 * (tolerance / 4) = (tolerance / 4) * 4 by ring1).trans
-          (Field.div_mul_cancel_of_ne tolerance 4 (by decide +kernel))).symm))
+  exact (Norm.Bounds.normSq_add_le_two _ _).trans_lt (paid.trans_eq (two_mul_div16_add tolerance))
 
 /-- The lower shared row value pays both its original fragment error and actual cached child-model integral error. -/
 theorem lower_integral_accurate :
     normSq (observed.summaries.1.value - requested.lowerRequest.integralSample) < tolerance / 4 := by
   have sampling := requested.lowerRequest.toPrimitiveSumRequest.accurate
   rewrite [← Norm.Basic.normSq_eq_canonical] at sampling
-  have identity : observed.summaries.1.value - requested.lowerRequest.integralSample =
-      (observed.summaries.1.value - requested.lowerRequest.primitiveSum) +
-        (requested.lowerRequest.primitiveSum - requested.lowerRequest.integralSample) := by ring1
-  rewrite [identity]
-  have paid := Order.Arithmetic.mul_lt_mul_of_pos_left_direct (by decide : (0 : Rational) < 2)
+  rewrite [sub_add_sub_cancel _ requested.lowerRequest.primitiveSum _]
+  have paid := Order.Arithmetic.mul_lt_mul_of_pos_left_direct zero_lt_two
     (Order.Arithmetic.add_lt_add_direct observed.lower_accurate sampling)
-  exact (Norm.Bounds.normSq_add_le_two _ _).trans_lt (paid.trans_eq (by
-    apply mul_left_cancel_of_nonzero (factor := (4 : Rational)) (by decide +kernel)
-    calc
-      4 * (2 * (tolerance / 16 + tolerance / 16)) = (tolerance / 16) * 16 := by ring1
-      _ = tolerance := Field.div_mul_cancel_of_ne tolerance 16 (by decide +kernel)
-      _ = 4 * (tolerance / 4) :=
-        ((show 4 * (tolerance / 4) = (tolerance / 4) * 4 by ring1).trans
-          (Field.div_mul_cancel_of_ne tolerance 4 (by decide +kernel))).symm))
+  exact (Norm.Bounds.normSq_add_le_two _ _).trans_lt (paid.trans_eq (two_mul_div16_add tolerance))
 
 /-- The upper shared row value pays its own distinct cached child-model integral error. -/
 theorem upper_integral_accurate :
     normSq (observed.summaries.2.value - requested.upperRequest.integralSample) < tolerance / 4 := by
   have sampling := requested.upperRequest.toPrimitiveSumRequest.accurate
   rewrite [← Norm.Basic.normSq_eq_canonical] at sampling
-  have identity : observed.summaries.2.value - requested.upperRequest.integralSample =
-      (observed.summaries.2.value - requested.upperRequest.primitiveSum) +
-        (requested.upperRequest.primitiveSum - requested.upperRequest.integralSample) := by ring1
-  rewrite [identity]
-  have paid := Order.Arithmetic.mul_lt_mul_of_pos_left_direct (by decide : (0 : Rational) < 2)
+  rewrite [sub_add_sub_cancel _ requested.upperRequest.primitiveSum _]
+  have paid := Order.Arithmetic.mul_lt_mul_of_pos_left_direct zero_lt_two
     (Order.Arithmetic.add_lt_add_direct observed.upper_accurate sampling)
-  exact (Norm.Bounds.normSq_add_le_two _ _).trans_lt (paid.trans_eq (by
-    apply mul_left_cancel_of_nonzero (factor := (4 : Rational)) (by decide +kernel)
-    calc
-      4 * (2 * (tolerance / 16 + tolerance / 16)) = (tolerance / 16) * 16 := by ring1
-      _ = tolerance := Field.div_mul_cancel_of_ne tolerance 16 (by decide +kernel)
-      _ = 4 * (tolerance / 4) :=
-        ((show 4 * (tolerance / 4) = (tolerance / 4) * 4 by ring1).trans
-          (Field.div_mul_cancel_of_ne tolerance 4 (by decide +kernel))).symm))
+  exact (Norm.Bounds.normSq_add_le_two _ _).trans_lt (paid.trans_eq (two_mul_div16_add tolerance))
 
 /-- The two actual retained numerical path integrals approximate the one common endpoint increment.
 
@@ -666,17 +667,10 @@ theorem replacement_accurate :
     normSq ((atPoint observed.shared.readings fragment.last -
       atPoint observed.shared.readings fragment.first) -
       (requested.lowerRequest.integralSample + requested.upperRequest.integralSample)) < tolerance := by
-  rewrite [← observed.increment]
-  have identity : (observed.summaries.1.value + observed.summaries.2.value) -
-      (requested.lowerRequest.integralSample + requested.upperRequest.integralSample) =
-      (observed.summaries.1.value - requested.lowerRequest.integralSample) +
-        (observed.summaries.2.value - requested.upperRequest.integralSample) := by ring1
-  rewrite [identity]
-  have paid := Order.Arithmetic.mul_lt_mul_of_pos_left_direct (by decide : (0 : Rational) < 2)
+  rewrite [← observed.increment, add_sub_add_cancel]
+  have paid := Order.Arithmetic.mul_lt_mul_of_pos_left_direct zero_lt_two
     (Order.Arithmetic.add_lt_add_direct observed.lower_integral_accurate observed.upper_integral_accurate)
-  exact (Norm.Bounds.normSq_add_le_two _ _).trans_lt (paid.trans_eq (by
-    exact (show 2 * (tolerance / 4 + tolerance / 4) = (tolerance / 4) * 4 by ring1).trans
-      (Field.div_mul_cancel_of_ne tolerance 4 (by decide +kernel))))
+  exact (Norm.Bounds.normSq_add_le_two _ _).trans_lt (paid.trans_eq (two_mul_div4_add tolerance))
 
 /-- Compare the original physical fragment against that single reading bank with its actual residual and full count.
 

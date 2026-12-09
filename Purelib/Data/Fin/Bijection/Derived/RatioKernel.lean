@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Data.Fin.Bijection.Derived.Projection
-public import Purelib.Data.Fin.Bijection.Generated.Decomposition
+import Purelib.Data.Fin.Bijection.Generated.Decomposition
 public import Purelib.Data.Fin.Bijection.Perfect.Five
 
 /-!

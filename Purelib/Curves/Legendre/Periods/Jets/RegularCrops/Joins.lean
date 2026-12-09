@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.RegularCrops
-public import Purelib.Riemann.Topology.PreparedBankRootChains
-public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain
+import Purelib.Riemann.Topology.PreparedBankRootChains
+import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.Comparison
 import Purelib.Riemann.Paths.OwnerTraceReadings
 
@@ -93,24 +93,48 @@ def firstComparison : NamedEquivalent
       rightRetained.sample.certificate.value.name :=
   NamedEquivalent.transport right.lower.name_eq.symm rfl right.crop.compared.1
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
+open Purelib.Riemann.RootContinuation
+
+attribute [local irreducible]
+  Purelib.Curves.Legendre.Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+
+set_option genInjectivity false in
 /-- Complete retained right Point/Entry transport, signed comparison and genuine finite-tail join.
 
 The two original leaf caches stay inputs. The sample and Entry are whole
 exact-point transports of their original values; the actual comparison is
 retained before the OwnerJoin is constructed once from it.
 -/
-@[expose] def Joined (pointEq : fragment.last = rightFragment.first)
+structure Joined (pointEq : fragment.last = rightFragment.first)
     (comparison : NamedEquivalent left.upper.sample.certificate.value.name
-      rightRetained.sample.certificate.value.name) : Type _ :=
-  Σ sample : {value : ContinuedNeighborhood.Point rightRequest.neighborhood fragment.last //
-    value = ContinuedNeighborhood.Point.castPoint pointEq rightRetained.sample},
-  Σ _entry : {value : Entry rightRetained.compared.shared.models fragment.last sample.val.owner //
-    HEq value rightRetained.compared.acquired.entry},
-  Σ related : {value : NamedEquivalent left.upper.sample.certificate.value.name sample.val.certificate.value.name //
-    HEq value (NamedEquivalent.transport rfl
-      (ContinuedNeighborhood.Point.castPoint_name pointEq rightRetained.sample).symm comparison)},
-  {value : OwnerJoin left.upper.sample.owner sample.val.owner //
-    value = OwnerJoin.acquire left.upper.sample.owner sample.val.owner related.val}
+      rightRetained.sample.certificate.value.name) where
+  /-- Read the entire original right Point after its exact physical-index transport. -/
+  sample : ContinuedNeighborhood.Point rightRequest.neighborhood fragment.last
+  /-- The incoming Point is the exact whole transport of the original next lower Point. -/
+  sample_eq : sample = ContinuedNeighborhood.Point.castPoint pointEq rightRetained.sample
+  /-- Read the complete original right-face Entry on the same transported Point Owner. -/
+  entry : Entry rightRetained.compared.shared.models fragment.last sample.owner
+  /-- The complete original right Entry and its original selected sheet stay retained through transport. -/
+  entry_heq : HEq entry rightRetained.compared.acquired.entry
+  /-- Read the same signed Point relation retained before constructing the root join. -/
+  equivalent : NamedEquivalent left.upper.sample.certificate.value.name sample.certificate.value.name
+  /-- The retained relation agrees heterogeneously with the transported input comparison. -/
+  equivalent_heq : HEq equivalent (NamedEquivalent.transport rfl
+    (ContinuedNeighborhood.Point.castPoint_name pointEq rightRetained.sample).symm comparison)
+  /-- Read the genuine two-Owner finite-tail join, without another tail acquisition. -/
+  joined : OwnerJoin left.upper.sample.owner sample.owner
+  /-- The complete join is its actual factory on the same retained relation and Point Owners. -/
+  joined_eq : joined = OwnerJoin.acquire left.upper.sample.owner sample.owner equivalent
+
+end
 
 /-- Construct the exact same-point cache from a root comparison already derived from its actual original owners. -/
 def joinGiven (pointEq : fragment.last = rightFragment.first)
@@ -118,28 +142,19 @@ def joinGiven (pointEq : fragment.last = rightFragment.first)
       rightRetained.sample.certificate.value.name) :
     Joined (rightRetained := rightRetained) (rightRequest := rightRequest)
       (rightFragment := rightFragment) (rightLocation := rightLocation) left pointEq comparison := by
-  let sample : {value : ContinuedNeighborhood.Point rightRequest.neighborhood fragment.last //
-      value = ContinuedNeighborhood.Point.castPoint pointEq rightRetained.sample} :=
-    ⟨ContinuedNeighborhood.Point.castPoint pointEq rightRetained.sample, rfl⟩
+  let sample := ContinuedNeighborhood.Point.castPoint pointEq rightRetained.sample
   have ownerCast {first last : Canonical} (same : first = last)
       (value : ContinuedNeighborhood.Point rightRequest.neighborhood last) :
       HEq value.owner (ContinuedNeighborhood.Point.castPoint same value).owner := by
     cases same
     rfl
-  have ownerEq : HEq rightRetained.sample.owner sample.val.owner := ownerCast pointEq rightRetained.sample
-  let entry : {value : Entry rightRetained.compared.shared.models fragment.last sample.val.owner //
-      HEq value rightRetained.compared.acquired.entry} :=
-    ⟨rightRetained.compared.acquired.entry.castPoint pointEq.symm ownerEq,
-      rightRetained.compared.acquired.entry.castPoint_heq pointEq.symm ownerEq⟩
-  let related : {value : NamedEquivalent left.upper.sample.certificate.value.name sample.val.certificate.value.name //
-      HEq value (NamedEquivalent.transport rfl
-        (ContinuedNeighborhood.Point.castPoint_name pointEq rightRetained.sample).symm comparison)} :=
-    ⟨NamedEquivalent.transport rfl
-      (ContinuedNeighborhood.Point.castPoint_name pointEq rightRetained.sample).symm comparison, HEq.rfl⟩
-  let joined : {value : OwnerJoin left.upper.sample.owner sample.val.owner //
-      value = OwnerJoin.acquire left.upper.sample.owner sample.val.owner related.val} :=
-    ⟨OwnerJoin.acquire left.upper.sample.owner sample.val.owner related.val, rfl⟩
-  exact ⟨sample, entry, related, joined⟩
+  have ownerEq : HEq rightRetained.sample.owner sample.owner := ownerCast pointEq rightRetained.sample
+  let entry := rightRetained.compared.acquired.entry.castPoint pointEq.symm ownerEq
+  let related := NamedEquivalent.transport rfl
+    (ContinuedNeighborhood.Point.castPoint_name pointEq rightRetained.sample).symm comparison
+  let joined := OwnerJoin.acquire left.upper.sample.owner sample.owner related
+  exact ⟨sample, rfl, entry, rightRetained.compared.acquired.entry.castPoint_heq pointEq.symm ownerEq,
+    related, HEq.rfl, joined, rfl⟩
 
 namespace Joined
 
@@ -148,24 +163,6 @@ variable {pointEq : fragment.last = rightFragment.first}
 variable {comparison : NamedEquivalent left.upper.sample.certificate.value.name
   rightRetained.sample.certificate.value.name}
 variable (retainedJoin : Joined left pointEq comparison)
-
-/-- Read the entire original right Point after its exact physical-index transport. -/
-@[expose] def sample : ContinuedNeighborhood.Point rightRequest.neighborhood fragment.last := retainedJoin.1.val
-
-/-- Read the complete original right-face Entry on the same transported Point Owner. -/
-@[expose] def entry : Entry rightRetained.compared.shared.models fragment.last retainedJoin.sample.owner :=
-  retainedJoin.2.1.val
-
-/-- Read the same signed Point relation retained before constructing the root join. -/
-@[expose] def equivalent : NamedEquivalent left.upper.sample.certificate.value.name
-    retainedJoin.sample.certificate.value.name := retainedJoin.2.2.1.val
-
-/-- Read the genuine two-Owner finite-tail join, without another tail acquisition. -/
-@[expose] def joined : OwnerJoin left.upper.sample.owner retainedJoin.sample.owner := retainedJoin.2.2.2.val
-
-/-- The incoming Point is the exact whole transport of the original next lower Point. -/
-theorem sample_eq : retainedJoin.sample =
-    ContinuedNeighborhood.Point.castPoint pointEq rightRetained.sample := retainedJoin.1.property
 
 /-- Whole physical-index transport preserves the actual original right Point Owner. -/
 theorem owner_heq : HEq rightRetained.sample.owner retainedJoin.sample.owner := by
@@ -178,14 +175,6 @@ theorem owner_heq : HEq rightRetained.sample.owner retainedJoin.sample.owner := 
     (fun value : ContinuedNeighborhood.Point rightRequest.neighborhood fragment.last => value.owner)
     retainedJoin.sample_eq.symm
   exact (castOwner pointEq rightRetained.sample).trans (heq_of_eq sameOwner)
-
-/-- The complete original right Entry and its original selected sheet stay retained through transport. -/
-theorem entry_heq : HEq retainedJoin.entry rightRetained.compared.acquired.entry :=
-  retainedJoin.2.1.property
-
-/-- The complete join is its actual factory on the same retained relation and Point Owners. -/
-theorem joined_eq : retainedJoin.joined = OwnerJoin.acquire
-    left.upper.sample.owner retainedJoin.sample.owner retainedJoin.equivalent := retainedJoin.2.2.2.property
 
 end Joined
 

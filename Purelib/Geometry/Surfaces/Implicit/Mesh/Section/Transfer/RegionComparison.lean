@@ -177,16 +177,9 @@ private theorem projectedEuler (projected : PairBank.Projected seams resolved)
 open PairBank (Projected)
 
 set_option genInjectivity false in
-/-- A projected Euler comparison using exact seam intervals and compact region topology.
-
-Each compact region retains its checked winding and outline in its original
-triangle chart. The interval and endpoint banks retain the actual projected
-crossing edges used by the Euler fold.
--/
-public structure TopologyComparison (bank : TargetBank images)
+/-- Retained projected source seams, certified target-edge tilings, and coherent endpoint vertex names. -/
+public structure SeamTiling (bank : TargetBank images)
     (ready : ∀ child, bank.Located child) (rightMesh : SectionMesh nextProposal) where
-  /-- The retained projections agree along every original paired source edge. -/
-  joined : ∀ pair, images.SeamMatches pair
   /-- The actual paired source edges and their target seam intervals. -/
   seams : PairBank bank ready rightMesh
   /-- Each original source pair has a checked within-face or across-face outcome. -/
@@ -199,24 +192,52 @@ public structure TopologyComparison (bank : TargetBank images)
   tiled : ∀ edge, (edges.get edge).Certified
   /-- The actual endpoint occurrences identify exactly the same original vertices on both sides. -/
   coherent : ∀ first last, projected.EndpointNamesAgree first last
+
+set_option genInjectivity false in
+/-- Retained induced compact face regions and their certified winding and triangle-outline patches. -/
+public structure RegionPatches (bank : TargetBank images)
+    (ready : ∀ child, bank.Located child) (rightMesh : SectionMesh nextProposal) where
   /-- The actual compact regions determined by the original target labels. -/
   regions : FacePartition.Bank stage.incidence bank.assignment
   /-- The retained original-slot topology, winding, and boundary checks at each target triangle. -/
   patches : PatchBank regions ready rightMesh
   /-- Every compact patch has a certified winding and triangle outline. -/
   admitted : ∀ label, patches.Admitted label
+
+set_option genInjectivity false in
+/-- Retained closed-manifold certificate and vertex-link orders for the cut source stage. -/
+public structure ClosedSource (stage : AffineCut.Stage original originalPoints) where
   /-- The original cut stage's checked vertex-link orders. -/
-  sourceOrders : VectorData (LinkOrder stage.owner) stage.vertexCount
+  orders : VectorData (LinkOrder stage.owner) stage.vertexCount
   /-- The actual closed source cut stage is a manifold for these orders. -/
-  source : Manifold stage.gluing sourceOrders
+  manifold : Manifold stage.gluing orders
   /-- The actual source stage has no unpaired boundary slots. -/
   closed : stage.owner.boundary.length = 0
+
+set_option genInjectivity false in
+/-- A projected Euler comparison using exact seam intervals and compact region topology.
+
+Each compact region retains its checked winding and outline in its original
+triangle chart. The interval and endpoint banks retain the actual projected
+crossing edges used by the Euler fold.
+-/
+public structure TopologyComparison (bank : TargetBank images)
+    (ready : ∀ child, bank.Located child) (rightMesh : SectionMesh nextProposal) where
+  /-- The retained projections agree along every original paired source edge. -/
+  joined : ∀ pair, images.SeamMatches pair
+  /-- The checked projected source seams, target-edge tilings and endpoint name agreement. -/
+  seams : SeamTiling bank ready rightMesh
+  /-- The checked compact face regions and their admitted patch topology. -/
+  regions : RegionPatches bank ready rightMesh
+  /-- The closed-manifold certificate for the original cut source stage. -/
+  source : ClosedSource stage
 
 /-- The checked source stage and original target have equal Euler characteristics. -/
 public theorem TopologyComparison.euler_eq_owner (saved : TopologyComparison bank ready rightMesh) :
     stage.owner.eulerCharacteristic = rightMesh.euler :=
-  projectedEuler saved.projected (fun edge => saved.edges.get edge) saved.tiled saved.coherent
-    saved.source saved.closed (fun label => saved.patches.read label (saved.admitted label))
+  projectedEuler saved.seams.projected (fun edge => saved.seams.edges.get edge) saved.seams.tiled
+    saved.seams.coherent saved.source.manifold saved.source.closed
+    (fun label => saved.regions.patches.read label (saved.regions.admitted label))
 
 /-- Two targets checked against the very same source stage have equal Euler characteristics. -/
 public theorem TopologyComparison.euler_eq_of_sameStage
@@ -285,9 +306,16 @@ public def compareTopology (bank : TargetBank images) (ready : ∀ child, bank.L
           | .link incidence vertex attempt failed => .source source.val.1 (.link incidence vertex attempt failed) id
           | .surface admittedSource =>
             .compared
-              { joined, seams, resolved, projected, edges,
-                tiled := fun edge => (edges.get edge).outcome.readCertified (tiled edge)
-                coherent, regions, patches, admitted, sourceOrders := source.val.1, source := admittedSource, closed }
+              { joined := joined
+                seams :=
+                  { seams := seams
+                    resolved := resolved
+                    projected := projected
+                    edges := edges
+                    tiled := fun edge => (edges.get edge).outcome.readCertified (tiled edge)
+                    coherent := coherent }
+                regions := { regions := regions, patches := patches, admitted := admitted }
+                source := { orders := source.val.1, manifold := admittedSource, closed := closed } }
 
 set_option genInjectivity false in
 /-- The finite projected comparison of a closed source stage and a checked implicit mesh.
@@ -298,42 +326,17 @@ target edges, the agreement of vertex names and the compact patch topology.
 -/
 public structure Comparison (bank : TargetBank images)
     (ready : ∀ child, bank.Located child) (rightMesh : SectionMesh nextProposal) where
-  /-- The retained projections agree along every original paired source edge. -/
-  joined : ∀ pair, images.SeamMatches pair
   /-- The check of every target face's exact ordered source selection. -/
   covers : bank.CoverBank ready
   /-- Every original target triangle is covered by oriented separated source images. -/
   covered : ∀ face, covers.Covered face
-  /-- The actual paired source edges and their target seam intervals. -/
-  seams : PairBank bank ready rightMesh
-  /-- Each original source pair has a checked within-face or across-face outcome. -/
-  resolved : ∀ pair, (seams.get pair).Resolved
-  /-- The actual projected original crossing pairs. -/
-  projected : Projected seams resolved
-  /-- The original interval tiling attempts grouped by target edge. -/
-  edges : DependentVector fun edge => Projected.EdgeAttempt projected edge
-  /-- The actual accepted edge tiling and original outcome at every target edge. -/
-  tiled : ∀ edge, (edges.get edge).Certified
-  /-- The actual endpoint occurrences identify exactly the same original vertices on both sides. -/
-  coherent : ∀ first last, projected.EndpointNamesAgree first last
-  /-- The actual compact regions determined by the original target labels. -/
-  regions : FacePartition.Bank stage.incidence bank.assignment
-  /-- The retained original-slot topology, winding, and boundary checks at each target triangle. -/
-  patches : PatchBank regions ready rightMesh
-  /-- Every compact patch has a certified winding and triangle outline. -/
-  admitted : ∀ label, patches.Admitted label
-  /-- The original cut stage's checked vertex-link orders. -/
-  sourceOrders : VectorData (LinkOrder stage.owner) stage.vertexCount
-  /-- The actual closed source cut stage is a manifold for these orders. -/
-  source : Manifold stage.gluing sourceOrders
-  /-- The actual source stage has no unpaired boundary slots. -/
-  closed : stage.owner.boundary.length = 0
+  /-- The checked projected seam, edge-tiling, compact-patch and closed-source Euler comparison. -/
+  topology : TopologyComparison bank ready rightMesh
 
 /-- The checked closed source stage and the original target section have the same Euler count. -/
 public theorem Comparison.euler_eq_owner (saved : Comparison bank ready rightMesh) :
     stage.owner.eulerCharacteristic = rightMesh.euler :=
-  projectedEuler saved.projected (fun edge => saved.edges.get edge) saved.tiled saved.coherent
-    saved.source saved.closed (fun label => saved.patches.read label (saved.admitted label))
+  saved.topology.euler_eq_owner
 
 /-- Separate projected comparisons from the same source stage give equal Euler counts for both original targets. -/
 public theorem Comparison.euler_eq_of_sameStage
@@ -374,14 +377,6 @@ public inductive ComparisonOutcome (bank : TargetBank images)
   /-- The complete comparison retained all the original geometry used in its Euler proof. -/
   | compared (saved : Comparison bank ready rightMesh)
 
-/-- Attach the full pointwise cover to the exact retained topology comparison. -/
-private def Comparison.withCoverage (saved : TopologyComparison bank ready rightMesh)
-    (covers : bank.CoverBank ready) (covered : ∀ face, covers.Covered face) : Comparison bank ready rightMesh :=
-  { joined := saved.joined, covers, covered, seams := saved.seams, resolved := saved.resolved
-    projected := saved.projected, edges := saved.edges, tiled := saved.tiled, coherent := saved.coherent
-    regions := saved.regions, patches := saved.patches, admitted := saved.admitted
-    sourceOrders := saved.sourceOrders, source := saved.source, closed := saved.closed }
-
 /-- Compare the closed source and the original target mesh from checked child projections.
 
 The builder checks geometric face coverage, projects each original
@@ -403,7 +398,7 @@ public def compareClosedStage (bank : TargetBank images) (ready : ∀ child, ban
     | .endpoint seams resolved projected first last failed => .endpoint seams resolved projected first last failed
     | .patch regions patches face failed => .patch regions patches face failed
     | .source orders attempt failed => .source orders attempt failed
-    | .compared saved => .compared (Comparison.withCoverage saved covers covered)
+    | .compared saved => .compared ⟨covers, covered, saved⟩
 
 end ClosedStage
 

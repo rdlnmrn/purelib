@@ -117,7 +117,7 @@ public theorem Events.orderAt (events : Events boxes first last) (orders : Order
   have atPair {a b : Fin count} (before : Before first (boxes a) (boxes b)) :
       Before (interpolate first last cut) (boxes a) (boxes b) ∨
         Before (interpolate first last cut) (boxes b) (boxes a) := by
-    let pair := Code.encode (a, b)
+    let pair := Code.encodePair (a, b)
     have forward : Before first (boxes (Code.left pair)) (boxes (Code.right pair)) := by
       unfold pair
       rewrite [Code.left_encode, Code.right_encode]
@@ -169,14 +169,16 @@ private theorem Block.original_order {events : Events boxes first last} (block :
 /-- Either orientation outside the block stays strict in one order at all its parameters. -/
 public theorem Block.quiet_order {events : Events boxes first last} (block : Block events)
     (orders : Orders boxes first last) {left right : Fin count} (different : left ≠ right)
-    (outside : Code.encode (left, right) ∉ block.indices) (reverseOutside : Code.encode (right, left) ∉ block.indices) :
+    (outside : Code.encodePair (left, right) ∉ block.indices)
+    (reverseOutside : Code.encodePair (right, left) ∉ block.indices) :
     (∀ {cut}, block.interval.Contains cut → Before (interpolate first last cut) (boxes left) (boxes right)) ∨
     (∀ {cut}, block.interval.Contains cut → Before (interpolate first last cut) (boxes right) (boxes left)) := by
   have fromOriginal {a b : Fin count} (forward : Before first (boxes a) (boxes b))
-      (excluded : Code.encode (a, b) ∉ block.indices) :
+      (excluded : Code.encodePair (a, b) ∉ block.indices) :
       (∀ {cut}, block.interval.Contains cut → Before (interpolate first last cut) (boxes a) (boxes b)) ∨
       (∀ {cut}, block.interval.Contains cut → Before (interpolate first last cut) (boxes b) (boxes a)) := by
-    have initial : Before first (boxes (Code.left (Code.encode (a, b)))) (boxes (Code.right (Code.encode (a, b)))) :=
+    have initial : Before first (boxes (Code.left (Code.encodePair (a, b))))
+        (boxes (Code.right (Code.encodePair (a, b)))) :=
       Eq.mpr (congrArg₂ (Before first) (congrArg boxes (Code.left_encode (a, b)))
         (congrArg boxes (Code.right_encode (a, b)))) forward
     have result := block.original_order initial excluded

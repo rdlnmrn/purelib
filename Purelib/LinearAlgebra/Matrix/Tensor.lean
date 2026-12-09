@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Algebra.FiniteSum.Fin
+import Purelib.Algebra.FiniteSum.Fin
 public import Purelib.LinearAlgebra.Matrix.Multiplication
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.Data.Fin

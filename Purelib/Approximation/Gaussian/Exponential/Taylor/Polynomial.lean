@@ -5,7 +5,7 @@ public import Purelib.Approximation.Gaussian.Exponential.Taylor.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Scale
 import Purelib.Data.Nat.Factorial.Basic
-public import Purelib.Data.Rat.Fraction.Cast
+import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Field

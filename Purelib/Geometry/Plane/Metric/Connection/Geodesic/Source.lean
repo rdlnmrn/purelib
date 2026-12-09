@@ -29,44 +29,63 @@ open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 
+set_option genInjectivity false in
+/-- Retained pointwise conformal metric and connection differential caches along an original curve.
+
+The conformal metric expressions, original curve and curve differential
+remain indices. The fields hold the unit-interval metric admissions,
+pointwise metric and connection differential caches, curve denominator
+domains and nonzero-tangent witnesses.
+-/
+structure ConformalCurveContext {coefficient : RationalFunction 2}
+    {partials : Field.Expressions (Field.conformal coefficient)}
+    (expressions : Expressions (Field.conformal coefficient) partials)
+    {curve : RationalCurve} (source : curve.Differential) where
+  /-- The conformal metric is admitted at every point of the curve on the unit interval. -/
+  metricAdmitted : ∀ time : Rational, 0 ≤ time → time ≤ 1 →
+    (Field.conformal coefficient).Admitted ⟨(curve.point time).re, (curve.point time).im⟩
+  /-- The pointwise conformal metric differential caches along the unit interval. -/
+  data : ∀ time lower upper, Field.Differential (Field.conformal coefficient) _
+    (metricAdmitted time lower upper)
+  /-- Each pointwise metric differential retains the original partial expression bank. -/
+  retained : ∀ time lower upper, (data time lower upper).expressions = partials
+  /-- The pointwise metric-compatible connections along the unit interval. -/
+  connections : ∀ time lower upper, Connection (data time lower upper)
+  /-- The genuine pointwise connection differentials along the unit interval. -/
+  differentials : ∀ time lower upper,
+    Differential expressions (data time lower upper) (retained time lower upper) (connections time lower upper)
+  /-- The original curve excludes its denominator throughout the unit interval. -/
+  defined : ∀ time : Rational, 0 ≤ time → time ≤ 1 → curve.denominatorAt time ≠ 0
+  /-- The original curve velocity excludes zero throughout the unit interval. -/
+  nonzero : ∀ time : Rational, 0 ≤ time → time ≤ 1 → source.tangent time ≠ 0
+
 variable {coefficient : RationalFunction 2} {partials : Field.Expressions (Field.conformal coefficient)}
 variable {expressions : Expressions (Field.conformal coefficient) partials}
 variable {curvature : Curvature.Expressions expressions}
 variable {factor : Field.DeterminantFactor (Field.conformal coefficient) 1 coefficient}
-variable {curve tangentCurve : RationalCurve} (source : curve.Differential)
-variable (tangent : RationalCurve.Turning.Prepared tangentCurve 0 1)
-variable (original : tangentCurve = source.tangentCurve)
-variable (metricAdmitted : ∀ time : Rational, 0 ≤ time → time ≤ 1 →
-  (Field.conformal coefficient).Admitted ⟨(curve.point time).re, (curve.point time).im⟩)
-variable (data : ∀ time lower upper, Field.Differential (Field.conformal coefficient) _
-  (metricAdmitted time lower upper))
-variable (retained : ∀ time lower upper, (data time lower upper).expressions = partials)
-variable (connections : ∀ time lower upper, Connection (data time lower upper))
-variable (differentials : ∀ time lower upper,
-  Differential expressions (data time lower upper) (retained time lower upper) (connections time lower upper))
-variable (defined : ∀ time : Rational, 0 ≤ time → time ≤ 1 → curve.denominatorAt time ≠ 0)
-variable (nonzero : ∀ time : Rational, 0 ≤ time → time ≤ 1 → source.tangent time ≠ 0)
-variable (scaled : Scaled curvature factor.factorization)
 
-include metricAdmitted data retained connections differentials defined nonzero in
 /-- A proved zero ordinary tangent coefficient lets the same connection program admit genuine geodesic curvature.
 
 The original metric/curve domains, genuine pointwise connection differential
 and actual nonzero tangent derive the decomposition. Only its ordinary
 coefficient is specialized to zero; no program or output equality is assumed.
 -/
-theorem admitted_of_ordinary_zero (program : RefinementProgram)
+theorem admitted_of_ordinary_zero {curve tangentCurve : RationalCurve} (source : curve.Differential)
+    (tangent : RationalCurve.Turning.Prepared tangentCurve 0 1)
+    (original : tangentCurve = source.tangentCurve)
+    (context : ConformalCurveContext expressions source)
+    (scaled : Scaled curvature factor.factorization) (program : RefinementProgram)
     (admitted : program.Admits (RationalForm.coefficient scaled.forms curve source))
     (ordinaryZero : ∀ time : Rational, 0 ≤ time → time ≤ 1 → tangent.turningCoefficient 1 time = 0) :
     program.Admits (Geodesic.curveCoefficient factor expressions source tangent original) := by
   apply admitted.congr
   intro time lower upper
   have actual := Geodesic.curve_decomposition (factor := factor) source tangent original time
-    (differentials time lower upper) scaled (defined time lower upper) (nonzero time lower upper)
+    (context.differentials time lower upper) scaled (context.defined time lower upper)
+    (context.nonzero time lower upper)
   rewrite [ordinaryZero time lower upper, Purelib.Data.Gaussian.Basic.zero_add] at actual
   exact actual.symm
 
-include metricAdmitted data retained connections differentials defined nonzero in
 /-- Genuine independent source admissions derive geodesic output as ordinary turning plus original connection output.
 
 The differential identity is derived from the supplied original metric and
@@ -74,7 +93,12 @@ connection families. All three independently admitted programs and their
 actual output observations are retained; finite polynomial FTC pays the
 comparison, with no source balance or period reading premise.
 -/
-def addition (geodesicProgram ordinaryProgram connectionProgram : RefinementProgram)
+def addition {curve tangentCurve : RationalCurve} (source : curve.Differential)
+    (tangent : RationalCurve.Turning.Prepared tangentCurve 0 1)
+    (original : tangentCurve = source.tangentCurve)
+    (context : ConformalCurveContext expressions source)
+    (scaled : Scaled curvature factor.factorization)
+    (geodesicProgram ordinaryProgram connectionProgram : RefinementProgram)
     (geodesicAdmitted : geodesicProgram.Admits
       (Geodesic.curveCoefficient factor expressions source tangent original))
     (ordinaryAdmitted : ordinaryProgram.Admits (tangent.turningCoefficient 1))
@@ -86,7 +110,8 @@ def addition (geodesicProgram ordinaryProgram connectionProgram : RefinementProg
     Equivalence.NamedEquivalent geodesicOutput.name (CoherentNamed.add ordinaryOutput connectionOutput).name :=
   geodesicAdmitted.add_output_equivalent_ofOutputs ordinaryAdmitted connectionAdmitted
     (fun time lower upper => Geodesic.curve_decomposition (factor := factor) source tangent original time
-      (differentials time lower upper) scaled (defined time lower upper) (nonzero time lower upper))
+      (context.differentials time lower upper) scaled (context.defined time lower upper)
+      (context.nonzero time lower upper))
     geodesicOutput ordinaryOutput connectionOutput geodesic_eq ordinary_eq connection_eq
 
 /-- Add the actual geodesic decompositions in an original ordered occurrence word.
@@ -131,12 +156,18 @@ def sum {Item : Type} (curves tangentCurves : Item → RationalCurve)
   let comparisons (item : Item) (_member : item ∈ word) : Equivalence.NamedEquivalent
       (geodesicObservations item).name
       (CoherentNamed.add (ordinaryObservations item) (connectionObservations item)).name :=
-    addition (sources item) (tangents item) (originals item) (metricDomains item) (pointData item)
-        (partialsRetained item) (pointConnections item) (pointDifferentials item) (domains item) (nonzeros item)
-        scaled (geodesicPrograms item) (ordinaryPrograms item) (connectionPrograms item)
-        (geodesicAdmissions item) (ordinaryAdmissions item) (connectionAdmissions item)
-        (geodesicObservations item) (ordinaryObservations item) (connectionObservations item)
-        (geodesicOriginal item) (ordinaryOriginal item) (connectionOriginal item)
+    addition (sources item) (tangents item) (originals item)
+      { metricAdmitted := metricDomains item
+        data := pointData item
+        retained := partialsRetained item
+        connections := pointConnections item
+        differentials := pointDifferentials item
+        defined := domains item
+        nonzero := nonzeros item }
+      scaled (geodesicPrograms item) (ordinaryPrograms item) (connectionPrograms item)
+      (geodesicAdmissions item) (ordinaryAdmissions item) (connectionAdmissions item)
+      (geodesicObservations item) (ordinaryObservations item) (connectionObservations item)
+      (geodesicOriginal item) (ordinaryOriginal item) (connectionOriginal item)
   let compared := RefinementProgram.outputSum_add_ofWholeObservations
     geodesicPrograms ordinaryPrograms connectionPrograms
     geodesicObservations ordinaryObservations connectionObservations geodesicOriginal ordinaryOriginal
@@ -190,39 +221,82 @@ abbrev TangentEquation {metric : Field} {point : Point Rational} {admitted : met
   let last := transform frame.map.matrix derivative
   image.tangent parameter time = (⟨first.x + last.x, first.y + last.y⟩ : Pair Rational parameter)
 
-section Addition
+set_option genInjectivity false in
+/-- Retained pointwise metric and connection differential caches along a signed curve interval.
 
-variable {metric : Field} {partials : Field.Expressions metric}
-variable {expressions : Expressions metric partials} {curvature : Curvature.Expressions expressions}
-variable {parameter : Rational} {density : RationalFunction 2}
-variable (factor : Field.DeterminantFactor.Factorization metric parameter density)
-variable {curve imageCurve : RationalCurve} (source : curve.Differential)
-variable (acceleration : source.tangentCurve.Differential) {start stop : Rational}
-variable (image : Prepared imageCurve start stop) (points : Rational → Point Rational)
-variable (pointOriginal : ∀ unit, 0 ≤ unit → unit ≤ 1 →
-  (⟨(curve.point (start + (stop - start) * unit)).re,
-    (curve.point (start + (stop - start) * unit)).im⟩ : Point Rational) = points unit)
-variable (domains : ∀ unit, 0 ≤ unit → unit ≤ 1 → curve.denominatorAt (start + (stop - start) * unit) ≠ 0)
-variable (imageDomains : ∀ unit, 0 ≤ unit → unit ≤ 1 → imageCurve.denominatorAt (start + (stop - start) * unit) ≠ 0)
-variable (nonzero : ∀ unit, 0 ≤ unit → unit ≤ 1 → source.tangent (start + (stop - start) * unit) ≠ 0)
-variable (metricDomains : ∀ unit, 0 ≤ unit → unit ≤ 1 → metric.Admitted (points unit))
-variable (data : ∀ unit lower upper, Field.Differential metric (points unit) (metricDomains unit lower upper))
-variable (retained : ∀ unit lower upper, (data unit lower upper).expressions = partials)
-variable (connections : ∀ unit lower upper, Connection (data unit lower upper))
-variable (differentials : ∀ unit lower upper, Differential expressions (data unit lower upper)
-  (retained unit lower upper) (connections unit lower upper))
-variable (changes : ∀ unit lower upper, Pair.ParameterMap Rational (data unit lower upper).form.determinant parameter)
-variable (frames : ∀ unit lower upper,
-  Gram.Frame (data unit lower upper).form (changes unit lower upper) (⟨1, 0⟩ : Point Rational))
-variable (parameterOriginal : ∀ unit lower upper,
-  (changes unit lower upper).factor = density.eval (Point.environment (points unit)))
-variable (positions : ∀ unit lower upper, PositionEquation source image (frames unit lower upper) unit)
-variable (tangents : ∀ unit lower upper,
-  TangentEquation source acceleration image (connections unit lower upper) (frames unit lower upper) unit)
-variable (scaled : Scaled curvature factor)
+The metric, partial bank, connection expressions, curve differential and
+signed interval endpoints remain indices. The fields store the physical
+points, denominator domains, nonzero-tangent witnesses and pointwise
+metric and connection differentials.
+-/
+structure PointContext {metric : Field} {partials : Field.Expressions metric}
+    (expressions : Expressions metric partials) {curve : RationalCurve}
+    (source : curve.Differential) (start stop : Rational) where
+  /-- The physical points along the retained signed interval. -/
+  points : Rational → Point Rational
+  /-- The actual curve point agrees with the retained physical point at every unit parameter. -/
+  pointOriginal : ∀ unit, 0 ≤ unit → unit ≤ 1 →
+    (⟨(curve.point (start + (stop - start) * unit)).re,
+      (curve.point (start + (stop - start) * unit)).im⟩ : Point Rational) = points unit
+  /-- The original curve excludes its denominator throughout the signed interval. -/
+  domains : ∀ unit, 0 ≤ unit → unit ≤ 1 → curve.denominatorAt (start + (stop - start) * unit) ≠ 0
+  /-- The original curve velocity excludes zero throughout the signed interval. -/
+  nonzero : ∀ unit, 0 ≤ unit → unit ≤ 1 → source.tangent (start + (stop - start) * unit) ≠ 0
+  /-- The metric is admitted at every retained physical point. -/
+  metricDomains : ∀ unit, 0 ≤ unit → unit ≤ 1 → metric.Admitted (points unit)
+  /-- The pointwise metric differential caches at those physical points. -/
+  data : ∀ unit lower upper, Field.Differential metric (points unit) (metricDomains unit lower upper)
+  /-- Each pointwise metric differential retains the original partial expression bank. -/
+  retained : ∀ unit lower upper, (data unit lower upper).expressions = partials
+  /-- The pointwise metric-compatible connections along the interval. -/
+  connections : ∀ unit lower upper, Connection (data unit lower upper)
+  /-- The genuine pointwise connection differentials along the interval. -/
+  differentials : ∀ unit lower upper, Differential expressions (data unit lower upper)
+    (retained unit lower upper) (connections unit lower upper)
 
-include pointOriginal domains imageDomains nonzero metricDomains data retained connections differentials
-include changes frames parameterOriginal positions tangents
+set_option genInjectivity false in
+/-- Retained moving-frame parameter maps, frames and image jet equations over pointwise metric caches.
+
+The quadratic parameter, density, acceleration, turning preparation and
+pointwise metric context remain indices. The fields supply the image
+domains, parameter maps, moving frames, density readbacks and framed
+position and tangent equations.
+-/
+structure FrameContext {metric : Field} {partials : Field.Expressions metric}
+    {expressions : Expressions metric partials} (parameter : Rational) (density : RationalFunction 2)
+    {curve imageCurve : RationalCurve} {source : curve.Differential}
+    (acceleration : source.tangentCurve.Differential) {start stop : Rational}
+    (image : Prepared imageCurve start stop)
+    (pointData : PointContext expressions source start stop) where
+  /-- The image curve excludes its denominator throughout the signed interval. -/
+  imageDomains : ∀ unit, 0 ≤ unit → unit ≤ 1 → imageCurve.denominatorAt (start + (stop - start) * unit) ≠ 0
+  /-- The pointwise quadratic parameter maps for the local metric determinant. -/
+  changes : ∀ unit lower upper,
+    Pair.ParameterMap Rational (pointData.data unit lower upper).form.determinant parameter
+  /-- The moving metric frames built from those parameter maps. -/
+  frames : ∀ unit lower upper,
+    Gram.Frame (pointData.data unit lower upper).form (changes unit lower upper) (⟨1, 0⟩ : Point Rational)
+  /-- Each parameter-map factor reads the original density expression at the physical point. -/
+  parameterOriginal : ∀ unit lower upper,
+    (changes unit lower upper).factor = density.eval (Point.environment (pointData.points unit))
+  /-- The image position obeys the moving-frame velocity equation at every unit parameter. -/
+  positions : ∀ unit lower upper, PositionEquation source image (frames unit lower upper) unit
+  /-- The image tangent obeys the moving-frame covariant acceleration equation at every unit parameter. -/
+  tangents : ∀ unit lower upper,
+    TangentEquation source acceleration image (pointData.connections unit lower upper)
+      (frames unit lower upper) unit
+
+set_option genInjectivity false in
+/-- Combined pointwise metric and moving-frame context for a framed geodesic source addition. -/
+structure CurveContext {metric : Field} {partials : Field.Expressions metric}
+    (expressions : Expressions metric partials) (parameter : Rational) (density : RationalFunction 2)
+    {curve imageCurve : RationalCurve} (source : curve.Differential)
+    (acceleration : source.tangentCurve.Differential) {start stop : Rational}
+    (image : Prepared imageCurve start stop) where
+  /-- The pointwise metric and connection differential caches along the signed interval. -/
+  pointData : PointContext expressions source start stop
+  /-- The moving-frame parameter maps, frames and image jet equations over those points. -/
+  frameData : FrameContext parameter density acceleration image pointData
 
 /-- Three complete original observations receive their genuine general-metric framed-source addition.
 
@@ -232,7 +306,16 @@ derive the integrand identity. The signed source interval is retained.
 All three programmes and complete observations remain the supplied owners;
 no intrinsic-zero, period or source-balance equation is an input.
 -/
-def addition (intrinsicProgram angularProgram connectionProgram : RefinementProgram)
+def addition {metric : Field} {partials : Field.Expressions metric}
+    {expressions : Expressions metric partials} {curvature : Curvature.Expressions expressions}
+    {parameter : Rational} {density : RationalFunction 2}
+    (factor : Field.DeterminantFactor.Factorization metric parameter density)
+    {curve imageCurve : RationalCurve} (source : curve.Differential)
+    (acceleration : source.tangentCurve.Differential) {start stop : Rational}
+    (image : Prepared imageCurve start stop)
+    (context : CurveContext expressions parameter density source acceleration image)
+    (scaled : Scaled curvature factor)
+    (intrinsicProgram angularProgram connectionProgram : RefinementProgram)
     (intrinsicAdmitted : intrinsicProgram.Admits
       (Geodesic.curveExpression factor expressions source acceleration start stop))
     (angularAdmitted : angularProgram.Admits (image.turningCoefficient parameter))
@@ -246,15 +329,19 @@ def addition (intrinsicProgram angularProgram connectionProgram : RefinementProg
   intrinsicAdmitted.add_output_equivalent_ofObservations angularAdmitted connectionAdmitted
     (fun unit lower upper => by
       have actual := Geodesic.curve_frame_coefficient factor source acceleration image unit
-        (start + (stop - start) * unit) rfl (points unit) (pointOriginal unit lower upper)
-        (differentials unit lower upper) scaled (frames unit lower upper) (parameterOriginal unit lower upper)
-        (domains unit lower upper) (imageDomains unit lower upper) (nonzero unit lower upper)
-        (positions unit lower upper) (tangents unit lower upper)
+        (start + (stop - start) * unit) rfl (context.pointData.points unit)
+        (context.pointData.pointOriginal unit lower upper)
+        (context.pointData.differentials unit lower upper) scaled
+        (context.frameData.frames unit lower upper)
+        (context.frameData.parameterOriginal unit lower upper)
+        (context.pointData.domains unit lower upper)
+        (context.frameData.imageDomains unit lower upper)
+        (context.pointData.nonzero unit lower upper)
+        (context.frameData.positions unit lower upper)
+        (context.frameData.tangents unit lower upper)
       dsimp only [Geodesic.curveExpression]
-      rewrite [pointOriginal unit lower upper]
+      rewrite [context.pointData.pointOriginal unit lower upper]
       exact actual) intrinsicObservation angularObservation connectionObservation
-
-end Addition
 
 /-- Sum genuine framed-source additions over the same finite word and its supplied whole outputs.
 
@@ -322,10 +409,27 @@ def sum {Item : Type} {parameter : Rational} (metrics : Item → Field)
     { retained : RefinementProgram.OutputSumAddition intrinsicPrograms angularPrograms connectionPrograms word //
       retained.first = intrinsicOutput ∧ retained.second = angularOutput ∧ retained.third = connectionOutput } :=
   let compared (item : Item) (_member : item ∈ word) :=
-    addition (factors item) (sources item) (accelerations item) (images item) (points item)
-      (pointOriginal item) (domains item) (imageDomains item) (nonzeros item) (metricDomains item)
-      (pointData item) (partialsRetained item) (connections item) (differentials item) (changes item)
-      (frames item) (parameterOriginal item) (positions item) (tangents item) (scaled item)
+    let pointContext : PointContext (expressions item) (sources item) (starts item) (stops item) :=
+      { points := points item
+        pointOriginal := pointOriginal item
+        domains := domains item
+        nonzero := nonzeros item
+        metricDomains := metricDomains item
+        data := pointData item
+        retained := partialsRetained item
+        connections := connections item
+        differentials := differentials item }
+    let context : CurveContext (expressions item) parameter (densities item)
+        (sources item) (accelerations item) (images item) :=
+      { pointData := pointContext
+        frameData :=
+          { imageDomains := imageDomains item
+            changes := changes item
+            frames := frames item
+            parameterOriginal := parameterOriginal item
+            positions := positions item
+            tangents := tangents item } }
+    addition (factors item) (sources item) (accelerations item) (images item) context (scaled item)
       (intrinsicPrograms item) (angularPrograms item) (connectionPrograms item)
       (intrinsicAdmissions item) (angularAdmissions item) (connectionAdmissions item)
       (intrinsicObservations item) (angularObservations item) (connectionObservations item)
@@ -362,96 +466,312 @@ open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 
-section Reversal
+set_option genInjectivity false in
+/-- Retained chart transition map, its partial bank and its pulled-back metric and density owners. -/
+structure ChartedPullback (metric : Field) (parameter : Rational) where
+  /-- The original chart transition along the paired physical curves. -/
+  map : Point.RationalMap
+  /-- The same transition's retained first and second partial bank. -/
+  mapExpressions : Point.RationalMap.Expressions map
+  /-- The actual pullback of the original target metric through that transition. -/
+  pullback : Field.Pullback metric mapExpressions
+  /-- The original pullback metric's retained partial expressions. -/
+  pullbackPartials : Field.Expressions pullback.source
+  /-- The same pullback's retained connection expressions. -/
+  pullbackExpressions : Expressions pullback.source pullbackPartials
+  /-- The retained pullback density expression in the same quadratic parameter. -/
+  pullbackDensity : RationalFunction 2
+  /-- The original pullback determinant factorization. -/
+  pullbackFactor : Field.DeterminantFactor.Factorization pullback.source parameter pullbackDensity
 
-variable {metric nativeMetric : Field} {map : Point.RationalMap} {mapExpressions : Point.RationalMap.Expressions map}
-variable {parameter : Rational} {targetDensity sourceDensity pullbackDensity : RationalFunction 2}
-variable (pullback : Field.Pullback metric mapExpressions)
-variable {targetPartials : Field.Expressions metric} {sourcePartials : Field.Expressions nativeMetric}
-variable {pullbackPartials : Field.Expressions pullback.source}
-variable (targetExpressions : Expressions metric targetPartials)
-variable (sourceExpressions : Expressions nativeMetric sourcePartials)
-variable (pullbackExpressions : Expressions pullback.source pullbackPartials)
-variable (targetFactor : Field.DeterminantFactor.Factorization metric parameter targetDensity)
-variable (sourceFactor : Field.DeterminantFactor.Factorization nativeMetric parameter sourceDensity)
-variable (pullbackFactor : Field.DeterminantFactor.Factorization pullback.source parameter pullbackDensity)
-variable {sourceCurve targetCurve : RationalCurve}
-variable (sourceDifferential : sourceCurve.Differential) (targetDifferential : targetCurve.Differential)
-variable (sourceAcceleration : sourceDifferential.tangentCurve.Differential)
-variable (targetAcceleration : targetDifferential.tangentCurve.Differential)
-variable (sourceStart sourceStop targetStart targetStop : Rational)
-variable (sourceTimes targetTimes : Rational → Rational) (points : Rational → Point Rational)
-variable (sourceTimeOriginal : ∀ unit, sourceStart + (sourceStop - sourceStart) * (1 - unit) = sourceTimes unit)
-variable (targetTimeOriginal : ∀ unit, targetStart + (targetStop - targetStart) * unit = targetTimes unit)
-variable (mapDomains : ∀ unit, 0 ≤ unit → unit ≤ 1 → mapExpressions.Admitted (points unit))
-variable (mapData : ∀ unit lower upper,
-  Point.RationalMap.Differential mapExpressions (points unit) (mapDomains unit lower upper))
-variable (targetDomains : ∀ unit lower upper, metric.Admitted (mapData unit lower upper).image)
-variable (sourceDomains : ∀ unit, 0 ≤ unit → unit ≤ 1 → nativeMetric.Admitted (points unit))
-variable (targetData : ∀ unit lower upper,
-  Field.Differential metric (mapData unit lower upper).image (targetDomains unit lower upper))
-variable (sourceData : ∀ unit lower upper,
-  Field.Differential nativeMetric (points unit) (sourceDomains unit lower upper))
-variable (pullbackDomains : ∀ unit, 0 ≤ unit → unit ≤ 1 → pullback.source.Admitted (points unit))
-variable (pullbackData : ∀ unit lower upper,
-  Field.Differential pullback.source (points unit) (pullbackDomains unit lower upper))
-variable (pullbackConnections : ∀ unit lower upper, Connection (pullbackData unit lower upper))
-variable (pullbackRetained : ∀ unit lower upper, (pullbackData unit lower upper).expressions = pullbackPartials)
-variable (sourceForms : ∀ unit lower upper, (sourceData unit lower upper).form = (pullbackData unit lower upper).form)
-variable (sourceFirsts : ∀ unit lower upper direction,
-  (sourceData unit lower upper).first.get direction = (pullbackData unit lower upper).first.get direction)
-variable (pullbackDefined : ∀ unit, 0 ≤ unit → unit ≤ 1 → pullbackDensity.Defined (Point.environment (points unit)))
-variable (pullbackPositive : ∀ unit, 0 ≤ unit → unit ≤ 1 →
-  0 < pullbackDensity.eval (Point.environment (points unit)))
-variable (targetConnections : ∀ unit lower upper, Connection (targetData unit lower upper))
-variable (sourceConnections : ∀ unit lower upper, Connection (sourceData unit lower upper))
-variable (targetRetained : ∀ unit lower upper, (targetData unit lower upper).expressions = targetPartials)
-variable (sourceRetained : ∀ unit lower upper, (sourceData unit lower upper).expressions = sourcePartials)
-variable (targetDefined : ∀ unit lower upper,
-  targetDensity.Defined (Point.environment (mapData unit lower upper).image))
-variable (sourceDefined : ∀ unit, 0 ≤ unit → unit ≤ 1 → sourceDensity.Defined (Point.environment (points unit)))
-variable (targetPositive : ∀ unit lower upper,
-  0 < targetDensity.eval (Point.environment (mapData unit lower upper).image))
-variable (sourcePositive : ∀ unit, 0 ≤ unit → unit ≤ 1 →
-  0 < sourceDensity.eval (Point.environment (points unit)))
-variable (orientation : ∀ unit lower upper, 0 < (mapData unit lower upper).factor)
-variable (speeds speedDerivatives : Rational → Rational)
-variable (speedNonzero : ∀ unit, 0 ≤ unit → unit ≤ 1 → speeds unit ≠ 0)
-variable (widths : ∀ unit, 0 ≤ unit → unit ≤ 1 →
-  speeds unit * (targetStop - targetStart) = (-1) * (sourceStop - sourceStart))
-variable (sourceDefinedCurve : ∀ unit, 0 ≤ unit → unit ≤ 1 → sourceCurve.denominatorAt (sourceTimes unit) ≠ 0)
-variable (targetDefinedCurve : ∀ unit, 0 ≤ unit → unit ≤ 1 → targetCurve.denominatorAt (targetTimes unit) ≠ 0)
-variable (sourcePoint : ∀ unit, 0 ≤ unit → unit ≤ 1 →
-  (⟨(sourceCurve.point (sourceTimes unit)).re, (sourceCurve.point (sourceTimes unit)).im⟩ : Point Rational) =
-    points unit)
-variable (targetPoint : ∀ unit lower upper,
-  (⟨(targetCurve.point (targetTimes unit)).re, (targetCurve.point (targetTimes unit)).im⟩ : Point Rational) =
-    (mapData unit lower upper).image)
-variable (velocities : ∀ unit lower upper,
-  (⟨(targetDifferential.tangent (targetTimes unit)).re,
-    (targetDifferential.tangent (targetTimes unit)).im⟩ : Point Rational) =
-    transform (mapData unit lower upper).jacobian
-      ⟨speeds unit * (sourceDifferential.tangent (sourceTimes unit)).re,
-        speeds unit * (sourceDifferential.tangent (sourceTimes unit)).im⟩)
-variable (accelerations : ∀ unit lower upper,
-  (⟨(targetAcceleration.tangent (targetTimes unit)).re,
-    (targetAcceleration.tangent (targetTimes unit)).im⟩ : Point Rational) =
-    (mapData unit lower upper).pushforwardDerivative
-      ⟨speeds unit * (sourceDifferential.tangent (sourceTimes unit)).re,
-        speeds unit * (sourceDifferential.tangent (sourceTimes unit)).im⟩
-      ⟨speeds unit * (sourceDifferential.tangent (sourceTimes unit)).re,
-        speeds unit * (sourceDifferential.tangent (sourceTimes unit)).im⟩
-      ⟨speeds unit * speeds unit * (sourceAcceleration.tangent (sourceTimes unit)).re +
-          speedDerivatives unit * (sourceDifferential.tangent (sourceTimes unit)).re,
-        speeds unit * speeds unit * (sourceAcceleration.tangent (sourceTimes unit)).im +
-          speedDerivatives unit * (sourceDifferential.tangent (sourceTimes unit)).im⟩)
+set_option genInjectivity false in
+/-- Parameterized curve times, physical base points and orientation-preserving pointwise chart differentials. -/
+structure ChartedMapPoints {metric : Field} {parameter : Rational}
+    (chart : ChartedPullback metric parameter) (sourceStart sourceStop targetStart targetStop : Rational)
+    (unitMap : Rational → Rational) where
+  /-- The source's actual mapped chronological parameter. -/
+  sourceTimes : Rational → Rational
+  /-- The target's actual forward chronological parameter. -/
+  targetTimes : Rational → Rational
+  /-- The original physical points in the source chart. -/
+  points : Rational → Point Rational
+  /-- The source parameter retains its actual interval and unit map. -/
+  sourceTimeOriginal : ∀ unit, sourceStart + (sourceStop - sourceStart) * unitMap unit = sourceTimes unit
+  /-- The target parameter retains its actual forward interval. -/
+  targetTimeOriginal : ∀ unit, targetStart + (targetStop - targetStart) * unit = targetTimes unit
+  /-- The actual transition is admitted at every retained source point. -/
+  mapDomains : ∀ unit, 0 ≤ unit → unit ≤ 1 → chart.mapExpressions.Admitted (points unit)
+  /-- The same transition's original pointwise Jacobian and second derivative caches. -/
+  mapData : ∀ unit lower upper,
+    Point.RationalMap.Differential chart.mapExpressions (points unit) (mapDomains unit lower upper)
+  /-- The actual retained transition preserves orientation. -/
+  orientation : ∀ unit lower upper, 0 < (mapData unit lower upper).factor
 
-include sourceTimeOriginal targetTimeOriginal mapDomains mapData targetDomains sourceDomains targetData sourceData
-include targetConnections sourceConnections targetRetained sourceRetained targetDefined sourceDefined
-include pullbackExpressions pullbackFactor pullbackDomains pullbackData pullbackConnections pullbackRetained
-include sourceForms sourceFirsts pullbackDefined pullbackPositive
-include targetPositive sourcePositive orientation speeds speedDerivatives speedNonzero widths
-include sourceDefinedCurve targetDefinedCurve sourcePoint targetPoint velocities accelerations
+set_option genInjectivity false in
+/-- Pointwise metric admission, differential, connection and retained partial caches along a unit-interval family. -/
+structure MetricPointBank {metric : Field} (partials : Field.Expressions metric)
+    (points : ∀ unit : Rational, 0 ≤ unit → unit ≤ 1 → Point Rational) where
+  /-- The metric is admitted at every point of the retained family. -/
+  domains : ∀ (unit : Rational) (lower : 0 ≤ unit) (upper : unit ≤ 1), metric.Admitted (points unit lower upper)
+  /-- The pointwise metric differential caches at those same points. -/
+  data : ∀ unit lower upper, Field.Differential metric (points unit lower upper) (domains unit lower upper)
+  /-- The pointwise metric-compatible connections at those same points. -/
+  connections : ∀ unit lower upper, Connection (data unit lower upper)
+  /-- Each pointwise metric differential retains the original partial expression bank. -/
+  retained : ∀ unit lower upper, (data unit lower upper).expressions = partials
+
+set_option genInjectivity false in
+/-- Pointwise target, native and pullback metric caches together with native-to-pullback first-jet agreement. -/
+structure ChartedMetricData {metric nativeMetric : Field} {parameter : Rational}
+    (chart : ChartedPullback metric parameter)
+    (targetPartials : Field.Expressions metric) (sourcePartials : Field.Expressions nativeMetric)
+    {sourceStart sourceStop targetStart targetStop : Rational} {unitMap : Rational → Rational}
+    (pointData : ChartedMapPoints chart sourceStart sourceStop targetStart targetStop unitMap) where
+  /-- The pointwise target metric differentials, connections and retained partials at the chart images. -/
+  target : MetricPointBank targetPartials (fun unit lower upper => (pointData.mapData unit lower upper).image)
+  /-- The pointwise native metric differentials, connections and retained partials at the source points. -/
+  source : MetricPointBank sourcePartials (fun unit _ _ => pointData.points unit)
+  /-- The pointwise pullback metric differentials, connections and retained partials at the source points. -/
+  pullback : MetricPointBank chart.pullbackPartials (fun unit _ _ => pointData.points unit)
+  /-- The actual native and pullback metric forms agree at the same point. -/
+  sourceForms : ∀ unit lower upper, (source.data unit lower upper).form = (pullback.data unit lower upper).form
+  /-- Their actual first metric jets agree in each coordinate direction. -/
+  sourceFirsts : ∀ unit lower upper direction,
+    (source.data unit lower upper).first.get direction = (pullback.data unit lower upper).first.get direction
+
+set_option genInjectivity false in
+/-- Definedness and positivity of the target, native and pullback determinant densities along the unit interval. -/
+structure ChartedDensityData {metric : Field} {parameter : Rational}
+    (chart : ChartedPullback metric parameter)
+    {sourceStart sourceStop targetStart targetStop : Rational} {unitMap : Rational → Rational}
+    (pointData : ChartedMapPoints chart sourceStart sourceStop targetStart targetStop unitMap)
+    (targetDensity sourceDensity : RationalFunction 2) where
+  /-- The original target density is defined at every actual transition image. -/
+  targetDefined : ∀ unit lower upper,
+    targetDensity.Defined (Point.environment (pointData.mapData unit lower upper).image)
+  /-- The original native density is defined at every actual source point. -/
+  sourceDefined : ∀ unit, 0 ≤ unit → unit ≤ 1 → sourceDensity.Defined (Point.environment (pointData.points unit))
+  /-- The retained pullback density excludes its denominator at every actual source point. -/
+  pullbackDefined : ∀ unit, 0 ≤ unit → unit ≤ 1 →
+    chart.pullbackDensity.Defined (Point.environment (pointData.points unit))
+  /-- The original target density is positive at every actual transition image. -/
+  targetPositive : ∀ unit lower upper,
+    0 < targetDensity.eval (Point.environment (pointData.mapData unit lower upper).image)
+  /-- The original native density is positive at every actual source point. -/
+  sourcePositive : ∀ unit, 0 ≤ unit → unit ≤ 1 →
+    0 < sourceDensity.eval (Point.environment (pointData.points unit))
+  /-- The retained pullback density is positive at each actual source point. -/
+  pullbackPositive : ∀ unit, 0 ≤ unit → unit ≤ 1 →
+    0 < chart.pullbackDensity.eval (Point.environment (pointData.points unit))
+
+section
+
+variable {metric : Field} {parameter : Rational} {chart : ChartedPullback metric parameter}
+  {sourceCurve targetCurve : RationalCurve}
+
+set_option genInjectivity false in
+/-- Speed reparameterization, curve domains, point readbacks and first and second charted jet chain rules. -/
+structure ChartedCurveJets
+    (sourceDifferential : sourceCurve.Differential) (targetDifferential : targetCurve.Differential)
+    (sourceAcceleration : sourceDifferential.tangentCurve.Differential)
+    (targetAcceleration : targetDifferential.tangentCurve.Differential)
+    {sourceStart sourceStop targetStart targetStop : Rational} {unitMap : Rational → Rational}
+    (pointData : ChartedMapPoints chart sourceStart sourceStop targetStart targetStop unitMap)
+    (unitTangent : Rational → Rational) where
+  /-- The original change of speed between the two retained curve parameters. -/
+  speeds : Rational → Rational
+  /-- Its genuine derivative in the source curve parameter. -/
+  speedDerivatives : Rational → Rational
+  /-- The original speed excludes zero throughout the retained interval. -/
+  speedNonzero : ∀ unit, 0 ≤ unit → unit ≤ 1 → speeds unit ≠ 0
+  /-- The two original signed interval widths satisfy the speed-change relation. -/
+  widths : ∀ unit, 0 ≤ unit → unit ≤ 1 →
+    speeds unit * (targetStop - targetStart) = unitTangent unit * (sourceStop - sourceStart)
+  /-- The original source curve excludes its denominator at the mapped parameter. -/
+  sourceDefinedCurve : ∀ unit, 0 ≤ unit → unit ≤ 1 → sourceCurve.denominatorAt (pointData.sourceTimes unit) ≠ 0
+  /-- The original target curve excludes its denominator at the forward parameter. -/
+  targetDefinedCurve : ∀ unit, 0 ≤ unit → unit ≤ 1 → targetCurve.denominatorAt (pointData.targetTimes unit) ≠ 0
+  /-- The actual source curve reads the same retained source point. -/
+  sourcePoint : ∀ unit, 0 ≤ unit → unit ≤ 1 →
+    (⟨(sourceCurve.point (pointData.sourceTimes unit)).re,
+      (sourceCurve.point (pointData.sourceTimes unit)).im⟩ : Point Rational) = pointData.points unit
+  /-- The actual target curve reads the same retained transition image. -/
+  targetPoint : ∀ unit lower upper,
+    (⟨(targetCurve.point (pointData.targetTimes unit)).re,
+      (targetCurve.point (pointData.targetTimes unit)).im⟩ : Point Rational) =
+      (pointData.mapData unit lower upper).image
+  /-- The original first curve jets obey the actual chart and speed change. -/
+  velocities : ∀ unit lower upper,
+    (⟨(targetDifferential.tangent (pointData.targetTimes unit)).re,
+      (targetDifferential.tangent (pointData.targetTimes unit)).im⟩ : Point Rational) =
+      transform (pointData.mapData unit lower upper).jacobian
+        ⟨speeds unit * (sourceDifferential.tangent (pointData.sourceTimes unit)).re,
+          speeds unit * (sourceDifferential.tangent (pointData.sourceTimes unit)).im⟩
+  /-- The original second curve jets obey the full chart and varying-speed chain rule. -/
+  accelerations : ∀ unit lower upper,
+    (⟨(targetAcceleration.tangent (pointData.targetTimes unit)).re,
+      (targetAcceleration.tangent (pointData.targetTimes unit)).im⟩ : Point Rational) =
+      (pointData.mapData unit lower upper).pushforwardDerivative
+        ⟨speeds unit * (sourceDifferential.tangent (pointData.sourceTimes unit)).re,
+          speeds unit * (sourceDifferential.tangent (pointData.sourceTimes unit)).im⟩
+        ⟨speeds unit * (sourceDifferential.tangent (pointData.sourceTimes unit)).re,
+          speeds unit * (sourceDifferential.tangent (pointData.sourceTimes unit)).im⟩
+        ⟨speeds unit * speeds unit * (sourceAcceleration.tangent (pointData.sourceTimes unit)).re +
+            speedDerivatives unit * (sourceDifferential.tangent (pointData.sourceTimes unit)).re,
+          speeds unit * speeds unit * (sourceAcceleration.tangent (pointData.sourceTimes unit)).im +
+            speedDerivatives unit * (sourceDifferential.tangent (pointData.sourceTimes unit)).im⟩
+
+end
+
+section
+
+variable {metric nativeMetric : Field} (parameter : Rational)
+  (targetDensity sourceDensity : RationalFunction 2)
+  (targetPartials : Field.Expressions metric) (sourcePartials : Field.Expressions nativeMetric)
+
+set_option genInjectivity false in
+/-- Retained chart pullback, pointwise metric caches, positive densities and curve jets for two arcs.
+
+The original metric, partial bank, density, curve, acceleration, interval
+and unit-clock owners are indices. The five sub-records separate the chart
+pullback, pointwise map differentials, target/native/pullback metric
+caches, density positivity witnesses and first/second curve jets.
+-/
+structure ChartedTransport
+    {sourceCurve targetCurve : RationalCurve}
+    (sourceDifferential : sourceCurve.Differential) (targetDifferential : targetCurve.Differential)
+    (sourceAcceleration : sourceDifferential.tangentCurve.Differential)
+    (targetAcceleration : targetDifferential.tangentCurve.Differential)
+    (sourceStart sourceStop targetStart targetStop : Rational)
+    (unitMap : Rational → Rational := fun unit => 1 - unit)
+    (unitTangent : Rational → Rational := fun _ => -1) where
+  /-- The chart transition map, its partial bank and its pulled-back metric and density owners. -/
+  chart : ChartedPullback metric parameter
+  /-- The parameterized curve times, base points and orientation-preserving chart differentials. -/
+  pointData : ChartedMapPoints chart sourceStart sourceStop targetStart targetStop unitMap
+  /-- The pointwise target, native and pullback metric differentials, connections and jet agreement. -/
+  metricData : ChartedMetricData chart targetPartials sourcePartials pointData
+  /-- Definedness and positivity of the target, native and pullback determinant densities. -/
+  densityData : ChartedDensityData chart pointData targetDensity sourceDensity
+  /-- The speed reparameterization, curve domains, point readbacks and first/second jet chain rules. -/
+  curveJets : ChartedCurveJets sourceDifferential targetDifferential sourceAcceleration targetAcceleration
+    pointData unitTangent
+
+end
+
+section
+
+variable {metric nativeMetric : Field} {parameter : Rational}
+  {targetDensity sourceDensity : RationalFunction 2}
+  {targetPartials : Field.Expressions metric} {sourcePartials : Field.Expressions nativeMetric}
+  (targetExpressions : Expressions metric targetPartials)
+  (sourceExpressions : Expressions nativeMetric sourcePartials)
+  (targetFactor : Field.DeterminantFactor.Factorization metric parameter targetDensity)
+  (sourceFactor : Field.DeterminantFactor.Factorization nativeMetric parameter sourceDensity)
+
+set_option genInjectivity false in
+/-- Retained charted reverse jets and admissions for two original intrinsic source programmes.
+
+The original programme, curve, acceleration, metric and density owners are
+indices. The data retain an actual chart pullback, independent native and
+pullback pointwise metric caches, signed interval reversal and genuine first
+and second curve jets. These inputs derive source cancellation; no zero
+comparison is stored. Complete observations remain supplied operands.
+-/
+structure ChartedReversal
+    {sourceCurve targetCurve : RationalCurve}
+    (sourceDifferential : sourceCurve.Differential) (targetDifferential : targetCurve.Differential)
+    (sourceAcceleration : sourceDifferential.tangentCurve.Differential)
+    (targetAcceleration : targetDifferential.tangentCurve.Differential)
+    (sourceStart sourceStop targetStart targetStop : Rational)
+    (sourceProgram targetProgram : RefinementProgram)
+    (unitMap : Rational → Rational := fun unit => 1 - unit)
+    (unitTangent : Rational → Rational := fun _ => -1) where
+  /-- The retained chart pullback, pointwise metric caches, densities and curve jets. -/
+  transport : ChartedTransport parameter targetDensity sourceDensity targetPartials sourcePartials
+    sourceDifferential targetDifferential sourceAcceleration targetAcceleration
+    sourceStart sourceStop targetStart targetStop unitMap unitTangent
+  /-- The original source programme admits its actual native intrinsic coefficient. -/
+  sourceAdmitted : sourceProgram.Admits
+    (Geodesic.curveExpression sourceFactor sourceExpressions sourceDifferential sourceAcceleration
+      sourceStart sourceStop)
+  /-- The original target programme admits its actual intrinsic coefficient. -/
+  targetAdmitted : targetProgram.Admits
+    (Geodesic.curveExpression targetFactor targetExpressions targetDifferential targetAcceleration
+      targetStart targetStop)
+
+end
+
+section Charted
+
+variable {metric nativeMetric : Field} {parameter : Rational}
+  {targetDensity sourceDensity : RationalFunction 2}
+  {targetPartials : Field.Expressions metric} {sourcePartials : Field.Expressions nativeMetric}
+  {targetExpressions : Expressions metric targetPartials} {sourceExpressions : Expressions nativeMetric sourcePartials}
+  {targetFactor : Field.DeterminantFactor.Factorization metric parameter targetDensity}
+  {sourceFactor : Field.DeterminantFactor.Factorization nativeMetric parameter sourceDensity}
+  {sourceCurve targetCurve : RationalCurve}
+  {sourceDifferential : sourceCurve.Differential} {targetDifferential : targetCurve.Differential}
+  {sourceAcceleration : sourceDifferential.tangentCurve.Differential}
+  {targetAcceleration : targetDifferential.tangentCurve.Differential}
+  {sourceStart sourceStop targetStart targetStop : Rational}
+
+/-- The intrinsic coefficients follow the same signed parameter derivative under chart transport. -/
+private theorem parameterized_coefficient {unitMap unitTangent : Rational → Rational}
+    (transport : ChartedTransport parameter targetDensity sourceDensity targetPartials sourcePartials
+      sourceDifferential targetDifferential sourceAcceleration targetAcceleration
+      sourceStart sourceStop targetStart targetStop unitMap unitTangent)
+    (unit : Rational) (lower : 0 ≤ unit) (upper : unit ≤ 1) :
+    Geodesic.curveExpression targetFactor targetExpressions targetDifferential targetAcceleration
+        targetStart targetStop unit =
+      Geodesic.curveExpression sourceFactor sourceExpressions sourceDifferential sourceAcceleration
+          sourceStart sourceStop (unitMap unit) * (⟨unitTangent unit, 0⟩ : Canonical) := by
+  have chartPositive : 0 < (1 : Rational) * (transport.pointData.mapData unit lower upper).factor := by
+    rewrite [Fraction.Field.one_mul]
+    exact transport.pointData.orientation unit lower upper
+  have actual := Geodesic.curveExpression_transport transport.chart.pullback
+    (transport.pointData.mapData unit lower upper)
+    (transport.metricData.target.connections unit lower upper)
+    (transport.metricData.pullback.connections unit lower upper) 1 (by decide) chartPositive
+    targetExpressions transport.chart.pullbackExpressions
+    (transport.metricData.target.retained unit lower upper)
+    (transport.metricData.pullback.retained unit lower upper)
+    targetFactor transport.chart.pullbackFactor
+    (transport.densityData.targetDefined unit lower upper)
+    (transport.densityData.pullbackDefined unit lower upper)
+    (transport.densityData.targetPositive unit lower upper)
+    (transport.densityData.pullbackPositive unit lower upper)
+    sourceDifferential targetDifferential sourceAcceleration targetAcceleration
+    sourceStart sourceStop targetStart targetStop (unitMap unit) unit
+    (transport.pointData.sourceTimes unit) (transport.pointData.targetTimes unit)
+    (transport.pointData.sourceTimeOriginal unit) (transport.pointData.targetTimeOriginal unit)
+    (transport.curveJets.speeds unit) (transport.curveJets.speedDerivatives unit) (unitTangent unit)
+    (transport.curveJets.speedNonzero unit lower upper) (transport.curveJets.widths unit lower upper)
+    (transport.curveJets.sourceDefinedCurve unit lower upper)
+    (transport.curveJets.targetDefinedCurve unit lower upper)
+    (transport.curveJets.sourcePoint unit lower upper)
+    (transport.curveJets.targetPoint unit lower upper)
+    (transport.curveJets.velocities unit lower upper)
+    (transport.curveJets.accelerations unit lower upper)
+  have native := Geodesic.curveExpression_eq_of_metric sourceExpressions transport.chart.pullbackExpressions
+    (transport.metricData.source.retained unit lower upper)
+    (transport.metricData.pullback.retained unit lower upper)
+    (transport.metricData.source.connections unit lower upper)
+    (transport.metricData.pullback.connections unit lower upper) sourceFactor transport.chart.pullbackFactor
+    (transport.metricData.sourceForms unit lower upper)
+    (transport.metricData.sourceFirsts unit lower upper)
+    (transport.densityData.sourceDefined unit lower upper)
+    (transport.densityData.pullbackDefined unit lower upper)
+    (transport.densityData.sourcePositive unit lower upper)
+    (transport.densityData.pullbackPositive unit lower upper)
+    sourceDifferential sourceAcceleration sourceStart sourceStop (unitMap unit)
+    (transport.pointData.sourceTimes unit)
+    (transport.pointData.sourceTimeOriginal unit) (transport.curveJets.sourcePoint unit lower upper)
+  rewrite [← native] at actual
+  have scalar (speed : Rational) (value : Canonical) :
+      (⟨(1 : Rational) * speed, 0⟩ : Canonical) * value = value * (⟨speed, 0⟩ : Canonical) := by
+    apply Basic.ext <;> dsimp only [Basic.mul_re, Basic.mul_im] <;> ring1
+  exact actual.trans (scalar _ _)
 
 /-- Genuine reversed charted jets cancel the same two independently admitted intrinsic source observations.
 
@@ -464,7 +784,11 @@ actual outputs and geometric streams. The original finite polynomial FTC
 comparison pays cancellation; no output, endpoint-only, winding or source
 balance is assumed and no programme or observation is reconstructed.
 -/
-def reverse_zero (sourceProgram targetProgram : RefinementProgram)
+def reverse_zero
+    (transport : ChartedTransport parameter targetDensity sourceDensity targetPartials sourcePartials
+      sourceDifferential targetDifferential sourceAcceleration targetAcceleration
+      sourceStart sourceStop targetStart targetStop)
+    (sourceProgram targetProgram : RefinementProgram)
     (sourceAdmitted : sourceProgram.Admits
       (Geodesic.curveExpression sourceFactor sourceExpressions sourceDifferential sourceAcceleration
         sourceStart sourceStop))
@@ -475,167 +799,16 @@ def reverse_zero (sourceProgram targetProgram : RefinementProgram)
     Equivalence.NamedEquivalent (CoherentNamed.add sourceObservation.output targetObservation.output).name
       (CoherentNamed.Coherence.exact 0).name :=
   sourceAdmitted.reverse_output_zero_ofObservations targetAdmitted (fun unit lower upper => by
-    have chartPositive : 0 < (1 : Rational) * (mapData unit lower upper).factor := by
-      rewrite [Fraction.Field.one_mul]
-      exact orientation unit lower upper
-    have actual := Geodesic.curveExpression_transport pullback (mapData unit lower upper)
-      (targetConnections unit lower upper) (pullbackConnections unit lower upper) 1 (by decide) chartPositive
-      targetExpressions pullbackExpressions (targetRetained unit lower upper) (pullbackRetained unit lower upper)
-      targetFactor pullbackFactor (targetDefined unit lower upper) (pullbackDefined unit lower upper)
-      (targetPositive unit lower upper) (pullbackPositive unit lower upper)
-      sourceDifferential targetDifferential sourceAcceleration targetAcceleration
-      sourceStart sourceStop targetStart targetStop (1 - unit) unit (sourceTimes unit) (targetTimes unit)
-      (sourceTimeOriginal unit) (targetTimeOriginal unit) (speeds unit) (speedDerivatives unit) (-1)
-      (speedNonzero unit lower upper) (widths unit lower upper)
-      (sourceDefinedCurve unit lower upper) (targetDefinedCurve unit lower upper)
-      (sourcePoint unit lower upper) (targetPoint unit lower upper)
-      (velocities unit lower upper) (accelerations unit lower upper)
-    have native := Geodesic.curveExpression_eq_of_metric sourceExpressions pullbackExpressions
-      (sourceRetained unit lower upper) (pullbackRetained unit lower upper)
-      (sourceConnections unit lower upper) (pullbackConnections unit lower upper) sourceFactor pullbackFactor
-      (sourceForms unit lower upper) (sourceFirsts unit lower upper)
-      (sourceDefined unit lower upper) (pullbackDefined unit lower upper)
-      (sourcePositive unit lower upper) (pullbackPositive unit lower upper)
-      sourceDifferential sourceAcceleration sourceStart sourceStop (1 - unit) (sourceTimes unit)
-      (sourceTimeOriginal unit) (sourcePoint unit lower upper)
-    rewrite [← native] at actual
-    have sign (value : Canonical) : (⟨(1 : Rational) * (-1), 0⟩ : Canonical) * value = -value := by
+    have actual := parameterized_coefficient (targetExpressions := targetExpressions)
+      (sourceExpressions := sourceExpressions) (targetFactor := targetFactor)
+      (sourceFactor := sourceFactor) transport unit lower upper
+    have sign (value : Canonical) : value * (⟨(-1 : Rational), 0⟩ : Canonical) = -value := by
       apply Basic.ext <;>
-        dsimp only [Basic.mul_re, Basic.mul_im,
-          Basic.neg_re, Basic.neg_im] <;> ring1
+        dsimp only [Basic.mul_re, Basic.mul_im, Basic.neg_re, Basic.neg_im] <;> ring1
     exact actual.trans (sign _))
     sourceObservation.output targetObservation.output sourceObservation.geometric targetObservation.geometric
     sourceObservation.output_original targetObservation.output_original
     sourceObservation.geometric_original targetObservation.geometric_original
-
-end Reversal
-
-section Reparameterization
-
-variable {metric nativeMetric : Field} {map : Point.RationalMap} {mapExpressions : Point.RationalMap.Expressions map}
-variable {parameter : Rational} {targetDensity sourceDensity pullbackDensity : RationalFunction 2}
-variable (pullback : Field.Pullback metric mapExpressions)
-variable {targetPartials : Field.Expressions metric} {sourcePartials : Field.Expressions nativeMetric}
-variable {pullbackPartials : Field.Expressions pullback.source}
-variable (targetExpressions : Expressions metric targetPartials)
-variable (sourceExpressions : Expressions nativeMetric sourcePartials)
-variable (pullbackExpressions : Expressions pullback.source pullbackPartials)
-variable (targetFactor : Field.DeterminantFactor.Factorization metric parameter targetDensity)
-variable (sourceFactor : Field.DeterminantFactor.Factorization nativeMetric parameter sourceDensity)
-variable (pullbackFactor : Field.DeterminantFactor.Factorization pullback.source parameter pullbackDensity)
-variable {sourceCurve targetCurve : RationalCurve}
-variable (sourceDifferential : sourceCurve.Differential) (targetDifferential : targetCurve.Differential)
-variable (sourceAcceleration : sourceDifferential.tangentCurve.Differential)
-variable (targetAcceleration : targetDifferential.tangentCurve.Differential)
-variable (sourceStart sourceStop targetStart targetStop : Rational)
-variable (unitMap unitTangent : Rational → Rational)
-variable (sourceTimes targetTimes : Rational → Rational) (points : Rational → Point Rational)
-variable (sourceTimeOriginal : ∀ unit, sourceStart + (sourceStop - sourceStart) * unitMap unit = sourceTimes unit)
-variable (targetTimeOriginal : ∀ unit, targetStart + (targetStop - targetStart) * unit = targetTimes unit)
-variable (mapDomains : ∀ unit, 0 ≤ unit → unit ≤ 1 → mapExpressions.Admitted (points unit))
-variable (mapData : ∀ unit lower upper,
-  Point.RationalMap.Differential mapExpressions (points unit) (mapDomains unit lower upper))
-variable (targetDomains : ∀ unit lower upper, metric.Admitted (mapData unit lower upper).image)
-variable (sourceDomains : ∀ unit, 0 ≤ unit → unit ≤ 1 → nativeMetric.Admitted (points unit))
-variable (targetData : ∀ unit lower upper,
-  Field.Differential metric (mapData unit lower upper).image (targetDomains unit lower upper))
-variable (sourceData : ∀ unit lower upper,
-  Field.Differential nativeMetric (points unit) (sourceDomains unit lower upper))
-variable (pullbackDomains : ∀ unit, 0 ≤ unit → unit ≤ 1 → pullback.source.Admitted (points unit))
-variable (pullbackData : ∀ unit lower upper,
-  Field.Differential pullback.source (points unit) (pullbackDomains unit lower upper))
-variable (pullbackConnections : ∀ unit lower upper, Connection (pullbackData unit lower upper))
-variable (pullbackRetained : ∀ unit lower upper, (pullbackData unit lower upper).expressions = pullbackPartials)
-variable (sourceForms : ∀ unit lower upper, (sourceData unit lower upper).form = (pullbackData unit lower upper).form)
-variable (sourceFirsts : ∀ unit lower upper direction,
-  (sourceData unit lower upper).first.get direction = (pullbackData unit lower upper).first.get direction)
-variable (pullbackDefined : ∀ unit, 0 ≤ unit → unit ≤ 1 → pullbackDensity.Defined (Point.environment (points unit)))
-variable (pullbackPositive : ∀ unit, 0 ≤ unit → unit ≤ 1 →
-  0 < pullbackDensity.eval (Point.environment (points unit)))
-variable (targetConnections : ∀ unit lower upper, Connection (targetData unit lower upper))
-variable (sourceConnections : ∀ unit lower upper, Connection (sourceData unit lower upper))
-variable (targetRetained : ∀ unit lower upper, (targetData unit lower upper).expressions = targetPartials)
-variable (sourceRetained : ∀ unit lower upper, (sourceData unit lower upper).expressions = sourcePartials)
-variable (targetDefined : ∀ unit lower upper,
-  targetDensity.Defined (Point.environment (mapData unit lower upper).image))
-variable (sourceDefined : ∀ unit, 0 ≤ unit → unit ≤ 1 → sourceDensity.Defined (Point.environment (points unit)))
-variable (targetPositive : ∀ unit lower upper,
-  0 < targetDensity.eval (Point.environment (mapData unit lower upper).image))
-variable (sourcePositive : ∀ unit, 0 ≤ unit → unit ≤ 1 →
-  0 < sourceDensity.eval (Point.environment (points unit)))
-variable (orientation : ∀ unit lower upper, 0 < (mapData unit lower upper).factor)
-variable (speeds speedDerivatives : Rational → Rational)
-variable (speedNonzero : ∀ unit, 0 ≤ unit → unit ≤ 1 → speeds unit ≠ 0)
-variable (widths : ∀ unit, 0 ≤ unit → unit ≤ 1 →
-  speeds unit * (targetStop - targetStart) = unitTangent unit * (sourceStop - sourceStart))
-variable (sourceDefinedCurve : ∀ unit, 0 ≤ unit → unit ≤ 1 → sourceCurve.denominatorAt (sourceTimes unit) ≠ 0)
-variable (targetDefinedCurve : ∀ unit, 0 ≤ unit → unit ≤ 1 → targetCurve.denominatorAt (targetTimes unit) ≠ 0)
-variable (sourcePoint : ∀ unit, 0 ≤ unit → unit ≤ 1 →
-  (⟨(sourceCurve.point (sourceTimes unit)).re, (sourceCurve.point (sourceTimes unit)).im⟩ : Point Rational) =
-    points unit)
-variable (targetPoint : ∀ unit lower upper,
-  (⟨(targetCurve.point (targetTimes unit)).re, (targetCurve.point (targetTimes unit)).im⟩ : Point Rational) =
-    (mapData unit lower upper).image)
-variable (velocities : ∀ unit lower upper,
-  (⟨(targetDifferential.tangent (targetTimes unit)).re,
-    (targetDifferential.tangent (targetTimes unit)).im⟩ : Point Rational) =
-    transform (mapData unit lower upper).jacobian
-      ⟨speeds unit * (sourceDifferential.tangent (sourceTimes unit)).re,
-        speeds unit * (sourceDifferential.tangent (sourceTimes unit)).im⟩)
-variable (accelerations : ∀ unit lower upper,
-  (⟨(targetAcceleration.tangent (targetTimes unit)).re,
-    (targetAcceleration.tangent (targetTimes unit)).im⟩ : Point Rational) =
-    (mapData unit lower upper).pushforwardDerivative
-      ⟨speeds unit * (sourceDifferential.tangent (sourceTimes unit)).re,
-        speeds unit * (sourceDifferential.tangent (sourceTimes unit)).im⟩
-      ⟨speeds unit * (sourceDifferential.tangent (sourceTimes unit)).re,
-        speeds unit * (sourceDifferential.tangent (sourceTimes unit)).im⟩
-      ⟨speeds unit * speeds unit * (sourceAcceleration.tangent (sourceTimes unit)).re +
-          speedDerivatives unit * (sourceDifferential.tangent (sourceTimes unit)).re,
-        speeds unit * speeds unit * (sourceAcceleration.tangent (sourceTimes unit)).im +
-          speedDerivatives unit * (sourceDifferential.tangent (sourceTimes unit)).im⟩)
-
-include sourceTimeOriginal targetTimeOriginal mapDomains mapData targetDomains sourceDomains targetData sourceData
-include targetConnections sourceConnections targetRetained sourceRetained targetDefined sourceDefined
-include pullbackExpressions pullbackFactor pullbackDomains pullbackData pullbackConnections pullbackRetained
-include sourceForms sourceFirsts pullbackDefined pullbackPositive
-include targetPositive sourcePositive orientation speeds speedDerivatives speedNonzero widths
-include sourceDefinedCurve targetDefinedCurve sourcePoint targetPoint velocities accelerations
-
-/-- The intrinsic coefficients follow the same signed parameter derivative under chart transport. -/
-private theorem parameterized_coefficient (unit : Rational) (lower : 0 ≤ unit) (upper : unit ≤ 1) :
-    Geodesic.curveExpression targetFactor targetExpressions targetDifferential targetAcceleration
-        targetStart targetStop unit =
-      Geodesic.curveExpression sourceFactor sourceExpressions sourceDifferential sourceAcceleration
-          sourceStart sourceStop (unitMap unit) * (⟨unitTangent unit, 0⟩ : Canonical) := by
-  have chartPositive : 0 < (1 : Rational) * (mapData unit lower upper).factor := by
-    rewrite [Fraction.Field.one_mul]
-    exact orientation unit lower upper
-  have actual := Geodesic.curveExpression_transport pullback (mapData unit lower upper)
-    (targetConnections unit lower upper) (pullbackConnections unit lower upper) 1 (by decide) chartPositive
-    targetExpressions pullbackExpressions (targetRetained unit lower upper) (pullbackRetained unit lower upper)
-    targetFactor pullbackFactor (targetDefined unit lower upper) (pullbackDefined unit lower upper)
-    (targetPositive unit lower upper) (pullbackPositive unit lower upper)
-    sourceDifferential targetDifferential sourceAcceleration targetAcceleration
-    sourceStart sourceStop targetStart targetStop (unitMap unit) unit (sourceTimes unit) (targetTimes unit)
-    (sourceTimeOriginal unit) (targetTimeOriginal unit) (speeds unit) (speedDerivatives unit) (unitTangent unit)
-    (speedNonzero unit lower upper) (widths unit lower upper)
-    (sourceDefinedCurve unit lower upper) (targetDefinedCurve unit lower upper)
-    (sourcePoint unit lower upper) (targetPoint unit lower upper)
-    (velocities unit lower upper) (accelerations unit lower upper)
-  have native := Geodesic.curveExpression_eq_of_metric sourceExpressions pullbackExpressions
-    (sourceRetained unit lower upper) (pullbackRetained unit lower upper)
-    (sourceConnections unit lower upper) (pullbackConnections unit lower upper) sourceFactor pullbackFactor
-    (sourceForms unit lower upper) (sourceFirsts unit lower upper)
-    (sourceDefined unit lower upper) (pullbackDefined unit lower upper)
-    (sourcePositive unit lower upper) (pullbackPositive unit lower upper)
-    sourceDifferential sourceAcceleration sourceStart sourceStop (unitMap unit) (sourceTimes unit)
-    (sourceTimeOriginal unit) (sourcePoint unit lower upper)
-  rewrite [← native] at actual
-  have scalar (speed : Rational) (value : Canonical) :
-      (⟨(1 : Rational) * speed, 0⟩ : Canonical) * value = value * (⟨speed, 0⟩ : Canonical) := by
-    apply Basic.ext <;> dsimp only [Basic.mul_re, Basic.mul_im] <;> ring1
-  exact actual.trans (scalar _ _)
 
 /-- Actual descending chart jets cancel the same two admitted intrinsic source observations.
 
@@ -644,7 +817,11 @@ Its exchanged endpoints, true signed tangent and finite Taylor payments
 transport the source programme's original primitive. The two independent
 metric jets and complete observations retain their original owners.
 -/
-def reverse_parameterized_zero (sourceProgram targetProgram : RefinementProgram)
+def reverse_parameterized_zero {unitMap unitTangent : Rational → Rational}
+    (transport : ChartedTransport parameter targetDensity sourceDensity targetPartials sourcePartials
+      sourceDifferential targetDifferential sourceAcceleration targetAcceleration
+      sourceStart sourceStop targetStart targetStop unitMap unitTangent)
+    (sourceProgram targetProgram : RefinementProgram)
     (sourceAdmitted : sourceProgram.Admits
       (Geodesic.curveExpression sourceFactor sourceExpressions sourceDifferential sourceAcceleration
         sourceStart sourceStop))
@@ -667,186 +844,13 @@ def reverse_parameterized_zero (sourceProgram targetProgram : RefinementProgram)
   sourceAdmitted.reversed_reparameterization_output_zero_ofObservations targetAdmitted unitMap unitTangent
     initial terminal inside tangentBound displacementBound remainderBound tangentNonnegative remainderNonnegative
     tangent_le displacement remainder
-    (parameterized_coefficient
-      (pullbackExpressions := pullbackExpressions) (pullbackFactor := pullbackFactor)
-      (pullbackDomains := pullbackDomains) (pullbackData := pullbackData)
-      (pullbackConnections := pullbackConnections) (pullbackRetained := pullbackRetained)
-      (sourceForms := sourceForms) (sourceFirsts := sourceFirsts)
-      (pullbackDefined := pullbackDefined) (pullbackPositive := pullbackPositive)
-      pullback targetExpressions sourceExpressions targetFactor sourceFactor
-      sourceDifferential targetDifferential sourceAcceleration targetAcceleration
-      sourceStart sourceStop targetStart targetStop unitMap unitTangent sourceTimes targetTimes points
-      sourceTimeOriginal targetTimeOriginal mapDomains mapData targetDomains sourceDomains targetData sourceData
-      targetConnections sourceConnections targetRetained sourceRetained targetDefined sourceDefined
-      targetPositive sourcePositive orientation speeds speedDerivatives speedNonzero widths
-      sourceDefinedCurve targetDefinedCurve sourcePoint targetPoint velocities accelerations)
+    (parameterized_coefficient (targetExpressions := targetExpressions) (sourceExpressions := sourceExpressions)
+      (targetFactor := targetFactor) (sourceFactor := sourceFactor) transport)
     sourceObservation targetObservation
-
-end Reparameterization
-
-set_option genInjectivity false in
-/-- Retained charted reverse jets and admissions for two original intrinsic source programmes.
-
-The original programme, curve, acceleration, metric and density owners are
-indices. The data retain an actual chart pullback, independent native and
-pullback pointwise metric caches, signed interval reversal and genuine first
-and second curve jets. These inputs derive source cancellation; no zero
-comparison is stored. Complete observations remain supplied operands.
--/
-structure ChartedReversal {metric nativeMetric : Field} {parameter : Rational}
-    {targetDensity sourceDensity : RationalFunction 2}
-    {targetPartials : Field.Expressions metric} {sourcePartials : Field.Expressions nativeMetric}
-    (targetExpressions : Expressions metric targetPartials)
-    (sourceExpressions : Expressions nativeMetric sourcePartials)
-    (targetFactor : Field.DeterminantFactor.Factorization metric parameter targetDensity)
-    (sourceFactor : Field.DeterminantFactor.Factorization nativeMetric parameter sourceDensity)
-    {sourceCurve targetCurve : RationalCurve}
-    (sourceDifferential : sourceCurve.Differential) (targetDifferential : targetCurve.Differential)
-    (sourceAcceleration : sourceDifferential.tangentCurve.Differential)
-    (targetAcceleration : targetDifferential.tangentCurve.Differential)
-    (sourceStart sourceStop targetStart targetStop : Rational)
-    (sourceProgram targetProgram : RefinementProgram)
-    (unitMap : Rational → Rational := fun unit => 1 - unit)
-    (unitTangent : Rational → Rational := fun _ => -1) where
-  /-- The original chart transition along the paired physical curves. -/
-  map : Point.RationalMap
-  /-- The same transition's retained first and second partial bank. -/
-  mapExpressions : Point.RationalMap.Expressions map
-  /-- The actual pullback of the original target metric through that transition. -/
-  pullback : Field.Pullback metric mapExpressions
-  /-- The original pullback metric's retained partial expressions. -/
-  pullbackPartials : Field.Expressions pullback.source
-  /-- The same pullback's retained connection expressions. -/
-  pullbackExpressions : Expressions pullback.source pullbackPartials
-  /-- The retained pullback density expression in the same quadratic parameter. -/
-  pullbackDensity : RationalFunction 2
-  /-- The original pullback determinant factorization. -/
-  pullbackFactor : Field.DeterminantFactor.Factorization pullback.source parameter pullbackDensity
-  /-- The source's actual reversed chronological parameter. -/
-  sourceTimes : Rational → Rational
-  /-- The target's actual forward chronological parameter. -/
-  targetTimes : Rational → Rational
-  /-- The original physical points in the source chart. -/
-  points : Rational → Point Rational
-  /-- The source parameter retains its actual interval and reversal. -/
-  sourceTimeOriginal : ∀ unit, sourceStart + (sourceStop - sourceStart) * unitMap unit = sourceTimes unit
-  /-- The target parameter retains its actual forward interval. -/
-  targetTimeOriginal : ∀ unit, targetStart + (targetStop - targetStart) * unit = targetTimes unit
-  /-- The actual transition is admitted at every retained source point. -/
-  mapDomains : ∀ unit, 0 ≤ unit → unit ≤ 1 → mapExpressions.Admitted (points unit)
-  /-- The same transition's original pointwise Jacobian and second derivative caches. -/
-  mapData : ∀ unit lower upper,
-    Point.RationalMap.Differential mapExpressions (points unit) (mapDomains unit lower upper)
-  /-- The original target metric is admitted at each actual transition image. -/
-  targetDomains : ∀ unit lower upper, metric.Admitted (mapData unit lower upper).image
-  /-- The original native metric is admitted at each actual source point. -/
-  sourceDomains : ∀ unit, 0 ≤ unit → unit ≤ 1 → nativeMetric.Admitted (points unit)
-  /-- The retained target metric data belong to those same image points. -/
-  targetData : ∀ unit lower upper,
-    Field.Differential metric (mapData unit lower upper).image (targetDomains unit lower upper)
-  /-- The retained native metric data belong to those same source points. -/
-  sourceData : ∀ unit lower upper,
-    Field.Differential nativeMetric (points unit) (sourceDomains unit lower upper)
-  /-- The actual pullback is admitted at each original source point. -/
-  pullbackDomains : ∀ unit, 0 ≤ unit → unit ≤ 1 → pullback.source.Admitted (points unit)
-  /-- The independent pullback metric data retain their own original admission. -/
-  pullbackData : ∀ unit lower upper,
-    Field.Differential pullback.source (points unit) (pullbackDomains unit lower upper)
-  /-- The original pullback pointwise connections. -/
-  pullbackConnections : ∀ unit lower upper, Connection (pullbackData unit lower upper)
-  /-- The pullback pointwise data retain their original partial expressions. -/
-  pullbackRetained : ∀ unit lower upper, (pullbackData unit lower upper).expressions = pullbackPartials
-  /-- The actual native and pullback metric forms agree at the same point. -/
-  sourceForms : ∀ unit lower upper, (sourceData unit lower upper).form = (pullbackData unit lower upper).form
-  /-- Their actual first metric jets agree in each coordinate direction. -/
-  sourceFirsts : ∀ unit lower upper direction,
-    (sourceData unit lower upper).first.get direction = (pullbackData unit lower upper).first.get direction
-  /-- The retained pullback density excludes its denominator at every actual source point. -/
-  pullbackDefined : ∀ unit, 0 ≤ unit → unit ≤ 1 → pullbackDensity.Defined (Point.environment (points unit))
-  /-- The retained pullback density is positive at each actual source point. -/
-  pullbackPositive : ∀ unit, 0 ≤ unit → unit ≤ 1 → 0 < pullbackDensity.eval (Point.environment (points unit))
-  /-- The original target pointwise connections. -/
-  targetConnections : ∀ unit lower upper, Connection (targetData unit lower upper)
-  /-- The independent original native pointwise connections. -/
-  sourceConnections : ∀ unit lower upper, Connection (sourceData unit lower upper)
-  /-- The target pointwise data retain their original partial expressions. -/
-  targetRetained : ∀ unit lower upper, (targetData unit lower upper).expressions = targetPartials
-  /-- The native pointwise data retain their original partial expressions. -/
-  sourceRetained : ∀ unit lower upper, (sourceData unit lower upper).expressions = sourcePartials
-  /-- The original target density is defined at every actual transition image. -/
-  targetDefined : ∀ unit lower upper, targetDensity.Defined (Point.environment (mapData unit lower upper).image)
-  /-- The original native density is defined at every actual source point. -/
-  sourceDefined : ∀ unit, 0 ≤ unit → unit ≤ 1 → sourceDensity.Defined (Point.environment (points unit))
-  /-- The original target density is positive at every actual transition image. -/
-  targetPositive : ∀ unit lower upper, 0 < targetDensity.eval (Point.environment (mapData unit lower upper).image)
-  /-- The original native density is positive at every actual source point. -/
-  sourcePositive : ∀ unit, 0 ≤ unit → unit ≤ 1 → 0 < sourceDensity.eval (Point.environment (points unit))
-  /-- The actual retained transition preserves orientation. -/
-  orientation : ∀ unit lower upper, 0 < (mapData unit lower upper).factor
-  /-- The original change of speed between the two retained curve parameters. -/
-  speeds : Rational → Rational
-  /-- Its genuine derivative in the source curve parameter. -/
-  speedDerivatives : Rational → Rational
-  /-- The original speed excludes zero throughout the retained interval. -/
-  speedNonzero : ∀ unit, 0 ≤ unit → unit ≤ 1 → speeds unit ≠ 0
-  /-- The two original signed interval widths have their actual reversing relation. -/
-  widths : ∀ unit, 0 ≤ unit → unit ≤ 1 →
-    speeds unit * (targetStop - targetStart) = unitTangent unit * (sourceStop - sourceStart)
-  /-- The original source curve excludes its denominator at the reversed parameter. -/
-  sourceDefinedCurve : ∀ unit, 0 ≤ unit → unit ≤ 1 → sourceCurve.denominatorAt (sourceTimes unit) ≠ 0
-  /-- The original target curve excludes its denominator at the forward parameter. -/
-  targetDefinedCurve : ∀ unit, 0 ≤ unit → unit ≤ 1 → targetCurve.denominatorAt (targetTimes unit) ≠ 0
-  /-- The actual source curve reads the same retained source point. -/
-  sourcePoint : ∀ unit, 0 ≤ unit → unit ≤ 1 →
-    (⟨(sourceCurve.point (sourceTimes unit)).re, (sourceCurve.point (sourceTimes unit)).im⟩ : Point Rational) =
-      points unit
-  /-- The actual target curve reads the same retained transition image. -/
-  targetPoint : ∀ unit lower upper,
-    (⟨(targetCurve.point (targetTimes unit)).re, (targetCurve.point (targetTimes unit)).im⟩ : Point Rational) =
-      (mapData unit lower upper).image
-  /-- The original first curve jets obey the actual chart and speed change. -/
-  velocities : ∀ unit lower upper,
-    (⟨(targetDifferential.tangent (targetTimes unit)).re,
-      (targetDifferential.tangent (targetTimes unit)).im⟩ : Point Rational) =
-      transform (mapData unit lower upper).jacobian
-        ⟨speeds unit * (sourceDifferential.tangent (sourceTimes unit)).re,
-          speeds unit * (sourceDifferential.tangent (sourceTimes unit)).im⟩
-  /-- The original second curve jets obey the full chart and varying-speed chain rule. -/
-  accelerations : ∀ unit lower upper,
-    (⟨(targetAcceleration.tangent (targetTimes unit)).re,
-      (targetAcceleration.tangent (targetTimes unit)).im⟩ : Point Rational) =
-      (mapData unit lower upper).pushforwardDerivative
-        ⟨speeds unit * (sourceDifferential.tangent (sourceTimes unit)).re,
-          speeds unit * (sourceDifferential.tangent (sourceTimes unit)).im⟩
-        ⟨speeds unit * (sourceDifferential.tangent (sourceTimes unit)).re,
-          speeds unit * (sourceDifferential.tangent (sourceTimes unit)).im⟩
-        ⟨speeds unit * speeds unit * (sourceAcceleration.tangent (sourceTimes unit)).re +
-            speedDerivatives unit * (sourceDifferential.tangent (sourceTimes unit)).re,
-          speeds unit * speeds unit * (sourceAcceleration.tangent (sourceTimes unit)).im +
-            speedDerivatives unit * (sourceDifferential.tangent (sourceTimes unit)).im⟩
-  /-- The original source programme admits its actual native intrinsic coefficient. -/
-  sourceAdmitted : sourceProgram.Admits
-    (Geodesic.curveExpression sourceFactor sourceExpressions sourceDifferential sourceAcceleration
-      sourceStart sourceStop)
-  /-- The original target programme admits its actual intrinsic coefficient. -/
-  targetAdmitted : targetProgram.Admits
-    (Geodesic.curveExpression targetFactor targetExpressions targetDifferential targetAcceleration
-      targetStart targetStop)
 
 namespace ChartedReversal
 
-variable {metric nativeMetric : Field} {parameter : Rational}
-  {targetDensity sourceDensity : RationalFunction 2}
-  {targetPartials : Field.Expressions metric} {sourcePartials : Field.Expressions nativeMetric}
-  {targetExpressions : Expressions metric targetPartials} {sourceExpressions : Expressions nativeMetric sourcePartials}
-  {targetFactor : Field.DeterminantFactor.Factorization metric parameter targetDensity}
-  {sourceFactor : Field.DeterminantFactor.Factorization nativeMetric parameter sourceDensity}
-  {sourceCurve targetCurve : RationalCurve}
-  {sourceDifferential : sourceCurve.Differential} {targetDifferential : targetCurve.Differential}
-  {sourceAcceleration : sourceDifferential.tangentCurve.Differential}
-  {targetAcceleration : targetDifferential.tangentCurve.Differential}
-  {sourceStart sourceStop targetStart targetStop : Rational}
-  {sourceProgram targetProgram : RefinementProgram}
+variable {sourceProgram targetProgram : RefinementProgram}
 
 /-- Derive zero for the two original complete observations from their retained charted reverse jets.
 
@@ -860,21 +864,8 @@ def zero (input : ChartedReversal targetExpressions sourceExpressions targetFact
     (sourceObservation : sourceProgram.Observation) (targetObservation : targetProgram.Observation) :
     Equivalence.NamedEquivalent (CoherentNamed.add sourceObservation.output targetObservation.output).name
       (CoherentNamed.Coherence.exact 0).name :=
-  reverse_zero (pullbackExpressions := input.pullbackExpressions) (pullbackFactor := input.pullbackFactor)
-    (pullbackDomains := input.pullbackDomains) (pullbackData := input.pullbackData)
-    (pullbackConnections := input.pullbackConnections) (pullbackRetained := input.pullbackRetained)
-    (sourceForms := input.sourceForms) (sourceFirsts := input.sourceFirsts)
-    (pullbackDefined := input.pullbackDefined) (pullbackPositive := input.pullbackPositive)
-    input.pullback targetExpressions sourceExpressions targetFactor sourceFactor
-    sourceDifferential targetDifferential sourceAcceleration targetAcceleration
-    sourceStart sourceStop targetStart targetStop input.sourceTimes input.targetTimes input.points
-    input.sourceTimeOriginal input.targetTimeOriginal input.mapDomains input.mapData input.targetDomains
-    input.sourceDomains input.targetData input.sourceData input.targetConnections input.sourceConnections
-    input.targetRetained input.sourceRetained input.targetDefined input.sourceDefined
-    input.targetPositive input.sourcePositive input.orientation input.speeds input.speedDerivatives
-    input.speedNonzero input.widths input.sourceDefinedCurve input.targetDefinedCurve input.sourcePoint
-    input.targetPoint input.velocities input.accelerations sourceProgram targetProgram
-    input.sourceAdmitted input.targetAdmitted sourceObservation targetObservation
+  reverse_zero input.transport sourceProgram targetProgram input.sourceAdmitted input.targetAdmitted
+    sourceObservation targetObservation
 
 /-- Genuine descending unit parameters cancel the original admitted source observations.
 
@@ -900,21 +891,7 @@ def parameterized_zero (unitMap unitTangent : Rational → Rational)
     (sourceObservation : sourceProgram.Observation) (targetObservation : targetProgram.Observation) :
     Equivalence.NamedEquivalent (CoherentNamed.add sourceObservation.output targetObservation.output).name
       (CoherentNamed.Coherence.exact 0).name :=
-  reverse_parameterized_zero
-    (pullbackExpressions := input.pullbackExpressions) (pullbackFactor := input.pullbackFactor)
-    (pullbackDomains := input.pullbackDomains) (pullbackData := input.pullbackData)
-    (pullbackConnections := input.pullbackConnections) (pullbackRetained := input.pullbackRetained)
-    (sourceForms := input.sourceForms) (sourceFirsts := input.sourceFirsts)
-    (pullbackDefined := input.pullbackDefined) (pullbackPositive := input.pullbackPositive)
-    input.pullback targetExpressions sourceExpressions targetFactor sourceFactor
-    sourceDifferential targetDifferential sourceAcceleration targetAcceleration
-    sourceStart sourceStop targetStart targetStop unitMap unitTangent input.sourceTimes input.targetTimes input.points
-    input.sourceTimeOriginal input.targetTimeOriginal input.mapDomains input.mapData input.targetDomains
-    input.sourceDomains input.targetData input.sourceData input.targetConnections input.sourceConnections
-    input.targetRetained input.sourceRetained input.targetDefined input.sourceDefined
-    input.targetPositive input.sourcePositive input.orientation input.speeds input.speedDerivatives
-    input.speedNonzero input.widths input.sourceDefinedCurve input.targetDefinedCurve input.sourcePoint
-    input.targetPoint input.velocities input.accelerations sourceProgram targetProgram
+  reverse_parameterized_zero input.transport sourceProgram targetProgram
     input.sourceAdmitted input.targetAdmitted initial terminal inside tangentBound displacementBound remainderBound
     tangentNonnegative remainderNonnegative tangent_le displacement remainder sourceObservation targetObservation
 
@@ -942,21 +919,8 @@ def parameterized_equivalent {unitMap unitTangent : Rational → Rational}
   input.sourceAdmitted.reparameterization_output_equivalent_ofObservations input.targetAdmitted unitMap unitTangent
     initial terminal inside tangentBound displacementBound remainderBound tangentNonnegative remainderNonnegative
     tangent_le displacement remainder
-    (parameterized_coefficient
-      (pullbackExpressions := input.pullbackExpressions) (pullbackFactor := input.pullbackFactor)
-      (pullbackDomains := input.pullbackDomains) (pullbackData := input.pullbackData)
-      (pullbackConnections := input.pullbackConnections) (pullbackRetained := input.pullbackRetained)
-      (sourceForms := input.sourceForms) (sourceFirsts := input.sourceFirsts)
-      (pullbackDefined := input.pullbackDefined) (pullbackPositive := input.pullbackPositive)
-      input.pullback targetExpressions sourceExpressions targetFactor sourceFactor
-      sourceDifferential targetDifferential sourceAcceleration targetAcceleration
-      sourceStart sourceStop targetStart targetStop unitMap unitTangent input.sourceTimes input.targetTimes input.points
-      input.sourceTimeOriginal input.targetTimeOriginal input.mapDomains input.mapData input.targetDomains
-      input.sourceDomains input.targetData input.sourceData input.targetConnections input.sourceConnections
-      input.targetRetained input.sourceRetained input.targetDefined input.sourceDefined
-      input.targetPositive input.sourcePositive input.orientation input.speeds input.speedDerivatives
-      input.speedNonzero input.widths input.sourceDefinedCurve input.targetDefinedCurve input.sourcePoint
-      input.targetPoint input.velocities input.accelerations)
+    (parameterized_coefficient (targetExpressions := targetExpressions) (sourceExpressions := sourceExpressions)
+      (targetFactor := targetFactor) (sourceFactor := sourceFactor) input.transport)
     sourceObservation targetObservation
 
 /-- Adopt a separately admitted source programme while retaining the original charted reversal.
@@ -978,7 +942,7 @@ def withSource {unitMap unitTangent : Rational → Rational}
     ChartedReversal targetExpressions sourceExpressions targetFactor sourceFactor
       sourceDifferential targetDifferential sourceAcceleration targetAcceleration
       sourceStart sourceStop targetStart targetStop replacement targetProgram unitMap unitTangent :=
-  ⟨⟨input, rfl⟩, { input with sourceAdmitted := admitted }⟩
+  ⟨⟨input, rfl⟩, { transport := input.transport, sourceAdmitted := admitted, targetAdmitted := input.targetAdmitted }⟩
 
 /-- Source-programme adoption preserves the original parent and its complete pointwise geometry caches. -/
 theorem withSource_original {unitMap unitTangent : Rational → Rational}
@@ -990,18 +954,12 @@ theorem withSource_original {unitMap unitTangent : Rational → Rational}
       (Geodesic.curveExpression sourceFactor sourceExpressions sourceDifferential sourceAcceleration
         sourceStart sourceStop)) :
     (input.withSource replacement admitted).1.val = input ∧
-      (input.withSource replacement admitted).2.map = input.map ∧
-      HEq (input.withSource replacement admitted).2.mapExpressions input.mapExpressions ∧
-      HEq (input.withSource replacement admitted).2.pullback input.pullback ∧
-      HEq (input.withSource replacement admitted).2.mapData input.mapData ∧
-      HEq (input.withSource replacement admitted).2.targetData input.targetData ∧
-      HEq (input.withSource replacement admitted).2.sourceData input.sourceData ∧
-      HEq (input.withSource replacement admitted).2.pullbackData input.pullbackData ∧
-      (input.withSource replacement admitted).2.speeds = input.speeds ∧
-      (input.withSource replacement admitted).2.speedDerivatives = input.speedDerivatives := by
-  exact ⟨rfl, rfl, HEq.rfl, HEq.rfl, HEq.rfl, HEq.rfl, HEq.rfl, HEq.rfl, rfl, rfl⟩
+      (input.withSource replacement admitted).2.transport = input.transport :=
+  ⟨rfl, rfl⟩
 
 end ChartedReversal
+
+end Charted
 
 end Purelib.Geometry.Plane.Metric.Connection.Geodesic.Source
 

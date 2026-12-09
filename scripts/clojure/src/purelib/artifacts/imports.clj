@@ -19,7 +19,7 @@
 (defonce ^:private ^ConcurrentHashMap shared-extra-cache (ConcurrentHashMap.))
 
 (defn- cache-put! [^ConcurrentHashMap cache key value]
-  (when (< (.size cache) 32768)
+  (when (< (.size cache) 65536)
     (.putIfAbsent cache key value))
   value)
 
@@ -49,7 +49,7 @@
                  :package-roots (HashMap.))
     *default-open-region* (assoc :open-region *default-open-region*)))
 
-(defn- find-olean-with-cache [search ^HashMap pkg-cache module-name]
+(defn- find-olean-with-cache [search ^java.util.Map pkg-cache module-name]
   (let [components (names/parse module-name)]
     (b/require! (and (seq components) (every? #(= 1 (first %)) components)) "ill-formed import module name")
     (let [^String package (second (first components))
@@ -64,8 +64,9 @@
       (str (reduce (fn [^Path path [_ component]] (.resolve path ^String component))
                    root (butlast components)) "/" (second (last components)) ".olean"))))
 
-(defn find-olean [search module-name]
-  (find-olean-with-cache search nil module-name))
+(defn find-olean
+  ([search module-name] (find-olean-with-cache search nil module-name))
+  ([search pkg-cache module-name] (find-olean-with-cache search pkg-cache module-name)))
 
 (defn import-name [^purelib.artifacts.bytes.Parts parts pool pointer]
   (let [^HashMap cache (.-names parts) active (HashSet.)]

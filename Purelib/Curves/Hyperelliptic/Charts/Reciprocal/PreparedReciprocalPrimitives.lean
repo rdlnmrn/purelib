@@ -564,39 +564,84 @@ theorem finish_inside (covered : CoveredPrefix
 end CoveredPrefix
 
 set_option genInjectivity false in
+/-- Inverse accuracy, readback and primitive-comparison laws for a prepared reciprocal primitive. -/
+structure PreparedLaws (patch : Patch parent boundary attached count) (inverseTarget : Rational)
+    (index : Nat)
+    (model : PrimitiveModel patch.patch index (differentialNumerator
+      (HyperellipticReciprocal.reversedDifferential differential)))
+    (covered : CoveredPrefix patch) (value source : Basic.Canonical) (error : Rational) : Prop where
+  /-- The retained inverse-model geometric error is strictly below the original request target. -/
+  inverse_accurate : quarterRadius patch.patch.inverseErrorScale index < inverseTarget
+  /-- The cached value equals the original retained primitive increment. -/
+  value_eq : value = increment model covered.fraction
+  /-- The cached source value equals the original prefix-cell integral sample. -/
+  source_eq : source = (prefixCell parent covered.fraction).integralSample
+  /-- The cached allowance is the Taylor, inversion and coefficient-error expression on the prefix movement. -/
+  error_eq : error = (4 * model.primitive.remainderBound + 2 * Norm.Basic.normSq parent.center.value) *
+      Norm.Basic.normSq (parent.edge.point covered.fraction - parent.edge.point 0) ^ 2 +
+    4 * patch.coefficientError index *
+      Norm.Basic.normSq (parent.edge.point covered.fraction - parent.edge.point 0)
+  /-- The cached primitive and source samples differ within the retained squared-norm allowance. -/
+  close : Norm.Basic.normSq (value - source) ≤ error
+
+set_option genInjectivity false in
 /-- Executable local data with cached source and primitive samples and an exactly certified error. `inverseTarget`
 controls the inverse-root model, not the entire path integral: source model error is still paid below. -/
 structure Prepared (patch : Patch parent boundary
   attached count) (inverseTarget : Rational) where
-  /-- The retained inverse-root refinement index selected for the original positive target. -/ index : Nat
-  /-- The retained inverse-model geometric error is strictly below the original request target. -/ inverse_accurate :
-    quarterRadius patch.patch.inverseErrorScale index < inverseTarget
-  /-- The cached primitive polynomial at the retained inverse-root refinement index. -/ model :
-    PrimitiveModel patch.patch index (differentialNumerator
+  /-- The retained inverse-root refinement index selected for the original positive target. -/
+  index : Nat
+  /-- The cached primitive polynomial at the retained inverse-root refinement index. -/
+  model : PrimitiveModel patch.patch index (differentialNumerator
     (HyperellipticReciprocal.reversedDifferential differential))
-  /-- The retained positive source prefix whose entire reciprocal image belongs to the original patch. -/ covered :
-    CoveredPrefix patch
-  /-- The cached negatively oriented reciprocal primitive increment over the retained prefix. -/ value :
-    Basic.Canonical
-  /-- The cached value equals the original retained primitive increment. -/ value_eq : value =
-    increment model covered.fraction
-  /-- The cached original constant-cell sample on the retained source prefix. -/ source : Basic.Canonical
-  /-- The cached source value equals the original prefix-cell integral sample. -/ source_eq : source =
-    (prefixCell parent
-    covered.fraction).integralSample
-  /-- The cached quantitative primitive and source comparison allowance. -/ error : Rational
-  /-- The cached allowance is exactly the Taylor, inversion and coefficient-error expression on the original prefix
-    movement. -/ error_eq : error = (4 * model.primitive.remainderBound + 2 * Norm.Basic.normSq
-    parent.center.value) *
-      Norm.Basic.normSq (parent.edge.point covered.fraction - parent.edge.point 0) ^ 2 +
-    4 * patch.coefficientError index * Norm.Basic.normSq (parent.edge.point covered.fraction -
-      parent.edge.point 0)
-  /-- The cached primitive and source samples differ within the retained squared-norm allowance. -/ close :
-    Norm.Basic.normSq (value - source) ≤ error
+  /-- The retained positive source prefix whose entire reciprocal image belongs to the original patch. -/
+  covered : CoveredPrefix patch
+  /-- The cached negatively oriented reciprocal primitive increment over the retained prefix. -/
+  value : Basic.Canonical
+  /-- The cached original constant-cell sample on the retained source prefix. -/
+  source : Basic.Canonical
+  /-- The cached quantitative primitive and source comparison allowance. -/
+  error : Rational
+  /-- Inverse accuracy, readback and primitive-comparison laws for the prepared primitive. -/
+  laws : PreparedLaws patch inverseTarget index model covered value source error
 
 constructive_injectivity Prepared
 
 namespace Prepared
+
+/-- The retained inverse-model geometric error is strictly below the original request target. -/
+theorem inverse_accurate {patch : Patch parent boundary attached count} {inverseTarget : Rational}
+    (prepared : Prepared patch inverseTarget) :
+    quarterRadius patch.patch.inverseErrorScale prepared.index < inverseTarget :=
+  prepared.laws.inverse_accurate
+
+/-- The cached value equals the original retained primitive increment. -/
+theorem value_eq {patch : Patch parent boundary attached count} {inverseTarget : Rational}
+    (prepared : Prepared patch inverseTarget) :
+    prepared.value = increment prepared.model prepared.covered.fraction :=
+  prepared.laws.value_eq
+
+/-- The cached source value equals the original prefix-cell integral sample. -/
+theorem source_eq {patch : Patch parent boundary attached count} {inverseTarget : Rational}
+    (prepared : Prepared patch inverseTarget) :
+    prepared.source = (prefixCell parent prepared.covered.fraction).integralSample :=
+  prepared.laws.source_eq
+
+/-- The cached allowance is the Taylor, inversion and coefficient-error expression on the prefix movement. -/
+theorem error_eq {patch : Patch parent boundary attached count} {inverseTarget : Rational}
+    (prepared : Prepared patch inverseTarget) :
+    prepared.error = (4 * prepared.model.primitive.remainderBound +
+        2 * Norm.Basic.normSq parent.center.value) *
+        Norm.Basic.normSq (parent.edge.point prepared.covered.fraction - parent.edge.point 0) ^ 2 +
+      4 * patch.coefficientError prepared.index *
+        Norm.Basic.normSq (parent.edge.point prepared.covered.fraction - parent.edge.point 0) :=
+  prepared.laws.error_eq
+
+/-- The cached primitive and source samples differ within the retained squared-norm allowance. -/
+theorem close {patch : Patch parent boundary attached count} {inverseTarget : Rational}
+    (prepared : Prepared patch inverseTarget) :
+    Norm.Basic.normSq (prepared.value - prepared.source) ≤ prepared.error :=
+  prepared.laws.close
 
 /-- Both the inverse polynomial and the actual covered prefix are acquired internally from the attached occurrence. No
 successful scan, exact root or caller endpoint-containment certificate is required. -/
@@ -610,21 +655,19 @@ successful scan, exact root or caller endpoint-containment certificate is requir
   let movement := Norm.Basic.normSq (parent.edge.point covered.fraction - parent.edge.point 0)
   exact
     { index := index
-      inverse_accurate := patch.patch.requestIndex_accurate inverseTarget positive
       model := model
       covered := covered
-      value := increment model
-        covered.fraction
-      value_eq := rfl
-      source := (prefixCell parent
-        covered.fraction).integralSample
-      source_eq := rfl
+      value := increment model covered.fraction
+      source := (prefixCell parent covered.fraction).integralSample
       error := (4 * model.primitive.remainderBound + 2 * Norm.Basic.normSq parent.center.value) *
-        movement ^ 2 +
-        4 * patch.coefficientError index * movement
-      error_eq := rfl
-      close := increment_error model
-        covered.fraction ⟨covered.positive.le, covered.upper⟩ covered.finish_inside }
+        movement ^ 2 + 4 * patch.coefficientError index * movement
+      laws :=
+        { inverse_accurate := patch.patch.requestIndex_accurate inverseTarget positive
+          value_eq := rfl
+          source_eq := rfl
+          error_eq := rfl
+          close := increment_error model
+            covered.fraction ⟨covered.positive.le, covered.upper⟩ covered.finish_inside } }
 
 end Prepared
 end Patch

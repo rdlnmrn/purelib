@@ -47,20 +47,10 @@ variable {metric : Field} {partials : Field.Expressions metric}
     triangle.edgeCovariantCoefficient connection position time
 
 set_option genInjectivity false in
-/-- Uniform bounds for the original quotient, determinant and weighted geodesic coefficient.
-
-The quotient and determinant ceilings apply along the actual directed
-unit edge. The weighted magnitude and unit-clock slope are independent
-of the selected period grid.
--/
-public structure EdgeGeodesicBounds (triangle : Triangle)
-    (connection : Connection.Expressions metric partials) (position : Fin 3) where
-  /-- The upper bound on the absolute unweighted covariant coefficient. -/
-  coefficientUpper : Rational
-  /-- The upper bound on the original positive determinant. -/
-  determinantUpper : Rational
-  /-- The upper bounds on absolute weighted readings and unit-clock secants. -/
-  weighted : Horner
+/-- Nonnegativity, pointwise magnitude and unit-clock secant laws for `EdgeGeodesicBounds`. -/
+public structure EdgeGeodesicBoundsLaws (triangle : Triangle)
+    (connection : Connection.Expressions metric partials) (position : Fin 3)
+    (coefficientUpper determinantUpper : Rational) (weighted : Horner) : Prop where
   /-- The unweighted absolute bound is nonnegative. -/
   coefficientNonnegative : 0 ≤ coefficientUpper
   /-- The determinant bound is nonnegative. -/
@@ -83,6 +73,76 @@ public structure EdgeGeodesicBounds (triangle : Triangle)
     Fraction.abs (triangle.edgeGeodesicCoefficient connection grid position first -
       triangle.edgeGeodesicCoefficient connection grid position last) ≤
       weighted.slope * Fraction.abs (first - last)
+
+set_option genInjectivity false in
+/-- Uniform bounds for the original quotient, determinant and weighted geodesic coefficient.
+
+The quotient and determinant ceilings apply along the actual directed
+unit edge. The weighted magnitude and unit-clock slope are independent
+of the selected period grid.
+-/
+public structure EdgeGeodesicBounds (triangle : Triangle)
+    (connection : Connection.Expressions metric partials) (position : Fin 3) where
+  /-- The upper bound on the absolute unweighted covariant coefficient. -/
+  coefficientUpper : Rational
+  /-- The upper bound on the original positive determinant. -/
+  determinantUpper : Rational
+  /-- The upper bounds on absolute weighted readings and unit-clock secants. -/
+  weighted : Horner
+  /-- Nonnegativity, pointwise magnitude and unit-clock secant laws for the retained bounds. -/
+  laws : EdgeGeodesicBoundsLaws triangle connection position coefficientUpper determinantUpper weighted
+
+namespace EdgeGeodesicBounds
+
+variable {triangle : Triangle} {connection : Connection.Expressions metric partials} {position : Fin 3}
+
+/-- The unweighted absolute bound is nonnegative. -/
+public theorem coefficientNonnegative (bounds : triangle.EdgeGeodesicBounds connection position) :
+    0 ≤ bounds.coefficientUpper :=
+  bounds.laws.coefficientNonnegative
+
+/-- The determinant bound is nonnegative. -/
+public theorem determinantNonnegative (bounds : triangle.EdgeGeodesicBounds connection position) :
+    0 ≤ bounds.determinantUpper :=
+  bounds.laws.determinantNonnegative
+
+/-- The weighted absolute bound is nonnegative. -/
+public theorem magnitudeNonnegative (bounds : triangle.EdgeGeodesicBounds connection position) :
+    0 ≤ bounds.weighted.value :=
+  bounds.laws.magnitudeNonnegative
+
+/-- The weighted secant slope is nonnegative. -/
+public theorem slopeNonnegative (bounds : triangle.EdgeGeodesicBounds connection position) :
+    0 ≤ bounds.weighted.slope :=
+  bounds.laws.slopeNonnegative
+
+/-- The original unweighted coefficient fits its absolute bound on the unit clock. -/
+public theorem coefficient_le (bounds : triangle.EdgeGeodesicBounds connection position) :
+    ∀ time, 0 ≤ time → time ≤ 1 →
+      Fraction.abs (triangle.edgeCovariantCoefficient connection position time) ≤ bounds.coefficientUpper :=
+  bounds.laws.coefficient_le
+
+/-- The original physical determinant fits its bound on the unit clock. -/
+public theorem determinant_le (bounds : triangle.EdgeGeodesicBounds connection position) :
+    ∀ time, 0 ≤ time → time ≤ 1 →
+      (metric.formAt (triangle.edge position time)).determinant ≤ bounds.determinantUpper :=
+  bounds.laws.determinant_le
+
+/-- The actual weighted coefficient fits the common bound at every period grid. -/
+public theorem magnitude (bounds : triangle.EdgeGeodesicBounds connection position) :
+    ∀ (grid : Quadrature) (time : Rational), 0 ≤ time → time ≤ 1 →
+      Fraction.abs (triangle.edgeGeodesicCoefficient connection grid position time) ≤ bounds.weighted.value :=
+  bounds.laws.magnitude
+
+/-- The actual weighted secants fit the common slope at every period grid. -/
+public theorem secant (bounds : triangle.EdgeGeodesicBounds connection position) :
+    ∀ (grid : Quadrature) (first last : Rational), 0 ≤ first → first ≤ 1 → 0 ≤ last → last ≤ 1 →
+      Fraction.abs (triangle.edgeGeodesicCoefficient connection grid position first -
+        triangle.edgeGeodesicCoefficient connection grid position last) ≤
+        bounds.weighted.slope * Fraction.abs (first - last) :=
+  bounds.laws.secant
+
+end EdgeGeodesicBounds
 
 /-- Original affine-clock displacement multiplies the largest coordinate speed by the clock difference. -/
 private theorem edgeDistance_le (triangle : Triangle) (position : Fin 3) (first last : Rational) :
@@ -163,8 +223,9 @@ physical coordinate slope to the actual unit clock.
     rw [determinantRead _ inside, raw]
     exact Fraction.Field.mul_comm _ _
   refine ⟨coefficientBounds.val.value, determinantBounds.val.value,
-    ⟨base.val.value, base.val.slope * speed⟩, coefficientBounds.property.1, determinantBounds.property.1,
-    base.property.1, Arithmetic.mul_nonneg_direct base.property.2.1 speedNonnegative, ?_, ?_, ?_, ?_⟩
+    ⟨base.val.value, base.val.slope * speed⟩,
+    ⟨coefficientBounds.property.1, determinantBounds.property.1,
+      base.property.1, Arithmetic.mul_nonneg_direct base.property.2.1 speedNonnegative, ?_, ?_, ?_, ?_⟩⟩
   · intro time lo hi
     have inside := covered time lo hi
     have paid := coefficientBounds.magnitude (tag time) inside

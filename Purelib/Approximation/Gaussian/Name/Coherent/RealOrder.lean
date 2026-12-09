@@ -303,6 +303,22 @@ private theorem sample_close (channel : CoherentNamed) (state : channel.name.pro
   exact ⟨signed.2, signed.1⟩
 
 set_option genInjectivity false in
+/-- One paid comparison-state request and its original channel's sampling floor for a positive strict gap. -/
+structure PaidEndpoint (channel : CoherentNamed) (state : channel.name.process.State)
+    (gap : Rational) (positive : 0 < gap) where
+  /-- The original comparison state receives the retained finite request. -/
+  request : Request (channel.based state) (samplingBudget gap)
+  /-- The request is computed at the original selected state. -/
+  request_eq : request = Request.build (channel.based state)
+    (samplingBudget gap) (samplingBudget_positive positive)
+  /-- The actual original-name sample floor. -/
+  floor : Nat
+  /-- The floor is computed from the original coherence certificate. -/
+  floor_eq : floor = samplingFloor channel (samplingBudget gap)
+
+constructive_injectivity PaidEndpoint
+
+set_option genInjectivity false in
 /-- The actual two paid comparison-state requests and original sampling floors for a strict gap.
 
 Both finite requests retain their selected original states and semantic
@@ -310,26 +326,12 @@ accuracy. Every pair of original named samples beyond the stored floors has
 real-coordinate gap at least half the original positive rational gap.
 -/
 structure PaidReadings {first second : CoherentNamed} (strict : Strict first second) where
-  /-- The original first comparison state receives the retained finite request. -/
-  firstRequest : Request (first.based strict.firstState) (samplingBudget strict.gap)
-  /-- The first request is computed at the original selected state. -/
-  firstRequest_eq : firstRequest = Request.build (first.based strict.firstState)
-    (samplingBudget strict.gap) (samplingBudget_positive strict.positive)
-  /-- The original second comparison state receives the retained finite request. -/
-  secondRequest : Request (second.based strict.secondState) (samplingBudget strict.gap)
-  /-- The second request is computed at the original selected state. -/
-  secondRequest_eq : secondRequest = Request.build (second.based strict.secondState)
-    (samplingBudget strict.gap) (samplingBudget_positive strict.positive)
-  /-- The actual first original-name sample floor. -/
-  firstFloor : Nat
-  /-- The first floor is computed from the first original coherence certificate. -/
-  firstFloor_eq : firstFloor = samplingFloor first (samplingBudget strict.gap)
-  /-- The actual second original-name sample floor. -/
-  secondFloor : Nat
-  /-- The second floor is computed from the second original coherence certificate. -/
-  secondFloor_eq : secondFloor = samplingFloor second (samplingBudget strict.gap)
+  /-- Paid request and original sampling floor for the first channel. -/
+  firstSide : PaidEndpoint first strict.firstState strict.gap strict.positive
+  /-- Paid request and original sampling floor for the second channel. -/
+  secondSide : PaidEndpoint second strict.secondState strict.gap strict.positive
   /-- Every pair of later original samples exposes at least half the original positive gap. -/
-  separated : ∀ firstIndex secondIndex, firstFloor ≤ firstIndex → secondFloor ≤ secondIndex →
+  separated : ∀ firstIndex secondIndex, firstSide.floor ≤ firstIndex → secondSide.floor ≤ secondIndex →
     strict.gap / 2 ≤ ((Name.Sampling.approximation second.name).sample secondIndex).re -
       ((Name.Sampling.approximation first.name).sample firstIndex).re
 
@@ -343,7 +345,7 @@ def paidReadings {first second : CoherentNamed} (strict : Strict first second) :
   let secondRequest := Request.build (second.based strict.secondState) target positive
   let firstFloor := samplingFloor first target
   let secondFloor := samplingFloor second target
-  refine ⟨firstRequest, rfl, secondRequest, rfl, firstFloor, rfl, secondFloor, rfl, ?_⟩
+  refine ⟨⟨firstRequest, rfl, firstFloor, rfl⟩, ⟨secondRequest, rfl, secondFloor, rfl⟩, ?_⟩
   intro firstIndex secondIndex firstLater secondLater
   have firstPossible : first.name.process.Possible strict.firstState firstRequest.reading.value :=
     firstRequest.reading.state.persists firstRequest.reading.possible

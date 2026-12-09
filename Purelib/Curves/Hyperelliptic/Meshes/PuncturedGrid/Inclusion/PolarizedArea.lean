@@ -25,7 +25,7 @@ import Purelib.Topology.Mesh.RetracingWords
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewingRetraction
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.BilinearArea
-import Purelib.Topology.Surface.Boundary.PolarizedWordArea
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
@@ -76,7 +76,7 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms (Pr
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.PairedArea (resplitInternalArea resplitReadings)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.BilinearArea (resplitResidual)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearIdentity
-open Purelib.Topology.Surface.Boundary.PolarizedWordArea
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea
 
 open Purelib.Topology.Surface.Sewing.SewingRetraction (wordValue)
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)

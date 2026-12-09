@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
 public import Purelib.Riemann.Paths.ClearBoxPaths.Distance
 public import Purelib.Data.Rat.AccuracyRequest
-public import Purelib.Approximation.Rational.Geometric.Search
+import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Coordinates
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring

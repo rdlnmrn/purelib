@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Radial.FactorAllocation.Coefficient
-public import Purelib.Geometry.Rational.Box.Square.Centered.Nesting
-public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Refinement
+import Purelib.Geometry.Rational.Box.Square.Centered.Nesting
+import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Refinement
 import Purelib.Geometry.Rational.Box.Square.Centered.Separation.Bounds
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Parameter.Bounds
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Ordinate
@@ -122,8 +122,8 @@ theorem nonnegative : 0 ≤ retained.cache.value ∧ 0 ≤ retained.cache.slope 
 theorem fine_bounds_le {data : Waist.Differential.Bounds.Data site parameter differential}
     (bounds : Transport.Spatial.Factors.Coefficient.Bounds data anchor)
     (paid : (fine - reference) ^ 2 ≤ quarterRadius 1 7) :
-    bounds.value ≤ data.scaleNorm * retained.cache.value ∧
-      bounds.slope ≤ data.scaleNorm * retained.cache.slope := by
+    bounds.value ≤ data.scaleNorm.value * retained.cache.value ∧
+      bounds.slope ≤ data.scaleNorm.value * retained.cache.slope := by
   have refined := sourceBox_refines anchor reference paid
   have known := Box.denseHornerNormBounds_mono differential.numerator refined
   rewrite [← bounds.cache_eq, ← retained.cache_eq] at known

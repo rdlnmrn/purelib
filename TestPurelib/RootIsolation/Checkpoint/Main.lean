@@ -1,40 +1,40 @@
 module
 
 import Purelib.System.IO
-public import TestPurelib.RootIsolation.Newton.InitialSeeds
+import TestPurelib.RootIsolation.Newton.InitialSeeds
 import Purelib.System.FilePath
 
 import Purelib.Data.Json.Codec
 import Purelib.Data.Json.Basic
 import Purelib.Data.String.Basic
 
-public import TestPurelib.RootIsolation.Checkpoint.NewtonStages
-public import TestPurelib.RootIsolation.Checkpoint.Winding
-public import TestPurelib.Polynomial.SeparatedQuadratic
-public import TestPurelib.Polynomial.Elimination.Separated.Computation
-public import TestPurelib.Polynomial.Elimination.Separated.Replay
-public import TestPurelib.Polynomial.Elimination.Separated.Cubic
-public import TestPurelib.Polynomial.Dense.Rational.DivisionCodec
-public import TestPurelib.Polynomial.Dense.Rational.Evaluation
-public import TestPurelib.Data.String.Parsing
-public import TestPurelib.Data.String.Regression
-public import TestPurelib.RootIsolation.Checkpoint.Multiplicity
-public import TestPurelib.Data.Nat.Decimal
-public import TestPurelib.Data.Nat.GCD.Scalar
-public import TestPurelib.Data.Gaussian.Inverse.Prepared
-public import TestPurelib.Polynomial.Dense.Gaussian.Substitution.Negation
-public import TestPurelib.Approximation.Gaussian.AlgebraicConstruction
-public import TestPurelib.LinearAlgebra.PolynomialMatrix.Pencil
-public import TestPurelib.LinearAlgebra.PolynomialMatrix.Schur
-public import TestPurelib.Polynomial.Elimination.Separated.Adjugate
-public import TestPurelib.Polynomial.Elimination.Axis.Prepared
-public import TestPurelib.Polynomial.Dense.Rational.Bounds.Horner
+import TestPurelib.RootIsolation.Checkpoint.NewtonStages
+import TestPurelib.RootIsolation.Checkpoint.Winding
+import TestPurelib.Polynomial.SeparatedQuadratic
+import TestPurelib.Polynomial.Elimination.Separated.Computation
+import TestPurelib.Polynomial.Elimination.Separated.Replay
+import TestPurelib.Polynomial.Elimination.Separated.Cubic
+import TestPurelib.Polynomial.Dense.Rational.DivisionCodec
+import TestPurelib.Polynomial.Dense.Rational.Evaluation
+import TestPurelib.Data.String.Parsing
+import TestPurelib.Data.String.Regression
+import TestPurelib.RootIsolation.Checkpoint.Multiplicity
+import TestPurelib.Data.Nat.Decimal
+import TestPurelib.Data.Nat.GCD.Scalar
+import TestPurelib.Data.Gaussian.Inverse.Prepared
+import TestPurelib.Polynomial.Dense.Gaussian.Substitution.Negation
+import TestPurelib.Approximation.Gaussian.AlgebraicConstruction
+import TestPurelib.LinearAlgebra.PolynomialMatrix.Pencil
+import TestPurelib.LinearAlgebra.PolynomialMatrix.Schur
+import TestPurelib.Polynomial.Elimination.Separated.Adjugate
+import TestPurelib.Polynomial.Elimination.Axis.Prepared
+import TestPurelib.Polynomial.Dense.Rational.Bounds.Horner
 import Init.Prelude
 import Init.System.FilePath
 import Init.System.IO
 import Init.System.IOError
 import TestPurelib.RootIsolation.Checkpoint.Core
-public import TestPurelib.RootIsolation.Checkpoint.GridStages
+import TestPurelib.RootIsolation.Checkpoint.GridStages
 import scripts.checkpoint.Integration
 import scripts.checkpoint.RootRefinement
 
@@ -49,7 +49,7 @@ open TestPurelib.Polynomial.Dense.Rational
 open TestPurelib.Data.Gaussian.Inverse
 open TestPurelib.Data.String
 
-public section
+section
 
 namespace CanonicalIsolationCheckpointHarness
 
@@ -67,7 +67,7 @@ open IntegrationCheckpoint
 
 The fresh-directory protocol retains the tested executable, validates rejected requests and exercises family, frame and
 subdivision checkpoints. -/
-@[expose] def selfTest (directory : System.FilePath) : IO Unit := do
+def selfTest (directory : System.FilePath) : IO Unit := do
   if ← directory.pathExists then throw (IO.userError "self-test requires a fresh artifact directory")
   IO.FS.createDirAll directory
   let copy ← Purelib.System.IO.Process.output
@@ -139,7 +139,7 @@ subdivision checkpoints. -/
 /-- Import only the previous reference and proposal checkpoints into a fresh directory. The shared loader checks every
 consumed request and witness; the original artifact is never modified. Missing old binary provenance is stated
 explicitly and is not inferred from a directory name. -/
-@[expose] def resumeTest (source directory : System.FilePath) (family : Bool := false) : IO Unit := do
+def resumeTest (source directory : System.FilePath) (family : Bool := false) : IO Unit := do
   if ← directory.pathExists then throw (IO.userError "resume-test requires a fresh destination")
   IO.FS.createDirAll directory
   let executable := (← IO.appPath).toString
@@ -193,7 +193,7 @@ Each branch consumes its supplied checkpoint directory, artifact path or
 fixed regression input. Stored rational profiles read the original column
 and coordinate without changing the numerical request.
 -/
-@[expose] unsafe def main (arguments : List String) : IO Unit := do
+public unsafe def main (arguments : List String) : IO Unit := do
   match arguments with
   | ["prepared-inverse-self-test"] => Prepared.check
   | ["prepared-inverse-profile", path] => do

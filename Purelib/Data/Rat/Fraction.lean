@@ -8,8 +8,8 @@ public import Purelib.Data.Nat.GCD.Scalar
 import Purelib.Data.Nat.Division
 public import Purelib.Data.Nat.Divisibility
 -- Exposed normalization also retains signed quotient and divisor certificates.
-public import Purelib.Data.Int.Division
-public import Purelib.Data.Int.Divisibility
+import Purelib.Data.Int.Division
+import Purelib.Data.Int.Divisibility
 import Purelib.Data.Int.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
 

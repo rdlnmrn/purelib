@@ -1,4 +1,5 @@
 module
+import Purelib.Geometry.Space.Tetrahedron.Fiber.Section.Coordinates
 
 public import Purelib.Geometry.Space.Tetrahedron.Fiber.Section.CrossingStripPort
 public import Purelib.Geometry.Space.Box.Partition.Tetrahedra.Port.Edge.SectorArcs

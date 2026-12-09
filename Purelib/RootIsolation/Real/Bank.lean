@@ -1,14 +1,16 @@
 module
 
-public import Purelib.RootIsolation.Real.SlopeHorner
-public import Purelib.RootIsolation.Real.WindingTrack
-public import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealBracket
+public import Purelib.Approximation.Gaussian.Provenance.Algebraic
+public import Purelib.Data.Rat.Interval.Basic
+import Purelib.RootIsolation.Real.SlopeHorner
+import Purelib.RootIsolation.Real.WindingTrack
+import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealBracket
 public import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder
 public import Purelib.Polynomial.Approximation.Gaussian.Residual
-public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Compute
-public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Cofactor
+import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Compute
+import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Cofactor
 public import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
-import Purelib.Approximation.Gaussian.Name.Coherent.Conjugation
+public import Purelib.Approximation.Gaussian.Name.Coherent.Conjugation
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
 import Purelib.Approximation.Gaussian.Name.Coherent.RealProjection
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
@@ -17,7 +19,7 @@ import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
 import Purelib.Polynomial.Approximation.CoherentEvaluation
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Decomposition
-import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
+public import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Rat.Fraction.Field

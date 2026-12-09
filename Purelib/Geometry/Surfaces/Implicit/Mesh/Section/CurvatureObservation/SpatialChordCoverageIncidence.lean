@@ -1,14 +1,18 @@
 module
+public import Purelib.Geometry.Triangles.BoxRefinement.EdgeRecovery
+public import Purelib.Geometry.Triangles.BoxRefinement.EdgePairing
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.CurvatureObservation.SpatialChordCoverageBank
-public import Purelib.Geometry.Triangles.BoxRefinement.EdgePairing.Indexed
+import Purelib.Geometry.Triangles.BoxRefinement.EdgePairing.Indexed
 import Purelib.Data.Fin
 import Purelib.Data.Fin.Check
 import Purelib.Data.List.Filter
 import Purelib.Data.List.Membership
-import Purelib.Data.List.OfFn.Basic
+public import Purelib.Data.List.OfFn.Basic
 import Purelib.Geometry.Triangles.BoxRefinement.RecoverySelection.Occurrence
 import Purelib.Tactic.QuotientFreeOmega
+import Purelib.Geometry.Triangles.BoxRefinement.IncidenceBoundary
+public import Purelib.Geometry.Triangles.BoxRefinement.Incidence
 
 /-! # Original indexed seam and boundary occurrences of the projected section grid -/
 

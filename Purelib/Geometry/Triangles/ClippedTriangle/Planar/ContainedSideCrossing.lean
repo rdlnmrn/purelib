@@ -3,6 +3,7 @@ module
 public import Purelib.Geometry.Triangles.ClippedTriangle.Planar.ContainedBoundaryArea
 import Purelib.Data.List.Map
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Scalar crossings of original side occurrences
 
@@ -16,7 +17,7 @@ namespace Purelib.Geometry.Triangles.ClippedTriangle.Planar
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.List
 open Purelib.Geometry.Triangles
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.Gaussian
 open Purelib.Geometry.Triangles.Crossing

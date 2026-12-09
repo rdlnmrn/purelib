@@ -1,8 +1,10 @@
 module
+import Purelib.Geometry.Triangles.BoxRefinement.FlipIndexed
 
 import Purelib.Geometry.Triangles.ClippedTriangle.Planar.ExposedDisjoint
 import Purelib.Geometry.Triangles.BoxRefinement.CornerClosure
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! Ordinary-import check for original exposed-side occurrence uniqueness. -/
 
@@ -16,7 +18,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.Gaussian
 open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.Crossing.Chain (point)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open Purelib.Geometry.Triangles.ClippedTriangle.Planar
 

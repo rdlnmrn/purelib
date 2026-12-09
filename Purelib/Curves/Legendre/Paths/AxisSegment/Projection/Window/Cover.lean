@@ -779,6 +779,13 @@ theorem subdivisionEndpointPath_refinesAxis {start finish : Gaussian} {segment :
   (separation.subdivisionPath_refinesAxis windows midpoints samples bridges pieces joins).castParameters segment
     separation.subdivisionSource_eq separation.subdivisionTarget_eq
 
+section
+
+attribute [local irreducible]
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
 /-- Complete original preparation caches and the retained certified path at the same original axis endpoints.
 
 The dependent packet retains the shared midpoint samples, cell endpoint
@@ -786,16 +793,25 @@ views, moving bridges, segments and joins from the same supplied window
 cache. The final path has complete readback to the fold of those actual
 stored pieces and comparisons, transported only by endpoint equalities.
 -/
-abbrev PreparedSubdivision {start finish : Gaussian} {segment : AxisSegment start finish} {slope : Coordinate}
-    (separation : ProjectionSeparation segment slope) (windows : SubdivisionWindows separation) :=
-  Σ midpoints : MidpointSamples separation windows,
-  Σ samples : SubdivisionSamples separation windows midpoints,
-  Σ bridges : SubdivisionBridges separation windows,
-  Σ pieces : SubdivisionSegments separation windows midpoints samples bridges,
-  Σ joins : SubdivisionJoins separation windows midpoints samples bridges,
-    {path : Paths.Path (separation.subdivisionSourceFrame windows midpoints samples bridges)
-        (separation.subdivisionTargetFrame windows midpoints samples bridges) //
-      path = separation.subdivisionEndpointPath windows midpoints samples bridges pieces joins}
+structure PreparedSubdivision {start finish : Gaussian} {segment : AxisSegment start finish} {slope : Coordinate}
+    (separation : ProjectionSeparation segment slope) (windows : SubdivisionWindows separation) where
+  /-- Read the actual stored original shared midpoint frames and both neighboring-window views. -/
+  midpoints : MidpointSamples separation windows
+  /-- Read the actual stored original source and target sample views of every ordered cell. -/
+  samples : SubdivisionSamples separation windows midpoints
+  /-- Read the actual stored original source factors and moving owner bridges of every ordered cell. -/
+  bridges : SubdivisionBridges separation windows
+  /-- Read the same original moving segment vector retained by automatic preparation. -/
+  pieces : SubdivisionSegments separation windows midpoints samples bridges
+  /-- Read the same original constant endpoint-comparison vector retained by automatic preparation. -/
+  joins : SubdivisionJoins separation windows midpoints samples bridges
+  /-- Read the actual stored certified path rather than folding or preparing its retained data again. -/
+  path : Paths.Path (separation.subdivisionSourceFrame windows midpoints samples bridges)
+    (separation.subdivisionTargetFrame windows midpoints samples bridges)
+  /-- The stored certified path is the complete original fold of those same retained segments and comparisons. -/
+  path_eq : path = separation.subdivisionEndpointPath windows midpoints samples bridges pieces joins
+
+end
 
 /-- Prepare and retain each original subdivision cache and its folded certified path exactly once.
 
@@ -815,34 +831,6 @@ equality transports its original frames to the original axis parameters.
   ⟨midpoints, samples, bridges, pieces, joins, path, rfl⟩
 
 namespace PreparedSubdivision
-
-/-- Read the actual stored original shared midpoint frames and both neighboring-window views. -/
-@[expose] def midpoints {start finish : Gaussian} {segment : AxisSegment start finish} {slope : Coordinate}
-    {separation : ProjectionSeparation segment slope} {windows : SubdivisionWindows separation}
-    (prepared : PreparedSubdivision separation windows) : MidpointSamples separation windows := prepared.1
-
-/-- Read the actual stored original source and target sample views of every ordered cell. -/
-@[expose] def samples {start finish : Gaussian} {segment : AxisSegment start finish} {slope : Coordinate}
-    {separation : ProjectionSeparation segment slope} {windows : SubdivisionWindows separation}
-    (prepared : PreparedSubdivision separation windows) :
-    SubdivisionSamples separation windows prepared.midpoints := prepared.2.1
-
-/-- Read the actual stored original source factors and moving owner bridges of every ordered cell. -/
-@[expose] def bridges {start finish : Gaussian} {segment : AxisSegment start finish} {slope : Coordinate}
-    {separation : ProjectionSeparation segment slope} {windows : SubdivisionWindows separation}
-    (prepared : PreparedSubdivision separation windows) : SubdivisionBridges separation windows := prepared.2.2.1
-
-/-- Read the same original moving segment vector retained by automatic preparation. -/
-@[expose] def pieces {start finish : Gaussian} {segment : AxisSegment start finish} {slope : Coordinate}
-    {separation : ProjectionSeparation segment slope} {windows : SubdivisionWindows separation}
-    (prepared : PreparedSubdivision separation windows) :
-    SubdivisionSegments separation windows prepared.midpoints prepared.samples prepared.bridges := prepared.2.2.2.1
-
-/-- Read the same original constant endpoint-comparison vector retained by automatic preparation. -/
-@[expose] def joins {start finish : Gaussian} {segment : AxisSegment start finish} {slope : Coordinate}
-    {separation : ProjectionSeparation segment slope} {windows : SubdivisionWindows separation}
-    (prepared : PreparedSubdivision separation windows) :
-    SubdivisionJoins separation windows prepared.midpoints prepared.samples prepared.bridges := prepared.2.2.2.2.1
 
 /-- Read the same original source frame at the original axis source parameter. -/
 @[expose] def sourceFrame {start finish : Gaussian} {segment : AxisSegment start finish} {slope : Coordinate}
@@ -915,19 +903,6 @@ theorem targetFrame_inChart {start finish : Gaussian} {segment : AxisSegment sta
     {separation : ProjectionSeparation segment slope} {windows : SubdivisionWindows separation}
     (prepared : PreparedSubdivision separation windows) : prepared.targetFrame.InChart slope :=
   Paths.Frame.InChart.ofReadings prepared.targetFrame_slope prepared.targetFrame_logicalOrder
-
-/-- Read the actual stored certified path rather than folding or preparing its retained data again. -/
-@[expose] def path {start finish : Gaussian} {segment : AxisSegment start finish} {slope : Coordinate}
-    {separation : ProjectionSeparation segment slope} {windows : SubdivisionWindows separation}
-    (prepared : PreparedSubdivision separation windows) : Paths.Path prepared.sourceFrame prepared.targetFrame :=
-  prepared.2.2.2.2.2.val
-
-/-- The stored certified path is the complete original fold of those same retained segments and comparisons. -/
-theorem path_eq {start finish : Gaussian} {segment : AxisSegment start finish} {slope : Coordinate}
-    {separation : ProjectionSeparation segment slope} {windows : SubdivisionWindows separation}
-    (prepared : PreparedSubdivision separation windows) :
-    prepared.path = separation.subdivisionEndpointPath windows prepared.midpoints prepared.samples prepared.bridges
-      prepared.pieces prepared.joins := prepared.2.2.2.2.2.property
 
 /-- The actual stored separated path has no braid crossings, including every retained owner-comparison step. -/
 theorem path_word_nil {start finish : Gaussian} {segment : AxisSegment start finish} {slope : Coordinate}

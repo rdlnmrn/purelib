@@ -624,97 +624,96 @@ theorem mapped_density_difference_sq_le_of_rational
     {sourceExpressions : Connection.Expressions pullback.source sourcePartials}
     (sourceRoot imageRoot : Box)
     (sourceDet sourceGaussian targetDet targetGaussian : RationalFunction 2)
-    (sourceDN sourceDD sourceGN sourceGD targetDN targetDD targetGN targetGD : Horner)
-    (sourceDNOriginal : sourceDN = Sparse.Bounds.bounds sourceDet.numerator sourceRoot.coordinateSqBound)
-    (sourceDDOriginal : sourceDD = Sparse.Bounds.bounds sourceDet.denominator sourceRoot.coordinateSqBound)
-    (sourceGNOriginal : sourceGN = Sparse.Bounds.bounds sourceGaussian.numerator sourceRoot.coordinateSqBound)
-    (sourceGDOriginal : sourceGD = Sparse.Bounds.bounds sourceGaussian.denominator sourceRoot.coordinateSqBound)
-    (targetDNOriginal : targetDN = Sparse.Bounds.bounds targetDet.numerator imageRoot.coordinateSqBound)
-    (targetDDOriginal : targetDD = Sparse.Bounds.bounds targetDet.denominator imageRoot.coordinateSqBound)
-    (targetGNOriginal : targetGN = Sparse.Bounds.bounds targetGaussian.numerator imageRoot.coordinateSqBound)
-    (targetGDOriginal : targetGD = Sparse.Bounds.bounds targetGaussian.denominator imageRoot.coordinateSqBound)
-    (sourceDetLower sourceGaussianLower sourceFloor targetDetLower targetGaussianLower targetFloor : Rational)
-    (sourceDetPositive : 0 < sourceDetLower) (sourceGaussianPositive : 0 < sourceGaussianLower)
-    (sourceFloorPositive : 0 < sourceFloor) (targetDetPositive : 0 < targetDetLower)
-    (targetGaussianPositive : 0 < targetGaussianLower) (targetFloorPositive : 0 < targetFloor)
-    (sourceReadbacks : ∀ (point : Point Rational) (admitted : pullback.source.Admitted point)
+    (sourceDN sourceDD sourceGN sourceGD targetDN targetDD targetGN targetGD : Horner) :
+    sourceDN = Sparse.Bounds.bounds sourceDet.numerator sourceRoot.coordinateSqBound →
+    sourceDD = Sparse.Bounds.bounds sourceDet.denominator sourceRoot.coordinateSqBound →
+    sourceGN = Sparse.Bounds.bounds sourceGaussian.numerator sourceRoot.coordinateSqBound →
+    sourceGD = Sparse.Bounds.bounds sourceGaussian.denominator sourceRoot.coordinateSqBound →
+    targetDN = Sparse.Bounds.bounds targetDet.numerator imageRoot.coordinateSqBound →
+    targetDD = Sparse.Bounds.bounds targetDet.denominator imageRoot.coordinateSqBound →
+    targetGN = Sparse.Bounds.bounds targetGaussian.numerator imageRoot.coordinateSqBound →
+    targetGD = Sparse.Bounds.bounds targetGaussian.denominator imageRoot.coordinateSqBound →
+    ∀ (sourceDetLower sourceGaussianLower sourceFloor targetDetLower targetGaussianLower targetFloor : Rational),
+    0 < sourceDetLower → 0 < sourceGaussianLower → 0 < sourceFloor →
+    0 < targetDetLower → 0 < targetGaussianLower → 0 < targetFloor →
+    (∀ (point : Point Rational) (admitted : pullback.source.Admitted point)
       (values : Values sourceExpressions point admitted), sourceRoot.Contains ⟨point.x, point.y⟩ →
       sourceDet.eval (Point.environment point) = values.data.form.determinant ∧
-      sourceGaussian.eval (Point.environment point) = values.curvature.gaussian)
-    (targetReadbacks : ∀ (point : Point Rational) (admitted : metric.Admitted point)
+      sourceGaussian.eval (Point.environment point) = values.curvature.gaussian) →
+    (∀ (point : Point Rational) (admitted : metric.Admitted point)
       (values : Values targetExpressions point admitted), imageRoot.Contains ⟨point.x, point.y⟩ →
       targetDet.eval (Point.environment point) = values.data.form.determinant ∧
-      targetGaussian.eval (Point.environment point) = values.curvature.gaussian)
-    (sourceDenominators : ∀ point : Point Rational, sourceRoot.Contains ⟨point.x, point.y⟩ →
+      targetGaussian.eval (Point.environment point) = values.curvature.gaussian) →
+    (∀ point : Point Rational, sourceRoot.Contains ⟨point.x, point.y⟩ →
       sourceDetLower ≤ sourceDet.denominator.eval (Point.environment point) ^ 2 ∧
-      sourceGaussianLower ≤ sourceGaussian.denominator.eval (Point.environment point) ^ 2)
-    (targetDenominators : ∀ point : Point Rational, imageRoot.Contains ⟨point.x, point.y⟩ →
+      sourceGaussianLower ≤ sourceGaussian.denominator.eval (Point.environment point) ^ 2) →
+    (∀ point : Point Rational, imageRoot.Contains ⟨point.x, point.y⟩ →
       targetDetLower ≤ targetDet.denominator.eval (Point.environment point) ^ 2 ∧
-      targetGaussianLower ≤ targetGaussian.denominator.eval (Point.environment point) ^ 2)
-    (sourceMetricFloor : ∀ (point : Point Rational) (admitted : pullback.source.Admitted point)
+      targetGaussianLower ≤ targetGaussian.denominator.eval (Point.environment point) ^ 2) →
+    (∀ (point : Point Rational) (admitted : pullback.source.Admitted point)
       (values : Values sourceExpressions point admitted), sourceRoot.Contains ⟨point.x, point.y⟩ →
-      sourceFloor ^ 2 ≤ values.data.form.determinant)
-    (targetMetricFloor : ∀ (point : Point Rational) (admitted : metric.Admitted point)
+      sourceFloor ^ 2 ≤ values.data.form.determinant) →
+    (∀ (point : Point Rational) (admitted : metric.Admitted point)
       (values : Values targetExpressions point admitted), imageRoot.Contains ⟨point.x, point.y⟩ →
-      targetFloor ^ 2 ≤ values.data.form.determinant)
-    {sourceFactor targetFactor : Rational} {sourceNonnegative : 0 ≤ sourceFactor}
-    {targetNonnegative : 0 ≤ targetFactor}
-    (sourceSaved : On (expressions := sourceExpressions) (factor := sourceFactor)
-      (nonnegative := sourceNonnegative) sourceRoot (rationalAllowance sourceDN sourceDetLower))
-    (targetSaved : On (expressions := targetExpressions) (factor := targetFactor)
-      (nonnegative := targetNonnegative) imageRoot (rationalAllowance targetDN targetDetLower))
-    (sourceDepth targetDepth : Nat) (horizontal vertical : Rational → Rational)
-    (image : List Box) (pairs : List (Sample sourceExpressions × Box))
-    (pairSources : pairs.map Prod.fst = sourceSaved.bank.samples)
-    (pairImages : pairs.map Prod.snd = image)
-    (sourceOriginal : sourceSaved.bank.samples.map Sample.box = PreparedBoxPartitions.cells sourceDepth sourceRoot)
-    (targetOriginal : targetSaved.bank.samples.map Sample.box = PreparedBoxPartitions.cells targetDepth imageRoot)
-    (aligned : List.Forall₂ (fun first last : Box =>
+      targetFloor ^ 2 ≤ values.data.form.determinant) →
+    ∀ {sourceFactor targetFactor : Rational} {sourceNonnegative : 0 ≤ sourceFactor}
+      {targetNonnegative : 0 ≤ targetFactor}
+      (sourceSaved : On (expressions := sourceExpressions) (factor := sourceFactor)
+        (nonnegative := sourceNonnegative) sourceRoot (rationalAllowance sourceDN sourceDetLower))
+      (targetSaved : On (expressions := targetExpressions) (factor := targetFactor)
+        (nonnegative := targetNonnegative) imageRoot (rationalAllowance targetDN targetDetLower))
+      (sourceDepth targetDepth : Nat) (horizontal vertical : Rational → Rational)
+      (image : List Box) (pairs : List (Sample sourceExpressions × Box)),
+    pairs.map Prod.fst = sourceSaved.bank.samples →
+    pairs.map Prod.snd = image →
+    sourceSaved.bank.samples.map Sample.box = PreparedBoxPartitions.cells sourceDepth sourceRoot →
+    targetSaved.bank.samples.map Sample.box = PreparedBoxPartitions.cells targetDepth imageRoot →
+    List.Forall₂ (fun first last : Box =>
       last.xLower = horizontal first.xLower ∧ last.xUpper = horizontal first.xUpper ∧
         last.yLower = vertical first.yUpper ∧ last.yUpper = vertical first.yLower)
-      (sourceSaved.bank.samples.map Sample.box) image)
-    (rootOriginal : imageRoot.xLower = horizontal sourceRoot.xLower ∧
+      (sourceSaved.bank.samples.map Sample.box) image →
+    (imageRoot.xLower = horizontal sourceRoot.xLower ∧
       imageRoot.xUpper = horizontal sourceRoot.xUpper ∧ imageRoot.yLower = vertical sourceRoot.yUpper ∧
-      imageRoot.yUpper = vertical sourceRoot.yLower)
-    (imageWithin : ∀ piece ∈ image, piece.Refines imageRoot)
-    (secant : Sample sourceExpressions → Rational)
-    (secantNonzero : ∀ pair ∈ pairs, secant pair.1 ≠ 0)
-    (imageWeight : ∀ pair ∈ pairs, Content.boxContent pair.2 = secant pair.1 * pair.1.weight)
-    (point : (i : Fin pairs.length) → (j : Fin targetSaved.bank.samples.length) →
-      0 < PreparedRectangleOverlap.content (pairs[i.val]'i.isLt).2
-        (targetSaved.bank.samples[j.val]'j.isLt).box → Point Rational)
-    (mapAdmitted : ∀ i j positive, mapExpressions.Admitted (point i j positive))
-    (data : ∀ i j positive, RationalMap.Differential mapExpressions (point i j positive) (mapAdmitted i j positive))
-    (sourceAdmitted : ∀ i j positive, pullback.source.Admitted (point i j positive))
-    (targetAdmitted : ∀ i j positive, metric.Admitted (data i j positive).image)
-    (sourceValues : ∀ i j positive, Values sourceExpressions (point i j positive) (sourceAdmitted i j positive))
-    (targetValues : ∀ i j positive, Values targetExpressions (data i j positive).image (targetAdmitted i j positive))
-    (third : RationalMap.ThirdDerivatives mapExpressions)
-    (thirdValues : ∀ i j positive, third.Values (data i j positive))
-    (sourceInside : ∀ (i : Fin pairs.length) (j : Fin targetSaved.bank.samples.length) positive,
-      (pairs[i.val]'i.isLt).1.box.Contains ⟨(point i j positive).x, (point i j positive).y⟩)
-    (targetInside : ∀ (i : Fin pairs.length) (j : Fin targetSaved.bank.samples.length) positive,
+      imageRoot.yUpper = vertical sourceRoot.yLower) →
+    (∀ piece ∈ image, piece.Refines imageRoot) →
+    ∀ (secant : Sample sourceExpressions → Rational),
+    (∀ pair ∈ pairs, secant pair.1 ≠ 0) →
+    (∀ pair ∈ pairs, Content.boxContent pair.2 = secant pair.1 * pair.1.weight) →
+    ∀ (point : (i : Fin pairs.length) → (j : Fin targetSaved.bank.samples.length) →
+        0 < PreparedRectangleOverlap.content (pairs[i.val]'i.isLt).2
+          (targetSaved.bank.samples[j.val]'j.isLt).box → Point Rational)
+      (mapAdmitted : ∀ i j positive, mapExpressions.Admitted (point i j positive))
+      (data : ∀ i j positive, RationalMap.Differential mapExpressions (point i j positive) (mapAdmitted i j positive))
+      (sourceAdmitted : ∀ i j positive, pullback.source.Admitted (point i j positive))
+      (targetAdmitted : ∀ i j positive, metric.Admitted (data i j positive).image),
+    (∀ i j positive, Values sourceExpressions (point i j positive) (sourceAdmitted i j positive)) →
+    ∀ (targetValues : ∀ i j positive, Values targetExpressions (data i j positive).image (targetAdmitted i j positive))
+      (third : RationalMap.ThirdDerivatives mapExpressions),
+    (∀ i j positive, third.Values (data i j positive)) →
+    (∀ (i : Fin pairs.length) (j : Fin targetSaved.bank.samples.length) positive,
+      (pairs[i.val]'i.isLt).1.box.Contains ⟨(point i j positive).x, (point i j positive).y⟩) →
+    (∀ (i : Fin pairs.length) (j : Fin targetSaved.bank.samples.length) positive,
       (targetSaved.bank.samples[j.val]'j.isLt).box.Contains
-        ⟨(data i j positive).image.x, (data i j positive).image.y⟩)
-    (sourceSpanPositive : ∀ i, 0 < (pairs[i.val]'i.isLt).1.span)
-    (targetSpanPositive : ∀ j, 0 < (targetSaved.bank.samples[j.val]'j.isLt).span)
-    (candidateStage : (i : Fin pairs.length) → (j : Fin targetSaved.bank.samples.length) →
-      0 < PreparedRectangleOverlap.content (pairs[i.val]'i.isLt).2
-        (targetSaved.bank.samples[j.val]'j.isLt).box → Nat)
-    (candidate : ∀ i j positive, Bracket (targetValues i j positive) (candidateStage i j positive))
-    (sourceLater : ∀ i j positive, (pairs[i.val]'i.isLt).1.stage ≤ candidateStage i j positive)
-    (targetLater : ∀ i j positive, (targetSaved.bank.samples[j.val]'j.isLt).stage ≤ candidateStage i j positive)
-    (selected : ∀ i j positive, (stage : Nat) × Bracket (targetValues i j positive) stage)
-    (selectedOriginal : ∀ i j positive, selected i j positive =
+        ⟨(data i j positive).image.x, (data i j positive).image.y⟩) →
+    ∀ (sourceSpanPositive : ∀ i, 0 < (pairs[i.val]'i.isLt).1.span)
+      (targetSpanPositive : ∀ j, 0 < (targetSaved.bank.samples[j.val]'j.isLt).span)
+      (candidateStage : (i : Fin pairs.length) → (j : Fin targetSaved.bank.samples.length) →
+        0 < PreparedRectangleOverlap.content (pairs[i.val]'i.isLt).2
+          (targetSaved.bank.samples[j.val]'j.isLt).box → Nat)
+      (candidate : ∀ i j positive, Bracket (targetValues i j positive) (candidateStage i j positive)),
+    (∀ i j positive, (pairs[i.val]'i.isLt).1.stage ≤ candidateStage i j positive) →
+    (∀ i j positive, (targetSaved.bank.samples[j.val]'j.isLt).stage ≤ candidateStage i j positive) →
+    ∀ (selected : ∀ i j positive, (stage : Nat) × Bracket (targetValues i j positive) stage),
+    (∀ i j positive, selected i j positive =
       Sample.pullbackBracket (data i j positive) pullback (targetValues i j positive)
         (pairs[i.val]'i.isLt).1 (targetSaved.bank.samples[j.val]'j.isLt)
-        (sourceSpanPositive i) (targetSpanPositive j) (candidateStage i j positive) (candidate i j positive))
-    (orientation : Rational) (orientationSquare : orientation * orientation = 1)
-    (magnitudePositive : ∀ i j positive, 0 < orientation * (data i j positive).factor)
-    (jacobianBound defect : Fin pairs.length → Fin targetSaved.bank.samples.length → Rational)
-    (jacobianPaid : ∀ i j positive, (data i j positive).factor ^ 2 ≤ jacobianBound i j)
-    (geometricPaid : ∀ i j positive,
-      (orientation * (data i j positive).factor - secant (pairs[i.val]'i.isLt).1) ^ 2 ≤ (defect i j) ^ 2) :
+        (sourceSpanPositive i) (targetSpanPositive j) (candidateStage i j positive) (candidate i j positive)) →
+    ∀ (orientation : Rational), orientation * orientation = 1 →
+    (∀ i j positive, 0 < orientation * (data i j positive).factor) →
+    ∀ (jacobianBound defect : Fin pairs.length → Fin targetSaved.bank.samples.length → Rational),
+    (∀ i j positive, (data i j positive).factor ^ 2 ≤ jacobianBound i j) →
+    (∀ i j positive,
+      (orientation * (data i j positive).factor - secant (pairs[i.val]'i.isLt).1) ^ 2 ≤ (defect i j) ^ 2) →
     (sourceSaved.bank.signed - targetSaved.bank.signed) ^ 2 ≤
       3 * Content.boxContent imageRoot * sumFin (fun i : Fin pairs.length =>
         sumFin (fun j : Fin targetSaved.bank.samples.length =>
@@ -726,6 +725,20 @@ theorem mapped_density_difference_sq_le_of_rational
               jacobianBound i j * (rationalFactor imageRoot targetDN targetDD targetGN targetGD
                 targetDetLower targetGaussianLower targetFloor / 2 - 1) * target.span ^ 2 +
               (defect i j) ^ 2 * target.signed ^ 2))) := by
+  intro sourceDNOriginal sourceDDOriginal sourceGNOriginal sourceGDOriginal
+    targetDNOriginal targetDDOriginal targetGNOriginal targetGDOriginal
+    sourceDetLower sourceGaussianLower sourceFloor targetDetLower targetGaussianLower targetFloor
+    sourceDetPositive sourceGaussianPositive sourceFloorPositive
+    targetDetPositive targetGaussianPositive targetFloorPositive
+    sourceReadbacks targetReadbacks sourceDenominators targetDenominators sourceMetricFloor targetMetricFloor
+    _sourceFactor _targetFactor _sourceNonnegative _targetNonnegative sourceSaved targetSaved
+    sourceDepth targetDepth horizontal vertical image pairs
+    pairSources pairImages sourceOriginal targetOriginal aligned rootOriginal imageWithin
+    secant secantNonzero imageWeight point _mapAdmitted data sourceAdmitted targetAdmitted
+    sourceValues targetValues third thirdValues sourceInside targetInside
+    sourceSpanPositive targetSpanPositive candidateStage candidate sourceLater targetLater
+    selected selectedOriginal orientation orientationSquare magnitudePositive
+    jacobianBound defect jacobianPaid geometricPaid
   let sourceCoefficient := rationalFactor sourceRoot sourceDN sourceDD sourceGN sourceGD
     sourceDetLower sourceGaussianLower sourceFloor / 2 - 1
   let targetCoefficient := rationalFactor imageRoot targetDN targetDD targetGN targetGD
@@ -839,96 +852,95 @@ theorem mapped_increasing_density_difference_sq_le_of_rational
     {sourceExpressions : Connection.Expressions pullback.source sourcePartials}
     (sourceRoot imageRoot : Box)
     (sourceDet sourceGaussian targetDet targetGaussian : RationalFunction 2)
-    (sourceDN sourceDD sourceGN sourceGD targetDN targetDD targetGN targetGD : Horner)
-    (sourceDNOriginal : sourceDN = Sparse.Bounds.bounds sourceDet.numerator sourceRoot.coordinateSqBound)
-    (sourceDDOriginal : sourceDD = Sparse.Bounds.bounds sourceDet.denominator sourceRoot.coordinateSqBound)
-    (sourceGNOriginal : sourceGN = Sparse.Bounds.bounds sourceGaussian.numerator sourceRoot.coordinateSqBound)
-    (sourceGDOriginal : sourceGD = Sparse.Bounds.bounds sourceGaussian.denominator sourceRoot.coordinateSqBound)
-    (targetDNOriginal : targetDN = Sparse.Bounds.bounds targetDet.numerator imageRoot.coordinateSqBound)
-    (targetDDOriginal : targetDD = Sparse.Bounds.bounds targetDet.denominator imageRoot.coordinateSqBound)
-    (targetGNOriginal : targetGN = Sparse.Bounds.bounds targetGaussian.numerator imageRoot.coordinateSqBound)
-    (targetGDOriginal : targetGD = Sparse.Bounds.bounds targetGaussian.denominator imageRoot.coordinateSqBound)
-    (sourceDetLower sourceGaussianLower sourceFloor targetDetLower targetGaussianLower targetFloor : Rational)
-    (sourceDetPositive : 0 < sourceDetLower) (sourceGaussianPositive : 0 < sourceGaussianLower)
-    (sourceFloorPositive : 0 < sourceFloor) (targetDetPositive : 0 < targetDetLower)
-    (targetGaussianPositive : 0 < targetGaussianLower) (targetFloorPositive : 0 < targetFloor)
-    (sourceReadbacks : ∀ (point : Point Rational) (admitted : pullback.source.Admitted point)
+    (sourceDN sourceDD sourceGN sourceGD targetDN targetDD targetGN targetGD : Horner) :
+    sourceDN = Sparse.Bounds.bounds sourceDet.numerator sourceRoot.coordinateSqBound →
+    sourceDD = Sparse.Bounds.bounds sourceDet.denominator sourceRoot.coordinateSqBound →
+    sourceGN = Sparse.Bounds.bounds sourceGaussian.numerator sourceRoot.coordinateSqBound →
+    sourceGD = Sparse.Bounds.bounds sourceGaussian.denominator sourceRoot.coordinateSqBound →
+    targetDN = Sparse.Bounds.bounds targetDet.numerator imageRoot.coordinateSqBound →
+    targetDD = Sparse.Bounds.bounds targetDet.denominator imageRoot.coordinateSqBound →
+    targetGN = Sparse.Bounds.bounds targetGaussian.numerator imageRoot.coordinateSqBound →
+    targetGD = Sparse.Bounds.bounds targetGaussian.denominator imageRoot.coordinateSqBound →
+    ∀ (sourceDetLower sourceGaussianLower sourceFloor targetDetLower targetGaussianLower targetFloor : Rational),
+    0 < sourceDetLower → 0 < sourceGaussianLower → 0 < sourceFloor →
+    0 < targetDetLower → 0 < targetGaussianLower → 0 < targetFloor →
+    (∀ (point : Point Rational) (admitted : pullback.source.Admitted point)
       (values : Values sourceExpressions point admitted), sourceRoot.Contains ⟨point.x, point.y⟩ →
       sourceDet.eval (Point.environment point) = values.data.form.determinant ∧
-      sourceGaussian.eval (Point.environment point) = values.curvature.gaussian)
-    (targetReadbacks : ∀ (point : Point Rational) (admitted : metric.Admitted point)
+      sourceGaussian.eval (Point.environment point) = values.curvature.gaussian) →
+    (∀ (point : Point Rational) (admitted : metric.Admitted point)
       (values : Values targetExpressions point admitted), imageRoot.Contains ⟨point.x, point.y⟩ →
       targetDet.eval (Point.environment point) = values.data.form.determinant ∧
-      targetGaussian.eval (Point.environment point) = values.curvature.gaussian)
-    (sourceDenominators : ∀ point : Point Rational, sourceRoot.Contains ⟨point.x, point.y⟩ →
+      targetGaussian.eval (Point.environment point) = values.curvature.gaussian) →
+    (∀ point : Point Rational, sourceRoot.Contains ⟨point.x, point.y⟩ →
       sourceDetLower ≤ sourceDet.denominator.eval (Point.environment point) ^ 2 ∧
-      sourceGaussianLower ≤ sourceGaussian.denominator.eval (Point.environment point) ^ 2)
-    (targetDenominators : ∀ point : Point Rational, imageRoot.Contains ⟨point.x, point.y⟩ →
+      sourceGaussianLower ≤ sourceGaussian.denominator.eval (Point.environment point) ^ 2) →
+    (∀ point : Point Rational, imageRoot.Contains ⟨point.x, point.y⟩ →
       targetDetLower ≤ targetDet.denominator.eval (Point.environment point) ^ 2 ∧
-      targetGaussianLower ≤ targetGaussian.denominator.eval (Point.environment point) ^ 2)
-    (sourceMetricFloor : ∀ (point : Point Rational) (admitted : pullback.source.Admitted point)
+      targetGaussianLower ≤ targetGaussian.denominator.eval (Point.environment point) ^ 2) →
+    (∀ (point : Point Rational) (admitted : pullback.source.Admitted point)
       (values : Values sourceExpressions point admitted), sourceRoot.Contains ⟨point.x, point.y⟩ →
-      sourceFloor ^ 2 ≤ values.data.form.determinant)
-    (targetMetricFloor : ∀ (point : Point Rational) (admitted : metric.Admitted point)
+      sourceFloor ^ 2 ≤ values.data.form.determinant) →
+    (∀ (point : Point Rational) (admitted : metric.Admitted point)
       (values : Values targetExpressions point admitted), imageRoot.Contains ⟨point.x, point.y⟩ →
-      targetFloor ^ 2 ≤ values.data.form.determinant)
-    {sourceFactor targetFactor : Rational} {sourceNonnegative : 0 ≤ sourceFactor}
-    {targetNonnegative : 0 ≤ targetFactor}
-    (sourceSaved : On (expressions := sourceExpressions) (factor := sourceFactor)
-      (nonnegative := sourceNonnegative) sourceRoot (rationalAllowance sourceDN sourceDetLower))
-    (targetSaved : On (expressions := targetExpressions) (factor := targetFactor)
-      (nonnegative := targetNonnegative) imageRoot (rationalAllowance targetDN targetDetLower))
-    (sourceDepth targetDepth : Nat) (horizontal vertical : Rational → Rational)
-    (image : List Box) (pairs : List (Sample sourceExpressions × Box))
-    (pairSources : pairs.map Prod.fst = sourceSaved.bank.samples)
-    (pairImages : pairs.map Prod.snd = image)
-    (sourceOriginal : sourceSaved.bank.samples.map Sample.box = PreparedBoxPartitions.cells sourceDepth sourceRoot)
-    (targetOriginal : targetSaved.bank.samples.map Sample.box = PreparedBoxPartitions.cells targetDepth imageRoot)
-    (aligned : List.Forall₂ (fun first last : Box =>
+      targetFloor ^ 2 ≤ values.data.form.determinant) →
+    ∀ {sourceFactor targetFactor : Rational} {sourceNonnegative : 0 ≤ sourceFactor}
+      {targetNonnegative : 0 ≤ targetFactor}
+      (sourceSaved : On (expressions := sourceExpressions) (factor := sourceFactor)
+        (nonnegative := sourceNonnegative) sourceRoot (rationalAllowance sourceDN sourceDetLower))
+      (targetSaved : On (expressions := targetExpressions) (factor := targetFactor)
+        (nonnegative := targetNonnegative) imageRoot (rationalAllowance targetDN targetDetLower))
+      (sourceDepth targetDepth : Nat) (horizontal vertical : Rational → Rational)
+      (image : List Box) (pairs : List (Sample sourceExpressions × Box)),
+    pairs.map Prod.fst = sourceSaved.bank.samples →
+    pairs.map Prod.snd = image →
+    sourceSaved.bank.samples.map Sample.box = PreparedBoxPartitions.cells sourceDepth sourceRoot →
+    targetSaved.bank.samples.map Sample.box = PreparedBoxPartitions.cells targetDepth imageRoot →
+    List.Forall₂ (fun first last : Box =>
       last.xLower = horizontal first.xLower ∧ last.xUpper = horizontal first.xUpper ∧
         last.yLower = vertical first.yLower ∧ last.yUpper = vertical first.yUpper)
-      (sourceSaved.bank.samples.map Sample.box) image)
-    (rootOriginal : imageRoot.xLower = horizontal sourceRoot.xLower ∧
+      (sourceSaved.bank.samples.map Sample.box) image →
+    (imageRoot.xLower = horizontal sourceRoot.xLower ∧
       imageRoot.xUpper = horizontal sourceRoot.xUpper ∧ imageRoot.yLower = vertical sourceRoot.yLower ∧
-      imageRoot.yUpper = vertical sourceRoot.yUpper)
-    (imageWithin : ∀ piece ∈ image, piece.Refines imageRoot)
-    (secant : Sample sourceExpressions → Rational)
-    (secantNonzero : ∀ pair ∈ pairs, secant pair.1 ≠ 0)
-    (imageWeight : ∀ pair ∈ pairs, Content.boxContent pair.2 = secant pair.1 * pair.1.weight)
-    (point : (i : Fin pairs.length) → (j : Fin targetSaved.bank.samples.length) →
-      0 < PreparedRectangleOverlap.content (pairs[i.val]'i.isLt).2
-        (targetSaved.bank.samples[j.val]'j.isLt).box → Point Rational)
-    (mapAdmitted : ∀ i j positive, mapExpressions.Admitted (point i j positive))
-    (data : ∀ i j positive, RationalMap.Differential mapExpressions (point i j positive) (mapAdmitted i j positive))
-    (sourceAdmitted : ∀ i j positive, pullback.source.Admitted (point i j positive))
-    (targetAdmitted : ∀ i j positive, metric.Admitted (data i j positive).image)
-    (sourceValues : ∀ i j positive, Values sourceExpressions (point i j positive) (sourceAdmitted i j positive))
-    (targetValues : ∀ i j positive, Values targetExpressions (data i j positive).image (targetAdmitted i j positive))
-    (third : RationalMap.ThirdDerivatives mapExpressions)
-    (thirdValues : ∀ i j positive, third.Values (data i j positive))
-    (sourceInside : ∀ (i : Fin pairs.length) (j : Fin targetSaved.bank.samples.length) positive,
-      (pairs[i.val]'i.isLt).1.box.Contains ⟨(point i j positive).x, (point i j positive).y⟩)
-    (targetInside : ∀ (i : Fin pairs.length) (j : Fin targetSaved.bank.samples.length) positive,
+      imageRoot.yUpper = vertical sourceRoot.yUpper) →
+    (∀ piece ∈ image, piece.Refines imageRoot) →
+    ∀ (secant : Sample sourceExpressions → Rational),
+    (∀ pair ∈ pairs, secant pair.1 ≠ 0) →
+    (∀ pair ∈ pairs, Content.boxContent pair.2 = secant pair.1 * pair.1.weight) →
+    ∀ (point : (i : Fin pairs.length) → (j : Fin targetSaved.bank.samples.length) →
+        0 < PreparedRectangleOverlap.content (pairs[i.val]'i.isLt).2
+          (targetSaved.bank.samples[j.val]'j.isLt).box → Point Rational)
+      (mapAdmitted : ∀ i j positive, mapExpressions.Admitted (point i j positive))
+      (data : ∀ i j positive, RationalMap.Differential mapExpressions (point i j positive) (mapAdmitted i j positive))
+      (sourceAdmitted : ∀ i j positive, pullback.source.Admitted (point i j positive))
+      (targetAdmitted : ∀ i j positive, metric.Admitted (data i j positive).image),
+    (∀ i j positive, Values sourceExpressions (point i j positive) (sourceAdmitted i j positive)) →
+    ∀ (targetValues : ∀ i j positive, Values targetExpressions (data i j positive).image (targetAdmitted i j positive))
+      (third : RationalMap.ThirdDerivatives mapExpressions),
+    (∀ i j positive, third.Values (data i j positive)) →
+    (∀ (i : Fin pairs.length) (j : Fin targetSaved.bank.samples.length) positive,
+      (pairs[i.val]'i.isLt).1.box.Contains ⟨(point i j positive).x, (point i j positive).y⟩) →
+    (∀ (i : Fin pairs.length) (j : Fin targetSaved.bank.samples.length) positive,
       (targetSaved.bank.samples[j.val]'j.isLt).box.Contains
-        ⟨(data i j positive).image.x, (data i j positive).image.y⟩)
-    (sourceSpanPositive : ∀ i, 0 < (pairs[i.val]'i.isLt).1.span)
-    (targetSpanPositive : ∀ j, 0 < (targetSaved.bank.samples[j.val]'j.isLt).span)
-    (candidateStage : (i : Fin pairs.length) → (j : Fin targetSaved.bank.samples.length) →
-      0 < PreparedRectangleOverlap.content (pairs[i.val]'i.isLt).2
-        (targetSaved.bank.samples[j.val]'j.isLt).box → Nat)
-    (candidate : ∀ i j positive, Bracket (targetValues i j positive) (candidateStage i j positive))
-    (sourceLater : ∀ i j positive, (pairs[i.val]'i.isLt).1.stage ≤ candidateStage i j positive)
-    (targetLater : ∀ i j positive, (targetSaved.bank.samples[j.val]'j.isLt).stage ≤ candidateStage i j positive)
-    (selected : ∀ i j positive, (stage : Nat) × Bracket (targetValues i j positive) stage)
-    (selectedOriginal : ∀ i j positive, selected i j positive =
+        ⟨(data i j positive).image.x, (data i j positive).image.y⟩) →
+    ∀ (sourceSpanPositive : ∀ i, 0 < (pairs[i.val]'i.isLt).1.span)
+      (targetSpanPositive : ∀ j, 0 < (targetSaved.bank.samples[j.val]'j.isLt).span)
+      (candidateStage : (i : Fin pairs.length) → (j : Fin targetSaved.bank.samples.length) →
+        0 < PreparedRectangleOverlap.content (pairs[i.val]'i.isLt).2
+          (targetSaved.bank.samples[j.val]'j.isLt).box → Nat)
+      (candidate : ∀ i j positive, Bracket (targetValues i j positive) (candidateStage i j positive)),
+    (∀ i j positive, (pairs[i.val]'i.isLt).1.stage ≤ candidateStage i j positive) →
+    (∀ i j positive, (targetSaved.bank.samples[j.val]'j.isLt).stage ≤ candidateStage i j positive) →
+    ∀ (selected : ∀ i j positive, (stage : Nat) × Bracket (targetValues i j positive) stage),
+    (∀ i j positive, selected i j positive =
       Sample.pullbackBracket (data i j positive) pullback (targetValues i j positive)
         (pairs[i.val]'i.isLt).1 (targetSaved.bank.samples[j.val]'j.isLt)
-        (sourceSpanPositive i) (targetSpanPositive j) (candidateStage i j positive) (candidate i j positive))
-    (magnitudePositive : ∀ i j positive, 0 < (1 : Rational) * (data i j positive).factor)
-    (jacobianBound defect : Fin pairs.length → Fin targetSaved.bank.samples.length → Rational)
-    (jacobianPaid : ∀ i j positive, (data i j positive).factor ^ 2 ≤ jacobianBound i j)
-    (geometricPaid : ∀ i j positive,
-      ((1 : Rational) * (data i j positive).factor - secant (pairs[i.val]'i.isLt).1) ^ 2 ≤ (defect i j) ^ 2) :
+        (sourceSpanPositive i) (targetSpanPositive j) (candidateStage i j positive) (candidate i j positive)) →
+    (∀ i j positive, 0 < (1 : Rational) * (data i j positive).factor) →
+    ∀ (jacobianBound defect : Fin pairs.length → Fin targetSaved.bank.samples.length → Rational),
+    (∀ i j positive, (data i j positive).factor ^ 2 ≤ jacobianBound i j) →
+    (∀ i j positive,
+      ((1 : Rational) * (data i j positive).factor - secant (pairs[i.val]'i.isLt).1) ^ 2 ≤ (defect i j) ^ 2) →
     (sourceSaved.bank.signed - targetSaved.bank.signed) ^ 2 ≤
       3 * Content.boxContent imageRoot * sumFin (fun i : Fin pairs.length =>
         sumFin (fun j : Fin targetSaved.bank.samples.length =>
@@ -940,6 +952,19 @@ theorem mapped_increasing_density_difference_sq_le_of_rational
               jacobianBound i j * (rationalFactor imageRoot targetDN targetDD targetGN targetGD
                 targetDetLower targetGaussianLower targetFloor / 2 - 1) * target.span ^ 2 +
               (defect i j) ^ 2 * target.signed ^ 2))) := by
+  intro sourceDNOriginal sourceDDOriginal sourceGNOriginal sourceGDOriginal
+    targetDNOriginal targetDDOriginal targetGNOriginal targetGDOriginal
+    sourceDetLower sourceGaussianLower sourceFloor targetDetLower targetGaussianLower targetFloor
+    sourceDetPositive sourceGaussianPositive sourceFloorPositive
+    targetDetPositive targetGaussianPositive targetFloorPositive
+    sourceReadbacks targetReadbacks sourceDenominators targetDenominators sourceMetricFloor targetMetricFloor
+    _sourceFactor _targetFactor _sourceNonnegative _targetNonnegative sourceSaved targetSaved
+    sourceDepth targetDepth horizontal vertical image pairs
+    pairSources pairImages sourceOriginal targetOriginal aligned rootOriginal imageWithin
+    secant secantNonzero imageWeight point _mapAdmitted data sourceAdmitted targetAdmitted
+    sourceValues targetValues third thirdValues sourceInside targetInside
+    sourceSpanPositive targetSpanPositive candidateStage candidate sourceLater targetLater
+    selected selectedOriginal magnitudePositive jacobianBound defect jacobianPaid geometricPaid
   let sourceCoefficient := rationalFactor sourceRoot sourceDN sourceDD sourceGN sourceGD
     sourceDetLower sourceGaussianLower sourceFloor / 2 - 1
   let targetCoefficient := rationalFactor imageRoot targetDN targetDD targetGN targetGD
@@ -1075,116 +1100,115 @@ theorem mapped_density_rate_sq_le_of_rational
     {sourceExpressions : Connection.Expressions pullback.source sourcePartials}
     (sourceRoot imageRoot : Box)
     (sourceDet sourceGaussian targetDet targetGaussian : RationalFunction 2)
-    (sourceDN sourceDD sourceGN sourceGD targetDN targetDD targetGN targetGD : Horner)
-    (sourceDNOriginal : sourceDN = Sparse.Bounds.bounds sourceDet.numerator sourceRoot.coordinateSqBound)
-    (sourceDDOriginal : sourceDD = Sparse.Bounds.bounds sourceDet.denominator sourceRoot.coordinateSqBound)
-    (sourceGNOriginal : sourceGN = Sparse.Bounds.bounds sourceGaussian.numerator sourceRoot.coordinateSqBound)
-    (sourceGDOriginal : sourceGD = Sparse.Bounds.bounds sourceGaussian.denominator sourceRoot.coordinateSqBound)
-    (targetDNOriginal : targetDN = Sparse.Bounds.bounds targetDet.numerator imageRoot.coordinateSqBound)
-    (targetDDOriginal : targetDD = Sparse.Bounds.bounds targetDet.denominator imageRoot.coordinateSqBound)
-    (targetGNOriginal : targetGN = Sparse.Bounds.bounds targetGaussian.numerator imageRoot.coordinateSqBound)
-    (targetGDOriginal : targetGD = Sparse.Bounds.bounds targetGaussian.denominator imageRoot.coordinateSqBound)
-    (sourceDetLower sourceGaussianLower sourceFloor targetDetLower targetGaussianLower targetFloor : Rational)
-    (sourceDetPositive : 0 < sourceDetLower) (sourceGaussianPositive : 0 < sourceGaussianLower)
-    (sourceFloorPositive : 0 < sourceFloor) (targetDetPositive : 0 < targetDetLower)
-    (targetGaussianPositive : 0 < targetGaussianLower) (targetFloorPositive : 0 < targetFloor)
-    (sourceReadbacks : ∀ (point : Point Rational) (admitted : pullback.source.Admitted point)
+    (sourceDN sourceDD sourceGN sourceGD targetDN targetDD targetGN targetGD : Horner) :
+    sourceDN = Sparse.Bounds.bounds sourceDet.numerator sourceRoot.coordinateSqBound →
+    sourceDD = Sparse.Bounds.bounds sourceDet.denominator sourceRoot.coordinateSqBound →
+    sourceGN = Sparse.Bounds.bounds sourceGaussian.numerator sourceRoot.coordinateSqBound →
+    sourceGD = Sparse.Bounds.bounds sourceGaussian.denominator sourceRoot.coordinateSqBound →
+    targetDN = Sparse.Bounds.bounds targetDet.numerator imageRoot.coordinateSqBound →
+    targetDD = Sparse.Bounds.bounds targetDet.denominator imageRoot.coordinateSqBound →
+    targetGN = Sparse.Bounds.bounds targetGaussian.numerator imageRoot.coordinateSqBound →
+    targetGD = Sparse.Bounds.bounds targetGaussian.denominator imageRoot.coordinateSqBound →
+    ∀ (sourceDetLower sourceGaussianLower sourceFloor targetDetLower targetGaussianLower targetFloor : Rational),
+    0 < sourceDetLower → 0 < sourceGaussianLower → 0 < sourceFloor →
+    0 < targetDetLower → 0 < targetGaussianLower → 0 < targetFloor →
+    (∀ (point : Point Rational) (admitted : pullback.source.Admitted point)
       (values : Values sourceExpressions point admitted), sourceRoot.Contains ⟨point.x, point.y⟩ →
       sourceDet.eval (Point.environment point) = values.data.form.determinant ∧
-      sourceGaussian.eval (Point.environment point) = values.curvature.gaussian)
-    (targetReadbacks : ∀ (point : Point Rational) (admitted : metric.Admitted point)
+      sourceGaussian.eval (Point.environment point) = values.curvature.gaussian) →
+    (∀ (point : Point Rational) (admitted : metric.Admitted point)
       (values : Values targetExpressions point admitted), imageRoot.Contains ⟨point.x, point.y⟩ →
       targetDet.eval (Point.environment point) = values.data.form.determinant ∧
-      targetGaussian.eval (Point.environment point) = values.curvature.gaussian)
-    (sourceDenominators : ∀ point : Point Rational, sourceRoot.Contains ⟨point.x, point.y⟩ →
+      targetGaussian.eval (Point.environment point) = values.curvature.gaussian) →
+    (∀ point : Point Rational, sourceRoot.Contains ⟨point.x, point.y⟩ →
       sourceDetLower ≤ sourceDet.denominator.eval (Point.environment point) ^ 2 ∧
-      sourceGaussianLower ≤ sourceGaussian.denominator.eval (Point.environment point) ^ 2)
-    (targetDenominators : ∀ point : Point Rational, imageRoot.Contains ⟨point.x, point.y⟩ →
+      sourceGaussianLower ≤ sourceGaussian.denominator.eval (Point.environment point) ^ 2) →
+    (∀ point : Point Rational, imageRoot.Contains ⟨point.x, point.y⟩ →
       targetDetLower ≤ targetDet.denominator.eval (Point.environment point) ^ 2 ∧
-      targetGaussianLower ≤ targetGaussian.denominator.eval (Point.environment point) ^ 2)
-    (sourceMetricFloor : ∀ (point : Point Rational) (admitted : pullback.source.Admitted point)
+      targetGaussianLower ≤ targetGaussian.denominator.eval (Point.environment point) ^ 2) →
+    (∀ (point : Point Rational) (admitted : pullback.source.Admitted point)
       (values : Values sourceExpressions point admitted), sourceRoot.Contains ⟨point.x, point.y⟩ →
-      sourceFloor ^ 2 ≤ values.data.form.determinant)
-    (targetMetricFloor : ∀ (point : Point Rational) (admitted : metric.Admitted point)
+      sourceFloor ^ 2 ≤ values.data.form.determinant) →
+    (∀ (point : Point Rational) (admitted : metric.Admitted point)
       (values : Values targetExpressions point admitted), imageRoot.Contains ⟨point.x, point.y⟩ →
-      targetFloor ^ 2 ≤ values.data.form.determinant)
-    {sourceFactor targetFactor : Rational} {sourceNonnegative : 0 ≤ sourceFactor}
-    {targetNonnegative : 0 ≤ targetFactor}
-    (sourceAdmission : ∀ point : Point Rational, sourceRoot.Contains ⟨point.x, point.y⟩ →
-      pullback.source.Admitted point)
-    (targetAdmission : ∀ point : Point Rational, imageRoot.Contains ⟨point.x, point.y⟩ → metric.Admitted point)
-    (sourceBounds : LocalBounds (expressions := sourceExpressions)
-      sourceRoot (rationalAllowance sourceDN sourceDetLower) sourceFactor)
-    (targetBounds : LocalBounds (expressions := targetExpressions)
-      imageRoot (rationalAllowance targetDN targetDetLower) targetFactor)
-    (sourceInitial : On (expressions := sourceExpressions) (factor := sourceFactor)
-      (nonnegative := sourceNonnegative) sourceRoot (rationalAllowance sourceDN sourceDetLower))
-    (targetInitial : On (expressions := targetExpressions) (factor := targetFactor)
-      (nonnegative := targetNonnegative) imageRoot (rationalAllowance targetDN targetDetLower))
-    (sourceSaved : Reachable sourceAdmission sourceBounds sourceInitial)
-    (targetSaved : Reachable targetAdmission targetBounds targetInitial)
-    (sourceSpan targetSpan : Rational)
-    (sourceUniform : ∀ sample ∈ sourceInitial.bank.samples, sample.span = sourceSpan)
-    (targetUniform : ∀ sample ∈ targetInitial.bank.samples, sample.span = targetSpan)
-    (sourceWidthPositive : 0 < sourceInitial.bank.bound.width)
-    (targetWidthPositive : 0 < targetInitial.bank.bound.width)
-    (sourceDepth targetDepth : Nat) (horizontal vertical : Rational → Rational)
-    (image : List Box) (pairs : List (Sample sourceExpressions × Box))
-    (pairSources : pairs.map Prod.fst = sourceSaved.val.bank.samples)
-    (pairImages : pairs.map Prod.snd = image)
-    (sourceOriginal : sourceSaved.val.bank.samples.map Sample.box = PreparedBoxPartitions.cells sourceDepth sourceRoot)
-    (targetOriginal : targetSaved.val.bank.samples.map Sample.box = PreparedBoxPartitions.cells targetDepth imageRoot)
-    (aligned : List.Forall₂ (fun first last : Box =>
+      targetFloor ^ 2 ≤ values.data.form.determinant) →
+    ∀ {sourceFactor targetFactor : Rational} {sourceNonnegative : 0 ≤ sourceFactor}
+      {targetNonnegative : 0 ≤ targetFactor}
+      (sourceAdmission : ∀ point : Point Rational, sourceRoot.Contains ⟨point.x, point.y⟩ →
+        pullback.source.Admitted point)
+      (targetAdmission : ∀ point : Point Rational, imageRoot.Contains ⟨point.x, point.y⟩ → metric.Admitted point)
+      (sourceBounds : LocalBounds (expressions := sourceExpressions)
+        sourceRoot (rationalAllowance sourceDN sourceDetLower) sourceFactor)
+      (targetBounds : LocalBounds (expressions := targetExpressions)
+        imageRoot (rationalAllowance targetDN targetDetLower) targetFactor)
+      (sourceInitial : On (expressions := sourceExpressions) (factor := sourceFactor)
+        (nonnegative := sourceNonnegative) sourceRoot (rationalAllowance sourceDN sourceDetLower))
+      (targetInitial : On (expressions := targetExpressions) (factor := targetFactor)
+        (nonnegative := targetNonnegative) imageRoot (rationalAllowance targetDN targetDetLower))
+      (sourceSaved : Reachable sourceAdmission sourceBounds sourceInitial)
+      (targetSaved : Reachable targetAdmission targetBounds targetInitial)
+      (sourceSpan targetSpan : Rational),
+    (∀ sample ∈ sourceInitial.bank.samples, sample.span = sourceSpan) →
+    (∀ sample ∈ targetInitial.bank.samples, sample.span = targetSpan) →
+    0 < sourceInitial.bank.bound.width →
+    0 < targetInitial.bank.bound.width →
+    ∀ (sourceDepth targetDepth : Nat) (horizontal vertical : Rational → Rational)
+      (image : List Box) (pairs : List (Sample sourceExpressions × Box)),
+    pairs.map Prod.fst = sourceSaved.val.bank.samples →
+    pairs.map Prod.snd = image →
+    sourceSaved.val.bank.samples.map Sample.box = PreparedBoxPartitions.cells sourceDepth sourceRoot →
+    targetSaved.val.bank.samples.map Sample.box = PreparedBoxPartitions.cells targetDepth imageRoot →
+    List.Forall₂ (fun first last : Box =>
       last.xLower = horizontal first.xLower ∧ last.xUpper = horizontal first.xUpper ∧
         last.yLower = vertical first.yUpper ∧ last.yUpper = vertical first.yLower)
-      (sourceSaved.val.bank.samples.map Sample.box) image)
-    (rootOriginal : imageRoot.xLower = horizontal sourceRoot.xLower ∧
+      (sourceSaved.val.bank.samples.map Sample.box) image →
+    (imageRoot.xLower = horizontal sourceRoot.xLower ∧
       imageRoot.xUpper = horizontal sourceRoot.xUpper ∧ imageRoot.yLower = vertical sourceRoot.yUpper ∧
-      imageRoot.yUpper = vertical sourceRoot.yLower)
-    (imageWithin : ∀ piece ∈ image, piece.Refines imageRoot)
-    (secant : Sample sourceExpressions → Rational)
-    (secantNonzero : ∀ pair ∈ pairs, secant pair.1 ≠ 0)
-    (imageWeight : ∀ pair ∈ pairs, Content.boxContent pair.2 = secant pair.1 * pair.1.weight)
-    (point : (i : Fin pairs.length) → (j : Fin targetSaved.val.bank.samples.length) →
-      0 < PreparedRectangleOverlap.content (pairs[i.val]'i.isLt).2
-        (targetSaved.val.bank.samples[j.val]'j.isLt).box → Point Rational)
-    (mapAdmitted : ∀ i j positive, mapExpressions.Admitted (point i j positive))
-    (data : ∀ i j positive, RationalMap.Differential mapExpressions (point i j positive) (mapAdmitted i j positive))
-    (sourceAdmitted : ∀ i j positive, pullback.source.Admitted (point i j positive))
-    (targetAdmitted : ∀ i j positive, metric.Admitted (data i j positive).image)
-    (sourceValues : ∀ i j positive, Values sourceExpressions (point i j positive) (sourceAdmitted i j positive))
-    (targetValues : ∀ i j positive, Values targetExpressions (data i j positive).image (targetAdmitted i j positive))
-    (third : RationalMap.ThirdDerivatives mapExpressions)
-    (thirdValues : ∀ i j positive, third.Values (data i j positive))
-    (sourceInside : ∀ (i : Fin pairs.length) (j : Fin targetSaved.val.bank.samples.length) positive,
-      (pairs[i.val]'i.isLt).1.box.Contains ⟨(point i j positive).x, (point i j positive).y⟩)
-    (targetInside : ∀ (i : Fin pairs.length) (j : Fin targetSaved.val.bank.samples.length) positive,
+      imageRoot.yUpper = vertical sourceRoot.yLower) →
+    (∀ piece ∈ image, piece.Refines imageRoot) →
+    ∀ (secant : Sample sourceExpressions → Rational),
+    (∀ pair ∈ pairs, secant pair.1 ≠ 0) →
+    (∀ pair ∈ pairs, Content.boxContent pair.2 = secant pair.1 * pair.1.weight) →
+    ∀ (point : (i : Fin pairs.length) → (j : Fin targetSaved.val.bank.samples.length) →
+        0 < PreparedRectangleOverlap.content (pairs[i.val]'i.isLt).2
+          (targetSaved.val.bank.samples[j.val]'j.isLt).box → Point Rational)
+      (mapAdmitted : ∀ i j positive, mapExpressions.Admitted (point i j positive))
+      (data : ∀ i j positive, RationalMap.Differential mapExpressions (point i j positive) (mapAdmitted i j positive))
+      (sourceAdmitted : ∀ i j positive, pullback.source.Admitted (point i j positive))
+      (targetAdmitted : ∀ i j positive, metric.Admitted (data i j positive).image),
+    (∀ i j positive, Values sourceExpressions (point i j positive) (sourceAdmitted i j positive)) →
+    ∀ (targetValues : ∀ i j positive, Values targetExpressions (data i j positive).image (targetAdmitted i j positive))
+      (third : RationalMap.ThirdDerivatives mapExpressions),
+    (∀ i j positive, third.Values (data i j positive)) →
+    (∀ (i : Fin pairs.length) (j : Fin targetSaved.val.bank.samples.length) positive,
+      (pairs[i.val]'i.isLt).1.box.Contains ⟨(point i j positive).x, (point i j positive).y⟩) →
+    (∀ (i : Fin pairs.length) (j : Fin targetSaved.val.bank.samples.length) positive,
       (targetSaved.val.bank.samples[j.val]'j.isLt).box.Contains
-        ⟨(data i j positive).image.x, (data i j positive).image.y⟩)
-    (sourceSpanPositive : ∀ i, 0 < (pairs[i.val]'i.isLt).1.span)
-    (targetSpanPositive : ∀ j, 0 < (targetSaved.val.bank.samples[j.val]'j.isLt).span)
-    (candidateStage : (i : Fin pairs.length) → (j : Fin targetSaved.val.bank.samples.length) →
-      0 < PreparedRectangleOverlap.content (pairs[i.val]'i.isLt).2
-        (targetSaved.val.bank.samples[j.val]'j.isLt).box → Nat)
-    (candidate : ∀ i j positive, Bracket (targetValues i j positive) (candidateStage i j positive))
-    (sourceLater : ∀ i j positive, (pairs[i.val]'i.isLt).1.stage ≤ candidateStage i j positive)
-    (targetLater : ∀ i j positive, (targetSaved.val.bank.samples[j.val]'j.isLt).stage ≤ candidateStage i j positive)
-    (selected : ∀ i j positive, (stage : Nat) × Bracket (targetValues i j positive) stage)
-    (selectedOriginal : ∀ i j positive, selected i j positive =
+        ⟨(data i j positive).image.x, (data i j positive).image.y⟩) →
+    ∀ (sourceSpanPositive : ∀ i, 0 < (pairs[i.val]'i.isLt).1.span)
+      (targetSpanPositive : ∀ j, 0 < (targetSaved.val.bank.samples[j.val]'j.isLt).span)
+      (candidateStage : (i : Fin pairs.length) → (j : Fin targetSaved.val.bank.samples.length) →
+        0 < PreparedRectangleOverlap.content (pairs[i.val]'i.isLt).2
+          (targetSaved.val.bank.samples[j.val]'j.isLt).box → Nat)
+      (candidate : ∀ i j positive, Bracket (targetValues i j positive) (candidateStage i j positive)),
+    (∀ i j positive, (pairs[i.val]'i.isLt).1.stage ≤ candidateStage i j positive) →
+    (∀ i j positive, (targetSaved.val.bank.samples[j.val]'j.isLt).stage ≤ candidateStage i j positive) →
+    ∀ (selected : ∀ i j positive, (stage : Nat) × Bracket (targetValues i j positive) stage),
+    (∀ i j positive, selected i j positive =
       Sample.pullbackBracket (data i j positive) pullback (targetValues i j positive)
         (pairs[i.val]'i.isLt).1 (targetSaved.val.bank.samples[j.val]'j.isLt)
-        (sourceSpanPositive i) (targetSpanPositive j) (candidateStage i j positive) (candidate i j positive))
-    (orientation : Rational) (orientationSquare : orientation * orientation = 1)
-    (magnitudePositive : ∀ i j positive, 0 < orientation * (data i j positive).factor)
-    (jacobianBound defect : Fin pairs.length → Fin targetSaved.val.bank.samples.length → Rational)
-    (jacobianPaid : ∀ i j positive, (data i j positive).factor ^ 2 ≤ jacobianBound i j)
-    (geometricPaid : ∀ i j positive,
-      (orientation * (data i j positive).factor - secant (pairs[i.val]'i.isLt).1) ^ 2 ≤ (defect i j) ^ 2)
-    (inverseCeiling jacobianCeiling slope : Rational)
-    (_inverseNonnegative : 0 ≤ inverseCeiling) (jacobianNonnegative : 0 ≤ jacobianCeiling)
-    (inversePaid : ∀ pair ∈ pairs, (secant pair.1)⁻¹ ^ 2 ≤ inverseCeiling)
-    (jacobianUniform : ∀ i j, jacobianBound i j ≤ jacobianCeiling)
-    (defectUniform : ∀ i j, (defect i j) ^ 2 ≤ slope ^ 2 * (pairs[i.val]'i.isLt).1.span ^ 2) :
+        (sourceSpanPositive i) (targetSpanPositive j) (candidateStage i j positive) (candidate i j positive)) →
+    ∀ (orientation : Rational), orientation * orientation = 1 →
+    (∀ i j positive, 0 < orientation * (data i j positive).factor) →
+    ∀ (jacobianBound defect : Fin pairs.length → Fin targetSaved.val.bank.samples.length → Rational),
+    (∀ i j positive, (data i j positive).factor ^ 2 ≤ jacobianBound i j) →
+    (∀ i j positive,
+      (orientation * (data i j positive).factor - secant (pairs[i.val]'i.isLt).1) ^ 2 ≤ (defect i j) ^ 2) →
+    ∀ (inverseCeiling jacobianCeiling slope : Rational),
+    0 ≤ inverseCeiling → 0 ≤ jacobianCeiling →
+    (∀ pair ∈ pairs, (secant pair.1)⁻¹ ^ 2 ≤ inverseCeiling) →
+    (∀ i j, jacobianBound i j ≤ jacobianCeiling) →
+    (∀ i j, (defect i j) ^ 2 ≤ slope ^ 2 * (pairs[i.val]'i.isLt).1.span ^ 2) →
     (sourceSaved.val.bank.signed - targetSaved.val.bank.signed) ^ 2 ≤
       3 * (Content.boxContent imageRoot) ^ 2 * inverseCeiling *
         (((rationalFactor sourceRoot sourceDN sourceDD sourceGN sourceGD
@@ -1195,6 +1219,24 @@ theorem mapped_density_rate_sq_le_of_rational
           jacobianCeiling * (rationalFactor imageRoot targetDN targetDD targetGN targetGD
               targetDetLower targetGaussianLower targetFloor / 2 - 1) *
             (targetSpan / targetInitial.bank.bound.width) ^ 2 * targetSaved.val.bank.bound.width ^ 2) := by
+  intro sourceDNOriginal sourceDDOriginal sourceGNOriginal sourceGDOriginal
+    targetDNOriginal targetDDOriginal targetGNOriginal targetGDOriginal
+    sourceDetLower sourceGaussianLower sourceFloor targetDetLower targetGaussianLower targetFloor
+    sourceDetPositive sourceGaussianPositive sourceFloorPositive
+    targetDetPositive targetGaussianPositive targetFloorPositive
+    sourceReadbacks targetReadbacks sourceDenominators targetDenominators sourceMetricFloor targetMetricFloor
+    _sourceFactor _targetFactor _sourceNonnegative _targetNonnegative
+    sourceAdmission targetAdmission sourceBounds targetBounds sourceInitial targetInitial sourceSaved targetSaved
+    sourceSpan targetSpan sourceUniform targetUniform sourceWidthPositive targetWidthPositive
+    sourceDepth targetDepth horizontal vertical image pairs
+    pairSources pairImages sourceOriginal targetOriginal aligned rootOriginal imageWithin
+    secant secantNonzero imageWeight point mapAdmitted data sourceAdmitted targetAdmitted
+    sourceValues targetValues third thirdValues sourceInside targetInside
+    sourceSpanPositive targetSpanPositive candidateStage candidate sourceLater targetLater
+    selected selectedOriginal orientation orientationSquare magnitudePositive
+    jacobianBound defect jacobianPaid geometricPaid
+    inverseCeiling jacobianCeiling slope _inverseNonnegative jacobianNonnegative
+    inversePaid jacobianUniform defectUniform
   let sourceCoefficient := rationalFactor sourceRoot sourceDN sourceDD sourceGN sourceGD
     sourceDetLower sourceGaussianLower sourceFloor / 2 - 1
   let targetCoefficient := rationalFactor imageRoot targetDN targetDD targetGN targetGD
@@ -1363,115 +1405,114 @@ theorem mapped_increasing_density_rate_sq_le_of_rational
     {sourceExpressions : Connection.Expressions pullback.source sourcePartials}
     (sourceRoot imageRoot : Box)
     (sourceDet sourceGaussian targetDet targetGaussian : RationalFunction 2)
-    (sourceDN sourceDD sourceGN sourceGD targetDN targetDD targetGN targetGD : Horner)
-    (sourceDNOriginal : sourceDN = Sparse.Bounds.bounds sourceDet.numerator sourceRoot.coordinateSqBound)
-    (sourceDDOriginal : sourceDD = Sparse.Bounds.bounds sourceDet.denominator sourceRoot.coordinateSqBound)
-    (sourceGNOriginal : sourceGN = Sparse.Bounds.bounds sourceGaussian.numerator sourceRoot.coordinateSqBound)
-    (sourceGDOriginal : sourceGD = Sparse.Bounds.bounds sourceGaussian.denominator sourceRoot.coordinateSqBound)
-    (targetDNOriginal : targetDN = Sparse.Bounds.bounds targetDet.numerator imageRoot.coordinateSqBound)
-    (targetDDOriginal : targetDD = Sparse.Bounds.bounds targetDet.denominator imageRoot.coordinateSqBound)
-    (targetGNOriginal : targetGN = Sparse.Bounds.bounds targetGaussian.numerator imageRoot.coordinateSqBound)
-    (targetGDOriginal : targetGD = Sparse.Bounds.bounds targetGaussian.denominator imageRoot.coordinateSqBound)
-    (sourceDetLower sourceGaussianLower sourceFloor targetDetLower targetGaussianLower targetFloor : Rational)
-    (sourceDetPositive : 0 < sourceDetLower) (sourceGaussianPositive : 0 < sourceGaussianLower)
-    (sourceFloorPositive : 0 < sourceFloor) (targetDetPositive : 0 < targetDetLower)
-    (targetGaussianPositive : 0 < targetGaussianLower) (targetFloorPositive : 0 < targetFloor)
-    (sourceReadbacks : ∀ (point : Point Rational) (admitted : pullback.source.Admitted point)
+    (sourceDN sourceDD sourceGN sourceGD targetDN targetDD targetGN targetGD : Horner) :
+    sourceDN = Sparse.Bounds.bounds sourceDet.numerator sourceRoot.coordinateSqBound →
+    sourceDD = Sparse.Bounds.bounds sourceDet.denominator sourceRoot.coordinateSqBound →
+    sourceGN = Sparse.Bounds.bounds sourceGaussian.numerator sourceRoot.coordinateSqBound →
+    sourceGD = Sparse.Bounds.bounds sourceGaussian.denominator sourceRoot.coordinateSqBound →
+    targetDN = Sparse.Bounds.bounds targetDet.numerator imageRoot.coordinateSqBound →
+    targetDD = Sparse.Bounds.bounds targetDet.denominator imageRoot.coordinateSqBound →
+    targetGN = Sparse.Bounds.bounds targetGaussian.numerator imageRoot.coordinateSqBound →
+    targetGD = Sparse.Bounds.bounds targetGaussian.denominator imageRoot.coordinateSqBound →
+    ∀ (sourceDetLower sourceGaussianLower sourceFloor targetDetLower targetGaussianLower targetFloor : Rational),
+    0 < sourceDetLower → 0 < sourceGaussianLower → 0 < sourceFloor →
+    0 < targetDetLower → 0 < targetGaussianLower → 0 < targetFloor →
+    (∀ (point : Point Rational) (admitted : pullback.source.Admitted point)
       (values : Values sourceExpressions point admitted), sourceRoot.Contains ⟨point.x, point.y⟩ →
       sourceDet.eval (Point.environment point) = values.data.form.determinant ∧
-      sourceGaussian.eval (Point.environment point) = values.curvature.gaussian)
-    (targetReadbacks : ∀ (point : Point Rational) (admitted : metric.Admitted point)
+      sourceGaussian.eval (Point.environment point) = values.curvature.gaussian) →
+    (∀ (point : Point Rational) (admitted : metric.Admitted point)
       (values : Values targetExpressions point admitted), imageRoot.Contains ⟨point.x, point.y⟩ →
       targetDet.eval (Point.environment point) = values.data.form.determinant ∧
-      targetGaussian.eval (Point.environment point) = values.curvature.gaussian)
-    (sourceDenominators : ∀ point : Point Rational, sourceRoot.Contains ⟨point.x, point.y⟩ →
+      targetGaussian.eval (Point.environment point) = values.curvature.gaussian) →
+    (∀ point : Point Rational, sourceRoot.Contains ⟨point.x, point.y⟩ →
       sourceDetLower ≤ sourceDet.denominator.eval (Point.environment point) ^ 2 ∧
-      sourceGaussianLower ≤ sourceGaussian.denominator.eval (Point.environment point) ^ 2)
-    (targetDenominators : ∀ point : Point Rational, imageRoot.Contains ⟨point.x, point.y⟩ →
+      sourceGaussianLower ≤ sourceGaussian.denominator.eval (Point.environment point) ^ 2) →
+    (∀ point : Point Rational, imageRoot.Contains ⟨point.x, point.y⟩ →
       targetDetLower ≤ targetDet.denominator.eval (Point.environment point) ^ 2 ∧
-      targetGaussianLower ≤ targetGaussian.denominator.eval (Point.environment point) ^ 2)
-    (sourceMetricFloor : ∀ (point : Point Rational) (admitted : pullback.source.Admitted point)
+      targetGaussianLower ≤ targetGaussian.denominator.eval (Point.environment point) ^ 2) →
+    (∀ (point : Point Rational) (admitted : pullback.source.Admitted point)
       (values : Values sourceExpressions point admitted), sourceRoot.Contains ⟨point.x, point.y⟩ →
-      sourceFloor ^ 2 ≤ values.data.form.determinant)
-    (targetMetricFloor : ∀ (point : Point Rational) (admitted : metric.Admitted point)
+      sourceFloor ^ 2 ≤ values.data.form.determinant) →
+    (∀ (point : Point Rational) (admitted : metric.Admitted point)
       (values : Values targetExpressions point admitted), imageRoot.Contains ⟨point.x, point.y⟩ →
-      targetFloor ^ 2 ≤ values.data.form.determinant)
-    {sourceFactor targetFactor : Rational} {sourceNonnegative : 0 ≤ sourceFactor}
-    {targetNonnegative : 0 ≤ targetFactor}
-    (sourceAdmission : ∀ point : Point Rational, sourceRoot.Contains ⟨point.x, point.y⟩ →
-      pullback.source.Admitted point)
-    (targetAdmission : ∀ point : Point Rational, imageRoot.Contains ⟨point.x, point.y⟩ → metric.Admitted point)
-    (sourceBounds : LocalBounds (expressions := sourceExpressions)
-      sourceRoot (rationalAllowance sourceDN sourceDetLower) sourceFactor)
-    (targetBounds : LocalBounds (expressions := targetExpressions)
-      imageRoot (rationalAllowance targetDN targetDetLower) targetFactor)
-    (sourceInitial : On (expressions := sourceExpressions) (factor := sourceFactor)
-      (nonnegative := sourceNonnegative) sourceRoot (rationalAllowance sourceDN sourceDetLower))
-    (targetInitial : On (expressions := targetExpressions) (factor := targetFactor)
-      (nonnegative := targetNonnegative) imageRoot (rationalAllowance targetDN targetDetLower))
-    (sourceSaved : Reachable sourceAdmission sourceBounds sourceInitial)
-    (targetSaved : Reachable targetAdmission targetBounds targetInitial)
-    (sourceSpan targetSpan : Rational)
-    (sourceUniform : ∀ sample ∈ sourceInitial.bank.samples, sample.span = sourceSpan)
-    (targetUniform : ∀ sample ∈ targetInitial.bank.samples, sample.span = targetSpan)
-    (sourceWidthPositive : 0 < sourceInitial.bank.bound.width)
-    (targetWidthPositive : 0 < targetInitial.bank.bound.width)
-    (sourceDepth targetDepth : Nat) (horizontal vertical : Rational → Rational)
-    (image : List Box) (pairs : List (Sample sourceExpressions × Box))
-    (pairSources : pairs.map Prod.fst = sourceSaved.val.bank.samples)
-    (pairImages : pairs.map Prod.snd = image)
-    (sourceOriginal : sourceSaved.val.bank.samples.map Sample.box = PreparedBoxPartitions.cells sourceDepth sourceRoot)
-    (targetOriginal : targetSaved.val.bank.samples.map Sample.box = PreparedBoxPartitions.cells targetDepth imageRoot)
-    (aligned : List.Forall₂ (fun first last : Box =>
+      targetFloor ^ 2 ≤ values.data.form.determinant) →
+    ∀ {sourceFactor targetFactor : Rational} {sourceNonnegative : 0 ≤ sourceFactor}
+      {targetNonnegative : 0 ≤ targetFactor}
+      (sourceAdmission : ∀ point : Point Rational, sourceRoot.Contains ⟨point.x, point.y⟩ →
+        pullback.source.Admitted point)
+      (targetAdmission : ∀ point : Point Rational, imageRoot.Contains ⟨point.x, point.y⟩ → metric.Admitted point)
+      (sourceBounds : LocalBounds (expressions := sourceExpressions)
+        sourceRoot (rationalAllowance sourceDN sourceDetLower) sourceFactor)
+      (targetBounds : LocalBounds (expressions := targetExpressions)
+        imageRoot (rationalAllowance targetDN targetDetLower) targetFactor)
+      (sourceInitial : On (expressions := sourceExpressions) (factor := sourceFactor)
+        (nonnegative := sourceNonnegative) sourceRoot (rationalAllowance sourceDN sourceDetLower))
+      (targetInitial : On (expressions := targetExpressions) (factor := targetFactor)
+        (nonnegative := targetNonnegative) imageRoot (rationalAllowance targetDN targetDetLower))
+      (sourceSaved : Reachable sourceAdmission sourceBounds sourceInitial)
+      (targetSaved : Reachable targetAdmission targetBounds targetInitial)
+      (sourceSpan targetSpan : Rational),
+    (∀ sample ∈ sourceInitial.bank.samples, sample.span = sourceSpan) →
+    (∀ sample ∈ targetInitial.bank.samples, sample.span = targetSpan) →
+    0 < sourceInitial.bank.bound.width →
+    0 < targetInitial.bank.bound.width →
+    ∀ (sourceDepth targetDepth : Nat) (horizontal vertical : Rational → Rational)
+      (image : List Box) (pairs : List (Sample sourceExpressions × Box)),
+    pairs.map Prod.fst = sourceSaved.val.bank.samples →
+    pairs.map Prod.snd = image →
+    sourceSaved.val.bank.samples.map Sample.box = PreparedBoxPartitions.cells sourceDepth sourceRoot →
+    targetSaved.val.bank.samples.map Sample.box = PreparedBoxPartitions.cells targetDepth imageRoot →
+    List.Forall₂ (fun first last : Box =>
       last.xLower = horizontal first.xLower ∧ last.xUpper = horizontal first.xUpper ∧
         last.yLower = vertical first.yLower ∧ last.yUpper = vertical first.yUpper)
-      (sourceSaved.val.bank.samples.map Sample.box) image)
-    (rootOriginal : imageRoot.xLower = horizontal sourceRoot.xLower ∧
+      (sourceSaved.val.bank.samples.map Sample.box) image →
+    (imageRoot.xLower = horizontal sourceRoot.xLower ∧
       imageRoot.xUpper = horizontal sourceRoot.xUpper ∧ imageRoot.yLower = vertical sourceRoot.yLower ∧
-      imageRoot.yUpper = vertical sourceRoot.yUpper)
-    (imageWithin : ∀ piece ∈ image, piece.Refines imageRoot)
-    (secant : Sample sourceExpressions → Rational)
-    (secantNonzero : ∀ pair ∈ pairs, secant pair.1 ≠ 0)
-    (imageWeight : ∀ pair ∈ pairs, Content.boxContent pair.2 = secant pair.1 * pair.1.weight)
-    (point : (i : Fin pairs.length) → (j : Fin targetSaved.val.bank.samples.length) →
-      0 < PreparedRectangleOverlap.content (pairs[i.val]'i.isLt).2
-        (targetSaved.val.bank.samples[j.val]'j.isLt).box → Point Rational)
-    (mapAdmitted : ∀ i j positive, mapExpressions.Admitted (point i j positive))
-    (data : ∀ i j positive, RationalMap.Differential mapExpressions (point i j positive) (mapAdmitted i j positive))
-    (sourceAdmitted : ∀ i j positive, pullback.source.Admitted (point i j positive))
-    (targetAdmitted : ∀ i j positive, metric.Admitted (data i j positive).image)
-    (sourceValues : ∀ i j positive, Values sourceExpressions (point i j positive) (sourceAdmitted i j positive))
-    (targetValues : ∀ i j positive, Values targetExpressions (data i j positive).image (targetAdmitted i j positive))
-    (third : RationalMap.ThirdDerivatives mapExpressions)
-    (thirdValues : ∀ i j positive, third.Values (data i j positive))
-    (sourceInside : ∀ (i : Fin pairs.length) (j : Fin targetSaved.val.bank.samples.length) positive,
-      (pairs[i.val]'i.isLt).1.box.Contains ⟨(point i j positive).x, (point i j positive).y⟩)
-    (targetInside : ∀ (i : Fin pairs.length) (j : Fin targetSaved.val.bank.samples.length) positive,
+      imageRoot.yUpper = vertical sourceRoot.yUpper) →
+    (∀ piece ∈ image, piece.Refines imageRoot) →
+    ∀ (secant : Sample sourceExpressions → Rational),
+    (∀ pair ∈ pairs, secant pair.1 ≠ 0) →
+    (∀ pair ∈ pairs, Content.boxContent pair.2 = secant pair.1 * pair.1.weight) →
+    ∀ (point : (i : Fin pairs.length) → (j : Fin targetSaved.val.bank.samples.length) →
+        0 < PreparedRectangleOverlap.content (pairs[i.val]'i.isLt).2
+          (targetSaved.val.bank.samples[j.val]'j.isLt).box → Point Rational)
+      (mapAdmitted : ∀ i j positive, mapExpressions.Admitted (point i j positive))
+      (data : ∀ i j positive, RationalMap.Differential mapExpressions (point i j positive) (mapAdmitted i j positive))
+      (sourceAdmitted : ∀ i j positive, pullback.source.Admitted (point i j positive))
+      (targetAdmitted : ∀ i j positive, metric.Admitted (data i j positive).image),
+    (∀ i j positive, Values sourceExpressions (point i j positive) (sourceAdmitted i j positive)) →
+    ∀ (targetValues : ∀ i j positive, Values targetExpressions (data i j positive).image (targetAdmitted i j positive))
+      (third : RationalMap.ThirdDerivatives mapExpressions),
+    (∀ i j positive, third.Values (data i j positive)) →
+    (∀ (i : Fin pairs.length) (j : Fin targetSaved.val.bank.samples.length) positive,
+      (pairs[i.val]'i.isLt).1.box.Contains ⟨(point i j positive).x, (point i j positive).y⟩) →
+    (∀ (i : Fin pairs.length) (j : Fin targetSaved.val.bank.samples.length) positive,
       (targetSaved.val.bank.samples[j.val]'j.isLt).box.Contains
-        ⟨(data i j positive).image.x, (data i j positive).image.y⟩)
-    (sourceSpanPositive : ∀ i, 0 < (pairs[i.val]'i.isLt).1.span)
-    (targetSpanPositive : ∀ j, 0 < (targetSaved.val.bank.samples[j.val]'j.isLt).span)
-    (candidateStage : (i : Fin pairs.length) → (j : Fin targetSaved.val.bank.samples.length) →
-      0 < PreparedRectangleOverlap.content (pairs[i.val]'i.isLt).2
-        (targetSaved.val.bank.samples[j.val]'j.isLt).box → Nat)
-    (candidate : ∀ i j positive, Bracket (targetValues i j positive) (candidateStage i j positive))
-    (sourceLater : ∀ i j positive, (pairs[i.val]'i.isLt).1.stage ≤ candidateStage i j positive)
-    (targetLater : ∀ i j positive, (targetSaved.val.bank.samples[j.val]'j.isLt).stage ≤ candidateStage i j positive)
-    (selected : ∀ i j positive, (stage : Nat) × Bracket (targetValues i j positive) stage)
-    (selectedOriginal : ∀ i j positive, selected i j positive =
+        ⟨(data i j positive).image.x, (data i j positive).image.y⟩) →
+    ∀ (sourceSpanPositive : ∀ i, 0 < (pairs[i.val]'i.isLt).1.span)
+      (targetSpanPositive : ∀ j, 0 < (targetSaved.val.bank.samples[j.val]'j.isLt).span)
+      (candidateStage : (i : Fin pairs.length) → (j : Fin targetSaved.val.bank.samples.length) →
+        0 < PreparedRectangleOverlap.content (pairs[i.val]'i.isLt).2
+          (targetSaved.val.bank.samples[j.val]'j.isLt).box → Nat)
+      (candidate : ∀ i j positive, Bracket (targetValues i j positive) (candidateStage i j positive)),
+    (∀ i j positive, (pairs[i.val]'i.isLt).1.stage ≤ candidateStage i j positive) →
+    (∀ i j positive, (targetSaved.val.bank.samples[j.val]'j.isLt).stage ≤ candidateStage i j positive) →
+    ∀ (selected : ∀ i j positive, (stage : Nat) × Bracket (targetValues i j positive) stage),
+    (∀ i j positive, selected i j positive =
       Sample.pullbackBracket (data i j positive) pullback (targetValues i j positive)
         (pairs[i.val]'i.isLt).1 (targetSaved.val.bank.samples[j.val]'j.isLt)
-        (sourceSpanPositive i) (targetSpanPositive j) (candidateStage i j positive) (candidate i j positive))
-    (magnitudePositive : ∀ i j positive, 0 < (1 : Rational) * (data i j positive).factor)
-    (jacobianBound defect : Fin pairs.length → Fin targetSaved.val.bank.samples.length → Rational)
-    (jacobianPaid : ∀ i j positive, (data i j positive).factor ^ 2 ≤ jacobianBound i j)
-    (geometricPaid : ∀ i j positive,
-      ((1 : Rational) * (data i j positive).factor - secant (pairs[i.val]'i.isLt).1) ^ 2 ≤ (defect i j) ^ 2)
-    (inverseCeiling jacobianCeiling slope : Rational)
-    (_inverseNonnegative : 0 ≤ inverseCeiling) (jacobianNonnegative : 0 ≤ jacobianCeiling)
-    (inversePaid : ∀ pair ∈ pairs, (secant pair.1)⁻¹ ^ 2 ≤ inverseCeiling)
-    (jacobianUniform : ∀ i j, jacobianBound i j ≤ jacobianCeiling)
-    (defectUniform : ∀ i j, (defect i j) ^ 2 ≤ slope ^ 2 * (pairs[i.val]'i.isLt).1.span ^ 2) :
+        (sourceSpanPositive i) (targetSpanPositive j) (candidateStage i j positive) (candidate i j positive)) →
+    (∀ i j positive, 0 < (1 : Rational) * (data i j positive).factor) →
+    ∀ (jacobianBound defect : Fin pairs.length → Fin targetSaved.val.bank.samples.length → Rational),
+    (∀ i j positive, (data i j positive).factor ^ 2 ≤ jacobianBound i j) →
+    (∀ i j positive,
+      ((1 : Rational) * (data i j positive).factor - secant (pairs[i.val]'i.isLt).1) ^ 2 ≤ (defect i j) ^ 2) →
+    ∀ (inverseCeiling jacobianCeiling slope : Rational),
+    0 ≤ inverseCeiling → 0 ≤ jacobianCeiling →
+    (∀ pair ∈ pairs, (secant pair.1)⁻¹ ^ 2 ≤ inverseCeiling) →
+    (∀ i j, jacobianBound i j ≤ jacobianCeiling) →
+    (∀ i j, (defect i j) ^ 2 ≤ slope ^ 2 * (pairs[i.val]'i.isLt).1.span ^ 2) →
     (sourceSaved.val.bank.signed - targetSaved.val.bank.signed) ^ 2 ≤
       3 * (Content.boxContent imageRoot) ^ 2 * inverseCeiling *
         (((rationalFactor sourceRoot sourceDN sourceDD sourceGN sourceGD
@@ -1482,6 +1523,23 @@ theorem mapped_increasing_density_rate_sq_le_of_rational
           jacobianCeiling * (rationalFactor imageRoot targetDN targetDD targetGN targetGD
               targetDetLower targetGaussianLower targetFloor / 2 - 1) *
             (targetSpan / targetInitial.bank.bound.width) ^ 2 * targetSaved.val.bank.bound.width ^ 2) := by
+  intro sourceDNOriginal sourceDDOriginal sourceGNOriginal sourceGDOriginal
+    targetDNOriginal targetDDOriginal targetGNOriginal targetGDOriginal
+    sourceDetLower sourceGaussianLower sourceFloor targetDetLower targetGaussianLower targetFloor
+    sourceDetPositive sourceGaussianPositive sourceFloorPositive
+    targetDetPositive targetGaussianPositive targetFloorPositive
+    sourceReadbacks targetReadbacks sourceDenominators targetDenominators sourceMetricFloor targetMetricFloor
+    _sourceFactor _targetFactor _sourceNonnegative _targetNonnegative
+    sourceAdmission targetAdmission sourceBounds targetBounds sourceInitial targetInitial sourceSaved targetSaved
+    sourceSpan targetSpan sourceUniform targetUniform sourceWidthPositive targetWidthPositive
+    sourceDepth targetDepth horizontal vertical image pairs
+    pairSources pairImages sourceOriginal targetOriginal aligned rootOriginal imageWithin
+    secant secantNonzero imageWeight point mapAdmitted data sourceAdmitted targetAdmitted
+    sourceValues targetValues third thirdValues sourceInside targetInside
+    sourceSpanPositive targetSpanPositive candidateStage candidate sourceLater targetLater
+    selected selectedOriginal magnitudePositive jacobianBound defect jacobianPaid geometricPaid
+    inverseCeiling jacobianCeiling slope _inverseNonnegative jacobianNonnegative
+    inversePaid jacobianUniform defectUniform
   let sourceCoefficient := rationalFactor sourceRoot sourceDN sourceDD sourceGN sourceGD
     sourceDetLower sourceGaussianLower sourceFloor / 2 - 1
   let targetCoefficient := rationalFactor imageRoot targetDN targetDD targetGN targetGD

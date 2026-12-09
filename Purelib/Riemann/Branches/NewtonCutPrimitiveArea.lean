@@ -55,7 +55,6 @@ import Purelib.Riemann.Paths.PreparedPathTrace
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.Data.Vector.Dependent
-import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Topology.Surface.Sewing.SewnPathRequests
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank

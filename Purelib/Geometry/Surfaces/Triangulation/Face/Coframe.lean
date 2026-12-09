@@ -13,7 +13,7 @@ import Purelib.Approximation.Gaussian.Coherent.Additive.Sum.Observation
 
 import Purelib.Data.List.Map
 
-public import Purelib.Geometry.Rational.Box.Polynomial.Rational.Sewing.Observation
+import Purelib.Geometry.Rational.Box.Polynomial.Rational.Sewing.Observation
 
 public import Purelib.Integration.Program.Gaussian.Admission.Reversal
 
@@ -759,8 +759,8 @@ def area_zero {areas : VectorData CachedProgram 6} {programs : VectorData (Vecto
         Sum.OutputComparison ((rows.get index).map heads) ((emptyRows.get index).map heads)) :=
       .ofFn fun index =>
         ⟨CoherentNamed.add (heads index) (CoherentNamed.Coherence.exact 0), CoherentNamed.Coherence.exact 0,
-          ⟨(Arithmetic.Add.coherentAdd_zero_right (heads index)).trans (zeros.get index),
-            by rewrite [vectorOfFn_apply]; rfl, by rewrite [vectorOfFn_apply]; rfl⟩⟩
+          (Arithmetic.Add.coherentAdd_zero_right (heads index)).trans (zeros.get index),
+          (by rewrite [vectorOfFn_apply]; rfl), by rewrite [vectorOfFn_apply]; rfl⟩
     have first : retained.area = Sum.sumList
         ((JacobianTriangle.word.flatMap fun index => rows.get index).map heads) := retained.area_eq
     let compared := Sum.flatMap_ofObservations rows emptyRows heads heads meanings JacobianTriangle.word
@@ -768,7 +768,7 @@ def area_zero {areas : VectorData CachedProgram 6} {programs : VectorData (Vecto
     have outputs := Sum.flatMap_ofObservations_original rows emptyRows heads heads meanings JacobianTriangle.word
       retained.area (CoherentNamed.Coherence.exact 0) first rfl
     Eq.mp (congrArg₂ (fun before after : CoherentNamed => NamedEquivalent before.name after.name)
-      outputs.1 outputs.2) compared.2.2.val
+      outputs.1 outputs.2) compared.comparison
 
 /-- An already retained whole area payment remains the same controller before missing tails are considered. -/
 theorem area_zero_some {areas : VectorData CachedProgram 6}
@@ -877,9 +877,9 @@ def sew_missing (connectors : CoframeConnectorSources observations) (first last 
     have actual : pairHeads.get index = CoherentNamed.add top (CoherentNamed.add bottom zero) := by
       rewrite [vectorOfFn_apply, pairRows, vectorOfFn_apply]
       rfl
-    ⟨pairHeads.get index, zero, ⟨Eq.mp (congrArg
+    ⟨pairHeads.get index, zero, Eq.mp (congrArg
       (fun value : CoherentNamed => NamedEquivalent value.name zero.name) actual.symm) relation,
-      by rewrite [vectorOfFn_apply]; rfl, by rewrite [vectorOfFn_apply]; rfl⟩⟩
+      (by rewrite [vectorOfFn_apply]; rfl), by rewrite [vectorOfFn_apply]; rfl⟩
   let paired := Sum.sumList (pairWord.map heads)
   let compared := Sum.flatMap_ofObservations pairRows emptyRows heads heads meanings JacobianTriangle.word
     paired (CoherentNamed.Coherence.exact 0) rfl rfl
@@ -887,7 +887,7 @@ def sew_missing (connectors : CoframeConnectorSources observations) (first last 
     paired (CoherentNamed.Coherence.exact 0) rfl rfl
   let pairedZero := Eq.mp (congrArg₂
     (fun before after : CoherentNamed => NamedEquivalent before.name after.name) outputs.1 outputs.2)
-      compared.2.2.val
+      compared.comparison
   let joined := Sum.sumList (ordered.map heads)
   let before := reorder observations first joined
     (Sum.geometricList (inventory.map (view observations)))
@@ -1012,14 +1012,14 @@ def left_corners_missing (zeros : SideZeros observations) (first last : Coherent
       (NamedEquivalent.refl corner.name)
       ((Arithmetic.Add.coherentAdd_zero_right side).trans (zeros.get (reverse.get index)))
     ⟨CoherentNamed.add corner (CoherentNamed.add side zero), CoherentNamed.add corner zero,
-      ⟨relation, by rewrite [vectorOfFn_apply]; rfl, by rewrite [vectorOfFn_apply]; rfl⟩⟩
+      relation, (by rewrite [vectorOfFn_apply]; rfl), by rewrite [vectorOfFn_apply]; rfl⟩
   let word : List (Fin 3) := [0, 1, 2]
   have before : first = Sum.sumList ((word.flatMap fun index => rows.get index).map heads) := firstOriginal
   have after : last = Sum.sumList ((word.flatMap fun index => targets.get index).map heads) := lastOriginal
   let compared := Sum.flatMap_ofObservations rows targets heads heads meanings word first last before after
   have outputs := Sum.flatMap_ofObservations_original rows targets heads heads meanings word first last before after
   exact Eq.mp (congrArg₂ (fun before after : CoherentNamed => NamedEquivalent before.name after.name)
-    outputs.1 outputs.2) compared.2.2.val
+    outputs.1 outputs.2) compared.comparison
 
 /-- Adopt a completed left/corner comparison before any missing row factor is constructed. -/
 def left_corners (zeros : SideZeros observations) (first last : CoherentNamed)

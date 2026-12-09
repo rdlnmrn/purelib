@@ -4,7 +4,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Nat.Positive
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Power.Gaussian
-import Purelib.Polynomial.Power.Gaussian.Progressive.Coefficients
+import Purelib.Polynomial.Power.Gaussian.Reference
 import Purelib.RootIsolation.FTA.Squarefree.Basic
 import Purelib.RootIsolation.Owner.Bridge.Basic
 import Purelib.RootIsolation.Owner.Bridge.Rouche
@@ -14,7 +14,6 @@ import Purelib.RootIsolation.Owner.Local.Basic
 public import Purelib.RootIsolation.Owner.Local.Transport
 import Purelib.RootIsolation.Power.Isolation
 import Purelib.RootIsolation.Progressive.Chamber.Frame
-import Purelib.RootIsolation.Progressive.Chamber.Target
 public import Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Budget
 import Purelib.RootIsolation.Progressive.Power.Frame.Basic
 public import Purelib.RootIsolation.Progressive.Power.Owner.Transport
@@ -28,49 +27,26 @@ import Purelib.Polynomial.Clearance.Box.Dominance.Sum
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Relation
-import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.Polynomial.Winding.Box.Rouche.Connection
-import Purelib.RootIsolation.Progressive.Chamber.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
 
-open Purelib.Polynomial.Power.Gaussian.Progressive
+/-! Intermediate transported chamber frames for small equal-norm power-family moves. -/
 
+public section
+
+namespace Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Frame
+
+open Purelib.Polynomial.Power.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.RootIsolation.Owner.Bridge.Basic (OwnerBridge)
 open Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Budget (MoveSmall)
-
 open Purelib.Data
-
 open Purelib
-
 open Purelib.Polynomial
-
 open Purelib.RootIsolation
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Frame
-
 open Purelib.Data.Gaussian
 
 /-- The source chamber degree equals the target power-polynomial coefficient-table degree. -/
@@ -79,88 +55,38 @@ theorem moveCountEq
     (target : Canonical) (degree : RootDegree)
     (degreeAtLeastTwo : 2 ≤ degree.value) :
     (Frame.Basic.chamberFrame sourceNonzero degree degreeAtLeastTwo).degree =
-      (Coefficients.coefficientTable target degree).degree := by
+      (Power.Gaussian.reference target degree).degree := by
   rw [Frame.Basic.chamberFrame_degree,
-    Coefficients.coefficientTable_degree]
-end Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Frame
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Frame
-
-open Purelib.Data.Gaussian
+    Power.Gaussian.reference_degree]
 
 /-- Transport the target table's finite index to the same source chamber label. -/
-def moveSourceIndex
+@[expose] def moveSourceIndex
     {source : Canonical} (sourceNonzero : source ≠ 0)
     (target : Canonical) (degree : RootDegree)
     (degreeAtLeastTwo : 2 ≤ degree.value)
-    (index : Fin (Coefficients.coefficientTable target degree).degree) :
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
     (Frame.Basic.chamberFrame sourceNonzero degree degreeAtLeastTwo).Index :=
   Fin.cast
     (moveCountEq sourceNonzero target degree degreeAtLeastTwo).symm index
-end Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Frame
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Frame
-
-open Purelib.Data.Gaussian
 
 /-- Intermediate chamber at the target parameter which deliberately keeps
 the preceding owner boxes.  It is used only for the Rouché half of a move;
 a subsequent same-polynomial overlap rebases to the independently isolated
 target frame. -/
-def transportedFrame
+@[expose] def transportedFrame
     {source target : Canonical}
     (sourceNonzero : source ≠ 0) (targetNonzero : target ≠ 0)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
     (small : MoveSmall sourceNonzero target degree degreeAtLeastTwo) :
     Chamber.Frame.ChamberFrame where
-  reference := Coefficients.coefficientTable target degree
+  reference := Power.Gaussian.reference target degree
   chamber := by
     let sourceFrame := Frame.Basic.chamberFrame sourceNonzero degree degreeAtLeastTwo
-    let sourceIndex : Fin (Coefficients.coefficientTable target degree).degree →
+    let sourceIndex : Fin (Power.Gaussian.reference target degree).degree →
         sourceFrame.Index :=
       moveSourceIndex sourceNonzero target degree degreeAtLeastTwo
     let sourceOwner :
-        (index : Fin (Coefficients.coefficientTable target degree).degree) →
+        (index : Fin (Power.Gaussian.reference target degree).degree) →
           Owner.Local.Basic.LocalOwner
             (Power.Gaussian.rootPolynomial source degree) := fun index =>
       Owner.Local.Transport.castOwner
@@ -168,7 +94,7 @@ def transportedFrame
         (sourceFrame.owner (sourceIndex index))
     let rawOwners : Owner.Family.Basic.OwnerFamily
         (Power.Gaussian.rootPolynomial target degree)
-        (Coefficients.coefficientTable target degree).degree :=
+        (Power.Gaussian.reference target degree).degree :=
       { owner := fun index => Owner.Transport.transportedOwner degree
           (sourceOwner index) (by
             dsimp only [sourceOwner]
@@ -196,65 +122,37 @@ def transportedFrame
             OwnerBridge.ofForward,
             leftBox, rightBox] using separated }
     let owners : Owner.Family.Basic.OwnerFamily
-        (Coefficients.coefficientTable target degree).polynomial
-        (Coefficients.coefficientTable target degree).degree :=
+        (Power.Gaussian.reference target degree).polynomial
+        (Power.Gaussian.reference target degree).degree :=
       Owner.Family.Transport.castOwnerFamily
-        (Coefficients.coefficientTable_polynomial target degree).symm rawOwners
+        (Power.Gaussian.reference_polynomial target degree).symm rawOwners
     let squarefreeCertificate :=
-      Coefficients.coefficientTableSquarefree targetNonzero degree
+      Power.Gaussian.referenceSquarefree targetNonzero degree
     exact
       { degreeAtLeastTwo := by
-          rw [Coefficients.coefficientTable_degree]
+          rw [Power.Gaussian.reference_degree]
           exact degreeAtLeastTwo
         squarefree := squarefreeCertificate
         owners := owners
-        referenceSmall := Coefficients.coefficientTable_allowances_lt target degree
-          (Chamber.Target.simpleRootChamberTarget_pos
-            (Coefficients.coefficientTable target degree) squarefreeCertificate owners)
         referenceMaximality := by
           intro familyCount family pairwise
           let result : FTA.Squarefree.AdapterResult
-              (Coefficients.coefficientTable target degree).polynomial := by
-            rw [Coefficients.coefficientTable_polynomial]
+              (Power.Gaussian.reference target degree).polynomial := by
+            rw [Power.Gaussian.reference_polynomial]
             exact Power.Isolation.isolationResult targetNonzero degree degreeAtLeastTwo
           have bound := result.boxes.maximality family pairwise
           have tablePolynomialDegree :
-              (Coefficients.coefficientTable target degree).polynomial.natDegree =
+              (Power.Gaussian.reference target degree).polynomial.natDegree =
                 (Power.Gaussian.rootPolynomial target degree).natDegree :=
             congrArg Dense.Basic.DensePolynomial.natDegree
-              (Coefficients.coefficientTable_polynomial target degree)
+              (Power.Gaussian.reference_polynomial target degree)
           calc
             familyCount ≤
-                (Coefficients.coefficientTable target degree).polynomial.natDegree := bound
+                (Power.Gaussian.reference target degree).polynomial.natDegree := bound
             _ = (Power.Gaussian.rootPolynomial target degree).natDegree := tablePolynomialDegree
             _ = degree.value := Power.Gaussian.rootPolynomial_degree target degree
-            _ = (Coefficients.coefficientTable target degree).degree :=
-              (Coefficients.coefficientTable_degree target degree).symm }
-end Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Frame
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Frame
-
-open Purelib.Data.Gaussian
+            _ = (Power.Gaussian.reference target degree).degree :=
+              (Power.Gaussian.reference_degree target degree).symm }
 
 /-- The transported chamber frame retains the supplied power degree. -/
 @[simp] theorem transportedFrame_degree
@@ -264,32 +162,7 @@ open Purelib.Data.Gaussian
     (small : MoveSmall sourceNonzero target degree degreeAtLeastTwo) :
     (transportedFrame sourceNonzero targetNonzero degree degreeAtLeastTwo
       small).degree = degree.value := by
-  exact Coefficients.coefficientTable_degree target degree
-end Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Frame
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Frame
-
-open Purelib.Data.Gaussian
+  exact Power.Gaussian.reference_degree target degree
 
 /-- The transported frame keeps exactly the corresponding original source owner box. -/
 @[simp] theorem transportedFrame_owner_box
@@ -313,31 +186,6 @@ open Purelib.Data.Gaussian
   rewrite (config := {transparency := .default}) [Owner.Local.Transport.castOwner_box]
   let original := Frame.Basic.chamberFrame sourceNonzero degree degreeAtLeastTwo
   exact congrArg (fun index : original.Index => (original.owner index).box) (Fin.ext rfl)
-end Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Frame
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Frame
-
-open Purelib.Data.Gaussian
 
 /-- The transported frame's polynomial is exactly the power polynomial at the target parameter. -/
 @[simp] theorem transportedFrame_polynomial
@@ -347,7 +195,8 @@ open Purelib.Data.Gaussian
     (small : MoveSmall sourceNonzero target degree degreeAtLeastTwo) :
     (transportedFrame sourceNonzero targetNonzero degree degreeAtLeastTwo
       small).polynomial = Power.Gaussian.rootPolynomial target degree := by
-  exact Coefficients.coefficientTable_polynomial target degree
+  exact Power.Gaussian.reference_polynomial target degree
+
 end Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Frame
 
 end

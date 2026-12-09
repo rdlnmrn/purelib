@@ -26,7 +26,6 @@ import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.RootIsolation.Track.Basic
 import Purelib.Polynomial.Power.Gaussian
 import Purelib.Riemann.Readings.BoundedPreparedSource
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic

@@ -243,6 +243,24 @@ structure Realization (entry : Basic.Exchange Question Reply) (point : Basic.Can
     ∀ target positive, entry.query.request = .enclosure target positive → entry.reply.allowanceSq < target
 
 set_option genInjectivity false in
+/-- Trace, numerical-reply, history and consistency laws for an admitted mixed cursor transcript. -/
+structure AdmittedLaws (trace : Basic.Trace Question Reply) (point : Basic.Canonical)
+    (realizations : List ((entry : Basic.Exchange Question Reply) × Realization entry point))
+    (current : Reply) (history : Continuation.History) : Prop where
+  /-- The cached certificates retain the complete trace in its original order. -/
+  traceEq : realizations.map Sigma.fst = trace
+  /-- The final numerical chart and allowance are valid. -/
+  currentNumerical : Reply.Numerical current
+  /-- Every saved transition consumes its exact preceding code and preserves the same reading and prefix. -/
+  historyValid : history.Valid
+  /-- The finite history retains this same explicitly computed rational reading. -/
+  historyPoint : history.initial.point = point
+  /-- Every recorded or recalled exchange belongs to that same chronological saved chain. -/
+  covered : ∀ entry ∈ trace, entry ∈ history.trace
+  /-- Identical path questions have identical complete numerical replies. -/
+  consistent : ∀ left ∈ trace, ∀ right ∈ trace, left.query = right.query → left.reply = right.reply
+
+set_option genInjectivity false in
 /-- A source-produced mixed transcript retains one rational reading and every original numerical realization.
 
 The ordered realization table caches the actual old-chart candidates and
@@ -250,25 +268,52 @@ complete prefix and accuracy payments, including repeated occurrences.
 The final reply has its own certified finite cursor for later requests.
 -/
 structure Admitted (trace : Basic.Trace Question Reply) where
-  /-- The shared explicitly computed Gaussian-rational reading. -/ point : Basic.Canonical
-  /-- The ordered cached certificates for these exact numerical exchanges. -/ realizations :
-    List ((entry : Basic.Exchange Question Reply) × Realization entry point)
-  /-- The cached certificates retain the complete trace in its original order. -/ traceEq :
-    realizations.map Sigma.fst = trace
-  /-- The exact cached numerical reply at the final retained state. -/ current : Reply
-  /-- The final finite cursor realizes the same rational reading. -/ currentCandidate :
-    Reply.Candidate current (Line.Proj.affine point)
-  /-- The final numerical chart and allowance are valid. -/ currentNumerical : Reply.Numerical current
-  /-- The complete finite rational history starts at the same actual original reply. -/ history : Continuation.History
-  /-- Every saved transition consumes its exact preceding code and preserves the same reading and prefix. -/
-  historyValid :
-    history.Valid
-  /-- The finite history retains this same explicitly computed rational reading. -/ historyPoint :
-    history.initial.point = point
-  /-- Every recorded or recalled exchange belongs to that same chronological saved chain. -/ covered :
-    ∀ entry ∈ trace, entry ∈ history.trace
-  /-- Identical path questions have identical complete numerical replies. -/ consistent :
-    ∀ left ∈ trace, ∀ right ∈ trace, left.query = right.query → left.reply = right.reply
+  /-- The shared explicitly computed Gaussian-rational reading. -/
+  point : Basic.Canonical
+  /-- The ordered cached certificates for these exact numerical exchanges. -/
+  realizations : List ((entry : Basic.Exchange Question Reply) × Realization entry point)
+  /-- The exact cached numerical reply at the final retained state. -/
+  current : Reply
+  /-- The final finite cursor realizes the same rational reading. -/
+  currentCandidate : Reply.Candidate current (Line.Proj.affine point)
+  /-- The complete finite rational history starts at the same actual original reply. -/
+  history : Continuation.History
+  /-- Trace, numerical-reply, history and consistency laws for this admitted transcript. -/
+  laws : AdmittedLaws trace point realizations current history
+
+namespace Admitted
+
+/-- The cached certificates retain the complete trace in its original order. -/
+theorem traceEq {trace : Basic.Trace Question Reply} (admitted : Admitted trace) :
+    admitted.realizations.map Sigma.fst = trace :=
+  admitted.laws.traceEq
+
+/-- The final numerical chart and allowance are valid. -/
+theorem currentNumerical {trace : Basic.Trace Question Reply} (admitted : Admitted trace) :
+    Reply.Numerical admitted.current :=
+  admitted.laws.currentNumerical
+
+/-- Every saved transition consumes its exact preceding code and preserves the same reading and prefix. -/
+theorem historyValid {trace : Basic.Trace Question Reply} (admitted : Admitted trace) :
+    admitted.history.Valid :=
+  admitted.laws.historyValid
+
+/-- The finite history retains this same explicitly computed rational reading. -/
+theorem historyPoint {trace : Basic.Trace Question Reply} (admitted : Admitted trace) :
+    admitted.history.initial.point = admitted.point :=
+  admitted.laws.historyPoint
+
+/-- Every recorded or recalled exchange belongs to that same chronological saved chain. -/
+theorem covered {trace : Basic.Trace Question Reply} (admitted : Admitted trace) :
+    ∀ entry ∈ trace, entry ∈ admitted.history.trace :=
+  admitted.laws.covered
+
+/-- Identical path questions have identical complete numerical replies. -/
+theorem consistent {trace : Basic.Trace Question Reply} (admitted : Admitted trace) :
+    ∀ left ∈ trace, ∀ right ∈ trace, left.query = right.query → left.reply = right.reply :=
+  admitted.laws.consistent
+
+end Admitted
 
 end Purelib.Approximation.Gaussian.Observation.Cursor
 

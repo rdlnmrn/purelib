@@ -49,6 +49,28 @@ open Purelib.Curves.Legendre.PicardFuchs
     (Arithmetic.scale (4 * (1 - 2 * parameter)) firstZero)) (Arithmetic.scale (-1) valueZero)
 
 set_option genInjectivity false in
+/-- The three exact relation cells built from the retained ascending local coefficient tables. -/
+structure RelationCells (parameter start finish : Canonical)
+    (valueZero valueOne firstZero firstOne secondZero : CoefficientPolynomial) where
+  /-- The retained first original relation cell. -/
+  zero : Basic.CellModel
+  /-- This relation cell consumes exactly the original retained value and first local tables. -/
+  zero_eq : zero = Basic.CellModel.exact start finish
+    (zeroLocal parameter valueZero valueOne firstZero)
+  /-- The retained second original relation cell. -/
+  one : Basic.CellModel
+  /-- This relation cell consumes exactly the original retained value and weighted first local tables. -/
+  one_eq : one = Basic.CellModel.exact start finish
+    (oneLocal parameter valueZero valueOne firstOne)
+  /-- The retained original scalar relation cell. -/
+  scalar : Basic.CellModel
+  /-- This relation cell consumes the original retained zero-coordinate second, first and value local tables. -/
+  scalar_eq : scalar = Basic.CellModel.exact start finish
+    (scalarLocal parameter valueZero firstZero secondZero)
+
+constructive_injectivity RelationCells
+
+set_option genInjectivity false in
 /-- The six actual polynomial cells and three relation cells sharing one original selected source cache.
 
 The shared coordinate is retained once. Each differential pullback consumes
@@ -62,32 +84,20 @@ structure CellModels {parameter : Canonical} {count : Nat}
   /-- The shared original segment coordinate cache. -/
   coordinate : Spatial.Coordinate start finish
   /-- The first original value-channel pullback. -/
-  valueZero : Spatial.Pullback coordinate request.models.valueZero allowance
+  valueZero : Spatial.Pullback coordinate request.models.valueZero.value allowance
   /-- The second original value-channel pullback. -/
-  valueOne : Spatial.Pullback coordinate request.models.valueOne allowance
+  valueOne : Spatial.Pullback coordinate request.models.valueOne.value allowance
   /-- The first original first-derivative-channel pullback. -/
-  firstZero : Spatial.Pullback coordinate request.models.firstZero allowance
+  firstZero : Spatial.Pullback coordinate request.models.firstZero.value allowance
   /-- The second original first-derivative-channel pullback. -/
-  firstOne : Spatial.Pullback coordinate request.models.firstOne allowance
+  firstOne : Spatial.Pullback coordinate request.models.firstOne.value allowance
   /-- The first original second-derivative-channel pullback. -/
-  secondZero : Spatial.Pullback coordinate request.models.secondZero allowance
+  secondZero : Spatial.Pullback coordinate request.models.secondZero.value allowance
   /-- The second original second-derivative-channel pullback. -/
-  secondOne : Spatial.Pullback coordinate request.models.secondOne allowance
-  /-- The retained first original relation cell. -/
-  zero : Basic.CellModel
-  /-- This relation cell consumes exactly the original retained value and first local tables. -/
-  zero_eq : zero = Basic.CellModel.exact start finish
-    (zeroLocal parameter valueZero.ascending valueOne.ascending firstZero.ascending)
-  /-- The retained second original relation cell. -/
-  one : Basic.CellModel
-  /-- This relation cell consumes exactly the original retained value and weighted first local tables. -/
-  one_eq : one = Basic.CellModel.exact start finish
-    (oneLocal parameter valueZero.ascending valueOne.ascending firstOne.ascending)
-  /-- The retained original scalar relation cell. -/
-  scalar : Basic.CellModel
-  /-- This relation cell consumes the original retained zero-coordinate second, first and value local tables. -/
-  scalar_eq : scalar = Basic.CellModel.exact start finish
-    (scalarLocal parameter valueZero.ascending firstZero.ascending secondZero.ascending)
+  secondOne : Spatial.Pullback coordinate request.models.secondOne.value allowance
+  /-- The three exact relation cells built from those same local coefficient tables. -/
+  relations : RelationCells parameter start finish valueZero.ascending valueOne.ascending
+    firstZero.ascending firstOne.ascending secondZero.ascending
 
 constructive_injectivity CellModels
 
@@ -101,6 +111,36 @@ variable {parameter : Canonical} {count : Nat}
   {patch : ContinuedNeighborhood (Paths.polynomial parameter) count} {cache : Cache patch}
   {floor : Nat} {target : Rational} {request : Request cache floor target}
   {start finish : Canonical} {allowance : Rational}
+
+/-- Read the retained first original relation cell. -/
+@[expose] def zero (models : CellModels request start finish allowance) : Basic.CellModel :=
+  models.relations.zero
+
+/-- This relation cell consumes exactly the original retained value and first local tables. -/
+theorem zero_eq (models : CellModels request start finish allowance) :
+    models.zero = Basic.CellModel.exact start finish
+      (zeroLocal parameter models.valueZero.ascending models.valueOne.ascending models.firstZero.ascending) :=
+  models.relations.zero_eq
+
+/-- Read the retained second original relation cell. -/
+@[expose] def one (models : CellModels request start finish allowance) : Basic.CellModel :=
+  models.relations.one
+
+/-- This relation cell consumes exactly the original retained value and weighted first local tables. -/
+theorem one_eq (models : CellModels request start finish allowance) :
+    models.one = Basic.CellModel.exact start finish
+      (oneLocal parameter models.valueZero.ascending models.valueOne.ascending models.firstOne.ascending) :=
+  models.relations.one_eq
+
+/-- Read the retained original scalar relation cell. -/
+@[expose] def scalar (models : CellModels request start finish allowance) : Basic.CellModel :=
+  models.relations.scalar
+
+/-- This relation cell consumes the original retained zero-coordinate second, first and value local tables. -/
+theorem scalar_eq (models : CellModels request start finish allowance) :
+    models.scalar = Basic.CellModel.exact start finish
+      (scalarLocal parameter models.valueZero.ascending models.firstZero.ascending models.secondZero.ascending) :=
+  models.relations.scalar_eq
 
 /-- Select one of the six identical retained physical cells in value, first and second differential order.
 
@@ -240,19 +280,20 @@ the original differential cells retain the supplied admission allowance. -/
 @[expose] def build (request : Request cache floor target) (start finish : Canonical)
     (allowance : Rational) (nonnegative : 0 ≤ allowance) : CellModels request start finish allowance :=
   let coordinate := Spatial.Coordinate.build start finish
-  let valueZero := Spatial.Pullback.build coordinate request.models.valueZero allowance nonnegative
-  let valueOne := Spatial.Pullback.build coordinate request.models.valueOne allowance nonnegative
-  let firstZero := Spatial.Pullback.build coordinate request.models.firstZero allowance nonnegative
-  let firstOne := Spatial.Pullback.build coordinate request.models.firstOne allowance nonnegative
-  let secondZero := Spatial.Pullback.build coordinate request.models.secondZero allowance nonnegative
-  let secondOne := Spatial.Pullback.build coordinate request.models.secondOne allowance nonnegative
+  let valueZero := Spatial.Pullback.build coordinate request.models.valueZero.value allowance nonnegative
+  let valueOne := Spatial.Pullback.build coordinate request.models.valueOne.value allowance nonnegative
+  let firstZero := Spatial.Pullback.build coordinate request.models.firstZero.value allowance nonnegative
+  let firstOne := Spatial.Pullback.build coordinate request.models.firstOne.value allowance nonnegative
+  let secondZero := Spatial.Pullback.build coordinate request.models.secondZero.value allowance nonnegative
+  let secondOne := Spatial.Pullback.build coordinate request.models.secondOne.value allowance nonnegative
   let zero := Basic.CellModel.exact start finish
     (zeroLocal parameter valueZero.ascending valueOne.ascending firstZero.ascending)
   let one := Basic.CellModel.exact start finish
     (oneLocal parameter valueZero.ascending valueOne.ascending firstOne.ascending)
   let scalar := Basic.CellModel.exact start finish
     (scalarLocal parameter valueZero.ascending firstZero.ascending secondZero.ascending)
-  ⟨coordinate, valueZero, valueOne, firstZero, firstOne, secondZero, secondOne, zero, rfl, one, rfl, scalar, rfl⟩
+  ⟨coordinate, valueZero, valueOne, firstZero, firstOne, secondZero, secondOne,
+    ⟨zero, rfl, one, rfl, scalar, rfl⟩⟩
 
 /-- The first original relation cell reads the same cached spatial connection row. -/
 theorem zero_eval (models : CellModels request start finish allowance) (input : Canonical) :

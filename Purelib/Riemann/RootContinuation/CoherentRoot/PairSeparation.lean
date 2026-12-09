@@ -34,6 +34,34 @@ open Purelib.Data.Gaussian.Field (sub_eq_neg_sub)
 open Purelib.Data.Rat
 
 set_option genInjectivity false in
+/-- One root's retained squared-diagonal request, paid refiner stage and actual cache read. -/
+structure SeparationSide
+    {polynomial : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack polynomial ambient}
+    (root : CertifiedName track) (start : Nat) where
+  /-- The retained squared-diagonal request for this original root. -/
+  targetSq : Coordinate
+  /-- The original request is positive. -/
+  target_positive : 0 < targetSq
+  /-- The retained request start, following the original caller's stage. -/
+  requestStart : Nat
+  /-- The retained request start follows the original caller's stage. -/
+  request_ge : start ≤ requestStart
+  /-- The actual index computed by this original refiner. -/
+  index : Nat
+  /-- The original refiner consumes this same request and start. -/
+  index_eq : index = root.approximation.refineIndex requestStart targetSq target_positive
+  /-- The selected index follows its original starting stage. -/
+  index_ge : start ≤ index
+  /-- The actual retained cache read of the selected state. -/
+  state : WindingOneState polynomial ambient
+  /-- The state is the original cache read at its same selected index. -/
+  state_eq : state = root.stateAt index
+  /-- The actual state meets its original squared-diagonal request. -/
+  diagonal_lt : state.box.diagonalSq < targetSq
+
+constructive_injectivity SeparationSide
+
+set_option genInjectivity false in
 /-- Two original root requests, their retained cache reads and a positive gap between their actual boxes.
 
 Each selected index is paid by its own approximation's refiner from its own
@@ -46,48 +74,12 @@ structure PairSeparation
     {secondTrack : WindingOneTrack secondPolynomial secondAmbient}
     (first : CertifiedName firstTrack) (second : CertifiedName secondTrack)
     (firstStart secondStart : Nat) where
-  /-- The retained squared-diagonal request for the original first root. -/
-  leftTargetSq : Coordinate
-  /-- The original first request is positive. -/
-  leftTarget_positive : 0 < leftTargetSq
-  /-- The retained squared-diagonal request for the original second root. -/
-  rightTargetSq : Coordinate
-  /-- The original second request is positive. -/
-  rightTarget_positive : 0 < rightTargetSq
-  /-- The retained first request start, following the original caller's stage. -/
-  leftRequestStart : Nat
-  /-- The retained first request start follows the original caller's stage. -/
-  leftRequest_ge : firstStart ≤ leftRequestStart
-  /-- The retained second request start, following the original caller's stage. -/
-  rightRequestStart : Nat
-  /-- The retained second request start follows the original caller's stage. -/
-  rightRequest_ge : secondStart ≤ rightRequestStart
-  /-- The actual index computed by the first original refiner. -/
-  leftIndex : Nat
-  /-- The actual index computed by the second original refiner. -/
-  rightIndex : Nat
-  /-- The first original refiner consumes this same request and start. -/
-  leftIndex_eq : leftIndex = first.approximation.refineIndex leftRequestStart leftTargetSq leftTarget_positive
-  /-- The second original refiner consumes this same request and start. -/
-  rightIndex_eq : rightIndex = second.approximation.refineIndex rightRequestStart rightTargetSq rightTarget_positive
-  /-- The first selected index follows its original starting stage. -/
-  left_ge : firstStart ≤ leftIndex
-  /-- The second selected index follows its original starting stage. -/
-  right_ge : secondStart ≤ rightIndex
-  /-- The actual retained cache read of the first selected state. -/
-  leftState : WindingOneState firstPolynomial firstAmbient
-  /-- The actual retained cache read of the second selected state. -/
-  rightState : WindingOneState secondPolynomial secondAmbient
-  /-- The first state is the original cache read at its same selected index. -/
-  leftState_eq : leftState = first.stateAt leftIndex
-  /-- The second state is the original cache read at its same selected index. -/
-  rightState_eq : rightState = second.stateAt rightIndex
-  /-- The actual first state meets its original squared-diagonal request. -/
-  left_diagonal_lt : leftState.box.diagonalSq < leftTargetSq
-  /-- The actual second state meets its original squared-diagonal request. -/
-  right_diagonal_lt : rightState.box.diagonalSq < rightTargetSq
+  /-- The retained request, paid refiner stage and cache read for the first original root. -/
+  left : SeparationSide first firstStart
+  /-- The retained request, paid refiner stage and cache read for the second original root. -/
+  right : SeparationSide second secondStart
   /-- The computed coordinate gap belongs to these actual retained original states. -/
-  separation : Box.SeparationCertificate leftState.box rightState.box
+  separation : Box.SeparationCertificate left.state.box right.state.box
 
 constructive_injectivity PairSeparation
 
@@ -115,26 +107,28 @@ check or infer separation from coefficients or matching observations.
   let leftPaid := Refinement.atFloor first firstStart left leftEq
   let rightPaid := Refinement.atFloor second secondStart right rightEq
   exact
-    { leftTargetSq := leftPaid.targetSq
-      leftTarget_positive := leftPaid.positive
-      rightTargetSq := rightPaid.targetSq
-      rightTarget_positive := rightPaid.positive
-      leftRequestStart := firstStart
-      leftRequest_ge := Nat.le_refl _
-      rightRequestStart := secondStart
-      rightRequest_ge := Nat.le_refl _
-      leftIndex := firstStart
-      rightIndex := secondStart
-      leftIndex_eq := leftPaid.maxIndex_eq
-      rightIndex_eq := rightPaid.maxIndex_eq
-      left_ge := Nat.le_refl _
-      right_ge := Nat.le_refl _
-      leftState := left
-      rightState := right
-      leftState_eq := leftEq
-      rightState_eq := rightEq
-      left_diagonal_lt := leftPaid.diagonal_lt
-      right_diagonal_lt := rightPaid.diagonal_lt
+    { left :=
+        { targetSq := leftPaid.targetSq
+          target_positive := leftPaid.positive
+          requestStart := firstStart
+          request_ge := Nat.le_refl _
+          index := firstStart
+          index_eq := leftPaid.maxIndex_eq
+          index_ge := Nat.le_refl _
+          state := left
+          state_eq := leftEq
+          diagonal_lt := leftPaid.diagonal_lt }
+      right :=
+        { targetSq := rightPaid.targetSq
+          target_positive := rightPaid.positive
+          requestStart := secondStart
+          request_ge := Nat.le_refl _
+          index := secondStart
+          index_eq := rightPaid.maxIndex_eq
+          index_ge := Nat.le_refl _
+          state := right
+          state_eq := rightEq
+          diagonal_lt := rightPaid.diagonal_lt }
       separation := Box.separationCertificate separated }
 
 /-- The original separated-state constructor consumes the literal supplied complete left cache state. -/
@@ -146,7 +140,7 @@ theorem ofStates_leftState
     (left : WindingOneState firstPolynomial firstAmbient) (right : WindingOneState secondPolynomial secondAmbient)
     (leftEq : left = first.stateAt firstStart) (rightEq : right = second.stateAt secondStart)
     (separated : left.box.Separated right.box) :
-    (ofStates first second firstStart secondStart left right leftEq rightEq separated).leftState = left := rfl
+    (ofStates first second firstStart secondStart left right leftEq rightEq separated).left.state = left := rfl
 
 /-- The original separated-state constructor consumes the literal supplied complete right cache state. -/
 theorem ofStates_rightState
@@ -157,7 +151,7 @@ theorem ofStates_rightState
     (left : WindingOneState firstPolynomial firstAmbient) (right : WindingOneState secondPolynomial secondAmbient)
     (leftEq : left = first.stateAt firstStart) (rightEq : right = second.stateAt secondStart)
     (separated : left.box.Separated right.box) :
-    (ofStates first second firstStart secondStart left right leftEq rightEq separated).rightState = right := rfl
+    (ofStates first second firstStart secondStart left right leftEq rightEq separated).right.state = right := rfl
 
 /-- Separate two original roots using their retained coefficient-derived maximum-stage payments.
 
@@ -198,26 +192,28 @@ this constructor performs no original root-state reads or refinement work.
         marginPositive rightDiagonal.le inside.2
       exact (not_lt_of_ge lower upper).elim
   exact
-    { leftTargetSq := left.targetSq
-      leftTarget_positive := left.positive
-      rightTargetSq := right.targetSq
-      rightTarget_positive := right.positive
-      leftRequestStart := firstStart
-      leftRequest_ge := Nat.le_refl _
-      rightRequestStart := secondStart
-      rightRequest_ge := Nat.le_refl _
-      leftIndex := left.index
-      rightIndex := right.index
-      leftIndex_eq := leftMaximum.trans left.maxIndex_eq
-      rightIndex_eq := rightMaximum.trans right.maxIndex_eq
-      left_ge := left.index_ge
-      right_ge := right.index_ge
-      leftState := left.current
-      rightState := right.current
-      leftState_eq := left.current_eq
-      rightState_eq := right.current_eq
-      left_diagonal_lt := left.diagonal_lt
-      right_diagonal_lt := right.diagonal_lt
+    { left :=
+        { targetSq := left.targetSq
+          target_positive := left.positive
+          requestStart := firstStart
+          request_ge := Nat.le_refl _
+          index := left.index
+          index_eq := leftMaximum.trans left.maxIndex_eq
+          index_ge := left.index_ge
+          state := left.current
+          state_eq := left.current_eq
+          diagonal_lt := left.diagonal_lt }
+      right :=
+        { targetSq := right.targetSq
+          target_positive := right.positive
+          requestStart := secondStart
+          request_ge := Nat.le_refl _
+          index := right.index
+          index_eq := rightMaximum.trans right.maxIndex_eq
+          index_ge := right.index_ge
+          state := right.current
+          state_eq := right.current_eq
+          diagonal_lt := right.diagonal_lt }
       separation := Box.separationCertificate separated }
 
 /-- Compute finite separation of two original cached root channels from their coprime defining polynomials.
@@ -353,16 +349,16 @@ theorem samples_lower
     {secondTrack : WindingOneTrack secondPolynomial secondAmbient}
     {first : CertifiedName firstTrack} {second : CertifiedName secondTrack} {firstStart secondStart : Nat}
     (certificate : PairSeparation first second firstStart secondStart)
-    {firstLater secondLater : Nat} (firstOrder : certificate.leftIndex ≤ firstLater)
-    (secondOrder : certificate.rightIndex ≤ secondLater) :
+    {firstLater secondLater : Nat} (firstOrder : certificate.left.index ≤ firstLater)
+    (secondOrder : certificate.right.index ≤ secondLater) :
     certificate.separation.gap ^ 2 ≤
       normSq (first.approximation.sample firstLater - second.approximation.sample secondLater) := by
   have leftRefines := state_refines_of_le firstTrack firstOrder
   have rightRefines := state_refines_of_le secondTrack secondOrder
-  rewrite [← first.stateAt_eq firstLater, ← first.stateAt_eq certificate.leftIndex,
-    ← certificate.leftState_eq] at leftRefines
-  rewrite [← second.stateAt_eq secondLater, ← second.stateAt_eq certificate.rightIndex,
-    ← certificate.rightState_eq] at rightRefines
+  rewrite [← first.stateAt_eq firstLater, ← first.stateAt_eq certificate.left.index,
+    ← certificate.left.state_eq] at leftRefines
+  rewrite [← second.stateAt_eq secondLater, ← second.stateAt_eq certificate.right.index,
+    ← certificate.right.state_eq] at rightRefines
   have leftInside := leftRefines.contains (first.stateAt firstLater).box.contains_anchor
   have rightInside := rightRefines.contains (second.stateAt secondLater).box.contains_anchor
   rewrite [first.sample_stateAt firstLater, second.sample_stateAt secondLater]
@@ -383,8 +379,8 @@ construction, refinement or coprime producer invocation.
     {count : Nat} (candidates : Fin count → Sequence.ApproximationData) (left right : Fin count)
     (left_eq : candidates left = first.approximation) (right_eq : candidates right = second.approximation) :
     Sequence.Selection.PairBound candidates left right :=
-  { leftIndex := certificate.leftIndex
-    rightIndex := certificate.rightIndex
+  { leftIndex := certificate.left.index
+    rightIndex := certificate.right.index
     gap := certificate.separation.gap ^ 2
     positive := Arithmetic.pow_pos_direct certificate.separation.positive 2
     lower := by
@@ -402,7 +398,7 @@ theorem rejects
     (Equivalence.NamedEquivalent first.value.name second.value.name → False) := by
   intro equivalent
   let comparison := (first.approximation_equivalent second equivalent).compare
-    certificate.leftIndex certificate.rightIndex (certificate.separation.gap ^ 2)
+    certificate.left.index certificate.right.index (certificate.separation.gap ^ 2)
     (Arithmetic.pow_pos_direct certificate.separation.positive 2)
   have lower := certificate.samples_lower comparison.left_ge comparison.right_ge
   have upper := comparison.close (Nat.le_refl comparison.leftIndex) (Nat.le_refl comparison.rightIndex)
@@ -417,7 +413,7 @@ theorem rejects
     (certificate : PairSeparation first second firstStart secondStart) :
     Division.Prepared (CoherentNamed.add first.value (CoherentNamed.neg second.value)) := by
   rewrite [first.value_approximation, second.value_approximation]
-  exact first.approximation.prepareSubtraction second.approximation certificate.leftIndex certificate.rightIndex
+  exact first.approximation.prepareSubtraction second.approximation certificate.left.index certificate.right.index
     (certificate.separation.gap ^ 2) (Arithmetic.pow_pos_direct certificate.separation.positive 2)
     (fun _ _ firstOrder secondOrder => certificate.samples_lower firstOrder secondOrder)
 
@@ -435,7 +431,7 @@ squared-distance symmetry reverses the existing sample bound.
     (certificate : PairSeparation first second firstStart secondStart) :
     Division.Prepared (CoherentNamed.add second.value (CoherentNamed.neg first.value)) := by
   rewrite [first.value_approximation, second.value_approximation]
-  exact second.approximation.prepareSubtraction first.approximation certificate.rightIndex certificate.leftIndex
+  exact second.approximation.prepareSubtraction first.approximation certificate.right.index certificate.left.index
     (certificate.separation.gap ^ 2) (Arithmetic.pow_pos_direct certificate.separation.positive 2)
     (by
       intro secondLater firstLater secondOrder firstOrder

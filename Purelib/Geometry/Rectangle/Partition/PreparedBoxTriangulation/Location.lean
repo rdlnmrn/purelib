@@ -414,7 +414,7 @@ theorem LocationOn.strict_of_avoids {leaves : List Box} {query : Point Rational}
   let face := (boxTriangles leaves).get selected.index
   obtain ⟨a, b, c, aNonnegative, bNonnegative, cNonnegative, sum, readback⟩ := selected.contains
   let w : Weights query (point face.first) (point face.second) (point face.third) :=
-    ⟨a, b, c, aNonnegative, bNonnegative, cNonnegative, sum, readback⟩
+    ⟨⟨a, aNonnegative⟩, ⟨b, bNonnegative⟩, ⟨c, cNonnegative⟩, sum, readback⟩
   refine ⟨w, ?_, ?_, ?_⟩
   · exact ⟨aNonnegative, fun contrary => avoids w (Or.inl (Basic.le_antisymm _ _ contrary aNonnegative))⟩
   · exact ⟨bNonnegative, fun contrary => avoids w (Or.inr (Or.inl (Basic.le_antisymm _ _ contrary bNonnegative)))⟩

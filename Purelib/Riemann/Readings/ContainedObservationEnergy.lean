@@ -119,6 +119,27 @@ end ContainedObservationEnergy
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial.Dense.Gaussian in
 set_option genInjectivity false in
+/-- Bank identity and defining scalar equations for a contained observation energy record. -/
+structure ContainedObservationEnergyLaws
+    (polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial) (region : Box) (count : Nat)
+    (points : BoxObservationPoints polynomial region count)
+    (original : ObservationBoxEnergy polynomial count)
+    (margin radius area lower : Coordinate) : Prop where
+  /-- The original energy uses exactly the same observation bank as the contained points. -/
+  bank_eq : original.boxes.coercivity.interpolation.bank = points.bank
+  /-- The margin equals the finite minimum over the exact original observation points. -/
+  margin_eq : margin =
+    minimumRadius count (fun index => ContainedObservationEnergy.pointMargin region (points.bank.pointAt index))
+  /-- The radius is the minimum of the original energy radius and common margin. -/
+  radius_eq : radius = min original.boxes.radius margin
+  /-- The area is exactly four times the retained contained radius squared. -/
+  area_eq : area = 4 * radius ^ 2
+  /-- The lower coefficient is the contained area times the original density constant. -/
+  lower_eq : lower = area * original.boxes.densityConstant
+
+open Purelib.Geometry.Rational in
+open Purelib.Polynomial.Dense.Gaussian in
+set_option genInjectivity false in
 /-- Retained observation energy restricted to one original containing region.
 
 The record preserves the exact observation bank, original energy owner and their identity, then caches a common
@@ -126,22 +147,20 @@ margin-limited radius, square area and density-weighted lower coefficient. -/
 structure ContainedObservationEnergy (polynomial :
   Basic.CanonicalCoefficients.CoefficientPolynomial) (region : Box) (count : Nat)
   where
-  /-- The original certified observation points strictly inside the retained region. -/ points : BoxObservationPoints
-    polynomial region count
-  /-- The retained observation energy before containment refinement. -/ original : ObservationBoxEnergy polynomial count
-  /-- The original energy uses exactly the same observation bank as the contained points. -/ bank_eq :
-    original.boxes.coercivity.interpolation.bank = points.bank
-  /-- The cached common four-side margin to the original containing region. -/ margin : Coordinate
-  /-- The margin equals the finite minimum over the exact original observation points. -/ margin_eq : margin =
-    minimumRadius count (fun index => ContainedObservationEnergy.pointMargin region (points.bank.pointAt index))
-  /-- The retained common radius after imposing the region margins. -/ radius : Coordinate
-  /-- The radius is the minimum of the original energy radius and common margin. -/ radius_eq : radius = min
-    original.boxes.radius margin
-  /-- The cached common area of the contained observation squares. -/ area : Coordinate
-  /-- The area is exactly four times the retained contained radius squared. -/ area_eq : area = 4 * radius ^ 2
-  /-- The cached contained energy lower coefficient. -/ lower : Coordinate
-  /-- The lower coefficient is the contained area times the original density constant. -/ lower_eq : lower = area *
-    original.boxes.densityConstant
+  /-- The original certified observation points strictly inside the retained region. -/
+  points : BoxObservationPoints polynomial region count
+  /-- The retained observation energy before containment refinement. -/
+  original : ObservationBoxEnergy polynomial count
+  /-- The cached common four-side margin to the original containing region. -/
+  margin : Coordinate
+  /-- The retained common radius after imposing the region margins. -/
+  radius : Coordinate
+  /-- The cached common area of the contained observation squares. -/
+  area : Coordinate
+  /-- The cached contained energy lower coefficient. -/
+  lower : Coordinate
+  /-- The bank identity and defining equations for the cached margin, radius, area, and lower coefficient. -/
+  laws : ContainedObservationEnergyLaws polynomial region count points original margin radius area lower
 
 constructive_injectivity ContainedObservationEnergy
 
@@ -149,6 +168,32 @@ namespace ContainedObservationEnergy
 
 variable {polynomial : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {region :
   Box} {count : Nat}
+
+/-- The original energy uses exactly the same observation bank as the contained points. -/
+theorem bank_eq (energy : ContainedObservationEnergy polynomial region count) :
+    energy.original.boxes.coercivity.interpolation.bank = energy.points.bank :=
+  energy.laws.bank_eq
+
+/-- The margin equals the finite minimum over the exact original observation points. -/
+theorem margin_eq (energy : ContainedObservationEnergy polynomial region count) :
+    energy.margin =
+      minimumRadius count (fun index => pointMargin region (energy.points.bank.pointAt index)) :=
+  energy.laws.margin_eq
+
+/-- The radius is the minimum of the original energy radius and common margin. -/
+theorem radius_eq (energy : ContainedObservationEnergy polynomial region count) :
+    energy.radius = min energy.original.boxes.radius energy.margin :=
+  energy.laws.radius_eq
+
+/-- The area is exactly four times the retained contained radius squared. -/
+theorem area_eq (energy : ContainedObservationEnergy polynomial region count) :
+    energy.area = 4 * energy.radius ^ 2 :=
+  energy.laws.area_eq
+
+/-- The lower coefficient is the contained area times the original density constant. -/
+theorem lower_eq (energy : ContainedObservationEnergy polynomial region count) :
+    energy.lower = energy.area * energy.original.boxes.densityConstant :=
+  energy.laws.lower_eq
 
 open Purelib.Riemann.Readings in
 /-- Build contained observation energy from the original certified interior observation points.
@@ -163,7 +208,7 @@ def build (points : BoxObservationPoints polynomial region count) : ContainedObs
   let margin := minimumRadius count (fun index => pointMargin region (points.bank.pointAt index))
   let radius := min original.boxes.radius margin
   let area := 4 * radius ^ 2
-  ⟨points, original, rfl, margin, rfl, radius, rfl, area, rfl, area * original.boxes.densityConstant, rfl⟩
+  ⟨points, original, margin, radius, area, area * original.boxes.densityConstant, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
 
 /-- The common margin-limited observation radius is positive.
 

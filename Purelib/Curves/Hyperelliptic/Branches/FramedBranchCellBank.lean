@@ -16,7 +16,7 @@ import Purelib.Polynomial.Geometry.Grid.ClearGridCoverage
 import Purelib.Polynomial.Geometry.Grid.Extension
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Riemann.Paths.PreparedPathWinding
-import Purelib.RootIsolation.SquareRoot.Grid.Branch.Location
+import Purelib.RootIsolation.Grid.Branch.Location
 public import Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
 public import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 import Init.Data.List.OfFn
@@ -59,14 +59,14 @@ open Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 open Purelib.Polynomial.Geometry.Grid.FromStates
 open Purelib.Polynomial.Winding.Box
 open Purelib.Riemann.Paths.PreparedPathWinding
-open Purelib.RootIsolation.SquareRoot.Grid.Branch
-open Purelib.RootIsolation.SquareRoot.Grid.Branch.Location
+open Purelib.RootIsolation.Grid.Branch
+open Purelib.RootIsolation.Grid.Branch.Location
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Polynomial.Geometry.Grid.FromStates (BranchState)
 open _root_.Purelib.Polynomial.Geometry.Grid.FromStates (ofStates_x_bounds ofStates_y_bounds)
 open Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding (state state_strict_cell)
-open Purelib.RootIsolation.SquareRoot.Grid.Branch.Location (BranchBudget BranchLocation)
+open Purelib.RootIsolation.Grid.Branch.Location (BranchBudget BranchLocation)
 open Purelib.Polynomial.Geometry.Grid.Extension (CoordinateInclusion)
 open _root_.Purelib.Polynomial.Geometry.Grid.FramedClearGrid (AmbientFrame FramedExtension)
 open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
@@ -133,8 +133,7 @@ link both that state and cell back to the exact original cached branch row. -/
     (index : Data.Index branches) : BranchCellRow extension.grid :=
   let found := bank.framedLocation extension budget index
   ⟨(bank.rows index).original,
-    ⟨found.state, found.refines.trans (bank.rows index).location.refines, found.cell, found.member,
-      found.strict, found.cell_refines.trans (bank.rows index).location.refines⟩⟩
+    found.widenSource (bank.rows index).original (bank.rows index).location.refines⟩
 
 /-- Reuse a checked enlarged grid and one retained numeric budget. Alternative generated line banks do not need to equal
 the canonical frame constructor. -/

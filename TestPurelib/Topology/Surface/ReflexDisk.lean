@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Topology.Surface.Triangulation.Euler
+import Purelib.Topology.Surface.Triangulation.Euler
 public import Purelib.Topology.Surface.Triangulation.Boundary.Components
 public import Purelib.Topology.Mesh.EdgeCancellation
 import Purelib.Topology.Polygon.Stokes

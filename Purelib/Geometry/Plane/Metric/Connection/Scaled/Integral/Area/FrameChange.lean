@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Plane.Metric.Connection.Scaled.Integral.Area
-public import Purelib.Geometry.Plane.Metric.Connection.Scaled.FrameChange.Integral
+import Purelib.Geometry.Plane.Metric.Connection.Scaled.FrameChange.Integral
 import Purelib.Geometry.Rational.Box.Polynomial.Rational.Sewing.Observation
 import Purelib.Geometry.Plane.Metric.Curvature.Values
 import Purelib.Geometry.Rational.Box.Gaussian.Corners
@@ -75,7 +75,7 @@ def sourceOfSides (view : ChartArea input) (retained : view.Source) (cell : Fin 
     (preparedOriginal : ∀ side, (prepared.get side).differential = sourceDifferentials.get side)
     (sourceCurveDefined : ∀ side time, 0 ≤ time → time ≤ 1 →
       (sourceCurves.get side).denominatorAt time ≠ 0)
-    (images : DependentVector (fun side => (prepared.get side).Composition (view.charts cell)))
+    (images : DependentVector (fun side => (prepared.get side).Composition (view.cells cell).chart.map))
     (sourceFirst : Fin 4 → RationalMap.FirstDerivatives)
     (sourceEquations : ∀ side, RationalMap.FirstDerivatives.Equations
       (images.get side).coordinates.val (sourceFirst side))
@@ -85,19 +85,19 @@ def sourceOfSides (view : ChartArea input) (retained : view.Source) (cell : Fin 
     (imageDifferentials : DependentVector (fun side => (imageCurves.get side).Differential))
     (imageCurveOriginal : ∀ side, imageCurves.get side = (images.get side).target.curve)
     (imageDifferentialOriginal : ∀ side, HEq (imageDifferentials.get side) (images.get side).differential)
-    (change : Scaled.FrameChange (view.physicalScaled cell) (view.pullbacks cell))
+    (change : Scaled.FrameChange (view.cells cell).physical.scaled (view.cells cell).chart.pullback)
     (nativeAdmitted : ∀ side, ((programs.get cell).get side).Admits
       (RationalForm.coefficient (scaled cell).forms (sourceCurves.get side) (sourceDifferentials.get side)))
     (imagePrograms correctionPrograms : VectorData RefinementProgram 4)
     (imageOutput : CoherentNamed)
     (imageOriginal : imageOutput = RefinementProgram.outputSum (Family.sidePrograms imagePrograms))
     (imageAdmission : ∀ side, (imagePrograms.get side).Admits (fun time =>
-      ⟨view.orientation cell * RationalForm.value (view.physicalScaled cell).forms
+      ⟨(view.cells cell).orientation.sign * RationalForm.value (view.cells cell).physical.scaled.forms
         (⟨((imageCurves.get side).point time).re, ((imageCurves.get side).point time).im⟩ : Point Rational)
         (⟨((imageDifferentials.get side).tangent time).re, ((imageDifferentials.get side).tangent time).im⟩ :
           Point Rational), 0⟩))
     (correctionAdmission : ∀ side, (correctionPrograms.get side).Admits (fun time =>
-      ⟨(-(view.orientation cell)) * RationalForm.value change.forms
+      ⟨(-((view.cells cell).orientation.sign)) * RationalForm.value change.forms
         (⟨((sourceCurves.get side).point time).re, ((sourceCurves.get side).point time).im⟩ : Point Rational)
         (⟨((sourceDifferentials.get side).tangent time).re, ((sourceDifferentials.get side).tangent time).im⟩ :
           Point Rational), 0⟩))
@@ -131,13 +131,13 @@ def sourceOfSides (view : ChartArea input) (retained : view.Source) (cell : Fin 
     (integrates : Family.Integrates family (fun point => sourceCurl.eval
       (fun component => if component.val = 0 then point.re else point.im)) scale program)
     (orientedProgram : CachedProgram)
-    (orientedOriginal : orientedProgram = program.scale (⟨-(view.orientation cell), 0⟩ : Canonical))
+    (orientedOriginal : orientedProgram = program.scale (⟨-(view.cells cell).orientation.sign, 0⟩ : Canonical))
     (correction : Family.SourceComparison orientedProgram correctionPrograms)
     (correctionView : Geometric.GeometricApproximation)
     (correctionViewOriginal : correctionView = orientedProgram.geometric) :
     {original : view.Source // original = retained} ×
     {original : DependentVector (fun side => Prepared (sourceCurves.get side) 0 1) // original = prepared} ×
-    {original : DependentVector (fun side => (prepared.get side).Composition (view.charts cell)) //
+    {original : DependentVector (fun side => (prepared.get side).Composition (view.cells cell).chart.map) //
       original = images} ×
     {result : Family.SourceComparison (areas.get cell) imagePrograms //
       result.area = (retained.bank.get cell).area ∧ result.sides = imageOutput} := by
@@ -177,11 +177,12 @@ def sourceOfSides (view : ChartArea input) (retained : view.Source) (cell : Fin 
     rewrite [preparedOriginal side] at tangent
     exact tangent
   have localAdmitted : ∀ side, ((programs.get cell).get side).Admits
-      (RationalForm.coefficient (view.localScaled cell).forms (sourceCurves.get side)
+      (RationalForm.coefficient (view.cells cell).localMetric.scaled.forms (sourceCurves.get side)
         (sourceDifferentials.get side)) := fun side => view.side_admitted cell side
           (sourceDifferentials.get side) (geometry side) (nativeAdmitted side)
-  let result := Scaled.FrameChange.source_of_pullback (view.physicalScaled cell) (view.pullbacks cell)
-    (view.localScaled cell) change (view.orientation cell) (view.orientationSquare cell)
+  let cellView := view.cells cell
+  let result := Scaled.FrameChange.source_of_pullback cellView.physical.scaled cellView.chart.pullback
+    cellView.localMetric.scaled change cellView.orientation.sign cellView.orientation.square
     sourceCurves imageCurves sourceDifferentials imageDifferentials
     (fun side time lower upper => (jets side time lower upper).1)
     (fun side time lower upper => (jets side time lower upper).2.1) imagePoint imageVelocity
@@ -190,7 +191,7 @@ def sourceOfSides (view : ChartArea input) (retained : view.Source) (cell : Fin 
     (fun side time lower upper => (jets side time lower upper).2.2.2.val.retained)
     (fun side time lower upper => (jets side time lower upper).2.2.2.val.connection)
     (fun side time lower upper => (jets side time lower upper).2.2.2.val.differential)
-    (fun side time lower upper => (view.pullbacks cell).source_admitted (jets side time lower upper).2.1
+    (fun side time lower upper => cellView.chart.pullback.source_admitted (jets side time lower upper).2.1
       (jets side time lower upper).2.2.1)
     (fun side time lower upper => (locals side time lower upper).val.data)
     (fun side time lower upper => (locals side time lower upper).val.retained)
@@ -219,7 +220,7 @@ structure SideResult (view : ChartArea input) (retained : view.Source)
     (curves : VectorData (VectorData RationalCurve 4) count)
     (prepared : DependentVector (fun cell => DependentVector (fun side => Prepared ((curves.get cell).get side) 0 1)))
     (images : DependentVector (fun cell => DependentVector (fun side =>
-      ((prepared.get cell).get side).Composition (view.charts cell))))
+      ((prepared.get cell).get side).Composition (view.cells cell).chart.map)))
     (imagePrograms : VectorData (VectorData RefinementProgram 4) count) (imageOutputs : Fin count → CoherentNamed)
     (cell : Fin count) where
   /-- The retained original chart area source. -/
@@ -231,7 +232,7 @@ structure SideResult (view : ChartArea input) (retained : view.Source)
   /-- The retained side preparations match the supplied cell row. -/
   preparedCell_eq : preparedCell = prepared.get cell
   /-- The retained cell side chart compositions. -/
-  imagesCell : DependentVector (fun side => ((prepared.get cell).get side).Composition (view.charts cell))
+  imagesCell : DependentVector (fun side => ((prepared.get cell).get side).Composition (view.cells cell).chart.map)
   /-- The retained compositions match the supplied cell row. -/
   imagesCell_eq : imagesCell = images.get cell
   /-- The original source comparison for this cell's area and image side programs. -/
@@ -251,7 +252,7 @@ def sumOfSides (view : ChartArea input) (retained : view.Source)
     (curves : VectorData (VectorData RationalCurve 4) count)
     (prepared : DependentVector (fun cell => DependentVector (fun side => Prepared ((curves.get cell).get side) 0 1)))
     (images : DependentVector (fun cell => DependentVector (fun side =>
-      ((prepared.get cell).get side).Composition (view.charts cell))))
+      ((prepared.get cell).get side).Composition (view.cells cell).chart.map)))
     (imagePrograms : VectorData (VectorData RefinementProgram 4) count) (imageOutputs : Fin count → CoherentNamed)
     (results : DependentVector (view.SideResult retained curves prepared images imagePrograms imageOutputs))
     (indices : List (Fin count)) (native : Family.SourceComparison.SumComparison retained.bank indices)
@@ -287,7 +288,7 @@ theorem sumOfSides_bank_entry (view : ChartArea input) (retained : view.Source)
     (curves : VectorData (VectorData RationalCurve 4) count)
     (prepared : DependentVector (fun cell => DependentVector (fun side => Prepared ((curves.get cell).get side) 0 1)))
     (images : DependentVector (fun cell => DependentVector (fun side =>
-      ((prepared.get cell).get side).Composition (view.charts cell))))
+      ((prepared.get cell).get side).Composition (view.cells cell).chart.map)))
     (imagePrograms : VectorData (VectorData RefinementProgram 4) count) (imageOutputs : Fin count → CoherentNamed)
     (results : DependentVector (view.SideResult retained curves prepared images imagePrograms imageOutputs))
     (indices : List (Fin count)) (native : Family.SourceComparison.SumComparison retained.bank indices)
@@ -313,16 +314,16 @@ theorem image_common_admitted (view : ChartArea input)
     (imagePrograms : VectorData (VectorData RefinementProgram 4) count)
     (common : VectorData (RationalFunction 2) 2)
     (identities : ∀ cell direction, (common.get direction).Identity
-      (RationalFunction.mul (RationalFunction.constant (view.orientation cell))
-        (((view.physicalScaled cell).forms).get direction)))
+      (RationalFunction.mul (RationalFunction.constant (view.cells cell).orientation.sign)
+        ((view.cells cell).physical.scaled.forms.get direction)))
     (commonDefined : ∀ cell side time, 0 ≤ time → time ≤ 1 → ∀ direction,
       (common.get direction).Defined (Point.environment
         ⟨(((imageCurves.get cell).get side).point time).re, (((imageCurves.get cell).get side).point time).im⟩))
     (physicalDefined : ∀ cell side time, 0 ≤ time → time ≤ 1 → ∀ direction,
-      (((view.physicalScaled cell).forms).get direction).Defined (Point.environment
+      ((view.cells cell).physical.scaled.forms.get direction).Defined (Point.environment
         ⟨(((imageCurves.get cell).get side).point time).re, (((imageCurves.get cell).get side).point time).im⟩))
     (imageAdmission : ∀ cell side, ((imagePrograms.get cell).get side).Admits (fun time =>
-      ⟨view.orientation cell * RationalForm.value (view.physicalScaled cell).forms
+      ⟨(view.cells cell).orientation.sign * RationalForm.value (view.cells cell).physical.scaled.forms
         ⟨(((imageCurves.get cell).get side).point time).re, (((imageCurves.get cell).get side).point time).im⟩
         ⟨(((imageDifferentials.get cell).get side).tangent time).re,
           (((imageDifferentials.get cell).get side).tangent time).im⟩, 0⟩)) :
@@ -331,8 +332,9 @@ theorem image_common_admitted (view : ChartArea input)
   intro cell side
   apply (imageAdmission cell side).congr
   intro time lower upper
-  exact (RationalForm.coefficient_signed_of_identities common (view.physicalScaled cell).forms
-    (view.orientation cell) ((imageCurves.get cell).get side) ((imageDifferentials.get cell).get side) time
+  exact (RationalForm.coefficient_signed_of_identities common (view.cells cell).physical.scaled.forms
+    (view.cells cell).orientation.sign ((imageCurves.get cell).get side)
+    ((imageDifferentials.get cell).get side) time
     (identities cell) (commonDefined cell side time lower upper) (physicalDefined cell side time lower upper)).symm
 
 /-- The original physical form is defined at the actual retained side-composition image.
@@ -344,21 +346,21 @@ theorem image_side_forms_defined (view : ChartArea input) (cell : Fin count) (si
     {curve : RationalCurve} (prepared : Prepared curve 0 1)
     (geometry : TransportGeometry (boxes := boxes) (maps := maps) (expressions := expressions)
       cell side prepared.differential)
-    (image : prepared.Composition (view.charts cell)) (time : Rational)
+    (image : prepared.Composition (view.cells cell).chart.map) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) (sourceDefined : curve.denominatorAt time ≠ 0)
     (direction : Fin 2) :
-    (((view.physicalScaled cell).forms).get direction).Defined
+    ((view.cells cell).physical.scaled.forms.get direction).Defined
       (Point.environment ⟨(image.target.curve.point time).re, (image.target.curve.point time).im⟩) := by
   let jets := view.sideChartData cell side prepared geometry time lower upper sourceDefined
   let locals := view.sideLocalValues cell side prepared geometry time lower upper sourceDefined jets
-  have chartDefined : (view.charts cell).Defined (prepared.chartPoint time) := jets.1.1
+  have chartDefined : (view.cells cell).chart.map.Defined (prepared.chartPoint time) := jets.1.1
   have reading := image.target.point time (image.result_defined time sourceDefined chartDefined)
   rw [image.result_eval time sourceDefined chartDefined, ← jets.2.1.image_eq] at reading
   have pointOriginal : (⟨(image.target.curve.point time).re, (image.target.curve.point time).im⟩ :
       Point Rational) = jets.2.1.image :=
     Point.ext (congrArg Canonical.re reading) (congrArg Canonical.im reading)
   rw [pointOriginal]
-  exact (view.physicalScaled cell).forms_defined jets.2.1.image jets.2.2.1 locals.property.2.2.2.1 direction
+  exact (view.cells cell).physical.scaled.forms_defined jets.2.1.image jets.2.2.1 locals.property.2.2.2.1 direction
 
 /-- Original image admissions yield common-form admissions on the actual original side geometry.
 
@@ -373,7 +375,7 @@ theorem image_common_admitted_of_sides (view : ChartArea input)
     (sourceDefined : ∀ cell side time, 0 ≤ time → time ≤ 1 →
       ((curves.get cell).get side).denominatorAt time ≠ 0)
     (images : DependentVector (fun cell => DependentVector (fun side =>
-      ((prepared.get cell).get side).Composition (view.charts cell))))
+      ((prepared.get cell).get side).Composition (view.cells cell).chart.map)))
     (imageCurves : VectorData (VectorData RationalCurve 4) count)
     (imageDifferentials : Family.SourceComparison.Differentials imageCurves)
     (imageCurveOriginal : ∀ cell side, ((imageCurves.get cell).get side) =
@@ -381,13 +383,13 @@ theorem image_common_admitted_of_sides (view : ChartArea input)
     (imagePrograms : VectorData (VectorData RefinementProgram 4) count)
     (common : VectorData (RationalFunction 2) 2)
     (identities : ∀ cell direction, (common.get direction).Identity
-      (RationalFunction.mul (RationalFunction.constant (view.orientation cell))
-        (((view.physicalScaled cell).forms).get direction)))
+      (RationalFunction.mul (RationalFunction.constant (view.cells cell).orientation.sign)
+        ((view.cells cell).physical.scaled.forms.get direction)))
     (commonDefined : ∀ cell side time, 0 ≤ time → time ≤ 1 → ∀ direction,
       (common.get direction).Defined (Point.environment
         ⟨(((imageCurves.get cell).get side).point time).re, (((imageCurves.get cell).get side).point time).im⟩))
     (imageAdmission : ∀ cell side, ((imagePrograms.get cell).get side).Admits (fun time =>
-      ⟨view.orientation cell * RationalForm.value (view.physicalScaled cell).forms
+      ⟨(view.cells cell).orientation.sign * RationalForm.value (view.cells cell).physical.scaled.forms
         ⟨(((imageCurves.get cell).get side).point time).re, (((imageCurves.get cell).get side).point time).im⟩
         ⟨(((imageDifferentials.get cell).get side).tangent time).re,
           (((imageDifferentials.get cell).get side).tangent time).im⟩, 0⟩)) :
@@ -418,7 +420,7 @@ theorem image_opposite_of_tangent_jets (view : ChartArea input) {vertexCount : N
     (sourceDefined : ∀ cell side time, 0 ≤ time → time ≤ 1 →
       ((curves.get cell).get side).denominatorAt time ≠ 0)
     (images : DependentVector (fun cell => DependentVector (fun side =>
-      ((prepared.get cell).get side).Composition (view.charts cell))))
+      ((prepared.get cell).get side).Composition (view.cells cell).chart.map)))
     (sourceFirst : ∀ _cell _side, RationalMap.FirstDerivatives)
     (sourceEquations : ∀ cell side, RationalMap.FirstDerivatives.Equations
       (((images.get cell).get side).coordinates.val) (sourceFirst cell side))
@@ -535,7 +537,7 @@ theorem image_opposite (view : ChartArea input) {vertexCount : Nat}
     (sourceDefined : ∀ cell side time, 0 ≤ time → time ≤ 1 →
       ((curves.get cell).get side).denominatorAt time ≠ 0)
     (images : DependentVector (fun cell => DependentVector (fun side =>
-      ((prepared.get cell).get side).Composition (view.charts cell))))
+      ((prepared.get cell).get side).Composition (view.cells cell).chart.map)))
     (sourceFirst : ∀ _cell _side, RationalMap.FirstDerivatives)
     (sourceEquations : ∀ cell side, RationalMap.FirstDerivatives.Equations
       (((images.get cell).get side).coordinates.val) (sourceFirst cell side))
@@ -585,7 +587,7 @@ theorem image_opposite_of_same_chart (view : ChartArea input) {vertexCount : Nat
     (sourceDefined : ∀ cell side time, 0 ≤ time → time ≤ 1 →
       ((curves.get cell).get side).denominatorAt time ≠ 0)
     (images : DependentVector (fun cell => DependentVector (fun side =>
-      ((prepared.get cell).get side).Composition (view.charts cell))))
+      ((prepared.get cell).get side).Composition (view.cells cell).chart.map)))
     (sourceFirst : ∀ _cell _side, RationalMap.FirstDerivatives)
     (sourceEquations : ∀ cell side, RationalMap.FirstDerivatives.Equations
       (((images.get cell).get side).coordinates.val) (sourceFirst cell side))
@@ -600,7 +602,7 @@ theorem image_opposite_of_same_chart (view : ChartArea input) {vertexCount : Nat
       (((images.get cell).get side).differential))
     (pair : (Fin count × Fin 4) × (Fin count × Fin 4))
     (native : Family.SourceComparison.Opposite cells curves differentials pair)
-    (sameChart : view.charts pair.2.1 = view.charts pair.1.1) :
+    (sameChart : (view.cells pair.2.1).chart.map = (view.cells pair.1.1).chart.map) :
     Family.SourceComparison.Opposite cells imageCurves imageDifferentials pair := by
   apply view.image_opposite cells curves differentials prepared preparedOriginal geometry sourceDefined images
     sourceFirst sourceEquations targetFirst targetEquations imageCurves imageDifferentials
@@ -615,8 +617,8 @@ theorem image_opposite_of_same_chart (view : ChartArea input) {vertexCount : Nat
       ((prepared.get pair.1.1).get pair.1.2).chartPoint (1 - time) := by
     dsimp only [Prepared.chartPoint]
     rw [(native.2 time lower upper).1]
-  have sameJacobian := RationalMap.Expressions.jacobian_eq_of_map_eq (view.chartExpressions pair.1.1)
-    (view.chartExpressions pair.2.1) sameChart
+  have sameJacobian := RationalMap.Expressions.jacobian_eq_of_map_eq (view.cells pair.1.1).chart.expressions
+    (view.cells pair.2.1).chart.expressions sameChart
   constructor
   · exact last.2.1.image_eq.trans
       ((congrArg₂ (fun chart point => chart.eval point) sameChart sourcePoint).trans first.2.1.image_eq.symm)
@@ -640,7 +642,7 @@ theorem image_opposite_of_chart_identities (view : ChartArea input) {vertexCount
     (sourceDefined : ∀ cell side time, 0 ≤ time → time ≤ 1 →
       ((curves.get cell).get side).denominatorAt time ≠ 0)
     (images : DependentVector (fun cell => DependentVector (fun side =>
-      ((prepared.get cell).get side).Composition (view.charts cell))))
+      ((prepared.get cell).get side).Composition (view.cells cell).chart.map)))
     (sourceFirst : ∀ _cell _side, RationalMap.FirstDerivatives)
     (sourceEquations : ∀ cell side, RationalMap.FirstDerivatives.Equations
       (((images.get cell).get side).coordinates.val) (sourceFirst cell side))
@@ -655,8 +657,8 @@ theorem image_opposite_of_chart_identities (view : ChartArea input) {vertexCount
       (((images.get cell).get side).differential))
     (pair : (Fin count × Fin 4) × (Fin count × Fin 4))
     (native : Family.SourceComparison.Opposite cells curves differentials pair)
-    (identities : ∀ component : Fin 2, (Point.environment (view.charts pair.2.1) component).Identity
-      (Point.environment (view.charts pair.1.1) component)) :
+    (identities : ∀ component : Fin 2, (Point.environment (view.cells pair.2.1).chart.map component).Identity
+      (Point.environment (view.cells pair.1.1).chart.map component)) :
     Family.SourceComparison.Opposite cells imageCurves imageDifferentials pair := by
   apply view.image_opposite cells curves differentials prepared preparedOriginal geometry sourceDefined images
     sourceFirst sourceEquations targetFirst targetEquations imageCurves imageDifferentials
@@ -671,8 +673,8 @@ theorem image_opposite_of_chart_identities (view : ChartArea input) {vertexCount
       ((prepared.get pair.1.1).get pair.1.2).chartPoint (1 - time) := by
     dsimp only [Prepared.chartPoint]
     rw [(native.2 time lower upper).1]
-  exact RationalMap.Differential.readings_of_identities (view.chartExpressions pair.1.1)
-    (view.chartExpressions pair.2.1) (((prepared.get pair.1.1).get pair.1.2).chartPoint (1 - time))
+  exact RationalMap.Differential.readings_of_identities (view.cells pair.1.1).chart.expressions
+    (view.cells pair.2.1).chart.expressions (((prepared.get pair.1.1).get pair.1.2).chartPoint (1 - time))
     (((prepared.get pair.2.1).get pair.2.2).chartPoint time) first.1 last.1 first.2.1 last.2.1 sourcePoint identities
 
 /-- Construct the complete per-cell source bank once from the original side and correction inputs.
@@ -689,7 +691,7 @@ def sourceBankOfSides (view : ChartArea input) (retained : view.Source)
     (preparedOriginal : ∀ cell side, ((prepared.get cell).get side).differential = ((differentials.get cell).get side))
     (sourceDefined : ∀ cell side time, 0 ≤ time → time ≤ 1 → ((curves.get cell).get side).denominatorAt time ≠ 0)
     (images : DependentVector (fun cell => DependentVector (fun side =>
-      ((prepared.get cell).get side).Composition (view.charts cell))))
+      ((prepared.get cell).get side).Composition (view.cells cell).chart.map)))
     (sourceFirst : ∀ _cell _side, RationalMap.FirstDerivatives)
     (sourceEquations : ∀ cell side, RationalMap.FirstDerivatives.Equations
       (((images.get cell).get side).coordinates.val) (sourceFirst cell side))
@@ -702,7 +704,7 @@ def sourceBankOfSides (view : ChartArea input) (retained : view.Source)
       (((images.get cell).get side).target.curve))
     (imageDifferentialOriginal : ∀ cell side, HEq ((imageDifferentials.get cell).get side)
       (((images.get cell).get side).differential))
-    (changes : ∀ cell, Scaled.FrameChange (view.physicalScaled cell) (view.pullbacks cell))
+    (changes : ∀ cell, Scaled.FrameChange (view.cells cell).physical.scaled (view.cells cell).chart.pullback)
     (nativeAdmitted : ∀ cell side, ((programs.get cell).get side).Admits
       (RationalForm.coefficient (scaled cell).forms ((curves.get cell).get side) ((differentials.get cell).get side)))
     (imagePrograms correctionPrograms : VectorData (VectorData RefinementProgram 4) count)
@@ -710,12 +712,12 @@ def sourceBankOfSides (view : ChartArea input) (retained : view.Source)
     (imageOriginal : ∀ cell, imageOutputs cell = RefinementProgram.outputSum
       (Family.sidePrograms (imagePrograms.get cell)))
     (imageAdmission : ∀ cell side, ((imagePrograms.get cell).get side).Admits (fun time =>
-      ⟨view.orientation cell * RationalForm.value (view.physicalScaled cell).forms
+      ⟨(view.cells cell).orientation.sign * RationalForm.value (view.cells cell).physical.scaled.forms
         ⟨(((imageCurves.get cell).get side).point time).re, (((imageCurves.get cell).get side).point time).im⟩
         ⟨(((imageDifferentials.get cell).get side).tangent time).re,
           (((imageDifferentials.get cell).get side).tangent time).im⟩, 0⟩))
     (correctionAdmission : ∀ cell side, ((correctionPrograms.get cell).get side).Admits (fun time =>
-      ⟨(-(view.orientation cell)) * RationalForm.value (changes cell).forms
+      ⟨(-((view.cells cell).orientation.sign)) * RationalForm.value (changes cell).forms
         ⟨(((curves.get cell).get side).point time).re, (((curves.get cell).get side).point time).im⟩
         ⟨(((differentials.get cell).get side).tangent time).re,
           (((differentials.get cell).get side).tangent time).im⟩, 0⟩))
@@ -757,7 +759,7 @@ def sourceBankOfSides (view : ChartArea input) (retained : view.Source)
       (correctionScales cell) (correctionAreas cell))
     (orientedPrograms : Fin count → CachedProgram)
     (orientedOriginal : ∀ cell, orientedPrograms cell =
-      (correctionAreas cell).scale (⟨-(view.orientation cell), 0⟩ : Canonical))
+      (correctionAreas cell).scale (⟨-(view.cells cell).orientation.sign, 0⟩ : Canonical))
     (corrections : ∀ cell, Family.SourceComparison (orientedPrograms cell) (correctionPrograms.get cell))
     (correctionViews : Fin count → Geometric.GeometricApproximation)
     (correctionViewOriginal : ∀ cell, correctionViews cell = (orientedPrograms cell).geometric)

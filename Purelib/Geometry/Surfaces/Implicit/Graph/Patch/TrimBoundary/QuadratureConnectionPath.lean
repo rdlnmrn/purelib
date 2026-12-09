@@ -30,6 +30,22 @@ public abbrev SlopeAt {time : Rational} (node : AngularNode direction request so
   {value : Point Rational // value = node.sample.connectionSlope}
 
 set_option genInjectivity false in
+/-- One certified connection chord together with its matched starting and ending node slope caches. -/
+public structure ConnectionStep {startTime finishTime : Rational}
+    (node : AngularNode direction request solve startTime)
+    (after : AngularNode direction request solve finishTime) where
+  /-- Retained slope cache at the starting node. -/
+  source : SlopeAt node
+  /-- Retained slope cache at the ending node. -/
+  target : SlopeAt after
+  /-- Certified connection chord between the two adjacent node samples. -/
+  chord : ConnectionChord node.sample after.sample
+  /-- The chord starts at the retained starting slope cache. -/
+  source_eq : chord.source = source.val
+  /-- The chord ends at the retained ending slope cache. -/
+  target_eq : chord.target = target.val
+
+set_option genInjectivity false in
 /-- The exact first-axis slope chords on the original finite clock path.
 
 Successive chords share a single slope cache at their actual common
@@ -50,12 +66,11 @@ public inductive ConnectionPath :
       {after : AngularNode direction request solve (firstClockOf finish tail)}
       {shared : firstClockOf finish tail = cell.finish}
       {compared : Sample.AngularChordOutcome node.sample after.sample grid}
-      {later : AngularPath last grid rest after} {source : SlopeAt node} {target : SlopeAt after}
-      (chord : ConnectionChord node.sample after.sample) (source_eq : chord.source = source.val)
-      (target_eq : chord.target = target.val)
-      {tailTotals : Rational × Rational} (remaining : ConnectionPath later target tailTotals) :
-      ConnectionPath (.next node same shared compared later) source
-        (chord.chord + tailTotals.1, chord.allowance + tailTotals.2)
+      {later : AngularPath last grid rest after}
+      (step : ConnectionStep node after)
+      {tailTotals : Rational × Rational} (remaining : ConnectionPath later step.target tailTotals) :
+      ConnectionPath (.next node same shared compared later) step.source
+        (step.chord.chord + tailTotals.1, step.chord.allowance + tailTotals.2)
 
 /-- Read each original node slope once and use the exact resulting value in both adjacent chords. -/
 public def readConnectionPath :
@@ -73,7 +88,8 @@ public def readConnectionPath :
     let chord := node.sample.checkConnectionChord _ source rfl target.val target.property
     let totals := remaining.2.1
     ⟨⟨source, rfl⟩, (chord.chord + totals.1, chord.allowance + totals.2),
-      .next chord chord.source_eq (chord.target_eq.trans target.property.symm) remaining.2.2⟩
+      .next ⟨⟨source, rfl⟩, target, chord, chord.source_eq, chord.target_eq.trans target.property.symm⟩
+        remaining.2.2⟩
 
 namespace ConnectionPath
 
@@ -90,7 +106,7 @@ public theorem gap_le {cells : List ClockCell} {reading : Reading direction requ
     cases Option.some.inj observed
     change Fraction.abs ((0 : Rational) - 0) ≤ 0
     decide +kernel
-  | @next cell tail inside sample rest node same after shared compared later source target chord s t tailTotals
+  | @next cell tail inside sample rest node same after shared compared later step tailTotals
       remaining ih =>
     rw [Reading.totals_next] at observed
     cases suffix : rest.totals with
@@ -106,11 +122,11 @@ public theorem gap_le {cells : List ClockCell} {reading : Reading direction requ
           (cell.finish - cell.start) * sample.terms.connection := by
         change (cell.finish - cell.start) * sample.terms.connection + 0 = _
         ring1
-      let firstChord := chord.chord
-      let firstFee := chord.allowance
+      let firstChord := step.chord.chord
+      let firstFee := step.chord.allowance
       let firstRate := node.sample.terms.connection
       have firstBound : Fraction.abs ((firstClockOf finish tail - cell.start) * firstRate - firstChord) ≤
-          firstFee := chord.paid
+          firstFee := step.chord.paid
       have firstRead : firstRate = sample.terms.connection :=
         congrArg (fun original => original.terms.connection) same
       rw [shared, firstRead] at firstBound

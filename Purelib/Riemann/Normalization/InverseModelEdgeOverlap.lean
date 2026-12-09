@@ -239,7 +239,7 @@ theorem edge_flip_eq {polynomial : Polynomial} {leftBox rightBox : Geometry.Rati
     rw [eval_overlapPolynomial]
     exact SignAlignment.dot_squared_lower (SignAlignment.build _ _) (leftResidual parameter inside) (rightResidual
       parameter inside)
-      left.bound_small right.bound_small majorantPositive
+      left.bound_sixteenth right.bound_sixteenth majorantPositive
       (by
           simpa only [Norm.Basic.normSq_eq_canonical]
             using Bounds.Box.normSq_eval_le_denseEvalNormMajorant polynomial (leftInside parameter inside))
@@ -248,9 +248,9 @@ theorem edge_flip_eq {polynomial : Polynomial} {leftBox rightBox : Geometry.Rati
   rw [eval_overlapPolynomial, eval_overlapPolynomial] at signs
   dsimp only [OverlapSample.build]
   rw [SignAlignment.flip_eq_dot_sign (SignAlignment.build _ _) (leftResidual first firstInside) (rightResidual first
-    firstInside) left.bound_small right.bound_small,
+    firstInside) left.bound_sixteenth right.bound_sixteenth,
     SignAlignment.flip_eq_dot_sign (SignAlignment.build _ _) (leftResidual last lastInside) (rightResidual last
-      lastInside) left.bound_small right.bound_small,
+      lastInside) left.bound_sixteenth right.bound_sixteenth,
     signs]
 
 end Model

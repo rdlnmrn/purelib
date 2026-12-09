@@ -20,6 +20,7 @@ import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Multiplication.Bridge
 import Purelib.Approximation.Gaussian.Sequence.Constant
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 public import Purelib.Approximation.Gaussian.Sequence.Name.Exact
+public import Purelib.Approximation.Gaussian.Sequence.Tail
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 public import Purelib.Approximation.Rational.SquareRoot.Radius.Dyadic
@@ -59,6 +60,8 @@ No completed algebraic root or choice of a field element is introduced.
 -/
 
 namespace Purelib.Riemann.Branches.SquareRootSheets
+
+open Purelib.Approximation.Gaussian.Sequence
 
 open Purelib.Data.Nat
 
@@ -109,39 +112,8 @@ end
 
 The approximation reuses the original samples, bounds and refinement procedure through max, preserving an executable
 total state type. -/
-@[expose] public def tail (source : Approximation) (base : Nat) : Approximation where
-  sample index := source.sample (max base index)
-  radiusSq index := source.radiusSq (max base index)
-  radiusSq_nonneg index := source.radiusSq_nonneg (max base index)
-  later_close := by
-    intro earlier later order
-    apply source.later_close
-    rewrite [Order.max_eq_natMax, Order.max_eq_natMax]
-    exact Order.max_le_max (Nat.le_refl base) order
-  refineIndex current target positive :=
-    source.refineIndex (max base current) target positive
-  refineIndex_ge := by
-    intro current target positive
-    apply Nat.le_trans _ (source.refineIndex_ge (max base current) target positive)
-    rewrite [Order.max_eq_natMax]
-    exact Order.le_max_right base current
-  refineIndex_accurate := by
-    intro current target positive
-    have baseLe : base ≤ source.refineIndex (max base current) target positive :=
-      Nat.le_trans
-        ((Order.max_eq_natMax base current).symm ▸ Order.le_max_left base current)
-        (source.refineIndex_ge (max base current) target positive)
-    have maximumReadback :
-        max base (source.refineIndex (max base current) target positive) =
-          source.refineIndex (max base current) target positive := by
-      change (if base ≤ source.refineIndex (max base current) target positive then
-          source.refineIndex (max base current) target positive else base) = _
-      exact ite_eq_left baseLe
-    rewrite [maximumReadback]
-    exact source.refineIndex_accurate (max base current) target positive
-  centerBound := source.centerBound
-  centerBound_nonneg := source.centerBound_nonneg
-  sample_bounded index := source.sample_bounded (max base index)
+@[expose] public def tail (source : Approximation) (base : Nat) : Approximation :=
+  ApproximationData.tail source base
 
 /-- A tailed approximation reads the original sample at the maximum of base and requested index. -/
 @[simp] public theorem tail_sample (source : Approximation) (base index : Nat) :

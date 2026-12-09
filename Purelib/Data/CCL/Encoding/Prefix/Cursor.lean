@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Data.CCL.Encoding.Prefix.Enclosure
-public import Purelib.Data.CCL.Encoding.Parser.Next
+import Purelib.Data.CCL.Encoding.Parser.Next
 import Purelib.Data.CCL.Encoding.Parser.Inverse
 import Purelib.Data.CCL.Encoding.Parser.State
 import Purelib.Data.List.Append

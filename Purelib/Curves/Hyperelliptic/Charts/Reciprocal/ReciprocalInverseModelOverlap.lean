@@ -265,7 +265,7 @@ theorem flip_eq (left : Model curve.polynomial leftBox)
     rw [Norm.Basic.normSq_eq_canonical] at upperScalar
     have raw := SignAlignment.dot_squared_lower
       (SignAlignment.build _ _) leftScalar rightScalar
-      left.bound_small right.bound_small majorantPositive upperScalar
+      left.bound_sixteenth right.bound_sixteenth majorantPositive upperScalar
     rw [dotPolynomial_eval left right origin direction parameter (nonzero_of_norm_lower (lower parameter inside)),
       Algebra.Semiring.Normalization.product_pow]
     apply raw.trans
@@ -294,10 +294,10 @@ theorem flip_eq (left : Model curve.polynomial leftBox)
   rw [Norm.Basic.normSq_eq_canonical] at lastRightScalar
   rw [SignAlignment.flip_eq_dot_sign
       (SignAlignment.build _ _) firstLeftScalar firstRightScalar
-      left.bound_small right.bound_small,
+      left.bound_sixteenth right.bound_sixteenth,
     SignAlignment.flip_eq_dot_sign
       (SignAlignment.build _ _) lastLeftScalar lastRightScalar
-      left.bound_small right.bound_small, signs]
+      left.bound_sixteenth right.bound_sixteenth, signs]
 
 /-- Two inverse values with sufficiently small mismatch against the same original root are closer with equal signs than
 opposite signs. -/

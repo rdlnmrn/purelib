@@ -88,7 +88,7 @@ theorem prefix_norm_le (positive : 0 < refinement) (index : Nat) (within : index
   have gridPositive : 0 < count := Nat.mul_pos (Euler.intervalCount_positive 2 _ _) positive
   have bound := Euler.trace_prefix_norm_le (segment.connectionCoefficients count)
     initial safe.connectionCoefficientCeiling safe.connectionCoefficientCeiling_nonnegative refinement positive
-    (fun point earlier => safe.connectionCoefficients_le count gridPositive point earlier) index before
+    (fun point earlier => safe.connectionCoefficients_le count gridPositive point (Nat.le_of_lt earlier)) index before
   rewrite [prepared.count_eq, amplification, prepared.coarse_eq]
   exact bound
 
@@ -174,7 +174,7 @@ theorem reverse_value_le (positive : 0 < refinement) {reverseRefinement : Nat}
   have stable := Euler.stability_blocks reverseCoefficients samples prepared.value
     safe.reverse.connectionCoefficientCeiling safe.reverse.connectionCoefficientCeiling_nonnegative
     reverseRefinement reversePositive prepared.reversalFactor prepared.reversalFactor_nonnegative
-    (fun index before => safe.reverse.connectionCoefficients_le count countPositive index before) defects
+    (fun index before => safe.reverse.connectionCoefficients_le count countPositive index (Nat.le_of_lt before)) defects
   have backwardCached : Euler.trace reverseCoefficients (fun _ => width) prepared.value count = returned.value :=
     returned.trace_eq.symm
   rewrite [sampleEnd, backwardCached, startingError] at stable
@@ -189,7 +189,6 @@ theorem reverse_stationary_value (same : finish = start) {reverseRefinement : Na
   (returned.stationary_value same.symm).trans (prepared.stationary_value same)
 
 end ConnectionPreparation
-
 
 variable (safe : AxisSegment.Safe segment)
 

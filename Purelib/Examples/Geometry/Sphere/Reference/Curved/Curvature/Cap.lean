@@ -102,7 +102,8 @@ import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.RationalFunctions.Ascending.Rational.Evaluation
 import Purelib.Geometry.Surfaces.Atlas
 
-public import Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Transport
+import Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Transport
+import Purelib.Examples.Geometry.Sphere.Reference.Seams.Jets
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -302,15 +303,22 @@ private theorem cap_expression_unitBounds
         secondLower secondUpper,
     fun time _ _ => cap_expression_value_bounds expression numerator denominator time⟩
 
+set_option genInjectivity false in
 /-- The original cap-map cache and its horizontal quotient retain their genuine formal derivative.
 
 The original prepared source remains the parent. The map carries its exact
 factory equation; the horizontal curve and its own Differential retain
 their actual nominal owners, without identifying them with the old curve.
 -/
-private def CapWordSource {quarter : Quadrant} (step : CapStep quarter 2) :=
-  Σ coordinates : { actual : RationalMap // actual = step.1.val.rationalMap 0 },
-    Σ horizontal : RationalMap.Horizontal coordinates.val 0, horizontal.curve.Differential
+private structure CapWordSource {quarter : Quadrant} (step : CapStep quarter 2) where
+  /-- The retained source coordinate rational map. -/
+  coordinates : RationalMap
+  /-- The retained map equals the prepared step's coordinate map. -/
+  coordinates_eq : coordinates = step.1.val.rationalMap 0
+  /-- The horizontal curve restriction of the retained coordinate map. -/
+  horizontal : RationalMap.Horizontal coordinates 0
+  /-- The formal differential of the horizontal curve. -/
+  differential : horizontal.curve.Differential
 
 /-- Adopt a complete original source view before computing only its missing map, horizontal quotient and formal jet. -/
 private def prepareCapWordSource {quarter : Quadrant} (step : CapStep quarter 2)
@@ -321,35 +329,35 @@ private def prepareCapWordSource {quarter : Quadrant} (step : CapStep quarter 2)
     let coordinates := step.1.val.rationalMap 0
     let horizontal := RationalMap.Horizontal.ofMap coordinates 0
     let differential := RationalCurve.Differential.ofCurve horizontal.curve
-    ⟨⟨coordinates, rfl⟩, horizontal, differential⟩
+    ⟨coordinates, rfl, horizontal, differential⟩
 
 /-- The saved source coordinates retain exactly the original prepared cap's full map factory. -/
 private theorem cap_word_map_original {quarter : Quadrant} (step : CapStep quarter 2)
-    (source : CapWordSource step) : source.1.val = step.1.val.rationalMap 0 := source.1.property
+    (source : CapWordSource step) : source.coordinates = step.1.val.rationalMap 0 := source.coordinates_eq
 
 /-- The same stored source map retains its genuine original two-coordinate domain at every physical cap time. -/
 private theorem cap_word_map_defined {quarter : Quadrant} (step : CapStep quarter 2)
-    (source : CapWordSource step) (time : Rational) : source.1.val.Defined (⟨time, 0⟩ : Point Rational) :=
-  Eq.mpr (congrArg (fun map : RationalMap => map.Defined (⟨time, 0⟩ : Point Rational)) source.1.property)
+    (source : CapWordSource step) (time : Rational) : source.coordinates.Defined (⟨time, 0⟩ : Point Rational) :=
+  Eq.mpr (congrArg (fun map : RationalMap => map.Defined (⟨time, 0⟩ : Point Rational)) source.coordinates_eq)
     (capStep_map_defined quarter 2 step time)
 
 /-- The original cap source map and scale supply the existing step domain with no metric-owner coercion. -/
 private theorem cap_word_domain {quarter : Quadrant} (step : CapStep quarter 2)
-    (source : CapWordSource step) (time : Rational) : Step.Domain capLengthScale source.1.val time :=
+    (source : CapWordSource step) (time : Rational) : Step.Domain capLengthScale source.coordinates time :=
   ⟨cap_word_map_defined step source time, capLengthScale_defined _, capLengthScale_positive _⟩
 
 /-- The actual saved horizontal quotient retains its own denominator witness from the original source-map domain. -/
 private theorem cap_word_source_defined {quarter : Quadrant} (step : CapStep quarter 2)
-    (source : CapWordSource step) (time : Rational) : source.2.1.curve.denominatorAt time ≠ 0 :=
-  source.2.1.defined time (cap_word_map_defined step source time)
+    (source : CapWordSource step) (time : Rational) : source.horizontal.curve.denominatorAt time ≠ 0 :=
+  source.horizontal.defined time (cap_word_map_defined step source time)
 
 /-- Both source curves read the same original physical point through the exact retained map factory. -/
 private theorem cap_word_source_point {quarter : Quadrant} (step : CapStep quarter 2)
     (source : CapWordSource step) (time : Rational) :
-    source.2.1.curve.point time = ((SideSources.capCurves quarter).get 2).point time := by
-  have coordinates := congrArg (fun map : RationalMap => map.eval (⟨time, 0⟩ : Point Rational)) source.1.property
+    source.horizontal.curve.point time = ((SideSources.capCurves quarter).get 2).point time := by
+  have coordinates := congrArg (fun map : RationalMap => map.eval (⟨time, 0⟩ : Point Rational)) source.coordinates_eq
   have original := coordinates.trans (capStep_map_point quarter 2 step time)
-  exact (source.2.1.point time (cap_word_map_defined step source time)).trans
+  exact (source.horizontal.point time (cap_word_map_defined step source time)).trans
     (congrArg (fun point : Point Rational => (⟨point.x, point.y⟩ : Canonical)) original)
 
 /-- The finite proper-interval coefficient identity identifies the two genuine saved formal source jets.
@@ -360,8 +368,8 @@ coefficient identity; pointwise equality alone is not differentiated.
 -/
 private theorem cap_word_source_tangent {quarter : Quadrant} (step : CapStep quarter 2)
     (source : CapWordSource step) (time : Rational) :
-    source.2.2.tangent time = step.1.val.differential.tangent time := by
-  apply RationalCurve.Differential.tangent_eq_of_interval step.1.val.differential source.2.2
+    source.differential.tangent time = step.1.val.differential.tangent time := by
+  apply RationalCurve.Differential.tangent_eq_of_interval step.1.val.differential source.differential
     0 1 (by decide) ?_ time (cap_source_defined quarter 2 time) (cap_word_source_defined step source time)
   intro parameter _ _
   exact ⟨cap_source_defined quarter 2 parameter, cap_word_source_defined step source parameter,
@@ -380,7 +388,7 @@ private theorem prepareCapWordSource_original {quarter : Quadrant} (step : CapSt
         let coordinates := step.1.val.rationalMap 0
         let horizontal := RationalMap.Horizontal.ofMap coordinates 0
         let differential := RationalCurve.Differential.ofCurve horizontal.curve
-        (⟨⟨coordinates, rfl⟩, horizontal, differential⟩ : CapWordSource step) := by rfl
+        (⟨coordinates, rfl, horizontal, differential⟩ : CapWordSource step) := by rfl
 
 /-- The genuine descending source jet has its exact oriented unit cross contraction. -/
 private theorem capStep_chord_cross (quarter : Quadrant) (step : CapStep quarter 2) (time : Rational) :
@@ -432,7 +440,7 @@ private theorem capStep_chord_squareAngular (quarter : Quadrant) (step : CapStep
 /-- The retained horizontal source's own formal jet reads the actual positive descending generator. -/
 private theorem cap_word_angular {quarter : Quadrant} (step : CapStep quarter 2)
     (source : CapWordSource step) (time : Rational) :
-    Conformal.Square.curveAngular capLengthScale source.2.2 time = 1 / (1 - time + time * time) := by
+    Conformal.Square.curveAngular capLengthScale source.differential time = 1 / (1 - time + time * time) := by
   dsimp only [Conformal.Square.curveAngular]
   rewrite [cap_word_source_point step source time, cap_word_source_tangent step source time]
   exact capStep_chord_squareAngular quarter step time
@@ -440,31 +448,31 @@ private theorem cap_word_angular {quarter : Quadrant} (step : CapStep quarter 2)
 /-- The saved source's actual zero-time scale agrees with the original cap Values initial index. -/
 private theorem cap_word_initialScale {quarter : Quadrant} (step : CapStep quarter 2)
     (source : CapWordSource step) :
-    capLengthScale.eval (Point.environment (source.1.val.eval (⟨0, 0⟩ : Point Rational))) = 1 := by
+    capLengthScale.eval (Point.environment (source.coordinates.eval (⟨0, 0⟩ : Point Rational))) = 1 := by
   have coordinates := (congrArg (fun map : RationalMap => map.eval (⟨0, 0⟩ : Point Rational))
-    source.1.property).trans (capStep_map_point quarter 2 step 0)
+    source.coordinates_eq).trans (capStep_map_point quarter 2 step 0)
   exact (congrArg (fun point : Point Rational => capLengthScale.eval (Point.environment point)) coordinates).trans
     ((capStep_chord_length quarter step 0).trans (by decide))
 
 /-- The genuine original source jet agrees with the retained cap Values frozen initial generator. -/
 private theorem cap_word_initialFrozen {quarter : Quadrant} (step : CapStep quarter 2)
     (source : CapWordSource step) :
-    Conformal.Square.curveAngular capLengthScale source.2.2 0 = capFrozen 2 :=
+    Conformal.Square.curveAngular capLengthScale source.differential 0 = capFrozen 2 :=
   (cap_word_angular step source 0).trans (by decide)
 
 /-- The existing unit-step owner uses the same actual map and genuine source restriction jet. -/
 private def CapWordValues {quarter : Quadrant} (step : CapStep quarter 2) (source : CapWordSource step) : Type :=
-  Word.At capLengthScale source.2.1 source.2.2 Grid.unitInterval
+  Word.At capLengthScale source.horizontal source.differential Grid.unitInterval
 
 /-- The original grid endpoint law identifies the full unit-step index before its coefficient is reduced. -/
 private theorem capWordValues_atZero {quarter : Quadrant} (step : CapStep quarter 2)
     (source : CapWordSource step) : CapWordValues step source =
-      Step.Values capLengthScale source.1.val
-        (capLengthScale.eval (Point.environment (source.1.val.eval (⟨0, 0⟩ : Point Rational))))
-        (Conformal.Square.curveAngular capLengthScale source.2.2 0) 0 :=
-  congrArg (fun start : Rational => Step.Values capLengthScale source.1.val
-    (capLengthScale.eval (Point.environment (source.1.val.eval (⟨start, 0⟩ : Point Rational))))
-    (Conformal.Square.curveAngular capLengthScale source.2.2 start) start) Grid.unitInterval_endpoints.1
+      Step.Values capLengthScale source.coordinates
+        (capLengthScale.eval (Point.environment (source.coordinates.eval (⟨0, 0⟩ : Point Rational))))
+        (Conformal.Square.curveAngular capLengthScale source.differential 0) 0 :=
+  congrArg (fun start : Rational => Step.Values capLengthScale source.coordinates
+    (capLengthScale.eval (Point.environment (source.coordinates.eval (⟨start, 0⟩ : Point Rational))))
+    (Conformal.Square.curveAngular capLengthScale source.differential start) start) Grid.unitInterval_endpoints.1
 
 /-- Adopt the complete original cap Values by exact map-factory and two genuine scalar-index equations.
 
@@ -474,18 +482,19 @@ its exact prepared-map equation; no physical field or owner is rebuilt.
 -/
 private def capWordValues {quarter : Quadrant} (step : CapStep quarter 2) (source : CapWordSource step) :
     CapWordValues step source := by
-  let mapped : Step.Values capLengthScale source.1.val 1 (capFrozen 2) 0 :=
+  let mapped : Step.Values capLengthScale source.coordinates 1 (capFrozen 2) 0 :=
     Eq.mpr (congrArg (fun map : RationalMap => Step.Values capLengthScale map 1 (capFrozen 2) 0)
-      source.1.property) step.2
-  let frozen : Step.Values capLengthScale source.1.val 1
-      (Conformal.Square.curveAngular capLengthScale source.2.2 0) 0 :=
-    Eq.mpr (congrArg (fun coefficient : Rational => Step.Values capLengthScale source.1.val 1 coefficient 0)
+      source.coordinates_eq) step.2
+  let frozen : Step.Values capLengthScale source.coordinates 1
+      (Conformal.Square.curveAngular capLengthScale source.differential 0) 0 :=
+    Eq.mpr (congrArg (fun coefficient : Rational => Step.Values capLengthScale source.coordinates 1 coefficient 0)
       (cap_word_initialFrozen step source)) mapped
-  let actual : Step.Values capLengthScale source.1.val
-      (capLengthScale.eval (Point.environment (source.1.val.eval (⟨0, 0⟩ : Point Rational))))
-      (Conformal.Square.curveAngular capLengthScale source.2.2 0) 0 :=
-    Eq.mpr (congrArg (fun initial : Rational => Step.Values capLengthScale source.1.val initial
-      (Conformal.Square.curveAngular capLengthScale source.2.2 0) 0) (cap_word_initialScale step source)) frozen
+  let actual : Step.Values capLengthScale source.coordinates
+      (capLengthScale.eval (Point.environment (source.coordinates.eval (⟨0, 0⟩ : Point Rational))))
+      (Conformal.Square.curveAngular capLengthScale source.differential 0) 0 :=
+    Eq.mpr (congrArg (fun initial : Rational => Step.Values capLengthScale source.coordinates initial
+      (Conformal.Square.curveAngular capLengthScale source.differential 0) 0)
+      (cap_word_initialScale step source)) frozen
   exact Eq.mpr (capWordValues_atZero step source) actual
 
 /-- The complete original Values cache survives every genuine map/scalar-index transport. -/
@@ -503,16 +512,16 @@ private theorem capWordValues_heq {quarter : Quadrant} (step : CapStep quarter 2
 private theorem capWordValues_original {quarter : Quadrant} (step : CapStep quarter 2)
     (source : CapWordSource step) : capWordValues step source =
       Eq.mpr (capWordValues_atZero step source)
-        (Eq.mpr (congrArg (fun initial : Rational => Step.Values capLengthScale source.1.val initial
-          (Conformal.Square.curveAngular capLengthScale source.2.2 0) 0) (cap_word_initialScale step source))
-          (Eq.mpr (congrArg (fun frozen : Rational => Step.Values capLengthScale source.1.val 1 frozen 0)
+        (Eq.mpr (congrArg (fun initial : Rational => Step.Values capLengthScale source.coordinates initial
+          (Conformal.Square.curveAngular capLengthScale source.differential 0) 0) (cap_word_initialScale step source))
+          (Eq.mpr (congrArg (fun frozen : Rational => Step.Values capLengthScale source.coordinates 1 frozen 0)
             (cap_word_initialFrozen step source))
             (Eq.mpr (congrArg (fun map : RationalMap => Step.Values capLengthScale map 1 (capFrozen 2) 0)
-              source.1.property) step.2))) := by rfl
+              source.coordinates_eq) step.2))) := by rfl
 
 /-- The existing unit-word bank remains indexed by the same actual retained cap source. -/
 private def CapWordBank {quarter : Quadrant} (step : CapStep quarter 2) (source : CapWordSource step) : Type :=
-  Word.Bank capLengthScale source.2.1 source.2.2
+  Word.Bank capLengthScale source.horizontal source.differential
 
 /-- Adopt a complete original unit-word bank or compute only its missing ordered entry and product caches. -/
 private def prepareCapWordBank {quarter : Quadrant} (step : CapStep quarter 2) (source : CapWordSource step)
@@ -554,15 +563,17 @@ private theorem capCoefficientExpression_original : capCoefficientExpression =
 
 /-- The same genuine original source domains and coefficient tables supply the whole-unit bound contract. -/
 private theorem cap_word_unitBounds {quarter : Quadrant} (step : CapStep quarter 2)
-    (source : CapWordSource step) : Word.UnitBounds capLengthScale source.1.val capCoefficientExpression (9 / 16) 1 1 :=
-  cap_expression_unitBounds capLengthScale source.1.val capCoefficientExpression capCoefficientExpression_numerator
-    capCoefficientExpression_denominator (fun time _ _ => cap_word_domain step source time)
+    (source : CapWordSource step) :
+    Word.UnitBounds capLengthScale source.coordinates capCoefficientExpression (9 / 16) 1 1 :=
+  cap_expression_unitBounds capLengthScale source.coordinates capCoefficientExpression
+    capCoefficientExpression_numerator capCoefficientExpression_denominator
+    (fun time _ _ => cap_word_domain step source time)
 
 /-- The retained expression reads the actual source-jet generator at the same original physical time. -/
 private theorem cap_word_coefficient_value {quarter : Quadrant} (step : CapStep quarter 2)
     (source : CapWordSource step) (time : Rational) :
     capCoefficientExpression.eval (Gaussian.Cast.Path.ofCoordinate time) =
-      (⟨Conformal.Square.curveAngular capLengthScale source.2.2 time, 0⟩ : Canonical) :=
+      (⟨Conformal.Square.curveAngular capLengthScale source.differential time, 0⟩ : Canonical) :=
   (cap_expression_value capCoefficientExpression capCoefficientExpression_numerator
     capCoefficientExpression_denominator time).trans
       (congrArg (fun value : Rational => (⟨value, 0⟩ : Canonical)) (cap_word_angular step source time).symm)
@@ -601,29 +612,29 @@ private theorem cap_word_normalized_defect {quarter : Quadrant} (step : CapStep 
         (capWordDefect step source reading index factor time numeric).y⟩ : Canonical) =
       (factor * reading.physicalPrefix index.val index.isLt.le *
         (⟨capLengthScale.eval (Point.environment
-          (source.1.val.eval (⟨(reading.entry index).interval.start, 0⟩ : Point Rational))), 0⟩ : Canonical)) *
+          (source.coordinates.eval (⟨(reading.entry index).interval.start, 0⟩ : Point Rational))), 0⟩ : Canonical)) *
           ((reading.entry index).values.rotationDifferential.tangent time +
-            (⟨0, Conformal.Square.curveAngular capLengthScale source.2.2 time⟩ : Canonical) *
+            (⟨0, Conformal.Square.curveAngular capLengthScale source.differential time⟩ : Canonical) *
               (reading.entry index).values.rotation.point time) := by
   let entry := reading.entry index
   let initial := capLengthScale.eval
-    (Point.environment (source.1.val.eval (⟨entry.interval.start, 0⟩ : Point Rational)))
+    (Point.environment (source.coordinates.eval (⟨entry.interval.start, 0⟩ : Point Rational)))
   let normalizing := capLengthScale.eval (Point.environment (step.1.val.chartPoint time))
   let dilation := (step.1.val.chartTangent time).x * Conformal.slope density (step.1.val.chartPoint time) 0 +
     (step.1.val.chartTangent time).y * Conformal.slope density (step.1.val.chartPoint time) 1
   let angular := RationalForm.value scaled.forms (step.1.val.chartPoint time) (step.1.val.chartTangent time)
-  let frozen := Conformal.Square.curveAngular capLengthScale source.2.2 entry.interval.start
+  let frozen := Conformal.Square.curveAngular capLengthScale source.differential entry.interval.start
   let rate := -frozen / ((-frozen * (time - entry.interval.start) / 2) ^ 2 + 1)
   let rotation := entry.values.rotation.point time
   let previous := factor * reading.physicalPrefix index.val index.isLt.le
   let position := previous * (⟨initial, 0⟩ : Canonical) * rotation
   have domain := cap_word_domain step source time
   have sourcePoint := (congrArg (fun map : RationalMap => map.eval (⟨time, 0⟩ : Point Rational))
-    source.1.property).trans (capStep_map_point quarter 2 step time)
+    source.coordinates_eq).trans (capStep_map_point quarter 2 step time)
   have sourceJet := congrArg (fun value : Canonical => (⟨value.re, value.im⟩ : Point Rational))
     (cap_word_source_tangent step source time)
   have point := entry.values.point time domain.1 domain.2.1 domain.2.2.ne'
-  have tangent := entry.values.tangent capTransportCircleDifferential source.2.1 source.2.2 time
+  have tangent := entry.values.tangent capTransportCircleDifferential source.horizontal source.differential time
     domain.1 domain.2.1 domain.2.2.ne'
   have rotated := Step.rotation_tangent capTransportCircleDifferential frozen entry.interval.start
     (entry.values.rotationDifferential.cast entry.values.rotation_eq) time
@@ -668,7 +679,7 @@ private theorem cap_word_normalized_defect {quarter : Quadrant} (step : CapStep 
     dsimp only [capWordDefect, Metric.Connection.covariantDerivative]
     rewrite [cap_connection_along _ _ numeric, wordPoint, wordJet]
     exact actual
-  have coefficient : Conformal.Square.curveAngular capLengthScale source.2.2 time = angular :=
+  have coefficient : Conformal.Square.curveAngular capLengthScale source.differential time = angular :=
     (cap_word_angular step source time).trans ((capStep_chord_angular quarter step time numeric).symm.trans
       (cap_connection_value (step.1.val.chartPoint time) (step.1.val.chartTangent time) numeric).symm)
   exact normalized.trans (by
@@ -689,10 +700,11 @@ private theorem cap_word_prefix_norm {quarter : Quadrant} (step : CapStep quarte
     (chain : Interval.Chain 0 1 (bank.entries.map Word.Entry.interval)) :
     (factor * reading.physicalPrefix index.val index.isLt.le *
       (⟨capLengthScale.eval (Point.environment
-        (source.1.val.eval (⟨(reading.entry index).interval.start, 0⟩ : Point Rational))), 0⟩ : Canonical)).normSq =
+        (source.coordinates.eval (⟨(reading.entry index).interval.start, 0⟩ : Point Rational))),
+          0⟩ : Canonical)).normSq =
       factor.normSq := by
   let initial := capLengthScale.eval
-    (Point.environment (source.1.val.eval (⟨(reading.entry index).interval.start, 0⟩ : Point Rational)))
+    (Point.environment (source.coordinates.eval (⟨(reading.entry index).interval.start, 0⟩ : Point Rational)))
   have prefixRead :=  reading.physicalPrefix_normalization index 0 1 chain (cap_word_domain step source 0)
     (fun entry _ => ⟨cap_word_domain step source entry.interval.start,
       cap_word_domain step source entry.interval.finish⟩)
@@ -732,7 +744,7 @@ private theorem cap_word_defect_quadrance {quarter : Quadrant} (step : CapStep q
     (numeric : CapPointValues step time) (chain : Interval.Chain 0 1 (bank.entries.map Word.Entry.interval)) :
     numeric.data.form.quadrance (capWordDefect step source reading index factor time numeric) =
       factor.normSq * ((reading.entry index).values.rotationDifferential.tangent time +
-        (⟨0, Conformal.Square.curveAngular capLengthScale source.2.2 time⟩ : Canonical) *
+        (⟨0, Conformal.Square.curveAngular capLengthScale source.differential time⟩ : Canonical) *
           (reading.entry index).values.rotation.point time).normSq := by
   have actual := congrArg Canonical.normSq
     (cap_word_normalized_defect step source reading index factor time numeric)
@@ -741,7 +753,7 @@ private theorem cap_word_defect_quadrance {quarter : Quadrant} (step : CapStep q
       (⟨(capWordDefect step source reading index factor time numeric).x,
         (capWordDefect step source reading index factor time numeric).y⟩ : Canonical).normSq =
       factor.normSq * ((reading.entry index).values.rotationDifferential.tangent time +
-        (⟨0, Conformal.Square.curveAngular capLengthScale source.2.2 time⟩ : Canonical) *
+        (⟨0, Conformal.Square.curveAngular capLengthScale source.differential time⟩ : Canonical) *
           (reading.entry index).values.rotation.point time).normSq := by
     exact (show _ = (⟨capLengthScale.eval (Point.environment (step.1.val.chartPoint time)) *
         (capWordDefect step source reading index factor time numeric).x,
@@ -772,16 +784,16 @@ private theorem cap_word_angular_bound {quarter : Quadrant} (step : CapStep quar
     (lower : (reading.entry index).interval.start ≤ time) (upper : time ≤ (reading.entry index).interval.finish)
     (widthLe : (reading.entry index).interval.finish - (reading.entry index).interval.start ≤ 1) :
     ((reading.entry index).values.rotationDifferential.tangent time +
-      (⟨0, Conformal.Square.curveAngular capLengthScale source.2.2 time⟩ : Canonical) *
+      (⟨0, Conformal.Square.curveAngular capLengthScale source.differential time⟩ : Canonical) *
         (reading.entry index).values.rotation.point time).normSq ≤
       capResidualScale * ((reading.entry index).interval.finish - (reading.entry index).interval.start) ^ 2 := by
   let entry := reading.entry index
   let initial := capLengthScale.eval
-    (Point.environment (source.1.val.eval (⟨entry.interval.start, 0⟩ : Point Rational)))
-  let frozen := Conformal.Square.curveAngular capLengthScale source.2.2 entry.interval.start
-  let framed : Word.Entry capLengthScale source.2.1 source.2.2
-      (Conformal.Square.curveAngular capLengthScale source.2.2) (Step.Gram.rotation 1) :=
-    ⟨entry.interval, Step.Values.ofCurves capLengthScale source.1.val initial frozen entry.interval.start
+    (Point.environment (source.coordinates.eval (⟨entry.interval.start, 0⟩ : Point Rational)))
+  let frozen := Conformal.Square.curveAngular capLengthScale source.differential entry.interval.start
+  let framed : Word.Entry capLengthScale source.horizontal source.differential
+      (Conformal.Square.curveAngular capLengthScale source.differential) (Step.Gram.rotation 1) :=
+    ⟨entry.interval, Step.Values.ofCurves capLengthScale source.coordinates initial frozen entry.interval.start
       entry.values.normalizer entry.values.normalizerDifferential entry.values.rotation
       (entry.values.rotation_eq.trans (Step.Gram.rotation_one frozen entry.interval.start).symm)
       entry.values.rotationDifferential entry.values.curve entry.values.curve_eq entry.values.differential
@@ -801,15 +813,15 @@ private theorem cap_word_angular_bound {quarter : Quadrant} (step : CapStep quar
       capCoefficientExpression_denominator entry.interval.start)
   change ((⟨(entry.values.rotationDifferential.tangent time).re,
       (entry.values.rotationDifferential.tangent time).im⟩ : Pair Rational 1) +
-    (⟨0, Conformal.Square.curveAngular capLengthScale source.2.2 time⟩ : Pair Rational 1) *
+    (⟨0, Conformal.Square.curveAngular capLengthScale source.differential time⟩ : Pair Rational 1) *
       ⟨(entry.values.rotation.point time).re, (entry.values.rotation.point time).im⟩).norm ≤
         capResidualScale * (entry.interval.finish - entry.interval.start) ^ 2 at paid
   have norm : (entry.values.rotationDifferential.tangent time +
-      (⟨0, Conformal.Square.curveAngular capLengthScale source.2.2 time⟩ : Canonical) *
+      (⟨0, Conformal.Square.curveAngular capLengthScale source.differential time⟩ : Canonical) *
         entry.values.rotation.point time).normSq =
       ((⟨(entry.values.rotationDifferential.tangent time).re,
           (entry.values.rotationDifferential.tangent time).im⟩ : Pair Rational 1) +
-        (⟨0, Conformal.Square.curveAngular capLengthScale source.2.2 time⟩ : Pair Rational 1) *
+        (⟨0, Conformal.Square.curveAngular capLengthScale source.differential time⟩ : Pair Rational 1) *
           ⟨(entry.values.rotation.point time).re, (entry.values.rotation.point time).im⟩).norm := by
     dsimp only [Canonical.normSq, Pair.norm]
     simp only [Gaussian.Basic.add_re, Gaussian.Basic.add_im, Gaussian.Basic.mul_re, Gaussian.Basic.mul_im,
@@ -887,7 +899,7 @@ private theorem cap_word_metric {quarter : Quadrant} (step : CapStep quarter 2)
         factor.normSq := by
   let normalizing := capLengthScale.eval (Point.environment (step.1.val.chartPoint time))
   have sourcePoint := (congrArg (fun map : RationalMap => map.eval (⟨time, 0⟩ : Point Rational))
-    source.1.property).trans (capStep_map_point quarter 2 step time)
+    source.coordinates_eq).trans (capStep_map_point quarter 2 step time)
   have position := reading.normalization index 0 1 time chain (cap_word_domain step source 0)
     (cap_word_domain step source time) (fun entry _ =>
       ⟨cap_word_domain step source entry.interval.start, cap_word_domain step source entry.interval.finish⟩)
@@ -912,35 +924,35 @@ private theorem cap_word_metric {quarter : Quadrant} (step : CapStep quarter 2)
   exact form.trans (metricRead.trans (factorRead.trans norm))
 
 /-- Retain the actual first descending cap's missing source-map and formal restriction caches once. -/
-private def firstCapWordSource : CapWordSource firstCapTransport.1.2 :=
-  prepareCapWordSource firstCapTransport.1.2 none
+private def firstCapWordSource : CapWordSource firstCapTransport.chord :=
+  prepareCapWordSource firstCapTransport.chord none
 
 /-- The actual source cache uses only its original cap preparation and the existing missing-view factory. -/
 private theorem firstCapWordSource_original :
-    firstCapWordSource = prepareCapWordSource firstCapTransport.1.2 none := by rfl
+    firstCapWordSource = prepareCapWordSource firstCapTransport.chord none := by rfl
 
 /-- The actual requested cap bank keeps its original source/cache indices. -/
-private def FirstCapWordBank : Type := CapWordBank firstCapTransport.1.2 firstCapWordSource
+private def FirstCapWordBank : Type := CapWordBank firstCapTransport.chord firstCapWordSource
 
 /-- Retain the genuine unit seed once, adopting the complete old descending Values. -/
 private def firstCapWordSeed : FirstCapWordBank :=
-  prepareCapWordBank firstCapTransport.1.2 firstCapWordSource none
+  prepareCapWordBank firstCapTransport.chord firstCapWordSource none
 
 /-- The stored unit seed retains the exact existing word factory on the same old Values. -/
 private theorem firstCapWordSeed_original : firstCapWordSeed =
-    Word.Bank.ofUnit (capWordValues firstCapTransport.1.2 firstCapWordSource) := by rfl
+    Word.Bank.ofUnit (capWordValues firstCapTransport.chord firstCapWordSource) := by rfl
 
 /-- The actual word seed adopts the complete original descending Values across its genuine indices. -/
 private theorem firstCapWordValues_heq :
-    HEq (capWordValues firstCapTransport.1.2 firstCapWordSource) firstCapTransport.1.2.2 :=
-  capWordValues_heq firstCapTransport.1.2 firstCapWordSource
+    HEq (capWordValues firstCapTransport.chord firstCapWordSource) firstCapTransport.chord.2 :=
+  capWordValues_heq firstCapTransport.chord firstCapWordSource
 
 /-- The retained continuation phase is the genuine original arc endpoint, with exact value i. -/
 private def firstCapWordInitial : Canonical := ⟨0, 1⟩
 
 /-- The initial-factor cache reads the same old physical arc endpoint, not a chosen replacement phase. -/
-private theorem firstCapWordInitial_original : firstCapWordInitial = firstCapTransport.1.1.2.curve.point 1 :=
-  (capStep_arc_terminal 0 firstCapTransport.1.1).symm
+private theorem firstCapWordInitial_original : firstCapWordInitial = firstCapTransport.arc.2.curve.point 1 :=
+  (capStep_arc_terminal 0 firstCapTransport.arc).symm
 
 /-- The genuine original continuation phase has unit squared norm. -/
 private theorem firstCapWordInitial_norm : firstCapWordInitial.normSq = 1 := by decide
@@ -952,50 +964,50 @@ private def FirstCapWordPaid (saved : FirstCapWordBank) (current : Nat) (toleran
 /-- Pay the real first cap's request from its supplied saved stage without reconstructing any earlier bank. -/
 private def firstCapWordRefineFor (saved : FirstCapWordBank) (current : Nat)
     (_savedOriginal : saved =
-      (Word.Bank.ofUnit (capWordValues firstCapTransport.1.2 firstCapWordSource)).advance current)
+      (Word.Bank.ofUnit (capWordValues firstCapTransport.chord firstCapWordSource)).advance current)
     (tolerance : Rational) (positive : 0 < tolerance) : FirstCapWordPaid saved current tolerance :=
-  capWordRefineFor firstCapTransport.1.2 firstCapWordSource saved current tolerance positive
+  capWordRefineFor firstCapTransport.chord firstCapWordSource saved current tolerance positive
 
 /-- The complete first-cap controller is the existing finite tail request with its original saved bank and start. -/
 private theorem firstCapWordRefineFor_original (saved : FirstCapWordBank) (current : Nat)
     (savedOriginal : saved =
-      (Word.Bank.ofUnit (capWordValues firstCapTransport.1.2 firstCapWordSource)).advance current)
+      (Word.Bank.ofUnit (capWordValues firstCapTransport.chord firstCapWordSource)).advance current)
     (tolerance : Rational) (positive : 0 < tolerance) :
     firstCapWordRefineFor saved current savedOriginal tolerance positive =
-      capWordRefineFor firstCapTransport.1.2 firstCapWordSource saved current tolerance positive := by rfl
+      capWordRefineFor firstCapTransport.chord firstCapWordSource saved current tolerance positive := by rfl
 
 /-- The actual first-cap paid bank satisfies the requested original-metric covariant residual allowance. -/
 private theorem firstCapWordPaid_residual (saved : FirstCapWordBank) (current : Nat) (tolerance : Rational)
     (paid : FirstCapWordPaid saved current tolerance)
     (savedOriginal : saved =
-      (Word.Bank.ofUnit (capWordValues firstCapTransport.1.2 firstCapWordSource)).advance current)
+      (Word.Bank.ofUnit (capWordValues firstCapTransport.chord firstCapWordSource)).advance current)
     (reading : Word.Path paid.bank) (index : Word.Path.Index paid.bank) (time : Rational)
-    (numeric : CapPointValues firstCapTransport.1.2 time)
+    (numeric : CapPointValues firstCapTransport.chord time)
     (lower : (reading.entry index).interval.start ≤ time) (upper : time ≤ (reading.entry index).interval.finish) :
     numeric.data.form.quadrance
-      (capWordDefect firstCapTransport.1.2 firstCapWordSource reading index firstCapWordInitial time numeric) <
+      (capWordDefect firstCapTransport.chord firstCapWordSource reading index firstCapWordInitial time numeric) <
         tolerance ^ 2 :=
-  cap_word_paid_residual firstCapTransport.1.2 firstCapWordSource saved current tolerance paid savedOriginal
+  cap_word_paid_residual firstCapTransport.chord firstCapWordSource saved current tolerance paid savedOriginal
     reading index firstCapWordInitial firstCapWordInitial_norm time numeric lower upper
 
 /-- The same actual continued field begins at the original stored continuation's initial value. -/
 private theorem firstCapWord_initial (bank : FirstCapWordBank) (reading : Word.Path bank)
     (nonempty : 0 < bank.entries.length) (chain : Interval.Chain 0 1 (bank.entries.map Word.Entry.interval)) :
-    firstCapWordInitial * reading.point ⟨0, nonempty⟩ 0 = firstCapTransport.2.1.val.point 0 := by
-  have initial := reading.initial nonempty 0 1 chain (cap_word_domain firstCapTransport.1.2 firstCapWordSource 0)
+    firstCapWordInitial * reading.point ⟨0, nonempty⟩ 0 = firstCapTransport.continued.point 0 := by
+  have initial := reading.initial nonempty 0 1 chain (cap_word_domain firstCapTransport.chord firstCapWordSource 0)
   exact (congrArg (firstCapWordInitial * ·) initial).trans
     ((Gaussian.Basic.mul_one _).trans
       (firstCapWordInitial_original.trans (capContinuation_meeting 0 firstCapTransport).symm))
 
 /-- The actual first-cap field preserves its genuine original unit metric norm at every retained time. -/
 private theorem firstCapWord_metric (bank : FirstCapWordBank) (reading : Word.Path bank)
-    (index : Word.Path.Index bank) (time : Rational) (numeric : CapPointValues firstCapTransport.1.2 time)
+    (index : Word.Path.Index bank) (time : Rational) (numeric : CapPointValues firstCapTransport.chord time)
     (chain : Interval.Chain 0 1 (bank.entries.map Word.Entry.interval)) :
     numeric.data.form.quadrance
       (⟨(firstCapWordInitial * reading.point index time).re,
         (firstCapWordInitial * reading.point index time).im⟩ : Point Rational) = 1 :=
-  (cap_word_metric firstCapTransport.1.2 firstCapWordSource reading index firstCapWordInitial time numeric chain).trans
-    firstCapWordInitial_norm
+  (cap_word_metric firstCapTransport.chord firstCapWordSource reading index firstCapWordInitial
+    time numeric chain).trans firstCapWordInitial_norm
 
 /-- The actual word retains its genuine open terminal product without imposing closure or a winding count. -/
 private theorem firstCapWord_endpoint (bank : FirstCapWordBank) (reading : Word.Path bank)
@@ -1033,7 +1045,7 @@ open Purelib.Algebra.FiniteSum.Rational
 
 /-- The original whole-chord programme admits the same retained cap word's true connection coefficient. -/
 private theorem firstCapWordConnection_admitted : SideSources.chordProgram.Admits (fun time =>
-    (⟨Conformal.Square.curveAngular capLengthScale firstCapWordSource.2.2 time, 0⟩ : Canonical)) := by
+    (⟨Conformal.Square.curveAngular capLengthScale firstCapWordSource.differential time, 0⟩ : Canonical)) := by
   apply (SideSources.reversed_admitted 0).congr
   intro time _ _
   rewrite [SideSources.reversed_coefficient, cap_word_angular]
@@ -1052,7 +1064,7 @@ private theorem capWordSource_error {quarter : Quadrant} (step : CapStep quarter
     (lower : 0 ≤ parameter) (upper : parameter ≤ 1)
     (within : (reading.entry index).interval.Within 0 1) :
     Gaussian.Norm.Basic.normSq
-      ((⟨(angular.get index).width * Conformal.Square.curveAngular capLengthScale source.2.2
+      ((⟨(angular.get index).width * Conformal.Square.curveAngular capLengthScale source.differential
         (Affine.sourceParameter (reading.entry index).interval parameter), 0⟩ : Canonical) -
           (angular.get index).expression.eval ⟨parameter, 0⟩) ≤
       capResidualScale * (angular.get index).width ^ 4 := by
@@ -1105,7 +1117,7 @@ private def capWordSource_comparison {quarter : Quadrant} (step : CapStep quarte
     (epsilon : Rational) (positive : 0 < epsilon) (allocation : 8 * tolerance ^ 2 ≤ epsilon / 512)
     (sourceStart leftStart rightStart : Nat) :
     Equivalence.Comparison (Name.Sampling.approximation sourceObservation.output.name)
-      (Name.Sampling.approximation fold.1.name) leftStart rightStart epsilon := by
+      (Name.Sampling.approximation fold.value.name) leftStart rightStart epsilon := by
   let seed := Word.Bank.ofUnit (capWordValues step source)
   have original := paid.seed_eq savedOriginal
   have chain : Interval.Chain 0 1 (paid.bank.entries.map Word.Entry.interval) :=
@@ -1164,7 +1176,7 @@ private def capWordSource_comparison {quarter : Quadrant} (step : CapStep quarte
     rewrite [(angular.get index).expression_eq]
     exact (Step.Angular.eval _ _ time).symm
   let coefficient (time : Rational) :=
-    (⟨Conformal.Square.curveAngular capLengthScale source.2.2 time, 0⟩ : Canonical)
+    (⟨Conformal.Square.curveAngular capLengthScale source.differential time, 0⟩ : Canonical)
   let error := capResidualScale * width ^ 4
   have coefficientError (index : Word.Path.Index paid.bank) (time : Rational)
       (lower : 0 ≤ time) (upper : time ≤ 1) : Norm.Basic.normSq
@@ -1177,7 +1189,7 @@ private def capWordSource_comparison {quarter : Quadrant} (step : CapStep quarte
         ring1
       · change first * 0 + 0 * last = 0
         ring1
-    let omega := Conformal.Square.curveAngular capLengthScale source.2.2
+    let omega := Conformal.Square.curveAngular capLengthScale source.differential
       (Affine.sourceParameter (reading.entry index).interval time)
     let expressionValue := (angular.get index).expression.eval ⟨time, 0⟩
     have angularWidth : (angular.get index).width =
@@ -1269,7 +1281,7 @@ supplied caches. No winding or endpoint-closure assertion is used.
 private def firstCapWordSource_comparison (saved : FirstCapWordBank) (current : Nat)
     (tolerance : Rational) (positive : 0 < tolerance) (paid : FirstCapWordPaid saved current tolerance)
     (savedOriginal : saved =
-      (Word.Bank.ofUnit (capWordValues firstCapTransport.1.2 firstCapWordSource)).advance current)
+      (Word.Bank.ofUnit (capWordValues firstCapTransport.chord firstCapWordSource)).advance current)
     (reading : Word.Path paid.bank) (angular : Word.Bank.AngularSources paid.bank)
     (indices : List (Word.Path.Index paid.bank)) (inventory : indices = List.ofFn (fun index => index))
     (programs : Word.Path.Index paid.bank → RefinementProgram)
@@ -1279,7 +1291,7 @@ private def firstCapWordSource_comparison (saved : FirstCapWordBank) (current : 
       (fun index => (observations index).geometric) indices)
     (sourceStart leftStart rightStart : Nat) :
     Equivalence.Comparison (Name.Sampling.approximation sourceObservation.output.name)
-      (Name.Sampling.approximation fold.1.name) leftStart rightStart (512 * (8 * tolerance ^ 2)) := by
+      (Name.Sampling.approximation fold.value.name) leftStart rightStart (512 * (8 * tolerance ^ 2)) := by
   have squarePositive := Arithmetic.pow_pos_direct positive 2
   have eightPositive := Arithmetic.mul_pos_direct (by decide : (0 : Rational) < 8) squarePositive
   have divisorPositive : (0 : Rational) < 512 :=
@@ -1294,7 +1306,7 @@ private def firstCapWordSource_comparison (saved : FirstCapWordBank) (current : 
         _ = (512 * (512 : Rational)⁻¹) * (8 * target) := by ring1
         _ = _ := by rewrite [cancel, Fraction.Field.one_mul]; rfl
     exact scalar.symm.le
-  exact capWordSource_comparison firstCapTransport.1.2 firstCapWordSource saved current tolerance paid
+  exact capWordSource_comparison firstCapTransport.chord firstCapWordSource saved current tolerance paid
     savedOriginal reading angular indices inventory programs programOriginal observations fold
     (512 * (8 * tolerance ^ 2)) epsilonPositive (allocation (tolerance ^ 2)) sourceStart leftStart rightStart
 
@@ -1336,8 +1348,8 @@ open Purelib.Integration.Partition
 /-- The same original descending coefficient has its positive whole-axis upper bound. -/
 private theorem capWord_coefficient_bounds {quarter : Quadrant} (step : CapStep quarter 2)
     (source : CapWordSource step) (time : Rational) :
-    0 ≤ Conformal.Square.curveAngular capLengthScale source.2.2 time ∧
-      Conformal.Square.curveAngular capLengthScale source.2.2 time ≤ 4 / 3 := by
+    0 ≤ Conformal.Square.curveAngular capLengthScale source.differential time ∧
+      Conformal.Square.curveAngular capLengthScale source.differential time ≤ 4 / 3 := by
   rewrite [cap_word_angular]
   have positive : 0 < 1 - time + time * time := (by decide : (0 : Rational) < 3 / 4).trans_le
     (cap_quadratic_floor time)
@@ -1348,7 +1360,7 @@ private theorem capWord_coefficient_bounds {quarter : Quadrant} (step : CapStep 
 /-- Every actual retained partial cap increment has its uniform squared-width payment. -/
 private theorem capWord_entry_increment {quarter : Quadrant} (step : CapStep quarter 2)
     (source : CapWordSource step) (entry : Word.Entry capLengthScale
-      source.2.1 source.2.2) (time width : Rational) (lower : entry.interval.start ≤ time)
+      source.horizontal source.differential) (time width : Rational) (lower : entry.interval.start ≤ time)
     (upper : time - entry.interval.start ≤ width) :
     (entry.values.rotation.point time - 1).normSq ≤ (16 / 9 : Rational) * width ^ 2 := by
   have rotationIncrement (frozen start time : Rational) :
@@ -1472,10 +1484,10 @@ private theorem capWord_rotation_real_lower {quarter : Quadrant} (step : CapStep
 /-- The original retained source map reads the same actual chord length factor. -/
 private theorem capWord_length_reading {quarter : Quadrant} (step : CapStep quarter 2)
     (source : CapWordSource step) (time : Rational) :
-    capLengthScale.eval (Point.environment (source.1.val.eval (⟨time, 0⟩ : Point Rational))) =
+    capLengthScale.eval (Point.environment (source.coordinates.eval (⟨time, 0⟩ : Point Rational))) =
       1 / (1 - time + time * time) := by
   have point := (congrArg (fun map : Point.RationalMap => map.eval (⟨time, 0⟩ : Point Rational))
-    source.1.property).trans (capStep_map_point quarter 2 step time)
+    source.coordinates_eq).trans (capStep_map_point quarter 2 step time)
   exact (congrArg (fun point : Point Rational => capLengthScale.eval (Point.environment point)) point).trans
     (capStep_chord_length quarter step time)
 
@@ -1529,17 +1541,17 @@ private theorem capWord_normalizer_denominator (initial : Rational) :
 /-- The actual source coordinates give every retained step's original normalizer its positive denominator floors. -/
 private theorem capWord_normalizer_floors {quarter : Quadrant} (step : CapStep quarter 2)
     (source : CapWordSource step) (initial time : Rational) :
-    (4 : Rational) ≤ (Step.normalizerMap capLengthScale source.1.val initial).x.denominator.eval
+    (4 : Rational) ≤ (Step.normalizerMap capLengthScale source.coordinates initial).x.denominator.eval
       (Point.environment (⟨time, 0⟩ : Point Rational)) ^ 2 ∧
-    (1 : Rational) ≤ (Step.normalizerMap capLengthScale source.1.val initial).y.denominator.eval
+    (1 : Rational) ≤ (Step.normalizerMap capLengthScale source.coordinates initial).y.denominator.eval
       (Point.environment (⟨time, 0⟩ : Point Rational)) ^ 2 := by
   let input := RationalFunction.div (RationalFunction.constant initial) capLengthScale
   let environment := Point.environment (⟨time, 0⟩ : Point Rational)
-  let coordinates := Point.environment source.1.val
+  let coordinates := Point.environment source.coordinates
   have coordinateBounds (axis : Fin 2) : (1 : Rational) ≤
       (coordinates axis).denominator.eval environment := by
     dsimp only [coordinates, environment]
-    rewrite [source.1.property]
+    rewrite [source.coordinates_eq]
     exact cap_source_map_denominator_lower quarter 2 step time axis
   have outer : input.denominator.eval (fun axis => (coordinates axis).eval environment) = 2 := by
     rewrite [capWord_normalizer_denominator, Sparse.eval_constant]
@@ -1547,7 +1559,7 @@ private theorem capWord_normalizer_floors {quarter : Quadrant} (step : CapStep q
   have first := input.compose_denominator_lower coordinates environment coordinateBounds
     ((by decide : (0 : Rational) ≤ 2).trans_eq outer.symm)
   constructor
-  · have bound : (2 : Rational) ≤ (Step.normalizerMap capLengthScale source.1.val initial).x.denominator.eval
+  · have bound : (2 : Rational) ≤ (Step.normalizerMap capLengthScale source.coordinates initial).x.denominator.eval
         environment := outer.symm.le.trans first
     exact (show (4 : Rational) = 2 ^ 2 by decide).trans_le
       (Arithmetic.pow_le_pow_direct (by decide) bound 2)
@@ -1561,7 +1573,7 @@ private theorem capWord_physical_denominator_lower {quarter : Quadrant} (step : 
     (index : Word.Path.Index bank) (time : Rational) :
     (4 : Rational) ≤ ((reading.physicalCurve index (⟨0, 1⟩ : Canonical)).denominatorAt time).normSq := by
   have floors := capWord_normalizer_floors step source
-    (capLengthScale.eval (Point.environment (source.1.val.eval
+    (capLengthScale.eval (Point.environment (source.coordinates.eval
       (⟨(reading.entry index).interval.start, 0⟩ : Point Rational)))) time
   have paid := (reading.entry index).values.physical_denominator_lower time 4 1
     (by decide) (by decide) floors.1 floors.2
@@ -1814,9 +1826,9 @@ assert vector closure, zero winding or an exact parallel solution.
 private theorem firstCapWordPhysical_reading (saved : FirstCapWordBank) (current : Nat)
     (tolerance : Rational) (paid : Word.Bank.Paid saved current capResidualScale (tolerance ^ 2))
     (savedOriginal : saved =
-      (Word.Bank.ofUnit (capWordValues firstCapTransport.1.2 firstCapWordSource)).advance current)
+      (Word.Bank.ofUnit (capWordValues firstCapTransport.chord firstCapWordSource)).advance current)
     (reading : Word.Path paid.bank) (index : Word.Path.Index paid.bank)
-    (cached : CapWordPhysical firstCapTransport.1.2 firstCapWordSource reading index)
+    (cached : CapWordPhysical firstCapTransport.chord firstCapWordSource reading index)
     (comparison : Comparison cached.2.val.edge (1 : Rational)) :
     comparison.traversal.crossings = 0 ∧
       cached.2.val.edge.doubledWinding = quarterPhase cached.2.val.edge cached.2.val.edge.stop -
@@ -1824,9 +1836,9 @@ private theorem firstCapWordPhysical_reading (saved : FirstCapWordBank) (current
       comparison.traversal.turn.winding =
         -Turn.Direction.branchCarry comparison.traversal.initial.direction comparison.traversal.terminal.direction := by
   have original := paid.seed_eq savedOriginal
-  exact ⟨capWordPhysical_crossings firstCapTransport.1.2 firstCapWordSource paid.index paid.bank original
-    reading index cached comparison, capWordPhysical_raw firstCapTransport.1.2 firstCapWordSource
-      reading index cached comparison, capWordPhysical_winding firstCapTransport.1.2 firstCapWordSource
+  exact ⟨capWordPhysical_crossings firstCapTransport.chord firstCapWordSource paid.index paid.bank original
+    reading index cached comparison, capWordPhysical_raw firstCapTransport.chord firstCapWordSource
+      reading index cached comparison, capWordPhysical_winding firstCapTransport.chord firstCapWordSource
         paid.index paid.bank original reading index cached comparison⟩
 
 /-- The saved angular programme admits the negative turning coefficient of the independently scanned physical cache.
@@ -2103,7 +2115,7 @@ private def capWordPhysical_cover_comparison {quarter : Quadrant} (step : CapSte
         (comparison.traversal.cover.leaves[(occurrences leaf).val]'(occurrences leaf).isLt).interval)
     (word : List RefinementProgram)
     (wordOriginal : word = positions.map (fun leaf => (covered.sources.get leaf).program)) :
-    Equivalence.NamedEquivalent whole.output.name fold.1.name := by
+    Equivalence.NamedEquivalent whole.output.name fold.value.name := by
   have first := comparison.start_eq.trans cached.2.val.edge_start
   have last := comparison.stop_eq.trans cached.2.val.edge_stop
   have proper := Eq.mp (congrArg₂ (fun a b : Rational => a < b)
@@ -2114,10 +2126,10 @@ private def capWordPhysical_cover_comparison {quarter : Quadrant} (step : CapSte
       (capWord_physical_defined step source reading index time)
   have admitted := covered.whole_admitted partials partialsOriginal rawOriginal
     (fun time _ _ => domain _) (by decide : (0 : Rational) < 1)
-  exact covered.output_equivalent_ofObservedFold partials partialsOriginal rawOriginal first last proper
-    (fun _ time _ _ => domain _) (by decide : (0 : Rational) < 1) covered.whole.program admitted whole
-    observations positions (positionsOriginal.trans chords.positions_original) fold reciprocal reciprocalOriginal
-    normalized occurrences inventory normalizedOriginal word wordOriginal
+  exact covered.output_equivalent_ofObservedFold partials covered.whole.program whole observations positions
+    fold reciprocal normalized occurrences word partialsOriginal rawOriginal first last proper
+    (fun _ time _ _ => domain _) (by decide : (0 : Rational) < 1) admitted
+    (positionsOriginal.trans chords.positions_original) reciprocalOriginal inventory normalizedOriginal wordOriginal
 
 end Boundary
 
@@ -2380,7 +2392,7 @@ private def capWordPhysical_chord_fold {quarter : Quadrant} (step : CapStep quar
       (fun leaf => (observations leaf).geometric) positions)
     (targetFold : Sum.ObservedFold (fun leaf => (targetObservations leaf).output)
       (fun leaf => (targetObservations leaf).geometric) positions) :
-    NamedEquivalent fold.1.name targetFold.1.name := by
+    NamedEquivalent fold.value.name targetFold.value.name := by
   let sourcePrograms := fun leaf => (covered.sources.get leaf).program
   let targetPrograms := fun leaf => (targets.get leaf).program
   let compared leaf := capWordPhysical_chord_comparison step source reading index cached comparison
@@ -2396,12 +2408,12 @@ private def capWordPhysical_chord_fold {quarter : Quadrant} (step : CapStep quar
   let actual := RefinementProgram.outputSum_map_compare_ofObservations sourcePrograms targetPrograms
     (fun leaf => (observations leaf).output) (fun leaf => (targetObservations leaf).output)
     (fun leaf => (observations leaf).output_original) (fun leaf => (targetObservations leaf).output_original)
-    compared positions fold.1 targetFold.1 firstOriginal lastOriginal
+    compared positions fold.value targetFold.value firstOriginal lastOriginal
   have retained := RefinementProgram.outputSum_map_compare_ofObservations_original sourcePrograms targetPrograms
     (fun leaf => (observations leaf).output) (fun leaf => (targetObservations leaf).output)
     (fun leaf => (observations leaf).output_original) (fun leaf => (targetObservations leaf).output_original)
-    compared positions fold.1 targetFold.1 firstOriginal lastOriginal
-  exact actual.onOutputs fold.1 targetFold.1 retained.1 retained.2
+    compared positions fold.value targetFold.value firstOriginal lastOriginal
+  exact actual.onOutputs fold.value targetFold.value retained.1 retained.2
 
 end Boundary
 
@@ -2467,7 +2479,7 @@ private def capWordPhysical_chord_cells {quarter : Quadrant} (step : CapStep qua
     (word : List RefinementProgram) (wordOriginal : word = List.ofFn (programs.get leaf))
     (fold : Sum.ObservedFold (fun cell => (observations cell).output)
       (fun cell => (observations cell).geometric) (List.ofFn fun cell : Fin (parts.get leaf).count => cell)) :
-    NamedEquivalent whole.output.name fold.1.name := by
+    NamedEquivalent whole.output.name fold.value.name := by
   have admitted := chords.quadraticSource_admitted leaf (by decide)
     (fun time _ => capWordPhysical_defined step source reading index cached time)
     expression expressionOriginal ceiling ceilingOriginal numerator numeratorOriginal target
@@ -2531,16 +2543,16 @@ neither the fixed coarse scan nor any vector-closure claim is used.
 private def firstCapWordPhysical_canonical_reading (saved : FirstCapWordBank) (current : Nat)
     (tolerance : Rational) (paid : FirstCapWordPaid saved current tolerance)
     (savedOriginal : saved =
-      (Word.Bank.ofUnit (capWordValues firstCapTransport.1.2 firstCapWordSource)).advance current)
+      (Word.Bank.ofUnit (capWordValues firstCapTransport.chord firstCapWordSource)).advance current)
     (reading : Word.Path paid.bank)
-    (index : Word.Path.Index paid.bank) (cached : CapWordPhysical firstCapTransport.1.2 firstCapWordSource reading
+    (index : Word.Path.Index paid.bank) (cached : CapWordPhysical firstCapTransport.chord firstCapWordSource reading
       index)
-    (comparison : CapWordComparison firstCapTransport.1.2 firstCapWordSource reading index cached)
+    (comparison : CapWordComparison firstCapTransport.chord firstCapWordSource reading index cached)
     (rootPartials : VectorData CoordinatePolynomial 2)
     (rootPartialsOriginal : rootPartials = cached.2.val.edge.derivatives)
     (raw : RationalPolynomial) (rawOriginal : raw = cached.2.val.turningExpression rootPartials 1)
     (floor upper numeratorFactor : Rational)
-    (covered : CapWordCover firstCapTransport.1.2 firstCapWordSource reading index cached comparison raw floor upper
+    (covered : CapWordCover firstCapTransport.chord firstCapWordSource reading index cached comparison raw floor upper
       numeratorFactor)
     (chords : CoverSources.Chords covered 1)
     (expressions : VectorData RationalPolynomial comparison.traversal.cover.leaves.length)
@@ -2553,7 +2565,7 @@ private def firstCapWordPhysical_canonical_reading (saved : FirstCapWordBank) (c
     (numeratorsOriginal : ∀ leaf, numerators leaf = ((1 - 0) *
       ((chords.first leaf).re * (chords.last leaf).im - (chords.first leaf).im * (chords.last leaf).re)) ^ 2)
     (targets : DependentVector fun leaf => chords.QuadraticSource leaf (by decide)
-      (fun time _ => capWordPhysical_defined firstCapTransport.1.2 firstCapWordSource reading index cached time)
+      (fun time _ => capWordPhysical_defined firstCapTransport.chord firstCapWordSource reading index cached time)
       (expressions leaf) (expressionsOriginal leaf) (ceilings leaf) (ceilingsOriginal leaf)
       (numerators leaf) (numeratorsOriginal leaf))
     (partials : Fin comparison.traversal.cover.leaves.length → Fin 2 → VectorData CoordinatePolynomial 2)
@@ -2632,7 +2644,7 @@ private def firstCapWordPhysical_canonical_reading (saved : FirstCapWordBank) (c
     Endpoint.Reading angularObservation.output (CoherentNamed.neg initial.1.fold.1)
       (CoherentNamed.neg terminal.1.fold.1) canonicalFolds.1 (-comparison.traversal.crossings) := by
   have domain (time : Rational) := capWordPhysical_defined
-    firstCapTransport.1.2 firstCapWordSource reading index cached time
+    firstCapTransport.chord firstCapWordSource reading index cached time
   have sourceAdmission := covered.whole_admitted rootPartials rootPartialsOriginal rawOriginal
     (fun _ _ _ => domain _) (by decide : (0 : Rational) < 1)
   have chordAdmission (leaf : Fin comparison.traversal.cover.leaves.length) :=
@@ -2641,7 +2653,7 @@ private def firstCapWordPhysical_canonical_reading (saved : FirstCapWordBank) (c
       (ceilingsOriginal leaf) (numerators leaf) (numeratorsOriginal leaf) (targets.get leaf)
   have proper := Eq.mp (congrArg₂ (fun a b : Rational => a < b)
     cached.2.val.edge_start cached.2.val.edge_stop)
-      (capWordPhysical_proper firstCapTransport.1.2 firstCapWordSource paid.index paid.bank
+      (capWordPhysical_proper firstCapTransport.chord firstCapWordSource paid.index paid.bank
         (paid.seed_eq savedOriginal) reading index cached)
   let positive := chords.admitted_reading_ofObservations (by decide : (0 : Rational) < 1)
     comparison rfl rfl comparison (fun time _ => domain time) proper rootPartials rootPartialsOriginal rawOriginal
@@ -2654,7 +2666,7 @@ private def firstCapWordPhysical_canonical_reading (saved : FirstCapWordBank) (c
     (fun leaf => rowWords leaf) rowWordsOriginal rowFolds cells cellsOriginal cellFold
     canonical canonical.periodProgram rfl canonicalFolds canonicalOutput_original rfl
     initial.1 terminal.1 initial.2 terminal.2 periodCompared
-  let formal := capWordPhysical_formal_comparison firstCapTransport.1.2 firstCapWordSource paid.index paid.bank
+  let formal := capWordPhysical_formal_comparison firstCapTransport.chord firstCapWordSource paid.index paid.bank
     (paid.seed_eq savedOriginal) reading index cached angular angularObservation rootPartials rootPartialsOriginal
     raw rawOriginal floor upper
     (((reading.entry index).interval.finish - (reading.entry index).interval.start) ^ 2 * numeratorFactor)
@@ -2829,7 +2841,7 @@ private theorem capWordPhysical_dependent_path_output {quarter : Quadrant} (step
     (observations : ∀ index, (programs index).Observation)
     (fold : Sum.ObservedFold (fun index => (observations index).output)
       (fun index => (observations index).geometric) indices) :
-    fold.1 = Sum.sumList
+    fold.value = Sum.sumList
       ((capWordPhysical_dependent_path step source reading last terminal indices inventory cached comparisons).readSteps
         (fun actual => (observations actual.val).output)) := by
   let path := capWordPhysical_dependent_path step source reading last terminal indices inventory cached comparisons
@@ -2838,7 +2850,7 @@ private theorem capWordPhysical_dependent_path_output {quarter : Quadrant} (step
     (Path.map_readSteps (fun actual => actual.val) (fun index => (observations index).output) path).symm.trans
       (congrArg (List.map (fun index => (observations index).output))
         (capWordPhysical_dependent_path_labels step source reading last terminal indices inventory cached comparisons))
-  exact fold.2.2.property.1.trans (congrArg Sum.sumList words).symm
+  exact fold.value_eq.trans (congrArg Sum.sumList words).symm
 
 end Boundary
 
@@ -3241,12 +3253,12 @@ scan sum. No target reading, integer or vector closure is an input.
 private def firstCapWord_canonical_reading (saved : FirstCapWordBank) (current : Nat)
     (tolerance : Rational) (paid : FirstCapWordPaid saved current tolerance)
     (savedOriginal : saved =
-      (Word.Bank.ofUnit (capWordValues firstCapTransport.1.2 firstCapWordSource)).advance current)
+      (Word.Bank.ofUnit (capWordValues firstCapTransport.chord firstCapWordSource)).advance current)
     (reading : Word.Path paid.bank) (angular : Word.Bank.AngularSources paid.bank)
-    (physical : (selected : Word.Path.Index paid.bank) → CapWordPhysical firstCapTransport.1.2 firstCapWordSource
+    (physical : (selected : Word.Path.Index paid.bank) → CapWordPhysical firstCapTransport.chord firstCapWordSource
       reading
       selected)
-    (scans : (selected : Word.Path.Index paid.bank) → CapWordComparison firstCapTransport.1.2 firstCapWordSource
+    (scans : (selected : Word.Path.Index paid.bank) → CapWordComparison firstCapTransport.chord firstCapWordSource
       reading selected (physical selected))
     (rootPartials : (selected : Word.Path.Index paid.bank) → VectorData CoordinatePolynomial 2)
     (rootPartialsOriginal : (selected : Word.Path.Index paid.bank) → (rootPartials selected) = (physical
@@ -3257,7 +3269,7 @@ private def firstCapWord_canonical_reading (saved : FirstCapWordBank) (current :
     (floor : (selected : Word.Path.Index paid.bank) → Rational)
     (upper : (selected : Word.Path.Index paid.bank) → Rational)
     (numeratorFactor : (selected : Word.Path.Index paid.bank) → Rational)
-    (covered : (selected : Word.Path.Index paid.bank) → CapWordCover firstCapTransport.1.2 firstCapWordSource
+    (covered : (selected : Word.Path.Index paid.bank) → CapWordCover firstCapTransport.chord firstCapWordSource
       reading selected (physical selected) (scans selected) (raw selected) (floor selected) (upper selected)
       (numeratorFactor selected))
     (chords : (selected : Word.Path.Index paid.bank) → CoverSources.Chords (covered selected) 1)
@@ -3278,7 +3290,7 @@ private def firstCapWord_canonical_reading (saved : FirstCapWordBank) (current :
       ((chords selected).last leaf).re)) ^ 2)
     (targets : (selected : Word.Path.Index paid.bank) → DependentVector fun leaf => (chords
       selected).QuadraticSource leaf (by decide)
-      (fun time _ => capWordPhysical_defined firstCapTransport.1.2 firstCapWordSource reading selected (physical
+      (fun time _ => capWordPhysical_defined firstCapTransport.chord firstCapWordSource reading selected (physical
       selected) time)
       ((expressions selected) leaf) ((expressionsOriginal selected) leaf) ((ceilings selected) leaf)
       ((ceilingsOriginal selected) leaf)
@@ -3399,7 +3411,7 @@ private def firstCapWord_canonical_reading (saved : FirstCapWordBank) (current :
       cell).output)
       (fun cell => ((cellObservations selected) cell).geometric) (cells selected))
     (last : Word.Path.Index paid.bank) (lastOriginal : last.val + 1 = paid.bank.entries.length)
-    (endpoints : CapWordEndpointCaches firstCapTransport.1.2 firstCapWordSource reading last lastOriginal
+    (endpoints : CapWordEndpointCaches firstCapTransport.chord firstCapWordSource reading last lastOriginal
       physical scans)
     (firstHead : {head : CoherentNamed // head = CoherentNamed.neg endpoints.1.1.fold.1})
     (terminalHeads : {heads : VectorData CoherentNamed paid.bank.entries.length //
@@ -3408,13 +3420,13 @@ private def firstCapWord_canonical_reading (saved : FirstCapWordBank) (current :
     (inventory : indices = List.ofFn (fun index : Word.Path.Index paid.bank => index))
     (fold : Sum.ObservedFold (fun index => (angularObservations index).output)
       (fun index => (angularObservations index).geometric) indices) :
-    Endpoint.Reading fold.1 firstHead.val (terminalHeads.val last) canonicalFolds.1
+    Endpoint.Reading fold.value firstHead.val (terminalHeads.val last) canonicalFolds.1
       (-((indices.map fun index => (scans index).traversal.crossings).foldl Int.add 0)) := by
   let first := endpoints.1
   let terminals := endpoints.2.get
-  let initials := capWordInitialEndpoint firstCapTransport.1.2 firstCapWordSource reading last lastOriginal
+  let initials := capWordInitialEndpoint firstCapTransport.chord firstCapWordSource reading last lastOriginal
     physical scans first terminals
-  let initialHead := capWordInitialHead firstCapTransport.1.2 firstCapWordSource last lastOriginal
+  let initialHead := capWordInitialHead firstCapTransport.chord firstCapWordSource last lastOriginal
     firstHead.val terminalHeads.val
   let outputs := fun index => (angularObservations index).output
   let counts := fun index => -(scans index).traversal.crossings
@@ -3439,12 +3451,12 @@ private def firstCapWord_canonical_reading (saved : FirstCapWordBank) (current :
       (parts selected) (radial selected) (tables selected) (cellPrograms selected) (programsOriginal selected)
       (cellObservations selected) (rowWords selected) (rowWordsOriginal selected) (rowFolds selected) (cells
       selected) (cellsOriginal selected) (cellFolds selected) (initials selected) (terminals selected)
-    have initialOriginal := capWordInitialHead_original firstCapTransport.1.2 firstCapWordSource reading last
+    have initialOriginal := capWordInitialHead_original firstCapTransport.chord firstCapWordSource reading last
       lastOriginal physical scans first terminals firstHead terminalHeads selected
     exact Eq.mpr (congrArg₂ (fun before after : CoherentNamed => Endpoint.Reading (outputs selected) before after
       canonicalFolds.1 (counts selected)) initialOriginal (terminalHeads.property selected)) actual
-  have outputOriginal : fold.1 = Sum.sumList (List.ofFn outputs) :=
-    fold.2.2.property.1.trans (congrArg Sum.sumList
+  have outputOriginal : fold.value = Sum.sumList (List.ofFn outputs) :=
+    fold.value_eq.trans (congrArg Sum.sumList
       ((congrArg (List.map outputs) inventory).trans
         (map_ofFn (function := fun index : Word.Path.Index paid.bank => index) (transform := outputs))))
   have countWords : ((indices.map fun index => (scans index).traversal.crossings).map (fun value => -value)) =
@@ -3459,15 +3471,15 @@ private def firstCapWord_canonical_reading (saved : FirstCapWordBank) (current :
   let firstIndex : Word.Path.Index paid.bank := ⟨0, (Nat.zero_lt_succ last.val).trans_eq lastOriginal⟩
   let actual := Endpoint.Reading.ofFn outputs initialHead terminalHeads.val canonicalFolds.1 counts firstIndex last
     rfl lastOriginal localReadings
-    (capWordEndpointMeeting firstCapTransport.1.2 firstCapWordSource reading last lastOriginal physical scans
-      first terminals firstHead terminalHeads) fold.1 outputOriginal
-  have counted : Endpoint.Reading fold.1 (initialHead firstIndex) (terminalHeads.val last) canonicalFolds.1
+    (capWordEndpointMeeting firstCapTransport.chord firstCapWordSource reading last lastOriginal physical scans
+      first terminals firstHead terminalHeads) fold.value outputOriginal
+  have counted : Endpoint.Reading fold.value (initialHead firstIndex) (terminalHeads.val last) canonicalFolds.1
       (-((indices.map fun index => (scans index).traversal.crossings).foldl Int.add 0)) :=
-    Eq.mp (congrArg (fun total => Endpoint.Reading fold.1 (initialHead firstIndex) (terminalHeads.val last)
+    Eq.mp (congrArg (fun total => Endpoint.Reading fold.value (initialHead firstIndex) (terminalHeads.val last)
       canonicalFolds.1 total) countOriginal) actual
-  exact Eq.mp (congrArg (fun head => Endpoint.Reading fold.1 head (terminalHeads.val last) canonicalFolds.1
+  exact Eq.mp (congrArg (fun head => Endpoint.Reading fold.value head (terminalHeads.val last) canonicalFolds.1
     (-((indices.map fun index => (scans index).traversal.crossings).foldl Int.add 0)))
-      (capWordInitialHead_zero firstCapTransport.1.2 firstCapWordSource last lastOriginal firstHead.val
+      (capWordInitialHead_zero firstCapTransport.chord firstCapWordSource last lastOriginal firstHead.val
         terminalHeads.val)) counted
 
 end Boundary

@@ -18,7 +18,6 @@ public import Purelib.RootIsolation.SquareRoot.Preparation.Handoff.Refinement
 public import Purelib.Riemann.Topology.PreparedRootSafeCycleStates
 import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Paths.PreparedClearPathModels
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts

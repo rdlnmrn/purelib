@@ -25,7 +25,7 @@ import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.PairedRegion
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.WindowSelectedRequest
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.PairedSewing
-public import Purelib.Topology.Surface.Boundary.PolarizedWordArea
+public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 public import Purelib.Curves.Hyperelliptic.Meshes.Newton.Regular.SelectedSewing
 import Init.Prelude
@@ -82,7 +82,7 @@ open Purelib.Data.Rat
 
 open Purelib.Riemann.RootContinuation
 
-open Purelib.Topology.Surface.Boundary.PolarizedWordArea
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea
 
 open Purelib.Topology.Surface.Sewing
 

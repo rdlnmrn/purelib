@@ -19,7 +19,7 @@ import Purelib.Approximation.Gaussian.Arithmetic.Distributive
 
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
 
-public import Purelib.RationalFunctions.Curve.Logarithm.Admission
+import Purelib.RationalFunctions.Curve.Logarithm.Admission
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Logarithm
 import Purelib.Data.Gaussian.Constants
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
@@ -132,7 +132,7 @@ theorem radiusTangent_eq (numerator denominator numeratorDerivative denominatorD
 theorem radiusValue_first (numerator denominator : DensePolynomial Rational) (lowerValue factor : Rational)
     (cell : Oriented differential source target) :
     radiusValue numerator denominator lowerValue factor cell 0 =
-      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor source.1 := by
+      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor source.time := by
   rewrite [radiusValue_eq]
   exact congrArg (fun point : Canonical =>
     Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor point.re) (first cell)
@@ -141,7 +141,7 @@ theorem radiusValue_first (numerator denominator : DensePolynomial Rational) (lo
 theorem radiusValue_last (numerator denominator : DensePolynomial Rational) (lowerValue factor : Rational)
     (cell : Oriented differential source target) :
     radiusValue numerator denominator lowerValue factor cell 1 =
-      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor target.1 := by
+      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor target.time := by
   rewrite [radiusValue_eq]
   exact congrArg (fun point : Canonical =>
     Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor point.re) (last cell)
@@ -265,9 +265,9 @@ theorem radius_sample_le (cell : Oriented differential source target)
       DensePrimitive.ofPolynomial (Primitive.displacedPolynomial referenceCell) Primitive.unitBox) :
     Gaussian.Norm.Basic.normSq
       (actual.value.eval (⟨Quotient.normalize numerator denominator Primitive.unitInterval
-          (-lowerValue) factor target.1, 0⟩ : Canonical) -
+          (-lowerValue) factor target.time, 0⟩ : Canonical) -
         actual.value.eval (⟨Quotient.normalize numerator denominator Primitive.unitInterval
-          (-lowerValue) factor source.1, 0⟩ : Canonical) -
+          (-lowerValue) factor source.time, 0⟩ : Canonical) -
         (((primitive cell).program.model stage).integralSample +
           Canonical.conj ((primitive cell).program.model stage).integralSample)) ≤
       quarterRadius (4 * (tangentBound * reference.errorScale + 4 * (primitive cell).program.errorScale)) stage := by
@@ -352,9 +352,10 @@ theorem radius_point_sample_le (cell : Oriented differential source target)
     (actualOriginal : actual =
       DensePrimitive.ofPolynomial (Primitive.displacedPolynomial referenceCell) Primitive.unitBox) :
     Gaussian.Norm.Basic.normSq
-      (actual.value.eval (⟨factor * (Gaussian.Norm.Basic.normSq (curve.point target.1) + -lowerValue), 0⟩ : Canonical) -
+      (actual.value.eval
+          (⟨factor * (Gaussian.Norm.Basic.normSq (curve.point target.time) + -lowerValue), 0⟩ : Canonical) -
         actual.value.eval
-          (⟨factor * (Gaussian.Norm.Basic.normSq (curve.point source.1) + -lowerValue), 0⟩ : Canonical) -
+          (⟨factor * (Gaussian.Norm.Basic.normSq (curve.point source.time) + -lowerValue), 0⟩ : Canonical) -
         (((primitive cell).program.model stage).integralSample +
           Canonical.conj ((primitive cell).program.model stage).integralSample)) ≤
       quarterRadius (4 * (tangentBound * reference.errorScale + 4 * (primitive cell).program.errorScale)) stage := by
@@ -368,9 +369,9 @@ theorem radius_point_sample_le (cell : Oriented differential source target)
     reference coefficient kernel singletons inside tangentBound displacementBound remainderBound
     tangent_le displacement remainder stage referenceCell referenceOriginal referencePaid actual actualOriginal
   rewrite [normSq_normalize_point curve numerator denominator numeratorOriginal denominatorOriginal
-    Primitive.unitInterval rfl rfl (-lowerValue) factor target.1 lastDefined,
+    Primitive.unitInterval rfl rfl (-lowerValue) factor target.time lastDefined,
     normSq_normalize_point curve numerator denominator numeratorOriginal denominatorOriginal
-      Primitive.unitInterval rfl rfl (-lowerValue) factor source.1 firstDefined] at original
+      Primitive.unitInterval rfl rfl (-lowerValue) factor source.time firstDefined] at original
   exact original
 
 end Cell.Oriented
@@ -456,9 +457,9 @@ theorem radius_sample_le (word : Oriented differential source targets)
       DensePrimitive.ofPolynomial (Primitive.displacedPolynomial referenceCell) Primitive.unitBox) :
     Gaussian.Norm.Basic.normSq
       (actual.value.eval (⟨Quotient.normalize numerator denominator Primitive.unitInterval
-          (-lowerValue) factor (terminal word).1, 0⟩ : Canonical) -
+          (-lowerValue) factor (terminal word).time, 0⟩ : Canonical) -
         actual.value.eval (⟨Quotient.normalize numerator denominator Primitive.unitInterval
-          (-lowerValue) factor source.1, 0⟩ : Canonical) -
+          (-lowerValue) factor source.time, 0⟩ : Canonical) -
         (Gaussian.Norm.Sum.Basic.gaussianSum (word.readSteps
             (fun cell => ((Cell.Oriented.primitive cell).program.model stage).integralSample)) +
           Canonical.conj (Gaussian.Norm.Sum.Basic.gaussianSum (word.readSteps
@@ -469,7 +470,7 @@ theorem radius_sample_le (word : Oriented differential source targets)
             4 * (Cell.Oriented.primitive (word.step index)).program.errorScale)) stage)) := by
   let potential (branch : BranchAt curve) : Canonical :=
     actual.value.eval (⟨Quotient.normalize numerator denominator Primitive.unitInterval
-      (-lowerValue) factor branch.1, 0⟩ : Canonical)
+      (-lowerValue) factor branch.time, 0⟩ : Canonical)
   let sample {first last : BranchAt curve} (cell : Cell.Oriented differential first last) : Canonical :=
     ((Cell.Oriented.primitive cell).program.model stage).integralSample
   have estimate := Gaussian.Norm.Sum.Bounds.normSq_gaussianSum_map_sub_le_sum word.positions
@@ -546,13 +547,13 @@ theorem radius_point_sample_le (word : Oriented differential source targets)
     (actual : DensePrimitive (Primitive.displacedPolynomial referenceCell) Primitive.unitBox)
     (actualOriginal : actual =
       DensePrimitive.ofPolynomial (Primitive.displacedPolynomial referenceCell) Primitive.unitBox)
-    (firstDefined : curve.denominatorAt source.1 ≠ 0)
-    (lastDefined : curve.denominatorAt (terminal word).1 ≠ 0) :
+    (firstDefined : curve.denominatorAt source.time ≠ 0)
+    (lastDefined : curve.denominatorAt (terminal word).time ≠ 0) :
     Gaussian.Norm.Basic.normSq
       (actual.value.eval
-        (⟨factor * (Gaussian.Norm.Basic.normSq (curve.point (terminal word).1) + -lowerValue), 0⟩ : Canonical) -
+        (⟨factor * (Gaussian.Norm.Basic.normSq (curve.point (terminal word).time) + -lowerValue), 0⟩ : Canonical) -
         actual.value.eval
-          (⟨factor * (Gaussian.Norm.Basic.normSq (curve.point source.1) + -lowerValue), 0⟩ : Canonical) -
+          (⟨factor * (Gaussian.Norm.Basic.normSq (curve.point source.time) + -lowerValue), 0⟩ : Canonical) -
         (Gaussian.Norm.Sum.Basic.gaussianSum (word.readSteps
             (fun cell => ((Cell.Oriented.primitive cell).program.model stage).integralSample)) +
           Canonical.conj (Gaussian.Norm.Sum.Basic.gaussianSum (word.readSteps
@@ -562,7 +563,7 @@ theorem radius_point_sample_le (word : Oriented differential source targets)
           (4 * (tangentBound index * reference.errorScale +
             4 * (Cell.Oriented.primitive (word.step index)).program.errorScale)) stage)) := by
   let coordinate (branch : BranchAt curve) : Rational :=
-    Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor branch.1
+    Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor branch.time
   let sourceCoefficient {first last : BranchAt curve} (cell : Cell.Oriented differential first last)
       (time : Rational) : Canonical :=
     (differential.tangent ((Cell.Oriented.map cell).eval (Gaussian.Cast.Path.ofCoordinate time)).re /
@@ -591,9 +592,9 @@ theorem radius_point_sample_le (word : Oriented differential source targets)
     reference coefficient chain stage referenceCell referenceOriginal referencePaid actual actualOriginal
   dsimp only [coordinate] at original
   rewrite [normSq_normalize_point curve numerator denominator numeratorOriginal denominatorOriginal
-    Primitive.unitInterval rfl rfl (-lowerValue) factor (Data.List.Path.terminal word).1 lastDefined,
+    Primitive.unitInterval rfl rfl (-lowerValue) factor (Data.List.Path.terminal word).time lastDefined,
     normSq_normalize_point curve numerator denominator numeratorOriginal denominatorOriginal
-      Primitive.unitInterval rfl rfl (-lowerValue) factor source.1 firstDefined] at original
+      Primitive.unitInterval rfl rfl (-lowerValue) factor source.time firstDefined] at original
   exact original
 
 /-- Equal actual endpoint radii give the same coordinate in the retained normalized radius tables.
@@ -676,10 +677,10 @@ def radius_closed_outputs_ofObservations (word : Oriented differential source ta
     (actual : ∀ stage, DensePrimitive (Primitive.displacedPolynomial (referenceCell stage)) Primitive.unitBox)
     (actualOriginal : ∀ stage, actual stage =
       DensePrimitive.ofPolynomial (Primitive.displacedPolynomial (referenceCell stage)) Primitive.unitBox)
-    (firstDefined : curve.denominatorAt source.1 ≠ 0)
-    (lastDefined : curve.denominatorAt (terminal word).1 ≠ 0)
-    (sameRadius : Gaussian.Norm.Basic.normSq (curve.point source.1) =
-      Gaussian.Norm.Basic.normSq (curve.point (terminal word).1))
+    (firstDefined : curve.denominatorAt source.time ≠ 0)
+    (lastDefined : curve.denominatorAt (terminal word).time ≠ 0)
+    (sameRadius : Gaussian.Norm.Basic.normSq (curve.point source.time) =
+      Gaussian.Norm.Basic.normSq (curve.point (terminal word).time))
     (path : PrimitivePath (BranchAt.output source) (BranchAt.output (terminal word)))
     (pathOriginal : path = primitiveTo word (terminal word) rfl) (integral : PrimitivePath.Integral path)
     (sourceGeometric trace : GeometricApproximation)
@@ -695,7 +696,7 @@ def radius_closed_outputs_ofObservations (word : Oriented differential source ta
     Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
       Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed trace).name (CoherentNamed.Coherence.exact 0).name := by
   let coordinate (branch : BranchAt curve) : Rational :=
-    Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor branch.1
+    Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor branch.time
   let coefficient {first last : BranchAt curve} (cell : Cell.Oriented differential first last)
       (time : Rational) : Canonical :=
     (differential.tangent ((Cell.Oriented.map cell).eval (Gaussian.Cast.Path.ofCoordinate time)).re /
@@ -717,7 +718,7 @@ def radius_closed_outputs_ofObservations (word : Oriented differential source ta
     rewrite [referenceOriginal]
     exact RefinementProgram.ofRational_admits expression referenceLower referenceUpper referenceBound referenceBounds
   have coordinateSame := (radius_coordinate_eq numerator denominator numeratorOriginal denominatorOriginal
-    lowerValue factor source.1 (terminal word).1 firstDefined lastDefined sameRadius).symm
+    lowerValue factor source.time (terminal word).time firstDefined lastDefined sameRadius).symm
   have programs : path.programs = word.readSteps (fun cell => (Cell.Oriented.primitive cell).program) :=
     (congrArg PrimitivePath.programs pathOriginal).trans (primitiveTo_programs word (terminal word) rfl)
   exact RefinementProgram.Admits.trace_path_outputs_ofObservations word
@@ -780,9 +781,9 @@ def radius_interval_outputs_ofObservations (word : Oriented differential source 
             (word.step index) y * (x - y)) ^ 2 ≤ remainderBound index * (x - y) ^ 4)
     (endpointInterval : Interval)
     (endpointFirst : endpointInterval.start =
-      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor source.1)
+      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor source.time)
     (endpointLast : endpointInterval.finish =
-      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor (terminal word).1)
+      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor (terminal word).time)
     (endpointInside : ∀ time, 0 ≤ time → time ≤ 1 →
       0 ≤ Affine.sourceParameter endpointInterval time ∧
         Affine.sourceParameter endpointInterval time ≤ 1)
@@ -815,7 +816,7 @@ def radius_interval_outputs_ofObservations (word : Oriented differential source 
     Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
       Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed trace).name endpointOutput.name := by
   let coordinate (branch : BranchAt curve) : Rational :=
-    Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor branch.1
+    Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor branch.time
   let coefficient {first last : BranchAt curve} (cell : Cell.Oriented differential first last)
       (time : Rational) : Canonical :=
     (differential.tangent ((Cell.Oriented.map cell).eval (Gaussian.Cast.Path.ofCoordinate time)).re /
@@ -904,7 +905,7 @@ variable {unitUnitOriginal : unitUnitHead = unit.program.output} {unitUnitViewOr
     unit.program.geometric}
 variable {unitUnitCompared : NamedEquivalent unitUnitHead.name unitUnitView.toApproximation.toNamed}
 variable {unitUnitComparedOriginal : unitUnitCompared = Comparison.output_equivalent_geometric_ofObservations
-  unit.program unitUnitHead unitUnitView unitUnitOriginal unitUnitViewOriginal} {unitCount : Nat}
+  unit.program unitUnitHead unitUnitView unitUnitOriginal unitUnitViewOriginal}
 
 open Purelib.Approximation.Gaussian.Logarithm.Real.Progressive
 open Purelib.Approximation.Gaussian.Logarithm.Local
@@ -913,161 +914,16 @@ open Purelib.Approximation.Gaussian.Arithmetic
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Integration.Polynomial.Gaussian
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
-
-variable {unitReference : RefinementProgram}
-variable {unitLocalProgram : RefinementProgram}
-variable {unitFirst : Rational → Canonical}
-variable {unitSecond : Rational → Canonical}
-variable {unitThird : Rational → Canonical}
-variable {unitReferenceAdmitted : unitReference.Admits unitFirst}
-variable {unitUnitAdmitted : unit.program.Admits unitSecond}
-variable {unitReduced : Canonical}
-variable {unitReducedOriginal : unitReduced = coordinate (Reduction.reducedArgument 2)}
-variable {unitBound : Gaussian.Norm.Basic.normSq unitReduced ≤ 1 / 9}
-variable {unitSourceCoordinate : Spatial.Coordinate 0 unitReduced}
-variable {unitLocalStages : ∀ depth, Primitive.Stage unitSourceCoordinate depth}
-variable {unitLocalProgramOriginal : unitLocalProgram = Primitive.program unitLocalStages (of_decide_eq_true
-    rfl) unitBound}
-variable {unitThirdOriginal : ∀ time, 0 ≤ time → time ≤ 1 →
-    (unitReduced - 0) * (2 / (1 - (Geometry.Rational.Affine.line 0 (unitReduced - 0) time) ^ 2)) = unitThird time}
-variable {unitReferenceStages : ∀ depth, RefinementProgram.PrimitiveStage unitReference depth}
-variable {unitMap : Rational → Rational}
-variable {unitTangent : Rational → Rational}
-variable {unitInitial : Rational}
-variable {unitTerminal : Rational}
-variable {unitInitial_eq : unitMap 0 = unitInitial}
-variable {unitTerminal_eq : unitMap 1 = unitTerminal}
-variable {unitInside : ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ unitMap time ∧ unitMap time ≤ 1}
-variable {unitTangentBound : Rational}
-variable {unitDisplacementBound : Rational}
-variable {unitRemainderBound : Rational}
-variable {unitTangentNonnegative : 0 ≤ unitTangentBound}
-variable {unitRemainderNonnegative : 0 ≤ unitRemainderBound}
-variable {unitTangent_le : ∀ time, 0 ≤ time → time ≤ 1 → unitTangent time ^ 2 ≤ unitTangentBound}
-variable {unitDisplacement : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-    (unitMap x - unitMap y) ^ 2 ≤ unitDisplacementBound * (x - y) ^ 2}
-variable {unitRemainder : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-    (unitMap x - unitMap y - unitTangent y * (x - y)) ^ 2 ≤ unitRemainderBound * (x - y) ^ 4}
-variable {unitIntervalChain : ∀ time, 0 ≤ time → time ≤ 1 →
-    unitSecond time = unitFirst (unitInitial + (unitTerminal - unitInitial) * time) * (⟨unitTerminal -
-    unitInitial, 0⟩ : Canonical)}
-variable {unitMappedChain : ∀ time, 0 ≤ time → time ≤ 1 →
-    unitThird time = unitFirst (unitMap time) * (⟨unitTangent time, 0⟩ : Canonical)}
-variable {unitPayment : Rational}
-variable {unitPaymentOriginal : unitPayment = 8 * ((unitTangentBound + (unitTerminal - unitInitial) ^ 2) *
-    unitReference.errorScale + unit.program.errorScale + unitLocalProgram.errorScale)}
-variable {unitLocalHead : CoherentNamed}
-variable {unitLocalGeometric : GeometricApproximation}
-variable {unitLocalHeadOriginal : unitLocalHead = unitLocalProgram.output}
-variable {unitLocalGeometricOriginal : unitLocalGeometric = unitLocalProgram.geometric}
-variable {unitLocalCompared : NamedEquivalent unitLocalHead.name unitLocalGeometric.toApproximation.toNamed}
-variable {unitLocalComparedOriginal : unitLocalCompared = Comparison.output_equivalent_geometric_ofObservations
-    unitLocalProgram unitLocalHead unitLocalGeometric unitLocalHeadOriginal unitLocalGeometricOriginal}
-variable {unitLocalSource : GeometricApproximation}
-variable {unitLocalSourceOriginal : unitLocalSource = Primitive.source unitReduced unitBound}
-variable {unitPrimitiveMeaning : NamedEquivalent unitLocalHead.name (PeriodMatrix.geometricNamed unitLocalSource).name}
-variable {unitPrimitiveMeaningOriginal : unitPrimitiveMeaning = Primitive.output_equivalent_source_ofObservations
-    unitLocalStages unitBound unitLocalProgram unitLocalProgramOriginal unitLocalSource unitLocalSourceOriginal
-    unitLocalHead unitLocalGeometric
-    unitLocalHeadOriginal unitLocalGeometricOriginal unitLocalCompared unitLocalComparedOriginal}
-variable {unitSourceMeaning : NamedEquivalent (PeriodMatrix.geometricNamed unitLocalSource).name Dyadic.Name.logTwo}
-variable {unitSourceMeaningOriginal : unitSourceMeaning = Local.Name.source_equivalent_ofExact
-    (Named.exact (coordinate 2)) (Local.Domain.Chart.exact 2 (of_decide_eq_true rfl) (of_decide_eq_true rfl)) 2
-    (fun _candidate possible => possible) unitReduced unitReducedOriginal unitBound unitLocalSource
-    unitLocalSourceOriginal}
-variable {unitUnitMeaning : NamedEquivalent unitUnitHead.name unitLocalHead.name}
-variable {unitUnitMeaningOriginal : Dyadic.Name.Calibration.UnitOriginal
-    (reference := unitReference) (unit := unit.program) (localProgram := unitLocalProgram) (first := unitFirst)
-    (second := unitSecond) (third := unitThird) (referenceAdmitted := unitReferenceAdmitted) (unitAdmitted :=
-    unitUnitAdmitted)
-    (reduced := unitReduced) (bound := unitBound) (sourceCoordinate := unitSourceCoordinate) (localStages :=
-    unitLocalStages)
-    (localProgramOriginal := unitLocalProgramOriginal) (thirdOriginal := unitThirdOriginal)
-    (referenceStages := unitReferenceStages) (map := unitMap) (tangent := unitTangent) (initial := unitInitial)
-    (terminal := unitTerminal) (initial_eq := unitInitial_eq) (terminal_eq := unitTerminal_eq) (inside := unitInside)
-    (tangentBound := unitTangentBound) (displacementBound := unitDisplacementBound) (remainderBound :=
-    unitRemainderBound)
-    (tangentNonnegative := unitTangentNonnegative) (remainderNonnegative := unitRemainderNonnegative)
-    (tangent_le := unitTangent_le) (displacement := unitDisplacement) (remainder := unitRemainder)
-    (intervalChain := unitIntervalChain) (mappedChain := unitMappedChain) (payment := unitPayment)
-    (paymentOriginal := unitPaymentOriginal) (unitHead := unitUnitHead) (localHead := unitLocalHead)
-    (unitGeometric := unitUnitView) (localGeometric := unitLocalGeometric) (unitHeadOriginal := unitUnitOriginal)
-    (localHeadOriginal := unitLocalHeadOriginal) (unitGeometricOriginal := unitUnitViewOriginal)
-    (localGeometricOriginal := unitLocalGeometricOriginal) (unitCompared := unitUnitCompared)
-    (unitComparedOriginal := unitUnitComparedOriginal) (localCompared := unitLocalCompared)
-    (localComparedOriginal := unitLocalComparedOriginal)
-    unitUnitMeaning}
-variable {unitLocalMeaning : NamedEquivalent unitLocalHead.name Dyadic.Name.logTwo}
-variable {unitLocalMeaningOriginal : Dyadic.Name.Calibration.LocalOriginal
-    (localProgram := unitLocalProgram) (reduced := unitReduced) (reducedOriginal := unitReducedOriginal) (bound
-    := unitBound)
-    (sourceCoordinate := unitSourceCoordinate) (localStages := unitLocalStages)
-    (localProgramOriginal := unitLocalProgramOriginal) (localHead := unitLocalHead) (localGeometric :=
-    unitLocalGeometric)
-    (localHeadOriginal := unitLocalHeadOriginal) (localGeometricOriginal := unitLocalGeometricOriginal)
-    (localCompared := unitLocalCompared) (localComparedOriginal := unitLocalComparedOriginal)
-    (localSource := unitLocalSource) (localSourceOriginal := unitLocalSourceOriginal)
-    (primitiveMeaning := unitPrimitiveMeaning) (primitiveMeaningOriginal := unitPrimitiveMeaningOriginal)
-    (sourceMeaning := unitSourceMeaning) (sourceMeaningOriginal := unitSourceMeaningOriginal)
-    unitLocalMeaning}
-
 open Purelib.Approximation.Gaussian.Coherent.Additive (equivalent_neg_of_add_zero coherentNeg_respects)
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product
 
-variable (unitCalibration : Dyadic.Name.Calibration
-    (reference := unitReference) (unit := unit.program) (localProgram := unitLocalProgram) (first := unitFirst)
-    (second := unitSecond) (third := unitThird) (referenceAdmitted := unitReferenceAdmitted) (unitAdmitted :=
-    unitUnitAdmitted)
-    (reduced := unitReduced) (reducedOriginal := unitReducedOriginal) (bound := unitBound)
-    (sourceCoordinate := unitSourceCoordinate) (localStages := unitLocalStages)
-    (localProgramOriginal := unitLocalProgramOriginal) (thirdOriginal := unitThirdOriginal)
-    (referenceStages := unitReferenceStages) (map := unitMap) (tangent := unitTangent) (initial := unitInitial)
-    (terminal := unitTerminal) (initial_eq := unitInitial_eq) (terminal_eq := unitTerminal_eq) (inside := unitInside)
-    (tangentBound := unitTangentBound) (displacementBound := unitDisplacementBound) (remainderBound :=
-    unitRemainderBound)
-    (tangentNonnegative := unitTangentNonnegative) (remainderNonnegative := unitRemainderNonnegative)
-    (tangent_le := unitTangent_le) (displacement := unitDisplacement) (remainder := unitRemainder)
-    (intervalChain := unitIntervalChain) (mappedChain := unitMappedChain) (payment := unitPayment)
-    (paymentOriginal := unitPaymentOriginal) (unitHead := unitUnitHead) (localHead := unitLocalHead)
-    (unitGeometric := unitUnitView) (localGeometric := unitLocalGeometric) (unitHeadOriginal := unitUnitOriginal)
-    (localHeadOriginal := unitLocalHeadOriginal) (unitGeometricOriginal := unitUnitViewOriginal)
-    (localGeometricOriginal := unitLocalGeometricOriginal) (unitCompared := unitUnitCompared)
-    (unitComparedOriginal := unitUnitComparedOriginal) (localCompared := unitLocalCompared)
-    (localComparedOriginal := unitLocalComparedOriginal) (localSource := unitLocalSource)
-    (localSourceOriginal := unitLocalSourceOriginal) (primitiveMeaning := unitPrimitiveMeaning)
-    (primitiveMeaningOriginal := unitPrimitiveMeaningOriginal) (sourceMeaning := unitSourceMeaning)
-    (sourceMeaningOriginal := unitSourceMeaningOriginal)
-    unitUnitMeaning unitUnitMeaningOriginal unitLocalMeaning unitLocalMeaningOriginal)
+variable {unitCalibrationContext : Dyadic.Name.Calibration.Context unit.program unitUnitHead unitUnitView
+  unitUnitOriginal unitUnitViewOriginal unitUnitCompared unitUnitComparedOriginal}
+variable (unitCalibration : Dyadic.Name.Calibration unitCalibrationContext)
     (unitPeriodName : CoherentNamed) (unitPeriodOriginal : unitPeriodName.name = Dyadic.Name.logTwo)
     (unitRow : NamedEquivalent unitUnitHead.name
       (CoherentNamed.mul (CoherentNamed.Coherence.exact ((1 : Int) : Canonical)) unitPeriodName).name)
-    (unitRowOriginal : unitRow = Dyadic.Name.Calibration.unitReading
-      (reference := unitReference) (unit := unit.program) (localProgram := unitLocalProgram) (first := unitFirst)
-      (second := unitSecond) (third := unitThird) (referenceAdmitted := unitReferenceAdmitted)
-      (unitAdmitted := unitUnitAdmitted) (reduced := unitReduced) (reducedOriginal := unitReducedOriginal)
-    (bound := unitBound)
-      (sourceCoordinate := unitSourceCoordinate) (localStages := unitLocalStages)
-      (localProgramOriginal := unitLocalProgramOriginal) (thirdOriginal := unitThirdOriginal)
-      (referenceStages := unitReferenceStages) (map := unitMap) (tangent := unitTangent) (initial := unitInitial)
-      (terminal := unitTerminal) (initial_eq := unitInitial_eq) (terminal_eq := unitTerminal_eq) (inside := unitInside)
-      (tangentBound := unitTangentBound) (displacementBound := unitDisplacementBound)
-      (remainderBound := unitRemainderBound) (tangentNonnegative := unitTangentNonnegative)
-      (remainderNonnegative := unitRemainderNonnegative) (tangent_le := unitTangent_le) (displacement :=
-    unitDisplacement)
-      (remainder := unitRemainder) (intervalChain := unitIntervalChain) (mappedChain := unitMappedChain)
-      (payment := unitPayment) (paymentOriginal := unitPaymentOriginal) (unitHead := unitUnitHead) (localHead
-    := unitLocalHead)
-      (unitGeometric := unitUnitView) (localGeometric := unitLocalGeometric) (unitHeadOriginal := unitUnitOriginal)
-      (localHeadOriginal := unitLocalHeadOriginal) (unitGeometricOriginal := unitUnitViewOriginal)
-      (localGeometricOriginal := unitLocalGeometricOriginal) (unitCompared := unitUnitCompared)
-      (unitComparedOriginal := unitUnitComparedOriginal) (localCompared := unitLocalCompared)
-      (localComparedOriginal := unitLocalComparedOriginal) (localSource := unitLocalSource)
-      (localSourceOriginal := unitLocalSourceOriginal) (primitiveMeaning := unitPrimitiveMeaning)
-      (primitiveMeaningOriginal := unitPrimitiveMeaningOriginal) (sourceMeaning := unitSourceMeaning)
-      (sourceMeaningOriginal := unitSourceMeaningOriginal)
-      (unitMeaning := unitUnitMeaning) (unitOriginal := unitUnitMeaningOriginal)
-      (localMeaning := unitLocalMeaning) (localOriginal := unitLocalMeaningOriginal) unitCalibration
-    unitPeriodName unitPeriodOriginal)
+    (unitRowOriginal : unitRow = Dyadic.Name.Calibration.unitReading unitCalibration unitPeriodName unitPeriodOriginal)
 
 /-- Compare the retained norm-radius endpoint source using its same positive-interval observation and naming controller.
 
@@ -1088,9 +944,9 @@ whole original value without rerunning either controller.
     (referenceCoefficient : expression = intervalCoefficient lowerValue upperValue)
     (endpointInterval : Interval)
     (endpointFirst : endpointInterval.start =
-      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor source.1)
+      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor source.time)
     (endpointLast : endpointInterval.finish =
-      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor (terminal word).1)
+      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor (terminal word).time)
     (endpointInside : ∀ time, 0 ≤ time → time ≤ 1 →
       0 ≤ Affine.sourceParameter endpointInterval time ∧ Affine.sourceParameter endpointInterval time ≤ 1)
     (endpointLower endpointUpper endpointBound : Rational)
@@ -1103,10 +959,10 @@ whole original value without rerunning either controller.
     (endpointComparisonOriginal : endpointComparison = Comparison.output_equivalent_geometric_ofObservations
       endpointSource.program endpointOutput endpointGeometric endpointOutputOriginal endpointOriginal)
     (firstNorm lastNorm : Rational)
-    (firstNormOriginal : firstNorm = Gaussian.Norm.Basic.normSq (curve.point source.1))
-    (lastNormOriginal : lastNorm = Gaussian.Norm.Basic.normSq (curve.point (terminal word).1))
-    (firstDefined : curve.denominatorAt source.1 ≠ 0)
-    (lastDefined : curve.denominatorAt (terminal word).1 ≠ 0)
+    (firstNormOriginal : firstNorm = Gaussian.Norm.Basic.normSq (curve.point source.time))
+    (lastNormOriginal : lastNorm = Gaussian.Norm.Basic.normSq (curve.point (terminal word).time))
+    (firstDefined : curve.denominatorAt source.time ≠ 0)
+    (lastDefined : curve.denominatorAt (terminal word).time ≠ 0)
     (firstPositive : 0 < firstNorm) (lastPositive : 0 < lastNorm)
     (physical : IntervalSource.Observed firstNorm lastNorm firstPositive lastPositive)
     (difference : CoherentNamed)
@@ -1121,10 +977,10 @@ whole original value without rerunning either controller.
         firstNorm lastNorm firstPositive lastPositive physical)) :
     NamedEquivalent endpointOutput.name difference.name := by
   have firstPhysical := radius_endpoint numerator denominator numeratorOriginal denominatorOriginal
-    lowerValue upperValue factor source.1 endpointInterval.start firstNorm ordered factorOriginal
+    lowerValue upperValue factor source.time endpointInterval.start firstNorm ordered factorOriginal
     firstDefined firstNormOriginal endpointFirst
   have lastPhysical := radius_endpoint numerator denominator numeratorOriginal denominatorOriginal
-    lowerValue upperValue factor (terminal word).1 endpointInterval.finish lastNorm ordered factorOriginal
+    lowerValue upperValue factor (terminal word).time endpointInterval.finish lastNorm ordered factorOriginal
     lastDefined lastNormOriginal endpointLast
   have normalizedFirst : 0 ≤ endpointInterval.start ∧ endpointInterval.start ≤ 1 := by
     have paid := endpointInside 0 (of_decide_eq_true rfl) (of_decide_eq_true rfl)
@@ -1215,9 +1071,9 @@ def radius_trace_outputs_ofObservations (word : Oriented differential source tar
             (word.step index) y * (x - y)) ^ 2 ≤ remainderBound index * (x - y) ^ 4)
     (endpointInterval : Interval)
     (endpointFirst : endpointInterval.start =
-      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor source.1)
+      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor source.time)
     (endpointLast : endpointInterval.finish =
-      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor (terminal word).1)
+      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor (terminal word).time)
     (endpointInside : ∀ time, 0 ≤ time → time ≤ 1 →
       0 ≤ Affine.sourceParameter endpointInterval time ∧
         Affine.sourceParameter endpointInterval time ≤ 1)
@@ -1264,10 +1120,10 @@ def radius_trace_outputs_ofObservations (word : Oriented differential source tar
       payment paymentOriginal)
     (referenceCoefficient : expression = intervalCoefficient lowerValue upperValue)
     (firstNorm lastNorm : Rational)
-    (firstNormOriginal : firstNorm = Gaussian.Norm.Basic.normSq (curve.point source.1))
-    (lastNormOriginal : lastNorm = Gaussian.Norm.Basic.normSq (curve.point (terminal word).1))
-    (firstDefined : curve.denominatorAt source.1 ≠ 0)
-    (lastDefined : curve.denominatorAt (terminal word).1 ≠ 0)
+    (firstNormOriginal : firstNorm = Gaussian.Norm.Basic.normSq (curve.point source.time))
+    (lastNormOriginal : lastNorm = Gaussian.Norm.Basic.normSq (curve.point (terminal word).time))
+    (firstDefined : curve.denominatorAt source.time ≠ 0)
+    (lastDefined : curve.denominatorAt (terminal word).time ≠ 0)
     (firstPositive : 0 < firstNorm) (lastPositive : 0 < lastNorm)
     (physical : IntervalSource.Observed firstNorm lastNorm firstPositive lastPositive)
     (traceOutput difference : CoherentNamed)
@@ -1338,9 +1194,9 @@ theorem radius_trace_outputs_ofObservations_original (word : Oriented differenti
             (word.step index) y * (x - y)) ^ 2 ≤ remainderBound index * (x - y) ^ 4)
     (endpointInterval : Interval)
     (endpointFirst : endpointInterval.start =
-      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor source.1)
+      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor source.time)
     (endpointLast : endpointInterval.finish =
-      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor (terminal word).1)
+      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor (terminal word).time)
     (endpointInside : ∀ time, 0 ≤ time → time ≤ 1 →
       0 ≤ Affine.sourceParameter endpointInterval time ∧
         Affine.sourceParameter endpointInterval time ≤ 1)
@@ -1387,10 +1243,10 @@ theorem radius_trace_outputs_ofObservations_original (word : Oriented differenti
       payment paymentOriginal)
     (referenceCoefficient : expression = intervalCoefficient lowerValue upperValue)
     (firstNorm lastNorm : Rational)
-    (firstNormOriginal : firstNorm = Gaussian.Norm.Basic.normSq (curve.point source.1))
-    (lastNormOriginal : lastNorm = Gaussian.Norm.Basic.normSq (curve.point (terminal word).1))
-    (firstDefined : curve.denominatorAt source.1 ≠ 0)
-    (lastDefined : curve.denominatorAt (terminal word).1 ≠ 0)
+    (firstNormOriginal : firstNorm = Gaussian.Norm.Basic.normSq (curve.point source.time))
+    (lastNormOriginal : lastNorm = Gaussian.Norm.Basic.normSq (curve.point (terminal word).time))
+    (firstDefined : curve.denominatorAt source.time ≠ 0)
+    (lastDefined : curve.denominatorAt (terminal word).time ≠ 0)
     (firstPositive : 0 < firstNorm) (lastPositive : 0 < lastNorm)
     (physical : IntervalSource.Observed firstNorm lastNorm firstPositive lastPositive)
     (traceOutput difference : CoherentNamed)
@@ -1483,9 +1339,9 @@ def radius_positive_outputs_ofObservations (word : Oriented differential source 
             (word.step index) y * (x - y)) ^ 2 ≤ remainderBound index * (x - y) ^ 4)
     (endpointInterval : Interval)
     (endpointFirst : endpointInterval.start =
-      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor source.1)
+      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor source.time)
     (endpointLast : endpointInterval.finish =
-      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor (terminal word).1)
+      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor (terminal word).time)
     (endpointInside : ∀ time, 0 ≤ time → time ≤ 1 →
       0 ≤ Affine.sourceParameter endpointInterval time ∧
         Affine.sourceParameter endpointInterval time ≤ 1)
@@ -1532,10 +1388,10 @@ def radius_positive_outputs_ofObservations (word : Oriented differential source 
       payment paymentOriginal)
     (referenceCoefficient : expression = intervalCoefficient lowerValue upperValue)
     (firstNorm lastNorm : Rational)
-    (firstNormOriginal : firstNorm = Gaussian.Norm.Basic.normSq (curve.point source.1))
-    (lastNormOriginal : lastNorm = Gaussian.Norm.Basic.normSq (curve.point (terminal word).1))
-    (firstDefined : curve.denominatorAt source.1 ≠ 0)
-    (lastDefined : curve.denominatorAt (terminal word).1 ≠ 0)
+    (firstNormOriginal : firstNorm = Gaussian.Norm.Basic.normSq (curve.point source.time))
+    (lastNormOriginal : lastNorm = Gaussian.Norm.Basic.normSq (curve.point (terminal word).time))
+    (firstDefined : curve.denominatorAt source.time ≠ 0)
+    (lastDefined : curve.denominatorAt (terminal word).time ≠ 0)
     (firstPositive : 0 < firstNorm) (lastPositive : 0 < lastNorm)
     (physical : IntervalSource.Observed firstNorm lastNorm firstPositive lastPositive)
     (traceOutput difference : CoherentNamed)
@@ -1623,9 +1479,9 @@ theorem radius_positive_outputs_ofObservations_original (word : Oriented differe
             (word.step index) y * (x - y)) ^ 2 ≤ remainderBound index * (x - y) ^ 4)
     (endpointInterval : Interval)
     (endpointFirst : endpointInterval.start =
-      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor source.1)
+      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor source.time)
     (endpointLast : endpointInterval.finish =
-      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor (terminal word).1)
+      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor (terminal word).time)
     (endpointInside : ∀ time, 0 ≤ time → time ≤ 1 →
       0 ≤ Affine.sourceParameter endpointInterval time ∧
         Affine.sourceParameter endpointInterval time ≤ 1)
@@ -1672,10 +1528,10 @@ theorem radius_positive_outputs_ofObservations_original (word : Oriented differe
       payment paymentOriginal)
     (referenceCoefficient : expression = intervalCoefficient lowerValue upperValue)
     (firstNorm lastNorm : Rational)
-    (firstNormOriginal : firstNorm = Gaussian.Norm.Basic.normSq (curve.point source.1))
-    (lastNormOriginal : lastNorm = Gaussian.Norm.Basic.normSq (curve.point (terminal word).1))
-    (firstDefined : curve.denominatorAt source.1 ≠ 0)
-    (lastDefined : curve.denominatorAt (terminal word).1 ≠ 0)
+    (firstNormOriginal : firstNorm = Gaussian.Norm.Basic.normSq (curve.point source.time))
+    (lastNormOriginal : lastNorm = Gaussian.Norm.Basic.normSq (curve.point (terminal word).time))
+    (firstDefined : curve.denominatorAt source.time ≠ 0)
+    (lastDefined : curve.denominatorAt (terminal word).time ≠ 0)
     (firstPositive : 0 < firstNorm) (lastPositive : 0 < lastNorm)
     (physical : IntervalSource.Observed firstNorm lastNorm firstPositive lastPositive)
     (traceOutput difference : CoherentNamed)
@@ -1770,9 +1626,9 @@ theorem radius_positive_outputs_ofObservations_source (word : Oriented different
             (word.step index) y * (x - y)) ^ 2 ≤ remainderBound index * (x - y) ^ 4)
     (endpointInterval : Interval)
     (endpointFirst : endpointInterval.start =
-      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor source.1)
+      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor source.time)
     (endpointLast : endpointInterval.finish =
-      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor (terminal word).1)
+      Quotient.normalize numerator denominator Primitive.unitInterval (-lowerValue) factor (terminal word).time)
     (endpointInside : ∀ time, 0 ≤ time → time ≤ 1 →
       0 ≤ Affine.sourceParameter endpointInterval time ∧
         Affine.sourceParameter endpointInterval time ≤ 1)
@@ -1819,10 +1675,10 @@ theorem radius_positive_outputs_ofObservations_source (word : Oriented different
       payment paymentOriginal)
     (referenceCoefficient : expression = intervalCoefficient lowerValue upperValue)
     (firstNorm lastNorm : Rational)
-    (firstNormOriginal : firstNorm = Gaussian.Norm.Basic.normSq (curve.point source.1))
-    (lastNormOriginal : lastNorm = Gaussian.Norm.Basic.normSq (curve.point (terminal word).1))
-    (firstDefined : curve.denominatorAt source.1 ≠ 0)
-    (lastDefined : curve.denominatorAt (terminal word).1 ≠ 0)
+    (firstNormOriginal : firstNorm = Gaussian.Norm.Basic.normSq (curve.point source.time))
+    (lastNormOriginal : lastNorm = Gaussian.Norm.Basic.normSq (curve.point (terminal word).time))
+    (firstDefined : curve.denominatorAt source.time ≠ 0)
+    (lastDefined : curve.denominatorAt (terminal word).time ≠ 0)
     (firstPositive : 0 < firstNorm) (lastPositive : 0 < lastNorm)
     (physical : IntervalSource.Observed firstNorm lastNorm firstPositive lastPositive)
     (traceOutput difference : CoherentNamed)

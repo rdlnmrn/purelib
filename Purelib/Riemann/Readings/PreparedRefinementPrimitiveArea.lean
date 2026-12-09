@@ -23,7 +23,6 @@ import Purelib.Riemann.RootContinuation.PreparedSubedgeRootQueries
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore

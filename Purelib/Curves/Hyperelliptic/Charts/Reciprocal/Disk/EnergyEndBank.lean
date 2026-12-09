@@ -127,6 +127,40 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
 namespace EnergyEndBank
 
 set_option genInjectivity false in
+/-- Cached endpoint primitive values and shifted radial potentials for one retained parent. -/
+structure EnergyEndValues where
+  /-- The cached actual primitive reading at the original first endpoint. -/
+  firstValue : Gaussian
+  /-- The cached actual primitive reading at the original terminal endpoint. -/
+  lastValue : Gaussian
+  /-- The cached shifted radial potential of the original first endpoint. -/
+  firstPotential : Gaussian
+  /-- The cached shifted radial potential of the original terminal endpoint. -/
+  lastPotential : Gaussian
+
+set_option genInjectivity false in
+/-- Primitive-readback and energy-endpoint certificate laws for one retained parent. -/
+structure EnergyEndsLaws (sample : Primitives.Sample cap differential index box)
+    (readingIndex energyDepth : Nat) (target : Coordinate) (prepared : Preparation regular cover)
+    (first : Coordinates.Overlap.Endpoint prepared.boundary.first.point.coordinates sample)
+    (firstReading : Reading first readingIndex)
+    (last : Coordinates.Overlap.Endpoint prepared.boundary.last.point.coordinates sample)
+    (lastReading : Reading last readingIndex)
+    (values : EnergyEndValues) : Prop where
+  /-- The first primitive-value cache is exactly the retained endpoint approximation sample. -/
+  first_value : first.approximation.sample readingIndex = values.firstValue
+  /-- The last primitive-value cache is exactly the retained endpoint approximation sample. -/
+  last_value : last.approximation.sample readingIndex = values.lastValue
+  /-- The retained first potential and reading satisfy the original energy endpoint certificate. -/
+  first_bound :
+    EnergyEndpoint sample regular energyDepth target firstReading.coordinate values.firstValue
+      values.firstPotential
+  /-- The retained terminal potential and reading satisfy that same original energy target. -/
+  last_bound :
+    EnergyEndpoint sample regular energyDepth target lastReading.coordinate values.lastValue
+      values.lastPotential
+
+set_option genInjectivity false in
 /-- The actual synchronized endpoint roots, primitive readings and shifted energy potentials of one retained parent.
 
 Both endpoint certificates share the original cap sample, reading stage and radial depth independently of local
@@ -134,31 +168,19 @@ preparation budgets. -/
 structure EnergyEnds (sample : Primitives.Sample cap differential index box)
     (readingIndex energyDepth : Nat) (target : Coordinate) (prepared :
       Preparation regular cover) where
-  /-- The actual original first endpoint approximation on the retained cap sample. -/ first :
-    Coordinates.Overlap.Endpoint prepared.boundary.first.point.coordinates sample
-  /-- The cached original first endpoint root reading at the shared stage. -/ firstReading :
-    Reading first readingIndex
-  /-- The actual original terminal endpoint approximation on that same retained cap sample. -/ last :
-    Coordinates.Overlap.Endpoint prepared.boundary.last.point.coordinates sample
-  /-- The cached original terminal endpoint root reading at the shared stage. -/ lastReading :
-    Reading last readingIndex
-  /-- The cached actual primitive reading at the original first endpoint. -/ firstValue : Gaussian
-  /-- The first primitive-value cache is exactly the retained endpoint approximation sample. -/ first_value :
-    first.approximation.sample readingIndex = firstValue
-  /-- The cached actual primitive reading at the original terminal endpoint. -/ lastValue :
-    Gaussian
-  /-- The last primitive-value cache is exactly the retained endpoint approximation sample. -/ last_value :
-    last.approximation.sample readingIndex = lastValue
-  /-- The cached shifted radial potential of the original first endpoint. -/ firstPotential :
-    Gaussian
-  /-- The cached shifted radial potential of the original terminal endpoint. -/ lastPotential :
-    Gaussian
-  /-- The retained first potential and reading satisfy the original energy endpoint certificate. -/ first_bound :
-    EnergyEndpoint sample regular energyDepth target firstReading.coordinate firstValue
-    firstPotential
-  /-- The retained terminal potential and reading satisfy that same original energy target. -/ last_bound :
-    EnergyEndpoint sample regular energyDepth target lastReading.coordinate lastValue
-    lastPotential
+  /-- The actual original first endpoint approximation on the retained cap sample. -/
+  first : Coordinates.Overlap.Endpoint prepared.boundary.first.point.coordinates sample
+  /-- The cached original first endpoint root reading at the shared stage. -/
+  firstReading : Reading first readingIndex
+  /-- The actual original terminal endpoint approximation on that same retained cap sample. -/
+  last : Coordinates.Overlap.Endpoint prepared.boundary.last.point.coordinates sample
+  /-- The cached original terminal endpoint root reading at the shared stage. -/
+  lastReading : Reading last readingIndex
+  /-- The cached endpoint primitive values and shifted radial potentials. -/
+  values : EnergyEndValues
+  /-- Primitive-readback and energy-endpoint certificate laws for the retained parent. -/
+  laws : EnergyEndsLaws sample readingIndex energyDepth target prepared first firstReading last
+    lastReading values
 
 constructive_injectivity EnergyEnds
 
@@ -168,16 +190,64 @@ namespace EnergyEndBank.EnergyEnds
 
 variable {prepared : Preparation regular cover}
 
+/-- The cached actual primitive reading at the original first endpoint. -/
+abbrev firstValue (ends : EnergyEnds sample readingIndex energyDepth target prepared) : Gaussian :=
+  ends.values.firstValue
+
+/-- The cached actual primitive reading at the original terminal endpoint. -/
+abbrev lastValue (ends : EnergyEnds sample readingIndex energyDepth target prepared) : Gaussian :=
+  ends.values.lastValue
+
+/-- The cached shifted radial potential of the original first endpoint. -/
+abbrev firstPotential (ends : EnergyEnds sample readingIndex energyDepth target prepared) : Gaussian :=
+  ends.values.firstPotential
+
+/-- The cached shifted radial potential of the original terminal endpoint. -/
+abbrev lastPotential (ends : EnergyEnds sample readingIndex energyDepth target prepared) : Gaussian :=
+  ends.values.lastPotential
+
+/-- The first primitive-value cache is exactly the retained endpoint approximation sample. -/
+theorem first_value (ends : EnergyEnds sample readingIndex energyDepth target prepared) :
+    ends.first.approximation.sample readingIndex = ends.firstValue :=
+  ends.laws.first_value
+
+/-- The last primitive-value cache is exactly the retained endpoint approximation sample. -/
+theorem last_value (ends : EnergyEnds sample readingIndex energyDepth target prepared) :
+    ends.last.approximation.sample readingIndex = ends.lastValue :=
+  ends.laws.last_value
+
+/-- The retained first potential and reading satisfy the original energy endpoint certificate. -/
+theorem first_bound (ends : EnergyEnds sample readingIndex energyDepth target prepared) :
+    EnergyEndpoint sample regular energyDepth target ends.firstReading.coordinate ends.firstValue
+      ends.firstPotential :=
+  ends.laws.first_bound
+
+/-- The retained terminal potential and reading satisfy that same original energy target. -/
+theorem last_bound (ends : EnergyEnds sample readingIndex energyDepth target prepared) :
+    EnergyEndpoint sample regular energyDepth target ends.lastReading.coordinate ends.lastValue
+      ends.lastPotential :=
+  ends.laws.last_bound
+
 /-- Enlarge the original endpoint-error target while preserving the exact roots, readings and potential caches. -/
 @[expose] def weaken (ends : EnergyEnds sample readingIndex
   energyDepth target prepared) {larger : Coordinate} (le : target ≤ larger) :
     EnergyEnds sample readingIndex energyDepth larger prepared
       :=
-  { ends with
-    first_bound := ⟨ends.first_bound.potential_eq, ends.first_bound.offset.trans le, ends.first_bound.small,
-      ends.first_bound.inside⟩
-    last_bound := ⟨ends.last_bound.potential_eq, ends.last_bound.offset.trans le, ends.last_bound.small,
-      ends.last_bound.inside⟩ }
+  { first := ends.first
+    firstReading := ends.firstReading
+    last := ends.last
+    lastReading := ends.lastReading
+    values := ends.values
+    laws := by
+      exact
+        { first_value := ends.first_value
+          last_value := ends.last_value
+          first_bound :=
+            ⟨ends.first_bound.potential_eq, ends.first_bound.offset.trans le, ends.first_bound.small,
+              ends.first_bound.inside⟩
+          last_bound :=
+            ⟨ends.last_bound.potential_eq, ends.last_bound.offset.trans le, ends.last_bound.small,
+              ends.last_bound.inside⟩ } }
 
 variable {otherCount : Nat} {otherParent : CenteredEdge curve
   differential}

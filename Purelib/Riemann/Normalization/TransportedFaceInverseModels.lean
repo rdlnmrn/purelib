@@ -101,7 +101,7 @@ The retained model's smallness proves the refined bound is at most one divided b
 @[expose] def overlapReady (cell : TransportedCell bounds source inner) : OverlapReady polynomial inner :=
   ⟨cell.model.refine 2, by
     rw [Model.refine_bound, quarterRadius_eq_mul_pow]
-    exact (Rat.Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct cell.model.bound_small
+    exact (Rat.Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct cell.model.bound_sixteenth
       (by decide +kernel : (0 : Coordinate) ≤ (1 / 4) ^ 2)).trans
       (by decide +kernel : (1 / 16 : Coordinate) * (1 / 4) ^ 2 ≤ 1 / 256)⟩
 

@@ -1,9 +1,9 @@
 module
 
 public import Purelib.RootIsolation.Track.Basic
-public import Purelib.RootIsolation.FTA.Squarefree.Input
+import Purelib.RootIsolation.FTA.Squarefree.Input
 public import Purelib.Approximation.Gaussian.Provenance.Algebraic
-public import Purelib.Data.Rat.Interval.SignBracket
+import Purelib.Data.Rat.Interval.SignBracket
 public import Purelib.Polynomial.Dense.Rational.Map.Gaussian
 import Purelib.RootIsolation.Real.SlopeHorner
 import Purelib.Polynomial.Clearance.Box.Boundary.Lines

@@ -13,7 +13,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Integration.Observation.PreparedFaceTracePrefixes
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.RequestedFragments
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedRefinementProgramCore
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Normalization.InverseRootPolynomial

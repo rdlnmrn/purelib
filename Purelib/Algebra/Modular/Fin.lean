@@ -6,6 +6,7 @@ public import Init.Data.Fin.Lemmas
 public import Mathlib.Algebra.Ring.Defs
 -- The public nonzero-modulus binders retain the original natural zero operation.
 public import Purelib.Algebra.Semiring.Nat
+import Purelib.Data.Nat.Remainder
 import Purelib.Data.Nat.Remainder.Arithmetic
 import Purelib.Data.Nat.Subtraction
 import Purelib.Data.Nat.Multiplication

@@ -148,35 +148,53 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     Box}
 
 set_option genInjectivity false in
+/-- Target positivity, diameter, distance, Taylor, reading-allowance and mesh laws for `EnergyRequest`. -/
+structure EnergyRequestLaws (preflight : EnergyPreflight domain) (coarse : ObservationMesh domain.cuts box)
+    (target diameter : InverseRootPolynomial.Coordinate)
+    (tolerance : SurfaceTolerance preflight.coefficientScale
+      ((coarse.partition.boxes.length : InverseRootPolynomial.Coordinate) * diameter) target)
+    (depth : Nat) (distance readingTarget : InverseRootPolynomial.Coordinate)
+    (mesh : ObservationMesh domain.cuts box) : Prop where
+  /-- The supplied total energy-error target is positive. -/
+  target_positive : 0 < target
+  /-- The diameter ceiling equals the original squared diagonal plus one. -/
+  diameter_eq : diameter = box.diagonalSq + 1
+  /-- The movement ceiling is the exact quarter-radius refinement of the retained diameter. -/
+  distance_eq : distance = quarterRadius diameter depth
+  /-- The retained Taylor scale times the movement ceiling fits the squared surface tolerance. -/
+  taylor_small : preflight.taylorScale * distance ≤ tolerance.epsilon ^ 2
+  /-- The retained common reading target is positive. -/
+  reading_positive : 0 < readingTarget
+  /-- The genus-scaled reading allowance fits the squared tolerance times the actual movement ceiling. -/
+  reading_small :
+    32 * (genus : InverseRootPolynomial.Coordinate) ^ 2 * readingTarget ≤ tolerance.epsilon ^ 2 * distance
+  /-- The retained mesh is exactly the original coarse mesh refined to the cached depth. -/
+  mesh_eq : mesh = coarse.atDepth depth
+
+set_option genInjectivity false in
 /-- A paid spatial refinement and synchronized basis-model request for the original observation domain.
 
 The retained derivative bounds determine a finite mesh depth before the common model index; exact distance and
 face-count payments keep the final surface error below the supplied target. -/
-structure EnergyRequest (preflight : EnergyPreflight domain) (coarse :
-  ObservationMesh domain.cuts box) (target : InverseRootPolynomial.Coordinate) where
-  /-- The supplied total energy-error target is positive. -/ target_positive : 0 < target
-  /-- The cached squared-diameter ceiling of the original observation box. -/ diameter :
-    InverseRootPolynomial.Coordinate
-  /-- The diameter ceiling equals the original squared diagonal plus one. -/ diameter_eq : diameter = box.diagonalSq + 1
-  /-- The retained surface tolerance pays the original coarse box count and coefficient scale. -/ tolerance :
-    SurfaceTolerance preflight.coefficientScale ((coarse.partition.boxes.length :
-    InverseRootPolynomial.Coordinate) * diameter) target
-  /-- The cached dyadic spatial refinement depth. -/ depth : Nat
-  /-- The cached squared movement ceiling at the retained depth. -/ distance : InverseRootPolynomial.Coordinate
-  /-- The movement ceiling is the exact quarter-radius refinement of the retained diameter. -/ distance_eq : distance =
-    quarterRadius diameter depth
-  /-- The retained Taylor scale times the movement ceiling fits the squared surface tolerance. -/ taylor_small :
-    preflight.taylorScale * distance ≤ tolerance.epsilon ^ 2
-  /-- The cached common target for every basis-row model request. -/ readingTarget : InverseRootPolynomial.Coordinate
-  /-- The retained common reading target is positive. -/ reading_positive : 0 < readingTarget
-  /-- The genus-scaled reading allowance fits the squared tolerance times the actual movement ceiling. -/ reading_small
-    : 32 * (genus : InverseRootPolynomial.Coordinate) ^ 2 * readingTarget ≤ tolerance.epsilon ^ 2 * distance
-  /-- The synchronized retained model requests for all original basis rows. -/ modelRequest : preflight.Request
-    readingTarget
-  /-- The cached actual refined observation mesh on the original domain cuts. -/ mesh :
-    ObservationMesh domain.cuts box
-  /-- The retained mesh is exactly the original coarse mesh refined to the cached depth. -/ mesh_eq : mesh =
-    coarse.atDepth depth
+structure EnergyRequest (preflight : EnergyPreflight domain) (coarse : ObservationMesh domain.cuts box)
+    (target : InverseRootPolynomial.Coordinate) where
+  /-- The cached squared-diameter ceiling of the original observation box. -/
+  diameter : InverseRootPolynomial.Coordinate
+  /-- The retained surface tolerance pays the original coarse box count and coefficient scale. -/
+  tolerance : SurfaceTolerance preflight.coefficientScale
+    ((coarse.partition.boxes.length : InverseRootPolynomial.Coordinate) * diameter) target
+  /-- The cached dyadic spatial refinement depth. -/
+  depth : Nat
+  /-- The cached squared movement ceiling at the retained depth. -/
+  distance : InverseRootPolynomial.Coordinate
+  /-- The cached common target for every basis-row model request. -/
+  readingTarget : InverseRootPolynomial.Coordinate
+  /-- The synchronized retained model requests for all original basis rows. -/
+  modelRequest : preflight.Request readingTarget
+  /-- The cached actual refined observation mesh on the original domain cuts. -/
+  mesh : ObservationMesh domain.cuts box
+  /-- Target positivity, diameter, distance, Taylor, reading-allowance and mesh laws. -/
+  laws : EnergyRequestLaws preflight coarse target diameter tolerance depth distance readingTarget mesh
 
 constructive_injectivity EnergyRequest
 
@@ -185,6 +203,42 @@ namespace EnergyRequest
 variable {preflight : EnergyPreflight domain}
   {coarse : ObservationMesh domain.cuts box} {target :
   InverseRootPolynomial.Coordinate}
+
+/-- The supplied total energy-error target is positive. -/
+theorem target_positive (request : EnergyRequest preflight coarse target) :
+    0 < target :=
+  request.laws.target_positive
+
+/-- The diameter ceiling equals the original squared diagonal plus one. -/
+theorem diameter_eq (request : EnergyRequest preflight coarse target) :
+    request.diameter = box.diagonalSq + 1 :=
+  request.laws.diameter_eq
+
+/-- The movement ceiling is the exact quarter-radius refinement of the retained diameter. -/
+theorem distance_eq (request : EnergyRequest preflight coarse target) :
+    request.distance = quarterRadius request.diameter request.depth :=
+  request.laws.distance_eq
+
+/-- The retained Taylor scale times the movement ceiling fits the squared surface tolerance. -/
+theorem taylor_small (request : EnergyRequest preflight coarse target) :
+    preflight.taylorScale * request.distance ≤ request.tolerance.epsilon ^ 2 :=
+  request.laws.taylor_small
+
+/-- The retained common reading target is positive. -/
+theorem reading_positive (request : EnergyRequest preflight coarse target) :
+    0 < request.readingTarget :=
+  request.laws.reading_positive
+
+/-- The genus-scaled reading allowance fits the squared tolerance times the actual movement ceiling. -/
+theorem reading_small (request : EnergyRequest preflight coarse target) :
+    32 * (genus : InverseRootPolynomial.Coordinate) ^ 2 * request.readingTarget ≤
+      request.tolerance.epsilon ^ 2 * request.distance :=
+  request.laws.reading_small
+
+/-- The retained mesh is exactly the original coarse mesh refined to the cached depth. -/
+theorem mesh_eq (request : EnergyRequest preflight coarse target) :
+    request.mesh = coarse.atDepth request.depth :=
+  request.laws.mesh_eq
 
 /-- Select the finite spatial depth from retained Taylor bounds, then acquire all basis-row model requests at the
 resulting paid reading target. -/
@@ -215,33 +269,34 @@ resulting paid reading target. -/
   have readingPositive : 0 < readingTarget := Field.div_pos_direct
     (Arithmetic.mul_pos_direct squaredPositive distancePositive) denominatorPositive
   exact
-    { target_positive := positive
-      diameter := diameter
-      diameter_eq := rfl
+    { diameter := diameter
       tolerance := tolerance
       depth := depth
       distance := distance
-      distance_eq := rfl
-      taylor_small := by
-        have selected := (Search.firstQuarterBelow_accurate _
-          (Arithmetic.mul_nonneg_direct preflight.taylorScale_nonnegative diameterPositive.le) 0 _
-            squaredPositive).le
-        apply le_trans (le_of_eq ?_) selected
-        simp only [distance, quarterRadius_eq_mul_pow]
-        ring1
       readingTarget := readingTarget
-      reading_positive := readingPositive
-      reading_small := by
-        rw [← factorEq]
-        calc
-          factor * readingTarget ≤ (factor + 1) * readingTarget :=
-            Arithmetic.mul_le_mul_of_nonneg_right_direct (le_add_of_nonneg_right (by decide))
-              readingPositive.le
-          _ = readingTarget * (factor + 1) := by ring1
-          _ = _ := Fraction.Field.div_mul_cancel_of_ne _ _ denominatorPositive.ne'
       modelRequest := EnergyPreflight.Request.build preflight readingTarget readingPositive
       mesh := coarse.atDepth depth
-      mesh_eq := rfl }
+      laws :=
+        { target_positive := positive
+          diameter_eq := rfl
+          distance_eq := rfl
+          taylor_small := by
+            have selected := (Search.firstQuarterBelow_accurate _
+              (Arithmetic.mul_nonneg_direct preflight.taylorScale_nonnegative diameterPositive.le) 0 _
+                squaredPositive).le
+            apply le_trans (le_of_eq ?_) selected
+            simp only [distance, quarterRadius_eq_mul_pow]
+            ring1
+          reading_positive := readingPositive
+          reading_small := by
+            rw [← factorEq]
+            calc
+              factor * readingTarget ≤ (factor + 1) * readingTarget :=
+                Arithmetic.mul_le_mul_of_nonneg_right_direct (le_add_of_nonneg_right (by decide))
+                  readingPositive.le
+              _ = readingTarget * (factor + 1) := by ring1
+              _ = _ := Fraction.Field.div_mul_cancel_of_ne _ _ denominatorPositive.ne'
+          mesh_eq := rfl } }
 
 /-- The retained movement ceiling is strictly positive at every selected finite depth. -/
 theorem distance_positive (request : EnergyRequest
@@ -304,14 +359,17 @@ ceilings and surface tolerance are reused. -/
   refine { request with
     depth := depth
     distance := distance
-    distance_eq := rfl
-    taylor_small := ?_
     readingTarget := readingTarget
-    reading_positive := readingPositive
-    reading_small := ?_
     modelRequest := EnergyPreflight.Request.build preflight readingTarget readingPositive
     mesh := coarse.atDepth depth
-    mesh_eq := rfl }
+    laws :=
+      { target_positive := request.target_positive
+        diameter_eq := request.diameter_eq
+        distance_eq := rfl
+        taylor_small := ?_
+        reading_positive := readingPositive
+        reading_small := ?_
+        mesh_eq := rfl } }
   · have distanceLe : distance ≤ request.distance := by
       rw [request.distance_eq]
       exact quarterRadius_antitone diameterPositive.le later

@@ -149,7 +149,8 @@ private theorem coefficients (index : Fin 2) (time : Rational) (lower : 0 ≤ ti
 /-- The same original programme admits its retained scalar Trace expression without preparing or observing again. -/
 private theorem trace_expression_admitted (index : Fin 2) :
     (angularPrograms.get (index.castLE (by decide))).Admits
-      (fun time => (Traces.retained.get (index.castLE (by decide))).expression.eval (⟨time, 0⟩ : Canonical)) := by
+      (fun time => (Traces.retained.get (index.castLE (by decide))).integrand.expression.eval
+        (⟨time, 0⟩ : Canonical)) := by
   apply (Traces.form_admitted (index.castLE (by decide))).congr
   intro time lower upper
   exact ((Traces.retained.get (index.castLE (by decide))).expression_eval time
@@ -162,12 +163,12 @@ private theorem trace_coefficients (index : Fin 2) (time : Rational) (lower : 0 
     RationalForm.coefficient sourceScaled.forms (sourceSides.get (index.castLE (by decide))).curve
       (sourcePreparations.get (index.castLE (by decide))).differential time =
       RationalForm.coefficient flatScaled.forms (curves.get index).curve (differentials.get index) time +
-        (Traces.retained.get (index.castLE (by decide))).outputPrepared.turningCoefficient 1 time := by
+        (Traces.retained.get (index.castLE (by decide))).output.outputPrepared.turningCoefficient 1 time := by
   have actual := (Traces.retained.get (index.castLE (by decide))).eta (factor := flatFactor)
     time (source_defined (index.castLE (by decide)) time lower upper)
     (unitMapData (index.castLE (by decide)) time lower upper)
     (unitFrame (index.castLE (by decide)) time lower upper)
-  rewrite [(Traces.retained.get (index.castLE (by decide))).outputPrepared.turningCoefficient_unit, ← actual]
+  rewrite [(Traces.retained.get (index.castLE (by decide))).output.outputPrepared.turningCoefficient_unit, ← actual]
   exact coefficients index time lower upper
 
 /-- Select the original complete four-occurrence paid source bank without rerunning any local factor or fold. -/

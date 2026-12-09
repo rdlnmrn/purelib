@@ -83,7 +83,7 @@ public theorem abs_projectedCoordinate_sub_le (located : FiberLocation volume po
           (start.fiber_atTime_weight located.readings.label located.mixed vertex).symm)
       _ = _ := fiber.atTime_affine clock located.mixed.2.le within observation
   have atZero := located.admitted.faceSigns.linearPointFromReadings_eq_atTime start located.mixed
-    values located.readings.value_eq negative positive
+    values located.readings.value_eq
   have zeroRead := fiber.affineZero_eval values negative positive
   dsimp only at zeroRead
   rw [fiber.atTime_affine] at zeroRead

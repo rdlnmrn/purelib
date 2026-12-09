@@ -18,7 +18,7 @@ public import Purelib.Topology.Surface.Cut.JumpPaths
 import Purelib.Riemann.Meshes.GridLiftedFaces
 import Purelib.Riemann.RootContinuation.RootPathTransport
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdges
-public import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
+import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
 
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Geometry.Grid.Walks (Walk)

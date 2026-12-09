@@ -911,6 +911,47 @@ theorem right_radius_lt {left right : CoherentNamed} {target : Rational}
 end Reading.SumParts
 
 set_option genInjectivity false in
+/-- One retained input side of an observation comparison, with its owner, reading and based future view. -/
+structure ComparisonSide {original : CoherentNamed} (reading : Reading original) where
+  /-- The original observation, including its actual state, reading and radius cache. -/
+  observation : Reading original
+  /-- The retained observation is the original input observation. -/
+  observation_eq : observation = reading
+  /-- The original named owner as executable data. -/
+  owner : CoherentNamed
+  /-- The retained owner is the original input owner. -/
+  owner_eq : owner = original
+  /-- The cached refinement-future view of its actual original observation state. -/
+  based : CoherentNamed
+  /-- The view is based at the exact original observation state. -/
+  based_eq : based = original.based reading.state
+
+constructive_injectivity ComparisonSide
+
+set_option genInjectivity false in
+/-- One deferred sample cache linked to a retained based view and selected tail index. -/
+structure ComparisonSample (based : CoherentNamed) (index : Nat) where
+  /-- The deferred cache of the sample at the actual selected comparison index. -/
+  cache : Thunk Canonical
+  /-- The deferred sample comes from that same original based view and retained index. -/
+  cache_eq : cache.get = (Name.Sampling.approximation based.name).sample index
+
+constructive_injectivity ComparisonSample
+
+set_option genInjectivity false in
+/-- Retained finite tail comparison of two based views together with deferred caches of both selected samples. -/
+structure ComparisonTail (leftBased rightBased : CoherentNamed) (target : Rational) where
+  /-- The actual retained finite tail comparison of these same based views. -/
+  comparison : Equivalence.Comparison (Name.Sampling.approximation leftBased.name)
+    (Name.Sampling.approximation rightBased.name) 0 0 target
+  /-- The deferred left sample cache at the selected left comparison index. -/
+  leftSample : ComparisonSample leftBased comparison.leftIndex
+  /-- The deferred right sample cache at the selected right comparison index. -/
+  rightSample : ComparisonSample rightBased comparison.rightIndex
+
+constructive_injectivity ComparisonTail
+
+set_option genInjectivity false in
 /-- A cached finite operational comparison of two original possible readings.
 
 Both original named owners and the actual relation procedure are retained.
@@ -919,43 +960,14 @@ comparison supplies the exact sample indices and sample readings used in
 the quantitative bound on the original reading difference. -/
 structure Comparison {left right : CoherentNamed} (leftReading : Reading left) (rightReading : Reading right)
     (target : Rational) where
-  /-- The original left observation, including its actual state, reading and radius cache. -/
-  leftObservation : Reading left
-  /-- The retained left observation is the original input observation. -/
-  leftObservation_eq : leftObservation = leftReading
-  /-- The original right observation, including its actual state, reading and radius cache. -/
-  rightObservation : Reading right
-  /-- The retained right observation is the original input observation. -/
-  rightObservation_eq : rightObservation = rightReading
-  /-- The original left named owner as executable data. -/
-  leftOwner : CoherentNamed
-  /-- The retained left owner is the original input owner. -/
-  leftOwner_eq : leftOwner = left
-  /-- The original right named owner as executable data. -/
-  rightOwner : CoherentNamed
-  /-- The retained right owner is the original input owner. -/
-  rightOwner_eq : rightOwner = right
+  /-- The retained left input observation, owner and based refinement-future view. -/
+  leftSide : ComparisonSide leftReading
+  /-- The retained right input observation, owner and based refinement-future view. -/
+  rightSide : ComparisonSide rightReading
   /-- The actual original operational relation procedure. -/
   equivalent : NamedEquivalent left.name right.name
-  /-- The cached left refinement-future view of its actual original observation state. -/
-  leftBased : CoherentNamed
-  /-- The left view is based at the exact original observation state. -/
-  leftBased_eq : leftBased = left.based leftReading.state
-  /-- The cached right refinement-future view of its actual original observation state. -/
-  rightBased : CoherentNamed
-  /-- The right view is based at the exact original observation state. -/
-  rightBased_eq : rightBased = right.based rightReading.state
-  /-- The actual retained finite tail comparison of these same based views. -/
-  tail : Equivalence.Comparison (Name.Sampling.approximation leftBased.name)
-    (Name.Sampling.approximation rightBased.name) 0 0 target
-  /-- The deferred cache of the sample at the actual selected left comparison index. -/
-  leftSampleCache : Thunk Canonical
-  /-- The deferred left sample comes from that same original based view and retained index. -/
-  leftSampleCache_eq : leftSampleCache.get = (Name.Sampling.approximation leftBased.name).sample tail.leftIndex
-  /-- The deferred cache of the sample at the actual selected right comparison index. -/
-  rightSampleCache : Thunk Canonical
-  /-- The deferred right sample comes from that same original based view and retained index. -/
-  rightSampleCache_eq : rightSampleCache.get = (Name.Sampling.approximation rightBased.name).sample tail.rightIndex
+  /-- The retained finite tail comparison and deferred sample caches for both based views. -/
+  tailData : ComparisonTail leftSide.based rightSide.based target
   /-- The actual retained difference of the original two readings. -/
   residual : Canonical
   /-- The residual belongs to the original observations. -/
@@ -970,6 +982,103 @@ structure Comparison {left right : CoherentNamed} (leftReading : Reading left) (
 constructive_injectivity Comparison
 
 namespace Comparison
+
+/-- The original left observation, including its actual state, reading and radius cache. -/
+@[expose] def leftObservation {left right : CoherentNamed} {first : Reading left} {last : Reading right}
+    {target : Rational} (comparison : Comparison first last target) : Reading left :=
+  comparison.leftSide.observation
+
+/-- The retained left observation is the original input observation. -/
+theorem leftObservation_eq {left right : CoherentNamed} {first : Reading left} {last : Reading right}
+    {target : Rational} (comparison : Comparison first last target) :
+    comparison.leftObservation = first :=
+  comparison.leftSide.observation_eq
+
+/-- The original right observation, including its actual state, reading and radius cache. -/
+@[expose] def rightObservation {left right : CoherentNamed} {first : Reading left} {last : Reading right}
+    {target : Rational} (comparison : Comparison first last target) : Reading right :=
+  comparison.rightSide.observation
+
+/-- The retained right observation is the original input observation. -/
+theorem rightObservation_eq {left right : CoherentNamed} {first : Reading left} {last : Reading right}
+    {target : Rational} (comparison : Comparison first last target) :
+    comparison.rightObservation = last :=
+  comparison.rightSide.observation_eq
+
+/-- The original left named owner as executable data. -/
+@[expose] def leftOwner {left right : CoherentNamed} {first : Reading left} {last : Reading right}
+    {target : Rational} (comparison : Comparison first last target) : CoherentNamed :=
+  comparison.leftSide.owner
+
+/-- The retained left owner is the original input owner. -/
+theorem leftOwner_eq {left right : CoherentNamed} {first : Reading left} {last : Reading right}
+    {target : Rational} (comparison : Comparison first last target) :
+    comparison.leftOwner = left :=
+  comparison.leftSide.owner_eq
+
+/-- The original right named owner as executable data. -/
+@[expose] def rightOwner {left right : CoherentNamed} {first : Reading left} {last : Reading right}
+    {target : Rational} (comparison : Comparison first last target) : CoherentNamed :=
+  comparison.rightSide.owner
+
+/-- The retained right owner is the original input owner. -/
+theorem rightOwner_eq {left right : CoherentNamed} {first : Reading left} {last : Reading right}
+    {target : Rational} (comparison : Comparison first last target) :
+    comparison.rightOwner = right :=
+  comparison.rightSide.owner_eq
+
+/-- The cached left refinement-future view of its actual original observation state. -/
+@[expose] def leftBased {left right : CoherentNamed} {first : Reading left} {last : Reading right}
+    {target : Rational} (comparison : Comparison first last target) : CoherentNamed :=
+  comparison.leftSide.based
+
+/-- The left view is based at the exact original observation state. -/
+theorem leftBased_eq {left right : CoherentNamed} {first : Reading left} {last : Reading right}
+    {target : Rational} (comparison : Comparison first last target) :
+    comparison.leftBased = left.based first.state :=
+  comparison.leftSide.based_eq
+
+/-- The cached right refinement-future view of its actual original observation state. -/
+@[expose] def rightBased {left right : CoherentNamed} {first : Reading left} {last : Reading right}
+    {target : Rational} (comparison : Comparison first last target) : CoherentNamed :=
+  comparison.rightSide.based
+
+/-- The right view is based at the exact original observation state. -/
+theorem rightBased_eq {left right : CoherentNamed} {first : Reading left} {last : Reading right}
+    {target : Rational} (comparison : Comparison first last target) :
+    comparison.rightBased = right.based last.state :=
+  comparison.rightSide.based_eq
+
+/-- The actual retained finite tail comparison of these same based views. -/
+@[expose] def tail {left right : CoherentNamed} {first : Reading left} {last : Reading right}
+    {target : Rational} (comparison : Comparison first last target) :
+    Equivalence.Comparison (Name.Sampling.approximation comparison.leftBased.name)
+      (Name.Sampling.approximation comparison.rightBased.name) 0 0 target :=
+  comparison.tailData.comparison
+
+/-- The deferred cache of the sample at the actual selected left comparison index. -/
+@[expose] def leftSampleCache {left right : CoherentNamed} {first : Reading left} {last : Reading right}
+    {target : Rational} (comparison : Comparison first last target) : Thunk Canonical :=
+  comparison.tailData.leftSample.cache
+
+/-- The deferred left sample comes from that same original based view and retained index. -/
+theorem leftSampleCache_eq {left right : CoherentNamed} {first : Reading left} {last : Reading right}
+    {target : Rational} (comparison : Comparison first last target) :
+    comparison.leftSampleCache.get =
+      (Name.Sampling.approximation comparison.leftBased.name).sample comparison.tail.leftIndex :=
+  comparison.tailData.leftSample.cache_eq
+
+/-- The deferred cache of the sample at the actual selected right comparison index. -/
+@[expose] def rightSampleCache {left right : CoherentNamed} {first : Reading left} {last : Reading right}
+    {target : Rational} (comparison : Comparison first last target) : Thunk Canonical :=
+  comparison.tailData.rightSample.cache
+
+/-- The deferred right sample comes from that same original based view and retained index. -/
+theorem rightSampleCache_eq {left right : CoherentNamed} {first : Reading left} {last : Reading right}
+    {target : Rational} (comparison : Comparison first last target) :
+    comparison.rightSampleCache.get =
+      (Name.Sampling.approximation comparison.rightBased.name).sample comparison.tail.rightIndex :=
+  comparison.tailData.rightSample.cache_eq
 
 /-- Read the exact sample at the retained left index, evaluating it once on first access. -/
 @[expose] def leftSample {left right : CoherentNamed} {first : Reading left} {last : Reading right}
@@ -1112,8 +1221,9 @@ private def ofBasedTail {left right : CoherentNamed} (leftReading : Reading left
     exact based_sample_possible right rightReading.state index
   have estimate := reading_bound leftReading rightReading leftCache.get rightCache.get target leftPossible rightPossible
     (tail.close (Nat.le_refl _) (Nat.le_refl _))
-  exact ⟨leftReading, rfl, rightReading, rfl, left, rfl, right, rfl, equivalent, leftBased, leftOriginal,
-    rightBased, rightOriginal, tail, leftCache, rfl, rightCache, rfl, residual, rfl, bound, rfl, estimate⟩
+  exact ⟨⟨leftReading, rfl, left, rfl, leftBased, leftOriginal⟩,
+    ⟨rightReading, rfl, right, rfl, rightBased, rightOriginal⟩,
+    equivalent, ⟨tail, ⟨leftCache, rfl⟩, ⟨rightCache, rfl⟩⟩, residual, rfl, bound, rfl, estimate⟩
 
 /-- Compute one retained finite comparison of the two actual original observations. -/
 def build {left right : CoherentNamed} (leftReading : Reading left) (rightReading : Reading right)

@@ -306,7 +306,7 @@ public theorem blocked (cell : ProjectionCell step chart) (pair : Fin (count * c
 public theorem enclosure_before (cell : ProjectionCell step chart) (paid : ∀ pair, cell.PairPaid pair)
     {left right : Fin count} (before : (cell.sample left).upper < (cell.sample right).lower) :
     (cell.enclosure left).upper < (cell.enclosure right).lower := by
-  have atPair := paid (Code.encode (left, right))
+  have atPair := paid (Code.encodePair (left, right))
   unfold PairPaid at atPair
   rw [Code.left_encode, Code.right_encode] at atPair
   have positive := Arithmetic.sub_pos_direct (atPair before)

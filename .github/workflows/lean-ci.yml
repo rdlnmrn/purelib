@@ -16,10 +16,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
-    name: Build and audit
+  checks:
+    name: ${{ matrix.name }}
     if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - stage: build
+            name: Build, regressions, axiom audit, and tooling
+            targets: verifyAxioms verifyTooling verifyModules
+          - stage: modular
+            name: Modular proof checkers
+            targets: verifyModular
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
@@ -98,6 +108,7 @@ jobs:
             .lake/module-toolchain
           key: sdk-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.resources.outputs.sdk-host }}-${{ hashFiles('lean-toolchain', 'scripts/toolchain/**', 'scripts/verification/*.c', 'scripts/clojure/src/purelib/toolchain/**') }}
 
+      # The tooling suite also runs a fixture using both pinned checkers.
       - name: Restore pinned modular checkers
         id: checker-cache
         uses: actions/cache/restore@v5
@@ -105,7 +116,7 @@ jobs:
           path: .external/modular-checkers
           key: checkers-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'scripts/verification/modular-checkers.json', 'scripts/verification/*.patch', 'scripts/bb/purelib/build/modular_tools.clj') }}
 
-      # Keep verification checkpoints only after the complete run succeeds.
+      # Each job can rebuild its inputs and checks without the other job's cache.
       - name: Restore Lean and proof-check caches
         id: lean-cache
         uses: actions/cache/restore@v5
@@ -118,9 +129,9 @@ jobs:
             .lake/kernel-replay-tests
             .lake/verification
             .lake/completion-checkpoints/tooling
-          key: checks-v5-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'scripts/verification/modular-checkers.json', 'scripts/verification/*.patch', 'scripts/verification/*.c', 'scripts/linting/BuiltinLint.lean', 'scripts/toolchain/**/*.json', 'scripts/toolchain/**/*.patch', 'scripts/toolchain/**/*.lean.in') }}-${{ github.sha }}
+          key: checks-v6-${{ matrix.stage }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'scripts/verification/modular-checkers.json', 'scripts/verification/*.patch', 'scripts/verification/*.c', 'scripts/linting/BuiltinLint.lean', 'scripts/toolchain/**/*.json', 'scripts/toolchain/**/*.patch', 'scripts/toolchain/**/*.lean.in') }}-${{ github.sha }}
           restore-keys: |
-            checks-v5-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'scripts/verification/modular-checkers.json', 'scripts/verification/*.patch', 'scripts/verification/*.c', 'scripts/linting/BuiltinLint.lean', 'scripts/toolchain/**/*.json', 'scripts/toolchain/**/*.patch', 'scripts/toolchain/**/*.lean.in') }}-
+            checks-v6-${{ matrix.stage }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'scripts/verification/modular-checkers.json', 'scripts/verification/*.patch', 'scripts/verification/*.c', 'scripts/linting/BuiltinLint.lean', 'scripts/toolchain/**/*.json', 'scripts/toolchain/**/*.patch', 'scripts/toolchain/**/*.lean.in') }}-
 
       - name: Install Lean and fetch Mathlib artifacts
         uses: leanprover/lean-action@v1
@@ -133,7 +144,11 @@ jobs:
           use-mathlib-cache: true
 
       - name: Install the pinned Rust toolchain for con-ron
-        run: rustup toolchain install 1.95.0 --profile minimal
+        if: steps.checker-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          rust_toolchain=$(jq -r '.checkers["con-ron"].toolchain' scripts/verification/modular-checkers.json)
+          rustup toolchain install "$rust_toolchain" --profile minimal
 
       - name: Prepare checked SDK
         shell: bash
@@ -167,12 +182,28 @@ jobs:
           path: .external/modular-checkers
           key: ${{ steps.checker-cache.outputs.cache-primary-key }}
 
-      - name: Run complete Lake verification
+      - name: Run Lake verification
         shell: bash
-        run: ./scripts/run-lake.sh --no-ansi build verify 2>&1 | tee .lake/ci-logs/verify.log
+        env:
+          PURELIB_CI_TARGETS: ${{ matrix.targets }}
+        run: |
+          read -r -a targets <<< "$PURELIB_CI_TARGETS"
+          ./scripts/run-lake.sh --no-ansi build "${targets[@]}" 2>&1 | tee .lake/ci-logs/verify.log
 
-      # Save after the full checks populate their own validated checkpoints.
-      # Never lock an incomplete run into the immutable key for this revision.
+      # The preceding build has linked the regressions. Run the watchdog-bound
+      # modes with the CPUs free of compilation and tooling work.
+      - name: Run native runtime regressions
+        if: matrix.stage == 'build'
+        shell: bash
+        run: |
+          regression_jobs=$LEAN_NUM_THREADS
+          if (( regression_jobs <= 4 )); then
+            regression_jobs=1
+          fi
+          LEAN_NUM_THREADS="$regression_jobs" ./scripts/run-lake.sh --no-ansi build verifyRegressions \
+            2>&1 | tee .lake/ci-logs/regressions.log
+
+      # Save this job's validated checkpoints after its checks pass.
       - name: Save Lean and proof-check caches
         if: success() && steps.lean-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v5
@@ -198,10 +229,21 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: completion-checks
+          name: completion-checks-${{ matrix.stage }}
           path: |
             .lake/verification/full/
             .lake/module-times/
             .lake/ci-logs/
           include-hidden-files: true
           if-no-files-found: ignore
+
+  verify:
+    name: Build and audit
+    needs: checks
+    if: ${{ always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require both verification jobs
+        env:
+          CHECKS_RESULT: ${{ needs.checks.result }}
+        run: test "$CHECKS_RESULT" = success

@@ -228,7 +228,7 @@ closed scalar bound without extracting a square root or replacing a cache.
 theorem radius_le (site : Fin 2) (parameter : Canonical)
     (bound : Norm.Basic.normSq (parameter - criticalValue site) ≤ (1 / 64 : Fraction.Rational)) :
     radius site parameter ≤ 1 / Fraction.Cast.fromInt 512 := by
-  have divided := Fraction.Order.Field.divide_mono (halfGap_bound site parameter bound)
+  have divided := Fraction.Order.Field.divide_mono (halfGap_normSq_le site parameter bound)
     (by decide +kernel : (0 : Fraction.Rational) < Fraction.Cast.fromInt 1024)
   have squared : radius site parameter ^ 2 ≤ (1 / Fraction.Cast.fromInt 512 : Fraction.Rational) ^ 2 :=
     (radius_sq_upper site parameter).trans (divided.trans_eq (by decide +kernel))
@@ -307,7 +307,7 @@ theorem cofactor_lower (site : Fin 2) (parameter : Canonical) (original : UnitVe
     (by decide +kernel) (by decide +kernel) bound)
   have displacement := displacement_le site parameter original regular inside
   have upper := Fraction.Order.Field.divide_mono
-    ((halfGap_bound site parameter bound).trans (by decide +kernel : (1 / 256 : Fraction.Rational) ≤ 1))
+    ((halfGap_normSq_le site parameter bound).trans (by decide +kernel : (1 / 256 : Fraction.Rational) ≤ 1))
     (by decide +kernel : (0 : Fraction.Rational) < Fraction.Cast.fromInt 512)
   have small : Norm.Basic.normSq (value - source) ≤ (1 / 16 : Fraction.Rational) :=
     displacement.trans (upper.trans (by decide +kernel))

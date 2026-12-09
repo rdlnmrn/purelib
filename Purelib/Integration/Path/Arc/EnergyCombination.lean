@@ -3,16 +3,18 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Riemann.Periods.BilinearCombination
 
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry
 import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Integration.Polynomial.Rectangle.ClippedEnergyCombination
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedCapBoundary
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBoundary
+import Purelib.Geometry.Rational.Affine.ReciprocalRadial
 
 public section
 
 /-! Exact coefficient expansion on every inverse arc and complete cap word. -/
+open Purelib.Geometry.Rational.Affine
+
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 
@@ -38,7 +40,7 @@ theorem arcArea_energy_combination {count : Nat} (coefficients : Fin count → B
         ReciprocalRadialGeometry.Bilinear.arcArea (fun point => ⟨conj (values i point), values j point⟩) depth first
           last)) :=
   ClippedEnergyCombination.PreparedBoxPartitions.horizontalBoundary_energy_combination coefficients
-    (fun row point => values row (ReciprocalRadialGeometry.source first last point.re)⁻¹) depth 0 1 0
+    (fun row point => values row (ReciprocalRadial.source first last point.re)⁻¹) depth 0 1 0
 
 open Purelib.Algebra in
 open Purelib.Data.Gaussian in

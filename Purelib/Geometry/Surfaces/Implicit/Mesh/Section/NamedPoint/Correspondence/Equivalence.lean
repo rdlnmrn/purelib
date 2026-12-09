@@ -1,4 +1,7 @@
 module
+import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift.Continuity
+import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Partition.Interpolant.Lift
+import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Partition.Interpolant
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.NamedPoint.Correspondence
 import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.NamedPoint.Projection.Equivalence

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Radial.FactorAllocation.Allocation
-public import Purelib.Data.Gaussian.Norm.Reciprocal.Order
+import Purelib.Data.Gaussian.Norm.Reciprocal.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 

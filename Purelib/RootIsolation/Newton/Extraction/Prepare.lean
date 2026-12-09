@@ -275,21 +275,23 @@ def fromSource
   exact
     { source := source
       radius := r
-      radiusPositive := radiusPositive
       newton := newton
-      displacementSmall := displacementSmall
-      stripBounds := stripBounds
-      bandTaylorSmall := bandTaylorSmall
+      sourceLaws :=
+        { radiusPositive := radiusPositive
+          displacementSmall := displacementSmall
+          stripBounds := stripBounds
+          bandTaylorSmall := bandTaylorSmall }
       box := target
-      box_eq := rfl
-      strictCurrent := targetStrict
-      refinesAmbient := targetRefinesAmbient
-      proper := Box.Square.Centered.centeredSquare_proper (Newton.Box.Anchor.anchorNewtonCenter p
-        source.box)
-        radiusPositive
       clearance := targetClearance
-      rawWindingFour := windingFour
-      diagonalSq_le := targetDiagonal }
+      boxLaws :=
+        { box_eq := rfl
+          strictCurrent := targetStrict
+          refinesAmbient := targetRefinesAmbient
+          proper := Box.Square.Centered.centeredSquare_proper (Newton.Box.Anchor.anchorNewtonCenter p
+            source.box)
+            radiusPositive
+          rawWindingFour := windingFour
+          diagonalSq_le := targetDiagonal } }
 end Purelib.RootIsolation.Newton.Extraction.Prepare
 
 end

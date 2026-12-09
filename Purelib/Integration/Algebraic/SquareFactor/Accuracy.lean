@@ -56,25 +56,38 @@ variable {polynomial : GaussianPolynomial} {request :
 
 open Purelib.Approximation.Rational in
 set_option genInjectivity false in
+/-- Nonnegativity, positivity and defining equations for cached accuracy resolution parameters. -/
+structure ResolutionLaws (data : Data prepared segment)
+    (weight target parameterScale rootScale rootDiameter : Coordinate) (minimumDepth : Nat) : Prop where
+  /-- The original weighting factor is nonnegative. -/
+  weightNonnegative : 0 ≤ weight
+  /-- The cached parameter scale equals weight times the original parameter slope. -/
+  parameterScale_eq : parameterScale = weight * CoefficientBounds.parameterSlope data
+  /-- The cached root scale equals weight times the original root slope. -/
+  rootScale_eq : rootScale = weight * CoefficientBounds.rootSlope data
+  /-- The retained diameter equals the original target divided by twice the sum of the root scale and one. -/
+  rootDiameter_eq : rootDiameter = target / (2 * (rootScale + 1))
+  /-- The retained root-diameter request is positive. -/
+  rootDiameterPositive : 0 < rootDiameter
+  /-- The retained depth equals the first quarter radius below half the original target. -/
+  minimumDepth_eq : minimumDepth = Geometric.Search.firstQuarterBelow parameterScale 0 (target / 2)
+
+set_option genInjectivity false in
 /-- Cached parameter and root scales with a positive root-diameter request and a sufficient minimum dyadic depth.
 
 The equations retain the original weight and target, allocating half the target to each of the parameter and root
 contributions. -/
 structure Resolution (data : Data prepared segment) (weight target : Coordinate) where
-  /-- The original weighting factor is nonnegative. -/ weightNonnegative : 0 ≤ weight
-  /-- The cached weighted parameter slope. -/ parameterScale : Coordinate
-  /-- The cached parameter scale equals weight times the original parameter slope. -/ parameterScale_eq : parameterScale
-    = weight * CoefficientBounds.parameterSlope data
-  /-- The cached weighted root slope. -/ rootScale : Coordinate
-  /-- The cached root scale equals weight times the original root slope. -/ rootScale_eq : rootScale = weight *
-    CoefficientBounds.rootSlope data
-  /-- The retained positive root-diameter request. -/ rootDiameter : Coordinate
-  /-- The retained diameter equals the original target divided by twice the sum of the root scale and one. -/
-    rootDiameter_eq : rootDiameter = target / (2 * (rootScale + 1))
-  /-- The retained root-diameter request is positive. -/ rootDiameterPositive : 0 < rootDiameter
-  /-- The retained sufficient minimum dyadic depth. -/ minimumDepth : Nat
-  /-- The retained depth equals the first quarter radius below half the original target. -/ minimumDepth_eq :
-    minimumDepth = Geometric.Search.firstQuarterBelow parameterScale 0 (target / 2)
+  /-- The cached weighted parameter slope. -/
+  parameterScale : Coordinate
+  /-- The cached weighted root slope. -/
+  rootScale : Coordinate
+  /-- The retained positive root-diameter request. -/
+  rootDiameter : Coordinate
+  /-- The retained sufficient minimum dyadic depth. -/
+  minimumDepth : Nat
+  /-- Nonnegativity, positivity and defining equations for the cached resolution parameters. -/
+  laws : ResolutionLaws data weight target parameterScale rootScale rootDiameter minimumDepth
 
 constructive_injectivity Resolution
 
@@ -97,22 +110,57 @@ parameter radius below half the target. -/
   let parameterScale := weight * CoefficientBounds.parameterSlope data
   let rootScale := weight * CoefficientBounds.rootSlope data
   let diameter := target / (2 * (rootScale + 1))
-  { weightNonnegative, parameterScale, parameterScale_eq := rfl
-    rootScale, rootScale_eq := rfl
+  { parameterScale
+    rootScale
     rootDiameter := diameter
-    rootDiameter_eq := rfl
-    rootDiameterPositive := Field.div_pos_direct positive
-      (Arithmetic.mul_pos_direct (by decide)
-        (scale_add_one_positive (Arithmetic.mul_nonneg_direct
-          weightNonnegative (CoefficientBounds.rootSlope_nonnegative safe))))
     minimumDepth := Geometric.Search.firstQuarterBelow parameterScale 0 (target / 2)
-    minimumDepth_eq := rfl }
+    laws :=
+      { weightNonnegative
+        parameterScale_eq := rfl
+        rootScale_eq := rfl
+        rootDiameter_eq := rfl
+        rootDiameterPositive := Field.div_pos_direct positive
+          (Arithmetic.mul_pos_direct (by decide)
+            (scale_add_one_positive (Arithmetic.mul_nonneg_direct
+              weightNonnegative (CoefficientBounds.rootSlope_nonnegative safe))))
+        minimumDepth_eq := rfl } }
 
 namespace Resolution
 
-variable {data : Data prepared segment} {weight target :
-  Coordinate}
-  (resolution : Resolution data weight target)
+variable {data : Data prepared segment} {weight target : Coordinate}
+
+/-- The original weighting factor is nonnegative. -/
+theorem weightNonnegative (resolution : Resolution data weight target) : 0 ≤ weight :=
+  resolution.laws.weightNonnegative
+
+/-- The cached parameter scale equals weight times the original parameter slope. -/
+theorem parameterScale_eq (resolution : Resolution data weight target) :
+    resolution.parameterScale = weight * CoefficientBounds.parameterSlope data :=
+  resolution.laws.parameterScale_eq
+
+/-- The cached root scale equals weight times the original root slope. -/
+theorem rootScale_eq (resolution : Resolution data weight target) :
+    resolution.rootScale = weight * CoefficientBounds.rootSlope data :=
+  resolution.laws.rootScale_eq
+
+/-- The retained diameter equals the original target divided by twice the sum of the root scale and one. -/
+theorem rootDiameter_eq (resolution : Resolution data weight target) :
+    resolution.rootDiameter = target / (2 * (resolution.rootScale + 1)) :=
+  resolution.laws.rootDiameter_eq
+
+/-- The retained root-diameter request is positive. -/
+theorem rootDiameterPositive (resolution : Resolution data weight target) : 0 < resolution.rootDiameter :=
+  resolution.laws.rootDiameterPositive
+
+open Purelib.Approximation.Rational in
+/-- The retained depth equals the first quarter radius below half the original target. -/
+theorem minimumDepth_eq (resolution : Resolution data weight target) :
+    resolution.minimumDepth = Geometric.Search.firstQuarterBelow resolution.parameterScale 0 (target / 2) :=
+  resolution.laws.minimumDepth_eq
+
+section
+
+variable (resolution : Resolution data weight target)
 
 section
 open Purelib.Data.Rat
@@ -197,6 +245,8 @@ theorem model_bound_lt (safe : data.Safe) (positive : 0 < target)
     (resolution.parameter_error_lt safe positive depth enough) (resolution.rootScale * resolution.rootDiameter)
   have secondBound := add_le_add (le_refl (target / 2)) (resolution.root_error_le safe)
   exact (firstBound.trans_le secondBound).trans_eq halfSum
+
+end
 
 end Resolution
 

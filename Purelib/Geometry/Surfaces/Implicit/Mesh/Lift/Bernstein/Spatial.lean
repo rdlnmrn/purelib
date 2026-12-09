@@ -19,7 +19,7 @@ middle Bernstein control before applying the nonnegative basis weights.
 namespace Purelib.Geometry.Surfaces.Implicit.SectionInput.Prepared
 
 open Purelib.Algebra.FiniteSum.Fin
-open Purelib.Approximation.Rational.Bernstein
+open Purelib.Geometry.Surfaces.Bernstein
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_eq_mul_pow)
 open Purelib.Approximation.Rational.Geometric.Search (firstQuarterBelow firstQuarterBelow_accurate)
 open Purelib.Data.Rat

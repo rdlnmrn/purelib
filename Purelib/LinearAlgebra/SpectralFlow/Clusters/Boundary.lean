@@ -1,7 +1,6 @@
 module
 
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Variation
-public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Spectrum
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
@@ -22,7 +21,6 @@ open Purelib.LinearAlgebra.Gaussian
 open Purelib.LinearAlgebra.Matrix.Hermitian
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization
-open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
 
 set_option genInjectivity false in
 /-- A closed parameter cell retaining its original piece and domain bounds. -/
@@ -75,13 +73,9 @@ constructive_injectivity BoundaryOutcome
         exact .unresolved clear observed paid
 
 set_option genInjectivity false in
-/-- A boundary attempt caches the original spectrum, coefficient bound and boundary scan. -/
-structure BoundaryPreparation {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
+/-- An exact boundary witness retains the coefficient bound and original matrix scan. -/
+structure BoundaryWitness {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
     (cell : ParameterCell piece) (boundary : Rational) where
-  /-- The original characteristic spectrum at the left endpoint. -/
-  spectrum : RationalSpectrum piece cell.lower
-  /-- The original spectrum is computed at the displayed cell endpoint. -/
-  spectrum_eq : spectrum = RationalSpectrum.prepare piece cell.lower
   /-- The coefficient-computed variation on the same cell. -/
   variation : Rational
   /-- The retained variation is the original coefficient computation. -/
@@ -96,16 +90,15 @@ structure BoundaryPreparation {n : Nat} (piece : RawPiece n) (hermitian : Coeffi
   /-- The outcome uses the retained scan and variation. -/
   outcome_eq : outcome = prepareBoundaryOutcome anchor variation
 
-constructive_injectivity BoundaryPreparation
+constructive_injectivity BoundaryWitness
 
-/-- Prepare the anchor spectrum, coefficient payment and boundary inverse scan once. -/
-@[expose] def prepareBoundary {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
-    (cell : ParameterCell piece) (boundary : Rational) : BoundaryPreparation piece hermitian cell boundary :=
-  let spectrum := RationalSpectrum.prepare piece cell.lower
+/-- Compute the coefficient payment and exact boundary inverse scan. -/
+@[expose] def prepareBoundaryWitness {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
+    (cell : ParameterCell piece) (boundary : Rational) : BoundaryWitness piece hermitian cell boundary :=
   let variation := cell.variation
   let anchor := prepareEndpoint (shifted (piece.eval cell.lower) (⟨boundary, 0⟩ : Canonical))
     (shifted_real_hermitian (piece.eval_hermitian hermitian cell.lower) boundary)
-  ⟨spectrum, rfl, variation, rfl, anchor, rfl, prepareBoundaryOutcome anchor variation, rfl⟩
+  ⟨variation, rfl, anchor, rfl, prepareBoundaryOutcome anchor variation, rfl⟩
 
 /-- The anchor shifted matrix is the candidate plus the original path's variation. -/
 theorem anchor_eq_candidate_add_variation {n : Nat} (piece : RawPiece n)
@@ -121,9 +114,9 @@ theorem anchor_eq_candidate_add_variation {n : Nat} (piece : RawPiece n)
   ring1
 
 /-- The cached coefficient payment bounds the actual matrix error throughout the cell. -/
-theorem BoundaryPreparation.uniform_payment {n : Nat} {piece : RawPiece n}
+theorem BoundaryWitness.uniform_payment {n : Nat} {piece : RawPiece n}
     {hermitian : CoefficientHermitian piece} {cell : ParameterCell piece} {boundary : Rational}
-    (prepared : BoundaryPreparation piece hermitian cell boundary)
+    (prepared : BoundaryWitness piece hermitian cell boundary)
     (clear : EndpointClear prepared.anchor.diagonalization)
     (paid : 4 * ((n : Rational) * prepared.variation) ≤ clear.inverse.actionGap)
     (value : Rational) (inside : cell.lower ≤ value ∧ value ≤ cell.upper) :
@@ -131,22 +124,24 @@ theorem BoundaryPreparation.uniform_payment {n : Nat} {piece : RawPiece n}
   have variation := piece.variationMatrix_le cell.lower cell.upper cell.ordered value inside
   have dimension : (0 : Rational) ≤ (n : Rational) :=
     Rat.Fraction.Cast.Order.natCast_le_direct (Nat.zero_le n)
+  have fourPos : (0 : Rational) < 4 := Rat.Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ 3)
   apply (mul_le_mul_of_nonneg_left_direct
-    (mul_le_mul_of_nonneg_left_direct variation dimension) (by decide : (0 : Rational) ≤ 4)).trans
+    (mul_le_mul_of_nonneg_left_direct variation dimension) fourPos.le).trans
   rw [prepared.variation_eq] at paid
   exact paid
 
 /-- The uniform squared-action gap retained by a clear anchor is positive. -/
-theorem BoundaryPreparation.uniform_gap_pos {n : Nat} {piece : RawPiece n}
+theorem BoundaryWitness.uniform_gap_pos {n : Nat} {piece : RawPiece n}
     {hermitian : CoefficientHermitian piece} {cell : ParameterCell piece} {boundary : Rational}
-    (prepared : BoundaryPreparation piece hermitian cell boundary)
+    (prepared : BoundaryWitness piece hermitian cell boundary)
     (clear : EndpointClear prepared.anchor.diagonalization) : 0 < clear.inverse.actionGap / 4 :=
-  Rat.Fraction.Order.Field.div_pos_direct clear.inverse.actionGap_pos (by decide +kernel)
+  Rat.Fraction.Order.Field.div_pos_direct clear.inverse.actionGap_pos
+    (Rat.Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ 3))
 
 /-- A paid boundary result gives a uniform positive action bound throughout the same cell. -/
-theorem BoundaryPreparation.uniform_action {n : Nat} {piece : RawPiece n}
+theorem BoundaryWitness.uniform_action {n : Nat} {piece : RawPiece n}
     {hermitian : CoefficientHermitian piece} {cell : ParameterCell piece} {boundary : Rational}
-    (prepared : BoundaryPreparation piece hermitian cell boundary)
+    (prepared : BoundaryWitness piece hermitian cell boundary)
     (clear : EndpointClear prepared.anchor.diagonalization)
     (paid : 4 * ((n : Rational) * prepared.variation) ≤ clear.inverse.actionGap)
     (value : Rational) (inside : cell.lower ≤ value ∧ value ≤ cell.upper)
@@ -159,9 +154,9 @@ theorem BoundaryPreparation.uniform_action {n : Nat} {piece : RawPiece n}
     (prepared.uniform_payment clear paid value inside) vector
 
 /-- Build an inverse for the actual boundary matrix at every point of a paid cell. -/
-@[expose] def BoundaryPreparation.uniform_inverse {n : Nat} {piece : RawPiece n}
+@[expose] def BoundaryWitness.uniform_inverse {n : Nat} {piece : RawPiece n}
     {hermitian : CoefficientHermitian piece} {cell : ParameterCell piece} {boundary : Rational}
-    (prepared : BoundaryPreparation piece hermitian cell boundary)
+    (prepared : BoundaryWitness piece hermitian cell boundary)
     (clear : EndpointClear prepared.anchor.diagonalization)
     (paid : 4 * ((n : Rational) * prepared.variation) ≤ clear.inverse.actionGap)
     (value : Rational) (inside : cell.lower ≤ value ∧ value ≤ cell.upper) :

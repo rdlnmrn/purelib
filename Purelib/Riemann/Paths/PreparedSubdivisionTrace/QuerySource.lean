@@ -70,7 +70,7 @@ def sourceEquivalent (sheet : Fin 2) :
     edge.rootName_zero_eq_cached
   let canonical := NamedEquivalent.transport rfl zeroName
     (NamedEquivalent.refl (edge.rootName 0 edge.baseInside))
-  let stationary := trace.path.stationaryHeadEquivalent view.source view.1.property view.source_point
+  let stationary := trace.path.stationaryHeadEquivalent view.source view.source_drop view.source_point
   let sourceToPrepared := NamedEquivalent.transport rfl view.source_name_eq stationary
   exact canonical.trans sourceToPrepared.symm
 

@@ -51,9 +51,7 @@ open Purelib.Riemann.Normalization.RectangularInverseModels (Geometry)
 open Purelib.Riemann.Paths.RectangularSegmentSplitting (GridCuts)
 open Purelib.Riemann.Integration.RectangularOwnedTriangulation (ModelTriangle OwnedTriangulation)
 open Purelib.Data.List
-open Purelib.Riemann.Branches
 open Purelib.Riemann.Integration
-open Purelib.Riemann.Topology
 
 variable {columns rows : Nat} {geometry : Geometry columns rows}
 

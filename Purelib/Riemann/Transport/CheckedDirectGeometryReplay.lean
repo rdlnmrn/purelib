@@ -201,7 +201,7 @@ def finish (proper : parent.left.parameter < parent.request.endpoint.parameter)
   cases value with
   | error failure =>
       let report : MeshInconclusive parent proper diameter positive depth left right lower upper localProper :=
-        ⟨depth, rfl, diameter, rfl, left, rfl, right, rfl, failure, equal⟩
+        ⟨depth, diameter, left, right, failure, equal, ⟨rfl, rfl, rfl, rfl⟩⟩
       exact ⟨.error report, report.attempt_error⟩
   | ok mesh =>
       refine ⟨.ok mesh, ?_⟩

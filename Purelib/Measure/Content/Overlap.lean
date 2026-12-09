@@ -226,38 +226,99 @@ end
 
 open Purelib.Data.Rat in
 set_option genInjectivity false in
+/-- Singleton-measurement, nonnegativity and minimum-comparison laws for a cached mass row. -/
+structure MassRowLaws (left right : Content α) (key : Weighted α)
+    (leftMass rightMass common : Fraction.Rational) : Prop where
+  /-- The cached left mass equals its exact original singleton measurement. -/
+  left_eq : SingletonEq left key leftMass
+  /-- The cached left singleton mass is nonnegative. -/
+  left_nonnegative : 0 ≤ leftMass
+  /-- The cached right mass equals its exact original singleton measurement. -/
+  right_eq : SingletonEq right key rightMass
+  /-- The cached right singleton mass is nonnegative. -/
+  right_nonnegative : 0 ≤ rightMass
+  /-- The cached common mass equals the minimum of this row's same retained marginal masses. -/
+  common_eq : CommonEq leftMass rightMass common
+  /-- The cached common singleton mass is nonnegative. -/
+  common_nonnegative : 0 ≤ common
+  /-- The same cached common mass is at most the cached left mass. -/
+  common_le_left : common ≤ leftMass
+  /-- The same cached common mass is at most the cached right mass. -/
+  common_le_right : common ≤ rightMass
+
+open Purelib.Data.Rat in
+set_option genInjectivity false in
 /-- Cache both original singleton masses and their common minimum for one exact retained key.
 
 Every cached value carries its defining equality and nonnegativity proof. The common mass also keeps its comparisons to
 the same two marginals, so residual rows can consume these exact cached readings. -/
 structure MassRow (left right : Content α) where
-  /-- The exact weighted key whose payload owns this cached mass row. -/ key : Weighted α
-  /-- The cached original left singleton mass at the retained key payload. -/ leftMass : Fraction.Rational
-  /-- The cached left mass equals its exact original singleton measurement. -/ left_eq : SingletonEq left key leftMass
-  /-- The cached left singleton mass is nonnegative. -/ left_nonnegative : 0 ≤ leftMass
-  /-- The cached original right singleton mass at the retained key payload. -/ rightMass : Fraction.Rational
-  /-- The cached right mass equals its exact original singleton measurement. -/ right_eq : SingletonEq right key
-    rightMass
-  /-- The cached right singleton mass is nonnegative. -/ right_nonnegative : 0 ≤ rightMass
-  /-- The cached minimum of this row's exact original left and right singleton masses. -/ common : Fraction.Rational
-  /-- The cached common mass equals the minimum of this row's same retained marginal masses. -/ common_eq : CommonEq
-    leftMass rightMass common
-  /-- The cached common singleton mass is nonnegative. -/ common_nonnegative : 0 ≤ common
-  /-- The same cached common mass is at most the cached left mass. -/ common_le_left : common ≤ leftMass
-  /-- The same cached common mass is at most the cached right mass. -/ common_le_right : common ≤ rightMass
+  /-- The exact weighted key whose payload owns this cached mass row. -/
+  key : Weighted α
+  /-- The cached original left singleton mass at the retained key payload. -/
+  leftMass : Fraction.Rational
+  /-- The cached original right singleton mass at the retained key payload. -/
+  rightMass : Fraction.Rational
+  /-- The cached minimum of this row's exact original left and right singleton masses. -/
+  common : Fraction.Rational
+  /-- Singleton-measurement, nonnegativity and minimum-comparison laws for this cached mass row. -/
+  laws : MassRowLaws left right key leftMass rightMass common
 
 constructive_injectivity Purelib.Measure.Content.Overlap.MassRow
 
 namespace MassRow
+
+/-- The cached left mass equals its exact original singleton measurement. -/
+theorem left_eq (row : MassRow left right) : SingletonEq left row.key row.leftMass :=
+  row.laws.left_eq
+
+/-- The cached left singleton mass is nonnegative. -/
+theorem left_nonnegative (row : MassRow left right) : 0 ≤ row.leftMass :=
+  row.laws.left_nonnegative
+
+/-- The cached right mass equals its exact original singleton measurement. -/
+theorem right_eq (row : MassRow left right) : SingletonEq right row.key row.rightMass :=
+  row.laws.right_eq
+
+/-- The cached right singleton mass is nonnegative. -/
+theorem right_nonnegative (row : MassRow left right) : 0 ≤ row.rightMass :=
+  row.laws.right_nonnegative
+
+/-- The cached common mass equals the minimum of this row's same retained marginal masses. -/
+theorem common_eq (row : MassRow left right) : CommonEq row.leftMass row.rightMass row.common :=
+  row.laws.common_eq
+
+/-- The cached common singleton mass is nonnegative. -/
+theorem common_nonnegative (row : MassRow left right) : 0 ≤ row.common :=
+  row.laws.common_nonnegative
+
+/-- The same cached common mass is at most the cached left mass. -/
+theorem common_le_left (row : MassRow left right) : row.common ≤ row.leftMass :=
+  row.laws.common_le_left
+
+/-- The same cached common mass is at most the cached right mass. -/
+theorem common_le_right (row : MassRow left right) : row.common ≤ row.rightMass :=
+  row.laws.common_le_right
 
 /-- Compute and certify the exact two singleton masses and their common minimum for the supplied original key. -/
 @[expose] def ofKey (left right : Content α) (key : Weighted α) : MassRow left right :=
   let l := left.measure (atomEvent key.item)
   let r := right.measure (atomEvent key.item)
   let common := min l r
-  ⟨key, l, rfl, left.measure_nonneg _, r, rfl, right.measure_nonneg _,
-    common, rfl, Fraction.Order.Basic.le_min (left.measure_nonneg _) (right.measure_nonneg _),
-    Fraction.Order.Basic.min_le_left _ _, Fraction.Order.Basic.min_le_right _ _⟩
+  { key := key
+    leftMass := l
+    rightMass := r
+    common := common
+    laws := by
+      exact
+        { left_eq := rfl
+          left_nonnegative := left.measure_nonneg _
+          right_eq := rfl
+          right_nonnegative := right.measure_nonneg _
+          common_eq := rfl
+          common_nonnegative := Fraction.Order.Basic.le_min (left.measure_nonneg _) (right.measure_nonneg _)
+          common_le_left := Fraction.Order.Basic.min_le_left _ _
+          common_le_right := Fraction.Order.Basic.min_le_right _ _ } }
 
 /-- Read the retained key payload with its cached common weight and nonnegativity witness. -/
 @[expose] def commonAtom (row : MassRow left right) : Weighted α :=
@@ -304,34 +365,96 @@ theorem rightAtoms_readback (left right : Content α) :
 @[expose, reducible] def ContentEq (original cached : Content α) : Prop := cached = original
 
 set_option genInjectivity false in
+/-- Retained original parent content and residual content with their specification equalities for one side. -/
+structure ComparisonSide (original expectedResidual : Content α) where
+  /-- The retained original parent content owner. -/
+  parent : Content α
+  /-- The retained parent equals the exact original content. -/
+  parent_eq : ParentEq original parent
+  /-- The retained content left after removing common singleton mass. -/
+  residual : Content α
+  /-- The retained residual equals its exact specified construction. -/
+  residual_eq : ContentEq expectedResidual residual
+
+set_option genInjectivity false in
+/-- Specification equalities for the shared keys, mass rows and common overlap content of `Comparison`. -/
+structure ComparisonSharedLaws (left right : Content α)
+    (keys : List (Weighted α)) (rows : List (MassRow left right)) (common : Content α) : Prop where
+  /-- The retained keys equal the original left-right consolidated key construction. -/
+  keys_eq : KeysEq left right keys
+  /-- The cached rows are built from exactly the retained shared keys. -/
+  rows_eq : RowsEq left right keys rows
+  /-- The retained common object equals its exact specified minimum-mass construction. -/
+  common_eq : ContentEq (overlapContent left right) common
+
+set_option genInjectivity false in
 /-- Retain both original content owners, their shared keys, cached mass rows and certified common/residual contents.
 
 Defining equalities bind every cached object to the same two inputs and exact row construction. The stored common and
 two residual contents retain distinct identities for reconstructing each original integral. -/
 structure Comparison (left right : Content α) where
-  /-- The retained original left content owner. -/ leftParent : Content α
-  /-- The retained left parent equals the exact original left content. -/ leftParent_eq : ParentEq left leftParent
-  /-- The retained original right content owner. -/ rightParent : Content α
-  /-- The retained right parent equals the exact original right content. -/ rightParent_eq : ParentEq right rightParent
-  /-- The exact retained shared finite payload keys. -/ keys : List (Weighted α)
-  /-- The retained keys equal the original left-right consolidated key construction. -/ keys_eq : KeysEq left right keys
-  /-- The retained cached mass rows for the same original content owners. -/ rows : List (MassRow left right)
-  /-- The cached rows are built from exactly the retained shared keys. -/ rows_eq : RowsEq left right keys rows
-  /-- The retained common content built from this comparison's original inputs. -/ common : Content α
-  /-- The retained common object equals its exact specified minimum-mass construction. -/ common_eq : ContentEq
-    (overlapContent left right) common
-  /-- The retained content left after removing common singleton mass from the original left input. -/ leftResidual :
-    Content α
-  /-- The retained left residual equals the exact specified left-residual construction. -/ leftResidual_eq : ContentEq
-    (leftResidualContent left right) leftResidual
-  /-- The retained content left after removing common singleton mass from the original right input. -/ rightResidual :
-    Content α
-  /-- The retained right residual equals the exact specified right-residual construction. -/ rightResidual_eq :
-    ContentEq (rightResidualContent left right) rightResidual
+  /-- The retained left parent content, left residual content and their defining equalities. -/
+  leftSide : ComparisonSide left (leftResidualContent left right)
+  /-- The retained right parent content, right residual content and their defining equalities. -/
+  rightSide : ComparisonSide right (rightResidualContent left right)
+  /-- The exact retained shared finite payload keys. -/
+  keys : List (Weighted α)
+  /-- The retained cached mass rows for the same original content owners. -/
+  rows : List (MassRow left right)
+  /-- The retained common content built from this comparison's original inputs. -/
+  common : Content α
+  /-- Specification equalities for the shared keys, mass rows and common overlap content. -/
+  sharedLaws : ComparisonSharedLaws left right keys rows common
 
 constructive_injectivity Purelib.Measure.Content.Overlap.Comparison
 
 namespace Comparison
+
+/-- The retained original left content owner. -/
+abbrev leftParent (comparison : Comparison left right) : Content α :=
+  comparison.leftSide.parent
+
+/-- The retained left parent equals the exact original left content. -/
+theorem leftParent_eq (comparison : Comparison left right) : ParentEq left comparison.leftParent :=
+  comparison.leftSide.parent_eq
+
+/-- The retained original right content owner. -/
+abbrev rightParent (comparison : Comparison left right) : Content α :=
+  comparison.rightSide.parent
+
+/-- The retained right parent equals the exact original right content. -/
+theorem rightParent_eq (comparison : Comparison left right) : ParentEq right comparison.rightParent :=
+  comparison.rightSide.parent_eq
+
+/-- The retained keys equal the original left-right consolidated key construction. -/
+theorem keys_eq (comparison : Comparison left right) : KeysEq left right comparison.keys :=
+  comparison.sharedLaws.keys_eq
+
+/-- The cached rows are built from exactly the retained shared keys. -/
+theorem rows_eq (comparison : Comparison left right) : RowsEq left right comparison.keys comparison.rows :=
+  comparison.sharedLaws.rows_eq
+
+/-- The retained common object equals its exact specified minimum-mass construction. -/
+theorem common_eq (comparison : Comparison left right) : ContentEq (overlapContent left right) comparison.common :=
+  comparison.sharedLaws.common_eq
+
+/-- The retained content left after removing common singleton mass from the original left input. -/
+abbrev leftResidual (comparison : Comparison left right) : Content α :=
+  comparison.leftSide.residual
+
+/-- The retained left residual equals the exact specified left-residual construction. -/
+theorem leftResidual_eq (comparison : Comparison left right) :
+    ContentEq (leftResidualContent left right) comparison.leftResidual :=
+  comparison.leftSide.residual_eq
+
+/-- The retained content left after removing common singleton mass from the original right input. -/
+abbrev rightResidual (comparison : Comparison left right) : Content α :=
+  comparison.rightSide.residual
+
+/-- The retained right residual equals the exact specified right-residual construction. -/
+theorem rightResidual_eq (comparison : Comparison left right) :
+    ContentEq (rightResidualContent left right) comparison.rightResidual :=
+  comparison.rightSide.residual_eq
 
 open Purelib.Measure in
 /-- Construct one exact overlap comparison and derive all three contents from its retained cached mass rows.
@@ -344,11 +467,23 @@ original content constructions and both original parent identities. -/
   let common : Content α := ⟨rows.map MassRow.commonAtom⟩
   let l : Content α := ⟨rows.map MassRow.leftAtom⟩
   let r : Content α := ⟨rows.map MassRow.rightAtom⟩
-  { leftParent := left, leftParent_eq := rfl, rightParent := right, rightParent_eq := rfl
-    keys := keys, keys_eq := rfl, rows := rows, rows_eq := rfl
-    common := common, common_eq := congrArg Content.mk (Content.Overlap.commonAtoms_readback left right keys)
-    leftResidual := l, leftResidual_eq := congrArg Content.mk (Content.Overlap.leftAtoms_readback left right keys)
-    rightResidual := r, rightResidual_eq := congrArg Content.mk (Content.Overlap.rightAtoms_readback left right keys) }
+  { leftSide :=
+      { parent := left
+        parent_eq := rfl
+        residual := l
+        residual_eq := congrArg Content.mk (Content.Overlap.leftAtoms_readback left right keys) }
+    rightSide :=
+      { parent := right
+        parent_eq := rfl
+        residual := r
+        residual_eq := congrArg Content.mk (Content.Overlap.rightAtoms_readback left right keys) }
+    keys := keys
+    rows := rows
+    common := common
+    sharedLaws :=
+      { keys_eq := rfl
+        rows_eq := rfl
+        common_eq := congrArg Content.mk (Content.Overlap.commonAtoms_readback left right keys) } }
 
 variable (comparison : Comparison left right)
 

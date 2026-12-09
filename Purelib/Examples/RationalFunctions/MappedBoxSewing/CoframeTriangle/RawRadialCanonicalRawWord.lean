@@ -55,31 +55,31 @@ open Purelib.Data.List
 @[expose] public def forwardFolds : Sum.ObservedFold head view forward :=
   let output := Sum.sumList (forward.map head)
   let geometric := Sum.geometricList (forward.map view)
-  ⟨output, geometric, ⟨Sum.equivalent_geometric_ofHeadComparisons head view
-    (fun position => (Corners.observations.get position).comparison) forward output geometric rfl rfl, rfl, rfl⟩⟩
+  ⟨output, geometric, Sum.equivalent_geometric_ofHeadComparisons head view
+    (fun position => (Corners.observations.get position).comparison) forward output geometric rfl rfl, rfl, rfl⟩
 
 /-- Cache the genuinely missing reverse-order arithmetic folds using the same original observation controllers. -/
 @[expose] public def reverseFolds : Sum.ObservedFold head view reverseOrder :=
   let output := Sum.sumList (reverseOrder.map head)
   let geometric := Sum.geometricList (reverseOrder.map view)
-  ⟨output, geometric, ⟨Sum.equivalent_geometric_ofHeadComparisons head view
-    (fun position => (Corners.observations.get position).comparison) reverseOrder output geometric rfl rfl, rfl, rfl⟩⟩
+  ⟨output, geometric, Sum.equivalent_geometric_ofHeadComparisons head view
+    (fun position => (Corners.observations.get position).comparison) reverseOrder output geometric rfl rfl, rfl, rfl⟩
 
 /-- Both actual whole output folds are related solely through finite permutation and their same saved comparisons. -/
-private def reordered : NamedEquivalent forwardFolds.1.name reverseFolds.1.name :=
+private def reordered : NamedEquivalent forwardFolds.value.name reverseFolds.value.name :=
   Sum.reordering_ofComparisons head view (Permutation.reverse forward)
-    forwardFolds.1 reverseFolds.1 forwardFolds.2.1 reverseFolds.2.1
-    forwardFolds.2.2.property.1 reverseFolds.2.2.property.1
-    forwardFolds.2.2.property.2 reverseFolds.2.2.property.2
-    forwardFolds.2.2.val reverseFolds.2.2.val
+    forwardFolds.value reverseFolds.value forwardFolds.geometric reverseFolds.geometric
+    forwardFolds.value_eq reverseFolds.value_eq
+    forwardFolds.geometric_eq reverseFolds.geometric_eq
+    forwardFolds.relation reverseFolds.relation
 
 /-- The complete actual reorder operation preserves both saved whole-factor pointers and their original order. -/
 private theorem reordered_original : reordered =
     Sum.reordering_ofComparisons head view (Permutation.reverse forward)
-      forwardFolds.1 reverseFolds.1 forwardFolds.2.1 reverseFolds.2.1
-      forwardFolds.2.2.property.1 reverseFolds.2.2.property.1
-      forwardFolds.2.2.property.2 reverseFolds.2.2.property.2
-      forwardFolds.2.2.val reverseFolds.2.2.val := by rfl
+      forwardFolds.value reverseFolds.value forwardFolds.geometric reverseFolds.geometric
+      forwardFolds.value_eq reverseFolds.value_eq
+      forwardFolds.geometric_eq reverseFolds.geometric_eq
+      forwardFolds.relation reverseFolds.relation := by rfl
 
 /-- The actual producer keeps every original raw programme and complete observation as its head/view parent. -/
 private theorem original_head (position : Fin 3) : head position =

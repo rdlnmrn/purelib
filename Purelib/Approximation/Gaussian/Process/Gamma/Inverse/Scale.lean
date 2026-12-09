@@ -10,7 +10,7 @@ public import Purelib.Approximation.Gaussian.Process.Multiplication
 public import Purelib.Approximation.Gaussian.Process.Normalization.Basic
 public import Purelib.Data.CCL.Encoding.Padding.Residual
 import Purelib.Data.Gaussian.Constants
-public import Purelib.Data.Gaussian.Constants.Inverse
+import Purelib.Data.Gaussian.Constants.Inverse
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Power

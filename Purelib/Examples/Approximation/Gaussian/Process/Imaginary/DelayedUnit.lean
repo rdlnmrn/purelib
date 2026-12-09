@@ -33,22 +33,24 @@ def process : Process where
     else { center := 0, radiusSq := 4, radiusSq_nonneg := by decide }
   Possible _ value := value = DelayedUnit.value
   witness _ := ⟨value, rfl⟩
-  possible_inside := by
-    intro state value equal
-    subst value
-    cases state <;> decide
   refine _ _ _ := true
-  refine_persists := by
-    intro state target positive value possible
-    exact possible
-  accurate := by
-    intro state target positive
-    exact positive
   centerBound := 1
-  centerBound_nonneg := by decide
-  center_bounded := by
-    intro state
-    cases state <;> decide
+  laws := by
+    exact
+      { possible_inside := by
+          intro state value equal
+          subst value
+          cases state <;> decide
+        refine_persists := by
+          intro state target positive value possible
+          exact possible
+        accurate := by
+          intro state target positive
+          exact positive
+        centerBound_nonneg := by decide
+        center_bounded := by
+          intro state
+          cases state <;> decide }
 
 /-- The initial squared allowance is four and the refined exact allowance is zero. -/
 def allowance (state : Bool) : Fraction.Rational := if state then 0 else 4

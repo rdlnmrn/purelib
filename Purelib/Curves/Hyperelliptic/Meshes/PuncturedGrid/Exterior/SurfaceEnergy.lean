@@ -117,65 +117,241 @@ variable {prepared :
     charts sample}
 
 set_option genInjectivity false in
+/-- Shared radial energy allowance, polynomial bounds, and preparations for `SharedEnergy`. -/
+structure SharedEnergySetup (evaluated : Evaluation plan shared depth readingIndex)
+    (energyFloor : Nat) where
+  /-- The shared local energy allowance for the original occurrence count. -/
+  allowance : InverseRootPolynomial.Coordinate
+  /-- The single retained reciprocal polynomial bound on the original radial domain. -/
+  bounds : Charts.Reciprocal.Cap.EnergyBounds sample RootContinuation.RootRadialGeometry.domain
+  /-- The actual energy preparations for the exact original chart entries. -/
+  preparations : ChartSamples.ChartedEntry.EnergyPreparations allowance energyFloor
+    evaluated.samples.values
+
+set_option genInjectivity false in
+/-- Cached summed energy, signed endpoint terms, coarse polygon, boundary correction, and local errors for
+`SharedEnergy`. -/
+structure SharedEnergyReadings (evaluated : Evaluation plan shared depth readingIndex) where
+  /-- The cached sum of the original occurrence energy readings. -/
+  energy : InverseRootPolynomial.Gaussian
+  /-- The original signed endpoint terms in occurrence order. -/
+  endpointTerms : List InverseRootPolynomial.Gaussian
+  /-- The cached polygon summary of the original chart-block totals. -/
+  coarse : Path.IncrementArea.Summary
+    (evaluated.samples.values.map (fun value => value.chart.summary.total))
+  /-- The cached signed boundary correction including the coarse polygon. -/
+  boundary : InverseRootPolynomial.Gaussian
+  /-- The original occurrence-by-occurrence comparison errors. -/
+  errors : List InverseRootPolynomial.Gaussian
+
+set_option genInjectivity false in
+/-- Allowance-payment and shared-depth laws for `SharedEnergy`. -/
+structure SharedEnergyPreparationLaws {evaluated : Evaluation plan shared depth readingIndex}
+    (energyTarget : InverseRootPolynomial.Coordinate) {energyFloor : Nat}
+    (setup : SharedEnergySetup evaluated energyFloor) (energyDepth : Nat) : Prop where
+  /-- The allowance is the supplied energy target divided by the original count plus one. -/
+  allowance_eq : setup.allowance =
+    energyTarget / ((request.count : InverseRootPolynomial.Coordinate) + 1)
+  /-- The retained local energy allowance is positive. -/
+  allowance_positive : 0 < setup.allowance
+  /-- The original occurrence count times the allowance is strictly below the energy target. -/
+  allowance_paid :
+    (request.count : InverseRootPolynomial.Coordinate) * setup.allowance < energyTarget
+  /-- The depth is the maximum required by the original retained preparations. -/
+  depth_eq : energyDepth = setup.preparations.maximum evaluated.samples.values
+
+set_option genInjectivity false in
+/-- Cached energy, endpoint-term, boundary-correction, and discrepancy-list readback laws for `SharedEnergy`. -/
+structure SharedEnergyReadbackLaws {evaluated : Evaluation plan shared depth readingIndex}
+    {energyFloor : Nat} (setup : SharedEnergySetup evaluated energyFloor) (energyDepth : Nat)
+    (energyData : ChartSamples.ChartedEntry.EnergyData setup.allowance energyFloor energyDepth
+      evaluated.samples.values)
+    (readings : SharedEnergyReadings evaluated) : Prop where
+  /-- The cached energy is exactly the sum of the retained data values. -/
+  energy_eq : readings.energy =
+    Gaussian.Norm.Sum.Basic.gaussianSum (energyData.values evaluated.samples.values)
+  /-- The endpoint list is exactly the boundary readback of the retained energy data. -/
+  endpointTerms_eq : readings.endpointTerms =
+    energyData.boundaries evaluated.samples.values
+  /-- The boundary correction is the original endpoint-term sum plus the coarse polygon area. -/
+  boundary_eq : readings.boundary =
+    Gaussian.Norm.Sum.Basic.gaussianSum readings.endpointTerms + readings.coarse.area
+  /-- The retained errors are exactly the energy-data discrepancy list. -/
+  errors_eq : readings.errors = energyData.errors evaluated.samples.values
+  /-- The error list has the original requested occurrence count. -/
+  count_eq : readings.errors.length = request.count
+
+set_option genInjectivity false in
+/-- Lower-bound, discrepancy-sum, chart-boundary, and physical-surface comparison laws for `SharedEnergy`. -/
+structure SharedEnergyAccuracyLaws {evaluated : Evaluation plan shared depth readingIndex}
+    (energyTarget : InverseRootPolynomial.Coordinate)
+    (readings : SharedEnergyReadings evaluated) : Prop where
+  /-- The actual energy exceeds the negative supplied energy target. -/
+  lower : -energyTarget < readings.energy.im / 4
+  /-- The full signed energy discrepancy is exactly the sum of the original retained local errors. -/
+  discrepancy : readings.energy - (-evaluated.summary.area + readings.boundary) =
+    Gaussian.Norm.Sum.Basic.gaussianSum readings.errors
+  /-- The actual energy and signed chart boundary satisfy the paid original chart and local target bound. -/
+  boundary_close :
+    Gaussian.Norm.Basic.normSq (readings.energy - (-evaluated.summary.area + readings.boundary)) <
+      256 * (4 * chartTarget + target)
+  /-- The actual energy and original physical surface satisfy the combined bound with the signed endpoint correction
+  retained. -/
+  surface_close :
+    Gaussian.Norm.Basic.normSq (readings.energy -
+      (-(evaluated.original.surface.area + evaluated.original.internalArea) + readings.boundary)) <
+      2 * (256 * (4 * chartTarget + target) + 2 * (areaTarget + chartTarget))
+
+set_option genInjectivity false in
 /-- The cached shared-depth energy comparison on the exact original exterior occurrence list.
 
 The original signed endpoint terms, coarse polygon, local discrepancies and physical surface comparison remain explicit.
 -/
-structure SharedEnergy (evaluated :
-  Evaluation
-  plan shared depth readingIndex) (energyTarget : InverseRootPolynomial.Coordinate) (energyFloor : Nat)
-  where
-  /-- The shared local energy allowance for the original occurrence count. -/ allowance :
-    InverseRootPolynomial.Coordinate
-  /-- The allowance is the supplied energy target divided by the original count plus one. -/ allowance_eq : allowance =
-    energyTarget / ((request.count : InverseRootPolynomial.Coordinate) + 1)
-  /-- The retained local energy allowance is positive. -/ allowance_positive : 0 < allowance
-  /-- The original occurrence count times the allowance is strictly below the energy target. -/ allowance_paid :
-    (request.count : InverseRootPolynomial.Coordinate) * allowance < energyTarget
-  /-- The single retained reciprocal polynomial bound on the original radial domain. -/ bounds :
-    Charts.Reciprocal.Cap.EnergyBounds sample RootContinuation.RootRadialGeometry.domain
-  /-- The actual energy preparations for the exact original chart entries. -/ preparations :
-    ChartSamples.ChartedEntry.EnergyPreparations allowance energyFloor
+structure SharedEnergy (evaluated : Evaluation plan shared depth readingIndex)
+    (energyTarget : InverseRootPolynomial.Coordinate) (energyFloor : Nat) where
+  /-- Shared radial energy allowance, polynomial bounds, and preparations. -/
+  setup : SharedEnergySetup evaluated energyFloor
+  /-- The common sufficient radial refinement depth. -/
+  depth : Nat
+  /-- The shared radial mesh parameters at the retained depth. -/
+  parameters : Path.Dyadic.RadialTriangles.Parameters depth
+  /-- The actual evaluated energy data on the exact original occurrence list. -/
+  data : ChartSamples.ChartedEntry.EnergyData setup.allowance energyFloor depth
     evaluated.samples.values
-  /-- The common sufficient radial refinement depth. -/ depth : Nat
-  /-- The depth is the maximum required by the original retained preparations. -/ depth_eq : depth =
-    preparations.maximum evaluated.samples.values
-  /-- The shared radial mesh parameters at the retained depth. -/ parameters : Path.Dyadic.RadialTriangles.Parameters
-    depth
-  /-- The actual evaluated energy data on the exact original occurrence list. -/ data :
-    ChartSamples.ChartedEntry.EnergyData allowance energyFloor depth
-    evaluated.samples.values
-  /-- The cached sum of the original occurrence energy readings. -/ energy :
-    InverseRootPolynomial.Gaussian
-  /-- The cached energy is exactly the sum of the retained data values. -/ energy_eq : energy =
-    Gaussian.Norm.Sum.Basic.gaussianSum (data.values evaluated.samples.values)
-  /-- The actual energy exceeds the negative supplied energy target. -/ lower : -energyTarget < energy.im / 4
-  /-- The original signed endpoint terms in occurrence order. -/ endpointTerms : List
-    InverseRootPolynomial.Gaussian
-  /-- The endpoint list is exactly the boundary readback of the retained energy data. -/ endpointTerms_eq :
-    endpointTerms = data.boundaries evaluated.samples.values
-  /-- The cached polygon summary of the original chart-block totals. -/ coarse : Path.IncrementArea.Summary
-    (evaluated.samples.values.map (fun value => value.chart.summary.total))
-  /-- The cached signed boundary correction including the coarse polygon. -/ boundary :
-    InverseRootPolynomial.Gaussian
-  /-- The boundary correction is the original endpoint-term sum plus the coarse polygon area. -/ boundary_eq : boundary
-    = Gaussian.Norm.Sum.Basic.gaussianSum endpointTerms + coarse.area
-  /-- The original occurrence-by-occurrence comparison errors. -/ errors : List
-    InverseRootPolynomial.Gaussian
-  /-- The retained errors are exactly the energy-data discrepancy list. -/ errors_eq : errors = data.errors
-    evaluated.samples.values
-  /-- The error list has the original requested occurrence count. -/ count_eq : errors.length = request.count
-  /-- The full signed energy discrepancy is exactly the sum of the original retained local errors. -/ discrepancy :
-    energy - (-evaluated.summary.area + boundary) = Gaussian.Norm.Sum.Basic.gaussianSum errors
-  /-- The actual energy and signed chart boundary satisfy the paid original chart and local target bound. -/
-    boundary_close : Gaussian.Norm.Basic.normSq (energy - (-evaluated.summary.area + boundary)) < 256 * (4 *
-    chartTarget + target)
-  /-- The actual energy and original physical surface satisfy the combined bound with the signed endpoint correction
-    retained. -/ surface_close : Gaussian.Norm.Basic.normSq (energy - (-(evaluated.original.surface.area +
-    evaluated.original.internalArea) + boundary)) <
-    2 * (256 * (4 * chartTarget + target) + 2 * (areaTarget + chartTarget))
+  /-- Cached summed energy, signed endpoint terms, coarse polygon, boundary correction, and errors. -/
+  readings : SharedEnergyReadings evaluated
+  /-- Allowance-payment and shared-depth laws for this shared energy comparison. -/
+  preparationLaws : SharedEnergyPreparationLaws energyTarget setup depth
+  /-- Cached readback and count laws for this shared energy comparison. -/
+  readbackLaws : SharedEnergyReadbackLaws setup depth data readings
+  /-- Lower-bound, discrepancy, chart-boundary, and physical-surface accuracy laws. -/
+  accuracyLaws : SharedEnergyAccuracyLaws energyTarget readings
 
 constructive_injectivity SharedEnergy
+
+namespace SharedEnergy
+
+variable {evaluated : Evaluation plan shared depth readingIndex}
+  {energyTarget : InverseRootPolynomial.Coordinate} {energyFloor : Nat}
+
+/-- The shared local energy allowance for the original occurrence count. -/
+abbrev allowance (sharedEnergy : SharedEnergy evaluated energyTarget energyFloor) :
+    InverseRootPolynomial.Coordinate :=
+  sharedEnergy.setup.allowance
+
+/-- The allowance is the supplied energy target divided by the original count plus one. -/
+theorem allowance_eq (sharedEnergy : SharedEnergy evaluated energyTarget energyFloor) :
+    sharedEnergy.allowance =
+      energyTarget / ((request.count : InverseRootPolynomial.Coordinate) + 1) :=
+  sharedEnergy.preparationLaws.allowance_eq
+
+/-- The retained local energy allowance is positive. -/
+theorem allowance_positive (sharedEnergy : SharedEnergy evaluated energyTarget energyFloor) :
+    0 < sharedEnergy.allowance :=
+  sharedEnergy.preparationLaws.allowance_positive
+
+/-- The original occurrence count times the allowance is strictly below the energy target. -/
+theorem allowance_paid (sharedEnergy : SharedEnergy evaluated energyTarget energyFloor) :
+    (request.count : InverseRootPolynomial.Coordinate) * sharedEnergy.allowance < energyTarget :=
+  sharedEnergy.preparationLaws.allowance_paid
+
+/-- The single retained reciprocal polynomial bound on the original radial domain. -/
+abbrev bounds (sharedEnergy : SharedEnergy evaluated energyTarget energyFloor) :
+    Charts.Reciprocal.Cap.EnergyBounds sample RootContinuation.RootRadialGeometry.domain :=
+  sharedEnergy.setup.bounds
+
+/-- The actual energy preparations for the exact original chart entries. -/
+abbrev preparations (sharedEnergy : SharedEnergy evaluated energyTarget energyFloor) :
+    ChartSamples.ChartedEntry.EnergyPreparations sharedEnergy.allowance energyFloor
+      evaluated.samples.values :=
+  sharedEnergy.setup.preparations
+
+/-- The depth is the maximum required by the original retained preparations. -/
+theorem depth_eq (sharedEnergy : SharedEnergy evaluated energyTarget energyFloor) :
+    sharedEnergy.depth = sharedEnergy.preparations.maximum evaluated.samples.values :=
+  sharedEnergy.preparationLaws.depth_eq
+
+/-- The cached sum of the original occurrence energy readings. -/
+abbrev energy (sharedEnergy : SharedEnergy evaluated energyTarget energyFloor) :
+    InverseRootPolynomial.Gaussian :=
+  sharedEnergy.readings.energy
+
+/-- The cached energy is exactly the sum of the retained data values. -/
+theorem energy_eq (sharedEnergy : SharedEnergy evaluated energyTarget energyFloor) :
+    sharedEnergy.energy =
+      Gaussian.Norm.Sum.Basic.gaussianSum (sharedEnergy.data.values evaluated.samples.values) :=
+  sharedEnergy.readbackLaws.energy_eq
+
+/-- The actual energy exceeds the negative supplied energy target. -/
+theorem lower (sharedEnergy : SharedEnergy evaluated energyTarget energyFloor) :
+    -energyTarget < sharedEnergy.energy.im / 4 :=
+  sharedEnergy.accuracyLaws.lower
+
+/-- The original signed endpoint terms in occurrence order. -/
+abbrev endpointTerms (sharedEnergy : SharedEnergy evaluated energyTarget energyFloor) :
+    List InverseRootPolynomial.Gaussian :=
+  sharedEnergy.readings.endpointTerms
+
+/-- The endpoint list is exactly the boundary readback of the retained energy data. -/
+theorem endpointTerms_eq (sharedEnergy : SharedEnergy evaluated energyTarget energyFloor) :
+    sharedEnergy.endpointTerms = sharedEnergy.data.boundaries evaluated.samples.values :=
+  sharedEnergy.readbackLaws.endpointTerms_eq
+
+/-- The cached polygon summary of the original chart-block totals. -/
+abbrev coarse (sharedEnergy : SharedEnergy evaluated energyTarget energyFloor) :
+    Path.IncrementArea.Summary
+      (evaluated.samples.values.map (fun value => value.chart.summary.total)) :=
+  sharedEnergy.readings.coarse
+
+/-- The cached signed boundary correction including the coarse polygon. -/
+abbrev boundary (sharedEnergy : SharedEnergy evaluated energyTarget energyFloor) :
+    InverseRootPolynomial.Gaussian :=
+  sharedEnergy.readings.boundary
+
+/-- The boundary correction is the original endpoint-term sum plus the coarse polygon area. -/
+theorem boundary_eq (sharedEnergy : SharedEnergy evaluated energyTarget energyFloor) :
+    sharedEnergy.boundary =
+      Gaussian.Norm.Sum.Basic.gaussianSum sharedEnergy.endpointTerms + sharedEnergy.coarse.area :=
+  sharedEnergy.readbackLaws.boundary_eq
+
+/-- The original occurrence-by-occurrence comparison errors. -/
+abbrev errors (sharedEnergy : SharedEnergy evaluated energyTarget energyFloor) :
+    List InverseRootPolynomial.Gaussian :=
+  sharedEnergy.readings.errors
+
+/-- The retained errors are exactly the energy-data discrepancy list. -/
+theorem errors_eq (sharedEnergy : SharedEnergy evaluated energyTarget energyFloor) :
+    sharedEnergy.errors = sharedEnergy.data.errors evaluated.samples.values :=
+  sharedEnergy.readbackLaws.errors_eq
+
+/-- The error list has the original requested occurrence count. -/
+theorem count_eq (sharedEnergy : SharedEnergy evaluated energyTarget energyFloor) :
+    sharedEnergy.errors.length = request.count :=
+  sharedEnergy.readbackLaws.count_eq
+
+/-- The full signed energy discrepancy is exactly the sum of the original retained local errors. -/
+theorem discrepancy (sharedEnergy : SharedEnergy evaluated energyTarget energyFloor) :
+    sharedEnergy.energy - (-evaluated.summary.area + sharedEnergy.boundary) =
+      Gaussian.Norm.Sum.Basic.gaussianSum sharedEnergy.errors :=
+  sharedEnergy.accuracyLaws.discrepancy
+
+/-- The actual energy and signed chart boundary satisfy the paid original chart and local target bound. -/
+theorem boundary_close (sharedEnergy : SharedEnergy evaluated energyTarget energyFloor) :
+    Gaussian.Norm.Basic.normSq
+      (sharedEnergy.energy - (-evaluated.summary.area + sharedEnergy.boundary)) <
+      256 * (4 * chartTarget + target) :=
+  sharedEnergy.accuracyLaws.boundary_close
+
+/-- The actual energy and original physical surface satisfy the combined bound with the signed endpoint correction
+retained. -/
+theorem surface_close (sharedEnergy : SharedEnergy evaluated energyTarget energyFloor) :
+    Gaussian.Norm.Basic.normSq (sharedEnergy.energy -
+      (-(evaluated.original.surface.area + evaluated.original.internalArea) +
+        sharedEnergy.boundary)) <
+      2 * (256 * (4 * chartTarget + target) + 2 * (areaTarget + chartTarget)) :=
+  sharedEnergy.accuracyLaws.surface_close
+
+end SharedEnergy
 
 /-- The surface preparation supplies every orientation from its original
 program. Fan generation consumes the actual chart data at the shared depth. -/
@@ -282,9 +458,11 @@ program. Fan generation consumes the actual chart data at the shared depth. -/
       (Arithmetic.mul_lt_mul_of_pos_left_direct (by
           decide : (0 : InverseRootPolynomial.Coordinate) < 2)
         (Arithmetic.add_lt_add_direct boundaryClose second))
-  exact ⟨allowance, rfl, allowancePositive, allowancePaid, bounds, preparations, energyDepth, rfl, parameters, data,
-    energy, rfl, lower, endpointTerms, rfl, coarse, boundary, rfl, errors, rfl, errorCount, discrepancy, boundaryClose,
-      surfaceClose⟩
+  exact ⟨⟨allowance, bounds, preparations⟩, energyDepth, parameters, data,
+    ⟨energy, endpointTerms, coarse, boundary, errors⟩,
+    ⟨rfl, allowancePositive, allowancePaid, rfl⟩,
+    ⟨rfl, rfl, rfl, rfl, errorCount⟩,
+    ⟨lower, discrepancy, boundaryClose, surfaceClose⟩⟩
 
 end Request.ChartRequest.Plan
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceRequests.AllSurfacePreparation

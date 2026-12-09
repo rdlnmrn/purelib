@@ -3,7 +3,6 @@ module
 public import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Filling.Coordinates.BoundaryCache
 import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Geometry.Rational.Polygon.Turning.Realization
-import Purelib.Geometry.Rational.Polygon.Turning.Reversal
 import Purelib.Tactic.Ring
 import Purelib.Data.List.Map
 import Purelib.Data.Vector.Basic

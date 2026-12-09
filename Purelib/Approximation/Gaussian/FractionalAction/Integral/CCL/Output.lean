@@ -1,5 +1,5 @@
 module
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Output
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Data.CCL.Transducer.Machine.Advance
@@ -31,7 +31,7 @@ operational equivalence to the original process.
 -/
 
 namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.CCL.Output
-open Purelib.Riemann.Integration.LegendreModularMonodromy (fractionalDenominator)
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic (fractionalDenominator)
 
 /-- A ready transformed output retains the unchanged finite productivity contract. -/
 theorem ready_productive (matrix :

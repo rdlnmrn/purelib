@@ -4,7 +4,7 @@ import Purelib.Geometry.Plane.Line.Relations
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Geometry.Plane.Line.Basic
 public import Purelib.Geometry.Plane.Line.Incidence
-public import Purelib.Geometry.Plane.Line.Null
+import Purelib.Geometry.Plane.Line.Null
 import Purelib.Geometry.Plane.Line.Quadrance
 import Purelib.Geometry.Plane.Point.Basic
 public import Purelib.Geometry.Plane.Point.Quadrance

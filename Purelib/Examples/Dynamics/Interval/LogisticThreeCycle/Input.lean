@@ -23,6 +23,7 @@ import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
+import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner.AlgebraicInput
 
 /-!
 # Validated period-three input for the nonrational logistic three-cycle
@@ -654,7 +655,7 @@ private theorem distinctOfOrder {first second : CoherentNamed} (order : Strict f
 /-- Try building the complete fast `logisticInput` directly from the three 1D-isolated `RealSite`s. -/
 private def tryFastLogisticInput (_ : Unit) :
     Option ((inp : Input) × PLift (Nonempty (NamedEquivalent
-      (Horner.polynomialEval monicCubicPoly inp.first).name (Coherence.exact 0).name))) :=
+      (Horner.polynomialEval monicCubicPoly inp.first.channel).name (Coherence.exact 0).name))) :=
   match Purelib.RootIsolation.Real.tryIsolate monicCubicPoly firstSpan,
         Purelib.RootIsolation.Real.tryIsolate monicCubicPoly secondSpan,
         Purelib.RootIsolation.Real.tryIsolate monicCubicPoly thirdSpan with
@@ -720,16 +721,11 @@ private def tryFastLogisticInput (_ : Unit) :
                           exact monicSecant_normSq_I1 imgIn tIn)
                       let inp : Input :=
                         { polynomial := logistic
-                          first := s1.channel
-                          second := s2.channel
-                          third := s3.channel
-                          firstOwner := s1.owner
-                          secondOwner := s2.owner
-                          thirdOwner := s3.owner
+                          first := ⟨s1.channel, s1.owner⟩
+                          second := ⟨s2.channel, s2.owner⟩
+                          third := ⟨s3.channel, s3.owner⟩
                           firstReal := s1.real
-                          firstStep := step1
-                          secondStep := step2
-                          thirdStep := step3
+                          steps := ⟨step1, step2, step3⟩
                           firstSecondDistinct := distinctOfOrder o12 }
                       some ⟨inp, ⟨⟨s1.equation⟩⟩⟩
                     | _ => none
@@ -903,7 +899,7 @@ private def fallbackReturnsOf (mapP cubicP cofP : CoefficientPolynomial)
 /-- Fallback constructor (never called at runtime since `tryFastLogisticInput` succeeds directly). -/
 private def fallbackLogisticInput (_ : Unit) :
     (inp : Input) × PLift (Nonempty (NamedEquivalent
-      (Horner.polynomialEval monicCubicPoly inp.first).name (Coherence.exact 0).name)) := by
+      (Horner.polynomialEval monicCubicPoly inp.first.channel).name (Coherence.exact 0).name)) := by
   let ch1 := Geometric.SignBracket.channel fallbackBracket
   let real1 := Geometric.SignBracket.real fallbackBracket
   let source := Geometric.SignBracket.source fallbackBracket
@@ -964,22 +960,20 @@ private def fallbackLogisticInput (_ : Unit) :
   let eq1 : NamedEquivalent (Horner.polynomialEval monicCubicPoly ch1).name (Coherence.exact 0).name :=
     res1.equation
   exact ⟨{ polynomial := logistic
-           first := ch1
-           second := ch2
-           third := ch3
-           firstOwner := own1
-           secondOwner := ev1.output
-           thirdOwner := ev2.output
+           first := ⟨ch1, own1⟩
+           second := ⟨ch2, ev1.output⟩
+           third := ⟨ch3, ev2.output⟩
            firstReal := real1
-           firstStep := NamedEquivalent.refl ch2.name
-           secondStep := NamedEquivalent.refl ch3.name
-           thirdStep := fallbackReturnsOf mapPoly monicCubicPoly returnCofactorPoly rfl rfl rfl eq1
+           steps :=
+             ⟨NamedEquivalent.refl ch2.name,
+               NamedEquivalent.refl ch3.name,
+               fallbackReturnsOf mapPoly monicCubicPoly returnCofactorPoly rfl rfl rfl eq1⟩
            firstSecondDistinct := distinctOfOrder o12 }, ⟨⟨eq1⟩⟩⟩
 
-/-- Build `logisticInput` together with its operational `monicCubicPoly`-zero witness on `first`. -/
+/-- Build `logisticInput` together with its operational `monicCubicPoly`-zero witness on `first.channel`. -/
 private def logisticInputWithEq (_ : Unit := ()) :
     (inp : Input) × PLift (Nonempty (NamedEquivalent
-      (Horner.polynomialEval monicCubicPoly inp.first).name (Coherence.exact 0).name)) :=
+      (Horner.polynomialEval monicCubicPoly inp.first.channel).name (Coherence.exact 0).name)) :=
   match tryFastLogisticInput () with
   | some fast => fast
   | none => fallbackLogisticInput ()
@@ -994,10 +988,10 @@ nonrationality of the starting channel.
 def logisticInput (_ : Unit := ()) : Input :=
   (logisticInputWithEq ()).1
 
-/-- Operational `monicCubicPoly`-zero witness on `(logisticInput ()).first`. -/
+/-- Operational `monicCubicPoly`-zero witness on `(logisticInput ()).first.channel`. -/
 private theorem logisticInput_first_eq_zero :
     Nonempty (NamedEquivalent
-      (Horner.polynomialEval monicCubicPoly (logisticInput ()).first).name (Coherence.exact 0).name) :=
+      (Horner.polynomialEval monicCubicPoly (logisticInput ()).first.channel).name (Coherence.exact 0).name) :=
   (logisticInputWithEq ()).2.down
 
 /-- The original cubic `cycleFactor` is nonzero. -/
@@ -1073,7 +1067,7 @@ private theorem nonrational_of_monic_root (ch : CoherentNamed)
 
 /-- The base cycle channel of `logisticInput` has no exact Gaussian-rational sidecar. -/
 theorem logisticInput_first_nonrational :
-    ¬ Nonempty (RationalSidecar (logisticInput ()).first) := by
+    ¬ Nonempty (RationalSidecar (logisticInput ()).first.channel) := by
   cases logisticInput_first_eq_zero with
   | intro cubicEq => exact nonrational_of_monic_root _ (logisticInput ()).firstReal cubicEq
 

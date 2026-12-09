@@ -34,7 +34,7 @@ open Purelib.LinearAlgebra.Matrix.Basic (IntegralMatrix)
 @[expose] def Progressed {tau : CoherentNamed} {input : Provenance.Algebraic.Sidecar tau}
     {matrix : IntegralMatrix} {remaining : List IntegralMatrix}
     {request : PendingHead input matrix remaining} (observed : PendingObservation request) : Type 1 :=
-  { outcome : Run.Preflight.Outcome observed // match outcome with | .inl _ => False | .inr _ => True }
+  { outcome : Run.Preflight.Outcome observed // match outcome with | .ready .. => False | .progressed .. => True }
 
 section
 
@@ -91,13 +91,13 @@ head; source identity transports retain the original computational objects. -/
   | .active cursor => cursor
   | .deciding _ progressed => by
       match selected : progressed.val with
-      | .inl _ =>
+      | .ready .. =>
           have impossible : False := by
             have retained := progressed.property
             rw [selected] at retained
             exact retained
           exact False.elim impossible
-      | .inr ⟨_, _, resumed⟩ => exact resumed.val.cursor
+      | .progressed _ _ resumed _ _ => exact resumed.cursor
   | @Work.tailHead _ _ _ _ source same _ _ head _ childSource_eq child => by
       let current := child.current
       exact ⟨source, same, originalTail head current.original,
@@ -125,8 +125,8 @@ head; source identity transports retain the original computational objects. -/
     {request : PendingHead input matrix remaining} (observed : PendingObservation request)
     (outcome : Run.Preflight.Outcome observed) : Type 1 :=
   match selected : outcome with
-  | .inl ⟨_, next⟩ => { work : Work input (matrix :: remaining) // work = .active next.val }
-  | .inr _ =>
+  | .ready _ next _ _ => { work : Work input (matrix :: remaining) // work = .active next }
+  | .progressed .. =>
       let progressed : Progressed observed := ⟨outcome, by rw [selected]; trivial⟩
       { work : Work input (matrix :: remaining) // work = .deciding observed progressed }
 
@@ -143,11 +143,10 @@ retains the exact observed preflight and its actual suspended result. -/
   let advanced := observed.advance
   have selected : Work.PreflightWork advanced.1.val advanced.2 := by
     cases advanced.2 with
-    | inl ready =>
-        rcases ready with ⟨_, next⟩
-        exact ⟨.active next.val, rfl⟩
-    | inr pending =>
-        exact ⟨.deciding advanced.1.val ⟨.inr pending, True.intro⟩, rfl⟩
+    | ready _ next _ _ =>
+        exact ⟨.active next, rfl⟩
+    | progressed next progress resumed selectedEq resumedEq =>
+        exact ⟨.deciding advanced.1.val ⟨.progressed next progress resumed selectedEq resumedEq, True.intro⟩, rfl⟩
   exact ⟨⟨advanced, rfl⟩, selected⟩
 
 end Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.Algebraic.Execution

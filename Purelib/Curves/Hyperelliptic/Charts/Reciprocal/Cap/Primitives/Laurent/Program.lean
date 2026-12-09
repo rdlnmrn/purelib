@@ -83,33 +83,40 @@ theorem depth_ge (index : Nat) : index ≤ depth logarithmic index := by
   rewrite [logarithmic.property]
   exact Circle.Integral.Logarithmic.program_depth_ge circuit index
 
+set_option genInjectivity false in
 /-- Retain the original stage index, its actual whole logarithmic cache and the principal path built on that exact mesh.
 
 The complete supplied logarithmic programme remains a correctness-bearing
 parent. The actual path's producer identity uses the same original cached
 parameter table and the depth read from that same retained source cache.
 -/
-abbrev Model (cached : ParameterPrimitives retained circuit) :=
-  (index : Nat) ×
-    (source : { value : CertifiedProgram.CachedModel (Circle.Integral.Logarithmic.operations circuit) //
-      value = logarithmic.val.1.stage index }) ×
-      { value : PathModel // value = circuit.1.dyadicModel (coefficient cached) source.val.model.1 }
+structure Model (cached : ParameterPrimitives retained circuit) where
+  /-- The original requested stage index. -/
+  index : Nat
+  /-- The actual whole logarithmic stage cache retained at this index. -/
+  source : CertifiedProgram.CachedModel (Circle.Integral.Logarithmic.operations circuit)
+  /-- The retained logarithmic stage cache equals the supplied logarithmic programme's stage at this index. -/
+  source_eq : source = logarithmic.val.1.stage index
+  /-- The principal path model built on the exact dyadic mesh depth of the retained logarithmic cache. -/
+  path : PathModel
+  /-- The retained principal path equals the dyadic model of the cached parameter table at the source depth. -/
+  path_eq : path = circuit.1.dyadicModel (coefficient cached) source.model.1
 
 /-- The sample and allowance read the same original retained principal path. -/
 def operations (cached : ParameterPrimitives retained circuit) :
     CertifiedProgram.ModelOperations (Model logarithmic cached) where
-  sample model := model.2.2.val.integralSample
-  allowance model := model.2.2.val.aggregateAllowance
+  sample model := model.path.integralSample
+  allowance model := model.path.aggregateAllowance
 
 /-- The sample operation reads the supplied whole cache's actual retained principal path. -/
 theorem operations_sample (cached : ParameterPrimitives retained circuit) (model : Model logarithmic cached) :
-    (operations logarithmic cached).sample model = model.2.2.val.integralSample := by
+    (operations logarithmic cached).sample model = model.path.integralSample := by
   unfold operations
   rfl
 
 /-- The allowance operation reads that same supplied original principal path. -/
 theorem operations_allowance (cached : ParameterPrimitives retained circuit) (model : Model logarithmic cached) :
-    (operations logarithmic cached).allowance model = model.2.2.val.aggregateAllowance := by
+    (operations logarithmic cached).allowance model = model.path.aggregateAllowance := by
   unfold operations
   rfl
 
@@ -118,7 +125,7 @@ private def stage (cached : ParameterPrimitives retained circuit) (index : Nat) 
     CertifiedProgram.CachedModel (operations logarithmic cached) :=
   let original := logarithmic.val.1.stage index
   let actual := circuit.1.dyadicModel (coefficient cached) original.model.1
-  .canonical ⟨index, ⟨original, rfl⟩, ⟨actual, rfl⟩⟩
+  .canonical ⟨index, original, rfl, actual, rfl⟩
 
 /-- Select literal polar programme caches at the same actual supplied logarithmic depths. -/
 def polarProgram (cached : ParameterPrimitives retained circuit)
@@ -312,7 +319,7 @@ theorem build_index (cached : ParameterPrimitives retained circuit)
       NamedEquivalent program.output.name (Coherence.exact 0).name //
       value = ⟨cached.regularEdges.val.concatenate cached.regular_count,
         cached.regularEdges.val.concatenate_zero cached.regular_count⟩ })
-    (index : Nat) : ((build logarithmic cached polar regular).1.stage index).model.1 = index := by
+    (index : Nat) : ((build logarithmic cached polar regular).1.stage index).model.index = index := by
   unfold build
   rewrite [CertifiedProgram.Program.perturb_stage]
   rfl
@@ -327,7 +334,7 @@ theorem build_source (cached : ParameterPrimitives retained circuit)
       NamedEquivalent program.output.name (Coherence.exact 0).name //
       value = ⟨cached.regularEdges.val.concatenate cached.regular_count,
         cached.regularEdges.val.concatenate_zero cached.regular_count⟩ })
-    (index : Nat) : ((build logarithmic cached polar regular).1.stage index).model.2.1.val =
+    (index : Nat) : ((build logarithmic cached polar regular).1.stage index).model.source =
       logarithmic.val.1.stage index := by
   unfold build
   rewrite [CertifiedProgram.Program.perturb_stage]

@@ -62,7 +62,7 @@ open Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Fold.Basic (
 open Purelib.LinearAlgebra.Matrix.Basic (IntegralMatrix)
 open Purelib.LinearAlgebra.Matrix (matrixOfFn)
 open Purelib.LinearAlgebra.Matrix.Integral
-open Purelib.Riemann.Integration.LegendreModularMonodromy (fractionalDenominator)
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic (fractionalDenominator)
 
 example {channel : CoherentNamed} (original : Algebraic.Sidecar channel) :
     Preparation.Provenance.infer (some (.algebraic (original.pow 0))) =
@@ -254,7 +254,7 @@ example {tau : CoherentNamed} {input : Algebraic.Sidecar tau} {matrix : Integral
     {remaining : List IntegralMatrix} (request : Fold.Algebraic.Run.HeadRequest input matrix remaining) :
     request.preflight.1.val = request ∧
     request.preflight.2.val = Step.step matrix tau request.search ∧
-    request.decide.1.val = request ∧ request.decide.2.val = request.rows.step :=
+    request.decide.retained = request ∧ request.decide.result = request.rows.step :=
   ⟨rfl, rfl, rfl, rfl⟩
 
 example {tau : CoherentNamed} {input : Algebraic.Sidecar tau} {matrix : IntegralMatrix}
@@ -349,19 +349,19 @@ example {tau : CoherentNamed} {input : Algebraic.Sidecar tau} {matrix : Integral
     {remaining : List IntegralMatrix} (cursor : Fold.Algebraic.Cursor input (matrix :: remaining))
     (search : State matrix tau) (atHead : cursor.original = .head search) :
     let entry := startHead cursor search atHead
-    entry.1.val.cursor = cursor ∧ entry.1.val.search = (cursor.actualHead search atHead).val ∧
-      entry.1.val.search = search ∧
-      entry.1.val.rows = Integral.Algebraic.readRows cursor.source matrix ∧
-      entry.2.1.val.1.val = entry.1.val ∧
-      entry.2.1.val.2.val = Step.step matrix tau (cursor.actualHead search atHead).val ∧
-      entry.2.2.1.val = entry.2.1.val.advance :=
+    entry.request.cursor = cursor ∧ entry.request.search = (cursor.actualHead search atHead).val ∧
+      entry.request.search = search ∧
+      entry.request.rows = Integral.Algebraic.readRows cursor.source matrix ∧
+      entry.observed.1.val = entry.request ∧
+      entry.observed.2.val = Step.step matrix tau (cursor.actualHead search atHead).val ∧
+      entry.preflight.advanced = entry.observed.advance :=
   ⟨rfl, rfl, (cursor.actualHead search atHead).property, rfl, rfl, rfl,
-    (startHead cursor search atHead).2.2.1.property⟩
+    (startHead cursor search atHead).preflight.advanced_eq⟩
 
 example {tau : CoherentNamed} {input : Algebraic.Sidecar tau} {matrix : IntegralMatrix}
     {remaining : List IntegralMatrix} (cursor : Fold.Algebraic.Cursor input (matrix :: remaining))
     (search : State matrix tau) (atHead : cursor.original = .head search) :
-    cursor.headSearch? = some (startHead cursor search atHead).1.val.search := by
+    cursor.headSearch? = some (startHead cursor search atHead).request.search := by
   change cursor.headSearch? = some (cursor.actualHead search atHead).val
   rewrite [(cursor.actualHead search atHead).property]
   unfold Fold.Algebraic.Cursor.headSearch?
@@ -375,8 +375,8 @@ example {tau : CoherentNamed} (input : Algebraic.Sidecar tau) (matrix : Integral
     let cursor : Fold.Algebraic.Cursor input (matrix :: remaining) := ⟨input, rfl, .head search, .pending⟩
     (chooseHead cursor).1.val = cursor ∧
       (match (chooseHead cursor).2 with
-      | .inl ⟨selected, entry⟩ => selected.val = search ∧ entry.1.val.cursor = cursor ∧
-          entry.2.1.val = entry.1.val.preflight ∧ entry.2.2.1.val = entry.2.1.val.advance
+      | .inl ⟨selected, entry⟩ => selected.val = search ∧ entry.request.cursor = cursor ∧
+          entry.observed = entry.request.preflight ∧ entry.preflight.advanced = entry.observed.advance
       | .inr _ => False) :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
@@ -512,7 +512,8 @@ example {tau : CoherentNamed} {input : Algebraic.Sidecar tau} {matrix : Integral
     (progress : Name.Coherent.Refinement.State.Progress observed.1.val.search next)
     (resumed : { value : Fold.Algebraic.Run.HeadRequest input matrix remaining //
       observed.2.val = .progressed next progress ∧ value = observed.1.val.resume next }) :
-    let progressed : Progressed observed := ⟨.inr ⟨next, progress, resumed⟩, True.intro⟩
+    let progressed : Progressed observed :=
+      ⟨.progressed next progress resumed.val resumed.property.1 resumed.property.2, True.intro⟩
     (Work.deciding observed progressed).current.original = .head next ∧
       (Work.deciding observed progressed).current.source = observed.1.val.cursor.source := by
   change resumed.val.cursor.original = .head next ∧ resumed.val.cursor.source = observed.1.val.cursor.source
@@ -622,7 +623,7 @@ example {tau : CoherentNamed} {input : Algebraic.Sidecar tau} {matrix : Integral
     (selected : (progressedRequest progressed).rows.step = .error obstruction) :
     let work := Work.deciding observed progressed
     let result := resolveHead work
-    ∃ zero : Zero work, result.1.val = work ∧ result.2.2.val = .error obstruction ∧
+    ∃ zero : Zero work, result.1.val = work ∧ result.2.result = .error obstruction ∧
       zero = .head observed progressed (progressedRequest progressed).decide ⟨obstruction, selected⟩ :=
   ⟨.head observed progressed (progressedRequest progressed).decide ⟨obstruction, selected⟩, rfl, selected, rfl⟩
 
@@ -630,13 +631,13 @@ end ExecutionWork
 
 example : (match (affineHeadRequest
     (Algebraic.Sidecar.ofRational (RationalSidecar.exact (-1)))).decide.advance.2 with
-  | .inr _ => true
-  | .inl _ => false) = true := rfl
+  | .zero .. => true
+  | .ready .. => false) = true := rfl
 
 example : (match (affineHeadRequest
     (Algebraic.Sidecar.ofRational (RationalSidecar.exact 0))).decide.advance.2 with
-  | .inr _ => false
-  | .inl _ => true) = true := rfl
+  | .zero .. => false
+  | .ready .. => true) = true := rfl
 
 section
 
@@ -665,25 +666,25 @@ example (combined : Fold.Algebraic.SearchPreparation search) :
 example (payload : Execution.CombinedPayload tau matrix remaining)
     (same : Fold.State.CursorPayload.combined payload =
       Fold.Algebraic.actionCombined (Fold.Algebraic.headAction head) tail search)
-    (transition : Fold.Step.CombinedTransition tau matrix remaining payload.1 payload.2.1 payload.2.2) :
+    (transition : Fold.Step.CombinedTransition tau matrix remaining payload.head payload.tail payload.search) :
     let actual := Execution.advanceCombinedHead input rfl head childSource childSource_eq
       child nested tail finished search payload same transition
-    actual.val.source = input ∧ actual.val.original = transition.2.2.val :=
+    actual.val.source = input ∧ actual.val.original = transition.next :=
   (Execution.advanceCombinedHead input rfl head childSource childSource_eq
     child nested tail finished search payload same transition).property
 
 example (payload : Execution.CombinedPayload tau matrix remaining)
     (same : Fold.State.CursorPayload.combined payload =
       Fold.Algebraic.actionCombined (Fold.Algebraic.headAction head) tail search)
-    (transition : Fold.Step.CombinedTransition tau matrix remaining payload.1 payload.2.1 payload.2.2)
-    (next : State transition.1.val.matrix tau)
-    (progress : Name.Coherent.Refinement.State.Progress transition.1.val.search next)
-    (observed : transition.2.1.val = .progressed next progress) :
+    (transition : Fold.Step.CombinedTransition tau matrix remaining payload.head payload.tail payload.search)
+    (next : State transition.actual.matrix tau)
+    (progress : Name.Coherent.Refinement.State.Progress transition.actual.search next)
+    (observed : transition.result = .progressed next progress) :
     (Execution.advanceCombinedHead input rfl head childSource childSource_eq
       child nested tail finished search payload same transition).val.original =
-      .combined ⟨payload.1, payload.2.1, { transition.1.val with search := next }⟩ := by
+      .combined ⟨payload.head, payload.tail, { transition.actual with search := next }⟩ := by
   rw [(Execution.advanceCombinedHead input rfl head childSource childSource_eq
-    child nested tail finished search payload same transition).property.2, transition.2.2.property, observed]
+    child nested tail finished search payload same transition).property.2, transition.next_eq, observed]
   rfl
 
 end
@@ -713,29 +714,29 @@ example (combined : Fold.Algebraic.SearchPreparation search) :
     (Fold.Algebraic.Cursor.ofReadyPreparation input rows action action_eq childSource childSource_eq child nested tail
       finished search combined).cache =
       Fold.Algebraic.Cache.readyPrepared rows action action_eq childSource childSource_eq child nested tail
-        finished search combined := rfl
+        finished ⟨search, combined⟩ := rfl
 
 example (payload : Execution.CombinedPayload tau matrix remaining)
     (same : Fold.State.CursorPayload.combined payload = Fold.Algebraic.actionCombined action tail search)
-    (transition : Fold.Step.CombinedTransition tau matrix remaining payload.1 payload.2.1 payload.2.2) :
+    (transition : Fold.Step.CombinedTransition tau matrix remaining payload.head payload.tail payload.search) :
     let actual := Execution.advanceCombinedPreparation input rfl rows action action_eq
       childSource childSource_eq child nested tail finished search payload same transition
-    actual.val.source = input ∧ actual.val.original = transition.2.2.val :=
+    actual.val.source = input ∧ actual.val.original = transition.next :=
   (Execution.advanceCombinedPreparation input rfl rows action action_eq
     childSource childSource_eq child nested tail finished search payload same transition).property
 
 example (payload : Execution.CombinedPayload tau matrix remaining)
     (same : Fold.State.CursorPayload.combined payload = Fold.Algebraic.actionCombined action tail search)
-    (transition : Fold.Step.CombinedTransition tau matrix remaining payload.1 payload.2.1 payload.2.2)
-    (next : State transition.1.val.matrix tau)
-    (progress : Name.Coherent.Refinement.State.Progress transition.1.val.search next)
-    (observed : transition.2.1.val = .progressed next progress) :
+    (transition : Fold.Step.CombinedTransition tau matrix remaining payload.head payload.tail payload.search)
+    (next : State transition.actual.matrix tau)
+    (progress : Name.Coherent.Refinement.State.Progress transition.actual.search next)
+    (observed : transition.result = .progressed next progress) :
     (Execution.advanceCombinedPreparation input rfl rows action action_eq
       childSource childSource_eq child nested tail finished search payload same transition).val.original =
-      .combined ⟨payload.1, payload.2.1, { transition.1.val with search := next }⟩ := by
+      .combined ⟨payload.head, payload.tail, { transition.actual with search := next }⟩ := by
   rw [(Execution.advanceCombinedPreparation input rfl rows action action_eq
     childSource childSource_eq child nested tail finished search payload same transition).property.2,
-    transition.2.2.property, observed]
+    transition.next_eq, observed]
   rfl
 
 end
@@ -844,7 +845,7 @@ private def combinedCacheKind {tau : CoherentNamed} {input : Algebraic.Sidecar t
       Fold.Algebraic.SearchPreparation search) :=
   match cache with
   | .readyHead _ _ _ _ _ _ _ search combined => some ⟨search, combined⟩
-  | .readyPrepared _ _ _ _ _ _ _ _ _ search combined => some ⟨search, combined⟩
+  | .readyPrepared _ _ _ _ _ _ _ _ _ ready => some ⟨ready.search, ready.combined⟩
   | _ => none
 
 /-- Check the bounded transition from an attached, completed suffix. -/
@@ -991,7 +992,7 @@ private def originalComparison {first second : CoherentNamed}
                   let prepared := CommonSource.prepareComparison
                     first.view.input second.view.input first.view.root second.view.root firstStart secondStart
                     inspectInitial inspectLocal
-                  Compared.ofIntrinsic left right firstStart secondStart ⟨first, second, ⟨prepared, rfl⟩⟩ inspectBound
+                  Compared.ofIntrinsic left right firstStart secondStart ⟨first, second, prepared, rfl⟩ inspectBound
 
 
 -- Compare complete retained records at arbitrary request bits and original owners.

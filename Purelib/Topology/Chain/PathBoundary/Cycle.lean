@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Topology.Chain.PathBoundary
-public import Purelib.Data.Fin.Bijection.Orbit
+import Purelib.Data.Fin.Bijection.Orbit
 public import Purelib.Data.Fin.Bijection.Decomposition
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Permutation
@@ -55,19 +55,6 @@ theorem componentPath {count : Nat} {permutation : Bijection count count}
   have path := PathBoundary.pathEndpoints_ofFn id permutation.forward row adjacent
   rw [rows, original] at path
   exact (path.castStart start).castFinish finish
-
-/-- Replace each original occurrence by an exact path between the same mapped endpoints. -/
-theorem PathEndpoints.flatMap {Vertex Label ImageVertex ImageLabel : Type}
-    {first last : Label → Vertex} {imageFirst imageLast : ImageLabel → ImageVertex}
-    {word : List Label} {start finish : Vertex}
-    (path : PathEndpoints first last word start finish)
-    (point : Vertex → ImageVertex) (expand : Label → List ImageLabel)
-    (localPath : ∀ label,
-      PathEndpoints imageFirst imageLast (expand label) (point (first label)) (point (last label))) :
-    PathEndpoints imageFirst imageLast (word.flatMap expand) (point start) (point finish) := by
-  induction path with
-  | nil => exact .nil _
-  | @cons label _ _ _ retained => exact (localPath label).append retained
 
 /-- The directed path balances its two endpoint occurrence lists with its original outer endpoints. -/
 theorem PathEndpoints.endpointPerm {Vertex Label : Type} {first last : Label → Vertex}

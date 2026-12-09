@@ -23,7 +23,7 @@ private def d : Canonical := ⟨0, 2⟩
 
 /-- The second diagonal starts at the actual old-diagonal midpoint. -/
 private def atSecondStart : DiagonalCrossing a b c d :=
-  ⟨b, 1 / 2, 0, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨b, ⟨1 / 2, by decide, by decide, by decide⟩, ⟨0, by decide, by decide, by decide⟩⟩
 
 /-- Equal positive weights select a point in the first new face. -/
 private def firstInside : InteriorPoint (point a) (point b) (point d) :=
@@ -46,7 +46,7 @@ example := atSecondStart.classifySecondNew (by decide) secondInside
 
 /-- Reversing the second diagonal gives its other endpoint and the opposite orientation. -/
 private def atSecondEnd : DiagonalCrossing a d c b :=
-  ⟨b, 1 / 2, 1, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨b, ⟨1 / 2, by decide, by decide, by decide⟩, ⟨1, by decide, by decide, by decide⟩⟩
 
 private def reversedFirstInside : InteriorPoint (point a) (point d) (point b) :=
   InteriorPoint.ofWeights _ _ _ (1 / 2) (1 / 4) (1 / 4)
@@ -66,7 +66,7 @@ private def top : Canonical := ⟨0, 2⟩
 
 /-- The first old-diagonal endpoint is the crossing; the second new face is nonzero. -/
 private def atFirstStart : DiagonalCrossing a left top right :=
-  ⟨a, 0, 1 / 2, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨a, ⟨0, by decide, by decide, by decide⟩, ⟨1 / 2, by decide, by decide, by decide⟩⟩
 
 private def startInside : InteriorPoint (point left) (point top) (point right) :=
   InteriorPoint.ofWeights _ _ _ (1 / 2) (1 / 4) (1 / 4)
@@ -76,7 +76,7 @@ example := atFirstStart.classifySecondNew (by decide) startInside
 
 /-- The last old-diagonal endpoint is the crossing; the first new face is nonzero. -/
 private def atFirstEnd : DiagonalCrossing top left a right :=
-  ⟨a, 1, 1 / 2, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨a, ⟨1, by decide, by decide, by decide⟩, ⟨1 / 2, by decide, by decide, by decide⟩⟩
 
 private def endInside : InteriorPoint (point top) (point left) (point right) :=
   InteriorPoint.ofWeights _ _ _ (1 / 2) (1 / 4) (1 / 4)
@@ -86,7 +86,7 @@ example := atFirstEnd.classifyFirstNew (by decide) endInside
 
 /-- The same endpoint crossing with the new diagonal reversed has the opposite orientation. -/
 private def atFirstStartReverse : DiagonalCrossing a right top left :=
-  ⟨a, 0, 1 / 2, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨a, ⟨0, by decide, by decide, by decide⟩, ⟨1 / 2, by decide, by decide, by decide⟩⟩
 
 private def startInsideReverse : InteriorPoint (point right) (point top) (point left) :=
   InteriorPoint.ofWeights _ _ _ (1 / 2) (1 / 4) (1 / 4)
@@ -95,7 +95,7 @@ private def startInsideReverse : InteriorPoint (point right) (point top) (point 
 example := atFirstStartReverse.classifySecondNew (by decide) startInsideReverse
 
 private def atFirstEndReverse : DiagonalCrossing top right a left :=
-  ⟨a, 1, 1 / 2, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨a, ⟨1, by decide, by decide, by decide⟩, ⟨1 / 2, by decide, by decide, by decide⟩⟩
 
 private def endInsideReverse : InteriorPoint (point top) (point right) (point left) :=
   InteriorPoint.ofWeights _ _ _ (1 / 2) (1 / 4) (1 / 4)
@@ -108,7 +108,7 @@ private def squareC : Canonical := ⟨2, 2⟩
 
 /-- The two square diagonals meet strictly at their common original midpoint. -/
 private def squareCrossing : DiagonalCrossing a squareB squareC d :=
-  ⟨⟨1, 1⟩, 1 / 2, 1 / 2, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨⟨1, 1⟩, ⟨1 / 2, by decide, by decide, by decide⟩, ⟨1 / 2, by decide, by decide, by decide⟩⟩
 
 /-- This strict new-face point is on the original diagonal. -/
 private def squareFirstInside : InteriorPoint (point a) (point squareB) (point d) :=

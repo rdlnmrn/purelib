@@ -9,7 +9,6 @@ import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Rat.Linear
 import Purelib.Geometry.Space.Tetrahedron.Fiber.Stability
-import Purelib.Topology.Chain.PathBoundary.Cycle
 
 /-! # The attached common-chart connection word of an original closed trim orbit -/
 

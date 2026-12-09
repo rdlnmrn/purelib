@@ -287,22 +287,29 @@ theorem cornerSources_point (bank : face.CornerSources (canonical := canonical) 
       ⟨(face.directions position).value.re, (face.directions position).value.im⟩ :=
   (bank.get position).arc.point_eq
 
+set_option genInjectivity false in
 /-- Two actual intermediate products and their source reading retain the three original face observations.
 
 The reading equation records the original corner order. Its comparison is
 derived from actual product paths and the original triangle dissection;
 it is not a desired source-balance premise.
 -/
-abbrev TriangleSources (bank : face.CornerSources (canonical := canonical) (comparison := comparison)
-    (outputs := outputs) (period := period) (denominator := denominator)) :=
-  (_joined : canonical.TurnObservation (Lifted.compose (face.cornerTurn 0) (face.cornerTurn 1))
-    comparison outputs period denominator) ×
-  (_total : canonical.TurnObservation
+structure TriangleSources (bank : face.CornerSources (canonical := canonical) (comparison := comparison)
+    (outputs := outputs) (period := period) (denominator := denominator)) where
+  /-- The same actual first intermediate product observation without reconstructing its source. -/
+  joined : canonical.TurnObservation (Lifted.compose (face.cornerTurn 0) (face.cornerTurn 1))
+    comparison outputs period denominator
+  /-- The same actual completed three-corner product observation. -/
+  total : canonical.TurnObservation
     (Lifted.compose (Lifted.compose (face.cornerTurn 0) (face.cornerTurn 1)) (face.cornerTurn 2))
-    comparison outputs period denominator) ×
-  (reading : CoherentNamed) ×
-  { _meaning : NamedEquivalent reading.name (CoherentNamed.Coherence.exact (1 / 2)).name //
-    reading = CoherentNamed.add (CoherentNamed.add (bank.get 0).reading (bank.get 1).reading) (bank.get 2).reading }
+    comparison outputs period denominator
+  /-- The retained ordered sum of the three original corner source readings. -/
+  reading : CoherentNamed
+  /-- The actual ordered three-corner source reading is one half in this original face's own period units. -/
+  half_unit : NamedEquivalent reading.name (CoherentNamed.Coherence.exact (1 / 2)).name
+  /-- The retained scalar reading adds the three same original source observations in their cyclic face order. -/
+  reading_eq :
+    reading = CoherentNamed.add (CoherentNamed.add (bank.get 0).reading (bank.get 1).reading) (bank.get 2).reading
 
 /-- Derive one half of the same face's normalized source unit through its actual two geometric corner products. -/
 def triangleSources
@@ -335,33 +342,7 @@ def triangleSources
       (CoherentNamed.Coherence.exact (1 / 2)).name) halfMeaning (total.cast_reading face.cornerTurns_halfTurn)
   let meaning := (coherentAdd_respects leftReading joined.reading (bank.get 2).reading (bank.get 2).reading first
     (NamedEquivalent.refl (bank.get 2).reading.name)).trans (next.trans actualHalf)
-  exact ⟨joined, total, reading, ⟨meaning, rfl⟩⟩
-
-namespace TriangleSources
-
-variable {face : Face owner index data}
-  {bank : face.CornerSources (canonical := canonical) (comparison := comparison)
-    (outputs := outputs) (period := period) (denominator := denominator)}
-
-/-- Read the same actual first intermediate product observation without reconstructing its source. -/
-@[expose] def joined (actual : face.TriangleSources bank) := actual.1
-
-/-- Read the same actual completed three-corner product observation. -/
-@[expose] def total (actual : face.TriangleSources bank) := actual.2.1
-
-/-- Read the retained ordered sum of the three original corner source readings. -/
-@[expose] def reading (actual : face.TriangleSources bank) := actual.2.2.1
-
-/-- The retained scalar reading adds the three same original source observations in their cyclic face order. -/
-theorem reading_eq (actual : face.TriangleSources bank) :
-    actual.reading = CoherentNamed.add (CoherentNamed.add (bank.get 0).reading (bank.get 1).reading)
-      (bank.get 2).reading := actual.2.2.2.property
-
-/-- The actual ordered three-corner source reading is one half in this original face's own period units. -/
-def half_unit (actual : face.TriangleSources bank) :
-    NamedEquivalent actual.reading.name (CoherentNamed.Coherence.exact (1 / 2)).name := actual.2.2.2.val
-
-end TriangleSources
+  exact ⟨joined, total, reading, meaning, rfl⟩
 
 end Purelib.Geometry.Surfaces.Triangulation.Face
 

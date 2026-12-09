@@ -1,6 +1,6 @@
 module
 
-public import TestPurelib.Topology.Surface.Torus
+import TestPurelib.Topology.Surface.Torus
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam
 import Purelib.Geometry.Surfaces.Triangulation.Realization
 import Purelib.Geometry.Surfaces.Triangulation.Face
@@ -11,7 +11,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Surfaces.Triangulation.Face.Isometry
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Filling
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Holonomy
-public import Purelib.Geometry.Surfaces.Triangulation.Turning.Vertex
+import Purelib.Geometry.Surfaces.Triangulation.Turning.Vertex
 import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Frame
 import Purelib.Geometry.Rational.Polygon.Turning.Realization
 import Purelib.Geometry.Rational.Polygon.Turning.Reversal
@@ -59,7 +59,7 @@ private def secondPoints : VectorData (Point Rational) 3 := vectorOfFn fun posit
   if position.val = 0 then ⟨0, 0⟩ else if position.val = 1 then ⟨1, 1⟩ else ⟨0, 1⟩
 
 /-- Retain every original periodic face input in its unchanged original ordered occurrence bank. -/
-public def inputs : VectorData FaceData 18 := vectorOfFn fun index =>
+private def inputs : VectorData FaceData 18 := vectorOfFn fun index =>
   if index.val % 2 = 0 then ⟨form, firstPoints⟩ else ⟨form, secondPoints⟩
 
 /-- Each original periodic face passes its own actual metric preparation. -/
@@ -114,7 +114,7 @@ private theorem matched (cell : Fin Surface.Torus.owner.internalEdges.length) :
   exact table_matches cell
 
 /-- Adopt the same original torus face bank and its actual periodic seam equalities. -/
-public def realization : Realization Surface.Torus.surface inputs := Realization.ofBank bank matched
+private def realization : Realization Surface.Torus.surface inputs := Realization.ofBank bank matched
 
 /-- The retained original torus realization is the same successful executable procedure result. -/
 private theorem original_preparation : Realization.prepare Surface.Torus.surface inputs = .realization realization :=
@@ -127,10 +127,10 @@ private theorem parameter (index : Fin 18) : (inputs index).form.determinant = 1
   split <;> decide
 
 /-- Retain the original unit-factor bank for the common Gaussian parameter. -/
-public def common : CommonParameter realization.bank 1 := CommonParameter.ofConstant (by decide) parameter
+private def common : CommonParameter realization.bank 1 := CommonParameter.ofConstant (by decide) parameter
 
 /-- The actual intrinsic torus defect total evaluates to the zero lift from its independent Euler count. -/
-public theorem total_zero : (Expression.totalContribution (orders := Surface.Torus.orders)
+private theorem total_zero : (Expression.totalContribution (orders := Surface.Torus.orders)
       (realization := realization.bank)).evaluate common =
     Lifted.zero common.positive := by
   have original := common.gaussBonnet (CornerEnumeration.ofManifold Surface.Torus.surface)
@@ -139,7 +139,7 @@ public theorem total_zero : (Expression.totalContribution (orders := Surface.Tor
   exact original
 
 /-- The actual evaluated torus defect has zero signed winding. -/
-public theorem total_winding :
+private theorem total_winding :
     ((Expression.totalContribution (orders := Surface.Torus.orders)
       (realization := realization.bank)).evaluate common).winding = 0 :=
   congrArg Lifted.winding total_zero

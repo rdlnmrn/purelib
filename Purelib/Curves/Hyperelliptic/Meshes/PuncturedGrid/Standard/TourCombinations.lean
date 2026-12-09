@@ -274,32 +274,50 @@ namespace TourCombinations.StandardTours.IntersectionBank
 variable {integral : Cut.IntegralPairing.CutBoundaryWord lifted.cutBoundaryWord}
 
 set_option genInjectivity false in
+/-- Exact loop, original-walk, combination and concatenation laws for `BShear`. -/
+structure BShearLaws (bank : TourIntersection.IntersectionBank lifted integral)
+    (target : Fin genus) (weights : Data.Vector Int genus)
+    (based : Vector.DependentVector
+      (fun index : Fin genus => StandardTours.Pair.BasedA
+        (bank.rows.get index).pair (bank.rows.get target).pair.anchor))
+    (loops : Data.Vector
+      (Vertex.VertexWalk lifted.vertices lifted.edges (bank.rows.get target).pair.anchor
+        (bank.rows.get target).pair.anchor) genus)
+    (original additions corrected : Vertex.VertexWalk lifted.vertices lifted.edges
+      (bank.rows.get target).pair.anchor (bank.rows.get target).pair.anchor) : Prop where
+  /-- Each cached loop is the exact corresponding retained rebased loop. -/
+  loops_eq : ∀ index, loops index = (based.get index).loop
+  /-- The retained original walk is exactly the selected row's B walk. -/
+  original_eq : original = (bank.rows.get target).pair.bVertexWalk
+  /-- The additions are the exact original finite weighted combination. -/
+  additions_eq : additions = Combinations.combination (StandardTours.reference base) loops weights
+  /-- The corrected walk is the exact original concatenation. -/
+  corrected_eq : corrected = original.append additions
+
+set_option genInjectivity false in
 /-- Cache every based A loop and the literal signed concatenation. The
 original B word and the source-row identities remain available to clients. -/
 structure BShear (bank : TourIntersection.IntersectionBank lifted integral)
-  (target : Fin genus)
-    (weights : Data.Vector Int genus) where
-  /-- The actual original A loops rebased by retained sheet-aware connectors. -/ based : Vector.DependentVector
+    (target : Fin genus) (weights : Data.Vector Int genus) where
+  /-- The actual original A loops rebased by retained sheet-aware connectors. -/
+  based : Vector.DependentVector
     (fun index : Fin genus => StandardTours.Pair.BasedA
-    (bank.rows.get index).pair (bank.rows.get target).pair.anchor)
-  /-- The cached vector of original rebased A loops. -/ loops : Data.Vector
+      (bank.rows.get index).pair (bank.rows.get target).pair.anchor)
+  /-- The cached vector of original rebased A loops. -/
+  loops : Data.Vector
     (Vertex.VertexWalk lifted.vertices lifted.edges (bank.rows.get target).pair.anchor
       (bank.rows.get target).pair.anchor) genus
-  /-- Each cached loop is the exact corresponding retained rebased loop. -/ loops_eq : ∀ index, loops index = (based.get
-    index).loop
-  /-- The actual original B walk at the target anchor. -/ original : Vertex.VertexWalk
+  /-- The actual original B walk at the target anchor. -/
+  original : Vertex.VertexWalk
     lifted.vertices lifted.edges (bank.rows.get target).pair.anchor (bank.rows.get target).pair.anchor
-  /-- The retained original walk is exactly the selected row's B walk. -/ original_eq : original = (bank.rows.get
-    target).pair.bVertexWalk
-  /-- The actual signed concatenation of the retained A loops. -/ additions : Vertex.VertexWalk
+  /-- The actual signed concatenation of the retained A loops. -/
+  additions : Vertex.VertexWalk
     lifted.vertices lifted.edges (bank.rows.get target).pair.anchor (bank.rows.get target).pair.anchor
-  /-- The additions are the exact original finite weighted combination. -/ additions_eq : additions =
-    Combinations.combination
-    (StandardTours.reference base) loops weights
-  /-- The actual retained original B walk followed by its signed A additions. -/ corrected :
-    Vertex.VertexWalk lifted.vertices lifted.edges (bank.rows.get target).pair.anchor
+  /-- The actual retained original B walk followed by its signed A additions. -/
+  corrected : Vertex.VertexWalk lifted.vertices lifted.edges (bank.rows.get target).pair.anchor
     (bank.rows.get target).pair.anchor
-  /-- The corrected walk is the exact original concatenation. -/ corrected_eq : corrected = original.append additions
+  /-- Exact loop, original-walk, combination and concatenation laws for this B shear. -/
+  laws : BShearLaws bank target weights based loops original additions corrected
 
 constructive_injectivity BShear
 
@@ -308,6 +326,26 @@ namespace BShear
 variable {bank : TourIntersection.IntersectionBank lifted integral} {target
   : Fin genus}
   {weights : Data.Vector Int genus}
+
+/-- Each cached loop is the exact corresponding retained rebased loop. -/
+theorem loops_eq (shear : BShear bank target weights) :
+    ∀ index, shear.loops index = (shear.based.get index).loop :=
+  shear.laws.loops_eq
+
+/-- The retained original walk is exactly the selected row's B walk. -/
+theorem original_eq (shear : BShear bank target weights) :
+    shear.original = (bank.rows.get target).pair.bVertexWalk :=
+  shear.laws.original_eq
+
+/-- The additions are the exact original finite weighted combination. -/
+theorem additions_eq (shear : BShear bank target weights) :
+    shear.additions = Combinations.combination (StandardTours.reference base) shear.loops weights :=
+  shear.laws.additions_eq
+
+/-- The corrected walk is the exact original concatenation. -/
+theorem corrected_eq (shear : BShear bank target weights) :
+    shear.corrected = shear.original.append shear.additions :=
+  shear.laws.corrected_eq
 
 /-- Cache every original A loop at the target B anchor and form the literal retained signed concatenation. -/
 @[expose] def build (bank : TourIntersection.IntersectionBank lifted
@@ -322,7 +360,8 @@ variable {bank : TourIntersection.IntersectionBank lifted integral} {target
   let original := (bank.rows.get target).pair.bVertexWalk
   let additions := Combinations.combination
     (StandardTours.reference base) loops weights
-  ⟨based, loops, Vector.Basic.vectorOfFn_apply _, original, rfl, additions, rfl, original.append additions, rfl⟩
+  ⟨based, loops, original, additions, original.append additions,
+    ⟨Vector.Basic.vectorOfFn_apply _, rfl, rfl, rfl⟩⟩
 
 /-- The actual corrected B walk reads as the original B value plus the finite integer-weighted original A values. -/
 theorem value (shear :

@@ -1,9 +1,11 @@
 module
 
+import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Curvature
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Curvature.Reading
 public import Purelib.Geometry.Surfaces.Implicit.Curvature.Period.GaussMap
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Nat.Order
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Integration.Partition.Interval.Reading
 import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift.Tangent.Frame
 
@@ -101,8 +103,9 @@ public theorem period_sign_gaussMap (sample : Sample seed jet quarter extraDepth
       (sample.lift.chartTangent 0 time) (sample.lift.chartTangent 1 time) (jet.hessian 2 sample.crossing.point)) := by
   have interior := sample.crossing.clock_interior (Nat.le_add_right sample.lift.interiorDepth extraDepth)
   rw [← sample.gaussMapPeriod_eq auxiliary]
-  exact GaussMap.periodDensity_sign _ _ _ _ _ _ sample.gradient_clock_pos
-    (sample.lift.chartFrame_pos _ interior.1 interior.2)
+  exact GaussMap.periodDensity_sign _ _ _ _ _ _
+    (Purelib.Data.Rat.Fraction.Order.Arithmetic.mul_pos_direct (sample.lift.chartFrame_pos _ interior.1 interior.2)
+      sample.gradient_clock_pos)
 
 /-- The original quarter fold equals the Gauss-map reading at the same ordered auxiliary tags. -/
 public theorem quarterRead_eq_gaussMap (sample : Sample seed jet quarter extraDepth scale chord) :

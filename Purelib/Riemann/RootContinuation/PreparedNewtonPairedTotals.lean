@@ -26,7 +26,6 @@ import Purelib.Integration.Path.PairedAreaBlocks
 import Purelib.Integration.Path.PairedIncrementArea
 public import Purelib.Riemann.RootContinuation.PreparedNewtonPairedBudget
 import Purelib.RootIsolation.Newton.Band.Basic
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Paths.PreparedClearPathModels
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Data.Rat.Fraction.Order.Basic

@@ -10,7 +10,7 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
-import Purelib.RootIsolation.SquareRoot.Grid.Branch.Location
+import Purelib.RootIsolation.Grid.Branch.Location
 public import Purelib.Curves.Hyperelliptic.Branches.BranchCellBankReplay
 public import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Mathlib.Algebra.Ring.Defs
@@ -51,9 +51,9 @@ open Purelib.Riemann
 
 open Purelib.Riemann.Meshes
 
-open Purelib.RootIsolation.SquareRoot.Grid.Branch
+open Purelib.RootIsolation.Grid.Branch
 
-open Purelib.RootIsolation.SquareRoot.Grid.Branch.Location
+open Purelib.RootIsolation.Grid.Branch.Location
 
 @[expose] public section
 
@@ -68,7 +68,7 @@ open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank FramedBranchCellBank)
 open Purelib.Curves.Hyperelliptic.Branches.BranchCellBank (BranchCellRow)
 open Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding (state state_strict_cell)
 open _root_.Purelib.Polynomial.Geometry.Grid.FromStates (ofStates_x_bounds ofStates_y_bounds)
-open Purelib.RootIsolation.SquareRoot.Grid.Branch.Location (BranchBudget BranchLocation)
+open Purelib.RootIsolation.Grid.Branch.Location (BranchBudget BranchLocation)
 open _root_.Purelib.Polynomial.Geometry.Grid.FramedClearGrid (FramedExtension)
 open Purelib.Riemann.Meshes (FramedPuncturedGrid)
 

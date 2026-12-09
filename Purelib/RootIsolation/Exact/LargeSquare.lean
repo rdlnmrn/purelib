@@ -69,7 +69,7 @@ def isolateSymmetric
 
 /-- Exact isolation on the coefficient-computed constructive large square. -/
 def isolateLargeSquare
-    {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
+    {p : Basic.CanonicalCoefficients.CoefficientPolynomial}
     (degreeAtLeastTwo : 2 ≤ p.natDegree)
     (squarefree : Squarefree.Basic.SquarefreeCertificate p)
     {degreeBound : Nat}
@@ -93,7 +93,7 @@ def isolateLargeSquare
 
 /-- Each coefficient-square isolation track retains its actual complete original Newton constructor. -/
 theorem isolateLargeSquare_tracks_origin
-    {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
+    {p : Basic.CanonicalCoefficients.CoefficientPolynomial}
     (degreeAtLeastTwo : 2 ≤ p.natDegree)
     (squarefree : Squarefree.Basic.SquarefreeCertificate p) {degreeBound : Nat}
     (elimination : AxisSafeCuts.AxisEliminationCertificate p degreeBound)
@@ -105,7 +105,7 @@ theorem isolateLargeSquare_tracks_origin
 
 /-- A degree-indexed original coefficient-square root uses that same cached elimination refiner pointwise. -/
 theorem isolateLargeSquare_trackAt_refine
-    {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
+    {p : Basic.CanonicalCoefficients.CoefficientPolynomial}
     (degreeAtLeastTwo : 2 ≤ p.natDegree)
     (squarefree : Squarefree.Basic.SquarefreeCertificate p) {degreeBound : Nat}
     (elimination : AxisSafeCuts.AxisEliminationCertificate p degreeBound)
@@ -139,7 +139,7 @@ namespace Purelib.RootIsolation.Exact.LargeSquare
 
 /-- Every original large-square isolation track retains the exact Newton refinement function. -/
 theorem isolateLargeSquare_refine
-    {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
+    {p : Basic.CanonicalCoefficients.CoefficientPolynomial}
     (degreeAtLeastTwo : 2 ≤ p.natDegree)
     (squarefree : Squarefree.Basic.SquarefreeCertificate p) {degreeBound : Nat}
     (elimination : AxisSafeCuts.AxisEliminationCertificate p degreeBound) :
@@ -151,7 +151,7 @@ theorem isolateLargeSquare_refine
 
 /-- The original large-square isolation output retains the coefficient-computed large square as its exact support. -/
 theorem isolateLargeSquare_support
-    {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
+    {p : Basic.CanonicalCoefficients.CoefficientPolynomial}
     (degreeAtLeastTwo : 2 ≤ p.natDegree)
     (squarefree : Squarefree.Basic.SquarefreeCertificate p)
     {degreeBound : Nat}
@@ -160,6 +160,19 @@ theorem isolateLargeSquare_support
     (isolateLargeSquare degreeAtLeastTwo
       squarefree elimination request).support =
         Box.largeSquareBox p := rfl
+/-- The original symmetric-square isolation output retains that actual square as its exact support. -/
+theorem isolateSymmetric_support
+    {p : Basic.CanonicalCoefficients.CoefficientPolynomial}
+    (degreeAtLeastTwo : 2 ≤ p.natDegree)
+    (squarefree : Dense.Gaussian.Squarefree.Basic.SquarefreeCertificate p)
+    {degreeBound : Nat}
+    (elimination : Elimination.Axis.Certificate.AxisSafeCuts.AxisEliminationCertificate p degreeBound)
+    {radius : Purelib.Data.Rat.Fraction.Rational}
+    (radiusLe : Dense.Gaussian.Bounds.RootRadius.denseLargeSquareRadius p ≤ radius) :
+    (isolateSymmetric degreeAtLeastTwo squarefree elimination radiusLe).support =
+      Box.symmetric radius ((Dense.Gaussian.Bounds.RootRadius.denseLargeSquareRadius_pos p).trans_le radiusLe).le := by
+  rfl
+
 end Purelib.RootIsolation.Exact.LargeSquare
 
 end

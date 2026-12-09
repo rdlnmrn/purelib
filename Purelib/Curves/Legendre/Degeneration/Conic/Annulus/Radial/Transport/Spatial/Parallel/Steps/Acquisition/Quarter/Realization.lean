@@ -7,7 +7,6 @@ import Purelib.RootIsolation.SquareRoot.Owner.Transport
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Input
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Circuit.Seam.Receipt
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Circuit.Seam.Reading
-import Purelib.Polynomial.Geometry.Grid.Extension
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Spatial.Acquisition
 import Purelib.Riemann.Paths.OwnerLoopMonodromy
 import Purelib.Riemann.Paths.OwnerTracePath
@@ -192,7 +191,7 @@ theorem lastReturn_finishOwner
     (prepared : DetourSpine elimination clearances grid reference input sourceOwner agreement
       retained lines onGrid cached supplied) →
     (lastReturn elimination clearances grid reference input sourceOwner agreement
-      retained lines onGrid cached supplied prepared).2.2.1 =
+      retained lines onGrid cached supplied prepared).returned =
       finishOwner elimination clearances grid reference input sourceOwner agreement
         retained lines onGrid cached supplied prepared := by
   intro input
@@ -234,12 +233,12 @@ theorem lastReturn_winding
       retained lines onGrid cached supplied) →
     let returned := lastReturn elimination clearances grid reference input sourceOwner agreement
       retained lines onGrid cached supplied prepared
-    chainRaw (Paths.polynomial parameter) returned.1.val returned.2.2.2.vertices =
+    chainRaw (Paths.polynomial parameter) returned.last returned.trace.vertices =
       windingPotential (Paths.polynomial parameter)
         (box site parameter unitQuarter retained.finishEndpoint.parameter leg.regular)
         (coordinate site parameter 2 unitQuarter (of_decide_eq_true rfl) retained.finishEndpoint.parameter) -
       windingPotential (Paths.polynomial parameter)
-        (box site parameter unitQuarter retained.finishEndpoint.parameter leg.regular) returned.1.val := by
+        (box site parameter unitQuarter retained.finishEndpoint.parameter leg.regular) returned.last := by
   intro input
   cases input with
   | inl original =>
@@ -483,7 +482,7 @@ theorem lastReturn_nextStart
         (leftQuarter := unitQuarter) (rightQuarter := nextQuarter)
         retained.finish_time next.source_time directions
         (lastReturn elimination clearances grid reference input sourceOwner agreement
-          retained lines onGrid cached supplied prepared).2.2.1 :=
+          retained lines onGrid cached supplied prepared).returned :=
   (nextStart_owner_eq elimination clearances grid reference retained lines onGrid cached supplied
     prepared next directions stored seam).trans
     (congrArg (fun owner => Transport.Seam.castOwner (site := site) (parameter := parameter)
@@ -524,12 +523,12 @@ The return view derives its moved-point identity without another search.
   have pointEq := Transport.Seam.point_eq (site := site) (parameter := parameter)
     (leftQuarter := unitQuarter) (rightQuarter := nextQuarter)
     retained.finish_time next.source_time directions
-  have ownerEq : HEq returned.2.2.1 following.1 :=
+  have ownerEq : HEq returned.returned following.1 :=
     ((heq_of_eq (lastReturn_nextStart elimination clearances grid reference retained lines onGrid cached supplied
       prepared next directions stored seam)).trans
       (Transport.Seam.castOwner_heq (site := site) (parameter := parameter)
         (leftQuarter := unitQuarter) (rightQuarter := nextQuarter)
-        retained.finish_time next.source_time directions returned.2.2.1)).symm
+        retained.finish_time next.source_time directions returned.returned)).symm
   exact LastReturn.atEndpoint (site := site) (parameter := parameter) (unitQuarter := unitQuarter)
     (positive := of_decide_eq_true rfl) (regular := leg.regular) (finish := retained.finishEndpoint)
     (nextQuarter := nextQuarter) elimination returned next.sourceEndpoint pointEq following.1 ownerEq
@@ -552,9 +551,9 @@ theorem nextReturn_vertices
     (seam : Transport.Seam.Receipt (left := leg) (right := nextLeg) retained.finishReading next.sourceReading
       retained.finishOwner retained.finishEquivalent retained.finish_time next.source_time directions stored) :
     (nextReturn elimination clearances grid reference retained lines onGrid cached supplied
-      prepared next directions stored seam).2.2.2.vertices =
+      prepared next directions stored seam).trace.vertices =
       (lastReturn elimination clearances grid reference input sourceOwner agreement
-        retained lines onGrid cached supplied prepared).2.2.2.vertices := by
+        retained lines onGrid cached supplied prepared).trace.vertices := by
   let returned := lastReturn elimination clearances grid reference input sourceOwner agreement
     retained lines onGrid cached supplied prepared
   let following := nextStart elimination clearances grid reference retained lines onGrid cached supplied
@@ -562,12 +561,12 @@ theorem nextReturn_vertices
   have pointEq := Transport.Seam.point_eq (site := site) (parameter := parameter)
     (leftQuarter := unitQuarter) (rightQuarter := nextQuarter)
     retained.finish_time next.source_time directions
-  have ownerEq : HEq returned.2.2.1 following.1 :=
+  have ownerEq : HEq returned.returned following.1 :=
     ((heq_of_eq (lastReturn_nextStart elimination clearances grid reference retained lines onGrid cached supplied
       prepared next directions stored seam)).trans
       (Transport.Seam.castOwner_heq (site := site) (parameter := parameter)
         (leftQuarter := unitQuarter) (rightQuarter := nextQuarter)
-        retained.finish_time next.source_time directions returned.2.2.1)).symm
+        retained.finish_time next.source_time directions returned.returned)).symm
   dsimp only [nextReturn]
   exact LastReturn.atEndpoint_vertices (site := site) (parameter := parameter) (unitQuarter := unitQuarter)
     (positive := of_decide_eq_true rfl) (regular := leg.regular) (finish := retained.finishEndpoint)
@@ -890,15 +889,15 @@ def nextEntryEquivalent
     (directions.trans (congrArg (Waist.direction nextQuarter) next.source_time).symm)
   have squareEq : oldBox = nextBox :=
     congrArg (fun direction => Radial.Clearance.box site parameter direction leg.regular) directionsAt
-  have oldAtNext : oldReturn.1.val = movedNext :=
-    oldReturn.1.property.trans (congrArg (Geometry.move elimination leg.regular) pointEq)
-  have sameReturnedPoint : returned.1.val = oldReturn.1.val := returned.1.property.trans oldAtNext.symm
+  have oldAtNext : oldReturn.last = movedNext :=
+    oldReturn.last_eq.trans (congrArg (Geometry.move elimination leg.regular) pointEq)
+  have sameReturnedPoint : returned.last = oldReturn.last := returned.last_eq.trans oldAtNext.symm
   have returnVertices := nextReturn_vertices elimination clearances grid reference retained lines onGrid cached
     supplied prepared next directions stored seam
-  have returnReadback : chainRaw (Paths.polynomial parameter) returned.1.val returned.2.2.2.vertices =
-      chainRaw (Paths.polynomial parameter) oldReturn.1.val oldReturn.2.2.2.vertices :=
-    (congrArg (chainRaw (Paths.polynomial parameter) returned.1.val) returnVertices).trans
-      (congrArg (fun point => chainRaw (Paths.polynomial parameter) point oldReturn.2.2.2.vertices)
+  have returnReadback : chainRaw (Paths.polynomial parameter) returned.last returned.trace.vertices =
+      chainRaw (Paths.polynomial parameter) oldReturn.last oldReturn.trace.vertices :=
+    (congrArg (chainRaw (Paths.polynomial parameter) returned.last) returnVertices).trans
+      (congrArg (fun point => chainRaw (Paths.polynomial parameter) point oldReturn.trace.vertices)
         sameReturnedPoint)
   have originalWinding := lastReturn_winding elimination clearances grid reference input sourceOwner agreement
     retained lines onGrid cached supplied prepared
@@ -906,7 +905,7 @@ def nextEntryEquivalent
     nextRetained nextLines nextOnGrid nextCached nextSupplied nextPrepared
   have cancellation :
       (windingPotential (Paths.polynomial parameter) oldBox oldPoint -
-        windingPotential (Paths.polynomial parameter) oldBox oldReturn.1.val) +
+        windingPotential (Paths.polynomial parameter) oldBox oldReturn.last) +
       (windingPotential (Paths.polynomial parameter) nextBox movedNext -
         windingPotential (Paths.polynomial parameter) nextBox nextPoint) = 8 * (0 : Int) := by
     rewrite [squareEq, pointEq, oldAtNext]
@@ -918,23 +917,23 @@ def nextEntryEquivalent
       Arithmetic.neg_add_cancel lastValue, Arithmetic.zero_add (-firstValue),
       Arithmetic.add_comm firstValue (-firstValue)]
     exact Arithmetic.neg_add_cancel firstValue
-  have winding : chainRaw (Paths.polynomial parameter) returned.1.val returned.2.2.2.vertices +
+  have winding : chainRaw (Paths.polynomial parameter) returned.last returned.trace.vertices +
       chainRaw (Paths.polynomial parameter) nextPoint entered.vertices = 8 * (0 : Int) :=
     (congrArg₂ (fun left right : Int => left + right)
       (returnReadback.trans originalWinding) incomingWinding).trans cancellation
   have movedOnGrid := sourceOnGrid (leg := nextLeg) (input := next)
     (sourceOwner := nextOwner) (agreement := nextAgreement)
     elimination clearances grid nextRetained nextLines nextOnGrid
-  have returnedOnGrid : Grid.FromStates.ContainsVertex grid returned.1.val :=
-    Eq.mpr (congrArg (Grid.FromStates.ContainsVertex grid) returned.1.property) movedOnGrid
-  let loopReference := reference returned.1.val returnedOnGrid
-  exact fun (frame : OwnerFrame ((Paths.polynomial parameter).eval returned.1.val))
-      (before : OwnerSelection frame.owners returned.2.1)
+  have returnedOnGrid : Grid.FromStates.ContainsVertex grid returned.last :=
+    Eq.mpr (congrArg (Grid.FromStates.ContainsVertex grid) returned.last_eq) movedOnGrid
+  let loopReference := reference returned.last returnedOnGrid
+  exact fun (frame : OwnerFrame ((Paths.polynomial parameter).eval returned.last))
+      (before : OwnerSelection frame.owners returned.middle)
       (after : NameSelection (fun index => ownerName (frame.owners index)) (ownerName incomingOwner)) =>
     returned.entryEquivalent (site := site) (parameter := parameter) (unitQuarter := nextQuarter)
       (positive := of_decide_eq_true rfl) (regular := nextLeg.regular) (finish := next.sourceEndpoint)
       (finishPoint := movedNext) (last := incomingOwner)
-      elimination (Block.Start.owner nextOwner nextSupplied) handoff entered returned.1.property.symm
+      elimination (Block.Start.owner nextOwner nextSupplied) handoff entered returned.last_eq.symm
       loopReference frame before after 0 winding
 
 /-- Compare the two original primitive observations on the actual adjacent-quarter middle roots.
@@ -986,14 +985,14 @@ def nextEntryComparison
   let roots := nextEntryEquivalent elimination clearances grid reference retained lines onGrid cached supplied
     prepared next directions stored seam nextOwner nextAgreement nextRetained nextLines nextOnGrid nextCached
     nextSupplied nextPrepared handoff
-  exact fun (frame : OwnerFrame ((Paths.polynomial parameter).eval returned.1.val))
-      (before : OwnerSelection frame.owners returned.2.1)
+  exact fun (frame : OwnerFrame ((Paths.polynomial parameter).eval returned.last))
+      (before : OwnerSelection frame.owners returned.middle)
       (after : NameSelection (fun index => ownerName (frame.owners index)) (ownerName incomingOwner))
       (expression : Expression (Paths.polynomial parameter)) (firstAccuracy lastAccuracy : AccuracyRequest)
-      (first : OwnerPath.Primitive.Vertex expression returned.1.val returned.2.1 firstAccuracy)
+      (first : OwnerPath.Primitive.Vertex expression returned.last returned.middle firstAccuracy)
       (last : OwnerPath.Primitive.Vertex expression movedNext incomingOwner lastAccuracy)
       (request : AccuracyRequest) =>
-    first.compare last returned.1.property (roots frame before after).symm request
+    first.compare last returned.last_eq (roots frame before after).symm request
 
 end DetourSpine
 

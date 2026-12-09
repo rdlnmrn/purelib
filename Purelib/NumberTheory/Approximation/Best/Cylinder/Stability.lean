@@ -1,7 +1,7 @@
 module
 
 public import Purelib.NumberTheory.Approximation.Best.Cylinder.Basis
-public import Purelib.NumberTheory.Approximation.Best.Error.Bounds
+import Purelib.NumberTheory.Approximation.Best.Error.Bounds
 import Purelib.NumberTheory.Approximation.Best.Stability.ErrorComparison
 import Purelib.Data.Gaussian.Norm.Weighted
 import Purelib.Data.GaussianInt.Embedding

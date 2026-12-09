@@ -1,7 +1,7 @@
 module
 import Purelib.Data.List.Membership
 import Purelib.Algebra.FiniteSum.Fin
-import Purelib.Data.List.Map
+public import Purelib.Data.List.Map
 import Purelib.Topology.Chain.PathBoundary
 
 import Purelib.Topology.Polygon.Stokes

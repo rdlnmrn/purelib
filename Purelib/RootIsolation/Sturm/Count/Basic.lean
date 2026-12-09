@@ -1,6 +1,5 @@
 module
 public import Purelib.Data.Rat.Interval.Proper
-import Purelib.Polynomial.Dense.Rational.CauchyIndex.Basic
 import Purelib.Data.Rat.Fraction
 public import Purelib.Polynomial.Dense.Derivative
 import Purelib.Polynomial.Dense.Rational.Basic
@@ -10,7 +9,6 @@ import Mathlib.Algebra.Group.Even
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Int.Arithmetic
 
 open Purelib.Polynomial.Dense.Rational.CauchyIndex
 
@@ -61,15 +59,12 @@ theorem sturmRootCount2_reverse
 
 end
 
-open Purelib.Data.Int in
 open Purelib.RootIsolation in
 /-- The doubled reduced Sturm count on a repeated endpoint is zero. -/
 @[simp] theorem sturmRootCount2_refl
     (p : CoordinatePolynomial) (parameter : Fraction.Rational) :
-    sturmRootCount2 p parameter parameter = 0 := by
-  unfold sturmRootCount2 Reduced.reducedCauchyIndex2
-  unfold Basic.Sturm.cauchyIndex2
-  exact Arithmetic.sub_eq_zero_of_eq rfl
+    sturmRootCount2 p parameter parameter = 0 :=
+  Reduced.reducedCauchyIndex2_refl _ _ _
 
 open Purelib.RootIsolation in
 /-- Nonzero polynomial evaluations at both endpoints make the doubled reduced Sturm count even. -/

@@ -2,7 +2,7 @@ module
 
 public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Clearance
 public import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
-public import Purelib.Approximation.Gaussian.Geometric.Comparison
+import Purelib.Approximation.Gaussian.Geometric.Comparison
 public import Purelib.Data.Gaussian.Components.Projection
 import Purelib.Polynomial.Dense.Gaussian.Factorization.Identity
 

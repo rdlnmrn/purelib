@@ -1,7 +1,7 @@
 module
+
 import Purelib.Data.List.OfFn.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
-
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Stability
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Bounds
@@ -24,35 +24,19 @@ import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
 
+/-! Complete finite families of transported simple-root owners. -/
+
+public section
+
 open Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table (CoefficientTable)
 open Purelib.RootIsolation.FTA.Squarefree (AdapterResult)
-
 open Purelib.Data.Rat
-
 open Purelib
-
 open Purelib.Polynomial
-
 open Purelib.RootIsolation
 
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
 namespace Purelib.RootIsolation.Progressive
+
 open Purelib.Data.Gaussian
 
 /-! ## A complete finite family of transported simple-root owners -/
@@ -83,59 +67,18 @@ constructive_injectivity HigherChamber
 
 end Purelib.RootIsolation.Progressive
 
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
 namespace Purelib.RootIsolation.Progressive.HigherChamber.Basic
+
 open Purelib.Data.Gaussian
 
 /-- Per-owner coefficient targets computed from the current exact boundary
 clearances and Horner scales. -/
-def higherOwnerStabilityTargets
+@[expose] def higherOwnerStabilityTargets
     (table : CoefficientTable)
     (owners : AdapterResult table.polynomial) : List Fraction.Rational :=
   List.ofFn fun index : Fin table.polynomial.natDegree =>
     table.stabilityTarget (owners.trackAt index).initial.box
       (owners.trackAt index).initial.clearance
-end Purelib.RootIsolation.Progressive.HigherChamber.Basic
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.HigherChamber.Basic
-open Purelib.Data.Gaussian
 
 /-- Every original owner's computed coefficient-stability target is strictly positive. -/
 theorem higherOwnerStabilityTargets_positive
@@ -147,59 +90,13 @@ theorem higherOwnerStabilityTargets_positive
   rcases Data.List.OfFn.Basic.mem_ofFn.mp member with ⟨index, rfl⟩
   exact table.stabilityTarget_pos (owners.trackAt index).initial.box
     (owners.trackAt index).initial.clearance
-end Purelib.RootIsolation.Progressive.HigherChamber.Basic
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.HigherChamber.Basic
-open Purelib.Data.Gaussian
 
 /-- One positive coefficient target simultaneously safe on all exactly
 degree-many owner boundaries. -/
-def higherStabilityTarget
+@[expose] def higherStabilityTarget
     (table : CoefficientTable)
     (owners : AdapterResult table.polynomial) : Fraction.Rational :=
   Data.Rat.List.Minimum.positiveMinimum (higherOwnerStabilityTargets table owners)
-end Purelib.RootIsolation.Progressive.HigherChamber.Basic
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.HigherChamber.Basic
-open Purelib.Data.Gaussian
 
 /-- The computed common coefficient target fits each original owner's individual boundary budget. -/
 theorem higherStabilityTarget_le_owner
@@ -212,29 +109,6 @@ theorem higherStabilityTarget_le_owner
   apply Data.Rat.List.Minimum.positiveMinimum_le_of_mem
   rw [higherOwnerStabilityTargets]
   exact Data.List.OfFn.Basic.mem_ofFn.mpr ⟨index, rfl⟩
-end Purelib.RootIsolation.Progressive.HigherChamber.Basic
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.HigherChamber.Basic
-open Purelib.Data.Gaussian
 
 /-- The retained degree-indexed owner family has a strictly positive common coefficient target. -/
 theorem higherStabilityTarget_pos
@@ -243,35 +117,12 @@ theorem higherStabilityTarget_pos
     0 < higherStabilityTarget table owners :=
   Data.Rat.List.Minimum.positiveMinimum_pos _
     (higherOwnerStabilityTargets_positive table owners)
-end Purelib.RootIsolation.Progressive.HigherChamber.Basic
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.HigherChamber.Basic
-open Purelib.Data.Gaussian
 
 /-- Public constructor which computes the common perturbation target from
 the complete owner family.  The caller supplies only the semantic statement
 that the current coefficient allowances have already crossed that target
 and the finite squarefree result of the next displayed reading. -/
-def higherChamberOfComputedTarget
+@[expose] def higherChamberOfComputedTarget
     (table : CoefficientTable)
     (degreeAtLeastTwo : 2 ≤ table.polynomial.natDegree)
     (owners : AdapterResult table.polynomial)

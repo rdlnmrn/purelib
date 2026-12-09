@@ -156,6 +156,29 @@ end FirstDerivatives
 abbrev SecondDerivatives := Data.Vector FirstDerivatives 2
 
 set_option genInjectivity false in
+/-- Defining partial-derivative, Jacobian, determinant and inverse equations for rational map expressions. -/
+structure ExpressionsLaws (map : RationalMap) (first : FirstDerivatives) (second : SecondDerivatives)
+    (jacobian : Matrix (RationalFunction 2)) (jacobianDerivatives : Data.Vector (Matrix (RationalFunction 2)) 2)
+    (determinant : RationalFunction 2) (inverse : Matrix (RationalFunction 2)) : Prop where
+  /-- Each first partial differentiates its actual original map coordinate. -/
+  first_eq : ∀ direction component, (first.get direction).get component =
+    (Point.environment map component).derivative direction
+  /-- Each second partial consumes the original first-bank entry. -/
+  second_eq : ∀ direction previous component, ((second.get direction).get previous).get component =
+    ((first.get previous).get component).derivative direction
+  /-- All Jacobian entries consume those exact first-bank occurrences. -/
+  jacobian_eq : jacobian = ⟨(first.get 0).get 0, (first.get 1).get 0,
+    (first.get 0).get 1, (first.get 1).get 1⟩
+  /-- Every Jacobian partial reads the original retained second-bank occurrences. -/
+  jacobianDerivatives_eq : ∀ direction, jacobianDerivatives.get direction =
+    ⟨((second.get direction).get 0).get 0, ((second.get direction).get 1).get 0,
+      ((second.get direction).get 0).get 1, ((second.get direction).get 1).get 1⟩
+  /-- The determinant consumes the same retained Jacobian. -/
+  determinant_eq : determinant = jacobian.determinant
+  /-- One retained reciprocal determinant scales the same original Jacobian adjugate. -/
+  inverse_eq : inverse = Matrix.scalarScale (RationalFunction.inv determinant) jacobian.adjugate
+
+set_option genInjectivity false in
 /-- Retained actual rational map partials and Jacobian expressions with their original coordinate owner as index.
 
 Second partials differentiate the retained first bank. The Jacobian and its
@@ -165,39 +188,60 @@ expressions consume the same retained Jacobian and its determinant cache.
 structure Expressions (map : RationalMap) where
   /-- The actual retained first coordinate partials of both original map components. -/
   first : FirstDerivatives
-  /-- Each first partial differentiates its actual original map coordinate. -/
-  first_eq : ∀ direction component, (first.get direction).get component =
-    (Point.environment map component).derivative direction
   /-- The actual second partials of those same retained first entries. -/
   second : SecondDerivatives
-  /-- Each second partial consumes the original first-bank entry. -/
-  second_eq : ∀ direction previous component, ((second.get direction).get previous).get component =
-    ((first.get previous).get component).derivative direction
   /-- The retained rational Jacobian with original component rows and coordinate-direction columns. -/
   jacobian : Matrix (RationalFunction 2)
-  /-- All Jacobian entries consume those exact first-bank occurrences. -/
-  jacobian_eq : jacobian = ⟨(first.get 0).get 0, (first.get 1).get 0,
-    (first.get 0).get 1, (first.get 1).get 1⟩
   /-- The actual coordinate partial matrices of the same original Jacobian. -/
   jacobianDerivatives : Data.Vector (Matrix (RationalFunction 2)) 2
-  /-- Every Jacobian partial reads the original retained second-bank occurrences. -/
-  jacobianDerivatives_eq : ∀ direction, jacobianDerivatives.get direction =
-    ⟨((second.get direction).get 0).get 0, ((second.get direction).get 1).get 0,
-      ((second.get direction).get 0).get 1, ((second.get direction).get 1).get 1⟩
   /-- The retained original rational Jacobian determinant. -/
   determinant : RationalFunction 2
-  /-- The determinant consumes the same retained Jacobian. -/
-  determinant_eq : determinant = jacobian.determinant
   /-- The original rational inverse Jacobian expression. -/
   inverse : Matrix (RationalFunction 2)
-  /-- One retained reciprocal determinant scales the same original Jacobian adjugate. -/
-  inverse_eq : inverse = Matrix.scalarScale (RationalFunction.inv determinant) jacobian.adjugate
+  /-- Defining partial-derivative, Jacobian, determinant and inverse equations. -/
+  laws : ExpressionsLaws map first second jacobian jacobianDerivatives determinant inverse
 
 constructive_injectivity Expressions
 
 namespace Expressions
 
 variable {map : RationalMap}
+
+/-- Each first partial differentiates its actual original map coordinate. -/
+theorem first_eq (expressions : Expressions map) :
+    ∀ direction component, (expressions.first.get direction).get component =
+      (Point.environment map component).derivative direction :=
+  expressions.laws.first_eq
+
+/-- Each second partial consumes the original first-bank entry. -/
+theorem second_eq (expressions : Expressions map) :
+    ∀ direction previous component, ((expressions.second.get direction).get previous).get component =
+      ((expressions.first.get previous).get component).derivative direction :=
+  expressions.laws.second_eq
+
+/-- All Jacobian entries consume those exact first-bank occurrences. -/
+theorem jacobian_eq (expressions : Expressions map) :
+    expressions.jacobian = ⟨(expressions.first.get 0).get 0, (expressions.first.get 1).get 0,
+      (expressions.first.get 0).get 1, (expressions.first.get 1).get 1⟩ :=
+  expressions.laws.jacobian_eq
+
+/-- Every Jacobian partial reads the original retained second-bank occurrences. -/
+theorem jacobianDerivatives_eq (expressions : Expressions map) :
+    ∀ direction, expressions.jacobianDerivatives.get direction =
+      ⟨((expressions.second.get direction).get 0).get 0, ((expressions.second.get direction).get 1).get 0,
+        ((expressions.second.get direction).get 0).get 1, ((expressions.second.get direction).get 1).get 1⟩ :=
+  expressions.laws.jacobianDerivatives_eq
+
+/-- The determinant consumes the same retained Jacobian. -/
+theorem determinant_eq (expressions : Expressions map) :
+    expressions.determinant = expressions.jacobian.determinant :=
+  expressions.laws.determinant_eq
+
+/-- One retained reciprocal determinant scales the same original Jacobian adjugate. -/
+theorem inverse_eq (expressions : Expressions map) :
+    expressions.inverse = Matrix.scalarScale (RationalFunction.inv expressions.determinant)
+      expressions.jacobian.adjugate :=
+  expressions.laws.inverse_eq
 
 /-- Construct the actual ordered partial banks, Jacobian and inverse expressions once from the original map. -/
 @[expose] def ofMap (map : RationalMap) : Expressions map :=
@@ -212,18 +256,18 @@ variable {map : RationalMap}
   let determinant := jacobian.determinant
   let reciprocal := RationalFunction.inv determinant
   let inverse := Matrix.scalarScale reciprocal jacobian.adjugate
-  ⟨first, fun direction component => by
-      change (vectorOfFn (fun direction => vectorOfFn (fun component =>
-        (Point.environment map component).derivative direction)) direction).get component = _
-      rewrite [vectorOfFn_apply]
-      exact vectorOfFn_apply _ component,
-    second, fun direction previous component => by
-      change ((vectorOfFn (fun direction => vectorOfFn (fun previous => vectorOfFn (fun component =>
-        ((first.get previous).get component).derivative direction))) direction).get previous).get component = _
-      rewrite [vectorOfFn_apply, vectorOfFn_apply]
-      exact vectorOfFn_apply _ component,
-    jacobian, rfl, jacobianDerivatives, fun direction => vectorOfFn_apply _ direction,
-    determinant, rfl, inverse, rfl⟩
+  ⟨first, second, jacobian, jacobianDerivatives, determinant, inverse,
+    ⟨fun direction component => by
+        change (vectorOfFn (fun direction => vectorOfFn (fun component =>
+          (Point.environment map component).derivative direction)) direction).get component = _
+        rewrite [vectorOfFn_apply]
+        exact vectorOfFn_apply _ component,
+      fun direction previous component => by
+        change ((vectorOfFn (fun direction => vectorOfFn (fun previous => vectorOfFn (fun component =>
+          ((first.get previous).get component).derivative direction))) direction).get previous).get component = _
+        rewrite [vectorOfFn_apply, vectorOfFn_apply]
+        exact vectorOfFn_apply _ component,
+      rfl, fun direction => vectorOfFn_apply _ direction, rfl, rfl⟩⟩
 
 /-- Full expression construction retains the same one materialized original first-bank builder result. -/
 theorem ofMap_first (map : RationalMap) : (ofMap map).first = FirstDerivatives.ofMap map := rfl
@@ -462,6 +506,23 @@ instance admittedDecidable (expressions : Expressions map) (point : Point Ration
 end Expressions
 
 set_option genInjectivity false in
+/-- The specification equalities retained by `Differential`. -/
+structure DifferentialLaws {map : RationalMap} (expressions : Expressions map) (point image : Point Rational)
+    (jacobian : Matrix Rational) (factor : Rational) (inverse : Matrix Rational)
+    (derivatives : Data.Vector (Matrix Rational) 2) : Prop where
+  /-- The image retains its exact original map evaluation. -/
+  image_eq : image = map.eval point
+  /-- The Jacobian consumes its same original rational expression cache. -/
+  jacobian_eq : jacobian = Matrix.RationalFunctions.eval (Point.environment point) expressions.jacobian
+  /-- The factor is the determinant of that same original Jacobian cache. -/
+  factor_eq : factor = jacobian.determinant
+  /-- One reciprocal factor scales that same original Jacobian adjugate. -/
+  inverse_eq : inverse = Matrix.scalarScale factor⁻¹ jacobian.adjugate
+  /-- Every numeric partial consumes the same actual retained rational partial matrix. -/
+  derivatives_eq : ∀ direction, derivatives.get direction = Matrix.RationalFunctions.eval
+    (Point.environment point) (expressions.jacobianDerivatives.get direction)
+
+set_option genInjectivity false in
 /-- The original rational map image, Jacobian, inverse and actual Jacobian partials at its same admitted source point.
 
 The original map expression bank and point remain indices. Image and Jacobian
@@ -472,25 +533,16 @@ structure Differential {map : RationalMap} (expressions : Expressions map) (poin
     (admitted : expressions.Admitted point) where
   /-- The actual original target point read from the same map and source point. -/
   image : Point Rational
-  /-- The image retains its exact original map evaluation. -/
-  image_eq : image = map.eval point
   /-- The actual retained original numeric Jacobian. -/
   jacobian : Matrix Rational
-  /-- The Jacobian consumes its same original rational expression cache. -/
-  jacobian_eq : jacobian = Matrix.RationalFunctions.eval (Point.environment point) expressions.jacobian
   /-- The retained signed original Jacobian determinant. -/
   factor : Rational
-  /-- The factor is the determinant of that same original Jacobian cache. -/
-  factor_eq : factor = jacobian.determinant
   /-- The retained actual inverse of the same original Jacobian. -/
   inverse : Matrix Rational
-  /-- One reciprocal factor scales that same original Jacobian adjugate. -/
-  inverse_eq : inverse = Matrix.scalarScale factor⁻¹ jacobian.adjugate
   /-- Both original numeric Jacobian coordinate partials. -/
   derivatives : Data.Vector (Matrix Rational) 2
-  /-- Every numeric partial consumes the same actual retained rational partial matrix. -/
-  derivatives_eq : ∀ direction, derivatives.get direction = Matrix.RationalFunctions.eval
-    (Point.environment point) (expressions.jacobianDerivatives.get direction)
+  /-- The retained specification equalities for the rational map differential caches. -/
+  laws : DifferentialLaws expressions point image jacobian factor inverse derivatives
 
 constructive_injectivity Differential
 
@@ -498,6 +550,31 @@ namespace Differential
 
 variable {map : RationalMap} {expressions : Expressions map} {point : Point Rational}
 variable {admitted : expressions.Admitted point}
+
+/-- The image retains its exact original map evaluation. -/
+theorem image_eq (data : Differential expressions point admitted) : data.image = map.eval point :=
+  data.laws.image_eq
+
+/-- The Jacobian consumes its same original rational expression cache. -/
+theorem jacobian_eq (data : Differential expressions point admitted) :
+    data.jacobian = Matrix.RationalFunctions.eval (Point.environment point) expressions.jacobian :=
+  data.laws.jacobian_eq
+
+/-- The factor is the determinant of that same original Jacobian cache. -/
+theorem factor_eq (data : Differential expressions point admitted) :
+    data.factor = data.jacobian.determinant :=
+  data.laws.factor_eq
+
+/-- One reciprocal factor scales that same original Jacobian adjugate. -/
+theorem inverse_eq (data : Differential expressions point admitted) :
+    data.inverse = Matrix.scalarScale data.factor⁻¹ data.jacobian.adjugate :=
+  data.laws.inverse_eq
+
+/-- Every numeric partial consumes the same actual retained rational partial matrix. -/
+theorem derivatives_eq (data : Differential expressions point admitted) (direction : Fin 2) :
+    data.derivatives.get direction = Matrix.RationalFunctions.eval
+      (Point.environment point) (expressions.jacobianDerivatives.get direction) :=
+  data.laws.derivatives_eq direction
 
 /-- Read the same original map image, Jacobian and partial caches, retaining one determinant-scaled inverse. -/
 @[expose] def ofPoint (expressions : Expressions map) (point : Point Rational) (admitted : expressions.Admitted point) :
@@ -509,8 +586,8 @@ variable {admitted : expressions.Admitted point}
   let inverse := Matrix.scalarScale reciprocal jacobian.adjugate
   let derivatives := vectorOfFn (fun direction => Matrix.RationalFunctions.eval
     (Point.environment point) (expressions.jacobianDerivatives.get direction))
-  ⟨image, rfl, jacobian, rfl, factor, rfl, inverse, rfl, derivatives,
-    fun direction => vectorOfFn_apply _ direction⟩
+  ⟨image, jacobian, factor, inverse, derivatives,
+    ⟨rfl, rfl, rfl, rfl, fun direction => vectorOfFn_apply _ direction⟩⟩
 
 /-- Every finite target-image coordinate reads the same original map coefficient at its same source point. -/
 theorem image_original (data : Differential expressions point admitted) (component : Fin 2) :

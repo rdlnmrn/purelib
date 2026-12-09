@@ -9,7 +9,6 @@ public import Purelib.Topology.Knot.Braid.TemperleyLieb.Pairings
 public import Purelib.Topology.Knot.Braid.Word.Writhe
 public import Purelib.Topology.Knot.Closure.Basic
 public import Purelib.Topology.Knot.Invariants.KauffmanBracket.Basic
-import Purelib.Data.List.Append
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Topology.Knot.Invariants.KauffmanBracket.LocalTangle
 

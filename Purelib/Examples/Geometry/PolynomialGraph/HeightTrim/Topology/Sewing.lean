@@ -9,7 +9,7 @@ import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Triangulation
 -- The finite topology of the retained layout is checked by its original incidence computation.
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing
 import Purelib.Topology.Surface.Triangulation.Incidence.Permutation
-import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Data.List.Permutation -- shake: keep
 -- The first proper retained stage supplies a closed input for the coordinate-independent topology check.
 import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Slab

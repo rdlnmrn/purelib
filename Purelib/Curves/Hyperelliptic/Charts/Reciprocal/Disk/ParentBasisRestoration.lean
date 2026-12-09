@@ -161,40 +161,106 @@ variable {energies : BasisEnergyData
   {endpointTarget joining : Coordinate}
 
 set_option genInjectivity false in
+/-- Retained source value, restored value and radial potential for one endpoint. -/
+structure RestoredEndpoint where
+  /-- The retained source endpoint value. -/
+  sourceValue : Gaussian
+  /-- The retained endpoint value after source restoration. -/
+  restoredValue : Gaussian
+  /-- The cached restored endpoint potential. -/
+  potentialValue : Gaussian
+
+set_option genInjectivity false in
+/-- Source-joining, chart-endpoint and radial-potential laws for one restored endpoint. -/
+structure RestoredEndpointLaws (coefficients : GaussianVector genus)
+    (endpointTarget joining : Coordinate)
+    (sourceDifference chartDifference radialValue sampleValue restoredValue restoredPotential : Gaussian) : Prop where
+  /-- The source-to-restored-value discrepancy fits the homogeneous joining budget. -/
+  source_bound : Basic.normSq sourceDifference ≤ joining * coefficientNormSq coefficients
+  /-- The chart-to-source discrepancy fits the homogeneous endpoint budget. -/
+  chart_bound : Basic.normSq chartDifference ≤ 4 * endpointTarget * coefficientNormSq coefficients
+  /-- The endpoint potential retains the actual radial value and endpoint transport. -/
+  potential_eq : restoredPotential = potential radialValue sampleValue restoredValue
+
+set_option genInjectivity false in
 /-- The endpoint-restored parent trace and its retained source comparisons.
 
 The cached core summary reuses the actual chart path, while both radial potentials and all endpoint detours remain
 explicit. -/
 structure EndpointRestoration (sample : BasisBoundarySample energies coefficients joinTarget)
     (endpointTarget joining : Coordinate) where
-  /-- The retained first source endpoint value. -/ firstSource : Gaussian
-  /-- The retained last source endpoint value. -/ lastSource : Gaussian
-  /-- The retained first endpoint value after source restoration. -/ firstValue : Gaussian
-  /-- The retained last endpoint value after source restoration. -/ lastValue : Gaussian
-  /-- The first source-to-restored-value discrepancy fits the homogeneous joining budget. -/ first_source :
-    Basic.normSq (firstSource - firstValue) ≤ joining *
-    coefficientNormSq coefficients
-  /-- The last restored-value-to-source discrepancy fits the homogeneous joining budget. -/ last_source :
-    Basic.normSq (lastValue - lastSource) ≤ joining *
-    coefficientNormSq coefficients
-  /-- The first chart-to-source discrepancy fits the homogeneous endpoint budget. -/ first_chart :
-    Basic.normSq (sample.firstValue - firstSource) ≤ 4 * endpointTarget *
-    coefficientNormSq coefficients
-  /-- The last source-to-chart discrepancy fits the homogeneous endpoint budget. -/ last_chart :
-    Basic.normSq (lastSource - sample.lastValue) ≤ 4 * endpointTarget *
-    coefficientNormSq coefficients
-  /-- The cached restored first endpoint potential. -/ firstPotential : Gaussian
-  /-- The cached restored last endpoint potential. -/ lastPotential : Gaussian
-  /-- The first potential retains the actual radial value and endpoint transport. -/ first_potential : firstPotential =
-    potential sample.firstRadial sample.firstValue firstValue
-  /-- The last potential retains the actual radial value and endpoint transport. -/ last_potential : lastPotential =
-    potential sample.lastRadial sample.lastValue lastValue
-  /-- The cached summary of the actual chart path bracketed by both source-endpoint increments. -/ core :
-    Summary ((sample.firstValue - firstSource) :: (sample.path ++ [lastSource - sample.lastValue]))
+  /-- The retained first source value, restored value and endpoint potential. -/
+  first : RestoredEndpoint
+  /-- The retained last source value, restored value and endpoint potential. -/
+  last : RestoredEndpoint
+  /-- The first-endpoint source-joining, chart-discrepancy and potential laws. -/
+  firstLaws : RestoredEndpointLaws coefficients endpointTarget joining
+    (first.sourceValue - first.restoredValue) (sample.firstValue - first.sourceValue)
+    sample.firstRadial sample.firstValue first.restoredValue first.potentialValue
+  /-- The last-endpoint source-joining, chart-discrepancy and potential laws. -/
+  lastLaws : RestoredEndpointLaws coefficients endpointTarget joining
+    (last.restoredValue - last.sourceValue) (last.sourceValue - sample.lastValue)
+    sample.lastRadial sample.lastValue last.restoredValue last.potentialValue
+  /-- The cached summary of the actual chart path bracketed by both source-endpoint increments. -/
+  core : Summary ((sample.firstValue - first.sourceValue) :: (sample.path ++ [last.sourceValue - sample.lastValue]))
 
 constructive_injectivity EndpointRestoration
 
 namespace EndpointRestoration
+
+/-- The retained first source endpoint value. -/
+abbrev firstSource (restored : EndpointRestoration sample endpointTarget joining) : Gaussian :=
+  restored.first.sourceValue
+
+/-- The retained last source endpoint value. -/
+abbrev lastSource (restored : EndpointRestoration sample endpointTarget joining) : Gaussian :=
+  restored.last.sourceValue
+
+/-- The retained first endpoint value after source restoration. -/
+abbrev firstValue (restored : EndpointRestoration sample endpointTarget joining) : Gaussian :=
+  restored.first.restoredValue
+
+/-- The retained last endpoint value after source restoration. -/
+abbrev lastValue (restored : EndpointRestoration sample endpointTarget joining) : Gaussian :=
+  restored.last.restoredValue
+
+/-- The cached restored first endpoint potential. -/
+abbrev firstPotential (restored : EndpointRestoration sample endpointTarget joining) : Gaussian :=
+  restored.first.potentialValue
+
+/-- The cached restored last endpoint potential. -/
+abbrev lastPotential (restored : EndpointRestoration sample endpointTarget joining) : Gaussian :=
+  restored.last.potentialValue
+
+/-- The first source-to-restored-value discrepancy fits the homogeneous joining budget. -/
+theorem first_source (restored : EndpointRestoration sample endpointTarget joining) :
+    Basic.normSq (restored.firstSource - restored.firstValue) ≤ joining * coefficientNormSq coefficients :=
+  restored.firstLaws.source_bound
+
+/-- The last restored-value-to-source discrepancy fits the homogeneous joining budget. -/
+theorem last_source (restored : EndpointRestoration sample endpointTarget joining) :
+    Basic.normSq (restored.lastValue - restored.lastSource) ≤ joining * coefficientNormSq coefficients :=
+  restored.lastLaws.source_bound
+
+/-- The first chart-to-source discrepancy fits the homogeneous endpoint budget. -/
+theorem first_chart (restored : EndpointRestoration sample endpointTarget joining) :
+    Basic.normSq (sample.firstValue - restored.firstSource) ≤ 4 * endpointTarget * coefficientNormSq coefficients :=
+  restored.firstLaws.chart_bound
+
+/-- The last source-to-chart discrepancy fits the homogeneous endpoint budget. -/
+theorem last_chart (restored : EndpointRestoration sample endpointTarget joining) :
+    Basic.normSq (restored.lastSource - sample.lastValue) ≤ 4 * endpointTarget * coefficientNormSq coefficients :=
+  restored.lastLaws.chart_bound
+
+/-- The first potential retains the actual radial value and endpoint transport. -/
+theorem first_potential (restored : EndpointRestoration sample endpointTarget joining) :
+    restored.firstPotential = potential sample.firstRadial sample.firstValue restored.firstValue :=
+  restored.firstLaws.potential_eq
+
+/-- The last potential retains the actual radial value and endpoint transport. -/
+theorem last_potential (restored : EndpointRestoration sample endpointTarget joining) :
+    restored.lastPotential = potential sample.lastRadial sample.lastValue restored.lastValue :=
+  restored.lastLaws.potential_eq
 
 /-- Endpoint values and their source comparisons come from the retained basis readings; the chart path and its summary
 are reused without resampling. -/
@@ -210,10 +276,11 @@ def build (sample : BasisBoundarySample energies coefficients joinTarget)
       coefficientNormSq coefficients) :
     EndpointRestoration sample
       endpointTarget joining :=
-  ⟨firstSource, lastSource, firstValue, lastValue, firstSourceBound, lastSourceBound, firstChartBound, lastChartBound,
-    potential sample.firstRadial sample.firstValue firstValue, potential
-      sample.lastRadial sample.lastValue lastValue,
-    rfl, rfl, IncrementAreaReplacement.bracket sample.summary (sample.firstValue - firstSource) (lastSource -
+  ⟨⟨firstSource, firstValue, potential sample.firstRadial sample.firstValue firstValue⟩,
+    ⟨lastSource, lastValue, potential sample.lastRadial sample.lastValue lastValue⟩,
+    ⟨firstSourceBound, firstChartBound, rfl⟩,
+    ⟨lastSourceBound, lastChartBound, rfl⟩,
+    IncrementAreaReplacement.bracket sample.summary (sample.firstValue - firstSource) (lastSource -
       sample.lastValue)⟩
 
 /-- The complete restored increment path, including the incoming edge and both endpoint detours. -/

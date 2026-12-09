@@ -1,6 +1,6 @@
 module
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
-public import Purelib.Riemann.Integration.LegendreModularMonodromy
+public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
@@ -27,7 +27,8 @@ open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product
 open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Approximation.Matrix.Operational.Integral
 open Purelib.LinearAlgebra.Matrix
-open Purelib.Riemann.Integration
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
+  hiding IntegralMatrix RawPeriodVector VectorEquivalent
 
 public section
 
@@ -47,21 +48,21 @@ retaining preparation at the caller's original matrix-indexed denominator. -/
 @[expose] def fractionalLinear_of_matrix_eq_identity (matrix : LinearAlgebra.Matrix.Basic.IntegralMatrix)
     (tau : Coherent.CoherentNamed)
     (preparation : Division.Prepared.DenominatorPreparation
-      (LegendreModularMonodromy.fractionalDenominator matrix tau))
+      (fractionalDenominator matrix tau))
     (matrixEq : matrix = Multiplication.identity) :
     Gaussian.Equivalence.NamedEquivalent
-      (LegendreModularMonodromy.fractionalLinear matrix tau preparation).name tau.name := by
+      (fractionalLinear matrix tau preparation).name tau.name := by
   let one := Coherence.exact 1
-  let output := LegendreModularMonodromy.fractionalLinear matrix tau preparation
-  have denominatorOne := Action.matrixAction_identity (LegendreModularMonodromy.fractionalVector tau) 0
+  let output := fractionalLinear matrix tau preparation
+  have denominatorOne := Action.matrixAction_identity (fractionalVector tau) 0
   rw [← matrixEq] at denominatorOne
   change Gaussian.Equivalence.NamedEquivalent
-    (LegendreModularMonodromy.fractionalDenominator matrix tau).name
+    (fractionalDenominator matrix tau).name
     one.name at denominatorOne
-  have numeratorTau := Action.matrixAction_identity (LegendreModularMonodromy.fractionalVector tau) 1
+  have numeratorTau := Action.matrixAction_identity (fractionalVector tau) 1
   rw [← matrixEq] at numeratorTau
   change Gaussian.Equivalence.NamedEquivalent
-    (LegendreModularMonodromy.fractionalNumerator matrix tau).name
+    (fractionalNumerator matrix tau).name
     tau.name at numeratorTau
   have onePrepared : Gaussian.Equivalence.NamedEquivalent one.name preparation.prepared.name :=
     NamedEquivalent.trans
@@ -76,7 +77,7 @@ retaining preparation at the caller's original matrix-indexed denominator. -/
       (NamedEquivalent.trans
         (by
             simpa only [output, CoherentNamed.mul]
-              using (LegendreModularMonodromy.prepared_denominator_mul_fractionalLinear matrix tau preparation))
+              using (prepared_denominator_mul_fractionalLinear matrix tau preparation))
         numeratorTau)
   change Gaussian.Equivalence.NamedEquivalent output.name tau.name
   exact NamedEquivalent.trans
@@ -86,9 +87,9 @@ retaining preparation at the caller's original matrix-indexed denominator. -/
 /-- A prepared identity-matrix fractional output is operationally `tau`. -/
 @[expose] def fractionalLinear_identity (tau : Coherent.CoherentNamed)
     (preparation : Division.Prepared.DenominatorPreparation
-      (LegendreModularMonodromy.fractionalDenominator Multiplication.identity tau)) :
+      (fractionalDenominator Multiplication.identity tau)) :
     Gaussian.Equivalence.NamedEquivalent
-      (LegendreModularMonodromy.fractionalLinear Multiplication.identity tau
+      (fractionalLinear Multiplication.identity tau
         preparation).name tau.name :=
   Approximation.Gaussian.FractionalAction.Integral.Identity.fractionalLinear_of_matrix_eq_identity
     Multiplication.identity tau preparation rfl

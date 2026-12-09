@@ -46,7 +46,6 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.Integration.PreparedRefinementMovement
 import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order
@@ -149,6 +148,42 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConnectedSide.Connected
 
 variable {index : Nat} {box : Geometry.Rational.Box}
 
+set_option genInjectivity false in
+/-- Endpoint readback, block-construction and telescoping equations for a connected-side evaluation. -/
+structure EvaluationReadbackLaws (request : ConnectedRequest prepared totalTarget areaTarget minimum)
+    {sample : Primitives.Sample cap differential index box} {depth readingIndex : Nat}
+    (separated : Request.Evaluation request.separated sample depth readingIndex)
+    (firstValue lastValue : Gaussian) (blocks : List (Gaussian × List Gaussian))
+    (summary : Summary (blocks.map (fun block => block.1 :: block.2)).flatten) : Prop where
+  /-- The first cache is exactly the original bank's first-value readback. -/
+  firstValue_eq : firstValue = Evaluations.firstValue separated.parents
+  /-- The last cache is exactly the original last-value readback using the retained first value for an empty bank. -/
+  lastValue_eq : lastValue = Evaluations.lastValue separated.parents firstValue
+  /-- The cached blocks are exactly the original connected-block construction on the retained first value. -/
+  blocks_eq : blocks = Evaluations.connectedBlocks separated.parents firstValue
+  /-- There is exactly one connected block per actual original parent. -/
+  blocks_length : blocks.length = parents.length
+  /-- The complete connected total telescopes to the actual last value minus the first. -/
+  total_eq : summary.total = lastValue - firstValue
+
+set_option genInjectivity false in
+/-- Connector, total, integral, area and reading-stage bounds for a connected-side evaluation. -/
+structure EvaluationBoundLaws (request : ConnectedRequest prepared totalTarget areaTarget minimum)
+    {sample : Primitives.Sample cap differential index box} {depth readingIndex : Nat}
+    (separated : Request.Evaluation request.separated sample depth readingIndex)
+    (blocks : List (Gaussian × List Gaussian))
+    (summary : Summary (blocks.map (fun block => block.1 :: block.2)).flatten) : Prop where
+  /-- Every actual cached connector satisfies the retained common squared-norm tolerance. -/
+  connectors_small : ∀ block ∈ blocks, Basic.normSq block.1 ≤ request.budget.tolerance
+  /-- The actual source and connected-cap totals satisfy the original total target. -/
+  total_close : Basic.normSq (separated.left.total - summary.total) < totalTarget
+  /-- The original integral sample and actual connected-cap total satisfy the retained total target. -/
+  integral_close : Basic.normSq (separated.compared.source.integralSample - summary.total) < totalTarget
+  /-- The actual source and connected-cap areas satisfy the original area target. -/
+  area_close : Basic.normSq (separated.left.area - summary.area) < areaTarget
+  /-- The actual reading stage meets every retained junction request. -/
+  junction_later : request.junctions.maximum ≤ readingIndex
+
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConnectedSide.ConnectedRequest in
 set_option genInjectivity false in
 /-- The original separated comparison joined by its actual cached endpoint connectors.
@@ -158,37 +193,81 @@ coordinate connections. -/
 structure Evaluation (request : ConnectedRequest prepared
   totalTarget areaTarget minimum)
     (sample : Primitives.Sample cap differential index box) (depth readingIndex : Nat) where
-  /-- The original separated-side request or its exact retained evaluation at quarter targets. -/ separated :
-    Request.Evaluation request.separated sample depth readingIndex
-  /-- The actual first primitive value of the retained parent bank. -/ firstValue : Gaussian
-  /-- The first cache is exactly the original bank's first-value readback. -/ firstValue_eq : firstValue =
-    Evaluations.firstValue separated.parents
-  /-- The actual last primitive value of the retained parent bank. -/ lastValue : Gaussian
-  /-- The last cache is exactly the original last-value readback using the retained first value for an empty bank. -/
-    lastValue_eq : lastValue = Evaluations.lastValue separated.parents firstValue
-  /-- The retained ordered parent paths with their actual leading connector values. -/ blocks : List
-    (Gaussian × List Gaussian)
-  /-- The cached blocks are exactly the original connected-block construction on the retained first value. -/ blocks_eq
-    : blocks = Evaluations.connectedBlocks separated.parents firstValue
-  /-- There is exactly one connected block per actual original parent. -/ blocks_length : blocks.length = parents.length
-  /-- Every actual cached connector satisfies the retained common squared-norm tolerance. -/ connectors_small : ∀ block
-    ∈ blocks, Basic.normSq block.1 ≤ request.budget.tolerance
-  /-- The cached increment and area summary of the actual connector-prepended block flattening. -/ cap :
-    Summary (blocks.map (fun block => block.1 :: block.2)).flatten
-  /-- The complete connected total telescopes to the actual last value minus the first. -/ total_eq : cap.total =
-    lastValue - firstValue
-  /-- The actual source and connected-cap totals satisfy the original total target. -/ total_close :
-    Basic.normSq (separated.left.total - cap.total) < totalTarget
-  /-- The original integral sample and actual connected-cap total satisfy the retained total target. -/ integral_close :
-    Basic.normSq (separated.compared.source.integralSample - cap.total) < totalTarget
-  /-- The actual source and connected-cap areas satisfy the original area target. -/ area_close :
-    Basic.normSq (separated.left.area - cap.area) < areaTarget
-  /-- Operational coordinate connections on the same actual retained parent evaluations. -/ coordinates :
-    Evaluations.CoordinateConnections separated.parents
-  /-- The actual reading stage meets every retained junction request. -/ junction_later : request.junctions.maximum ≤
-    readingIndex
+  /-- The original separated-side request or its exact retained evaluation at quarter targets. -/
+  separated : Request.Evaluation request.separated sample depth readingIndex
+  /-- The actual first primitive value of the retained parent bank. -/
+  firstValue : Gaussian
+  /-- The actual last primitive value of the retained parent bank. -/
+  lastValue : Gaussian
+  /-- The retained ordered parent paths with their actual leading connector values. -/
+  blocks : List (Gaussian × List Gaussian)
+  /-- The cached increment and area summary of the actual connector-prepended block flattening. -/
+  cap : Summary (blocks.map (fun block => block.1 :: block.2)).flatten
+  /-- Operational coordinate connections on the same actual retained parent evaluations. -/
+  coordinates : Evaluations.CoordinateConnections separated.parents
+  /-- Endpoint readback, block-construction and telescoping laws. -/
+  readback : EvaluationReadbackLaws request separated firstValue lastValue blocks cap
+  /-- Connector, total, integral, area and reading-stage bounds. -/
+  bounds : EvaluationBoundLaws request separated blocks cap
 
 constructive_injectivity Evaluation
+
+namespace Evaluation
+
+variable {request : ConnectedRequest prepared totalTarget areaTarget minimum}
+  {sample : Primitives.Sample cap differential index box} {depth readingIndex : Nat}
+
+/-- The first cache is exactly the original bank's first-value readback. -/
+theorem firstValue_eq (evaluated : Evaluation request sample depth readingIndex) :
+    evaluated.firstValue = Evaluations.firstValue evaluated.separated.parents :=
+  evaluated.readback.firstValue_eq
+
+/-- The last cache is exactly the original last-value readback using the retained first value for an empty bank. -/
+theorem lastValue_eq (evaluated : Evaluation request sample depth readingIndex) :
+    evaluated.lastValue = Evaluations.lastValue evaluated.separated.parents evaluated.firstValue :=
+  evaluated.readback.lastValue_eq
+
+/-- The cached blocks are exactly the original connected-block construction on the retained first value. -/
+theorem blocks_eq (evaluated : Evaluation request sample depth readingIndex) :
+    evaluated.blocks = Evaluations.connectedBlocks evaluated.separated.parents evaluated.firstValue :=
+  evaluated.readback.blocks_eq
+
+/-- There is exactly one connected block per actual original parent. -/
+theorem blocks_length (evaluated : Evaluation request sample depth readingIndex) :
+    evaluated.blocks.length = parents.length :=
+  evaluated.readback.blocks_length
+
+/-- Every actual cached connector satisfies the retained common squared-norm tolerance. -/
+theorem connectors_small (evaluated : Evaluation request sample depth readingIndex) :
+    ∀ block ∈ evaluated.blocks, Basic.normSq block.1 ≤ request.budget.tolerance :=
+  evaluated.bounds.connectors_small
+
+/-- The complete connected total telescopes to the actual last value minus the first. -/
+theorem total_eq (evaluated : Evaluation request sample depth readingIndex) :
+    evaluated.cap.total = evaluated.lastValue - evaluated.firstValue :=
+  evaluated.readback.total_eq
+
+/-- The actual source and connected-cap totals satisfy the original total target. -/
+theorem total_close (evaluated : Evaluation request sample depth readingIndex) :
+    Basic.normSq (evaluated.separated.left.total - evaluated.cap.total) < totalTarget :=
+  evaluated.bounds.total_close
+
+/-- The original integral sample and actual connected-cap total satisfy the retained total target. -/
+theorem integral_close (evaluated : Evaluation request sample depth readingIndex) :
+    Basic.normSq (evaluated.separated.compared.source.integralSample - evaluated.cap.total) < totalTarget :=
+  evaluated.bounds.integral_close
+
+/-- The actual source and connected-cap areas satisfy the original area target. -/
+theorem area_close (evaluated : Evaluation request sample depth readingIndex) :
+    Basic.normSq (evaluated.separated.left.area - evaluated.cap.area) < areaTarget :=
+  evaluated.bounds.area_close
+
+/-- The actual reading stage meets every retained junction request. -/
+theorem junction_later (evaluated : Evaluation request sample depth readingIndex) :
+    request.junctions.maximum ≤ readingIndex :=
+  evaluated.bounds.junction_later
+
+end Evaluation
 
 /-- A positive rational quarter target is strictly below its original target. -/
 private theorem quarter_lt {target : Coordinate} (positive : 0 < target) : target / 4 < target :=
@@ -268,19 +347,20 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConnectedSide.Connected
       (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le _)) request.budget.positive.le request.bound_nonnegative
     rw [← request.budget.scale_eq] at cost
     exact (estimate.trans cost).trans_lt request.budget.area_paid
-  exact ⟨separated, first, rfl, last, rfl, blocks, rfl, blockCount, small, chart, Evaluations.connected_total
-    separated.parents first,
-    Bounds.normSq_sub_lt_of_quarter_bounds
-      (separated.total_close.trans
-      (quarter_lt_for_evaluation
-      request.separated.positive)) totalClose,
-    Bounds.normSq_sub_lt_of_quarter_bounds
-      separated.integral_close totalClose,
-      Bounds.normSq_sub_lt_of_quarter_bounds
-      separated.area_close areaClose,
+  exact ⟨separated, first, last, blocks, chart,
     Evaluations.coordinateConnections separated.parents request.junctions ((Data.Nat.Order.le_max_right _ _).trans
       readingIndices),
-    (Data.Nat.Order.le_max_right _ _).trans readingIndices⟩
+    ⟨rfl, rfl, rfl, blockCount, Evaluations.connected_total separated.parents first⟩,
+    ⟨small,
+      Bounds.normSq_sub_lt_of_quarter_bounds
+        (separated.total_close.trans
+        (quarter_lt_for_evaluation
+        request.separated.positive)) totalClose,
+      Bounds.normSq_sub_lt_of_quarter_bounds
+        separated.integral_close totalClose,
+      Bounds.normSq_sub_lt_of_quarter_bounds
+        separated.area_close areaClose,
+      (Data.Nat.Order.le_max_right _ _).trans readingIndices⟩⟩
 
 /-- Consume one shared cap sample and reading stage. All acquisition paths use the same constructor for the complete
 connected boundary. -/

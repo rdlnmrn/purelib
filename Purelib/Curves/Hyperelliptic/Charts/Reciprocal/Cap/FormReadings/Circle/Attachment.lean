@@ -103,8 +103,8 @@ variable {allowance : Option { value : Fraction.Rational // 0 ≤ value }}
 /-- Attach the actual saved stage bank without reconstructing its path, cells or numerical observations. -/
 def attach
     (retained : Stage differential cap base unitBound collarBound actual depth left right target allowance factors) :
-    Readings.Attached retained.1 :=
-  Readings.attach retained.1 retained.2.1
+    Readings.Attached retained.stored :=
+  Readings.attach retained.stored retained.cachedEdges
 
 /-- The saved original stage integral is the ordered quadrature of its same actual attached-chart paid readings.
 
@@ -115,13 +115,13 @@ source path or integral programme is constructed.
 -/
 theorem attached_integralSample
     (retained : Stage differential cap base unitBound collarBound actual depth left right target allowance factors)
-    (attached : Readings.Attached retained.1) :
-    retained.2.2.val.integralSample = Norm.Sum.Basic.gaussianSum
+    (attached : Readings.Attached retained.stored) :
+    retained.path.integralSample = Norm.Sum.Basic.gaussianSum
       (DependentProduct.mapToList (dyadicEdges depth left right) attached fun index entry =>
         let edge := (dyadicEdges depth left right)[index.val]'index.isLt
         Stereographic.Tangent.increment (edge.right.parameter - edge.left.parameter) *
           (velocity base edge.left.parameter * entry.2.val.reading.value)) := by
-  apply Eq.trans retained.2.2.val.integralSample_eq_gaussianSum
+  apply Eq.trans retained.path.integralSample_eq_gaussianSum
   apply congrArg Norm.Sum.Basic.gaussianSum
   rewrite [retained.cells, Readings.cells_eq, DependentProduct.map_mapToList]
   apply DependentProduct.mapToList_eq_of_get
@@ -129,9 +129,9 @@ theorem attached_integralSample
   let edge := (dyadicEdges depth left right)[index.val]'index.isLt
   have value := (DependentProduct.get (dyadicEdges depth left right) attached index).value_eq
   change (DependentProduct.get (dyadicEdges depth left right) attached index).2.val.reading.value =
-    (DependentProduct.get (dyadicEdges depth left right) retained.1 index).2.2.reading.value at value
+    (DependentProduct.get (dyadicEdges depth left right) retained.stored index).request.reading.value at value
   exact (readingCell.integralSample differential base unitBound collarBound actual target edge
-    (DependentProduct.get (dyadicEdges depth left right) retained.1 index) none allowance).trans
+    (DependentProduct.get (dyadicEdges depth left right) retained.stored index) none allowance).trans
       (congrArg (fun observed : Canonical =>
         Stereographic.Tangent.increment (edge.right.parameter - edge.left.parameter) *
           (velocity base edge.left.parameter * observed)) value.symm)
@@ -148,8 +148,8 @@ variable {reference : OddPowerDifferential curve.polynomial}
       (left := left) (right := right) (referenceBudget := referenceBudget)))
 
 /-- Attach the actual signed programme cache's saved target bank, retaining its path and cached sample unchanged. -/
-def attach : Readings.Attached retained.model.2.2.val.1 :=
-  Stage.attach retained.model.2.2.val
+def attach : Readings.Attached retained.model.target.stored :=
+  Stage.attach retained.model.target
 
 /-- The programme's actual cached sample is the same ordered attached affine-chart quadrature.
 
@@ -157,14 +157,14 @@ The original cache equation and signed path projection are composed with
 the whole saved stage's chart identity. The supplied stage, original
 numerical bank and cached sample are consumed directly.
 -/
-theorem attached_sample (attached : Readings.Attached retained.model.2.2.val.1) :
+theorem attached_sample (attached : Readings.Attached retained.model.target.stored) :
     retained.sample = Norm.Sum.Basic.gaussianSum
-      (DependentProduct.mapToList (dyadicEdges retained.model.1.model.1 left right) attached fun index entry =>
-        let edge := (dyadicEdges retained.model.1.model.1 left right)[index.val]'index.isLt
+      (DependentProduct.mapToList (dyadicEdges retained.model.source.model.1 left right) attached fun index entry =>
+        let edge := (dyadicEdges retained.model.source.model.1 left right)[index.val]'index.isLt
         Stereographic.Tangent.increment (edge.right.parameter - edge.left.parameter) *
           (velocity base edge.left.parameter * entry.2.val.reading.value)) :=
   retained.sample_eq.trans ((sample_path retained.model).trans
-    (Stage.attached_integralSample retained.model.2.2.val attached))
+    (Stage.attached_integralSample retained.model.target attached))
 
 end Model.EvenNegative
 

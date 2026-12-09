@@ -5,6 +5,7 @@
             [purelib.kernel.inputs :as inputs] [purelib.source.catalog :as catalog]
             [purelib.source.policy :as policy] [purelib.source.authored-names :as authored]
             [purelib.source.namespace-prefixes :as prefixes] [purelib.source.surfaces :as surfaces]
+            [purelib.source.structure-limits :as limits]
             [purelib.source.facts :as facts] [purelib.source.scan :as scan]
             [purelib.artifacts.names :as names]))
 
@@ -54,11 +55,25 @@
 (defn- inspect-surfaces [session]
   (let [paths (catalog/scope! session :active []) root (:root session)
         active (set (map #(catalog/module-name (catalog/label root %)) paths))
-        graph (catalog/reduce-sources session paths
-                (fn [graph path analysis]
-                  (let [name (catalog/module-name (catalog/label root path))]
-                    (assoc graph name (surfaces/dependencies active (facts/imports analysis))))) {})]
-    (surfaces/check @(:config session) graph root) graph))
+        {:keys [graph public-graph size-violations ratchets]}
+        (catalog/reduce-sources session paths
+          (fn [acc path analysis]
+            (let [label (catalog/label root path)
+                  name (catalog/module-name label)
+                  imports (facts/imports analysis)
+                  parsed (limits/analyze-file analysis)
+                  findings (mapv (fn [{:keys [line message]}] (str label ":" line ": " message))
+                                 (limits/violations-from-analysis label parsed))]
+              (-> acc
+                  (update :graph assoc name (surfaces/dependencies active imports))
+                  (update :public-graph assoc name (surfaces/public-dependencies active imports))
+                  (update :size-violations into findings)
+                  (update :ratchets limits/observe-analysis label parsed))))
+          {:graph {} :public-graph {} :size-violations [] :ratchets limits/empty-observations})]
+    (surfaces/check @(:config session) graph public-graph root)
+    (limits/check-all! size-violations)
+    (limits/check-ratchets! ratchets)
+    graph))
 
 (defn scan!
   "Compute policy, import coverage and namespace findings in one streaming source pass."
@@ -77,9 +92,10 @@
                        active? (update :policy into (policy-lines label (policy/diagnostics candidates)))
                        active? (update :engineering into (policy-lines label (policy/engineering-diagnostics candidates)))
                        (seq candidates) (update :candidate_sources conj [(str path) candidates])
-                       active? (update :graph assoc (catalog/module-name label) (surfaces/dependencies active imports)))))
-                 {:policy [] :engineering [] :candidate_sources [] :prefixes [] :graph {}})
-        surface-error (try (surfaces/check @(:config session) (:graph result) root) nil (catch Exception error (.getMessage error)))]
+                       active? (update :graph assoc (catalog/module-name label) (surfaces/dependencies active imports))
+                       active? (update :public-graph assoc (catalog/module-name label) (surfaces/public-dependencies active imports)))))
+                 {:policy [] :engineering [] :candidate_sources [] :prefixes [] :graph {} :public-graph {}})
+        surface-error (try (surfaces/check @(:config session) (:graph result) (:public-graph result) root) nil (catch Exception error (.getMessage error)))]
     (catalog/verify! session)
     {:paths (mapv str paths) :active_files (count active-paths) :policy (:policy result)
      :engineering (:engineering result) :candidate_sources (:candidate_sources result)

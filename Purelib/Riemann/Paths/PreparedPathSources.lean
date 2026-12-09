@@ -1,6 +1,5 @@
 module
 import Purelib.Data.List.Membership
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Paths.PreparedClearPathModels

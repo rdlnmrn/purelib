@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Radial.CapComparison
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Dissection.Boundary
-public import Purelib.Approximation.Gaussian.Geometric.Comparison
+import Purelib.Approximation.Gaussian.Geometric.Comparison
 public import Purelib.Approximation.Gaussian.Equivalence.Observation
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Data.Gaussian.Norm.Bounds

@@ -3,7 +3,7 @@ module
 public import Mathlib.Algebra.Ring.Defs
 public import Purelib.Algebra.Field.Embedding
 public import Purelib.Algebra.Field.ExplicitField
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 public import Purelib.Curves.Elliptic.Weierstrass
 public import Purelib.Geometry.Projective.Plane.Basic
 public import Purelib.Geometry.Projective.Plane.Conic
@@ -42,7 +42,7 @@ variable {K : Type*} [ExplicitField K]
 
 /-- Matrix trace `tr(M) = M₀₀ + M₁₁ + M₂₂`. -/
 private def matTrace (M : Mat3 K) : K :=
-  M.a00 + M.a11 + M.a22
+  M.row0.t + M.row1.r + M.row2.s
 
 /-- Trace of the product of two symmetric `3 × 3` matrices `tr(A B)`. -/
 @[expose] def symTrace (A B : Sym3 K) : K :=
@@ -329,11 +329,11 @@ theorem pencilCurve_map_eq {L : Type*} [DecidableEq K] [ExplicitField L] [Decida
 
 /-- Canonical positive-determinant form `J_pos = -stdConicJ` (`a02 = 1, a11 = -2, det = 2`). -/
 @[expose] def stdJPos (K : Type*) [ExplicitField K] : Sym3 K :=
-  ⟨0, 0, 1, -2, 0, 0⟩
+  ⟨⟨0, -2, 0⟩, ⟨0, 1, 0⟩⟩
 
 /-- Exact inverse `J_pos⁻¹` (`a02 = 1, a11 = -1/2, det = 1/2`). -/
 @[expose] def stdJPosInv (K : Type*) [ExplicitField K] : Sym3 K :=
-  ⟨0, 0, 1, -(2 : K)⁻¹, 0, 0⟩
+  ⟨⟨0, -(2 : K)⁻¹, 0⟩, ⟨0, 1, 0⟩⟩
 
 /-- `H`-induced symmetric Gram matrix `K_H = Hᵀ J_pos⁻¹ H`. -/
 @[expose] def gramOfIncidence (H : Mat3 K) : Sym3 K :=
@@ -411,8 +411,11 @@ private theorem congruence_B_eq_gram (hTwo : (2 : K) ≠ 0) {C D : SmoothConic K
         -(2 * dp.alpha ^ 3) * (-(2 * dp.alpha ^ 3))⁻¹ from mul_comm _ _,
       ExplicitField.mul_inv_cancel _ hDen, hCoef] at h2
     have hOneS : ∀ M : Mat3 K, Mat3.scale 1 M = M := fun M => by
-      unfold Mat3.scale; exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-        (by ring1) (by ring1) (by ring1) (by ring1)
+      unfold Mat3.scale
+      exact Mat3.ext
+        (Vec3.ext (by ring1) (by ring1) (by ring1))
+        (Vec3.ext (by ring1) (by ring1) (by ring1))
+        (Vec3.ext (by ring1) (by ring1) (by ring1))
     rw [hOneS] at h2
     exact h2
   -- Now conjugate both sides by cp.mat!
@@ -621,9 +624,11 @@ theorem incidence_h01_or_h10_ne_zero [DecidableEq K] (hTwo : (2 : K) ≠ 0)
       -- Compute cubicDisc of KH directly when H.a00 = H.a01 = H.a10 = 0!
       have hKH00 : KH.a00 = 0 := by
         unfold KH gramOfIncidence Sym3.congruence stdJPosInv Sym3.bform Sym3.mulVec Vec3.dot
+        dsimp only [Mat3.a00, Mat3.a10] at h00 h10'
         dsimp only; rw [h00, h10']; ring1
       have hKH01 : KH.a01 = 0 := by
         unfold KH gramOfIncidence Sym3.congruence stdJPosInv Sym3.bform Sym3.mulVec Vec3.dot
+        dsimp only [Mat3.a00, Mat3.a01, Mat3.a10] at h00 h01' h10'
         dsimp only; rw [h00, h01', h10']; ring1
       -- With KH.a00 = 0 and KH.a01 = 0:
       -- det(KH) = -KH.a02^2 * KH.a11, d1 = ..., d2 = ..., d3 = 2!

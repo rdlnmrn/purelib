@@ -1,5 +1,5 @@
 module
-public import Purelib.Data.List.DropWhile.Basic
+import Purelib.Data.List.DropWhile.Basic
 public import Purelib.Data.List.GetD
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Filter

@@ -3,10 +3,10 @@ module
 import Purelib.Data.List.Map
 
 -- Exposed protocol constructors retain the exact concatenation and membership certificates.
-public import Purelib.Data.List.Append
-public import Purelib.Data.List.Membership
+import Purelib.Data.List.Append
+import Purelib.Data.List.Membership
 public import Purelib.Data.List.Prefix.Take
-public import Purelib.Data.Nat.Subtraction
+import Purelib.Data.Nat.Subtraction
 public import Purelib.Computation.Query.Basic
 public import Purelib.Computation.Query.Replay
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -163,7 +163,7 @@ that property for every recorded run followed by an arbitrary suffix. -/
   replay input :=
     match computation.replay input with
     | .error error => .error error
-    | .ok (value, rest) => .ok (⟨value, input.takeTR (input.lengthTR - rest.lengthTR)⟩, rest)
+    | .ok (value, rest) => .ok (⟨value, Prefix.Take.takeTR (input.lengthTR - rest.lengthTR) input⟩, rest)
   replay_run_suffix := by
     intro oracle suffix
     dsimp only
@@ -195,7 +195,7 @@ theorem record_replay_error (computation : Protocol Query Reply Value)
     computation.record.replay input = .error error := by
   change (match computation.replay input with
     | .error e => .error e
-    | .ok (value, rest) => .ok (⟨value, input.takeTR (input.lengthTR - rest.lengthTR)⟩, rest) :
+    | .ok (value, rest) => .ok (⟨value, Prefix.Take.takeTR (input.lengthTR - rest.lengthTR) input⟩, rest) :
       Except (Replay.ReplayError Query) (Basic.Execution Query Reply Value × Basic.Trace Query Reply)) = _
   rw [failure]
 
@@ -207,7 +207,7 @@ theorem record_replay_success (computation : Protocol Query Reply Value)
       .ok (⟨value, input.take (input.length - rest.length)⟩, rest) := by
   change (match computation.replay input with
     | .error e => .error e
-    | .ok (v, remaining) => .ok (⟨v, input.takeTR (input.lengthTR - remaining.lengthTR)⟩, remaining) :
+    | .ok (v, remaining) => .ok (⟨v, Prefix.Take.takeTR (input.lengthTR - remaining.lengthTR) input⟩, remaining) :
       Except (Replay.ReplayError Query) (Basic.Execution Query Reply Value × Basic.Trace Query Reply)) = _
   rw [success]
   dsimp only
@@ -439,7 +439,7 @@ namespace CheckedRecording
 
 variable {OuterQuery : Type u} {OuterReply : Type v}
   {InnerQuery : Type w} {InnerReply : Type x} {Error : Type y}
-  {Value : Type z} {Result : Type*}
+  {Value : Type z} {Result : Type r}
 
 /-- Return a value with an empty inner trace and no outer queries. -/
 @[expose] def pure (value : Value) :

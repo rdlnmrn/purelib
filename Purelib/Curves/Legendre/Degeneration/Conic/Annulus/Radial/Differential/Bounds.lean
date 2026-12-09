@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Bounds
-public import Purelib.Data.Gaussian.Norm.Reciprocal
+import Purelib.Data.Gaussian.Norm.Reciprocal
 import Purelib.Polynomial.Quadratic.Split
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Ordinate
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -45,13 +45,13 @@ variable {site : Fin 2} {parameter : Canonical} {differential : OddPowerDifferen
 
 /-- The original regular parallel ordinate's computed floor from the retained labelled half-gap cache. -/
 @[expose] def ordinateFloor (data : Data site parameter differential) : Fraction.Rational :=
-  (9 / 16) * data.gapNorm
+  (9 / 16) * data.gapNorm.value
 
 /-- Intrinsic regularity makes the computed original normalized-ordinate floor strictly positive. -/
 theorem ordinateFloor_positive (data : Data site parameter differential)
     (regular : parameter ≠ criticalValue site) : 0 < ordinateFloor data := by
   unfold ordinateFloor
-  rewrite [data.gapNorm_eq]
+  rewrite [data.gapNorm.eq]
   exact Arithmetic.mul_pos_direct (by decide +kernel)
     (Norm.Basic.normSq_pos (Polynomial.Quadratic.Split.halfGap_ne_zero (by decide +kernel) regular.symm))
 
@@ -61,7 +61,7 @@ theorem ordinateFloor_le (data : Data site parameter differential)
     ordinateFloor data ≤
       normSq (point site parameter 2 (Waist.direction quarter time) (by decide +kernel)).ordinate := by
   unfold ordinateFloor
-  rewrite [data.gapNorm_eq]
+  rewrite [data.gapNorm.eq]
   exact parallel_ordinate_lower site parameter (Waist.direction quarter time)
 
 /-- The original numerator times logarithmic chart velocity on the same retained regular parallel point. -/
@@ -77,29 +77,31 @@ theorem polynomial_value_le (data : Data site parameter differential)
     (bound : normSq (parameter - criticalValue site) ≤ (1 / 64 : Fraction.Rational))
     (time : Fraction.Rational) :
     normSq (differential.numerator.eval
-      (point site parameter 2 (Waist.direction quarter time) (by decide +kernel)).base) ≤ data.polynomial.value := by
+      (point site parameter 2 (Waist.direction quarter time) (by decide +kernel)).base) ≤
+        data.polynomial.value.value := by
   have result := Box.normSq_eval_le_denseEvalNormBound differential.numerator
     (point_inside site parameter 2 (Waist.direction quarter time)
       (by decide +kernel) (by decide +kernel) (by decide +kernel) bound)
   change _ ≤ (Box.denseHornerNormBounds differential.numerator (spatialBox site)).value at result
-  rewrite [← data.polynomial_eq] at result
+  rewrite [← data.polynomial.eq] at result
   exact result
 
 /-- The same cached numerator magnitude bound controls the actual regular parallel chart numerator. -/
 theorem numerator_normSq_le (data : Data site parameter differential)
     (quarter : UnitCircuitQuarter)
     (bound : normSq (parameter - criticalValue site) ≤ (1 / 64 : Fraction.Rational))
-    (time : Fraction.Rational) : normSq (numerator data quarter time) ≤ data.numeratorBound := by
+    (time : Fraction.Rational) : normSq (numerator data quarter time) ≤ data.numeratorBound.value := by
   have polynomialBound := polynomial_value_le data quarter bound time
   have scaled : normSq (differential.scale * differential.numerator.eval
       (point site parameter 2 (Waist.direction quarter time) (by decide +kernel)).base) ≤
-      data.scaleNorm * data.polynomial.value := by
-    rewrite [Norm.Basic.normSq_mul, ← data.scaleNorm_eq]
-    exact Arithmetic.mul_le_mul_of_nonneg_left_direct polynomialBound data.scaleNorm_nonnegative
+      data.scaleNorm.value * data.polynomial.value.value := by
+    rewrite [Norm.Basic.normSq_mul]
+    exact Eq.mp (congrArg (fun s => s * _ ≤ _) data.scaleNorm.eq)
+      (Arithmetic.mul_le_mul_of_nonneg_left_direct polynomialBound data.scaleNorm_nonnegative)
   unfold numerator
-  rewrite [Norm.Basic.normSq_mul, data.numeratorBound_eq]
+  rewrite [Norm.Basic.normSq_mul, data.numeratorBound.eq]
   calc
-    _ ≤ (data.scaleNorm * data.polynomial.value) * 4 :=
+    _ ≤ (data.scaleNorm.value * data.polynomial.value.value) * 4 :=
       Arithmetic.mul_le_mul_direct scaled
         (Stereographic.Tangent.logarithmicVelocity_normSq_le time) (Norm.Basic.normSq_nonneg _)
         ((Norm.Basic.normSq_nonneg _).trans scaled)
@@ -107,7 +109,7 @@ theorem numerator_normSq_le (data : Data site parameter differential)
 
 /-- The original cached numerator and half-gap bounds give a uniform full-tangent numerator ceiling. -/
 @[expose] def tangentNumeratorBound (data : Data site parameter differential) :
-    Fraction.Rational := data.numeratorBound * ((25 / 16) * data.gapNorm)
+    Fraction.Rational := data.numeratorBound.value * ((25 / 16) * data.gapNorm.value)
 
 /-- The retained full-tangent numerator ceiling is nonnegative. -/
 theorem tangentNumeratorBound_nonnegative (data : Data site parameter differential) :
@@ -131,7 +133,7 @@ theorem tangentNumerator_normSq_le (data : Data site parameter differential)
   have numeratorBound := numerator_normSq_le data quarter bound time
   have ordinateBound := point_ordinate_normSq_le site parameter 2 (Waist.direction quarter time)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  rewrite [← data.gapNorm_eq] at ordinateBound
+  rewrite [← data.gapNorm.eq] at ordinateBound
   rewrite [Tangent.baseVelocity_eq_ordinate_mul site parameter 2 quarter (by decide +kernel) time,
     show (differential.scale * differential.numerator.eval
       (point site parameter 2 (Waist.direction quarter time) (by decide +kernel)).base) *
@@ -146,7 +148,7 @@ theorem tangentNumerator_normSq_le (data : Data site parameter differential)
 
 /-- The computed squared magnitude budget for the original odd-power parallel coefficient. -/
 @[expose] def magnitude (data : Data site parameter differential) : Fraction.Rational :=
-  data.numeratorBound * (ordinateFloor data)⁻¹ ^ (2 * differential.denominatorPairs) *
+  data.numeratorBound.value * (ordinateFloor data)⁻¹ ^ (2 * differential.denominatorPairs) *
     16 ^ differential.denominatorExponent
 
 /-- The computed parallel coefficient budget is nonnegative on the original regular fibre. -/
@@ -184,7 +186,7 @@ theorem reading_normSq_le (data : Data site parameter differential)
   have result := Norm.Reciprocal.coefficient_two_powers_normSq_le
     (coefficient := numerator data quarter time)
     (first := (point site parameter 2 (Waist.direction quarter time) (by decide +kernel)).ordinate)
-    (last := root) (budget := data.numeratorBound) (firstFloor := ordinateFloor data)
+    (last := root) (budget := data.numeratorBound.value) (firstFloor := ordinateFloor data)
     (lastFloor := (1 / 16 : Fraction.Rational))
     (numerator_normSq_le data quarter bound time) (ordinateFloor_positive data regular) (by decide +kernel)
     (ordinateFloor_le data quarter time)

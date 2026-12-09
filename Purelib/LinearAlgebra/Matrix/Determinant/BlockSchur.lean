@@ -1,10 +1,14 @@
 module
 
-public import Purelib.LinearAlgebra.Matrix.Determinant.Block
-public import Purelib.LinearAlgebra.Matrix.Determinant.Triangular
+import Purelib.LinearAlgebra.Matrix.Determinant.Block
+import Purelib.LinearAlgebra.Matrix.Determinant.Triangular
+public import Purelib.LinearAlgebra.Matrix.Determinant.Laplace
+public import Purelib.LinearAlgebra.Matrix.Blocks
 public import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Basic
 public import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Normalize
 import Purelib.LinearAlgebra.Matrix.Blocks.Multiplication
+import Purelib.LinearAlgebra.Matrix.Rectangular.Blocks
+public import Purelib.LinearAlgebra.Matrix.Rectangular.Arithmetic
 import Purelib.LinearAlgebra.Matrix.Rectangular.Identity
 import Purelib.Tactic.Ring
 
@@ -111,6 +115,52 @@ theorem scalarDeterminant_blockSchur_scaled {m n : Nat}
         aa i j - Rectangular.mul ab (Rectangular.mul (inverse.normalize nonzero).inverse ba) i j) *
         scalarDeterminant n bb :=
   scalarDeterminant_blockSchur aa ab ba bb (inverse.normalize nonzero) rfl
+
+/-- Exchanging two equal column blocks multiplies by the block exchange matrix. -/
+private theorem mul_exchange {n : Nat} (a b c d : SquareMatrix K n) :
+    mul (Blocks.block a b c d) (Blocks.block (Rectangular.ofFn fun _ _ => 0)
+      (scaleIdentity 1) (scaleIdentity 1) (Rectangular.ofFn fun _ _ => 0)) =
+      Blocks.block b a d c := by
+  rw [Blocks.block_mul]
+  congr 1 <;> apply Rectangular.ext <;> intro i j <;> rw [Rectangular.ofFn_apply] <;>
+    rw [Rectangular.mul_zeros, Rectangular.mul_unit, Rectangular.ofFn_apply] <;>
+    first | exact zero_add _ | exact add_zero _
+
+/-- Squared determinant of a bordered matrix whose lower-right block is a negative product.
+
+Adding the first block of columns times `x` to the second clears the lower-right block.
+Exchanging the two column blocks makes the result upper triangular. Squaring removes the exchange sign. -/
+theorem scalarDeterminant_block_negProduct_sq {n : Nat} (c y b x : SquareMatrix K n) :
+    let h := Blocks.block c y b (Rectangular.neg (Rectangular.mul b x))
+    let z := Rectangular.add (Rectangular.mul c x) y
+    scalarDeterminant (n + n) h * scalarDeterminant (n + n) h =
+      (scalarDeterminant n z * scalarDeterminant n b) * (scalarDeterminant n z * scalarDeterminant n b) := by
+  intro h z
+  let zero : SquareMatrix K n := Rectangular.ofFn fun _ _ => 0
+  let unit : SquareMatrix K n := scaleIdentity 1
+  let exchange := Blocks.block zero unit unit zero
+  have exchangeSq := congrArg (scalarDeterminant (n + n)) (mul_exchange zero unit unit zero)
+  change scalarDeterminant (n + n) (mul exchange exchange) = _ at exchangeSq
+  rw [scalarDeterminant_mul, scalarDeterminant_blockUpperUnit] at exchangeSq
+  have clear : mul h (Blocks.block unit x zero unit) = Blocks.block c z b zero := by
+    dsimp only [h, z, unit, zero]
+    rw [Blocks.block_mul]
+    congr 1 <;> apply Rectangular.ext <;> intro i j <;> rw [Rectangular.ofFn_apply] <;>
+      rw [Rectangular.mul_unit]
+    · rw [Rectangular.mul_zeros, Rectangular.ofFn_apply, add_zero]
+    · rw [Rectangular.add, Rectangular.ofFn_apply]
+    · rw [Rectangular.mul_zeros, Rectangular.ofFn_apply, add_zero]
+    · rw [Rectangular.neg, Rectangular.ofFn_apply, Rectangular.ofFn_apply, add_neg_cancel]
+  have step := congrArg (scalarDeterminant (n + n)) clear
+  rw [scalarDeterminant_mul, scalarDeterminant_blockUpperUnit, mul_one] at step
+  have swap := congrArg (scalarDeterminant (n + n)) (mul_exchange c z b zero)
+  change scalarDeterminant (n + n) (mul (Blocks.block c z b zero) exchange) = _ at swap
+  rw [scalarDeterminant_mul, scalarDeterminant_blockUpper, ← step] at swap
+  rw [← swap]
+  calc
+    _ = (scalarDeterminant (n + n) h * scalarDeterminant (n + n) h) *
+        (scalarDeterminant (n + n) exchange * scalarDeterminant (n + n) exchange) := by rw [exchangeSq, mul_one]
+    _ = _ := by ring1
 
 end Purelib.LinearAlgebra.Matrix.Determinant.Laplace
 

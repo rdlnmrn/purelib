@@ -1,5 +1,5 @@
 module
-public import Purelib.Approximation.Gaussian.Exponential.Horner.Real.State
+import Purelib.Approximation.Gaussian.Exponential.Horner.Real.State
 public import Purelib.Approximation.Gaussian.Exponential.Horner.Real.Comparison
 import Purelib.Data.Rat.Interval.Comparison
 import Purelib.Data.Rat.Bounds.Abs

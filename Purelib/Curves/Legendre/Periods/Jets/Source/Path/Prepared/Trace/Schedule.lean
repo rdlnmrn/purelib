@@ -139,6 +139,15 @@ variable (path : OwnerPath (Paths.polynomial parameter) (segment.pointAt current
 variable (path_eq : path = PreparedSubdivisionTrace.PreparedTraceBudget.ownerPath budget subdivision fits)
 variable (requestedFloor currentStage : Nat) (request : AccuracyRequest)
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
 /-- The actual chosen search, targets, source models and old-path observation/comparison execution are retained whole.
 
 The original geometric subdivision, center family and covering patches are
@@ -146,16 +155,24 @@ inputs. New sources use the computed stage; the actual vertex requests
 then use those SAME new source targets. Every complete factory result has
 its literal identity, and no old unpaid execution is replaced.
 -/
-@[expose] def Scheduled :=
-  Σ selection : { retained : Geometric.Search.Selection (telescopeScale subdivision.requests.length)
-        currentStage request.tolerance // retained = select subdivision.requests.length currentStage request },
-    Σ targets : { retained : CellEndpoints.Targets original selection.val.stage //
-        retained = CellEndpoints.Targets.build original selection.val.stage },
-      Σ prepared : { retained : PreparedParents (frame := frame) (basis := basis) covered requestedFloor targets.val //
-          retained = prepareCovered (frame := frame) (basis := basis) covered requestedFloor targets.val },
-        Acquisition row (frame := frame) (basis := basis) (targets := targets.val) (count := count)
-          (floor := requestedFloor) (sheet := sheet)
-          budget subdivision fits path path_eq ⟨centers, covered, prepared.val⟩
+structure Scheduled where
+  /-- The SAME complete original finite search and all retained quotient, fuel and payment data. -/
+  selection : Geometric.Search.Selection (telescopeScale subdivision.requests.length) currentStage request.tolerance
+  /-- The retained finite selection is the original search factory on the exact original count and request. -/
+  selection_eq : selection = select subdivision.requests.length currentStage request
+  /-- The actual original source targets computed at that exact selected stage. -/
+  targets : CellEndpoints.Targets original selection.stage
+  /-- The retained actual target cache is the original target factory at the exact stored stage. -/
+  targets_eq : targets = CellEndpoints.Targets.build original selection.stage
+  /-- Every complete original source cache constructed once on the unchanged original covered parents. -/
+  prepared : PreparedParents (frame := frame) (basis := basis) covered requestedFloor targets
+  /-- All stored sources use the identical original cover, request floor and selected targets. -/
+  prepared_eq : prepared = prepareCovered (frame := frame) (basis := basis) covered requestedFloor targets
+  /-- The complete original observation/comparison acquisition on those identical selected source caches. -/
+  observations : Acquisition row (frame := frame) (basis := basis) (targets := targets) (count := count)
+    (floor := requestedFloor) (sheet := sheet) budget subdivision fits path path_eq ⟨centers, covered, prepared⟩
+
+end
 
 /-- Compute a sufficient finite stage and construct genuinely accurate sources and old-path observations once.
 
@@ -173,7 +190,7 @@ def scheduled : Scheduled row (frame := frame) (basis := basis)
   let acquired := acquire row (frame := frame) (basis := basis) (targets := targets) (count := count)
     (floor := requestedFloor) (sheet := sheet)
     budget subdivision fits path path_eq ⟨centers, covered, prepared⟩
-  ⟨⟨selection, rfl⟩, ⟨⟨targets, rfl⟩, ⟨⟨prepared, rfl⟩, acquired⟩⟩⟩
+  ⟨selection, rfl, targets, rfl, prepared, rfl, acquired⟩
 
 namespace Scheduled
 
@@ -182,35 +199,6 @@ variable {row : Row}
 variable (retained : Scheduled row (frame := frame) (basis := basis)
     (original := original) budget subdivision centers covered fits path path_eq
   requestedFloor currentStage request)
-
-/-- Read the SAME complete original finite search and all retained quotient, fuel and payment data. -/
-@[expose] def selection := retained.1.val
-
-/-- Read the actual original source targets computed at that exact selected stage. -/
-@[expose] def targets : CellEndpoints.Targets original retained.selection.stage := retained.2.1.val
-
-/-- Read every complete original source cache constructed once on the unchanged original covered parents. -/
-@[expose] def prepared : PreparedParents (frame := frame) (basis := basis)
-    covered requestedFloor retained.targets := retained.2.2.1.val
-
-/-- Read the complete original observation/comparison acquisition on those identical selected source caches. -/
-@[expose] def observations : Acquisition row (frame := frame) (basis := basis) (targets := retained.targets)
-    (count := count)
-    (floor := requestedFloor) (sheet := sheet) budget subdivision fits path path_eq
-      ⟨centers, covered, retained.prepared⟩ := retained.2.2.2
-
-/-- The retained finite selection is the original search factory on the exact original count and request. -/
-theorem selection_eq : retained.selection = select subdivision.requests.length currentStage request :=
-  retained.1.property
-
-/-- The retained actual target cache is the original target factory at the exact stored stage. -/
-theorem targets_eq : retained.targets = CellEndpoints.Targets.build original retained.selection.stage :=
-  retained.2.1.property
-
-/-- All stored sources use the identical original cover, request floor and selected targets. -/
-theorem prepared_eq : retained.prepared = prepareCovered (frame := frame) (basis := basis)
-    covered requestedFloor retained.targets :=
-  retained.2.2.1.property
 
 /-- The SAME observed path's actual stationary/moving source-integral residual strictly pays the original request. -/
 theorem integral_error_lt : Norm.Basic.normSq

@@ -160,6 +160,35 @@ theorem inspectInitial_radius (source : GeometricApproximation) (channel : Coher
       quarterRadius source.errorScale 0 := rfl
 
 set_option genInjectivity false in
+/-- Lower-bound, search-alignment, readback, separation and preparation laws for `Paid`. -/
+structure PaidLaws (source : GeometricApproximation) (channel : CoherentNamed)
+    (equivalent : NamedEquivalent channel.name source.toApproximation.toNamed)
+    (initial : State source) (lowerSq target : Fraction.Rational)
+    (selection : Geometric.Search.Selection source.errorScale initial.source target)
+    (state : State source) (ball : Ball) (prepared : Division.Prepared channel) : Prop where
+  /-- The original sample lower quadrance is strictly positive. -/
+  positive : 0 < lowerSq
+  /-- Every actual original source sample meets the same lower quadrance. -/
+  lower : ∀ index, lowerSq ≤ Norm.Basic.normSq (source.sample index)
+  /-- The request is half the original lower quadrance. -/
+  target_eq : target = lowerSq / 2
+  /-- The paid process state uses exactly the retained search index. -/
+  source_eq : state.source = selection.stage
+  /-- The paid state is the original process's refinement at the retained request. -/
+  refined : state.source = (sampledChannel source).name.process.refine
+    initial.source target selection.targetPositive
+  /-- This supplied request leaves the next canonical automatic request unchanged. -/
+  nextIndex_eq : state.nextIndex = initial.nextIndex
+  /-- The cached ball is the observation of exactly the retained paid source state. -/
+  readback : Readback source state ball
+  /-- The cached allowance is the attained allowance of that same bounded search. -/
+  radius_eq : ball.radiusSq = selection.allowance
+  /-- The actual observed ball satisfies the existing sufficient separation test. -/
+  separated : Separated ball
+  /-- Preparation consumes exactly the retained original state, cached ball and bridge. -/
+  prepared_eq : prepared = fromBall source channel equivalent state ball readback separated
+
+set_option genInjectivity false in
 /-- A paid original geometric observation and its retained denominator preparation.
 
 The positive lower bound applies to all actual source samples. The retained
@@ -170,39 +199,79 @@ state and ball through the original sample-program comparison.
 structure Paid (source : GeometricApproximation) (channel : CoherentNamed)
     (equivalent : NamedEquivalent channel.name source.toApproximation.toNamed)
     (initial : State source) (lowerSq : Fraction.Rational) where
-  /-- The original sample lower quadrance is strictly positive. -/
-  positive : 0 < lowerSq
-  /-- Every actual original source sample meets the same lower quadrance. -/
-  lower : ∀ index, lowerSq ≤ Norm.Basic.normSq (source.sample index)
   /-- The retained finite observation request. -/
   target : Fraction.Rational
-  /-- The request is half the original lower quadrance. -/
-  target_eq : target = lowerSq / 2
   /-- The cached finite search consumes the original scale and current source index. -/
   selection : Geometric.Search.Selection source.errorScale initial.source target
   /-- The actual paid state of the original sampled process. -/
   state : State source
-  /-- The paid process state uses exactly the retained search index. -/
-  source_eq : state.source = selection.stage
-  /-- The paid state is the original process's refinement at the retained request. -/
-  refined : state.source = (sampledChannel source).name.process.refine
-    initial.source target selection.targetPositive
-  /-- This supplied request leaves the next canonical automatic request unchanged. -/
-  nextIndex_eq : state.nextIndex = initial.nextIndex
   /-- The cached actual observed original process ball. -/
   ball : Ball
-  /-- The cached ball is the observation of exactly the retained paid source state. -/
-  readback : Readback source state ball
-  /-- The cached allowance is the attained allowance of that same bounded search. -/
-  radius_eq : ball.radiusSq = selection.allowance
-  /-- The actual observed ball satisfies the existing sufficient separation test. -/
-  separated : Separated ball
   /-- The once constructed preparation retains the unchanged original channel. -/
   prepared : Division.Prepared channel
-  /-- Preparation consumes exactly the retained original state, cached ball and bridge. -/
-  prepared_eq : prepared = fromBall source channel equivalent state ball readback separated
+  /-- Lower-bound, search-alignment, readback, separation and preparation laws. -/
+  laws : PaidLaws source channel equivalent initial lowerSq target selection state ball prepared
 
 constructive_injectivity Paid
+
+namespace Paid
+
+variable {source : GeometricApproximation} {channel : CoherentNamed}
+  {equivalent : NamedEquivalent channel.name source.toApproximation.toNamed}
+  {initial : State source} {lowerSq : Fraction.Rational}
+
+/-- The original sample lower quadrance is strictly positive. -/
+theorem positive (paid : Paid source channel equivalent initial lowerSq) : 0 < lowerSq :=
+  paid.laws.positive
+
+/-- Every actual original source sample meets the same lower quadrance. -/
+theorem lower (paid : Paid source channel equivalent initial lowerSq) :
+    ∀ index, lowerSq ≤ Norm.Basic.normSq (source.sample index) :=
+  paid.laws.lower
+
+/-- The request is half the original lower quadrance. -/
+theorem target_eq (paid : Paid source channel equivalent initial lowerSq) :
+    paid.target = lowerSq / 2 :=
+  paid.laws.target_eq
+
+/-- The paid process state uses exactly the retained search index. -/
+theorem source_eq (paid : Paid source channel equivalent initial lowerSq) :
+    paid.state.source = paid.selection.stage :=
+  paid.laws.source_eq
+
+/-- The paid state is the original process's refinement at the retained request. -/
+theorem refined (paid : Paid source channel equivalent initial lowerSq) :
+    paid.state.source = (sampledChannel source).name.process.refine
+      initial.source paid.target paid.selection.targetPositive :=
+  paid.laws.refined
+
+/-- This supplied request leaves the next canonical automatic request unchanged. -/
+theorem nextIndex_eq (paid : Paid source channel equivalent initial lowerSq) :
+    paid.state.nextIndex = initial.nextIndex :=
+  paid.laws.nextIndex_eq
+
+/-- The cached ball is the observation of exactly the retained paid source state. -/
+theorem readback (paid : Paid source channel equivalent initial lowerSq) :
+    Readback source paid.state paid.ball :=
+  paid.laws.readback
+
+/-- The cached allowance is the attained allowance of that same bounded search. -/
+theorem radius_eq (paid : Paid source channel equivalent initial lowerSq) :
+    paid.ball.radiusSq = paid.selection.allowance :=
+  paid.laws.radius_eq
+
+/-- The actual observed ball satisfies the existing sufficient separation test. -/
+theorem separated (paid : Paid source channel equivalent initial lowerSq) :
+    Separated paid.ball :=
+  paid.laws.separated
+
+/-- Preparation consumes exactly the retained original state, cached ball and bridge. -/
+theorem prepared_eq (paid : Paid source channel equivalent initial lowerSq) :
+    paid.prepared = fromBall source channel equivalent paid.state paid.ball
+      paid.readback paid.separated :=
+  paid.laws.prepared_eq
+
+end Paid
 
 /-- A retained geometric selection is the original sample process's exact refinement index. -/
 theorem selection_refined (source : GeometricApproximation) (initial : State source)
@@ -253,9 +322,9 @@ caller-supplied successful search is needed under these hypotheses.
     rewrite [Fraction.Field.mul_comm] at small
     exact small.trans_le (lower selection.stage)
   let prepared := fromBall source channel equivalent state ball readback separated
-  ⟨positive, lower, target, rfl, selection, state, rfl,
-    selection_refined source initial target selection, rfl,
-    ball, readback, rfl, separated, prepared, rfl⟩
+  ⟨target, selection, state, ball, prepared,
+    ⟨positive, lower, rfl, rfl, selection_refined source initial target selection, rfl,
+      readback, rfl, separated, rfl⟩⟩
 
 /-- The paid cached ball's center is the original source sample at its retained index. -/
 theorem Paid.center {source : GeometricApproximation} {channel : CoherentNamed}

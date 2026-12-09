@@ -14,7 +14,6 @@ public import Purelib.Examples.RationalFunctions.MappedBoxSewing.PhysicalSources
 public import Purelib.Geometry.Plane.Metric.Frame
 import Purelib.Geometry.Plane.Point.RationalMap.Contraction
 import Purelib.Geometry.Surfaces.Triangulation.Face.Coframe
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 import Purelib.Geometry.Rational.Plane.Turn.Path.Filling.Grid.Jacobian
 import Purelib.RationalFunctions.Curve.Turning
@@ -34,7 +33,6 @@ import Purelib.Geometry.Plane.Point.RationalMap
 import Purelib.Polynomial.Multivariate.Sparse
 import Purelib.RationalFunctions.Multivariate.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
 import Purelib.LinearAlgebra.Coordinates2.Matrix.RationalFunctions
 public import Purelib.Geometry.Surfaces.Triangulation.Face
 public import Purelib.Geometry.Rational.Plane.Turn.Lifted.Parameter

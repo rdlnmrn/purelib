@@ -217,7 +217,7 @@ private def Finished.summary : Finished elimination current epsilon clearances i
 private theorem DataExecution.prepend {remaining bits : Nat}
     {proposal center derivative next : Gaussian.Basic.Canonical}
     {steps : List (Attempted current epsilon)} {result : Option (Refinement current epsilon)}
-    (rounded : center = Grid.Box.roundedCenter current.box epsilon bits proposal)
+    (rounded : center = Box.Grid.roundedCenter current.box epsilon bits proposal)
     (checked : Center.Basic.checkCenter elimination current epsilon center clearances = none)
     (derivativeEq : derivative = Gaussian.Basic.value
       (Dense.Gaussian.Derivative.Evaluation.derivativeEval p center))

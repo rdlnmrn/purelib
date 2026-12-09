@@ -3,7 +3,7 @@ module
 import Purelib.Algebra.Quadratic.Pair.Basic
 import Purelib.LinearAlgebra.Coordinates3.Vector
 import Purelib.LinearAlgebra.Coordinates2.Matrix
-public import Purelib.Algebra.Field.ExplicitField
+import Purelib.Algebra.Field.ExplicitField
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 

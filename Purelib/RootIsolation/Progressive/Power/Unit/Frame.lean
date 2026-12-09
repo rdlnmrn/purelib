@@ -5,13 +5,12 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Nat.Positive
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Power.Gaussian
-import Purelib.Polynomial.Power.Gaussian.Progressive.Coefficients
+import Purelib.Polynomial.Power.Gaussian.Reference
 import Purelib.RootIsolation.Owner.Family.Basic
 import Purelib.RootIsolation.Owner.Family.Transport
 import Purelib.RootIsolation.Power.Unit.Box
 import Purelib.RootIsolation.Power.Unit.Clearance
 import Purelib.RootIsolation.Progressive.Chamber.Frame
-import Purelib.RootIsolation.Progressive.Chamber.Target
 public import Purelib.RootIsolation.Progressive.Power.Frame.Basic
 public import Purelib.RootIsolation.Progressive.Power.Unit.Owner
 import Purelib.Data.Rat.Fraction
@@ -20,15 +19,12 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Relation
-import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 import Purelib.RootIsolation.Owner.Local.Basic
 import Purelib.RootIsolation.Power.Unit.Box.Separation
-import Purelib.RootIsolation.Progressive.Chamber.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
 
-open Purelib.Polynomial.Power.Gaussian.Progressive
+open Purelib.Polynomial.Power.Gaussian
 
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Nat.Positive (RootDegree)
@@ -74,26 +70,23 @@ separated globally supported family for the same displayed polynomial. -/
     (parameterUnit : normSq parameter = 1)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value) :
     ChamberFrame where
-  reference := Coefficients.coefficientTable parameter degree
+  reference := Power.Gaussian.reference parameter degree
   chamber := by
     let rawOwners := Owner.unitRobustOwnerFamily parameterNonzero parameterUnit degree
       degreeAtLeastTwo
     have countSame : degree.value =
-        (Coefficients.coefficientTable parameter degree).degree := by
-      rw [Coefficients.coefficientTable_degree]
+        (Power.Gaussian.reference parameter degree).degree := by
+      rw [Power.Gaussian.reference_degree]
     let owners : Owner.Family.Basic.OwnerFamily
-        (Coefficients.coefficientTable parameter degree).polynomial
-        (Coefficients.coefficientTable parameter degree).degree :=
+        (Power.Gaussian.reference parameter degree).polynomial
+        (Power.Gaussian.reference parameter degree).degree :=
       Owner.Family.Transport.castOwnerFamilyFull
-        (Coefficients.coefficientTable_polynomial parameter degree).symm countSame rawOwners
+        (Power.Gaussian.reference_polynomial parameter degree).symm countSame rawOwners
     let original := (Frame.Basic.chamberFrame parameterNonzero degree degreeAtLeastTwo).chamber
     exact
       { degreeAtLeastTwo := original.degreeAtLeastTwo
-        squarefree := Power.Gaussian.Progressive.Coefficients.coefficientTableSquarefree parameterNonzero degree
+        squarefree := Power.Gaussian.referenceSquarefree parameterNonzero degree
         owners := owners
-        referenceSmall := Coefficients.coefficientTable_allowances_lt parameter degree
-          (Chamber.Target.simpleRootChamberTarget_pos
-            (Coefficients.coefficientTable parameter degree) original.squarefree owners)
         referenceMaximality := original.referenceMaximality }
 
 /-- The robust frame retains the exact original squarefree certificate without constructing unused generic owners. -/
@@ -135,7 +128,7 @@ open Purelib.Data.Gaussian
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value) :
     (robustChamberFrame parameterNonzero parameterUnit degree
       degreeAtLeastTwo).degree = degree.value :=
-  Coefficients.coefficientTable_degree parameter degree
+  Power.Gaussian.reference_degree parameter degree
 end Purelib.RootIsolation.Progressive.Power.Unit.Frame
 
 end
@@ -257,7 +250,7 @@ open Purelib.Data.Gaussian
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value) :
     (robustChamberFrame parameterNonzero parameterUnit degree
       degreeAtLeastTwo).polynomial = Power.Gaussian.rootPolynomial parameter degree :=
-  Coefficients.coefficientTable_polynomial parameter degree
+  Power.Gaussian.reference_polynomial parameter degree
 end Purelib.RootIsolation.Progressive.Power.Unit.Frame
 
 end

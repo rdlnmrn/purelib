@@ -6,7 +6,7 @@ import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Interval.Arithmetic.Width
 import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Inspection.Clock
-import Purelib.Data.Rat.Interval.Bisection.Bracket.Approximation
+import Purelib.Data.Rat.Interval.Bisection.Bracket.Residual
 public import Purelib.Data.Rat.Interval.SplitTransport
 import Purelib.Tactic.Ring
 

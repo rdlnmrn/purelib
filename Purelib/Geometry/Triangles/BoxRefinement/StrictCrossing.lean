@@ -358,9 +358,9 @@ When neither collapses the prior separation decision is retained.
     if secondSame : b = d then
       if shared : a = b then
         let crossing : DiagonalCrossing a b c d :=
-          ⟨a, 1 / 2, 1 / 2, by decide, by decide, by decide, by decide,
-            (collapsed_reading firstSame (1 / 2)).symm,
-            ((congrArg point shared).trans (collapsed_reading secondSame (1 / 2)).symm)⟩
+          ⟨a, ⟨1 / 2, by decide, by decide, collapsed_reading firstSame (1 / 2)⟩,
+            ⟨1 / 2, by decide, by decide,
+              (collapsed_reading secondSame (1 / 2)).trans (congrArg point shared).symm⟩⟩
         exact .crossing crossing ⟨by change (0 : Rational) < 1 / 2; decide,
           by change (1 / 2 : Rational) < 1; decide,
           by change (0 : Rational) < 1 / 2; decide,
@@ -379,8 +379,7 @@ When neither collapses the prior separation decision is retained.
       match strictPosition a b d secondSame with
       | .inside position positive below =>
         let crossing : DiagonalCrossing a b c d :=
-          ⟨a, 1 / 2, position.time, by decide, by decide, position.lower, position.upper,
-            (collapsed_reading firstSame (1 / 2)).symm, position.reading.symm⟩
+          ⟨a, ⟨1 / 2, by decide, by decide, collapsed_reading firstSame (1 / 2)⟩, position⟩
         exact .crossing crossing ⟨by change (0 : Rational) < 1 / 2; decide,
           by change (1 / 2 : Rational) < 1; decide, positive, below⟩
       | .outside reject =>
@@ -390,8 +389,7 @@ When neither collapses the prior separation decision is retained.
     match strictPosition b a c firstSame with
     | .inside position positive below =>
       let crossing : DiagonalCrossing a b c d :=
-        ⟨b, position.time, 1 / 2, position.lower, position.upper, by decide, by decide,
-          position.reading.symm, (collapsed_reading secondSame (1 / 2)).symm⟩
+        ⟨b, position, ⟨1 / 2, by decide, by decide, collapsed_reading secondSame (1 / 2)⟩⟩
       exact .crossing crossing ⟨positive, below, by change (0 : Rational) < 1 / 2; decide,
         by change (1 / 2 : Rational) < 1; decide⟩
     | .outside reject =>
@@ -627,8 +625,8 @@ coordinate are computed from the same interval intersection.
         · exact transverse
         · exact projected
     let crossing : DiagonalCrossing a b c d :=
-      ⟨crossingPoint, firstTime, secondTime, firstStrict.1.le, firstStrict.2.le,
-        secondStrict.1.le, secondStrict.2.le, rfl, secondPoint⟩
+      ⟨crossingPoint, ⟨firstTime, firstStrict.1.le, firstStrict.2.le, rfl⟩,
+        ⟨secondTime, secondStrict.1.le, secondStrict.2.le, secondPoint.symm⟩⟩
     exact .crossing crossing ⟨firstStrict.1, firstStrict.2, secondStrict.1, secondStrict.2⟩
 
 /-- The selected-coordinate interval computation always resolves. -/

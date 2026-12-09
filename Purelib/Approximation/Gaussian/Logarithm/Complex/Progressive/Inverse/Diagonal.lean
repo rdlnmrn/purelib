@@ -13,9 +13,9 @@ import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
-public import Purelib.Data.Gaussian.Norm.Bounds
+import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-public import Purelib.Data.Rat.Geometric.Quarter
+import Purelib.Data.Rat.Geometric.Quarter
 
 import Purelib.Tactic.QuotientFreeOmega
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic

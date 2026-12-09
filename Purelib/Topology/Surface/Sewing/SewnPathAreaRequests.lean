@@ -6,7 +6,7 @@ import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Field
+public import Purelib.Data.Rat.Fraction.Order.Field
 
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.Patch

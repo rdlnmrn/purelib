@@ -128,6 +128,15 @@ theorem widths : Widths (anchor := anchor) suppliedPaid.acquired.prepared.subdiv
   fold = Cache.build budget.trace suppliedPaid.acquired.prepared.subdivision first samples agreement
     (fits suppliedOwner suppliedPaid) (widths suppliedOwner suppliedPaid)
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
 /-- Complete initial factor caches for a supplied original Owner and its retained source-Lift comparison.
 
 The initial Reading and Samples use the original factories once. Their
@@ -135,15 +144,27 @@ source-comparison factory is evaluated next, retaining its Type-valued
 output unchanged in the actual subdivision fold. Both the original
 attachment entry and supplied-owner composition use this same cache.
 -/
-@[expose] def Result :=
-  Σ first : { reading : FirstReading (completed := completed) // FirstCache reading },
-    Σ samples : { retained : RequestedSamples (anchor := anchor) first.val // SamplesCache first.val retained },
-      Σ agreement : { retained : SourceAgreement (current := zeroEndpoint)
-          (owner := ownerAtStart segment suppliedOwner) first.val //
-          AgreementCache suppliedOwner suppliedAgreement first.val retained },
-        { retained : Cache budget.trace suppliedPaid.acquired.prepared.subdivision first.val samples.val agreement.val
-            (fits suppliedOwner suppliedPaid) (widths suppliedOwner suppliedPaid) //
-          FoldCache suppliedOwner suppliedPaid first.val samples.val agreement.val retained }
+structure Result where
+  /-- The identical complete original physical factor Reading cached at the supplied-owner entry. -/
+  first : FirstReading (completed := completed)
+  /-- The cached whole initial Reading retains its original zero-parameter query factory certificate. -/
+  firstCache : FirstCache first
+  /-- The exact original entry Samples consumed by the same actual comparison fold. -/
+  samples : RequestedSamples (anchor := anchor) first
+  /-- The entry Samples retain their original request factory certificate on the cached Reading. -/
+  samplesCache : SamplesCache first samples
+  /-- The original source composition, including its retained executable comparison schedules. -/
+  agreement : SourceAgreement (current := zeroEndpoint)
+    (owner := ownerAtStart segment suppliedOwner) first
+  /-- The stored source comparison retains its original supplied-owner composition certificate. -/
+  agreementCache : AgreementCache suppliedOwner suppliedAgreement first agreement
+  /-- The complete original actual-subdivision fold on the same retained entry observations and source witness. -/
+  fold : Cache budget.trace suppliedPaid.acquired.prepared.subdivision first samples agreement
+    (fits suppliedOwner suppliedPaid) (widths suppliedOwner suppliedPaid)
+  /-- The actual fold retains its original supplied-owner fold factory certificate. -/
+  foldCache : FoldCache suppliedOwner suppliedPaid first samples agreement fold
+
+end
 
 namespace Result
 
@@ -158,7 +179,7 @@ namespace Result
       (fits suppliedOwner suppliedPaid) (widths suppliedOwner suppliedPaid))
     (fold_eq : FoldCache suppliedOwner suppliedPaid first samples agreement fold) :
     Result (completed := completed) suppliedOwner suppliedAgreement suppliedPaid :=
-  ⟨⟨first, first_eq⟩, ⟨⟨samples, samples_eq⟩, ⟨⟨agreement, agreement_eq⟩, ⟨fold, fold_eq⟩⟩⟩⟩
+  ⟨first, first_eq, samples, samples_eq, agreement, agreement_eq, fold, fold_eq⟩
 
 /-- Construct the original initial query, Samples, source composition and actual fold once, in that order. -/
 def build : Result (completed := completed) suppliedOwner suppliedAgreement suppliedPaid :=
@@ -184,27 +205,15 @@ variable {suppliedPaid : WidthAcquisition (within := within) (owner := suppliedO
   (widthRequest anchor segment)}
 variable (result : Result (completed := completed) suppliedOwner suppliedAgreement suppliedPaid)
 
-/-- Read the identical complete original physical factor Reading cached at the supplied-owner entry. -/
-@[expose] def first := result.1.val
-
-/-- Read the exact original entry Samples consumed by the same actual comparison fold. -/
-@[expose] def samples : RequestedSamples (anchor := anchor) result.first := result.2.1.val
-
-/-- Read the original source composition, including its retained executable comparison schedules. -/
-@[expose] def agreement := result.2.2.1.val
-
-/-- Read the complete original actual-subdivision fold on the same retained entry observations and source witness. -/
-@[expose] def fold := result.2.2.2.val
-
 /-- The cached whole initial Reading is the original query factory on this unchanged factor preparation. -/
 theorem first_eq : result.first = Reading.build completed zeroEndpoint.parameter zeroEndpoint.inside := by
-  have retained := result.1.property
+  have retained := result.firstCache
   unfold FirstCache at retained
   exact retained
 
 /-- The stored source comparison is the original composition with the supplied Owner and source-Lift relation. -/
 theorem agreement_eq : result.agreement = suppliedAgreement result.first := by
-  have retained := result.2.2.1.property
+  have retained := result.agreementCache
   unfold AgreementCache at retained
   exact retained
 
@@ -212,7 +221,7 @@ theorem agreement_eq : result.agreement = suppliedAgreement result.first := by
 theorem fold_eq : result.fold = Cache.build budget.trace suppliedPaid.acquired.prepared.subdivision
     result.first result.samples result.agreement (fits suppliedOwner suppliedPaid)
       (widths suppliedOwner suppliedPaid) := by
-  have retained := result.2.2.2.property
+  have retained := result.foldCache
   unfold FoldCache at retained
   exact retained
 
@@ -233,6 +242,15 @@ end Initial
   fold = Cache.build budget.trace paid.acquired.prepared.subdivision first samples agreement
     (fits attachment paid) (widths attachment paid)
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
 /-- Completed original entry query/Samples, derived initial relation and exact actual-subdivision comparison fold.
 
 The supplied Source attachment, physical factor preparation and complete
@@ -240,14 +258,26 @@ paid acquisition remain original indices. The stored fold consumes their
 actual original subdivision and exact request/cached-advance data. Every
 factory equation concerns the same complete cached inputs.
 -/
-@[expose] def Result :=
-  Σ first : { reading : FirstReading (completed := completed) // FirstCache reading },
-    Σ samples : { retained : RequestedSamples (anchor := anchor) first.val // SamplesCache first.val retained },
-      Σ agreement : { retained : SourceAgreement (owner := ownerAtStart segment attachment.attached.owner) first.val //
-          AgreementCache attachment first.val retained },
-        { retained : Cache budget.trace paid.acquired.prepared.subdivision first.val samples.val agreement.val
-            (fits attachment paid) (widths attachment paid) //
-          FoldCache attachment paid first.val samples.val agreement.val retained }
+structure Result where
+  /-- The original complete physical factor query cached at entry. -/
+  first : FirstReading (completed := completed)
+  /-- The retained complete entry Reading satisfies its original query factory certificate. -/
+  firstCache : FirstCache first
+  /-- The original complete entry Samples retained by the first actual advance comparison. -/
+  samples : RequestedSamples (anchor := anchor) first
+  /-- The retained entry Samples satisfy their original request factory certificate. -/
+  samplesCache : SamplesCache first samples
+  /-- The original initial factor-to-attached-owner comparison derived from the supplied Source. -/
+  agreement : SourceAgreement (owner := ownerAtStart segment attachment.attached.owner) first
+  /-- The initial comparison satisfies its original attachment comparison certificate. -/
+  agreementCache : AgreementCache attachment first agreement
+  /-- The entire retained actual-subdivision factor-comparison spine. -/
+  fold : Cache budget.trace paid.acquired.prepared.subdivision first samples agreement
+    (fits attachment paid) (widths attachment paid)
+  /-- The retained comparison fold satisfies its original subdivision fold factory certificate. -/
+  foldCache : FoldCache attachment paid first samples agreement fold
+
+end
 
 namespace Result
 
@@ -261,11 +291,11 @@ namespace Result
       (fits attachment paid) (widths attachment paid))
     (fold_eq : FoldCache attachment paid first samples agreement fold) :
     Result (completed := completed) attachment paid :=
-  ⟨⟨first, first_eq⟩, ⟨⟨samples, samples_eq⟩, ⟨⟨agreement, agreement_eq⟩, ⟨fold, fold_eq⟩⟩⟩⟩
+  ⟨first, first_eq, samples, samples_eq, agreement, agreement_eq, fold, fold_eq⟩
 
 /-- Retain the complete shared initial construction in the original attachment Result without replaying a factory.
 
-The original public Sigma type and its attachment-specific cache statements
+The public nominal type and its attachment-specific cache statements
 remain unchanged. Each runtime Reading, Samples, Type-valued comparison and
 fold is the exact completed input projection; only their retained proof
 certificates are transported to the existing attachment statements.
@@ -274,7 +304,7 @@ def ofInitial
     (retained : Initial.Result (completed := completed) attachment.attached.owner
       (fun first => first.agrees_initial attachment) paid) :
     Result (completed := completed) attachment paid :=
-  ofCompleted attachment paid retained.first retained.1.property retained.samples retained.2.1.property
+  ofCompleted attachment paid retained.first retained.firstCache retained.samples retained.samplesCache
     retained.agreement
     (by
       unfold AgreementCache
@@ -290,20 +320,6 @@ def build : Result (completed := completed) attachment paid :=
 variable {attachment : Spatial.Source source prepared}
 variable {paid : WidthAcquisition (within := within) (owner := attachment.attached.owner) budget
   (widthRequest anchor segment)}
-
-/-- Read the original complete physical factor query cached at entry. -/
-@[expose] def first (result : Result (completed := completed) attachment paid) := result.1.val
-
-/-- Read the original complete entry Samples retained by the first actual advance comparison. -/
-@[expose] def samples (result : Result (completed := completed) attachment paid) :
-    RequestedSamples (anchor := anchor) result.first :=
-  result.2.1.val
-
-/-- Read the original initial factor-to-attached-owner comparison derived from the supplied Source. -/
-@[expose] def agreement (result : Result (completed := completed) attachment paid) := result.2.2.1.val
-
-/-- Read the entire retained actual-subdivision factor-comparison spine. -/
-@[expose] def fold (result : Result (completed := completed) attachment paid) := result.2.2.2.val
 
 /-- Specializing the shared initial construction preserves its identical complete initial Reading cache. -/
 theorem ofInitial_first
@@ -336,14 +352,14 @@ theorem ofInitial_fold
 /-- The retained complete entry Reading is the original once-computed query on the same preparation. -/
 theorem first_eq (result : Result (completed := completed) attachment paid) :
     result.first = Reading.build completed zeroEndpoint.parameter zeroEndpoint.inside := by
-  have cache := result.1.property
+  have cache := result.firstCache
   unfold FirstCache at cache
   exact cache
 
 /-- The initial comparison is the same original attachment comparison on that exact cached entry Reading. -/
 theorem agreement_eq (result : Result (completed := completed) attachment paid) :
     result.agreement = result.first.agrees_initial attachment := by
-  have cache := result.2.2.1.property
+  have cache := result.agreementCache
   unfold AgreementCache at cache
   exact cache
 

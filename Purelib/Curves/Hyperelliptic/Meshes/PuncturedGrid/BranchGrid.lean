@@ -22,7 +22,6 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Riemann.Readings.PreparedBoundaryGluing
-import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.Riemann.Topology.PreparedCycleModels
 
 public section

@@ -347,7 +347,7 @@ variable (grid : Grid.ClearGrid (Paths.polynomial parameter)
 
 section CachedDetours
 
-attribute [local irreducible] Steps.Acquisition Block Geometry
+attribute [local irreducible] Steps.Acquisition
 attribute [local irreducible] coordinate
 
 /-- One retained moved Walk at each original bounded target occurrence.

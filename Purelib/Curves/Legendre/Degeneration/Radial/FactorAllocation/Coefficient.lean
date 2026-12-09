@@ -73,10 +73,10 @@ theorem cache_eq (bounds : Bounds data anchor) : bounds.cache =
   bounds.property
 
 /-- The unchanged original scale cache multiplies the numerator's retained squared-magnitude ceiling. -/
-@[expose] def value (bounds : Bounds data anchor) : Fraction.Rational := data.scaleNorm * bounds.cache.value
+@[expose] def value (bounds : Bounds data anchor) : Fraction.Rational := data.scaleNorm.value * bounds.cache.value
 
 /-- The same retained scale and Horner slope compute the actual numerator squared-displacement multiplier. -/
-@[expose] def slope (bounds : Bounds data anchor) : Fraction.Rational := data.scaleNorm * bounds.cache.slope
+@[expose] def slope (bounds : Bounds data anchor) : Fraction.Rational := data.scaleNorm.value * bounds.cache.slope
 
 /-- Both computed scaled numerator ceilings are nonnegative. -/
 theorem nonnegative (bounds : Bounds data anchor) : 0 ≤ bounds.value ∧ 0 ≤ bounds.slope := by
@@ -99,7 +99,7 @@ theorem normSq_le (bounds : Bounds data anchor) {point : Canonical}
   change _ ≤ (Gaussian.Bounds.Box.denseHornerNormBounds
     differential.numerator (sourceBox anchor)).value at known
   rewrite [← bounds.cache_eq] at known
-  rewrite [Norm.Basic.normSq_mul, ← data.scaleNorm_eq]
+  rewrite [Norm.Basic.normSq_mul, ← data.scaleNorm.eq]
   exact Arithmetic.mul_le_mul_of_nonneg_left_direct known data.scaleNorm_nonnegative
 
 /-- Two distinct actual points in the same square pay their original scaled numerator variation. -/
@@ -115,7 +115,7 @@ theorem difference_le (bounds : Bounds data anchor) {first last : Canonical}
   have factor : differential.scale * differential.numerator.eval first -
       differential.scale * differential.numerator.eval last =
       differential.scale * (differential.numerator.eval first - differential.numerator.eval last) := by ring1
-  rewrite [factor, Norm.Basic.normSq_mul, ← data.scaleNorm_eq]
+  rewrite [factor, Norm.Basic.normSq_mul, ← data.scaleNorm.eq]
   exact (Arithmetic.mul_le_mul_of_nonneg_left_direct known data.scaleNorm_nonnegative).trans_eq
     (by unfold slope; ring1)
 

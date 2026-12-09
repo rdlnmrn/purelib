@@ -1,4 +1,5 @@
 module
+import Purelib.Algebra.Ring.Multiplication
 
 import Purelib.Logic.Decidable
 import Purelib.Data.GaussianInt.Pair.Basic
@@ -6,7 +7,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Ring.IntCast
 import Purelib.Algebra.Group.Negation
 import Purelib.Data.Int.Order
-import Purelib.Data.ComplexContinuedFraction.Hurwitz.Trace
+import Purelib.NumberTheory.Approximation.Hurwitz.Trace
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic

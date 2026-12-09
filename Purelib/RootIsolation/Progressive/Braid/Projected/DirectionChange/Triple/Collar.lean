@@ -62,7 +62,7 @@ private theorem Block.before_tie (block : Block events) {a b : Fin count} {time 
     {x y : Canonical} (inA : (boxes a).Contains x) (inB : (boxes b).Contains y)
     (tie : (rotate (interpolate first last time) x).re = (rotate (interpolate first last time) y).re) :
     Before (interpolate first last block.interval.lower) (boxes a) (boxes b) := by
-  let pair := Code.encode (a, b)
+  let pair := Code.encodePair (a, b)
   have start : Before first (boxes (Code.left pair)) (boxes (Code.right pair)) := by
     unfold pair
     rw [Code.left_encode, Code.right_encode]
@@ -197,9 +197,9 @@ public theorem isolated_of_active (located : frame.InCollar block orders)
     exact impossible.not_reverse impossible
   have absent {x y : Fin count}
       (outside : FrameTriple.Outside left middle right x ∨ FrameTriple.Outside left middle right y) :
-      Code.encode (x, y) ∉ block.indices := by
+      Code.encodePair (x, y) ∉ block.indices := by
     intro active
-    have impossible := internal (Code.encode (x, y)) active
+    have impossible := internal (Code.encodePair (x, y)) active
     rw [Code.left_encode, Code.right_encode] at impossible
     exact impossible outside
   rcases block.quiet_order orders different (absent outside) (absent (outside.elim Or.inr Or.inl)) with

@@ -2,7 +2,7 @@ module
 
 public import Purelib.Examples.Geometry.GraphStrip.UpperEnvelope.Euclidean.Angles
 public import Purelib.Examples.Geometry.GraphStrip.UpperEnvelope.Euclidean.Area
-public import Purelib.Examples.Geometry.GraphStrip.UpperEnvelope.Triangulation
+import Purelib.Examples.Geometry.GraphStrip.UpperEnvelope.Triangulation
 public import Purelib.Approximation.Gaussian.Observation.Transcript
 import Purelib.Approximation.Rational.Budget.Geometric
 import Purelib.Tactic.Ring

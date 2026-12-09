@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.FillingTerminal
-public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Filling.SideComparisonSewing
+import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Filling.SideComparisonSewing
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.ChordConnectorTerminal
 -- The existing terminal overlay uses the literal list of original Cartesian occurrences.
 

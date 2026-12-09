@@ -73,6 +73,26 @@ theorem variationSqBound_lt_of_signDistanceSq (form : HermitianForm)
   if form.IsZero then 1 else signDistanceSq form bounding point
 
 set_option genInjectivity false in
+/-- Clearance, minimum-distance, box-construction and strict-nesting laws for a signed neighbourhood. -/
+structure SignNeighborhoodLaws (forms : List HermitianForm) (outer : Rational.Box)
+    (sample : Sample forms outer) (clearances : List Fraction.Rational)
+    (distanceSq : Fraction.Rational) (box : Rational.Box) : Prop where
+  /-- Every clearance uses this same retained sample and original bounding box. -/
+  clearancesSpec : clearances = forms.map (fun form => guardedSignDistanceSq form outer sample.point)
+  /-- The distance request consumes the exact original clearance cache. -/
+  distanceSpec : distanceSq = Rat.List.Minimum.positiveMinimum clearances
+  /-- The retained minimum is strictly positive. -/
+  distancePositive : 0 < distanceSq
+  /-- The box uses the retained sample and computed minimum without replacing either owner. -/
+  boxSpec : box = Neighborhood.innerBox outer sample.point sample.inside distanceSq distancePositive
+  /-- The returned box has strictly positive coordinate widths. -/
+  proper : box.Proper
+  /-- The returned box lies strictly inside its original parent. -/
+  nested : box.StrictInterior outer
+  /-- The original sample remains strictly inside the returned box. -/
+  sampleInside : box.StrictContains sample.point
+
+set_option genInjectivity false in
 /-- Retain one proper neighbourhood with simultaneous certified signs for an original finite form family.
 
 The original sample owner, form-clearance cache and its minimum determine
@@ -81,22 +101,63 @@ certificate using this same sample and box; universal zero forms keep their
 separate coefficientwise interpretation.
 -/
 structure SignNeighborhood (forms : List HermitianForm) (outer : Rational.Box) where
-  /-- The exact retained interior sample and its original finite-search caches. -/ sample : Sample forms outer
-  /-- The computed clearance list in original form order. -/ clearances : List Fraction.Rational
-  /-- Every clearance uses this same retained sample and original bounding box. -/ clearancesSpec :
-    clearances = forms.map (fun form => guardedSignDistanceSq form outer sample.point)
-  /-- The minimum of the cached finite clearances. -/ distanceSq : Fraction.Rational
-  /-- The distance request consumes the exact original clearance cache. -/ distanceSpec :
-    distanceSq = Rat.List.Minimum.positiveMinimum clearances
-  /-- The retained minimum is strictly positive. -/ distancePositive : 0 < distanceSq
-  /-- The actual computed rational neighbourhood box. -/ box : Rational.Box
-  /-- The box uses the retained sample and computed minimum without replacing either owner. -/ boxSpec :
-    box = Neighborhood.innerBox outer sample.point sample.inside distanceSq distancePositive
-  /-- The returned box has strictly positive coordinate widths. -/ proper : box.Proper
-  /-- The returned box lies strictly inside its original parent. -/ nested : box.StrictInterior outer
-  /-- The original sample remains strictly inside the returned box. -/ sampleInside : box.StrictContains sample.point
-  /-- Every non-universal original form has a strict margin on the same actual box. -/ certificate :
-    ∀ form ∈ forms, ¬form.IsZero → Certificate form outer box
+  /-- The exact retained interior sample and its original finite-search caches. -/
+  sample : Sample forms outer
+  /-- The computed clearance list in original form order. -/
+  clearances : List Fraction.Rational
+  /-- The minimum of the cached finite clearances. -/
+  distanceSq : Fraction.Rational
+  /-- The actual computed rational neighbourhood box. -/
+  box : Rational.Box
+  /-- Every non-universal original form has a strict margin on the same actual box. -/
+  certificate : ∀ form ∈ forms, ¬form.IsZero → Certificate form outer box
+  /-- Clearance, minimum-distance, box-construction and strict-nesting laws. -/
+  laws : SignNeighborhoodLaws forms outer sample clearances distanceSq box
+
+namespace SignNeighborhood
+
+/-- Every clearance uses this same retained sample and original bounding box. -/
+theorem clearancesSpec {forms : List HermitianForm} {outer : Rational.Box}
+    (neighborhood : SignNeighborhood forms outer) :
+    neighborhood.clearances =
+      forms.map (fun form => guardedSignDistanceSq form outer neighborhood.sample.point) :=
+  neighborhood.laws.clearancesSpec
+
+/-- The distance request consumes the exact original clearance cache. -/
+theorem distanceSpec {forms : List HermitianForm} {outer : Rational.Box}
+    (neighborhood : SignNeighborhood forms outer) :
+    neighborhood.distanceSq = Rat.List.Minimum.positiveMinimum neighborhood.clearances :=
+  neighborhood.laws.distanceSpec
+
+/-- The retained minimum is strictly positive. -/
+theorem distancePositive {forms : List HermitianForm} {outer : Rational.Box}
+    (neighborhood : SignNeighborhood forms outer) : 0 < neighborhood.distanceSq :=
+  neighborhood.laws.distancePositive
+
+/-- The box uses the retained sample and computed minimum without replacing either owner. -/
+theorem boxSpec {forms : List HermitianForm} {outer : Rational.Box}
+    (neighborhood : SignNeighborhood forms outer) :
+    neighborhood.box = Neighborhood.innerBox outer neighborhood.sample.point
+      neighborhood.sample.inside neighborhood.distanceSq neighborhood.distancePositive :=
+  neighborhood.laws.boxSpec
+
+/-- The returned box has strictly positive coordinate widths. -/
+theorem proper {forms : List HermitianForm} {outer : Rational.Box}
+    (neighborhood : SignNeighborhood forms outer) : neighborhood.box.Proper :=
+  neighborhood.laws.proper
+
+/-- The returned box lies strictly inside its original parent. -/
+theorem nested {forms : List HermitianForm} {outer : Rational.Box}
+    (neighborhood : SignNeighborhood forms outer) : neighborhood.box.StrictInterior outer :=
+  neighborhood.laws.nested
+
+/-- The original sample remains strictly inside the returned box. -/
+theorem sampleInside {forms : List HermitianForm} {outer : Rational.Box}
+    (neighborhood : SignNeighborhood forms outer) :
+    neighborhood.box.StrictContains neighborhood.sample.point :=
+  neighborhood.laws.sampleInside
+
+end SignNeighborhood
 
 /-- Compute a proper uniformly signed neighbourhood from one exact retained regular sample.
 
@@ -125,16 +186,17 @@ def signNeighborhoodOfSample {forms : List HermitianForm} {outer : Rational.Box}
   refine ⟨
     { sample := sample
       clearances := clearances
-      clearancesSpec := rfl
       distanceSq := distanceSq
-      distanceSpec := rfl
-      distancePositive := distancePositive
       box := box
-      boxSpec := rfl
-      proper := Neighborhood.innerBox_proper sample.inside distancePositive
-      nested := nested
-      sampleInside := sampleInside
-      certificate := ?_ }, rfl⟩
+      certificate := ?_
+      laws :=
+        { clearancesSpec := rfl
+          distanceSpec := rfl
+          distancePositive := distancePositive
+          boxSpec := rfl
+          proper := Neighborhood.innerBox_proper sample.inside distancePositive
+          nested := nested
+          sampleInside := sampleInside } }, rfl⟩
   intro form member nonzero
   have clearanceMember : guardedSignDistanceSq form outer sample.point ∈ clearances :=
     List.Map.mem_map_of_mem (f := fun retained => guardedSignDistanceSq retained outer sample.point) member

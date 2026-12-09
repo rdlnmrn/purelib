@@ -14,7 +14,7 @@ import Purelib.Geometry.Rational.Box.Basic
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentBank
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentConnection
+public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentFirstValues
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentJoins
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentPlans
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentSamples
@@ -36,7 +36,6 @@ import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
-public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPreparedConcatenation
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceRestorationBudget
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonArcRequest
@@ -49,7 +48,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentRea
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentRequest
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentSample
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPreparedComparison
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonTraceReadback
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PreparedAreaRequest
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.PreparedWeightedPairs
 import Purelib.Data.Rat.Fraction
@@ -147,37 +145,6 @@ original parent order, including the actual incoming predecessor at each step. -
 
 section
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceRestorationPairs.Samples.SourceRestoration
-/-- The restored sides of the original block pairs are exactly the complete restored parent polygons. -/
-theorem left : {parents : List (Integration.PreparedSubdivisionModelCore.CenteredEdge curve differential)} →
-    (anchors : UniformReciprocalCover.ParentCovers parents) → (sources :
-      SourceLocations.BasisParentSourceCovers parents) →
-    (bank : CommonParentBank.BasisCommonParentBank anchors sources basis
-      allowance coefficientTarget coverFloor floor) →
-    (plans : CommonParentPlans.Plans capSample polynomials minimum anchors
-      sources bank) → (inputs : CommonParentPlans.NumericalBank index anchors
-      sources) →
-    (readings : CommonParentPlans.Readings anchors sources bank plans inputs
-      stage) →
-    (prepared : CommonParentSamples.FanPreparations energyFloor anchors
-      sources bank plans inputs readings) →
-    (samples : CommonParentSamples.Samples coefficients radialDepth anchors
-      sources bank plans inputs readings prepared) →
-    (comparisons : CommonPreparedBank.Samples.PreparedComparisons anchors
-      sources bank plans inputs readings prepared samples) →
-    (previous : Gaussian) →
-    (pairs anchors sources
-      bank plans inputs readings prepared samples comparisons previous).map Prod.fst =
-      (CommonPreparedConcatenation.Samples.restoredPairs anchors sources bank
-        plans inputs readings prepared samples comparisons previous).map Prod.fst
-  | _, .nil, _, _, _, _, _, _, _, _, _ => rfl
-  | _, .cons _ _ _ tail, sources, bank, plans, inputs, readings, prepared, samples, comparisons, previous =>
-      congrArg (List.cons
-        (summaryPath
-        ((Sample.PreparedComparison.restoredIntegral
-        comparisons.1 previous))))
-        (left tail sources.tail bank.2 plans.2 inputs.2 readings.2 prepared.2 samples.2 comparisons.2
-          samples.1.endpoints.last.2)
-
 /-- The source sides of the original block pairs are exactly the retained source-resampling polygons at the chosen
 schedule. -/
 theorem right (scheduled : Nat) : {parents : List (Integration.PreparedSubdivisionModelCore.CenteredEdge curve

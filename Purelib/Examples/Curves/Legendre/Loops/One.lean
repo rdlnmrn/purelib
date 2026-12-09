@@ -5,7 +5,6 @@ import Purelib.Data.Fin.Cases
 import Purelib.Data.Fin
 import Purelib.Data.List.Append
 import Purelib.RootIsolation.Owner.Local.Basic
-import Purelib.RootIsolation.Progressive.Chamber.Target
 import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Legendre.Coefficients.Exact
 import Purelib.Curves.Legendre.Conventions
@@ -51,7 +50,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 import Purelib.RootIsolation.Progressive.Braid.Projected.Frame
-import Purelib.RootIsolation.Progressive.Chamber.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
 import Purelib.Topology.Knot.Braid.Basic
@@ -532,7 +530,7 @@ theorem crossingOwner_pairwise (level : Level) (position : Position) :
 /-- The crossing chamber retaining its broad root owners and original squarefree isolation maximality. -/
 @[expose] def crossingChamber (level : Level) (position : Position) :
     Progressive.Chamber.Frame.ChamberFrame where
-  reference := Legendre.Coefficients.Exact.coefficientTable (crossingParameter level position)
+  reference := Legendre.Paths.reference (crossingParameter level position)
   chamber :=
     { degreeAtLeastTwo := by
         change 2 <= 3
@@ -540,11 +538,6 @@ theorem crossingOwner_pairwise (level : Level) (position : Position) :
       squarefree := Connectors.connectorSquarefree (connectorSide position)
         (levelHeight level)
       owners := crossingOwnerFamily level position
-      referenceSmall := Legendre.Coefficients.Exact.coefficientTable_allowances_lt _
-        (Progressive.Chamber.Target.simpleRootChamberTarget_pos
-          (Legendre.Coefficients.Exact.coefficientTable (crossingParameter level position))
-          (Connectors.connectorSquarefree (connectorSide position) (levelHeight level))
-          (crossingOwnerFamily level position))
       referenceMaximality :=
         (FTA.Squarefree.Build.Box.prove
           (Connectors.connectorIsolationInput (connectorSide position)

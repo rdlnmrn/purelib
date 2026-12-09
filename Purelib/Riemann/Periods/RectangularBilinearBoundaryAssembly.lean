@@ -59,13 +59,89 @@ open Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions (cells)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr)
 
-open Purelib.Data in
-open Purelib.Geometry.Rectangle.Partition in
-open Purelib.Integration.Polynomial.Rectangle.Boundary in
-open Purelib.LinearAlgebra in
-open Purelib.Polynomial.Dense.Gaussian.Basic in
-open Purelib.Riemann in
-open Purelib.Topology in
+section
+
+open Purelib.Data
+open Purelib.Geometry.Rectangle.Partition
+open Purelib.Integration.Polynomial.Rectangle.Boundary
+open Purelib.LinearAlgebra
+open Purelib.Polynomial.Dense.Gaussian.Basic
+open Purelib.Riemann
+open Purelib.Topology
+
+set_option genInjectivity false in
+/-- Retained scalar corner, local, exterior and seam boundary totals of a bilinear assembly. -/
+structure BilinearBoundaryTotals where
+  /-- The cached sum of the coarse junction corner polygons. -/
+  cornerTotal : Gaussian.Basic.Canonical
+  /-- The cached sum of all original coarse-cell boundary readings. -/
+  localTotal : Gaussian.Basic.Canonical
+  /-- The cached exterior with the original endpoint joins included. -/
+  exterior : Gaussian.Basic.Canonical
+  /-- The cached sum of both families of corrected seams. -/
+  seamTotal : Gaussian.Basic.Canonical
+
+set_option genInjectivity false in
+/-- Retained horizontal and vertical seam-correction tables of a bilinear assembly. -/
+structure BilinearBoundarySeams (columns rows : Nat) where
+  /-- The cached seam corrections between horizontally adjacent coarse cells. -/
+  horizontalCorrections : Data.Vector (Data.Vector Gaussian.Basic.Canonical (rows + 1)) columns
+  /-- The cached seam corrections between vertically adjacent coarse cells. -/
+  verticalCorrections : Data.Vector (Data.Vector Gaussian.Basic.Canonical rows) (columns + 1)
+
+set_option genInjectivity false in
+/-- Exact four-side dyadic boundary readbacks for each coarse cell of a bilinear assembly. -/
+structure BilinearBoundarySideLaws {columns rows : Nat} (geometry : Geometry columns rows)
+    (firstValue secondValue : Fin (columns + 1) → Fin (rows + 1) → Gaussian.Basic.Canonical → Gaussian.Basic.Canonical)
+    (depth : Nat) (sides : Data.Vector (Data.Vector Assembly.Sides (rows + 1)) (columns + 1)) : Prop where
+  /-- The bottom reading is the actual horizontal dyadic boundary of that cell's aligned primitive pair. -/
+  bottom_eq : ∀ column row, (sides column row).bottom = PreparedBoxBoundary.horizontalBoundary
+    (fun point => (⟨firstValue column row point, secondValue column row point⟩ : Polygon.Stokes.PrimitivePoint)) depth
+      (geometry.x.coordinates column.castSucc) (geometry.x.coordinates column.succ)
+      (geometry.y.coordinates row.castSucc)
+  /-- The right reading is the actual vertical dyadic boundary of that cell's aligned primitive pair. -/
+  right_eq : ∀ column row, (sides column row).right = PreparedBoxBoundary.verticalBoundary
+    (fun point => (⟨firstValue column row point, secondValue column row point⟩ : Polygon.Stokes.PrimitivePoint)) depth
+      (geometry.y.coordinates row.castSucc) (geometry.y.coordinates row.succ)
+      (geometry.x.coordinates column.succ)
+  /-- The top reading is the actual horizontal dyadic boundary of that cell's aligned primitive pair. -/
+  top_eq : ∀ column row, (sides column row).top = PreparedBoxBoundary.horizontalBoundary
+    (fun point => (⟨firstValue column row point, secondValue column row point⟩ : Polygon.Stokes.PrimitivePoint)) depth
+      (geometry.x.coordinates column.castSucc) (geometry.x.coordinates column.succ)
+      (geometry.y.coordinates row.succ)
+  /-- The left reading is the actual vertical dyadic boundary of that cell's aligned primitive pair. -/
+  left_eq : ∀ column row, (sides column row).left = PreparedBoxBoundary.verticalBoundary
+    (fun point => (⟨firstValue column row point, secondValue column row point⟩ : Polygon.Stokes.PrimitivePoint)) depth
+      (geometry.y.coordinates row.castSucc) (geometry.y.coordinates row.succ)
+      (geometry.x.coordinates column.castSucc)
+
+set_option genInjectivity false in
+/-- Exact corner, total and seam-correction readback laws for a bilinear boundary assembly. -/
+structure BilinearBoundarySummaryLaws {columns rows : Nat} (firstValues secondValues : Corners.Values columns rows)
+    (corners : Periods.BilinearGridBoundary.Values columns rows)
+    (sides : Data.Vector (Data.Vector Assembly.Sides (rows + 1)) (columns + 1))
+    (totals : BilinearBoundaryTotals) (seams : BilinearBoundarySeams columns rows) : Prop where
+  /-- The paired corners use the two retained aligned-corner banks. -/
+  corners_eq : corners = Periods.BilinearGridBoundary.pairValues firstValues secondValues
+  /-- The cached corner total is the exact corner sum of the retained paired values. -/
+  cornerTotal_eq : totals.cornerTotal = Periods.BilinearGridBoundary.cornerSum corners
+  /-- The local total sums the four retained oriented sides of every cell. -/
+  localTotal_eq : totals.localTotal = Assembly.localBoundary (fun column row => sides column row)
+  /-- The exterior is the sum of its retained outer sides and paired corner joins. -/
+  exterior_eq : totals.exterior =
+    Assembly.exteriorSides (fun column row => sides column row) + Periods.BilinearGridBoundary.exteriorJoins corners
+  /-- Each horizontal correction subtracts its original endpoint term from the actual seam. -/
+  horizontalCorrections_eq : ∀ column row, seams.horizontalCorrections column row =
+    Assembly.horizontalSeam (fun column row => sides column row) column row -
+      Periods.BilinearGridBoundary.horizontalEndpoint corners column row
+  /-- Each vertical correction subtracts its original endpoint term from the actual seam. -/
+  verticalCorrections_eq : ∀ column row, seams.verticalCorrections column row =
+    Assembly.verticalSeam (fun column row => sides column row) column row -
+      Periods.BilinearGridBoundary.verticalEndpoint corners column row
+  /-- The seam total is the corrected seam sum of the retained sides and corners. -/
+  seamTotal_eq : totals.seamTotal =
+    Periods.BilinearGridBoundary.correctedSeamSum (fun column row => sides column row) corners
+
 set_option genInjectivity false in
 /-- Cached local boundaries, stitched exterior and corrected seams of two primitive banks.
 
@@ -80,63 +156,27 @@ structure BilinearBoundaryAssembly {polynomial firstNumerator secondNumerator :
     (firstAnchors : PrimitiveAnchors firstPrimitives) (firstOffsets : LinearAlgebra.Grid.Offsets firstAnchors.edges)
     (secondAnchors : PrimitiveAnchors secondPrimitives) (secondOffsets : LinearAlgebra.Grid.Offsets secondAnchors.edges)
       (depth : Nat) where
-  /-- The retained aligned corners of the first primitive bank. -/ firstCorners : AlignedCorners firstAnchors
-    firstOffsets
-  /-- The retained aligned corners of the second primitive bank. -/ secondCorners : AlignedCorners secondAnchors
-    secondOffsets
-  /-- The cached paired primitive values at every coarse-cell corner. -/ corners : Periods.BilinearGridBoundary.Values
-    columns rows
-  /-- The paired corners use the two retained aligned-corner banks. -/ corners_eq : corners =
-    Periods.BilinearGridBoundary.pairValues firstCorners.values secondCorners.values
-  /-- The cached sum of the coarse junction corner polygons. -/ cornerTotal : Gaussian.Basic.Canonical
-  /-- The cached corner total is the exact corner sum of the retained paired values. -/ cornerTotal_eq : cornerTotal =
-    Periods.BilinearGridBoundary.cornerSum corners
-  /-- The four cached fine boundary readings for every coarse cell. -/ sides : Data.Vector (Data.Vector
-    Assembly.Sides (rows + 1)) (columns + 1)
-  /-- The bottom reading is the actual horizontal dyadic boundary of that cell's aligned primitive pair. -/ bottom_eq :
-    ∀ column row, (sides column row).bottom = PreparedBoxBoundary.horizontalBoundary
-    (fun point => (⟨firstAnchors.alignedValue firstOffsets column row point, secondAnchors.alignedValue secondOffsets
-      column row point⟩ : Polygon.Stokes.PrimitivePoint)) depth
-      (geometry.x.coordinates column.castSucc) (geometry.x.coordinates column.succ) (geometry.y.coordinates
-        row.castSucc)
-  /-- The right reading is the actual vertical dyadic boundary of that cell's aligned primitive pair. -/ right_eq : ∀
-    column row, (sides column row).right = PreparedBoxBoundary.verticalBoundary
-    (fun point => (⟨firstAnchors.alignedValue firstOffsets column row point, secondAnchors.alignedValue secondOffsets
-      column row point⟩ : Polygon.Stokes.PrimitivePoint)) depth
-      (geometry.y.coordinates row.castSucc) (geometry.y.coordinates row.succ) (geometry.x.coordinates column.succ)
-  /-- The top reading is the actual horizontal dyadic boundary of that cell's aligned primitive pair. -/ top_eq : ∀
-    column row, (sides column row).top = PreparedBoxBoundary.horizontalBoundary
-    (fun point => (⟨firstAnchors.alignedValue firstOffsets column row point, secondAnchors.alignedValue secondOffsets
-      column row point⟩ : Polygon.Stokes.PrimitivePoint)) depth
-      (geometry.x.coordinates column.castSucc) (geometry.x.coordinates column.succ) (geometry.y.coordinates row.succ)
-  /-- The left reading is the actual vertical dyadic boundary of that cell's aligned primitive pair. -/ left_eq : ∀
-    column row, (sides column row).left = PreparedBoxBoundary.verticalBoundary
-    (fun point => (⟨firstAnchors.alignedValue firstOffsets column row point, secondAnchors.alignedValue secondOffsets
-      column row point⟩ : Polygon.Stokes.PrimitivePoint)) depth
-      (geometry.y.coordinates row.castSucc) (geometry.y.coordinates row.succ) (geometry.x.coordinates column.castSucc)
-  /-- The cached sum of all original coarse-cell boundary readings. -/ localTotal : Gaussian.Basic.Canonical
-  /-- The local total sums the four retained oriented sides of every cell. -/ localTotal_eq : localTotal =
-    Assembly.localBoundary (fun column row => sides column row)
-  /-- The cached exterior with the original endpoint joins included. -/ exterior : Gaussian.Basic.Canonical
-  /-- The exterior is the sum of its retained outer sides and paired corner joins. -/ exterior_eq : exterior =
-    Assembly.exteriorSides (fun column row => sides column row) + Periods.BilinearGridBoundary.exteriorJoins corners
-  /-- The cached seam corrections between horizontally adjacent coarse cells. -/ horizontalCorrections :
-    Data.Vector (Data.Vector Gaussian.Basic.Canonical (rows + 1)) columns
-  /-- Each horizontal correction subtracts its original endpoint term from the actual seam. -/ horizontalCorrections_eq
-    : ∀ column row, horizontalCorrections column row =
-    Assembly.horizontalSeam (fun column row => sides column row) column row -
-      Periods.BilinearGridBoundary.horizontalEndpoint corners column row
-  /-- The cached seam corrections between vertically adjacent coarse cells. -/ verticalCorrections : Data.Vector
-    (Data.Vector Gaussian.Basic.Canonical rows) (columns + 1)
-  /-- Each vertical correction subtracts its original endpoint term from the actual seam. -/ verticalCorrections_eq : ∀
-    column row, verticalCorrections column row =
-    Assembly.verticalSeam (fun column row => sides column row) column row -
-      Periods.BilinearGridBoundary.verticalEndpoint corners column row
-  /-- The cached sum of both families of corrected seams. -/ seamTotal : Gaussian.Basic.Canonical
-  /-- The seam total is the corrected seam sum of the retained sides and corners. -/ seamTotal_eq : seamTotal =
-    Periods.BilinearGridBoundary.correctedSeamSum (fun column row => sides column row) corners
+  /-- The retained aligned corners of the first primitive bank. -/
+  firstCorners : AlignedCorners firstAnchors firstOffsets
+  /-- The retained aligned corners of the second primitive bank. -/
+  secondCorners : AlignedCorners secondAnchors secondOffsets
+  /-- The cached paired primitive values at every coarse-cell corner. -/
+  corners : Periods.BilinearGridBoundary.Values columns rows
+  /-- The four cached fine boundary readings for every coarse cell. -/
+  sides : Data.Vector (Data.Vector Assembly.Sides (rows + 1)) (columns + 1)
+  /-- Retained scalar corner, local, exterior and seam boundary totals. -/
+  totals : BilinearBoundaryTotals
+  /-- Retained horizontal and vertical seam-correction tables. -/
+  seams : BilinearBoundarySeams columns rows
+  /-- Exact four-side dyadic boundary readbacks for each coarse cell. -/
+  sideLaws : BilinearBoundarySideLaws geometry (firstAnchors.alignedValue firstOffsets)
+    (secondAnchors.alignedValue secondOffsets) depth sides
+  /-- Exact corner, total and seam-correction readback laws. -/
+  summaryLaws : BilinearBoundarySummaryLaws firstCorners.values secondCorners.values corners sides totals seams
 
 constructive_injectivity BilinearBoundaryAssembly
+
+end
 
 namespace BilinearBoundaryAssembly
 
@@ -161,6 +201,142 @@ variable {polynomial firstNumerator secondNumerator :
       firstAnchors.edges}
     {secondAnchors : PrimitiveAnchors secondPrimitives} {secondOffsets : LinearAlgebra.Grid.Offsets
       secondAnchors.edges} {depth : Nat}
+
+section
+
+open Purelib.Data
+open Purelib.Geometry.Rectangle.Partition
+open Purelib.Integration.Polynomial.Rectangle.Boundary
+open Purelib.LinearAlgebra
+open Purelib.Riemann
+open Purelib.Topology
+
+/-- The cached sum of the coarse junction corner polygons. -/
+abbrev cornerTotal
+    (assembly : BilinearBoundaryAssembly firstAnchors firstOffsets secondAnchors secondOffsets depth) :
+    Gaussian.Basic.Canonical :=
+  assembly.totals.cornerTotal
+
+/-- The cached sum of all original coarse-cell boundary readings. -/
+abbrev localTotal
+    (assembly : BilinearBoundaryAssembly firstAnchors firstOffsets secondAnchors secondOffsets depth) :
+    Gaussian.Basic.Canonical :=
+  assembly.totals.localTotal
+
+/-- The cached exterior with the original endpoint joins included. -/
+abbrev exterior
+    (assembly : BilinearBoundaryAssembly firstAnchors firstOffsets secondAnchors secondOffsets depth) :
+    Gaussian.Basic.Canonical :=
+  assembly.totals.exterior
+
+/-- The cached sum of both families of corrected seams. -/
+abbrev seamTotal
+    (assembly : BilinearBoundaryAssembly firstAnchors firstOffsets secondAnchors secondOffsets depth) :
+    Gaussian.Basic.Canonical :=
+  assembly.totals.seamTotal
+
+/-- The cached seam corrections between horizontally adjacent coarse cells. -/
+abbrev horizontalCorrections
+    (assembly : BilinearBoundaryAssembly firstAnchors firstOffsets secondAnchors secondOffsets depth) :
+    Data.Vector (Data.Vector Gaussian.Basic.Canonical (rows + 1)) columns :=
+  assembly.seams.horizontalCorrections
+
+/-- The cached seam corrections between vertically adjacent coarse cells. -/
+abbrev verticalCorrections
+    (assembly : BilinearBoundaryAssembly firstAnchors firstOffsets secondAnchors secondOffsets depth) :
+    Data.Vector (Data.Vector Gaussian.Basic.Canonical rows) (columns + 1) :=
+  assembly.seams.verticalCorrections
+
+/-- The paired corners use the two retained aligned-corner banks. -/
+theorem corners_eq
+    (assembly : BilinearBoundaryAssembly firstAnchors firstOffsets secondAnchors secondOffsets depth) :
+    assembly.corners = Periods.BilinearGridBoundary.pairValues assembly.firstCorners.values
+      assembly.secondCorners.values :=
+  assembly.summaryLaws.corners_eq
+
+/-- The cached corner total is the exact corner sum of the retained paired values. -/
+theorem cornerTotal_eq
+    (assembly : BilinearBoundaryAssembly firstAnchors firstOffsets secondAnchors secondOffsets depth) :
+    assembly.cornerTotal = Periods.BilinearGridBoundary.cornerSum assembly.corners :=
+  assembly.summaryLaws.cornerTotal_eq
+
+/-- The bottom reading is the actual horizontal dyadic boundary of that cell's aligned primitive pair. -/
+theorem bottom_eq
+    (assembly : BilinearBoundaryAssembly firstAnchors firstOffsets secondAnchors secondOffsets depth) :
+    ∀ column row, (assembly.sides column row).bottom = PreparedBoxBoundary.horizontalBoundary
+      (fun point => (⟨firstAnchors.alignedValue firstOffsets column row point,
+        secondAnchors.alignedValue secondOffsets column row point⟩ : Polygon.Stokes.PrimitivePoint)) depth
+      (geometry.x.coordinates column.castSucc) (geometry.x.coordinates column.succ)
+      (geometry.y.coordinates row.castSucc) :=
+  assembly.sideLaws.bottom_eq
+
+/-- The right reading is the actual vertical dyadic boundary of that cell's aligned primitive pair. -/
+theorem right_eq
+    (assembly : BilinearBoundaryAssembly firstAnchors firstOffsets secondAnchors secondOffsets depth) :
+    ∀ column row, (assembly.sides column row).right = PreparedBoxBoundary.verticalBoundary
+      (fun point => (⟨firstAnchors.alignedValue firstOffsets column row point,
+        secondAnchors.alignedValue secondOffsets column row point⟩ : Polygon.Stokes.PrimitivePoint)) depth
+      (geometry.y.coordinates row.castSucc) (geometry.y.coordinates row.succ)
+      (geometry.x.coordinates column.succ) :=
+  assembly.sideLaws.right_eq
+
+/-- The top reading is the actual horizontal dyadic boundary of that cell's aligned primitive pair. -/
+theorem top_eq
+    (assembly : BilinearBoundaryAssembly firstAnchors firstOffsets secondAnchors secondOffsets depth) :
+    ∀ column row, (assembly.sides column row).top = PreparedBoxBoundary.horizontalBoundary
+      (fun point => (⟨firstAnchors.alignedValue firstOffsets column row point,
+        secondAnchors.alignedValue secondOffsets column row point⟩ : Polygon.Stokes.PrimitivePoint)) depth
+      (geometry.x.coordinates column.castSucc) (geometry.x.coordinates column.succ)
+      (geometry.y.coordinates row.succ) :=
+  assembly.sideLaws.top_eq
+
+/-- The left reading is the actual vertical dyadic boundary of that cell's aligned primitive pair. -/
+theorem left_eq
+    (assembly : BilinearBoundaryAssembly firstAnchors firstOffsets secondAnchors secondOffsets depth) :
+    ∀ column row, (assembly.sides column row).left = PreparedBoxBoundary.verticalBoundary
+      (fun point => (⟨firstAnchors.alignedValue firstOffsets column row point,
+        secondAnchors.alignedValue secondOffsets column row point⟩ : Polygon.Stokes.PrimitivePoint)) depth
+      (geometry.y.coordinates row.castSucc) (geometry.y.coordinates row.succ)
+      (geometry.x.coordinates column.castSucc) :=
+  assembly.sideLaws.left_eq
+
+/-- The local total sums the four retained oriented sides of every cell. -/
+theorem localTotal_eq
+    (assembly : BilinearBoundaryAssembly firstAnchors firstOffsets secondAnchors secondOffsets depth) :
+    assembly.localTotal = Assembly.localBoundary (fun column row => assembly.sides column row) :=
+  assembly.summaryLaws.localTotal_eq
+
+/-- The exterior is the sum of its retained outer sides and paired corner joins. -/
+theorem exterior_eq
+    (assembly : BilinearBoundaryAssembly firstAnchors firstOffsets secondAnchors secondOffsets depth) :
+    assembly.exterior = Assembly.exteriorSides (fun column row => assembly.sides column row) +
+      Periods.BilinearGridBoundary.exteriorJoins assembly.corners :=
+  assembly.summaryLaws.exterior_eq
+
+/-- Each horizontal correction subtracts its original endpoint term from the actual seam. -/
+theorem horizontalCorrections_eq
+    (assembly : BilinearBoundaryAssembly firstAnchors firstOffsets secondAnchors secondOffsets depth) :
+    ∀ column row, assembly.horizontalCorrections column row =
+      Assembly.horizontalSeam (fun column row => assembly.sides column row) column row -
+        Periods.BilinearGridBoundary.horizontalEndpoint assembly.corners column row :=
+  assembly.summaryLaws.horizontalCorrections_eq
+
+/-- Each vertical correction subtracts its original endpoint term from the actual seam. -/
+theorem verticalCorrections_eq
+    (assembly : BilinearBoundaryAssembly firstAnchors firstOffsets secondAnchors secondOffsets depth) :
+    ∀ column row, assembly.verticalCorrections column row =
+      Assembly.verticalSeam (fun column row => assembly.sides column row) column row -
+        Periods.BilinearGridBoundary.verticalEndpoint assembly.corners column row :=
+  assembly.summaryLaws.verticalCorrections_eq
+
+/-- The seam total is the corrected seam sum of the retained sides and corners. -/
+theorem seamTotal_eq
+    (assembly : BilinearBoundaryAssembly firstAnchors firstOffsets secondAnchors secondOffsets depth) :
+    assembly.seamTotal = Periods.BilinearGridBoundary.correctedSeamSum
+      (fun column row => assembly.sides column row) assembly.corners :=
+  assembly.summaryLaws.seamTotal_eq
+
+end
 
 open Purelib.Algebra in
 open Purelib.Data in
@@ -201,44 +377,49 @@ def build (firstAnchors : PrimitiveAnchors firstPrimitives) (firstOffsets : Line
   { firstCorners := firstCorners
     secondCorners := secondCorners
     corners := corners
-    corners_eq := rfl
-    cornerTotal := Periods.BilinearGridBoundary.cornerSum corners
-    cornerTotal_eq := rfl
     sides := sides
-    bottom_eq := fun column row => by dsimp only [sides]; rw [Vector.Basic.vectorOfFn_apply,
-      Vector.Basic.vectorOfFn_apply]
-    right_eq := fun column row => by dsimp only [sides]; rw [Vector.Basic.vectorOfFn_apply,
-      Vector.Basic.vectorOfFn_apply]
-    top_eq := fun column row => by dsimp only [sides]; rw [Vector.Basic.vectorOfFn_apply, Vector.Basic.vectorOfFn_apply]
-    left_eq := fun column row => by dsimp only [sides]; rw [Vector.Basic.vectorOfFn_apply,
-      Vector.Basic.vectorOfFn_apply]
-    localTotal := Assembly.localBoundary (fun column row => sides column row)
-    localTotal_eq := rfl
-    exterior := Assembly.exteriorSides (fun column row => sides column row) + Periods.BilinearGridBoundary.exteriorJoins
-      corners
-    exterior_eq := rfl
-    horizontalCorrections := horizontal
-    horizontalCorrections_eq := fun column row => by dsimp only [horizontal]; rw [Vector.Basic.vectorOfFn_apply,
-      Vector.Basic.vectorOfFn_apply]
-    verticalCorrections := vertical
-    verticalCorrections_eq := fun column row => by dsimp only [vertical]; rw [Vector.Basic.vectorOfFn_apply,
-      Vector.Basic.vectorOfFn_apply]
-    seamTotal := FiniteSum.Fin.sumFin (fun column => FiniteSum.Fin.sumFin (fun row => horizontal column row)) +
-      FiniteSum.Fin.sumFin (fun column => FiniteSum.Fin.sumFin (fun row => vertical column row))
-    seamTotal_eq := by
-      apply congrArg₂ (· + ·)
-      · apply FiniteSum.Fin.sumFin_congr
-        intro column
-        apply FiniteSum.Fin.sumFin_congr
-        intro row
-        dsimp only [horizontal]
-        rw [Vector.Basic.vectorOfFn_apply, Vector.Basic.vectorOfFn_apply]
-      · apply FiniteSum.Fin.sumFin_congr
-        intro column
-        apply FiniteSum.Fin.sumFin_congr
-        intro row
-        dsimp only [vertical]
-        rw [Vector.Basic.vectorOfFn_apply, Vector.Basic.vectorOfFn_apply] }
+    totals :=
+      { cornerTotal := Periods.BilinearGridBoundary.cornerSum corners
+        localTotal := Assembly.localBoundary (fun column row => sides column row)
+        exterior := Assembly.exteriorSides (fun column row => sides column row) +
+          Periods.BilinearGridBoundary.exteriorJoins corners
+        seamTotal := FiniteSum.Fin.sumFin (fun column => FiniteSum.Fin.sumFin (fun row => horizontal column row)) +
+          FiniteSum.Fin.sumFin (fun column => FiniteSum.Fin.sumFin (fun row => vertical column row)) }
+    seams :=
+      { horizontalCorrections := horizontal
+        verticalCorrections := vertical }
+    sideLaws :=
+      { bottom_eq := fun column row => by
+          dsimp only [sides]; rw [Vector.Basic.vectorOfFn_apply, Vector.Basic.vectorOfFn_apply]
+        right_eq := fun column row => by
+          dsimp only [sides]; rw [Vector.Basic.vectorOfFn_apply, Vector.Basic.vectorOfFn_apply]
+        top_eq := fun column row => by
+          dsimp only [sides]; rw [Vector.Basic.vectorOfFn_apply, Vector.Basic.vectorOfFn_apply]
+        left_eq := fun column row => by
+          dsimp only [sides]; rw [Vector.Basic.vectorOfFn_apply, Vector.Basic.vectorOfFn_apply] }
+    summaryLaws :=
+      { corners_eq := rfl
+        cornerTotal_eq := rfl
+        localTotal_eq := rfl
+        exterior_eq := rfl
+        horizontalCorrections_eq := fun column row => by
+          dsimp only [horizontal]; rw [Vector.Basic.vectorOfFn_apply, Vector.Basic.vectorOfFn_apply]
+        verticalCorrections_eq := fun column row => by
+          dsimp only [vertical]; rw [Vector.Basic.vectorOfFn_apply, Vector.Basic.vectorOfFn_apply]
+        seamTotal_eq := by
+          apply congrArg₂ (· + ·)
+          · apply FiniteSum.Fin.sumFin_congr
+            intro column
+            apply FiniteSum.Fin.sumFin_congr
+            intro row
+            dsimp only [horizontal]
+            rw [Vector.Basic.vectorOfFn_apply, Vector.Basic.vectorOfFn_apply]
+          · apply FiniteSum.Fin.sumFin_congr
+            intro column
+            apply FiniteSum.Fin.sumFin_congr
+            intro row
+            dsimp only [vertical]
+            rw [Vector.Basic.vectorOfFn_apply, Vector.Basic.vectorOfFn_apply] } }
 
 open Purelib.Algebra in
 /-- The cached seam total equals the finite sums of its two retained correction vectors. -/

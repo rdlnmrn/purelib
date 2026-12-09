@@ -2,7 +2,7 @@ module
 
 public import Purelib.Dynamics.Interval.AlgebraicCoeff.IVT
 public import Purelib.Dynamics.Interval.EndpointCover
-public import Purelib.RootIsolation.Real.TotalBank
+import Purelib.RootIsolation.Real.TotalBank
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
 import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealOrderSort
@@ -15,6 +15,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Approximation.CoherentEvaluation
 import Purelib.Polynomial.Dense.Gaussian.Degree
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Dynamics.Interval.RationalMap.IVT
 
 /-!
 # Total backward pullbacks for quadratic-field polynomials

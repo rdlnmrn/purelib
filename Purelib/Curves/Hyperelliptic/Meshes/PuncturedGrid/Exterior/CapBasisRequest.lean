@@ -71,30 +71,50 @@ open Purelib.Algebra
 open Purelib.Data.Rat.Fraction.Compatibility
 
 set_option genInjectivity false in
+/-- Depth-floor, distance, Taylor-remainder, and total-error laws for `RegularBasisRequest`. -/
+structure RegularBasisRequestLaws {polynomials : CapBasisEnergy.RegularBasisPolynomials cap index box}
+    (bounds : CapBasisBounds.RegularBasisBounds polynomials domain) (count : Nat)
+    (target : Fraction.Rational) (minimum : Nat)
+    (tolerance : Topology.PrimitiveSurfaceBudget.SurfaceTolerance bounds.coefficient
+      (64 * (count : Fraction.Rational)) target)
+    (requiredDepth requestDepth : Nat) (distance total : Fraction.Rational) : Prop where
+  /-- The required depth is exactly the retained quarter-geometric search result. -/
+  requiredDepth_eq :
+    requiredDepth = Search.firstQuarterBelow (64 * bounds.remainder) minimum (tolerance.epsilon^2)
+  /-- The actual depth meets the retained Taylor threshold. -/
+  requiredDepth_le : requiredDepth ≤ requestDepth
+  /-- The actual depth meets the supplied floor. -/
+  minimum_le : minimum ≤ requestDepth
+  /-- The distance is the original quarter-power radius with scale sixty-four. -/
+  distance_eq : distance = quarterRadius 64 requestDepth
+  /-- The retained mesh-distance ceiling is positive. -/
+  distance_positive : 0 < distance
+  /-- The original Taylor remainder times the retained distance fits the squared surface tolerance. -/
+  taylor : bounds.remainder * distance ≤ tolerance.epsilon^2
+  /-- The total retains the exact coarse-face count, derivative ceiling and allocated tolerance. -/
+  total_eq : total = 128 * (count : Fraction.Rational) * (2 * bounds.coefficient + 3) * tolerance.epsilon
+  /-- The retained complete error bound is strictly below the supplied target. -/
+  accurate : total < target
+
+set_option genInjectivity false in
 /-- One finite depth request for the complete cap and every coefficient
 vector. The polynomial ceilings and tolerance are retained as executable data. -/
-structure RegularBasisRequest {polynomials :
-  CapBasisEnergy.RegularBasisPolynomials cap index box}
-    (bounds : CapBasisBounds.RegularBasisBounds polynomials domain) (count :
-      Nat) (target : Fraction.Rational) (minimum : Nat) where
-  /-- The retained surface tolerance from the original derivative ceiling and coarse-face count. -/ tolerance :
-    Topology.PrimitiveSurfaceBudget.SurfaceTolerance bounds.coefficient (64 * (count : Fraction.Rational)) target
-  /-- The cached first sufficient finite depth for the original Taylor tolerance. -/ requiredDepth : Nat
-  /-- The required depth is exactly the retained quarter-geometric search result. -/ requiredDepth_eq : requiredDepth =
-    Search.firstQuarterBelow (64 * bounds.remainder) minimum (tolerance.epsilon^2)
-  /-- The actual retained radial refinement depth. -/ depth : Nat
-  /-- The actual depth meets the retained Taylor threshold. -/ requiredDepth_le : requiredDepth ≤ depth
-  /-- The actual depth meets the supplied floor. -/ minimum_le : minimum ≤ depth
-  /-- The cached squared mesh-diameter ceiling. -/ distance : Fraction.Rational
-  /-- The distance is the original quarter-power radius with scale sixty-four. -/ distance_eq : distance =
-    quarterRadius 64 depth
-  /-- The retained mesh-distance ceiling is positive. -/ distance_positive : 0 < distance
-  /-- The original Taylor remainder times the retained distance fits the squared surface tolerance. -/ taylor :
-    bounds.remainder * distance ≤ tolerance.epsilon^2
-  /-- The cached complete cap error bound. -/ total : Fraction.Rational
-  /-- The total retains the exact coarse-face count, derivative ceiling and allocated tolerance. -/ total_eq : total =
-    128 * (count : Fraction.Rational) * (2 * bounds.coefficient + 3) * tolerance.epsilon
-  /-- The retained complete error bound is strictly below the supplied target. -/ accurate : total < target
+structure RegularBasisRequest {polynomials : CapBasisEnergy.RegularBasisPolynomials cap index box}
+    (bounds : CapBasisBounds.RegularBasisBounds polynomials domain) (count : Nat)
+    (target : Fraction.Rational) (minimum : Nat) where
+  /-- The retained surface tolerance from the original derivative ceiling and coarse-face count. -/
+  tolerance : Topology.PrimitiveSurfaceBudget.SurfaceTolerance bounds.coefficient
+    (64 * (count : Fraction.Rational)) target
+  /-- The cached first sufficient finite depth for the original Taylor tolerance. -/
+  requiredDepth : Nat
+  /-- The actual retained radial refinement depth. -/
+  depth : Nat
+  /-- The cached squared mesh-diameter ceiling. -/
+  distance : Fraction.Rational
+  /-- The cached complete cap error bound. -/
+  total : Fraction.Rational
+  /-- Depth-floor, distance, Taylor-remainder, and total-error laws for this basis request. -/
+  laws : RegularBasisRequestLaws bounds count target minimum tolerance requiredDepth depth distance total
 
 constructive_injectivity RegularBasisRequest
 
@@ -102,6 +122,63 @@ namespace RegularBasisRequest
 
 variable {polynomials : CapBasisEnergy.RegularBasisPolynomials cap index
   box}
+
+/-- The required depth is exactly the retained quarter-geometric search result. -/
+theorem requiredDepth_eq {bounds : CapBasisBounds.RegularBasisBounds polynomials domain}
+    {count minimum : Nat} {target : Fraction.Rational}
+    (request : RegularBasisRequest bounds count target minimum) :
+    request.requiredDepth =
+      Search.firstQuarterBelow (64 * bounds.remainder) minimum (request.tolerance.epsilon^2) :=
+  request.laws.requiredDepth_eq
+
+/-- The actual depth meets the retained Taylor threshold. -/
+theorem requiredDepth_le {bounds : CapBasisBounds.RegularBasisBounds polynomials domain}
+    {count minimum : Nat} {target : Fraction.Rational}
+    (request : RegularBasisRequest bounds count target minimum) :
+    request.requiredDepth ≤ request.depth :=
+  request.laws.requiredDepth_le
+
+/-- The actual depth meets the supplied floor. -/
+theorem minimum_le {bounds : CapBasisBounds.RegularBasisBounds polynomials domain}
+    {count minimum : Nat} {target : Fraction.Rational}
+    (request : RegularBasisRequest bounds count target minimum) :
+    minimum ≤ request.depth :=
+  request.laws.minimum_le
+
+/-- The distance is the original quarter-power radius with scale sixty-four. -/
+theorem distance_eq {bounds : CapBasisBounds.RegularBasisBounds polynomials domain}
+    {count minimum : Nat} {target : Fraction.Rational}
+    (request : RegularBasisRequest bounds count target minimum) :
+    request.distance = quarterRadius 64 request.depth :=
+  request.laws.distance_eq
+
+/-- The retained mesh-distance ceiling is positive. -/
+theorem distance_positive {bounds : CapBasisBounds.RegularBasisBounds polynomials domain}
+    {count minimum : Nat} {target : Fraction.Rational}
+    (request : RegularBasisRequest bounds count target minimum) :
+    0 < request.distance :=
+  request.laws.distance_positive
+
+/-- The original Taylor remainder times the retained distance fits the squared surface tolerance. -/
+theorem taylor {bounds : CapBasisBounds.RegularBasisBounds polynomials domain}
+    {count minimum : Nat} {target : Fraction.Rational}
+    (request : RegularBasisRequest bounds count target minimum) :
+    bounds.remainder * request.distance ≤ request.tolerance.epsilon^2 :=
+  request.laws.taylor
+
+/-- The total retains the exact coarse-face count, derivative ceiling and allocated tolerance. -/
+theorem total_eq {bounds : CapBasisBounds.RegularBasisBounds polynomials domain}
+    {count minimum : Nat} {target : Fraction.Rational}
+    (request : RegularBasisRequest bounds count target minimum) :
+    request.total = 128 * (count : Fraction.Rational) * (2 * bounds.coefficient + 3) * request.tolerance.epsilon :=
+  request.laws.total_eq
+
+/-- The retained complete error bound is strictly below the supplied target. -/
+theorem accurate {bounds : CapBasisBounds.RegularBasisBounds polynomials domain}
+    {count minimum : Nat} {target : Fraction.Rational}
+    (request : RegularBasisRequest bounds count target minimum) :
+    request.total < target :=
+  request.laws.accurate
 
 /-- Compute one sufficient finite cap depth from the retained basis ceilings and positive target, caching the distance
 and complete error bound. -/
@@ -126,11 +203,10 @@ and complete error bound. -/
       ring1
     exact equal.trans_le bound
   let total := 128 * (count : Fraction.Rational) * (2 * bounds.coefficient + 3) * tolerance.epsilon
-  exact ⟨tolerance, depth, rfl, depth, le_rfl, Search.firstQuarterBelow_ge _ minimum _, distance,
-    rfl, distancePositive, taylor,
-    total, rfl, (show total = 2 * (64 * (count : Fraction.Rational)) * (2 * bounds.coefficient + 3) * tolerance.epsilon
-      by ring1).trans_lt
-      tolerance.accurate⟩
+  exact ⟨tolerance, depth, depth, distance, total,
+    ⟨rfl, le_rfl, Search.firstQuarterBelow_ge _ minimum _, rfl, distancePositive, taylor, rfl,
+      (show total = 2 * (64 * (count : Fraction.Rational)) * (2 * bounds.coefficient + 3) * tolerance.epsilon
+        by ring1).trans_lt tolerance.accurate⟩⟩
 
 variable {bounds : CapBasisBounds.RegularBasisBounds polynomials domain}
   {count minimum : Nat} {target : Fraction.Rational}
@@ -146,13 +222,18 @@ variable {bounds : CapBasisBounds.RegularBasisBounds polynomials domain}
     exact quarterRadius_antitone (by decide +kernel) later
   exact { request with
     depth := depth
-    requiredDepth_le := request.requiredDepth_le.trans later
-    minimum_le := request.minimum_le.trans later
     distance := distance
-    distance_eq := rfl
-    distance_positive := quarterRadius_pos (by decide +kernel) depth
-    taylor := (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct smaller bounds.remainder_nonnegative).trans
-      request.taylor }
+    laws :=
+      { requiredDepth_eq := request.requiredDepth_eq
+        requiredDepth_le := request.requiredDepth_le.trans later
+        minimum_le := request.minimum_le.trans later
+        distance_eq := rfl
+        distance_positive := quarterRadius_pos (by decide +kernel) depth
+        taylor :=
+          (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct smaller bounds.remainder_nonnegative).trans
+            request.taylor
+        total_eq := request.total_eq
+        accurate := request.accurate } }
 
 /-- The increasing face count exactly cancels the squared mesh diameter. -/
 theorem face_count_cancel (request : RegularBasisRequest

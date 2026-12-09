@@ -4,7 +4,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Topology.Chain.PathBoundary
 
 import Purelib.Topology.Polygon.Stokes
-public import Purelib.Topology.Surface.Sewing.SewingProjection
+import Purelib.Topology.Surface.Sewing.SewingProjection
 import Purelib.Topology.Surface.Word.ProjectedEdgePairs
 public import Purelib.Topology.Surface.Cut.JumpPaths
 import Purelib.Data.List.Map

@@ -2,9 +2,9 @@ module
 
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.FaceValueRange.Simplex
 public import Purelib.Geometry.Space.Tetrahedron.Fiber.Bracket
-import Purelib.Polynomial.Multivariate.Rational.Homogeneous
+public import Purelib.Polynomial.Multivariate.Rational.Homogeneous
 import Purelib.Algebra.FiniteSum.Fin
-public import Purelib.Data.Fin.Check
+import Purelib.Data.Fin.Check
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 

@@ -40,46 +40,39 @@ open Purelib.Polynomial.Dense.Rational.CauchyIndex.Product
 @[expose] public section
 
 set_option genInjectivity false in
+/-- Nonzero imaginary coordinates and complex-product coordinate equalities at one endpoint of a local Cauchy event. -/
+structure LocalEventEndpointLaws (A B C D E H : Dense) (point : Fraction.Rational) : Prop where
+  /-- The first factor imaginary coordinate is nonzero at this endpoint. -/
+  leftImag : B.eval point ≠ 0
+  /-- The second factor imaginary coordinate is nonzero at this endpoint. -/
+  rightImag : D.eval point ≠ 0
+  /-- The product imaginary coordinate is nonzero at this endpoint. -/
+  productImag : H.eval point ≠ 0
+  /-- The product real coordinate obeys complex multiplication at this endpoint. -/
+  productRealEq : E.eval point = A.eval point * C.eval point - B.eval point * D.eval point
+  /-- The product imaginary coordinate obeys complex multiplication at this endpoint. -/
+  productImagEq : H.eval point = A.eval point * D.eval point + B.eval point * C.eval point
+
+set_option genInjectivity false in
 /-- Retain three finite Cauchy events with coordinated formal product signs.
 
 The original polynomial pairs and interval index all three event records.
 Imaginary coordinates are nonzero at both endpoints, and four retained scalar
 equalities identify the product coordinates with complex multiplication. -/
-structure LocalEventData
-    (A B C D E H : Dense) (interval : RatInterval) where
-  /-- The retained Cauchy event for the first factor. -/ left : Events.Signs.CauchyEventSigns A B interval
-  /-- The retained Cauchy event for the second factor. -/ right : Events.Signs.CauchyEventSigns C D interval
-  /-- The retained Cauchy event for the product. -/ product : Events.Signs.CauchyEventSigns E H interval
-  /-- The retained formal center signs satisfy complex-product compatibility. -/ centersCompatible :
-    FiniteSign.ComplexProductCompatible
-    left.numerator left.denominator right.numerator right.denominator
-    product.numerator product.denominator
-  /-- The first factor imaginary coordinate is nonzero at the lower endpoint. -/ leftImagLower : B.eval interval.lower ≠
-    0
-  /-- The second factor imaginary coordinate is nonzero at the lower endpoint. -/ rightImagLower : D.eval interval.lower
-    ≠ 0
-  /-- The product imaginary coordinate is nonzero at the lower endpoint. -/ productImagLower : H.eval interval.lower ≠ 0
-  /-- The first factor imaginary coordinate is nonzero at the upper endpoint. -/ leftImagUpper : B.eval interval.upper ≠
-    0
-  /-- The second factor imaginary coordinate is nonzero at the upper endpoint. -/ rightImagUpper : D.eval interval.upper
-    ≠ 0
-  /-- The product imaginary coordinate is nonzero at the upper endpoint. -/ productImagUpper : H.eval interval.upper ≠ 0
-  /-- The product real coordinate obeys complex multiplication at the lower endpoint. -/ productRealLowerEq : E.eval
-    interval.lower =
-    A.eval interval.lower * C.eval interval.lower -
-      B.eval interval.lower * D.eval interval.lower
-  /-- The product imaginary coordinate obeys complex multiplication at the lower endpoint. -/ productImagLowerEq :
-    H.eval interval.lower =
-    A.eval interval.lower * D.eval interval.lower +
-      B.eval interval.lower * C.eval interval.lower
-  /-- The product real coordinate obeys complex multiplication at the upper endpoint. -/ productRealUpperEq : E.eval
-    interval.upper =
-    A.eval interval.upper * C.eval interval.upper -
-      B.eval interval.upper * D.eval interval.upper
-  /-- The product imaginary coordinate obeys complex multiplication at the upper endpoint. -/ productImagUpperEq :
-    H.eval interval.upper =
-    A.eval interval.upper * D.eval interval.upper +
-      B.eval interval.upper * C.eval interval.upper
+structure LocalEventData (A B C D E H : Dense) (interval : RatInterval) where
+  /-- The retained Cauchy event for the first factor. -/
+  left : Events.Signs.CauchyEventSigns A B interval
+  /-- The retained Cauchy event for the second factor. -/
+  right : Events.Signs.CauchyEventSigns C D interval
+  /-- The retained Cauchy event for the product. -/
+  product : Events.Signs.CauchyEventSigns E H interval
+  /-- The retained formal center signs satisfy complex-product compatibility. -/
+  centersCompatible : FiniteSign.ComplexProductCompatible
+    left.numerator left.denominator right.numerator right.denominator product.numerator product.denominator
+  /-- Nonzero imaginary coordinates and complex-product identities at the lower endpoint. -/
+  lowerLaws : LocalEventEndpointLaws A B C D E H interval.lower
+  /-- Nonzero imaginary coordinates and complex-product identities at the upper endpoint. -/
+  upperLaws : LocalEventEndpointLaws A B C D E H interval.upper
 
 constructive_injectivity LocalEventData
 
@@ -95,6 +88,64 @@ open _root_.Purelib.Data renaming Sign -> FiniteSign
 open Purelib.Polynomial.Dense.Rational.Basic renaming CoordinatePolynomial -> Dense
 open Purelib.Polynomial.Dense.Rational.CauchyIndex
 open Purelib.Polynomial.Dense.Rational.CauchyIndex.Product
+
+/-- The first factor imaginary coordinate is nonzero at the lower endpoint. -/
+public theorem leftImagLower {A B C D E H : Dense} {interval : RatInterval}
+    (data : LocalEventData A B C D E H interval) : B.eval interval.lower ≠ 0 :=
+  data.lowerLaws.leftImag
+
+/-- The second factor imaginary coordinate is nonzero at the lower endpoint. -/
+public theorem rightImagLower {A B C D E H : Dense} {interval : RatInterval}
+    (data : LocalEventData A B C D E H interval) : D.eval interval.lower ≠ 0 :=
+  data.lowerLaws.rightImag
+
+/-- The product imaginary coordinate is nonzero at the lower endpoint. -/
+public theorem productImagLower {A B C D E H : Dense} {interval : RatInterval}
+    (data : LocalEventData A B C D E H interval) : H.eval interval.lower ≠ 0 :=
+  data.lowerLaws.productImag
+
+/-- The first factor imaginary coordinate is nonzero at the upper endpoint. -/
+public theorem leftImagUpper {A B C D E H : Dense} {interval : RatInterval}
+    (data : LocalEventData A B C D E H interval) : B.eval interval.upper ≠ 0 :=
+  data.upperLaws.leftImag
+
+/-- The second factor imaginary coordinate is nonzero at the upper endpoint. -/
+public theorem rightImagUpper {A B C D E H : Dense} {interval : RatInterval}
+    (data : LocalEventData A B C D E H interval) : D.eval interval.upper ≠ 0 :=
+  data.upperLaws.rightImag
+
+/-- The product imaginary coordinate is nonzero at the upper endpoint. -/
+public theorem productImagUpper {A B C D E H : Dense} {interval : RatInterval}
+    (data : LocalEventData A B C D E H interval) : H.eval interval.upper ≠ 0 :=
+  data.upperLaws.productImag
+
+/-- The product real coordinate obeys complex multiplication at the lower endpoint. -/
+public theorem productRealLowerEq {A B C D E H : Dense} {interval : RatInterval}
+    (data : LocalEventData A B C D E H interval) :
+    E.eval interval.lower =
+      A.eval interval.lower * C.eval interval.lower - B.eval interval.lower * D.eval interval.lower :=
+  data.lowerLaws.productRealEq
+
+/-- The product imaginary coordinate obeys complex multiplication at the lower endpoint. -/
+public theorem productImagLowerEq {A B C D E H : Dense} {interval : RatInterval}
+    (data : LocalEventData A B C D E H interval) :
+    H.eval interval.lower =
+      A.eval interval.lower * D.eval interval.lower + B.eval interval.lower * C.eval interval.lower :=
+  data.lowerLaws.productImagEq
+
+/-- The product real coordinate obeys complex multiplication at the upper endpoint. -/
+public theorem productRealUpperEq {A B C D E H : Dense} {interval : RatInterval}
+    (data : LocalEventData A B C D E H interval) :
+    E.eval interval.upper =
+      A.eval interval.upper * C.eval interval.upper - B.eval interval.upper * D.eval interval.upper :=
+  data.upperLaws.productRealEq
+
+/-- The product imaginary coordinate obeys complex multiplication at the upper endpoint. -/
+public theorem productImagUpperEq {A B C D E H : Dense} {interval : RatInterval}
+    (data : LocalEventData A B C D E H interval) :
+    H.eval interval.upper =
+      A.eval interval.upper * D.eval interval.upper + B.eval interval.upper * C.eval interval.upper :=
+  data.upperLaws.productImagEq
 
 /-- Re-center three original Cauchy events at admissible retained factor signs.
 
@@ -171,16 +222,18 @@ retain all three input events, their polynomial owners and interval bounds. -/
         simpa only [left, right, product, Events.Signs.CauchyEventSigns.recenter] using
           FiniteSign.productChoices_compatible
             factorLeftReal factorLeftImag factorRightReal factorRightImag
-      leftImagLower := leftImagLower
-      rightImagLower := rightImagLower
-      productImagLower := productImagLower
-      leftImagUpper := leftImagUpper
-      rightImagUpper := rightImagUpper
-      productImagUpper := productImagUpper
-      productRealLowerEq := productRealLowerEq
-      productImagLowerEq := productImagLowerEq
-      productRealUpperEq := productRealUpperEq
-      productImagUpperEq := productImagUpperEq }
+      lowerLaws :=
+        { leftImag := leftImagLower
+          rightImag := rightImagLower
+          productImag := productImagLower
+          productRealEq := productRealLowerEq
+          productImagEq := productImagLowerEq }
+      upperLaws :=
+        { leftImag := leftImagUpper
+          rightImag := rightImagUpper
+          productImag := productImagUpper
+          productRealEq := productRealUpperEq
+          productImagEq := productImagUpperEq } }
 
 /-- The retained lower-endpoint signs satisfy local product admissibility.
 

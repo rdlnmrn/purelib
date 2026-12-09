@@ -35,6 +35,26 @@ open Purelib.Polynomial.Clearance.Circle (Certificate)
 open Purelib.RootIsolation.Multiplicity.Circle renaming Comparison → PolynomialComparison
 
 set_option genInjectivity false in
+/-- Exact construction equalities for retained original Laurent quotient paths. -/
+public structure SubstitutionsLaws {source : LaurentPolynomial} (normalized : Normalized source)
+    (numeratorPaths : Boundary.Substitutions normalized.polynomial)
+    (denominator : CoefficientPolynomial)
+    (denominatorPaths : Boundary.Substitutions denominator)
+    (denominatorMargin : Certificate denominator)
+    (denominatorClearance : Boundary.Clearance denominatorPaths)
+    (quotient : Paths numeratorPaths denominatorPaths) : Prop where
+  /-- The denominator is the original polynomial power at the same cached pole order. -/
+  denominator_eq : denominator = Power.polynomialPower (LinearFactor.linearFactor 0) normalized.poleOrder
+  /-- The denominator paths are the original constructor's complete result. -/
+  denominatorPaths_eq : denominatorPaths = Boundary.Substitutions.prepare denominator
+  /-- The margin is the original coordinate-power margin under the retained denominator identity. -/
+  denominatorMargin_eq : denominatorMargin = denominator_eq.symm ▸ Certificate.coordinatePower normalized.poleOrder
+  /-- The clearances consume the same stored paths and margin. -/
+  denominatorClearance_eq : denominatorClearance = denominatorMargin.onBoundary denominatorPaths
+  /-- The quotient consumes the same original numerator and stored denominator paths. -/
+  quotient_eq : quotient = Paths.prepare numeratorPaths denominatorPaths
+
+set_option genInjectivity false in
 /-- Retained original quotient paths for one normalized original Laurent expression.
 
 The numerator is its same cached polynomialization. The denominator is the
@@ -46,28 +66,56 @@ public structure Substitutions {source : LaurentPolynomial} (normalized : Normal
     (numeratorPaths : Boundary.Substitutions normalized.polynomial) where
   /-- The once-computed actual pole-clearing coordinate power. -/
   denominator : CoefficientPolynomial
-  /-- The denominator is the original polynomial power at the same cached pole order. -/
-  denominator_eq : denominator = Power.polynomialPower (LinearFactor.linearFactor 0) normalized.poleOrder
   /-- The once-computed original denominator chart substitutions. -/
   denominatorPaths : Boundary.Substitutions denominator
-  /-- The denominator paths are the original constructor's complete result. -/
-  denominatorPaths_eq : denominatorPaths = Boundary.Substitutions.prepare denominator
   /-- The exact unit denominator margin on the complete rational circle. -/
   denominatorMargin : Certificate denominator
-  /-- The margin is the original coordinate-power margin under the retained denominator identity. -/
-  denominatorMargin_eq : denominatorMargin = denominator_eq.symm ▸ Certificate.coordinatePower normalized.poleOrder
   /-- The transferred complete denominator chart clearances. -/
   denominatorClearance : Boundary.Clearance denominatorPaths
-  /-- The clearances consume the same stored paths and margin. -/
-  denominatorClearance_eq : denominatorClearance = denominatorMargin.onBoundary denominatorPaths
   /-- The once-computed original conjugate-denominator quotient coordinates. -/
   quotient : Paths numeratorPaths denominatorPaths
-  /-- The quotient consumes the same original numerator and stored denominator paths. -/
-  quotient_eq : quotient = Paths.prepare numeratorPaths denominatorPaths
+  /-- Exact construction equalities for the retained denominator and quotient caches. -/
+  laws : SubstitutionsLaws normalized numeratorPaths
+    denominator denominatorPaths denominatorMargin denominatorClearance quotient
 
 constructive_injectivity Substitutions
 
 namespace Substitutions
+
+/-- The denominator is the original polynomial power at the same cached pole order. -/
+public theorem denominator_eq {source : LaurentPolynomial} {normalized : Normalized source}
+    {numeratorPaths : Boundary.Substitutions normalized.polynomial}
+    (paths : Substitutions normalized numeratorPaths) :
+    paths.denominator = Power.polynomialPower (LinearFactor.linearFactor 0) normalized.poleOrder :=
+  paths.laws.denominator_eq
+
+/-- The denominator paths are the original constructor's complete result. -/
+public theorem denominatorPaths_eq {source : LaurentPolynomial} {normalized : Normalized source}
+    {numeratorPaths : Boundary.Substitutions normalized.polynomial}
+    (paths : Substitutions normalized numeratorPaths) :
+    paths.denominatorPaths = Boundary.Substitutions.prepare paths.denominator :=
+  paths.laws.denominatorPaths_eq
+
+/-- The margin is the original coordinate-power margin under the retained denominator identity. -/
+public theorem denominatorMargin_eq {source : LaurentPolynomial} {normalized : Normalized source}
+    {numeratorPaths : Boundary.Substitutions normalized.polynomial}
+    (paths : Substitutions normalized numeratorPaths) :
+    paths.denominatorMargin = paths.denominator_eq.symm ▸ Certificate.coordinatePower normalized.poleOrder :=
+  paths.laws.denominatorMargin_eq
+
+/-- The clearances consume the same stored paths and margin. -/
+public theorem denominatorClearance_eq {source : LaurentPolynomial} {normalized : Normalized source}
+    {numeratorPaths : Boundary.Substitutions normalized.polynomial}
+    (paths : Substitutions normalized numeratorPaths) :
+    paths.denominatorClearance = paths.denominatorMargin.onBoundary paths.denominatorPaths :=
+  paths.laws.denominatorClearance_eq
+
+/-- The quotient consumes the same original numerator and stored denominator paths. -/
+public theorem quotient_eq {source : LaurentPolynomial} {normalized : Normalized source}
+    {numeratorPaths : Boundary.Substitutions normalized.polynomial}
+    (paths : Substitutions normalized numeratorPaths) :
+    paths.quotient = Paths.prepare numeratorPaths paths.denominatorPaths :=
+  paths.laws.quotient_eq
 
 /-- Construct actual original quotient coordinates and denominator payments without caller search fuel. -/
 @[expose] public def prepare {source : LaurentPolynomial} (normalized : Normalized source)
@@ -77,9 +125,15 @@ namespace Substitutions
   let denominatorMargin := Certificate.coordinatePower normalized.poleOrder
   let denominatorClearance := denominatorMargin.onBoundary denominatorPaths
   let quotient := Paths.prepare numeratorPaths denominatorPaths
-  { denominator, denominator_eq := rfl, denominatorPaths, denominatorPaths_eq := rfl
-    denominatorMargin, denominatorMargin_eq := rfl, denominatorClearance, denominatorClearance_eq := rfl
-    quotient, quotient_eq := rfl }
+  { denominator, denominatorPaths, denominatorMargin, denominatorClearance, quotient
+    laws := by
+      exact {
+        denominator_eq := rfl
+        denominatorPaths_eq := rfl
+        denominatorMargin_eq := rfl
+        denominatorClearance_eq := rfl
+        quotient_eq := rfl
+      } }
 
 /-- The retained original denominator evaluates to the same actual minimal coordinate power. -/
 public theorem denominator_eval {source : LaurentPolynomial} {normalized : Normalized source}

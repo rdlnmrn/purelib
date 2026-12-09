@@ -3,7 +3,6 @@ module
 public import Purelib.Curves.Legendre.Degeneration
 public import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Data.Gaussian.Constants
-import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.RootIsolation.Progressive.Power.Owner.Transport
 import Purelib.RootIsolation.Owner.Local.Split
 import Purelib.RootIsolation.Owner.Local.Transport
@@ -159,6 +158,18 @@ theorem root_normSq_lower (site : Fin 2) {point root : Canonical} (inside : (spa
   exact ((Order.Basic.le_min (by decide +kernel) quarter).trans
     (Order.Basic.le_max_left _ _)).trans sampleLower
 
+/-- Two coordinates each at least one half yield sum-of-squares at least one with any second square. -/
+private theorem one_le_sum_sq_add_sq {a b c : Rat.Fraction.Rational}
+    (ha : (1 / 2 : Rat.Fraction.Rational) ≤ a) (hb : (1 / 2 : Rat.Fraction.Rational) ≤ b) :
+    (1 : Rat.Fraction.Rational) ≤ (a + b) ^ 2 + c ^ 2 := by
+  have sumLower : (1 : Rat.Fraction.Rational) ≤ a + b :=
+    (show (1 : Rat.Fraction.Rational) = 1 / 2 + 1 / 2 by decide +kernel).trans_le
+      (Order.Arithmetic.add_le_add_direct ha hb)
+  have squared := Order.Arithmetic.pow_le_pow_direct zero_le_one sumLower 2
+  rewrite [one_pow] at squared
+  exact squared.trans ((show (a + b) ^ 2 = (a + b) ^ 2 + 0 by ring1).trans_le
+    (Order.Arithmetic.add_le_add_direct (Order.Basic.le_refl _) (Order.Arithmetic.sq_nonneg_direct c)))
+
 /-- Two readings in the same original signed cofactor box have sum squared norm at least one.
 
 At zero both imaginary coordinates are at least one half; at one both real
@@ -173,28 +184,15 @@ theorem box_sum_lower (site : Fin 2) {first last : Canonical}
     have firstLower := firstInside.2.2.1
     have lastLower := lastInside.2.2.1
     rewrite [show (box 0).yLower = (1 / 2 : Rat.Fraction.Rational) by decide +kernel] at firstLower lastLower
-    have sumLower : (1 : Rat.Fraction.Rational) ≤ first.im + last.im :=
-      (show (1 : Rat.Fraction.Rational) = 1 / 2 + 1 / 2 by decide +kernel).trans_le
-        (Order.Arithmetic.add_le_add_direct firstLower lastLower)
-    have squared := Order.Arithmetic.pow_le_pow_direct (by decide +kernel) sumLower 2
-    rewrite [one_pow] at squared
-    change (1 : Rat.Fraction.Rational) ≤ (first.re + last.re) ^ 2 + (first.im + last.im) ^ 2
-    exact squared.trans ((show (first.im + last.im) ^ 2 = 0 + (first.im + last.im) ^ 2 by ring1).trans_le
-      (Order.Arithmetic.add_le_add_direct (Order.Arithmetic.sq_nonneg_direct _)
-        (Order.Basic.le_refl _)))
+    exact (one_le_sum_sq_add_sq firstLower lastLower (c := first.re + last.re)).trans_eq (by
+      change (first.im + last.im) ^ 2 + (first.re + last.re) ^ 2 =
+        (first.re + last.re) ^ 2 + (first.im + last.im) ^ 2
+      ring1)
   · subst site
     have firstLower := firstInside.1
     have lastLower := lastInside.1
     rewrite [show (box 1).xLower = (1 / 2 : Rat.Fraction.Rational) by decide +kernel] at firstLower lastLower
-    have sumLower : (1 : Rat.Fraction.Rational) ≤ first.re + last.re :=
-      (show (1 : Rat.Fraction.Rational) = 1 / 2 + 1 / 2 by decide +kernel).trans_le
-        (Order.Arithmetic.add_le_add_direct firstLower lastLower)
-    have squared := Order.Arithmetic.pow_le_pow_direct (by decide +kernel) sumLower 2
-    rewrite [one_pow] at squared
-    change (1 : Rat.Fraction.Rational) ≤ (first.re + last.re) ^ 2 + (first.im + last.im) ^ 2
-    exact squared.trans ((show (first.re + last.re) ^ 2 = (first.re + last.re) ^ 2 + 0 by ring1).trans_le
-      (Order.Arithmetic.add_le_add_direct (Order.Basic.le_refl _)
-        (Order.Arithmetic.sq_nonneg_direct _)))
+    exact one_le_sum_sq_add_sq firstLower lastLower (c := first.im + last.im)
 
 /-- Construct the original cofactor's signed root bridge everywhere on the retained collision square.
 
@@ -340,3 +338,5 @@ theorem sample_lower (site : Fin 2) (point : Canonical) (inside : (spatialBox si
   exact lower
 
 end Purelib.Curves.Legendre.Degeneration.UnitRoot
+
+end

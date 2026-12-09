@@ -179,34 +179,82 @@ theorem atPoint_eq_of_chart {first last : LiftedFragment axes domains mesh sourc
       ((FaceSharedMeshes.get shared owner.1).atSheet owner.2).readings point) equal pointEq
 
 set_option genInjectivity false in
+/-- Endpoint-matching, distinct-chart, and reading-readback laws for a chart-changing seam. -/
+structure SeamLaws (shared : FaceSharedMeshes budgets numerics)
+    (left right : LiftedFragment axes domains mesh source count target)
+    (leftValue rightValue value : Data.Gaussian.Basic.Canonical) : Prop where
+  /-- The actual original transition endpoints are the same coordinate. -/
+  coordinate : left.last = right.first
+  /-- The actual original endpoint root names retain a comparison witness. -/
+  roots : Nonempty (NamedEquivalent left.lastName right.firstName)
+  /-- The two retained face-bank and root-sheet chart identities are distinct. -/
+  different : chart left ≠ chart right
+  /-- The left cache equals the retained left fragment's actual terminal reading. -/
+  leftValue_eq : leftValue = atPoint left shared left.last
+  /-- The right cache equals the retained right fragment's actual initial reading. -/
+  rightValue_eq : rightValue = atPoint right shared right.first
+  /-- The transition discrepancy is exactly the difference of its retained endpoint reading caches. -/
+  value_eq : value = leftValue - rightValue
+
+set_option genInjectivity false in
 /-- A genuine change of chart, carrying both actual original endpoint roots and cached numerical readings. The root
 comparison is erased proof data. -/
 structure Seam (shared : FaceSharedMeshes budgets numerics) : Type 2 where
-  /-- The original fragment ending at this retained chart transition. -/ left : LiftedFragment axes domains
-    mesh source count target
-  /-- The original fragment beginning at this retained chart transition. -/ right : LiftedFragment axes
-    domains mesh source count target
-  /-- The actual original transition endpoints are the same coordinate. -/ coordinate : left.last = right.first
-  /-- The actual original endpoint root names retain a comparison witness. -/ roots : Nonempty
-    (NamedEquivalent left.lastName right.firstName)
-  /-- The two retained face-bank and root-sheet chart identities are distinct. -/ different :
-    (chart left) ≠
-    (chart right)
-  /-- The cached original left-chart endpoint reading. -/ leftValue : Data.Gaussian.Basic.Canonical
-  /-- The left cache equals the retained left fragment's actual terminal reading. -/ leftValue_eq : leftValue =
-    (atPoint left) shared left.last
-  /-- The cached original right-chart endpoint reading. -/ rightValue : Data.Gaussian.Basic.Canonical
-  /-- The right cache equals the retained right fragment's actual initial reading. -/ rightValue_eq : rightValue =
-    (atPoint right) shared right.first
-  /-- The cached actual left-minus-right chart-transition discrepancy. -/ value : Data.Gaussian.Basic.Canonical
-  /-- The transition discrepancy is exactly the difference of its retained endpoint reading caches. -/ value_eq : value
-    = leftValue - rightValue
+  /-- The original fragment ending at this retained chart transition. -/
+  left : LiftedFragment axes domains mesh source count target
+  /-- The original fragment beginning at this retained chart transition. -/
+  right : LiftedFragment axes domains mesh source count target
+  /-- The cached original left-chart endpoint reading. -/
+  leftValue : Data.Gaussian.Basic.Canonical
+  /-- The cached original right-chart endpoint reading. -/
+  rightValue : Data.Gaussian.Basic.Canonical
+  /-- The cached actual left-minus-right chart-transition discrepancy. -/
+  value : Data.Gaussian.Basic.Canonical
+  /-- Endpoint-matching, distinct-chart, and reading-readback laws. -/
+  laws : SeamLaws (axes := axes) (mesh := mesh) (count := count) (target := target)
+    shared left right leftValue rightValue value
 
 constructive_injectivity Seam
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SeamReadings
 
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.SeamReadings.Seam
+
+/-- The actual original transition endpoints are the same coordinate. -/
+theorem coordinate {shared : FaceSharedMeshes budgets numerics}
+    (seam : Seam (axes := axes) (mesh := mesh) (count := count) (target := target) shared) :
+    seam.left.last = seam.right.first :=
+  seam.laws.coordinate
+
+/-- The actual original endpoint root names retain a comparison witness. -/
+theorem roots {shared : FaceSharedMeshes budgets numerics}
+    (seam : Seam (axes := axes) (mesh := mesh) (count := count) (target := target) shared) :
+    Nonempty (NamedEquivalent seam.left.lastName seam.right.firstName) :=
+  seam.laws.roots
+
+/-- The two retained face-bank and root-sheet chart identities are distinct. -/
+theorem different {shared : FaceSharedMeshes budgets numerics}
+    (seam : Seam (axes := axes) (mesh := mesh) (count := count) (target := target) shared) :
+    SeamReadings.chart seam.left ≠ SeamReadings.chart seam.right :=
+  seam.laws.different
+
+/-- The left cache equals the retained left fragment's actual terminal reading. -/
+theorem leftValue_eq {shared : FaceSharedMeshes budgets numerics}
+    (seam : Seam (axes := axes) (mesh := mesh) (count := count) (target := target) shared) :
+    seam.leftValue = SeamReadings.atPoint seam.left shared seam.left.last :=
+  seam.laws.leftValue_eq
+
+/-- The right cache equals the retained right fragment's actual initial reading. -/
+theorem rightValue_eq {shared : FaceSharedMeshes budgets numerics}
+    (seam : Seam (axes := axes) (mesh := mesh) (count := count) (target := target) shared) :
+    seam.rightValue = SeamReadings.atPoint seam.right shared seam.right.first :=
+  seam.laws.rightValue_eq
+
+/-- The transition discrepancy is exactly the difference of its retained endpoint reading caches. -/
+theorem value_eq {shared : FaceSharedMeshes budgets numerics}
+    (seam : Seam (axes := axes) (mesh := mesh) (count := count) (target := target) shared) :
+    seam.value = seam.leftValue - seam.rightValue :=
+  seam.laws.value_eq
 
 /-- Cache the original endpoint readings and discrepancy at the supplied genuine chart transition, retaining coordinate
 and root agreement. -/
@@ -220,7 +268,19 @@ and root agreement. -/
       count) (target := target) shared :=
   let first := (SeamReadings.atPoint left) shared left.last
   let last := (SeamReadings.atPoint right) shared right.first
-  ⟨left, right, coordinate, roots, different, first, rfl, last, rfl, first - last, rfl⟩
+  { left := left
+    right := right
+    leftValue := first
+    rightValue := last
+    value := first - last
+    laws := by
+      exact
+        { coordinate := coordinate
+          roots := roots
+          different := different
+          leftValue_eq := rfl
+          rightValue_eq := rfl
+          value_eq := rfl } }
 
 /-- Retain an actual chart-changing junction before the original tail, cancelling equal-chart endpoint readings exactly.
 -/

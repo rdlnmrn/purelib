@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Geometry.Triangles.BoxRefinement.RecoveryBoundaryExclusion
+import Purelib.Geometry.Triangles.BoxRefinement.RecoveryBoundaryExclusion
 public import Purelib.Geometry.Triangles.BoxRefinement.RecoveryIncidence.SeamCoverage
 
 /-! # Selected occurrences in the original box refinement -/

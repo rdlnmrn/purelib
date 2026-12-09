@@ -11,7 +11,6 @@ import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Ref
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Circuit
 import Purelib.Curves.Legendre.Periods.Jets.Specification
 import Purelib.Data.Rat.Interval.Basic
-import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Equivalence

@@ -43,7 +43,6 @@ import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Normalization.InverseRootPrimitive
 import Purelib.Riemann.Integration.PreparedModelAccuracy
 import Purelib.Polynomial.Dense.Evaluation
@@ -155,8 +154,8 @@ remain explicit. -/
     (second : PrimitiveComparison paired.refinement.second count index) (length : Nat) : PrimitivePoint :=
   let point := PreparedPrimitivePaths.prefixPoint (parent.edge.segment.pointAt parent.edge.left.parameter)
     paired.refinement.first.block.children length
-  ⟨first.2.1.primitive.value.eval point - first.2.1.primitive.value.eval (parent.edge.point 0),
-    second.2.1.primitive.value.eval point - second.2.1.primitive.value.eval (parent.edge.point 0)⟩
+  ⟨first.model.primitive.value.eval point - first.model.primitive.value.eval (parent.edge.point 0),
+    second.model.primitive.value.eval point - second.model.primitive.value.eval (parent.edge.point 0)⟩
 
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Polynomial.Gaussian.Path in
@@ -171,7 +170,7 @@ theorem vertices_accurate (paired : PairedBoundaryParent request parent other)
     (second : PrimitiveComparison paired.refinement.second count index) (length : Nat) :
     PrimitiveAreaBounds.PrimitivePoint.Bounded
       ((paired.primitiveVertex first second length).sub (paired.numericalVertex length))
-      (max first.2.2.bound second.2.2.bound) := by
+      (max first.comparison.bound second.comparison.bound) := by
   constructor
   · rw [← Norm.Basic.normSq_eq_canonical]
     change Data.Gaussian.Norm.Basic.normSq (_ - (paired.numericalVertex length).left) ≤ _
@@ -188,9 +187,10 @@ theorem vertices_accurate (paired : PairedBoundaryParent request parent other)
       PreparedPrimitivePaths.prefixPoint (parent.edge.segment.pointAt parent.edge.left.parameter)
         paired.refinement.first.block.children length := by
       rw [paired.refinement.children_eq, PreparedPrimitivePaths.prefixPoint_recast]
-    change Data.Gaussian.Norm.Basic.normSq (second.2.1.primitive.value.eval
+    change Data.Gaussian.Norm.Basic.normSq (second.model.primitive.value.eval
         (PreparedPrimitivePaths.prefixPoint (parent.edge.segment.pointAt parent.edge.left.parameter)
-          paired.refinement.second.block.children length) - second.2.1.primitive.value.eval (parent.edge.point 0) -
+          paired.refinement.second.block.children length) -
+        second.model.primitive.value.eval (parent.edge.point 0) -
       (Basic.PathModel.mk ((paired.refinement.second.block.children.map CenteredEdge.model).take
         length)).integralSample) ≤ _ at bounded
     rw [pointEq] at bounded

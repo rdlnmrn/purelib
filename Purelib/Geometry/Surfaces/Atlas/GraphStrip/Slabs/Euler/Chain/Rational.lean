@@ -1,5 +1,7 @@
 module
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Curvature.Chain
 
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation.Cell
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Euler.Chain
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Euler.Rational
 
@@ -61,9 +63,9 @@ private def compareRationalChainAreaOfUncut (checked : Prepared strip cuts depth
     (fun cell => family (checked.slabs.stripAt cell).box)
     area children parentSamples (checked.slabs.rationalCurvaturePrograms_sample expressions forms lower floors)
   have aligned := congrArg (fun program : CachedProgram =>
-    NamedEquivalent compared.1.1.name program.output.name) areaOriginal
+    NamedEquivalent compared.1.value.name program.output.name) areaOriginal
   exact (⟨compared.1, aligned ▸ compared.2⟩ :
-    (fold : type_of% compared.1) × NamedEquivalent fold.1.name
+    (fold : type_of% compared.1) × NamedEquivalent fold.value.name
       (checked.uncut.slabs.rationalCurvaturePrograms expressions forms lower floors checked.uncutCell).output.name)
 
 /-- The original denominator floors yield the same reciprocal stages on the uncut and generated slab boxes. -/
@@ -93,16 +95,16 @@ directed boundary and vertex terms are then assembled in their usual period.
     (canonical : Source parameter) (period : CoherentNamed × GeometricApproximation)
     (angular : WordInputs.Preparation (fun index => (frame.get (Frame.occurrence index)).direction)
       (fun index => scans (Frame.occurrence index)) canonical period)
-    (full : NamedEquivalent angular.2.2.1.1.name period.1.name) :
+    (full : NamedEquivalent angular.whole.value.name period.1.name) :
     {program : CachedProgram //
       program = checked.uncut.slabs.rationalCurvaturePrograms expressions scaled.forms lower floors checked.uncutCell} ×
     (area : type_of% (compareRationalChainArea checked expressions scaled.forms lower floors)) ×
       type_of% (prepareRationalEulerTerms checked.uncut checked.uncutCell expressions factor scaled metricAdmitted
-        lower floors frame scans canonical period angular full (some ⟨area.1.1, area.2⟩)) :=
+        lower floors frame scans canonical period angular full (some ⟨area.1.value, area.2⟩)) :=
   let program := checked.uncut.slabs.rationalCurvaturePrograms expressions scaled.forms lower floors checked.uncutCell
   let area := compareRationalChainAreaOfUncut checked expressions scaled.forms lower floors program rfl
   let native := prepareRationalEulerTerms checked.uncut checked.uncutCell expressions factor scaled metricAdmitted
-    lower floors frame scans canonical period angular full (some ⟨area.1.1, area.2⟩)
+    lower floors frame scans canonical period angular full (some ⟨area.1.value, area.2⟩)
   ⟨⟨program, rfl⟩, area, native⟩
 
 /-- Retain the signed generated area and original uncut boundary terms with their rational denominator floors. -/
@@ -121,10 +123,10 @@ directed boundary and vertex terms are then assembled in their usual period.
     (canonical : Source parameter) (period : CoherentNamed × GeometricApproximation)
     (angular : WordInputs.Preparation (fun index => (frame.get (Frame.occurrence index)).direction)
       (fun index => scans (Frame.occurrence index)) canonical period)
-    (full : NamedEquivalent angular.2.2.1.1.name period.1.name) :
+    (full : NamedEquivalent angular.whole.value.name period.1.name) :
     (area : type_of% (compareRationalChainArea checked expressions scaled.forms lower floors)) ×
       type_of% (prepareRationalEulerTerms checked.uncut checked.uncutCell expressions factor scaled metricAdmitted
-        lower floors frame scans canonical period angular full (some ⟨area.1.1, area.2⟩)) :=
+        lower floors frame scans canonical period angular full (some ⟨area.1.value, area.2⟩)) :=
   (prepareRationalChainWithUncut checked expressions factor scaled metricAdmitted
     lower floors frame scans canonical period angular full).2
 
@@ -150,7 +152,7 @@ divided by the same prepared period.
     (canonical : Source parameter) (period : CoherentNamed × GeometricApproximation)
     (angular : WordInputs.Preparation (fun index => (frame.get (Frame.occurrence index)).direction)
       (fun index => scans (Frame.occurrence index)) canonical period)
-    (full : NamedEquivalent angular.2.2.1.1.name period.1.name) (paidPeriod : Division.Prepared period.1)
+    (full : NamedEquivalent angular.whole.value.name period.1.name) (paidPeriod : Division.Prepared period.1)
     (target : Rational) (positive : 0 < target) :
     type_of% checked.coverage × type_of% checked.slabs.exterior ×
       type_of% (compareRationalChainArea checked expressions scaled.forms lower floors) ×
@@ -158,7 +160,8 @@ divided by the same prepared period.
         lower floors frame scans canonical period angular full paidPeriod target positive) :=
   let compared := compareRationalChainArea checked expressions scaled.forms lower floors
   let reading := readRationalEulerOfArea checked.uncut checked.uncutCell expressions factor scaled metricAdmitted
-    lower floors frame scans canonical period angular full paidPeriod (some ⟨compared.1.1, compared.2⟩) target positive
+    lower floors frame scans canonical period angular full paidPeriod (some ⟨compared.1.value, compared.2⟩)
+    target positive
   ⟨checked.coverage, checked.slabs.exterior, compared, reading⟩
 
 end Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs

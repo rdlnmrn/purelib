@@ -54,6 +54,29 @@ public theorem localProductEventTable
   rw [leftIdentity, rightIdentity]
   ring1
 
+set_option genInjectivity false in
+/-- One-sided endpoint admissibility for a complex sign product with nonzero factor pairs. -/
+public structure EndpointProductAdmissible
+    (Aₑ Bₑ Cₑ Dₑ Eₑ Hₑ Aₜ Bₜ Cₜ Dₜ Eₜ Hₜ : Sign) : Prop where
+  /-- First factor sign pair is not both zero at the endpoint. -/
+  firstNonzero : Aₜ ≠ zero ∨ Bₜ ≠ zero
+  /-- Second factor sign pair is not both zero at the endpoint. -/
+  secondNonzero : Cₜ ≠ zero ∨ Dₜ ≠ zero
+  /-- First factor real part stays stable from center to endpoint. -/
+  stableA : Sign.Stable Aₑ Aₜ
+  /-- First factor imaginary part stays stable from center to endpoint. -/
+  stableB : Sign.Stable Bₑ Bₜ
+  /-- Second factor real part stays stable from center to endpoint. -/
+  stableC : Sign.Stable Cₑ Cₜ
+  /-- Second factor imaginary part stays stable from center to endpoint. -/
+  stableD : Sign.Stable Dₑ Dₜ
+  /-- Product real part stays stable from center to endpoint. -/
+  stableE : Sign.Stable Eₑ Eₜ
+  /-- Product imaginary part stays stable from center to endpoint. -/
+  stableH : Sign.Stable Hₑ Hₜ
+  /-- Endpoint signs are compatible with complex multiplication. -/
+  compatible : Sign.ComplexProductCompatible Aₜ Bₜ Cₜ Dₜ Eₜ Hₜ
+
 /-- Two applications of the generalized one-sided table give the complete event identity
 even when one or more endpoint denominator signs are zero. -/
 public theorem localProductEventTable_of_endpoint_pairs_nonzero
@@ -62,36 +85,26 @@ public theorem localProductEventTable_of_endpoint_pairs_nonzero
       Aᵣ Bᵣ Cᵣ Dᵣ Eᵣ Hᵣ : Sign)
     (centerLeft : Aₑ ≠ zero ∨ Bₑ ≠ zero)
     (centerRight : Cₑ ≠ zero ∨ Dₑ ≠ zero)
-    (lowerLeft : Aₗ ≠ zero ∨ Bₗ ≠ zero)
-    (lowerRight : Cₗ ≠ zero ∨ Dₗ ≠ zero)
-    (upperLeft : Aᵣ ≠ zero ∨ Bᵣ ≠ zero)
-    (upperRight : Cᵣ ≠ zero ∨ Dᵣ ≠ zero)
-    (AStableLower : Sign.Stable Aₑ Aₗ) (BStableLower : Sign.Stable Bₑ Bₗ)
-    (CStableLower : Sign.Stable Cₑ Cₗ) (DStableLower : Sign.Stable Dₑ Dₗ)
-    (EStableLower : Sign.Stable Eₑ Eₗ) (HStableLower : Sign.Stable Hₑ Hₗ)
-    (AStableUpper : Sign.Stable Aₑ Aᵣ) (BStableUpper : Sign.Stable Bₑ Bᵣ)
-    (CStableUpper : Sign.Stable Cₑ Cᵣ) (DStableUpper : Sign.Stable Dₑ Dᵣ)
-    (EStableUpper : Sign.Stable Eₑ Eᵣ) (HStableUpper : Sign.Stable Hₑ Hᵣ)
     (productCenter : Sign.ComplexProductCompatible Aₑ Bₑ Cₑ Dₑ Eₑ Hₑ)
-    (productLower : Sign.ComplexProductCompatible Aₗ Bₗ Cₗ Dₗ Eₗ Hₗ)
-    (productUpper : Sign.ComplexProductCompatible Aᵣ Bᵣ Cᵣ Dᵣ Eᵣ Hᵣ) :
+    (lower : EndpointProductAdmissible Aₑ Bₑ Cₑ Dₑ Eₑ Hₑ Aₗ Bₗ Cₗ Dₗ Eₗ Hₗ)
+    (upper : EndpointProductAdmissible Aₑ Bₑ Cₑ Dₑ Eₑ Hₑ Aᵣ Bᵣ Cᵣ Dᵣ Eᵣ Hᵣ) :
     Sign.LocalEventProductIdentity
       Aₑ Bₑ Cₑ Dₑ Eₑ Hₑ
       Aₗ Bₗ Cₗ Dₗ Eₗ Hₗ
       Aᵣ Bᵣ Cᵣ Dᵣ Eᵣ Hᵣ := by
-  have lower := Sign.localProductTable_of_target_pairs_nonzero
+  have lowerId := Sign.localProductTable_of_target_pairs_nonzero
     Aₑ Bₑ Cₑ Dₑ Eₑ Hₑ Aₗ Bₗ Cₗ Dₗ Eₗ Hₗ
-    centerLeft centerRight lowerLeft lowerRight
-    AStableLower BStableLower CStableLower DStableLower
-    EStableLower HStableLower productCenter productLower
-  have upper := Sign.localProductTable_of_target_pairs_nonzero
+    centerLeft centerRight lower.firstNonzero lower.secondNonzero
+    lower.stableA lower.stableB lower.stableC lower.stableD
+    lower.stableE lower.stableH productCenter lower.compatible
+  have upperId := Sign.localProductTable_of_target_pairs_nonzero
     Aₑ Bₑ Cₑ Dₑ Eₑ Hₑ Aᵣ Bᵣ Cᵣ Dᵣ Eᵣ Hᵣ
-    centerLeft centerRight upperLeft upperRight
-    AStableUpper BStableUpper CStableUpper DStableUpper
-    EStableUpper HStableUpper productCenter productUpper
-  unfold Sign.LocalProductIdentity at lower upper
+    centerLeft centerRight upper.firstNonzero upper.secondNonzero
+    upper.stableA upper.stableB upper.stableC upper.stableD
+    upper.stableE upper.stableH productCenter upper.compatible
+  unfold Sign.LocalProductIdentity at lowerId upperId
   unfold Sign.LocalEventProductIdentity Sign.eventIndex2
-  rw [lower, upper]
+  rw [lowerId, upperId]
   ring1
 
 end Purelib.Data.Sign

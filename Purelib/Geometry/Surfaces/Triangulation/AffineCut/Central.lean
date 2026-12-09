@@ -3,7 +3,7 @@ module
 public import Purelib.Geometry.Surfaces.Triangulation.AffineCut.Facet
 public import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
-import Purelib.Data.Rat.Fraction.Order.Field
+public import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 
 /-! # Exact rational central projection and affine facet pullbacks -/

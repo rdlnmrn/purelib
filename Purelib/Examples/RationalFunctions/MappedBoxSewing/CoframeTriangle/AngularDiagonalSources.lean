@@ -17,7 +17,6 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jac
 public import Purelib.Examples.RationalFunctions.MappedBoxSewing.PhysicalSources.Relative
 
 import Purelib.Geometry.Plane.Point.RationalMap.Contraction
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 import Purelib.Geometry.Rational.Plane.Turn.Path.Filling.Grid.Jacobian
 import Purelib.RationalFunctions.Curve.Turning
@@ -43,7 +42,6 @@ import Purelib.Geometry.Plane.Metric.Curvature.Expressions
 import Purelib.Geometry.Plane.Metric.Connection.Expressions
 import Purelib.Geometry.Plane.Metric.Field.Pullback
 import Purelib.Geometry.Plane.Metric.Field
-import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Geometry.Plane.Point.RationalMap
@@ -52,10 +50,8 @@ import Purelib.RationalFunctions.Multivariate.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
 import Purelib.RationalFunctions.Multivariate.Composition.Guarded
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
 import Purelib.LinearAlgebra.Coordinates2.Matrix.RationalFunctions
 public import Purelib.Geometry.Rational.Affine
-import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Multivariate.Evaluation
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
@@ -96,17 +92,17 @@ open Purelib.Topology.Surface.Triangulation (Corner)
 open Jacobian.Boundary
 
 /-- Retain the original left Trace preparation, quotient differential and same cleared polynomial edge. -/
-public abbrev phasePrepared := (Traces.retained.get 3).outputPrepared
+public abbrev phasePrepared := (Traces.retained.get 3).output.outputPrepared
 
 /-- The original left Trace keeps its same retained polynomial edge owner. -/
 public abbrev phaseEdge := phasePrepared.edge
 
 /-- The original Trace first-jet vector is selected without differentiating or rebuilding its tables. -/
-public abbrev phasePartials := (Traces.retained.get 3).edgePartials
+public abbrev phasePartials := (Traces.retained.get 3).output.edgePartials
 
 /-- The retained phase vector has the exact same original polynomial derivative provenance. -/
 public theorem phase_partials_original : phasePartials = phaseEdge.derivatives :=
-  (Traces.retained.get 3).edgePartials_eq
+  (Traces.retained.get 3).output.edgePartials_eq
 
 /-- The same original diagonal occurrence reads its actual whole descending source point. -/
 private theorem diagonal_point (time : Rational) :

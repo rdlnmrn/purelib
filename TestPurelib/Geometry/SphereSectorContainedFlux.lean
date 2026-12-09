@@ -13,7 +13,6 @@ open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.BoxRefinement.IncidenceBoundary
 open Purelib.Geometry.Triangles.Crossing
 open Purelib.Geometry.Polygons.SignedArea
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
 open Purelib.Topology.Mesh (CoordinateTriangulation)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open Purelib.Geometry.Triangles.ClippedTriangle.Planar
@@ -59,7 +58,6 @@ example (item : IndexedSide (boxLineSequence Box.unit reversed).leaves)
       (Box.unit.Contains ends.2 ∧ ¬ Box.unit.StrictContains ends.2) :=
   (filteredIncidence Box.unit reversed).contained_boundary_endpoints
     ⟨by decide, by decide⟩ reversedCorners (by decide) item member
-
 
 /-- Each positive-orientation original occurrence has one common unit-box side. -/
 example (item : IndexedSide (boxLineSequence Box.unit triangle).leaves)

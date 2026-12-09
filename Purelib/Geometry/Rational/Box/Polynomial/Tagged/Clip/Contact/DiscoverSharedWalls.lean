@@ -4,7 +4,7 @@ public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Contact.Disco
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Contact.PortsSeam
 import Purelib.Data.Fin.Check
 import Purelib.Data.List.OfFn.Basic
-import Purelib.Topology.BranchedCover.Double.Attachment
+public import Purelib.Topology.BranchedCover.Double.Attachment
 
 /-! # Closed original contact words with independently enclosed shared walls -/
 

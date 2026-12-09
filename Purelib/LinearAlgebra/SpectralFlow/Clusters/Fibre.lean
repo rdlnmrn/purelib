@@ -17,7 +17,7 @@ open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
 open Purelib.Polynomial.Clearance.Box.Boundary.Basic (BoundaryClearance)
 
 variable {n : Nat} {piece : RawPiece n} {t : Rational}
-variable (spectrum : RationalSpectrum piece t) (target : Box) (budget : Nat)
+variable (spectrum : BoxSpectrum piece t) (target : Box) (budget : Nat)
 
 /-- The original ordered scan inventory, retained with its construction equation. -/
 abbrev OwnerFibre := {entries : List (IndexedRectangleAttempt spectrum target budget) //
@@ -97,59 +97,25 @@ theorem OwnerFibre.weighted (fibre : OwnerFibre spectrum target budget) :
   rw [← List.Map.map_map, fibre.property, rectangleInventory_indices]
   exact spectrum.weighted
 
-/-- An inside scan contains a stage of the same original cached root. -/
+/-- Having a retained inside stage characterizes inside scan status. -/
 theorem RectangleAttempt.insideStage_of_status {index : ResultIndex spectrum.result} {start : Nat}
-    (attempt : RectangleAttempt spectrum index target start budget) (status : attempt.status = .inside) :
-    ∃ stage, attempt.insideStage = some stage := by
+    (attempt : RectangleAttempt spectrum index target start budget) :
+    (∃ stage, attempt.insideStage = some stage) ↔ attempt.status = .inside := by
   induction attempt with
-  | exhausted => cases status
-  | inside current currentEq inside => exact ⟨_, rfl⟩
-  | outside current currentEq outside => cases status
-  | next current currentEq notInside notOutside rest ih => exact ih status
+  | exhausted => exact Iff.intro (fun ⟨_, h⟩ => by cases h) (fun h => by cases h)
+  | inside current currentEq inside => exact Iff.intro (fun _ => rfl) (fun _ => ⟨_, rfl⟩)
+  | outside current currentEq outside => exact Iff.intro (fun ⟨_, h⟩ => by cases h) (fun h => by cases h)
+  | next current currentEq notInside notOutside rest ih => exact ih
 
-/-- An outside scan contains a separated stage of the same original cached root. -/
+/-- Having a retained separated stage characterizes outside scan status. -/
 theorem RectangleAttempt.outsideStage_of_status {index : ResultIndex spectrum.result} {start : Nat}
-    (attempt : RectangleAttempt spectrum index target start budget) (status : attempt.status = .outside) :
-    ∃ stage, attempt.outsideStage = some stage := by
+    (attempt : RectangleAttempt spectrum index target start budget) :
+    (∃ stage, attempt.outsideStage = some stage) ↔ attempt.status = .outside := by
   induction attempt with
-  | exhausted => cases status
-  | inside current currentEq inside => cases status
-  | outside current currentEq outside => exact ⟨_, rfl⟩
-  | next current currentEq notInside notOutside rest ih => exact ih status
-
-/-- All later samples of an inside fibre member lie strictly inside the same rectangle. -/
-theorem OwnerFibre.inside_samples (fibre : OwnerFibre spectrum target budget)
-    (entry : IndexedRectangleAttempt spectrum target budget) (member : entry ∈ fibre.inside) :
-    ∃ stage, ∀ later, stage ≤ later →
-      target.StrictContains ((resultOwnerApproximation spectrum.result spectrum.readbacks entry.1).sample later) := by
-  have status := ((fibre.mem_inside entry).mp member).2
-  obtain ⟨stage, _selected⟩ := entry.2.insideStage_of_status status
-  refine ⟨stage.val, ?_⟩
-  intro later order
-  exact resultOwnerBox_inside_samples spectrum.result spectrum.readbacks entry.1 target stage.val later
-    stage.property order
-
-/-- All later samples of an outside fibre member remain outside the same rectangle. -/
-theorem OwnerFibre.outside_samples (fibre : OwnerFibre spectrum target budget)
-    (entry : IndexedRectangleAttempt spectrum target budget) (member : entry ∈ fibre.outside) :
-    ∃ stage, ∀ later, stage ≤ later →
-      ¬ target.Contains ((resultOwnerApproximation spectrum.result spectrum.readbacks entry.1).sample later) := by
-  have status := ((fibre.mem_outside entry).mp member).2
-  obtain ⟨stage, _selected⟩ := entry.2.outsideStage_of_status status
-  refine ⟨stage.val, ?_⟩
-  intro later order
-  exact resultOwnerBox_outside_samples spectrum.result spectrum.readbacks entry.1 target stage.val later
-    stage.property order
-
-/-- The characteristic polynomial vanishes at the same original inside owner. -/
-def OwnerFibre.inside_root_zero (hermitian : CoefficientHermitian piece)
-    (fibre : OwnerFibre spectrum target budget) (entry : IndexedRectangleAttempt spectrum target budget)
-    (_member : entry ∈ fibre.inside) :
-    Purelib.Approximation.Gaussian.Equivalence.NamedEquivalent
-      (Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner.polynomialEval
-        (atParameter piece.entries ⟨t, 0⟩) (resultRoot spectrum.result spectrum.readbacks entry.1)).name
-      (Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed.Coherence.exact 0).name :=
-  resultRoot_zero hermitian spectrum.result spectrum.readbacks entry.1
+  | exhausted => exact Iff.intro (fun ⟨_, h⟩ => by cases h) (fun h => by cases h)
+  | inside current currentEq inside => exact Iff.intro (fun ⟨_, h⟩ => by cases h) (fun h => by cases h)
+  | outside current currentEq outside => exact Iff.intro (fun _ => rfl) (fun _ => ⟨_, rfl⟩)
+  | next current currentEq notInside notOutside rest ih => exact ih
 
 variable (proper : target.Proper) (clearance : BoundaryClearance (atParameter piece.entries ⟨t, 0⟩) target)
 variable {epsilon : Rational} (positive : 0 < epsilon)
@@ -161,10 +127,10 @@ rectangle scan is repeated.
 -/
 @[expose] def SliceCountAttempt.fibre
     (attempt : SliceCountAttempt spectrum target proper clearance positive budget) :
-    Option (OwnerFibre spectrum target budget) :=
+    OwnerFibre spectrum target budget :=
   match attempt with
-  | .positive _ _ _ _ _ _ scans actual _ _ => some ⟨scans, actual⟩
-  | .constant _ _ observed _ => some ⟨[], by
+  | .positive _ _ _ _ _ _ scans actual _ _ => ⟨scans, actual⟩
+  | .constant _ _ observed _ => ⟨[], by
       cases entries : rectangleInventory spectrum target budget with
       | nil => rfl
       | cons head tail =>
@@ -188,20 +154,20 @@ pair does not assert a rootwise correspondence between the two spectra.
     (outcome : CellCountOutcome positive budget ordered height heightPositive properRectangle leftPrepared
       rightPrepared second secondInside) :
     Option (OwnerFibre leftPrepared.spectrum (spectralRectangle left right height ordered heightPositive) budget ×
-      ((secondSpectrum : RationalSpectrum piece second) ×
+      ((secondSpectrum : BoxSpectrum piece second) ×
         OwnerFibre secondSpectrum (spectralRectangle left right height ordered heightPositive) budget)) := by
   cases outcome with
   | leftUnpaid _ => exact none
   | rightUnpaid _ => exact none
   | paid leftClear leftAnchor leftPaid leftObserved rightClear rightAnchor rightPaid rightObserved
       firstAttempt firstEq secondSpectrum secondSpectrumEq secondAttempt secondEq =>
-    let firstClearance := rectangleClearance ordered height heightPositive leftPrepared leftClear leftPaid
-      rightPrepared rightClear rightPaid cell.lower ⟨le_rfl, cell.ordered⟩
-    let secondClearance := rectangleClearance ordered height heightPositive leftPrepared leftClear leftPaid
-      rightPrepared rightClear rightPaid second secondInside
-    match SliceCountAttempt.fibre properRectangle firstClearance positive firstAttempt,
-        SliceCountAttempt.fibre properRectangle secondClearance positive secondAttempt with
-    | some firstFibre, some secondFibre => exact some (firstFibre, ⟨secondSpectrum, secondFibre⟩)
-    | _, _ => exact none
+    let firstClearance := rectangleClearance ordered height heightPositive
+      leftPrepared.toBoundaryWitness leftClear leftPaid
+      rightPrepared.toBoundaryWitness rightClear rightPaid cell.lower ⟨le_rfl, cell.ordered⟩
+    let secondClearance := rectangleClearance ordered height heightPositive
+      leftPrepared.toBoundaryWitness leftClear leftPaid
+      rightPrepared.toBoundaryWitness rightClear rightPaid second secondInside
+    exact some (SliceCountAttempt.fibre properRectangle firstClearance positive firstAttempt,
+      ⟨secondSpectrum, SliceCountAttempt.fibre properRectangle secondClearance positive secondAttempt⟩)
 
 end Purelib.LinearAlgebra.SpectralFlow.Clusters

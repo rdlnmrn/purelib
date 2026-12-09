@@ -77,6 +77,26 @@ theorem closed (cycle : CutCycleChains.ClosedCutCycle labels ambient) :
       (labels cycle.start) :=
   cycle.path.closed cycle.same
 
+/-- Cache the based surface walk obtained from one actual stem and this same closed cycle.
+
+The stem and its reversed traversal are retained around the actual cycle.
+The surface closes at the supplied anchor; no equality of the distinct
+cut-bank cycle endpoints is asserted.
+-/
+@[expose] def basedWalk {anchor : Fin source} (cycle : CutCycleChains.ClosedCutCycle labels ambient)
+    (stem : CutPath.Projected labels anchor cycle.start) :
+    {edges : List (OrientedEdge target) //
+      PathEndpoints OrientedEdge.start OrientedEdge.finish edges (labels anchor) (labels anchor)} :=
+  let edges := (stem.surfaceEdges ++ cycle.path.surfaceEdges) ++ CutPath.reverse stem.surfaceEdges
+  ⟨edges, (stem.surface_endpoints.append cycle.closed).append
+    (CutPath.reverse_endpoints stem.surface_endpoints)⟩
+
+/-- The based walk retains the exact supplied stem, original cycle word and reversed stem, in that order. -/
+theorem basedWalk_eq {anchor : Fin source} (cycle : CutCycleChains.ClosedCutCycle labels ambient)
+    (stem : CutPath.Projected labels anchor cycle.start) :
+    (cycle.basedWalk stem).val =
+      (stem.surfaceEdges ++ cycle.path.surfaceEdges) ++ CutPath.reverse stem.surfaceEdges := by rfl
+
 /-- The original projected cycle has zero integer boundary at every surface vertex. -/
 theorem boundary_zero (cycle : CutCycleChains.ClosedCutCycle labels ambient) (vertex : Fin target) :
     PathBoundary.wordBoundaryAt OrientedEdge.start OrientedEdge.finish cycle.path.surfaceEdges vertex = 0 :=
@@ -107,6 +127,18 @@ structure CutCycleChain (labels : Fin source → Fin target) (ambient : List (St
 constructive_injectivity CutCycleChain
 
 namespace CutCycleChain
+
+/-- Equal retained chains have the same original weights after scalar transport to one common count.
+
+Only the vector's index is transported. The same stored vector remains the
+value, and proof irrelevance identifies the two scalar count witnesses.
+-/
+theorem weights_transport_eq (first last : CutCycleChains.CutCycleChain labels ambient) (same : first = last)
+    {count : Nat} (firstCount : first.count = count) (lastCount : last.count = count) :
+    (congrArg (Data.Vector Int) firstCount).mp first.weights =
+      (congrArg (Data.Vector Int) lastCount).mp last.weights := by
+  cases same
+  rfl
 
 /-- Sum the integer-weighted boundaries of the retained actual projected cycles. -/
 @[expose] def boundary (chain : CutCycleChains.CutCycleChain labels ambient) (vertex : Fin target) : Int :=

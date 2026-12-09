@@ -8,6 +8,7 @@ public import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner.Orbit
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealComparisonOrder
 
 /-!
 # Exact-period orbit construction for arbitrary period at least two
@@ -71,8 +72,8 @@ private def buildBBounds (polynomial : CoefficientPolynomial)
       have iterEq : output polynomial (iterateChannel polynomial k start) =
           iterateChannel polynomial (k + 1) start := iterateMap_last (output polynomial) k start
       let bNext : Sidecar.BoxState (iterateChannel polynomial (k + 1) start) := iterEq ▸ bNextRaw
-      if ltL : bLeft.2.2.1 < bNext.2.1 then
-        if ltR : bNext.2.2.1 < bRight.2.1 then
+      if ltL : bLeft.reHi < bNext.reLo then
+        if ltR : bNext.reHi < bRight.reLo then
           let here : Weak b.left (iterateChannel polynomial (k + 1) start) ×
               Weak (iterateChannel polynomial (k + 1) start) b.right :=
             (.inl (Sidecar.BoxState.strict bLeft bNext ltL), .inl (Sidecar.BoxState.strict bNext bRight ltR))

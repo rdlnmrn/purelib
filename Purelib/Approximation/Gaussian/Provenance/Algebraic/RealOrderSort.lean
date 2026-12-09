@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealComparisonOrder
-public import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
+import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder
 public import Purelib.Data.List.Sort.Insertion
 meta import Purelib.Elab.ConstructiveInjectivity

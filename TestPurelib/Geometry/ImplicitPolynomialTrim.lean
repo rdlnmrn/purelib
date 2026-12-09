@@ -210,7 +210,7 @@ private def rectangleReading : Bool :=
         ⟨polynomialPosition saddle 0 point,
           polynomialSide_onTrim saddle 0 region side (1 / 3) (by decide +kernel) (by decide +kernel)⟩
       let observed := saved.observation
-      decide (region.triangles.mesh.triangulation.eulerCharacteristic = 1 ∧ observed.area < 0 ∧
+      decide (region.triangles.mesh.triangulation.eulerCharacteristic = 1 ∧ observed.totals.area < 0 ∧
         (observed.total - 1) ^ 2 < request.targetSq ∧
         (polynomialEquation saddle 0).eval (ambientCoordinate physical.val) = 0 ∧
         polynomialCoordinates 0 physical.val = point)
@@ -260,7 +260,7 @@ private def ambientClipReading : Bool :=
     match clip.readPeriod saddle request with
     | .paid region _ saved =>
       let observed := saved.observation
-      decide (region.triangles.mesh.triangulation.eulerCharacteristic = 1 ∧ observed.area < 0 ∧
+      decide (region.triangles.mesh.triangulation.eulerCharacteristic = 1 ∧ observed.totals.area < 0 ∧
         (observed.total - 1) ^ 2 < request.targetSq)
     | _ => false
   | _ => false
@@ -1442,13 +1442,13 @@ private def nonlinearCircleInterior (grid : QuarterPeriod.Quadrature) {source : 
     (rows : List (ContactLoop.Row (height := saddle) (normal := 0) (ambient := ambientCircleLevel)
       (source := source) (depth := depth) grid 2 4)) : Bool :=
   rows.all fun row =>
-    let piece := row.1.2
-    match row.2 with
+    let piece := row.piece
+    match row.reading with
     | .fibers clock fibers _ (some reading) _ =>
       let exactClock := match piece with
         | .sweep .. => decide (piece.exitClock.width = 0)
         | .turn .. => decide (0 < piece.exitClock.width)
-      let wholeRate := contactTurningRange saddle piece grid row.1.1.sample.box (fun _ located => located)
+      let wholeRate := contactTurningRange saddle piece grid row.cell.sample.box (fun _ located => located)
       let nonexactInterior := fibers.any fun fiber =>
         match fiber.2 with
         | .bracketed bracket within =>
@@ -1596,10 +1596,10 @@ private def circleLoopTubes (grid : QuarterPeriod.Quadrature) {source : Canonica
       (source := source) (depth := depth) grid 2 4)) (clockDepth rootDepth : Nat) : Option (Bounds × Rational × Nat) :=
   rows.foldr (fun row accumulated => do
     let (last, lastContent, lastSigns) ← accumulated
-    match row.2 with
+    match row.reading with
     | .fibers clock _ _ (some _) _ =>
-      let (first, firstContent, firstSigns) ← circleArcTubes grid row.1.2 clock clockDepth rootDepth
-      let allowance := ContactPiece.Clock.centralRibbonAllowance row.1.2 clock clockDepth rootDepth
+      let (first, firstContent, firstSigns) ← circleArcTubes grid row.piece clock clockDepth rootDepth
+      let allowance := ContactPiece.Clock.centralRibbonAllowance row.piece clock clockDepth rootDepth
       if firstContent ≤ allowance then pure (add first last, firstContent + lastContent, firstSigns + lastSigns)
       else none
     | _ => none) (some (constant 0, 0, 0))
@@ -1609,8 +1609,8 @@ private def circleTubeAllowance (grid : QuarterPeriod.Quadrature) {source : Cano
     (rows : List (ContactLoop.Row (height := saddle) (normal := 0) (ambient := ambientCircleLevel)
       (source := source) (depth := depth) grid 2 4)) (clockDepth rootDepth : Nat) : Rational :=
   (rows.map fun row =>
-    match row.2 with
-    | .fibers clock _ _ (some _) _ => contactTubeCentralAllowance row.1.2 saddle grid clock clockDepth rootDepth
+    match row.reading with
+    | .fibers clock _ _ (some _) _ => contactTubeCentralAllowance row.piece saddle grid clock clockDepth rootDepth
     | _ => 0).sum
 
 /-- The original central signed enclosure narrows when both genuine schedules advance. -/
@@ -1618,7 +1618,7 @@ private def circleTubeContracts (grid : QuarterPeriod.Quadrature) {source : Cano
     (rows : List (ContactLoop.Row (height := saddle) (normal := 0) (ambient := ambientCircleLevel)
       (source := source) (depth := depth) grid 2 4)) : Bool :=
   let outsideTurns := rows.all fun row =>
-    let piece := row.1.2
+    let piece := row.piece
     let exitArea := boxContent (ContactPiece.Clock.tubeBox piece piece.exitClock (ContactPiece.Clock.pivotSpan piece))
     match piece with
     | .sweep .. => decide (exitArea = 0)

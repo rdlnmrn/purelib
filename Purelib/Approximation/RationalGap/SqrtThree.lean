@@ -7,7 +7,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Rat.Interval.Bisection
-public import Purelib.NumberTheory.SquareClass.Rational.Nonsquare
+import Purelib.NumberTheory.SquareClass.Rational.Nonsquare
 import Purelib.Approximation.Bound.Process
 public import Purelib.Approximation.RationalGap.Basic
 public import Purelib.Approximation.Rational.Budget.Geometric

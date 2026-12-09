@@ -1,8 +1,8 @@
 module
 import Purelib.Data.Rat.Fraction
-public import Purelib.Data.Rat.Fraction.Cast.Order
+import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
-public import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 public import Purelib.Data.Rat.Grid.Index
 public import Purelib.Data.Rat.Rounding.Floor

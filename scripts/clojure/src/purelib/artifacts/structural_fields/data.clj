@@ -40,7 +40,9 @@
 
 (def list-path-rule "structural-indexed-list-path-v1")
 
-(def interval-module "Purelib.Integration.Partition.Interval")
+(def interval-family "Purelib.Integration.Partition.Interval")
+
+(def interval-module "Purelib.Data.Rat.Interval.Partition")
 
 (def interval-chain-rule "structural-indexed-interval-chain-proof-v1")
 
@@ -227,8 +229,8 @@
         {:keys [ref store levels natural names]} (core/read-reference env (core/original-ref env family owner 5))
         [_ nparams nindices group constructors nested] (:fields ref)
         pool (.-names ^purelib.artifacts.typed.Store (get-in env [:context :store]))
-        interval (core/constant-schema (:key (core/original-ref env family (key interval-module) 5)) [])
-        interval-mk (:key (core/original-ref env family (key (str interval-module ".mk")) 6))
+        interval (core/constant-schema (:key (core/original-ref env family (key interval-family) 5)) [])
+        interval-mk (:key (core/original-ref env family (key (str interval-family ".mk")) 6))
         rational (core/constant-schema "Purelib.Data.Rat.Fraction.Rational" [])
         intervals (core/datum "List" [[:zero]] [interval])
         carrier (fn [start finish cells] (core/datum owner [] [start finish cells]))

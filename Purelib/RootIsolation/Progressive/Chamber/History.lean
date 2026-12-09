@@ -1,6 +1,6 @@
 module
-meta import Purelib.Elab.ConstructiveInjectivity
 
+meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 import Purelib.RootIsolation.Progressive.Chamber.Basic
@@ -10,30 +10,16 @@ import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 
+/-! Finite continuation histories on certified simple-root chambers. -/
+
+public section
+
 open Purelib.Data.Rat
-
 open Purelib.Polynomial
-
 open Purelib.RootIsolation
 
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
 namespace Purelib.RootIsolation.Progressive.Chamber.History
+
 open Purelib.Data.Gaussian
 
 set_option genInjectivity false in
@@ -51,31 +37,13 @@ constructive_injectivity ChamberRequestHistory
 
 end Purelib.RootIsolation.Progressive.Chamber.History
 
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
 namespace Purelib.RootIsolation.Progressive.Chamber.Basic.SimpleRootChamber
+
 open Purelib.Data.Gaussian
 
 /-- Deterministically replay a finite request history through the certified
 controller. -/
-def run
+@[expose] def run
     {reference : Dense.Gaussian.Coefficient.Progressive.Table.CoefficientTable} (chamber :
       Progressive.Chamber.Basic.SimpleRootChamber reference) :
     Progressive.Chamber.History.ChamberRequestHistory → Progressive.Chamber.State.ChamberContinuationState chamber

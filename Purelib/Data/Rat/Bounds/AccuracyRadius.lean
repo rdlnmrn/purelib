@@ -69,4 +69,46 @@ public theorem accuracyRadius_sq_lt {target : Fraction.Rational} (positive : 0 <
       _ ≤ target := divided
   exact radiusSquareLe.trans_lt (radiusLtFourRadius.trans_le fourRadiusLe)
 
+/-- Choose a positive scale below a ceiling and a squared-distance budget.
+
+The retained half-ceiling and the existing accuracy radius for half the
+target give an explicit rational scale without selecting a square root.
+-/
+@[expose] public def boundedAccuracyRadius (ceiling target : Fraction.Rational) : Fraction.Rational :=
+  min (ceiling / 2) (accuracyRadius (target / 2))
+
+/-- A positive ceiling and target give a positive bounded accuracy radius. -/
+public theorem boundedAccuracyRadius_pos {ceiling target : Fraction.Rational}
+    (ceilingPositive : 0 < ceiling) (targetPositive : 0 < target) :
+    0 < boundedAccuracyRadius ceiling target :=
+  Basic.lt_min (Field.div_pos_direct ceilingPositive (by decide))
+    (accuracyRadius_pos (Field.div_pos_direct targetPositive (by decide)))
+
+/-- The bounded accuracy radius is strictly below its positive ceiling. -/
+public theorem boundedAccuracyRadius_lt {ceiling target : Fraction.Rational}
+    (ceilingPositive : 0 < ceiling) : boundedAccuracyRadius ceiling target < ceiling := by
+  have halfSmall : ceiling / 2 < ceiling := by
+    apply (Field.div_lt_iff_pos (show (0 : Fraction.Rational) < 2 by decide)).mpr
+    calc
+      ceiling = ceiling * 1 := (Fraction.Field.mul_one_direct ceiling).symm
+      _ < ceiling * 2 := Arithmetic.mul_lt_mul_of_pos_left_direct ceilingPositive (by decide)
+  exact (Basic.min_le_left _ _).trans_lt halfSmall
+
+/-- Twice the square of the bounded radius is below the positive target. -/
+public theorem two_mul_boundedAccuracyRadius_sq_lt {ceiling target : Fraction.Rational}
+    (ceilingPositive : 0 < ceiling) (targetPositive : 0 < target) :
+    2 * boundedAccuracyRadius ceiling target ^ 2 < target := by
+  let radius := boundedAccuracyRadius ceiling target
+  have radiusPositive : 0 < radius := boundedAccuracyRadius_pos ceilingPositive targetPositive
+  have radiusLe : radius ≤ accuracyRadius (target / 2) := Basic.min_le_right _ _
+  have halfPositive : 0 < target / 2 := Field.div_pos_direct targetPositive (by decide)
+  have squareSmall : radius ^ 2 < target / 2 :=
+    (Arithmetic.pow_le_pow_direct radiusPositive.le radiusLe 2).trans_lt (accuracyRadius_sq_lt halfPositive)
+  calc
+    2 * radius ^ 2 < 2 * (target / 2) :=
+      Arithmetic.mul_lt_mul_of_pos_left_direct (by decide) squareSmall
+    _ = target := by
+      rw [Fraction.Field.mul_comm (2 : Fraction.Rational) (target / 2),
+        Fraction.Field.div_mul_cancel_of_ne target 2 (by decide)]
+
 end Purelib.Data.Rat.Bounds.AccuracyRadius

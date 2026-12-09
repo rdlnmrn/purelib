@@ -1,9 +1,11 @@
 module
 
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation.Cell
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Observation
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Curvature.Rational
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Euler.Metric
 import Purelib.Geometry.Plane.Metric.Connection.Scaled
-import Purelib.Geometry.Plane.Point.RationalMap.OneForm
 import Purelib.Data.Vector.Dependent
 
 /-! # Gauss–Bonnet from the original rational scaled connection on a graph slab -/
@@ -36,21 +38,6 @@ variable {strip : GraphStrip} {cuts : List Rational} {metric : Field} {parameter
 variable {density : RationalFunction 2} {partials : Field.Expressions metric}
 variable {connection : Connection.Expressions metric partials} {curvature : Curvature.Expressions connection}
 
-/-- A restriction of the original map admits the same physical-side form using the retained parent expressions. -/
-private theorem rationalSide_admitted {child : GraphStrip} {side : Index} (saved : Side child side)
-    (regular : child.Regular) {map : RationalMap} (same : map = child.forward)
-    (expressions : RationalMap.Expressions map)
-    (forms : VectorData (RationalFunction 2) 2)
-    (defined : ∀ point, child.Contains point → ∀ coordinate, (forms.get coordinate).Defined (environment point))
-    (program : RefinementProgram)
-    (admitted : program.Admits (Box.sideCoefficient child.box
-      (RationalMap.pullbackForm expressions (RationalMap.composeForm map forms)) side)) :
-    program.Admits (RationalForm.coefficient forms saved.curve saved.differential) := by
-  cases same
-  exact saved.admits regular expressions forms (RationalMap.composeForm child.forward forms)
-    (RationalMap.pullbackForm expressions (RationalMap.composeForm child.forward forms))
-    (RationalMap.composeForm_original _ _) rfl defined program admitted
-
 /-- Assemble the retained signed rational area, original intrinsic side and corner terms, and canonical period.
 
 The prepared rational Stokes sources consume the two original denominator
@@ -71,14 +58,14 @@ angular source establish the same signed relation against the period.
     (canonical : Source parameter) (period : CoherentNamed × GeometricApproximation)
     (angular : WordInputs.Preparation (fun index => (frame.get (Frame.occurrence index)).direction)
       (fun index => scans (Frame.occurrence index)) canonical period)
-    (full : NamedEquivalent angular.2.2.1.1.name period.1.name)
+    (full : NamedEquivalent angular.whole.value.name period.1.name)
     (alternative : Option ((head : CoherentNamed) × NamedEquivalent head.name
       (checked.slabs.rationalCurvaturePrograms expressions scaled.forms lower floors cell).output.name))
     :
     (stokes : (programs : VectorData RefinementProgram 4) × Family.SourceComparison
       (checked.slabs.rationalCurvaturePrograms expressions scaled.forms lower floors cell) programs) ×
     (observed : DependentVector fun side => (stokes.1.get side).Observation) ×
-    EulerTerms angular.2.1 observed.get
+    EulerTerms angular.observations observed.get
       (fun side => Geodesic.curveExpression factor.factorization connection
         ((ofSlab checked cell).get side).differential (sides side).differential 0 1)
         (selectedArea (checked.slabs.rationalCurvaturePrograms expressions scaled.forms lower floors cell).output
@@ -100,7 +87,7 @@ angular source establish the same signed relation against the period.
   let native := ofSlab checked cell
   have admits (side : Index) : (stokes.1.get side).Admits
       (RationalForm.coefficient scaled.forms (native.get side).curve (native.get side).differential) :=
-    rationalSide_admitted (native.get side) regular (checked.slabs.forwardAt cell).symm expressions scaled.forms
+    (native.get side).admitsOfMap regular (checked.slabs.forwardAt cell).symm expressions scaled.forms
       (fun point inside => formDomains point (checked.slabs.contains_parent cell inside)) (stokes.1.get side)
       (checked.slabs.rationalCurvatureSources_admits checked.regular expressions scaled scaled.forms
         (fun _ => rfl) formDomains metricAdmitted domains lower floors cell side)
@@ -139,14 +126,14 @@ supplied area head can be used directly by this same normalized reading.
     (canonical : Source parameter) (period : CoherentNamed × GeometricApproximation)
     (angular : WordInputs.Preparation (fun index => (frame.get (Frame.occurrence index)).direction)
       (fun index => scans (Frame.occurrence index)) canonical period)
-    (full : NamedEquivalent angular.2.2.1.1.name period.1.name) (paidPeriod : Division.Prepared period.1)
+    (full : NamedEquivalent angular.whole.value.name period.1.name) (paidPeriod : Division.Prepared period.1)
     (alternative : Option ((head : CoherentNamed) × NamedEquivalent head.name
       (checked.slabs.rationalCurvaturePrograms expressions scaled.forms lower floors cell).output.name))
     (target : Rational) (positive : 0 < target) :
     (stokes : (programs : VectorData RefinementProgram 4) × Family.SourceComparison
       (checked.slabs.rationalCurvaturePrograms expressions scaled.forms lower floors cell) programs) ×
     (observed : DependentVector fun side => (stokes.1.get side).Observation) ×
-    EulerSources angular.2.1 observed.get
+    EulerSources angular.observations observed.get
       (fun side => Geodesic.curveExpression factor.factorization connection
         ((ofSlab checked cell).get side).differential (sides side).differential 0 1) period.1 target :=
   let prepared := prepareRationalEulerTerms checked cell expressions factor scaled metricAdmitted lower floors frame
@@ -168,12 +155,12 @@ supplied area head can be used directly by this same normalized reading.
     (canonical : Source parameter) (period : CoherentNamed × GeometricApproximation)
     (angular : WordInputs.Preparation (fun index => (frame.get (Frame.occurrence index)).direction)
       (fun index => scans (Frame.occurrence index)) canonical period)
-    (full : NamedEquivalent angular.2.2.1.1.name period.1.name) (paidPeriod : Division.Prepared period.1)
+    (full : NamedEquivalent angular.whole.value.name period.1.name) (paidPeriod : Division.Prepared period.1)
     (target : Rational) (positive : 0 < target) :
     (stokes : (programs : VectorData RefinementProgram 4) × Family.SourceComparison
       (checked.slabs.rationalCurvaturePrograms expressions scaled.forms lower floors cell) programs) ×
     (observed : DependentVector fun side => (stokes.1.get side).Observation) ×
-    EulerSources angular.2.1 observed.get
+    EulerSources angular.observations observed.get
       (fun side => Geodesic.curveExpression factor.factorization connection
         ((ofSlab checked cell).get side).differential (sides side).differential 0 1) period.1 target :=
   readRationalEulerOfArea checked cell expressions factor scaled metricAdmitted lower floors frame

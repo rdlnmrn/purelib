@@ -5,7 +5,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Gaussian.LinearFactor
 import Purelib.Polynomial.Dense.Gaussian.Multiplication
-public import Purelib.Polynomial.Dense.Multiplication
+import Purelib.Polynomial.Dense.Multiplication
 public import Purelib.Polynomial.Dense.Leading
 import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Evaluation

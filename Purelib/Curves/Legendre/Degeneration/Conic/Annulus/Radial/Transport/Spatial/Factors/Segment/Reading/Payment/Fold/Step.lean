@@ -116,6 +116,15 @@ variable (width : (current.parameter - request.endpoint.parameter) ^ 2 ≤ (widt
 
 end Step
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
 /-- Complete once-built target factor queries, Samples, prepared observation and actual advance comparison at one step.
 
 The original request, CachedSource, source Reading/Samples and source relation
@@ -123,7 +132,7 @@ remain indices. Whole factory equations retain all newly completed caches.
 The actual original full-cubic prepared Owner remains distinct from both
 independently constructed physical product channels.
 -/
-@[expose] def Step
+structure Step
     (first : Reading completed current.parameter current.inside)
     (firstSamples : RequestedSamples (anchor := anchor) first)
     (sourceAgreement : SourceAgreement (owner := owner) first)
@@ -131,16 +140,30 @@ independently constructed physical product channels.
       (prepared segment current owner request).track.initial.clearance.bound)
     {left right : Endpoint} (trace : PreparedTraceBudget segment left right)
     (requestFit : request.rootDiameter ≤ trace.rootDiameter)
-    (width : (current.parameter - request.endpoint.parameter) ^ 2 ≤ (widthRequest anchor segment).tolerance) :=
-  Σ last : { reading : Step.TargetReading (completed := completed) (request := request) // Step.TargetCache reading },
-    Σ samples : { retained : RequestedSamples (anchor := anchor) last.val // Step.SamplesCache last.val retained },
-      Σ root : { retained : Step.PreparedRoot (segment := segment) (current := current) //
-          Step.RootCache (cached := cached) retained },
-        Σ observed : { retained : Step.PreparedRequest (anchor := anchor) root.val //
-            Step.RequestCache root.val retained },
-          { compared : Step.Compared first firstSamples sourceAgreement small last.val samples.val root.val
-              root.property observed.val // Step.ComparedCache first firstSamples sourceAgreement small trace requestFit
-                width last.val samples.val root.val root.property observed.val compared }
+    (width : (current.parameter - request.endpoint.parameter) ^ 2 ≤ (widthRequest anchor segment).tolerance) where
+  /-- The identical complete target factor Reading retained by the step. -/
+  last : Step.TargetReading (completed := completed) (request := request)
+  /-- The target Reading satisfies its original physical preparation query factory certificate. -/
+  lastCache : Step.TargetCache last
+  /-- The identical complete target RequestedSamples cache passed unchanged to the next source. -/
+  lastSamples : RequestedSamples (anchor := anchor) last
+  /-- The complete target Samples satisfy their original request factory certificate on the target Reading. -/
+  lastSamplesCache : Step.SamplesCache last lastSamples
+  /-- The complete prepared certificate of the actual original cached full-cubic Owner. -/
+  root : Step.PreparedRoot (segment := segment) (current := current)
+  /-- The step's complete prepared certificate satisfies its exact original nominal Owner/cache certificate. -/
+  rootCache : Step.RootCache (cached := cached) root
+  /-- The same actual paid prepared-root request and complete retained original observation. -/
+  observed : Step.PreparedRequest (anchor := anchor) root
+  /-- The observed prepared-root request satisfies its completed original request factory certificate. -/
+  observedCache : Step.RequestCache root observed
+  /-- The complete actual advance comparison with its source comparison and target based cache. -/
+  compared : Step.Compared first firstSamples sourceAgreement small last lastSamples root rootCache observed
+  /-- The advance comparison satisfies its complete original paid factory certificate. -/
+  comparedCache : Step.ComparedCache first firstSamples sourceAgreement small trace requestFit width
+    last lastSamples root rootCache observed compared
+
+end
 
 namespace Step
 
@@ -163,8 +186,7 @@ variable {width : (current.parameter - request.endpoint.parameter) ^ 2 ≤ (widt
     (compared_eq : ComparedCache first firstSamples sourceAgreement small trace requestFit width last lastSamples
       root root_eq observed compared) : Step (cached := cached) first firstSamples sourceAgreement small trace
         requestFit width :=
-  ⟨⟨last, last_eq⟩, ⟨⟨lastSamples, samples_eq⟩, ⟨⟨root, root_eq⟩,
-    ⟨⟨observed, observed_eq⟩, ⟨compared, compared_eq⟩⟩⟩⟩⟩
+  ⟨last, last_eq, lastSamples, samples_eq, root, root_eq, observed, observed_eq, compared, compared_eq⟩
 
 /-- Query and sample the target once, retaining the prepared certificate/request and paid actual comparison. -/
 def build (first : Reading completed current.parameter current.inside)
@@ -187,21 +209,6 @@ def build (first : Reading completed current.parameter current.inside)
     root (by unfold RootCache; rfl) observed (by unfold RequestCache; rfl) compared (by unfold ComparedCache; rfl)
 
 variable (step : Step (cached := cached) first firstSamples sourceAgreement small trace requestFit width)
-
-/-- Read the identical complete target factor Reading retained by the step. -/
-@[expose] def last := step.1.val
-
-/-- Read the identical complete target RequestedSamples cache passed unchanged to the next source. -/
-@[expose] def lastSamples : RequestedSamples (anchor := anchor) step.last := step.2.1.val
-
-/-- Read the complete prepared certificate of the actual original cached full-cubic Owner. -/
-@[expose] def root := step.2.2.1.val
-
-/-- Read the same actual paid prepared-root request and complete retained original observation. -/
-@[expose] def observed : PreparedRequest (anchor := anchor) step.root := step.2.2.2.1.val
-
-/-- Read the complete actual advance comparison with its source comparison and target based cache. -/
-@[expose] def compared := step.2.2.2.2.val
 
 /-- The completed-cache constructor retains the identical whole target Reading. -/
 theorem ofCompleted_last
@@ -230,26 +237,26 @@ theorem ofCompleted_lastSamples
 
 /-- The target Reading is the original factory on the same physical preparation and request endpoint. -/
 theorem last_eq : step.last = Reading.build completed request.endpoint.parameter request.endpoint.inside := by
-  have cache := step.1.property
+  have cache := step.lastCache
   unfold TargetCache at cache
   exact cache
 
 /-- The complete target Samples retain the original factory on that identical target Reading. -/
 theorem lastSamples_eq : step.lastSamples = RequestedSamples.build step.last := by
-  have cache := step.2.1.property
+  have cache := step.lastSamplesCache
   unfold SamplesCache at cache
   exact cache
 
 /-- The step's complete prepared certificate retains its exact original nominal Owner/cache identity. -/
 theorem root_eq : step.root = cached.preparedOwner.certificate cached.preparedOwner.parameterNonzero := by
-  have cache := step.2.2.1.property
+  have cache := step.rootCache
   unfold RootCache at cache
   exact cache
 
 /-- The observed prepared-root request is the identical completed original request factory. -/
 theorem observed_eq : step.observed = Equivalence.Observation.Request.build step.root.value
     (radiusOutput anchor).tolerance (radiusOutput anchor).positive := by
-  have cache := step.2.2.2.1.property
+  have cache := step.observedCache
   unfold RequestCache at cache
   exact cache
 
@@ -257,7 +264,7 @@ theorem observed_eq : step.observed = Equivalence.Observation.Request.build step
 theorem compared_eq : step.compared = firstSamples.advanceAgreement step.lastSamples owner cached
     (cachedSmall (cached := cached) small) sourceAgreement trace requestFit step.root step.root_eq
       step.observed width := by
-  have cache := step.2.2.2.2.property
+  have cache := step.comparedCache
   unfold ComparedCache at cache
   exact cache
 

@@ -121,30 +121,18 @@ private theorem base_refines_hullList (base : Box) (parts : List Box) :
   | cons part tail known => exact known.trans (Box.Hull.right_refines part (Box.Hull.hullList base tail))
 
 set_option genInjectivity false in
-/-- The smallest coordinatewise box enclosing both target tags and all nonzero source tags.
-
-Each source row retains its original bounded index. An occurrence
-contributes precisely when some original radial triangle has nonzero
-clipped area, including rows whose signed clipped area cancels.
--/
-public structure TagEnclosure (bank : AtlasClipping rows target depth) (axis : Fin 3)
-    (j : Fin (cells (depth + 1) target).length) (leaf : Fin input.partition.leaves.length) where
-  /-- The actual tag of the lower target triangle. -/
-  lower : Point Rational
-  /-- The actual tag of the upper target triangle. -/
-  upper : Point Rational
+/-- Exact readback, coverage and tightness laws for `TagEnclosure`. -/
+public structure TagEnclosureLaws (bank : AtlasClipping rows target depth) (axis : Fin 3)
+    (j : Fin (cells (depth + 1) target).length) (leaf : Fin input.partition.leaves.length)
+    (lower upper : Point Rational) (contributors : List (Fin rows.length)) (box : Box) : Prop where
   /-- Exact readback at the lower triangle's original tag. -/
   lower_eq : lower = (cellTriangle ((cells (depth + 1) target).get j) false).t
   /-- Exact readback at the upper triangle's original tag. -/
   upper_eq : upper = (cellTriangle ((cells (depth + 1) target).get j) true).t
-  /-- All contributing original row indices in the retained enumeration. -/
-  contributors : List (Fin rows.length)
   /-- The retained rows are exactly the rows with nonzero original clips on the supplied axis and leaf. -/
   contributors_exact : ∀ row, row ∈ contributors ↔
     leaf = (rows.get row).ambientLeaf ∧ axis = (rows.get row).axis ∧
       ∃ slot : Fin 4, cellArea ((cells (depth + 1) target).get j) (triangleAt rows (row, slot)) ≠ 0
-  /-- The exact coordinatewise minimum and maximum bounds of these tags. -/
-  box : Box
   /-- The box contains the retained lower target tag. -/
   lower_inside : box.Contains ⟨lower.x, lower.y⟩
   /-- The box contains the retained upper target tag. -/
@@ -160,6 +148,26 @@ public structure TagEnclosure (bank : AtlasClipping rows target depth) (axis : F
       let tag := tagAt rows (row, 0)
       candidate.Contains ⟨tag.x, tag.y⟩) → box.Refines candidate
 
+set_option genInjectivity false in
+/-- The smallest coordinatewise box enclosing both target tags and all nonzero source tags.
+
+Each source row retains its original bounded index. An occurrence
+contributes precisely when some original radial triangle has nonzero
+clipped area, including rows whose signed clipped area cancels.
+-/
+public structure TagEnclosure (bank : AtlasClipping rows target depth) (axis : Fin 3)
+    (j : Fin (cells (depth + 1) target).length) (leaf : Fin input.partition.leaves.length) where
+  /-- The actual tag of the lower target triangle. -/
+  lower : Point Rational
+  /-- The actual tag of the upper target triangle. -/
+  upper : Point Rational
+  /-- All contributing original row indices in the retained enumeration. -/
+  contributors : List (Fin rows.length)
+  /-- The exact coordinatewise minimum and maximum bounds of these tags. -/
+  box : Box
+  /-- Exact readback, coverage and tightness laws for the retained hull. -/
+  laws : TagEnclosureLaws bank axis j leaf lower upper contributors box
+
 /-- Inspect all original rows once to compute the exact leaf tag hull from their retained clipped pieces. -/
 public def encloseTags (bank : AtlasClipping rows target depth) (axis : Fin 3)
     (j : Fin (cells (depth + 1) target).length) (leaf : Fin input.partition.leaves.length) :
@@ -174,8 +182,7 @@ public def encloseTags (bank : AtlasClipping rows target depth) (axis : Fin 3)
   let sourceBox (row : Fin rows.length) := Box.Point.pointBox ⟨(rowTag rows row).x, (rowTag rows row).y⟩
   let parts := selected.map sourceBox
   let whole := Box.Hull.hullList base parts
-  refine ⟨lower, upper, rfl, rfl, selected, contributingRows_spec bank axis j leaf,
-    whole, ?_, ?_, ?_, ?_⟩
+  refine ⟨lower, upper, selected, whole, ⟨rfl, rfl, contributingRows_spec bank axis j leaf, ?_, ?_, ?_, ?_⟩⟩
   · exact (base_refines_hullList base parts).contains (Box.Hull.hull_contains_left (Box.Point.pointBox_contains _))
   · exact (base_refines_hullList base parts).contains (Box.Hull.hull_contains_right (Box.Point.pointBox_contains _))
   · intro row present
@@ -190,6 +197,50 @@ namespace TagEnclosure
 
 variable {bank : AtlasClipping rows target depth} {axis : Fin 3} {j : Fin (cells (depth + 1) target).length}
   {leaf : Fin input.partition.leaves.length}
+
+/-- Exact readback at the lower triangle's original tag. -/
+public theorem lower_eq (saved : TagEnclosure bank axis j leaf) :
+    saved.lower = (cellTriangle ((cells (depth + 1) target).get j) false).t :=
+  saved.laws.lower_eq
+
+/-- Exact readback at the upper triangle's original tag. -/
+public theorem upper_eq (saved : TagEnclosure bank axis j leaf) :
+    saved.upper = (cellTriangle ((cells (depth + 1) target).get j) true).t :=
+  saved.laws.upper_eq
+
+/-- The retained rows are exactly the rows with nonzero original clips on the supplied axis and leaf. -/
+public theorem contributors_exact (saved : TagEnclosure bank axis j leaf) :
+    ∀ row, row ∈ saved.contributors ↔
+      leaf = (rows.get row).ambientLeaf ∧ axis = (rows.get row).axis ∧
+        ∃ slot : Fin 4, cellArea ((cells (depth + 1) target).get j) (triangleAt rows (row, slot)) ≠ 0 :=
+  saved.laws.contributors_exact
+
+/-- The box contains the retained lower target tag. -/
+public theorem lower_inside (saved : TagEnclosure bank axis j leaf) :
+    saved.box.Contains ⟨saved.lower.x, saved.lower.y⟩ :=
+  saved.laws.lower_inside
+
+/-- The box contains the retained upper target tag. -/
+public theorem upper_inside (saved : TagEnclosure bank axis j leaf) :
+    saved.box.Contains ⟨saved.upper.x, saved.upper.y⟩ :=
+  saved.laws.upper_inside
+
+/-- The box contains every contributing original row's shared tag. -/
+public theorem source_inside (saved : TagEnclosure bank axis j leaf) :
+    ∀ row ∈ saved.contributors,
+      let tag := tagAt rows (row, 0)
+      saved.box.Contains ⟨tag.x, tag.y⟩ :=
+  saved.laws.source_inside
+
+/-- Every box containing these same original tags contains the computed hull. -/
+public theorem tight (saved : TagEnclosure bank axis j leaf) :
+    ∀ candidate : Box,
+      candidate.Contains ⟨saved.lower.x, saved.lower.y⟩ →
+      candidate.Contains ⟨saved.upper.x, saved.upper.y⟩ →
+      (∀ row ∈ saved.contributors,
+        let tag := tagAt rows (row, 0)
+        candidate.Contains ⟨tag.x, tag.y⟩) → saved.box.Refines candidate :=
+  saved.laws.tight
 
 /-- The retained hull contains the tag of every nonzero exact original slot at this leaf and atom. -/
 public theorem slot_inside (saved : TagEnclosure bank axis j leaf) (i : Fin (leafSlots rows axis leaf).length)

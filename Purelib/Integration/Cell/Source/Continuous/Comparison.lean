@@ -1,6 +1,6 @@
 module
 public import Purelib.Integration.Cell.Source.Continuous
-public import Purelib.Integration.Cell.Source.Comparison.Weights
+import Purelib.Integration.Cell.Source.Comparison.Weights
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Mathlib.Order.Basic
 

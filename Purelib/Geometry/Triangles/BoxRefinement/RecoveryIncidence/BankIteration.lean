@@ -1,4 +1,6 @@
 module
+public import Purelib.Geometry.Triangles.BoxRefinement.RecoveryDecrease
+import Purelib.Geometry.Triangles.BoxRefinement.RecoveryMeasure
 
 public import Purelib.Geometry.Triangles.BoxRefinement.RecoveryIncidence.BankSelection
 public import Purelib.Geometry.Triangles.BoxRefinement.InteriorDisjoint

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Computation.Query.Computation
-public import Purelib.Data.List.Map
+import Purelib.Data.List.Map
 
 /-! Ordered certified batches of dependent query results. -/
 
@@ -22,7 +22,7 @@ abbrev CertifiedBatch (target : Index → Item) (indices : List Index) :=
     (build : (index : Index) → Point index → Item) (correct : ∀ index point, build index point = target index)
     (index : Index) (point : Point index) (indices : List Index) (tail : CertifiedBatch target indices) :
     CertifiedBatch target (index :: indices) :=
-  ⟨build index point :: tail.val, congrArg₂ List.cons (correct index point) tail.property⟩
+  ⟨build index point :: tail.val, by rw [correct index point, tail.property]; rfl⟩
 
 set_option genInjectivity false in
 /-- A stopped batch retains its actual certified prefix and its original remaining indices.
@@ -53,9 +53,8 @@ structure CertifiedBatch.Stopped (target : Index → Item) (indices : List Index
 @[expose] def CertifiedBatch.append (target : Index → Item) (before after : List Index)
     (first : CertifiedBatch target before) (second : CertifiedBatch target after) :
     CertifiedBatch target (before ++ after) :=
-  ⟨first.val ++ second.val,
-    (congrArg₂ List.append first.property second.property).trans
-      (Purelib.Data.List.Map.map_append target before after).symm⟩
+  ⟨first.val ++ second.val, by
+    rw [first.property, second.property, Purelib.Data.List.Map.map_append]⟩
 
 /-- Finish a stopped batch using its actual saved prefix, returned failed point and certified suffix. -/
 @[expose] def CertifiedBatch.Stopped.finish (target : Index → Item) (Point : Index → Type x)

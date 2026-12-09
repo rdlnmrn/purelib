@@ -5,7 +5,7 @@ public import Purelib.LinearAlgebra.Matrix.NormalForm.Coordinates
 public import Purelib.LinearAlgebra.Matrix.NormalForm.Compute
 public import Purelib.Polynomial.Clearance.Circle.LinearFactor
 public import Purelib.Polynomial.Winding.Circle.Operations
-public import Purelib.RootIsolation.Multiplicity.Circle.Comparison
+import Purelib.RootIsolation.Multiplicity.Circle.Comparison
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
@@ -25,6 +25,7 @@ import Purelib.Polynomial.Winding.Circle.Comparison
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Polynomial.Winding.Circle.Product
 
 /-!
 # Block Toeplitz recurrence, coupled startup boundary map, and normal form

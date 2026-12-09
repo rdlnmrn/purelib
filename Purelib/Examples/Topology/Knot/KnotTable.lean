@@ -59,8 +59,8 @@ public section
 /-! ## Multi-invariant profile record -/
 
 set_option genInjectivity false in
-/-- Unified constructive invariant profile computed from any braid closure `c`. -/
-structure KnotProfile where
+/-- Geometric and topological complexity bounds computed from a braid closure `c`. -/
+structure KnotBounds where
   /-- Number of link components. -/
   components : Nat
   /-- Morton–Franks–Williams braid index lower bound. -/
@@ -71,6 +71,10 @@ structure KnotProfile where
   canonicalGenus : Nat
   /-- Murasugi–Tristram 4-ball (slice) genus lower bound `|σ| / 2`. -/
   sliceGenusBound : Nat
+
+set_option genInjectivity false in
+/-- Scalar numeric and slice-obstruction invariants computed from a braid closure `c`. -/
+structure KnotNumericInvariants where
   /-- Knot/link determinant `|Δ(-1)|`. -/
   det : Nat
   /-- Murasugi–Trotter signature `σ(c)`. -/
@@ -87,6 +91,10 @@ structure KnotProfile where
   cover3Order : Nat
   /-- Whether `c` passes all three slice obstructions (`σ = 0`, `Arf = 0`, `det = □`). -/
   passesSlice : Bool
+
+set_option genInjectivity false in
+/-- Polynomial invariants computed from a braid closure `c`. -/
+structure KnotPolynomials where
   /-- Symmetrized Alexander polynomial `Δ_c(t)`. -/
   alexander : LaurentInt
   /-- Conway polynomial `∇_c(z)`. -/
@@ -95,6 +103,16 @@ structure KnotProfile where
   jones : LaurentInt
   /-- Bivariate HOMFLY-PT polynomial `P_c(v, z)`. -/
   homfly : BivLaurentInt
+
+set_option genInjectivity false in
+/-- Unified constructive invariant profile computed from any braid closure `c`. -/
+structure KnotProfile where
+  /-- Geometric and topological complexity bounds. -/
+  bounds : KnotBounds
+  /-- Scalar numeric, Vassiliev, cover, and slice-obstruction invariants. -/
+  numeric : KnotNumericInvariants
+  /-- Alexander, Conway, Jones, and HOMFLY-PT polynomial invariants. -/
+  polynomials : KnotPolynomials
 
 /-- Compute the complete constructive `KnotProfile` of any braid closure `c`, computing each
 expensive polynomial/matrix invariant (`braidJones`, `homflyPoly`, `alexanderSymmetric`,
@@ -107,23 +125,26 @@ expensive polynomial/matrix invariant (`braidJones`, `homflyPoly`, `alexanderSym
   let v2Val := vassiliev2OfJones j
   let arfVal := decide (Int.emod v2Val 2 ≠ 0)
   let detVal := (Integer.evalNegOne alex).natAbs
-  { components := componentCount c
-    braidIndexBound := bivVSpan h / 2 + 1
-    crossingBound := (Integer.span j + 3) / 4
-    canonicalGenus := seifertGenus c
-    sliceGenusBound := sig.natAbs / 2
-    det := detVal
-    signature := sig
-    arf := arfVal
-    v2 := v2Val
-    v3 := vassiliev3OfJones j
-    cassonNeg1 := -v2Val
-    cover3Order := branchedCoverOrderOfPoly 3 alex
-    passesSlice := decide (sig = 0) && !arfVal && isPerfectSquare detVal
-    alexander := alex
-    conway := BivariateInt.toConway h
-    jones := j
-    homfly := h }
+  { bounds :=
+      { components := componentCount c
+        braidIndexBound := bivVSpan h / 2 + 1
+        crossingBound := (Integer.span j + 3) / 4
+        canonicalGenus := seifertGenus c
+        sliceGenusBound := sig.natAbs / 2 }
+    numeric :=
+      { det := detVal
+        signature := sig
+        arf := arfVal
+        v2 := v2Val
+        v3 := vassiliev3OfJones j
+        cassonNeg1 := -v2Val
+        cover3Order := branchedCoverOrderOfPoly 3 alex
+        passesSlice := decide (sig = 0) && !arfVal && isPerfectSquare detVal }
+    polynomials :=
+      { alexander := alex
+        conway := BivariateInt.toConway h
+        jones := j
+        homfly := h } }
 
 /-! ## Canonical 20-entry knot and link table -/
 

@@ -18,7 +18,7 @@ private def c : Point Rational := ⟨0, 1⟩
 private def boundary : Point Rational := ⟨1 / 2, 1 / 2⟩
 
 private def boundaryWeights : LiesOnTriangle.Weights boundary a b c :=
-  ⟨0, 1 / 2, 1 / 2, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨⟨0, by decide⟩, ⟨1 / 2, by decide⟩, ⟨1 / 2, by decide⟩, by decide, by decide⟩
 
 private def upper : InteriorPoint a b c :=
   InteriorPoint.ofWeights a b c (1 / 4) (1 / 4) (1 / 2)

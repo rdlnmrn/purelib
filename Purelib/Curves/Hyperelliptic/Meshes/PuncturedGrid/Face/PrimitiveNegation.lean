@@ -25,7 +25,7 @@ import Purelib.Riemann.Normalization.InverseModelEdgeTransition
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.PrimitiveData
-public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.CellNegation
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.CellNegation
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs

@@ -11,7 +11,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Apart.Exact
 import Purelib.Approximation.Gaussian.Coherent.Additive
 import Purelib.Approximation.Gaussian.Division.Cancellation
-import Purelib.Dynamics.Affine
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.OperationalEquivalence
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
@@ -127,8 +127,21 @@ def threeCycleEquivalent (slope : Fraction.Rational) (intercept : Gaussian.Basic
       Gaussian.Basic.mul_re, Gaussian.Basic.one_re]
     change 1 + slope + (slope * slope - 0 * 0) = _
     ring1
-  have factorNonzero : factor ≠ 0 := fun zero =>
-    Purelib.Dynamics.Affine.cycleFactor_ne_zero slope (factorRe.symm.trans (congrArg Gaussian.Basic.Canonical.re zero))
+  have factorNonzero : factor ≠ 0 := by
+    intro zero
+    have sumZero : 1 + slope + slope * slope = 0 :=
+      factorRe.symm.trans (congrArg Gaussian.Basic.Canonical.re zero)
+    have scaled : (2 * slope + 1) ^ 2 + (3 : Rat.Fraction.Rational) =
+        4 * (1 + slope + slope * slope) := by
+      ring1
+    have pos : (0 : Rat.Fraction.Rational) < (2 * slope + 1) ^ 2 + 3 :=
+      Rat.Fraction.Order.Arithmetic.add_pos_of_nonneg_of_pos_direct
+        (Rat.Fraction.Order.Arithmetic.sq_nonneg_direct (2 * slope + 1)) (by decide +kernel)
+    have fourZero : (4 : Rat.Fraction.Rational) * (1 + slope + slope * slope) = 0 := by
+      rw [sumZero]
+      ring1
+    rw [scaled, fourZero] at pos
+    exact pos.2 (Rat.Fraction.Order.Basic.le_refl 0)
   have scaledToForm : NamedEquivalent (CoherentNamed.mul factorName firstDifference).name
       (CoherentNamed.mul factorForm firstDifference).name :=
     (Law.Arithmetic.multiplication_respects factorName factorForm firstDifference firstDifference

@@ -42,4 +42,13 @@ public theorem nodup_zeros_length_lt_degreeCount (p : Basic.CoordinatePolynomial
   exact Dense.RootBound.Extensionality.nodup_zeros_length_lt_degreeCount
     p nonzero points nodup zeros
 
+/-- Enough distinct rational zeros force the original dense polynomial to pass its zero test. -/
+public theorem isZero_of_nodup_zeros (p : Basic.CoordinatePolynomial) (points : List Fraction.Rational)
+    (distinct : points.Nodup) (enough : p.degreeCount ≤ points.length)
+    (zeros : ∀ x ∈ points, p.eval x = 0) :
+    p.isZero = true := by
+  cases status : p.isZero
+  · exact (Nat.not_lt_of_ge enough (nodup_zeros_length_lt_degreeCount p status points distinct zeros)).elim
+  · rfl
+
 end Purelib.Polynomial.Dense.Rational.Roots.FiniteBound

@@ -12,7 +12,7 @@ public import Purelib.Data.Fin.Bijection.Generated
 public import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Rat.Fraction
 public import Purelib.Polynomial.Dense.Basic
-public import Purelib.Polynomial.Multivariate.Sparse
+import Purelib.Polynomial.Multivariate.Sparse
 import Purelib.Algebra.Radical.CharPoly
 import Purelib.Data.Fin.Bijection.Derived.RatioKernel
 import Purelib.Data.Gaussian.Field
@@ -176,7 +176,7 @@ private theorem evalAlg_curveResidualAux {V : Type*} (R : RingEval V) {d h r : N
     R.eqv (evalAlg R T (fun _ => t) v (curveResidualAux T P num den k))
       (R.mul (R.pow (R.ofGaussian (den.eval (fun _ => t))) d)
         (evalGenericMonicAux R (fun j => (P j).eval (fun _ => t)) z k))
-  | 0, _ => R.eqv_trans (evalAlg_zero R T (fun _ => t) v) (R.eqv_symm (R.mul_zero _))
+  | 0, _ => R.equivalence.eqv_trans (evalAlg_zero R T (fun _ => t) v) (R.equivalence.eqv_symm (R.mul_zero _))
   | k + 1, hk => by
       have hkLt : k < d := Nat.lt_of_succ_le hk
       have ih := evalAlg_curveResidualAux R T P t v hVal num den z hNum k (Nat.le_of_succ_le hk)
@@ -193,7 +193,7 @@ private theorem evalAlg_curveResidualAux {V : Type*} (R : RingEval V) {d h r : N
         rw [basePoly_eval_mul, basePoly_eval_pow] at s1
         have hPowNum : R.eqv (R.pow (evalAlg R T (fun _ => t) v num) k)
             (R.mul (R.pow (R.ofGaussian (den.eval (fun _ => t))) k) (R.pow z k)) :=
-          R.eqv_trans (R.pow_congr (R.eqv_symm hNum) k)
+          R.equivalence.eqv_trans (R.pow_congr (R.equivalence.eqv_symm hNum) k)
             (R.mul_pow (R.ofGaussian (den.eval (fun _ => t))) z k)
         have c1 : R.eqv
             (R.mul (R.ofGaussian ((P ⟨k, hkLt⟩).eval (fun _ => t) * den.eval (fun _ => t) ^ (d - k)))
@@ -201,10 +201,10 @@ private theorem evalAlg_curveResidualAux {V : Type*} (R : RingEval V) {d h r : N
             (R.mul (R.mul (R.ofGaussian ((P ⟨k, hkLt⟩).eval (fun _ => t)))
                 (R.pow (R.ofGaussian (den.eval (fun _ => t))) (d - k)))
               (R.mul (R.pow (R.ofGaussian (den.eval (fun _ => t))) k) (R.pow z k))) :=
-          R.mul_congr
-            (R.eqv_trans (R.ofGaussian_mul _ _)
-              (R.mul_congr (R.eqv_refl _) (R.ofGaussian_pow _ (d - k))))
-            (R.eqv_refl _)
+          R.equivalence.mul_congr
+            (R.equivalence.eqv_trans (R.embedding.ofGaussian_mul _ _)
+              (R.equivalence.mul_congr (R.equivalence.eqv_refl _) (R.ofGaussian_pow _ (d - k))))
+            (R.equivalence.eqv_refl _)
         have hSumExp : (d - k) + k = d := Nat.sub_add_cancel (Nat.le_of_lt hkLt)
         have hPowEq : R.pow (R.ofGaussian (den.eval (fun _ => t))) ((d - k) + k) =
             R.pow (R.ofGaussian (den.eval (fun _ => t))) d :=
@@ -214,18 +214,25 @@ private theorem evalAlg_curveResidualAux {V : Type*} (R : RingEval V) {d h r : N
               (R.pow (R.ofGaussian (den.eval (fun _ => t))) k))
             (R.pow (R.ofGaussian (den.eval (fun _ => t))) d) := by
           rw [← hPowEq]
-          exact R.eqv_symm (R.pow_add (R.ofGaussian (den.eval (fun _ => t))) (d - k) k)
+          exact R.equivalence.eqv_symm (R.pow_add (R.ofGaussian (den.eval (fun _ => t))) (d - k) k)
         have rearr : ∀ A B C D : V,
             R.eqv (R.mul (R.mul A B) (R.mul C D)) (R.mul (R.mul B C) (R.mul A D)) := fun A B C D =>
-          R.eqv_trans (R.mul_assoc A B (R.mul C D))
-            (R.eqv_trans (R.mul_congr (R.eqv_refl A) (R.eqv_symm (R.mul_assoc B C D)))
-              (R.eqv_trans (R.eqv_symm (R.mul_assoc A (R.mul B C) D))
-                (R.eqv_trans (R.mul_congr (R.mul_comm A (R.mul B C)) (R.eqv_refl D))
-                  (R.mul_assoc _ A D))))
-        exact R.eqv_trans s1
-          (R.eqv_trans (R.mul_congr (R.eqv_refl _) (R.eqv_trans s2 hPowNum))
-            (R.eqv_trans c1 (R.eqv_trans (rearr _ _ _ _) (R.mul_congr cPow (R.eqv_refl _)))))
-      exact R.eqv_trans hAdd (R.eqv_trans (R.add_congr ih termEq) (R.eqv_symm (R.left_distrib _ _ _)))
+          R.equivalence.eqv_trans (R.arithmetic.mul_assoc A B (R.mul C D))
+            (R.equivalence.eqv_trans
+              (R.equivalence.mul_congr (R.equivalence.eqv_refl A)
+                (R.equivalence.eqv_symm (R.arithmetic.mul_assoc B C D)))
+              (R.equivalence.eqv_trans (R.equivalence.eqv_symm (R.arithmetic.mul_assoc A (R.mul B C) D))
+                (R.equivalence.eqv_trans
+                  (R.equivalence.mul_congr (R.arithmetic.mul_comm A (R.mul B C)) (R.equivalence.eqv_refl D))
+                  (R.arithmetic.mul_assoc _ A D))))
+        exact R.equivalence.eqv_trans s1
+          (R.equivalence.eqv_trans
+            (R.equivalence.mul_congr (R.equivalence.eqv_refl _) (R.equivalence.eqv_trans s2 hPowNum))
+            (R.equivalence.eqv_trans c1 (R.equivalence.eqv_trans (rearr _ _ _ _)
+              (R.equivalence.mul_congr cPow (R.equivalence.eqv_refl _)))))
+      exact R.equivalence.eqv_trans hAdd
+        (R.equivalence.eqv_trans (R.equivalence.add_congr ih termEq)
+          (R.equivalence.eqv_symm (R.arithmetic.left_distrib _ _ _)))
 
 /-- `evalAlg` of `curveResidualElem` equals `den^d * P(z, t)` whenever `den(t) * z ≈ num(t, v)`. -/
 theorem evalAlg_curveResidualElem {V : Type*} (R : RingEval V) {d h r : Nat}
@@ -238,11 +245,12 @@ theorem evalAlg_curveResidualElem {V : Type*} (R : RingEval V) {d h r : Nat}
   unfold curveResidualElem evalCurveMonic evalGenericMonic
   have hLead : R.eqv (evalAlg R T (fun _ => t) v (algPow T num d))
       (R.mul (R.pow (R.ofGaussian (den.eval (fun _ => t))) d) (R.pow z d)) :=
-    R.eqv_trans (evalAlg_pow R T (fun _ => t) v hVal num d)
-      (R.eqv_trans (R.pow_congr (R.eqv_symm hNum) d) (R.mul_pow _ z d))
+    R.equivalence.eqv_trans (evalAlg_pow R T (fun _ => t) v hVal num d)
+      (R.equivalence.eqv_trans (R.pow_congr (R.equivalence.eqv_symm hNum) d) (R.mul_pow _ z d))
   have hTail := evalAlg_curveResidualAux R T P t v hVal num den z hNum d (Nat.le_refl d)
-  exact R.eqv_trans (evalAlg_add R T (fun _ => t) v _ _)
-    (R.eqv_trans (R.add_congr hLead hTail) (R.eqv_symm (R.left_distrib _ _ _)))
+  exact R.equivalence.eqv_trans (evalAlg_add R T (fun _ => t) v _ _)
+    (R.equivalence.eqv_trans (R.equivalence.add_congr hLead hTail)
+      (R.equivalence.eqv_symm (R.arithmetic.left_distrib _ _ _)))
 
 /-- Loop exceptional polynomial `(integralTowerGapPoly T * outDen) * resDecomp.coeff` for a
 1-parameter curve family `P` and integral-tower quotient `outNum / outDen`. -/
@@ -788,7 +796,7 @@ private theorem transportChain_preserves_resNonzero {h r : Nat}
         have hNegLe : NormSqLe (neg (evalAlg ringEval T a1 v resElem)) (gap / 2) :=
           BallValue.NormSqLe.congr
             (approxEq_trans (BallValue.sub_congr hZ2 (approxEq_refl _))
-              (approxEq_trans (ringEval.sub_eq_add_neg _ _) (ringEval.zero_add _))) hHalf
+              (approxEq_trans (ringEval.arithmetic.sub_eq_add_neg _ _) (ringEval.arithmetic.zero_add _))) hHalf
         have hLe1 : NormSqLe (evalAlg ringEval T a1 v resElem) (gap / 2) :=
           BallValue.NormSqLe.congr (ringEval.neg_neg _) (BallValue.NormSqLe.neg hNegLe)
         exact false_of_normSqLe_and_normSqGe (half_lt_self_cm hGapPos) hLe1 hGe1
@@ -919,7 +927,7 @@ theorem transport_curve_branch_to_nonroot {d h r : Nat}
           have h3 : ApproxEq
               (mul (ofGaussian (outDen.eval (fun _ => tStart))⁻¹) (ofGaussian (outDen.eval (fun _ => tStart))))
               (ofGaussian 1) := by
-            have := ringEval.ofGaussian_mul (outDen.eval (fun _ => tStart))⁻¹ (outDen.eval (fun _ => tStart))
+            have := ringEval.embedding.ofGaussian_mul (outDen.eval (fun _ => tStart))⁻¹ (outDen.eval (fun _ => tStart))
             rw [mul_comm, hInv] at this; exact approxEq_symm this
           exact approxEq_trans h1
             (approxEq_trans h2
@@ -949,7 +957,7 @@ theorem transport_curve_branch_to_nonroot {d h r : Nat}
           have h3 : ApproxEq
               (mul (ofGaussian (outDen.eval (fun _ => tEnd))⁻¹) (ofGaussian (outDen.eval (fun _ => tEnd))))
               (ofGaussian 1) := by
-            have := ringEval.ofGaussian_mul (outDen.eval (fun _ => tEnd))⁻¹ (outDen.eval (fun _ => tEnd))
+            have := ringEval.embedding.ofGaussian_mul (outDen.eval (fun _ => tEnd))⁻¹ (outDen.eval (fun _ => tEnd))
             rw [mul_comm, hInv] at this; exact approxEq_symm this
           exact approxEq_trans h1
             (approxEq_trans h2
@@ -1129,9 +1137,9 @@ private theorem ofGaussian_sub_cm (c1 c2 : Canonical) :
     ApproxEq (ofGaussian (c1 - c2)) (sub (ofGaussian c1) (ofGaussian c2)) := by
   have hSubEq : c1 - c2 = c1 + (-c2) := by ring1
   rw [hSubEq]
-  exact approxEq_trans (ringEval.ofGaussian_add c1 (-c2))
-    (approxEq_trans (BallValue.add_congr (approxEq_refl _) (ringEval.ofGaussian_neg c2))
-      (approxEq_symm (ringEval.sub_eq_add_neg _ _)))
+  exact approxEq_trans (ringEval.embedding.ofGaussian_add c1 (-c2))
+    (approxEq_trans (BallValue.add_congr (approxEq_refl _) (ringEval.embedding.ofGaussian_neg c2))
+      (approxEq_symm (ringEval.arithmetic.sub_eq_add_neg _ _)))
 
 private theorem prodFin_zero_of_factor {m : Nat} (f : Fin m → BallValue) (idx : Fin m)
     (h0 : IsZero (f idx)) : IsZero (prodFin f) := by
@@ -1161,16 +1169,9 @@ private def findMatchingGaussianRoot {d : Nat} (roots : Fin d → Canonical)
     z (approxEq_trans (evalMonicBall_vietaCoeffsBall rBall z) hz)
 
 set_option genInjectivity false in
-/-- A certified finite root-tracking loop in the `t`-plane for a 1-parameter monic family `P(z, t)`:
-a vertex chain starting and ending at `t0`, clearing `Eloop` by at least `excMin`, moving by at
-most `coeffStep` per step, together with `sepMin`-separated roots at every vertex moving by at
-most `sepMin / 16` per step and permuting the base roots `roots0` by `perm`. -/
-structure CertifiedCurveLoop {d : Nat} (P : CurveFamily d) (t0 : Canonical) (roots0 : Fin d → Canonical)
-    (Eloop : BasePoly 1) (aBound excMin sepMin coeffStep : Rational) (perm : Bijection d d) where
-  /-- Parameter vertices starting and ending at `t0`. -/
-  vertices : List Canonical
-  /-- Tracked roots at each vertex (same length as `vertices`). -/
-  tracked : List (Fin d → Canonical)
+/-- Length-matching and start/end boundary laws for a certified root-tracking loop. -/
+structure CertifiedCurveLoopEndpoints {d : Nat} (t0 : Canonical) (roots0 : Fin d → Canonical)
+    (perm : Bijection d d) (vertices : List Canonical) (tracked : List (Fin d → Canonical)) : Prop where
   /-- Equal list lengths. -/
   len_eq : tracked.length = vertices.length
   /-- Loop starts at `t0`. -/
@@ -1181,6 +1182,12 @@ structure CertifiedCurveLoop {d : Nat} (P : CurveFamily d) (t0 : Canonical) (roo
   starts_roots : tracked.head? = some roots0
   /-- Tracked roots end at `fun k => roots0 (perm.forward k)`. -/
   ends_roots : tracked.getLast? = some (fun k => roots0 (perm.forward k))
+
+set_option genInjectivity false in
+/-- Boundedness, clearance, step-size and root-specification laws for a certified root-tracking loop. -/
+structure CertifiedCurveLoopTrackLaws {d : Nat} (P : CurveFamily d) (Eloop : BasePoly 1)
+    (aBound excMin sepMin coeffStep : Rational) (vertices : List Canonical)
+    (tracked : List (Fin d → Canonical)) : Prop where
   /-- All vertices stay inside `normSq t ≤ aBound`. -/
   bounded : ∀ t ∈ vertices, normSq t ≤ aBound
   /-- All vertices clear `Eloop` by at least `excMin`. -/
@@ -1195,43 +1202,183 @@ structure CertifiedCurveLoop {d : Nat} (P : CurveFamily d) (t0 : Canonical) (roo
   /-- Consecutive tracked roots move by at most `sepMin / 16`. -/
   small_roots : AdjacentSteps (fun r1 r2 => ∀ k : Fin d, normSq (r2 k - r1 k) ≤ sepMin / 16) tracked
 
+set_option genInjectivity false in
+/-- A certified finite root-tracking loop in the `t`-plane for a 1-parameter monic family `P(z, t)`:
+a vertex chain starting and ending at `t0`, clearing `Eloop` by at least `excMin`, moving by at
+most `coeffStep` per step, together with `sepMin`-separated roots at every vertex moving by at
+most `sepMin / 16` per step and permuting the base roots `roots0` by `perm`. -/
+structure CertifiedCurveLoop {d : Nat} (P : CurveFamily d) (t0 : Canonical) (roots0 : Fin d → Canonical)
+    (Eloop : BasePoly 1) (aBound excMin sepMin coeffStep : Rational) (perm : Bijection d d) where
+  /-- Parameter vertices starting and ending at `t0`. -/
+  vertices : List Canonical
+  /-- Tracked roots at each vertex (same length as `vertices`). -/
+  tracked : List (Fin d → Canonical)
+  /-- Length-matching and start/end boundary laws. -/
+  endpoints : CertifiedCurveLoopEndpoints t0 roots0 perm vertices tracked
+  /-- Boundedness, clearance, step-size and root-specification laws. -/
+  trackLaws : CertifiedCurveLoopTrackLaws P Eloop aBound excMin sepMin coeffStep vertices tracked
+
+namespace CertifiedCurveLoop
+
+/-- Equal list lengths. -/
+theorem len_eq {d : Nat} {P : CurveFamily d} {t0 : Canonical} {roots0 : Fin d → Canonical}
+    {Eloop : BasePoly 1} {aBound excMin sepMin coeffStep : Rational} {perm : Bijection d d}
+    (loop : CertifiedCurveLoop P t0 roots0 Eloop aBound excMin sepMin coeffStep perm) :
+    loop.tracked.length = loop.vertices.length :=
+  loop.endpoints.len_eq
+
+/-- Loop starts at `t0`. -/
+theorem starts_t {d : Nat} {P : CurveFamily d} {t0 : Canonical} {roots0 : Fin d → Canonical}
+    {Eloop : BasePoly 1} {aBound excMin sepMin coeffStep : Rational} {perm : Bijection d d}
+    (loop : CertifiedCurveLoop P t0 roots0 Eloop aBound excMin sepMin coeffStep perm) :
+    loop.vertices.head? = some t0 :=
+  loop.endpoints.starts_t
+
+/-- Loop ends at `t0`. -/
+theorem ends_t {d : Nat} {P : CurveFamily d} {t0 : Canonical} {roots0 : Fin d → Canonical}
+    {Eloop : BasePoly 1} {aBound excMin sepMin coeffStep : Rational} {perm : Bijection d d}
+    (loop : CertifiedCurveLoop P t0 roots0 Eloop aBound excMin sepMin coeffStep perm) :
+    loop.vertices.getLast? = some t0 :=
+  loop.endpoints.ends_t
+
+/-- Tracked roots start at `roots0`. -/
+theorem starts_roots {d : Nat} {P : CurveFamily d} {t0 : Canonical} {roots0 : Fin d → Canonical}
+    {Eloop : BasePoly 1} {aBound excMin sepMin coeffStep : Rational} {perm : Bijection d d}
+    (loop : CertifiedCurveLoop P t0 roots0 Eloop aBound excMin sepMin coeffStep perm) :
+    loop.tracked.head? = some roots0 :=
+  loop.endpoints.starts_roots
+
+/-- Tracked roots end at `fun k => roots0 (perm.forward k)`. -/
+theorem ends_roots {d : Nat} {P : CurveFamily d} {t0 : Canonical} {roots0 : Fin d → Canonical}
+    {Eloop : BasePoly 1} {aBound excMin sepMin coeffStep : Rational} {perm : Bijection d d}
+    (loop : CertifiedCurveLoop P t0 roots0 Eloop aBound excMin sepMin coeffStep perm) :
+    loop.tracked.getLast? = some (fun k => roots0 (perm.forward k)) :=
+  loop.endpoints.ends_roots
+
+/-- All vertices stay inside `normSq t ≤ aBound`. -/
+theorem bounded {d : Nat} {P : CurveFamily d} {t0 : Canonical} {roots0 : Fin d → Canonical}
+    {Eloop : BasePoly 1} {aBound excMin sepMin coeffStep : Rational} {perm : Bijection d d}
+    (loop : CertifiedCurveLoop P t0 roots0 Eloop aBound excMin sepMin coeffStep perm) :
+    ∀ t ∈ loop.vertices, normSq t ≤ aBound :=
+  loop.trackLaws.bounded
+
+/-- All vertices clear `Eloop` by at least `excMin`. -/
+theorem clear {d : Nat} {P : CurveFamily d} {t0 : Canonical} {roots0 : Fin d → Canonical}
+    {Eloop : BasePoly 1} {aBound excMin sepMin coeffStep : Rational} {perm : Bijection d d}
+    (loop : CertifiedCurveLoop P t0 roots0 Eloop aBound excMin sepMin coeffStep perm) :
+    ∀ t ∈ loop.vertices, excMin ≤ normSq (Eloop.eval (fun _ => t)) :=
+  loop.trackLaws.clear
+
+/-- Consecutive parameter vertices move by at most `coeffStep`. -/
+theorem small_t {d : Nat} {P : CurveFamily d} {t0 : Canonical} {roots0 : Fin d → Canonical}
+    {Eloop : BasePoly 1} {aBound excMin sepMin coeffStep : Rational} {perm : Bijection d d}
+    (loop : CertifiedCurveLoop P t0 roots0 Eloop aBound excMin sepMin coeffStep perm) :
+    AdjacentSteps (fun t1 t2 => normSq (t2 - t1) ≤ coeffStep) loop.vertices :=
+  loop.trackLaws.small_t
+
+/-- At every paired `(t, rs)`, `rs` are `sepMin`-separated roots of `P(z, t) = 0`. -/
+theorem roots_spec {d : Nat} {P : CurveFamily d} {t0 : Canonical} {roots0 : Fin d → Canonical}
+    {Eloop : BasePoly 1} {aBound excMin sepMin coeffStep : Rational} {perm : Bijection d d}
+    (loop : CertifiedCurveLoop P t0 roots0 Eloop aBound excMin sepMin coeffStep perm) :
+    ∀ p ∈ List.zip loop.vertices loop.tracked,
+      (∀ i j : Fin d, i ≠ j → sepMin ≤ normSq (p.2 i - p.2 j)) ∧
+      (∀ z : BallValue, ApproxEq (evalCurveMonic ringEval P p.1 z)
+        (prodFin fun k : Fin d => sub z (ofGaussian (p.2 k)))) :=
+  loop.trackLaws.roots_spec
+
+/-- Consecutive tracked roots move by at most `sepMin / 16`. -/
+theorem small_roots {d : Nat} {P : CurveFamily d} {t0 : Canonical} {roots0 : Fin d → Canonical}
+    {Eloop : BasePoly 1} {aBound excMin sepMin coeffStep : Rational} {perm : Bijection d d}
+    (loop : CertifiedCurveLoop P t0 roots0 Eloop aBound excMin sepMin coeffStep perm) :
+    AdjacentSteps (fun r1 r2 => ∀ k : Fin d, normSq (r2 k - r1 k) ≤ sepMin / 16) loop.tracked :=
+  loop.trackLaws.small_roots
+
+end CertifiedCurveLoop
+
+set_option genInjectivity false in
+/-- Positive rational scale thresholds for tracking a curve root along a subdivided loop. -/
+private structure CurveTrackingScales where
+  /-- Uniform base-coordinate norm-squared bound (`≥ 1`). -/
+  aBound : Rational
+  /-- Tower exceptional-polynomial lower bound. -/
+  towerExcMin : Rational
+  /-- Output denominator lower bound. -/
+  outDenMin : Rational
+  /-- Residual characteristic-polynomial lowest-coefficient lower bound. -/
+  resCMin : Rational
+  /-- Minimum root separation squared. -/
+  sepMin : Rational
+  /-- Per-step vertical tower movement budget. -/
+  dvOut : Rational
+  /-- Per-step base-coordinate movement budget. -/
+  coeffStep : Rational
+
+set_option genInjectivity false in
+/-- Positivity and unit-floor witnesses for a `CurveTrackingScales` configuration. -/
+private structure CurveTrackingScalesPos (sc : CurveTrackingScales) : Prop where
+  /-- `1 ≤ sc.aBound`. -/
+  aBound : 1 ≤ sc.aBound
+  /-- `0 < sc.towerExcMin`. -/
+  towerExcMin : 0 < sc.towerExcMin
+  /-- `0 < sc.outDenMin`. -/
+  outDenMin : 0 < sc.outDenMin
+  /-- `0 < sc.resCMin`. -/
+  resCMin : 0 < sc.resCMin
+  /-- `0 < sc.sepMin`. -/
+  sepMin : 0 < sc.sepMin
+  /-- `0 < sc.dvOut`. -/
+  dvOut : 0 < sc.dvOut
+  /-- `0 < sc.coeffStep`. -/
+  coeffStep : 0 < sc.coeffStep
+
+set_option genInjectivity false in
+/-- Step-size and Lipschitz-margin bounds ensuring one tower step tracks a curve root along a chain. -/
+private structure CurveTrackingBounds {d h r : Nat} (T : IntegralTower 1 h r) (P : CurveFamily d)
+    (outNum : AlgElem 1 r) (outDen : BasePoly 1) (sc : CurveTrackingScales) : Prop where
+  /-- Coefficient step fits the tower continuation requirement. -/
+  stepLe : sc.coeffStep ≤ stepReq T sc.aBound sc.towerExcMin sc.dvOut
+  /-- Vertical move fits the curve residual gap margin. -/
+  dvRes : sc.dvOut ≤ elemGap T (curveResidualElem T P outNum outDen) sc.aBound sc.resCMin /
+    (4 * algElemLipV T (curveResidualElem T P outNum outDen) sc.aBound)
+  /-- Coefficient move fits the curve residual gap margin. -/
+  csRes : sc.coeffStep ≤ elemGap T (curveResidualElem T P outNum outDen) sc.aBound sc.resCMin /
+    (4 * algElemLipA T (curveResidualElem T P outNum outDen) sc.aBound)
+  /-- Vertical move fits the output-branch separation margin. -/
+  dvOut : sc.dvOut ≤ (sc.sepMin * sc.outDenMin) / (128 * algElemLipV T outNum sc.aBound)
+  /-- Coefficient move fits the numerator output-branch separation margin. -/
+  csOut1 : sc.coeffStep ≤ (sc.sepMin * sc.outDenMin) / (128 * algElemLipA T outNum sc.aBound)
+  /-- Coefficient move fits the denominator output-branch separation margin. -/
+  csOut2 : sc.coeffStep ≤ (sc.sepMin * (sc.outDenMin * sc.outDenMin)) /
+    (64 * algElemBound T outNum sc.aBound * (lipschitzSqBound outDen sc.aBound + 1))
+
 private theorem transportChain_tracks_curve_root {d h r : Nat}
     (T : IntegralTower 1 h r) (hDeg : AllDegGeTwo T) (P : CurveFamily d)
     (outNum : AlgElem 1 r) (outDen : BasePoly 1)
-    {aBound towerExcMin outDenMin resCMin sepMin dvOut coeffStep : Rational}
-    (hAB : 1 ≤ aBound) (hTExc : 0 < towerExcMin) (hDenMin : 0 < outDenMin) (hResC : 0 < resCMin)
-    (hSep : 0 < sepMin) (hDv : 0 < dvOut) (hCS : 0 < coeffStep)
-    (hStepLe : coeffStep ≤ stepReq T aBound towerExcMin dvOut)
-    (hDvRes : dvOut ≤ elemGap T (curveResidualElem T P outNum outDen) aBound resCMin /
-      (4 * algElemLipV T (curveResidualElem T P outNum outDen) aBound))
-    (hCSRes : coeffStep ≤ elemGap T (curveResidualElem T P outNum outDen) aBound resCMin /
-      (4 * algElemLipA T (curveResidualElem T P outNum outDen) aBound))
-    (hDvOut : dvOut ≤ (sepMin * outDenMin) / (128 * algElemLipV T outNum aBound))
-    (hCSOut1 : coeffStep ≤ (sepMin * outDenMin) / (128 * algElemLipA T outNum aBound))
-    (hCSOut2 : coeffStep ≤ (sepMin * (outDenMin * outDenMin)) /
-      (64 * algElemBound T outNum aBound * (lipschitzSqBound outDen aBound + 1)))
+    {sc : CurveTrackingScales} (hPos : CurveTrackingScalesPos sc)
+    (hBounds : CurveTrackingBounds T P outNum outDen sc)
     (t1 : Canonical) (tRest : List Canonical)
     (r1 : Fin d → Canonical) (rRest : List (Fin d → Canonical))
     (hLen : rRest.length = tRest.length)
-    (hB : ∀ t ∈ t1 :: tRest, normSq t ≤ aBound)
-    (hG : ∀ t ∈ t1 :: tRest, towerExcMin ≤ normSq ((integralTowerGapPoly T).eval (fun _ => t)))
-    (hDen : ∀ t ∈ t1 :: tRest, outDenMin ≤ normSq (outDen.eval (fun _ => t)))
-    (hRC : ∀ t ∈ t1 :: tRest, resCMin ≤ normSq ((lowestTermDecomp
+    (hB : ∀ t ∈ t1 :: tRest, normSq t ≤ sc.aBound)
+    (hG : ∀ t ∈ t1 :: tRest, sc.towerExcMin ≤ normSq ((integralTowerGapPoly T).eval (fun _ => t)))
+    (hDen : ∀ t ∈ t1 :: tRest, sc.outDenMin ≤ normSq (outDen.eval (fun _ => t)))
+    (hRC : ∀ t ∈ t1 :: tRest, sc.resCMin ≤ normSq ((lowestTermDecomp
       (charPoly (mulMat T (curveResidualElem T P outNum outDen)))
       (charPoly_terms_ne_nil _ basePoly_one_ne_zero)).coeff.eval (fun _ => t)))
-    (hStepsT : AdjacentSteps (fun a b => normSq (b - a) ≤ coeffStep) (t1 :: tRest))
+    (hStepsT : AdjacentSteps (fun a b => normSq (b - a) ≤ sc.coeffStep) (t1 :: tRest))
     (hSpec : ∀ p ∈ List.zip (t1 :: tRest) (r1 :: rRest),
-      (∀ i j : Fin d, i ≠ j → sepMin ≤ normSq (p.2 i - p.2 j)) ∧
+      (∀ i j : Fin d, i ≠ j → sc.sepMin ≤ normSq (p.2 i - p.2 j)) ∧
       (∀ z : BallValue, ApproxEq (evalCurveMonic ringEval P p.1 z)
         (prodFin fun k : Fin d => sub z (ofGaussian (p.2 k)))))
-    (hStepsR : AdjacentSteps (fun u w => ∀ k : Fin d, normSq (w k - u k) ≤ sepMin / 16) (r1 :: rRest))
+    (hStepsR : AdjacentSteps (fun u w => ∀ k : Fin d, normSq (w k - u k) ≤ sc.sepMin / 16) (r1 :: rRest))
     (v : Fin h → BallValue) (hVal : ValidIntegral ringEval T (fun _ => t1) v)
     (k : Fin d)
     (hMatch : ApproxEq (branchOutput T outNum outDen (fun _ => t1) v) (ofGaussian (r1 k))) :
     ApproxEq
       (branchOutput T outNum outDen
         (((t1 :: tRest).map (fun t _ => t)).getLast (by intro h; cases h))
-        (transportChain T hDeg hAB hTExc hDv hStepLe (fun _ => t1) (tRest.map (fun t _ => t))
+        (transportChain T hDeg hPos.aBound hPos.towerExcMin hPos.dvOut hBounds.stepLe
+          (fun _ => t1) (tRest.map (fun t _ => t))
           (fun a ha _ => by
             cases ha with
             | head => exact hB t1 (.head _)
@@ -1246,12 +1393,14 @@ private theorem transportChain_tracks_curve_root {d h r : Nat}
                 exact hG w (.tail _ hw))
           (adjacentSteps_map_cm (fun t _ => t) (fun _ _ h _ => h) hStepsT) v hVal).val)
       (ofGaussian (((r1 :: rRest).getLast (by intro h; cases h)) k)) := by
+  rcases sc with ⟨aBound, towerExcMin, outDenMin, resCMin, sepMin, dvOut, coeffStep⟩
+  rcases hPos with ⟨hAB, hTExc, hDenMin, hResC, hSep, hDv, hCS⟩
   induction tRest generalizing t1 r1 rRest v with
   | nil =>
       cases rRest with
       | nil =>
           change ApproxEq (branchOutput T outNum outDen (fun _ => t1)
-            (transportChain T hDeg hAB hTExc hDv hStepLe (fun _ => t1) [] _ _ _ v hVal).val)
+            (transportChain T hDeg hAB hTExc hDv hBounds.stepLe (fun _ => t1) [] _ _ _ v hVal).val)
             (ofGaussian (r1 k))
           rw [transportChain_nil]
           exact hMatch
@@ -1282,7 +1431,7 @@ private theorem transportChain_tracks_curve_root {d h r : Nat}
         have hInv := Canonical.mul_inv_cancel _ hDen1Ne
         have h3 : ApproxEq (mul (ofGaussian (outDen.eval (fun _ => t1))⁻¹) (ofGaussian (outDen.eval (fun _ => t1))))
             (ofGaussian 1) := by
-          have := ringEval.ofGaussian_mul (outDen.eval (fun _ => t1))⁻¹ (outDen.eval (fun _ => t1))
+          have := ringEval.embedding.ofGaussian_mul (outDen.eval (fun _ => t1))⁻¹ (outDen.eval (fun _ => t1))
           rw [mul_comm, hInv] at this; exact approxEq_symm this
         exact approxEq_trans (BallValue.mul_comm _ _)
           (approxEq_trans (BallValue.mul_assoc _ _ _)
@@ -1293,14 +1442,14 @@ private theorem transportChain_tracks_curve_root {d h r : Nat}
       let s := stepTower T hDeg hAB hTExc hDv (fun _ => t1) (fun _ => t2)
         (fun _ => hB t1 (.head _)) (fun _ => hB t2 (.tail _ (.head _)))
         (hG t1 (.head _)) (hG t2 (.tail _ (.head _)))
-        (fun _ => hStepsT.1.trans hStepLe) v hVal
+        (fun _ => hStepsT.1.trans hBounds.stepLe) v hVal
       have hRes2 : IsZero (evalAlg ringEval T (fun _ => t2) s.val resElem) := by
         have hDiff := evalAlg_sub_normSqLe T resElem hAB hCS.le hDv.le (fun _ => t1) (fun _ => t2)
           (fun _ => hB t1 (.head _)) (fun _ => hB t2 (.tail _ (.head _))) (fun _ => hStepsT.1)
           v s.val hVal s.property.1 (fun i => BallValue.NormSqLe.mono (s.property.2 i) (Basic.min_le_left _ _))
         have hHalf := BallValue.NormSqLe.mono hDiff
           (res_step_lt_gap_cm (one_le_algElemLipA T resElem aBound)
-            (one_le_algElemLipV T resElem aBound) hCSRes hDvRes)
+            (one_le_algElemLipV T resElem aBound) hBounds.csRes hBounds.dvRes)
         apply isZero_of_not_not; intro hNz
         have hGe := algElem_dichotomy T resElem hAB hResC (fun _ => t2)
           (fun _ => hB t2 (.tail _ (.head _))) (hRC t2 (.tail _ (.head _))) s.val s.property.1 hNz
@@ -1316,7 +1465,7 @@ private theorem transportChain_tracks_curve_root {d h r : Nat}
         have hInv := Canonical.mul_inv_cancel _ hDen2Ne
         have h3 : ApproxEq (mul (ofGaussian (outDen.eval (fun _ => t2))⁻¹) (ofGaussian (outDen.eval (fun _ => t2))))
             (ofGaussian 1) := by
-          have := ringEval.ofGaussian_mul (outDen.eval (fun _ => t2))⁻¹ (outDen.eval (fun _ => t2))
+          have := ringEval.embedding.ofGaussian_mul (outDen.eval (fun _ => t2))⁻¹ (outDen.eval (fun _ => t2))
           rw [mul_comm, hInv] at this; exact approxEq_symm this
         exact approxEq_trans (BallValue.mul_comm _ _)
           (approxEq_trans (BallValue.mul_assoc _ _ _)
@@ -1357,13 +1506,14 @@ private theorem transportChain_tracks_curve_root {d h r : Nat}
             approxEq_trans (BallValue.mul_congr (approxEq_refl _) hSubInv)
               (BallValue.mul_sub n1 (ofGaussian d2⁻¹) (ofGaussian d1⁻¹))
           have hTel : ∀ A B C : BallValue, ApproxEq (add (sub A B) (sub B C)) (sub A C) := fun A B C =>
-            approxEq_trans (BallValue.add_congr (ringEval.sub_eq_add_neg A B) (ringEval.sub_eq_add_neg B C))
+            approxEq_trans
+              (BallValue.add_congr (ringEval.arithmetic.sub_eq_add_neg A B) (ringEval.arithmetic.sub_eq_add_neg B C))
               (approxEq_trans (BallValue.add_assoc A (neg B) (add B (neg C)))
                 (approxEq_trans (BallValue.add_congr (approxEq_refl A)
                   (approxEq_trans (approxEq_symm (BallValue.add_assoc (neg B) B (neg C)))
                     (approxEq_trans (BallValue.add_congr (BallValue.neg_add_cancel B) (approxEq_refl _))
-                      (ringEval.zero_add _))))
-                  (approxEq_symm (ringEval.sub_eq_add_neg A C))))
+                      (ringEval.arithmetic.zero_add _))))
+                  (approxEq_symm (ringEval.arithmetic.sub_eq_add_neg A C))))
           exact approxEq_symm (approxEq_trans (BallValue.add_congr h1 h2) (hTel _ _ _))
         have hNumDiff := evalAlg_sub_normSqLe T outNum hAB hCS.le hDv.le (fun _ => t1) (fun _ => t2)
           (fun _ => hB t1 (.head _)) (fun _ => hB t2 (.tail _ (.head _))) (fun _ => hStepsT.1)
@@ -1372,7 +1522,7 @@ private theorem transportChain_tracks_curve_root {d h r : Nat}
             sepMin * outDenMin / 64 := by
           have hA : algElemLipA T outNum aBound * coeffStep ≤ sepMin * outDenMin / 128 := by
             have hPos := rat_pos_of_one_le_cm (one_le_algElemLipA T outNum aBound)
-            have hMul := mul_le_mul_of_nonneg_left_direct hCSOut1 hPos.le
+            have hMul := mul_le_mul_of_nonneg_left_direct hBounds.csOut1 hPos.le
             have hEq : algElemLipA T outNum aBound * ((sepMin * outDenMin) / (128 * algElemLipA T outNum aBound)) =
                 sepMin * outDenMin / 128 := by
               rw [div_eq_mul_inv_direct, div_eq_mul_inv_direct]
@@ -1400,7 +1550,7 @@ private theorem transportChain_tracks_curve_root {d h r : Nat}
             rwa [hEq] at hMul
           have hV : algElemLipV T outNum aBound * dvOut ≤ sepMin * outDenMin / 128 := by
             have hPos := rat_pos_of_one_le_cm (one_le_algElemLipV T outNum aBound)
-            have hMul := mul_le_mul_of_nonneg_left_direct hDvOut hPos.le
+            have hMul := mul_le_mul_of_nonneg_left_direct hBounds.dvOut hPos.le
             have hEq : algElemLipV T outNum aBound * ((sepMin * outDenMin) / (128 * algElemLipV T outNum aBound)) =
                 sepMin * outDenMin / 128 := by
               rw [div_eq_mul_inv_direct, div_eq_mul_inv_direct]
@@ -1511,7 +1661,7 @@ private theorem transportChain_tracks_curve_root {d h r : Nat}
                     add_le_add_direct (lipschitzSqBound_nonneg _ (rat_nonneg_of_one_le_cm hAB)) (le_refl _))
             have hDenP : 0 < 64 * algElemBound T outNum aBound * (lipschitzSqBound outDen aBound + 1) :=
               mul_pos_direct (mul_pos_direct (by decide +kernel) hBPos) hL1Pos
-            have hMul := mul_le_mul_of_nonneg_left_direct hCSOut2
+            have hMul := mul_le_mul_of_nonneg_left_direct hBounds.csOut2
               (mul_pos_direct hBPos hL1Pos).le
             have hCancel1 : (algElemBound T outNum aBound * (lipschitzSqBound outDen aBound + 1)) *
                 ((sepMin * (outDenMin * outDenMin)) /
@@ -1590,7 +1740,7 @@ private theorem transportChain_tracks_curve_root {d h r : Nat}
                   (ofGaussian (r2 j - r2 k)) := by
                 have hA1 : ApproxEq (sub (ofGaussian (r2 j)) (ofGaussian (r1 k))) (ofGaussian (r2 j - r1 k)) :=
                   approxEq_symm (ofGaussian_sub_cm (r2 j) (r1 k))
-                have hA2 := approxEq_symm (ringEval.ofGaussian_add (r2 j - r1 k) (r1 k - r2 k))
+                have hA2 := approxEq_symm (ringEval.embedding.ofGaussian_add (r2 j - r1 k) (r1 k - r2 k))
                 have hR : (r2 j - r1 k) + (r1 k - r2 k) = r2 j - r2 k := by ring1
                 rw [hR] at hA2
                 exact approxEq_trans (BallValue.add_congr hA1 (approxEq_refl _)) hA2
@@ -1622,18 +1772,18 @@ private theorem transportChain_tracks_curve_root {d h r : Nat}
       rw [hJk] at hjMatch
       change ApproxEq (branchOutput T outNum outDen
           (((fun _ => t1) :: (fun _ => t2) :: tTail.map (fun t _ => t)).getLast (by intro h; cases h))
-          (transportChain T hDeg hAB hTExc hDv hStepLe (fun _ => t1)
+          (transportChain T hDeg hAB hTExc hDv hBounds.stepLe (fun _ => t1)
             ((fun _ => t2) :: tTail.map (fun t _ => t)) _ _ _ v hVal).val)
         (ofGaussian (((r1 :: r2 :: rTail).getLast (by intro h; cases h)) k))
       rw [transportChain_cons]
-      exact ih t2 r2 rTail (Nat.succ.inj hLen)
+      exact ih t2 r2 rTail (Nat.succ.inj hLen) s.val s.property.1 hjMatch
         (fun t ht => hB t (.tail _ ht))
         (fun t ht => hG t (.tail _ ht))
         (fun t ht => hDen t (.tail _ ht))
         (fun t ht => hRC t (.tail _ ht))
         hStepsT.2
         (fun p hp => hSpec p (.tail _ hp))
-        hStepsR.2 s.val s.property.1 hjMatch
+        hStepsR.2
 
 private theorem action_generated_zero_all_id {d : Nat} (perms : Fin 0 → Bijection d d) :
     ∀ (p : Bijection d d), (Action.generated perms).contains p →
@@ -1811,11 +1961,11 @@ private theorem curve_radical_formula_monodromy_core {d h m' : Nat}
           (ofGaussian (outDen.eval (fun _ => t0))⁻¹) val0)
         have h5 : ApproxEq (mul (ofGaussian (outDen.eval (fun _ => t0)))
             (ofGaussian (outDen.eval (fun _ => t0))⁻¹)) (ofGaussian 1) := by
-          have := ringEval.ofGaussian_mul (outDen.eval (fun _ => t0)) (outDen.eval (fun _ => t0))⁻¹
+          have := ringEval.embedding.ofGaussian_mul (outDen.eval (fun _ => t0)) (outDen.eval (fun _ => t0))⁻¹
           rw [hInv] at this; exact approxEq_symm this
         exact approxEq_trans h1
           (approxEq_trans h2 (approxEq_trans h3 (approxEq_trans h4
-            (approxEq_trans (BallValue.mul_congr h5 (approxEq_refl _)) (ringEval.one_mul val0)))))
+            (approxEq_trans (BallValue.mul_congr h5 (approxEq_refl _)) (ringEval.arithmetic.one_mul val0)))))
       have hHeadPair : (t0, roots0) ∈ List.zip (loops 0).vertices (loops 0).tracked := by
         have htH := (loops 0).starts_t
         have hrH := (loops 0).starts_roots
@@ -1853,7 +2003,7 @@ private theorem curve_radical_formula_monodromy_core {d h m' : Nat}
               have hInv := Canonical.mul_inv_cancel _ den0Ne
               have h3 : ApproxEq (mul (ofGaussian (outDen.eval (fun _ => t0))⁻¹)
                   (ofGaussian (outDen.eval (fun _ => t0)))) (ofGaussian 1) := by
-                have := ringEval.ofGaussian_mul (outDen.eval (fun _ => t0))⁻¹ (outDen.eval (fun _ => t0))
+                have := ringEval.embedding.ofGaussian_mul (outDen.eval (fun _ => t0))⁻¹ (outDen.eval (fun _ => t0))
                 rw [mul_comm, hInv] at this; exact approxEq_symm this
               exact approxEq_trans (BallValue.mul_comm _ _)
                 (approxEq_trans (BallValue.mul_assoc _ _ _)
@@ -1899,7 +2049,7 @@ private theorem curve_radical_formula_monodromy_core {d h m' : Nat}
                   have hInv := Canonical.mul_inv_cancel _ (outDenDiv (fun _ => t0) hEelim0)
                   have h3 : ApproxEq (mul (ofGaussian (outDen.eval (fun _ => t0))⁻¹)
                       (ofGaussian (outDen.eval (fun _ => t0)))) (ofGaussian 1) := by
-                    have := ringEval.ofGaussian_mul (outDen.eval (fun _ => t0))⁻¹ (outDen.eval (fun _ => t0))
+                    have := ringEval.embedding.ofGaussian_mul (outDen.eval (fun _ => t0))⁻¹ (outDen.eval (fun _ => t0))
                     rw [mul_comm, hInv] at this; exact approxEq_symm this
                   exact approxEq_trans (BallValue.mul_comm _ _)
                     (approxEq_trans (BallValue.mul_assoc _ _ _)
@@ -2058,10 +2208,13 @@ private theorem curve_radical_formula_monodromy_core {d h m' : Nat}
                             some (fun _ => t0) at h
                           rw [hGL] at h; injection h
                         have hTr := transportChain_tracks_curve_root T hDeg P outNum outDen
-                          hAB hTExcPos hDenMinPos hResCMinPos hSepMinPos hDvPos hCSPos hStepReq
-                          (Basic.min_le_left _ _) ((Basic.min_le_left cs1 cs2).trans (Basic.min_le_right _ _))
-                          (Basic.min_le_right _ _) ((Basic.min_le_right cs1 cs2).trans (Basic.min_le_left _ _))
-                          ((Basic.min_le_right cs1 cs2).trans (Basic.min_le_right _ _))
+                          (sc := ⟨aBound, towerExcMin, outDenMin, resCMin, sepMin, dvOut, coeffStep⟩)
+                          ⟨hAB, hTExcPos, hDenMinPos, hResCMinPos, hSepMinPos, hDvPos, hCSPos⟩
+                          ⟨hStepReq, Basic.min_le_left _ _,
+                            (Basic.min_le_left cs1 cs2).trans (Basic.min_le_right _ _),
+                            Basic.min_le_right _ _,
+                            (Basic.min_le_right cs1 cs2).trans (Basic.min_le_left _ _),
+                            (Basic.min_le_right cs1 cs2).trans (Basic.min_le_right _ _)⟩
                           tx tTail rx rTail hLen
                           (fun t ht => (loops g).bounded t (hV ▸ ht))
                           (fun t ht => by

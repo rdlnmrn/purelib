@@ -1,6 +1,9 @@
 module
 
-public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.GreenCartesian
+public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.ChordConnectorTerminal
+public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.Area
+public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod.Quadrature
+import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.GreenCartesian
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Filling
 import Purelib.Geometry.Plane.Point.RationalMap.Affine
 import Purelib.Geometry.Plane.RationalForm.Green.Directed
@@ -11,7 +14,7 @@ import Purelib.Tactic.Ring
 import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.GreenChart
 import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.ChordRetag
 import Purelib.Geometry.Rational.Box.Polynomial.Rational.Source.Variation
-import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Filling.Side
+public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Filling.Side
 
 /-! # Signed Green readings on original physical rectangles -/
 

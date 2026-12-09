@@ -413,10 +413,15 @@ private theorem normalized_polynomial : normalized.polynomial = polynomial := by
 /-- The actual minimal pole order is one. -/
 private theorem normalized_pole : normalized.poleOrder = 1 := by decide +kernel
 
+set_option genInjectivity false in
 /-- Retain a comparison with its same original dependent boundary paths and clearance. -/
-private abbrev PolynomialResult (source : CoefficientPolynomial) :=
-  Σ paths : Boundary.Substitutions source, Σ clearance : Boundary.Clearance paths,
-    PolynomialComparison paths clearance
+private structure PolynomialResult (source : CoefficientPolynomial) where
+  /-- Boundary substitutions for the source polynomial. -/
+  paths : Boundary.Substitutions source
+  /-- Boundary clearance certificate on those substitutions. -/
+  clearance : Boundary.Clearance paths
+  /-- Polynomial comparison retained for those paths and clearance. -/
+  comparison : PolynomialComparison paths clearance
 
 /-- Inspect the actual complete quadratic companion and full Hermite reconstruction, including both outside modes. -/
 private def fullBasis {source opposite : CoefficientPolynomial}
@@ -476,13 +481,16 @@ basis, and its empty selected boundary has one genuine complementary vector.
 public def run {paths : Boundary.Substitutions polynomial} {clearance : Boundary.Clearance paths}
     (original : PolynomialComparison paths clearance) : IO Unit := do
   System.IO.println "Public irrational Toeplitz: original complete geometry retained; preparing actual ledger."
-  let source : PolynomialResult polynomial := ⟨paths, clearance, original⟩
+  let source : PolynomialResult polynomial :=
+    { paths := paths, clearance := clearance, comparison := original }
   let transferred : PolynomialResult normalized.polynomial := normalized_polynomial.symm ▸ source
-  let circle := Polynomial.Laurent.Circle.Comparison.ofPolynomial normalized transferred.1 transferred.2.1
-    transferred.2.2 (PolynomialComparison.restore transferred.2.2)
+  let circle := Polynomial.Laurent.Circle.Comparison.ofPolynomial normalized
+    transferred.paths transferred.clearance transferred.comparison
+    (PolynomialComparison.restore transferred.comparison)
   let result := Polynomial.Laurent.Toeplitz.Comparison.ofCircle circle
-    (Polynomial.Laurent.Circle.Comparison.ofPolynomial_eq_prepare normalized transferred.1 transferred.2.1
-      transferred.2.2 (PolynomialComparison.restore transferred.2.2))
+    (Polynomial.Laurent.Circle.Comparison.ofPolynomial_eq_prepare normalized
+      transferred.paths transferred.clearance transferred.comparison
+      (PolynomialComparison.restore transferred.comparison))
   unless normalized.poleOrder == 1 && result.circle.polynomial.inventory.insideCount == 0 &&
       result.circle.polynomial.inventory.outsideCount == 2 && result.index == 1 &&
       result.circle.reading.winding == -1 do

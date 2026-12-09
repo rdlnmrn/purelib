@@ -56,8 +56,8 @@ private def readbacks : Bool :=
             checked.val = actual ∧ actual = observed.cornerAtInTurns (slot index) ∧ 0 < checked.val)
         | _ => false
       decide (indices.length = 4 ∧ splits.length = 1 ∧ observed.areaInTurns = 0 ∧
-        grouped.side 0 + grouped.side 1 + grouped.side 2 = observed.smooth / observed.period ∧
-        grouped.corner 0 + grouped.corner 1 + grouped.corner 2 = observed.corners / observed.period) &&
+        grouped.side 0 + grouped.side 1 + grouped.side 2 = observed.totals.smooth / observed.period ∧
+        grouped.corner 0 + grouped.corner 1 + grouped.corner 2 = observed.totals.corners / observed.period) &&
         splits.all checkSplit && (List.ofFn fun vertex : Fin 3 => vertex).all checkVertex
     | _ => false
   | _ => false

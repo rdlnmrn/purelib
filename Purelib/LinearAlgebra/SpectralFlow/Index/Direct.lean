@@ -19,6 +19,7 @@ import Purelib.Polynomial.Winding.Circle.Comparison
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.LinearAlgebra.Matrix.Hermitian.Coercivity.Determinant
 
 /-!
 # Direct non-diagonalized matrix Laurent suspension bridge
@@ -53,7 +54,6 @@ open Purelib.LinearAlgebra.Matrix (matrixOfFn matrixOfFn_apply)
 open Purelib.LinearAlgebra.Matrix.Multiplication (matrixVector matrixVector_apply scaleIdentity scaleIdentity_apply)
 open Purelib.LinearAlgebra.Matrix.Determinant.Laplace
 open Purelib.LinearAlgebra.Matrix.Hermitian
-open Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization (EndpointClear)
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.LinearAlgebra.Gaussian
 open Purelib.LinearAlgebra.SpectralFlow
@@ -1134,17 +1134,6 @@ theorem directSuspension_homotopic_right {n : Nat} {A B1 B2 : SquareMatrix Canon
 
 /-! ## Exact boundary index on sign-diagonal matrices -/
 
-/-- Exact determinant of a 1×1 scalar matrix. -/
-private theorem scalarDeterminant_one (M : SquareMatrix Canonical 1) :
-    scalarDeterminant 1 M = M 0 0 := by
-  have hDiag : M = scalarDiag (fun _ : Fin 1 => M 0 0) := by
-    apply SquareMatrix.matrix_ext; intro r c
-    match r, c with
-    | ⟨0, _⟩, ⟨0, _⟩ => unfold scalarDiag; rw [matrixOfFn_apply, ite_eq_left rfl]; rfl
-  rw [hDiag, scalarDeterminant_scalarDiag]
-  change M 0 0 * 1 = M 0 0
-  exact mul_one _
-
 /-- Scaling both vectors by a unit-circle power `z^k` preserves their real inner product. -/
 private theorem realDot_mul_unit_pow (k : Nat) (z w1 w2 : Canonical) (hUnit : z.normSq = 1) :
     (z ^ k * w1).re * (z ^ k * w2).re + (z ^ k * w1).im * (z ^ k * w2).im =
@@ -1408,7 +1397,7 @@ private theorem isolated_start_zero_eq_zero {n : Nat} :
       (piece.eval_hermitian chain.headHermitian startPoint)).signCounts.zero = 0
   | _, _, .single _ _, _, _, _, .single _ _ seg => seg.start_zero_eq_zero
   | _, _, .cons _ _ _ _ _, _, _, _, .clearJoin _ _ headSeg _ => headSeg.start_zero_eq_zero
-  | _, _, .cons _ _ _ _ _, _, _, _, .singularJoin _ _ _ _ _ headSeg _ => headSeg.start_zero_eq_zero
+  | _, _, .cons _ _ _ _ _, _, _, _, .singularJoin _ _ _ _ headSeg _ => headSeg.start_zero_eq_zero
 
 /-- Every `IsolatedPathInventoryFrom` has zero Hermitian nullity at its final endpoint. -/
 private theorem isolated_stop_zero_eq_zero {n : Nat}
@@ -1420,7 +1409,7 @@ private theorem isolated_stop_zero_eq_zero {n : Nat}
   induction inv with
   | single _ _ seg => exact seg.stop_zero_eq_zero
   | clearJoin _ _ _ _ ih => exact ih
-  | singularJoin _ _ _ _ _ _ _ ih => exact ih
+  | singularJoin _ _ _ _ _ _ ih => exact ih
 
 set_option genInjectivity false in
 /-- Retained direct non-diagonalized matrix Laurent suspension model for endpoint-clear

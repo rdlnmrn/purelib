@@ -60,7 +60,7 @@ attribute [local instance high] SubNegMonoid.toNeg in
 
 The explicit inverse-negation law makes this identity valid without a nonzero-denominator hypothesis. -/
 theorem div_neg (a b : K) : a / -b = -(a / b) := by
-  let : SubNegZeroMonoid K := Group.Negation.subNegZeroMonoid
+  let _ : SubNegZeroMonoid K := Group.Negation.subNegZeroMonoid
   rw [ExplicitField.div_eq_mul_inv, ExplicitField.inv_neg,
     ExplicitField.div_eq_mul_inv]
   ring1

@@ -131,7 +131,7 @@ example (cached : PrimitiveTarget bounds original count) (index : Nat) (numerato
       (let inverse := cached.patch.base.refine index
        let powers := OddPowers.build inverse.value
        let common := PrimitiveModel.ofModel cached.patch index numerator inverse rfl
-       ⟨⟨inverse, rfl⟩, ⟨powers, rfl⟩, ⟨common, rfl⟩⟩) :=
+       ⟨inverse, rfl, powers, rfl, common, rfl⟩) :=
   scalarModels_default bounds cached index numerator
 
 /-- The full original zero-pair precision factory, including all five retained caches, remains unchanged. -/
@@ -152,7 +152,7 @@ example (cached : PrimitiveTarget bounds original count)
        let taylor := Search.Selection.build scale
          (ScalarModels.taylorScale_nonnegative bounds models initial horner rfl)
          selected.2.stage (target / 2) (Fraction.Order.Field.div_pos_direct positive (by decide +kernel))
-       ⟨⟨selected, rfl⟩, models, ⟨horner, rfl⟩, ⟨scale, rfl⟩, taylor⟩) :=
+       ⟨selected, rfl, models, horner, rfl, scale, rfl, taylor⟩) :=
   ScalarModels.precision_default bounds cached initial modelFloor scalarFloor target positive
 
 /-- Supplying the complete original factors and primitive retains their whole original values for any odd index. -/
@@ -286,7 +286,7 @@ def sixLayerSamples (retained : Anchored bounds original count)
       DependentVector (fun _channel : Fin 6 => Canonical) :=
   let bank := CoefficientRequests.layerBank bounds retained preparedSource cache forms initial span_eq proper
     modelFloor scalarFloor target positive sourceAccuracy
-  let layers := bank.2.2.2.2.val
+  let layers := bank.output
   let firstSample := (layers.get 0).model.integralSample
   let samples := DependentVector.ofFn (Fin.cases firstSample
     (fun channel => (layers.get channel.succ).model.integralSample))
@@ -307,11 +307,11 @@ example (retained : Anchored bounds original count)
     (sourceAccuracy : AccuracyRequest)
     (bank : CoefficientRequests.LayerBank bounds retained preparedSource cache forms initial
       modelFloor scalarFloor target positive sourceAccuracy)
-    (ordinal : Fin bank.2.2.1.val.pieces.length) (channel : Fin 6) :
-    let row := DependentProduct.get bank.2.2.1.val.pieces bank.2.2.2.1 ordinal
-    (row.2.2.2.get channel).1.val.primitiveResidual (bank.1.2.2.val.get channel).coefficient <
+    (ordinal : Fin bank.baseLayer.pieces.length) (channel : Fin 6) :
+    let row := DependentProduct.get bank.baseLayer.pieces bank.rows ordinal
+    (row.acquired.cells.get channel).1.val.primitiveResidual (bank.prepared.primitives.get channel).coefficient <
       ScalarModels.coefficientTarget initial target := by
-  exact ((DependentProduct.get bank.2.2.1.val.pieces bank.2.2.2.1 ordinal).2.2.2.get channel).2.property.1
+  exact ((DependentProduct.get bank.baseLayer.pieces bank.rows ordinal).acquired.cells.get channel).2.property.1
 
 /-- All six actual requests forward the same complete root, shared reading and whole numerical Comparison.
 
@@ -328,12 +328,12 @@ example (retained : Anchored bounds original count)
     (sourceAccuracy : AccuracyRequest)
     (bank : CoefficientRequests.LayerBank bounds retained preparedSource cache forms initial
       modelFloor scalarFloor target positive sourceAccuracy)
-    (ordinal : Fin bank.2.2.1.val.pieces.length) (channel : Fin 6) :
-    let row := DependentProduct.get bank.2.2.1.val.pieces bank.2.2.2.1 ordinal
-    let request := (row.2.2.2.get channel).2.val
-    request.1 = row.2.2.1.1 ∧ HEq request.2.1 row.2.2.1.2.1 ∧
-      HEq request.2.2.val row.2.2.1.2.2.val := by
-  exact ((DependentProduct.get bank.2.2.1.val.pieces bank.2.2.2.1 ordinal).2.2.2.get channel).2.property.2
+    (ordinal : Fin bank.baseLayer.pieces.length) (channel : Fin 6) :
+    let row := DependentProduct.get bank.baseLayer.pieces bank.rows ordinal
+    let request := (row.acquired.cells.get channel).2.val
+    request.root = row.acquired.rootRequest.root ∧ HEq request.shared row.acquired.rootRequest.shared ∧
+      HEq request.comparison row.acquired.rootRequest.comparison := by
+  exact ((DependentProduct.get bank.baseLayer.pieces bank.rows ordinal).acquired.cells.get channel).2.property.2
 
 /-- The actual retained initial Piece has the same complete cache when viewed at its identical original budget.
 
@@ -366,9 +366,9 @@ def cachedSixRequests (retained : Anchored bounds original count)
         modelFloor scalarFloor target positive sourceAccuracy,
       {_paid : CoefficientRequests.LayerBank.Requests bounds bank //
         ∀ channel : Fin 6,
-          Norm.Basic.normSq ((bank.2.1.val.get channel).2.models.common.primitive.value.eval
+          Norm.Basic.normSq ((bank.selected.get channel).2.models.common.primitive.value.eval
               (coordinate site parameter 2 quarter (by decide +kernel) last) -
-            (bank.2.1.val.get channel).2.models.common.primitive.value.eval
+            (bank.selected.get channel).2.models.common.primitive.value.eval
               (coordinate site parameter 2 quarter (by decide +kernel) first) -
             (CoefficientRequests.LayerBank.layer bounds bank channel).model.integralSample) < target} := by
   let bank := CoefficientRequests.layerBank bounds retained preparedSource cache forms initial span_eq proper
@@ -453,12 +453,17 @@ def cachedLaterLayers (retained : Anchored bounds original count)
     Σ bank : CoefficientRequests.LayerBank bounds retained preparedSource cache forms initial
         modelFloor scalarFloor target positive sourceAccuracy depthFloor,
     {_requests : CoefficientRequests.LayerBank.Requests bounds bank //
-      bank.1 = prepared ∧ HEq bank.2.1 selected ∧
-        depthFloor ≤ CoefficientRequests.Precisions.depth bounds bank.2.1.val depthFloor ∧
+      bank.prepared = prepared ∧
+        HEq (⟨bank.selected, bank.selected_eq⟩ :
+          {actual : CoefficientRequests.Precisions bounds retained.target forms initial
+              modelFloor scalarFloor target positive //
+            actual = CoefficientRequests.precisions bounds retained.target cache forms initial
+              modelFloor scalarFloor target positive sourceAccuracy bank.prepared}) selected ∧
+        depthFloor ≤ CoefficientRequests.Precisions.depth bounds bank.selected depthFloor ∧
         ∀ channel : Fin 6,
-          Norm.Basic.normSq ((bank.2.1.val.get channel).2.models.common.primitive.value.eval
+          Norm.Basic.normSq ((bank.selected.get channel).2.models.common.primitive.value.eval
               (coordinate site parameter 2 quarter (by decide +kernel) last) -
-            (bank.2.1.val.get channel).2.models.common.primitive.value.eval
+            (bank.selected.get channel).2.models.common.primitive.value.eval
               (coordinate site parameter 2 quarter (by decide +kernel) first) -
             (CoefficientRequests.LayerBank.layer bounds bank channel).model.integralSample) < target} := by
   let bank := CoefficientRequests.layerBank bounds retained preparedSource cache forms initial span_eq proper
@@ -469,7 +474,7 @@ def cachedLaterLayers (retained : Anchored bounds original count)
       modelFloor scalarFloor target positive sourceAccuracy prepared selected depthFloor,
     CoefficientRequests.layerBank_precisions bounds retained preparedSource cache forms initial span_eq proper
       modelFloor scalarFloor target positive sourceAccuracy prepared selected depthFloor,
-    CoefficientRequests.Precisions.floor_le_depth bounds bank.2.1.val depthFloor,
+    CoefficientRequests.Precisions.floor_le_depth bounds bank.selected depthFloor,
     fun channel => CoefficientRequests.LayerBank.accurate bounds bank requests span_eq channel⟩
 
 /-- The zero supplied depth preserves the complete former constructor on every original supplied preparation.

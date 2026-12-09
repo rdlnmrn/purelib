@@ -124,39 +124,49 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     Face.DomainBanks.FaceDomainBank lifted.frames base.faces.regulars}
 
 set_option genInjectivity false in
+/-- Count, slope, error-coefficient and allowance-payment laws for `PairedCapRequest`. -/
+structure PairedCapRequestLaws (first : ExteriorProgram.AllSurfacePreparation regular domains differential)
+    (last : ExteriorProgram.AllSurfacePreparation regular domains other)
+    (target : Fraction.Rational) (count : Nat) (slope coefficient allowance : Fraction.Rational) : Prop where
+  /-- The count equals the complete original first occurrence-list length. -/
+  count_eq : count = first.occurrences.length
+  /-- The common slope is the maximum of their exact original source maxima. -/
+  slope_eq : slope = max
+    (SurfaceRequests.AllSurfacePreparation.sourceMaximum first.occurrences)
+    (SurfaceRequests.AllSurfacePreparation.sourceMaximum last.occurrences)
+  /-- The coefficient is sixteen times the fourth power of the count times twice the sum of the common slope and one. -/
+  coefficient_eq : coefficient = 16 * (count : Fraction.Rational)^4 * (2 * (slope + 1))
+  /-- The cached polygon-error coefficient is nonnegative. -/
+  coefficient_nonnegative : 0 ≤ coefficient
+  /-- The accuracy divides the target by one plus the retained error coefficient. -/
+  allowance_eq : allowance = target / (coefficient + 1)
+  /-- The allocated common cap accuracy is strictly positive. -/
+  positive : 0 < allowance
+  /-- The retained error coefficient times the allocated accuracy is strictly below the target. -/
+  paid : coefficient * allowance < target
+
+set_option genInjectivity false in
 /-- A paid comparison request for the complete original two-differential cap-total polygons.
 
 The retained occurrence count and two source slopes determine one positive allowance. Both original cap requests retain
 their own geometry and share that allowance and stage floor. -/
-structure PairedCapRequest (first :
-  ExteriorProgram.AllSurfacePreparation
-  regular domains differential)
-    (last :
-      ExteriorProgram.AllSurfacePreparation
-      regular domains other) (target : Fraction.Rational) (floor : Nat) where
-  /-- The cached occurrence count of the first original cap preparation. -/ count : Nat
-  /-- The count equals the complete original first occurrence-list length. -/ count_eq : count =
-    first.occurrences.length
-  /-- The cached common source-slope bound for the two original preparations. -/ slope : Fraction.Rational
-  /-- The common slope is the maximum of their exact original source maxima. -/ slope_eq : slope = max
-    (SurfaceRequests.AllSurfacePreparation.sourceMaximum first.occurrences)
-    (SurfaceRequests.AllSurfacePreparation.sourceMaximum last.occurrences)
-  /-- The cached count-and-slope coefficient in the paired polygon error estimate. -/ coefficient : Fraction.Rational
-  /-- The coefficient is sixteen times the fourth power of the count times twice the sum of the common slope and one. -/
-    coefficient_eq : coefficient = 16 * (count : Fraction.Rational)^4 * (2 * (slope + 1))
-  /-- The cached polygon-error coefficient is nonnegative. -/ coefficient_nonnegative : 0 ≤ coefficient
-  /-- The shared positive local accuracy allocated to both cap requests. -/ allowance : Fraction.Rational
-  /-- The accuracy divides the target by one plus the retained error coefficient. -/ allowance_eq : allowance = target /
-    (coefficient + 1)
-  /-- The allocated common cap accuracy is strictly positive. -/ positive : 0 < allowance
-  /-- The retained error coefficient times the allocated accuracy is strictly below the target. -/ paid : coefficient *
-    allowance < target
-  /-- The original first cap request paid at the common allowance. -/ left :
-    Request first allowance target
-    floor
-  /-- The original second cap request paid at the same allowance. -/ right :
-    Request last allowance target
-    floor
+structure PairedCapRequest (first : ExteriorProgram.AllSurfacePreparation regular domains differential)
+    (last : ExteriorProgram.AllSurfacePreparation regular domains other)
+    (target : Fraction.Rational) (floor : Nat) where
+  /-- The cached occurrence count of the first original cap preparation. -/
+  count : Nat
+  /-- The cached common source-slope bound for the two original preparations. -/
+  slope : Fraction.Rational
+  /-- The cached count-and-slope coefficient in the paired polygon error estimate. -/
+  coefficient : Fraction.Rational
+  /-- The shared positive local accuracy allocated to both cap requests. -/
+  allowance : Fraction.Rational
+  /-- The original first cap request paid at the common allowance. -/
+  left : Request first allowance target floor
+  /-- The original second cap request paid at the same allowance. -/
+  right : Request last allowance target floor
+  /-- Count, slope, error-coefficient and allowance-payment laws for this paired request. -/
+  laws : PairedCapRequestLaws first last target count slope coefficient allowance
 
 constructive_injectivity PairedCapRequest
 
@@ -167,6 +177,43 @@ variable {first :
   {last :
     ExteriorProgram.AllSurfacePreparation
     regular domains other} {target : Fraction.Rational} {floor : Nat}
+
+/-- The count equals the complete original first occurrence-list length. -/
+theorem count_eq (allocated : PairedCapRequest first last target floor) :
+    allocated.count = first.occurrences.length :=
+  allocated.laws.count_eq
+
+/-- The common slope is the maximum of their exact original source maxima. -/
+theorem slope_eq (allocated : PairedCapRequest first last target floor) :
+    allocated.slope = max
+      (SurfaceRequests.AllSurfacePreparation.sourceMaximum first.occurrences)
+      (SurfaceRequests.AllSurfacePreparation.sourceMaximum last.occurrences) :=
+  allocated.laws.slope_eq
+
+/-- The coefficient is sixteen times the fourth power of the count times twice the sum of the common slope and one. -/
+theorem coefficient_eq (allocated : PairedCapRequest first last target floor) :
+    allocated.coefficient = 16 * (allocated.count : Fraction.Rational)^4 * (2 * (allocated.slope + 1)) :=
+  allocated.laws.coefficient_eq
+
+/-- The cached polygon-error coefficient is nonnegative. -/
+theorem coefficient_nonnegative (allocated : PairedCapRequest first last target floor) :
+    0 ≤ allocated.coefficient :=
+  allocated.laws.coefficient_nonnegative
+
+/-- The accuracy divides the target by one plus the retained error coefficient. -/
+theorem allowance_eq (allocated : PairedCapRequest first last target floor) :
+    allocated.allowance = target / (allocated.coefficient + 1) :=
+  allocated.laws.allowance_eq
+
+/-- The allocated common cap accuracy is strictly positive. -/
+theorem positive (allocated : PairedCapRequest first last target floor) :
+    0 < allocated.allowance :=
+  allocated.laws.positive
+
+/-- The retained error coefficient times the allocated accuracy is strictly below the target. -/
+theorem paid (allocated : PairedCapRequest first last target floor) :
+    allocated.coefficient * allocated.allowance < target :=
+  allocated.laws.paid
 
 /-- Construct both original cap requests with one allowance paying their complete paired-total error.
 
@@ -205,11 +252,10 @@ is sampled. -/
       coefficientIncrease allowancePositive
     exact increase.trans_eq ((Fraction.Field.mul_comm _ _).trans
       (Fraction.Field.div_mul_cancel_of_ne target (coefficient + 1) denominatorPositive.ne'))
-  exact ⟨count, rfl, slope, rfl, coefficient, rfl, nonnegative, allowance, rfl, allowancePositive, paid,
-    Request.build first allowance
-      target allowancePositive positive floor,
-    Request.build last allowance
-      target allowancePositive positive floor⟩
+  exact ⟨count, slope, coefficient, allowance,
+    Request.build first allowance target allowancePositive positive floor,
+    Request.build last allowance target allowancePositive positive floor,
+    ⟨rfl, rfl, rfl, nonnegative, rfl, allowancePositive, paid⟩⟩
 
 /-- The common stage threshold for the two retained cap requests. -/
 @[expose] def index (allocated : PairedCapRequest first

@@ -5,7 +5,7 @@ public import Purelib.Approximation.Gaussian.Name.RealInterval
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
 public import Purelib.Approximation.Gaussian.Name.Coherent.RealProjection
-public import Purelib.Approximation.Gaussian.Geometric.Coherent.Tail
+import Purelib.Approximation.Gaussian.Geometric.Coherent.Tail
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity

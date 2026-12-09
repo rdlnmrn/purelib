@@ -14,7 +14,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
-public import Purelib.Integration.Polynomial.Gaussian.Path.Primitive
+import Purelib.Integration.Polynomial.Gaussian.Path.Primitive
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 
 public import Purelib.Riemann.Readings.UniformPreparedRequests
@@ -32,7 +32,6 @@ import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic

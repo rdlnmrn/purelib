@@ -2,7 +2,7 @@ module
 
 public import Purelib.Approximation.Gaussian.Observation.Cursor.Transcript
 public import Purelib.Approximation.Gaussian.Observation.Observer
-import Purelib.Computation.Machine.Numerical
+import Purelib.Approximation.Gaussian.Observation.Machine.Numerical
 import Purelib.Computation.Query.Computation
 import Purelib.Data.CCL.Transducer.Machine.Code
 

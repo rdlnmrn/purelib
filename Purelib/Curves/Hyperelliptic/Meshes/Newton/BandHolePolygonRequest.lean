@@ -17,7 +17,7 @@ import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Riemann.RootContinuation.NewtonBandWindowCircuits
 import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
-public import Purelib.Topology.Surface.Boundary.PolarizedWordArea
+public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.Faces
@@ -25,7 +25,7 @@ import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.LiftedBoundary
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.CanonicalEdgeValues
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearIdentity
+public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearIdentity
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.TrianglePrimitiveReadings
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Topology.Mesh.RetracingWords
@@ -95,7 +95,7 @@ open Purelib.Topology.Mesh
 
 open Purelib.Topology.Polygon
 
-open Purelib.Topology.Surface.Boundary.PolarizedWordArea
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea
 
 public section
 

@@ -180,7 +180,7 @@ public def assign (continued : Continuation census) {next : Point Rational}
   exact census.assign point inside
     ((show (0 : Rational) = 0 + 0 by ring1).trans_le (Arithmetic.add_le_add_direct nonnegative driftNonneg)) full
     (system.residualWithin_of_rayChange _ (continued.pivot.range.abs_le_magnitude (continued.pivot.contains inside))
-      continued.pivot.range.magnitude_nonneg continued.radius_pos.le offsets.1 offsets.2 residual)
+      offsets.1 offsets.2 residual)
 
 /-- An exact root in the original source box receives the same unique original named index. -/
 public def assignZero (continued : Continuation census) {next : Point Rational}

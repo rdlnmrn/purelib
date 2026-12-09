@@ -3,7 +3,6 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Collar.Cofactor
 public import Purelib.Riemann.RootContinuation.SquareRootProvenance.Tail
 import Purelib.Data.Gaussian.Norm.Parallelogram
-import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial
 import Purelib.Data.Rat.Interval.Unit.Clamp
 import Purelib.Data.Gaussian.Field
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
@@ -58,7 +57,7 @@ theorem sample_unit (inside : 0 ≤ time ∧ time ≤ 1) (index : Nat) :
       (Twist.phase (time * Interval.Unit.clamp (height.sample index).re)).unit
 
 /-- Enclose the GIVEN forward name by its SAME retained phase program and exact unit sample law. -/
-def forwardEnclosure (inside : 0 ≤ time ∧ time ≤ 1) : Enclosure names.2.val.1 where
+def forwardEnclosure (inside : 0 ≤ time ∧ time ≤ 1) : Enclosure names.2.val.forward where
   source := names.1.val
   equivalent := NamedEquivalent.transport (congrArg CoherentNamed.name names.2.property.1.symm) rfl
     (NamedEquivalent.refl _)
@@ -69,7 +68,7 @@ def forwardEnclosure (inside : 0 ≤ time ∧ time ≤ 1) : Enclosure names.2.va
     exact (names.sample_unit inside index).le
 
 /-- Enclose the GIVEN backward name by conjugation of the SAME retained phase program. -/
-def backwardEnclosure (inside : 0 ≤ time ∧ time ≤ 1) : Enclosure names.2.val.2.1 where
+def backwardEnclosure (inside : 0 ≤ time ∧ time ≤ 1) : Enclosure names.2.val.backward where
   source := names.1.val.conj
   equivalent := NamedEquivalent.transport (congrArg CoherentNamed.name names.2.property.2.symm) rfl
     (NamedEquivalent.refl _)
@@ -104,7 +103,7 @@ theorem square_parameter_bound (site : Fin 2) (parameter abscissa : Canonical)
     (bound : Norm.Basic.normSq (parameter - criticalValue site) ≤ (1 / 64 : Fraction.Rational))
     (coordinateBound : Norm.Basic.normSq abscissa ≤ (1 / 64 : Fraction.Rational)) :
     Norm.Basic.normSq (abscissa ^ 2 - smoothing site parameter) ≤ (1 / 1024 : Fraction.Rational) := by
-  have gapBound := Radial.halfGap_bound site parameter bound
+  have gapBound := halfGap_normSq_le site parameter bound
   have coordinatePower := Order.Arithmetic.pow_le_pow_direct
     (Norm.Basic.normSq_nonneg abscissa) coordinateBound 2
   have gapPower := Order.Arithmetic.pow_le_pow_direct
@@ -166,10 +165,11 @@ variable {site : Fin 2} {parameter point : Canonical} {source : CoherentNamed}
 @[expose] def Arithmetic
     (coordinateCache : { value : Canonical // value = coordinate site parameter point })
     (normal : Enclosure channels.ordinate) : Type _ :=
-  { value : Enclosure actual.2.1.val // ∀ index, value.source.sample index =
+  { value : Enclosure actual.base.val // ∀ index, value.source.sample index =
     center site parameter + (1 / 2 : Canonical) *
-      ((coordinateCache.val + normal.source.sample index) * rotated.1.val.1.val.sample index +
-        (coordinateCache.val - normal.source.sample index) * Basic.conj (rotated.1.val.1.val.sample index)) }
+      ((coordinateCache.val + normal.source.sample index) * rotated.phases.val.1.val.sample index +
+        (coordinateCache.val - normal.source.sample index) *
+          Basic.conj (rotated.phases.val.1.val.sample index)) }
 
 /-- Assemble the SAME retained named base with one normalized tail and the GIVEN original paired phase cache. -/
 def arithmetic
@@ -187,16 +187,16 @@ def arithmetic
   let plus := (exactCoordinate.add normal).cast plusEq
   let minus := (exactCoordinate.add negative).cast minusEq
   let forward := Collar.PhaseNames.forwardEnclosure (height := profile.1.val) (clipped := profile.2) (time := time)
-    rotated.1.val inside
+    rotated.phases.val inside
   let backward := Collar.PhaseNames.backwardEnclosure (height := profile.1.val) (clipped := profile.2) (time := time)
-    rotated.1.val inside
-  let left := (plus.mul forward).cast rotated.2.1.property.symm
-  let right := (minus.mul backward).cast rotated.2.2.1.property.symm
+    rotated.phases.val inside
+  let left := (plus.mul forward).cast rotated.plus.property.symm
+  let right := (minus.mul backward).cast rotated.minus.property.symm
   let sum := left.add right
   let half := Enclosure.exact (1 / 2 : Canonical)
-  let centered := (half.mul sum).cast actual.1.property.symm
+  let centered := (half.mul sum).cast actual.abscissa.property.symm
   let origin := Enclosure.exact (center site parameter)
-  let result := (origin.add centered).cast actual.2.1.property.symm
+  let result := (origin.add centered).cast actual.base.property.symm
   refine ⟨result, ?_⟩
   intro index
   have exactRead := Enclosure.exact_sample coordinateCache.val index
@@ -210,26 +210,26 @@ def arithmetic
       ((Enclosure.add_sample exactCoordinate negative index).trans
         ((congrArg₂ (fun first last : Canonical => first + last) exactRead negativeRead).trans
           (Basic.sub_eq_add_neg _ _).symm))
-  have forwardRead : forward.source.sample index = rotated.1.val.1.val.sample index :=
+  have forwardRead : forward.source.sample index = rotated.phases.val.1.val.sample index :=
     congrArg (fun value : GeometricApproximation => value.sample index)
       (Collar.PhaseNames.forwardEnclosure_source (height := profile.1.val) (clipped := profile.2) (time := time)
-        rotated.1.val inside)
-  have backwardRead : backward.source.sample index = Basic.conj (rotated.1.val.1.val.sample index) :=
+        rotated.phases.val inside)
+  have backwardRead : backward.source.sample index = Basic.conj (rotated.phases.val.1.val.sample index) :=
     (congrArg (fun value : GeometricApproximation => value.sample index)
       (Collar.PhaseNames.backwardEnclosure_source (height := profile.1.val) (clipped := profile.2) (time := time)
-        rotated.1.val inside)).trans (GeometricApproximation.conj_sample rotated.1.val.1.val index)
-  have leftRead := (Enclosure.cast_sample (plus.mul forward) rotated.2.1.property.symm index).trans
+        rotated.phases.val inside)).trans (GeometricApproximation.conj_sample rotated.phases.val.1.val index)
+  have leftRead := (Enclosure.cast_sample (plus.mul forward) rotated.plus.property.symm index).trans
     ((Enclosure.mul_sample plus forward index).trans
       (congrArg₂ (fun first last : Canonical => first * last) plusRead forwardRead))
-  have rightRead := (Enclosure.cast_sample (minus.mul backward) rotated.2.2.1.property.symm index).trans
+  have rightRead := (Enclosure.cast_sample (minus.mul backward) rotated.minus.property.symm index).trans
     ((Enclosure.mul_sample minus backward index).trans
       (congrArg₂ (fun first last : Canonical => first * last) minusRead backwardRead))
   have sumRead := (Enclosure.add_sample left right index).trans
     (congrArg₂ (fun first last : Canonical => first + last) leftRead rightRead)
-  have centeredRead := (Enclosure.cast_sample (half.mul sum) actual.1.property.symm index).trans
+  have centeredRead := (Enclosure.cast_sample (half.mul sum) actual.abscissa.property.symm index).trans
     ((Enclosure.mul_sample half sum index).trans
       (congrArg₂ (fun first last : Canonical => first * last) (Enclosure.exact_sample _ index) sumRead))
-  exact (Enclosure.cast_sample (origin.add centered) actual.2.1.property.symm index).trans
+  exact (Enclosure.cast_sample (origin.add centered) actual.base.property.symm index).trans
     ((Enclosure.add_sample origin centered index).trans
       (congrArg₂ (fun first last : Canonical => first + last) (Enclosure.exact_sample _ index) centeredRead))
 
@@ -246,22 +246,22 @@ theorem arithmetic_radius
     (inside : 0 ≤ time ∧ time ≤ 1) (index : Nat) :
     Norm.Basic.normSq (made.val.source.sample index - criticalValue site) ≤ (21 / 128 : Fraction.Rational) := by
   have normalInside := normal.enclosure.contains index
-  have normalBall := normal.2.2.property.2
+  have normalBall := normal.enclosure_ball
   have normalized : Norm.Basic.normSq (normal.enclosure.source.sample index) ≤ (1 / 16 : Fraction.Rational) := by
     have actualBall := Eq.mp (congrArg (fun value : Ball =>
       value.Contains (normal.enclosure.source.sample index)) normalBall) normalInside
     change Norm.Basic.normSq (normal.enclosure.source.sample index - 0) ≤ _ at actualBall
     exact (congrArg Norm.Basic.normSq (Basic.sub_zero _)).symm.trans_le actualBall
   have unit := Collar.PhaseNames.sample_unit (height := profile.1.val) (clipped := profile.2) (time := time)
-    rotated.1.val inside index
+    rotated.phases.val inside index
   have paired := Norm.Parallelogram.rotated_half_sum_le coordinateCache.val
-    (normal.enclosure.source.sample index) (rotated.1.val.1.val.sample index) unit
+    (normal.enclosure.source.sample index) (rotated.phases.val.1.val.sample index) unit
   have bounded := paired.trans
     (Order.Arithmetic.add_le_add_direct coordinateBound normalized)
   have centered : Norm.Basic.normSq ((1 / 2 : Canonical) *
-      ((coordinateCache.val + normal.enclosure.source.sample index) * rotated.1.val.1.val.sample index +
+      ((coordinateCache.val + normal.enclosure.source.sample index) * rotated.phases.val.1.val.sample index +
         (coordinateCache.val - normal.enclosure.source.sample index) *
-          Basic.conj (rotated.1.val.1.val.sample index))) ≤ (5 / 64 : Fraction.Rational) :=
+          Basic.conj (rotated.phases.val.1.val.sample index))) ≤ (5 / 64 : Fraction.Rational) :=
     bounded.trans_eq (by decide +kernel)
   have midpoint : center site parameter - criticalValue site = halfGap site parameter := by
     have sourceEq := (center_sub_halfGap site parameter).trans (criticalValue_eq_branchPoint site parameter).symm
@@ -269,35 +269,35 @@ theorem arithmetic_radius
     ring1
   have displacement : made.val.source.sample index - criticalValue site = halfGap site parameter +
       (1 / 2 : Canonical) *
-        ((coordinateCache.val + normal.enclosure.source.sample index) * rotated.1.val.1.val.sample index +
+        ((coordinateCache.val + normal.enclosure.source.sample index) * rotated.phases.val.1.val.sample index +
           (coordinateCache.val - normal.enclosure.source.sample index) *
-            Basic.conj (rotated.1.val.1.val.sample index)) := by
+            Basic.conj (rotated.phases.val.1.val.sample index)) := by
     have read := congrArg (fun value : Canonical => value - criticalValue site) (made.property index)
     exact read.trans ((show center site parameter + (1 / 2 : Canonical) *
-      ((coordinateCache.val + normal.enclosure.source.sample index) * rotated.1.val.1.val.sample index +
+      ((coordinateCache.val + normal.enclosure.source.sample index) * rotated.phases.val.1.val.sample index +
         (coordinateCache.val - normal.enclosure.source.sample index) *
-          Basic.conj (rotated.1.val.1.val.sample index)) - criticalValue site =
+          Basic.conj (rotated.phases.val.1.val.sample index)) - criticalValue site =
       (center site parameter - criticalValue site) + (1 / 2 : Canonical) *
-        ((coordinateCache.val + normal.enclosure.source.sample index) * rotated.1.val.1.val.sample index +
+        ((coordinateCache.val + normal.enclosure.source.sample index) * rotated.phases.val.1.val.sample index +
           (coordinateCache.val - normal.enclosure.source.sample index) *
-            Basic.conj (rotated.1.val.1.val.sample index)) by ring1).trans
+            Basic.conj (rotated.phases.val.1.val.sample index)) by ring1).trans
       (congrArg (fun value : Canonical => value + (1 / 2 : Canonical) *
-        ((coordinateCache.val + normal.enclosure.source.sample index) * rotated.1.val.1.val.sample index +
+        ((coordinateCache.val + normal.enclosure.source.sample index) * rotated.phases.val.1.val.sample index +
           (coordinateCache.val - normal.enclosure.source.sample index) *
-            Basic.conj (rotated.1.val.1.val.sample index))) midpoint))
+            Basic.conj (rotated.phases.val.1.val.sample index))) midpoint))
   have radius := (Norm.Bounds.normSq_add_le_two (halfGap site parameter)
     ((1 / 2 : Canonical) *
-      ((coordinateCache.val + normal.enclosure.source.sample index) * rotated.1.val.1.val.sample index +
+      ((coordinateCache.val + normal.enclosure.source.sample index) * rotated.phases.val.1.val.sample index +
         (coordinateCache.val - normal.enclosure.source.sample index) *
-          Basic.conj (rotated.1.val.1.val.sample index)))).trans
+          Basic.conj (rotated.phases.val.1.val.sample index)))).trans
     (Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
       (Order.Arithmetic.add_le_add_direct
-        (Radial.halfGap_bound site parameter bound) centered) (by decide +kernel))
+        (halfGap_normSq_le site parameter bound) centered) (by decide +kernel))
   exact (congrArg Norm.Basic.normSq displacement).trans_le (radius.trans_eq (by decide +kernel))
 
 /-- A tightened base enclosure retains its same sample program and comparison with a proved collision-centered ball. -/
-@[expose] def Tight (program : Enclosure actual.2.1.val) : Type _ :=
-  { value : Enclosure actual.2.1.val // value.source = program.source ∧
+@[expose] def Tight (program : Enclosure actual.base.val) : Type _ :=
+  { value : Enclosure actual.base.val // value.source = program.source ∧
     value.ball = { center := criticalValue site, radiusSq := 21 / 128, radiusSq_nonneg := by decide +kernel } ∧
     HEq value.equivalent program.equivalent }
 
@@ -318,7 +318,7 @@ def tighten
     rfl, rfl, HEq.rfl⟩
 
 /-- Every point of the actual tightened common ball lies in the original spatial patch. -/
-theorem contained (program : Enclosure actual.2.1.val) (tight : Tight actual program)
+theorem contained (program : Enclosure actual.base.val) (tight : Tight actual program)
     (value : Canonical) (inside : tight.val.ball.Contains value) : (spatialBox site).Contains value := by
   have actualBall := Eq.mp (congrArg (fun ball : Ball => ball.Contains value) tight.property.2.1) inside
   change Norm.Basic.normSq (value - criticalValue site) ≤ (21 / 128 : Fraction.Rational) at actualBall
@@ -341,23 +341,35 @@ theorem parameter_bound
     ((Collar.square_parameter_bound site parameter coordinateCache.val bound coordinateBound).trans_eq
       (by unfold SquareRootProvenance.tailRequest; decide +kernel))
 
+section
+
+attribute [local irreducible]
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
 /-- One accepted chart check retains its actual native tail, arithmetic program, tight enclosure and cofactor lift. -/
-@[expose] def Prepared
+structure Prepared
     (coordinateCache : { value : Canonical // value = coordinate site parameter point })
     (parameterCache : { value : Canonical // value = coordinateCache.val ^ 2 - smoothing site parameter })
     (floor : Nat) (inside : 0 ≤ time ∧ time ≤ 1)
-    (coordinateBound : Norm.Basic.normSq coordinateCache.val ≤ (1 / 64 : Fraction.Rational)) : Type _ :=
-  (normal : { value : SquareRootProvenance.Tail channels.ordinate parameterCache.val
+    (coordinateBound : Norm.Basic.normSq coordinateCache.val ≤ (1 / 64 : Fraction.Rational)) where
+  /-- The retained native normalized-ordinate tail selected at the fixed floor and radius. -/
+  normal : { value : SquareRootProvenance.Tail channels.ordinate parameterCache.val
       (channels.squareAt coordinateCache parameterCache) floor (1 / 16) (by decide +kernel) //
     value = SquareRootProvenance.encloseAt channels.ordinate parameterCache.val
       (channels.squareAt coordinateCache parameterCache) floor (1 / 16) (by decide +kernel)
       (parameter_bound (site := site) (parameter := parameter) (point := point) (bound := bound)
-        coordinateCache parameterCache coordinateBound) }) ×
-  (made : { value : Arithmetic actual coordinateCache normal.val.enclosure //
-    value = arithmetic actual coordinateCache normal.val.enclosure inside }) ×
-  (tight : Tight actual made.val.val) ×
-  { value : Lift actual tight.val (contained actual made.val.val tight) //
+        coordinateCache parameterCache coordinateBound) }
+  /-- The arithmetic base enclosure assembled from the ordinate tail and paired phase cache. -/
+  made : { value : Arithmetic actual coordinateCache normal.val.enclosure //
+    value = arithmetic actual coordinateCache normal.val.enclosure inside }
+  /-- The tightened base enclosure centered at the collision critical value. -/
+  tight : Tight actual made.val.val
+  /-- The signed cofactor and cubic ordinate lift built on the tightened base enclosure. -/
+  lifted : { value : Lift actual tight.val (contained actual made.val.val tight) //
     value = lift actual tight.val (contained actual made.val.val tight) }
+
+end
 
 /-- Execute one original ordinate-tail selection, the paired base arithmetic and one actual cofactor lift. -/
 def prepareAt
@@ -375,14 +387,26 @@ def prepareAt
   let lifted := lift actual tight.val (contained actual made.val tight)
   exact ⟨⟨normal, rfl⟩, ⟨made, rfl⟩, tight, ⟨lifted, rfl⟩⟩
 
+section
+
+attribute [local irreducible]
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
 /-- Actual coefficient caches and a typed unresolved chart check precede new tail and root acquisition. -/
-@[expose] def Attempt (floor : Nat) (inside : 0 ≤ time ∧ time ≤ 1) : Type _ :=
-  (coordinateCache : { value : Canonical // value = coordinate site parameter point }) ×
-  (parameterCache : { value : Canonical // value = coordinateCache.val ^ 2 - smoothing site parameter }) ×
-  (norm : { value : Fraction.Rational // value = Norm.Basic.normSq coordinateCache.val }) ×
-    Except (PLift (¬ norm.val ≤ (1 / 64 : Fraction.Rational)))
-      ((accepted : PLift (norm.val ≤ (1 / 64 : Fraction.Rational))) ×
-        Prepared actual coordinateCache parameterCache floor inside (norm.property.symm.trans_le accepted.down))
+structure Attempt (floor : Nat) (inside : 0 ≤ time ∧ time ≤ 1) where
+  /-- The cached exact centered coordinate of the original point. -/
+  coordinateCache : { value : Canonical // value = coordinate site parameter point }
+  /-- The cached exact normalized-ordinate square coefficient. -/
+  parameterCache : { value : Canonical // value = coordinateCache.val ^ 2 - smoothing site parameter }
+  /-- The cached squared norm of the centered coordinate used by the chart check. -/
+  norm : { value : Fraction.Rational // value = Norm.Basic.normSq coordinateCache.val }
+  /-- Typed chart-check outcome retaining either the unresolved bound failure or the prepared lift. -/
+  outcome : Except (PLift (¬ norm.val ≤ (1 / 64 : Fraction.Rational)))
+    ((accepted : PLift (norm.val ≤ (1 / 64 : Fraction.Rational))) ×
+      Prepared actual coordinateCache parameterCache floor inside (norm.property.symm.trans_le accepted.down))
+
+end
 
 /-- Check the exact centered coordinate, retaining current inconclusivity or the SAME successful construction. -/
 def prepare (floor : Nat) (inside : 0 ≤ time ∧ time ≤ 1) : Attempt actual floor inside := by

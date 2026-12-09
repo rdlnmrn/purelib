@@ -2,7 +2,7 @@ module
 
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Primitive
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Interval
-public import Purelib.RationalFunctions.Curve.Canonical.Line.Weights.Program
+import Purelib.RationalFunctions.Curve.Canonical.Line.Weights.Program
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Period
 import Purelib.Integration.CertifiedProgram
@@ -126,37 +126,39 @@ primitive bank and admitted programme retain their owners; no replacement
 curve, preparation, source head or scanner is constructed.
 -/
 theorem weighted_interval_sample_le_of_geometry {parameter : Rational} (canonical : Source parameter)
-    (period : CertifiedProgram.Program periodOperations) (period_original : period = canonical.periodProgram)
+    (period : CertifiedProgram.Program periodOperations)
     {request : CertifiedProgram.Request} (prepared : period.Prepared request)
-    (cells : Cells)
-    (cells_original : ∀ entry, cells entry = canonical.preparedCell period period_original prepared entry)
-    (bank : Bank cells) (bank_original : ∀ entry, bank.get entry =
-      DensePrimitive.ofPolynomial (Cell.Primitive.displacedPolynomial (cells entry)) Cell.Primitive.unitBox)
-    (entry : Quadrant) (first last initial terminal : Rational)
-    (firstInside : 0 ≤ first ∧ first ≤ 1) (lastInside : 0 ≤ last ∧ last ≤ 1)
+    (cells : Cells) (bank : Bank cells) (entry : Quadrant) (first last initial terminal : Rational)
     (weightedFirst weightedLast : Canonical)
-    (first_eq : weightedFirst = ⟨initial * ((canonical.curves entry).point first).re,
-      initial * ((canonical.curves entry).point first).im⟩)
-    (last_eq : weightedLast = ⟨terminal * ((canonical.curves entry).point last).re,
-      terminal * ((canonical.curves entry).point last).im⟩)
     {curve : RationalCurve} {start stop : Rational} (part : Prepared curve start stop)
-    (matrix : Matrix2 Rational) (matrix_original : matrix = Parameter.endpointWeights initial terminal)
-    (initialPositive : 0 < initial) (terminalPositive : 0 < terminal)
-    (floor tangentBound remainderBound : Rational) (floor_original : floor = min initial terminal)
-    (tangent_original : tangentBound = matrix.determinant ^ 2 / floor ^ 4)
-    (remainder_original : remainderBound = (matrix.determinant * matrix.c) ^ 2 / floor ^ 6)
-    (program : RefinementProgram) (admitted : program.Admits (part.turningCoefficient parameter))
-    (pointOriginal : ∀ time, 0 ≤ time → time ≤ 1 →
+    (matrix : Matrix2 Rational) (floor tangentBound remainderBound : Rational) (program : RefinementProgram) :
+    (period_original : period = canonical.periodProgram) →
+    (∀ entry, cells entry = canonical.preparedCell period period_original prepared entry) →
+    (∀ entry, bank.get entry =
+      DensePrimitive.ofPolynomial (Cell.Primitive.displacedPolynomial (cells entry)) Cell.Primitive.unitBox) →
+    (0 ≤ first ∧ first ≤ 1) → (0 ≤ last ∧ last ≤ 1) →
+    weightedFirst = ⟨initial * ((canonical.curves entry).point first).re,
+      initial * ((canonical.curves entry).point first).im⟩ →
+    weightedLast = ⟨terminal * ((canonical.curves entry).point last).re,
+      terminal * ((canonical.curves entry).point last).im⟩ →
+    matrix = Parameter.endpointWeights initial terminal → 0 < initial → 0 < terminal →
+    floor = min initial terminal → tangentBound = matrix.determinant ^ 2 / floor ^ 4 →
+    remainderBound = (matrix.determinant * matrix.c) ^ 2 / floor ^ 6 →
+    program.Admits (part.turningCoefficient parameter) →
+    (∀ time, 0 ≤ time → time ≤ 1 →
       part.position parameter (start + (stop - start) * time) =
         ⟨weightedFirst.re + time * (weightedLast.re - weightedFirst.re),
-          weightedFirst.im + time * (weightedLast.im - weightedFirst.im)⟩)
-    (velocityOriginal : ∀ time, 0 ≤ time → time ≤ 1 →
+          weightedFirst.im + time * (weightedLast.im - weightedFirst.im)⟩) →
+    (∀ time, 0 ≤ time → time ≤ 1 →
       Pair.scale (stop - start) (part.tangent parameter (start + (stop - start) * time)) =
-        ⟨weightedLast.re - weightedFirst.re, weightedLast.im - weightedFirst.im⟩) :
+        ⟨weightedLast.re - weightedFirst.re, weightedLast.im - weightedFirst.im⟩) →
     Norm.Basic.normSq ((bank.get entry).value.eval (⟨last, 0⟩ : Canonical) -
       (bank.get entry).value.eval (⟨first, 0⟩ : Canonical) - (program.model prepared.index).integralSample) ≤
       quarterRadius (4 * ((last - first) ^ 2 * tangentBound *
         (canonical.programs entry).errorScale + program.errorScale)) prepared.index := by
+  intro period_original cells_original bank_original firstInside lastInside first_eq last_eq
+    matrix_original initialPositive terminalPositive floor_original tangent_original remainder_original
+    admitted pointOriginal velocityOriginal
   let whole := (canonical.preparations.get entry).cast (canonical.curves_eq entry)
   have coefficient (time : Rational) : whole.turningCoefficient parameter time =
       (canonical.preparations.get entry).turningCoefficient parameter time := by
@@ -198,12 +200,11 @@ theorem weighted_interval_sample_le_of_geometry {parameter : Rational} (canonica
   exact Line.weighted_subsegment_cell_sample_le_of_geometry
     ⟨(Quadrant.axis entry).x, (Quadrant.axis entry).y⟩
     ⟨(Quadrant.axis (Quadrant.next entry)).x, (Quadrant.axis (Quadrant.next entry)).y⟩
-    weightedFirst weightedLast first last initial terminal whole part firstEndpoint lastEndpoint
-    firstInside lastInside matrix matrix_original canonical.positive initialPositive terminalPositive
-    floor tangentBound remainderBound floor_original tangent_original remainder_original
-    (canonical.programs entry) program admitted pointOriginal velocityOriginal nonzero prepared.index
-    (cells entry) singleton paid
-    (bank.get entry) (bank_original entry)
+    weightedFirst weightedLast first last initial terminal whole part matrix floor tangentBound remainderBound
+    (canonical.programs entry) program prepared.index (cells entry) (bank.get entry)
+    firstEndpoint lastEndpoint firstInside lastInside matrix_original canonical.positive initialPositive
+    terminalPositive floor_original tangent_original remainder_original admitted pointOriginal velocityOriginal
+    nonzero singleton paid (bank_original entry)
 
 /-- A genuinely weighted original quarter interval compares with its same supplied cell primitive.
 
@@ -214,34 +215,34 @@ an independently admitted programme. Endpoints may descend or agree; no
 interval programme, source observer or winding equality is a premise.
 -/
 theorem weighted_interval_sample_le {parameter : Rational} (canonical : Source parameter)
-    (period : CertifiedProgram.Program periodOperations) (period_original : period = canonical.periodProgram)
+    (period : CertifiedProgram.Program periodOperations)
     {request : CertifiedProgram.Request} (prepared : period.Prepared request)
-    (cells : Cells)
-    (cells_original : ∀ entry, cells entry = canonical.preparedCell period period_original prepared entry)
-    (bank : Bank cells) (bank_original : ∀ entry, bank.get entry =
-      DensePrimitive.ofPolynomial (Cell.Primitive.displacedPolynomial (cells entry)) Cell.Primitive.unitBox)
-    (entry : Quadrant) (first last initial terminal : Rational)
-    (firstInside : 0 ≤ first ∧ first ≤ 1) (lastInside : 0 ≤ last ∧ last ≤ 1)
-    (weightedFirst weightedLast : Canonical)
-    (first_eq : weightedFirst = ⟨initial * ((canonical.curves entry).point first).re,
-      initial * ((canonical.curves entry).point first).im⟩)
-    (last_eq : weightedLast = ⟨terminal * ((canonical.curves entry).point last).re,
-      terminal * ((canonical.curves entry).point last).im⟩)
-    (part : Prepared (segment weightedFirst weightedLast) 0 1)
-    (matrix : Matrix2 Rational) (matrix_original : matrix = Parameter.endpointWeights initial terminal)
-    (initialPositive : 0 < initial) (terminalPositive : 0 < terminal)
-    (floor tangentBound remainderBound : Rational) (floor_original : floor = min initial terminal)
-    (tangent_original : tangentBound = matrix.determinant ^ 2 / floor ^ 4)
-    (remainder_original : remainderBound = (matrix.determinant * matrix.c) ^ 2 / floor ^ 6)
-    (program : RefinementProgram) (admitted : program.Admits (part.turningCoefficient parameter)) :
+    (cells : Cells) (bank : Bank cells) (entry : Quadrant) (first last initial terminal : Rational)
+    (weightedFirst weightedLast : Canonical) (part : Prepared (segment weightedFirst weightedLast) 0 1)
+    (matrix : Matrix2 Rational) (floor tangentBound remainderBound : Rational) (program : RefinementProgram) :
+    (period_original : period = canonical.periodProgram) →
+    (∀ entry, cells entry = canonical.preparedCell period period_original prepared entry) →
+    (∀ entry, bank.get entry =
+      DensePrimitive.ofPolynomial (Cell.Primitive.displacedPolynomial (cells entry)) Cell.Primitive.unitBox) →
+    (0 ≤ first ∧ first ≤ 1) → (0 ≤ last ∧ last ≤ 1) →
+    weightedFirst = ⟨initial * ((canonical.curves entry).point first).re,
+      initial * ((canonical.curves entry).point first).im⟩ →
+    weightedLast = ⟨terminal * ((canonical.curves entry).point last).re,
+      terminal * ((canonical.curves entry).point last).im⟩ →
+    matrix = Parameter.endpointWeights initial terminal → 0 < initial → 0 < terminal →
+    floor = min initial terminal → tangentBound = matrix.determinant ^ 2 / floor ^ 4 →
+    remainderBound = (matrix.determinant * matrix.c) ^ 2 / floor ^ 6 →
+    program.Admits (part.turningCoefficient parameter) →
     Norm.Basic.normSq ((bank.get entry).value.eval (⟨last, 0⟩ : Canonical) -
       (bank.get entry).value.eval (⟨first, 0⟩ : Canonical) - (program.model prepared.index).integralSample) ≤
       quarterRadius (4 * ((last - first) ^ 2 * tangentBound *
         (canonical.programs entry).errorScale + program.errorScale)) prepared.index := by
-  apply weighted_interval_sample_le_of_geometry canonical period period_original prepared cells cells_original
-    bank bank_original entry first last initial terminal firstInside lastInside weightedFirst weightedLast
-    first_eq last_eq part matrix matrix_original initialPositive terminalPositive floor tangentBound remainderBound
-    floor_original tangent_original remainder_original program admitted
+  intro period_original cells_original bank_original firstInside lastInside first_eq last_eq
+    matrix_original initialPositive terminalPositive floor_original tangent_original remainder_original admitted
+  apply weighted_interval_sample_le_of_geometry canonical period prepared cells bank entry first last initial terminal
+    weightedFirst weightedLast part matrix floor tangentBound remainderBound program
+    period_original cells_original bank_original firstInside lastInside first_eq last_eq
+    matrix_original initialPositive terminalPositive floor_original tangent_original remainder_original admitted
   · intro time _ _
     dsimp only [Prepared.position]
     rewrite [show (0 : Rational) + (1 - 0) * time = time by ring1, segment_point]

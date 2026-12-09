@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Data.Rat.Fraction
-public import Purelib.Data.Rat.Fraction.Order.Basic
+import Purelib.Data.Rat.Fraction.Order.Basic
 public import Purelib.Geometry.Rotations.Basic
 public import Purelib.Topology.Knot.Spatial.Polygon
 public import Purelib.Topology.Knot.Spatial.RationalGeometry
@@ -357,22 +357,10 @@ theorem insertVertex_edge_gt (loop : PolygonalLoop) (idx : Fin loop.edgeCount) (
   let e := (L.componentAt comp).edge edgeIdx
   ⟨e.start, e.finish, apex⟩
 
-/-- Constructive elementary rational `Δ`-move replacing edge `A → B` (`edgeIdx` on `comp`)
-in `source` by the two edges `A → apex → B` in `target`, certified disjoint from all
-non-incident edges and preserving `SpatialLink.EmbeddingCertificate`. -/
-structure DeltaStep (source target : SpatialLink) where
-  /-- Component index modified by the `Δ`-move. -/
-  comp : Fin source.componentCount
-  /-- Edge index `A → B` on `comp` being replaced by `A → apex → B`. -/
-  edgeIdx : Fin (source.componentAt comp).edgeCount
-  /-- New rational apex vertex `C ∈ ℚ³`. -/
-  apex : Point3
-  /-- Target link equals `source` with `apex` inserted after `edgeIdx` on `comp`. -/
-  targetEq : target = replaceComponent source comp (insertVertex (source.componentAt comp) edgeIdx apex)
-  /-- The rational triangle `△(A, B, C)` is nondegenerate (`Q((B - A) × (C - A)) > 0`). -/
-  triangleNondeg : (deltaTriangle source comp edgeIdx apex).Nondegenerate
-  /-- Certified embeddedness of the source link. -/
-  sourceEmbedded : SpatialLink.EmbeddingCertificate source
+set_option genInjectivity false in
+/-- Disjointness and separating-plane certificates for the triangle and new edges of `DeltaStep`. -/
+structure DeltaStepCertificates (source : SpatialLink) (comp : Fin source.componentCount)
+    (edgeIdx : Fin (source.componentAt comp).edgeCount) (apex : Point3) where
   /-- Every nonadjacent edge on `comp` is strictly disjoint from `△(A, B, C)`. -/
   disjointSameComp :
     ∀ j : Fin (source.componentAt comp).edgeCount,
@@ -411,6 +399,78 @@ structure DeltaStep (source target : SpatialLink) where
       ∀ j : Fin (source.componentAt c₂).edgeCount,
       PlaneSeparation ⟨apex, ((source.componentAt comp).edge edgeIdx).finish⟩
         ((source.componentAt c₂).edge j)
+
+set_option genInjectivity false in
+/-- Constructive elementary rational `Δ`-move replacing edge `A → B` (`edgeIdx` on `comp`)
+in `source` by the two edges `A → apex → B` in `target`, certified disjoint from all
+non-incident edges and preserving `SpatialLink.EmbeddingCertificate`. -/
+structure DeltaStep (source target : SpatialLink) where
+  /-- Component index modified by the `Δ`-move. -/
+  comp : Fin source.componentCount
+  /-- Edge index `A → B` on `comp` being replaced by `A → apex → B`. -/
+  edgeIdx : Fin (source.componentAt comp).edgeCount
+  /-- New rational apex vertex `C ∈ ℚ³`. -/
+  apex : Point3
+  /-- Target link equals `source` with `apex` inserted after `edgeIdx` on `comp`. -/
+  targetEq : target = replaceComponent source comp (insertVertex (source.componentAt comp) edgeIdx apex)
+  /-- The rational triangle `△(A, B, C)` is nondegenerate (`Q((B - A) × (C - A)) > 0`). -/
+  triangleNondeg : (deltaTriangle source comp edgeIdx apex).Nondegenerate
+  /-- Certified embeddedness of the source link. -/
+  sourceEmbedded : SpatialLink.EmbeddingCertificate source
+  /-- Disjointness and separating-plane certificates for the triangle and new edges. -/
+  certificates : DeltaStepCertificates source comp edgeIdx apex
+
+namespace DeltaStep
+
+/-- Every nonadjacent edge on `comp` is strictly disjoint from `△(A, B, C)`. -/
+abbrev disjointSameComp {source target : SpatialLink} (step : DeltaStep source target) :
+    ∀ j : Fin (source.componentAt step.comp).edgeCount,
+      ¬ (source.componentAt step.comp).Adjacent step.edgeIdx j →
+      SegmentTriangleDisjoint ((source.componentAt step.comp).edge j)
+        (deltaTriangle source step.comp step.edgeIdx step.apex) :=
+  step.certificates.disjointSameComp
+
+/-- Every edge on any other component is strictly disjoint from `△(A, B, C)`. -/
+abbrev disjointOtherComp {source target : SpatialLink} (step : DeltaStep source target) :
+    ∀ (c₂ : Fin source.componentCount), c₂ ≠ step.comp →
+      ∀ j : Fin (source.componentAt c₂).edgeCount,
+      SegmentTriangleDisjoint ((source.componentAt c₂).edge j)
+        (deltaTriangle source step.comp step.edgeIdx step.apex) :=
+  step.certificates.disjointOtherComp
+
+/-- Separating plane between new edge `A → C` and every non-incident edge on `comp`. -/
+abbrev sepACSameComp {source target : SpatialLink} (step : DeltaStep source target) :
+    ∀ j : Fin (source.componentAt step.comp).edgeCount,
+      j ≠ step.edgeIdx → (source.componentAt step.comp).nextIndex j ≠ step.edgeIdx →
+      PlaneSeparation ⟨((source.componentAt step.comp).edge step.edgeIdx).start, step.apex⟩
+        ((source.componentAt step.comp).edge j) :=
+  step.certificates.sepACSameComp
+
+/-- Separating plane between new edge `C → B` and every non-incident edge on `comp`. -/
+abbrev sepCBSameComp {source target : SpatialLink} (step : DeltaStep source target) :
+    ∀ j : Fin (source.componentAt step.comp).edgeCount,
+      j ≠ step.edgeIdx → (source.componentAt step.comp).nextIndex step.edgeIdx ≠ j →
+      PlaneSeparation ⟨step.apex, ((source.componentAt step.comp).edge step.edgeIdx).finish⟩
+        ((source.componentAt step.comp).edge j) :=
+  step.certificates.sepCBSameComp
+
+/-- Separating plane between new edge `A → C` and every edge on any other component. -/
+abbrev sepACOtherComp {source target : SpatialLink} (step : DeltaStep source target) :
+    ∀ (c₂ : Fin source.componentCount), c₂ ≠ step.comp →
+      ∀ j : Fin (source.componentAt c₂).edgeCount,
+      PlaneSeparation ⟨((source.componentAt step.comp).edge step.edgeIdx).start, step.apex⟩
+        ((source.componentAt c₂).edge j) :=
+  step.certificates.sepACOtherComp
+
+/-- Separating plane between new edge `C → B` and every edge on any other component. -/
+abbrev sepCBOtherComp {source target : SpatialLink} (step : DeltaStep source target) :
+    ∀ (c₂ : Fin source.componentCount), c₂ ≠ step.comp →
+      ∀ j : Fin (source.componentAt c₂).edgeCount,
+      PlaneSeparation ⟨step.apex, ((source.componentAt step.comp).edge step.edgeIdx).finish⟩
+        ((source.componentAt c₂).edge j) :=
+  step.certificates.sepCBOtherComp
+
+end DeltaStep
 
 /-- A nondegenerate triangle `△(a, b, c)` has all three vertices pairwise distinct:
 `a ≠ c`, `c ≠ b`, and `a ≠ b`. -/
@@ -843,28 +903,29 @@ def DeltaStep.ofDisjoint {source target : SpatialLink}
   targetEq := targetEq
   triangleNondeg := triangleNondeg
   sourceEmbedded := sourceEmbedded
-  disjointSameComp := disjointSameComp
-  disjointOtherComp := disjointOtherComp
-  sepACSameComp := fun j hjNe hjNext =>
-    if hEq : (source.componentAt comp).nextIndex edgeIdx = j then
-      hEq ▸ sepACNext
-    else
-      planeSepACOfDisjoint (disjointSameComp j (fun hAdj => by
-        rcases hAdj with h1 | h2 | h3
-        · exact hjNe h1.symm
-        · exact hEq h2
-        · exact hjNext h3))
-  sepCBSameComp := fun j hjNe hjNext =>
-    if hPrev : (source.componentAt comp).nextIndex j = edgeIdx then
-      sepCBPrev j hPrev
-    else
-      planeSepCBOfDisjoint (disjointSameComp j (fun hAdj => by
-        rcases hAdj with h1 | h2 | h3
-        · exact hjNe h1.symm
-        · exact hjNext h2
-        · exact hPrev h3))
-  sepACOtherComp := fun c₂ hc₂ j => planeSepACOfDisjoint (disjointOtherComp c₂ hc₂ j)
-  sepCBOtherComp := fun c₂ hc₂ j => planeSepCBOfDisjoint (disjointOtherComp c₂ hc₂ j)
+  certificates :=
+    { disjointSameComp := disjointSameComp
+      disjointOtherComp := disjointOtherComp
+      sepACSameComp := fun j hjNe hjNext =>
+        if hEq : (source.componentAt comp).nextIndex edgeIdx = j then
+          hEq ▸ sepACNext
+        else
+          planeSepACOfDisjoint (disjointSameComp j (fun hAdj => by
+            rcases hAdj with h1 | h2 | h3
+            · exact hjNe h1.symm
+            · exact hEq h2
+            · exact hjNext h3))
+      sepCBSameComp := fun j hjNe hjNext =>
+        if hPrev : (source.componentAt comp).nextIndex j = edgeIdx then
+          sepCBPrev j hPrev
+        else
+          planeSepCBOfDisjoint (disjointSameComp j (fun hAdj => by
+            rcases hAdj with h1 | h2 | h3
+            · exact hjNe h1.symm
+            · exact hjNext h2
+            · exact hPrev h3))
+      sepACOtherComp := fun c₂ hc₂ j => planeSepACOfDisjoint (disjointOtherComp c₂ hc₂ j)
+      sepCBOtherComp := fun c₂ hc₂ j => planeSepCBOfDisjoint (disjointOtherComp c₂ hc₂ j) }
 
 /-- Every `Δ`-move preserves the exact number of link components. -/
 theorem deltaStep_preserves_components {L₁ L₂ : SpatialLink} (step : DeltaStep L₁ L₂) :
@@ -1482,12 +1543,13 @@ def deltaStep_rotation (R : Basic.Rotation Rational) {L₁ L₂ : SpatialLink}
       targetEq := ?_
       triangleNondeg := ?_
       sourceEmbedded := applyRotation_embedded R step.sourceEmbedded
-      disjointSameComp := ?_
-      disjointOtherComp := ?_
-      sepACSameComp := ?_
-      sepCBSameComp := ?_
-      sepACOtherComp := ?_
-      sepCBOtherComp := ?_ }
+      certificates :=
+        { disjointSameComp := ?_
+          disjointOtherComp := ?_
+          sepACSameComp := ?_
+          sepCBSameComp := ?_
+          sepACOtherComp := ?_
+          sepCBOtherComp := ?_ } }
   · refine (congrArg (applyRotationLink R) step.targetEq).trans ?_
     unfold applyRotationLink replaceComponent
     congr 1

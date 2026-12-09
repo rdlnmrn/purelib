@@ -18,7 +18,6 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 public import Purelib.Curves.Hyperelliptic.Branches.BranchCutRepresentatives
 public import Purelib.Riemann.Integration.PreparedOwnerClosedSchedules
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Readings.PreparedBoundaryGluing

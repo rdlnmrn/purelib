@@ -1,10 +1,13 @@
 module
 
+public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
+public import Purelib.Approximation.Gaussian.Name.Apart
+public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
 public import Purelib.Curves.Legendre.Periods.Jets.Specification
 public import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Approximation.Gaussian.Provenance.Power
-import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian
+public import Purelib.Approximation.Gaussian.Provenance.Power
+public import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Power

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Trim.Endpoint
-public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Trim.Seam
+import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Trim.Seam
 public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Trim.Orientation
 import Purelib.Data.Fin.Check
 

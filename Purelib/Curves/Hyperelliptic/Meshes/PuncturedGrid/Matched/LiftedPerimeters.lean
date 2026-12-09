@@ -63,7 +63,6 @@ import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Riemann.Readings.RectangularPointReadings
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib

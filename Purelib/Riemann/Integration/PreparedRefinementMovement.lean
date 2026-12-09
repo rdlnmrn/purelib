@@ -22,7 +22,6 @@ import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.RootContinuation.PreparedRootSafeAccuracy
 import Purelib.Riemann.Integration.PreparedSwitchedRefinements

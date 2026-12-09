@@ -12,7 +12,7 @@ import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Integration.Polynomial.Gaussian.Partition.Child
 public import Purelib.Integration.Polynomial.Gaussian.Partition.Segment
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
-import Purelib.Integration.Partition.Interval
+import Purelib.Data.Rat.Interval.Partition
 import Purelib.Data.Gaussian.Basic
 import Purelib.Integration.Partition.Unit.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Allowance

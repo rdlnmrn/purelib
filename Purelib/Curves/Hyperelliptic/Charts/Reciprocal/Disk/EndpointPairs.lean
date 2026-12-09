@@ -89,6 +89,7 @@ open Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility (PreparedPatch)
 open Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision (ParameterEdge)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover (Cell)
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.EndpointComparison (Data Request)
+open Purelib.Data.Gaussian.Norm
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   Differential genus}
@@ -178,6 +179,28 @@ theorem floor_le (request : PairRequest data target floor) :
   exact request.first.floor_le.trans (Data.Nat.Order.le_max_left _ _)
 
 set_option genInjectivity false in
+/-- Stage-readiness, increment-readback and endpoint accuracy laws for a paired endpoint evaluation. -/
+structure EvaluationLaws (request : PairRequest data target floor)
+    (sample : ArcSamples.Sample comparison capSample) (readingIndex : Nat)
+    (first : Coordinates.Overlap.Endpoint owners.first.coordinates capSample)
+    (last : Coordinates.Overlap.Endpoint owners.last.coordinates capSample)
+    (firstReading : ChartReadings.Endpoint.Reading first readingIndex)
+    (lastReading : ChartReadings.Endpoint.Reading last readingIndex)
+    (increment : Gaussian) : Prop where
+  /-- The supplied shared polynomial stage meets the original paired request floor. -/
+  model_later : request.index ≤ index
+  /-- The actual common endpoint reading stage meets the retained coordinate floor. -/
+  reading_later : request.readingIndex ≤ readingIndex
+  /-- The cached increment is exactly the difference of the two retained endpoint values. -/
+  increment_eq : increment = lastReading.value - firstReading.value
+  /-- The retained first endpoint reading meets its original quarter-budget polynomial comparison. -/
+  first_close : Basic.normSq (sample.firstValue - firstReading.value) < target / 4
+  /-- The retained last endpoint reading meets its original quarter-budget polynomial comparison. -/
+  last_close : Basic.normSq (sample.lastValue - lastReading.value) < target / 4
+  /-- The cached endpoint increment differs from the original retained arc increment by less than the full target. -/
+  close : Basic.normSq (sample.increment - increment) < target
+
+set_option genInjectivity false in
 /-- The two actual cached endpoint readings and their certified original arc increment.
 
 Both polynomial and coordinate floors remain explicit, and the result preserves the supplied endpoint values literally.
@@ -185,27 +208,18 @@ Both polynomial and coordinate floors remain explicit, and the result preserves 
 structure Evaluation (request : PairRequest data target floor)
   (sample : ArcSamples.Sample comparison capSample)
     (readingIndex : Nat) where
-  /-- The supplied shared polynomial stage meets the original paired request floor. -/ model_later : request.index ≤
-    index
-  /-- The actual common endpoint reading stage meets the retained coordinate floor. -/ reading_later :
-    request.readingIndex ≤ readingIndex
-  /-- The retained original first endpoint bounds, request or cached endpoint. -/ first : Coordinates.Overlap.Endpoint
-    owners.first.coordinates capSample
-  /-- The retained original last endpoint bounds, request or cached endpoint. -/ last : Coordinates.Overlap.Endpoint
-    owners.last.coordinates capSample
-  /-- The original cached first endpoint reading at the actual common stage. -/ firstReading :
-    ChartReadings.Endpoint.Reading first readingIndex
-  /-- The original cached last endpoint reading at the actual common stage. -/ lastReading :
-    ChartReadings.Endpoint.Reading last readingIndex
-  /-- The cached last-minus-first original endpoint reading increment. -/ increment : Gaussian
-  /-- The cached increment is exactly the difference of the two retained endpoint values. -/ increment_eq : increment =
-    lastReading.value - firstReading.value
-  /-- The retained first endpoint reading meets its original quarter-budget polynomial comparison. -/ first_close :
-    Data.Gaussian.Norm.Basic.normSq (sample.firstValue - firstReading.value) < target / 4
-  /-- The retained last endpoint reading meets its original quarter-budget polynomial comparison. -/ last_close :
-    Data.Gaussian.Norm.Basic.normSq (sample.lastValue - lastReading.value) < target / 4
-  /-- The cached endpoint increment differs from the original retained arc increment by less than the full target. -/
-    close : Data.Gaussian.Norm.Basic.normSq (sample.increment - increment) < target
+  /-- The retained original first endpoint bounds, request or cached endpoint. -/
+  first : Coordinates.Overlap.Endpoint owners.first.coordinates capSample
+  /-- The retained original last endpoint bounds, request or cached endpoint. -/
+  last : Coordinates.Overlap.Endpoint owners.last.coordinates capSample
+  /-- The original cached first endpoint reading at the actual common stage. -/
+  firstReading : ChartReadings.Endpoint.Reading first readingIndex
+  /-- The original cached last endpoint reading at the actual common stage. -/
+  lastReading : ChartReadings.Endpoint.Reading last readingIndex
+  /-- The cached last-minus-first original endpoint reading increment. -/
+  increment : Gaussian
+  /-- Stage-readiness, increment-readback and endpoint accuracy laws for the evaluation. -/
+  laws : EvaluationLaws request sample readingIndex first last firstReading lastReading increment
 
 constructive_injectivity Evaluation
 
@@ -214,6 +228,36 @@ namespace Evaluation
 variable {request : PairRequest data target floor}
   {sample : ArcSamples.Sample comparison capSample} {readingIndex :
   Nat}
+
+/-- The supplied shared polynomial stage meets the original paired request floor. -/
+theorem model_later (evaluated : Evaluation request sample readingIndex) :
+    request.index ≤ index :=
+  evaluated.laws.model_later
+
+/-- The actual common endpoint reading stage meets the retained coordinate floor. -/
+theorem reading_later (evaluated : Evaluation request sample readingIndex) :
+    request.readingIndex ≤ readingIndex :=
+  evaluated.laws.reading_later
+
+/-- The cached increment is exactly the difference of the two retained endpoint values. -/
+theorem increment_eq (evaluated : Evaluation request sample readingIndex) :
+    evaluated.increment = evaluated.lastReading.value - evaluated.firstReading.value :=
+  evaluated.laws.increment_eq
+
+/-- The retained first endpoint reading meets its original quarter-budget polynomial comparison. -/
+theorem first_close (evaluated : Evaluation request sample readingIndex) :
+    Basic.normSq (sample.firstValue - evaluated.firstReading.value) < target / 4 :=
+  evaluated.laws.first_close
+
+/-- The retained last endpoint reading meets its original quarter-budget polynomial comparison. -/
+theorem last_close (evaluated : Evaluation request sample readingIndex) :
+    Basic.normSq (sample.lastValue - evaluated.lastReading.value) < target / 4 :=
+  evaluated.laws.last_close
+
+/-- The cached endpoint increment differs from the original retained arc increment by less than the full target. -/
+theorem close (evaluated : Evaluation request sample readingIndex) :
+    Basic.normSq (sample.increment - evaluated.increment) < target :=
+  evaluated.laws.close
 
 /-- Read the cached value of the original first endpoint. -/
 abbrev firstValue (evaluated : Evaluation request
@@ -252,23 +296,38 @@ certificate. -/
   rw [request.index_eq] at indices
   have readingIndices := readingLater
   rw [request.readingIndex_eq] at readingIndices
-  have firstClose : Data.Gaussian.Norm.Basic.normSq (sample.firstValue - firstReading.value) < target / 4 := by
+  have firstClose : Basic.normSq (sample.firstValue - firstReading.value) < target / 4 := by
     rw [sample.firstValue_eq, firstReading.sample_eq]
     exact request.first.accurate sample first ((Data.Nat.Order.le_max_left _ _).trans indices)
       ((Data.Nat.Order.le_max_left _ _).trans readingIndices)
-  have lastClose : Data.Gaussian.Norm.Basic.normSq (sample.lastValue - lastReading.value) < target / 4 := by
+  have lastClose : Basic.normSq (sample.lastValue - lastReading.value) < target / 4 := by
     rw [sample.lastValue_eq, lastReading.sample_eq]
     exact request.last.accurate sample last ((Data.Nat.Order.le_max_right _ _).trans indices)
       ((Data.Nat.Order.le_max_right _ _).trans readingIndices)
-  refine ⟨later, readingLater, first, last, firstReading, lastReading, lastReading.value - firstReading.value, rfl,
-    firstClose, lastClose, ?_⟩
-  rw [sample.increment_eq, show sample.lastValue - sample.firstValue - (lastReading.value - firstReading.value) =
-    (sample.lastValue - lastReading.value) - (sample.firstValue - firstReading.value) by ring1]
-  exact (Data.Gaussian.Norm.Bounds.normSq_sub_le_two _ _).trans_lt
-    ((Fraction.Order.Arithmetic.mul_lt_mul_of_pos_left_direct (by decide : (0 : Coordinate) < 2)
-      (Fraction.Order.Arithmetic.add_lt_add_direct lastClose firstClose)).trans_eq (by
-        rw [show 2 * (target / 4 + target / 4) = target / 4 * 4 by ring1]
-        exact Fraction.Field.div_mul_cancel_of_ne _ _ (by decide)))
+  have close :
+      Basic.normSq
+        (sample.increment - (lastReading.value - firstReading.value)) < target := by
+    rw [sample.increment_eq, show sample.lastValue - sample.firstValue - (lastReading.value - firstReading.value) =
+      (sample.lastValue - lastReading.value) - (sample.firstValue - firstReading.value) by ring1]
+    exact (Data.Gaussian.Norm.Bounds.normSq_sub_le_two _ _).trans_lt
+      ((Fraction.Order.Arithmetic.mul_lt_mul_of_pos_left_direct (by decide : (0 : Coordinate) < 2)
+        (Fraction.Order.Arithmetic.add_lt_add_direct lastClose firstClose)).trans_eq (by
+          rw [show 2 * (target / 4 + target / 4) = target / 4 * 4 by ring1]
+          exact Fraction.Field.div_mul_cancel_of_ne _ _ (by decide)))
+  exact
+    { first
+      last
+      firstReading
+      lastReading
+      increment := lastReading.value - firstReading.value
+      laws := by
+        exact
+          { model_later := later
+            reading_later := readingLater
+            increment_eq := rfl
+            first_close := firstClose
+            last_close := lastClose
+            close } }
 
 /-- Evaluate each supplied endpoint once, then use the same certificate constructor as clients that already retain both
 readings. -/

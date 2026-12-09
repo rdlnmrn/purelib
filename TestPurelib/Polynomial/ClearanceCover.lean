@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Rat.Interval.Bisection
 import Purelib.Polynomial.Clearance.Pair.Cover.Leaf
-public import Purelib.Polynomial.Clearance.Pair.Cover.Prepare
+import Purelib.Polynomial.Clearance.Pair.Cover.Prepare
 import Purelib.Polynomial.Clearance.Pair.Sample
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -27,7 +27,7 @@ open Purelib.Polynomial.Clearance.Pair.Cover.Leaf
 open _root_.Purelib.Polynomial.Clearance.Pair.Cover renaming Leaf -> Leaf
 
 section
-@[expose] public section
+section
 
 /-! # Kernel regressions of the bound constructor, without integration runs -/
 

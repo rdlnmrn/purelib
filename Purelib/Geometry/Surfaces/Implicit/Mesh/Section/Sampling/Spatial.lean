@@ -4,7 +4,6 @@ public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift.Stability
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Sampling.Refinement
 public import Purelib.Algebra.FiniteSum.Fin.Rational
 import Purelib.Data.Rat.Geometric.QuarterRadius
-import Purelib.Data.Rat.Interval.Bisection.Bracket.Approximation
 import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Inspection.Clock
 import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Secants
 import Purelib.Geometry.Surfaces.Implicit.Segment
@@ -207,13 +206,12 @@ public theorem spatialClockGap_le (initial : (seed.withWeights firstWeights).Cro
   let value := right.fiber.restrict right.vertices (spatialEval equation) time
   let payment := residual / seed.attempt.clockFloor
   have small : Fraction.abs value ≤ residual := transported_residual (lastWeights := lastWeights) initial budget paid
-  have nonnegative := (Arithmetic.abs_nonneg_direct value).trans small
   have sides : -residual ≤ value ∧ value ≤ residual := by
     have original := (Basic.le_max_right value (-value)).trans small
     have reflected := Arithmetic.neg_le_neg_direct original
     rw [neg_neg] at reflected
     exact ⟨reflected, (Basic.le_max_left value (-value)).trans small⟩
-  have near := right.admitted.crossingNear right.point right.mixed time initial.clock residual nonnegative
+  have near := right.admitted.crossingNear right.point right.mixed time initial.clock residual
     sides lastDepth
   let crossing := right.admitted.faceSigns.crossing right.point right.mixed
   change (Bracket.latest (crossing.refine lastDepth)).interval.lower - payment ≤ time ∧

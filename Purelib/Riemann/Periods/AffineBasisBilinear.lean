@@ -15,7 +15,7 @@ import Purelib.Data.Vector.Basic
 import Purelib.Integration.Energy.AffineTriangle
 import Purelib.Topology.Polygon.Stokes
 
-import Purelib.Riemann.Periods.PrimitiveTriangleBilinear
+import Purelib.Riemann.Periods.PrimitiveTriangleBilinear.Determinant
 public import Purelib.Riemann.Readings.AffineBasisEnergy
 import Purelib.Tactic.Ring
 

@@ -7,7 +7,7 @@ public import Purelib.NumberTheory.Transcendence.HermiteDivisibility
 public import Purelib.Polynomial.Ascending.Integer.Basic
 public import Purelib.Polynomial.Symmetric.Basic
 public import Purelib.Polynomial.Symmetric.OrbitPolynomial
-public import Purelib.Polynomial.Symmetric.Reduction
+import Purelib.Polynomial.Symmetric.Reduction
 public import Purelib.Polynomial.Symmetric.Vieta
 import Purelib.Algebra.Ring.IntCast
 import Purelib.Data.Gaussian.Field

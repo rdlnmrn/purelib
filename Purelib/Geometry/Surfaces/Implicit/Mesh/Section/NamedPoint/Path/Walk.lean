@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.NamedPoint.Path.Face
+import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.NamedPoint.Path.Face
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.NamedPoint.Path.Join
 public import Purelib.Topology.Surface.Triangulation.Components
 import Purelib.Topology.Surface.Triangulation.DualConnection

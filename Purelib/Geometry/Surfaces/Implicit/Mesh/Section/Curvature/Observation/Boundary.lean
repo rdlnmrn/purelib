@@ -3,7 +3,7 @@ module
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Curvature.Observation
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Boundary
 public import Purelib.Data.Vector.Dependent
-public import Purelib.Data.Rat.Interval.Arithmetic
+import Purelib.Data.Rat.Interval.Arithmetic
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Field

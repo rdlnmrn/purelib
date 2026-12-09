@@ -160,46 +160,79 @@ theorem doubleBoundary_return (annulus : AnnularFaces grid index) {frames :
         ⟨rest.val, List.mem_cons_of_mem _ rest.property.1, rest.property.2⟩
 
 set_option genInjectivity false in
+/-- One cached closed indexed boundary tour together with its sheet-zero anchor vertex index. -/
+structure LiftedLoop (count : Nat) where
+  /-- The cached indexed edge word of this closed lifted boundary tour. -/
+  edges : List (OrientedEdge count)
+  /-- The retained original indexed sheet-zero anchor of this tour. -/
+  anchor : Fin count
+
+set_option genInjectivity false in
+/-- Exact edge-word and anchor readback equations for one cached lifted boundary tour. -/
+structure LiftedLoopLaws {count : Nat} (loop : LiftedLoop count)
+    (expectedEdges : List (OrientedEdge count)) (expectedAnchor : Fin count) : Prop where
+  /-- The cached indexed edge word matches the expected original lifted boundary word. -/
+  edges_eq : loop.edges = expectedEdges
+  /-- The cached sheet-zero anchor matches the expected original vertex index. -/
+  anchor_eq : loop.anchor = expectedAnchor
+
+set_option genInjectivity false in
+/-- The retained selected lifted faces together with their cached annular and complementary triangle lists. -/
+structure LiftedTriangles (annulus : AnnularFaces grid index)
+    (lifted : LiftedPuncturedGrid grid.punctured) where
+  /-- The retained lifts of exactly the original annular regular faces. -/
+  selected : LiftedFaces lifted.vertices lifted.edges annulus.faces
+  /-- The cached oriented triangle list of the selected original lifted annulus. -/
+  triangles : List (OrientedTriangle lifted.vertices.count)
+  /-- The cached original lifted triangles outside the selected annulus. -/
+  complement : List (OrientedTriangle lifted.vertices.count)
+
+set_option genInjectivity false in
+/-- Triangle-selection, partition, hole-membership, and boundary-tour readback laws for `Lifted`. -/
+structure LiftedLaws {annulus : AnnularFaces grid index}
+    {lifted : LiftedPuncturedGrid grid.punctured}
+    (mesh : LiftedTriangles annulus lifted)
+    (hole : BranchHole grid.shrunk.prepared.toBranchCellBank)
+    (outerLoop innerLoop : LiftedLoop lifted.vertices.count) : Prop where
+  /-- The cached annular triangle list is exactly the retained selected lifts' triangle list. -/
+  triangles_eq : mesh.triangles = mesh.selected.triangles
+  /-- Every cached annular triangle belongs to the original complete lifted mesh. -/
+  triangles_mem : ∀ triangle ∈ mesh.triangles, triangle ∈ lifted.mesh.triangles
+  /-- The selected annulus and retained complement partition every finite triangle-value sum of the original lifted
+  mesh. -/
+  partition : ∀ value : OrientedTriangle lifted.vertices.count → Canonical,
+    CellBoundary.sumValues value mesh.triangles + CellBoundary.sumValues value mesh.complement =
+      CellBoundary.sumValues value lifted.mesh.triangles
+  /-- The retained branch hole belongs to the original face bank. -/
+  hole_mem : hole ∈ grid.faces.holes
+  /-- The retained hole has exactly the original selected branch index. -/
+  hole_index : hole.index = index
+  /-- Exact outer-tour edge-word and anchor readback equations. -/
+  outer_laws : LiftedLoopLaws outerLoop
+    (lifted.edges.indexedEdges lifted.vertices (LiftedBoundary.doubleBoundary annulus) 0)
+    (lifted.vertices.index (grid.bands.box index).anchor (LiftedBoundary.anchor_onGrid annulus) 0)
+  /-- Exact inner-tour edge-word and anchor readback equations. -/
+  inner_laws : LiftedLoopLaws innerLoop
+    (hole.liftedBoundary lifted.vertices lifted.edges)
+    (lifted.vertices.index hole.cell.box.anchor (hole.cell.anchor_mem hole.member) 0)
+
+set_option genInjectivity false in
 /-- All runtime lists and loop anchors are retained. Generated caches can provide these same geometric and indexed
 readbacks without replaying lookup.
 
 The selected triangles, complementary triangles, actual hole and boundary tours retain the original annulus and lifted
 grid. The stored equations link each cache to that same selection. -/
 structure Lifted (annulus : AnnularFaces grid index) (lifted : LiftedPuncturedGrid grid.punctured) where
-  /-- The retained lifts of exactly the original annular regular faces. -/ selected : LiftedFaces
-    lifted.vertices lifted.edges annulus.faces
-  /-- The cached oriented triangle list of the selected original lifted annulus. -/ triangles : List
-    (OrientedTriangle lifted.vertices.count)
-  /-- The cached annular triangle list is exactly the retained selected lifts' triangle list. -/ triangles_eq :
-    triangles = selected.triangles
-  /-- Every cached annular triangle belongs to the original complete lifted mesh. -/ triangles_mem : ∀ triangle ∈
-    triangles, triangle ∈ lifted.mesh.triangles
-  /-- The cached original lifted triangles outside the selected annulus. -/ complement : List (OrientedTriangle
-    lifted.vertices.count)
-  /-- The selected annulus and retained complement partition every finite triangle-value sum of the original lifted
-    mesh. -/ partition : ∀ value : OrientedTriangle lifted.vertices.count → Canonical,
-    CellBoundary.sumValues value triangles + CellBoundary.sumValues value complement = CellBoundary.sumValues value
-      lifted.mesh.triangles
-  /-- The retained original branch hole enclosed by this Newton band. -/ hole : BranchHole
-    grid.shrunk.prepared.toBranchCellBank
-  /-- The retained branch hole belongs to the original face bank. -/ hole_mem : hole ∈ grid.faces.holes
-  /-- The retained hole has exactly the original selected branch index. -/ hole_index : hole.index = index
-  /-- The cached indexed edge word of the original two-lap Newton-band tour. -/ outer : List (OrientedEdge
-    lifted.vertices.count)
-  /-- The outer word is exactly the original double boundary lifted from sheet zero. -/ outer_eq : outer =
-    lifted.edges.indexedEdges lifted.vertices
-    (LiftedBoundary.doubleBoundary annulus) 0
-  /-- The cached indexed edge word of the original clockwise branch-hole tour. -/ inner : List (OrientedEdge
-    lifted.vertices.count)
-  /-- The inner word is exactly the retained hole's original lifted boundary. -/ inner_eq : inner = hole.liftedBoundary
-    lifted.vertices lifted.edges
-  /-- The retained original indexed sheet-zero anchor of the outer tour. -/ outerAnchor : Fin lifted.vertices.count
-  /-- The outer anchor is exactly the original Newton-band lower-left vertex index on sheet zero. -/ outerAnchor_eq :
-    outerAnchor = lifted.vertices.index (grid.bands.box index).anchor
-    (LiftedBoundary.anchor_onGrid annulus) 0
-  /-- The retained original indexed sheet-zero anchor of the inner tour. -/ innerAnchor : Fin lifted.vertices.count
-  /-- The inner anchor is exactly the original hole anchor vertex index on sheet zero. -/ innerAnchor_eq : innerAnchor =
-    lifted.vertices.index hole.cell.box.anchor (hole.cell.anchor_mem hole.member) 0
+  /-- The retained selected lifted faces and cached annular/complementary triangle lists. -/
+  mesh : LiftedTriangles annulus lifted
+  /-- The retained original branch hole enclosed by this Newton band. -/
+  hole : BranchHole grid.shrunk.prepared.toBranchCellBank
+  /-- The cached two-lap outer Newton-band boundary tour and its sheet-zero anchor. -/
+  outerLoop : LiftedLoop lifted.vertices.count
+  /-- The cached clockwise inner branch-hole boundary tour and its sheet-zero anchor. -/
+  innerLoop : LiftedLoop lifted.vertices.count
+  /-- Selection, partition, hole, and boundary-tour readback laws for this lifted annulus. -/
+  laws : LiftedLaws mesh hole outerLoop innerLoop
 
 constructive_injectivity Lifted
 
@@ -207,6 +240,89 @@ namespace Lifted
 
 variable {annulus : AnnularFaces grid index} {lifted :
   LiftedPuncturedGrid grid.punctured}
+
+/-- The retained lifts of exactly the original annular regular faces. -/
+abbrev selected (region : Lifted annulus lifted) :
+    LiftedFaces lifted.vertices lifted.edges annulus.faces :=
+  region.mesh.selected
+
+/-- The cached oriented triangle list of the selected original lifted annulus. -/
+abbrev triangles (region : Lifted annulus lifted) :
+    List (OrientedTriangle lifted.vertices.count) :=
+  region.mesh.triangles
+
+/-- The cached original lifted triangles outside the selected annulus. -/
+abbrev complement (region : Lifted annulus lifted) :
+    List (OrientedTriangle lifted.vertices.count) :=
+  region.mesh.complement
+
+/-- The cached indexed edge word of the original two-lap Newton-band tour. -/
+abbrev outer (region : Lifted annulus lifted) :
+    List (OrientedEdge lifted.vertices.count) :=
+  region.outerLoop.edges
+
+/-- The cached indexed edge word of the original clockwise branch-hole tour. -/
+abbrev inner (region : Lifted annulus lifted) :
+    List (OrientedEdge lifted.vertices.count) :=
+  region.innerLoop.edges
+
+/-- The retained original indexed sheet-zero anchor of the outer tour. -/
+abbrev outerAnchor (region : Lifted annulus lifted) : Fin lifted.vertices.count :=
+  region.outerLoop.anchor
+
+/-- The retained original indexed sheet-zero anchor of the inner tour. -/
+abbrev innerAnchor (region : Lifted annulus lifted) : Fin lifted.vertices.count :=
+  region.innerLoop.anchor
+
+/-- The cached annular triangle list is exactly the retained selected lifts' triangle list. -/
+theorem triangles_eq (region : Lifted annulus lifted) :
+    region.triangles = region.selected.triangles :=
+  region.laws.triangles_eq
+
+/-- Every cached annular triangle belongs to the original complete lifted mesh. -/
+theorem triangles_mem (region : Lifted annulus lifted) :
+    ∀ triangle ∈ region.triangles, triangle ∈ lifted.mesh.triangles :=
+  region.laws.triangles_mem
+
+/-- The selected annulus and retained complement partition every finite triangle-value sum of the original lifted
+mesh. -/
+theorem partition (region : Lifted annulus lifted) :
+    ∀ value : OrientedTriangle lifted.vertices.count → Canonical,
+      CellBoundary.sumValues value region.triangles + CellBoundary.sumValues value region.complement =
+        CellBoundary.sumValues value lifted.mesh.triangles :=
+  region.laws.partition
+
+/-- The retained branch hole belongs to the original face bank. -/
+theorem hole_mem (region : Lifted annulus lifted) : region.hole ∈ grid.faces.holes :=
+  region.laws.hole_mem
+
+/-- The retained hole has exactly the original selected branch index. -/
+theorem hole_index (region : Lifted annulus lifted) : region.hole.index = index :=
+  region.laws.hole_index
+
+/-- The outer word is exactly the original double boundary lifted from sheet zero. -/
+theorem outer_eq (region : Lifted annulus lifted) :
+    region.outer =
+      lifted.edges.indexedEdges lifted.vertices (LiftedBoundary.doubleBoundary annulus) 0 :=
+  region.laws.outer_laws.edges_eq
+
+/-- The inner word is exactly the retained hole's original lifted boundary. -/
+theorem inner_eq (region : Lifted annulus lifted) :
+    region.inner = region.hole.liftedBoundary lifted.vertices lifted.edges :=
+  region.laws.inner_laws.edges_eq
+
+/-- The outer anchor is exactly the original Newton-band lower-left vertex index on sheet zero. -/
+theorem outerAnchor_eq (region : Lifted annulus lifted) :
+    region.outerAnchor =
+      lifted.vertices.index (grid.bands.box index).anchor (LiftedBoundary.anchor_onGrid annulus) 0 :=
+  region.laws.outer_laws.anchor_eq
+
+/-- The inner anchor is exactly the original hole anchor vertex index on sheet zero. -/
+theorem innerAnchor_eq (region : Lifted annulus lifted) :
+    region.innerAnchor =
+      lifted.vertices.index region.hole.cell.box.anchor
+        (region.hole.cell.anchor_mem region.hole.member) 0 :=
+  region.laws.inner_laws.anchor_eq
 
 /-- Select and cache the original annular lifted faces around the supplied original labelled hole.
 
@@ -221,31 +337,32 @@ certificates. -/
   let selection := GridLiftedFaceSelection.select keep lifted.mesh.lifts
   let selected := GridLiftedFaceSelection.reindex selection.selected
     (selection.kept_eq.trans annulus.faces_eq.symm)
-  { selected := selected
-    triangles := selected.triangles
-    triangles_eq := rfl
-    triangles_mem := fun triangle member => by
-      rw (config := {transparency := .default}) [GridLiftedFaceSelection.reindex_triangles] at member
-      rw [lifted.mesh.triangles_eq]
-      exact GridLiftedFaceSelection.select_triangle_mem keep lifted.mesh.lifts triangle member
-    complement := selection.rejected.triangles
-    partition := fun value => by
-      rw (config := {transparency := .default})
-        [GridLiftedFaceSelection.reindex_triangles, lifted.mesh.triangles_eq]
-      exact GridLiftedFaceSelection.select_sum keep value lifted.mesh.lifts
+  { mesh :=
+      { selected := selected
+        triangles := selected.triangles
+        complement := selection.rejected.triangles }
     hole := hole
-    hole_mem := member
-    hole_index := label
-    outer := lifted.edges.indexedEdges lifted.vertices
-      (LiftedBoundary.doubleBoundary annulus) 0
-    outer_eq := rfl
-    inner := hole.liftedBoundary lifted.vertices lifted.edges
-    inner_eq := rfl
-    outerAnchor := lifted.vertices.index (grid.bands.box index).anchor
-      (LiftedBoundary.anchor_onGrid annulus) 0
-    outerAnchor_eq := rfl
-    innerAnchor := lifted.vertices.index hole.cell.box.anchor (hole.cell.anchor_mem hole.member) 0
-    innerAnchor_eq := rfl }
+    outerLoop :=
+      { edges := lifted.edges.indexedEdges lifted.vertices (LiftedBoundary.doubleBoundary annulus) 0
+        anchor := lifted.vertices.index (grid.bands.box index).anchor
+          (LiftedBoundary.anchor_onGrid annulus) 0 }
+    innerLoop :=
+      { edges := hole.liftedBoundary lifted.vertices lifted.edges
+        anchor := lifted.vertices.index hole.cell.box.anchor (hole.cell.anchor_mem hole.member) 0 }
+    laws :=
+      { triangles_eq := rfl
+        triangles_mem := fun triangle member => by
+          rw (config := {transparency := .default}) [GridLiftedFaceSelection.reindex_triangles] at member
+          rw [lifted.mesh.triangles_eq]
+          exact GridLiftedFaceSelection.select_triangle_mem keep lifted.mesh.lifts triangle member
+        partition := fun value => by
+          rw (config := {transparency := .default})
+            [GridLiftedFaceSelection.reindex_triangles, lifted.mesh.triangles_eq]
+          exact GridLiftedFaceSelection.select_sum keep value lifted.mesh.lifts
+        hole_mem := member
+        hole_index := label
+        outer_laws := ⟨rfl, rfl⟩
+        inner_laws := ⟨rfl, rfl⟩ } }
 
 /-- Locate the original labelled branch hole and cache its lifted annulus and exact boundary tours. -/
 @[expose] def build (annulus : AnnularFaces grid index) (lifted : LiftedPuncturedGrid grid.punctured) :

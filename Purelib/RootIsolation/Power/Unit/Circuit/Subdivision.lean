@@ -615,3 +615,62 @@ theorem unitQuarterSubdivision_small
 end Purelib.RootIsolation.Power.Unit.Circuit.Subdivision
 
 end
+
+public section
+
+namespace Purelib.RootIsolation.Power.Unit.Circuit.Subdivision
+
+open Purelib.Data.Gaussian
+
+/-- The original circuit's consecutive quarter points pay one quarter of the squared move budget.
+
+The same count satisfies four divided by the count below the original
+budget. Squaring this sharper retained inequality preserves all original
+points and indices; no finer circuit or new continuation is constructed.
+-/
+theorem unitQuarterSubdivision_budget_sq
+    (degree : RootDegree) (atLeastTwo : 2 ≤ degree.value) (index : Nat) :
+    normSq (Stereographic.unitQuarterPoint (unitCircuitParameter degree atLeastTwo index) -
+      Stereographic.unitQuarterPoint (unitCircuitParameter degree atLeastTwo (index + 1))) <
+        Budget.unitCircuitMoveBudget degree atLeastTwo ^ 2 / 4 := by
+  let steps : Fraction.Rational := (unitCircuitStepCount degree atLeastTwo : Fraction.Rational)
+  let budget := Budget.unitCircuitMoveBudget degree atLeastTwo
+  have stepsPositive : 0 < steps :=
+    Fraction.Cast.Order.natCast_pos_direct (unitCircuitStepCount_pos degree atLeastTwo)
+  have ratioPositive : 0 < 4 / steps := Fraction.Order.Field.div_pos_direct (by decide) stepsPositive
+  have ratioSmall : 4 / steps < budget := four_div_unitCircuitStepCount_lt_budget degree atLeastTwo
+  have squareSmall : (4 / steps) ^ 2 < budget ^ 2 := by
+    have first := Fraction.Order.Arithmetic.mul_lt_mul_of_pos_right_direct ratioSmall ratioPositive
+    have second := Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct ratioSmall.le
+      (ratioPositive.trans ratioSmall).le
+    exact (show (4 / steps) ^ 2 = (4 / steps) * (4 / steps) by ring1).trans_lt
+      ((first.trans_le second).trans_eq (by ring1))
+  have parameterDifference : unitCircuitParameter degree atLeastTwo index -
+      unitCircuitParameter degree atLeastTwo (index + 1) = -steps⁻¹ := by
+    simp only [unitCircuitParameter_eq]
+    rw [Algebra.NatCast.add, Nat.cast_one]
+    change (index : Fraction.Rational) * steps⁻¹ -
+      ((index : Fraction.Rational) + 1) * steps⁻¹ = -steps⁻¹
+    ring1
+  have quarterSmall := Fraction.Order.Arithmetic.mul_lt_mul_of_pos_right_direct squareSmall
+    (show (0 : Fraction.Rational) < (4 : Fraction.Rational)⁻¹ by decide)
+  have paid : 4 * (unitCircuitParameter degree atLeastTwo index -
+      unitCircuitParameter degree atLeastTwo (index + 1)) ^ 2 < budget ^ 2 / 4 := by
+    rewrite [parameterDifference]
+    have scalar : 4 * (-steps⁻¹) ^ 2 = (4 / steps) ^ 2 * (4 : Fraction.Rational)⁻¹ := by
+      change 4 * (-steps⁻¹) ^ 2 = (4 * steps⁻¹) ^ 2 * (4 : Fraction.Rational)⁻¹
+      have cancellation := Fraction.Field.mul_inv_cancel (4 : Fraction.Rational)
+        (Fraction.Cast.Order.natCast_pos_direct (n := 4) (by decide)).ne'
+      calc
+        4 * (-steps⁻¹) ^ 2 =
+            (4 * (4 : Fraction.Rational)⁻¹) * (4 * steps⁻¹ ^ 2) := by
+          rewrite [cancellation]
+          ring1
+        _ = _ := by ring1
+    exact scalar.trans_lt
+      (quarterSmall.trans_eq (Fraction.Field.div_eq_mul_inv_direct _ _).symm)
+  exact (Stereographic.unitQuarterPoint_distance_le _ _).trans_lt paid
+
+end Purelib.RootIsolation.Power.Unit.Circuit.Subdivision
+
+end

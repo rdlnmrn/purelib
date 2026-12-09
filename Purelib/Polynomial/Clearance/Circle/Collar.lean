@@ -97,28 +97,71 @@ public theorem collar_lower {polynomial : CoefficientPolynomial} (clearance : Ce
   · exact lt_of_not_ge small
 
 set_option genInjectivity false in
+/-- Exact construction equalities and positivity for a retained coefficient-computed rational collar. -/
+public structure CollarLaws {polynomial : CoefficientPolynomial} (clearance : Certificate polynomial) (ambient : Box)
+    (bounding : Box) (bounds : Polynomial.Bounds.Horner) (lipschitz width : Rational) : Prop where
+  /-- The enclosing box is the original coordinatewise hull. -/
+  bounding_eq : bounding = Box.Hull.hull ambient boundingBox
+  /-- The fold uses this original polynomial and retained enclosing box. -/
+  bounds_eq : bounds = Bounds.Box.denseHornerNormBounds polynomial bounding
+  /-- The multiplier projects this same retained slope bound. -/
+  lipschitz_eq : lipschitz = max 1 bounds.slope
+  /-- The width pays the original residual margin and same retained multiplier. -/
+  width_eq : width = min 1 (clearance.bound / (16 * lipschitz))
+  /-- The retained collar width is strictly positive. -/
+  positive : 0 < width
+
+set_option genInjectivity false in
 /-- An original polynomial's retained coefficient-computed rational collar.
 
 The original residual certificate remains an index. The enclosing box, shared
 value/slope fold and derived Lipschitz payment are cached once with their exact
 construction equations. -/
 public structure Collar {polynomial : CoefficientPolynomial} (clearance : Certificate polynomial) (ambient : Box) where
-  /-- The box containing both the original ambient box and unit circle. -/ bounding : Box
-  /-- The enclosing box is the original coordinatewise hull. -/ bounding_eq :
-    bounding = Box.Hull.hull ambient boundingBox
-  /-- The once-computed original polynomial value/slope fold. -/ bounds : Polynomial.Bounds.Horner
-  /-- The fold uses this original polynomial and retained enclosing box. -/ bounds_eq :
-    bounds = Bounds.Box.denseHornerNormBounds polynomial bounding
-  /-- The positive squared-distance multiplier. -/ lipschitz : Rational
-  /-- The multiplier projects this same retained slope bound. -/ lipschitz_eq : lipschitz = max 1 bounds.slope
-  /-- The positive norm-defect width of the rational collar. -/ width : Rational
-  /-- The width pays the original residual margin and same retained multiplier. -/ width_eq :
-    width = min 1 (clearance.bound / (16 * lipschitz))
-  /-- The retained collar width is strictly positive. -/ positive : 0 < width
+  /-- The box containing both the original ambient box and unit circle. -/
+  bounding : Box
+  /-- The once-computed original polynomial value/slope fold. -/
+  bounds : Polynomial.Bounds.Horner
+  /-- The positive squared-distance multiplier. -/
+  lipschitz : Rational
+  /-- The positive norm-defect width of the rational collar. -/
+  width : Rational
+  /-- Exact construction equalities and positivity for the cached collar data. -/
+  laws : CollarLaws clearance ambient bounding bounds lipschitz width
 
 constructive_injectivity Collar
 
 namespace Collar
+
+/-- The enclosing box is the original coordinatewise hull. -/
+public theorem bounding_eq {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial} {ambient : Box}
+    (collar : Collar clearance ambient) :
+    collar.bounding = Box.Hull.hull ambient boundingBox :=
+  collar.laws.bounding_eq
+
+/-- The fold uses this original polynomial and retained enclosing box. -/
+public theorem bounds_eq {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial} {ambient : Box}
+    (collar : Collar clearance ambient) :
+    collar.bounds = Bounds.Box.denseHornerNormBounds polynomial collar.bounding :=
+  collar.laws.bounds_eq
+
+/-- The multiplier projects this same retained slope bound. -/
+public theorem lipschitz_eq {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial} {ambient : Box}
+    (collar : Collar clearance ambient) :
+    collar.lipschitz = max 1 collar.bounds.slope :=
+  collar.laws.lipschitz_eq
+
+/-- The width pays the original residual margin and same retained multiplier. -/
+public theorem width_eq {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial} {ambient : Box}
+    (collar : Collar clearance ambient) :
+    collar.width = min 1 (clearance.bound / (16 * collar.lipschitz)) :=
+  collar.laws.width_eq
+
+/-- The retained collar width is strictly positive. -/
+public theorem positive {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial} {ambient : Box}
+    (collar : Collar clearance ambient) :
+    0 < collar.width :=
+  collar.laws.positive
 
 /-- Compute the original enclosing box and coefficient fold once, then retain their explicit collar width. -/
 @[expose] public def prepare {polynomial : CoefficientPolynomial} (clearance : Certificate polynomial) (ambient : Box) :
@@ -126,12 +169,19 @@ namespace Collar
   let bounding := Box.Hull.hull ambient boundingBox
   let bounds := Bounds.Box.denseHornerNormBounds polynomial bounding
   let lipschitz := max 1 bounds.slope
-  { bounding, bounding_eq := rfl, bounds, bounds_eq := rfl, lipschitz, lipschitz_eq := rfl
-    width := min 1 (clearance.bound / (16 * lipschitz)), width_eq := rfl
-    positive := Rat.Fraction.Order.Basic.lt_min (by decide)
-      (Field.div_pos_direct clearance.positive
-        (Arithmetic.mul_pos_direct (by decide)
-          ((show (0 : Rational) < 1 by decide).trans_le (Rat.Fraction.Order.Basic.le_max_left _ _)))) }
+  { bounding, bounds, lipschitz
+    width := min 1 (clearance.bound / (16 * lipschitz))
+    laws := by
+      exact {
+        bounding_eq := rfl
+        bounds_eq := rfl
+        lipschitz_eq := rfl
+        width_eq := rfl
+        positive := Rat.Fraction.Order.Basic.lt_min (by decide)
+          (Field.div_pos_direct clearance.positive
+            (Arithmetic.mul_pos_direct (by decide)
+              ((show (0 : Rational) < 1 by decide).trans_le (Rat.Fraction.Order.Basic.le_max_left _ _))))
+      } }
 
 /-- The same retained collar bounds original polynomial residuals at every near-boundary point. -/
 public theorem near_lower {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial} {ambient : Box}

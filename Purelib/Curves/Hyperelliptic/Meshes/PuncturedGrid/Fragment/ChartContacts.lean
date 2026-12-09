@@ -202,46 +202,166 @@ theorem face_eq_of_chart {first last : RootedWords.LiftedFragment axes domains m
       (congrArg Prod.fst equal)).trans last.fragment.face.located.indexed)
 
 set_option genInjectivity false in
+/-- Shared-cache, sheet, domain, and chart-identity laws for one side of a `ChartContact`. -/
+structure ChartContactSideLaws
+    {first : RootedWords.LiftedFragment axes domains mesh source count target}
+    (last : RootedWords.LiftedFragment axes domains mesh source count target)
+    {ambient : Rational.Box} {start finish : Gaussian}
+    {path : Polynomial.Geometry.ClearPath curve.polynomial ambient start finish}
+    {owner : Owner (curve.polynomial.eval start)}
+    {prepared : CoveredTracedPath path owner}
+    (cache : ParentCache prepared source 0)
+    (entered : EnteredPath ((RegularPrimitiveFragment.domainCache first.fragment domains)).models
+      prepared source 0) : Prop where
+  /-- The entered path reuses the exact shared original parent cache. -/
+  cache_eq : entered.cache = cache
+  /-- The entered path retains the actual original fragment's assigned sheet. -/
+  sheet_eq : entered.entry.sheet = first.assigned.entry.sheet
+  /-- The entered path retains the original assigned numerical domain. -/
+  domain_eq : HEq entered.domain first.assigned.domain
+  /-- Both original transitions on this side have the same retained chart identity. -/
+  same_chart : SeamReadings.chart first = SeamReadings.chart last
+
+set_option genInjectivity false in
+/-- Owner, left/right side-inheritance, and seam-endpoint coordinate laws for `ChartContact`. -/
+structure ChartContactLaws
+    {firstLeft firstRight : RootedWords.LiftedFragment axes domains mesh source count target}
+    (lastLeft lastRight : RootedWords.LiftedFragment axes domains mesh source count target)
+    {ambient : Rational.Box} {finish : Gaussian}
+    {path : Polynomial.Geometry.ClearPath curve.polynomial ambient firstLeft.last finish}
+    (owner : Owner (curve.polynomial.eval firstLeft.last))
+    {prepared : CoveredTracedPath path owner}
+    (cache : ParentCache prepared source 0)
+    (left : EnteredPath ((RegularPrimitiveFragment.domainCache firstLeft.fragment domains)).models
+      prepared source 0)
+    (right : EnteredPath ((RegularPrimitiveFragment.domainCache firstRight.fragment domains)).models
+      prepared source 0) : Prop where
+  /-- The contact owner is exactly the original fragment's final prepared query owner. -/
+  owner_eq : owner = LiftedFragment.finishOwner firstLeft
+  /-- Cache, sheet, domain, and chart-identity laws for the left entered path. -/
+  leftLaws : ChartContactSideLaws lastLeft cache left
+  /-- Cache, sheet, domain, and chart-identity laws for the right entered path. -/
+  rightLaws : ChartContactSideLaws lastRight cache right
+  /-- The first original left endpoint equals the first right starting coordinate. -/
+  first_coordinate : firstLeft.last = firstRight.first
+  /-- The last original left endpoint equals the last right starting coordinate. -/
+  last_coordinate : lastLeft.last = lastRight.first
+
+set_option genInjectivity false in
 /-- Shared preparation and both expensive entered-path meshes are cached. Domain and sheet certificates tie them to the
 original numerical bank. -/
-structure ChartContact (firstLeft firstRight lastLeft lastRight : RootedWords.LiftedFragment axes domains mesh source
-  count target) : Type 2 where
-  /-- The retained original query owner at the first left transition's last point. -/ owner :
-    Owner (curve.polynomial.eval firstLeft.last)
-  /-- The contact owner is exactly the original fragment's final prepared query owner. -/ owner_eq : owner =
-    LiftedFragment.finishOwner firstLeft
-  /-- The actual retained clear connector in the original left face rectangle. -/ route : ClearBoxPaths.Route
-    curve.polynomial firstLeft.fragment.face.located.face.cell.box firstLeft.last lastLeft.last
-  /-- The shared covered connector preparation starting at the original retained query owner. -/ prepared :
-    CoveredTracedPath route.path owner
-  /-- The single retained parent cache shared by both entered connector paths. -/ cache :
-    ParentCache prepared source 0
-  /-- The cached entered connector path in the original left chart's models. -/ left : EnteredPath
-    ((RegularPrimitiveFragment.domainCache firstLeft.fragment domains)).models prepared source 0
-  /-- The cached entered connector path in the original right chart's models. -/ right : EnteredPath
-    ((RegularPrimitiveFragment.domainCache firstRight.fragment domains)).models prepared source 0
-  /-- The left entered path reuses the exact shared original parent cache. -/ left_cache : left.cache = cache
-  /-- The right entered path reuses the exact shared original parent cache. -/ right_cache : right.cache = cache
-  /-- The left path retains the actual original fragment's assigned sheet. -/ left_sheet : left.entry.sheet =
-    firstLeft.assigned.entry.sheet
-  /-- The right path retains the actual original fragment's assigned sheet. -/ right_sheet : right.entry.sheet =
-    firstRight.assigned.entry.sheet
-  /-- The left path retains the original assigned numerical domain. -/ left_domain : HEq left.domain
-    firstLeft.assigned.domain
-  /-- The right path retains the original assigned numerical domain. -/ right_domain : HEq right.domain
-    firstRight.assigned.domain
-  /-- Both original left transitions have the same retained chart identity. -/ same_left : SeamReadings.chart firstLeft
-    = SeamReadings.chart lastLeft
-  /-- Both original right transitions have the same retained chart identity. -/ same_right : SeamReadings.chart
-    firstRight = SeamReadings.chart lastRight
-  /-- The first original left endpoint equals the first right starting coordinate. -/ first_coordinate : firstLeft.last
-    = firstRight.first
-  /-- The last original left endpoint equals the last right starting coordinate. -/ last_coordinate : lastLeft.last =
-    lastRight.first
+structure ChartContact
+    (firstLeft firstRight lastLeft lastRight :
+      RootedWords.LiftedFragment axes domains mesh source count target) : Type 2 where
+  /-- The retained original query owner at the first left transition's last point. -/
+  owner : Owner (curve.polynomial.eval firstLeft.last)
+  /-- The actual retained clear connector in the original left face rectangle. -/
+  route : ClearBoxPaths.Route curve.polynomial
+    firstLeft.fragment.face.located.face.cell.box firstLeft.last lastLeft.last
+  /-- The shared covered connector preparation starting at the original retained query owner. -/
+  prepared : CoveredTracedPath route.path owner
+  /-- The single retained parent cache shared by both entered connector paths. -/
+  cache : ParentCache prepared source 0
+  /-- The cached entered connector path in the original left chart's models. -/
+  left : EnteredPath ((RegularPrimitiveFragment.domainCache firstLeft.fragment domains)).models
+    prepared source 0
+  /-- The cached entered connector path in the original right chart's models. -/
+  right : EnteredPath ((RegularPrimitiveFragment.domainCache firstRight.fragment domains)).models
+    prepared source 0
+  /-- Owner, cache, sheet, domain, chart-identity, and endpoint laws for this contact. -/
+  laws : ChartContactLaws lastLeft lastRight owner cache left right
 
 constructive_injectivity ChartContact
 
 namespace ChartContact
+
+/-- The contact owner is exactly the original fragment's final prepared query owner. -/
+theorem owner_eq
+    {firstLeft firstRight lastLeft lastRight :
+      RootedWords.LiftedFragment axes domains mesh source count target}
+    (contact : ChartContact firstLeft firstRight lastLeft lastRight) :
+    contact.owner = LiftedFragment.finishOwner firstLeft :=
+  contact.laws.owner_eq
+
+/-- The left entered path reuses the exact shared original parent cache. -/
+theorem left_cache
+    {firstLeft firstRight lastLeft lastRight :
+      RootedWords.LiftedFragment axes domains mesh source count target}
+    (contact : ChartContact firstLeft firstRight lastLeft lastRight) :
+    contact.left.cache = contact.cache :=
+  contact.laws.leftLaws.cache_eq
+
+/-- The right entered path reuses the exact shared original parent cache. -/
+theorem right_cache
+    {firstLeft firstRight lastLeft lastRight :
+      RootedWords.LiftedFragment axes domains mesh source count target}
+    (contact : ChartContact firstLeft firstRight lastLeft lastRight) :
+    contact.right.cache = contact.cache :=
+  contact.laws.rightLaws.cache_eq
+
+/-- The left path retains the actual original fragment's assigned sheet. -/
+theorem left_sheet
+    {firstLeft firstRight lastLeft lastRight :
+      RootedWords.LiftedFragment axes domains mesh source count target}
+    (contact : ChartContact firstLeft firstRight lastLeft lastRight) :
+    contact.left.entry.sheet = firstLeft.assigned.entry.sheet :=
+  contact.laws.leftLaws.sheet_eq
+
+/-- The right path retains the actual original fragment's assigned sheet. -/
+theorem right_sheet
+    {firstLeft firstRight lastLeft lastRight :
+      RootedWords.LiftedFragment axes domains mesh source count target}
+    (contact : ChartContact firstLeft firstRight lastLeft lastRight) :
+    contact.right.entry.sheet = firstRight.assigned.entry.sheet :=
+  contact.laws.rightLaws.sheet_eq
+
+/-- The left path retains the original assigned numerical domain. -/
+theorem left_domain
+    {firstLeft firstRight lastLeft lastRight :
+      RootedWords.LiftedFragment axes domains mesh source count target}
+    (contact : ChartContact firstLeft firstRight lastLeft lastRight) :
+    HEq contact.left.domain firstLeft.assigned.domain :=
+  contact.laws.leftLaws.domain_eq
+
+/-- The right path retains the original assigned numerical domain. -/
+theorem right_domain
+    {firstLeft firstRight lastLeft lastRight :
+      RootedWords.LiftedFragment axes domains mesh source count target}
+    (contact : ChartContact firstLeft firstRight lastLeft lastRight) :
+    HEq contact.right.domain firstRight.assigned.domain :=
+  contact.laws.rightLaws.domain_eq
+
+/-- Both original left transitions have the same retained chart identity. -/
+theorem same_left
+    {firstLeft firstRight lastLeft lastRight :
+      RootedWords.LiftedFragment axes domains mesh source count target}
+    (contact : ChartContact firstLeft firstRight lastLeft lastRight) :
+    SeamReadings.chart firstLeft = SeamReadings.chart lastLeft :=
+  contact.laws.leftLaws.same_chart
+
+/-- Both original right transitions have the same retained chart identity. -/
+theorem same_right
+    {firstLeft firstRight lastLeft lastRight :
+      RootedWords.LiftedFragment axes domains mesh source count target}
+    (contact : ChartContact firstLeft firstRight lastLeft lastRight) :
+    SeamReadings.chart firstRight = SeamReadings.chart lastRight :=
+  contact.laws.rightLaws.same_chart
+
+/-- The first original left endpoint equals the first right starting coordinate. -/
+theorem first_coordinate
+    {firstLeft firstRight lastLeft lastRight :
+      RootedWords.LiftedFragment axes domains mesh source count target}
+    (contact : ChartContact firstLeft firstRight lastLeft lastRight) :
+    firstLeft.last = firstRight.first :=
+  contact.laws.first_coordinate
+
+/-- The last original left endpoint equals the last right starting coordinate. -/
+theorem last_coordinate
+    {firstLeft firstRight lastLeft lastRight :
+      RootedWords.LiftedFragment axes domains mesh source count target}
+    (contact : ChartContact firstLeft firstRight lastLeft lastRight) :
+    lastLeft.last = lastRight.first :=
+  contact.laws.last_coordinate
 
 /-- Prepare one connector in both original chart rectangles using the retained first query owner.
 
@@ -297,8 +417,9 @@ sheet without rebuilding its domain. -/
   let right := EnteredPath.ofEntry rightEntry firstRight.assigned.domain prepared
     (Route.build_inBox leftFace.clearance _ _ leftStart
       leftFinish rightStart rightFinish) source 0 cache
-  exact ⟨owner, rfl, route, prepared, cache, left, right, rfl, rfl, rfl, rfl, HEq.rfl, HEq.rfl,
-    sameLeft, sameRight, firstCoordinate, lastCoordinate⟩
+  exact ⟨owner, route, prepared, cache, left, right,
+    ⟨rfl, ⟨rfl, rfl, HEq.rfl, sameLeft⟩, ⟨rfl, rfl, HEq.rfl, sameRight⟩,
+      firstCoordinate, lastCoordinate⟩⟩
 
 end ChartContact
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.ChartContacts.LiftedFragment

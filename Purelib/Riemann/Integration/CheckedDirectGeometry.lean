@@ -106,11 +106,7 @@ canonical preparation. -/
     {differential : Differential genus} {parent : PreparedEdge curve differential}
     {left right : Endpoint} {diameter : Coordinate}
     (leaf : Leaf parent left right diameter) : PreparedEdge curve differential where
-  ambient := parent.ambient
-  start := parent.start
-  finish := parent.finish
-  segment := parent.segment
-  within := parent.within
+  base := parent.base
   left := left
   owner := leaf.owner
   request := directRequest right diameter leaf.positive
@@ -362,6 +358,20 @@ along with the unresolved branch. -/
 end
 
 set_option genInjectivity false in
+/-- Request-binding equalities for `MeshInconclusive`. -/
+structure MeshInconclusiveLaws (diameter : Coordinate) (depth : Nat)
+    (left right : Endpoint) (attemptedDepth : Nat) (requestedDiameter : Coordinate)
+    (start finish : Endpoint) : Prop where
+  /-- The retained depth is exactly the input depth. -/
+  attemptedDepth_eq : attemptedDepth = depth
+  /-- The retained diameter is exactly the input target. -/
+  requestedDiameter_eq : requestedDiameter = diameter
+  /-- The retained start is exactly the original left endpoint. -/
+  start_eq : start = left
+  /-- The retained finish is exactly the original right endpoint. -/
+  finish_eq : finish = right
+
+set_option genInjectivity false in
 open Purelib in
 open Purelib.Curves.Hyperelliptic.Differentials in
 /-- An unresolved mesh attempt bound to its exact depth, diameter and endpoint inputs.
@@ -376,24 +386,75 @@ structure MeshInconclusive {genus : Nat} {curve : HyperellipticCurve genus}
     (upper : right.parameter ≤ parent.request.endpoint.parameter)
     (localProper : left.parameter < right.parameter) where
   /-- The actual depth tested by this finite mesh attempt. -/ attemptedDepth : Nat
-  /-- The retained depth is exactly the input depth. -/ attemptedDepth_eq : attemptedDepth = depth
   /-- The actual root-diameter target tested by this attempt. -/ requestedDiameter : Coordinate
-  /-- The retained diameter is exactly the input target. -/ requestedDiameter_eq : requestedDiameter = diameter
   /-- The original left endpoint retained by the attempt. -/ start : Endpoint
-  /-- The retained start is exactly the original left endpoint. -/ start_eq : start = left
   /-- The original right endpoint retained by the attempt. -/ finish : Endpoint
-  /-- The retained finish is exactly the original right endpoint. -/ finish_eq : finish = right
   /-- The exact unresolved branch, including any already accepted left submeshes. -/ failure : MeshFailure parent
     diameter positive depth left right
   /-- The original raw checker returned this exact retained failure at the input depth, diameter and endpoints. -/
-    observed : checkMeshRawExact parent proper diameter positive depth left right
+  observed : checkMeshRawExact parent proper diameter positive depth left right
     lower upper localProper = .error failure
+  /-- The request-binding equalities tying the retained attempt fields to the original inputs. -/
+  laws : MeshInconclusiveLaws diameter depth left right attemptedDepth requestedDiameter start finish
 
 constructive_injectivity MeshInconclusive
 
 section
 open Purelib
 open Purelib.Curves.Hyperelliptic.Differentials
+
+namespace MeshInconclusive
+
+/-- The retained depth is exactly the input depth. -/
+theorem attemptedDepth_eq {genus : Nat} {curve : HyperellipticCurve genus}
+    {differential : Differential genus} {parent : PreparedEdge curve differential}
+    {proper : parent.left.parameter < parent.request.endpoint.parameter}
+    {diameter : Coordinate} {positive : 0 < diameter} {depth : Nat}
+    {left right : Endpoint} {lower : parent.left.parameter ≤ left.parameter}
+    {upper : right.parameter ≤ parent.request.endpoint.parameter}
+    {localProper : left.parameter < right.parameter}
+    (report : MeshInconclusive parent proper diameter positive depth left right lower upper localProper) :
+    report.attemptedDepth = depth :=
+  report.laws.attemptedDepth_eq
+
+/-- The retained diameter is exactly the input target. -/
+theorem requestedDiameter_eq {genus : Nat} {curve : HyperellipticCurve genus}
+    {differential : Differential genus} {parent : PreparedEdge curve differential}
+    {proper : parent.left.parameter < parent.request.endpoint.parameter}
+    {diameter : Coordinate} {positive : 0 < diameter} {depth : Nat}
+    {left right : Endpoint} {lower : parent.left.parameter ≤ left.parameter}
+    {upper : right.parameter ≤ parent.request.endpoint.parameter}
+    {localProper : left.parameter < right.parameter}
+    (report : MeshInconclusive parent proper diameter positive depth left right lower upper localProper) :
+    report.requestedDiameter = diameter :=
+  report.laws.requestedDiameter_eq
+
+/-- The retained start is exactly the original left endpoint. -/
+theorem start_eq {genus : Nat} {curve : HyperellipticCurve genus}
+    {differential : Differential genus} {parent : PreparedEdge curve differential}
+    {proper : parent.left.parameter < parent.request.endpoint.parameter}
+    {diameter : Coordinate} {positive : 0 < diameter} {depth : Nat}
+    {left right : Endpoint} {lower : parent.left.parameter ≤ left.parameter}
+    {upper : right.parameter ≤ parent.request.endpoint.parameter}
+    {localProper : left.parameter < right.parameter}
+    (report : MeshInconclusive parent proper diameter positive depth left right lower upper localProper) :
+    report.start = left :=
+  report.laws.start_eq
+
+/-- The retained finish is exactly the original right endpoint. -/
+theorem finish_eq {genus : Nat} {curve : HyperellipticCurve genus}
+    {differential : Differential genus} {parent : PreparedEdge curve differential}
+    {proper : parent.left.parameter < parent.request.endpoint.parameter}
+    {diameter : Coordinate} {positive : 0 < diameter} {depth : Nat}
+    {left right : Endpoint} {lower : parent.left.parameter ≤ left.parameter}
+    {upper : right.parameter ≤ parent.request.endpoint.parameter}
+    {localProper : left.parameter < right.parameter}
+    (report : MeshInconclusive parent proper diameter positive depth left right lower upper localProper) :
+    report.finish = right :=
+  report.laws.finish_eq
+
+end MeshInconclusive
+
 /-- Run the finite mesh checker and retain either the exact mesh or its authenticated inconclusive report.
 
 The report records the attempted depth, diameter and endpoints together with the actual error equation and partial mesh
@@ -411,10 +472,13 @@ results. -/
       lower upper localProper with
   | .ok mesh => .ok mesh
   | .error failure => .error
-      { attemptedDepth := depth, attemptedDepth_eq := rfl
-        requestedDiameter := diameter, requestedDiameter_eq := rfl
-        start := left, start_eq := rfl, finish := right, finish_eq := rfl
-        failure := failure, observed := observed }
+      { attemptedDepth := depth
+        requestedDiameter := diameter
+        start := left
+        finish := right
+        failure := failure
+        observed := observed
+        laws := ⟨rfl, rfl, rfl, rfl⟩ }
 
 /-- The retained inconclusive report is exactly the result returned by the original mesh attempt. -/
 theorem MeshInconclusive.attempt_error
@@ -429,7 +493,8 @@ theorem MeshInconclusive.attempt_error
     (report : MeshInconclusive parent proper diameter positive depth left right lower upper localProper) :
     attemptMesh parent proper diameter positive depth left right lower upper localProper = .error report := by
   cases report with
-  | mk attemptedDepth depthEq requestedDiameter diameterEq start startEq finish finishEq failure observed =>
+  | mk attemptedDepth requestedDiameter start finish failure observed laws =>
+      rcases laws with ⟨depthEq, diameterEq, startEq, finishEq⟩
       cases depthEq
       cases diameterEq
       cases startEq

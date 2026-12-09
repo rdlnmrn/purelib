@@ -1,6 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-public import Purelib.Data.List.Fold
+import Purelib.Data.List.Fold
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field

@@ -321,6 +321,33 @@ theorem comparison {frames : RootFrames grid} {vertices :
           (CellBoundary.Cell.boundaryWalk cell cellMember))
 
 set_option genInjectivity false in
+/-- Exact construction equalities and edge-bank comparison for a prepared row circuit cache. -/
+structure PreparedLaws {start finish : Fraction.Rational}
+    (walk : AxisWalks.IncreasingWalk grid.xIntervals start finish)
+    (left : Walks.Edge grid (Basic.point start band.lower.coordinate)
+      (Basic.point start band.upper.coordinate))
+    (right : Walks.Edge grid (Basic.point finish band.lower.coordinate)
+      (Basic.point finish band.upper.coordinate))
+    {frames : RootFrames grid} (edges : RootEdgeBank frames)
+    (vertices : LiftedVertices.VertexBank grid)
+    (tree : CellCircuits grid (Basic.point start band.lower.coordinate))
+    (cells : List (ClearGrid.Cell polynomial ambient))
+    (product outer : Walks.Walk grid (Basic.point start band.lower.coordinate)
+      (Basic.point start band.lower.coordinate)) : Prop where
+  /-- The expression equals the deterministic row construction for the original axis walk. -/
+  tree_eq : tree = ofWalk band member walk
+  /-- The cached cell list is exactly the retained expression's cell list. -/
+  cells_eq : cells = tree.cells
+  /-- The cell occurrences follow the reversed adjacent-axis order. -/
+  order : cells = walk.edges.reverse.map (fun interval => ClearGrid.Cell.mk interval band)
+  /-- The cached product is exactly the materialization of the retained expression. -/
+  product_eq : product = tree.product
+  /-- The cached outer walk equals the boundary built from the original axis and side edges. -/
+  outer_eq : outer = boundary band member walk left right
+  /-- The retained product and outer boundary agree through the original edge and vertex banks. -/
+  comparison : RootEdgeBank.ChainComparison edges vertices product outer
+
+set_option genInjectivity false in
 /-- Cache the ordered circuit expression and its materialized path.
 
 All correctness fields concern the same original axis, cell occurrences and
@@ -334,28 +361,104 @@ structure Prepared {start finish : Fraction.Rational} (walk : AxisWalks.Increasi
     {frames : RootFrames grid} (edges :
       RootEdgeBank frames) (vertices :
       LiftedVertices.VertexBank grid) where
-  /-- The retained ordered expression of based cell boundaries. -/ tree : CellCircuits
-    grid (Basic.point start band.lower.coordinate)
-  /-- The expression equals the deterministic row construction for the original axis walk. -/ tree_eq : tree =
-    ofWalk band member walk
-  /-- The cached ordered list of actual grid cells. -/ cells : List (ClearGrid.Cell polynomial ambient)
-  /-- The cached cell list is exactly the retained expression's cell list. -/ cells_eq : cells = tree.cells
-  /-- The cell occurrences follow the reversed adjacent-axis order. -/ order : cells = walk.edges.reverse.map (fun
-    interval => ClearGrid.Cell.mk interval band)
-  /-- The cached materialized closed walk of the circuit expression. -/ product : Walks.Walk grid
-    (Basic.point start band.lower.coordinate) (Basic.point start
-    band.lower.coordinate)
-  /-- The cached product is exactly the materialization of the retained expression. -/ product_eq : product =
-    tree.product
-  /-- The cached oriented outer strip boundary. -/ outer : Walks.Walk grid
-    (Basic.point start band.lower.coordinate) (Basic.point start
-    band.lower.coordinate)
-  /-- The cached outer walk equals the boundary built from the original axis and side edges. -/ outer_eq : outer =
-    boundary band member walk left right
-  /-- The retained product and outer boundary agree through the original edge and vertex banks. -/ comparison :
-    RootEdgeBank.ChainComparison edges vertices product outer
+  /-- The retained ordered expression of based cell boundaries. -/
+  tree : CellCircuits grid (Basic.point start band.lower.coordinate)
+  /-- The cached ordered list of actual grid cells. -/
+  cells : List (ClearGrid.Cell polynomial ambient)
+  /-- The cached materialized closed walk of the circuit expression. -/
+  product : Walks.Walk grid (Basic.point start band.lower.coordinate)
+    (Basic.point start band.lower.coordinate)
+  /-- The cached oriented outer strip boundary. -/
+  outer : Walks.Walk grid (Basic.point start band.lower.coordinate)
+    (Basic.point start band.lower.coordinate)
+  /-- Exact construction equalities and edge-bank comparison for the cached row circuits. -/
+  laws : PreparedLaws band member walk left right edges vertices tree cells product outer
 
 constructive_injectivity Prepared
+
+namespace Prepared
+
+variable {band} {member}
+
+/-- The expression equals the deterministic row construction for the original axis walk. -/
+theorem tree_eq {start finish : Fraction.Rational}
+    {walk : AxisWalks.IncreasingWalk grid.xIntervals start finish}
+    {left : Walks.Edge grid (Basic.point start band.lower.coordinate)
+      (Basic.point start band.upper.coordinate)}
+    {right : Walks.Edge grid (Basic.point finish band.lower.coordinate)
+      (Basic.point finish band.upper.coordinate)}
+    {frames : RootFrames grid} {edges : RootEdgeBank frames}
+    {vertices : LiftedVertices.VertexBank grid}
+    (prepared : Prepared band member walk left right edges vertices) :
+    prepared.tree = ofWalk band member walk :=
+  prepared.laws.tree_eq
+
+/-- The cached cell list is exactly the retained expression's cell list. -/
+theorem cells_eq {start finish : Fraction.Rational}
+    {walk : AxisWalks.IncreasingWalk grid.xIntervals start finish}
+    {left : Walks.Edge grid (Basic.point start band.lower.coordinate)
+      (Basic.point start band.upper.coordinate)}
+    {right : Walks.Edge grid (Basic.point finish band.lower.coordinate)
+      (Basic.point finish band.upper.coordinate)}
+    {frames : RootFrames grid} {edges : RootEdgeBank frames}
+    {vertices : LiftedVertices.VertexBank grid}
+    (prepared : Prepared band member walk left right edges vertices) :
+    prepared.cells = prepared.tree.cells :=
+  prepared.laws.cells_eq
+
+/-- The cell occurrences follow the reversed adjacent-axis order. -/
+theorem order {start finish : Fraction.Rational}
+    {walk : AxisWalks.IncreasingWalk grid.xIntervals start finish}
+    {left : Walks.Edge grid (Basic.point start band.lower.coordinate)
+      (Basic.point start band.upper.coordinate)}
+    {right : Walks.Edge grid (Basic.point finish band.lower.coordinate)
+      (Basic.point finish band.upper.coordinate)}
+    {frames : RootFrames grid} {edges : RootEdgeBank frames}
+    {vertices : LiftedVertices.VertexBank grid}
+    (prepared : Prepared band member walk left right edges vertices) :
+    prepared.cells = walk.edges.reverse.map (fun interval => ClearGrid.Cell.mk interval band) :=
+  prepared.laws.order
+
+/-- The cached product is exactly the materialization of the retained expression. -/
+theorem product_eq {start finish : Fraction.Rational}
+    {walk : AxisWalks.IncreasingWalk grid.xIntervals start finish}
+    {left : Walks.Edge grid (Basic.point start band.lower.coordinate)
+      (Basic.point start band.upper.coordinate)}
+    {right : Walks.Edge grid (Basic.point finish band.lower.coordinate)
+      (Basic.point finish band.upper.coordinate)}
+    {frames : RootFrames grid} {edges : RootEdgeBank frames}
+    {vertices : LiftedVertices.VertexBank grid}
+    (prepared : Prepared band member walk left right edges vertices) :
+    prepared.product = prepared.tree.product :=
+  prepared.laws.product_eq
+
+/-- The cached outer walk equals the boundary built from the original axis and side edges. -/
+theorem outer_eq {start finish : Fraction.Rational}
+    {walk : AxisWalks.IncreasingWalk grid.xIntervals start finish}
+    {left : Walks.Edge grid (Basic.point start band.lower.coordinate)
+      (Basic.point start band.upper.coordinate)}
+    {right : Walks.Edge grid (Basic.point finish band.lower.coordinate)
+      (Basic.point finish band.upper.coordinate)}
+    {frames : RootFrames grid} {edges : RootEdgeBank frames}
+    {vertices : LiftedVertices.VertexBank grid}
+    (prepared : Prepared band member walk left right edges vertices) :
+    prepared.outer = boundary band member walk left right :=
+  prepared.laws.outer_eq
+
+/-- The retained product and outer boundary agree through the original edge and vertex banks. -/
+theorem comparison {start finish : Fraction.Rational}
+    {walk : AxisWalks.IncreasingWalk grid.xIntervals start finish}
+    {left : Walks.Edge grid (Basic.point start band.lower.coordinate)
+      (Basic.point start band.upper.coordinate)}
+    {right : Walks.Edge grid (Basic.point finish band.lower.coordinate)
+      (Basic.point finish band.upper.coordinate)}
+    {frames : RootFrames grid} {edges : RootEdgeBank frames}
+    {vertices : LiftedVertices.VertexBank grid}
+    (prepared : Prepared band member walk left right edges vertices) :
+    RootEdgeBank.ChainComparison edges vertices prepared.product prepared.outer :=
+  prepared.laws.comparison
+
+end Prepared
 
 /-- Cache the row circuit expression, its exact ordered cells, materialized product and outer boundary.
 
@@ -373,10 +476,19 @@ vertex bank. -/
       (Basic.point finish band.upper.coordinate)) :
     Prepared band member walk left right edges vertices :=
   let tree := ofWalk band member walk
-  ⟨tree, rfl, tree.cells, rfl, ofWalk_cells band member walk, tree.product,
-    rfl,
-    boundary band member walk left right, rfl,
-      comparison band member reference walk left right⟩
+  { tree
+    cells := tree.cells
+    product := tree.product
+    outer := boundary band member walk left right
+    laws := by
+      exact {
+        tree_eq := rfl
+        cells_eq := rfl
+        order := ofWalk_cells band member walk
+        product_eq := rfl
+        outer_eq := rfl
+        comparison := comparison band member reference walk left right
+      } }
 
 end RowCircuits
 end Purelib.Polynomial.Geometry.Grid.RowCircuitOrder

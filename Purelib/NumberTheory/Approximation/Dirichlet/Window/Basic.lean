@@ -17,7 +17,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.SignedFraction.Arithmetic
 import Purelib.Data.Rat.SignedFraction.Basic
-import Purelib.Data.Rat.SignedFraction.Normalization
+public import Purelib.Data.Rat.SignedFraction.Normalization
 import Purelib.NumberTheory.Approximation.Best.Consecutive.Basic
 import Purelib.NumberTheory.Approximation.Best.Error
 public import Purelib.NumberTheory.Approximation.Dirichlet.Window.SourceBound

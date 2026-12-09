@@ -45,11 +45,10 @@ completion, or a mean-value theorem.
 
 namespace Purelib.RootIsolation.Sturm.Orientation.Event
 
-/-- A displayed rational root in a squarefree, Taylor-resolved cell forces a
-nonzero doubled Sturm event.  Endpoint roots contribute one and interior
-roots contribute two; the proof does not appeal to a global root-counting
-theorem. -/
-theorem sturmRootCount2_ne_zero_of_root
+/-- A displayed rational root in a squarefree, Taylor-resolved cell determines the
+exact doubled Sturm event: endpoint roots contribute one and interior roots
+contribute two, without appealing to a global root-counting theorem. -/
+theorem sturmRootCount2_eq_of_root
     (p : Basic.CoordinatePolynomial)
     (squarefree : Bezout.Basic.CoprimeCertificate p
       (Dense.Derivative.derivative p))
@@ -66,8 +65,8 @@ theorem sturmRootCount2_ne_zero_of_root
       interval)
     (parameter : Fraction.Rational) (parameterInside : interval.Contains parameter)
     (rootZero : p.eval parameter = 0) :
-    Count.Basic.sturmRootCount2 p
-      interval.lower interval.upper ≠ 0 := by
+    Count.Basic.sturmRootCount2 p interval.lower interval.upper =
+      if parameter = interval.lower ∨ parameter = interval.upper then 1 else 2 := by
   let numerator := Pair.Reduction.reducedNumerator
     (Dense.Derivative.derivative p) p
   let denominator := Pair.Reduction.reducedDenominator
@@ -85,7 +84,6 @@ theorem sturmRootCount2_ne_zero_of_root
       have impossible := denominatorStable.eval_ne_zero parameterInside
       exact (impossible (by simpa only [denominator] using denominatorRoot)).elim
   | numerator numeratorStable tail =>
-      intro countZero
       have orientation := Basic.rootEndpointOrientation p squarefree refines proper
         widthSmall parameter parameterInside rootZero
       have countFormula :
@@ -117,9 +115,8 @@ theorem sturmRootCount2_ne_zero_of_root
             exact Sign.Jump.signJump_zero_of_ne lowerNumerator
           have reducedPositive :=
             Pair.Reduction.reduced_product_pos_of_original
-              squarefree (by
-                  simpa only [Fraction.Field.mul_comm]
-                    using upperPositive)
+              (numerator := Dense.Derivative.derivative p) (denominator := p)
+              (by simpa only [Fraction.Field.mul_comm] using upperPositive)
           have upperJump : Sign.Jump.signJump
               (denominator.eval interval.upper)
               (numerator.eval interval.upper) = 0 :=
@@ -127,8 +124,8 @@ theorem sturmRootCount2_ne_zero_of_root
               simpa only [numerator, denominator,
                 Fraction.Field.mul_comm] using reducedPositive)
           rw [lowerJump, upperJump] at countFormula
-          rw [countZero] at countFormula
-          exact (by decide : (0 : Int) ≠ 1 - 0) countFormula
+          rw [ite_eq_left (Or.inl lowerRoot.symm)]
+          exact countFormula
       · rcases orientation.upper with upperRoot | upperPositive
         · have upperDenominator : denominator.eval interval.upper = 0 := by
             rw [upperRoot]
@@ -137,9 +134,8 @@ theorem sturmRootCount2_ne_zero_of_root
             numeratorStable.eval_ne_zero ⟨interval.valid, le_rfl⟩
           have reducedNegative :=
             Pair.Reduction.reduced_product_neg_of_original
-              squarefree (by
-                  simpa only [Fraction.Field.mul_comm]
-                    using lowerNegative)
+              (numerator := Dense.Derivative.derivative p) (denominator := p)
+              (by simpa only [Fraction.Field.mul_comm] using lowerNegative)
           have lowerJump : Sign.Jump.signJump
               (denominator.eval interval.lower)
               (numerator.eval interval.lower) = 2 :=
@@ -152,18 +148,16 @@ theorem sturmRootCount2_ne_zero_of_root
             rw [upperDenominator]
             exact Sign.Jump.signJump_zero_of_ne upperNumerator
           rw [lowerJump, upperJump] at countFormula
-          rw [countZero] at countFormula
-          exact (by decide : (0 : Int) ≠ 2 - 1) countFormula
+          rw [ite_eq_left (Or.inr upperRoot.symm)]
+          exact countFormula
         · have reducedNegative :=
             Pair.Reduction.reduced_product_neg_of_original
-              squarefree (by
-                  simpa only [Fraction.Field.mul_comm]
-                    using lowerNegative)
+              (numerator := Dense.Derivative.derivative p) (denominator := p)
+              (by simpa only [Fraction.Field.mul_comm] using lowerNegative)
           have reducedPositive :=
             Pair.Reduction.reduced_product_pos_of_original
-              squarefree (by
-                  simpa only [Fraction.Field.mul_comm]
-                    using upperPositive)
+              (numerator := Dense.Derivative.derivative p) (denominator := p)
+              (by simpa only [Fraction.Field.mul_comm] using upperPositive)
           have lowerJump : Sign.Jump.signJump
               (denominator.eval interval.lower)
               (numerator.eval interval.lower) = 2 :=
@@ -176,9 +170,42 @@ theorem sturmRootCount2_ne_zero_of_root
             Sign.Jump.signJump_eq_zero_of_mul_pos (by
               simpa only [numerator, denominator,
                 Fraction.Field.mul_comm] using reducedPositive)
+          have notEndpoint : ¬ (parameter = interval.lower ∨ parameter = interval.upper) := by
+            rintro (atLower | atUpper)
+            · rw [← atLower, rootZero, zero_mul] at lowerNegative
+              exact lt_irrefl 0 lowerNegative
+            · rw [← atUpper, rootZero, zero_mul] at upperPositive
+              exact lt_irrefl 0 upperPositive
           rw [lowerJump, upperJump] at countFormula
-          rw [countZero] at countFormula
-          exact (by decide : (0 : Int) ≠ 2 - 0) countFormula
+          rw [ite_eq_right notEndpoint]
+          exact countFormula
+
+/-- A displayed rational root in a squarefree, Taylor-resolved cell forces a
+nonzero doubled Sturm event. -/
+theorem sturmRootCount2_ne_zero_of_root
+    (p : Basic.CoordinatePolynomial)
+    (squarefree : Bezout.Basic.CoprimeCertificate p
+      (Dense.Derivative.derivative p))
+    {root interval : Interval.Bounds}
+    (refines : interval.Refines root)
+    (proper : interval.lower < interval.upper)
+    (widthSmall : interval.upper - interval.lower <
+      Basic.rootOrientationWidth p squarefree root)
+    (resolution : CauchyIndex.Events.Resolution.Basic.CauchyEventResolution
+      (Pair.Reduction.reducedNumerator
+        (Dense.Derivative.derivative p) p)
+      (Pair.Reduction.reducedDenominator
+        (Dense.Derivative.derivative p) p)
+      interval)
+    (parameter : Fraction.Rational) (parameterInside : interval.Contains parameter)
+    (rootZero : p.eval parameter = 0) :
+    Count.Basic.sturmRootCount2 p
+      interval.lower interval.upper ≠ 0 := by
+  rw [sturmRootCount2_eq_of_root p squarefree refines proper widthSmall resolution parameter
+    parameterInside rootZero]
+  split
+  · exact Int.ofNat_ne_zero.mpr (Nat.succ_ne_zero 0)
+  · exact Int.ofNat_ne_zero.mpr (Nat.succ_ne_zero 1)
 
 end Purelib.RootIsolation.Sturm.Orientation.Event
 

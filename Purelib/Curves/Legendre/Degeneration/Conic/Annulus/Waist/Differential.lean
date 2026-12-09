@@ -1,5 +1,7 @@
 module
 
+public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
+public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Tangent
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic

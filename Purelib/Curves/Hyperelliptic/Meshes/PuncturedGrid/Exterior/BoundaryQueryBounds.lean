@@ -147,10 +147,12 @@ private theorem cell_trace_error (comparison : prepared.ClosedBoundaryComparison
     piece.column piece.row rightSource.localRequest query.radius radiusPositive
   have sourceMinimum : PairedFragmentValues.sourceQueryMinimum query.radius ≤ minimum := query.source_eq.symm.trans_le
     sourcePaid
-  have leftSmall := PairedFragmentValues.source_radius_lt leftSource.localRequest.neighborhood.base.model.bound_small
+  have leftSmall := PairedFragmentValues.source_radius_lt
+    leftSource.localRequest.neighborhood.base.model.bound_sixteenth
     radiusPositive
     (sourceMinimum.trans leftSource.index_ge)
-  have rightSmall := PairedFragmentValues.source_radius_lt rightSource.localRequest.neighborhood.base.model.bound_small
+  have rightSmall := PairedFragmentValues.source_radius_lt
+    rightSource.localRequest.neighborhood.base.model.bound_sixteenth
     radiusPositive
     (sourceMinimum.trans rightSource.index_ge)
   have leftLater : left.index ≤ index := (Data.Nat.Order.le_max_left _ _).trans (query.face_eq.symm.trans_le facePaid)
@@ -297,35 +299,89 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     regular domains program}
 
 set_option genInjectivity false in
+/-- Readback and nonnegativity laws for cached paired source geometry bounds. -/
+structure SourceGeometryLaws (prepared : ExteriorProgram.SurfacePreparation regular domains program)
+    (other : Differential genus)
+    (right : ParentCovers (program.cache.parents.map (PreparedEdgeRecasting.recastCenteredEdge other)))
+    (slope : Coordinate) (queryRows : List Coordinate) (query movement density : Coordinate) : Prop where
+  /-- The source slope is exactly the maximum of the original two bank bounds. -/
+  slope_eq : slope = max
+    (PairedParentRequest.sourceMaximum prepared.sourceCovers)
+    (PairedParentRequest.sourceMaximum right)
+  /-- The query rows are exactly the maxima over the retained occurrence cell queries. -/
+  queryRows_eq : queryRows =
+    prepared.occurrences.map (fun occurrence => PairedFragmentBlocks.maximum id
+      (FamilyBounds.preOwnerQueryRows occurrence other))
+  /-- The common query density is exactly the maximum of the retained row cache. -/
+  query_eq : query = PairedFragmentBlocks.maximum id queryRows
+  /-- The movement cache equals the maximum on the exact original parent list. -/
+  movement_eq : movement =
+    PairedFragmentBlocks.maximum (fun parent => parent.edge.pointMovement) program.cache.parents
+  /-- The density cache equals twice the retained query-movement product plus source slope. -/
+  density_eq : density = 2 * (query * movement + slope)
+  /-- The cached uniform trace density is nonnegative. -/
+  density_nonnegative : 0 ≤ density
+
+set_option genInjectivity false in
 /-- Cache the covers and uniform coefficients before choosing source indices. The subsequent closed bank consumes these
 very covers. -/
 structure SourceGeometry (prepared : ExteriorProgram.SurfacePreparation regular domains program) (other :
   Differential genus) where
-  /-- The retained source covers for the second differential on the original recast parent list. -/ right :
-    ParentCovers
+  /-- The retained source covers for the second differential on the original recast parent list. -/
+  right : ParentCovers
     (program.cache.parents.map (PreparedEdgeRecasting.recastCenteredEdge other))
-  /-- The cached common source slope of the original two cover banks. -/ slope : Coordinate
-  /-- The source slope is exactly the maximum of the original two bank bounds. -/ slope_eq : slope = max
-    (PairedParentRequest.sourceMaximum prepared.sourceCovers)
-    (PairedParentRequest.sourceMaximum right)
-  /-- The cached query-density maximum for each original surface occurrence. -/ queryRows : List
-    Coordinate
-  /-- The query rows are exactly the maxima over the retained occurrence cell queries. -/ queryRows_eq : queryRows =
-    prepared.occurrences.map (fun occurrence => PairedFragmentBlocks.maximum id (FamilyBounds.preOwnerQueryRows
-    occurrence other))
-  /-- The cached common query-density maximum over all original occurrences. -/ query : Coordinate
-  /-- The common query density is exactly the maximum of the retained row cache. -/ query_eq : query =
-    PairedFragmentBlocks.maximum id queryRows
-  /-- The cached maximum movement of the original program parents. -/ movement : Coordinate
-  /-- The movement cache equals the maximum on the exact original parent list. -/ movement_eq : movement =
-    PairedFragmentBlocks.maximum (fun parent => parent.edge.pointMovement) program.cache.parents
-  /-- The cached uniform density combining retained query, movement and source slope. -/ density :
-    Coordinate
-  /-- The density cache equals twice the retained query-movement product plus source slope. -/ density_eq : density = 2
-    * (query * movement + slope)
-  /-- The cached uniform trace density is nonnegative. -/ density_nonnegative : 0 ≤ density
+  /-- The cached common source slope of the original two cover banks. -/
+  slope : Coordinate
+  /-- The cached query-density maximum for each original surface occurrence. -/
+  queryRows : List Coordinate
+  /-- The cached common query-density maximum over all original occurrences. -/
+  query : Coordinate
+  /-- The cached maximum movement of the original program parents. -/
+  movement : Coordinate
+  /-- The cached uniform density combining retained query, movement and source slope. -/
+  density : Coordinate
+  /-- Readback and nonnegativity laws for the cached source geometry bounds. -/
+  laws : SourceGeometryLaws prepared other right slope queryRows query movement density
 
 constructive_injectivity SourceGeometry
+
+namespace SourceGeometry
+
+/-- The source slope is exactly the maximum of the original two bank bounds. -/
+theorem slope_eq (geometry : SourceGeometry prepared other) :
+    geometry.slope = max
+      (PairedParentRequest.sourceMaximum prepared.sourceCovers)
+      (PairedParentRequest.sourceMaximum geometry.right) :=
+  geometry.laws.slope_eq
+
+/-- The query rows are exactly the maxima over the retained occurrence cell queries. -/
+theorem queryRows_eq (geometry : SourceGeometry prepared other) :
+    geometry.queryRows =
+      prepared.occurrences.map (fun occurrence => PairedFragmentBlocks.maximum id
+        (FamilyBounds.preOwnerQueryRows occurrence other)) :=
+  geometry.laws.queryRows_eq
+
+/-- The common query density is exactly the maximum of the retained row cache. -/
+theorem query_eq (geometry : SourceGeometry prepared other) :
+    geometry.query = PairedFragmentBlocks.maximum id geometry.queryRows :=
+  geometry.laws.query_eq
+
+/-- The movement cache equals the maximum on the exact original parent list. -/
+theorem movement_eq (geometry : SourceGeometry prepared other) :
+    geometry.movement =
+      PairedFragmentBlocks.maximum (fun parent => parent.edge.pointMovement) program.cache.parents :=
+  geometry.laws.movement_eq
+
+/-- The density cache equals twice the retained query-movement product plus source slope. -/
+theorem density_eq (geometry : SourceGeometry prepared other) :
+    geometry.density = 2 * (geometry.query * geometry.movement + geometry.slope) :=
+  geometry.laws.density_eq
+
+/-- The cached uniform trace density is nonnegative. -/
+theorem density_nonnegative (geometry : SourceGeometry prepared other) : 0 ≤ geometry.density :=
+  geometry.laws.density_nonnegative
+
+end SourceGeometry
 
 /-- Cache the original second source covers, paired source slope and uniform query and movement bounds before selecting
 sample stages. -/
@@ -342,10 +398,24 @@ sample stages. -/
   let movement := PairedFragmentBlocks.maximum (fun parent => parent.edge.pointMovement) program.cache.parents
   have slopeNonnegative : 0 ≤ slope :=
     (PairedParentRequest.sourceMaximum_nonnegative prepared.sourceCovers).trans (Basic.le_max_left _ _)
-  exact ⟨right, slope, rfl, rows, rfl, query, rfl, movement, rfl, 2 * (query * movement + slope), rfl,
-    Arithmetic.mul_nonneg_direct (by decide) (add_nonneg
-      (Arithmetic.mul_nonneg_direct (PairedFragmentBlocks.maximum_nonnegative _ _)
-        (PairedFragmentBlocks.maximum_nonnegative _ _)) slopeNonnegative)⟩
+  exact
+    { right := right
+      slope := slope
+      queryRows := rows
+      query := query
+      movement := movement
+      density := 2 * (query * movement + slope)
+      laws := by
+        exact
+          { slope_eq := rfl
+            queryRows_eq := rfl
+            query_eq := rfl
+            movement_eq := rfl
+            density_eq := rfl
+            density_nonnegative :=
+              Arithmetic.mul_nonneg_direct (by decide) (add_nonneg
+                (Arithmetic.mul_nonneg_direct (PairedFragmentBlocks.maximum_nonnegative _ _)
+                  (PairedFragmentBlocks.maximum_nonnegative _ _)) slopeNonnegative) } }
 
 /-- The cached uniform trace density bounds the original common source slope. -/
 theorem SourceGeometry.slope_le_density (geometry :

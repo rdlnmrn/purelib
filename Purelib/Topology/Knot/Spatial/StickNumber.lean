@@ -325,38 +325,39 @@ def quadLink_deltaStep_from_triangle {p0 p1 p2 p3 : Point3}
   triangleNondeg := triangle_nondeg_of_orient3_ne (orient3_swap_bc hVol)
   sourceEmbedded := triangleLink_embedded (ne_ac_of_orient3_ne hVol)
     (ne_cd_of_orient3_ne hVol) (fun h => ne_ad_of_orient3_ne hVol h.symm)
-  disjointSameComp := by
-    intro ⟨j, hj⟩ hNonAdj
-    match j, hj with
-    | 0, _ => exact False.elim (hNonAdj (Or.inl rfl))
-    | 1, _ => exact False.elim (hNonAdj (Or.inr (Or.inl (Fin.ext rfl))))
-    | 2, _ => exact False.elim (hNonAdj (Or.inr (Or.inr (Fin.ext (by change (2 + 1) % 3 = 0; decide)))))
-  disjointOtherComp := by
-    intro ⟨c₂, hc₂⟩ hDiff
-    match c₂, hc₂ with
-    | 0, _ => exact False.elim (hDiff rfl)
-  sepACSameComp := by
-    intro ⟨j, hj⟩ hjNe hjNext
-    match j, hj with
-    | 0, _ => exact False.elim (hjNe rfl)
-    | 1, _ => exact skewEdgeSeparatingPlane p0 p1 p2 p3 hVol
-    | 2, _ => exact False.elim (hjNext (Fin.ext (by change (2 + 1) % 3 = 0; decide)))
-  sepCBSameComp := by
-    intro ⟨j, hj⟩ hjNe hjNext
-    match j, hj with
-    | 0, _ => exact False.elim (hjNe rfl)
-    | 1, _ => exact False.elim (hjNext (Fin.ext rfl))
-    | 2, h2 =>
-        rw [tri_edge2_eq p0 p2 p3 Nat.zero_lt_one h2]
-        exact skewEdgeSeparatingPlane p1 p2 p3 p0 (orient3_cyc1 hVol)
-  sepACOtherComp := by
-    intro ⟨c₂, hc₂⟩ hDiff
-    match c₂, hc₂ with
-    | 0, _ => exact False.elim (hDiff rfl)
-  sepCBOtherComp := by
-    intro ⟨c₂, hc₂⟩ hDiff
-    match c₂, hc₂ with
-    | 0, _ => exact False.elim (hDiff rfl)
+  certificates :=
+    { disjointSameComp := by
+        intro ⟨j, hj⟩ hNonAdj
+        match j, hj with
+        | 0, _ => exact False.elim (hNonAdj (Or.inl rfl))
+        | 1, _ => exact False.elim (hNonAdj (Or.inr (Or.inl (Fin.ext rfl))))
+        | 2, _ => exact False.elim (hNonAdj (Or.inr (Or.inr (Fin.ext (by change (2 + 1) % 3 = 0; decide)))))
+      disjointOtherComp := by
+        intro ⟨c₂, hc₂⟩ hDiff
+        match c₂, hc₂ with
+        | 0, _ => exact False.elim (hDiff rfl)
+      sepACSameComp := by
+        intro ⟨j, hj⟩ hjNe hjNext
+        match j, hj with
+        | 0, _ => exact False.elim (hjNe rfl)
+        | 1, _ => exact skewEdgeSeparatingPlane p0 p1 p2 p3 hVol
+        | 2, _ => exact False.elim (hjNext (Fin.ext (by change (2 + 1) % 3 = 0; decide)))
+      sepCBSameComp := by
+        intro ⟨j, hj⟩ hjNe hjNext
+        match j, hj with
+        | 0, _ => exact False.elim (hjNe rfl)
+        | 1, _ => exact False.elim (hjNext (Fin.ext rfl))
+        | 2, h2 =>
+            rw [tri_edge2_eq p0 p2 p3 Nat.zero_lt_one h2]
+            exact skewEdgeSeparatingPlane p1 p2 p3 p0 (orient3_cyc1 hVol)
+      sepACOtherComp := by
+        intro ⟨c₂, hc₂⟩ hDiff
+        match c₂, hc₂ with
+        | 0, _ => exact False.elim (hDiff rfl)
+      sepCBOtherComp := by
+        intro ⟨c₂, hc₂⟩ hDiff
+        match c₂, hc₂ with
+        | 0, _ => exact False.elim (hDiff rfl) }
 
 /-- **4-stick unknottedness theorem**: every non-coplanar 4-stick rational polygon in `ℚ³`
 is embedded and constructively `DeltaEquivalent` to the rational triangle `(p0, p2, p3)` in
@@ -396,52 +397,53 @@ private def quadInsert_deltaStep_0 {p0 p1 p2 p3 p4 : Point3}
   targetEq := rfl
   triangleNondeg := triangle_nondeg_of_orient3_ne (orient3_swap_bc hG.w4Ne)
   sourceEmbedded := quadLink_embedded (orient3_cyc3 hG.w1Ne)
-  disjointSameComp := by
-    intro ⟨j, hj⟩ hNonAdj
-    match j, hj with
-    | 0, _ => exact False.elim (hNonAdj (Or.inl rfl))
-    | 1, _ => exact False.elim (hNonAdj (Or.inr (Or.inl (Fin.ext rfl))))
-    | 3, _ => exact False.elim (hNonAdj (Or.inr (Or.inr (Fin.ext (by change (3 + 1) % 4 = 0; decide)))))
-    | 2, _ =>
-        apply disjoint_of_same_side
-        have hTri : deltaTriangle (quadLink p0 p2 p3 p4) ⟨0, Nat.zero_lt_one⟩
-            ⟨0, by change 0 < 4; decide⟩ p1 = ⟨p0, p2, p1⟩ := rfl
-        have hEdge : ((quadLink p0 p2 p3 p4).componentAt ⟨0, Nat.zero_lt_one⟩).edge
-            ⟨2, by change 2 < 4; decide⟩ = ⟨p3, p4⟩ := rfl
-        rw [hTri, hEdge]
-        dsimp only
-        rw [RationalGeometry.orient3_swap_bc p0 p1 p2 p3, orient3_cyc_eq p0 p1 p2 p4]
-        rcases hOpp with ⟨hp, hn⟩ | ⟨hn, hp⟩
-        · exact Or.inr ⟨rat_neg_neg hp, hn⟩
-        · exact Or.inl ⟨rat_neg_pos hn, hp⟩
-  disjointOtherComp := by
-    intro ⟨c₂, hc₂⟩ hDiff
-    match c₂, hc₂ with
-    | 0, _ => exact False.elim (hDiff rfl)
-  sepACSameComp := by
-    intro ⟨j, hj⟩ hjNe hjNext
-    match j, hj with
-    | 0, _ => exact False.elim (hjNe rfl)
-    | 1, _ => exact skewEdgeSeparatingPlane p0 p1 p2 p3 hG.w4Ne
-    | 2, _ => exact skewEdgeSeparatingPlane p0 p1 p3 p4 (orient3_cyc2 hG.w2Ne)
-    | 3, _ => exact False.elim (hjNext (Fin.ext (by change (3 + 1) % 4 = 0; decide)))
-  sepCBSameComp := by
-    intro ⟨j, hj⟩ hjNe hjNext
-    match j, hj with
-    | 0, _ => exact False.elim (hjNe rfl)
-    | 1, _ => exact False.elim (hjNext (Fin.ext rfl))
-    | 2, _ => exact skewEdgeSeparatingPlane p1 p2 p3 p4 hG.w0Ne
-    | 3, h3 =>
-        rw [quad_edge3_eq p0 p2 p3 p4 Nat.zero_lt_one h3]
-        exact skewEdgeSeparatingPlane p1 p2 p4 p0 (orient3_cyc2 hG.w3Ne)
-  sepACOtherComp := by
-    intro ⟨c₂, hc₂⟩ hDiff
-    match c₂, hc₂ with
-    | 0, _ => exact False.elim (hDiff rfl)
-  sepCBOtherComp := by
-    intro ⟨c₂, hc₂⟩ hDiff
-    match c₂, hc₂ with
-    | 0, _ => exact False.elim (hDiff rfl)
+  certificates :=
+    { disjointSameComp := by
+        intro ⟨j, hj⟩ hNonAdj
+        match j, hj with
+        | 0, _ => exact False.elim (hNonAdj (Or.inl rfl))
+        | 1, _ => exact False.elim (hNonAdj (Or.inr (Or.inl (Fin.ext rfl))))
+        | 3, _ => exact False.elim (hNonAdj (Or.inr (Or.inr (Fin.ext (by change (3 + 1) % 4 = 0; decide)))))
+        | 2, _ =>
+            apply disjoint_of_same_side
+            have hTri : deltaTriangle (quadLink p0 p2 p3 p4) ⟨0, Nat.zero_lt_one⟩
+                ⟨0, by change 0 < 4; decide⟩ p1 = ⟨p0, p2, p1⟩ := rfl
+            have hEdge : ((quadLink p0 p2 p3 p4).componentAt ⟨0, Nat.zero_lt_one⟩).edge
+                ⟨2, by change 2 < 4; decide⟩ = ⟨p3, p4⟩ := rfl
+            rw [hTri, hEdge]
+            dsimp only
+            rw [RationalGeometry.orient3_swap_bc p0 p1 p2 p3, orient3_cyc_eq p0 p1 p2 p4]
+            rcases hOpp with ⟨hp, hn⟩ | ⟨hn, hp⟩
+            · exact Or.inr ⟨rat_neg_neg hp, hn⟩
+            · exact Or.inl ⟨rat_neg_pos hn, hp⟩
+      disjointOtherComp := by
+        intro ⟨c₂, hc₂⟩ hDiff
+        match c₂, hc₂ with
+        | 0, _ => exact False.elim (hDiff rfl)
+      sepACSameComp := by
+        intro ⟨j, hj⟩ hjNe hjNext
+        match j, hj with
+        | 0, _ => exact False.elim (hjNe rfl)
+        | 1, _ => exact skewEdgeSeparatingPlane p0 p1 p2 p3 hG.w4Ne
+        | 2, _ => exact skewEdgeSeparatingPlane p0 p1 p3 p4 (orient3_cyc2 hG.w2Ne)
+        | 3, _ => exact False.elim (hjNext (Fin.ext (by change (3 + 1) % 4 = 0; decide)))
+      sepCBSameComp := by
+        intro ⟨j, hj⟩ hjNe hjNext
+        match j, hj with
+        | 0, _ => exact False.elim (hjNe rfl)
+        | 1, _ => exact False.elim (hjNext (Fin.ext rfl))
+        | 2, _ => exact skewEdgeSeparatingPlane p1 p2 p3 p4 hG.w0Ne
+        | 3, h3 =>
+            rw [quad_edge3_eq p0 p2 p3 p4 Nat.zero_lt_one h3]
+            exact skewEdgeSeparatingPlane p1 p2 p4 p0 (orient3_cyc2 hG.w3Ne)
+      sepACOtherComp := by
+        intro ⟨c₂, hc₂⟩ hDiff
+        match c₂, hc₂ with
+        | 0, _ => exact False.elim (hDiff rfl)
+      sepCBOtherComp := by
+        intro ⟨c₂, hc₂⟩ hDiff
+        match c₂, hc₂ with
+        | 0, _ => exact False.elim (hDiff rfl) }
 
 private def quadInsert_deltaStep_1 {p0 p1 p2 p3 p4 : Point3}
     (hG : FiveStickGeneric p0 p1 p2 p3 p4)
@@ -454,52 +456,53 @@ private def quadInsert_deltaStep_1 {p0 p1 p2 p3 p4 : Point3}
   targetEq := rfl
   triangleNondeg := triangle_nondeg_of_orient3_ne (orient3_swap_bc hG.w0Ne)
   sourceEmbedded := quadLink_embedded (orient3_cyc2 hG.w2Ne)
-  disjointSameComp := by
-    intro ⟨j, hj⟩ hNonAdj
-    match j, hj with
-    | 0, _ => exact False.elim (hNonAdj (Or.inr (Or.inr (Fin.ext rfl))))
-    | 1, _ => exact False.elim (hNonAdj (Or.inl rfl))
-    | 2, _ => exact False.elim (hNonAdj (Or.inr (Or.inl (Fin.ext rfl))))
-    | 3, h3 =>
-        apply disjoint_of_same_side
-        have hTri : deltaTriangle (quadLink p0 p1 p3 p4) ⟨0, Nat.zero_lt_one⟩
-            ⟨1, by change 1 < 4; decide⟩ p2 = ⟨p1, p3, p2⟩ := rfl
-        rw [hTri, quad_edge3_eq p0 p1 p3 p4 Nat.zero_lt_one h3]
-        dsimp only
-        rw [RationalGeometry.orient3_swap_bc p1 p2 p3 p4, orient3_cyc_eq p1 p2 p3 p0]
-        rcases hOpp with ⟨hp, hn⟩ | ⟨hn, hp⟩
-        · exact Or.inr ⟨rat_neg_neg hp, hn⟩
-        · exact Or.inl ⟨rat_neg_pos hn, hp⟩
-  disjointOtherComp := by
-    intro ⟨c₂, hc₂⟩ hDiff
-    match c₂, hc₂ with
-    | 0, _ => exact False.elim (hDiff rfl)
-  sepACSameComp := by
-    intro ⟨j, hj⟩ hjNe hjNext
-    match j, hj with
-    | 0, _ => exact False.elim (hjNext (Fin.ext rfl))
-    | 1, _ => exact False.elim (hjNe rfl)
-    | 2, _ => exact skewEdgeSeparatingPlane p1 p2 p3 p4 hG.w0Ne
-    | 3, h3 =>
-        rw [quad_edge3_eq p0 p1 p3 p4 Nat.zero_lt_one h3]
-        exact skewEdgeSeparatingPlane p1 p2 p4 p0 (orient3_cyc2 hG.w3Ne)
-  sepCBSameComp := by
-    intro ⟨j, hj⟩ hjNe hjNext
-    match j, hj with
-    | 0, _ => exact skewEdgeSeparatingPlane p2 p3 p0 p1 (orient3_cyc2 hG.w4Ne)
-    | 1, _ => exact False.elim (hjNe rfl)
-    | 2, _ => exact False.elim (hjNext (Fin.ext rfl))
-    | 3, h3 =>
-        rw [quad_edge3_eq p0 p1 p3 p4 Nat.zero_lt_one h3]
-        exact skewEdgeSeparatingPlane p2 p3 p4 p0 hG.w1Ne
-  sepACOtherComp := by
-    intro ⟨c₂, hc₂⟩ hDiff
-    match c₂, hc₂ with
-    | 0, _ => exact False.elim (hDiff rfl)
-  sepCBOtherComp := by
-    intro ⟨c₂, hc₂⟩ hDiff
-    match c₂, hc₂ with
-    | 0, _ => exact False.elim (hDiff rfl)
+  certificates :=
+    { disjointSameComp := by
+        intro ⟨j, hj⟩ hNonAdj
+        match j, hj with
+        | 0, _ => exact False.elim (hNonAdj (Or.inr (Or.inr (Fin.ext rfl))))
+        | 1, _ => exact False.elim (hNonAdj (Or.inl rfl))
+        | 2, _ => exact False.elim (hNonAdj (Or.inr (Or.inl (Fin.ext rfl))))
+        | 3, h3 =>
+            apply disjoint_of_same_side
+            have hTri : deltaTriangle (quadLink p0 p1 p3 p4) ⟨0, Nat.zero_lt_one⟩
+                ⟨1, by change 1 < 4; decide⟩ p2 = ⟨p1, p3, p2⟩ := rfl
+            rw [hTri, quad_edge3_eq p0 p1 p3 p4 Nat.zero_lt_one h3]
+            dsimp only
+            rw [RationalGeometry.orient3_swap_bc p1 p2 p3 p4, orient3_cyc_eq p1 p2 p3 p0]
+            rcases hOpp with ⟨hp, hn⟩ | ⟨hn, hp⟩
+            · exact Or.inr ⟨rat_neg_neg hp, hn⟩
+            · exact Or.inl ⟨rat_neg_pos hn, hp⟩
+      disjointOtherComp := by
+        intro ⟨c₂, hc₂⟩ hDiff
+        match c₂, hc₂ with
+        | 0, _ => exact False.elim (hDiff rfl)
+      sepACSameComp := by
+        intro ⟨j, hj⟩ hjNe hjNext
+        match j, hj with
+        | 0, _ => exact False.elim (hjNext (Fin.ext rfl))
+        | 1, _ => exact False.elim (hjNe rfl)
+        | 2, _ => exact skewEdgeSeparatingPlane p1 p2 p3 p4 hG.w0Ne
+        | 3, h3 =>
+            rw [quad_edge3_eq p0 p1 p3 p4 Nat.zero_lt_one h3]
+            exact skewEdgeSeparatingPlane p1 p2 p4 p0 (orient3_cyc2 hG.w3Ne)
+      sepCBSameComp := by
+        intro ⟨j, hj⟩ hjNe hjNext
+        match j, hj with
+        | 0, _ => exact skewEdgeSeparatingPlane p2 p3 p0 p1 (orient3_cyc2 hG.w4Ne)
+        | 1, _ => exact False.elim (hjNe rfl)
+        | 2, _ => exact False.elim (hjNext (Fin.ext rfl))
+        | 3, h3 =>
+            rw [quad_edge3_eq p0 p1 p3 p4 Nat.zero_lt_one h3]
+            exact skewEdgeSeparatingPlane p2 p3 p4 p0 hG.w1Ne
+      sepACOtherComp := by
+        intro ⟨c₂, hc₂⟩ hDiff
+        match c₂, hc₂ with
+        | 0, _ => exact False.elim (hDiff rfl)
+      sepCBOtherComp := by
+        intro ⟨c₂, hc₂⟩ hDiff
+        match c₂, hc₂ with
+        | 0, _ => exact False.elim (hDiff rfl) }
 
 private def quadInsert_deltaStep_2 {p0 p1 p2 p3 p4 : Point3}
     (hG : FiveStickGeneric p0 p1 p2 p3 p4)
@@ -512,52 +515,53 @@ private def quadInsert_deltaStep_2 {p0 p1 p2 p3 p4 : Point3}
   targetEq := rfl
   triangleNondeg := triangle_nondeg_of_orient3_ne (orient3_swap_bc hG.w1Ne)
   sourceEmbedded := quadLink_embedded (orient3_cyc1 hG.w3Ne)
-  disjointSameComp := by
-    intro ⟨j, hj⟩ hNonAdj
-    match j, hj with
-    | 1, _ => exact False.elim (hNonAdj (Or.inr (Or.inr (Fin.ext rfl))))
-    | 2, _ => exact False.elim (hNonAdj (Or.inl rfl))
-    | 3, _ => exact False.elim (hNonAdj (Or.inr (Or.inl (Fin.ext rfl))))
-    | 0, _ =>
-        apply disjoint_of_same_side
-        have hTri : deltaTriangle (quadLink p0 p1 p2 p4) ⟨0, Nat.zero_lt_one⟩
-            ⟨2, by change 2 < 4; decide⟩ p3 = ⟨p2, p4, p3⟩ := rfl
-        have hEdge : ((quadLink p0 p1 p2 p4).componentAt ⟨0, Nat.zero_lt_one⟩).edge
-            ⟨0, by change 0 < 4; decide⟩ = ⟨p0, p1⟩ := rfl
-        rw [hTri, hEdge]
-        dsimp only
-        rw [RationalGeometry.orient3_swap_bc p2 p3 p4 p0, orient3_cyc_eq p2 p3 p4 p1]
-        rcases hOpp with ⟨hp, hn⟩ | ⟨hn, hp⟩
-        · exact Or.inr ⟨rat_neg_neg hp, hn⟩
-        · exact Or.inl ⟨rat_neg_pos hn, hp⟩
-  disjointOtherComp := by
-    intro ⟨c₂, hc₂⟩ hDiff
-    match c₂, hc₂ with
-    | 0, _ => exact False.elim (hDiff rfl)
-  sepACSameComp := by
-    intro ⟨j, hj⟩ hjNe hjNext
-    match j, hj with
-    | 0, _ => exact skewEdgeSeparatingPlane p2 p3 p0 p1 (orient3_cyc2 hG.w4Ne)
-    | 1, _ => exact False.elim (hjNext (Fin.ext rfl))
-    | 2, _ => exact False.elim (hjNe rfl)
-    | 3, h3 =>
-        rw [quad_edge3_eq p0 p1 p2 p4 Nat.zero_lt_one h3]
-        exact skewEdgeSeparatingPlane p2 p3 p4 p0 hG.w1Ne
-  sepCBSameComp := by
-    intro ⟨j, hj⟩ hjNe hjNext
-    match j, hj with
-    | 0, _ => exact skewEdgeSeparatingPlane p3 p4 p0 p1 hG.w2Ne
-    | 1, _ => exact skewEdgeSeparatingPlane p3 p4 p1 p2 (orient3_cyc2 hG.w0Ne)
-    | 2, _ => exact False.elim (hjNe rfl)
-    | 3, _ => exact False.elim (hjNext (Fin.ext rfl))
-  sepACOtherComp := by
-    intro ⟨c₂, hc₂⟩ hDiff
-    match c₂, hc₂ with
-    | 0, _ => exact False.elim (hDiff rfl)
-  sepCBOtherComp := by
-    intro ⟨c₂, hc₂⟩ hDiff
-    match c₂, hc₂ with
-    | 0, _ => exact False.elim (hDiff rfl)
+  certificates :=
+    { disjointSameComp := by
+        intro ⟨j, hj⟩ hNonAdj
+        match j, hj with
+        | 1, _ => exact False.elim (hNonAdj (Or.inr (Or.inr (Fin.ext rfl))))
+        | 2, _ => exact False.elim (hNonAdj (Or.inl rfl))
+        | 3, _ => exact False.elim (hNonAdj (Or.inr (Or.inl (Fin.ext rfl))))
+        | 0, _ =>
+            apply disjoint_of_same_side
+            have hTri : deltaTriangle (quadLink p0 p1 p2 p4) ⟨0, Nat.zero_lt_one⟩
+                ⟨2, by change 2 < 4; decide⟩ p3 = ⟨p2, p4, p3⟩ := rfl
+            have hEdge : ((quadLink p0 p1 p2 p4).componentAt ⟨0, Nat.zero_lt_one⟩).edge
+                ⟨0, by change 0 < 4; decide⟩ = ⟨p0, p1⟩ := rfl
+            rw [hTri, hEdge]
+            dsimp only
+            rw [RationalGeometry.orient3_swap_bc p2 p3 p4 p0, orient3_cyc_eq p2 p3 p4 p1]
+            rcases hOpp with ⟨hp, hn⟩ | ⟨hn, hp⟩
+            · exact Or.inr ⟨rat_neg_neg hp, hn⟩
+            · exact Or.inl ⟨rat_neg_pos hn, hp⟩
+      disjointOtherComp := by
+        intro ⟨c₂, hc₂⟩ hDiff
+        match c₂, hc₂ with
+        | 0, _ => exact False.elim (hDiff rfl)
+      sepACSameComp := by
+        intro ⟨j, hj⟩ hjNe hjNext
+        match j, hj with
+        | 0, _ => exact skewEdgeSeparatingPlane p2 p3 p0 p1 (orient3_cyc2 hG.w4Ne)
+        | 1, _ => exact False.elim (hjNext (Fin.ext rfl))
+        | 2, _ => exact False.elim (hjNe rfl)
+        | 3, h3 =>
+            rw [quad_edge3_eq p0 p1 p2 p4 Nat.zero_lt_one h3]
+            exact skewEdgeSeparatingPlane p2 p3 p4 p0 hG.w1Ne
+      sepCBSameComp := by
+        intro ⟨j, hj⟩ hjNe hjNext
+        match j, hj with
+        | 0, _ => exact skewEdgeSeparatingPlane p3 p4 p0 p1 hG.w2Ne
+        | 1, _ => exact skewEdgeSeparatingPlane p3 p4 p1 p2 (orient3_cyc2 hG.w0Ne)
+        | 2, _ => exact False.elim (hjNe rfl)
+        | 3, _ => exact False.elim (hjNext (Fin.ext rfl))
+      sepACOtherComp := by
+        intro ⟨c₂, hc₂⟩ hDiff
+        match c₂, hc₂ with
+        | 0, _ => exact False.elim (hDiff rfl)
+      sepCBOtherComp := by
+        intro ⟨c₂, hc₂⟩ hDiff
+        match c₂, hc₂ with
+        | 0, _ => exact False.elim (hDiff rfl) }
 
 private def quadInsert_deltaStep_3 {p0 p1 p2 p3 p4 : Point3}
     (hG : FiveStickGeneric p0 p1 p2 p3 p4)
@@ -576,62 +580,63 @@ private def quadInsert_deltaStep_3 {p0 p1 p2 p3 p4 : Point3}
     rw [hTri]
     exact triangle_nondeg_of_orient3_ne (orient3_swap_bc hG.w2Ne)
   sourceEmbedded := quadLink_embedded hG.w4Ne
-  disjointSameComp := by
-    intro ⟨j, hj⟩ hNonAdj
-    match j, hj with
-    | 2, _ => exact False.elim (hNonAdj (Or.inr (Or.inr (Fin.ext rfl))))
-    | 3, _ => exact False.elim (hNonAdj (Or.inl rfl))
-    | 0, _ => exact False.elim (hNonAdj (Or.inr (Or.inl (Fin.ext (by change (3 + 1) % 4 = 0; decide)))))
-    | 1, _ =>
-        apply disjoint_of_same_side
-        have hTri : deltaTriangle (quadLink p0 p1 p2 p3) ⟨0, Nat.zero_lt_one⟩
-            ⟨3, by change 3 < 4; decide⟩ p4 = ⟨p3, p0, p4⟩ := by
-          unfold deltaTriangle
-          rw [quad_edge3_eq p0 p1 p2 p3 Nat.zero_lt_one (by change 3 < 4; decide)]
-        have hEdge : ((quadLink p0 p1 p2 p3).componentAt ⟨0, Nat.zero_lt_one⟩).edge
-            ⟨1, by change 1 < 4; decide⟩ = ⟨p1, p2⟩ := rfl
-        rw [hTri, hEdge]
-        dsimp only
-        rw [RationalGeometry.orient3_swap_bc p3 p4 p0 p1, orient3_cyc_eq p3 p4 p0 p2]
-        rcases hOpp with ⟨hp, hn⟩ | ⟨hn, hp⟩
-        · exact Or.inr ⟨rat_neg_neg hp, hn⟩
-        · exact Or.inl ⟨rat_neg_pos hn, hp⟩
-  disjointOtherComp := by
-    intro ⟨c₂, hc₂⟩ hDiff
-    match c₂, hc₂ with
-    | 0, _ => exact False.elim (hDiff rfl)
-  sepACSameComp := by
-    intro ⟨j, hj⟩ hjNe hjNext
-    match j, hj with
-    | 0, _ => exact skewEdgeSeparatingPlane p3 p4 p0 p1 hG.w2Ne
-    | 1, _ => exact skewEdgeSeparatingPlane p3 p4 p1 p2 (orient3_cyc2 hG.w0Ne)
-    | 2, _ => exact False.elim (hjNext (Fin.ext rfl))
-    | 3, _ => exact False.elim (hjNe rfl)
-  sepCBSameComp := by
-    intro ⟨j, hj⟩ hjNe hjNext
-    match j, hj with
-    | 0, _ => exact False.elim (hjNext (Fin.ext (by change (3 + 1) % 4 = 0; decide)))
-    | 1, _ =>
-        have hE : ((quadLink p0 p1 p2 p3).componentAt ⟨0, Nat.zero_lt_one⟩).edge
-            ⟨3, by change 3 < 4; decide⟩ = ⟨p3, p0⟩ :=
-          quad_edge3_eq p0 p1 p2 p3 Nat.zero_lt_one (by change 3 < 4; decide)
-        rw [hE]
-        exact skewEdgeSeparatingPlane p4 p0 p1 p2 hG.w3Ne
-    | 2, _ =>
-        have hE : ((quadLink p0 p1 p2 p3).componentAt ⟨0, Nat.zero_lt_one⟩).edge
-            ⟨3, by change 3 < 4; decide⟩ = ⟨p3, p0⟩ :=
-          quad_edge3_eq p0 p1 p2 p3 Nat.zero_lt_one (by change 3 < 4; decide)
-        rw [hE]
-        exact skewEdgeSeparatingPlane p4 p0 p2 p3 (orient3_cyc2 hG.w1Ne)
-    | 3, _ => exact False.elim (hjNe rfl)
-  sepACOtherComp := by
-    intro ⟨c₂, hc₂⟩ hDiff
-    match c₂, hc₂ with
-    | 0, _ => exact False.elim (hDiff rfl)
-  sepCBOtherComp := by
-    intro ⟨c₂, hc₂⟩ hDiff
-    match c₂, hc₂ with
-    | 0, _ => exact False.elim (hDiff rfl)
+  certificates :=
+    { disjointSameComp := by
+        intro ⟨j, hj⟩ hNonAdj
+        match j, hj with
+        | 2, _ => exact False.elim (hNonAdj (Or.inr (Or.inr (Fin.ext rfl))))
+        | 3, _ => exact False.elim (hNonAdj (Or.inl rfl))
+        | 0, _ => exact False.elim (hNonAdj (Or.inr (Or.inl (Fin.ext (by change (3 + 1) % 4 = 0; decide)))))
+        | 1, _ =>
+            apply disjoint_of_same_side
+            have hTri : deltaTriangle (quadLink p0 p1 p2 p3) ⟨0, Nat.zero_lt_one⟩
+                ⟨3, by change 3 < 4; decide⟩ p4 = ⟨p3, p0, p4⟩ := by
+              unfold deltaTriangle
+              rw [quad_edge3_eq p0 p1 p2 p3 Nat.zero_lt_one (by change 3 < 4; decide)]
+            have hEdge : ((quadLink p0 p1 p2 p3).componentAt ⟨0, Nat.zero_lt_one⟩).edge
+                ⟨1, by change 1 < 4; decide⟩ = ⟨p1, p2⟩ := rfl
+            rw [hTri, hEdge]
+            dsimp only
+            rw [RationalGeometry.orient3_swap_bc p3 p4 p0 p1, orient3_cyc_eq p3 p4 p0 p2]
+            rcases hOpp with ⟨hp, hn⟩ | ⟨hn, hp⟩
+            · exact Or.inr ⟨rat_neg_neg hp, hn⟩
+            · exact Or.inl ⟨rat_neg_pos hn, hp⟩
+      disjointOtherComp := by
+        intro ⟨c₂, hc₂⟩ hDiff
+        match c₂, hc₂ with
+        | 0, _ => exact False.elim (hDiff rfl)
+      sepACSameComp := by
+        intro ⟨j, hj⟩ hjNe hjNext
+        match j, hj with
+        | 0, _ => exact skewEdgeSeparatingPlane p3 p4 p0 p1 hG.w2Ne
+        | 1, _ => exact skewEdgeSeparatingPlane p3 p4 p1 p2 (orient3_cyc2 hG.w0Ne)
+        | 2, _ => exact False.elim (hjNext (Fin.ext rfl))
+        | 3, _ => exact False.elim (hjNe rfl)
+      sepCBSameComp := by
+        intro ⟨j, hj⟩ hjNe hjNext
+        match j, hj with
+        | 0, _ => exact False.elim (hjNext (Fin.ext (by change (3 + 1) % 4 = 0; decide)))
+        | 1, _ =>
+            have hE : ((quadLink p0 p1 p2 p3).componentAt ⟨0, Nat.zero_lt_one⟩).edge
+                ⟨3, by change 3 < 4; decide⟩ = ⟨p3, p0⟩ :=
+              quad_edge3_eq p0 p1 p2 p3 Nat.zero_lt_one (by change 3 < 4; decide)
+            rw [hE]
+            exact skewEdgeSeparatingPlane p4 p0 p1 p2 hG.w3Ne
+        | 2, _ =>
+            have hE : ((quadLink p0 p1 p2 p3).componentAt ⟨0, Nat.zero_lt_one⟩).edge
+                ⟨3, by change 3 < 4; decide⟩ = ⟨p3, p0⟩ :=
+              quad_edge3_eq p0 p1 p2 p3 Nat.zero_lt_one (by change 3 < 4; decide)
+            rw [hE]
+            exact skewEdgeSeparatingPlane p4 p0 p2 p3 (orient3_cyc2 hG.w1Ne)
+        | 3, _ => exact False.elim (hjNe rfl)
+      sepACOtherComp := by
+        intro ⟨c₂, hc₂⟩ hDiff
+        match c₂, hc₂ with
+        | 0, _ => exact False.elim (hDiff rfl)
+      sepCBOtherComp := by
+        intro ⟨c₂, hc₂⟩ hDiff
+        match c₂, hc₂ with
+        | 0, _ => exact False.elim (hDiff rfl) }
 
 end
 
@@ -2278,65 +2283,66 @@ private def jiggleInteriorVertex (L : PolygonalLoop) (cert : SpatialLink.Embeddi
         rw [hTri]
         exact triangle_nondeg_of_orient3_ne (orient3_cyc1 hOrient)
       sourceEmbedded := cert
-      disjointSameComp := by
-        intro j hNA
-        have hTri : deltaTriangle ⟨[L]⟩ ⟨0, Nat.zero_lt_one⟩ kCurr B' = ⟨B, C, B'⟩ := by
-          unfold deltaTriangle
-          change (⟨(L.edge kCurr).start, (L.edge kCurr).finish, B'⟩ : Triangle3) = ⟨B, C, B'⟩
-          rw [hECurr]
-        rw [hTri]
-        let hRaw : PlaneSeparation (L.edge kCurr) (L.edge j) :=
-          cert.sameComponentSeparated ⟨0, Nat.zero_lt_one⟩ kCurr j hNA
-        have hLe : ε ≤ sepMarginBound hRaw dir := hSepCurr j hNA
-        exact SegmentTriangleDisjoint.byPlane
-          (triSep_of_planeSep_start (hECurr ▸ hRaw) dir hEps
-            ((sepMarginBound_cast_left hECurr hRaw dir).symm ▸ hLe))
-      disjointOtherComp := by
-        intro ⟨c2, hc2⟩ hDiff
-        match c2, hc2 with
-        | 0, _ => exact False.elim (hDiff rfl)
-      sepACSameComp := by
-        intro j hjNe hjPrev
-        change PlaneSeparation ⟨(L.edge kCurr).start, B'⟩ (L.edge j)
-        rw [hECurr]
-        cases decEq (L.nextIndex kCurr).val j.val with
-        | isTrue hNextV =>
-            have hNext : L.nextIndex kCurr = j := Fin.ext hNextV
-            have hjMod : j = ⟨(k + 1) % L.edgeCount, Nat.mod_lt _ (by omega0)⟩ := hNext.symm
-            rw [hjMod]
-            exact hSepBB'FromPrev _ (nonAdj_two_apart L h4 k hk1 hkLt).1
-        | isFalse hNextV =>
-            have hNA : ¬ L.Adjacent kCurr j := by
-              rintro (h1 | h2 | h3)
-              · exact hjNe h1.symm
-              · exact hNextV (congrArg Fin.val h2)
-              · exact hjPrev h3
-            exact hSepBB'FromCurr j hNA
-      sepCBSameComp := by
-        intro j hjNe hjNext
-        change PlaneSeparation ⟨B', (L.edge kCurr).finish⟩ (L.edge j)
-        rw [hECurr]
-        cases decEq (L.nextIndex j).val kCurr.val with
-        | isTrue hPrevV =>
-            have hjVal : j.val = k - 1 := hNextMod j.val hPrevV j.isLt
-            have hjEq : j = kPrev := Fin.ext hjVal
-            rw [hjEq, hEPrev]
-            exact skewEdgeSeparatingPlane B' C A B (orient3_cyc2 (orient3_swap_cd hOrient))
-        | isFalse hPrevV =>
-            have hNA : ¬ L.Adjacent kCurr j := by
-              rintro (h1 | h2 | h3)
-              · exact hjNe h1.symm
-              · exact hjNext h2
-              · exact hPrevV (congrArg Fin.val h3)
-            exact hSepB'C j hNA
-      sepACOtherComp := by
-        intro ⟨c2, hc2⟩ hDiff
-        match c2, hc2 with
-        | 0, _ => exact False.elim (hDiff rfl)
-      sepCBOtherComp := by
-        intro ⟨c2, hc2⟩ hDiff
-        match c2, hc2 with
-        | 0, _ => exact False.elim (hDiff rfl) }
+      certificates :=
+        { disjointSameComp := by
+            intro j hNA
+            have hTri : deltaTriangle ⟨[L]⟩ ⟨0, Nat.zero_lt_one⟩ kCurr B' = ⟨B, C, B'⟩ := by
+              unfold deltaTriangle
+              change (⟨(L.edge kCurr).start, (L.edge kCurr).finish, B'⟩ : Triangle3) = ⟨B, C, B'⟩
+              rw [hECurr]
+            rw [hTri]
+            let hRaw : PlaneSeparation (L.edge kCurr) (L.edge j) :=
+              cert.sameComponentSeparated ⟨0, Nat.zero_lt_one⟩ kCurr j hNA
+            have hLe : ε ≤ sepMarginBound hRaw dir := hSepCurr j hNA
+            exact SegmentTriangleDisjoint.byPlane
+              (triSep_of_planeSep_start (hECurr ▸ hRaw) dir hEps
+                ((sepMarginBound_cast_left hECurr hRaw dir).symm ▸ hLe))
+          disjointOtherComp := by
+            intro ⟨c2, hc2⟩ hDiff
+            match c2, hc2 with
+            | 0, _ => exact False.elim (hDiff rfl)
+          sepACSameComp := by
+            intro j hjNe hjPrev
+            change PlaneSeparation ⟨(L.edge kCurr).start, B'⟩ (L.edge j)
+            rw [hECurr]
+            cases decEq (L.nextIndex kCurr).val j.val with
+            | isTrue hNextV =>
+                have hNext : L.nextIndex kCurr = j := Fin.ext hNextV
+                have hjMod : j = ⟨(k + 1) % L.edgeCount, Nat.mod_lt _ (by omega0)⟩ := hNext.symm
+                rw [hjMod]
+                exact hSepBB'FromPrev _ (nonAdj_two_apart L h4 k hk1 hkLt).1
+            | isFalse hNextV =>
+                have hNA : ¬ L.Adjacent kCurr j := by
+                  rintro (h1 | h2 | h3)
+                  · exact hjNe h1.symm
+                  · exact hNextV (congrArg Fin.val h2)
+                  · exact hjPrev h3
+                exact hSepBB'FromCurr j hNA
+          sepCBSameComp := by
+            intro j hjNe hjNext
+            change PlaneSeparation ⟨B', (L.edge kCurr).finish⟩ (L.edge j)
+            rw [hECurr]
+            cases decEq (L.nextIndex j).val kCurr.val with
+            | isTrue hPrevV =>
+                have hjVal : j.val = k - 1 := hNextMod j.val hPrevV j.isLt
+                have hjEq : j = kPrev := Fin.ext hjVal
+                rw [hjEq, hEPrev]
+                exact skewEdgeSeparatingPlane B' C A B (orient3_cyc2 (orient3_swap_cd hOrient))
+            | isFalse hPrevV =>
+                have hNA : ¬ L.Adjacent kCurr j := by
+                  rintro (h1 | h2 | h3)
+                  · exact hjNe h1.symm
+                  · exact hjNext h2
+                  · exact hPrevV (congrArg Fin.val h3)
+                exact hSepB'C j hNA
+          sepACOtherComp := by
+            intro ⟨c2, hc2⟩ hDiff
+            match c2, hc2 with
+            | 0, _ => exact False.elim (hDiff rfl)
+          sepCBOtherComp := by
+            intro ⟨c2, hc2⟩ hDiff
+            match c2, hc2 with
+            | 0, _ => exact False.elim (hDiff rfl) } }
   have hMidEq : Lmid = insertVertex L' kPrev' B := by
     have hkLtV : k < L.vertices.length := by change k < L.edgeCount; omega0
     have hV : Lmid.vertices = (insertVertex L' kPrev' B).vertices := by
@@ -2365,104 +2371,105 @@ private def jiggleInteriorVertex (L : PolygonalLoop) (cert : SpatialLink.Embeddi
         rw [hTri]
         exact triangle_nondeg_of_orient3_ne (orient3_swap_bc (orient3_swap_cd hOrient))
       sourceEmbedded := cert'
-      disjointSameComp := by
-        intro j hNA'
-        have hTri : deltaTriangle ⟨[L']⟩ ⟨0, Nat.zero_lt_one⟩ kPrev' B = ⟨A, B', B⟩ := by
-          unfold deltaTriangle
-          change (⟨(L'.edge kPrev').start, (L'.edge kPrev').finish, B⟩ : Triangle3) = ⟨A, B', B⟩
-          rw [hEPrev']
-        rw [hTri]
-        change SegmentTriangleDisjoint (L'.edge j) ⟨A, B', B⟩
-        let j0 : Fin L.edgeCount := ⟨j.val, hLen' ▸ j.isLt⟩
-        have hNA : ¬ L.Adjacent kPrev j0 := fun h => hNA' ((hAdjEquiv kPrev' j).mpr h)
-        have hjNe1 : j.val ≠ k - 1 := fun h => hNA (Or.inl (Fin.ext h.symm))
-        have hjNe2 : j.val ≠ k := fun h => hNA (Or.inr (Or.inl (Fin.ext (by
-          change (k - 1 + 1) % L.edgeCount = j0.val
-          dsimp only [j0]; rw [h]
-          have hE : k - 1 + 1 = k := by omega0
-          rw [hE]; exact Remainder.mod_eq_of_lt (by omega0)))))
-        have hEdgeJ : L'.edge j = L.edge j0 :=
-          setVertex_edge_other L k B' hk1 (by omega0) j0 hjNe1 hjNe2
-        rw [hEdgeJ]
-        let hRaw : PlaneSeparation (L.edge kPrev) (L.edge j0) :=
-          cert.sameComponentSeparated ⟨0, Nat.zero_lt_one⟩ kPrev j0 hNA
-        have hLe : ε ≤ sepMarginBound hRaw dir := hSepPrev j0 hNA
-        exact SegmentTriangleDisjoint.byPlane
-          (triSep_of_planeSep_finish (hEPrev ▸ hRaw) dir hEps
-            ((sepMarginBound_cast_left hEPrev hRaw dir).symm ▸ hLe))
-      disjointOtherComp := by
-        intro ⟨c2, hc2⟩ hDiff
-        match c2, hc2 with
-        | 0, _ => exact False.elim (hDiff rfl)
-      sepACSameComp := by
-        intro j hjNe hjPrev
-        change PlaneSeparation ⟨(L'.edge kPrev').start, B⟩ (L'.edge j)
-        rw [hEPrev']
-        cases decEq j.val kCurr'.val with
-        | isTrue hjCurrV =>
-            have hjCurr : j = kCurr' := Fin.ext hjCurrV
-            rw [hjCurr, hECurr']
-            exact skewEdgeSeparatingPlane A B B' C (orient3_swap_cd hOrient)
-        | isFalse hjCurrV =>
+      certificates :=
+        { disjointSameComp := by
+            intro j hNA'
+            have hTri : deltaTriangle ⟨[L']⟩ ⟨0, Nat.zero_lt_one⟩ kPrev' B = ⟨A, B', B⟩ := by
+              unfold deltaTriangle
+              change (⟨(L'.edge kPrev').start, (L'.edge kPrev').finish, B⟩ : Triangle3) = ⟨A, B', B⟩
+              rw [hEPrev']
+            rw [hTri]
+            change SegmentTriangleDisjoint (L'.edge j) ⟨A, B', B⟩
             let j0 : Fin L.edgeCount := ⟨j.val, hLen' ▸ j.isLt⟩
-            have hjNe1 : j.val ≠ k - 1 := fun h => hjNe (Fin.ext h)
-            have hjNe2 : j.val ≠ k := hjCurrV
+            have hNA : ¬ L.Adjacent kPrev j0 := fun h => hNA' ((hAdjEquiv kPrev' j).mpr h)
+            have hjNe1 : j.val ≠ k - 1 := fun h => hNA (Or.inl (Fin.ext h.symm))
+            have hjNe2 : j.val ≠ k := fun h => hNA (Or.inr (Or.inl (Fin.ext (by
+              change (k - 1 + 1) % L.edgeCount = j0.val
+              dsimp only [j0]; rw [h]
+              have hE : k - 1 + 1 = k := by omega0
+              rw [hE]; exact Remainder.mod_eq_of_lt (by omega0)))))
             have hEdgeJ : L'.edge j = L.edge j0 :=
               setVertex_edge_other L k B' hk1 (by omega0) j0 hjNe1 hjNe2
             rw [hEdgeJ]
-            have hNA : ¬ L.Adjacent kPrev j0 := by
-              rintro (h1 | h2 | h3)
-              · exact hjNe1 (congrArg Fin.val h1).symm
-              · have hv := congrArg Fin.val h2
-                change (k - 1 + 1) % L.edgeCount = j.val at hv
-                have hE : k - 1 + 1 = k := by omega0
-                rw [hE, Remainder.mod_eq_of_lt (by omega0)] at hv
-                exact hjNe2 hv.symm
-              · exact hjPrev (Fin.ext (by
-                  change (j.val + 1) % L'.edgeCount = k - 1
-                  rw [hLen']; exact congrArg Fin.val h3))
-            have hRaw := cert.sameComponentSeparated ⟨0, Nat.zero_lt_one⟩ kPrev j0 hNA
-            exact hEPrev ▸ hRaw
-      sepCBSameComp := by
-        intro j hjNe hjNext
-        change PlaneSeparation ⟨B, (L'.edge kPrev').finish⟩ (L'.edge j)
-        rw [hEPrev']
-        let j0 : Fin L.edgeCount := ⟨j.val, hLen' ▸ j.isLt⟩
-        have hjNe1 : j.val ≠ k - 1 := fun h => hjNe (Fin.ext h)
-        have hjNe2 : j.val ≠ k := fun h => hjNext (Fin.ext (by
-          change (k - 1 + 1) % L'.edgeCount = j.val
-          rw [hLen', h]
-          have hE : k - 1 + 1 = k := by omega0
-          rw [hE]; exact Remainder.mod_eq_of_lt (by omega0)))
-        have hEdgeJ : L'.edge j = L.edge j0 :=
-          setVertex_edge_other L k B' hk1 (by omega0) j0 hjNe1 hjNe2
-        rw [hEdgeJ]
-        cases decEq (L.nextIndex j0).val kPrev.val with
-        | isTrue hPrevV =>
-            have hjVal := hNextModPrev j0.val hPrevV j0.isLt
-            have hjEq : j0 = ⟨(k - 1 + L.edgeCount - 1) % L.edgeCount, Nat.mod_lt _ (by omega0)⟩ :=
-              Fin.ext hjVal
-            rw [hjEq]
-            exact hSepBB'FromCurr _ (nonAdj_two_apart L h4 k hk1 hkLt).2
-        | isFalse hPrevV =>
-            have hNA : ¬ L.Adjacent kPrev j0 := by
-              rintro (h1 | h2 | h3)
-              · exact hjNe1 (congrArg Fin.val h1).symm
-              · have hv := congrArg Fin.val h2
-                change (k - 1 + 1) % L.edgeCount = j.val at hv
-                have hE : k - 1 + 1 = k := by omega0
-                rw [hE, Remainder.mod_eq_of_lt (by omega0)] at hv
-                exact hjNe2 hv.symm
-              · exact hPrevV (congrArg Fin.val h3)
-            exact hSepBB'FromPrev j0 hNA
-      sepACOtherComp := by
-        intro ⟨c2, hc2⟩ hDiff
-        match c2, hc2 with
-        | 0, _ => exact False.elim (hDiff rfl)
-      sepCBOtherComp := by
-        intro ⟨c2, hc2⟩ hDiff
-        match c2, hc2 with
-        | 0, _ => exact False.elim (hDiff rfl) }
+            let hRaw : PlaneSeparation (L.edge kPrev) (L.edge j0) :=
+              cert.sameComponentSeparated ⟨0, Nat.zero_lt_one⟩ kPrev j0 hNA
+            have hLe : ε ≤ sepMarginBound hRaw dir := hSepPrev j0 hNA
+            exact SegmentTriangleDisjoint.byPlane
+              (triSep_of_planeSep_finish (hEPrev ▸ hRaw) dir hEps
+                ((sepMarginBound_cast_left hEPrev hRaw dir).symm ▸ hLe))
+          disjointOtherComp := by
+            intro ⟨c2, hc2⟩ hDiff
+            match c2, hc2 with
+            | 0, _ => exact False.elim (hDiff rfl)
+          sepACSameComp := by
+            intro j hjNe hjPrev
+            change PlaneSeparation ⟨(L'.edge kPrev').start, B⟩ (L'.edge j)
+            rw [hEPrev']
+            cases decEq j.val kCurr'.val with
+            | isTrue hjCurrV =>
+                have hjCurr : j = kCurr' := Fin.ext hjCurrV
+                rw [hjCurr, hECurr']
+                exact skewEdgeSeparatingPlane A B B' C (orient3_swap_cd hOrient)
+            | isFalse hjCurrV =>
+                let j0 : Fin L.edgeCount := ⟨j.val, hLen' ▸ j.isLt⟩
+                have hjNe1 : j.val ≠ k - 1 := fun h => hjNe (Fin.ext h)
+                have hjNe2 : j.val ≠ k := hjCurrV
+                have hEdgeJ : L'.edge j = L.edge j0 :=
+                  setVertex_edge_other L k B' hk1 (by omega0) j0 hjNe1 hjNe2
+                rw [hEdgeJ]
+                have hNA : ¬ L.Adjacent kPrev j0 := by
+                  rintro (h1 | h2 | h3)
+                  · exact hjNe1 (congrArg Fin.val h1).symm
+                  · have hv := congrArg Fin.val h2
+                    change (k - 1 + 1) % L.edgeCount = j.val at hv
+                    have hE : k - 1 + 1 = k := by omega0
+                    rw [hE, Remainder.mod_eq_of_lt (by omega0)] at hv
+                    exact hjNe2 hv.symm
+                  · exact hjPrev (Fin.ext (by
+                      change (j.val + 1) % L'.edgeCount = k - 1
+                      rw [hLen']; exact congrArg Fin.val h3))
+                have hRaw := cert.sameComponentSeparated ⟨0, Nat.zero_lt_one⟩ kPrev j0 hNA
+                exact hEPrev ▸ hRaw
+          sepCBSameComp := by
+            intro j hjNe hjNext
+            change PlaneSeparation ⟨B, (L'.edge kPrev').finish⟩ (L'.edge j)
+            rw [hEPrev']
+            let j0 : Fin L.edgeCount := ⟨j.val, hLen' ▸ j.isLt⟩
+            have hjNe1 : j.val ≠ k - 1 := fun h => hjNe (Fin.ext h)
+            have hjNe2 : j.val ≠ k := fun h => hjNext (Fin.ext (by
+              change (k - 1 + 1) % L'.edgeCount = j.val
+              rw [hLen', h]
+              have hE : k - 1 + 1 = k := by omega0
+              rw [hE]; exact Remainder.mod_eq_of_lt (by omega0)))
+            have hEdgeJ : L'.edge j = L.edge j0 :=
+              setVertex_edge_other L k B' hk1 (by omega0) j0 hjNe1 hjNe2
+            rw [hEdgeJ]
+            cases decEq (L.nextIndex j0).val kPrev.val with
+            | isTrue hPrevV =>
+                have hjVal := hNextModPrev j0.val hPrevV j0.isLt
+                have hjEq : j0 = ⟨(k - 1 + L.edgeCount - 1) % L.edgeCount, Nat.mod_lt _ (by omega0)⟩ :=
+                  Fin.ext hjVal
+                rw [hjEq]
+                exact hSepBB'FromCurr _ (nonAdj_two_apart L h4 k hk1 hkLt).2
+            | isFalse hPrevV =>
+                have hNA : ¬ L.Adjacent kPrev j0 := by
+                  rintro (h1 | h2 | h3)
+                  · exact hjNe1 (congrArg Fin.val h1).symm
+                  · have hv := congrArg Fin.val h2
+                    change (k - 1 + 1) % L.edgeCount = j.val at hv
+                    have hE : k - 1 + 1 = k := by omega0
+                    rw [hE, Remainder.mod_eq_of_lt (by omega0)] at hv
+                    exact hjNe2 hv.symm
+                  · exact hPrevV (congrArg Fin.val h3)
+                exact hSepBB'FromPrev j0 hNA
+          sepACOtherComp := by
+            intro ⟨c2, hc2⟩ hDiff
+            match c2, hc2 with
+            | 0, _ => exact False.elim (hDiff rfl)
+          sepCBOtherComp := by
+            intro ⟨c2, hc2⟩ hDiff
+            match c2, hc2 with
+            | 0, _ => exact False.elim (hDiff rfl) } }
   exact ⟨DeltaEquivalent.trans (DeltaEquivalent.step step1)
     (DeltaEquivalent.symm (DeltaEquivalent.step step2)), cert'⟩
 

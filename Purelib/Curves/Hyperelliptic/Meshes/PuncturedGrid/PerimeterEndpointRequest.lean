@@ -118,30 +118,78 @@ open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Gaussian.Basic (Canonical)
 
 set_option genInjectivity false in
+/-- Positivity, payment and common-stage bounds for `PerimeterEndpointRequest`. -/
+structure PerimeterEndpointRequestLaws (fixed : (sheet : Fin 2) → RegularMeshes.Preflights domains sheet)
+    (i j : Fin genus) (target : Fraction.Rational)
+    (firstMagnitude : MagnitudeBank.FaceMagnitudeBank domains (PeriodMatrix.standardDifferential i))
+    (secondMagnitude : MagnitudeBank.FaceMagnitudeBank domains (PeriodMatrix.standardDifferential j))
+    (tolerance : Fraction.Rational)
+    (grids : CrossingCornerRequests.CornerGrids fixed tolerance) (index : Nat) : Prop where
+  /-- The retained endpoint tolerance is strictly positive. -/
+  positive : 0 < tolerance
+  /-- Four times the retained tolerance is at most one. -/
+  small : 4 * tolerance ≤ 1
+  /-- The retained magnitude-weighted endpoint allowance fits the requested target. -/
+  paid : 128 * (firstMagnitude.bound + secondMagnitude.bound + 1) * tolerance ≤ target
+  /-- The first magnitude threshold is paid at the common stage. -/
+  first_le : firstMagnitude.index ≤ index
+  /-- The second magnitude threshold is paid at the common stage. -/
+  second_le : secondMagnitude.index ≤ index
+  /-- Every retained corner grid threshold is paid at the common stage. -/
+  grids_le : grids.index ≤ index
+
+set_option genInjectivity false in
 /-- The retained magnitude banks, corner grids and common stage for a perimeter endpoint correction.
 
 Its positive tolerance pays the specified target uniformly over the original faces, sheets and sides. -/
 structure PerimeterEndpointRequest (fixed : (sheet : Fin 2) → RegularMeshes.Preflights domains sheet)
     (i j : Fin genus) (target : Fraction.Rational) where
-  /-- The retained first differential's magnitude bank on the original face domains. -/ firstMagnitude :
-    MagnitudeBank.FaceMagnitudeBank domains (PeriodMatrix.standardDifferential i)
-  /-- The retained second differential's magnitude bank on the same face domains. -/ secondMagnitude :
-    MagnitudeBank.FaceMagnitudeBank domains (PeriodMatrix.standardDifferential j)
-  /-- The shared positive endpoint comparison tolerance. -/ tolerance : Fraction.Rational
-  /-- The retained endpoint tolerance is strictly positive. -/ positive : 0 < tolerance
-  /-- Four times the retained tolerance is at most one. -/ small : 4 * tolerance ≤ 1
-  /-- The retained magnitude-weighted endpoint allowance fits the requested target. -/ paid : 128 *
-    (firstMagnitude.bound + secondMagnitude.bound + 1) * tolerance ≤ target
-  /-- The actual corner comparison grids prepared with that tolerance. -/ grids : CrossingCornerRequests.CornerGrids
-    fixed tolerance
-  /-- The common stage paying both magnitude banks and the corner grids. -/ index : Nat
-  /-- The first magnitude threshold is paid at the common stage. -/ first_le : firstMagnitude.index ≤ index
-  /-- The second magnitude threshold is paid at the common stage. -/ second_le : secondMagnitude.index ≤ index
-  /-- Every retained corner grid threshold is paid at the common stage. -/ grids_le : grids.index ≤ index
+  /-- The retained first differential's magnitude bank on the original face domains. -/
+  firstMagnitude : MagnitudeBank.FaceMagnitudeBank domains (PeriodMatrix.standardDifferential i)
+  /-- The retained second differential's magnitude bank on the same face domains. -/
+  secondMagnitude : MagnitudeBank.FaceMagnitudeBank domains (PeriodMatrix.standardDifferential j)
+  /-- The shared positive endpoint comparison tolerance. -/
+  tolerance : Fraction.Rational
+  /-- The actual corner comparison grids prepared with that tolerance. -/
+  grids : CrossingCornerRequests.CornerGrids fixed tolerance
+  /-- The common stage paying both magnitude banks and the corner grids. -/
+  index : Nat
+  /-- Positivity, payment and common-stage bounds for this perimeter endpoint request. -/
+  laws : PerimeterEndpointRequestLaws fixed i j target firstMagnitude secondMagnitude tolerance grids index
 
 constructive_injectivity PerimeterEndpointRequest
 
 namespace PerimeterEndpointRequest
+
+/-- The retained endpoint tolerance is strictly positive. -/
+theorem positive (allocated : PerimeterEndpointRequest fixed i j target) :
+    0 < allocated.tolerance :=
+  allocated.laws.positive
+
+/-- Four times the retained tolerance is at most one. -/
+theorem small (allocated : PerimeterEndpointRequest fixed i j target) :
+    4 * allocated.tolerance ≤ 1 :=
+  allocated.laws.small
+
+/-- The retained magnitude-weighted endpoint allowance fits the requested target. -/
+theorem paid (allocated : PerimeterEndpointRequest fixed i j target) :
+    128 * (allocated.firstMagnitude.bound + allocated.secondMagnitude.bound + 1) * allocated.tolerance ≤ target :=
+  allocated.laws.paid
+
+/-- The first magnitude threshold is paid at the common stage. -/
+theorem first_le (allocated : PerimeterEndpointRequest fixed i j target) :
+    allocated.firstMagnitude.index ≤ allocated.index :=
+  allocated.laws.first_le
+
+/-- The second magnitude threshold is paid at the common stage. -/
+theorem second_le (allocated : PerimeterEndpointRequest fixed i j target) :
+    allocated.secondMagnitude.index ≤ allocated.index :=
+  allocated.laws.second_le
+
+/-- Every retained corner grid threshold is paid at the common stage. -/
+theorem grids_le (allocated : PerimeterEndpointRequest fixed i j target) :
+    allocated.grids.index ≤ allocated.index :=
+  allocated.laws.grids_le
 
 /-- Prepare both original magnitude banks and corner grids with a shared paid endpoint tolerance.
 
@@ -171,11 +219,11 @@ retained request thresholds. -/
       nonnegative).trans
       (Weighted.mul_allowance_le positive.le nonnegative)
   let grids := CornerGrids.build fixed tolerance tolerancePositive
-  exact ⟨first, second, tolerance, tolerancePositive, small, paid, grids,
-    max (max first.index second.index) grids.index,
-    (Purelib.Data.Nat.Order.le_max_left _ _).trans (Purelib.Data.Nat.Order.le_max_left _ _),
-    (Purelib.Data.Nat.Order.le_max_right _ _).trans (Purelib.Data.Nat.Order.le_max_left _ _),
-      Purelib.Data.Nat.Order.le_max_right _ _⟩
+  exact ⟨first, second, tolerance, grids, max (max first.index second.index) grids.index,
+    ⟨tolerancePositive, small, paid,
+      (Purelib.Data.Nat.Order.le_max_left _ _).trans (Purelib.Data.Nat.Order.le_max_left _ _),
+      (Purelib.Data.Nat.Order.le_max_right _ _).trans (Purelib.Data.Nat.Order.le_max_left _ _),
+      Purelib.Data.Nat.Order.le_max_right _ _⟩⟩
 
 /-- The original side-area remainder differs from its centered side area by at most the requested squared-norm target.
 

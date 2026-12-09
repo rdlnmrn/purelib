@@ -1,4 +1,5 @@
 module
+import Purelib.Data.List.Nodup
 
 public import Purelib.Topology.Surface.Triangulation.Height
 -- Read the exact original finite indicator folds.

@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Implicit.Jet.Transversal
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Secants
-public import Purelib.Data.Rat.Interval.Arithmetic
+import Purelib.Data.Rat.Interval.Arithmetic
 public import Purelib.Data.Rat.Interval.Arithmetic.Width
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Field

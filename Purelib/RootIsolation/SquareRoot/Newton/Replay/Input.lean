@@ -1,6 +1,5 @@
 module
 
-import Purelib.Approximation.Gaussian.Grid.Replay
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Rounding.Floor
@@ -16,6 +15,8 @@ import Purelib.Approximation.Gaussian.Grid.Nearest.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
+
+open Purelib.Geometry.Rational
 
 open Purelib.Approximation.Gaussian
 
@@ -63,7 +64,7 @@ constructive_injectivity Invalid
 
 /-- Check both integer rounding witnesses and retain the resulting Gaussian grid point. -/
 @[expose] def checkRounded (grid : Fraction.Rational) (proposal : Gaussian.Basic.Canonical) (witness :
-  Grid.Replay.Witness) :
+  Box.Grid.Replay.Witness) :
     Except Invalid (Grid.Nearest.Replay.Rounded grid proposal) := do
   let real ← coordinate false proposal.re grid witness.realFloor
   let imaginary ← coordinate true proposal.im grid witness.imaginaryFloor

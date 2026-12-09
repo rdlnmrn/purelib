@@ -212,6 +212,45 @@ public structure Charts (faces : Nat) (Ambient : Type u) (Observation : Fin face
   /-- The retained original observations, such as a metric field and its evaluation caches. -/
   observed : ∀ face, Observation face
 
+namespace Mesh
+
+set_option genInjectivity false in
+/-- Retained paired outgoing-edge clock and its unit-interval, endpoint and physical-agreement laws. -/
+public structure SeamClock {rootFaces vertices faces : Nat} {Ambient : Type u}
+    {Observation : Fin rootFaces → Type v} (charts : Charts rootFaces Ambient Observation)
+    {owner : Stokes.Triangulation vertices faces} {gluing : Gluing owner}
+    {orders : VectorData (LinkOrder owner) vertices} (surface : Manifold gluing orders)
+    (source : Fin faces → Fin rootFaces) (triangles : Fin faces → Triangle) where
+  /-- The exact outgoing-edge clock to its mate, where there is a mate. -/
+  clock : Corner owner → Rational → Rational
+  /-- A unit-time paired edge stays at unit time in the opposite occurrence. -/
+  bounds : ∀ first last, surface.incidence.mate first = some last →
+    ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ clock first time ∧ clock first time ≤ 1
+  /-- The start and end of the outgoing edge meet the opposed endpoint of its mate. -/
+  endpoints : ∀ first last, surface.incidence.mate first = some last →
+    clock first 0 = 1 ∧ clock first 1 = 0
+  /-- The two occurrences meet at exactly the same original physical image. -/
+  agrees : ∀ first last, surface.incidence.mate first = some last →
+    ∀ time, 0 ≤ time → time ≤ 1 →
+      charts.position (source first.face) ((triangles first.face).edge first.position time) =
+        charts.position (source last.face) ((triangles last.face).edge last.position (clock first time))
+
+set_option genInjectivity false in
+/-- Retained cell containment, strict interior disjointness and executable chart locator. -/
+public structure Coverage {rootFaces faces : Nat} {Ambient : Type u}
+    {Observation : Fin rootFaces → Type v} (charts : Charts rootFaces Ambient Observation)
+    (source : Fin faces → Fin rootFaces) (triangles : Fin faces → Triangle) where
+  /-- Each cell is contained in its original uninterrupted chart domain. -/
+  contained : ∀ face point, (triangles face).Contains point → (charts.triangles (source face)).Contains point
+  /-- A point in the strict interiors of two cells of one original chart identifies the same cell. -/
+  strict_unique : ∀ first last point, source first = source last →
+    (triangles first).StrictContains point → (triangles last).StrictContains point → first = last
+  /-- The executable locator retains the original chart and its input coordinate. -/
+  locate : ∀ face point, (charts.triangles face).Contains point →
+    { cell : Fin faces // source cell = face ∧ (triangles cell).Contains point }
+
+end Mesh
+
 set_option genInjectivity false in
 /-- A checked finite mesh restricted from one family of original charts.
 
@@ -238,33 +277,59 @@ public structure Mesh {rootVertices rootFaces : Nat} {Ambient : Type u}
   source : Fin faces → Fin rootFaces
   /-- The current cell's triangle expressed in its original chart coordinates. -/
   triangles : Fin faces → Triangle
-  /-- The exact outgoing-edge clock to its mate, where there is a mate. -/
-  clock : Corner owner → Rational → Rational
-  /-- A unit-time paired edge stays at unit time in the opposite occurrence. -/
-  clock_bounds : ∀ first last, surface.incidence.mate first = some last →
-    ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ clock first time ∧ clock first time ≤ 1
-  /-- The start and end of the outgoing edge meet the opposed endpoint of its mate. -/
-  clock_endpoints : ∀ first last, surface.incidence.mate first = some last →
-    clock first 0 = 1 ∧ clock first 1 = 0
-  /-- The two occurrences meet at exactly the same original physical image. -/
-  clock_agrees : ∀ first last, surface.incidence.mate first = some last →
-    ∀ time, 0 ≤ time → time ≤ 1 →
-      charts.position (source first.face) ((triangles first.face).edge first.position time) =
-        charts.position (source last.face) ((triangles last.face).edge last.position (clock first time))
-  /-- Each cell is contained in its original uninterrupted chart domain. -/
-  contained : ∀ face point, (triangles face).Contains point → (charts.triangles (source face)).Contains point
-  /-- A point in the strict interiors of two cells of one original chart identifies the same cell. -/
-  strict_unique : ∀ first last point, source first = source last →
-    (triangles first).StrictContains point → (triangles last).StrictContains point → first = last
-  /-- The executable locator retains the original chart and its input coordinate. -/
-  locate : ∀ face point, (charts.triangles face).Contains point →
-    { cell : Fin faces // source cell = face ∧ (triangles cell).Contains point }
+  /-- Paired outgoing-edge clock and its bounds, endpoint and physical-agreement laws. -/
+  seamClock : Mesh.SeamClock charts surface source triangles
+  /-- Cell containment, strict interior disjointness and executable chart locator. -/
+  coverage : Mesh.Coverage charts source triangles
 
 namespace Mesh
 
 variable {rootVertices rootFaces : Nat} {Ambient : Type u} {Observation : Fin rootFaces → Type v}
   {original : Stokes.Triangulation rootVertices rootFaces} {charts : Charts rootFaces Ambient Observation}
   {vertices faces : Nat}
+
+/-- The exact outgoing-edge clock to its mate, where there is a mate. -/
+public abbrev clock (mesh : Mesh original charts vertices faces) : Corner mesh.owner → Rational → Rational :=
+  mesh.seamClock.clock
+
+/-- A unit-time paired edge stays at unit time in the opposite occurrence. -/
+public theorem clock_bounds (mesh : Mesh original charts vertices faces)
+    (first last : Corner mesh.owner) (paired : mesh.surface.incidence.mate first = some last)
+    (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
+    0 ≤ mesh.clock first time ∧ mesh.clock first time ≤ 1 :=
+  mesh.seamClock.bounds first last paired time lower upper
+
+/-- The start and end of the outgoing edge meet the opposed endpoint of its mate. -/
+public theorem clock_endpoints (mesh : Mesh original charts vertices faces)
+    (first last : Corner mesh.owner) (paired : mesh.surface.incidence.mate first = some last) :
+    mesh.clock first 0 = 1 ∧ mesh.clock first 1 = 0 :=
+  mesh.seamClock.endpoints first last paired
+
+/-- The two occurrences meet at exactly the same original physical image. -/
+public theorem clock_agrees (mesh : Mesh original charts vertices faces)
+    (first last : Corner mesh.owner) (paired : mesh.surface.incidence.mate first = some last)
+    (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
+    charts.position (mesh.source first.face) ((mesh.triangles first.face).edge first.position time) =
+      charts.position (mesh.source last.face) ((mesh.triangles last.face).edge last.position (mesh.clock first time)) :=
+  mesh.seamClock.agrees first last paired time lower upper
+
+/-- Each cell is contained in its original uninterrupted chart domain. -/
+public theorem contained (mesh : Mesh original charts vertices faces) (face : Fin faces) (point : Point Rational)
+    (inside : (mesh.triangles face).Contains point) : (charts.triangles (mesh.source face)).Contains point :=
+  mesh.coverage.contained face point inside
+
+/-- A point in the strict interiors of two cells of one original chart identifies the same cell. -/
+public theorem strict_unique (mesh : Mesh original charts vertices faces) (first last : Fin faces)
+    (point : Point Rational) (same : mesh.source first = mesh.source last)
+    (insideFirst : (mesh.triangles first).StrictContains point)
+    (insideLast : (mesh.triangles last).StrictContains point) : first = last :=
+  mesh.coverage.strict_unique first last point same insideFirst insideLast
+
+/-- The executable locator retains the original chart and its input coordinate. -/
+public abbrev locate (mesh : Mesh original charts vertices faces) (face : Fin rootFaces) (point : Point Rational)
+    (inside : (charts.triangles face).Contains point) :
+    { cell : Fin faces // mesh.source cell = face ∧ (mesh.triangles cell).Contains point } :=
+  mesh.coverage.locate face point inside
 
 /-- Start with the original checked surface and its actual paired coordinate clocks. -/
 @[expose] public def initial {gluing : Gluing original} {orders : VectorData (LinkOrder original) rootVertices}
@@ -285,13 +350,8 @@ variable {rootVertices rootFaces : Nat} {Ambient : Type u} {Observation : Fin ro
   subdivision := .retain
   source := id
   triangles := charts.triangles
-  clock := clock
-  clock_bounds := bounds
-  clock_endpoints := endpoints
-  clock_agrees := agree
-  contained := fun _ _ inside => inside
-  strict_unique := fun _ _ _ same _ _ => same
-  locate := fun face _ inside => ⟨face, rfl, inside⟩
+  seamClock := ⟨clock, bounds, endpoints, agree⟩
+  coverage := ⟨fun _ _ inside => inside, fun _ _ _ same _ _ => same, fun face _ inside => ⟨face, rfl, inside⟩⟩
 
 /-- The original forward and inverse chart maps on the restricted cell region.
 
@@ -598,14 +658,11 @@ public def insert : Mesh original charts (vertices + 1) (oldFaces + 3) where
   subdivision := .insertFace mesh.subdivision selected
   source := fun cell => mesh.source (Insertion.originalFace selected cell)
   triangles := insertedTriangle mesh selected center
-  clock := insertedClock mesh selected
-  clock_bounds := insertedClock_bounds mesh selected
-  clock_endpoints := insertedClock_endpoints mesh selected
-  clock_agrees := insertedClock_agrees mesh selected center
-  contained := fun cell point inside => mesh.contained (Insertion.originalFace selected cell) point
-    (insertedTriangle_contains mesh selected center cell point inside)
-  strict_unique := insertedTriangle_unique mesh selected center
-  locate := insertedLocate mesh selected center
+  seamClock := ⟨insertedClock mesh selected, insertedClock_bounds mesh selected,
+    insertedClock_endpoints mesh selected, insertedClock_agrees mesh selected center⟩
+  coverage := ⟨fun cell point inside => mesh.contained (Insertion.originalFace selected cell) point
+    (insertedTriangle_contains mesh selected center cell point inside),
+    insertedTriangle_unique mesh selected center, insertedLocate mesh selected center⟩
 
 /-- Each child retains exactly the selected original chart and the actual new triangle. -/
 public theorem insert_child (position : Fin 3) :

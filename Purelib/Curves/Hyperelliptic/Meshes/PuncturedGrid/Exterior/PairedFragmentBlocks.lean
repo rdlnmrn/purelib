@@ -135,42 +135,70 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
     minimum}
 
 set_option genInjectivity false in
+/-- Source entry, geometric fragment, sampled parameters, and traversal-orientation data for `OwnedFragment`. -/
+structure OwnedFragmentGeometry (evaluated :
+    PairedSourceReferences.PairedSourcePlan.ParentEvaluation plan sample otherSample fine) where
+  /-- The original paired source entry used by this fragment. -/
+  entry : PairedFragmentQueries.SourceEntry plan sample otherSample fine
+  /-- The retained source entry belongs to the exact supplied parent evaluation. -/
+  member : entry ∈ evaluated.retained
+  /-- The retained common geometric fragment of that original parent. -/
+  piece : PairedFragmentQueries.Fragment entry
+  /-- The number of actual sampled increments. -/
+  count : Nat
+  /-- All original sample parameters, including repeated values. -/
+  parameters : Fin (count + 1) → Coordinate
+  /-- Every retained parameter lies in the original fragment interval. -/
+  inside : ∀ vertex, piece.interval.lower ≤ parameters vertex ∧ parameters vertex ≤ piece.interval.upper
+  /-- The retained traversal orientation of the source parameters. -/
+  forward : Bool
+  /-- Consecutive original parameters follow the retained traversal orientation. -/
+  ordered : ∀ edge : Fin count, if forward then parameters edge.castSucc ≤ parameters edge.succ
+    else parameters edge.succ ≤ parameters edge.castSucc
+
+set_option genInjectivity false in
+/-- Length-error budget, point-owner requests, and face-stage domination for `OwnedFragment`. -/
+structure OwnedFragmentBudget
+    (occurrence : SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfaceOccurrence
+      regular domains differential)
+    (other : Differentials.Basic.Differential genus) (count index : Nat) where
+  /-- The retained length-error allocation. -/
+  allowance : Coordinate
+  /-- The original finite length-error budget for this actual increment count. -/
+  budget : Path.NoisyPathArea.LengthErrorBudget count allowance
+  /-- Both original point-owner requests at the retained budget tolerance. -/
+  owners : PairedOwnerRequest.OwnerRequest occurrence other budget.tolerance
+  /-- The shared face stage pays both retained owner requests. -/
+  later : owners.index ≤ index
+
+set_option genInjectivity false in
+/-- Paired point-owner readings and cached bilinear path samples for `OwnedFragment`. -/
+structure OwnedFragmentReadings
+    {evaluated : PairedSourceReferences.PairedSourcePlan.ParentEvaluation plan sample otherSample fine}
+    (geometry : OwnedFragmentGeometry evaluated)
+    (data : FirstData occurrence index) (otherData : SecondData occurrence other index) where
+  /-- The actual first-differential point-owner readings at the retained parameters. -/
+  first : PairedOwnedFragments.FirstReadings geometry.entry data geometry.parameters
+  /-- The actual recast second-differential readings at those same parameters. -/
+  second : PairedOwnedFragments.SecondReadings geometry.entry otherData geometry.parameters
+  /-- The cached sample of the original paired point-owner values. -/
+  owned : Periods.CenteredBilinearPath.Sample (PairedOwnedFragments.ownedValues first second)
+  /-- The cached sample of the original paired source primitive values. -/
+  source : Periods.CenteredBilinearPath.Sample
+    (fun vertex => PairedFragmentValues.sourceValues geometry.entry (geometry.parameters vertex))
+
+set_option genInjectivity false in
 /-- Geometry and cached readings of one retained fragment. No analytic
 area or total estimate is requested from the caller. Counts may differ. -/
 structure OwnedFragment (evaluated :
-  PairedSourceReferences.PairedSourcePlan.ParentEvaluation plan sample
-  otherSample fine)
-    (data : FirstData occurrence index) (otherData :
-      SecondData occurrence other index) where
-  /-- The original paired source entry used by this fragment. -/ entry :
-    PairedFragmentQueries.SourceEntry plan sample otherSample fine
-  /-- The retained source entry belongs to the exact supplied parent evaluation. -/ member : entry ∈ evaluated.retained
-  /-- The retained common geometric fragment of that original parent. -/ piece :
-    PairedFragmentQueries.Fragment entry
-  /-- The number of actual sampled increments. -/ count : Nat
-  /-- All original sample parameters, including repeated values. -/ parameters : Fin (count + 1) →
-    Coordinate
-  /-- Every retained parameter lies in the original fragment interval. -/ inside : ∀ vertex, piece.interval.lower ≤
-    parameters vertex ∧ parameters vertex ≤ piece.interval.upper
-  /-- The retained traversal orientation of the source parameters. -/ forward : Bool
-  /-- Consecutive original parameters follow the retained traversal orientation. -/ ordered : ∀ edge : Fin count, if
-    forward then parameters edge.castSucc ≤ parameters edge.succ
-    else parameters edge.succ ≤ parameters edge.castSucc
-  /-- The retained length-error allocation. -/ allowance : Coordinate
-  /-- The original finite length-error budget for this actual increment count. -/ budget :
-    Path.NoisyPathArea.LengthErrorBudget count allowance
-  /-- Both original point-owner requests at the retained budget tolerance. -/ owners :
-    PairedOwnerRequest.OwnerRequest occurrence other budget.tolerance
-  /-- The shared face stage pays both retained owner requests. -/ later : owners.index ≤ index
-  /-- The actual first-differential point-owner readings at the retained parameters. -/ first :
-    PairedOwnedFragments.FirstReadings entry data parameters
-  /-- The actual recast second-differential readings at those same parameters. -/ second :
-    PairedOwnedFragments.SecondReadings entry otherData parameters
-  /-- The cached sample of the original paired point-owner values. -/ owned : Periods.CenteredBilinearPath.Sample
-    (PairedOwnedFragments.ownedValues first second)
-  /-- The cached sample of the original paired source primitive values. -/ source : Periods.CenteredBilinearPath.Sample
-    (fun vertex => PairedFragmentValues.sourceValues entry (parameters
-    vertex))
+    PairedSourceReferences.PairedSourcePlan.ParentEvaluation plan sample otherSample fine)
+    (data : FirstData occurrence index) (otherData : SecondData occurrence other index) where
+  /-- Source entry, geometric fragment, sampled parameters, and traversal orientation. -/
+  geometry : OwnedFragmentGeometry evaluated
+  /-- Length-error budget, point-owner requests, and stage domination. -/
+  budgetData : OwnedFragmentBudget occurrence other geometry.count index
+  /-- Paired point-owner readings and cached bilinear path samples. -/
+  readings : OwnedFragmentReadings geometry data otherData
 
 constructive_injectivity OwnedFragment
 
@@ -258,6 +286,88 @@ variable {evaluated :
   {data : FirstData occurrence index} {otherData :
     SecondData occurrence other index}
 
+/-- The original paired source entry used by this fragment. -/
+abbrev entry (fragment : OwnedFragment evaluated data otherData) :
+    PairedFragmentQueries.SourceEntry plan sample otherSample fine :=
+  fragment.geometry.entry
+
+/-- The retained source entry belongs to the exact supplied parent evaluation. -/
+theorem member (fragment : OwnedFragment evaluated data otherData) :
+    fragment.entry ∈ evaluated.retained :=
+  fragment.geometry.member
+
+/-- The retained common geometric fragment of that original parent. -/
+abbrev piece (fragment : OwnedFragment evaluated data otherData) :
+    PairedFragmentQueries.Fragment fragment.entry :=
+  fragment.geometry.piece
+
+/-- The number of actual sampled increments. -/
+abbrev count (fragment : OwnedFragment evaluated data otherData) : Nat :=
+  fragment.geometry.count
+
+/-- All original sample parameters, including repeated values. -/
+abbrev parameters (fragment : OwnedFragment evaluated data otherData) :
+    Fin (fragment.count + 1) → Coordinate :=
+  fragment.geometry.parameters
+
+/-- Every retained parameter lies in the original fragment interval. -/
+theorem inside (fragment : OwnedFragment evaluated data otherData) :
+    ∀ vertex, fragment.piece.interval.lower ≤ fragment.parameters vertex ∧
+      fragment.parameters vertex ≤ fragment.piece.interval.upper :=
+  fragment.geometry.inside
+
+/-- The retained traversal orientation of the source parameters. -/
+abbrev forward (fragment : OwnedFragment evaluated data otherData) : Bool :=
+  fragment.geometry.forward
+
+/-- Consecutive original parameters follow the retained traversal orientation. -/
+theorem ordered (fragment : OwnedFragment evaluated data otherData) :
+    ∀ edge : Fin fragment.count,
+      if fragment.forward then fragment.parameters edge.castSucc ≤ fragment.parameters edge.succ
+      else fragment.parameters edge.succ ≤ fragment.parameters edge.castSucc :=
+  fragment.geometry.ordered
+
+/-- The retained length-error allocation. -/
+abbrev allowance (fragment : OwnedFragment evaluated data otherData) : Coordinate :=
+  fragment.budgetData.allowance
+
+/-- The original finite length-error budget for this actual increment count. -/
+abbrev budget (fragment : OwnedFragment evaluated data otherData) :
+    Path.NoisyPathArea.LengthErrorBudget fragment.count fragment.allowance :=
+  fragment.budgetData.budget
+
+/-- Both original point-owner requests at the retained budget tolerance. -/
+abbrev owners (fragment : OwnedFragment evaluated data otherData) :
+    PairedOwnerRequest.OwnerRequest occurrence other fragment.budget.tolerance :=
+  fragment.budgetData.owners
+
+/-- The shared face stage pays both retained owner requests. -/
+theorem later (fragment : OwnedFragment evaluated data otherData) :
+    fragment.owners.index ≤ index :=
+  fragment.budgetData.later
+
+/-- The actual first-differential point-owner readings at the retained parameters. -/
+abbrev first (fragment : OwnedFragment evaluated data otherData) :
+    PairedOwnedFragments.FirstReadings fragment.entry data fragment.parameters :=
+  fragment.readings.first
+
+/-- The actual recast second-differential readings at those same parameters. -/
+abbrev second (fragment : OwnedFragment evaluated data otherData) :
+    PairedOwnedFragments.SecondReadings fragment.entry otherData fragment.parameters :=
+  fragment.readings.second
+
+/-- The cached sample of the original paired point-owner values. -/
+abbrev owned (fragment : OwnedFragment evaluated data otherData) :
+    Periods.CenteredBilinearPath.Sample
+      (PairedOwnedFragments.ownedValues fragment.first fragment.second) :=
+  fragment.readings.owned
+
+/-- The cached sample of the original paired source primitive values. -/
+abbrev source (fragment : OwnedFragment evaluated data otherData) :
+    Periods.CenteredBilinearPath.Sample
+      (fun vertex => PairedFragmentValues.sourceValues fragment.entry (fragment.parameters vertex)) :=
+  fragment.readings.source
+
 /-- Consume the physical trace's retained owners, values and area sample at
 the certified parent parameters. The location may come from a different
 shared mesh geometry; neither primitive bank is evaluated by this adapter. -/
@@ -291,22 +401,33 @@ shared mesh geometry; neither primitive bank is evaluated by this adapter. -/
       PairedFragmentValues.sourceValues entry (transport.parameters
       vertex))) :
     OwnedFragment evaluated data otherData :=
-  { entry := entry, member := member, piece := located.piece, count := count
-    parameters := transport.parameters
-    inside := by
-      intro vertex
-      apply located.contains
-      cases forward with
-      | true => exact transport.inside interval.ordered.le vertex
-      | false => exact transport.inside_reverse interval.ordered.le vertex
-    forward := forward
-    ordered := by
-      cases forward with
-      | true => exact transport.ordered interval.ordered.le increasing
-      | false => exact transport.ordered_reverse interval.ordered.le increasing
-    allowance := allowance, budget := budget, owners := owners, later := later
-    first := transport.readings first, second := transport.readings second
-    owned := owned, source := source }
+  { geometry :=
+      { entry := entry
+        member := member
+        piece := located.piece
+        count := count
+        parameters := transport.parameters
+        inside := by
+          intro vertex
+          apply located.contains
+          cases forward with
+          | true => exact transport.inside interval.ordered.le vertex
+          | false => exact transport.inside_reverse interval.ordered.le vertex
+        forward := forward
+        ordered := by
+          cases forward with
+          | true => exact transport.ordered interval.ordered.le increasing
+          | false => exact transport.ordered_reverse interval.ordered.le increasing }
+    budgetData :=
+      { allowance := allowance
+        budget := budget
+        owners := owners
+        later := later }
+    readings :=
+      { first := transport.readings first
+        second := transport.readings second
+        owned := owned
+        source := source } }
 
 /-- Select the containing source fragment from the physical shared mesh.
 The supplied point readings and both area samples are reused unchanged. -/
@@ -339,10 +460,25 @@ The supplied point readings and both area samples are reused unchanged. -/
       OwnedFragment evaluated data otherData :=
   let located := Rectangle.SourceIntervals.locateSourceInterval mesh split retained vertical physical present interval
     within correspondence
-  { entry := entry, member := member, piece := located.piece, count := count, parameters := parameters
-    inside := fun vertex => located.contains (inside vertex)
-    forward := true, ordered := ordered, allowance := allowance, budget := budget, owners := owners, later := later
-    first := first, second := second, owned := owned, source := source }
+  { geometry :=
+      { entry := entry
+        member := member
+        piece := located.piece
+        count := count
+        parameters := parameters
+        inside := fun vertex => located.contains (inside vertex)
+        forward := true
+        ordered := ordered }
+    budgetData :=
+      { allowance := allowance
+        budget := budget
+        owners := owners
+        later := later }
+    readings :=
+      { first := first
+        second := second
+        owned := owned
+        source := source } }
 
 /-- A junction may have two different owners at the same parameter. Keep
 both cached readings and the intervening increment; no owner equality is used. -/
@@ -366,10 +502,25 @@ both cached readings and the intervening increment; no owner equality is used. -
       PairedFragmentValues.sourceValues entry parameter)) :
       OwnedFragment evaluated data otherData :=
   let located := split.locate parameter inside
-  { entry := entry, member := member, piece := located.piece, count := 1, parameters := fun _ => parameter
-    inside := fun _ => located.inside, forward := true, ordered := fun _ => le_rfl
-    allowance := allowance, budget := budget, owners := owners, later := later
-    first := first, second := second, owned := owned, source := source }
+  { geometry :=
+      { entry := entry
+        member := member
+        piece := located.piece
+        count := 1
+        parameters := fun _ => parameter
+        inside := fun _ => located.inside
+        forward := true
+        ordered := fun _ => le_rfl }
+    budgetData :=
+      { allowance := allowance
+        budget := budget
+        owners := owners
+        later := later }
+    readings :=
+      { first := first
+        second := second
+        owned := owned
+        source := source } }
 
 /-- Read the two increment lists already retained by the owned and source samples. -/
 @[expose] def pair (fragment : OwnedFragment evaluated

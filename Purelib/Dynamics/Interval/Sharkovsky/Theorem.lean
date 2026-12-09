@@ -2,10 +2,11 @@ module
 
 public import Purelib.Dynamics.Interval.Sharkovsky.Order
 public import Purelib.Dynamics.Interval.Sharkovsky.CycleInput
-public import Purelib.Dynamics.Interval.Sharkovsky.OddCycle
+import Purelib.Dynamics.Interval.Sharkovsky.OddCycle
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
 import Purelib.Data.Nat.Division
 import Purelib.Tactic.QuotientFreeOmega
+import Purelib.Dynamics.Interval.Sharkovsky.PermGraph
 
 /-!
 # Full constructive Sharkovsky theorem

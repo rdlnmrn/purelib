@@ -7,7 +7,7 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
-public import Purelib.Approximation.Gaussian.Enclosure.Ball.Distance
+import Purelib.Approximation.Gaussian.Enclosure.Ball.Distance
 import Purelib.Approximation.Gaussian.Process.Basic
 public import Purelib.Approximation.Gaussian.Representation.Ball
 public import Purelib.Approximation.Gaussian.Representation.Box
@@ -106,38 +106,39 @@ def processToBall (process : Process)
     exact
       { source' := refined
         output := output
-        source_refines := by
-          intro value possible
-          exact process.refine_persists state request.targetSq
-            request.positive possible
         relates := fun sourceValue targetValue =>
           Data.Gaussian.Norm.Basic.normSq (targetValue - sourceValue) ≤ 4 * output.radiusSq
-        source_to_target := by
-          intro sourceValue possible
-          refine ⟨sourceValue, process.possible_inside possible, ?_⟩
-          rw [Data.Gaussian.Basic.sub_self, Data.Gaussian.Norm.Basic.normSq_zero]
-          exact Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
-            output.radiusSq_nonneg
-        target_to_source := by
-          intro targetValue targetPossible
-          let sourceValue := (process.witness refined).val
-          refine ⟨sourceValue, (process.witness refined).property, ?_⟩
-          exact Distance.normSq_sub_le_four_radiusSq targetPossible
-            (process.possible_inside (process.witness refined).property)
         precisionLoss := 0
-        precisionLoss_nonneg := le_rfl
-        precision := by
-          change (process.ball refined).radiusSq < request.targetSq + 0
-          calc
-            (process.ball refined).radiusSq < request.targetSq :=
-              process.accurate state request.targetSq request.positive
-            _ = request.targetSq + 0 := by ring1
         schedule :=
           { sourceRefinements := 1
             emittedUnits := 0
             arithmeticSteps := 0 }
         costBound := 1
-        cost_le := Nat.le_refl 1 }
+        laws :=
+          { source_refines := by
+              intro value possible
+              exact process.refine_persists state request.targetSq
+                request.positive possible
+            source_to_target := by
+              intro sourceValue possible
+              refine ⟨sourceValue, process.possible_inside possible, ?_⟩
+              rw [Data.Gaussian.Basic.sub_self, Data.Gaussian.Norm.Basic.normSq_zero]
+              exact Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
+                output.radiusSq_nonneg
+            target_to_source := by
+              intro targetValue targetPossible
+              let sourceValue := (process.witness refined).val
+              refine ⟨sourceValue, (process.witness refined).property, ?_⟩
+              exact Distance.normSq_sub_le_four_radiusSq targetPossible
+                (process.possible_inside (process.witness refined).property)
+            precisionLoss_nonneg := le_rfl
+            precision := by
+              change (process.ball refined).radiusSq < request.targetSq + 0
+              calc
+                (process.ball refined).radiusSq < request.targetSq :=
+                  process.accurate state request.targetSq request.positive
+                _ = request.targetSq + 0 := by ring1
+            cost_le := Nat.le_refl 1 } }
 
 /-- A finite fast-Cauchy random-access query is a specialization of the process-to-ball realizer. Its source schedule
 consists of exactly one call to the displayed `refineIndex` modulus. -/
@@ -155,38 +156,39 @@ def approximationToBall (approximation :
     exact
       { source' := refined
         output := output
-        source_refines := approximation.refineIndex_ge index
-          request.targetSq request.positive
         relates := fun sourceValue targetValue =>
           Data.Gaussian.Norm.Basic.normSq (targetValue - sourceValue) ≤ 4 * output.radiusSq
-        source_to_target := by
-          intro sourceValue possible
-          refine ⟨sourceValue, approximation.possible_inside possible, ?_⟩
-          rw [Data.Gaussian.Basic.sub_self, Data.Gaussian.Norm.Basic.normSq_zero]
-          exact Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
-            output.radiusSq_nonneg
-        target_to_source := by
-          intro targetValue targetPossible
-          refine ⟨approximation.sample refined,
-            approximation.sample_possible refined, ?_⟩
-          exact Distance.normSq_sub_le_four_radiusSq targetPossible
-            (approximation.possible_inside
-              (approximation.sample_possible refined))
         precisionLoss := 0
-        precisionLoss_nonneg := le_rfl
-        precision := by
-          change approximation.radiusSq refined < request.targetSq + 0
-          calc
-            approximation.radiusSq refined < request.targetSq :=
-              approximation.refineIndex_accurate index request.targetSq
-                request.positive
-            _ = request.targetSq + 0 := by ring1
         schedule :=
           { sourceRefinements := 1
             emittedUnits := 0
             arithmeticSteps := 0 }
         costBound := 1
-        cost_le := Nat.le_refl 1 }
+        laws :=
+          { source_refines := approximation.refineIndex_ge index
+              request.targetSq request.positive
+            source_to_target := by
+              intro sourceValue possible
+              refine ⟨sourceValue, approximation.possible_inside possible, ?_⟩
+              rw [Data.Gaussian.Basic.sub_self, Data.Gaussian.Norm.Basic.normSq_zero]
+              exact Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
+                output.radiusSq_nonneg
+            target_to_source := by
+              intro targetValue targetPossible
+              refine ⟨approximation.sample refined,
+                approximation.sample_possible refined, ?_⟩
+              exact Distance.normSq_sub_le_four_radiusSq targetPossible
+                (approximation.possible_inside
+                  (approximation.sample_possible refined))
+            precisionLoss_nonneg := le_rfl
+            precision := by
+              change approximation.radiusSq refined < request.targetSq + 0
+              calc
+                approximation.radiusSq refined < request.targetSq :=
+                  approximation.refineIndex_accurate index request.targetSq
+                    request.positive
+                _ = request.targetSq + 0 := by ring1
+            cost_le := Nat.le_refl 1 } }
 
 end Purelib.Approximation.Gaussian.Translation.Enclosure
 

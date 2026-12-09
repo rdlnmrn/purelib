@@ -1,7 +1,7 @@
 module
 
 public import Purelib.RationalFunctions.Curve.Turning.RationalMapWord
-public import Purelib.RationalFunctions.Curve.Turning.Scale
+import Purelib.RationalFunctions.Curve.Turning.Scale
 public import Purelib.RationalFunctions.Curve.Product
 import Purelib.RationalFunctions.Curve.Turning.RationalMapSynchronization
 import Purelib.Algebra.Quadratic.Pair.Scale
@@ -248,26 +248,26 @@ variable {productTargets : List (BranchAt (leftCurve.mul rightCurve))}
 variable {leftWord : Oriented left.differential leftSource leftTargets}
 variable {rightWord : Oriented right.differential rightSource rightTargets}
 variable {productWord : Oriented product.differential productSource productTargets}
-variable {leftStrict : ∀ i, (leftWord.sourceIndex i).1 ≠ (leftWord.targetIndex i).1 →
+variable {leftStrict : ∀ i, (leftWord.sourceIndex i).time ≠ (leftWord.targetIndex i).time →
   Cell.Oriented.Strict (leftWord.step i)}
-variable {rightStrict : ∀ i, (rightWord.sourceIndex i).1 ≠ (rightWord.targetIndex i).1 →
+variable {rightStrict : ∀ i, (rightWord.sourceIndex i).time ≠ (rightWord.targetIndex i).time →
   Cell.Oriented.Strict (rightWord.step i)}
-variable {productStrict : ∀ i, (productWord.sourceIndex i).1 ≠ (productWord.targetIndex i).1 →
+variable {productStrict : ∀ i, (productWord.sourceIndex i).time ≠ (productWord.targetIndex i).time →
   Cell.Oriented.Strict (productWord.step i)}
-variable {leftSourceInside : ∀ i, leftScan.interval.Contains (leftWord.sourceIndex i).1}
-variable {leftTargetInside : ∀ i, leftScan.interval.Contains (leftWord.targetIndex i).1}
-variable {rightSourceInside : ∀ i, rightScan.interval.Contains (rightWord.sourceIndex i).1}
-variable {rightTargetInside : ∀ i, rightScan.interval.Contains (rightWord.targetIndex i).1}
-variable {productSourceInside : ∀ i, productScan.interval.Contains (productWord.sourceIndex i).1}
-variable {productTargetInside : ∀ i, productScan.interval.Contains (productWord.targetIndex i).1}
+variable {leftSourceInside : ∀ i, leftScan.interval.Contains (leftWord.sourceIndex i).time}
+variable {leftTargetInside : ∀ i, leftScan.interval.Contains (leftWord.targetIndex i).time}
+variable {rightSourceInside : ∀ i, rightScan.interval.Contains (rightWord.sourceIndex i).time}
+variable {rightTargetInside : ∀ i, rightScan.interval.Contains (rightWord.targetIndex i).time}
+variable {productSourceInside : ∀ i, productScan.interval.Contains (productWord.sourceIndex i).time}
+variable {productTargetInside : ∀ i, productScan.interval.Contains (productWord.targetIndex i).time}
 variable (leftBank : RestrictionBank left leftScan leftWord leftStrict leftSourceInside leftTargetInside)
 variable (rightBank : RestrictionBank right rightScan rightWord rightStrict rightSourceInside rightTargetInside)
 variable (productBank : RestrictionBank product productScan productWord productStrict
   productSourceInside productTargetInside)
-variable (leftFirst : leftSource.1 = left.edge.start) (leftLast : (terminal leftWord).1 = left.edge.stop)
-variable (rightFirst : rightSource.1 = right.edge.start) (rightLast : (terminal rightWord).1 = right.edge.stop)
-variable (productFirst : productSource.1 = product.edge.start)
-  (productLast : (terminal productWord).1 = product.edge.stop)
+variable (leftFirst : leftSource.time = left.edge.start) (leftLast : (terminal leftWord).time = left.edge.stop)
+variable (rightFirst : rightSource.time = right.edge.start) (rightLast : (terminal rightWord).time = right.edge.stop)
+variable (productFirst : productSource.time = product.edge.start)
+  (productLast : (terminal productWord).time = product.edge.stop)
 variable {leftInitial rightInitial productInitial : Turn.Lifted 1}
 variable (leftMeeting : leftInitial.direction = leftScan.traversal.initial.direction)
 variable (rightMeeting : rightInitial.direction = rightScan.traversal.initial.direction)

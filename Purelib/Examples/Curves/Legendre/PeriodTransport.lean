@@ -4,7 +4,7 @@ import Purelib.Approximation.Gaussian.Table.CCL.Request
 import Purelib.Approximation.Gaussian.Vector.Operational.Basic
 import Purelib.Approximation.Matrix.Operational.Integral.Action
 public import Purelib.Curves.Legendre.GaussManin.StandardLoops
-import Purelib.Curves.Legendre.Monodromy
+import Purelib.Curves.Legendre.Monodromy.Matrices
 import Purelib.Curves.Legendre.Periods.Fibre
 import Purelib.Examples.Curves.Legendre.Crossings.UpperZero
 public import Purelib.Examples.Curves.Legendre.Loops.One

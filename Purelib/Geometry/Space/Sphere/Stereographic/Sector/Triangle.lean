@@ -2180,17 +2180,18 @@ private def bilinear (h00 h10 h01 h11 x0 x1 y0 y1 : Rational) : Rational :=
 
 /-- Original inverse first and second chains cancel the full second jet after any retained inner map. -/
 private theorem second_cancel (f0 f1 e f g h a00 a10 a01 a11 b00 b10 b01 b11 c00 c10 c01 c11 : Rational)
-    (left right x0 x1 y0 y1 z0 z1 : Rational)
-    (first0 : f0 * e + f1 * g = left) (first1 : f0 * f + f1 * h = right)
-    (zero00 : bilinear a00 a10 a01 a11 e g e g + (f0 * b00 + f1 * c00) = 0)
-    (zero10 : bilinear a00 a10 a01 a11 f h e g + (f0 * b10 + f1 * c10) = 0)
-    (zero01 : bilinear a00 a10 a01 a11 e g f h + (f0 * b01 + f1 * c01) = 0)
-    (zero11 : bilinear a00 a10 a01 a11 f h f h + (f0 * b11 + f1 * c11) = 0) :
+    (left right x0 x1 y0 y1 z0 z1 : Rational) :
+    f0 * e + f1 * g = left → f0 * f + f1 * h = right →
+    bilinear a00 a10 a01 a11 e g e g + (f0 * b00 + f1 * c00) = 0 →
+    bilinear a00 a10 a01 a11 f h e g + (f0 * b10 + f1 * c10) = 0 →
+    bilinear a00 a10 a01 a11 e g f h + (f0 * b01 + f1 * c01) = 0 →
+    bilinear a00 a10 a01 a11 f h f h + (f0 * b11 + f1 * c11) = 0 →
     bilinear a00 a10 a01 a11 (e * x0 + f * x1) (g * x0 + h * x1)
         (e * y0 + f * y1) (g * y0 + h * y1) +
       (f0 * (bilinear b00 b10 b01 b11 x0 x1 y0 y1 + (e * z0 + f * z1)) +
         f1 * (bilinear c00 c10 c01 c11 x0 x1 y0 y1 + (g * z0 + h * z1))) =
       left * z0 + right * z1 := by
+  intro first0 first1 zero00 zero10 zero01 zero11
   have expansion :
       bilinear a00 a10 a01 a11 (e * x0 + f * x1) (g * x0 + h * x1)
           (e * y0 + f * y1) (g * y0 + h * y1) +

@@ -6,7 +6,7 @@ import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Process.Apart.Possible
 import Purelib.Approximation.Gaussian.Process.Apart.Preparation
 public import Purelib.Approximation.Gaussian.Process.Coherence.Apart
-public import Purelib.Approximation.Gaussian.Process.Coherence.Sampling
+import Purelib.Approximation.Gaussian.Process.Coherence.Sampling
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search

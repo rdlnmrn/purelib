@@ -750,14 +750,14 @@ theorem composeFromQuarters_previous
     (periodProgram := periodProgram) (period_original := period_original)
     ) := by
   let firstCache : Endpoint.Observation source period firstTurn.direction :=
-    ⟨first.arc, ⟨first.prefixOutput, first.prefixOutput_eq⟩,
-      ⟨first.raw, first.raw_output_eq, first.raw_geometric_eq⟩, ⟨first.endpoint, first.endpoint_eq⟩⟩
+    ⟨first.arc, first.prefixOutput, first.prefixOutput_eq,
+      first.raw, first.raw_output_eq, first.raw_geometric_eq, first.endpoint, first.endpoint_eq⟩
   let secondCache : Endpoint.Observation source period secondTurn.direction :=
-    ⟨second.arc, ⟨second.prefixOutput, second.prefixOutput_eq⟩,
-      ⟨second.raw, second.raw_output_eq, second.raw_geometric_eq⟩, ⟨second.endpoint, second.endpoint_eq⟩⟩
+    ⟨second.arc, second.prefixOutput, second.prefixOutput_eq,
+      second.raw, second.raw_output_eq, second.raw_geometric_eq, second.endpoint, second.endpoint_eq⟩
   let productCache : Endpoint.Observation source period (Lifted.compose firstTurn secondTurn).direction :=
-    ⟨product.arc, ⟨product.prefixOutput, product.prefixOutput_eq⟩,
-      ⟨product.raw, product.raw_output_eq, product.raw_geometric_eq⟩, ⟨product.endpoint, product.endpoint_eq⟩⟩
+    ⟨product.arc, product.prefixOutput, product.prefixOutput_eq,
+      product.raw, product.raw_output_eq, product.raw_geometric_eq, product.endpoint, product.endpoint_eq⟩
   have firstSame : endpointObservation first = firstCache :=
     Endpoint.Observation.ofCaches_original first.arc first.prefixOutput first.prefixOutput_eq first.raw
       first.raw_output_eq first.raw_geometric_eq first.endpoint first.endpoint_eq

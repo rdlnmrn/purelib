@@ -61,24 +61,63 @@ variable {fragment : PrimitiveFragmentCell axes parent partition interval}
 variable {location : RegularLocation faces.regulars fragment.cell}
 variable (retained : RegularRequest domains request fragment location)
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
+open Purelib.Riemann.RootContinuation
+
+attribute [local irreducible]
+  Purelib.Curves.Legendre.Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+
+set_option genInjectivity false in
+/-- Factory equalities for the retained physical crop, endpoint caches, sample crop and face replacement. -/
+structure CroppedLeafLaws
+    (physical : CropComparisons parent interval.lower interval.upper fragment.lower_inside fragment.upper_inside)
+    (upper : retained.UpperEndpoint)
+    (lower : PreparedEdge.Query parent.edge interval.lower fragment.lower_inside)
+    (crop : upper.SampleCrop physical lower)
+    (replacement : OwnerPath (Fibre.frameCurve frame).polynomial fragment.first retained.sample.owner
+      fragment.last upper.sample.owner) : Prop where
+  /-- The stored physical operation is the entire original crop on this exact selected source occurrence. -/
+  physical_eq : physical = occurrence.cropComparisons interval.lower interval.upper
+    fragment.lower_inside fragment.upper_inside interval.ordered.le
+  /-- The stored upper endpoint is the whole original endpoint producer result. -/
+  upper_eq : upper = UpperEndpoint.build retained
+  /-- The stored lower Query is the whole original query producer result at the literal lower fraction. -/
+  lower_eq : lower = PreparedEdge.Query.build parent.edge interval.lower fragment.lower_inside
+  /-- The same retained crop was constructed on the exact two retained Queries and original Point Owners. -/
+  crop_eq : crop = UpperEndpoint.SampleCrop.build upper physical lower
+  /-- The retained replacement is the whole original through-anchor construction on those same endpoint caches. -/
+  replacement_eq : replacement = upper.throughAnchor
+
+set_option genInjectivity false in
 /-- The actual original crop, both endpoint caches and its retained same-face replacement.
 
 The output uses existing certified products throughout. The two paths
 keep identical original Point Owners and all stationary joins; no root
 Owner is selected from a coordinate, sheet label or winding integer.
 -/
-@[expose] def CroppedLeaf : Type _ :=
-  Σ physical : {value : CropComparisons parent interval.lower interval.upper
-      fragment.lower_inside fragment.upper_inside //
-    value = occurrence.cropComparisons interval.lower interval.upper fragment.lower_inside
-      fragment.upper_inside interval.ordered.le},
-  Σ upper : {value : retained.UpperEndpoint // value = UpperEndpoint.build retained},
-  Σ lower : {value : PreparedEdge.Query parent.edge interval.lower fragment.lower_inside //
-    value = PreparedEdge.Query.build parent.edge interval.lower fragment.lower_inside},
-  Σ _cropped : {value : upper.val.SampleCrop physical.val lower.val //
-    value = UpperEndpoint.SampleCrop.build upper.val physical.val lower.val},
-  {value : OwnerPath (Fibre.frameCurve frame).polynomial fragment.first retained.sample.owner
-      fragment.last upper.val.sample.owner // value = upper.val.throughAnchor}
+structure CroppedLeaf where
+  /-- Read the exact original occurrence's physical crop operation, retaining its native endpoint comparisons. -/
+  physical : CropComparisons parent interval.lower interval.upper fragment.lower_inside fragment.upper_inside
+  /-- Read the complete upper Point, Query and same-face acquisition built once for this original leaf. -/
+  upper : retained.UpperEndpoint
+  /-- Read the exact lower Query at the actual original grid-crossing fraction. -/
+  lower : PreparedEdge.Query parent.edge interval.lower fragment.lower_inside
+  /-- Read the complete Point-owned physical path and both genuine stationary endpoint joins. -/
+  crop : upper.SampleCrop physical lower
+  /-- Read the same cached lower-return and upper-outward face replacement. -/
+  replacement : OwnerPath (Fibre.frameCurve frame).polynomial fragment.first retained.sample.owner
+    fragment.last upper.sample.owner
+  /-- Factory equalities certifying the stored crop, endpoint caches, sample crop and replacement. -/
+  laws : CroppedLeafLaws occurrence retained physical upper lower crop replacement
+
+end
 
 namespace CroppedLeaf
 
@@ -90,44 +129,37 @@ def build : CroppedLeaf occurrence retained :=
   let lower := PreparedEdge.Query.build parent.edge interval.lower fragment.lower_inside
   let cropped := UpperEndpoint.SampleCrop.build upper physical lower
   let replacement := upper.throughAnchor
-  ⟨⟨physical, rfl⟩, ⟨upper, rfl⟩, ⟨lower, rfl⟩, ⟨cropped, rfl⟩, ⟨replacement, rfl⟩⟩
+  ⟨physical, upper, lower, cropped, replacement, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
 
-variable {occurrence retained} (leaf : CroppedLeaf occurrence retained)
-
-/-- Read the exact original occurrence's physical crop operation, retaining its native endpoint comparisons. -/
-@[expose] def physical : CropComparisons parent interval.lower interval.upper
-    fragment.lower_inside fragment.upper_inside := leaf.1.val
-
-/-- Read the complete upper Point, Query and same-face acquisition built once for this original leaf. -/
-@[expose] def upper : retained.UpperEndpoint := leaf.2.1.val
-
-/-- Read the exact lower Query at the actual original grid-crossing fraction. -/
-@[expose] def lower : PreparedEdge.Query parent.edge interval.lower fragment.lower_inside := leaf.2.2.1.val
-
-/-- Read the complete Point-owned physical path and both genuine stationary endpoint joins. -/
-@[expose] def crop : leaf.upper.SampleCrop leaf.physical leaf.lower := leaf.2.2.2.1.val
-
-/-- Read the same cached lower-return and upper-outward face replacement. -/
-@[expose] def replacement : OwnerPath (Fibre.frameCurve frame).polynomial fragment.first retained.sample.owner
-    fragment.last leaf.upper.sample.owner := leaf.2.2.2.2.val
+variable {occurrence retained}
 
 /-- The stored physical operation is the entire original crop on this exact selected source occurrence. -/
-theorem physical_eq : leaf.physical = occurrence.cropComparisons interval.lower interval.upper
-    fragment.lower_inside fragment.upper_inside interval.ordered.le := leaf.1.property
+theorem physical_eq (leaf : CroppedLeaf occurrence retained) :
+    leaf.physical = occurrence.cropComparisons interval.lower interval.upper
+      fragment.lower_inside fragment.upper_inside interval.ordered.le :=
+  leaf.laws.physical_eq
 
 /-- The stored upper endpoint is the whole original endpoint producer result. -/
-theorem upper_eq : leaf.upper = UpperEndpoint.build retained := leaf.2.1.property
+theorem upper_eq (leaf : CroppedLeaf occurrence retained) :
+    leaf.upper = UpperEndpoint.build retained :=
+  leaf.laws.upper_eq
 
 /-- The stored lower Query is the whole original query producer result at the literal lower fraction. -/
-theorem lower_eq : leaf.lower =
-    PreparedEdge.Query.build parent.edge interval.lower fragment.lower_inside := leaf.2.2.1.property
+theorem lower_eq (leaf : CroppedLeaf occurrence retained) :
+    leaf.lower = PreparedEdge.Query.build parent.edge interval.lower fragment.lower_inside :=
+  leaf.laws.lower_eq
 
 /-- The same retained crop was constructed on the exact two retained Queries and original Point Owners. -/
-theorem crop_eq : leaf.crop = UpperEndpoint.SampleCrop.build leaf.upper leaf.physical leaf.lower :=
-  leaf.2.2.2.1.property
+theorem crop_eq (leaf : CroppedLeaf occurrence retained) :
+    leaf.crop = UpperEndpoint.SampleCrop.build leaf.upper leaf.physical leaf.lower :=
+  leaf.laws.crop_eq
 
 /-- The retained replacement is the whole original through-anchor construction on those same endpoint caches. -/
-theorem replacement_eq : leaf.replacement = leaf.upper.throughAnchor := leaf.2.2.2.2.property
+theorem replacement_eq (leaf : CroppedLeaf occurrence retained) :
+    leaf.replacement = leaf.upper.throughAnchor :=
+  leaf.laws.replacement_eq
+
+variable (leaf : CroppedLeaf occurrence retained)
 
 /-- The moving query path retains the actual single upper endpoint of this exact original source crop. -/
 theorem vertices : (leaf.physical.2 leaf.lower leaf.upper.query).vertices =

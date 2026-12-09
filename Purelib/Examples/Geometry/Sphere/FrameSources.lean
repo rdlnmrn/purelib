@@ -1,6 +1,6 @@
 module
 
-import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Sources.Cover
+public import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Sources.Cover
 import Purelib.Polynomial.Dense.Rational.Bounds.Quotient
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 import Purelib.RationalFunctions.Curve.Turning.Expression
@@ -48,7 +48,7 @@ import Purelib.Geometry.Plane.Metric.Connection.Expressions
 import Purelib.Geometry.Plane.Metric.Curvature.Expressions
 import Purelib.Data.List.Map
 import Purelib.Data.Vector.Dependent
-import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Sources.Cover.Chords
+public import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Sources.Cover.Chords
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Bounds.Horner
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -67,7 +67,7 @@ import Purelib.Data.List.Fold
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Geometry.Rational.Polygon.Turning.Realization.Source
-public import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Canonical
+import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Canonical
 import Purelib.RationalFunctions.Curve.Canonical.Line.Segment
 import Purelib.Algebra.Quadratic.Pair.Basic
 import Purelib.Geometry.Rational.Polygon.Turning.Realization.Source.Observation
@@ -473,14 +473,14 @@ source parameter, without constructing an unused whole-plane composition.
 
 /-- The selected compact output retains its original positive uniform denominator floor. -/
 public theorem output_denominator_one_le (index : Quadrant) (time : Rational) :
-    1 ≤ ((traces.get index).outputCurve.denominatorAt time).normSq := by
+    1 ≤ ((traces.get index).output.outputCurve.denominatorAt time).normSq := by
   rewrite [show traces.get index = trace index from DependentVector.ofFn_get _ index]
   exact FramePath.Phase.denominator_one_le boundaries index time
 
 /-- Each actual new quotient edge constructs its own independent scanner from its derived uniform clearance. -/
 @[expose] public def quotientComparisons := DependentVector.ofFn (fun index : Quadrant =>
-  let saved := (traces.get index).outputPrepared
-  have curveEq : (traces.get index).outputCurve = FramePath.Phase.curve boundaries index := by
+  let saved := (traces.get index).output.outputPrepared
+  have curveEq : (traces.get index).output.outputCurve = FramePath.Phase.curve boundaries index := by
     rewrite [show traces.get index = trace index from DependentVector.ofFn_get _ index]
     rfl
   let phase := saved.cast curveEq
@@ -651,8 +651,8 @@ public theorem quarter_sources (index : Quadrant) (originals : List RefinementPr
 
 /-- The original frame and source derivative banks derive the actual scalar pullback on each original quarter. -/
 public theorem checked (index : Quadrant) :
-    RationalCurve.Turning.Pullback (traces.get index).outputPrepared
-      (traces.get index).expression 1 ⟨0, 1, by decide⟩ :=
+    RationalCurve.Turning.Pullback (traces.get index).output.outputPrepared
+      (traces.get index).integrand.expression 1 ⟨0, 1, by decide⟩ :=
   (traces.get index).expression_pullback (fun time _ => boundaries.defined index 1 time)
     (fun time _ => data index time) (fun time _ => frames index time)
 
@@ -714,19 +714,19 @@ private theorem physical_original (quarter : Quadrant) (index : Fin (leaves.get 
 
 /-- Bound the same cleared quotient real tables on each actual retained root interval once. -/
 public def realBounds : VectorData Horner 4 := vectorOfFn fun quarter : Quadrant =>
-  Lipschitz.denseHornerSqBounds (traces.get quarter).outputPrepared.edge.realPart (interval quarter)
+  Lipschitz.denseHornerSqBounds (traces.get quarter).output.outputPrepared.edge.realPart (interval quarter)
 
 /-- Bound the same cleared quotient imaginary tables on each retained root interval once. -/
 public def imaginaryBounds : VectorData Horner 4 := vectorOfFn fun quarter : Quadrant =>
-  Lipschitz.denseHornerSqBounds (traces.get quarter).outputPrepared.edge.imagPart (interval quarter)
+  Lipschitz.denseHornerSqBounds (traces.get quarter).output.outputPrepared.edge.imagPart (interval quarter)
 
 /-- Bound the original supplied quotient real partial table without differentiating its curve again. -/
 public def realDerivativeBounds : VectorData Horner 4 := vectorOfFn fun quarter : Quadrant =>
-  Lipschitz.denseHornerSqBounds ((traces.get quarter).edgePartials.get 0) (interval quarter)
+  Lipschitz.denseHornerSqBounds ((traces.get quarter).output.edgePartials.get 0) (interval quarter)
 
 /-- Bound the original supplied quotient imaginary partial table without differentiating again. -/
 public def imaginaryDerivativeBounds : VectorData Horner 4 := vectorOfFn fun quarter : Quadrant =>
-  Lipschitz.denseHornerSqBounds ((traces.get quarter).edgePartials.get 1) (interval quarter)
+  Lipschitz.denseHornerSqBounds ((traces.get quarter).output.edgePartials.get 1) (interval quarter)
 
 /-- Retain the positive strict-coordinate floor inventory from those same cover leaves. -/
 private def floorLists : VectorData (List Rational) 4 := vectorOfFn fun quarter : Quadrant =>
@@ -737,7 +737,7 @@ private theorem floors_original (quarter : Quadrant) : floorLists.get quarter =
     (covers.get quarter).leaves.map (fun leaf => leaf.2.pivotCertificate.squaredFloor) := by
   dsimp only [floorLists]
   rewrite [vectorOfFn_apply]
-  exact congrArg (fun entries : List (Cover.Leaf (traces.get quarter).outputPrepared.edge) =>
+  exact congrArg (fun entries : List (Cover.Leaf (traces.get quarter).output.outputPrepared.edge) =>
     entries.map (fun leaf => leaf.2.pivotCertificate.squaredFloor)) (leaves_original quarter)
 
 /-- Cache the actual positive whole-cover floor before any source-entry callback. -/
@@ -746,7 +746,7 @@ public def floors : VectorData Rational 4 := vectorOfFn fun quarter : Quadrant =
 
 /-- Retain the actual raw angular expression using the same supplied quotient differential bank once. -/
 public def raw : VectorData RationalPolynomial 4 := vectorOfFn fun quarter : Quadrant =>
-  (traces.get quarter).outputPrepared.turningExpression (traces.get quarter).edgePartials 1
+  (traces.get quarter).output.outputPrepared.turningExpression (traces.get quarter).output.edgePartials 1
 
 /-- Cache one norm-ceiling reciprocal outside each whole and leaf source producer. -/
 private def reciprocals : VectorData Rational 4 := vectorOfFn fun quarter : Quadrant =>
@@ -778,13 +778,13 @@ private theorem terminal (quarter : Quadrant) : (interval quarter).Contains 1 :=
 
 /-- Actual positive quotient denominators exclude poles throughout every saved physical leaf. -/
 public theorem defined (quarter : Quadrant) (time : Rational) :
-    (traces.get quarter).outputCurve.denominatorAt time ≠ 0 := by
+    (traces.get quarter).output.outputCurve.denominatorAt time ≠ 0 := by
   rewrite [show traces.get quarter = trace quarter from DependentVector.ofFn_get _ quarter]
   exact FramePath.Phase.defined boundaries quarter time
 
 /-- The exact source-bank type retains the same original quotient preparation and independent strict cover. -/
 @[expose] public def Bank (quarter : Quadrant) : Type 1 :=
-  CoverSources (traces.get quarter).outputPrepared (interval quarter) (covers.get quarter) (leaves.get quarter)
+  CoverSources (traces.get quarter).output.outputPrepared (interval quarter) (covers.get quarter) (leaves.get quarter)
     (fun index => (physical.get quarter) index) (raw.get quarter) (floors.get quarter)
     ((realBounds.get quarter).value + (imaginaryBounds.get quarter).value)
     (((realBounds.get quarter).value + (imaginaryBounds.get quarter).value) *
@@ -792,9 +792,9 @@ public theorem defined (quarter : Quadrant) (time : Rational) :
 
 /-- Complete only missing whole and strict-leaf angular sources from the original quotient scan and bound caches. -/
 public def prepare (quarter : Quadrant) : Bank quarter :=
-  CoverSources.prepare (traces.get quarter).outputPrepared (interval quarter)
+  CoverSources.prepare (traces.get quarter).output.outputPrepared (interval quarter)
     (covers.get quarter) (leaves.get quarter) (leaves_original quarter)
-    (fun index => (physical.get quarter) index) (physical_original quarter) (traces.get quarter).edgePartials
+    (fun index => (physical.get quarter) index) (physical_original quarter) (traces.get quarter).output.edgePartials
     (realBounds.get quarter) (imaginaryBounds.get quarter) (realDerivativeBounds.get quarter)
     (imaginaryDerivativeBounds.get quarter) (vectorOfFn_apply _ quarter) (vectorOfFn_apply _ quarter)
     (vectorOfFn_apply _ quarter) (vectorOfFn_apply _ quarter) (initial quarter) (terminal quarter)
@@ -807,10 +807,10 @@ public def prepare (quarter : Quadrant) : Bank quarter :=
 
 /-- Each whole source genuinely admits the original quotient preparation's angular coefficient. -/
 public theorem whole_admitted (quarter : Quadrant) : (banks.get quarter).whole.program.Admits
-    ((traces.get quarter).outputPrepared.turningCoefficient 1) :=
+    ((traces.get quarter).output.outputPrepared.turningCoefficient 1) :=
   (banks.get quarter).whole_admitted
     (positive := natCast_pos_direct (n := 1) (Nat.zero_lt_succ 0))
-    (traces.get quarter).edgePartials (traces.get quarter).edgePartials_eq
+    (traces.get quarter).output.edgePartials (traces.get quarter).output.edgePartials_eq
     (vectorOfFn_apply _ quarter) (by
       intro time _ _
       rewrite [show (0 : Rational) + (1 - 0) * time = time by ring1]
@@ -822,7 +822,7 @@ private theorem leaf_admitted (quarter : Quadrant) (index : Fin (leaves.get quar
       (((banks.get quarter).pieces.get index).turningCoefficient 1) :=
   (banks.get quarter).admitted
     (positive := natCast_pos_direct (n := 1) (Nat.zero_lt_succ 0))
-    (traces.get quarter).edgePartials (traces.get quarter).edgePartials_eq
+    (traces.get quarter).output.edgePartials (traces.get quarter).output.edgePartials_eq
     (vectorOfFn_apply _ quarter) (fun _ _ _ _ => defined quarter _) index
 
 /-- Complete missing shared physical cut points, endpoint chords and independent chord scans once. -/
@@ -1036,29 +1036,29 @@ private theorem quotient_admitted (quarter : Quadrant) (slot : Fin 3) :
     (Circle.Parameter.restore (windows slot).1) rfl (singleton quarter slot)
 
 /-- The actual original whole-quarter coefficient remains on the same retained quotient preparation. -/
-@[expose] public def coefficient (quarter : Quadrant) := (traces.get quarter).outputPrepared.turningCoefficient 1
+@[expose] public def coefficient (quarter : Quadrant) := (traces.get quarter).output.outputPrepared.turningCoefficient 1
 
 /-- Original quotient scanner clearance excludes zero position at every actual retained unit parameter. -/
 public theorem position_nonzero (quarter : Quadrant) (time : Rational)
-    (lower : 0 ≤ time) (upper : time ≤ 1) : (traces.get quarter).outputPrepared.position 1 time ≠ 0 := by
+    (lower : 0 ≤ time) (upper : time ≤ 1) : (traces.get quarter).output.outputPrepared.position 1 time ≠ 0 := by
   intro zero
   have ends := FramePath.quotient_endpoints (preparations.get quarter) (traces.get quarter)
-  have bounds : (traces.get quarter).outputPrepared.edge.start ≤ time ∧
-      time ≤ (traces.get quarter).outputPrepared.edge.stop := by
+  have bounds : (traces.get quarter).output.outputPrepared.edge.start ≤ time ∧
+      time ≤ (traces.get quarter).output.outputPrepared.edge.stop := by
     rewrite [ends.1, ends.2]
     exact ⟨lower, upper⟩
-  have actual := (traces.get quarter).outputPrepared.value_eq 1 time (Sources.defined quarter time)
+  have actual := (traces.get quarter).output.outputPrepared.value_eq 1 time (Sources.defined quarter time)
   rewrite [zero] at actual
   rcases (quotientComparisons.get quarter).eval_ne_zero bounds with first | second
   · apply first
     have real := congrArg Pair.re actual
-    change (traces.get quarter).outputPrepared.edge.realPart.eval time =
-      ((traces.get quarter).outputCurve.denominatorAt time).normSq * 0 at real
+    change (traces.get quarter).output.outputPrepared.edge.realPart.eval time =
+      ((traces.get quarter).output.outputCurve.denominatorAt time).normSq * 0 at real
     exact real.trans (Fraction.Field.mul_zero_direct _)
   · apply second
     have imaginary := congrArg Pair.im actual
-    change (traces.get quarter).outputPrepared.edge.imagPart.eval time =
-      ((traces.get quarter).outputCurve.denominatorAt time).normSq * 0 at imaginary
+    change (traces.get quarter).output.outputPrepared.edge.imagPart.eval time =
+      ((traces.get quarter).output.outputCurve.denominatorAt time).normSq * 0 at imaginary
     exact imaginary.trans (Fraction.Field.mul_zero_direct _)
 
 /-- Scalar real-coordinate transport preserves the same coefficient and signed parameter factor. -/
@@ -1083,24 +1083,24 @@ private theorem coefficient_chain (quarter : Quadrant) (slot : Fin 3) (time : Ra
     (Circle.Parameter.restore (windows slot).1) (windows slot).1 (windows slot).2 time rfl guard
   have raw : FramePath.quotientCoefficient (traces.get quarter) (Circle.Parameter.restore (windows slot).1)
       (windows slot).2 time = (⟨(windows slot).2 *
-        (Purelib.Geometry.Rational.Plane.Turn.Path.turning (traces.get quarter).outputPrepared.edge
-          (traces.get quarter).edgePartials 1 (map slot time) *
+        (Purelib.Geometry.Rational.Plane.Turn.Path.turning (traces.get quarter).output.outputPrepared.edge
+          (traces.get quarter).output.edgePartials 1 (map slot time) *
           ((Circle.Parameter.restore (windows slot).1).derivativeEval
             (Cast.Path.ofCoordinate ((windows slot).2 * time))).re), 0⟩ : Canonical) :=
     actual.trans (congrArg (fun input : Rational =>
       (⟨(windows slot).2 * (Purelib.Geometry.Rational.Plane.Turn.Path.turning
-        (traces.get quarter).outputPrepared.edge (traces.get quarter).edgePartials 1
+        (traces.get quarter).output.outputPrepared.edge (traces.get quarter).output.edgePartials 1
         (((windows slot).1 + input) / (1 - (windows slot).1 * input)) *
         ((Circle.Parameter.restore (windows slot).1).derivativeEval
           (Cast.Path.ofCoordinate input)).re), 0⟩ : Canonical))
       (Fraction.Field.mul_comm time (windows slot).2))
-  have turning := (traces.get quarter).outputPrepared.edge_turning (traces.get quarter).edgePartials
-    (traces.get quarter).edgePartials_eq (map slot time) (Sources.defined quarter _)
+  have turning := (traces.get quarter).output.outputPrepared.edge_turning (traces.get quarter).output.edgePartials
+    (traces.get quarter).output.edgePartials_eq (map slot time) (Sources.defined quarter _)
     (position_nonzero quarter _ (inside slot time lower upper).1 (inside slot time lower upper).2)
-  have prepared := (traces.get quarter).outputPrepared.turningCoefficient_unit 1 (map slot time)
+  have prepared := (traces.get quarter).output.outputPrepared.turningCoefficient_unit 1 (map slot time)
   have coefficientOriginal : coefficient quarter (map slot time) = (⟨
-      Purelib.Geometry.Rational.Plane.Turn.Path.turning (traces.get quarter).outputPrepared.edge
-        (traces.get quarter).edgePartials 1 (map slot time), 0⟩ : Canonical) :=
+      Purelib.Geometry.Rational.Plane.Turn.Path.turning (traces.get quarter).output.outputPrepared.edge
+        (traces.get quarter).output.edgePartials 1 (map slot time), 0⟩ : Canonical) :=
     prepared.trans (congrArg (fun value : Rational => (⟨value, 0⟩ : Canonical)) turning.symm)
   have derivative := congrArg Basic.re (Circle.Parameter.window_derivative
     (window_bounds slot).1 (window_bounds slot).2.1 (window_bounds slot).2.2.1
@@ -2143,7 +2143,7 @@ public theorem canonicalOutput_original : canonicalOutput = RefinementProgram.ou
 
 /-- The same source-table scans derive their actual original quotient count without a count premise. -/
 private theorem count_original (quarter : Quadrant) :
-    Primitive.wordCrossings (observations.get quarter).comparisons (originals.get quarter).positions =
+    Primitive.wordCrossings (observations.get quarter).chords.comparisons (originals.get quarter).positions =
       (quotientComparisons.get quarter).traversal.crossings :=
   (Realization.Sources.Observation.crossings_eq (observations.get quarter)).trans (chain_crossings quarter)
 
@@ -2249,7 +2249,7 @@ public abbrev geometry := chordRows
 /-- Genuine original quotient denominators remain nonzero throughout every same physical leaf. -/
 public theorem domains (quarter : Quadrant) (index : Fin (leaves.get quarter).length) (time : Rational)
     (_inside : ((leaves.get quarter)[index.val]'index.isLt).1.Contains time) :
-    (traces.get quarter).outputCurve.denominatorAt time ≠ 0 := defined quarter time
+    (traces.get quarter).output.outputCurve.denominatorAt time ≠ 0 := defined quarter time
 
 /-- Compute only the missing source coefficient arrays from the same shared geometric endpoint and floor caches. -/
 public def coefficients : DependentVector (fun side => SegmentSources.Coefficients
@@ -2258,7 +2258,7 @@ public def coefficients : DependentVector (fun side => SegmentSources.Coefficien
   SegmentSources.Coefficients.prepare actual.first actual.last actual.minima
 /-- The raw chord source bank retains its same original physical source cells and exact quotient-cache indices. -/
 @[expose] public def Bank (side : Fin 4) : Type 1 := SegmentSources
-  (fun _ => (traces.get side).outputCurve)
+  (fun _ => (traces.get side).output.outputCurve)
   (fun index => ((leaves.get side)[index.val]'index.isLt).1)
   (geometry.get side).source (geometry.get side).cell (geometry.get side).first (geometry.get side).last
   (geometry.get side).first_point (geometry.get side).last_point (domains side)
@@ -2274,7 +2274,7 @@ public def coefficients : DependentVector (fun side => SegmentSources.Coefficien
   (coefficients.get side).blocks (coefficients.get side).block_original
 /-- Genuine retained physical geometry derives only the missing original raw-chord programs, views and heads. -/
 private def prepare (side : Fin 4) : Bank side := SegmentSources.ofCoefficients
-  (fun _ => (traces.get side).outputCurve)
+  (fun _ => (traces.get side).output.outputCurve)
   (fun index => ((leaves.get side)[index.val]'index.isLt).1)
   (geometry.get side).source (geometry.get side).cell (geometry.get side).first (geometry.get side).last
   (geometry.get side).first_point (geometry.get side).last_point (domains side)
@@ -2296,7 +2296,7 @@ open Purelib.Polynomial.Dense.Rational.Basic (CoordinatePolynomial)
 variable (root : Fin 4)
 /-- The same original source and chord curves retain their actual pair positions. -/
 @[expose] public def pairedCurves (index : Fin (leaves.get root).length) (side : Fin 2) :=
-  if side = 0 then (traces.get root).outputCurve else (geometry.get root).curves index
+  if side = 0 then (traces.get root).output.outputCurve else (geometry.get root).curves index
 /-- The genuine physical leaf and unit chord intervals remain distinct. -/
 @[expose] public def pairedIntervals (index : Fin (leaves.get root).length) (side : Fin 2) : Interval.Bounds :=
   if side = 0 then ((leaves.get root)[index.val]'index.isLt).1 else ⟨0, 1, by decide⟩
@@ -2317,17 +2317,17 @@ private def targetPartials : DependentVector (fun root : Fin 4 =>
   .ofFn fun root => vectorOfFn fun index => ((geometry.get root).preparations.get index).edge.derivatives
 /-- Each source leaf retains the same original physical Trace derivative tables. -/
 private theorem sourcePartials_original (index : Fin (leaves.get root).length) :
-    (traces.get root).edgePartials = ((geometry.get root).source index).edge.derivatives := by
+    (traces.get root).output.edgePartials = ((geometry.get root).source index).edge.derivatives := by
   have viewed := congrArg (fun edge => edge.derivatives) ((geometry.get root).source_edge index)
   have restricted := congrArg (fun value : Prepared
-      (traces.get root).outputCurve ((physical.get root) index).start ((physical.get root) index).finish =>
+      (traces.get root).output.outputCurve ((physical.get root) index).start ((physical.get root) index).finish =>
     value.edge.derivatives) ((banks.get root).pieces_original index)
-  exact (traces.get root).edgePartials_eq.trans (viewed.trans restricted).symm
+  exact (traces.get root).output.edgePartials_eq.trans (viewed.trans restricted).symm
 /-- Paired derivative rows retain the original Trace table and the saved missing chord table. -/
 private def partials : DependentVector (fun root : Fin 4 =>
     VectorData (VectorData (VectorData CoordinatePolynomial 2) 2) (leaves.get root).length) :=
   .ofFn fun root => vectorOfFn fun index => vectorOfFn fun side : Fin 2 =>
-    if side = 0 then (traces.get root).edgePartials else (targetPartials.get root) index
+    if side = 0 then (traces.get root).output.edgePartials else (targetPartials.get root) index
 /-- Both paired derivative rows have their exact original preparation equations. -/
 private theorem partials_original (index : Fin (leaves.get root).length) (side : Fin 2) :
     (partials.get root index) side = (pairedPrepared root index side).edge.derivatives := by
@@ -2410,7 +2410,7 @@ private theorem sourceTransverse_original (index : Fin (leaves.get root).length)
   exact ((geometry.get root).cell index).transverse_axis.symm
 /-- Share the one missing formally negated-coordinate derivative for each original Trace across every leaf. -/
 private def negativeSourceDerivatives : VectorData CoordinatePolynomial 4 := vectorOfFn fun root =>
-  Dense.Derivative.derivative (-(traces.get root).outputPrepared.edge.realPart)
+  Dense.Derivative.derivative (-(traces.get root).output.outputPrepared.edge.realPart)
 /-- Retain each missing formally negated chord-coordinate derivative outside the sample callbacks. -/
 private def negativeTargetDerivatives : DependentVector (fun root : Fin 4 =>
     VectorData CoordinatePolynomial (leaves.get root).length) := .ofFn fun root => vectorOfFn fun index =>
@@ -2422,7 +2422,7 @@ private theorem negativeSource_original (index : Fin (leaves.get root).length) :
   have viewed := congrArg (fun edge => Dense.Derivative.derivative (-edge.realPart))
     ((geometry.get root).source_edge index)
   have restricted := congrArg (fun value : Prepared
-      (traces.get root).outputCurve ((physical.get root) index).start ((physical.get root) index).finish =>
+      (traces.get root).output.outputCurve ((physical.get root) index).start ((physical.get root) index).finish =>
     Dense.Derivative.derivative (-value.edge.realPart)) ((banks.get root).pieces_original index)
   exact (vectorOfFn_apply _ root).trans (viewed.trans restricted).symm
 /-- Pivot derivatives read the same supplied original positive-coordinate partials. -/
@@ -2529,17 +2529,17 @@ private theorem sourceViews_program (index : Fin (leaves.get root).length) :
 /-- Same-edge and endpoint-index laws identify the retained physical source's original raw expression. -/
 private theorem sourceRaw_original (index : Fin (leaves.get root).length) :
     raw.get root = (pairedPrepared root index 0).turningExpression ((partials.get root index) 0) 1 := by
-  have partialsSame : (partials.get root index) 0 = (traces.get root).edgePartials :=
+  have partialsSame : (partials.get root index) 0 = (traces.get root).output.edgePartials :=
     (partials_original root index 0).trans (sourcePartials_original root index).symm
   have viewed := ((geometry.get root).source index).turningExpression_eq_of_edge
-    ((banks.get root).pieces.get index) ((geometry.get root).source_edge index) (traces.get root).edgePartials 1
-  have restricted := congrArg (fun value : Prepared (traces.get root).outputCurve
+    ((banks.get root).pieces.get index) ((geometry.get root).source_edge index) (traces.get root).output.edgePartials 1
+  have restricted := congrArg (fun value : Prepared (traces.get root).output.outputCurve
       ((physical.get root) index).start ((physical.get root) index).finish =>
-    value.turningExpression (traces.get root).edgePartials 1) ((banks.get root).pieces_original index)
-  have original : ((geometry.get root).source index).turningExpression (traces.get root).edgePartials 1 =
-      (traces.get root).outputPrepared.turningExpression (traces.get root).edgePartials 1 :=
-    viewed.trans (restricted.trans ((traces.get root).outputPrepared.turningExpression_restrict
-      (traces.get root).edgePartials 1 ((physical.get root) index).start ((physical.get root) index).finish))
+    value.turningExpression (traces.get root).output.edgePartials 1) ((banks.get root).pieces_original index)
+  have original : ((geometry.get root).source index).turningExpression (traces.get root).output.edgePartials 1 =
+      (traces.get root).output.outputPrepared.turningExpression (traces.get root).output.edgePartials 1 :=
+    viewed.trans (restricted.trans ((traces.get root).output.outputPrepared.turningExpression_restrict
+      (traces.get root).output.edgePartials 1 ((physical.get root) index).start ((physical.get root) index).finish))
   exact (vectorOfFn_apply _ root).trans (original.symm.trans
     (congrArg (fun bank => ((geometry.get root).source index).turningExpression bank 1) partialsSame.symm))
 /-- The common primitive programs scale only the same retained symmetric kernel source programs. -/
@@ -2599,49 +2599,60 @@ private theorem common_original (index : Fin (leaves.get root).length) :
   dsimp only [common]
   rewrite [DependentVector.ofFn_get, vectorOfFn_apply]
   rfl
+/-- Bundled per-occurrence charts, laws, endpoints and programs for one side root's leaf/chord word. -/
+private def wordEntries (index : Fin (leaves.get root).length) : SegmentOccurrence :=
+  ⟨⟨pairedCurves root index, pairedIntervals root index, pairedPrepared root index, (axes.get root) index,
+      fun side => (partials.get root index) side, partials_original root index,
+      fun side => (pivots.get root index) side, fun side => (transverses.get root index) side,
+      fun side => (pivotDerivatives.get root index) side,
+      fun side => (transverseDerivatives.get root index) side⟩,
+    ⟨⟨(slopes.get root).radii index, (slopes.get root).factors index,
+        fun side => ((slopes.get root).values.get index).get side, fun side => (slopes.get root).floors index side⟩,
+      ⟨pivots_original root index, transverses_original root index,
+        pivotDerivatives_original root index, transverseDerivatives_original root index,
+        (slopes.get root).factor_original index, ((slopes.get root).radius_original index).symm.le⟩⟩,
+    ⟨⟨(geometry.get root).cell index, (geometry.get root).first index, (geometry.get root).last index⟩,
+      ⟨(geometry.get root).first_point index, (geometry.get root).last_point index, domains root index,
+        (geometry.get root).curves_original index, rfl, (slopes.get root).targetFloor_original index⟩⟩,
+    ⟨fun side => (programs.get root index) side, (common.get root) index,
+      (banks.get root).heads index, (chordSources.get root).heads index,
+      ((banks.get root).heads_original index).trans
+        (congrArg RefinementProgram.output (programs_original root index 0).symm),
+      ((chordSources.get root).head_original index).trans
+        (congrArg RefinementProgram.output (programs_original root index 1).symm)⟩⟩
+/-- Retained source-cell readbacks for one side root's leaf/chord word. -/
+private theorem wordReadbacks (index : Fin (leaves.get root).length) :
+    SegmentOccurrenceCellReadback (wordEntries root index).charts (wordEntries root index).laws
+      (wordEntries root index).endpoints :=
+  ⟨sourcePivot_original root index, sourceTransverse_original root index, (slopes.get root).sourceFloor_original index⟩
+/-- Retained affine, chord and symmetric circle-kernel source bundles for one side root's leaf/chord word. -/
+private def wordSources (index : Fin (leaves.get root).length) :
+    SegmentOccurrenceSourceBundle (wordEntries root index).charts (wordEntries root index).laws
+      (wordEntries root index).endpoints (wordEntries root index).programs :=
+  ⟨⟨raw.get root, sourceRaw_original root index, floors.get root,
+      (realBounds.get root).value + (imaginaryBounds.get root).value,
+      (((physical.get root) index).finish - ((physical.get root) index).start) ^ 2 *
+        (((realBounds.get root).value + (imaginaryBounds.get root).value) *
+          ((realDerivativeBounds.get root).value + (imaginaryDerivativeBounds.get root).value)),
+      sourceViews root index, (programs_original root index 0).trans (sourceViews_program root index).symm⟩,
+    ⟨(geometry.get root).preparations.get index, (geometry.get root).pivots index,
+      (geometry.get root).pivots_source index, (geometry.get root).minima index,
+      (geometry.get root).minima_source index,
+      ⟨(coefficients.get root).ceilings index, (coefficients.get root).ceiling_original index,
+        (coefficients.get root).expressions index, (coefficients.get root).expression_original index,
+        (coefficients.get root).numeratorBounds index, (coefficients.get root).numerator_original index⟩,
+      ⟨⟨(coefficients.get root).reciprocals index, (coefficients.get root).scaledNumerators index,
+          (coefficients.get root).residuals index, (coefficients.get root).blocks index⟩,
+        ⟨(coefficients.get root).reciprocal_original index, (coefficients.get root).scaled_original index,
+          (coefficients.get root).residual_original index, (coefficients.get root).block_original index⟩⟩,
+      (programs_original root index 1).trans ((chordSources.get root).program_original index)⟩,
+    ⟨1, 1 + 2 * ((-(slopes.get root).radii index) ^ 2 +
+        ((slopes.get root).radii index - -(slopes.get root).radii index) ^ 2),
+      4 * ((slopes.get root).radii index - -(slopes.get root).radii index) ^ 2,
+      (slopes.get root).sources.get index, common_original root index⟩⟩
 /-- Genuine actual source, chord and common-primitive caches derive both saved whole output comparisons. -/
 private def comparison := segment_word_compare_ofSourcesAndWholeObservations
-  (pairedCurves root) (pairedIntervals root) (pairedPrepared root) (axes.get root)
-  (fun index side => (partials.get root index) side) (partials_original root)
-  (fun index side => (pivots.get root index) side) (fun index side => (transverses.get root index) side)
-  (fun index side => (pivotDerivatives.get root index) side)
-  (fun index side => (transverseDerivatives.get root index) side)
-  (pivots_original root) (transverses_original root) (pivotDerivatives_original root)
-  (transverseDerivatives_original root) (slopes.get root).radii (slopes.get root).factors
-  (slopes.get root).factor_original (geometry.get root).cell
-  (sourcePivot_original root) (sourceTransverse_original root)
-  (geometry.get root).first (geometry.get root).last (geometry.get root).first_point (geometry.get root).last_point
-  (domains root) (geometry.get root).curves_original (fun _ => rfl)
-  (fun index side => ((slopes.get root).values.get index).get side)
-  (fun index side => (slopes.get root).floors index side)
-  (slopes.get root).sourceFloor_original (slopes.get root).targetFloor_original
-  (fun index => ((slopes.get root).radius_original index).symm.le)
-  (fun index side => (programs.get root index) side) (common.get root)
-  (banks.get root).heads (chordSources.get root).heads
-  (fun index => ((banks.get root).heads_original index).trans
-    (congrArg RefinementProgram.output (programs_original root index 0).symm))
-  (fun index => ((chordSources.get root).head_original index).trans
-    (congrArg RefinementProgram.output (programs_original root index 1).symm))
-  (fun _ => raw.get root) (sourceRaw_original root) (fun _ => floors.get root)
-  (fun _ => (realBounds.get root).value + (imaginaryBounds.get root).value)
-  (fun index => (((physical.get root) index).finish - ((physical.get root) index).start) ^ 2 *
-    (((realBounds.get root).value + (imaginaryBounds.get root).value) *
-      ((realDerivativeBounds.get root).value + (imaginaryDerivativeBounds.get root).value)))
-  (sourceViews root) (fun index => (programs_original root index 0).trans (sourceViews_program root index).symm)
-  (fun index => (geometry.get root).preparations.get index) (geometry.get root).pivots
-  (geometry.get root).pivots_source (geometry.get root).minima (coefficients.get root).ceilings
-  (geometry.get root).minima_source (coefficients.get root).ceiling_original
-  (coefficients.get root).expressions (coefficients.get root).expression_original
-  (coefficients.get root).numeratorBounds (coefficients.get root).numerator_original
-  (coefficients.get root).reciprocals (coefficients.get root).reciprocal_original
-  (coefficients.get root).scaledNumerators (coefficients.get root).residuals
-  (coefficients.get root).scaled_original (coefficients.get root).residual_original
-  (coefficients.get root).blocks (coefficients.get root).block_original
-  (fun index => (programs_original root index 1).trans ((chordSources.get root).program_original index))
-  (fun _ => 1) (fun index => 1 + 2 * ((-(slopes.get root).radii index) ^ 2 +
-    ((slopes.get root).radii index - -(slopes.get root).radii index) ^ 2))
-  (fun index => 4 * ((slopes.get root).radii index - -(slopes.get root).radii index) ^ 2)
-  (fun index => (slopes.get root).sources.get index) (common_original root)
+  (wordEntries root) (wordReadbacks root) (wordSources root)
   (positions.get root) (sourceOutput.get root) (targetOutput.get root)
   ((sourceOutput_original root).trans (congrArg RefinementProgram.outputSum (sourceWord_original root).symm))
   ((targetOutput_original root).trans (congrArg RefinementProgram.outputSum (targetWord_original root).symm))
@@ -2654,47 +2665,7 @@ private def comparison := segment_word_compare_ofSourcesAndWholeObservations
 private theorem comparison_original : (comparison root).first = sourceOutput.get root ∧
     (comparison root).last = targetOutput.get root :=
   segment_word_compare_ofSourcesAndWholeObservations_original
-  (pairedCurves root) (pairedIntervals root) (pairedPrepared root) (axes.get root)
-  (fun index side => (partials.get root index) side) (partials_original root)
-  (fun index side => (pivots.get root index) side) (fun index side => (transverses.get root index) side)
-  (fun index side => (pivotDerivatives.get root index) side)
-  (fun index side => (transverseDerivatives.get root index) side)
-  (pivots_original root) (transverses_original root) (pivotDerivatives_original root)
-  (transverseDerivatives_original root) (slopes.get root).radii (slopes.get root).factors
-  (slopes.get root).factor_original (geometry.get root).cell
-  (sourcePivot_original root) (sourceTransverse_original root)
-  (geometry.get root).first (geometry.get root).last (geometry.get root).first_point (geometry.get root).last_point
-  (domains root) (geometry.get root).curves_original (fun _ => rfl)
-  (fun index side => ((slopes.get root).values.get index).get side)
-  (fun index side => (slopes.get root).floors index side)
-  (slopes.get root).sourceFloor_original (slopes.get root).targetFloor_original
-  (fun index => ((slopes.get root).radius_original index).symm.le)
-  (fun index side => (programs.get root index) side) (common.get root)
-  (banks.get root).heads (chordSources.get root).heads
-  (fun index => ((banks.get root).heads_original index).trans
-    (congrArg RefinementProgram.output (programs_original root index 0).symm))
-  (fun index => ((chordSources.get root).head_original index).trans
-    (congrArg RefinementProgram.output (programs_original root index 1).symm))
-  (fun _ => raw.get root) (sourceRaw_original root) (fun _ => floors.get root)
-  (fun _ => (realBounds.get root).value + (imaginaryBounds.get root).value)
-  (fun index => (((physical.get root) index).finish - ((physical.get root) index).start) ^ 2 *
-    (((realBounds.get root).value + (imaginaryBounds.get root).value) *
-      ((realDerivativeBounds.get root).value + (imaginaryDerivativeBounds.get root).value)))
-  (sourceViews root) (fun index => (programs_original root index 0).trans (sourceViews_program root index).symm)
-  (fun index => (geometry.get root).preparations.get index) (geometry.get root).pivots
-  (geometry.get root).pivots_source (geometry.get root).minima (coefficients.get root).ceilings
-  (geometry.get root).minima_source (coefficients.get root).ceiling_original
-  (coefficients.get root).expressions (coefficients.get root).expression_original
-  (coefficients.get root).numeratorBounds (coefficients.get root).numerator_original
-  (coefficients.get root).reciprocals (coefficients.get root).reciprocal_original
-  (coefficients.get root).scaledNumerators (coefficients.get root).residuals
-  (coefficients.get root).scaled_original (coefficients.get root).residual_original
-  (coefficients.get root).blocks (coefficients.get root).block_original
-  (fun index => (programs_original root index 1).trans ((chordSources.get root).program_original index))
-  (fun _ => 1) (fun index => 1 + 2 * ((-(slopes.get root).radii index) ^ 2 +
-    ((slopes.get root).radii index - -(slopes.get root).radii index) ^ 2))
-  (fun index => 4 * ((slopes.get root).radii index - -(slopes.get root).radii index) ^ 2)
-  (fun index => (slopes.get root).sources.get index) (common_original root)
+  (wordEntries root) (wordReadbacks root) (wordSources root)
   (positions.get root) (sourceOutput.get root) (targetOutput.get root)
   ((sourceOutput_original root).trans (congrArg RefinementProgram.outputSum (sourceWord_original root).symm))
   ((targetOutput_original root).trans (congrArg RefinementProgram.outputSum (targetWord_original root).symm))
@@ -2738,11 +2709,19 @@ open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Coherent.Additive
 
+set_option genInjectivity false in
 /-- The actual saved head pair and its completed cover controller retain their exact original identities. -/
-private def CoverComparison (quarter : Quadrant) : Type 1 :=
-  (first : CoherentNamed) × (last : CoherentNamed) ×
-    {_reading : Equivalence.NamedEquivalent first.name last.name //
-      first = (banks.get quarter).output ∧ last = Slope.sourceOutput.get quarter}
+private structure CoverComparison (quarter : Quadrant) : Type 1 where
+  /-- The retained quotient-cover bank output head. -/
+  first : CoherentNamed
+  /-- The retained slope source output head. -/
+  last : CoherentNamed
+  /-- The completed equivalence controller between the two retained heads. -/
+  reading : Equivalence.NamedEquivalent first.name last.name
+  /-- The first head equals the retained quotient-cover bank output. -/
+  first_eq : first = (banks.get quarter).output
+  /-- The second head equals the retained slope source output. -/
+  last_eq : last = Slope.sourceOutput.get quarter
 
 /-- The original retained quotient cover supplies each whole-to-leaf source comparison.
 
@@ -2762,8 +2741,8 @@ private def prepareCover (quarter : Quadrant) : CoverComparison quarter :=
       (quotientComparisons.get quarter)
     (banks.get quarter).output_equivalent_ofObservations
       (positive := natCast_pos_direct (n := 1) (Nat.zero_lt_succ 0))
-      (traces.get quarter).edgePartials
-      (traces.get quarter).edgePartials_eq (vectorOfFn_apply _ quarter) ends.1 ends.2 (by decide)
+      (traces.get quarter).output.edgePartials
+      (traces.get quarter).output.edgePartials_eq (vectorOfFn_apply _ quarter) ends.1 ends.2 (by decide)
       (fun time _ _ => by
         rewrite [show (0 : Rational) + (1 - 0) * time = time by ring1]
         exact defined quarter time)
@@ -2774,7 +2753,7 @@ private def prepareCover (quarter : Quadrant) : CoverComparison quarter :=
       (Slope.sourceOutput.get quarter) (Slope.sourceOutput_original quarter)
       (Windows.Observations.sourceGeometries.get quarter) (Slope.sourceGeometric.get quarter)
       (vectorOfFn_apply _ quarter) (vectorOfFn_apply _ quarter)
-  ⟨(banks.get quarter).output, Slope.sourceOutput.get quarter, ⟨compared, rfl, rfl⟩⟩
+  ⟨(banks.get quarter).output, Slope.sourceOutput.get quarter, compared, rfl, rfl⟩
 
 /-- Complete each same original cover comparison once outside all operational request callbacks. -/
 private def coverComparisons : DependentVector CoverComparison := .ofFn prepareCover
@@ -2783,12 +2762,12 @@ private def coverComparisons : DependentVector CoverComparison := .ofFn prepareC
 private def coverMeanings : DependentVector (fun quarter : Quadrant => Equivalence.NamedEquivalent
     (banks.get quarter).output.name (Slope.sourceOutput.get quarter).name) := .ofFn fun quarter => by
   let actual := coverComparisons.get quarter
-  let first : CoherentNamed := actual.1
-  let last : CoherentNamed := actual.2.1
-  have compared : Equivalence.NamedEquivalent first.name last.name := actual.2.2.val
+  let first : CoherentNamed := actual.first
+  let last : CoherentNamed := actual.last
+  have compared : Equivalence.NamedEquivalent first.name last.name := actual.reading
   exact Eq.mp (congrArg₂ (fun before after : CoherentNamed =>
     Equivalence.NamedEquivalent before.name after.name)
-    actual.2.2.property.1 actual.2.2.property.2) compared
+    actual.first_eq actual.last_eq) compared
 
 /-- Retain the genuine whole-quotient source to raw-chord fold controllers once in their original quarter order. -/
 public def meanings : DependentVector (fun quarter : Quadrant => Equivalence.NamedEquivalent
@@ -3397,13 +3376,20 @@ private theorem weightedBound_original (root : Fin 4) (index : Fin (leaves.get r
       first.1 = last.1 ∧ first.2 = last.2 :=
     ⟨congrArg Prod.fst same, congrArg Prod.snd same⟩
   exact separate (weightedBound_value root index cell)
+set_option genInjectivity false in
 /-- The same saved inverse-weight source and radial head pair retains its completed controller and exact identities. -/
-private def CellComparison (root : Fin 4) (index : Fin (leaves.get root).length)
-    (cell : Fin (partition root index).count) : Type 1 :=
-  (first : CoherentNamed) × (last : CoherentNamed) ×
-    {_reading : Equivalence.NamedEquivalent first.name last.name //
-      first = ((intervalHeads.get root).get index) cell ∧
-      last = CellPrograms.head ((sourceRows.get root).get index).cells cell}
+private structure CellComparison (root : Fin 4) (index : Fin (leaves.get root).length)
+    (cell : Fin (partition root index).count) : Type 1 where
+  /-- The retained interval-program head for the radial cell. -/
+  first : CoherentNamed
+  /-- The retained normalized radial-cell program head. -/
+  last : CoherentNamed
+  /-- The completed equivalence controller between the two retained heads. -/
+  reading : Equivalence.NamedEquivalent first.name last.name
+  /-- The first head equals the retained interval head for this cell. -/
+  first_eq : first = ((intervalHeads.get root).get index) cell
+  /-- The second head equals the retained normalized radial-cell head. -/
+  last_eq : last = CellPrograms.head ((sourceRows.get root).get index).cells cell
 
 /-- True inverse-weight geometry derives and retains both same saved interval and normalized radial heads. -/
 private def prepareCell (root : Fin 4) (index : Fin (leaves.get root).length)
@@ -3439,7 +3425,7 @@ private def prepareCell (root : Fin 4) (index : Fin (leaves.get root).length)
       (((intervalHeads.get root).get index) cell) (CellPrograms.head ((sourceRows.get root).get index).cells cell)
       (intervalHead_original root index cell) (CellPrograms.head_original _ _)
   exact ⟨((intervalHeads.get root).get index) cell,
-    CellPrograms.head ((sourceRows.get root).get index).cells cell, ⟨compared, rfl, rfl⟩⟩
+    CellPrograms.head ((sourceRows.get root).get index).cells cell, compared, rfl, rfl⟩
 
 /-- The exact original radial dimensions retain each completed inverse-weight comparison row. -/
 private def CellComparisons (root : Fin 4) := DependentVector fun index : Fin (leaves.get root).length =>
@@ -3455,11 +3441,11 @@ public def interval_radial_compared (root : Fin 4) (index : Fin (leaves.get root
     (((intervalHeads.get root).get index) cell).name
       (CellPrograms.head ((sourceRows.get root).get index).cells cell).name := by
   let actual := ((cellComparisons.get root).get index).get cell
-  let first : CoherentNamed := actual.1
-  let last : CoherentNamed := actual.2.1
-  have compared : Equivalence.NamedEquivalent first.name last.name := actual.2.2.val
+  let first : CoherentNamed := actual.first
+  let last : CoherentNamed := actual.last
+  have compared : Equivalence.NamedEquivalent first.name last.name := actual.reading
   exact Eq.mp (congrArg₂ (fun before after : CoherentNamed =>
-    Equivalence.NamedEquivalent before.name after.name) actual.2.2.property.1 actual.2.2.property.2) compared
+    Equivalence.NamedEquivalent before.name after.name) actual.first_eq actual.last_eq) compared
 
 end Purelib.Examples.Geometry.Sphere.QuotientTrace.Sources.ChordPrograms.Weighted
 
@@ -3504,8 +3490,8 @@ private theorem original_pair (quarter : Quadrant) :
 
 /-- Every original source-tree cell word is the same supplied radial row in its actual retained raw-chord position. -/
 private theorem source_word (quarter : Quadrant) :
-    ((Realized.Canonical.observations.get quarter).occurrences.map fun occurrence =>
-      ((Realized.Canonical.observations.get quarter).programs.get occurrence.1) occurrence.2) =
+    ((Realized.Canonical.observations.get quarter).summary.occurrences.map fun occurrence =>
+      ((Realized.Canonical.observations.get quarter).programRows.programs.get occurrence.1) occurrence.2) =
     (Radial.positions.get quarter).flatMap (fun index => List.ofFn
       (fun cell : Fin (partition quarter index).count => CellPrograms.program
         ((sourceRows.get quarter).get index).cells cell)) := by
@@ -3567,8 +3553,8 @@ private theorem source_word (quarter : Quadrant) :
 private theorem target_word (quarter : Quadrant) :
     (intervalOccurrences.get quarter).map
       (fun entry => CellPrograms.program ((sourceRows.get quarter).get entry.1).cells entry.2) =
-    ((Realized.Canonical.observations.get quarter).occurrences.map fun occurrence =>
-      ((Realized.Canonical.observations.get quarter).programs.get occurrence.1) occurrence.2) := by
+    ((Realized.Canonical.observations.get quarter).summary.occurrences.map fun occurrence =>
+      ((Realized.Canonical.observations.get quarter).programRows.programs.get occurrence.1) occurrence.2) := by
   let sizes (index : Fin (leaves.get quarter).length) := (partition quarter index).count
   let programs : DependentVector fun index => VectorData RefinementProgram (sizes index) :=
     .ofFn fun index => CellPrograms.programs ((sourceRows.get quarter).get index).cells
@@ -3597,10 +3583,10 @@ private theorem target_word (quarter : Quadrant) :
 
 /-- The old complete normalized output is the exact same programme fold of these retained weighted occurrences. -/
 public theorem target_output (quarter : Quadrant) :
-    (Realized.Canonical.observations.get quarter).folds.1 = RefinementProgram.outputSum
+    (Realized.Canonical.observations.get quarter).summary.folds.1 = RefinementProgram.outputSum
       ((intervalOccurrences.get quarter).map
         (fun entry => CellPrograms.program ((sourceRows.get quarter).get entry.1).cells entry.2)) :=
-  (Realized.Canonical.observations.get quarter).folds_output.trans
+  (Realized.Canonical.observations.get quarter).summary.folds_output.trans
     (congrArg RefinementProgram.outputSum (target_word quarter).symm)
 
 /-- Genuine saved per-cell controllers compare both supplied interval and original fourteen-table whole outputs. -/
@@ -3613,7 +3599,8 @@ public def comparisonAt (quarter : Quadrant) := RefinementProgram.outputSum_map_
   (fun entry => intervalHead_original quarter entry.1 entry.2)
   (fun _ => CellPrograms.head_original _ _)
   (fun entry => interval_radial_compared quarter entry.1 entry.2)
-  (intervalOccurrences.get quarter) (intervalOutput quarter) (Realized.Canonical.observations.get quarter).folds.1
+  (intervalOccurrences.get quarter) (intervalOutput quarter)
+    (Realized.Canonical.observations.get quarter).summary.folds.1
   ((intervalOutput_original quarter).trans (congrArg RefinementProgram.outputSum (intervalWord_mapping quarter)))
   (target_output quarter)
 
@@ -3623,7 +3610,7 @@ public def comparisons := DependentVector.ofFn comparisonAt
 /-- Only the same completed whole comparison and original supplied wholefolds are read by each request callback. -/
 public def meanings := DependentVector.ofFn fun quarter : Quadrant =>
   let actual := comparisons.get quarter
-  actual.onOutputs (intervalOutput quarter) (Realized.Canonical.observations.get quarter).folds.1
+  actual.onOutputs (intervalOutput quarter) (Realized.Canonical.observations.get quarter).summary.folds.1
     (actual.source_eq.trans ((intervalOutput_original quarter).trans
       (congrArg RefinementProgram.outputSum (intervalWord_mapping quarter))).symm)
     (actual.target_eq.trans (target_output quarter).symm)
@@ -3685,7 +3672,7 @@ private theorem forward_fold_readback {parameter : Rational} {positive : 0 < par
     {original : Realization positive turns base entries} (sources : Realization.Sources original)
     (count : {value : Nat // value = entries.length})
     (observed : Realization.Sources.Observation original sources count.val count.property) :
-    (Refinement.Sources.Original.forward sources count observed).folds.1 = observed.folds.1 := by
+    (Refinement.Sources.Original.forward sources count observed).folds.1 = observed.summary.folds.1 := by
   rewrite [Refinement.Sources.Original.forward_original]
   rfl
 
@@ -3698,7 +3685,8 @@ private def leafOutput (quarter : Quadrant) (value : Leaf quarter) : CoherentNam
 
 /-- The saved forward leaf reads its exact supplied fourteen-table output through the original complete tuple law. -/
 private theorem forward_output (quarter : Quadrant) :
-    (Realized.Canonical.forward.get quarter).folds.1 = (Realized.Canonical.observations.get quarter).folds.1 := by
+    (Realized.Canonical.forward.get quarter).folds.1 =
+      (Realized.Canonical.observations.get quarter).summary.folds.1 := by
   have selected : Realized.Canonical.forward.get quarter = Refinement.Sources.Original.forward
       (Realized.sources.get quarter) ⟨(Radial.positions.get quarter).length, rfl⟩
         (Realized.Canonical.observations.get quarter) := DependentVector.ofFn_get _ quarter
@@ -3708,7 +3696,8 @@ private theorem forward_output (quarter : Quadrant) :
 
 /-- The completed original refinement observation retains the same old fourteen-table whole output. -/
 private theorem completed_output (quarter : Quadrant) :
-    (Realized.Canonical.completed.get quarter).output = (Realized.Canonical.observations.get quarter).folds.1 := by
+    (Realized.Canonical.completed.get quarter).output =
+      (Realized.Canonical.observations.get quarter).summary.folds.1 := by
   have selected := congrArg (fun value : Realized.Canonical.Completed quarter => value.output)
     (show Realized.Canonical.completed.get quarter = _ from DependentVector.ofFn_get _ quarter)
   have mapped := congrArg (fun value : PSigma fun path : StoredPath quarter => Refinement.Sources
@@ -3727,7 +3716,7 @@ private theorem completed_output (quarter : Quadrant) :
 
 /-- The same retained normalized wholefold has its already completed original independent-scan endpoint reading. -/
 private def normalized (quarter : Quadrant) : Endpoint.Reading
-    (Realized.Canonical.observations.get quarter).folds.1
+    (Realized.Canonical.observations.get quarter).summary.folds.1
     (Realized.Canonical.initials.get quarter).fold.1 (Realized.Canonical.terminals.get quarter).fold.1
     Realized.Canonical.canonicalFolds.1 (quotientComparisons.get quarter).traversal.crossings :=
   Eq.ndrec (motive := fun output => Endpoint.Reading output

@@ -73,17 +73,21 @@ The retained canonical centers remain the same actual supplied cache.
       retained.traced.prepared.subdivision :=
   let aligned := PreparedParents.castParents (frame := frame) (basis := basis)
     parents.parents_eq parents.coveredParents prepared
-  ⟨parents.centers, ⟨aligned.1, aligned.2⟩⟩
+  ⟨parents.centers, aligned.1, aligned.2⟩
 
 /-- The source family uses the literal same complete center cache of the actual paid Parents input. -/
 theorem sources_centers (prepared : PreparedParents (frame := frame) (basis := basis)
     parents.coveredParents floor targets) :
-    (sources retained parents prepared).1 = parents.centers := rfl
+    (sources retained parents prepared).centers = parents.centers := rfl
 
 /-- The original cover and completed source product remain one unchanged complete pair after index transport. -/
 theorem sources_pair_heq (prepared : PreparedParents (frame := frame) (basis := basis)
     parents.coveredParents floor targets) :
-    HEq (sources retained parents prepared).2
+    HEq (⟨(sources retained parents prepared).covered, (sources retained parents prepared).prepared⟩ :
+        Σ covered : Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh.CoveredParents count
+          (centeredEdges (Fibre.frameCurve frame) basis sheet retained.traced.prepared.subdivision
+            (sources retained parents prepared).centers),
+          PreparedParents (frame := frame) (basis := basis) covered floor targets)
       (⟨parents.coveredParents, prepared⟩ :
         Σ covered : Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh.CoveredParents count
           parents.covered.parents, PreparedParents (frame := frame) (basis := basis) covered floor targets) := by
@@ -172,16 +176,23 @@ variable {observed : Primitive.Spine
 variable (compared : Comparison row retained parents prepared allocation observed)
 
 /-- The actual cached source family retains the SAME original physical center observations. -/
-theorem sourceCenters_eq : compared.sources.1 = parents.centers :=
+theorem sourceCenters_eq : compared.sources.centers = parents.centers :=
   (congrArg (fun value : Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
-      (sheet := sheet) (targets := targets) retained.traced.prepared.subdivision => value.1)
+      (sheet := sheet) (targets := targets) retained.traced.prepared.subdivision => value.centers)
     compared.sources_eq).trans (sources_centers retained parents prepared)
 
 /-- Equality of the whole retained source family preserves its dependent covering/source pair. -/
 private theorem sourceTail_heq_of_eq
     {first last : Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
       (sheet := sheet) (targets := targets) retained.traced.prepared.subdivision}
-    (same : first = last) : HEq first.2 last.2 := by
+    (same : first = last) :
+    HEq (⟨first.covered, first.prepared⟩ :
+        SourcePair (frame := frame) (basis := basis) (count := count) (floor := floor) (targets := targets)
+          (centeredEdges (Fibre.frameCurve frame) basis sheet retained.traced.prepared.subdivision first.centers))
+      (⟨last.covered, last.prepared⟩ :
+        SourcePair (frame := frame) (basis := basis) (count := count) (floor := floor) (targets := targets)
+          (centeredEdges (Fibre.frameCurve frame) basis sheet retained.traced.prepared.subdivision
+            last.centers)) := by
   cases same
   rfl
 
@@ -201,7 +212,7 @@ def sourcePair : SourcePair (frame := frame) (basis := basis) (count := count) (
         retained.traced.prepared.subdivision =>
       SourcePair (frame := frame) (basis := basis) (count := count) (floor := floor) (targets := targets)
         (centeredEdges (Fibre.frameCurve frame) basis sheet retained.traced.prepared.subdivision centers))
-      compared.sourceCenters_eq) compared.sources.2
+      compared.sourceCenters_eq) ⟨compared.sources.covered, compared.sources.prepared⟩
   PreparedParents.castParents (frame := frame) (basis := basis) parents.parents_eq.symm aligned.1 aligned.2
 
 /-- The original source-pair reader is exactly the whole cached projection and two index transports. -/
@@ -213,7 +224,7 @@ private theorem packaged_sourcePair_factory : compared.sourcePair =
             retained.traced.prepared.subdivision =>
           SourcePair (frame := frame) (basis := basis) (count := count) (floor := floor) (targets := targets)
             (centeredEdges (Fibre.frameCurve frame) basis sheet retained.traced.prepared.subdivision centers))
-          compared.sourceCenters_eq) compared.sources.2
+          compared.sourceCenters_eq) ⟨compared.sources.covered, compared.sources.prepared⟩
      PreparedParents.castParents (frame := frame) (basis := basis)
        parents.parents_eq.symm aligned.1 aligned.2) := by rfl
 
@@ -226,7 +237,7 @@ theorem sourcePair_factory : compared.sourcePair =
             retained.traced.prepared.subdivision =>
           SourcePair (frame := frame) (basis := basis) (count := count) (floor := floor) (targets := targets)
             (centeredEdges (Fibre.frameCurve frame) basis sheet retained.traced.prepared.subdivision centers))
-          compared.sourceCenters_eq) compared.sources.2
+          compared.sourceCenters_eq) ⟨compared.sources.covered, compared.sources.prepared⟩
      PreparedParents.castParents (frame := frame) (basis := basis)
        parents.parents_eq.symm aligned.1 aligned.2) :=
   packaged_sourcePair_factory compared
@@ -242,14 +253,26 @@ private theorem packaged_sourcePair_eq : compared.sourcePair =
         retained.traced.prepared.subdivision =>
       SourcePair (frame := frame) (basis := basis) (count := count) (floor := floor) (targets := targets)
         (centeredEdges (Fibre.frameCurve frame) basis sheet retained.traced.prepared.subdivision centers))
-      compared.sourceCenters_eq) compared.sources.2
-  have aligned_heq : HEq aligned compared.sources.2 :=
+      compared.sourceCenters_eq) ⟨compared.sources.covered, compared.sources.prepared⟩
+  have aligned_heq : HEq aligned
+      (⟨compared.sources.covered, compared.sources.prepared⟩ :
+        SourcePair (frame := frame) (basis := basis) (count := count) (floor := floor) (targets := targets)
+          (centeredEdges (Fibre.frameCurve frame) basis sheet retained.traced.prepared.subdivision
+            compared.sources.centers)) :=
     cast_heq (congrArg (fun centers : CenterStates (Fibre.frameCurve frame) basis sheet
         retained.traced.prepared.subdivision =>
       SourcePair (frame := frame) (basis := basis) (count := count) (floor := floor) (targets := targets)
         (centeredEdges (Fibre.frameCurve frame) basis sheet retained.traced.prepared.subdivision centers))
-      compared.sourceCenters_eq) compared.sources.2
-  have cached_heq : HEq compared.sources.2 (sources retained parents prepared).2 :=
+      compared.sourceCenters_eq) ⟨compared.sources.covered, compared.sources.prepared⟩
+  have cached_heq : HEq
+      (⟨compared.sources.covered, compared.sources.prepared⟩ :
+        SourcePair (frame := frame) (basis := basis) (count := count) (floor := floor) (targets := targets)
+          (centeredEdges (Fibre.frameCurve frame) basis sheet retained.traced.prepared.subdivision
+            compared.sources.centers))
+      (⟨(sources retained parents prepared).covered, (sources retained parents prepared).prepared⟩ :
+        SourcePair (frame := frame) (basis := basis) (count := count) (floor := floor) (targets := targets)
+          (centeredEdges (Fibre.frameCurve frame) basis sheet retained.traced.prepared.subdivision
+            (sources retained parents prepared).centers)) :=
     sourceTail_heq_of_eq compared.sources_eq
   have returned := PreparedParents.castParents_heq (frame := frame) (basis := basis)
     parents.parents_eq.symm aligned.1 aligned.2

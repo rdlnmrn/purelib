@@ -1,7 +1,8 @@
 module
+public import Purelib.LinearAlgebra.Vector.Unit
 
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Inertia.Positive
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Coercivity
+import Purelib.LinearAlgebra.Matrix.Hermitian.Coercivity
 import Purelib.LinearAlgebra.Matrix.Pivot
 import Purelib.Data.Vector.Basic
 meta import Purelib.Elab.ConstructiveInjectivity

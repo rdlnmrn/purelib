@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Trim.Boundary.Quadrature
-public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Trim.Frame.Calibration
+import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Trim.Frame.Calibration
 public import Purelib.Geometry.Rational.Plane.Turn.Differential.Chord.Clock
 import Purelib.Geometry.Rational.Plane.Turn.Differential.Chord.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -32,9 +32,9 @@ public def angularFrame (sample : Sample direction request solve start atStart) 
   (sample.retained.first.differential request.graphJet request.trimJet).calibratedFrameJet request.period
 
 set_option genInjectivity false in
-/-- One original angular chord retains its two calibrated rays and the two independent error terms. -/
-public structure AngularChord (first : Sample direction request solve start atStart)
-    (last : Sample direction request solve finish atFinish) (chordGrid : Quadrature) where
+/-- The retained starting frame and ending ray of one original angular chord. -/
+public structure ChordEndpoints (first : Sample direction request solve start atStart)
+    (last : Sample direction request solve finish atFinish) where
   /-- The exact calibrated starting frame and velocity. -/
   firstFrame : Pair Rational 1 × Pair Rational 1
   /-- The exact calibrated ending frame position. -/
@@ -43,22 +43,36 @@ public structure AngularChord (first : Sample direction request solve start atSt
   first_eq : firstFrame = first.angularFrame
   /-- The ending ray comes from the retained final clock's lower observation. -/
   last_eq : lastRay = last.angularFrame.1
+
+set_option genInjectivity false in
+/-- A strictly positive squared-norm floor along one original affine ray chord. -/
+public structure ChordFloor (firstRay lastRay : Pair Rational 1) where
+  /-- The actual common floor used by the exact chord and nominal jet fee. -/
+  value : Rational
+  /-- The retained floor is strictly positive. -/
+  pos : 0 < value
+  /-- The floor bounds the original starting ray's squared norm. -/
+  atFirst : value ≤ firstRay.norm
+  /-- A quarter of the retained floor bounds the entire original affine chord. -/
+  along : ∀ time : Rational, 0 ≤ time → time ≤ 1 → value / 4 ≤ (chordPoint firstRay lastRay time).norm
+
+set_option genInjectivity false in
+/-- One original angular chord retains its two calibrated rays and the two independent error terms. -/
+public structure AngularChord (first : Sample direction request solve start atStart)
+    (last : Sample direction request solve finish atFinish) (chordGrid : Quadrature) where
+  /-- The retained calibrated starting frame and ending ray. -/
+  endpoints : ChordEndpoints first last
   /-- The original samples were read in increasing physical clock order. -/
   ordered : start ≤ finish
-  /-- The actual common floor used by the exact chord and nominal jet fee. -/
-  floor : Rational
-  /-- The retained floor is strictly positive. -/
-  floor_pos : 0 < floor
-  /-- The floor bounds the original starting ray's squared norm. -/
-  floor_first : floor ≤ firstFrame.1.norm
-  /-- A quarter of the retained floor bounds the entire original affine chord. -/
-  floor_along : ∀ time : Rational, 0 ≤ time → time ≤ 1 → floor / 4 ≤ (chordPoint firstFrame.1 lastRay time).norm
+  /-- The strictly positive norm floor shared by the starting ray and affine chord. -/
+  floor : ChordFloor endpoints.firstFrame.1 endpoints.lastRay
   /-- The signed tagged affine ray chord reading in full-turn units. -/
   chord : Rational
   /-- The original affine chord is read with the same period as the angular tag. -/
   chord_eq : chord =
     Differential.directed (direction.clockSlice start atStart).boundaryForward
-      (chordReading firstFrame.1 lastRay chordGrid) * (request.period.read 1 / request.period.fullTurnDenominator)
+      (chordReading endpoints.firstFrame.1 endpoints.lastRay chordGrid) *
+        (request.period.read 1 / request.period.fullTurnDenominator)
   /-- The explicit fee for replacing the weighted original angular reading by the chord. -/
   allowance : Rational
   /-- The fee pays the difference from the exact original sample's stored angular value. -/
@@ -117,7 +131,7 @@ private def angularChordAtFloor (first : Sample direction request solve start at
       ⟨le_rfl, determinantFloor⟩ ⟨determinantFloor, le_rfl⟩ positive original bounded
     rw [motion.calibratedChord_read, motion.calibratedChordFeeAt_read] at bound
     exact bound
-  ⟨firstFrame, lastRay, first_eq, last_eq, ordered, floor, positive, atFirst, along, chord, rfl, fee, paid⟩
+  ⟨⟨firstFrame, lastRay, first_eq, last_eq⟩, ordered, ⟨floor, positive, atFirst, along⟩, chord, rfl, fee, paid⟩
 
 /-- A positive affine floor pays both the original endpoint and the quarter-floor chord inequality. -/
 private theorem affineFloor_bounds (first last : Pair Rational 1) {floor : Rational} (positive : 0 < floor)

@@ -1,5 +1,6 @@
 module
 
+import Purelib.Curves.Legendre.Degeneration.Radial.QuarterCircuit.InputsMesh
 import Purelib.Curves.Legendre.Degeneration.Radial.QuarterPayment.Physical
 public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.System.IO
@@ -10,7 +11,7 @@ public import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 
 import Purelib.Examples.Curves.Legendre.Degeneration.PhysicalPayment.Fixture
 import Purelib.Examples.Curves.Legendre.Degeneration.PhysicalPayment.LineFrames
-public import Purelib.Examples.Curves.Legendre.Degeneration.PhysicalPayment.Inspection
+import Purelib.Examples.Curves.Legendre.Degeneration.PhysicalPayment.Inspection
 
 /-! # Value-zero physical payment on a retained source path
 
@@ -81,7 +82,7 @@ public def consume (site : Fin 2) {start finish : LiftedPoint 2}
   let base := FramedPuncturedGrid.ofData curve branches (higher site)
   let grid ← lineLift site base
   progress "selecting frame and branch data"
-  let basis : Differential 1 := ⟨0⟩
+  let basis : Differential 1 := ⟨⟨0, by decide⟩⟩
   let targets := CellEndpoints.Targets.build sourcePath 0
   let circuit := Radial.Transport.Circuit.build site (parameter site) (regular site) (radius site)
   let request : Data.Rat.AccuracyRequest := ⟨1, one_positive⟩
@@ -99,15 +100,15 @@ public def consume (site : Fin 2) {start finish : LiftedPoint 2}
     (floor := 0) (sheet := 0) (sourceTargets := targets) execution grid requested positive
     (requested / 4) sharePositive 0 0 (by rfl) sourceRow
   progress "reading retained gap data"
-  let sources := result.1
-  let mesh := result.2.1
+  let sources := result.sourceData
+  let mesh := result.word
   let paid : Cache.Sources.MeshWord.ValueZeroGapData (circuit := circuit) (firstFine := kept.first)
     (sourceOwner := kept.sourceOwner execution.source)
     (agreement := kept.sourceAgreement sourceFactories execution.source)
     (initial := execution.initial) (secondFine := kept.second) (thirdFine := kept.third)
     (fourthFine := kept.fourth) (frame := originalFrame) (basis := basis) (modelCount := 0)
     (floor := 0) (sheet := 0) (sourceTargets := targets) (execution := execution.paid) (original := grid)
-    sources mesh (requested / 4) sharePositive 0 0 := result.2.2.2.val
+    sources mesh (requested / 4) sharePositive 0 0 := result.croppedGaps.2.val
   let gap := Cache.Sources.MeshWord.ValueZeroGapData.gap (circuit := circuit) (firstFine := kept.first)
     (sourceOwner := kept.sourceOwner execution.source)
     (agreement := kept.sourceAgreement sourceFactories execution.source)

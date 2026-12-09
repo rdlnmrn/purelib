@@ -1,4 +1,5 @@
 module
+import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Overlap.Boundary.Uniform
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Graph.Projection.Curvature
 public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar.Triangle.Orientation

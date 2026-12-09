@@ -21,7 +21,7 @@ import Purelib.Topology.Surface.Sewing.SewingRetraction
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OwnedPuncturedMesh
 
 public import Purelib.Curves.Hyperelliptic.Integration.Surface.MixedSurfaceResidual
-public import Purelib.Topology.Surface.Chord.ValueChordLinearity
+public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.ValueChordLinearity
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -80,7 +80,8 @@ open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.EdgeMagnitude
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearIdentity.BilinearPolarization (extract
   extract_congr imaginary)
 open Purelib.Curves.Hyperelliptic.Integration.Surface.MixedSurfaceResidual
-open Purelib.Topology.Surface.Chord.ValueChordLinearity (crossWedge extract_surfaceResidual_mixValues)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.ValueChordLinearity
+  (crossWedge extract_surfaceResidual_mixValues)
 
 namespace BilinearPolarization
 

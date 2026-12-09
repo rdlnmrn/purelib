@@ -381,7 +381,7 @@ constant/displacement product. Its bound is their retained quadrance product.
     side.margin_pos
   lower := by
     intro point boundary
-    rewrite [data.eval_eq point, Gaussian.Basic.Canonical.normSq_mul]
+    rewrite [data.eval_eq_mul_displacement point, Gaussian.Basic.Canonical.normSq_mul]
     have lower := side.margin_le_normSq_sub (refines.contains boundary.1)
     rewrite [Gaussian.Norm.Basic.normSq_eq_canonical] at lower
     exact Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct lower

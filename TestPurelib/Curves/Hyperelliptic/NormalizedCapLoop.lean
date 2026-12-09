@@ -35,7 +35,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
     {differential : OddPowerDifferential curve.polynomial} {data : FormReadings.Circle.Polynomials differential}
     {jet : InfinityCoefficients.Jet curve} {origin : Owners.Point cap 0}
     {base : Canonical} {nonzero : base ≠ 0}
-    {retained : jet.Principal data.1.val differential.scale}
+    {retained : jet.Principal data.padded.val differential.scale}
     (circuit : Integral.Circuit base nonzero)
     (parameterCached : ParameterPrimitives retained circuit)
     (degreeBound : differential.numerator.natDegree ≤ 2 * genus)
@@ -78,7 +78,7 @@ private def formerEven (unramified : HyperellipticReciprocal.originOrder curve =
     omega0
   have coefficient := (parameterPolynomial_even_pivot retained unramified parameterCached.table).trans
     (InfinityCoefficients.Jet.Principal.even_coefficient curve jet differential.numerator differential.scale
-      count data.1 retained)
+      count data.padded retained)
   let reciprocal := div (Coherence.exact 1) origin.certificate.value origin.certificate.apart
   have names := congrArg (fun value : Canonical => (reciprocal.mul (Coherence.exact value)).name) coefficient
   exact Eq.mp (congrArg (fun last => Equivalence.NamedEquivalent
@@ -124,7 +124,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
   {data : Polynomials differential} {root : InverseModelDerivativeBounds.DerivativeBounds cap.clearance cap.model}
   {origin : Owners.Point cap 0} {jet : InfinityCoefficients.Jet curve}
   {remainder : InverseSquareRoot.ResidualFactor (InfinityCoefficients.radicand curve) genus jet.val}
-  {retained : jet.Principal data.1.val differential.scale}
+  {retained : jet.Principal data.padded.val differential.scale}
   {primitive : Antiderivative.ReciprocalPrimitive retained.val genus}
 
 variable (circuit : Integral.Circuit base nonzero) (cached : data.Bounds base)
@@ -168,7 +168,7 @@ variable (normalizer : { value : Division.Prepared circuit.channel // value = ci
 include expanded
 
 /-- The complete former prepared quotient comparison, retained independently to check its whole default procedure. -/
-private def formerCompare (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1)
+private def formerCompare (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.padded)
     (leftStart rightStart : Nat) (target : Fraction.Rational) (positive : 0 < target)
     (small : Norm.Basic.normSq base ≤ errorBounds.baseBudget
       (SmallWidth.shrinkingWidth 2
@@ -211,7 +211,7 @@ private def formerCompare (errorBounds : Readings.Jets.ErrorBounds origin jet re
 example : @compare = @formerCompare := rfl
 
 /-- The complete former coefficient comparison, with only its proved identical table endpoint made explicit. -/
-private def formerCompareCoefficient (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1)
+private def formerCompareCoefficient (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.padded)
     (leftStart rightStart : Nat) (target : Fraction.Rational) (positive : 0 < target)
     (small : Norm.Basic.normSq base ≤ errorBounds.baseBudget
       (SmallWidth.shrinkingWidth 2 (operandTarget (origin := origin) (circuit := circuit) parameterCached normalizer
@@ -235,7 +235,7 @@ private def formerCompareCoefficient (errorBounds : Readings.Jets.ErrorBounds or
 attribute [local irreducible] compare candidate_quotient_equivalent
 
 /-- The entire original two-leg coefficient comparison and payment are unchanged for all inputs. -/
-example (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1)
+example (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.padded)
     (leftStart rightStart : Nat) (target : Fraction.Rational) (positive : 0 < target)
     (small : Norm.Basic.normSq base ≤ errorBounds.baseBudget
       (SmallWidth.shrinkingWidth 2 (operandTarget (origin := origin) (circuit := circuit) parameterCached normalizer

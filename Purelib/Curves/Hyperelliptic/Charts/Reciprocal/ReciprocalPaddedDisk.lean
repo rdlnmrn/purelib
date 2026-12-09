@@ -78,36 +78,80 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
 @[expose] def box : Rational.Box := BoxTransport.centeredBox 0 2 (by decide)
 
 set_option genInjectivity false in
+/-- Majorant readback, positivity, size and movement-payment laws for a padded reciprocal disk. -/
+structure DataLaws (cap : ReciprocalInnerInverse.Data curve collar)
+    (initialUpper lipschitz padding : Coordinate) : Prop where
+  /-- The cached inverse ceiling is exactly the original polynomial's computed box majorant. -/
+  initialUpper_eq : initialUpper = Bounds.Box.denseEvalNormMajorant cap.model.value box
+  /-- The retained inverse-polynomial ceiling is strictly positive. -/
+  initial_positive : 0 < initialUpper
+  /-- The cached Lipschitz bound is exactly the original residual's computed bound on the fixed square. -/
+  lipschitz_eq : lipschitz = Bounds.Box.denseLipschitzBound cap.model.residual box
+  /-- The retained residual Lipschitz bound is strictly positive. -/
+  lipschitz_positive : 0 < lipschitz
+  /-- The padding is exactly the reciprocal of 1024 times one plus the retained Lipschitz bound. -/
+  padding_eq : padding = 1 / (1024 * (lipschitz + 1))
+  /-- The retained disk padding is strictly positive. -/
+  positive : 0 < padding
+  /-- The retained disk padding is at most one. -/
+  small : padding ≤ 1
+  /-- The retained Lipschitz bound pays the squared padding movement within one over 256. -/
+  paid : 4 * lipschitz * padding ^ 2 ≤ 1 / 256
+
+set_option genInjectivity false in
 /-- A cached positive padding of the original reciprocal disk for the retained cap polynomial.
 
 The initial-value ceiling, residual Lipschitz bound and exact padding payment are independent of later Newton stages. -/
 structure Data (cap : ReciprocalInnerInverse.Data curve collar) where
-  /-- The cached ceiling for the original cap inverse polynomial on the fixed square. -/ initialUpper :
-    Coordinate
-  /-- The cached inverse ceiling is exactly the original polynomial's computed box majorant. -/ initialUpper_eq :
-    initialUpper = Bounds.Box.denseEvalNormMajorant cap.model.value
-    box
-  /-- The retained inverse-polynomial ceiling is strictly positive. -/ initial_positive : 0 < initialUpper
-  /-- The cached squared-norm Lipschitz bound for the original residual polynomial. -/ lipschitz :
-    Coordinate
-  /-- The cached Lipschitz bound is exactly the original residual's computed bound on the fixed square. -/ lipschitz_eq
-    : lipschitz = Bounds.Box.denseLipschitzBound cap.model.residual
-    box
-  /-- The retained residual Lipschitz bound is strictly positive. -/ lipschitz_positive : 0 < lipschitz
-  /-- The retained positive enlargement of the original reciprocal disk radius. -/ padding :
-    Coordinate
-  /-- The padding is exactly the reciprocal of 1024 times one plus the retained Lipschitz bound. -/ padding_eq : padding
-    = 1 / (1024 * (lipschitz + 1))
-  /-- The retained disk padding is strictly positive. -/ positive : 0 < padding
-  /-- The retained disk padding is at most one. -/ small : padding ≤ 1
-  /-- The retained Lipschitz bound pays the squared padding movement within one over 256. -/ paid : 4 * lipschitz *
-    padding ^ 2 ≤ 1 / 256
+  /-- The cached ceiling for the original cap inverse polynomial on the fixed square. -/
+  initialUpper : Coordinate
+  /-- The cached squared-norm Lipschitz bound for the original residual polynomial. -/
+  lipschitz : Coordinate
+  /-- The retained positive enlargement of the original reciprocal disk radius. -/
+  padding : Coordinate
+  /-- Majorant readback, positivity, size and movement-payment laws for this padded disk. -/
+  laws : DataLaws cap initialUpper lipschitz padding
 
 constructive_injectivity Data
 
 namespace Data
 
 variable {cap : ReciprocalInnerInverse.Data curve collar}
+
+/-- The cached inverse ceiling is exactly the original polynomial's computed box majorant. -/
+theorem initialUpper_eq (data : Data cap) :
+    data.initialUpper = Bounds.Box.denseEvalNormMajorant cap.model.value box :=
+  data.laws.initialUpper_eq
+
+/-- The retained inverse-polynomial ceiling is strictly positive. -/
+theorem initial_positive (data : Data cap) : 0 < data.initialUpper :=
+  data.laws.initial_positive
+
+/-- The cached Lipschitz bound is exactly the original residual's computed bound on the fixed square. -/
+theorem lipschitz_eq (data : Data cap) :
+    data.lipschitz = Bounds.Box.denseLipschitzBound cap.model.residual box :=
+  data.laws.lipschitz_eq
+
+/-- The retained residual Lipschitz bound is strictly positive. -/
+theorem lipschitz_positive (data : Data cap) : 0 < data.lipschitz :=
+  data.laws.lipschitz_positive
+
+/-- The padding is exactly the reciprocal of 1024 times one plus the retained Lipschitz bound. -/
+theorem padding_eq (data : Data cap) :
+    data.padding = 1 / (1024 * (data.lipschitz + 1)) :=
+  data.laws.padding_eq
+
+/-- The retained disk padding is strictly positive. -/
+theorem positive (data : Data cap) : 0 < data.padding :=
+  data.laws.positive
+
+/-- The retained disk padding is at most one. -/
+theorem small (data : Data cap) : data.padding ≤ 1 :=
+  data.laws.small
+
+/-- The retained Lipschitz bound pays the squared padding movement within one over 256. -/
+theorem paid (data : Data cap) : 4 * data.lipschitz * data.padding ^ 2 ≤ 1 / 256 :=
+  data.laws.paid
 
 /-- Cache a fixed inverse-polynomial ceiling and residual Lipschitz bound, then compute and certify the exact positive
 disk padding.
@@ -150,10 +194,8 @@ The retained positive denominator determines the cached padding, its upper bound
       (Arithmetic.mul_nonneg_direct (by decide) lipschitzPositive.le)).trans
       ((by ring1 : 4 * lipschitz * padding = 4 * (lipschitz * padding)).trans_le
         ((Arithmetic.mul_le_mul_of_nonneg_left_direct linear (by decide)).trans_eq (by decide +kernel)))
-  exact ⟨Bounds.Box.denseEvalNormMajorant cap.model.value
-    box, rfl,
-    Bounds.Box.denseEvalNormMajorant_pos _ _, lipschitz, rfl, lipschitzPositive, padding, rfl, positive,
-      small, paid⟩
+  exact ⟨Bounds.Box.denseEvalNormMajorant cap.model.value box, lipschitz, padding,
+    ⟨rfl, Bounds.Box.denseEvalNormMajorant_pos _ _, rfl, lipschitzPositive, rfl, positive, small, paid⟩⟩
 
 /-- The original radius-weighted squared norm lies within the retained padded disk. -/
 @[expose] def Contains (data : Data cap) (point :

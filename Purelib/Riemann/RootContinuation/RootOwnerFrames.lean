@@ -18,7 +18,6 @@ import Purelib.RootIsolation.Newton.Restart.Uniform.Anchored
 import Purelib.RootIsolation.Residual.Global.Assignment
 import Purelib.Geometry.Rational.Box.Separation.Certificate
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 import Purelib.Riemann.Topology.SquareRootContinuationChain
@@ -51,12 +50,12 @@ open Purelib.Polynomial.Dense.Gaussian.Bounds
 
 open Purelib.Approximation in
 set_option genInjectivity false in
-/-- A checked index and name equivalence to a retained two-entry name bank.
+/-- A checked index and name equivalence to a retained finite name bank.
 
 The original queried name is equivalent to the name at the retained bounded index. -/
-structure NameSelection (names : Fin 2 → Gaussian.Name.Basic.Named)
+structure NameSelection {count : Nat} (names : Fin count → Gaussian.Name.Basic.Named)
     (name : Gaussian.Name.Basic.Named) where
-  /-- The selected original name-bank index. -/ index : Fin 2
+  /-- The selected original name-bank index. -/ index : Fin count
   /-- The queried name is equivalent to the retained name at that index. -/ equivalent :
     Gaussian.Equivalence.NamedEquivalent name (names index)
 
@@ -71,18 +70,29 @@ abbrev OwnerSelection {parameter : Gaussian.Basic.Canonical}
 open Purelib.Approximation in
 open Purelib.Data in
 set_option genInjectivity false in
-/-- Two distinguishable retained occurrences with a total certified classification.
+/-- A finite retained occurrence family with distinguishable names and total certified classification.
 
 The name map relates each query to a retained occurrence, and equivalence between retained names forces equal indices.
 -/
-structure OccurrenceFrame (Occurrence : Type) (name : Occurrence → Gaussian.Name.Basic.Named) where
-  /-- The two actual retained occurrences. -/ owners : Data.Vector Occurrence 2
+structure OccurrenceFrame (Occurrence : Type) (name : Occurrence → Gaussian.Name.Basic.Named)
+    (count : Nat := 2) where
+  /-- The actual retained occurrences in their original finite index order. -/ owners : Data.Vector Occurrence count
   /-- Equivalent retained occurrence names have the same original index. -/ distinguish : ∀ first second,
     Gaussian.Equivalence.NamedEquivalent (name (owners first)) (name (owners second)) → first = second
   /-- Classify each occurrence by a retained index and name-equivalence certificate. -/ select : ∀ owner : Occurrence,
     NameSelection (fun index => name (owners index)) (name owner)
 
 constructive_injectivity OccurrenceFrame
+
+namespace OccurrenceFrame
+
+/-- Classifying a retained original occurrence recovers its same original finite frame index. -/
+theorem select_self {Occurrence : Type} {name : Occurrence → Purelib.Approximation.Gaussian.Name.Basic.Named}
+    {count : Nat} (frame : OccurrenceFrame Occurrence name count) (index : Fin count) :
+    (frame.select (frame.owners index)).index = index :=
+  (frame.distinguish index _ (frame.select (frame.owners index)).equivalent).symm
+
+end OccurrenceFrame
 
 open Purelib.Data in
 /-- A complete distinguishable frame of two actual square-root owners at one parameter. -/
@@ -409,7 +419,7 @@ operational equivalence. -/
 /-- Classifying a retained owner returns its original frame index. -/
 theorem select_self (frame : OwnerFrame parameter) (index : Fin 2) :
     (frame.select (frame.owners index)).index = index :=
-  (frame.distinguish index _ (frame.select (frame.owners index)).equivalent).symm
+  OccurrenceFrame.select_self frame index
 
 end OwnerFrame
 

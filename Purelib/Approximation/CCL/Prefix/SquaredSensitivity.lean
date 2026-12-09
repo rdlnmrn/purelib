@@ -1,5 +1,5 @@
 module
-import Purelib.CCL.Measure.Basic
+public import Purelib.CCL.Measure.Basic
 public import Purelib.Approximation.CCL.Cylinder.Spread
 import Purelib.Approximation.Rational.Budget.Dyadic
 import Purelib.Data.CCL.Encoding.Block.Basic

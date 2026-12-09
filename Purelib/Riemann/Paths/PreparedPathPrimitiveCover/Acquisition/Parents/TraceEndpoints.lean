@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Parents
-public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.RootPath
+import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.RootPath
 public import Purelib.Riemann.Paths.PreparedSubdivisionTrace.Trace.Endpoints
 
 open Purelib.Data.Rat (AccuracyRequest)

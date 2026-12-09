@@ -48,10 +48,6 @@ request solely from the stored global centre bounds. -/
     rcases left.witness state.1 with ⟨x, xPossible⟩
     rcases right.witness state.2 with ⟨y, yPossible⟩
     exact ⟨x * y, x, y, xPossible, yPossible, rfl⟩
-  possible_inside := by
-    rintro state value ⟨x, y, xPossible, yPossible, rfl⟩
-    exact Enclosure.Ball.contains_mul
-      (left.possible_inside xPossible) (right.possible_inside yPossible)
   refine state target positive :=
     -- The input target depends only on the stored global centre bounds.
     -- Zero-centred names avoid evaluating both current balls merely to
@@ -69,37 +65,43 @@ request solely from the stored global centre bounds. -/
       leftName rightName positive
     (left.refine state.1 inputTarget inputPositive,
       right.refine state.2 inputTarget inputPositive)
-  refine_persists := by
-    rintro state target positive value
-      ⟨x, y, xPossible, yPossible, equal⟩
-    exact ⟨x, y,
-      left.refine_persists state.1 _ _ xPossible,
-      right.refine_persists state.2 _ _ yPossible,
-      equal⟩
-  accurate := by
-    intro state target positive
-    let leftName := Name.centerOnly (left.ball state.1).center
-      left.centerBound left.centerBound_nonneg (left.center_bounded state.1)
-    let rightName := Name.centerOnly (right.ball state.2).center
-      right.centerBound right.centerBound_nonneg (right.center_bounded state.2)
-    apply Name.mul_radius_lt leftName rightName
-    · exact positive
-    · exact left.accurate state.1 _ _
-    · exact right.accurate state.2 _ _
-    · exact left.center_bounded _
-    · exact right.center_bounded _
   centerBound := left.centerBound * right.centerBound
-  centerBound_nonneg :=
-    Arithmetic.mul_nonneg_direct left.centerBound_nonneg
-      right.centerBound_nonneg
-  center_bounded := by
-    intro state
-    change Data.Gaussian.Norm.Basic.normSq
-      ((left.ball state.1).center * (right.ball state.2).center) ≤
-      left.centerBound * right.centerBound
-    rw [Data.Gaussian.Norm.Basic.normSq_mul]
-    exact Arithmetic.mul_le_mul_direct
-      (left.center_bounded state.1) (right.center_bounded state.2)
-      (Data.Gaussian.Norm.Basic.normSq_nonneg _) left.centerBound_nonneg
+  laws := by
+    exact
+      { possible_inside := by
+          rintro state value ⟨x, y, xPossible, yPossible, rfl⟩
+          exact Enclosure.Ball.contains_mul
+            (left.possible_inside xPossible) (right.possible_inside yPossible)
+        refine_persists := by
+          rintro state target positive value
+            ⟨x, y, xPossible, yPossible, equal⟩
+          exact ⟨x, y,
+            left.refine_persists state.1 _ _ xPossible,
+            right.refine_persists state.2 _ _ yPossible,
+            equal⟩
+        accurate := by
+          intro state target positive
+          let leftName := Name.centerOnly (left.ball state.1).center
+            left.centerBound left.centerBound_nonneg (left.center_bounded state.1)
+          let rightName := Name.centerOnly (right.ball state.2).center
+            right.centerBound right.centerBound_nonneg (right.center_bounded state.2)
+          apply Name.mul_radius_lt leftName rightName
+          · exact positive
+          · exact left.accurate state.1 _ _
+          · exact right.accurate state.2 _ _
+          · exact left.center_bounded _
+          · exact right.center_bounded _
+        centerBound_nonneg :=
+          Arithmetic.mul_nonneg_direct left.centerBound_nonneg
+            right.centerBound_nonneg
+        center_bounded := by
+          intro state
+          change Data.Gaussian.Norm.Basic.normSq
+            ((left.ball state.1).center * (right.ball state.2).center) ≤
+            left.centerBound * right.centerBound
+          rw [Data.Gaussian.Norm.Basic.normSq_mul]
+          exact Arithmetic.mul_le_mul_direct
+            (left.center_bounded state.1) (right.center_bounded state.2)
+            (Data.Gaussian.Norm.Basic.normSq_nonneg _) left.centerBound_nonneg }
 
 end Purelib.Approximation.Gaussian.Process

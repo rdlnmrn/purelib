@@ -2,7 +2,7 @@ module
 
 public import Purelib.Polynomial.Ascending.Rational.Iteration.Degree
 public import Purelib.Polynomial.Ascending.Rational.Iteration.Coherent
-public import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner.RationalAffine
+import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner.RationalAffine
 public import Purelib.Approximation.Gaussian.Name.Coherent.Difference
 import Purelib.Polynomial.Dense.Rational.Extensionality
 import Purelib.Polynomial.Ascending.Rational.Evaluation

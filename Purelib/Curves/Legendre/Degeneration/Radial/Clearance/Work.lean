@@ -5,6 +5,7 @@ public import Purelib.Curves.Legendre.Degeneration.Radial.SegmentReading.Uniform
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Distance
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
+public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Clearance.Envelope
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Fixed positive work requests before genuinely finer chart geometry
@@ -36,8 +37,8 @@ variable (data : Waist.Differential.Bounds.Data site parameter differential)
 
 /-- Compute the original fixed-envelope cost from its actual cached numerator, scale, radius floor and exponent. -/
 def cost : Fraction.Rational :=
-  Coefficient.Allocation.Uniform.costCeiling (data.scaleNorm * retained.cache.value)
-    (data.scaleNorm * retained.cache.slope) (Payment.Uniform.radiusFloor site parameter)
+  Coefficient.Allocation.Uniform.costCeiling (data.scaleNorm.value * retained.cache.value)
+    (data.scaleNorm.value * retained.cache.slope) (Payment.Uniform.radiusFloor site parameter)
     (Payment.sensitivity site parameter) differential.denominatorExponent
 
 /-- The SAME fixed cost has an explicit nonnegative floor before any finer observations are requested. -/

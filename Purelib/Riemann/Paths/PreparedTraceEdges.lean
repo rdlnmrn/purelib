@@ -157,39 +157,40 @@ def edge (budget : PreparedTraceBudget segment left right)
     constant (polynomial.eval base)).normalize
   let data : EdgeData polynomial first.value second.value base finish :=
     { rootNorm := first.norm
-      rootNorm_eq := first.norm_eq
       distance := normSq (second.value - first.value)
-      distance_eq := rfl
       residual := first.residualNorm
-      residual_eq := first.residualNorm_eq
       variation := variation
-      variation_eq := by
-        intro time
-        rw [eval_normalize, eval_sub,
-          eval_constant, Substitution.Affine.eval_composeLine]
       movementBound := budget.movementBudget
-      movementBound_valid := by
-        intro time inside
-        rw [eval_normalize, eval_sub,
-          eval_constant, Substitution.Affine.eval_composeLine]
-        change normSq (polynomial.eval (Affine.line (segment.pointAt current.parameter)
-          (segment.pointAt request.endpoint.parameter - segment.pointAt current.parameter) time) -
-            polynomial.eval (segment.pointAt current.parameter)) ≤ budget.movementBudget
-        rw [line_pointAt]
-        have timeInside := PreparedSheetContinuation.parameterAt_inside current request ordered time inside
-        have between := PreparedSheetContinuation.parameterAt_between current request ordered time inside
-        have evaluation := ClearSheetContinuation.evaluation_variation_le segment within
-          current.parameter (parameterAt current request time) current.inside timeInside
-        rw [Norm.Basic.normSq_eq_canonical] at evaluation
-        have reverse : normSq (polynomial.eval (segment.pointAt (parameterAt current request time)) -
-            polynomial.eval (segment.pointAt current.parameter)) =
-          normSq (polynomial.eval (segment.pointAt current.parameter) -
-            polynomial.eval (segment.pointAt (parameterAt current request time))) := by
-          simp only [normSq, Basic.sub_re, Basic.sub_im]
-          ring1
-        rw [reverse]
-        exact evaluation.trans ((ClearSheetContinuation.variationBound_le_of_between
-          segment between.1 between.2).trans movementSmall) }
+      laws :=
+        { rootNorm_eq := first.norm_eq
+          distance_eq := rfl
+          residual_eq := first.residualNorm_eq
+          variation_eq := by
+            intro time
+            rw [eval_normalize, eval_sub,
+              eval_constant, Substitution.Affine.eval_composeLine]
+          movementBound_valid := by
+            intro time inside
+            rw [eval_normalize, eval_sub,
+              eval_constant, Substitution.Affine.eval_composeLine]
+            change normSq (polynomial.eval (Affine.line (segment.pointAt current.parameter)
+              (segment.pointAt request.endpoint.parameter - segment.pointAt current.parameter) time) -
+                polynomial.eval (segment.pointAt current.parameter)) ≤ budget.movementBudget
+            rw [line_pointAt]
+            have timeInside := PreparedSheetContinuation.parameterAt_inside current request ordered time inside
+            have between := PreparedSheetContinuation.parameterAt_between current request ordered time inside
+            have evaluation := ClearSheetContinuation.evaluation_variation_le segment within
+              current.parameter (parameterAt current request time) current.inside timeInside
+            rw [Norm.Basic.normSq_eq_canonical] at evaluation
+            have reverse : normSq (polynomial.eval (segment.pointAt (parameterAt current request time)) -
+                polynomial.eval (segment.pointAt current.parameter)) =
+              normSq (polynomial.eval (segment.pointAt current.parameter) -
+                polynomial.eval (segment.pointAt (parameterAt current request time))) := by
+              simp only [normSq, Basic.sub_re, Basic.sub_im]
+              ring1
+            rw [reverse]
+            exact evaluation.trans ((ClearSheetContinuation.variationBound_le_of_between
+              segment between.1 between.2).trans movementSmall) } }
   refine ⟨data, budget.lower_positive.trans_le lower, distance, first.residual_small, ?_⟩
   change budget.movementBudget ≤ first.norm ^ 2 / 1024
   rw [budget.movementBudget_eq]
@@ -258,46 +259,47 @@ def reverseEdge (budget : PreparedTraceBudget segment left right)
     constant (polynomial.eval base)).normalize
   let data : EdgeData polynomial last.value first.value base finish :=
     { rootNorm := last.reading.norm
-      rootNorm_eq := last.reading.norm_eq
       distance := forward.data.distance
-      distance_eq := distanceEq
       residual := last.reading.residualNorm
-      residual_eq := last.reading.residualNorm_eq
       variation := variation
-      variation_eq := by
-        intro time
-        rewrite [eval_normalize, eval_sub, eval_constant, Substitution.Affine.eval_composeLine]
-        rfl
       movementBound := budget.movementBudget
-      movementBound_valid := by
-        intro time inside
-        rewrite [eval_normalize, eval_sub, eval_constant, Substitution.Affine.eval_composeLine]
-        let middle : Endpoint := ⟨PreparedSheetContinuation.parameterAt current request (1 - time),
-          PreparedSheetContinuation.parameterAt_inside current request ordered (1 - time)
-            ⟨Order.Arithmetic.sub_nonneg_direct inside.2,
-              by
-                have bound := Order.Arithmetic.sub_le_sub_left_direct inside.1 (1 : Fraction.Rational)
-                exact bound.trans_eq (show (1 : Fraction.Rational) - 0 = 1 from by ring1)⟩⟩
-        have between := PreparedSheetContinuation.parameterAt_between current request ordered (1 - time)
-          ⟨Order.Arithmetic.sub_nonneg_direct inside.2,
-            by
-                have bound := Order.Arithmetic.sub_le_sub_left_direct inside.1 (1 : Fraction.Rational)
-                exact bound.trans_eq (show (1 : Fraction.Rational) - 0 = 1 from by ring1)⟩
-        have same : Affine.line base (finish - base) time = segment.pointAt middle.parameter := by
-          have reverse : Affine.line base (finish - base) time =
-              Affine.line finish (base - finish) (1 - time) := by
-            unfold Affine.line
-            apply Basic.ext <;>
-              simp only [Basic.add_re, Basic.add_im, Basic.sub_re, Basic.sub_im,
-                Basic.mul_re, Basic.mul_im, Cast.ofCoordinate_re, Cast.ofCoordinate_im] <;> ring1
-          exact reverse.trans (line_pointAt segment current request (1 - time))
-        change normSq (polynomial.eval (Affine.line base (finish - base) time) - polynomial.eval base) ≤ _
-        rewrite [same]
-        have evaluation := ClearSheetContinuation.evaluation_variation_le segment within
-          middle.parameter request.endpoint.parameter middle.inside request.endpoint.inside
-        rewrite [Norm.Basic.normSq_eq_canonical] at evaluation
-        exact evaluation.trans ((ClearSheetContinuation.variationBound_le_of_subinterval segment
-          between.1 between.2 (Fraction.Order.Basic.le_refl _)).trans movementSmall) }
+      laws :=
+        { rootNorm_eq := last.reading.norm_eq
+          distance_eq := distanceEq
+          residual_eq := last.reading.residualNorm_eq
+          variation_eq := by
+            intro time
+            rewrite [eval_normalize, eval_sub, eval_constant, Substitution.Affine.eval_composeLine]
+            rfl
+          movementBound_valid := by
+            intro time inside
+            rewrite [eval_normalize, eval_sub, eval_constant, Substitution.Affine.eval_composeLine]
+            let middle : Endpoint := ⟨PreparedSheetContinuation.parameterAt current request (1 - time),
+              PreparedSheetContinuation.parameterAt_inside current request ordered (1 - time)
+                ⟨Order.Arithmetic.sub_nonneg_direct inside.2,
+                  by
+                    have bound := Order.Arithmetic.sub_le_sub_left_direct inside.1 (1 : Fraction.Rational)
+                    exact bound.trans_eq (show (1 : Fraction.Rational) - 0 = 1 from by ring1)⟩⟩
+            have between := PreparedSheetContinuation.parameterAt_between current request ordered (1 - time)
+              ⟨Order.Arithmetic.sub_nonneg_direct inside.2,
+                by
+                  have bound := Order.Arithmetic.sub_le_sub_left_direct inside.1 (1 : Fraction.Rational)
+                  exact bound.trans_eq (show (1 : Fraction.Rational) - 0 = 1 from by ring1)⟩
+            have same : Affine.line base (finish - base) time = segment.pointAt middle.parameter := by
+              have reverse : Affine.line base (finish - base) time =
+                  Affine.line finish (base - finish) (1 - time) := by
+                unfold Affine.line
+                apply Basic.ext <;>
+                  simp only [Basic.add_re, Basic.add_im, Basic.sub_re, Basic.sub_im,
+                    Basic.mul_re, Basic.mul_im, Cast.ofCoordinate_re, Cast.ofCoordinate_im] <;> ring1
+              exact reverse.trans (line_pointAt segment current request (1 - time))
+            change normSq (polynomial.eval (Affine.line base (finish - base) time) - polynomial.eval base) ≤ _
+            rewrite [same]
+            have evaluation := ClearSheetContinuation.evaluation_variation_le segment within
+              middle.parameter request.endpoint.parameter middle.inside request.endpoint.inside
+            rewrite [Norm.Basic.normSq_eq_canonical] at evaluation
+            exact evaluation.trans ((ClearSheetContinuation.variationBound_le_of_subinterval segment
+              between.1 between.2 (Fraction.Order.Basic.le_refl _)).trans movementSmall) } }
   let backward : Edge polynomial last.value first.value base finish :=
     ⟨data, budget.lower_positive.trans_le lower, distanceEq.trans_le distance, last.reading.residual_small,
       by

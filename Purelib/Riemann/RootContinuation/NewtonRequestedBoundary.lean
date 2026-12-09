@@ -104,40 +104,72 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Rat in
 set_option genInjectivity false in
+/-- Hole excisions, outer preparations, differential comparison, and exterior source cuts for a boundary preparation. -/
+structure BoundaryComparison (preparation : NewtonPreparation original)
+    (first second : Fin genus) (target radius : Rational)
+    (fine : FamilyFineAreaRequest preparation (target / 4) radius)
+    (lifted : LiftedPuncturedGrid fine.family.single.grid.punctured)
+    (domains : FaceDomainBank lifted.frames fine.family.single.grid.faces.regulars) where
+  /-- The retained original all-hole excision on the exact fine grid and lift. -/
+  excision : AllHoleExcision fine.family.single.grid lifted
+  /-- The retained outer preparations indexed by that exact original excision. -/
+  outer : Meshes.Newton.AllHoles.PrimitiveComparison.NewtonGrid.AllHoleExcision.OuterPreparations excision
+  /-- The retained original paired-differential comparison on those outer preparations and domains. -/
+  comparison : PairedComparison outer first second domains
+  /-- The retained original source-cut preparation for the first differential. -/
+  exterior : Meshes.PuncturedGrid.Exterior.SourceCuts.SourcePreparation domains (standardDifferential first)
+
+open Purelib.Curves.Hyperelliptic in
+open Purelib.Data.Rat in
+set_option genInjectivity false in
 /-- A requested Newton boundary retaining its original fine grid, domains, excision and paid cut construction.
 
 The selected exterior cut points remain exact, and the perimeter traces and fine-side requests consume the same retained
 energy preparation and differential comparison. -/
 structure BoundaryPreparation (preparation : NewtonPreparation original)
     (first second : Fin genus) (target radius : Rational) (floor : Nat) where
-  /-- The retained original fine-area request for one quarter of the boundary target. -/ fine :
-    FamilyFineAreaRequest preparation (target / 4) radius
-  /-- The exact retained lift of the original requested punctured grid. -/ lifted : LiftedPuncturedGrid
-    fine.family.single.grid.punctured
-  /-- The original face-domain bank on the retained lift and regular faces. -/ domains :
-    FaceDomainBank lifted.frames fine.family.single.grid.faces.regulars
-  /-- The retained original all-hole excision on the exact fine grid and lift. -/ excision :
-    AllHoleExcision fine.family.single.grid lifted
-  /-- The retained outer preparations indexed by that exact original excision. -/ outer :
-    Meshes.Newton.AllHoles.PrimitiveComparison.NewtonGrid.AllHoleExcision.OuterPreparations excision
-  /-- The retained original paired-differential comparison on those outer preparations and domains. -/ comparison :
-    PairedComparison outer first second
-    domains
-  /-- The retained original source-cut preparation for the first differential. -/ exterior :
-    Meshes.PuncturedGrid.Exterior.SourceCuts.SourcePreparation domains
-    (standardDifferential first)
-  /-- The paid original quarter-target cut request on the retained lift and domains. -/ paid : PaidCutRequest lifted
-    domains first second (target / 4) floor
-  /-- The paid cut's point list equals the exact selected original exterior cut-point list. -/ cut_points_eq :
-    paid.cut.cuts.points = exterior.selected.cuts.points
-  /-- The retained perimeter traces of the exact original paid-cut energy preparation. -/ traces :
-    PerimeterTraceBank paid.cut.exterior.prepared.energy
-  /-- The original fine-side requests on the retained comparison and exact perimeter traces. -/ sides :
-    fine.SideRequests comparison traces
+  /-- The retained original fine-area request for one quarter of the boundary target. -/
+  fine : FamilyFineAreaRequest preparation (target / 4) radius
+  /-- The exact retained lift of the original requested punctured grid. -/
+  lifted : LiftedPuncturedGrid fine.family.single.grid.punctured
+  /-- The original face-domain bank on the retained lift and regular faces. -/
+  domains : FaceDomainBank lifted.frames fine.family.single.grid.faces.regulars
+  /-- The retained hole excisions, outer preparations, differential comparison, and exterior source cuts. -/
+  geometry : BoundaryComparison preparation first second target radius fine lifted domains
+  /-- The paid original quarter-target cut request on the retained lift and domains. -/
+  paid : PaidCutRequest lifted domains first second (target / 4) floor
+  /-- The paid cut's point list equals the exact selected original exterior cut-point list. -/
+  cut_points_eq : paid.cut.cuts.points = geometry.exterior.selected.cuts.points
+  /-- The retained perimeter traces of the exact original paid-cut energy preparation. -/
+  traces : PerimeterTraceBank paid.cut.exterior.prepared.energy
+  /-- The original fine-side requests on the retained comparison and exact perimeter traces. -/
+  sides : fine.SideRequests geometry.comparison traces
 
 constructive_injectivity BoundaryPreparation
 
 namespace BoundaryPreparation
+
+/-- The retained original all-hole excision on the exact fine grid and lift. -/
+abbrev excision (prepared : BoundaryPreparation preparation first second target radius floor) :
+    AllHoleExcision prepared.fine.family.single.grid prepared.lifted :=
+  prepared.geometry.excision
+
+open Purelib.Curves.Hyperelliptic in
+/-- The retained outer preparations indexed by that exact original excision. -/
+abbrev outer (prepared : BoundaryPreparation preparation first second target radius floor) :
+    Meshes.Newton.AllHoles.PrimitiveComparison.NewtonGrid.AllHoleExcision.OuterPreparations prepared.excision :=
+  prepared.geometry.outer
+
+/-- The retained original paired-differential comparison on those outer preparations and domains. -/
+abbrev comparison (prepared : BoundaryPreparation preparation first second target radius floor) :
+    PairedComparison prepared.outer first second prepared.domains :=
+  prepared.geometry.comparison
+
+open Purelib.Curves.Hyperelliptic in
+/-- The retained original source-cut preparation for the first differential. -/
+abbrev exterior (prepared : BoundaryPreparation preparation first second target radius floor) :
+    Meshes.PuncturedGrid.Exterior.SourceCuts.SourcePreparation prepared.domains (standardDifferential first) :=
+  prepared.geometry.exterior
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Rat in
@@ -164,7 +196,7 @@ bank and fine-side payment. -/
   let paid := PaidCutRequest.build lifted domains exterior.selected.cuts first second (target / 4) quarterPositive floor
   let traces := PerimeterTraceBank.build paid.cut.exterior.prepared.energy
   let sides := FamilyFineAreaRequest.SideRequests.build comparison traces
-  ⟨fine, lifted, domains, excision, outer, comparison, exterior, paid, rfl, traces, sides⟩
+  ⟨fine, lifted, domains, ⟨excision, outer, comparison, exterior⟩, paid, rfl, traces, sides⟩
 
 /-- The common stage meeting both original paid-cut and fine-side requests. -/
 @[expose] def index (prepared : BoundaryPreparation preparation first second target radius floor) : Nat :=

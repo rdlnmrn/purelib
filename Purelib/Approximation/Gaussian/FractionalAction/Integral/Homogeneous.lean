@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Fin
 import Purelib.Approximation.Gaussian.Equivalence
-public import Purelib.Riemann.Integration.LegendreModularMonodromy
+public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 public import Purelib.Approximation.Gaussian.Affine.Integral
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Vector.Operational.Basic
@@ -23,7 +23,8 @@ open Purelib.Approximation.Gaussian.Vector
 open Purelib.Approximation.Gaussian.Vector.Operational.Basic
 open Purelib.Approximation.Matrix.Operational.Integral
 open Purelib.LinearAlgebra.Matrix
-open Purelib.Riemann.Integration
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
+  hiding IntegralMatrix RawPeriodVector VectorEquivalent
 
 public section
 
@@ -41,12 +42,12 @@ names.
 /-- An original matrix row agrees with its exact integer affine operation on the unchanged input. -/
 def fractionalRow_affine (matrix : LinearAlgebra.Matrix.Basic.IntegralMatrix)
     (tau : Coherent.CoherentNamed) (row : Fin 2) :
-    NamedEquivalent (LegendreModularMonodromy.fractionalRow matrix tau row).name
+    NamedEquivalent (fractionalRow matrix tau row).name
       (Affine.Integral.affine (matrix row 0) (matrix row 1) tau).name := by
-  have expanded := LegendreModularMonodromy.matrixAction_row_two matrix
-    (LegendreModularMonodromy.fractionalVector tau) row
-  rewrite [LegendreModularMonodromy.fractionalVector_zero,
-    LegendreModularMonodromy.fractionalVector_one] at expanded
+  have expanded := matrixAction_row_two matrix
+    (fractionalVector tau) row
+  rewrite [fractionalVector_zero,
+    fractionalVector_one] at expanded
   exact NamedEquivalent.trans expanded
     (Coherent.Arithmetic.Sum.Congruence.coherentAdd_respects _ _ _ _
       (Arithmetic.Mul.coherentMul_one_right _) (NamedEquivalent.refl _))
@@ -57,51 +58,51 @@ This is the division-free composition law and fixes the multiplication order use
 @[expose] def fractionalRows_mul (left right : LinearAlgebra.Matrix.Basic.IntegralMatrix)
     (tau : Coherent.CoherentNamed) :
     Operational.Basic.VectorEquivalent
-      (fun row => LegendreModularMonodromy.fractionalRow
+      (fun row => fractionalRow
         (Multiplication.mul left right) tau row)
-      (Action.matrixAction left (fun row => LegendreModularMonodromy.fractionalRow right tau row)) := by
-  simpa only [LegendreModularMonodromy.fractionalRow] using
-    (Action.matrixAction_mul left right (LegendreModularMonodromy.fractionalVector tau))
+      (Action.matrixAction left (fun row => fractionalRow right tau row)) := by
+  simpa only [fractionalRow] using
+    (Action.matrixAction_mul left right (fractionalVector tau))
 
 /-- Row-zero form of homogeneous composition. -/
 @[expose] def fractionalDenominator_mul (left right : LinearAlgebra.Matrix.Basic.IntegralMatrix)
     (tau : Coherent.CoherentNamed) :
     Gaussian.Equivalence.NamedEquivalent
-      (LegendreModularMonodromy.fractionalDenominator
+      (fractionalDenominator
         (Multiplication.mul left right) tau).name
-      (Action.matrixAction left (fun row => LegendreModularMonodromy.fractionalRow right tau row) 0).name :=
+      (Action.matrixAction left (fun row => fractionalRow right tau row) 0).name :=
   Approximation.Gaussian.FractionalAction.Integral.Homogeneous.fractionalRows_mul left right tau 0
 
 /-- Row-one form of homogeneous composition. -/
 @[expose] def fractionalNumerator_mul (left right : LinearAlgebra.Matrix.Basic.IntegralMatrix)
     (tau : Coherent.CoherentNamed) :
     Gaussian.Equivalence.NamedEquivalent
-      (LegendreModularMonodromy.fractionalNumerator
+      (fractionalNumerator
         (Multiplication.mul left right) tau).name
-      (Action.matrixAction left (fun row => LegendreModularMonodromy.fractionalRow right tau row) 1).name :=
+      (Action.matrixAction left (fun row => fractionalRow right tau row) 1).name :=
   Approximation.Gaussian.FractionalAction.Integral.Homogeneous.fractionalRows_mul left right tau 1
 
 /-- Homogeneous normalized columns respect operational equality of their `tau` coordinates. -/
 @[expose] def fractionalVector_respects {first second : Coherent.CoherentNamed}
     (equivalent : Gaussian.Equivalence.NamedEquivalent first.name second.name) :
-    Operational.Basic.VectorEquivalent (LegendreModularMonodromy.fractionalVector first)
-      (LegendreModularMonodromy.fractionalVector second) := by
+    Operational.Basic.VectorEquivalent (fractionalVector first)
+      (fractionalVector second) := by
   intro coordinate
   refine Purelib.Data.Fin.casesDependent (motive := fun index =>
     Gaussian.Equivalence.NamedEquivalent
-      (LegendreModularMonodromy.fractionalVector first index).name
-      (LegendreModularMonodromy.fractionalVector second index).name) ?_ ?_ coordinate
+      (fractionalVector first index).name
+      (fractionalVector second index).name) ?_ ?_ coordinate
   · exact NamedEquivalent.refl _
   · intro tail
     refine Purelib.Data.Fin.casesDependent (motive := fun predecessor =>
       Gaussian.Equivalence.NamedEquivalent
-        (LegendreModularMonodromy.fractionalVector first predecessor.succ).name
-        (LegendreModularMonodromy.fractionalVector second predecessor.succ).name)
+        (fractionalVector first predecessor.succ).name
+        (fractionalVector second predecessor.succ).name)
       ?_ (fun impossible => Fin.elim0 impossible) tail
     change Gaussian.Equivalence.NamedEquivalent
-      (LegendreModularMonodromy.fractionalVector first (1 : Fin 2)).name
-      (LegendreModularMonodromy.fractionalVector second (1 : Fin 2)).name
-    simpa only [LegendreModularMonodromy.fractionalVector_one] using equivalent
+      (fractionalVector first (1 : Fin 2)).name
+      (fractionalVector second (1 : Fin 2)).name
+    simpa only [fractionalVector_one] using equivalent
 
 /-- If `left * right` is the identity, the corresponding homogeneous nested action returns `(1,tau)` without any
 division premise. -/
@@ -111,14 +112,14 @@ division premise. -/
       Multiplication.identity) :
     Operational.Basic.VectorEquivalent
       (Action.matrixAction left
-        (Action.matrixAction right (LegendreModularMonodromy.fractionalVector tau)))
-      (LegendreModularMonodromy.fractionalVector tau) :=
+        (Action.matrixAction right (fractionalVector tau)))
+      (fractionalVector tau) :=
   VectorEquivalent.trans
     (VectorEquivalent.symm
-      (Action.matrixAction_mul left right (LegendreModularMonodromy.fractionalVector tau)))
+      (Action.matrixAction_mul left right (fractionalVector tau)))
     (by
         simpa only [inverse]
-          using (Action.matrixAction_identity (LegendreModularMonodromy.fractionalVector tau)))
+          using (Action.matrixAction_identity (fractionalVector tau)))
 
 end
 

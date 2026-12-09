@@ -60,36 +60,38 @@ process. -/
     rcases left.witness state.1 with ⟨x, xPossible⟩
     rcases right.witness state.2 with ⟨y, yPossible⟩
     exact ⟨x + y, x, y, xPossible, yPossible, rfl⟩
-  possible_inside := by
-    rintro state value ⟨x, y, xPossible, yPossible, rfl⟩
-    exact Enclosure.Ball.contains_add
-      (left.possible_inside xPossible) (right.possible_inside yPossible)
   refine state target positive :=
     let inputPositive := Purelib.Data.Rat.Bounds.Quarter.quarter_pos positive
     (left.refine state.1 (Name.additiveInputTarget target) inputPositive,
       right.refine state.2 (Name.additiveInputTarget target) inputPositive)
-  refine_persists := by
-    rintro state target positive value
-      ⟨x, y, xPossible, yPossible, equal⟩
-    exact ⟨x, y,
-      left.refine_persists state.1 _ _ xPossible,
-      right.refine_persists state.2 _ _ yPossible,
-      equal⟩
-  accurate := by
-    intro state target positive
-    apply Name.add_radius_lt
-    · exact left.accurate state.1 _ _
-    · exact right.accurate state.2 _ _
   centerBound := 2 * (left.centerBound + right.centerBound)
-  centerBound_nonneg :=
-    Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
-      (add_nonneg left.centerBound_nonneg right.centerBound_nonneg)
-  center_bounded := by
-    intro state
-    exact (Data.Gaussian.Norm.Bounds.normSq_add_le_two _ _).trans
-      (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
-        (add_le_add (left.center_bounded state.1)
-          (right.center_bounded state.2)) (by decide))
+  laws := by
+    exact
+      { possible_inside := by
+          rintro state value ⟨x, y, xPossible, yPossible, rfl⟩
+          exact Enclosure.Ball.contains_add
+            (left.possible_inside xPossible) (right.possible_inside yPossible)
+        refine_persists := by
+          rintro state target positive value
+            ⟨x, y, xPossible, yPossible, equal⟩
+          exact ⟨x, y,
+            left.refine_persists state.1 _ _ xPossible,
+            right.refine_persists state.2 _ _ yPossible,
+            equal⟩
+        accurate := by
+          intro state target positive
+          apply Name.add_radius_lt
+          · exact left.accurate state.1 _ _
+          · exact right.accurate state.2 _ _
+        centerBound_nonneg :=
+          Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
+            (add_nonneg left.centerBound_nonneg right.centerBound_nonneg)
+        center_bounded := by
+          intro state
+          exact (Data.Gaussian.Norm.Bounds.normSq_add_le_two _ _).trans
+            (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
+              (add_le_add (left.center_bounded state.1)
+                (right.center_bounded state.2)) (by decide)) }
 
 /-- Negate a stateful finite enclosure process while retaining its original states and refinement operation.
 
@@ -103,22 +105,24 @@ Possible readings retain the original source reading and its negation identity. 
   witness state := by
     rcases process.witness state with ⟨source, possible⟩
     exact ⟨-source, source, possible, rfl⟩
-  possible_inside := by
-    rintro state value ⟨source, possible, rfl⟩
-    exact Enclosure.Ball.contains_neg
-      (process.possible_inside possible)
   refine := process.refine
-  refine_persists := by
-    rintro state target positive value ⟨source, possible, equal⟩
-    exact ⟨source, process.refine_persists state target positive possible, equal⟩
-  accurate := process.accurate
   centerBound := process.centerBound
-  centerBound_nonneg := process.centerBound_nonneg
-  center_bounded := by
-    intro state
-    change Data.Gaussian.Norm.Basic.normSq (-(process.ball state).center) ≤ process.centerBound
-    rw [Data.Gaussian.Norm.Basic.normSq_neg]
-    exact process.center_bounded state
+  laws := by
+    exact
+      { possible_inside := by
+          rintro state value ⟨source, possible, rfl⟩
+          exact Enclosure.Ball.contains_neg
+            (process.possible_inside possible)
+        refine_persists := by
+          rintro state target positive value ⟨source, possible, equal⟩
+          exact ⟨source, process.refine_persists state target positive possible, equal⟩
+        accurate := process.accurate
+        centerBound_nonneg := process.centerBound_nonneg
+        center_bounded := by
+          intro state
+          change Data.Gaussian.Norm.Basic.normSq (-(process.ball state).center) ≤ process.centerBound
+          rw [Data.Gaussian.Norm.Basic.normSq_neg]
+          exact process.center_bounded state }
 
 /-- Subtract stateful enclosure processes by adding the left process to the negated right process. -/
 @[expose] public def sub (left right :

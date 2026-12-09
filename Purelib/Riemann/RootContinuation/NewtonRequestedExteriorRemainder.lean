@@ -928,7 +928,8 @@ returned certificate reuses that allocation and its retained magnitude data. -/
     first second localTarget localPositive
   let endpoints : PerimeterEndpointRequest prepared.paid.cut.fixed first
     second allowance :=
-    { allocated with paid := allocated.paid.trans (Basic.min_le_left _ _) }
+    { allocated with
+      laws := { allocated.laws with paid := allocated.paid.trans (Basic.min_le_left _ _) } }
   let sides :
     AllSurfacePreparation.SideRemainderRequest
       prepared.exterior.prepared prepared.paid.cut.fixed first second requested :=

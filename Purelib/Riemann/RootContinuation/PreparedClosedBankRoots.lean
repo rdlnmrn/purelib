@@ -7,7 +7,6 @@ public import Purelib.Riemann.Topology.PreparedBankRootChains
 public import Purelib.Riemann.Integration.PreparedOwnerClosedSchedules
 import Purelib.Riemann.Paths.PreparedClearPathModels
 import Purelib.Riemann.Readings.PreparedBoundaryClosure
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Riemann.Paths.PreparedPathGluing
 import Purelib.Polynomial.Dense.Evaluation

@@ -168,39 +168,43 @@ def exact {increment : Canonical}
     Trace (fun _ => increment) where
   certificate _ := certificate
   errorScale := 0
-  errorScale_nonneg := le_rfl
-  increment_later_close := by
-    intro earlier later order
-    rw [_root_.sub_self, Canonical.normSq_zero,
-      quarterRadius_eq_mul_pow,
-      Rat.Fraction.Field.zero_mul_direct]
-  base_later_close := by
-    intro earlier later order
-    rw [_root_.sub_self, Canonical.normSq_zero,
-      quarterRadius_eq_mul_pow,
-      Rat.Fraction.Field.zero_mul_direct]
-  output_later_close := by
-    intro earlier later order
-    rw [_root_.sub_self, Canonical.normSq_zero,
-      quarterRadius_eq_mul_pow,
-      Rat.Fraction.Field.zero_mul_direct]
-  slope_later_close := by
-    intro earlier later order
-    rw [_root_.sub_self, Canonical.normSq_zero,
-      quarterRadius_eq_mul_pow,
-      Rat.Fraction.Field.zero_mul_direct]
-  remainder_later_close := by
-    intro earlier later order
-    rw [_root_.sub_self, Canonical.normSq_zero,
-      quarterRadius_eq_mul_pow,
-      Rat.Fraction.Field.zero_mul_direct]
   centerBound := certificateBound certificate
-  centerBound_nonneg := certificateBound_nonneg certificate
-  increment_bounded _ := by exact first_le_certificateBound certificate
-  base_bounded _ := by exact base_le_certificateBound certificate
-  output_bounded _ := by exact output_le_certificateBound certificate
-  slope_bounded _ := by exact slope_le_certificateBound certificate
-  remainder_bounded _ := by exact remainder_le_certificateBound certificate
+  closeness := by
+    exact
+      { errorScale_nonneg := le_rfl
+        increment_later_close := by
+          intro earlier later order
+          rw [_root_.sub_self, Canonical.normSq_zero,
+            quarterRadius_eq_mul_pow,
+            Rat.Fraction.Field.zero_mul_direct]
+        base_later_close := by
+          intro earlier later order
+          rw [_root_.sub_self, Canonical.normSq_zero,
+            quarterRadius_eq_mul_pow,
+            Rat.Fraction.Field.zero_mul_direct]
+        output_later_close := by
+          intro earlier later order
+          rw [_root_.sub_self, Canonical.normSq_zero,
+            quarterRadius_eq_mul_pow,
+            Rat.Fraction.Field.zero_mul_direct]
+        slope_later_close := by
+          intro earlier later order
+          rw [_root_.sub_self, Canonical.normSq_zero,
+            quarterRadius_eq_mul_pow,
+            Rat.Fraction.Field.zero_mul_direct]
+        remainder_later_close := by
+          intro earlier later order
+          rw [_root_.sub_self, Canonical.normSq_zero,
+            quarterRadius_eq_mul_pow,
+            Rat.Fraction.Field.zero_mul_direct] }
+  bounds := by
+    exact
+      { centerBound_nonneg := certificateBound_nonneg certificate
+        increment_bounded := fun _ => first_le_certificateBound certificate
+        base_bounded := fun _ => base_le_certificateBound certificate
+        output_bounded := fun _ => output_le_certificateBound certificate
+        slope_bounded := fun _ => slope_le_certificateBound certificate
+        remainder_bounded := fun _ => remainder_le_certificateBound certificate }
 
 open Purelib.Data in
 open Purelib.Calculus.Jet.Quadratic.Basic in

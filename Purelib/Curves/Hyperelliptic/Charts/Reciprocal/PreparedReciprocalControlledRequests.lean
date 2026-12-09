@@ -127,34 +127,58 @@ structure CoupledLocalRequest (cover : Cover data) (sourceTarget reciprocalTarge
 constructive_injectivity CoupledLocalRequest
 
 set_option genInjectivity false in
+/-- Numerator-bound, local-scale and coefficient-scale laws for `CoupledLocalPlan`. -/
+structure CoupledLocalPlanScaleLaws (patch : PreparedPatch parent) (count : Nat)
+    (numeratorBound localScale coefficientScale : Coordinate) : Prop where
+  /-- The numerator ceiling is the original polynomial's finite bound on the retained patch neighborhood. -/
+  numeratorBound_eq : numeratorBound = Dense.Gaussian.Bounds.Box.denseEvalNormBound
+    (PreparedPrimitiveSamples.differentialNumerator differential) (patch.neighborhood count).box
+  /-- The cached differential numerator ceiling is nonnegative. -/
+  numerator_nonnegative : 0 ≤ numeratorBound
+  /-- The local scale uses the same retained neighborhood, numerator ceiling and original parent movement. -/
+  localScale_eq : localScale = PreparedPrimitiveRequests.rootScale (patch.neighborhood count) numeratorBound
+    (PreparedPrimitiveRequests.movement parent)
+  /-- The original prepared-integral error scale is nonnegative. -/
+  local_nonnegative : 0 ≤ localScale
+  /-- The coefficient scale is four times the original numerator ceiling and inverse error scale. -/
+  coefficientScale_eq : coefficientScale = 4 * numeratorBound * (patch.neighborhood count).inverseErrorScale
+  /-- The cached source coefficient error scale is nonnegative. -/
+  coefficient_nonnegative : 0 ≤ coefficientScale
+
+set_option genInjectivity false in
+/-- Target-positivity, stage-floor and accuracy laws for `CoupledLocalPlan`. -/
+structure CoupledLocalPlanAccuracyLaws (data : Data patch count)
+    (sourceTarget reciprocalTarget coefficientTarget : Coordinate) (minimum : Nat)
+    (localScale coefficientScale : Coordinate) (index : Nat) : Prop where
+  /-- The requested original source error target is strictly positive. -/
+  source_positive : 0 < sourceTarget
+  /-- The selected common stage respects the supplied original minimum. -/
+  minimum_le : minimum ≤ index
+  /-- The selected source stage pays the local prepared-integral error allocation. -/
+  local_accurate : quarterRadius localScale (2 + index) < (sourceTarget / 8) / 3
+  /-- Every retained source coefficient error lies below the supplied common target. -/
+  coefficient_accurate : quarterRadius coefficientScale (2 + index) < coefficientTarget
+  /-- The selected common stage pays the complete original reciprocal-cover error. -/
+  reciprocal_accurate : quarterRadius (Data.errorScale data) index < reciprocalTarget
+
+set_option genInjectivity false in
 /-- Cache the numerical selection before materializing a polynomial bank. A whole side can select one common later stage
 from these finite plans. -/
-structure CoupledLocalPlan (data : Data patch count) (sourceTarget reciprocalTarget
-  coefficientTarget : Coordinate) (minimum : Nat) where
-  /-- The requested original source error target is strictly positive. -/ source_positive : 0 < sourceTarget
-  /-- The cached finite squared-norm bound for the original differential numerator. -/ numeratorBound :
-    Coordinate
-  /-- The numerator ceiling is the original polynomial's finite bound on the retained patch neighborhood. -/
-    numeratorBound_eq : numeratorBound = Dense.Gaussian.Bounds.Box.denseEvalNormBound
-    (PreparedPrimitiveSamples.differentialNumerator differential) (patch.neighborhood count).box
-  /-- The cached differential numerator ceiling is nonnegative. -/ numerator_nonnegative : 0 ≤ numeratorBound
-  /-- The cached original prepared-integral root error scale. -/ localScale : Coordinate
-  /-- The local scale uses the same retained neighborhood, numerator ceiling and original parent movement. -/
-    localScale_eq : localScale = PreparedPrimitiveRequests.rootScale (patch.neighborhood count) numeratorBound
-    (PreparedPrimitiveRequests.movement parent)
-  /-- The original prepared-integral error scale is nonnegative. -/ local_nonnegative : 0 ≤ localScale
-  /-- The cached error scale for the retained source coefficient. -/ coefficientScale : Coordinate
-  /-- The coefficient scale is four times the original numerator ceiling and inverse error scale. -/ coefficientScale_eq
-    : coefficientScale = 4 * numeratorBound * (patch.neighborhood count).inverseErrorScale
-  /-- The cached source coefficient error scale is nonnegative. -/ coefficient_nonnegative : 0 ≤ coefficientScale
-  /-- The retained common polynomial stage selected before materializing the cache. -/ index : Nat
-  /-- The selected common stage respects the supplied original minimum. -/ minimum_le : minimum ≤ index
-  /-- The selected source stage pays the local prepared-integral error allocation. -/ local_accurate :
-    quarterRadius localScale (2 + index) < (sourceTarget / 8) / 3
-  /-- Every retained source coefficient error lies below the supplied common target. -/ coefficient_accurate :
-    quarterRadius coefficientScale (2 + index) < coefficientTarget
-  /-- The selected common stage pays the complete original reciprocal-cover error. -/ reciprocal_accurate :
-    quarterRadius (Data.errorScale data) index < reciprocalTarget
+structure CoupledLocalPlan (data : Data patch count)
+    (sourceTarget reciprocalTarget coefficientTarget : Coordinate) (minimum : Nat) where
+  /-- The cached finite squared-norm bound for the original differential numerator. -/
+  numeratorBound : Coordinate
+  /-- The cached original prepared-integral root error scale. -/
+  localScale : Coordinate
+  /-- The cached error scale for the retained source coefficient. -/
+  coefficientScale : Coordinate
+  /-- The retained common polynomial stage selected before materializing the cache. -/
+  index : Nat
+  /-- The numerator-bound, local-scale and coefficient-scale laws. -/
+  scaleLaws : CoupledLocalPlanScaleLaws patch count numeratorBound localScale coefficientScale
+  /-- The target-positivity, stage-floor and accuracy laws. -/
+  accuracyLaws : CoupledLocalPlanAccuracyLaws data sourceTarget reciprocalTarget coefficientTarget
+    minimum localScale coefficientScale index
 
 constructive_injectivity CoupledLocalPlan
 
@@ -188,17 +212,75 @@ polynomial cache. -/
   let reciprocalIndex := firstQuarterBelow (Data.errorScale data) 0 reciprocalTarget
   let index := max selected.index reciprocalIndex
   have sourceLater : selected.index ≤ 2 + index := (Data.Nat.Order.le_max_left _ _).trans (Nat.le_add_left _ _)
-  exact ⟨sourcePositive, numeratorBound, rfl, numeratorNonnegative, localScale, rfl, localNonnegative,
-    coefficientScale, rfl, coefficientNonnegative, index, selected.index_ge.trans (Data.Nat.Order.le_max_left _ _),
-    (quarterRadius_antitone localNonnegative sourceLater).trans_lt selected.first_accurate,
-    (quarterRadius_antitone coefficientNonnegative sourceLater).trans_lt selected.second_accurate,
-    (quarterRadius_antitone (Data.errorScale_nonnegative data)
-      (Data.Nat.Order.le_max_right _ _)).trans_lt
-      (firstQuarterBelow_accurate _ (Data.errorScale_nonnegative data) 0 _
-        reciprocalPositive)⟩
+  exact ⟨numeratorBound, localScale, coefficientScale, index,
+    ⟨rfl, numeratorNonnegative, rfl, localNonnegative, rfl, coefficientNonnegative⟩,
+    ⟨sourcePositive, selected.index_ge.trans (Data.Nat.Order.le_max_left _ _),
+      (quarterRadius_antitone localNonnegative sourceLater).trans_lt selected.first_accurate,
+      (quarterRadius_antitone coefficientNonnegative sourceLater).trans_lt selected.second_accurate,
+      (quarterRadius_antitone (Data.errorScale_nonnegative data)
+        (Data.Nat.Order.le_max_right _ _)).trans_lt
+        (firstQuarterBelow_accurate _ (Data.errorScale_nonnegative data) 0 _
+          reciprocalPositive)⟩⟩
 
 variable {sourceTarget reciprocalTarget coefficientTarget :
   Coordinate} {minimum : Nat}
+
+/-- The requested original source error target is strictly positive. -/
+theorem source_positive (plan : CoupledLocalPlan data sourceTarget reciprocalTarget coefficientTarget minimum) :
+    0 < sourceTarget :=
+  plan.accuracyLaws.source_positive
+
+/-- The numerator ceiling is the original polynomial's finite bound on the retained patch neighborhood. -/
+theorem numeratorBound_eq (plan : CoupledLocalPlan data sourceTarget reciprocalTarget coefficientTarget minimum) :
+    plan.numeratorBound = Dense.Gaussian.Bounds.Box.denseEvalNormBound
+      (PreparedPrimitiveSamples.differentialNumerator differential) (patch.neighborhood count).box :=
+  plan.scaleLaws.numeratorBound_eq
+
+/-- The cached differential numerator ceiling is nonnegative. -/
+theorem numerator_nonnegative (plan : CoupledLocalPlan data sourceTarget reciprocalTarget coefficientTarget minimum) :
+    0 ≤ plan.numeratorBound :=
+  plan.scaleLaws.numerator_nonnegative
+
+/-- The local scale uses the same retained neighborhood, numerator ceiling and original parent movement. -/
+theorem localScale_eq (plan : CoupledLocalPlan data sourceTarget reciprocalTarget coefficientTarget minimum) :
+    plan.localScale = PreparedPrimitiveRequests.rootScale (patch.neighborhood count) plan.numeratorBound
+      (PreparedPrimitiveRequests.movement parent) :=
+  plan.scaleLaws.localScale_eq
+
+/-- The original prepared-integral error scale is nonnegative. -/
+theorem local_nonnegative (plan : CoupledLocalPlan data sourceTarget reciprocalTarget coefficientTarget minimum) :
+    0 ≤ plan.localScale :=
+  plan.scaleLaws.local_nonnegative
+
+/-- The coefficient scale is four times the original numerator ceiling and inverse error scale. -/
+theorem coefficientScale_eq (plan : CoupledLocalPlan data sourceTarget reciprocalTarget coefficientTarget minimum) :
+    plan.coefficientScale = 4 * plan.numeratorBound * (patch.neighborhood count).inverseErrorScale :=
+  plan.scaleLaws.coefficientScale_eq
+
+/-- The cached source coefficient error scale is nonnegative. -/
+theorem coefficient_nonnegative (plan : CoupledLocalPlan data sourceTarget reciprocalTarget coefficientTarget minimum) :
+    0 ≤ plan.coefficientScale :=
+  plan.scaleLaws.coefficient_nonnegative
+
+/-- The selected common stage respects the supplied original minimum. -/
+theorem minimum_le (plan : CoupledLocalPlan data sourceTarget reciprocalTarget coefficientTarget minimum) :
+    minimum ≤ plan.index :=
+  plan.accuracyLaws.minimum_le
+
+/-- The selected source stage pays the local prepared-integral error allocation. -/
+theorem local_accurate (plan : CoupledLocalPlan data sourceTarget reciprocalTarget coefficientTarget minimum) :
+    quarterRadius plan.localScale (2 + plan.index) < (sourceTarget / 8) / 3 :=
+  plan.accuracyLaws.local_accurate
+
+/-- Every retained source coefficient error lies below the supplied common target. -/
+theorem coefficient_accurate (plan : CoupledLocalPlan data sourceTarget reciprocalTarget coefficientTarget minimum) :
+    quarterRadius plan.coefficientScale (2 + plan.index) < coefficientTarget :=
+  plan.accuracyLaws.coefficient_accurate
+
+/-- The selected common stage pays the complete original reciprocal-cover error. -/
+theorem reciprocal_accurate (plan : CoupledLocalPlan data sourceTarget reciprocalTarget coefficientTarget minimum) :
+    quarterRadius (Data.errorScale data) plan.index < reciprocalTarget :=
+  plan.accuracyLaws.reciprocal_accurate
 
 /-- The actual prepared integral consumes an already retained source model; no replacement coefficient, primitive, or
 reciprocal cell bank is built. -/
@@ -428,34 +510,36 @@ primitive sum. -/
   let source : ControlledSumRequest parents genus sourceTarget :=
     { toPrimitiveSumRequest := PrimitiveSumRequest.ofRequests parents sourceTarget sourcePositive coupled.source
       mass := mass
-      mass_eq := rfl
       coefficientTarget := coefficientTarget
-      coefficientTarget_eq := rfl
-      coefficient_accurate := coupled.coefficient_accurate coefficientPositive
       minimumIndex := minimum
-      indices_ge := coupled.indices_ge }
+      laws :=
+        { mass_eq := rfl
+          coefficientTarget_eq := rfl
+          coefficient_accurate := coupled.coefficient_accurate coefficientPositive
+          indices_ge := coupled.indices_ge } }
   have sourceEq : source.primitiveSum = gaussianSum coupled.reciprocal.sourceValues :=
     by
     rw [source.primitiveSum_eq, source.increments_eq]
     exact congrArg gaussianSum coupled.source_increments
   let reciprocal : ParentCovers.Request covers reciprocalTarget :=
     { localTarget := reciprocalLocal
-      localTarget_eq := rfl
       requests := coupled.reciprocal
       sourceIntegral := source.primitiveSum
-      sourceIntegral_eq := sourceEq
       reciprocalIntegral := gaussianSum coupled.reciprocal.reciprocalValues
-      reciprocalIntegral_eq := rfl
       error := (parents.length : Coordinate) * ((parents.length :
         Coordinate) * reciprocalLocal)
-      error_eq := rfl
-      error_lt := Aggregate.count_mul_perTerm_lt reciprocalPositive _
-      close := by
-        rw [sourceEq, ← coupled.reciprocal.errors_sum]
-        have estimate := Data.Gaussian.Norm.Sum.Bounds.normSq_sum_le coupled.reciprocal.errors _
-          coupled.reciprocal.errors_bounded
-        rw [coupled.reciprocal.errors_length] at estimate
-        exact estimate }
+      laws :=
+        { localTarget_eq := rfl
+          sourceIntegral_eq := sourceEq
+          reciprocalIntegral_eq := rfl
+          error_eq := rfl
+          error_lt := Aggregate.count_mul_perTerm_lt reciprocalPositive _
+          close := by
+            rw [sourceEq, ← coupled.reciprocal.errors_sum]
+            have estimate := Data.Gaussian.Norm.Sum.Bounds.normSq_sum_le coupled.reciprocal.errors _
+              coupled.reciprocal.errors_bounded
+            rw [coupled.reciprocal.errors_length] at estimate
+            exact estimate } }
   exact ⟨source, rfl, reciprocal, rfl⟩
 
 /-- Pay the finite parent and movement budgets and assemble requests sharing the exact original source primitive sum. -/

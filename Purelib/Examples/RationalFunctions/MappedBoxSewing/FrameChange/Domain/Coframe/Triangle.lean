@@ -16,7 +16,6 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.PhysicalSources.Relati
 
 public import Purelib.Geometry.Plane.Point.RationalMap.Contraction
 import Purelib.Geometry.Surfaces.Triangulation.Face.Coframe
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 public import Purelib.Geometry.Rational.Plane.Turn.Path.Filling.Grid.Jacobian
@@ -25,7 +24,6 @@ public import Purelib.Polynomial.Bounds.Horner
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Plane.Metric.Field
-import Purelib.Geometry.Plane.Metric.Gram
 public import Purelib.Geometry.Plane.Point.Basic
 public import Purelib.Geometry.Plane.Point.Vector.Matrix
 public import Purelib.Geometry.Plane.Point.RationalMap
@@ -35,7 +33,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
 import Purelib.RationalFunctions.Multivariate.Composition.Guarded
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
 import Purelib.LinearAlgebra.Coordinates2.Matrix.RationalFunctions
 public import Purelib.Polynomial.Multivariate.Composition
 import Purelib.Polynomial.Multivariate.Rational.Bounds
@@ -537,12 +534,12 @@ private def northBoundary :
     North.nonzero_floor.1 North.nonzero_floor.2
 
 /-- The completed north boundary returns the same previously retained original filling. -/
-private theorem northBoundary_filling_original : northBoundary.1 = North.Mesh.filling := by
+private theorem northBoundary_filling_original : northBoundary.filled = North.Mesh.filling := by
   have original := Grid.FilledBoundary.prepare_none North.Mesh.prepared North.Mesh.proper North.Mesh.canonical
     (some North.Mesh.filling) none (fun _ => none) (fun _ _ _ => none) none
     North.nonzero_floor.1 North.nonzero_floor.2
   exact congrArg (fun boundary :
-    Grid.FilledBoundary North.Mesh.prepared North.Mesh.proper North.Mesh.canonical => boundary.1) original
+    Grid.FilledBoundary North.Mesh.prepared North.Mesh.proper North.Mesh.canonical => boundary.filled) original
 
 /-- The old preparation and newly completed boundary are coupled at the original unchanged north indices. -/
 private def OriginalNorthEntry : Type _ :=

@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Riemann.Paths.PreparedSubdivisionTrace.QuerySource.Endpoints
+import Purelib.Riemann.Paths.PreparedSubdivisionTrace.QuerySource.Endpoints
 public import Purelib.Riemann.Paths.PreparedSubdivisionTrace.Comparison.EndpointQueries
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.RootIsolation.SquareRoot.Owner.Transport

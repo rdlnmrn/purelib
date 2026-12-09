@@ -4,11 +4,10 @@ import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 public import Purelib.Polynomial.Dense.Gaussian.Primitive.DerivativeBound
-import Purelib.Polynomial.Dense.Power
+public import Purelib.Polynomial.Dense.Power
 
 public import Purelib.Riemann.Normalization.ContinuedInverseRoot
 public import Purelib.Riemann.Readings.SeededPrimitiveBounds
@@ -160,33 +159,21 @@ theorem increment_bound_of_inverse_error (model : PrimitiveModel patch index num
         (numerator.eval start / root) * (finish - start)) <=
       2 * (model.primitive.remainderBound * normSq (finish - start) ^ 2 +
         normSq (numerator.eval start) * error * normSq (finish - start)) := by
-  have taylor := model.primitive.increment_bound startInside finishInside
-  rw [model.coefficient_eq] at taylor
-  simp only [Norm.Basic.normSq_eq_canonical] at taylor
-  have identity : model.primitive.value.eval finish - model.primitive.value.eval start -
-      (numerator.eval start / root) * (finish - start) =
-        (model.primitive.value.eval finish - model.primitive.value.eval start -
-          (numerator.eval start * (patch.base.refine index).value.eval start) * (finish - start)) +
-          numerator.eval start * ((patch.base.refine index).value.eval start - inv root) * (finish - start) := by
-    have inverse_eq : Data.Gaussian.Field.inv root = Basic.Canonical.inv root := by
-      with_unfolding_all exact (Field.inv_eq root).symm
-    rw [Field.ExplicitField.div_eq_mul_inv, Field.inv_eq, inverse_eq]
-    ring1
-  have rootTerm : normSq (numerator.eval start *
-      ((patch.base.refine index).value.eval start - inv root) * (finish - start)) <=
-        normSq (numerator.eval start) * error * normSq (finish - start) := by
-    rw [Basic.Canonical.normSq_mul, Basic.Canonical.normSq_mul]
-    exact Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
-      (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct inverseError (Basic.Canonical.normSq_nonneg _))
-        (Basic.Canonical.normSq_nonneg _)
-  rw [identity]
-  have triangle := Norm.Bounds.normSq_add_le_two
-    (model.primitive.value.eval finish - model.primitive.value.eval start -
-      (numerator.eval start * (patch.base.refine index).value.eval start) * (finish - start))
-    (numerator.eval start * ((patch.base.refine index).value.eval start - inv root) * (finish - start))
-  simp only [Norm.Basic.normSq_eq_canonical] at triangle
-  exact triangle.trans
-    (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct (add_le_add taylor rootTerm) (by decide))
+  have coefficientError : normSq (model.coefficient.eval start - numerator.eval start / root) ≤
+      normSq (numerator.eval start) * error := by
+    have identity : model.coefficient.eval start - numerator.eval start / root =
+        numerator.eval start * ((patch.base.refine index).value.eval start - inv root) := by
+      have inverse_eq : Data.Gaussian.Field.inv root = Basic.Canonical.inv root := by
+        with_unfolding_all exact (Field.inv_eq root).symm
+      rw [model.coefficient_eq, Field.ExplicitField.div_eq_mul_inv, Field.inv_eq, inverse_eq]
+      ring1
+    exact (congrArg normSq identity).trans_le
+      ((Basic.Canonical.normSq_mul _ _).trans_le
+        (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct inverseError
+          (Basic.Canonical.normSq_nonneg _)))
+  have estimate := model.primitive.increment_bound_of_coefficient_error startInside finishInside
+    (by simpa only [Norm.Basic.normSq_eq_canonical] using coefficientError)
+  simpa only [Norm.Basic.normSq_eq_canonical] using estimate
 
 open Purelib.Approximation.Rational in
 /-- Bound the primitive increment using a root possible at the retained point certificate's scheduled reading state.

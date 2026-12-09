@@ -58,7 +58,6 @@ import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Paths.PreparedPathParentCaches
 import Purelib.Riemann.Paths.PreparedPathTrace
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
 import Purelib.Riemann.Topology.PreparedBankRootChains
 import Purelib.Riemann.Topology.PreparedRootSafeCycleStates

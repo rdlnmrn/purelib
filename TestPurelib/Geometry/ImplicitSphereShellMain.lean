@@ -2,6 +2,7 @@ module
 
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Fin
+import Purelib.Data.Task.Parallel
 import Purelib.Data.Rat.Interval.Basic
 import Purelib.Examples.Geometry.Sphere.ShellMesh
 import Purelib.Examples.Geometry.Sphere.StellarMesh.Implicit.Period
@@ -20,6 +21,7 @@ import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift.Root
 import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.NamedPoint
 import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Graph.Approximation
 import Purelib.Geometry.Plane.Point.Basic
+import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Curvature
 import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.CurvatureObservation.SpatialProjective
 import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Curvature.Reading.Closed
 import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Transfer.RegionComparisonCurvature
@@ -47,7 +49,6 @@ import TestPurelib.Geometry.ImplicitSphereTriangleTransfer
 open Purelib.Algebra.FiniteSum.Fin (sumFin)
 open Purelib.Approximation.Gaussian.Observation (Request)
 open Purelib.Data.Fin (Check divNat)
-open Purelib.Data.Rat.Bounds.Square (add_sq_le_two)
 open Purelib.Data.Rat.Fraction.Order.Arithmetic (add_lt_add_direct mul_lt_mul_of_pos_left_direct)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Rat.Fraction (Rational)
@@ -220,11 +221,11 @@ private def checkAffineCut (saved : SectionInput.Prepared input equation) (trans
     if negative : saved.sections.affineValue start < 0 then do
       if positive : 0 < saved.sections.affineValue finish then do
         let found := saved.sections.segmentZero split saved.proper saved.checkedFaces start finish negative positive
-        unless found.clock = 16 / 35 ∧ found.lowerValue < 0 ∧
+        unless found.clock = 16 / 35 ∧ found.bracket.lowerValue < 0 ∧
             0 < found.occurrence.val ∧ saved.sections.affineValue found.location = 0 do
           throw (IO.userError "The checked sphere section did not return its exact first interpolant zero.")
         let interval := split.clocks.intervals.get found.occurrence
-        unless (found.clock == interval.upper) = atSeam ∧ (found.upperValue == 0) = atSeam do
+        unless (found.clock == interval.upper) = atSeam ∧ (found.bracket.upperValue == 0) = atSeam do
           throw (IO.userError "The retained zero clock lost its intended interior or seam location.")
       else
         throw (IO.userError "The original sphere section's final affine endpoint was not positive.")
@@ -333,19 +334,49 @@ private def checkRootArcs (saved : SectionInput.Prepared input equation)
         throw (IO.userError "The original sphere facet arc did not return to its own directed slot.")
   else throw (IO.userError "The sphere shell has no original triangle.")
 
+set_option genInjectivity false in
+/-- Retained prepared sphere mesh and baseline curvature reading. -/
+private structure OverlaySeed {box : Box} (src : SectionInput box) (quarter : QuarterPeriod.Quadrature) where
+  prepared : SectionInput.Prepared src equation
+  proposal : MeshProposal prepared.flat.source
+  mesh : SectionMesh proposal
+  reading : SectionInput.Prepared.CurvatureReading prepared 0 0 quarter
+
+/-- Build the prepared sphere mesh and baseline `(0, 0)` curvature reading. -/
+private def buildOverlaySeed {box : Box} (src : SectionInput box) (quarter : QuarterPeriod.Quadrature) :
+    Except String (OverlaySeed src quarter) :=
+  match src.prepare equation with
+  | .prepared prepared =>
+    match prepared.triangulate with
+    | .ready mesh => .ok ⟨prepared, _, mesh, prepared.readCurvature mesh 0 0 quarter⟩
+    | _ => .error "The sphere sections did not give a certified closed mesh."
+  | _ => .error "The sphere subdivision did not certify all original tetrahedra."
+
+/-- Run the independent overlay Euler and curvature-gap checks on the original and active-refined sphere meshes. -/
+private def checkOverlayEuler : IO Unit := do
+  let quarter := QuarterPeriod.Quadrature.build 5
+  let (savedRes, activeRes) := Purelib.Data.Task.Parallel.two
+    (fun _ => buildOverlaySeed input quarter)
+    (fun _ => buildOverlaySeed activeRefinedInput quarter)
+  let .ok savedSeed := savedRes | throw (IO.userError "The unit-sphere preparation did not certify a closed mesh.")
+  let .ok activeSeed := activeRes | throw (IO.userError "The active sphere preparation did not certify a closed mesh.")
+  let _ ← TestPurelib.Geometry.ImplicitSphereProjectedEuler.checkIndependent
+    savedSeed.prepared savedSeed.mesh activeSeed.prepared activeSeed.mesh savedSeed.reading activeSeed.reading
+
 /-- Check the sphere meshes, a return from an exact zero, and the original curvature readings. -/
 public def main (args : List String) : IO Unit := do
-  let compare ← match args with
-    | [] => pure false
-    | ["--graph-resample"] => pure true
-    | _ => throw (IO.userError "Expected no arguments or --graph-resample.")
-  if compare then
-    return ← TestPurelib.Geometry.ImplicitSphereGraphCoverage.checkIndependentNativeGrids
+  let runOverlay ← match args with
+    | [] => pure true
+    | ["--shell"] => pure false
+    | ["--overlay-euler"] => return ← checkOverlayEuler
+    | ["--graph-resample"] =>
+      return ← TestPurelib.Geometry.ImplicitSphereGraphCoverage.checkIndependentNativeGrids
+    | _ => throw (IO.userError "Expected no arguments, or one of: --shell, --overlay-euler, --graph-resample.")
   let request := Request.ofPositive 1 (by decide +kernel)
-  let referenceTask ← IO.asTask (computeReferenceTotal request)
-  let generatedTask ← IO.asTask (computeGeneratedSphere request)
-  let contractionTask ← IO.asTask TestPurelib.Geometry.ImplicitGaussContraction.check
-  let normalCellTask ← IO.asTask TestPurelib.Geometry.ImplicitSphereNormalCell.check
+  let referenceTask ← IO.asTask (computeReferenceTotal request) Task.Priority.dedicated
+  let generatedTask ← IO.asTask (computeGeneratedSphere request) Task.Priority.dedicated
+  let contractionTask ← IO.asTask TestPurelib.Geometry.ImplicitGaussContraction.check Task.Priority.dedicated
+  let normalCellTask ← IO.asTask TestPurelib.Geometry.ImplicitSphereNormalCell.check Task.Priority.dedicated
   let .prepared saved := prepare
     | throw (IO.userError "The unit-sphere subdivision did not certify all original tetrahedra.")
   checkProjectedPivot saved
@@ -415,8 +446,9 @@ public def main (args : List String) : IO Unit := do
   TestPurelib.Geometry.ImplicitSphereTriangleTransfer.checkAxisSlabSeam saved active activeMesh
   let refinedReading := active.readCurvature activeMesh 0 0 quarter
   TestPurelib.Geometry.ImplicitSphereGraphCoverage.checkNativeTags original refinedReading
-  let _ ← TestPurelib.Geometry.ImplicitSphereProjectedEuler.checkIndependent saved mesh active activeMesh
-    original refinedReading
+  if runOverlay then
+    let _ ← TestPurelib.Geometry.ImplicitSphereProjectedEuler.checkIndependent saved mesh active activeMesh
+      original refinedReading
   TestPurelib.Geometry.ImplicitSphereExterior.check mesh activeMesh
   TestPurelib.Geometry.ImplicitSphereExteriorCycle.check mesh activeMesh
   unless active.flat.faceCount = 200 ∧ activeMesh.euler = 2 do

@@ -190,7 +190,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
   {parameter : Rational}
 
-
 section Assembly
 
 open Purelib.Geometry.Plane (Point)
@@ -246,7 +245,7 @@ or physical interpretation is asserted.
       (family vertex).sources.cornerView index = cornerView faces ((orders vertex).corners[index.val]'index.isLt))
     (half period : CoherentNamed)
     (twiceHalf : NamedEquivalent (CoherentNamed.add half half).name period.name)
-    (facePeriods : ∀ face, NamedEquivalent (faces face).periodView.1.name period.name)
+    (facePeriods : ∀ face, NamedEquivalent (faces face).word.period.periodView.1.name period.name)
     (vertexPeriods : ∀ vertex, NamedEquivalent (family vertex).sources.periodHead.name period.name)
     (vertexFold : Additive.Sum.ObservedFold (cornerHead faces) (cornerView faces) enumeration.vertices)
     (faceFold : Additive.Sum.ObservedFold (cornerHead faces) (cornerView faces) (Corner.faceBlocks owner))
@@ -269,8 +268,8 @@ or physical interpretation is asserted.
     (boundaryVertices : Additive.Sum.ObservedFold (fun vertex => (family vertex).boundaryHead) boundaryViews
       (List.ofFn fun vertex : Fin vertexCount => vertex))
     (output : CoherentNamed)
-    (outputOriginal : output = CoherentNamed.add (CoherentNamed.add curvatureFold.1 outerSides.1)
-      boundaryVertices.1) (target : CoherentNamed)
+    (outputOriginal : output = CoherentNamed.add (CoherentNamed.add curvatureFold.value outerSides.value)
+      boundaryVertices.value) (target : CoherentNamed)
     (targetOriginal : target = Additive.Multiple.intMultiple owner.eulerCharacteristic period) :
     Equivalence.NamedEquivalent output.name target.name ×
       (∀ (leftPrevious : Recording output.name.process output.name.state)
@@ -329,8 +328,8 @@ recordings. Physical region meanings and multiplicity remain separate.
     (boundaryVertices : Additive.Sum.ObservedFold (fun vertex => (family vertex).boundaryHead) boundaryViews
       (List.ofFn fun vertex : Fin vertexCount => vertex))
     (output : CoherentNamed)
-    (outputOriginal : output = CoherentNamed.add (CoherentNamed.add curvatureFold.1 outerSides.1)
-      boundaryVertices.1) (target : CoherentNamed)
+    (outputOriginal : output = CoherentNamed.add (CoherentNamed.add curvatureFold.value outerSides.value)
+      boundaryVertices.value) (target : CoherentNamed)
     (targetOriginal : target = Additive.Multiple.intMultiple owner.eulerCharacteristic period) :
     Equivalence.NamedEquivalent output.name target.name ×
       (∀ (leftPrevious : Recording output.name.process output.name.state)
@@ -386,8 +385,8 @@ adopts completed results before advancing either original recording.
     (boundaryVertices : Additive.Sum.ObservedFold (fun vertex => (family vertex).boundaryHead) boundaryViews
       (List.ofFn fun vertex : Fin vertexCount => vertex))
     (output : CoherentNamed)
-    (outputOriginal : output = CoherentNamed.add (CoherentNamed.add curvatureFold.1 outerSides.1)
-      boundaryVertices.1) (target : CoherentNamed)
+    (outputOriginal : output = CoherentNamed.add (CoherentNamed.add curvatureFold.value outerSides.value)
+      boundaryVertices.value) (target : CoherentNamed)
     (targetOriginal : target = Additive.Multiple.intMultiple owner.eulerCharacteristic period) :
     Equivalence.NamedEquivalent output.name target.name ×
       (∀ (leftPrevious : Recording output.name.process output.name.state)

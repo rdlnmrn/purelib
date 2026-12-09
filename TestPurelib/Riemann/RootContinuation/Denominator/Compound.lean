@@ -258,13 +258,13 @@ variable {first middle last finish : ChamberFrame}
 /-- The exact later occurrence retains its actual programme and complete original remaining trace. -/
 private abbrev secondPrograms :=
   Pieces.cons (Trace.cons (source := middleRoot) lastRoot rest) rfl secondPiece tail
-    secondProgram secondComputed remaining
+    ⟨secondProgram, secondComputed⟩ remaining
 
 /-- The complete original first two occurrences keep their ordered programmes and unchanged actual tail. -/
 private abbrev firstPrograms :=
   Pieces.cons (Trace.cons (source := source) middleRoot (Trace.cons (source := middleRoot) lastRoot rest)) rfl
     firstPiece (Trace.Interior.cons (Trace.cons (source := middleRoot) lastRoot rest) rfl secondPiece tail)
-    firstProgram firstComputed
+    ⟨firstProgram, firstComputed⟩
     (secondPrograms secondPiece tail expression displayed secondProgram secondComputed remaining)
 
 /-- Two actual insufficient compound bounds retain both original trace occurrences and every unresolved tail case.

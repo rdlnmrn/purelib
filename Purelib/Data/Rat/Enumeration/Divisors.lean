@@ -7,7 +7,6 @@ import Purelib.Data.Nat.Divisors.Indices
 public import Purelib.Data.Rat.Enumeration.Displayed
 import Purelib.Data.Rat.Fraction.Basic
 import Purelib.Data.Rat.SignedFraction.Normalization
-import Purelib.Polynomial.Dense.Rational.Denominator
 public import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
 import Purelib.Data.Nat.Divisibility
@@ -26,11 +25,9 @@ namespace Purelib.Data.Rat.Enumeration.Divisors
 
 open Purelib
 open Purelib.Data.Rat
-open Purelib.Polynomial
 open Purelib.Algebra
 open Purelib.Data.List
 open Purelib.Data
-open Purelib.Polynomial.Dense.Rational
 
 /-- Enumerate rational fractions formed from signed numerator divisors and positive denominator divisors.
 
@@ -96,9 +93,20 @@ public theorem mem_divisorFractions_of_representative_divisors
     apply Nat.Divisors.Indices.mem_positiveDivisorIndices denominatorIndexBound
     rewrite [denominatorIdentity]
     exact denominatorDivides
+  have reducedNumNeZero : reduced.num ≠ 0 := by
+    intro hZero
+    apply pointNonzero
+    rw [← SignedFraction.Normalization.representative_spec point]
+    have hEq : SignedFraction.Normalization.ofFraction (SignedFraction.Normalization.toFraction reduced) =
+        SignedFraction.Normalization.ofFraction ⟨0, 1, by decide⟩ := by
+      apply SignedFraction.Normalization.ofFraction_eq_of_equivalent
+      change reduced.num * (1 : Int) = (0 : Int) * (reduced.den : Int)
+      rw [hZero]
+      ring1
+    exact hEq
   have numeratorMember : reduced.num ∈ Int.Divisors.signedDivisors numeratorMagnitude :=
     Int.Divisors.mem_signedDivisors numeratorMagnitudePositive
-      (Denominator.representative_num_ne_zero pointNonzero) numeratorDivides
+      reducedNumNeZero numeratorDivides
   rw [divisorFractions]
   apply Flatten.mem_flatMap.mpr
   refine ⟨denominatorIndex, denominatorIndexMember, ?_⟩

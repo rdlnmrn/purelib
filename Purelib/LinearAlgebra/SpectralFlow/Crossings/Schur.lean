@@ -968,34 +968,84 @@ theorem eval_determinant_factor {n k d : Nat} (bijection : Bijection (k + d) n) 
           Laplace.scalarDeterminant d (Evaluation.evalMatrix z (blockBB perm)) := by rw [detEq]
 
 set_option genInjectivity false in
-/-- Certified local principal-block transverse crossing model on `[lower, upper]` for a Hermitian piece.
-
-The model retains the original piece, the block permutation `(k, d)`, the certified scaled inverse
-`(δ, M)` of the complementary block `D`, the squarefree real factor `q` dividing the Schur numerator
-`N = δ A - B M B* = q R`, constant-inertia clearances of `D` and `R` over `[lower, upper]`, positive
-real sign of `δ` at both endpoints, and opposite real signs of `q` at `lower` and `upper`. -/
-structure TransverseModel {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
-    (lower upper : Rational) (ordered : lower ≤ upper) where
-  /-- Crossing multiplicity (size of the vanishing Schur block). -/
-  multiplicity : Nat
+/-- Multiplicity positivity, dimension-partition and real-scalar endpoint positivity laws for a Schur complement. -/
+structure SchurComplementLaws (n : Nat) (lower upper : Rational) (multiplicity complement : Nat)
+    (invData : Basic.ScaledInverseData Canonical complement) : Prop where
   /-- Positive multiplicity witness. -/
   multiplicity_pos : 0 < multiplicity
-  /-- Complementary invertible block dimension. -/
-  complement : Nat
   /-- Partition dimension equality. -/
   dim_eq : multiplicity + complement = n
-  /-- Explicit index bijection placing the vanishing block first. -/
-  bijection : Bijection (multiplicity + complement) n
-  /-- Certified polynomial scaled inverse of the complementary block `D`. -/
-  invData : Basic.ScaledInverseData Canonical complement
-  /-- Coefficientwise proof that `invData` is a two-sided scaled inverse of `D`. -/
-  invProducts : Coefficients.Products (blockBB (polyPermute bijection piece.entries)) invData
   /-- Real-valued scalar polynomial proof for `δ`. -/
   scalarReal : IsRealPoly invData.scalar
   /-- Positive `δ` at `lower`. -/
   scalarPosLower : 0 < (invData.scalar.eval ⟨lower, 0⟩).re
   /-- Positive `δ` at `upper`. -/
   scalarPosUpper : 0 < (invData.scalar.eval ⟨upper, 0⟩).re
+
+set_option genInjectivity false in
+/-- Block permutation `(k, d)`, certified scaled inverse `(δ, M)` of the complementary block `D`,
+positive endpoint signs of `δ`, and constant-inertia clearance of `D` on `[lower, upper]`. -/
+structure SchurComplement {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
+    (lower upper : Rational) (ordered : lower ≤ upper) where
+  /-- Crossing multiplicity (size of the vanishing Schur block). -/
+  multiplicity : Nat
+  /-- Complementary invertible block dimension. -/
+  complement : Nat
+  /-- Explicit index bijection placing the vanishing block first. -/
+  bijection : Bijection (multiplicity + complement) n
+  /-- Certified polynomial scaled inverse of the complementary block `D`. -/
+  invData : Basic.ScaledInverseData Canonical complement
+  /-- Coefficientwise proof that `invData` is a two-sided scaled inverse of `D`. -/
+  invProducts : Coefficients.Products (blockBB (polyPermute bijection piece.entries)) invData
+  /-- Constant-inertia clearance of the complementary block `D` on `[lower, upper]`. -/
+  complementClear : IntervalClearance
+    ⟨piece.start, piece.stop, blockBB (polyPermute bijection piece.entries)⟩
+    (blockBB_hermitian (polyPermute_hermitian bijection hermitian)) lower upper ordered
+  /-- Multiplicity positivity, dimension-partition and endpoint scalar positivity laws. -/
+  laws : SchurComplementLaws n lower upper multiplicity complement invData
+
+constructive_injectivity SchurComplement
+
+namespace SchurComplement
+
+/-- Positive multiplicity witness. -/
+theorem multiplicity_pos {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
+    {lower upper : Rational} {ordered : lower ≤ upper}
+    (schur : SchurComplement piece hermitian lower upper ordered) : 0 < schur.multiplicity :=
+  schur.laws.multiplicity_pos
+
+/-- Partition dimension equality. -/
+theorem dim_eq {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
+    {lower upper : Rational} {ordered : lower ≤ upper}
+    (schur : SchurComplement piece hermitian lower upper ordered) :
+    schur.multiplicity + schur.complement = n :=
+  schur.laws.dim_eq
+
+/-- Real-valued scalar polynomial proof for `δ`. -/
+theorem scalarReal {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
+    {lower upper : Rational} {ordered : lower ≤ upper}
+    (schur : SchurComplement piece hermitian lower upper ordered) : IsRealPoly schur.invData.scalar :=
+  schur.laws.scalarReal
+
+/-- Positive `δ` at `lower`. -/
+theorem scalarPosLower {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
+    {lower upper : Rational} {ordered : lower ≤ upper}
+    (schur : SchurComplement piece hermitian lower upper ordered) :
+    0 < (schur.invData.scalar.eval ⟨lower, 0⟩).re :=
+  schur.laws.scalarPosLower
+
+/-- Positive `δ` at `upper`. -/
+theorem scalarPosUpper {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
+    {lower upper : Rational} {ordered : lower ≤ upper}
+    (schur : SchurComplement piece hermitian lower upper ordered) :
+    0 < (schur.invData.scalar.eval ⟨upper, 0⟩).re :=
+  schur.laws.scalarPosUpper
+
+end SchurComplement
+
+set_option genInjectivity false in
+/-- Squarefree real crossing factor `q` together with its opposite endpoint signs across `[lower, upper]`. -/
+structure CrossingFactor (lower upper : Rational) where
   /-- Squarefree real factor `q` whose sign changes across `[lower, upper]`. -/
   factor : Poly
   /-- Real-valued polynomial proof for `q`. -/
@@ -1006,16 +1056,27 @@ structure TransverseModel {n : Nat} (piece : RawPiece n) (hermitian : Coefficien
   factorSigns :
     if factorRising then (factor.eval ⟨lower, 0⟩).re < 0 ∧ 0 < (factor.eval ⟨upper, 0⟩).re
     else 0 < (factor.eval ⟨lower, 0⟩).re ∧ (factor.eval ⟨upper, 0⟩).re < 0
+
+constructive_injectivity CrossingFactor
+
+set_option genInjectivity false in
+/-- Certified local principal-block transverse crossing model on `[lower, upper]` for a Hermitian piece.
+
+The model retains the complementary block Schur data `(k, d, δ, M)`, the sign-changing real factor `q`
+dividing the Schur numerator `N = δ A - B M B* = q R`, and constant-inertia clearance of `R` over `[lower, upper]`. -/
+structure TransverseModel {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
+    (lower upper : Rational) (ordered : lower ≤ upper) where
+  /-- Block permutation, certified scaled inverse, and constant-inertia clearance of `D`. -/
+  schur : SchurComplement piece hermitian lower upper ordered
+  /-- Sign-changing real crossing factor `q` on `[lower, upper]`. -/
+  crossing : CrossingFactor lower upper
   /-- Reduced polynomial crossing-form matrix `R` satisfying `N = q * R`. -/
-  reduced : PolyMatrix multiplicity
+  reduced : PolyMatrix schur.multiplicity
   /-- Coefficientwise proof of exact division `N = q * R`. -/
-  exactDiv : ExactPolyMatrixDiv (polySchurNumerator (polyPermute bijection piece.entries) invData) factor reduced
+  exactDiv : ExactPolyMatrixDiv
+    (polySchurNumerator (polyPermute schur.bijection piece.entries) schur.invData) crossing.factor reduced
   /-- Hermitian certificate for the reduced matrix piece `R`. -/
   reducedHermitian : CoefficientHermitian ⟨piece.start, piece.stop, reduced⟩
-  /-- Constant-inertia clearance of the complementary block `D` on `[lower, upper]`. -/
-  complementClear : IntervalClearance
-    ⟨piece.start, piece.stop, blockBB (polyPermute bijection piece.entries)⟩
-    (blockBB_hermitian (polyPermute_hermitian bijection hermitian)) lower upper ordered
   /-- Constant-inertia clearance of the reduced crossing matrix `R` on `[lower, upper]`. -/
   reducedClear : IntervalClearance ⟨piece.start, piece.stop, reduced⟩ reducedHermitian lower upper ordered
 
@@ -1034,14 +1095,14 @@ namespace TransverseModel
 @[expose] def upward {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
     {lower upper : Rational} {ordered : lower ≤ upper}
     (model : TransverseModel piece hermitian lower upper ordered) : Nat :=
-  if model.factorRising then model.reducedDiag.signCounts.positive
+  if model.crossing.factorRising then model.reducedDiag.signCounts.positive
   else model.reducedDiag.signCounts.negative
 
 /-- Number of eigenvalues crossing downward (`+` to `-`) across `[lower, upper]`. -/
 @[expose] def downward {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
     {lower upper : Rational} {ordered : lower ≤ upper}
     (model : TransverseModel piece hermitian lower upper ordered) : Nat :=
-  if model.factorRising then model.reducedDiag.signCounts.negative
+  if model.crossing.factorRising then model.reducedDiag.signCounts.negative
   else model.reducedDiag.signCounts.positive
 
 /-- Signed local spectral flow contribution `upward - downward`. -/
@@ -1054,12 +1115,12 @@ namespace TransverseModel
 theorem upward_add_downward {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
     {lower upper : Rational} {ordered : lower ≤ upper}
     (model : TransverseModel piece hermitian lower upper ordered) :
-    model.upward + model.downward = model.multiplicity := by
+    model.upward + model.downward = model.schur.multiplicity := by
   have zeroEq : model.reducedDiag.signCounts.zero = 0 :=
     model.reducedClear.zero_count_at upper ⟨ordered, Basic.le_refl _⟩
   have total := model.reducedDiag.signCounts_total
   unfold upward downward
-  cases model.factorRising with
+  cases model.crossing.factorRising with
   | true =>
       rw [ite_eq_left rfl, ite_eq_left rfl]
       omega0
@@ -1070,47 +1131,47 @@ theorem upward_add_downward {n : Nat} {piece : RawPiece n} {hermitian : Coeffici
 private theorem endpoint_signCounts_decomp {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
     {lower upper : Rational} {ordered : lower ≤ upper}
     (model : TransverseModel piece hermitian lower upper ordered) (t : Rational)
-    (deltaPos : 0 < (model.invData.scalar.eval ⟨t, 0⟩).re) :
-    let permPiece : RawPiece (model.multiplicity + model.complement) :=
-      ⟨piece.start, piece.stop, polyPermute model.bijection piece.entries⟩
-    let permHerm := polyPermute_hermitian model.bijection hermitian
-    let dPiece : RawPiece model.complement := ⟨piece.start, piece.stop, blockBB permPiece.entries⟩
+    (deltaPos : 0 < (model.schur.invData.scalar.eval ⟨t, 0⟩).re) :
+    let permPiece : RawPiece (model.schur.multiplicity + model.schur.complement) :=
+      ⟨piece.start, piece.stop, polyPermute model.schur.bijection piece.entries⟩
+    let permHerm := polyPermute_hermitian model.schur.bijection hermitian
+    let dPiece : RawPiece model.schur.complement := ⟨piece.start, piece.stop, blockBB permPiece.entries⟩
     let dHerm := blockBB_hermitian permHerm
-    let rPiece : RawPiece model.multiplicity := ⟨piece.start, piece.stop, model.reduced⟩
+    let rPiece : RawPiece model.schur.multiplicity := ⟨piece.start, piece.stop, model.reduced⟩
     let hDiag := Diagonalization.build (piece.eval t) (piece.eval_hermitian hermitian t)
     let dDiag := Diagonalization.build (dPiece.eval t) (dPiece.eval_hermitian dHerm t)
     let rDiag := Diagonalization.build (rPiece.eval t) (rPiece.eval_hermitian model.reducedHermitian t)
-    (0 < (model.factor.eval ⟨t, 0⟩).re →
+    (0 < (model.crossing.factor.eval ⟨t, 0⟩).re →
       hDiag.signCounts = SignCounts.add rDiag.signCounts dDiag.signCounts) ∧
-    ((model.factor.eval ⟨t, 0⟩).re < 0 →
+    ((model.crossing.factor.eval ⟨t, 0⟩).re < 0 →
       hDiag.signCounts = SignCounts.add
         ⟨rDiag.signCounts.negative, rDiag.signCounts.positive, rDiag.signCounts.zero⟩ dDiag.signCounts) := by
   dsimp only
-  let permPiece : RawPiece (model.multiplicity + model.complement) :=
-    ⟨piece.start, piece.stop, polyPermute model.bijection piece.entries⟩
-  let permHerm := polyPermute_hermitian model.bijection hermitian
-  let dPiece : RawPiece model.complement := ⟨piece.start, piece.stop, blockBB permPiece.entries⟩
+  let permPiece : RawPiece (model.schur.multiplicity + model.schur.complement) :=
+    ⟨piece.start, piece.stop, polyPermute model.schur.bijection piece.entries⟩
+  let permHerm := polyPermute_hermitian model.schur.bijection hermitian
+  let dPiece : RawPiece model.schur.complement := ⟨piece.start, piece.stop, blockBB permPiece.entries⟩
   let dHerm := blockBB_hermitian permHerm
-  let rPiece : RawPiece model.multiplicity := ⟨piece.start, piece.stop, model.reduced⟩
+  let rPiece : RawPiece model.schur.multiplicity := ⟨piece.start, piece.stop, model.reduced⟩
   let hDiag := Diagonalization.build (piece.eval t) (piece.eval_hermitian hermitian t)
   let dDiag := Diagonalization.build (dPiece.eval t) (dPiece.eval_hermitian dHerm t)
   let rDiag := Diagonalization.build (rPiece.eval t) (rPiece.eval_hermitian model.reducedHermitian t)
-  have deltaEq : model.invData.scalar.eval ⟨t, 0⟩ = ⟨(model.invData.scalar.eval ⟨t, 0⟩).re, 0⟩ :=
-    model.scalarReal.eval_eq_real t
-  have deltaNe : model.invData.scalar.eval ⟨t, 0⟩ ≠ 0 := by
+  have deltaEq : model.schur.invData.scalar.eval ⟨t, 0⟩ = ⟨(model.schur.invData.scalar.eval ⟨t, 0⟩).re, 0⟩ :=
+    model.schur.scalarReal.eval_eq_real t
+  have deltaNe : model.schur.invData.scalar.eval ⟨t, 0⟩ ≠ 0 := by
     intro eq0
-    have re0 : (model.invData.scalar.eval ⟨t, 0⟩).re = 0 := by rw [eq0]; rfl
+    have re0 : (model.schur.invData.scalar.eval ⟨t, 0⟩).re = 0 := by rw [eq0]; rfl
     rw [re0] at deltaPos
     exact (by decide : ¬ (0 : Rational) < 0) deltaPos
-  have factorEq : model.factor.eval ⟨t, 0⟩ = ⟨(model.factor.eval ⟨t, 0⟩).re, 0⟩ :=
-    model.factorReal.eval_eq_real t
-  let spec := model.invProducts.specializations ⟨t, 0⟩
+  have factorEq : model.crossing.factor.eval ⟨t, 0⟩ = ⟨(model.crossing.factor.eval ⟨t, 0⟩).re, 0⟩ :=
+    model.crossing.factorReal.eval_eq_real t
+  let spec := model.schur.invProducts.specializations ⟨t, 0⟩
   let scaledInv : Inverse.Scaled.Basic.ScaledInverse (dPiece.eval t) :=
-    ⟨model.invData.scalar.eval ⟨t, 0⟩, Evaluation.evalMatrix ⟨t, 0⟩ model.invData.inverse, spec.1, spec.2⟩
+    ⟨model.schur.invData.scalar.eval ⟨t, 0⟩, Evaluation.evalMatrix ⟨t, 0⟩ model.schur.invData.inverse, spec.1, spec.2⟩
   let unitInv := scaledInv.normalize deltaNe
   let aaMat := Evaluation.evalMatrix ⟨t, 0⟩ (blockAA permPiece.entries)
   let abMat := evalRect ⟨t, 0⟩ (blockAB permPiece.entries)
-  let schurMat : SquareMatrix Canonical model.multiplicity :=
+  let schurMat : SquareMatrix Canonical model.schur.multiplicity :=
     Rectangular.ofFn fun i j =>
       aaMat i j - Rectangular.mul abMat (Rectangular.mul unitInv.inverse (rectangularAdjoint abMat)) i j
   have aaHerm : IsHermitian aaMat :=
@@ -1118,8 +1179,8 @@ private theorem endpoint_signCounts_decomp {n : Nat} {piece : RawPiece n} {hermi
   have schurHerm : IsHermitian schurMat :=
     blockSchur_hermitian aaMat abMat (dPiece.eval t) aaHerm (dPiece.eval_hermitian dHerm t) unitInv rfl
   let schurDiag := Diagonalization.build schurMat schurHerm
-  have permEq : permPiece.eval t = permuteMatrix model.bijection (piece.eval t) :=
-    evalMatrix_polyPermute model.bijection piece.entries ⟨t, 0⟩
+  have permEq : permPiece.eval t = permuteMatrix model.schur.bijection (piece.eval t) :=
+    evalMatrix_polyPermute model.schur.bijection piece.entries ⟨t, 0⟩
   have permBlocks : permPiece.eval t = Blocks.block aaMat abMat (rectangularAdjoint abMat) (dPiece.eval t) := by
     have b := evalMatrix_blocks ⟨t, 0⟩ permPiece.entries
     rw [eval_blockBA_eq_adjoint_blockAB permHerm t] at b
@@ -1127,11 +1188,11 @@ private theorem endpoint_signCounts_decomp {n : Nat} {piece : RawPiece n} {hermi
   let permDiag := Diagonalization.build (Blocks.block aaMat abMat (rectangularAdjoint abMat) (dPiece.eval t))
     (permBlocks ▸ permPiece.eval_hermitian permHerm t)
   have hPermCounts : hDiag.signCounts = permDiag.signCounts := by
-    have pEq : permuteMatrix model.bijection (piece.eval t) =
+    have pEq : permuteMatrix model.schur.bijection (piece.eval t) =
         Blocks.block aaMat abMat (rectangularAdjoint abMat) (dPiece.eval t) := permEq.symm.trans permBlocks
-    have c1 := Diagonalization.signCounts_permute model.bijection model.dim_eq
+    have c1 := Diagonalization.signCounts_permute model.schur.bijection model.schur.dim_eq
       (piece.eval_hermitian hermitian t) hDiag (pEq.symm ▸ permDiag)
-    have transp : ∀ {A B : SquareMatrix Canonical (model.multiplicity + model.complement)}
+    have transp : ∀ {A B : SquareMatrix Canonical (model.schur.multiplicity + model.schur.complement)}
         (eq : A = B) (d : Diagonalization A), (eq ▸ d).signCounts = d.signCounts := by
       intro A B eq d; cases eq; rfl
     rw [transp pEq.symm permDiag] at c1
@@ -1139,48 +1200,49 @@ private theorem endpoint_signCounts_decomp {n : Nat} {piece : RawPiece n} {hermi
   have schurSplit : permDiag.signCounts = SignCounts.add schurDiag.signCounts dDiag.signCounts :=
     Diagonalization.signCounts_blockSchur aaMat abMat (dPiece.eval t) aaHerm
       (dPiece.eval_hermitian dHerm t) unitInv rfl permDiag schurDiag dDiag
-  have scaleRel : SquareMatrix.Arithmetic.scale (⟨(model.invData.scalar.eval ⟨t, 0⟩).re, 0⟩ : Canonical) schurMat =
-      SquareMatrix.Arithmetic.scale (⟨(model.factor.eval ⟨t, 0⟩).re, 0⟩ : Canonical) (rPiece.eval t) := by
-    have s1 := eval_polySchurNumerator permPiece.entries model.invData model.invProducts ⟨t, 0⟩ deltaNe
+  have scaleRel : SquareMatrix.Arithmetic.scale (⟨(model.schur.invData.scalar.eval ⟨t, 0⟩).re, 0⟩ : Canonical)
+      schurMat =
+      SquareMatrix.Arithmetic.scale (⟨(model.crossing.factor.eval ⟨t, 0⟩).re, 0⟩ : Canonical) (rPiece.eval t) := by
+    have s1 := eval_polySchurNumerator permPiece.entries model.schur.invData model.schur.invProducts ⟨t, 0⟩ deltaNe
     rw [eval_blockBA_eq_adjoint_blockAB permHerm t] at s1
     have s2 := model.exactDiv.eval_eq ⟨t, 0⟩
     rw [← deltaEq, ← factorEq]
     exact s1.symm.trans s2
   have schurCountEq :
       (Diagonalization.build
-        (SquareMatrix.Arithmetic.scale (⟨(model.invData.scalar.eval ⟨t, 0⟩).re, 0⟩ : Canonical) schurMat)
+        (SquareMatrix.Arithmetic.scale (⟨(model.schur.invData.scalar.eval ⟨t, 0⟩).re, 0⟩ : Canonical) schurMat)
         (isHermitian_scale_real schurHerm _)).signCounts = schurDiag.signCounts :=
     Diagonalization.signCounts_scale_pos schurHerm deltaPos schurDiag _
   constructor
   · intro qPos
     have rScaleCount :
         (Diagonalization.build
-          (SquareMatrix.Arithmetic.scale (⟨(model.factor.eval ⟨t, 0⟩).re, 0⟩ : Canonical) (rPiece.eval t))
+          (SquareMatrix.Arithmetic.scale (⟨(model.crossing.factor.eval ⟨t, 0⟩).re, 0⟩ : Canonical) (rPiece.eval t))
           (isHermitian_scale_real (rPiece.eval_hermitian model.reducedHermitian t) _)).signCounts =
           rDiag.signCounts :=
       Diagonalization.signCounts_scale_pos (rPiece.eval_hermitian model.reducedHermitian t) qPos rDiag _
     have sameScaled :
         (Diagonalization.build
-          (SquareMatrix.Arithmetic.scale (⟨(model.invData.scalar.eval ⟨t, 0⟩).re, 0⟩ : Canonical) schurMat)
+          (SquareMatrix.Arithmetic.scale (⟨(model.schur.invData.scalar.eval ⟨t, 0⟩).re, 0⟩ : Canonical) schurMat)
           (isHermitian_scale_real schurHerm _)).signCounts =
         (Diagonalization.build
-          (SquareMatrix.Arithmetic.scale (⟨(model.factor.eval ⟨t, 0⟩).re, 0⟩ : Canonical) (rPiece.eval t))
+          (SquareMatrix.Arithmetic.scale (⟨(model.crossing.factor.eval ⟨t, 0⟩).re, 0⟩ : Canonical) (rPiece.eval t))
           (isHermitian_scale_real (rPiece.eval_hermitian model.reducedHermitian t) _)).signCounts :=
       signCounts_eq_of_matrix_eq scaleRel _ _
     rw [hPermCounts, schurSplit, ← schurCountEq, sameScaled, rScaleCount]
   · intro qNeg
     have rScaleCount :
         (Diagonalization.build
-          (SquareMatrix.Arithmetic.scale (⟨(model.factor.eval ⟨t, 0⟩).re, 0⟩ : Canonical) (rPiece.eval t))
+          (SquareMatrix.Arithmetic.scale (⟨(model.crossing.factor.eval ⟨t, 0⟩).re, 0⟩ : Canonical) (rPiece.eval t))
           (isHermitian_scale_real (rPiece.eval_hermitian model.reducedHermitian t) _)).signCounts =
           ⟨rDiag.signCounts.negative, rDiag.signCounts.positive, rDiag.signCounts.zero⟩ :=
       Diagonalization.signCounts_scale_neg (rPiece.eval_hermitian model.reducedHermitian t) qNeg rDiag _
     have sameScaled :
         (Diagonalization.build
-          (SquareMatrix.Arithmetic.scale (⟨(model.invData.scalar.eval ⟨t, 0⟩).re, 0⟩ : Canonical) schurMat)
+          (SquareMatrix.Arithmetic.scale (⟨(model.schur.invData.scalar.eval ⟨t, 0⟩).re, 0⟩ : Canonical) schurMat)
           (isHermitian_scale_real schurHerm _)).signCounts =
         (Diagonalization.build
-          (SquareMatrix.Arithmetic.scale (⟨(model.factor.eval ⟨t, 0⟩).re, 0⟩ : Canonical) (rPiece.eval t))
+          (SquareMatrix.Arithmetic.scale (⟨(model.crossing.factor.eval ⟨t, 0⟩).re, 0⟩ : Canonical) (rPiece.eval t))
           (isHermitian_scale_real (rPiece.eval_hermitian model.reducedHermitian t) _)).signCounts :=
       signCounts_eq_of_matrix_eq scaleRel _ _
     rw [hPermCounts, schurSplit, ← schurCountEq, sameScaled, rScaleCount]
@@ -1192,13 +1254,13 @@ theorem local_jump {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermit
     ((Diagonalization.build (piece.eval lower) (piece.eval_hermitian hermitian lower)).signCounts.negative : Int) -
       ((Diagonalization.build (piece.eval upper) (piece.eval_hermitian hermitian upper)).signCounts.negative : Int) =
       model.signedJump := by
-  have decompLower := model.endpoint_signCounts_decomp lower model.scalarPosLower
-  have decompUpper := model.endpoint_signCounts_decomp upper model.scalarPosUpper
-  have dConst := model.complementClear.signCounts_endpoints
+  have decompLower := model.endpoint_signCounts_decomp lower model.schur.scalarPosLower
+  have decompUpper := model.endpoint_signCounts_decomp upper model.schur.scalarPosUpper
+  have dConst := model.schur.complementClear.signCounts_endpoints
   have rConst := model.reducedClear.signCounts_endpoints
-  have hSigns := model.factorSigns
+  have hSigns := model.crossing.factorSigns
   unfold signedJump upward downward reducedDiag
-  cases hDir : model.factorRising with
+  cases hDir : model.crossing.factorRising with
   | true =>
       rw [hDir] at hSigns
       rw [ite_eq_left rfl, ite_eq_left rfl]
@@ -1225,11 +1287,11 @@ theorem lower_zero_eq_zero {n : Nat} {piece : RawPiece n} {hermitian : Coefficie
     {lower upper : Rational} {ordered : lower ≤ upper}
     (model : TransverseModel piece hermitian lower upper ordered) :
     (Diagonalization.build (piece.eval lower) (piece.eval_hermitian hermitian lower)).signCounts.zero = 0 := by
-  have decomp := model.endpoint_signCounts_decomp lower model.scalarPosLower
-  have dZero := model.complementClear.zero_count_at lower ⟨Basic.le_refl _, ordered⟩
+  have decomp := model.endpoint_signCounts_decomp lower model.schur.scalarPosLower
+  have dZero := model.schur.complementClear.zero_count_at lower ⟨Basic.le_refl _, ordered⟩
   have rZero := model.reducedClear.zero_count_at lower ⟨Basic.le_refl _, ordered⟩
-  have hSigns := model.factorSigns
-  cases hDir : model.factorRising with
+  have hSigns := model.crossing.factorSigns
+  cases hDir : model.crossing.factorRising with
   | true =>
       rw [hDir] at hSigns
       rw [decomp.2 hSigns.1]
@@ -1246,11 +1308,11 @@ theorem upper_zero_eq_zero {n : Nat} {piece : RawPiece n} {hermitian : Coefficie
     {lower upper : Rational} {ordered : lower ≤ upper}
     (model : TransverseModel piece hermitian lower upper ordered) :
     (Diagonalization.build (piece.eval upper) (piece.eval_hermitian hermitian upper)).signCounts.zero = 0 := by
-  have decomp := model.endpoint_signCounts_decomp upper model.scalarPosUpper
-  have dZero := model.complementClear.zero_count_at upper ⟨ordered, Basic.le_refl _⟩
+  have decomp := model.endpoint_signCounts_decomp upper model.schur.scalarPosUpper
+  have dZero := model.schur.complementClear.zero_count_at upper ⟨ordered, Basic.le_refl _⟩
   have rZero := model.reducedClear.zero_count_at upper ⟨ordered, Basic.le_refl _⟩
-  have hSigns := model.factorSigns
-  cases hDir : model.factorRising with
+  have hSigns := model.crossing.factorSigns
+  cases hDir : model.crossing.factorRising with
   | true =>
       rw [hDir] at hSigns
       rw [decomp.1 hSigns.2]

@@ -1,11 +1,11 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.OfFn.Basic
-public import Purelib.Data.List.Membership
+import Purelib.Data.List.Membership
 import Purelib.Data.List.Append
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Normalization.RectangularInverseModels
-import Purelib.Data.Gaussian.Norm.Sum.Basic
+public import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Indexed
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.List.Flatten
@@ -56,7 +56,6 @@ open Purelib.Data.Gaussian
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
 open Purelib.Riemann.Normalization.RectangularInverseModels (Geometry Axis)
 open Purelib.Riemann.Integration
-open Purelib.Riemann.Branches
 open Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions (Interval)
 open Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts (point crossings)
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)

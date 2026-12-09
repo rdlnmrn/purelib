@@ -1,6 +1,6 @@
 module
 public import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-public import Purelib.Approximation.Rational.Segment.Increment
+public import Purelib.Data.Rat.Interval.Increment
 public import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Gaussian.Norm.Coordinates
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -20,7 +20,7 @@ public section
 
 namespace Purelib.Polynomial.Dense.Gaussian.Primitive.Segment.Real
 
-open Purelib.Approximation.Rational
+open Purelib.Data.Rat.Interval.Increment (remove_quadratic)
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction.Order
@@ -114,7 +114,7 @@ theorem increment_lower {coefficient : Basic.CanonicalCoefficients.CoefficientPo
       ring1
     rw [leftIdentity, rightIdentity] at combined
     exact combined
-  exact Segment.Increment.remove_quadratic reading interval linear remainder remainderNonnegative localBound
+  exact remove_quadratic reading interval linear remainder localBound
     firstInside lastInside ordered
 
 end Purelib.Polynomial.Dense.Gaussian.Primitive.Segment.Real

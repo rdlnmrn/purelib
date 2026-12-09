@@ -2,7 +2,7 @@ module
 
 public import Purelib.RationalFunctions.Curve.Canonical.Circle.Logarithm.Period
 public import Purelib.RationalFunctions.Curve.Logarithm.Filling
-public import Purelib.Approximation.Gaussian.Logarithm.Chart.Primitive
+import Purelib.Approximation.Gaussian.Logarithm.Chart.Primitive
 public import Purelib.RationalFunctions.Curve.Canonical.Circle.Logarithm.Prefix
 public import Purelib.Topology.Chain.PathBoundary
 public import Purelib.Geometry.Rational.Plane.Turn.Lifted.Sum

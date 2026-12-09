@@ -497,16 +497,17 @@ public def selectedSource (cell : Fin 2) (request : CertifiedProgram.Request)
   let adopted := CertifiedProgram.Program.Prepared.ofCache program index cache same request.target request.positive fine
   let prepared : CertifiedProgram.Program.Prepared program request :=
     { index := index
-      index_eq := rfl
-      index_ge := Geometric.Search.firstQuarterBelow_ge program.errorScale request.current request.target
       cache := adopted.cache
-      cache_eq := adopted.cache_eq
       radiusSq := adopted.radiusSq
-      radiusSq_eq := adopted.radiusSq_eq
-      radiusSq_nonnegative := adopted.radiusSq_nonnegative
-      radiusSq_accurate := adopted.radiusSq_accurate
-      allowance_accurate := adopted.allowance_accurate
-      center_bounded := adopted.center_bounded }
+      laws :=
+        { index_eq := rfl
+          index_ge := Geometric.Search.firstQuarterBelow_ge program.errorScale request.current request.target
+          cache_eq := adopted.cache_eq
+          radiusSq_eq := adopted.radiusSq_eq
+          radiusSq_nonnegative := adopted.radiusSq_nonnegative
+          radiusSq_accurate := adopted.radiusSq_accurate
+          allowance_accurate := adopted.allowance_accurate
+          center_bounded := adopted.center_bounded } }
   exact ⟨index, ⟨table, rfl⟩, ⟨prepared, rfl⟩⟩
 
 /-- Each retained original program integrates its actual original rational curl with its derived residual. -/

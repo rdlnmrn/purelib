@@ -22,7 +22,6 @@ import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.AreaRequests
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.LiftedBoundary
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.PairedAreaRequests
@@ -41,11 +40,9 @@ import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
 import Purelib.Riemann.Paths.PreparedPathParentCaches
-import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Riemann.RootContinuation.NewtonBandDifferentials
 import Purelib.Riemann.RootContinuation.NewtonPathBudget
 import Purelib.Riemann.RootContinuation.PreparedNewtonBandFamilies
-import Purelib.Riemann.RootContinuation.PreparedNewtonPairedBank
 import Purelib.Riemann.RootContinuation.PreparedNewtonPrimitiveAreaReadback
 import Purelib.Riemann.RootContinuation.RequestedNewtonPrimitiveParents
 import Purelib.Riemann.Topology.NewtonPairedSewnAreaRequests
@@ -105,7 +102,7 @@ on this very annulus. -/
   { sample : RequestedNewtonPrimitiveSide.FullAreaRequest
       (entry.source.outer.band first) (PeriodMatrix.standardDifferential second) genus
       entry.sewn.comparison.left.parents.parents error //
-    Data.Gaussian.Norm.Basic.normSq sample.2.2.2.val.areaValue ≤
+    Data.Gaussian.Norm.Basic.normSq sample.primitive.areaValue ≤
       2 * (error + Comparison.pairedDensityCharge entry.sewn.comparison.left second) }
 
 /-- Acquire the full paired primitive summaries on the exact original annular parent cache, retaining the explicit

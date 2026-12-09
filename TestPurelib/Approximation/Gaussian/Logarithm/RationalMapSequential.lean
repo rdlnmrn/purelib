@@ -18,14 +18,14 @@ variable {curve : RationalCurve} {source : BranchAt curve} {targets : List (Bran
 variable {start stop parameter : Rational} {prepared : Turning.Prepared curve start stop}
 variable {whole : Winding.Comparison prepared.edge parameter}
 variable {word : Word.Oriented prepared.differential source targets}
-variable {strict : ∀ index, (word.sourceIndex index).1 ≠ (word.targetIndex index).1 →
+variable {strict : ∀ index, (word.sourceIndex index).time ≠ (word.targetIndex index).time →
   Cell.Oriented.Strict (word.step index)}
-variable {sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).1}
-variable {targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).1}
+variable {sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).time}
+variable {targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).time}
 
 /-- An arbitrary admitted original word yields the same complete lift as its independent whole scan. -/
 theorem original_word (bank : RestrictionBank prepared whole word strict sourceInside targetInside)
-    (first : source.1 = prepared.edge.start) (last : (terminal word).1 = prepared.edge.stop)
+    (first : source.time = prepared.edge.start) (last : (terminal word).time = prepared.edge.stop)
     (initial : Turn.Lifted parameter) (meeting : initial.direction = whole.traversal.initial.direction) :
     (bank.sequential first last initial meeting).final = (Branch.ofComparison whole initial meeting).final ∧
     (bank.sequential first last initial meeting).final.winding = initial.winding + whole.traversal.crossings :=
@@ -33,8 +33,8 @@ theorem original_word (bank : RestrictionBank prepared whole word strict sourceI
 
 /-- An arbitrary saved word and target retain the computed signed correction and its sound decomposition. -/
 theorem original_correction (bank : RestrictionBank prepared whole word strict sourceInside targetInside)
-    (mapped : bank.MappedWord) (first : source.1 = prepared.edge.start)
-    (last : (terminal word).1 = prepared.edge.stop) {initial : Turn.Lifted parameter}
+    (mapped : bank.MappedWord) (first : source.time = prepared.edge.start)
+    (last : (terminal word).time = prepared.edge.stop) {initial : Turn.Lifted parameter}
     (meeting : initial.direction = whole.traversal.initial.direction)
     (branches : Branch.Mixed.Sequential bank.entries.get word.positions initial)
     (target : Turn.Lifted parameter) (target_eq : target.direction = whole.traversal.terminal.direction) :
@@ -49,7 +49,7 @@ theorem original_correction (bank : RestrictionBank prepared whole word strict s
 
 /-- Equal projected terminal directions allow both zero and nonzero complete-turn corrections. -/
 theorem zero_and_one (bank : RestrictionBank prepared whole word strict sourceInside targetInside)
-    (first : source.1 = prepared.edge.start) (last : (terminal word).1 = prepared.edge.stop)
+    (first : source.time = prepared.edge.start) (last : (terminal word).time = prepared.edge.stop)
     {initial : Turn.Lifted parameter} (meeting : initial.direction = whole.traversal.initial.direction)
     (branches : Branch.Mixed.Sequential bank.entries.get word.positions initial) :
     let target := Turn.Lifted.compose branches.final (Turn.Lifted.integerTurns branches.final.positive 1)

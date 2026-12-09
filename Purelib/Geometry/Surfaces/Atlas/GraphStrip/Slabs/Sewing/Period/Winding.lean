@@ -73,7 +73,7 @@ private theorem sum_map_sub {Item : Type} (items : List Item) (first last : Item
 /-- The stored signed exterior and connection folds give the actual angular coefficients on their original tags. -/
 public theorem rawAngular_tagged (samples : PeriodSamples region metric grid clock spatial) :
     samples.rawAngular = (List.ofFn fun index =>
-      let jet := samples.jets.edges.get index
+      let jet := samples.jetsCache.value.edges.get index
       ClockCell.taggedReading clock.cells
         (weightedAngularCoefficient jet.first jet.second samples.connection grid.density)).sum := by
   rw [samples.rawAngular_eq, samples.rawGeodesic_eq, samples.rawConnection_eq]
@@ -85,8 +85,8 @@ public theorem rawAngular_tagged (samples : PeriodSamples region metric grid clo
   intro index
   change samples.exterior.smooth.get index - samples.exterior.connections.get index = _
   rw [samples.exterior.smooth_eq, samples.exterior.connections_eq]
-  let intrinsic := samples.jets.geodesicCoefficient samples.connection grid index
-  let connection := samples.jets.connectionCoefficient samples.connection grid index
+  let intrinsic := samples.jetsCache.value.geodesicCoefficient samples.connection grid index
+  let connection := samples.jetsCache.value.connectionCoefficient samples.connection grid index
   change ClockCell.taggedReading clock.cells intrinsic - ClockCell.taggedReading clock.cells connection = _
   unfold ClockCell.taggedReading
   refine (sum_map_sub clock.cells _ _).trans (congrArg List.sum (Map.map_congr_left ?_))
@@ -108,7 +108,7 @@ private theorem ofFn_sum_div {count : Nat} (read : Fin count → Rational) (divi
 /-- Quarter normalization acts on the original exterior angular coefficients at the same retained tags. -/
 public theorem rawAngular_div_quarter (samples : PeriodSamples region metric grid clock spatial) :
     samples.rawAngular / grid.read 1 = (List.ofFn fun index =>
-      let jet := samples.jets.edges.get index
+      let jet := samples.jetsCache.value.edges.get index
       ClockCell.taggedReading clock.cells
         (weightedAngularCoefficient jet.first jet.second samples.connection
           (fun value => grid.density value / grid.read 1))).sum := by
@@ -116,7 +116,7 @@ public theorem rawAngular_div_quarter (samples : PeriodSamples region metric gri
   apply congrArg List.sum
   apply OfFn.Basic.ofFn_congr
   intro index
-  let jet := samples.jets.edges.get index
+  let jet := samples.jetsCache.value.edges.get index
   let coefficient := weightedAngularCoefficient jet.first jet.second samples.connection grid.density
   refine (ClockCell.taggedReading_div clock.cells coefficient (grid.read 1)).symm.trans ?_
   apply ClockCell.taggedReading_congr
@@ -130,10 +130,10 @@ public theorem rawAngular_div_quarter (samples : PeriodSamples region metric gri
 /-- The raw corner sum reads the actual adjacent jet ramps at the same original corner tags. -/
 public theorem rawCorners_tagged (samples : PeriodSamples region metric grid clock spatial) :
     samples.rawCorners = (List.ofFn fun index =>
-      ClockCell.taggedReading clock.cells (samples.jets.cornerCoefficient metric grid index)).sum := by
-  have positive : 0 < samples.divisor :=
+      ClockCell.taggedReading clock.cells (samples.jetsCache.value.cornerCoefficient metric grid index)).sum := by
+  have positive : 0 < samples.divisorCache.value :=
     (by decide +kernel : (0 : Rational) < 4).trans_le
-      (samples.divisor_eq.symm ▸ grid.four_le_fullTurnDenominator)
+      (samples.divisorCache.eq.symm ▸ grid.four_le_fullTurnDenominator)
   rw [samples.rawCorners_eq, samples.corners_eq,
     Fraction.Field.div_mul_cancel_of_ne _ _ positive.ne']
   exact congrArg List.sum (OfFn.Basic.ofFn_congr samples.exterior.corners_eq)
@@ -142,18 +142,18 @@ public theorem rawCorners_tagged (samples : PeriodSamples region metric grid clo
 @[expose] public def nativeAngularCoefficient (samples : PeriodSamples region metric grid clock spatial)
     (item : Sum (Fin layout.triangulation.boundary.length) (Fin layout.triangulation.boundary.length)) :
     Rational → Rational :=
-  samples.jets.normalizedAngle samples.connection grid item
+  samples.jetsCache.value.normalizedAngle samples.connection grid item
 
 /-- Read the same original angle occurrence in the actual calibrated curve model. -/
 @[expose] public def calibratedAngularCoefficient (samples : PeriodSamples region metric grid clock spatial)
     (item : Sum (Fin layout.triangulation.boundary.length) (Fin layout.triangulation.boundary.length))
     (time : Rational) : Rational :=
-  ((samples.jets.calibratedSource metric grid item).2.turningCoefficient 1 time).re
+  ((samples.jetsCache.value.calibratedSource metric grid item).2.turningCoefficient 1 time).re
 
 /-- The complete original angle word follows each retained exterior component in its own orientation. -/
 @[expose] public def angleWord (samples : PeriodSamples region metric grid clock spatial) :
     List (Sum (Fin layout.triangulation.boundary.length) (Fin layout.triangulation.boundary.length)) :=
-  samples.jets.angleWord
+  samples.jetsCache.value.angleWord
 
 /-- The same original angle occurrences may be grouped into the two finite scalar folds. -/
 theorem angleWord_permutation (samples : PeriodSamples region metric grid clock spatial) :
@@ -166,7 +166,7 @@ theorem angleWord_permutation (samples : PeriodSamples region metric grid clock 
     Sum (Fin layout.triangulation.boundary.length) (Fin layout.triangulation.boundary.length))
   let both := fun index => [first index, last index]
   let indices := List.ofFn fun index : Fin layout.triangulation.boundary.length => index
-  have original := Permutation.flatMap both samples.jets.boundary.inventory_permutation
+  have original := Permutation.flatMap both samples.jetsCache.value.boundary.inventory_permutation
   rw [Flatten.flatMap_assoc_direct] at original
   have grouped := (Permutation.interleave_maps first last indices).symm
   rw [OfFn.Basic.map_ofFn, OfFn.Basic.map_ofFn] at grouped
@@ -196,7 +196,7 @@ public theorem nativeAngular_tagged (samples : PeriodSamples region metric grid 
   refine order.trans (congrArg ((List.ofFn fun index => read (.inl index)).sum + ·) ?_)
   apply congrArg List.sum
   exact OfFn.Basic.ofFn_congr (fun index => ClockCell.taggedReading_div clock.cells
-    (samples.jets.cornerCoefficient metric grid index) (grid.read 1))
+    (samples.jetsCache.value.cornerCoefficient metric grid index) (grid.read 1))
 
 /-- The framed clock differs from the same native angle word by the sum of its proved tag allowances. -/
 public theorem calibratedAngular_tagged_error_le (samples : PeriodSamples region metric grid clock spatial)
@@ -237,7 +237,8 @@ public theorem winding_error_le (samples : PeriodSamples region metric grid cloc
       (samples.calibratedAngularCoefficient item))).sum -
       (layout.triangulation.eulerCharacteristic : Rational) * (4 * grid.read 1)) ≤ windingError) :
     Fraction.abs (samples.rawAngular + samples.rawCorners -
-      (layout.triangulation.eulerCharacteristic : Rational) * samples.divisor) ≤ 2 * (tagError + windingError) := by
+      (layout.triangulation.eulerCharacteristic : Rational) * samples.divisorCache.value) ≤
+      2 * (tagError + windingError) := by
   let quarter := grid.read 1
   let euler := (layout.triangulation.eulerCharacteristic : Rational)
   let native := samples.rawAngular / quarter + samples.rawCorners / quarter
@@ -250,18 +251,19 @@ public theorem winding_error_le (samples : PeriodSamples region metric grid cloc
   have total : Fraction.abs (native - expected) ≤ tagError + windingError := by
     rw [show native - expected = (native - framed) + (framed - expected) by ring1]
     exact (Bounds.Abs.abs_add_le_direct _ _).trans (Arithmetic.add_le_add_direct nativeError winding)
-  have raw : samples.rawAngular + samples.rawCorners - euler * samples.divisor = quarter * (native - expected) := by
+  have raw : samples.rawAngular + samples.rawCorners - euler * samples.divisorCache.value =
+      quarter * (native - expected) := by
     have first := Fraction.Field.div_mul_cancel_of_ne samples.rawAngular quarter positive.ne'
     have last := Fraction.Field.div_mul_cancel_of_ne samples.rawCorners quarter positive.ne'
     calc
       _ = (samples.rawAngular / quarter) * quarter + (samples.rawCorners / quarter) * quarter -
         euler * (4 * quarter ^ 2) := by
-        rw [first, last, samples.divisor_eq]
+        rw [first, last, samples.divisorCache.eq]
         rfl
       _ = _ := by
         dsimp only [native, expected]
         ring1
-  change Fraction.abs (samples.rawAngular + samples.rawCorners - euler * samples.divisor) ≤ _
+  change Fraction.abs (samples.rawAngular + samples.rawCorners - euler * samples.divisorCache.value) ≤ _
   rw [raw, Bounds.Abs.abs_mul_direct, Bounds.Abs.abs_of_nonnegative positive.le]
   exact (Arithmetic.mul_le_mul_of_nonneg_left_direct total positive.le).trans
     (Arithmetic.mul_le_mul_of_nonneg_right_direct grid.read_one_le_two

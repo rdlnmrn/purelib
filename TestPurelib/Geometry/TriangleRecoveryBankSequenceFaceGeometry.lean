@@ -21,6 +21,7 @@ import Purelib.Geometry.Triangles.BoxRefinement.ProgressDecision
 import Purelib.Geometry.Triangles.BoxRefinement.StrictCrossing
 import Purelib.Geometry.Triangles.AffineCut
 import Purelib.Geometry.Triangles.Containment.Decision
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! Ordinary-import clients of protected face transport. -/
 
@@ -30,7 +31,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.Gaussian
 open Purelib.Geometry.Triangles.BoxRefinement
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 variable {lines : List (Canonical × Canonical)} {triangle : CoordinateTriangle}

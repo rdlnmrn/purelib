@@ -1,6 +1,8 @@
 module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Bounds.Square
+import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Bounds.Abs
 public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
@@ -14,9 +16,9 @@ section
 /-!
 # Gaussian coordinate and squared-norm bounds
 
-Finite rational bounds on the real and imaginary displacements determine a
-bound on their combined Gaussian squared norm, and each squared coordinate is
-bounded by that norm.
+Coordinate displacement bounds determine and are bounded by the combined
+Gaussian squared norm. Strict target-coordinate bounds preserve the signs of
+both original coordinates through their positive products.
 -/
 
 namespace Purelib.Data.Gaussian.Norm.Coordinates
@@ -82,6 +84,48 @@ public theorem im_sub_sq_le_basic_normSq (value center : Basic.Canonical) :
     (value.im - center.im) ^ 2 ≤ Basic.normSq (value - center) := by
   rw [Basic.normSq_eq_canonical]
   exact im_sub_sq_le_normSq value center
+
+end Purelib.Data.Gaussian.Norm.Coordinates
+
+end
+
+public section
+
+namespace Purelib.Data.Gaussian.Norm.Coordinates
+
+open Purelib.Data
+open Purelib.Data.Rat
+
+/-- The real coordinate squared is bounded by the full Gaussian quadrance. -/
+theorem re_sq_le_normSq (value : Gaussian.Basic.Canonical) : value.re ^ 2 ≤ Gaussian.Norm.Basic.normSq value := by
+  change _ ≤ value.re ^ 2 + value.im ^ 2
+  exact (add_zero _).symm.trans_le (Fraction.Order.Arithmetic.add_le_add_direct le_rfl
+    (Fraction.Order.Arithmetic.sq_nonneg_direct _))
+
+/-- Gaussian displacement below both target coordinate squares gives two positive coordinate products.
+
+Each original coordinate displacement square is bounded by the same full
+quadrance. The two strict target bounds then apply the rational product
+law separately, retaining both original Gaussian values and coordinates.
+-/
+theorem products_pos_of_normSq_sub_lt (source target : Gaussian.Basic.Canonical)
+    (realClose : Gaussian.Norm.Basic.normSq (source - target) < target.re ^ 2)
+    (imaginaryClose : Gaussian.Norm.Basic.normSq (source - target) < target.im ^ 2) :
+    0 < source.re * target.re ∧ 0 < source.im * target.im := by
+  have realBound : (source.re - target.re) ^ 2 ≤ Gaussian.Norm.Basic.normSq (source - target) :=
+    (re_sub_sq_le_normSq source target).trans_eq
+      (Gaussian.Norm.Basic.normSq_eq_canonical (source - target)).symm
+  have normRead : Gaussian.Norm.Basic.normSq (source - target) =
+      (source.re - target.re) ^ 2 + (source.im - target.im) ^ 2 := by
+    rewrite [Gaussian.Norm.Basic.normSq, Gaussian.Basic.sub_re, Gaussian.Basic.sub_im]
+    rfl
+  have imaginaryBound : (source.im - target.im) ^ 2 ≤ Gaussian.Norm.Basic.normSq (source - target) :=
+    (show (source.im - target.im) ^ 2 = 0 + (source.im - target.im) ^ 2 by ring1).trans_le
+      ((Fraction.Order.Arithmetic.add_le_add_right_direct
+        (Fraction.Order.Arithmetic.sq_nonneg_direct (source.re - target.re))
+        ((source.im - target.im) ^ 2)).trans_eq normRead.symm)
+  exact ⟨Rat.Bounds.Square.mul_pos_of_sub_sq_lt_right_sq (realBound.trans_lt realClose),
+    Rat.Bounds.Square.mul_pos_of_sub_sq_lt_right_sq (imaginaryBound.trans_lt imaginaryClose)⟩
 
 end Purelib.Data.Gaussian.Norm.Coordinates
 

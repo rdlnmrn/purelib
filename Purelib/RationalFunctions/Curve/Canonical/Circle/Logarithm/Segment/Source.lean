@@ -2,8 +2,8 @@ module
 
 public import Purelib.RationalFunctions.Curve.Canonical.Circle.Logarithm.Segment.Parameter
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Logarithm.Admission
-public import Purelib.Integration.Program.Gaussian.Admission.Reparameterization.Chain
-import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Integration.Program.Gaussian.Admission.Reparameterization.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Source.Affine
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint

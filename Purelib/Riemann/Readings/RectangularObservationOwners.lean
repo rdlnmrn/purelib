@@ -133,17 +133,19 @@ original model cells. -/
     (height : Coordinate) (leftInside : leftBox.yLower ≤ height ∧ height ≤ leftBox.yUpper)
     (rightInside : rightBox.yLower ≤ height ∧ height ≤ rightBox.yUpper) : PairedSegmentPiece leftGeometry rightGeometry
       :=
-  ⟨left.column, left.row, right.column, right.row, ⟨leftBox.xLower, height⟩, ⟨leftBox.xUpper, height⟩,
-    left.refines.contains ⟨le_rfl, leftBox.x_valid, leftInside⟩,
-    left.refines.contains ⟨leftBox.x_valid, le_rfl, leftInside⟩,
-    right.refines.contains (by
-      change rightBox.xLower ≤ leftBox.xLower ∧ leftBox.xLower ≤ rightBox.xUpper ∧ rightBox.yLower ≤ height ∧ height ≤
-        rightBox.yUpper
-      rw [lowerEq]; exact ⟨le_rfl, rightBox.x_valid, rightInside⟩),
-    right.refines.contains (by
-      change rightBox.xLower ≤ leftBox.xUpper ∧ leftBox.xUpper ≤ rightBox.xUpper ∧ rightBox.yLower ≤ height ∧ height ≤
-        rightBox.yUpper
-      rw [upperEq]; exact ⟨rightBox.x_valid, le_rfl, rightInside⟩)⟩
+  ⟨⟨leftBox.xLower, height⟩, ⟨leftBox.xUpper, height⟩,
+    ⟨left.column, left.row,
+      left.refines.contains ⟨le_rfl, leftBox.x_valid, leftInside⟩,
+      left.refines.contains ⟨leftBox.x_valid, le_rfl, leftInside⟩⟩,
+    ⟨right.column, right.row,
+      right.refines.contains (by
+        change rightBox.xLower ≤ leftBox.xLower ∧ leftBox.xLower ≤ rightBox.xUpper ∧ rightBox.yLower ≤ height ∧
+          height ≤ rightBox.yUpper
+        rw [lowerEq]; exact ⟨le_rfl, rightBox.x_valid, rightInside⟩),
+      right.refines.contains (by
+        change rightBox.xLower ≤ leftBox.xUpper ∧ leftBox.xUpper ≤ rightBox.xUpper ∧ rightBox.yLower ≤ height ∧
+          height ≤ rightBox.yUpper
+        rw [upperEq]; exact ⟨rightBox.x_valid, le_rfl, rightInside⟩)⟩⟩
 
 /-- Construct a paired vertical segment using the two original box owners and their common vertical span.
 
@@ -154,17 +156,19 @@ containment in both original model cells. -/
     (horizontal : Coordinate) (leftInside : leftBox.xLower ≤ horizontal ∧ horizontal ≤ leftBox.xUpper)
     (rightInside : rightBox.xLower ≤ horizontal ∧ horizontal ≤ rightBox.xUpper) : PairedSegmentPiece leftGeometry
       rightGeometry :=
-  ⟨left.column, left.row, right.column, right.row, ⟨horizontal, leftBox.yLower⟩, ⟨horizontal, leftBox.yUpper⟩,
-    left.refines.contains ⟨leftInside.1, leftInside.2, le_rfl, leftBox.y_valid⟩,
-    left.refines.contains ⟨leftInside.1, leftInside.2, leftBox.y_valid, le_rfl⟩,
-    right.refines.contains (by
-      change rightBox.xLower ≤ horizontal ∧ horizontal ≤ rightBox.xUpper ∧ rightBox.yLower ≤ leftBox.yLower ∧
-        leftBox.yLower ≤ rightBox.yUpper
-      rw [lowerEq]; exact ⟨rightInside.1, rightInside.2, le_rfl, rightBox.y_valid⟩),
-    right.refines.contains (by
-      change rightBox.xLower ≤ horizontal ∧ horizontal ≤ rightBox.xUpper ∧ rightBox.yLower ≤ leftBox.yUpper ∧
-        leftBox.yUpper ≤ rightBox.yUpper
-      rw [upperEq]; exact ⟨rightInside.1, rightInside.2, rightBox.y_valid, le_rfl⟩)⟩
+  ⟨⟨horizontal, leftBox.yLower⟩, ⟨horizontal, leftBox.yUpper⟩,
+    ⟨left.column, left.row,
+      left.refines.contains ⟨leftInside.1, leftInside.2, le_rfl, leftBox.y_valid⟩,
+      left.refines.contains ⟨leftInside.1, leftInside.2, leftBox.y_valid, le_rfl⟩⟩,
+    ⟨right.column, right.row,
+      right.refines.contains (by
+        change rightBox.xLower ≤ horizontal ∧ horizontal ≤ rightBox.xUpper ∧ rightBox.yLower ≤ leftBox.yLower ∧
+          leftBox.yLower ≤ rightBox.yUpper
+        rw [lowerEq]; exact ⟨rightInside.1, rightInside.2, le_rfl, rightBox.y_valid⟩),
+      right.refines.contains (by
+        change rightBox.xLower ≤ horizontal ∧ horizontal ≤ rightBox.xUpper ∧ rightBox.yLower ≤ leftBox.yUpper ∧
+          leftBox.yUpper ≤ rightBox.yUpper
+        rw [upperEq]; exact ⟨rightInside.1, rightInside.2, rightBox.y_valid, le_rfl⟩)⟩⟩
 
 end Purelib.Riemann.Readings.RectangularObservationOwners.BoxOwner
 

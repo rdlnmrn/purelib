@@ -26,9 +26,8 @@ variable {vertices faces : Nat} {original : Stokes.Triangulation vertices faces}
   {originalPoints : Fin vertices → Vector3 Rational}
 
 set_option genInjectivity false in
-/-- An actual closed-side refinement of its fixed original spatial triangulation. -/
-public structure Stage (original : Stokes.Triangulation vertices faces)
-    (originalPoints : Fin vertices → Vector3 Rational) where
+/-- The current triangulation, gluing, incidence and vertex positions of a plane-cut stage. -/
+public structure StageMesh where
   /-- The current number of bounded vertex positions. -/
   vertexCount : Nat
   /-- The current number of oriented triangles. -/
@@ -41,31 +40,62 @@ public structure Stage (original : Stokes.Triangulation vertices faces)
   incidence : Incidence gluing
   /-- The exact position of each current vertex. -/
   point : Fin vertexCount → Vector3 Rational
+
+set_option genInjectivity false in
+/-- An actual closed-side refinement of its fixed original spatial triangulation. -/
+public structure Stage (original : Stokes.Triangulation vertices faces)
+    (originalPoints : Fin vertices → Vector3 Rational) where
+  /-- The current triangulation, gluing, incidence and vertex positions. -/
+  mesh : StageMesh
   /-- The actual initial face of each current triangle. -/
-  parent : Fin faceCount → Fin faces
+  parent : Fin mesh.faceCount → Fin faces
   /-- Each marked current corner has its original convex weights materialized once. -/
-  coordinates : DependentVector (fun child : Fin faceCount => DependentVector (fun slot : Fin 3 =>
-    Coordinates (faceCorners original originalPoints (parent child)) (faceCorners owner point child slot)))
+  coordinates : DependentVector (fun child : Fin mesh.faceCount => DependentVector (fun slot : Fin 3 =>
+    Coordinates (faceCorners original originalPoints (parent child)) (faceCorners mesh.owner mesh.point child slot)))
   /-- The complete chronological path of original incidence subdivisions. -/
-  path : Subdivision original owner
+  path : Subdivision original mesh.owner
   /-- The number of original boundary occurrences is preserved. -/
-  boundary_eq : owner.boundary.length = original.boundary.length
+  boundary_eq : mesh.owner.boundary.length = original.boundary.length
   /-- Already processed exact planes, most recent first. -/
   planes : List (Plane3 Rational)
   /-- Every current triangle retains a weak side in every preceding exact plane. -/
-  sides : ∀ plane, plane ∈ planes → ∀ child, OnSide plane (faceCorners owner point child)
+  sides : ∀ plane, plane ∈ planes → ∀ child, OnSide plane (faceCorners mesh.owner mesh.point child)
 
 namespace Stage
+
+/-- The current number of bounded vertex positions. -/
+public abbrev vertexCount (stage : Stage original originalPoints) : Nat := stage.mesh.vertexCount
+
+/-- The current number of oriented triangles. -/
+public abbrev faceCount (stage : Stage original originalPoints) : Nat := stage.mesh.faceCount
+
+/-- The actual current ordered triangulation. -/
+public abbrev owner (stage : Stage original originalPoints) :
+    Stokes.Triangulation stage.vertexCount stage.faceCount :=
+  stage.mesh.owner
+
+/-- The actual current gluing and its checked incidence. -/
+public abbrev gluing (stage : Stage original originalPoints) : Gluing stage.owner :=
+  stage.mesh.gluing
+
+/-- The current gluing satisfies the original incidence requirements. -/
+public abbrev incidence (stage : Stage original originalPoints) : Incidence stage.gluing :=
+  stage.mesh.incidence
+
+/-- The exact position of each current vertex. -/
+public abbrev point (stage : Stage original originalPoints) : Fin stage.vertexCount → Vector3 Rational :=
+  stage.mesh.point
 
 /-- Start at the exact original incidence, positions, and corner selector weights. -/
 public def start {gluing : Gluing original} (incidence : Incidence gluing)
     (points : Fin vertices → Vector3 Rational) : Stage original points where
-  vertexCount := vertices
-  faceCount := faces
-  owner := original
-  gluing := gluing
-  incidence := incidence
-  point := points
+  mesh := {
+    vertexCount := vertices
+    faceCount := faces
+    owner := original
+    gluing := gluing
+    incidence := incidence
+    point := points }
   parent := id
   coordinates := DependentVector.ofFn (fun child => DependentVector.ofFn (fun slot =>
     Coordinates.atCorner (faceCorners original points child) slot))
@@ -151,12 +181,13 @@ admitted global side are retained along that same endpoint.
       faceCorners run.triangulation.2.2 point child slot = faceCorners run.triangulation.2.2 run.point child slot :=
     getElem_ofFn run.point _ _
   exact {
-    vertexCount := run.triangulation.1
-    faceCount := run.triangulation.2.1
-    owner := run.triangulation.2.2
-    gluing := run.targetGluing
-    incidence := run.incidence
-    point := point
+    mesh := {
+      vertexCount := run.triangulation.1
+      faceCount := run.triangulation.2.1
+      owner := run.triangulation.2.2
+      gluing := run.targetGluing
+      incidence := run.incidence
+      point := point }
     parent := parent
     coordinates := DependentVector.ofFn (fun child =>
       let source := stage.coordinates.get (run.faceParent child)

@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 public import Purelib.Integration.Partition.Interval.Bisection
 import Purelib.Data.List.Map
 import Purelib.Data.List.Reverse

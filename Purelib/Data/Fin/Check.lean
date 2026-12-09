@@ -8,12 +8,11 @@ section
 public section
 
 /-!
-# Exact replay of integral pairing reductions
+# Certified finite checks and selection
 
-An untrusted producer supplies only oriented unit pivots. Each successful
-stage retains its shear and reduced matrix; invalidity identifies a bad pivot
-or an entry which fails the claimed final normal form. Rejection is only of
-this submitted reduction, not of the existence of another integral basis.
+Universal checks retain either evidence at every original bounded index
+or an actual failing occurrence. Typed selection retains the first complete
+successful test payload or proves rejection at every original index.
 -/
 
 namespace Purelib.Data.Fin
@@ -30,9 +29,6 @@ inductive Check {size : Nat} (predicate : Fin size → Prop) where
 
 constructive_injectivity Check
 
-namespace Check.invalid
-
-end Check.invalid
 namespace Check
 
 open Purelib.Data.Fin.Check in
@@ -50,7 +46,47 @@ satisfy it or the first failing index with its refutation. -/
         | .valid tail => .valid (Purelib.Data.Fin.casesDependent head tail)
       else .invalid 0 head
 
+/-- Decide a finite existential by checking its indices in order until a witness is found. -/
+def decideExists : {size : Nat} → (predicate : Fin size → Prop) → [DecidablePred predicate] →
+    Decidable (∃ index, predicate index)
+  | 0, _, _ => .isFalse (fun ⟨index, _⟩ => Fin.elim0 index)
+  | size + 1, predicate, decision =>
+      match decision 0 with
+      | .isTrue witness => .isTrue ⟨0, witness⟩
+      | .isFalse noHead =>
+          match @decideExists size (fun index => predicate index.succ) (fun index => decision index.succ) with
+          | .isTrue tail => .isTrue (by
+              obtain ⟨index, witness⟩ := tail
+              exact ⟨index.succ, witness⟩)
+          | .isFalse noTail => .isFalse (by
+              intro ⟨index, witness⟩
+              cases index using Purelib.Data.Fin.cases_induction with
+              | first => exact noHead witness
+              | following tail => exact noTail ⟨tail, witness⟩)
+
 end Check
+
+universe u
+
+/-- Inspect original bounded indices for a retained successful payload or reject every original index.
+
+The supplied test runs once at each visited index, from zero upwards.
+Success returns that same complete payload immediately. If every test
+rejects, the original head and tail certificates prove rejection at
+every bounded index, without repeating a test or preparing another value.
+-/
+@[expose] def select : {size : Nat} → {Payload : Fin size → Type u} → {Rejected : Fin size → Prop} →
+    ((index : Fin size) → PSum (Payload index) (Rejected index)) →
+      PSum ((index : Fin size) × Payload index) (∀ index, Rejected index)
+  | 0, _, _, _ => .inr (fun index => Fin.elim0 index)
+  | _ + 1, _, _, test =>
+      match test 0 with
+      | .inl actual => .inl ⟨0, actual⟩
+      | .inr headRejected =>
+          match select (fun index => test index.succ) with
+          | .inl ⟨index, actual⟩ => .inl ⟨index.succ, actual⟩
+          | .inr tailRejected => .inr (casesDependent headRejected tailRejected)
+
 end Purelib.Data.Fin
 
 end

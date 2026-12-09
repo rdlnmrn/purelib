@@ -5,6 +5,7 @@ import Purelib.Geometry.Triangles.BoxRefinement.InteriorDisjoint.Insertion
 import Purelib.Geometry.Triangles.InteriorPoint.Edge
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Strict interiors of bounded edge children
 
@@ -26,7 +27,7 @@ open Purelib.Geometry.Plane.Point.Determinant (positionDeterminant)
 open Purelib.Geometry.Triangles (InteriorPoint)
 open Purelib.Geometry.Triangles.Crossing.Chain (point)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-- The two literal ordered children of a bounded edge split. -/
 @[expose] def edgeFaces (a b c middle : Canonical) : List CoordinateTriangle :=

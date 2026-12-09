@@ -5,17 +5,10 @@ import Purelib.RootIsolation.Progressive.Chamber.Basic
 public import Purelib.RootIsolation.Progressive.Chamber.History
 public import Purelib.RootIsolation.Progressive.Continuation.Basic
 import Purelib.Tactic.Ring
-import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Geometry.Rational.Box.Bounds
-import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Refinement
-import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.RootIsolation.Owner.Family.Basic
 import Purelib.RootIsolation.Owner.Local.Basic
 import Purelib.RootIsolation.Progressive.Chamber.State
@@ -58,34 +51,28 @@ def continuation
   State := Progressive.Chamber.History.ChamberRequestHistory
   initial := .initial
   table := fun history => (chamber.run history).table
-  initial_table := rfl
-  table_degree := fun history => (chamber.run history).table_degree
-  degreeAtLeastTwo := chamber.degreeAtLeastTwo
   box := fun history index => ((chamber.run history).family.owner index).box
-  proper := fun history index =>
-    ((chamber.run history).family.owner index).proper
   clearance := fun history index =>
     ((chamber.run history).family.owner index).clearance
-  rawWindingFour := fun history index =>
-    ((chamber.run history).family.owner index).rawWindingFour
-  refinesInitial := fun history index => (chamber.run history).refinesSeed index
-  pairwiseSeparated := fun history =>
-    (chamber.run history).family.pairwiseSeparated
-  coefficientTarget := fun history epsilon =>
-    (chamber.run history).coefficientTarget epsilon
-  coefficientTarget_pos := fun history _epsilon positive =>
-    (chamber.run history).coefficientTarget_pos positive
-  refine := fun history epsilon positive =>
-    .refine history epsilon positive
-  refine_table := by
-    intro history epsilon positive
-    rfl
-  nested := fun history epsilon positive index =>
-    (chamber.run history).next_nested epsilon positive index
-  strict := fun history epsilon positive index =>
-    (chamber.run history).next_strict epsilon positive index
-  accurate := fun history epsilon positive index =>
-    (chamber.run history).next_accurate epsilon positive index
+  step :=
+    { coefficientTarget := fun history epsilon => (chamber.run history).coefficientTarget epsilon
+      refine := fun history epsilon positive => .refine history epsilon positive }
+  stateLaws :=
+    { initial_table := rfl
+      table_degree := fun history => (chamber.run history).table_degree
+      degreeAtLeastTwo := chamber.degreeAtLeastTwo
+      proper := fun history index => ((chamber.run history).family.owner index).proper
+      rawWindingFour := fun history index => ((chamber.run history).family.owner index).rawWindingFour
+      refinesInitial := fun history index => (chamber.run history).refinesSeed index
+      pairwiseSeparated := fun history => (chamber.run history).family.pairwiseSeparated }
+  refineLaws :=
+    { coefficientTarget_pos := fun history _epsilon positive => (chamber.run history).coefficientTarget_pos positive
+      refine_table := by
+        intro history epsilon positive
+        rfl
+      nested := fun history epsilon positive index => (chamber.run history).next_nested epsilon positive index
+      strict := fun history epsilon positive index => (chamber.run history).next_strict epsilon positive index
+      accurate := fun history epsilon positive index => (chamber.run history).next_accurate epsilon positive index }
 
 end Purelib.RootIsolation.Progressive.Chamber.Basic.SimpleRootChamber
 

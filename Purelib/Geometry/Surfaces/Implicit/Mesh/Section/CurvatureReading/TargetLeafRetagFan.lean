@@ -8,6 +8,7 @@ import Purelib.Data.List.Fold
 import Purelib.Data.List.Map
 import Purelib.Data.List.Rat.Linear
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Exact signed leaf mass from the same original projected source occurrences -/
 
@@ -27,7 +28,7 @@ open Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions (cells)
 open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.ClippedTriangle.Fan (cellArea)
 open Purelib.Geometry.Triangles.ClippedTriangle.Fan.PlanarTarget (orientedFaces signed_cellArea_sum)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)

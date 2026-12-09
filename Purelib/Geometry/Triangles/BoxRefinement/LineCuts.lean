@@ -23,6 +23,7 @@ import Purelib.Data.List.Nodup
 import Purelib.Data.Nat.Subtraction
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Original line cuts and rectangle insertion
 
@@ -52,8 +53,7 @@ open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open Purelib.Topology.Mesh
 open Purelib.Topology.Polygon.Stokes (EdgeReordering OrientedEdge OrientedTriangle pairedEdgeOccurrences)
 open Purelib.Topology.Surface.Sewing
-open Purelib.Integration.Energy
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea coordinateTriangleArea_cyclic)
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Projective.Hermitian (HermitianForm distanceSqForm)
 
@@ -111,6 +111,8 @@ def insertion {query a b c : Point Rational} (weights : LiesOnTriangle.Weights q
       exact weights.secondNonnegative)
     refine .secondThird weights.thirdWeight weights.thirdNonnegative upper ?_
     apply Eq.trans _ weights.readback
+    dsimp only [LiesOnTriangle.Weights.firstWeight, LiesOnTriangle.Weights.secondWeight,
+      LiesOnTriangle.Weights.thirdWeight] at firstZero complement ⊢
     apply Point.ext <;> dsimp only [Affine.affineCombination, Affine.affineCombinationThree] <;>
       rw [complement, firstZero] <;> ring1
   else if secondZero : weights.secondWeight = 0 then
@@ -124,6 +126,8 @@ def insertion {query a b c : Point Rational} (weights : LiesOnTriangle.Weights q
       exact weights.thirdNonnegative)
     refine .thirdFirst weights.firstWeight weights.firstNonnegative upper ?_
     apply Eq.trans _ weights.readback
+    dsimp only [LiesOnTriangle.Weights.firstWeight, LiesOnTriangle.Weights.secondWeight,
+      LiesOnTriangle.Weights.thirdWeight] at secondZero complement ⊢
     apply Point.ext <;> dsimp only [Affine.affineCombination, Affine.affineCombinationThree] <;>
       rw [complement, secondZero] <;> ring1
   else if thirdZero : weights.thirdWeight = 0 then
@@ -137,13 +141,14 @@ def insertion {query a b c : Point Rational} (weights : LiesOnTriangle.Weights q
       exact weights.firstNonnegative)
     refine .firstSecond weights.secondWeight weights.secondNonnegative upper ?_
     apply Eq.trans _ weights.readback
+    dsimp only [LiesOnTriangle.Weights.firstWeight, LiesOnTriangle.Weights.secondWeight,
+      LiesOnTriangle.Weights.thirdWeight] at thirdZero complement ⊢
     apply Point.ext <;> dsimp only [Affine.affineCombination, Affine.affineCombinationThree] <;>
       rw [complement, thirdZero] <;> ring1
   else
-    exact .interior ⟨weights.firstWeight, weights.secondWeight, weights.thirdWeight,
-      lt_of_le_of_ne weights.firstNonnegative (Ne.symm firstZero),
-      lt_of_le_of_ne weights.secondNonnegative (Ne.symm secondZero),
-      lt_of_le_of_ne weights.thirdNonnegative (Ne.symm thirdZero),
+    exact .interior ⟨⟨weights.firstWeight, lt_of_le_of_ne weights.firstNonnegative (Ne.symm firstZero)⟩,
+      ⟨weights.secondWeight, lt_of_le_of_ne weights.secondNonnegative (Ne.symm secondZero)⟩,
+      ⟨weights.thirdWeight, lt_of_le_of_ne weights.thirdNonnegative (Ne.symm thirdZero)⟩,
       weights.normalized, query, weights.readback.symm⟩ rfl
 
 /-- Classify one of the same original box's four ordered corner occurrences. -/
@@ -434,11 +439,11 @@ theorem children_area (parent : CoordinateTriangle) (inserted : Canonical)
   cases position with
   | secondThird time lower upper reading =>
       exact (edge_area_sum parent.second parent.third parent.first inserted time reading).trans
-        (AffineTriangle.coordinateTriangleArea_cyclic
+        (coordinateTriangleArea_cyclic
           parent.first parent.second parent.third)
   | thirdFirst time lower upper reading =>
       exact (edge_area_sum parent.third parent.first parent.second inserted time reading).trans
-        (AffineTriangle.coordinateTriangleArea_cyclic
+        (coordinateTriangleArea_cyclic
           parent.third parent.first parent.second).symm
   | firstSecond time lower upper reading =>
       exact edge_area_sum parent.first parent.second parent.third inserted time reading
@@ -446,6 +451,24 @@ theorem children_area (parent : CoordinateTriangle) (inserted : Canonical)
       dsimp only [children, CoordinateFan.areaSum, coordinateTriangleArea]
       simp only [Fraction.Field.div_eq_mul_inv_direct]
       ring1
+
+namespace DiagonalCrossing
+
+set_option genInjectivity false in
+/-- An original point with a bounded affine parameter on an original segment. -/
+structure SegmentPosition (query first last : Canonical) where
+  /-- Parameter along the original ordered segment. -/
+  time : Rational
+  /-- The parameter has the original closed segment bounds. -/
+  lower : 0 ≤ time
+  /-- The parameter does not exceed the final endpoint. -/
+  upper : time ≤ 1
+  /-- The original affine segment reads back the same query coordinate. -/
+  reading : Affine.affineCombination (1 - time) (point first) time (point last) = point query
+
+constructive_injectivity SegmentPosition
+
+end DiagonalCrossing
 
 set_option genInjectivity false in
 /-- A common bounded point on the two original diagonals of four ordered coordinates.
@@ -457,24 +480,48 @@ permitted; no strict crossing or orientation is asserted by the record.
 structure DiagonalCrossing (a b c d : Canonical) where
   /-- The same actual coordinate on both diagonals. -/
   crossing : Canonical
-  /-- Fraction along the original first-to-third diagonal. -/
-  firstTime : Rational
-  /-- Fraction along the original second-to-fourth diagonal. -/
-  secondTime : Rational
-  /-- The first fraction is nonnegative. -/
-  firstLower : 0 ≤ firstTime
-  /-- The first fraction is at most one. -/
-  firstUpper : firstTime ≤ 1
-  /-- The second fraction is nonnegative. -/
-  secondLower : 0 ≤ secondTime
-  /-- The second fraction is at most one. -/
-  secondUpper : secondTime ≤ 1
-  /-- The retained coordinate is the actual first diagonal point. -/
-  first_eq : point crossing = Affine.affineCombination (1 - firstTime) (point a) firstTime (point c)
-  /-- The same coordinate is the actual second diagonal point. -/
-  second_eq : point crossing = Affine.affineCombination (1 - secondTime) (point b) secondTime (point d)
+  /-- Bounded position along the original first-to-third diagonal. -/
+  first : DiagonalCrossing.SegmentPosition crossing a c
+  /-- Bounded position along the original second-to-fourth diagonal. -/
+  second : DiagonalCrossing.SegmentPosition crossing b d
 
 constructive_injectivity DiagonalCrossing
+
+namespace DiagonalCrossing
+
+/-- Fraction along the original first-to-third diagonal. -/
+abbrev firstTime {a b c d : Canonical} (value : DiagonalCrossing a b c d) : Rational := value.first.time
+
+/-- Fraction along the original second-to-fourth diagonal. -/
+abbrev secondTime {a b c d : Canonical} (value : DiagonalCrossing a b c d) : Rational := value.second.time
+
+/-- The first fraction is nonnegative. -/
+theorem firstLower {a b c d : Canonical} (value : DiagonalCrossing a b c d) : 0 ≤ value.firstTime :=
+  value.first.lower
+
+/-- The first fraction is at most one. -/
+theorem firstUpper {a b c d : Canonical} (value : DiagonalCrossing a b c d) : value.firstTime ≤ 1 :=
+  value.first.upper
+
+/-- The second fraction is nonnegative. -/
+theorem secondLower {a b c d : Canonical} (value : DiagonalCrossing a b c d) : 0 ≤ value.secondTime :=
+  value.second.lower
+
+/-- The second fraction is at most one. -/
+theorem secondUpper {a b c d : Canonical} (value : DiagonalCrossing a b c d) : value.secondTime ≤ 1 :=
+  value.second.upper
+
+/-- The retained coordinate is the actual first diagonal point. -/
+theorem first_eq {a b c d : Canonical} (value : DiagonalCrossing a b c d) :
+    point value.crossing = Affine.affineCombination (1 - value.firstTime) (point a) value.firstTime (point c) :=
+  value.first.reading.symm
+
+/-- The same coordinate is the actual second diagonal point. -/
+theorem second_eq {a b c d : Canonical} (value : DiagonalCrossing a b c d) :
+    point value.crossing = Affine.affineCombination (1 - value.secondTime) (point b) value.secondTime (point d) :=
+  value.second.reading.symm
+
+end DiagonalCrossing
 
 /-- The original box diagonals share their actual affine midpoint.
 
@@ -487,12 +534,12 @@ def DiagonalCrossing.box (box : Box) :
       (Corners.sideStart box 2) (Corners.sideStart box 3) := by
   let midpoint := CoordinateFan.coordinate (Affine.affineCombination (1 - (1 / 2 : Rational))
     (point (Corners.sideStart box 0)) (1 / 2) (point (Corners.sideStart box 2)))
-  refine ⟨midpoint, 1 / 2, 1 / 2, by decide, by decide, by decide, by decide, ?_, ?_⟩
+  refine ⟨midpoint, ⟨1 / 2, by decide, by decide, ?_⟩, ⟨1 / 2, by decide, by decide, ?_⟩⟩
   · apply Point.ext <;> rfl
   · have half : (1 : Rational) - 1 / 2 = 1 / 2 := by decide
     apply Point.ext
-    · change (1 - 1 / 2) * box.xLower + (1 / 2) * box.xUpper =
-        (1 - 1 / 2) * box.xUpper + (1 / 2) * box.xLower
+    · change (1 - 1 / 2) * box.xUpper + (1 / 2) * box.xLower =
+        (1 - 1 / 2) * box.xLower + (1 / 2) * box.xUpper
       rw [half]
       ring1
     · change (1 - 1 / 2) * box.yLower + (1 / 2) * box.yUpper =
@@ -620,7 +667,7 @@ theorem cover {a b c d : Canonical} (crossing : DiagonalCrossing a b c d) (query
       crossing.second_eq).symm
 
 /-- The two ordered diagonal pairs have the same signed coordinate area. -/
-theorem area {a b c d : Canonical} (_crossing : DiagonalCrossing a b c d) :
+theorem area (a b c d : Canonical) :
     CoordinateFan.areaSum [⟨a, b, c⟩, ⟨a, c, d⟩] =
       CoordinateFan.areaSum [⟨a, b, d⟩, ⟨b, c, d⟩] := by
   dsimp only [CoordinateFan.areaSum, coordinateTriangleArea]
@@ -652,9 +699,9 @@ theorem CyclicFace.area {face : CoordinateTriangle} {a b c : Canonical} (cycle :
   · cases same
     rfl
   · cases same
-    exact AffineTriangle.coordinateTriangleArea_cyclic a b c
+    exact coordinateTriangleArea_cyclic a b c
   · cases same
-    exact (AffineTriangle.coordinateTriangleArea_cyclic c a b).symm
+    exact (coordinateTriangleArea_cyclic c a b).symm
 
 /-- Signed coordinate area of one retained face occurrence. -/
 private abbrev faceArea (face : CoordinateTriangle) : Rational :=
@@ -753,10 +800,9 @@ private theorem diagonalPair_cover {a b c d : Canonical} {left right newLeft new
 /-- A cyclically presented diagonal pair has the same signed-area sum after the flip. -/
 private theorem diagonalPair_area {a b c d : Canonical} {left right newLeft newRight : CoordinateTriangle}
     (first : CyclicFace left a b c) (second : CyclicFace right a c d)
-    (newFirst : CyclicFace newLeft a b d) (newSecond : CyclicFace newRight b c d)
-    (crossing : DiagonalCrossing a b c d) :
+    (newFirst : CyclicFace newLeft a b d) (newSecond : CyclicFace newRight b c d) :
     faceArea left + faceArea right = faceArea newLeft + faceArea newRight := by
-  have pair := crossing.area
+  have pair := DiagonalCrossing.area a b c d
   change coordinateTriangleArea a b c + (coordinateTriangleArea a c d + 0) =
     coordinateTriangleArea a b d + (coordinateTriangleArea b c d + 0) at pair
   calc
@@ -802,6 +848,30 @@ private theorem replacePair_area (before between after : List CoordinateTriangle
       rw [retained]
 
 set_option genInjectivity false in
+/-- A cyclic diagonal flip replacing `(left, right)` with `(newLeft, newRight)` through a bounded crossing. -/
+structure DiagonalFlip (left right newLeft newRight : CoordinateTriangle) where
+  /-- First vertex of the shared diagonal quad. -/
+  a : Canonical
+  /-- Second vertex of the quad. -/
+  b : Canonical
+  /-- Third vertex of the quad (opposite endpoint of the original diagonal). -/
+  c : Canonical
+  /-- Fourth vertex of the quad. -/
+  d : Canonical
+  /-- First original face cyclically presents `(a, b, c)`. -/
+  first : CyclicFace left a b c
+  /-- Second original face cyclically presents `(a, c, d)`. -/
+  second : CyclicFace right a c d
+  /-- First replacement face cyclically presents `(a, b, d)`. -/
+  newFirst : CyclicFace newLeft a b d
+  /-- Second replacement face cyclically presents `(b, c, d)`. -/
+  newSecond : CyclicFace newRight b c d
+  /-- Bounded crossing of the original and replacement diagonals. -/
+  crossing : DiagonalCrossing a b c d
+
+constructive_injectivity DiagonalFlip
+
+set_option genInjectivity false in
 /-- An ordered sequence of local insertions, cyclic presentations and flips in one original triangle.
 
 Each insertion replaces one displayed face occurrence; each flip replaces
@@ -823,11 +893,9 @@ inductive Refinement (original : CoordinateTriangle) : List CoordinateTriangle �
       (previous : Refinement original (before ++ old :: after)) :
       Refinement original (before ++ new :: after)
   /-- Flip two displayed cyclic face occurrences through their retained bounded diagonal crossing. -/
-  | flip (before between after : List CoordinateTriangle) (a b c d : Canonical)
+  | flip (before between after : List CoordinateTriangle)
       (left right newLeft newRight : CoordinateTriangle)
-      (first : CyclicFace left a b c) (second : CyclicFace right a c d)
-      (newFirst : CyclicFace newLeft a b d) (newSecond : CyclicFace newRight b c d)
-      (crossing : DiagonalCrossing a b c d)
+      (step : DiagonalFlip left right newLeft newRight)
       (previous : Refinement original (before ++ (left :: (between ++ right :: after)))) :
       Refinement original (before ++ (newLeft :: (between ++ newRight :: after)))
 
@@ -859,14 +927,13 @@ def Refinement.splice {original parent : CoordinateTriangle} {localFaces : List 
         simpa only [List.append_assoc, List.cons_append] using ih
       have next := Refinement.cyclic (before ++ front) (back ++ after) a b c old new first second retained
       simpa only [List.append_assoc, List.cons_append] using next
-  | .flip front between back a b c d left right newLeft newRight first second newFirst newSecond
-      crossing previousLocal => by
+  | .flip front between back left right newLeft newRight step previousLocal => by
       have ih := Refinement.splice previousLocal before after previous
       have retained : Refinement original
           ((before ++ front) ++ (left :: (between ++ right :: (back ++ after)))) := by
         simpa only [List.append_assoc, List.cons_append] using ih
-      have next := Refinement.flip (before ++ front) between (back ++ after) a b c d left right
-        newLeft newRight first second newFirst newSecond crossing retained
+      have next := Refinement.flip (before ++ front) between (back ++ after) left right
+        newLeft newRight step retained
       simpa only [List.append_assoc, List.cons_append] using next
 termination_by structural inner
 
@@ -974,10 +1041,9 @@ theorem Refinement.cover {original : CoordinateTriangle} {faces : List Coordinat
           · exact ⟨face, Membership.mem_append.mpr (.inr (List.Mem.tail _ afterMember)), faceInside⟩
   | cyclic before after a b c old new first second previous ih =>
       exact ih.trans (replaceOne_cover before after old new query ((first.cover query).trans (second.cover query).symm))
-  | flip before between after a b c d left right newLeft newRight first second newFirst newSecond
-      crossing previous ih =>
+  | flip before between after left right newLeft newRight step previous ih =>
       exact ih.trans (replacePair_cover before between after left right newLeft newRight query
-        (diagonalPair_cover first second newFirst newSecond crossing query))
+        (diagonalPair_cover step.first step.second step.newFirst step.newSecond step.crossing query))
 
 /-- A predicate is closed under nonnegative barycentric combinations of three of its points. -/
 abbrev TriangleClosed (predicate : Point Rational → Prop) : Prop :=
@@ -1153,10 +1219,9 @@ theorem Refinement.area {original : CoordinateTriangle} {faces : List Coordinate
       exact same.symm.trans ih
   | cyclic before after a b c old new first second previous ih =>
       exact (replaceOne_area before after old new (first.area.trans second.area.symm)).symm.trans ih
-  | flip before between after a b c d left right newLeft newRight first second newFirst newSecond
-      crossing previous ih =>
+  | flip before between after left right newLeft newRight step previous ih =>
       have same := replacePair_area before between after left right newLeft newRight
-        (diagonalPair_area first second newFirst newSecond crossing)
+        (diagonalPair_area step.first step.second step.newFirst step.newSecond)
       exact same.symm.trans ih
 
 set_option genInjectivity false in
@@ -1400,8 +1465,8 @@ theorem Refinement.vertices {original : CoordinateTriangle} {faces : List Coordi
         intro atOld
         exact ⟨new, List.Mem.head _, second.vertex.mpr (first.vertex.mp atOld)⟩
       simpa only [List.cons_append, List.nil_append] using preserved
-  | flip before between after a b c d left right newLeft newRight first second newFirst newSecond
-      crossing previous ih =>
+  | flip before between after left right newLeft newRight step previous ih =>
+      rcases step with ⟨a, b, c, d, first, second, newFirst, newSecond, _⟩
       have atA : HasVertex (before ++ (newLeft :: (between ++ newRight :: after))) a :=
         ⟨newLeft, Membership.mem_append.mpr (.inr (List.Mem.head _)), newFirst.vertex.mpr (.inl rfl)⟩
       have atB : HasVertex (before ++ (newLeft :: (between ++ newRight :: after))) b :=
@@ -1683,7 +1748,7 @@ theorem children_factor (parent : CoordinateTriangle) (inserted : Canonical)
       change face ∈ ([⟨parent.second, inserted, parent.first⟩,
         ⟨inserted, parent.third, parent.first⟩] : List CoordinateTriangle) at member
       have factors := edge_signed_factors parent.second parent.third parent.first inserted time reading
-      rw [AffineTriangle.coordinateTriangleArea_cyclic parent.first parent.second parent.third] at factors
+      rw [coordinateTriangleArea_cyclic parent.first parent.second parent.third] at factors
       cases member with
       | head => exact ⟨time, lower, factors.1⟩
       | tail _ member =>
@@ -1694,7 +1759,7 @@ theorem children_factor (parent : CoordinateTriangle) (inserted : Canonical)
       change face ∈ ([⟨parent.third, inserted, parent.second⟩,
         ⟨inserted, parent.first, parent.second⟩] : List CoordinateTriangle) at member
       have factors := edge_signed_factors parent.third parent.first parent.second inserted time reading
-      rw [← AffineTriangle.coordinateTriangleArea_cyclic parent.third parent.first parent.second] at factors
+      rw [← coordinateTriangleArea_cyclic parent.third parent.first parent.second] at factors
       cases member with
       | head => exact ⟨time, lower, factors.1⟩
       | tail _ member =>
@@ -1725,7 +1790,6 @@ theorem children_factor (parent : CoordinateTriangle) (inserted : Canonical)
               | head => exact ⟨value.secondWeight, value.secondPositive.le, factors.2.2⟩
               | tail _ impossible => nomatch impossible
 
-
 namespace DiagonalCrossing
 
 /-- Each new diagonal triangle has a bounded factor of the old pair's signed area.
@@ -1751,16 +1815,16 @@ theorem new_factors {a b c d : Canonical} (crossing : DiagonalCrossing a b c d) 
   have newSecond := edge_area_sum d b c p (1 - u) secondReverse.symm
   change coordinateTriangleArea b p a + (coordinateTriangleArea p d a + 0) = _ at newFirst
   change coordinateTriangleArea d p c + (coordinateTriangleArea p b c + 0) = _ at newSecond
-  rw [← AffineTriangle.coordinateTriangleArea_cyclic b p a,
-    AffineTriangle.coordinateTriangleArea_cyclic a p d,
-    AffineTriangle.coordinateTriangleArea_cyclic a b d] at newFirst
-  rw [← AffineTriangle.coordinateTriangleArea_cyclic d p c,
-    AffineTriangle.coordinateTriangleArea_cyclic c p b,
-    ← AffineTriangle.coordinateTriangleArea_cyclic d b c] at newSecond
+  rw [← coordinateTriangleArea_cyclic b p a,
+    coordinateTriangleArea_cyclic a p d,
+    coordinateTriangleArea_cyclic a b d] at newFirst
+  rw [← coordinateTriangleArea_cyclic d p c,
+    coordinateTriangleArea_cyclic c p b,
+    ← coordinateTriangleArea_cyclic d b c] at newSecond
   rw [oldFirst.2, oldSecond.1,
-    ← AffineTriangle.coordinateTriangleArea_cyclic c a b] at newFirst
+    ← coordinateTriangleArea_cyclic c a b] at newFirst
   rw [oldSecond.2, oldFirst.1,
-    ← AffineTriangle.coordinateTriangleArea_cyclic c a b] at newSecond
+    ← coordinateTriangleArea_cyclic c a b] at newSecond
   constructor
   · calc
       _ = (1 - (1 - t)) * coordinateTriangleArea a b c + (t * coordinateTriangleArea a c d + 0) :=
@@ -1815,8 +1879,8 @@ theorem Refinement.factor {original : CoordinateTriangle} {faces : List Coordina
           obtain ⟨factor, nonnegative, area⟩ := ih old (Membership.mem_append.mpr (.inr (List.Mem.head _)))
           exact ⟨factor, nonnegative, (second.area.trans first.area.symm).trans area⟩
         · exact ih face (Membership.mem_append.mpr (.inr (List.Mem.tail _ inAfter)))
-  | flip before between after a b c d left right newLeft newRight first second newFirst newSecond
-      crossing previous ih =>
+  | flip before between after left right newLeft newRight step previous ih =>
+      rcases step with ⟨a, b, c, d, first, second, newFirst, newSecond, crossing⟩
       have leftMember : left ∈ before ++ (left :: (between ++ right :: after)) :=
         Membership.mem_append.mpr (.inr (List.Mem.head _))
       have rightMember : right ∈ before ++ (left :: (between ++ right :: after)) :=
@@ -1873,20 +1937,6 @@ theorem Refinement.factor {original : CoordinateTriangle} {faces : List Coordina
 namespace DiagonalCrossing
 
 set_option genInjectivity false in
-/-- An original point with a bounded affine parameter on an original segment. -/
-structure SegmentPosition (query first last : Canonical) where
-  /-- Parameter along the original ordered segment. -/
-  time : Rational
-  /-- The parameter has the original closed segment bounds. -/
-  lower : 0 ≤ time
-  /-- The parameter does not exceed the final endpoint. -/
-  upper : time ≤ 1
-  /-- The original affine segment reads back the same query coordinate. -/
-  reading : Affine.affineCombination (1 - time) (point first) time (point last) = point query
-
-constructive_injectivity SegmentPosition
-
-set_option genInjectivity false in
 /-- The executable bounded-segment membership decision for the same original coordinates. -/
 inductive SegmentDecision (query first last : Canonical) where
   /-- The computed original segment parameter and coordinate reading. -/
@@ -1913,11 +1963,20 @@ and coincident segments. A rejection excludes every bounded parameter.
               (weights.secondWeight + weights.thirdWeight) := by rw [weights.normalized]
           _ = _ := by ring1
       have upper : t ≤ 1 := Arithmetic.le_of_sub_nonneg_direct (by rw [complement]; exact weights.firstNonnegative)
+      have split (base coordinate : Rational) :
+          base + t * coordinate =
+            base + weights.secondWeight * coordinate + weights.thirdWeight * coordinate := by
+        dsimp only [t]
+        rw [Fraction.Field.mul_comm _ coordinate, Fraction.Field.left_distrib, ← Fraction.Field.add_assoc,
+          Fraction.Field.mul_comm coordinate weights.secondWeight,
+          Fraction.Field.mul_comm coordinate weights.thirdWeight]
       have reading : Affine.affineCombination (1 - t) (point first) t (point last) = point query := by
         apply Eq.trans _ weights.readback
-        apply Point.ext <;> dsimp only [Affine.affineCombination, Affine.affineCombinationThree, t] <;>
-          rw [complement] <;> ring1
-      exact .inside ⟨t, add_nonneg weights.secondNonnegative weights.thirdNonnegative, upper, reading⟩
+        apply Point.ext <;> dsimp only [Affine.affineCombination, Affine.affineCombinationThree] <;>
+          rw [complement, split]
+      have lower := Arithmetic.add_le_add_direct weights.secondNonnegative weights.thirdNonnegative
+      rw [Fraction.Field.zero_add] at lower
+      exact .inside ⟨t, lower, upper, reading⟩
   | .outside reject =>
       exact .outside (fun position => reject (by
         rw [← position.reading]
@@ -1964,14 +2023,14 @@ constructive_injectivity EndpointDecision
 /-- Read an endpoint decision as an actual bounded crossing when an endpoint is found. -/
 @[expose] def EndpointDecision.crossing {a b c d : Canonical} :
     EndpointDecision a b c d → Option (DiagonalCrossing a b c d)
-  | .first position => some ⟨a, 0, position.time, by decide, by decide, position.lower, position.upper,
-      (by apply Point.ext <;> dsimp only [Affine.affineCombination] <;> ring1), position.reading.symm⟩
-  | .third position => some ⟨c, 1, position.time, by decide, by decide, position.lower, position.upper,
-      (by apply Point.ext <;> dsimp only [Affine.affineCombination] <;> ring1), position.reading.symm⟩
-  | .second position => some ⟨b, position.time, 0, position.lower, position.upper, by decide, by decide,
-      position.reading.symm, (by apply Point.ext <;> dsimp only [Affine.affineCombination] <;> ring1)⟩
-  | .fourth position => some ⟨d, position.time, 1, position.lower, position.upper, by decide, by decide,
-      position.reading.symm, (by apply Point.ext <;> dsimp only [Affine.affineCombination] <;> ring1)⟩
+  | .first position => some ⟨a, ⟨0, by decide, by decide,
+      (by apply Point.ext <;> dsimp only [Affine.affineCombination] <;> ring1)⟩, position⟩
+  | .third position => some ⟨c, ⟨1, by decide, by decide,
+      (by apply Point.ext <;> dsimp only [Affine.affineCombination] <;> ring1)⟩, position⟩
+  | .second position => some ⟨b, position, ⟨0, by decide, by decide,
+      (by apply Point.ext <;> dsimp only [Affine.affineCombination] <;> ring1)⟩⟩
+  | .fourth position => some ⟨d, position, ⟨1, by decide, by decide,
+      (by apply Point.ext <;> dsimp only [Affine.affineCombination] <;> ring1)⟩⟩
   | .none _ _ _ _ => Option.none
 
 /-- An empty endpoint search excludes the first endpoint from the other segment. -/
@@ -2070,8 +2129,8 @@ coordinates and proves they differ. Failure concerns the proposed parameters.
                 Affine.affineCombination (1 - secondTime) (point b) secondTime (point d) := by
               rw [same]
               rfl
-            exact .accepted ⟨firstPoint, firstTime, secondTime, firstLower, firstUpper,
-              secondLower, secondUpper, rfl, secondReading⟩ rfl rfl
+            exact .accepted ⟨firstPoint, ⟨firstTime, firstLower, firstUpper, rfl⟩,
+              ⟨secondTime, secondLower, secondUpper, secondReading.symm⟩⟩ rfl rfl
           else
             exact .distinct firstPoint secondPoint firstLower firstUpper secondLower secondUpper rfl rfl same
         else exact .secondAbove secondUpper
@@ -2391,8 +2450,7 @@ same original side and its stored bounded parameter.
 def DiagonalCrossing.SegmentPosition.endpointCrossing {query first last : Canonical}
     (position : DiagonalCrossing.SegmentPosition query first last) (opposite : Canonical) :
     DiagonalCrossing opposite first query last := by
-  refine ⟨query, 1, position.time, by decide, by decide, position.lower, position.upper, ?_,
-    position.reading.symm⟩
+  refine ⟨query, ⟨1, by decide, by decide, ?_⟩, position⟩
   apply Point.ext <;> dsimp only [Affine.affineCombination] <;> ring1
 
 /-- A bounded point on a side gives a zero-area ordered side triangle. -/
@@ -2421,8 +2479,8 @@ def Refinement.boundaryPeel {original : CoordinateTriangle} (before between afte
     (previous : Refinement original (before ++ (left :: (between ++ right :: after)))) :
     Refinement original (before ++ ((⟨apex, first, last⟩ : CoordinateTriangle) ::
       (between ++ (⟨first, middle, last⟩ : CoordinateTriangle) :: after))) :=
-  .flip before between after apex first middle last left right ⟨apex, first, last⟩ ⟨first, middle, last⟩
-    leftCycle rightCycle (.inl rfl) (.inl rfl) (position.endpointCrossing apex) previous
+  .flip before between after left right ⟨apex, first, last⟩ ⟨first, middle, last⟩
+    ⟨apex, first, middle, last, leftCycle, rightCycle, .inl rfl, .inl rfl, position.endpointCrossing apex⟩ previous
 
 set_option genInjectivity false in
 /-- An ordered side chain with each successive middle point bounded by the original first point and its successor.
@@ -2596,9 +2654,9 @@ def Refinement.boundaryFan {original : CoordinateTriangle} (before betweenFirst 
           (⟨c, middle, d⟩ : CoordinateTriangle) :: after)))) := by
   have first : Refinement original ((before ++ ((⟨middle, b, c⟩ : CoordinateTriangle) :: betweenFirst)) ++
       ((⟨a, b, d⟩ : CoordinateTriangle) :: (betweenLast ++ (⟨b, middle, d⟩ : CoordinateTriangle) :: after))) :=
-    .flip (before ++ ((⟨middle, b, c⟩ : CoordinateTriangle) :: betweenFirst)) betweenLast after a b middle d
+    .flip (before ++ ((⟨middle, b, c⟩ : CoordinateTriangle) :: betweenFirst)) betweenLast after
       ⟨middle, a, b⟩ ⟨a, middle, d⟩ ⟨a, b, d⟩ ⟨b, middle, d⟩
-      (.inr (.inr rfl)) (.inl rfl) (.inl rfl) (.inl rfl) crossing (by
+      ⟨a, b, middle, d, .inr (.inr rfl), .inl rfl, .inl rfl, .inl rfl, crossing⟩ (by
         simpa only [List.append_assoc, List.cons_append] using previous)
   have second := Refinement.boundaryPeel before (betweenFirst ++ ((⟨a, b, d⟩ : CoordinateTriangle) :: betweenLast))
     after b c middle d ⟨middle, b, c⟩ ⟨b, middle, d⟩ (.inr (.inr rfl)) (.inl rfl) position (by
@@ -2986,6 +3044,49 @@ theorem LineSequence.leaves_cons {first last : Canonical} {lines : List (Canonic
     {faces : List CoordinateTriangle} (work : LineCuts first last faces)
     (tail : LineSequence lines work.leaves) :
     (LineSequence.cons work tail).leaves = tail.leaves := (rfl)
+
+/-- Prepend a short face list directly without `List.appendTR` reversals. -/
+private def prependFaces : List CoordinateTriangle → List CoordinateTriangle → List CoordinateTriangle
+  | [], rest => rest
+  | head :: tail, rest => head :: prependFaces tail rest
+
+/-- Direct face prepending agrees with standard list append. -/
+private theorem prependFaces_eq : (left right : List CoordinateTriangle) →
+    prependFaces left right = left ++ right
+  | [], _ => rfl
+  | head :: tail, right => congrArg (head :: ·) (prependFaces_eq tail right)
+
+/-- Collect the cached local leaves of one line-cut stage without `List.appendTR` reversals. -/
+def LineCuts.leavesFast {first last : Canonical} {faces : List CoordinateTriangle} :
+    LineCuts first last faces → List CoordinateTriangle
+  | .nil => []
+  | .cons _ localWork tail => prependFaces localWork.val.1 tail.leavesFast
+
+/-- Fast single-stage leaf collection agrees identically with `LineCuts.leaves`. -/
+theorem LineCuts.leavesFast_eq {first last : Canonical} {faces : List CoordinateTriangle}
+    (work : LineCuts first last faces) : work.leavesFast = work.leaves := by
+  induction work with
+  | nil => rfl
+  | cons _ localWork tail ih =>
+      change prependFaces localWork.val.1 tail.leavesFast = localWork.val.1 ++ tail.leaves
+      rw [prependFaces_eq, ih]
+
+/-- Read the final leaves of a line sequence in one pass without materializing intermediate stages. -/
+def LineSequence.leavesFast {lines : List (Canonical × Canonical)} {faces : List CoordinateTriangle} :
+    LineSequence lines faces → List CoordinateTriangle
+  | .nil => faces
+  | .cons work .nil => work.leavesFast
+  | .cons _ (.cons nextWork nextTail) => LineSequence.leavesFast (.cons nextWork nextTail)
+
+/-- Fast final-leaf readback agrees identically with `LineSequence.leaves`. -/
+theorem LineSequence.leavesFast_eq {lines : List (Canonical × Canonical)} {faces : List CoordinateTriangle}
+    (seq : LineSequence lines faces) : seq.leavesFast = seq.leaves := by
+  induction seq with
+  | nil => rfl
+  | cons work tail ih =>
+      cases tail with
+      | nil => exact work.leavesFast_eq
+      | cons nextWork nextTail => exact ih
 
 /-- Successive actual cuts preserve a triangle-closed property of every original face vertex. -/
 theorem LineSequence.preserves {lines : List (Canonical × Canonical)} {faces : List CoordinateTriangle}

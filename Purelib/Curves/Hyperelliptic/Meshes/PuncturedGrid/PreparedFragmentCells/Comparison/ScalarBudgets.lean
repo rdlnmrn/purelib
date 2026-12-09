@@ -109,8 +109,8 @@ face-cache equality transports the step count without acquiring another domain.
 -/
 theorem domain_steps_le : compared.domain.steps ≤
     Face.ScalarBudgets.BranchCellBank.FaceDomainBank.stepsBound domains := by
-  rcases compared with ⟨⟨shared, rfl⟩, acquired, ⟨domain, rfl⟩, split⟩
-  change ((domains.atLocation location).domain acquired.val.entry.sheet).steps ≤ _
+  rcases compared with ⟨_, acquired, _, _, ⟨rfl, _, rfl, _⟩⟩
+  change ((domains.atLocation location).domain acquired.entry.sheet).steps ≤ _
   unfold FaceDomainBank.atLocation
   rw [castFace_steps]
   exact Face.ScalarBudgets.BranchCellBank.FaceDomainBank.get_steps_le domains _ _

@@ -59,6 +59,34 @@ open Purelib.Data.Rat.Fraction
 open Purelib.Data.Rat.Fraction (Rational)
 
 set_option genInjectivity false in
+/-- One independently refined cached ball endpoint of a centre payment.
+
+The original state and cached ball remain indices. The retained refinement and
+witness come from the common channel request and stay possible in both the
+original and refined states while paying the requested semantic allowance.
+-/
+structure CenterRefinement (original : CoherentNamed)
+    (state : original.name.process.State) (ball : Enclosure.Ball)
+    (target : Rational) (positive : 0 < target) where
+  /-- The cached ball belongs to the original retained state. -/
+  ballOriginal : ball = original.name.process.ball state
+  /-- The actual refinement of the retained state. -/
+  refined : original.name.process.State
+  /-- The refinement starts from the retained state. -/
+  refined_eq : refined = original.name.process.refine state
+    (Name.Coherent.Request.channelTarget original target) (Name.Coherent.Request.channelTarget_pos original positive)
+  /-- A possible reading at the refined state. -/
+  value : Purelib.Data.Gaussian.Basic.Canonical
+  /-- The reading is the witness produced at that same refined state. -/
+  value_eq : value = (original.name.process.witness refined).val
+  /-- The reading is possible at its original retained state. -/
+  possible : original.name.process.Possible state value
+  /-- The reading is possible at its actual refined state. -/
+  refinedPossible : original.name.process.Possible refined value
+  /-- The semantic allowance pays the selected target. -/
+  paid : original.coherent.allowance refined < target
+
+set_option genInjectivity false in
 /-- A finite payment comparing two cached balls of the same coherent process.
 
 The original states and balls remain indices. Both witnesses come from actual
@@ -68,40 +96,10 @@ semantic allowances and the squared centre discrepancy are explicitly paid.
 structure CenterPayment (original : CoherentNamed)
     (first last : original.name.process.State) (firstBall lastBall : Enclosure.Ball)
     (target : Rational) (positive : 0 < target) where
-  /-- The first cached ball belongs to the original first state. -/
-  firstOriginal : firstBall = original.name.process.ball first
-  /-- The second cached ball belongs to the original second state. -/
-  lastOriginal : lastBall = original.name.process.ball last
-  /-- The actual refinement of the first state. -/
-  firstRefined : original.name.process.State
-  /-- The first refinement starts from the retained first state. -/
-  firstRefined_eq : firstRefined = original.name.process.refine first
-    (Name.Coherent.Request.channelTarget original target) (Name.Coherent.Request.channelTarget_pos original positive)
-  /-- The actual refinement of the second state. -/
-  lastRefined : original.name.process.State
-  /-- The second refinement starts from the retained second state. -/
-  lastRefined_eq : lastRefined = original.name.process.refine last
-    (Name.Coherent.Request.channelTarget original target) (Name.Coherent.Request.channelTarget_pos original positive)
-  /-- A possible reading at the refined first state. -/
-  firstValue : Purelib.Data.Gaussian.Basic.Canonical
-  /-- The first reading is the witness produced at that same refined state. -/
-  firstValue_eq : firstValue = (original.name.process.witness firstRefined).val
-  /-- A possible reading at the refined second state. -/
-  lastValue : Purelib.Data.Gaussian.Basic.Canonical
-  /-- The second reading is the witness produced at that same refined state. -/
-  lastValue_eq : lastValue = (original.name.process.witness lastRefined).val
-  /-- The first reading is possible at its original retained state. -/
-  firstPossible : original.name.process.Possible first firstValue
-  /-- The second reading is possible at its original retained state. -/
-  lastPossible : original.name.process.Possible last lastValue
-  /-- The first reading is possible at its actual refined state. -/
-  firstRefinedPossible : original.name.process.Possible firstRefined firstValue
-  /-- The second reading is possible at its actual refined state. -/
-  lastRefinedPossible : original.name.process.Possible lastRefined lastValue
-  /-- The first semantic allowance pays the selected target. -/
-  firstPaid : original.coherent.allowance firstRefined < target
-  /-- The second semantic allowance pays the selected target. -/
-  lastPaid : original.coherent.allowance lastRefined < target
+  /-- The independently refined first cached-ball endpoint and its witness. -/
+  firstSide : CenterRefinement original first firstBall target positive
+  /-- The independently refined second cached-ball endpoint and its witness. -/
+  lastSide : CenterRefinement original last lastBall target positive
   /-- The retained centre residual. -/
   residual : Purelib.Data.Gaussian.Basic.Canonical
   /-- The residual is computed from the supplied original cached centres. -/
@@ -160,9 +158,9 @@ def centerPayment (original : CoherentNamed) (first last : original.name.process
   have outer := (Norm.Bounds.normSq_sub_le_via firstBall.center firstWitness.val lastBall.center).trans
     (Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
       (Order.Arithmetic.add_le_add_direct firstDistance inner) (by decide))
-  exact ⟨firstOriginal, lastOriginal, firstRefined, rfl, lastRefined, rfl,
-    firstWitness.val, rfl, lastWitness.val, rfl, firstPossible, lastPossible,
-    firstWitness.property, lastWitness.property, firstPaid, lastPaid, _, rfl, _, rfl, outer⟩
+  exact ⟨⟨firstOriginal, firstRefined, rfl, firstWitness.val, rfl, firstPossible, firstWitness.property, firstPaid⟩,
+    ⟨lastOriginal, lastRefined, rfl, lastWitness.val, rfl, lastPossible, lastWitness.property, lastPaid⟩,
+    _, rfl, _, rfl, outer⟩
 
 /-- The original state at every position of an ordered sum, including its empty tail.
 
@@ -346,12 +344,20 @@ def headEquivalent (head : CoherentNamed) (view : GeometricApproximation)
   exact Eq.ndrec (motive := fun source => Equivalence.Equivalent source
     (Name.Sampling.approximation view.toApproximation.toNamed)) retained same
 
+set_option genInjectivity false in
 /-- An actual ordered tail retains both folds, their comparison and exact original-list identities. -/
-@[expose] def ObservedFold {Index : Type} (heads : Index → CoherentNamed)
-    (views : Index → GeometricApproximation) (word : List Index) :=
-  (value : CoherentNamed) × (geometric : GeometricApproximation) ×
-  {_relation : NamedEquivalent value.name geometric.toApproximation.toNamed //
-    value = sumList (word.map heads) ∧ geometric = geometricList (word.map views)}
+structure ObservedFold {Index : Type} (heads : Index → CoherentNamed)
+    (views : Index → GeometricApproximation) (word : List Index) where
+  /-- The retained ordered coherent sum of the original head bank. -/
+  value : CoherentNamed
+  /-- The retained ordered geometric fold of the supplied finite sampling views. -/
+  geometric : GeometricApproximation
+  /-- The operational comparison between the coherent and geometric folds. -/
+  relation : NamedEquivalent value.name geometric.toApproximation.toNamed
+  /-- The coherent value is the exact ordered sum of the mapped heads. -/
+  value_eq : value = sumList (word.map heads)
+  /-- The geometric stream is the exact ordered fold of the mapped views. -/
+  geometric_eq : geometric = geometricList (word.map views)
 
 /-- Materialize each proper tail once, reading the supplied original heads and finite sampling views. -/
 def observedFold {Index : Type} (heads : Index → CoherentNamed)
@@ -359,16 +365,16 @@ def observedFold {Index : Type} (heads : Index → CoherentNamed)
     (compare : ∀ index, NamedEquivalent (heads index).name (views index).toApproximation.toNamed) :
     (word : List Index) → ObservedFold heads views word
   | [] => ⟨CoherentNamed.Coherence.exact 0, GeometricApproximation.exact 0,
-      ⟨Comparison.geometricZero_equivalent_exact.symm, rfl, rfl⟩⟩
+      Comparison.geometricZero_equivalent_exact.symm, rfl, rfl⟩
   | index :: word =>
       let tail := observedFold heads views compare word
       let head := heads index
       let view := views index
-      let relation := Comparison.coherentAdd_equivalent_geometricAdd head tail.1 view tail.2.1
-        (compare index) tail.2.2.val
-      ⟨CoherentNamed.add head tail.1, view.add tail.2.1, ⟨relation,
-        congrArg (fun value => CoherentNamed.add head value) tail.2.2.property.1,
-        congrArg (fun value => view.add value) tail.2.2.property.2⟩⟩
+      let relation := Comparison.coherentAdd_equivalent_geometricAdd head tail.value view tail.geometric
+        (compare index) tail.relation
+      ⟨CoherentNamed.add head tail.value, view.add tail.geometric, relation,
+        congrArg (fun value => CoherentNamed.add head value) tail.value_eq,
+        congrArg (fun value => view.add value) tail.geometric_eq⟩
 
 /-- Adopt a retained complete observed fold or construct only the missing fold.
 
@@ -426,17 +432,17 @@ def equivalent_geometric_ofHeadComparisons {Index : Type} (heads : Index → Coh
       let tail := observedFold heads views compare word
       let head := heads index
       let view := views index
-      have first : value = CoherentNamed.add head tail.1 :=
-        valueOriginal.trans (congrArg (fun rest => CoherentNamed.add head rest) tail.2.2.property.1).symm
-      have last : geometric = view.add tail.2.1 :=
-        geometricOriginal.trans (congrArg (fun rest => view.add rest) tail.2.2.property.2).symm
+      have first : value = CoherentNamed.add head tail.value :=
+        valueOriginal.trans (congrArg (fun rest => CoherentNamed.add head rest) tail.value_eq).symm
+      have last : geometric = view.add tail.geometric :=
+        geometricOriginal.trans (congrArg (fun rest => view.add rest) tail.geometric_eq).symm
       let before := Eq.ndrec (motive := fun name => NamedEquivalent value.name name)
         (NamedEquivalent.refl value.name) (congrArg (fun selected : CoherentNamed => selected.name) first)
       let after := Eq.ndrec (motive := fun name => NamedEquivalent geometric.toApproximation.toNamed name)
         (NamedEquivalent.refl geometric.toApproximation.toNamed)
         (congrArg (fun selected : GeometricApproximation => selected.toApproximation.toNamed) last)
-      let middle := Comparison.coherentAdd_equivalent_geometricAdd head tail.1 view tail.2.1
-        (compare index) tail.2.2.val
+      let middle := Comparison.coherentAdd_equivalent_geometricAdd head tail.value view tail.geometric
+        (compare index) tail.relation
       before.trans (middle.trans after.symm)
 
 /-- Compare actual supplied whole source and geometric folds without rebuilding either whole object.
@@ -553,12 +559,20 @@ section
 open Purelib.Approximation.Gaussian.Arithmetic
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
 
+set_option genInjectivity false in
 /-- A paired original tail retains both actual folds, their scalar comparison and literal ordered identities. -/
-private def ScaledFold {Index : Type} (source target : Index → CoherentNamed) (factor : CoherentNamed)
-    (word : List Index) :=
-  (first : CoherentNamed) × (last : CoherentNamed) ×
-  {_relation : NamedEquivalent last.name (CoherentNamed.mul factor first).name //
-    first = sumList (word.map source) ∧ last = sumList (word.map target)}
+private structure ScaledFold {Index : Type} (source target : Index → CoherentNamed) (factor : CoherentNamed)
+    (word : List Index) where
+  /-- The retained ordered sum of the source head bank. -/
+  first : CoherentNamed
+  /-- The retained ordered sum of the target head bank. -/
+  last : CoherentNamed
+  /-- The operational comparison between the scaled source fold and the target fold. -/
+  relation : NamedEquivalent last.name (CoherentNamed.mul factor first).name
+  /-- The first fold is the exact ordered sum of the mapped sources. -/
+  first_eq : first = sumList (word.map source)
+  /-- The last fold is the exact ordered sum of the mapped targets. -/
+  last_eq : last = sumList (word.map target)
 
 /-- Construct both actual proper tails once from the same retained head banks and per-occurrence comparisons. -/
 private def scaledFold {Index : Type} (source target : Index → CoherentNamed) (factor : CoherentNamed)
@@ -566,17 +580,17 @@ private def scaledFold {Index : Type} (source target : Index → CoherentNamed) 
     (word : List Index) → ScaledFold source target factor word
   | [] =>
       let zero := CoherentNamed.Coherence.exact 0
-      ⟨zero, zero, ⟨(Mul.coherentMul_zero_right factor).symm, rfl, rfl⟩⟩
+      ⟨zero, zero, (Mul.coherentMul_zero_right factor).symm, rfl, rfl⟩
   | index :: word =>
       let tail := scaledFold source target factor compare word
       let first := source index
       let last := target index
       let relation := (Congruence.coherentAdd_respects last (CoherentNamed.mul factor first)
-        tail.2.1 (CoherentNamed.mul factor tail.1) (compare index) tail.2.2.val).trans
-          (Distributive.coherentMul_add_left factor first tail.1).symm
-      ⟨CoherentNamed.add first tail.1, CoherentNamed.add last tail.2.1, ⟨relation,
-        congrArg (fun value => CoherentNamed.add first value) tail.2.2.property.1,
-        congrArg (fun value => CoherentNamed.add last value) tail.2.2.property.2⟩⟩
+        tail.last (CoherentNamed.mul factor tail.first) (compare index) tail.relation).trans
+          (Distributive.coherentMul_add_left factor first tail.first).symm
+      ⟨CoherentNamed.add first tail.first, CoherentNamed.add last tail.last, relation,
+        congrArg (fun value => CoherentNamed.add first value) tail.first_eq,
+        congrArg (fun value => CoherentNamed.add last value) tail.last_eq⟩
 
 /-- Genuine per-occurrence scalar comparisons derive the relation of two supplied original ordered source folds.
 
@@ -604,18 +618,18 @@ def scaled_ofObservations {Index : Type} (source target : Index → CoherentName
       let tail := scaledFold source target factor compare word
       let sourceHead := source index
       let targetHead := target index
-      have firstEq : first = CoherentNamed.add sourceHead tail.1 :=
-        firstOriginal.trans (congrArg (fun value => CoherentNamed.add sourceHead value) tail.2.2.property.1).symm
-      have lastEq : last = CoherentNamed.add targetHead tail.2.1 :=
-        lastOriginal.trans (congrArg (fun value => CoherentNamed.add targetHead value) tail.2.2.property.2).symm
+      have firstEq : first = CoherentNamed.add sourceHead tail.first :=
+        firstOriginal.trans (congrArg (fun value => CoherentNamed.add sourceHead value) tail.first_eq).symm
+      have lastEq : last = CoherentNamed.add targetHead tail.last :=
+        lastOriginal.trans (congrArg (fun value => CoherentNamed.add targetHead value) tail.last_eq).symm
       let before := Eq.ndrec (motive := fun name => NamedEquivalent last.name name)
         (NamedEquivalent.refl last.name) (congrArg (fun value : CoherentNamed => value.name) lastEq)
       let after := Eq.ndrec (motive := fun name => NamedEquivalent (CoherentNamed.mul factor first).name name)
         (NamedEquivalent.refl (CoherentNamed.mul factor first).name)
         (congrArg (fun value => (CoherentNamed.mul factor value).name) firstEq)
       let middle := (Congruence.coherentAdd_respects targetHead (CoherentNamed.mul factor sourceHead)
-        tail.2.1 (CoherentNamed.mul factor tail.1) (compare index) tail.2.2.val).trans
-          (Distributive.coherentMul_add_left factor sourceHead tail.1).symm
+        tail.last (CoherentNamed.mul factor tail.first) (compare index) tail.relation).trans
+          (Distributive.coherentMul_add_left factor sourceHead tail.first).symm
       before.trans (middle.trans after.symm)
 
 end
@@ -636,30 +650,37 @@ open Purelib.Algebra.Ring
 
 open Purelib.Data.List
 
+set_option genInjectivity false in
 /-- An exact coefficient fold retains its original complete coherent sum and exact signed reading. -/
-private abbrev Coefficients (counts : List Int) :=
-  (total : {value : Int // value = counts.foldr Int.add 0}) × (value : CoherentNamed) ×
-    {_meaning : NamedEquivalent value.name
-      (CoherentNamed.Coherence.exact (total.val : Canonical)).name //
-      value = sumList (counts.map (fun count : Int => CoherentNamed.Coherence.exact (count : Canonical)))}
+private structure Coefficients (counts : List Int) where
+  /-- The cached signed integer total of the coefficient list. -/
+  total : Int
+  /-- The retained total agrees with the right fold of the coefficient list. -/
+  total_eq : total = counts.foldr Int.add 0
+  /-- The retained ordered coherent sum of the exact scalar coefficients. -/
+  value : CoherentNamed
+  /-- The operational equivalence between the coherent sum and the exact total. -/
+  meaning : NamedEquivalent value.name (CoherentNamed.Coherence.exact (total : Canonical)).name
+  /-- The coherent value is the exact ordered sum of the mapped coefficients. -/
+  value_eq : value = sumList (counts.map (fun count : Int => CoherentNamed.Coherence.exact (count : Canonical)))
 
 /-- Construct each exact coefficient proper tail and its cached signed total once using original scalar addition. -/
 private def coefficients : (counts : List Int) → Coefficients counts
-  | [] => ⟨⟨0, rfl⟩, CoherentNamed.Coherence.exact 0, ⟨NamedEquivalent.refl _, rfl⟩⟩
+  | [] => ⟨0, rfl, CoherentNamed.Coherence.exact 0, NamedEquivalent.refl _, rfl⟩
   | head :: tail =>
       let retained := coefficients tail
-      let total := head + retained.1.val
+      let total := head + retained.total
       let first := CoherentNamed.Coherence.exact (head : Canonical)
-      let last := CoherentNamed.Coherence.exact (retained.1.val : Canonical)
-      let actual := CoherentNamed.add first retained.2.1
-      let addition := Exact.exactAdd_named_equivalent (head : Canonical) (retained.1.val : Canonical)
-      let scalar := IntCast.add (R := Canonical) head retained.1.val
+      let last := CoherentNamed.Coherence.exact (retained.total : Canonical)
+      let actual := CoherentNamed.add first retained.value
+      let addition := Exact.exactAdd_named_equivalent (head : Canonical) (retained.total : Canonical)
+      let scalar := IntCast.add (R := Canonical) head retained.total
       let exactSum := Eq.ndrec (motive := fun value : Canonical => NamedEquivalent
         (CoherentNamed.add first last).name (CoherentNamed.Coherence.exact value).name) addition scalar.symm
-      let reading := (Congruence.coherentAdd_respects first first retained.2.1 last
-        (NamedEquivalent.refl _) retained.2.2.val).trans exactSum
-      ⟨⟨total, congrArg (Int.add head) retained.1.property⟩, actual,
-        ⟨reading, congrArg (CoherentNamed.add first) retained.2.2.property⟩⟩
+      let reading := (Congruence.coherentAdd_respects first first retained.value last
+        (NamedEquivalent.refl _) retained.meaning).trans exactSum
+      ⟨total, congrArg (Int.add head) retained.total_eq, actual,
+        reading, congrArg (CoherentNamed.add first) retained.value_eq⟩
 
 /-- Genuine per-head period readings interpret one supplied ordered source fold by its actual signed coefficient sum.
 
@@ -677,17 +698,17 @@ def periods_ofObservations {Index : Type} (heads : Index → CoherentNamed) (cou
       (CoherentNamed.Coherence.exact (((word.map counts).foldl Int.add 0 : Int) : Canonical)) period).name := by
   let retained := coefficients (word.map counts)
   let source := fun index => CoherentNamed.Coherence.exact (counts index : Canonical)
-  have sourceOriginal : retained.2.1 = sumList (word.map source) :=
-    retained.2.2.property.trans (congrArg sumList (Map.map_map
+  have sourceOriginal : retained.value = sumList (word.map source) :=
+    retained.value_eq.trans (congrArg sumList (Map.map_map
       (fun count : Int => CoherentNamed.Coherence.exact (count : Canonical)) counts word))
   let scaled := scaled_ofObservations source heads period
     (fun index => (compare index).trans (Product.Laws.coherentMul_comm (source index) period))
-    word retained.2.1 whole sourceOriginal wholeOriginal
+    word retained.value whole sourceOriginal wholeOriginal
   have rightFold : (word.map counts).foldl Int.add 0 = (word.map counts).foldr Int.add 0 :=
     (Fold.int_foldl_add (word.map counts) 0).trans (by omega0)
-  have count : (word.map counts).foldl Int.add 0 = retained.1.val := rightFold.trans retained.1.property.symm
-  let product := Product.Congruence.coherentMul_respects period period retained.2.1
-    (CoherentNamed.Coherence.exact (retained.1.val : Canonical)) (NamedEquivalent.refl _) retained.2.2.val
+  have count : (word.map counts).foldl Int.add 0 = retained.total := rightFold.trans retained.total_eq.symm
+  let product := Product.Congruence.coherentMul_respects period period retained.value
+    (CoherentNamed.Coherence.exact (retained.total : Canonical)) (NamedEquivalent.refl _) retained.meaning
   let interpreted := scaled.trans (product.trans (Product.Laws.coherentMul_comm period _))
   exact Eq.ndrec (motive := fun actual : Int => NamedEquivalent whole.name
     (CoherentNamed.mul (CoherentNamed.Coherence.exact (actual : Canonical)) period).name) interpreted count.symm
@@ -922,13 +943,24 @@ section Differences
 
 open Purelib.Approximation.Gaussian.Coherent.Additive
 
+set_option genInjectivity false in
 /-- Three original proper tails retain their ordered fold identities and the difference comparison. -/
-private def DifferenceFold {Index : Type} (first last difference : Index → CoherentNamed)
-    (word : List Index) :=
-  (left : CoherentNamed) × (right : CoherentNamed) × (value : CoherentNamed) ×
-  {_relation : NamedEquivalent value.name (CoherentNamed.add left (CoherentNamed.neg right)).name //
-    left = sumList (word.map first) ∧ right = sumList (word.map last) ∧
-      value = sumList (word.map difference)}
+private structure DifferenceFold {Index : Type} (first last difference : Index → CoherentNamed)
+    (word : List Index) where
+  /-- The retained ordered sum of the first head bank. -/
+  left : CoherentNamed
+  /-- The retained ordered sum of the second head bank. -/
+  right : CoherentNamed
+  /-- The retained ordered sum of the difference head bank. -/
+  value : CoherentNamed
+  /-- The operational comparison between the difference fold and the difference of the two operand folds. -/
+  relation : NamedEquivalent value.name (CoherentNamed.add left (CoherentNamed.neg right)).name
+  /-- The left fold is the exact ordered sum of the mapped first heads. -/
+  left_eq : left = sumList (word.map first)
+  /-- The right fold is the exact ordered sum of the mapped second heads. -/
+  right_eq : right = sumList (word.map last)
+  /-- The difference fold is the exact ordered sum of the mapped difference heads. -/
+  value_eq : value = sumList (word.map difference)
 
 /-- Derive the finite difference comparison while constructing each missing proper-tail fold once. -/
 private def differenceFold {Index : Type} (first last difference : Index → CoherentNamed)
@@ -938,26 +970,26 @@ private def differenceFold {Index : Type} (first last difference : Index → Coh
     (word : List Index) → DifferenceFold first last difference word
   | [] =>
       let zero := CoherentNamed.Coherence.exact 0
-      ⟨zero, zero, zero, ⟨(Neg.coherentAdd_neg_right zero).symm, rfl, rfl, rfl⟩⟩
+      ⟨zero, zero, zero, (Neg.coherentAdd_neg_right zero).symm, rfl, rfl, rfl⟩
   | index :: word =>
       let tail := differenceFold first last difference compare word
       let relation := (Congruence.coherentAdd_respects (difference index)
-        (CoherentNamed.add (first index) (CoherentNamed.neg (last index))) tail.2.2.1
-        (CoherentNamed.add tail.1 (CoherentNamed.neg tail.2.1))
+        (CoherentNamed.add (first index) (CoherentNamed.neg (last index))) tail.value
+        (CoherentNamed.add tail.left (CoherentNamed.neg tail.right))
         (compare index (first index) (last index) (difference index) rfl rfl rfl)
-          tail.2.2.2.val).trans
+          tail.relation).trans
           ((coherentAdd_interchange (first index) (CoherentNamed.neg (last index))
-            tail.1 (CoherentNamed.neg tail.2.1)).trans
-              (Congruence.coherentAdd_respects (CoherentNamed.add (first index) tail.1)
-                (CoherentNamed.add (first index) tail.1)
-                (CoherentNamed.add (CoherentNamed.neg (last index)) (CoherentNamed.neg tail.2.1))
-                (CoherentNamed.neg (CoherentNamed.add (last index) tail.2.1))
-                (NamedEquivalent.refl _) (coherentNeg_add (last index) tail.2.1)))
-      ⟨CoherentNamed.add (first index) tail.1, CoherentNamed.add (last index) tail.2.1,
-        CoherentNamed.add (difference index) tail.2.2.1, ⟨relation,
-          congrArg (CoherentNamed.add (first index)) tail.2.2.2.property.1,
-          congrArg (CoherentNamed.add (last index)) tail.2.2.2.property.2.1,
-          congrArg (CoherentNamed.add (difference index)) tail.2.2.2.property.2.2⟩⟩
+            tail.left (CoherentNamed.neg tail.right)).trans
+              (Congruence.coherentAdd_respects (CoherentNamed.add (first index) tail.left)
+                (CoherentNamed.add (first index) tail.left)
+                (CoherentNamed.add (CoherentNamed.neg (last index)) (CoherentNamed.neg tail.right))
+                (CoherentNamed.neg (CoherentNamed.add (last index) tail.right))
+                (NamedEquivalent.refl _) (coherentNeg_add (last index) tail.right)))
+      ⟨CoherentNamed.add (first index) tail.left, CoherentNamed.add (last index) tail.right,
+        CoherentNamed.add (difference index) tail.value, relation,
+          congrArg (CoherentNamed.add (first index)) tail.left_eq,
+          congrArg (CoherentNamed.add (last index)) tail.right_eq,
+          congrArg (CoherentNamed.add (difference index)) tail.value_eq⟩
 
 /-- Compare three supplied ordered folds from genuine per-occurrence difference comparisons.
 
@@ -983,27 +1015,27 @@ def difference_ofObservations {Index : Type} (first last difference : Index → 
       exact (Neg.coherentAdd_neg_right (CoherentNamed.Coherence.exact 0)).symm
   | index :: word => by
       let tail := differenceFold first last difference compare word
-      have leftSame : left = CoherentNamed.add (first index) tail.1 :=
-        leftOriginal.trans (congrArg (CoherentNamed.add (first index)) tail.2.2.2.property.1).symm
-      have rightSame : right = CoherentNamed.add (last index) tail.2.1 :=
-        rightOriginal.trans (congrArg (CoherentNamed.add (last index)) tail.2.2.2.property.2.1).symm
-      have valueSame : value = CoherentNamed.add (difference index) tail.2.2.1 :=
-        valueOriginal.trans (congrArg (CoherentNamed.add (difference index)) tail.2.2.2.property.2.2).symm
+      have leftSame : left = CoherentNamed.add (first index) tail.left :=
+        leftOriginal.trans (congrArg (CoherentNamed.add (first index)) tail.left_eq).symm
+      have rightSame : right = CoherentNamed.add (last index) tail.right :=
+        rightOriginal.trans (congrArg (CoherentNamed.add (last index)) tail.right_eq).symm
+      have valueSame : value = CoherentNamed.add (difference index) tail.value :=
+        valueOriginal.trans (congrArg (CoherentNamed.add (difference index)) tail.value_eq).symm
       cases leftSame
       cases rightSame
       cases valueSame
       exact (Congruence.coherentAdd_respects (difference index)
-        (CoherentNamed.add (first index) (CoherentNamed.neg (last index))) tail.2.2.1
-        (CoherentNamed.add tail.1 (CoherentNamed.neg tail.2.1))
+        (CoherentNamed.add (first index) (CoherentNamed.neg (last index))) tail.value
+        (CoherentNamed.add tail.left (CoherentNamed.neg tail.right))
         (compare index (first index) (last index) (difference index) rfl rfl rfl)
-          tail.2.2.2.val).trans
+          tail.relation).trans
           ((coherentAdd_interchange (first index) (CoherentNamed.neg (last index))
-            tail.1 (CoherentNamed.neg tail.2.1)).trans
-              (Congruence.coherentAdd_respects (CoherentNamed.add (first index) tail.1)
-                (CoherentNamed.add (first index) tail.1)
-                (CoherentNamed.add (CoherentNamed.neg (last index)) (CoherentNamed.neg tail.2.1))
-                (CoherentNamed.neg (CoherentNamed.add (last index) tail.2.1))
-                (NamedEquivalent.refl _) (coherentNeg_add (last index) tail.2.1)))
+            tail.left (CoherentNamed.neg tail.right)).trans
+              (Congruence.coherentAdd_respects (CoherentNamed.add (first index) tail.left)
+                (CoherentNamed.add (first index) tail.left)
+                (CoherentNamed.add (CoherentNamed.neg (last index)) (CoherentNamed.neg tail.right))
+                (CoherentNamed.neg (CoherentNamed.add (last index) tail.right))
+                (NamedEquivalent.refl _) (coherentNeg_add (last index) tail.right)))
 
 end Differences
 
@@ -1029,7 +1061,7 @@ theorem observedFold_nil {Index : Type} (heads : Index → CoherentNamed)
     (compare : ∀ index, NamedEquivalent (heads index).name (views index).toApproximation.toNamed) :
     observedFold heads views compare [] =
       (⟨CoherentNamed.Coherence.exact 0, GeometricApproximation.exact 0,
-        ⟨Geometric.Coherent.Comparison.geometricZero_equivalent_exact.symm, (by rfl), geometricList_nil.symm⟩⟩ :
+        Geometric.Coherent.Comparison.geometricZero_equivalent_exact.symm, (by rfl), geometricList_nil.symm⟩ :
           ObservedFold heads views []) := by rfl
 
 /-- A nonempty retained fold uses the same supplied head, comparison and once-completed original tail. -/
@@ -1041,11 +1073,11 @@ theorem observedFold_cons {Index : Type} (heads : Index → CoherentNamed)
       (let tail := observedFold heads views compare word
        let head := heads index
        let view := views index
-       let relation := Geometric.Coherent.Comparison.coherentAdd_equivalent_geometricAdd head tail.1 view tail.2.1
-         (compare index) tail.2.2.val
-       ⟨CoherentNamed.add head tail.1, view.add tail.2.1, ⟨relation,
-         (by exact congrArg (fun value => CoherentNamed.add head value) tail.2.2.property.1),
-         ((congrArg (fun value => view.add value) tail.2.2.property.2).trans (geometricList_cons _ _).symm)⟩⟩ :
+       let relation := Geometric.Coherent.Comparison.coherentAdd_equivalent_geometricAdd head tail.value view
+         tail.geometric (compare index) tail.relation
+       ⟨CoherentNamed.add head tail.value, view.add tail.geometric, relation,
+         (by exact congrArg (fun value => CoherentNamed.add head value) tail.value_eq),
+         ((congrArg (fun value => view.add value) tail.geometric_eq).trans (geometricList_cons _ _).symm)⟩ :
         ObservedFold heads views (index :: word)) := by rfl
 
 end Purelib.Approximation.Gaussian.Coherent.Additive.Sum
@@ -1061,18 +1093,19 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
 
+set_option genInjectivity false in
 /-- Two original ordered head words retain both whole folds and their completed comparison. -/
-abbrev OutputComparison (source target : List CoherentNamed) :=
-  (first : CoherentNamed) × (last : CoherentNamed) ×
-    { _comparison : NamedEquivalent first.name last.name // first = sumList source ∧ last = sumList target }
-
-/-- The first retained operand reads precisely its original ordered head fold. -/
-theorem OutputComparison.source_eq {source target : List CoherentNamed}
-    (retained : OutputComparison source target) : retained.1 = sumList source := retained.2.2.property.1
-
-/-- The second retained operand reads precisely its independent original ordered head fold. -/
-theorem OutputComparison.target_eq {source target : List CoherentNamed}
-    (retained : OutputComparison source target) : retained.2.1 = sumList target := retained.2.2.property.2
+structure OutputComparison (source target : List CoherentNamed) where
+  /-- The first retained ordered head fold. -/
+  first : CoherentNamed
+  /-- The second retained ordered head fold. -/
+  last : CoherentNamed
+  /-- The completed operational comparison between the two folds. -/
+  comparison : NamedEquivalent first.name last.name
+  /-- The first retained operand reads precisely its original ordered head fold. -/
+  source_eq : first = sumList source
+  /-- The second retained operand reads precisely its independent original ordered head fold. -/
+  target_eq : last = sumList target
 
 /-- Missing joined folds read saved entry heads over an already completed original tail. -/
 theorem foldHeads_original {Cell : Type} (heads : Cell → CoherentNamed) (right : List Cell)
@@ -1152,7 +1185,7 @@ def flattenedHeads {count : Nat} {SourceCell TargetCell : Type}
     (word : List (Fin count)) → OutputComparison ((word.flatMap fun index => source index).map sourceHeads)
       ((word.flatMap fun index => target index).map targetHeads)
   | [] => ⟨CoherentNamed.Coherence.exact 0, CoherentNamed.Coherence.exact 0,
-      ⟨NamedEquivalent.refl _, rfl, rfl⟩⟩
+      NamedEquivalent.refl _, rfl, rfl⟩
   | [index] => by
       have first := Append.append_nil (source index)
       have last := Append.append_nil (target index)
@@ -1162,18 +1195,18 @@ def flattenedHeads {count : Nat} {SourceCell TargetCell : Type}
   | index :: following :: remaining =>
       let kept := rows.get index
       let tails := flattenedHeads source target sourceHeads targetHeads rows (following :: remaining)
-      let first := (source index).foldr (fun cell total => CoherentNamed.add (sourceHeads cell) total) tails.1
-      let last := (target index).foldr (fun cell total => CoherentNamed.add (targetHeads cell) total) tails.2.1
-      have firstOriginal := foldHeads_original sourceHeads _ tails.1 tails.source_eq (source index)
-      have lastOriginal := foldHeads_original targetHeads _ tails.2.1 tails.target_eq (target index)
+      let first := (source index).foldr (fun cell total => CoherentNamed.add (sourceHeads cell) total) tails.first
+      let last := (target index).foldr (fun cell total => CoherentNamed.add (targetHeads cell) total) tails.last
+      have firstOriginal := foldHeads_original sourceHeads _ tails.first tails.source_eq (source index)
+      have lastOriginal := foldHeads_original targetHeads _ tails.last tails.target_eq (target index)
       let firstGrouped := append_ofObservations sourceHeads (source index)
         ((following :: remaining).flatMap fun index => source index)
-        kept.1 tails.1 first kept.source_eq tails.source_eq firstOriginal
+        kept.first tails.first first kept.source_eq tails.source_eq firstOriginal
       let lastGrouped := append_ofObservations targetHeads (target index)
         ((following :: remaining).flatMap fun index => target index)
-        kept.2.1 tails.2.1 last kept.target_eq tails.target_eq lastOriginal
-      ⟨first, last, ⟨firstGrouped.trans ((Congruence.coherentAdd_respects _ _ _ _
-        kept.2.2.val tails.2.2.val).trans lastGrouped.symm), firstOriginal, lastOriginal⟩⟩
+        kept.last tails.last last kept.target_eq tails.target_eq lastOriginal
+      ⟨first, last, firstGrouped.trans ((Congruence.coherentAdd_respects _ _ _ _
+        kept.comparison tails.comparison).trans lastGrouped.symm), firstOriginal, lastOriginal⟩
 
 /-- Flatten original compared head rows while retaining both supplied whole operands.
 
@@ -1196,16 +1229,16 @@ operands; no programme, preparation or observation factory is replayed.
   | [] =>
       let comparison := Eq.ndrec (motive := fun value : CoherentNamed => NamedEquivalent first.name value.name)
         (NamedEquivalent.refl first.name) (firstOriginal.trans lastOriginal.symm)
-      ⟨first, last, ⟨comparison, firstOriginal, lastOriginal⟩⟩
+      ⟨first, last, comparison, firstOriginal, lastOriginal⟩
   | index :: remaining =>
       let kept := rows.get index
       let tails := flattenedHeads source target sourceHeads targetHeads rows remaining
       let before := append_ofObservations sourceHeads (source index) (remaining.flatMap fun index => source index)
-        kept.1 tails.1 first kept.source_eq tails.source_eq firstOriginal
+        kept.first tails.first first kept.source_eq tails.source_eq firstOriginal
       let after := append_ofObservations targetHeads (target index) (remaining.flatMap fun index => target index)
-        kept.2.1 tails.2.1 last kept.target_eq tails.target_eq lastOriginal
-      ⟨first, last, ⟨before.trans ((Congruence.coherentAdd_respects _ _ _ _
-        kept.2.2.val tails.2.2.val).trans after.symm), firstOriginal, lastOriginal⟩⟩
+        kept.last tails.last last kept.target_eq tails.target_eq lastOriginal
+      ⟨first, last, before.trans ((Congruence.coherentAdd_respects _ _ _ _
+        kept.comparison tails.comparison).trans after.symm), firstOriginal, lastOriginal⟩
 
 /-- The head-row constructor retains both supplied complete whole-fold operands literally. -/
 theorem flatMap_ofObservations_original {count : Nat} {SourceCell TargetCell : Type}
@@ -1216,10 +1249,10 @@ theorem flatMap_ofObservations_original {count : Nat} {SourceCell TargetCell : T
     (word : List (Fin count)) (first last : CoherentNamed)
     (firstOriginal : first = sumList ((word.flatMap fun index => source index).map sourceHeads))
     (lastOriginal : last = sumList ((word.flatMap fun index => target index).map targetHeads)) :
-    (flatMap_ofObservations source target sourceHeads targetHeads rows word first last firstOriginal lastOriginal).1 =
-      first ∧
-    (flatMap_ofObservations source target sourceHeads targetHeads rows word first last firstOriginal lastOriginal).2.1 =
-      last := by
+    (flatMap_ofObservations source target sourceHeads targetHeads rows word first last firstOriginal lastOriginal).first
+        = first ∧
+    (flatMap_ofObservations source target sourceHeads targetHeads rows word first last firstOriginal lastOriginal).last
+        = last := by
   cases word <;> exact ⟨rfl, rfl⟩
 
 /-- Compare two supplied original source words after moving their retained first block to the end.
@@ -1260,20 +1293,20 @@ def observed_groups {Cell : Type} {count : Nat}
     (locals : DependentVector (fun row : Fin count => ObservedFold heads views (words row)))
     (word : List (Fin count)) (whole grouped : CoherentNamed)
     (wholeOriginal : whole = sumList ((word.flatMap words).map heads))
-    (groupedOriginal : grouped = sumList (word.map (fun row => (locals.get row).1))) :
+    (groupedOriginal : grouped = sumList (word.map (fun row => (locals.get row).value))) :
     NamedEquivalent whole.name grouped.name := by
   let source := vectorOfFn words
   let target := vectorOfFn (fun row : Fin count => [row])
-  let blocks (row : Fin count) := (locals.get row).1
+  let blocks (row : Fin count) := (locals.get row).value
   let rows : DependentVector (fun row : Fin count => OutputComparison
       ((source row).map heads) ((target row).map blocks)) := .ofFn fun row =>
-    ⟨(locals.get row).1, CoherentNamed.add (locals.get row).1 (CoherentNamed.Coherence.exact 0),
-      ⟨(Add.coherentAdd_zero_right (locals.get row).1).symm,
-        (locals.get row).2.2.property.1.trans
-          (congrArg (fun word : List Cell => sumList (word.map heads))
-            (vectorOfFn_apply words row)).symm,
-        (congrArg (fun word : List (Fin count) => sumList (word.map blocks))
-          (vectorOfFn_apply (fun row : Fin count => [row]) row)).symm⟩⟩
+    ⟨(locals.get row).value, CoherentNamed.add (locals.get row).value (CoherentNamed.Coherence.exact 0),
+      (Add.coherentAdd_zero_right (locals.get row).value).symm,
+      (locals.get row).value_eq.trans
+        (congrArg (fun word : List Cell => sumList (word.map heads))
+          (vectorOfFn_apply words row)).symm,
+      (congrArg (fun word : List (Fin count) => sumList (word.map blocks))
+        (vectorOfFn_apply (fun row : Fin count => [row]) row)).symm⟩
   have sourceWord : word.flatMap (fun row => source row) = word.flatMap words :=
     Flatten.flatMap_congr_direct _ _ word (fun row _ => vectorOfFn_apply _ row)
   have targetWord (selected : List (Fin count)) : selected.flatMap (fun row => target row) = selected := by
@@ -1291,8 +1324,8 @@ def observed_groups {Cell : Type} {count : Nat}
     sourceOriginal targetOriginal
   have outputs := flatMap_ofObservations_original source target heads blocks rows word whole grouped
     sourceOriginal targetOriginal
-  let first := Eq.ndrec (motive := fun head : CoherentNamed => NamedEquivalent head.name retained.2.1.name)
-    retained.2.2.val outputs.1
+  let first := Eq.ndrec (motive := fun head : CoherentNamed => NamedEquivalent head.name retained.last.name)
+    retained.comparison outputs.1
   exact Eq.ndrec (motive := fun head : CoherentNamed => NamedEquivalent whole.name head.name) first outputs.2
 
 end Grouped
@@ -1340,7 +1373,7 @@ def cancelPairs {Index : Type} (heads : Index → CoherentNamed)
     (boundary : ObservedFold heads views boundaryWord)
     (paired : ObservedFold heads views (pairs.flatMap (fun pair => [pair.1, pair.2])))
     (joined : ObservedFold heads views (boundaryWord ++ pairs.flatMap (fun pair => [pair.1, pair.2]))) :
-    NamedEquivalent inventory.1.name boundary.1.name := by
+    NamedEquivalent inventory.value.name boundary.value.name := by
   let first := vectorOfFn (fun index : Fin pairs.length =>
     [(pairs[index.val]'index.isLt).1, (pairs[index.val]'index.isLt).2])
   let last := vectorOfFn (fun _ : Fin pairs.length => ([] : List Index))
@@ -1350,17 +1383,17 @@ def cancelPairs {Index : Type} (heads : Index → CoherentNamed)
       let left := heads (pairs[index.val]'index.isLt).1
       let right := heads (pairs[index.val]'index.isLt).2
       ⟨CoherentNamed.add left (CoherentNamed.add right (CoherentNamed.Coherence.exact 0)),
-        CoherentNamed.Coherence.exact 0, ⟨
-          (Congruence.coherentAdd_respects left left
-            (CoherentNamed.add right (CoherentNamed.Coherence.exact 0)) right
-            (NamedEquivalent.refl _) (Add.coherentAdd_zero_right right)).trans (pairMeanings index),
-          (by rewrite [vectorOfFn_apply]; rfl), (by rewrite [vectorOfFn_apply]; rfl)⟩⟩
-  have firstOriginal : paired.1 = sumList
+        CoherentNamed.Coherence.exact 0,
+        (Congruence.coherentAdd_respects left left
+          (CoherentNamed.add right (CoherentNamed.Coherence.exact 0)) right
+          (NamedEquivalent.refl _) (Add.coherentAdd_zero_right right)).trans (pairMeanings index),
+        (by rewrite [vectorOfFn_apply]; rfl), (by rewrite [vectorOfFn_apply]; rfl)⟩
+  have firstOriginal : paired.value = sumList
       (((List.ofFn (fun index : Fin pairs.length => index)).flatMap fun index => first index).map heads) := by
     have same : (List.ofFn (fun index : Fin pairs.length => index)).flatMap (fun index => first index) =
         pairs.flatMap (fun pair => [pair.1, pair.2]) :=
       (Flatten.flatMap_congr_direct _ _ _ (fun index _ => vectorOfFn_apply _ index)).trans (indexedPairs pairs)
-    exact paired.2.2.property.1.trans (congrArg (fun word => sumList (word.map heads)) same.symm)
+    exact paired.value_eq.trans (congrArg (fun word => sumList (word.map heads)) same.symm)
   have lastOriginal : CoherentNamed.Coherence.exact 0 = sumList
       (((List.ofFn (fun index : Fin pairs.length => index)).flatMap fun index => last index).map heads) := by
     have same := emptyFibers (Cell := Index) (List.ofFn (fun index : Fin pairs.length => index))
@@ -1369,24 +1402,24 @@ def cancelPairs {Index : Type} (heads : Index → CoherentNamed)
       (fun index _ => vectorOfFn_apply _ index)
     exact (congrArg (fun word => sumList (word.map heads)) (readback.trans same)).symm
   let flat := flatMap_ofObservations first last heads heads rows
-    (List.ofFn (fun index : Fin pairs.length => index)) paired.1 (CoherentNamed.Coherence.exact 0)
+    (List.ofFn (fun index : Fin pairs.length => index)) paired.value (CoherentNamed.Coherence.exact 0)
     firstOriginal lastOriginal
-  have pairZero := flat.2.2.val
+  have pairZero := flat.comparison
   have saved := flatMap_ofObservations_original first last heads heads rows
-    (List.ofFn (fun index : Fin pairs.length => index)) paired.1 (CoherentNamed.Coherence.exact 0)
+    (List.ofFn (fun index : Fin pairs.length => index)) paired.value (CoherentNamed.Coherence.exact 0)
     firstOriginal lastOriginal
-  have kept : NamedEquivalent paired.1.name flat.2.1.name :=
-    Eq.mp (congrArg (fun value : CoherentNamed => NamedEquivalent value.name flat.2.1.name) saved.1) pairZero
-  have pairZero : NamedEquivalent paired.1.name (CoherentNamed.Coherence.exact 0).name :=
-    Eq.mp (congrArg (fun value : CoherentNamed => NamedEquivalent paired.1.name value.name) saved.2) kept
-  let reordered := reordering_ofComparisons heads views permutation inventory.1 joined.1
-    inventory.2.1 joined.2.1 inventory.2.2.property.1 joined.2.2.property.1
-    inventory.2.2.property.2 joined.2.2.property.2 inventory.2.2.val joined.2.2.val
+  have kept : NamedEquivalent paired.value.name flat.last.name :=
+    Eq.mp (congrArg (fun value : CoherentNamed => NamedEquivalent value.name flat.last.name) saved.1) pairZero
+  have pairZero : NamedEquivalent paired.value.name (CoherentNamed.Coherence.exact 0).name :=
+    Eq.mp (congrArg (fun value : CoherentNamed => NamedEquivalent paired.value.name value.name) saved.2) kept
+  let reordered := reordering_ofComparisons heads views permutation inventory.value joined.value
+    inventory.geometric joined.geometric inventory.value_eq joined.value_eq
+    inventory.geometric_eq joined.geometric_eq inventory.relation joined.relation
   let appended := append_ofObservations heads boundaryWord (pairs.flatMap (fun pair => [pair.1, pair.2]))
-    boundary.1 paired.1 joined.1 boundary.2.2.property.1 paired.2.2.property.1 joined.2.2.property.1
+    boundary.value paired.value joined.value boundary.value_eq paired.value_eq joined.value_eq
   exact reordered.trans (appended.trans
-    ((Congruence.coherentAdd_respects boundary.1 boundary.1 paired.1 (CoherentNamed.Coherence.exact 0)
-      (NamedEquivalent.refl _) pairZero).trans (Add.coherentAdd_zero_right boundary.1)))
+    ((Congruence.coherentAdd_respects boundary.value boundary.value paired.value (CoherentNamed.Coherence.exact 0)
+      (NamedEquivalent.refl _) pairZero).trans (Add.coherentAdd_zero_right boundary.value)))
 
 end PairCancellation
 

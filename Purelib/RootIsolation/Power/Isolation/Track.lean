@@ -14,8 +14,7 @@ import Purelib.RootIsolation.Track.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
-import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
-import Purelib.Polynomial.Power.Gaussian.Progressive.Coefficients
+import Purelib.Polynomial.Power.Gaussian.Reference
 import Purelib.RootIsolation.Owner.Family.Basic
 import Purelib.RootIsolation.Owner.Family.Transport
 import Purelib.RootIsolation.Owner.Local.Basic
@@ -23,7 +22,7 @@ import Purelib.RootIsolation.State.WindingOne.Basic
 
 open Purelib.RootIsolation.Progressive.Power.Frame
 
-open Purelib.Polynomial.Power.Gaussian.Progressive
+open Purelib.Polynomial.Power.Gaussian
 
 open Purelib.Data
 open Purelib.Polynomial
@@ -72,11 +71,11 @@ original index and reads the same retained initial box. -/
         index).box := by
   let result := isolationResult parameterNonzero degree degreeAtLeastTwo
   let countSame : (Power.Gaussian.rootPolynomial parameter degree).natDegree =
-      (Coefficients.coefficientTable parameter degree).degree :=
+      (Power.Gaussian.reference parameter degree).degree :=
     (Power.Gaussian.rootPolynomial_degree parameter degree).trans
-      (Coefficients.coefficientTable_degree parameter degree).symm
+      (Power.Gaussian.reference_degree parameter degree).symm
   have retained := Owner.Family.Transport.castOwnerFamilyFull_owner_box_target
-    (Coefficients.coefficientTable_polynomial parameter degree).symm
+    (Power.Gaussian.reference_polynomial parameter degree).symm
     countSame (Owner.Family.Basic.OwnerFamily.ofResult result) index
   exact retained.symm
 
@@ -97,11 +96,11 @@ bound; no replacement clearance or new witness is selected. -/
         index).clearance.bound := by
   let result := isolationResult parameterNonzero degree degreeAtLeastTwo
   let countSame : (Power.Gaussian.rootPolynomial parameter degree).natDegree =
-      (Coefficients.coefficientTable parameter degree).degree :=
+      (Power.Gaussian.reference parameter degree).degree :=
     (Power.Gaussian.rootPolynomial_degree parameter degree).trans
-      (Coefficients.coefficientTable_degree parameter degree).symm
+      (Power.Gaussian.reference_degree parameter degree).symm
   have retained := Owner.Family.Transport.castOwnerFamilyFull_owner_clearance_bound_target
-    (Coefficients.coefficientTable_polynomial parameter degree).symm
+    (Power.Gaussian.reference_polynomial parameter degree).symm
     countSame (Owner.Family.Basic.OwnerFamily.ofResult result) index
   exact retained.symm
 

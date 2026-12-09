@@ -1,14 +1,13 @@
 module
-import Purelib.Approximation.Gaussian.Division.Cancellation
+public import Purelib.Approximation.Gaussian.Division.Cancellation
 import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Homogeneous
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Matrix.Operational.Integral.Action
-import Purelib.LinearAlgebra.Matrix.Basic
 
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 import Purelib.Approximation.Gaussian.Name.Arithmetic
 import Purelib.Approximation.Gaussian.Vector.Operational.Basic
@@ -24,7 +23,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product
 open Purelib.Approximation.Matrix.Operational.Integral
 open Purelib.LinearAlgebra.Matrix
-open Purelib.Riemann.Integration
 
 section
 public section
@@ -43,7 +41,7 @@ test; this is not a decision procedure for each particular real word.
 
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
-open Purelib.Riemann.Integration.LegendreModularMonodromy
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 
 /-- Equivalent coherent inputs have equivalent fractional denominators for the same integral matrix.
 
@@ -53,12 +51,12 @@ certificate. -/
     {first second : CoherentNamed} (equivalent : Equivalence.NamedEquivalent
       first.name second.name) :
     Equivalence.NamedEquivalent
-      (LegendreModularMonodromy.fractionalDenominator matrix first).name
-      (LegendreModularMonodromy.fractionalDenominator matrix second).name := by
+      (fractionalDenominator matrix first).name
+      (fractionalDenominator matrix second).name := by
   have rows := Action.matrixAction_respects matrix
     (Homogeneous.fractionalVector_respects equivalent)
-  simpa only [LegendreModularMonodromy.fractionalDenominator,
-    LegendreModularMonodromy.fractionalRow] using rows 0
+  simpa only [fractionalDenominator,
+    fractionalRow] using rows 0
 
 end
 
@@ -73,7 +71,7 @@ and combined denominators have each been prepared at their exact dependent
 names.
 -/
 
-open Purelib.Riemann.Integration.LegendreModularMonodromy
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 
 /-- Productive fractional output is independent of which successful apartification certificate prepared the same exact
 denominator process. -/

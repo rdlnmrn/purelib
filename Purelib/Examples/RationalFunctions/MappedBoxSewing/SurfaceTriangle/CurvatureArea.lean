@@ -6,7 +6,6 @@ import Purelib.Geometry.Surfaces.Triangulation.Face.Radial
 
 public import Purelib.Approximation.Gaussian.Coherent.Additive
 public import Purelib.Approximation.Gaussian.Arithmetic.Neg
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange
 import Purelib.Geometry.Plane.Metric.Connection.Scaled
@@ -17,7 +16,6 @@ import Purelib.Geometry.Plane.Metric.Field.Constant
 import Purelib.Geometry.Plane.Metric.Curvature.Values
 import Purelib.Geometry.Plane.Metric.Euclidean
 import Purelib.Geometry.Plane.Metric.Field
-import Purelib.Geometry.Plane.Metric.Gram
 public import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Point.Vector.Matrix
 public import Purelib.Geometry.Plane.Point.RationalMap
@@ -26,7 +24,6 @@ import Purelib.RationalFunctions.Multivariate.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
 import Purelib.RationalFunctions.Multivariate.Composition.Guarded
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
 public import Purelib.Geometry.Rational.Box.Polynomial.Integral
 public import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Polynomial.Multivariate.Evaluation

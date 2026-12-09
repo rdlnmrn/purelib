@@ -12,6 +12,7 @@ import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Gaussian.NonzeroEvaluation
 
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
+import Purelib.Curves.Superelliptic.Charts.PowerScaling
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Polynomial.Dense.Derivative
@@ -35,6 +36,7 @@ open Purelib
 
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
+open Purelib.Curves.Superelliptic.Charts
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap
 
@@ -213,7 +215,7 @@ def ofModel (preparation : Preparation cap initial)
         rw [HyperellipticReciprocal.polynomial_eval, regular, pow_zero, Data.Gaussian.Basic.mul_one, cap.polynomial_eq]
       have qDerivative : (derivative (HyperellipticReciprocal.polynomial curve)).eval point =
           (derivative cap.polynomial).eval point := by
-        rw [HyperellipticReciprocal.polynomial, regular,
+        rw [HyperellipticReciprocal.polynomial, PowerScaling.radicand, regular,
           derivative_shift_zero, cap.polynomial_eq]
       have factorDerivative : (derivative factor).eval point =
           -(point ^ (HyperellipticReciprocal.reversedDifferential differential).exponent * capSample.inverse.value.eval
@@ -238,7 +240,8 @@ def ofModel (preparation : Preparation cap initial)
         rw [HyperellipticReciprocal.polynomial_eval, branch, pow_one, cap.polynomial_eq]
       have qDerivative : (derivative (HyperellipticReciprocal.polynomial curve)).eval point =
           (derivative cap.polynomial).eval point * point + cap.polynomial.eval point := by
-        rw [HyperellipticReciprocal.polynomial, branch, Derivative.eval_derivative_shift_one, cap.polynomial_eq]
+        rw [HyperellipticReciprocal.polynomial, PowerScaling.radicand, branch,
+          Derivative.eval_derivative_shift_one, cap.polynomial_eq]
       have twiceFactor : capSample.factor.eval point + 2 * point * (derivative capSample.factor).eval point =
           -2 * point ^ (HyperellipticReciprocal.reversedDifferential differential).exponent *
             capSample.inverse.value.eval point := by

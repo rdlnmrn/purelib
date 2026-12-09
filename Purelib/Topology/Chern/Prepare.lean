@@ -1,4 +1,5 @@
 module
+public import Purelib.LinearAlgebra.Matrix.Determinant.Laplace
 
 public import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Norm.Basic
@@ -6,7 +7,7 @@ public import Purelib.Data.Rat.Fraction
 public import Purelib.Data.Rat.Fraction.Order.Basic
 public import Purelib.Data.Vector.Basic
 public import Purelib.LinearAlgebra.Matrix.Blocks
-public import Purelib.LinearAlgebra.Matrix.Determinant.Gaussian
+import Purelib.LinearAlgebra.Matrix.Determinant.Gaussian
 public import Purelib.LinearAlgebra.Matrix.Hermitian
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization
 public import Purelib.LinearAlgebra.Matrix.Hermitian.SignIteration
@@ -434,6 +435,30 @@ a proof for all indices. -/
       | PSum.inl ⟨j, hj⟩ => PSum.inl ⟨(i, j), hj⟩
       | PSum.inr hallJ => False.elim (hnot hallJ)
 
+/-- Multiply an `n × n` matrix by an `n × r` frame matrix, skipping zero and unit entries on the right. -/
+@[expose] def mulSparseRight {n r : Nat} (P : SquareMatrix Canonical n)
+    (E : Rectangular Canonical n r) : Rectangular Canonical n r :=
+  Rectangular.ofFn fun row col =>
+    sumFin fun k =>
+      let v := E k col
+      if v = 0 then 0 else if v = 1 then P row k else P row k * v
+
+/-- `mulSparseRight` computes the exact same matrix product as `Rectangular.mul`. -/
+theorem mulSparseRight_eq_mul {n r : Nat} (P : SquareMatrix Canonical n)
+    (E : Rectangular Canonical n r) : mulSparseRight P E = Rectangular.mul P E := by
+  apply Rectangular.ext
+  intro row col
+  rw [mulSparseRight, Rectangular.ofFn_apply, Rectangular.mul_at]
+  apply sumFin_congr
+  intro k
+  dsimp only
+  by_cases h0 : E k col = 0
+  · rw [ite_eq_left h0, h0, mul_zero]
+  · rw [ite_eq_right h0]
+    by_cases h1 : E k col = 1
+    · rw [ite_eq_left h1, h1, mul_one]
+    · rw [ite_eq_right h1]
+
 /-- Internal cached-table certification helper consuming precomputed `frames`, `linkXTable`,
 and `linkYTable` so every vertex frame and edge link determinant is evaluated once. -/
 @[expose] def prepareFromTables {g : Grid} {n r : Nat}
@@ -443,8 +468,9 @@ and `linkYTable` so every vertex frame and edge link determinant is evaluated on
     (hY : ∀ i j, (linkYTable.get i).get j = linkDet (frames i j) (frames i (g.nextY j))) :
     PrepareOutcome g n r :=
   match checkAllGrid g (fun i j =>
-      ∀ a : Fin r, 0 < ((Diagonalization.build (gramRect (frames i j))
-        (gramRect_isHermitian (frames i j))).diagonal a a).re) with
+      let diag := (Diagonalization.build (gramRect (frames i j))
+        (gramRect_isHermitian (frames i j))).diagonal
+      ∀ a : Fin r, 0 < (diag a a).re) with
   | PSum.inl ⟨⟨i, j⟩, _⟩ => .invalid (.degenerateGram i j)
   | PSum.inr hGram =>
       match checkAllGrid g (fun i j => (linkXTable.get i).get j ≠ 0) with
@@ -518,7 +544,7 @@ from a gapped bivariate Bloch `Symbol n` using Roberts rational matrix-sign iter
       let hz₂ := mesh.zY_unit j
       let it := SignIteration.iterate (H.eval z₁ z₂) (H.hermitian z₁ z₂ hz₁ hz₂)
         hc hgapPos (hGap z₁ z₂ hz₁ hz₂) (eval_action_upper H hz₁ hz₂) extraSteps
-      Rectangular.mul it.proj (probes i j)
+      mulSparseRight it.proj (probes i j)
   prepareFromTable framesTable
 
 /-! ## Intrinsic invariance theorems (probes, depth, mesh, homotopy, direct sum) -/

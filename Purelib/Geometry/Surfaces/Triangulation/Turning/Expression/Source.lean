@@ -464,22 +464,30 @@ def total_period (period : CoherentNamed)
     vertexGeometricOriginal blockGeometricOriginal reading readingOriginal
     (Additive.Multiple.intMultiple owner.eulerCharacteristic period) normalized
 
+set_option genInjectivity false in
 /-- Original vertex readings retain one materialized entry per vertex and their same actual total fold.
 
 Each entry is indexed by its original vertex-contribution expression. The
 actual whole reading stores both its literal source-expression equation and
 its literal fold equation; its genuine Euler comparison is separate data.
 -/
-abbrev VertexReadings :=
-  (vertices : {bank : VectorData CoherentNamed vertexCount // ∀ vertex, bank vertex =
+structure VertexReadings where
+  /-- The materialized bank of per-vertex source readings. -/
+  vertices : VectorData CoherentNamed vertexCount
+  /-- Every entry reads its original vertex-contribution expression. -/
+  vertices_eq : ∀ vertex, vertices vertex =
     sourceReading (realization := realization) halfUnit heads
-      (Expression.vertexContribution (orders := orders) vertex)}) ×
-  (reading : CoherentNamed) ×
-  {_meaning : NamedEquivalent reading.name
-    (CoherentNamed.Coherence.exact (owner.eulerCharacteristic : Canonical)).name //
-    reading = sourceReading (realization := realization) halfUnit heads
-      (Expression.totalContribution (orders := orders)) ∧
-      reading = Additive.Sum.sumList (List.ofFn fun vertex => vertices.val vertex)}
+      (Expression.vertexContribution (orders := orders) vertex)
+  /-- The actual total source fold over all vertices. -/
+  reading : CoherentNamed
+  /-- The genuine Euler comparison of the retained total source reading. -/
+  meaning : NamedEquivalent reading.name
+    (CoherentNamed.Coherence.exact (owner.eulerCharacteristic : Canonical)).name
+  /-- The retained total reading equals the literal total source expression. -/
+  reading_eq : reading = sourceReading (realization := realization) halfUnit heads
+    (Expression.totalContribution (orders := orders))
+  /-- The retained total reading equals the ordered fold of the materialized vertex bank. -/
+  reading_fold_eq : reading = Additive.Sum.sumList (List.ofFn fun vertex => vertices vertex)
 
 /-- Materialize original vertex source readings once and derive their same whole fold from genuine local units.
 
@@ -514,7 +522,7 @@ def vertexReadings (halfMeaning : NamedEquivalent halfUnit.name (CoherentNamed.C
   let meaning := total halfUnit heads halfMeaning faceMeaning enumeration views viewOriginal vertexFold blockFold
     vertexGeometric blockGeometric vertexOriginal blockOriginal vertexGeometricOriginal blockGeometricOriginal
     reading readingOriginal
-  exact ⟨⟨vertices, entryOriginal⟩, reading, ⟨meaning, readingOriginal, rfl⟩⟩
+  exact ⟨vertices, entryOriginal, reading, meaning, readingOriginal, rfl⟩
 
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
 
@@ -537,8 +545,8 @@ def corner_inventory {vertexCount faceCount : Nat} {owner : Stokes.Triangulation
     (defectOriginal : defect = CoherentNamed.add
       (Additive.Multiple.intMultiple
         (2 * (surface.interiorVertices.length : Int) + (surface.boundaryVertices.length : Int)) halfUnit)
-      (CoherentNamed.neg vertexFold.1))
-    (excessOriginal : excess = CoherentNamed.add faceFold.1
+      (CoherentNamed.neg vertexFold.value))
+    (excessOriginal : excess = CoherentNamed.add faceFold.value
       (Additive.Multiple.intMultiple (-(faceCount : Int)) halfUnit))
     (totalOriginal : total = CoherentNamed.add defect excess) :
     NamedEquivalent total.name (Additive.Multiple.intMultiple (2 * owner.eulerCharacteristic) halfUnit).name := by
@@ -546,26 +554,26 @@ def corner_inventory {vertexCount faceCount : Nat} {owner : Stokes.Triangulation
   rewrite [enumeration.faces_eq] at order
   have actualOrder := order.trans (Corner.enumeration_faceBlocks owner)
   let corners := Additive.Sum.reordering_ofComparisons heads views actualOrder
-    vertexFold.1 faceFold.1 vertexFold.2.1 faceFold.2.1
-    vertexFold.2.2.property.1 faceFold.2.2.property.1
-    vertexFold.2.2.property.2 faceFold.2.2.property.2 vertexFold.2.2.val faceFold.2.2.val
+    vertexFold.value faceFold.value vertexFold.geometric faceFold.geometric
+    vertexFold.value_eq faceFold.value_eq
+    vertexFold.geometric_eq faceFold.geometric_eq vertexFold.relation faceFold.relation
   let units := Additive.Multiple.intMultiple
     (2 * (surface.interiorVertices.length : Int) + (surface.boundaryVertices.length : Int)) halfUnit
-  let negative := CoherentNamed.neg vertexFold.1
+  let negative := CoherentNamed.neg vertexFold.value
   let faceUnits := Additive.Multiple.intMultiple (-(faceCount : Int)) halfUnit
   let zero := CoherentNamed.Coherence.exact 0
   let replace := Congruence.coherentAdd_respects (CoherentNamed.add units negative)
-    (CoherentNamed.add units negative) (CoherentNamed.add faceFold.1 faceUnits)
-    (CoherentNamed.add vertexFold.1 faceUnits) (NamedEquivalent.refl _)
-    (Congruence.coherentAdd_respects faceFold.1 vertexFold.1 faceUnits faceUnits corners.symm
+    (CoherentNamed.add units negative) (CoherentNamed.add faceFold.value faceUnits)
+    (CoherentNamed.add vertexFold.value faceUnits) (NamedEquivalent.refl _)
+    (Congruence.coherentAdd_respects faceFold.value vertexFold.value faceUnits faceUnits corners.symm
       (NamedEquivalent.refl _))
-  let cancel := (Add.coherentAdd_assoc negative vertexFold.1 faceUnits).symm.trans
-    ((Congruence.coherentAdd_respects (CoherentNamed.add negative vertexFold.1) zero
-      faceUnits faceUnits (Neg.coherentAdd_neg_left vertexFold.1) (NamedEquivalent.refl _)).trans
+  let cancel := (Add.coherentAdd_assoc negative vertexFold.value faceUnits).symm.trans
+    ((Congruence.coherentAdd_respects (CoherentNamed.add negative vertexFold.value) zero
+      faceUnits faceUnits (Neg.coherentAdd_neg_left vertexFold.value) (NamedEquivalent.refl _)).trans
         (Add.coherentAdd_zero_left faceUnits))
-  let remove := (Add.coherentAdd_assoc units negative (CoherentNamed.add vertexFold.1 faceUnits)).trans
+  let remove := (Add.coherentAdd_assoc units negative (CoherentNamed.add vertexFold.value faceUnits)).trans
     (Congruence.coherentAdd_respects units units (CoherentNamed.add negative
-      (CoherentNamed.add vertexFold.1 faceUnits)) faceUnits (NamedEquivalent.refl _) cancel)
+      (CoherentNamed.add vertexFold.value faceUnits)) faceUnits (NamedEquivalent.refl _) cancel)
   have count : 2 * (surface.interiorVertices.length : Int) + (surface.boundaryVertices.length : Int) +
       -(faceCount : Int) = 2 * owner.eulerCharacteristic := by
     have incidence := surface.weighted_vertex_face_count
@@ -598,8 +606,8 @@ def corner_inventory_period {vertexCount faceCount : Nat} {owner : Stokes.Triang
     (defectOriginal : defect = CoherentNamed.add
       (Additive.Multiple.intMultiple
         (2 * (surface.interiorVertices.length : Int) + (surface.boundaryVertices.length : Int)) halfUnit)
-      (CoherentNamed.neg vertexFold.1))
-    (excessOriginal : excess = CoherentNamed.add faceFold.1
+      (CoherentNamed.neg vertexFold.value))
+    (excessOriginal : excess = CoherentNamed.add faceFold.value
       (Additive.Multiple.intMultiple (-(faceCount : Int)) halfUnit))
     (totalOriginal : total = CoherentNamed.add defect excess) :
     NamedEquivalent total.name (Additive.Multiple.intMultiple owner.eulerCharacteristic period).name :=
@@ -607,6 +615,7 @@ def corner_inventory_period {vertexCount faceCount : Nat} {owner : Stokes.Triang
     defectOriginal excessOriginal totalOriginal).trans
       (Additive.Multiple.intMultiple_twice halfUnit period twiceHalf owner.eulerCharacteristic)
 
+set_option genInjectivity false in
 /-- Retained defect, face-excess and total sources with their original corner folds and Euler comparison.
 
 The original surface, occurrence enumeration, two complete observed folds
@@ -614,22 +623,32 @@ and period remain indices. The three arithmetic outputs retain their literal
 construction equations. This certificate concerns incidence bookkeeping;
 physical curvature and corner interpretations require separate comparisons.
 -/
-abbrev CornerBalance {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
+structure CornerBalance {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
     {gluing : Gluing owner} {orders : VectorData (LinkOrder owner) vertexCount}
     (surface : Manifold gluing orders) (enumeration : CornerEnumeration surface)
     (halfUnit period : CoherentNamed) (heads : Corner owner → CoherentNamed)
     (views : Corner owner → GeometricApproximation)
     (vertexFold : Additive.Sum.ObservedFold heads views enumeration.vertices)
     (faceFold : Additive.Sum.ObservedFold heads views
-      ((List.ofFn (fun face : Fin faceCount => face)).flatMap (Corner.faceEnumeration owner))) :=
-  (defect : CoherentNamed) × (excess : CoherentNamed) × (total : CoherentNamed) ×
-    {_meaning : NamedEquivalent total.name (Additive.Multiple.intMultiple owner.eulerCharacteristic period).name //
-      defect = CoherentNamed.add
-        (Additive.Multiple.intMultiple
-          (2 * (surface.interiorVertices.length : Int) + (surface.boundaryVertices.length : Int)) halfUnit)
-        (CoherentNamed.neg vertexFold.1) ∧
-      excess = CoherentNamed.add faceFold.1 (Additive.Multiple.intMultiple (-(faceCount : Int)) halfUnit) ∧
-      total = CoherentNamed.add defect excess}
+      ((List.ofFn (fun face : Fin faceCount => face)).flatMap (Corner.faceEnumeration owner))) where
+  /-- The same retained total vertex-defect source. -/
+  defect : CoherentNamed
+  /-- The same retained total face-excess source. -/
+  excess : CoherentNamed
+  /-- The same retained sum of vertex defects and face excesses. -/
+  total : CoherentNamed
+  /-- The original incidence comparison reads the independently counted Euler multiple of the retained period. -/
+  meaning : NamedEquivalent total.name (Additive.Multiple.intMultiple owner.eulerCharacteristic period).name
+  /-- The retained defect subtracts the original vertex-ordered corner whole from its independent unit weight. -/
+  defect_original : defect = CoherentNamed.add
+    (Additive.Multiple.intMultiple
+      (2 * (surface.interiorVertices.length : Int) + (surface.boundaryVertices.length : Int)) halfUnit)
+    (CoherentNamed.neg vertexFold.value)
+  /-- The retained excess subtracts one half unit per face from the original face-ordered corner whole. -/
+  excess_original : excess = CoherentNamed.add faceFold.value
+    (Additive.Multiple.intMultiple (-(faceCount : Int)) halfUnit)
+  /-- The retained total uses those same defect and excess outputs. -/
+  total_original : total = CoherentNamed.add defect excess
 
 /-- Adopt a complete corner balance before forming missing defect and excess arithmetic from the saved folds.
 
@@ -654,11 +673,11 @@ def prepareCornerBalance {vertexCount faceCount : Nat} {owner : Stokes.Triangula
     let defect := CoherentNamed.add
       (Additive.Multiple.intMultiple
         (2 * (surface.interiorVertices.length : Int) + (surface.boundaryVertices.length : Int)) halfUnit)
-      (CoherentNamed.neg vertexFold.1)
-    let excess := CoherentNamed.add faceFold.1 (Additive.Multiple.intMultiple (-(faceCount : Int)) halfUnit)
+      (CoherentNamed.neg vertexFold.value)
+    let excess := CoherentNamed.add faceFold.value (Additive.Multiple.intMultiple (-(faceCount : Int)) halfUnit)
     let total := CoherentNamed.add defect excess
-    ⟨defect, excess, total, ⟨corner_inventory_period surface enumeration halfUnit period twiceHalf
-      heads views vertexFold faceFold defect excess total rfl rfl rfl, rfl, rfl, rfl⟩⟩
+    ⟨defect, excess, total, corner_inventory_period surface enumeration halfUnit period twiceHalf
+      heads views vertexFold faceFold defect excess total rfl rfl rfl, rfl, rfl, rfl⟩
 
 /-- Whole-balance adoption preserves every supplied output and its completed comparison. -/
 theorem prepareCornerBalance_saved
@@ -690,7 +709,7 @@ def corner_groups {vertexCount faceCount blockCount : Nat} {owner : Stokes.Trian
     (wholeOriginal : whole = Additive.Sum.sumList
       (((List.ofFn (fun face : Fin blockCount => face)).flatMap cornerWords).map heads))
     (groupedOriginal : grouped = Additive.Sum.sumList
-      ((List.ofFn (fun face : Fin blockCount => face)).map (fun face => (locals.get face).1))) :
+      ((List.ofFn (fun face : Fin blockCount => face)).map (fun face => (locals.get face).value))) :
     NamedEquivalent whole.name grouped.name :=
   Additive.Sum.observed_groups cornerWords heads views locals
     (List.ofFn (fun face : Fin blockCount => face)) whole grouped wholeOriginal groupedOriginal
@@ -707,33 +726,6 @@ variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount
     ((List.ofFn (fun face : Fin faceCount => face)).flatMap (Corner.faceEnumeration owner))}
   (balance : CornerBalance surface enumeration halfUnit period heads views vertexFold faceFold)
 
-/-- Read the same retained total vertex-defect source. -/
-abbrev defect : CoherentNamed := balance.1
-
-/-- Read the same retained total face-excess source. -/
-abbrev excess : CoherentNamed := balance.2.1
-
-/-- Read the same retained sum of vertex defects and face excesses. -/
-abbrev total : CoherentNamed := balance.2.2.1
-
-/-- The retained defect subtracts the original vertex-ordered corner whole from its independent unit weight. -/
-theorem defect_original : balance.defect = CoherentNamed.add
-    (Additive.Multiple.intMultiple
-      (2 * (surface.interiorVertices.length : Int) + (surface.boundaryVertices.length : Int)) halfUnit)
-    (CoherentNamed.neg vertexFold.1) := balance.2.2.2.property.1
-
-/-- The retained excess subtracts one half unit per face from the original face-ordered corner whole. -/
-theorem excess_original : balance.excess = CoherentNamed.add faceFold.1
-    (Additive.Multiple.intMultiple (-(faceCount : Int)) halfUnit) := balance.2.2.2.property.2.1
-
-/-- The retained total uses those same defect and excess outputs. -/
-theorem total_original : balance.total = CoherentNamed.add balance.defect balance.excess :=
-  balance.2.2.2.property.2.2
-
-/-- The original incidence comparison reads the independently counted Euler multiple of the retained period. -/
-def meaning : NamedEquivalent balance.total.name
-    (Additive.Multiple.intMultiple owner.eulerCharacteristic period).name := balance.2.2.2.val
-
 /-- Local vertex-defect observations group into the same original global defect.
 
 Every local defect uses its actual closed-link or boundary-path weight and
@@ -749,15 +741,15 @@ def defect_of_vertices
     (localDefects : Fin vertexCount → CoherentNamed)
     (localOriginal : ∀ vertex, localDefects vertex = CoherentNamed.add
       (Additive.Multiple.intMultiple (unitWeight (orders := orders) vertex) halfUnit)
-      (CoherentNamed.neg (localCorners.get vertex).1))
+      (CoherentNamed.neg (localCorners.get vertex).value))
     (localViews : Fin vertexCount → GeometricApproximation)
     (localFold : Additive.Sum.ObservedFold localDefects localViews
       (List.ofFn (fun vertex : Fin vertexCount => vertex))) :
-    NamedEquivalent localFold.1.name balance.defect.name := by
+    NamedEquivalent localFold.value.name balance.defect.name := by
   let vertices := List.ofFn (fun vertex : Fin vertexCount => vertex)
   let units (vertex : Fin vertexCount) :=
     Additive.Multiple.intMultiple (unitWeight (orders := orders) vertex) halfUnit
-  let blocks (vertex : Fin vertexCount) := (localCorners.get vertex).1
+  let blocks (vertex : Fin vertexCount) := (localCorners.get vertex).value
   let unitWhole := Additive.Sum.sumList (vertices.map units)
   let cornerWhole := Additive.Sum.sumList (vertices.map blocks)
   have compared (vertex : Fin vertexCount) (first last difference : CoherentNamed)
@@ -770,13 +762,13 @@ def defect_of_vertices
     cases original
     exact NamedEquivalent.refl _
   let differences := Additive.Sum.difference_ofObservations units blocks localDefects compared vertices
-    unitWhole cornerWhole localFold.1 rfl rfl localFold.2.2.property.1
-  have cornersOriginal : vertexFold.1 = Additive.Sum.sumList
+    unitWhole cornerWhole localFold.value rfl rfl localFold.value_eq
+  have cornersOriginal : vertexFold.value = Additive.Sum.sumList
       ((vertices.flatMap (fun vertex => (orders vertex).corners)).map heads) :=
-    vertexFold.2.2.property.1.trans
+    vertexFold.value_eq.trans
       (congrArg (fun word => Additive.Sum.sumList (word.map heads)) enumeration.vertices_eq)
   let grouped := corner_groups (fun vertex => (orders vertex).corners) heads views localCorners
-    vertexFold.1 cornerWhole cornersOriginal rfl
+    vertexFold.value cornerWhole cornersOriginal rfl
   have mapped : vertices.map units =
       (vertices.map (unitWeight (orders := orders))).map
         (fun count => Additive.Multiple.intMultiple count halfUnit) :=
@@ -795,10 +787,10 @@ def defect_of_vertices
   have replaced : NamedEquivalent (CoherentNamed.add unitWhole (CoherentNamed.neg cornerWhole)).name
       (CoherentNamed.add (Additive.Multiple.intMultiple
         (2 * (surface.interiorVertices.length : Int) + (surface.boundaryVertices.length : Int)) halfUnit)
-        (CoherentNamed.neg vertexFold.1)).name :=
+        (CoherentNamed.neg vertexFold.value)).name :=
     Congruence.coherentAdd_respects _ _ _ _ unitMeaning
       (Additive.coherentNeg_respects _ _ grouped.symm)
-  exact Eq.ndrec (motive := fun head : CoherentNamed => NamedEquivalent localFold.1.name head.name)
+  exact Eq.ndrec (motive := fun head : CoherentNamed => NamedEquivalent localFold.value.name head.name)
     (differences.trans replaced) balance.defect_original.symm
 
 /-- The same local face-excess observations group into the original retained global face excess.
@@ -823,13 +815,13 @@ def excess_of_faces {vertexCount faceCount : Nat} {owner : Stokes.Triangulation 
       Additive.Sum.ObservedFold heads views (Corner.faceEnumeration owner face)))
     (localExcess : Fin faceCount → CoherentNamed)
     (localOriginal : ∀ face, localExcess face =
-      CoherentNamed.add (localCorners.get face).1 (CoherentNamed.neg halfUnit))
+      CoherentNamed.add (localCorners.get face).value (CoherentNamed.neg halfUnit))
     (localViews : Fin faceCount → GeometricApproximation)
     (localFold : Additive.Sum.ObservedFold localExcess localViews
       (List.ofFn (fun face : Fin faceCount => face))) :
-    NamedEquivalent localFold.1.name balance.excess.name := by
+    NamedEquivalent localFold.value.name balance.excess.name := by
   let faces := List.ofFn (fun face : Fin faceCount => face)
-  let blocks (face : Fin faceCount) := (localCorners.get face).1
+  let blocks (face : Fin faceCount) := (localCorners.get face).value
   let grouped := Additive.Sum.sumList (faces.map blocks)
   let halves := Additive.Sum.sumList (faces.map (fun _ => halfUnit))
   have compared (face : Fin faceCount) (first last difference : CoherentNamed)
@@ -842,9 +834,9 @@ def excess_of_faces {vertexCount faceCount : Nat} {owner : Stokes.Triangulation 
     cases original
     exact NamedEquivalent.refl _
   let differences := Additive.Sum.difference_ofObservations blocks (fun _ => halfUnit) localExcess compared faces
-    grouped halves localFold.1 rfl rfl localFold.2.2.property.1
-  let flattened := corner_groups (Corner.faceEnumeration owner) heads views localCorners faceFold.1 grouped
-    faceFold.2.2.property.1 rfl
+    grouped halves localFold.value rfl rfl localFold.value_eq
+  let flattened := corner_groups (Corner.faceEnumeration owner) heads views localCorners faceFold.value grouped
+    faceFold.value_eq rfl
   have halfCount (word : List (Fin faceCount)) :
       Additive.Sum.sumList (word.map (fun _ => halfUnit)) = Additive.Multiple.natMultiple word.length halfUnit := by
     induction word with
@@ -865,10 +857,10 @@ def excess_of_faces {vertexCount faceCount : Nat} {owner : Stokes.Triangulation 
       (Additive.Multiple.intMultiple (-(faceCount : Int)) halfUnit).name)
       (negativeCount faceCount) halfOriginal.symm
   have replaced : NamedEquivalent (CoherentNamed.add grouped (CoherentNamed.neg halves)).name
-      (CoherentNamed.add faceFold.1 (Additive.Multiple.intMultiple (-(faceCount : Int)) halfUnit)).name :=
-    Congruence.coherentAdd_respects grouped faceFold.1 (CoherentNamed.neg halves)
+      (CoherentNamed.add faceFold.value (Additive.Multiple.intMultiple (-(faceCount : Int)) halfUnit)).name :=
+    Congruence.coherentAdd_respects grouped faceFold.value (CoherentNamed.neg halves)
       (Additive.Multiple.intMultiple (-(faceCount : Int)) halfUnit) flattened.symm negativeHalves
-  exact Eq.ndrec (motive := fun head : CoherentNamed => NamedEquivalent localFold.1.name head.name)
+  exact Eq.ndrec (motive := fun head : CoherentNamed => NamedEquivalent localFold.value.name head.name)
     (differences.trans replaced) balance.excess_original.symm
 
 /-- Local curvature and intrinsic side sources group into the original face excess.
@@ -884,7 +876,7 @@ def curvature_of_faces
       Additive.Sum.ObservedFold heads views (Corner.faceEnumeration owner face)))
     (localExcess : Fin faceCount → CoherentNamed)
     (localOriginal : ∀ face, localExcess face =
-      CoherentNamed.add (localCorners.get face).1 (CoherentNamed.neg halfUnit))
+      CoherentNamed.add (localCorners.get face).value (CoherentNamed.neg halfUnit))
     (localViews : Fin faceCount → GeometricApproximation)
     (localFold : Additive.Sum.ObservedFold localExcess localViews
       (List.ofFn (fun face : Fin faceCount => face)))
@@ -912,14 +904,14 @@ def curvature_of_faces
       (Congruence.coherentAdd_respects (CoherentNamed.add (curvature face) (intrinsic face))
         (localExcess face) negative negative (localMeaning face).symm (NamedEquivalent.refl _))
   have difference := Additive.Sum.difference_ofObservations localExcess intrinsic curvature perFace
-    (List.ofFn (fun face : Fin faceCount => face)) localFold.1 intrinsicWhole curvatureWhole
-    localFold.2.2.property.1 intrinsicOriginal curvatureOriginal
+    (List.ofFn (fun face : Fin faceCount => face)) localFold.value intrinsicWhole curvatureWhole
+    localFold.value_eq intrinsicOriginal curvatureOriginal
   have assembled :=
     (Congruence.coherentAdd_respects curvatureWhole
-      (CoherentNamed.add localFold.1 (CoherentNamed.neg intrinsicWhole))
+      (CoherentNamed.add localFold.value (CoherentNamed.neg intrinsicWhole))
       intrinsicWhole intrinsicWhole difference (NamedEquivalent.refl _)).trans
-      ((Add.coherentAdd_assoc localFold.1 (CoherentNamed.neg intrinsicWhole) intrinsicWhole).trans
-        (Add.addRightZero localFold.1 (CoherentNamed.add (CoherentNamed.neg intrinsicWhole) intrinsicWhole)
+      ((Add.coherentAdd_assoc localFold.value (CoherentNamed.neg intrinsicWhole) intrinsicWhole).trans
+        (Add.addRightZero localFold.value (CoherentNamed.add (CoherentNamed.neg intrinsicWhole) intrinsicWhole)
           (Neg.coherentAdd_neg_left intrinsicWhole)))
   exact assembled.trans (balance.excess_of_faces localCorners localExcess localOriginal localViews localFold)
 
@@ -937,7 +929,7 @@ def total_of_sources
       Additive.Sum.ObservedFold heads views (Corner.faceEnumeration owner face)))
     (localExcess : Fin faceCount → CoherentNamed)
     (localExcessOriginal : ∀ face, localExcess face =
-      CoherentNamed.add (localFaceCorners.get face).1 (CoherentNamed.neg halfUnit))
+      CoherentNamed.add (localFaceCorners.get face).value (CoherentNamed.neg halfUnit))
     (faceViews : Fin faceCount → GeometricApproximation)
     (excessFold : Additive.Sum.ObservedFold localExcess faceViews
       (List.ofFn (fun face : Fin faceCount => face)))
@@ -955,12 +947,12 @@ def total_of_sources
     (localDefects : Fin vertexCount → CoherentNamed)
     (localDefectOriginal : ∀ vertex, localDefects vertex = CoherentNamed.add
       (Additive.Multiple.intMultiple (unitWeight (orders := orders) vertex) halfUnit)
-      (CoherentNamed.neg (localVertexCorners.get vertex).1))
+      (CoherentNamed.neg (localVertexCorners.get vertex).value))
     (vertexViews : Fin vertexCount → GeometricApproximation)
     (defectFold : Additive.Sum.ObservedFold localDefects vertexViews
       (List.ofFn (fun vertex : Fin vertexCount => vertex)))
     (output : CoherentNamed)
-    (outputOriginal : output = CoherentNamed.add (CoherentNamed.add curvatureWhole outer) defectFold.1) :
+    (outputOriginal : output = CoherentNamed.add (CoherentNamed.add curvatureWhole outer) defectFold.value) :
     NamedEquivalent output.name
       (Additive.Multiple.intMultiple owner.eulerCharacteristic period).name := by
   have physical := (Congruence.coherentAdd_respects curvatureWhole curvatureWhole outer intrinsicWhole
@@ -970,11 +962,11 @@ def total_of_sources
   have vertices := balance.defect_of_vertices localVertexCorners localDefects localDefectOriginal
     vertexViews defectFold
   have original : NamedEquivalent output.name
-      (CoherentNamed.add (CoherentNamed.add curvatureWhole outer) defectFold.1).name :=
+      (CoherentNamed.add (CoherentNamed.add curvatureWhole outer) defectFold.value).name :=
     Eq.ndrec (motive := fun head : CoherentNamed => NamedEquivalent output.name head.name)
       (NamedEquivalent.refl _) outputOriginal
   have combined := (Congruence.coherentAdd_respects (CoherentNamed.add curvatureWhole outer) balance.excess
-    defectFold.1 balance.defect physical vertices).trans (Add.coherentAdd_comm balance.excess balance.defect)
+    defectFold.value balance.defect physical vertices).trans (Add.coherentAdd_comm balance.excess balance.defect)
   have total : NamedEquivalent (CoherentNamed.add balance.defect balance.excess).name balance.total.name :=
     Eq.ndrec (motive := fun head : CoherentNamed =>
       NamedEquivalent (CoherentNamed.add balance.defect balance.excess).name head.name)

@@ -1,11 +1,11 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Uniform
-public import Purelib.Curves.Hyperelliptic.Sheets.Continued
+import Purelib.Curves.Hyperelliptic.Sheets.Continued
 public import Purelib.Integration.Polynomial.Gaussian.Cell.Spatial.Observation
 public import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Uniform
 public import Purelib.Algebra.Quadratic.Pair.Gaussian.Observation.Precision
-public import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian.Observation
+import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian.Observation
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 
@@ -78,6 +78,35 @@ private theorem reverse_residual {polynomial : Coefficients} {count : Nat}
   rewrite [reversed, Norm.Basic.normSq_neg]
   rfl
 
+set_option genInjectivity false in
+/-- Cached inverse-model reading, primitive denotation, and scalar value at `depth` for one continued point. -/
+structure ContinuedPrimitiveReading {genus count depth : Nat}
+    {curve : Hyperelliptic.Basic.HyperellipticCurve genus}
+    (differential : OddPowerDifferential curve.polynomial) (pairs : Fin 3)
+    (source : Coefficients) (allowance : Rational)
+    {patch : ContinuedNeighborhood curve.polynomial count} {point : Canonical}
+    (sample : ContinuedNeighborhood.Point patch point) where
+  /-- Refined inverse model at `depth`. -/
+  model : Model curve.polynomial patch.base.box
+  /-- Identity tying `model` to `patch.base.refine depth`. -/
+  sameModel : model = patch.base.refine depth
+  /-- Cached odd powers of `model.value`. -/
+  powers : OddPowers model.value
+  /-- Imaginary-part ceiling for the reading precision. -/
+  ceiling : Rational
+  /-- Precision payment calibrated to `ceiling` and `allowance`. -/
+  precision : ReadingPrecision ceiling allowance
+  /-- Selected primitive root witness at `depth`. -/
+  root : PrimitiveRoot sample depth precision.target
+  /-- Model reading at `depth`. -/
+  reading : PrimitiveReading sample depth model powers
+  /-- Identity tying `reading` to `root.readModel`. -/
+  reading_eq : reading = root.readModel model sameModel powers
+  /-- Exact primitive denotation of the odd-power differential. -/
+  denotation : PrimitiveDenotation sample pairs (differential.numerator.scale differential.scale)
+  /-- Scalar value comparison between `reading`, `denotation`, and `source`. -/
+  value : PrimitiveValue reading pairs (differential.numerator.scale differential.scale) denotation source
+
 /-- Construct the original odd-power observation from cached source data and its internally derived finite payments.
 
 The exact original cell table is retained. Its same-point scalar readback
@@ -96,57 +125,53 @@ refinement nor root selection is repeated by this constructor. -/
     (inside : patch.box.Contains (coordinate.point parameter))
     {bounds : UniformBounds patch} {floor : Nat}
     (request : UniformRequest bounds pairs (differential.numerator.scale differential.scale) floor (allowance / 4))
-    {model : Model curve.polynomial patch.base.box} (sameModel : model = patch.base.refine depth)
-    {powers : OddPowers model.value} {ceiling : Rational} (precision : ReadingPrecision ceiling allowance)
-    (root : PrimitiveRoot sample depth precision.target)
-    (reading : PrimitiveReading sample depth model powers)
-    (reading_eq : reading = root.readModel model sameModel powers)
-    (original : PrimitiveDenotation sample pairs (differential.numerator.scale differential.scale))
-    (value : PrimitiveValue reading pairs (differential.numerator.scale differential.scale) original source)
-    (stage : request.selection.stage ≤ depth) (coefficient_le : Norm.Basic.normSq original.value.im ≤ ceiling) :
+    (data : ContinuedPrimitiveReading (depth := depth) differential pairs source allowance sample)
+    (stage : request.selection.stage ≤ depth)
+    (coefficient_le : Norm.Basic.normSq data.denotation.value.im ≤ data.ceiling) :
     Uniform.Jets.UniformObservation curve differential liftedCell pullback.model parameter := by
-  have residualBound := request.residual_lt sample.primitiveBounds value inside stage
-  have errorBound : Norm.Basic.normSq (value.linear - value.value) ≤ allowance / 4 :=
-    (reverse_residual value).trans_le residualBound.le
-  have valueReading := value.value_eq
-  rewrite [value.polynomial_eq] at valueReading
+  have residualBound := request.residual_lt sample.primitiveBounds data.value inside stage
+  have errorBound : Norm.Basic.normSq (data.value.linear - data.value.value) ≤ allowance / 4 :=
+    (reverse_residual data.value).trans_le residualBound.le
+  have valueReading := data.value.value_eq
+  rewrite [data.value.polynomial_eq] at valueReading
   let observation : LocalObservation pullback.model.polynomial pullback.model.localAllowance :=
     { parameter := parameter
-      integrandReading := value.linear
-      error := value.linear - value.value
+      integrandReading := data.value.linear
+      error := data.value.linear - data.value.value
       decomposition := by rewrite [pullback.eval_point, ← valueReading]; rfl
       error_le := by
         rewrite [pullback.allowance_eq, ← Norm.Basic.normSq_eq_canonical]
-        exact errorBound.trans (quarter_le allowance precision.positive) }
+        exact errorBound.trans (quarter_le allowance data.precision.positive) }
   have expression_eq : Expression.oddReciprocal curve.polynomial pairs.val
       (differential.numerator.scale differential.scale) = differential.coefficient := by
     rewrite [differential.coefficient_eq, coefficientSpec, pairs_eq]
     rfl
-  let interpretation := original.castExpression expression_eq
-  have interpretationValue : interpretation.value = original.value := original.castExpression_value expression_eq
-  have possible := interpretation.reading_possible reading.state reading.root reading.possible
-  rewrite [interpretationValue, ← value.linear_readback] at possible
-  have sameState : reading.state = root.state := by
-    rewrite [reading_eq]
-    exact root.readModel_state model sameModel powers
-  have radius := interpretation.reading_radius reading.state
+  let interpretation := data.denotation.castExpression expression_eq
+  have interpretationValue : interpretation.value = data.denotation.value :=
+    data.denotation.castExpression_value expression_eq
+  have possible := interpretation.reading_possible data.reading.state data.reading.root data.reading.possible
+  rewrite [interpretationValue, ← data.value.linear_readback] at possible
+  have sameState : data.reading.state = data.root.state := by
+    rewrite [data.reading_eq]
+    exact data.root.readModel_state data.model data.sameModel data.powers
+  have radius := interpretation.reading_radius data.reading.state
   rewrite [interpretationValue, sameState] at radius
-  have normNonnegative := Norm.Basic.normSq_nonneg original.value.im
-  have radiusCost : 64 * Norm.Basic.normSq original.value.im *
-      (sample.certificate.value.name.process.ball root.state).radiusSq ≤ allowance / 2 :=
-    (Order.Arithmetic.mul_le_mul_of_nonneg_left_direct root.radius_lt.le
+  have normNonnegative := Norm.Basic.normSq_nonneg data.denotation.value.im
+  have radiusCost : 64 * Norm.Basic.normSq data.denotation.value.im *
+      (sample.certificate.value.name.process.ball data.root.state).radiusSq ≤ allowance / 2 :=
+    (Order.Arithmetic.mul_le_mul_of_nonneg_left_direct data.root.radius_lt.le
       (Order.Arithmetic.mul_nonneg_direct (by decide +kernel) normNonnegative)).trans
-      (precision.payment original.value.im coefficient_le)
-  have residualCost : 2 * Norm.Basic.normSq (value.linear - value.value) ≤ allowance / 2 :=
+      (data.precision.payment data.denotation.value.im coefficient_le)
+  have residualCost : 2 * Norm.Basic.normSq (data.value.linear - data.value.value) ≤ allowance / 2 :=
     (Order.Arithmetic.mul_le_mul_of_nonneg_left_direct errorBound (by decide)).trans_eq (twice_quarter allowance)
   have semantic : 2 * (4 *
-      (interpretation.channel.name.process.ball (interpretation.readingState reading.state)).radiusSq +
-        Norm.Basic.normSq (value.linear - value.value)) ≤ pullback.model.localAllowance := by
+      (interpretation.channel.name.process.ball (interpretation.readingState data.reading.state)).radiusSq +
+        Norm.Basic.normSq (data.value.linear - data.value.value)) ≤ pullback.model.localAllowance := by
     rewrite [pullback.allowance_eq, sameState, radius]
     calc
-      _ = 64 * Norm.Basic.normSq original.value.im *
-          (sample.certificate.value.name.process.ball root.state).radiusSq +
-          2 * Norm.Basic.normSq (value.linear - value.value) := by ring1
+      _ = 64 * Norm.Basic.normSq data.denotation.value.im *
+          (sample.certificate.value.name.process.ball data.root.state).radiusSq +
+          2 * Norm.Basic.normSq (data.value.linear - data.value.value) := by ring1
       _ ≤ allowance / 2 + allowance / 2 := Order.Arithmetic.add_le_add_direct radiusCost residualCost
       _ = allowance := half_add_half allowance
   exact
@@ -158,7 +183,7 @@ refinement nor root selection is repeated by this constructor. -/
           sheetValue := AlgebraicSheetValue.ofContinuedPoint curve sample start.sheet
           chosenSheet_eq := rfl
           interpretation := interpretation
-          readingState := interpretation.readingState reading.state
+          readingState := interpretation.readingState data.reading.state
           readingPossible := possible }
       semantic_error_le := semantic }
 
@@ -180,16 +205,11 @@ theorem ofContinuedPrimitive_root_name {genus count depth : Nat}
     (inside : patch.box.Contains (coordinate.point parameter))
     {bounds : UniformBounds patch} {floor : Nat}
     (request : UniformRequest bounds pairs (differential.numerator.scale differential.scale) floor (allowance / 4))
-    {model : Model curve.polynomial patch.base.box} (sameModel : model = patch.base.refine depth)
-    {powers : OddPowers model.value} {ceiling : Rational} (precision : ReadingPrecision ceiling allowance)
-    (root : PrimitiveRoot sample depth precision.target)
-    (reading : PrimitiveReading sample depth model powers)
-    (reading_eq : reading = root.readModel model sameModel powers)
-    (original : PrimitiveDenotation sample pairs (differential.numerator.scale differential.scale))
-    (value : PrimitiveValue reading pairs (differential.numerator.scale differential.scale) original source)
-    (stage : request.selection.stage ≤ depth) (coefficient_le : Norm.Basic.normSq original.value.im ≤ ceiling) :
+    (data : ContinuedPrimitiveReading (depth := depth) differential pairs source allowance sample)
+    (stage : request.selection.stage ≤ depth)
+    (coefficient_le : Norm.Basic.normSq data.denotation.value.im ≤ data.ceiling) :
     (ofContinuedPrimitive curve differential pairs pairs_eq liftedCell pullback parameter sample inside request
-      sameModel precision root reading reading_eq original value stage coefficient_le).algebraic.sheetValue.value.name =
+      data stage coefficient_le).algebraic.sheetValue.value.name =
       sample.certificate.value.name := by rfl
 
 end Purelib.Curves.Hyperelliptic.Integration.Algebraic.Uniform.Jets.UniformObservation

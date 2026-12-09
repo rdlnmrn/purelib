@@ -2,7 +2,7 @@ module
 import Purelib.Data.List.Prefix.Take
 
 -- The exposed advance retains the original concatenation certificate.
-public import Purelib.Data.List.Append
+import Purelib.Data.List.Append
 public import Purelib.Data.List.BinaryPrefix.Basic
 import Mathlib.Data.Nat.Basic
 meta import Purelib.Elab.ConstructiveInjectivity

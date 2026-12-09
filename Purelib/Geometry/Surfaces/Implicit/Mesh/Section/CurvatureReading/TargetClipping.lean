@@ -10,6 +10,7 @@ import Purelib.Data.List.Map
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Clip the original signed projected fans against the actual atlas grid -/
 
@@ -31,7 +32,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Triangles.ClippedTriangle.Fan
   (PreparedOverlaps OverlapEntry Overlaps absoluteAreaSum boxCuts cellArea continueCuts
     abs_area_sub_continueCuts_le continueCuts_mass_le)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)

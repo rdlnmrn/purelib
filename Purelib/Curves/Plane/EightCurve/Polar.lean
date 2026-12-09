@@ -1,7 +1,7 @@
 module
-public import Purelib.Algebra.Group.Basic
-public import Purelib.Data.Nat.Order
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Basic
+import Purelib.Data.Nat.Order
+import Purelib.Algebra.Group.Negation
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Geometry.Coordinates.Polar.Squared
 import Mathlib.Algebra.Group.Defs

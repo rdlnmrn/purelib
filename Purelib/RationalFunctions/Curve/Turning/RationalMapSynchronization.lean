@@ -1,7 +1,7 @@
 module
 
 public import Purelib.RationalFunctions.Curve.Turning.RationalMapWord
-public import Purelib.RationalFunctions.Curve.Logarithm.Admission
+import Purelib.RationalFunctions.Curve.Logarithm.Admission
 public import Purelib.RationalFunctions.Curve.Logarithm.Product
 import Purelib.Tactic.Ring
 import Purelib.Integration.Program.Gaussian.Combination
@@ -284,10 +284,10 @@ variable {curve : RationalCurve} {source : BranchAt curve} {targets : List (Bran
 variable {start stop parameter : Rational} {prepared : Turning.Prepared curve start stop}
 variable {whole : Winding.Comparison prepared.edge parameter}
 variable {word : Oriented prepared.differential source targets}
-variable {strict : ∀ index, (word.sourceIndex index).1 ≠ (word.targetIndex index).1 →
+variable {strict : ∀ index, (word.sourceIndex index).time ≠ (word.targetIndex index).time →
   Cell.Oriented.Strict (word.step index)}
-variable {sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).1}
-variable {targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).1}
+variable {sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).time}
+variable {targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).time}
 
 /-- A retained indexed clearing reads at another original occurrence's synchronized physical time.
 

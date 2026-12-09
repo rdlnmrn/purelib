@@ -257,9 +257,8 @@ theorem prepareCrossingOverlap_samples {start finish : Gaussian} {segment : Axis
     (avoidsZero : segment.Avoids 0) (avoidsOne : segment.Avoids 1) (fixed : reading = 0 ∨ reading = 1)
     (startMisses : (Rotation.rotate slope start).re ≠ reading)
     (finishMisses : (Rotation.rotate slope finish).re ≠ reading) :
-    (collision.prepareCrossingOverlap avoidsZero avoidsOne fixed startMisses finishMisses).1 =
+    (collision.prepareCrossingOverlap avoidsZero avoidsOne fixed startMisses finishMisses).samples =
       collision.prepareCrossingSamples avoidsZero avoidsOne fixed startMisses finishMisses := rfl
-
 
 /-- Automatic projected-crossing preparation extracts the same computed original adjacent generator as its event. -/
 theorem prepareCrossingOverlap_event {start finish : Gaussian} {segment : AxisSegment start finish}

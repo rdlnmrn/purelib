@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Examples.Geometry.GraphStrip.LineParabola.Euler.Angles
+public import Purelib.Examples.Geometry.GraphStrip.LineParabola.Euler.Metric
 public import Purelib.Examples.Geometry.GraphStrip.LineParabola.Topology.Exterior
 import Purelib.Tactic.Ring
 

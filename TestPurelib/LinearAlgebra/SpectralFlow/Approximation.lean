@@ -1,7 +1,7 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Approximation
-public import Purelib.Examples.LinearAlgebra.SpectralFlow
+import Purelib.Examples.LinearAlgebra.SpectralFlow
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.System.IO
@@ -52,7 +52,7 @@ theorem a3_ccl_channel_spectral_flow_contracts {n : Nat} {path : HermitianChanne
     (hEndCompat : path.CompatibleAt path.tStop prep.target prep.targetPos
       (otherChain.lastPiece.eval otherChain.lastPiece.stop)) :
     prep.channelSpectralFlow =
-      (prep.startDiag.signCounts.negative : Int) - (prep.endDiag.signCounts.negative : Int) ∧
+      (prep.start.diag.signCounts.negative : Int) - (prep.stop.diag.signCounts.negative : Int) ∧
     IsHermitian (path.symmetrizedObserve path.tStart prep.target prep.targetPos) ∧
     (let hS := otherHead.eval_hermitian otherChain.headHermitian otherHead.start
      let hE := otherChain.lastPiece.eval_hermitian otherChain.lastHermitian otherChain.lastPiece.stop
@@ -62,12 +62,12 @@ theorem a3_ccl_channel_spectral_flow_contracts {n : Nat} {path : HermitianChanne
        rw [prep.start_compatible_signCounts_eq hStartCompat sDiag]
        exact clearInverse_signCounts_zero_eq_zero
          (path.symmetrizedObserve_hermitian path.tStart prep.target prep.targetPos)
-         prep.startClear.inverse
+         prep.start.clear.inverse
      have hEZero : eDiag.signCounts.zero = 0 := by
        rw [prep.end_compatible_signCounts_eq hEndCompat eDiag]
        exact clearInverse_signCounts_zero_eq_zero
          (path.symmetrizedObserve_hermitian path.tStop prep.target prep.targetPos)
-         prep.endClear.inverse
+         prep.stop.clear.inverse
      suspensionWindingOfClear otherChain
        (endpointClearOfZeroNullity sDiag hSZero)
        (endpointClearOfZeroNullity eDiag hEZero) 1 (by decide) =
@@ -89,7 +89,7 @@ def run : IO Unit := do
       let sf := prep.channelSpectralFlow
       assertTrue s!"a3-1: diag(cos t, sin t) sf={sf} expected=-1" (sf == -1)
       assertTrue "a3-1: start neg=0, end neg=1"
-        (prep.startDiag.signCounts.negative == 0 && prep.endDiag.signCounts.negative == 1)
+        (prep.start.diag.signCounts.negative == 0 && prep.stop.diag.signCounts.negative == 1)
       Purelib.System.IO.println s!"PASS [a3-1]: CCL diag(cos t, sin t) on [1/2,2] sf={sf}"
   | .unresolved _ =>
       throw (IO.userError "FAIL [a3-1]: expected certified on trigDiagChannelPath")
@@ -131,7 +131,7 @@ def run : IO Unit := do
       let sf := prep.channelSpectralFlow
       assertTrue s!"a3-3: diag(exp(t)-2, exp(-t)-2) sf={sf} expected=1" (sf == 1)
       assertTrue "a3-3: start neg=2, end neg=1"
-        (prep.startDiag.signCounts.negative == 2 && prep.endDiag.signCounts.negative == 1)
+        (prep.start.diag.signCounts.negative == 2 && prep.stop.diag.signCounts.negative == 1)
       Purelib.System.IO.println s!"PASS [a3-3]: CCL diag(exp(t)-2, exp(-t)-2) on [0,1] sf={sf}"
   | .unresolved _ =>
       throw (IO.userError "FAIL [a3-3]: expected certified on expShiftChannelPath")

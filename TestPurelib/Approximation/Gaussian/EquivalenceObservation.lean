@@ -18,21 +18,22 @@ private def process : Process where
   ball _ := { center := 1, radiusSq := 0, radiusSq_nonneg := le_rfl }
   Possible _ value := value = 1
   witness _ := ⟨1, rfl⟩
-  possible_inside := by
-    intro state value equal
-    subst value
-    change Norm.Basic.normSq (1 - 1) ≤ 0
-    rw [Basic.sub_self, Norm.Basic.normSq_zero]
   refine _ target _ := target
-  refine_persists := by
-    intro state target positive value possible
-    exact possible
-  accurate := by
-    intro state target positive
-    exact positive
   centerBound := Norm.Basic.normSq 1
-  centerBound_nonneg := Norm.Basic.normSq_nonneg 1
-  center_bounded _ := le_rfl
+  laws :=
+    { possible_inside := by
+        intro state value equal
+        subst value
+        change Norm.Basic.normSq (1 - 1) ≤ 0
+        rw [Basic.sub_self, Norm.Basic.normSq_zero]
+      refine_persists := by
+        intro state target positive value possible
+        exact possible
+      accurate := by
+        intro state target positive
+        exact positive
+      centerBound_nonneg := Norm.Basic.normSq_nonneg 1
+      center_bounded := fun _ => le_rfl }
 
 /-- The same request-recording process with its exact coherence certificate. -/
 private def original : CoherentNamed where

@@ -13,7 +13,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Boundary
-import Purelib.Integration.Energy.AffineTriangle
 import Purelib.Polynomial.Geometry.ClearPath
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -44,6 +43,7 @@ import Purelib.Riemann.Periods.PreparedGridPeriodPrograms
 import Purelib.Riemann.RootContinuation.PreparedGridRootClosure
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -64,6 +64,7 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Rational.Box
 
 open Purelib.Integration.Energy
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 open Purelib.Polynomial.Geometry.ClearPath
 open _root_.Purelib.Polynomial.Geometry renaming ClearPath -> ClearPath
@@ -222,9 +223,9 @@ The original two endpoint coordinates share the displayed height. Expanding
 the origin-based determinant preserves its signed displacement and exact
 rational factor one half. -/
 theorem origin_area_horizontal (first last y : Fraction.Rational) :
-    AffineTriangle.coordinateTriangleArea 0 (Components.Basic.point
+    coordinateTriangleArea 0 (Components.Basic.point
       first y) (Components.Basic.point last y) = -y * (last - first) / 2 := by
-  unfold AffineTriangle.coordinateTriangleArea Components.Basic.point
+  unfold coordinateTriangleArea Components.Basic.point
   simp only [Basic.zero_re, Basic.zero_im, Fraction.Field.div_eq_mul_inv_direct]
   ring1
 
@@ -235,9 +236,9 @@ The original two endpoint coordinates share the displayed horizontal value.
 Their signed vertical displacement retains the exact determinant orientation
 and rational factor one half. -/
 theorem origin_area_vertical (x first last : Fraction.Rational) :
-    AffineTriangle.coordinateTriangleArea 0 (Components.Basic.point x
+    coordinateTriangleArea 0 (Components.Basic.point x
       first) (Components.Basic.point x last) = x * (last - first) / 2 := by
-  unfold AffineTriangle.coordinateTriangleArea Components.Basic.point
+  unfold coordinateTriangleArea Components.Basic.point
   simp only [Basic.zero_re, Basic.zero_im, Fraction.Field.div_eq_mul_inv_direct]
   ring1
 
@@ -247,30 +248,30 @@ Both retained inverse endpoints use their original norm-square denominators.
 Scalar field identities preserve the reversed reciprocal orientation and the
 exact product of those denominators. -/
 theorem reciprocal_origin_area (first last : Basic.Canonical) :
-    AffineTriangle.coordinateTriangleArea 0 last⁻¹ first⁻¹ = AffineTriangle.coordinateTriangleArea 0 first last /
+    coordinateTriangleArea 0 last⁻¹ first⁻¹ = coordinateTriangleArea 0 first last /
       (Norm.Basic.normSq first * Norm.Basic.normSq last) := by
-  simp only [AffineTriangle.coordinateTriangleArea, Field.inv_eq, Field.inv, Basic.zero_re,
+  simp only [coordinateTriangleArea, Field.inv_eq, Field.inv, Basic.zero_re,
     Basic.zero_im,
     Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.inv_mul_direct]
   ring1
 
 /-- Inverting and reversing an original positively oriented edge preserves positive origin-based coordinate area. -/
 theorem reciprocal_origin_positive {first last : Basic.Canonical}
-    (oriented : 0 < AffineTriangle.coordinateTriangleArea 0 first last) : 0 <
-      AffineTriangle.coordinateTriangleArea 0 last⁻¹ first⁻¹ := by
+    (oriented : 0 < coordinateTriangleArea 0 first last) : 0 <
+      coordinateTriangleArea 0 last⁻¹ first⁻¹ := by
   have firstNonzero : first ≠ 0 := by
     intro equal
     rw [equal] at oriented
-    have zeroArea : AffineTriangle.coordinateTriangleArea 0 0 last = 0 := by
-      unfold AffineTriangle.coordinateTriangleArea
+    have zeroArea : coordinateTriangleArea 0 0 last = 0 := by
+      unfold coordinateTriangleArea
       simp only [Basic.zero_re, Basic.zero_im, Fraction.Field.div_eq_mul_inv_direct]
       ring1
     exact (ne_of_gt oriented) zeroArea
   have lastNonzero : last ≠ 0 := by
     intro equal
     rw [equal] at oriented
-    have zeroArea : AffineTriangle.coordinateTriangleArea 0 first 0 = 0 := by
-      unfold AffineTriangle.coordinateTriangleArea
+    have zeroArea : coordinateTriangleArea 0 first 0 = 0 := by
+      unfold coordinateTriangleArea
       simp only [Basic.zero_re, Basic.zero_im, Fraction.Field.div_eq_mul_inv_direct]
       ring1
     exact (ne_of_gt oriented) zeroArea
@@ -288,7 +289,6 @@ open _root_.Purelib.Polynomial.Geometry.Grid.ClearGrid (VerticalLine HorizontalL
 open Purelib.Polynomial.Geometry.Grid.Walks (Walk)
 open Purelib.Polynomial.Geometry.Grid.AxisWalks (IncreasingWalk lookup)
 open Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices (VertexBank)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
 open Purelib.Riemann.Topology.PreparedEnergySurface (origin_area_horizontal origin_area_vertical)
 open _root_.Purelib.Polynomial.Geometry.Grid.FramedClearGrid (AmbientFrame)
 open _root_.Purelib.Polynomial.Geometry.Grid.FramedClearGrid.AmbientFrame (Axes)
@@ -329,7 +329,7 @@ end
 the origin strictly. -/
 theorem boundary_oriented (frame : AmbientFrame grid)
     (left : ambient.xLower < 0) (right : 0 < ambient.xUpper) (bottom : ambient.yLower < 0) (top : 0 < ambient.yUpper) :
-    frame.boundary.Edgewise (fun first last => 0 < AffineTriangle.coordinateTriangleArea 0 first last) := by
+    frame.boundary.Edgewise (fun first last => 0 < coordinateTriangleArea 0 first last) := by
   apply Walk.Edgewise.append
   · apply horizontal_oriented
     intro first last increasing
@@ -370,7 +370,6 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodProgr
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
 open Purelib.Riemann.Topology.PreparedEnergySurface (reciprocal_origin_positive)
 open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Riemann.Normalization
@@ -390,11 +389,11 @@ The original ambient frame has negative lower and positive upper sides. Its
 retained exterior walk follows the original parity branch, preserving every
 ordered boundary edge and its positive coordinate area. -/
 theorem walk_oriented (program : ExteriorProgram lifted differential) :
-    program.period.closed.walk.Edgewise (fun first last => 0 < AffineTriangle.coordinateTriangleArea 0 first last) := by
+    program.period.closed.walk.Edgewise (fun first last => 0 < coordinateTriangleArea 0 first last) := by
   have positive := ReciprocalExteriorCollar.radius_positive curve
   have frame := base.bank.frame.boundary_oriented ((Arithmetic.neg_lt_neg_direct positive).trans_eq (by
     ring1)) positive ((Arithmetic.neg_lt_neg_direct positive).trans_eq (by ring1)) positive
-  have oriented : program.period.closed.walk.Edgewise (fun first last => 0 < AffineTriangle.coordinateTriangleArea 0
+  have oriented : program.period.closed.walk.Edgewise (fun first last => 0 < coordinateTriangleArea 0
     first last) := by
     rw [program.walk_eq]
     cases shape : curve.degreeShape with
@@ -408,7 +407,7 @@ theorem walk_oriented (program : ExteriorProgram lifted differential) :
 
 /-- Every actual indexed exterior edge retains positive origin-based coordinate area. -/
 theorem indexed_oriented (program : ExteriorProgram lifted differential) : ∀ edge ∈ program.indexed,
-    0 < AffineTriangle.coordinateTriangleArea 0 (lifted.vertices.coordinate edge.start) (lifted.vertices.coordinate
+    0 < coordinateTriangleArea 0 (lifted.vertices.coordinate edge.start) (lifted.vertices.coordinate
       edge.finish) :=
   Walk.Edgewise.indexed lifted.edges lifted.vertices program.period.closed.walk
     program.walk_oriented program.sheet
@@ -416,7 +415,7 @@ theorem indexed_oriented (program : ExteriorProgram lifted differential) : ∀ e
 /-- Every actual reversed reciprocal exterior edge has positive origin-based coordinate area. -/
 theorem indexed_reciprocal_oriented (program : ExteriorProgram lifted differential) : ∀ edge ∈
   program.indexed,
-    0 < AffineTriangle.coordinateTriangleArea 0 (lifted.vertices.coordinate edge.finish)⁻¹ (lifted.vertices.coordinate
+    0 < coordinateTriangleArea 0 (lifted.vertices.coordinate edge.finish)⁻¹ (lifted.vertices.coordinate
       edge.start)⁻¹ :=
   fun edge member => Riemann.Topology.PreparedEnergySurface.reciprocal_origin_positive (program.indexed_oriented edge
     member)

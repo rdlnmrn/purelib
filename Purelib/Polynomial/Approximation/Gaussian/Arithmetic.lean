@@ -81,6 +81,19 @@ end Arithmetic
 variable {firstPolynomial secondPolynomial : CoefficientPolynomial} {firstChannel secondChannel : CoherentNamed}
 
 set_option genInjectivity false in
+/-- One retained original residual certificate together with its identity and computed companion matrix. -/
+structure Arithmetic.Operand (polynomial : CoefficientPolynomial) (channel : CoherentNamed)
+    (original : Residual polynomial channel) where
+  /-- The actual retained original numerical residual certificate. -/
+  residual : Residual polynomial channel
+  /-- The stored certificate is the original supplied record. -/
+  residual_eq : residual = original
+  /-- The actual companion computed from the original polynomial. -/
+  companion : Dense.Companion polynomial
+
+constructive_injectivity Arithmetic.Operand
+
+set_option genInjectivity false in
 /-- Two original residual certificates with their retained arithmetic elimination, sample program and computed bound.
 
 The actual input records and their identities remain stored. The companions
@@ -90,33 +103,26 @@ further arithmetic without a new root-isolation or branch-selection premise.
 -/
 structure Arithmetic (operation : Operation) (originalFirst : Residual firstPolynomial firstChannel)
     (originalSecond : Residual secondPolynomial secondChannel) where
-  /-- The actual retained first original numerical residual certificate. -/
-  first : Residual firstPolynomial firstChannel
-  /-- The stored first certificate is the original supplied record. -/
-  first_eq : first = originalFirst
-  /-- The actual retained second original numerical residual certificate. -/
-  second : Residual secondPolynomial secondChannel
-  /-- The stored second certificate is the original supplied record. -/
-  second_eq : second = originalSecond
-  /-- The actual companion computed from the first original polynomial. -/
-  firstCompanion : Dense.Companion firstPolynomial
-  /-- The actual companion computed from the second original polynomial. -/
-  secondCompanion : Dense.Companion secondPolynomial
+  /-- The retained first original residual certificate and its computed companion. -/
+  firstOperand : Arithmetic.Operand firstPolynomial firstChannel originalFirst
+  /-- The retained second original residual certificate and its computed companion. -/
+  secondOperand : Arithmetic.Operand secondPolynomial secondChannel originalSecond
   /-- The selected tensor/pencil elimination on those same retained companions. -/
-  elimination : Elimination operation firstCompanion secondCompanion
+  elimination : Elimination operation firstOperand.companion secondOperand.companion
   /-- The same computed norm/inverse-row cache at both actual input sample bounds. -/
-  bounds : Dense.Gaussian.Companion.Arithmetic.Bounds elimination first.source.centerBound second.source.centerBound
+  bounds : Dense.Gaussian.Companion.Arithmetic.Bounds elimination
+    firstOperand.residual.source.centerBound secondOperand.residual.source.centerBound
   /-- The actual retained arithmetic result sample program. -/
   result : GeometricApproximation
   /-- The result reads the same original input sample programs through the selected operation. -/
-  result_eq : result = Arithmetic.geometric operation first.source second.source
+  result_eq : result = Arithmetic.geometric operation firstOperand.residual.source secondOperand.residual.source
   /-- The unchanged original coherent operation agrees with those same retained result samples. -/
   equivalent : NamedEquivalent (Arithmetic.channel operation firstChannel secondChannel).name
     result.toApproximation.toNamed
   /-- The computed output polynomial residual scale. -/
   residualScale : Rational
   /-- The scale consumes the same original input scales and retained elimination multiplier. -/
-  residualScale_eq : residualScale = bounds.multiplier * (first.scale + second.scale)
+  residualScale_eq : residualScale = bounds.multiplier * (firstOperand.residual.scale + secondOperand.residual.scale)
 
 constructive_injectivity Arithmetic
 
@@ -134,35 +140,67 @@ def ofResiduals (operation : Operation) (first : Residual firstPolynomial firstC
   let equivalent := agreesWith operation firstChannel secondChannel first.source second.source result
     first.equivalent second.equivalent (fun index => geometric_sample operation first.source second.source index)
   let residualScale := bounds.multiplier * (first.scale + second.scale)
-  ⟨first, rfl, second, rfl, firstCompanion, secondCompanion, elimination, bounds,
+  ⟨⟨first, rfl, firstCompanion⟩, ⟨second, rfl, secondCompanion⟩, elimination, bounds,
     result, rfl, equivalent, residualScale, rfl⟩
 
-variable {operation : Operation} {first : Residual firstPolynomial firstChannel}
-variable {second : Residual secondPolynomial secondChannel}
+variable {operation : Operation} {originalFirst : Residual firstPolynomial firstChannel}
+variable {originalSecond : Residual secondPolynomial secondChannel}
+
+/-- The actual retained first original numerical residual certificate. -/
+abbrev first (arithmetic : Arithmetic operation originalFirst originalSecond) :
+    Residual firstPolynomial firstChannel :=
+  arithmetic.firstOperand.residual
+
+/-- The stored first certificate is the original supplied record. -/
+theorem first_eq (arithmetic : Arithmetic operation originalFirst originalSecond) :
+    arithmetic.first = originalFirst :=
+  arithmetic.firstOperand.residual_eq
+
+/-- The actual retained second original numerical residual certificate. -/
+abbrev second (arithmetic : Arithmetic operation originalFirst originalSecond) :
+    Residual secondPolynomial secondChannel :=
+  arithmetic.secondOperand.residual
+
+/-- The stored second certificate is the original supplied record. -/
+theorem second_eq (arithmetic : Arithmetic operation originalFirst originalSecond) :
+    arithmetic.second = originalSecond :=
+  arithmetic.secondOperand.residual_eq
+
+/-- The actual companion computed from the first original polynomial. -/
+abbrev firstCompanion (arithmetic : Arithmetic operation originalFirst originalSecond) :
+    Dense.Companion firstPolynomial :=
+  arithmetic.firstOperand.companion
+
+/-- The actual companion computed from the second original polynomial. -/
+abbrev secondCompanion (arithmetic : Arithmetic operation originalFirst originalSecond) :
+    Dense.Companion secondPolynomial :=
+  arithmetic.secondOperand.companion
 
 /-- Read the actual stored arithmetic elimination's coefficient polynomial. -/
-@[expose] def polynomial (arithmetic : Arithmetic operation first second) : CoefficientPolynomial :=
+@[expose] def polynomial (arithmetic : Arithmetic operation originalFirst originalSecond) : CoefficientPolynomial :=
   arithmetic.elimination.polynomial
 
 /-- The actual computed arithmetic polynomial has positive degree. -/
-theorem degreePositive (arithmetic : Arithmetic operation first second) : 0 < arithmetic.polynomial.natDegree :=
+theorem degreePositive (arithmetic : Arithmetic operation originalFirst originalSecond) :
+    0 < arithmetic.polynomial.natDegree :=
   arithmetic.elimination.degree_pos
 
 /-- The retained computed residual scale is nonnegative. -/
-theorem residualScale_nonnegative (arithmetic : Arithmetic operation first second) : 0 ≤ arithmetic.residualScale := by
+theorem residualScale_nonnegative (arithmetic : Arithmetic operation originalFirst originalSecond) :
+    0 ≤ arithmetic.residualScale := by
   rewrite [arithmetic.residualScale_eq]
   exact Fraction.Order.Arithmetic.mul_nonneg_direct arithmetic.bounds.multiplier_nonnegative
     (Fraction.Order.Arithmetic.add_le_add_direct arithmetic.first.scale_nonnegative arithmetic.second.scale_nonnegative)
 
 /-- The retained arithmetic result reads the operation on the same two original numerical samples. -/
-theorem result_sample (arithmetic : Arithmetic operation first second) (index : Nat) :
+theorem result_sample (arithmetic : Arithmetic operation originalFirst originalSecond) (index : Nat) :
     arithmetic.result.sample index =
       operation.value (arithmetic.first.source.sample index) (arithmetic.second.source.sample index) := by
   rewrite [arithmetic.result_eq]
   exact geometric_sample _ _ _ _
 
 /-- Every actual output reading satisfies the polynomial residual bound computed from both same stored input bounds. -/
-theorem sample_residual (arithmetic : Arithmetic operation first second) (index : Nat) :
+theorem sample_residual (arithmetic : Arithmetic operation originalFirst originalSecond) (index : Nat) :
     normSq (arithmetic.polynomial.eval (arithmetic.result.sample index)) ≤
       quarterRadius arithmetic.residualScale index := by
   have estimate := arithmetic.bounds.normSq_polynomial_le
@@ -184,17 +222,17 @@ theorem sample_residual (arithmetic : Arithmetic operation first second) (index 
     ring0))
 
 /-- Retain the actual computed arithmetic result program as input evidence for a later original-channel operation. -/
-@[expose] def residualCertificate (arithmetic : Arithmetic operation first second) :
+@[expose] def residualCertificate (arithmetic : Arithmetic operation originalFirst originalSecond) :
     Residual arithmetic.polynomial (channel operation firstChannel secondChannel) :=
   Residual.ofGeometric arithmetic.degreePositive arithmetic.result arithmetic.equivalent
     arithmetic.residualScale arithmetic.residualScale_nonnegative arithmetic.sample_residual
 
 /-- Further arithmetic reads the same actual stored result program from its retained residual certificate. -/
-theorem residualCertificate_source (arithmetic : Arithmetic operation first second) :
+theorem residualCertificate_source (arithmetic : Arithmetic operation originalFirst originalSecond) :
     arithmetic.residualCertificate.source = arithmetic.result := rfl
 
 /-- Further arithmetic retains the same actual computed residual scale. -/
-theorem residualCertificate_scale (arithmetic : Arithmetic operation first second) :
+theorem residualCertificate_scale (arithmetic : Arithmetic operation originalFirst originalSecond) :
     arithmetic.residualCertificate.scale = arithmetic.residualScale := rfl
 
 end Arithmetic

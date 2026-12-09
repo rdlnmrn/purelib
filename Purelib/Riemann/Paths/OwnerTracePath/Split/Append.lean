@@ -106,8 +106,8 @@ def prependPath {start middle finish : Canonical} {first : Owner (polynomial.eva
     (front : OwnerPath polynomial start first middle center) (path : OwnerPath polynomial middle center finish last)
     (divided : Split path) : Split (front.append path) :=
   ⟨divided.point, divided.owner, front.append divided.initial,
-    ⟨divided.remaining, (OwnerPath.append_assoc front divided.initial divided.remaining).trans
-      (congrArg (fun tail => front.append tail) divided.append_eq)⟩⟩
+    divided.remaining, (OwnerPath.append_assoc front divided.initial divided.remaining).trans
+      (congrArg (fun tail => front.append tail) divided.append_eq)⟩
 
 /-- Prefix concatenation retains the entire SAME original suffix, including every stored Owner and link. -/
 theorem prependPath_suffix {start middle finish : Canonical} {first : Owner (polynomial.eval start)}
@@ -144,7 +144,7 @@ theorem splitAt_afterPrefix :
       change splitAt (0 + count) after = Split.prependPath (.nil _ _) after (splitAt count after)
       rewrite [Nat.zero_add]
       unfold Split.prependPath
-      rcases splitAt count after with ⟨suffix, front⟩
+      rcases splitAt count after with ⟨point, owner, initial, remaining, appendEq⟩
       rfl
   | _, _, _, _, _, _, .cons link tail, after, count => by
       have offset : (tail.vertices.length + 1) + count = (tail.vertices.length + count) + 1 :=

@@ -271,41 +271,35 @@ and classifications. Only the original request/domain/comparison/crop
 pipeline runs; no route, physical source or root Owner is reconstructed.
 -/
 @[expose] def OnRoute : Type _ :=
-  let fine := route.2.2.2.2.1
-  let located := route.2.2.2.2.2.2.2.1
-  let classified := route.2.2.2.2.2.2.2.2.1
-  let regular := route.2.2.2.2.2.2.2.2.2.1
+  let fine := route.retained.value
   (requests : {value : RequestedParents localCount routeTarget parents //
     value = RequestedParents.acquire covered routeTarget positive
       (occurrences_proper parents occurrences)}) ×
-  (domains : {value : FaceDomainBank fine.val.frames fine.val.fineBase.faces.regulars //
-    value = FaceDomainBank.build fine.val.frames fine.val.fineBase.faces.regulars}) ×
+  (domains : {value : FaceDomainBank fine.frames fine.fineBase.faces.regulars //
+    value = FaceDomainBank.build fine.frames fine.fineBase.faces.regulars}) ×
   RegularCrops (parameter := parameter) (frame := frame) (basis := basis) (count := count)
     (floor := floor) (sheet := sheet) (targets := targets) (parents := parents) (localCount := localCount)
-    (bank := fine.val.fineBase.bank.toBranchCellBank) (faces := fine.val.fineBase.faces)
-    (frames := fine.val.frames) (axes := route.2.2.2.2.2.1.val) (splits := route.2.2.2.2.2.2.1.val)
-    located.val classified.val regular.val requests.val occurrences domains.val
+    (bank := fine.fineBase.bank.toBranchCellBank) (faces := fine.fineBase.faces)
+    (frames := fine.frames) (axes := route.axes.value) (splits := route.splits.value)
+    route.located.value route.classified.value route.regular.value requests.val occurrences domains.val
 
 /-- Build the original request/domain/crop payload once on the SAME abstract route and actual physical origins. -/
 def onRoute : OnRoute (parameter := parameter) (frame := frame) (basis := basis) (count := count)
     (floor := floor) (sheet := sheet) (targets := targets) (parents := parents) (localCount := localCount)
     (originalRoute := originalRoute) (covered := covered) (routeChain := routeChain) (inside := inside)
     (route := route) (occurrences := occurrences) (routeTarget := routeTarget) (positive := positive) :=
-  let fine := route.2.2.2.2.1
-  let located := route.2.2.2.2.2.2.2.1
-  let classified := route.2.2.2.2.2.2.2.2.1
-  let regular := route.2.2.2.2.2.2.2.2.2.1
+  let fine := route.retained.value
   let requests : {value : RequestedParents localCount routeTarget parents //
       value = RequestedParents.acquire covered routeTarget positive (occurrences_proper parents occurrences)} :=
     ⟨RequestedParents.acquire covered routeTarget positive (occurrences_proper parents occurrences), rfl⟩
-  let domains : {value : FaceDomainBank fine.val.frames fine.val.fineBase.faces.regulars //
-      value = FaceDomainBank.build fine.val.frames fine.val.fineBase.faces.regulars} :=
-    ⟨FaceDomainBank.build fine.val.frames fine.val.fineBase.faces.regulars, rfl⟩
+  let domains : {value : FaceDomainBank fine.frames fine.fineBase.faces.regulars //
+      value = FaceDomainBank.build fine.frames fine.fineBase.faces.regulars} :=
+    ⟨FaceDomainBank.build fine.frames fine.fineBase.faces.regulars, rfl⟩
   let attached := RegularCrops.build (parameter := parameter) (frame := frame) (basis := basis) (count := count)
     (floor := floor) (sheet := sheet) (targets := targets) (parents := parents) (localCount := localCount)
-    (target := routeTarget) (bank := fine.val.fineBase.bank.toBranchCellBank) (faces := fine.val.fineBase.faces)
-    (frames := fine.val.frames) (axes := route.2.2.2.2.2.1.val) (splits := route.2.2.2.2.2.2.1.val)
-    located.val classified.val regular.val requests.val occurrences domains.val
+    (target := routeTarget) (bank := fine.fineBase.bank.toBranchCellBank) (faces := fine.fineBase.faces)
+    (frames := fine.frames) (axes := route.axes.value) (splits := route.splits.value)
+    route.located.value route.classified.value route.regular.value requests.val occurrences domains.val
   ⟨requests, domains, attached⟩
 
 /-- Controlled requests and physical crops on the given covered route.
@@ -316,20 +310,17 @@ request on its original physical parent.
 -/
 @[expose] def ControlledOnRoute (coefficientTarget : Rational) (coefficientPositive : 0 < coefficientTarget)
     (minimum : Nat) : Type _ :=
-  let fine := route.2.2.2.2.1
-  let located := route.2.2.2.2.2.2.2.1
-  let classified := route.2.2.2.2.2.2.2.2.1
-  let regular := route.2.2.2.2.2.2.2.2.2.1
+  let fine := route.retained.value
   (requests : {value : ControlledParents parents localCount routeTarget coefficientTarget minimum //
     value = ControlledParents.acquire covered routeTarget coefficientTarget positive coefficientPositive
       (occurrences_proper parents occurrences) minimum}) ×
-  (domains : {value : FaceDomainBank fine.val.frames fine.val.fineBase.faces.regulars //
-    value = FaceDomainBank.build fine.val.frames fine.val.fineBase.faces.regulars}) ×
+  (domains : {value : FaceDomainBank fine.frames fine.fineBase.faces.regulars //
+    value = FaceDomainBank.build fine.frames fine.fineBase.faces.regulars}) ×
   RegularCrops (parameter := parameter) (frame := frame) (basis := basis) (count := count)
     (floor := floor) (sheet := sheet) (targets := targets) (parents := parents) (localCount := localCount)
-    (bank := fine.val.fineBase.bank.toBranchCellBank) (faces := fine.val.fineBase.faces)
-    (frames := fine.val.frames) (axes := route.2.2.2.2.2.1.val) (splits := route.2.2.2.2.2.2.1.val)
-    located.val classified.val regular.val requests.val.requests occurrences domains.val
+    (bank := fine.fineBase.bank.toBranchCellBank) (faces := fine.fineBase.faces)
+    (frames := fine.frames) (axes := route.axes.value) (splits := route.splits.value)
+    route.located.value route.classified.value route.regular.value requests.val.requests occurrences domains.val
 
 /-- Acquire the controlled request bank and its physical crops on the retained route. -/
 def controlledOnRoute (coefficientTarget : Rational) (coefficientPositive : 0 < coefficientTarget)
@@ -338,23 +329,20 @@ def controlledOnRoute (coefficientTarget : Rational) (coefficientPositive : 0 < 
     (localCount := localCount) (originalRoute := originalRoute) (covered := covered) (routeChain := routeChain)
     (inside := inside) (route := route) (occurrences := occurrences) (routeTarget := routeTarget)
     (positive := positive) coefficientTarget coefficientPositive minimum :=
-  let fine := route.2.2.2.2.1
-  let located := route.2.2.2.2.2.2.2.1
-  let classified := route.2.2.2.2.2.2.2.2.1
-  let regular := route.2.2.2.2.2.2.2.2.2.1
+  let fine := route.retained.value
   let requests : {value : ControlledParents parents localCount routeTarget coefficientTarget minimum //
       value = ControlledParents.acquire covered routeTarget coefficientTarget positive coefficientPositive
         (occurrences_proper parents occurrences) minimum} :=
     ⟨ControlledParents.acquire covered routeTarget coefficientTarget positive coefficientPositive
       (occurrences_proper parents occurrences) minimum, rfl⟩
-  let domains : {value : FaceDomainBank fine.val.frames fine.val.fineBase.faces.regulars //
-      value = FaceDomainBank.build fine.val.frames fine.val.fineBase.faces.regulars} :=
-    ⟨FaceDomainBank.build fine.val.frames fine.val.fineBase.faces.regulars, rfl⟩
+  let domains : {value : FaceDomainBank fine.frames fine.fineBase.faces.regulars //
+      value = FaceDomainBank.build fine.frames fine.fineBase.faces.regulars} :=
+    ⟨FaceDomainBank.build fine.frames fine.fineBase.faces.regulars, rfl⟩
   let attached := RegularCrops.build (parameter := parameter) (frame := frame) (basis := basis) (count := count)
     (floor := floor) (sheet := sheet) (targets := targets) (parents := parents) (localCount := localCount)
-    (target := routeTarget) (bank := fine.val.fineBase.bank.toBranchCellBank) (faces := fine.val.fineBase.faces)
-    (frames := fine.val.frames) (axes := route.2.2.2.2.2.1.val) (splits := route.2.2.2.2.2.2.1.val)
-    located.val classified.val regular.val requests.val.requests occurrences domains.val
+    (target := routeTarget) (bank := fine.fineBase.bank.toBranchCellBank) (faces := fine.fineBase.faces)
+    (frames := fine.frames) (axes := route.axes.value) (splits := route.splits.value)
+    route.located.value route.classified.value route.regular.value requests.val.requests occurrences domains.val
   ⟨requests, domains, attached⟩
 
 end Route

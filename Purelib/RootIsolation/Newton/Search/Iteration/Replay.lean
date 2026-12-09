@@ -2,7 +2,7 @@ module
 import Purelib.Polynomial.Dense.Gaussian.Derivative.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Newton.Basic
 import Purelib.Data.Rat.Fraction
-import Purelib.Approximation.Gaussian.Grid.Box
+import Purelib.Geometry.Rational.Box.Grid
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider
@@ -56,8 +56,8 @@ theorem search_state_eq_of_box_eq
   induction attempts generalizing extraBits proposal with
   | zero => rw [Newton.Search.Iteration.search_zero, Newton.Search.Iteration.search_zero]; rfl
   | succ attempts ih =>
-      let center := Grid.Box.roundedCenter left.box epsilon extraBits proposal
-      have centers : Grid.Box.roundedCenter right.box epsilon extraBits proposal = center := by rw [← same]
+      let center := Box.Grid.roundedCenter left.box epsilon extraBits proposal
+      have centers : Box.Grid.roundedCenter right.box epsilon extraBits proposal = center := by rw [← same]
       have agree := Newton.Search.Center.Replay.Equality.checkCenter_state_eq_of_box_eq elimination left right same
         epsilon center clearances
       rw [Newton.Search.Iteration.search_succ, Newton.Search.Iteration.search_succ, centers]

@@ -1,7 +1,7 @@
 module
 import Purelib.Riemann.Branches.PreparedSheetContinuation
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
+import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -22,7 +22,7 @@ open Purelib.Geometry
 
 open Purelib.Polynomial.Geometry
 
-@[expose] public section
+section
 
 /-!
 Focused native-code consumer of the centered-data projection used by the

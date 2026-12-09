@@ -419,37 +419,38 @@ public abbrev observed := Period.observation
   Connectors.word[entry.val]'entry.isLt
 /-- Every observed curve belongs to the same complete supplied normalized tuple. -/
 private theorem observed_curve (entry : Fin Connectors.word.length) :
-    observed.curves entry = (actual (occurrence entry).1 (occurrence entry).2).curve :=
-  (observed.curves_eq entry).trans (TurningRealization.Sources.ofSegments_curve (by decide) Period.turns
+    observed.chords.curves entry = (actual (occurrence entry).1 (occurrence entry).2).curve :=
+  (observed.chords.curves_eq entry).trans (TurningRealization.Sources.ofSegments_curve (by decide) Period.turns
     Period.initial Period.segment Period.supplied Connectors.word Period.path entry)
 /-- The observed whole preparation is the same original supplied payload across erased curve transports. -/
 private theorem observed_prepared (entry : Fin Connectors.word.length) :
-    HEq (observed.whole.get entry) (prepared (occurrence entry).1 (occurrence entry).2) :=
-  (heq_of_eq (observed.whole_eq entry)).trans
+    HEq (observed.chords.whole.get entry) (prepared (occurrence entry).1 (occurrence entry).2) :=
+  (heq_of_eq (observed.chords.whole_eq entry)).trans
     ((CurvePrepared.cast_original _ _).trans
       (TurningRealization.Sources.ofSegments_prepared (by decide) Period.turns Period.initial Period.segment
         Period.supplied Connectors.word Period.path entry))
 /-- The genuine whole-source admission concerns this same saved fourteen-table preparation. -/
 private theorem observed_admitted (entry : Fin Connectors.word.length) :
     (source (occurrence entry).1 (occurrence entry).2).program.Admits
-      ((observed.whole.get entry).turningCoefficient 1) :=
+      ((observed.chords.whole.get entry).turningCoefficient 1) :=
   (admitted (occurrence entry).1 (occurrence entry).2).congr
-    (fun time _ _ => (CurvePrepared.turningCoefficient_heq (observed_curve entry) (observed.whole.get entry)
+    (fun time _ _ => (CurvePrepared.turningCoefficient_heq (observed_curve entry) (observed.chords.whole.get entry)
       (prepared (occurrence entry).1 (occurrence entry).2) (observed_prepared entry) 1 time).symm)
 /-- Build only missing row-word spines from the same retained source-program table. -/
 @[expose] public def rowWords : VectorData (List RefinementProgram) Connectors.word.length :=
-  vectorOfFn fun entry => List.ofFn (observed.programs.get entry)
+  vectorOfFn fun entry => List.ofFn (observed.programRows.programs.get entry)
 /-- Each row spine keeps its original bounded source order. -/
 private theorem rowWord_original (entry : Fin Connectors.word.length) :
-    rowWords.get entry = List.ofFn (observed.programs.get entry) := vectorOfFn_apply _ entry
+    rowWords.get entry = List.ofFn (observed.programRows.programs.get entry) := vectorOfFn_apply _ entry
 /-- Materialize only missing row output folds from the already saved original radial heads. -/
 @[expose] public def rowOutputs : VectorData CoherentNamed Connectors.word.length := vectorOfFn fun entry =>
-  Purelib.Approximation.Gaussian.Coherent.Additive.Sum.sumList (List.ofFn (observed.heads.get entry))
+  Purelib.Approximation.Gaussian.Coherent.Additive.Sum.sumList (List.ofFn (observed.programRows.heads.get entry))
 /-- Retained head provenance identifies the newly materialized row output fold. -/
 public theorem rowOutput_original (entry : Fin Connectors.word.length) :
     rowOutputs entry = RefinementProgram.outputSum (rowWords.get entry) :=
   (vectorOfFn_apply _ entry).trans
-    ((RefinementProgram.outputSum_ofFn_heads (observed.programs.get entry) (observed.heads.get entry)
+    ((RefinementProgram.outputSum_ofFn_heads (observed.programRows.programs.get entry)
+      (observed.programRows.heads.get entry)
       (fun cell => observed.heads_original entry cell)).trans
         (congrArg RefinementProgram.outputSum (rowWord_original entry)).symm)
 /-- Materialize only missing row geometric folds; the original complete radial fold stays supplied. -/
@@ -461,29 +462,29 @@ public theorem rowGeometric_original (entry : Fin Connectors.word.length) :
 /-- The genuine partition telescope compares both saved whole observations to this same radial cell row. -/
 private def rowCompared (entry : Fin Connectors.word.length) :
     NamedEquivalent (normalizedHead (occurrence entry).1 (occurrence entry).2).name (rowOutputs entry).name :=
-  (observed.whole.get entry).partition_output_equivalent_ofObservations 1 (observed.partitions.get entry)
-    (Line.Radial.cellAt (observed.partitions.get entry)) (fun _ => rfl)
-    (observed.physical.get entry) (source (occurrence entry).1 (occurrence entry).2).program
-    (observed_admitted entry) (observed.programs.get entry) (fun cell => observed.admitted entry cell)
-    (rowWords.get entry) (rowWord_original entry) (observed.heads.get entry)
+  (observed.chords.whole.get entry).partition_output_equivalent_ofObservations 1 (observed.chords.partitions.get entry)
+    (Line.Radial.cellAt (observed.chords.partitions.get entry)) (fun _ => rfl)
+    (observed.programRows.physical.get entry) (source (occurrence entry).1 (occurrence entry).2).program
+    (observed_admitted entry) (observed.programRows.programs.get entry) (fun cell => observed.admitted entry cell)
+    (rowWords.get entry) (rowWord_original entry) (observed.programRows.heads.get entry)
     (fun cell => observed.heads_original entry cell)
     (normalizedHead (occurrence entry).1 (occurrence entry).2) (rowOutputs entry)
     (normalizedHead_original (occurrence entry).1 (occurrence entry).2) (rowOutput_original entry)
     (normalizedGeometric (occurrence entry).1 (occurrence entry).2) (rowGeometries entry)
     (normalizedGeometric_original (occurrence entry).1 (occurrence entry).2) (rowGeometric_original entry)
 /-- The exact original bounded radial occurrence keeps its same source-row and cell indices. -/
-public abbrev Cell := (entry : Fin Connectors.word.length) × Fin (observed.partitions.get entry).count
+public abbrev Cell := (entry : Fin Connectors.word.length) × Fin (observed.chords.partitions.get entry).count
 /-- Materialize only missing per-row occurrence spines over the same retained fourteen-table cells. -/
 @[expose] public def cellRows : VectorData (List Cell) Connectors.word.length := vectorOfFn fun entry =>
-  List.ofFn fun cell : Fin (observed.partitions.get entry).count => ⟨entry, cell⟩
+  List.ofFn fun cell : Fin (observed.chords.partitions.get entry).count => ⟨entry, cell⟩
 /-- Every row occurrence spine keeps the actual bounded original cell order. -/
 public theorem cellRow_original (entry : Fin Connectors.word.length) : cellRows entry =
-    List.ofFn (fun cell : Fin (observed.partitions.get entry).count => (⟨entry, cell⟩ : Cell)) :=
+    List.ofFn (fun cell : Fin (observed.chords.partitions.get entry).count => (⟨entry, cell⟩ : Cell)) :=
   vectorOfFn_apply _ entry
 /-- Read the same original radial program pointer at its actual row and cell occurrence. -/
-@[expose] public def cellProgram (cell : Cell) : RefinementProgram := (observed.programs.get cell.1) cell.2
+@[expose] public def cellProgram (cell : Cell) : RefinementProgram := (observed.programRows.programs.get cell.1) cell.2
 /-- Read the same saved completed radial head without a program-output factory. -/
-public def cellHead (cell : Cell) : CoherentNamed := (observed.heads.get cell.1) cell.2
+public def cellHead (cell : Cell) : CoherentNamed := (observed.programRows.heads.get cell.1) cell.2
 /-- Every displayed radial head belongs to that exact original retained program. -/
 public theorem cellHead_original (cell : Cell) : cellHead cell = (cellProgram cell).output :=
   observed.heads_original cell.1 cell.2
@@ -493,16 +494,16 @@ public theorem cellPrograms_original (entry : Fin Connectors.word.length) :
   (congrArg (List.map cellProgram) (cellRow_original entry)).trans
     (Purelib.Data.List.OfFn.Basic.map_ofFn.trans (rowWord_original entry).symm)
 /-- The supplied complete radial occurrence word is precisely these same cached rows in original path order. -/
-private theorem cells_original : observed.occurrences = Period.original.positions.flatMap cellRows := by
+private theorem cells_original : observed.summary.occurrences = Period.original.positions.flatMap cellRows := by
   have aligned (word : List (Fin Connectors.word.length)) :
-      word.flatMap (fun entry => List.ofFn fun cell : Fin (observed.partitions.get entry).count =>
+      word.flatMap (fun entry => List.ofFn fun cell : Fin (observed.chords.partitions.get entry).count =>
         (⟨entry, cell⟩ : Cell)) = word.flatMap cellRows := by
     induction word with
     | nil => rfl
     | cons entry remaining retained =>
       exact congrArg₂ List.append (cellRow_original entry).symm retained
-  exact observed.occurrences_eq.trans
-    ((Line.Radial.Diamond.Source.Primitive.wordCells_eq observed.partitions Period.original.positions).trans
+  exact observed.summary.occurrences_eq.trans
+    ((Line.Radial.Diamond.Source.Primitive.wordCells_eq observed.chords.partitions Period.original.positions).trans
       (aligned Period.original.positions))
 /-- Read the original physical whole-source program at its actual retained side/corner word occurrence. -/
 public def physicalProgram (entry : Fin Connectors.word.length) : RefinementProgram :=
@@ -539,9 +540,9 @@ public def rowComparisons : DependentVector fun entry : Fin Connectors.word.leng
       (comparisons.get (occurrence entry).2).1 (comparisons.get (occurrence entry).2).2
   before.trans (rowComparisons.get entry)
 /-- Genuine whole-fold provenance keeps the already retained complete radial output as the comparison target. -/
-public theorem radialOutput_original : observed.folds.1 =
+public theorem radialOutput_original : observed.summary.folds.1 =
     RefinementProgram.outputSum ((Period.original.positions.flatMap cellRows).map cellProgram) :=
-  observed.folds_output.trans
+  observed.summary.folds_output.trans
     (congrArg (fun word => RefinementProgram.outputSum (word.map cellProgram)) cells_original)
 /-- Compare the actual whole physical source fold with its same saved complete radial cell fold.
 
@@ -553,20 +554,20 @@ radial tables and retained complete fold remain the execution parents.
   physicalProgram cellRows cellProgram physicalHeadAt cellHead physicalHeadAt_original cellHead_original
   rowOutputs (fun entry => (rowOutput_original entry).trans
     (congrArg RefinementProgram.outputSum (cellPrograms_original entry)).symm)
-  physicalRowCompared Period.original.positions physicalOutput observed.folds.1 physicalOutput_original
+  physicalRowCompared Period.original.positions physicalOutput observed.summary.folds.1 physicalOutput_original
   radialOutput_original
 /-- The original finite comparison retains both supplied whole output objects exactly. -/
 public theorem wholeComparison_original : wholeComparison.first = physicalOutput ∧
-    wholeComparison.last = observed.folds.1 :=
+    wholeComparison.last = observed.summary.folds.1 :=
   RefinementProgram.outputSum_flatMap_compare_ofObservations_original
     physicalProgram cellRows cellProgram physicalHeadAt cellHead physicalHeadAt_original cellHead_original
     rowOutputs (fun entry => (rowOutput_original entry).trans
       (congrArg RefinementProgram.outputSum (cellPrograms_original entry)).symm)
-    physicalRowCompared Period.original.positions physicalOutput observed.folds.1 physicalOutput_original
+    physicalRowCompared Period.original.positions physicalOutput observed.summary.folds.1 physicalOutput_original
     radialOutput_original
 /-- Physical whole-source outputs have their independent Euler-period reading at the same shared anchor. -/
 private def physical_period_reading :=
-  (wholeComparison.onOutputs physicalOutput observed.folds.1 wholeComparison_original.1
+  (wholeComparison.onOutputs physicalOutput observed.summary.folds.1 wholeComparison_original.1
     wholeComparison_original.2).trans Period.radial_period_reading
 end Jacobian.Boundary.PhysicalSources.Normalized.Output
 

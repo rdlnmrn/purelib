@@ -52,8 +52,6 @@ open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open Purelib.Topology.Mesh
 open Purelib.Topology.Polygon.Stokes (EdgeReordering OrientedEdge OrientedTriangle pairedEdgeOccurrences)
 open Purelib.Topology.Surface.Sewing
-open Purelib.Integration.Energy
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Projective.Hermitian (HermitianForm distanceSqForm)
 
@@ -117,9 +115,10 @@ def EdgeLocation.flip {original : CoordinateTriangle} {faces : List CoordinateTr
         (right.before ++ (⟨left.opposite, c, right.opposite⟩ : CoordinateTriangle) :: right.after))) := by
   have split : faces = left.before ++ (left.face :: (right.before ++ right.face :: right.after)) :=
     left.split_eq.trans (congrArg (fun tail => left.before ++ left.face :: tail) right.split_eq)
-  exact .flip left.before right.before right.after a left.opposite c right.opposite left.face right.face
-    ⟨a, left.opposite, right.opposite⟩ ⟨left.opposite, c, right.opposite⟩ left.cycle.rotate right.cycle
-    (.inl rfl) (.inl rfl) crossing (split ▸ previous)
+  exact .flip left.before right.before right.after left.face right.face
+    ⟨a, left.opposite, right.opposite⟩ ⟨left.opposite, c, right.opposite⟩
+    ⟨a, left.opposite, c, right.opposite, left.cycle.rotate, right.cycle, .inl rfl, .inl rfl, crossing⟩
+    (split ▸ previous)
 
 set_option genInjectivity false in
 /-- Two original occurrences carrying opposite presentations of one directed diagonal.

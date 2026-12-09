@@ -1,5 +1,6 @@
 module
 import Purelib.Data.Gaussian.Basic
+public import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Field
@@ -8,6 +9,7 @@ import Purelib.Data.Rat.Quadratic.Bounds
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
+import Purelib.Tactic.Ring
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -89,3 +91,44 @@ theorem coordinate_bounds_of_normSq_le
 end Purelib.Data.Gaussian.NormSq
 
 end
+
+namespace Purelib.Data.Gaussian.NormSq
+
+open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Data.Rat
+
+/-- An actual outer quadrance payment bounds the same Gaussian reciprocal.
+
+The radius is at least one, and its product with the positive target is
+at least one. Any original point beyond the radius square then has the
+same reciprocal quadrance at most that target.
+-/
+public theorem reciprocal_le_of_outer_payment {radius target : Fraction.Rational}
+    (oneLe : 1 ≤ radius) (positive : 0 < target) (paid : 1 ≤ radius * target)
+    {point : Canonical} (outside : radius ^ 2 ≤ Norm.Basic.normSq point) :
+    point ≠ 0 ∧ Norm.Basic.normSq point⁻¹ ≤ target := by
+  have radiusNonnegative : 0 ≤ radius := (by decide : (0 : Fraction.Rational) ≤ 1).trans oneLe
+  have radiusSquare : radius ≤ radius ^ 2 := by
+    calc
+      radius = 1 * radius := by ring1
+      _ ≤ radius * radius := Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
+        oneLe radiusNonnegative
+      _ = radius ^ 2 := (pow_two radius).symm
+  have radiusBound : radius ≤ Norm.Basic.normSq point := radiusSquare.trans outside
+  have normPositive : 0 < Norm.Basic.normSq point :=
+    (by decide : (0 : Fraction.Rational) < 1).trans_le (oneLe.trans radiusBound)
+  have nonzero : point ≠ 0 := by
+    intro zero
+    exact normPositive.ne' (Norm.Basic.normSq_eq_zero.mpr zero)
+  have finalPayment : 1 ≤ target * Norm.Basic.normSq point :=
+    (paid.trans (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
+      radiusBound positive.le)).trans_eq (Fraction.mul_comm _ _)
+  have inverseBound : (Norm.Basic.normSq point)⁻¹ ≤ target := by
+    apply Fraction.Order.Arithmetic.le_of_mul_le_mul_right_direct
+      (c := Norm.Basic.normSq point) _ normPositive
+    exact (Fraction.Field.inv_mul_cancel _ normPositive.ne').trans_le finalPayment
+  have inverseRead : Norm.Basic.normSq point⁻¹ = (Norm.Basic.normSq point)⁻¹ :=
+    (congrArg Norm.Basic.normSq (Field.inv_eq point)).trans (Field.normSq_inv point nonzero)
+  exact ⟨nonzero, inverseRead.trans_le inverseBound⟩
+
+end Purelib.Data.Gaussian.NormSq

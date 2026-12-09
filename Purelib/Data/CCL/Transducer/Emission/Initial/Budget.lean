@@ -2,7 +2,7 @@ module
 import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.Gaussian.Enclosure.Sector.Budget
 -- Exposed initial-budget proofs retain the original rational tenth certificates.
-public import Purelib.Data.Rat.Bounds.Tenth
+import Purelib.Data.Rat.Bounds.Tenth
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field

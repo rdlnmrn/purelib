@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Refinement
+import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Refinement
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Observation
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Boundary
 import Purelib.Data.List.Filter

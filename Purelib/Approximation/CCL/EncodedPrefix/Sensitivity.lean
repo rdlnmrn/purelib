@@ -1,5 +1,5 @@
 module
-import Purelib.CCL.Measure.Basic
+public import Purelib.CCL.Measure.Basic
 public import Purelib.Data.CCL.Encoding.Encoder.Blocks
 import Purelib.Data.GaussianInt.Fraction.Basic
 public import Purelib.Geometry.Projective.Chordal.Probe.Omega

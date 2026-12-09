@@ -1,5 +1,6 @@
 module
 
+import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Geometry.Plane.PolynomialForm.Green
 import Purelib.Geometry.Surfaces.Atlas.BoxImage
 import Purelib.Geometry.Rational.Box.Polynomial.Tagged.GridOverlap
@@ -478,6 +479,8 @@ example : Equivalence.NamedEquivalent (CoherentNamed.add firstProgram.output sec
 
 namespace PatchFamily
 
+open Purelib.Approximation.Gaussian.Coherent.Additive.Sum (sumNamed)
+
 open Purelib.Geometry.Plane.PolynomialForm.Pullback
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Data.List
@@ -663,7 +666,7 @@ example : Purelib.Algebra.FiniteSum.Fin.sumFin (fun index =>
   Family.density_outer boundaries sources sourcesOriginal unit outer seams incidence geometry
 
 /-- The original three program outputs sew operationally to the independently retained outer program. -/
-example : Equivalence.NamedEquivalent (PeriodMatrix.sumNamed (fun index => (programs.get index).output)).name
+example : Equivalence.NamedEquivalent (sumNamed (fun index => (programs.get index).output)).name
     (PeriodMatrix.geometricNamed outerProgram.geometric).name := outputComparison
 
 end PatchFamily

@@ -156,7 +156,7 @@ original bounded checker.  No remaining source search is executed. -/
   cases attempt with
   | none =>
       let report : BoundedPreparedSource.Inconclusive segment current owner request :=
-        ⟨owner, rfl, current, rfl, request, rfl, movement, rfl, 2, rfl,
+        ⟨owner, current, request, movement, 2, ⟨rfl, rfl, rfl, rfl, rfl⟩,
           .proposalUnavailable notReady found (diagnostic rfl)⟩
       exact ⟨.error report, report.check_error⟩
   | some candidate =>
@@ -178,7 +178,7 @@ original bounded checker.  No remaining source search is executed. -/
             rw [dite_eq_left carries]⟩
       else
         let report : BoundedPreparedSource.Inconclusive segment current owner request :=
-          ⟨owner, rfl, current, rfl, request, rfl, movement, rfl, 2, rfl,
+          ⟨owner, current, request, movement, 2, ⟨rfl, rfl, rfl, rfl, rfl⟩,
             .proposalMiss notReady candidate found carries⟩
         exact ⟨.error report, report.check_error⟩
 

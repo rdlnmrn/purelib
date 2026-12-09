@@ -358,50 +358,46 @@ variable (sources : Sources (frame := frame) (basis := basis) (count := count) (
   (targets := targets) width path within owner retained.spine)
 variable (allocation : targets.endpoint = 4 * accuracy.tolerance)
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
 /-- Retain the SAME whole old view/source inputs and the actual Physical comparison fold with its complete factory
 law. -/
-@[expose] def Compared :=
-  Σ keptViews : { value : Acquisition.Observations retained observed // value = views },
-    Σ keptSources : { value : Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
-          (sheet := sheet)
-          (targets := targets) width path within owner retained.spine // value = sources },
-      { compared : Cache (frame := frame) (basis := basis) row width allocation path within owner retained.spine
-          keptSources.val keptViews.val.aligned keptViews.val.segments //
-        compared = Cache.build (frame := frame) (basis := basis) row width allocation path within owner retained.spine
-          keptSources.val keptViews.val.aligned keptViews.val.segments }
+structure Compared where
+  /-- The unchanged whole old physical-spine and exact segment-split cache supplied as the original input. -/
+  observations : Acquisition.Observations retained observed
+  /-- The whole old input and its actual view factories remain literally the supplied complete cache. -/
+  observations_eq : observations = views
+  /-- The SAME whole original center/cover/preparation family on those literal physical acquisitions. -/
+  prepared : Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
+    (targets := targets) width path within owner retained.spine
+  /-- All original source caches remain the whole supplied original family without another preparation. -/
+  prepared_eq : prepared = sources
+  /-- The complete actual ordered original Physical comparison execution. -/
+  cache : Cache (frame := frame) (basis := basis) row width allocation path within owner retained.spine
+    prepared observations.aligned observations.segments
+  /-- The actual Physical fold is the original factory on these identical stored inputs. -/
+  cache_eq : cache = Cache.build (frame := frame) (basis := basis) row width allocation path within owner
+    retained.spine prepared observations.aligned observations.segments
+
+end
 
 /-- Compare every literal retained physical Segment once using its SAME old spine and original prepared sources. -/
 def compare : Compared row retained views sources allocation :=
   let compared := Cache.build (frame := frame) (basis := basis) row width allocation path within owner retained.spine
     sources views.aligned views.segments
-  ⟨⟨views, rfl⟩, ⟨sources, rfl⟩, ⟨compared, rfl⟩⟩
+  ⟨views, rfl, sources, rfl, compared, rfl⟩
 
 namespace Compared
 
 variable {row retained views sources allocation}
 variable (compared : Compared row retained views sources allocation)
-
-/-- Read the unchanged whole old physical-spine and exact segment-split cache supplied as the original input. -/
-@[expose] def observations : Acquisition.Observations retained observed := compared.1.val
-
-/-- Read the SAME whole original center/cover/preparation family on those literal physical acquisitions. -/
-@[expose] def prepared : Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
-    (targets := targets) width path within owner retained.spine := compared.2.1.val
-
-/-- Read the complete actual ordered original Physical comparison execution. -/
-@[expose] def cache : Cache (frame := frame) (basis := basis) row width allocation path within owner retained.spine
-    compared.prepared compared.observations.aligned compared.observations.segments := compared.2.2.val
-
-/-- The whole old input and its actual view factories remain literally the supplied complete cache. -/
-theorem observations_eq : compared.observations = views := compared.1.property
-
-/-- All original source caches remain the whole supplied original family without another preparation. -/
-theorem prepared_eq : compared.prepared = sources := compared.2.1.property
-
-/-- The actual Physical fold is the original factory on these identical stored inputs. -/
-theorem cache_eq : compared.cache = Cache.build (frame := frame) (basis := basis) row width allocation path within
-    owner retained.spine compared.prepared compared.observations.aligned compared.observations.segments :=
-  compared.2.2.property
 
 /-- Read every actual original row-cell source integral in physical Segment and primitive-child order. -/
 @[expose] def integrals : List Canonical :=

@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Integration.Partition.Interval.Chain
+public import Purelib.Data.Rat.Interval.Partition.Chain
 
 /-! # Endpoint maps of retained interval chains
 

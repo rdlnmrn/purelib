@@ -5,10 +5,11 @@ import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Cast
 
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Data.Rat.Fraction.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
 open Purelib
@@ -122,5 +123,67 @@ theorem normSq_line_le {start finish : Basic.Canonical} {ceiling parameter : Fra
         (Arithmetic.mul_le_mul_of_nonneg_left_direct startBound oneSubNonnegative)
         (Arithmetic.mul_le_mul_of_nonneg_left_direct finishBound lower)
     _ = ceiling := by ring1
+
+/-- A rational affine line with nonzero Gaussian direction is injective in its parameter.
+
+The exact displacement law expresses squared distance as the positive
+direction quadrance times the parameter-difference square. Positive scalar
+cancellation and the owned rational square-zero law identify the parameters.
+-/
+theorem line_injective (origin direction : Basic.Canonical) (nonzero : direction ≠ 0) :
+    Function.Injective (line origin direction) := by
+  intro first last same
+  have positive := Norm.Basic.normSq_pos nonzero
+  have distanceZero : Norm.Basic.normSq (line origin direction first - line origin direction last) = 0 := by
+    rewrite [same, Basic.sub_self, Norm.Basic.normSq_zero]
+    rfl
+  have productZero := (normSq_line_sub origin direction first last).symm.trans distanceZero
+  have multiplied : (first - last) ^ 2 * Norm.Basic.normSq direction ≤ 0 * Norm.Basic.normSq direction :=
+    (Fraction.Field.mul_comm _ _).trans_le
+      (productZero.le.trans_eq (Fraction.Field.zero_mul_direct _).symm)
+  have squareNonpositive := Fraction.Order.Arithmetic.le_of_mul_le_mul_right_direct multiplied positive
+  have squareZero := Fraction.Order.Basic.le_antisymm _ _ squareNonpositive
+    (Fraction.Order.Arithmetic.sq_nonneg_direct (first - last))
+  have differenceZero := (Fraction.Order.Arithmetic.sq_eq_zero_direct (first - last)).mp squareZero
+  calc
+    first = (first - last) + last := by ring1
+    _ = 0 + last := congrArg (fun value => value + last) differenceZero
+    _ = last := Fraction.Field.zero_add _
+
+/-- Interpolating two parameters on the same original affine segment preserves their scalar interpolation.
+
+The identity holds for arbitrary rational parameters. Unit bounds are
+needed only when the resulting point must remain on the closed segment.
+-/
+theorem line_between (source finish : Basic.Canonical) (first last time : Fraction.Rational) :
+    line (line source (finish - source) first)
+        (line source (finish - source) last - line source (finish - source) first) time =
+      line source (finish - source) (first + time * (last - first)) := by
+  apply Basic.ext <;>
+    simp only [line, Basic.add_re, Basic.add_im, Basic.sub_re, Basic.sub_im, Basic.mul_re, Basic.mul_im,
+      Cast.ofCoordinate_re, Cast.ofCoordinate_im] <;> ring1
+
+namespace Triangle
+
+/-- Parameterize a filled rational triangle by two successive affine interpolations.
+
+The inner parameter follows the second-to-third edge. The outer parameter
+joins the first vertex to that edge point; two unit parameters give a
+convex combination of the same three original vertices.
+-/
+@[expose] def point (first second third : Basic.Canonical) (outer inner : Fraction.Rational) : Basic.Canonical :=
+  line first (line second (third - second) inner - first) outer
+
+/-- Outer parameter one follows the original second-to-third edge. -/
+theorem point_one (first second third : Basic.Canonical) (inner : Fraction.Rational) :
+    point first second third 1 inner = line second (third - second) inner :=
+  line_one _ _
+
+/-- Inner parameter one follows the original first-to-third edge. -/
+theorem point_last (first second third : Basic.Canonical) (outer : Fraction.Rational) :
+    point first second third outer 1 = line first (third - first) outer :=
+  congrArg (fun endpoint => line first (endpoint - first) outer) (line_one second third)
+
+end Triangle
 
 end Purelib.Geometry.Rational.Affine

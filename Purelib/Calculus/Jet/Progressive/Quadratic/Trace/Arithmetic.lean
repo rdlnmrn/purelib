@@ -1,11 +1,11 @@
 module
 import Purelib.Data.Rat.Geometric.QuarterRadius
-public import Purelib.Approximation.Rational.Geometric.Scale
+import Purelib.Approximation.Rational.Geometric.Scale
 public import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Basic
 import Purelib.Data.Gaussian.Basic
-public import Purelib.Data.Gaussian.Norm.Addition.Bounds
+import Purelib.Data.Gaussian.Norm.Addition.Bounds
 import Purelib.Data.Gaussian.Norm.Basic
-public import Purelib.Data.Rat.Fraction.Order
+import Purelib.Data.Rat.Fraction.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Calculus.Jet.Quadratic.Arithmetic
 import Purelib.Tactic.Ring
@@ -54,115 +54,83 @@ def add {increment : Nat → Canonical}
   { certificate := fun index =>
       (left.certificate index).add (right.certificate index)
     errorScale := 2 * (left.errorScale + right.errorScale)
-    errorScale_nonneg :=
-      Rat.Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
-        (add_nonneg left.errorScale_nonneg right.errorScale_nonneg)
-    increment_later_close := by
-      intro earlier later order
-      calc
-        Canonical.normSq (increment later - increment earlier) ≤
-            quarterRadius
-              left.errorScale earlier := left.increment_later_close order
-        _ ≤ 2 *
-            (quarterRadius
-                left.errorScale earlier +
-              quarterRadius
-                right.errorScale earlier) :=
-          Data.Rat.Fraction.Order.le_twice_sum_of_nonneg _ _
-            (quarterRadius_nonneg
-              left.errorScale_nonneg earlier)
-            (quarterRadius_nonneg
-              right.errorScale_nonneg earlier)
-        _ = quarterRadius
-              (2 * (left.errorScale + right.errorScale)) earlier :=
-          (quarterRadius_sum_scale _ _ _).symm
-    base_later_close := by
-      intro earlier later order
-      rw [← Gaussian.Norm.Basic.normSq_eq_canonical]
-      exact (Bounds.sum_movement_le _ _ _ _ _ _
-        (by
-            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical]
-              using left.base_later_close order) (by
-            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical]
-              using right.base_later_close order)).trans_eq
-          (quarterRadius_sum_scale _ _ _).symm
-    output_later_close := by
-      intro earlier later order
-      rw [← Gaussian.Norm.Basic.normSq_eq_canonical]
-      exact (Bounds.sum_movement_le _ _ _ _ _ _
-        (by
-            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical]
-              using left.output_later_close order)
-        (by
-            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical]
-              using right.output_later_close order)).trans_eq
-          (quarterRadius_sum_scale _ _ _).symm
-    slope_later_close := by
-      intro earlier later order
-      rw [← Gaussian.Norm.Basic.normSq_eq_canonical]
-      exact (Bounds.sum_movement_le _ _ _ _ _ _
-        (by
-            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical]
-              using left.slope_later_close order) (by
-            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical]
-              using right.slope_later_close order)).trans_eq
-          (quarterRadius_sum_scale _ _ _).symm
-    remainder_later_close := by
-      intro earlier later order
-      rw [← Gaussian.Norm.Basic.normSq_eq_canonical]
-      exact (Bounds.sum_movement_le _ _ _ _ _ _
-        (by
-            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical]
-              using left.remainder_later_close order)
-        (by
-            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical]
-              using right.remainder_later_close order)).trans_eq
-          (quarterRadius_sum_scale _ _ _).symm
     centerBound := 2 * (left.centerBound + right.centerBound)
-    centerBound_nonneg :=
-      Rat.Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
-        (add_nonneg left.centerBound_nonneg right.centerBound_nonneg)
-    increment_bounded := by
-      intro index
-      exact (left.increment_bounded index).trans
-        (Data.Rat.Fraction.Order.le_twice_sum_of_nonneg _ _ left.centerBound_nonneg
-          right.centerBound_nonneg)
-    base_bounded := by
-      intro index
-      rw [← Gaussian.Norm.Basic.normSq_eq_canonical]
-      exact Bounds.sum_bounded _ _ _ _ (by
-          simpa only [Gaussian.Norm.Basic.normSq_eq_canonical]
-            using left.base_bounded index)
-        (by
-            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical]
-              using right.base_bounded index)
-    output_bounded := by
-      intro index
-      rw [← Gaussian.Norm.Basic.normSq_eq_canonical]
-      exact Bounds.sum_bounded _ _ _ _ (by
-          simpa only [Gaussian.Norm.Basic.normSq_eq_canonical]
-            using left.output_bounded index)
-        (by
-            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical]
-              using right.output_bounded index)
-    slope_bounded := by
-      intro index
-      rw [← Gaussian.Norm.Basic.normSq_eq_canonical]
-      exact Bounds.sum_bounded _ _ _ _ (by
-          simpa only [Gaussian.Norm.Basic.normSq_eq_canonical]
-            using left.slope_bounded index)
-        (by
-            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical]
-              using right.slope_bounded index)
-    remainder_bounded := by
-      intro index
-      rw [← Gaussian.Norm.Basic.normSq_eq_canonical]
-      exact Bounds.sum_bounded _ _ _ _ (by
-          simpa only [Gaussian.Norm.Basic.normSq_eq_canonical]
-            using left.remainder_bounded index)
-        (by
-            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical]
-              using right.remainder_bounded index) }
+    closeness :=
+      { errorScale_nonneg :=
+          Rat.Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
+            (add_nonneg left.errorScale_nonneg right.errorScale_nonneg)
+        increment_later_close := by
+          intro earlier later order
+          calc
+            Canonical.normSq (increment later - increment earlier) ≤
+                quarterRadius left.errorScale earlier := left.increment_later_close order
+            _ ≤ 2 * (quarterRadius left.errorScale earlier + quarterRadius right.errorScale earlier) :=
+              Data.Rat.Fraction.Order.le_twice_sum_of_nonneg _ _
+                (quarterRadius_nonneg left.errorScale_nonneg earlier)
+                (quarterRadius_nonneg right.errorScale_nonneg earlier)
+            _ = quarterRadius (2 * (left.errorScale + right.errorScale)) earlier :=
+              (quarterRadius_sum_scale _ _ _).symm
+        base_later_close := by
+          intro earlier later order
+          rw [← Gaussian.Norm.Basic.normSq_eq_canonical]
+          exact (Bounds.sum_movement_le _ _ _ _ _ _
+            (by simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using left.base_later_close order)
+            (by simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using right.base_later_close order)).trans_eq
+              (quarterRadius_sum_scale _ _ _).symm
+        output_later_close := by
+          intro earlier later order
+          rw [← Gaussian.Norm.Basic.normSq_eq_canonical]
+          exact (Bounds.sum_movement_le _ _ _ _ _ _
+            (by simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using left.output_later_close order)
+            (by simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using right.output_later_close order)).trans_eq
+              (quarterRadius_sum_scale _ _ _).symm
+        slope_later_close := by
+          intro earlier later order
+          rw [← Gaussian.Norm.Basic.normSq_eq_canonical]
+          exact (Bounds.sum_movement_le _ _ _ _ _ _
+            (by simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using left.slope_later_close order)
+            (by simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using right.slope_later_close order)).trans_eq
+              (quarterRadius_sum_scale _ _ _).symm
+        remainder_later_close := by
+          intro earlier later order
+          rw [← Gaussian.Norm.Basic.normSq_eq_canonical]
+          exact (Bounds.sum_movement_le _ _ _ _ _ _
+            (by simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using left.remainder_later_close order)
+            (by simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using right.remainder_later_close order)).trans_eq
+              (quarterRadius_sum_scale _ _ _).symm }
+    bounds :=
+      { centerBound_nonneg :=
+          Rat.Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
+            (add_nonneg left.centerBound_nonneg right.centerBound_nonneg)
+        increment_bounded := by
+          intro index
+          exact (left.increment_bounded index).trans
+            (Data.Rat.Fraction.Order.le_twice_sum_of_nonneg _ _ left.centerBound_nonneg
+              right.centerBound_nonneg)
+        base_bounded := by
+          intro index
+          rw [← Gaussian.Norm.Basic.normSq_eq_canonical]
+          exact Bounds.sum_bounded _ _ _ _
+            (by simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using left.base_bounded index)
+            (by simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using right.base_bounded index)
+        output_bounded := by
+          intro index
+          rw [← Gaussian.Norm.Basic.normSq_eq_canonical]
+          exact Bounds.sum_bounded _ _ _ _
+            (by simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using left.output_bounded index)
+            (by simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using right.output_bounded index)
+        slope_bounded := by
+          intro index
+          rw [← Gaussian.Norm.Basic.normSq_eq_canonical]
+          exact Bounds.sum_bounded _ _ _ _
+            (by simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using left.slope_bounded index)
+            (by simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using right.slope_bounded index)
+        remainder_bounded := by
+          intro index
+          rw [← Gaussian.Norm.Basic.normSq_eq_canonical]
+          exact Bounds.sum_bounded _ _ _ _
+            (by simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using left.remainder_bounded index)
+            (by simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using right.remainder_bounded index) } }
 
 open Purelib.Data
 /-- Negate every displayed certificate while keeping the common increment sequence.
@@ -174,91 +142,85 @@ def neg {increment : Nat → Canonical}
     Trace increment :=
   { certificate := fun index => (trace.certificate index).neg
     errorScale := trace.errorScale
-    errorScale_nonneg := trace.errorScale_nonneg
-    increment_later_close := trace.increment_later_close
-    base_later_close := by
-      intro earlier later order
-      change Canonical.normSq
-        (-(trace.certificate later).base -
-          -(trace.certificate earlier).base) ≤ _
-      have identity :
-          -(trace.certificate later).base -
-              -(trace.certificate earlier).base =
-            -((trace.certificate later).base -
-              (trace.certificate earlier).base) := by
-        apply Gaussian.Basic.ext <;>
-          simp only [Gaussian.Basic.neg_re, Gaussian.Basic.neg_im, Gaussian.Basic.sub_re, Gaussian.Basic.sub_im] <;>
-            ring1
-      rw [identity, Canonical.normSq_neg]
-      exact trace.base_later_close order
-    output_later_close := by
-      intro earlier later order
-      change Canonical.normSq
-        (-(trace.certificate later).output -
-          -(trace.certificate earlier).output) ≤ _
-      have identity :
-          -(trace.certificate later).output -
-              -(trace.certificate earlier).output =
-            -((trace.certificate later).output -
-              (trace.certificate earlier).output) := by
-        apply Gaussian.Basic.ext <;>
-          simp only [Gaussian.Basic.neg_re, Gaussian.Basic.neg_im, Gaussian.Basic.sub_re, Gaussian.Basic.sub_im] <;>
-            ring1
-      rw [identity, Canonical.normSq_neg]
-      exact trace.output_later_close order
-    slope_later_close := by
-      intro earlier later order
-      change Canonical.normSq
-        (-(trace.certificate later).slope -
-          -(trace.certificate earlier).slope) ≤ _
-      have identity :
-          -(trace.certificate later).slope -
-              -(trace.certificate earlier).slope =
-            -((trace.certificate later).slope -
-              (trace.certificate earlier).slope) := by
-        apply Gaussian.Basic.ext <;>
-          simp only [Gaussian.Basic.neg_re, Gaussian.Basic.neg_im, Gaussian.Basic.sub_re, Gaussian.Basic.sub_im] <;>
-            ring1
-      rw [identity, Canonical.normSq_neg]
-      exact trace.slope_later_close order
-    remainder_later_close := by
-      intro earlier later order
-      change Canonical.normSq
-        (-(trace.certificate later).remainder -
-          -(trace.certificate earlier).remainder) ≤ _
-      have identity :
-          -(trace.certificate later).remainder -
-              -(trace.certificate earlier).remainder =
-            -((trace.certificate later).remainder -
-              (trace.certificate earlier).remainder) := by
-        apply Gaussian.Basic.ext <;>
-          simp only [Gaussian.Basic.neg_re, Gaussian.Basic.neg_im, Gaussian.Basic.sub_re, Gaussian.Basic.sub_im] <;>
-            ring1
-      rw [identity, Canonical.normSq_neg]
-      exact trace.remainder_later_close order
     centerBound := trace.centerBound
-    centerBound_nonneg := trace.centerBound_nonneg
-    increment_bounded := trace.increment_bounded
-    base_bounded := by
-      intro index
-      change Canonical.normSq (-(trace.certificate index).base) ≤ trace.centerBound
-      rw [Canonical.normSq_neg]
-      exact trace.base_bounded index
-    output_bounded := by
-      intro index
-      change Canonical.normSq (-(trace.certificate index).output) ≤ trace.centerBound
-      rw [Canonical.normSq_neg]
-      exact trace.output_bounded index
-    slope_bounded := by
-      intro index
-      change Canonical.normSq (-(trace.certificate index).slope) ≤ trace.centerBound
-      rw [Canonical.normSq_neg]
-      exact trace.slope_bounded index
-    remainder_bounded := by
-      intro index
-      change Canonical.normSq (-(trace.certificate index).remainder) ≤ trace.centerBound
-      rw [Canonical.normSq_neg]
-      exact trace.remainder_bounded index }
+    closeness :=
+      { errorScale_nonneg := trace.errorScale_nonneg
+        increment_later_close := trace.increment_later_close
+        base_later_close := by
+          intro earlier later order
+          change Canonical.normSq
+            (-(trace.certificate later).base - -(trace.certificate earlier).base) ≤ _
+          have identity :
+              -(trace.certificate later).base - -(trace.certificate earlier).base =
+                -((trace.certificate later).base - (trace.certificate earlier).base) := by
+            apply Gaussian.Basic.ext <;>
+              simp only [Gaussian.Basic.neg_re, Gaussian.Basic.neg_im,
+                Gaussian.Basic.sub_re, Gaussian.Basic.sub_im] <;>
+                ring1
+          rw [identity, Canonical.normSq_neg]
+          exact trace.base_later_close order
+        output_later_close := by
+          intro earlier later order
+          change Canonical.normSq
+            (-(trace.certificate later).output - -(trace.certificate earlier).output) ≤ _
+          have identity :
+              -(trace.certificate later).output - -(trace.certificate earlier).output =
+                -((trace.certificate later).output - (trace.certificate earlier).output) := by
+            apply Gaussian.Basic.ext <;>
+              simp only [Gaussian.Basic.neg_re, Gaussian.Basic.neg_im,
+                Gaussian.Basic.sub_re, Gaussian.Basic.sub_im] <;>
+                ring1
+          rw [identity, Canonical.normSq_neg]
+          exact trace.output_later_close order
+        slope_later_close := by
+          intro earlier later order
+          change Canonical.normSq
+            (-(trace.certificate later).slope - -(trace.certificate earlier).slope) ≤ _
+          have identity :
+              -(trace.certificate later).slope - -(trace.certificate earlier).slope =
+                -((trace.certificate later).slope - (trace.certificate earlier).slope) := by
+            apply Gaussian.Basic.ext <;>
+              simp only [Gaussian.Basic.neg_re, Gaussian.Basic.neg_im,
+                Gaussian.Basic.sub_re, Gaussian.Basic.sub_im] <;>
+                ring1
+          rw [identity, Canonical.normSq_neg]
+          exact trace.slope_later_close order
+        remainder_later_close := by
+          intro earlier later order
+          change Canonical.normSq
+            (-(trace.certificate later).remainder - -(trace.certificate earlier).remainder) ≤ _
+          have identity :
+              -(trace.certificate later).remainder - -(trace.certificate earlier).remainder =
+                -((trace.certificate later).remainder - (trace.certificate earlier).remainder) := by
+            apply Gaussian.Basic.ext <;>
+              simp only [Gaussian.Basic.neg_re, Gaussian.Basic.neg_im,
+                Gaussian.Basic.sub_re, Gaussian.Basic.sub_im] <;>
+                ring1
+          rw [identity, Canonical.normSq_neg]
+          exact trace.remainder_later_close order }
+    bounds :=
+      { centerBound_nonneg := trace.centerBound_nonneg
+        increment_bounded := trace.increment_bounded
+        base_bounded := by
+          intro index
+          change Canonical.normSq (-(trace.certificate index).base) ≤ trace.centerBound
+          rw [Canonical.normSq_neg]
+          exact trace.base_bounded index
+        output_bounded := by
+          intro index
+          change Canonical.normSq (-(trace.certificate index).output) ≤ trace.centerBound
+          rw [Canonical.normSq_neg]
+          exact trace.output_bounded index
+        slope_bounded := by
+          intro index
+          change Canonical.normSq (-(trace.certificate index).slope) ≤ trace.centerBound
+          rw [Canonical.normSq_neg]
+          exact trace.slope_bounded index
+        remainder_bounded := by
+          intro index
+          change Canonical.normSq (-(trace.certificate index).remainder) ≤ trace.centerBound
+          rw [Canonical.normSq_neg]
+          exact trace.remainder_bounded index } }
 
 /-- Each certificate of an added trace is the sum of the two original certificates. -/
 @[simp] theorem add_certificate {increment : Nat →

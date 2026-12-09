@@ -1,4 +1,5 @@
 module
+import Purelib.Data.Nat.Remainder
 
 public import Init.Data.Fin.Basic
 public import Mathlib.Algebra.Ring.Defs

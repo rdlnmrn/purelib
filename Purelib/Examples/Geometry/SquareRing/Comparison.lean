@@ -2,7 +2,7 @@ module
 
 public import Purelib.Examples.Geometry.SquareRing.Coarse
 public import Purelib.Examples.Geometry.SquareRing.Metric
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period.Comparison
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period.Comparison
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period.Comparison.Physical
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period.Comparison.Topology
 

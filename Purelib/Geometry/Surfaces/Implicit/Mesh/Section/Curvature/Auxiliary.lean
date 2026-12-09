@@ -1,5 +1,6 @@
 module
 
+import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift.Tangent.Frame
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Curvature.Observation
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.List.Map

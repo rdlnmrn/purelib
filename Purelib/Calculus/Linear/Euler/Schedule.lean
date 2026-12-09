@@ -1,7 +1,8 @@
 module
+import Purelib.Algebra.FiniteSum.Prefix.Blocks
 
 public import Purelib.Calculus.Linear.Euler.Blocks
-public import Purelib.Algebra.Recurrence.Affine.Constant
+import Purelib.Algebra.Recurrence.Affine.Constant
 public import Purelib.Data.Rat.AccuracyRequest
 public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Algebra.NatCast

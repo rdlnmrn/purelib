@@ -290,6 +290,28 @@ theorem evaluateEntries_plans (request :
   | cons head tail ih => exact congrArg (List.cons head) (ih _)
 
 set_option genInjectivity false in
+/-- Plan-readback, area-sum and remainder accuracy laws for a common-ribbon evaluation. -/
+structure EvaluationLaws (request : CommonRibbonRequest regular common target minimum)
+    (sample : Primitives.Sample cap differential stage box)
+    (otherSample : Primitives.Sample cap other stage otherBox)
+    (source : SourcePrimitive data stage) (otherSource : SourcePrimitive otherData stage)
+    (depth : Nat)
+    (entries : List (Entry request sample otherSample source otherSource depth))
+    (sourceArea capArea endpoint remainder : Gaussian) : Prop where
+  /-- The evaluated entries read back exactly the original request's plan list. -/
+  plans_eq : entries.map Entry.plan = request.plans
+  /-- The source area is exactly the sum of the retained original entry source areas. -/
+  sourceArea_eq : sourceArea = gaussianSum (entries.map (fun entry => entry.evaluated.sourceArea))
+  /-- The cap area is exactly the sum of the retained original entry cap areas. -/
+  capArea_eq : capArea = gaussianSum (entries.map (fun entry => entry.evaluated.capArea))
+  /-- The endpoint correction is exactly the sum of the retained original entry endpoint terms. -/
+  endpoint_eq : endpoint = gaussianSum (entries.map (fun entry => entry.evaluated.endpoint))
+  /-- The retained remainder is exactly source area minus cap area minus the original endpoint sum. -/
+  remainder_eq : remainder = sourceArea - capArea - endpoint
+  /-- The actual retained full-cover remainder satisfies the original requested target. -/
+  accurate : normSq remainder < target
+
+set_option genInjectivity false in
 /-- Cached complete source and cap areas with the original open endpoint correction sum.
 
 Every entry retains its actual samples and signs, and the summed remainder is certified against the shared requested
@@ -300,28 +322,58 @@ structure Evaluation (request : CommonRibbonRequest
     (otherSample : Primitives.Sample cap other stage otherBox)
     (source : SourcePrimitive data stage) (otherSource :
       SourcePrimitive otherData stage) (depth : Nat) where
-  /-- The actual original evaluated ribbon entries in retained cover order. -/ entries : List
-    (Entry request sample otherSample
-    source otherSource depth)
-  /-- The evaluated entries read back exactly the original request's plan list. -/ plans_eq : entries.map
-    Entry.plan = request.plans
-  /-- The cached sum of original paired source interval areas. -/ sourceArea : Gaussian
-  /-- The source area is exactly the sum of the retained original entry source areas. -/ sourceArea_eq : sourceArea =
-    gaussianSum (entries.map (fun entry => entry.evaluated.sourceArea))
-  /-- The cached sum of original retained cap interval areas. -/ capArea : Gaussian
-  /-- The cap area is exactly the sum of the retained original entry cap areas. -/ capArea_eq : capArea =
-    gaussianSum (entries.map (fun entry => entry.evaluated.capArea))
-  /-- The cached sum of actual original open endpoint corrections. -/ endpoint : Gaussian
-  /-- The endpoint correction is exactly the sum of the retained original entry endpoint terms. -/ endpoint_eq :
-    endpoint = gaussianSum (entries.map (fun entry => entry.evaluated.endpoint))
-  /-- The cached original source-minus-cap area after all endpoint corrections. -/ remainder :
-    Gaussian
-  /-- The retained remainder is exactly source area minus cap area minus the original endpoint sum. -/ remainder_eq :
-    remainder = sourceArea - capArea - endpoint
-  /-- The actual retained full-cover remainder satisfies the original requested target. -/ accurate :
-    normSq remainder < target
+  /-- The actual original evaluated ribbon entries in retained cover order. -/
+  entries : List (Entry request sample otherSample source otherSource depth)
+  /-- The cached sum of original paired source interval areas. -/
+  sourceArea : Gaussian
+  /-- The cached sum of original retained cap interval areas. -/
+  capArea : Gaussian
+  /-- The cached sum of actual original open endpoint corrections. -/
+  endpoint : Gaussian
+  /-- The cached original source-minus-cap area after all endpoint corrections. -/
+  remainder : Gaussian
+  /-- Plan-readback, area-sum and remainder accuracy laws for the evaluation. -/
+  laws : EvaluationLaws request sample otherSample source otherSource depth entries
+    sourceArea capArea endpoint remainder
 
 constructive_injectivity Evaluation
+
+namespace Evaluation
+
+/-- The evaluated entries read back exactly the original request's plan list. -/
+theorem plans_eq (evaluated : Evaluation request sample otherSample source otherSource depth) :
+    evaluated.entries.map Entry.plan = request.plans :=
+  evaluated.laws.plans_eq
+
+/-- The source area is exactly the sum of the retained original entry source areas. -/
+theorem sourceArea_eq (evaluated : Evaluation request sample otherSample source otherSource depth) :
+    evaluated.sourceArea =
+      gaussianSum (evaluated.entries.map (fun entry => entry.evaluated.sourceArea)) :=
+  evaluated.laws.sourceArea_eq
+
+/-- The cap area is exactly the sum of the retained original entry cap areas. -/
+theorem capArea_eq (evaluated : Evaluation request sample otherSample source otherSource depth) :
+    evaluated.capArea =
+      gaussianSum (evaluated.entries.map (fun entry => entry.evaluated.capArea)) :=
+  evaluated.laws.capArea_eq
+
+/-- The endpoint correction is exactly the sum of the retained original entry endpoint terms. -/
+theorem endpoint_eq (evaluated : Evaluation request sample otherSample source otherSource depth) :
+    evaluated.endpoint =
+      gaussianSum (evaluated.entries.map (fun entry => entry.evaluated.endpoint)) :=
+  evaluated.laws.endpoint_eq
+
+/-- The retained remainder is exactly source area minus cap area minus the original endpoint sum. -/
+theorem remainder_eq (evaluated : Evaluation request sample otherSample source otherSource depth) :
+    evaluated.remainder = evaluated.sourceArea - evaluated.capArea - evaluated.endpoint :=
+  evaluated.laws.remainder_eq
+
+/-- The actual retained full-cover remainder satisfies the original requested target. -/
+theorem accurate (evaluated : Evaluation request sample otherSample source otherSource depth) :
+    normSq evaluated.remainder < target :=
+  evaluated.laws.accurate
+
+end Evaluation
 
 /-- Fold the original cached ribbon entries once, preserving their endpoint corrections and paying the actual
 finite-count budget. -/
@@ -360,7 +412,20 @@ finite-count budget. -/
     rw [Map.length_map] at first second
     exact (first.trans second).trans request.count_eq.symm
   rw [Map.length_map, length] at bound
-  exact ⟨entries, plans, sourceArea, rfl, capArea, rfl, endpoint, rfl, remainder, identity, bound.trans_lt request.paid⟩
+  exact
+    { entries
+      sourceArea
+      capArea
+      endpoint
+      remainder
+      laws := by
+        exact
+          { plans_eq := plans
+            sourceArea_eq := rfl
+            capArea_eq := rfl
+            endpoint_eq := rfl
+            remainder_eq := identity
+            accurate := bound.trans_lt request.paid } }
 
 /-- A shared late stage evaluates every requested interval at any spatial depth. The source polynomials are shared
 across the complete family. -/

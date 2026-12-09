@@ -1,5 +1,6 @@
 module
 
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation.Cell
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Euler.Chain.PeriodReading
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Frame.Clearance
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Boundary
@@ -210,16 +211,17 @@ private def frameDenominator (saved : PeriodFrame checked metric grid (grid.read
     (admission : MetricAdmission strip metric) (scale : Field.DenominatorFloor strip.Contains saved.density)
     (item : Sum Index Index) :
     let image := saved.frame.frame.get item
-    ClockFloor (fun time => (image.action.2.1.curve.denominatorAt time).normSq) := by
+    ClockFloor (fun time => (image.action.horizontal.curve.denominatorAt time).normSq) := by
   let image := saved.frame.frame.get item
   let bounds := frameDenominators saved admission scale item
   let native := nativeDenominator checked item
-  let coordinates := image.action.1.val
+  let coordinates := image.action.coordinates.val
   let coordinateFloor (axis : Fin 2) : ClockFloor (fun time => (environment coordinates axis).denominator.eval
       (environment (⟨time, 0⟩ : Point Rational)) ^ 2) :=
     native.square.transfer fun time _ _ => by
-      change _ = (environment image.action.1.val axis).denominator.eval (environment (⟨time, 0⟩ : Point Rational)) ^ 2
-      rw [image.action.1.property, TurnPrepared.rationalMap_denominator]
+      change _ = (environment image.action.coordinates.val axis).denominator.eval
+        (environment (⟨time, 0⟩ : Point Rational)) ^ 2
+      rw [image.action.coordinates.property, TurnPrepared.rationalMap_denominator]
       rfl
   let horizontal := coordinateFloor 0
   let vertical := coordinateFloor 1
@@ -227,7 +229,7 @@ private def frameDenominator (saved : PeriodFrame checked metric grid (grid.read
   let last := rowDenominator bounds.2.2.1 bounds.2.2.2 horizontal vertical
   refine ⟨first.val * last.val, Arithmetic.mul_pos_direct first.property.1 last.property.1, ?_⟩
   intro time lower upper
-  exact image.action.2.1.denominator_sq_lower time first.val last.val first.property.1.le last.property.1.le
+  exact image.action.horizontal.denominator_sq_lower time first.val last.val first.property.1.le last.property.1.le
     (first.property.2 time lower upper) (last.property.2 time lower upper)
 
 /-- The original side width or height bounds its native tangent on the unit clock. -/
@@ -297,7 +299,7 @@ private def PeriodFrame.sideFloor (saved : PeriodFrame checked metric grid (grid
   have paid := Point.Vector.triangular_normSq_lower matrix vector first last mixed native.val
     firstPositive lastPositive mixedNonnegative triangular entry.1 entry.2.1 entry.2.2 nativeBound
   let direction := Point.Vector.transform matrix vector
-  have readback : image.action.2.1.curve.point time = ⟨direction.x, direction.y⟩ := reading.2
+  have readback : image.action.horizontal.curve.point time = ⟨direction.x, direction.y⟩ := reading.2
   change floor ≤ (image.direction.position 1 time).norm
   dsimp only [TurnPrepared.position, Pair.norm]
   rw [readback]

@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.Ring.Defs
 public import Purelib.Algebra.Field.ExplicitField
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 import Purelib.Curves.Elliptic.Weierstrass
 public import Purelib.Geometry.Projective.Plane.Basic
 public import Purelib.Geometry.Projective.Plane.Conic
@@ -43,8 +43,8 @@ variable {K : Type*} [ExplicitField K]
 
 /-- Outer confocal ellipse/conic `b x² + a y² - a b z² = 0` with squared semi-axes `a, b ≠ 0`. -/
 @[expose] def confocalOuter (a b : K) (ha : a ≠ 0) (hb : b ≠ 0) : SmoothConic K :=
-  ⟨⟨b, 0, 0, a, 0, -(a * b)⟩, by
-    have hDet : (⟨b, 0, 0, a, 0, -(a * b)⟩ : Sym3 K).det = -(a ^ 2 * b ^ 2) := by
+  ⟨⟨⟨b, a, -(a * b)⟩, ⟨0, 0, 0⟩⟩, by
+    have hDet : (⟨⟨b, a, -(a * b)⟩, ⟨0, 0, 0⟩⟩ : Sym3 K).det = -(a ^ 2 * b ^ 2) := by
       unfold Sym3.det; ring1
     rw [hDet]
     exact ExplicitField.neg_ne_zero_of_ne_zero
@@ -53,8 +53,8 @@ variable {K : Type*} [ExplicitField K]
 
 /-- Inner confocal conic `(b - λ) x² + (a - λ) y² - (a - λ)(b - λ) z² = 0` (`λ ≠ a, b`). -/
 @[expose] def confocalInner (a b lam : K) (hal : a - lam ≠ 0) (hbl : b - lam ≠ 0) : SmoothConic K :=
-  ⟨⟨b - lam, 0, 0, a - lam, 0, -((a - lam) * (b - lam))⟩, by
-    have hDet : (⟨b - lam, 0, 0, a - lam, 0, -((a - lam) * (b - lam))⟩ : Sym3 K).det =
+  ⟨⟨⟨b - lam, a - lam, -((a - lam) * (b - lam))⟩, ⟨0, 0, 0⟩⟩, by
+    have hDet : (⟨⟨b - lam, a - lam, -((a - lam) * (b - lam))⟩, ⟨0, 0, 0⟩⟩ : Sym3 K).det =
         -((a - lam) ^ 2 * (b - lam) ^ 2) := by
       unfold Sym3.det; ring1
     rw [hDet]

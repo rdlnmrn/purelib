@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Geometry.Rational.Box.Segment.Position
+import Purelib.Geometry.Rational.Box.Segment.Position
 public import Purelib.Geometry.Triangles.BoxRefinement.LineCuts
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Data.Fin.Check

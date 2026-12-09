@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Dynamics.Interval.EndpointCover
-public import Purelib.Dynamics.Interval.PolyIVT
+import Purelib.Dynamics.Interval.PolyIVT
 public import Purelib.Dynamics.Interval.RationalMap.Iterate
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence

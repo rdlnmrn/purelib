@@ -9,7 +9,6 @@ import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Program
@@ -20,7 +19,6 @@ import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Re
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Piece
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Curves.Legendre.Periods.Jets.Specification.Table
-import Purelib.Riemann.Normalization.InverseRootPrimitive
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Approximation.Rational.Geometric.Search
 
@@ -92,17 +90,26 @@ factory is evaluated by this type.
     (bank : OwnerMoves.Entries trace.moves)
     (scalar : Layer initial trace.budget.fine.selection.stage)
     (edge : Fin (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1).length) :=
-  (OwnerMove.PrimitiveTarget.Anchored bounds (bank.get edge).2.2 count ×
+  (OwnerMove.PrimitiveTarget.Anchored bounds (bank.get edge).move count ×
     Piece (forms.get 0) leg.actual scalar.accuracy) ×
       bank.ParentCacheAt frame basis sheet edge
 
+section
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Fraction.mul Fraction.add Fraction.div
+
+set_option genInjectivity false in
 /-- The original local stage selections and common numerical preparation on one actual retained input tuple.
 
 The parent/six pair selections determine the necessary model floor before
 one original Source Request. Six original Precisions then retain their
 actual Taylor stages without acquiring any scalar Point/root triple.
 -/
-@[expose] def NumericalPreparation
+structure NumericalPreparation
     {trace : OwnerTrace leg coarse originalSource (some bounds.timeRequest)}
     {bank : OwnerMoves.Entries trace.moves}
     {scalar : Layer initial trace.budget.fine.selection.stage}
@@ -110,19 +117,29 @@ actual Taylor stages without acquiring any scalar Point/root triple.
     (input : NumericalInput (count := count) (frame := frame) (basis := basis) (sheet := sheet) bounds forms trace bank
       scalar edge)
     (modelFloor scalarFloor pairCurrent : Nat) (target : Fraction.Rational) (positive : 0 < target)
-    (sourceAccuracy : AccuracyRequest) :=
-  Σ cache : Source.Cache input.1.1.target.patch,
-  Σ paired : PreparedParents.PairSelections input.1.1.target.patch input.2.covered pairCurrent
-      (Budget.Aggregate.perTerm (target / 4) input.2.parents.length),
-  let minimum := max modelFloor paired.modelFloor
-  let quarterPositive := Fraction.Order.Field.div_pos_direct positive (by decide +kernel : (0 : Fraction.Rational) < 4)
-  Σ prepared : CoefficientRequests.Preparation bounds input.1.1.target cache forms scalar.accuracy
-      minimum scalarFloor (ScalarModels.coefficientTarget input.1.2 (target / 4))
-        (ScalarModels.coefficientTarget_positive input.1.2 quarterPositive) sourceAccuracy,
-    {actual : CoefficientRequests.Precisions bounds input.1.1.target forms input.1.2
-        minimum scalarFloor (target / 4) quarterPositive //
-      actual = CoefficientRequests.precisions bounds input.1.1.target cache forms input.1.2
-        minimum scalarFloor (target / 4) quarterPositive sourceAccuracy prepared}
+    (sourceAccuracy : AccuracyRequest) : Type 1 where
+  /-- The retained Source cache for this input's patch. -/
+  cache : Source.Cache input.1.1.target.patch
+  /-- The parent/six pair-selection bank paid before coefficient preparation. -/
+  paired : PreparedParents.PairSelections input.1.1.target.patch input.2.covered pairCurrent
+    (Budget.Aggregate.perTerm (target / 4) input.2.parents.length)
+  /-- The common coefficient preparation at the combined model floor. -/
+  prepared : CoefficientRequests.Preparation bounds input.1.1.target cache forms scalar.accuracy
+    (max modelFloor paired.modelFloor) scalarFloor (ScalarModels.coefficientTarget input.1.2 (target / 4))
+    (ScalarModels.coefficientTarget_positive input.1.2
+      (Fraction.Order.Field.div_pos_direct positive (by decide +kernel : (0 : Fraction.Rational) < 4)))
+    sourceAccuracy
+  /-- The six materialized original Precision caches on that preparation. -/
+  precisions : CoefficientRequests.Precisions bounds input.1.1.target forms input.1.2
+    (max modelFloor paired.modelFloor) scalarFloor (target / 4)
+    (Fraction.Order.Field.div_pos_direct positive (by decide +kernel : (0 : Fraction.Rational) < 4))
+  /-- The retained Precision vector equals the original precisions factory on the stored preparation. -/
+  precisions_eq : precisions = CoefficientRequests.precisions bounds input.1.1.target cache forms input.1.2
+    (max modelFloor paired.modelFloor) scalarFloor (target / 4)
+    (Fraction.Order.Field.div_pos_direct positive (by decide +kernel : (0 : Fraction.Rational) < 4))
+    sourceAccuracy prepared
+
+end
 
 /-- Compute the actual parent and six-form numerical payments before any scalar Point/root acquisition.
 
@@ -153,7 +170,7 @@ def prepareNumerical
     (ScalarModels.coefficientTarget_positive input.1.2 quarterPositive) sourceAccuracy
   let selected := CoefficientRequests.precisions bounds input.1.1.target cache forms input.1.2
     minimum scalarFloor (target / 4) quarterPositive sourceAccuracy prepared
-  exact ⟨cache, paired, prepared, ⟨selected, rfl⟩⟩
+  exact ⟨cache, paired, prepared, selected, rfl⟩
 
 namespace NumericalPreparation
 
@@ -170,41 +187,41 @@ variable {sourceAccuracy : AccuracyRequest}
 @[expose] def sourceStage
     (values : NumericalPreparation (count := count) bounds forms input modelFloor scalarFloor pairCurrent
         target positive sourceAccuracy) :
-    Nat := values.2.2.1.2.1.val.selection.stage
+    Nat := values.prepared.requested.selection.stage
 
 /-- The maximum of the six actual retained Taylor Selection stages on the same numerical preparation. -/
 @[expose] def taylorDepth
     (values : NumericalPreparation (count := count) bounds forms input modelFloor scalarFloor pairCurrent
         target positive sourceAccuracy) :
-    Nat := values.2.2.2.val.maximum (fun _ entry => entry.2.taylor.stage)
+    Nat := values.precisions.maximum (fun _ entry => entry.2.taylor.stage)
 
 /-- The actual common Source Selection pays the original requested model floor. -/
 theorem modelFloor_le
     (values : NumericalPreparation (count := count) bounds forms input modelFloor scalarFloor pairCurrent
         target positive sourceAccuracy) :
     modelFloor ≤ sourceStage bounds forms values := by
-  have minimum := CoefficientRequests.Preparation.modelFloor_le bounds input.1.1.target values.1 forms scalar.accuracy
-    (max modelFloor values.2.1.modelFloor) scalarFloor
+  have minimum := CoefficientRequests.Preparation.modelFloor_le bounds input.1.1.target values.cache forms
+    scalar.accuracy (max modelFloor values.paired.modelFloor) scalarFloor
     (ScalarModels.coefficientTarget input.1.2 (target / 4))
     (ScalarModels.coefficientTarget_positive input.1.2
-      (Fraction.Order.Field.div_pos_direct positive (by decide +kernel))) sourceAccuracy values.2.2.1
-  exact ((Nat.Order.le_max_left modelFloor values.2.1.modelFloor).trans minimum).trans
-    values.2.2.1.2.1.val.selection.lower
+      (Fraction.Order.Field.div_pos_direct positive (by decide +kernel))) sourceAccuracy values.prepared
+  exact ((Nat.Order.le_max_left modelFloor values.paired.modelFloor).trans minimum).trans
+    values.prepared.requested.selection.lower
 
 /-- Every actual parent/six pair Selection is paid by the same retained common Source stage. -/
 theorem pairs_le
     (values : NumericalPreparation (count := count) bounds forms input modelFloor scalarFloor pairCurrent
         target positive sourceAccuracy)
     (channel : Fin 6) (parent : Fin input.2.parents.length) :
-    (values.2.1.entry channel parent).2.stage ≤ sourceStage bounds forms values := by
-  have minimum := CoefficientRequests.Preparation.modelFloor_le bounds input.1.1.target values.1 forms scalar.accuracy
-    (max modelFloor values.2.1.modelFloor) scalarFloor
+    (values.paired.entry channel parent).2.stage ≤ sourceStage bounds forms values := by
+  have minimum := CoefficientRequests.Preparation.modelFloor_le bounds input.1.1.target values.cache forms
+    scalar.accuracy (max modelFloor values.paired.modelFloor) scalarFloor
     (ScalarModels.coefficientTarget input.1.2 (target / 4))
     (ScalarModels.coefficientTarget_positive input.1.2
-      (Fraction.Order.Field.div_pos_direct positive (by decide +kernel))) sourceAccuracy values.2.2.1
-  exact (((values.2.1.stage_le channel parent).trans
-    (Nat.Order.le_max_right modelFloor values.2.1.modelFloor)).trans minimum).trans
-      values.2.2.1.2.1.val.selection.lower
+      (Fraction.Order.Field.div_pos_direct positive (by decide +kernel))) sourceAccuracy values.prepared
+  exact (((values.paired.stage_le channel parent).trans
+    (Nat.Order.le_max_right modelFloor values.paired.modelFloor)).trans minimum).trans
+      values.prepared.requested.selection.lower
 
 end NumericalPreparation
 
@@ -387,34 +404,171 @@ theorem numericalFloors_paid
       (Nat.Order.le_max_right _ _),
     (bounded (fun _ values => NumericalPreparation.taylorDepth bounds forms values)).trans (Nat.Order.le_max_right _ _)⟩
 
+section
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  DyadicTrace.tail
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Fraction.mul Fraction.add Fraction.div
+
+set_option genInjectivity false in
+/-- Factory equalities for the retained numerical inputs and global source acquisition. -/
+structure NumericalSourcesCacheLaws
+    (trace : OwnerTrace leg coarse originalSource (some bounds.timeRequest))
+    (bank : OwnerMoves.Entries trace.moves)
+    (retained : OwnerMoves.Entries.Primitives bounds bank count)
+    (scalar : Layer initial trace.budget.fine.selection.stage) (factory : bank = OwnerMoves.entries trace.moves)
+    (caches : Blocks.ParentCaches (curve := Fibre.frameCurve frame) basis sheet trace.moves.spatialBlocks)
+    (requestStage : Nat)
+    (inputs : DependentProduct (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1)
+      (fun edge => NumericalInput (count := count) (frame := frame) (basis := basis) (sheet := sheet)
+        bounds forms trace bank scalar edge))
+    (floors : Nat × Nat)
+    (sources : PreparedParents.BlockSources caches floors.1 requestStage) : Prop where
+  /-- The retained inputs equal the original numericalInputs factory. -/
+  inputs_eq : inputs = numericalInputs bounds forms trace bank retained scalar factory caches
+  /-- The retained global source acquisition equals the original blockSources factory at that floor. -/
+  sources_eq : sources = PreparedParents.blockSources caches floors.1 requestStage
+
+set_option genInjectivity false in
+/-- Factory equalities for the retained per-row numerical preparations and global floor maxima. -/
+structure NumericalSourcesRowLaws
+    (trace : OwnerTrace leg coarse originalSource (some bounds.timeRequest))
+    (bank : OwnerMoves.Entries trace.moves)
+    (scalar : Layer initial trace.budget.fine.selection.stage)
+    (inputs : DependentProduct (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1)
+      (fun edge => NumericalInput (count := count) (frame := frame) (basis := basis) (sheet := sheet)
+        bounds forms trace bank scalar edge))
+    (modelFloor scalarFloor pairCurrent : Nat) (target : Fraction.Rational) (positive : 0 < target)
+    (sourceAccuracy : AccuracyRequest)
+    (rows : NumericalRows (count := count) bounds forms inputs modelFloor scalarFloor pairCurrent
+      (Budget.Aggregate.perTerm target
+        (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1).length)
+      (Budget.Aggregate.perTerm_positive positive
+        (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1).length)
+      sourceAccuracy)
+    (floors : Nat × Nat) : Prop where
+  /-- The retained rows equal the original numericalRows factory on the stored inputs. -/
+  rows_eq : rows = numericalRows bounds forms inputs modelFloor scalarFloor pairCurrent
+    (Budget.Aggregate.perTerm target
+      (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1).length)
+    (Budget.Aggregate.perTerm_positive positive
+      (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1).length)
+    sourceAccuracy
+  /-- The retained floor maxima equal the original numericalFloors factory on the stored rows. -/
+  floors_eq : floors = numericalFloors bounds forms rows
+
+set_option genInjectivity false in
 /-- The same retained numerical rows, computed global floors and original whole source acquisition.
 
-This exact Sigma retains the actual input tuples, original preparations
+This structure retains the actual input tuples, original preparations
 and both once-computed maxima. Its Source result belongs to the same
 whole ParentCaches, original global Targets and literal covered Blocks.
 -/
-@[expose] def NumericalSources
+structure NumericalSources
     (trace : OwnerTrace leg coarse originalSource (some bounds.timeRequest))
     (bank : OwnerMoves.Entries trace.moves)
     (retained : OwnerMoves.Entries.Primitives bounds bank count)
     (scalar : Layer initial trace.budget.fine.selection.stage) (factory : bank = OwnerMoves.entries trace.moves)
     (caches : Blocks.ParentCaches (curve := Fibre.frameCurve frame) basis sheet trace.moves.spatialBlocks)
     (modelFloor scalarFloor pairCurrent : Nat) (target : Fraction.Rational) (positive : 0 < target)
-    (sourceAccuracy : AccuracyRequest) (requestStage : Nat) :=
-  let times := DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1
-  let rowTarget := Budget.Aggregate.perTerm target times.length
-  let rowPositive := Budget.Aggregate.perTerm_positive positive times.length
-  Σ inputs : {actual : DependentProduct times
-        (fun edge => NumericalInput (count := count) (frame := frame) (basis := basis) (sheet := sheet)
-          bounds forms trace bank scalar edge) //
-      actual = numericalInputs bounds forms trace bank retained scalar factory caches},
-  Σ rows : {actual : NumericalRows (count := count) bounds forms inputs.val modelFloor scalarFloor pairCurrent
-        rowTarget rowPositive sourceAccuracy //
-      actual = numericalRows bounds forms inputs.val modelFloor scalarFloor pairCurrent
-        rowTarget rowPositive sourceAccuracy},
-  Σ floors : {actual : Nat × Nat // actual = numericalFloors bounds forms rows.val},
-    {actual : PreparedParents.BlockSources caches floors.val.1 requestStage //
-      actual = PreparedParents.blockSources caches floors.val.1 requestStage}
+    (sourceAccuracy : AccuracyRequest) (requestStage : Nat) where
+  /-- The ordered product of paired primitive, scalar Piece and parent-cache inputs. -/
+  inputs : DependentProduct (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1)
+    (fun edge => NumericalInput (count := count) (frame := frame) (basis := basis) (sheet := sheet)
+      bounds forms trace bank scalar edge)
+  /-- The materialized per-row numerical preparations on those retained inputs. -/
+  rows : NumericalRows (count := count) bounds forms inputs modelFloor scalarFloor pairCurrent
+    (Budget.Aggregate.perTerm target
+      (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1).length)
+    (Budget.Aggregate.perTerm_positive positive
+      (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1).length)
+    sourceAccuracy
+  /-- The pair of once-computed global model and Taylor-depth floor maxima. -/
+  floors : Nat × Nat
+  /-- The whole-path global source acquisition materialized at the retained global model floor. -/
+  sources : PreparedParents.BlockSources caches floors.1 requestStage
+  /-- Factory equalities certifying the stored numerical inputs and global source acquisition. -/
+  cacheLaws : NumericalSourcesCacheLaws bounds forms trace bank retained scalar factory caches requestStage
+    inputs floors sources
+  /-- Factory equalities certifying the stored per-row preparations and floor maxima. -/
+  rowLaws : NumericalSourcesRowLaws bounds forms trace bank scalar inputs modelFloor scalarFloor pairCurrent
+    target positive sourceAccuracy rows floors
+
+end
+
+namespace NumericalSources
+
+section LawsProjections
+
+variable {bounds forms}
+
+/-- The retained inputs equal the original numericalInputs factory. -/
+theorem inputs_eq
+    {trace : OwnerTrace leg coarse originalSource (some bounds.timeRequest)}
+    {bank : OwnerMoves.Entries trace.moves}
+    {retained : OwnerMoves.Entries.Primitives bounds bank count}
+    {scalar : Layer initial trace.budget.fine.selection.stage} {factory : bank = OwnerMoves.entries trace.moves}
+    {caches : Blocks.ParentCaches (curve := Fibre.frameCurve frame) basis sheet trace.moves.spatialBlocks}
+    {modelFloor scalarFloor pairCurrent : Nat} {target : Fraction.Rational} {positive : 0 < target}
+    {sourceAccuracy : AccuracyRequest} {requestStage : Nat}
+    (values : NumericalSources bounds forms trace bank retained scalar factory caches modelFloor scalarFloor
+      pairCurrent target positive sourceAccuracy requestStage) :
+    values.inputs = numericalInputs bounds forms trace bank retained scalar factory caches :=
+  values.cacheLaws.inputs_eq
+
+/-- The retained rows equal the original numericalRows factory on the stored inputs. -/
+theorem rows_eq
+    {trace : OwnerTrace leg coarse originalSource (some bounds.timeRequest)}
+    {bank : OwnerMoves.Entries trace.moves}
+    {retained : OwnerMoves.Entries.Primitives bounds bank count}
+    {scalar : Layer initial trace.budget.fine.selection.stage} {factory : bank = OwnerMoves.entries trace.moves}
+    {caches : Blocks.ParentCaches (curve := Fibre.frameCurve frame) basis sheet trace.moves.spatialBlocks}
+    {modelFloor scalarFloor pairCurrent : Nat} {target : Fraction.Rational} {positive : 0 < target}
+    {sourceAccuracy : AccuracyRequest} {requestStage : Nat}
+    (values : NumericalSources bounds forms trace bank retained scalar factory caches modelFloor scalarFloor
+      pairCurrent target positive sourceAccuracy requestStage) :
+    values.rows = numericalRows bounds forms values.inputs modelFloor scalarFloor pairCurrent
+      (Budget.Aggregate.perTerm target
+        (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1).length)
+      (Budget.Aggregate.perTerm_positive positive
+        (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1).length)
+      sourceAccuracy :=
+  values.rowLaws.rows_eq
+
+/-- The retained floor maxima equal the original numericalFloors factory on the stored rows. -/
+theorem floors_eq
+    {trace : OwnerTrace leg coarse originalSource (some bounds.timeRequest)}
+    {bank : OwnerMoves.Entries trace.moves}
+    {retained : OwnerMoves.Entries.Primitives bounds bank count}
+    {scalar : Layer initial trace.budget.fine.selection.stage} {factory : bank = OwnerMoves.entries trace.moves}
+    {caches : Blocks.ParentCaches (curve := Fibre.frameCurve frame) basis sheet trace.moves.spatialBlocks}
+    {modelFloor scalarFloor pairCurrent : Nat} {target : Fraction.Rational} {positive : 0 < target}
+    {sourceAccuracy : AccuracyRequest} {requestStage : Nat}
+    (values : NumericalSources bounds forms trace bank retained scalar factory caches modelFloor scalarFloor
+      pairCurrent target positive sourceAccuracy requestStage) :
+    values.floors = numericalFloors bounds forms values.rows :=
+  values.rowLaws.floors_eq
+
+/-- The retained global source acquisition equals the original blockSources factory at that floor. -/
+theorem sources_eq
+    {trace : OwnerTrace leg coarse originalSource (some bounds.timeRequest)}
+    {bank : OwnerMoves.Entries trace.moves}
+    {retained : OwnerMoves.Entries.Primitives bounds bank count}
+    {scalar : Layer initial trace.budget.fine.selection.stage} {factory : bank = OwnerMoves.entries trace.moves}
+    {caches : Blocks.ParentCaches (curve := Fibre.frameCurve frame) basis sheet trace.moves.spatialBlocks}
+    {modelFloor scalarFloor pairCurrent : Nat} {target : Fraction.Rational} {positive : 0 < target}
+    {sourceAccuracy : AccuracyRequest} {requestStage : Nat}
+    (values : NumericalSources bounds forms trace bank retained scalar factory caches modelFloor scalarFloor
+      pairCurrent target positive sourceAccuracy requestStage) :
+    values.sources = PreparedParents.blockSources caches values.floors.1 requestStage :=
+  values.cacheLaws.sources_eq
+
+end LawsProjections
+
+end NumericalSources
 
 /-- Compute every row payment and both global floors before one original global source acquisition.
 
@@ -441,7 +595,7 @@ def prepareSources
     sourceAccuracy
   let floors := numericalFloors bounds forms rows
   let sources := PreparedParents.blockSources caches floors.1 requestStage
-  ⟨⟨inputs, rfl⟩, ⟨rows, rfl⟩, ⟨floors, rfl⟩, ⟨sources, rfl⟩⟩
+  ⟨inputs, rows, floors, sources, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩
 
 /-- The actual scalar-factory input tuple has the two same original dyadic endpoints at every retained occurrence.
 
@@ -538,13 +692,13 @@ only the original chronological scalar acquisition runs at the later depth.
     (values : NumericalPreparation (count := count) bounds forms input modelFloor scalarFloor pairCurrent
       target positive sourceAccuracy) (depth : Nat) (span : NumericalInput.Endpoints bounds forms input) : Type 2 :=
   let source := curveSource bounds input.1.1.target
-  let minimum := max modelFloor values.2.1.modelFloor
+  let minimum := max modelFloor values.paired.modelFloor
   let quarterPositive := Fraction.Order.Field.div_pos_direct positive (by decide +kernel : (0 : Fraction.Rational) < 4)
-  Σ layer : {actual : CoefficientRequests.LayerBank bounds input.1.1 source values.1 forms input.1.2 minimum
+  Σ layer : {actual : CoefficientRequests.LayerBank bounds input.1.1 source values.cache forms input.1.2 minimum
         scalarFloor (target / 4) quarterPositive sourceAccuracy depth //
-      actual = CoefficientRequests.layerBank bounds input.1.1 source values.1 forms input.1.2
+      actual = CoefficientRequests.layerBank bounds input.1.1 source values.cache forms input.1.2
         ⟨span.1, span.2.1⟩ span.2.2 minimum scalarFloor (target / 4) quarterPositive sourceAccuracy
-        values.2.2.1 values.2.2.2 depth},
+        values.prepared ⟨values.precisions, values.precisions_eq⟩ depth},
     CoefficientRequests.LayerBank.Requests bounds layer.val
 
 /-- Acquire one original scalar row at the chosen depth from its complete retained preparation and six Precisions. -/
@@ -553,11 +707,11 @@ def acquireLayers
       target positive sourceAccuracy) (depth : Nat) (span : NumericalInput.Endpoints bounds forms input) :
     Layers bounds forms values depth span :=
   let source := curveSource bounds input.1.1.target
-  let minimum := max modelFloor values.2.1.modelFloor
+  let minimum := max modelFloor values.paired.modelFloor
   have quarterPositive : 0 < target / 4 := Fraction.Order.Field.div_pos_direct positive (by decide +kernel)
-  let layer := CoefficientRequests.layerBank bounds input.1.1 source values.1 forms input.1.2
+  let layer := CoefficientRequests.layerBank bounds input.1.1 source values.cache forms input.1.2
     ⟨span.1, span.2.1⟩ span.2.2 minimum scalarFloor (target / 4) quarterPositive sourceAccuracy
-    values.2.2.1 values.2.2.2 depth
+    values.prepared ⟨values.precisions, values.precisions_eq⟩ depth
   let requests := CoefficientRequests.LayerBank.requests bounds layer
   ⟨⟨layer, rfl⟩, requests⟩
 
@@ -626,11 +780,11 @@ theorem NumericalSources.inputSpans
       pairCurrent target positive sourceAccuracy requestStage)
     (scalarFactory : scalar = initial.layerAt trace.budget.fine.selection.stage)
     (unitSpan : initial.span.lower = 0 ∧ initial.span.upper = 1) :
-    NumericalSpans bounds forms trace bank scalar prepared.1.val := by
+    NumericalSpans bounds forms trace bank scalar prepared.inputs := by
   have actual := numericalInputs_endpoints (count := count) bounds forms
     trace bank retained scalar factory caches scalarFactory unitSpan
   exact Eq.mp (congrArg (fun inputs => NumericalSpans bounds forms trace bank scalar inputs)
-    prepared.1.property.symm) actual
+    prepared.inputs_eq.symm) actual
 
 /-- Acquire every scalar row at the once-computed global Taylor floor after the single whole source acquisition.
 
@@ -649,9 +803,9 @@ def NumericalSources.acquireLayers
       pairCurrent target positive sourceAccuracy requestStage)
     (scalarFactory : scalar = initial.layerAt trace.budget.fine.selection.stage)
     (unitSpan : initial.span.lower = 0 ∧ initial.span.upper = 1) :
-    NumericalLayerRows bounds forms prepared.2.1.val prepared.2.2.1.val.2
+    NumericalLayerRows bounds forms prepared.rows prepared.floors.2
       (prepared.inputSpans bounds forms scalarFactory unitSpan) :=
-  acquireLayerRows bounds forms prepared.1.val prepared.2.1.val prepared.2.2.1.val.2
+  acquireLayerRows bounds forms prepared.inputs prepared.rows prepared.floors.2
     (prepared.inputSpans bounds forms scalarFactory unitSpan)
 
 namespace NumericalPreparation.Layers
@@ -669,21 +823,21 @@ theorem depth_eq
       target positive sourceAccuracy) (depth : Nat) (span : NumericalInput.Endpoints bounds forms input)
     (acquired : NumericalPreparation.Layers bounds forms values depth span)
     (paid : NumericalPreparation.taylorDepth bounds forms values ≤ depth) :
-    CoefficientRequests.Precisions.depth bounds acquired.1.val.2.1.val depth = depth := by
+    CoefficientRequests.Precisions.depth bounds acquired.1.val.selected depth = depth := by
   let source := curveSource bounds input.1.1.target
-  let minimum := max modelFloor values.2.1.modelFloor
+  let minimum := max modelFloor values.paired.modelFloor
   have quarterPositive : 0 < target / 4 := Fraction.Order.Field.div_pos_direct positive (by decide +kernel)
   have whole := congrArg
-    (fun actual : CoefficientRequests.LayerBank bounds input.1.1 source values.1 forms input.1.2 minimum
-      scalarFloor (target / 4) quarterPositive sourceAccuracy depth => actual.2.1.val) acquired.1.property
-  have scalar := CoefficientRequests.layerBank_precisions_values bounds input.1.1 source values.1 forms input.1.2
+    (fun actual : CoefficientRequests.LayerBank bounds input.1.1 source values.cache forms input.1.2 minimum
+      scalarFloor (target / 4) quarterPositive sourceAccuracy depth => actual.selected) acquired.1.property
+  have scalar := CoefficientRequests.layerBank_precisions_values bounds input.1.1 source values.cache forms input.1.2
     ⟨span.1, span.2.1⟩ span.2.2 minimum scalarFloor (target / 4) quarterPositive sourceAccuracy
-    values.2.2.1 values.2.2.2 depth
+    values.prepared ⟨values.precisions, values.precisions_eq⟩ depth
   have same := whole.trans scalar
   have chosen := CoefficientRequests.Precisions.depth_eq_of_le
     (cached := input.1.1.target) (forms := forms) (initial := input.1.2)
     (modelFloor := minimum) (scalarFloor := scalarFloor) (target := target / 4) (positive := quarterPositive)
-    bounds values.2.2.2.val depth paid
+    bounds values.precisions depth paid
   exact (congrArg (fun selected => CoefficientRequests.Precisions.depth bounds selected depth) same).trans chosen
 
 /-- The same retained numerical preparation pays its independently floored actual source row and returned Layer. -/
@@ -711,31 +865,31 @@ private theorem source_accurate
         (CoefficientRequests.LayerBank.layer bounds acquired.1.val channel).model.integralSample) < target := by
   rcases origin with ⟨spatial, stored⟩
   let source := curveSource bounds input.1.1.target
-  let minimum := max modelFloor values.2.1.modelFloor
+  let minimum := max modelFloor values.paired.modelFloor
   have quarterPositive : 0 < target / 4 := Fraction.Order.Field.div_pos_direct positive (by decide +kernel)
   let saved := acquired.1.val
   have whole := congrArg
-    (fun actual : CoefficientRequests.LayerBank bounds input.1.1 source values.1 forms input.1.2 minimum
-      scalarFloor (target / 4) quarterPositive sourceAccuracy depth => actual.1) acquired.1.property
-  have prepared := CoefficientRequests.layerBank_preparation bounds input.1.1 source values.1 forms input.1.2
+    (fun actual : CoefficientRequests.LayerBank bounds input.1.1 source values.cache forms input.1.2 minimum
+      scalarFloor (target / 4) quarterPositive sourceAccuracy depth => actual.prepared) acquired.1.property
+  have prepared := CoefficientRequests.layerBank_preparation bounds input.1.1 source values.cache forms input.1.2
     ⟨span.1, span.2.1⟩ span.2.2 minimum scalarFloor (target / 4) quarterPositive sourceAccuracy
-    values.2.2.1 values.2.2.2 depth
-  have preparationSame : saved.1 = values.2.2.1 := whole.trans prepared
-  have commonStage : saved.1.2.1.val.selection.stage = NumericalPreparation.sourceStage bounds forms values :=
-    congrArg (fun actual => actual.2.1.val.selection.stage) preparationSame
-  let covered := Covered.build (trace.geometries.get edge) (bank.get edge).1
+    values.prepared ⟨values.precisions, values.precisions_eq⟩ depth
+  have preparationSame : saved.prepared = values.prepared := whole.trans prepared
+  have commonStage : saved.prepared.requested.selection.stage = NumericalPreparation.sourceStage bounds forms values :=
+    congrArg (fun actual => (CoefficientRequests.Preparation.requested actual).selection.stage) preparationSame
+  let covered := Covered.build (trace.geometries.get edge) (bank.get edge).actual
   let points := OwnerMove.PrimitiveTarget.parentPoints bounds input.1.1.target input.1.1.sourcePoint
     frame covered input.2 ⟨input.1.1.reference, input.1.1.reference_eq⟩
   have payments : ∀ (selected : Fin 6) (parent : Fin input.2.parents.length),
-      (values.2.1.entry selected parent).2.stage ≤ saved.1.2.1.val.selection.stage ∧
-      (values.2.1.entry selected parent).2.stage ≤
+      (values.paired.entry selected parent).2.stage ≤ saved.prepared.requested.selection.stage ∧
+      (values.paired.entry selected parent).2.stage ≤
         (spatial.entry parent).preparation.attached.source.selection.stage := by
     intro selected parent
     have pairPaid := NumericalPreparation.pairs_le bounds forms values selected parent
     exact ⟨pairPaid.trans_eq commonStage.symm,
       (pairPaid.trans floorPaid).trans (PreparedParent.floor_le_model_stage (spatial.entry parent))⟩
-  have bounded := CoefficientRequests.LayerBank.ParentSources.scalar_accurate bounds input.1.1 source values.1 forms
-    input.1.2 minimum scalarFloor target positive sourceAccuracy covered input.2 points targets values.2.1
+  have bounded := CoefficientRequests.LayerBank.ParentSources.scalar_accurate bounds input.1.1 source values.cache forms
+    input.1.2 minimum scalarFloor target positive sourceAccuracy covered input.2 points targets values.paired
     saved spatial payments acquired.2 ⟨span.1, span.2.1⟩ channel
   have rowCells := (congrArg (fun actual => actual.get channel) stored).trans
     (DependentVector.ofFn_get (fun selected : Fin 6 => PreparedParents.cells spatial selected) channel)
@@ -766,12 +920,12 @@ so the original later-floor operation returns that global depth literally.
       pairCurrent target positive sourceAccuracy requestStage)
     (scalarFactory : scalar = initial.layerAt trace.budget.fine.selection.stage)
     (unitSpan : initial.span.lower = 0 ∧ initial.span.upper = 1)
-    (layers : NumericalLayerRows bounds forms prepared.2.1.val prepared.2.2.1.val.2
+    (layers : NumericalLayerRows bounds forms prepared.rows prepared.floors.2
       (prepared.inputSpans bounds forms scalarFactory unitSpan))
     (edge : Fin (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1).length),
     let times := DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1
-    CoefficientRequests.Precisions.depth bounds (DependentProduct.get times layers edge).1.val.2.1.val
-      prepared.2.2.1.val.2 = prepared.2.2.1.val.2
+    CoefficientRequests.Precisions.depth bounds (DependentProduct.get times layers edge).1.val.selected
+      prepared.floors.2 = prepared.floors.2
 
 /-- The computed global maximum pays the common depth of every actual returned scalar Layer bank. -/
 theorem NumericalSources.layers_depth :
@@ -779,10 +933,10 @@ theorem NumericalSources.layers_depth :
       (count := count) (frame := frame) (basis := basis) (sheet := sheet) bounds forms := by
   intro trace bank retained scalar factory caches modelFloor scalarFloor pairCurrent target positive
     sourceAccuracy requestStage prepared scalarFactory unitSpan layers edge
-  have paid := numericalFloors_paid bounds forms prepared.2.1.val edge
-  have floorEq := congrArg (fun floors : Nat × Nat => floors.2) prepared.2.2.1.property
+  have paid := numericalFloors_paid bounds forms prepared.rows edge
+  have floorEq := congrArg (fun floors : Nat × Nat => floors.2) prepared.floors_eq
   exact NumericalPreparation.Layers.depth_eq bounds forms
-    (DependentProduct.get _ prepared.2.1.val edge) prepared.2.2.1.val.2
+    (DependentProduct.get _ prepared.rows edge) prepared.floors.2
     (prepared.inputSpans bounds forms scalarFactory unitSpan edge)
     (DependentProduct.get _ layers edge) (paid.2.trans_eq floorEq.symm)
 
@@ -804,12 +958,12 @@ contains no numerical bound or alternative owner.
       pairCurrent target positive sourceAccuracy requestStage)
     (edge : Fin (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1).length),
     let times := DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1
-    let sources := values.2.2.2.val
-    let input := DependentProduct.get times values.1.val edge
-    ∃ inside : edge.val < sources.2.2.2.2.val.length,
+    let sources := values.sources
+    let input := DependentProduct.get times values.inputs edge
+    ∃ inside : edge.val < sources.rows.length,
       PreparedParents.CellRow (frame := frame) (basis := basis) (count := 1)
-        (parents := input.2.parents) input.2.covered values.2.2.1.val.1 sources.2.1.val
-        (sources.2.2.2.2.val[edge.val]'inside)
+        (parents := input.2.parents) input.2.covered values.floors.1 sources.targets
+        (sources.rows[edge.val]'inside)
 
 /-- Read the same split source product at every actual materialized numerical-input occurrence. -/
 theorem NumericalSources.row_origins :
@@ -818,40 +972,40 @@ theorem NumericalSources.row_origins :
   intro trace bank retained scalar factory caches modelFloor scalarFloor pairCurrent target positive
     sourceAccuracy requestStage values edge
   let times := DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1
-  let sources := values.2.2.2.val
-  let original := sources.2.2.1.val
-  have sameRows := OwnerMoves.sourceRows (moves := trace.moves) (original := sources.1.val.path)
-    (stage := requestStage) (floor := values.2.2.1.val.1) (targets := sources.2.1.val)
+  let sources := values.sources
+  let original := sources.prepared
+  have sameRows := OwnerMoves.sourceRows (moves := trace.moves) (original := sources.chain.path)
+    (stage := requestStage) (floor := values.floors.1) (targets := sources.targets)
     ⟨bank, factory⟩ frame basis sheet caches original
   let atRow : List (DependentVector (fun _ : Fin 6 =>
       List Integration.Polynomial.Gaussian.Cell.Basic.CellModel)) → Prop := fun rows =>
     ∃ inside : edge.val < rows.length,
       PreparedParents.CellRow (frame := frame) (basis := basis) (count := 1)
         (DependentProduct.get times (OwnerMoves.parentCacheEntries ⟨bank, factory⟩ frame basis sheet caches)
-          edge).covered values.2.2.1.val.1 sources.2.1.val (rows[edge.val]'inside)
+          edge).covered values.floors.1 sources.targets (rows[edge.val]'inside)
   have row : atRow (PreparedParents.blockRows caches original) :=
     Eq.mpr (congrArg atRow (PreparedParents.blockRows_eq_mapBanks caches original))
       (sameRows.2 edge)
   rcases row with ⟨inside, actual⟩
-  have cacheSame : (DependentProduct.get times values.1.val edge).2 =
+  have cacheSame : (DependentProduct.get times values.inputs edge).2 =
       DependentProduct.get times (OwnerMoves.parentCacheEntries ⟨bank, factory⟩ frame basis sheet caches) edge :=
     (congrArg (fun inputs : DependentProduct times (fun edge =>
       NumericalInput (count := count) (frame := frame) (basis := basis) (sheet := sheet)
         bounds forms trace bank scalar edge) => (DependentProduct.get times inputs edge).2)
-      values.1.property).trans (numericalInputs_cache bounds forms trace bank retained scalar factory caches edge)
+      values.inputs_eq).trans (numericalInputs_cache bounds forms trace bank retained scalar factory caches edge)
   let value := (PreparedParents.blockRows caches original)[edge.val]'inside
   have propagated := Eq.mpr (congrArg
     (fun cache : bank.ParentCacheAt frame basis sheet edge =>
       PreparedParents.CellRow (frame := frame) (basis := basis) (count := 1)
-        cache.covered values.2.2.1.val.1 sources.2.1.val value) cacheSame) actual
-  have stored := sources.2.2.2.2.property.1
-  have bound : edge.val < sources.2.2.2.2.val.length :=
+        cache.covered values.floors.1 sources.targets value) cacheSame) actual
+  have stored := sources.rows_eq
+  have bound : edge.val < sources.rows.length :=
     Eq.mpr (congrArg (fun rows => edge.val < rows.length) stored) inside
   refine ⟨bound, ?_⟩
   exact Eq.mpr (congrArg (fun row =>
     PreparedParents.CellRow (frame := frame) (basis := basis) (count := 1)
-      (DependentProduct.get times values.1.val edge).2.covered
-      values.2.2.1.val.1 sources.2.1.val row) (getElem_congr stored rfl bound)) propagated
+      (DependentProduct.get times values.inputs edge).2.covered
+      values.floors.1 sources.targets row) (getElem_congr stored rfl bound)) propagated
 
 /-- The actual global source rows and returned six-channel scalar Layers meet their computed count-paid row targets.
 
@@ -871,17 +1025,17 @@ and request. No numerical comparison or successful payment is an input.
       pairCurrent target positive sourceAccuracy requestStage)
     (scalarFactory : scalar = initial.layerAt trace.budget.fine.selection.stage)
     (unitSpan : initial.span.lower = 0 ∧ initial.span.upper = 1)
-    (layers : NumericalLayerRows bounds forms values.2.1.val values.2.2.1.val.2
+    (layers : NumericalLayerRows bounds forms values.rows values.floors.2
       (values.inputSpans bounds forms scalarFactory unitSpan))
     (edge : Fin (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1).length)
     (channel : Fin 6),
     let times := DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1
-    let sources := values.2.2.2.val
+    let sources := values.sources
     let acquired := DependentProduct.get times layers edge
-    ∃ inside : edge.val < sources.2.2.2.2.val.length,
+    ∃ inside : edge.val < sources.rows.length,
       Norm.Basic.normSq
         ((PathModel.mk
-          ((sources.2.2.2.2.val[edge.val]'inside).get channel)).integralSample -
+          ((sources.rows[edge.val]'inside).get channel)).integralSample -
           (CoefficientRequests.LayerBank.layer bounds acquired.1.val channel).model.integralSample) <
         Budget.Aggregate.perTerm target times.length
 
@@ -892,20 +1046,20 @@ theorem NumericalSources.rows_accurate :
   intro trace bank retained scalar factory caches modelFloor scalarFloor pairCurrent target positive
     sourceAccuracy requestStage values scalarFactory unitSpan layers edge channel
   let times := DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1
-  let source := values.2.2.2.val
-  let selected := DependentProduct.get times values.2.1.val edge
+  let source := values.sources
+  let selected := DependentProduct.get times values.rows edge
   let acquired := DependentProduct.get times layers edge
   have origins := NumericalSources.row_origins bounds forms trace bank retained scalar factory caches
     modelFloor scalarFloor pairCurrent target positive sourceAccuracy requestStage values edge
   rcases origins with ⟨inside, origin⟩
-  have globalPaid := (numericalFloors_paid bounds forms values.2.1.val edge).1
-  have floorSame := congrArg (fun floors : Nat × Nat => floors.1) values.2.2.1.property
-  have floorPaid : NumericalPreparation.sourceStage bounds forms selected ≤ values.2.2.1.val.1 :=
+  have globalPaid := (numericalFloors_paid bounds forms values.rows edge).1
+  have floorSame := congrArg (fun floors : Nat × Nat => floors.1) values.floors_eq
+  have floorPaid : NumericalPreparation.sourceStage bounds forms selected ≤ values.floors.1 :=
     globalPaid.trans_eq floorSame.symm
   refine ⟨inside, ?_⟩
-  exact NumericalPreparation.Layers.source_accurate bounds forms selected values.2.2.1.val.2
-    (values.inputSpans bounds forms scalarFactory unitSpan edge) acquired source.2.1.val
-    (source.2.2.2.2.val[edge.val]'inside) origin floorPaid channel
+  exact NumericalPreparation.Layers.source_accurate bounds forms selected values.floors.2
+    (values.inputSpans bounds forms scalarFactory unitSpan edge) acquired source.targets
+    (source.rows[edge.val]'inside) origin floorPaid channel
 
 end OwnerTrace
 

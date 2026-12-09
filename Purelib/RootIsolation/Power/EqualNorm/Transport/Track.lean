@@ -29,39 +29,19 @@ import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.RootIsolation.FTA.Squarefree.Prepare
 import Purelib.RootIsolation.Newton.Band.Basic
 
+/-! Transported winding-one tracks for equal-norm power-family moves. -/
+
+public section
+
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Budget (GlobalMoveSmall)
-
 open Purelib.Data
-
 open Purelib
-
 open Purelib.Data.Rat
-
 open Purelib.Geometry.Rational
-
 open Purelib.Polynomial
-
 open Purelib.RootIsolation
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
 
 namespace Purelib.RootIsolation.Power.EqualNorm.Transport.Track
 
@@ -69,7 +49,7 @@ open Purelib.Data.Gaussian
 
 /-- The Rouché-moved local owner, regarded as a raw target-polynomial state
 inside the common equal-norm global square. -/
-def transportedRawState
+@[expose] def transportedRawState
     {source target : Canonical}
     (sourceNonzero : source ≠ 0)
     (equalNorm : Norm.Basic.normSq source = Norm.Basic.normSq target)
@@ -102,34 +82,9 @@ def transportedRawState
           rw [← targetOwner.rawWindingFour]
           exact zero
         exact (by decide : (4 : Int) ≠ 0) fourZero }
-end Purelib.RootIsolation.Power.EqualNorm.Transport.Track
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.EqualNorm.Transport.Track
-
-open Purelib.Data.Gaussian
 
 /-- One target-polynomial Newton-band extraction inside the moved owner. -/
-def transportedExtraction
+@[expose] def transportedExtraction
     {source target : Canonical}
     (sourceNonzero : source ≠ 0) (targetNonzero : target ≠ 0)
     (equalNorm : Norm.Basic.normSq source = Norm.Basic.normSq target)
@@ -142,37 +97,12 @@ def transportedExtraction
     (Isolation.isolationInput targetNonzero degree degreeAtLeastTwo).elimination
     (transportedRawState sourceNonzero equalNorm degree degreeAtLeastTwo small
       index) (epsilon := (1 : Fraction.Rational)) (by decide)
-end Purelib.RootIsolation.Power.EqualNorm.Transport.Track
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.EqualNorm.Transport.Track
-
-open Purelib.Data.Gaussian
 
 /-- Move one source owner by Rouché, then run one target-polynomial
 Newton-band extraction inside it.  The extraction computes four fresh safe
 full lines in the common equal-norm ambient square, so no ambient-line
 clearance has to survive the coefficient move. -/
-def transportedIsolatedState
+@[expose] def transportedIsolatedState
     {source target : Canonical}
     (sourceNonzero : source ≠ 0) (targetNonzero : target ≠ 0)
     (equalNorm : Norm.Basic.normSq source = Norm.Basic.normSq target)
@@ -195,35 +125,10 @@ def transportedIsolatedState
       ambientRightClearance := extracted.ambientRightClearance
       ambientBottomClearance := extracted.ambientBottomClearance
       ambientTopClearance := extracted.ambientTopClearance }
-end Purelib.RootIsolation.Power.EqualNorm.Transport.Track
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.EqualNorm.Transport.Track
-
-open Purelib.Data.Gaussian
 
 /-- The target squarefree extraction program started from a transported
 global state. -/
-def transportedIsolatedTrack
+@[expose] def transportedIsolatedTrack
     {source target : Canonical}
     (sourceNonzero : source ≠ 0) (targetNonzero : target ≠ 0)
     (equalNorm : Norm.Basic.normSq source = Norm.Basic.normSq target)
@@ -239,31 +144,6 @@ def transportedIsolatedTrack
     (Isolation.isolationInput targetNonzero degree degreeAtLeastTwo).elimination
     (transportedIsolatedState sourceNonzero targetNonzero equalNorm degree
       degreeAtLeastTwo small index)
-end Purelib.RootIsolation.Power.EqualNorm.Transport.Track
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.EqualNorm.Transport.Track
-
-open Purelib.Data.Gaussian
 
 /-- The transported raw state retains exactly the source isolated track's initial box. -/
 @[simp] theorem transportedRawState_box
@@ -277,31 +157,6 @@ open Purelib.Data.Gaussian
       index).box =
       (Isolation.Track.isolatedTrack sourceNonzero degree degreeAtLeastTwo
         index).initial.box := rfl
-end Purelib.RootIsolation.Power.EqualNorm.Transport.Track
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.EqualNorm.Transport.Track
-
-open Purelib.Data.Gaussian
 
 /-- The target-polynomial extracted state refines the corresponding original source owner box. -/
 theorem transportedIsolatedState_refines
@@ -322,31 +177,6 @@ theorem transportedIsolatedState_refines
   exact Box.Refinement.StrictInterior.refines
     (transportedExtraction sourceNonzero targetNonzero equalNorm degree
       degreeAtLeastTwo small index).strictCurrent
-end Purelib.RootIsolation.Power.EqualNorm.Transport.Track
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.EqualNorm.Transport.Track
-
-open Purelib.Data.Gaussian
 
 /-- The transported target track starts in a box refining the corresponding original source owner box. -/
 theorem transportedIsolatedTrack_initial_refines
@@ -362,6 +192,7 @@ theorem transportedIsolatedTrack_initial_refines
         index).initial.box :=
   transportedIsolatedState_refines sourceNonzero targetNonzero equalNorm degree
     degreeAtLeastTwo small index
+
 end Purelib.RootIsolation.Power.EqualNorm.Transport.Track
 
 end

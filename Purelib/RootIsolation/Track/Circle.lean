@@ -35,34 +35,120 @@ open Rat.Fraction (Rational)
 open Rat.Fraction.Order
 
 set_option genInjectivity false in
+/-- Cached Horner bounds, residual threshold, residual radius, Hermitian variation and sign accuracy. -/
+public structure RequestScales where
+  /-- The original ambient value/slope fold, shared by every track. -/
+  bounds : Polynomial.Bounds.Horner
+  /-- The retained small-residual threshold. -/
+  threshold : Rational
+  /-- The original uniform-residual accuracy, computed once. -/
+  residualRadius : Rational
+  /-- The retained coefficient controlling squared radial variation. -/
+  variation : Rational
+  /-- The second accuracy request, shared by every track. -/
+  accuracy : Rational
+
+set_option genInjectivity false in
+/-- Defining equations and positivity laws for cached circle-tracking request scales. -/
+public structure RequestScaleLaws {polynomial : CoefficientPolynomial} (clearance : Certificate polynomial)
+    (ambient : Box) (collar : Collar clearance ambient) (scales : RequestScales) : Prop where
+  /-- The fold uses the original polynomial and original ambient box. -/
+  bounds_eq : scales.bounds = Bounds.Box.denseHornerNormBounds polynomial ambient
+  /-- The threshold is one eighth of the original circle margin. -/
+  threshold_eq : scales.threshold = clearance.bound / 8
+  /-- The retained threshold is strictly positive. -/
+  threshold_positive : 0 < scales.threshold
+  /-- The radius is exactly the original coefficient-computed request. -/
+  residualRadius_eq :
+    scales.residualRadius = Bounds.Box.Target.uniformResidualRadius polynomial ambient scales.threshold
+  /-- The original uniform-residual request is strictly positive. -/
+  residualRadius_positive : 0 < scales.residualRadius
+  /-- The coefficient is the original Hermitian form's ambient variation bound. -/
+  variation_eq : scales.variation = Hermitian.Box.variationCoefficient (Hermitian.affineNormComparisonForm 1) ambient
+  /-- The accuracy pays the same retained collar width and variation coefficient. -/
+  accuracy_eq : scales.accuracy = min 1 (collar.width ^ 2 / (2 * (1 + scales.variation)))
+  /-- The retained sign request is strictly positive. -/
+  accuracy_positive : 0 < scales.accuracy
+
+set_option genInjectivity false in
 /-- Shared sufficient requests for every original track of one polynomial factor.
 
 The original circle margin and ambient box remain indices. Both original
 coefficient folds and the Hermitian variation coefficient are computed once;
 all tracks consume their same retained residual and sign requests. -/
 public structure Request {polynomial : CoefficientPolynomial} (clearance : Certificate polynomial) (ambient : Box) where
-  /-- The retained coefficient-computed collar. -/ collar : Collar clearance ambient
-  /-- The original ambient value/slope fold, shared by every track. -/ bounds : Polynomial.Bounds.Horner
-  /-- The fold uses the original polynomial and original ambient box. -/ bounds_eq :
-    bounds = Bounds.Box.denseHornerNormBounds polynomial ambient
-  /-- The retained small-residual threshold. -/ threshold : Rational
-  /-- The threshold is one eighth of the original circle margin. -/ threshold_eq : threshold = clearance.bound / 8
-  /-- The retained threshold is strictly positive. -/ threshold_positive : 0 < threshold
-  /-- The original uniform-residual accuracy, computed once. -/ residualRadius : Rational
-  /-- The radius is exactly the original coefficient-computed request. -/ residualRadius_eq :
-    residualRadius = Bounds.Box.Target.uniformResidualRadius polynomial ambient threshold
-  /-- The original uniform-residual request is strictly positive. -/ residualRadius_positive : 0 < residualRadius
-  /-- The retained coefficient controlling squared radial variation. -/ variation : Rational
-  /-- The coefficient is the original Hermitian form's ambient variation bound. -/ variation_eq :
-    variation = Hermitian.Box.variationCoefficient (Hermitian.affineNormComparisonForm 1) ambient
-  /-- The second accuracy request, shared by every track. -/ accuracy : Rational
-  /-- The accuracy pays the same retained collar width and variation coefficient. -/ accuracy_eq :
-    accuracy = min 1 (collar.width ^ 2 / (2 * (1 + variation)))
-  /-- The retained sign request is strictly positive. -/ accuracy_positive : 0 < accuracy
+  /-- The retained coefficient-computed collar. -/
+  collar : Collar clearance ambient
+  /-- Cached Horner bounds, residual threshold, residual radius, variation and sign accuracy. -/
+  scales : RequestScales
+  /-- Defining equations and positivity laws for the cached request scales. -/
+  scaleLaws : RequestScaleLaws clearance ambient collar scales
 
 constructive_injectivity Request
 
 namespace Request
+
+section
+variable {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial} {ambient : Box}
+
+/-- The original ambient value/slope fold, shared by every track. -/
+public abbrev bounds (request : Request clearance ambient) : Polynomial.Bounds.Horner :=
+  request.scales.bounds
+
+/-- The fold uses the original polynomial and original ambient box. -/
+public theorem bounds_eq (request : Request clearance ambient) :
+    request.bounds = Bounds.Box.denseHornerNormBounds polynomial ambient :=
+  request.scaleLaws.bounds_eq
+
+/-- The retained small-residual threshold. -/
+public abbrev threshold (request : Request clearance ambient) : Rational :=
+  request.scales.threshold
+
+/-- The threshold is one eighth of the original circle margin. -/
+public theorem threshold_eq (request : Request clearance ambient) :
+    request.threshold = clearance.bound / 8 :=
+  request.scaleLaws.threshold_eq
+
+/-- The retained threshold is strictly positive. -/
+public theorem threshold_positive (request : Request clearance ambient) : 0 < request.threshold :=
+  request.scaleLaws.threshold_positive
+
+/-- The original uniform-residual accuracy, computed once. -/
+public abbrev residualRadius (request : Request clearance ambient) : Rational :=
+  request.scales.residualRadius
+
+/-- The radius is exactly the original coefficient-computed request. -/
+public theorem residualRadius_eq (request : Request clearance ambient) :
+    request.residualRadius = Bounds.Box.Target.uniformResidualRadius polynomial ambient request.threshold :=
+  request.scaleLaws.residualRadius_eq
+
+/-- The original uniform-residual request is strictly positive. -/
+public theorem residualRadius_positive (request : Request clearance ambient) : 0 < request.residualRadius :=
+  request.scaleLaws.residualRadius_positive
+
+/-- The retained coefficient controlling squared radial variation. -/
+public abbrev variation (request : Request clearance ambient) : Rational :=
+  request.scales.variation
+
+/-- The coefficient is the original Hermitian form's ambient variation bound. -/
+public theorem variation_eq (request : Request clearance ambient) :
+    request.variation = Hermitian.Box.variationCoefficient (Hermitian.affineNormComparisonForm 1) ambient :=
+  request.scaleLaws.variation_eq
+
+/-- The second accuracy request, shared by every track. -/
+public abbrev accuracy (request : Request clearance ambient) : Rational :=
+  request.scales.accuracy
+
+/-- The accuracy pays the same retained collar width and variation coefficient. -/
+public theorem accuracy_eq (request : Request clearance ambient) :
+    request.accuracy = min 1 (request.collar.width ^ 2 / (2 * (1 + request.variation))) :=
+  request.scaleLaws.accuracy_eq
+
+/-- The retained sign request is strictly positive. -/
+public theorem accuracy_positive (request : Request clearance ambient) : 0 < request.accuracy :=
+  request.scaleLaws.accuracy_positive
+
+end
 
 /-- Cache one sufficient pair of requests from the original polynomial, ambient box and whole-circle margin. -/
 @[expose] public def prepare {polynomial : CoefficientPolynomial} (clearance : Certificate polynomial) (ambient : Box) :
@@ -76,15 +162,21 @@ namespace Request
   let variation := Hermitian.Box.variationCoefficient (Hermitian.affineNormComparisonForm 1) ambient
   have variationNonnegative : 0 ≤ variation := Hermitian.Box.variationCoefficient_nonneg _ _
   let accuracy := min 1 (collar.width ^ 2 / (2 * (1 + variation)))
-  { collar, bounds, bounds_eq := rfl, threshold, threshold_eq := rfl, threshold_positive := thresholdPositive
-    residualRadius, residualRadius_eq := residualRadiusEq
-    residualRadius_positive := residualRadiusEq.symm ▸ Bounds.Box.Target.uniformResidualRadius_pos
-      polynomial ambient thresholdPositive
-    variation, variation_eq := rfl, accuracy, accuracy_eq := rfl
-    accuracy_positive := Fraction.Order.Basic.lt_min (by decide)
-      (Field.div_pos_direct (Arithmetic.pow_pos_direct collar.positive 2)
-        (Arithmetic.mul_pos_direct (by decide)
-          (Arithmetic.add_pos_of_pos_of_nonneg_direct (by decide) variationNonnegative))) }
+  { collar
+    scales := { bounds, threshold, residualRadius, variation, accuracy }
+    scaleLaws :=
+      { bounds_eq := rfl
+        threshold_eq := rfl
+        threshold_positive := thresholdPositive
+        residualRadius_eq := residualRadiusEq
+        residualRadius_positive := residualRadiusEq.symm ▸ Bounds.Box.Target.uniformResidualRadius_pos
+          polynomial ambient thresholdPositive
+        variation_eq := rfl
+        accuracy_eq := rfl
+        accuracy_positive := Fraction.Order.Basic.lt_min (by decide)
+          (Field.div_pos_direct (Arithmetic.pow_pos_direct collar.positive 2)
+            (Arithmetic.mul_pos_direct (by decide)
+              (Arithmetic.add_pos_of_pos_of_nonneg_direct (by decide) variationNonnegative))) } }
 
 /-- Using the retained residual request returns the complete original uniform-residual state. -/
 public theorem refine_eq_uniformlySmallState {polynomial : CoefficientPolynomial} {ambient : Box}
@@ -143,6 +235,28 @@ public theorem variation_lt {polynomial : CoefficientPolynomial} {clearance : Ce
 end Request
 
 set_option genInjectivity false in
+/-- Defining equations tying cached refinement states, sample, retraction, Hermitian certificate and strict sign. -/
+public structure RefinementLaws {polynomial : CoefficientPolynomial} {ambient : Box}
+    {clearance : Certificate polynomial} (request : Request clearance ambient)
+    (track : WindingOneTrack polynomial ambient) (current : WindingOneState polynomial ambient)
+    (small next : WindingOneState polynomial ambient) (sample : Gaussian.Basic.Canonical)
+    (retraction : Geometry.Rational.Circle.Retraction sample)
+    (certificate : Hermitian.Box.Certificate (Hermitian.affineNormComparisonForm 1) ambient next.box)
+    (side : Hermitian.Box.Certificate.StrictSign (Hermitian.affineNormComparisonForm 1) next.box) : Prop where
+  /-- The first state consumes the retained original residual radius. -/
+  small_eq : small = track.refine current request.residualRadius request.residualRadius_positive
+  /-- The second state consumes the same retained sign accuracy. -/
+  next_eq : next = track.refine small request.accuracy request.accuracy_positive
+  /-- The sample is exactly the returned box's original anchor. -/
+  sample_eq : sample = next.box.anchor
+  /-- The retraction is the original exact constructor's result. -/
+  retraction_eq : retraction = Geometry.Rational.Circle.Retraction.prepare sample
+  /-- The Hermitian certificate consumes the retained original sample. -/
+  certificate_sample : certificate.sample = sample
+  /-- The sign is the original certificate's exact selection. -/
+  side_eq : side = certificate.strictSign
+
+set_option genInjectivity false in
 /-- A radial refinement retaining both actual original track states and their numerical certificates.
 
 The original track, preceding state and shared request remain indices. Both
@@ -151,30 +265,63 @@ the rational sample and its exact unit-circle retraction are retained once. -/
 public structure Refinement {polynomial : CoefficientPolynomial} {ambient : Box}
     {clearance : Certificate polynomial} (request : Request clearance ambient)
     (track : WindingOneTrack polynomial ambient) (current : WindingOneState polynomial ambient) where
-  /-- The original polynomial has positive degree. -/ degreePositive : 0 < polynomial.natDegree
-  /-- The actual first original track refinement. -/ small : WindingOneState polynomial ambient
-  /-- The first state consumes the retained original residual radius. -/ small_eq :
-    small = track.refine current request.residualRadius request.residualRadius_positive
-  /-- The actual second original track refinement. -/ next : WindingOneState polynomial ambient
-  /-- The second state consumes the same retained sign accuracy. -/ next_eq :
-    next = track.refine small request.accuracy request.accuracy_positive
-  /-- The retained original box sample. -/ sample : Gaussian.Basic.Canonical
-  /-- The sample is exactly the returned box's original anchor. -/ sample_eq : sample = next.box.anchor
-  /-- The once-computed rational unit-circle retraction of that same sample. -/ retraction :
-    Geometry.Rational.Circle.Retraction sample
-  /-- The retraction is the original exact constructor's result. -/ retraction_eq :
-    retraction = Geometry.Rational.Circle.Retraction.prepare sample
-  /-- The original Hermitian certificate on this exact returned box. -/ certificate :
-    Hermitian.Box.Certificate (Hermitian.affineNormComparisonForm 1) ambient next.box
-  /-- The Hermitian certificate consumes the retained original sample. -/ certificate_sample :
-    certificate.sample = sample
-  /-- The once-computed uniform strict sign. -/ side :
-    Hermitian.Box.Certificate.StrictSign (Hermitian.affineNormComparisonForm 1) next.box
-  /-- The sign is the original certificate's exact selection. -/ side_eq : side = certificate.strictSign
+  /-- The original polynomial has positive degree. -/
+  degreePositive : 0 < polynomial.natDegree
+  /-- The actual first original track refinement. -/
+  small : WindingOneState polynomial ambient
+  /-- The actual second original track refinement. -/
+  next : WindingOneState polynomial ambient
+  /-- The retained original box sample. -/
+  sample : Gaussian.Basic.Canonical
+  /-- The once-computed rational unit-circle retraction of that same sample. -/
+  retraction : Geometry.Rational.Circle.Retraction sample
+  /-- The original Hermitian certificate on this exact returned box. -/
+  certificate : Hermitian.Box.Certificate (Hermitian.affineNormComparisonForm 1) ambient next.box
+  /-- The once-computed uniform strict sign. -/
+  side : Hermitian.Box.Certificate.StrictSign (Hermitian.affineNormComparisonForm 1) next.box
+  /-- Exact equations tying the cached states, sample, retraction, certificate and sign. -/
+  laws : RefinementLaws request track current small next sample retraction certificate side
 
 constructive_injectivity Refinement
 
 namespace Refinement
+
+section
+variable {polynomial : CoefficientPolynomial} {ambient : Box} {clearance : Certificate polynomial}
+  {request : Request clearance ambient} {track : WindingOneTrack polynomial ambient}
+  {current : WindingOneState polynomial ambient}
+
+/-- The first state consumes the retained original residual radius. -/
+public theorem small_eq (result : Refinement request track current) :
+    result.small = track.refine current request.residualRadius request.residualRadius_positive :=
+  result.laws.small_eq
+
+/-- The second state consumes the same retained sign accuracy. -/
+public theorem next_eq (result : Refinement request track current) :
+    result.next = track.refine result.small request.accuracy request.accuracy_positive :=
+  result.laws.next_eq
+
+/-- The sample is exactly the returned box's original anchor. -/
+public theorem sample_eq (result : Refinement request track current) :
+    result.sample = result.next.box.anchor :=
+  result.laws.sample_eq
+
+/-- The retraction is the original exact constructor's result. -/
+public theorem retraction_eq (result : Refinement request track current) :
+    result.retraction = Geometry.Rational.Circle.Retraction.prepare result.sample :=
+  result.laws.retraction_eq
+
+/-- The Hermitian certificate consumes the retained original sample. -/
+public theorem certificate_sample (result : Refinement request track current) :
+    result.certificate.sample = result.sample :=
+  result.laws.certificate_sample
+
+/-- The sign is the original certificate's exact selection. -/
+public theorem side_eq (result : Refinement request track current) :
+    result.side = result.certificate.strictSign :=
+  result.laws.side_eq
+
+end
 
 /-- Retain two checked original refinement states and compute their same certified strict radial sign.
 
@@ -216,9 +363,14 @@ consume those retained states without invoking either refiner again. -/
   let certificate : Hermitian.Box.Certificate (Hermitian.affineNormComparisonForm 1) ambient next.box :=
     ⟨next.refinesAmbient, sample, sampleInside, margin⟩
   exact
-    { degreePositive, small, small_eq := smallEq, next, next_eq := nextEq, sample, sample_eq := rfl
-      retraction, retraction_eq := rfl, certificate, certificate_sample := rfl
-      side := certificate.strictSign, side_eq := rfl }
+    { degreePositive, small, next, sample, retraction, certificate, side := certificate.strictSign
+      laws :=
+        { small_eq := smallEq
+          next_eq := nextEq
+          sample_eq := rfl
+          retraction_eq := rfl
+          certificate_sample := rfl
+          side_eq := rfl } }
 
 /-- Refine an original track twice at the sufficient shared requests and retain its certified strict radial sign. -/
 @[expose] public def prepare {polynomial : CoefficientPolynomial} {ambient : Box}

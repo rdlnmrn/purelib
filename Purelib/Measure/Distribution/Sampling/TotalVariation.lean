@@ -7,7 +7,7 @@ import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
-public import Purelib.Data.Rat.Fraction.Cast
+import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Measure.Distribution.Equivalence
 import Purelib.Measure.Distribution.Product.TotalVariation

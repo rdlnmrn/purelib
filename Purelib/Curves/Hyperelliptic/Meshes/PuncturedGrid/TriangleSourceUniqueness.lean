@@ -2,7 +2,6 @@ module
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Integration.Energy.AffineTriangle
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -27,6 +26,9 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
+import Purelib.Geometry.Triangles.SignedArea
+
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-!
 # Source-occurrence uniqueness on the actual lifted grid
@@ -68,15 +70,15 @@ open Purelib.Topology.Surface.Sewing.PrimitiveSewing (PrimitiveValues)
 /-- Strictly positive geometric triangle area forces its three retained corner indices to be distinct. -/
 private theorem positive_corners {count : Nat} (coordinate : Fin count → Data.Gaussian.Basic.Canonical) (triangle :
   Stokes.OrientedTriangle count)
-    (positive : 0 < Purelib.Integration.Energy.AffineTriangle.coordinateTriangleArea
+    (positive : 0 < coordinateTriangleArea
       (coordinate triangle.first) (coordinate triangle.second) (coordinate triangle.third)) :
     Function.Injective (SewnPrimitiveFaces.corner triangle) := by
   have firstSecond : triangle.first ≠ triangle.second := by
     intro equal
     rw [equal] at positive
-    have zero : AffineTriangle.coordinateTriangleArea
+    have zero : coordinateTriangleArea
         (coordinate triangle.second) (coordinate triangle.second) (coordinate triangle.third) = 0 := by
-      unfold AffineTriangle.coordinateTriangleArea
+      unfold coordinateTriangleArea
       rw [Fraction.Field.div_eq_mul_inv_direct]
       ring1
     rw [zero] at positive
@@ -84,9 +86,9 @@ private theorem positive_corners {count : Nat} (coordinate : Fin count → Data.
   have secondThird : triangle.second ≠ triangle.third := by
     intro equal
     rw [equal] at positive
-    have zero : AffineTriangle.coordinateTriangleArea
+    have zero : coordinateTriangleArea
         (coordinate triangle.first) (coordinate triangle.third) (coordinate triangle.third) = 0 := by
-      unfold AffineTriangle.coordinateTriangleArea
+      unfold coordinateTriangleArea
       rw [Fraction.Field.div_eq_mul_inv_direct]
       ring1
     rw [zero] at positive
@@ -94,9 +96,9 @@ private theorem positive_corners {count : Nat} (coordinate : Fin count → Data.
   have firstThird : triangle.first ≠ triangle.third := by
     intro equal
     rw [equal] at positive
-    have zero : AffineTriangle.coordinateTriangleArea
+    have zero : coordinateTriangleArea
         (coordinate triangle.third) (coordinate triangle.second) (coordinate triangle.third) = 0 := by
-      unfold AffineTriangle.coordinateTriangleArea
+      unfold coordinateTriangleArea
       rw [Fraction.Field.div_eq_mul_inv_direct]
       ring1
     rw [zero] at positive

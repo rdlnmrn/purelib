@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.Connection.Slope
-public import Purelib.RationalFunctions.Multivariate.Bounds.Affine
+import Purelib.RationalFunctions.Multivariate.Bounds.Affine
 public import Purelib.Geometry.Plane.Point.Determinant
 -- The first-axis slope form has a literal zero second coefficient.
 import Purelib.Data.Rat.Bounds.Abs

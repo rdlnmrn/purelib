@@ -133,196 +133,10 @@ theorem Finished.ofObservations_comparison
     {unitUnitComparedOriginal :
       unitUnitCompared = Comparison.output_equivalent_geometric_ofObservations
       unit.program unitUnitHead unitUnitView unitUnitOriginal unitUnitViewOriginal}
-    {unitReference :
-      RefinementProgram}
-    {unitLocalProgram :
-      RefinementProgram}
-    {unitFirst :
-      Rational → Canonical}
-    {unitSecond :
-      Rational → Canonical}
-    {unitThird :
-      Rational → Canonical}
-    {unitReferenceAdmitted :
-      unitReference.Admits unitFirst}
-    {unitUnitAdmitted :
-      unit.program.Admits unitSecond}
-    {unitReduced :
-      Canonical}
-    {unitReducedOriginal :
-      unitReduced = coordinate (Reduction.reducedArgument 2)}
-    {unitBound :
-      Gaussian.Norm.Basic.normSq unitReduced ≤ 1 / 9}
-    {unitSourceCoordinate :
-      Spatial.Coordinate 0 unitReduced}
-    {unitLocalStages :
-      ∀ depth, Local.Primitive.Stage
-      unitSourceCoordinate depth}
-    {unitLocalProgramOriginal :
-      unitLocalProgram =
-      Local.Primitive.program unitLocalStages (of_decide_eq_true
-      rfl) unitBound}
-    {unitThirdOriginal :
-      ∀ time, 0 ≤ time → time ≤ 1 →
-      (unitReduced - 0) * (2 / (1 - (Geometry.Rational.Affine.line 0 (unitReduced - 0) time) ^ 2)) = unitThird
-      time}
-    {unitReferenceStages :
-      ∀ depth, RefinementProgram.PrimitiveStage unitReference depth}
-    {unitMap :
-      Rational → Rational}
-    {unitTangent :
-      Rational → Rational}
-    {unitInitial :
-      Rational}
-    {unitTerminal :
-      Rational}
-    {unitInitial_eq :
-      unitMap 0 = unitInitial}
-    {unitTerminal_eq :
-      unitMap 1 = unitTerminal}
-    {unitInside :
-      ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ unitMap time ∧ unitMap time ≤ 1}
-    {unitTangentBound :
-      Rational}
-    {unitDisplacementBound :
-      Rational}
-    {unitRemainderBound :
-      Rational}
-    {unitTangentNonnegative :
-      0 ≤ unitTangentBound}
-    {unitRemainderNonnegative :
-      0 ≤ unitRemainderBound}
-    {unitTangent_le :
-      ∀ time, 0 ≤ time → time ≤ 1 → unitTangent time ^ 2 ≤ unitTangentBound}
-    {unitDisplacement :
-      ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-      (unitMap x - unitMap y) ^ 2 ≤ unitDisplacementBound * (x - y) ^ 2}
-    {unitRemainder :
-      ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-      (unitMap x - unitMap y - unitTangent y * (x - y)) ^ 2 ≤ unitRemainderBound * (x - y) ^ 4}
-    {unitIntervalChain :
-      ∀ time, 0 ≤ time → time ≤ 1 →
-      unitSecond time = unitFirst (unitInitial + (unitTerminal - unitInitial) * time) * (⟨unitTerminal -
-      unitInitial, 0⟩ : Canonical)}
-    {unitMappedChain :
-      ∀ time, 0 ≤ time → time ≤ 1 →
-      unitThird time = unitFirst (unitMap time) * (⟨unitTangent time, 0⟩ : Canonical)}
-    {unitPayment :
-      Rational}
-    {unitPaymentOriginal :
-      unitPayment = 8 * ((unitTangentBound + (unitTerminal - unitInitial) ^ 2) *
-      unitReference.errorScale + unit.program.errorScale + unitLocalProgram.errorScale)}
-    {unitLocalHead :
-      CoherentNamed}
-    {unitLocalGeometric :
-      GeometricApproximation}
-    {unitLocalHeadOriginal :
-      unitLocalHead = unitLocalProgram.output}
-    {unitLocalGeometricOriginal :
-      unitLocalGeometric = unitLocalProgram.geometric}
-    {unitLocalCompared :
-      NamedEquivalent unitLocalHead.name unitLocalGeometric.toApproximation.toNamed}
-    {unitLocalComparedOriginal :
-      unitLocalCompared = Comparison.output_equivalent_geometric_ofObservations
-      unitLocalProgram unitLocalHead unitLocalGeometric unitLocalHeadOriginal unitLocalGeometricOriginal}
-    {unitLocalSource :
-      GeometricApproximation}
-    {unitLocalSourceOriginal :
-      unitLocalSource =
-      Local.Primitive.source unitReduced unitBound}
-    {unitPrimitiveMeaning :
-      NamedEquivalent unitLocalHead.name (PeriodMatrix.geometricNamed
-      unitLocalSource).name}
-    {unitPrimitiveMeaningOriginal :
-      unitPrimitiveMeaning =
-      Local.Primitive.output_equivalent_source_ofObservations
-      unitLocalStages unitBound unitLocalProgram unitLocalProgramOriginal unitLocalSource
-      unitLocalSourceOriginal
-      unitLocalHead unitLocalGeometric
-      unitLocalHeadOriginal unitLocalGeometricOriginal unitLocalCompared unitLocalComparedOriginal}
-    {unitSourceMeaning :
-      NamedEquivalent (PeriodMatrix.geometricNamed unitLocalSource).name Dyadic.Name.logTwo}
-    {unitSourceMeaningOriginal :
-      unitSourceMeaning = Local.Name.source_equivalent_ofExact
-      (Named.exact (coordinate 2)) (Local.Domain.Chart.exact 2 (of_decide_eq_true rfl) (of_decide_eq_true
-      rfl)) 2
-      (fun _candidate possible => possible) unitReduced unitReducedOriginal unitBound unitLocalSource
-      unitLocalSourceOriginal}
-    {unitUnitMeaning :
-      NamedEquivalent unitUnitHead.name unitLocalHead.name}
-    {unitUnitMeaningOriginal :
-      Dyadic.Name.Calibration.UnitOriginal
-      (reference := unitReference) (unit := unit.program) (localProgram := unitLocalProgram) (first :=
-      unitFirst)
-      (second := unitSecond) (third := unitThird) (referenceAdmitted := unitReferenceAdmitted) (unitAdmitted
-      :=
-      unitUnitAdmitted)
-      (reduced := unitReduced) (bound := unitBound) (sourceCoordinate := unitSourceCoordinate) (localStages :=
-      unitLocalStages)
-      (localProgramOriginal := unitLocalProgramOriginal) (thirdOriginal := unitThirdOriginal)
-      (referenceStages := unitReferenceStages) (map := unitMap) (tangent := unitTangent) (initial :=
-      unitInitial)
-      (terminal := unitTerminal) (initial_eq := unitInitial_eq) (terminal_eq := unitTerminal_eq) (inside :=
-      unitInside)
-      (tangentBound := unitTangentBound) (displacementBound := unitDisplacementBound) (remainderBound :=
-      unitRemainderBound)
-      (tangentNonnegative := unitTangentNonnegative) (remainderNonnegative := unitRemainderNonnegative)
-      (tangent_le := unitTangent_le) (displacement := unitDisplacement) (remainder := unitRemainder)
-      (intervalChain := unitIntervalChain) (mappedChain := unitMappedChain) (payment := unitPayment)
-      (paymentOriginal := unitPaymentOriginal) (unitHead := unitUnitHead) (localHead := unitLocalHead)
-      (unitGeometric := unitUnitView) (localGeometric := unitLocalGeometric) (unitHeadOriginal :=
-      unitUnitOriginal)
-      (localHeadOriginal := unitLocalHeadOriginal) (unitGeometricOriginal := unitUnitViewOriginal)
-      (localGeometricOriginal := unitLocalGeometricOriginal) (unitCompared := unitUnitCompared)
-      (unitComparedOriginal := unitUnitComparedOriginal) (localCompared := unitLocalCompared)
-      (localComparedOriginal := unitLocalComparedOriginal)
-      unitUnitMeaning}
-    {unitLocalMeaning :
-      NamedEquivalent unitLocalHead.name Dyadic.Name.logTwo}
-    {unitLocalMeaningOriginal :
-      Dyadic.Name.Calibration.LocalOriginal
-      (localProgram := unitLocalProgram) (reduced := unitReduced) (reducedOriginal := unitReducedOriginal)
-      (bound
-      := unitBound)
-      (sourceCoordinate := unitSourceCoordinate) (localStages := unitLocalStages)
-      (localProgramOriginal := unitLocalProgramOriginal) (localHead := unitLocalHead) (localGeometric :=
-      unitLocalGeometric)
-      (localHeadOriginal := unitLocalHeadOriginal) (localGeometricOriginal := unitLocalGeometricOriginal)
-      (localCompared := unitLocalCompared) (localComparedOriginal := unitLocalComparedOriginal)
-      (localSource := unitLocalSource) (localSourceOriginal := unitLocalSourceOriginal)
-      (primitiveMeaning := unitPrimitiveMeaning) (primitiveMeaningOriginal := unitPrimitiveMeaningOriginal)
-      (sourceMeaning := unitSourceMeaning) (sourceMeaningOriginal := unitSourceMeaningOriginal)
-      unitLocalMeaning}
-    (unitCalibration :
-      Dyadic.Name.Calibration
-      (reference := unitReference) (unit := unit.program) (localProgram := unitLocalProgram) (first :=
-      unitFirst)
-      (second := unitSecond) (third := unitThird) (referenceAdmitted := unitReferenceAdmitted) (unitAdmitted
-      :=
-      unitUnitAdmitted)
-      (reduced := unitReduced) (reducedOriginal := unitReducedOriginal) (bound := unitBound)
-      (sourceCoordinate := unitSourceCoordinate) (localStages := unitLocalStages)
-      (localProgramOriginal := unitLocalProgramOriginal) (thirdOriginal := unitThirdOriginal)
-      (referenceStages := unitReferenceStages) (map := unitMap) (tangent := unitTangent) (initial :=
-      unitInitial)
-      (terminal := unitTerminal) (initial_eq := unitInitial_eq) (terminal_eq := unitTerminal_eq) (inside :=
-      unitInside)
-      (tangentBound := unitTangentBound) (displacementBound := unitDisplacementBound) (remainderBound :=
-      unitRemainderBound)
-      (tangentNonnegative := unitTangentNonnegative) (remainderNonnegative := unitRemainderNonnegative)
-      (tangent_le := unitTangent_le) (displacement := unitDisplacement) (remainder := unitRemainder)
-      (intervalChain := unitIntervalChain) (mappedChain := unitMappedChain) (payment := unitPayment)
-      (paymentOriginal := unitPaymentOriginal) (unitHead := unitUnitHead) (localHead := unitLocalHead)
-      (unitGeometric := unitUnitView) (localGeometric := unitLocalGeometric) (unitHeadOriginal :=
-      unitUnitOriginal)
-      (localHeadOriginal := unitLocalHeadOriginal) (unitGeometricOriginal := unitUnitViewOriginal)
-      (localGeometricOriginal := unitLocalGeometricOriginal) (unitCompared := unitUnitCompared)
-      (unitComparedOriginal := unitUnitComparedOriginal) (localCompared := unitLocalCompared)
-      (localComparedOriginal := unitLocalComparedOriginal) (localSource := unitLocalSource)
-      (localSourceOriginal := unitLocalSourceOriginal) (primitiveMeaning := unitPrimitiveMeaning)
-      (primitiveMeaningOriginal := unitPrimitiveMeaningOriginal) (sourceMeaning := unitSourceMeaning)
-      (sourceMeaningOriginal := unitSourceMeaningOriginal)
-      unitUnitMeaning unitUnitMeaningOriginal unitLocalMeaning unitLocalMeaningOriginal)
+    {unitCalibrationContext :
+      Dyadic.Name.Calibration.Context unit.program unitUnitHead unitUnitView unitUnitOriginal
+      unitUnitViewOriginal unitUnitCompared unitUnitComparedOriginal}
+    (unitCalibration : Dyadic.Name.Calibration unitCalibrationContext)
     (unitPeriodName :
       CoherentNamed)
     (unitPeriodOriginal :
@@ -331,37 +145,7 @@ theorem Finished.ofObservations_comparison
       NamedEquivalent unitUnitHead.name
       (CoherentNamed.mul (CoherentNamed.Coherence.exact ((1 : Int) : Canonical)) unitPeriodName).name)
     (unitRowOriginal :
-      unitRow = Dyadic.Name.Calibration.unitReading
-      (reference := unitReference) (unit := unit.program) (localProgram := unitLocalProgram) (first :=
-      unitFirst)
-      (second := unitSecond) (third := unitThird) (referenceAdmitted := unitReferenceAdmitted)
-      (unitAdmitted := unitUnitAdmitted) (reduced := unitReduced) (reducedOriginal := unitReducedOriginal)
-      (bound := unitBound)
-      (sourceCoordinate := unitSourceCoordinate) (localStages := unitLocalStages)
-      (localProgramOriginal := unitLocalProgramOriginal) (thirdOriginal := unitThirdOriginal)
-      (referenceStages := unitReferenceStages) (map := unitMap) (tangent := unitTangent) (initial :=
-      unitInitial)
-      (terminal := unitTerminal) (initial_eq := unitInitial_eq) (terminal_eq := unitTerminal_eq) (inside :=
-      unitInside)
-      (tangentBound := unitTangentBound) (displacementBound := unitDisplacementBound)
-      (remainderBound := unitRemainderBound) (tangentNonnegative := unitTangentNonnegative)
-      (remainderNonnegative := unitRemainderNonnegative) (tangent_le := unitTangent_le) (displacement :=
-      unitDisplacement)
-      (remainder := unitRemainder) (intervalChain := unitIntervalChain) (mappedChain := unitMappedChain)
-      (payment := unitPayment) (paymentOriginal := unitPaymentOriginal) (unitHead := unitUnitHead) (localHead
-      := unitLocalHead)
-      (unitGeometric := unitUnitView) (localGeometric := unitLocalGeometric) (unitHeadOriginal :=
-      unitUnitOriginal)
-      (localHeadOriginal := unitLocalHeadOriginal) (unitGeometricOriginal := unitUnitViewOriginal)
-      (localGeometricOriginal := unitLocalGeometricOriginal) (unitCompared := unitUnitCompared)
-      (unitComparedOriginal := unitUnitComparedOriginal) (localCompared := unitLocalCompared)
-      (localComparedOriginal := unitLocalComparedOriginal) (localSource := unitLocalSource)
-      (localSourceOriginal := unitLocalSourceOriginal) (primitiveMeaning := unitPrimitiveMeaning)
-      (primitiveMeaningOriginal := unitPrimitiveMeaningOriginal) (sourceMeaning := unitSourceMeaning)
-      (sourceMeaningOriginal := unitSourceMeaningOriginal)
-      (unitMeaning := unitUnitMeaning) (unitOriginal := unitUnitMeaningOriginal)
-      (localMeaning := unitLocalMeaning) (localOriginal := unitLocalMeaningOriginal) unitCalibration
-      unitPeriodName unitPeriodOriginal)
+      unitRow = Dyadic.Name.Calibration.unitReading unitCalibration unitPeriodName unitPeriodOriginal)
     {curve :
       RationalCurve}
     {start :
@@ -394,9 +178,9 @@ theorem Finished.ofObservations_comparison
       ∀ index : Fin targets.length, ∀ stage, ∃ model,
       ((Cell.Oriented.primitive (word.step index)).program.model stage).cells = [model]}
     {firstOriginal :
-      first.1 = start}
+      first.time = start}
     {lastOriginal :
-      (Word.Oriented.terminal word).1 = stop}
+      (Word.Oriented.terminal word).time = stop}
     {factor :
       Rational}
     {factorOriginal :
@@ -703,24 +487,18 @@ theorem Finished.ofObservations_comparison
     {stageChordBlockOriginal :
       ∀ index, stageChordBlock index = Contraction.block (stageChordMinimum index)
       (stageChordCeiling index)}
-    {stageChordConstructorOriginal :
-      ∀ index,
-      segmentProgramOriginal (stagePreparations index 0) (stageCells index) (stageFirstPoints index)
-      (stageLastPoints
-      index)
-      (stageFirstPoints_original index) (stageLastPoints_original index) (stageDefined index)
-      (stageCurves index 1) (stageChords_original index) (stageChords index) (stageChordPivots index)
-      (stageChordPivotsOriginal index)
-      (stageChordMinimum index) (stageChordCeiling index) (stageChordMinimumOriginal index)
-      (stageChordCeilingOriginal
-      index)
-      (stageChordExpressions index) (stageChordExpressionsOriginal index) (stageChordNumeratorBound index)
-      (stageChordNumeratorBoundOriginal index) (stageChordReciprocal index) (stageChordReciprocalOriginal
-      index)
-      (stageChordScaled index) (stageChordResidual index) (stageChordScaledOriginal index)
-      (stageChordResidualOriginal
-      index)
-      (stageChordBlock index) (stageChordBlockOriginal index) (stagePrograms index 1)}
+    {stageChordConstructorOriginal : ∀ index,
+      segmentProgramOriginal (stagePreparations index 0) (stageCells index)
+        ⟨⟨stageFirstPoints index, stageLastPoints index, stageCurves index 1, stageChords index,
+            stageChordPivots index, stageChordMinimum index⟩,
+          ⟨stageFirstPoints_original index, stageLastPoints_original index, stageDefined index,
+            stageChords_original index, stageChordPivotsOriginal index, stageChordMinimumOriginal index⟩⟩
+        ⟨stageChordCeiling index, stageChordCeilingOriginal index, stageChordExpressions index,
+          stageChordExpressionsOriginal index, stageChordNumeratorBound index, stageChordNumeratorBoundOriginal index⟩
+        ⟨⟨stageChordReciprocal index, stageChordScaled index, stageChordResidual index, stageChordBlock index⟩,
+          ⟨stageChordReciprocalOriginal index, stageChordScaledOriginal index, stageChordResidualOriginal index,
+            stageChordBlockOriginal index⟩⟩
+        (stagePrograms index 1)}
     {stageCommonLower :
       Fin stageCount → Rational}
     {stageCommonUpper :
@@ -829,57 +607,53 @@ theorem Finished.ofObservations_comparison
     {stageRadialComparison :
       RefinementProgram.OutputSumComparison (stageWord.map stageChordPrograms)
       (stageRadialOccurrences.map (fun occurrence => (stageRadialPrograms.get occurrence.1) occurrence.2))}
-    {stageRadialComparisonOriginal :
-      stageRadialComparison = partition_word_compare stageRadialCurves
-      (fun index => Line.Radial.cuts (stagePoint (stageStarts index)) (stagePoint (stageFinishes index)))
-      stageRadialPartitions (fun index => Line.Radial.cellAt (stageRadialPartitions.get index)) (fun _ _ =>
-      rfl)
-      stageRadialWhole stageRadialPhysical stageChordPrograms stageRadialPrograms 1
-      (canonicalChordAdmissions (curves := stageCurves) (preparations := stagePreparations) (cells :=
-      stageCells)
-      (firstPoints :=
-      stageFirstPoints) (lastPoints := stageLastPoints) (firstPoints_original := stageFirstPoints_original)
-      (lastPoints_original :=
-      stageLastPoints_original) (defined := stageDefined) (chords_original := stageChords_original) (programs
-      :=
-      stagePrograms) (chords
-      := stageChords) (chordPivots := stageChordPivots) (chordPivotsOriginal := stageChordPivotsOriginal)
-      (chordMinimum :=
-      stageChordMinimum) (chordCeiling := stageChordCeiling) (chordMinimumOriginal :=
-      stageChordMinimumOriginal)
-      (chordCeilingOriginal := stageChordCeilingOriginal) (chordExpressions := stageChordExpressions)
-      (chordExpressionsOriginal
-      := stageChordExpressionsOriginal) (chordNumeratorBound := stageChordNumeratorBound)
-      (chordNumeratorBoundOriginal
-      :=
-      stageChordNumeratorBoundOriginal) (chordReciprocal := stageChordReciprocal) (chordReciprocalOriginal :=
-      stageChordReciprocalOriginal) (chordScaled := stageChordScaled) (chordResidual := stageChordResidual)
-      (chordScaledOriginal :=
-      stageChordScaledOriginal) (chordResidualOriginal := stageChordResidualOriginal) (chordBlock :=
-      stageChordBlock)
-      (chordBlockOriginal := stageChordBlockOriginal) (chordConstructorOriginal :=
-      stageChordConstructorOriginal)
-      (pointFirstOriginal := stagePointFirstOriginal) (pointLastOriginal := stagePointLastOriginal)
-      (radialCurves :=
-      stageRadialCurves) (radialCurvesOriginal := stageRadialCurvesOriginal) (radialWhole := stageRadialWhole)
-      (chordPrograms :=
-      stageChordPrograms) (chordProgramsOriginal := stageChordProgramsOriginal))
-      (canonicalCellAdmissions (radialPartitions := stageRadialPartitions) (radialBanks := stageRadialBanks)
-      (radialPhysical :=
-      stageRadialPhysical) (radialPhysicalOriginal := stageRadialPhysicalOriginal) (radialPrograms :=
-      stageRadialPrograms)
-      (radialProgramsOriginal := stageRadialProgramsOriginal)) stageRadialRows stageRadialRowsOriginal
-      stageWord
-      stageRadialOccurrences
-      (stageRadialInventory.trans (Source.Primitive.wordCells_eq _ _))
-      stageChordHeads stageChordHeadsOriginal stageRadialHeads stageRadialHeadsOriginal stageChordOutput
-      stageRadialOutput
-      stageChordGeometric stageRadialGeometric (canonicalChordOutputOriginal (chordPrograms :=
-      stageChordPrograms)
-      (chordProgramsOriginal := stageChordProgramsOriginal) (word := stageWord) (chordOutput :=
-      stageChordOutput)
-      (chordOutputOriginal := stageChordOutputOriginal)) stageRadialOutputOriginal
-      stageChordGeometricOriginal stageRadialGeometricOriginal}
+    {stageRadialComparisonOriginal : stageRadialComparison =
+      let stageSegments : Fin stageCount → SegmentOccurrence := fun index =>
+        ⟨⟨stageCurves index, stageIntervals index, stagePreparations index, stageImaginary index,
+            stagePartials index, stagePartials_original index, stagePivots index, stageTransverses index,
+            stagePivotDerivatives index, stageTransverseDerivatives index⟩,
+          ⟨⟨stageRadii index, stageFactors index, stageValues index, stageFloors index⟩,
+            ⟨stagePivots_original index, stageTransverses_original index, stagePivotDerivatives_original index,
+              stageTransverseDerivatives_original index, stageFactors_original index, stageRadiusBounds index⟩⟩,
+          ⟨⟨stageCells index, stageFirstPoints index, stageLastPoints index⟩,
+            ⟨stageFirstPoints_original index, stageLastPoints_original index, stageDefined index,
+              stageChords_original index, stageChordIntervals_original index, stageChordFloors_original index⟩⟩,
+          ⟨stagePrograms index, stageCommon index, stageSourceHeads index, stageTargetHeads index,
+            stageSourceHeads_original index, stageTargetHeads_original index⟩⟩
+      let stageSourceBundles : ∀ index, SegmentOccurrenceSourceBundle (stageSegments index).charts
+          (stageSegments index).laws (stageSegments index).endpoints (stageSegments index).programs := fun index =>
+        ⟨⟨stageRaw index, stageRawOriginal index, stageLower index, stageUpper index, stageNumeratorBound index,
+            stageSources index, stageSourceProgramsOriginal index⟩,
+          ⟨stageChords index, stageChordPivots index, stageChordPivotsOriginal index, stageChordMinimum index,
+            stageChordMinimumOriginal index,
+            ⟨stageChordCeiling index, stageChordCeilingOriginal index, stageChordExpressions index,
+              stageChordExpressionsOriginal index, stageChordNumeratorBound index,
+              stageChordNumeratorBoundOriginal index⟩,
+            ⟨⟨stageChordReciprocal index, stageChordScaled index, stageChordResidual index, stageChordBlock index⟩,
+              ⟨stageChordReciprocalOriginal index, stageChordScaledOriginal index, stageChordResidualOriginal index,
+                stageChordBlockOriginal index⟩⟩,
+            stageChordConstructorOriginal index⟩,
+          ⟨stageCommonLower index, stageCommonUpper index, stageCommonBound index, stageCommonSources index,
+            stageCommonOriginal index⟩⟩
+      let stageVertices : RadialWordVertices (Vertex := stageVertex) stageSegments :=
+        ⟨⟨stagePoint, stageStarts, stageFinishes, stageRadialCurves, stageRadialWhole, stageChordPrograms⟩,
+          ⟨stagePointFirstOriginal, stagePointLastOriginal, stageRadialCurvesOriginal, stageChordProgramsOriginal⟩⟩
+      let stageRadialBank : RadialCellBank stagePoint stageStarts stageFinishes stageRadialCurves :=
+        ⟨stageRadialPartitions, stageRadialBanks, stageRadialPhysical, stageRadialPhysicalOriginal,
+          stageRadialPrograms, stageRadialProgramsOriginal⟩
+      partition_word_compare stageRadialCurves
+        (fun index => Line.Radial.cuts (stagePoint (stageStarts index)) (stagePoint (stageFinishes index)))
+        stageRadialPartitions (fun index => Line.Radial.cellAt (stageRadialPartitions.get index)) (fun _ _ => rfl)
+        stageRadialWhole stageRadialPhysical stageChordPrograms stageRadialPrograms 1
+        (canonicalChordAdmissions stageSegments stageSourceBundles stageVertices)
+        (canonicalCellAdmissions stageRadialBank) stageRadialRows stageRadialRowsOriginal stageWord
+        stageRadialOccurrences (stageRadialInventory.trans (Source.Primitive.wordCells_eq _ _))
+        stageChordHeads stageChordHeadsOriginal stageRadialHeads stageRadialHeadsOriginal
+        stageChordOutput stageRadialOutput stageChordGeometric stageRadialGeometric
+        (canonicalChordOutputOriginal stageSegments stageVertices stageRadialBank
+          ⟨stageWord, leafOutput, stageChordOutput, stageRadialOutput, stageSourceOutputOriginal,
+            stageChordOutputOriginal, stageRadialOccurrences, stageRadialInventory, stageRadialOutputOriginal⟩)
+        stageRadialOutputOriginal stageChordGeometricOriginal stageRadialGeometricOriginal}
     {stageSourceComparison :
       RefinementProgram.OutputSumComparison
       (stageWord.map (fun index => stagePrograms index 0)) (stageWord.map (fun index => stagePrograms index
@@ -892,40 +666,39 @@ theorem Finished.ofObservations_comparison
     {stageSourceChordGeometricOriginal :
       stageChordGeometric = RefinementProgram.geometricSum
       (stageWord.map (fun index => stagePrograms index 1))}
-    (stageSourceComparisonOriginal :
-      stageSourceComparison =
-      segment_word_compare_ofSourcesAndWholeObservations stageCurves stageIntervals stagePreparations
-      stageImaginary stagePartials stagePartials_original
-      stagePivots stageTransverses stagePivotDerivatives stageTransverseDerivatives stagePivots_original
-      stageTransverses_original
-      stagePivotDerivatives_original stageTransverseDerivatives_original stageRadii stageFactors
-      stageFactors_original
-      stageCells stageSourcePivots_original stageSourceTransverses_original stageFirstPoints stageLastPoints
-      stageFirstPoints_original stageLastPoints_original stageDefined stageChords_original
-      stageChordIntervals_original
-      stageValues stageFloors stageSourceFloors_original stageChordFloors_original stageRadiusBounds
-      stagePrograms
-      stageCommon
-      stageSourceHeads stageTargetHeads stageSourceHeads_original stageTargetHeads_original
-      stageRaw stageRawOriginal stageLower stageUpper stageNumeratorBound stageSources
-      stageSourceProgramsOriginal
-      stageChords stageChordPivots
-      stageChordPivotsOriginal stageChordMinimum stageChordCeiling stageChordMinimumOriginal
-      stageChordCeilingOriginal
-      stageChordExpressions
-      stageChordExpressionsOriginal stageChordNumeratorBound stageChordNumeratorBoundOriginal
-      stageChordReciprocal
-      stageChordReciprocalOriginal
-      stageChordScaled stageChordResidual stageChordScaledOriginal stageChordResidualOriginal stageChordBlock
-      stageChordBlockOriginal
-      stageChordConstructorOriginal
-      stageCommonLower stageCommonUpper stageCommonBound stageCommonSources stageCommonOriginal stageWord
-      leafOutput
-      stageChordOutput
-      stageSourceOutputOriginal stageChordOutputOriginal
-      stageSourceGeometric stageChordGeometric
-      stageSourceGeometricOriginal
-      stageSourceChordGeometricOriginal)
+    (stageSourceComparisonOriginal : stageSourceComparison =
+      segment_word_compare_ofSourcesAndWholeObservations
+        (fun index =>
+          ⟨⟨stageCurves index, stageIntervals index, stagePreparations index, stageImaginary index,
+              stagePartials index, stagePartials_original index, stagePivots index, stageTransverses index,
+              stagePivotDerivatives index, stageTransverseDerivatives index⟩,
+            ⟨⟨stageRadii index, stageFactors index, stageValues index, stageFloors index⟩,
+              ⟨stagePivots_original index, stageTransverses_original index, stagePivotDerivatives_original index,
+                stageTransverseDerivatives_original index, stageFactors_original index, stageRadiusBounds index⟩⟩,
+            ⟨⟨stageCells index, stageFirstPoints index, stageLastPoints index⟩,
+              ⟨stageFirstPoints_original index, stageLastPoints_original index, stageDefined index,
+                stageChords_original index, stageChordIntervals_original index, stageChordFloors_original index⟩⟩,
+            ⟨stagePrograms index, stageCommon index, stageSourceHeads index, stageTargetHeads index,
+              stageSourceHeads_original index, stageTargetHeads_original index⟩⟩)
+        (fun index => ⟨stageSourcePivots_original index, stageSourceTransverses_original index,
+          stageSourceFloors_original index⟩)
+        (fun index =>
+          ⟨⟨stageRaw index, stageRawOriginal index, stageLower index, stageUpper index, stageNumeratorBound index,
+              stageSources index, stageSourceProgramsOriginal index⟩,
+            ⟨stageChords index, stageChordPivots index, stageChordPivotsOriginal index, stageChordMinimum index,
+              stageChordMinimumOriginal index,
+              ⟨stageChordCeiling index, stageChordCeilingOriginal index, stageChordExpressions index,
+                stageChordExpressionsOriginal index, stageChordNumeratorBound index,
+                stageChordNumeratorBoundOriginal index⟩,
+              ⟨⟨stageChordReciprocal index, stageChordScaled index, stageChordResidual index, stageChordBlock index⟩,
+                ⟨stageChordReciprocalOriginal index, stageChordScaledOriginal index, stageChordResidualOriginal index,
+                  stageChordBlockOriginal index⟩⟩,
+              stageChordConstructorOriginal index⟩,
+            ⟨stageCommonLower index, stageCommonUpper index, stageCommonBound index, stageCommonSources index,
+              stageCommonOriginal index⟩⟩)
+        stageWord leafOutput stageChordOutput stageSourceOutputOriginal stageChordOutputOriginal
+        stageSourceGeometric stageChordGeometric stageSourceGeometricOriginal
+        stageSourceChordGeometricOriginal)
     {stageSourceFields :
       stageSourceComparison.first = leafOutput ∧
       stageSourceComparison.last = stageChordOutput}
@@ -1106,44 +879,42 @@ theorem Finished.ofObservations_comparison
       (CoherentNamed.mul (CoherentNamed.Coherence.exact
       (Primitive.wordCrossings canonicalChords.comparisons canonicalWord : Canonical))
       canonicalPeriodFold.1)).name}
-    {canonicalControllerOriginal :
-      canonicalController = Primitive.word_output_equivalent_of_prefixes
-      canonicalSource canonicalPeriod canonicalPeriodOriginal
-      (fun point : Canonical => point) canonicalChords.first canonicalChords.last canonicalChords.curves
-      canonicalChords.curves_original
-      canonicalChords.preparations canonicalChords.comparisons canonicalPartitions canonicalMatrices
-      canonicalRestricted canonicalMinimum
-      (Chords.saved_matrices canonicalChords canonicalPartitions canonicalRadial canonicalMatrices
-      canonicalMatrixOriginal)
-      (Chords.saved_restricted canonicalChords canonicalPartitions canonicalRadial canonicalMatrices
-      canonicalRestricted canonicalMatrixOriginal canonicalRestrictedOriginal)
-      (Chords.saved_minimum canonicalChords canonicalPartitions canonicalRadial canonicalMinimum
-      canonicalMinimumOriginal)
-      canonicalPhysicalRows canonicalProjectedRows canonicalPrograms
-      (Chords.saved_admitted canonicalChords canonicalPartitions canonicalRadial canonicalPhysicalRows
-      canonicalPhysicalOriginal canonicalPrograms canonicalProgramsOriginal)
-      (Chords.saved_path canonicalChords canonicalFirstPoint canonicalLastPoint canonicalFirstPointOriginal
-      canonicalLastPointOriginal canonicalWord canonicalWordOriginal)
-      canonicalOccurrences canonicalOccurrencesOriginal stageRadialGeometric canonicalGeometricOriginal
-      canonicalWhole.traversal.initial.direction canonicalWhole.traversal.terminal.direction canonicalInitial
-      canonicalTerminal
-      (Chords.first_nonzero canonicalChords canonicalWhole canonicalIntervalOriginal canonicalFirstPoint
-      canonicalFirstPointOriginal canonicalFirstDefined)
-      (Chords.last_nonzero canonicalChords canonicalWhole canonicalIntervalOriginal canonicalLastPoint
-      canonicalLastPointOriginal canonicalLastDefined)
-      (Chords.first_phase canonicalChords canonicalWhole canonicalIntervalOriginal canonicalFirstPoint
-      canonicalFirstPointOriginal canonicalFirstDefined)
-      (Chords.last_phase canonicalChords canonicalWhole canonicalIntervalOriginal canonicalLastPoint
-      canonicalLastPointOriginal canonicalLastDefined)
-      canonicalFirstRaw canonicalLastRaw canonicalPeriodFold canonicalFirstFold canonicalLastFold
-      canonicalFirstRawOriginal canonicalLastRawOriginal canonicalPeriodGeometricOriginal
-      canonicalFirstFoldOriginal canonicalLastFoldOriginal canonicalHeads canonicalHeadsOriginal
-      canonicalQuarters
-      canonicalQuartersOriginal canonicalInitialOutput canonicalTerminalOutput
-      canonicalInitialOutputOriginal canonicalTerminalOutputOriginal stageRadialOutput
-      canonicalSourceOutputOriginal
-      canonicalFirstRawOutput canonicalLastRawOutput
-      canonicalPeriodOutputOriginal}
+    {canonicalControllerOriginal : canonicalController =
+      let canonicalRadialBank : Chords.ChordsRadialBank canonicalChords :=
+        ⟨⟨canonicalPartitions, canonicalRadial, canonicalMatrices, canonicalRestricted, canonicalMinimum,
+            canonicalMatrixOriginal, canonicalRestrictedOriginal, canonicalMinimumOriginal⟩,
+          ⟨canonicalPhysicalRows, canonicalPhysicalOriginal, canonicalProjectedRows, canonicalPrograms,
+            canonicalProgramsOriginal⟩⟩
+      Primitive.word_output_equivalent_of_prefixes
+        canonicalSource canonicalPeriod canonicalPeriodOriginal
+        (fun point : Canonical => point) canonicalChords.first canonicalChords.last canonicalChords.curves
+        canonicalChords.curves_original canonicalChords.preparations canonicalChords.comparisons
+        canonicalPartitions canonicalMatrices canonicalRestricted canonicalMinimum
+        (Chords.saved_matrices canonicalChords canonicalRadialBank)
+        (Chords.saved_restricted canonicalChords canonicalRadialBank)
+        (Chords.saved_minimum canonicalChords canonicalRadialBank)
+        canonicalPhysicalRows canonicalProjectedRows canonicalPrograms
+        (Chords.saved_admitted canonicalChords canonicalRadialBank)
+        (Chords.saved_path canonicalChords canonicalFirstPoint canonicalLastPoint canonicalFirstPointOriginal
+          canonicalLastPointOriginal canonicalWord canonicalWordOriginal)
+        canonicalOccurrences canonicalOccurrencesOriginal stageRadialGeometric canonicalGeometricOriginal
+        canonicalWhole.traversal.initial.direction canonicalWhole.traversal.terminal.direction
+        canonicalInitial canonicalTerminal
+        (Chords.first_nonzero canonicalChords canonicalWhole canonicalIntervalOriginal canonicalFirstPoint
+          canonicalFirstPointOriginal canonicalFirstDefined)
+        (Chords.last_nonzero canonicalChords canonicalWhole canonicalIntervalOriginal canonicalLastPoint
+          canonicalLastPointOriginal canonicalLastDefined)
+        (Chords.first_phase canonicalChords canonicalWhole canonicalIntervalOriginal canonicalFirstPoint
+          canonicalFirstPointOriginal canonicalFirstDefined)
+        (Chords.last_phase canonicalChords canonicalWhole canonicalIntervalOriginal canonicalLastPoint
+          canonicalLastPointOriginal canonicalLastDefined)
+        canonicalFirstRaw canonicalLastRaw canonicalPeriodFold canonicalFirstFold canonicalLastFold
+        canonicalFirstRawOriginal canonicalLastRawOriginal canonicalPeriodGeometricOriginal
+        canonicalFirstFoldOriginal canonicalLastFoldOriginal canonicalHeads canonicalHeadsOriginal
+        canonicalQuarters canonicalQuartersOriginal canonicalInitialOutput canonicalTerminalOutput
+        canonicalInitialOutputOriginal canonicalTerminalOutputOriginal stageRadialOutput
+        canonicalSourceOutputOriginal canonicalFirstRawOutput canonicalLastRawOutput
+        canonicalPeriodOutputOriginal}
     {canonicalReading :
       CoherentNamed}
     {canonicalReadingOriginal :
@@ -1153,30 +924,30 @@ theorem Finished.ofObservations_comparison
       (canonicalWhole.traversal.crossings : Canonical)) canonicalPeriodFold.1))}
     {canonicalScanner :
       Equivalence.NamedEquivalent stageRadialOutput.name canonicalReading.name}
-    (canonicalScannerOriginal :
-      canonicalScanner = Eq.mp
+    (canonicalScannerOriginal : canonicalScanner = Eq.mp
       (congrArg (fun target : CoherentNamed => Equivalence.NamedEquivalent stageRadialOutput.name target.name)
-      canonicalReadingOriginal.symm)
-      (Chords.output_equivalent_ofPrefixComparison
-      canonicalChords canonicalWhole canonicalIntervalOriginal canonicalCoverOriginal canonicalDomain
-      canonicalFirstPoint canonicalLastPoint canonicalFirstPointOriginal canonicalLastPointOriginal
-      canonicalFirstDefined canonicalLastDefined canonicalPartitions canonicalRadial canonicalMatrices
-      canonicalRestricted canonicalMinimum canonicalMatrixOriginal canonicalRestrictedOriginal
-      canonicalMinimumOriginal canonicalPhysicalRows canonicalPhysicalOriginal canonicalProjectedRows
-      canonicalPrograms
-      canonicalProgramsOriginal canonicalWord canonicalWordOriginal
-      canonicalSource canonicalPeriod canonicalPeriodOriginal canonicalOccurrences
-      canonicalOccurrencesOriginal
-      stageRadialGeometric canonicalGeometricOriginal canonicalInitial canonicalTerminal
-      canonicalFirstRaw canonicalLastRaw canonicalPeriodFold canonicalFirstFold canonicalLastFold
-      canonicalFirstRawOriginal canonicalLastRawOriginal canonicalPeriodGeometricOriginal
-      canonicalFirstFoldOriginal canonicalLastFoldOriginal canonicalHeads canonicalHeadsOriginal
-      canonicalQuarters
-      canonicalQuartersOriginal canonicalInitialOutput canonicalTerminalOutput
-      stageRadialOutput canonicalInitialOutputOriginal canonicalTerminalOutputOriginal
-      canonicalSourceOutputOriginal
-      canonicalFirstRawOutput canonicalLastRawOutput
-      canonicalPeriodOutputOriginal canonicalController canonicalControllerOriginal))
+        canonicalReadingOriginal.symm)
+      (Chords.output_equivalent_ofPrefixComparison canonicalChords
+        ⟨canonicalWhole, canonicalIntervalOriginal, canonicalCoverOriginal, canonicalDomain⟩
+        ⟨canonicalFirstPoint, canonicalLastPoint, canonicalFirstPointOriginal, canonicalLastPointOriginal,
+          canonicalFirstDefined, canonicalLastDefined⟩
+        ⟨⟨canonicalPartitions, canonicalRadial, canonicalMatrices, canonicalRestricted, canonicalMinimum,
+            canonicalMatrixOriginal, canonicalRestrictedOriginal, canonicalMinimumOriginal⟩,
+          ⟨canonicalPhysicalRows, canonicalPhysicalOriginal, canonicalProjectedRows, canonicalPrograms,
+            canonicalProgramsOriginal⟩⟩
+        ⟨⟨⟨canonicalWord, canonicalSource, canonicalPeriod, canonicalOccurrences, stageRadialGeometric,
+              canonicalInitial, canonicalTerminal⟩,
+            ⟨canonicalWordOriginal, canonicalPeriodOriginal, canonicalOccurrencesOriginal,
+              canonicalGeometricOriginal⟩⟩,
+          ⟨⟨canonicalFirstRaw, canonicalLastRaw, canonicalPeriodFold, canonicalFirstFold, canonicalLastFold⟩,
+            ⟨canonicalFirstRawOriginal, canonicalLastRawOriginal, canonicalPeriodGeometricOriginal,
+              canonicalFirstFoldOriginal, canonicalLastFoldOriginal⟩⟩,
+          ⟨⟨canonicalHeads, canonicalQuarters, canonicalInitialOutput, canonicalTerminalOutput⟩,
+            ⟨canonicalHeadsOriginal, canonicalQuartersOriginal, canonicalInitialOutputOriginal,
+              canonicalTerminalOutputOriginal⟩⟩,
+          ⟨stageRadialOutput, canonicalSourceOutputOriginal, canonicalFirstRawOutput, canonicalLastRawOutput,
+            canonicalPeriodOutputOriginal⟩,
+          canonicalController, canonicalControllerOriginal⟩))
     {coveredPair :
       Equivalence.NamedEquivalent integral.output.name (PeriodMatrix.geometricNamed sourceGeometric).name ×
       Equivalence.NamedEquivalent (PeriodMatrix.geometricNamed projected).name leafOutput.name}
@@ -1281,11 +1052,11 @@ theorem Finished.ofObservations_comparison
     {radiusEndpointFirst :
       radiusEndpointInterval.start =
       Quotient.normalize radiusNumerator radiusDenominator Primitive.unitInterval (-radiusLowerValue)
-      radiusFactor first.1}
+      radiusFactor first.time}
     {radiusEndpointLast :
       radiusEndpointInterval.finish =
       Quotient.normalize radiusNumerator radiusDenominator Primitive.unitInterval (-radiusLowerValue)
-      radiusFactor (Word.Oriented.terminal word).1}
+      radiusFactor (Word.Oriented.terminal word).time}
     {radiusEndpointInside :
       ∀ time, 0 ≤ time → time ≤ 1 →
       0 ≤ Partition.Affine.sourceParameter radiusEndpointInterval time ∧
@@ -1367,14 +1138,14 @@ theorem Finished.ofObservations_comparison
     {radiusLastNorm :
       Rational}
     {radiusFirstNormOriginal :
-      radiusFirstNorm = Gaussian.Norm.Basic.normSq (curve.point first.1)}
+      radiusFirstNorm = Gaussian.Norm.Basic.normSq (curve.point first.time)}
     {radiusLastNormOriginal :
       radiusLastNorm = Gaussian.Norm.Basic.normSq (curve.point
-      (Word.Oriented.terminal word).1)}
+      (Word.Oriented.terminal word).time)}
     {radiusFirstDefined :
-      curve.denominatorAt first.1 ≠ 0}
+      curve.denominatorAt first.time ≠ 0}
     {radiusLastDefined :
-      curve.denominatorAt (Word.Oriented.terminal word).1 ≠ 0}
+      curve.denominatorAt (Word.Oriented.terminal word).time ≠ 0}
     {radiusFirstPositive :
       0 < radiusFirstNorm}
     {radiusLastPositive :
@@ -1437,56 +1208,7 @@ theorem Finished.ofObservations_comparison
       (unitUnitViewOriginal := unitUnitViewOriginal)
       (unitUnitCompared := unitUnitCompared)
       (unitUnitComparedOriginal := unitUnitComparedOriginal)
-      (unitReference := unitReference)
-      (unitLocalProgram := unitLocalProgram)
-      (unitFirst := unitFirst)
-      (unitSecond := unitSecond)
-      (unitThird := unitThird)
-      (unitReferenceAdmitted := unitReferenceAdmitted)
-      (unitUnitAdmitted := unitUnitAdmitted)
-      (unitReduced := unitReduced)
-      (unitReducedOriginal := unitReducedOriginal)
-      (unitBound := unitBound)
-      (unitSourceCoordinate := unitSourceCoordinate)
-      (unitLocalStages := unitLocalStages)
-      (unitLocalProgramOriginal := unitLocalProgramOriginal)
-      (unitThirdOriginal := unitThirdOriginal)
-      (unitReferenceStages := unitReferenceStages)
-      (unitMap := unitMap)
-      (unitTangent := unitTangent)
-      (unitInitial := unitInitial)
-      (unitTerminal := unitTerminal)
-      (unitInitial_eq := unitInitial_eq)
-      (unitTerminal_eq := unitTerminal_eq)
-      (unitInside := unitInside)
-      (unitTangentBound := unitTangentBound)
-      (unitDisplacementBound := unitDisplacementBound)
-      (unitRemainderBound := unitRemainderBound)
-      (unitTangentNonnegative := unitTangentNonnegative)
-      (unitRemainderNonnegative := unitRemainderNonnegative)
-      (unitTangent_le := unitTangent_le)
-      (unitDisplacement := unitDisplacement)
-      (unitRemainder := unitRemainder)
-      (unitIntervalChain := unitIntervalChain)
-      (unitMappedChain := unitMappedChain)
-      (unitPayment := unitPayment)
-      (unitPaymentOriginal := unitPaymentOriginal)
-      (unitLocalHead := unitLocalHead)
-      (unitLocalGeometric := unitLocalGeometric)
-      (unitLocalHeadOriginal := unitLocalHeadOriginal)
-      (unitLocalGeometricOriginal := unitLocalGeometricOriginal)
-      (unitLocalCompared := unitLocalCompared)
-      (unitLocalComparedOriginal := unitLocalComparedOriginal)
-      (unitLocalSource := unitLocalSource)
-      (unitLocalSourceOriginal := unitLocalSourceOriginal)
-      (unitPrimitiveMeaning := unitPrimitiveMeaning)
-      (unitPrimitiveMeaningOriginal := unitPrimitiveMeaningOriginal)
-      (unitSourceMeaning := unitSourceMeaning)
-      (unitSourceMeaningOriginal := unitSourceMeaningOriginal)
-      (unitUnitMeaning := unitUnitMeaning)
-      (unitUnitMeaningOriginal := unitUnitMeaningOriginal)
-      (unitLocalMeaning := unitLocalMeaning)
-      (unitLocalMeaningOriginal := unitLocalMeaningOriginal)
+      (unitCalibrationContext := unitCalibrationContext)
       (unitCalibration := unitCalibration)
       (unitPeriodName := unitPeriodName)
       (unitPeriodOriginal := unitPeriodOriginal)
@@ -1532,6 +1254,9 @@ theorem Finished.ofObservations_comparison
       (stageRadialCurvesOriginal := stageRadialCurvesOriginal)
       (stagePointLastOriginal := stagePointLastOriginal)
       (stagePointFirstOriginal := stagePointFirstOriginal)
+      (stageSourcePivots_original := stageSourcePivots_original)
+      (stageSourceTransverses_original := stageSourceTransverses_original)
+      (stageSourceFloors_original := stageSourceFloors_original)
       (sourceMeaningOriginal := sourceMeaningOriginal) (coverComparisonOriginal := coverComparisonOriginal)
       (stageSourceComparisonOriginal := stageSourceComparisonOriginal)
       (stageRadialComparisonOriginal := stageRadialComparisonOriginal)
@@ -1713,17 +1438,8 @@ theorem Finished.ofObservations_comparison
       lastPotential period correction.value)
     (actualOriginal :
       HEq actual (@radius_canonical_finish_ofObservations unit unitUnitHead unitUnitView unitUnitOriginal
-        unitUnitViewOriginal unitUnitCompared unitUnitComparedOriginal unitReference unitLocalProgram unitFirst
-        unitSecond unitThird unitReferenceAdmitted unitUnitAdmitted unitReduced unitReducedOriginal unitBound
-        unitSourceCoordinate unitLocalStages unitLocalProgramOriginal unitThirdOriginal unitReferenceStages unitMap
-        unitTangent unitInitial unitTerminal unitInitial_eq unitTerminal_eq unitInside unitTangentBound
-        unitDisplacementBound unitRemainderBound unitTangentNonnegative unitRemainderNonnegative unitTangent_le
-        unitDisplacement unitRemainder unitIntervalChain unitMappedChain unitPayment unitPaymentOriginal
-        unitLocalHead unitLocalGeometric unitLocalHeadOriginal unitLocalGeometricOriginal unitLocalCompared
-        unitLocalComparedOriginal unitLocalSource unitLocalSourceOriginal unitPrimitiveMeaning
-        unitPrimitiveMeaningOriginal unitSourceMeaning unitSourceMeaningOriginal unitUnitMeaning
-        unitUnitMeaningOriginal unitLocalMeaning unitLocalMeaningOriginal unitCalibration unitPeriodName
-        unitPeriodOriginal unitRow unitRowOriginal curve start stop first targets prepared word positions
+        unitUnitViewOriginal unitUnitCompared unitUnitComparedOriginal unitCalibrationContext unitCalibration
+        unitPeriodName unitPeriodOriginal unitRow unitRowOriginal curve start stop first targets prepared word positions
         positionsOriginal partials partialsOriginal raw rawOriginal defined singletons firstOriginal lastOriginal
         factor factorOriginal spanNonzero parameter tangent parameterOriginal tangentOriginal inside tangentBound
         displacementBound remainderBound tangent_le displacement remainder path pathOriginal integral
@@ -1796,15 +1512,7 @@ theorem Finished.ofObservations_comparison
         potentialZero potentialZeroOriginal initialCalibration initialCalibrationOriginal seedOriginal branch
         correction finished finishedOriginal)) :
     (@Finished.ofObservations unit unitUnitHead unitUnitView unitUnitOriginal unitUnitViewOriginal unitUnitCompared
-      unitUnitComparedOriginal unitReference unitLocalProgram unitFirst unitSecond unitThird unitReferenceAdmitted
-      unitUnitAdmitted unitReduced unitReducedOriginal unitBound unitSourceCoordinate unitLocalStages
-      unitLocalProgramOriginal unitThirdOriginal unitReferenceStages unitMap unitTangent unitInitial unitTerminal
-      unitInitial_eq unitTerminal_eq unitInside unitTangentBound unitDisplacementBound unitRemainderBound
-      unitTangentNonnegative unitRemainderNonnegative unitTangent_le unitDisplacement unitRemainder
-      unitIntervalChain unitMappedChain unitPayment unitPaymentOriginal unitLocalHead unitLocalGeometric
-      unitLocalHeadOriginal unitLocalGeometricOriginal unitLocalCompared unitLocalComparedOriginal unitLocalSource
-      unitLocalSourceOriginal unitPrimitiveMeaning unitPrimitiveMeaningOriginal unitSourceMeaning
-      unitSourceMeaningOriginal unitUnitMeaning unitUnitMeaningOriginal unitLocalMeaning unitLocalMeaningOriginal
+      unitUnitComparedOriginal unitCalibrationContext
       unitCalibration unitPeriodName unitPeriodOriginal unitRow unitRowOriginal curve start stop first targets
       prepared word positions positionsOriginal partials partialsOriginal raw rawOriginal defined singletons
       firstOriginal lastOriginal factor factorOriginal spanNonzero parameter tangent parameterOriginal

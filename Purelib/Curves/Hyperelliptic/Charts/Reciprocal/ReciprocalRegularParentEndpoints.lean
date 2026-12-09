@@ -249,41 +249,100 @@ theorem Evaluation.first_regular_point (evaluated : request.Evaluation) (j : Fin
       (congrArg₂ PrimitivePoint.mk first second))
 
 set_option genInjectivity false in
+/-- Value readback, weighted-tolerance and stage-maximum laws for a regular endpoint request. -/
+structure RegularEndpointRequestLaws (evaluated : request.Evaluation)
+    (i j : Fin original.plans.length) (joined : EndpointJoin request i j)
+    (error : Coordinate) (floor : Nat) (firstValue secondValue : Gaussian)
+    (weight tolerance : Coordinate)
+    (comparison : Gaussian.Equivalence.Comparison (lastCoordinateApproximation request i)
+      (firstCoordinateApproximation request j) floor floor tolerance)
+    (index : Nat) : Prop where
+  /-- The first cached value reads the original shared first cap at that exact retained endpoint. -/
+  firstValue_eq : firstValue = evaluated.firstCap.primitive.value.eval
+    ((ChartParent original i).parent.edge.point (ChartRequest.lastParameter (request.plans.get i)))⁻¹
+  /-- The second cached value reads the original shared second cap at that exact retained endpoint. -/
+  secondValue_eq : secondValue = evaluated.otherCap.primitive.value.eval
+    ((ChartParent original i).parent.edge.point (ChartRequest.lastParameter (request.plans.get i)))⁻¹
+  /-- The cached weight reads those exact original first and second cap values. -/
+  weight_eq : weight = normSq firstValue + normSq secondValue
+  /-- The coordinate tolerance is exactly the weighted allowance for the retained error and cap weight. -/
+  tolerance_eq : tolerance = Weighted.allowance error weight
+  /-- The cached cap weight times the selected tolerance is paid by the original error target. -/
+  paid : weight * tolerance ≤ error
+  /-- The retained stage is exactly the maximum of the two original comparison indices. -/
+  index_eq : index = max comparison.leftIndex comparison.rightIndex
+
+set_option genInjectivity false in
 /-- The cap polynomial values are cached once at the retained last endpoint. -/
 structure RegularEndpointRequest (evaluated : request.Evaluation)
     (i j : Fin original.plans.length) (joined : EndpointJoin request i j)
     (error : Coordinate) (floor : Nat) where
-  /-- The cached first differential cap primitive value at the original last physical endpoint. -/ firstValue :
-    Gaussian
-  /-- The first cached value reads the original shared first cap at that exact retained endpoint. -/ firstValue_eq :
-    firstValue = evaluated.firstCap.primitive.value.eval
-    ((ChartParent original i).parent.edge.point (ChartRequest.lastParameter (request.plans.get i)))⁻¹
-  /-- The cached second differential cap primitive value at the same original endpoint. -/ secondValue :
-    Gaussian
-  /-- The second cached value reads the original shared second cap at that exact retained endpoint. -/ secondValue_eq :
-    secondValue = evaluated.otherCap.primitive.value.eval
-    ((ChartParent original i).parent.edge.point (ChartRequest.lastParameter (request.plans.get i)))⁻¹
-  /-- The retained sum of the squared norms of the two original cap values. -/ weight : Coordinate
-  /-- The cached weight reads those exact original first and second cap values. -/ weight_eq : weight =
-    normSq firstValue + normSq secondValue
-  /-- The retained coordinate tolerance selected from the original endpoint target and cached weight. -/ tolerance :
-    Coordinate
-  /-- The coordinate tolerance is exactly the weighted allowance for the retained error and cap weight. -/ tolerance_eq
-    : tolerance = Weighted.allowance error weight
-  /-- The cached cap weight times the selected tolerance is paid by the original error target. -/ paid : weight *
-    tolerance ≤ error
+  /-- The cached first differential cap primitive value at the original last physical endpoint. -/
+  firstValue : Gaussian
+  /-- The cached second differential cap primitive value at the same original endpoint. -/
+  secondValue : Gaussian
+  /-- The retained sum of the squared norms of the two original cap values. -/
+  weight : Coordinate
+  /-- The retained coordinate tolerance selected from the original endpoint target and cached weight. -/
+  tolerance : Coordinate
   /-- The actual named coordinate comparison between the two original joined endpoints, above both requested floors. -/
-    comparison : Gaussian.Equivalence.Comparison
-    (lastCoordinateApproximation request i)
-      (firstCoordinateApproximation request j)
-      floor floor tolerance
-  /-- The cached common stage paying both sides of the retained endpoint comparison. -/ index : Nat
-  /-- The retained stage is exactly the maximum of the two original comparison indices. -/ index_eq : index = max
-    comparison.leftIndex comparison.rightIndex
+  comparison : Gaussian.Equivalence.Comparison (lastCoordinateApproximation request i)
+    (firstCoordinateApproximation request j) floor floor tolerance
+  /-- The cached common stage paying both sides of the retained endpoint comparison. -/
+  index : Nat
+  /-- Value readback, weighted-tolerance and stage-maximum laws for the endpoint request. -/
+  laws : RegularEndpointRequestLaws evaluated i j joined error floor firstValue secondValue
+    weight tolerance comparison index
 
 constructive_injectivity RegularEndpointRequest
 
 namespace RegularEndpointRequest
+
+/-- The first cached value reads the original shared first cap at that exact retained endpoint. -/
+theorem firstValue_eq {evaluated : request.Evaluation} {i j : Fin original.plans.length}
+    {joined : EndpointJoin request i j} {error : Coordinate} {floor : Nat}
+    (planned : RegularEndpointRequest evaluated i j joined error floor) :
+    planned.firstValue = evaluated.firstCap.primitive.value.eval
+      ((ChartParent original i).parent.edge.point
+        (ChartRequest.lastParameter (request.plans.get i)))⁻¹ :=
+  planned.laws.firstValue_eq
+
+/-- The second cached value reads the original shared second cap at that exact retained endpoint. -/
+theorem secondValue_eq {evaluated : request.Evaluation} {i j : Fin original.plans.length}
+    {joined : EndpointJoin request i j} {error : Coordinate} {floor : Nat}
+    (planned : RegularEndpointRequest evaluated i j joined error floor) :
+    planned.secondValue = evaluated.otherCap.primitive.value.eval
+      ((ChartParent original i).parent.edge.point
+        (ChartRequest.lastParameter (request.plans.get i)))⁻¹ :=
+  planned.laws.secondValue_eq
+
+/-- The cached weight reads those exact original first and second cap values. -/
+theorem weight_eq {evaluated : request.Evaluation} {i j : Fin original.plans.length}
+    {joined : EndpointJoin request i j} {error : Coordinate} {floor : Nat}
+    (planned : RegularEndpointRequest evaluated i j joined error floor) :
+    planned.weight = normSq planned.firstValue + normSq planned.secondValue :=
+  planned.laws.weight_eq
+
+/-- The coordinate tolerance is exactly the weighted allowance for the retained error and cap weight. -/
+theorem tolerance_eq {evaluated : request.Evaluation} {i j : Fin original.plans.length}
+    {joined : EndpointJoin request i j} {error : Coordinate} {floor : Nat}
+    (planned : RegularEndpointRequest evaluated i j joined error floor) :
+    planned.tolerance = Weighted.allowance error planned.weight :=
+  planned.laws.tolerance_eq
+
+/-- The cached cap weight times the selected tolerance is paid by the original error target. -/
+theorem paid {evaluated : request.Evaluation} {i j : Fin original.plans.length}
+    {joined : EndpointJoin request i j} {error : Coordinate} {floor : Nat}
+    (planned : RegularEndpointRequest evaluated i j joined error floor) :
+    planned.weight * planned.tolerance ≤ error :=
+  planned.laws.paid
+
+/-- The retained stage is exactly the maximum of the two original comparison indices. -/
+theorem index_eq {evaluated : request.Evaluation} {i j : Fin original.plans.length}
+    {joined : EndpointJoin request i j} {error : Coordinate} {floor : Nat}
+    (planned : RegularEndpointRequest evaluated i j joined error floor) :
+    planned.index = max planned.comparison.leftIndex planned.comparison.rightIndex :=
+  planned.laws.index_eq
 
 /-- Cache the shared cap values at the original endpoint and prepare a paid coordinate comparison using the retained
 owner join. -/
@@ -303,9 +362,9 @@ owner join. -/
   let tolerance := Weighted.allowance error weight
   have tolerancePositive := Weighted.allowance_positive positive nonnegative
   let comparison := joined.coordinate.compare floor floor tolerance tolerancePositive
-  exact ⟨firstValue, rfl, secondValue, rfl, weight, rfl, tolerance, rfl,
-    Weighted.mul_allowance_le positive.le nonnegative,
-    comparison, max comparison.leftIndex comparison.rightIndex, rfl⟩
+  exact ⟨firstValue, secondValue, weight, tolerance, comparison,
+    max comparison.leftIndex comparison.rightIndex,
+    ⟨rfl, rfl, rfl, rfl, Weighted.mul_allowance_le positive.le nonnegative, rfl⟩⟩
 
 /-- At the two paid original reading stages, the actual retained endpoint coordinates differ within the selected
 tolerance. -/

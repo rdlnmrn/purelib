@@ -1,7 +1,6 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Fibre.Overlap
-import Purelib.Data.Int.Arithmetic
 
 /-! Two adjacent paid-cell cluster attempts on one original matrix piece. -/
 
@@ -32,20 +31,14 @@ same parameter. The two boundary preparations and lower slice consume this
 exact cache; the upper slice retains its independently prepared spectrum.
 -/
 @[expose] def prepareCellCountWithSpectrum
-    (spectrum : RationalSpectrum piece cell.lower)
-    (spectrumEq : spectrum = RationalSpectrum.prepare piece cell.lower) :
+    (spectrum : BoxSpectrum piece cell.lower)
+    (spectrumEq : spectrum = BoxSpectrum.prepare piece cell.lower) :
     CellCountPreparation positive budget ordered height heightPositive proper
       (hermitian := hermitian) (cell := cell) second secondInside := by
-  let leftAnchor := prepareEndpoint (shifted (piece.eval cell.lower) ⟨left, 0⟩)
-    (shifted_real_hermitian (piece.eval_hermitian hermitian cell.lower) left)
   let leftBoundary : BoundaryPreparation piece hermitian cell left :=
-    ⟨spectrum, spectrumEq, cell.variation, rfl, leftAnchor, rfl,
-      prepareBoundaryOutcome leftAnchor cell.variation, rfl⟩
-  let rightAnchor := prepareEndpoint (shifted (piece.eval cell.lower) ⟨right, 0⟩)
-    (shifted_real_hermitian (piece.eval_hermitian hermitian cell.lower) right)
+    ⟨prepareBoundaryWitness piece hermitian cell left, spectrum, spectrumEq⟩
   let rightBoundary : BoundaryPreparation piece hermitian cell right :=
-    ⟨spectrum, spectrumEq, cell.variation, rfl, rightAnchor, rfl,
-      prepareBoundaryOutcome rightAnchor cell.variation, rfl⟩
+    ⟨prepareBoundaryWitness piece hermitian cell right, spectrum, spectrumEq⟩
   have leftEq : leftBoundary = prepareBoundary piece hermitian cell left := by
     cases spectrumEq
     rfl
@@ -55,8 +48,8 @@ exact cache; the upper slice retains its independently prepared spectrum.
 
 /-- Transport the exact computed spectrum along an equality of parameter endpoints. -/
 theorem transportedSpectrum_prepare {first last : Rational} (same : first = last)
-    (spectrum : RationalSpectrum piece first) (computed : spectrum = RationalSpectrum.prepare piece first) :
-    (same ▸ spectrum) = RationalSpectrum.prepare piece last := by
+    (spectrum : BoxSpectrum piece first) (computed : spectrum = BoxSpectrum.prepare piece first) :
+    (same ▸ spectrum) = BoxSpectrum.prepare piece last := by
   cases same
   exact computed
 
@@ -165,14 +158,11 @@ theorem TwoCellPreparation.counts_transport
     prepared.second.outcome c d secondResolved
   have middle : (4 : Int) * (b : Int) = 4 * (c : Int) := by
     rw [← firstWinding.2, ← secondWinding.1, prepared.shared]
-  have middleEq : b = c := by
-    apply Int.ofNat.inj
-    exact Data.Int.Arithmetic.eq_of_mul_eq_mul_left (by decide : (4 : Int) ≠ 0) middle
-  exact ⟨firstEq, middleEq, secondEq⟩
+  exact ⟨firstEq, nat_eq_of_four_mul_eq middle, secondEq⟩
 
 /-- Transport the same retained scan fibre along an equality of its complete spectral owners. -/
-def OwnerFibre.transport {firstTime lastTime : Rational} {first : RationalSpectrum piece firstTime}
-    {last : RationalSpectrum piece lastTime} {target : Box} {depth : Nat}
+def OwnerFibre.transport {firstTime lastTime : Rational} {first : BoxSpectrum piece firstTime}
+    {last : BoxSpectrum piece lastTime} {target : Box} {depth : Nat}
     (sameTime : firstTime = lastTime) (sameSpectrum : (sameTime ▸ first) = last)
     (fibre : OwnerFibre first target depth) : OwnerFibre last target depth := by
   cases sameTime
@@ -202,15 +192,12 @@ def TwoCellPreparation.joinFibres
     | paid secondLeftClear secondLeftAnchor secondLeftPaid secondLeftObserved secondRightClear secondRightAnchor
         secondRightPaid secondRightObserved secondJoin secondJoinEq secondSpectrum secondSpectrumEq secondEnd
         secondEndEq =>
-      let firstFibre := SliceCountAttempt.fibre proper _ positive firstJoin
-      let secondFibre := SliceCountAttempt.fibre proper _ positive secondJoin
-      match firstFibre, secondFibre with
-      | some first, some last =>
-        have same : (prepared.shared ▸ joinSpectrum) = prepared.second.leftBoundary.spectrum :=
-          (transportedSpectrum_prepare prepared.shared joinSpectrum joinSpectrumEq).trans
-            prepared.second.leftBoundary.spectrum_eq.symm
-        exact some (OwnerFibre.transport prepared.shared same first, last)
-      | _, _ => exact none
+      let first := SliceCountAttempt.fibre proper _ positive firstJoin
+      let last := SliceCountAttempt.fibre proper _ positive secondJoin
+      have same : (prepared.shared ▸ joinSpectrum) = prepared.second.leftBoundary.spectrum :=
+        (transportedSpectrum_prepare prepared.shared joinSpectrum joinSpectrumEq).trans
+          prepared.second.leftBoundary.spectrum_eq.symm
+      exact some (OwnerFibre.transport prepared.shared same first, last)
 
 /-- Compute complete shared-parameter incidence from the two retained scan fibres. -/
 def TwoCellPreparation.joinOverlap
@@ -248,8 +235,10 @@ theorem TwoCellPreparation.joinOverlap_covers
               entry.secondOccurrence.entry.2.status = .inside
           | .excluded => entry.firstOccurrence.entry.2.status = .outside ∨
               entry.secondOccurrence.entry.2.status = .outside
-          | .unresolved => entry.firstOccurrence.entry.2.status = .unresolved ∨
-              entry.secondOccurrence.entry.2.status = .unresolved := by
+          | .unresolved => entry.firstOccurrence.entry.2.status ≠ .outside ∧
+              entry.secondOccurrence.entry.2.status ≠ .outside ∧
+              (entry.firstOccurrence.entry.2.status = .unresolved ∨
+                entry.secondOccurrence.entry.2.status = .unresolved) := by
   unfold TwoCellPreparation.joinOverlap
   cases reading : prepared.joinFibres positive budget ordered height heightPositive proper with
   | none => exact True.intro

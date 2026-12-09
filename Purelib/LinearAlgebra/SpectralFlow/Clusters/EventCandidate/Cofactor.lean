@@ -1,6 +1,7 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventCandidate.Source
+import Purelib.Data.Fin
 import Purelib.Polynomial.Dense.Bivariate.Gaussian.Lift
 import Purelib.Polynomial.Dense.Power
 import Purelib.Approximation.Gaussian.Arithmetic.Add
@@ -19,7 +20,7 @@ namespace Purelib.LinearAlgebra.SpectralFlow.Clusters
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Data.Fin.Product
+open Purelib.Data.Fin (divNat modNat mkDivMod_divNat_modNat)
 open Purelib.Data.Vector.Basic (vectorOfFn_apply)
 open Purelib.Algebra.FiniteSum.Fin
 open Purelib.LinearAlgebra renaming Matrix → SquareMatrix
@@ -97,7 +98,7 @@ variable {root : CertifiedName track} {view : NormalizedCache cache} {input : FT
 /-- The inverse row index determined by the two original unit coordinates. -/
 def EventCandidateSource.unitIndex (_source : EventCandidateSource root view input) (positive : 0 < n) :
     Fin (n * q.natDegree) :=
-  Code.encode (⟨0, positive⟩, ⟨0, input.degreePositive⟩)
+  Fin.mkDivMod ⟨0, positive⟩ ⟨0, input.degreePositive⟩
 
 /-- The finite cofactor of the original characteristic in the pencil residual.
 
@@ -106,33 +107,33 @@ parameter-power coordinate of the original block vector. -/
 def EventCandidateSource.characteristicCofactor (source : EventCandidateSource root view input)
     (positive : 0 < n) : Bivariate.Basic.DenseBivariate Canonical :=
   bivariateSum (n * q.natDegree) fun row =>
-    if (Code.left row).val + 1 < n then Bivariate.Basic.zero else
+    if (divNat row).val + 1 < n then Bivariate.Basic.zero else
       Bivariate.Basic.mul (SeparatedVariables.lifted (source.pencil.data.inverse (source.unitIndex positive) row))
-        (innerPower (Code.right row).val)
+        (innerPower (modNat row).val)
 
 /-- The finite cofactor of the original parameter-polynomial error in the same residual. -/
 def EventCandidateSource.parameterCofactor (source : EventCandidateSource root view input)
     (positive : 0 < n) : Bivariate.Basic.DenseBivariate Canonical :=
   bivariateSum (n * q.natDegree) fun row =>
-    if (Code.left row).val + 1 < n then Bivariate.Basic.zero else
+    if (divNat row).val + 1 < n then Bivariate.Basic.zero else
       Bivariate.Basic.mul (SeparatedVariables.lifted (source.pencil.data.inverse (source.unitIndex positive) row))
         (bivariateSum n fun column => Bivariate.Basic.mul (outerPower column.val)
           (innerPolynomial (companionErrorPolynomial source.companion.matrix
             (Purelib.Data.Vector.Basic.vectorOfFn fun index =>
               if index.val + 1 = q.natDegree then source.companion.leadingInverse else 0)
-            (Purelib.Data.List.getD view.table.coeffs.tail.reverse column.val 0).coeffs (Code.right row))))
+            (Purelib.Data.List.getD view.table.coeffs.tail.reverse column.val 0).coeffs (modNat row))))
 
 /-- The characteristic cofactor reads the original inverse row and block powers. -/
 theorem EventCandidateSource.characteristicCofactor_eval (source : EventCandidateSource root view input)
     (positive : 0 < n) (spectral parameter : Canonical) :
     Bivariate.Basic.eval (source.characteristicCofactor positive) spectral parameter =
-      sumFin (fun row => if (Code.left row).val + 1 < n then 0 else
+      sumFin (fun row => if (divNat row).val + 1 < n then 0 else
         (source.pencil.data.inverse (source.unitIndex positive) row).eval spectral *
-          parameter ^ (Code.right row).val) := by
+          parameter ^ (modNat row).val) := by
   rw [characteristicCofactor, bivariateSum_eval]
   apply sumFin_congr
   intro row
-  by_cases condition : (Code.left row).val + 1 < n
+  by_cases condition : (divNat row).val + 1 < n
   · rw [ite_eq_left condition, Bivariate.Basic.eval_zero, ite_eq_left condition]
   · rw [ite_eq_right condition, Bivariate.Basic.eval_mul, eval_lifted, innerPower_eval, ite_eq_right condition]
 
@@ -140,14 +141,14 @@ theorem EventCandidateSource.characteristicCofactor_eval (source : EventCandidat
 theorem EventCandidateSource.parameterCofactor_eval (source : EventCandidateSource root view input)
     (positive : 0 < n) (spectral parameter : Canonical) :
     Bivariate.Basic.eval (source.parameterCofactor positive) spectral parameter =
-      sumFin (fun row => if (Code.left row).val + 1 < n then 0 else
+      sumFin (fun row => if (divNat row).val + 1 < n then 0 else
         (source.pencil.data.inverse (source.unitIndex positive) row).eval spectral *
           sumFin (fun column : Fin n => spectral ^ column.val * source.coefficientError parameter column
-            (Code.right row))) := by
+            (modNat row))) := by
   rw [parameterCofactor, bivariateSum_eval]
   apply sumFin_congr
   intro row
-  by_cases condition : (Code.left row).val + 1 < n
+  by_cases condition : (divNat row).val + 1 < n
   · rw [ite_eq_left condition, Bivariate.Basic.eval_zero, ite_eq_left condition]
   · rw [ite_eq_right condition, Bivariate.Basic.eval_mul, eval_lifted, bivariateSum_eval, ite_eq_right condition]
     congr 1
@@ -174,15 +175,16 @@ theorem EventCandidateSource.polynomial_cofactors (source : EventCandidateSource
   intro row
   rw [Evaluation.evalMatrix_apply]
   rw [source.factoredBlockResidual_apply, source.blockResidual_apply]
-  by_cases condition : (Code.left row).val + 1 < n
+  by_cases condition : (divNat row).val + 1 < n
   · have zero : spectral * eventBlockPowers n q.natDegree spectral parameter row -
         SquareMatrix.Multiplication.matrixVector source.matrix
           (eventBlockPowers n q.natDegree spectral parameter) row = 0 := by
-      rw [← Code.encode_decode row, source.matrix_eq, eventBlockCompanion_shift _ _ _ _ _ condition, sub_self]
+      rw [← mkDivMod_divNat_modNat row, source.matrixLaws.matrix_eq, eventBlockCompanion_shift _ _ _ _ _ condition,
+        sub_self]
     rw [zero, ite_eq_left condition, ite_eq_left condition]
     ring1
-  · have terminal := source.terminal_residual_factored spectral parameter (Code.left row) (Code.right row) condition
-    rw [Code.encode_decode] at terminal
+  · have terminal := source.terminal_residual_factored spectral parameter (divNat row) (modNat row) condition
+    rw [mkDivMod_divNat_modNat] at terminal
     rw [terminal, ite_eq_right condition, ite_eq_right condition]
     unfold EventCandidateSource.unitIndex
     ring1

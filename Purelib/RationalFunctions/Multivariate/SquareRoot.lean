@@ -1,4 +1,5 @@
 module
+import Purelib.Algebra.Ring.Multiplication
 import Purelib.Data.Rat.Bounds.Square
 
 public import Purelib.RationalFunctions.Multivariate.Basic

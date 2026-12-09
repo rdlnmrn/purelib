@@ -9,6 +9,7 @@ public import Purelib.Integration.Energy.AffineTriangle
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Signed chord areas of an overlap between implicit graph charts -/
 
@@ -21,7 +22,7 @@ open Bounds.Abs (abs_of_nonnegative abs_sub_comm_direct abs_mul_direct abs_add_l
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Plane (Point)
 open Purelib.Geometry.Space (Box)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)

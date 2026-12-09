@@ -20,6 +20,29 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.RootIsolation.Progressive.Chamber.Frame (ChamberFrame)
 open Purelib.Polynomial
+open Dense.Gaussian.Bounds.RootRadius.Box (largeSquareBox)
+open Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
+open Power.Gaussian (rootPolynomial)
+
+set_option genInjectivity false in
+/-- Frame, isolation, input and elimination-equality laws for `Prepared`. -/
+structure PreparedLaws {parameter : Canonical} (nonzero : parameter ≠ 0)
+    (degree : RootDegree) (degreeTwo : 2 ≤ degree.value)
+    (frame : ChamberFrame)
+    (isolation : Exact.Basic.Output (rootPolynomial parameter degree)
+      (largeSquareBox (rootPolynomial parameter degree))
+      (rootPolynomial parameter degree).natDegree)
+    (input : FTA.Squarefree.Input (rootPolynomial parameter degree))
+    (elimination : AxisEliminationCertificate
+      (rootPolynomial parameter degree) input.eliminationDegree) : Prop where
+  /-- The cached frame is the complete original coefficient-selected frame. -/
+  frame_eq : frame = Basic.chamberFrame nonzero degree degreeTwo
+  /-- The cached complete partition is the original power input's deterministic isolation. -/
+  isolation_eq : isolation = (Power.Isolation.isolationInput nonzero degree degreeTwo).isolation
+  /-- The retained complete input is the original power-family input at the same parameter and degree. -/
+  input_eq : input = Power.Isolation.isolationInput nonzero degree degreeTwo
+  /-- The retained elimination certificate is the same input's complete original constructor. -/
+  elimination_eq : elimination = input.elimination
 
 set_option genInjectivity false in
 /-- A cached complete frame equal to the original coefficient-selected power frame.
@@ -32,25 +55,43 @@ structure Prepared {parameter : Canonical} (nonzero : parameter ≠ 0)
     (degree : RootDegree) (degreeTwo : 2 ≤ degree.value) where
   /-- The actual complete cached frame consumed by owner lookup and matching. -/
   frame : ChamberFrame
-  /-- The cached frame is the complete original coefficient-selected frame. -/
-  frame_eq : frame = Basic.chamberFrame nonzero degree degreeTwo
   /-- The actual saved original partition, including its ordered tracks and zero-winding remainder cells. -/
-  isolation : Exact.Basic.Output (Power.Gaussian.rootPolynomial parameter degree)
-    (Dense.Gaussian.Bounds.RootRadius.Box.largeSquareBox (Power.Gaussian.rootPolynomial parameter degree))
-    (Power.Gaussian.rootPolynomial parameter degree).natDegree
-  /-- The cached complete partition is the original power input's deterministic isolation. -/
-  isolation_eq : isolation = (Power.Isolation.isolationInput nonzero degree degreeTwo).isolation
+  isolation : Exact.Basic.Output (rootPolynomial parameter degree)
+    (largeSquareBox (rootPolynomial parameter degree))
+    (rootPolynomial parameter degree).natDegree
   /-- The actual original squarefree input reused by isolation and later root refinements. -/
-  input : FTA.Squarefree.Input (Power.Gaussian.rootPolynomial parameter degree)
-  /-- The retained complete input is the original power-family input at the same parameter and degree. -/
-  input_eq : input = Power.Isolation.isolationInput nonzero degree degreeTwo
+  input : FTA.Squarefree.Input (rootPolynomial parameter degree)
   /-- The actual original bounded axis-elimination certificate paid during isolation. -/
-  elimination : Elimination.Axis.Certificate.AxisSafeCuts.AxisEliminationCertificate
-    (Power.Gaussian.rootPolynomial parameter degree) input.eliminationDegree
-  /-- The retained elimination certificate is the same input's complete original constructor. -/
-  elimination_eq : elimination = input.elimination
+  elimination : AxisEliminationCertificate
+    (rootPolynomial parameter degree) input.eliminationDegree
+  /-- Frame, isolation, input and elimination-equality laws. -/
+  laws : PreparedLaws nonzero degree degreeTwo frame isolation input elimination
 
 constructive_injectivity Prepared
+
+/-- The cached frame is the complete original coefficient-selected frame. -/
+theorem Prepared.frame_eq {parameter : Canonical} {nonzero : parameter ≠ 0}
+    {degree : RootDegree} {degreeTwo : 2 ≤ degree.value} (prepared : Prepared nonzero degree degreeTwo) :
+    prepared.frame = Basic.chamberFrame nonzero degree degreeTwo :=
+  prepared.laws.frame_eq
+
+/-- The cached complete partition is the original power input's deterministic isolation. -/
+theorem Prepared.isolation_eq {parameter : Canonical} {nonzero : parameter ≠ 0}
+    {degree : RootDegree} {degreeTwo : 2 ≤ degree.value} (prepared : Prepared nonzero degree degreeTwo) :
+    prepared.isolation = (Power.Isolation.isolationInput nonzero degree degreeTwo).isolation :=
+  prepared.laws.isolation_eq
+
+/-- The retained complete input is the original power-family input at the same parameter and degree. -/
+theorem Prepared.input_eq {parameter : Canonical} {nonzero : parameter ≠ 0}
+    {degree : RootDegree} {degreeTwo : 2 ≤ degree.value} (prepared : Prepared nonzero degree degreeTwo) :
+    prepared.input = Power.Isolation.isolationInput nonzero degree degreeTwo :=
+  prepared.laws.input_eq
+
+/-- The retained elimination certificate is the same input's complete original constructor. -/
+theorem Prepared.elimination_eq {parameter : Canonical} {nonzero : parameter ≠ 0}
+    {degree : RootDegree} {degreeTwo : 2 ≤ degree.value} (prepared : Prepared nonzero degree degreeTwo) :
+    prepared.elimination = prepared.input.elimination :=
+  prepared.laws.elimination_eq
 
 /-- Attach original input, elimination, coefficient table and owners to the same saved complete isolation.
 
@@ -78,13 +119,14 @@ reuse the elimination already computed for its producer.
         (same.trans (congrArg FTA.Squarefree.Input.isolation inputEq.symm)))).trans
       (congrArg FTA.Squarefree.Build.Box.prove inputEq)
   { frame := Basic.fromResult nonzero degree degreeTwo result
-    frame_eq := Basic.fromResult_eq_chamberFrame nonzero degree degreeTwo result resultEq
     isolation := isolation
-    isolation_eq := same
     input := input
-    input_eq := inputEq
     elimination := elimination
-    elimination_eq := eliminationEq }
+    laws :=
+      { frame_eq := Basic.fromResult_eq_chamberFrame nonzero degree degreeTwo result resultEq
+        isolation_eq := same
+        input_eq := inputEq
+        elimination_eq := eliminationEq } }
 
 /-- Attach the original coefficient-selected frame and input cache to a saved complete isolation.
 
@@ -116,7 +158,7 @@ readback without running a canonical frame or owner producer.
     (congrArg ChamberFrame.polynomial prepared.frame_eq) (prepared.frame.owner cachedIndex)
   { owner := cachedOwner
     owner_eq := by
-      rcases prepared with ⟨frame, same, _, _, _, _, _, _⟩
+      rcases prepared with ⟨frame, _, _, _, ⟨same, _, _, _⟩⟩
       cases same
       rfl }
 
@@ -135,7 +177,7 @@ The complete track readback preserves its initial state and refinement operation
   let retained := prepared.isolation.trackAt
     (Fin.cast (Power.Gaussian.rootPolynomial_degree parameter degree).symm index)
   ⟨retained, by
-    rcases prepared with ⟨frame, frameEq, isolation, same, _, _, _, _⟩
+    rcases prepared with ⟨frame, isolation, _, _, ⟨frameEq, same, _, _⟩⟩
     cases same
     rfl⟩
 

@@ -24,44 +24,25 @@ import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.RootIsolation.Progressive.Chamber.Frame
 import Purelib.RootIsolation.State.WindingOne.Basic
 
+/-! Canonical same-polynomial rebase overlaps to the unit robust frame. -/
+
+public section
+
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.RootIsolation.Owner.Bridge.Basic (OwnerBridge)
-
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
-
 open Purelib
-
 open Purelib.Data
-
 open Purelib.Polynomial
-
 open Purelib.RootIsolation
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
 
 namespace Purelib.RootIsolation.Progressive.Power.Unit.Frame.Overlap
 
 open Purelib.Data.Gaussian
 
 /-- Construct the common isolated root state connecting the original isolation owner to its robust Newton refinement. -/
-def isolationRobustBridge
+@[expose] def isolationRobustBridge
     {parameter : Canonical} (parameterNonzero : parameter ≠ 0)
     (parameterUnit : normSq parameter = 1)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
@@ -84,31 +65,6 @@ def isolationRobustBridge
     (Frame.Basic.chamberFrame_polynomial parameterNonzero degree degreeAtLeastTwo).symm
     (robustChamberFrame_polynomial parameterNonzero parameterUnit degree
       degreeAtLeastTwo).symm
-end Purelib.RootIsolation.Progressive.Power.Unit.Frame.Overlap
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Frame.Overlap
-
-open Purelib.Data.Gaussian
 
 /-- The isolation-to-robust bridge retains the computed robust box exactly. -/
 @[simp] theorem isolationRobustBridge_box
@@ -126,31 +82,6 @@ open Purelib.Data.Gaussian
   unfold isolationRobustBridge
   rw [OwnerBridge.cast_box]
   rfl
-end Purelib.RootIsolation.Progressive.Power.Unit.Frame.Overlap
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Frame.Overlap
-
-open Purelib.Data.Gaussian
 
 /-! ## Canonical same-polynomial rebase to the robust frame -/
 
@@ -163,35 +94,10 @@ theorem isolationRobustCountEq
       (robustChamberFrame parameterNonzero parameterUnit degree
         degreeAtLeastTwo).degree := by
   rw [Frame.Basic.chamberFrame_degree, robustChamberFrame_degree]
-end Purelib.RootIsolation.Progressive.Power.Unit.Frame.Overlap
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Frame.Overlap
-
-open Purelib.Data.Gaussian
 
 /-- The independently isolated frame and the robust frame have a canonical
 identity-labelled overlap through the source state used by the Newton step. -/
-def isolationRobustOverlap
+@[expose] def isolationRobustOverlap
     {parameter : Canonical} (parameterNonzero : parameter ≠ 0)
     (parameterUnit : normSq parameter = 1)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value) :
@@ -229,6 +135,7 @@ def isolationRobustOverlap
     exact Power.Unit.Source.Refinement.unitRobustSourceState_refinesBox parameterNonzero
       parameterUnit degree
       degreeAtLeastTwo _
+
 end Purelib.RootIsolation.Progressive.Power.Unit.Frame.Overlap
 
 end

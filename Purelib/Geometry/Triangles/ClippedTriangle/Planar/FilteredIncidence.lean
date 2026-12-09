@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Triangles.ClippedTriangle.Planar.RetainedArea
-public import Purelib.Geometry.Triangles.BoxRefinement.FlipIndexed
+import Purelib.Geometry.Triangles.BoxRefinement.FlipIndexed
 import Purelib.Data.List.Filter
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Map

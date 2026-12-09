@@ -33,7 +33,7 @@ namespace Corner
 
 /-- Map original global vertex labels while retaining the same original face and cyclic corner positions. -/
 @[expose] def map (vertices : Fin vertexCount → Fin targetVertexCount) (corner : Corner owner) :
-    Corner (owner.map vertices) := ⟨corner.face, corner.position⟩
+    Corner (owner.mapVertices vertices) := ⟨corner.face, corner.position⟩
 
 /-- A relabeled original corner reads the mapped original vertex through its same original face position. -/
 theorem map_vertex (vertices : Fin vertexCount → Fin targetVertexCount) (corner : Corner owner) :
@@ -46,7 +46,7 @@ theorem map_code (vertices : Fin vertexCount → Fin targetVertexCount) (corner 
 
 /-- Decoding the same original occurrence code changes only its original vertex labels. -/
 theorem map_ofCode (vertices : Fin vertexCount → Fin targetVertexCount) (index : Fin (faceCount * 3)) :
-    (Corner.ofCode owner index).map vertices = Corner.ofCode (owner.map vertices) index := rfl
+    (Corner.ofCode owner index).map vertices = Corner.ofCode (owner.mapVertices vertices) index := rfl
 
 /-- Advancing the same original cyclic corner commutes with vertex relabeling. -/
 theorem map_next (vertices : Fin vertexCount → Fin targetVertexCount) (corner : Corner owner) :
@@ -65,14 +65,14 @@ theorem map_edge (vertices : Fin vertexCount → Fin targetVertexCount) (corner 
 theorem map_injective (vertices : Fin vertexCount → Fin targetVertexCount) :
     Function.Injective (map (owner := owner) vertices) := by
   intro first last same
-  exact Corner.ext (congrArg (fun target : Corner (owner.map vertices) => target.face) same)
-    (congrArg (fun target : Corner (owner.map vertices) => target.position) same)
+  exact Corner.ext (congrArg (fun target : Corner (owner.mapVertices vertices) => target.face) same)
+    (congrArg (fun target : Corner (owner.mapVertices vertices) => target.position) same)
 
 end Corner
 
 /-- Relabeling retains the same number of original boundary and paired internal-cell occurrences. -/
 theorem slotCount_map (vertices : Fin vertexCount → Fin targetVertexCount) :
-    slotCount (owner.map vertices) = slotCount owner := by
+    slotCount (owner.mapVertices vertices) = slotCount owner := by
   change (owner.boundary.map (Stokes.OrientedEdge.map vertices)).length +
     (owner.internalEdges.map (Stokes.OrientedEdge.map vertices)).length * 2 = _
   rewrite [Map.length_map, Map.length_map]
@@ -81,7 +81,7 @@ theorem slotCount_map (vertices : Fin vertexCount → Fin targetVertexCount) :
 namespace Slot
 
 /-- Relabel the endpoints of the same original boundary/internal occurrence, retaining its bounded cell position. -/
-@[expose] def map (vertices : Fin vertexCount → Fin targetVertexCount) : Slot owner → Slot (owner.map vertices)
+@[expose] def map (vertices : Fin vertexCount → Fin targetVertexCount) : Slot owner → Slot (owner.mapVertices vertices)
   | .boundary index => .boundary ⟨index.val, by
       change index.val < (owner.boundary.map (Stokes.OrientedEdge.map vertices)).length
       rewrite [Map.length_map]
@@ -107,7 +107,7 @@ theorem map_code (vertices : Fin vertexCount → Fin targetVertexCount) (slot : 
 /-- Decoding the transported original code retains the same original cell position and orientation. -/
 theorem map_ofCode (vertices : Fin vertexCount → Fin targetVertexCount) (index : Fin (slotCount owner)) :
     (Slot.ofCode owner index).map vertices =
-      Slot.ofCode (owner.map vertices) (Fin.cast (slotCount_map vertices).symm index) := by
+      Slot.ofCode (owner.mapVertices vertices) (Fin.cast (slotCount_map vertices).symm index) := by
   apply Slot.code_injective
   rewrite [map_code, Slot.code_ofCode, Slot.code_ofCode]
   rfl
@@ -144,7 +144,7 @@ lookup tables are filled once from the original tables, with no new pairing
 search and no identification of coincident endpoint pairs.
 -/
 @[expose] def map (vertices : Fin vertexCount → Fin targetVertexCount) (gluing : Gluing owner) :
-    Gluing (owner.map vertices) where
+    Gluing (owner.mapVertices vertices) where
   slots := vectorOfFn (fun index => Fin.cast (slotCount_map vertices).symm (gluing.slots index))
   corners := vectorOfFn (fun index => gluing.corners (Fin.cast (slotCount_map vertices) index))
 
@@ -156,7 +156,7 @@ theorem map_slots (vertices : Fin vertexCount → Fin targetVertexCount) (gluing
 
 /-- The target inverse table reads the same original cached corner at the same transported original slot index. -/
 theorem map_corners (vertices : Fin vertexCount → Fin targetVertexCount) (gluing : Gluing owner)
-    (index : Fin (slotCount (owner.map vertices))) :
+    (index : Fin (slotCount (owner.mapVertices vertices))) :
     (gluing.map vertices).corners index = gluing.corners (Fin.cast (slotCount_map vertices) index) :=
   vectorOfFn_apply _ index
 
@@ -198,8 +198,8 @@ theorem relabel (checked : Incidence gluing) (vertices : Bijection vertexCount t
       ((congrArg (Stokes.OrientedEdge.map vertices.forward) source).trans
         (Slot.map_edge vertices.forward (Slot.ofCode owner (gluing.slots index))).symm)
     rewrite [Corner.map_ofCode, Slot.map_ofCode] at mapped
-    have target : (Corner.ofCode (owner.map vertices.forward) index).edge =
-        (Slot.ofCode (owner.map vertices.forward) ((gluing.map vertices.forward).slots index)).edge := by
+    have target : (Corner.ofCode (owner.mapVertices vertices.forward) index).edge =
+        (Slot.ofCode (owner.mapVertices vertices.forward) ((gluing.map vertices.forward).slots index)).edge := by
       rewrite [Gluing.map_slots]
       exact mapped
     exact ⟨congrArg Stokes.OrientedEdge.start target, congrArg Stokes.OrientedEdge.finish target⟩
@@ -263,7 +263,7 @@ namespace LinkOrder
 
 /-- Transport the same retained original link order, keeping its cycle/path flag and every original corner position. -/
 @[expose] def map (vertices : Fin vertexCount → Fin targetVertexCount) (order : LinkOrder owner) :
-    LinkOrder (owner.map vertices) := ⟨order.closed, order.corners.map (Corner.map vertices)⟩
+    LinkOrder (owner.mapVertices vertices) := ⟨order.closed, order.corners.map (Corner.map vertices)⟩
 
 /-- The mapped original order retains exactly the same number of original corner occurrences. -/
 theorem map_length (vertices : Fin vertexCount → Fin targetVertexCount) (order : LinkOrder owner) :
@@ -306,7 +306,7 @@ theorem relabel (link : VertexLink checked vertex order) (vertices : Bijection v
     have original : (Corner.ofCode owner index).vertex = vertex :=
       vertices.forward_injective (readback.symm.trans incident)
     have member := link.covered index original
-    change Corner.ofCode (owner.map vertices.forward) index ∈ order.corners.map (Corner.map vertices.forward)
+    change Corner.ofCode (owner.mapVertices vertices.forward) index ∈ order.corners.map (Corner.map vertices.forward)
     rewrite [← Corner.map_ofCode]
     exact Map.mem_map_of_mem member
   adjacent := by
@@ -372,7 +372,7 @@ variable {gluing : Gluing owner} {orders : VectorData (LinkOrder owner) vertexCo
 
 /-- Materialize each target vertex's same original link order through the supplied original inverse vertex map. -/
 @[expose] def relabelOrders (vertices : Bijection vertexCount targetVertexCount)
-    (orders : VectorData (LinkOrder owner) vertexCount) : VectorData (LinkOrder (owner.map vertices.forward))
+    (orders : VectorData (LinkOrder owner) vertexCount) : VectorData (LinkOrder (owner.mapVertices vertices.forward))
       targetVertexCount :=
   vectorOfFn (fun vertex => (orders (vertices.backward vertex)).map vertices.forward)
 

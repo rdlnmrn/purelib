@@ -4,7 +4,7 @@ import Purelib.Tactic.Ring
 public import Mathlib.Algebra.Divisibility.Basic
 public import Purelib.Data.Nat.Coprime.Basic
 -- Exposed divisor transport retains the exact-division proof in its certificate.
-public import Purelib.Data.Nat.Division
+import Purelib.Data.Nat.Division
 -- The regression statement retains the original divisibility witness.
 public import Purelib.Data.Nat.Divisibility
 

@@ -40,7 +40,7 @@ abbrev ObservedSide (subdivision : ExteriorSubdivision owner face vertex cells w
 theorem ObservedSide.output_original {subdivision : ExteriorSubdivision owner face vertex cells word}
     {position : Fin 3} {observations : ∀ side, (occurrenceProgram programs side).Observation}
     (row : ObservedSide subdivision position observations) :
-    row.2.1 = RefinementProgram.outputSum ((subdivision.sides position).map (occurrenceProgram programs)) := by
+    row.2.value = RefinementProgram.outputSum ((subdivision.sides position).map (occurrenceProgram programs)) := by
   let path := row.1.val
   let program := occurrenceProgram programs
   have original : path.readSteps (fun step => step.val) = subdivision.sides position :=
@@ -68,24 +68,24 @@ def compareConnections (subdivision : ExteriorSubdivision owner face vertex cell
     (fine : Sum.ObservedFold (fun side => (observations side).output)
       (fun side => (observations side).geometric) subdivision.exterior)
     (rows : ∀ position, ObservedSide subdivision position observations)
-    (compared : ∀ position, NamedEquivalent (coarseObservations position).output.name (rows position).2.1.name) :
-    NamedEquivalent coarse.1.name fine.1.name := by
+    (compared : ∀ position, NamedEquivalent (coarseObservations position).output.name (rows position).2.value.name) :
+    NamedEquivalent coarse.value.name fine.value.name := by
   let positions := List.ofFn (fun position : Fin 3 => position)
   let sourceHeads := fun position => (coarseObservations position).output
   let targetHeads := fun side => (observations side).output
   let sourceOriginal := fun position => (coarseObservations position).output_original
   let targetOriginal := fun side => (observations side).output_original
-  let outputs := fun position => (rows position).2.1
+  let outputs := fun position => (rows position).2.value
   let originals := fun position => (rows position).output_original
   have first := RefinementProgram.observedFold_output coarsePrograms coarseObservations positions coarse
   have last := RefinementProgram.observedFold_output (occurrenceProgram programs) observations
     subdivision.exterior fine
   let result := RefinementProgram.outputSum_flatMap_compare_ofObservations coarsePrograms subdivision.sides
     (occurrenceProgram programs) sourceHeads targetHeads sourceOriginal targetOriginal outputs originals compared
-    positions coarse.1 fine.1 first last
+    positions coarse.value fine.value first last
   have original := RefinementProgram.outputSum_flatMap_compare_ofObservations_original coarsePrograms subdivision.sides
     (occurrenceProgram programs) sourceHeads targetHeads sourceOriginal targetOriginal outputs originals compared
-    positions coarse.1 fine.1 first last
+    positions coarse.value fine.value first last
   exact Eq.mp (congrArg₂ (fun first last : CoherentNamed => NamedEquivalent first.name last.name)
     original.1 original.2) result.equivalent
 
@@ -111,8 +111,8 @@ def sewObserved (subdivision : ExteriorSubdivision owner face vertex cells word)
     (fine : Sum.ObservedFold (fun side => (observations side).output)
       (fun side => (observations side).geometric) subdivision.exterior)
     (rows : ∀ position, ObservedSide subdivision position observations)
-    (compared : ∀ position, NamedEquivalent (coarseObservations position).output.name (rows position).2.1.name) :
-    NamedEquivalent retained.area.name coarse.1.name := by
+    (compared : ∀ position, NamedEquivalent (coarseObservations position).output.name (rows position).2.value.name) :
+    NamedEquivalent retained.area.name coarse.value.name := by
   let heads := vectorOfFn fun cell => vectorOfFn fun side => (observations (cell, side)).output
   have original (cell : Fin count) (side : Fin 4) : (heads.get cell).get side = ((programs.get cell).get side).output :=
     (congrArg (fun row : VectorData CoherentNamed 4 => row.get side) (vectorOfFn_apply _ cell)).trans
@@ -120,7 +120,7 @@ def sewObserved (subdivision : ExteriorSubdivision owner face vertex cells word)
   have fineOriginal := RefinementProgram.observedFold_output (occurrenceProgram programs) observations
     subdivision.exterior fine
   let sewnFine := Family.SourceComparison.sewn cells retained forms curves differentials admitted heads original
-    subdivision.exterior subdivision.pairs subdivision.incidence opposite fine.1 fineOriginal
+    subdivision.exterior subdivision.pairs subdivision.incidence opposite fine.value fineOriginal
   exact sewnFine.trans (subdivision.compareConnections coarsePrograms coarseObservations observations
     coarse fine rows compared).symm
 

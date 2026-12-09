@@ -337,12 +337,13 @@ def stationary_sources {sourceCurve targetCurve : RationalCurve} {parameter : Ra
       (fun coefficient => coefficient.compose (Point.environment targetBase))
       (DeterminantFactor.frameExpressions (metrics (Occurrence.ofCode owner code).vertex) targetDensity))
     (sourceImage : MatrixImage first sourceMatrix) (targetImage : MatrixImage last targetMatrix)
-    (sourceResult : Prepared sourceImage.2.1.curve 0 1) (targetResult : Prepared targetImage.2.1.curve 0 1)
+    (sourceResult : Prepared sourceImage.horizontal.curve 0 1)
+    (targetResult : Prepared targetImage.horizontal.curve 0 1)
     (sourcePartials targetPartials : RationalMap.FirstDerivatives)
     (sourceEquations : RationalMap.FirstDerivatives.Equations
-      (RationalMap.matrixAction sourceMatrix sourceImage.1.val) sourcePartials)
+      (RationalMap.matrixAction sourceMatrix sourceImage.coordinates.val) sourcePartials)
     (targetEquations : RationalMap.FirstDerivatives.Equations
-      (RationalMap.matrixAction targetMatrix targetImage.1.val) targetPartials)
+      (RationalMap.matrixAction targetMatrix targetImage.coordinates.val) targetPartials)
     (sourceProgram targetProgram : RefinementProgram)
     (sourceProgramAdmitted : sourceProgram.Admits (sourceResult.turningCoefficient parameter))
     (targetProgramAdmitted : targetProgram.Admits (targetResult.turningCoefficient parameter))
@@ -497,7 +498,6 @@ def closed_sources :
     (fun index => (observed index).source) word tails diagonalForm diagonal quarters periodProgram periodOriginal
     commonWhole commonWholeOriginal 1 charge
   exact aligned.trans ((Mul.coherentMul_one_left commonWhole).trans common)
-
 
 /-- Original half-minus-exterior corner heads around a genuine closed vertex sum to their same retained period.
 
@@ -872,7 +872,6 @@ def open_physical_sources
 
 end OpenSources
 
-
 section PhysicalInputs
 
 open Purelib.Data renaming Vector → VectorData
@@ -898,6 +897,96 @@ variable
     (link : VertexLink checked vertex order)
 
 set_option genInjectivity false in
+/-- Retained canonical diamond source, output-sum comparison and prepared denominator for one parameter. -/
+structure CanonicalBank (parameter : Rational) where
+  /-- The original canonical diamond source for this parameter. -/
+  canonical : Diamond.Source parameter
+  /-- The retained original programme word. -/
+  word : List RefinementProgram
+  /-- The retained output-sum comparison against the canonical word. -/
+  comparison : RefinementProgram.OutputSumComparison word canonical.word
+  /-- The four retained canonical quarter output heads. -/
+  outputs : VectorData CoherentNamed 4
+  /-- The retained canonical period head and geometric approximation cache. -/
+  period : CoherentNamed × GeometricApproximation
+  /-- The prepared denominator for dividing by the first comparison sum. -/
+  denominator : Division.Prepared comparison.first
+
+set_option genInjectivity false in
+/-- Retained diagonal Gram form, quarter winding comparisons and period programme for one canonical bank. -/
+structure DiagonalBank {parameter : Rational} (bank : CanonicalBank parameter) where
+  /-- The retained diagonal Gram form for this parameter. -/
+  form : Gram Rational
+  /-- The diagonal matrix identity for the retained Gram form. -/
+  diagonal : form.matrix = ⟨1, 0, 0, parameter⟩
+  /-- The four retained quarter winding comparisons for the canonical preparations. -/
+  quarters : DependentVector fun entry : Plane.Quadrant =>
+    Path.Winding.Comparison (bank.canonical.preparations.get entry).edge parameter
+  /-- The retained certified period programme. -/
+  periodProgram : CertifiedProgram.Program periodOperations
+  /-- The exact original equality identifying the period programme with the canonical bank's programme. -/
+  periodOriginal : periodProgram = bank.canonical.periodProgram
+
+set_option genInjectivity false in
+/-- Retained half-turn and full-turn reference observations in one canonical bank. -/
+structure ReferenceTurns {parameter : Rational} (bank : CanonicalBank parameter) where
+  /-- The retained half-turn observation in this canonical bank. -/
+  half : TurnObservation bank.canonical (Lifted.halfTurn bank.canonical.positive)
+    bank.comparison bank.outputs bank.period bank.denominator
+  /-- The retained full-turn observation in this canonical bank. -/
+  full : TurnObservation bank.canonical (Lifted.integerTurns bank.canonical.positive 1)
+    bank.comparison bank.outputs bank.period bank.denominator
+
+set_option genInjectivity false in
+/-- Retained native and common-chart sector observations and parameter-image caches at one link corner. -/
+structure SectorCorner (common : CanonicalBank (commonData vertex).form.determinant)
+    (index : Fin order.corners.length) where
+  /-- The original native canonical source bank at this genuine link occurrence. -/
+  nativeBank : CanonicalBank (sourceData (order.corners[index.val]'index.isLt)).form.determinant
+  /-- The complete original native sector observation at this same occurrence. -/
+  nativeObserved : Metric.Sector.Observation (sourceData (order.corners[index.val]'index.isLt)).positive
+    (native (order.corners[index.val]'index.isLt)) nativeBank.canonical
+    nativeBank.comparison nativeBank.outputs nativeBank.period nativeBank.denominator
+  /-- The complete original common-chart sector observation at this occurrence. -/
+  observed : Metric.Sector.Observation (commonData vertex).positive
+    (cached.sector (order.corners[index.val]'index.isLt) (link.atVertex index))
+    common.canonical common.comparison common.outputs common.period common.denominator
+  /-- The retained original native-to-common parameter-image bank. -/
+  images : ParameterImages
+    (cached.sector_isometry_at (order.corners[index.val]'index.isLt) (link.atVertex index)).change.parameterMap
+    nativeBank.canonical
+  /-- The retained original prefix-image cache of that same native observation. -/
+  prefixes : ParameterImages.Prefix images nativeObserved.source.arc
+  /-- The retained original prefix word of that same native observation. -/
+  prefixWord : List (Option Plane.Quadrant)
+  /-- The exact original construction equation of the same prefix word. -/
+  prefixWordOriginal : prefixWord = Endpoint.occurrences nativeObserved.source.arc.quadrant
+
+set_option genInjectivity false in
+/-- Retained quarter word, suffix turn observations and normalized link wholes for one vertex link. -/
+structure SectorWholes (common : CanonicalBank (commonData vertex).form.determinant)
+    (corners : ∀ index : Fin order.corners.length, SectorCorner cached link common index) where
+  /-- The retained original quarter word. -/
+  quarterWord : List Plane.Quadrant
+  /-- The exact original construction equation of the same quarter word. -/
+  quarterWordOriginal : quarterWord = [0, 1, 2, 3]
+  /-- The original completed suffix observations for this same common-chart link word. -/
+  tails : TurnObservation.Tails common.canonical common.comparison common.outputs common.period common.denominator
+    (fun index => (corners index).observed.turn) (List.ofFn (fun index : Fin order.corners.length => index))
+  /-- The same original native normalized corner whole. -/
+  whole : CoherentNamed
+  /-- The same original common-chart normalized corner whole. -/
+  commonWhole : CoherentNamed
+  /-- The exact original construction equation of the same native whole. -/
+  wholeOriginal : whole = Additive.Sum.sumList
+    ((List.ofFn (fun index : Fin order.corners.length => index)).map
+      (fun index => (corners index).nativeObserved.source.reading))
+  /-- The exact original construction equation of the same common-chart whole. -/
+  commonWholeOriginal : commonWhole = Additive.Sum.sumList
+    ((List.ofFn (fun index : Fin order.corners.length => index)).map
+      (fun index => (corners index).observed.source.reading))
+
+set_option genInjectivity false in
 /-- Original native and common-chart sector source inputs for one retained vertex link.
 
 The complete original canonical sources, observations, parameter images,
@@ -906,83 +995,120 @@ VertexLink. The two normalized whole heads retain their literal finite-sum
 equations; no link calibration or source meaning is assumed.
 -/
 structure SectorInputs where
-  /-- The original native canonical source at each genuine link occurrence. -/
-  nativeCanonical : ∀ index : Fin order.corners.length,
-        Diamond.Source (sourceData (order.corners[index.val]'index.isLt)).form.determinant
-  /-- The retained original native word. -/
-  nativeWord : Fin order.corners.length → List RefinementProgram
-  /-- The retained original native comparison. -/
-  nativeComparison : ∀ index, RefinementProgram.OutputSumComparison (nativeWord index) (nativeCanonical index).word
-  /-- The retained original native outputs. -/
-  nativeOutputs : Fin order.corners.length → VectorData CoherentNamed 4
-  /-- The retained original native period. -/
-  nativePeriod : Fin order.corners.length → CoherentNamed × GeometricApproximation
-  /-- The retained original native denominator. -/
-  nativeDenominator : ∀ index, Division.Prepared (nativeComparison index).first
-  /-- The complete original native sector observations at those same occurrences. -/
-  nativeObserved : ∀ index : Fin order.corners.length,
-        Metric.Sector.Observation (sourceData (order.corners[index.val]'index.isLt)).positive
-          (native (order.corners[index.val]'index.isLt)) (nativeCanonical index)
-          (nativeComparison index) (nativeOutputs index) (nativePeriod index) (nativeDenominator index)
-  /-- The retained original canonical. -/
-  canonical : Diamond.Source (commonData vertex).form.determinant
-  /-- The retained original original word. -/
-  originalWord : List RefinementProgram
-  /-- The retained original comparison. -/
-  comparison : RefinementProgram.OutputSumComparison originalWord canonical.word
-  /-- The retained original outputs. -/
-  outputs : VectorData CoherentNamed 4
-  /-- The retained original period. -/
-  period : CoherentNamed × GeometricApproximation
-  /-- The retained original denominator. -/
-  denominator : Division.Prepared comparison.first
-  /-- The complete original common-chart sector observations. -/
-  observed : ∀ index : Fin order.corners.length,
-        Metric.Sector.Observation (commonData vertex).positive
-          (cached.sector (order.corners[index.val]'index.isLt) (link.atVertex index))
-          canonical comparison outputs period denominator
-  /-- The retained original native-to-common parameter-image banks. -/
-  images : ∀ index : Fin order.corners.length,
-        ParameterImages
-          (cached.sector_isometry_at (order.corners[index.val]'index.isLt) (link.atVertex index)).change.parameterMap
-          (nativeCanonical index)
-  /-- The retained original prefix-image caches of those same native observations. -/
-  prefixes : ∀ index, ParameterImages.Prefix (images index) (nativeObserved index).source.arc
-  /-- The retained original quarter word. -/
-  quarterWord : List Plane.Quadrant
-  /-- The exact original construction equation of the same quarter word. -/
-  quarterWordOriginal : quarterWord = [0, 1, 2, 3]
-  /-- The retained original prefix words. -/
-  prefixWords : Fin order.corners.length → List (Option Plane.Quadrant)
-  /-- The exact original construction equation of the same prefix words. -/
-  prefixWordsOriginal : ∀ index,
-        prefixWords index = Endpoint.occurrences (nativeObserved index).source.arc.quadrant
-  /-- The original completed suffix observations for this same common-chart link word. -/
-  tails : TurnObservation.Tails canonical comparison outputs period denominator
-        (fun index => (observed index).turn) (List.ofFn (fun index : Fin order.corners.length => index))
-  /-- The retained original diagonal form. -/
-  diagonalForm : Gram Rational
-  /-- The retained original diagonal. -/
-  diagonal : diagonalForm.matrix = ⟨1, 0, 0, (commonData vertex).form.determinant⟩
-  /-- The retained original quarters. -/
-  quarters : DependentVector fun entry : Plane.Quadrant =>
-        Path.Winding.Comparison (canonical.preparations.get entry).edge (commonData vertex).form.determinant
-  /-- The retained original period program. -/
-  periodProgram : CertifiedProgram.Program periodOperations
-  /-- The exact original construction equation of the same period. -/
-  periodOriginal : periodProgram = canonical.periodProgram
-  /-- The same original native normalized corner whole. -/
-  whole : CoherentNamed
-  /-- The same original common-chart normalized corner whole. -/
-  commonWhole : CoherentNamed
-  /-- The exact original construction equation of the same whole. -/
-  wholeOriginal : whole = Additive.Sum.sumList
-        ((List.ofFn (fun index : Fin order.corners.length => index)).map
-          (fun index => (nativeObserved index).source.reading))
-  /-- The exact original construction equation of the same common whole. -/
-  commonWholeOriginal : commonWhole = Additive.Sum.sumList
-        ((List.ofFn (fun index : Fin order.corners.length => index)).map
-          (fun index => (observed index).source.reading))
+  /-- The retained original common-chart canonical source bank for this vertex. -/
+  common : CanonicalBank (commonData vertex).form.determinant
+  /-- The retained diagonal Gram form, quarter comparisons and period programme for the common chart. -/
+  commonDiagonal : DiagonalBank common
+  /-- The retained native and common-chart sector data at each genuine link occurrence. -/
+  corners : ∀ index : Fin order.corners.length, SectorCorner cached link common index
+  /-- The retained quarter word, suffix observations and normalized wholes for this link. -/
+  wholes : SectorWholes cached link common corners
+
+set_option genInjectivity false in
+/-- Retained pointwise metric frame, parameter map and native-to-physical parameter-image cache at one corner. -/
+structure CornerFrame {form : Gram Rational} {positive : form.Positive} {sector : Metric.Sector form}
+    (nativeBank : CanonicalBank form.determinant)
+    (nativeObserved : Metric.Sector.Observation positive sector nativeBank.canonical
+      nativeBank.comparison nativeBank.outputs nativeBank.period nativeBank.denominator)
+    (physicalParameter : Rational) where
+  /-- The retained parameter map from the native metric determinant to the physical parameter. -/
+  change : Pair.ParameterMap Rational form.determinant physicalParameter
+  /-- Positivity of the retained parameter-map scale factor. -/
+  changePositive : 0 < change.factor
+  /-- The retained base axis for the pointwise metric frame. -/
+  axis : Point Rational
+  /-- The original pointwise metric frame at this retained corner. -/
+  frame : Gram.Frame form change axis
+  /-- The retained native-to-physical canonical parameter-image bank. -/
+  images : ParameterImages change nativeBank.canonical
+  /-- The retained original prefix-image cache for this physical parameter map. -/
+  prefixes : ParameterImages.Prefix images nativeObserved.source.arc
+
+set_option genInjectivity false in
+/-- Retained polynomial exterior edge, winding comparison and positive denominator clearing at one corner. -/
+structure CornerEdge {form : Gram Rational} (sector : Metric.Sector form) (matrix : Matrix2 Rational)
+    (physicalParameter : Rational) where
+  /-- The retained exterior polynomial edge for this corner. -/
+  edge : PolynomialEdge
+  /-- The independent original stationary exterior winding scan. -/
+  scan : Path.Winding.Comparison edge physicalParameter
+  /-- The original edge starts at parameter zero. -/
+  start : edge.start = 0
+  /-- The original edge stops at parameter one. -/
+  stop : edge.stop = 1
+  /-- The original variable positive denominator clearing along the scan interval. -/
+  clearing : Rational → Rational
+  /-- Positivity of the retained denominator clearing on the scan interval. -/
+  clearingPositive : ∀ time, scan.interval.Contains time → 0 < clearing time
+  /-- Exact framed affine ray identity for the scanned edge values. -/
+  framedValues : ∀ time, scan.interval.Contains time →
+    Path.value edge physicalParameter time =
+    let first := transform matrix (Point.Vector.opposite sector.corner.right)
+    let last := transform matrix sector.corner.left
+    Pair.scale (clearing time)
+      ⟨first.x + time * (last.x - first.x), first.y + time * (last.y - first.y)⟩
+
+set_option genInjectivity false in
+/-- Retained initial, motion, composed and transported corner turn observations at one corner. -/
+structure CornerTurns {form : Gram Rational} (positive : form.Positive) (sector : Metric.Sector form)
+    {physicalParameter : Rational} (physical : CanonicalBank physicalParameter)
+    (change : Pair.ParameterMap Rational form.determinant physicalParameter) (changePositive : 0 < change.factor)
+    {edge : PolynomialEdge} (scan : Path.Winding.Comparison edge physicalParameter) where
+  /-- The retained initial direction turn observation in the physical canonical bank. -/
+  first : TurnObservation physical.canonical
+    (Lifted.positiveTurn physical.canonical.positive scan.traversal.initial.direction)
+    physical.comparison physical.outputs physical.period physical.denominator
+  /-- The retained exterior motion turn observation in the physical canonical bank. -/
+  motion : TurnObservation physical.canonical scan.traversal.turn
+    physical.comparison physical.outputs physical.period physical.denominator
+  /-- The retained composed initial-and-motion turn observation in the physical canonical bank. -/
+  product : TurnObservation physical.canonical
+    (Lifted.compose (Lifted.positiveTurn physical.canonical.positive scan.traversal.initial.direction)
+      scan.traversal.turn)
+    physical.comparison physical.outputs physical.period physical.denominator
+  /-- The retained transported native corner turn observation in the physical canonical bank. -/
+  corner : TurnObservation physical.canonical
+    (Lifted.transport change changePositive physical.canonical.positive (sector.lifted positive))
+    physical.comparison physical.outputs physical.period physical.denominator
+
+set_option genInjectivity false in
+/-- Retained exterior programme observation, paid quotient, open reading and corner head at one corner. -/
+structure CornerReading {parameter : Rational} (bank : CanonicalBank parameter)
+    (firstEndpoint productEndpoint : CoherentNamed) (crossings : Int) where
+  /-- The original per-corner exterior programme. -/
+  program : RefinementProgram
+  /-- The complete original per-corner exterior programme observation. -/
+  observation : program.Observation
+  /-- The original paid quotient of that same complete observation. -/
+  quotient : Division.Prepared.Quotient observation.output bank.comparison.first
+  /-- The original genuine open source reading, retaining endpoints and independent signed count. -/
+  reading : Endpoint.Reading observation.output firstEndpoint productEndpoint bank.period.1 crossings
+  /-- The distinct original physical half-unit head of this genuine corner occurrence. -/
+  halfUnit : CoherentNamed
+  /-- The original half-minus-exterior corner head at this corner occurrence. -/
+  head : CoherentNamed
+  /-- The genuine original twice-half controller to the same retained physical period. -/
+  twiceHalf : NamedEquivalent (CoherentNamed.add halfUnit halfUnit).name bank.period.1.name
+  /-- The exact original construction equation of the same corner head. -/
+  headOriginal : head = Additive.subtractName halfUnit observation.output
+  /-- The original geometric view of that same per-corner head. -/
+  view : GeometricApproximation
+
+set_option genInjectivity false in
+/-- Retained physical frame, exterior edge scan, turn observations and open reading at one link corner. -/
+structure PhysicalCorner {common : CanonicalBank (commonData vertex).form.determinant}
+    (sectors : ∀ index : Fin order.corners.length, SectorCorner cached link common index)
+    {physicalParameter : Rational} (physical : CanonicalBank physicalParameter)
+    (index : Fin order.corners.length) where
+  /-- The retained pointwise metric frame, parameter map and native-to-physical parameter-image cache. -/
+  frame : CornerFrame (sectors index).nativeBank (sectors index).nativeObserved physicalParameter
+  /-- The retained exterior polynomial edge, winding scan and positive denominator clearing. -/
+  edge : CornerEdge (native (order.corners[index.val]'index.isLt)) frame.frame.map.matrix physicalParameter
+  /-- The retained initial, motion, composed and transported corner turn observations. -/
+  turns : CornerTurns (sourceData (order.corners[index.val]'index.isLt)).positive
+    (native (order.corners[index.val]'index.isLt)) physical frame.change frame.changePositive edge.scan
+  /-- The retained exterior programme observation, paid quotient, open reading and corner head. -/
+  reading : CornerReading physical turns.first.endpoint.1 turns.product.endpoint.1 edge.scan.traversal.crossings
 
 set_option genInjectivity false in
 /-- Shared actual native/common and physical exterior source inputs for one original vertex link.
@@ -995,112 +1121,23 @@ and geometric cache are read without rebuilding them. No closed, boundary
 or defect source comparison is a field; geometric coverage is supplied by
 the separate closed or open input.
 -/
-structure PhysicalInputs extends SectorInputs cached link where
+structure PhysicalInputs where
+  /-- The retained native and common-chart sector source inputs for this vertex link. -/
+  sectors : SectorInputs cached link
   /-- The retained original physical parameter. -/
   physicalParameter : Rational
-  /-- The original physical canonical source and its positive parameter. -/
-  physicalCanonical : Diamond.Source physicalParameter
-  /-- The retained original physical word. -/
-  physicalWord : List RefinementProgram
-  /-- The retained original physical comparison. -/
-  physicalComparison : RefinementProgram.OutputSumComparison physicalWord physicalCanonical.word
-  /-- The retained original physical outputs. -/
-  physicalOutputs : VectorData CoherentNamed 4
-  /-- The same original physical period head and geometric cache. -/
-  physicalPeriod : CoherentNamed × GeometricApproximation
-  /-- The retained original physical denominator. -/
-  physicalDenominator : Division.Prepared physicalComparison.first
-  /-- The retained original changes. -/
-  changes : ∀ index : Fin order.corners.length, Pair.ParameterMap Rational
-        (sourceData (order.corners[index.val]'index.isLt)).form.determinant physicalParameter
-  /-- The retained original change positive. -/
-  changePositive : ∀ index, 0 < (changes index).factor
-  /-- The retained original axes. -/
-  axes : Fin order.corners.length → Point Rational
-  /-- The original pointwise metric frames at each retained corner. -/
-  frames : ∀ index, Gram.Frame (sourceData (order.corners[index.val]'index.isLt)).form
-        (changes index) (axes index)
-  /-- The retained original edges. -/
-  edges : Fin order.corners.length → PolynomialEdge
-  /-- The independent original stationary exterior scans. -/
-  scans : ∀ index, Path.Winding.Comparison (edges index) physicalParameter
-  /-- The retained original starts. -/
-  starts : ∀ index, (edges index).start = 0
-  /-- The retained original stops. -/
-  stops : ∀ index, (edges index).stop = 1
-  /-- The original variable positive denominator clearings. -/
-  clearings : Fin order.corners.length → Rational → Rational
-  /-- The retained original clearing positive. -/
-  clearingPositive : ∀ index time, (scans index).interval.Contains time → 0 < clearings index time
-  /-- The retained original framed values. -/
-  framedValues : ∀ index time, (scans index).interval.Contains time →
-        Path.value (edges index) physicalParameter time =
-        let first := transform (frames index).map.matrix (Point.Vector.opposite
-          (native (order.corners[index.val]'index.isLt)).corner.right)
-        let last := transform (frames index).map.matrix (native (order.corners[index.val]'index.isLt)).corner.left
-        Pair.scale (clearings index time)
-          ⟨first.x + time * (last.x - first.x), first.y + time * (last.y - first.y)⟩
-  /-- The retained original first. -/
-  first : ∀ index, TurnObservation physicalCanonical
-        (Lifted.positiveTurn physicalCanonical.positive (scans index).traversal.initial.direction)
-        physicalComparison physicalOutputs physicalPeriod physicalDenominator
-  /-- The retained original motion. -/
-  motion : ∀ index, TurnObservation physicalCanonical (scans index).traversal.turn
-        physicalComparison physicalOutputs physicalPeriod physicalDenominator
-  /-- The retained original product. -/
-  product : ∀ index, TurnObservation physicalCanonical
-        (Lifted.compose (Lifted.positiveTurn physicalCanonical.positive (scans index).traversal.initial.direction)
-          (scans index).traversal.turn) physicalComparison physicalOutputs physicalPeriod physicalDenominator
-  /-- The retained original corner. -/
-  corner : ∀ index, TurnObservation physicalCanonical
-        (Lifted.transport (changes index) (changePositive index) physicalCanonical.positive
-          ((native (order.corners[index.val]'index.isLt)).lifted
-            (sourceData (order.corners[index.val]'index.isLt)).positive))
-        physicalComparison physicalOutputs physicalPeriod physicalDenominator
-  /-- The retained original half. -/
-  half : TurnObservation physicalCanonical (Lifted.halfTurn physicalCanonical.positive)
-        physicalComparison physicalOutputs physicalPeriod physicalDenominator
-  /-- The retained original full. -/
-  full : TurnObservation physicalCanonical (Lifted.integerTurns physicalCanonical.positive 1)
-        physicalComparison physicalOutputs physicalPeriod physicalDenominator
-  /-- The original per-corner exterior programmes. -/
-  programs : Fin order.corners.length → RefinementProgram
-  /-- The complete original per-corner exterior programme observations. -/
-  observations : ∀ index, (programs index).Observation
-  /-- The original paid quotients of those same complete observations. -/
-  quotients : ∀ index, Division.Prepared.Quotient (observations index).output physicalComparison.first
-  /-- The original genuine open source Readings, retaining endpoints and independent signed counts. -/
-  readings : ∀ index, Endpoint.Reading (observations index).output (first index).endpoint.1
-        (product index).endpoint.1 physicalPeriod.1 (scans index).traversal.crossings
-  /-- The distinct original physical half-unit head of every genuine corner occurrence. -/
-  halfUnits : Fin order.corners.length → CoherentNamed
-  /-- The original half-minus-exterior corner heads in the genuine link order. -/
-  heads : Fin order.corners.length → CoherentNamed
-  /-- The genuine original per-corner twice-half controllers to the same retained physical period. -/
-  twiceHalves : ∀ index, NamedEquivalent
-        (CoherentNamed.add (halfUnits index) (halfUnits index)).name physicalPeriod.1.name
-  /-- The exact original construction equation of the same head. -/
-  headOriginal : ∀ index, heads index = Additive.subtractName (halfUnits index) (observations index).output
-  /-- The retained original physical form. -/
-  physicalForm : Gram Rational
-  /-- The retained original physical diagonal. -/
-  physicalDiagonal : physicalForm.matrix = ⟨1, 0, 0, physicalParameter⟩
-  /-- The retained original physical quarters. -/
-  physicalQuarters : DependentVector fun entry : Plane.Quadrant =>
-        Path.Winding.Comparison (physicalCanonical.preparations.get entry).edge physicalParameter
-  /-- The retained original physical period program. -/
-  physicalPeriodProgram : CertifiedProgram.Program periodOperations
-  /-- The exact original construction equation of the same physical period. -/
-  physicalPeriodOriginal : physicalPeriodProgram = physicalCanonical.periodProgram
-  /-- The retained native-to-physical canonical parameter-image banks. -/
-  physicalImages : ∀ index, ParameterImages (changes index) (nativeCanonical index)
-  /-- The retained original prefix-image caches for those physical parameter maps. -/
-  physicalPrefixes : ∀ index,
-        ParameterImages.Prefix (physicalImages index) (nativeObserved index).source.arc
-  /-- The original geometric views of those same per-corner heads. -/
-  cornerViews : Fin order.corners.length → GeometricApproximation
+  /-- The original physical canonical source bank for this parameter. -/
+  physical : CanonicalBank physicalParameter
+  /-- The original physical diagonal Gram form, quarter comparisons and period programme. -/
+  physicalDiagonal : DiagonalBank physical
+  /-- The retained half-turn and full-turn reference observations in the physical bank. -/
+  referenceTurns : ReferenceTurns physical
+  /-- The retained physical frame, edge scan, turn observations and open reading at each link corner. -/
+  physicalCorners : ∀ index : Fin order.corners.length,
+    PhysicalCorner cached link sectors.corners physical index
   /-- The complete original corner observation fold in this same bounded link order. -/
-  cornerFold : Additive.Sum.ObservedFold heads cornerViews
+  cornerFold : Additive.Sum.ObservedFold (fun index => (physicalCorners index).reading.head)
+    (fun index => (physicalCorners index).reading.view)
     (List.ofFn (fun index : Fin order.corners.length => index))
 
 namespace PhysicalInputs
@@ -1110,18 +1147,19 @@ variable {cached link}
 /-- The exact original common-bank turn observation type, retaining every original parent and paid quotient. -/
 abbrev ObservedTurn (input : PhysicalInputs cached link)
     (turn : Lifted (commonData vertex).form.determinant) :=
-  TurnObservation input.canonical turn input.comparison input.outputs input.period input.denominator
+  TurnObservation input.sectors.common.canonical turn input.sectors.common.comparison
+    input.sectors.common.outputs input.sectors.common.period input.sectors.common.denominator
 
 /-- Read the same original physical period head. -/
-@[expose] def periodHead (input : PhysicalInputs cached link) : CoherentNamed := input.physicalPeriod.1
+@[expose] def periodHead (input : PhysicalInputs cached link) : CoherentNamed := input.physical.period.1
 
 /-- Read the same retained original corner output at its actual bounded link position. -/
 @[expose] def cornerHead (input : PhysicalInputs cached link) (position : Fin order.corners.length) : CoherentNamed :=
-  input.heads position
+  (input.physicalCorners position).reading.head
 
 /-- Read the same original per-corner geometric cache. -/
 @[expose] def cornerView (input : PhysicalInputs cached link) (position : Fin order.corners.length) :
-    GeometricApproximation := input.cornerViews position
+    GeometricApproximation := (input.physicalCorners position).reading.view
 
 /-- Adopt the complete original fold at its exact public head and view aliases. -/
 @[expose] def fold (input : PhysicalInputs cached link) :
@@ -1130,9 +1168,94 @@ abbrev ObservedTurn (input : PhysicalInputs cached link)
   input.cornerFold
 
 /-- Read the same original corner whole from its retained complete observation fold. -/
-@[expose] def cornerWhole (input : PhysicalInputs cached link) : CoherentNamed := input.cornerFold.1
+@[expose] def cornerWhole (input : PhysicalInputs cached link) : CoherentNamed := input.cornerFold.value
 
 end PhysicalInputs
+
+set_option genInjectivity false in
+/-- Predecessor, positive ray-meeting and unique cut-coverage laws for `ClosedGeometry`. -/
+structure ClosedGeometryLaws (next : Fin order.corners.length → Fin order.corners.length)
+    (factors : Fin order.corners.length → Rational) (cut : Point Rational)
+    (selected : Fin order.corners.length) : Prop where
+  /-- The original link order is closed. -/
+  closed : order.closed = true
+  /-- The actual checked predecessor map selects those same original link occurrences. -/
+  nextOriginal : ∀ index : Fin order.corners.length, checked.predecessor (order.corners[index.val]'index.isLt) =
+        some (order.corners[(next index).val]'(next index).isLt)
+  /-- The retained original factor positive. -/
+  factorPositive : ∀ index, 0 < factors index
+  /-- Genuine positive ray meetings of the same original common-chart sectors. -/
+  joined : ∀ index : Fin order.corners.length,
+        (cached.sector (order.corners[(next index).val]'(next index).isLt) (link.atVertex (next index))).corner.left =
+          scale (factors index)
+            (cached.sector (order.corners[index.val]'index.isLt) (link.atVertex index)).corner.right
+  /-- The retained original cut nonzero. -/
+  cutNonzero : cut ≠ ⟨0, 0⟩
+  /-- The actual selected sector contains the retained half-open coverage ray. -/
+  selectedInside : (cached.sector (order.corners[selected.val]'selected.isLt) (link.atVertex selected)).Contains cut
+  /-- The original half-open cut coverage is unique in the same link word. -/
+  unique : ∀ index : Fin order.corners.length,
+        (cached.sector (order.corners[index.val]'index.isLt) (link.atVertex index)).Contains cut → index = selected
+
+set_option genInjectivity false in
+/-- Retained closed-link predecessor order, positive ray meetings and unique half-open cut coverage. -/
+structure ClosedGeometry where
+  /-- The original bounded predecessor permutation indices. -/
+  next : Fin order.corners.length → Fin order.corners.length
+  /-- The retained original factors. -/
+  factors : Fin order.corners.length → Rational
+  /-- The retained original cut. -/
+  cut : Point Rational
+  /-- The retained original selected. -/
+  selected : Fin order.corners.length
+  /-- Predecessor, positive ray-meeting and unique cut-coverage laws for the closed link. -/
+  laws : ClosedGeometryLaws cached link next factors cut selected
+
+namespace ClosedGeometry
+
+variable {cached link}
+
+/-- The original link order is closed. -/
+theorem closed (geometry : ClosedGeometry cached link) : order.closed = true :=
+  geometry.laws.closed
+
+/-- The actual checked predecessor map selects those same original link occurrences. -/
+theorem nextOriginal (geometry : ClosedGeometry cached link) :
+    ∀ index : Fin order.corners.length, checked.predecessor (order.corners[index.val]'index.isLt) =
+      some (order.corners[(geometry.next index).val]'(geometry.next index).isLt) :=
+  geometry.laws.nextOriginal
+
+/-- The retained original factor positive. -/
+theorem factorPositive (geometry : ClosedGeometry cached link) : ∀ index, 0 < geometry.factors index :=
+  geometry.laws.factorPositive
+
+/-- Genuine positive ray meetings of the same original common-chart sectors. -/
+theorem joined (geometry : ClosedGeometry cached link) :
+    ∀ index : Fin order.corners.length,
+      (cached.sector (order.corners[(geometry.next index).val]'(geometry.next index).isLt)
+        (link.atVertex (geometry.next index))).corner.left =
+        scale (geometry.factors index)
+          (cached.sector (order.corners[index.val]'index.isLt) (link.atVertex index)).corner.right :=
+  geometry.laws.joined
+
+/-- The retained original cut nonzero. -/
+theorem cutNonzero (geometry : ClosedGeometry cached link) : geometry.cut ≠ ⟨0, 0⟩ :=
+  geometry.laws.cutNonzero
+
+/-- The actual selected sector contains the retained half-open coverage ray. -/
+theorem selectedInside (geometry : ClosedGeometry cached link) :
+    (cached.sector (order.corners[geometry.selected.val]'geometry.selected.isLt)
+      (link.atVertex geometry.selected)).Contains geometry.cut :=
+  geometry.laws.selectedInside
+
+/-- The original half-open cut coverage is unique in the same link word. -/
+theorem unique (geometry : ClosedGeometry cached link) :
+    ∀ index : Fin order.corners.length,
+      (cached.sector (order.corners[index.val]'index.isLt) (link.atVertex index)).Contains geometry.cut →
+        index = geometry.selected :=
+  geometry.laws.unique
+
+end ClosedGeometry
 
 set_option genInjectivity false in
 /-- Actual closed-link geometry and a literal defect head retain one shared physical source input.
@@ -1148,34 +1271,9 @@ structure ClosedInputs where
   /-- The independent original final vertex defect or boundary half-unit head. -/
   halfUnit : CoherentNamed
   /-- The final defect or boundary unit has its own retained twice-half controller. -/
-  twiceHalf : NamedEquivalent (CoherentNamed.add halfUnit halfUnit).name sources.physicalPeriod.1.name
-  /-- The original link order is closed. -/
-  closed : order.closed = true
-  /-- The original bounded predecessor permutation indices. -/
-  next : Fin order.corners.length → Fin order.corners.length
-  /-- The actual checked predecessor map selects those same original link occurrences. -/
-  nextOriginal : ∀ index : Fin order.corners.length, checked.predecessor (order.corners[index.val]'index.isLt) =
-        some (order.corners[(next index).val]'(next index).isLt)
-  /-- The retained original factors. -/
-  factors : Fin order.corners.length → Rational
-  /-- The retained original factor positive. -/
-  factorPositive : ∀ index, 0 < factors index
-  /-- Genuine positive ray meetings of the same original common-chart sectors. -/
-  joined : ∀ index : Fin order.corners.length,
-        (cached.sector (order.corners[(next index).val]'(next index).isLt) (link.atVertex (next index))).corner.left =
-          scale (factors index)
-            (cached.sector (order.corners[index.val]'index.isLt) (link.atVertex index)).corner.right
-  /-- The retained original cut. -/
-  cut : Point Rational
-  /-- The retained original cut nonzero. -/
-  cutNonzero : cut ≠ ⟨0, 0⟩
-  /-- The retained original selected. -/
-  selected : Fin order.corners.length
-  /-- The actual selected sector contains the retained half-open coverage ray. -/
-  selectedInside : (cached.sector (order.corners[selected.val]'selected.isLt) (link.atVertex selected)).Contains cut
-  /-- The original half-open cut coverage is unique in the same link word. -/
-  unique : ∀ index : Fin order.corners.length,
-        (cached.sector (order.corners[index.val]'index.isLt) (link.atVertex index)).Contains cut → index = selected
+  twiceHalf : NamedEquivalent (CoherentNamed.add halfUnit halfUnit).name sources.periodHead.name
+  /-- The retained closed-link predecessor order, positive ray meetings and unique half-open cut coverage. -/
+  geometry : ClosedGeometry cached link
   /-- The original retained closed-vertex defect head. -/
   defectHead : CoherentNamed
   /-- The literal two-half-units minus original corner-whole construction equation. -/
@@ -1183,21 +1281,8 @@ structure ClosedInputs where
     (Additive.Multiple.intMultiple 2 halfUnit) (CoherentNamed.neg sources.cornerWhole)
 
 set_option genInjectivity false in
-/-- Actual open-fan geometry and signed endpoint source caches retain one shared physical source input.
-
-The reversed original link word retains genuine positive meetings and
-half-open coverage. Original opening, inverse, zero and half observations
-keep the true endpoint opening, reflex and coincident cases, and its
-computed complete-turn correction. The boundary head stores only its
-literal subtraction equation, never a desired source comparison.
--/
-structure OpenInputs where
-  /-- The same complete shared source inputs over this original Column and link. -/
-  sources : PhysicalInputs cached link
-  /-- The independent original final vertex defect or boundary half-unit head. -/
-  halfUnit : CoherentNamed
-  /-- The final defect or boundary unit has its own retained twice-half controller. -/
-  twiceHalf : NamedEquivalent (CoherentNamed.add halfUnit halfUnit).name sources.physicalPeriod.1.name
+/-- Retained open-fan word ordering, positive ray meetings and unique half-open coverage. -/
+structure OpenGeometry where
   /-- The retained original count. -/
   count : Nat
   /-- The retained original items. -/
@@ -1227,19 +1312,44 @@ structure OpenInputs where
         (cached.sector (order.corners[index.val]'index.isLt) (link.atVertex index)).Contains
           (cached.sector (order.corners[(items 0).val]'(items 0).isLt) (link.atVertex (items 0))).corner.left →
             index = selected
+
+set_option genInjectivity false in
+/-- Retained common-chart opening, zero, half, full, inverse and boundary turn observations for an open link. -/
+structure OpenBoundaryTurns (sources : PhysicalInputs cached link) where
   /-- The original complete source observation of the actual endpoint opening and correction. -/
   openingObservation : sources.ObservedTurn (cached.opening link)
   /-- The original complete zero-turn observation in that same source bank. -/
-  zero : sources.ObservedTurn (Lifted.zero sources.canonical.positive)
+  zero : sources.ObservedTurn (Lifted.zero sources.sectors.common.canonical.positive)
   /-- The original complete half-turn observation in the same common-chart bank. -/
-  boundaryHalf : sources.ObservedTurn (Lifted.halfTurn sources.canonical.positive)
+  boundaryHalf : sources.ObservedTurn (Lifted.halfTurn sources.sectors.common.canonical.positive)
   /-- The original complete full-turn observation in that same common-chart bank. -/
-  boundaryFull : sources.ObservedTurn (Lifted.integerTurns sources.canonical.positive 1)
+  boundaryFull : sources.ObservedTurn (Lifted.integerTurns sources.sectors.common.canonical.positive 1)
   /-- The original complete inverse-opening observation, including its signed winding. -/
   negativeOpening : sources.ObservedTurn (cached.opening link).inverse
   /-- The original complete signed half-minus-opening observation. -/
-  boundary : sources.ObservedTurn (Lifted.compose (Lifted.halfTurn sources.canonical.positive)
+  boundary : sources.ObservedTurn (Lifted.compose (Lifted.halfTurn sources.sectors.common.canonical.positive)
         (cached.opening link).inverse)
+
+set_option genInjectivity false in
+/-- Actual open-fan geometry and signed endpoint source caches retain one shared physical source input.
+
+The reversed original link word retains genuine positive meetings and
+half-open coverage. Original opening, inverse, zero and half observations
+keep the true endpoint opening, reflex and coincident cases, and its
+computed complete-turn correction. The boundary head stores only its
+literal subtraction equation, never a desired source comparison.
+-/
+structure OpenInputs where
+  /-- The same complete shared source inputs over this original Column and link. -/
+  sources : PhysicalInputs cached link
+  /-- The independent original final vertex defect or boundary half-unit head. -/
+  halfUnit : CoherentNamed
+  /-- The final defect or boundary unit has its own retained twice-half controller. -/
+  twiceHalf : NamedEquivalent (CoherentNamed.add halfUnit halfUnit).name sources.periodHead.name
+  /-- The retained open-fan word ordering, positive ray meetings and unique half-open coverage. -/
+  geometry : OpenGeometry cached link
+  /-- The retained common-chart opening and signed half-minus-opening turn observations. -/
+  turns : OpenBoundaryTurns cached link sources
   /-- The same original half-minus-corner-whole boundary head. -/
   boundaryHead : CoherentNamed
   /-- The literal original subtraction equation of that same boundary head. -/
@@ -1252,50 +1362,79 @@ variable {cached link}
 /-- Derive the original closed corner whole's period meaning from its actual retained inputs. -/
 @[noinline] def corner_period (input : ClosedInputs cached link) :
     NamedEquivalent input.sources.cornerWhole.name input.sources.periodHead.name :=
+  let s := input.sources
+  let g := input.geometry
+  let sectors := s.sectors
+  let corners := sectors.corners
+  let physicalCorners := s.physicalCorners
   closed_physical_sources
     (cached := cached) (link := link)
-    (closed := input.closed) (next := input.next)
-    (nextOriginal := input.nextOriginal) (factors := input.factors)
-    (factorPositive := input.factorPositive) (joined := input.joined)
-    (cut := input.cut) (cutNonzero := input.cutNonzero)
-    (selected := input.selected) (selectedInside := input.selectedInside)
-    (unique := input.unique) (nativeCanonical := input.sources.nativeCanonical)
-    (nativeWord := input.sources.nativeWord) (nativeComparison := input.sources.nativeComparison)
-    (nativeOutputs := input.sources.nativeOutputs) (nativePeriod := input.sources.nativePeriod)
-    (nativeDenominator := input.sources.nativeDenominator) (nativeObserved := input.sources.nativeObserved)
-    (canonical := input.sources.canonical) (originalWord := input.sources.originalWord)
-    (comparison := input.sources.comparison) (outputs := input.sources.outputs)
-    (period := input.sources.period) (denominator := input.sources.denominator)
-    (observed := input.sources.observed) (images := input.sources.images)
-    (prefixes := input.sources.prefixes) (quarterWord := input.sources.quarterWord)
-    (quarterWordOriginal := input.sources.quarterWordOriginal) (prefixWords := input.sources.prefixWords)
-    (prefixWordsOriginal := input.sources.prefixWordsOriginal) (tails := input.sources.tails)
-    (diagonalForm := input.sources.diagonalForm) (diagonal := input.sources.diagonal)
-    (quarters := input.sources.quarters) (periodProgram := input.sources.periodProgram)
-    (periodOriginal := input.sources.periodOriginal) (whole := input.sources.whole)
-    (commonWhole := input.sources.commonWhole) (wholeOriginal := input.sources.wholeOriginal)
-    (commonWholeOriginal := input.sources.commonWholeOriginal) (physicalParameter := input.sources.physicalParameter)
-    (physicalCanonical := input.sources.physicalCanonical) (physicalWord := input.sources.physicalWord)
-    (physicalComparison := input.sources.physicalComparison) (physicalOutputs := input.sources.physicalOutputs)
-    (physicalPeriod := input.sources.physicalPeriod) (physicalDenominator := input.sources.physicalDenominator)
-    (changes := input.sources.changes) (changePositive := input.sources.changePositive)
-    (axes := input.sources.axes) (frames := input.sources.frames)
-    (edges := input.sources.edges) (scans := input.sources.scans)
-    (starts := input.sources.starts) (stops := input.sources.stops)
-    (clearings := input.sources.clearings) (clearingPositive := input.sources.clearingPositive)
-    (framedValues := input.sources.framedValues) (first := input.sources.first)
-    (motion := input.sources.motion) (product := input.sources.product)
-    (corner := input.sources.corner) (half := input.sources.half)
-    (full := input.sources.full) (programs := input.sources.programs)
-    (observations := input.sources.observations) (quotients := input.sources.quotients)
-    (readings := input.sources.readings) (halfUnits := input.sources.halfUnits)
-    (heads := input.sources.heads) (twiceHalves := input.sources.twiceHalves)
-    (headOriginal := input.sources.headOriginal) (physicalForm := input.sources.physicalForm)
-    (physicalDiagonal := input.sources.physicalDiagonal) (physicalQuarters := input.sources.physicalQuarters)
-    (physicalPeriodProgram := input.sources.physicalPeriodProgram)
-    (physicalPeriodOriginal := input.sources.physicalPeriodOriginal)
-    (physicalImages := input.sources.physicalImages) (physicalPrefixes := input.sources.physicalPrefixes)
-    (physicalWhole := input.sources.cornerWhole) (physicalWholeOriginal := input.sources.cornerFold.2.2.property.1)
+    (closed := g.closed) (next := g.next)
+    (nextOriginal := g.nextOriginal) (factors := g.factors)
+    (factorPositive := g.factorPositive) (joined := g.joined)
+    (cut := g.cut) (cutNonzero := g.cutNonzero)
+    (selected := g.selected) (selectedInside := g.selectedInside)
+    (unique := g.unique)
+    (nativeCanonical := fun index => (corners index).nativeBank.canonical)
+    (nativeWord := fun index => (corners index).nativeBank.word)
+    (nativeComparison := fun index => (corners index).nativeBank.comparison)
+    (nativeOutputs := fun index => (corners index).nativeBank.outputs)
+    (nativePeriod := fun index => (corners index).nativeBank.period)
+    (nativeDenominator := fun index => (corners index).nativeBank.denominator)
+    (nativeObserved := fun index => (corners index).nativeObserved)
+    (canonical := sectors.common.canonical) (originalWord := sectors.common.word)
+    (comparison := sectors.common.comparison) (outputs := sectors.common.outputs)
+    (period := sectors.common.period) (denominator := sectors.common.denominator)
+    (observed := fun index => (corners index).observed)
+    (images := fun index => (corners index).images)
+    (prefixes := fun index => (corners index).prefixes)
+    (quarterWord := sectors.wholes.quarterWord)
+    (quarterWordOriginal := sectors.wholes.quarterWordOriginal)
+    (prefixWords := fun index => (corners index).prefixWord)
+    (prefixWordsOriginal := fun index => (corners index).prefixWordOriginal)
+    (tails := sectors.wholes.tails)
+    (diagonalForm := sectors.commonDiagonal.form) (diagonal := sectors.commonDiagonal.diagonal)
+    (quarters := sectors.commonDiagonal.quarters)
+    (periodProgram := sectors.commonDiagonal.periodProgram)
+    (periodOriginal := sectors.commonDiagonal.periodOriginal)
+    (whole := sectors.wholes.whole) (commonWhole := sectors.wholes.commonWhole)
+    (wholeOriginal := sectors.wholes.wholeOriginal)
+    (commonWholeOriginal := sectors.wholes.commonWholeOriginal)
+    (physicalParameter := s.physicalParameter)
+    (physicalCanonical := s.physical.canonical) (physicalWord := s.physical.word)
+    (physicalComparison := s.physical.comparison) (physicalOutputs := s.physical.outputs)
+    (physicalPeriod := s.physical.period) (physicalDenominator := s.physical.denominator)
+    (changes := fun index => (physicalCorners index).frame.change)
+    (changePositive := fun index => (physicalCorners index).frame.changePositive)
+    (axes := fun index => (physicalCorners index).frame.axis)
+    (frames := fun index => (physicalCorners index).frame.frame)
+    (edges := fun index => (physicalCorners index).edge.edge)
+    (scans := fun index => (physicalCorners index).edge.scan)
+    (starts := fun index => (physicalCorners index).edge.start)
+    (stops := fun index => (physicalCorners index).edge.stop)
+    (clearings := fun index => (physicalCorners index).edge.clearing)
+    (clearingPositive := fun index => (physicalCorners index).edge.clearingPositive)
+    (framedValues := fun index => (physicalCorners index).edge.framedValues)
+    (first := fun index => (physicalCorners index).turns.first)
+    (motion := fun index => (physicalCorners index).turns.motion)
+    (product := fun index => (physicalCorners index).turns.product)
+    (corner := fun index => (physicalCorners index).turns.corner)
+    (half := s.referenceTurns.half) (full := s.referenceTurns.full)
+    (programs := fun index => (physicalCorners index).reading.program)
+    (observations := fun index => (physicalCorners index).reading.observation)
+    (quotients := fun index => (physicalCorners index).reading.quotient)
+    (readings := fun index => (physicalCorners index).reading.reading)
+    (halfUnits := fun index => (physicalCorners index).reading.halfUnit)
+    (heads := fun index => (physicalCorners index).reading.head)
+    (twiceHalves := fun index => (physicalCorners index).reading.twiceHalf)
+    (headOriginal := fun index => (physicalCorners index).reading.headOriginal)
+    (physicalForm := s.physicalDiagonal.form) (physicalDiagonal := s.physicalDiagonal.diagonal)
+    (physicalQuarters := s.physicalDiagonal.quarters)
+    (physicalPeriodProgram := s.physicalDiagonal.periodProgram)
+    (physicalPeriodOriginal := s.physicalDiagonal.periodOriginal)
+    (physicalImages := fun index => (physicalCorners index).frame.images)
+    (physicalPrefixes := fun index => (physicalCorners index).frame.prefixes)
+    (physicalWhole := s.cornerWhole) (physicalWholeOriginal := s.cornerFold.value_eq)
 
 /-- The literal closed defect is zero by the same actual corner period and retained twice-half controller. -/
 @[noinline] def defect_zero (input : ClosedInputs cached link) :
@@ -1326,55 +1465,85 @@ variable {cached link}
 /-- Derive the actual half-minus-whole boundary meaning from its retained geometric and signed source inputs. -/
 @[noinline] def boundary_meaning (input : OpenInputs cached link) :
     NamedEquivalent input.boundaryHead.name
-      (CoherentNamed.mul input.sources.periodHead input.boundary.reading).name :=
+      (CoherentNamed.mul input.sources.periodHead input.turns.boundary.reading).name :=
+  let s := input.sources
+  let g := input.geometry
+  let t := input.turns
+  let sectors := s.sectors
+  let corners := sectors.corners
+  let physicalCorners := s.physicalCorners
   open_physical_sources
     (cached := cached) (link := link)
     (halfUnit := input.halfUnit) (twiceHalf := input.twiceHalf)
-    (count := input.count) (items := input.items)
-    (wordOriginal := input.wordOriginal) (factors := input.factors)
-    (factorPositive := input.factorPositive) (joined := input.joined)
-    (selected := input.selected) (selectedMember := input.selectedMember)
-    (selectedInside := input.selectedInside) (unique := input.unique)
-    (openingObservation := input.openingObservation) (zero := input.zero)
-    (boundaryHalf := input.boundaryHalf) (boundaryFull := input.boundaryFull)
-    (negativeOpening := input.negativeOpening) (boundary := input.boundary)
+    (count := g.count) (items := g.items)
+    (wordOriginal := g.wordOriginal) (factors := g.factors)
+    (factorPositive := g.factorPositive) (joined := g.joined)
+    (selected := g.selected) (selectedMember := g.selectedMember)
+    (selectedInside := g.selectedInside) (unique := g.unique)
+    (openingObservation := t.openingObservation) (zero := t.zero)
+    (boundaryHalf := t.boundaryHalf) (boundaryFull := t.boundaryFull)
+    (negativeOpening := t.negativeOpening) (boundary := t.boundary)
     (boundaryHead := input.boundaryHead) (boundaryOriginal := input.boundaryOriginal)
-    (nativeCanonical := input.sources.nativeCanonical) (nativeWord := input.sources.nativeWord)
-    (nativeComparison := input.sources.nativeComparison) (nativeOutputs := input.sources.nativeOutputs)
-    (nativePeriod := input.sources.nativePeriod) (nativeDenominator := input.sources.nativeDenominator)
-    (nativeObserved := input.sources.nativeObserved) (canonical := input.sources.canonical)
-    (originalWord := input.sources.originalWord) (comparison := input.sources.comparison)
-    (outputs := input.sources.outputs) (period := input.sources.period)
-    (denominator := input.sources.denominator) (observed := input.sources.observed)
-    (images := input.sources.images) (prefixes := input.sources.prefixes)
-    (quarterWord := input.sources.quarterWord) (quarterWordOriginal := input.sources.quarterWordOriginal)
-    (prefixWords := input.sources.prefixWords) (prefixWordsOriginal := input.sources.prefixWordsOriginal)
-    (tails := input.sources.tails) (diagonalForm := input.sources.diagonalForm)
-    (diagonal := input.sources.diagonal) (quarters := input.sources.quarters)
-    (periodProgram := input.sources.periodProgram) (periodOriginal := input.sources.periodOriginal)
-    (whole := input.sources.whole) (commonWhole := input.sources.commonWhole)
-    (wholeOriginal := input.sources.wholeOriginal) (commonWholeOriginal := input.sources.commonWholeOriginal)
-    (physicalParameter := input.sources.physicalParameter) (physicalCanonical := input.sources.physicalCanonical)
-    (physicalWord := input.sources.physicalWord) (physicalComparison := input.sources.physicalComparison)
-    (physicalOutputs := input.sources.physicalOutputs) (physicalPeriod := input.sources.physicalPeriod)
-    (physicalDenominator := input.sources.physicalDenominator) (changes := input.sources.changes)
-    (changePositive := input.sources.changePositive) (axes := input.sources.axes)
-    (frames := input.sources.frames) (edges := input.sources.edges)
-    (scans := input.sources.scans) (starts := input.sources.starts)
-    (stops := input.sources.stops) (clearings := input.sources.clearings)
-    (clearingPositive := input.sources.clearingPositive) (framedValues := input.sources.framedValues)
-    (first := input.sources.first) (motion := input.sources.motion)
-    (product := input.sources.product) (corner := input.sources.corner)
-    (half := input.sources.half) (full := input.sources.full)
-    (programs := input.sources.programs) (observations := input.sources.observations)
-    (quotients := input.sources.quotients) (readings := input.sources.readings)
-    (halfUnits := input.sources.halfUnits) (heads := input.sources.heads)
-    (twiceHalves := input.sources.twiceHalves) (headOriginal := input.sources.headOriginal)
-    (physicalForm := input.sources.physicalForm) (physicalDiagonal := input.sources.physicalDiagonal)
-    (physicalQuarters := input.sources.physicalQuarters) (physicalPeriodProgram := input.sources.physicalPeriodProgram)
-    (physicalPeriodOriginal := input.sources.physicalPeriodOriginal) (physicalImages := input.sources.physicalImages)
-    (physicalPrefixes := input.sources.physicalPrefixes) (physicalWhole := input.sources.cornerWhole)
-    (physicalWholeOriginal := input.sources.cornerFold.2.2.property.1)
+    (nativeCanonical := fun index => (corners index).nativeBank.canonical)
+    (nativeWord := fun index => (corners index).nativeBank.word)
+    (nativeComparison := fun index => (corners index).nativeBank.comparison)
+    (nativeOutputs := fun index => (corners index).nativeBank.outputs)
+    (nativePeriod := fun index => (corners index).nativeBank.period)
+    (nativeDenominator := fun index => (corners index).nativeBank.denominator)
+    (nativeObserved := fun index => (corners index).nativeObserved)
+    (canonical := sectors.common.canonical) (originalWord := sectors.common.word)
+    (comparison := sectors.common.comparison) (outputs := sectors.common.outputs)
+    (period := sectors.common.period) (denominator := sectors.common.denominator)
+    (observed := fun index => (corners index).observed)
+    (images := fun index => (corners index).images)
+    (prefixes := fun index => (corners index).prefixes)
+    (quarterWord := sectors.wholes.quarterWord)
+    (quarterWordOriginal := sectors.wholes.quarterWordOriginal)
+    (prefixWords := fun index => (corners index).prefixWord)
+    (prefixWordsOriginal := fun index => (corners index).prefixWordOriginal)
+    (tails := sectors.wholes.tails)
+    (diagonalForm := sectors.commonDiagonal.form) (diagonal := sectors.commonDiagonal.diagonal)
+    (quarters := sectors.commonDiagonal.quarters)
+    (periodProgram := sectors.commonDiagonal.periodProgram)
+    (periodOriginal := sectors.commonDiagonal.periodOriginal)
+    (whole := sectors.wholes.whole) (commonWhole := sectors.wholes.commonWhole)
+    (wholeOriginal := sectors.wholes.wholeOriginal)
+    (commonWholeOriginal := sectors.wholes.commonWholeOriginal)
+    (physicalParameter := s.physicalParameter)
+    (physicalCanonical := s.physical.canonical) (physicalWord := s.physical.word)
+    (physicalComparison := s.physical.comparison) (physicalOutputs := s.physical.outputs)
+    (physicalPeriod := s.physical.period) (physicalDenominator := s.physical.denominator)
+    (changes := fun index => (physicalCorners index).frame.change)
+    (changePositive := fun index => (physicalCorners index).frame.changePositive)
+    (axes := fun index => (physicalCorners index).frame.axis)
+    (frames := fun index => (physicalCorners index).frame.frame)
+    (edges := fun index => (physicalCorners index).edge.edge)
+    (scans := fun index => (physicalCorners index).edge.scan)
+    (starts := fun index => (physicalCorners index).edge.start)
+    (stops := fun index => (physicalCorners index).edge.stop)
+    (clearings := fun index => (physicalCorners index).edge.clearing)
+    (clearingPositive := fun index => (physicalCorners index).edge.clearingPositive)
+    (framedValues := fun index => (physicalCorners index).edge.framedValues)
+    (first := fun index => (physicalCorners index).turns.first)
+    (motion := fun index => (physicalCorners index).turns.motion)
+    (product := fun index => (physicalCorners index).turns.product)
+    (corner := fun index => (physicalCorners index).turns.corner)
+    (half := s.referenceTurns.half) (full := s.referenceTurns.full)
+    (programs := fun index => (physicalCorners index).reading.program)
+    (observations := fun index => (physicalCorners index).reading.observation)
+    (quotients := fun index => (physicalCorners index).reading.quotient)
+    (readings := fun index => (physicalCorners index).reading.reading)
+    (halfUnits := fun index => (physicalCorners index).reading.halfUnit)
+    (heads := fun index => (physicalCorners index).reading.head)
+    (twiceHalves := fun index => (physicalCorners index).reading.twiceHalf)
+    (headOriginal := fun index => (physicalCorners index).reading.headOriginal)
+    (physicalForm := s.physicalDiagonal.form) (physicalDiagonal := s.physicalDiagonal.diagonal)
+    (physicalQuarters := s.physicalDiagonal.quarters)
+    (physicalPeriodProgram := s.physicalDiagonal.periodProgram)
+    (physicalPeriodOriginal := s.physicalDiagonal.periodOriginal)
+    (physicalImages := fun index => (physicalCorners index).frame.images)
+    (physicalPrefixes := fun index => (physicalCorners index).frame.prefixes)
+    (physicalWhole := s.cornerWhole) (physicalWholeOriginal := s.cornerFold.value_eq)
 
 /-- The same actual boundary source interprets an original literal unit-weight-one defect head.
 
@@ -1386,7 +1555,7 @@ constructed.
 @[noinline] def defect_meaning (input : OpenInputs cached link) (head : CoherentNamed)
     (original : head = CoherentNamed.add (Additive.Multiple.intMultiple 1 input.halfUnit)
       (CoherentNamed.neg input.sources.cornerWhole)) :
-    NamedEquivalent head.name (CoherentNamed.mul input.sources.periodHead input.boundary.reading).name := by
+    NamedEquivalent head.name (CoherentNamed.mul input.sources.periodHead input.turns.boundary.reading).name := by
   have trimmed : NamedEquivalent (Additive.Multiple.intMultiple 1 input.halfUnit).name
       input.halfUnit.name := Add.coherentAdd_zero_right input.halfUnit
   have compared : NamedEquivalent
@@ -1397,7 +1566,7 @@ constructed.
         (CoherentNamed.neg input.sources.cornerWhole)).name target.name) input.boundaryOriginal)
       (Sum.Congruence.coherentAdd_respects _ _ _ _ trimmed (NamedEquivalent.refl _))
   exact Eq.mpr (congrArg (fun retained : CoherentNamed => NamedEquivalent retained.name
-    (CoherentNamed.mul input.sources.periodHead input.boundary.reading).name) original)
+    (CoherentNamed.mul input.sources.periodHead input.turns.boundary.reading).name) original)
       (compared.trans input.boundary_meaning)
 
 end OpenInputs
@@ -1467,7 +1636,7 @@ the original corner whole, programmes and observations are unchanged.
   have units := half_equivalent input half period twice periods
   cases input with
   | inl retained =>
-      have weight : (if order.closed then (2 : Int) else 1) = 2 := by rewrite [retained.closed]; rfl
+      have weight : (if order.closed then (2 : Int) else 1) = 2 := by rewrite [retained.geometry.closed]; rfl
       have actualOriginal : head = CoherentNamed.add (Additive.Multiple.intMultiple 2 half)
           (CoherentNamed.neg retained.sources.cornerWhole) :=
         original.trans (congrArg (fun count : Int => CoherentNamed.add
@@ -1548,9 +1717,9 @@ are retained; no observation or fold is constructed again.
       (family vertex).sources.cornerView) = (orders vertex).corners.map views :=
     Basic.map_ofFn.trans ((Basic.ofFn_congr (viewOriginal vertex)).trans
       (Basic.map_ofFn.symm.trans (congrArg (List.map views) occurrences)))
-  exact ⟨retained.1, retained.2.1, ⟨retained.2.2.val,
-    retained.2.2.property.1.trans (congrArg Additive.Sum.sumList headList),
-    retained.2.2.property.2.trans (congrArg Additive.Sum.geometricList viewList)⟩⟩
+  exact ⟨retained.value, retained.geometric, retained.relation,
+    retained.value_eq.trans (congrArg Additive.Sum.sumList headList),
+    retained.geometric_eq.trans (congrArg Additive.Sum.geometricList viewList)⟩
 
 /-- Occurrence-order adoption retains the original whole head, geometric cache and comparison controller. -/
 theorem cornerFold_original (family : Family cached surface)
@@ -1560,10 +1729,11 @@ theorem cornerFold_original (family : Family cached surface)
     (viewOriginal : ∀ vertex (index : Fin (orders vertex).corners.length),
       (family vertex).sources.cornerView index = views ((orders vertex).corners[index.val]'index.isLt))
     (vertex : Fin vertexCount) :
-    (cornerFold family heads views headOriginal viewOriginal vertex).1 = (family vertex).sources.cornerWhole ∧
-      (cornerFold family heads views headOriginal viewOriginal vertex).2.1 = (family vertex).sources.fold.2.1 ∧
-      HEq (cornerFold family heads views headOriginal viewOriginal vertex).2.2.val
-        (family vertex).sources.fold.2.2.val := by exact ⟨rfl, rfl, HEq.rfl⟩
+    (cornerFold family heads views headOriginal viewOriginal vertex).value = (family vertex).sources.cornerWhole ∧
+      (cornerFold family heads views headOriginal viewOriginal vertex).geometric =
+        (family vertex).sources.fold.geometric ∧
+      HEq (cornerFold family heads views headOriginal viewOriginal vertex).relation
+        (family vertex).sources.fold.relation := by exact ⟨rfl, rfl, HEq.rfl⟩
 
 /-- Exact common-unit defect heads retain the same original corner wholes at every manifold vertex. -/
 abbrev Defects (family : Family cached surface) (half : CoherentNamed) :=
@@ -1609,13 +1779,13 @@ original observations remain operands of the existing finite sum law.
     (defects : Additive.Sum.ObservedFold heads.val defectViews (List.ofFn fun vertex : Fin vertexCount => vertex))
     (boundary : Additive.Sum.ObservedFold (fun vertex => (family vertex).boundaryHead) boundaryViews
       (List.ofFn fun vertex : Fin vertexCount => vertex)) :
-    NamedEquivalent defects.1.name boundary.1.name :=
+    NamedEquivalent defects.value.name boundary.value.name :=
   (Additive.Sum.scaled_ofObservations (fun vertex => (family vertex).boundaryHead) heads.val
     (CoherentNamed.Coherence.exact 1) (fun vertex =>
       (defect family half period twice periods heads vertex).trans
         (Mul.coherentMul_one_left (family vertex).boundaryHead).symm)
-    (List.ofFn fun vertex : Fin vertexCount => vertex) boundary.1 defects.1
-    boundary.2.2.property.1 defects.2.2.property.1).trans (Mul.coherentMul_one_left boundary.1)
+    (List.ofFn fun vertex : Fin vertexCount => vertex) boundary.value defects.value
+    boundary.value_eq defects.value_eq).trans (Mul.coherentMul_one_left boundary.value)
 
 end Manifold
 

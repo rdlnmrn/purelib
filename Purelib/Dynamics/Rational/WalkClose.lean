@@ -1,8 +1,8 @@
 module
 
-public import Purelib.Data.Function.Iterate
+import Purelib.Data.Function.Iterate
 public import Purelib.Data.Rat.Interval.Basic
-public import Purelib.Data.Rat.Interval.Width
+import Purelib.Data.Rat.Interval.Width
 public import Purelib.Dynamics.Interval.Sharkovsky.PermGraph
 public import Purelib.Dynamics.Rational.BracketCycle
 public import Purelib.Dynamics.Rational.Covering
@@ -300,22 +300,22 @@ def stepPullback {P : CoordinatePolynomial} {m : Nat} (bc : RatBracketCycle P m)
     have hpr_le : bc.sample k0 (bc.perm r) ≤ (bc.level k0 v.castSucc).upper := by
       by_cases heq : (bc.perm r).val = v.val
       · have hE : bc.perm r = v.castSucc := Fin.ext heq
-        rw [hE]; exact (bc.sample_mem k0 v.castSucc).2
+        rw [hE]; exact (bc.laws.sample_mem k0 v.castSucc).2
       · have hlt := bc.level_strict_of_lt k0 (i := bc.perm r) (j := v.castSucc)
           (by change (bc.perm r).val < v.val; omega0)
-        exact ((bc.sample_mem k0 _).2.trans hlt.le).trans (bc.level k0 v.castSucc).valid
+        exact ((bc.laws.sample_mem k0 _).2.trans hlt.le).trans (bc.level k0 v.castSucc).valid
     have hup : (bc.level k0 v.castSucc).upper ≤ G1.lower + (bc.level k0 v.castSucc).width :=
       level_upper_le_add_width bc k1 k0 v.castSucc
     have hPx_samp : P.eval (bc.sample k0 r) ≤ bc.sample k0 (bc.perm r) + bc.err k0 :=
-      le_add_of_sub_le ((sub_le_absDiff _ _).trans (bc.sample_step k0 r))
+      le_add_of_sub_le ((sub_le_absDiff _ _).trans (bc.laws.sample_step k0 r))
     have hx_hull : bc.hull.Contains x :=
       ⟨(bc.level_refines_hull k0 r).1.trans hx.1, hx.2.trans (bc.level_refines_hull k0 r).2⟩
     have hs_hull : bc.hull.Contains (bc.sample k0 r) :=
-      ⟨(bc.level_refines_hull k0 r).1.trans (bc.sample_mem k0 r).1,
-       (bc.sample_mem k0 r).2.trans (bc.level_refines_hull k0 r).2⟩
+      ⟨(bc.level_refines_hull k0 r).1.trans (bc.laws.sample_mem k0 r).1,
+       (bc.laws.sample_mem k0 r).2.trans (bc.level_refines_hull k0 r).2⟩
     have hlip : P.eval x - P.eval (bc.sample k0 r) ≤ MP * (bc.level k0 r).width :=
       (sub_le_absDiff _ _).trans ((absDiff_eval_le P bc.hull hx_hull hs_hull).trans
-        (Arithmetic.mul_le_mul_of_nonneg_left_direct (absDiff_le_width hx (bc.sample_mem k0 r)) hMPpos.le))
+        (Arithmetic.mul_le_mul_of_nonneg_left_direct (absDiff_le_width hx (bc.laws.sample_mem k0 r)) hMPpos.le))
     have h1 : P.eval x ≤ G1.lower + ((bc.level k0 v.castSucc).width + bc.err k0 + MP * (bc.level k0 r).width) := by
       have ha := le_add_of_sub_le hlip
       have hb : P.eval (bc.sample k0 r) + MP * (bc.level k0 r).width ≤
@@ -341,14 +341,15 @@ def stepPullback {P : CoordinatePolynomial} {m : Nat} (bc : RatBracketCycle P m)
     have hpr_ge : (bc.level k0 v.succ).lower ≤ bc.sample k0 (bc.perm r) := by
       by_cases heq : (bc.perm r).val = v.val + 1
       · have hE : bc.perm r = v.succ := Fin.ext heq
-        rw [hE]; exact (bc.sample_mem k0 v.succ).1
+        rw [hE]; exact (bc.laws.sample_mem k0 v.succ).1
       · have hlt := bc.level_strict_of_lt k0 (i := v.succ) (j := bc.perm r)
           (by change v.val + 1 < (bc.perm r).val; omega0)
-        exact ((bc.level k0 v.succ).valid.trans hlt.le).trans (bc.sample_mem k0 _).1
+        exact ((bc.level k0 v.succ).valid.trans hlt.le).trans (bc.laws.sample_mem k0 _).1
     have hlo : G1.upper - (bc.level k0 v.succ).width ≤ (bc.level k0 v.succ).lower :=
       level_lower_sub_width_le bc k1 k0 v.succ
     have hPx_samp : bc.sample k0 (bc.perm r) - bc.err k0 ≤ P.eval (bc.sample k0 r) := by
-      have h := (sub_le_absDiff_rev (P.eval (bc.sample k0 r)) (bc.sample k0 (bc.perm r))).trans (bc.sample_step k0 r)
+      have h :=
+        (sub_le_absDiff_rev (P.eval (bc.sample k0 r)) (bc.sample k0 (bc.perm r))).trans (bc.laws.sample_step k0 r)
       have h1 := Arithmetic.add_le_add_right_direct h (P.eval (bc.sample k0 r) - bc.err k0)
       have hl : bc.sample k0 (bc.perm r) - P.eval (bc.sample k0 r) + (P.eval (bc.sample k0 r) - bc.err k0) =
           bc.sample k0 (bc.perm r) - bc.err k0 := by ring1
@@ -357,11 +358,11 @@ def stepPullback {P : CoordinatePolynomial} {m : Nat} (bc : RatBracketCycle P m)
     have hx_hull : bc.hull.Contains x :=
       ⟨(bc.level_refines_hull k0 r).1.trans hx.1, hx.2.trans (bc.level_refines_hull k0 r).2⟩
     have hs_hull : bc.hull.Contains (bc.sample k0 r) :=
-      ⟨(bc.level_refines_hull k0 r).1.trans (bc.sample_mem k0 r).1,
-       (bc.sample_mem k0 r).2.trans (bc.level_refines_hull k0 r).2⟩
+      ⟨(bc.level_refines_hull k0 r).1.trans (bc.laws.sample_mem k0 r).1,
+       (bc.laws.sample_mem k0 r).2.trans (bc.level_refines_hull k0 r).2⟩
     have hlip : P.eval (bc.sample k0 r) - P.eval x ≤ MP * (bc.level k0 r).width :=
       (sub_le_absDiff_rev _ _).trans ((absDiff_eval_le P bc.hull hx_hull hs_hull).trans
-        (Arithmetic.mul_le_mul_of_nonneg_left_direct (absDiff_le_width hx (bc.sample_mem k0 r)) hMPpos.le))
+        (Arithmetic.mul_le_mul_of_nonneg_left_direct (absDiff_le_width hx (bc.laws.sample_mem k0 r)) hMPpos.le))
     have h1 : G1.upper - ((bc.level k0 v.succ).width + bc.err k0 + MP * (bc.level k0 r).width) ≤ P.eval x := by
       have hA : G1.upper - (bc.level k0 v.succ).width - bc.err k0 ≤ P.eval (bc.sample k0 r) :=
         (Arithmetic.add_le_add_right_direct (hlo.trans hpr_ge) (-bc.err k0)).trans hPx_samp
@@ -392,23 +393,23 @@ def stepPullback {P : CoordinatePolynomial} {m : Nat} (bc : RatBracketCycle P m)
     exact lt_of_lt_of_le hltG h1
   have hSpanPos : 0 < (bc.spanInterval k0 u).width :=
     (Basic.lt_iff_zero_lt_sub _ _).mp
-      (lt_of_le_of_lt (bc.sample_mem k0 u.castSucc).2
+      (lt_of_le_of_lt (bc.laws.sample_mem k0 u.castSucc).2
         (lt_of_lt_of_le (bc.level_strict_of_lt k0 (i := u.castSucc) (j := u.succ) (Nat.lt_succ_self _))
-          (bc.sample_mem k0 u.succ).1))
+          (bc.laws.sample_mem k0 u.succ).1))
   have hBnd := bounds_of_permAdj bc.perm hadj
   unfold edgeOrientation
   by_cases hInc : (bc.perm u.castSucc).val ≤ v.val ∧ v.val + 1 ≤ (bc.perm u.succ).val
   · rw [ite_eq_left hInc]
     have hCov : RatCover P .inc (bc.spanInterval k0 u) G_inner :=
-      ⟨(hMapBelow u.castSucc hInc.1 (bc.sample k0 u.castSucc) (bc.sample_mem k0 u.castSucc)).le,
-       (hMapAbove u.succ hInc.2 (bc.sample k0 u.succ) (bc.sample_mem k0 u.succ)).le⟩
+      ⟨(hMapBelow u.castSucc hInc.1 (bc.sample k0 u.castSucc) (bc.laws.sample_mem k0 u.castSucc)).le,
+       (hMapAbove u.succ hInc.2 (bc.sample k0 u.succ) (bc.laws.sample_mem k0 u.succ)).le⟩
     let st := pullbackStep P .inc (bc.spanInterval k0 u) G_inner K hSpanPos hCov hK_in_Ginner
     have hInGap : InteriorSub (bc.gapInterval k0 u) st.sub := by
       refine ⟨?_, st.interior.2.1, ?_⟩
       · by_cases hle : st.sub.lower ≤ (bc.level k0 u.castSucc).upper
         · exfalso
           have hmem : (bc.level k0 u.castSucc).Contains st.sub.lower :=
-            ⟨(bc.sample_mem k0 u.castSucc).1.trans st.interior.1.le, hle⟩
+            ⟨(bc.laws.sample_mem k0 u.castSucc).1.trans st.interior.1.le, hle⟩
           have hlt := hMapBelow u.castSucc hInc.1 st.sub.lower hmem
           have hgt := (st.mapsInto st.sub.lower ⟨le_rfl, st.sub.valid⟩).1
           exact lt_irrefl _ (hlt.trans hgt)
@@ -416,7 +417,7 @@ def stepPullback {P : CoordinatePolynomial} {m : Nat} (bc : RatBracketCycle P m)
       · by_cases hge : (bc.level k0 u.succ).lower ≤ st.sub.upper
         · exfalso
           have hmem : (bc.level k0 u.succ).Contains st.sub.upper :=
-            ⟨hge, st.interior.2.2.le.trans (bc.sample_mem k0 u.succ).2⟩
+            ⟨hge, st.interior.2.2.le.trans (bc.laws.sample_mem k0 u.succ).2⟩
           have hgt := hMapAbove u.succ hInc.2 st.sub.upper hmem
           have hlt := (st.mapsInto st.sub.upper ⟨st.sub.valid, le_rfl⟩).2
           exact lt_irrefl _ (hgt.trans hlt)
@@ -437,15 +438,15 @@ def stepPullback {P : CoordinatePolynomial} {m : Nat} (bc : RatBracketCycle P m)
       · exact False.elim (hInc h1)
       · exact h2
     have hCov : RatCover P .dec (bc.spanInterval k0 u) G_inner :=
-      ⟨(hMapBelow u.succ hDec.1 (bc.sample k0 u.succ) (bc.sample_mem k0 u.succ)).le,
-       (hMapAbove u.castSucc hDec.2 (bc.sample k0 u.castSucc) (bc.sample_mem k0 u.castSucc)).le⟩
+      ⟨(hMapBelow u.succ hDec.1 (bc.sample k0 u.succ) (bc.laws.sample_mem k0 u.succ)).le,
+       (hMapAbove u.castSucc hDec.2 (bc.sample k0 u.castSucc) (bc.laws.sample_mem k0 u.castSucc)).le⟩
     let st := pullbackStep P .dec (bc.spanInterval k0 u) G_inner K hSpanPos hCov hK_in_Ginner
     have hInGap : InteriorSub (bc.gapInterval k0 u) st.sub := by
       refine ⟨?_, st.interior.2.1, ?_⟩
       · by_cases hle : st.sub.lower ≤ (bc.level k0 u.castSucc).upper
         · exfalso
           have hmem : (bc.level k0 u.castSucc).Contains st.sub.lower :=
-            ⟨(bc.sample_mem k0 u.castSucc).1.trans st.interior.1.le, hle⟩
+            ⟨(bc.laws.sample_mem k0 u.castSucc).1.trans st.interior.1.le, hle⟩
           have hgt := hMapAbove u.castSucc hDec.2 st.sub.lower hmem
           have hlt := (st.mapsInto st.sub.lower ⟨le_rfl, st.sub.valid⟩).2
           exact lt_irrefl _ (hgt.trans hlt)
@@ -453,7 +454,7 @@ def stepPullback {P : CoordinatePolynomial} {m : Nat} (bc : RatBracketCycle P m)
       · by_cases hge : (bc.level k0 u.succ).lower ≤ st.sub.upper
         · exfalso
           have hmem : (bc.level k0 u.succ).Contains st.sub.upper :=
-            ⟨hge, st.interior.2.2.le.trans (bc.sample_mem k0 u.succ).2⟩
+            ⟨hge, st.interior.2.2.le.trans (bc.laws.sample_mem k0 u.succ).2⟩
           have hlt := hMapBelow u.succ hDec.1 st.sub.upper hmem
           have hgt := (st.mapsInto st.sub.upper ⟨st.sub.valid, le_rfl⟩).1
           exact lt_irrefl _ (hlt.trans hgt)
@@ -1515,8 +1516,8 @@ def closeLongCycle {P : CoordinatePolynomial} {m n : Nat} (hm3 : 3 ≤ m) (hnGt 
           ¬ (absDiff y (bc.sample kEnd r) ≤ 2 * delta) := fun y hy r hr hnear => by
         have hyHull : bc.hull.Contains y := ⟨hSubHull.1.trans hy.1, hy.2.trans hSubHull.2⟩
         have hsHull : bc.hull.Contains (bc.sample kEnd r) :=
-          ⟨(bc.level_refines_hull kEnd r).1.trans (bc.sample_mem kEnd r).1,
-           (bc.sample_mem kEnd r).2.trans (bc.level_refines_hull kEnd r).2⟩
+          ⟨(bc.level_refines_hull kEnd r).1.trans (bc.laws.sample_mem kEnd r).1,
+           (bc.laws.sample_mem kEnd r).2.trans (bc.level_refines_hull kEnd r).2⟩
         have hyB : B.Contains y :=
           ⟨(Basic.min_le_left _ _).trans hyHull.1, hyHull.2.trans (Basic.le_max_left _ _)⟩
         have hsB : B.Contains (bc.sample kEnd r) :=
@@ -1536,7 +1537,7 @@ def closeLongCycle {P : CoordinatePolynomial} {m n : Nat} (hm3 : 3 ≤ m) (hnGt 
                   (lt_of_lt_of_le (by decide : (0 : Rational) < 1) hM1ge1).le)).trans
                 (Arithmetic.mul_le_mul_of_nonneg_right_direct hM1le (Arithmetic.mul_pos_direct (by decide) cm.2.1).le)
             have h2 : absDiff (P.eval (bc.sample kEnd r)) (bc.sample kEnd (bc.perm r)) ≤ delta :=
-              (bc.sample_step kEnd r).trans hkEndErr.le
+              (bc.laws.sample_step kEnd r).trans hkEndErr.le
             have hle : Mmax * (2 * delta) + delta ≤ (4 * Mmax + 2) * delta := by
               have hA : 2 * Mmax + 1 ≤ 4 * Mmax + 2 :=
                 Arithmetic.add_le_add_direct
@@ -1548,7 +1549,7 @@ def closeLongCycle {P : CoordinatePolynomial} {m n : Nat} (hm3 : 3 ≤ m) (hnGt 
             exact lt_of_le_of_lt ((htri.trans (Arithmetic.add_le_add_direct h1 h2)).trans hle) hDeltaSmall
           exact contradict_of_out_gap hm1 hdist
             (out_of_center_gap bc c hq0 hq1 kEnd (pw.depthAt ⟨1, by omega0⟩)
-              (bc.sample_mem kEnd (bc.perm r)) hgMinLe)
+              (bc.laws.sample_mem kEnd (bc.perm r)) hgMinLe)
         · have hm2 : (bc.gapInterval (pw.depthAt ⟨2, by omega0⟩) c).lower < (iterPoly P 2).eval y ∧
               (iterPoly P 2).eval y < (bc.gapInterval (pw.depthAt ⟨2, by omega0⟩) c).upper := by
             have hbox := pw.mapsIntoBox y hy ⟨2, by omega0⟩
@@ -1573,7 +1574,7 @@ def closeLongCycle {P : CoordinatePolynomial} {m n : Nat} (hm3 : 3 ≤ m) (hnGt 
                 exact ⟨(Basic.min_le_right _ _).trans hm.1, hm.2.trans (Basic.le_max_right _ _)⟩
               have hPmB : B.Contains (bc.sample kEnd (bc.perm r)) := by
                 have r1 := bc.level_refines_hull kEnd (bc.perm r)
-                have m1 := bc.sample_mem kEnd (bc.perm r)
+                have m1 := bc.laws.sample_mem kEnd (bc.perm r)
                 exact ⟨(Basic.min_le_left _ _).trans (r1.1.trans m1.1),
                        (m1.2.trans r1.2).trans (Basic.le_max_left _ _)⟩
               have ht2 := absDiff_triangle
@@ -1584,11 +1585,11 @@ def closeLongCycle {P : CoordinatePolynomial} {m n : Nat} (hm3 : 3 ≤ m) (hnGt 
                   Mmax * delta :=
                 ((absDiff_eval_le P B hPsB hPmB).trans
                   (Arithmetic.mul_le_mul_of_nonneg_left_direct
-                    ((bc.sample_step kEnd r).trans hkEndErr.le)
+                    ((bc.laws.sample_step kEnd r).trans hkEndErr.le)
                     (lt_of_lt_of_le (by decide : (0 : Rational) < 1) hM1ge1).le)).trans
                   (Arithmetic.mul_le_mul_of_nonneg_right_direct hM1le cm.2.1.le)
               have hB : absDiff (P.eval (bc.sample kEnd (bc.perm r))) (bc.sample kEnd (bc.perm (bc.perm r))) ≤ delta :=
-                (bc.sample_step kEnd (bc.perm r)).trans hkEndErr.le
+                (bc.laws.sample_step kEnd (bc.perm r)).trans hkEndErr.le
               have hs := ht2.trans (Arithmetic.add_le_add_direct hA hB)
               have hr : Mmax * delta + delta = (Mmax + 1) * delta := by ring1
               rw [hr] at hs; exact hs
@@ -1603,7 +1604,7 @@ def closeLongCycle {P : CoordinatePolynomial} {m n : Nat} (hm3 : 3 ≤ m) (hnGt 
             exact lt_of_le_of_lt ((htri.trans (Arithmetic.add_le_add_direct h1 h2)).trans hle) hDeltaSmall
           exact contradict_of_out_gap hm2 hdist
             (out_of_center_gap bc c hq0 hq1 kEnd (pw.depthAt ⟨2, by omega0⟩)
-              (bc.sample_mem kEnd (bc.perm (bc.perm r))) hgMinLe)
+              (bc.laws.sample_mem kEnd (bc.perm (bc.perm r))) hgMinLe)
       have hSubLoGt : G.lower - delta < pw.sub.lower := by
         have h1 : (bc.level kEnd vn.castSucc).lower ≤
             (bc.level (pw.depthAt ⟨0, Nat.zero_lt_succ n⟩) (w.vert ⟨0, Nat.zero_lt_succ n⟩).castSucc).upper := by
@@ -1646,8 +1647,8 @@ def closeLongCycle {P : CoordinatePolynomial} {m n : Nat} (hm3 : 3 ≤ m) (hnGt 
             have heqG : G.lower = (bc.level kEnd c.castSucc).upper := by
               change (bc.level kEnd vn.castSucc).upper = _; rw [hvnC]
             rw [heqG]
-            exact (absDiff_le_width ⟨(bc.level kEnd c.castSucc).valid, le_rfl⟩ (bc.sample_mem kEnd c.castSucc)).trans
-              (hkEndW c.castSucc).le
+            exact (absDiff_le_width ⟨(bc.level kEnd c.castSucc).valid, le_rfl⟩
+              (bc.laws.sample_mem kEnd c.castSucc)).trans (hkEndW c.castSucc).le
           have hsum := htri.trans (Arithmetic.add_le_add_direct h1 h2)
           have hr : delta + delta = 2 * delta := by ring1
           rw [hr] at hsum; exact hsum
@@ -1669,8 +1670,8 @@ def closeLongCycle {P : CoordinatePolynomial} {m n : Nat} (hm3 : 3 ≤ m) (hnGt 
             have heqG : G.upper = (bc.level kEnd c.succ).lower := by
               change (bc.level kEnd vn.succ).lower = _; rw [hvnC]
             rw [heqG]
-            exact (absDiff_le_width ⟨le_rfl, (bc.level kEnd c.succ).valid⟩ (bc.sample_mem kEnd c.succ)).trans
-              (hkEndW c.succ).le
+            exact (absDiff_le_width ⟨le_rfl, (bc.level kEnd c.succ).valid⟩
+              (bc.laws.sample_mem kEnd c.succ)).trans (hkEndW c.succ).le
           have hsum := htri.trans (Arithmetic.add_le_add_direct h1 h2)
           have hr : delta + delta = 2 * delta := by ring1
           rw [hr] at hsum; exact hsum

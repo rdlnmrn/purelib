@@ -171,14 +171,16 @@ public theorem auxiliaryProductFormula_of_leftImaginary_zero_events
           CauchyEventSigns.recenter, eCenter, hCenter] using
           FiniteSign.complexProductCompatible_left_imag_zero
             aCenter rightEvent.numerator rightEvent.denominator
-      factorLeftLower := leftLower
-      factorRightLower := rightLower
-      factorLeftUpper := leftUpper
-      factorRightUpper := rightUpper
-      productRealLowerEq := realIdentity interval.lower
-      productImagLowerEq := imagIdentity interval.lower
-      productRealUpperEq := realIdentity interval.upper
-      productImagUpperEq := imagIdentity interval.upper }
+      lowerLaws :=
+        { factorLeft := leftLower
+          factorRight := rightLower
+          productRealEq := realIdentity interval.lower
+          productImagEq := imagIdentity interval.lower }
+      upperLaws :=
+        { factorLeft := leftUpper
+          factorRight := rightUpper
+          productRealEq := realIdentity interval.upper
+          productImagEq := imagIdentity interval.upper } }
 
 /-- An identically zero first real coordinate gives the auxiliary product formula.
 
@@ -308,14 +310,16 @@ public theorem auxiliaryProductFormula_of_leftReal_zero_events
           CauchyEventSigns.recenter, eCenter, hCenter] using
           FiniteSign.complexProductCompatible_left_real_zero
             bCenter rightEvent.numerator rightEvent.denominator
-      factorLeftLower := leftLower
-      factorRightLower := rightLower
-      factorLeftUpper := leftUpper
-      factorRightUpper := rightUpper
-      productRealLowerEq := realIdentity interval.lower
-      productImagLowerEq := imagIdentity interval.lower
-      productRealUpperEq := realIdentity interval.upper
-      productImagUpperEq := imagIdentity interval.upper }
+      lowerLaws :=
+        { factorLeft := leftLower
+          factorRight := rightLower
+          productRealEq := realIdentity interval.lower
+          productImagEq := imagIdentity interval.lower }
+      upperLaws :=
+        { factorLeft := leftUpper
+          factorRight := rightUpper
+          productRealEq := realIdentity interval.upper
+          productImagEq := imagIdentity interval.upper } }
 
 /-- An identically zero second imaginary coordinate gives the auxiliary product formula.
 
@@ -534,14 +538,16 @@ public theorem auxiliaryProductFormula_of_productImaginary_zero_events
           FiniteSign.complexProductCompatible_product_imag_zero
             leftEvent.numerator leftEvent.denominator eCenter
             leftEvent.nonzero eCenterNonzero
-      factorLeftLower := leftLower
-      factorRightLower := rightLower
-      factorLeftUpper := leftUpper
-      factorRightUpper := rightUpper
-      productRealLowerEq := realIdentity interval.lower
-      productImagLowerEq := imagIdentity interval.lower
-      productRealUpperEq := realIdentity interval.upper
-      productImagUpperEq := imagIdentity interval.upper }
+      lowerLaws :=
+        { factorLeft := leftLower
+          factorRight := rightLower
+          productRealEq := realIdentity interval.lower
+          productImagEq := imagIdentity interval.lower }
+      upperLaws :=
+        { factorLeft := leftUpper
+          factorRight := rightUpper
+          productRealEq := realIdentity interval.upper
+          productImagEq := imagIdentity interval.upper } }
 
 /-- An identically zero product real coordinate gives the auxiliary product formula.
 
@@ -674,13 +680,15 @@ public theorem auxiliaryProductFormula_of_productReal_zero_events
           FiniteSign.complexProductCompatible_product_real_zero
             leftEvent.numerator leftEvent.denominator hCenter
             leftEvent.nonzero hCenterNonzero
-      factorLeftLower := leftLower
-      factorRightLower := rightLower
-      factorLeftUpper := leftUpper
-      factorRightUpper := rightUpper
-      productRealLowerEq := realIdentity interval.lower
-      productImagLowerEq := imagIdentity interval.lower
-      productRealUpperEq := realIdentity interval.upper
-      productImagUpperEq := imagIdentity interval.upper }
+      lowerLaws :=
+        { factorLeft := leftLower
+          factorRight := rightLower
+          productRealEq := realIdentity interval.lower
+          productImagEq := imagIdentity interval.lower }
+      upperLaws :=
+        { factorLeft := leftUpper
+          factorRight := rightUpper
+          productRealEq := realIdentity interval.upper
+          productImagEq := imagIdentity interval.upper } }
 
 end Purelib.Polynomial.Dense.Rational.CauchyIndex.Product.Degenerate.Cases

@@ -2,6 +2,7 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Word.Closed
 import Purelib.Tactic.Ring
+import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Word.Parent
 
 /-! # Complete endpoint telescopes for retained crop gaps -/
 

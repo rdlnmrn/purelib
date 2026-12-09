@@ -80,8 +80,8 @@ namespace FaceBank
     (roots : RootChain parents root root) : Type _ :=
   let readings := paid.2.2.val.2.val
   let joined := paid.closedJoins covered domains requested requestedPositive sourceMinimum requestMinimum geometry roots
-  ClosedGaps readings.1.2 readings.1.1.1 readings.2
-    (FaceBank.endpoints readings.1.2 readings.1.1.1 readings.2) joined.1 geometry roots joined.2
+  ClosedGaps readings.crops readings.budgets readings.faceBank
+    (FaceBank.endpoints readings.crops readings.budgets readings.faceBank) joined.1 geometry roots joined.2
 
 /-- Construct the genuine ordered gap cache on a paid programme's retained readings.
 
@@ -99,8 +99,8 @@ def ValueZeroProgrammePreparation.closedGaps
     paid.Gaps covered domains requested requestedPositive sourceMinimum requestMinimum geometry roots :=
   let readings := paid.2.2.val.2.val
   let joined := paid.closedJoins covered domains requested requestedPositive sourceMinimum requestMinimum geometry roots
-  FaceBank.closedGaps readings.1.2 readings.1.1.1 readings.2
-    (FaceBank.endpoints readings.1.2 readings.1.1.1 readings.2) joined.1 geometry roots joined.2
+  FaceBank.closedGaps readings.crops readings.budgets readings.faceBank
+    (FaceBank.endpoints readings.crops readings.budgets readings.faceBank) joined.1 geometry roots joined.2
 
 /-- Read the physical primitive-increment sum from the paid crop bank. -/
 @[expose] def ValueZeroProgrammePreparation.physicalValue
@@ -112,7 +112,7 @@ def ValueZeroProgrammePreparation.closedGaps
   let readings := paid.2.2.val.2.val
   let share := requested / 4
   let sharePositive := ValueZeroProgrammePreparation.sharePositive requested requestedPositive
-  readings.2.physicalIncrements readings.1.2 readings.1.1.1
+  readings.faceBank.physicalIncrements readings.crops readings.budgets
     (valueZeroFaceTolerance (splits := splits) share) (valueZeroFaceTolerance_positive sharePositive)
 
 /-- Read the actual internal, adjacent and closing primitive gaps of the paid word. -/
@@ -168,9 +168,9 @@ theorem ValueZeroProgrammePreparation.physical_face_lt
     Norm.Basic.normSq (paid.physicalValue covered domains requested requestedPositive sourceMinimum requestMinimum -
       paid.faceValue covered domains requested requestedPositive sourceMinimum requestMinimum) < requested / 4 := by
   let readings := paid.2.2.val.2.val
-  exact physicalIncrements_faceIntegral_controlled_lt readings.1.2 (requested / 4)
-    (ValueZeroProgrammePreparation.sharePositive requested requestedPositive) readings.1.1.1 readings.2
-      readings.1.1.2 rfl
+  exact physicalIncrements_faceIntegral_controlled_lt readings.crops (requested / 4)
+    (ValueZeroProgrammePreparation.sharePositive requested requestedPositive) readings.budgets readings.faceBank
+      readings.controlled rfl
 
 /-- The paid physical sum meets the genuine gap total on the same retained bank. -/
 theorem ValueZeroProgrammePreparation.physical_gap_lt
@@ -187,9 +187,9 @@ theorem ValueZeroProgrammePreparation.physical_gap_lt
   let readings := paid.2.2.val.2.val
   let joined := paid.closedJoins covered domains requested requestedPositive sourceMinimum requestMinimum geometry roots
   let gaps := paid.closedGaps covered domains requested requestedPositive sourceMinimum requestMinimum geometry roots
-  exact gaps.physicalIncrements_controlled_lt readings.1.2 joined.1 geometry roots joined.2 (requested / 4)
-    (ValueZeroProgrammePreparation.sharePositive requested requestedPositive) readings.1.1.1 readings.2
-      readings.1.1.2 rfl
+  exact gaps.physicalIncrements_controlled_lt readings.crops joined.1 geometry roots joined.2 (requested / 4)
+    (ValueZeroProgrammePreparation.sharePositive requested requestedPositive) readings.budgets readings.faceBank
+      readings.controlled rfl
 
 /-- Every genuine gap cache on the paid readings meets the physical sum. -/
 theorem ValueZeroProgrammePreparation.physical_gaps_lt
@@ -205,9 +205,9 @@ theorem ValueZeroProgrammePreparation.physical_gaps_lt
       gaps.total) < requested / 4 := by
   let readings := paid.2.2.val.2.val
   let joined := paid.closedJoins covered domains requested requestedPositive sourceMinimum requestMinimum geometry roots
-  exact gaps.physicalIncrements_controlled_lt readings.1.2 joined.1 geometry roots joined.2 (requested / 4)
-    (ValueZeroProgrammePreparation.sharePositive requested requestedPositive) readings.1.1.1 readings.2
-      readings.1.1.2 rfl
+  exact gaps.physicalIncrements_controlled_lt readings.crops joined.1 geometry roots joined.2 (requested / 4)
+    (ValueZeroProgrammePreparation.sharePositive requested requestedPositive) readings.budgets readings.faceBank
+      readings.controlled rfl
 
 /-- The genuine gap total and numerical face integral meet the paid target.
 

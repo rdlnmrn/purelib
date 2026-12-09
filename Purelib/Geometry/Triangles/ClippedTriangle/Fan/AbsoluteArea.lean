@@ -7,6 +7,7 @@ import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.List.Filter
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Absolute area of retained cut children
 
@@ -26,7 +27,7 @@ open Purelib.Geometry.Triangles
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Plane (Point)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-- The three cached child occurrences have exactly the original absolute area in total.
 

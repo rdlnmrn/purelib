@@ -238,11 +238,12 @@ differential coefficient. -/
     PreparedSheetContinuation.sourceRootEquivalent segment
       request.endpoint nextOwner nextRequest
   let parent : PreparedEdge curve differential :=
-    { ambient := ambient
-      start := start
-      finish := finish
-      segment := segment
-      within := within
+    { base :=
+        { ambient := ambient
+          start := start
+          finish := finish
+          segment := segment
+          within := within }
       left := left
       owner := owner
       request := request
@@ -251,11 +252,12 @@ differential coefficient. -/
       small := small
       sheet := sheet }
   let child : PreparedEdge curve differential :=
-    { ambient := ambient
-      start := start
-      finish := finish
-      segment := segment
-      within := within
+    { base :=
+        { ambient := ambient
+          start := start
+          finish := finish
+          segment := segment
+          within := within }
       left := request.endpoint
       owner := nextOwner
       request := nextRequest

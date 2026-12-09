@@ -1,5 +1,7 @@
 module
 
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation
+
 public import Purelib.Approximation.Gaussian.Observation.Transcript
 public import Purelib.Geometry.Plane.Metric.Curvature.Values
 public import Purelib.Geometry.Plane.Metric.Curvature.Density.Period

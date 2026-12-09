@@ -3,17 +3,12 @@ module
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Topology.Surface.Triangulation.Preparation
 
-import Purelib.RationalFunctions.Curve.Canonical.Line.Radial
 import Purelib.Topology.Surface.Triangulation.Link.Path
-import Purelib.LinearAlgebra.Coordinates2.Matrix
 
 import Purelib.LinearAlgebra.Coordinates2.Invertible
-import Purelib.RationalFunctions.Curve.Turning
-import Purelib.Integration.Program.Gaussian.Combination
 import Purelib.Data.Vector.Dependent
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Source
 import Purelib.Geometry.Rational.Polygon.Turning.Realization.Source.Observation
 import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement.Source
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
@@ -21,19 +16,15 @@ import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Angular
 import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Data.Gaussian.Basic
 import Purelib.Approximation.Gaussian.Coherent.Additive
-import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
-import Purelib.Geometry.Projective.Homography.Parameter
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Contraction
 
 import Purelib.Topology.Surface.Triangulation.Octahedron
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Path
 import Purelib.Topology.Surface.Triangulation.Incidence
-import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 
 import Purelib.Examples.Geometry.Sphere.Reference
-import Purelib.Examples.Geometry.Sphere.Reference.Seams.Links.Rows
 public import Purelib.Examples.Geometry.Sphere.Reference.Seams.Links.Based
 
 /-!
@@ -81,7 +72,7 @@ private abbrev cacheCorners {vertex : Fin 6} {closed : (Octahedron.orders vertex
     (cached : Filling.StarCache Seams.bank vertex closed)
     (vector : Point Rational) (nonzero : vector ≠ ⟨0, 0⟩) :=
   let path := (Octahedron.surface.links vertex).closedPath closed
-  let target := cached.1.reverse Seams.bank
+  let target := cached.transport.reverse Seams.bank
   common.cornerPathFrom path
     (common.ray (referenceCorner (Octahedron.surface.links vertex).first.face)
       (transform target.map.matrix vector) (transform_nonzero target.map vector nonzero))
@@ -98,18 +89,25 @@ private theorem adoption_pair {vertex : Fin 6} {closed : (Octahedron.orders vert
     let path := Filling.starFrom_refinement corners corners.chain.reverse period rfl
     let adopted := Filling.Realizer.starObservationOfCache (common := common) (bank := Seams.bank)
       Realized.Canonical.canonical Realized.Canonical.canonicalFolds arcs cached vector nonzero actual
-    HEq (boundaries path adopted.val)
-      (boundaries ((Filling.realize arcs cached.filling).build vector nonzero).2 actual) := by
+    HEq (boundaries path adopted.val).1
+        (boundaries ((Filling.realize arcs cached.filling).build vector nonzero).2 actual).1 ∧
+      HEq (boundaries path adopted.val).2
+        (boundaries ((Filling.realize arcs cached.filling).build vector nonzero).2 actual).2 := by
   let corners := cacheCorners cached vector nonzero
   let period := common.facePeriod (Octahedron.surface.links vertex).first.face corners.terminal
   let path := Filling.starFrom_refinement corners corners.chain.reverse period rfl
   let adopted := Filling.Realizer.starObservationOfCache (common := common) (bank := Seams.bank)
     Realized.Canonical.canonical Realized.Canonical.canonicalFolds arcs cached vector nonzero actual
-  have compared := Filling.Realizer.starObservationOfCache_boundaries (common := common) (bank := Seams.bank)
+  have compared := Filling.Realizer.starObservationOfCache_boundaryLeaves (common := common) (bank := Seams.bank)
     Realized.Canonical.canonical Realized.Canonical.canonicalFolds arcs cached vector nonzero actual
-  exact (heq_of_eq (boundaries_shared path adopted.val).symm).trans
-    (compared.trans (heq_of_eq
-      (boundaries_shared ((Filling.realize arcs cached.filling).build vector nonzero).2 actual)))
+  have leftFirst := congrArg Prod.fst (boundaries_shared path adopted.val)
+  have rightFirst := congrArg Prod.fst
+    (boundaries_shared ((Filling.realize arcs cached.filling).build vector nonzero).2 actual)
+  have leftLast := congrArg Prod.snd (boundaries_shared path adopted.val)
+  have rightLast := congrArg Prod.snd
+    (boundaries_shared ((Filling.realize arcs cached.filling).build vector nonzero).2 actual)
+  exact ⟨(heq_of_eq leftFirst.symm).trans (compared.1.trans (heq_of_eq rightFirst)),
+    (heq_of_eq leftLast.symm).trans (compared.2.trans (heq_of_eq rightLast))⟩
 
 /-- The original signed source leaves keep their full period and corner realization parents. -/
 private def starPair {first last : Corner Octahedron.owner}
@@ -121,7 +119,7 @@ private def starPair {first last : Corner Octahedron.owner}
       Realized.Canonical.canonicalFolds corners backward period original) :
     Filling.Realizer.StarSources corners period :=
   let selected := leaves corners backward period original actual.firstAnchor actual.lastAnchor actual.sources
-  (⟨⟨period, rfl⟩, selected.1⟩, ⟨⟨corners, rfl⟩, selected.2⟩)
+  ⟨⟨⟨period, rfl⟩, selected.1⟩, ⟨⟨corners, rfl⟩, selected.2⟩⟩
 
 /-- Both cache-adoption routes retain the same whole original pair, rather than merely equal outputs or counts. -/
 private theorem cache_pair {vertex : Fin 6} {closed : (Octahedron.orders vertex).closed = true}
@@ -146,7 +144,9 @@ private theorem cache_pair {vertex : Fin 6} {closed : (Octahedron.orders vertex)
   have sourceSame := adoption_pair cached vector nonzero actual
   have selected := Star.Values.leaves_original corners corners.chain.reverse period rfl
     adopted.val.firstAnchor adopted.val.lastAnchor adopted.val.sources
-  exact eq_of_heq (original.trans (sourceSame.symm.trans selected))
+  exact congrArg₂ Filling.Realizer.StarSources.mk
+    (eq_of_heq (original.1.trans (sourceSame.1.symm.trans selected.1)))
+    (eq_of_heq (original.2.trans (sourceSame.2.symm.trans selected.2)))
 
 end Purelib.Examples.Geometry.Sphere.Reference.Seams.Links.Based.Star.Whole.Actual.Values
 
@@ -177,7 +177,7 @@ private abbrev raw (vertex : Fin 6) :=
 /-- The same supplied tuple has its original star indices by the retained complete-value adopter. -/
 private abbrev adopted (vertex : Fin 6) :=
   Filling.Realizer.starObservationOfCache (common := common) (bank := Seams.bank)
-    Realized.Canonical.canonical Realized.Canonical.canonicalFolds arcs (closedCache vertex).2.1
+    Realized.Canonical.canonical Realized.Canonical.canonicalFolds arcs (closedCache vertex).star
     (Filling.linkVector (realization := Reference.realization) vertex)
     (Filling.linkVector_nonzero (realization := Reference.realization) vertex) (raw vertex)
 
@@ -199,13 +199,13 @@ private theorem selected_original (vertex : Fin 6) :
       (firstAnchor := saved.firstAnchor) (lastAnchor := saved.lastAnchor)
       (builderPath vertex) saved.rightSources saved.right
     exact congrArg (Values.boundaries (builderPath vertex)) original
-  let fromPair := Filling.Realizer.starSourcesOfCache arcs (closedCache vertex).2.1
+  let fromPair := Filling.Realizer.starSourcesOfCache arcs (closedCache vertex).star
     (Filling.linkVector (realization := Reference.realization) vertex)
     (Filling.linkVector_nonzero (realization := Reference.realization) vertex)
   exact (Boundary.Selected.banks_original vertex).trans
     ((congrArg fromPair (Boundary.Values.banks_builder vertex)).trans
       ((congrArg fromPair supplied.symm).trans
-        (Values.cache_pair (closedCache vertex).2.1
+        (Values.cache_pair (closedCache vertex).star
           (Filling.linkVector (realization := Reference.realization) vertex)
           (Filling.linkVector_nonzero (realization := Reference.realization) vertex) (raw vertex))))
 
@@ -216,7 +216,7 @@ private def leafPair {first last : Corner Octahedron.owner}
     (period : Filling.PeriodCacheFrom corners)
     (selected : SignedSources.Original false period × SignedSources.Original true corners) :
     Filling.Realizer.StarSources corners period :=
-  (⟨⟨period, rfl⟩, selected.1⟩, ⟨⟨corners, rfl⟩, selected.2⟩)
+  ⟨⟨⟨period, rfl⟩, selected.1⟩, ⟨⟨corners, rfl⟩, selected.2⟩⟩
 
 /-- The same original star source projection has its complete literal parent/source tuple equation. -/
 private theorem star_pair {first last : Corner Octahedron.owner}
@@ -250,8 +250,10 @@ private abbrev CompletedPair {first last : Corner Octahedron.owner}
     {path : Incidence.Path Octahedron.surface.incidence first last} {base : Direction 1}
     (corners : Filling.CornerCacheFrom (common := common) path base)
     (period : Filling.PeriodCacheFrom corners) (actual : Filling.Realizer.StarSources corners period) :=
-  Boundary.Selected.Weighted.Completed actual.1.1.val actual.1.2.sources actual.1.2.observation ×
-    Boundary.Selected.Weighted.Completed actual.2.1.val actual.2.2.sources actual.2.2.observation
+  Boundary.Selected.Weighted.Completed actual.periodLeaf.1.val actual.periodLeaf.2.sources
+      actual.periodLeaf.2.observation ×
+    Boundary.Selected.Weighted.Completed actual.cornersLeaf.1.val actual.cornersLeaf.2.sources
+      actual.cornersLeaf.2.observation
 
 /-- Exact leaf-indexed weighted tuples keep the same source and observation owners directly. -/
 public abbrev CompletedLeaves {first last : Corner Octahedron.owner}
@@ -285,15 +287,15 @@ public def weightedBanks := DependentVector.ofFn weighted
 
 /-- Read the existing positive-leaf weighted controller at the same explicitly displayed source head. -/
 public def firstCompared (vertex : Fin 6) :
-    NamedEquivalent (meanings.get vertex).2.1.val.1.observation.folds.1.name
-      (weightedBanks.get vertex).1.2.2.1.val.name :=
-  (weightedBanks.get vertex).1.2.2.2
+    NamedEquivalent (meanings.get vertex).2.1.val.1.observation.summary.folds.1.name
+      (weightedBanks.get vertex).1.output.name :=
+  (weightedBanks.get vertex).1.meaning
 
 /-- Read the existing forward corner-leaf weighted controller at its same displayed original head. -/
 public def lastCompared (vertex : Fin 6) :
-    NamedEquivalent (meanings.get vertex).2.1.val.2.observation.folds.1.name
-      (weightedBanks.get vertex).2.2.2.1.val.name :=
-  (weightedBanks.get vertex).2.2.2.2
+    NamedEquivalent (meanings.get vertex).2.1.val.2.observation.summary.folds.1.name
+      (weightedBanks.get vertex).2.output.name :=
+  (weightedBanks.get vertex).2.meaning
 
 /-- Compose the same whole and two weighted controllers at their six explicit retained head values. -/
 public def referenceOfHeads (sourceOutput beforeTarget firstHead lastHead firstTarget lastTarget : CoherentNamed)
@@ -317,8 +319,9 @@ public def referenceOfHeads (sourceOutput beforeTarget firstHead lastHead firstT
 /-- Compare the saved whole star using both exact cached weighted tuples and their original source observations. -/
 public def reference (vertex : Fin 6) :=
   referenceOfHeads (builderSources vertex).right.output (meanings.get vertex).2.2.1
-    (meanings.get vertex).2.1.val.1.observation.folds.1 (meanings.get vertex).2.1.val.2.observation.folds.1
-    (weightedBanks.get vertex).1.2.2.1.val (weightedBanks.get vertex).2.2.2.1.val
+    (meanings.get vertex).2.1.val.1.observation.summary.folds.1
+    (meanings.get vertex).2.1.val.2.observation.summary.folds.1
+    (weightedBanks.get vertex).1.output (weightedBanks.get vertex).2.output
     (meanings.get vertex).2.2.2.val (meanings.get vertex).2.2.2.property
     (firstCompared vertex) (lastCompared vertex)
 

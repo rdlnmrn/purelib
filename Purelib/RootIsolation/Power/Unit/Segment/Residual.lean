@@ -7,10 +7,8 @@ public import Purelib.Data.Gaussian.Norm.Nonzero
 import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order
-
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Affine.Segment
-
 import Purelib.Geometry.Rational.Affine
 import Purelib.RootIsolation.Power.Unit.Box
 public import Purelib.RootIsolation.Power.Unit.Move.Budget
@@ -22,35 +20,16 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Tactic.Ring
 
+/-! Residual estimates along unit-circle segments for `Z^d - w`. -/
+
+public section
+
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
-
 open Purelib.Data
-
 open Purelib
-
 open Purelib.Data.Rat
-
 open Purelib.Geometry.Rational
-
 open Purelib.RootIsolation
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
 
 namespace Purelib.RootIsolation.Power.Unit.Segment.Residual
 
@@ -96,31 +75,6 @@ theorem unitRobustSegment_constantTarget_residual_le_eighth
         (add_le_add (le_refl _) Fraction.Order.one_over_one_twenty_eight_le_one_over_thirty_two)
         (by decide)
     _ = 1 / 8 := Fraction.Order.twice_two_thirty_seconds_eq_eighth
-end Purelib.RootIsolation.Power.Unit.Segment.Residual
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Segment.Residual
-
-open Purelib.Data.Gaussian
 
 /-- The powered robust-box segment stays within squared residual one eighth of the synchronized affine parameter
 segment. -/
@@ -168,6 +122,7 @@ theorem unitRobustSegment_parameter_residual_le_eighth
         (add_le_add (le_refl _) Fraction.Order.one_over_one_twenty_eight_le_one_over_thirty_two)
         (by decide)
     _ = 1 / 8 := Fraction.Order.twice_two_thirty_seconds_eq_eighth
+
 end Purelib.RootIsolation.Power.Unit.Segment.Residual
 
 end

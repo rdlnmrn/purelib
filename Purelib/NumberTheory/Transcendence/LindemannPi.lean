@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Approximation.Gaussian.Division.Prepared.Basic
-public import Purelib.Approximation.Gaussian.Name.Coherent
+import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Approximation.Gaussian.Pi.Integral
 public import Purelib.Approximation.Gaussian.Pi.Polygon
 public import Purelib.Approximation.Rational.Pi.Polygon
@@ -16,7 +16,7 @@ public import Purelib.NumberTheory.Transcendence.TranscendenceE
 public import Purelib.NumberTheory.Transcendence.TruncatedExpBounds
 public import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 public import Purelib.Polynomial.Ascending.Integer.Basic
-public import Purelib.Polynomial.Dense.Gaussian.Basic
+import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Symmetric.OrbitPolynomial
 import Purelib.Algebra.FiniteSum.Prefix
 import Purelib.Algebra.Ring.IntCast

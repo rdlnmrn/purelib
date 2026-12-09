@@ -1,10 +1,12 @@
 module
+public import Purelib.Geometry.Triangles.BoxRefinement.FlipIndexed
 
 public import Purelib.Geometry.Triangles.ClippedTriangle.Planar.SelectedBoundary
 public import Purelib.Geometry.Triangles.BoxRefinement.CornerClosure
 public import Purelib.Geometry.Triangles.ClippedTriangle.Planar.SideFlux
 import Purelib.Geometry.Triangles.BoxRefinement.StrictCrossing
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Original located side
 
@@ -21,7 +23,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Plane (Point)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.Gaussian
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Geometry.Triangles
 open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.Crossing.Chain (point)

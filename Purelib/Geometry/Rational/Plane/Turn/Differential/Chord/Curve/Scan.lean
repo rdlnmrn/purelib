@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Rational.Plane.Turn.Differential.Chord.Curve
-public import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Segment.HalfPlane
+import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Segment.HalfPlane
 import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Scale
 import Purelib.Algebra.Quadratic.Pair.Scale
 import Purelib.Data.Rat.Sign.Products

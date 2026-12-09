@@ -1,13 +1,12 @@
 module
 
+public import Purelib.LinearAlgebra.SpectralFlow.Algebra.Loewner
 public import Purelib.LinearAlgebra.SpectralFlow.Deformation
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Inertia.Congruence
-import Purelib.LinearAlgebra.Matrix.Hermitian.Inertia.Positive
-import Purelib.LinearAlgebra.Matrix.Hermitian.QuadraticForm.Diagonal
+public import Purelib.LinearAlgebra.PolynomialMatrix.AdjointProduct
+import Purelib.LinearAlgebra.Matrix.Hermitian.Inertia.Congruence
 import Purelib.LinearAlgebra.Matrix.Inverse.ExactPivotInverse
 import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Normalize
 import Purelib.LinearAlgebra.Matrix.NormalForm.Kernel
-import Purelib.LinearAlgebra.Matrix.Pivot
 import Purelib.LinearAlgebra.Vector.Unit
 import Purelib.Polynomial.Dense.GCD
 import Purelib.Polynomial.Dense.Gaussian.Components
@@ -117,37 +116,6 @@ private theorem eval_neg_poly (p : DensePolynomial Canonical) (z : Canonical) :
     change (0 : Canonical) + (-p).eval z = (-p).eval z
     exact zero_add _
   exact h0m.symm.trans hSub
-
-/-- Rational `¬ x < 0 → 0 ≤ x`. -/
-private theorem nonneg_of_not_lt_zero {x : Rational} (h : ¬ x < 0) : 0 ≤ x := by
-  cases Basic.le_total 0 x with
-  | inl hLe => exact hLe
-  | inr hLe =>
-      by_cases hGe : 0 ≤ x
-      · exact hGe
-      · exact (h ⟨hLe, hGe⟩).elim
-
-/-- `isHermitian` for entrywise difference `B - A` of two Hermitian matrices. -/
-theorem isHermitian_sub {n : Nat} {A B : SquareMatrix Canonical n}
-    (hB : IsHermitian B) (hA : IsHermitian A) :
-    IsHermitian (SquareMatrix.Arithmetic.add B (SquareMatrix.Arithmetic.neg A)) := by
-  intro r c
-  rw [SquareMatrix.Arithmetic.add_apply, SquareMatrix.Arithmetic.add_apply,
-    SquareMatrix.Arithmetic.neg_apply, SquareMatrix.Arithmetic.neg_apply,
-    Gaussian.Basic.conj_add, conj_neg_canonical, hB r c, hA r c]
-
-/-- `isHermitian` for `A - λ I` when `A` is Hermitian and `λ` is rational. -/
-theorem isHermitian_shiftScalar {n : Nat} {A : SquareMatrix Canonical n}
-    (hA : IsHermitian A) (lam : Rational) :
-    IsHermitian (SquareMatrix.Arithmetic.add A
-      (SquareMatrix.Arithmetic.neg (scaleIdentity (n := n) ⟨lam, 0⟩))) := by
-  apply isHermitian_sub hA
-  intro r c
-  rw [scaleIdentity_apply, scaleIdentity_apply]
-  by_cases h : r = c
-  · subst h; rw [ite_eq_left rfl, conj_real]
-  · have hSym : c ≠ r := fun eq => h eq.symm
-    rw [ite_eq_right h, ite_eq_right hSym, Gaussian.Basic.conj_zero]
 
 /-- `isHermitian` for `P* H P` whenever `H` is Hermitian. -/
 theorem isHermitian_congruence {n : Nat} {H : SquareMatrix Canonical n}
@@ -370,33 +338,59 @@ theorem signedFlow_directSum {m n : Nat}
   rw [invSum.signedFlow_eq_inertia_diff, inv1.signedFlow_eq_inertia_diff, inv2.signedFlow_eq_inertia_diff]
   exact directSum_inertia_diff c1 c2 mesh
 
+set_option genInjectivity false in
+/-- Positive action-gap lower bound certifying invertibility of a matrix `M`. -/
+structure EndpointActionGap {n : Nat} (M : SquareMatrix Canonical n) where
+  /-- Positive action-gap lower bound. -/
+  gap : Rational
+  /-- Proof that `gap` is strictly positive. -/
+  gapPos : 0 < gap
+  /-- Operator norm lower bound on every vector. -/
+  bound : ∀ v, gap * Gaussian.Norm.vector v ≤ Gaussian.Norm.vector (matrixVector M v)
+
+constructive_injectivity EndpointActionGap
+
+set_option genInjectivity false in
+/-- Action-gap and tolerance parameters for `suspensionWinding` on a checked Hermitian chain. -/
+structure ChainActionGap {n : Nat} {piece : RawPiece n} {tail : List (RawPiece n)}
+    (chain : Chain (piece :: tail)) where
+  /-- Action-gap certificate at the starting endpoint `piece.start`. -/
+  initial : EndpointActionGap (piece.eval piece.start)
+  /-- Action-gap certificate at the final endpoint `chain.lastPiece.stop`. -/
+  terminal : EndpointActionGap (chain.lastPiece.eval chain.lastPiece.stop)
+  /-- Positive tolerance parameter for suspension winding. -/
+  epsilon : Rational
+  /-- Proof that `epsilon` is strictly positive. -/
+  epsilonPos : 0 < epsilon
+
+constructive_injectivity ChainActionGap
+
 /-- Direct-sum additivity of independent rectangular suspension winding (action-gap formulation). -/
 theorem suspensionWinding_directSum {m n : Nat}
     {p1 : RawPiece m} {p2 : RawPiece n} {t1 : List (RawPiece m)} {t2 : List (RawPiece n)}
     (c1 : Chain (p1 :: t1)) (c2 : Chain (p2 :: t2))
     (mesh : SameMesh (p1 :: t1) (p2 :: t2))
-    (gA1 gB1 gA2 gB2 gAS gBS : Rational)
-    (gA1Pos : 0 < gA1) (gB1Pos : 0 < gB1) (gA2Pos : 0 < gA2) (gB2Pos : 0 < gB2)
-    (gASPos : 0 < gAS) (gBSPos : 0 < gBS)
-    (gapA1 : ∀ v, gA1 * Gaussian.Norm.vector v ≤ Gaussian.Norm.vector (matrixVector (p1.eval p1.start) v))
-    (gapB1 : ∀ v, gB1 * Gaussian.Norm.vector v ≤
-      Gaussian.Norm.vector (matrixVector (c1.lastPiece.eval c1.lastPiece.stop) v))
-    (gapA2 : ∀ v, gA2 * Gaussian.Norm.vector v ≤ Gaussian.Norm.vector (matrixVector (p2.eval p2.start) v))
-    (gapB2 : ∀ v, gB2 * Gaussian.Norm.vector v ≤
-      Gaussian.Norm.vector (matrixVector (c2.lastPiece.eval c2.lastPiece.stop) v))
-    (gapAS : ∀ v, gAS * Gaussian.Norm.vector v ≤
-      Gaussian.Norm.vector (matrixVector ((directSumPiece p1 p2).eval (directSumPiece p1 p2).start) v))
-    (gapBS : ∀ v, gBS * Gaussian.Norm.vector v ≤
-      Gaussian.Norm.vector (matrixVector ((directSumChain c1 c2 mesh).lastPiece.eval
-        (directSumChain c1 c2 mesh).lastPiece.stop) v))
-    (ε1 ε2 εS : Rational) (ε1Pos : 0 < ε1) (ε2Pos : 0 < ε2) (εSPos : 0 < εS) :
-    suspensionWinding (directSumChain c1 c2 mesh) gAS gBS gASPos gBSPos gapAS gapBS εS εSPos =
-      suspensionWinding c1 gA1 gB1 gA1Pos gB1Pos gapA1 gapB1 ε1 ε1Pos +
-        suspensionWinding c2 gA2 gB2 gA2Pos gB2Pos gapA2 gapB2 ε2 ε2Pos := by
+    (gap1 : ChainActionGap c1) (gap2 : ChainActionGap c2)
+    (gapS : ChainActionGap (directSumChain c1 c2 mesh)) :
+    suspensionWinding (directSumChain c1 c2 mesh) gapS.initial.gap gapS.terminal.gap
+        gapS.initial.gapPos gapS.terminal.gapPos gapS.initial.bound gapS.terminal.bound
+        gapS.epsilon gapS.epsilonPos =
+      suspensionWinding c1 gap1.initial.gap gap1.terminal.gap
+        gap1.initial.gapPos gap1.terminal.gapPos gap1.initial.bound gap1.terminal.bound
+        gap1.epsilon gap1.epsilonPos +
+      suspensionWinding c2 gap2.initial.gap gap2.terminal.gap
+        gap2.initial.gapPos gap2.terminal.gapPos gap2.initial.bound gap2.terminal.bound
+        gap2.epsilon gap2.epsilonPos := by
   have hS := suspensionWinding_eq_inertia_diff (piece := directSumPiece p1 p2) (tail := zipDirectSum t1 t2)
-    (directSumChain c1 c2 mesh) gAS gBS gASPos gBSPos gapAS gapBS εS εSPos
-  have h1 := suspensionWinding_eq_inertia_diff c1 gA1 gB1 gA1Pos gB1Pos gapA1 gapB1 ε1 ε1Pos
-  have h2 := suspensionWinding_eq_inertia_diff c2 gA2 gB2 gA2Pos gB2Pos gapA2 gapB2 ε2 ε2Pos
+    (directSumChain c1 c2 mesh) gapS.initial.gap gapS.terminal.gap
+    gapS.initial.gapPos gapS.terminal.gapPos gapS.initial.bound gapS.terminal.bound
+    gapS.epsilon gapS.epsilonPos
+  have h1 := suspensionWinding_eq_inertia_diff c1 gap1.initial.gap gap1.terminal.gap
+    gap1.initial.gapPos gap1.terminal.gapPos gap1.initial.bound gap1.terminal.bound
+    gap1.epsilon gap1.epsilonPos
+  have h2 := suspensionWinding_eq_inertia_diff c2 gap2.initial.gap gap2.terminal.gap
+    gap2.initial.gapPos gap2.terminal.gapPos gap2.initial.bound gap2.terminal.bound
+    gap2.epsilon gap2.epsilonPos
   exact hS.trans ((directSum_inertia_diff c1 c2 mesh).trans (by rw [← h1, ← h2]))
 
 /-- Direct-sum additivity of `suspensionWindingOfClear`. -/
@@ -1045,14 +1039,14 @@ the reduced Schur ratio `normSq (q(t) / δ(t))` is smaller than any prescribed `
 private theorem transverseModel_reduced_ratio_small {n : Nat} {piece : RawPiece n}
     {hermitian : CoefficientHermitian piece} {lower upper : Rational} {ordered : lower ≤ upper}
     (m : TransverseModel piece hermitian lower upper ordered) {ε : Rational} (εPos : 0 < ε) :
-    ∃ t, lower ≤ t ∧ t ≤ upper ∧ m.invData.scalar.eval ⟨t, 0⟩ ≠ 0 ∧
-      Gaussian.Norm.Basic.normSq (m.factor.eval ⟨t, 0⟩ * (m.invData.scalar.eval ⟨t, 0⟩)⁻¹) < ε := by
-  let qR := realPart m.factor
-  let dR := realPart m.invData.scalar
+    ∃ t, lower ≤ t ∧ t ≤ upper ∧ m.schur.invData.scalar.eval ⟨t, 0⟩ ≠ 0 ∧
+      Gaussian.Norm.Basic.normSq (m.crossing.factor.eval ⟨t, 0⟩ * (m.schur.invData.scalar.eval ⟨t, 0⟩)⁻¹) < ε := by
+  let qR := realPart m.crossing.factor
+  let dR := realPart m.schur.invData.scalar
   have hOppQ : qR.eval lower * qR.eval upper < 0 := by
-    have hSigns := m.factorSigns
+    have hSigns := m.crossing.factorSigns
     rw [eval_realPart_eq, eval_realPart_eq]
-    cases hRise : m.factorRising with
+    cases hRise : m.crossing.factorRising with
     | true =>
         rw [hRise, ite_eq_left rfl] at hSigns
         have h := mul_lt_mul_of_pos_right_direct hSigns.1 hSigns.2
@@ -1069,8 +1063,8 @@ private theorem transverseModel_reduced_ratio_small {n : Nat} {piece : RawPiece 
         have h := sq_nonneg_direct (qR.eval upper); rwa [pow_two] at h
       exact not_lt_of_ge hNN hOppQ
     · exact lt_of_le_of_ne ordered hEq
-  have hDRLowerPos : 0 < dR.eval lower := by rw [eval_realPart_eq]; exact m.scalarPosLower
-  have hDRUpperPos : 0 < dR.eval upper := by rw [eval_realPart_eq]; exact m.scalarPosUpper
+  have hDRLowerPos : 0 < dR.eval lower := by rw [eval_realPart_eq]; exact m.schur.scalarPosLower
+  have hDRUpperPos : 0 < dR.eval upper := by rw [eval_realPart_eq]; exact m.schur.scalarPosUpper
   have hDRNz : dR.isZero = false := by
     cases hZ : dR.isZero with
     | false => rfl
@@ -1081,17 +1075,17 @@ private theorem transverseModel_reduced_ratio_small {n : Nat} {piece : RawPiece 
   let res := extendedGCD qR dR
   have hGcdNz : res.gcd.isZero = false := res.nonzero (Or.inr hDRNz)
   obtain ⟨gR, gRPos, hGapR⟩ := m.reducedClear.uniformActionGap
-  obtain ⟨gD, gDPos, hGapD⟩ := m.complementClear.uniformActionGap
-  let permMat := polyPermute m.bijection piece.entries
+  obtain ⟨gD, gDPos, hGapD⟩ := m.schur.complementClear.uniformActionGap
+  let permMat := polyPermute m.schur.bijection piece.entries
   obtain ⟨bA, bAPos, hBA⟩ := polyRect_uniform_norm_bound (blockAA permMat) ordered
   obtain ⟨bB, bBPos, hBB⟩ := polyRect_uniform_norm_bound (blockAB permMat) ordered
   obtain ⟨bBA, bBAPos, hBBA⟩ := polyRect_uniform_norm_bound (blockBA permMat) ordered
   obtain ⟨mU, mUPos, hMU⟩ := ratPoly_uniform_sq_bound res.factorLeft ordered
   obtain ⟨mV, mVPos, hMV⟩ := ratPoly_uniform_sq_bound res.factorRight ordered
-  let dRat : Rational := (m.complement : Rational)
-  let kRat : Rational := (m.multiplicity : Rational)
-  have dNN : 0 ≤ dRat := natCast_nonneg_rat m.complement
-  have kNN : 0 ≤ kRat := natCast_nonneg_rat m.multiplicity
+  let dRat : Rational := (m.schur.complement : Rational)
+  let kRat : Rational := (m.schur.multiplicity : Rational)
+  have dNN : 0 ≤ dRat := natCast_nonneg_rat m.schur.complement
+  have kNN : 0 ≤ kRat := natCast_nonneg_rat m.schur.multiplicity
   let mS : Rational := 2 * (kRat * bA + dRat * bB * (kRat * bBA / gD))
   have mSNN : 0 ≤ mS := by
     dsimp only [mS]
@@ -1102,32 +1096,34 @@ private theorem transverseModel_reduced_ratio_small {n : Nat} {piece : RawPiece 
   have hRatioBound : ∀ t, lower ≤ t → t ≤ upper → res.gcd.eval t ≠ 0 →
       gR * (res.pFactor.eval t) ^ 2 ≤ mS * (res.qFactor.eval t) ^ 2 := by
     intro t hLt hTu hGNz
-    let e0 : Data.Vector Canonical m.multiplicity := Vector.Unit.unitVector ⟨0, m.multiplicity_pos⟩
+    let e0 : Data.Vector Canonical m.schur.multiplicity := Vector.Unit.unitVector ⟨0, m.schur.multiplicity_pos⟩
     have hE0Norm : Gaussian.Norm.vector e0 = 1 := by
       unfold Gaussian.Norm.vector e0
-      have hEq : sumFin (fun i : Fin m.multiplicity =>
-            Gaussian.Norm.Basic.normSq (Vector.Unit.unitVector ⟨0, m.multiplicity_pos⟩ i)) =
-          sumFin (fun i : Fin m.multiplicity => if i = ⟨0, m.multiplicity_pos⟩ then (1 : Rational) else 0) := by
-        apply sumFin_congr; intro i
-        rw [Vector.Unit.unitVector_apply]
-        by_cases h : i = ⟨0, m.multiplicity_pos⟩
-        · rw [ite_eq_left h, ite_eq_left h, Gaussian.Norm.Basic.normSq_one]
-        · rw [ite_eq_right h, ite_eq_right h, Gaussian.Norm.Basic.normSq_zero]
+      have hEq : sumFin (fun i : Fin m.schur.multiplicity =>
+            Gaussian.Norm.Basic.normSq (Vector.Unit.unitVector ⟨0, m.schur.multiplicity_pos⟩ i)) =
+          sumFin (fun i : Fin m.schur.multiplicity =>
+            if i = ⟨0, m.schur.multiplicity_pos⟩ then (1 : Rational) else 0) :=
+        by
+          apply sumFin_congr; intro i
+          rw [Vector.Unit.unitVector_apply]
+          by_cases h : i = ⟨0, m.schur.multiplicity_pos⟩
+          · rw [ite_eq_left h, ite_eq_left h, Gaussian.Norm.Basic.normSq_one]
+          · rw [ite_eq_right h, ite_eq_right h, Gaussian.Norm.Basic.normSq_zero]
       rw [hEq, sumFin_ite_eq]
     by_cases hQFac0 : res.qFactor.eval t = 0
     · exfalso
-      have hD0 : m.invData.scalar.eval ⟨t, 0⟩ = 0 := by
-        rw [eval_eq_of_isRealPoly m.scalarReal t, res.qIdentity t, hQFac0, mul_zero]; rfl
-      have hM0 : ∀ i j, Evaluation.evalMatrix ⟨t, 0⟩ m.invData.inverse i j = 0 := by
-        have hSpec := (m.invProducts.specializations ⟨t, 0⟩).2
+      have hD0 : m.schur.invData.scalar.eval ⟨t, 0⟩ = 0 := by
+        rw [eval_eq_of_isRealPoly m.schur.scalarReal t, res.qIdentity t, hQFac0, mul_zero]; rfl
+      have hM0 : ∀ i j, Evaluation.evalMatrix ⟨t, 0⟩ m.schur.invData.inverse i j = 0 := by
+        have hSpec := (m.schur.invProducts.specializations ⟨t, 0⟩).2
         rw [hD0] at hSpec
         have hTrivD := rightKernelTrivial_of_gap gDPos (hGapD t hLt hTu)
         intro i j
-        let colVec : Data.Vector Canonical m.complement :=
-          vectorOfFn fun r => Evaluation.evalMatrix ⟨t, 0⟩ m.invData.inverse r j
+        let colVec : Data.Vector Canonical m.schur.complement :=
+          vectorOfFn fun r => Evaluation.evalMatrix ⟨t, 0⟩ m.schur.invData.inverse r j
         have hZeroCol : ∀ r, matrixVector (Evaluation.evalMatrix ⟨t, 0⟩ (blockBB permMat)) colVec r = 0 := by
           intro r
-          have hEntry := congrArg (fun M : SquareMatrix Canonical m.complement => M r j) hSpec
+          have hEntry := congrArg (fun M : SquareMatrix Canonical m.schur.complement => M r j) hSpec
           rw [Multiplication.mul_apply, scaleIdentity_apply] at hEntry
           have hIte0 : (if r = j then (0 : Canonical) else 0) = 0 := by
             by_cases h : r = j
@@ -1139,27 +1135,28 @@ private theorem transverseModel_reduced_ratio_small {n : Nat} {piece : RawPiece 
         have hCol0 := hTrivD colVec hZeroCol i
         dsimp only [colVec] at hCol0
         rwa [vectorOfFn_apply] at hCol0
-      have hN0 : ∀ i j, Evaluation.evalMatrix ⟨t, 0⟩ (polySchurNumerator permMat m.invData) i j = 0 := by
+      have hN0 : ∀ i j, Evaluation.evalMatrix ⟨t, 0⟩ (polySchurNumerator permMat m.schur.invData) i j = 0 := by
         intro i j
         rw [Evaluation.evalMatrix_apply, polySchurNumerator, SquareMatrix.matrixOfFn_apply,
           DensePolynomial.eval_sub, DensePolynomial.eval_mul, hD0, zero_mul, zero_sub]
         have hProd :
             (polyRectMul (blockAB permMat)
-              (polyRectMul m.invData.inverse (blockBA permMat)) i j).eval ⟨t, 0⟩ = 0 := by
-          have h1 := congrArg (fun M : Rectangular Canonical m.multiplicity m.multiplicity => M i j)
-            (evalRect_polyRectMul ⟨t, 0⟩ (blockAB permMat) (polyRectMul m.invData.inverse (blockBA permMat)))
+              (polyRectMul m.schur.invData.inverse (blockBA permMat)) i j).eval ⟨t, 0⟩ = 0 := by
+          have h1 := congrArg (fun M : Rectangular Canonical m.schur.multiplicity m.schur.multiplicity => M i j)
+            (evalRect_polyRectMul ⟨t, 0⟩ (blockAB permMat) (polyRectMul m.schur.invData.inverse (blockBA permMat)))
           rw [evalRect_apply] at h1
           rw [h1, evalRect_polyRectMul, Rectangular.mul_at]
-          have hInner : ∀ c : Fin m.complement,
+          have hInner : ∀ c : Fin m.schur.complement,
               evalRect ⟨t, 0⟩ (blockAB permMat) i c *
-                Rectangular.mul (evalRect ⟨t, 0⟩ m.invData.inverse) (evalRect ⟨t, 0⟩ (blockBA permMat)) c j = 0 := by
+                Rectangular.mul (evalRect ⟨t, 0⟩ m.schur.invData.inverse)
+                  (evalRect ⟨t, 0⟩ (blockBA permMat)) c j = 0 := by
             intro c
             rw [Rectangular.mul_at]
-            have hZ : sumFin (fun l => evalRect ⟨t, 0⟩ m.invData.inverse c l *
+            have hZ : sumFin (fun l => evalRect ⟨t, 0⟩ m.schur.invData.inverse c l *
                   evalRect ⟨t, 0⟩ (blockBA permMat) l j) = 0 := by
-              have hEq : sumFin (fun l : Fin m.complement => evalRect ⟨t, 0⟩ m.invData.inverse c l *
+              have hEq : sumFin (fun l : Fin m.schur.complement => evalRect ⟨t, 0⟩ m.schur.invData.inverse c l *
                     evalRect ⟨t, 0⟩ (blockBA permMat) l j) =
-                  sumFin (fun _ : Fin m.complement => (0 : Canonical)) :=
+                  sumFin (fun _ : Fin m.schur.complement => (0 : Canonical)) :=
                 sumFin_congr fun l => by
                   rw [evalRect_apply, ← Evaluation.evalMatrix_apply, hM0 c l, zero_mul]
               rw [hEq, sumFin_zero]
@@ -1169,20 +1166,20 @@ private theorem transverseModel_reduced_ratio_small {n : Nat} {piece : RawPiece 
       have hRZero : (∀ i, matrixVector (Evaluation.evalMatrix ⟨t, 0⟩ m.reduced) e0 i = 0) → False := by
         intro hAll
         have hTrivR := rightKernelTrivial_of_gap gRPos (hGapR t hLt hTu)
-        have h0 := hTrivR e0 hAll ⟨0, m.multiplicity_pos⟩
+        have h0 := hTrivR e0 hAll ⟨0, m.schur.multiplicity_pos⟩
         dsimp only [e0] at h0
         rw [Vector.Unit.unitVector_apply, ite_eq_left rfl] at h0
         exact (by decide : (1 : Canonical) ≠ 0) h0
-      have hQ0 : m.factor.eval ⟨t, 0⟩ = 0 := by
-        by_cases hQNe : m.factor.eval ⟨t, 0⟩ = 0
+      have hQ0 : m.crossing.factor.eval ⟨t, 0⟩ = 0 := by
+        by_cases hQNe : m.crossing.factor.eval ⟨t, 0⟩ = 0
         · exact hQNe
         · exfalso
           apply hRZero
           intro i
           rw [matrixVector_apply]
           have hEq : sumFin (fun j => Evaluation.evalMatrix ⟨t, 0⟩ m.reduced i j * e0 j) = 0 := by
-            have hZeroTerm (j : Fin m.multiplicity) : Evaluation.evalMatrix ⟨t, 0⟩ m.reduced i j = 0 := by
-              have hDiv := congrArg (fun M : SquareMatrix Canonical m.multiplicity => M i j)
+            have hZeroTerm (j : Fin m.schur.multiplicity) : Evaluation.evalMatrix ⟨t, 0⟩ m.reduced i j = 0 := by
+              have hDiv := congrArg (fun M : SquareMatrix Canonical m.schur.multiplicity => M i j)
                 (m.exactDiv.eval_eq ⟨t, 0⟩)
               rw [hN0 i j, SquareMatrix.Arithmetic.scale_apply] at hDiv
               exact ExplicitField.eq_zero_of_mul_eq_zero_left hQNe hDiv.symm
@@ -1195,30 +1192,31 @@ private theorem transverseModel_reduced_ratio_small {n : Nat} {piece : RawPiece 
       have hBez := res.factorIdentity t
       rw [hPFac0, hQFac0, mul_zero, mul_zero, add_zero] at hBez
       exact (by decide : (1 : Rational) ≠ 0) hBez
-    · have hDNe : m.invData.scalar.eval ⟨t, 0⟩ ≠ 0 := by
+    · have hDNe : m.schur.invData.scalar.eval ⟨t, 0⟩ ≠ 0 := by
         intro hD0
         have hRe0 : dR.eval t = 0 := by rw [eval_realPart_eq, hD0]; rfl
         rw [res.qIdentity t] at hRe0
         exact hQFac0 (ExplicitField.eq_zero_of_mul_eq_zero_left hGNz hRe0)
-      have hSchur := eval_polySchurNumerator permMat m.invData m.invProducts ⟨t, 0⟩ hDNe
+      have hSchur := eval_polySchurNumerator permMat m.schur.invData m.schur.invProducts ⟨t, 0⟩ hDNe
       have hDiv := m.exactDiv.eval_eq ⟨t, 0⟩
-      let spec := m.invProducts.specializations ⟨t, 0⟩
+      let spec := m.schur.invProducts.specializations ⟨t, 0⟩
       let scaledInv : ScaledInverse (Evaluation.evalMatrix ⟨t, 0⟩ (blockBB permMat)) :=
-        ⟨m.invData.scalar.eval ⟨t, 0⟩, Evaluation.evalMatrix ⟨t, 0⟩ m.invData.inverse, spec.1, spec.2⟩
+        ⟨m.schur.invData.scalar.eval ⟨t, 0⟩, Evaluation.evalMatrix ⟨t, 0⟩ m.schur.invData.inverse, spec.1, spec.2⟩
       let unitInv := scaledInv.normalize hDNe
-      let S : SquareMatrix Canonical m.multiplicity := Rectangular.ofFn fun i j =>
+      let S : SquareMatrix Canonical m.schur.multiplicity := Rectangular.ofFn fun i j =>
         Evaluation.evalMatrix ⟨t, 0⟩ (blockAA permMat) i j -
           Rectangular.mul (evalRect ⟨t, 0⟩ (blockAB permMat))
             (Rectangular.mul unitInv.inverse (evalRect ⟨t, 0⟩ (blockBA permMat))) i j
-      have hEqMat : SquareMatrix.Arithmetic.scale (m.factor.eval ⟨t, 0⟩) (Evaluation.evalMatrix ⟨t, 0⟩ m.reduced) =
-          SquareMatrix.Arithmetic.scale (m.invData.scalar.eval ⟨t, 0⟩) S := hDiv.symm.trans hSchur
+      have hEqMat :
+          SquareMatrix.Arithmetic.scale (m.crossing.factor.eval ⟨t, 0⟩) (Evaluation.evalMatrix ⟨t, 0⟩ m.reduced) =
+          SquareMatrix.Arithmetic.scale (m.schur.invData.scalar.eval ⟨t, 0⟩) S := hDiv.symm.trans hSchur
       have hCancelMat : SquareMatrix.Arithmetic.scale (⟨res.pFactor.eval t, 0⟩ : Canonical)
             (Evaluation.evalMatrix ⟨t, 0⟩ m.reduced) =
           SquareMatrix.Arithmetic.scale (⟨res.qFactor.eval t, 0⟩ : Canonical) S := by
         apply SquareMatrix.matrix_ext; intro i j
-        have hEntry := congrArg (fun M : SquareMatrix Canonical m.multiplicity => M i j) hEqMat
+        have hEntry := congrArg (fun M : SquareMatrix Canonical m.schur.multiplicity => M i j) hEqMat
         rw [SquareMatrix.Arithmetic.scale_apply, SquareMatrix.Arithmetic.scale_apply,
-          eval_eq_of_isRealPoly m.factorReal t, eval_eq_of_isRealPoly m.scalarReal t,
+          eval_eq_of_isRealPoly m.crossing.factorReal t, eval_eq_of_isRealPoly m.schur.scalarReal t,
           res.pIdentity t, res.qIdentity t] at hEntry
         have hGCanNe : (⟨res.gcd.eval t, 0⟩ : Canonical) ≠ 0 := fun h => hGNz (congrArg Canonical.re h)
         have hMulL : (⟨res.gcd.eval t * res.pFactor.eval t, 0⟩ : Canonical) =
@@ -1249,7 +1247,7 @@ private theorem transverseModel_reduced_ratio_small {n : Nat} {piece : RawPiece 
           Gaussian.Norm.vector (matrixVector (SquareMatrix.Arithmetic.scale
             (⟨res.qFactor.eval t, 0⟩ : Canonical) S) e0) :=
         congrArg (fun M => Gaussian.Norm.vector (matrixVector M e0)) hCancelMat
-      have hScaleVec : ∀ (c : Rational) (M : SquareMatrix Canonical m.multiplicity),
+      have hScaleVec : ∀ (c : Rational) (M : SquareMatrix Canonical m.schur.multiplicity),
           Gaussian.Norm.vector (matrixVector (SquareMatrix.Arithmetic.scale (⟨c, 0⟩ : Canonical) M) e0) =
             c ^ 2 * Gaussian.Norm.vector (matrixVector M e0) := by
         intro c M
@@ -1275,12 +1273,12 @@ private theorem transverseModel_reduced_ratio_small {n : Nat} {piece : RawPiece 
         exact (mul_le_mul_of_nonneg_left_direct h (sq_nonneg_direct _)).trans_eq' (by ring1)
       -- Bound `‖S e0‖² ≤ mS`
       have hSLe : Gaussian.Norm.vector (matrixVector S e0) ≤ mS := by
-        let vA : Data.Vector Canonical m.multiplicity :=
+        let vA : Data.Vector Canonical m.schur.multiplicity :=
           Rectangular.apply (Evaluation.evalMatrix ⟨t, 0⟩ (blockAA permMat)) e0
-        let vBA : Data.Vector Canonical m.complement :=
+        let vBA : Data.Vector Canonical m.schur.complement :=
           Rectangular.apply (evalRect ⟨t, 0⟩ (blockBA permMat)) e0
-        let vInv : Data.Vector Canonical m.complement := matrixVector unitInv.inverse vBA
-        let vB : Data.Vector Canonical m.multiplicity :=
+        let vInv : Data.Vector Canonical m.schur.complement := matrixVector unitInv.inverse vBA
+        let vB : Data.Vector Canonical m.schur.multiplicity :=
           Rectangular.apply (evalRect ⟨t, 0⟩ (blockAB permMat)) vInv
         have hSplitS : matrixVector S e0 = vectorOfFn fun i => vA i + -(vB i) := by
           apply vector_ext; intro i
@@ -1527,7 +1525,7 @@ private theorem transverseModel_reduced_ratio_small {n : Nat} {piece : RawPiece 
     have h0Sq : (0 : Rational) ^ 2 = 0 := by decide
     rw [h0Sq] at hQFacAtT'
     exact not_lt_of_ge hQFacAtT' cDPos
-  have hDNe' : m.invData.scalar.eval ⟨t', 0⟩ ≠ 0 := by
+  have hDNe' : m.schur.invData.scalar.eval ⟨t', 0⟩ ≠ 0 := by
     intro h0
     have hRe0 : dR.eval t' = 0 := by rw [eval_realPart_eq, h0]; rfl
     rw [res.qIdentity t'] at hRe0
@@ -1564,23 +1562,24 @@ private theorem transverseModel_reduced_ratio_small {n : Nat} {piece : RawPiece 
     dsimp only [target]
     rw [mul_comm (4 : Rational), Rat.Fraction.Field.div_mul_cancel_of_ne _ 4 (by decide)]
   rw [h4Target] at hPAtT'
-  have hRatioEq : Gaussian.Norm.Basic.normSq (m.factor.eval ⟨t', 0⟩ * (m.invData.scalar.eval ⟨t', 0⟩)⁻¹) =
+  have hRatioEq :
+      Gaussian.Norm.Basic.normSq (m.crossing.factor.eval ⟨t', 0⟩ * (m.schur.invData.scalar.eval ⟨t', 0⟩)⁻¹) =
       (res.pFactor.eval t') ^ 2 / (res.qFactor.eval t') ^ 2 := by
-    have hNormInv : Gaussian.Norm.Basic.normSq (m.invData.scalar.eval ⟨t', 0⟩)⁻¹ =
-        (Gaussian.Norm.Basic.normSq (m.invData.scalar.eval ⟨t', 0⟩))⁻¹ := by
-      have h1 : Gaussian.Norm.Basic.normSq (m.invData.scalar.eval ⟨t', 0⟩) *
-          Gaussian.Norm.Basic.normSq (m.invData.scalar.eval ⟨t', 0⟩)⁻¹ = 1 := by
+    have hNormInv : Gaussian.Norm.Basic.normSq (m.schur.invData.scalar.eval ⟨t', 0⟩)⁻¹ =
+        (Gaussian.Norm.Basic.normSq (m.schur.invData.scalar.eval ⟨t', 0⟩))⁻¹ := by
+      have h1 : Gaussian.Norm.Basic.normSq (m.schur.invData.scalar.eval ⟨t', 0⟩) *
+          Gaussian.Norm.Basic.normSq (m.schur.invData.scalar.eval ⟨t', 0⟩)⁻¹ = 1 := by
         rw [← Gaussian.Norm.Basic.normSq_mul, ExplicitField.mul_inv_cancel _ hDNe', Gaussian.Norm.Basic.normSq_one]
-      have hNormNe : Gaussian.Norm.Basic.normSq (m.invData.scalar.eval ⟨t', 0⟩) ≠ 0 :=
+      have hNormNe : Gaussian.Norm.Basic.normSq (m.schur.invData.scalar.eval ⟨t', 0⟩) ≠ 0 :=
         fun h => hDNe' (Gaussian.Norm.Basic.normSq_eq_zero.mp h)
-      calc Gaussian.Norm.Basic.normSq (m.invData.scalar.eval ⟨t', 0⟩)⁻¹
-          = (Gaussian.Norm.Basic.normSq (m.invData.scalar.eval ⟨t', 0⟩))⁻¹ *
-              (Gaussian.Norm.Basic.normSq (m.invData.scalar.eval ⟨t', 0⟩) *
-                Gaussian.Norm.Basic.normSq (m.invData.scalar.eval ⟨t', 0⟩)⁻¹) := by
+      calc Gaussian.Norm.Basic.normSq (m.schur.invData.scalar.eval ⟨t', 0⟩)⁻¹
+          = (Gaussian.Norm.Basic.normSq (m.schur.invData.scalar.eval ⟨t', 0⟩))⁻¹ *
+              (Gaussian.Norm.Basic.normSq (m.schur.invData.scalar.eval ⟨t', 0⟩) *
+                Gaussian.Norm.Basic.normSq (m.schur.invData.scalar.eval ⟨t', 0⟩)⁻¹) := by
               rw [← _root_.mul_assoc, Rat.Fraction.Field.inv_mul_cancel _ hNormNe, one_mul]
-        _ = (Gaussian.Norm.Basic.normSq (m.invData.scalar.eval ⟨t', 0⟩))⁻¹ := by rw [h1, mul_one]
+        _ = (Gaussian.Norm.Basic.normSq (m.schur.invData.scalar.eval ⟨t', 0⟩))⁻¹ := by rw [h1, mul_one]
     rw [Gaussian.Norm.Basic.normSq_mul, hNormInv,
-      eval_eq_of_isRealPoly m.factorReal t', eval_eq_of_isRealPoly m.scalarReal t',
+      eval_eq_of_isRealPoly m.crossing.factorReal t', eval_eq_of_isRealPoly m.schur.scalarReal t',
       res.pIdentity t', res.qIdentity t']
     have hRealNorm : ∀ r : Rational, Gaussian.Norm.Basic.normSq (⟨r, 0⟩ : Canonical) = r ^ 2 := fun r => by
       rw [Gaussian.Norm.Basic.normSq_eq_canonical]; change r * r + 0 * 0 = r ^ 2; ring1
@@ -1619,7 +1618,7 @@ private theorem transverseModel_reduced_ratio_small {n : Nat} {piece : RawPiece 
   exact hPAtT'.trans_le (mul_le_mul_of_nonneg_left_direct hQFacAtT' εPos.le)
 
 /-- Core multiplicity comparison: if two Hermitian pieces have equal action norms on `[lower, upper]`
-and carry `TransverseModel`s `m1` and `m2`, then `m2.multiplicity ≤ m1.multiplicity`. -/
+and carry `TransverseModel`s `m1` and `m2`, then `m2.schur.multiplicity ≤ m1.schur.multiplicity`. -/
 private theorem transverseModel_multiplicity_le {n : Nat}
     {piece1 piece2 : RawPiece n} {h1 : CoefficientHermitian piece1} {h2 : CoefficientHermitian piece2}
     {lower upper : Rational} {ordered : lower ≤ upper}
@@ -1628,15 +1627,15 @@ private theorem transverseModel_multiplicity_le {n : Nat}
         Gaussian.Norm.vector (matrixVector (piece1.eval t) v))
     (m1 : TransverseModel piece1 h1 lower upper ordered)
     (m2 : TransverseModel piece2 h2 lower upper ordered) :
-    m2.multiplicity ≤ m1.multiplicity := by
-  by_cases hLe : m2.multiplicity ≤ m1.multiplicity
+    m2.schur.multiplicity ≤ m1.schur.multiplicity := by
+  by_cases hLe : m2.schur.multiplicity ≤ m1.schur.multiplicity
   · exact hLe
   · exfalso
-    have hWide : m1.multiplicity < m2.multiplicity := Nat.lt_of_not_ge hLe
-    obtain ⟨g1, g1Pos, hGap1⟩ := m1.complementClear.uniformActionGap
+    have hWide : m1.schur.multiplicity < m2.schur.multiplicity := Nat.lt_of_not_ge hLe
+    obtain ⟨g1, g1Pos, hGap1⟩ := m1.schur.complementClear.uniformActionGap
     obtain ⟨bR2, bR2Pos, hBR2⟩ := polyRect_uniform_norm_bound m2.reduced ordered
-    let k2Rat : Rational := (m2.multiplicity : Rational)
-    have k2NN : 0 ≤ k2Rat := natCast_nonneg_rat m2.multiplicity
+    let k2Rat : Rational := (m2.schur.multiplicity : Rational)
+    have k2NN : 0 ≤ k2Rat := natCast_nonneg_rat m2.schur.multiplicity
     let denom : Rational := k2Rat * bR2 + 1
     have denomPos : 0 < denom := by
       have hSh := add_lt_add_left_direct (by decide : (0 : Rational) < 1) (k2Rat * bR2)
@@ -1644,21 +1643,21 @@ private theorem transverseModel_multiplicity_le {n : Nat}
     obtain ⟨t, hLt, hTu, hD2Ne, hRatioLt⟩ :=
       transverseModel_reduced_ratio_small m2 (div_pos_direct g1Pos denomPos)
     -- Build normalized kernel basis `K̃2 = [I_{k2} ; -D2(t)⁻¹ B2(t)*]` in `m2`-permuted coordinates.
-    let perm2 := polyPermute m2.bijection piece2.entries
-    let spec2 := m2.invProducts.specializations ⟨t, 0⟩
+    let perm2 := polyPermute m2.schur.bijection piece2.entries
+    let spec2 := m2.schur.invProducts.specializations ⟨t, 0⟩
     let scaledInv2 : ScaledInverse (Evaluation.evalMatrix ⟨t, 0⟩ (blockBB perm2)) :=
-      ⟨m2.invData.scalar.eval ⟨t, 0⟩, Evaluation.evalMatrix ⟨t, 0⟩ m2.invData.inverse, spec2.1, spec2.2⟩
+      ⟨m2.schur.invData.scalar.eval ⟨t, 0⟩, Evaluation.evalMatrix ⟨t, 0⟩ m2.schur.invData.inverse, spec2.1, spec2.2⟩
     let unitInv2 := scaledInv2.normalize hD2Ne
-    let lowerK : Rectangular Canonical m2.complement m2.multiplicity :=
+    let lowerK : Rectangular Canonical m2.schur.complement m2.schur.multiplicity :=
       Rectangular.mul unitInv2.inverse (evalRect ⟨t, 0⟩ (blockBA perm2))
-    let kTilde : Rectangular Canonical (m2.multiplicity + m2.complement) m2.multiplicity :=
+    let kTilde : Rectangular Canonical (m2.schur.multiplicity + m2.schur.complement) m2.schur.multiplicity :=
       Rectangular.ofFn fun row col =>
         addCases (fun i => if i = col then (1 : Canonical) else 0) (fun j => -(lowerK j col)) row
-    -- Map `kTilde` to original coordinates and restrict to the `m1.multiplicity` rows outside `D1`.
-    let L : Rectangular Canonical m1.multiplicity m2.multiplicity :=
+    -- Map `kTilde` to original coordinates and restrict to the `m1.schur.multiplicity` rows outside `D1`.
+    let L : Rectangular Canonical m1.schur.multiplicity m2.schur.multiplicity :=
       Rectangular.ofFn fun i col =>
-        kTilde (m2.bijection.backward (m1.bijection.forward (Fin.castAdd m1.complement i))) col
-    let x : Data.Vector Canonical m2.multiplicity := NormalForm.computeWideKernel L hWide
+        kTilde (m2.schur.bijection.backward (m1.schur.bijection.forward (Fin.castAdd m1.schur.complement i))) col
+    let x : Data.Vector Canonical m2.schur.multiplicity := NormalForm.computeWideKernel L hWide
     have hLx : Rectangular.apply L x = vectorOfFn (fun _ => 0) := NormalForm.matrix_computeWideKernel L hWide
     have hXNe : x ≠ vectorOfFn (fun _ => 0) := NormalForm.computeWideKernel_ne_zero L hWide (by decide)
     have hXPos : 0 < Gaussian.Norm.vector x := by
@@ -1675,29 +1674,30 @@ private theorem transverseModel_multiplicity_le {n : Nat}
         have hZeroI : Gaussian.Norm.Basic.normSq (x i) = 0 :=
           Basic.le_antisymm _ _ (hLe.trans_eq hZ) (Gaussian.Norm.Basic.normSq_nonneg _)
         exact Gaussian.Norm.Basic.normSq_eq_zero.mp hZeroI
-    let wPerm2 : Data.Vector Canonical (m2.multiplicity + m2.complement) := Rectangular.apply kTilde x
-    let w : Data.Vector Canonical n := vectorOfFn fun idx => wPerm2 (m2.bijection.backward idx)
-    -- Step 1: `‖x‖² ≤ ‖w‖²` because the top `m2.multiplicity` entries of `wPerm2` are `x`.
+    let wPerm2 : Data.Vector Canonical (m2.schur.multiplicity + m2.schur.complement) := Rectangular.apply kTilde x
+    let w : Data.Vector Canonical n := vectorOfFn fun idx => wPerm2 (m2.schur.bijection.backward idx)
+    -- Step 1: `‖x‖² ≤ ‖w‖²` because the top `m2.schur.multiplicity` entries of `wPerm2` are `x`.
     have hXLeW : Gaussian.Norm.vector x ≤ Gaussian.Norm.vector w := by
       have hPermNorm : Gaussian.Norm.vector w = Gaussian.Norm.vector wPerm2 := by
         unfold Gaussian.Norm.vector
         have hEq : sumFin (fun idx : Fin n => Gaussian.Norm.Basic.normSq (w idx)) =
-            sumFin (fun idx : Fin n => Gaussian.Norm.Basic.normSq (wPerm2 (m2.bijection.backward idx))) :=
+            sumFin (fun idx : Fin n => Gaussian.Norm.Basic.normSq (wPerm2 (m2.schur.bijection.backward idx))) :=
           sumFin_congr fun idx => by dsimp only [w]; rw [vectorOfFn_apply]
         rw [hEq]
         exact sumFin_bijection
-          ⟨m2.bijection.backward, m2.bijection.forward, m2.bijection.forward_backward, m2.bijection.backward_forward⟩
+          ⟨m2.schur.bijection.backward, m2.schur.bijection.forward, m2.schur.bijection.forward_backward,
+            m2.schur.bijection.backward_forward⟩
           (fun p => Gaussian.Norm.Basic.normSq (wPerm2 p))
       rw [hPermNorm]
       unfold Gaussian.Norm.vector
       rw [sumFin_split]
-      have hTop : sumFin (fun i : Fin m2.multiplicity =>
-            Gaussian.Norm.Basic.normSq (wPerm2 (Fin.castAdd m2.complement i))) =
-          sumFin (fun i : Fin m2.multiplicity => Gaussian.Norm.Basic.normSq (x i)) := by
+      have hTop : sumFin (fun i : Fin m2.schur.multiplicity =>
+            Gaussian.Norm.Basic.normSq (wPerm2 (Fin.castAdd m2.schur.complement i))) =
+          sumFin (fun i : Fin m2.schur.multiplicity => Gaussian.Norm.Basic.normSq (x i)) := by
         apply sumFin_congr; intro i
         dsimp only [wPerm2]; rw [Rectangular.apply_at]
-        have hEntry : sumFin (fun j => kTilde (Fin.castAdd m2.complement i) j * x j) = x i := by
-          have hEq : sumFin (fun j => kTilde (Fin.castAdd m2.complement i) j * x j) =
+        have hEntry : sumFin (fun j => kTilde (Fin.castAdd m2.schur.complement i) j * x j) = x i := by
+          have hEq : sumFin (fun j => kTilde (Fin.castAdd m2.schur.complement i) j * x j) =
               sumFin (fun j => if j = i then x i else 0) := by
             apply sumFin_congr; intro j
             dsimp only [kTilde]; rw [Rectangular.ofFn_apply, addCases_left]
@@ -1707,114 +1707,116 @@ private theorem transverseModel_multiplicity_le {n : Nat}
           rw [hEq, sumFin_ite_eq]
         rw [hEntry]
       rw [hTop]
-      have hBotNN : 0 ≤ sumFin (fun j : Fin m2.complement =>
-          Gaussian.Norm.Basic.normSq (wPerm2 (Fin.natAdd m2.multiplicity j))) := by
-        have h0 : (0 : Rational) = sumFin (fun _ : Fin m2.complement => (0 : Rational)) := sumFin_zero.symm
+      have hBotNN : 0 ≤ sumFin (fun j : Fin m2.schur.complement =>
+          Gaussian.Norm.Basic.normSq (wPerm2 (Fin.natAdd m2.schur.multiplicity j))) := by
+        have h0 : (0 : Rational) = sumFin (fun _ : Fin m2.schur.complement => (0 : Rational)) := sumFin_zero.symm
         rw [h0]
         exact sumFin_le (fun j => Gaussian.Norm.Basic.normSq_nonneg _)
       have hAdd := add_le_add_direct
-        (Basic.le_refl (sumFin fun i : Fin m2.multiplicity => Gaussian.Norm.Basic.normSq (x i))) hBotNN
+        (Basic.le_refl (sumFin fun i : Fin m2.schur.multiplicity => Gaussian.Norm.Basic.normSq (x i))) hBotNN
       rwa [add_zero] at hAdd
-    -- Step 2: `w` vanishes on the `m1.multiplicity` non-`D1` coordinates, so `g1 * ‖w‖² ≤ ‖H1(t) w‖²`.
-    have hWTop1Zero : ∀ i : Fin m1.multiplicity, w (m1.bijection.forward (Fin.castAdd m1.complement i)) = 0 := by
+    -- Step 2: `w` vanishes on the `m1.schur.multiplicity` non-`D1` coordinates, so `g1 * ‖w‖² ≤ ‖H1(t) w‖²`.
+    have hWTop1Zero : ∀ i : Fin m1.schur.multiplicity,
+        w (m1.schur.bijection.forward (Fin.castAdd m1.schur.complement i)) = 0 := by
       intro i
-      have hRow := congrArg (fun v : Data.Vector Canonical m1.multiplicity => v i) hLx
+      have hRow := congrArg (fun v : Data.Vector Canonical m1.schur.multiplicity => v i) hLx
       rw [vectorOfFn_apply, Rectangular.apply_at] at hRow
       dsimp only [w, wPerm2]; rw [vectorOfFn_apply, Rectangular.apply_at]
       have hEq : sumFin (fun j =>
-            kTilde (m2.bijection.backward (m1.bijection.forward (Fin.castAdd m1.complement i))) j * x j) =
+            kTilde (m2.schur.bijection.backward (m1.schur.bijection.forward (Fin.castAdd m1.schur.complement i))) j *
+              x j) =
           sumFin (fun j => L i j * x j) :=
         sumFin_congr fun j => by
           have hLij : L i j =
-              kTilde (m2.bijection.backward (m1.bijection.forward (Fin.castAdd m1.complement i))) j :=
+              kTilde (m2.schur.bijection.backward (m1.schur.bijection.forward (Fin.castAdd m1.schur.complement i))) j :=
             Rectangular.ofFn_apply _ i j
           rw [hLij]
       rw [hEq]; exact hRow
     have hLowerH1 : g1 * Gaussian.Norm.vector w ≤ Gaussian.Norm.vector (matrixVector (piece1.eval t) w) := by
-      let wD1 : Data.Vector Canonical m1.complement :=
-        vectorOfFn fun j => w (m1.bijection.forward (Fin.natAdd m1.multiplicity j))
+      let wD1 : Data.Vector Canonical m1.schur.complement :=
+        vectorOfFn fun j => w (m1.schur.bijection.forward (Fin.natAdd m1.schur.multiplicity j))
       have hWD1Norm : Gaussian.Norm.vector wD1 = Gaussian.Norm.vector w := by
-        have hBi := sumFin_bijection m1.bijection
+        have hBi := sumFin_bijection m1.schur.bijection
           (fun idx => Gaussian.Norm.Basic.normSq (w idx))
         unfold Gaussian.Norm.vector
         rw [← hBi, sumFin_split]
-        have hZeroTop : sumFin (fun i : Fin m1.multiplicity =>
-              Gaussian.Norm.Basic.normSq (w (m1.bijection.forward (Fin.castAdd m1.complement i)))) = 0 := by
+        have hZeroTop : sumFin (fun i : Fin m1.schur.multiplicity =>
+              Gaussian.Norm.Basic.normSq (w (m1.schur.bijection.forward (Fin.castAdd m1.schur.complement i)))) = 0 := by
           rw [sumFin_congr fun i => by rw [hWTop1Zero i, Gaussian.Norm.Basic.normSq_zero], sumFin_zero]
         rw [hZeroTop, zero_add]
         exact sumFin_congr fun j => by dsimp only [wD1]; rw [vectorOfFn_apply]
       have hGap := hGap1 t hLt hTu wD1
       rw [hWD1Norm] at hGap
       have hD1LeH1 : Gaussian.Norm.vector (matrixVector (Evaluation.evalMatrix ⟨t, 0⟩
-            (blockBB (polyPermute m1.bijection piece1.entries))) wD1) ≤
+            (blockBB (polyPermute m1.schur.bijection piece1.entries))) wD1) ≤
           Gaussian.Norm.vector (matrixVector (piece1.eval t) w) := by
-        have hBi := sumFin_bijection m1.bijection
+        have hBi := sumFin_bijection m1.schur.bijection
           (fun idx => Gaussian.Norm.Basic.normSq (matrixVector (piece1.eval t) w idx))
         unfold Gaussian.Norm.vector
         rw [← hBi, sumFin_split]
-        have hBotEq : sumFin (fun j : Fin m1.complement =>
+        have hBotEq : sumFin (fun j : Fin m1.schur.complement =>
               Gaussian.Norm.Basic.normSq (matrixVector (Evaluation.evalMatrix ⟨t, 0⟩
-                (blockBB (polyPermute m1.bijection piece1.entries))) wD1 j)) =
-            sumFin (fun j : Fin m1.complement =>
+                (blockBB (polyPermute m1.schur.bijection piece1.entries))) wD1 j)) =
+            sumFin (fun j : Fin m1.schur.complement =>
               Gaussian.Norm.Basic.normSq (matrixVector (piece1.eval t) w
-                (m1.bijection.forward (Fin.natAdd m1.multiplicity j)))) := by
+                (m1.schur.bijection.forward (Fin.natAdd m1.schur.multiplicity j)))) := by
           apply sumFin_congr; intro j
           congr 1
           rw [matrixVector_apply, matrixVector_apply]
-          have hSplitCol := sumFin_bijection m1.bijection
-            (fun col => piece1.eval t (m1.bijection.forward (Fin.natAdd m1.multiplicity j)) col * w col)
+          have hSplitCol := sumFin_bijection m1.schur.bijection
+            (fun col => piece1.eval t (m1.schur.bijection.forward (Fin.natAdd m1.schur.multiplicity j)) col * w col)
           rw [← hSplitCol, sumFin_split]
-          have hTop0 : sumFin (fun i : Fin m1.multiplicity =>
-                piece1.eval t (m1.bijection.forward (Fin.natAdd m1.multiplicity j))
-                  (m1.bijection.forward (Fin.castAdd m1.complement i)) *
-                  w (m1.bijection.forward (Fin.castAdd m1.complement i))) = 0 := by
+          have hTop0 : sumFin (fun i : Fin m1.schur.multiplicity =>
+                piece1.eval t (m1.schur.bijection.forward (Fin.natAdd m1.schur.multiplicity j))
+                  (m1.schur.bijection.forward (Fin.castAdd m1.schur.complement i)) *
+                  w (m1.schur.bijection.forward (Fin.castAdd m1.schur.complement i))) = 0 := by
             rw [sumFin_congr fun i => by rw [hWTop1Zero i, mul_zero], sumFin_zero]
           rw [hTop0, zero_add]
           apply sumFin_congr; intro c
           dsimp only [wD1]; rw [vectorOfFn_apply]
-          change (Evaluation.evalMatrix ⟨t, 0⟩ (blockBB (polyPermute m1.bijection piece1.entries)) j c) * _ = _
+          change (Evaluation.evalMatrix ⟨t, 0⟩ (blockBB (polyPermute m1.schur.bijection piece1.entries)) j c) * _ = _
           rw [Evaluation.evalMatrix_apply, blockBB, SquareMatrix.matrixOfFn_apply, polyPermute,
             SquareMatrix.matrixOfFn_apply, RawPiece.eval, Evaluation.evalMatrix_apply]
         rw [hBotEq]
-        have hTopNN : 0 ≤ sumFin (fun i : Fin m1.multiplicity =>
+        have hTopNN : 0 ≤ sumFin (fun i : Fin m1.schur.multiplicity =>
             Gaussian.Norm.Basic.normSq (matrixVector (piece1.eval t) w
-              (m1.bijection.forward (Fin.castAdd m1.complement i)))) := by
-          have h0 : (0 : Rational) = sumFin (fun _ : Fin m1.multiplicity => (0 : Rational)) := sumFin_zero.symm
+              (m1.schur.bijection.forward (Fin.castAdd m1.schur.complement i)))) := by
+          have h0 : (0 : Rational) = sumFin (fun _ : Fin m1.schur.multiplicity => (0 : Rational)) := sumFin_zero.symm
           rw [h0]
           exact sumFin_le (fun _ => Gaussian.Norm.Basic.normSq_nonneg _)
         have hAdd := add_le_add_right_direct hTopNN
-          (sumFin fun j : Fin m1.complement =>
+          (sumFin fun j : Fin m1.schur.complement =>
             Gaussian.Norm.Basic.normSq (matrixVector (piece1.eval t) w
-              (m1.bijection.forward (Fin.natAdd m1.multiplicity j))))
+              (m1.schur.bijection.forward (Fin.natAdd m1.schur.multiplicity j))))
         rwa [zero_add] at hAdd
       exact hGap.trans hD1LeH1
     -- Step 3: `‖H2(t) w‖² = normSq(q2(t)/δ2(t)) * ‖R2(t) x‖² < g1 * ‖x‖² ≤ g1 * ‖w‖²`, contradiction!
     have hUpperH2 : Gaussian.Norm.vector (matrixVector (piece2.eval t) w) < g1 * Gaussian.Norm.vector x := by
-      let ratio : Canonical := m2.factor.eval ⟨t, 0⟩ * (m2.invData.scalar.eval ⟨t, 0⟩)⁻¹
-      have hPermAct : ∀ row : Fin (m2.multiplicity + m2.complement),
-          matrixVector (piece2.eval t) w (m2.bijection.forward row) =
+      let ratio : Canonical := m2.crossing.factor.eval ⟨t, 0⟩ * (m2.schur.invData.scalar.eval ⟨t, 0⟩)⁻¹
+      have hPermAct : ∀ row : Fin (m2.schur.multiplicity + m2.schur.complement),
+          matrixVector (piece2.eval t) w (m2.schur.bijection.forward row) =
             addCases (fun i => ratio * matrixVector (Evaluation.evalMatrix ⟨t, 0⟩ m2.reduced) x i)
               (fun _ => (0 : Canonical)) row := by
         intro row
-        have hKer := eval_matrix_mul_kernelBasis perm2 m2.invData m2.invProducts ⟨t, 0⟩ row
-        have hRowSum : matrixVector (piece2.eval t) w (m2.bijection.forward row) =
+        have hKer := eval_matrix_mul_kernelBasis perm2 m2.schur.invData m2.schur.invProducts ⟨t, 0⟩ row
+        have hRowSum : matrixVector (piece2.eval t) w (m2.schur.bijection.forward row) =
             Rectangular.apply (Rectangular.mul (Evaluation.evalMatrix ⟨t, 0⟩ perm2) kTilde) x row := by
           rw [Rectangular.apply_mul, Rectangular.apply_at, matrixVector_apply]
-          have hBi := sumFin_bijection m2.bijection
-            (fun col => piece2.eval t (m2.bijection.forward row) col * w col)
+          have hBi := sumFin_bijection m2.schur.bijection
+            (fun col => piece2.eval t (m2.schur.bijection.forward row) col * w col)
           rw [← hBi]
           apply sumFin_congr; intro col
-          dsimp only [w, perm2]; rw [vectorOfFn_apply, m2.bijection.backward_forward, RawPiece.eval,
+          dsimp only [w, perm2]; rw [vectorOfFn_apply, m2.schur.bijection.backward_forward, RawPiece.eval,
             Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply, polyPermute, SquareMatrix.matrixOfFn_apply]
         rw [hRowSum, Rectangular.apply_at]
-        have hColEq : ∀ col : Fin m2.multiplicity,
+        have hColEq : ∀ col : Fin m2.schur.multiplicity,
             Rectangular.mul (Evaluation.evalMatrix ⟨t, 0⟩ perm2) kTilde row col =
               addCases (fun i => ratio * Evaluation.evalMatrix ⟨t, 0⟩ m2.reduced i col)
                 (fun _ => (0 : Canonical)) row := by
           intro col
-          have hScaleK : ∀ p : Fin (m2.multiplicity + m2.complement),
-              evalRect ⟨t, 0⟩ (polyKernelBasis perm2 m2.invData) p col =
-                m2.invData.scalar.eval ⟨t, 0⟩ * kTilde p col := by
+          have hScaleK : ∀ p : Fin (m2.schur.multiplicity + m2.schur.complement),
+              evalRect ⟨t, 0⟩ (polyKernelBasis perm2 m2.schur.invData) p col =
+                m2.schur.invData.scalar.eval ⟨t, 0⟩ * kTilde p col := by
             intro p
             rw [evalRect_apply, polyKernelBasis, Rectangular.ofFn_apply]
             dsimp only [kTilde]; rw [Rectangular.ofFn_apply]
@@ -1825,35 +1827,36 @@ private theorem transverseModel_multiplicity_le {n : Nat}
               · rw [ite_eq_right h, ite_eq_right h, DensePolynomial.eval_zero, mul_zero]
             · rw [addCases_right, addCases_right, DensePolynomial.eval_neg, mul_neg]
               congr 1
-              have hProd := congrArg (fun M : Rectangular Canonical m2.complement m2.multiplicity => M j col)
-                (evalRect_polyRectMul ⟨t, 0⟩ m2.invData.inverse (blockBA perm2))
+              have hProd := congrArg (fun M : Rectangular Canonical m2.schur.complement m2.schur.multiplicity =>
+                  M j col)
+                (evalRect_polyRectMul ⟨t, 0⟩ m2.schur.invData.inverse (blockBA perm2))
               rw [evalRect_apply] at hProd
               rw [hProd]
               dsimp only [lowerK, unitInv2, scaledInv2]
               rw [Rectangular.mul_at, Rectangular.mul_at, ← sumFin_mul_left]
               apply sumFin_congr; intro c
               rw [evalRect_apply, ← Evaluation.evalMatrix_apply]
-              change Evaluation.evalMatrix ⟨t, 0⟩ m2.invData.inverse j c * _ =
-                m2.invData.scalar.eval ⟨t, 0⟩ *
-                  (SquareMatrix.Arithmetic.scale (m2.invData.scalar.eval ⟨t, 0⟩)⁻¹
-                    (Evaluation.evalMatrix ⟨t, 0⟩ m2.invData.inverse) j c * _)
+              change Evaluation.evalMatrix ⟨t, 0⟩ m2.schur.invData.inverse j c * _ =
+                m2.schur.invData.scalar.eval ⟨t, 0⟩ *
+                  (SquareMatrix.Arithmetic.scale (m2.schur.invData.scalar.eval ⟨t, 0⟩)⁻¹
+                    (Evaluation.evalMatrix ⟨t, 0⟩ m2.schur.invData.inverse) j c * _)
               rw [SquareMatrix.Arithmetic.scale_apply, ← mul_assoc, ← mul_assoc,
                 ExplicitField.mul_inv_cancel _ hD2Ne, one_mul]
           have hKerCol := hKer col
           have hPullD : Rectangular.mul (Evaluation.evalMatrix ⟨t, 0⟩ perm2)
-                (evalRect ⟨t, 0⟩ (polyKernelBasis perm2 m2.invData)) row col =
-              m2.invData.scalar.eval ⟨t, 0⟩ *
+                (evalRect ⟨t, 0⟩ (polyKernelBasis perm2 m2.schur.invData)) row col =
+              m2.schur.invData.scalar.eval ⟨t, 0⟩ *
                 Rectangular.mul (Evaluation.evalMatrix ⟨t, 0⟩ perm2) kTilde row col := by
             rw [Rectangular.mul_at, Rectangular.mul_at, ← sumFin_mul_left]
             apply sumFin_congr; intro p; rw [hScaleK p]; ring1
           rw [hPullD] at hKerCol
-          have hInvMul := congrArg (fun z => (m2.invData.scalar.eval ⟨t, 0⟩)⁻¹ * z) hKerCol
-          rw [← mul_assoc, mul_comm _ (m2.invData.scalar.eval ⟨t, 0⟩),
+          have hInvMul := congrArg (fun z => (m2.schur.invData.scalar.eval ⟨t, 0⟩)⁻¹ * z) hKerCol
+          rw [← mul_assoc, mul_comm _ (m2.schur.invData.scalar.eval ⟨t, 0⟩),
             ExplicitField.mul_inv_cancel _ hD2Ne, one_mul] at hInvMul
           rw [hInvMul]
           rcases addCases_split row with ⟨i, rfl⟩ | ⟨j, rfl⟩
           · rw [addCases_left, addCases_left]
-            have hDiv := congrArg (fun M : SquareMatrix Canonical m2.multiplicity => M i col)
+            have hDiv := congrArg (fun M : SquareMatrix Canonical m2.schur.multiplicity => M i col)
               (m2.exactDiv.eval_eq ⟨t, 0⟩)
             rw [hDiv, SquareMatrix.Arithmetic.scale_apply]
             dsimp only [ratio]; ring1
@@ -1868,24 +1871,24 @@ private theorem transverseModel_multiplicity_le {n : Nat}
       have hH2Norm : Gaussian.Norm.vector (matrixVector (piece2.eval t) w) =
           Gaussian.Norm.Basic.normSq ratio *
             Gaussian.Norm.vector (matrixVector (Evaluation.evalMatrix ⟨t, 0⟩ m2.reduced) x) := by
-        have hBi := sumFin_bijection m2.bijection
+        have hBi := sumFin_bijection m2.schur.bijection
           (fun idx => Gaussian.Norm.Basic.normSq (matrixVector (piece2.eval t) w idx))
         unfold Gaussian.Norm.vector
         rw [← hBi, sumFin_split]
-        have hTop : sumFin (fun i : Fin m2.multiplicity =>
+        have hTop : sumFin (fun i : Fin m2.schur.multiplicity =>
               Gaussian.Norm.Basic.normSq (matrixVector (piece2.eval t) w
-                (m2.bijection.forward (Fin.castAdd m2.complement i)))) =
+                (m2.schur.bijection.forward (Fin.castAdd m2.schur.complement i)))) =
             Gaussian.Norm.Basic.normSq ratio *
-              sumFin (fun i : Fin m2.multiplicity =>
+              sumFin (fun i : Fin m2.schur.multiplicity =>
                 Gaussian.Norm.Basic.normSq (matrixVector (Evaluation.evalMatrix ⟨t, 0⟩ m2.reduced) x i)) := by
           rw [← sumFin_mul_left]
           apply sumFin_congr; intro i
-          rw [hPermAct (Fin.castAdd m2.complement i), addCases_left, Gaussian.Norm.Basic.normSq_mul]
-        have hBot : sumFin (fun j : Fin m2.complement =>
+          rw [hPermAct (Fin.castAdd m2.schur.complement i), addCases_left, Gaussian.Norm.Basic.normSq_mul]
+        have hBot : sumFin (fun j : Fin m2.schur.complement =>
               Gaussian.Norm.Basic.normSq (matrixVector (piece2.eval t) w
-                (m2.bijection.forward (Fin.natAdd m2.multiplicity j)))) = 0 := by
+                (m2.schur.bijection.forward (Fin.natAdd m2.schur.multiplicity j)))) = 0 := by
           rw [sumFin_congr fun j => by
-            rw [hPermAct (Fin.natAdd m2.multiplicity j), addCases_right, Gaussian.Norm.Basic.normSq_zero],
+            rw [hPermAct (Fin.natAdd m2.schur.multiplicity j), addCases_right, Gaussian.Norm.Basic.normSq_zero],
             sumFin_zero]
         rw [hTop, hBot, add_zero]
       rw [hH2Norm]
@@ -1925,7 +1928,7 @@ theorem transverseModel_multiplicity_eq {n : Nat}
         Gaussian.Norm.vector (matrixVector (piece1.eval t) v))
     (m1 : TransverseModel piece1 h1 lower upper ordered)
     (m2 : TransverseModel piece2 h2 lower upper ordered) :
-    m2.multiplicity = m1.multiplicity :=
+    m2.schur.multiplicity = m1.schur.multiplicity :=
   Nat.le_antisymm
     (transverseModel_multiplicity_le hNormEq m1 m2)
     (transverseModel_multiplicity_le (fun t hL hU v => (hNormEq t hL hU v).symm) m2 m1)
@@ -1938,7 +1941,7 @@ theorem transverseModel_neg_swaps_counts {n : Nat} {piece : RawPiece n} {hermiti
     (m : TransverseModel piece hermitian lower upper ordered)
     (mNeg : TransverseModel (negPiece piece) (negPiece_hermitian hermitian) lower upper ordered) :
     mNeg.upward = m.downward ∧ mNeg.downward = m.upward := by
-  have sameMult : mNeg.multiplicity = m.multiplicity := by
+  have sameMult : mNeg.schur.multiplicity = m.schur.multiplicity := by
     apply transverseModel_multiplicity_eq _ m mNeg
     intro t _ _ v
     rw [negPiece_eval]
@@ -2211,64 +2214,6 @@ theorem boundaryIndex_congruenceClosed_eq_zero {n : Nat} {p : RawPiece n} {tail 
   omega0
 
 /-! ## 4. General 1D pointwise-invertible polynomial congruence invariance (`P* H P`) -/
-
-/-- Entrywise polynomial conjugate transpose `P*` (conjugating coefficients and transposing indices). -/
-@[expose] def polyAdjoint {n : Nat} (P : PolyMatrix n) : PolyMatrix n :=
-  matrixOfFn fun r c => Conjugate.polynomial (P c r)
-
-/-- Finite sum of `k` dense Gaussian polynomials. -/
-@[expose] def polySumFin : {k : Nat} → (Fin k → DensePolynomial Canonical) → DensePolynomial Canonical
-  | 0, _ => 0
-  | _ + 1, f => f 0 + polySumFin fun i => f i.succ
-
-/-- Evaluating `polySumFin f` at `z` equals `sumFin` of the pointwise evaluations. -/
-private theorem eval_polySumFin : ∀ {k : Nat} (f : Fin k → DensePolynomial Canonical) (z : Canonical),
-    (polySumFin f).eval z = sumFin (fun i => (f i).eval z)
-  | 0, _, _ => rfl
-  | _ + 1, f, z => by
-      rw [sumFin_succ]
-      change (f 0 + polySumFin fun i => f i.succ).eval z =
-        (f 0).eval z + sumFin fun i => (f i.succ).eval z
-      rw [DensePolynomial.eval_add, eval_polySumFin]
-
-/-- Exact product of two polynomial matrices over `DensePolynomial Canonical`. -/
-@[expose] def polyMatMul {n : Nat} (A B : PolyMatrix n) : PolyMatrix n :=
-  matrixOfFn fun r c => polySumFin fun k : Fin n => A r k * B k c
-
-/-- Polynomial Hermitian congruence `P* H P`. -/
-@[expose] def polyCongruence {n : Nat} (P H : PolyMatrix n) : PolyMatrix n :=
-  polyMatMul (polyMatMul (polyAdjoint P) H) P
-
-/-- Evaluating `polyAdjoint P` at a real rational `t` gives `adjoint (evalMatrix ⟨t, 0⟩ P)`. -/
-theorem eval_polyAdjoint {n : Nat} (P : PolyMatrix n) (t : Rational) :
-    Evaluation.evalMatrix ⟨t, 0⟩ (polyAdjoint P) = adjoint (Evaluation.evalMatrix ⟨t, 0⟩ P) := by
-  apply SquareMatrix.matrix_ext
-  intro r c
-  rw [Evaluation.evalMatrix_apply, adjoint_apply, Evaluation.evalMatrix_apply]
-  unfold polyAdjoint
-  rw [matrixOfFn_apply, Conjugate.eval, conj_real_dot]
-  rfl
-
-/-- Evaluating `polyMatMul A B` at any `z : Canonical` gives the scalar matrix product. -/
-theorem eval_polyMatMul {n : Nat} (A B : PolyMatrix n) (z : Canonical) :
-    Evaluation.evalMatrix z (polyMatMul A B) =
-      mul (Evaluation.evalMatrix z A) (Evaluation.evalMatrix z B) := by
-  apply SquareMatrix.matrix_ext
-  intro r c
-  rw [Evaluation.evalMatrix_apply, Multiplication.mul_apply]
-  unfold polyMatMul
-  rw [matrixOfFn_apply, eval_polySumFin]
-  apply sumFin_congr
-  intro k
-  rw [DensePolynomial.eval_mul, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
-
-/-- Evaluating `polyCongruence P H` at a real rational `t` gives `P(t)* H(t) P(t)`. -/
-theorem eval_polyCongruence {n : Nat} (P H : PolyMatrix n) (t : Rational) :
-    Evaluation.evalMatrix ⟨t, 0⟩ (polyCongruence P H) =
-      mul (mul (adjoint (Evaluation.evalMatrix ⟨t, 0⟩ P)) (Evaluation.evalMatrix ⟨t, 0⟩ H))
-        (Evaluation.evalMatrix ⟨t, 0⟩ P) := by
-  unfold polyCongruence
-  rw [eval_polyMatMul, eval_polyMatMul, eval_polyAdjoint]
 
 /-- Apply a polynomial basis change `P` to a single `RawPiece n`: `t ↦ P(t)* H(t) P(t)`. -/
 @[expose] def congruencePiece {n : Nat} (P : PolyMatrix n) (piece : RawPiece n) : RawPiece n where
@@ -2622,262 +2567,6 @@ theorem affineCongruenceDeformationCell_eval {n : Nat} (uStart uStop : Rational)
   simp only [SquareMatrix.Arithmetic.add_apply, SquareMatrix.Arithmetic.scale_apply]
   ring1
 
-/-! ## 5. Constructive Hermitian Loewner order and Weyl monotonicity -/
-
-/-- Constructive Hermitian Loewner order `A ⪯ B`: the quadratic form of `B - A` has nonnegative real part
-on every finite Gaussian vector. -/
-@[expose] def LoewnerLe {n : Nat} (A B : SquareMatrix Canonical n) : Prop :=
-  ∀ v : Data.Vector Canonical n,
-    (0 : Rational) ≤ (quadraticForm (SquareMatrix.Arithmetic.add B (SquareMatrix.Arithmetic.neg A)) v).re
-
-/-- Quadratic form distributes over entrywise addition of matrices. -/
-theorem quadraticForm_add {n : Nat} (A B : SquareMatrix Canonical n) (v : Data.Vector Canonical n) :
-    quadraticForm (SquareMatrix.Arithmetic.add A B) v = quadraticForm A v + quadraticForm B v := by
-  unfold quadraticForm Vector.Dot.dot
-  rw [← sumFin_add]
-  apply sumFin_congr
-  intro i
-  rw [matrixVector_apply, matrixVector_apply, matrixVector_apply]
-  have hMul : sumFin (fun j => SquareMatrix.Arithmetic.add A B i j * v j) =
-      sumFin (fun j => A i j * v j) + sumFin (fun j => B i j * v j) := by
-    rw [← sumFin_add]
-    apply sumFin_congr
-    intro j
-    rw [SquareMatrix.Arithmetic.add_apply]
-    ring1
-  rw [hMul]
-  ring1
-
-/-- Quadratic form commutes with entrywise negation of matrices. -/
-theorem quadraticForm_neg {n : Nat} (A : SquareMatrix Canonical n) (v : Data.Vector Canonical n) :
-    quadraticForm (SquareMatrix.Arithmetic.neg A) v = -(quadraticForm A v) := by
-  unfold quadraticForm Vector.Dot.dot
-  rw [← sumFin_neg]
-  apply sumFin_congr
-  intro i
-  rw [matrixVector_apply, matrixVector_apply]
-  have hNeg : sumFin (fun j => SquareMatrix.Arithmetic.neg A i j * v j) =
-      -(sumFin fun j => A i j * v j) := by
-    rw [← sumFin_neg]
-    apply sumFin_congr
-    intro j
-    rw [SquareMatrix.Arithmetic.neg_apply]
-    ring1
-  rw [hNeg]
-  ring1
-
-/-- `LoewnerLe A B` is equivalent to `∀ v, (quadraticForm A v).re ≤ (quadraticForm B v).re`. -/
-theorem loewnerLe_iff_quadraticForm_le {n : Nat} (A B : SquareMatrix Canonical n) :
-    LoewnerLe A B ↔ ∀ v : Data.Vector Canonical n, (quadraticForm A v).re ≤ (quadraticForm B v).re := by
-  constructor
-  · intro h v
-    have hv := h v
-    rw [quadraticForm_add, quadraticForm_neg] at hv
-    have hEq : (quadraticForm B v + -(quadraticForm A v)).re =
-        (quadraticForm B v).re - (quadraticForm A v).re := by
-      rw [Gaussian.Basic.add_re, Gaussian.Basic.neg_re]; ring1
-    rw [hEq] at hv
-    exact le_of_sub_nonneg_direct hv
-  · intro h v
-    rw [quadraticForm_add, quadraticForm_neg]
-    have hEq : (quadraticForm B v + -(quadraticForm A v)).re =
-        (quadraticForm B v).re - (quadraticForm A v).re := by
-      rw [Gaussian.Basic.add_re, Gaussian.Basic.neg_re]; ring1
-    rw [hEq]
-    exact sub_nonneg_direct (h v)
-
-/-- Helper: if `(SignCounts.ofFamily f).negative = 0`, then every entry `f i` is nonnegative. -/
-private theorem ofFamily_nonneg_of_negative_zero {n : Nat} (f : Fin n → Rational)
-    (hZero : (SignCounts.ofFamily f).negative = 0) (i : Fin n) : 0 ≤ f i := by
-  induction n with
-  | zero => exact Fin.elim0 i
-  | succ k ih =>
-      refine Fin.cases_induction ?_ (fun i' => ?_) i
-      · by_cases hNeg : f 0 < 0
-        · change (if f 0 < 0 then _ else if 0 < f 0 then _ else _ : SignCounts).negative = 0 at hZero
-          rw [ite_eq_left hNeg] at hZero
-          exact (Nat.succ_ne_zero _ hZero).elim
-        · exact nonneg_of_not_lt_zero hNeg
-      · apply ih (fun j => f j.succ) _ i'
-        change (if f 0 < 0 then _ else if 0 < f 0 then _ else _ : SignCounts).negative = 0 at hZero
-        by_cases hNeg : f 0 < 0
-        · rw [ite_eq_left hNeg] at hZero; exact (Nat.succ_ne_zero _ hZero).elim
-        · rw [ite_eq_right hNeg] at hZero
-          by_cases hPos : 0 < f 0
-          · rw [ite_eq_left hPos] at hZero; exact hZero
-          · rw [ite_eq_right hPos] at hZero; exact hZero
-
-/-- Constructive equivalence: `LoewnerLe A B` holds if and only if the Hermitian diagonalization of `B - A`
-has zero negative inertia. -/
-theorem loewnerLe_iff_negInertia_zero {n : Nat} {A B : SquareMatrix Canonical n}
-    (hA : IsHermitian A) (hB : IsHermitian B) :
-    LoewnerLe A B ↔
-      (Diagonalization.build (SquareMatrix.Arithmetic.add B (SquareMatrix.Arithmetic.neg A))
-        (isHermitian_sub hB hA)).signCounts.negative = 0 := by
-  let D := SquareMatrix.Arithmetic.add B (SquareMatrix.Arithmetic.neg A)
-  let hD := isHermitian_sub hB hA
-  let diag := Diagonalization.build D hD
-  constructor
-  · intro hLe
-    by_cases hNeg0 : diag.signCounts.negative = 0
-    · exact hNeg0
-    · let negIdx : Fin n → Nat := fun i => if (diag.diagonal i i).re < 0 then 1 else 0
-      cases Matrix.Pivot.scanRow negIdx with
-      | zero allZero =>
-          have allNonneg : ∀ i : Fin n, 0 ≤ (diag.diagonal i i).re := by
-            intro i
-            by_cases hLt : (diag.diagonal i i).re < 0
-            · have hz := allZero i
-              change (if (diag.diagonal i i).re < 0 then (1 : Nat) else 0) = 0 at hz
-              rw [ite_eq_left hLt] at hz
-              exact Nat.noConfusion hz
-            · exact nonneg_of_not_lt_zero hLt
-          have auxZero : ∀ {k : Nat} (f : Fin k → Rational),
-              (∀ j, 0 ≤ f j) → (SignCounts.ofFamily f).negative = 0 := by
-            intro k f hNon
-            induction k with
-            | zero => rfl
-            | succ k ih =>
-                change (if f 0 < 0 then _ else if 0 < f 0 then _ else _ : SignCounts).negative = 0
-                have hNotNeg : ¬ f 0 < 0 := not_lt_of_ge (hNon 0)
-                rw [ite_eq_right hNotNeg]
-                by_cases hPos : 0 < f 0
-                · rw [ite_eq_left hPos]; exact ih (fun j => f j.succ) (fun j => hNon j.succ)
-                · rw [ite_eq_right hPos]; exact ih (fun j => f j.succ) (fun j => hNon j.succ)
-          exact (hNeg0 (auxZero (fun i => (diag.diagonal i i).re) allNonneg)).elim
-      | found idx hNz =>
-          have hLt : (diag.diagonal idx idx).re < 0 := by
-            by_cases h : (diag.diagonal idx idx).re < 0
-            · exact h
-            · exact (hNz (by
-                change (if (diag.diagonal idx idx).re < 0 then (1 : Nat) else 0) = 0
-                rw [ite_eq_right h])).elim
-          let e : Data.Vector Canonical n := vectorOfFn fun j => if j = idx then 1 else 0
-          let v : Data.Vector Canonical n := matrixVector diag.basis e
-          have hQuad : quadraticForm D v = quadraticForm diag.diagonal e := by
-            dsimp only [v]
-            rw [← quadraticForm_congruence, diag.congruence]
-          have hSupp : ∀ j, (diag.diagonal j j).re ≤ 0 ∨ e j = 0 := by
-            intro j
-            by_cases h : j = idx
-            · subst h; exact Or.inl hLt.le
-            · right; dsimp only [e]; rw [vectorOfFn_apply, ite_eq_right h]
-          have hEnz : e idx ≠ 0 := by
-            dsimp only [e]; rw [vectorOfFn_apply, ite_eq_left rfl]; decide
-          have hNegQ : (quadraticForm D v).re < 0 := by
-            rw [hQuad]
-            exact quadraticForm_diagonal_neg_support diag.diagonal_valid (diag.diagonal_entry_im_zero hD) e
-              hSupp idx hLt hEnz
-          exact (not_lt_of_ge (hLe v) hNegQ).elim
-  · intro hZero v
-    have hNonneg : ∀ i : Fin n, 0 ≤ (diag.diagonal i i).re :=
-      ofFamily_nonneg_of_negative_zero (fun i => (diag.diagonal i i).re) hZero
-    let u := matrixVector diag.basisInverse.inverse v
-    have hQuad : quadraticForm D v = quadraticForm diag.diagonal u := by
-      have hInv := diag.inverse_congruence
-      conv_lhs => rw [← hInv]
-      exact quadraticForm_congruence diag.diagonal diag.basisInverse.inverse v
-    rw [hQuad]
-    exact quadraticForm_diagonal_nonneg diag.diagonal_valid (diag.diagonal_entry_im_zero hD) hNonneg u
-
-/-- Weyl positive-inertia monotonicity under the Hermitian Loewner order:
-if `A ⪯ B`, then `posInertia A ≤ posInertia B`. -/
-theorem posInertia_mono_of_loewnerLe {n : Nat} {A B : SquareMatrix Canonical n}
-    (hA : IsHermitian A) (hB : IsHermitian B) (hLe : LoewnerLe A B) :
-    (Diagonalization.build A hA).signCounts.positive ≤
-      (Diagonalization.build B hB).signCounts.positive := by
-  let dA := Diagonalization.build A hA
-  let dB := Diagonalization.build B hB
-  let fA : Fin n → Rational := fun i => (dA.diagonal i i).re
-  let fB : Fin n → Rational := fun i => (dB.diagonal i i).re
-  by_cases hBound : dA.signCounts.positive ≤ dB.signCounts.positive
-  · exact hBound
-  · have hWide : dB.signCounts.positive < dA.signCounts.positive := Nat.lt_of_not_ge hBound
-    let embA : Rectangular Canonical n dA.signCounts.positive := SignCounts.positiveEmbedding fA
-    let projB : Rectangular Canonical dB.signCounts.positive n := SignCounts.positiveProjection fB
-    let basis := mul dB.basisInverse.inverse dA.basis
-    let composite := Rectangular.mul projB (Rectangular.mul basis embA)
-    let coords := NormalForm.computeWideKernel composite hWide
-    have coordsNz : coords ≠ vectorOfFn (fun _ => 0) :=
-      NormalForm.computeWideKernel_ne_zero composite hWide (by decide +kernel)
-    let u := Rectangular.apply embA coords
-    have uNz : u ≠ vectorOfFn (fun _ => 0) := by
-      intro h0
-      apply coordsNz
-      apply SignCounts.positiveEmbedding_injective fA
-      exact h0.trans (Rectangular.apply_zero embA).symm
-    let v := matrixVector dA.basis u
-    let w := matrixVector dB.basisInverse.inverse v
-    have wEq : w = matrixVector basis u := by
-      dsimp only [w, v, basis]
-      rw [matrixVector_mul]
-    have hKer := NormalForm.matrix_computeWideKernel composite hWide
-    change Rectangular.apply (Rectangular.mul projB (Rectangular.mul basis embA)) coords = _ at hKer
-    rw [Rectangular.apply_mul, Rectangular.apply_mul, ← matrixVector_eq_rectangular] at hKer
-    change Rectangular.apply projB (matrixVector basis u) = _ at hKer
-    rw [← wEq] at hKer
-    have wSupp := SignCounts.positiveProjection_kernel_support fB w hKer
-    have hQuadB : (quadraticForm B v).re ≤ 0 := by
-      have hInvB := dB.inverse_congruence
-      have hEqB : quadraticForm B v = quadraticForm dB.diagonal w := by
-        conv_lhs => rw [← hInvB]
-        exact quadraticForm_congruence dB.diagonal dB.basisInverse.inverse v
-      rw [hEqB]
-      exact quadraticForm_diagonal_nonpos_support dB.diagonal_valid (dB.diagonal_entry_im_zero hB) w wSupp
-    cases Matrix.Pivot.scanRow (fun i => u i) with
-    | zero allZero =>
-        exact (uNz (vector_ext fun i => by rw [vectorOfFn_apply]; exact allZero i)).elim
-    | found idx hIdxNz =>
-        have hPosIdx : 0 < (dA.diagonal idx idx).re := by
-          cases SignCounts.positiveEmbedding_support fA coords idx with
-          | inl hp => exact hp
-          | inr hz => exact (hIdxNz hz).elim
-        have uSupp : ∀ i, 0 ≤ (dA.diagonal i i).re ∨ u i = 0 := by
-          intro i
-          cases SignCounts.positiveEmbedding_support fA coords i with
-          | inl hp => exact Or.inl hp.le
-          | inr hz => exact Or.inr hz
-        have hQuadA : 0 < (quadraticForm A v).re := by
-          have hEqA : quadraticForm A v = quadraticForm dA.diagonal u := by
-            dsimp only [v]
-            rw [← quadraticForm_congruence, dA.congruence]
-          rw [hEqA]
-          exact quadraticForm_diagonal_pos_support dA.diagonal_valid (dA.diagonal_entry_im_zero hA) u uSupp
-            idx hPosIdx hIdxNz
-        have hOrder := (loewnerLe_iff_quadraticForm_le A B).mp hLe v
-        exact (not_lt_of_ge (hOrder.trans hQuadB) hQuadA).elim
-
-/-- Weyl negative-inertia antitonicity under the Hermitian Loewner order:
-if `A ⪯ B`, then `negInertia B ≤ negInertia A`. -/
-theorem negInertia_anti_of_loewnerLe {n : Nat} {A B : SquareMatrix Canonical n}
-    (hA : IsHermitian A) (hB : IsHermitian B) (hLe : LoewnerLe A B) :
-    (Diagonalization.build B hB).signCounts.negative ≤
-      (Diagonalization.build A hA).signCounts.negative := by
-  let negA := SquareMatrix.Arithmetic.scale (⟨-1, 0⟩ : Canonical) A
-  let negB := SquareMatrix.Arithmetic.scale (⟨-1, 0⟩ : Canonical) B
-  have hNegA := isHermitian_scale_real hA (-1)
-  have hNegB := isHermitian_scale_real hB (-1)
-  have hScaleNeg (M : SquareMatrix Canonical n) :
-      SquareMatrix.Arithmetic.scale (⟨-1, 0⟩ : Canonical) M = SquareMatrix.Arithmetic.neg M := by
-    apply SquareMatrix.matrix_ext
-    intro r c
-    rw [SquareMatrix.Arithmetic.scale_apply, SquareMatrix.Arithmetic.neg_apply]
-    have hM1 : (⟨-1, 0⟩ : Canonical) = -1 := by decide +kernel
-    rw [hM1]; ring1
-  have hNegLe : LoewnerLe negB negA :=
-    (loewnerLe_iff_quadraticForm_le negB negA).mpr fun v => by
-      dsimp only [negA, negB]
-      rw [hScaleNeg A, hScaleNeg B, quadraticForm_neg, quadraticForm_neg,
-        Gaussian.Basic.neg_re, Gaussian.Basic.neg_re]
-      exact neg_le_neg_direct ((loewnerLe_iff_quadraticForm_le A B).mp hLe v)
-  have hPosMono := posInertia_mono_of_loewnerLe hNegB hNegA hNegLe
-  have hCntB := Diagonalization.signCounts_scale_neg hB (by decide : (-1 : Rational) < 0)
-    (Diagonalization.build B hB) (Diagonalization.build negB hNegB)
-  have hCntA := Diagonalization.signCounts_scale_neg hA (by decide : (-1 : Rational) < 0)
-    (Diagonalization.build A hA) (Diagonalization.build negA hNegA)
-  rw [congrArg SignCounts.positive hCntB, congrArg SignCounts.positive hCntA] at hPosMono
-  exact hPosMono
-
 /-- Weyl spectral-flow comparison bound: if `H₂(a) ⪯ H₁(a)` and `H₁(b) ⪯ H₂(b)`,
 then `signedFlow H₁ ≤ signedFlow H₂`. -/
 theorem signedFlow_le_of_loewner {n : Nat}
@@ -3027,54 +2716,6 @@ theorem spectralFlowAt_eq_inertia_diff {n : Nat} {p : RawPiece n} {tail : List (
       ((Diagonalization.build ((shiftScalarChain lam c).lastPiece.eval
         (shiftScalarChain lam c).lastPiece.stop) _).signCounts.negative : Int) = _
   rw [congrArg SignCounts.negative hS, congrArg SignCounts.negative hE]
-
-/-- Exact spectral-window count of eigenvalues of a Hermitian matrix `A` in `(α, β)` (or `[α, β)`):
-`negInertia(A - β I) - negInertia(A - α I)`. -/
-@[expose] def windowCount {n : Nat} (A : SquareMatrix Canonical n) (hA : IsHermitian A)
-    (alpha beta : Rational) : Int :=
-  ((Diagonalization.build
-      (SquareMatrix.Arithmetic.add A (SquareMatrix.Arithmetic.neg (scaleIdentity (n := n) ⟨beta, 0⟩)))
-      (isHermitian_shiftScalar hA beta)).signCounts.negative : Int) -
-  ((Diagonalization.build
-      (SquareMatrix.Arithmetic.add A (SquareMatrix.Arithmetic.neg (scaleIdentity (n := n) ⟨alpha, 0⟩)))
-      (isHermitian_shiftScalar hA alpha)).signCounts.negative : Int)
-
-/-- Monotonicity: for `α ≤ β`, `windowCount A hA α β ≥ 0` (via Loewner order `A - β I ⪯ A - α I`). -/
-theorem windowCount_nonneg {n : Nat} (A : SquareMatrix Canonical n) (hA : IsHermitian A)
-    {alpha beta : Rational} (le : alpha ≤ beta) :
-    0 ≤ windowCount A hA alpha beta := by
-  unfold windowCount
-  let Abeta := SquareMatrix.Arithmetic.add A (SquareMatrix.Arithmetic.neg (scaleIdentity (n := n) ⟨beta, 0⟩))
-  let Aalpha := SquareMatrix.Arithmetic.add A (SquareMatrix.Arithmetic.neg (scaleIdentity (n := n) ⟨alpha, 0⟩))
-  have hLe : LoewnerLe Abeta Aalpha := by
-    intro v
-    have hDiff : SquareMatrix.Arithmetic.add Aalpha (SquareMatrix.Arithmetic.neg Abeta) =
-        scaleIdentity (n := n) ⟨beta - alpha, 0⟩ := by
-      apply SquareMatrix.matrix_ext
-      intro r c
-      simp only [Aalpha, Abeta, SquareMatrix.Arithmetic.add_apply, SquareMatrix.Arithmetic.neg_apply,
-        scaleIdentity_apply]
-      by_cases h : r = c
-      · rw [ite_eq_left h, ite_eq_left h, ite_eq_left h]
-        apply Gaussian.Basic.ext
-        · change (A r c).re + -alpha + -((A r c).re + -beta) = beta - alpha; ring1
-        · change (A r c).im + -0 + -((A r c).im + -0) = 0; ring1
-      · rw [ite_eq_right h, ite_eq_right h, ite_eq_right h]
-        apply Gaussian.Basic.ext
-        · change (A r c).re + -0 + -((A r c).re + -0) = 0; ring1
-        · change (A r c).im + -0 + -((A r c).im + -0) = 0; ring1
-    rw [hDiff]
-    have hDiag : IsDiagonal (scaleIdentity (n := n) (⟨beta - alpha, 0⟩ : Canonical)) := fun r c hNe => by
-      rw [scaleIdentity_apply, ite_eq_right hNe]
-    have hReal : ∀ i : Fin n, (scaleIdentity (n := n) (⟨beta - alpha, 0⟩ : Canonical) i i).im = 0 := fun i => by
-      rw [scaleIdentity_apply, ite_eq_left rfl]
-    have hNonneg : ∀ i : Fin n, 0 ≤ (scaleIdentity (n := n) (⟨beta - alpha, 0⟩ : Canonical) i i).re := fun i => by
-      rw [scaleIdentity_apply, ite_eq_left rfl]
-      exact sub_nonneg_direct le
-    exact quadraticForm_diagonal_nonneg hDiag hReal hNonneg v
-  have hAnti := negInertia_anti_of_loewnerLe (isHermitian_shiftScalar hA beta)
-    (isHermitian_shiftScalar hA alpha) hLe
-  omega0
 
 /-- Exact window-flux identity: the net change in the number of eigenvalues inside `(α, β)` equals
 the spectral flow entering across `α` minus the spectral flow exiting across `β`. -/

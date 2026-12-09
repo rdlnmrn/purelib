@@ -44,6 +44,39 @@ theorem block_mul {m n : Nat}
     apply congrArg₂ (· + ·) <;> apply sumFin_congr <;> intro index <;>
       simp only [-eq_self, -iff_self, block_ll, block_lr, block_rl, block_rr] <;> rfl
 
+/-- A block diagonal of two identity matrices is the identity on the combined coordinates. -/
+theorem block_identity (m n : Nat) :
+    block (SquareMatrix.Multiplication.identity : SquareMatrix K m) (Rectangular.ofFn fun _ _ => 0)
+      (Rectangular.ofFn fun _ _ => 0) (SquareMatrix.Multiplication.identity : SquareMatrix K n) =
+      SquareMatrix.Multiplication.identity := by
+  apply Rectangular.ext
+  intro i j
+  rcases addCases_split i with ⟨i, rfl⟩ | ⟨i, rfl⟩ <;> rcases addCases_split j with ⟨j, rfl⟩ | ⟨j, rfl⟩
+  · rw [block_ll]
+    unfold SquareMatrix.Multiplication.identity
+    rw [matrixOfFn_apply, matrixOfFn_apply]
+    by_cases eq : i = j
+    · subst j; rw [ite_eq_left rfl, ite_eq_left rfl]
+    · have ne : Fin.castAdd n i ≠ Fin.castAdd n j := fun h => eq (Fin.ext (congrArg (@Fin.val (m + n)) h))
+      rw [ite_eq_right eq, ite_eq_right ne]
+  · rw [block_lr, Rectangular.ofFn_apply, SquareMatrix.Multiplication.identity, matrixOfFn_apply, ite_eq_right]
+    intro h
+    have e := congrArg Fin.val h
+    change i.val = m + j.val at e
+    exact (Nat.not_le_of_lt i.isLt) (e.symm ▸ Nat.le_add_right m j.val)
+  · rw [block_rl, Rectangular.ofFn_apply, SquareMatrix.Multiplication.identity, matrixOfFn_apply, ite_eq_right]
+    intro h
+    have e := congrArg Fin.val h
+    change m + i.val = j.val at e
+    exact (Nat.not_le_of_lt j.isLt) (e ▸ Nat.le_add_right m i.val)
+  · rw [block_rr]
+    unfold SquareMatrix.Multiplication.identity
+    rw [matrixOfFn_apply, matrixOfFn_apply]
+    by_cases eq : i = j
+    · subst j; rw [ite_eq_left rfl, ite_eq_left rfl]
+    · have ne : Fin.natAdd m i ≠ Fin.natAdd m j := fun h => eq (Fin.ext (Nat.add_left_cancel (congrArg Fin.val h)))
+      rw [ite_eq_right eq, ite_eq_right ne]
+
 end Purelib.LinearAlgebra.Matrix.Blocks
 
 end

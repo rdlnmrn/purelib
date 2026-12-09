@@ -10,13 +10,10 @@ public import Purelib.Geometry.Space.Box.Partition.Tetrahedra.Preparation
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.FaceValueRange.SparseQuadratic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Interval.Width
-import Purelib.Data.Rat.Dyadic
 import Purelib.Data.Rat.Dyadic.Power
 import Purelib.Data.Fin.Cases
-import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Tactic.Ring
 
-open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
 # Preparing the original sections of a proposed implicit subdivision
 
@@ -138,6 +135,48 @@ public theorem resolved_of_original (inspection : SectionInspection samples)
 end SectionInspection
 
 set_option genInjectivity false in
+/-- Retained checked sign ranges on the exact original boundary subdivision. -/
+public structure PreparedBoundary (input : SectionInput box) (equation : Sparse Rational 3) where
+  /-- The retained sign ranges on the exact original boundary subdivision. -/
+  inspection : BoundaryInspection equation input.boundary
+  /-- The sign ranges exclude zero across the whole original boundary. -/
+  ready : inspection.Ready
+
+set_option genInjectivity false in
+/-- Retained resolved section inspection and positive clearance over the ambient vertex samples. -/
+public structure PreparedSections {partition : box.Partition} {ambient : AmbientVertices partition}
+    {equation : Sparse Rational 3} (samples : AmbientVertices.Samples ambient equation) where
+  /-- The ordinary section observations and any requested exact simplex refinements. -/
+  inspection : SectionInspection samples
+  /-- Every original tetrahedron is excluded or has an admitted oriented crossing. -/
+  ready : ∀ leaf, inspection.sections.LeafResolved leaf
+  /-- The computed positive clearance of the original resolved section bank. -/
+  clearance : inspection.sections.Clearance
+
+set_option genInjectivity false in
+/-- Retained checked pairwise tetrahedron intersection outcomes for one section proposal. -/
+public structure PreparedPairs (input : SectionInput box) where
+  /-- The outcome at every original pair of tetrahedra. -/
+  inspection : Tetrahedra.PairInspection input.partition
+  /-- The pair results are those of the input's complete original proposal. -/
+  inspection_eq : inspection = input.intersections.inspect
+  /-- Every original pair has a checked intersection. -/
+  ready : inspection.Ready
+
+set_option genInjectivity false in
+/-- Retained local linear section inventories and their flattened global face bank. -/
+public structure PreparedInventories {partition : box.Partition} {ambient : AmbientVertices partition}
+    {equation : Sparse Rational 3} (proper : box.Proper)
+    (samples : AmbientVertices.Samples ambient equation) (sections : PreparedSections samples) where
+  /-- All oriented triangles of the original linear sections. -/
+  bank : samples.InventoryBank
+  /-- The local triangles use the same original ambient and resolved section data. -/
+  bank_eq : bank =
+    samples.sectionInventories proper sections.inspection.sections sections.inspection.readings sections.ready
+  /-- The original section triangles in global order, with their complete cyclic edge keys. -/
+  flat : SectionInventory.Flattened bank
+
+set_option genInjectivity false in
 /-- Retained checked geometry and oriented sections of the original input. -/
 public structure Prepared (input : SectionInput box) (equation : Sparse Rational 3) where
   /-- The three original box axes have positive width. -/
@@ -148,34 +187,76 @@ public structure Prepared (input : SectionInput box) (equation : Sparse Rational
   ambient_eq : ambient.proposal = input.ambient
   /-- One checked sample of the equation at every retained ambient vertex. -/
   samples : AmbientVertices.Samples ambient equation
-  /-- The retained sign ranges on the exact original boundary subdivision. -/
-  boundary : BoundaryInspection equation input.boundary
-  /-- The sign ranges exclude zero across the whole original boundary. -/
-  boundaryReady : boundary.Ready
-  /-- The ordinary section observations and any requested exact simplex refinements. -/
-  inspection : SectionInspection samples
-  /-- Every original tetrahedron is excluded or has an admitted oriented crossing. -/
-  sectionsReady : ∀ leaf, inspection.sections.LeafResolved leaf
-  /-- The computed positive clearance of the original resolved section bank. -/
-  clearance : inspection.sections.Clearance
-  /-- The outcome at every original pair of tetrahedra. -/
-  pairs : Tetrahedra.PairInspection input.partition
-  /-- The pair results are those of the input's complete original proposal. -/
-  pairs_eq : pairs = input.intersections.inspect
-  /-- Every original pair has a checked intersection. -/
-  pairsReady : pairs.Ready
-  /-- All oriented triangles of the original linear sections. -/
-  inventories : samples.InventoryBank
-  /-- The local triangles use the same original ambient and resolved section data. -/
-  inventories_eq : inventories =
-    samples.sectionInventories proper inspection.sections inspection.readings sectionsReady
-  /-- The original section triangles in global order, with their complete cyclic edge keys. -/
-  flat : SectionInventory.Flattened inventories
+  /-- The checked boundary sign ranges and their zero-exclusion witness. -/
+  boundaryCheck : PreparedBoundary input equation
+  /-- The checked section inspection, resolution witness, and positive clearance. -/
+  sectionCheck : PreparedSections samples
+  /-- The checked pairwise tetrahedron intersection inspection and readiness witness. -/
+  pairCheck : PreparedPairs input
+  /-- The local section inventories and their flattened global face bank. -/
+  inventoryCheck : PreparedInventories proper samples sectionCheck
+
+/-- The retained sign ranges on the exact original boundary subdivision. -/
+public abbrev Prepared.boundary {input : SectionInput box} {equation : Sparse Rational 3}
+    (prepared : Prepared input equation) : BoundaryInspection equation input.boundary :=
+  prepared.boundaryCheck.inspection
+
+/-- The sign ranges exclude zero across the whole original boundary. -/
+public theorem Prepared.boundaryReady {input : SectionInput box} {equation : Sparse Rational 3}
+    (prepared : Prepared input equation) : prepared.boundary.Ready :=
+  prepared.boundaryCheck.ready
+
+/-- The ordinary section observations and any requested exact simplex refinements. -/
+public abbrev Prepared.inspection {input : SectionInput box} {equation : Sparse Rational 3}
+    (prepared : Prepared input equation) : SectionInspection prepared.samples :=
+  prepared.sectionCheck.inspection
 
 /-- The selected original tetrahedra of a successful section inspection. -/
 public abbrev Prepared.sections {input : SectionInput box} {equation : Sparse Rational 3}
     (prepared : Prepared input equation) : SectionVolume equation input.partition :=
   prepared.inspection.sections
+
+/-- Every original tetrahedron is excluded or has an admitted oriented crossing. -/
+public theorem Prepared.sectionsReady {input : SectionInput box} {equation : Sparse Rational 3}
+    (prepared : Prepared input equation) : ∀ leaf, prepared.inspection.sections.LeafResolved leaf :=
+  prepared.sectionCheck.ready
+
+/-- The computed positive clearance of the original resolved section bank. -/
+public abbrev Prepared.clearance {input : SectionInput box} {equation : Sparse Rational 3}
+    (prepared : Prepared input equation) : prepared.inspection.sections.Clearance :=
+  prepared.sectionCheck.clearance
+
+/-- The outcome at every original pair of tetrahedra. -/
+public abbrev Prepared.pairs {input : SectionInput box} {equation : Sparse Rational 3}
+    (prepared : Prepared input equation) : Tetrahedra.PairInspection input.partition :=
+  prepared.pairCheck.inspection
+
+/-- The pair results are those of the input's complete original proposal. -/
+public theorem Prepared.pairs_eq {input : SectionInput box} {equation : Sparse Rational 3}
+    (prepared : Prepared input equation) : prepared.pairs = input.intersections.inspect :=
+  prepared.pairCheck.inspection_eq
+
+/-- Every original pair has a checked intersection. -/
+public theorem Prepared.pairsReady {input : SectionInput box} {equation : Sparse Rational 3}
+    (prepared : Prepared input equation) : prepared.pairs.Ready :=
+  prepared.pairCheck.ready
+
+/-- All oriented triangles of the original linear sections. -/
+public abbrev Prepared.inventories {input : SectionInput box} {equation : Sparse Rational 3}
+    (prepared : Prepared input equation) : prepared.samples.InventoryBank :=
+  prepared.inventoryCheck.bank
+
+/-- The local triangles use the same original ambient and resolved section data. -/
+public theorem Prepared.inventories_eq {input : SectionInput box} {equation : Sparse Rational 3}
+    (prepared : Prepared input equation) :
+    prepared.inventories = prepared.samples.sectionInventories prepared.proper
+      prepared.inspection.sections prepared.inspection.readings prepared.sectionsReady :=
+  prepared.inventoryCheck.bank_eq
+
+/-- The original section triangles in global order, with their complete cyclic edge keys. -/
+public abbrev Prepared.flat {input : SectionInput box} {equation : Sparse Rational 3}
+    (prepared : Prepared input equation) : SectionInventory.Flattened prepared.inventories :=
+  prepared.inventoryCheck.flat
 
 set_option genInjectivity false in
 /-- A bounded section preparation keeps the exact condition that determined its outcome. -/
@@ -256,10 +337,10 @@ private def prepareSamples (input : SectionInput box) (equation : Sparse Rationa
         .automaticPairWithSimplex inspection attempted sectionsReady bank first last pair unresolved
       else .automaticPair bank first last pair unresolved
     | .certified pairsReady =>
+      let sectionCheck : PreparedSections samples := ⟨inspection, sectionsReady, sections.clearance sectionsReady⟩
       let inventories := samples.sectionInventories proper sections inspection.readings sectionsReady
-      .prepared ⟨proper, ambient, ambient_eq, samples, boundary, boundaryReady, inspection,
-        sectionsReady, sections.clearance sectionsReady, pairs, rfl, pairsReady, inventories, rfl,
-        SectionInventory.flatten inventories⟩
+      .prepared ⟨proper, ambient, ambient_eq, samples, ⟨boundary, boundaryReady⟩, sectionCheck,
+        ⟨pairs, rfl, pairsReady⟩, ⟨inventories, rfl, SectionInventory.flatten inventories⟩⟩
 
 /-- Once the ordinary original sections resolve, the real preparation reaches its independent pair checks. -/
 private theorem prepareSamples_reachesIntersections (input : SectionInput box)
@@ -324,7 +405,7 @@ public def prepareWithSimplex (input : SectionInput box) (equation : Sparse Rati
   ⟨grid.moved.partition, boundary, grid.ambient.proposal, .automatic⟩
 
 /-- The shortest coordinate width of the original enclosing box. -/
-private def shortestWidth (box : Box) : Rational :=
+public def shortestWidth (box : Box) : Rational :=
   min (box.axis 0).width (min (box.axis 1).width (box.axis 2).width)
 
 /-- One quarter of the shortest original leaf width after the requested midpoint rounds. -/
@@ -341,7 +422,7 @@ private theorem perturbationTolerance_pos (proper : box.Proper) (depth : Nat) :
 
 open Fraction.Order in
 /-- The production tolerance is no greater than the shortest unshifted leaf width. -/
-private theorem perturbationTolerance_le_shortest (box : Box) (depth : Nat) :
+public theorem perturbationTolerance_le_shortest (box : Box) (depth : Nat) :
     perturbationTolerance box depth ≤ (1 / 2 : Rational) ^ depth * shortestWidth box := by
   have shortestNonnegative : 0 ≤ shortestWidth box :=
     Basic.le_min (box.axis 0).width_nonneg (Basic.le_min (box.axis 1).width_nonneg (box.axis 2).width_nonneg)
@@ -359,25 +440,6 @@ public theorem perturbationTolerance_le_width (box : Box) (depth : Nat) (axis : 
     · exact (Basic.min_le_right _ _).trans (Basic.min_le_right _ _)
   exact (perturbationTolerance_le_shortest box depth).trans
     (Arithmetic.mul_le_mul_of_nonneg_left_direct shortest_le (Arithmetic.pow_nonneg_direct (by decide +kernel) _))
-
-open Purelib.Approximation.Rational.Geometric in
-/-- Choose a complete subdivision depth beyond which the production perturbation lies in the unit scale. -/
-public def perturbationUnitDepth (box : Box) : Nat :=
-  Search.firstQuarterBelow (shortestWidth box ^ 2) 0 1
-
-open Fraction.Order Purelib.Approximation.Rational.Geometric in
-/-- At any depth beyond its scale cutoff, the actual production tolerance is at most one. -/
-public theorem perturbationTolerance_le_one (box : Box) {depth : Nat} (enough : perturbationUnitDepth box ≤ depth) :
-    perturbationTolerance box depth ≤ 1 := by
-  let scale := shortestWidth box ^ 2
-  have nonnegative : 0 ≤ scale := Arithmetic.sq_nonneg_direct _
-  have paid := (quarterRadius_antitone nonnegative enough).trans
-    (Search.firstQuarterBelow_accurate scale nonnegative 0 1 (by decide +kernel)).le
-  apply (perturbationTolerance_le_shortest box depth).trans
-  apply Arithmetic.nonnegative_le_of_sq_le_sq (by decide +kernel : (0 : Rational) ≤ 1)
-  rw [Fraction.Field.mul_pow_direct, Dyadic.half_pow_sq, show (1 : Rational) ^ 2 = 1 by decide +kernel]
-  rw [quarterRadius_eq_mul_pow, mul_comm] at paid
-  exact paid
 
 set_option genInjectivity false in
 /-- The original boundary and transported section attempt at one regular subdivision depth. -/
@@ -397,6 +459,15 @@ public inductive GeometryOutcome (box : Box) (equation : Sparse Rational 3) (dep
       (grid : GridPerturbation.Perturbed (Box.Partition.bisect (Box.Partition.roundSchedule depth) box)
         equation (perturbationTolerance box depth))
       (outcome : Outcome (ofPerturbed grid (BoundaryPartition.bisect box (Box.Partition.roundSchedule depth))) equation)
+
+variable {equation : Sparse Rational 3} {depth : Nat} in
+/-- Read the checked section input and preparation directly from the actual generated outcome. -/
+public def GeometryOutcome.prepared? (attempt : GeometryOutcome box equation depth) :
+    Option ((chosen : SectionInput box) × Prepared chosen equation) :=
+  match attempt with
+  | .sections _ _ grid (.prepared prepared) =>
+    some ⟨ofPerturbed grid (BoundaryPartition.bisect box (Box.Partition.roundSchedule depth)), prepared⟩
+  | _ => none
 
 /-- Generate and check a finite section proposal from the enclosing box and original equation.
 

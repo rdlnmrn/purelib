@@ -3,7 +3,7 @@ module
 public import Mathlib.Algebra.Ring.Defs
 public import Purelib.Algebra.Field.Embedding
 public import Purelib.Algebra.Field.ExplicitField
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 public import Purelib.Geometry.Projective.Plane.Basic
 public import Purelib.Geometry.Projective.Plane.Conic
 public import Purelib.Geometry.Projective.Plane.Parametrization

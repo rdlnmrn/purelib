@@ -21,6 +21,8 @@ open Purelib.Integration.CertifiedProgram.Program (output_equivalent_geometric a
 open Purelib.Integration.Program.Gaussian.Cached.Basic (CachedProgram)
 open Purelib.Polynomial.Multivariate (Sparse)
 
+section OutputComparison
+
 variable {box : Box} {horizontal vertical : Nat → Sparse Rational 2}
     {family : Family (box := box) horizontal vertical} {source : Canonical → Rational}
     {scale : Rational} {parent : CachedProgram}
@@ -80,6 +82,35 @@ public def cut_output_equivalent
   | .vertical coordinate inside => integrates.vertical_output_equivalent coordinate inside first last
   | .horizontal coordinate inside => integrates.horizontal_output_equivalent coordinate inside first last
 
+end OutputComparison
+
+set_option genInjectivity false in
+/-- An integration certificate on a box together with its polynomial boundary family and residual scale. -/
+public structure IntegralWitness (source : Canonical → Rational) (box : Box) (program : CachedProgram) where
+  /-- Horizontal polynomial boundary sequence. -/
+  horizontal : Nat → Sparse Rational 2
+  /-- Vertical polynomial boundary sequence. -/
+  vertical : Nat → Sparse Rational 2
+  /-- Cached polynomial boundary family on the box. -/
+  family : Family (box := box) horizontal vertical
+  /-- Admissible residual scale. -/
+  scale : Rational
+  /-- Proof that the program integrates the source on this box. -/
+  integrates : Integrates family source scale program
+
+set_option genInjectivity false in
+/-- A coordinate cut together with integration certificates for the parent and both ordered children. -/
+public structure CutSplit (source : Canonical → Rational) (box : Box)
+    (parent first last : CachedProgram) where
+  /-- Coordinate cut splitting the parent box. -/
+  cut : CoordinateCut box
+  /-- Integration certificate on the parent box. -/
+  parentMeaning : IntegralWitness source box parent
+  /-- Integration certificate on the first child box. -/
+  firstMeaning : IntegralWitness source (cut.child 0) first
+  /-- Integration certificate on the second child box. -/
+  lastMeaning : IntegralWitness source (cut.child 1) last
+
 set_option genInjectivity false in
 /-- An ordered tree of genuine box restrictions of the same integral source.
 
@@ -91,17 +122,10 @@ public inductive CutTree (source : Canonical → Rational) : Box → CachedProgr
   /-- Retain the original program as a terminal cell. -/
   | leaf {box : Box} (parent : CachedProgram) : CutTree source box parent
   /-- Split the actual parent and retain both child refinements in order. -/
-  | split {box : Box} {parent first last : CachedProgram} (cut : CoordinateCut box)
-      {horizontal vertical leftHorizontal leftVertical rightHorizontal rightVertical : Nat → Sparse Rational 2}
-      {parentFamily : Family (box := box) horizontal vertical}
-      {firstFamily : Family (box := cut.child 0) leftHorizontal leftVertical}
-      {lastFamily : Family (box := cut.child 1) rightHorizontal rightVertical}
-      {scale firstScale lastScale : Rational}
-      (parentMeaning : Integrates parentFamily source scale parent)
-      (firstMeaning : Integrates firstFamily source firstScale first)
-      (lastMeaning : Integrates lastFamily source lastScale last)
-      (firstTree : CutTree source (cut.child 0) first)
-      (lastTree : CutTree source (cut.child 1) last) : CutTree source box parent
+  | split {box : Box} {parent first last : CachedProgram}
+      (detail : CutSplit source box parent first last)
+      (firstTree : CutTree source (detail.cut.child 0) first)
+      (lastTree : CutTree source (detail.cut.child 1) last) : CutTree source box parent
 
 /-- Compose the genuine cut comparisons and retain their ordered leaf output.
 
@@ -114,11 +138,12 @@ public def CutTree.compare {source : Canonical → Rational} {box : Box} {parent
     (refined : CoherentNamed) × NamedEquivalent parent.output.name refined.name :=
   match tree with
   | .leaf program => ⟨program.output, NamedEquivalent.refl _⟩
-  | .split cut parentMeaning firstMeaning lastMeaning firstTree lastTree =>
+  | .split detail firstTree lastTree =>
     let first := firstTree.compare
     let last := lastTree.compare
     let refined := CoherentNamed.add first.1 last.1
-    let compared := parentMeaning.cut_output_equivalent cut firstMeaning lastMeaning
+    let compared := detail.parentMeaning.integrates.cut_output_equivalent detail.cut
+      detail.firstMeaning.integrates detail.lastMeaning.integrates
     ⟨refined, compared.trans (coherentAdd_respects _ _ _ _ first.2 last.2)⟩
 
 end Purelib.Geometry.Rational.Box.PolynomialBoundary.Family.Integrates

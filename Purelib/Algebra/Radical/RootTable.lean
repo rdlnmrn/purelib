@@ -189,13 +189,13 @@ private theorem evalMonicBall_succ {m : Nat} (c : Fin (m + 1) → BallValue) (z 
       (approxEq_trans (BallValue.add_congr (BallValue.add_comm a b) (approxEq_refl d)) (BallValue.add_assoc b a d))
   exact approxEq_trans h1
     (approxEq_trans (hSwap _ _ _)
-      (BallValue.add_congr (approxEq_refl (c 0)) (approxEq_symm (ringEval.left_distrib z _ _))))
+      (BallValue.add_congr (approxEq_refl (c 0)) (approxEq_symm (ringEval.arithmetic.left_distrib z _ _))))
 
 private theorem ruffini_step_alg (a b c r z : BallValue) :
     ApproxEq (add a (mul z (add (mul (sub z r) b) c)))
       (add (mul (sub z r) (add c (mul z b))) (add a (mul r c))) := by
   have h1 : ApproxEq (mul z (add (mul (sub z r) b) c)) (add (mul (sub z r) (mul z b)) (mul z c)) :=
-    approxEq_trans (ringEval.left_distrib z (mul (sub z r) b) c)
+    approxEq_trans (ringEval.arithmetic.left_distrib z (mul (sub z r) b) c)
       (BallValue.add_congr
         (approxEq_trans (approxEq_symm (BallValue.mul_assoc z (sub z r) b))
           (approxEq_trans (BallValue.mul_congr (BallValue.mul_comm z (sub z r)) (approxEq_refl b))
@@ -206,14 +206,16 @@ private theorem ruffini_step_alg (a b c r z : BallValue) :
     have hAdd := BallValue.add_congr hSub (approxEq_refl (mul r c))
     have hCancel : ApproxEq (add (sub (mul z c) (mul r c)) (mul r c)) (mul z c) :=
       approxEq_trans (BallValue.add_assoc (mul z c) (neg (mul r c)) (mul r c))
-        (approxEq_trans (BallValue.add_congr (approxEq_refl _) (ringEval.neg_add_cancel _)) (ringEval.add_zero _))
+        (approxEq_trans (BallValue.add_congr (approxEq_refl _) (ringEval.arithmetic.neg_add_cancel _))
+          (ringEval.add_zero _))
     exact approxEq_symm (approxEq_trans hAdd hCancel)
   have h2 : ApproxEq (add (mul (sub z r) (mul z b)) (mul z c))
       (add (mul (sub z r) (add c (mul z b))) (mul r c)) := by
     have s1 := BallValue.add_congr (approxEq_refl (mul (sub z r) (mul z b))) hZC
     have s2 := approxEq_symm (BallValue.add_assoc (mul (sub z r) (mul z b)) (mul (sub z r) c) (mul r c))
     have s3 : ApproxEq (add (mul (sub z r) (mul z b)) (mul (sub z r) c)) (mul (sub z r) (add c (mul z b))) :=
-      approxEq_trans (BallValue.add_comm _ _) (approxEq_symm (ringEval.left_distrib (sub z r) c (mul z b)))
+      approxEq_trans (BallValue.add_comm _ _)
+        (approxEq_symm (ringEval.arithmetic.left_distrib (sub z r) c (mul z b)))
     exact approxEq_trans s1 (approxEq_trans s2 (BallValue.add_congr s3 (approxEq_refl (mul r c))))
   have hSwap : ∀ u v w : BallValue, ApproxEq (add u (add v w)) (add v (add u w)) := fun u v w =>
     approxEq_trans (approxEq_symm (BallValue.add_assoc u v w))
@@ -279,7 +281,8 @@ theorem ruffiniMonic_identity : {m : Nat} → (c : Fin (m + 1) → BallValue) �
         have s3 := approxEq_symm (BallValue.add_assoc (sub z r) r (c 0))
         have s4 : ApproxEq (add (sub z r) r) z :=
           approxEq_trans (BallValue.add_assoc z (neg r) r)
-            (approxEq_trans (BallValue.add_congr (approxEq_refl z) (ringEval.neg_add_cancel r)) (ringEval.add_zero z))
+            (approxEq_trans (BallValue.add_congr (approxEq_refl z) (ringEval.arithmetic.neg_add_cancel r))
+              (ringEval.add_zero z))
         exact approxEq_trans s2 (approxEq_trans s3 (approxEq_trans (BallValue.add_congr s4 (approxEq_refl (c 0)))
           (BallValue.add_comm z (c 0))))
       exact approxEq_trans hL (approxEq_symm (approxEq_trans h1 h2))
@@ -996,7 +999,7 @@ def allDthRoots (d : Nat) (hd : 1 ≤ d) (v : BallValue) {eta B : Rational}
         have s1 := BallValue.add_assoc (ofGaussian ((z0 k) ^ d)) (neg (ofGaussian w0)) (add (ofGaussian w0) (neg v))
         have s2 : ApproxEq (add (neg (ofGaussian w0)) (add (ofGaussian w0) (neg v))) (neg v) :=
           approxEq_trans (approxEq_symm (BallValue.add_assoc (neg (ofGaussian w0)) (ofGaussian w0) (neg v)))
-            (approxEq_trans (BallValue.add_congr (ringEval.neg_add_cancel _) (approxEq_refl _))
+            (approxEq_trans (BallValue.add_congr (ringEval.arithmetic.neg_add_cancel _) (approxEq_refl _))
               (BallValue.zero_add _))
         exact approxEq_trans s1 (BallValue.add_congr (approxEq_refl _) s2)
       have hConst : 2 * (rSmall / 16 + rSmall / 32) ≤ rSmall / 2 := by
@@ -1049,7 +1052,7 @@ def allDthRoots (d : Nat) (hd : 1 ≤ d) (v : BallValue) {eta B : Rational}
               (add (ofGaussian (z0 k)) (neg (ofWindingOneTrack (trackAt k)))))
               (neg (ofWindingOneTrack (trackAt k))) :=
             approxEq_trans (approxEq_symm (BallValue.add_assoc _ _ _))
-              (approxEq_trans (BallValue.add_congr (ringEval.neg_add_cancel _) (approxEq_refl _))
+              (approxEq_trans (BallValue.add_congr (ringEval.arithmetic.neg_add_cancel _) (approxEq_refl _))
                 (BallValue.zero_add _))
           exact approxEq_trans s1 (BallValue.add_congr (approxEq_refl _) s2)
         have hConst : 2 * (sep0 / 16 + sep0 / 64) ≤ sep0 / 4 := by
@@ -1071,7 +1074,7 @@ def allDthRoots (d : Nat) (hd : 1 ≤ d) (v : BallValue) {eta B : Rational}
           have s1 := BallValue.add_assoc yi (neg (roots i)) (add (roots i) (neg yj))
           have s2 : ApproxEq (add (neg (roots i)) (add (roots i) (neg yj))) (neg yj) :=
             approxEq_trans (approxEq_symm (BallValue.add_assoc _ _ _))
-              (approxEq_trans (BallValue.add_congr (ringEval.neg_add_cancel _) (approxEq_refl _))
+              (approxEq_trans (BallValue.add_congr (ringEval.arithmetic.neg_add_cancel _) (approxEq_refl _))
                 (BallValue.zero_add _))
           exact approxEq_trans s1 (BallValue.add_congr (approxEq_refl _) s2)
         have hConst : 2 * (sep0 / 4 + sep0 / 4) = sep0 := by
@@ -1142,7 +1145,7 @@ def allDthRoots (d : Nat) (hd : 1 ≤ d) (v : BallValue) {eta B : Rational}
 private theorem evalMonicBall_vietaStepBall {m : Nat} (r : BallValue) (c : Fin m → BallValue) (z : BallValue) :
     ApproxEq (evalMonicBall (vietaStepBall r c) z) (mul (sub z r) (evalMonicBall c z)) := by
   have hDiff : ∀ u v : BallValue, ApproxEq (mul (sub z r) (add u v))
-      (add (mul (sub z r) u) (mul (sub z r) v)) := fun u v => ringEval.left_distrib (sub z r) u v
+      (add (mul (sub z r) u) (mul (sub z r) v)) := fun u v => ringEval.arithmetic.left_distrib (sub z r) u v
   cases m with
   | zero =>
       have hL : ApproxEq (evalMonicBall (vietaStepBall r c) z) (sub z r) := by
@@ -1271,7 +1274,7 @@ private theorem evalMonicBall_vietaStepBall {m : Nat} (r : BallValue) (c : Fin m
           (mul r (evalMonicBall c z)) :=
         approxEq_trans
           (BallValue.add_congr (ringEval.sumFin_mul_left r _) (approxEq_refl _))
-          (approxEq_trans (BallValue.add_comm _ _) (approxEq_symm (ringEval.left_distrib r _ _)))
+          (approxEq_trans (BallValue.add_comm _ _) (approxEq_symm (ringEval.arithmetic.left_distrib r _ _)))
       have hRearr : ∀ a b u v : BallValue,
           ApproxEq (add (sub a b) (sub u v)) (sub (add a u) (add b v)) := fun a b u v => by
         have s1 := BallValue.add_assoc a (neg b) (add u (neg v))
@@ -1296,7 +1299,8 @@ private theorem evalMonicBall_vietaStepBall {m : Nat} (r : BallValue) (c : Fin m
             (sub (add (mul z (pow z (m' + 1))) (mul z (evalPolyBall c z))) (mul r (evalMonicBall c z))) :=
           approxEq_symm (BallValue.add_assoc _ _ _)
         exact approxEq_trans h1
-          (approxEq_trans hAssoc (BallValue.sub_congr (approxEq_symm (ringEval.left_distrib z _ _)) (approxEq_refl _)))
+          (approxEq_trans hAssoc
+            (BallValue.sub_congr (approxEq_symm (ringEval.arithmetic.left_distrib z _ _)) (approxEq_refl _)))
       exact approxEq_trans hFull (approxEq_symm (sub_mul z r (evalMonicBall c z)))
 
 /-- Evaluating the monic polynomial with Vieta coefficients `vietaCoeffsBall r` equals `∏ (z - r k)`. -/
@@ -2266,7 +2270,7 @@ def allMonicRoots {n : Nat} (hn : 1 ≤ n) (a : Fin n → Canonical) :
         approxEq_trans (hSnoc _)
           (approxEq_trans (BallValue.add_congr hLow hTop)
             (approxEq_trans (hRearr _ _ _ _)
-              (BallValue.sub_congr (approxEq_refl _) (approxEq_symm (ringEval.left_distrib _ _ _)))))
+              (BallValue.sub_congr (approxEq_refl _) (approxEq_symm (ringEval.arithmetic.left_distrib _ _ _)))))
       exact approxEq_trans hEvalDiff
         (approxEq_trans (BallValue.sub_congr (hEvalAll z) (approxEq_refl _)) (BallValue.sub_self _))
     have hCoeffsZ := evalPolyBall_coeffs_zero diffCoeffs 0 (fun k _ => hDiffZero (ofGaussian ((k : Nat) : Canonical)))

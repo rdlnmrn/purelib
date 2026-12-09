@@ -36,23 +36,17 @@ import Purelib.Tactic.Ring
 import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Source.Occurrences
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.List.OfFn.Basic
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement.Source
-import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint.Observation
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Data.List.Path
 import Purelib.Approximation.Gaussian.Coherent.Additive.Multiple
 import Purelib.Geometry.Space.Sphere.Stereographic.Cells
-import Purelib.Geometry.Surfaces.Triangulation.Turning.Expression.Source.Path
 import Purelib.Geometry.Plane.Point.Vector
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Quarter
 import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Gaussian.Basic
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Source
-import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Filling.Source
-import Purelib.Topology.Surface.Triangulation.Boundary.Components
 import Purelib.Approximation.Gaussian.Coherent.Additive
 import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Boundaries.Preparation
@@ -60,7 +54,6 @@ import Purelib.RationalFunctions.Curve.Differential
 import Purelib.Geometry.Plane.Quadrant
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Contraction
 
 import Purelib.Approximation.Gaussian.Coherent.Additive.Sum.Observation
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Integral
@@ -68,7 +61,7 @@ import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Triangle.Integral
 import Purelib.Geometry.Plane.RationalForm
 import Purelib.Geometry.Plane.Metric.Curvature.Values
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Dissection.Boundary
-import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Boundary.Logarithm
+public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Boundary.Logarithm
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
 import Purelib.Data.Gaussian.Norm.Sum.Basic
@@ -94,7 +87,7 @@ import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Integration.CertifiedProgram.Comparison
 import Purelib.RationalFunctions.Ascending.Rational.Evaluation
 
-public import Purelib.Examples.Geometry.Sphere.Reference.Seams.Links
+public import Purelib.Examples.Geometry.Sphere.Reference.Seams.Links.Rows
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -911,81 +904,6 @@ private def physical_meaning : NamedEquivalent physical.name (CoherentNamed.neg 
   Whole.frame_source_meaning.trans
     (negative_two.trans (coherentNeg_respects bothOutputs output source_meaning.symm))
 
-/-- The independently constructed geometric Euler source and actual ordered curvature programmes have the same output.
-
-Both source owners remain distinct. Their two actual negative readings
-meet at the same retained quotient-frame programme head; stateful double
-negation derives the positive comparison without exponentiation or a
-supplied Euler/count/output equation.
--/
-private def euler_meaning : NamedEquivalent output.name Seams.Links.Frame.eulerOutput.name :=
-  (coherent_doubleNeg output).trans
-    ((coherentNeg_respects (CoherentNamed.neg output) (CoherentNamed.neg Seams.Links.Frame.eulerOutput)
-      (quotient_meaning.symm.trans Seams.Links.Frame.frame_euler)).trans
-        (coherent_doubleNeg Seams.Links.Frame.eulerOutput).symm)
-
-end Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Surface
-
-namespace Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Surface
-
-open Purelib.Approximation.Gaussian
-open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Approximation.Gaussian.Coherent.Additive
-open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
-open Seams.Links.Based.Star.Whole.Actual.Matched
-
-/-- Retain the missing signed eight-face curvature head once in the original source residual. -/
-private def negativeOutput := CoherentNamed.neg output
-
-/-- Retain the full old corrected-interior head with its original negative residual sign. -/
-public def negativeInterior := CoherentNamed.neg Fold.correctedInterior
-
-/-- The complete curvature residual keeps the actual boundary and every canonical and filled-reference term.
-
-The middle head is the negative of the actual ordered sixteen-programme
-curvature output. The final head remains the original canonical whole
-minus the ordered period-reference minus corner-reference source whole;
-neither the canonical nor the filled correction is set to zero.
--/
-private def curvatureResidual := Sum.sumList [Seams.Links.balance.1.1, negativeOutput, negativeInterior]
-
-/-- The saved curvature residual retains its exact original three-head arithmetic word. -/
-private theorem curvatureResidual_original : curvatureResidual =
-    Sum.sumList [Seams.Links.balance.1.1, negativeOutput, negativeInterior] := rfl
-
-/-- The full original signed source residual adopts the actual derived curvature programme controller.
-
-Both residual heads are retained. Only their middle source occurrence is
-compared, using the independently proved quotient-frame to curvature
-reading; the boundary and full corrected-interior occurrences keep their
-original order and owners.
--/
-private def curvature_residual_meaning : NamedEquivalent Fold.residual.name curvatureResidual.name :=
-  let zero := CoherentNamed.Coherence.exact 0
-  let tail := CoherentNamed.add negativeInterior zero
-  let middle := Congruence.coherentAdd_respects QuotientTrace.quotientOutput negativeOutput tail tail
-    quotient_meaning (NamedEquivalent.refl _)
-  let compared := Congruence.coherentAdd_respects Seams.Links.balance.1.1 Seams.Links.balance.1.1
-    (CoherentNamed.add QuotientTrace.quotientOutput tail) (CoherentNamed.add negativeOutput tail)
-    (NamedEquivalent.refl _) middle
-  let onFirst := Eq.ndrec (motive := fun head : CoherentNamed => NamedEquivalent head.name
-    (Sum.sumList [Seams.Links.balance.1.1, negativeOutput, negativeInterior]).name)
-    compared Fold.residual_original.symm
-  Eq.ndrec (motive := fun head : CoherentNamed => NamedEquivalent Fold.residual.name head.name)
-    onFirst curvatureResidual_original.symm
-
-/-- The actual original source balance has its full curved-curvature, canonical and filled interpretation. -/
-private def source_balance := Fold.source_balance.trans curvature_residual_meaning
-
-/-- The full curvature residual retains the independently computed original source integer and same saved period.
-
-This composes the genuine geometric SourceBalance reader with the actual
-curvature programme interpretation. Its integer and period are the old
-computed values; no desired output, winding or Euler relation is supplied.
--/
-private def residual_reading := source_balance.symm.trans Seams.Links.reading
-
 end Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Surface
 
 namespace Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Pullbacks
@@ -1190,13 +1108,13 @@ public def pairReadings := DependentVector.ofFn fun quarter : Quadrant =>
 public def rows := DependentVector.ofFn fun quarter : Quadrant =>
   show Sum.OutputComparison ((sourceRows quarter).map sourceHead) ((targetRows quarter).map targetHead) from
     ⟨sourceOutputs.get quarter, rowOutputs.get quarter,
-      ⟨(pairReadings.get quarter).trans (sourceComparisons.get quarter),
-        DependentVector.ofFn_get _ quarter, by
-          have first := headWord targetProgram (fun program => program.output) targetHead targetHead_original
-            (targetRows quarter)
-          rewrite [targetRows_original] at first
-          exact (rowOutputs_original quarter).trans
-            ((RefinementProgram.outputSum_eq_sumList _).trans first.symm)⟩⟩
+      (pairReadings.get quarter).trans (sourceComparisons.get quarter),
+      DependentVector.ofFn_get _ quarter, by
+        have first := headWord targetProgram (fun program => program.output) targetHead targetHead_original
+          (targetRows quarter)
+        rewrite [targetRows_original] at first
+        exact (rowOutputs_original quarter).trans
+          ((RefinementProgram.outputSum_eq_sumList _).trans first.symm)⟩
 
 /-- The public original hemisphere traversal recovers the same twelve old circle occurrences. -/
 public theorem circle_word : (Cells.Integral.Surface.hemisphereCells targetRows).map targetProgram =
@@ -1275,7 +1193,7 @@ private theorem cap_integrates (face : Fin 8) : PolynomialBoundary.Family.Integr
     64 capProgram := certified.property.2.2 face
 
 /-- The complete public adopter retains both actual whole-output operands on this original Sphere bank. -/
-private theorem certified_heads : certified.val.1 = output ∧ certified.val.2.1 = doubledCircle := by
+private theorem certified_heads : certified.val.first = output ∧ certified.val.last = doubledCircle := by
   rewrite [certified_original]
   exact Cells.Integral.Surface.ofRows_original sourceRows targetRows sourceProgram targetProgram sourceHead targetHead
     sourceHead_original targetHead_original rows hemisphere circle output doubledCircle rfl circle_original
@@ -1283,9 +1201,9 @@ private theorem certified_heads : certified.val.1 = output ∧ certified.val.2.1
 
 /-- The actual sixteen cached curvature programmes read the genuine doubled original circle source word. -/
 public def reading : Equivalence.NamedEquivalent output.name doubledCircle.name := by
-  let first : CoherentNamed := certified.val.1
-  let last : CoherentNamed := certified.val.2.1
-  let retained : Equivalence.NamedEquivalent first.name last.name := certified.val.2.2.val
+  let first : CoherentNamed := certified.val.first
+  let last : CoherentNamed := certified.val.last
+  let retained : Equivalence.NamedEquivalent first.name last.name := certified.val.comparison
   let start := Eq.ndrec (motive := fun value : CoherentNamed =>
     Equivalence.NamedEquivalent value.name last.name) retained certified_heads.1
   exact Eq.ndrec (motive := fun value : CoherentNamed =>
@@ -1319,10 +1237,10 @@ private def groupHead (quarter : Quadrant) : CoherentNamed := pairedOutputs.get 
 /-- The actual singleton and two-programme rows retain their complete independent source-head folds. -/
 private def groupComparisons := DependentVector.ofFn fun quarter : Quadrant =>
   show Sum.OutputComparison ((groupRows quarter).map groupHead) ((sourceRows quarter).map sourceHead) from
-    ⟨singlePairedOutputs.get quarter, sourceOutputs.get quarter, ⟨normalizations.get quarter, by
+    ⟨singlePairedOutputs.get quarter, sourceOutputs.get quarter, normalizations.get quarter, by
       dsimp only [groupRows]
       rewrite [vectorOfFn_apply]
-      exact DependentVector.ofFn_get _ quarter, DependentVector.ofFn_get _ quarter⟩⟩
+      exact DependentVector.ofFn_get _ quarter, DependentVector.ofFn_get _ quarter⟩
 
 /-- Both original chart hemispheres retain their actual chronological quadrant occurrences. -/
 @[expose] public def occurrences : List Quadrant := [0, 1, 2, 3, 0, 1, 2, 3]
@@ -1345,13 +1263,13 @@ private def grouped := Sum.flatMap_ofObservations groupRows sourceRows groupHead
 
 /-- The grouped and literal whole owners remain separate and have their actual finite source comparison. -/
 public def grouped_reading : Equivalence.NamedEquivalent Surface.output.name output.name := by
-  have retained := grouped.2.2.val
+  have retained := grouped.comparison
   have heads := Sum.flatMap_ofObservations_original groupRows sourceRows groupHead sourceHead groupComparisons
     occurrences Surface.output output grouped_original word_original
-  have first : grouped.1 = Surface.output := heads.1
-  have last : grouped.2.1 = output := heads.2
+  have first : grouped.first = Surface.output := heads.1
+  have last : grouped.last = output := heads.2
   let start := Eq.ndrec (motive := fun value : CoherentNamed =>
-    Equivalence.NamedEquivalent value.name grouped.2.1.name) retained first
+    Equivalence.NamedEquivalent value.name grouped.last.name) retained first
   exact Eq.ndrec (motive := fun value : CoherentNamed =>
     Equivalence.NamedEquivalent Surface.output.name value.name) start last
 

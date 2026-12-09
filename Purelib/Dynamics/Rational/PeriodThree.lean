@@ -2,6 +2,7 @@ module
 
 public import Purelib.Data.Rat.Interval.Basic
 public import Purelib.Data.Rat.Interval.Width
+public import Purelib.Dynamics.Rational.AlgebraicOrbit
 public import Purelib.Dynamics.Rational.Covering
 public import Purelib.Dynamics.Rational.OrbitBracket
 public import Purelib.Polynomial.Dense.Basic
@@ -590,6 +591,35 @@ def orbitOfThreeCycle {P : CoordinatePolynomial} (x0 x1 x2 : Rational)
 3-cycle `-7/4 ↦ 5/4 ↦ -1/4 ↦ -7/4` (yet by Morton 1998 has no rational 4-cycles in `ℚ`). -/
 @[expose] def quad29Over16 : CoordinatePolynomial :=
   DensePolynomial.mk [1, 0, -(29 : Rational) / 16]
+
+/-- A period-four orbit of `x² - 29/16` starts in `[-16168/10000, -16167/10000]`.
+
+Its successive signs are negative, positive, negative and negative.
+-/
+def quad29Over16_algebraicPeriod4 : AlgebraicOrbit.Orbit quad29Over16 4 where
+  periodPos := by decide
+  interval := ⟨Fraction.Cast.fromInt (-16168) / Fraction.Cast.fromInt 10000,
+    Fraction.Cast.fromInt (-16167) / Fraction.Cast.fromInt 10000, by decide +kernel⟩
+  lowerClear := by decide +kernel
+  upperClear := by decide +kernel
+  rootCount := by decide +kernel
+  itinerary := some ⟨fun i => i.val == 1, by decide +kernel⟩
+  minimality := .itinerary _ (by
+    intro shift divides
+    have within := shift.isLt
+    have cases : shift.val = 0 ∨ shift.val = 1 ∨ shift.val = 2 := by
+      change shift.val < 3 at within
+      omega0
+    rcases cases with zero | one | two
+    · have same : shift = 0 := Fin.ext zero
+      subst shift
+      exact ⟨⟨0, by decide +kernel⟩, by decide +kernel⟩
+    · have same : shift = 1 := Fin.ext one
+      subst shift
+      exact ⟨⟨1, by decide +kernel⟩, by decide +kernel⟩
+    · have same : shift = 2 := Fin.ext two
+      subst shift
+      exact False.elim ((by decide +kernel : ¬ (4 : Nat) % 3 = 0) divides))
 
 /-- Certified `RatPeriodicBracket quad29Over16 n` for every `n ≥ 1` (including `n = 4, 5`). -/
 def quad29Over16_orbit (n : Nat) (hn : 0 < n) : RatPeriodicBracket quad29Over16 n :=

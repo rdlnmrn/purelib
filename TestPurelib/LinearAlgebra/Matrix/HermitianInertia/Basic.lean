@@ -1,56 +1,61 @@
 module
 
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Inertia.Congruence
-public import Purelib.LinearAlgebra.SpectralFlow.Clusters.RootCell
-public import Purelib.LinearAlgebra.SpectralFlow.Clusters.RootIncidence
-public import Purelib.LinearAlgebra.Matrix.Hermitian.QuadraticForm.Reality
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Gram
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Coercivity
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Coercivity.Reduction
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Coercivity.Determinant
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization.Kernel
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization.Inverse
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization.Gap
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization.Perturbation
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization.Shift
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization.Endpoint
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Prepare
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Inventory
-public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Specialization
-public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Reality
-public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Roots
-public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Clearance
-public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Realization
-public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Readback
-public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Ownership
-public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Selection
+public import Purelib.Data.Gaussian.Basic
+public import Purelib.LinearAlgebra.Matrix.Basic
+public import Purelib.LinearAlgebra.Matrix.Hermitian
+public import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization
+public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Piece
+import Purelib.LinearAlgebra.Matrix.Hermitian.Inertia.Congruence
+import Purelib.LinearAlgebra.SpectralFlow.Clusters.RootCell
+import Purelib.LinearAlgebra.SpectralFlow.Clusters.RootIncidence
+import Purelib.LinearAlgebra.Matrix.Hermitian.QuadraticForm.Reality
+import Purelib.LinearAlgebra.Matrix.Hermitian.Gram
+import Purelib.LinearAlgebra.Matrix.Hermitian.Coercivity
+import Purelib.LinearAlgebra.Matrix.Hermitian.Coercivity.Reduction
+import Purelib.LinearAlgebra.Matrix.Hermitian.Coercivity.Determinant
+import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization.Kernel
+import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization.Inverse
+import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization.Gap
+import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization.Perturbation
+import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization.Shift
+import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization.Endpoint
+import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Prepare
+import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Inventory
+import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Specialization
+import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Reality
+import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Roots
+import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Clearance
+import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Realization
+import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Readback
+import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Ownership
+import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Selection
 -- This regression reduces the original ordered RootIndex.enumerate body.
 import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Coverage
-public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Coherent
-public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Spectrum
-public import Purelib.RootIsolation.Subdivision.WindingOne
-public import Purelib.NumberTheory.SquareClass.Gaussian.Nonsquare
-public import TestPurelib.RootIsolation.Power
-public import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
-public import Purelib.Approximation.Gaussian.Name.Coherent
-public import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.GaussianColumn
-public import Purelib.Data.Rat.Fraction.Order.Arithmetic
-public import Purelib.Data.Gaussian.Components.Projection
-public import Purelib.Approximation.Gaussian.Geometric.Comparison
-public import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
-public import Purelib.Approximation.Rational.Geometric.Search
-public import Purelib.Polynomial.Dense.Gaussian.Roots.Certificate
-public import Purelib.Polynomial.Power.Gaussian.Squarefree
-public import Purelib.Polynomial.Clearance.Box.Line.Bezout
-public import Purelib.Polynomial.Clearance.Box.Boundary.Lines
-public import Purelib.Polynomial.Dense.Rational.Bezout.GCD
-public import Purelib.Polynomial.Dense.Gaussian.Path.Axis
-public import Purelib.Geometry.Rational.Box.Refinement
-public import Purelib.Approximation.Gaussian.Sequence.Equivalence
-public import Purelib.Approximation.Gaussian.Sequence.Constant
-public import Purelib.Geometry.Rational.Box.Point
+import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Coherent
+import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Spectrum
+import Purelib.RootIsolation.Subdivision.WindingOne
+import Purelib.NumberTheory.SquareClass.Gaussian.Nonsquare
+import TestPurelib.RootIsolation.Power
+import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
+import Purelib.Approximation.Gaussian.Name.Coherent
+import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.GaussianColumn
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Gaussian.Components.Projection
+import Purelib.Approximation.Gaussian.Geometric.Comparison
+import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
+import Purelib.Approximation.Rational.Geometric.Search
+import Purelib.Polynomial.Dense.Gaussian.Roots.Certificate
+import Purelib.Polynomial.Power.Gaussian.Squarefree
+import Purelib.Polynomial.Clearance.Box.Line.Bezout
+import Purelib.Polynomial.Clearance.Box.Boundary.Lines
+import Purelib.Polynomial.Dense.Rational.Bezout.GCD
+import Purelib.Polynomial.Dense.Gaussian.Path.Axis
+import Purelib.Geometry.Rational.Box.Refinement
+import Purelib.Approximation.Gaussian.Sequence.Equivalence
+import Purelib.Approximation.Gaussian.Sequence.Constant
+import Purelib.Geometry.Rational.Box.Point
 import Purelib.Tactic.Ring
-public import Purelib.Algebra.FiniteSum.Fin
+import Purelib.Algebra.FiniteSum.Fin
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! Exact inertia of a nondiagonal matrix and its sheared congruence. -/
@@ -1299,7 +1304,7 @@ example (t : Rational)
       ∀ sample, ((index.realApproximation readbacks).sample sample).im = 0) :=
   let cache := PolynomialMatrix.Characteristic.isolateReadbacks nondiagonalFirst t
   let readbacks := cache.positiveFactors preprocessing factors nonempty pairwise observed
-  ⟨index.source_zero nondiagonalFirstHermitian readbacks, index.real_agrees nondiagonalFirstHermitian readbacks,
+  ⟨index.source_zero readbacks, index.real_agrees nondiagonalFirstHermitian readbacks,
     ⟨index.coherent_name readbacks, fun sample =>
       index.realApproximation_im_zero nondiagonalFirstHermitian readbacks sample⟩⟩
 

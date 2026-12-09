@@ -64,6 +64,50 @@ theorem windowClearance_le_violation {center : GaussianInt.Fraction.Reduced} {th
   Fraction.Order.Basic.min_le_right _ _
 
 set_option genInjectivity false in
+/-- Interior containment, clearance readback and positive minimum-distance laws for `PlacedRun`. -/
+structure PlacedRunClearanceLaws {threshold : Fraction.Rational}
+    {certificate : Sharpness.IsSharperWindowThreshold threshold} {requestedScale count : Nat} {outer : Box}
+    (placement : Run.HomographicPlacement (Run.boxCenter outer) threshold certificate requestedScale count
+      (Run.boxPlacementDistanceSq outer))
+    (clearances : List Fraction.Rational) (allowedDistanceSq : Fraction.Rational) : Prop where
+  /-- The exact placed source lies strictly inside the original outer box. -/
+  sourceInside : outer.StrictContains placement.run.source.value
+  /-- The clearance cache has exactly one entry for each original offset. -/
+  clearancesLength : clearances.length = count
+  /-- Each cached entry is the original window's complete shared clearance. -/
+  clearanceSpec : ∀ offset : Fin count,
+    Run.offsetValue clearances clearancesLength offset = windowClearance placement offset
+  /-- The common request is the computed finite minimum of the actual cached clearances. -/
+  distanceSpec : allowedDistanceSq = List.Minimum.positiveMinimum clearances
+  /-- The actual common distance request is positive. -/
+  allowedPositive : 0 < allowedDistanceSq
+
+set_option genInjectivity false in
+/-- Properness, strict nesting and uniform exterior and violation laws for the robust box of `PlacedRun`. -/
+structure PlacedRunBoxLaws {threshold : Fraction.Rational}
+    {certificate : Sharpness.IsSharperWindowThreshold threshold} {requestedScale count : Nat} {outer : Box}
+    (placement : Run.HomographicPlacement (Run.boxCenter outer) threshold certificate requestedScale count
+      (Run.boxPlacementDistanceSq outer))
+    (allowedDistanceSq : Fraction.Rational) (box : Box)
+    (sourceInside : outer.StrictContains placement.run.source.value)
+    (allowedPositive : 0 < allowedDistanceSq) : Prop where
+  /-- The box is the neighbourhood computed from the actual source, clearance and interior certificate. -/
+  boxSpec : box = Box.Neighborhood.innerBox outer placement.run.source.value sourceInside allowedDistanceSq
+    allowedPositive
+  /-- The cached box has positive width and height. -/
+  proper : box.Proper
+  /-- The cached box lies strictly inside the retained original outer box. -/
+  nested : box.StrictInterior outer
+  /-- Every original window has its full strict exterior certificate at every sample inside the cached box. -/
+  uniformExterior : ∀ offset : Fin count, ∀ sample : Gaussian.Basic.Canonical, box.Contains sample →
+    Best.Cylinder.Basis.StrictExteriorCertificate sample
+      (placement.windowAt offset).1.lower (placement.windowAt offset).1.upper
+  /-- Every original window keeps its strict threshold violation throughout the same cached box. -/
+  uniformViolation : ∀ offset : Fin count, ∀ sample : Gaussian.Basic.Canonical, box.Contains sample →
+    1 < threshold * Dirichlet.Window.SourceBound.dirichletWindowQuadrance sample
+      (placement.windowAt offset).1.lower (placement.windowAt offset).1.upper
+
+set_option genInjectivity false in
 /-- Retain one homographic run and a proper nested box uniformly certifying every actual cached window.
 
 The clearance list and its positive minimum belong to this exact placement.
@@ -73,33 +117,98 @@ violation laws hold for every bounded window and every rational sample in it.
 -/
 structure PlacedRun (threshold : Fraction.Rational) (certificate : Sharpness.IsSharperWindowThreshold threshold)
     (requestedScale count : Nat) (outer : Box) where
-  /-- The original placement and all its retained numerical caches. -/ placement :
-    Run.HomographicPlacement (Run.boxCenter outer) threshold certificate requestedScale count
-      (Run.boxPlacementDistanceSq outer)
-  /-- The exact placed source lies strictly inside the original outer box. -/ sourceInside :
-    outer.StrictContains placement.run.source.value
-  /-- The shared clearances for the original bounded windows. -/ clearances : List Fraction.Rational
-  /-- The clearance cache has exactly one entry for each original offset. -/ clearancesLength :
-    clearances.length = count
-  /-- Each cached entry is the original window's complete shared clearance. -/ clearanceSpec : ∀ offset : Fin count,
-    Run.offsetValue clearances clearancesLength offset = windowClearance placement offset
-  /-- The cached common squared-distance request. -/ allowedDistanceSq : Fraction.Rational
-  /-- The common request is the computed finite minimum of the actual cached clearances. -/ distanceSpec :
-    allowedDistanceSq = List.Minimum.positiveMinimum clearances
-  /-- The actual common distance request is positive. -/ allowedPositive : 0 < allowedDistanceSq
-  /-- The proper nested robust box around the original placed source. -/ box : Box
-  /-- The box is the neighbourhood computed from the actual source, clearance and interior certificate. -/ boxSpec :
-    box = Box.Neighborhood.innerBox outer placement.run.source.value sourceInside allowedDistanceSq allowedPositive
-  /-- The cached box has positive width and height. -/ proper : box.Proper
-  /-- The cached box lies strictly inside the retained original outer box. -/ nested : box.StrictInterior outer
-  /-- Every original window has its full strict exterior certificate at every sample inside the cached box. -/
-  uniformExterior : ∀ offset : Fin count, ∀ sample : Gaussian.Basic.Canonical, box.Contains sample →
+  /-- The original placement and all its retained numerical caches. -/
+  placement : Run.HomographicPlacement (Run.boxCenter outer) threshold certificate requestedScale count
+    (Run.boxPlacementDistanceSq outer)
+  /-- The shared clearances for the original bounded windows. -/
+  clearances : List Fraction.Rational
+  /-- The cached common squared-distance request. -/
+  allowedDistanceSq : Fraction.Rational
+  /-- The proper nested robust box around the original placed source. -/
+  box : Box
+  /-- Interior containment, clearance readback and positive minimum-distance laws. -/
+  clearanceLaws : PlacedRunClearanceLaws placement clearances allowedDistanceSq
+  /-- Properness, strict nesting and uniform exterior and violation laws for the retained box. -/
+  boxLaws : PlacedRunBoxLaws placement allowedDistanceSq box clearanceLaws.sourceInside clearanceLaws.allowedPositive
+
+namespace PlacedRun
+
+/-- The exact placed source lies strictly inside the original outer box. -/
+theorem sourceInside {threshold : Fraction.Rational}
+    {certificate : Sharpness.IsSharperWindowThreshold threshold} {requestedScale count : Nat} {outer : Box}
+    (robust : PlacedRun threshold certificate requestedScale count outer) :
+    outer.StrictContains robust.placement.run.source.value :=
+  robust.clearanceLaws.sourceInside
+
+/-- The clearance cache has exactly one entry for each original offset. -/
+theorem clearancesLength {threshold : Fraction.Rational}
+    {certificate : Sharpness.IsSharperWindowThreshold threshold} {requestedScale count : Nat} {outer : Box}
+    (robust : PlacedRun threshold certificate requestedScale count outer) :
+    robust.clearances.length = count :=
+  robust.clearanceLaws.clearancesLength
+
+/-- Each cached entry is the original window's complete shared clearance. -/
+theorem clearanceSpec {threshold : Fraction.Rational}
+    {certificate : Sharpness.IsSharperWindowThreshold threshold} {requestedScale count : Nat} {outer : Box}
+    (robust : PlacedRun threshold certificate requestedScale count outer) (offset : Fin count) :
+    Run.offsetValue robust.clearances robust.clearancesLength offset = windowClearance robust.placement offset :=
+  robust.clearanceLaws.clearanceSpec offset
+
+/-- The common request is the computed finite minimum of the actual cached clearances. -/
+theorem distanceSpec {threshold : Fraction.Rational}
+    {certificate : Sharpness.IsSharperWindowThreshold threshold} {requestedScale count : Nat} {outer : Box}
+    (robust : PlacedRun threshold certificate requestedScale count outer) :
+    robust.allowedDistanceSq = List.Minimum.positiveMinimum robust.clearances :=
+  robust.clearanceLaws.distanceSpec
+
+/-- The actual common distance request is positive. -/
+theorem allowedPositive {threshold : Fraction.Rational}
+    {certificate : Sharpness.IsSharperWindowThreshold threshold} {requestedScale count : Nat} {outer : Box}
+    (robust : PlacedRun threshold certificate requestedScale count outer) :
+    0 < robust.allowedDistanceSq :=
+  robust.clearanceLaws.allowedPositive
+
+/-- The box is the neighbourhood computed from the actual source, clearance and interior certificate. -/
+theorem boxSpec {threshold : Fraction.Rational}
+    {certificate : Sharpness.IsSharperWindowThreshold threshold} {requestedScale count : Nat} {outer : Box}
+    (robust : PlacedRun threshold certificate requestedScale count outer) :
+    robust.box = Box.Neighborhood.innerBox outer robust.placement.run.source.value
+      robust.sourceInside robust.allowedDistanceSq robust.allowedPositive :=
+  robust.boxLaws.boxSpec
+
+/-- The cached box has positive width and height. -/
+theorem proper {threshold : Fraction.Rational}
+    {certificate : Sharpness.IsSharperWindowThreshold threshold} {requestedScale count : Nat} {outer : Box}
+    (robust : PlacedRun threshold certificate requestedScale count outer) :
+    robust.box.Proper :=
+  robust.boxLaws.proper
+
+/-- The cached box lies strictly inside the retained original outer box. -/
+theorem nested {threshold : Fraction.Rational}
+    {certificate : Sharpness.IsSharperWindowThreshold threshold} {requestedScale count : Nat} {outer : Box}
+    (robust : PlacedRun threshold certificate requestedScale count outer) :
+    robust.box.StrictInterior outer :=
+  robust.boxLaws.nested
+
+/-- Every original window has its full strict exterior certificate at every sample inside the cached box. -/
+theorem uniformExterior {threshold : Fraction.Rational}
+    {certificate : Sharpness.IsSharperWindowThreshold threshold} {requestedScale count : Nat} {outer : Box}
+    (robust : PlacedRun threshold certificate requestedScale count outer)
+    (offset : Fin count) (sample : Gaussian.Basic.Canonical) (inside : robust.box.Contains sample) :
     Best.Cylinder.Basis.StrictExteriorCertificate sample
-      (placement.windowAt offset).1.lower (placement.windowAt offset).1.upper
-  /-- Every original window keeps its strict threshold violation throughout the same cached box. -/
-  uniformViolation : ∀ offset : Fin count, ∀ sample : Gaussian.Basic.Canonical, box.Contains sample →
+      (robust.placement.windowAt offset).1.lower (robust.placement.windowAt offset).1.upper :=
+  robust.boxLaws.uniformExterior offset sample inside
+
+/-- Every original window keeps its strict threshold violation throughout the same cached box. -/
+theorem uniformViolation {threshold : Fraction.Rational}
+    {certificate : Sharpness.IsSharperWindowThreshold threshold} {requestedScale count : Nat} {outer : Box}
+    (robust : PlacedRun threshold certificate requestedScale count outer)
+    (offset : Fin count) (sample : Gaussian.Basic.Canonical) (inside : robust.box.Contains sample) :
     1 < threshold * Dirichlet.Window.SourceBound.dirichletWindowQuadrance sample
-      (placement.windowAt offset).1.lower (placement.windowAt offset).1.upper
+      (robust.placement.windowAt offset).1.lower (robust.placement.windowAt offset).1.upper :=
+  robust.boxLaws.uniformViolation offset sample inside
+
+end PlacedRun
 
 /-- Construct a proper nested robust neighbourhood using one exact retained placement and interior certificate.
 
@@ -135,19 +244,21 @@ def robustPlacementInBox {threshold : Fraction.Rational}
       (List.Minimum.positiveMinimum_le_of_mem (List.OfFn.Basic.mem_ofFn.mpr ⟨offset, rfl⟩))
   refine ⟨
     { placement := placement
-      sourceInside := sourceInside
       clearances := clearances
-      clearancesLength := clearancesLength
-      clearanceSpec := clearanceSpec
       allowedDistanceSq := allowed
-      distanceSpec := rfl
-      allowedPositive := positive
       box := box
-      boxSpec := rfl
-      proper := Box.Neighborhood.innerBox_proper sourceInside positive
-      nested := Box.Neighborhood.innerBox_strictInterior sourceInside positive
-      uniformExterior := ?_
-      uniformViolation := ?_ }, rfl⟩
+      clearanceLaws :=
+        { sourceInside := sourceInside
+          clearancesLength := clearancesLength
+          clearanceSpec := clearanceSpec
+          distanceSpec := rfl
+          allowedPositive := positive }
+      boxLaws :=
+        { boxSpec := rfl
+          proper := Box.Neighborhood.innerBox_proper sourceInside positive
+          nested := Box.Neighborhood.innerBox_strictInterior sourceInside positive
+          uniformExterior := ?_
+          uniformViolation := ?_ } }, rfl⟩
   · intro offset sample inside
     have windowBound := placement.windowQuadranceAt_le_nineHalves offset
     rewrite [Dirichlet.Window.SourceBound.dirichletWindowQuadrance_eq_cast] at windowBound

@@ -4,7 +4,7 @@ public import Purelib.RationalFunctions.Curve.Canonical.Circle.Boundary
 public import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Data.Gaussian.Power
 import Purelib.Data.Gaussian.Norm.Basic
-public import Purelib.Data.Gaussian.Norm.Separation
+import Purelib.Data.Gaussian.Norm.Separation
 public import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Interval.Bounds
 import Purelib.Polynomial.Dense.Arithmetic

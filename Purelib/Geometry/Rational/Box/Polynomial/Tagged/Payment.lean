@@ -1,5 +1,6 @@
 module
 
+public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Mesh
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Variation
 import Purelib.Geometry.Rational.Box.Variation
 import Purelib.Data.Rat.Interval.Bounds

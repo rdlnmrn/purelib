@@ -1,7 +1,6 @@
 module
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Append
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.RootContinuation.NewtonBandBounds
 import Purelib.Riemann.RootContinuation.NewtonBandDifferentials

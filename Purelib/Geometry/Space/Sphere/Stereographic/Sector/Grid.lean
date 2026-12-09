@@ -726,6 +726,23 @@ theorem axisArea_le {n : Nat} (positive : 0 < n) :
       ring1
 
 set_option genInjectivity false in
+/-- Grid positivity, cell-filtering and total-area specification laws for a retained boundary grid. -/
+structure BoundaryGridLaws (n : Nat) (cells circleCells axisCells : List (Index n))
+    (circleArea axisArea : Rational) : Prop where
+  /-- The original grid has a positive number of intervals per coordinate. -/
+  positive : 0 < n
+  /-- The retained cells are the complete original ordered grid. -/
+  cells_eq : cells = squares n
+  /-- The circle candidates use the original endpoint-square test. -/
+  circleCells_eq : circleCells = cells.filter (fun index => decide (Crossing index))
+  /-- The axis cells use the original zero-index strip test. -/
+  axisCells_eq : axisCells = cells.filter (fun index => decide (AxisStrip index))
+  /-- The circle area consumes the retained candidate count and square area. -/
+  circleArea_eq : circleArea = (circleCells.length : Rational) * area n
+  /-- The axis area consumes the retained axis count and square area. -/
+  axisArea_eq : axisArea = (axisCells.length : Rational) * area n
+
+set_option genInjectivity false in
 /-- A finite original unit grid with its retained circle candidates and axis strips.
 
 The ordered square list is computed once. Both filtered lists come from that
@@ -734,30 +751,52 @@ and the actual square area. The equations connect all caches to the original
 indexed grid rather than replacing its indices or endpoint conventions.
 -/
 structure BoundaryGrid (n : Nat) where
-  /-- The original grid has a positive number of intervals per coordinate. -/
-  positive : 0 < n
   /-- The ordered original square indices. -/
   cells : List (Index n)
-  /-- The retained cells are the complete original ordered grid. -/
-  cells_eq : cells = squares n
   /-- The retained circle candidates, selected from those same cells. -/
   circleCells : List (Index n)
-  /-- The circle candidates use the original endpoint-square test. -/
-  circleCells_eq : circleCells = cells.filter (fun index => decide (Crossing index))
   /-- The separately retained axis-strip cells, selected from the same cells. -/
   axisCells : List (Index n)
-  /-- The axis cells use the original zero-index strip test. -/
-  axisCells_eq : axisCells = cells.filter (fun index => decide (AxisStrip index))
   /-- The actual total area of the retained circle candidates. -/
   circleArea : Rational
-  /-- The circle area consumes the retained candidate count and square area. -/
-  circleArea_eq : circleArea = (circleCells.length : Rational) * area n
   /-- The actual total area of the separately retained axis cells. -/
   axisArea : Rational
-  /-- The axis area consumes the retained axis count and square area. -/
-  axisArea_eq : axisArea = (axisCells.length : Rational) * area n
+  /-- Grid positivity, cell-filtering and total-area specification laws. -/
+  laws : BoundaryGridLaws n cells circleCells axisCells circleArea axisArea
 
 constructive_injectivity BoundaryGrid
+
+namespace BoundaryGrid
+
+/-- The original grid has a positive number of intervals per coordinate. -/
+theorem positive {n : Nat} (grid : BoundaryGrid n) : 0 < n :=
+  grid.laws.positive
+
+/-- The retained cells are the complete original ordered grid. -/
+theorem cells_eq {n : Nat} (grid : BoundaryGrid n) : grid.cells = squares n :=
+  grid.laws.cells_eq
+
+/-- The circle candidates use the original endpoint-square test. -/
+theorem circleCells_eq {n : Nat} (grid : BoundaryGrid n) :
+    grid.circleCells = grid.cells.filter (fun index => decide (Crossing index)) :=
+  grid.laws.circleCells_eq
+
+/-- The axis cells use the original zero-index strip test. -/
+theorem axisCells_eq {n : Nat} (grid : BoundaryGrid n) :
+    grid.axisCells = grid.cells.filter (fun index => decide (AxisStrip index)) :=
+  grid.laws.axisCells_eq
+
+/-- The circle area consumes the retained candidate count and square area. -/
+theorem circleArea_eq {n : Nat} (grid : BoundaryGrid n) :
+    grid.circleArea = (grid.circleCells.length : Rational) * area n :=
+  grid.laws.circleArea_eq
+
+/-- The axis area consumes the retained axis count and square area. -/
+theorem axisArea_eq {n : Nat} (grid : BoundaryGrid n) :
+    grid.axisArea = (grid.axisCells.length : Rational) * area n :=
+  grid.laws.axisArea_eq
+
+end BoundaryGrid
 
 /-- Construct the original grid and compute both boundary lists and areas once.
 
@@ -771,7 +810,7 @@ cells and their certified payment without recomputing either enumeration.
   let axisCells := cells.filter fun index => decide (AxisStrip index)
   let circleArea := (circleCells.length : Rational) * area n
   let axisArea := (axisCells.length : Rational) * area n
-  ⟨positive, cells, rfl, circleCells, rfl, axisCells, rfl, circleArea, rfl, axisArea, rfl⟩
+  ⟨cells, circleCells, axisCells, circleArea, axisArea, ⟨positive, rfl, rfl, rfl, rfl, rfl⟩⟩
 
 /-- The retained circle candidate indices occur without duplication. -/
 theorem BoundaryGrid.circleCells_nodup {n : Nat} (grid : BoundaryGrid n) :

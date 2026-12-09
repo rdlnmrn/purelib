@@ -263,7 +263,7 @@ def squareInterior (surface : triangles.Surface) (cell : SquareCell triangles) (
     faceInterior (triangles.faces[cell.1.val]'cell.1.isLt) :=
   let native := (BarycentricSquare.vertexMap cell.2).eval point
   have positive := BarycentricSquare.vertexMap_positiveWeights cell.2 point inside
-  ⟨BarycentricSquare.first native, native.x, native.y, positive.1, positive.2.1, positive.2.2,
+  ⟨⟨BarycentricSquare.first native, positive.1⟩, ⟨native.x, positive.2.1⟩, ⟨native.y, positive.2.2⟩,
     by unfold BarycentricSquare.first; ring1, (surface.squareMap cell).eval point,
     (surface.squareMap_eval cell point inside.closed).trans (surface.face_position_weights cell.1 native)⟩
 

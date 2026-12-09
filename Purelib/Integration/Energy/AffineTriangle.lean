@@ -12,6 +12,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+public import Purelib.Geometry.Triangles.SignedArea
 
 section
 @[expose] public section
@@ -29,6 +30,8 @@ summation then derive the global surface lower theorem consumed by
 -/
 
 namespace Purelib.Integration.Energy.AffineTriangle
+
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 section
 open Purelib.Data.Rat
@@ -58,13 +61,6 @@ open Purelib.Topology.Polygon in
 def affineEnergyPrimitive (coefficient point : Basic.Canonical) :
   Stokes.PrimitivePoint :=
   Polygon.energyPrimitivePoint (coefficient * point)
-
-open Purelib.Data.Rat in
-/-- The signed rational area of the three ordered Gaussian coordinate points. -/
-def coordinateTriangleArea
-    (first second third : Basic.Canonical) : Fraction.Rational :=
-  ((second.re - first.re) * (third.im - first.im) -
-    (second.im - first.im) * (third.re - first.re)) / 2
 
 open Purelib.Data.Rat in
 open Purelib.Integration.Energy in
@@ -369,6 +365,18 @@ end
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
+set_option genInjectivity false in
+/-- One nonnegative rational allowance bounding one quarter of a squared-norm product. -/
+structure ProductBudget (left right : Basic.Canonical) where
+  /-- The retained nonnegative error allowance. -/
+  budget : Fraction.Rational
+  /-- The retained error allowance is nonnegative. -/
+  nonnegative : 0 <= budget
+  /-- One quarter of the two increments' squared-norm product is bounded by the allowance squared. -/
+  productBound : Norm.Basic.normSq left * Norm.Basic.normSq right / 4 <= budget ^ 2
+
+open Purelib.Data.Gaussian in
+open Purelib.Data.Rat in
 open Purelib.Integration.Energy in
 set_option genInjectivity false in
 /-- Three nonnegative budgets certifying affine primitive-triangle increment errors.
@@ -378,47 +386,137 @@ pays its corresponding first, second or mixed norm product. -/
 structure AffineTriangleErrorCertificate
     (coefficient coordinateFirst coordinateSecond coordinateThird
       primitiveFirst primitiveSecond primitiveThird : Basic.Canonical) where
-  /-- The retained allowance for the first increment error against the second affine increment. -/ firstBudget :
-    Fraction.Rational
-  /-- The retained allowance for the first affine increment against the second increment error. -/ secondBudget :
-    Fraction.Rational
-  /-- The retained allowance for the interaction of both increment errors. -/ mixedBudget : Fraction.Rational
-  /-- The first retained error allowance is nonnegative. -/ firstBudget_nonnegative : 0 <= firstBudget
-  /-- The second retained error allowance is nonnegative. -/ secondBudget_nonnegative : 0 <= secondBudget
-  /-- The retained mixed-error allowance is nonnegative. -/ mixedBudget_nonnegative : 0 <= mixedBudget
-  /-- The first error and second affine increment's quarter norm product is bounded by the first allowance squared. -/
-    firstProductBound :
+  /-- The retained budget certificate for the first increment error against the second affine increment. -/
+  first :
+    ProductBudget
+      (affinePrimitiveIncrementError coefficient coordinateFirst
+        coordinateSecond primitiveFirst primitiveSecond)
+      (affinePrimitiveIncrement coefficient coordinateFirst
+        coordinateThird)
+  /-- The retained budget certificate for the first affine increment against the second increment error. -/
+  second :
+    ProductBudget
+      (affinePrimitiveIncrement coefficient coordinateFirst
+        coordinateSecond)
+      (affinePrimitiveIncrementError coefficient coordinateFirst
+        coordinateThird primitiveFirst primitiveThird)
+  /-- The retained budget certificate for the interaction of both increment errors. -/
+  mixed :
+    ProductBudget
+      (affinePrimitiveIncrementError coefficient coordinateFirst
+        coordinateSecond primitiveFirst primitiveSecond)
+      (affinePrimitiveIncrementError coefficient coordinateFirst
+        coordinateThird primitiveFirst primitiveThird)
+
+constructive_injectivity AffineTriangleErrorCertificate
+
+namespace AffineTriangleErrorCertificate
+
+open Purelib.Data.Gaussian
+open Purelib.Data.Rat
+open Purelib.Integration.Energy
+
+/-- The retained allowance for the first increment error against the second affine increment. -/
+abbrev firstBudget
+    {coefficient coordinateFirst coordinateSecond coordinateThird
+      primitiveFirst primitiveSecond primitiveThird : Basic.Canonical}
+    (certificate : AffineTriangleErrorCertificate coefficient coordinateFirst
+      coordinateSecond coordinateThird primitiveFirst primitiveSecond
+      primitiveThird) : Fraction.Rational :=
+  certificate.first.budget
+
+/-- The retained allowance for the first affine increment against the second increment error. -/
+abbrev secondBudget
+    {coefficient coordinateFirst coordinateSecond coordinateThird
+      primitiveFirst primitiveSecond primitiveThird : Basic.Canonical}
+    (certificate : AffineTriangleErrorCertificate coefficient coordinateFirst
+      coordinateSecond coordinateThird primitiveFirst primitiveSecond
+      primitiveThird) : Fraction.Rational :=
+  certificate.second.budget
+
+/-- The retained allowance for the interaction of both increment errors. -/
+abbrev mixedBudget
+    {coefficient coordinateFirst coordinateSecond coordinateThird
+      primitiveFirst primitiveSecond primitiveThird : Basic.Canonical}
+    (certificate : AffineTriangleErrorCertificate coefficient coordinateFirst
+      coordinateSecond coordinateThird primitiveFirst primitiveSecond
+      primitiveThird) : Fraction.Rational :=
+  certificate.mixed.budget
+
+/-- The first retained error allowance is nonnegative. -/
+theorem firstBudget_nonnegative
+    {coefficient coordinateFirst coordinateSecond coordinateThird
+      primitiveFirst primitiveSecond primitiveThird : Basic.Canonical}
+    (certificate : AffineTriangleErrorCertificate coefficient coordinateFirst
+      coordinateSecond coordinateThird primitiveFirst primitiveSecond
+      primitiveThird) : 0 <= certificate.firstBudget :=
+  certificate.first.nonnegative
+
+/-- The second retained error allowance is nonnegative. -/
+theorem secondBudget_nonnegative
+    {coefficient coordinateFirst coordinateSecond coordinateThird
+      primitiveFirst primitiveSecond primitiveThird : Basic.Canonical}
+    (certificate : AffineTriangleErrorCertificate coefficient coordinateFirst
+      coordinateSecond coordinateThird primitiveFirst primitiveSecond
+      primitiveThird) : 0 <= certificate.secondBudget :=
+  certificate.second.nonnegative
+
+/-- The retained mixed-error allowance is nonnegative. -/
+theorem mixedBudget_nonnegative
+    {coefficient coordinateFirst coordinateSecond coordinateThird
+      primitiveFirst primitiveSecond primitiveThird : Basic.Canonical}
+    (certificate : AffineTriangleErrorCertificate coefficient coordinateFirst
+      coordinateSecond coordinateThird primitiveFirst primitiveSecond
+      primitiveThird) : 0 <= certificate.mixedBudget :=
+  certificate.mixed.nonnegative
+
+/-- The first error and second affine increment's quarter norm product is bounded by the first allowance squared. -/
+theorem firstProductBound
+    {coefficient coordinateFirst coordinateSecond coordinateThird
+      primitiveFirst primitiveSecond primitiveThird : Basic.Canonical}
+    (certificate : AffineTriangleErrorCertificate coefficient coordinateFirst
+      coordinateSecond coordinateThird primitiveFirst primitiveSecond
+      primitiveThird) :
     Norm.Basic.normSq
           (affinePrimitiveIncrementError coefficient coordinateFirst
             coordinateSecond primitiveFirst primitiveSecond) *
         Norm.Basic.normSq
           (affinePrimitiveIncrement coefficient coordinateFirst
-            coordinateThird) / 4 <= firstBudget ^ 2
-  /-- The first affine increment and second error's quarter norm product is bounded by the second allowance squared. -/
-    secondProductBound :
+            coordinateThird) / 4 <= certificate.firstBudget ^ 2 :=
+  certificate.first.productBound
+
+/-- The first affine increment and second error's quarter norm product is bounded by the second allowance squared. -/
+theorem secondProductBound
+    {coefficient coordinateFirst coordinateSecond coordinateThird
+      primitiveFirst primitiveSecond primitiveThird : Basic.Canonical}
+    (certificate : AffineTriangleErrorCertificate coefficient coordinateFirst
+      coordinateSecond coordinateThird primitiveFirst primitiveSecond
+      primitiveThird) :
     Norm.Basic.normSq
           (affinePrimitiveIncrement coefficient coordinateFirst
             coordinateSecond) *
         Norm.Basic.normSq
           (affinePrimitiveIncrementError coefficient coordinateFirst
             coordinateThird primitiveFirst primitiveThird) / 4 <=
-      secondBudget ^ 2
-  /-- The two errors' quarter norm product is bounded by the mixed allowance squared. -/ mixedProductBound :
+      certificate.secondBudget ^ 2 :=
+  certificate.second.productBound
+
+/-- The two errors' quarter norm product is bounded by the mixed allowance squared. -/
+theorem mixedProductBound
+    {coefficient coordinateFirst coordinateSecond coordinateThird
+      primitiveFirst primitiveSecond primitiveThird : Basic.Canonical}
+    (certificate : AffineTriangleErrorCertificate coefficient coordinateFirst
+      coordinateSecond coordinateThird primitiveFirst primitiveSecond
+      primitiveThird) :
     Norm.Basic.normSq
           (affinePrimitiveIncrementError coefficient coordinateFirst
             coordinateSecond primitiveFirst primitiveSecond) *
         Norm.Basic.normSq
           (affinePrimitiveIncrementError coefficient coordinateFirst
             coordinateThird primitiveFirst primitiveThird) / 4 <=
-      mixedBudget ^ 2
+      certificate.mixedBudget ^ 2 :=
+  certificate.mixed.productBound
 
-constructive_injectivity AffineTriangleErrorCertificate
-
-namespace AffineTriangleErrorCertificate
-
-open Purelib.Data.Gaussian in
-open Purelib.Data.Rat in
-open Purelib.Integration.Energy in
 /-- Sum the retained first, second and mixed affine-triangle error budgets. -/
 def totalBudget
     {coefficient coordinateFirst coordinateSecond coordinateThird
@@ -426,10 +524,8 @@ def totalBudget
     (certificate : AffineTriangleErrorCertificate coefficient coordinateFirst
       coordinateSecond coordinateThird primitiveFirst primitiveSecond
       primitiveThird) : Fraction.Rational :=
-  certificate.firstBudget + certificate.secondBudget + certificate.mixedBudget
+  certificate.first.budget + certificate.second.budget + certificate.mixed.budget
 
-open Purelib.Data.Gaussian
-open Purelib.Integration.Energy
 /-- The retained total affine-triangle error budget is nonnegative. -/
 theorem totalBudget_nonnegative
     {coefficient coordinateFirst coordinateSecond coordinateThird
@@ -514,6 +610,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-- Cycling the actual ordered coordinate vertices preserves the original signed triangle area. -/
 theorem coordinateTriangleArea_cyclic (first second third : Canonical) :
@@ -595,6 +692,12 @@ theorem left_edge_downward (first second third : Canonical) (abscissa : Rational
   have product := same ▸ positiveCross
   exact Arithmetic.lt_of_sub_pos_direct
     (Arithmetic.pos_of_mul_pos_right_direct product (Arithmetic.sub_nonneg_direct right))
+
+/-- A nonzero coordinate triangle area requires three pairwise distinct original coordinate points. -/
+public theorem coordinateTriangleArea_distinct (first second third : Canonical)
+    (nonzero : coordinateTriangleArea first second third ≠ 0) :
+    first ≠ second ∧ second ≠ third ∧ third ≠ first :=
+  Geometry.Triangles.SignedArea.coordinateTriangleArea_distinct first second third nonzero
 
 end Purelib.Integration.Energy.AffineTriangle
 

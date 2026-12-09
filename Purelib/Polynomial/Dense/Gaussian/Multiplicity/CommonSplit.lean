@@ -38,39 +38,74 @@ distinct positive-degree basis factor and attach its exact occurrence count.
 namespace Purelib.Polynomial.Dense.Gaussian.Multiplicity
 
 set_option genInjectivity false in
+/-- One certified residual factor of a squarefree input relative to a retained common factor. -/
+structure CommonSplitSide (input common : Factor) where
+  /-- The normalized nonzero squarefree residual factor of the input. -/
+  remainder : Squarefree.Part
+  /-- The finite coefficient identity factoring the input through the common factor and this residual. -/
+  factorization : ProductIdentity input.polynomial common.polynomial remainder.polynomial
+  /-- The common factor and this residual have a retained coprimality certificate. -/
+  commonCoprime : CoprimeCertificate common.polynomial remainder.polynomial
+  /-- The degrees of the common factor and this residual sum to the original input degree. -/
+  degreeSum : common.polynomial.natDegree + remainder.polynomial.natDegree = input.polynomial.natDegree
+
+set_option genInjectivity false in
 /-- One nonconstant gcd split of two squarefree factors.  The common factor,
 both residual factors, and all three relevant coprimality certificates are
 kept explicitly. -/
-structure CommonSplit (left right :
-  Factor) where
-  /-- The retained nonconstant squarefree common factor. -/ common :
-    Factor
-  /-- The normalized nonzero squarefree residual factor of the left input. -/ leftRemainder :
-    Squarefree.Part
-  /-- The normalized nonzero squarefree residual factor of the right input. -/ rightRemainder :
-    Squarefree.Part
-  /-- The finite coefficient identity factoring the left input through the common factor and left residual. -/
-    leftFactorization :
-    ProductIdentity left.polynomial common.polynomial leftRemainder.polynomial
-  /-- The finite coefficient identity factoring the right input through the common factor and right residual. -/
-    rightFactorization :
-    ProductIdentity right.polynomial common.polynomial rightRemainder.polynomial
-  /-- The common factor and left residual have a retained coprimality certificate. -/ commonLeftCoprime :
-    CoprimeCertificate common.polynomial leftRemainder.polynomial
-  /-- The common factor and right residual have a retained coprimality certificate. -/ commonRightCoprime :
-    CoprimeCertificate common.polynomial rightRemainder.polynomial
-  /-- The two retained residual factors have a coprimality certificate. -/ remaindersCoprime :
-    CoprimeCertificate leftRemainder.polynomial rightRemainder.polynomial
-  /-- The degrees of the common factor and left residual sum to the original left degree. -/ leftDegreeSum :
-    common.polynomial.natDegree + leftRemainder.polynomial.natDegree =
-      left.polynomial.natDegree
-  /-- The degrees of the common factor and right residual sum to the original right degree. -/ rightDegreeSum :
-    common.polynomial.natDegree + rightRemainder.polynomial.natDegree =
-      right.polynomial.natDegree
+structure CommonSplit (left right : Factor) where
+  /-- The retained nonconstant squarefree common factor. -/
+  common : Factor
+  /-- The certified residual factor and factorization data for the left input. -/
+  leftSide : CommonSplitSide left common
+  /-- The certified residual factor and factorization data for the right input. -/
+  rightSide : CommonSplitSide right common
+  /-- The two retained residual factors have a coprimality certificate. -/
+  remaindersCoprime : CoprimeCertificate leftSide.remainder.polynomial rightSide.remainder.polynomial
 
 constructive_injectivity CommonSplit
 
 namespace CommonSplit
+
+/-- The normalized nonzero squarefree residual factor of the left input. -/
+abbrev leftRemainder {left right : Factor} (split : CommonSplit left right) : Squarefree.Part :=
+  split.leftSide.remainder
+
+/-- The normalized nonzero squarefree residual factor of the right input. -/
+abbrev rightRemainder {left right : Factor} (split : CommonSplit left right) : Squarefree.Part :=
+  split.rightSide.remainder
+
+/-- The finite coefficient identity factoring the left input through the common factor and left residual. -/
+theorem leftFactorization {left right : Factor} (split : CommonSplit left right) :
+    ProductIdentity left.polynomial split.common.polynomial split.leftRemainder.polynomial :=
+  split.leftSide.factorization
+
+/-- The finite coefficient identity factoring the right input through the common factor and right residual. -/
+theorem rightFactorization {left right : Factor} (split : CommonSplit left right) :
+    ProductIdentity right.polynomial split.common.polynomial split.rightRemainder.polynomial :=
+  split.rightSide.factorization
+
+/-- The common factor and left residual have a retained coprimality certificate. -/
+abbrev commonLeftCoprime {left right : Factor} (split : CommonSplit left right) :
+    CoprimeCertificate split.common.polynomial split.leftRemainder.polynomial :=
+  split.leftSide.commonCoprime
+
+/-- The common factor and right residual have a retained coprimality certificate. -/
+abbrev commonRightCoprime {left right : Factor} (split : CommonSplit left right) :
+    CoprimeCertificate split.common.polynomial split.rightRemainder.polynomial :=
+  split.rightSide.commonCoprime
+
+/-- The degrees of the common factor and left residual sum to the original left degree. -/
+theorem leftDegreeSum {left right : Factor} (split : CommonSplit left right) :
+    split.common.polynomial.natDegree + split.leftRemainder.polynomial.natDegree =
+      left.polynomial.natDegree :=
+  split.leftSide.degreeSum
+
+/-- The degrees of the common factor and right residual sum to the original right degree. -/
+theorem rightDegreeSum {left right : Factor} (split : CommonSplit left right) :
+    split.common.polynomial.natDegree + split.rightRemainder.polynomial.natDegree =
+      right.polynomial.natDegree :=
+  split.rightSide.degreeSum
 
 /-- Turn the displayed nonconstant gcd of two squarefree factors into the
 fully certified three-way split. -/
@@ -139,21 +174,23 @@ def commonSplit
           common.result.factorIdentity
   exact
     { common := commonFactor
-      leftRemainder := leftPart
-      rightRemainder := rightPart
-      leftFactorization := leftFactorization
-      rightFactorization := rightFactorization
-      commonLeftCoprime := commonLeftCoprime
-      commonRightCoprime := commonRightCoprime
-      remaindersCoprime := remaindersCoprime
-      leftDegreeSum :=
-        Factorization.Identity.factor_natDegree_add
-          left.nonzero left.normalized common.nonzero leftRemainderNonzero
-            leftFactorization
-      rightDegreeSum :=
-        Factorization.Identity.factor_natDegree_add
-          right.nonzero right.normalized common.nonzero rightRemainderNonzero
-            rightFactorization }
+      leftSide :=
+        { remainder := leftPart
+          factorization := leftFactorization
+          commonCoprime := commonLeftCoprime
+          degreeSum :=
+            Factorization.Identity.factor_natDegree_add
+              left.nonzero left.normalized common.nonzero leftRemainderNonzero
+                leftFactorization }
+      rightSide :=
+        { remainder := rightPart
+          factorization := rightFactorization
+          commonCoprime := commonRightCoprime
+          degreeSum :=
+            Factorization.Identity.factor_natDegree_add
+              right.nonzero right.normalized common.nonzero rightRemainderNonzero
+                rightFactorization }
+      remaindersCoprime := remaindersCoprime }
 
 end CommonSplit
 

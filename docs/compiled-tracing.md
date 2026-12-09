@@ -37,10 +37,15 @@ bodies and canonical controls, and independent modular proof checking through
 `verifyModular` (`con-leche` + `con-ron`). Trace output and stored extension
 entries alone do not establish EMPTY acceptance or independent proof checking.
 
-Use tracing to investigate failures reported by the authoritative audit. Inspect
-all retained project-to-external edges in the reported closure: one shortest
-path can hide independent causes. Keep expression previews bounded during
-formatting while retaining complete dependency analysis and kernel records.
+`verifyAxioms` logs one shortest retained dependency path inline for unexpected
+axiom closures (for the top reported declarations) alongside the full
+`.closures.jsonl` dirty subgraph. Use `scripts/trace-axiom.sh` for deeper
+investigation: inspecting all retained project-to-external edges (since one
+shortest path can hide independent causes), separating type vs. proof
+dependencies, ad-hoc single-module queries, or `--use TARGET` to locate exact
+direct application sites and compiled `Expr` arguments. Keep expression previews
+bounded during formatting while retaining complete dependency analysis and
+kernel records.
 
 ## Choosing a comparison contract
 

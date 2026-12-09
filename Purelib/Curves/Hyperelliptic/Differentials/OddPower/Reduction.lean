@@ -12,11 +12,8 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Power
-import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 import Purelib.Algebra.Quadratic.Pair.Polynomial.Derivative
-import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Tactic.Ring
 
@@ -42,11 +39,6 @@ open Purelib
 open Purelib.Algebra.Field (ExplicitField)
 open Purelib.Algebra.Quadratic (Pair)
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Expression)
-open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Approximation.Gaussian.Name.Basic (Named)
-open Purelib.Approximation.Gaussian.Name.Coherent
-open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
-open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -156,52 +148,47 @@ end Preparation
             (Derivative.exponentCoefficient primitive / 2) * primitive.numerator.eval point *
               specification.polynomialDerivative.eval point
 
+set_option genInjectivity false in
 /-- A lowering step retaining its original input, exact primitive, original derivative certificate and remainder.
 
 The primitive and remainder both use one fewer denominator pair than the
 original input, at the identical original scalar. The exact numerator identity
 is certified using the derivative caches of the original specification.
 -/
-@[expose] def Step (polynomial : CoefficientPolynomial) (input : OddPowerDifferential polynomial)
-    (pairs : Nat) : Type :=
-  (primitive : OddPowerDifferential polynomial) ×
-    (specification : Derivative.Specification polynomial primitive) ×
-      {remainder : OddPowerDifferential polynomial //
-        StepIdentity polynomial input pairs primitive specification remainder}
+structure Step (polynomial : CoefficientPolynomial) (input : OddPowerDifferential polynomial)
+    (pairs : Nat) : Type where
+  /-- The retained primitive with one fewer denominator pair than the original input. -/
+  primitive : OddPowerDifferential polynomial
+  /-- The complete original spatial-derivative certificate of the retained primitive. -/
+  specification : Derivative.Specification polynomial primitive
+  /-- The retained lower-denominator differential. -/
+  remainder : OddPowerDifferential polynomial
+  /-- The complete denominator-count, scale and cleared numerator invariants of this step. -/
+  identity : StepIdentity polynomial input pairs primitive specification remainder
 
 namespace Step
 
 variable {polynomial : CoefficientPolynomial} {input : OddPowerDifferential polynomial} {pairs : Nat}
 
-/-- The retained primitive with one fewer denominator pair than the original input. -/
-@[expose] def primitive (step : Step polynomial input pairs) : OddPowerDifferential polynomial := step.1
-
-/-- The complete original spatial-derivative certificate of the retained primitive. -/
-@[expose] def specification (step : Step polynomial input pairs) :
-    Derivative.Specification polynomial step.primitive := step.2.1
-
-/-- The retained lower-denominator differential. -/
-@[expose] def remainder (step : Step polynomial input pairs) : OddPowerDifferential polynomial := step.2.2.val
-
 /-- The original input has exactly the successor denominator-pair count. -/
 theorem input_pairs (step : Step polynomial input pairs) : input.denominatorPairs = pairs + 1 :=
-  step.2.2.property.1
+  step.identity.1
 
 /-- The original primitive has the predecessor denominator-pair count. -/
 theorem primitive_pairs (step : Step polynomial input pairs) : step.primitive.denominatorPairs = pairs :=
-  step.2.2.property.2.1
+  step.identity.2.1
 
 /-- The original primitive retains the original input scalar. -/
 theorem primitive_scale (step : Step polynomial input pairs) : step.primitive.scale = input.scale :=
-  step.2.2.property.2.2.1
+  step.identity.2.2.1
 
 /-- The remainder has the predecessor denominator-pair count. -/
 theorem remainder_pairs (step : Step polynomial input pairs) : step.remainder.denominatorPairs = pairs :=
-  step.2.2.property.2.2.2.1
+  step.identity.2.2.2.1
 
 /-- The remainder retains the original input scalar. -/
 theorem remainder_scale (step : Step polynomial input pairs) : step.remainder.scale = input.scale :=
-  step.2.2.property.2.2.2.2.1
+  step.identity.2.2.2.2.1
 
 /-- The exact identity is `A = RF + B′F − ((2k−1)/2)BF′`, with the original derivative caches. -/
 theorem numerator_eq (step : Step polynomial input pairs) (point : Canonical) :
@@ -210,7 +197,7 @@ theorem numerator_eq (step : Step polynomial input pairs) (point : Canonical) :
         step.specification.numeratorDerivative.eval point * polynomial.eval point -
           (Derivative.exponentCoefficient step.primitive / 2) * step.primitive.numerator.eval point *
             step.specification.polynomialDerivative.eval point :=
-  step.2.2.property.2.2.2.2.2 point
+  step.identity.2.2.2.2.2 point
 
 /-- The complete original derivative coefficient is the exact part of the original input coefficient. -/
 theorem coefficient_eq (step : Step polynomial input pairs) (point : Canonical) :
@@ -265,7 +252,7 @@ The odd coefficient is always nonzero, so this construction is total.
     preparation.polynomialDerivative preparation.polynomialDerivative_eq
   let remainder : OddPowerDifferential polynomial :=
     OddPowerDifferential.ofCoefficients polynomial (left - specification.numeratorDerivative) pairs input.scale
-  refine ⟨primitive, specification, ⟨remainder, inputPairs, rfl, rfl, rfl, rfl, ?_⟩⟩
+  refine ⟨primitive, specification, remainder, ⟨inputPairs, rfl, rfl, rfl, rfl, ?_⟩⟩
   intro point
   have decomposed : input.numerator.eval point =
       left.eval point * polynomial.eval point + right.eval point * preparation.polynomialDerivative.eval point := by
@@ -355,21 +342,6 @@ theorem coefficient_equal (step : Step polynomial input pairs) :
     simp only [pow_succ]
     ring1
 
-/-- The actual original input evaluator agrees with the lower channel plus the retained exact derivative.
-
-All three coefficient interpretations retain the same original square
-provenance and apart sheet. The original finite coefficient check and
-Denotation realization laws compare those same actual numerical channels.
--/
-def agrees (step : Step polynomial input pairs) (point : Canonical)
-    (sheet : CoherentNamed) (apart : Named.Apart sheet.name)
-    (square : NamedEquivalent (sheet.mul sheet).name (Coherence.exact (polynomial.eval point)).name) :
-    NamedEquivalent (input.value point sheet apart).name
-      (CoherentNamed.add (step.remainder.value point sheet apart)
-        (step.specification.differential.value point sheet apart)).name :=
-  OddPowerDifferential.agrees_add input step.remainder step.specification.differential
-    step.coefficient_equal point sheet apart square
-
 end Step
 
 /-- A structural sequence of original lowering steps ending with the unchanged zero-pair owner. -/
@@ -456,29 +428,6 @@ theorem coefficient_eq (point : Canonical) :
             chain.1.specification.differential.scale * chain.1.specification.differential.numerator.eval point)
             remaining
         _ = _ := by ring1
-
-/-- The actual final differential evaluator with every retained exact derivative added in structural order. -/
-@[expose] def value (point : Canonical) (sheet : CoherentNamed) (apart : Named.Apart sheet.name) :
-    {input : OddPowerDifferential polynomial} → {pairs : Nat} → Chain polynomial input pairs → CoherentNamed
-  | _, 0, chain => chain.val.value point sheet apart
-  | _, _ + 1, chain => CoherentNamed.add (value point sheet apart chain.2)
-      (chain.1.specification.differential.value point sheet apart)
-
-/-- The original input evaluator agrees with the full retained denominator reduction on the identical original sheet. -/
-def agrees (point : Canonical) (sheet : CoherentNamed) (apart : Named.Apart sheet.name)
-    (square : NamedEquivalent (sheet.mul sheet).name (Coherence.exact (polynomial.eval point)).name) :
-    {input : OddPowerDifferential polynomial} → {pairs : Nat} → (chain : Chain polynomial input pairs) →
-      NamedEquivalent (input.value point sheet apart).name (chain.value point sheet apart).name
-  | input, 0, chain => by
-      change NamedEquivalent (input.value point sheet apart).name (chain.val.value point sheet apart).name
-      rewrite [chain.property.1]
-      exact NamedEquivalent.refl _
-  | _, _ + 1, chain =>
-      (chain.1.agrees point sheet apart square).trans
-        (Sum.Congruence.coherentAdd_respects (chain.1.remainder.value point sheet apart)
-          (chain.2.value point sheet apart) (chain.1.specification.differential.value point sheet apart)
-          (chain.1.specification.differential.value point sheet apart)
-          (agrees point sheet apart square chain.2) (NamedEquivalent.refl _))
 
 /-- Lower the original pair count structurally, reusing the identical preparation at every recursive call. -/
 @[expose] def build {certificate : SquarefreeCertificate polynomial}

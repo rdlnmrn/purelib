@@ -133,27 +133,31 @@ public theorem auxiliaryProductFormula_of_leftEndpoint_refined_radiusSq
       (imagIdentity interval.lower)
   apply auxiliaryProductFormula_of_localEndpointData
   exact
-    { leftIndex := leftEvent.index_eq_leftEndpointIndex2
-        leftStart stabilities.leftReal stabilities.leftImag
-      rightIndex := rightEvent.index_eq_leftEndpointIndex2
-        rightStart stabilities.rightReal stabilities.rightImag
-      productIndex := productEvent.index_eq_leftEndpointIndex2
-        productStart stabilities.productReal stabilities.productImag
+    { left :=
+        { index := leftEvent.index_eq_leftEndpointIndex2
+            leftStart stabilities.leftReal stabilities.leftImag
+          imagStop := leftImagStop
+          realStable := stabilities.leftReal
+          imagStable := stabilities.leftImag }
+      right :=
+        { index := rightEvent.index_eq_leftEndpointIndex2
+            rightStart stabilities.rightReal stabilities.rightImag
+          imagStop := rightImagStop
+          realStable := stabilities.rightReal
+          imagStable := stabilities.rightImag }
+      product :=
+        { index := productEvent.index_eq_leftEndpointIndex2
+            productStart stabilities.productReal stabilities.productImag
+          imagStop := productImagStop
+          realStable := stabilities.productReal
+          imagStable := stabilities.productImag }
       factorLeftStart := leftStart
       factorRightStart := rightStart
-      leftImagStop := leftImagStop
-      rightImagStop := rightImagStop
-      productImagStop := productImagStop
-      leftRealStable := stabilities.leftReal
-      leftImagStable := stabilities.leftImag
-      rightRealStable := stabilities.rightReal
-      rightImagStable := stabilities.rightImag
-      productRealStable := stabilities.productReal
-      productImagStable := stabilities.productImag
-      productRealStart := realIdentity interval.lower
-      productImagStart := imagIdentity interval.lower
-      productRealStop := realIdentity interval.upper
-      productImagStopEq := imagIdentity interval.upper }
+      relations :=
+        { realStart := realIdentity interval.lower
+          imagStart := imagIdentity interval.lower
+          realStop := realIdentity interval.upper
+          imagStop := imagIdentity interval.upper } }
 
 /-- A refined right-endpoint cell satisfies the doubled auxiliary Cauchy-product formula.
 
@@ -218,27 +222,31 @@ public theorem auxiliaryProductFormula_of_rightEndpoint_refined_radiusSq
         A B C D E H interval.upper interval.lower := by
     apply auxiliaryProductFormula_of_localEndpointData
     exact
-      { leftIndex := leftEvent.reverseIndex_eq_leftEndpointIndex2
-          leftStart stabilities.leftReal stabilities.leftImag
-        rightIndex := rightEvent.reverseIndex_eq_leftEndpointIndex2
-          rightStart stabilities.rightReal stabilities.rightImag
-        productIndex := productEvent.reverseIndex_eq_leftEndpointIndex2
-          productStart stabilities.productReal stabilities.productImag
+      { left :=
+          { index := leftEvent.reverseIndex_eq_leftEndpointIndex2
+              leftStart stabilities.leftReal stabilities.leftImag
+            imagStop := leftImagStop
+            realStable := stabilities.leftReal
+            imagStable := stabilities.leftImag }
+        right :=
+          { index := rightEvent.reverseIndex_eq_leftEndpointIndex2
+              rightStart stabilities.rightReal stabilities.rightImag
+            imagStop := rightImagStop
+            realStable := stabilities.rightReal
+            imagStable := stabilities.rightImag }
+        product :=
+          { index := productEvent.reverseIndex_eq_leftEndpointIndex2
+              productStart stabilities.productReal stabilities.productImag
+            imagStop := productImagStop
+            realStable := stabilities.productReal
+            imagStable := stabilities.productImag }
         factorLeftStart := leftStart
         factorRightStart := rightStart
-        leftImagStop := leftImagStop
-        rightImagStop := rightImagStop
-        productImagStop := productImagStop
-        leftRealStable := stabilities.leftReal
-        leftImagStable := stabilities.leftImag
-        rightRealStable := stabilities.rightReal
-        rightImagStable := stabilities.rightImag
-        productRealStable := stabilities.productReal
-        productImagStable := stabilities.productImag
-        productRealStart := realIdentity interval.upper
-        productImagStart := imagIdentity interval.upper
-        productRealStop := realIdentity interval.lower
-        productImagStopEq := imagIdentity interval.lower }
+        relations :=
+          { realStart := realIdentity interval.upper
+            imagStart := imagIdentity interval.upper
+            realStop := realIdentity interval.lower
+            imagStop := imagIdentity interval.lower } }
   exact reversed.reverse
 
 end Purelib.Polynomial.Dense.Rational.CauchyIndex.Product.Endpoint.Resolution

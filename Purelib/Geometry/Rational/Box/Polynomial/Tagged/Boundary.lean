@@ -1,4 +1,5 @@
 module
+import Purelib.Data.List.Map
 
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Observation
 public import Purelib.Geometry.Rational.Box.Enlargement

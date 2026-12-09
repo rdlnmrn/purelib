@@ -8,6 +8,8 @@ import Purelib.RootIsolation.Progressive.Chamber.Overlap
 import Purelib.RootIsolation.Progressive.Chamber.Path.Basic
 import Purelib.RootIsolation.Owner.Bridge.Basic
 import Purelib.RootIsolation.Owner.Local.Basic
+import Purelib.Approximation.Gaussian.Name.Sampling
+import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.RootIsolation.Owner.Local.Track
@@ -41,6 +43,8 @@ open Purelib.RootIsolation.Progressive.Chamber.Path.Basic (ChamberPath)
 open Purelib.RootIsolation.Owner.Bridge.Basic (OwnerBridge)
 open Purelib.RootIsolation.Owner.Local.Basic (LocalOwner)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
+open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
+open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider (AxisClearances)
@@ -481,6 +485,55 @@ theorem sample_inside {cached : Cached bridge inputs time inside} (program : Pro
   exact (congrArg (fun box => box.Contains (program.root.approximation.sample stage)) cached.owner_box).mp
     (program.root.sample_inside stage)
 
+/-- The actual root name retains the original bridge box's center bound.
+
+The value and approximation readbacks follow the supplied certificate's
+own state cache. The original owner-box equality identifies the bound without
+rebuilding the track, cache or numerical root.
+-/
+theorem value_centerBound {cached : Cached bridge inputs time inside} (program : Program cached) :
+    program.root.value.name.process.centerBound = bridge.box.normSqBound := by
+  have named := congrArg (fun value : CoherentNamed => value.name.process.centerBound)
+    program.root.value_approximation
+  have approximation := congrArg (fun value : Approximation => value.centerBound)
+    program.root.approximation_cache
+  change program.root.value.name.process.centerBound = program.root.approximation.centerBound at named
+  change program.root.approximation.centerBound = cached.owner.val.box.normSqBound at approximation
+  exact named.trans (approximation.trans (congrArg (fun box : Box => box.normSqBound) cached.owner_box))
+
+section SamplingBounds
+
+open Purelib.Approximation.Gaussian.Name
+open Purelib.Approximation.Gaussian.Name.Basic (Named)
+
+/-- The actual root sampler retains the same original bridge-box bound at every interior clock. -/
+theorem sampling_centerBound {cached : Cached bridge inputs time inside} (program : Program cached) :
+    (Sampling.approximation program.root.value.name).centerBound = 2 * (1 + bridge.box.normSqBound) := by
+  change 2 * (1 + program.root.value.name.process.centerBound) = 2 * (1 + bridge.box.normSqBound)
+  exact congrArg (fun bound : Rational => 2 * (1 + bound)) (value_centerBound program)
+
+/-- The retained normalized root sampler has one bridge-wide bound using its same denominator guard.
+
+The normalized value is supplied with its original division identity.
+Only scalar bound projections of that identity and the supplied root's
+cache readback are used; no quotient or numerical program is prepared.
+-/
+theorem normalized_sampling_centerBound {cached : Cached bridge inputs time inside} (program : Program cached)
+    (denominator : CoherentNamed) (apart : Named.Apart denominator.name)
+    (normalized : {value : CoherentNamed // value = CoherentNamed.div program.root.value denominator apart}) :
+    (Sampling.approximation normalized.val.name).centerBound =
+      2 * (1 + bridge.box.normSqBound / apart.certificate.lowerSq) := by
+  have normalizedRead := congrArg (fun value : CoherentNamed => value.name.process.centerBound) normalized.property
+  change normalized.val.name.process.centerBound =
+    program.root.value.name.process.centerBound / apart.certificate.lowerSq at normalizedRead
+  have processRead := normalizedRead.trans
+    (congrArg (fun bound : Rational => bound / apart.certificate.lowerSq) (value_centerBound program))
+  change 2 * (1 + normalized.val.name.process.centerBound) =
+    2 * (1 + bridge.box.normSqBound / apart.certificate.lowerSq)
+  exact congrArg (fun bound : Rational => 2 * (1 + bound)) processRead
+
+end SamplingBounds
+
 end Program
 
 end Cached
@@ -592,6 +645,24 @@ private theorem region_refines {left right : GaussianPolynomial} {bridge : Owner
   exact original.trans actual
 
 set_option genInjectivity false in
+/-- One cached endpoint, its numerical program, protection region and same-parameter comparison. -/
+structure EndpointHandoff {left right : GaussianPolynomial} {bridge : OwnerBridge left right}
+    {inputs : Inputs bridge} (caches : Caches bridge inputs) (time : Rational) (inside : Inside time)
+    {frame : ChamberFrame} {index : frame.Index} (endpoint : Root frame index) where
+  /-- The actual original endpoint cache is retained once. -/
+  cached : { value : Cached bridge inputs time inside // value = caches time inside }
+  /-- The once constructed actual endpoint numerical program. -/
+  program : Cached.Program cached.val
+  /-- The computed protection region consumes the same retained endpoint root and frame polynomial. -/
+  region : FactorRegion program.root frame.polynomial (DensePolynomial.constant 1) 0
+  /-- The actual protected endpoint state lies in the original endpoint program's initial owner. -/
+  nested : region.current.box.Refines endpoint.track.initial.box
+  /-- The actual original-cache-to-endpoint comparison, computed through this retained protection region. -/
+  equivalent : NamedEquivalent cached.val.root.value.name endpoint.certificate.value.name
+
+constructive_injectivity EndpointHandoff
+
+set_option genInjectivity false in
 /-- Actual endpoint caches and computed same-parameter handoffs for one original interior family.
 
 The original family remains retained. Its two endpoint calls are executed once,
@@ -615,29 +686,13 @@ structure Handoffs {start middle : ChamberFrame} (step : ChamberOverlap start mi
   original : Caches bridge.val inputs
   /-- The retained family is the unchanged original callback. -/
   original_eq : original = caches
-  /-- The actual original zero-parameter cache is retained once. -/
-  initial : { value : Cached bridge.val inputs 0 zero_inside // value = original 0 zero_inside }
-  /-- The actual original unit-parameter cache is retained once. -/
-  terminal : { value : Cached bridge.val inputs 1 one_inside // value = original 1 one_inside }
   /-- Nonendpoint parameters construct a pure program on their actual retained original cache. -/
   prepareProgram : (time : Rational) → (inside : Inside time) →
     (cached : Cached bridge.val inputs time inside) → Cached.Program cached
-  /-- The once constructed actual zero-parameter numerical program. -/
-  initialProgram : Cached.Program initial.val
-  /-- The once constructed actual unit-parameter numerical program. -/
-  terminalProgram : Cached.Program terminal.val
-  /-- The computed protection region consumes the same retained zero-parameter root and original source polynomial. -/
-  leftRegion : FactorRegion initialProgram.root start.polynomial (DensePolynomial.constant 1) 0
-  /-- The actual protected initial state lies in the original source program's initial owner. -/
-  left_nested : leftRegion.current.box.Refines source.track.initial.box
-  /-- The computed protection region consumes the same retained unit-parameter root and original target polynomial. -/
-  rightRegion : FactorRegion terminalProgram.root middle.polynomial (DensePolynomial.constant 1) 0
-  /-- The actual protected terminal state lies in the original selected target program's initial owner. -/
-  right_nested : rightRegion.current.box.Refines target.track.initial.box
-  /-- The actual original-cache-to-source comparison, computed through this retained protection region. -/
-  left : NamedEquivalent initial.val.root.value.name source.certificate.value.name
-  /-- The actual original-cache-to-target comparison, computed through this retained protection region. -/
-  right : NamedEquivalent terminal.val.root.value.name target.certificate.value.name
+  /-- The actual zero-parameter cache, numerical program, protection region and source handoff. -/
+  initial : EndpointHandoff original 0 zero_inside source
+  /-- The actual unit-parameter cache, numerical program, protection region and target handoff. -/
+  terminal : EndpointHandoff original 1 one_inside target
 
 constructive_injectivity Handoffs
 
@@ -687,21 +742,23 @@ def ofEndpoints (source : Root start index) (target : Root middle (step.matching
     target_eq := rfl
     original := caches
     original_eq := rfl
-    initial := initial
-    terminal := terminal
     prepareProgram := prepareProgram
-    initialProgram := initialProgram
-    terminalProgram := terminalProgram
-    leftRegion := leftRegion
-    left_nested := region_refines first initialProgram source leftRegion leftNested
-    rightRegion := rightRegion
-    right_nested := region_refines last terminalProgram target rightRegion rightNested
-    left := initialProgram.comparison.trans
-      (leftRegion.equivalent start.input source.certificate
-        (region_refines first initialProgram source leftRegion leftNested)).symm
-    right := terminalProgram.comparison.trans
-      (rightRegion.equivalent middle.input target.certificate
-        (region_refines last terminalProgram target rightRegion rightNested)).symm }
+    initial :=
+      { cached := initial
+        program := initialProgram
+        region := leftRegion
+        nested := region_refines first initialProgram source leftRegion leftNested
+        equivalent := initialProgram.comparison.trans
+          (leftRegion.equivalent start.input source.certificate
+            (region_refines first initialProgram source leftRegion leftNested)).symm }
+    terminal :=
+      { cached := terminal
+        program := terminalProgram
+        region := rightRegion
+        nested := region_refines last terminalProgram target rightRegion rightNested
+        equivalent := terminalProgram.comparison.trans
+          (rightRegion.equivalent middle.input target.certificate
+            (region_refines last terminalProgram target rightRegion rightNested)).symm } }
 
 /-- The supplied initial parent is retained as the identical complete cache and readback. -/
 theorem ofEndpoints_initial (source : Root start index) (target : Root middle (step.matching.forward index))
@@ -713,7 +770,7 @@ theorem ofEndpoints_initial (source : Root start index) (target : Root middle (s
     (prepareProgram : (time : Rational) → (inside : Inside time) →
       (cached : Cached bridge.val inputs time inside) → Cached.Program cached) :
     (ofEndpoints source target bridge inputs caches initial terminal initialProgram terminalProgram
-      prepareProgram).initial.val = initial.val := (rfl)
+      prepareProgram).initial.cached.val = initial.val := (rfl)
 
 /-- The supplied terminal parent is retained as the identical complete cache and readback. -/
 theorem ofEndpoints_terminal (source : Root start index) (target : Root middle (step.matching.forward index))
@@ -725,7 +782,7 @@ theorem ofEndpoints_terminal (source : Root start index) (target : Root middle (
     (prepareProgram : (time : Rational) → (inside : Inside time) →
       (cached : Cached bridge.val inputs time inside) → Cached.Program cached) :
     (ofEndpoints source target bridge inputs caches initial terminal initialProgram terminalProgram
-      prepareProgram).terminal.val = terminal.val := (rfl)
+      prepareProgram).terminal.cached.val = terminal.val := (rfl)
 
 /-- The initial protection root is the identical complete supplied numerical program. -/
 theorem ofEndpoints_initialProgram (source : Root start index) (target : Root middle (step.matching.forward index))
@@ -737,7 +794,7 @@ theorem ofEndpoints_initialProgram (source : Root start index) (target : Root mi
     (prepareProgram : (time : Rational) → (inside : Inside time) →
       (cached : Cached bridge.val inputs time inside) → Cached.Program cached) :
     HEq (ofEndpoints source target bridge inputs caches initial terminal initialProgram terminalProgram
-      prepareProgram).initialProgram initialProgram := HEq.rfl
+      prepareProgram).initial.program initialProgram := HEq.rfl
 
 /-- The terminal protection root is the identical complete supplied numerical program. -/
 theorem ofEndpoints_terminalProgram (source : Root start index) (target : Root middle (step.matching.forward index))
@@ -749,7 +806,7 @@ theorem ofEndpoints_terminalProgram (source : Root start index) (target : Root m
     (prepareProgram : (time : Rational) → (inside : Inside time) →
       (cached : Cached bridge.val inputs time inside) → Cached.Program cached) :
     HEq (ofEndpoints source target bridge inputs caches initial terminal initialProgram terminalProgram
-      prepareProgram).terminalProgram terminalProgram := HEq.rfl
+      prepareProgram).terminal.program terminalProgram := HEq.rfl
 
 /-- The actual initial protection consumes exactly the cheaply computed original-index request. -/
 theorem ofEndpoints_left_index (source : Root start index) (target : Root middle (step.matching.forward index))
@@ -761,7 +818,7 @@ theorem ofEndpoints_left_index (source : Root start index) (target : Root middle
     (prepareProgram : (time : Rational) → (inside : Inside time) →
       (cached : Cached bridge.val inputs time inside) → Cached.Program cached) :
     (ofEndpoints source target bridge inputs caches initial terminal initialProgram terminalProgram
-      prepareProgram).leftRegion.index = initial.val.protectionIndex := by
+      prepareProgram).initial.region.index = initial.val.protectionIndex := by
   change initialProgram.root.approximation.refineIndex 0 initial.val.protectionRequest.val
     initial.val.protectionRequest.property =
       initial.val.root.approximation.refineIndex 0 initial.val.protectionRequest.val
@@ -778,7 +835,7 @@ theorem ofEndpoints_right_index (source : Root start index) (target : Root middl
     (prepareProgram : (time : Rational) → (inside : Inside time) →
       (cached : Cached bridge.val inputs time inside) → Cached.Program cached) :
     (ofEndpoints source target bridge inputs caches initial terminal initialProgram terminalProgram
-      prepareProgram).rightRegion.index = terminal.val.protectionIndex := by
+      prepareProgram).terminal.region.index = terminal.val.protectionIndex := by
   change terminalProgram.root.approximation.refineIndex 0 terminal.val.protectionRequest.val
     terminal.val.protectionRequest.property =
       terminal.val.root.approximation.refineIndex 0 terminal.val.protectionRequest.val
@@ -833,39 +890,41 @@ def ofCaches (source : Root start index) (target : Root middle (step.matching.fo
     target_eq := rfl
     original := caches
     original_eq := rfl
-    initial := ⟨initial, rfl⟩
-    terminal := ⟨terminal, rfl⟩
     prepareProgram := fun _ _ cached => Cached.Program.ofOriginal cached
-    initialProgram := initialProgram
-    terminalProgram := terminalProgram
-    leftRegion := leftRegion
-    left_nested := region_refines initial initialProgram source leftRegion leftNested
-    rightRegion := rightRegion
-    right_nested := region_refines terminal terminalProgram target rightRegion rightNested
-    left := (leftRegion.equivalent start.input source.certificate
-      (region_refines initial initialProgram source leftRegion leftNested)).symm
-    right := (rightRegion.equivalent middle.input target.certificate
-      (region_refines terminal terminalProgram target rightRegion rightNested)).symm }
+    initial :=
+      { cached := ⟨initial, rfl⟩
+        program := initialProgram
+        region := leftRegion
+        nested := region_refines initial initialProgram source leftRegion leftNested
+        equivalent := (leftRegion.equivalent start.input source.certificate
+          (region_refines initial initialProgram source leftRegion leftNested)).symm }
+    terminal :=
+      { cached := ⟨terminal, rfl⟩
+        program := terminalProgram
+        region := rightRegion
+        nested := region_refines terminal terminalProgram target rightRegion rightNested
+        equivalent := (rightRegion.equivalent middle.input target.certificate
+          (region_refines terminal terminalProgram target rightRegion rightNested)).symm } }
 
 /-- Read the retained endpoint entries directly and invoke the original family only at other parameters. -/
 @[expose] def caches (handoffs : Handoffs step index source target bridge inputs original) : Caches bridge.val inputs :=
   fun time inside =>
     if zero : time = 0 then by
       subst time
-      exact handoffs.initial.val
+      exact handoffs.initial.cached.val
     else if one : time = 1 then by
       subst time
-      exact handoffs.terminal.val
+      exact handoffs.terminal.cached.val
     else handoffs.original time inside
 
 /-- The endpoint-aware family consumes the identical complete retained initial cache. -/
 theorem caches_zero (handoffs : Handoffs step index source target bridge inputs original) :
-    handoffs.caches 0 zero_inside = handoffs.initial.val := by
+    handoffs.caches 0 zero_inside = handoffs.initial.cached.val := by
   rw [caches, dite_eq_left rfl]
 
 /-- The endpoint-aware family consumes the identical complete retained terminal cache. -/
 theorem caches_one (handoffs : Handoffs step index source target bridge inputs original) :
-    handoffs.caches 1 one_inside = handoffs.terminal.val := by
+    handoffs.caches 1 one_inside = handoffs.terminal.cached.val := by
   rw [caches, dite_eq_right (by decide), dite_eq_left rfl]
 
 /-- Every parameter view retains the complete original point cache without equating family functions. -/
@@ -875,12 +934,12 @@ theorem caches_eq (handoffs : Handoffs step index source target bridge inputs or
   split
   · rename_i zero
     subst time
-    exact handoffs.initial.property.trans
+    exact handoffs.initial.cached.property.trans
       (congrArg (fun family : Caches bridge.val inputs => family 0 zero_inside) handoffs.original_eq)
   · split
     · rename_i one
       subst time
-      exact handoffs.terminal.property.trans
+      exact handoffs.terminal.cached.property.trans
         (congrArg (fun family : Caches bridge.val inputs => family 1 one_inside) handoffs.original_eq)
     · exact congrArg (fun family : Caches bridge.val inputs => family time inside) handoffs.original_eq
 
@@ -891,20 +950,20 @@ theorem caches_eq (handoffs : Handoffs step index source target bridge inputs or
   split
   · rename_i zero
     subst time
-    exact handoffs.initialProgram
+    exact handoffs.initial.program
   · split
     · rename_i one
       subst time
-      exact handoffs.terminalProgram
+      exact handoffs.terminal.program
     · exact handoffs.prepareProgram time inside (handoffs.original time inside)
 
 /-- The configured zero endpoint returns the same complete retained numerical program. -/
 theorem programs_zero (handoffs : Handoffs step index source target bridge inputs original) :
-    handoffs.programs 0 zero_inside = handoffs.caches_zero.symm ▸ handoffs.initialProgram := rfl
+    handoffs.programs 0 zero_inside = handoffs.caches_zero.symm ▸ handoffs.initial.program := rfl
 
 /-- The configured unit endpoint returns the same complete retained numerical program. -/
 theorem programs_one (handoffs : Handoffs step index source target bridge inputs original) :
-    handoffs.programs 1 one_inside = handoffs.caches_one.symm ▸ handoffs.terminalProgram := rfl
+    handoffs.programs 1 one_inside = handoffs.caches_one.symm ▸ handoffs.terminal.program := rfl
 
 /-- Build the genuine original step from retained point caches and their computed same-parameter comparisons.
 
@@ -923,10 +982,10 @@ separate polynomial and ambient indices throughout.
   caches := fun time inside => handoffs.caches time inside
   left := by
     rewrite [handoffs.caches_zero]
-    exact handoffs.left
+    exact handoffs.initial.equivalent
   right := by
     rewrite [handoffs.caches_one]
-    exact handoffs.right
+    exact handoffs.terminal.equivalent
   programs := handoffs.programs
 
 end Handoffs

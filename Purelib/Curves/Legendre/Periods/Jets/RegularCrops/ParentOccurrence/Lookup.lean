@@ -58,8 +58,8 @@ and complete original head/tail factories retain its actual trace identity.
     (sheet := sheet) (targets := targets)
     ((assemble width path within owner retained kept).geometry.parents[index.val]'index.isLt) :=
   ⟨ambient, width, selected path within owner retained kept index position,
-    ⟨child path within owner retained kept index position,
-      parent_eq path within owner retained kept index position⟩⟩
+    child path within owner retained kept index position,
+    parent_eq path within owner retained kept index position⟩
 
 /-- The entire original selected Segment/Parents/source tuple is the same readonly physical lookup result. -/
 theorem parentOccurrence_selected :

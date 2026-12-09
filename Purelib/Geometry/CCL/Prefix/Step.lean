@@ -157,6 +157,26 @@ def stableAt {previous : Encoding.Prefix.Enclosure} (children : ChildForms previ
 end ChildForms
 
 set_option genInjectivity false in
+/-- Sample-tail, admissibility and extension specification laws for a retained raw CCL prefix step. -/
+structure StepLaws (previous : Encoding.Prefix.Enclosure) (children : ChildForms previous)
+    (signs : Hermitian.Box.SignNeighborhood children.forms previous.box)
+    (sampleTail : Gaussian.Basic.Canonical)
+    (choice : Encoding.Parser.Next.AdmissibleBit previous.state signs.sample.point)
+    (extension : Encoding.Prefix.Enclosure.BitExtension previous signs.box) : Prop where
+  /-- The tail uses the same actual retained sample and original inverse chart. -/
+  sampleTailSpec : sampleTail = previous.tail signs.sample.point
+  /-- The cached affine tail satisfies the complete original representation. -/
+  sampleRepresents :
+    Encoding.Parser.Semantics.State.Represents previous.state signs.sample.point sampleTail
+  /-- The actual sample excludes all original terminal-input candidates. -/
+  terminalExcluded : signs.sample.point ∉ Encoding.Parser.Terminal.inputs previous.state
+  /-- Every point of the actual computed box admits this same selected next bit. -/
+  uniformStep : ∀ point, signs.box.Contains point → CanStep previous.state point choice.bit
+  /-- The extension is the original builder applied to these same retained data and certificates. -/
+  extensionSpec :
+    extension = previous.appendWithBox choice.bit signs.box signs.proper signs.nested uniformStep
+
+set_option genInjectivity false in
 /-- Retain one computed proper-box extension of an exact original raw CCL prefix.
 
 The original child formulas, regular sample, sign clearances and affine tail
@@ -165,30 +185,50 @@ exact prefix-extension builder consumes the resulting uniform certificate
 on that same strictly nested box.
 -/
 structure Step (previous : Encoding.Prefix.Enclosure) where
-  /-- The original cached children and finite terminal-input guard family. -/ children : ChildForms previous
-  /-- The actual retained proper sign neighbourhood and its exact sampling caches. -/ signs :
-    Hermitian.Box.SignNeighborhood children.forms previous.box
-  /-- The exact affine tail computed from the earlier inverse-matrix cache. -/ sampleTail : Gaussian.Basic.Canonical
-  /-- The tail uses the same actual retained sample and original inverse chart. -/ sampleTailSpec :
-    sampleTail = previous.tail signs.sample.point
-  /-- The cached affine tail satisfies the complete original representation. -/ sampleRepresents :
-    Encoding.Parser.Semantics.State.Represents previous.state signs.sample.point sampleTail
-  /-- The actual sample excludes all original terminal-input candidates. -/ terminalExcluded :
-    signs.sample.point ∉ Encoding.Parser.Terminal.inputs previous.state
-  /-- The actual unique admissible bit at the original represented sample. -/ choice :
-    Encoding.Parser.Next.AdmissibleBit previous.state signs.sample.point
-  /-- The original false-child formula is stable throughout the computed box. -/ falseStable :
-    Box.Stable previous.box signs.box children.falseFormula
-  /-- The original true-child formula is stable throughout the computed box. -/ trueStable :
-    Box.Stable previous.box signs.box children.trueFormula
-  /-- Every point of the actual computed box admits this same selected next bit. -/ uniformStep :
-    ∀ point, signs.box.Contains point → CanStep previous.state point choice.bit
-  /-- The actual retained exact-word extension on the same computed box. -/ extension :
-    Encoding.Prefix.Enclosure.BitExtension previous signs.box
-  /-- The extension is the original builder applied to these same retained data and certificates. -/ extensionSpec :
-    extension = previous.appendWithBox choice.bit signs.box signs.proper signs.nested uniformStep
+  /-- The original cached children and finite terminal-input guard family. -/
+  children : ChildForms previous
+  /-- The actual retained proper sign neighbourhood and its exact sampling caches. -/
+  signs : Hermitian.Box.SignNeighborhood children.forms previous.box
+  /-- The exact affine tail computed from the earlier inverse-matrix cache. -/
+  sampleTail : Gaussian.Basic.Canonical
+  /-- The actual unique admissible bit at the original represented sample. -/
+  choice : Encoding.Parser.Next.AdmissibleBit previous.state signs.sample.point
+  /-- The original false-child formula is stable throughout the computed box. -/
+  falseStable : Box.Stable previous.box signs.box children.falseFormula
+  /-- The original true-child formula is stable throughout the computed box. -/
+  trueStable : Box.Stable previous.box signs.box children.trueFormula
+  /-- The actual retained exact-word extension on the same computed box. -/
+  extension : Encoding.Prefix.Enclosure.BitExtension previous signs.box
+  /-- Sample-tail, admissibility and extension specification laws for the retained step. -/
+  laws : StepLaws previous children signs sampleTail choice extension
 
 namespace Step
+
+/-- The tail uses the same actual retained sample and original inverse chart. -/
+theorem sampleTailSpec {previous : Encoding.Prefix.Enclosure} (step : Step previous) :
+    step.sampleTail = previous.tail step.signs.sample.point :=
+  step.laws.sampleTailSpec
+
+/-- The cached affine tail satisfies the complete original representation. -/
+theorem sampleRepresents {previous : Encoding.Prefix.Enclosure} (step : Step previous) :
+    Encoding.Parser.Semantics.State.Represents previous.state step.signs.sample.point step.sampleTail :=
+  step.laws.sampleRepresents
+
+/-- The actual sample excludes all original terminal-input candidates. -/
+theorem terminalExcluded {previous : Encoding.Prefix.Enclosure} (step : Step previous) :
+    step.signs.sample.point ∉ Encoding.Parser.Terminal.inputs previous.state :=
+  step.laws.terminalExcluded
+
+/-- Every point of the actual computed box admits this same selected next bit. -/
+theorem uniformStep {previous : Encoding.Prefix.Enclosure} (step : Step previous) :
+    ∀ point, step.signs.box.Contains point → CanStep previous.state point step.choice.bit :=
+  step.laws.uniformStep
+
+/-- The extension is the original builder applied to these same retained data and certificates. -/
+theorem extensionSpec {previous : Encoding.Prefix.Enclosure} (step : Step previous) :
+    step.extension =
+      previous.appendWithBox step.choice.bit step.signs.box step.signs.proper step.signs.nested step.uniformStep :=
+  step.laws.extensionSpec
 
 /-- Compute one proper nested enclosure extending the exact retained raw prefix by its actual unique next bit.
 
@@ -230,15 +270,16 @@ def build (previous : Encoding.Prefix.Enclosure) : Step previous := by
     { children := children
       signs := signs
       sampleTail := sampleTail
-      sampleTailSpec := rfl
-      sampleRepresents := sampleRepresents
-      terminalExcluded := terminalExcluded
       choice := choice
       falseStable := falseStable
       trueStable := trueStable
-      uniformStep := uniformStep
       extension := extension
-      extensionSpec := rfl }
+      laws :=
+        { sampleTailSpec := rfl
+          sampleRepresents := sampleRepresents
+          terminalExcluded := terminalExcluded
+          uniformStep := uniformStep
+          extensionSpec := rfl } }
 
 /-- Read the exact cached extended enclosure without repeating child construction or sampling. -/
 @[expose] def next {previous : Encoding.Prefix.Enclosure} (step : Step previous) : Encoding.Prefix.Enclosure :=

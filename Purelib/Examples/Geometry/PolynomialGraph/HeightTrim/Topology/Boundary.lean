@@ -8,7 +8,6 @@ import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Plane.Point.Affine
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 import Purelib.Tactic.Ring
 
 /-! # Directed transport of the original height-trim boundaries and the collapsing cap -/

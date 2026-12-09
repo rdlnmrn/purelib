@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.AngularFrameChordLiftPort
-public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Contact.ClockMotion
+import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Contact.ClockMotion
 -- The same original entering and exiting tags are used by the actual port reading.
 import Purelib.RationalFunctions.Multivariate.Bounds
 import Purelib.Geometry.Rational.Box.Bounds

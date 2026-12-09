@@ -90,11 +90,12 @@ private def read : Bool :=
     let area := Box.Content.boxContent patch.parameterBox
     let compared := decide (refined.samples.length = 8 ∧ original.total ≠ refined.total ∧
       Fraction.abs (original.total - refined.total) ≤ area * error ∧
-      Fraction.abs (bank.resolved - refinedBank.resolved) ≤
+      Fraction.abs (bank.resolved.value - refinedBank.resolved.value) ≤
         area * error + bank.boundaryArea * firstCeiling + refinedBank.boundaryArea * lastCeiling)
-    finite && sampled && compared && decide (bank.partition.1.length = 1 ∧ bank.partition.2.length = 1 ∧
-      original.total = 16 / 65 ∧ bank.resolved = 264 / 3185 ∧
-      bank.boundaryArea = 16 ∧ bank.bound.Contains original.total)
+    finite && sampled && compared &&
+      decide (bank.resolved.partition.1.length = 1 ∧ bank.resolved.partition.2.length = 1 ∧
+        original.total = 16 / 65 ∧ bank.resolved.value = 264 / 3185 ∧
+        bank.boundaryArea = 16 ∧ bank.bound.Contains original.total)
   | _ => false
 
 #guard read

@@ -136,27 +136,24 @@ public theorem portComparison_reverse_neg (axis : Axis) (forward : Bool) (first 
 public abbrev PortRay (axis : Axis) (forward : Bool) :=
   {ray : Canonical // 0 < orientedValue forward (axis.read ray)}
 
+section
+
+attribute [local irreducible] Comparison.raySegment
+
+set_option genInjectivity false in
 /-- The actual affine scan of two consecutive original rays in a common strict half-plane. -/
-public abbrev PortSegment (axis : Axis) (forward : Bool) :=
-  (first : PortRay axis forward) × (last : PortRay axis forward) ×
-    Comparison (Comparison.raySegment (⟨first.val.re, first.val.im⟩ : Pair Rational 1)
-      (⟨last.val.re, last.val.im⟩ : Pair Rational 1)) 1
+public structure PortSegment (axis : Axis) (forward : Bool) where
+  /-- The actual source ray and its original half-plane evidence. -/
+  first : PortRay axis forward
+  /-- The actual target ray and its original half-plane evidence. -/
+  last : PortRay axis forward
+  /-- The retained mathematical scan of exactly these two directed affine rays. -/
+  scan : Comparison (Comparison.raySegment (⟨first.val.re, first.val.im⟩ : Pair Rational 1)
+    (⟨last.val.re, last.val.im⟩ : Pair Rational 1)) 1
+
+end
 
 variable {axis : Axis} {forward : Bool}
-
-/-- The actual source ray and its original half-plane evidence. -/
-public abbrev PortSegment.first (row : PortSegment axis forward) : PortRay axis forward :=
-  row.1
-
-/-- The actual target ray and its original half-plane evidence. -/
-public abbrev PortSegment.last (row : PortSegment axis forward) : PortRay axis forward :=
-  row.2.1
-
-/-- The retained mathematical scan of exactly these two directed affine rays. -/
-public abbrev PortSegment.scan (row : PortSegment axis forward) :
-    Comparison (Comparison.raySegment (⟨row.first.val.re, row.first.val.im⟩ : Pair Rational 1)
-      (⟨row.last.val.re, row.last.val.im⟩ : Pair Rational 1)) 1 :=
-  row.2.2
 
 /-- Read an original directed affine scan once, retaining its exact endpoints. -/
 public def PortSegment.between {axis : Axis} {forward : Bool} (first last : PortRay axis forward) :

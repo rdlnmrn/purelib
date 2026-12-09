@@ -124,6 +124,34 @@ public theorem comparison_paid {q : InverseRootPolynomial.Coordinate} (positive 
       decide : 5776 ≤ 16384)) positive.le
 
 set_option genInjectivity false in
+/-- Tolerance payment, preparation identity, and energy comparison laws for odd cap energy acquisition. -/
+structure OddEnergyAcquisitionLaws
+    (prepared : CapComparison.PreparedProgram regular lifted differential)
+    (target energyTarget : InverseRootPolynomial.Coordinate) (minimum depthFloor energyFloor : Nat)
+    (comparisonTarget : InverseRootPolynomial.Coordinate)
+    (entry : CapComparison.Entry regular lifted differential comparisonTarget comparisonTarget minimum)
+    (charts : ChartClosure.ChartAcquisition entry comparisonTarget depthFloor)
+    (energy : Charts.Reciprocal.Disk.ConnectedEnergy.RequestedEnergy charts.evaluated.chart
+      energyTarget energyFloor) : Prop where
+  /-- The local comparison target is positive. -/
+  comparison_positive : 0 < comparisonTarget
+  /-- The local comparison target is at most one. -/
+  comparison_small : comparisonTarget ≤ 1
+  /-- The complete fixed-factor comparison charge fits the supplied target. -/
+  comparison_paid : 16384 * comparisonTarget ≤ target
+  /-- The entry retains exactly the supplied original prepared program. -/
+  prepared_eq : entry.prepared = prepared
+  /-- The cached energy satisfies the requested imaginary-part lower bound. -/
+  lower : -energyTarget < energy.connected.energy.im / 4
+  /-- The actual closed polygon and cached energy satisfy the supplied comparison target. -/
+  polygon_close :
+    Gaussian.Norm.Basic.normSq (energy.connected.energy + charts.evaluated.polygon.area) < target
+  /-- The original source area and cached energy satisfy the supplied comparison target. -/
+  source_close :
+    Gaussian.Norm.Basic.normSq (energy.connected.energy + charts.evaluated.chart.original.separated.left.area) <
+      target
+
+set_option genInjectivity false in
 /-- The actual odd-degree cap energy with internally allocated comparison tolerances and the original source and polygon
 error bounds.
 
@@ -131,28 +159,58 @@ The preparation identity and cached energy lower bound remain attached to the sa
 structure OddEnergyAcquisition (prepared : CapComparison.PreparedProgram
   regular lifted differential)
     (target energyTarget : InverseRootPolynomial.Coordinate) (minimum depthFloor energyFloor : Nat) where
-  /-- The retained common local comparison target. -/ comparisonTarget : InverseRootPolynomial.Coordinate
-  /-- The local comparison target is positive. -/ comparison_positive : 0 < comparisonTarget
-  /-- The local comparison target is at most one. -/ comparison_small : comparisonTarget ≤ 1
-  /-- The complete fixed-factor comparison charge fits the supplied target. -/ comparison_paid : 16384 *
-    comparisonTarget ≤ target
-  /-- The original prepared exterior entry at the retained local tolerance. -/ entry :
-    CapComparison.Entry regular lifted differential comparisonTarget
-    comparisonTarget minimum
-  /-- The entry retains exactly the supplied original prepared program. -/ prepared_eq : entry.prepared = prepared
-  /-- The actual chart acquisition on that same retained exterior entry. -/ charts :
-    ChartClosure.ChartAcquisition entry comparisonTarget depthFloor
-  /-- The cached requested energy on the actual retained chart. -/ energy :
-    Charts.Reciprocal.Disk.ConnectedEnergy.RequestedEnergy charts.evaluated.chart energyTarget energyFloor
-  /-- The cached energy satisfies the requested imaginary-part lower bound. -/ lower : -energyTarget <
-    energy.connected.energy.im / 4
-  /-- The actual closed polygon and cached energy satisfy the supplied comparison target. -/ polygon_close :
-    Gaussian.Norm.Basic.normSq (energy.connected.energy + charts.evaluated.polygon.area) < target
-  /-- The original source area and cached energy satisfy the supplied comparison target. -/ source_close :
-    Gaussian.Norm.Basic.normSq (energy.connected.energy + charts.evaluated.chart.original.separated.left.area)
-    < target
+  /-- The retained common local comparison target. -/
+  comparisonTarget : InverseRootPolynomial.Coordinate
+  /-- The original prepared exterior entry at the retained local tolerance. -/
+  entry : CapComparison.Entry regular lifted differential comparisonTarget comparisonTarget minimum
+  /-- The actual chart acquisition on that same retained exterior entry. -/
+  charts : ChartClosure.ChartAcquisition entry comparisonTarget depthFloor
+  /-- The cached requested energy on the actual retained chart. -/
+  energy : Charts.Reciprocal.Disk.ConnectedEnergy.RequestedEnergy charts.evaluated.chart energyTarget energyFloor
+  /-- Tolerance payment, preparation identity, and energy comparison laws. -/
+  laws : OddEnergyAcquisitionLaws prepared target energyTarget minimum depthFloor energyFloor
+    comparisonTarget entry charts energy
 
 constructive_injectivity OddEnergyAcquisition
+
+namespace OddEnergyAcquisition
+
+variable {prepared : CapComparison.PreparedProgram regular lifted differential}
+  {target energyTarget : InverseRootPolynomial.Coordinate} {minimum depthFloor energyFloor : Nat}
+  (acquired : OddEnergyAcquisition prepared target energyTarget minimum depthFloor energyFloor)
+
+/-- The local comparison target is positive. -/
+theorem comparison_positive : 0 < acquired.comparisonTarget :=
+  acquired.laws.comparison_positive
+
+/-- The local comparison target is at most one. -/
+theorem comparison_small : acquired.comparisonTarget ≤ 1 :=
+  acquired.laws.comparison_small
+
+/-- The complete fixed-factor comparison charge fits the supplied target. -/
+theorem comparison_paid : 16384 * acquired.comparisonTarget ≤ target :=
+  acquired.laws.comparison_paid
+
+/-- The entry retains exactly the supplied original prepared program. -/
+theorem prepared_eq : acquired.entry.prepared = prepared :=
+  acquired.laws.prepared_eq
+
+/-- The cached energy satisfies the requested imaginary-part lower bound. -/
+theorem lower : -energyTarget < acquired.energy.connected.energy.im / 4 :=
+  acquired.laws.lower
+
+/-- The actual closed polygon and cached energy satisfy the supplied comparison target. -/
+theorem polygon_close :
+    Gaussian.Norm.Basic.normSq (acquired.energy.connected.energy + acquired.charts.evaluated.polygon.area) < target :=
+  acquired.laws.polygon_close
+
+/-- The original source area and cached energy satisfy the supplied comparison target. -/
+theorem source_close :
+    Gaussian.Norm.Basic.normSq
+      (acquired.energy.connected.energy + acquired.charts.evaluated.chart.original.separated.left.area) < target :=
+  acquired.laws.source_close
+
+end OddEnergyAcquisition
 
 /-- Acquire the complete odd cap energy from positive requests, using the
 original root-closed program, source area, and all retained parent owners. -/
@@ -183,11 +241,23 @@ def PreparedProgram.acquireOddEnergy (prepared :
   let energy := ChartEnergy.energy charts.evaluated branch energyTarget
     energyPositive energyFloor
   have budgets := RequestedEnergy.comparison_paid qPositive
-  exact ⟨q, qPositive, qSmall, paid, entry, rfl, charts, energy,
-    Charts.Reciprocal.Disk.ConnectedEnergy.RequestedEnergy.lower energy,
-    (EnergyBoundary.closed_polygon_energy charts.evaluated energy branch
-      qSmall).trans_le (budgets.1.trans paid),
-    (EnergyBoundary.closed_source_energy charts.evaluated energy branch
-      qSmall).trans_le (budgets.2.trans paid)⟩
+  exact
+    { comparisonTarget := q
+      entry := entry
+      charts := charts
+      energy := energy
+      laws := by
+        exact
+          { comparison_positive := qPositive
+            comparison_small := qSmall
+            comparison_paid := paid
+            prepared_eq := rfl
+            lower := Charts.Reciprocal.Disk.ConnectedEnergy.RequestedEnergy.lower energy
+            polygon_close :=
+              (EnergyBoundary.closed_polygon_energy charts.evaluated energy branch qSmall).trans_le
+                (budgets.1.trans paid)
+            source_close :=
+              (EnergyBoundary.closed_source_energy charts.evaluated energy branch qSmall).trans_le
+                (budgets.2.trans paid) } }
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.RequestedEnergy

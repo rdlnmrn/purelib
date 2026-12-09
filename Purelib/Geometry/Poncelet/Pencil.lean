@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.Ring.Defs
 public import Purelib.Algebra.Field.ExplicitField
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 public import Purelib.Curves.Elliptic.Weierstrass
 public import Purelib.Curves.Elliptic.GroupLaw
 import Purelib.Curves.Elliptic.Associativity
@@ -427,10 +427,10 @@ theorem OrientedPencilConic.det_eq {C D : SmoothConic K} {hSm : PencilSmooth C D
 /-- In the canonical frame `A = stdJPos`, `P₁ = [1,0,0]`, `P₂ = [0,0,1]`, the chord point
 `Q₁₂ = (a₃ λ₁₂, a₃ r₁₂)` lies on `pencilCurve (stdJPos) B`. -/
 private theorem canon_chord_onCurve (b00 b01 b02 b11 b12 b22 e1 e2 : K)
-    (hDet : (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det ≠ 0)
-    (he1 : e1 ^ 2 = -((⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det * b00))
-    (he2 : e2 ^ 2 = -((⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det * b22)) :
-    let B : Sym3 K := ⟨b00, b01, b02, b11, b12, b22⟩
+    (hDet : (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det ≠ 0)
+    (he1 : e1 ^ 2 = -((⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det * b00))
+    (he2 : e2 ^ 2 = -((⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det * b22)) :
+    let B : Sym3 K := ⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩
     let d := B.det
     let a1 := pencilDelta1 (stdJPos K) B / d
     let a2 := pencilDelta2 (stdJPos K) B / d
@@ -506,10 +506,10 @@ private theorem canon_chord_onCurve (b00 b01 b02 b11 b12 b22 e1 e2 : K)
 /-- In the canonical frame `A = stdJPos`, `P₁ = [1,0,0]` (`e₁ ≠ 0`), the tangent point
 `Q_tan = (a₃ λ_tan, a₃ r_tan)` lies on `pencilCurve (stdJPos) B`. -/
 private theorem canon_tan_onCurve (hTwo : (2 : K) ≠ 0) (b00 b01 b02 b11 b12 b22 e1 : K)
-    (hDet : (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det ≠ 0)
-    (he1 : e1 ^ 2 = -((⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det * b00))
+    (hDet : (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det ≠ 0)
+    (he1 : e1 ^ 2 = -((⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det * b00))
     (he1Ne : e1 ≠ 0) :
-    let B : Sym3 K := ⟨b00, b01, b02, b11, b12, b22⟩
+    let B : Sym3 K := ⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩
     let d := B.det
     let a1 := pencilDelta1 (stdJPos K) B / d
     let a2 := pencilDelta2 (stdJPos K) B / d
@@ -586,8 +586,8 @@ private theorem canon_tan_onCurve (hTwo : (2 : K) ≠ 0) (b00 b01 b02 b11 b12 b2
 /-- If `b00 = 0` and `b01 = 0` in the canonical frame `A = stdJPos`, then the pencil cubic
 has a double root and its discriminant vanishes. -/
 private theorem canon_disc_zero_of_b00_b01_zero (b02 b11 b12 b22 : K)
-    (hDet : (⟨0, 0, b02, b11, b12, b22⟩ : Sym3 K).det ≠ 0) :
-    let B : Sym3 K := ⟨0, 0, b02, b11, b12, b22⟩
+    (hDet : (⟨⟨0, b11, b22⟩, ⟨0, b02, b12⟩⟩ : Sym3 K).det ≠ 0) :
+    let B : Sym3 K := ⟨⟨0, b11, b22⟩, ⟨0, b02, b12⟩⟩
     let d := B.det
     let a1 := pencilDelta1 (stdJPos K) B / d
     let a2 := pencilDelta2 (stdJPos K) B / d
@@ -626,39 +626,39 @@ private theorem canon_disc_zero_of_b00_b01_zero (b02 b11 b12 b22 : K)
 `Q(P₁, -e₁; P₂, e₂)` equals `Q(P₁, e₁; P₂, e₂)`. -/
 private theorem canon_cocycle_tan [DecidableEq K] (hTwo : (2 : K) ≠ 0)
     (b00 b01 b02 b11 b12 b22 e1 e2 : K)
-    (hDet : (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det ≠ 0)
-    (he1 : e1 ^ 2 = -((⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det * b00))
-    (he2 : e2 ^ 2 = -((⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det * b22))
+    (hDet : (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det ≠ 0)
+    (he1 : e1 ^ 2 = -((⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det * b00))
+    (he2 : e2 ^ 2 = -((⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det * b22))
     (he1Ne : e1 ≠ 0)
     (E : WeierstrassCurve K)
-    (hEb2 : E.b2 = pencilDelta2 (stdJPos K) ⟨b00, b01, b02, b11, b12, b22⟩ /
-      (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det)
-    (hEb4 : E.b4 = pencilDelta1 (stdJPos K) ⟨b00, b01, b02, b11, b12, b22⟩ /
-      (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det *
-      (pencilDelta3 (stdJPos K) ⟨b00, b01, b02, b11, b12, b22⟩ /
-      (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det))
-    (_hEb6 : E.b6 = (pencilDelta3 (stdJPos K) ⟨b00, b01, b02, b11, b12, b22⟩ /
-      (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det) ^ 2)
-    (hOn1 : (pencilDelta3 (stdJPos K) ⟨b00, b01, b02, b11, b12, b22⟩ /
-        (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det *
+    (hEb2 : E.b2 = pencilDelta2 (stdJPos K) ⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ /
+      (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det)
+    (hEb4 : E.b4 = pencilDelta1 (stdJPos K) ⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ /
+      (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det *
+      (pencilDelta3 (stdJPos K) ⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ /
+      (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det))
+    (_hEb6 : E.b6 = (pencilDelta3 (stdJPos K) ⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ /
+      (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det) ^ 2)
+    (hOn1 : (pencilDelta3 (stdJPos K) ⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ /
+        (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det *
         ((b01 * (b02 + (b00 * b11 - b01 ^ 2) / (2 * b00)) - b00 * b12) / e1)) ^ 2 =
-      E.evalCubic (pencilDelta3 (stdJPos K) ⟨b00, b01, b02, b11, b12, b22⟩ /
-        (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det *
+      E.evalCubic (pencilDelta3 (stdJPos K) ⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ /
+        (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det *
         ((b00 * b11 - b01 ^ 2) / (2 * b00))))
-    (hOn2 : (pencilDelta3 (stdJPos K) ⟨b00, b01, b02, b11, b12, b22⟩ /
-        (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det *
-        (-(e2 * b01 + (-e1) * b12) / (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det)) ^ 2 =
-      E.evalCubic (pencilDelta3 (stdJPos K) ⟨b00, b01, b02, b11, b12, b22⟩ /
-        (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det *
-        ((-e1) * e2 / (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det - b02)))
-    (hOn3 : (pencilDelta3 (stdJPos K) ⟨b00, b01, b02, b11, b12, b22⟩ /
-        (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det *
-        (-(e2 * b01 + e1 * b12) / (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det)) ^ 2 =
-      E.evalCubic (pencilDelta3 (stdJPos K) ⟨b00, b01, b02, b11, b12, b22⟩ /
-        (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det *
-        (e1 * e2 / (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det - b02))) :
+    (hOn2 : (pencilDelta3 (stdJPos K) ⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ /
+        (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det *
+        (-(e2 * b01 + (-e1) * b12) / (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det)) ^ 2 =
+      E.evalCubic (pencilDelta3 (stdJPos K) ⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ /
+        (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det *
+        ((-e1) * e2 / (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det - b02)))
+    (hOn3 : (pencilDelta3 (stdJPos K) ⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ /
+        (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det *
+        (-(e2 * b01 + e1 * b12) / (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det)) ^ 2 =
+      E.evalCubic (pencilDelta3 (stdJPos K) ⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ /
+        (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det *
+        (e1 * e2 / (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det - b02))) :
     Point.add (Point.affine _ _ hOn1) (Point.affine _ _ hOn2) = Point.affine _ _ hOn3 := by
-  set B : Sym3 K := ⟨b00, b01, b02, b11, b12, b22⟩
+  set B : Sym3 K := ⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩
   set d := B.det
   set a1 := pencilDelta1 (stdJPos K) B / d
   set a2 := pencilDelta2 (stdJPos K) B / d
@@ -816,39 +816,39 @@ private theorem canon_cocycle_tan [DecidableEq K] (hTwo : (2 : K) ≠ 0)
 `stdJPos`, `Q₁₂ + Q₂₃ = Q₁₃` on any smooth Weierstrass curve matching `pencilCurve (stdJPos) B`. -/
 private theorem canon_cocycle_distinct [DecidableEq K] (hTwo : (2 : K) ≠ 0)
     (b00 b01 b02 b11 b12 b22 e1 e2 e3 : K)
-    (hDet : (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det ≠ 0)
-    (he1 : e1 ^ 2 = -((⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det * b00))
-    (he2 : e2 ^ 2 = -((⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det * b22))
-    (he3 : e3 ^ 2 = -((⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det *
+    (hDet : (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det ≠ 0)
+    (he1 : e1 ^ 2 = -((⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det * b00))
+    (he2 : e2 ^ 2 = -((⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det * b22))
+    (he3 : e3 ^ 2 = -((⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det *
       (b00 + b11 + b22 + 2 * (b01 + b02 + b12))))
     (E : WeierstrassCurve K)
-    (hEb2 : E.b2 = pencilDelta2 (stdJPos K) ⟨b00, b01, b02, b11, b12, b22⟩ /
-      (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det)
-    (hEb4 : E.b4 = pencilDelta1 (stdJPos K) ⟨b00, b01, b02, b11, b12, b22⟩ /
-      (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det *
-      (pencilDelta3 (stdJPos K) ⟨b00, b01, b02, b11, b12, b22⟩ /
-      (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det))
-    (_hEb6 : E.b6 = (pencilDelta3 (stdJPos K) ⟨b00, b01, b02, b11, b12, b22⟩ /
-      (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det) ^ 2)
+    (hEb2 : E.b2 = pencilDelta2 (stdJPos K) ⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ /
+      (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det)
+    (hEb4 : E.b4 = pencilDelta1 (stdJPos K) ⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ /
+      (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det *
+      (pencilDelta3 (stdJPos K) ⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ /
+      (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det))
+    (_hEb6 : E.b6 = (pencilDelta3 (stdJPos K) ⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ /
+      (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det) ^ 2)
     (x12 y12 x23 y23 x13 y13 : K)
     (hOn12 : y12 ^ 2 = E.evalCubic x12)
     (hOn23 : y23 ^ 2 = E.evalCubic x23)
     (hOn13 : y13 ^ 2 = E.evalCubic x13)
-    (hx12 : x12 * (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det ^ 2 =
-      2 * (e1 * e2 - b02 * (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det))
-    (hy12 : y12 * (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det ^ 2 =
+    (hx12 : x12 * (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det ^ 2 =
+      2 * (e1 * e2 - b02 * (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det))
+    (hy12 : y12 * (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det ^ 2 =
       -2 * (e2 * b01 + e1 * b12))
-    (hx23 : x23 * (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det ^ 2 =
-      2 * (e2 * e3 - (b02 + b12 + b22) * (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det))
-    (hy23 : y23 * (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det ^ 2 =
+    (hx23 : x23 * (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det ^ 2 =
+      2 * (e2 * e3 - (b02 + b12 + b22) * (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det))
+    (hy23 : y23 * (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det ^ 2 =
       2 * (e2 * (b01 + 2 * b02 + b11 + 3 * b12 + 2 * b22) + e3 * (b12 + 2 * b22)))
-    (hx13 : x13 * (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det ^ 2 =
-      2 * (e1 * e3 - (b00 + b01 + b02) * (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det))
-    (hy13 : y13 * (⟨b00, b01, b02, b11, b12, b22⟩ : Sym3 K).det ^ 2 =
+    (hx13 : x13 * (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det ^ 2 =
+      2 * (e1 * e3 - (b00 + b01 + b02) * (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det))
+    (hy13 : y13 * (⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩ : Sym3 K).det ^ 2 =
       -2 * (e1 * (2 * b00 + 3 * b01 + 2 * b02 + b11 + b12) + e3 * (2 * b00 + b01))) :
     Point.add (Point.affine x12 y12 hOn12) (Point.affine x23 y23 hOn23) =
       Point.affine x13 y13 hOn13 := by
-  set B : Sym3 K := ⟨b00, b01, b02, b11, b12, b22⟩
+  set B : Sym3 K := ⟨⟨b00, b11, b22⟩, ⟨b01, b02, b12⟩⟩
   set d := B.det
   set a1 := pencilDelta1 (stdJPos K) B / d
   set a2 := pencilDelta2 (stdJPos K) B / d
@@ -980,12 +980,16 @@ private theorem canon_frame_pencilA_eq (C D : SmoothConic K) (M : Mat3 K) (β : 
     rw [hCong]
     have hMul : β⁻¹ * β = 1 := by rw [mul_comm]; exact ExplicitField.mul_inv_cancel _ hβ
     unfold Sym3.scale stdJPos
-    exact Sym3.ext (by dsimp only; ring1) (by dsimp only; ring1)
-      (by dsimp only; rw [mul_one, hMul])
-      (by dsimp only; calc (-2 : K) = 1 * -2 := by ring1
+    exact Sym3.ext
+      (by dsimp only [Sym3.a00, Sym3.a11, Sym3.a22, Sym3.a01, Sym3.a02, Sym3.a12]; ring1)
+      (by dsimp only [Sym3.a00, Sym3.a11, Sym3.a22, Sym3.a01, Sym3.a02, Sym3.a12]; ring1)
+      (by dsimp only [Sym3.a00, Sym3.a11, Sym3.a22, Sym3.a01, Sym3.a02, Sym3.a12]; rw [mul_one, hMul])
+      (by dsimp only [Sym3.a00, Sym3.a11, Sym3.a22, Sym3.a01, Sym3.a02, Sym3.a12]
+          calc (-2 : K) = 1 * -2 := by ring1
             _ = (β⁻¹ * β) * -2 := by rw [← hMul]
             _ = β⁻¹ * (β * -2) := by ring1)
-      (by dsimp only; ring1) (by dsimp only; ring1)
+      (by dsimp only [Sym3.a00, Sym3.a11, Sym3.a22, Sym3.a01, Sym3.a02, Sym3.a12]; ring1)
+      (by dsimp only [Sym3.a00, Sym3.a11, Sym3.a22, Sym3.a01, Sym3.a02, Sym3.a12]; ring1)
   have hD1 : pencilDelta1 (stdJPos K) B' = (β⁻¹ ^ 3 * M.det ^ 2) * pencilDelta1 C.mat D.mat := by
     dsimp only [B']; rw [hStd, pencilDelta1_scale, pencilDelta1_congruence]; ring1
   have hD2 : pencilDelta2 (stdJPos K) B' = (β⁻¹ ^ 3 * M.det ^ 2) * pencilDelta2 C.mat D.mat := by
@@ -1255,7 +1259,7 @@ private theorem frame3_exists [DecidableEq K] (hTwo : (2 : K) ≠ 0) (C : Smooth
     intro hr0
     have h0 : v.t * v.s = 0 := by rw [hConicV, hr0]; ring1
     exact ExplicitField.mul_ne_zero hvt hvs h0
-  let Dmat : Mat3 K := ⟨v.t, 0, 0, 0, v.r, 0, 0, 0, v.s⟩
+  let Dmat : Mat3 K := ⟨⟨v.t, 0, 0⟩, ⟨0, v.r, 0⟩, ⟨0, 0, v.s⟩⟩
   let M3 := M2.mul Dmat
   have hDDet : Dmat.det = v.t * v.r * v.s := by unfold Dmat Mat3.det; ring1
   have hM3Det : M3.det ≠ 0 := by
@@ -1716,7 +1720,7 @@ private theorem tan_congruence_inv [DecidableEq K] (hTwo : (2 : K) ≠ 0) (C D :
     rw [hSc, Sym3.congruence_mulVec, hMadjT001, Sym3.mulVec_scale, Mat3.mulVec_scale,
       Mat3.mulVec_scale, Mat3.mulVec_scale]
     have hTT : M.adj.transpose.transpose = M.adj := by
-      unfold Mat3.transpose; exact Mat3.ext rfl rfl rfl rfl rfl rfl rfl rfl rfl
+      unfold Mat3.transpose; exact Mat3.ext rfl rfl rfl
     rw [hTT, ← Mat3.mulVec_mul, Mat3.mul_adj, Mat3.mulVec_scale_one,
       Vec3.scale_scale, Vec3.scale_scale]
     exact congrArg (fun k => Vec3.scale k (Dlam.adj.mulVec ℓ)) (by ring1)
@@ -3131,7 +3135,7 @@ private theorem not_collinear_mulVec_of_pencilSmooth [DecidableEq K] (hTwo : (2 
     calc B'.a01 = B'.a01 * 1 + B'.a11 * 0 + B'.a12 * 0 := by ring1
       _ = k * 0 := hr
       _ = 0 := by ring1
-  have hB'Eq : B' = ⟨0, 0, B'.a02, B'.a11, B'.a12, B'.a22⟩ :=
+  have hB'Eq : B' = ⟨⟨0, B'.a11, B'.a22⟩, ⟨0, B'.a02, B'.a12⟩⟩ :=
     Sym3.ext hb00 hb01 rfl rfl rfl rfl
   apply hSm
   rw [← ha1, ← ha2, ← ha3]

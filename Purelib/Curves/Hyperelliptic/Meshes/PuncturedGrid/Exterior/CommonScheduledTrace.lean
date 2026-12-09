@@ -12,7 +12,6 @@ import Purelib.Geometry.Rational.Box.Basic
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentConnection
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentPlans
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPreparedConcatenation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.SourceRestorationPairs
@@ -285,7 +284,7 @@ theorem restored_source_bound (sample :
     (request.joins_later plans later)
   dsimp only at bounded
   rw (config := {transparency := .default})
-    [Disk.Basis.SourceRestorationPairs.Samples.SourceRestoration.left,
+    [Disk.Basis.SourceRestorationTrace.Samples.SourceRestoration.left,
     Disk.Basis.SourceRestorationPairs.Samples.SourceRestoration.right
       (Paths.PreparedScheduledPrimitivePaths.RootClosedState.spatialDepth program.period.initial
       (Integration.PreparedRefinementProgramCore.standardDifferentials genus) periodStage)] at bounded

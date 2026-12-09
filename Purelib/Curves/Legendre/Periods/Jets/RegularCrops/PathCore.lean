@@ -2,7 +2,7 @@ module
 
 public import
   Purelib.Curves.Legendre.Periods.Jets.RegularCrops.BoundaryJoins
-public import Purelib.Riemann.Paths.OwnerTracePath.Concatenation
+import Purelib.Riemann.Paths.OwnerTracePath.Concatenation
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Routes.Winding
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
@@ -456,12 +456,12 @@ def adjacentPath (step : Adjacent (banked := banked) (position := position) (geo
       (leftEnd).selected.request.compared.shared.models.frame_eq)
   let last := congrArg (fun actual => actual.owners (rightEnd).selected.request.compared.acquired.entry.sheet)
     (rightEnd).selected.request.compared.shared.models.frame_eq
-  exact step.2.2.val.val.reindexOwners first last
+  exact step.bridge.val.reindexOwners first last
 
 /-- Whole original-frame transport preserves every ordered vertex of the actual adjacent-parent bridge. -/
 theorem adjacentPath_vertices (step : Adjacent (banked := banked) (position := position) (geometry := geometry)
   (roots := roots)) :
-    (adjacentPath (banked := banked) (position := position) step).vertices = step.2.2.val.val.vertices := by
+    (adjacentPath (banked := banked) (position := position) step).vertices = step.bridge.val.vertices := by
   unfold adjacentPath
   exact OwnerPath.reindexOwners_vertices _ _ _
 
@@ -497,7 +497,7 @@ private theorem adjacentPath_winding (step : Adjacent (banked := banked) (positi
       (ParentOccurrence.CroppedLeaf.Joined.winding_eq_potentials (parameter := parameter) (frame := frame) (basis :=
         basis) (count := count)
       (floor := floor) (sheet := sheet) (targets := targets)
-        (retainedJoin := step.2.1.val) (cached := step.2.2.val))
+        (retainedJoin := step.joined) (cached := step.bridge))
   have first := (leftEnd).selected.fragment.last_eq.trans
     (congrArg (parents[(leftIndex).val]'(leftIndex).isLt).edge.point (leftEnd).upper_eq)
   have last := (rightEnd).selected.fragment.first_eq.trans
@@ -592,13 +592,13 @@ def closingPath (step : Closing (banked := banked) (firstIndex := firstIndex) (l
       (lastEnd).selected.request.compared.shared.models.frame_eq)
   let last := congrArg (fun actual => actual.owners (firstEnd).selected.request.compared.acquired.entry.sheet)
     (firstEnd).selected.request.compared.shared.models.frame_eq
-  exact step.2.2.val.val.reindexOwners first last
+  exact step.bridge.val.reindexOwners first last
 
 /-- The literal same closing cache retains its complete ordered vertices after whole original-frame transport. -/
 theorem closingPath_vertices (step : Closing (banked := banked) (firstIndex := firstIndex) (lastIndex := lastIndex)
     (atFirst := atFirst) (atLast := atLast) (geometry := geometry) (roots := roots)) :
     (closingPath (banked := banked) (firstIndex := firstIndex) (lastIndex := lastIndex)
-    (atFirst := atFirst) (atLast := atLast) step).vertices = step.2.2.val.val.vertices := by
+    (atFirst := atFirst) (atLast := atLast) step).vertices = step.bridge.val.vertices := by
   unfold closingPath
   exact OwnerPath.reindexOwners_vertices _ _ _
 
@@ -621,7 +621,7 @@ private theorem closingPath_winding (step : Closing (banked := banked) (firstInd
       (ParentOccurrence.CroppedLeaf.Joined.winding_eq_potentials (parameter := parameter) (frame := frame) (basis :=
         basis) (count := count)
       (floor := floor) (sheet := sheet) (targets := targets)
-        (retainedJoin := step.2.1.val) (cached := step.2.2.val))
+        (retainedJoin := step.joined) (cached := step.bridge))
   have first := (lastEnd).selected.fragment.last_eq.trans
     (congrArg (parents[lastIndex.val]'lastIndex.isLt).edge.point (lastEnd).upper_eq)
   have last := (firstEnd).selected.fragment.first_eq.trans
@@ -753,16 +753,16 @@ the existing emptyEquivalent; it selects no face, coordinate or Owner.
 def closedPath (joined : ClosedJoins (banked := banked) (geometry := geometry) (roots := roots)) : ClosedPath
   (banked := banked) (roots := roots) := by
   cases parents with
-  | nil => exact joined.2.2
+  | nil => exact joined.closing
   | cons parent remaining =>
       let first : Fin (parent :: remaining).length := ⟨0, Nat.zero_lt_succ remaining.length⟩
       let last : Fin (parent :: remaining).length := ⟨remaining.length, Nat.lt_succ_self remaining.length⟩
       let native := paths (banked := banked)
       let before := prefixPath (banked := banked) (firstIndex := first) (lastIndex := last) (atFirst := rfl) (atLast
-        := rfl) native joined.2.1
+        := rfl) native joined.adjacent
       let final := DependentProduct.get (parent :: remaining) native.val last
       let closing := closingPath (banked := banked) (firstIndex := first) (lastIndex := last) (atFirst := rfl)
-        (atLast := rfl) joined.2.2
+        (atLast := rfl) joined.closing
       exact before.append (final.append closing)
 
 namespace ClosedPath
@@ -857,12 +857,12 @@ theorem closedPath_winding (joined : ClosedJoins (banked := banked) (geometry :=
       let last : Fin (parent :: remaining).length := ⟨remaining.length, Nat.lt_succ_self remaining.length⟩
       let native := paths (banked := banked)
       let before := prefixPath (banked := banked) (firstIndex := first) (lastIndex := last) (atFirst := rfl) (atLast
-        := rfl) native joined.2.1
+        := rfl) native joined.adjacent
       let final := DependentProduct.get (parent :: remaining) native.val last
       let closing := closingPath (banked := banked) (firstIndex := first) (lastIndex := last) (atFirst := rfl)
-        (atLast := rfl) joined.2.2
+        (atLast := rfl) joined.closing
       have prefixEq := prefixPath_difference (banked := banked) (firstIndex := first) (lastIndex := last) (atFirst :=
-        rfl) (atLast := rfl) native joined.2.1
+        rfl) (atLast := rfl) native joined.adjacent
       unfold sourcePotential at prefixEq
       have current := path_winding (banked := banked) last
       have retained := paths_get (banked := banked) native last
@@ -871,7 +871,7 @@ theorem closedPath_winding (joined : ClosedJoins (banked := banked) (geometry :=
           (anchor (frame := frame) (basis := basis) (regular := regular) last
             (banked.first last).selected.position) actual.vertices) retained
       have ending := closingPath_winding (banked := banked) (firstIndex := first) (lastIndex := last) (atFirst :=
-        rfl) (atLast := rfl) joined.2.2
+        rfl) (atLast := rfl) joined.closing
       have lastAppend := Riemann.RootContinuation.RootPathTransport.OwnerPath.append_winding final closing
       have complete := Riemann.RootContinuation.RootPathTransport.OwnerPath.append_winding
         before (final.append closing)

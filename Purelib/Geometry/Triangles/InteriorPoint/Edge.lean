@@ -36,13 +36,11 @@ def edgeFirstParent (time : Rational) (upper : time ≤ 1)
     (positive : 0 < time)
     (middle_eq : middle = Point.Affine.affineCombination (1 - time) a time b)
     (child : InteriorPoint a middle c) : InteriorPoint a b c where
-  firstWeight := child.firstWeight + child.secondWeight * (1 - time)
-  secondWeight := child.secondWeight * time
-  thirdWeight := child.thirdWeight
-  firstPositive := Arithmetic.add_pos_of_pos_of_nonneg_direct child.firstPositive
-    (Arithmetic.mul_nonneg_direct child.secondPositive.le (Arithmetic.sub_nonneg_direct upper))
-  secondPositive := Arithmetic.mul_pos_direct child.secondPositive positive
-  thirdPositive := child.thirdPositive
+  firstEntry := ⟨child.firstWeight + child.secondWeight * (1 - time),
+    Arithmetic.add_pos_of_pos_of_nonneg_direct child.firstPositive
+      (Arithmetic.mul_nonneg_direct child.secondPositive.le (Arithmetic.sub_nonneg_direct upper))⟩
+  secondEntry := ⟨child.secondWeight * time, Arithmetic.mul_pos_direct child.secondPositive positive⟩
+  thirdEntry := child.thirdEntry
   normalized := by
     calc
       _ = child.firstWeight + child.secondWeight + child.thirdWeight := by ring1
@@ -63,13 +61,11 @@ def edgeSecondParent (time : Rational) (lower : 0 ≤ time)
     (positive : 0 < 1 - time)
     (middle_eq : middle = Point.Affine.affineCombination (1 - time) a time b)
     (child : InteriorPoint middle b c) : InteriorPoint a b c where
-  firstWeight := child.firstWeight * (1 - time)
-  secondWeight := child.firstWeight * time + child.secondWeight
-  thirdWeight := child.thirdWeight
-  firstPositive := Arithmetic.mul_pos_direct child.firstPositive positive
-  secondPositive := Arithmetic.add_pos_of_nonneg_of_pos_direct
-    (Arithmetic.mul_nonneg_direct child.firstPositive.le lower) child.secondPositive
-  thirdPositive := child.thirdPositive
+  firstEntry := ⟨child.firstWeight * (1 - time), Arithmetic.mul_pos_direct child.firstPositive positive⟩
+  secondEntry := ⟨child.firstWeight * time + child.secondWeight,
+    Arithmetic.add_pos_of_nonneg_of_pos_direct
+      (Arithmetic.mul_nonneg_direct child.firstPositive.le lower) child.secondPositive⟩
+  thirdEntry := child.thirdEntry
   normalized := by
     calc
       _ = child.firstWeight + child.secondWeight + child.thirdWeight := by ring1

@@ -28,6 +28,24 @@ variable {equation : Sparse Rational 3} {ray : Point Rational} {box : Box}
 namespace NamedPreimage
 
 set_option genInjectivity false in
+/-- Inclusion, residual and derivative readback laws for `HeightModel`. -/
+public structure HeightModelLaws (name : NamedPreimage system box) (point : Vector3 Rational)
+    (residuals : Vector3 Rational) {first : DerivativeRanges equation box} (jet : PolynomialJet first)
+    (pivot : Rational) (ambient : Matrix3 Rational) (form : Gram Rational) : Prop where
+  /-- The original finite sample is in the name's closed cell. -/
+  inside : box.Contains (spatialCoordinate point)
+  /-- The retained residual vector reads the original normal system. -/
+  residuals_eq : residuals = PolynomialSystem.evaluate system.rows point
+  /-- Every original residual fits the name's original inward cutoff. -/
+  small : ∀ axis, ratAbs (spatialCoordinate residuals axis) ≤ name.residualCutoff
+  /-- The saved pivot uses the same original third partial. -/
+  pivot_eq : pivot = system.pivot.eval (spatialCoordinate point)
+  /-- The retained Hessian is the original jet's evaluation at that sample. -/
+  ambient_eq : ambient = jet.hessian 2 (spatialCoordinate point)
+  /-- The form is the actual Hessian pulled back through the chosen normal direction. -/
+  form_eq : form = Transversal.hessianForm ⟨ray.x, ray.y, 1⟩ ⟨0, 0, 1⟩ ⟨1, 0, 0⟩ ⟨0, 1, 0⟩ ambient
+
+set_option genInjectivity false in
 /-- A rational Hessian model at an actual sufficiently accurate observation of a named preimage.
 
 The point belongs to the original cell and pays its original normal residual
@@ -35,30 +53,20 @@ cutoff. The caches keep the original system residuals, original ambient
 derivatives, and their restriction to the chosen projective normal plane.
 -/
 public structure HeightModel (name : NamedPreimage system box) (point : Vector3 Rational) where
-  /-- The original finite sample is in the name's closed cell. -/
-  inside : box.Contains (spatialCoordinate point)
   /-- The original three polynomials evaluated at exactly this point. -/
   residuals : Vector3 Rational
-  /-- The retained residual vector reads the original normal system. -/
-  residuals_eq : residuals = PolynomialSystem.evaluate system.rows point
-  /-- Every original residual fits the name's original inward cutoff. -/
-  small : ∀ axis, ratAbs (spatialCoordinate residuals axis) ≤ name.residualCutoff
   /-- The original first derivative owner. -/
   first : DerivativeRanges equation box
   /-- The original second derivative owner. -/
   jet : PolynomialJet first
   /-- The original third partial at the actual center sample. -/
   pivot : Rational
-  /-- The saved pivot uses the same original third partial. -/
-  pivot_eq : pivot = system.pivot.eval (spatialCoordinate point)
   /-- The actual ambient Hessian at the original center. -/
   ambient : Matrix3 Rational
-  /-- The retained Hessian is the original jet's evaluation at that sample. -/
-  ambient_eq : ambient = jet.hessian 2 (spatialCoordinate point)
   /-- The rational form on the two coordinates in the chosen normal plane. -/
   form : Gram Rational
-  /-- The form is the actual Hessian pulled back through the chosen normal direction. -/
-  form_eq : form = Transversal.hessianForm ⟨ray.x, ray.y, 1⟩ ⟨0, 0, 1⟩ ⟨1, 0, 0⟩ ⟨0, 1, 0⟩ ambient
+  /-- Inclusion, residual and derivative readback laws for the retained caches. -/
+  laws : HeightModelLaws name point residuals jet pivot ambient form
 
 set_option genInjectivity false in
 /-- Inspect the actual residuals before using the rational observation as the center of a height model. -/
@@ -73,6 +81,35 @@ namespace HeightModel
 
 variable {name : NamedPreimage system box}
 
+/-- The original finite sample is in the name's closed cell. -/
+public theorem inside (model : HeightModel name point) : box.Contains (spatialCoordinate point) :=
+  model.laws.inside
+
+/-- The retained residual vector reads the original normal system. -/
+public theorem residuals_eq (model : HeightModel name point) :
+    model.residuals = PolynomialSystem.evaluate system.rows point :=
+  model.laws.residuals_eq
+
+/-- Every original residual fits the name's original inward cutoff. -/
+public theorem small (model : HeightModel name point) :
+    ∀ axis, ratAbs (spatialCoordinate model.residuals axis) ≤ name.residualCutoff :=
+  model.laws.small
+
+/-- The saved pivot uses the same original third partial. -/
+public theorem pivot_eq (model : HeightModel name point) :
+    model.pivot = system.pivot.eval (spatialCoordinate point) :=
+  model.laws.pivot_eq
+
+/-- The retained Hessian is the original jet's evaluation at that sample. -/
+public theorem ambient_eq (model : HeightModel name point) :
+    model.ambient = model.jet.hessian 2 (spatialCoordinate point) :=
+  model.laws.ambient_eq
+
+/-- The form is the actual Hessian pulled back through the chosen normal direction. -/
+public theorem form_eq (model : HeightModel name point) :
+    model.form = Transversal.hessianForm ⟨ray.x, ray.y, 1⟩ ⟨0, 0, 1⟩ ⟨1, 0, 0⟩ ⟨0, 1, 0⟩ model.ambient :=
+  model.laws.form_eq
+
 /-- Prepare the rational model using each original residual once at the supplied point. -/
 public def inspect (name : NamedPreimage system box) (point : Vector3 Rational)
     (inside : box.Contains (spatialCoordinate point)) : HeightModelInspection name point :=
@@ -85,7 +122,7 @@ public def inspect (name : NamedPreimage system box) (point : Vector3 Rational)
     let pivot := system.pivot.eval (spatialCoordinate point)
     let ambient := jet.hessian 2 (spatialCoordinate point)
     let form := Transversal.hessianForm ⟨ray.x, ray.y, 1⟩ ⟨0, 0, 1⟩ ⟨1, 0, 0⟩ ⟨0, 1, 0⟩ ambient
-    .prepared ⟨inside, sample, rfl, small, first, jet, pivot, rfl, ambient, rfl, form, rfl⟩
+    .prepared ⟨sample, first, jet, pivot, ambient, form, ⟨inside, rfl, small, rfl, rfl, rfl⟩⟩
 
 /-- The retained rational observation has the original named leaf's strict physical ownership. -/
 public theorem strictInside (model : HeightModel name point) : box.StrictContains (spatialCoordinate point) :=

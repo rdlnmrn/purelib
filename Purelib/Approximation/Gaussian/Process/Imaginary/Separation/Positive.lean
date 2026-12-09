@@ -4,7 +4,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
 public import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Basic
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Riemann.Integration.LegendreModularMonodromy
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -31,8 +30,6 @@ then prepare arbitrary words in either half-plane.
 
 namespace Purelib.Approximation.Gaussian.Process.Imaginary.Separation
 
-open Purelib.Riemann.Integration.LegendreModularMonodromy
-open Purelib.Data.Gaussian.Cast (integralGaussian)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic.Canonical
 

@@ -16,40 +16,96 @@ open Purelib.Data.Rat
 open Purelib.Integration.Partition
 open Purelib.Integration.NumericalFrontier
 
-variable {leftSource rightSource : Fraction.Rational → BoundProcess}
-variable (left : NumericalFrontier leftSource) (right : NumericalFrontier rightSource)
-variable (leftBank : List (NumericalPoint leftSource)) (rightBank : List (NumericalPoint rightSource))
-variable (request : AccuracyRequest)
+set_option genInjectivity false in
+/-- Retained additions, returned bank and caller-bank retention law for one side of a failed common request. -/
+structure FailureBank {source : Fraction.Rational → BoundProcess} (saved : List (NumericalPoint source)) where
+  /-- Actual completed or partially completed observations, in original order. -/ added : List (NumericalPoint source)
+  /-- The actual returned point bank. -/ bank : List (NumericalPoint source)
+  /-- The actual additions precede the exact caller-supplied bank. -/ retained : bank = added ++ saved
 
 set_option genInjectivity false in
 /-- A failed common request with every completed child and both retained original-owner banks. -/
-structure Failure (Reason : Type) (savedLeft : List (NumericalPoint leftSource))
+structure Failure {leftSource rightSource : Fraction.Rational → BoundProcess}
+    (left : NumericalFrontier leftSource) (right : NumericalFrontier rightSource) (request : AccuracyRequest)
+    (Reason : Type) (savedLeft : List (NumericalPoint leftSource))
     (savedRight : List (NumericalPoint rightSource)) where
   /-- The original common occurrence whose point request failed. -/ failed : Independent.Index left right
   /-- The first invalid original owner or operation. -/ reason : Reason
   /-- The actual completed common children before the failing occurrence. -/ completed :
     List (CommonReading left right request)
-  /-- Actual completed or partially completed left observations, in original order. -/ leftAdded :
-    List (NumericalPoint leftSource)
-  /-- Actual completed right observations, in original order. -/ rightAdded : List (NumericalPoint rightSource)
-  /-- The actual returned left point bank. -/ leftBank : List (NumericalPoint leftSource)
-  /-- The actual returned right point bank. -/ rightBank : List (NumericalPoint rightSource)
-  /-- The actual left additions precede the exact caller-supplied left bank. -/ left_retained :
-    leftBank = leftAdded ++ savedLeft
-  /-- The actual right additions precede the exact caller-supplied right bank. -/ right_retained :
-    rightBank = rightAdded ++ savedRight
+  /-- Retained left additions, returned bank and caller-bank retention law. -/ leftSide : FailureBank savedLeft
+  /-- Retained right additions, returned bank and caller-bank retention law. -/ rightSide : FailureBank savedRight
+
+namespace Failure
+
+/-- Actual completed or partially completed left observations, in original order. -/
+abbrev leftAdded {leftSource rightSource : Fraction.Rational → BoundProcess}
+    {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource}
+    {request : AccuracyRequest} {Reason : Type} {savedLeft : List (NumericalPoint leftSource)}
+    {savedRight : List (NumericalPoint rightSource)}
+    (failure : Failure left right request Reason savedLeft savedRight) : List (NumericalPoint leftSource) :=
+  failure.leftSide.added
+
+/-- Actual completed right observations, in original order. -/
+abbrev rightAdded {leftSource rightSource : Fraction.Rational → BoundProcess}
+    {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource}
+    {request : AccuracyRequest} {Reason : Type} {savedLeft : List (NumericalPoint leftSource)}
+    {savedRight : List (NumericalPoint rightSource)}
+    (failure : Failure left right request Reason savedLeft savedRight) : List (NumericalPoint rightSource) :=
+  failure.rightSide.added
+
+/-- The actual returned left point bank. -/
+abbrev leftBank {leftSource rightSource : Fraction.Rational → BoundProcess}
+    {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource}
+    {request : AccuracyRequest} {Reason : Type} {savedLeft : List (NumericalPoint leftSource)}
+    {savedRight : List (NumericalPoint rightSource)}
+    (failure : Failure left right request Reason savedLeft savedRight) : List (NumericalPoint leftSource) :=
+  failure.leftSide.bank
+
+/-- The actual returned right point bank. -/
+abbrev rightBank {leftSource rightSource : Fraction.Rational → BoundProcess}
+    {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource}
+    {request : AccuracyRequest} {Reason : Type} {savedLeft : List (NumericalPoint leftSource)}
+    {savedRight : List (NumericalPoint rightSource)}
+    (failure : Failure left right request Reason savedLeft savedRight) : List (NumericalPoint rightSource) :=
+  failure.rightSide.bank
+
+/-- The actual left additions precede the exact caller-supplied left bank. -/
+theorem left_retained {leftSource rightSource : Fraction.Rational → BoundProcess}
+    {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource}
+    {request : AccuracyRequest} {Reason : Type} {savedLeft : List (NumericalPoint leftSource)}
+    {savedRight : List (NumericalPoint rightSource)}
+    (failure : Failure left right request Reason savedLeft savedRight) :
+    failure.leftBank = failure.leftAdded ++ savedLeft :=
+  failure.leftSide.retained
+
+/-- The actual right additions precede the exact caller-supplied right bank. -/
+theorem right_retained {leftSource rightSource : Fraction.Rational → BoundProcess}
+    {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource}
+    {request : AccuracyRequest} {Reason : Type} {savedLeft : List (NumericalPoint leftSource)}
+    {savedRight : List (NumericalPoint rightSource)}
+    (failure : Failure left right request Reason savedLeft savedRight) :
+    failure.rightBank = failure.rightAdded ++ savedRight :=
+  failure.rightSide.retained
+
+end Failure
+
+variable {leftSource rightSource : Fraction.Rational → BoundProcess}
+variable (left : NumericalFrontier leftSource) (right : NumericalFrontier rightSource)
+variable (leftBank : List (NumericalPoint leftSource)) (rightBank : List (NumericalPoint rightSource))
+variable (request : AccuracyRequest)
 
 /-- Retain the original supplied banks at a first failed left-side operation. -/
 @[expose] def Failure.initial (savedLeft : List (NumericalPoint leftSource))
     (savedRight : List (NumericalPoint rightSource)) {Reason : Type} (failed : Independent.Index left right)
     (reason : Reason) : Failure left right request Reason savedLeft savedRight :=
-  ⟨failed, reason, [], [], [], savedLeft, savedRight, rfl, rfl⟩
+  ⟨failed, reason, [], ⟨[], savedLeft, rfl⟩, ⟨[], savedRight, rfl⟩⟩
 
 /-- Retain the actual left observation when the corresponding right operation fails. -/
 @[expose] def Failure.afterLeft (savedLeft : List (NumericalPoint leftSource))
     (savedRight : List (NumericalPoint rightSource)) {Reason : Type} (failed : Independent.Index left right)
     (reason : Reason) (point : NumericalPoint leftSource) : Failure left right request Reason savedLeft savedRight :=
-  ⟨failed, reason, [], [point], [], point :: savedLeft, savedRight, rfl, rfl⟩
+  ⟨failed, reason, [], ⟨[point], point :: savedLeft, rfl⟩, ⟨[], savedRight, rfl⟩⟩
 
 /-- The actual retained left and right points available to their own source requests. -/
 abbrev leftAvailable := Common.Cache.available left leftBank
@@ -212,10 +268,10 @@ theorem returnedChild_eq (index : Independent.Index left right)
     Failure left right request Reason savedLeft savedRight :=
   ⟨failure.failed, failure.reason,
     returnedChild left right leftBank rightBank request index points :: failure.completed,
-    points.1.val :: failure.leftAdded, points.2.val :: failure.rightAdded,
-    points.1.val :: failure.leftBank, points.2.val :: failure.rightBank,
-    congrArg (List.cons points.1.val) failure.left_retained,
-    congrArg (List.cons points.2.val) failure.right_retained⟩
+    ⟨points.1.val :: failure.leftAdded, points.1.val :: failure.leftBank,
+      congrArg (List.cons points.1.val) failure.left_retained⟩,
+    ⟨points.2.val :: failure.rightAdded, points.2.val :: failure.rightBank,
+      congrArg (List.cons points.2.val) failure.right_retained⟩⟩
 
 /-- Observe ordered common occurrences through any original owner-specific point-pair protocol. -/
 @[expose] def batchWith {Question Reply Reason : Type}

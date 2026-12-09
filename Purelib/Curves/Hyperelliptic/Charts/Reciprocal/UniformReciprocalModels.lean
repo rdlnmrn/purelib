@@ -118,50 +118,160 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
   {parent : CenteredEdge curve differential}
 
 set_option genInjectivity false in
+/-- Cached uniform reciprocal ceilings, ambient square, Lipschitz slope and cut radius. -/
+structure UniformBounds where
+  /-- The cached common ceiling for the original source inverse polynomial values. -/
+  inverseUpper : Coordinate
+  /-- The cached common squared-norm ceiling for all original reciprocal seeds. -/
+  seedUpper : Coordinate
+  /-- The retained fixed rational square containing all reciprocal cut boxes. -/
+  ambient : Box
+  /-- The cached squared-norm Lipschitz bound of the original reciprocal polynomial. -/
+  slope : Coordinate
+  /-- The retained positive common radius for every original reciprocal cut. -/
+  radius : Coordinate
+
+set_option genInjectivity false in
+/-- Defining factory equations for the refined source model and uniform reciprocal bounds. -/
+structure DataEquationLaws (patch : PreparedPatch parent) (count : Nat)
+    (source : Model curve.polynomial (patch.neighborhood count).base.box)
+    (bounds : UniformBounds) : Prop where
+  /-- The cached source model is exactly refinement two of the original neighborhood base. -/
+  source_eq : source = (patch.neighborhood count).base.refine 2
+  /-- The cached inverse ceiling is the exact original neighborhood derivative-bound ceiling. -/
+  inverseUpper_eq :
+    bounds.inverseUpper = (SeededPrimitiveBounds.derivativeBounds (patch.neighborhood count).base).inverseUpper
+  /-- The seed ceiling is exactly the original ambient norm bound raised to genus plus one times the inverse ceiling. -/
+  seedUpper_eq : bounds.seedUpper = (Ambient curve).normSqBound ^ (genus + 1) * bounds.inverseUpper
+  /-- The retained ambient square is exactly the symmetric square of radius two. -/
+  ambient_eq : bounds.ambient = Rational.Box.symmetric 2 (by decide)
+  /-- The cached slope equals the original polynomial's exact bound on the retained ambient square. -/
+  slope_eq : bounds.slope = Bounds.Box.denseLipschitzBound (HyperellipticReciprocal.polynomial curve) bounds.ambient
+  /-- The common radius is the finite squared-variation radius for the retained polynomial slope and seed ceiling. -/
+  radius_eq : bounds.radius = SquaredVariationRadius.squaredVariationRadius (1 / 64)
+    (bounds.slope * bounds.seedUpper ^ 2)
+
+set_option genInjectivity false in
+/-- Containment, residual and positivity laws for one uniform reciprocal model cache. -/
+structure DataBoundLaws (patch : PreparedPatch parent) (count : Nat)
+    (source : Model curve.polynomial (patch.neighborhood count).base.box)
+    (bounds : UniformBounds) : Prop where
+  /-- The original source endpoint lies in the retained primitive neighborhood. -/
+  finishInside : (patch.neighborhood count).box.Contains (parent.edge.point 1)
+  /-- The retained source squared residual bound is at most one over 256. -/
+  source_small : source.bound ≤ 1 / 256
+  /-- The retained inverse ceiling is strictly positive. -/
+  inverseUpper_positive : 0 < bounds.inverseUpper
+  /-- The retained reciprocal seed ceiling is nonnegative. -/
+  seedUpper_nonnegative : 0 ≤ bounds.seedUpper
+  /-- The retained polynomial slope bound is strictly positive. -/
+  slope_positive : 0 < bounds.slope
+  /-- The retained common reciprocal cut radius is strictly positive. -/
+  radius_positive : 0 < bounds.radius
+
+set_option genInjectivity false in
 /-- Everything used by every reciprocal cut is computed once per retained parent. The fixed source inverse polynomial is
 shared by all those cuts.
 
 The original source polynomial is refined twice and cached with its exact residual bound. Each reciprocal cut uses the
 same positive radius, slope and inverse-value ceiling from that retained parent. -/
 structure Data (patch : PreparedPatch parent) (count : Nat) where
-  /-- The original source parent lies on the retained ambient boundary. -/ boundary :
-    ParentOnBoundary parent (Ambient curve)
-  /-- The original source endpoint lies in the retained primitive neighborhood. -/ finishInside : (patch.neighborhood
-    count).box.Contains (parent.edge.point 1)
-  /-- The cached twice-refined original source inverse polynomial. -/ source : Model
-    curve.polynomial (patch.neighborhood count).base.box
-  /-- The cached source model is exactly refinement two of the original neighborhood base. -/ source_eq : source =
-    (patch.neighborhood count).base.refine 2
-  /-- The retained source squared residual bound is at most one over 256. -/ source_small : source.bound ≤ 1 / 256
-  /-- The cached common ceiling for the original source inverse polynomial values. -/ inverseUpper :
-    Coordinate
-  /-- The cached inverse ceiling is the exact original neighborhood derivative-bound ceiling. -/ inverseUpper_eq :
-    inverseUpper = (SeededPrimitiveBounds.derivativeBounds (patch.neighborhood count).base).inverseUpper
-  /-- The retained inverse ceiling is strictly positive. -/ inverseUpper_positive : 0 < inverseUpper
-  /-- The cached common squared-norm ceiling for all original reciprocal seeds. -/ seedUpper :
-    Coordinate
-  /-- The seed ceiling is exactly the original ambient norm bound raised to genus plus one times the retained inverse
-    ceiling. -/ seedUpper_eq : seedUpper = (Ambient curve).normSqBound ^ (genus + 1) * inverseUpper
-  /-- The retained reciprocal seed ceiling is nonnegative. -/ seedUpper_nonnegative : 0 ≤ seedUpper
-  /-- The retained fixed rational square containing all reciprocal cut boxes. -/ ambient : Box
-  /-- The retained ambient square is exactly the symmetric square of radius two. -/ ambient_eq : ambient =
-    Rational.Box.symmetric 2 (by decide)
-  /-- The cached squared-norm Lipschitz bound of the original reciprocal polynomial. -/ slope :
-    Coordinate
-  /-- The cached slope equals the original polynomial's exact bound on the retained ambient square. -/ slope_eq : slope
-    = Bounds.Box.denseLipschitzBound (HyperellipticReciprocal.polynomial curve) ambient
-  /-- The retained polynomial slope bound is strictly positive. -/ slope_positive : 0 < slope
-  /-- The retained positive common radius for every original reciprocal cut. -/ radius :
-    Coordinate
-  /-- The common radius is the finite squared-variation radius for the retained polynomial slope and seed ceiling. -/
-    radius_eq : radius = SquaredVariationRadius.squaredVariationRadius (1 / 64) (slope * seedUpper ^ 2)
-  /-- The retained common reciprocal cut radius is strictly positive. -/ radius_positive : 0 < radius
+  /-- The original source parent lies on the retained ambient boundary. -/
+  boundary : ParentOnBoundary parent (Ambient curve)
+  /-- The cached twice-refined original source inverse polynomial. -/
+  source : Model curve.polynomial (patch.neighborhood count).base.box
+  /-- The cached inverse ceiling, seed ceiling, ambient square, Lipschitz slope and cut radius. -/
+  bounds : UniformBounds
+  /-- Defining factory equations for the retained source model and uniform reciprocal bounds. -/
+  equations : DataEquationLaws patch count source bounds
+  /-- Containment, residual and positivity laws for the retained caches. -/
+  boundLaws : DataBoundLaws patch count source bounds
 
 constructive_injectivity Data
 
 namespace Data
 
 variable {patch : PreparedPatch parent}
+
+/-- The cached common ceiling for the original source inverse polynomial values. -/
+abbrev inverseUpper (data : Data patch count) : Coordinate :=
+  data.bounds.inverseUpper
+
+/-- The cached common squared-norm ceiling for all original reciprocal seeds. -/
+abbrev seedUpper (data : Data patch count) : Coordinate :=
+  data.bounds.seedUpper
+
+/-- The retained fixed rational square containing all reciprocal cut boxes. -/
+abbrev ambient (data : Data patch count) : Box :=
+  data.bounds.ambient
+
+/-- The cached squared-norm Lipschitz bound of the original reciprocal polynomial. -/
+abbrev slope (data : Data patch count) : Coordinate :=
+  data.bounds.slope
+
+/-- The retained positive common radius for every original reciprocal cut. -/
+abbrev radius (data : Data patch count) : Coordinate :=
+  data.bounds.radius
+
+/-- The original source endpoint lies in the retained primitive neighborhood. -/
+theorem finishInside (data : Data patch count) :
+    (patch.neighborhood count).box.Contains (parent.edge.point 1) :=
+  data.boundLaws.finishInside
+
+/-- The cached source model is exactly refinement two of the original neighborhood base. -/
+theorem source_eq (data : Data patch count) :
+    data.source = (patch.neighborhood count).base.refine 2 :=
+  data.equations.source_eq
+
+/-- The retained source squared residual bound is at most one over 256. -/
+theorem source_small (data : Data patch count) :
+    data.source.bound ≤ 1 / 256 :=
+  data.boundLaws.source_small
+
+/-- The cached inverse ceiling is the exact original neighborhood derivative-bound ceiling. -/
+theorem inverseUpper_eq (data : Data patch count) :
+    data.inverseUpper = (SeededPrimitiveBounds.derivativeBounds (patch.neighborhood count).base).inverseUpper :=
+  data.equations.inverseUpper_eq
+
+/-- The retained inverse ceiling is strictly positive. -/
+theorem inverseUpper_positive (data : Data patch count) :
+    0 < data.inverseUpper :=
+  data.boundLaws.inverseUpper_positive
+
+/-- The seed ceiling is exactly the original ambient norm bound raised to genus plus one times the inverse ceiling. -/
+theorem seedUpper_eq (data : Data patch count) :
+    data.seedUpper = (Ambient curve).normSqBound ^ (genus + 1) * data.inverseUpper :=
+  data.equations.seedUpper_eq
+
+/-- The retained reciprocal seed ceiling is nonnegative. -/
+theorem seedUpper_nonnegative (data : Data patch count) :
+    0 ≤ data.seedUpper :=
+  data.boundLaws.seedUpper_nonnegative
+
+/-- The retained ambient square is exactly the symmetric square of radius two. -/
+theorem ambient_eq (data : Data patch count) :
+    data.ambient = Rational.Box.symmetric 2 (by decide) :=
+  data.equations.ambient_eq
+
+/-- The cached slope equals the original polynomial's exact bound on the retained ambient square. -/
+theorem slope_eq (data : Data patch count) :
+    data.slope = Bounds.Box.denseLipschitzBound (HyperellipticReciprocal.polynomial curve) data.ambient :=
+  data.equations.slope_eq
+
+/-- The retained polynomial slope bound is strictly positive. -/
+theorem slope_positive (data : Data patch count) :
+    0 < data.slope :=
+  data.boundLaws.slope_positive
+
+/-- The common radius is the finite squared-variation radius for the retained polynomial slope and seed ceiling. -/
+theorem radius_eq (data : Data patch count) :
+    data.radius = SquaredVariationRadius.squaredVariationRadius (1 / 64) (data.slope * data.seedUpper ^ 2) :=
+  data.equations.radius_eq
+
+/-- The retained common reciprocal cut radius is strictly positive. -/
+theorem radius_positive (data : Data patch count) :
+    0 < data.radius :=
+  data.boundLaws.radius_positive
 
 /-- Cache one refined source inverse polynomial and uniform reciprocal seed bounds for the original prepared parent.
 
@@ -180,14 +290,15 @@ The radius is computed from the original polynomial slope and seed ceiling and i
   let ambient := Rational.Box.symmetric 2 (by decide)
   let slope := Bounds.Box.denseLipschitzBound (HyperellipticReciprocal.polynomial curve) ambient
   let radius := SquaredVariationRadius.squaredVariationRadius (1 / 64) (slope * seedUpper ^ 2)
-  refine ⟨boundary, finishInside, source, rfl, ?_, inverseUpper, rfl, inversePositive,
-    seedUpper, rfl, seedNonnegative, ambient, rfl, slope, rfl,
-    Bounds.Box.denseLipschitzBound_pos _ _, radius, rfl,
-    SquaredVariationRadius.squaredVariationRadius_positive _ _⟩
+  refine ⟨boundary, source, ⟨inverseUpper, seedUpper, ambient, slope, radius⟩,
+    ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩,
+    ⟨finishInside, ?_, inversePositive, seedNonnegative,
+      Bounds.Box.denseLipschitzBound_pos _ _,
+      SquaredVariationRadius.squaredVariationRadius_positive _ _⟩⟩
   change ((patch.neighborhood count).base.model.refine 2).bound ≤ 1 / 256
   rw [Model.refine_bound, quarterRadius_eq_mul_pow]
   exact (Arithmetic.mul_le_mul_of_nonneg_right_direct
-    (patch.neighborhood count).base.model.bound_small (by
+    (patch.neighborhood count).base.model.bound_sixteenth (by
         decide +kernel : (0 : Coordinate) ≤ (1 / 4) ^ 2)).trans_eq (by decide +kernel)
 
 /-- Every bounded source parameter lies in the retained source inverse-model box. -/

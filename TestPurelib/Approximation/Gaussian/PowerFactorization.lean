@@ -2,11 +2,11 @@ module
 
 import Purelib.Approximation.Gaussian.Provenance.Power.Factorization
 import Purelib.Riemann.RootContinuation.SquareRootSidecar
-import Purelib.Algebra.Quadratic.Pair.Gaussian.Realization.Admission
+import Purelib.Approximation.Gaussian.Provenance.QuadraticAdmission
 meta import Purelib.Approximation.Gaussian.Provenance.Power.Factorization
 meta import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
 meta import Purelib.Riemann.RootContinuation.SquareRootSidecar
-meta import Purelib.Algebra.Quadratic.Pair.Gaussian.Realization.Admission
+meta import Purelib.Approximation.Gaussian.Provenance.QuadraticAdmission
 meta import Purelib.Data.Gaussian.Field
 meta import Purelib.Data.Rat.Fraction
 
@@ -48,10 +48,10 @@ private meta def checkExact (value expected : Canonical)
   let result := identity.rationalSquare 2 (by decide +kernel)
   unless result.2.val.value = expected do
     throw (IO.userError "split power factorization selected the wrong original exact sign")
-  unless result.1.observation.value = 4 ∧ result.1.observation.norm = 16 do
+  unless result.1.observation.inputs.value = 4 ∧ result.1.observation.budgets.norm = 16 do
     throw (IO.userError "sign selection lost its actual comparison point or norm")
-  unless result.1.observation.firstSource.nextIndex = result.1.observation.index + 1 ∧
-      result.1.observation.secondSource.nextIndex = result.1.observation.index + 1 do
+  unless result.1.observation.firstSample.source.nextIndex = result.1.observation.stage.index + 1 ∧
+      result.1.observation.secondSample.source.nextIndex = result.1.observation.stage.index + 1 do
     throw (IO.userError "sign selection did not retain both original finite sampling states")
 
 /-- Check both actual isolated owners and retain their distinct signed rational readings. -/

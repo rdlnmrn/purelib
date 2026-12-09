@@ -603,9 +603,9 @@ private def checkInterpolantEvents (first : SectionInput.Prepared input equation
     (lastMesh : SectionMesh (MeshProposal.ofSource last.flat.source)) :
     IO (PLift (firstMesh.euler = lastMesh.euler)) := do
   let comparison := SectionInput.Prepared.compareHomotopy firstMesh lastMesh
-  let shared := comparison.refinement
-  let saved := comparison.samples
-  let phases := comparison.phases
+  let shared := comparison.refinement.value
+  let saved := comparison.samples.value
+  let phases := comparison.phases.value
   let clocks := phases.clocks
   let grouped := saved.eventsAt (12 / 19)
   let .prepared _ _ earlyBuilt earlyFlat (.ready earlyMesh) := (saved.atTime (1 / 4)).checkMesh first.proper
@@ -698,8 +698,8 @@ private def checkInterpolantEvents (first : SectionInput.Prepared input equation
   checkMixedEventSupport first last saved
   checkPhaseExcision first last saved before after
   checkPhaseComponents first last saved before after
-  let chain := comparison.chain
-  let .agrees accepted := comparison.phaseCheck
+  let chain := comparison.chain.value
+  let .agrees accepted := comparison.phaseCheck.value
     | throw (IO.userError "An original midpoint mesh or event replacement was unresolved.")
   if count : phases.clocks.intervals.length = 2 then
     let earliest : Fin phases.clocks.intervals.length := ⟨0, by omega0⟩
@@ -718,8 +718,8 @@ private def checkInterpolantEvents (first : SectionInput.Prepared input equation
     unless chain.unresolvedPhases.isEmpty && chain.unresolvedEvents.isEmpty do
       throw (IO.userError "The proven chain retained unresolved original cases.")
   else throw (IO.userError "The original sphere does not retain its two original phases.")
-  let start := comparison.initial
-  let finish := comparison.terminal
+  let start := comparison.initial.value
+  let finish := comparison.terminal.value
   let .some startMesh := Samples.AtTime.MeshCheck.retain start
     | throw (IO.userError "The original common start did not prepare.")
   let .some finishMesh := Samples.AtTime.MeshCheck.retain finish
@@ -730,14 +730,14 @@ private def checkInterpolantEvents (first : SectionInput.Prepared input equation
   if changed : finishMesh.mesh.euler ≠ startMesh.mesh.euler then (changed same.symm).elim
   let .some paid := comparison.euler?
     | throw (IO.userError "The automatic original triangulation comparison did not finish.")
-  let .checked start (.cuts (.vertex _ mismatch _) search) _ := comparison.initialCheck
+  let .checked start (.cuts (.vertex _ mismatch _) search) _ := comparison.initialCheck.value
     | throw (IO.userError "The automatic check did not retain the original coarse cap and direct failure.")
   let .some ⟨plane, .compared coarse common (.aligned _)⟩ := search.acceptedCut?
     | throw (IO.userError "The automatic check did not retain the paid original cap.")
   unless mismatch.val = 0 ∧ plane.1.val = 0 ∧ plane.2 = -(1 / 2) ∧
       coarse.cut.extra + 1 = 14 ∧ common.cut.extra + 1 = 14 do
     throw (IO.userError "The coarse direct failure or actual checked original cut changed.")
-  let .checked _ (.exact _) _ := comparison.terminalCheck
+  let .checked _ (.exact _) _ := comparison.terminalCheck.value
     | throw (IO.userError "The original refined triangulation did not match the final common mesh.")
   let .cuts _ limited := start.attachOriginal first firstMesh 0
     | throw (IO.userError "A zero plane allowance did not retain the original direct failure.")

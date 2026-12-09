@@ -125,24 +125,24 @@ the local density factor identifies the original coframe variation.
 private theorem source_image_jet {curve : RationalCurve} (quarter : Quadrant) (row : Row quarter)
     (ray : Prepared curve 0 1) (position : RationalMap)
     (action : { value : Matrix (RationalFunction 2) //
-      value = Sector.Triangle.compactFrameAction row.2.2.1 })
+      value = Sector.Triangle.compactFrameAction row.pullback })
     (along : Matrix (RationalFunction 2))
     (original : along = Matrix.map
       (fun coefficient => coefficient.compose (Point.environment position)) action.val)
-    (image : Prepared.MatrixImage ray along) (second : Prepared image.2.1.curve 0 1)
+    (image : Prepared.MatrixImage ray along) (second : Prepared image.horizontal.curve 0 1)
     (imagePartials : RationalMap.FirstDerivatives)
     (imageEquations : RationalMap.FirstDerivatives.Equations
-      (RationalMap.matrixAction along image.1.val) imagePartials)
+      (RationalMap.matrixAction along image.coordinates.val) imagePartials)
     (time : Rational) (point : Point Rational) (rayDefined : curve.denominatorAt time ≠ 0)
     (positionDefined : position.Defined (⟨time, 0⟩ : Point Rational))
     (basePoint : position.eval (⟨time, 0⟩ : Point Rational) = point)
     (inside : Sector.Triangle.Contains quarter point)
-    {mapAdmitted : row.2.1.Admitted point}
-    (mapData : RationalMap.Differential row.2.1 point mapAdmitted)
-    (inverse : RationalMap.InverseDerivatives row.2.1)
+    {mapAdmitted : row.expressions.Admitted point}
+    (mapData : RationalMap.Differential row.expressions point mapAdmitted)
+    (inverse : RationalMap.InverseDerivatives row.expressions)
     (values : RationalMap.InverseDerivatives.Values inverse mapData)
-    {sourceAdmitted : row.2.2.1.source.Admitted point}
-    (sourceData : Field.Differential row.2.2.1.source point sourceAdmitted)
+    {sourceAdmitted : row.pullback.source.Admitted point}
+    (sourceData : Field.Differential row.pullback.source point sourceAdmitted)
     (connection : Connection sourceData)
     (frame : Gram.Frame sourceData.form ((density_on quarter row).parameterMap sourceData inside)
       (⟨1, 0⟩ : Point Rational))
@@ -160,23 +160,23 @@ private theorem source_image_jet {curve : RationalCurve} (quarter : Quadrant) (r
       (let first := transform (Connection.Frame.variation connection frame velocity) field
        let last := transform frame.map.matrix derivative
        (⟨first.x + last.x, first.y + last.y⟩ : Pair Rational 1)) := by
-  have coframeDefined : Matrix.RationalFunctions.Defined row.2.2.2.2.val (Point.environment point) := by
-    rewrite [row.2.2.2.2.property]
+  have coframeDefined : Matrix.RationalFunctions.Defined row.coframe (Point.environment point) := by
+    rewrite [row.coframe_eq]
     exact (density_on quarter row).frameExpressions_defined point sourceAdmitted inside
   have actionDefined : Matrix.RationalFunctions.Defined action.val (Point.environment point) := by
     rewrite [action.property]
-    exact Sector.Triangle.compactFrameAction_defined row.2.2.1 point mapAdmitted.1
+    exact Sector.Triangle.compactFrameAction_defined row.pullback point mapAdmitted.1
       (Stereographic.metric_admitted _).1
-  have identities := Sector.Triangle.compactFrameAction_identities row.2.2.1
-  rewrite [← row.2.2.2.1.property, ← row.2.2.2.2.property, ← action.property] at identities
+  have identities := Sector.Triangle.compactFrameAction_identities row.pullback
+  rewrite [← row.density_eq, ← row.coframe_eq, ← action.property] at identities
   have actual := Prepared.MatrixImage.inverse_pushforward_jet (parameter := 1)
-    ray ray.differential position row.2.2.2.2.val action.val
+    ray ray.differential position row.coframe action.val
     original image imagePartials imageEquations second time rayDefined point velocity field derivative
     positionDefined basePoint baseTangent mapAdmitted mapData inverse values coframeDefined actionDefined identities
     fieldOriginal derivativeOriginal
-  have coframeValue : Matrix.RationalFunctions.eval (Point.environment point) row.2.2.2.2.val =
+  have coframeValue : Matrix.RationalFunctions.eval (Point.environment point) row.coframe =
       frame.map.matrix := by
-    rewrite [row.2.2.2.2.property, frame.first_axis_matrix]
+    rewrite [row.coframe_eq, frame.first_axis_matrix]
     apply Matrix.ext
     · exact (congrArg (fun form : Gram Rational => form.matrix.a) sourceData.form_eq).symm
     · exact (congrArg (fun form : Gram Rational => form.matrix.b) sourceData.form_eq).symm
@@ -184,11 +184,11 @@ private theorem source_image_jet {curve : RationalCurve} (quarter : Quadrant) (r
     · exact ((density_on quarter row).parameterMap_factor sourceData inside).symm
   have variation : Matrix.add
       (Matrix.scalarScale velocity.x (Matrix.RationalFunctions.eval (Point.environment point)
-        (Matrix.map (RationalFunction.derivative 0) row.2.2.2.2.val)))
+        (Matrix.map (RationalFunction.derivative 0) row.coframe)))
       (Matrix.scalarScale velocity.y (Matrix.RationalFunctions.eval (Point.environment point)
-        (Matrix.map (RationalFunction.derivative 1) row.2.2.2.2.val))) =
+        (Matrix.map (RationalFunction.derivative 1) row.coframe))) =
       Connection.Frame.variation connection frame velocity := by
-    rewrite [row.2.2.2.2.property]
+    rewrite [row.coframe_eq]
     exact Connection.Frame.variation_of_expressions (density_on quarter row).factorization connection
       _ frame ((density_on quarter row).parameterMap_factor sourceData inside)
       ((density_on quarter row).density_defined point sourceAdmitted inside) velocity
@@ -290,8 +290,8 @@ public theorem side_ray_tangent (quarter : Quadrant) (side : Fin 3) (time : Rati
 
 /-- All three retained native and physical side pairs have their actual first and second chart jets. -/
 public theorem side_chart_jets (quarter : Quadrant) (row : Row quarter) (side : Fin 3) (time : Rational)
-    {admitted : row.2.1.Admitted ((nativeSide quarter side).2.1.chartPoint time)}
-    (data : RationalMap.Differential row.2.1 ((nativeSide quarter side).2.1.chartPoint time) admitted) :
+    {admitted : row.expressions.Admitted ((nativeSide quarter side).2.1.chartPoint time)}
+    (data : RationalMap.Differential row.expressions ((nativeSide quarter side).2.1.chartPoint time) admitted) :
     (targetSide quarter side).2.1.chartPoint time = data.image ∧
       (targetSide quarter side).2.1.chartTangent time = transform data.jacobian
         ((nativeSide quarter side).2.1.chartTangent time) ∧
@@ -301,7 +301,7 @@ public theorem side_chart_jets (quarter : Quadrant) (row : Row quarter) (side : 
           ((nativeSide quarter side).2.1.chartTangent time)
           ⟨((nativeSide quarter side).2.2.tangent time).re,
             ((nativeSide quarter side).2.2.tangent time).im⟩ := by
-  rcases row with ⟨⟨map, mapOriginal⟩, expressions, pullback, density, frame⟩
+  rcases row with ⟨map, mapOriginal, expressions, pullback, density, _, frame, _⟩
   cases mapOriginal
   have cases : ∀ side : Fin 3, side = 0 ∨ side = 1 ∨ side = 2 := by decide
   rcases cases side with rfl | rfl | rfl
@@ -317,8 +317,8 @@ public theorem side_chart_jets (quarter : Quadrant) (row : Row quarter) (side : 
 
 /-- The raw side ray and its derivative genuinely push forward the retained native velocity and acceleration. -/
 private theorem side_ray_jets (quarter : Quadrant) (row : Row quarter) (side : Fin 3) (time : Rational)
-    {admitted : row.2.1.Admitted ((nativeSide quarter side).2.1.chartPoint time)}
-    (data : RationalMap.Differential row.2.1 ((nativeSide quarter side).2.1.chartPoint time) admitted) :
+    {admitted : row.expressions.Admitted ((nativeSide quarter side).2.1.chartPoint time)}
+    (data : RationalMap.Differential row.expressions ((nativeSide quarter side).2.1.chartPoint time) admitted) :
     ((rays quarter).get (sideSlot side)).2.chartPoint time =
       transform data.jacobian ((nativeSide quarter side).2.1.chartTangent time) ∧
     (⟨((((rays quarter).get (sideSlot side)).2.differential.tangent time)).re,
@@ -381,16 +381,16 @@ private theorem side_image_jet_original (quarter : Quadrant) (side : Fin 3)
     (image : Image quarter (sideSlot side) false)
     (partials : RationalMap.FirstDerivatives)
     (equations : RationalMap.FirstDerivatives.Equations
-      (RationalMap.matrixAction ((matrices quarter).1.get (sideSlot side)) image.1.1.val) partials)
+      (RationalMap.matrixAction ((matrices quarter).1.get (sideSlot side)) image.1.coordinates.val) partials)
     (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1)
-    {mapAdmitted : (caches.2.get quarter).2.1.Admitted ((nativeSide quarter side).2.1.chartPoint time)}
-    (mapData : RationalMap.Differential (caches.2.get quarter).2.1
+    {mapAdmitted : (caches.2.get quarter).expressions.Admitted ((nativeSide quarter side).2.1.chartPoint time)}
+    (mapData : RationalMap.Differential (caches.2.get quarter).expressions
       ((nativeSide quarter side).2.1.chartPoint time) mapAdmitted)
-    (inverse : RationalMap.InverseDerivatives (caches.2.get quarter).2.1)
+    (inverse : RationalMap.InverseDerivatives (caches.2.get quarter).expressions)
     (values : RationalMap.InverseDerivatives.Values inverse mapData)
-    {sourceAdmitted : (caches.2.get quarter).2.2.1.source.Admitted
+    {sourceAdmitted : (caches.2.get quarter).pullback.source.Admitted
       ((nativeSide quarter side).2.1.chartPoint time)}
-    (sourceData : Field.Differential (caches.2.get quarter).2.2.1.source
+    (sourceData : Field.Differential (caches.2.get quarter).pullback.source
       ((nativeSide quarter side).2.1.chartPoint time) sourceAdmitted)
     (connection : Connection sourceData)
     (frame : Gram.Frame sourceData.form
@@ -445,8 +445,8 @@ then determine the frame and its directional variation.
 -/
 private theorem compact_frame_jet (quarter : Quadrant) (row : Row quarter) (point : Point Rational)
     (inside : Sector.Triangle.Contains quarter point)
-    {originalAdmitted : row.2.2.1.source.Admitted point}
-    (originalData : Field.Differential row.2.2.1.source point originalAdmitted)
+    {originalAdmitted : row.pullback.source.Admitted point}
+    (originalData : Field.Differential row.pullback.source point originalAdmitted)
     (originalConnection : Connection originalData)
     (originalFrame : Gram.Frame originalData.form
       ((density_on quarter row).parameterMap originalData inside) (⟨1, 0⟩ : Point Rational))
@@ -460,7 +460,7 @@ private theorem compact_frame_jet (quarter : Quadrant) (row : Row quarter) (poin
       Connection.Frame.variation originalConnection originalFrame velocity =
         Connection.Frame.variation connection frame velocity := by
   have identities := compact_identities quarter row
-  have metric : row.2.2.1.source.formAt point = (compactMetrics.get quarter).formAt point := by
+  have metric : row.pullback.source.formAt point = (compactMetrics.get quarter).formAt point := by
     apply Gram.eq_of_matrix_eq
     exact Matrix.ext (identities.1.eval _ originalAdmitted.1.1 sourceAdmitted.1.1)
       (identities.2.1.eval _ originalAdmitted.1.2.1 sourceAdmitted.1.2.1)
@@ -524,12 +524,12 @@ public theorem side_image_jet (quarter : Quadrant) (side : Fin 3)
     (image : Image quarter (sideSlot side) false)
     (partials : RationalMap.FirstDerivatives)
     (equations : RationalMap.FirstDerivatives.Equations
-      (RationalMap.matrixAction ((matrices quarter).1.get (sideSlot side)) image.1.1.val) partials)
+      (RationalMap.matrixAction ((matrices quarter).1.get (sideSlot side)) image.1.coordinates.val) partials)
     (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1)
-    {mapAdmitted : (caches.2.get quarter).2.1.Admitted ((nativeSide quarter side).2.1.chartPoint time)}
-    (mapData : RationalMap.Differential (caches.2.get quarter).2.1
+    {mapAdmitted : (caches.2.get quarter).expressions.Admitted ((nativeSide quarter side).2.1.chartPoint time)}
+    (mapData : RationalMap.Differential (caches.2.get quarter).expressions
       ((nativeSide quarter side).2.1.chartPoint time) mapAdmitted)
-    (inverse : RationalMap.InverseDerivatives (caches.2.get quarter).2.1)
+    (inverse : RationalMap.InverseDerivatives (caches.2.get quarter).expressions)
     (values : RationalMap.InverseDerivatives.Values inverse mapData)
     {sourceAdmitted : (compactMetrics.get quarter).Admitted ((nativeSide quarter side).2.1.chartPoint time)}
     (sourceData : Field.Differential (compactMetrics.get quarter)
@@ -551,8 +551,8 @@ public theorem side_image_jet (quarter : Quadrant) (side : Fin 3)
   let row := caches.2.get quarter
   let point := (nativeSide quarter side).2.1.chartPoint time
   have inside := native_side_inside quarter side time lower upper
-  let originalAdmitted := row.2.2.1.source_admitted mapData (metric_admitted mapData.image)
-  let originalPartials := Field.Expressions.ofMetric row.2.2.1.source
+  let originalAdmitted := row.pullback.source_admitted mapData (metric_admitted mapData.image)
+  let originalPartials := Field.Expressions.ofMetric row.pullback.source
   let originalData := Field.Differential.ofPoint originalPartials point originalAdmitted
   let originalConnection := Connection.ofDifferential originalData
   let originalFrame := (density_on quarter row).frame originalData inside
@@ -581,7 +581,7 @@ private theorem native_coefficient_zero_original (quarter : Quadrant) (row : Row
       ⟨(source.tangent time).re, (source.tangent time).im⟩
       ⟨(source.tangent time).re, (source.tangent time).im⟩
       ⟨(sourceAcceleration.tangent time).re, (sourceAcceleration.tangent time).im⟩ = 0 := by
-  rcases row with ⟨⟨map, mapOriginal⟩, expressions, pullback, ⟨density, densityOriginal⟩, frame⟩
+  rcases row with ⟨map, mapOriginal, expressions, pullback, density, densityOriginal, frame, _⟩
   cases mapOriginal
   let mapDomains (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :=
     Sector.Triangle.toSector_admitted quarter expressions _ (inside time lower upper)
@@ -616,7 +616,7 @@ private theorem native_coefficient_zero (quarter : Quadrant) (row : Row quarter)
       ⟨(source.tangent time).re, (source.tangent time).im⟩
       ⟨(source.tangent time).re, (source.tangent time).im⟩
       ⟨(sourceAcceleration.tangent time).re, (sourceAcceleration.tangent time).im⟩ = 0 := by
-  let originalPartials := Field.Expressions.ofMetric row.2.2.1.source
+  let originalPartials := Field.Expressions.ofMetric row.pullback.source
   let originalBanks : OriginalSourceExpressions quarter row :=
     ⟨originalPartials, Connection.Expressions.ofPartials originalPartials⟩
   have zero := native_coefficient_zero_original quarter row originalBanks side original
@@ -652,8 +652,8 @@ public theorem native_side_zero (quarter : Quadrant) (side : Fin 3) (time : Rati
 /-- The genuine native side velocity is nonzero by its retained physical ray and original clearance. -/
 public theorem native_side_nonzero (quarter : Quadrant) (side : Fin 3) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1)
-    {admitted : (caches.2.get quarter).2.1.Admitted ((nativeSide quarter side).2.1.chartPoint time)}
-    (data : RationalMap.Differential (caches.2.get quarter).2.1
+    {admitted : (caches.2.get quarter).expressions.Admitted ((nativeSide quarter side).2.1.chartPoint time)}
+    (data : RationalMap.Differential (caches.2.get quarter).expressions
       ((nativeSide quarter side).2.1.chartPoint time) admitted) :
     (nativeSide quarter side).2.1.differential.tangent time ≠ 0 := by
   have positive := (rawFloor_positive quarter (sideSlot side)).trans_le
@@ -682,12 +682,12 @@ private theorem side_angular_coefficient (quarter : Quadrant) (side : Fin 3)
     (image : Image quarter (sideSlot side) false)
     (partials : RationalMap.FirstDerivatives)
     (equations : RationalMap.FirstDerivatives.Equations
-      (RationalMap.matrixAction ((matrices quarter).1.get (sideSlot side)) image.1.1.val) partials)
+      (RationalMap.matrixAction ((matrices quarter).1.get (sideSlot side)) image.1.coordinates.val) partials)
     (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1)
-    {mapAdmitted : (caches.2.get quarter).2.1.Admitted ((nativeSide quarter side).2.1.chartPoint time)}
-    (mapData : RationalMap.Differential (caches.2.get quarter).2.1
+    {mapAdmitted : (caches.2.get quarter).expressions.Admitted ((nativeSide quarter side).2.1.chartPoint time)}
+    (mapData : RationalMap.Differential (caches.2.get quarter).expressions
       ((nativeSide quarter side).2.1.chartPoint time) mapAdmitted)
-    (inverse : RationalMap.InverseDerivatives (caches.2.get quarter).2.1)
+    (inverse : RationalMap.InverseDerivatives (caches.2.get quarter).expressions)
     (values : RationalMap.InverseDerivatives.Values inverse mapData)
     {sourceAdmitted : (compactMetrics.get quarter).Admitted
       ((nativeSide quarter side).2.1.chartPoint time)}
@@ -741,11 +741,11 @@ private theorem side_angular_program_admitted (quarter : Quadrant)
     (images : DependentVector (fun index : Fin 6 => Image quarter index false))
     (scans : DependentVector (fun index : Fin 6 => Comparison (images.get index).2.edge 1))
     (sources : AngularSources quarter images scans) (side : Fin 3)
-    (inverse : RationalMap.InverseDerivatives (caches.2.get quarter).2.1)
+    (inverse : RationalMap.InverseDerivatives (caches.2.get quarter).expressions)
     (partials : RationalMap.FirstDerivatives)
     (equations : RationalMap.FirstDerivatives.Equations
       (RationalMap.matrixAction ((matrices quarter).1.get (sideSlot side))
-        (images.get (sideSlot side)).1.1.val) partials)
+        (images.get (sideSlot side)).1.coordinates.val) partials)
     {curvature : Metric.Curvature.Expressions (sourceExpressions.get quarter).2}
     (scaled : Connection.Scaled curvature (compact_density_on quarter).factorization) :
     (imageAngularProgram quarter images scans sources (sideSlot side)).Admits
@@ -757,7 +757,7 @@ private theorem side_angular_program_admitted (quarter : Quadrant)
   let point := (nativeSide quarter side).2.1.chartPoint time
   have inside := native_side_inside quarter side time lower upper
   let mapDomain := row_admitted quarter row point inside
-  let mapData := RationalMap.Differential.ofPoint row.2.1 point mapDomain
+  let mapData := RationalMap.Differential.ofPoint row.expressions point mapDomain
   let sourceDomain := compact_admitted quarter row point inside
   let actual := Connection.Values.ofExpressions (sourceExpressions.get quarter).2 point sourceDomain
   let frame := (compact_density_on quarter).frame actual.data inside
@@ -777,11 +777,11 @@ private def side_angular_connection (quarter : Quadrant)
     (images : DependentVector (fun index : Fin 6 => Image quarter index false))
     (scans : DependentVector (fun index : Fin 6 => Comparison (images.get index).2.edge 1))
     (sources : AngularSources quarter images scans) (side : Fin 3)
-    (inverse : RationalMap.InverseDerivatives (caches.2.get quarter).2.1)
+    (inverse : RationalMap.InverseDerivatives (caches.2.get quarter).expressions)
     (partials : RationalMap.FirstDerivatives)
     (equations : RationalMap.FirstDerivatives.Equations
       (RationalMap.matrixAction ((matrices quarter).1.get (sideSlot side))
-        (images.get (sideSlot side)).1.1.val) partials)
+        (images.get (sideSlot side)).1.coordinates.val) partials)
     {curvature : Metric.Curvature.Expressions (sourceExpressions.get quarter).2}
     (scaled : Connection.Scaled curvature (compact_density_on quarter).factorization)
     (connectionProgram : RefinementProgram) (connectionObservation : connectionProgram.Observation)
@@ -954,9 +954,9 @@ private theorem exterior_image_jet (quarter : Quadrant) (side : Fin 3)
     rewrite [terminal.2.1] at value
     exact value
   have formal := actual.1.tangent ray.differential
-    (RationalMap.FirstDerivatives.ofMap (RationalMap.matrixAction along actual.1.1.val))
+    (RationalMap.FirstDerivatives.ofMap (RationalMap.matrixAction along actual.1.coordinates.val))
     (RationalMap.FirstDerivatives.ofMap_equations _) time (ray_defined quarter index time) current.1
-  change (⟨(actual.1.2.2.tangent time).re, (actual.1.2.2.tangent time).im⟩ : Point Rational) =
+  change (⟨(actual.1.differential.tangent time).re, (actual.1.differential.tangent time).im⟩ : Point Rational) =
     (let first := transform (Matrix.RationalFunctions.eval (Point.environment (⟨time, 0⟩ : Point Rational))
           (Matrix.map (Purelib.RationalFunctions.Multivariate.RationalFunction.derivative 0) along))
         (ray.chartPoint time)
@@ -966,7 +966,7 @@ private theorem exterior_image_jet (quarter : Quadrant) (side : Fin 3)
   dsimp only at formal
   rewrite [current.2.1, current.2.2] at formal
   have same := (actual.2.differential.tangent_readback time).trans
-    (actual.1.2.2.tangent_readback time).symm
+    (actual.1.differential.tangent_readback time).symm
   have jet : actual.2.chartTangent time = transform matrix (ray.chartTangent time) := by
     change (⟨(actual.2.differential.tangent time).re, (actual.2.differential.tangent time).im⟩ : Point Rational) = _
     rewrite [same]
@@ -1014,13 +1014,13 @@ private theorem exterior_image_coefficient (quarter : Quadrant) (side : Fin 3)
   let row := caches.2.get quarter
   let ray := ((rays quarter).get index).2
   let point := ((positionMaps quarter).1.get index).eval (⟨0, 0⟩ : Point Rational)
-  let phase : Pair Rational 1 := ⟨((row.2.1.first.get 0).get 0).eval (Point.environment point),
-    ((row.2.1.first.get 0).get 1).eval (Point.environment point)⟩
-  let amount := row.2.2.1.source.xx.eval (Point.environment point)
+  let phase : Pair Rational 1 := ⟨((row.expressions.first.get 0).get 0).eval (Point.environment point),
+    ((row.expressions.first.get 0).get 1).eval (Point.environment point)⟩
+  let amount := row.pullback.source.xx.eval (Point.environment point)
   have products (parameter : Rational) (parameterLower : 0 ≤ parameter) (parameterUpper : parameter ≤ 1) :
       0 < amount ∧ phase * actual.2.position 1 parameter = Pair.scale amount (ray.position 1 parameter) := by
     have original := image_product quarter index actual parameter parameterLower parameterUpper
-    change 0 < row.2.2.1.source.xx.eval
+    change 0 < row.pullback.source.xx.eval
       (Point.environment (((positionMaps quarter).1.get index).eval (⟨parameter, 0⟩ : Point Rational))) ∧ _ at original
     rewrite [exterior_position quarter side parameter] at original
     exact original
@@ -1221,11 +1221,11 @@ private def native_side_compared (quarter : Quadrant)
     (images : DependentVector (fun index : Fin 6 => Image quarter index false))
     (scans : DependentVector (fun index : Fin 6 => Comparison (images.get index).2.edge 1))
     (sources : AngularSources quarter images scans) (side : Fin 3)
-    (inverse : RationalMap.InverseDerivatives (caches.2.get quarter).2.1)
+    (inverse : RationalMap.InverseDerivatives (caches.2.get quarter).expressions)
     (partials : RationalMap.FirstDerivatives)
     (equations : RationalMap.FirstDerivatives.Equations
       (RationalMap.matrixAction ((matrices quarter).1.get (sideSlot side))
-        (images.get (sideSlot side)).1.1.val) partials) :
+        (images.get (sideSlot side)).1.coordinates.val) partials) :
     NamedEquivalent PhysicalSources.Intrinsic.zeroObserved.output.name
       (CoherentNamed.add (imageAngularObservation quarter images scans sources (sideSlot side)).output
         (connectionObservation quarter side).output).name :=
@@ -1258,10 +1258,10 @@ public def prepareNativeSideComparisons (quarter : Quadrant)
   match cached with
   | some retained => retained
   | none =>
-    let inverse := RationalMap.InverseDerivatives.ofExpressions (caches.2.get quarter).2.1
+    let inverse := RationalMap.InverseDerivatives.ofExpressions (caches.2.get quarter).expressions
     let partials := DependentVector.ofFn fun side : Fin 3 => RationalMap.FirstDerivatives.ofMap
       (RationalMap.matrixAction ((matrices quarter).1.get (sideSlot side))
-        (images.get (sideSlot side)).1.1.val)
+        (images.get (sideSlot side)).1.coordinates.val)
     .ofFn fun side => native_side_compared quarter images scans sources side inverse (partials.get side) (by
       rewrite [DependentVector.ofFn_get]
       exact RationalMap.FirstDerivatives.ofMap_equations _)

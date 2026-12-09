@@ -98,9 +98,9 @@ private theorem target_word : CoframeSources.rawWord.flatMap (fun position => ta
   Aggregate.target_word
 
 /-- The same saved forward raw fold is the actual singleton-row whole output. -/
-private theorem source_fold : forwardFolds.1 = Sum.sumList
+private theorem source_fold : forwardFolds.value = Sum.sumList
     ((CoframeSources.rawWord.flatMap fun position => sourceRows.get position).map head) :=
-  forwardFolds.2.2.property.1.trans
+  forwardFolds.value_eq.trans
     (congrArg (fun word : List (Fin 3) => Sum.sumList (word.map head)) source_word.symm)
 
 /-- The same saved canonical cell fold is the actual retained target-row whole output. -/
@@ -110,28 +110,28 @@ private theorem target_fold : folds.1 = Sum.sumList
 
 /-- Only the absent whole row-sewing payment is constructed, using all complete original row factors. -/
 private def flattened := Sum.flatMap_ofObservations sourceRows targetRows head Canonical.head rows
-  CoframeSources.rawWord forwardFolds.1 folds.1 source_fold target_fold
+  CoframeSources.rawWord forwardFolds.value folds.1 source_fold target_fold
 
 /-- The complete new sewing tuple uses the exact retained row bank and supplied old whole folds. -/
 private theorem flattened_factory : flattened =
     Sum.flatMap_ofObservations sourceRows targetRows head Canonical.head rows
-      CoframeSources.rawWord forwardFolds.1 folds.1 source_fold target_fold := by rfl
+      CoframeSources.rawWord forwardFolds.value folds.1 source_fold target_fold := by rfl
 
 /-- Both whole operands are the same original cached folds supplied to the row-sewing constructor. -/
-private theorem flattened_original : flattened.1 = forwardFolds.1 ∧ flattened.2.1 = folds.1 :=
+private theorem flattened_original : flattened.first = forwardFolds.value ∧ flattened.last = folds.1 :=
   Sum.flatMap_ofObservations_original ..
 
 /-- Paid partition factors attach the actual three raw programmes to their original retained canonical cell fold. -/
-public def cellsCompared : NamedEquivalent forwardFolds.1.name folds.1.name :=
+public def cellsCompared : NamedEquivalent forwardFolds.value.name folds.1.name :=
   Eq.mp (congrArg₂ (fun first last : CoherentNamed => NamedEquivalent first.name last.name)
-    flattened_original.1 flattened_original.2) flattened.2.2.val
+    flattened_original.1 flattened_original.2) flattened.comparison
 
 /-- The original endpoint Reading pays both saved endpoint terms before yielding the same period.
 
 Its signed count is the independently proved original crossing count one.
 -/
 @[expose]
-public def sourcePeriod : NamedEquivalent forwardFolds.1.name period.1.name := cellsCompared.trans endpointPeriod
+public def sourcePeriod : NamedEquivalent forwardFolds.value.name period.1.name := cellsCompared.trans endpointPeriod
 
 /-- The complete source-period comparison preserves the exact new sewing then old endpoint-payment association. -/
 private theorem source_period_original : sourcePeriod = cellsCompared.trans endpointPeriod := by rfl

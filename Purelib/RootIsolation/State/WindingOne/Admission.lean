@@ -352,35 +352,112 @@ structure Pending (p : CoefficientPolynomial) (ambient proposed : Box) (data : D
 constructive_injectivity Pending
 
 set_option genInjectivity false in
-/-- One exact checked state and the actual original finite work that admitted it. -/
-structure Accepted (p : CoefficientPolynomial) (ambient proposed : Box) (data : Data) (budget : Nat) where
-  /-- The same original positive preprocessing and multiplicity decomposition. -/
-  preprocessing : Dense.Gaussian.Squarefree.Decomposition.Compute.PositivePreprocessing p
-  /-- The actual original probe scan. -/ probes : ProbeScan p proposed data.probes budget
+/-- Probe-scan, side-scan, fuel-budget and cofactor-extraction laws for an admitted winding-one box. -/
+structure AcceptedScanLaws (p : CoefficientPolynomial) (proposed : Box) (data : Data) (budget : Nat)
+    (probes : ProbeScan p proposed data.probes budget)
+    (sides : SideScan p proposed data Side.all (budget - probes.used))
+    (certificates : Certificates p proposed Side.all) : Prop where
   /-- The same original finite probe procedure was used. -/
   probes_eq : probes = ProbeScan.run p proposed data.probes budget
-  /-- The actual original side scan on the remaining budget. -/
-  sides : SideScan p proposed data Side.all (budget - probes.used)
   /-- The same original finite side procedure was used. -/
   sides_eq : sides = SideScan.run p proposed data Side.all (budget - probes.used)
   /-- The actual probe, side and final winding work respects the original budget. -/
   work_le : probes.used + sides.used + 1 ≤ budget
-  /-- The same actual completely checked original side cofactors. -/
-  certificates : Certificates p proposed Side.all
   /-- The side cache is read from the same actual successful finite scan. -/
   certificates_eq : sides.certificates = some certificates
-  /-- The checked original box is proper. -/ proper : proposed.Proper
-  /-- The checked original box refines its ambient. -/ inside : proposed.Refines ambient
-  /-- The actual computed original winding. -/ winding : Int
+
+set_option genInjectivity false in
+/-- Geometry, winding-four and admitted-state provenance laws for an admitted winding-one box. -/
+structure AcceptedStateLaws (p : CoefficientPolynomial) (ambient proposed : Box)
+    (certificates : Certificates p proposed Side.all) (winding : Int)
+    (state : Basic.WindingOneState p ambient) : Prop where
+  /-- The checked original box is proper. -/
+  proper : proposed.Proper
+  /-- The checked original box refines its ambient. -/
+  inside : proposed.Refines ambient
   /-- This integer is computed from the same original polynomial and box. -/
   winding_eq : winding = Winding.Box.Basic.quadrupledBoxWinding p proposed
-  /-- That actual winding meets the winding-one contract. -/ four : winding = 4
-  /-- The exact original state admitted by those checks. -/ state : Basic.WindingOneState p ambient
+  /-- That actual winding meets the winding-one contract. -/
+  four : winding = 4
   /-- This state consumes precisely the same checked geometry, cofactor bank and winding. -/
   state_eq : state = fromCertificates proper inside certificates (winding_eq.symm.trans four)
-  /-- No different proposed box is substituted. -/ box_eq : state.box = proposed
+  /-- No different proposed box is substituted. -/
+  box_eq : state.box = proposed
+
+set_option genInjectivity false in
+/-- One exact checked state and the actual original finite work that admitted it. -/
+structure Accepted (p : CoefficientPolynomial) (ambient proposed : Box) (data : Data) (budget : Nat) where
+  /-- The same original positive preprocessing and multiplicity decomposition. -/
+  preprocessing : Dense.Gaussian.Squarefree.Decomposition.Compute.PositivePreprocessing p
+  /-- The actual original probe scan. -/
+  probes : ProbeScan p proposed data.probes budget
+  /-- The actual original side scan on the remaining budget. -/
+  sides : SideScan p proposed data Side.all (budget - probes.used)
+  /-- The same actual completely checked original side cofactors. -/
+  certificates : Certificates p proposed Side.all
+  /-- The actual computed original winding. -/
+  winding : Int
+  /-- The exact original state admitted by those checks. -/
+  state : Basic.WindingOneState p ambient
+  /-- Probe-scan, side-scan, fuel-budget and cofactor-extraction laws. -/
+  scanLaws : AcceptedScanLaws p proposed data budget probes sides certificates
+  /-- Geometry, winding-four and admitted-state provenance laws. -/
+  stateLaws : AcceptedStateLaws p ambient proposed certificates winding state
 
 constructive_injectivity Accepted
+
+namespace Accepted
+
+variable {p : CoefficientPolynomial} {ambient proposed : Box} {data : Data} {budget : Nat}
+
+/-- The same original finite probe procedure was used. -/
+theorem probes_eq (result : Accepted p ambient proposed data budget) :
+    result.probes = ProbeScan.run p proposed data.probes budget :=
+  result.scanLaws.probes_eq
+
+/-- The same original finite side procedure was used. -/
+theorem sides_eq (result : Accepted p ambient proposed data budget) :
+    result.sides = SideScan.run p proposed data Side.all (budget - result.probes.used) :=
+  result.scanLaws.sides_eq
+
+/-- The actual probe, side and final winding work respects the original budget. -/
+theorem work_le (result : Accepted p ambient proposed data budget) :
+    result.probes.used + result.sides.used + 1 ≤ budget :=
+  result.scanLaws.work_le
+
+/-- The side cache is read from the same actual successful finite scan. -/
+theorem certificates_eq (result : Accepted p ambient proposed data budget) :
+    result.sides.certificates = some result.certificates :=
+  result.scanLaws.certificates_eq
+
+/-- The checked original box is proper. -/
+theorem proper (result : Accepted p ambient proposed data budget) : proposed.Proper :=
+  result.stateLaws.proper
+
+/-- The checked original box refines its ambient. -/
+theorem inside (result : Accepted p ambient proposed data budget) : proposed.Refines ambient :=
+  result.stateLaws.inside
+
+/-- This integer is computed from the same original polynomial and box. -/
+theorem winding_eq (result : Accepted p ambient proposed data budget) :
+    result.winding = Winding.Box.Basic.quadrupledBoxWinding p proposed :=
+  result.stateLaws.winding_eq
+
+/-- That actual winding meets the winding-one contract. -/
+theorem four (result : Accepted p ambient proposed data budget) : result.winding = 4 :=
+  result.stateLaws.four
+
+/-- This state consumes precisely the same checked geometry, cofactor bank and winding. -/
+theorem state_eq (result : Accepted p ambient proposed data budget) :
+    result.state = fromCertificates result.proper result.inside result.certificates
+      (result.winding_eq.symm.trans result.four) :=
+  result.stateLaws.state_eq
+
+/-- No different proposed box is substituted. -/
+theorem box_eq (result : Accepted p ambient proposed data budget) : result.state.box = proposed :=
+  result.stateLaws.box_eq
+
+end Accepted
 
 set_option genInjectivity false in
 /-- Exact coefficient classification, checked winding-one admission, witnessed failure or finite inconclusivity. -/
@@ -434,9 +511,25 @@ winding different from four rejects only this winding-one contract.
                   let actual := Winding.Box.Basic.quadrupledBoxWinding p proposed
                   if four : actual = 4 then
                     let state := fromCertificates proper inside certificates four
-                    .accepted ⟨preprocessing, probes, rfl, sides, rfl, Nat.succ_le_of_lt windingFuel,
-                      certificates, certificatesEq, proper, inside,
-                      actual, rfl, four, state, rfl, fromCertificates_box proper inside certificates four⟩
+                    .accepted
+                      { preprocessing := preprocessing
+                        probes := probes
+                        sides := sides
+                        certificates := certificates
+                        winding := actual
+                        state := state
+                        scanLaws :=
+                          { probes_eq := rfl
+                            sides_eq := rfl
+                            work_le := Nat.succ_le_of_lt windingFuel
+                            certificates_eq := certificatesEq }
+                        stateLaws :=
+                          { proper := proper
+                            inside := inside
+                            winding_eq := rfl
+                            four := four
+                            state_eq := rfl
+                            box_eq := fromCertificates_box proper inside certificates four } }
                   else .invalid preprocessing (.winding actual rfl four)
                 else .pending ⟨preprocessing, probes, rfl, sides, rfl, .winding windingFuel⟩
             else .pending ⟨preprocessing, probes, rfl, sides, rfl, .probes probesFinished⟩

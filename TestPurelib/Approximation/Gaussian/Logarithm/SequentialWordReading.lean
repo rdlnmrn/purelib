@@ -26,13 +26,13 @@ variable {curve : RationalCurve} {Step : BranchAt curve → BranchAt curve → T
   {start stop : Rational} (prepared : Turning.Prepared curve start stop)
   (whole : Winding.Comparison prepared.edge 1)
   (word : Word.Oriented prepared.differential initialPath.terminal targets)
-  {strict : ∀ index, (word.sourceIndex index).1 ≠ (word.targetIndex index).1 →
+  {strict : ∀ index, (word.sourceIndex index).time ≠ (word.targetIndex index).time →
     Cell.Oriented.Strict (word.step index)}
-  {sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).1}
-  {targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).1}
+  {sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).time}
+  {targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).time}
   (bank : RestrictionBank prepared whole word strict sourceInside targetInside)
-  (firstEdge : initialPath.terminal.1 = prepared.edge.start)
-  (lastEdge : (terminal word).1 = prepared.edge.stop)
+  (firstEdge : initialPath.terminal.time = prepared.edge.start)
+  (lastEdge : (terminal word).time = prepared.edge.stop)
   (step : Step initialPath.terminal (terminal word)) (included : Included (terminal word))
   (pathOriginal : pathSource step = word.primitive)
   (firstPotential lastPotential period : CoherentNamed)

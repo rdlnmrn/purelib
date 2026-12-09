@@ -21,7 +21,6 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.PhysicalSources.Affine
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.PhysicalSources.Side
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.PhysicalSources.Normalized
 
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Scale
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint.Observation
@@ -35,11 +34,8 @@ public import Purelib.Integration.Program.Comparison
 import Purelib.Approximation.Gaussian.Geometric
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Polynomial.Multivariate.Sparse
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
-import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 import Purelib.Algebra.Quadratic.Pair.Basic

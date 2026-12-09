@@ -3,7 +3,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.List.Map
-import Purelib.Integration.Partition.Interval
+import Purelib.Data.Rat.Interval.Partition
 import Purelib.Integration.Partition.Unit.Basic
 public import Purelib.Integration.Partition.Unit.Common
 public import Purelib.Integration.Polynomial.Gaussian.Partition.Child

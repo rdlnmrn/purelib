@@ -24,7 +24,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Integration.PreparedRefinementMovement
@@ -280,6 +279,20 @@ theorem ControlledParents.acquire_get
         exact ih proper.2 next
 
 set_option genInjectivity false in
+/-- Movement-mass readback, coefficient-target accuracy and minimum-index laws for `ControlledSumRequest`. -/
+structure ControlledSumRequestLaws (parents : List (CenteredEdge curve differential)) (count : Nat)
+    (target : Coordinate) (base : PrimitiveSumRequest parents count target)
+    (mass coefficientTarget : Coordinate) (minimumIndex : Nat) : Prop where
+  /-- Exact equality between the cache and original parent movement mass. -/
+  mass_eq : mass = movementMass parents
+  /-- The coefficient target is half the original target divided by mass plus one. -/
+  coefficientTarget_eq : coefficientTarget = (target / 2) / (mass + 1)
+  /-- The retained sum request coefficient maximum is strictly below its original mass-based target. -/
+  coefficient_accurate : coefficientMaximum base.requests < coefficientTarget
+  /-- Every retained original request meets the stored minimum index. -/
+  indices_ge : IndicesAbove minimumIndex base.requests
+
+set_option genInjectivity false in
 /-- An original primitive-sum request with cached movement mass and a controlled polynomial-error floor.
 
 The coefficient target is exactly half the original target divided by mass plus one; all retained parent requests also
@@ -287,21 +300,78 @@ satisfy the stored minimum index. -/
 structure ControlledSumRequest (parents : List (CenteredEdge curve differential)) (count : Nat) (target : Coordinate)
   extends
     PrimitiveSumRequest parents count target where
-  /-- The cached movement mass of the original parents. -/ mass : Coordinate
-  /-- Exact equality between the cache and original parent movement mass. -/ mass_eq : mass = movementMass parents
-  /-- The retained coefficient accuracy target. -/ coefficientTarget : Coordinate
-  /-- The coefficient target is half the original target divided by mass plus one. -/ coefficientTarget_eq :
-    coefficientTarget = (target / 2) / (mass + 1)
-  /-- The retained sum request coefficient maximum is strictly below its original mass-based target. -/
-    coefficient_accurate : coefficientMaximum requests < coefficientTarget
-  /-- The original requested lower bound on all retained primitive indices. -/ minimumIndex : Nat
-  /-- Every retained original request meets the stored minimum index. -/ indices_ge : IndicesAbove minimumIndex requests
+  /-- The cached movement mass of the original parents. -/
+  mass : Coordinate
+  /-- The retained coefficient accuracy target. -/
+  coefficientTarget : Coordinate
+  /-- The original requested lower bound on all retained primitive indices. -/
+  minimumIndex : Nat
+  /-- Movement-mass readback, coefficient-target accuracy and minimum-index laws. -/
+  laws : ControlledSumRequestLaws parents count target toPrimitiveSumRequest mass coefficientTarget minimumIndex
 
 constructive_injectivity ControlledSumRequest
 
 namespace ControlledSumRequest
 
 variable {parents : List (CenteredEdge curve differential)} {target : Coordinate}
+
+/-- Exact equality between the cache and original parent movement mass. -/
+theorem mass_eq (request : ControlledSumRequest parents count target) :
+    request.mass = movementMass parents :=
+  request.laws.mass_eq
+
+/-- The coefficient target is half the original target divided by mass plus one. -/
+theorem coefficientTarget_eq (request : ControlledSumRequest parents count target) :
+    request.coefficientTarget = (target / 2) / (request.mass + 1) :=
+  request.laws.coefficientTarget_eq
+
+/-- The retained sum request coefficient maximum is strictly below its original mass-based target. -/
+theorem coefficient_accurate (request : ControlledSumRequest parents count target) :
+    coefficientMaximum request.requests < request.coefficientTarget :=
+  request.laws.coefficient_accurate
+
+/-- Every retained original request meets the stored minimum index. -/
+theorem indices_ge (request : ControlledSumRequest parents count target) :
+    IndicesAbove request.minimumIndex request.requests :=
+  request.laws.indices_ge
+
+/-- The cached exact original child-block refinement. -/
+abbrev blocks (request : ControlledSumRequest parents count target) :=
+  request.toPrimitiveSumRequest.blocks
+
+/-- The child-block cache equals the readback of the retained original request bank. -/
+theorem blocks_eq (request : ControlledSumRequest parents count target) :
+    request.blocks = request.requests.blocks :=
+  request.toPrimitiveSumRequest.blocks_eq
+
+/-- The cached ordered original primitive increments. -/
+abbrev increments (request : ControlledSumRequest parents count target) :=
+  request.toPrimitiveSumRequest.increments
+
+/-- The increment cache equals the exact retained request-bank readback. -/
+theorem increments_eq (request : ControlledSumRequest parents count target) :
+    request.increments = request.requests.increments :=
+  request.toPrimitiveSumRequest.increments_eq
+
+/-- The cached finite sum of the original retained increments. -/
+abbrev primitiveSum (request : ControlledSumRequest parents count target) :=
+  request.toPrimitiveSumRequest.primitiveSum
+
+/-- The sum cache equals the exact finite Gaussian sum of stored increments. -/
+theorem primitiveSum_eq (request : ControlledSumRequest parents count target) :
+    request.primitiveSum = Data.Gaussian.Norm.Sum.Basic.gaussianSum request.increments :=
+  request.toPrimitiveSumRequest.primitiveSum_eq
+
+/-- The cached integral of the exact retained flattened child models. -/
+abbrev integralSample (request : ControlledSumRequest parents count target) :=
+  request.toPrimitiveSumRequest.integralSample
+
+/-- The integral cache equals the original path integral of the stored child-block refinement. -/
+theorem integralSample_eq (request : ControlledSumRequest parents count target) :
+    request.integralSample =
+      (Integration.Polynomial.Gaussian.Path.Basic.PathModel.mk
+        (request.blocks.children.map CenteredEdge.model)).integralSample :=
+  request.toPrimitiveSumRequest.integralSample_eq
 
 open Purelib.Approximation.Rational in
 open Purelib.Curves.Hyperelliptic.Integration in
@@ -325,12 +395,13 @@ indices are retained in the exact acquired request family. -/
   let result := PrimitiveSumRequest.ofRequests parents target positive controlled.requests
   exact { toPrimitiveSumRequest := result
           mass := mass
-          mass_eq := rfl
           coefficientTarget := coefficientTarget
-          coefficientTarget_eq := rfl
-          coefficient_accurate := controlled.coefficient_accurate
           minimumIndex := minimumIndex
-          indices_ge := controlled.indices_ge }
+          laws :=
+            { mass_eq := rfl
+              coefficientTarget_eq := rfl
+              coefficient_accurate := controlled.coefficient_accurate
+              indices_ge := controlled.indices_ge } }
 
 open Purelib.Approximation.Rational in
 open Purelib.Curves.Hyperelliptic.Integration in

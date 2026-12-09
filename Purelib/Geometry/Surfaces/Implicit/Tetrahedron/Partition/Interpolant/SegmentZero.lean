@@ -31,16 +31,10 @@ variable {box : Box} {partition : box.Partition} {equation : Sparse Rational 3}
   {split : SegmentSplit partition first last domain} {proper : box.Proper}
 
 set_option genInjectivity false in
-/-- An exact interpolant zero on the first bracketing occurrence of a retained segment split.
-
-The endpoint observations and the root location use the original indexed
-tetrahedron. Earlier interval upper endpoints have strict negative readings.
-The right endpoint of the selected interval can itself be the zero.
--/
-public structure SegmentZero (volume : SectionVolume equation partition)
-    (split : SegmentSplit partition first last domain) (proper : box.Proper) where
-  /-- The original occurrence of the bracketing interval. -/
-  occurrence : Fin split.clocks.intervals.length
+/-- Retained affine endpoint readings and sign change on one bracketing piece of a segment split. -/
+public structure SegmentBracket (volume : SectionVolume equation partition)
+    (split : SegmentSplit partition first last domain) (proper : box.Proper)
+    (occurrence : Fin split.clocks.intervals.length) where
   /-- The sampled affine reading at the selected interval's lower clock. -/
   lowerValue : Rational
   /-- The sampled affine reading at the selected interval's upper clock. -/
@@ -55,6 +49,20 @@ public structure SegmentZero (volume : SectionVolume equation partition)
   negative : lowerValue < 0
   /-- The upper endpoint is nonnegative. -/
   nonnegative : 0 ≤ upperValue
+
+set_option genInjectivity false in
+/-- An exact interpolant zero on the first bracketing occurrence of a retained segment split.
+
+The endpoint observations and the root location use the original indexed
+tetrahedron. Earlier interval upper endpoints have strict negative readings.
+The right endpoint of the selected interval can itself be the zero.
+-/
+public structure SegmentZero (volume : SectionVolume equation partition)
+    (split : SegmentSplit partition first last domain) (proper : box.Proper) where
+  /-- The original occurrence of the bracketing interval. -/
+  occurrence : Fin split.clocks.intervals.length
+  /-- The retained endpoint affine readings and sign change on that bracketing piece. -/
+  bracket : SegmentBracket volume split proper occurrence
   /-- Every earlier original occurrence has a negative upper endpoint reading. -/
   earlierNegative : ∀ earlier : Fin split.clocks.intervals.length, earlier.val < occurrence.val →
     volume.affineValue ((split.pieces.get earlier).location proper (split.clocks.intervals.get earlier).upper
@@ -156,7 +164,7 @@ private def rootOnPiece (volume : SectionVolume equation partition)
   have retained : location = (split.pieces.get occurrence).location proper clock inside.1 inside.2 := by
     change piece.location proper clock inside.1 inside.2 = _
     rw [samePiece]
-  refine ⟨occurrence, lower, upper, lowerEq, upperEq, negative, nonnegative,
+  refine ⟨occurrence, ⟨lower, upper, lowerEq, upperEq, negative, nonnegative⟩,
     earlierNegative, clock, inside, location, retained, ?_⟩
   rw [retained]
   have affine := volume.pieceValue_affine (split.pieces.get occurrence) proper unit inside.1 inside.2

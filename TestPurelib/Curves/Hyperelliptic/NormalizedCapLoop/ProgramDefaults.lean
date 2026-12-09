@@ -55,9 +55,9 @@ private def formerCertify
   let initialBank := anchor.val.transportTarget oneToZero
   let initialStage : Model differential cap base unitBound collarBound actual left right budget.val 0 :=
     ⟨initialBank, cachedEdges,
-      ⟨initialBank.model (some ⟨budget.val.val * quarterRadius 1 0,
+      initialBank.model (some ⟨budget.val.val * quarterRadius 1 0,
         Arithmetic.mul_nonneg_direct budget.val.property
-          (quarterRadius_nonneg (by decide) 0)⟩) cachedEdges, rfl⟩⟩
+          (quarterRadius_nonneg (by decide) 0)⟩) cachedEdges, rfl⟩
   let family : ∀ index, Model differential cap base unitBound collarBound actual left right budget.val index :=
     fun index => match index with
       | 0 => initialStage
@@ -66,8 +66,9 @@ private def formerCertify
           (some ⟨budget.val.val * quarterRadius 1 (depth + 1),
             Arithmetic.mul_nonneg_direct budget.val.property
               (quarterRadius_nonneg (by decide) (depth + 1))⟩)
-  have canonical : ∀ index, (family index).1 = readings differential cap base nonzero unitBound collarBound actual
-      index left right (quarterRadius 1 index) (quarterRadius_pos (by decide) index) := by
+  have canonical : ∀ index, (family index).stored =
+      readings differential cap base nonzero unitBound collarBound actual
+        index left right (quarterRadius 1 index) (quarterRadius_pos (by decide) index) := by
     intro index
     cases index with
     | zero =>
@@ -91,10 +92,10 @@ private def formerCertify
     fun index => match index with
       | 0 => initialCache
       | depth + 1 => .canonical ⟨depth + 1, family (depth + 1)⟩
-  have samples : ∀ index, (caches index).sample = (family index).2.2.val.integralSample := by
+  have samples : ∀ index, (caches index).sample = (family index).path.integralSample := by
     intro index
     cases index <;> rfl
-  have allowances : ∀ index, (caches index).allowance = (family index).2.2.val.aggregateAllowance := by
+  have allowances : ∀ index, (caches index).allowance = (family index).path.aggregateAllowance := by
     intro index
     cases index <;> rfl
   have anchorCanonical := anchor.property.trans
@@ -104,7 +105,7 @@ private def formerCertify
     anchor.val anchorCanonical left right budget.val budget.property family canonical
   let errorScale := 4 * (3 * budget.val.val)
   let centerBound := 2 * (Norm.Basic.normSq initialCache.sample + errorScale)
-  have initialSample : initialCache.sample = (family 0).2.2.val.integralSample := samples 0
+  have initialSample : initialCache.sample = (family 0).path.integralSample := samples 0
   exact
     { stage := caches
       errorScale := errorScale
@@ -126,7 +127,7 @@ private def formerCertify
       sample_bounded := by
         intro index
         rewrite [samples index]
-        change Norm.Basic.normSq (family index).2.2.val.integralSample ≤
+        change Norm.Basic.normSq (family index).path.integralSample ≤
           2 * (Norm.Basic.normSq initialCache.sample + errorScale)
         rewrite [initialSample]
         exact witness.sample_bounded index }

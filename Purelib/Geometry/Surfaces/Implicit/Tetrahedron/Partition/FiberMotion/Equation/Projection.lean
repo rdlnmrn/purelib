@@ -82,15 +82,9 @@ public theorem unmovePoint_gap (located : FiberLocation volume point)
     (child.tetrahedron_contains located.tetrahedron.index saved.fiber.first axis)
   have moved : (volume.unmovePoint ready proper point inside depth).val axis = (saved.unmove depth).affine row :=
     locationMotion_read located true ready proper faces inside depth axis
-  have negative : saved.fiber.first.affine located.readings.value < 0 := by
-    rw [readings_eq]
-    exact located.admitted.faceSigns.affine_negative saved.fiber
-  have positive : 0 < saved.fiber.last.affine located.readings.value := by
-    rw [readings_eq]
-    exact located.admitted.faceSigns.affine_positive_last saved.fiber
   have projected : located.projectedCoordinate axis = (1 - affine) * first + affine * last := by
     have therefore := located.admitted.faceSigns.linearPointFromReadings_eq_atTime located.tetrahedron.barycentric
-      located.mixed located.readings.value located.readings.value_eq negative positive
+      located.mixed located.readings.value located.readings.value_eq
     change located.linearPoint.val.affine row = _
     rw [located.linearPoint_eq, therefore, saved.fiber.atTime_affine]
     rfl

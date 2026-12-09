@@ -2,8 +2,7 @@ module
 
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
-public import Purelib.Approximation.Gaussian.Grid.Box
-public import Purelib.Approximation.Gaussian.Grid.Replay
+public import Purelib.Geometry.Rational.Box.Grid
 public import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Rounding.Floor
 public import Purelib.Data.Rat.Rounding.Floor.Bounds
@@ -13,8 +12,6 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
 section
-
-open Purelib.Approximation.Gaussian
 
 open Purelib.Data
 
@@ -84,17 +81,16 @@ def checkCoordinate (imaginary : Bool) (value grid : Fraction.Rational)
 The exact box, tolerance and extra-bit count determine the spacing; success certifies equality to the original rounded
 center without executing floor search. -/
 def checkRounded (box : Box) (epsilon : Fraction.Rational) (extraBits : Nat)
-    (proposal : Gaussian.Basic.Canonical) (witness : Grid.Replay.Witness) :
-    Except Newton.Search.Replay.Input.Invalid { center : Gaussian.Basic.Canonical // center = Grid.Box.roundedCenter box
+    (proposal : Gaussian.Basic.Canonical) (witness : Box.Grid.Replay.Witness) :
+    Except Newton.Search.Replay.Input.Invalid { center : Gaussian.Basic.Canonical // center = Box.Grid.roundedCenter box
       epsilon extraBits proposal } := do
-  let spacing := Grid.Box.grid box epsilon extraBits
+  let spacing := Box.Grid.grid box epsilon extraBits
   if positive : 0 < spacing then
     let real ← Newton.Search.Replay.Input.checkCoordinate false proposal.re spacing positive witness.realFloor
     let imaginary ← Newton.Search.Replay.Input.checkCoordinate true proposal.im spacing positive witness.imaginaryFloor
     return ⟨⟨real.val, imaginary.val⟩, by
-      unfold Grid.Box.roundedCenter
-      rw [real.property, imaginary.property]
-      rfl⟩
+      unfold Box.Grid.roundedCenter
+      rw [real.property, imaginary.property]⟩
   else .error (.nonpositiveGrid spacing positive)
 end Purelib.RootIsolation.Newton.Search.Replay.Input
 

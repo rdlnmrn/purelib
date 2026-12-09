@@ -684,7 +684,7 @@ variable {unit : DyadicSource 1} {unitHead : CoherentNamed} {unitView : Geometri
   {unitOriginal : unitHead = unit.program.output} {unitViewOriginal : unitView = unit.program.geometric}
   {unitCompared : NamedEquivalent unitHead.name unitView.toApproximation.toNamed}
   {unitComparedOriginal : unitCompared = Comparison.output_equivalent_geometric_ofObservations
-  unit.program unitHead unitView unitOriginal unitViewOriginal} {count : Nat}
+  unit.program unitHead unitView unitOriginal unitViewOriginal}
 
 open Purelib.Approximation.Gaussian.Logarithm.Real.Progressive
 open Purelib.Approximation.Gaussian.Logarithm.Local
@@ -693,147 +693,16 @@ open Purelib.Approximation.Gaussian.Arithmetic
 open Purelib.Approximation.Gaussian.Name.Basic (Named)
 open Purelib.Integration.Polynomial.Gaussian
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
-
-variable {reference : RefinementProgram}
-  {localProgram : RefinementProgram}
-  {first : Rational → Canonical}
-  {second : Rational → Canonical}
-  {third : Rational → Canonical}
-  {referenceAdmitted : reference.Admits first}
-  {unitAdmitted : unit.program.Admits second}
-  {reduced : Canonical}
-  {reducedOriginal : reduced = coordinate (Reduction.reducedArgument 2)}
-  {bound : Purelib.Data.Gaussian.Norm.Basic.normSq reduced ≤ 1 / 9}
-  {sourceCoordinate : Cell.Spatial.Coordinate 0 reduced}
-  {localStages : ∀ depth, Local.Primitive.Stage sourceCoordinate depth}
-  {localProgramOriginal : localProgram = Local.Primitive.program localStages (of_decide_eq_true rfl) bound}
-  {thirdOriginal : ∀ time, 0 ≤ time → time ≤ 1 →
-    (reduced - 0) * (2 / (1 - (Purelib.Geometry.Rational.Affine.line 0 (reduced - 0) time) ^ 2)) =
-      third time}
-  {referenceStages : ∀ depth, RefinementProgram.PrimitiveStage reference depth}
-  {map : Rational → Rational}
-  {tangent : Rational → Rational}
-  {initial : Rational}
-  {terminal : Rational}
-  {initial_eq : map 0 = initial}
-  {terminal_eq : map 1 = terminal}
-  {inside : ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ map time ∧ map time ≤ 1}
-  {tangentBound : Rational}
-  {displacementBound : Rational}
-  {remainderBound : Rational}
-  {tangentNonnegative : 0 ≤ tangentBound}
-  {remainderNonnegative : 0 ≤ remainderBound}
-  {tangent_le : ∀ time, 0 ≤ time → time ≤ 1 → tangent time ^ 2 ≤ tangentBound}
-  {displacement : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-    (map x - map y) ^ 2 ≤ displacementBound * (x - y) ^ 2}
-  {remainder : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-    (map x - map y - tangent y * (x - y)) ^ 2 ≤ remainderBound * (x - y) ^ 4}
-  {intervalChain : ∀ time, 0 ≤ time → time ≤ 1 →
-    second time = first (initial + (terminal - initial) * time) * (⟨terminal - initial, 0⟩ : Canonical)}
-  {mappedChain : ∀ time, 0 ≤ time → time ≤ 1 →
-    third time = first (map time) * (⟨tangent time, 0⟩ : Canonical)}
-  {payment : Rational}
-  {paymentOriginal : payment = 8 * ((tangentBound + (terminal - initial) ^ 2) *
-    reference.errorScale + unit.program.errorScale + localProgram.errorScale)}
-  {localHead : CoherentNamed}
-  {localGeometric : GeometricApproximation}
-  {localHeadOriginal : localHead = localProgram.output}
-  {localGeometricOriginal : localGeometric = localProgram.geometric}
-  {localCompared : NamedEquivalent localHead.name localGeometric.toApproximation.toNamed}
-  {localComparedOriginal : localCompared = Comparison.output_equivalent_geometric_ofObservations
-    localProgram localHead localGeometric localHeadOriginal localGeometricOriginal}
-  {localSource : GeometricApproximation}
-  {localSourceOriginal : localSource = Local.Primitive.source reduced bound}
-  {primitiveMeaning : NamedEquivalent localHead.name (PeriodMatrix.geometricNamed localSource).name}
-  {primitiveMeaningOriginal : primitiveMeaning = Local.Primitive.output_equivalent_source_ofObservations
-    localStages bound localProgram localProgramOriginal localSource localSourceOriginal localHead localGeometric
-    localHeadOriginal localGeometricOriginal localCompared localComparedOriginal}
-  {sourceMeaning : NamedEquivalent (PeriodMatrix.geometricNamed localSource).name Dyadic.Name.logTwo}
-  {sourceMeaningOriginal : sourceMeaning = Local.Name.source_equivalent_ofExact
-    (Named.exact (coordinate 2)) (Local.Domain.Chart.exact 2 (of_decide_eq_true rfl) (of_decide_eq_true rfl)) 2
-    (fun _candidate possible => possible) reduced reducedOriginal bound localSource localSourceOriginal}
-  {unitMeaning : NamedEquivalent unitHead.name localHead.name}
-  {unitMeaningOriginal : Dyadic.Name.Calibration.UnitOriginal
-    (reference := reference) (unit := unit.program) (localProgram := localProgram) (first := first)
-    (second := second) (third := third) (referenceAdmitted := referenceAdmitted) (unitAdmitted := unitAdmitted)
-    (reduced := reduced) (bound := bound) (sourceCoordinate := sourceCoordinate) (localStages := localStages)
-    (localProgramOriginal := localProgramOriginal) (thirdOriginal := thirdOriginal)
-    (referenceStages := referenceStages) (map := map) (tangent := tangent) (initial := initial)
-    (terminal := terminal) (initial_eq := initial_eq) (terminal_eq := terminal_eq) (inside := inside)
-    (tangentBound := tangentBound) (displacementBound := displacementBound) (remainderBound := remainderBound)
-    (tangentNonnegative := tangentNonnegative) (remainderNonnegative := remainderNonnegative)
-    (tangent_le := tangent_le) (displacement := displacement) (remainder := remainder)
-    (intervalChain := intervalChain) (mappedChain := mappedChain) (payment := payment)
-    (paymentOriginal := paymentOriginal) (unitHead := unitHead) (localHead := localHead)
-    (unitGeometric := unitView) (localGeometric := localGeometric) (unitHeadOriginal := unitOriginal)
-    (localHeadOriginal := localHeadOriginal) (unitGeometricOriginal := unitViewOriginal)
-    (localGeometricOriginal := localGeometricOriginal) (unitCompared := unitCompared)
-    (unitComparedOriginal := unitComparedOriginal) (localCompared := localCompared)
-    (localComparedOriginal := localComparedOriginal)
-    unitMeaning}
-  {localMeaning : NamedEquivalent localHead.name Dyadic.Name.logTwo}
-  {localMeaningOriginal : Dyadic.Name.Calibration.LocalOriginal
-    (localProgram := localProgram) (reduced := reduced) (reducedOriginal := reducedOriginal) (bound := bound)
-    (sourceCoordinate := sourceCoordinate) (localStages := localStages)
-    (localProgramOriginal := localProgramOriginal) (localHead := localHead) (localGeometric := localGeometric)
-    (localHeadOriginal := localHeadOriginal) (localGeometricOriginal := localGeometricOriginal)
-    (localCompared := localCompared) (localComparedOriginal := localComparedOriginal)
-    (localSource := localSource) (localSourceOriginal := localSourceOriginal)
-    (primitiveMeaning := primitiveMeaning) (primitiveMeaningOriginal := primitiveMeaningOriginal)
-    (sourceMeaning := sourceMeaning) (sourceMeaningOriginal := sourceMeaningOriginal)
-    localMeaning}
-
 open Purelib.Approximation.Gaussian.Coherent.Additive (equivalent_neg_of_add_zero coherentNeg_respects)
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product
 
-variable (calibration : Dyadic.Name.Calibration
-    (reference := reference) (unit := unit.program) (localProgram := localProgram) (first := first)
-    (second := second) (third := third) (referenceAdmitted := referenceAdmitted) (unitAdmitted := unitAdmitted)
-    (reduced := reduced) (reducedOriginal := reducedOriginal) (bound := bound)
-    (sourceCoordinate := sourceCoordinate) (localStages := localStages)
-    (localProgramOriginal := localProgramOriginal) (thirdOriginal := thirdOriginal)
-    (referenceStages := referenceStages) (map := map) (tangent := tangent) (initial := initial)
-    (terminal := terminal) (initial_eq := initial_eq) (terminal_eq := terminal_eq) (inside := inside)
-    (tangentBound := tangentBound) (displacementBound := displacementBound) (remainderBound := remainderBound)
-    (tangentNonnegative := tangentNonnegative) (remainderNonnegative := remainderNonnegative)
-    (tangent_le := tangent_le) (displacement := displacement) (remainder := remainder)
-    (intervalChain := intervalChain) (mappedChain := mappedChain) (payment := payment)
-    (paymentOriginal := paymentOriginal) (unitHead := unitHead) (localHead := localHead)
-    (unitGeometric := unitView) (localGeometric := localGeometric) (unitHeadOriginal := unitOriginal)
-    (localHeadOriginal := localHeadOriginal) (unitGeometricOriginal := unitViewOriginal)
-    (localGeometricOriginal := localGeometricOriginal) (unitCompared := unitCompared)
-    (unitComparedOriginal := unitComparedOriginal) (localCompared := localCompared)
-    (localComparedOriginal := localComparedOriginal) (localSource := localSource)
-    (localSourceOriginal := localSourceOriginal) (primitiveMeaning := primitiveMeaning)
-    (primitiveMeaningOriginal := primitiveMeaningOriginal) (sourceMeaning := sourceMeaning)
-    (sourceMeaningOriginal := sourceMeaningOriginal)
-    unitMeaning unitMeaningOriginal localMeaning localMeaningOriginal)
+variable {calibrationContext : Dyadic.Name.Calibration.Context unit.program unitHead unitView unitOriginal
+  unitViewOriginal unitCompared unitComparedOriginal}
+variable (calibration : Dyadic.Name.Calibration calibrationContext)
     (periodName : CoherentNamed) (periodOriginal : periodName.name = Dyadic.Name.logTwo)
     (row : NamedEquivalent unitHead.name
       (CoherentNamed.mul (CoherentNamed.Coherence.exact ((1 : Int) : Canonical)) periodName).name)
-    (rowOriginal : row = Dyadic.Name.Calibration.unitReading
-      (reference := reference) (unit := unit.program) (localProgram := localProgram) (first := first)
-      (second := second) (third := third) (referenceAdmitted := referenceAdmitted)
-      (unitAdmitted := unitAdmitted) (reduced := reduced) (reducedOriginal := reducedOriginal) (bound := bound)
-      (sourceCoordinate := sourceCoordinate) (localStages := localStages)
-      (localProgramOriginal := localProgramOriginal) (thirdOriginal := thirdOriginal)
-      (referenceStages := referenceStages) (map := map) (tangent := tangent) (initial := initial)
-      (terminal := terminal) (initial_eq := initial_eq) (terminal_eq := terminal_eq) (inside := inside)
-      (tangentBound := tangentBound) (displacementBound := displacementBound)
-      (remainderBound := remainderBound) (tangentNonnegative := tangentNonnegative)
-      (remainderNonnegative := remainderNonnegative) (tangent_le := tangent_le) (displacement := displacement)
-      (remainder := remainder) (intervalChain := intervalChain) (mappedChain := mappedChain)
-      (payment := payment) (paymentOriginal := paymentOriginal) (unitHead := unitHead) (localHead := localHead)
-      (unitGeometric := unitView) (localGeometric := localGeometric) (unitHeadOriginal := unitOriginal)
-      (localHeadOriginal := localHeadOriginal) (unitGeometricOriginal := unitViewOriginal)
-      (localGeometricOriginal := localGeometricOriginal) (unitCompared := unitCompared)
-      (unitComparedOriginal := unitComparedOriginal) (localCompared := localCompared)
-      (localComparedOriginal := localComparedOriginal) (localSource := localSource)
-      (localSourceOriginal := localSourceOriginal) (primitiveMeaning := primitiveMeaning)
-      (primitiveMeaningOriginal := primitiveMeaningOriginal) (sourceMeaning := sourceMeaning)
-      (sourceMeaningOriginal := sourceMeaningOriginal)
-      (unitMeaning := unitMeaning) (unitOriginal := unitMeaningOriginal)
-      (localMeaning := localMeaning) (localOriginal := localMeaningOriginal) calibration periodName periodOriginal)
+    (rowOriginal : row = Dyadic.Name.Calibration.unitReading calibration periodName periodOriginal)
 
 /-- Retained norm and Prefix comparisons preserve their original geometric product correction. -/
 private def potentialProductGeometry (canonical : Source 1) (phase factor productPhase : Direction 1)

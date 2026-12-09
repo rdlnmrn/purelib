@@ -118,16 +118,24 @@ def ofSelection (selected : fixed.Selection surface) : SharedPrimitiveValues anc
 
 variable (fixed surface)
 
+set_option genInjectivity false in
 /-- Retain the whole original point bank, materialized selectors and new original shared mesh readings.
 
 SharedPrimitiveValues alone does not retain the source reading bank or
-the selection decisions. These original Sigma/Subtype containers retain
-both, with exact factory laws, without a replacement numerical owner.
+the selection decisions. This record retains both with exact factory laws,
+without introducing a replacement numerical owner.
 -/
-@[expose] def OnMesh : Type :=
-  Σ original : {value : PointReadings anchors offsets points // value = fixed},
-  Σ selected : original.val.Selection surface,
-  {value : SharedPrimitiveValues anchors offsets surface // value = ofSelection selected}
+structure OnMesh : Type where
+  /-- The complete original supplied point bank, including every old outside value and owner. -/
+  original : PointReadings anchors offsets points
+  /-- The whole original bank is literally the supplied old cache. -/
+  original_eq : original = fixed
+  /-- The materialized same-location selectors on the original retained mesh owners. -/
+  selected : original.Selection surface
+  /-- The actual original SharedPrimitiveValues on this same surface. -/
+  shared : SharedPrimitiveValues anchors offsets surface
+  /-- The actual shared value bank is its constructor on the SAME retained selections. -/
+  shared_eq : shared = ofSelection selected
 
 namespace OnMesh
 
@@ -137,29 +145,14 @@ def build (fixed : PointReadings anchors offsets points) (surface : OwnedTriangu
   let original := fixed
   let selected := original.selectMesh surface
   let shared := ofSelection selected
-  ⟨⟨original, rfl⟩, selected, ⟨shared, rfl⟩⟩
+  ⟨original, rfl, selected, shared, rfl⟩
 
 variable {fixed surface}
 variable (cached : fixed.OnMesh surface)
 
-/-- Read the complete original supplied point bank, including every old outside value and owner. -/
-@[expose] def original : PointReadings anchors offsets points := cached.1.val
-
-/-- Read the materialized same-location selectors on the original retained mesh owners. -/
-@[expose] def selected : cached.original.Selection surface := cached.2.1
-
-/-- Read the actual original SharedPrimitiveValues on this same surface. -/
-@[expose] def shared : SharedPrimitiveValues anchors offsets surface := cached.2.2.val
-
-/-- The whole original bank is literally the supplied old cache. -/
-theorem original_eq : cached.original = fixed := cached.1.property
-
 /-- Every cached selection retains the whole original finite first-match factory equality. -/
 theorem selected_eq : cached.selected.val = vectorOfFn (fun vertex =>
     cached.original.select (surface.owners vertex) (List.ofFn id)) := cached.selected.property
-
-/-- The actual shared value bank is its constructor on the SAME retained selections. -/
-theorem shared_eq : cached.shared = ofSelection cached.selected := cached.2.2.property
 
 /-- A successful stored selection returns that exact original cached value, rather than evaluating it anew. -/
 theorem value_of_some (vertex : Fin surface.mesh.vertices.length) (index : Fin count)

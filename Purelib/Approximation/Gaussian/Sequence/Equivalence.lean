@@ -2,6 +2,9 @@ module
 public import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.Sequence.Constant
 import Purelib.Approximation.Rational.Geometric.Search
+public import Purelib.Geometry.Rational.Box.Separation
+import Purelib.Geometry.Rational.Box.Outside
+import Purelib.Geometry.Rational.Box.Separation.Certificate
 import Purelib.Approximation.Gaussian.Sequence
 
 import Purelib.Data.Nat.Order
@@ -122,3 +125,76 @@ right constant keeps its own independent starting stage.
 end
 
 end Purelib.Approximation.Gaussian.Sequence.Equivalence
+
+public section
+
+namespace Purelib.Approximation.Gaussian.Equivalence
+
+open Purelib.Data
+open Purelib.Data.Rat
+open Purelib.Approximation.Gaussian.Sequence
+open Purelib.Approximation.Rational
+
+/-- An exact Gaussian reading equivalent to a program contained in one closed box belongs to that same box.
+
+If its finite membership test failed, the original outside side would give
+a positive squared-distance floor for every sample. One comparison at that
+floor contradicts the retained finite operational equivalence.
+-/
+theorem Equivalent.exact_inside_box {source : ApproximationData} {point : Gaussian.Basic.Canonical}
+    (equivalent : Equivalent source (Sequence.Constant.constantApproximation point))
+    (box : Purelib.Geometry.Rational.Box) (contained : ∀ index, box.Contains (source.sample index)) :
+    box.Contains point := by
+  by_cases inside : box.Contains point
+  · exact inside
+  · let side := box.outsideSide inside
+    let comparison := equivalent.compare 0 0 side.margin side.margin_pos
+    have close := comparison.close (Nat.le_refl comparison.leftIndex) (Nat.le_refl comparison.rightIndex)
+    change Gaussian.Norm.Basic.normSq (source.sample comparison.leftIndex - point) < side.margin at close
+    exact (not_lt_of_ge (side.margin_le_normSq_sub (contained comparison.leftIndex)) close).elim
+
+/-- Programs whose actual samples lie in positively separated boxes cannot be operationally equivalent.
+
+The original box separation supplies a positive coordinate gap. A finite
+comparison at its squared gap would contradict the distance between the
+same two actual retained samples.
+-/
+theorem Equivalent.not_of_separated {first second : ApproximationData}
+    {firstBox secondBox : Purelib.Geometry.Rational.Box}
+    (firstInside : ∀ index, firstBox.Contains (first.sample index))
+    (secondInside : ∀ index, secondBox.Contains (second.sample index))
+    (separated : firstBox.Separated secondBox) : Equivalent first second → False := by
+  intro equivalent
+  let certificate := Purelib.Geometry.Rational.Box.separationCertificate separated
+  let comparison := equivalent.compare 0 0 (certificate.gap ^ 2)
+    (Fraction.Order.Arithmetic.pow_pos_direct certificate.positive 2)
+  have close := comparison.close (Nat.le_refl comparison.leftIndex) (Nat.le_refl comparison.rightIndex)
+  exact not_lt_of_ge (certificate.lower (firstInside comparison.leftIndex) (secondInside comparison.rightIndex)) close
+
+/-- Geometrically shrinking residuals identify the original samples with the displayed constant.
+
+The finite quarter-radius search advances the original left starting index
+until its retained residual allowance is below the requested tolerance.
+Every later original sample obeys that same bound; the constant right
+process keeps the caller's original starting index.
+-/
+@[expose] def Equivalent.of_geometric_residual (source : ApproximationData)
+    (value : Gaussian.Basic.Canonical) (scale : Fraction.Rational) (nonnegative : 0 ≤ scale)
+    (residual : ∀ index, Gaussian.Norm.Basic.normSq (source.sample index - value) ≤
+      quarterRadius scale index) :
+    Equivalent source (Constant.constantApproximation value) where
+  compare := by
+    intro leftStart rightStart target positive
+    let index := Geometric.Search.firstQuarterBelow scale leftStart target
+    have small := Geometric.Search.firstQuarterBelow_accurate scale nonnegative leftStart target positive
+    exact
+      { leftIndex := index
+        rightIndex := rightStart
+        left_ge := Geometric.Search.firstQuarterBelow_ge scale leftStart target
+        right_ge := Nat.le_refl rightStart
+        close := by
+          intro later _rightLater order _rightOrder
+          exact (residual later).trans_lt
+            ((quarterRadius_antitone nonnegative order).trans_lt small) }
+
+end Purelib.Approximation.Gaussian.Equivalence

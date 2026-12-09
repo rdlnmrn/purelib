@@ -222,32 +222,53 @@ theorem OppositeStage (request : StemAreaRequest bank fixed branch sheet target)
     (bound : Rational) : Prop := bound = 2 * (first.areaBound + 2 * (opposite.areaBound + second.areaBound))
 
 set_option genInjectivity false in
+/-- Owner-identity, residual, bound and target-payment laws for `Realization`. -/
+structure RealizationLaws (request : StemAreaRequest bank fixed branch sheet target)
+    (sample : AreaSample (lifted := lifted) (domains := domains) (differential := differential))
+    (later : request.index ≤ sample.stage)
+    (selection : StemAreaRequest bank fixed branch sheet target)
+    (readingParent : AreaSample (lifted := lifted) (domains := domains) (differential := differential))
+    (opposite : OppositePart request sample later)
+    (first : FirstPart request sample opposite)
+    (second : SecondPart request sample opposite)
+    (residual : Gaussian.Basic.Canonical) (areaBound : Rational) : Prop where
+  /-- The retained selection is exactly the supplied request. -/
+  selection_eq : selection = request
+  /-- The retained reading parent is exactly the supplied sample. -/
+  readingParent_eq : readingParent = sample
+  /-- The residual cache satisfies the actual retained chart-area identity. -/
+  residual_eq : ResidualIdentity first second residual
+  /-- The bound cache satisfies the retained three-comparison arithmetic identity. -/
+  areaBound_eq : BoundIdentity opposite first second areaBound
+  /-- The actual residual squared norm is bounded by the cached area bound. -/
+  bounded : normSq residual ≤ areaBound
+  /-- The requested target pays the complete cached three-comparison area bound. -/
+  budget : areaBound ≤ target
+
+set_option genInjectivity false in
 /-- The actual stem-area realization on the retained request and reading parent.
 
 Both chart transfers reuse the source observations acquired by the opposite-sheet comparison, and the combined cached
 bound pays the requested target. -/
 structure Realization (request : StemAreaRequest bank fixed branch sheet target)
-    (sample : AreaSample (lifted := lifted) (domains := domains) (differential := differential)) (later : request.index
-      ≤ sample.stage) where
-  /-- The retained stem request used by this realization. -/ selection : StemAreaRequest bank fixed branch sheet target
-  /-- The retained selection is exactly the supplied request. -/ selection_eq : selection = request
-  /-- The retained actual triangle reading parent. -/ readingParent : AreaSample (lifted := lifted) (domains := domains)
-    (differential := differential)
-  /-- The retained reading parent is exactly the supplied sample. -/ readingParent_eq : readingParent = sample
-  /-- The actual opposite-sheet comparison retaining both source observations reused by the chart transfers. -/ opposite
-    : OppositePart request sample later
-  /-- The first source/chart comparison consuming the retained outward source observation. -/ first : FirstPart request
-    sample opposite
-  /-- The second source/chart comparison consuming the retained other-sheet source observation. -/ second : SecondPart
-    request sample opposite
-  /-- The cached signed discrepancy of the two retained stem chart areas. -/ residual : Gaussian.Basic.Canonical
-  /-- The residual cache satisfies the actual retained chart-area identity. -/ residual_eq : ResidualIdentity first
-    second residual
-  /-- The cached complete three-comparison stem-area bound. -/ areaBound : Rational
-  /-- The bound cache satisfies the retained three-comparison arithmetic identity. -/ areaBound_eq : BoundIdentity
-    opposite first second areaBound
-  /-- The actual residual squared norm is bounded by the cached area bound. -/ bounded : normSq residual ≤ areaBound
-  /-- The requested target pays the complete cached three-comparison area bound. -/ budget : areaBound ≤ target
+    (sample : AreaSample (lifted := lifted) (domains := domains) (differential := differential))
+    (later : request.index ≤ sample.stage) where
+  /-- The retained stem request used by this realization. -/
+  selection : StemAreaRequest bank fixed branch sheet target
+  /-- The retained actual triangle reading parent. -/
+  readingParent : AreaSample (lifted := lifted) (domains := domains) (differential := differential)
+  /-- The actual opposite-sheet comparison retaining both source observations reused by the chart transfers. -/
+  opposite : OppositePart request sample later
+  /-- The first source/chart comparison consuming the retained outward source observation. -/
+  first : FirstPart request sample opposite
+  /-- The second source/chart comparison consuming the retained other-sheet source observation. -/
+  second : SecondPart request sample opposite
+  /-- The cached signed discrepancy of the two retained stem chart areas. -/
+  residual : Gaussian.Basic.Canonical
+  /-- The cached complete three-comparison stem-area bound. -/
+  areaBound : Rational
+  /-- Owner-identity, residual, bound and target-payment laws for this realization. -/
+  laws : RealizationLaws request sample later selection readingParent opposite first second residual areaBound
 
 constructive_injectivity Realization
 
@@ -285,13 +306,44 @@ def realize (request : StemAreaRequest bank fixed branch sheet target)
     refine inner.trans_eq ?_
     rw [request.partTarget_eq]
     exact AreaComparison.stem_tenth_payment target
-  ⟨request, rfl, sample, rfl, opposite, first, second, residual, rfl, areaBound, rfl, bounded, budget⟩
+  ⟨request, sample, opposite, first, second, residual, areaBound,
+    ⟨rfl, rfl, rfl, rfl, bounded, budget⟩⟩
 
 namespace Realization
 
 variable {request : StemAreaRequest bank fixed branch sheet target} {sample : AreaSample (lifted := lifted) (domains :=
   domains) (differential := differential)}
   {later : request.index ≤ sample.stage}
+
+/-- The retained selection is exactly the supplied request. -/
+theorem selection_eq (result : Realization request sample later) :
+    result.selection = request :=
+  result.laws.selection_eq
+
+/-- The retained reading parent is exactly the supplied sample. -/
+theorem readingParent_eq (result : Realization request sample later) :
+    result.readingParent = sample :=
+  result.laws.readingParent_eq
+
+/-- The residual cache satisfies the actual retained chart-area identity. -/
+theorem residual_eq (result : Realization request sample later) :
+    ResidualIdentity result.first result.second result.residual :=
+  result.laws.residual_eq
+
+/-- The bound cache satisfies the retained three-comparison arithmetic identity. -/
+theorem areaBound_eq (result : Realization request sample later) :
+    BoundIdentity result.opposite result.first result.second result.areaBound :=
+  result.laws.areaBound_eq
+
+/-- The actual residual squared norm is bounded by the cached area bound. -/
+theorem bounded (result : Realization request sample later) :
+    normSq result.residual ≤ result.areaBound :=
+  result.laws.bounded
+
+/-- The requested target pays the complete cached three-comparison area bound. -/
+theorem budget (result : Realization request sample later) :
+    result.areaBound ≤ target :=
+  result.laws.budget
 
 /-- The cached residual is the difference of the two actual retained stem-word areas. -/
 theorem residual_readback (result : Realization request sample later) :

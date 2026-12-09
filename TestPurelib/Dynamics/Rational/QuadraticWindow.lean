@@ -32,8 +32,9 @@ private theorem test_period_three_saddle_node :
     w.ord.Pos (w.x1 - w.x0) ∧
     w.ord.Pos (w.x2 - w.x1) ∧
     logisticDeriv w.r w.x0 * logisticDeriv w.r w.x1 * logisticDeriv w.r w.x2 = 1 :=
-  ⟨windowPeriodThree.map01, windowPeriodThree.map12, windowPeriodThree.map20,
-   windowPeriodThree.lt01, windowPeriodThree.lt12, windowPeriodThree.multiplier_eq_one⟩
+  ⟨windowPeriodThree.laws.map01, windowPeriodThree.laws.map12, windowPeriodThree.laws.map20,
+   windowPeriodThree.bounds.lt01, windowPeriodThree.bounds.lt12,
+   windowPeriodThree.laws.multiplier_eq_one⟩
 
 /-- Exact minimal period-`n` algebraic orbit constructor works for `n = 1, 2, 3, 4, 5` and all `n > 0`. -/
 private def test_periodic_orbit_any (n : Nat) (hn : 0 < n) : WindowPeriodicOrbit n :=

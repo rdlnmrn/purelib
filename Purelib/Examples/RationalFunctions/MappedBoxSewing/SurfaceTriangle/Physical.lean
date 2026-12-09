@@ -13,7 +13,6 @@ public import Purelib.Examples.RationalFunctions.MappedBoxSewing.PhysicalSources
 public import Purelib.Examples.RationalFunctions.MappedBoxSewing.PhysicalSources.Relative
 public import Purelib.Examples.RationalFunctions.MappedBoxSewing.PhysicalSources.RelativeCornersOutput
 
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 import Purelib.Geometry.Rational.Plane.Turn.Path.Filling.Grid.Jacobian
 public import Purelib.RationalFunctions.Curve.Turning
@@ -31,14 +30,11 @@ public import Purelib.Integration.Program.Gaussian.Rational.Affine
 public import Purelib.RationalFunctions.Curve.Turning.Expression
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Polynomial.Multivariate.Sparse
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
-import Purelib.Geometry.Surfaces.Triangulation.Face
 public import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 import Purelib.Algebra.Quadratic.Pair.Basic
 public import Purelib.RationalFunctions.Ascending.Rational.Basic
@@ -138,15 +134,15 @@ private theorem side_boundary_edge {first last : Canonical} {vector : Point Rati
 
 /-- The genuine first entry's proof-only field cast retains the complete old physical edge. -/
 private theorem firstEntry_edge (boundary : Fin 4) :
-    firstEntry.2.whole.edges boundary = first.2.2.whole.edges boundary := by
+    firstEntry.2.whole.edges boundary = first.filled.whole.edges boundary := by
   dsimp only [firstEntry]
-  exact side_boundary_edge _ first_field first.2 boundary
+  exact side_boundary_edge _ first_field first.entry boundary
 
 /-- The retained second entry's proof-only field cast keeps its same whole polynomial edge. -/
 private theorem secondEntry_edge (boundary : Fin 4) :
-    secondEntry.2.whole.edges boundary = second.2.2.whole.edges boundary := by
+    secondEntry.2.whole.edges boundary = second.filled.whole.edges boundary := by
   dsimp only [secondEntry]
-  exact side_boundary_edge _ second_field second.2 boundary
+  exact side_boundary_edge _ second_field second.entry boundary
 
 /-- The exact same-field prepared/filling parent used by the original exterior occurrence. -/
 private def CornerBoundary {vertex : Canonical} {left right : Point Rational}
@@ -167,17 +163,17 @@ private theorem corner_boundary_edge {vertex : Canonical} {left right : Point Ra
 
 /-- The original exterior entry's field cast retains its same whole polynomial edge. -/
 private theorem cornerEntry_edge (boundary : Fin 4) :
-    cornerEntry.2.whole.edges boundary = corner.2.2.whole.edges boundary := by
+    cornerEntry.2.whole.edges boundary = corner.filled.whole.edges boundary := by
   dsimp only [cornerEntry]
-  exact corner_boundary_edge _ corner_field corner.2 boundary
+  exact corner_boundary_edge _ corner_field corner.entry boundary
 
 /-- Geometric side reindexing preserves every original whole polynomial edge in the supplied cache. -/
 private theorem sideView_edge {first last newFirst newLast : Canonical} {vector newVector : Point Rational}
     {lower newLower : Rational} (actual : SideCaches first last vector lower)
     (firstSame : newFirst = first) (lastSame : newLast = last) (vectorSame : newVector = vector)
     (floorSame : newLower = lower) (boundary : Fin 4) :
-    (sideView actual firstSame lastSame vectorSame floorSame).2.2.whole.edges boundary =
-      actual.2.2.whole.edges boundary := by
+    (sideView actual firstSame lastSame vectorSame floorSame).filled.whole.edges boundary =
+      actual.filled.whole.edges boundary := by
   cases firstSame
   cases lastSame
   cases vectorSame
@@ -189,8 +185,8 @@ private theorem cornerView_edge {vertex newVertex : Canonical} {left right newLe
     {lower newLower : Rational} (actual : CornerCaches vertex left right lower)
     (vertexSame : newVertex = vertex) (leftSame : newLeft = left) (rightSame : newRight = right)
     (floorSame : newLower = lower) (boundary : Fin 4) :
-    (cornerView actual vertexSame leftSame rightSame floorSame).2.2.whole.edges boundary =
-      actual.2.2.whole.edges boundary := by
+    (cornerView actual vertexSame leftSame rightSame floorSame).filled.whole.edges boundary =
+      actual.filled.whole.edges boundary := by
   cases vertexSame
   cases leftSame
   cases rightSame
@@ -209,7 +205,7 @@ public theorem first_edge : (whole.get 0).edges 1 = PhysicalSources.edge false 0
 /-- The actual first triangle exterior edge retains its identical original physical source operand. -/
 public theorem corner_edge : (whole.get 1).edges 1 = PhysicalSources.edge true 0 := by
   have selected := congrArg (fun entry => entry.2.whole.edges 1) actual_corner
-  have reindexed : corner.2.2.whole.edges 1 = cornerOriginal.2.2.whole.edges 1 := by
+  have reindexed : corner.filled.whole.edges 1 = cornerOriginal.filled.whole.edges 1 := by
     dsimp only [corner]
     exact cornerView_edge cornerOriginal
       ((congrArg (JacobianTriangle.point (inputs := reference.inputs) 1)

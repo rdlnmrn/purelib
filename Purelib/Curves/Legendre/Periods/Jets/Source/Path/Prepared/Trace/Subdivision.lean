@@ -39,6 +39,7 @@ open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenterStates cent
 open Purelib.Riemann.Paths
 open Purelib.Riemann.Paths.OwnerTracePath.OwnerPath
 open Purelib.Riemann.Paths.PreparedSubdivisionTrace
+open Purelib.Riemann.RootContinuation
 open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
 
 variable {parameter : Canonical} {frame : Paths.Frame parameter} {basis : Differential 1}
@@ -76,18 +77,32 @@ abbrev ObservedVertex (row : Row) (point : Canonical) (owner : Owner ((Paths.pol
   Primitive.Vertex (row.expression parameter)
     point owner accuracy
 
+section
+
+attribute [local irreducible]
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
 /-- The complete original center, cover and source caches of the identical actual subdivision.
 
-These are whole supplied objects, grouped with the original Sigma/Prod
-parents. No center, covering seed, source, polynomial or endpoint request
-is rebuilt by retaining this view.
+These are whole supplied objects retained together in one nominal structure.
+No center, covering seed, source, polynomial or endpoint request is rebuilt
+by retaining this view.
 -/
-@[expose] def Sources {current : Endpoint}
+structure Sources {current : Endpoint}
     {owner : Owner ((Paths.polynomial parameter).eval (segment.pointAt current.parameter))}
-    (subdivision : Subdivision segment within current owner) :=
-  Σ centers : CenterStates (Fibre.frameCurve frame) basis sheet subdivision,
-    Σ covered : CoveredParents count (centeredEdges (Fibre.frameCurve frame) basis sheet subdivision centers),
-      PreparedParents covered floor targets
+    (subdivision : Subdivision segment within current owner) where
+  /-- The retained canonical center states on the subdivision. -/
+  centers : CenterStates (Fibre.frameCurve frame) basis sheet subdivision
+  /-- The retained covering patches for the centered edges of the subdivision. -/
+  covered : CoveredParents count (centeredEdges (Fibre.frameCurve frame) basis sheet subdivision centers)
+  /-- The retained prepared source caches on the covered parents. -/
+  prepared : PreparedParents covered floor targets
+
+end
 
 /-- The SAME already observed original tail, indexed by the exact original subdivision trace factory. -/
 abbrev Observations (row : Row) (budget : PreparedTraceBudget segment left right) {current : Endpoint}
@@ -120,14 +135,12 @@ The original subdivision and complete old observation tail remain indices.
   | next current owner request cached ordered small remaining retained =>
       intro sources fits first observed
       cases sources with
-      | mk centers rest =>
-        cases rest with
-        | mk covered prepared =>
-          cases covered with
-          | cons _ _ covered =>
-            exact PreparedParent.Comparisons row prepared.1 observed.1 observed.2.2.1 allocation ×
-              retained ⟨centers.2, ⟨covered, prepared.2⟩⟩ fits.2.2
-                observed.2.2.2.2.1 observed.2.2.2.2.2.2
+      | mk centers covered prepared =>
+        cases covered with
+        | cons _ _ covered =>
+          exact PreparedParent.Comparisons row prepared.1 observed.1 observed.2.2.1 allocation ×
+            retained ⟨centers.2, covered, prepared.2⟩ fits.2.2
+              observed.2.2.2.2.1 observed.2.2.2.2.2.2
 
 namespace Cache
 
@@ -154,16 +167,13 @@ def build (row : Row) (budget : PreparedTraceBudget segment left right)
     (fun _ _ _ _ _ _ => PUnit.unit)
     (fun _current _owner _request _cached _ordered _small remaining delayed sources fits _first observed => by
       cases sources with
-      | mk centers rest =>
-        cases rest with
-        | mk covered prepared =>
-          cases covered with
-          | cons _ _ covered =>
-            let head := PreparedParent.Comparisons.build row prepared.1 observed.1 observed.2.2.1 allocation
-            let following := delayed () ⟨centers.2, ⟨covered,
-              prepared.2⟩⟩ fits.2.2
-              observed.2.2.2.2.1 observed.2.2.2.2.2.2
-            exact ⟨head, following⟩)
+      | mk centers covered prepared =>
+        cases covered with
+        | cons _ _ covered =>
+          let head := PreparedParent.Comparisons.build row prepared.1 observed.1 observed.2.2.1 allocation
+          let following := delayed () ⟨centers.2, covered, prepared.2⟩ fits.2.2
+            observed.2.2.2.2.1 observed.2.2.2.2.2.2
+          exact ⟨head, following⟩)
 
 /-- Read the actual oriented old moving increments minus their SAME cached original row integrals. -/
 @[expose] def errors (row : Row) (budget : PreparedTraceBudget segment left right)
@@ -190,15 +200,13 @@ def build (row : Row) (budget : PreparedTraceBudget segment left right)
     (fun _ _ _ _ _ _ _ => [])
     (fun _current _owner _request _cached _ordered _small remaining delayed sources fits _first observed retained => by
       cases sources with
-      | mk centers rest =>
-        cases rest with
-        | mk covered prepared =>
-          cases covered with
-          | cons _ _ covered =>
-            exact ((observed.2.2.1.value - observed.1.value) - (row.cell
-              prepared.1.preparation.models).integralSample) ::
-              delayed () ⟨centers.2, ⟨covered, prepared.2⟩⟩ fits.2.2
-                observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2)
+      | mk centers covered prepared =>
+        cases covered with
+        | cons _ _ covered =>
+          exact ((observed.2.2.1.value - observed.1.value) - (row.cell
+            prepared.1.preparation.models).integralSample) ::
+            delayed () ⟨centers.2, covered, prepared.2⟩ fits.2.2
+              observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2)
 
 /-- The ordered error list contains exactly one entry for each original actual moving request. -/
 theorem errors_length (row : Row) (budget : PreparedTraceBudget segment left right)
@@ -223,14 +231,11 @@ theorem errors_length (row : Row) (budget : PreparedTraceBudget segment left rig
   | next current owner request cached ordered small remaining ih =>
       intro sources fits first observed retained
       cases sources with
-      | mk centers rest =>
-        cases rest with
-        | mk covered prepared =>
-          cases covered with
-          | cons _ _ covered =>
-            exact congrArg Nat.succ (ih ⟨centers.2,
-              covered, prepared.2⟩ fits.2.2
-              observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2)
+      | mk centers covered prepared =>
+        cases covered with
+        | cons _ _ covered =>
+          exact congrArg Nat.succ (ih ⟨centers.2, covered, prepared.2⟩ fits.2.2
+            observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2)
 
 /-- Every actual moving error obeys the original common endpoint allocation and cached source payment. -/
 theorem errors_bounded (row : Row) (budget : PreparedTraceBudget segment left right)
@@ -256,22 +261,19 @@ theorem errors_bounded (row : Row) (budget : PreparedTraceBudget segment left ri
   | next current owner request cached ordered small remaining ih =>
       intro sources fits first observed retained error member
       cases sources with
-      | mk centers rest =>
-        cases rest with
-        | mk covered prepared =>
-          cases covered with
-          | cons _ _ covered =>
-            cases member with
-            | head =>
-                have paid := PreparedParent.increment_le (row := row) retained.1
-                have source := Order.Arithmetic.mul_le_mul_of_nonneg_left_direct prepared.1.bound_le_endpoint
-                  (of_decide_eq_true rfl : (0 : Rational) ≤ 4)
-                have total := Order.Arithmetic.add_le_add_direct (Order.Basic.le_refl (8 * targets.endpoint)) source
-                exact paid.trans (total.trans_eq (by ring1))
-            | tail _ member =>
-                exact ih ⟨centers.2, covered,
-                  prepared.2⟩ fits.2.2
-                  observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2 _ member
+      | mk centers covered prepared =>
+        cases covered with
+        | cons _ _ covered =>
+          cases member with
+          | head =>
+              have paid := PreparedParent.increment_le (row := row) retained.1
+              have source := Order.Arithmetic.mul_le_mul_of_nonneg_left_direct prepared.1.bound_le_endpoint
+                (of_decide_eq_true rfl : (0 : Rational) ≤ 4)
+              have total := Order.Arithmetic.add_le_add_direct (Order.Basic.le_refl (8 * targets.endpoint)) source
+              exact paid.trans (total.trans_eq (by ring1))
+          | tail _ member =>
+              exact ih ⟨centers.2, covered, prepared.2⟩ fits.2.2
+                observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2 _ member
 
 /-- The sum of the SAME actual moving errors is paid by the square of the retained original request count. -/
 theorem error_sum_le (row : Row) (budget : PreparedTraceBudget segment left right)
@@ -301,33 +303,48 @@ theorem error_sum_le (row : Row) (budget : PreparedTraceBudget segment left righ
 
 end Cache
 
+section
+
+attribute [local irreducible]
+  CoherentRoot.StateCache.Entry.next
+  CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
 /-- The complete retained source family and SAME old primitive spine accompany the newly computed comparisons.
 
 Each original supplied object is stored wholesale with its exact identity.
 The comparison cache consumes those literal retained objects; no field copy
 or readback equality is presented as execution reuse.
 -/
-@[expose] def Compared (row : Row) (budget : PreparedTraceBudget segment left right)
+structure Compared (row : Row) (budget : PreparedTraceBudget segment left right)
     (allocation : targets.endpoint = 4 * accuracy.tolerance)
     {current : Endpoint} {owner : Owner ((Paths.polynomial parameter).eval (segment.pointAt current.parameter))}
     (subdivision : Subdivision segment within current owner)
-    (sources : Sources (frame := frame) (basis := basis) (targets := targets) (count := count) (floor := floor)
-      (sheet := sheet) subdivision)
+    (originalSources : Sources (frame := frame) (basis := basis) (targets := targets) (count := count)
+      (floor := floor) (sheet := sheet) subdivision)
     (fits : budget.RequestsFit current subdivision.requests)
-    (observed : Primitive.Spine
-      (row.expression parameter)
-      accuracy (PreparedSubdivisionTrace.PreparedTraceBudget.ownerPath budget subdivision fits)) :=
-  Σ keptSources : { retained : Sources (frame := frame) (basis := basis) (targets := targets) (count := count) (floor
-    := floor) (sheet := sheet)
-      subdivision // retained = sources },
-    Σ keptObserved : { retained : Primitive.Spine
-        (row.expression parameter)
-        accuracy (PreparedSubdivisionTrace.PreparedTraceBudget.ownerPath budget subdivision fits) // retained =
-          observed },
-      { retained : Cache row (frame := frame) (basis := basis) budget allocation subdivision keptSources.val fits
-        keptObserved.val.first keptObserved.val.2 //
-        retained = Cache.build row (frame := frame) (basis := basis) budget allocation subdivision keptSources.val fits
-          keptObserved.val.first keptObserved.val.2 }
+    (originalObserved : Primitive.Spine (row.expression parameter) accuracy
+      (PreparedSubdivisionTrace.PreparedTraceBudget.ownerPath budget subdivision fits)) where
+  /-- The complete original source/cover/center family retained unchanged. -/
+  sources : Sources (frame := frame) (basis := basis) (targets := targets) (count := count) (floor := floor)
+    (sheet := sheet) subdivision
+  /-- The retained source-family object is the complete supplied original input. -/
+  sources_eq : sources = originalSources
+  /-- The SAME entire old observation spine, including both actual stationary comparisons per original head. -/
+  observed : Primitive.Spine (row.expression parameter) accuracy
+    (PreparedSubdivisionTrace.PreparedTraceBudget.ownerPath budget subdivision fits)
+  /-- The retained observation spine is the complete supplied old input. -/
+  observed_eq : observed = originalObserved
+  /-- The whole actual ordered comparison execution on those SAME cached inputs. -/
+  cache : Cache row (frame := frame) (basis := basis) budget allocation subdivision sources fits
+    observed.first observed.2
+  /-- The complete comparison execution is the original fold on the identical retained inputs. -/
+  cache_eq : cache = Cache.build row (frame := frame) (basis := basis) budget allocation subdivision sources fits
+    observed.first observed.2
+
+end
 
 /-- Consume the SAME old spine and completed sources and retain all actual new original comparison factories. -/
 def compare (row : Row) (budget : PreparedTraceBudget segment left right)
@@ -337,15 +354,12 @@ def compare (row : Row) (budget : PreparedTraceBudget segment left right)
     (sources : Sources (frame := frame) (basis := basis) (targets := targets) (count := count) (floor := floor)
       (sheet := sheet) subdivision)
     (fits : budget.RequestsFit current subdivision.requests)
-    (observed : Primitive.Spine
-      (row.expression parameter)
-      accuracy (PreparedSubdivisionTrace.PreparedTraceBudget.ownerPath budget subdivision fits)) : Compared row (frame
-        :=
-        frame) (basis := basis) budget allocation subdivision sources fits observed :=
+    (observed : Primitive.Spine (row.expression parameter) accuracy
+      (PreparedSubdivisionTrace.PreparedTraceBudget.ownerPath budget subdivision fits)) :
+    Compared row (frame := frame) (basis := basis) budget allocation subdivision sources fits observed :=
   let cache := Cache.build row (frame := frame) (basis := basis) budget allocation subdivision sources fits
-    observed.first
-    observed.2
-  ⟨⟨sources, rfl⟩, ⟨observed, rfl⟩, ⟨cache, rfl⟩⟩
+    observed.first observed.2
+  ⟨sources, rfl, observed, rfl, cache, rfl⟩
 
 namespace Compared
 
@@ -363,31 +377,6 @@ variable {originalObserved : Primitive.Spine
   accuracy (PreparedSubdivisionTrace.PreparedTraceBudget.ownerPath budget subdivision fits)}
 variable (retained : Compared row (frame := frame) (basis := basis) budget allocation subdivision originalSources fits
   originalObserved)
-
-/-- Read the complete original source/cover/center family retained unchanged. -/
-@[expose] def sources : Sources (frame := frame) (basis := basis) (targets := targets) (count := count) (floor :=
-  floor) (sheet := sheet) subdivision :=
-  retained.1.val
-
-/-- Read the SAME entire old observation spine, including both actual stationary comparisons per original head. -/
-@[expose] def observed : Primitive.Spine
-    (row.expression parameter)
-    accuracy (PreparedSubdivisionTrace.PreparedTraceBudget.ownerPath budget subdivision fits) := retained.2.1.val
-
-/-- Read the whole actual ordered comparison execution on those SAME cached inputs. -/
-@[expose] def cache : Cache row (frame := frame) (basis := basis) budget allocation subdivision retained.sources fits
-    retained.observed.first retained.observed.2 := retained.2.2.val
-
-/-- The retained source-family object is the complete supplied original input. -/
-theorem sources_eq : retained.sources = originalSources := retained.1.property
-
-/-- The retained observation spine is the complete supplied old input. -/
-theorem observed_eq : retained.observed = originalObserved := retained.2.1.property
-
-/-- The complete comparison execution is the original fold on the identical retained inputs. -/
-theorem cache_eq : retained.cache = Cache.build row (frame := frame) (basis := basis) budget allocation subdivision
-  retained.sources fits
-    retained.observed.first retained.observed.2 := retained.2.2.property
 
 /-- Read the actual ordered moving-error values from the SAME stored source and comparison caches. -/
 @[expose] def errors : List Canonical :=

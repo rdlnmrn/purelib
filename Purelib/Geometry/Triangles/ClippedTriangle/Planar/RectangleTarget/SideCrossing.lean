@@ -17,6 +17,7 @@ import Purelib.Geometry.Projective.Hermitian.Box.Sample
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! Signed crossing of the actual selected source leaves on a target side. -/
 
@@ -42,7 +43,7 @@ open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Geometry.Projective
 open Purelib.Geometry.Surfaces.Triangulation.Atlas
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-- A positive local interval around a retained point meets the proper original interval. -/
 private theorem windowOrdered (lo hi q radius : Rational) (proper : lo < hi)
@@ -208,7 +209,7 @@ private theorem strictLeafSide (target : Box) (proper : target.Proper) (boundary
         (point (Corners.sideStart target boundary)) (point (Corners.sideFinish target boundary)) := by
   obtain ⟨a, b, c, ha, hb, hc, sum, readback⟩ := member
   let weights : LiesOnTriangle.Weights (point query) (point face.first) (point face.second) (point face.third) :=
-    ⟨a, b, c, ha, hb, hc, sum, readback⟩
+    ⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩, sum, readback⟩
   have inward (v : Canonical) (inside : target.Contains v) :
       0 ≤ (1 : Rational) * Crossing.side (point v) (point (Corners.sideStart target boundary))
         (point (Corners.sideFinish target boundary)) := by

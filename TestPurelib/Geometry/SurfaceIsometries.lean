@@ -8,6 +8,7 @@ import Purelib.Geometry.Surfaces.Triangulation.Turning.Transport
 import Purelib.Geometry.Surfaces.Triangulation.Refinement.Transport
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
+import Purelib.Topology.Polygon.Stokes.Relabeling
 
 /-!
 # Whole original annulus chart transports
@@ -45,7 +46,8 @@ example (index : Fin 6) : (relabeled.face index).quadrances = (Annulus.realizati
   FaceBank.relabel_quadrances Annulus.realization.bank Surface.Relabeling.annulusVertices index
 
 /-- The whole relabeled realization has every actual target seam match, with its original internal-cell positions. -/
-example (index : Fin (Surface.Annulus.owner.map Surface.Relabeling.annulusVertices.forward).internalEdges.length) :
+example (index : Fin
+    (Surface.Annulus.owner.mapVertices Surface.Relabeling.annulusVertices.forward).internalEdges.length) :
     Realization.MatchedEdge Surface.Relabeling.annulus relabeled.bank index := relabeled.matched index
 
 /-- The original supplied shear has positive determinant two and is not an orthogonal-coordinate assumption. -/

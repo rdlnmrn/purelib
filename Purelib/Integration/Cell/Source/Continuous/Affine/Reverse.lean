@@ -1,7 +1,7 @@
 module
 public import Purelib.Integration.Cell.Source.Continuous.Affine
-public import Purelib.Integration.Cell.Source.Reverse
-public import Purelib.Integration.Cell.Source.Comparison.Weights
+import Purelib.Integration.Cell.Source.Reverse
+import Purelib.Integration.Cell.Source.Comparison.Weights
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring

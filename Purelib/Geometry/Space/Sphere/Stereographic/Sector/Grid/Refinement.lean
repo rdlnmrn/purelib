@@ -23,34 +23,30 @@ open Purelib.Data.Fin.Product
 
 /-- The original fine-grid coordinate selected by a parent coordinate and one binary position. -/
 @[expose] def childCoordinate {n : Nat} (parent : Fin n) (position : Fin 2) : Fin (2 * n) :=
-  Fin.cast (Nat.mul_comm n 2) (Code.encode (parent, position))
+  Code.encode parent position
 
 /-- Recover the original parent coordinate of a fine-grid coordinate. -/
 @[expose] def parentCoordinate {n : Nat} (child : Fin (2 * n)) : Fin n :=
-  Code.left (Fin.cast (Nat.mul_comm n 2).symm child)
+  Code.first (by decide) child
 
 /-- Recover the binary position of a fine-grid coordinate within its parent. -/
 @[expose] def childPosition {n : Nat} (child : Fin (2 * n)) : Fin 2 :=
-  Code.right (Fin.cast (Nat.mul_comm n 2).symm child)
+  Code.second (by decide) child
 
 /-- The child coordinate retains its original parent coordinate. -/
 theorem parentCoordinate_childCoordinate {n : Nat} (parent : Fin n) (position : Fin 2) :
-    parentCoordinate (childCoordinate parent position) = parent := by
-  exact Code.left_encode (parent, position)
+    parentCoordinate (childCoordinate parent position) = parent :=
+  Code.first_encode (by decide) parent position
 
 /-- The child coordinate retains its original binary position. -/
 theorem childPosition_childCoordinate {n : Nat} (parent : Fin n) (position : Fin 2) :
-    childPosition (childCoordinate parent position) = position := by
-  exact Code.right_encode (parent, position)
+    childPosition (childCoordinate parent position) = position :=
+  Code.second_encode (by decide) parent position
 
 /-- The recovered parent and binary position reconstruct the same fine-grid coordinate. -/
 theorem childCoordinate_parentCoordinate {n : Nat} (child : Fin (2 * n)) :
-    childCoordinate (parentCoordinate child) (childPosition child) = child := by
-  apply Fin.ext
-  change (Code.encode (Code.left (Fin.cast (Nat.mul_comm n 2).symm child),
-    Code.right (Fin.cast (Nat.mul_comm n 2).symm child))).val =
-      (Fin.cast (Nat.mul_comm n 2).symm child).val
-  exact congrArg Fin.val (Code.encode_decode (Fin.cast (Nat.mul_comm n 2).symm child))
+    childCoordinate (parentCoordinate child) (childPosition child) = child :=
+  Code.encode_decode (by decide) child
 
 /-- Select an actual fine-grid square from an original parent and two binary positions. -/
 @[expose] def child {n : Nat} (parent : Index n) (horizontal vertical : Fin 2) : Index (2 * n) :=
@@ -103,8 +99,8 @@ theorem childCoordinate_bounds {n : Nat} (index : Fin n) (bit : Fin 2) :
   have nPositive : (0 : Rational) < (n : Rational) := Fraction.Cast.Order.natCast_pos_direct positive
   have finePositive : (0 : Rational) < ((2 * n : Nat) : Rational) :=
     Fraction.Cast.Order.natCast_pos_direct positiveFine
-  have lowNat : index.val * 2 ≤ index.val * 2 + bit.val := Nat.le_add_right _ _
-  have highNat : index.val * 2 + bit.val + 1 ≤ (index.val + 1) * 2 := by
+  have lowNat : 2 * index.val ≤ 2 * index.val + bit.val := Nat.le_add_right _ _
+  have highNat : 2 * index.val + bit.val + 1 ≤ (index.val + 1) * 2 := by
     have bound := bit.isLt
     omega0
   have low := Arithmetic.mul_le_mul_of_nonneg_right_direct
@@ -117,9 +113,9 @@ theorem childCoordinate_bounds {n : Nat} (index : Fin n) (bit : Fin 2) :
       Fraction.Arithmetic.normalizedDiv_eq]
     apply Field.div_le_div_of_cross nPositive finePositive
     change (index.val : Rational) * ((2 * n : Nat) : Rational) ≤
-      ((index.val * 2 + bit.val : Nat) : Rational) * (n : Rational)
+      ((2 * index.val + bit.val : Nat) : Rational) * (n : Rational)
     calc
-      _ = ((index.val * 2 : Nat) : Rational) * (n : Rational) := by
+      _ = ((2 * index.val : Nat) : Rational) * (n : Rational) := by
         rw [Fraction.Cast.natCast_mul_direct, Fraction.Cast.natCast_mul_direct]
         ring1
       _ ≤ _ := low
@@ -127,7 +123,7 @@ theorem childCoordinate_bounds {n : Nat} (index : Fin n) (bit : Fin 2) :
     rw [Unit.node, Unit.node, Fraction.Arithmetic.normalizedDiv_eq,
       Fraction.Arithmetic.normalizedDiv_eq]
     apply Field.div_le_div_of_cross finePositive nPositive
-    change ((index.val * 2 + bit.val + 1 : Nat) : Rational) * (n : Rational) ≤
+    change ((2 * index.val + bit.val + 1 : Nat) : Rational) * (n : Rational) ≤
       ((index.val + 1 : Nat) : Rational) * ((2 * n : Nat) : Rational)
     calc
       _ ≤ ((index.val + 1) * 2 : Nat) * (n : Rational) := high
@@ -164,7 +160,7 @@ theorem sum_childCoordinate {n : Nat} (read : Fin (2 * n) → Rational) :
       intro bit
       apply congrArg read
       apply Fin.ext
-      rfl
+      exact congrArg (fun value => value + bit.val) (Nat.mul_comm index.val 2)
 
 /-- The actual row-major fine-square sum regroups by original parent and child positions.
 

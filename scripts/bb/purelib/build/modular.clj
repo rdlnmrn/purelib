@@ -204,15 +204,16 @@
    (let [want (max 1 (int max-n))
          floor (min want (max 1 (int min-n)))]
      (if jobserver
-       (loop [retries 0]
-         (let [res (jobserver/with-slots jobserver want
-                     (fn [got]
-                       (if (or (>= got floor) (>= retries 240))
-                         [:ok (f got)]
-                         [:retry got])))]
-           (if (= :ok (first res))
-             (second res)
-             (do (Thread/sleep 250) (recur (inc retries))))))
+       (let [max-retries (if (>= floor 32) 480 240)]
+         (loop [retries 0]
+           (let [res (jobserver/with-slots jobserver want
+                       (fn [got]
+                         (if (or (>= got floor) (>= retries max-retries))
+                           [:ok (f got)]
+                           [:retry got])))]
+             (if (= :ok (first res))
+               (second res)
+               (do (Thread/sleep 250) (recur (inc retries)))))))
        (do
          (.acquire slot-semaphore)
          (let [extra (if (> want 1)
@@ -250,7 +251,7 @@
         pending (fs/path cache "pending" (str staging-key ".json"))]
     ;; An interrupted run may adopt this result only while every
     ;; observed input still has its original incarnation.
-    (artifacts/write-receipt! pending {:incarnation staging-key :pass pass})
+    (artifacts/write-receipt! pending {:incarnation staging-key :pass pass} (constantly nil) false)
     {:pass pass :reused false :receipt receipt :pending pending}))
 
 (defn- lookup-module-pass [cache checker row directory-option label passes-present? pending-present?]
@@ -353,32 +354,44 @@
                   (emit-up-to! target)))
        :finish! (fn [] (emit-up-to! steps))})))
 
-(def ^:private modular-min-uncached 128)
-(def ^:private modular-min-efficiency 0.30)
-(def ^:private umbrella-min-uncached 128)
-(def ^:private umbrella-min-efficiency 0.15)
+(def ^:private modular-min-uncached 48)
+(def ^:private modular-min-efficiency 0.0)
+(def ^:private umbrella-min-uncached 48)
+(def ^:private umbrella-min-efficiency 0.0)
 (def ^:private modular-max-closure-by-checker {"con-leche" 20000 "con-ron" 20000})
 (def ^:private modular-max-closure 20000)
 (def ^:private modular-bytes-per-module-by-checker
   {"con-leche" (* 2200 1024)
-   "con-ron" (* 2950 1024)})
-(def ^:private modular-bytes-per-module (* 2950 1024))
+   "con-ron" (* 2850 1024)})
+(def ^:private modular-bytes-per-module (* 2850 1024))
 
 (defn- bytes-per-module [checker]
   (get modular-bytes-per-module-by-checker (:name checker) modular-bytes-per-module))
 
-(defn- modular-memory-budget [parallel-checkers]
-  (let [avail (or (resources/available-memory) 0)
-        reserve (min (quot avail 2) (* 16 resources/gib))
-        usable (max 0 (- avail reserve))]
-    (quot usable (max 1 parallel-checkers))))
+(defn- modular-memory-budget
+  ([parallel-checkers] (modular-memory-budget parallel-checkers nil nil))
+  ([parallel-checkers checker all-checkers]
+   (let [avail (or (resources/available-memory) 0)
+         reserve (min (quot avail 3) (* 12 resources/gib))
+         usable (max 0 (- avail reserve))]
+     (if (and checker (> (count all-checkers) 1) (> parallel-checkers 1))
+       (let [total-bpm (reduce + 0 (map bytes-per-module all-checkers))]
+         (quot (* usable (bytes-per-module checker)) (max 1 total-bpm)))
+       (quot usable (max 1 parallel-checkers))))))
 
-(defn- max-modular-closure [checker memory-budget batch-jobs]
-  (let [checker-cap (get modular-max-closure-by-checker (:name checker) modular-max-closure)
-        per-job-cap 450
-        by-memory (max 0 (quot (- memory-budget (* 1 resources/gib)) (bytes-per-module checker)))
-        by-time (min checker-cap (* per-job-cap (max 1 batch-jobs)))]
-    (min by-memory by-time)))
+(defn- max-modular-closure
+  ([checker memory-budget batch-jobs]
+   (max-modular-closure checker memory-budget batch-jobs nil))
+  ([checker memory-budget batch-jobs uncached-count]
+   (let [checker-cap (get modular-max-closure-by-checker (:name checker) modular-max-closure)
+         per-job-cap 450
+         by-memory (max 0 (quot (- memory-budget (* 1 resources/gib)) (bytes-per-module checker)))
+         time-cap (* per-job-cap (max 1 batch-jobs))
+         ;; With `--only-modules`, only uncached modules are type-checked; total closure only bounds RAM.
+         by-time (if (and uncached-count (<= uncached-count time-cap))
+                   checker-cap
+                   (min checker-cap time-cap))]
+     (min by-memory by-time))))
 
 (defn- bitset-set! [^longs bs ^long idx]
   (let [w (unsigned-bit-shift-right idx 6)]
@@ -483,9 +496,7 @@
 (defn- umbrella-eligible-root? [m]
   (let [s (artifacts/spelling m)]
     (and (not (str/ends-with? s "Main"))
-         (not (str/starts-with? s "scripts."))
-         (or (not (str/starts-with? s "TestPurelib."))
-             (= s "TestPurelib.All")))))
+         (not (str/starts-with? s "scripts.")))))
 
 (defn- plan-umbrella-batches
   "Pack eligible uncached roots into 1+ ephemeral umbrella batches (each <= max-closure) when single-root batches leave many uncached modules."
@@ -619,68 +630,101 @@
                 nil))))))))
 
 (defn- run-modular-batch!
-  [{:keys [lifecycle cache supervisor jobserver slot-semaphore]} checker search-dirs modules {:keys [root closure umbrella? umbrella-name] umbrella-search-dirs :search-dirs} uncached-set batch-jobs tracker & [on-started!]]
+  [{:keys [lifecycle cache supervisor jobserver slot-semaphore]} checker search-dirs modules {:keys [root closure umbrella? umbrella-name] umbrella-search-dirs :search-dirs} uncached-set batch-jobs parallel-checkers? tracker & [on-started!]]
   (let [root-label (if umbrella? umbrella-name (artifacts/spelling root))
         directory-option (if umbrella?
                            (str "--search-path=" (str/join ":" umbrella-search-dirs))
                            (path-option search-dirs (:directories (modules root))))
-        timeout "300"
+        uncached-mods (filterv uncached-set closure)
+        uncached-count (count uncached-mods)
         by-spelling (into {} (map (juxt artifacts/spelling identity)) closure)
-        uncached-spellings (into #{} (map artifacts/spelling) (filter uncached-set closure))
+        uncached-by-spelling (into {} (map (juxt artifacts/spelling identity)) uncached-mods)
+        uncached-spellings (set (keys uncached-by-spelling))
+        use-only-modules? (< uncached-count (if umbrella? (inc (count closure)) (count closure)))
+        timeout "300"
         verdicts (atom {})
-        min-slots (if (>= (count closure) 8000)
+        min-slots (cond
+                    (and parallel-checkers? (>= uncached-count 4000))
+                    (min (max 1 (quot batch-jobs 2)) 24)
+                    (and (= "con-ron" (:name checker)) (>= uncached-count 8000))
+                    (min batch-jobs 48)
+                    (>= uncached-count 6000)
                     (min batch-jobs 32)
-                    1)
-        {:keys [lines elapsed-ms actual-jobs arguments]}
-        (with-slots jobserver slot-semaphore batch-jobs min-slots
-          (fn [actual-jobs]
-            (when on-started! (on-started!))
-            (let [arguments ["--verified" (str "--jobs=" actual-jobs) "--olean" "--modular" directory-option "--" root-label]
-                  res (command-streaming! lifecycle supervisor checker arguments timeout
-                        (fn [line]
-                          (when-let [[mod-label footer] (parse-modular-line checker line)]
-                            (swap! verdicts assoc mod-label footer)
-                            (when (and tracker (uncached-spellings mod-label))
-                              ((:tick! tracker) false)))))]
-              (assoc res :actual-jobs actual-jobs :arguments arguments))))
-        expected-count (if umbrella? (inc (count closure)) (count closure))
-        expected-footer (str (:name checker) ": accepted " expected-count " modules (--verified)")
-        footer-matches (filter #(= % expected-footer) lines)
-        parsed @verdicts
-        real-parsed (if umbrella?
-                      (do
-                        (artifacts/require! (module-accept? checker (get parsed root-label))
-                                            (str (:name checker) ": invalid modular umbrella verdict for " root-label))
-                        (dissoc parsed root-label))
-                      parsed)]
-    (artifacts/require! (= 1 (count footer-matches))
-                        (str (:name checker) ": missing unique modular verdict for " root-label))
-    (artifacts/require! (= (set (keys real-parsed)) (set (keys by-spelling)))
-                        (str (:name checker) ": modular verdict set disagrees with closure of " root-label))
-    (fs/create-dirs (fs/path cache "pending"))
-    (let [provenance (cond-> {:mode "modular" :root root-label :jobs actual-jobs :arguments arguments}
-                       umbrella? (assoc :umbrella true))]
-      (par-mapv (fn [m]
-                  (let [label (artifacts/spelling m)
-                        row (modules m)
-                        mod-path (path-option search-dirs (:directories row))
-                        claim (module-claim checker row mod-path label)
-                        footer (get real-parsed label)
-                        _ (artifacts/require! (module-accept? checker footer)
-                                              (str (:name checker) ": invalid modular declaration verdict for " label))
-                        pass {:input claim :elapsed-ms elapsed-ms :timeout-seconds timeout
-                              :footer footer :provenance provenance}]
-                    [m (stage-pass! cache checker claim (:incarnation row) pass)]))
-                (filterv uncached-set closure)))))
+                    :else 1)
+        only-file (when use-only-modules?
+                    (let [f (fs/create-temp-file {:prefix "purelib-only-modules-" :suffix ".txt"})]
+                      (spit (fs/file f) (str (str/join "\n" (sort uncached-spellings)) "\n"))
+                      f))]
+    (try
+      (let [{:keys [lines elapsed-ms actual-jobs provenance-args]}
+            (with-slots jobserver slot-semaphore batch-jobs min-slots
+              (fn [actual-jobs]
+                (when on-started! (on-started!))
+                (let [base-args ["--verified" (str "--jobs=" actual-jobs) "--olean" "--modular" directory-option]
+                      arguments (cond-> base-args
+                                  only-file (conj (str "--only-modules=" only-file))
+                                  true (into ["--" root-label]))
+                      provenance-args (cond-> base-args
+                                        only-file (conj (str "--only-modules=<" uncached-count ">"))
+                                        true (into ["--" root-label]))
+                      res (command-streaming! lifecycle supervisor checker arguments timeout
+                            (fn [line]
+                              (when-let [[mod-label footer] (parse-modular-line checker line)]
+                                (swap! verdicts assoc mod-label footer)
+                                (when (and tracker (uncached-spellings mod-label))
+                                  ((:tick! tracker) false)))))]
+                  (assoc res :actual-jobs actual-jobs :provenance-args provenance-args))))
+            expected-count (if use-only-modules?
+                             uncached-count
+                             (if umbrella? (inc (count closure)) (count closure)))
+            expected-footer (str (:name checker) ": accepted " expected-count " modules (--verified)")
+            footer-matches (filter #(= % expected-footer) lines)
+            parsed @verdicts
+            real-parsed (if (and umbrella? (not use-only-modules?))
+                          (do
+                            (artifacts/require! (module-accept? checker (get parsed root-label))
+                                                (str (:name checker) ": invalid modular umbrella verdict for " root-label))
+                            (dissoc parsed root-label))
+                          parsed)
+            expected-keys (if use-only-modules? (set (keys uncached-by-spelling)) (set (keys by-spelling)))]
+        (artifacts/require! (= 1 (count footer-matches))
+                            (str (:name checker) ": missing unique modular verdict for " root-label))
+        (artifacts/require! (= (set (keys real-parsed)) expected-keys)
+                            (str (:name checker) ": modular verdict set disagrees with closure of " root-label))
+        (let [provenance (cond-> {:mode "modular" :root root-label :jobs actual-jobs :arguments provenance-args}
+                           umbrella? (assoc :umbrella true)
+                           use-only-modules? (assoc :only-modules uncached-count))]
+          (par-mapv (fn [m]
+                      (let [label (artifacts/spelling m)
+                            row (modules m)
+                            mod-path (path-option search-dirs (:directories row))
+                            claim (module-claim checker row mod-path label)
+                            footer (get real-parsed label)
+                            _ (artifacts/require! (module-accept? checker footer)
+                                                  (str (:name checker) ": invalid modular declaration verdict for " label))
+                            pass {:input claim :elapsed-ms elapsed-ms :timeout-seconds timeout
+                                  :footer footer :provenance provenance}
+                            receipt (fs/path cache "passes" (str (artifacts/digest claim) ".json"))]
+                        [m {:pass pass :reused false :receipt receipt}]))
+                    uncached-mods)))
+      (finally
+        (when only-file (fs/delete-if-exists only-file))))))
 
 (defn- commit-passes! [passes]
-  (let [pending-commits (filterv :receipt passes)]
+  (let [pending-commits (filterv #(and (:receipt %) (not (:committed %))) passes)]
     (when-let [first-receipt (:receipt (first pending-commits))]
       (fs/create-dirs (fs/parent first-receipt)))
-    (par-run! (fn [{:keys [receipt pending pass]}]
-                (artifacts/write-receipt! receipt pass)
-                (fs/delete-if-exists pending))
-              pending-commits)))
+    (let [digests (par-mapv (fn [{:keys [receipt pending pass]}]
+                              (let [sha (artifacts/write-receipt! receipt pass (constantly nil) false)]
+                                (when pending (fs/delete-if-exists pending))
+                                [receipt sha]))
+                            pending-commits)
+          by-receipt (into {} digests)]
+      (mapv (fn [item]
+              (if-let [sha (and (:receipt item) (get by-receipt (:receipt item)))]
+                (assoc item :committed true :pass-digest sha)
+                item))
+            passes))))
 
 (defn- run-graph-checks!
   [check-options checkers search-dirs owners graph-roots public-inputs graph-incarnation order edges subprocess-budget]
@@ -719,40 +763,59 @@
 
 (defn- plan-checker-batches
   [bitsets modules by-checker checkers active-checkers jobs mode shared-jobserver?]
-  (let [par-jobs (int (max 1 (min (resources/cpus) (max 1 (quot jobs (max 1 (count checkers)))))))
+  (let [par-jobs (int (max 1 (min (resources/cpus) (max 1 (quot jobs (max 1 (count active-checkers)))))))
         ser-jobs (int (max 1 (min (resources/cpus) jobs)))
-        par-budget (modular-memory-budget (count checkers))
         ser-budget (modular-memory-budget 1)
+        par-budget-for (fn [checker] (modular-memory-budget (count active-checkers) checker active-checkers))
+        par-jobs-for (fn [checker]
+                       (if (and (> (count active-checkers) 1) (>= jobs 64))
+                         (if (= "con-ron" (:name checker))
+                           (min 48 (max par-jobs (quot (* jobs 55) 100)))
+                           (min 36 (max par-jobs (quot (* jobs 40) 100))))
+                         par-jobs))
         plan-for (fn [checker budget n-jobs]
                    (let [uncached-set (set (map first (get by-checker checker)))
-                         max-c (max-modular-closure checker budget n-jobs)
+                         max-c (max-modular-closure checker budget n-jobs (count uncached-set))
                          single-batches (plan-bulk-roots bitsets modules uncached-set max-c mode)
                          umbrellas (when (= mode "auto")
                                      (plan-umbrella-batches bitsets modules uncached-set max-c single-batches))]
-                     {:single-batches single-batches :umbrellas umbrellas}))
-        plan-all (fn [budget n-jobs]
-                   (into {} (map (fn [checker] [(:name checker) (plan-for checker budget n-jobs)])) checkers))
+                     {:single-batches single-batches :umbrellas umbrellas :max-closure max-c}))
+        plan-all-par (fn []
+                       (into {} (map (fn [checker]
+                                       [(:name checker) (plan-for checker (par-budget-for checker) (par-jobs-for checker))]))
+                             checkers))
+        plan-all-ser (fn []
+                       (into {} (map (fn [checker]
+                                       [(:name checker) (plan-for checker ser-budget ser-jobs)]))
+                             checkers))
         has-any? (fn [plan-map] (some (fn [{:keys [single-batches umbrellas]}] (or (seq single-batches) (seq umbrellas))) (vals plan-map)))
-        ;; Under a shared build jobserver (e.g. `build verify`, where `verifyAxioms` and
-        ;; `verifyTooling` share the host), running two 15k-module checkers concurrently
-        ;; splits cores down to ~35-40 each and pushes single invocations near the 300s
-        ;; watchdog. Running large checkers sequentially lets each claim up to 72-80 cores
-        ;; (~150-185s per invocation, >115s watchdog headroom) at the same total wall time.
+        ;; On large hosts (>= 64 cores and enough RAM for proportional budgets to fit
+        ;; each checker's uncached closure in a single umbrella), run con-leche and
+        ;; con-ron concurrently with asymmetric core budgets (e.g. 36 + 48). On smaller
+        ;; or memory-tight hosts under a shared jobserver, run large checkers sequentially
+        ;; so neither risks starving near the batch timeout.
+        large-uncached? (some #(>= (count (get by-checker %)) 2000) active-checkers)
+        fits-par-memory? (every? (fn [checker]
+                                   (let [uncached-n (count (get by-checker checker))
+                                         max-c (max-modular-closure checker (par-budget-for checker) (par-jobs-for checker) uncached-n)]
+                                     (>= max-c uncached-n)))
+                                 active-checkers)
         prefer-sequential? (or (< jobs (count active-checkers))
                                (and shared-jobserver?
                                     (> (count active-checkers) 1)
-                                    (some #(>= (count (get by-checker %)) 4000) active-checkers)))
-        plans-par (when-not prefer-sequential? (plan-all par-budget par-jobs))
-        plans-ser (when (or prefer-sequential? (not (has-any? plans-par))) (plan-all ser-budget ser-jobs))
+                                    large-uncached?
+                                    (or (< jobs 64) (not fits-par-memory?))))
+        plans-par (when-not prefer-sequential? (plan-all-par))
+        plans-ser (when (or prefer-sequential? (not (has-any? plans-par))) (plan-all-ser))
         parallel-checkers? (and (not prefer-sequential?) (nil? plans-ser))
         plans (or plans-ser plans-par)
         shared? (and parallel-checkers? (> (count active-checkers) 1))
-        checker-jobs (if shared? par-jobs ser-jobs)
-        checker-budget (if shared? par-budget ser-budget)
         batch-plan
         (into {}
           (map (fn [checker]
                  (let [{:keys [single-batches umbrellas]} (get plans (:name checker))
+                       checker-jobs (if shared? (par-jobs-for checker) ser-jobs)
+                       checker-budget (if shared? (par-budget-for checker) ser-budget)
                        batches (if (seq umbrellas) (vec umbrellas) (vec single-batches))
                        bpm (bytes-per-module checker)
                        conc (if (empty? batches)
@@ -768,7 +831,9 @@
                                   1)))
                        raw-per-batch (max 1 (quot checker-jobs (max 1 conc)))
                        per-batch-jobs (cond
-                                        shared? (min 40 raw-per-batch)
+                                        shared? (if (= "con-ron" (:name checker))
+                                                  (min 48 raw-per-batch)
+                                                  (min 40 raw-per-batch))
                                         prefer-sequential?
                                         (if (= "con-ron" (:name checker))
                                           (min 80 raw-per-batch)
@@ -810,7 +875,7 @@
      :umbrella-dirs @dirs}))
 
 (defn- run-checker-batches!
-  [check-options checker search-dirs modules batches conc per-batch-jobs uncached-all tracker batches-started]
+  [check-options checker search-dirs modules batches conc per-batch-jobs parallel-checkers? uncached-all tracker batches-started]
   (cond
     (empty? batches) []
 
@@ -821,7 +886,7 @@
       (try
         (loop [bs batches, uncached uncached-all, acc []]
           (if-let [batch (first bs)]
-            (let [pairs (run-modular-batch! check-options checker search-dirs modules batch uncached per-batch-jobs tracker signal!)
+            (let [pairs (run-modular-batch! check-options checker search-dirs modules batch uncached per-batch-jobs parallel-checkers? tracker signal!)
                   covered (set (map first pairs))]
               (recur (rest bs) (apply disj uncached covered) (into acc pairs)))
             acc))
@@ -847,7 +912,7 @@
                                      (recur))))]
                       (if (empty? mine)
                         (recur acc)
-                        (let [pairs (run-modular-batch! check-options checker search-dirs modules batch mine per-batch-jobs tracker signal!)]
+                        (let [pairs (run-modular-batch! check-options checker search-dirs modules batch mine per-batch-jobs parallel-checkers? tracker signal!)]
                           (recur (into acc pairs)))))
                     acc))
                 (finally (signal!)))))]
@@ -857,7 +922,7 @@
         (finally (.shutdownNow pool))))))
 
 (defn- run-checker-plan!
-  [check-options checker search-dirs modules by-checker batch-plan worker-count tracker batches-started run-single]
+  [check-options checker search-dirs modules by-checker batch-plan parallel-checkers? worker-count tracker batches-started verify! run-single]
   (let [{:keys [batches conc per-batch-jobs]} (get batch-plan (:name checker))
         missing-for-checker (vec (get by-checker checker))
         uncached-all (set (map first missing-for-checker))
@@ -865,7 +930,12 @@
         unplanned-leftover (sort-tasks-longest-first
                              modules
                              (filterv (fn [[m _]] (not (planned-covered m))) missing-for-checker))
-        batch-pairs (run-checker-batches! check-options checker search-dirs modules batches conc per-batch-jobs uncached-all tracker batches-started)
+        batch-pairs (run-checker-batches! check-options checker search-dirs modules batches conc per-batch-jobs parallel-checkers? uncached-all tracker batches-started)
+        committed-batch-outcomes (if (seq batch-pairs)
+                                   (do
+                                     (verify!)
+                                     (commit-passes! (mapv second batch-pairs)))
+                                   [])
         leftover-outcomes (if (seq unplanned-leftover)
                             (do
                               (when (empty? batches)
@@ -880,10 +950,10 @@
         residual-outcomes (if (seq residual)
                             (workers! worker-count residual run-single)
                             [])]
-    {:outcomes (into (into (mapv second batch-pairs) leftover-outcomes) residual-outcomes)}))
+    {:outcomes (into (into committed-batch-outcomes leftover-outcomes) residual-outcomes)}))
 
 (defn- run-planned-checks!
-  [check-options {:keys [search-dirs modules order]} checkers cached-outcomes missing worker-count jobs mode tracker run-single]
+  [check-options {:keys [search-dirs modules order]} checkers cached-outcomes missing worker-count jobs mode tracker verify! run-single]
   (let [by-checker (group-by second missing)
         threshold (if (= mode "modular") 1 modular-min-uncached)
         worth-planning? (some #(>= (count %) threshold) (vals by-checker))]
@@ -905,7 +975,7 @@
                 batches-started (CountDownLatch. (int initial-batch-lanes))
                 run-one (fn [checker]
                           (try [:ok (run-checker-plan! check-options checker search-dirs modules by-checker
-                                                       batch-plan worker-count tracker batches-started run-single)]
+                                                       batch-plan parallel-checkers? worker-count tracker batches-started verify! run-single)]
                                (catch Exception e [:error (.getMessage e)])))
                 checker-results (if (and parallel-checkers? (> (count active-checkers) 1))
                                   (mapv deref (mapv #(future (run-one %)) active-checkers))
@@ -917,7 +987,7 @@
             (doseq [d umbrella-dirs]
               (try (fs/delete-tree d) (catch Exception _ nil)))))))))
 
-(defn- check! [lifecycle {:keys [root tool-root search-dir roots cache receipt jobs shard graph-only reuse-only quiet progress mode] :as options}]
+(defn- check! [lifecycle {:keys [root tool-root search-dir roots cache receipt jobs shard graph-only no-graph reuse-only quiet progress mode] :as options}]
   (let [cache (or cache (fs/path root ".lake/verification/modular"))
         mode (or mode "auto")
         passes-present? (has-dir-entries? cache "passes")
@@ -963,7 +1033,7 @@
                        (vec (keep-indexed (fn [idx task] (when (= (dec k) (mod idx n)) task)) tasks))
                        tasks)
             tracker (when-not shard (make-progress progress (count selected)))
-            graph-passes (when-not shard
+            graph-passes (when-not (or shard no-graph)
                            (let [started (System/nanoTime)
                                  passes (run-graph!)
                                  elapsed-ms (quot (- (System/nanoTime) started) 1000000)]
@@ -989,36 +1059,36 @@
                     missing (vec (keep :miss probed))]
                 (if (empty? missing)
                   cached-outcomes
-                  (run-planned-checks! check-options graph checkers cached-outcomes missing worker-count jobs mode tracker run-single))))
+                  (run-planned-checks! check-options graph checkers cached-outcomes missing worker-count jobs mode tracker verify! run-single))))
             all-passes (concat graph-passes outcomes)
             errors (keep :error outcomes)]
         (verify!)
-        (commit-passes! all-passes)
-        (doseq [error errors] (binding [*out* *err*] (println error)))
-        (artifacts/require! (empty? errors) (str (count errors) " of " (count selected) " modular checks did not pass"))
-        (if-let [[k n] shard]
-          (do
-            (when receipt
-              (artifacts/write-receipt! (fs/absolutize receipt)
-                {:schema contract :kind "shard" :shard [k n] :total-tasks (count tasks)
-                 :checked (count selected)
-                 :passes (->> (par-mapv #(artifacts/digest (:pass %)) outcomes) sort vec)}
-                verify!))
-            (when-not quiet
-              (println (str "Modular shard " k "/" n ": verified " (count selected) " of " (count tasks)
-                            " module checks (" (count (filter :reused outcomes)) " reused)."))))
-          (do
-            (when receipt
-              (artifacts/write-receipt! (fs/absolutize receipt)
-                {:schema contract :roots root-spellings :graph-roots graph-roots
-                 :search-dirs search-dirs :closure graph-digest :graph-inputs public-inputs
-                 :modules (count order) :import-edges edges :checkers (mapv checker-key checkers)
-                 :passes (->> (par-mapv #(artifacts/digest (:pass %)) all-passes) sort vec)}
-                verify!))
-            (when tracker ((:finish! tracker)))
-            (when-not quiet
-              (println (str "Verified " (count order) " modules with con-leche and con-ron. Reused "
-                            (count (filter :reused outcomes)) " of " (count tasks) " module checks.")))))))))
+        (let [all-passes (commit-passes! all-passes)]
+          (doseq [error errors] (binding [*out* *err*] (println error)))
+          (artifacts/require! (empty? errors) (str (count errors) " of " (count selected) " modular checks did not pass"))
+          (if-let [[k n] shard]
+            (do
+              (when receipt
+                (artifacts/write-receipt! (fs/absolutize receipt)
+                  {:schema contract :kind "shard" :shard [k n] :total-tasks (count tasks)
+                   :checked (count selected)
+                   :passes (->> (par-mapv #(or (:pass-digest %) (artifacts/digest (:pass %))) all-passes) sort vec)}
+                  verify!))
+              (when-not quiet
+                (println (str "Modular shard " k "/" n ": verified " (count selected) " of " (count tasks)
+                              " module checks (" (count (filter :reused outcomes)) " reused)."))))
+            (do
+              (when receipt
+                (artifacts/write-receipt! (fs/absolutize receipt)
+                  {:schema contract :roots root-spellings :graph-roots graph-roots
+                   :search-dirs search-dirs :closure graph-digest :graph-inputs public-inputs
+                   :modules (count order) :import-edges edges :checkers (mapv checker-key checkers)
+                   :passes (->> (par-mapv #(or (:pass-digest %) (artifacts/digest (:pass %))) all-passes) sort vec)}
+                  verify!))
+              (when tracker ((:finish! tracker)))
+              (when-not quiet
+                (println (str "Verified " (count order) " modules with con-leche and con-ron. Reused "
+                              (count (filter :reused outcomes)) " of " (count tasks) " module checks."))))))))))
 
 (defn -main [& args]
   (let [lifecycle (atom {:stopped false :children #{}})
@@ -1037,6 +1107,7 @@
                                           :manifest {}
                                           :shard {:coerce :string}
                                           :graph-only {:coerce :boolean}
+                                          :no-graph {:coerce :boolean}
                                           :reuse-only {:coerce :boolean}
                                           :quiet {:coerce :boolean}
                                           :progress {:coerce :int}
@@ -1048,9 +1119,12 @@
                         args)
               shard (some-> (:shard opts) parse-shard)
               graph-only (boolean (:graph-only opts))
+              no-graph (boolean (:no-graph opts))
               mode (:mode opts)
               _ (artifacts/require! (#{"auto" "module" "modular"} mode) "--mode must be auto, module or modular")
               _ (artifacts/require! (not (and shard graph-only)) "cannot combine --shard and --graph-only")
+              _ (artifacts/require! (not (and graph-only no-graph)) "cannot combine --graph-only and --no-graph")
+              _ (artifacts/require! (not (and no-graph (:receipt opts))) "cannot write a final --receipt with --no-graph")
               _ (artifacts/require! (not (and shard (:reuse-only opts))) "cannot combine --shard and --reuse-only")
               _ (artifacts/require! (not (and graph-only (:reuse-only opts))) "cannot combine --graph-only and --reuse-only")
               timeout (or (System/getenv "CCL_MODULE_TIMEOUT_SECONDS") "120")
@@ -1058,7 +1132,7 @@
               max-jobs (max 100 (int (resources/cpus)))
               js (jobserver/open)
               opts (assoc opts :roots (mapv artifacts/module-name modules) :root (fs/cwd)
-                               :shard shard :graph-only graph-only :module-timeout timeout :jobserver js)]
+                               :shard shard :graph-only graph-only :no-graph no-graph :module-timeout timeout :jobserver js)]
           (try
             (artifacts/require! (<= 1 (:jobs opts) max-jobs) (str "--jobs must be between 1 and " max-jobs))
             (artifacts/require! (and (re-matches #"[0-9.\sEe+-]+" timeout)

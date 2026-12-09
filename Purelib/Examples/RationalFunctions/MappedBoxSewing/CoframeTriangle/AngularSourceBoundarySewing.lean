@@ -85,8 +85,8 @@ private def pairAt (index : Fin 6) : PairMeaning index := by
     (heads (JacobianTriangle.successor index) 0) (NamedEquivalent.refl (heads index 2).name) tail).trans
     (Connectors.faceMeanings.get index)
   have endpoint := congrArg (fun actual : CoherentNamed => NamedEquivalent actual.name zero.name) source.symm
-  exact ⟨pairOutputs.get index, zero, ⟨Eq.mp endpoint relation,
-    (vectorOfFn_apply _ index), by rewrite [emptyRows, vectorOfFn_apply]; rfl⟩⟩
+  exact ⟨pairOutputs.get index, zero, Eq.mp endpoint relation,
+    (vectorOfFn_apply _ index), by rewrite [emptyRows, vectorOfFn_apply]; rfl⟩
 
 /-- Cache each same pair fold/cancellation tuple once before the global source-incidence consumer. -/
 private def pairMeanings : DependentVector PairMeaning := .ofFn pairAt
@@ -110,15 +110,15 @@ private def pairsCompared := Sum.flatMap_ofObservations pairRows emptyRows Inven
   pairMeanings JacobianTriangle.word pairOutput (CoherentNamed.Coherence.exact 0) rfl pair_empty
 
 /-- Both complete whole pair operands remain the identical supplied folds after flattening. -/
-private theorem pairs_outputs : pairsCompared.1 = pairOutput ∧
-    pairsCompared.2.1 = CoherentNamed.Coherence.exact 0 :=
+private theorem pairs_outputs : pairsCompared.first = pairOutput ∧
+    pairsCompared.last = CoherentNamed.Coherence.exact 0 :=
   Sum.flatMap_ofObservations_original pairRows emptyRows Inventory.head Inventory.head
     pairMeanings JacobianTriangle.word pairOutput (CoherentNamed.Coherence.exact 0) rfl pair_empty
 
 /-- The completed actual internal word is zero only through its same saved genuine connector payments. -/
 public def pairsZero : NamedEquivalent pairOutput.name (CoherentNamed.Coherence.exact 0).name :=
   Eq.mp (congrArg₂ (fun first last : CoherentNamed => NamedEquivalent first.name last.name)
-    pairs_outputs.1 pairs_outputs.2) pairsCompared.2.2.val
+    pairs_outputs.1 pairs_outputs.2) pairsCompared.comparison
 
 /-- Original terminal sources remain in forward face order. -/
 @[expose] public def rightWord : List Inventory.Occurrence := JacobianTriangle.word.map fun index => (index, 1)
@@ -206,7 +206,6 @@ public def appended := Sum.append_ofObservations Inventory.head outerWord pairWo
 
 /-- The sewn outer payment keeps the retained Green inventory and genuine adjacent source cancellations in order. -/
 private theorem outer_zero_original : outerZero = removed.symm.trans (reordered.symm.trans Inventory.zero) := by rfl
-
 
 end Coframe.Triangle.Angular.Source.Boundary.Sewing
 

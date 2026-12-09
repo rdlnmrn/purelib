@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.CurvatureObservation.SpatialChord
 public import Purelib.Geometry.Surfaces.Implicit.GaussMap.Census.Continuation
-public import Purelib.Geometry.Surfaces.Implicit.GaussMap.Contraction.Continuation.Projected
+import Purelib.Geometry.Surfaces.Implicit.GaussMap.Contraction.Continuation.Projected
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Rat.Bounds.Abs

@@ -1,8 +1,8 @@
 module
 
-public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift.Tangent.Affine
+import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift.Tangent.Affine
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift.AffineOffset.Comparison
-public import Purelib.Geometry.Surfaces.Implicit.Jet.Transversal.Paired
+import Purelib.Geometry.Surfaces.Implicit.Jet.Transversal.Paired
 public import Purelib.Geometry.Surfaces.Implicit.Curvature.Period.GaussMap.Projective.Transversal
 public import Purelib.LinearAlgebra.Coordinates2.Matrix
 import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift.TangentComparisonBounds

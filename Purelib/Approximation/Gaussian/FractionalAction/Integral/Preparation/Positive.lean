@@ -1,5 +1,5 @@
 module
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 public import Purelib.Approximation.Gaussian.Affine.Integral
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
@@ -80,7 +80,7 @@ prepared denominator by a prescribed finite refinement, without searching.
 -/
 
 namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Positive
-open Purelib.Riemann.Integration.LegendreModularMonodromy hiding IntegralMatrix
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic hiding IntegralMatrix
 open Purelib.Approximation.Gaussian.Division.Prepared (DenominatorPreparation)
 
 /-- Candidate apartness for every nonzero row, obtained directly from the single retained positivity enclosure. -/

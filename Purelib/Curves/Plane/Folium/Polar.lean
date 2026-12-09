@@ -3,7 +3,7 @@ import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Geometry.Coordinates.Polar.Squared
 -- The displayed public scalar polynomial retains these numeral and negation parents.
 public import Purelib.Data.Nat.Order
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs

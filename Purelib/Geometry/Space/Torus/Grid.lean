@@ -2,7 +2,7 @@ module
 
 public import Purelib.Topology.Surface.Triangulation.Preparation
 public import Purelib.Topology.Surface.Triangulation.Euler
-public import Purelib.Topology.Surface.Triangulation.Incidence.Permutation
+import Purelib.Topology.Surface.Triangulation.Incidence.Permutation
 import Purelib.Topology.Mesh.EdgeCancellation
 import Purelib.Data.Vector.Basic
 import Purelib.Data.List.Nodup

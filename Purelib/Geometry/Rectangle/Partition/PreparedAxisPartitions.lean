@@ -1,9 +1,9 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Membership
-import Purelib.Algebra.FiniteSum.Rational.Squares
+public import Purelib.Algebra.FiniteSum.Rational.Squares
 import Purelib.Data.List.Sort.RationalKey.Basic
-import Purelib.Data.List.Map
+public import Purelib.Data.List.Map
 import Purelib.Data.List.Pairwise
 public import Purelib.Data.List.Search
 public import Purelib.Data.List.Filter
@@ -12,7 +12,7 @@ import Purelib.Data.Rat.Fraction
 
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-public import Purelib.Polynomial.Geometry.Grid.Axis.Full
+public import Purelib.Polynomial.Geometry.Grid.Axis.Span
 public import Purelib.Polynomial.Geometry.Grid.AxisNeighbors
 import Init.Data.List.Lemmas
 import Init.Prelude
@@ -109,28 +109,43 @@ public theorem adjacent_length (points : List Coordinate) (ordered : points.Pair
 end Partition.PreparedAxisPartitions
 
 set_option genInjectivity false in
+/-- Ordering, membership, interval-construction, count and covering-walk laws for an axis partition. -/
+public structure AxisPartitionLaws (lower upper : Partition.PreparedAxisPartitions.Coordinate)
+    (cuts : List Partition.PreparedAxisPartitions.Coordinate)
+    (coordinates : List Partition.PreparedAxisPartitions.Coordinate)
+    (intervals : List Partition.PreparedAxisPartitions.Interval)
+    (count : Nat) (walk : IncreasingWalk intervals lower upper) : Prop where
+  /-- The original lower endpoint is strictly below the upper endpoint. -/
+  proper : lower < upper
+  /-- The cached coordinates are strictly increasing. -/
+  ordered : coordinates.Pairwise (fun first last => first < last)
+  /-- Exactly the endpoints and requested in-range cuts occur in the coordinate cache. -/
+  coordinates_spec : ∀ point, point ∈ coordinates ↔
+    point = lower ∨ point = upper ∨ (point ∈ cuts ∧ lower ≤ point ∧ point ≤ upper)
+  /-- The interval cache is the adjacent-interval construction on the coordinates. -/
+  intervals_eq : intervals = Interval.adjacent coordinates ordered
+  /-- The cached count is the actual interval-list length. -/
+  count_eq : count = intervals.length
+  /-- The number of intervals is at most one more than the number of requested cuts. -/
+  count_le : count ≤ cuts.length + 1
+  /-- The covering walk traverses exactly the cached interval list. -/
+  walk_edges : walk.edges = intervals
+
+set_option genInjectivity false in
 /-- Both geometry and counts are retained as data. The exact coordinate membership
 law also admits independently generated sorted caches. -/
-public structure AxisPartition (lower upper : Partition.PreparedAxisPartitions.Coordinate) (cuts :
-    List
-  Partition.PreparedAxisPartitions.Coordinate) where
-  /-- The original lower endpoint is strictly below the upper endpoint. -/ proper : lower < upper
-  /-- The cached sorted list of endpoints and in-range cuts. -/ coordinates : List
-    Partition.PreparedAxisPartitions.Coordinate
-  /-- The cached coordinates are strictly increasing. -/ ordered : coordinates.Pairwise (fun first last => first < last)
-  /-- Exactly the endpoints and requested in-range cuts occur in the coordinate
-cache. -/ coordinates_spec : ∀ point, point ∈ coordinates ↔
-    point = lower ∨ point = upper ∨ (point ∈ cuts ∧ lower ≤ point ∧ point ≤ upper)
-  /-- The cached adjacent intervals. -/ intervals : List Partition.PreparedAxisPartitions.Interval
-  /-- The interval cache is the adjacent-interval construction on the coordinates. -/ intervals_eq : intervals =
-    Interval.adjacent coordinates ordered
-  /-- The cached number of intervals. -/ count : Nat
-  /-- The cached count is the actual interval-list length. -/ count_eq : count = intervals.length
-  /-- The number of intervals is at most one more than the number of requested cuts. -/ count_le : count ≤ cuts.length +
-    1
-  /-- An increasing walk covering the original interval with retained intervals. -/ walk : IncreasingWalk
-    intervals lower upper
-  /-- The covering walk traverses exactly the cached interval list. -/ walk_edges : walk.edges = intervals
+public structure AxisPartition (lower upper : Partition.PreparedAxisPartitions.Coordinate)
+    (cuts : List Partition.PreparedAxisPartitions.Coordinate) where
+  /-- The cached sorted list of endpoints and in-range cuts. -/
+  coordinates : List Partition.PreparedAxisPartitions.Coordinate
+  /-- The cached adjacent intervals. -/
+  intervals : List Partition.PreparedAxisPartitions.Interval
+  /-- The cached number of intervals. -/
+  count : Nat
+  /-- An increasing walk covering the original interval with retained intervals. -/
+  walk : IncreasingWalk intervals lower upper
+  /-- Ordering, membership, interval-construction, count and covering-walk laws. -/
+  laws : AxisPartitionLaws lower upper cuts coordinates intervals count walk
 
 constructive_injectivity AxisPartition
 
@@ -138,6 +153,48 @@ namespace AxisPartition
 
 open Partition.PreparedAxisPartitions renaming Interval → PartitionCell
 open Partition.PreparedAxisPartitions (Coordinate)
+
+/-- The original lower endpoint is strictly below the upper endpoint. -/
+public theorem proper {lower upper : Coordinate} {cuts : List Coordinate}
+    (partition : AxisPartition lower upper cuts) : lower < upper :=
+  partition.laws.proper
+
+/-- The cached coordinates are strictly increasing. -/
+public theorem ordered {lower upper : Coordinate} {cuts : List Coordinate}
+    (partition : AxisPartition lower upper cuts) :
+    partition.coordinates.Pairwise (fun first last => first < last) :=
+  partition.laws.ordered
+
+/-- Exactly the endpoints and requested in-range cuts occur in the coordinate cache. -/
+public theorem coordinates_spec {lower upper : Coordinate} {cuts : List Coordinate}
+    (partition : AxisPartition lower upper cuts) :
+    ∀ point, point ∈ partition.coordinates ↔
+      point = lower ∨ point = upper ∨ (point ∈ cuts ∧ lower ≤ point ∧ point ≤ upper) :=
+  partition.laws.coordinates_spec
+
+/-- The interval cache is the adjacent-interval construction on the coordinates. -/
+public theorem intervals_eq {lower upper : Coordinate} {cuts : List Coordinate}
+    (partition : AxisPartition lower upper cuts) :
+    partition.intervals = Interval.adjacent partition.coordinates partition.ordered :=
+  partition.laws.intervals_eq
+
+/-- The cached count is the actual interval-list length. -/
+public theorem count_eq {lower upper : Coordinate} {cuts : List Coordinate}
+    (partition : AxisPartition lower upper cuts) :
+    partition.count = partition.intervals.length :=
+  partition.laws.count_eq
+
+/-- The number of intervals is at most one more than the number of requested cuts. -/
+public theorem count_le {lower upper : Coordinate} {cuts : List Coordinate}
+    (partition : AxisPartition lower upper cuts) :
+    partition.count ≤ cuts.length + 1 :=
+  partition.laws.count_le
+
+/-- The covering walk traverses exactly the cached interval list. -/
+public theorem walk_edges {lower upper : Coordinate} {cuts : List Coordinate}
+    (partition : AxisPartition lower upper cuts) :
+    partition.walk.edges = partition.intervals :=
+  partition.laws.walk_edges
 
 /-- Adopt the same original partition through equality of its retained requested cut lists. -/
 @[expose] public def reindex {lower upper : Partition.PreparedAxisPartitions.Coordinate}
@@ -294,8 +351,8 @@ covering walk. -/
     dsimp only [coordinates, candidates] at sorted ⊢
     simp only [List.length_cons] at sorted
     omega
-  exact ⟨proper, coordinates, ordered, spec, intervals, rfl, count, rfl, countLe, span.walk ordered, span.walk_edges
-    ordered⟩
+  exact ⟨coordinates, intervals, count, span.walk ordered,
+    ⟨proper, ordered, spec, rfl, rfl, countLe, span.walk_edges ordered⟩⟩
 
 /-- The lower endpoint occurs in the retained coordinates.
 

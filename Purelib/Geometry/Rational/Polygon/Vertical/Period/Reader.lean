@@ -1,7 +1,7 @@
 module
 
-public import Purelib.Geometry.Rational.Polygon.Vertical.Period.Clock
-public import Purelib.Geometry.Rational.Polygon.Vertical.Period.Green
+import Purelib.Geometry.Rational.Polygon.Vertical.Period.Clock
+import Purelib.Geometry.Rational.Polygon.Vertical.Period.Green
 public import Purelib.Geometry.Rational.Polygon.Vertical.Period.Preparation
 import Purelib.Approximation.Rational.Request.Square
 import Purelib.Data.Nat.Order
@@ -146,7 +146,11 @@ structure GridCutoffs (sources : PeriodSources region metric metricDepth) (reque
     (sources.jets.smooth sources.connection grid clock - sources.jets.readConnection sources.connection grid clock +
       sources.jets.corners metric grid clock) framed
     (region.triangles.mesh.triangulation.eulerCharacteristic : Rational) radius positive tags signed
-  exact ⟨greenPaid, winding⟩
+  exact ⟨greenPaid, by
+    change Fraction.abs (observed.totals.smooth - observed.totals.connection + observed.totals.corners -
+      (region.triangles.mesh.triangulation.eulerCharacteristic : Rational) * observed.period) ≤ radius
+    rw [observed.totals.smooth_eq, observed.totals.connection_eq, observed.totals.corners_eq, observed.period_eq]
+    exact winding⟩
 
 end PeriodSources
 

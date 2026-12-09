@@ -168,35 +168,39 @@ def tryJoinMask {n : Nat} (leftPiece rightPiece : RawPiece n)
                               clearanceBudget rightPiece.start rightCut rightGt.le with
                           | .certified lDClear, .certified rDClear, .certified lRClear, .certified rRClear =>
                               .transverse
-                                { leftCut := leftCut
-                                  rightCut := rightCut
-                                  leftCut_ge := leftGe
-                                  leftCut_lt := leftLt
-                                  rightCut_gt := rightGt
-                                  rightCut_le := rightLe
-                                  multiplicity := k
-                                  multiplicity_pos := hk
-                                  complement := d
-                                  dim_eq := dimEq
-                                  bijection := bijection
-                                  leftInvData := lInv
-                                  leftInvProducts := lProds
-                                  leftScalarReal := lReal
-                                  leftScalarPos := lSPos
-                                  leftReduced := lRed
-                                  leftExactDiv := lExact
-                                  leftReducedHermitian := lRHerm
-                                  leftComplementClear := lDClear
-                                  leftReducedClear := lRClear
-                                  rightInvData := rInv
-                                  rightInvProducts := rProds
-                                  rightScalarReal := rReal
-                                  rightScalarPos := rSPos
-                                  rightReduced := rRed
-                                  rightExactDiv := rExact
-                                  rightReducedHermitian := rRHerm
-                                  rightComplementClear := rDClear
-                                  rightReducedClear := rRClear
+                                { cuts :=
+                                    { leftCut := leftCut
+                                      rightCut := rightCut
+                                      leftCut_ge := leftGe
+                                      leftCut_lt := leftLt
+                                      rightCut_gt := rightGt
+                                      rightCut_le := rightLe }
+                                  split :=
+                                    { multiplicity := k
+                                      multiplicity_pos := hk
+                                      complement := d
+                                      dim_eq := dimEq
+                                      bijection := bijection }
+                                  left :=
+                                    { invData := lInv
+                                      invProducts := lProds
+                                      scalarReal := lReal
+                                      scalarPos := lSPos
+                                      reduced := lRed
+                                      exactDiv := lExact
+                                      reducedHermitian := lRHerm
+                                      complementClear := lDClear
+                                      reducedClear := lRClear }
+                                  right :=
+                                    { invData := rInv
+                                      invProducts := rProds
+                                      scalarReal := rReal
+                                      scalarPos := rSPos
+                                      reduced := rRed
+                                      exactDiv := rExact
+                                      reducedHermitian := rRHerm
+                                      complementClear := rDClear
+                                      reducedClear := rRClear }
                                   kernelDerivativeAgrees := hAgree }
                           | _, _, _, _ =>
                               .inconclusive [(leftCut, rightCut)] clearanceBudget .clearanceBudgetExhausted
@@ -237,7 +241,7 @@ private theorem tryJoinMask_cuts {n : Nat} (leftPiece rightPiece : RawPiece n)
     (model : JoinCrossingModel leftPiece rightPiece leftHerm rightHerm joinTime joinEntries)
     (hEq : tryJoinMask leftPiece rightPiece leftHerm rightHerm joinTime joinEntries
       leftCut rightCut leftGe leftLt rightGt rightLe clearanceBudget mask = .transverse model) :
-    model.leftCut = leftCut ∧ model.rightCut = rightCut := by
+    model.cuts.leftCut = leftCut ∧ model.cuts.rightCut = rightCut := by
   unfold tryJoinMask at hEq
   rcases hSplit : subsetSplit mask with ⟨k, d, dimEq, bijection⟩
   rw [hSplit] at hEq
@@ -274,7 +278,7 @@ private theorem scanJoinMasks_cuts {n : Nat} (leftPiece rightPiece : RawPiece n)
       (model : JoinCrossingModel leftPiece rightPiece leftHerm rightHerm joinTime joinEntries),
       scanJoinMasks leftPiece rightPiece leftHerm rightHerm joinTime joinEntries
         leftCut rightCut leftGe leftLt rightGt rightLe clearanceBudget masks = .transverse model →
-      model.leftCut = leftCut ∧ model.rightCut = rightCut
+      model.cuts.leftCut = leftCut ∧ model.cuts.rightCut = rightCut
   | [], _, hEq => by cases hEq
   | mask :: rest, model, hEq => by
       unfold scanJoinMasks at hEq
@@ -310,7 +314,7 @@ private theorem scanJoinMasks_transverse_of_mem {n : Nat} (leftPiece rightPiece 
       ∃ model,
         scanJoinMasks leftPiece rightPiece leftHerm rightHerm joinTime joinEntries
           leftCut rightCut leftGe leftLt rightGt rightLe clearanceBudget masks = .transverse model ∧
-        model.leftCut = leftCut ∧ model.rightCut = rightCut
+        model.cuts.leftCut = leftCut ∧ model.cuts.rightCut = rightCut
   | [], _, ⟨_, hMem, _⟩ => by cases hMem
   | mask :: rest, hNoObs, ⟨target, hMem, targetModel, hTarget⟩ =>
       match hTry : tryJoinMask leftPiece rightPiece leftHerm rightHerm joinTime joinEntries
@@ -440,7 +444,7 @@ theorem resolveJoinCrossing_of_mask {n : Nat} (leftPiece rightPiece : RawPiece n
     ∃ model,
       resolveJoinCrossing leftPiece rightPiece leftHerm rightHerm joinTime joinEntries
         clearanceBudget refineBudget leftCut rightCut leftGe leftLt rightGt rightLe = .transverse model ∧
-      leftCut ≤ model.leftCut ∧ model.rightCut ≤ rightCut :=
+      leftCut ≤ model.cuts.leftCut ∧ model.cuts.rightCut ≤ rightCut :=
   match scanJoinMasks_transverse_of_mem leftPiece rightPiece leftHerm rightHerm
       joinTime joinEntries leftCut rightCut leftGe leftLt rightGt rightLe clearanceBudget
       (orderedNonemptyMasks n) hNoObs hSome with
@@ -472,12 +476,12 @@ theorem resolveJoinCrossing_step {n : Nat} (leftPiece rightPiece : RawPiece n)
         resolveJoinCrossing leftPiece rightPiece leftHerm rightHerm joinTime joinEntries
           clearanceBudget nextBudget ((leftCut + leftPiece.stop) / 2) ((rightPiece.start + rightCut) / 2)
           nextLeftGe nextLeftLt nextRightGt nextRightLe = .transverse model ∧
-        (leftCut + leftPiece.stop) / 2 ≤ model.leftCut ∧
-        model.rightCut ≤ (rightPiece.start + rightCut) / 2) :
+        (leftCut + leftPiece.stop) / 2 ≤ model.cuts.leftCut ∧
+        model.cuts.rightCut ≤ (rightPiece.start + rightCut) / 2) :
     ∃ model,
       resolveJoinCrossing leftPiece rightPiece leftHerm rightHerm joinTime joinEntries
         clearanceBudget (nextBudget + 1) leftCut rightCut leftGe leftLt rightGt rightLe = .transverse model ∧
-      leftCut ≤ model.leftCut ∧ model.rightCut ≤ rightCut :=
+      leftCut ≤ model.cuts.leftCut ∧ model.cuts.rightCut ≤ rightCut :=
   match hScan : scanJoinMasks leftPiece rightPiece leftHerm rightHerm joinTime joinEntries
       leftCut rightCut leftGe leftLt rightGt rightLe clearanceBudget (orderedNonemptyMasks n) with
   | .transverse model =>
@@ -525,6 +529,19 @@ theorem resolveJoinCrossing_step {n : Nat} (leftPiece rightPiece : RawPiece n)
             nextLeftGt.le.trans hL, hR.trans nextRightLt.le⟩
 
 set_option genInjectivity false in
+/-- Ordering bounds placing a singular join's left and right cuts inside `[startPoint, next.stop)`. -/
+structure JoinCutBounds {n : Nat} {piece next : RawPiece n}
+    {hermitian : CoefficientHermitian piece} {nextHermitian : CoefficientHermitian next}
+    {bounds : piece.stop = next.start}
+    {entries : ∀ r c, piece.eval piece.stop r c = next.eval next.start r c}
+    (startPoint : Rational)
+    (joinModel : JoinCrossingModel piece next hermitian nextHermitian bounds entries) : Prop where
+  /-- Starting point precedes the left cut of the join crossing model. -/
+  startLeCut : startPoint ≤ joinModel.cuts.leftCut
+  /-- Right cut of the join crossing model precedes `next.stop`. -/
+  rightCutLtStop : joinModel.cuts.rightCut < next.stop
+
+set_option genInjectivity false in
 /-- Complete certified crossing inventory for a checked chain starting at `startPoint` in its head piece. -/
 inductive PathInventoryFrom {n : Nat} :
     {piece : RawPiece n} → {tail : List (RawPiece n)} → Chain (piece :: tail) →
@@ -553,10 +570,10 @@ inductive PathInventoryFrom {n : Nat} :
       {rest : Chain (next :: tail)}
       {startPoint : Rational} (startGe : piece.start ≤ startPoint) (startLt : startPoint < piece.stop)
       (joinModel : JoinCrossingModel piece next hermitian rest.headHermitian bounds entries)
-      (startLeCut : startPoint ≤ joinModel.leftCut)
-      (rightCutLtStop : joinModel.rightCut < next.stop)
-      (headSegment : PieceSegment piece hermitian startPoint joinModel.leftCut startLeCut)
-      (tailInventory : PathInventoryFrom rest joinModel.rightCut joinModel.rightCut_gt.le rightCutLtStop) :
+      (cutBounds : JoinCutBounds startPoint joinModel)
+      (headSegment : PieceSegment piece hermitian startPoint joinModel.cuts.leftCut cutBounds.startLeCut)
+      (tailInventory : PathInventoryFrom rest joinModel.cuts.rightCut
+        joinModel.cuts.rightCut_gt.le cutBounds.rightCutLtStop) :
       PathInventoryFrom (Chain.cons ordered hermitian bounds entries rest) startPoint startGe startLt
 
 constructive_injectivity PathInventoryFrom
@@ -575,7 +592,7 @@ namespace PathInventoryFrom
     PathInventoryFrom chain startPoint startGe startLt → Int
   | _, _, _, _, _, _, .single _ _ seg => seg.signedFlow
   | _, _, _, _, _, _, .clearJoin _ _ headSeg tailInv => headSeg.signedFlow + tailInv.signedFlow
-  | _, _, _, _, _, _, .singularJoin _ _ joinModel _ _ headSeg tailInv =>
+  | _, _, _, _, _, _, .singularJoin _ _ joinModel _ headSeg tailInv =>
       headSeg.signedFlow + joinModel.signedJump + tailInv.signedFlow
 
 /-- Total count of certified transverse crossing events (each singular join counted once). -/
@@ -585,7 +602,7 @@ namespace PathInventoryFrom
     PathInventoryFrom chain startPoint startGe startLt → Nat
   | _, _, _, _, _, _, .single _ _ seg => seg.events.length
   | _, _, _, _, _, _, .clearJoin _ _ headSeg tailInv => headSeg.events.length + tailInv.eventCount
-  | _, _, _, _, _, _, .singularJoin _ _ _ _ _ headSeg tailInv =>
+  | _, _, _, _, _, _, .singularJoin _ _ _ _ headSeg tailInv =>
       headSeg.events.length + 1 + tailInv.eventCount
 
 /-- Total upward crossing multiplicity summed over all certified events. -/
@@ -596,7 +613,7 @@ namespace PathInventoryFrom
   | _, _, _, _, _, _, .single _ _ seg => (seg.events.map fun e => e.model.upward).foldl (· + ·) 0
   | _, _, _, _, _, _, .clearJoin _ _ headSeg tailInv =>
       (headSeg.events.map fun e => e.model.upward).foldl (· + ·) 0 + tailInv.totalUpward
-  | _, _, _, _, _, _, .singularJoin _ _ joinModel _ _ headSeg tailInv =>
+  | _, _, _, _, _, _, .singularJoin _ _ joinModel _ headSeg tailInv =>
       (headSeg.events.map fun e => e.model.upward).foldl (· + ·) 0 + joinModel.upward + tailInv.totalUpward
 
 /-- Total downward crossing multiplicity summed over all certified events. -/
@@ -607,7 +624,7 @@ namespace PathInventoryFrom
   | _, _, _, _, _, _, .single _ _ seg => (seg.events.map fun e => e.model.downward).foldl (· + ·) 0
   | _, _, _, _, _, _, .clearJoin _ _ headSeg tailInv =>
       (headSeg.events.map fun e => e.model.downward).foldl (· + ·) 0 + tailInv.totalDownward
-  | _, _, _, _, _, _, .singularJoin _ _ joinModel _ _ headSeg tailInv =>
+  | _, _, _, _, _, _, .singularJoin _ _ joinModel _ headSeg tailInv =>
       (headSeg.events.map fun e => e.model.downward).foldl (· + ·) 0 + joinModel.downward + tailInv.totalDownward
 
 /-- Total signed flow equals `negInertia(H(startPoint)) - negInertia(H(lastPiece.stop))`. -/
@@ -638,7 +655,7 @@ theorem signedFlow_eq_inertia_diff {n : Nat} {piece : RawPiece n} {tail : List (
             (rest.lastPiece.eval_hermitian rest.lastHermitian rest.lastPiece.stop)).signCounts.negative : Int)
       rw [headEq, ihTail, joinCounts]
       omega0
-  | @singularJoin p nxt tl ord herm bounds entries rest sP sGe sLt joinModel sLe rLt headSeg tailInv ihTail =>
+  | @singularJoin p nxt tl ord herm bounds entries rest sP sGe sLt joinModel _ headSeg tailInv ihTail =>
       have headEq := headSeg.signedFlow_eq_inertia_diff
       have joinEq := joinModel.local_jump
       change headSeg.signedFlow + joinModel.signedJump + tailInv.signedFlow =
@@ -657,7 +674,7 @@ theorem start_zero_eq_zero {n : Nat} :
       (piece.eval_hermitian chain.headHermitian startPoint)).signCounts.zero = 0
   | _, _, .single _ _, _, _, _, .single _ _ seg => seg.start_zero_eq_zero
   | _, _, .cons _ _ _ _ _, _, _, _, .clearJoin _ _ headSeg _ => headSeg.start_zero_eq_zero
-  | _, _, .cons _ _ _ _ _, _, _, _, .singularJoin _ _ _ _ _ headSeg _ => headSeg.start_zero_eq_zero
+  | _, _, .cons _ _ _ _ _, _, _, _, .singularJoin _ _ _ _ headSeg _ => headSeg.start_zero_eq_zero
 
 /-- Every `PathInventoryFrom` has zero Hermitian nullity at its final endpoint. -/
 theorem stop_zero_eq_zero {n : Nat} :
@@ -668,7 +685,7 @@ theorem stop_zero_eq_zero {n : Nat} :
       (chain.lastPiece.eval_hermitian chain.lastHermitian chain.lastPiece.stop)).signCounts.zero = 0
   | _, _, .single _ _, _, _, _, .single _ _ seg => seg.stop_zero_eq_zero
   | _, _, .cons _ _ _ _ _, _, _, _, .clearJoin _ _ _ tailInv => tailInv.stop_zero_eq_zero
-  | _, _, .cons _ _ _ _ _, _, _, _, .singularJoin _ _ _ _ _ _ tailInv => tailInv.stop_zero_eq_zero
+  | _, _, .cons _ _ _ _ _, _, _, _, .singularJoin _ _ _ _ _ tailInv => tailInv.stop_zero_eq_zero
 
 end PathInventoryFrom
 
@@ -847,16 +864,16 @@ private def prepareChainFrom {n : Nat} (request : FlowRequest) :
                       | .obstructed obs => .obstructedJoin piece next hermitian rest.headHermitian bounds entries obs
                       | .inconclusive unres _ reason => .inconclusive unres reason
                       | .transverse joinModel =>
-                          if hStartLe : startPoint ≤ joinModel.leftCut then
-                            if hRightLt : joinModel.rightCut < next.stop then
+                          if hStartLe : startPoint ≤ joinModel.cuts.leftCut then
+                            if hRightLt : joinModel.cuts.rightCut < next.stop then
                               match resolvePieceSegment piece hermitian detPoly factors request.clearanceBudget
-                                  request.searchDepth startPoint joinModel.leftCut hStartLe with
+                                  request.searchDepth startPoint joinModel.cuts.leftCut hStartLe with
                               | .obstructed sL sU sOrd _ fac obs =>
                                   .obstructedInterior piece (List.Mem.head _) hermitian sL sU sOrd fac obs
                               | .inconclusive unres _ reason => .inconclusive unres reason
                               | .certified headSeg =>
-                                  match prepareChainFrom request rest joinModel.rightCut
-                                      joinModel.rightCut_gt.le hRightLt with
+                                  match prepareChainFrom request rest joinModel.cuts.rightCut
+                                      joinModel.cuts.rightCut_gt.le hRightLt with
                                   | .identicallySingular bp mem dz az =>
                                       .identicallySingular bp (List.Mem.tail _ mem) dz az
                                   | .obstructedInterior bp mem bh sL sU sOrd fac obs =>
@@ -864,7 +881,8 @@ private def prepareChainFrom {n : Nat} (request : FlowRequest) :
                                   | .obstructedJoin lp rp lh rh jt je obs => .obstructedJoin lp rp lh rh jt je obs
                                   | .inconclusive unres reason => .inconclusive unres reason
                                   | .ok tailInv =>
-                                      .ok (.singularJoin startGe startLt joinModel hStartLe hRightLt headSeg tailInv)
+                                      .ok (.singularJoin startGe startLt joinModel ⟨hStartLe, hRightLt⟩
+                                        headSeg tailInv)
                             else
                               .inconclusive [(next.start, next.stop)] .refinementBudgetExhausted
                           else
@@ -920,6 +938,94 @@ def prepare {n : Nat} (pieces : List (RawPiece n)) (request : FlowRequest := Flo
                       | .ok inv => .success chain rfl startEp startClear hStart endEp endClear hEnd inv
 
 set_option genInjectivity false in
+/-- Certified rational cut returned by `findClearCut` inside an open interval `(lower, upper)`. -/
+structure ClearCutWitness (poly : Poly) (lower upper : Rational) (ordered : lower < upper) where
+  /-- Clear interior rational cut point. -/
+  cut : Rational
+  /-- Strict lower bound `lower < cut`. -/
+  lower_lt : lower < cut
+  /-- Strict upper bound `cut < upper`. -/
+  lt_upper : cut < upper
+  /-- Nonvanishing proof `poly(cut) ≠ 0`. -/
+  ne_zero : poly.eval ⟨cut, 0⟩ ≠ 0
+  /-- Proof that `findClearCut` produces this exact cut. -/
+  find_eq : findClearCut poly lower upper ordered = some ⟨cut, lower_lt, lt_upper, ne_zero⟩
+
+constructive_injectivity ClearCutWitness
+
+set_option genInjectivity false in
+/-- Certified clear-join head resolution step for `ChainResolutionPlan.clearJoin`. -/
+structure ClearJoinStep {n : Nat} (request : FlowRequest) (piece : RawPiece n)
+    (hermitian : CoefficientHermitian piece) (startPoint : Rational) (startLt : startPoint < piece.stop) where
+  /-- Proof that the piece determinant is not identically zero. -/
+  detNeZero : piece.determinant.isZero = false
+  /-- Clear-endpoint certificate at the join `piece.stop`. -/
+  joinClear : Diagonalization.EndpointClear (piece.prepareAt hermitian piece.stop).diagonalization
+  /-- Proof that `prepareAt` produces `.clear joinClear`. -/
+  joinClear_eq : (piece.prepareAt hermitian piece.stop).outcome = .clear joinClear
+  /-- Certified piece segment from `startPoint` to `piece.stop`. -/
+  headSeg : PieceSegment piece hermitian startPoint piece.stop startLt.le
+  /-- Proof that `resolvePieceSegment` returns `.certified headSeg`. -/
+  headSeg_eq : resolvePieceSegment piece hermitian piece.determinant
+    (extractRealSquarefreeFactors piece.determinant) request.clearanceBudget request.searchDepth
+    startPoint piece.stop startLt.le = .certified headSeg
+
+constructive_injectivity ClearJoinStep
+
+set_option genInjectivity false in
+/-- Certified singular-join cuts and transverse `JoinCrossingModel` resolution between consecutive chain pieces. -/
+structure SingularJoinResolution {n : Nat} (request : FlowRequest) {piece next : RawPiece n}
+    (hermitian : CoefficientHermitian piece) (nextHermitian : CoefficientHermitian next)
+    (bounds : piece.stop = next.start) (entries : ∀ r c, piece.eval piece.stop r c = next.eval next.start r c)
+    (startPoint : Rational) (startGe : piece.start ≤ startPoint) (startLt : startPoint < piece.stop)
+    (nextOrdered : next.start < next.stop) where
+  /-- Proof that the head piece determinant is not identically zero. -/
+  detNeZero : piece.determinant.isZero = false
+  /-- Singular diagonal index at the join `piece.stop`. -/
+  joinIdx : Fin n
+  /-- Zero diagonal entry proof at `joinIdx`. -/
+  joinZero : (piece.prepareAt hermitian piece.stop).diagonalization.diagonal joinIdx joinIdx = 0
+  /-- Proof that `prepareAt` produces `.singular joinIdx joinZero`. -/
+  joinSing_eq : (piece.prepareAt hermitian piece.stop).outcome = .singular joinIdx joinZero
+  /-- Certified left clear cut inside `(startPoint, piece.stop)`. -/
+  leftCut : ClearCutWitness piece.determinant startPoint piece.stop startLt
+  /-- Certified right clear cut inside `(next.start, next.stop)`. -/
+  rightCut : ClearCutWitness next.determinant next.start next.stop nextOrdered
+  /-- Certified transverse join crossing model across the join. -/
+  joinModel : JoinCrossingModel piece next hermitian nextHermitian bounds entries
+  /-- Proof that `resolveJoinCrossing` returns `.transverse joinModel`. -/
+  join_eq : resolveJoinCrossing piece next hermitian nextHermitian bounds entries
+    request.clearanceBudget request.joinRefineBudget leftCut.cut rightCut.cut
+    (startGe.trans leftCut.lower_lt.le) leftCut.lt_upper rightCut.lower_lt rightCut.lt_upper.le =
+      .transverse joinModel
+  /-- Proof that `startPoint` precedes the refined left cut of `joinModel`. -/
+  startLeCut : startPoint ≤ joinModel.cuts.leftCut
+  /-- Proof that the refined right cut of `joinModel` precedes `next.stop`. -/
+  rightCutLtStop : joinModel.cuts.rightCut < next.stop
+
+constructive_injectivity SingularJoinResolution
+
+set_option genInjectivity false in
+/-- Certified singular-join resolution and head segment step for `ChainResolutionPlan.singularJoin`. -/
+structure SingularJoinStep {n : Nat} (request : FlowRequest) {piece next : RawPiece n}
+    (hermitian : CoefficientHermitian piece) (nextHermitian : CoefficientHermitian next)
+    (bounds : piece.stop = next.start) (entries : ∀ r c, piece.eval piece.stop r c = next.eval next.start r c)
+    (startPoint : Rational) (startGe : piece.start ≤ startPoint) (startLt : startPoint < piece.stop)
+    (nextOrdered : next.start < next.stop) where
+  /-- Proof that the next piece determinant is not identically zero. -/
+  nextDetNeZero : next.determinant.isZero = false
+  /-- Certified singular-join cuts and transverse `JoinCrossingModel`. -/
+  join : SingularJoinResolution request hermitian nextHermitian bounds entries startPoint startGe startLt nextOrdered
+  /-- Certified piece segment from `startPoint` to `join.joinModel.cuts.leftCut`. -/
+  headSeg : PieceSegment piece hermitian startPoint join.joinModel.cuts.leftCut join.startLeCut
+  /-- Proof that `resolvePieceSegment` returns `.certified headSeg`. -/
+  headSeg_eq : resolvePieceSegment piece hermitian piece.determinant
+    (extractRealSquarefreeFactors piece.determinant) request.clearanceBudget request.searchDepth
+    startPoint join.joinModel.cuts.leftCut join.startLeCut = .certified headSeg
+
+constructive_injectivity SingularJoinStep
+
+set_option genInjectivity false in
 /-- Complete piece-by-piece resolution plan certifying that `prepareChainFrom request chain startPoint` succeeds
 with a concrete `PathInventoryFrom`. -/
 inductive ChainResolutionPlan {n : Nat} (request : FlowRequest) :
@@ -941,13 +1047,7 @@ inductive ChainResolutionPlan {n : Nat} (request : FlowRequest) :
       {entries : ∀ r c, piece.eval piece.stop r c = next.eval next.start r c}
       {rest : Chain (next :: tail)}
       {startPoint : Rational} (startGe : piece.start ≤ startPoint) (startLt : startPoint < piece.stop)
-      (detNeZero : piece.determinant.isZero = false)
-      (joinClear : Diagonalization.EndpointClear (piece.prepareAt hermitian piece.stop).diagonalization)
-      (joinClear_eq : (piece.prepareAt hermitian piece.stop).outcome = .clear joinClear)
-      (headSeg : PieceSegment piece hermitian startPoint piece.stop startLt.le)
-      (headSeg_eq : resolvePieceSegment piece hermitian piece.determinant
-        (extractRealSquarefreeFactors piece.determinant) request.clearanceBudget request.searchDepth
-        startPoint piece.stop startLt.le = .certified headSeg)
+      (step : ClearJoinStep request piece hermitian startPoint startLt)
       (tailPlan : ChainResolutionPlan request rest next.start (Basic.le_refl _) (chainHeadOrdered rest)) :
       ChainResolutionPlan request (Chain.cons ordered hermitian bounds entries rest) startPoint startGe startLt
   /-- Singular join resolved by `findClearCut`, `resolveJoinCrossing`, head piece up to `leftCut`,
@@ -958,28 +1058,10 @@ inductive ChainResolutionPlan {n : Nat} (request : FlowRequest) :
       {entries : ∀ r c, piece.eval piece.stop r c = next.eval next.start r c}
       {rest : Chain (next :: tail)}
       {startPoint : Rational} (startGe : piece.start ≤ startPoint) (startLt : startPoint < piece.stop)
-      (detNeZero : piece.determinant.isZero = false)
-      (nextDetNeZero : next.determinant.isZero = false)
-      (joinIdx : Fin n) (joinZero : (piece.prepareAt hermitian piece.stop).diagonalization.diagonal joinIdx joinIdx = 0)
-      (joinSing_eq : (piece.prepareAt hermitian piece.stop).outcome = .singular joinIdx joinZero)
-      (lCut : Rational) (sLtL : startPoint < lCut) (lLtStop : lCut < piece.stop)
-      (lCutNe : piece.determinant.eval ⟨lCut, 0⟩ ≠ 0)
-      (lCut_eq : findClearCut piece.determinant startPoint piece.stop startLt = some ⟨lCut, sLtL, lLtStop, lCutNe⟩)
-      (rCut : Rational) (startLtR : next.start < rCut) (rLtStop : rCut < next.stop)
-      (rCutNe : next.determinant.eval ⟨rCut, 0⟩ ≠ 0)
-      (rCut_eq : findClearCut next.determinant next.start next.stop (chainHeadOrdered rest) =
-        some ⟨rCut, startLtR, rLtStop, rCutNe⟩)
-      (joinModel : JoinCrossingModel piece next hermitian rest.headHermitian bounds entries)
-      (join_eq : resolveJoinCrossing piece next hermitian rest.headHermitian bounds entries
-        request.clearanceBudget request.joinRefineBudget lCut rCut
-        (startGe.trans sLtL.le) lLtStop startLtR rLtStop.le = .transverse joinModel)
-      (startLeCut : startPoint ≤ joinModel.leftCut)
-      (rightCutLtStop : joinModel.rightCut < next.stop)
-      (headSeg : PieceSegment piece hermitian startPoint joinModel.leftCut startLeCut)
-      (headSeg_eq : resolvePieceSegment piece hermitian piece.determinant
-        (extractRealSquarefreeFactors piece.determinant) request.clearanceBudget request.searchDepth
-        startPoint joinModel.leftCut startLeCut = .certified headSeg)
-      (tailPlan : ChainResolutionPlan request rest joinModel.rightCut joinModel.rightCut_gt.le rightCutLtStop) :
+      (step : SingularJoinStep request hermitian rest.headHermitian bounds entries
+        startPoint startGe startLt (chainHeadOrdered rest))
+      (tailPlan : ChainResolutionPlan request rest step.join.joinModel.cuts.rightCut
+        step.join.joinModel.cuts.rightCut_gt.le step.join.rightCutLtStop) :
       ChainResolutionPlan request (Chain.cons ordered hermitian bounds entries rest) startPoint startGe startLt
 
 constructive_injectivity ChainResolutionPlan
@@ -991,11 +1073,11 @@ constructive_injectivity ChainResolutionPlan
     ChainResolutionPlan request chain startPoint startGe startLt →
     PathInventoryFrom chain startPoint startGe startLt
   | _, _, _, _, _, _, .single startGe startLt _ seg _ => .single startGe startLt seg
-  | _, _, _, _, _, _, .clearJoin startGe startLt _ _ _ headSeg _ tailPlan =>
-      .clearJoin startGe startLt headSeg tailPlan.inventory
-  | _, _, _, _, _, _, .singularJoin startGe startLt _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ joinModel _
-        startLeCut rightCutLtStop headSeg _ tailPlan =>
-      .singularJoin startGe startLt joinModel startLeCut rightCutLtStop headSeg tailPlan.inventory
+  | _, _, _, _, _, _, .clearJoin startGe startLt step tailPlan =>
+      .clearJoin startGe startLt step.headSeg tailPlan.inventory
+  | _, _, _, _, _, _, .singularJoin startGe startLt step tailPlan =>
+      .singularJoin startGe startLt step.join.joinModel ⟨step.join.startLeCut, step.join.rightCutLtStop⟩
+        step.headSeg tailPlan.inventory
 
 private theorem prepareChainFrom_eq_ok_of_plan {n : Nat} {request : FlowRequest} :
     {piece : RawPiece n} → {tail : List (RawPiece n)} → {chain : Chain (piece :: tail)} →
@@ -1007,31 +1089,29 @@ private theorem prepareChainFrom_eq_ok_of_plan {n : Nat} {request : FlowRequest}
       dsimp only [ChainResolutionPlan.inventory]
       rw [dite_eq_right (by rw [detNe]; decide), segEq]
   | p, nxt :: tl, .cons ord herm bounds entries rest, sP, sGe, sLt,
-      .clearJoin _ _ detNe jClear jEq headSeg headEq tailPlan => by
+      .clearJoin _ _ step tailPlan => by
       have ihTail := prepareChainFrom_eq_ok_of_plan tailPlan
       rw [prepareChainFrom.eq_2]
       dsimp only [ChainResolutionPlan.inventory]
-      rw [dite_eq_right (by rw [detNe]; decide), jEq]
+      rw [dite_eq_right (by rw [step.detNeZero]; decide), step.joinClear_eq]
       dsimp only
-      rw [headEq]
+      rw [step.headSeg_eq]
       dsimp only
       rw [ihTail]
   | p, nxt :: tl, .cons ord herm bounds entries rest, sP, sGe, sLt,
-      .singularJoin _ _ detNe nextDetNe jIdx jZero jEq
-        lCut sLtL lLtStop lCutNe lCutEq rCut startLtR rLtStop rCutNe rCutEq
-        joinModel joinEq startLeCut rightCutLtStop headSeg headEq tailPlan => by
+      .singularJoin _ _ step tailPlan => by
       have ihTail := prepareChainFrom_eq_ok_of_plan tailPlan
       rw [prepareChainFrom.eq_2]
       dsimp only [ChainResolutionPlan.inventory]
-      rw [dite_eq_right (by rw [detNe]; decide), jEq]
+      rw [dite_eq_right (by rw [step.join.detNeZero]; decide), step.join.joinSing_eq]
       dsimp only
-      rw [dite_eq_right (by rw [nextDetNe]; decide), lCutEq]
+      rw [dite_eq_right (by rw [step.nextDetNeZero]; decide), step.join.leftCut.find_eq]
       dsimp only
-      rw [rCutEq]
+      rw [step.join.rightCut.find_eq]
       dsimp only
-      rw [joinEq]
+      rw [step.join.join_eq]
       dsimp only
-      rw [dite_eq_left startLeCut, dite_eq_left rightCutLtStop, headEq]
+      rw [dite_eq_left step.join.startLeCut, dite_eq_left step.join.rightCutLtStop, step.headSeg_eq]
       dsimp only
       rw [ihTail]
 

@@ -4,7 +4,6 @@ import Purelib.RootIsolation.Owner.Family.Basic
 import Purelib.Data.Fin.Cases
 import Purelib.Data.Fin
 import Purelib.RootIsolation.Owner.Local.Basic
-import Purelib.RootIsolation.Progressive.Chamber.Target
 import Purelib.Polynomial.Clearance.Box.Boundary.Translated
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
@@ -56,7 +55,6 @@ import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 import Purelib.RootIsolation.Progressive.Braid.Projected.Frame
-import Purelib.RootIsolation.Progressive.Chamber.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
 import Purelib.Topology.Knot.Braid.Basic
@@ -873,16 +871,11 @@ theorem targetOwner_pairwise : forall left right : Fin 3,
 Coefficient allowances are zero, and finite root isolation supplies the degree-sharp maximality witness. -/
 @[expose] def sourceChamber :
   Progressive.Chamber.Frame.ChamberFrame where
-  reference := Exact.coefficientTable sourceParameter
+  reference := Legendre.Paths.reference sourceParameter
   chamber :=
     { degreeAtLeastTwo := by decide
       squarefree := sourceSquarefree
       owners := sourceOwnerFamily
-      referenceSmall := Exact.coefficientTable_allowances_lt
-        sourceParameter
-        (Progressive.Chamber.Target.simpleRootChamberTarget_pos
-          (Exact.coefficientTable sourceParameter)
-            sourceSquarefree sourceOwnerFamily)
       referenceMaximality :=
         (FTA.Squarefree.Build.Box.prove
           sourceIsolationInput).boxes.maximality }
@@ -892,16 +885,11 @@ Coefficient allowances are zero, and finite root isolation supplies the degree-s
 Coefficient allowances are zero, and finite root isolation supplies the degree-sharp maximality witness. -/
 @[expose] def targetChamber :
   Progressive.Chamber.Frame.ChamberFrame where
-  reference := Exact.coefficientTable targetParameter
+  reference := Legendre.Paths.reference targetParameter
   chamber :=
     { degreeAtLeastTwo := by decide
       squarefree := targetSquarefree
       owners := targetOwnerFamily
-      referenceSmall := Exact.coefficientTable_allowances_lt
-        targetParameter
-        (Progressive.Chamber.Target.simpleRootChamberTarget_pos
-          (Exact.coefficientTable targetParameter)
-            targetSquarefree targetOwnerFamily)
       referenceMaximality :=
         (FTA.Squarefree.Build.Box.prove
           targetIsolationInput).boxes.maximality }

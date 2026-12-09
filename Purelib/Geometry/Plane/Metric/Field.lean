@@ -295,6 +295,22 @@ theorem second_defined {metric : Field} (expressions : Expressions metric) (poin
 end Expressions
 
 set_option genInjectivity false in
+/-- The specification equalities retained by `Differential`. -/
+structure DifferentialLaws (metric : Field) (point : Point Rational) (expressions : Expressions metric)
+    (form : Gram Rational) (inverse : Matrix Rational) (first : Data.Vector (Matrix Rational) 2)
+    (second : Data.Vector (Data.Vector (Matrix Rational) 2) 2) : Prop where
+  /-- The metric cache is the evaluation of those same original coefficients. -/
+  form_eq : form = metric.formAt point
+  /-- The inverse cache is the original form's specified adjugate quotient. -/
+  inverse_eq : inverse = Gram.inverse form
+  /-- Every first derivative reads the original coefficient partial at that coordinate. -/
+  first_eq : ∀ index, first.get index = (expressions.first.get index).coefficientMatrix point
+  /-- Every second derivative reads the original two-coordinate derivative chain. -/
+  second_eq : ∀ firstIndex secondIndex,
+    (second.get firstIndex).get secondIndex =
+      ((expressions.second.get firstIndex).get secondIndex).coefficientMatrix point
+
+set_option genInjectivity false in
 /-- The exact first and second differential caches at an admitted original metric point.
 
 The original metric, point and admission evidence index all retained readings.
@@ -306,28 +322,39 @@ structure Differential (metric : Field) (point : Point Rational) (admitted : met
   expressions : Expressions metric
   /-- The retained evaluation of the original metric. -/
   form : Gram Rational
-  /-- The metric cache is the evaluation of those same original coefficients. -/
-  form_eq : form = metric.formAt point
   /-- The retained adjugate divided by that cache's determinant. -/
   inverse : Matrix Rational
-  /-- The inverse cache is the original form's specified adjugate quotient. -/
-  inverse_eq : inverse = Gram.inverse form
   /-- The two actual first coordinate derivative matrices, stored once. -/
   first : Data.Vector (Matrix Rational) 2
-  /-- Every first derivative reads the original coefficient partial at that coordinate. -/
-  first_eq : ∀ index, first.get index = (expressions.first.get index).coefficientMatrix point
   /-- All four second coordinate derivative matrices, stored once in original index order. -/
   second : Data.Vector (Data.Vector (Matrix Rational) 2) 2
-  /-- Every second derivative reads the original two-coordinate derivative chain. -/
-  second_eq : ∀ firstIndex secondIndex,
-    (second.get firstIndex).get secondIndex =
-      ((expressions.second.get firstIndex).get secondIndex).coefficientMatrix point
+  /-- The retained specification equalities for the metric differential caches. -/
+  laws : DifferentialLaws metric point expressions form inverse first second
 
 constructive_injectivity Differential
 
 namespace Differential
 
 variable {metric : Field} {point : Point Rational} {admitted : metric.Admitted point}
+
+/-- The metric cache is the evaluation of those same original coefficients. -/
+theorem form_eq (data : Differential metric point admitted) : data.form = metric.formAt point :=
+  data.laws.form_eq
+
+/-- The inverse cache is the original form's specified adjugate quotient. -/
+theorem inverse_eq (data : Differential metric point admitted) : data.inverse = Gram.inverse data.form :=
+  data.laws.inverse_eq
+
+/-- Every first derivative reads the original coefficient partial at that coordinate. -/
+theorem first_eq (data : Differential metric point admitted) (index : Fin 2) :
+    data.first.get index = (data.expressions.first.get index).coefficientMatrix point :=
+  data.laws.first_eq index
+
+/-- Every second derivative reads the original two-coordinate derivative chain. -/
+theorem second_eq (data : Differential metric point admitted) (firstIndex secondIndex : Fin 2) :
+    (data.second.get firstIndex).get secondIndex =
+      ((data.expressions.second.get firstIndex).get secondIndex).coefficientMatrix point :=
+  data.laws.second_eq firstIndex secondIndex
 
 /-- Evaluate the retained coefficient banks and cache the original metric and inverse at an admitted point. -/
 @[expose] def ofPoint (expressions : Expressions metric) (point : Point Rational)
@@ -337,13 +364,13 @@ variable {metric : Field} {point : Point Rational} {admitted : metric.Admitted p
   let first := vectorOfFn (fun index => (expressions.first.get index).coefficientMatrix point)
   let second := vectorOfFn (fun firstIndex => vectorOfFn (fun secondIndex =>
     ((expressions.second.get firstIndex).get secondIndex).coefficientMatrix point))
-  ⟨expressions, form, rfl, inverse, rfl, first, fun index => vectorOfFn_apply _ index,
-    second, fun firstIndex secondIndex => by
+  ⟨expressions, form, inverse, first, second,
+    ⟨rfl, rfl, fun index => vectorOfFn_apply _ index, fun firstIndex secondIndex => by
       change (vectorOfFn (fun firstIndex => vectorOfFn (fun secondIndex =>
         ((expressions.second.get firstIndex).get secondIndex).coefficientMatrix point)) firstIndex).get secondIndex = _
       rewrite [vectorOfFn_apply (fun firstIndex => vectorOfFn (fun secondIndex =>
         ((expressions.second.get firstIndex).get secondIndex).coefficientMatrix point))]
-      exact vectorOfFn_apply _ secondIndex⟩
+      exact vectorOfFn_apply _ secondIndex⟩⟩
 
 /-- The retained first derivative cache reads the original metric's actual coordinate partial. -/
 theorem first_original (data : Differential metric point admitted) (index : Fin 2) :

@@ -10,7 +10,7 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
 import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 import Purelib.Polynomial.Geometry.Grid.FromStates
 import Purelib.Polynomial.Geometry.Grid.Extension
-import Purelib.RootIsolation.SquareRoot.Grid.Branch.Location
+import Purelib.RootIsolation.Grid.Branch.Location
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Refinement
@@ -41,7 +41,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Geometry.Grid
 open Purelib.Polynomial.Geometry.Grid.FramedClearGrid (AmbientFrame FramedExtension)
 open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
-open Purelib.RootIsolation.SquareRoot.Grid.Branch.Location (BranchBudget)
+open Purelib.RootIsolation.Grid.Branch.Location (BranchBudget)
 
 variable {genus count : Nat} {curve : HyperellipticCurve genus} {branches : Data curve}
     {higher : 1 < curve.polynomial.natDegree} {bank : BranchCellBank curve branches higher}
@@ -140,20 +140,42 @@ theorem extension_grid (frame : AmbientFrame bank.grid)
   unfold extension
   rfl
 
+set_option genInjectivity false in
+/-- Exact factory identities tying the cached bank, extension, budget and framed result of a `FramedRefinement`. -/
+structure FramedRefinementLaws (frame : AmbientFrame bank.grid)
+    (additional : List (FromStates.BranchState curve.polynomial (Cuts.Ambient curve)))
+    (inner : BranchCellBank curve branches higher)
+    (extension : FramedExtension inner.grid inner.retainedStates)
+    (budget : BranchBudget extension.grid)
+    (fine : FramedBranchCellBank curve branches higher) : Prop where
+  /-- The retained inner bank equals the clearance preparation's inner bank. -/
+  inner_eq : inner = prepared.innerBank
+  /-- The retained extension equals the clearance extension augmented with the additional state axes. -/
+  extension_eq : extension = (prepared.extension frame inner inner_eq).addStateAxes additional
+  /-- The retained budget equals the literal grid branch-budget factory. -/
+  budget_eq : budget = BranchBudget.ofGrid extension.grid
+  /-- The retained framed bank equals the framedOfExtension worker on the retained inner bank, extension and budget. -/
+  fine_eq : fine = inner.framedOfExtension extension budget
+
+set_option genInjectivity false in
 /-- Original related-bank, extension, budget and framed result caches with all complete factories.
 
 The final bank is constructed only by the existing framedOfExtension worker.
 Its genuine BranchLocation calls remain explicit new work, one per original
 finite branch occurrence, after the new budget has been computed once.
 -/
-@[expose] def FramedRefinement (frame : AmbientFrame bank.grid)
-    (additional : List (FromStates.BranchState curve.polynomial (Cuts.Ambient curve)) := []) : Type _ :=
-  (inner : {value : BranchCellBank curve branches higher // value = prepared.innerBank}) ×
-  (extension : {value : FramedExtension inner.val.grid inner.val.retainedStates //
-    value = (prepared.extension frame inner.val inner.property).addStateAxes additional}) ×
-  (budget : {value : BranchBudget extension.val.grid // value = BranchBudget.ofGrid extension.val.grid}) ×
-  {fine : FramedBranchCellBank curve branches higher //
-    fine = inner.val.framedOfExtension extension.val budget.val}
+structure FramedRefinement (frame : AmbientFrame bank.grid)
+    (additional : List (FromStates.BranchState curve.polynomial (Cuts.Ambient curve)) := []) : Type _ where
+  /-- The same related inner bank with its exact original constructor factory. -/
+  inner : BranchCellBank curve branches higher
+  /-- The framed extension of the retained inner bank with any additional state axes. -/
+  extension : FramedExtension inner.grid inner.retainedStates
+  /-- The branch-location budget computed once for the retained extension grid. -/
+  budget : BranchBudget extension.grid
+  /-- The actual once-built framed bank on the same cached extended grid. -/
+  fine : FramedBranchCellBank curve branches higher
+  /-- The exact factory equations relating the retained caches of this refinement. -/
+  laws : prepared.FramedRefinementLaws frame additional inner extension budget fine
 
 /-- Locate genuinely smaller branch holes once through the original framed-bank construction.
 
@@ -170,55 +192,70 @@ def refineFramed (frame : AmbientFrame bank.grid)
   let extension := (prepared.extension frame inner rfl).addStateAxes additional
   let budget := BranchBudget.ofGrid extension.grid
   let fine := inner.framedOfExtension extension budget
-  ⟨⟨inner, rfl⟩, ⟨extension, rfl⟩, ⟨budget, rfl⟩, ⟨fine, rfl⟩⟩
+  ⟨inner, extension, budget, fine, ⟨rfl, rfl, rfl, rfl⟩⟩
 
 namespace FramedRefinement
 
 variable {prepared} {frame : AmbientFrame bank.grid}
   {additional : List (FromStates.BranchState curve.polynomial (Cuts.Ambient curve))}
-  (refined : prepared.FramedRefinement frame additional)
 
-/-- Read the same related inner bank with its exact original constructor factory. -/
-@[expose] def inner : BranchCellBank curve branches higher := refined.1.val
+/-- The retained inner bank equals the clearance preparation's inner bank. -/
+theorem inner_eq (refined : prepared.FramedRefinement frame additional) :
+    refined.inner = prepared.innerBank :=
+  refined.laws.inner_eq
 
-/-- Read the actual once-built framed bank on the same cached extended grid. -/
-@[expose] def fine : FramedBranchCellBank curve branches higher := refined.2.2.2.val
+/-- The retained extension equals the clearance extension augmented with the additional state axes. -/
+theorem extension_eq (refined : prepared.FramedRefinement frame additional) :
+    refined.extension = (prepared.extension frame refined.inner refined.inner_eq).addStateAxes additional :=
+  refined.laws.extension_eq
+
+/-- The retained budget equals the literal grid branch-budget factory. -/
+theorem budget_eq (refined : prepared.FramedRefinement frame additional) :
+    refined.budget = BranchBudget.ofGrid refined.extension.grid :=
+  refined.laws.budget_eq
+
+/-- The retained framed bank equals the framedOfExtension worker on the retained inner bank, extension and budget. -/
+theorem fine_eq (refined : prepared.FramedRefinement frame additional) :
+    refined.fine = refined.inner.framedOfExtension refined.extension refined.budget :=
+  refined.laws.fine_eq
+
+variable (refined : prepared.FramedRefinement frame additional)
 
 /-- The actual framed bank uses exactly the retained extension grid. -/
-theorem grid_eq_extension : refined.fine.grid = refined.2.1.val.grid :=
-  (congrArg (fun value : FramedBranchCellBank curve branches higher => value.grid) refined.2.2.2.property).trans
-    (BranchCellBank.framedOfExtension_grid refined.inner refined.2.1.val refined.2.2.1.val)
+theorem grid_eq_extension : refined.fine.grid = refined.extension.grid :=
+  (congrArg (fun value : FramedBranchCellBank curve branches higher => value.grid) refined.fine_eq).trans
+    (BranchCellBank.framedOfExtension_grid refined.inner refined.extension refined.budget)
 
 /-- The original grid coordinates belong to the actual framed extension. -/
 theorem included : Extension.CoordinateInclusion bank.grid refined.fine.grid :=
   Eq.mpr (congrArg (fun grid => Extension.CoordinateInclusion bank.grid grid) refined.grid_eq_extension)
-    (Eq.mp (congrArg (fun saved => Extension.CoordinateInclusion saved.grid refined.2.1.val.grid) refined.1.property)
-      refined.2.1.val.originalIncluded)
+    (Eq.mp (congrArg (fun saved => Extension.CoordinateInclusion saved.grid refined.extension.grid) refined.inner_eq)
+      refined.extension.originalIncluded)
 
 /-- The additional state axes belong to the actual framed extension. -/
 theorem added_included : Extension.CoordinateInclusion (FromStates.ofStates additional) refined.fine.grid :=
   Eq.mpr (congrArg (Extension.CoordinateInclusion (FromStates.ofStates additional)) refined.grid_eq_extension)
     (Eq.mpr (congrArg (fun extension =>
-      Extension.CoordinateInclusion (FromStates.ofStates additional) extension.grid) refined.2.1.property)
-      ((prepared.extension frame refined.inner refined.1.property).addedStateAxes_included additional))
+      Extension.CoordinateInclusion (FromStates.ofStates additional) extension.grid) refined.extension_eq)
+      ((prepared.extension frame refined.inner refined.inner_eq).addedStateAxes_included additional))
 
 /-- With no additional state axes, the actual framed bank uses the original clearance grid. -/
 theorem grid_eq (refined : prepared.FramedRefinement frame) : refined.fine.grid = prepared.grid :=
   refined.grid_eq_extension.trans
-    ((congrArg (fun value => value.grid) refined.2.1.property).trans
-      (prepared.extension_grid frame refined.inner refined.1.property))
+    ((congrArg (fun value => value.grid) refined.extension_eq).trans
+      (prepared.extension_grid frame refined.inner refined.inner_eq))
 
 /-- Each new hole refines the SAME original clearance reply state. -/
 theorem cell_refines (index : Data.Index branches) :
     (refined.fine.toBranchCellBank.cell index).box.Refines (prepared.replies.get index).state.box := by
   have cellEq := congrArg (fun value : FramedBranchCellBank curve branches higher =>
-    (value.toBranchCellBank.cell index).box) refined.2.2.2.property
+    (value.toBranchCellBank.cell index).box) refined.fine_eq
   have bounded := BranchCellBank.framedOfExtension_cell_refines_state
-    refined.inner refined.2.1.val refined.2.2.1.val index
+    refined.inner refined.extension refined.budget index
   have stateEq := (congrArg (fun value : BranchCellBank curve branches higher => state value index)
-    refined.1.property).trans (prepared.innerBank_state index)
+    refined.inner_eq).trans (prepared.innerBank_state index)
   have moved := Eq.mp (congrArg (fun value =>
-      ((refined.inner.framedOfExtension refined.2.1.val refined.2.2.1.val).toBranchCellBank.cell index).box.Refines
+      ((refined.inner.framedOfExtension refined.extension refined.budget).toBranchCellBank.cell index).box.Refines
         value.box) stateEq) bounded
   exact Eq.mpr (congrArg (fun value => value.Refines (prepared.replies.get index).state.box) cellEq) moved
 

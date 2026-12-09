@@ -4,7 +4,7 @@ public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Ci
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Continuation
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Circle.Loop
 import Purelib.Riemann.Branches.ClearSheetContinuation.Subdivision.Refinement
-import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 
 /-! # Retained endpoint caches of the actual cap quadrature
 
@@ -71,7 +71,7 @@ def endpoints {differential : OddPowerDifferential curve.polynomial}
     have equal : first = stored.get index := same
     let retained : Reading.Attached first :=
       Eq.mpr (congrArg (fun value => Reading.Attached value) equal) last
-    exact ⟨first.1, retained.1⟩
+    exact ⟨first.prepared, retained.1⟩
 
 /-- One bounded extracted endpoint is the exact stored numerical preparation and literal supplied attachment. -/
 theorem get_endpoints {differential : OddPowerDifferential curve.polynomial}
@@ -79,7 +79,7 @@ theorem get_endpoints {differential : OddPowerDifferential curve.polynomial}
     (stored : Readings (factors := factors) differential cap base unitBound collarBound actual depth left right target)
     (attached : Attached stored) (index : Fin (dyadicEdges depth left right).length) :
     DependentProduct.get (dyadicEdges depth left right) (endpoints stored attached) index =
-      ⟨(stored.get index).1, (DependentProduct.get (dyadicEdges depth left right) attached index).1⟩ := by
+      ⟨(stored.get index).prepared, (DependentProduct.get (dyadicEdges depth left right) attached index).1⟩ := by
   unfold endpoints
   exact DependentProduct.get_zipWith (dyadicEdges depth left right) stored attached _ _ index
 
@@ -108,7 +108,7 @@ private def rightEndpoints {family : Fraction.Rational → Type u} :
           exact ⟨Eq.mpr (congrArg family equal) terminal, PUnit.unit⟩
       | cons next remaining =>
           have equal : edge.right.parameter = next.left.parameter :=
-            (Interval.Chain.start_eq rest (Nat.zero_lt_succ _)).symm
+            (Interval.Chain.first_start rest (Nat.zero_lt_succ _)).symm
           exact ⟨Eq.mpr (congrArg family equal) stored.2.1,
             rightEndpoints (next :: remaining) rest stored.2 terminal⟩
 
@@ -179,7 +179,7 @@ def firstEndpoint {depth : Nat} {left right : Endpoint}
   have equal : ((dyadicEdges depth left right)[0]'positive).left.parameter = left.parameter :=
     (congrArg Interval.start (Data.List.Map.getElem_map ParameterEdge.interval
       (dyadicEdges depth left right) 0 positive mapPositive)).symm.trans
-        (Interval.Chain.start_eq (dyadicEdges_chain depth left right) mapPositive)
+        (Interval.Chain.first_start (dyadicEdges_chain depth left right) mapPositive)
   exact Eq.mp (congrArg (fun time => PreparedEndpoint (cap := cap) (base := base)
     (unitBound := unitBound) (collarBound := collarBound) (actual := actual) (factors := factors) time) equal)
     (DependentProduct.get (dyadicEdges depth left right) stored ⟨0, positive⟩)
@@ -213,7 +213,7 @@ def lastEndpoint {depth : Nat} {left right : Endpoint}
   have equal : ((dyadicEdges depth left right)[index]'bound).right.parameter = right.parameter :=
     (congrArg Interval.finish (Data.List.Map.getElem_map ParameterEdge.interval
       (dyadicEdges depth left right) index bound mapBound)).symm.trans
-        (Interval.Chain.finish_eq (dyadicEdges_chain depth left right) index mapBound mapLast)
+        (Interval.Chain.last_finish (dyadicEdges_chain depth left right) index mapBound mapLast)
   exact Eq.mp (congrArg (fun time => PreparedEndpoint (cap := cap) (base := base)
     (unitBound := unitBound) (collarBound := collarBound) (actual := actual) (factors := factors) time) equal)
     (DependentProduct.get (dyadicEdges depth left right) stored ⟨index, bound⟩)
@@ -231,7 +231,6 @@ def finishFromEndpoints {depth : Nat} {left right : Endpoint}
         (actual := actual) (factors := factors)
         ((dyadicEdges depth left right)[index.val]'index.isLt).right.parameter) :=
   rightEndpoints (dyadicEdges depth left right) (dyadicEdges_chain depth left right) stored terminal
-
 
 namespace finishFromEndpoints
 
@@ -295,16 +294,33 @@ abbrev QuarterEndpointBank (entries : Integral.Entries base nonzero) (index : Fi
     QuarterEndpoint (cap := cap) (unitBound := unitBound) (collarBound := collarBound) (factors := factors)
       entries index ((dyadicEdges depth start finish)[occurrence.val]'occurrence.isLt).right.parameter)
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial) in
+attribute [local irreducible]
+  DensePolynomial.normalize DensePolynomial.natDegree DensePolynomial.eval
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.div
+  Purelib.Data.List.DependentProduct.get
+  Integral.Entries.get
+  Purelib.RationalFunctions.Curve.RationalCurve.point
+
+set_option genInjectivity false in
 /-- The original four-quarter order with its actual independently indexed endpoint banks. -/
-abbrev EndpointBanks (entries : Integral.Entries base nonzero) (depth0 depth1 depth2 depth3 : Nat) :=
-  QuarterEndpointBank (cap := cap) (unitBound := unitBound) (collarBound := collarBound) (factors := factors)
-    entries ⟨0, by decide +kernel⟩ depth0 ×
-  QuarterEndpointBank (cap := cap) (unitBound := unitBound) (collarBound := collarBound) (factors := factors)
-    entries ⟨1, by decide +kernel⟩ depth1 ×
-  QuarterEndpointBank (cap := cap) (unitBound := unitBound) (collarBound := collarBound) (factors := factors)
-    entries ⟨2, by decide +kernel⟩ depth2 ×
-  QuarterEndpointBank (cap := cap) (unitBound := unitBound) (collarBound := collarBound) (factors := factors)
-    entries ⟨3, by decide +kernel⟩ depth3
+structure EndpointBanks (entries : Integral.Entries base nonzero) (depth0 depth1 depth2 depth3 : Nat) where
+  /-- The retained endpoint bank on the first quarter curve. -/
+  first : QuarterEndpointBank (cap := cap) (unitBound := unitBound) (collarBound := collarBound)
+    (factors := factors) entries ⟨0, by decide +kernel⟩ depth0
+  /-- The retained endpoint bank on the second quarter curve. -/
+  second : QuarterEndpointBank (cap := cap) (unitBound := unitBound) (collarBound := collarBound)
+    (factors := factors) entries ⟨1, by decide +kernel⟩ depth1
+  /-- The retained endpoint bank on the third quarter curve. -/
+  third : QuarterEndpointBank (cap := cap) (unitBound := unitBound) (collarBound := collarBound)
+    (factors := factors) entries ⟨2, by decide +kernel⟩ depth2
+  /-- The retained endpoint bank on the fourth quarter curve. -/
+  fourth : QuarterEndpointBank (cap := cap) (unitBound := unitBound) (collarBound := collarBound)
+    (factors := factors) entries ⟨3, by decide +kernel⟩ depth3
+
+end
 
 /-- Construct the cyclic finite endpoint banks from four actual retained quarter reading banks.
 
@@ -372,7 +388,7 @@ def endpointBanks (entries : Integral.Entries base nonzero)
       (unitBound := unitBound) (collarBound := collarBound) entries ⟨3, by decide +kernel⟩ finish.parameter :=
     Preparation.transportAttached seam3.symm initial0
   let right3 := Readings.finishFromEndpoints left3 terminal3
-  exact ((left0, right0), (left1, right1), (left2, right2), (left3, right3))
+  exact ⟨(left0, right0), (left1, right1), (left2, right2), (left3, right3)⟩
 
 namespace QuarterEndpointBank
 
@@ -392,18 +408,33 @@ end QuarterEndpointBank
 
 namespace EndpointBanks
 
+open Purelib.Polynomial.Dense.Basic (DensePolynomial) in
 attribute [local irreducible] QuarterEndpointBank.first QuarterEndpointBank.last
+  DensePolynomial.normalize DensePolynomial.natDegree DensePolynomial.eval
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.div
+  Purelib.Data.List.DependentProduct.get
+  Integral.Entries.get
+  Purelib.RationalFunctions.Curve.RationalCurve.point
 
 variable {entries : Integral.Entries base nonzero} {depth0 depth1 depth2 depth3 : Nat}
     (retained : EndpointBanks (cap := cap) (unitBound := unitBound) (collarBound := collarBound)
       (factors := factors) entries depth0 depth1 depth2 depth3)
 
+set_option genInjectivity false in
 /-- The four original coordinate-join procedures at the actual cyclic endpoint caches of the retained banks. -/
-abbrev Junctions :=
-  RootCoordinates.Overlap.Join ((retained.1).last.2.2.1.overlap) ((retained.2.1).first.2.2.1.overlap) ×
-  RootCoordinates.Overlap.Join ((retained.2.1).last.2.2.1.overlap) ((retained.2.2.1).first.2.2.1.overlap) ×
-  RootCoordinates.Overlap.Join ((retained.2.2.1).last.2.2.1.overlap) ((retained.2.2.2).first.2.2.1.overlap) ×
-  RootCoordinates.Overlap.Join ((retained.2.2.2).last.2.2.1.overlap) ((retained.1).first.2.2.1.overlap)
+structure Junctions where
+  /-- The coordinate join from the first quarter's terminal endpoint to the second quarter's initial endpoint. -/
+  first_second : RootCoordinates.Overlap.Join retained.first.last.2.retained.overlap
+    retained.second.first.2.retained.overlap
+  /-- The coordinate join from the second quarter's terminal endpoint to the third quarter's initial endpoint. -/
+  second_third : RootCoordinates.Overlap.Join retained.second.last.2.retained.overlap
+    retained.third.first.2.retained.overlap
+  /-- The coordinate join from the third quarter's terminal endpoint to the fourth quarter's initial endpoint. -/
+  third_fourth : RootCoordinates.Overlap.Join retained.third.last.2.retained.overlap
+    retained.fourth.first.2.retained.overlap
+  /-- The coordinate join from the fourth quarter's terminal endpoint to the first quarter's initial endpoint. -/
+  fourth_first : RootCoordinates.Overlap.Join retained.fourth.last.2.retained.overlap
+    retained.first.first.2.retained.overlap
 
 /-- The same whole endpoint bank together with its four actual original coordinate-join procedures. -/
 abbrev Joined := (banks : EndpointBanks (cap := cap) (unitBound := unitBound) (collarBound := collarBound)
@@ -437,18 +468,18 @@ def junctions : Joined (cap := cap) (unitBound := unitBound) (collarBound := col
     ((congrArg (entries.get ⟨3, by decide +kernel⟩).1.val.point one).trans
       entries.closed).trans (congrArg (entries.get ⟨0, by decide +kernel⟩).1.val.point zero).symm
   refine ⟨retained, ?_⟩
-  exact (Preparation.Attached.join (cap := cap) (factors := factors)
-      (firstPrepared := (retained.1).last.1) (lastPrepared := (retained.2.1).first.1)
-      (retained.1).last.2 (retained.2.1).first.2 seam0,
+  exact ⟨Preparation.Attached.join (cap := cap) (factors := factors)
+      (firstPrepared := retained.first.last.1) (lastPrepared := retained.second.first.1)
+      retained.first.last.2 retained.second.first.2 seam0,
     Preparation.Attached.join (cap := cap) (factors := factors)
-      (firstPrepared := (retained.2.1).last.1) (lastPrepared := (retained.2.2.1).first.1)
-      (retained.2.1).last.2 (retained.2.2.1).first.2 seam1,
+      (firstPrepared := retained.second.last.1) (lastPrepared := retained.third.first.1)
+      retained.second.last.2 retained.third.first.2 seam1,
     Preparation.Attached.join (cap := cap) (factors := factors)
-      (firstPrepared := (retained.2.2.1).last.1) (lastPrepared := (retained.2.2.2).first.1)
-      (retained.2.2.1).last.2 (retained.2.2.2).first.2 seam2,
+      (firstPrepared := retained.third.last.1) (lastPrepared := retained.fourth.first.1)
+      retained.third.last.2 retained.fourth.first.2 seam2,
     Preparation.Attached.join (cap := cap) (factors := factors)
-      (firstPrepared := (retained.2.2.2).last.1) (lastPrepared := (retained.1).first.1)
-      (retained.2.2.2).last.2 (retained.1).first.2 seam3)
+      (firstPrepared := retained.fourth.last.1) (lastPrepared := retained.first.first.1)
+      retained.fourth.last.2 retained.first.first.2 seam3⟩
 
 /-- Computing the four coordinate joins retains the same entire supplied endpoint bank. -/
 theorem junctions_bank : (junctions retained).1 = retained := (rfl)

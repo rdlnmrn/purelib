@@ -3,10 +3,7 @@ module
 public import Purelib.Geometry.Space.Box.Partition.Tetrahedra
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Partition
 public import Purelib.Data.Vector.Basic
-import Purelib.Data.List.Deduplicate
-import Purelib.Data.List.Membership
-import Purelib.Data.List.Nodup
-import Purelib.Data.List.OfFn.Basic
+import Purelib.Data.List.Deduplicate.Ordered
 
 /-!
 # Original ambient vertices of a partition's implicit sections
@@ -20,8 +17,8 @@ same endpoint keys. Each original equation value is sampled once.
 namespace Purelib.Geometry.Surfaces.Implicit
 
 open Purelib.Data renaming Vector → VectorData
-open Purelib.Data.Fin (Check divNat modNat divNat_mkDivMod modNat_mkDivMod)
-open Purelib.Data.List
+open Purelib.Data.Fin (Check divNat modNat divNat_mkDivMod modNat_mkDivMod mkDivMod_divNat_modNat)
+open Purelib.Data.List.Deduplicate
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Space (Box)
 open Purelib.Geometry.Space.Box.Partition.Tetrahedra (Index vertices vertices_mkDivMod)
@@ -78,6 +75,145 @@ public structure AmbientVertices (partition : box.Partition) where
   /-- The ambient bank reads every original tetrahedral corner exactly. -/
   vertex_eq : ∀ cell index, proposal.Matches cell index
 
+/-- Direct constructor-level strict order on integers (quotient-free and `propext`-free). -/
+private def intLt : Int → Int → Bool
+  | .negSucc m, .negSucc n => decide (n < m)
+  | .negSucc _, .ofNat _ => true
+  | .ofNat _, .negSucc _ => false
+  | .ofNat m, .ofNat n => decide (m < n)
+
+/-- `intLt` is irreflexive. -/
+private theorem intLt_irrefl : ∀ value : Int, intLt value value = false
+  | .negSucc m => decide_eq_false (Nat.lt_irrefl m)
+  | .ofNat m => decide_eq_false (Nat.lt_irrefl m)
+
+/-- `intLt` is transitive. -/
+private theorem intLt_trans : ∀ (a b c : Int), intLt a b = true → intLt b c = true → intLt a c = true
+  | .negSucc _, .negSucc _, .negSucc _, h1, h2 =>
+      decide_eq_true (Nat.lt_trans (of_decide_eq_true h2) (of_decide_eq_true h1))
+  | .negSucc _, .negSucc _, .ofNat _, _, _ => rfl
+  | .negSucc _, .ofNat _, .ofNat _, _, _ => rfl
+  | .ofNat _, .ofNat _, .ofNat _, h1, h2 =>
+      decide_eq_true (Nat.lt_trans (of_decide_eq_true h1) (of_decide_eq_true h2))
+  | .negSucc _, .ofNat _, .negSucc _, _, h2 => by cases h2
+  | .ofNat _, .negSucc _, _, h1, _ => by cases h1
+  | .ofNat _, .ofNat _, .negSucc _, _, h2 => by cases h2
+
+/-- Strict canonical-representation order on rationals (no cross-multiplication). -/
+private def ratLt (first last : Rational) : Bool :=
+  match intLt first.num last.num with
+  | true => true
+  | false =>
+      if first.num = last.num then decide (first.den < last.den) else false
+
+/-- `ratLt` is irreflexive. -/
+private theorem ratLt_irrefl (value : Rational) : ratLt value value = false := by
+  unfold ratLt
+  rw [intLt_irrefl, ite_eq_left rfl]
+  exact decide_eq_false (Nat.lt_irrefl value.den)
+
+/-- `ratLt` is transitive. -/
+private theorem ratLt_trans (first middle last : Rational)
+    (h1 : ratLt first middle = true) (h2 : ratLt middle last = true) :
+    ratLt first last = true := by
+  unfold ratLt at h1 h2 ⊢
+  cases h1n : intLt first.num middle.num with
+  | true =>
+      cases h2n : intLt middle.num last.num with
+      | true => rw [intLt_trans _ _ _ h1n h2n]
+      | false =>
+          rw [h2n] at h2
+          by_cases h2e : middle.num = last.num
+          · rw [← h2e, h1n]
+          · rw [ite_eq_right h2e] at h2; cases h2
+  | false =>
+      rw [h1n] at h1
+      by_cases h1e : first.num = middle.num
+      · rw [ite_eq_left h1e] at h1
+        have h1d : first.den < middle.den := of_decide_eq_true h1
+        cases h2n : intLt middle.num last.num with
+        | true => rw [h1e, h2n]
+        | false =>
+            rw [h2n] at h2
+            by_cases h2e : middle.num = last.num
+            · rw [ite_eq_left h2e] at h2
+              have h2d : middle.den < last.den := of_decide_eq_true h2
+              have hfn : intLt first.num last.num = false := by rw [h1e, h2e, intLt_irrefl]
+              rw [hfn, ite_eq_left (h1e.trans h2e)]
+              exact decide_eq_true (Nat.lt_trans h1d h2d)
+            · rw [ite_eq_right h2e] at h2; cases h2
+      · rw [ite_eq_right h1e] at h1; cases h1
+
+/-- Strict lexicographic order on 3D rational vectors. -/
+private def vec3Lt (first last : Vector3 Rational) : Bool :=
+  match ratLt first.t last.t with
+  | true => true
+  | false =>
+      if first.t = last.t then
+        match ratLt first.r last.r with
+        | true => true
+        | false =>
+            if first.r = last.r then ratLt first.s last.s else false
+      else false
+
+/-- `vec3Lt` is irreflexive. -/
+private theorem vec3Lt_irrefl (point : Vector3 Rational) : vec3Lt point point = false := by
+  unfold vec3Lt
+  rw [ratLt_irrefl, ite_eq_left rfl, ratLt_irrefl, ite_eq_left rfl, ratLt_irrefl]
+
+/-- `vec3Lt` is transitive. -/
+private theorem vec3Lt_trans (first middle last : Vector3 Rational)
+    (h1 : vec3Lt first middle = true) (h2 : vec3Lt middle last = true) :
+    vec3Lt first last = true := by
+  unfold vec3Lt at h1 h2 ⊢
+  cases h1t : ratLt first.t middle.t with
+  | true =>
+      cases h2t : ratLt middle.t last.t with
+      | true => rw [ratLt_trans _ _ _ h1t h2t]
+      | false =>
+          rw [h2t] at h2
+          by_cases h2te : middle.t = last.t
+          · rw [← h2te, h1t]
+          · rw [ite_eq_right h2te] at h2; cases h2
+  | false =>
+      rw [h1t] at h1
+      by_cases h1te : first.t = middle.t
+      · rw [ite_eq_left h1te] at h1
+        cases h2t : ratLt middle.t last.t with
+        | true => rw [h1te, h2t]
+        | false =>
+            rw [h2t] at h2
+            by_cases h2te : middle.t = last.t
+            · rw [ite_eq_left h2te] at h2
+              have hft : ratLt first.t last.t = false := by rw [h1te, h2te, ratLt_irrefl]
+              rw [hft, ite_eq_left (h1te.trans h2te)]
+              cases h1r : ratLt first.r middle.r with
+              | true =>
+                  cases h2r : ratLt middle.r last.r with
+                  | true => rw [ratLt_trans _ _ _ h1r h2r]
+                  | false =>
+                      rw [h2r] at h2
+                      by_cases h2re : middle.r = last.r
+                      · rw [← h2re, h1r]
+                      · rw [ite_eq_right h2re] at h2; cases h2
+              | false =>
+                  rw [h1r] at h1
+                  by_cases h1re : first.r = middle.r
+                  · rw [ite_eq_left h1re] at h1
+                    cases h2r : ratLt middle.r last.r with
+                    | true => rw [h1re, h2r]
+                    | false =>
+                        rw [h2r] at h2
+                        by_cases h2re : middle.r = last.r
+                        · rw [ite_eq_left h2re] at h2
+                          have hfr : ratLt first.r last.r = false := by rw [h1re, h2re, ratLt_irrefl]
+                          rw [hfr, ite_eq_left (h1re.trans h2re)]
+                          exact ratLt_trans _ _ _ h1 h2
+                        · rw [ite_eq_right h2re] at h2; cases h2
+                  · rw [ite_eq_right h1re] at h1; cases h1
+            · rw [ite_eq_right h2te] at h2; cases h2
+      · rw [ite_eq_right h1te] at h1; cases h1
+
 namespace AmbientProposal
 
 variable {partition : box.Partition}
@@ -123,21 +259,29 @@ private def checkIndices {count : Nat} (predicate : Fin count → Prop) [Decidab
 
 /-- Verify every ambient pair and each original local corner. -/
 public def verify (proposal : AmbientProposal partition) : Outcome proposal :=
-  match checkIndices fun pair : Fin (proposal.count * proposal.count) =>
-      proposal.Unique (divNat pair) (modNat pair) with
-  | .invalid pair violated => .duplicate (divNat pair) (modNat pair) violated
-  | .valid unique =>
+  match Ordered.checkUniqueOrdered vec3Lt vec3Lt_irrefl vec3Lt_trans proposal.positions with
+  | .duplicate first last distinct equal => .duplicate first last (fun unique => distinct (unique equal))
+  | .unique unique =>
+    let leafArr := partition.leaves.toArray
+    have cornerEq (cell : Index partition) (index : Fin 4) :
+        (leafArr[(divNat cell).val]'(divNat cell).isLt).tetrahedronVertices (modNat cell) index =
+          vertices partition cell index := by
+      have h := congrFun (vertices_mkDivMod partition (divNat cell) (modNat cell)) index
+      rw [mkDivMod_divNat_modNat] at h
+      exact h.symm
     match checkIndices fun pair : Fin ((partition.leaves.length * 6) * 4) =>
-        proposal.Matches (divNat pair) (modNat pair) with
-    | .invalid pair violated => .unmatched (divNat pair) (modNat pair) violated
+        let cell := divNat pair
+        let index := modNat pair
+        proposal.positions (proposal.corner cell index) =
+          (leafArr[(divNat cell).val]'(divNat cell).isLt).tetrahedronVertices (modNat cell) index with
+    | .invalid pair violated =>
+      .unmatched (divNat pair) (modNat pair) (fun same =>
+        violated (same.trans (cornerEq (divNat pair) (modNat pair)).symm))
     | .valid matched =>
-      .certified ⟨proposal, (fun first last => by
-        have same := unique (Fin.mkDivMod first last)
-        rw [divNat_mkDivMod, modNat_mkDivMod] at same
-        exact same), (fun cell index => by
+      .certified ⟨proposal, unique, (fun cell index => by
         have same := matched (Fin.mkDivMod cell index)
         rw [divNat_mkDivMod, modNat_mkDivMod] at same
-        exact same)⟩ rfl
+        exact same.trans (cornerEq cell index))⟩ rfl
 
 end AmbientProposal
 
@@ -148,49 +292,52 @@ variable {partition : box.Partition}
 /-- Construct the checked ambient bank from the partition's actual corner occurrences.
 
 Visit the original leaf, tetrahedron and local corner indices in that
-order. The first occurrence of each position supplies the ambient index.
-Cache all local index lookups in the same packed source occurrence order.
+order, deduplicating positions via canonical lexicographic sorting and
+caching all local index lookups in arrays for constant-time readback.
 -/
 public def ofPartition (partition : box.Partition) : AmbientVertices partition := by
-  let occurrence (index : Fin ((partition.leaves.length * 6) * 4)) :=
-    vertices partition (divNat index) (modNat index)
-  let original := List.ofFn occurrence
-  let word := Deduplicate.firstOccurrences original
-  have present (index : Fin ((partition.leaves.length * 6) * 4)) : occurrence index ∈ word :=
-    (Deduplicate.mem_firstOccurrences _ original).mpr (OfFn.Basic.mem_ofFn.mpr ⟨index, rfl⟩)
-  let locate (index : Fin ((partition.leaves.length * 6) * 4)) : Fin word.length :=
-    Membership.indexOf (occurrence index) word (present index)
-  let table := VectorData.Basic.vectorOfFn locate
+  let leafArr := partition.leaves.toArray
+  let occurrence (index : Fin ((partition.leaves.length * 6) * 4)) : Vector3 Rational :=
+    let cell := divNat index
+    (leafArr[(divNat cell).val]'(divNat cell).isLt).tetrahedronVertices (modNat cell) (modNat index)
+  let dedup := Ordered.deduplicateOrdered vec3Lt vec3Lt_irrefl vec3Lt_trans occurrence
   let proposal : AmbientProposal partition :=
-    ⟨word.length, (fun index => word[index.val]'index.isLt),
-      (fun cell index => table.get (Fin.mkDivMod cell index))⟩
+    ⟨dedup.values.size,
+      (fun index => dedup.values[index.val]'index.isLt),
+      (fun cell index =>
+        let packed := Fin.mkDivMod cell index
+        dedup.indexOf[packed.val]'(dedup.indexOf_size.symm ▸ packed.isLt))⟩
   refine ⟨proposal, ?_, ?_⟩
   · intro first last same
-    apply Fin.ext
-    exact Nodup.getElem_index_injective (Deduplicate.firstOccurrences_nodup original) first.isLt last.isLt same
+    exact dedup.unique first last same
   · intro cell index
     let packed := Fin.mkDivMod cell index
-    change word[(table.get packed).val]'(table.get packed).isLt = vertices partition cell index
-    rw [show table.get packed = locate packed from VectorData.Basic.vectorOfFn_apply locate packed]
-    refine (Membership.indexOf_getElem (occurrence packed) word (present packed)).trans ?_
-    change vertices partition (divNat packed) (modNat packed) = vertices partition cell index
+    have hMatch : dedup.values[(dedup.indexOf[packed.val]'(dedup.indexOf_size.symm ▸ packed.isLt)).val]'_ =
+        occurrence packed := dedup.matchesSource packed
+    refine hMatch.trans ?_
+    change (leafArr[(divNat (divNat packed)).val]'_).tetrahedronVertices (modNat (divNat packed)) (modNat packed) =
+      vertices partition cell index
     rw [show packed = Fin.mkDivMod cell index from rfl, divNat_mkDivMod, modNat_mkDivMod]
+    have h := congrFun (vertices_mkDivMod partition (divNat cell) (modNat cell)) index
+    rw [mkDivMod_divNat_modNat] at h
+    exact h.symm
 
 /-- Each generated ambient index is used by at least one original tetrahedral corner. -/
 public theorem ofPartition_corner_surjective (partition : box.Partition)
     (index : Fin (ofPartition partition).proposal.count) :
     ∃ cell slot, (ofPartition partition).proposal.corner cell slot = index := by
-  let ambient := ofPartition partition
-  let occurrence (packed : Fin ((partition.leaves.length * 6) * 4)) :=
-    vertices partition (divNat packed) (modNat packed)
-  let original := List.ofFn occurrence
-  let word := Deduplicate.firstOccurrences original
-  have present : ambient.proposal.positions index ∈ word := by
-    exact List.getElem_mem index.isLt
-  have inOriginal := (Deduplicate.mem_firstOccurrences _ original).mp present
-  obtain ⟨packed, source⟩ := OfFn.Basic.mem_ofFn.mp inOriginal
-  refine ⟨divNat packed, modNat packed, ambient.unique _ _ ?_⟩
-  exact (ambient.vertex_eq (divNat packed) (modNat packed)).trans source
+  let leafArr := partition.leaves.toArray
+  let occurrence (packed : Fin ((partition.leaves.length * 6) * 4)) : Vector3 Rational :=
+    let cell := divNat packed
+    (leafArr[(divNat cell).val]'(divNat cell).isLt).tetrahedronVertices (modNat cell) (modNat packed)
+  let dedup := Ordered.deduplicateOrdered vec3Lt vec3Lt_irrefl vec3Lt_trans occurrence
+  obtain ⟨packed, source⟩ := dedup.origin index
+  have occEq : occurrence packed = vertices partition (divNat packed) (modNat packed) := by
+    have h := congrFun (vertices_mkDivMod partition (divNat (divNat packed)) (modNat (divNat packed))) (modNat packed)
+    rw [mkDivMod_divNat_modNat] at h
+    exact h.symm
+  refine ⟨divNat packed, modNat packed, (ofPartition partition).unique _ _ ?_⟩
+  exact ((ofPartition partition).vertex_eq (divNat packed) (modNat packed)).trans (occEq.symm.trans source.symm)
 
 /-- Verifying the original proposal of a checked ambient bank recovers that same bank. -/
 public theorem verify_eq (ambient : AmbientVertices partition) :

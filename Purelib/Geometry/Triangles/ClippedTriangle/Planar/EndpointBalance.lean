@@ -151,7 +151,7 @@ theorem FilteredIncidence.faceSides_endpoint_zero {box : Box} {original : Coordi
     (work : FilteredIncidence box original)
     (reading : Fin (CoordinateTriangulation.triangleVertices (boxLineSequence box original).leaves).length → Rational) :
     endpointSum reading (work.faceSides.map (edge cornerIndex)) = 0 := by
-  have reorder := Stokes.EdgeReordering.ofPermutation
+  have reorder := Stokes.EdgeReordering.ofPerm
     (Permutation.map (edge cornerIndex) work.enumeratedSides_perm_faceSides)
   have zero := endpointSum_triangles reading work.indexedSelectedFace
   rw [← work.enumeratedSides_edges] at zero
@@ -168,7 +168,7 @@ theorem FilteredIncidence.boundary_exposed_endpoint_zero {box : Box} {original :
     (reading : Fin (CoordinateTriangulation.triangleVertices (boxLineSequence box original).leaves).length → Rational) :
     endpointSum reading ((work.boundarySides ++ work.exposedSides).map (edge cornerIndex)) = 0 := by
   have zero := work.faceSides_endpoint_zero reading
-  have reorder := Stokes.EdgeReordering.ofPermutation
+  have reorder := Stokes.EdgeReordering.ofPerm
     (Permutation.map (edge cornerIndex) work.faceSides_perm_incidenceSides)
   rw [endpointSum_perm reading reorder, work.incidenceSides_eq, work.internalSides_eq,
     Map.map_append, Map.map_append, endpointSum_append, endpointSum_append,

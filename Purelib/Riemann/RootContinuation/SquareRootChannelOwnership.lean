@@ -360,31 +360,96 @@ open Purelib.Approximation.Gaussian in
 open Purelib.Polynomial.Dense.Gaussian in
 open Purelib.RootIsolation.Residual in
 set_option genInjectivity false in
+/-- Nonzero, radius, sample-identity, tail-proximity, box-containment, and residual laws for a root anchor. -/
+structure AnchorLaws (source : CoherentNamed) (parameter : Gaussian)
+    (lower radius : Coordinate) (index : Nat) (value : Gaussian) : Prop where
+  /-- The original root parameter is nonzero. -/
+  nonzero : parameter ≠ 0
+  /-- Strict positivity of the original lower bound. -/
+  positive : 0 < lower
+  /-- Strict positivity of the retained radius. -/
+  radiusPositive : 0 < radius
+  /-- The radius squared is below the original lower bound divided by 1024. -/
+  radiusSmall : radius ^ 2 < lower / 1024
+  /-- Exact equality with the original channel sample at the retained index. -/
+  value_eq : value = (Name.Sampling.approximation source.name).sample index
+  /-- Every later original sample stays within lower-bound divided by eight of this sample. -/
+  tailNear : ∀ later, index ≤ later →
+    normSq ((Name.Sampling.approximation source.name).sample later - value) ≤ lower / 8
+  /-- The actual sample lies in the original root polynomial's certified large box. -/
+  inside : (Bounds.RootRadius.Box.largeSquareBox (rootPolynomial parameter)).Contains value
+  /-- The actual sample satisfies the original inside-assignment residual target at this radius. -/
+  residual : normSq ((rootPolynomial parameter).eval value) <
+    Global.Assignment.insideResidualTarget (isolationInput nonzero) radius
+
+set_option genInjectivity false in
 /-- An authenticated square-root sample with retained tail proximity and root-isolation evidence.
 
 The sample keeps its exact channel index, positive lower bound and dyadic radius, together with containment in the
 original root polynomial's box and its residual target. -/
 structure Anchor (source : CoherentNamed) (parameter : Gaussian) where
-  /-- The original root parameter is nonzero. -/ nonzero : parameter ≠ 0
-  /-- The retained positive apartness lower bound from the original channel. -/ lower : Coordinate
-  /-- Strict positivity of the original lower bound. -/ positive : 0 < lower
-  /-- The retained dyadic root-assignment radius. -/ radius : Coordinate
-  /-- Strict positivity of the retained radius. -/ radiusPositive : 0 < radius
-  /-- The radius squared is below the original lower bound divided by 1024. -/ radiusSmall : radius ^ 2 < lower / 1024
-  /-- The original channel's retained sample index. -/ index : Nat
-  /-- The authenticated original Gaussian sample. -/ value : Gaussian
-  /-- Exact equality with the original channel sample at the retained index. -/ value_eq : value =
-    (Name.Sampling.approximation source.name).sample index
-  /-- Every later original sample stays within lower-bound divided by eight of this sample. -/ tailNear : ∀ later, index
-    ≤ later →
-    normSq ((Name.Sampling.approximation source.name).sample later - value) ≤ lower / 8
-  /-- The actual sample lies in the original root polynomial's certified large box. -/ inside :
-    (Bounds.RootRadius.Box.largeSquareBox (rootPolynomial parameter)).Contains value
-  /-- The actual sample satisfies the original inside-assignment residual target at this radius. -/ residual : normSq
-    ((rootPolynomial parameter).eval value) <
-    Global.Assignment.insideResidualTarget (isolationInput nonzero) radius
+  /-- The retained positive apartness lower bound from the original channel. -/
+  lower : Coordinate
+  /-- The retained dyadic root-assignment radius. -/
+  radius : Coordinate
+  /-- The original channel's retained sample index. -/
+  index : Nat
+  /-- The authenticated original Gaussian sample. -/
+  value : Gaussian
+  /-- The nonzero, radius, sample-identity, tail-proximity, containment, and residual laws. -/
+  laws : AnchorLaws source parameter lower radius index value
 
 constructive_injectivity Anchor
+
+namespace Anchor
+
+/-- The original root parameter is nonzero. -/
+theorem nonzero {source : CoherentNamed} {parameter : Gaussian} (anchor : Anchor source parameter) :
+    parameter ≠ 0 :=
+  anchor.laws.nonzero
+
+/-- Strict positivity of the original lower bound. -/
+theorem positive {source : CoherentNamed} {parameter : Gaussian} (anchor : Anchor source parameter) :
+    0 < anchor.lower :=
+  anchor.laws.positive
+
+/-- Strict positivity of the retained radius. -/
+theorem radiusPositive {source : CoherentNamed} {parameter : Gaussian} (anchor : Anchor source parameter) :
+    0 < anchor.radius :=
+  anchor.laws.radiusPositive
+
+/-- The radius squared is below the original lower bound divided by 1024. -/
+theorem radiusSmall {source : CoherentNamed} {parameter : Gaussian} (anchor : Anchor source parameter) :
+    anchor.radius ^ 2 < anchor.lower / 1024 :=
+  anchor.laws.radiusSmall
+
+open Purelib.Approximation.Gaussian in
+/-- Exact equality with the original channel sample at the retained index. -/
+theorem value_eq {source : CoherentNamed} {parameter : Gaussian} (anchor : Anchor source parameter) :
+    anchor.value = (Name.Sampling.approximation source.name).sample anchor.index :=
+  anchor.laws.value_eq
+
+open Purelib.Approximation.Gaussian in
+/-- Every later original sample stays within lower-bound divided by eight of this sample. -/
+theorem tailNear {source : CoherentNamed} {parameter : Gaussian} (anchor : Anchor source parameter) :
+    ∀ later, anchor.index ≤ later →
+      normSq ((Name.Sampling.approximation source.name).sample later - anchor.value) ≤ anchor.lower / 8 :=
+  anchor.laws.tailNear
+
+open Purelib.Polynomial.Dense.Gaussian in
+/-- The actual sample lies in the original root polynomial's certified large box. -/
+theorem inside {source : CoherentNamed} {parameter : Gaussian} (anchor : Anchor source parameter) :
+    (Bounds.RootRadius.Box.largeSquareBox (rootPolynomial parameter)).Contains anchor.value :=
+  anchor.laws.inside
+
+open Purelib.RootIsolation.Residual in
+/-- The actual sample satisfies the original inside-assignment residual target at this radius. -/
+theorem residual {source : CoherentNamed} {parameter : Gaussian} (anchor : Anchor source parameter) :
+    normSq ((rootPolynomial parameter).eval anchor.value) <
+      Global.Assignment.insideResidualTarget (isolationInput anchor.nonzero) anchor.radius :=
+  anchor.laws.residual
+
+end Anchor
 
 open Purelib.Approximation.Gaussian in
 open Purelib.Approximation.Rational in
@@ -432,22 +497,24 @@ def Anchor.build {parameter : Gaussian} (source : CertifiedSquareRoot.Certificat
       rw [Norm.Basic.normSq_eq_canonical] at outside
       exact ((not_lt_of_ge outside) (residual.trans_le (Basic.min_le_left _ _))).elim
   exact
-    { nonzero := nonzero
-      lower := lower
-      positive := lowerPositive
+    { lower := lower
       radius := radius
-      radiusPositive := radiusPositive
-      radiusSmall := SquareRoot.Radius.Dyadic.Geometric.dyadicSquareRadius_sq_lt
-        (Field.div_pos_direct lowerPositive (by decide +kernel))
       index := index
       value := value
-      value_eq := rfl
-      tailNear := fun later order => by
-        have scalar := (approximation.later_close order).trans
-          (approximation.refineIndex_accurate comparison.leftIndex (lower / 8) nearPositive).le
-        simpa only [Norm.Basic.normSq_eq_canonical] using scalar
-      inside := inside
-      residual := residual.trans_le (Basic.min_le_right _ _) }
+      laws := by
+        exact
+          { nonzero := nonzero
+            positive := lowerPositive
+            radiusPositive := radiusPositive
+            radiusSmall := SquareRoot.Radius.Dyadic.Geometric.dyadicSquareRadius_sq_lt
+              (Field.div_pos_direct lowerPositive (by decide +kernel))
+            value_eq := rfl
+            tailNear := fun later order => by
+              have scalar := (approximation.later_close order).trans
+                (approximation.refineIndex_accurate comparison.leftIndex (lower / 8) nearPositive).le
+              simpa only [Norm.Basic.normSq_eq_canonical] using scalar
+            inside := inside
+            residual := residual.trans_le (Basic.min_le_right _ _) } }
 
 open Purelib.Data.Rat in
 /-- A radius squared below lower-bound divided by 1024 pays the retained eighteen-times-radius band bound.

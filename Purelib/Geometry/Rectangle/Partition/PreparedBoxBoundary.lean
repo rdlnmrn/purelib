@@ -8,9 +8,11 @@ import Purelib.Geometry.Rational.Box.Gaussian.Corners
 import Purelib.Integration.Energy.Polygon
 
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
+import Purelib.Polynomial.Geometry.Grid.CellBoundary.Subdivision
 import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
+public import Purelib.Riemann.Topology.TriangulatedPartition
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -72,9 +74,10 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.LinearAlgebra.Gaussian.QuadraticForm (GaussianMatrix)
 open Purelib.Geometry.Rational.Box.Gaussian.Corners (lowerLeft lowerRight upperLeft upperRight)
 open Purelib.Integration.Energy.Polygon (energyPrimitivePoint)
+open Purelib.Polynomial.Geometry.Grid
 open Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions (midpoint halfLower halfUpper cells child)
-open Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation (boxTriangles lowerTriangle upperTriangle
-  TriangulatedPartition)
+open Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation (boxTriangles lowerTriangle upperTriangle)
+open Purelib.Riemann.Topology (TriangulatedPartition)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 /-- Left-to-right trapezoidal boundary contribution on a dyadic horizontal side. Only the displayed finite vertex values
@@ -114,6 +117,37 @@ latter two orientations. -/
       -
     verticalBoundary primitive depth box.yLower box.yUpper box.xLower
 
+/-- Positive horizontal and vertical primitive edge readings at their original endpoint coordinates. -/
+private def edgeValues (primitive : Data.Gaussian.Basic.Canonical → Stokes.PrimitivePoint) : CellBoundary.EdgeValues :=
+  ⟨fun lower upper height => Stokes.edgeArea (primitive ⟨lower, height⟩) (primitive ⟨upper, height⟩),
+    fun horizontal lower upper => Stokes.edgeArea (primitive ⟨horizontal, lower⟩) (primitive ⟨horizontal, upper⟩)⟩
+
+/-- Original horizontal primitive subdivisions read the same retained positive edge values. -/
+private theorem horizontal_eq (primitive : Data.Gaussian.Basic.Canonical → Stokes.PrimitivePoint) (depth : Nat)
+    (lower upper height : Fraction.Rational) :
+    horizontalBoundary primitive depth lower upper height =
+      (edgeValues primitive).horizontalSubdivision depth lower upper height := by
+  induction depth generalizing lower upper with
+  | zero => rfl
+  | succ depth ih => rewrite [horizontalBoundary, CellBoundary.EdgeValues.horizontalSubdivision, ih, ih]; rfl
+
+/-- Original vertical primitive subdivisions read the same original positive edge values. -/
+private theorem vertical_eq (primitive : Data.Gaussian.Basic.Canonical → Stokes.PrimitivePoint) (depth : Nat)
+    (lower upper horizontal : Fraction.Rational) :
+    verticalBoundary primitive depth lower upper horizontal =
+      (edgeValues primitive).verticalSubdivision depth horizontal lower upper := by
+  induction depth generalizing lower upper with
+  | zero => rfl
+  | succ depth ih => rewrite [verticalBoundary, CellBoundary.EdgeValues.verticalSubdivision, ih, ih]; rfl
+
+/-- Original primitive rectangle boundaries use the same refined oriented edge values. -/
+private theorem rectangle_eq (primitive : Data.Gaussian.Basic.Canonical → Stokes.PrimitivePoint) (depth : Nat)
+    (box : Rational.Box) :
+    rectangleBoundary primitive depth box = ((edgeValues primitive).refine depth).rectangle box := by
+  unfold rectangleBoundary CellBoundary.EdgeValues.rectangle CellBoundary.EdgeValues.refine
+  rewrite [horizontal_eq, vertical_eq, horizontal_eq, vertical_eq]
+  rfl
+
 /-- The four children have precisely the subdivided exterior boundary; their four shared internal half-sides occur with
 opposite signs.
 
@@ -131,12 +165,8 @@ theorem rectangleBoundary_children (primitive : Canonical -> PrimitivePoint) (de
       rectangleBoundary primitive depth (child
         box true true) =
         rectangleBoundary primitive (depth + 1) box := by
-  dsimp only [rectangleBoundary, child,
-    halfLower, halfUpper,
-    horizontalBoundary, verticalBoundary]
-  repeat rw [ite_eq_right (by decide : (false : Bool) ≠ true)]
-  repeat rw [ite_eq_left (rfl : (true : Bool) = true)]
-  ring1
+  rewrite [rectangle_eq, rectangle_eq, rectangle_eq, rectangle_eq, rectangle_eq]
+  exact (edgeValues primitive).rectangle_children depth box
 
 /-- Sum the unsubdivided oriented boundary contributions of a finite box list. -/
 @[expose] def sumBoxBoundaries (primitive : Canonical ->
@@ -145,6 +175,13 @@ theorem rectangleBoundary_children (primitive : Canonical -> PrimitivePoint) (de
   | [] => 0
   | box :: rest => rectangleBoundary primitive 0 box +
     PreparedBoxBoundary.sumBoxBoundaries primitive rest
+
+/-- Original ordered primitive box sums read exactly the same retained rectangle edge values. -/
+private theorem sumBoxes_eq (primitive : Data.Gaussian.Basic.Canonical → Stokes.PrimitivePoint) :
+    ∀ boxes : List Rational.Box,
+      sumBoxBoundaries primitive boxes = CellBoundary.sumValues (edgeValues primitive).rectangle boxes
+  | [] => rfl
+  | box :: boxes => congrArg₂ (· + ·) (rectangle_eq primitive 0 box) (sumBoxes_eq primitive boxes)
 
 /-- Boundary summation is additive over concatenated box lists.
 
@@ -172,13 +209,8 @@ theorem sumBoxBoundaries_cells (primitive : Canonical -> PrimitivePoint) (depth 
   Rational.Box) :
     sumBoxBoundaries primitive (cells depth box)
       = rectangleBoundary primitive depth box := by
-  induction depth generalizing box with
-  | zero => exact add_zero _
-  | succ depth inductionHypothesis =>
-      rw [cells, sumBoxBoundaries_append, sumBoxBoundaries_append,
-        sumBoxBoundaries_append, inductionHypothesis, inductionHypothesis,
-        inductionHypothesis, inductionHypothesis]
-      exact rectangleBoundary_children primitive depth box
+  exact (sumBoxes_eq primitive _).trans
+    (((edgeValues primitive).sum_rectangles_cells depth box).trans (rectangle_eq primitive depth box).symm)
 
 /-- The primitive wedge area of the three coordinate vertices of a triangle. -/
 @[expose] def coordinateWedge (primitive : Canonical -> PrimitivePoint) (triangle :

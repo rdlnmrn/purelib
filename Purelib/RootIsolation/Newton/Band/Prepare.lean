@@ -372,26 +372,29 @@ def fromGeometryWithBand
   exact
     { source := source
       radius := r
-      radiusPositive := radiusPositive
       band := canonicalBand
       newton := core.newton
-      displacementSmall := by
-        simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using core.displacementSmall
-      strictCurrent := bandStrict
-      refinesAmbient := bandRefinesAmbient
-      proper := bandProper
-      leftLineClearance := leftLine
-      rightLineClearance := rightLine
-      bottomLineClearance := bottomLine
-      topLineClearance := topLine
-      ambientLeftClearance := ambientLeftLine
-      ambientRightClearance := ambientRightLine
-      ambientBottomClearance := ambientBottomLine
-      ambientTopClearance := ambientTopLine
+      currentLines :=
+        { left := leftLine
+          right := rightLine
+          bottom := bottomLine
+          top := topLine }
+      ambientLines :=
+        { left := ambientLeftLine
+          right := ambientRightLine
+          bottom := ambientBottomLine
+          top := ambientTopLine }
       clearance := bandClearance
-      rawWindingFour := windingFour
-      diagonalSq_le_half := diagonalHalf
-      diagonalSq_le := diagonal }
+      laws :=
+        { radiusPositive := radiusPositive
+          displacementSmall := by
+            simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using core.displacementSmall
+          strictCurrent := bandStrict
+          refinesAmbient := bandRefinesAmbient
+          proper := bandProper
+          rawWindingFour := windingFour
+          diagonalSq_le_half := diagonalHalf
+          diagonalSq_le := diagonal } }
 
 /-- Select the original band once and complete it using the retained original line certificates.
 

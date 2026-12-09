@@ -270,6 +270,58 @@ theorem abs_sub_comm (ord : ArchimedeanOrderedField K) (a b : K) :
   have hEq : a - b = -(b - a) := by ring1
   rw [hEq, ord.abs_neg]
 
+/-- Negation reverses weak order. -/
+theorem neg_le_neg (ord : ArchimedeanOrderedField K) {a b : K} (hab : ord.Le a b) :
+    ord.Le (-b) (-a) := by
+  change ord.Nonneg ((-a) - (-b))
+  rw [show (-a) - (-b) = b - a by ring1]
+  exact hab
+
+/-- A nonzero scalar has strictly positive absolute value. -/
+theorem abs_pos (ord : ArchimedeanOrderedField K) {a : K} (ha : a ≠ 0) : ord.Pos (ord.abs a) := by
+  rcases ord.trichotomy a with zero | pos | neg
+  · exact (ha zero).elim
+  · rw [ord.abs_of_pos pos]; exact pos
+  · rw [ord.abs_of_not_pos (fun pos => ord.not_pos_neg_of_pos pos neg)]; exact neg
+
+/-- Left multiplication by a positive scalar preserves strict order. -/
+theorem mul_lt_left (ord : ArchimedeanOrderedField K) {a b s : K}
+    (hab : ord.Lt a b) (hs : ord.Pos s) : ord.Lt (s * a) (s * b) := by
+  change ord.Pos (s * b - s * a)
+  rw [show s * b - s * a = s * (b - a) by ring1]
+  exact ord.pos_mul hs hab
+
+/-- Left multiplication by a positive scalar reflects strict order. -/
+theorem lt_of_mul_lt_left (ord : ArchimedeanOrderedField K) {a b s : K}
+    (hab : ord.Lt (s * a) (s * b)) (hs : ord.Pos s) : ord.Lt a b := by
+  change ord.Pos (s * b - s * a) at hab
+  rw [show s * b - s * a = s * (b - a) by ring1] at hab
+  exact ord.pos_of_pos_mul_left hs hab
+
+/-- An error smaller than the absolute value of its reference preserves its sign. -/
+theorem same_sign_of_error (ord : ArchimedeanOrderedField K) {actual reference : K}
+    (small : ord.Lt (ord.abs (actual - reference)) (ord.abs reference)) :
+    ord.Pos (actual * reference) := by
+  rcases ord.trichotomy reference with zero | pos | neg
+  · rw [zero, ord.abs_zero] at small
+    have bound : ord.Le 0 (ord.abs (actual - (0 : K))) := by
+      change ord.Nonneg (ord.abs (actual - 0) - 0)
+      rw [show ord.abs (actual - (0 : K)) - 0 = ord.abs (actual - 0) by ring1]
+      exact ord.abs_nonneg _
+    exact (ord.not_lt_of_le bound small).elim
+  · rw [ord.abs_of_pos pos] at small
+    have actualPos := ord.lt_of_le_of_lt (ord.neg_le_abs (actual - reference)) small
+    change ord.Pos (reference - -(actual - reference)) at actualPos
+    rw [show reference - -(actual - reference) = actual by ring1] at actualPos
+    exact ord.pos_mul actualPos pos
+  · rw [ord.abs_of_not_pos (fun pos => ord.not_pos_neg_of_pos pos neg)] at small
+    have actualNeg := ord.lt_of_le_of_lt (ord.le_abs (actual - reference)) small
+    change ord.Pos (-reference - (actual - reference)) at actualNeg
+    rw [show -reference - (actual - reference) = -actual by ring1] at actualNeg
+    have both := ord.pos_mul actualNeg neg
+    rw [show (-actual) * (-reference) = actual * reference by ring1] at both
+    exact both
+
 theorem le_natCast_of_le (ord : ArchimedeanOrderedField K) {m n : Nat} (h : m ≤ n) :
     ord.Le (m : K) (n : K) := by
   have hSum : m + (n - m) = n := by omega0
@@ -391,6 +443,50 @@ theorem rationalArchimedeanOrderedField_pos_iff (q : Rational) :
     rationalArchimedeanOrderedField.Pos q ↔ (0 : Rational) < q :=
   Iff.rfl
 
+/-- Strict comparison in `rationalArchimedeanOrderedField` is the standard rational strict order. -/
+theorem rationalArchimedeanOrderedField_lt_iff (x y : Rational) :
+    rationalArchimedeanOrderedField.Lt x y ↔ x < y :=
+  Purelib.Data.Rat.Fraction.Order.Basic.lt_iff_zero_lt_sub x y |>.symm
+
+/-- Nonnegativity in `rationalArchimedeanOrderedField` is the standard rational `0 ≤ q`. -/
+theorem rationalArchimedeanOrderedField_nonneg_iff (q : Rational) :
+    rationalArchimedeanOrderedField.Nonneg q ↔ (0 : Rational) ≤ q := by
+  constructor
+  · intro h
+    rcases h with rfl | pos
+    · exact le_rfl
+    · exact pos.le
+  · intro h
+    rcases lt_trichotomy (0 : Rational) q with pos | zero | neg
+    · exact .inr pos
+    · exact .inl zero.symm
+    · exact (not_lt_of_ge h neg).elim
+
+/-- Weak comparison in `rationalArchimedeanOrderedField` is the standard rational `x ≤ y`. -/
+theorem rationalArchimedeanOrderedField_le_iff (x y : Rational) :
+    rationalArchimedeanOrderedField.Le x y ↔ x ≤ y := by
+  constructor
+  · intro h
+    rcases h with zero | pos
+    · have same : x = y := by
+        calc x = y - (y - x) := by ring1
+             _ = y - 0 := by rw [zero]
+             _ = y := by ring1
+      rw [same]
+    · exact ((rationalArchimedeanOrderedField_lt_iff x y).mp pos).le
+  · intro h
+    rcases lt_trichotomy x y with less | same | greater
+    · exact .inr ((rationalArchimedeanOrderedField_lt_iff x y).mpr less)
+    · exact .inl (by rw [same]; ring1)
+    · exact (not_lt_of_ge h greater).elim
+
+/-- Negated positivity in `rationalArchimedeanOrderedField` is the standard rational `q < 0`. -/
+theorem rationalArchimedeanOrderedField_neg_pos_iff (q : Rational) :
+    rationalArchimedeanOrderedField.Pos (-q) ↔ q < 0 :=
+  have eqSub : (0 : Rational) - q = -q := by ring1
+  ⟨fun h => (Purelib.Data.Rat.Fraction.Order.Basic.lt_iff_zero_lt_sub q 0).mpr (eqSub.symm ▸ h),
+   fun h => eqSub ▸ (Purelib.Data.Rat.Fraction.Order.Basic.lt_iff_zero_lt_sub q 0).mp h⟩
+
 /-! ## Section 2: Horner value and Lipschitz bounds over any `ArchimedeanOrderedField` -/
 
 /-- Joint Horner value bound `B` and Lipschitz constant `L` for a coefficient list on `|x| ≤ R`. -/
@@ -462,8 +558,16 @@ theorem polyBounds_nonneg (ord : ArchimedeanOrderedField K) (p : DensePolynomial
   exact hornerBoundsAux_nonneg ord hR p.coeffs ord.nonneg_zero ord.nonneg_zero
 
 theorem polyBounds_eval (ord : ArchimedeanOrderedField K) (p : DensePolynomial K)
-    {R x : K} (hR : ord.Nonneg R) (hx : ord.Le (ord.abs x) R) :
+    {R x : K} (hx : ord.Le (ord.abs x) R) :
     ord.Le (ord.abs (p.eval x)) (ord.polyBounds p R).1 := by
+  have hR : ord.Nonneg R := by
+    have h0 : ord.Le 0 (ord.abs x) := by
+      change ord.Nonneg (ord.abs x - 0)
+      rw [show ord.abs x - 0 = ord.abs x by ring1]
+      exact ord.abs_nonneg x
+    have h := ord.le_trans h0 hx
+    change ord.Nonneg (R - 0) at h
+    rwa [show R - 0 = R by ring1] at h
   unfold polyBounds
   exact (hornerBoundsAux_spec ord hR hx hx p.coeffs (acc1 := 0) (acc2 := 0) ord.nonneg_zero ord.nonneg_zero
     (by rw [ord.abs_zero]; exact ord.le_refl 0)
@@ -472,8 +576,16 @@ theorem polyBounds_eval (ord : ArchimedeanOrderedField K) (p : DensePolynomial K
       rw [h0, ord.abs_zero, zero_mul]; exact ord.le_refl 0)).1
 
 theorem polyBounds_lipschitz (ord : ArchimedeanOrderedField K) (p : DensePolynomial K)
-    {R x y : K} (hR : ord.Nonneg R) (hx : ord.Le (ord.abs x) R) (hy : ord.Le (ord.abs y) R) :
+    {R x y : K} (hx : ord.Le (ord.abs x) R) (hy : ord.Le (ord.abs y) R) :
     ord.Le (ord.abs (p.eval x - p.eval y)) ((ord.polyBounds p R).2 * ord.abs (x - y)) := by
+  have hR : ord.Nonneg R := by
+    have h0 : ord.Le 0 (ord.abs x) := by
+      change ord.Nonneg (ord.abs x - 0)
+      rw [show ord.abs x - 0 = ord.abs x by ring1]
+      exact ord.abs_nonneg x
+    have h := ord.le_trans h0 hx
+    change ord.Nonneg (R - 0) at h
+    rwa [show R - 0 = R by ring1] at h
   unfold polyBounds
   exact (hornerBoundsAux_spec ord hR hx hy p.coeffs (acc1 := 0) (acc2 := 0) ord.nonneg_zero ord.nonneg_zero
     (by rw [ord.abs_zero]; exact ord.le_refl 0)
@@ -757,14 +869,16 @@ private theorem abs_le_abs_sub_of_neg_mul (ord : ArchimedeanOrderedField K) {x y
       exact False.elim (ord.not_pos_neg_of_pos hPos h)
 
 /-- Radius `R = 1 + |l| + |u|` bounding `|x| ≤ R` for every `x ∈ [l, u]`. -/
-private def bracketRadius (ord : ArchimedeanOrderedField K) (l u : K) : K :=
+def bracketRadius (ord : ArchimedeanOrderedField K) (l u : K) : K :=
   1 + ord.abs l + ord.abs u
 
-private theorem bracketRadius_nonneg (ord : ArchimedeanOrderedField K) (l u : K) :
+/-- The radius enclosing an ordered interval is nonnegative. -/
+theorem bracketRadius_nonneg (ord : ArchimedeanOrderedField K) (l u : K) :
     ord.Nonneg (bracketRadius ord l u) :=
   ord.nonneg_add (ord.nonneg_add (Or.inr ord.pos_one) (ord.abs_nonneg l)) (ord.abs_nonneg u)
 
-private theorem abs_le_bracketRadius (ord : ArchimedeanOrderedField K) {l u x : K}
+/-- The absolute value of every point in the interval is bounded by its bracket radius. -/
+theorem abs_le_bracketRadius (ord : ArchimedeanOrderedField K) {l u x : K}
     (hl : ord.Le l x) (hu : ord.Le x u) :
     ord.Le (ord.abs x) (bracketRadius ord l u) := by
   have h1 : ord.Le x (bracketRadius ord l u) := by
@@ -775,10 +889,7 @@ private theorem abs_le_bracketRadius (ord : ArchimedeanOrderedField K) {l u x : 
       rw [hEq]; exact ord.nonneg_add (Or.inr ord.pos_one) (ord.abs_nonneg l)
     exact ord.le_trans hu (ord.le_trans hU hExtra)
   have h2 : ord.Le (-x) (bracketRadius ord l u) := by
-    have hNegLe : ord.Le (-x) (-l) := by
-      change ord.Nonneg ((-l) - (-x))
-      have hEq : (-l) - (-x) = x - l := by ring1
-      rw [hEq]; exact hl
+    have hNegLe : ord.Le (-x) (-l) := ord.neg_le_neg hl
     have hL : ord.Le (-l) (ord.abs l) := ord.neg_le_abs l
     have hExtra : ord.Le (ord.abs l) (1 + ord.abs l + ord.abs u) := by
       change ord.Nonneg ((1 + ord.abs l + ord.abs u) - ord.abs l)
@@ -937,14 +1048,14 @@ private def stableStep [DecidableEq K] (ord : ArchimedeanOrderedField K)
       rw [hEq]; exact ord.pos_add_nonneg hSmall hExtra
     have hPaLe : ord.Le (ord.abs (p.eval an)) (Lp * (bn - an)) := by
       have h1 := abs_le_abs_sub_of_neg_mul ord hInv.2.2.2.2
-      have h2 := ord.polyBounds_lipschitz p hR hAnR hBnR
+      have h2 := ord.polyBounds_lipschitz p hAnR hBnR
       have hAbsW : ord.abs (an - bn) = bn - an := by
         rw [ord.abs_sub_comm, ord.abs_of_pos hWPos]
       rw [hAbsW] at h2
       exact ord.le_trans h1 h2
     have hSaPaLe : ord.Le (ord.abs (s.eval an * p.eval an)) (Bs * Lp * (bn - an)) := by
       rw [ord.abs_mul]
-      have hSLe := ord.polyBounds_eval s hR hAnR
+      have hSLe := ord.polyBounds_eval s hAnR
       have hM := ord.le_trans (ord.mul_le_mul_of_nonneg_right hSLe (ord.abs_nonneg _))
         (ord.mul_le_mul_of_nonneg_left hBs hPaLe)
       have hEq : Bs * (Lp * (bn - an)) = Bs * Lp * (bn - an) := by ring1
@@ -956,7 +1067,7 @@ private def stableStep [DecidableEq K] (ord : ArchimedeanOrderedField K)
       have hTri : ord.Le 1 (ord.abs (s.eval an * p.eval an) + ord.abs (t.eval an * g.eval an)) := by
         rw [← hAbs1, hId]; exact ord.abs_add_le _ _
       have hTLe : ord.Le (ord.abs (t.eval an)) Bt1 := by
-        apply ord.le_trans (ord.polyBounds_eval t hR hAnR)
+        apply ord.le_trans (ord.polyBounds_eval t hAnR)
         change ord.Nonneg ((Bt + 1) - Bt)
         have hEq : (Bt + 1) - Bt = 1 := by ring1
         rw [hEq]; exact Or.inr ord.pos_one
@@ -1010,7 +1121,7 @@ private def stableStep [DecidableEq K] (ord : ArchimedeanOrderedField K)
       have hEq : (bN - aN) - (an - aN) = bN - an := by ring1
       rw [hEq]; exact hAnLeBN
     have hDiffLe : ord.Le (ord.abs (g.eval an - g.eval aN)) (Lg * (bN - aN)) :=
-      ord.le_trans (ord.polyBounds_lipschitz g hR hAnR hANR)
+      ord.le_trans (ord.polyBounds_lipschitz g hAnR hANR)
         (ord.mul_le_mul_of_nonneg_left hLg hDistLe)
     have hNBd := hStepBound N (Nat.le_refl N)
     -- `|g(an) - g(aN)| ≤ Lg*(bN - aN) < (2*Bt1)⁻¹ < |g(aN)|`:
@@ -1286,11 +1397,11 @@ def archimedeanOrderedMonogenic [DecidableEq K] (ord : ArchimedeanOrderedField K
           have hPqLe : ord.Le (p.eval am * dm.quotient.eval am) (Lp * Bq * (bm - am)) := by
             have hPaLe : ord.Le (ord.abs (p.eval am)) (Lp * (bm - am)) := by
               have h1 := abs_le_abs_sub_of_neg_mul ord hInvM.2.2.2.2
-              have h2 := ord.polyBounds_lipschitz p hR hAmR hBmR
+              have h2 := ord.polyBounds_lipschitz p hAmR hBmR
               have hAbsW : ord.abs (am - bm) = bm - am := by
                 rw [ord.abs_sub_comm, ord.abs_of_pos hInvM.2.2.2.1]
               rw [hAbsW] at h2; exact ord.le_trans h1 h2
-            have hQLe := ord.polyBounds_eval dm.quotient hR hAmR
+            have hQLe := ord.polyBounds_eval dm.quotient hAmR
             have hAbsM : ord.Le (ord.abs (p.eval am * dm.quotient.eval am)) (Lp * Bq * (bm - am)) := by
               rw [ord.abs_mul]
               have h1 := ord.le_trans (ord.mul_le_mul_of_nonneg_right hPaLe (ord.abs_nonneg _))
@@ -1368,7 +1479,7 @@ def archimedeanOrderedMonogenic [DecidableEq K] (ord : ArchimedeanOrderedField K
         have hAnR : ord.Le (ord.abs (bisect ord p l u n).1) R :=
           abs_le_bracketRadius ord hInv.1 (ord.le_trans (ord.le_of_lt hInv.2.2.2.1) hInv.2.1)
         have hLeB : ord.Le ((polyOfVec x.val).eval (bisect ord p l u n).1) B :=
-          ord.le_trans (ord.le_abs _) (ord.polyBounds_eval (polyOfVec x.val) hR hAnR)
+          ord.le_trans (ord.le_abs _) (ord.polyBounds_eval (polyOfVec x.val) hAnR)
         have hEq : (res.val : K) + -(polyOfVec x.val).eval (bisect ord p l u n).1 =
             (res.val : K) - (polyOfVec x.val).eval (bisect ord p l u n).1 := by ring1
         rw [hEq]
@@ -1661,7 +1772,7 @@ theorem archimedeanOrderedTower_pos_iff {K : Type*} [ExplicitField K] [Decidable
   Iff.rfl
 
 /-- Archimedean order on the trivial degree-`1` extension `baseFieldExt Rational`. -/
-private def baseRationalArchimedeanField :
+def baseRationalArchimedeanField :
     ArchimedeanOrderedField (AlgElem (baseFieldExt Rational (by decide +kernel)).toFinAlgebra) :=
   let F0 := baseFieldExt Rational (by decide +kernel)
   let ordQ := ArchimedeanOrderedField.rationalArchimedeanOrderedField
@@ -1704,6 +1815,17 @@ private def baseRationalArchimedeanField :
         rw [hSub, hValAdd, hValNat, hValNeg]
         have hEq : (res.val : Rational) + -(a.val 0) = (res.val : Rational) - a.val 0 := by ring1
         rw [hEq]; exact res.property⟩ }
+
+/-- The trivial rational extension preserves strict positivity of its scalars. -/
+theorem baseRationalArchimedeanField_scalar_pos {q : Rational}
+    (positive : ArchimedeanOrderedField.rationalArchimedeanOrderedField.Pos q) :
+    baseRationalArchimedeanField.Pos (AlgElem.scalar q) := by
+  have value : (AlgElem.scalar q : AlgElem (baseFieldExt Rational (by decide +kernel)).toFinAlgebra).val 0 = q := by
+    change (vecSmul q (vectorOfFn fun _ => (1 : Rational))) 0 = q
+    rw [vecSmul_apply, vectorOfFn_apply, mul_one]
+  change ArchimedeanOrderedField.rationalArchimedeanOrderedField.Pos ((AlgElem.scalar q).val 0)
+  rw [value]
+  exact positive
 
 /-- Extract a single irreducible factor with a strict sign change on `[l, u]` from a list of factors. -/
 private def findSignChangeFactor {F : Type*} [ExplicitField F] [DecidableEq F]
@@ -2913,35 +3035,92 @@ private theorem algHom_scalar {K : Type*} [ExplicitField K] [DecidableEq K]
   change φ.toFun (AlgElem.smul c 1) = AlgElem.smul c 1
   rw [φ.map_smul, φ.map_one]
 
-/-- Cancel a positive left factor from a positive product in an ordered field. -/
-private theorem pos_of_pos_mul_left {K : Type*} [ExplicitField K] [DecidableEq K]
-    (ord : ArchimedeanOrderedField K) {u v : K} (hu : ord.Pos u) (huv : ord.Pos (u * v)) :
-    ord.Pos v := by
-  have hCancel := ExplicitField.mul_inv_cancel u (ord.pos_ne_zero hu)
-  have hM := ord.pos_mul huv (ord.pos_inv hu)
-  have hEq : (u * v) * u⁻¹ = v := by
-    calc (u * v) * u⁻¹ = v * (u * u⁻¹) := by ring1
-      _ = v * 1 := by rw [hCancel]
-      _ = v := by ring1
-  rwa [hEq] at hM
+set_option genInjectivity false in
+/-- Positivity, interval-bracket and deflation-factorization laws for an ordered deflated step. -/
+private structure OrderedDeflatedStepLaws {dF : Nat} (F : FinFieldExt Rational dF)
+    (ordF : ArchimedeanOrderedField (AlgElem F.toFinAlgebra))
+    (g : DensePolynomial (AlgElem F.toFinAlgebra)) (l u : AlgElem F.toFinAlgebra)
+    {dim : Nat} (field : FinFieldExt Rational dim)
+    (ord : ArchimedeanOrderedField (AlgElem field.toFinAlgebra))
+    (incl : AlgHom F.toFinAlgebra field.toFinAlgebra)
+    (root : AlgElem field.toFinAlgebra)
+    (cofactor : DensePolynomial (AlgElem field.toFinAlgebra)) : Prop where
+  /-- The inclusion preserves positivity. -/
+  incl_pos : ∀ {x : AlgElem F.toFinAlgebra}, ordF.Pos x → ord.Pos (incl.toFun x)
+  /-- The adjoined root exceeds the embedded lower endpoint. -/
+  gt_lower : ord.Pos (root - incl.toFun l)
+  /-- The adjoined root lies below the embedded upper endpoint. -/
+  lt_upper : ord.Pos (incl.toFun u - root)
+  /-- The deflated cofactor is nonzero. -/
+  cofactor_nz : cofactor.isZero = false
+  /-- Exact linear-factor deflation identity. -/
+  factor_eq : ∀ x : AlgElem field.toFinAlgebra,
+    evalPolyRing incl.ringMap g x = (x - root) * cofactor.eval x
 
 set_option genInjectivity false in
 /-- Packaged result of adjoining an ordered root of `g ∈ F[X]` on `(l, u)` and deflating `g`. -/
 private structure OrderedDeflatedStep {dF : Nat} (F : FinFieldExt Rational dF)
     (ordF : ArchimedeanOrderedField (AlgElem F.toFinAlgebra))
     (g : DensePolynomial (AlgElem F.toFinAlgebra)) (l u : AlgElem F.toFinAlgebra) where
+  /-- Extension degree over `ℚ`. -/
   dim : Nat
+  /-- Extended finite field over `ℚ`. -/
   field : FinFieldExt Rational dim
+  /-- Archimedean order on the extended field. -/
   ord : ArchimedeanOrderedField (AlgElem field.toFinAlgebra)
+  /-- Field inclusion from `F` into `field`. -/
   incl : AlgHom F.toFinAlgebra field.toFinAlgebra
-  incl_pos : ∀ {x : AlgElem F.toFinAlgebra}, ordF.Pos x → ord.Pos (incl.toFun x)
+  /-- The adjoined ordered root of `g`. -/
   root : AlgElem field.toFinAlgebra
-  gt_lower : ord.Pos (root - incl.toFun l)
-  lt_upper : ord.Pos (incl.toFun u - root)
+  /-- The deflated cofactor polynomial. -/
   cofactor : DensePolynomial (AlgElem field.toFinAlgebra)
-  cofactor_nz : cofactor.isZero = false
-  factor_eq : ∀ x : AlgElem field.toFinAlgebra,
-    evalPolyRing incl.ringMap g x = (x - root) * cofactor.eval x
+  /-- Positivity, bracket and factorization laws for the deflated step. -/
+  laws : OrderedDeflatedStepLaws F ordF g l u field ord incl root cofactor
+
+namespace OrderedDeflatedStep
+
+/-- The inclusion preserves positivity. -/
+private theorem incl_pos {dF : Nat} {F : FinFieldExt Rational dF}
+    {ordF : ArchimedeanOrderedField (AlgElem F.toFinAlgebra)}
+    {g : DensePolynomial (AlgElem F.toFinAlgebra)} {l u : AlgElem F.toFinAlgebra}
+    (st : OrderedDeflatedStep F ordF g l u) :
+    ∀ {x : AlgElem F.toFinAlgebra}, ordF.Pos x → st.ord.Pos (st.incl.toFun x) :=
+  st.laws.incl_pos
+
+/-- The adjoined root exceeds the embedded lower endpoint. -/
+private theorem gt_lower {dF : Nat} {F : FinFieldExt Rational dF}
+    {ordF : ArchimedeanOrderedField (AlgElem F.toFinAlgebra)}
+    {g : DensePolynomial (AlgElem F.toFinAlgebra)} {l u : AlgElem F.toFinAlgebra}
+    (st : OrderedDeflatedStep F ordF g l u) :
+    st.ord.Pos (st.root - st.incl.toFun l) :=
+  st.laws.gt_lower
+
+/-- The adjoined root lies below the embedded upper endpoint. -/
+private theorem lt_upper {dF : Nat} {F : FinFieldExt Rational dF}
+    {ordF : ArchimedeanOrderedField (AlgElem F.toFinAlgebra)}
+    {g : DensePolynomial (AlgElem F.toFinAlgebra)} {l u : AlgElem F.toFinAlgebra}
+    (st : OrderedDeflatedStep F ordF g l u) :
+    st.ord.Pos (st.incl.toFun u - st.root) :=
+  st.laws.lt_upper
+
+/-- The deflated cofactor is nonzero. -/
+private theorem cofactor_nz {dF : Nat} {F : FinFieldExt Rational dF}
+    {ordF : ArchimedeanOrderedField (AlgElem F.toFinAlgebra)}
+    {g : DensePolynomial (AlgElem F.toFinAlgebra)} {l u : AlgElem F.toFinAlgebra}
+    (st : OrderedDeflatedStep F ordF g l u) :
+    st.cofactor.isZero = false :=
+  st.laws.cofactor_nz
+
+/-- Exact linear-factor deflation identity. -/
+private theorem factor_eq {dF : Nat} {F : FinFieldExt Rational dF}
+    {ordF : ArchimedeanOrderedField (AlgElem F.toFinAlgebra)}
+    {g : DensePolynomial (AlgElem F.toFinAlgebra)} {l u : AlgElem F.toFinAlgebra}
+    (st : OrderedDeflatedStep F ordF g l u) :
+    ∀ x : AlgElem st.field.toFinAlgebra,
+      evalPolyRing st.incl.ringMap g x = (x - st.root) * st.cofactor.eval x :=
+  st.laws.factor_eq
+
+end OrderedDeflatedStep
 
 /-- Adjoin an ordered root of `g ∈ F[X]` on `(l, u)` and deflate by `(X - root)`. -/
 private def adjoinAndDeflateOrderedRoot {dF : Nat} (F : FinFieldExt Rational dF)
@@ -2980,13 +3159,14 @@ private def adjoinAndDeflateOrderedRoot {dF : Nat} (F : FinFieldExt Rational dF)
       field := ext.field
       ord := ext.ord
       incl := ext.incl
-      incl_pos := ext.incl_pos
       root := ext.root
-      gt_lower := ext.gt_lower
-      lt_upper := ext.lt_upper
       cofactor := defl.val
-      cofactor_nz := defl.property.1
-      factor_eq := fun x => by rw [← hgExtEval x]; exact defl.property.2.2 x }
+      laws :=
+        { incl_pos := ext.incl_pos
+          gt_lower := ext.gt_lower
+          lt_upper := ext.lt_upper
+          cofactor_nz := defl.property.1
+          factor_eq := fun x => by rw [← hgExtEval x]; exact defl.property.2.2 x } }
 
 /-- Evaluate a deflated step at an image point `st.incl.toFun t`. -/
 private theorem deflated_eval_at_incl {dF : Nat} {F : FinFieldExt Rational dF}
@@ -3005,7 +3185,7 @@ private theorem deflated_pos_of_gt {dF : Nat} {F : FinFieldExt Rational dF}
     (st : OrderedDeflatedStep F ordF g l u) {t : AlgElem F.toFinAlgebra}
     (ht : st.ord.Pos (st.incl.toFun t - st.root)) (hPos : ordF.Pos (g.eval t)) :
     st.ord.Pos (st.cofactor.eval (st.incl.toFun t)) :=
-  pos_of_pos_mul_left st.ord ht (by rw [← deflated_eval_at_incl st t]; exact st.incl_pos hPos)
+  st.ord.pos_of_pos_mul_left ht (by rw [← deflated_eval_at_incl st t]; exact st.incl_pos hPos)
 
 /-- Preserve negativity of a polynomial value after deflating at a root strictly below `t`. -/
 private theorem deflated_neg_of_gt {dF : Nat} {F : FinFieldExt Rational dF}
@@ -3014,7 +3194,7 @@ private theorem deflated_neg_of_gt {dF : Nat} {F : FinFieldExt Rational dF}
     (st : OrderedDeflatedStep F ordF g l u) {t : AlgElem F.toFinAlgebra}
     (ht : st.ord.Pos (st.incl.toFun t - st.root)) (hNeg : ordF.Pos (-(g.eval t))) :
     st.ord.Pos (-(st.cofactor.eval (st.incl.toFun t))) :=
-  pos_of_pos_mul_left st.ord ht (by
+  st.ord.pos_of_pos_mul_left ht (by
     have hEq : (st.incl.toFun t - st.root) * (-(st.cofactor.eval (st.incl.toFun t))) =
         st.incl.toFun (-(g.eval t)) := by
       rw [algHom_neg, deflated_eval_at_incl st t]; ring1
@@ -3065,11 +3245,8 @@ private def depressed_quintic_three_roots (c1 c0 a b : Rational) (hab : a < b)
   let F0 := baseFieldExt Rational (by decide +kernel)
   let ord0 := baseRationalArchimedeanField
   let sc0 (q : Rational) : AlgElem F0.toFinAlgebra := AlgElem.scalar q
-  have hSc0Pos : ∀ {q : Rational}, ordQ.Pos q → ord0.Pos (sc0 q) := fun {q} hq => by
-    have hEq : (sc0 q).val 0 = q := by
-      change (vecSmul q (vectorOfFn fun _ => (1 : Rational))) 0 = q
-      rw [vecSmul_apply, vectorOfFn_apply, mul_one]
-    change ordQ.Pos ((sc0 q).val 0); rw [hEq]; exact hq
+  have hSc0Pos : ∀ {q : Rational}, ordQ.Pos q → ord0.Pos (sc0 q) :=
+    fun positive => baseRationalArchimedeanField_scalar_pos positive
   have hSc0Sub : ∀ p q : Rational, sc0 p - sc0 q = sc0 (p - q) := fun p q => by
     have h1 : p - q = p + (-q) := by ring1
     dsimp only [sc0]; rw [h1, AlgElem.scalar_add, AlgElem.scalar_neg]; ring1

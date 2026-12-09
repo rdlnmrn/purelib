@@ -9,6 +9,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Bounds.Horner
 import Purelib.Polynomial.Dense.Basic
+import Purelib.Polynomial.Dense.Derivative
 public import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Horner
@@ -191,6 +192,32 @@ public theorem normSq_eval_sub_eval_le_denseLipschitzBound
   exact (normSq_eval_sub_eval_le p zInside wInside).trans
     (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
       (Fraction.Order.Basic.le_max_right _ _) (Norm.Basic.normSq_nonneg (z - w)))
+
+/-- The same retained box Horner slope bound controls the actual formal derivative quadrance.
+
+The automatic derivative folds the original coefficient word at the
+same contained point. Its paired accumulator proof uses the existing
+value and slope bounds, so no derivative-polynomial bound is computed.
+-/
+private theorem normSq_derivative_eval_le_denseEvalNormLipschitzBound
+    (polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial) {box : Box} {point : Basic.Canonical}
+    (inside : box.Contains point) :
+    Norm.Basic.normSq ((Derivative.derivative polynomial).eval point) ≤
+      denseEvalNormLipschitzBound polynomial box := by
+  have bounded := Horner.evalDerivativeNormBoundsCoeffs_spec polynomial.coeffs
+    box.normSqBound_nonneg (box.normSq_le_normSqBound inside) 0 0 ⟨0, 0⟩ (by decide) (by decide)
+      (by rewrite [Norm.Basic.normSq_zero]; exact Fraction.Order.Basic.le_refl _)
+      (by rewrite [Norm.Basic.normSq_zero]; exact Fraction.Order.Basic.le_refl _)
+  rewrite [Derivative.eval_derivative]
+  exact bounded.2.2.2
+
+/-- The original positive box Lipschitz multiplier also bounds formal derivative quadrance at every contained point. -/
+public theorem normSq_derivative_eval_le_denseLipschitzBound
+    (polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial) {box : Box} {point : Basic.Canonical}
+    (inside : box.Contains point) :
+    Norm.Basic.normSq ((Derivative.derivative polynomial).eval point) ≤ denseLipschitzBound polynomial box :=
+  (normSq_derivative_eval_le_denseEvalNormLipschitzBound polynomial inside).trans
+    (Fraction.Order.Basic.le_max_right _ _)
 
 /-- The computed box value bound dominates twice the quadrance of the polynomial's constant evaluation.
 

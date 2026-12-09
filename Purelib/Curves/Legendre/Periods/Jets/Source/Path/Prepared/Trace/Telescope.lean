@@ -88,14 +88,12 @@ namespace Cache
     (fun _ _ _ => [])
     (fun _current _owner _request _cached _ordered _small remaining delayed sources => by
       cases sources with
-      | mk centers rest =>
-        cases rest with
-        | mk covered prepared =>
-          cases covered with
-          | cons _ _ covered =>
-            let head := (row.cell prepared.1.preparation.models).integralSample
-            let following := delayed () ⟨centers.2, ⟨covered, prepared.2⟩⟩
-            exact head :: following)
+      | mk centers covered prepared =>
+        cases covered with
+        | cons _ _ covered =>
+          let head := (row.cell prepared.1.preparation.models).integralSample
+          let following := delayed () ⟨centers.2, covered, prepared.2⟩
+          exact head :: following)
 
 /-- The actual integral list contains one unchanged original row sample for each retained subdivision request. -/
 theorem integrals_length (row : Row) : ∀ {current : Endpoint}
@@ -112,12 +110,10 @@ theorem integrals_length (row : Row) : ∀ {current : Endpoint}
   | next current owner request cached ordered small remaining ih =>
       intro sources
       cases sources with
-      | mk centers rest =>
-        cases rest with
-        | mk covered prepared =>
-          cases covered with
-          | cons _ _ covered =>
-            exact congrArg Nat.succ (ih ⟨centers.2, ⟨covered, prepared.2⟩⟩)
+      | mk centers covered prepared =>
+        cases covered with
+        | cons _ _ covered =>
+          exact congrArg Nat.succ (ih ⟨centers.2, covered, prepared.2⟩)
 
 /-- Record each actual full old three-link increment minus its SAME original source integral.
 
@@ -148,15 +144,13 @@ their production roles even when a moving link has coincident base points.
     (fun _ _ _ _ _ _ _ => [])
     (fun _current _owner _request _cached _ordered _small remaining delayed sources fits first observed retained => by
       cases sources with
-      | mk centers rest =>
-        cases rest with
-        | mk covered prepared =>
-          cases covered with
-          | cons _ _ covered =>
-            exact ((observed.2.2.2.2.1.value - first.value) - (row.cell prepared.1.preparation.models).integralSample)
-              ::
-              delayed () ⟨centers.2, ⟨covered, prepared.2⟩⟩ fits.2.2
-                observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2)
+      | mk centers covered prepared =>
+        cases covered with
+        | cons _ _ covered =>
+          exact ((observed.2.2.2.2.1.value - first.value) - (row.cell prepared.1.preparation.models).integralSample)
+            ::
+            delayed () ⟨centers.2, covered, prepared.2⟩ fits.2.2
+              observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2)
 
 /-- The actual complete-block error list has the SAME original moving-request count. -/
 theorem blockErrors_length (row : Row) (budget : PreparedTraceBudget segment left right)
@@ -182,14 +176,12 @@ theorem blockErrors_length (row : Row) (budget : PreparedTraceBudget segment lef
   | next current owner request cached ordered small remaining ih =>
       intro sources fits first observed retained
       cases sources with
-      | mk centers rest =>
-        cases rest with
-        | mk covered prepared =>
-          cases covered with
-          | cons _ _ covered =>
-            exact congrArg Nat.succ (ih
-              ⟨centers.2, ⟨covered, prepared.2⟩⟩ fits.2.2
-              observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2)
+      | mk centers covered prepared =>
+        cases covered with
+        | cons _ _ covered =>
+          exact congrArg Nat.succ (ih
+            ⟨centers.2, covered, prepared.2⟩ fits.2.2
+            observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2)
 
 /-- The literal stationary handoffs and existing moving comparisons pay every original complete block. -/
 theorem blockErrors_bounded (row : Row) (budget : PreparedTraceBudget segment left right)
@@ -215,25 +207,23 @@ theorem blockErrors_bounded (row : Row) (budget : PreparedTraceBudget segment le
   | next current owner request cached ordered small remaining ih =>
       intro sources fits first observed retained error member
       cases sources with
-      | mk centers rest =>
-        cases rest with
-        | mk covered prepared =>
-          cases covered with
-          | cons _ _ covered =>
-            cases member with
-            | head =>
-                have source := observed.2.1.jump_lt.le
-                rewrite [observed.2.1.jump_eq_of_same rfl] at source
-                have target := observed.2.2.2.2.2.1.jump_lt.le
-                rewrite [observed.2.2.2.2.2.1.jump_eq_of_same rfl] at target
-                have moving := PreparedParent.increment_le (row := row) retained.1
-                have ceiling := PreparedParent.bound_le_endpoint prepared.1
-                exact block_payment first.value observed.1.value observed.2.2.1.value observed.2.2.2.2.1.value
-                  (row.cell prepared.1.preparation.models).integralSample accuracy.tolerance targets.endpoint
-                  prepared.1.preparation.cell.primitives.bound source target moving ceiling allocation
-            | tail _ member =>
-                exact ih ⟨centers.2, ⟨covered, prepared.2⟩⟩ fits.2.2
-                  observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2 _ member
+      | mk centers covered prepared =>
+        cases covered with
+        | cons _ _ covered =>
+          cases member with
+          | head =>
+              have source := observed.2.1.jump_lt.le
+              rewrite [observed.2.1.jump_eq_of_same rfl] at source
+              have target := observed.2.2.2.2.2.1.jump_lt.le
+              rewrite [observed.2.2.2.2.2.1.jump_eq_of_same rfl] at target
+              have moving := PreparedParent.increment_le (row := row) retained.1
+              have ceiling := PreparedParent.bound_le_endpoint prepared.1
+              exact block_payment first.value observed.1.value observed.2.2.1.value observed.2.2.2.2.1.value
+                (row.cell prepared.1.preparation.models).integralSample accuracy.tolerance targets.endpoint
+                prepared.1.preparation.cell.primitives.bound source target moving ceiling allocation
+          | tail _ member =>
+              exact ih ⟨centers.2, covered, prepared.2⟩ fits.2.2
+                observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2 _ member
 
 /-- The actual complete-block sum is exactly the last-minus-first old value minus the SAME retained source integrals.
 
@@ -267,25 +257,23 @@ theorem blockErrors_sum_eq (row : Row) (budget : PreparedTraceBudget segment lef
   | next current owner request cached ordered small remaining ih =>
       intro sources fits first observed retained
       cases sources with
-      | mk centers rest =>
-        cases rest with
-        | mk covered prepared =>
-          cases covered with
-          | cons _ _ covered =>
-            have tail := ih ⟨centers.2, ⟨covered, prepared.2⟩⟩ fits.2.2
-              observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2
-            change ((observed.2.2.2.2.1.value - first.value) - (row.cell
-              prepared.1.preparation.models).integralSample) +
-                Norm.Sum.Basic.gaussianSum (blockErrors row (frame := frame) (basis := basis) budget allocation
-                  remaining
-                  ⟨centers.2, ⟨covered, prepared.2⟩⟩ fits.2.2 observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2) =
-              (Primitive.Tail.last (PreparedSubdivisionTrace.PreparedTraceBudget.ownerPath budget remaining fits.2.2)
-                observed.2.2.2.2.1 observed.2.2.2.2.2.2).value - first.value -
-                ((row.cell prepared.1.preparation.models).integralSample +
-                  Norm.Sum.Basic.gaussianSum (integrals row (frame := frame) (basis := basis)
-                    remaining ⟨centers.2, ⟨covered, prepared.2⟩⟩))
-            rewrite [tail]
-            ring1
+      | mk centers covered prepared =>
+        cases covered with
+        | cons _ _ covered =>
+          have tail := ih ⟨centers.2, covered, prepared.2⟩ fits.2.2
+            observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2
+          change ((observed.2.2.2.2.1.value - first.value) - (row.cell
+            prepared.1.preparation.models).integralSample) +
+              Norm.Sum.Basic.gaussianSum (blockErrors row (frame := frame) (basis := basis) budget allocation
+                remaining
+                ⟨centers.2, covered, prepared.2⟩ fits.2.2 observed.2.2.2.2.1 observed.2.2.2.2.2.2 retained.2) =
+            (Primitive.Tail.last (PreparedSubdivisionTrace.PreparedTraceBudget.ownerPath budget remaining fits.2.2)
+              observed.2.2.2.2.1 observed.2.2.2.2.2.2).value - first.value -
+              ((row.cell prepared.1.preparation.models).integralSample +
+                Norm.Sum.Basic.gaussianSum (integrals row (frame := frame) (basis := basis)
+                  remaining ⟨centers.2, covered, prepared.2⟩))
+          rewrite [tail]
+          ring1
 
 /-- The SAME full old stationary/moving telescope has the derived count-squared source-allocation bound. -/
 theorem integral_error_le (row : Row) (budget : PreparedTraceBudget segment left right)

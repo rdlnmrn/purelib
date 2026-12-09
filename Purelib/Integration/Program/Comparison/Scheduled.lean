@@ -258,15 +258,18 @@ def fromEquivalent (left right : CoherentNamed) (equivalent : Equivalence.NamedE
     | refl => exact Nat.le_refl _
     | @step second order previous => exact previous.trans (selections_right_step left right equivalent scale positive _)
   let schedule : Purelib.Approximation.Schedule.Common.CommonSchedule :=
-    { sourceIndex := id
-      targetIndex := fun request => (attempts request).observation.leftIndex
-      comparisonIndex := fun request => (attempts request).observation.rightIndex
-      source_ge := fun request => Nat.le_refl request
-      target_ge := fun request => (attempts request).left_floor.trans (attempts request).observation.left_ge
-      comparison_ge := fun request => (attempts request).right_floor.trans (attempts request).observation.right_ge
-      source_mono := fun order => order
-      target_mono := leftMono
-      comparison_mono := rightMono }
+    { source :=
+        { index := id
+          ge := fun request => Nat.le_refl request
+          mono := fun order => order }
+      target :=
+        { index := fun request => (attempts request).observation.leftIndex
+          ge := fun request => (attempts request).left_floor.trans (attempts request).observation.left_ge
+          mono := leftMono }
+      comparison :=
+        { index := fun request => (attempts request).observation.rightIndex
+          ge := fun request => (attempts request).right_floor.trans (attempts request).observation.right_ge
+          mono := rightMono } }
   exact ⟨RefinementProgram.ofCoherentNamed left, rfl, RefinementProgram.ofCoherentNamed right, rfl,
     attempts, schedule, fun _ => rfl, fun _ => rfl⟩
 
@@ -300,6 +303,21 @@ theorem ScheduledComparison.samples_close {left right : CoherentNamed} {scale : 
 namespace ScheduledComparison
 
 set_option genInjectivity false in
+/-- One retained original scheduled comparison owner and its computed finite selection for `request`. -/
+structure RetainedAttempt {left right : CoherentNamed} {scale : Rational}
+    (original : ScheduledComparison left right scale) (request : Nat) where
+  /-- The original prepared comparison owner. -/
+  owner : ScheduledComparison left right scale
+  /-- The retained owner is the original input. -/
+  owner_eq : owner = original
+  /-- The actual comparison selection computed for this request. -/
+  attempt : Selection left right scale request
+  /-- The attempt belongs to the original prepared procedure and request. -/
+  attempt_eq : attempt = original.attempts request
+
+constructive_injectivity RetainedAttempt
+
+set_option genInjectivity false in
 /-- Two actual original comparison attempts with one computed pair of shared indices.
 
 Both original prepared owners and their returned selections remain retained.
@@ -309,30 +327,19 @@ evaluate the request once and read both rows from this same bundle.
 structure JoinedSelection {leftZero rightZero leftOne rightOne : CoherentNamed} {scale : Rational}
     (first : ScheduledComparison leftZero rightZero scale)
     (second : ScheduledComparison leftOne rightOne scale) (request : Nat) where
-  /-- The original first prepared comparison owner. -/
-  firstOwner : ScheduledComparison leftZero rightZero scale
-  /-- The retained first owner is the original input. -/
-  firstOwner_eq : firstOwner = first
-  /-- The original second prepared comparison owner. -/
-  secondOwner : ScheduledComparison leftOne rightOne scale
-  /-- The retained second owner is the original input. -/
-  secondOwner_eq : secondOwner = second
-  /-- The actual first comparison selection computed for this request. -/
-  firstAttempt : Selection leftZero rightZero scale request
-  /-- The first attempt belongs to the original prepared procedure and request. -/
-  firstAttempt_eq : firstAttempt = first.attempts request
-  /-- The actual second comparison selection computed for the same request. -/
-  secondAttempt : Selection leftOne rightOne scale request
-  /-- The second attempt belongs to the original prepared procedure and request. -/
-  secondAttempt_eq : secondAttempt = second.attempts request
+  /-- The retained first prepared comparison owner and its computed selection. -/
+  firstSide : RetainedAttempt first request
+  /-- The retained second prepared comparison owner and its computed selection. -/
+  secondSide : RetainedAttempt second request
   /-- The cached maximum of the two actual original first-side indices. -/
   targetIndex : Nat
   /-- The shared first-side index consumes both retained actual attempts. -/
-  targetIndex_eq : targetIndex = max firstAttempt.observation.leftIndex secondAttempt.observation.leftIndex
+  targetIndex_eq : targetIndex = max firstSide.attempt.observation.leftIndex secondSide.attempt.observation.leftIndex
   /-- The cached maximum of the two actual original second-side indices. -/
   comparisonIndex : Nat
   /-- The shared second-side index consumes those same original attempts. -/
-  comparisonIndex_eq : comparisonIndex = max firstAttempt.observation.rightIndex secondAttempt.observation.rightIndex
+  comparisonIndex_eq :
+    comparisonIndex = max firstSide.attempt.observation.rightIndex secondSide.attempt.observation.rightIndex
 
 constructive_injectivity JoinedSelection
 
@@ -353,29 +360,29 @@ two selections from one returned bundle reuses its actual retained attempts.
   let secondAttempt := second.attempts request
   let targetIndex := max firstAttempt.observation.leftIndex secondAttempt.observation.leftIndex
   let comparisonIndex := max firstAttempt.observation.rightIndex secondAttempt.observation.rightIndex
-  ⟨first, rfl, second, rfl, firstAttempt, rfl, secondAttempt, rfl, targetIndex, rfl, comparisonIndex, rfl⟩
+  ⟨⟨first, rfl, firstAttempt, rfl⟩, ⟨second, rfl, secondAttempt, rfl⟩, targetIndex, rfl, comparisonIndex, rfl⟩
 
 /-- The shared target advances the first retained original attempt. -/
 theorem first_target_le (joined : JoinedSelection first second request) :
-    joined.firstAttempt.observation.leftIndex ≤ joined.targetIndex := by
+    joined.firstSide.attempt.observation.leftIndex ≤ joined.targetIndex := by
   rewrite [joined.targetIndex_eq]
   exact Purelib.Data.Nat.Order.le_max_left _ _
 
 /-- The shared target advances the second retained original attempt. -/
 theorem second_target_le (joined : JoinedSelection first second request) :
-    joined.secondAttempt.observation.leftIndex ≤ joined.targetIndex := by
+    joined.secondSide.attempt.observation.leftIndex ≤ joined.targetIndex := by
   rewrite [joined.targetIndex_eq]
   exact Purelib.Data.Nat.Order.le_max_right _ _
 
 /-- The shared comparison index advances the first retained original attempt. -/
 theorem first_comparison_le (joined : JoinedSelection first second request) :
-    joined.firstAttempt.observation.rightIndex ≤ joined.comparisonIndex := by
+    joined.firstSide.attempt.observation.rightIndex ≤ joined.comparisonIndex := by
   rewrite [joined.comparisonIndex_eq]
   exact Purelib.Data.Nat.Order.le_max_left _ _
 
 /-- The shared comparison index advances the second retained original attempt. -/
 theorem second_comparison_le (joined : JoinedSelection first second request) :
-    joined.secondAttempt.observation.rightIndex ≤ joined.comparisonIndex := by
+    joined.secondSide.attempt.observation.rightIndex ≤ joined.comparisonIndex := by
   rewrite [joined.comparisonIndex_eq]
   exact Purelib.Data.Nat.Order.le_max_right _ _
 
@@ -387,16 +394,16 @@ the original comparison procedure is not executed by this operation.
 -/
 @[expose] def firstSelection (joined : JoinedSelection first second request) :
     Selection leftZero rightZero scale request where
-  leftStart := joined.firstAttempt.leftStart
-  rightStart := joined.firstAttempt.rightStart
-  left_floor := joined.firstAttempt.left_floor
-  right_floor := joined.firstAttempt.right_floor
+  leftStart := joined.firstSide.attempt.leftStart
+  rightStart := joined.firstSide.attempt.rightStart
+  left_floor := joined.firstSide.attempt.left_floor
+  right_floor := joined.firstSide.attempt.right_floor
   observation :=
     { leftIndex := joined.targetIndex
       rightIndex := joined.comparisonIndex
-      left_ge := joined.firstAttempt.observation.left_ge.trans joined.first_target_le
-      right_ge := joined.firstAttempt.observation.right_ge.trans joined.first_comparison_le
-      close := fun leftLater rightLater => joined.firstAttempt.observation.close
+      left_ge := joined.firstSide.attempt.observation.left_ge.trans joined.first_target_le
+      right_ge := joined.firstSide.attempt.observation.right_ge.trans joined.first_comparison_le
+      close := fun leftLater rightLater => joined.firstSide.attempt.observation.close
         (joined.first_target_le.trans leftLater) (joined.first_comparison_le.trans rightLater) }
 
 /-- Advance the second original tail observation to those same cached shared indices.
@@ -407,31 +414,31 @@ joint indices without another comparison query.
 -/
 @[expose] def secondSelection (joined : JoinedSelection first second request) :
     Selection leftOne rightOne scale request where
-  leftStart := joined.secondAttempt.leftStart
-  rightStart := joined.secondAttempt.rightStart
-  left_floor := joined.secondAttempt.left_floor
-  right_floor := joined.secondAttempt.right_floor
+  leftStart := joined.secondSide.attempt.leftStart
+  rightStart := joined.secondSide.attempt.rightStart
+  left_floor := joined.secondSide.attempt.left_floor
+  right_floor := joined.secondSide.attempt.right_floor
   observation :=
     { leftIndex := joined.targetIndex
       rightIndex := joined.comparisonIndex
-      left_ge := joined.secondAttempt.observation.left_ge.trans joined.second_target_le
-      right_ge := joined.secondAttempt.observation.right_ge.trans joined.second_comparison_le
-      close := fun leftLater rightLater => joined.secondAttempt.observation.close
+      left_ge := joined.secondSide.attempt.observation.left_ge.trans joined.second_target_le
+      right_ge := joined.secondSide.attempt.observation.right_ge.trans joined.second_comparison_le
+      close := fun leftLater rightLater => joined.secondSide.attempt.observation.close
         (joined.second_target_le.trans leftLater) (joined.second_comparison_le.trans rightLater) }
 
 /-- The retained shared target is the target of the original joined schedule. -/
 theorem target_readback (joined : JoinedSelection first second request) :
     joined.targetIndex = (first.schedule.join second.schedule).targetIndex request := by
-  have firstReadback := congrArg (fun retained => retained.observation.leftIndex) joined.firstAttempt_eq
-  have secondReadback := congrArg (fun retained => retained.observation.leftIndex) joined.secondAttempt_eq
+  have firstReadback := congrArg (fun retained => retained.observation.leftIndex) joined.firstSide.attempt_eq
+  have secondReadback := congrArg (fun retained => retained.observation.leftIndex) joined.secondSide.attempt_eq
   rewrite [joined.targetIndex_eq, firstReadback, secondReadback, ← first.target_eq request, ← second.target_eq request]
   rfl
 
 /-- The retained shared comparison index is the comparison index of the original joined schedule. -/
 theorem comparison_readback (joined : JoinedSelection first second request) :
     joined.comparisonIndex = (first.schedule.join second.schedule).comparisonIndex request := by
-  have firstReadback := congrArg (fun retained => retained.observation.rightIndex) joined.firstAttempt_eq
-  have secondReadback := congrArg (fun retained => retained.observation.rightIndex) joined.secondAttempt_eq
+  have firstReadback := congrArg (fun retained => retained.observation.rightIndex) joined.firstSide.attempt_eq
+  have secondReadback := congrArg (fun retained => retained.observation.rightIndex) joined.secondSide.attempt_eq
   rewrite [joined.comparisonIndex_eq, firstReadback, secondReadback,
     ← first.comparison_eq request, ← second.comparison_eq request]
   rfl

@@ -11,7 +11,7 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Data.Vector.Dependent.Parallel
 import Purelib.Integration.Partition.Interval.Reading.Reversal
 import Purelib.Topology.Surface.Triangulation.Incidence.Sum
-import Purelib.Topology.Surface.Triangulation.Incidence.Permutation
+public import Purelib.Topology.Surface.Triangulation.Incidence.Permutation
 import Purelib.Tactic.Ring
 
 /-!
@@ -26,7 +26,7 @@ dyadic endpoint correction to its original local normal allowance.
 namespace Purelib.Geometry.Surfaces.Implicit.SectionInput.Prepared.BernsteinFace
 
 open Purelib.Algebra.FiniteSum.Fin
-open Purelib.Approximation.Rational.Bernstein
+open Purelib.Geometry.Surfaces.Bernstein
 open Purelib.Data.Rat
 open Fraction (Rational)
 open Fraction.Order

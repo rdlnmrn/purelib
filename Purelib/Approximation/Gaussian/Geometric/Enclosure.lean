@@ -9,7 +9,7 @@ public import Purelib.Approximation.Gaussian.Name.Coherent.Power
 public import Purelib.Approximation.Gaussian.Name.Coherent.Conjugation
 public import Purelib.Approximation.Gaussian.Enclosure.Ball.Add
 public import Purelib.Approximation.Gaussian.Enclosure.Ball.Mul
-public import Purelib.Approximation.Gaussian.Enclosure.Ball.Conjugation
+import Purelib.Approximation.Gaussian.Enclosure.Ball.Conjugation
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 meta import Purelib.Elab.ConstructiveInjectivity
 

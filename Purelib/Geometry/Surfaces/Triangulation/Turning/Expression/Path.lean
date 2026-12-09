@@ -180,49 +180,38 @@ end Original
 variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount faceCount}
   {gluing : Gluing owner} {orders : VectorData (LinkOrder owner) vertexCount}
 
+set_option genInjectivity false in
 /-- A planar mesh reference retains its actual inputs, realization, maps, corner orders, expression and scanned path.
 
 The final equations identify the same original planar inputs and signed
 contribution construction. All data remain indexed by the supplied original
 manifold, positions and Gram form; no winding or Euler value is an input.
 -/
-abbrev PlanarReference (surface : Manifold gluing orders)
-    (positions : VectorData (Point Rational) vertexCount) (form : Gram Rational) :=
-  (inputs : VectorData FaceData faceCount) ×
-    (realization : Triangulation.Realization surface inputs) ×
-      (common : CommonParameter realization.bank form.determinant) ×
-        (_enumeration : CornerEnumeration surface) ×
-          (value : Expression realization.bank) ×
-            {actual : Refinement.TurnPath common.positive Direction.one (value.evaluate common) //
-              (∀ index, inputs index = FaceData.ofPlanar owner positions index form) ∧
-                value = totalContribution (orders := orders) ∧ actual = path common value Direction.one}
+structure PlanarReference (surface : Manifold gluing orders)
+    (positions : VectorData (Point Rational) vertexCount) (form : Gram Rational) where
+  /-- The same retained original planar face inputs. -/
+  inputs : VectorData FaceData faceCount
+  /-- The original realization retains the same constructed face outcome bank and genuine seam certificates. -/
+  realization : Triangulation.Realization surface inputs
+  /-- The same retained original unit-factor common-parameter map bank. -/
+  common : CommonParameter realization.bank form.determinant
+  /-- Both independently retained original corner orders and their genuine occurrence permutation. -/
+  enumeration : CornerEnumeration surface
+  /-- The retained signed contribution expression constructed from the actual original checked links. -/
+  expression : Expression realization.bank
+  /-- The actual retained independently scanned original signed reference path. -/
+  path : Refinement.TurnPath common.positive Direction.one (expression.evaluate common)
+  /-- The retained planar inputs read their same original positions and Gram form. -/
+  inputs_eq : ∀ index, inputs index = FaceData.ofPlanar owner positions index form
+  /-- The retained signed expression is the original contribution of the same checked manifold. -/
+  expression_eq : expression = totalContribution (orders := orders)
+  /-- The stored scan is the original path construction on the same retained expression and maps. -/
+  path_eq : path = Expression.path common expression Direction.one
 
 namespace PlanarReference
 
 variable {surface : Manifold gluing orders} {positions : VectorData (Point Rational) vertexCount}
   {form : Gram Rational}
-
-/-- The same retained original planar face inputs. -/
-abbrev inputs (reference : PlanarReference surface positions form) := reference.1
-
-/-- The original realization retains the same constructed face outcome bank and genuine seam certificates. -/
-abbrev realization (reference : PlanarReference surface positions form) := reference.2.1
-
-/-- The same retained original unit-factor common-parameter map bank. -/
-abbrev common (reference : PlanarReference surface positions form) := reference.2.2.1
-
-/-- Both independently retained original corner orders and their genuine occurrence permutation. -/
-abbrev enumeration (reference : PlanarReference surface positions form) := reference.2.2.2.1
-
-/-- The retained signed contribution expression constructed from the actual original checked links. -/
-abbrev expression (reference : PlanarReference surface positions form) := reference.2.2.2.2.1
-
-/-- The actual retained independently scanned original signed reference path. -/
-abbrev path (reference : PlanarReference surface positions form) := reference.2.2.2.2.2.val
-
-/-- The retained planar inputs read their same original positions and Gram form. -/
-theorem inputs_eq (reference : PlanarReference surface positions form) (index : Fin faceCount) :
-    reference.inputs index = FaceData.ofPlanar owner positions index form := reference.2.2.2.2.2.property.1 index
 
 /-- The same retained planar dissection vector reads its actual original outgoing mesh displacement.
 
@@ -242,15 +231,6 @@ theorem edgeVector_eq (reference : PlanarReference surface positions form) (occu
       (FaceData.ofPlanar_points owner positions occurrence.face form (Corner.nextPosition occurrence.position))
   exact ((reference.realization.face occurrence.face).edgeVector_readback occurrence.position).trans
     (congrArg₂ Point.Vector.displacement first last)
-
-/-- The retained signed expression is the original contribution of the same checked manifold. -/
-theorem expression_eq (reference : PlanarReference surface positions form) :
-    reference.expression = totalContribution (orders := orders) := reference.2.2.2.2.2.property.2.1
-
-/-- The stored scan is the original path construction on the same retained expression and maps. -/
-theorem path_eq (reference : PlanarReference surface positions form) :
-    reference.path = Expression.path reference.common reference.expression Direction.one :=
-  reference.2.2.2.2.2.property.2.2
 
 /-- The exact planar-reference request keeps both bounded dimensions available for retained-count transport.
 

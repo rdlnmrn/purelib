@@ -187,36 +187,125 @@ theorem evaluateEntries_shared (firstCap : Cap.Primitives.Sample cap differentia
   exact ⟨rfl, rfl⟩
 
 set_option genInjectivity false in
+/-- Cached source, chart, correction and centered area totals for a shared-cap parent chart evaluation. -/
+structure EvaluationTotals where
+  /-- The cached total original source area. -/
+  sourceArea : Gaussian
+  /-- The cached total original chart area. -/
+  chartArea : Gaussian
+  /-- The cached complete parent chart correction. -/
+  correction : Gaussian
+  /-- The cached total original centered source area. -/
+  sourceCenteredArea : Gaussian
+  /-- The cached total original centered chart area. -/
+  chartCenteredArea : Gaussian
+
+set_option genInjectivity false in
+/-- Shared-cap, total-readback and discrepancy-bound laws for a shared-cap parent chart evaluation. -/
+structure EvaluationLaws (firstCap : Cap.Primitives.Sample cap differential request.index collar.box)
+    (otherCap : Cap.Primitives.Sample cap other request.index collar.box)
+    (entries : request.Entries) (totals : EvaluationTotals) : Prop where
+  /-- Every entry retains the same two cached cap samples. -/
+  shared : request.SharedCaps entries firstCap otherCap
+  /-- The source area is the finite sum of the actual retained parent source areas. -/
+  sourceArea_eq : totals.sourceArea = FiniteSum.Fin.sumFin (fun i => (entries.get i).sourceArea)
+  /-- The chart area is the finite sum of the actual retained parent chart areas. -/
+  chartArea_eq : totals.chartArea = FiniteSum.Fin.sumFin (fun i => (entries.get i).chartArea)
+  /-- The correction is the finite sum of the original retained parent corrections. -/
+  correction_eq : totals.correction = FiniteSum.Fin.sumFin (fun i => (entries.get i).correction)
+  /-- The actual source-minus-chart-minus-correction discrepancy meets the whole target. -/
+  bounded : Gaussian.Norm.Basic.normSq (totals.sourceArea - totals.chartArea - totals.correction) < requested
+  /-- The centered source area is the finite sum of the actual retained parent values. -/
+  sourceCenteredArea_eq :
+    totals.sourceCenteredArea = FiniteSum.Fin.sumFin (fun i => (entries.get i).sourceCenteredArea)
+  /-- The centered chart area is the finite sum of the actual retained parent values. -/
+  chartCenteredArea_eq :
+    totals.chartCenteredArea = FiniteSum.Fin.sumFin (fun i => (entries.get i).chartCenteredArea)
+  /-- The actual centered source-to-chart discrepancy meets the whole target. -/
+  centered_bounded :
+    Gaussian.Norm.Basic.normSq (totals.sourceCenteredArea - totals.chartCenteredArea) < requested
+
+set_option genInjectivity false in
 /-- The actual shared-cap parent evaluations with cached source, chart and correction areas and their paid bounds. -/
 structure Evaluation where
-  /-- The single retained first-differential cap sample. -/ firstCap :
-    Cap.Primitives.Sample cap differential request.index collar.box
-  /-- The single retained other-differential cap sample. -/ otherCap :
-    Cap.Primitives.Sample cap other request.index collar.box
-  /-- The actual original parent chart evaluations. -/ entries : request.Entries
-  /-- Every entry retains the same two cached cap samples. -/ shared : request.SharedCaps entries firstCap otherCap
-  /-- The cached total original source area. -/ sourceArea : Gaussian
-  /-- The source area is the finite sum of the actual retained parent source areas. -/ sourceArea_eq : sourceArea =
-    FiniteSum.Fin.sumFin (fun i => (entries.get i).sourceArea)
-  /-- The cached total original chart area. -/ chartArea : Gaussian
-  /-- The chart area is the finite sum of the actual retained parent chart areas. -/ chartArea_eq : chartArea =
-    FiniteSum.Fin.sumFin (fun i => (entries.get i).chartArea)
-  /-- The cached complete parent chart correction. -/ correction : Gaussian
-  /-- The correction is the finite sum of the original retained parent corrections. -/ correction_eq : correction =
-    FiniteSum.Fin.sumFin (fun i => (entries.get i).correction)
-  /-- The actual source-minus-chart-minus-correction discrepancy meets the whole target. -/ bounded :
-    Gaussian.Norm.Basic.normSq (sourceArea - chartArea - correction) < requested
-  /-- The cached total original centered source area. -/ sourceCenteredArea :
-    Gaussian
-  /-- The centered source area is the finite sum of the actual retained parent values. -/ sourceCenteredArea_eq :
-    sourceCenteredArea = FiniteSum.Fin.sumFin (fun i => (entries.get i).sourceCenteredArea)
-  /-- The cached total original centered chart area. -/ chartCenteredArea : Gaussian
-  /-- The centered chart area is the finite sum of the actual retained parent values. -/ chartCenteredArea_eq :
-    chartCenteredArea = FiniteSum.Fin.sumFin (fun i => (entries.get i).chartCenteredArea)
-  /-- The actual centered source-to-chart discrepancy meets the whole target. -/ centered_bounded :
-    Gaussian.Norm.Basic.normSq (sourceCenteredArea - chartCenteredArea) < requested
+  /-- The single retained first-differential cap sample. -/
+  firstCap : Cap.Primitives.Sample cap differential request.index collar.box
+  /-- The single retained other-differential cap sample. -/
+  otherCap : Cap.Primitives.Sample cap other request.index collar.box
+  /-- The actual original parent chart evaluations. -/
+  entries : request.Entries
+  /-- The cached source, chart, correction and centered area totals. -/
+  totals : EvaluationTotals
+  /-- Shared-cap, total-readback and discrepancy-bound laws. -/
+  laws : EvaluationLaws request firstCap otherCap entries totals
 
 constructive_injectivity Evaluation
+
+namespace Evaluation
+
+variable {request}
+
+/-- The cached total original source area. -/
+abbrev sourceArea (evaluated : Evaluation request) : Gaussian :=
+  evaluated.totals.sourceArea
+
+/-- The cached total original chart area. -/
+abbrev chartArea (evaluated : Evaluation request) : Gaussian :=
+  evaluated.totals.chartArea
+
+/-- The cached complete parent chart correction. -/
+abbrev correction (evaluated : Evaluation request) : Gaussian :=
+  evaluated.totals.correction
+
+/-- The cached total original centered source area. -/
+abbrev sourceCenteredArea (evaluated : Evaluation request) : Gaussian :=
+  evaluated.totals.sourceCenteredArea
+
+/-- The cached total original centered chart area. -/
+abbrev chartCenteredArea (evaluated : Evaluation request) : Gaussian :=
+  evaluated.totals.chartCenteredArea
+
+/-- Every entry retains the same two cached cap samples. -/
+theorem shared (evaluated : Evaluation request) :
+    request.SharedCaps evaluated.entries evaluated.firstCap evaluated.otherCap :=
+  evaluated.laws.shared
+
+/-- The source area is the finite sum of the actual retained parent source areas. -/
+theorem sourceArea_eq (evaluated : Evaluation request) :
+    evaluated.sourceArea = FiniteSum.Fin.sumFin (fun i => (evaluated.entries.get i).sourceArea) :=
+  evaluated.laws.sourceArea_eq
+
+/-- The chart area is the finite sum of the actual retained parent chart areas. -/
+theorem chartArea_eq (evaluated : Evaluation request) :
+    evaluated.chartArea = FiniteSum.Fin.sumFin (fun i => (evaluated.entries.get i).chartArea) :=
+  evaluated.laws.chartArea_eq
+
+/-- The correction is the finite sum of the original retained parent corrections. -/
+theorem correction_eq (evaluated : Evaluation request) :
+    evaluated.correction = FiniteSum.Fin.sumFin (fun i => (evaluated.entries.get i).correction) :=
+  evaluated.laws.correction_eq
+
+/-- The actual source-minus-chart-minus-correction discrepancy meets the whole target. -/
+theorem bounded (evaluated : Evaluation request) :
+    Gaussian.Norm.Basic.normSq (evaluated.sourceArea - evaluated.chartArea - evaluated.correction) < requested :=
+  evaluated.laws.bounded
+
+/-- The centered source area is the finite sum of the actual retained parent values. -/
+theorem sourceCenteredArea_eq (evaluated : Evaluation request) :
+    evaluated.sourceCenteredArea = FiniteSum.Fin.sumFin (fun i => (evaluated.entries.get i).sourceCenteredArea) :=
+  evaluated.laws.sourceCenteredArea_eq
+
+/-- The centered chart area is the finite sum of the actual retained parent values. -/
+theorem chartCenteredArea_eq (evaluated : Evaluation request) :
+    evaluated.chartCenteredArea = FiniteSum.Fin.sumFin (fun i => (evaluated.entries.get i).chartCenteredArea) :=
+  evaluated.laws.chartCenteredArea_eq
+
+/-- The actual centered source-to-chart discrepancy meets the whole target. -/
+theorem centered_bounded (evaluated : Evaluation request) :
+    Gaussian.Norm.Basic.normSq (evaluated.sourceCenteredArea - evaluated.chartCenteredArea) < requested :=
+  evaluated.laws.centered_bounded
+
+end Evaluation
 
 /-- Both cap polynomials are sampled once for the complete retained parent
 family. Each parent reuses them in its cached reciprocal primitive bank. -/
@@ -243,9 +332,10 @@ family. Each parent reuses them in its cached reciprocal primitive bank. -/
     (fun i => (entries.get i).sourceCenteredArea - (entries.get i).chartCenteredArea)
     request.allowance (fun i => (entries.get i).centered_bounded.le)
   rw [FiniteSum.Fin.sumFin_sub] at centered
-  exact ⟨firstCap, otherCap, entries, request.evaluateEntries_shared firstCap otherCap,
-    sourceArea, rfl, chartArea, rfl, correction, rfl, estimate.trans_lt paid,
-    sourceCenteredArea, rfl, chartCenteredArea, rfl, centered.trans_lt paid⟩
+  exact ⟨firstCap, otherCap, entries,
+    ⟨sourceArea, chartArea, correction, sourceCenteredArea, chartCenteredArea⟩,
+    ⟨request.evaluateEntries_shared firstCap otherCap, rfl, rfl, rfl, estimate.trans_lt paid,
+      rfl, rfl, centered.trans_lt paid⟩⟩
 
 /-- Every original parent source area uses the retained common total depth. -/
 theorem Evaluation.source_depth (evaluated :

@@ -33,7 +33,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
   {collar : ReciprocalExteriorCollar.Data curve} {cap : ReciprocalInnerInverse.Data curve collar}
   {differential : OddPowerDifferential curve.polynomial} {base : Canonical} {nonzero : base ≠ 0}
   {data : Polynomials differential} {origin : Owners.Point cap 0} {jet : InfinityCoefficients.Jet curve}
-  {retained : jet.Principal data.1.val differential.scale} {circuit : Integral.Circuit base nonzero}
+  {retained : jet.Principal data.padded.val differential.scale} {circuit : Integral.Circuit base nonzero}
 
 variable (logarithmic : { value :
   (program : CertifiedProgram.Program (Integral.Logarithmic.operations circuit)) ×
@@ -52,17 +52,17 @@ variable (logarithmic : { value :
 /-- The supplied whole principal source cache retains the exact original logarithmic cache at that same index. -/
 theorem source_logarithmic (index : Nat)
     (actual : CertifiedProgram.Observation.SourceCache source.val.1 index) :
-    actual.val.model.2.1.val = logarithmic.val.1.stage index := by
+    actual.val.model.source = logarithmic.val.1.stage index := by
   have actualSource := congrArg
     (fun value : CertifiedProgram.CachedModel (ParameterPrimitives.Program.operations logarithmic parameterCached) =>
-      value.model.2.1.val) actual.property
-  have originalSource := (congrArg (fun value => (value.1.stage index).model.2.1.val) source.property).trans
+      value.model.source) actual.property
+  have originalSource := (congrArg (fun value => (value.1.stage index).model.source) source.property).trans
     (ParameterPrimitives.Program.build_source logarithmic parameterCached polar regular index)
   exact actualSource.trans originalSource
 
 /-- The same supplied principal source cache retains its actual logarithmic depth above the requested stage. -/
 theorem source_depth_ge (index : Nat) (actual : CertifiedProgram.Observation.SourceCache source.val.1 index) :
-    index ≤ actual.val.model.2.1.val.model.1 := by
+    index ≤ actual.val.model.source.model.1 := by
   have same := congrArg (fun value : CertifiedProgram.CachedModel (Integral.Logarithmic.operations circuit) =>
     value.model.1) (source_logarithmic logarithmic parameterCached polar regular source index actual)
   exact (ParameterPrimitives.Program.depth_ge logarithmic index).trans_eq
@@ -71,7 +71,7 @@ theorem source_depth_ge (index : Nat) (actual : CertifiedProgram.Observation.Sou
 /-- The actual supplied principal source sample is the retained circuit's dyadic sample at its own saved log depth. -/
 theorem source_sample (index : Nat) (actual : CertifiedProgram.Observation.SourceCache source.val.1 index) :
     actual.val.sample = (circuit.1.dyadicModel (ParameterPrimitives.Program.coefficient parameterCached)
-      actual.val.model.2.1.val.model.1).integralSample := by
+      actual.val.model.source.model.1).integralSample := by
   have actualSample := congrArg (fun value : CertifiedProgram.CachedModel
     (ParameterPrimitives.Program.operations logarithmic parameterCached) => value.sample) actual.property
   have originalSample := (congrArg (fun value => (value.1.stage index).sample) source.property).trans
@@ -86,7 +86,7 @@ theorem source_sample (index : Nat) (actual : CertifiedProgram.Observation.Sourc
 def targets (cached : data.Bounds base) (jetBounds : jet.Bounds collar.box) :
     CertifiedProgram.Observation.Targets source.val.1 :=
   fun _ actual => Readings.Jets.principalTarget cached jetBounds
-    (quarterRadius 1 actual.val.model.2.1.val.model.1)
+    (quarterRadius 1 actual.val.model.source.model.1)
 
 /-- Every target computed from the same retained logarithmic cache is strictly positive. -/
 theorem targets_positive (cached : data.Bounds base) (jetBounds : jet.Bounds collar.box)
@@ -108,7 +108,7 @@ theorem targets_bounded (cached : data.Bounds base) (jetBounds : jet.Bounds coll
 theorem targets_value (cached : data.Bounds base) (jetBounds : jet.Bounds collar.box)
     (index : Nat) (actual : CertifiedProgram.Observation.SourceCache source.val.1 index) :
     targets logarithmic parameterCached polar regular source cached jetBounds index actual =
-      Readings.Jets.principalTarget cached jetBounds (quarterRadius 1 actual.val.model.2.1.val.model.1) :=
+      Readings.Jets.principalTarget cached jetBounds (quarterRadius 1 actual.val.model.source.model.1) :=
   (rfl)
 
 /-- Build the actual origin-weighted principal programme and its retained logarithmic output comparison.

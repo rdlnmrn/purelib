@@ -5,7 +5,7 @@ import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Interval.Arithmetic.Width
-import Purelib.Data.Rat.Interval.Bisection.Bracket.Approximation
+import Purelib.Data.Rat.Interval.Bisection.Bracket.Residual
 import Purelib.Geometry.Space.Box.Tetrahedra
 import Purelib.Geometry.Space.Tetrahedron.Fiber.Edge
 public import Purelib.Geometry.Space.Tetrahedron.Fiber.Stability
@@ -225,7 +225,6 @@ public theorem lowerSample_distance (certificate : Admitted attempt)
   have reflected := Arithmetic.neg_le_neg_direct ((Basic.le_max_right value (-value)).trans residual)
   rw [neg_neg] at reflected
   have near := certificate.crossingNear last lastMixed start leftUnit error
-    ((Arithmetic.abs_nonneg_direct value).trans residual)
     ⟨reflected, (Basic.le_max_left value (-value)).trans residual⟩ depth
   have clockDistance : Fraction.abs (start - finish) ≤ depthWidth + error / attempt.clockFloor :=
     (clockDistance_le near).trans (Arithmetic.add_le_add_direct

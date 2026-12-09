@@ -1,14 +1,15 @@
 module
 
 meta import Purelib.Elab.ConstructiveInjectivity
-public import Purelib.Curves.Hyperelliptic.Differentials.Basis.Parameter.Connection
-public import Purelib.Curves.Hyperelliptic.Preparation.Nodal
+public import Purelib.Curves.Hyperelliptic.Family.Regular
+public import Purelib.Curves.Hyperelliptic.Family.Nodal
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Hinge.Path
-public import Purelib.Curves.Legendre.Degeneration
 public import Purelib.Curves.Legendre.Paths
 public import Purelib.Geometry.Rational.Affine
 public import Purelib.Riemann.Periods.PeriodTheorem
+public import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
+public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Hinge.Path.Composition
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Interval.Basic
@@ -20,15 +21,13 @@ import Purelib.Polynomial.Dense.Bivariate.Resultant.Squarefree
 import Purelib.Polynomial.Dense.Bivariate.Specialization
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Polynomial.Dense.Gaussian.Squarefree.Evaluation
-import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
+import Purelib.RootIsolation.Owner.Family.Transport
 
 /-! # Intrinsic finite hyperelliptic families and admissible parameter paths
 
-Defines the Stage 0 intrinsic input owners for regular and simple-nodal
-one-parameter hyperelliptic families, together with finite admissible parameter
-paths and their total regular-preparation and Legendre specializations.
+Regular one-parameter hyperelliptic families and finite admissible parameter
+paths with their total regular preparation.
 -/
 
 public section
@@ -36,7 +35,6 @@ public section
 namespace Purelib.Curves.Hyperelliptic.Family
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
-open Purelib.Curves.Hyperelliptic.Differentials.Basis.Parameter (ConnectionBank)
 open Purelib.Curves.Hyperelliptic.Preparation
 open Purelib.Curves.Legendre
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -50,71 +48,7 @@ open Purelib.Polynomial.Dense.Bivariate.Specialization (atInner)
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Riemann.Periods.PeriodTheorem (riemann_period_theorem)
 
-set_option genInjectivity false in
-/-- Intrinsic finite data for a regular one-parameter hyperelliptic family.
-
-No root frames, clearances, subdivisions, braid words, period jets or
-connection certificates are supplied by the caller; only the exact bivariate
-coefficient table, fixed genus and degree parity, and exact regular parameter
-region are given.
--/
-structure RegularHyperellipticFamily where
-  /-- The fixed genus of every regular fibre in the family. -/
-  genus : Nat
-  /-- Exact bivariate polynomial coefficients in `x` (outer) and parameter `t` (inner). -/
-  coefficients : GaussianBivariate
-  /-- Fixed odd (`2g + 1`) or even (`2g + 2`) outer degree shape. -/
-  degreeShape :
-    coefficients.coeffs.length - 1 = 2 * genus + 1 ∨
-      coefficients.coeffs.length - 1 = 2 * genus + 2
-  /-- The specified regular parameter region. -/
-  region : Canonical → Prop
-  /-- The leading coefficient in `x` does not vanish on the regular region. -/
-  leading_nonzero :
-    ∀ {parameter : Canonical}, region parameter →
-      (coefficients.coeffs.headD 0).eval parameter ≠ 0
-  /-- The derivative resultant does not vanish on the regular region. -/
-  resultant_nonzero :
-    ∀ {parameter : Canonical}, region parameter →
-      (derivativeResultant coefficients (coefficients.coeffs.length - 1)).eval parameter ≠ 0
-
 namespace RegularHyperellipticFamily
-
-/-- The fixed outer degree of the family. -/
-@[expose] def degree (family : RegularHyperellipticFamily) : Nat :=
-  family.coefficients.coeffs.length - 1
-
-/-- Every regular hyperelliptic family has positive outer degree. -/
-theorem degree_positive (family : RegularHyperellipticFamily) : 0 < family.degree := by
-  cases family.degreeShape with
-  | inl odd => change 0 < family.coefficients.coeffs.length - 1; rw [odd]; exact Nat.zero_lt_succ _
-  | inr even => change 0 < family.coefficients.coeffs.length - 1; rw [even]; exact Nat.zero_lt_succ _
-
-/-- Every positive-genus regular hyperelliptic family has degree at least two. -/
-theorem degree_ge_two_of_genus_pos (family : RegularHyperellipticFamily)
-    (positive : 0 < family.genus) : 2 ≤ family.degree := by
-  cases family.degreeShape with
-  | inl odd => change 2 ≤ family.coefficients.coeffs.length - 1; omega0
-  | inr even => change 2 ≤ family.coefficients.coeffs.length - 1; omega0
-
-/-- Every even-degree regular hyperelliptic family has degree at least two. -/
-theorem degree_ge_two_of_even (family : RegularHyperellipticFamily)
-    (even : family.degree = 2 * family.genus + 2) : 2 ≤ family.degree := by
-  omega0
-
-/-- Construct the regular hyperelliptic curve at any parameter in the family's regular region. -/
-def fibre (family : RegularHyperellipticFamily) (parameter : Canonical)
-    (inside : family.region parameter) :
-    {curve : HyperellipticCurve family.genus //
-      curve.polynomial = atInner parameter family.coefficients} :=
-  HyperellipticCurve.ofRegularSpecialization family.coefficients family.degreeShape parameter
-    (family.leading_nonzero inside) (family.resultant_nonzero inside)
-
-/-- Construct the full `2g × 2g` algebraic Gauss–Manin connection bank at any regular parameter. -/
-def connectionBank (family : RegularHyperellipticFamily) (parameter : Canonical)
-    (inside : family.region parameter) :=
-  ConnectionBank.ofRegularSpecialization (genus := family.genus) family.coefficients
-    family.degreeShape parameter (family.leading_nonzero inside) (family.resultant_nonzero inside)
 
 /-- Construct the unconditional canonical period theorem result at any regular parameter. -/
 def periodResult (family : RegularHyperellipticFamily) (parameter : Canonical)
@@ -122,53 +56,6 @@ def periodResult (family : RegularHyperellipticFamily) (parameter : Canonical)
   riemann_period_theorem (family.fibre parameter inside).val
 
 end RegularHyperellipticFamily
-
-set_option genInjectivity false in
-/-- Intrinsic finite data for a one-parameter simple-nodal hyperelliptic degeneration.
-
-Retains only the exact bivariate coefficients, identified critical parameter
-and affine node, exact simple-node factorization (order two with squarefree
-cofactor) and nonzero transverse smoothing derivative.
--/
-structure SimpleNodalHyperellipticFamily where
-  /-- The fixed genus of nearby smooth fibres. -/
-  genus : Nat
-  /-- Exact bivariate polynomial coefficients in `x` (outer) and parameter `t` (inner). -/
-  coefficients : GaussianBivariate
-  /-- The critical parameter value of the nodal fibre. -/
-  criticalParameter : Canonical
-  /-- The affine spatial coordinate of the unique simple node. -/
-  nodePoint : Canonical
-  /-- Fixed odd (`2g + 1`) or even (`2g + 2`) outer degree shape. -/
-  degreeShape :
-    coefficients.coeffs.length - 1 = 2 * genus + 1 ∨
-      coefficients.coeffs.length - 1 = 2 * genus + 2
-  /-- The leading coefficient survives specialization at the critical parameter. -/
-  leading_nonzero : (coefficients.coeffs.headD 0).eval criticalParameter ≠ 0
-  /-- Exact order-two node with squarefree cofactor on the critical fibre. -/
-  node : Nodal.Node (atInner criticalParameter coefficients) genus nodePoint
-  /-- Nonzero transverse smoothing derivative at the node. -/
-  transverse : Nodal.smoothingDerivative coefficients criticalParameter nodePoint ≠ 0
-
-namespace SimpleNodalHyperellipticFamily
-
-/-- The exact specialized polynomial on the critical fibre. -/
-@[expose] def criticalPolynomial (family : SimpleNodalHyperellipticFamily) :
-    CoefficientPolynomial :=
-  atInner family.criticalParameter family.coefficients
-
-/-- The critical fibre factors through `(x - nodePoint)^2` and its retained squarefree cofactor. -/
-theorem critical_eval (family : SimpleNodalHyperellipticFamily) (point : Canonical) :
-    family.criticalPolynomial.eval point =
-      (point - family.nodePoint) ^ 2 * family.node.power.quotient.eval point :=
-  family.node.eval point
-
-/-- The retained cofactor does not vanish at the node. -/
-theorem cofactor_nonzero (family : SimpleNodalHyperellipticFamily) :
-    family.node.power.quotient.eval family.nodePoint ≠ 0 :=
-  family.node.power.quotient_nonzero
-
-end SimpleNodalHyperellipticFamily
 
 set_option genInjectivity false in
 /-- One oriented Gaussian-rational affine parameter leg. -/
@@ -204,7 +91,7 @@ private theorem real_add (left right : Purelib.Data.Rat.Fraction.Rational) :
   apply Canonical.ext
   · rfl
   · change (0 : Purelib.Data.Rat.Fraction.Rational) = 0 + 0
-    decide +kernel
+    ring1
 
 /-- The reversed leg begins at the original leg's finish point. -/
 theorem reverse_startPoint (leg : AffineLeg) : leg.reverse.startPoint = leg.finishPoint := by
@@ -331,11 +218,7 @@ theorem finishResultant_nonzero {start finish : Canonical}
 
 end AdmissibleParameterPath
 
-/-! ## Legendre family specialization -/
-
-/-- The exact bivariate Legendre polynomial `x^3 - (1 + λ) x^2 + λ x` over `GaussianBivariate`. -/
-@[expose] def legendreBivariate : GaussianBivariate :=
-  ⟨[DensePolynomial.constant 1, ⟨[-1, -1]⟩, ⟨[1, 0]⟩, 0]⟩
+/- ## Legendre family specialization -/
 
 /-- Specializing `legendreBivariate` at `parameter` recovers `Legendre.Paths.polynomial parameter` literally. -/
 theorem legendreBivariate_atInner (parameter : Canonical) :
@@ -402,7 +285,7 @@ def legendreRegularFamily : RegularHyperellipticFamily where
   leading_nonzero := by
     intro parameter _
     rw [legendreBivariate_leading_eval]
-    decide +kernel
+    exact Purelib.Data.Gaussian.BoundaryCanonical.one_ne_zero
   resultant_nonzero := by
     intro parameter ⟨nonzero, notOne⟩
     rw [legendreBivariate_resultant_eval]
@@ -442,88 +325,153 @@ theorem legendreRegularFamily_genus :
     legendreRegularFamily.genus = 1 := by
   rfl
 
-set_option genInjectivity false in
-/-- Intrinsic data for either labelled Legendre nodal collision (`λ = 0` or `λ = 1`).
-
-Unlike a transverse simple node (winding `1`), the Legendre parameter `λ` has
-vanishing first smoothing derivative and computed smoothing-parameter winding
-`2` (`Degeneration.smoothing_winding`), which drives the squared twist action.
--/
-structure LegendreNodalFamily (site : Fin 2) where
-  /-- Exact node certificate at `Degeneration.criticalValue site`. -/
-  node : Nodal.Node (atInner (Degeneration.criticalValue site) legendreBivariate) 1
-    (Degeneration.criticalValue site)
-  /-- The labelled parameter derivative vanishes at the node. -/
-  nontransverse :
-    Nodal.smoothingDerivative legendreBivariate (Degeneration.criticalValue site)
-      (Degeneration.criticalValue site) = 0
-  /-- Computed smoothing-parameter winding around the critical value is two. -/
-  smoothingWinding : Nat
-  /-- The retained smoothing winding equals two. -/
-  smoothingWinding_eq : smoothingWinding = 2
-
-/-- Construct the squarefree certificate for a monic linear polynomial `x - c`. -/
-private def linearSquarefree (root : Canonical)
-    (nonzero : (Gaussian.LinearFactor.linearFactor root).isZero = false) :
-    Gaussian.Squarefree.Basic.SquarefreeCertificate (Gaussian.LinearFactor.linearFactor root) :=
-  Gaussian.Squarefree.Evaluation.ofEvalBezoutUnit (Gaussian.LinearFactor.linearFactor root)
-    nonzero 1 (by decide +kernel) 0 (DensePolynomial.constant 1) (by
-      intro point
-      have d_eq : (Gaussian.GCD.derivative (Gaussian.LinearFactor.linearFactor root)).eval point = 1 := by
-        change (Derivative.derivative (Gaussian.LinearFactor.linearFactor root)).eval point = 1
-        rw [Derivative.eval_derivative]
-        change (0 * point + 0) * point + (0 * point + 1) = 1
-        ring1
-      have z_eq : (0 : CoefficientPolynomial).eval point = 0 := rfl
-      have o_eq : (DensePolynomial.constant (1 : Canonical)).eval point = 1 := by
-        change 0 * point + 1 = 1; ring1
-      rw [z_eq, o_eq, d_eq]
-      ring1)
-
-/-- Construct the intrinsic `LegendreNodalFamily` at site `0` (`λ = 0`). -/
-private def legendreNodalZero : LegendreNodalFamily 0 :=
-  let power : Gaussian.LinearFactor.RootPower
-      (atInner (Degeneration.criticalValue 0) legendreBivariate) (Degeneration.criticalValue 0) :=
-    { order := 2
-      factor := Power.power (Gaussian.LinearFactor.linearFactor 0) 2
-      factor_eq := rfl
-      quotient := Gaussian.LinearFactor.linearFactor 1
-      quotient_nonzero := by decide +kernel
-      identity := by decide +kernel
-      order_le := by decide +kernel }
-  let node : Nodal.Node (atInner (Degeneration.criticalValue 0) legendreBivariate) 1
-      (Degeneration.criticalValue 0) :=
-    { degreeShape := .odd (by decide +kernel)
-      power := power
-      order_eq := rfl
-      cofactorSquarefree := linearSquarefree 1 (by decide +kernel) }
-  ⟨node, by rw [Nodal.smoothingDerivative_eq]; decide +kernel, 2, rfl⟩
-
-/-- Construct the intrinsic `LegendreNodalFamily` at site `1` (`λ = 1`). -/
-private def legendreNodalOne : LegendreNodalFamily 1 :=
-  let power : Gaussian.LinearFactor.RootPower
-      (atInner (Degeneration.criticalValue 1) legendreBivariate) (Degeneration.criticalValue 1) :=
-    { order := 2
-      factor := Power.power (Gaussian.LinearFactor.linearFactor 1) 2
-      factor_eq := rfl
-      quotient := Gaussian.LinearFactor.linearFactor 0
-      quotient_nonzero := by decide +kernel
-      identity := by decide +kernel
-      order_le := by decide +kernel }
-  let node : Nodal.Node (atInner (Degeneration.criticalValue 1) legendreBivariate) 1
-      (Degeneration.criticalValue 1) :=
-    { degreeShape := .odd (by decide +kernel)
-      power := power
-      order_eq := rfl
-      cofactorSquarefree := linearSquarefree 0 (by decide +kernel) }
-  ⟨node, by rw [Nodal.smoothingDerivative_eq]; decide +kernel, 2, rfl⟩
-
-/-- Construct the intrinsic `LegendreNodalFamily` at `site = 0` or `site = 1`. -/
-def legendreNodalFamily (site : Fin 2) : LegendreNodalFamily site :=
-  match site with
-  | ⟨0, _⟩ => legendreNodalZero
-  | ⟨1, _⟩ => legendreNodalOne
-
 end Purelib.Curves.Hyperelliptic.Family
+
+end
+
+public section
+
+namespace Purelib.Curves.Hyperelliptic.Preparation
+
+open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
+open Purelib.Curves.Hyperelliptic.Branches
+open Purelib.Curves.Hyperelliptic.Family
+open Purelib.Curves.Hyperelliptic.Preparation.Path.Prepared
+open Purelib.Curves.Hyperelliptic.Preparation.Path.Prepared.RootHinge
+open Purelib.Curves.Hyperelliptic.Preparation.Path.Prepared.RootContinuation
+open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Data.Rat (Interval)
+open Purelib.Geometry.Rational
+open Purelib.Polynomial.Dense.Bivariate
+open Purelib.RootIsolation.Owner.Family.Basic (OwnerFamily)
+open Purelib.RootIsolation.Owner.Family.Transport (castOwnerFamily)
+
+/-- Continue an already-isolated labelled owner family along every leg of an admissible path without blocking. -/
+def followAdmissible (family : RegularHyperellipticFamily) (degreeGeTwo : 2 ≤ family.degree)
+    {count : Nat} {origin direction : Canonical} {interval : Interval.Bounds}
+    {previous : Path.Prepared family.coefficients origin direction interval}
+    (fibre : RootFibre previous interval.upper)
+    (owners : OwnerFamily (previous.polynomialAt interval.upper) count) :
+    {start finish : Canonical} → (path : AdmissibleParameterPath family start finish) →
+    (arrival : Affine.line origin direction interval.upper = start) →
+    (attempt : Following family.coefficients count fibre owners path.toRegularChain arrival) ×
+      {terminal : OwnerFamily (Specialization.atInner finish family.coefficients) count //
+        attempt.terminalOwners = some terminal}
+  | _, _, .nil point _, arrival =>
+    let attempt : Following family.coefficients count fibre owners (.nil point) arrival :=
+      .nil fibre owners arrival
+    ⟨attempt,
+      ⟨castOwnerFamily (congrArg (fun p => Specialization.atInner p family.coefficients) arrival) owners,
+        Following.terminalOwners_nil fibre owners arrival⟩⟩
+  | start, finish, .cons leg avoids meeting tail, arrival =>
+    let retained := prepareLegRegular family leg avoids
+    let built := Leg.build fibre owners (arrival.trans meeting) retained.property degreeGeTwo
+    let rest := followAdmissible family degreeGeTwo built.terminalFibre built.terminalOwners tail rfl
+    let frame : IncomingFrame family.coefficients count := ⟨origin, direction, interval, previous, fibre, owners⟩
+    let step : PathStep family.coefficients :=
+      ⟨start, finish, leg.origin, leg.direction, leg.interval, retained.val, meeting, tail.toRegularChain⟩
+    ⟨.continued frame step arrival retained built rest.1,
+      ⟨rest.2.val, (Following.terminalOwners_continued frame step arrival retained built rest.1).trans rest.2.property⟩⟩
+
+set_option genInjectivity false in
+/-- Complete Stage-1 prepared data for an intrinsic admissible hyperelliptic parameter path.
+
+For a stationary path, retains the regular fibre curve and its isolated branch
+data. For a nonempty path, retains the total root continuation, projected
+charts, unblocked hinge following, total terminal root owners, and the complete
+chart/word transport (preserving any unpaid seam or triple obstruction if
+`wordComparison` is `none`).
+-/
+inductive PreparedPath (family : RegularHyperellipticFamily) :
+    {start finish : Canonical} → AdmissibleParameterPath family start finish → Type 3 where
+  /-- Stationary regular fibre preparation with isolated branch owners. -/
+  | stationary {point : Canonical} (inside : family.region point)
+      (curve : {c : HyperellipticCurve family.genus //
+        c.polynomial = Specialization.atInner point family.coefficients})
+      (branches : BranchIsolation.Data curve.val) :
+      PreparedPath family (.nil point inside)
+  /-- Nonempty piecewise-affine path with total root continuation and chart transport. -/
+  | chain {start finish : Canonical} (leg : AffineLeg)
+      (avoids : LegAvoidsSingular family leg) (meeting : start = leg.startPoint)
+      (tail : AdmissibleParameterPath family leg.finishPoint finish)
+      (retained : {data : Path.Prepared family.coefficients leg.origin leg.direction leg.interval //
+        data.Regular})
+      (first : retained.val.RootContinuation)
+      (charts : RootFamilyTrace.Projected first.budget
+        (retained.val.polynomialAt leg.interval.lower).natDegree first.trace first.initialFibre)
+      (following : Following family.coefficients
+        (retained.val.polynomialAt leg.interval.lower).natDegree
+        first.terminalFibre first.terminal.val tail.toRegularChain rfl)
+      (terminalOwners : OwnerFamily (Specialization.atInner finish family.coefficients)
+        (retained.val.polynomialAt leg.interval.lower).natDegree)
+      (terminalOwners_eq : following.terminalOwners = some terminalOwners)
+      (chartTransport : PathChartTransport first charts following) :
+      PreparedPath family (.cons leg avoids meeting tail)
+
+constructive_injectivity PreparedPath
+
+/-- Total intrinsic Stage-1 preparation for any admissible hyperelliptic path of degree at least two.
+
+Computes all scalar clearances, root bounds, step budgets, subdivisions, root
+continuations, separating charts, hinge transitions, and terminal root owners
+internally without any caller-supplied frames, clearances, or braid words.
+-/
+def preparePath (family : RegularHyperellipticFamily) (degreeGeTwo : 2 ≤ family.degree)
+    {start finish : Canonical} (path : AdmissibleParameterPath family start finish) :
+    PreparedPath family path :=
+  match path with
+  | .nil point inside =>
+    let curve := family.fibre point inside
+    .stationary inside curve (BranchIsolation.data curve.val)
+  | .cons leg avoids meeting tail =>
+    let retained := prepareLegRegular family leg avoids
+    let first := retained.property.continueRootsWithProjections degreeGeTwo
+    let followed := followAdmissible family degreeGeTwo first.1.terminalFibre first.1.terminal.val tail rfl
+    let chartTransport := first.1.preparePathCharts first.2 followed.1
+    .chain leg avoids meeting tail retained first.1 first.2 followed.1
+      followed.2.val followed.2.property chartTransport
+
+namespace PreparedPath
+
+/-- Extract the certified Artin word comparison when every cell seam and simultaneous class is paid. -/
+def words? {family : RegularHyperellipticFamily} {start finish : Canonical}
+    {path : AdmissibleParameterPath family start finish} (prepared : PreparedPath family path) :
+    Option (Σ count : Nat, WordComparison count) :=
+  match prepared with
+  | .stationary _ _ _ => some ⟨family.degree, ⟨[], ⟨[], .refl []⟩⟩⟩
+  | .chain _ _ _ _ retained _ _ _ _ _ transport =>
+    transport.words?.map (fun comparison => ⟨(retained.val.polynomialAt _).natDegree, comparison⟩)
+
+/-- A stationary prepared path always yields the empty Artin word comparison. -/
+theorem words?_stationary (family : RegularHyperellipticFamily) (degreeGeTwo : 2 ≤ family.degree)
+    (point : Canonical) (inside : family.region point) :
+    (preparePath family degreeGeTwo (.nil point inside)).words? =
+      some ⟨family.degree, ⟨[], ⟨[], .refl []⟩⟩⟩ := by
+  rfl
+
+end PreparedPath
+
+set_option genInjectivity false in
+/-- Exact coefficient-first obstruction on a raw affine leg list. -/
+structure RawLegObstruction (family : RegularHyperellipticFamily) (leg : AffineLeg) : Type 1 where
+  /-- Coarse scalar preparation of the failing leg. -/
+  coarse : Path.Prepared family.coefficients leg.origin leg.direction leg.interval
+  /-- The retained coarse preparation is the canonical one for this leg. -/
+  coarse_eq : coarse = Path.prepareCoarse family.coefficients leg.origin leg.direction leg.interval
+  /-- Exact rational or named algebraic zero obstructing regularity on this leg. -/
+  obstruction : coarse.ExactObstruction
+
+constructive_injectivity RawLegObstruction
+
+/-- Checked coefficient-first preparation for a single raw affine leg without an avoidance proof. -/
+def checkLeg (family : RegularHyperellipticFamily) (leg : AffineLeg) :
+    Sum {retained : Path.Prepared family.coefficients leg.origin leg.direction leg.interval //
+      retained.Regular} (RawLegObstruction family leg) :=
+  let coarse := Path.prepareCoarse family.coefficients leg.origin leg.direction leg.interval
+  match coarse.inspectExact with
+  | .inl regular => .inl regular
+  | .inr obs => .inr ⟨coarse, rfl, obs⟩
+
+end Purelib.Curves.Hyperelliptic.Preparation
 
 end

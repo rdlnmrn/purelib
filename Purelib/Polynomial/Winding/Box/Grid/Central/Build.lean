@@ -119,19 +119,20 @@ Direct finite membership certificates establish their separation and covering. -
     ⟨strict.right, strict.top⟩
     innerRight outerRight innerTop outerTop
       (Or.inr (Or.inl rfl))
-  exact
-    { centerProper := centerProper
-      centerInterior := strict
-      southwest := swCell
+  let cells : Basic.ComplementCells p outer center :=
+    { southwest := swCell
       west := wCell
       northwest := nwCell
       south := sCell
       north := nCell
       southeast := seCell
       east := eCell
-      northeast := neCell
+      northeast := neCell }
+  have laws : Basic.ArrangementLaws p outer center cells :=
+    { centerProper := centerProper
+      centerInterior := strict
       additive := by
-        simpa only [swCell, wCell, nwCell, sCell, nCell, seCell, eCell,
+        simpa only [cells, swCell, wCell, nwCell, sCell, nCell, seCell, eCell,
           neCell, Build.makeCell, sw, w, nw, s, n, se, e, ne] using
           Additivity.raw_additivity p outer center strict
       complementsPairwise := by
@@ -276,4 +277,5 @@ Direct finite membership certificates establish their separation and covering. -
                   (lt_of_not_ge eastSide).le,
                   (lt_of_not_ge southSide).le,
                   (lt_of_not_ge northSide).le⟩ }
+  exact { cells, laws }
 end Purelib.Polynomial.Winding.Box.Grid.Central.Build

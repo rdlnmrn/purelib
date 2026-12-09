@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.Ring.Defs
 public import Purelib.Algebra.Field.ExplicitField
-public import Purelib.Algebra.FiniteSum.Fin
+import Purelib.Algebra.FiniteSum.Fin
 public import Purelib.Algebra.Galois.CyclotomicRadical
 public import Purelib.Algebra.Galois.ExplicitAlgebra
 public import Purelib.Algebra.Galois.NormalBasis
@@ -1806,44 +1806,45 @@ def AutoGroup.quotientAutoGroup (hK : CharZeroField K) {N : Nat} {L : FinFieldEx
     exact hStep.symm
   { toFinGroup := H.quotientGroup hNorm
     aut := fun q => restr (H.cosetRep q)
-    aut_id := fun x => by
-      change (restr (H.cosetRep (H.cosetIdx G.id))).toFun x = x
-      have hSame : H.mem (G.mul (G.inv (H.cosetRep (H.cosetIdx G.id))) G.id) = true := by
-        have h1 := H.mem_inv (H.canonRep_mem_coset G.id)
-        rw [← H.cosetRep_cosetIdx G.id, G.inv_mul_rev, G.inv_inv] at h1
-        exact h1
-      rw [hRestrCoset hSame x]
-      apply (G.fixedFieldIncl hK H).injective
-      rw [G.fixedFieldIncl_lift hK H _ (hPres G.id x), G.aut_id]
-    aut_mul := fun q1 q2 x => by
-      change (restr (H.cosetRep (H.cosetIdx (G.mul (H.cosetRep q1) (H.cosetRep q2))))).toFun x =
-        (restr (H.cosetRep q1)).toFun ((restr (H.cosetRep q2)).toFun x)
-      have hSame : H.mem (G.mul (G.inv (H.cosetRep (H.cosetIdx (G.mul (H.cosetRep q1) (H.cosetRep q2)))))
-          (G.mul (H.cosetRep q1) (H.cosetRep q2))) = true := by
-        have h1 := H.mem_inv (H.canonRep_mem_coset (G.mul (H.cosetRep q1) (H.cosetRep q2)))
-        rw [← H.cosetRep_cosetIdx, G.inv_mul_rev, G.inv_inv] at h1
-        exact h1
-      rw [hRestrCoset hSame x]
-      apply (G.fixedFieldIncl hK H).injective
-      rw [G.fixedFieldIncl_lift hK H _ (hPres (G.mul (H.cosetRep q1) (H.cosetRep q2)) x),
-        G.fixedFieldIncl_lift hK H _ (hPres (H.cosetRep q1) _),
-        G.fixedFieldIncl_lift hK H _ (hPres (H.cosetRep q2) x), G.aut_mul]
-    faithful := fun q1 q2 hEq => by
-      have hFixAll : ∀ x : AlgElem (G.fixedField hK H).toFinAlgebra,
-          (G.aut (G.mul (G.inv (H.cosetRep q1)) (H.cosetRep q2))).toFun ((G.fixedFieldIncl hK H).toFun x) =
-            (G.fixedFieldIncl hK H).toFun x := fun x => by
-        have h1 := congrArg (G.fixedFieldIncl hK H).toFun (hEq x)
-        rw [G.fixedFieldIncl_lift hK H _ (hPres (H.cosetRep q1) x),
-          G.fixedFieldIncl_lift hK H _ (hPres (H.cosetRep q2) x)] at h1
-        have h2 := congrArg (G.aut (G.inv (H.cosetRep q1))).toFun h1
-        rw [← G.aut_mul, G.inv_mul, G.aut_id, ← G.aut_mul] at h2
-        exact h2.symm
-      have hInStab : (G.stabilizer (G.fixedFieldIncl hK H)).mem
-          (G.mul (G.inv (H.cosetRep q1)) (H.cosetRep q2)) = true :=
-        (G.mem_stabilizer_iff (G.fixedFieldIncl hK H) _).mpr hFixAll
-      rw [G.fixedField_stabilizer_eq hK H] at hInStab
-      have hIdx := (H.cosetIdx_eq_iff (H.cosetRep q1) (H.cosetRep q2)).mpr hInStab
-      rwa [H.cosetIdx_cosetRep q1, H.cosetIdx_cosetRep q2] at hIdx }
+    laws :=
+      { aut_id := fun x => by
+          change (restr (H.cosetRep (H.cosetIdx G.id))).toFun x = x
+          have hSame : H.mem (G.mul (G.inv (H.cosetRep (H.cosetIdx G.id))) G.id) = true := by
+            have h1 := H.mem_inv (H.canonRep_mem_coset G.id)
+            rw [← H.cosetRep_cosetIdx G.id, G.inv_mul_rev, G.inv_inv] at h1
+            exact h1
+          rw [hRestrCoset hSame x]
+          apply (G.fixedFieldIncl hK H).injective
+          rw [G.fixedFieldIncl_lift hK H _ (hPres G.id x), G.aut_id]
+        aut_mul := fun q1 q2 x => by
+          change (restr (H.cosetRep (H.cosetIdx (G.mul (H.cosetRep q1) (H.cosetRep q2))))).toFun x =
+            (restr (H.cosetRep q1)).toFun ((restr (H.cosetRep q2)).toFun x)
+          have hSame : H.mem (G.mul (G.inv (H.cosetRep (H.cosetIdx (G.mul (H.cosetRep q1) (H.cosetRep q2)))))
+              (G.mul (H.cosetRep q1) (H.cosetRep q2))) = true := by
+            have h1 := H.mem_inv (H.canonRep_mem_coset (G.mul (H.cosetRep q1) (H.cosetRep q2)))
+            rw [← H.cosetRep_cosetIdx, G.inv_mul_rev, G.inv_inv] at h1
+            exact h1
+          rw [hRestrCoset hSame x]
+          apply (G.fixedFieldIncl hK H).injective
+          rw [G.fixedFieldIncl_lift hK H _ (hPres (G.mul (H.cosetRep q1) (H.cosetRep q2)) x),
+            G.fixedFieldIncl_lift hK H _ (hPres (H.cosetRep q1) _),
+            G.fixedFieldIncl_lift hK H _ (hPres (H.cosetRep q2) x), G.aut_mul]
+        faithful := fun q1 q2 hEq => by
+          have hFixAll : ∀ x : AlgElem (G.fixedField hK H).toFinAlgebra,
+              (G.aut (G.mul (G.inv (H.cosetRep q1)) (H.cosetRep q2))).toFun ((G.fixedFieldIncl hK H).toFun x) =
+                (G.fixedFieldIncl hK H).toFun x := fun x => by
+            have h1 := congrArg (G.fixedFieldIncl hK H).toFun (hEq x)
+            rw [G.fixedFieldIncl_lift hK H _ (hPres (H.cosetRep q1) x),
+              G.fixedFieldIncl_lift hK H _ (hPres (H.cosetRep q2) x)] at h1
+            have h2 := congrArg (G.aut (G.inv (H.cosetRep q1))).toFun h1
+            rw [← G.aut_mul, G.inv_mul, G.aut_id, ← G.aut_mul] at h2
+            exact h2.symm
+          have hInStab : (G.stabilizer (G.fixedFieldIncl hK H)).mem
+              (G.mul (G.inv (H.cosetRep q1)) (H.cosetRep q2)) = true :=
+            (G.mem_stabilizer_iff (G.fixedFieldIncl hK H) _).mpr hFixAll
+          rw [G.fixedField_stabilizer_eq hK H] at hInStab
+          have hIdx := (H.cosetIdx_eq_iff (H.cosetRep q1) (H.cosetRep q2)).mpr hInStab
+          rwa [H.cosetIdx_cosetRep q1, H.cosetIdx_cosetRep q2] at hIdx } }
 
 /-- The underlying finite group of `quotientAutoGroup` is `H.quotientGroup hNorm`. -/
 theorem AutoGroup.quotientAutoGroup_toFinGroup (hK : CharZeroField K) {N : Nat} {L : FinFieldExt K N}

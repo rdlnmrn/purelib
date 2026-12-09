@@ -1,7 +1,7 @@
 (ns purelib.source.scan
-  "Shared source observations for policy, namespace lint and project imports."
+  "Shared source observations for policy, namespace lint, structure limits and project imports."
   (:require [purelib.source.facts :as facts] [purelib.source.namespace-prefixes :as prefixes]
-            [purelib.source.policy :as policy]))
+            [purelib.source.policy :as policy] [purelib.source.structure-limits :as limits]))
 
 (set! *warn-on-reflection* true)
 
@@ -12,4 +12,5 @@
    (let [analysis (facts/prepare value)
          namespace (if sha256 (prefixes/inspect-source path analysis prefixes/defaults sha256)
                        (prefixes/inspect-source path analysis))]
-     {:imports (facts/imports analysis) :candidates (policy/candidates analysis) :namespace namespace})))
+     {:imports (facts/imports analysis) :candidates (policy/candidates analysis) :namespace namespace
+      :structure-limits (limits/violations path analysis)})))

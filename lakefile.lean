@@ -9,7 +9,7 @@ import Std.Sync.Semaphore
 open System Lake DSL
 
 package purelib where
-  version := v!"3.0.1"
+  version := v!"4.0.0"
   builtinLint? := true
   -- These weak options apply to project modules, including Core-only sources.
   -- See docs/linting.md for the selected policies and intentional exclusions.
@@ -20,8 +20,8 @@ package purelib where
     ⟨`weak.linter.style.longLine, true⟩, ⟨`weak.linter.style.longLine.maxLineLength, 120⟩,
     ⟨`weak.linter.style.whitespace, true⟩, ⟨`weak.linter.style.docString, true⟩,
     ⟨`weak.linter.style.docString.empty, true⟩, ⟨`weak.linter.style.setOption, true⟩,
-    ⟨`weak.linter.style.nameCheck, true⟩, ⟨`weak.linter.unusedDecidableInType, false⟩,
-    ⟨`weak.linter.unusedFintypeInType, false⟩]
+    ⟨`weak.linter.style.nameCheck, true⟩, ⟨`weak.linter.style.numericStructProj, true⟩,
+    ⟨`weak.linter.unusedDecidableInType, false⟩, ⟨`weak.linter.unusedFintypeInType, false⟩]
   -- Native dependencies precede reviewed linter providers in load order.
   dynlibs := #[`@batteries/Batteries:shared, `@importGraph/+ImportGraph.Lean.Syntax:dynlib,
     `@importGraph/+ImportGraph.Imports.Pretty:dynlib]
@@ -30,7 +30,8 @@ package purelib where
     `@mathlib/+Mathlib.Tactic.DeclarationNames:dynlib, `@mathlib/+Mathlib.Tactic.Linter.Style:dynlib,
     `@mathlib/+Mathlib.Tactic.Linter.DeprecatedSyntaxLinter:dynlib, `@mathlib/+Mathlib.Tactic.Linter.Whitespace:dynlib,
     `@mathlib/+Mathlib.Tactic.Linter.DocString:dynlib,
-    `@mathlib/+Mathlib.Tactic.Linter.UnusedTactic:dynlib, `@mathlib/+Mathlib.Tactic.Linter.Lint:dynlib]
+    `@mathlib/+Mathlib.Tactic.Linter.UnusedTactic:dynlib, `@mathlib/+Mathlib.Tactic.Linter.Lint:dynlib,
+    `@purelib/numericStructProjLinter]
 
 require mathlib from git "https://github.com/leanprover-community/mathlib4.git"@"v4.37.0-rc1"
 
@@ -305,8 +306,20 @@ lean_exe spectral_flow_branches_regression where
   root := `TestPurelib.LinearAlgebra.SpectralFlow.BranchesMain
 
 @[default_target]
+lean_exe sturm_cuts_regression where
+  root := `TestPurelib.RootIsolation.SturmCuts
+
+@[default_target]
 lean_exe rational_dynamics_regression where
   root := `TestPurelib.Dynamics.Rational.Main
+
+@[default_target]
+lean_exe rational_primitive_regression where
+  root := `TestPurelib.Polynomial.RationalPrimitiveDecision
+
+@[default_target]
+lean_exe riemann_periods_regression where
+  root := `TestPurelib.Riemann.FastPeriodsMain
 
 lean_exe laurent_extensions_regression where
   root := `TestPurelib.Polynomial.Laurent.ExtensionsMain
@@ -318,7 +331,8 @@ private def runtimeRegressions : Array Lean.Name :=
     `ccl_cursor_continuation_regression, `machine_simulation_regression, `observer_coverage_regression,
     `terminal_refinement_regression, `integration_replay_regression, `graph_strip_euler_regression,
     `implicit_sphere_shell_regression, `implicit_torus_mesh_regression, `implicit_paraboloid_triangle_regression,
-    `implicit_height_trim_arc_regression, `spectral_flow_branches_regression, `rational_dynamics_regression]
+    `implicit_height_trim_arc_regression, `spectral_flow_branches_regression, `rational_dynamics_regression,
+    `rational_primitive_regression, `riemann_periods_regression, `sturm_cuts_regression]
 
 /-- Render the declarative module owners and their default selection from the loaded package. -/
 private def portableConfiguration (pkg : Package) : Toml.Table :=
@@ -664,6 +678,56 @@ module_facet lintArtifactInputs mod : String := do
     let bindings ← fileFingerprints ((lintFiles arts).push mod.leanFile)
     inputDigest <| toJson (mod.name.toString, dependencies, bindings)
 
+/-- Compile the native numeric structure-projection linter plugin once per checked SDK. -/
+target numericStructProjLinter pkg : Dynlib :=
+  withRegisterJob "numericStructProjLinter" <| Job.async do
+    let directory := pkg.lakeDir / "verification" / "lint" / "native"
+    let moduleName := "NumericStructProj"
+    let output := directory / s!"{moduleName}.so"
+    let installer := pkg.dir / "scripts/linting/build-plugin.sh"
+    let source := pkg.dir / "scripts/linting/NumericStructProj.lean"
+    let sysroot ← getLeanSysroot
+    let lean ← getLean
+    let leanc ← getLeanc
+    let cc ← getLeanCc
+    let compiler ← if cc.toString.contains '/' then pure cc else do
+      let resolved ← captureProc {cmd := "sh", args := #["-c", "command -v -- \"$1\"", "compiler", cc.toString]}
+      pure ⟨resolved⟩
+    let files := #[installer, source, lean, leanc, compiler]
+    let bindings ← fileFingerprints files
+    let ws ← getWorkspace
+    let options ← #["LEAN_CC", "MACOSX_DEPLOYMENT_TARGET"].mapM (m := IO) fun name =>
+      return (name, ← IO.getEnv name)
+    let key ← inputDigest <| toJson ("purelib-numeric-struct-proj-plugin-v1", ws.lakeEnv.leanGithash, bindings, options)
+    if ← currentPass output key then
+      updateAction .reuse
+    else
+      updateAction .build
+      if ← getNoBuild then
+        error "the numericStructProj linter plugin is missing or out of date"
+      let startTime ← IO.monoMsNow
+      IO.FS.createDirAll directory
+      let pending := directory / "pending-plugin.XXXXXXXX"
+      let temporary ← captureProc {cmd := "/usr/bin/mktemp", args := #["-d", "--", pending.toString]}
+      let temporary : FilePath := ⟨temporary⟩
+      try
+        let supervisor := sysroot / "bin/purelib-supervise"
+        let args := #[installer.toString, supervisor.toString, lean.toString, leanc.toString, source.toString,
+          temporary.toString, moduleName]
+        let env := ws.augmentedEnvVars.push ("LEAN_SYSROOT", some sysroot.toString)
+          |>.push ("LEAN_NUM_THREADS", some "1")
+        worker pkg 300 "bash" args env
+        unless bindings == (← fileFingerprints files) do
+          error "numericStructProj plugin inputs changed while compiling"
+        IO.FS.rename (temporary / s!"{moduleName}.so") output
+        publishPass output key
+      finally
+        IO.FS.removeDirAll temporary
+        let elapsed := (← IO.monoMsNow) - startTime
+        modify fun s => {s with buildTime := s.buildTime + elapsed}
+    addPureTrace key "numericStructProjLinter"
+    return {path := output, name := moduleName, plugin := true}
+
 /-- Compile the original interpreter-capable lint entrypoint once per checked native SDK. -/
 package_facet lintWorker pkg : FilePath :=
   withRegisterJob "lintWorker" <| Job.async do
@@ -859,7 +923,7 @@ private def projectionOwner (consumer : Lean.Name) : Option (Lean.Name × String
   if consumer == `TestPurelib.Riemann.Prepared.SubdivisionProjections then
     some (`Purelib.Riemann.Branches.PreparedSheetContinuation, "subdivision")
   else if consumer == `TestPurelib.Riemann.Prepared.ModelProjections then
-    some (`Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore, "centered")
+    some (`Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPaths, "centered")
   else
     none
 
@@ -892,6 +956,10 @@ private def regressionModes (name : Lean.Name) : Array (Array String) :=
   if name == `real_sort_three_regression then
     #[#[], #["period-three"], #["period-three-four"], #["period-three-families"],
       #["period-three-extensions"], #["period-three-chaos"]]
+  else if name == `riemann_periods_regression then
+    #[#["obstructions"], #["quartic"], #["quintic"], #["sextic"], #["septic"]]
+  else if name == `implicit_sphere_shell_regression then
+    #[#["--shell"], #["--overlay-euler"]]
   else #[#[]]
 
 /-- The effective regression environment and its cache identity. -/
@@ -950,8 +1018,28 @@ library_facet runtimeVerification lib : RegressionEvidence := do
     let key ← inputDigest binding
     let output := pkg.lakeDir / "verification" / "regressions" / s!"{name}.json"
     let marker ← checkMarker output "native regression" key do
-      for args in modes do
-        worker pkg 300 binary args env
+      if modes.size ≤ 1 then
+        for args in modes do
+          worker pkg 300 binary args env
+      else
+        let mut tasks : Array (Array String × Task (Except IO.Error IO.Process.Output)) := #[]
+        for args in modes do
+          let spawn ← workerCommand pkg 300 binary args env
+          tasks := tasks.push (args, ← IO.asTask (prio := .dedicated) (IO.Process.output spawn))
+        let mut fault? : Option String := none
+        for (args, task) in tasks do
+          match ← IO.wait task with
+          | .ok out =>
+            if out.exitCode != 0 then
+              let label := if args.isEmpty then "default" else " ".intercalate args.toList
+              let detail := (out.stdout ++ out.stderr).trimAscii.toString
+              let msg := s!"regression mode '{label}' failed (exit {out.exitCode}) for {name}:\n{detail}"
+              fault? := fault?.or (some msg)
+          | .error err =>
+            let label := if args.isEmpty then "default" else " ".intercalate args.toList
+            fault? := fault?.or (some s!"regression mode '{label}' failed for {name}: {err}")
+        if let some msg := fault? then
+          error msg
       unless files == (← nativeRuntimeFiles pkg binary env) && inputs == (← fileFingerprints files) do
         error s!"regression runtime changed while running: {name}"
     return ⟨marker, binding.compress, files⟩
@@ -1004,19 +1092,23 @@ private def axiomIsolates (pkg : Package) : Array Lean.Name :=
     lib.config.roots.filter (fun name => (`scripts).isPrefixOf name)
   scripts ++ pkg.leanExes.map (·.root.name)
 
+/-- Read the checked Lake wrapper's total CPU budget for verification workers. -/
+private def verificationThreads : IO Nat := do
+  let total := (← IO.getEnv "PURELIB_TOTAL_CORES").bind String.toNat?
+  let fallback := (← IO.getEnv "LEAN_NUM_THREADS").bind String.toNat?
+  return max 1 (total.orElse (fun _ => fallback) |>.getD 64)
+
 /-- Add the checked SDK and exact Lake search paths to an artifact worker's environment. -/
 private def artifactEnvironment : JobM (Array (String × Option String)) := do
   let ws ← getWorkspace
   let sysroot ← getLeanSysroot
+  let threads ← verificationThreads
   return ws.augmentedEnvVars.push ("LEAN_SYSROOT", some sysroot.toString)
+    |>.push ("LEAN_NUM_THREADS", some (toString threads))
     |>.push ("PURELIB_RELEASE_REQUEST", none)
     |>.push ("PURELIB_RELEASE_FRESH", none)
     |>.push ("PURELIB_NATIVE_BUILD", none)
     |>.push ("PURELIB_COMPILER_THREADS", none)
-
-/-- Read the checked Lake wrapper's budget for verification workers. -/
-private def verificationThreads : IO Nat := do
-  return max 1 (((← IO.getEnv "LEAN_NUM_THREADS").bind String.toNat?).getD 64)
 
 /-- A newline manifest of module names in the selected Lake scope. -/
 private def moduleNames (modules : Array Module) : String :=
@@ -1087,42 +1179,6 @@ private def axiomExecutablePins (executables : Array (LeanExe × FilePath)) : IO
       ("root", toJson exe.root.name.toString), ("path", toJson exe.file.toString),
       ("route", toJson visible.route), ("sha256", toJson actual.sha256)])
   return Json.mkObj rows.toList
-
-/-- Pass the full configured work to the same checker as the standalone audit. -/
-private def checkPreparedAxioms (pkg : Package) (modules pinned : Array Module)
-    (artifacts : Array ModuleOutputArtifacts) (canonical support sdk : Array String) (sources : SourceScan)
-    (fraction : RegressionEvidence) (executables : Array (LeanExe × FilePath))
-    (directory leanLib : FilePath) : JobM FilePath := do
-  let noBuild ← getNoBuild
-  let root ← IO.FS.realPath pkg.dir
-  let ws ← getWorkspace
-  let sysroot ← getLeanSysroot
-  let search := ws.augmentedLeanPath.toArray.push (sysroot / "lib/lean")
-  let request := directory / "prepared.json"
-  let output := directory / "result.json"
-  let fractionPass := fraction.marker.addExtension "pass"
-  let fractionReceipt := Json.mkObj [
-    ("marker", auditPin fraction.marker (← fileFingerprint fraction.marker)),
-    ("pass", auditPin fractionPass (← fileFingerprint fractionPass)),
-    ("binding", toJson fraction.binding), ("runtime_paths", toJson (fraction.runtimeFiles.map (·.toString)))]
-  let handoff := Json.mkObj [
-    ("schema", toJson "purelib-lake-prepared-axiom-inputs-v4"),
-    ("package_root", toJson root.toString), ("configuration", axiomConfiguration pkg),
-    ("lakefile_sha256", toJson (← fileFingerprint (root / "lakefile.lean")).sha256),
-    ("source_manifest", auditPin sources.report (← fileFingerprint sources.report)),
-    ("fraction_receipt", fractionReceipt), ("executable_pins", ← axiomExecutablePins executables),
-    ("modules", toJson (modules.map (·.name.toString))),
-    ("canonical", toJson canonical), ("support", toJson support),
-    ("module_pins", ← auditPartPins pinned artifacts sdk leanLib),
-    ("sysroot", toJson sysroot.toString), ("search", toJson (search.map (·.toString))), ("reuse_only", toJson noBuild)]
-  writeCurrent request handoff.compress
-  let digest := (← fileFingerprint request).sha256
-  let env ← artifactEnvironment
-  let args := #["--lake-prepared", request.toString, digest]
-  proc {cmd := (root / "scripts/check-axioms.sh").toString, cwd := some root, env, args} (quiet := true)
-  unless ← output.pathExists do
-    error s!"combined axiom audit did not publish verified receipt: {output}"
-  return output
 
 /-- Resolve every progress promise not yet settled with `result`. -/
 private def finishPromises (promises : Std.HashMap String (IO.Promise (JobResult Unit)))
@@ -1211,6 +1267,48 @@ private def runWithProgress (cfg : IO.Process.SpawnArgs)
         logInfo s!"stderr:\n{stderrText}"
       error s!"external command '{cfg.cmd}' exited with code {exitCode}"
 
+/-- Pass the full configured work to the same checker as the standalone audit. -/
+private def checkPreparedAxioms (pkg : Package) (modules pinned : Array Module)
+    (artifacts : Array ModuleOutputArtifacts) (canonical support sdk : Array String) (sources : SourceScan)
+    (fraction : RegressionEvidence) (executables : Array (LeanExe × FilePath))
+    (directory leanLib : FilePath)
+    (promises : Option (Std.HashMap String (IO.Promise (JobResult Unit))) := none)
+    (progressSteps : Nat := 0) : JobM FilePath := do
+  let noBuild ← getNoBuild
+  let root ← IO.FS.realPath pkg.dir
+  let ws ← getWorkspace
+  let sysroot ← getLeanSysroot
+  let search := ws.augmentedLeanPath.toArray.push (sysroot / "lib/lean")
+  let request := directory / "prepared.json"
+  let output := directory / "result.json"
+  let fractionPass := fraction.marker.addExtension "pass"
+  let fractionReceipt := Json.mkObj [
+    ("marker", auditPin fraction.marker (← fileFingerprint fraction.marker)),
+    ("pass", auditPin fractionPass (← fileFingerprint fractionPass)),
+    ("binding", toJson fraction.binding), ("runtime_paths", toJson (fraction.runtimeFiles.map (·.toString)))]
+  let handoff := Json.mkObj [
+    ("schema", toJson "purelib-lake-prepared-axiom-inputs-v4"),
+    ("package_root", toJson root.toString), ("configuration", axiomConfiguration pkg),
+    ("lakefile_sha256", toJson (← fileFingerprint (root / "lakefile.lean")).sha256),
+    ("source_manifest", auditPin sources.report (← fileFingerprint sources.report)),
+    ("fraction_receipt", fractionReceipt), ("executable_pins", ← axiomExecutablePins executables),
+    ("modules", toJson (modules.map (·.name.toString))),
+    ("canonical", toJson canonical), ("support", toJson support),
+    ("module_pins", ← auditPartPins pinned artifacts sdk leanLib),
+    ("sysroot", toJson sysroot.toString), ("search", toJson (search.map (·.toString))), ("reuse_only", toJson noBuild)]
+  writeCurrent request handoff.compress
+  let digest := (← fileFingerprint request).sha256
+  let env ← artifactEnvironment
+  let args := #["--lake-prepared", request.toString, digest]
+  let args := if progressSteps > 0 then args ++ #["--progress", toString progressSteps] else args
+  let cfg : IO.Process.SpawnArgs := {cmd := (root / "scripts/check-axioms.sh").toString, cwd := some root, env, args}
+  match promises with
+  | some ps => runWithProgress cfg ps
+  | none => proc cfg (quiet := true)
+  unless ← output.pathExists do
+    error s!"combined axiom audit did not publish verified receipt: {output}"
+  return output
+
 /-- Run a full private-artifact axiom audit (prepared execution coverage for full `verifyAxioms`,
     or multi-threaded worker controller for scoped requests). -/
 private def axiomAudit (pkg : Package) (modules : Array Module) (label : String)
@@ -1253,9 +1351,20 @@ private def axiomAudit (pkg : Package) (modules : Array Module) (label : String)
       let job ← configured.exe.fetch
       return job.map fun path => (configured, path)
     let executables := Job.collectArray jobs
-    return ← prerequisites.mapM fun artifacts => do
-      checkPreparedAxioms pkg modules pinned artifacts canonical support sdk (← scan.await)
-        (← fraction.await) (← executables.await) directory leanLib
+    let ready := Job.mixArray #[prerequisites.toOpaque, scan.toOpaque, fraction.toOpaque, executables.toOpaque]
+    let progressSteps := if label == "full" || modules.size > 256 then 16 else 1
+    let prefixLabel := if label == "full" then "axioms" else s!"axioms:{label}"
+    let items := (Array.range progressSteps).map fun i =>
+      let itemLabel := if progressSteps == 1 then prefixLabel else s!"{prefixLabel}:{i + 1}/{progressSteps}"
+      (toString (i + 1), itemLabel)
+    let (promises, progressJobs) ← registerProgressJobs ready items
+    let controller ← ready.mapM fun _ => do
+      checkPreparedAxioms pkg modules pinned (← prerequisites.await) canonical support sdk (← scan.await)
+        (← fraction.await) (← executables.await) directory leanLib (some promises) progressSteps
+    cancelOnFailure controller promises
+    return ← controller.mapM fun file => do
+      discard progressJobs.await
+      return file
   let fraction ← (pkg.facet `fractionRuntime).fetch
   let request := directory / "modules"
   let isolates := directory / "isolates"
@@ -1296,14 +1405,183 @@ target verifyAxioms pkg : FilePath := do
   let modules ← (← (pkg.facet `verificationModules).fetch).await
   axiomAudit pkg modules "full" (requireExecution := true)
 
+/-- Count live child processes spawned by this Lake process via Linux procfs. -/
+private def countLiveChildren : IO Nat := do
+  let mut total := 0
+  if let .ok entries ← (System.FilePath.readDir "/proc/self/task").toBaseIO then
+    for entry in entries do
+      if let .ok text ← (IO.FS.readFile (entry.path / "children")).toBaseIO then
+        for tok in text.splitOn " " do
+          if !tok.trimAscii.isEmpty then
+            total := total + 1
+  return total
+
+/-- Shared abort/completion state for root-agnostic pipelined modular verification waves. -/
+private structure ModularPipelineState where
+  failed : Bool := false
+  allDone : Bool := false
+  activeChild : Option (IO.Process.Child ⟨.null, .null, .null⟩) := none
+
+/-- Check whether an elaborated artifact's `.olean` or `.olean.private` was written at or after `since`. -/
+private def artifactFreshSince (arts : ModuleOutputArtifacts) (since : IO.FS.SystemTime) : IO Bool := do
+  let check (p : FilePath) : IO Bool := do
+    if let .ok md ← p.metadata.toBaseIO then
+      return md.modified.sec > since.sec || (md.modified.sec == since.sec && md.modified.nsec >= since.nsec)
+    return false
+  if ← check arts.olean.path then
+    return true
+  if let some priv := arts.oleanPrivate? then
+    return ← check priv.path
+  return false
+
+/-- Spawn a background completion-driven watcher that runs `--no-graph` modular pre-check waves
+    whenever enough freshly elaborated modules have completed and compilation has entered the tail
+    (leaving idle cores available). Completely root-agnostic: polls `IO.hasFinished` without adding
+    any per-module task callbacks, and every completed module's transitive imports have already
+    finished elaboration in Lake's DAG. -/
+private def startModularPipeline (pkg : Package) (directory : FilePath) (startStamp : IO.FS.SystemTime)
+    (elabJobs : Array (Module × Job ModuleOutputArtifacts)) (prerequisites : Job Unit) :
+    FetchM (Task (Except IO.Error Unit)) := do
+  let threads ← verificationThreads
+  let compilerThreads := max 1 (((← IO.getEnv "PURELIB_COMPILER_THREADS").bind String.toNat?).getD 1)
+  let ws ← getWorkspace
+  let sysroot ← getLeanSysroot
+  let roots := ws.augmentedLeanPath ++ [← getLeanLibDir]
+  let searches := roots.toArray.flatMap (fun path => #["--search-dir", path.toString])
+  let baseEnv := ws.augmentedEnvVars.push ("LEAN_SYSROOT", some sysroot.toString)
+    |>.push ("PURELIB_RELEASE_REQUEST", none)
+    |>.push ("PURELIB_RELEASE_FRESH", none)
+    |>.push ("PURELIB_NATIVE_BUILD", none)
+    |>.push ("PURELIB_COMPILER_THREADS", none)
+  let state ← Std.Mutex.new ({} : ModularPipelineState)
+  let _ ← BaseIO.mapTask (fun res => do
+    let killChild ← state.atomically do
+      let s ← get
+      match res with
+      | .ok .. =>
+        set { s with allDone := true }
+        return none
+      | .error .. =>
+        set { s with failed := true, activeChild := none }
+        return s.activeChild
+    if let some child := killChild then
+      discard <| child.kill.toBaseIO) prerequisites.task
+  let minFreshBatch := 512
+  let minFreeCores := max 16 (min 24 (threads / 3))
+  let busyThreshold := (threads * 60) / 100
+  let maxWaveJobs := max 16 ((threads * 85) / 100)
+  IO.asTask (prio := .dedicated) do
+    let mut pending : Array (Module × Job ModuleOutputArtifacts) := elabJobs
+    let mut completed : Array Lean.Name := Array.mkEmpty elabJobs.size
+    let mut freshCount : Nat := 0
+    let mut lastWaveFresh : Nat := 0
+    let mut lowPolls : Nat := 0
+    let mut waveIdx : Nat := 0
+    while true do
+      let snap ← state.atomically get
+      if snap.failed || snap.allDone then
+        break
+      let mut nextPending : Array (Module × Job ModuleOutputArtifacts) := Array.mkEmpty pending.size
+      let mut sawError := false
+      for pair in pending do
+        let (mod, job) := pair
+        if ← IO.hasFinished job.task then
+          match job.task.get with
+          | .ok arts st =>
+            completed := completed.push mod.name
+            if st.action == .build || (← artifactFreshSince arts startStamp) then
+              freshCount := freshCount + 1
+          | .error _ _ =>
+            sawError := true
+        else
+          nextPending := nextPending.push pair
+      pending := nextPending
+      if sawError || pending.isEmpty then
+        break
+      let freshNew := freshCount - lastWaveFresh
+      if freshNew >= minFreshBatch then
+        let live ← countLiveChildren
+        let busyCores := live * compilerThreads
+        let freeCores := if threads > busyCores + 4 then threads - busyCores - 4 else 0
+        if busyCores <= busyThreshold && freeCores >= minFreeCores then
+          lowPolls := lowPolls + 1
+        else
+          lowPolls := 0
+        if lowPolls >= 4 then
+          lowPolls := 0
+          let snap2 ← state.atomically get
+          if snap2.failed || snap2.allDone then
+            break
+          lastWaveFresh := freshCount
+          waveIdx := waveIdx + 1
+          let waveManifest := directory / s!"wave-{waveIdx}.modules"
+          let content := arrayToLines completed (·.toString) ++ "\n"
+          try
+            writeCurrent waveManifest content
+            let waveJobs := min maxWaveJobs (max minFreeCores freeCores)
+            let env := baseEnv.push ("LEAN_NUM_THREADS", some (toString waveJobs))
+            let args := #[
+              "--supervisor", (sysroot / "bin/purelib-supervise").toString,
+              "--jobs", toString waveJobs, "--no-graph", "--quiet",
+              "--manifest", waveManifest.toString] ++ searches
+            let child ← IO.Process.spawn {
+              cmd := (pkg.dir / "scripts/check-modular.sh").toString
+              cwd := some pkg.dir
+              env
+              args
+              stdin := .null
+              stdout := .null
+              stderr := .null
+            }
+            let aborted ← state.atomically do
+              let s ← get
+              if s.failed then
+                return true
+              set { s with activeChild := some child }
+              return false
+            if aborted then
+              try child.kill catch _ => pure ()
+              discard <| child.wait
+              break
+            discard <| child.wait
+            let doneNow ← state.atomically do
+              let s ← get
+              set { s with activeChild := none }
+              return s.failed || s.allDone
+            if doneNow then
+              break
+          catch _ =>
+            state.atomically do
+              modify fun s => { s with activeChild := none }
+      IO.sleep 2000
+
 /-- Run both pinned modular proof checkers against one elaborated artifact graph in parallel. -/
 private def modularAudit (pkg : Package) (modules : Array Module) (label : String)
     (after : Job Unit := Job.pure ()) : FetchM (Job FilePath) := do
-  let prerequisites := (← elaboratedModules modules).mix after.toOpaque
   let directory := pkg.lakeDir / "verification" / "modular" / label
   let request := directory / "modules"
   let output := directory / "result.json"
   let noBuild ← getNoBuild
+  let pipelineDisabled := (← IO.getEnv "PURELIB_DISABLE_MODULAR_PIPELINE") == some "1"
+  let wantPipeline := !noBuild && !pipelineDisabled && label == "full" && modules.size > 512 && (← verificationThreads) >= 16
+  let startStamp : Option IO.FS.SystemTime ←
+    if wantPipeline then do
+      let stampPath := directory / ".pipeline-start"
+      let res ← (do
+        IO.FS.createDirAll directory
+        IO.FS.writeFile stampPath ""
+        return (← stampPath.metadata).modified).toBaseIO
+      pure res.toOption
+    else
+      pure none
+  let elabJobs ← modules.mapM fun (mod : Module) => do
+    return (mod, ← mod.elabArts.fetch)
+  let prerequisites := ((Job.collectArray (elabJobs.map (·.2))).map fun _ => ()).mix after.toOpaque
+  let pipelineTask : Option (Task (Except IO.Error Unit)) ←
+    if let some stamp := startStamp then
+      some <$> startModularPipeline pkg directory stamp elabJobs prerequisites
+    else
+      pure none
   let progressSteps := if label == "full" || modules.size > 256 then 16 else 1
   let prefixLabel := if label == "full" then "modular" else s!"modular:{label}"
   let items :=
@@ -1313,6 +1591,8 @@ private def modularAudit (pkg : Package) (modules : Array Module) (label : Strin
         (toString (i + 1), itemLabel)
   let (promises, progressJobs) ← registerProgressJobs prerequisites items
   let controller ← prerequisites.mapM fun _ => do
+    if let some task := pipelineTask then
+      discard <| IO.wait task
     writeCurrent request (moduleNames modules)
     let ws ← getWorkspace
     let sysroot ← getLeanSysroot
@@ -1502,9 +1782,7 @@ private def toolingChecks (pkg : Package) (prerequisites : Job Unit) : FetchM (J
         finishPromises promises {} (.error 0 {canceled := true})
         error "full verification requires a tooling-suite run"
       let env ← artifactEnvironment
-      let toolingJobs := match (← IO.getEnv "LEAN_NUM_THREADS").bind String.toNat? with
-        | some n => min 16 (max 1 (n / 6))
-        | none => 8
+      let toolingJobs := min 16 (max 1 ((← verificationThreads) / 6))
       let args := #["--report-dir", directory.toString, "--jobs", toString toolingJobs,
         "--quiet", "--progress", if fresh then "--fresh" else "--resume"]
       writeAtomic summary (Json.mkObj [("status", toJson "running")]).compress

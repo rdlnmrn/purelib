@@ -47,8 +47,9 @@ private def varying : Bool :=
 
 /-- The accuracy-driven reader selects feasible grids and retains the actual signed terms. -/
 private def varyingFromRequest : Bool :=
-  let ⟨grid, _, paid⟩ := readVarying request
-  let observed := paid.val
+  let reading := readVarying request
+  let grid := reading.grid
+  let observed := reading.samples
   match List.ofFn observed.cornerComponent with
   | [outside, hole] => decide (grid.depth ≤ 3 ∧ 0 < observed.curvature ∧
       observed.geodesic < 0 ∧ 0 < outside ∧ hole < 0)
@@ -61,7 +62,7 @@ private def compareMetrics : Bool :=
     let comparison := Observation.Request.ofPositive (1 / 16) (by decide +kernel)
     let ⟨euclidean, varying⟩ := native.compareMetrics (charts.checked paid)
       Metric.euclidean Metric.euclideanAdmission Metric.varying Metric.varyingAdmission comparison
-    decide (euclidean.2.2.val.curvature = 0 ∧ 0 < varying.val.2.2.val.curvature ∧
+    decide (euclidean.samples.curvature = 0 ∧ 0 < varying.val.samples.curvature ∧
       (euclidean.total - varying.val.total) ^ 2 < comparison.targetSq)
   | _ => false
 
@@ -69,7 +70,7 @@ private def compareMetrics : Bool :=
 private def originalWinding : Bool :=
   match region.tryReadPeriod 0 Metric.euclidean 0 request with
   | ⟨.ready _ _ native, ⟨_, .certified _, reading⟩⟩ =>
-    let observed := reading.2.2.val
+    let observed := reading.samples
     decide (native.componentCharges = [1, -1] ∧ observed.curvature = 0 ∧
       observed.geodesic = 0 ∧ observed.corners = 0)
   | _ => false

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Preparation
-public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Inspection.SharedFace
+import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Inspection.SharedFace
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Interval.Bisection.Bracket.Map
 import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Fiber.Polynomial

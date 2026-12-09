@@ -24,7 +24,7 @@ import Purelib.Topology.Mesh.RetracingWords
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.SewingRetraction
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WindowRootTransport
-import Purelib.Topology.Surface.Boundary.PolarizedWordArea
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
@@ -56,7 +56,7 @@ open Purelib.Data.List
 
 open Purelib.Topology.Surface.Sewing.SewingRetraction (wordValue wordValue_append wordValue_reverse)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearIdentity.BilinearPolarization
-open Purelib.Topology.Surface.Boundary.PolarizedWordArea.BilinearPolarization
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea.BilinearPolarization
 
 open Purelib.Data.Gaussian.Basic.Canonical
 
@@ -247,10 +247,10 @@ theorem based_paired_area (sheet : Fin 2)
         SewingRetraction.wordValue first other) from rfl, Gaussian.Basic.conj_add]
     apply congrArg₂ Path.BoundaryRibbon.area <;> ring1
   have identity := expanded.trans distribute
-  rw [Surface.Boundary.PolarizedWordArea.BilinearPolarization.extract_wordArea_mix,
-    Surface.Boundary.PolarizedWordArea.BilinearPolarization.extract_wordArea_mix,
-    Surface.Boundary.PolarizedWordArea.BilinearPolarization.extract_wordArea_mix,
-    Surface.Boundary.PolarizedWordArea.BilinearPolarization.extract_wordArea_mix, crossed] at identity
+  rw [Paired.PolarizedWordArea.BilinearPolarization.extract_wordArea_mix,
+    Paired.PolarizedWordArea.BilinearPolarization.extract_wordArea_mix,
+    Paired.PolarizedWordArea.BilinearPolarization.extract_wordArea_mix,
+    Paired.PolarizedWordArea.BilinearPolarization.extract_wordArea_mix, crossed] at identity
   exact identity
 
 end

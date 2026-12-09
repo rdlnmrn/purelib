@@ -33,7 +33,7 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Plane.Point.Determinant
 import Purelib.Polynomial.Multivariate.Rational.Bounds
 import Purelib.LinearAlgebra.Coordinates2.Matrix.RationalFunctions
-public import Purelib.Geometry.Surfaces.Triangulation.Turning.Expression.Path
+import Purelib.Geometry.Surfaces.Triangulation.Turning.Expression.Path
 
 /-! # Original normalization preparations
 
@@ -436,24 +436,101 @@ theorem previous_original (occurrence : Corner owner) :
     (coordinates : StripCoordinates common segments matrices) : Type _ :=
   DependentVector (StripAt common segments coordinates)
 
-/-- A retained normalization chain is the dependent tuple of its original stage banks.
+set_option genInjectivity false in
+/-- Retained corner normalization basis, inverse, matrix, coordinate, Horner and corner-preparation banks. -/
+structure CornerPreparations where
+  /-- The original certified two-ray basis bank. -/
+  bases : Bases common segments
+  /-- The original certified inverse bank from its same retained basis owner. -/
+  inverses : Inverses common segments bases
+  /-- The original certified normalization matrices from the same source/basis/inverse owners. -/
+  matrices : Matrices common segments bases inverses
+  /-- The original normalization coefficient bank from the same retained matrix/ray owners. -/
+  coordinates : Coordinates common segments bases inverses matrices
+  /-- The original horizontal Horner bank without evaluating its coefficient producer. -/
+  horizontal : Bounds common segments coordinates 0
+  /-- The original vertical Horner bank without evaluating its coefficient producer. -/
+  vertical : Bounds common segments coordinates 1
+  /-- The complete original corner preparations at their retained polynomial and Horner indices. -/
+  corners : Corners common segments coordinates horizontal vertical
+
+set_option genInjectivity false in
+/-- Retained scalar-strip factor, matrix, equal-ray coordinate and leaf-preparation banks. -/
+structure StripPreparations where
+  /-- The original positive inverse-length factors from the same source samples. -/
+  factors : Factors common segments
+  /-- The original certified scalar matrices from the same cached factor bank. -/
+  stripMatrices : StripMatrices common segments factors
+  /-- The original equal-ray coordinate bank from the same cached scalar matrices. -/
+  stripCoordinates : StripCoordinates common segments stripMatrices
+  /-- The complete original scalar-strip leaves and their canonical vertices without reconstruction. -/
+  strips : Strips common segments stripCoordinates
+
+set_option genInjectivity false in
+/-- A retained normalization chain is the nominal record of its original stage banks.
 
 No new certificate record replaces any stage. Each exact field type retains
 its original source/endpoint/cache parents, and the last two grid families
 remain the existing corner Prepared and scalar-strip LeafData owners.
 -/
-@[expose] def Preparations : Type _ :=
-  (bases : Bases common segments) ×
-  (inverses : Inverses common segments bases) ×
-  (matrices : Matrices common segments bases inverses) ×
-  (coordinates : Coordinates common segments bases inverses matrices) ×
-  (horizontal : Bounds common segments coordinates 0) ×
-  (vertical : Bounds common segments coordinates 1) ×
-  Corners common segments coordinates horizontal vertical ×
-  (factors : Factors common segments) ×
-  (stripMatrices : StripMatrices common segments factors) ×
-  (stripCoordinates : StripCoordinates common segments stripMatrices) ×
-  Strips common segments stripCoordinates
+structure Preparations where
+  /-- The retained corner normalization basis, matrix, coordinate, Horner and corner-preparation banks. -/
+  corner : CornerPreparations common segments
+  /-- The retained scalar-strip factor, matrix, coordinate and leaf-preparation banks. -/
+  strip : StripPreparations common segments
+
+namespace Preparations
+
+variable {common segments}
+
+/-- The original certified two-ray basis bank. -/
+abbrev bases (actual : Preparations common segments) : Bases common segments :=
+  actual.corner.bases
+
+/-- The original certified inverse bank from its same retained basis owner. -/
+abbrev inverses (actual : Preparations common segments) : Inverses common segments actual.bases :=
+  actual.corner.inverses
+
+/-- The original certified normalization matrices from the same source/basis/inverse owners. -/
+abbrev matrices (actual : Preparations common segments) : Matrices common segments actual.bases actual.inverses :=
+  actual.corner.matrices
+
+/-- The original normalization coefficient bank from the same retained matrix/ray owners. -/
+abbrev coordinates (actual : Preparations common segments) :
+    Coordinates common segments actual.bases actual.inverses actual.matrices :=
+  actual.corner.coordinates
+
+/-- The original horizontal Horner bank without evaluating its coefficient producer. -/
+abbrev horizontal (actual : Preparations common segments) : Bounds common segments actual.coordinates 0 :=
+  actual.corner.horizontal
+
+/-- The original vertical Horner bank without evaluating its coefficient producer. -/
+abbrev vertical (actual : Preparations common segments) : Bounds common segments actual.coordinates 1 :=
+  actual.corner.vertical
+
+/-- The complete original corner preparations at their retained polynomial and Horner indices. -/
+abbrev corners (actual : Preparations common segments) :
+    Corners common segments actual.coordinates actual.horizontal actual.vertical :=
+  actual.corner.corners
+
+/-- The original positive inverse-length factors from the same source samples. -/
+abbrev factors (actual : Preparations common segments) : Factors common segments :=
+  actual.strip.factors
+
+/-- The original certified scalar matrices from the same cached factor bank. -/
+abbrev stripMatrices (actual : Preparations common segments) : StripMatrices common segments actual.factors :=
+  actual.strip.stripMatrices
+
+/-- The original equal-ray coordinate bank from the same cached scalar matrices. -/
+abbrev stripCoordinates (actual : Preparations common segments) :
+    StripCoordinates common segments actual.stripMatrices :=
+  actual.strip.stripCoordinates
+
+/-- The complete original scalar-strip leaves and their canonical vertices without reconstruction. -/
+abbrev strips (actual : Preparations common segments) : Strips common segments actual.stripCoordinates :=
+  actual.strip.strips
+
+end Preparations
 
 /-- The staged factory accepts optional original entries at their exact already-retained parent banks. -/
 @[expose] def Constructor : Type _ :=
@@ -553,8 +630,8 @@ def ofStages : Constructor common segments :=
       bases.val bases.property factors.val factors.property stripMatrices.val stripMatrices.property
       stripCoordinates.val stripCoordinates.property Box.unit rfl (by decide)
       (stripSaved bases factors stripMatrices stripCoordinates)
-    ⟨bases, inverses, matrices, coordinates, horizontal, vertical, corners,
-      factors, stripMatrices, stripCoordinates, strips⟩
+    ⟨⟨bases, inverses, matrices, coordinates, horizontal, vertical, corners⟩,
+      ⟨factors, stripMatrices, stripCoordinates, strips⟩⟩
 
 /-- Adopt a complete original preparation chain, evaluating the staged constructor only when it is absent. -/
 def prepare (saved : Option (Preparations common segments)) : Constructor common segments :=
@@ -638,38 +715,38 @@ theorem build_original (saved : Option (Preparations common segments)) :
 theorem build_some (original : Preparations common segments) :
     build common segments (some original) = original := build_original common segments (some original)
 
-/-- Read the original certified two-ray basis bank from the retained dependent chain. -/
-abbrev bases (actual : Preparations common segments) := actual.1
+/-- Read the original certified two-ray basis bank from the retained nominal record. -/
+abbrev bases (actual : Preparations common segments) := Preparations.bases actual
 
 /-- Read the original certified inverse bank from its same retained basis owner. -/
-abbrev inverses (actual : Preparations common segments) := actual.2.1
+abbrev inverses (actual : Preparations common segments) := Preparations.inverses actual
 
 /-- Read the original certified normalization matrices from the same source/basis/inverse owners. -/
-abbrev matrices (actual : Preparations common segments) := actual.2.2.1
+abbrev matrices (actual : Preparations common segments) := Preparations.matrices actual
 
 /-- Read the original normalization coefficient bank from the same retained matrix/ray owners. -/
-abbrev coordinates (actual : Preparations common segments) := actual.2.2.2.1
+abbrev coordinates (actual : Preparations common segments) := Preparations.coordinates actual
 
 /-- Read the original horizontal Horner bank without evaluating its coefficient producer. -/
-abbrev horizontal (actual : Preparations common segments) := actual.2.2.2.2.1
+abbrev horizontal (actual : Preparations common segments) := Preparations.horizontal actual
 
 /-- Read the original vertical Horner bank without evaluating its coefficient producer. -/
-abbrev vertical (actual : Preparations common segments) := actual.2.2.2.2.2.1
+abbrev vertical (actual : Preparations common segments) := Preparations.vertical actual
 
 /-- Read the complete original corner preparations at their retained polynomial and Horner indices. -/
-abbrev corners (actual : Preparations common segments) := actual.2.2.2.2.2.2.1
+abbrev corners (actual : Preparations common segments) := Preparations.corners actual
 
 /-- Read the original positive inverse-length factors from the same source samples. -/
-abbrev factors (actual : Preparations common segments) := actual.2.2.2.2.2.2.2.1
+abbrev factors (actual : Preparations common segments) := Preparations.factors actual
 
 /-- Read the original certified scalar matrices from the same cached factor bank. -/
-abbrev stripMatrices (actual : Preparations common segments) := actual.2.2.2.2.2.2.2.2.1
+abbrev stripMatrices (actual : Preparations common segments) := Preparations.stripMatrices actual
 
 /-- Read the original equal-ray coordinate bank from the same cached scalar matrices. -/
-abbrev stripCoordinates (actual : Preparations common segments) := actual.2.2.2.2.2.2.2.2.2.1
+abbrev stripCoordinates (actual : Preparations common segments) := Preparations.stripCoordinates actual
 
 /-- Read the complete original scalar-strip leaves and their canonical vertices without reconstruction. -/
-abbrev strips (actual : Preparations common segments) := actual.2.2.2.2.2.2.2.2.2.2
+abbrev strips (actual : Preparations common segments) := Preparations.strips actual
 
 end Normalization
 

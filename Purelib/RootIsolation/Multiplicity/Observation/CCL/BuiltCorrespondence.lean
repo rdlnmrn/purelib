@@ -1,7 +1,7 @@
 module
 
 public import Purelib.RootIsolation.Multiplicity.Observation.CCL.Correspondence
-public import Purelib.RootIsolation.FTA.Squarefree.Build.Support
+import Purelib.RootIsolation.FTA.Squarefree.Build.Support
 public import Purelib.RootIsolation.Multiplicity.Family.Build
 
 /-!

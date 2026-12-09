@@ -3,6 +3,7 @@ module
 import Purelib.Polynomial.Dense.Gaussian.Degree
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
+import Purelib.Algebra.Group.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Power
 import Purelib.Data.Rat.Fraction.Cast.Order
@@ -536,5 +537,115 @@ public theorem symmetric_radial_dominance_margin
         Gaussian.Norm.Basic.normSq ((Coefficients.Tail.lowerTermsPolynomial p).eval z) := by
           ring1
   exact lowerReadback ▸ upperReadback ▸ translated
+
+section Exterior
+
+open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Data.Gaussian.Norm.Basic (normSq normSq_nonneg normSq_neg)
+open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
+
+/-- The original large-square dominance margin remains valid at every larger quadrance.
+
+The actual point supplies the radial variable in the finite lower-tail
+bound. Its powers dominate those at the original coefficient radius, so
+no upper radius or square-root selection is required.
+-/
+public theorem exterior_radial_dominance_margin
+    {p : CoefficientPolynomial} (degreePositive : 0 < p.natDegree)
+    {z : Canonical}
+    (outside : RootRadius.denseLargeSquareRadius p ^ 2 ≤ normSq z) :
+    largeSquareDominanceMargin p ≤
+      normSq ((Coefficients.LeadingSplit.leadingMonomial p).eval z) -
+        normSq ((Coefficients.Tail.lowerTermsPolynomial p).eval z) := by
+  let radiusSq := RootRadius.denseLargeSquareRadius p ^ 2
+  let radialSq := normSq z
+  have radiusNonnegative : 0 ≤ radiusSq := Arithmetic.pow_nonneg_direct
+    (RootRadius.denseLargeSquareRadius_pos p).le 2
+  have oneLeRadius : (1 : Fraction.Rational) ≤ radiusSq := by
+    have powered := Arithmetic.pow_le_pow_direct (by decide : (0 : Fraction.Rational) ≤ 1)
+      (RootRadius.one_le_denseLargeSquareRadius p) 2
+    rewrite [one_pow] at powered
+    exact powered
+  have radialNonnegative : 0 ≤ radialSq := normSq_nonneg z
+  have oneLeRadial : (1 : Fraction.Rational) ≤ radialSq := oneLeRadius.trans outside
+  have twice : radialSq ≤ 2 * radialSq := by
+    calc
+      radialSq = radialSq + 0 := by ring1
+      _ ≤ radialSq + radialSq := Arithmetic.add_le_add_direct (Fraction.Order.Basic.le_refl _) radialNonnegative
+      _ = 2 * radialSq := by ring1
+  have tailBound := normSq_lowerTermsPolynomial_eval_le degreePositive (z := z) (radialSq := radialSq) twice oneLeRadial
+  have leadingBound := normSq_leadingMonomial_eval_lower degreePositive (z := z) (radialSq := radialSq)
+    radialNonnegative (Fraction.Order.Basic.le_refl radialSq)
+  have gapPositive : 0 < normSq p.leadingCoeff * radiusSq -
+      RootRadius.denseLowerCoefficientWeight p := Arithmetic.sub_pos_direct
+    (denseLowerCoefficientWeight_lt_leading_radiusSq degreePositive)
+  have powers := Arithmetic.pow_le_pow_direct radiusNonnegative outside (p.natDegree - 1)
+  have marginBound : largeSquareDominanceMargin p ≤
+      (normSq p.leadingCoeff * radiusSq - RootRadius.denseLowerCoefficientWeight p) *
+        radialSq ^ (p.natDegree - 1) :=
+    Arithmetic.mul_le_mul_of_nonneg_left_direct powers gapPositive.le
+  have leadingRadial := Arithmetic.mul_le_mul_of_nonneg_left_direct outside
+    (normSq_nonneg p.leadingCoeff)
+  have leadingScaled := Arithmetic.mul_le_mul_of_nonneg_right_direct leadingRadial
+    (Arithmetic.pow_nonneg_direct radialNonnegative (p.natDegree - 1))
+  have degreeIdentity : p.natDegree - 1 + 1 = p.natDegree := by omega0
+  have sumBound : largeSquareDominanceMargin p +
+      normSq ((Coefficients.Tail.lowerTermsPolynomial p).eval z) ≤
+      normSq ((Coefficients.LeadingSplit.leadingMonomial p).eval z) := by
+    calc
+      largeSquareDominanceMargin p +
+          normSq ((Coefficients.Tail.lowerTermsPolynomial p).eval z) ≤
+        (normSq p.leadingCoeff * radiusSq - RootRadius.denseLowerCoefficientWeight p) *
+          radialSq ^ (p.natDegree - 1) + RootRadius.denseLowerCoefficientWeight p *
+            radialSq ^ (p.natDegree - 1) := Arithmetic.add_le_add_direct marginBound tailBound
+      _ = (normSq p.leadingCoeff * radiusSq) * radialSq ^ (p.natDegree - 1) := by ring1
+      _ ≤ (normSq p.leadingCoeff * radialSq) * radialSq ^ (p.natDegree - 1) := leadingScaled
+      _ = normSq p.leadingCoeff * (radialSq ^ (p.natDegree - 1) * radialSq) := by ring1
+      _ = normSq p.leadingCoeff * radialSq ^ (p.natDegree - 1 + 1) :=
+        congrArg (normSq p.leadingCoeff * ·) (pow_succ radialSq (p.natDegree - 1)).symm
+      _ = normSq p.leadingCoeff * radialSq ^ p.natDegree :=
+        congrArg (fun index => normSq p.leadingCoeff * radialSq ^ index) degreeIdentity
+      _ ≤ normSq ((Coefficients.LeadingSplit.leadingMonomial p).eval z) := leadingBound
+  have translated := Arithmetic.add_le_add_right_direct sumBound
+    (-normSq ((Coefficients.Tail.lowerTermsPolynomial p).eval z))
+  have leftRead : (largeSquareDominanceMargin p +
+      normSq ((Coefficients.Tail.lowerTermsPolynomial p).eval z)) +
+      -normSq ((Coefficients.Tail.lowerTermsPolynomial p).eval z) =
+      largeSquareDominanceMargin p := by ring1
+  have rightRead : normSq ((Coefficients.LeadingSplit.leadingMonomial p).eval z) +
+      -normSq ((Coefficients.Tail.lowerTermsPolynomial p).eval z) =
+      normSq ((Coefficients.LeadingSplit.leadingMonomial p).eval z) -
+        normSq ((Coefficients.Tail.lowerTermsPolynomial p).eval z) := by ring1
+  exact leftRead.symm.trans_le (translated.trans_eq rightRead)
+
+/-- A polynomial of positive degree is nonzero at every point beyond its computed coefficient radius.
+
+The original leading/tail split and positive exterior quadrance gap rule
+out a zero sum. The statement includes the actual degree-one polynomial;
+no root enumeration or auxiliary curve is constructed.
+-/
+public theorem exterior_eval_ne_zero
+    {p : CoefficientPolynomial} (degreePositive : 0 < p.natDegree)
+    {point : Canonical}
+    (outside : RootRadius.denseLargeSquareRadius p ^ 2 ≤ normSq point) :
+    p.eval point ≠ 0 := by
+  intro zero
+  let leading := (Coefficients.LeadingSplit.leadingMonomial p).eval point
+  let lower := (Coefficients.Tail.lowerTermsPolynomial p).eval point
+  have sumZero : leading + lower = 0 :=
+    (Coefficients.LeadingSplit.leadingMonomial_add_lowerTerms_eval degreePositive point).trans zero
+  have lowerRead : lower = -leading :=
+    (Algebra.Group.add_sub_cancel_left leading lower).symm.trans
+      ((congrArg (fun value : Canonical => value - leading) sumZero).trans
+        (Gaussian.Basic.zero_sub leading))
+  have norms : normSq lower = normSq leading :=
+    (congrArg normSq lowerRead).trans (normSq_neg leading)
+  have gap := exterior_radial_dominance_margin degreePositive outside
+  have strict : normSq lower < normSq leading :=
+    Arithmetic.lt_of_sub_pos_direct ((largeSquareDominanceMargin_pos degreePositive).trans_le gap)
+  rewrite [norms] at strict
+  exact strict.2 (Fraction.Order.Basic.le_refl _)
+
+end Exterior
 
 end Purelib.Polynomial.Dense.Gaussian.Bounds.LeadingDominance

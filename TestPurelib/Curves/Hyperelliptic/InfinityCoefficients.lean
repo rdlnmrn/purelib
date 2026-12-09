@@ -118,10 +118,10 @@ private def checkMovingEvenColumn : IO Unit := do
   -- With u = x + 1, two lowerings modulo 2u^4 - 4 give (395 + 33u²)/64 before the scale 1/4.
   if coordinates 0 != ⟨107 / 64, 0⟩ || coordinates index != ⟨33 / 256, 0⟩ then
     throw (IO.userError "second derivative basis coordinates")
-  let chain := reduced.1.1
+  let chain := reduced.1.chain
   if chain.specifications.map (fun entry => entry.1.denominatorPairs) != [1, 0] then
     throw (IO.userError "second derivative primitive orders")
-  let degreeDerivative := reduced.1.2.1.val.specification.differential
+  let degreeDerivative := reduced.1.degree.specification.differential
   let curveValue := movingEvenFibre.val.polynomial.eval 1
   let exactTerm := degreeDerivative.scale * degreeDerivative.numerator.eval 1 * curveValue ^ 2 +
     chain.exactCoefficient 1 * curveValue

@@ -328,7 +328,8 @@ private def circleReading (reverse : Bool) (depth : Nat := 4) (curved : Bool := 
     let fixed := Request.ofPositive 256 (by decide +kernel)
     let .inconclusive limited _ := closed.checkFiniteEuler uniformCover total samePeriod region fixed | none
     let measured := polygon.fee +
-      (overlap.densityRetag + overlap.keptDeficit + overlap.discardedExcess + overlap.mixedDiscrepancy) +
+      (overlap.densityRetag + overlap.branches.keptDeficit + overlap.branches.discardedExcess +
+        overlap.branches.mixedDiscrepancy) +
       (connection.connectorFee + connection.polygonFee) + (angularPaid.retagValue + 256) +
       uniform.enclosure.width + total.terminalGeodesic
     let tolerance := Fraction.abs measured + 1
@@ -342,7 +343,8 @@ private def circleReading (reverse : Bool) (depth : Nat := 4) (curved : Bool := 
     pure (decide (failed.map Fin.val = [1, 0, 31, 28] ∧
       polygon.nominalArea < 0 ∧ connection.connectorFee > 0 ∧ 0 < connection.polygonFee ∧
       compared.radius = limited.radius ∧ compared.radius ≤ measured ∧
-      0 < overlap.densityRetag + overlap.keptDeficit + overlap.discardedExcess + overlap.mixedDiscrepancy ∧
+      0 < overlap.densityRetag + overlap.branches.keptDeficit + overlap.branches.discardedExcess +
+        overlap.branches.mixedDiscrepancy ∧
       region.triangles.mesh.triangulation.eulerCharacteristic = 1))
   else pure true
   let angleCheck :=

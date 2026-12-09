@@ -5,6 +5,8 @@ public import Purelib.Geometry.Rational.Polygon.Vertical.Chart.Square.Period
 public import Purelib.Geometry.Rational.Polygon.Vertical.Chart.Square.Prepare
 public import Purelib.Approximation.Gaussian.Observation.Transcript
 import Purelib.Approximation.Rational.Request.Square
+import Purelib.Data.List.Map
+import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Rat.Linear
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Geometry.Plane.Metric.Turning.Period.Budget
@@ -35,13 +37,8 @@ open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod
 variable {loops : List (List (Point Rational))} {region : Region loops} {metric : Field} {metricDepth : Nat}
 
 set_option genInjectivity false in
-/-- The checked original polygon, its selected metric and its original exterior jet bank.
-
-The actual square metric inspections and exact vertex fan checks are kept
-with the original boundary data. The physical expressions are derived
-once from the same caller-selected metric.
--/
-structure PeriodSources (region : Region loops) (metric : Field) (metricDepth : Nat) where
+/-- Retained square metric checks, physical admissions and vertex link winding checks for a polygon region. -/
+structure PeriodChecks (region : Region loops) (metric : Field) (metricDepth : Nat) where
   /-- The retained producer on the original square domains. -/
   metricProducer : region.surface.SquareMetricTest metric metricDepth
   /-- The actual results of that producer on the original generated square domains. -/
@@ -55,6 +52,17 @@ structure PeriodSources (region : Region loops) (metric : Field) (metricDepth : 
   winding : region.WindingCheck
   /-- Every original closed or exterior fan paid its geometry checks. -/
   windingPaid : winding.fans.Accepted
+
+set_option genInjectivity false in
+/-- The checked original polygon, its selected metric and its original exterior jet bank.
+
+The actual square metric inspections and exact vertex fan checks are kept
+with the original boundary data. The physical expressions are derived
+once from the same caller-selected metric.
+-/
+structure PeriodSources (region : Region loops) (metric : Field) (metricDepth : Nat) where
+  /-- Retained square metric checks, physical admissions and vertex link winding checks. -/
+  checks : PeriodChecks region metric metricDepth
   /-- The selected metric's partial expressions. -/
   partials : Field.Expressions metric
   /-- Its connection from the same retained partials. -/
@@ -68,6 +76,36 @@ structure PeriodSources (region : Region loops) (metric : Field) (metricDepth : 
 
 namespace PeriodSources
 
+/-- The retained producer on the original square domains. -/
+abbrev metricProducer (sources : PeriodSources region metric metricDepth) :
+    region.surface.SquareMetricTest metric metricDepth :=
+  sources.checks.metricProducer
+
+/-- The actual results of that producer on the original generated square domains. -/
+abbrev inspection (sources : PeriodSources region metric metricDepth) :
+    region.surface.SquareMetricInspection metric metricDepth sources.metricProducer :=
+  sources.checks.inspection
+
+/-- Each retained cell check certified the original selected metric. -/
+theorem metricPaid (sources : PeriodSources region metric metricDepth) :
+    sources.inspection.Certified :=
+  sources.checks.metricPaid
+
+/-- The actual physical square floor bank supplied by the selected producer. -/
+abbrev physicalAdmissions (sources : PeriodSources region metric metricDepth) :
+    (cell : Triangles.Surface.SquareCell region.triangles) →
+      metric.Admission (region.surface.squareImage cell) :=
+  sources.checks.physicalAdmissions
+
+/-- The original polygon's link winding checks. -/
+abbrev winding (sources : PeriodSources region metric metricDepth) : region.WindingCheck :=
+  sources.checks.winding
+
+/-- Every original closed or exterior fan paid its geometry checks. -/
+theorem windingPaid (sources : PeriodSources region metric metricDepth) :
+    sources.winding.fans.Accepted :=
+  sources.checks.windingPaid
+
 /-- Combine one original successful metric producer with its physical admissions and original checked winding. -/
 @[noinline] private def ofAccepted (region : Region loops) (metric : Field) (metricDepth : Nat)
     (producer : region.surface.SquareMetricTest metric metricDepth)
@@ -78,7 +116,7 @@ namespace PeriodSources
     (gaussian : Option (Curvature.ConstantGaussian metric)) : PeriodSources region metric metricDepth :=
   let partials := Field.Expressions.ofMetric metric
   let connection := Connection.Expressions.ofPartials partials
-  ⟨producer, inspection, paid, admissions, winding, wound, partials, connection,
+  ⟨⟨producer, inspection, paid, admissions, winding, wound⟩, partials, connection,
     Curvature.Expressions.ofConnection connection, Triangles.Surface.SquareBoundaryJets.ofSurface region.surface,
     gaussian⟩
 
@@ -96,6 +134,81 @@ def admission (sources : PeriodSources region metric metricDepth)
   sources.physicalAdmissions cell
 
 end PeriodSources
+
+set_option genInjectivity false in
+/-- The specification equalities retained by `PeriodTotals`. -/
+structure PeriodTotalsLaws (sources : PeriodSources region metric metricDepth) (grid clock : Quadrature)
+    (area smooth connection corners : Rational) : Prop where
+  /-- Its readback to the original native area tags. -/
+  area_eq : area = region.surface.readSquareCurvature sources.curvature grid clock
+  /-- Its readback to the original boundary clocks. -/
+  smooth_eq : smooth = sources.jets.smooth sources.connection grid clock
+  /-- The connection part comes from the same original boundary clocks. -/
+  connection_eq : connection = sources.jets.readConnection sources.connection grid clock
+  /-- The signed corner readback uses the same retained original boundary rays. -/
+  corners_eq : corners = sources.jets.corners metric grid clock
+
+set_option genInjectivity false in
+/-- The four cached signed scalar totals of an original polygon at one auxiliary and native grid pair. -/
+structure PeriodTotals (sources : PeriodSources region metric metricDepth) (grid clock : Quadrature) where
+  /-- The signed curvature sum in the exact generated charts. -/
+  area : Rational
+  /-- The signed smooth geodesic curvature from the original half-side jets. -/
+  smooth : Rational
+  /-- The original actual exterior connection term in the Green fold. -/
+  connection : Rational
+  /-- The signed turning contributions at the original exterior vertices. -/
+  corners : Rational
+  /-- The retained specification equalities for the four signed period totals. -/
+  laws : PeriodTotalsLaws sources grid clock area smooth connection corners
+
+namespace PeriodTotals
+
+/-- Its readback to the original native area tags. -/
+theorem area_eq {sources : PeriodSources region metric metricDepth} {grid clock : Quadrature}
+    (s : PeriodTotals sources grid clock) :
+    s.area = region.surface.readSquareCurvature sources.curvature grid clock :=
+  s.laws.area_eq
+
+/-- Its readback to the original boundary clocks. -/
+theorem smooth_eq {sources : PeriodSources region metric metricDepth} {grid clock : Quadrature}
+    (s : PeriodTotals sources grid clock) :
+    s.smooth = sources.jets.smooth sources.connection grid clock :=
+  s.laws.smooth_eq
+
+/-- The connection part comes from the same original boundary clocks. -/
+theorem connection_eq {sources : PeriodSources region metric metricDepth} {grid clock : Quadrature}
+    (s : PeriodTotals sources grid clock) :
+    s.connection = sources.jets.readConnection sources.connection grid clock :=
+  s.laws.connection_eq
+
+/-- The signed corner readback uses the same retained original boundary rays. -/
+theorem corners_eq {sources : PeriodSources region metric metricDepth} {grid clock : Quadrature}
+    (s : PeriodTotals sources grid clock) :
+    s.corners = sources.jets.corners metric grid clock :=
+  s.laws.corners_eq
+
+end PeriodTotals
+
+set_option genInjectivity false in
+/-- Cached per-slot smooth geodesic and corner turning tables for one boundary observation. -/
+structure PeriodSlots (sources : PeriodSources region metric metricDepth) (grid clock : Quadrature) where
+  /-- Cached per-slot smooth geodesic contributions, computed once alongside `smooth` and `connection`. -/
+  smooth : Array Rational
+  /-- The cached smooth slot table covers every boundary slot. -/
+  smooth_size : smooth.size = region.triangles.mesh.triangulation.boundary.length
+  /-- Each cached smooth entry matches `smoothAt` at its slot. -/
+  smooth_get : ∀ slot : Fin region.triangles.mesh.triangulation.boundary.length,
+    smooth[slot.val]'(Nat.lt_of_lt_of_eq slot.isLt smooth_size.symm) =
+      sources.jets.smoothAt sources.connection grid clock slot
+  /-- Cached per-slot corner turning contributions, computed once alongside `corners`. -/
+  corner : Array Rational
+  /-- The cached corner slot table covers every boundary slot. -/
+  corner_size : corner.size = region.triangles.mesh.triangulation.boundary.length
+  /-- Each cached corner entry matches `cornerAt` at its slot. -/
+  corner_get : ∀ slot : Fin region.triangles.mesh.triangulation.boundary.length,
+    corner[slot.val]'(Nat.lt_of_lt_of_eq slot.isLt corner_size.symm) =
+      sources.jets.cornerAt metric grid clock slot
 
 set_option genInjectivity false in
 /-- The actual signed period readings of an original accepted polygon at the given two finite depths.
@@ -118,39 +231,117 @@ structure PeriodObservation (sources : PeriodSources region metric metricDepth)
   period : Rational
   /-- The stored denominator comes from the same auxiliary quarter period. -/
   period_eq : period = grid.fullTurnDenominator
-  /-- The signed curvature sum in the exact generated charts. -/
-  area : Rational
-  /-- Its readback to the original native area tags. -/
-  area_eq : area = region.surface.readSquareCurvature sources.curvature grid clock
-  /-- The signed smooth geodesic curvature from the original half-side jets. -/
-  smooth : Rational
-  /-- Its readback to the original boundary clocks. -/
-  smooth_eq : smooth = sources.jets.smooth sources.connection grid clock
-  /-- The original actual exterior connection term in the Green fold. -/
-  connection : Rational
-  /-- The connection part comes from the same original boundary clocks. -/
-  connection_eq : connection = sources.jets.readConnection sources.connection grid clock
-  /-- The signed turning contributions at the original exterior vertices. -/
-  corners : Rational
-  /-- The signed corner readback uses the same retained original boundary rays. -/
-  corners_eq : corners = sources.jets.corners metric grid clock
+  /-- The four cached signed scalar curvature, smooth, connection and corner totals. -/
+  totals : PeriodTotals sources grid clock
+  /-- The cached per-slot smooth geodesic and corner turning tables. -/
+  slots : PeriodSlots sources grid clock
 
 namespace PeriodObservation
 
 variable {sources : PeriodSources region metric metricDepth} {periodDepth nativeDepth : Nat}
+
+/-- Indexed readback into a mapped list without `propext`. -/
+private theorem getElem_map_direct {Alpha Beta : Type} (f : Alpha → Beta) :
+    ∀ (xs : List Alpha) (i : Nat) (h : i < (xs.map f).length) (h' : i < xs.length),
+      (xs.map f)[i]'h = f (xs[i]'h')
+  | [], _, h, _ => False.elim (Nat.not_lt_zero _ h)
+  | _ :: _, 0, _, _ => rfl
+  | _ :: xs, i + 1, h, h' =>
+      getElem_map_direct f xs i (Nat.lt_of_succ_lt_succ h) (Nat.lt_of_succ_lt_succ h')
+
+/-- Read the original signed terms reusing a precomputed certified curvature area.
+
+Each boundary slot is sampled once for `(smoothAt, connectionAt)` and once for `cornerAt`,
+caching per-slot readings in arrays so downstream grouped reads incur no recomputation.
+-/
+@[expose, noinline] def observeFromWithArea (sources : PeriodSources region metric metricDepth)
+    (grid clock : Quadrature) (periodDepth nativeDepth : Nat)
+    (gridDepth : grid.depth = periodDepth) (clockDepth : clock.depth = nativeDepth)
+    (area : Rational)
+    (areaEq : area = region.surface.readSquareCurvatureOfAdmissions sources.curvature sources.admission
+      sources.constantGaussian grid clock) :
+    PeriodObservation sources periodDepth nativeDepth :=
+  let pairFn := fun slot => sources.jets.smoothAndConnectionAt sources.connection grid clock slot
+  let pairList := List.ofFn pairFn
+  let smoothList := pairList.map Prod.fst
+  let connList := pairList.map Prod.snd
+  let smoothSlots := smoothList.toArray
+  let connSlots := connList.toArray
+  let cornerFn := fun slot => sources.jets.cornerAt metric grid clock slot
+  let cornerList := List.ofFn cornerFn
+  let cornerSlots := cornerList.toArray
+  have smoothSize : smoothSlots.size = region.triangles.mesh.triangulation.boundary.length := by
+    change smoothList.length = _
+    rw [Map.length_map]
+    exact OfFn.Basic.length_ofFn
+  have connSize : connSlots.size = region.triangles.mesh.triangulation.boundary.length := by
+    change connList.length = _
+    rw [Map.length_map]
+    exact OfFn.Basic.length_ofFn
+  have cornerSize : cornerSlots.size = region.triangles.mesh.triangulation.boundary.length :=
+    OfFn.Basic.length_ofFn
+  have smoothGet (slot : Fin region.triangles.mesh.triangulation.boundary.length) :
+      smoothSlots[slot.val]'(Nat.lt_of_lt_of_eq slot.isLt smoothSize.symm) =
+        sources.jets.smoothAt sources.connection grid clock slot := by
+    have boundPair : slot.val < pairList.length := by
+      rw [OfFn.Basic.length_ofFn]; exact slot.isLt
+    change (pairList.map Prod.fst)[slot.val]'_ = _
+    rw [getElem_map_direct Prod.fst pairList slot.val _ boundPair, OfFn.Basic.getElem_ofFn pairFn slot boundPair]
+    exact sources.jets.smoothAndConnectionAt_fst sources.connection grid clock slot
+  have connGet (slot : Fin region.triangles.mesh.triangulation.boundary.length) :
+      connSlots[slot.val]'(Nat.lt_of_lt_of_eq slot.isLt connSize.symm) =
+        (sources.jets.smoothAndConnectionAt sources.connection grid clock slot).2 := by
+    have boundPair : slot.val < pairList.length := by
+      rw [OfFn.Basic.length_ofFn]; exact slot.isLt
+    change (pairList.map Prod.snd)[slot.val]'_ = _
+    rw [getElem_map_direct Prod.snd pairList slot.val _ boundPair, OfFn.Basic.getElem_ofFn pairFn slot boundPair]
+  have cornerGet (slot : Fin region.triangles.mesh.triangulation.boundary.length) :
+      cornerSlots[slot.val]'(Nat.lt_of_lt_of_eq slot.isLt cornerSize.symm) =
+        sources.jets.cornerAt metric grid clock slot :=
+    OfFn.Basic.getElem_ofFn cornerFn slot (Nat.lt_of_lt_of_eq slot.isLt cornerSize.symm)
+  let slotList := SquareBoundaryJets.slots region.surface
+  let smooth := (slotList.map fun slot => smoothSlots[slot.val]'(Nat.lt_of_lt_of_eq slot.isLt smoothSize.symm)).sum
+  let connection := (slotList.map fun slot => connSlots[slot.val]'(Nat.lt_of_lt_of_eq slot.isLt connSize.symm)).sum
+  let corners := (slotList.map fun slot => cornerSlots[slot.val]'(Nat.lt_of_lt_of_eq slot.isLt cornerSize.symm)).sum
+  have smoothEq : smooth = sources.jets.smooth sources.connection grid clock := by
+    rw [sources.jets.smooth_eq_sum]
+    exact congrArg List.sum (Map.map_congr_left fun slot _ => smoothGet slot)
+  have connEq : connection = sources.jets.readConnection sources.connection grid clock := by
+    rw [sources.jets.readConnection_eq_sum]
+    exact congrArg List.sum (Map.map_congr_left fun slot _ =>
+      (connGet slot).trans (sources.jets.smoothAndConnectionAt_snd sources.connection grid clock slot))
+  have cornersEq : corners = sources.jets.corners metric grid clock := by
+    rw [sources.jets.corners_eq_sum]
+    exact congrArg List.sum (Map.map_congr_left fun slot _ => cornerGet slot)
+  ⟨grid, gridDepth, clock, clockDepth, grid.fullTurnDenominator, rfl,
+    ⟨area, smooth, connection, corners, by exact
+      { area_eq := areaEq.trans (region.surface.readSquareCurvatureOfAdmissions_eq sources.curvature sources.admission
+          sources.constantGaussian grid clock)
+        smooth_eq := smoothEq
+        connection_eq := connEq
+        corners_eq := cornersEq }⟩,
+    ⟨smoothSlots, smoothSize, smoothGet, cornerSlots, cornerSize, cornerGet⟩⟩
 
 /-- Read the original signed terms using the exact supplied auxiliary and native grids. -/
 @[expose, noinline] def observeFrom (sources : PeriodSources region metric metricDepth)
     (grid clock : Quadrature) (periodDepth nativeDepth : Nat)
     (gridDepth : grid.depth = periodDepth) (clockDepth : clock.depth = nativeDepth) :
     PeriodObservation sources periodDepth nativeDepth :=
-  ⟨grid, gridDepth, clock, clockDepth, grid.fullTurnDenominator, rfl,
-    region.surface.readSquareCurvatureOfAdmissions sources.curvature sources.admission sources.constantGaussian
-      grid clock,
-    region.surface.readSquareCurvatureOfAdmissions_eq sources.curvature sources.admission sources.constantGaussian
-      grid clock,
-    sources.jets.smooth sources.connection grid clock, rfl, sources.jets.readConnection sources.connection grid clock,
-    rfl, sources.jets.corners metric grid clock, rfl⟩
+  observeFromWithArea sources grid clock periodDepth nativeDepth gridDepth clockDepth
+    (region.surface.readSquareCurvatureOfAdmissions sources.curvature sources.admission
+      sources.constantGaussian grid clock) rfl
+
+/-- Supplying a certified precomputed area yields the exact same observation as `observeFrom`. -/
+theorem observeFromWithArea_eq (sources : PeriodSources region metric metricDepth)
+    (grid clock : Quadrature) (periodDepth nativeDepth : Nat)
+    (gridDepth : grid.depth = periodDepth) (clockDepth : clock.depth = nativeDepth)
+    (area : Rational)
+    (areaEq : area = region.surface.readSquareCurvatureOfAdmissions sources.curvature sources.admission
+      sources.constantGaussian grid clock) :
+    observeFromWithArea sources grid clock periodDepth nativeDepth gridDepth clockDepth area areaEq =
+      observeFrom sources grid clock periodDepth nativeDepth gridDepth clockDepth := by
+  cases areaEq
+  rfl
 
 /-- Observe the original signed terms once on the two supplied ordinary finite subdivisions. -/
 @[noinline] def observe (sources : PeriodSources region metric metricDepth)
@@ -161,35 +352,57 @@ variable {sources : PeriodSources region metric metricDepth} {periodDepth native
 
 /-- The actual normalized sum of the three signed readings, in full-turn units. -/
 @[expose] def total (observed : PeriodObservation sources periodDepth nativeDepth) : Rational :=
-  (observed.area + observed.smooth + observed.corners) / observed.period
+  (observed.totals.area + observed.totals.smooth + observed.totals.corners) / observed.period
 
 /-- The signed original chart curvature in the retained full-turn units. -/
 def areaInTurns (observed : PeriodObservation sources periodDepth nativeDepth) : Rational :=
-  observed.area / observed.period
+  observed.totals.area / observed.period
 
 /-- The smooth geodesic contribution of one original directed boundary slot in the retained full-turn units. -/
 @[expose] def smoothAtInTurns (observed : PeriodObservation sources periodDepth nativeDepth)
     (slot : Fin region.triangles.mesh.triangulation.boundary.length) : Rational :=
-  sources.jets.smoothAt sources.connection observed.grid observed.clock slot / observed.period
+  observed.slots.smooth[slot.val]'(Nat.lt_of_lt_of_eq slot.isLt observed.slots.smooth_size.symm) / observed.period
+
+/-- The cached smooth slot reading agrees with direct `smoothAt` evaluation. -/
+theorem smoothAtInTurns_eq (observed : PeriodObservation sources periodDepth nativeDepth)
+    (slot : Fin region.triangles.mesh.triangulation.boundary.length) :
+    observed.smoothAtInTurns slot =
+      sources.jets.smoothAt sources.connection observed.grid observed.clock slot / observed.period :=
+  congrArg (fun raw => raw / observed.period) (observed.slots.smooth_get slot)
 
 /-- The signed original turn after one directed boundary slot in the retained full-turn units. -/
 @[expose] def cornerAtInTurns (observed : PeriodObservation sources periodDepth nativeDepth)
     (slot : Fin region.triangles.mesh.triangulation.boundary.length) : Rational :=
-  sources.jets.cornerAt metric observed.grid observed.clock slot / observed.period
+  observed.slots.corner[slot.val]'(Nat.lt_of_lt_of_eq slot.isLt observed.slots.corner_size.symm) / observed.period
+
+/-- The cached corner slot reading agrees with direct `cornerAt` evaluation. -/
+theorem cornerAtInTurns_eq (observed : PeriodObservation sources periodDepth nativeDepth)
+    (slot : Fin region.triangles.mesh.triangulation.boundary.length) :
+    observed.cornerAtInTurns slot =
+      sources.jets.cornerAt metric observed.grid observed.clock slot / observed.period :=
+  congrArg (fun raw => raw / observed.period) (observed.slots.corner_get slot)
 
 /-- Summing the normalized slot contributions reproduces the original normalized smooth boundary total. -/
 theorem smoothAtInTurns_sum (observed : PeriodObservation sources periodDepth nativeDepth) :
     ((SquareBoundaryJets.slots region.surface).map observed.smoothAtInTurns).sum =
-      observed.smooth / observed.period := by
-  rw [observed.smooth_eq, sources.jets.smooth_eq_sum, Fraction.Field.div_eq_mul_inv_direct]
+      observed.totals.smooth / observed.period := by
+  have hMap : (SquareBoundaryJets.slots region.surface).map observed.smoothAtInTurns =
+      (SquareBoundaryJets.slots region.surface).map (fun slot =>
+        sources.jets.smoothAt sources.connection observed.grid observed.clock slot / observed.period) :=
+    Map.map_congr_left fun slot _ => observed.smoothAtInTurns_eq slot
+  rw [hMap, observed.totals.smooth_eq, sources.jets.smooth_eq_sum, Fraction.Field.div_eq_mul_inv_direct]
   exact Rat.Linear.sum_mul_right
     (sources.jets.smoothAt sources.connection observed.grid observed.clock) (observed.period⁻¹) _
 
 /-- Summing the normalized vertex contributions reproduces the original normalized corner total. -/
 theorem cornerAtInTurns_sum (observed : PeriodObservation sources periodDepth nativeDepth) :
     ((SquareBoundaryJets.slots region.surface).map observed.cornerAtInTurns).sum =
-      observed.corners / observed.period := by
-  rw [observed.corners_eq, sources.jets.corners_eq_sum, Fraction.Field.div_eq_mul_inv_direct]
+      observed.totals.corners / observed.period := by
+  have hMap : (SquareBoundaryJets.slots region.surface).map observed.cornerAtInTurns =
+      (SquareBoundaryJets.slots region.surface).map (fun slot =>
+        sources.jets.cornerAt metric observed.grid observed.clock slot / observed.period) :=
+    Map.map_congr_left fun slot _ => observed.cornerAtInTurns_eq slot
+  rw [hMap, observed.totals.corners_eq, sources.jets.corners_eq_sum, Fraction.Field.div_eq_mul_inv_direct]
   exact Rat.Linear.sum_mul_right
     (sources.jets.cornerAt metric observed.grid observed.clock) (observed.period⁻¹) _
 
@@ -215,7 +428,7 @@ theorem smoothAtInTurns_add_reverse_eq {otherLoops : List (List (Point Rational)
     first.smoothAtInTurns before + last.smoothAtInTurns after =
       ((1 / 2 : Rational) ^ first.clock.depth * ((initial 0 + terminal 0) - (initial 1 + terminal 1))) /
         first.period := by
-  dsimp only [smoothAtInTurns]
+  rw [first.smoothAtInTurns_eq before, last.smoothAtInTurns_eq after]
   have samePeriod : last.period = first.period :=
     last.period_eq.trans ((congrArg Quadrature.fullTurnDenominator sharedGrid.symm).trans first.period_eq.symm)
   rw [← sharedGrid, ← sharedClock, samePeriod]
@@ -232,11 +445,11 @@ theorem smoothAtInTurns_add_reverse_eq {otherLoops : List (List (Point Rational)
 
 /-- The absolute raw Green discrepancy of these exact area and connection observations. -/
 @[expose] def greenResidual (observed : PeriodObservation sources periodDepth nativeDepth) : Rational :=
-  Fraction.abs (observed.area + observed.connection)
+  Fraction.abs (observed.totals.area + observed.totals.connection)
 
 /-- The raw discrepancy against independently counted Euler turns after removing the same connection. -/
 @[expose] def windingResidual (observed : PeriodObservation sources periodDepth nativeDepth) : Rational :=
-  Fraction.abs (observed.smooth - observed.connection + observed.corners -
+  Fraction.abs (observed.totals.smooth - observed.totals.connection + observed.totals.corners -
     (region.triangles.mesh.triangulation.eulerCharacteristic : Rational) * observed.period)
 
 /-- The exact Green discrepancy has the original cell and actual paired seam bound. -/
@@ -247,7 +460,8 @@ theorem green_bound (observed : PeriodObservation sources periodDepth nativeDept
       observed.grid observed.clock + (1 / 2 : Rational) ^ observed.clock.depth *
       Fraction.abs (region.surface.readSquareSeamCorrection sources.curvature observed.grid) := by
   unfold greenResidual
-  rw [observed.area_eq, observed.connection_eq, sources.jets.readConnection_eq sources.curvature sources.admission]
+  rw [observed.totals.area_eq, observed.totals.connection_eq,
+    sources.jets.readConnection_eq sources.curvature sources.admission]
   exact region.surface.readSquareCurvature_add_exterior_le charts
     sources.curvature sources.admission observed.grid observed.clock
 
@@ -256,8 +470,9 @@ theorem paid (observed : PeriodObservation sources periodDepth nativeDepth) (req
     (green : observed.greenResidual ≤ Square.pairTarget 4 1 request.targetSq)
     (winding : observed.windingResidual ≤ Square.pairTarget 4 1 request.targetSq) :
     (observed.total - (region.triangles.mesh.triangulation.eulerCharacteristic : Rational)) ^ 2 < request.targetSq :=
-  paidPeriodEuler observed.area observed.smooth observed.corners (observed.smooth - observed.connection)
-    observed.connection observed.period (region.triangles.mesh.triangulation.eulerCharacteristic : Rational)
+  paidPeriodEuler observed.totals.area observed.totals.smooth observed.totals.corners
+    (observed.totals.smooth - observed.totals.connection)
+    observed.totals.connection observed.period (region.triangles.mesh.triangulation.eulerCharacteristic : Rational)
     4 request.targetSq (by decide +kernel) (observed.grid.four_le_fullTurnDenominator.trans_eq observed.period_eq.symm)
     request.positive (by ring1) green winding
 

@@ -4,7 +4,7 @@ public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Transfer.RadialOve
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Transfer.RadialFaceDifferential
 import Purelib.Geometry.Surfaces.Triangulation.AffineCut
 import Purelib.Geometry.Surfaces.Triangulation.AffineCut.Central
-public import Purelib.Geometry.Triangles.BoxRefinement.Halfspaces
+import Purelib.Geometry.Triangles.BoxRefinement.Halfspaces
 import Purelib.Geometry.Triangles.AffineCut.Levels
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Rat.Fraction.Field

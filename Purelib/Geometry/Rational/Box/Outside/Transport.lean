@@ -3,7 +3,7 @@ module
 public import Purelib.Geometry.Rational.Box.Outside
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Field
-public import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
 /-!

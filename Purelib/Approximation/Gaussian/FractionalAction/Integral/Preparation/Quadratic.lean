@@ -4,10 +4,10 @@ public import Purelib.Algebra.Quadratic.Pair.Affine
 public import Purelib.Algebra.Quadratic.Pair.Gaussian.Realization.Sidecar
 public import Purelib.Approximation.Gaussian.Affine.Integral
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.Basic
-public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Homogeneous
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Homogeneous
 import Purelib.Approximation.Gaussian.Division.Prepared.Equivalence
 import Purelib.LinearAlgebra.Matrix.Inverse.Right
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!
@@ -31,7 +31,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Division
 open Purelib.Approximation.Gaussian.Affine
-open Purelib.Riemann.Integration.LegendreModularMonodromy
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
   (fractionalDenominator)
 open Purelib.LinearAlgebra.Matrix.Basic (IntegralMatrix)
 open Purelib.LinearAlgebra.Matrix.Inverse
@@ -68,35 +68,81 @@ theorem affineSidecar_value (input : Realization.Sidecar realization tau)
   rfl
 
 set_option genInjectivity false in
-/-- One actual integral row with its original input, coordinate cache, norm observations and prepared presentation. -/
-structure RowObservation (input : Realization.Sidecar realization tau) (constant coefficient : Int) where
-  /-- The complete original input sidecar and its actual cached interpretation. -/
-  source : Realization.Sidecar realization tau
+/-- Original-input, coefficient, nonvanishing and preparation laws for one integral row observation. -/
+structure RowObservationLaws (input : Realization.Sidecar realization tau) (constant coefficient : Int)
+    (source : Realization.Sidecar realization tau) (constantValue coefficientValue : Int)
+    (row : Realization.Sidecar realization (Integral.affine constant coefficient tau))
+    (observation : Prepared.Factor.Observation row.retained.channel
+      (realization.denote row.retained.value.conjugate) (realization.coefficient row.retained.value.norm))
+    (prepared : Prepared (Integral.affine constant coefficient tau)) : Prop where
   /-- The retained input is the actual original source. -/
   source_eq : source = input
-  /-- The actual requested constant coefficient as executable data. -/
-  constantValue : Int
   /-- The retained constant is the original request's coefficient. -/
   constant_eq : constantValue = constant
-  /-- The actual requested generator coefficient as executable data. -/
-  coefficientValue : Int
   /-- The retained generator coefficient is the original request's coefficient. -/
   coefficient_eq : coefficientValue = coefficient
-  /-- The actual original row channel with admitted coordinate evidence. -/
-  row : Realization.Sidecar realization (Integral.affine constant coefficient tau)
   /-- The row uses the actual requested integers and the same original input coordinates. -/
   value_eq : row.value = Pair.affine (constant : Rational) (coefficient : Rational) input.value
   /-- The actual cached pair channel is nonzero. -/
   nonzero : row.retained.value ≠ 0
+  /-- Preparation consumes this exact cached observation and original-channel comparison. -/
+  prepared_eq : prepared = observation.prepare.transport (NamedEquivalent.symm row.equivalent)
+
+set_option genInjectivity false in
+/-- One actual integral row with its original input, coordinate cache, norm observations and prepared presentation. -/
+structure RowObservation (input : Realization.Sidecar realization tau) (constant coefficient : Int) where
+  /-- The complete original input sidecar and its actual cached interpretation. -/
+  source : Realization.Sidecar realization tau
+  /-- The actual requested constant coefficient as executable data. -/
+  constantValue : Int
+  /-- The actual requested generator coefficient as executable data. -/
+  coefficientValue : Int
+  /-- The actual original row channel with admitted coordinate evidence. -/
+  row : Realization.Sidecar realization (Integral.affine constant coefficient tau)
   /-- The finite norm-factor observations at that same actual cached row channel. -/
   observation : Prepared.Factor.Observation row.retained.channel
     (realization.denote row.retained.value.conjugate) (realization.coefficient row.retained.value.norm)
   /-- The original row's prepared presentation, reusing those same finite observations. -/
   prepared : Prepared (Integral.affine constant coefficient tau)
-  /-- Preparation consumes this exact cached observation and original-channel comparison. -/
-  prepared_eq : prepared = observation.prepare.transport (NamedEquivalent.symm row.equivalent)
+  /-- Original-input, coefficient, nonvanishing and preparation laws for this row observation. -/
+  laws : RowObservationLaws input constant coefficient source constantValue coefficientValue row observation prepared
 
 constructive_injectivity RowObservation
+
+namespace RowObservation
+
+variable {input : Realization.Sidecar realization tau} {constant coefficient : Int}
+
+/-- The retained input is the actual original source. -/
+theorem source_eq (observed : RowObservation input constant coefficient) : observed.source = input :=
+  observed.laws.source_eq
+
+/-- The retained constant is the original request's coefficient. -/
+theorem constant_eq (observed : RowObservation input constant coefficient) :
+    observed.constantValue = constant :=
+  observed.laws.constant_eq
+
+/-- The retained generator coefficient is the original request's coefficient. -/
+theorem coefficient_eq (observed : RowObservation input constant coefficient) :
+    observed.coefficientValue = coefficient :=
+  observed.laws.coefficient_eq
+
+/-- The row uses the actual requested integers and the same original input coordinates. -/
+theorem value_eq (observed : RowObservation input constant coefficient) :
+    observed.row.value = Pair.affine (constant : Rational) (coefficient : Rational) input.value :=
+  observed.laws.value_eq
+
+/-- The actual cached pair channel is nonzero. -/
+theorem nonzero (observed : RowObservation input constant coefficient) :
+    observed.row.retained.value ≠ 0 :=
+  observed.laws.nonzero
+
+/-- Preparation consumes this exact cached observation and original-channel comparison. -/
+theorem prepared_eq (observed : RowObservation input constant coefficient) :
+    observed.prepared = observed.observation.prepare.transport (NamedEquivalent.symm observed.row.equivalent) :=
+  observed.laws.prepared_eq
+
+end RowObservation
 
 /-- Compute finite preparation for one nonzero integral row at the same original admitted irrational input. -/
 @[noinline, nospecialize] def observeRow (input : Realization.Sidecar realization tau)
@@ -112,7 +158,20 @@ constructive_injectivity RowObservation
     exact Pair.affine_ne_zero_integer input.value generator_ne constant coefficient row_ne actual
   let observation := row.retained.observe nonzero
   let prepared := observation.prepare.transport (NamedEquivalent.symm row.equivalent)
-  exact ⟨input, rfl, constant, rfl, coefficient, rfl, row, value_eq, nonzero, observation, prepared, rfl⟩
+  exact
+    { source := input
+      constantValue := constant
+      coefficientValue := coefficient
+      row := row
+      observation := observation
+      prepared := prepared
+      laws :=
+        { source_eq := rfl
+          constant_eq := rfl
+          coefficient_eq := rfl
+          value_eq := value_eq
+          nonzero := nonzero
+          prepared_eq := rfl } }
 
 /-- The exact existing right-inverse certificate type for an original matrix request. -/
 @[expose] def InverseData (matrix : IntegralMatrix) : Type := Right.RightInverse matrix

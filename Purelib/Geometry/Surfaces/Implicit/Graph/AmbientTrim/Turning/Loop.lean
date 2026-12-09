@@ -127,10 +127,15 @@ public def ofDiscovery (seen : bank.Discovery seed table) : Option (Cycle seen) 
 
 variable {seen : bank.Discovery seed table} (geometry : Cycle seen) (grid : Quadrature)
 
+set_option genInjectivity false in
 /-- Carry the actual signed result of one original arc at the selected loop resolution. -/
-public abbrev Row (clockDepth rootDepth : Nat) :=
-  Σ arc : (Σ cell : ClipCell (ambientTrimPolynomial height normal ambient) source, ContactPiece cell depth),
-    ContactArcReading height grid arc.2 clockDepth rootDepth
+public structure Row (clockDepth rootDepth : Nat) where
+  /-- The original ambient-trim clip cell carrying this contact arc. -/
+  cell : ClipCell (ambientTrimPolynomial height normal ambient) source
+  /-- The actual directed contact piece on that cell. -/
+  piece : ContactPiece cell depth
+  /-- The retained root-clock schedule and reading on that contact piece. -/
+  reading : ContactArcReading height grid piece clockDepth rootDepth
 
 set_option genInjectivity false in
 /-- The original loop's ordered arc attempts, with both numerical resolutions explicitly retained. -/
@@ -139,11 +144,11 @@ public structure Reading (clockDepth rootDepth : Nat) where
   rows : List (Row (height := height) (normal := normal) (ambient := ambient)
     (source := source) (depth := depth) grid clockDepth rootDepth)
   /-- The ordered attempts come from the actual discovered word. -/
-  rows_eq : rows = geometry.word.map (fun arc => ⟨arc, readContactArc height grid arc.2 clockDepth rootDepth⟩)
+  rows_eq : rows = geometry.word.map (fun arc => ⟨arc.1, arc.2, readContactArc height grid arc.2 clockDepth rootDepth⟩)
 
 /-- Read each original directed arc in the same loop order under one period grid. -/
 public def read (clockDepth rootDepth : Nat) : Reading geometry grid clockDepth rootDepth :=
-  ⟨geometry.word.map (fun arc => ⟨arc, readContactArc height grid arc.2 clockDepth rootDepth⟩), rfl⟩
+  ⟨geometry.word.map (fun arc => ⟨arc.1, arc.2, readContactArc height grid arc.2 clockDepth rootDepth⟩), rfl⟩
 
 namespace Reading
 
@@ -154,7 +159,7 @@ private def sumRows : List (Row (height := height) (normal := normal) (ambient :
     (source := source) (depth := depth) grid clockDepth rootDepth) → Option (Rational × Bounds)
   | [] => some (0, constant 0)
   | row :: tail => do
-    let first ← row.2.result
+    let first ← row.reading.result
     let last ← sumRows tail
     pure (first.1 + last.1, add first.2 last.2)
 
@@ -168,7 +173,7 @@ private theorem sumRows_contains : ∀ (rows : List (Row (height := height) (nor
     exact ⟨le_rfl, le_rfl⟩
   | row :: tail, value, enclosure, actual => by
     dsimp only [sumRows] at actual
-    cases first : row.2.result with
+    cases first : row.reading.result with
     | none => rw [first] at actual; cases actual
     | some pair =>
       rw [first] at actual
@@ -177,7 +182,7 @@ private theorem sumRows_contains : ∀ (rows : List (Row (height := height) (nor
       | some rest =>
         rw [last] at actual
         have same := Option.some.inj actual
-        have paid := add_contains _ _ (row.2.result_contains first) (sumRows_contains tail _ _ last)
+        have paid := add_contains _ _ (row.reading.result_contains first) (sumRows_contains tail _ _ last)
         cases same
         exact paid
 
@@ -190,7 +195,7 @@ public theorem result_contains {value : Rational} {enclosure : Bounds}
   sumRows_contains saved.rows value enclosure actual
 
 /-- Count the retained numerical root attempts in the original ordered loop. -/
-public def sampleCount : Nat := (saved.rows.map fun row => row.2.sampleCount).sum
+public def sampleCount : Nat := (saved.rows.map fun row => row.reading.sampleCount).sum
 
 /-- The exact discrepancy of two completed finite schedules is bounded in their common rational envelope. -/
 public theorem sub_le {lastClock lastRoot : Nat} (last : Reading geometry grid lastClock lastRoot)

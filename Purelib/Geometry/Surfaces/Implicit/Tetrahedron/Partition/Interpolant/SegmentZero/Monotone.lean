@@ -7,7 +7,7 @@ import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Data.Rat.List.Minimum
+public import Purelib.Data.Rat.List.Minimum
 import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.FaceValueRange
 import Purelib.Polynomial.Geometry.Grid.AxisWalks
 import Purelib.Tactic.Ring

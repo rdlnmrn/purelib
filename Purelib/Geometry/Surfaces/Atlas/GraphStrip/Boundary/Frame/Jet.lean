@@ -91,7 +91,7 @@ public theorem tangent_of_domains (saved : Image metric density positionMap sour
   have jet := Matrix.RationalFunctions.derivative_eval_compose matrix (environment positionMap)
     (environment point) (environment base) coordinatesDefined coordinateRead matrixDefined 0
   rw [← along_original, ← saved.coefficients_eq, Point.environment_zero, Point.environment_one] at jet
-  let imageMap := RationalMap.matrixAction saved.coefficients saved.action.1.val
+  let imageMap := RationalMap.matrixAction saved.coefficients saved.action.coordinates.val
   have tangent := saved.action.tangent source.differential (RationalMap.FirstDerivatives.ofMap imageMap)
     (RationalMap.FirstDerivatives.ofMap_equations imageMap) time curveDefined composedDefined
   rw [jet, composedRead] at tangent
@@ -196,7 +196,7 @@ public theorem turningCoefficient_of_curve_domains (framed : Image metric densit
       ring1
     · rfl
   have positionActual : framed.direction.position 1 time = point := by
-    change framed.action.2.1.curve.point time =
+    change framed.action.horizontal.curve.point time =
       (⟨(transform actualMatrix velocity).x, (transform actualMatrix velocity).y⟩ : Canonical) at positionRead
     rw [matrixRead] at positionRead
     apply Pair.ext
@@ -217,7 +217,6 @@ public theorem turningCoefficient_of_curve_domains (framed : Image metric densit
     · exact (congrArg Point.x tangentRead)
     · exact (congrArg Point.y tangentRead).trans (by dsimp only [transform, tangent]; ring1)
   rw [Prepared.turningCoefficient_unit, positionActual, tangentActual]
-
 
 end Image
 

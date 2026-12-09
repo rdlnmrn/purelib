@@ -238,6 +238,24 @@ are transported along the supplied comparison.
   exact Gaussian.denote_transport id target generator equivalent source.value
 
 set_option genInjectivity false in
+/-- Caching equalities linking the retained source, factor polynomial, evaluated factor, scaled target and output. -/
+structure Denotation.ScalingLaws {original : Expression radicand} {point : Canonical} {generator : CoherentNamed}
+    (source : Denotation original point generator) (factor : Coefficients)
+    (retainedSource : Denotation original point generator) (retainedFactor : Coefficients)
+    (factorValue : Canonical) (target : Denotation (original.scale factor) point generator)
+    (output : CoherentNamed) : Prop where
+  /-- The retained source belongs to this exact scaling input. -/
+  retainedSource_eq : retainedSource = source
+  /-- The factor is this exact original scaling input. -/
+  retainedFactor_eq : retainedFactor = factor
+  /-- The cached factor uses the original retained polynomial and coordinate. -/
+  factorValue_eq : factorValue = retainedFactor.eval point
+  /-- The target consumes the cached factor and original cached pair. -/
+  target_value_eq : target.value = Pair.scale factorValue retainedSource.value
+  /-- The product consumes the cached factor and original retained source channel. -/
+  output_eq : output = CoherentNamed.mul (Coherence.exact factorValue) retainedSource.channel
+
+set_option genInjectivity false in
 /-- A cached polynomial scaling of one original denotation at its retained coordinate and generator.
 
 The factor is evaluated once. Its actual pair multiplication, interpreted
@@ -248,28 +266,54 @@ structure Denotation.Scaling {original : Expression radicand} {point : Canonical
     (source : Denotation original point generator) (factor : Coefficients) where
   /-- The original denotation retained for the scaling operation. -/
   retainedSource : Denotation original point generator
-  /-- The retained source belongs to this exact scaling input. -/
-  retainedSource_eq : retainedSource = source
   /-- The retained original polynomial factor. -/
   retainedFactor : Coefficients
-  /-- The factor is this exact original scaling input. -/
-  retainedFactor_eq : retainedFactor = factor
   /-- The factor's one cached readback at the original coordinate. -/
   factorValue : Canonical
-  /-- The cached factor uses the original retained polynomial and coordinate. -/
-  factorValue_eq : factorValue = retainedFactor.eval point
   /-- The cached exact scaled pair and its interpreted channel at the original generator. -/
   target : Denotation (original.scale factor) point generator
-  /-- The target consumes the cached factor and original cached pair. -/
-  target_value_eq : target.value = Pair.scale factorValue retainedSource.value
   /-- The cached numerical scalar product of the same original channel and factor. -/
   output : CoherentNamed
-  /-- The product consumes the cached factor and original retained source channel. -/
-  output_eq : output = CoherentNamed.mul (Coherence.exact factorValue) retainedSource.channel
   /-- The actual scalar product realizes the exact scaled coefficients at the same retained generator. -/
   equivalent : NamedEquivalent output.name target.channel.name
+  /-- Caching equalities linking the retained source, factor, target and numerical output. -/
+  laws : Denotation.ScalingLaws source factor retainedSource retainedFactor factorValue target output
 
 constructive_injectivity Denotation.Scaling
+
+namespace Denotation.Scaling
+
+/-- The retained source belongs to this exact scaling input. -/
+theorem retainedSource_eq {original : Expression radicand} {point : Canonical} {generator : CoherentNamed}
+    {source : Denotation original point generator} {factor : Coefficients} (scaling : source.Scaling factor) :
+    scaling.retainedSource = source :=
+  scaling.laws.retainedSource_eq
+
+/-- The factor is this exact original scaling input. -/
+theorem retainedFactor_eq {original : Expression radicand} {point : Canonical} {generator : CoherentNamed}
+    {source : Denotation original point generator} {factor : Coefficients} (scaling : source.Scaling factor) :
+    scaling.retainedFactor = factor :=
+  scaling.laws.retainedFactor_eq
+
+/-- The cached factor uses the original retained polynomial and coordinate. -/
+theorem factorValue_eq {original : Expression radicand} {point : Canonical} {generator : CoherentNamed}
+    {source : Denotation original point generator} {factor : Coefficients} (scaling : source.Scaling factor) :
+    scaling.factorValue = scaling.retainedFactor.eval point :=
+  scaling.laws.factorValue_eq
+
+/-- The target consumes the cached factor and original cached pair. -/
+theorem target_value_eq {original : Expression radicand} {point : Canonical} {generator : CoherentNamed}
+    {source : Denotation original point generator} {factor : Coefficients} (scaling : source.Scaling factor) :
+    scaling.target.value = Pair.scale scaling.factorValue scaling.retainedSource.value :=
+  scaling.laws.target_value_eq
+
+/-- The product consumes the cached factor and original retained source channel. -/
+theorem output_eq {original : Expression radicand} {point : Canonical} {generator : CoherentNamed}
+    {source : Denotation original point generator} {factor : Coefficients} (scaling : source.Scaling factor) :
+    scaling.output = CoherentNamed.mul (Coherence.exact scaling.factorValue) scaling.retainedSource.channel :=
+  scaling.laws.output_eq
+
+end Denotation.Scaling
 
 /-- Compute one scaling while reusing the original cached coefficient table and pair readback. -/
 @[expose] def Denotation.scale {original : Expression radicand} {point : Canonical} {generator : CoherentNamed}
@@ -284,7 +328,19 @@ constructive_injectivity Denotation.Scaling
         rewrite [Expression.evaluate_scale, source.value_eq]
         rfl, channel, rfl⟩
   let output := CoherentNamed.mul (Coherence.exact factorValue) source.channel
-  refine ⟨source, rfl, factor, rfl, factorValue, rfl, target, rfl, output, rfl, ?_⟩
+  refine
+    { retainedSource := source
+      retainedFactor := factor
+      factorValue := factorValue
+      target := target
+      output := output
+      equivalent := ?_
+      laws :=
+        { retainedSource_eq := rfl
+          retainedFactor_eq := rfl
+          factorValue_eq := rfl
+          target_value_eq := rfl
+          output_eq := rfl } }
   change NamedEquivalent (CoherentNamed.mul (Coherence.exact factorValue) source.channel).name channel.name
   rewrite [source.channel_eq]
   exact Gaussian.denote_scale id (fun _ _ => rfl) generator factorValue source.value
@@ -373,6 +429,25 @@ identity is read back only after the source and norm guards have passed. -/
   exact NamedEquivalent.trans comparison unit
 
 set_option genInjectivity false in
+/-- Guard and caching equalities linking the retained source, attempt, preparation and reciprocal output. -/
+structure ReciprocalLaws {original : Expression radicand} {point : Canonical} {generator : CoherentNamed}
+    (source : Denotation original point generator) (attempt : Inverse original)
+    (retainedSource : Denotation original point generator) (retainedAttempt : Inverse original)
+    (target : Denotation attempt.expression point generator)
+    (observation : Prepared.Factor.Observation source.channel target.channel 1)
+    (prepared : Prepared source.channel) (output : CoherentNamed) : Prop where
+  /-- The cached source is the original input denotation. -/
+  retainedSource_eq : retainedSource = source
+  /-- The cached attempt is the original input computation. -/
+  retainedAttempt_eq : retainedAttempt = attempt
+  /-- The source denominator and cached norm both satisfy their actual guards. -/
+  admitted : attempt.Admitted point
+  /-- Preparation consumes the cached factor observation. -/
+  prepared_eq : prepared = observation.prepare
+  /-- The output is the quotient by the same prepared source channel. -/
+  output_eq : output = prepared.quotient (Coherence.exact 1)
+
+set_option genInjectivity false in
 /-- Actual numerical inversion through the retained original source and algebraic norm attempt.
 
 The target denotation, factor observation, prepared denominator and quotient
@@ -382,30 +457,61 @@ structure Reciprocal {original : Expression radicand} {point : Canonical} {gener
     (source : Denotation original point generator) (attempt : Inverse original) where
   /-- The full original source denotation retained for execution. -/
   retainedSource : Denotation original point generator
-  /-- The cached source is the original input denotation. -/
-  retainedSource_eq : retainedSource = source
   /-- The full original inverse coefficient attempt. -/
   retainedAttempt : Inverse original
-  /-- The cached attempt is the original input computation. -/
-  retainedAttempt_eq : retainedAttempt = attempt
-  /-- The source denominator and cached norm both satisfy their actual guards. -/
-  admitted : attempt.Admitted point
   /-- The inverse expression's exact readback and channel at the same original generator. -/
   target : Denotation attempt.expression point generator
   /-- A finite source-factor observation obtained from the exact unit product. -/
   observation : Prepared.Factor.Observation source.channel target.channel 1
   /-- The cached preparation of the exact retained source channel. -/
   prepared : Prepared source.channel
-  /-- Preparation consumes the cached factor observation. -/
-  prepared_eq : prepared = observation.prepare
   /-- The actual cached reciprocal program using the prepared source. -/
   output : CoherentNamed
-  /-- The output is the quotient by the same prepared source channel. -/
-  output_eq : output = prepared.quotient (Coherence.exact 1)
   /-- The actual numerical reciprocal realizes the original guarded inverse coefficients. -/
   equivalent : NamedEquivalent output.name target.channel.name
+  /-- Guard and caching equalities linking the retained source, attempt, preparation and output. -/
+  laws : ReciprocalLaws source attempt retainedSource retainedAttempt target observation prepared output
 
 constructive_injectivity Reciprocal
+
+namespace Reciprocal
+
+/-- The cached source is the original input denotation. -/
+theorem retainedSource_eq {original : Expression radicand} {point : Canonical} {generator : CoherentNamed}
+    {source : Denotation original point generator} {attempt : Inverse original}
+    (reciprocal : Reciprocal source attempt) :
+    reciprocal.retainedSource = source :=
+  reciprocal.laws.retainedSource_eq
+
+/-- The cached attempt is the original input computation. -/
+theorem retainedAttempt_eq {original : Expression radicand} {point : Canonical} {generator : CoherentNamed}
+    {source : Denotation original point generator} {attempt : Inverse original}
+    (reciprocal : Reciprocal source attempt) :
+    reciprocal.retainedAttempt = attempt :=
+  reciprocal.laws.retainedAttempt_eq
+
+/-- The source denominator and cached norm both satisfy their actual guards. -/
+theorem admitted {original : Expression radicand} {point : Canonical} {generator : CoherentNamed}
+    {source : Denotation original point generator} {attempt : Inverse original}
+    (reciprocal : Reciprocal source attempt) :
+    attempt.Admitted point :=
+  reciprocal.laws.admitted
+
+/-- Preparation consumes the cached factor observation. -/
+theorem prepared_eq {original : Expression radicand} {point : Canonical} {generator : CoherentNamed}
+    {source : Denotation original point generator} {attempt : Inverse original}
+    (reciprocal : Reciprocal source attempt) :
+    reciprocal.prepared = reciprocal.observation.prepare :=
+  reciprocal.laws.prepared_eq
+
+/-- The output is the quotient by the same prepared source channel. -/
+theorem output_eq {original : Expression radicand} {point : Canonical} {generator : CoherentNamed}
+    {source : Denotation original point generator} {attempt : Inverse original}
+    (reciprocal : Reciprocal source attempt) :
+    reciprocal.output = reciprocal.prepared.quotient (Coherence.exact 1) :=
+  reciprocal.laws.output_eq
+
+end Reciprocal
 
 /-- Construct the actual reciprocal while consuming the source's cached readback and generator.
 
@@ -421,17 +527,18 @@ and the resulting division program. -/
   let prepared := observation.prepare
   let output := prepared.quotient (Coherence.exact 1)
   { retainedSource := source
-    retainedSource_eq := rfl
     retainedAttempt := attempt
-    retainedAttempt_eq := rfl
-    admitted := admitted
     target := target
     observation := observation
     prepared := prepared
-    prepared_eq := rfl
     output := output
-    output_eq := rfl
-    equivalent := prepared.reciprocal_equivalent_of_product target.channel product }
+    equivalent := prepared.reciprocal_equivalent_of_product target.channel product
+    laws :=
+      { retainedSource_eq := rfl
+        retainedAttempt_eq := rfl
+        admitted := admitted
+        prepared_eq := rfl
+        output_eq := rfl } }
 
 end Purelib.Algebra.Quadratic.Pair.Polynomial.Expression
 

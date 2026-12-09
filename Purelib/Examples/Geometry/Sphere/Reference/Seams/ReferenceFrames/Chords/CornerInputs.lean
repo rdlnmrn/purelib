@@ -2769,8 +2769,8 @@ private def imageFirstLeaf (quarter : Quadrant) :
 
 /-- Each original horizontal leaf retains its canonical unit-box vertices. -/
 private theorem image_first_vertices (quarter : Quadrant) :
-    (imageFirstLeaf quarter).1 = Grid.vertices Box.unit := by
-  change (imageFirstDirect quarter).1 = Grid.vertices Box.unit
+    (imageFirstLeaf quarter).vertices = Grid.vertices Box.unit := by
+  change (imageFirstDirect quarter).vertices = Grid.vertices Box.unit
   exact Grid.ofCoordinateUpper_vertices (coordinates (imageFirstIndex quarter) 0)
     (coordinates (imageFirstIndex quarter) 1) Box.unit false (1 / 2) (by decide)
     (image_first_pivot quarter) (image_first_upper quarter)
@@ -3037,7 +3037,7 @@ private def imageSecondLeaf (quarter : Quadrant) :
 
 /-- The second-image leaf retains the original canonical box vertices. -/
 private theorem image_second_vertices (quarter : Quadrant) :
-    (imageSecondLeaf quarter).1 = Grid.vertices Box.unit := by
+    (imageSecondLeaf quarter).vertices = Grid.vertices Box.unit := by
   dsimp only [imageSecondLeaf]
   exact Grid.ofCoordinateLowerCenter_vertices (coordinates (imageSecondIndex quarter) 0)
     (coordinates (imageSecondIndex quarter) 1) Box.unit false (imageSecondMargin quarter)

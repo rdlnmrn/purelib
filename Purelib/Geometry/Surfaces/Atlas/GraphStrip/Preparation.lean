@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip
-public import Purelib.Polynomial.Dense.Rational.Sign.Interval.Basic
+import Purelib.Polynomial.Dense.Rational.Sign.Interval.Basic
 public import Purelib.Data.Vector.Dependent
 import Purelib.RationalFunctions.Multivariate.Restriction
 public import Purelib.Polynomial.Ascending.Rational.Dense
@@ -85,6 +85,18 @@ public def orderTable (lowerNum lowerDen upperNum upperDen : CoordinatePolynomia
   (upperNum * lowerDen - lowerNum * upperDen) * (upperDen * lowerDen)
 
 set_option genInjectivity false in
+/-- Restricted dense numerator and denominator tables for one ordinate rational function on the axis. -/
+public structure OrdinateTables (expression : RationalFunction 2) where
+  /-- Original numerator on the axis. -/
+  numerator : CoordinatePolynomial
+  /-- Original denominator on the axis. -/
+  denominator : CoordinatePolynomial
+  /-- Exact original numerator restriction. -/
+  numerator_eq : numerator = Rational.Dense.toDense (expression.numerator.horizontal 0)
+  /-- Exact original denominator restriction. -/
+  denominator_eq : denominator = Rational.Dense.toDense (expression.denominator.horizontal 0)
+
+set_option genInjectivity false in
 /-- Restrict the same original ordinate numerator and denominator expressions to the original axis once.
 
 The four dense tables retain exact equations to the original sparse
@@ -92,26 +104,14 @@ tables. A fifth table clears the sign of the denominator product in the
 graph-order inequality.
 -/
 public structure Tables (strip : GraphStrip) where
-  /-- Original lower numerator on the axis. -/
-  lowerNum : CoordinatePolynomial
-  /-- Original lower denominator on the axis. -/
-  lowerDen : CoordinatePolynomial
-  /-- Original upper numerator on the axis. -/
-  upperNum : CoordinatePolynomial
-  /-- Original upper denominator on the axis. -/
-  upperDen : CoordinatePolynomial
-  /-- Exact original lower numerator restriction. -/
-  lowerNum_eq : lowerNum = Rational.Dense.toDense (strip.lower.numerator.horizontal 0)
-  /-- Exact original lower denominator restriction. -/
-  lowerDen_eq : lowerDen = Rational.Dense.toDense (strip.lower.denominator.horizontal 0)
-  /-- Exact original upper numerator restriction. -/
-  upperNum_eq : upperNum = Rational.Dense.toDense (strip.upper.numerator.horizontal 0)
-  /-- Exact original upper denominator restriction. -/
-  upperDen_eq : upperDen = Rational.Dense.toDense (strip.upper.denominator.horizontal 0)
+  /-- Restricted lower ordinate numerator and denominator tables. -/
+  lower : OrdinateTables strip.lower
+  /-- Restricted upper ordinate numerator and denominator tables. -/
+  upper : OrdinateTables strip.upper
   /-- Original denominator-cleared height table. -/
   height : CoordinatePolynomial
   /-- Exact construction from the four retained tables. -/
-  height_eq : height = orderTable lowerNum lowerDen upperNum upperDen
+  height_eq : height = orderTable lower.numerator lower.denominator upper.numerator upper.denominator
 
 namespace Tables
 
@@ -123,10 +123,42 @@ public def ofStrip (strip : GraphStrip) : Tables strip :=
   let lowerDen := dense lower.denominator
   let upperNum := dense upper.numerator
   let upperDen := dense upper.denominator
-  ⟨lowerNum, lowerDen, upperNum, upperDen, rfl, rfl, rfl, rfl,
+  ⟨⟨lowerNum, lowerDen, rfl, rfl⟩, ⟨upperNum, upperDen, rfl, rfl⟩,
     orderTable lowerNum lowerDen upperNum upperDen, rfl⟩
 
 variable {strip : GraphStrip}
+
+/-- Original lower numerator on the axis. -/
+public abbrev lowerNum (tables : Tables strip) : CoordinatePolynomial := tables.lower.numerator
+
+/-- Original lower denominator on the axis. -/
+public abbrev lowerDen (tables : Tables strip) : CoordinatePolynomial := tables.lower.denominator
+
+/-- Original upper numerator on the axis. -/
+public abbrev upperNum (tables : Tables strip) : CoordinatePolynomial := tables.upper.numerator
+
+/-- Original upper denominator on the axis. -/
+public abbrev upperDen (tables : Tables strip) : CoordinatePolynomial := tables.upper.denominator
+
+/-- Exact original lower numerator restriction. -/
+public theorem lowerNum_eq (tables : Tables strip) :
+    tables.lowerNum = Rational.Dense.toDense (strip.lower.numerator.horizontal 0) :=
+  tables.lower.numerator_eq
+
+/-- Exact original lower denominator restriction. -/
+public theorem lowerDen_eq (tables : Tables strip) :
+    tables.lowerDen = Rational.Dense.toDense (strip.lower.denominator.horizontal 0) :=
+  tables.lower.denominator_eq
+
+/-- Exact original upper numerator restriction. -/
+public theorem upperNum_eq (tables : Tables strip) :
+    tables.upperNum = Rational.Dense.toDense (strip.upper.numerator.horizontal 0) :=
+  tables.upper.numerator_eq
+
+/-- Exact original upper denominator restriction. -/
+public theorem upperDen_eq (tables : Tables strip) :
+    tables.upperDen = Rational.Dense.toDense (strip.upper.denominator.horizontal 0) :=
+  tables.upper.denominator_eq
 
 /-- Select the original polynomial attached to this obligation. -/
 @[expose] public def polynomial (tables : Tables strip) : Obligation → CoordinatePolynomial

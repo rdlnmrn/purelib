@@ -31,7 +31,6 @@ import Purelib.Riemann.Meshes.ShrinkingPuncturedGrid
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshFaceEntries
 

@@ -10,6 +10,7 @@ import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Support and area bounds for a rectangular clip
 
@@ -28,7 +29,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Triangles
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Rational (Box)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open ClippedTriangle
 

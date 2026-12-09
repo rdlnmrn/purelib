@@ -21,7 +21,6 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jac
 import Purelib.Data.Int.Arithmetic
 import Purelib.Geometry.Rational.Polygon.Turning.Realization
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Angular
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 import Purelib.RationalFunctions.Curve.Turning
 import Purelib.RationalFunctions.Curve.Canonical.Line.Segment
@@ -32,12 +31,9 @@ import Purelib.Geometry.Rational.Plane.Turn.Path.Winding
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Data.Vector.Dependent
 import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Plane.Metric.Gram
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate
 import Purelib.Data.List.Path
 import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
-import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Data.Gaussian.Basic

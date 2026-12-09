@@ -11,7 +11,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.Gap
 public import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.GapDecision
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.Zero
 
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Init.Core
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -54,7 +54,7 @@ namespace Purelib.Curves.Legendre.GapTransport
 
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Curves.Legendre.Acquisition.Automatic.Basic (State Ready)
-open Purelib.Riemann.Integration.LegendreModularMonodromy (fractionalDenominator)
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic (fractionalDenominator)
 open Purelib.Data.Rat.Fraction (Rational)
 
 set_option genInjectivity false in
@@ -73,18 +73,18 @@ inspection uses the original cached matrix and search state. -/
 @[expose] def Report (tau : Coherent.CoherentNamed) (word : ThreeStrand.Word) (start : Automatic.Basic.State tau word)
     (gap : Fraction.Rational) (positive : 0 < gap) :=
   Sigma fun inspection : Approximation.Gaussian.Name.Coherent.Refinement.Inspection
-      (LegendreModularMonodromy.fractionalDenominator start.matrix tau)
+      (fractionalDenominator start.matrix tau)
       start.search (gap / 6) (Sixth.requestTarget_positive positive) =>
     OutcomePayload (Automatic.Basic.Ready tau word)
       (Zero.ZeroCandidates
-        (LegendreModularMonodromy.fractionalDenominator start.matrix tau) inspection.retained)
+        (fractionalDenominator start.matrix tau) inspection.retained)
 
 /-- Only the structural gap, not the selected outcome, is an input. The ready output retains the ordinary transport and
 equivalence theorems. -/
 @[expose] def acquire (tau : Coherent.CoherentNamed) (word : ThreeStrand.Word) (start : Automatic.Basic.State tau word)
     (gap : Fraction.Rational) (positive : 0 < gap)
     (certificate : Approximation.Gaussian.Name.Coherent.Refinement.Gap
-      (LegendreModularMonodromy.fractionalDenominator start.matrix tau) start.search gap) :
+      (fractionalDenominator start.matrix tau) start.search gap) :
     Report tau word start gap positive :=
   let report := GapDecision.acquire start.search gap positive certificate
   ⟨report.1, match report.2 with

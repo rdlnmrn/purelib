@@ -76,7 +76,7 @@ variable (joined : Joined left pointEq comparison)
 @[expose] def EndpointReadings {fragments : Nat} {scalarTarget tolerance : Rational} {positive : 0 < tolerance}
     (budgets : FaceScalarBudgets basis fragments scalarTarget domains) (leaf : CroppedLeaf occurrence retained) :=
   (face : leaf.FaceReadings budgets tolerance positive) ×
-    PointReadings face.2.2.1.numerics.anchors face.2.2.1.numerics.offsets
+    PointReadings face.observed.numerics.anchors face.observed.numerics.offsets
       (Preparation.endpointPoints (fragment := fragment))
 
 namespace Joined
@@ -101,23 +101,23 @@ variable {fragments : Nat} {scalarTarget tolerance : Rational} {positive : 0 < t
 variable (budgets : FaceScalarBudgets basis fragments scalarTarget domains)
 variable (leftFace : left.FaceReadings budgets tolerance positive)
 variable (rightFace : right.FaceReadings budgets tolerance positive)
-variable (leftReading : PointReadings leftFace.2.2.1.numerics.anchors leftFace.2.2.1.numerics.offsets
+variable (leftReading : PointReadings leftFace.observed.numerics.anchors leftFace.observed.numerics.offsets
   (Preparation.endpointPoints (fragment := fragment)))
-variable (rightReading : PointReadings rightFace.2.2.1.numerics.anchors rightFace.2.2.1.numerics.offsets
+variable (rightReading : PointReadings rightFace.observed.numerics.anchors rightFace.observed.numerics.offsets
   (Preparation.endpointPoints (fragment := rightFragment)))
 
 include pointEq in
 /-- Both selected old numerical cells contain the actual common endpoint. -/
-theorem covered : Junction.EndInside leftFace.2.2.1.numerics rightFace.2.2.1.numerics leftReading rightReading 1 0
+theorem covered : Junction.EndInside leftFace.observed.numerics rightFace.observed.numerics leftReading rightReading 1 0
     (finish := fragment.last) :=
-  ⟨leftFace.2.2.1.numerics.readingCell_inside leftReading 1 rfl,
-    rightFace.2.2.1.numerics.readingCell_inside rightReading 0 pointEq.symm⟩
+  ⟨leftFace.observed.numerics.readingCell_inside leftReading 1 rfl,
+    rightFace.observed.numerics.readingCell_inside rightReading 0 pointEq.symm⟩
 
 /-- Cache the actual primitive gap on the given joined endpoint readings. -/
 def primitiveGap :=
   Junction.cacheGap left.upper.sample joined.sample (fragment.request_endpoints request).2
     (leftPrimitiveEntry (left := left)) joined.rightPrimitiveEntry joined.joined
-    leftFace.2.2.1.numerics rightFace.2.2.1.numerics leftReading rightReading 1 0 rfl pointEq.symm
+    leftFace.observed.numerics rightFace.observed.numerics leftReading rightReading 1 0 rfl pointEq.symm
     (covered (pointEq := pointEq) budgets leftFace rightFace leftReading rightReading) (finish := fragment.last)
 
 /-- The cached gap is the signed difference of the actual endpoint occurrences. -/

@@ -137,33 +137,42 @@ structure PointOwnership (pointType : Type u) (pointName : pointType → Basic.N
 constructive_injectivity PointOwnership
 
 set_option genInjectivity false in
+/-- Containment and defining bound equalities retained by an endpoint comparison `Data`. -/
+structure DataLaws (comparison : TerminalComparison.Data terminal differential)
+    (coordinates : Overlap cap coordinate reciprocalOwner) (parameter : Gaussian)
+    (inverseUpper productScale coefficientUpper : Coordinate) : Prop where
+  /-- The actual coordinate lies in the retained terminal-neighborhood rectangle. -/
+  inside : terminal.neighborhood.patch.box.Contains coordinate
+  /-- The cached parameter equals the original reciprocal radicand evaluated at this coordinate. -/
+  parameter_eq : parameter = (HyperellipticReciprocal.polynomial curve).eval coordinate
+  /-- The inverse bound is the reciprocal of the original root apartness lower bound. -/
+  inverseUpper_eq : inverseUpper = coordinates.reciprocal.apart.certificate.lowerSq⁻¹
+  /-- The product scale is twice the parameter squared norm times the sum of the two inverse bounds. -/
+  productScale_eq : productScale = 2 * Norm.Basic.normSq parameter *
+    (comparison.bounds.factor.base.inverseUpper + inverseUpper)
+  /-- The coefficient ceiling uses the original coordinate power and the terminal factor bound. -/
+  coefficientUpper_eq : coefficientUpper = Norm.Basic.normSq (coordinate ^
+    (1 - HyperellipticReciprocal.originOrder curve)) * comparison.bounds.factor.bound
+
+set_option genInjectivity false in
 /-- Cache a point in the actual terminal neighborhood, its retained cap coordinate occurrence, and fixed multiplication
 budgets before any stage. -/
 structure Data (comparison : TerminalComparison.Data terminal differential)
     (coordinates : Overlap cap coordinate reciprocalOwner) where
-  /-- The actual coordinate lies in the retained terminal-neighborhood rectangle. -/ inside :
-    terminal.neighborhood.patch.box.Contains coordinate
   /-- The retained neighborhood point and its exact comparison with the supplied reciprocal coordinate occurrence. -/
-    owner : PointOwnership (ContinuedNeighborhood.Point
+  owner : PointOwnership (ContinuedNeighborhood.Point
     terminal.neighborhood.patch coordinate)
     (fun point => point.certificate.value.name) coordinates.reciprocal.value.name
-  /-- The cached reciprocal radicand value at the actual coordinate. -/ parameter : Gaussian
-  /-- The cached parameter equals the original reciprocal radicand evaluated at this coordinate. -/ parameter_eq :
-    parameter = (HyperellipticReciprocal.polynomial curve).eval coordinate
-  /-- The cached squared-norm bound for sampled reciprocal root inverses. -/ inverseUpper :
-    Coordinate
-  /-- The inverse bound is the reciprocal of the original root apartness lower bound. -/ inverseUpper_eq : inverseUpper
-    = coordinates.reciprocal.apart.certificate.lowerSq⁻¹
-  /-- The cached scale transporting the two inverse-root errors through the original radicand product. -/ productScale :
-    Coordinate
-  /-- The product scale is twice the parameter squared norm times the sum of the two inverse bounds. -/ productScale_eq
-    : productScale = 2 * Norm.Basic.normSq parameter *
-    (comparison.bounds.factor.base.inverseUpper + inverseUpper)
-  /-- The cached squared-norm ceiling for the endpoint primitive coefficient. -/ coefficientUpper :
-    Coordinate
-  /-- The coefficient ceiling uses the original coordinate power and the terminal factor bound. -/ coefficientUpper_eq :
-    coefficientUpper = Norm.Basic.normSq (coordinate ^
-    (1 - HyperellipticReciprocal.originOrder curve)) * comparison.bounds.factor.bound
+  /-- The cached reciprocal radicand value at the actual coordinate. -/
+  parameter : Gaussian
+  /-- The cached squared-norm bound for sampled reciprocal root inverses. -/
+  inverseUpper : Coordinate
+  /-- The cached scale transporting the two inverse-root errors through the original radicand product. -/
+  productScale : Coordinate
+  /-- The cached squared-norm ceiling for the endpoint primitive coefficient. -/
+  coefficientUpper : Coordinate
+  /-- The retained containment and defining bound equalities. -/
+  laws : DataLaws comparison coordinates parameter inverseUpper productScale coefficientUpper
 
 constructive_injectivity Data
 
@@ -179,11 +188,19 @@ coordinate comparison. -/
       Data comparison coordinates :=
   let parameter := (HyperellipticReciprocal.polynomial curve).eval coordinate
   let inverseUpper := coordinates.reciprocal.apart.certificate.lowerSq⁻¹
-  ⟨inside, ⟨point, equivalent⟩, parameter, rfl, inverseUpper, rfl,
-    2 * Norm.Basic.normSq parameter * (comparison.bounds.factor.base.inverseUpper +
-      inverseUpper), rfl,
-    Norm.Basic.normSq (coordinate ^ (1 - HyperellipticReciprocal.originOrder curve)) *
-      comparison.bounds.factor.bound, rfl⟩
+  { owner := ⟨point, equivalent⟩
+    parameter := parameter
+    inverseUpper := inverseUpper
+    productScale := 2 * Norm.Basic.normSq parameter *
+      (comparison.bounds.factor.base.inverseUpper + inverseUpper)
+    coefficientUpper := Norm.Basic.normSq (coordinate ^
+      (1 - HyperellipticReciprocal.originOrder curve)) * comparison.bounds.factor.bound
+    laws :=
+      { inside := inside
+        parameter_eq := rfl
+        inverseUpper_eq := rfl
+        productScale_eq := rfl
+        coefficientUpper_eq := rfl } }
 
 /-- At the retained center reuse the supplied coordinate occurrence. -/
 @[expose] public def atCenter (comparison : TerminalComparison.Data terminal differential)
@@ -196,6 +213,33 @@ coordinate comparison. -/
     exact terminal.pointEquivalent point)
 
 variable {comparison : TerminalComparison.Data terminal differential}
+
+/-- The actual coordinate lies in the retained terminal-neighborhood rectangle. -/
+theorem inside (data : Data comparison coordinates) :
+    terminal.neighborhood.patch.box.Contains coordinate :=
+  data.laws.inside
+
+/-- The cached parameter equals the original reciprocal radicand evaluated at this coordinate. -/
+theorem parameter_eq (data : Data comparison coordinates) :
+    data.parameter = (HyperellipticReciprocal.polynomial curve).eval coordinate :=
+  data.laws.parameter_eq
+
+/-- The inverse bound is the reciprocal of the original root apartness lower bound. -/
+theorem inverseUpper_eq (data : Data comparison coordinates) :
+    data.inverseUpper = coordinates.reciprocal.apart.certificate.lowerSq⁻¹ :=
+  data.laws.inverseUpper_eq
+
+/-- The product scale is twice the parameter squared norm times the sum of the two inverse bounds. -/
+theorem productScale_eq (data : Data comparison coordinates) :
+    data.productScale = 2 * Norm.Basic.normSq data.parameter *
+      (comparison.bounds.factor.base.inverseUpper + data.inverseUpper) :=
+  data.laws.productScale_eq
+
+/-- The coefficient ceiling uses the original coordinate power and the terminal factor bound. -/
+theorem coefficientUpper_eq (data : Data comparison coordinates) :
+    data.coefficientUpper = Norm.Basic.normSq (coordinate ^
+      (1 - HyperellipticReciprocal.originOrder curve)) * comparison.bounds.factor.bound :=
+  data.laws.coefficientUpper_eq
 
 /-- The cached reciprocal inverse bound is positive by the retained root apartness. -/
 theorem inverseUpper_positive (data : Data comparison

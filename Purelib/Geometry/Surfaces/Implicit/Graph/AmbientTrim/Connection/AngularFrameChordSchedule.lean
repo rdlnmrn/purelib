@@ -9,7 +9,7 @@ import Purelib.Data.Fin.Check
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Partition.Interval.Dyadic.Refinement
-import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Tactic.Ring
 
 /-! # The calibrated chord bank on every original central and terminal schedule cell -/

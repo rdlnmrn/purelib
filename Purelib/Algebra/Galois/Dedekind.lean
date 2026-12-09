@@ -1015,13 +1015,8 @@ private theorem list_perm_of_nodup_mem {α : Type*} [DecidableEq α] :
       exact (List.Perm.cons x (list_perm_of_nodup_mem xs (a ++ b) hN1' hN2' hMem')).trans hMove
 
 set_option genInjectivity false in
-/-- Integral reduction of a Galois splitting field `(L, G)` with roots `roots : Fin n → L`
-modulo a prime `p` into a finite characteristic-`p` field `E : FinFieldExt F D`
-over a prime field `F` (`(p : F) = 0`, `∀ c : F, c^p = c`). -/
-structure IntegralReduction {F : Type*} [ExplicitField F] [DecidableEq F]
-    {N n D : Nat} (L : FinFieldExt Rational N) (G : AutoGroup L)
-    (roots : Fin n → AlgElem L.toFinAlgebra)
-    (E : FinFieldExt F D) where
+/-- Closure laws for a `p`-integral subring of a finite algebraic extension `L / ℚ`. -/
+structure IntegralSubring {N : Nat} (L : FinFieldExt Rational N) where
   /-- Predicate picking out the `p`-integral subring of `L`. -/
   IsInt : AlgElem L.toFinAlgebra → Prop
   /-- Zero is `p`-integral. -/
@@ -1034,26 +1029,46 @@ structure IntegralReduction {F : Type*} [ExplicitField F] [DecidableEq F]
   neg_int : ∀ {x}, IsInt x → IsInt (-x)
   /-- Multiplication preserves `p`-integrality. -/
   mul_int : ∀ {x y}, IsInt x → IsInt y → IsInt (x * y)
-  /-- Every splitting root is `p`-integral. -/
-  root_int : ∀ i : Fin n, IsInt (roots i)
-  /-- Reduction ring homomorphism from the `p`-integral subring into the finite field `E`. -/
-  red : (x : AlgElem L.toFinAlgebra) → IsInt x → AlgElem E.toFinAlgebra
+
+set_option genInjectivity false in
+/-- Ring-homomorphism and proof-irrelevance laws for a reduction map on `subring`. -/
+structure ReductionHomLaws {F : Type*} [ExplicitField F] [DecidableEq F]
+    {N D : Nat} {L : FinFieldExt Rational N} {E : FinFieldExt F D}
+    (subring : IntegralSubring L)
+    (red : (x : AlgElem L.toFinAlgebra) → subring.IsInt x → AlgElem E.toFinAlgebra) : Prop where
   /-- Reduction maps zero to zero. -/
-  red_zero : red 0 zero_int = 0
+  red_zero : red 0 subring.zero_int = 0
   /-- Reduction maps one to one. -/
-  red_one : red 1 one_int = 1
+  red_one : red 1 subring.one_int = 1
   /-- Reduction preserves addition. -/
-  red_add : ∀ {x y} (hx : IsInt x) (hy : IsInt y),
-    red (x + y) (add_int hx hy) = red x hx + red y hy
+  red_add : ∀ {x y} (hx : subring.IsInt x) (hy : subring.IsInt y),
+    red (x + y) (subring.add_int hx hy) = red x hx + red y hy
   /-- Reduction preserves negation. -/
-  red_neg : ∀ {x} (hx : IsInt x), red (-x) (neg_int hx) = -(red x hx)
+  red_neg : ∀ {x} (hx : subring.IsInt x), red (-x) (subring.neg_int hx) = -(red x hx)
   /-- Reduction preserves multiplication. -/
-  red_mul : ∀ {x y} (hx : IsInt x) (hy : IsInt y),
-    red (x * y) (mul_int hx hy) = red x hx * red y hy
+  red_mul : ∀ {x y} (hx : subring.IsInt x) (hy : subring.IsInt y),
+    red (x * y) (subring.mul_int hx hy) = red x hx * red y hy
   /-- Reduction is proof-irrelevant in the integrality witness. -/
-  red_irrel : ∀ {x} (h1 h2 : IsInt x), red x h1 = red x h2
+  red_irrel : ∀ {x} (h1 h2 : subring.IsInt x), red x h1 = red x h2
+
+set_option genInjectivity false in
+/-- Integral reduction of a Galois splitting field `(L, G)` with roots `roots : Fin n → L`
+modulo a prime `p` into a finite characteristic-`p` field `E : FinFieldExt F D`
+over a prime field `F` (`(p : F) = 0`, `∀ c : F, c^p = c`). -/
+structure IntegralReduction {F : Type*} [ExplicitField F] [DecidableEq F]
+    {N n D : Nat} (L : FinFieldExt Rational N) (G : AutoGroup L)
+    (roots : Fin n → AlgElem L.toFinAlgebra)
+    (E : FinFieldExt F D) where
+  /-- The `p`-integral subring of `L` with its ring-closure laws. -/
+  subring : IntegralSubring L
+  /-- Every splitting root is `p`-integral. -/
+  root_int : ∀ i : Fin n, subring.IsInt (roots i)
+  /-- Reduction ring homomorphism from the `p`-integral subring into the finite field `E`. -/
+  red : (x : AlgElem L.toFinAlgebra) → subring.IsInt x → AlgElem E.toFinAlgebra
+  /-- Ring-homomorphism and proof-irrelevance laws for `red`. -/
+  hom : ReductionHomLaws subring red
   /-- Every `p`-integral rational scalar reduces into the prime subfield `F ⊆ E` (hence is fixed by Frobenius). -/
-  red_scalar_in_prime : ∀ (q : Rational) (hq : IsInt (AlgElem.scalar q)),
+  red_scalar_in_prime : ∀ (q : Rational) (hq : subring.IsInt (AlgElem.scalar q)),
     ∃ c : F, red (AlgElem.scalar q) hq = AlgElem.scalar c
   /-- The reduced roots are pairwise distinct in `E` (equivalently `f mod p` is squarefree). -/
   red_roots_inj : ∀ i j : Fin n, red (roots i) (root_int i) = red (roots j) (root_int j) → i = j
@@ -1062,10 +1077,10 @@ private theorem red_eq_of_eq {F : Type*} [ExplicitField F] [DecidableEq F]
     {N n D : Nat} {L : FinFieldExt Rational N} {G : AutoGroup L}
     {roots : Fin n → AlgElem L.toFinAlgebra} {E : FinFieldExt F D}
     (R : IntegralReduction L G roots E) {x y : AlgElem L.toFinAlgebra}
-    (hxy : x = y) (hx : R.IsInt x) (hy : R.IsInt y) :
+    (hxy : x = y) (hx : R.subring.IsInt x) (hy : R.subring.IsInt y) :
     R.red x hx = R.red y hy := by
   subst hxy
-  exact R.red_irrel hx hy
+  exact R.hom.red_irrel hx hy
 
 /-- **Constructive Finite Dedekind Frobenius-Lift Theorem**:
 Let `(L, G)` be a finite Galois extension over `ℚ` acting on `n` roots `roots : Fin n → L`
@@ -1097,41 +1112,41 @@ theorem dedekind_frobenius_lift {F : Type*} [ExplicitField F] [DecidableEq F]
   let QL : List (AscPoly (AlgElem L.toFinAlgebra)) := monicLinearProd (gs.map AL)
   let QE : List (AscPoly (AlgElem E.toFinAlgebra)) := monicLinearProd (gs.map AE)
   let RedC (u : AscPoly (AlgElem L.toFinAlgebra)) (uE : AscPoly (AlgElem E.toFinAlgebra)) : Prop :=
-    ∀ k : Nat, ∃ h : R.IsInt (ascCoeff u k), R.red (ascCoeff u k) h = ascCoeff uE k
+    ∀ k : Nat, ∃ h : R.subring.IsInt (ascCoeff u k), R.red (ascCoeff u k) h = ascCoeff uE k
   have hRedAdd : ∀ {u1 u2 : AscPoly (AlgElem L.toFinAlgebra)} {e1 e2 : AscPoly (AlgElem E.toFinAlgebra)},
       RedC u1 e1 → RedC u2 e2 → RedC (ascAdd u1 u2) (ascAdd e1 e2) := by
     intro u1 u2 e1 e2 h1 h2 k
     obtain ⟨hu1, he1⟩ := h1 k
     obtain ⟨hu2, he2⟩ := h2 k
     rw [ascAdd_coeff, ascAdd_coeff]
-    exact ⟨R.add_int hu1 hu2, (R.red_add hu1 hu2).trans (by rw [he1, he2])⟩
+    exact ⟨R.subring.add_int hu1 hu2, (R.hom.red_add hu1 hu2).trans (by rw [he1, he2])⟩
   have hRedNeg : ∀ {u : AscPoly (AlgElem L.toFinAlgebra)} {e : AscPoly (AlgElem E.toFinAlgebra)},
       RedC u e → RedC (ascNeg u) (ascNeg e) := by
     intro u e h k
     obtain ⟨hu, he⟩ := h k
     rw [ascNeg_coeff, ascNeg_coeff]
-    exact ⟨R.neg_int hu, (R.red_neg hu).trans (by rw [he])⟩
+    exact ⟨R.subring.neg_int hu, (R.hom.red_neg hu).trans (by rw [he])⟩
   have hRedMul : ∀ {u1 u2 : AscPoly (AlgElem L.toFinAlgebra)} {e1 e2 : AscPoly (AlgElem E.toFinAlgebra)},
       RedC u1 e1 → RedC u2 e2 → RedC (ascMul u1 u2) (ascMul e1 e2) := by
     intro u1 u2 e1 e2 h1 h2 k
     rw [ascMul_coeff, ascMul_coeff]
     have hSumRed : ∀ {m : Nat} (f : Fin m → AlgElem L.toFinAlgebra) (g : Fin m → AlgElem E.toFinAlgebra),
-        (∀ i, ∃ h : R.IsInt (f i), R.red (f i) h = g i) →
-        ∃ h : R.IsInt (sumFin f), R.red (sumFin f) h = sumFin g := by
+        (∀ i, ∃ h : R.subring.IsInt (f i), R.red (f i) h = g i) →
+        ∃ h : R.subring.IsInt (sumFin f), R.red (sumFin f) h = sumFin g := by
       intro m
       induction m with
-      | zero => intro _ _ _; exact ⟨R.zero_int, R.red_zero⟩
+      | zero => intro _ _ _; exact ⟨R.subring.zero_int, R.hom.red_zero⟩
       | succ m ih =>
           intro f g hfg
           obtain ⟨h0, he0⟩ := hfg 0
           obtain ⟨ht, het⟩ := ih (fun i => f i.succ) (fun i => g i.succ) (fun i => hfg i.succ)
           rw [sumFin_succ, sumFin_succ]
-          exact ⟨R.add_int h0 ht, (R.red_add h0 ht).trans (by rw [he0, het])⟩
+          exact ⟨R.subring.add_int h0 ht, (R.hom.red_add h0 ht).trans (by rw [he0, het])⟩
     apply hSumRed
     intro i
     obtain ⟨ha, hea⟩ := h1 i.val
     obtain ⟨hb, heb⟩ := h2 (k - i.val)
-    exact ⟨R.mul_int ha hb, (R.red_mul ha hb).trans (by rw [hea, heb])⟩
+    exact ⟨R.subring.mul_int ha hb, (R.hom.red_mul ha hb).trans (by rw [hea, heb])⟩
   have hRedAL : ∀ g : Fin G.order, RedC (AL g) (AE g) := by
     intro g k
     dsimp only [AL, AE]
@@ -1140,7 +1155,7 @@ theorem dedekind_frobenius_lift {F : Type*} [ExplicitField F] [DecidableEq F]
     · rw [dite_eq_left hk, dite_eq_left hk]
       exact ⟨R.root_int _, rfl⟩
     · rw [dite_eq_right hk, dite_eq_right hk]
-      exact ⟨R.zero_int, R.red_zero⟩
+      exact ⟨R.subring.zero_int, R.hom.red_zero⟩
   have hRedProd : ∀ (ls : List (Fin G.order)),
       (monicLinearProd (ls.map AL)).length = (monicLinearProd (ls.map AE)).length ∧
       ∀ idx : Nat, RedC ((monicLinearProd (ls.map AL)).getD idx [])
@@ -1188,9 +1203,9 @@ theorem dedekind_frobenius_lift {F : Type*} [ExplicitField F] [DecidableEq F]
         | zero =>
             intro k
             cases k with
-            | zero => exact ⟨R.one_int, R.red_one⟩
-            | succ _ => exact ⟨R.zero_int, R.red_zero⟩
-        | succ _ => intro _; exact ⟨R.zero_int, R.red_zero⟩
+            | zero => exact ⟨R.subring.one_int, R.hom.red_one⟩
+            | succ _ => exact ⟨R.subring.zero_int, R.hom.red_zero⟩
+        | succ _ => intro _; exact ⟨R.subring.zero_int, R.hom.red_zero⟩
     | cons g ls ih =>
         apply hGetDAdd
         · rw [list_map_length, list_map_length, ih.1]
@@ -1201,10 +1216,10 @@ theorem dedekind_frobenius_lift {F : Type*} [ExplicitField F] [DecidableEq F]
           · rw [ite_eq_left h, ite_eq_left h]
             exact hRedMul (hRedNeg (hRedAL g)) (ih.2 idx)
           · rw [ite_eq_right h, ite_eq_right h]
-            intro _; exact ⟨R.zero_int, R.red_zero⟩
+            intro _; exact ⟨R.subring.zero_int, R.hom.red_zero⟩
         · intro idx
           cases idx with
-          | zero => intro _; exact ⟨R.zero_int, R.red_zero⟩
+          | zero => intro _; exact ⟨R.subring.zero_int, R.hom.red_zero⟩
           | succ idx => exact ih.2 idx
   have hRootsInj : ∀ i j : Fin n, roots i = roots j → i = j := fun i j hij =>
     R.red_roots_inj i j (red_eq_of_eq R hij (R.root_int i) (R.root_int j))
@@ -1419,7 +1434,7 @@ theorem dedekind_frobenius_lift {F : Type*} [ExplicitField F] [DecidableEq F]
       rw [hMapAL]
       exact hPermProd (list_perm_map AL (hGsPerm h)) idx k
     obtain ⟨q, hq⟩ := hGal (ascCoeff (QL.getD idx []) k) hFixed
-    have hIntQ : R.IsInt (AlgElem.scalar q) := hq ▸ hInt
+    have hIntQ : R.subring.IsInt (AlgElem.scalar q) := hq ▸ hInt
     obtain ⟨c, hc⟩ := R.red_scalar_in_prime q hIntQ
     have hEqC : ascCoeff (QE.getD idx []) k = AlgElem.scalar c :=
       hRed.symm.trans ((red_eq_of_eq R hq hInt hIntQ).trans hc)

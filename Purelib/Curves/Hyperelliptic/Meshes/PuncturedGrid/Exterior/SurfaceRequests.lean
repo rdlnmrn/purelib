@@ -210,53 +210,93 @@ end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceRequests.A
 namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceRequests.AllSurfacePreparation
 
 set_option genInjectivity false in
+/-- Count-paid occurrence slope, side-area budget, component period plans, and common local allowance for
+`Request`. -/
+structure RequestBudgets (prepared : ExteriorProgram.AllSurfacePreparation regular domains differential)
+    (target areaTarget : Coordinate) where
+  /-- The cached actual exterior occurrence count. -/
+  count : Nat
+  /-- The cached common source bound across all original exterior occurrences. -/
+  slope : Coordinate
+  /-- The retained full-side area budget on this exact occurrence count and source bound. -/
+  budget : SideAreaBudget slope count areaTarget
+  /-- The cached period plans on the original exterior components. -/
+  periods : ComponentPeriodPlans target prepared.components
+  /-- The cached minimum local allowance required by the original period plans. -/
+  periodLocal : Coordinate
+  /-- The cached minimum coefficient allowance required by the original period plans. -/
+  periodCoefficient : Coordinate
+  /-- The cached positive allowance simultaneously paying original count, area and period obligations. -/
+  localTarget : Coordinate
+
+set_option genInjectivity false in
+/-- Ordered occurrence request entries and common model and reading stages for `Request`. -/
+structure RequestEntries
+    {prepared : ExteriorProgram.AllSurfacePreparation regular domains differential}
+    {target areaTarget : Coordinate}
+    (budgets : RequestBudgets prepared target areaTarget) (floor : Nat) where
+  /-- The complete ordered request bank on the original surface occurrences. -/
+  entries : List (Entry regular domains differential budgets.localTarget budgets.budget.areaTarget floor)
+  /-- The cached common model stage for all original occurrence requests. -/
+  index : Nat
+  /-- The cached common reading stage for all original occurrence requests. -/
+  readingIndex : Nat
+
+set_option genInjectivity false in
+/-- Count, source-slope, period-minimum, local-allowance, positivity, and payment laws for `Request`. -/
+structure RequestBudgetLaws
+    {prepared : ExteriorProgram.AllSurfacePreparation regular domains differential}
+    {target areaTarget : Coordinate}
+    (budgets : RequestBudgets prepared target areaTarget) : Prop where
+  /-- The count cache is exactly the original preparation's occurrence-list length. -/
+  count_eq : budgets.count = prepared.occurrences.length
+  /-- The slope cache is exactly the maximum of the original occurrence source bounds. -/
+  slope_eq : budgets.slope = sourceMaximum prepared.occurrences
+  /-- The local period allowance is exactly the retained plans' minimum. -/
+  periodLocal_eq : budgets.periodLocal = budgets.periods.localMinimum
+  /-- The coefficient allowance is exactly the retained plans' minimum. -/
+  periodCoefficient_eq : budgets.periodCoefficient = budgets.periods.coefficientMinimum
+  /-- The allowance is exactly the minimum of the count-paid total, side-area, local-period and coefficient
+  budgets. -/
+  localTarget_eq : budgets.localTarget =
+    min (min (Aggregate.perTerm target budgets.count) budgets.budget.totalTarget)
+      (min budgets.periodLocal budgets.periodCoefficient)
+  /-- The retained common local allowance is strictly positive. -/
+  positive : 0 < budgets.localTarget
+  /-- The actual occurrence count squared times the retained allowance is below the original total target. -/
+  total_paid :
+    (budgets.count : Coordinate) * ((budgets.count : Coordinate) * budgets.localTarget) < target
+
+set_option genInjectivity false in
+/-- Occurrence-projection, entry-count, and stage-maximum readback laws for `Request`. -/
+structure RequestEntryLaws
+    {prepared : ExteriorProgram.AllSurfacePreparation regular domains differential}
+    {target areaTarget : Coordinate} {floor : Nat}
+    {budgets : RequestBudgets prepared target areaTarget}
+    (schedule : RequestEntries budgets floor) : Prop where
+  /-- The request entries project to exactly the original occurrence list. -/
+  occurrences_eq : schedule.entries.map Entry.occurrence = prepared.occurrences
+  /-- The number of actual request entries equals the cached occurrence count. -/
+  count_entries : schedule.entries.length = budgets.count
+  /-- The model stage is exactly the retained entry maximum. -/
+  index_eq : schedule.index = Entry.maximum schedule.entries
+  /-- The reading stage is exactly the retained entry reading maximum. -/
+  readingIndex_eq : schedule.readingIndex = Entry.readingMaximum schedule.entries
+
+set_option genInjectivity false in
 /-- The complete count-paid source/cap request on the original exterior occurrence bank.
 
 One common allowance pays total, area and retained period obligations before model and reading stages are selected. -/
-structure Request (prepared : ExteriorProgram.AllSurfacePreparation regular domains differential) (target areaTarget :
-  Coordinate) (floor : Nat) where
-  /-- The cached actual exterior occurrence count. -/ count : Nat
-  /-- The count cache is exactly the original preparation's occurrence-list length. -/ count_eq : count =
-    prepared.occurrences.length
-  /-- The cached common source bound across all original exterior occurrences. -/ slope :
-    Coordinate
-  /-- The slope cache is exactly the maximum of the original occurrence source bounds. -/ slope_eq : slope =
-    sourceMaximum
-    prepared.occurrences
-  /-- The retained full-side area budget on this exact occurrence count and source bound. -/ budget :
-    SideAreaBudget slope count areaTarget
-  /-- The cached period plans on the original exterior components. -/ periods : ComponentPeriodPlans target
-    prepared.components
-  /-- The cached minimum local allowance required by the original period plans. -/ periodLocal :
-    Coordinate
-  /-- The local period allowance is exactly the retained plans' minimum. -/ periodLocal_eq : periodLocal =
-    periods.localMinimum
-  /-- The cached minimum coefficient allowance required by the original period plans. -/ periodCoefficient :
-    Coordinate
-  /-- The coefficient allowance is exactly the retained plans' minimum. -/ periodCoefficient_eq : periodCoefficient =
-    periods.coefficientMinimum
-  /-- The cached positive allowance simultaneously paying original count, area and period obligations. -/ localTarget :
-    Coordinate
-  /-- The allowance is exactly the minimum of the count-paid total, side-area, local-period and coefficient budgets. -/
-    localTarget_eq : localTarget = min (min (Aggregate.perTerm target count) budget.totalTarget) (min periodLocal
-    periodCoefficient)
-  /-- The retained common local allowance is strictly positive. -/ positive : 0 < localTarget
-  /-- The actual occurrence count squared times the retained allowance is below the original total target. -/ total_paid
-    : (count : Coordinate) * ((count : Coordinate) * localTarget) < target
-  /-- The complete ordered request bank on the original surface occurrences. -/ entries : List
-    (Entry regular domains
-    differential localTarget budget.areaTarget floor)
-  /-- The request entries project to exactly the original occurrence list. -/ occurrences_eq : entries.map
-    Entry.occurrence =
-    prepared.occurrences
-  /-- The number of actual request entries equals the cached occurrence count. -/ count_entries : entries.length = count
-  /-- The cached common model stage for all original occurrence requests. -/ index : Nat
-  /-- The model stage is exactly the retained entry maximum. -/ index_eq : index =
-    Entry.maximum entries
-  /-- The cached common reading stage for all original occurrence requests. -/ readingIndex : Nat
-  /-- The reading stage is exactly the retained entry reading maximum. -/ readingIndex_eq : readingIndex =
-    Entry.readingMaximum
-    entries
+structure Request (prepared : ExteriorProgram.AllSurfacePreparation regular domains differential)
+    (target areaTarget : Coordinate) (floor : Nat) where
+  /-- Count-paid occurrence slope, side-area budget, period plans, and common local allowance. -/
+  budgets : RequestBudgets prepared target areaTarget
+  /-- Ordered occurrence request entries and common model and reading stages. -/
+  schedule : RequestEntries budgets floor
+  /-- Budget, allowance, positivity, and payment laws for this request. -/
+  budgetLaws : RequestBudgetLaws budgets
+  /-- Occurrence-projection, count, and stage-maximum laws for this request. -/
+  entryLaws : RequestEntryLaws schedule
 
 constructive_injectivity Request
 
@@ -268,6 +308,106 @@ variable {prepared :
   ExteriorProgram.AllSurfacePreparation
   regular domains differential} {target areaTarget : Coordinate}
   {floor : Nat}
+
+/-- The cached actual exterior occurrence count. -/
+abbrev count (request : Request prepared target areaTarget floor) : Nat :=
+  request.budgets.count
+
+/-- The count cache is exactly the original preparation's occurrence-list length. -/
+theorem count_eq (request : Request prepared target areaTarget floor) :
+    request.count = prepared.occurrences.length :=
+  request.budgetLaws.count_eq
+
+/-- The cached common source bound across all original exterior occurrences. -/
+abbrev slope (request : Request prepared target areaTarget floor) : Coordinate :=
+  request.budgets.slope
+
+/-- The slope cache is exactly the maximum of the original occurrence source bounds. -/
+theorem slope_eq (request : Request prepared target areaTarget floor) :
+    request.slope = sourceMaximum prepared.occurrences :=
+  request.budgetLaws.slope_eq
+
+/-- The retained full-side area budget on this exact occurrence count and source bound. -/
+abbrev budget (request : Request prepared target areaTarget floor) :
+    SideAreaBudget request.slope request.count areaTarget :=
+  request.budgets.budget
+
+/-- The cached period plans on the original exterior components. -/
+abbrev periods (request : Request prepared target areaTarget floor) :
+    ComponentPeriodPlans target prepared.components :=
+  request.budgets.periods
+
+/-- The cached minimum local allowance required by the original period plans. -/
+abbrev periodLocal (request : Request prepared target areaTarget floor) : Coordinate :=
+  request.budgets.periodLocal
+
+/-- The local period allowance is exactly the retained plans' minimum. -/
+theorem periodLocal_eq (request : Request prepared target areaTarget floor) :
+    request.periodLocal = request.periods.localMinimum :=
+  request.budgetLaws.periodLocal_eq
+
+/-- The cached minimum coefficient allowance required by the original period plans. -/
+abbrev periodCoefficient (request : Request prepared target areaTarget floor) : Coordinate :=
+  request.budgets.periodCoefficient
+
+/-- The coefficient allowance is exactly the retained plans' minimum. -/
+theorem periodCoefficient_eq (request : Request prepared target areaTarget floor) :
+    request.periodCoefficient = request.periods.coefficientMinimum :=
+  request.budgetLaws.periodCoefficient_eq
+
+/-- The cached positive allowance simultaneously paying original count, area and period obligations. -/
+abbrev localTarget (request : Request prepared target areaTarget floor) : Coordinate :=
+  request.budgets.localTarget
+
+/-- The allowance is exactly the minimum of the count-paid total, side-area, local-period and coefficient budgets. -/
+theorem localTarget_eq (request : Request prepared target areaTarget floor) :
+    request.localTarget =
+      min (min (Aggregate.perTerm target request.count) request.budget.totalTarget)
+        (min request.periodLocal request.periodCoefficient) :=
+  request.budgetLaws.localTarget_eq
+
+/-- The retained common local allowance is strictly positive. -/
+theorem positive (request : Request prepared target areaTarget floor) :
+    0 < request.localTarget :=
+  request.budgetLaws.positive
+
+/-- The actual occurrence count squared times the retained allowance is below the original total target. -/
+theorem total_paid (request : Request prepared target areaTarget floor) :
+    (request.count : Coordinate) * ((request.count : Coordinate) * request.localTarget) < target :=
+  request.budgetLaws.total_paid
+
+/-- The complete ordered request bank on the original surface occurrences. -/
+abbrev entries (request : Request prepared target areaTarget floor) :
+    List (Entry regular domains differential request.localTarget request.budget.areaTarget floor) :=
+  request.schedule.entries
+
+/-- The request entries project to exactly the original occurrence list. -/
+theorem occurrences_eq (request : Request prepared target areaTarget floor) :
+    request.entries.map Entry.occurrence = prepared.occurrences :=
+  request.entryLaws.occurrences_eq
+
+/-- The number of actual request entries equals the cached occurrence count. -/
+theorem count_entries (request : Request prepared target areaTarget floor) :
+    request.entries.length = request.count :=
+  request.entryLaws.count_entries
+
+/-- The cached common model stage for all original occurrence requests. -/
+abbrev index (request : Request prepared target areaTarget floor) : Nat :=
+  request.schedule.index
+
+/-- The model stage is exactly the retained entry maximum. -/
+theorem index_eq (request : Request prepared target areaTarget floor) :
+    request.index = Entry.maximum request.entries :=
+  request.entryLaws.index_eq
+
+/-- The cached common reading stage for all original occurrence requests. -/
+abbrev readingIndex (request : Request prepared target areaTarget floor) : Nat :=
+  request.schedule.readingIndex
+
+/-- The reading stage is exactly the retained entry reading maximum. -/
+theorem readingIndex_eq (request : Request prepared target areaTarget floor) :
+    request.readingIndex = Entry.readingMaximum request.entries :=
+  request.entryLaws.readingIndex_eq
 
 /-- Allocate one positive count-paid allowance across the original occurrence and period obligations, then cache all
 requests and common stages. -/
@@ -309,12 +449,10 @@ requests and common stages. -/
         (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le count)))
       (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le count))).trans_lt (Aggregate.count_mul_perTerm_lt positive
         count)
-  exact ⟨count, rfl, slope, rfl, budget, periods, periodLocal, rfl, periodCoefficient, rfl, localTarget, rfl,
-    localPositive, paid, entries, occurrencesEq,
-    Map.length_map ..,
-      Entry.maximum entries,
-      rfl, Entry.readingMaximum
-      entries, rfl⟩
+  exact ⟨⟨count, slope, budget, periods, periodLocal, periodCoefficient, localTarget⟩,
+    ⟨entries, Entry.maximum entries, Entry.readingMaximum entries⟩,
+    ⟨rfl, rfl, rfl, rfl, rfl, localPositive, paid⟩,
+    ⟨occurrencesEq, Map.length_map .., rfl, rfl⟩⟩
 
 /-- The retained local allowance pays the original side-area total-error obligation. -/
 theorem local_le (request :

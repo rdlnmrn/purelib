@@ -38,22 +38,28 @@ variable {parameter increment point : Canonical}
     {unit : Norm.Basic.normSq increment ≤ 1}
     {jet : Sampling.SampledJet parameter increment point source target unit}
 
+set_option genInjectivity false in
 /-- Five materialized two-entry banks with new independent payments on each original evaluator cache.
 
 Every entry retains its complete old arithmetic reading, the genuinely new
 reading and their actual generic observation comparison. The same original
 scalar jet and root observations remain indices throughout all five banks.
 -/
-@[expose] def Reobservations (observations : Observations jet) (spatial : AccuracyRequest) :=
-  Vector.DependentVector (fun coordinate : Fin 2 =>
-    Cache.Reading.Reobservation (observations.sourceValue coordinate) (spatial.minimum jet.accuracy)) ×
-  Vector.DependentVector (fun coordinate : Fin 2 =>
-    Cache.Reading.Reobservation (observations.targetValue coordinate) (spatial.minimum jet.accuracy)) ×
-  Vector.DependentVector (fun coordinate : Fin 2 =>
-    Cache.Reading.Reobservation (observations.sourceFirst coordinate) (spatial.minimum jet.accuracy)) ×
-  Vector.DependentVector (fun coordinate : Fin 2 =>
-    Cache.Reading.Reobservation (observations.targetFirst coordinate) (spatial.minimum jet.accuracy)) ×
-  Vector.DependentVector (fun coordinate : Fin 2 =>
+structure Reobservations (observations : Observations jet) (spatial : AccuracyRequest) where
+  /-- The stored sourceValue bank with its complete old/new coefficient and comparison caches. -/
+  sourceValue : Vector.DependentVector (fun coordinate : Fin 2 =>
+    Cache.Reading.Reobservation (observations.sourceValue coordinate) (spatial.minimum jet.accuracy))
+  /-- The stored targetValue bank with its complete old/new coefficient and comparison caches. -/
+  targetValue : Vector.DependentVector (fun coordinate : Fin 2 =>
+    Cache.Reading.Reobservation (observations.targetValue coordinate) (spatial.minimum jet.accuracy))
+  /-- The stored sourceFirst bank with its complete old/new coefficient and comparison caches. -/
+  sourceFirst : Vector.DependentVector (fun coordinate : Fin 2 =>
+    Cache.Reading.Reobservation (observations.sourceFirst coordinate) (spatial.minimum jet.accuracy))
+  /-- The stored targetFirst bank with its complete old/new coefficient and comparison caches. -/
+  targetFirst : Vector.DependentVector (fun coordinate : Fin 2 =>
+    Cache.Reading.Reobservation (observations.targetFirst coordinate) (spatial.minimum jet.accuracy))
+  /-- The stored sourceSecond bank with its complete old/new coefficient and comparison caches. -/
+  sourceSecond : Vector.DependentVector (fun coordinate : Fin 2 =>
     Cache.Reading.Reobservation (observations.sourceSecond coordinate) (spatial.minimum jet.accuracy))
 
 namespace Reobservations
@@ -73,31 +79,6 @@ def build (observations : Observations jet) (spatial : AccuracyRequest) : Reobse
   let sourceSecond := Vector.DependentVector.ofFn (fun coordinate : Fin 2 =>
     (observations.sourceSecond coordinate).reobserve (spatial.minimum jet.accuracy))
   ⟨sourceValue, targetValue, sourceFirst, targetFirst, sourceSecond⟩
-
-/-- Read the stored sourceValue bank with its complete old/new coefficient and comparison caches. -/
-@[expose] def sourceValue (paid : Reobservations observations spatial) :
-    Vector.DependentVector (fun coordinate : Fin 2 =>
-      Cache.Reading.Reobservation (observations.sourceValue coordinate) (spatial.minimum jet.accuracy)) := paid.1
-
-/-- Read the stored targetValue bank with its complete old/new coefficient and comparison caches. -/
-@[expose] def targetValue (paid : Reobservations observations spatial) :
-    Vector.DependentVector (fun coordinate : Fin 2 =>
-      Cache.Reading.Reobservation (observations.targetValue coordinate) (spatial.minimum jet.accuracy)) := paid.2.1
-
-/-- Read the stored sourceFirst bank with its complete old/new coefficient and comparison caches. -/
-@[expose] def sourceFirst (paid : Reobservations observations spatial) :
-    Vector.DependentVector (fun coordinate : Fin 2 =>
-      Cache.Reading.Reobservation (observations.sourceFirst coordinate) (spatial.minimum jet.accuracy)) := paid.2.2.1
-
-/-- Read the stored targetFirst bank with its complete old/new coefficient and comparison caches. -/
-@[expose] def targetFirst (paid : Reobservations observations spatial) :
-    Vector.DependentVector (fun coordinate : Fin 2 =>
-      Cache.Reading.Reobservation (observations.targetFirst coordinate) (spatial.minimum jet.accuracy)) := paid.2.2.2.1
-
-/-- Read the stored sourceSecond bank with its complete old/new coefficient and comparison caches. -/
-@[expose] def sourceSecond (paid : Reobservations observations spatial) :
-    Vector.DependentVector (fun coordinate : Fin 2 =>
-      Cache.Reading.Reobservation (observations.sourceSecond coordinate) (spatial.minimum jet.accuracy)) := paid.2.2.2.2
 
 /-- The new sourceValue witness keeps the original parameter-fourth allowance on its identical scalar root. -/
 theorem sourceValue_le (paid : Reobservations observations spatial) (coordinate : Fin 2) :

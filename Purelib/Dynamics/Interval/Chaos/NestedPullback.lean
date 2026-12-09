@@ -5,7 +5,7 @@ public import Purelib.Dynamics.Interval.Entropy.SeparatedSet
 public import Purelib.Dynamics.Interval.Itinerary.Pullback
 public import Purelib.Dynamics.Interval.Markov.Graph
 public import Purelib.Approximation.Gaussian.Geometric
-public import Purelib.Data.Rat.Interval.Bounds
+import Purelib.Data.Rat.Interval.Bounds
 import Purelib.Approximation.Gaussian.Equivalence.Observation
 import Purelib.Approximation.Gaussian.Name.Coherent.Conjugation
 import Purelib.Approximation.Gaussian.Name.Coherent.RealProjection

@@ -86,28 +86,57 @@ namespace Trace.Result
   (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter)
     execution.returnOwner
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+
+set_option genInjectivity false in
+/-- Factory equalities for the four retained transported quarter paths and their ordered circuit append. -/
+structure CacheLaws (first : First execution) (second : Second execution) (third : Third execution)
+    (fourth : Fourth execution) (path : Path execution) : Prop where
+  /-- The first stored path is exactly the original seam transport of the SAME actual first paid trace. -/
+  first_eq : first = Transport.Seam.Receipt.trace (left := circuit.first) (right := circuit.second)
+    execution.second.seam (Input.Realization.trace (leg := circuit.first) (input := firstInput) execution.first)
+  /-- The second stored path is exactly the original seam transport of the SAME actual second paid trace. -/
+  second_eq : second = Transport.Seam.Receipt.trace (left := circuit.second) (right := circuit.third)
+    execution.third.seam (Input.Realization.trace (leg := circuit.second) (input := secondInput)
+      execution.second.paid)
+  /-- The third stored path is exactly the original seam transport of the SAME actual third paid trace. -/
+  third_eq : third = Transport.Seam.Receipt.trace (left := circuit.third) (right := circuit.fourth)
+    execution.fourth.seam (Input.Realization.trace (leg := circuit.third) (input := thirdInput)
+      execution.third.paid)
+  /-- The fourth stored path is exactly the original seam transport of the SAME actual fourth paid trace. -/
+  fourth_eq : fourth = Transport.Seam.Receipt.trace (left := circuit.fourth) (right := circuit.first)
+    execution.closing (Input.Realization.trace (leg := circuit.fourth) (input := fourthInput)
+      execution.fourth.paid)
+  /-- The whole stored path is exactly the original append factory on those SAME four retained paths. -/
+  path_eq : path = first.append (second.append (third.append fourth))
+
+set_option genInjectivity false in
 /-- Retain the four SAME original endpoint-transported paid traces and their actual ordered append.
 
 Only the original castEndpoints and append factories run here. All input
 paths, source/finish Owners and stationary/moving links are the actual
 stored paid realization objects. No vertex-list replacement is used.
 -/
-@[expose] def Cache :=
-  Σ first : { retained : First execution //
-      retained = Transport.Seam.Receipt.trace (left := circuit.first) (right := circuit.second) execution.second.seam
-        (Input.Realization.trace (leg := circuit.first) (input := firstInput) execution.first) },
-    Σ second : { retained : Second execution //
-        retained = Transport.Seam.Receipt.trace (left := circuit.second) (right := circuit.third) execution.third.seam
-          (Input.Realization.trace (leg := circuit.second) (input := secondInput) execution.second.paid) },
-      Σ third : { retained : Third execution //
-          retained = Transport.Seam.Receipt.trace (left := circuit.third) (right := circuit.fourth)
-            execution.fourth.seam (Input.Realization.trace (leg := circuit.third) (input := thirdInput)
-              execution.third.paid) },
-        Σ fourth : { retained : Fourth execution //
-            retained = Transport.Seam.Receipt.trace (left := circuit.fourth) (right := circuit.first)
-              execution.closing (Input.Realization.trace (leg := circuit.fourth) (input := fourthInput)
-                execution.fourth.paid) },
-          { path : Path execution // path = first.val.append (second.val.append (third.val.append fourth.val)) }
+structure Cache where
+  /-- The SAME complete first actual transported path. -/
+  first : First execution
+  /-- The SAME complete second actual transported path. -/
+  second : Second execution
+  /-- The SAME complete third actual transported path. -/
+  third : Third execution
+  /-- The SAME complete fourth actual transported path. -/
+  fourth : Fourth execution
+  /-- The SAME complete ordered append, including every original stationary Owner link. -/
+  path : Path execution
+  /-- Factory equalities certifying the four transported paths and their ordered append. -/
+  laws : CacheLaws execution first second third fourth path
+
+end
 
 namespace Cache
 
@@ -125,62 +154,59 @@ def build : Cache (site := site) (parameter := parameter) (circuit := circuit)
   let fourth : Fourth execution := Transport.Seam.Receipt.trace (left := circuit.fourth) (right := circuit.first)
     execution.closing (Input.Realization.trace (leg := circuit.fourth) (input := fourthInput) execution.fourth.paid)
   let path : Path execution := first.append (second.append (third.append fourth))
-  by
-    refine ⟨⟨first, ?_⟩, ?_⟩
-    · rfl
-    · refine ⟨⟨second, ?_⟩, ?_⟩
-      · rfl
-      · refine ⟨⟨third, ?_⟩, ?_⟩
-        · rfl
-        · refine ⟨⟨fourth, ?_⟩, ?_⟩
-          · rfl
-          · refine ⟨path, ?_⟩
-            rfl
+  ⟨first, second, third, fourth, path, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
+
+section LawsProjections
+
+variable {execution}
+
+/-- The first stored path is exactly the original seam transport of the SAME actual first paid trace. -/
+theorem first_eq (cache : Cache (site := site) (parameter := parameter) (circuit := circuit)
+    (firstInput := firstInput) (sourceOwner := sourceOwner) (agreement := agreement) (initial := initial)
+    (secondInput := secondInput) (thirdInput := thirdInput) (fourthInput := fourthInput) execution) :
+    cache.first = Transport.Seam.Receipt.trace (left := circuit.first) (right := circuit.second)
+      execution.second.seam (Input.Realization.trace (leg := circuit.first) (input := firstInput) execution.first) :=
+  cache.laws.first_eq
+
+/-- The second stored path is exactly the original seam transport of the SAME actual second paid trace. -/
+theorem second_eq (cache : Cache (site := site) (parameter := parameter) (circuit := circuit)
+    (firstInput := firstInput) (sourceOwner := sourceOwner) (agreement := agreement) (initial := initial)
+    (secondInput := secondInput) (thirdInput := thirdInput) (fourthInput := fourthInput) execution) :
+    cache.second = Transport.Seam.Receipt.trace (left := circuit.second) (right := circuit.third)
+      execution.third.seam (Input.Realization.trace (leg := circuit.second) (input := secondInput)
+        execution.second.paid) :=
+  cache.laws.second_eq
+
+/-- The third stored path is exactly the original seam transport of the SAME actual third paid trace. -/
+theorem third_eq (cache : Cache (site := site) (parameter := parameter) (circuit := circuit)
+    (firstInput := firstInput) (sourceOwner := sourceOwner) (agreement := agreement) (initial := initial)
+    (secondInput := secondInput) (thirdInput := thirdInput) (fourthInput := fourthInput) execution) :
+    cache.third = Transport.Seam.Receipt.trace (left := circuit.third) (right := circuit.fourth)
+      execution.fourth.seam (Input.Realization.trace (leg := circuit.third) (input := thirdInput)
+        execution.third.paid) :=
+  cache.laws.third_eq
+
+/-- The fourth stored path is exactly the original seam transport of the SAME actual fourth paid trace. -/
+theorem fourth_eq (cache : Cache (site := site) (parameter := parameter) (circuit := circuit)
+    (firstInput := firstInput) (sourceOwner := sourceOwner) (agreement := agreement) (initial := initial)
+    (secondInput := secondInput) (thirdInput := thirdInput) (fourthInput := fourthInput) execution) :
+    cache.fourth = Transport.Seam.Receipt.trace (left := circuit.fourth) (right := circuit.first)
+      execution.closing (Input.Realization.trace (leg := circuit.fourth) (input := fourthInput)
+        execution.fourth.paid) :=
+  cache.laws.fourth_eq
+
+/-- The whole stored path is exactly the original append factory on those SAME four retained paths. -/
+theorem path_eq (cache : Cache (site := site) (parameter := parameter) (circuit := circuit)
+    (firstInput := firstInput) (sourceOwner := sourceOwner) (agreement := agreement) (initial := initial)
+    (secondInput := secondInput) (thirdInput := thirdInput) (fourthInput := fourthInput) execution) :
+    cache.path = cache.first.append (cache.second.append (cache.third.append cache.fourth)) :=
+  cache.laws.path_eq
+
+end LawsProjections
 
 variable (cache : Cache (site := site) (parameter := parameter) (circuit := circuit)
   (firstInput := firstInput) (sourceOwner := sourceOwner) (agreement := agreement) (initial := initial)
   (secondInput := secondInput) (thirdInput := thirdInput) (fourthInput := fourthInput) execution)
-
-/-- Read the SAME complete first actual transported path. -/
-@[expose] def first : First execution := cache.1.val
-
-/-- Read the SAME complete second actual transported path. -/
-@[expose] def second : Second execution := cache.2.1.val
-
-/-- Read the SAME complete third actual transported path. -/
-@[expose] def third : Third execution := cache.2.2.1.val
-
-/-- Read the SAME complete fourth actual transported path. -/
-@[expose] def fourth : Fourth execution := cache.2.2.2.1.val
-
-/-- Read the SAME complete ordered append, including every original stationary Owner link. -/
-@[expose] def path : Path execution := cache.2.2.2.2.val
-
-/-- The first stored path is exactly the original seam transport of the SAME actual first paid trace. -/
-theorem first_eq : cache.first = Transport.Seam.Receipt.trace (left := circuit.first) (right := circuit.second)
-    execution.second.seam (Input.Realization.trace (leg := circuit.first) (input := firstInput) execution.first) :=
-  cache.1.property
-
-/-- The second stored path is exactly the original seam transport of the SAME actual second paid trace. -/
-theorem second_eq : cache.second = Transport.Seam.Receipt.trace (left := circuit.second) (right := circuit.third)
-    execution.third.seam (Input.Realization.trace (leg := circuit.second) (input := secondInput)
-      execution.second.paid) := cache.2.1.property
-
-/-- The third stored path is exactly the original seam transport of the SAME actual third paid trace. -/
-theorem third_eq : cache.third = Transport.Seam.Receipt.trace (left := circuit.third) (right := circuit.fourth)
-    execution.fourth.seam (Input.Realization.trace (leg := circuit.third) (input := thirdInput)
-      execution.third.paid) :=
-  cache.2.2.1.property
-
-/-- The fourth stored path is exactly the original seam transport of the SAME actual fourth paid trace. -/
-theorem fourth_eq : cache.fourth = Transport.Seam.Receipt.trace (left := circuit.fourth) (right := circuit.first)
-    execution.closing (Input.Realization.trace (leg := circuit.fourth) (input := fourthInput)
-      execution.fourth.paid) :=
-  cache.2.2.2.1.property
-
-/-- The whole stored path is exactly the original append factory on those SAME four retained paths. -/
-theorem path_eq : cache.path = cache.first.append (cache.second.append (cache.third.append cache.fourth)) :=
-  cache.2.2.2.2.property
 
 /-- The complete actual trace preserves all four original ordered signed vertex lists. -/
 theorem vertices_eq : cache.path.vertices =
@@ -299,19 +325,19 @@ theorem build_eq :
 variable (result : Result execution)
 
 /-- Read the identical first actual paid path after its certified physical endpoint transport. -/
-@[expose] def first : First execution := result.1.val
+@[expose] def first : First execution := Cache.first result
 
 /-- Read the identical second actual paid path after its certified physical endpoint transport. -/
-@[expose] def second : Second execution := result.2.1.val
+@[expose] def second : Second execution := Cache.second result
 
 /-- Read the identical third actual paid path after its certified physical endpoint transport. -/
-@[expose] def third : Third execution := result.2.2.1.val
+@[expose] def third : Third execution := Cache.third result
 
 /-- Read the identical fourth actual paid path after its certified physical endpoint transport. -/
-@[expose] def fourth : Fourth execution := result.2.2.2.1.val
+@[expose] def fourth : Fourth execution := Cache.fourth result
 
 /-- Read the same cached ordered append of the four retained actual paid paths. -/
-@[expose] def path : Path execution := result.2.2.2.2.val
+@[expose] def path : Path execution := Cache.path result
 
 /-- The first stored path is the original certified endpoint cast of the same actual first paid trace. -/
 theorem first_eq : result.first = execution.second.seam.trace :=
@@ -347,7 +373,7 @@ theorem fourth_eq : result.fourth = execution.closing.trace :=
 
 /-- The whole stored path is exactly the original append operation on these same four retained paths. -/
 theorem path_eq : result.path = result.first.append (result.second.append (result.third.append result.fourth)) :=
-  result.2.2.2.2.property
+  Cache.path_eq result
 
 /-- The retained whole path preserves exactly the ordered vertices of the same original four actual paid traces. -/
 theorem vertices_eq : result.path.vertices = execution.first.receipt.trace.vertices ++

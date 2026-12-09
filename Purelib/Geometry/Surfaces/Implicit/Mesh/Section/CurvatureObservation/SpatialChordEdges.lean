@@ -3,7 +3,7 @@ module
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.CurvatureObservation.SpatialChordInverse
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Geometry.Polygons.SignedArea.Fan
-import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Polynomial.Multivariate.Evaluation
 import Purelib.Tactic.Ring
 

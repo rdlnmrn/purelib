@@ -9,7 +9,7 @@ import Purelib.Geometry.Plane.Reflection.Iteration
 public import Purelib.Geometry.Plane.Reflection.Iteration.Spread
 public import Purelib.Geometry.Stars.Regular.OrderSeven.Basic
 import Purelib.Polynomial.Recurrence.Spread.Basic
-public import Purelib.Polynomial.Recurrence.Spread.Roots.Seven
+import Purelib.Polynomial.Recurrence.Spread.Roots.Seven
 public import Purelib.Polynomial.Recurrence.Spread.Values
 import Init.Data.Nat.Basic
 import Init.Prelude

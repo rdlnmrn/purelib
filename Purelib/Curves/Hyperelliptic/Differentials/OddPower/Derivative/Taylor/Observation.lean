@@ -1,12 +1,14 @@
 module
 
+import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
+public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Derivative.Evaluation
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Derivative.Taylor
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Derivative.Residual
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Observation.Cache
-public import Purelib.Polynomial.Dense.Gaussian.Power.Coordinate.Derivative
-public import Purelib.Calculus.Jet.Quadratic.Perturbation
+import Purelib.Polynomial.Dense.Gaussian.Power.Coordinate.Derivative
+import Purelib.Calculus.Jet.Quadratic.Perturbation
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field

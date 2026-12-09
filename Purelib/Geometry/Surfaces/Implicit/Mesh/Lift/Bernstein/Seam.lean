@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Approximation.Rational.Bernstein.Triangle.Metric.Connection
+public import Purelib.Geometry.Surfaces.Bernstein.Metric.Connection
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Lift.Bernstein
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
@@ -15,7 +15,7 @@ the same speed and opposite ambient turning numerators on those two sides.
 
 namespace Purelib.Geometry.Surfaces.Implicit.SectionInput.Prepared.BernsteinFace
 
-open Purelib.Approximation.Rational.Bernstein
+open Purelib.Geometry.Surfaces.Bernstein
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Field (div_eq_mul_inv_direct)
 open Purelib.Geometry.Plane.Metric (Field Connection)

@@ -112,10 +112,10 @@ private theorem source_coefficient (side : Fin 4) (acceleration : SourceAccelera
         ⟨(acceleration.tangent time).re, (acceleration.tangent time).im⟩, 0⟩ : Canonical) := by
   let seconds : RationalMap.SecondDerivatives := vectorOfFn fun direction =>
     vectorOfFn fun previous => vectorOfFn fun component =>
-      ((((Traces.retained.get side).sourcePartials.get previous).get component).derivative direction)
+      ((((Traces.retained.get side).coordinate.sourcePartials.get previous).get component).derivative direction)
   have equations (direction previous component : Fin 2) :
       ((seconds.get direction).get previous).get component =
-        ((((Traces.retained.get side).sourcePartials.get previous).get component).derivative direction) := by
+        ((((Traces.retained.get side).coordinate.sourcePartials.get previous).get component).derivative direction) := by
     dsimp only [seconds]
     rewrite [vectorOfFn_apply, vectorOfFn_apply, vectorOfFn_apply]
     rfl

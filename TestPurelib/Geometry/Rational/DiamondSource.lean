@@ -1076,11 +1076,11 @@ private def scaledGeometric := scaled.geometric
 
 /-- Genuine source admissions and signed parameter geometry derive the actual retained interval source comparison. -/
 private def intervalComparison : Equivalence.NamedEquivalent targetOutput.name scaledOutput.name :=
-  Diamond.parameter_weighted_interval change twentySource fiveSource (by decide) 0 (curves_original 0)
-    (imagePrepared.get 0) intervalMatrix (vectorOfFn_apply _ 0) (floors 0) (vectorOfFn_apply _ 0)
-    first last first_inside last_inside imageFirst imageLast rfl rfl sourcePrepared targetPrepared weightedPrepared
-    restricted rfl tangent remainder rfl rfl sourceProgram targetProgram scaled rfl source_admitted target_admitted
-    targetOutput scaledOutput rfl rfl
+  Diamond.parameter_weighted_interval change twentySource fiveSource 0 (imagePrepared.get 0)
+    intervalMatrix (floors 0) first last imageFirst imageLast sourcePrepared targetPrepared weightedPrepared
+    restricted tangent remainder sourceProgram targetProgram scaled targetOutput scaledOutput
+    (by decide) (curves_original 0) (vectorOfFn_apply _ 0) (vectorOfFn_apply _ 0)
+    first_inside last_inside rfl rfl rfl rfl rfl rfl source_admitted target_admitted rfl rfl
 
 /-- Original scalar-program laws compare the same four supplied observation caches without replay. -/
 private def scaledMeaning : Equivalence.NamedEquivalent
@@ -1185,11 +1185,11 @@ private def scaledGeometric := scaled.geometric
 
 /-- Genuine source admissions and signed parameter geometry derive the actual retained interval source comparison. -/
 private def intervalComparison : Equivalence.NamedEquivalent targetOutput.name scaledOutput.name :=
-  Diamond.parameter_weighted_interval change twentySource fiveSource (by decide) 0 (curves_original 0)
-    (imagePrepared.get 0) intervalMatrix (vectorOfFn_apply _ 0) (floors 0) (vectorOfFn_apply _ 0)
-    first last first_inside last_inside imageFirst imageLast rfl rfl sourcePrepared targetPrepared weightedPrepared
-    restricted rfl tangent remainder rfl rfl sourceProgram targetProgram scaled rfl source_admitted target_admitted
-    targetOutput scaledOutput rfl rfl
+  Diamond.parameter_weighted_interval change twentySource fiveSource 0 (imagePrepared.get 0)
+    intervalMatrix (floors 0) first last imageFirst imageLast sourcePrepared targetPrepared weightedPrepared
+    restricted tangent remainder sourceProgram targetProgram scaled targetOutput scaledOutput
+    (by decide) (curves_original 0) (vectorOfFn_apply _ 0) (vectorOfFn_apply _ 0)
+    first_inside last_inside rfl rfl rfl rfl rfl rfl source_admitted target_admitted rfl rfl
 
 /-- Original scalar-program laws compare the same four supplied observation caches without replay. -/
 private def scaledMeaning : Equivalence.NamedEquivalent
@@ -1267,10 +1267,10 @@ private def scaledGeometric := scaled.geometric
 /-- The actual prefix programs have the derived positive-factor source relation from genuine retained geometry. -/
 private def sourceMeaning : Equivalence.NamedEquivalent targetOutput.name
     (Arithmetic.Mul.scaleName intervalFactor sourceOutput).name :=
-  Prefix.transport_output change (by decide) sourcePrefix targetPrefix
-    (curves_original sourcePrefix.quadrant) wholeImage imageInterval matrix (vectorOfFn_apply _ _)
-    minimum (vectorOfFn_apply _ _) restricted rfl tangent remainder rfl rfl intervalFactor rfl
-    scaled rfl sourceOutput targetOutput scaledOutput rfl rfl rfl sourceGeometric scaledGeometric rfl rfl
+  Prefix.transport_output change sourcePrefix targetPrefix wholeImage imageInterval matrix minimum
+    restricted tangent remainder intervalFactor scaled sourceOutput targetOutput scaledOutput
+    sourceGeometric scaledGeometric (by decide) (curves_original sourcePrefix.quadrant)
+    (vectorOfFn_apply _ _) (vectorOfFn_apply _ _) rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
 
 /-- The same original prefixes derive their actual selected-side equality, including the original included cut. -/
 example : targetPrefix.quadrant = sourcePrefix.quadrant :=
@@ -1371,10 +1371,10 @@ private def scaledGeometric := scaled.geometric
 /-- The actual prefix programs have the derived positive-factor source relation from genuine retained geometry. -/
 private def sourceMeaning : Equivalence.NamedEquivalent targetOutput.name
     (Arithmetic.Mul.scaleName intervalFactor sourceOutput).name :=
-  Prefix.transport_output change (by decide) sourcePrefix targetPrefix
-    (curves_original sourcePrefix.quadrant) wholeImage imageInterval matrix (vectorOfFn_apply _ _)
-    minimum (vectorOfFn_apply _ _) restricted rfl tangent remainder rfl rfl intervalFactor rfl
-    scaled rfl sourceOutput targetOutput scaledOutput rfl rfl rfl sourceGeometric scaledGeometric rfl rfl
+  Prefix.transport_output change sourcePrefix targetPrefix wholeImage imageInterval matrix minimum
+    restricted tangent remainder intervalFactor scaled sourceOutput targetOutput scaledOutput
+    sourceGeometric scaledGeometric (by decide) (curves_original sourcePrefix.quadrant)
+    (vectorOfFn_apply _ _) (vectorOfFn_apply _ _) rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
 
 /-- The same original prefixes derive their actual selected-side equality, including the original included cut. -/
 example : targetPrefix.quadrant = sourcePrefix.quadrant :=
@@ -1475,10 +1475,10 @@ private def scaledGeometric := scaled.geometric
 /-- The actual prefix programs have the derived positive-factor source relation from genuine retained geometry. -/
 private def sourceMeaning : Equivalence.NamedEquivalent targetOutput.name
     (Arithmetic.Mul.scaleName intervalFactor sourceOutput).name :=
-  Prefix.transport_output change (by decide) sourcePrefix targetPrefix
-    (curves_original sourcePrefix.quadrant) wholeImage imageInterval matrix (vectorOfFn_apply _ _)
-    minimum (vectorOfFn_apply _ _) restricted rfl tangent remainder rfl rfl intervalFactor rfl
-    scaled rfl sourceOutput targetOutput scaledOutput rfl rfl rfl sourceGeometric scaledGeometric rfl rfl
+  Prefix.transport_output change sourcePrefix targetPrefix wholeImage imageInterval matrix minimum
+    restricted tangent remainder intervalFactor scaled sourceOutput targetOutput scaledOutput
+    sourceGeometric scaledGeometric (by decide) (curves_original sourcePrefix.quadrant)
+    (vectorOfFn_apply _ _) (vectorOfFn_apply _ _) rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
 
 /-- The same original prefixes derive their actual selected-side equality, including the original included cut. -/
 example : targetPrefix.quadrant = sourcePrefix.quadrant :=
@@ -1684,9 +1684,9 @@ private def anchor {parameter : Rational} {bank : Diamond.Source parameter} {pha
     Endpoint.Observation bank period phase :=
   let head := arc.program.output
   let raw := Endpoint.folds bank arc.quadrant arc.program heads head
-  ⟨arc, ⟨head, rfl⟩, ⟨raw, Endpoint.folds_output bank arc.quadrant arc.program heads head original rfl,
-    Endpoint.folds_geometric bank arc.quadrant arc.program heads head⟩,
-    ⟨raw, (Endpoint.ofFolds_prefix bank phase arc raw period).symm⟩⟩
+  ⟨arc, head, rfl, raw, Endpoint.folds_output bank arc.quadrant arc.program heads head original rfl,
+    Endpoint.folds_geometric bank arc.quadrant arc.program heads head,
+    raw, (Endpoint.ofFolds_prefix bank phase arc raw period).symm⟩
 
 /-- Apply the real positive diagonal comparison to both actual endpoint observations in their own periods. -/
 private def anchorScale {phase : Direction 20} (first : Prefix twentySource phase)
@@ -2031,32 +2031,32 @@ private def readingRequests (first last : CertifiedProgram.Request) (before afte
 
 /-- Both retained signed-reading histories contain the actual two positive requests in their original order. -/
 example (first last : CertifiedProgram.Request) (before after : Observation.Request) :
-    (readingRequests first last before after).2.1.2.2.next.current.path = [before, after] ∧
-      (readingRequests first last before after).2.2.2.2.next.current.path = [before, after] :=
+    (readingRequests first last before after).2.1.after.next.current.path = [before, after] ∧
+      (readingRequests first last before after).2.2.after.next.current.path = [before, after] :=
   ⟨TurnObservation.Requests.path (readingRequests first last before after).2.1,
     TurnObservation.Requests.path (readingRequests first last before after).2.2⟩
 
 /-- Each same retained source reading pays both original squared-error targets independently. -/
 example (first last : CertifiedProgram.Request) (before after : Observation.Request) :
-    ((readingRequests first last before after).2.1.2.1.occurrence.reply.radiusSq < before.targetSq ∧
-      (readingRequests first last before after).2.1.2.2.occurrence.reply.radiusSq < after.targetSq) ∧
-    ((readingRequests first last before after).2.2.2.1.occurrence.reply.radiusSq < before.targetSq ∧
-      (readingRequests first last before after).2.2.2.2.occurrence.reply.radiusSq < after.targetSq) :=
+    ((readingRequests first last before after).2.1.before.occurrence.reply.radiusSq < before.targetSq ∧
+      (readingRequests first last before after).2.1.after.occurrence.reply.radiusSq < after.targetSq) ∧
+    ((readingRequests first last before after).2.2.before.occurrence.reply.radiusSq < before.targetSq ∧
+      (readingRequests first last before after).2.2.after.occurrence.reply.radiusSq < after.targetSq) :=
   ⟨TurnObservation.Requests.accurate (readingRequests first last before after).2.1,
     TurnObservation.Requests.accurate (readingRequests first last before after).2.2⟩
 
 /-- The source's later request consumes its exact first cached snapshot instead of replaying that request. -/
 example (first last : CertifiedProgram.Request) (before after : Observation.Request) :
-    (readingRequests first last before after).2.1.2.2.snapshot.state =
+    (readingRequests first last before after).2.1.after.snapshot.state =
       (readingRequests first last before after).1.2.1.source.reading.name.process.refine
-        (readingRequests first last before after).2.1.2.1.snapshot.state after.targetSq after.positive :=
+        (readingRequests first last before after).2.1.before.snapshot.state after.targetSq after.positive :=
   TurnObservation.Requests.second_state (readingRequests first last before after).2.1
 
 /-- The independent target's later request consumes its own same first cached snapshot. -/
 example (first last : CertifiedProgram.Request) (before after : Observation.Request) :
-    (readingRequests first last before after).2.2.2.2.snapshot.state =
+    (readingRequests first last before after).2.2.after.snapshot.state =
       (readingRequests first last before after).1.2.2.1.source.reading.name.process.refine
-        (readingRequests first last before after).2.2.2.1.snapshot.state after.targetSq after.positive :=
+        (readingRequests first last before after).2.2.before.snapshot.state after.targetSq after.positive :=
   TurnObservation.Requests.second_state (readingRequests first last before after).2.2
 
 end IsometricSectors
@@ -2134,21 +2134,29 @@ open Purelib.Geometry.Rational.Plane.Turn (Direction Lifted)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 
+set_option genInjectivity false in
 /-- A completed signed observation retains the original period, requested preparation and head/fold caches. -/
-private abbrev Observed {parameter : Rational} (source : Diamond.Source parameter)
-    (turn : Lifted parameter) (request : CertifiedProgram.Request) :=
-  (program : {program : CertifiedProgram.Program Diamond.Source.periodOperations // program = source.periodProgram}) ×
-  (_prepared : program.val.Prepared request) ×
-  (outputs : VectorData CoherentNamed 4) ×
-  (comparison : RefinementProgram.OutputSumComparison source.word source.word) ×
-  (period : CoherentNamed × GeometricApproximation) ×
-  (denominator : Division.Prepared comparison.first) ×
-  source.TurnObservation turn comparison outputs period denominator
+private structure Observed {parameter : Rational} (source : Diamond.Source parameter)
+    (turn : Lifted parameter) (request : CertifiedProgram.Request) where
+  /-- The retained period program together with its canonical source identity. -/
+  program : {program : CertifiedProgram.Program Diamond.Source.periodOperations // program = source.periodProgram}
+  /-- The prepared state of the period program for the requested budget. -/
+  prepared : program.val.Prepared request
+  /-- The four retained quadrant program output heads. -/
+  outputs : VectorData CoherentNamed 4
+  /-- The output-sum comparison on the source word. -/
+  comparison : RefinementProgram.OutputSumComparison source.word source.word
+  /-- The retained period output head and geometric approximation stream. -/
+  period : CoherentNamed × GeometricApproximation
+  /-- The prepared apartness denominator for the period output. -/
+  denominator : Division.Prepared comparison.first
+  /-- The signed turn observation assembled from the retained caches. -/
+  observation : source.TurnObservation turn comparison outputs period denominator
 
 /-- Read the retained actual signed source result from its same completed observation cache. -/
 private def reading {parameter : Rational} {source : Diamond.Source parameter}
     {turn : Lifted parameter} {request : CertifiedProgram.Request} (actual : Observed source turn request) :=
-  actual.2.2.2.2.2.2.reading
+  actual.observation.reading
 
 /-- Construct each actual source head, period preparation, apart denominator and signed observation once. -/
 private def observed {parameter : Rational} (source : Diamond.Source parameter)
@@ -2170,7 +2178,13 @@ private def observed {parameter : Rational} (source : Diamond.Source parameter)
   let period := (output, RefinementProgram.geometricSum source.word)
   let denominator := source.preparePeriod comparison program rfl prepared.toState
   let actual := source.observeTurn turn comparison outputs outputs_original period rfl rfl denominator
-  ⟨⟨program, rfl⟩, prepared, outputs, comparison, period, denominator, actual⟩
+  { program := ⟨program, rfl⟩
+    prepared := prepared
+    outputs := outputs
+    comparison := comparison
+    period := period
+    denominator := denominator
+    observation := actual }
 
 /-- Two independently supplied banks retain both completed requests and their genuinely derived source comparison. -/
 private abbrev Paired {parameter : Rational} (source target : Diamond.Source parameter)
@@ -2183,7 +2197,7 @@ private def paired {parameter : Rational} (source target : Diamond.Source parame
     (turn : Lifted parameter) (first last : CertifiedProgram.Request) : Paired source target turn first last :=
   let initial := observed source turn first
   let terminal := observed target turn last
-  let relation := Diamond.Source.TurnObservation.source_equivalent initial.2.2.2.2.2.2 terminal.2.2.2.2.2.2
+  let relation := Diamond.Source.TurnObservation.source_equivalent initial.observation terminal.observation
   ⟨initial, terminal, relation⟩
 
 /-- The parameter-one positive prefix retains its independently supplied nonzero signed winding. -/
@@ -2250,14 +2264,14 @@ heads and the four retained geometric views; the original paid period,
 request, denominator and complete source observation remain unchanged.
 -/
 private def half {request : CertifiedProgram.Request} (saved : Observed fiveSource fiveTurn request) :
-    (endpoint : Endpoint.Observation fiveSource saved.2.2.2.2.1
+    (endpoint : Endpoint.Observation fiveSource saved.period
       (Direction.one.opposite : Direction 5)) ×
     NamedEquivalent endpoint.fold.1.name
-      (CoherentNamed.mul (CoherentNamed.Coherence.exact (1 / 2)) saved.2.2.2.2.1.1).name := by
-  let heads := saved.2.2.1
-  let compared := saved.2.2.2.1
-  let period := saved.2.2.2.2.1
-  let observed := saved.2.2.2.2.2.2
+      (CoherentNamed.mul (CoherentNamed.Coherence.exact (1 / 2)) saved.period.1).name := by
+  let heads := saved.outputs
+  let compared := saved.comparison
+  let period := saved.period
+  let observed := saved.observation
   have headsOriginal (entry : Quadrant) : heads entry = (fiveSource.programs entry).output :=
     observed.outputs_eq entry
   have headOriginal : heads 1 = initial.program.output :=
@@ -2369,16 +2383,23 @@ private def quarters : DependentVector fun entry : Fin 4 => Comparison (preparat
 /-- A sector node reuses the same actual completed period, heads, folds and paid denominator. -/
 private abbrev Node {request : CertifiedProgram.Request}
     (shared : Observed fiveSource (corner.lifted positive) request) (sector : Metric.Sector form) :=
-  Sector.Observation positive sector fiveSource shared.2.2.2.1 shared.2.2.1
-    shared.2.2.2.2.1 shared.2.2.2.2.2.1
+  Sector.Observation positive sector fiveSource shared.comparison shared.outputs
+    shared.period shared.denominator
 
+set_option genInjectivity false in
 /-- The actual original cut retains all three completed observations and its genuinely derived reading addition. -/
-private abbrev Split (request : CertifiedProgram.Request) :=
-  (shared : Observed fiveSource (corner.lifted positive) request) ×
-  (whole : Node shared (Sector.ofCorner corner)) ×
-  (before : Node shared (Sector.ofCorner initial)) ×
-  (after : Node shared (Sector.ofCorner terminal)) ×
-  NamedEquivalent (CoherentNamed.add before.source.reading after.source.reading).name whole.source.reading.name
+private structure Split (request : CertifiedProgram.Request) where
+  /-- The shared completed source observation for the whole positive corner. -/
+  shared : Observed fiveSource (corner.lifted positive) request
+  /-- The sector observation for the whole corner. -/
+  whole : Node shared (Sector.ofCorner corner)
+  /-- The sector observation for the first child sector. -/
+  before : Node shared (Sector.ofCorner initial)
+  /-- The sector observation for the second child sector. -/
+  after : Node shared (Sector.ofCorner terminal)
+  /-- Derived additive equivalence relating the two child sector readings to the whole sector reading. -/
+  relation : NamedEquivalent (CoherentNamed.add before.source.reading after.source.reading).name
+    whole.source.reading.name
 
 /-- Materialize the three actual sector turns once and consume their same supplied source and period caches.
 
@@ -2391,27 +2412,31 @@ private def split (request : CertifiedProgram.Request) : Split request :=
   let turn := corner.lifted positive
   let shared := observed fiveSource turn request
   let whole : Node shared (Sector.ofCorner corner) :=
-    Sector.Observation.ofTurn turn shared.2.2.2.2.2.2 rfl
+    Sector.Observation.ofTurn turn shared.observation rfl
   let beforeTurn := initial.lifted positive
-  let beforeSource := fiveSource.observeTurn beforeTurn shared.2.2.2.1 shared.2.2.1
-    shared.2.2.2.2.2.2.outputs_eq shared.2.2.2.2.1 shared.2.2.2.2.2.2.period_output_eq
-    shared.2.2.2.2.2.2.period_geometric_eq shared.2.2.2.2.2.1
+  let beforeSource := fiveSource.observeTurn beforeTurn shared.comparison shared.outputs
+    shared.observation.outputs_eq shared.period shared.observation.period_output_eq
+    shared.observation.period_geometric_eq shared.denominator
   let before : Node shared (Sector.ofCorner initial) :=
     Sector.Observation.ofTurn beforeTurn beforeSource rfl
   let afterTurn := terminal.lifted positive
-  let afterSource := fiveSource.observeTurn afterTurn shared.2.2.2.1 shared.2.2.1
-    shared.2.2.2.2.2.2.outputs_eq shared.2.2.2.2.1 shared.2.2.2.2.2.2.period_output_eq
-    shared.2.2.2.2.2.2.period_geometric_eq shared.2.2.2.2.2.1
+  let afterSource := fiveSource.observeTurn afterTurn shared.comparison shared.outputs
+    shared.observation.outputs_eq shared.period shared.observation.period_output_eq
+    shared.observation.period_geometric_eq shared.denominator
   let after : Node shared (Sector.ofCorner terminal) :=
     Sector.Observation.ofTurn afterTurn afterSource rfl
   let relation := Sector.Observation.cut_reading corner initial terminal before after whole
-    form rfl quarters shared.1.val shared.1.property
-  ⟨shared, whole, before, after, relation⟩
+    form rfl quarters shared.program.val shared.program.property
+  { shared := shared
+    whole := whole
+    before := before
+    after := after
+    relation := relation }
 
 /-- The completed actual non-unit split exposes its derived relation without preparing any observation again. -/
 example {request : CertifiedProgram.Request} (actual : Split request) :
-    NamedEquivalent (CoherentNamed.add actual.2.2.1.source.reading actual.2.2.2.1.source.reading).name
-      actual.2.1.source.reading.name := actual.2.2.2.2
+    NamedEquivalent (CoherentNamed.add actual.before.source.reading actual.after.source.reading).name
+      actual.whole.source.reading.name := actual.relation
 
 /-- The actual target corner retains independent positive scales on the same original outgoing and incoming rays. -/
 private def scaledCorner :=
@@ -2422,13 +2447,18 @@ private def rayChart : Sector.Isometry (Sector.ofCorner corner)
     (Sector.ofCorner scaledCorner) :=
   Sector.Isometry.ofScaled rfl 2 3 (by decide) (by decide) (by decide) (by decide)
 
+set_option genInjectivity false in
 /-- A distinct target bank retains its own complete request, paid period and scaled-sector observation. -/
-private abbrev Scaled (target : Diamond.Source 5) (first last : CertifiedProgram.Request) :=
-  (original : Split first) ×
-  (next : Observed target (scaledCorner.lifted positive) last) ×
-  (actual : Sector.Observation positive (Sector.ofCorner scaledCorner) target
-    next.2.2.2.1 next.2.2.1 next.2.2.2.2.1 next.2.2.2.2.2.1) ×
-  NamedEquivalent original.2.1.source.reading.name actual.source.reading.name
+private structure Scaled (target : Diamond.Source 5) (first last : CertifiedProgram.Request) where
+  /-- The retained split observation on the unscaled corner. -/
+  original : Split first
+  /-- The retained completed source observation on the scaled corner. -/
+  next : Observed target (scaledCorner.lifted positive) last
+  /-- The sector observation on the scaled corner reusing the retained target caches. -/
+  actual : Sector.Observation positive (Sector.ofCorner scaledCorner) target
+    next.comparison next.outputs next.period next.denominator
+  /-- Derived equivalence relating the unscaled and scaled sector readings. -/
+  relation : NamedEquivalent original.whole.source.reading.name actual.source.reading.name
 
 /-- Adopt both completed original banks at their actual positively scaled rays and derive their source comparison.
 
@@ -2442,14 +2472,17 @@ private def scaled (target : Diamond.Source 5) (first last : CertifiedProgram.Re
   let turn := scaledCorner.lifted positive
   let next := observed target turn last
   let actual : Sector.Observation positive (Sector.ofCorner scaledCorner) target
-      next.2.2.2.1 next.2.2.1 next.2.2.2.2.1 next.2.2.2.2.2.1 :=
-    Sector.Observation.ofTurn turn next.2.2.2.2.2.2 rfl
-  let relation := Sector.Observation.isometry_reading rayChart rfl original.2.1 actual
-  ⟨original, next, actual, relation⟩
+      next.comparison next.outputs next.period next.denominator :=
+    Sector.Observation.ofTurn turn next.observation rfl
+  let relation := Sector.Observation.isometry_reading rayChart rfl original.whole actual
+  { original := original
+    next := next
+    actual := actual
+    relation := relation }
 
 /-- The actual same-form leaf comparison reads both retained original completed observations. -/
 example {target : Diamond.Source 5} {first last : CertifiedProgram.Request} (actual : Scaled target first last) :
-    NamedEquivalent actual.1.2.1.source.reading.name actual.2.2.1.source.reading.name := actual.2.2.2
+    NamedEquivalent actual.original.whole.source.reading.name actual.actual.source.reading.name := actual.relation
 
 end SectorSources
 

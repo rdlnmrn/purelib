@@ -78,12 +78,8 @@ checked forward edge directly and performs no forward realization replay.
 -/
 def reverse (link : OwnerLink polynomial start finish left right) (paid : ReverseData link) :
     OwnerLink polynomial finish start right left where
-  leftTail := link.rightTail
-  rightTail := link.leftTail
-  leftIndex := link.rightIndex
-  rightIndex := link.leftIndex
-  left_ge := link.right_ge
-  right_ge := link.left_ge
+  leftSide := link.rightSide
+  rightSide := link.leftSide
   realize := fun last first lastLater firstLater =>
     let forward := link.realize first last firstLater lastLater
     (paid ⟨link.leftTail, first⟩ ⟨link.rightTail, last⟩ firstLater lastLater forward).val
@@ -126,25 +122,26 @@ def stationaryReverseData (point : Canonical) {left right : Owner (polynomial.ev
   have distanceEq := forward.data.distance_eq.trans symmetry
   let data : EdgeData polynomial last.value first.value point point :=
     { rootNorm := last.reading.norm
-      rootNorm_eq := last.reading.norm_eq
       distance := forward.data.distance
-      distance_eq := distanceEq
       residual := last.reading.residualNorm
-      residual_eq := last.reading.residualNorm_eq
       variation := 0
-      variation_eq := by
-        intro time
-        rewrite [Polynomial.Dense.Basic.DensePolynomial.eval_zero]
-        have same : Affine.line point (point - point) time = point := by
-          unfold Affine.line
-          ring1
-        rewrite [same, Basic.sub_self]
-        rfl
       movementBound := 0
-      movementBound_valid := by
-        intro time _inside
-        rewrite [Polynomial.Dense.Basic.DensePolynomial.eval_zero, Canonical.normSq_zero]
-        exact Order.Basic.le_refl _ }
+      laws :=
+        { rootNorm_eq := last.reading.norm_eq
+          distance_eq := distanceEq
+          residual_eq := last.reading.residualNorm_eq
+          variation_eq := by
+            intro time
+            rewrite [Polynomial.Dense.Basic.DensePolynomial.eval_zero]
+            have same : Affine.line point (point - point) time = point := by
+              unfold Affine.line
+              ring1
+            rewrite [same, Basic.sub_self]
+            rfl
+          movementBound_valid := by
+            intro time _inside
+            rewrite [Polynomial.Dense.Basic.DensePolynomial.eval_zero, Canonical.normSq_zero]
+            exact Order.Basic.le_refl _ } }
   let backward : Edge polynomial last.value first.value point point :=
     ⟨data, last.tail.lower_positive.trans_le last.reading.lower,
       distanceEq.trans_le distance, last.reading.residual_small,

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Dynamics.Interval.Stability.Multiplier
-public import Purelib.Dynamics.Interval.PolyIVT
+import Purelib.Dynamics.Interval.PolyIVT
 import Purelib.Approximation.Gaussian.Name.Coherent.Conjugation
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
@@ -398,18 +398,18 @@ private theorem not_fixed_in_open_interval {r : Rational} (rPos : 0 < r) (x : Co
   have hInv := Fraction.Field.mul_inv_cancel r rNe
   let d1 := Strict.paidReadings hPos1
   let d2 := Strict.paidReadings hPos2
-  let k0 := d1.secondFloor + d2.firstFloor
+  let k0 := d1.secondSide.floor + d2.firstSide.floor
   have hGapX : ∀ k, k0 ≤ k → hPos1.gap / 2 ≤ ((Name.Sampling.approximation x.name).sample k).re := fun k hk => by
-    have h := d1.separated d1.firstFloor k (le_refl _) ((Nat.le_add_right _ _).trans hk)
-    have h0 : ((Name.Sampling.approximation (ratChan 0).name).sample d1.firstFloor).re = 0 := rfl
+    have h := d1.separated d1.firstSide.floor k (le_refl _) ((Nat.le_add_right _ _).trans hk)
+    have h0 : ((Name.Sampling.approximation (ratChan 0).name).sample d1.firstSide.floor).re = 0 := rfl
     rw [h0] at h
     have e : ((Name.Sampling.approximation x.name).sample k).re - 0 =
         ((Name.Sampling.approximation x.name).sample k).re := by ring1
     rwa [e] at h
   have hGapF : ∀ k, k0 ≤ k → hPos2.gap / 2 ≤
       nontrivialFixed r - ((Name.Sampling.approximation x.name).sample k).re := fun k hk => by
-    have h := d2.separated k d2.secondFloor ((Nat.le_add_left _ _).trans hk) (le_refl _)
-    have hF : ((Name.Sampling.approximation (ratChan (nontrivialFixed r)).name).sample d2.secondFloor).re =
+    have h := d2.separated k d2.secondSide.floor ((Nat.le_add_left _ _).trans hk) (le_refl _)
+    have hF : ((Name.Sampling.approximation (ratChan (nontrivialFixed r)).name).sample d2.secondSide.floor).re =
         nontrivialFixed r := rfl
     rwa [hF] at h
   let eps := (hPos1.gap / 2) * (r * (hPos2.gap / 2))

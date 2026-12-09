@@ -7,7 +7,7 @@ import Purelib.Data.Nat.Positive
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Power.Gaussian
-import Purelib.Polynomial.Power.Gaussian.Progressive.Coefficients
+import Purelib.Polynomial.Power.Gaussian.Reference
 import Purelib.RootIsolation.Exact.Ownership.Radius
 import Purelib.RootIsolation.Owner.Bridge.Basic
 public import Purelib.RootIsolation.Owner.Bridge.Transport
@@ -26,7 +26,6 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.RootIsolation.Exact.Basic
 import Purelib.RootIsolation.Exact.Ownership.Basic
@@ -34,54 +33,32 @@ import Purelib.RootIsolation.FTA.Squarefree.Basic
 import Purelib.RootIsolation.Progressive.Chamber.Frame
 import Purelib.RootIsolation.Track.Basic
 
-open Purelib.Polynomial.Power.Gaussian.Progressive
+/-! Common refined bridge states and chamber overlaps for unit-circle power-family rebasing. -/
 
+public section
+
+namespace Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Overlap
+
+open Purelib.Polynomial.Power.Gaussian
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.RootIsolation.Owner.Bridge.Basic (OwnerBridge)
 open Purelib.RootIsolation.Power.Unit.Move.Budget (UnitMoveSmall)
-
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
-
 open Purelib.Data
-
 open Purelib
-
 open Purelib.Geometry.Rational
-
 open Purelib.Polynomial
-
 open Purelib.RootIsolation
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Overlap
-
 open Purelib.Data.Gaussian
 
 /-- Refine the original transported track at its retained owner-assignment radius. -/
-def unitRebaseRefinedState
+@[expose] def unitRebaseRefinedState
     {source target : Canonical}
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
     (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
-    (index : Fin (Coefficients.coefficientTable target degree).degree) :
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
     State.WindingOne.Basic.WindingOneState (Power.Gaussian.rootPolynomial target degree)
       (Dense.Gaussian.Bounds.RootRadius.Box.largeSquareBox (Power.Gaussian.rootPolynomial target
         degree)) :=
@@ -99,39 +76,14 @@ def unitRebaseRefinedState
       (Dense.Gaussian.Bounds.RootRadius.Box.largeSquareBox (Power.Gaussian.rootPolynomial target
         degree))
         output)
-end Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Overlap
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Overlap
-
-open Purelib.Data.Gaussian
 
 /-- Package the refined transported state as the bridge to its assigned independent target owner. -/
-def unitRebaseBridge
+@[expose] def unitRebaseBridge
     {source target : Canonical}
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
     (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
-    (index : Fin (Coefficients.coefficientTable target degree).degree) :
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
     OwnerBridge
       (Move.Frame.unitTransportedFrame sourceUnit targetUnit degree degreeAtLeastTwo
         small).polynomial
@@ -151,31 +103,6 @@ def unitRebaseBridge
     (Frame.Basic.chamberFrame_polynomial (Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit)
       degree
       degreeAtLeastTwo).symm
-end Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Overlap
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Overlap
-
-open Purelib.Data.Gaussian
 
 /-- The rebase bridge retains the exact refined transported state box. -/
 @[simp] theorem unitRebaseBridge_box
@@ -183,7 +110,7 @@ open Purelib.Data.Gaussian
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
     (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
-    (index : Fin (Coefficients.coefficientTable target degree).degree) :
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
     (unitRebaseBridge sourceUnit targetUnit degree degreeAtLeastTwo small
       index).box =
       (unitRebaseRefinedState sourceUnit targetUnit degree degreeAtLeastTwo
@@ -191,31 +118,6 @@ open Purelib.Data.Gaussian
   unfold unitRebaseBridge
   rw [OwnerBridge.cast_box]
   rfl
-end Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Overlap
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Overlap
-
-open Purelib.Data.Gaussian
 
 /-- The rebase bridge refines the original transported chamber owner. -/
 theorem unitRebaseBridge_refines_transported
@@ -223,7 +125,7 @@ theorem unitRebaseBridge_refines_transported
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
     (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
-    (index : Fin (Coefficients.coefficientTable target degree).degree) :
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
     (unitRebaseBridge sourceUnit targetUnit degree degreeAtLeastTwo small
       index).box.Refines
       ((Move.Frame.unitTransportedFrame sourceUnit targetUnit degree degreeAtLeastTwo
@@ -233,31 +135,6 @@ theorem unitRebaseBridge_refines_transported
     degreeAtLeastTwo small index).nested _ _ _).trans
       (Move.Track.unitTransportedFrameTrack_initial_refines sourceUnit targetUnit degree
         degreeAtLeastTwo small index)
-end Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Overlap
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Overlap
-
-open Purelib.Data.Gaussian
 
 /-- The selected target box equals the chamber owner selected by the original rebase map. -/
 theorem unitSelectedTargetBox_eq_rebaseMap_owner
@@ -265,7 +142,7 @@ theorem unitSelectedTargetBox_eq_rebaseMap_owner
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
     (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
-    (index : Fin (Coefficients.coefficientTable target degree).degree) :
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
     ((Power.Isolation.isolationResult (Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit) degree
         degreeAtLeastTwo).boxes.isolation.tracks.get
       (Matching.unitTransportedOwnerSelection sourceUnit targetUnit degree
@@ -275,83 +152,32 @@ theorem unitSelectedTargetBox_eq_rebaseMap_owner
         (Matching.unitRebaseMap sourceUnit targetUnit degree degreeAtLeastTwo small
           index)).box :=
   Matching.unitTargetTrack_get_box_eq_chamber_owner targetUnit degree degreeAtLeastTwo _
-end Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Overlap
 
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Overlap
-
-open Purelib.Data.Gaussian
-
-/-- The rebase bridge refines its assigned independent target owner. -/
+/-- The rebase bridge lies in the strict interior of its assigned independent target owner. -/
 theorem unitRebaseBridge_refines_target
     {source target : Canonical}
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
     (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
-    (index : Fin (Coefficients.coefficientTable target degree).degree) :
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
     (unitRebaseBridge sourceUnit targetUnit degree degreeAtLeastTwo small
-      index).box.Refines
+      index).box.StrictInterior
       ((Frame.Basic.chamberFrame (Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit) degree
         degreeAtLeastTwo).owner
         ((Matching.unitRebaseMatching sourceUnit targetUnit degree degreeAtLeastTwo
           small).forward index)).box := by
-  have refined :=
-    Box.Refinement.StrictInterior.refines
-      (Matching.unitTransportedOwnerSelection sourceUnit targetUnit degree
-        degreeAtLeastTwo
-        small index).strict
+  have strict :=
+    (Matching.unitTransportedOwnerSelection sourceUnit targetUnit degree
+      degreeAtLeastTwo
+      small index).strict
   rw [unitRebaseBridge_box,
     Matching.unitRebaseMatching_forward]
   rw [← unitSelectedTargetBox_eq_rebaseMap_owner sourceUnit targetUnit degree
     degreeAtLeastTwo small index]
-  exact refined
-end Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Overlap
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Overlap
-
-open Purelib.Data.Gaussian
+  exact strict
 
 /-- Build the rebase overlap using the retained finite matching and original refinement bridges. -/
-def unitRebaseOverlap
+@[expose] def unitRebaseOverlap
     {source target : Canonical}
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
@@ -365,8 +191,10 @@ def unitRebaseOverlap
   bridge := unitRebaseBridge sourceUnit targetUnit degree degreeAtLeastTwo small
   bridge_refines_left := unitRebaseBridge_refines_transported sourceUnit
     targetUnit degree degreeAtLeastTwo small
-  bridge_refines_right := unitRebaseBridge_refines_target sourceUnit targetUnit
-    degree degreeAtLeastTwo small
+  bridge_refines_right := fun index =>
+    Box.Refinement.StrictInterior.refines
+      (unitRebaseBridge_refines_target sourceUnit targetUnit degree degreeAtLeastTwo small index)
+
 end Purelib.RootIsolation.Progressive.Power.Unit.Rebase.Overlap
 
 end

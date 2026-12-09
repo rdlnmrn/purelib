@@ -5,7 +5,7 @@ public import Purelib.Approximation.Rational.Pi.Endpoint
 public import Purelib.Approximation.Gaussian.Process.RationalBound
 public import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Approximation.Gaussian.Name.Sampling
-public import Purelib.Integration.Cell.Source.Comparison.Intersection
+import Purelib.Integration.Cell.Source.Comparison.Intersection
 import Purelib.Integration.Cell.Source.Comparison.Weights
 import Purelib.Data.Rat.Interval.Comparison
 import Purelib.Data.Rat.Bounds.Abs

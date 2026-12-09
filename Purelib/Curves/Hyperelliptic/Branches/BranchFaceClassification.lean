@@ -1,86 +1,67 @@
 module
-import Purelib.Data.List.Membership
-public import Purelib.Data.List.OfFn.Basic
-meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Curves.Hyperelliptic.Basic
-import Purelib.Curves.Hyperelliptic.Branches.Cuts
-import Purelib.Polynomial.Winding.Box.Basic
 
+public import Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
+public import Purelib.RootIsolation.Grid.Branch.Preparation
+import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-public import Purelib.Polynomial.Geometry.Grid.CellSeparation
-import Purelib.Polynomial.Geometry.Grid.ClearGrid
-public import Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
-import Init.Data.Int.Basic
-import Init.Data.List.Lemmas
-import Init.Data.List.OfFn
-import Init.Prelude
-import Purelib.Data.Gaussian.Basic
-import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Geometry.Rational.Box.Sample
+import Purelib.Curves.Hyperelliptic.Branches.Cuts
+import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Basic
-import Purelib.RootIsolation.State.WindingOne.Basic
+import Purelib.Polynomial.Geometry.Grid.ClearGrid
+import Purelib.Polynomial.Winding.Box.Basic
 
 open Purelib
-
 open Purelib.Curves.Hyperelliptic
-
 open Purelib.Curves.Hyperelliptic.Branches
-
 open Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
-
 open Purelib.Polynomial
-
 open Purelib.Polynomial.Geometry.Grid
+open Purelib.RootIsolation.Grid.Branch
 
 public section
 
 /-!
 # Executable classification of every retained grid face
 
-Compare a face with the anchors of the cached small branch boxes.  Strict
-interiority identifies a matching branch's actual cell, without decidable
-equality of clearance functions.  An exhausted finite scan proves winding
-zero.  The classification does not evaluate a Cauchy index or run an isolator;
-the exact winding equations are supplied by the generic degree-bound proof.
+Specializes the shared anchor-scan classifier `RootIsolation.Grid.Branch.Preparation`
+to a hyperelliptic `BranchCellBank`, retaining its `m = 2` winding readback
+equations without duplicating the inductive classification structures.
 -/
 
 namespace Purelib.Curves.Hyperelliptic.Branches.BranchFaceClassification
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
+open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell)
 open Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
-  (state selected_winding_four unassigned_winding_zero anchor_strict_cell)
+  (selected_winding_four unassigned_winding_zero)
 
-variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
-  Data curve}
+variable {genus : Nat} {curve : HyperellipticCurve genus} {branches : Data curve}
   {higher : 1 < curve.polynomial.natDegree}
 
-set_option genInjectivity false in
+/-- Package the hyperelliptic branch-cell bank as a shared branch-grid placement. -/
+theorem placement (bank : BranchCellBank curve branches higher) :
+    Classification.Placement bank.grid (BranchCellWinding.state bank) bank.cell :=
+  ⟨branches.count_eq, bank.cell_mem, BranchCellWinding.state_strict_cell bank,
+    bank.cells_separated, Box.refines_refl (Cuts.Ambient curve),
+    fun index => (bank.cell index).box_refines⟩
+
 /-- One actual branch index, or proof that none of the finite branch sites belongs to this face.
 
-The selected index retains its exact branch-cell identity, while the clear alternative certifies exclusion of every
-original selected branch cell. These are evidence for the same displayed grid face. -/
-inductive FaceKind (bank : BranchCellBank curve branches higher) (cell : Cell curve.polynomial
-  (Cuts.Ambient curve))
-  /-- Retain the original branch occurrence and equality of its selected cell with this face. -/ | branch (index :
-    Data.Index branches) (cell_eq : cell = bank.cell index)
-  /-- Retain proof that this face is none of the original selected branch cells. -/ | clear (unassigned : ∀ index, cell
-    ≠ bank.cell index)
-
-constructive_injectivity FaceKind
+Aliases the shared `RootIsolation.Grid.Branch.Preparation.FaceKind` owner on `bank.cell`. -/
+abbrev FaceKind (bank : BranchCellBank curve branches higher)
+    (cell : Cell curve.polynomial (Cuts.Ambient curve)) :=
+  Preparation.FaceKind bank.cell cell
 
 namespace FaceKind
 
-variable {bank : BranchCellBank curve branches higher} {cell :
-  Cell curve.polynomial (Cuts.Ambient
-  curve)}
+variable {bank : BranchCellBank curve branches higher}
+  {cell : Cell curve.polynomial (Cuts.Ambient curve)}
 
 /-- Read the retained original branch index when this face is ramified. -/
-@[expose] def branchIndex? : FaceKind bank cell → Option
-  (Data.Index branches)
-  | .branch index _ => some index
-  | .clear _ => none
+abbrev branchIndex? (kind : FaceKind bank cell) : Option (Data.Index branches) :=
+  Preparation.FaceKind.branchIndex? kind
 
 /-- The raw normalization is four for one branch and zero otherwise. -/
 @[expose] def rawWinding : FaceKind bank cell → Int
@@ -88,8 +69,7 @@ variable {bank : BranchCellBank curve branches higher} {cell :
   | .clear _ => 0
 
 /-- The retained branch-or-clear classification gives exactly the original face's raw polynomial winding. -/
-theorem rawWinding_eq (member : cell ∈ bank.grid.cells) (kind :
-  FaceKind bank cell) :
+theorem rawWinding_eq (member : cell ∈ bank.grid.cells) (kind : FaceKind bank cell) :
     kind.rawWinding = Winding.Box.Basic.quadrupledBoxWinding curve.polynomial cell.box := by
   cases kind with
   | branch index equal =>
@@ -106,141 +86,55 @@ theorem branch_unique {first second : Data.Index branches}
   · exact (bank.cells_ne first second equal (firstEq.symm.trans secondEq)).elim
 
 /-- A face equal to an original selected branch cell returns that exact branch index. -/
-theorem branchIndex_eq_of_cell_eq (kind : FaceKind bank cell)
-  (index : Data.Index branches)
-    (equal : cell = bank.cell index) : kind.branchIndex? = some index := by
-  cases kind with
-  | branch other otherEq =>
-      exact congrArg some (branch_unique otherEq equal)
-  | clear unassigned => exact (unassigned index equal).elim
+theorem branchIndex_eq_of_cell_eq (kind : FaceKind bank cell) (index : Data.Index branches)
+    (equal : cell = bank.cell index) : kind.branchIndex? = some index :=
+  Preparation.FaceKind.branchIndex_eq_of_cell_eq (placement bank) kind index equal
 
 end FaceKind
-
-set_option genInjectivity false in
-/-- A finite scan retaining either a branch anchor in the original cell or its exclusion for every scanned occurrence.
-
-The original listed index and containment evidence are retained on success. Exhaustion records exclusion at every actual
-occurrence of the same finite input list. -/
-inductive Scan (bank : BranchCellBank curve branches higher) (cell : Cell curve.polynomial
-  (Cuts.Ambient curve))
-    (indices : List (Data.Index branches))
-  /-- Retain the original listed branch occurrence whose cached anchor lies in the cell. -/ | found (index : Data.Index
-    branches) (member : index ∈ indices)
-      (inside : cell.box.Contains (state bank index).box.anchor)
-  /-- Every original listed branch anchor lies outside the cell. -/ | absent (outside : ∀ index ∈ indices,
-    ¬cell.box.Contains (state bank index).box.anchor)
-
-constructive_injectivity Scan
-
-open Purelib.Data.List in
-/-- Scan the original finite branch-index list by exact containment of cached branch anchors.
-
-Containment is checked in the original list order using each retained branch state anchor. The first accepted occurrence
-is kept; exhaustion retains explicit exclusion for the exact scanned list. -/
-@[expose] def scan (bank : BranchCellBank curve branches higher) (cell : Cell curve.polynomial
-  (Cuts.Ambient curve)) :
-    (indices : List (Data.Index branches)) → Scan bank cell
-      indices
-  | [] => .absent (fun _ member => (List.not_mem_nil member).elim)
-  | index :: rest =>
-      if inside : cell.box.Contains (state bank index).box.anchor then .found index List.mem_cons_self
-        inside
-      else
-        match BranchFaceClassification.scan bank cell rest with
-        | .found next member inside => .found next (List.mem_cons_of_mem _ member) inside
-        | .absent outside => .absent (fun other member => by
-            rcases Membership.mem_cons.mp member with equal | member
-            · rw [equal]
-              exact inside
-            · exact outside other member)
 
 /-- Classify an original grid cell from a complete retained branch-index list and its cached anchor scan. -/
 @[expose] def classifyWith (bank : BranchCellBank curve branches higher)
     (indices : List (Data.Index branches)) (complete : ∀ index, index ∈ indices)
     (cell : Cell curve.polynomial (Cuts.Ambient curve)) (member : cell ∈ bank.grid.cells) :
-      FaceKind bank cell :=
-  match scan bank cell indices with
-  | .found index _ inside =>
-      .branch index (CellSeparation.cells_eq_of_common_point bank.grid (bank.cell_mem index) member
-        (anchor_strict_cell bank index) inside).symm
-  | .absent outside => .clear (fun index equal => outside index (complete index) (by
-      rw [equal]
-      exact (anchor_strict_cell bank index).contains))
+    FaceKind bank cell :=
+  Preparation.classifyWith (placement bank) indices complete cell member
 
-open Purelib.Data.List in
-/-- Total face classification using only cached branch boxes and rational coordinate comparisons. No successful-search
-or winding-check input.
-
-The original List.ofFn enumeration supplies every bounded branch index in its retained order. Classification consumes
-those same cached branch anchors and preserves the resulting branch witness or clear-face evidence. -/
-@[expose] def classify (bank : BranchCellBank curve branches higher) (cell : Cell curve.polynomial
-  (Cuts.Ambient curve))
+/-- Total face classification using only cached branch boxes and rational coordinate comparisons. -/
+@[expose] def classify (bank : BranchCellBank curve branches higher)
+    (cell : Cell curve.polynomial (Cuts.Ambient curve))
     (member : cell ∈ bank.grid.cells) : FaceKind bank cell :=
-  classifyWith bank (List.ofFn fun index : Data.Index branches =>
-    index)
-    (fun index => OfFn.Basic.mem_ofFn.mpr ⟨index, rfl⟩) cell member
+  Preparation.classify (placement bank) cell member
 
 /-- Classifying an original selected branch cell returns its exact branch occurrence. -/
 theorem classify_selected (bank : BranchCellBank curve branches higher) (index : Data.Index branches) :
-    (classify bank (bank.cell index) (bank.cell_mem
-      index)).branchIndex? = some index :=
-  FaceKind.branchIndex_eq_of_cell_eq _ index rfl
+    (classify bank (bank.cell index) (bank.cell_mem index)).branchIndex? = some index :=
+  Preparation.classify_selected (placement bank) index
 
-set_option genInjectivity false in
 /-- One materialized face together with its branch classification.
 
-The original grid-cell membership and branch-or-clear payload refer to that exact retained cell. No replacement face or
-branch owner is selected by this record. -/
-structure ClassifiedFace (bank : BranchCellBank curve branches higher) where
-  /-- The retained original grid cell being classified. -/ cell : Cell curve.polynomial (Cuts.Ambient curve)
-  /-- The retained cell belongs to the original branch grid. -/ member : cell ∈ bank.grid.cells
-  /-- The branch-or-clear certificate for this exact original cell. -/ kind :
-    FaceKind bank cell
+Aliases the shared `RootIsolation.Grid.Branch.Preparation.Face` owner on `bank.grid` and `bank.cell`. -/
+abbrev ClassifiedFace (bank : BranchCellBank curve branches higher) :=
+  Preparation.Face bank.grid bank.cell
 
-constructive_injectivity ClassifiedFace
+/-- Read the original grid cell retained by a classified face. -/
+abbrev ClassifiedFace.cell {bank : BranchCellBank curve branches higher} (face : ClassifiedFace bank) :
+    Cell curve.polynomial (Cuts.Ambient curve) :=
+  Preparation.Face.cell face
 
 /-- Materialize branch-or-clear certificates in the original cell-list order using one complete branch-index list. -/
 @[expose] def classifyCells (bank : BranchCellBank curve branches higher)
-    (indices : List (Data.Index branches)) (complete : ∀ index, index ∈ indices) :
-    (cells : List (Cell curve.polynomial (Cuts.Ambient curve))) → (∀ cell ∈ cells, cell ∈ bank.grid.cells) →
-      List (ClassifiedFace bank)
-  | [], _ => []
-  | cell :: rest, included =>
-      ⟨cell, included cell List.mem_cons_self, classifyWith bank
-        indices complete cell (included cell List.mem_cons_self)⟩ ::
-        BranchFaceClassification.classifyCells bank indices complete rest (fun
-          cell member => included cell (List.mem_cons_of_mem _ member))
-
-/-- Reading back cells from the retained classified list gives the exact original cell list. -/
-private theorem classifyCells_cells (bank : BranchCellBank curve branches higher)
     (indices : List (Data.Index branches)) (complete : ∀ index, index ∈ indices)
-    (cells : List (Cell curve.polynomial (Cuts.Ambient curve))) (included : ∀ cell ∈ cells, cell ∈
-      bank.grid.cells) :
-    (classifyCells bank indices complete cells included).map
-      ClassifiedFace.cell = cells := by
-  induction cells with
-  | nil => rfl
-  | cons cell rest ih =>
-      change cell :: (classifyCells bank indices complete rest
-        _).map ClassifiedFace.cell = cell :: rest
-      rw [ih]
+    (cells : List (Cell curve.polynomial (Cuts.Ambient curve)))
+    (included : ∀ cell ∈ cells, cell ∈ bank.grid.cells) : List (ClassifiedFace bank) :=
+  Preparation.classifyCells (placement bank) indices complete cells included
 
-open Purelib.Data.List in
-/-- Materialize every face once, sharing one finite index list across the scans. Downstream surface construction
-consumes this retained data.
-
-One original finite branch-index list is shared by the ordered grid-cell scans. The materialized records retain each
-exact cell, its original membership and its selected branch-or-clear evidence. -/
-@[expose] def classifiedFaces (bank : BranchCellBank curve branches higher) : List
-  (ClassifiedFace bank) :=
-  classifyCells bank (List.ofFn fun index : Data.Index branches
-    => index)
-    (fun index => OfFn.Basic.mem_ofFn.mpr ⟨index, rfl⟩) bank.grid.cells (fun _ member => member)
+/-- Materialize every face once, sharing one finite index list across the scans. -/
+@[expose] def classifiedFaces (bank : BranchCellBank curve branches higher) : List (ClassifiedFace bank) :=
+  Preparation.faces (placement bank)
 
 /-- The retained complete classification preserves the exact original grid-cell list. -/
 theorem classifiedFaces_cells (bank : BranchCellBank curve branches higher) :
-    (classifiedFaces bank).map
-      ClassifiedFace.cell = bank.grid.cells :=
-      classifyCells_cells _ _ _ _ _
+    (classifiedFaces bank).map ClassifiedFace.cell = bank.grid.cells :=
+  Preparation.faces_cells (placement bank)
 
 end Purelib.Curves.Hyperelliptic.Branches.BranchFaceClassification

@@ -2,7 +2,7 @@ module
 import Purelib.Data.Gaussian.Basic
 
 import Purelib.Integration.Path.JoinedTrace
-public import Purelib.Integration.Path.JoinedCenteredArea
+import Purelib.Integration.Path.JoinedCenteredArea
 import Purelib.Data.Fin
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
@@ -20,7 +20,7 @@ open Purelib.Integration.Path
 
 open Purelib.Integration.Path.JoinedTrace
 
-@[expose] public section
+section
 
 /-! A closed conjugate-energy triangle_public has zero centered area on each
 individual chord but nonzero centered area after concatenation. The endpoint
@@ -36,7 +36,7 @@ open Purelib.Integration.Path.JoinedCenteredArea (endpointPolygon)
 open Purelib.Riemann.Periods.CenteredBilinearPath (Sample)
 
 /-- The three original single-edge traces forming a closed conjugate-energy triangle. -/
-public def triangle : Fin 3 → JoinedTrace.VertexTrace PrimitivePoint :=
+private def triangle : Fin 3 → JoinedTrace.VertexTrace PrimitivePoint :=
   Data.Fin.casesByRecursion ⟨⟨0, 0⟩, [⟨1, 1⟩]⟩
     (Data.Fin.casesByRecursion ⟨⟨1, 1⟩, [⟨⟨0, -1⟩, ⟨0, 1⟩⟩]⟩
       (fun _ => ⟨⟨⟨0, -1⟩, ⟨0, 1⟩⟩, [⟨0, 0⟩]⟩))

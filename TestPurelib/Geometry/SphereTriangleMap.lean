@@ -360,7 +360,7 @@ example (box : Box) (index : Quadrant) (original : VectorData (Sparse Rational 2
       4 * bound * ((box.xUpper - box.xLower) * (box.yUpper - box.yLower)) ^ 2 := by
   have actual := congrArg Canonical.re ((boundary box index original).program_green (.uniform 0 1) stage)
   rewrite [actual]
-  exact Sparse.rectangleIntegral_sq_le box (PolynomialForm.exterior (pulled index original)) bound uniform
+  exact Sparse.rectangleIntegral_sq_le_four box (PolynomialForm.exterior (pulled index original)) bound uniform
 
 /-- The actual integrand of that same finite Green model is its true original source exterior times scale. -/
 example (index : Quadrant) (original : VectorData (Sparse Rational 2) 2) (point : Point Rational) :
@@ -447,7 +447,6 @@ private theorem preimage_collapsed (index : Quadrant)
   rewrite [targetZero, Fraction.Field.mul_zero_direct] at regionDeterminant
   exact ⟨regionDeterminant, (Triangle.toSector_determinant_positive index forward _ geometry.2.1).trans_eq
     chartData.factor_original.symm⟩
-
 
 section Curvature
 
@@ -691,10 +690,7 @@ example (inverse : RationalMap.Expressions (Triangle.fromSector index))
     (retainedBoundaries index) (retainedPrograms.get index) (retainedPrograms_get index)
     targetValues chartAdmitted chartData thirdValues sourceValues
 
-
-
 end Curvature
-
 
 /-- The original dissection factory assigns a true preimage branch and bounded parameter to every native point. -/
 example (index : Quadrant) {sourceTriangle sourceCap : RationalMap}

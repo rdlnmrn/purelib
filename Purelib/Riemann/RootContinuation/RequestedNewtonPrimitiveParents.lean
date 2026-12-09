@@ -27,34 +27,21 @@ import Purelib.RootIsolation.State.Raw
 import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
 import Purelib.Integration.Path.PairedIncrementArea
 public import Purelib.Riemann.RootContinuation.RequestedNewtonPrimitiveParent
-import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Riemann.RootContinuation.PreparedNewtonPrimitiveIncrementArea
-import Purelib.Riemann.Normalization.InverseRootPrimitive
 import Purelib.RootIsolation.Newton.Band.Basic
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Riemann.RootContinuation.PreparedNewtonPrimitiveAreaReadback
 import Purelib.Riemann.Periods.CenteredBilinearPath
-import Purelib.Riemann.Integration.PreparedPairedModelAccuracy
-import Purelib.Riemann.Readings.PreparedPrimitiveSamples
-import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
-import Purelib.Riemann.RootContinuation.PreparedNewtonPairedParent
-import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.RootContinuation.PreparedNewtonPairedVertices
-import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
-import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Integration.PreparedModelAccuracy
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
 
@@ -116,8 +103,10 @@ open Purelib.Riemann.RootContinuation in
   {parent : CenteredEdge curve differential}
     (prepared : RequestedPrimitiveParent request parent other count areaTarget) :=
     RequestedNewtonPrimitiveParents.PrimitiveAreaCharge
-      (PairedIncrementArea.area ((prepared.1.primitiveIncrementPairs prepared.2.2.1 prepared.2.2.2.val).map Prod.fst))
-      (PairedIncrementArea.area (PreparedNewtonPairedIncrements.PairedBoundaryParent.increments prepared.1)) areaTarget
+      (PairedIncrementArea.area
+        ((prepared.paired.primitiveIncrementPairs prepared.first prepared.second).map Prod.fst))
+      (PairedIncrementArea.area
+        (PreparedNewtonPairedIncrements.PairedBoundaryParent.increments prepared.paired)) areaTarget
 
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Path in
@@ -128,9 +117,10 @@ open Purelib.Riemann.RootContinuation in
     (prepared : RequestedPrimitiveParent request parent other count areaTarget) : prepared.AreaCharge :=
   ⟨_, rfl, Eq.mpr (congrArg₂ (fun primitive numerical => normSq (primitive - numerical) ≤
     areaTarget)
-    (prepared.1.primitiveIncrementPairs_area prepared.2.2.1 prepared.2.2.2.val)
-    (PairedIncrementArea.area_eq_trace (PreparedNewtonPairedIncrements.PairedBoundaryParent.increments prepared.1)))
-      prepared.2.2.2.property.1⟩
+    (prepared.paired.primitiveIncrementPairs_area prepared.first prepared.second)
+    (PairedIncrementArea.area_eq_trace
+      (PreparedNewtonPairedIncrements.PairedBoundaryParent.increments prepared.paired)))
+      prepared.area_le⟩
 
 end Purelib.Riemann.RootContinuation.RequestedNewtonPrimitiveParent.RequestedPrimitiveParent
 
@@ -228,7 +218,7 @@ The retained coverage, boundary memberships and properness witnesses feed each e
     {parents : List (CenteredEdge curve differential)}
     (head : RequestedPrimitiveParent request parent other count areaTarget)
     (tail : PairedBoundaryParents request other parents) :
-    PairedBoundaryParents request other (parent :: parents) := .cons head.1 tail
+    PairedBoundaryParents request other (parent :: parents) := .cons head.paired tail
 
 /-- Read the exact original paired-parent bank from the retained requested family. -/
 @[expose] def bank : {parents : List (CenteredEdge curve differential)} →
@@ -244,7 +234,7 @@ The retained coverage, boundary memberships and properness witnesses feed each e
     {tail : PairedBoundaryParents request other parents}
     (rest : PairedParentPrimitives count tail) :
     PairedParentPrimitives count (prependBank head tail) :=
-  .cons head.2.2.1 head.2.2.2.val rest
+  .cons head.first head.second rest
 
 /-- Read the original paired primitive comparisons indexed by the retained bank. -/
 @[expose] def primitives : {parents : List (CenteredEdge curve differential)} →
@@ -332,9 +322,9 @@ theorem internalErrors_sum {parents : List (CenteredEdge curve differential)}
   | nil => change (0 : Basic.Canonical) = 0 - 0; ring1
   | cons head charge tail ih =>
     change charge.value + gaussianSum tail.internalErrors =
-      (PairedIncrementArea.area ((head.1.primitiveIncrementPairs head.2.2.1 head.2.2.2.val).map Prod.fst) +
+      (PairedIncrementArea.area ((head.paired.primitiveIncrementPairs head.first head.second).map Prod.fst) +
         gaussianSum (tail.primitives.primitiveBlocks.map PairedIncrementArea.area)) -
-      (PairedIncrementArea.area (PreparedNewtonPairedIncrements.PairedBoundaryParent.increments head.1) +
+      (PairedIncrementArea.area (PreparedNewtonPairedIncrements.PairedBoundaryParent.increments head.paired) +
         gaussianSum (tail.bank.incrementBlocks.map PairedIncrementArea.area))
     exact (congrArg₂ (fun a b : Basic.Canonical => a + b) charge.value_eq ih).trans
       (sum_error_step _ _ _ _)

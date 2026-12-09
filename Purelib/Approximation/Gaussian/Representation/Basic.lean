@@ -47,28 +47,41 @@ derive_exposed_repr BoundaryConvention
 end Representation.Basic
 
 set_option genInjectivity false in
+/-- Witness, refinement-preorder, persistence and precision-gauge laws for a finite representation. -/
+structure RepresentationLaws (Observation : Type) (Possible : Observation → Canonical → Prop)
+    (witness : Observation → Canonical) (Refines : Observation → Observation → Prop)
+    (precisionSq : Observation → Fraction.Rational) : Prop where
+  /-- The displayed witness is admitted by its original observation. -/
+  witness_possible : ∀ observation, Possible observation (witness observation)
+  /-- Every observation refines itself. -/
+  refines_refl : ∀ observation, Refines observation observation
+  /-- Compose two successive observation refinements. -/
+  refines_trans : ∀ {inner middle outer},
+    Refines inner middle → Refines middle outer → Refines inner outer
+  /-- A refined observation admits only readings admitted by the original observation. -/
+  possible_persists : ∀ {inner outer value},
+    Refines inner outer → Possible inner value → Possible outer value
+  /-- Every native squared-precision gauge is nonnegative. -/
+  precisionSq_nonneg : ∀ observation, 0 ≤ precisionSq observation
+
+set_option genInjectivity false in
 /-- The common finite-observation contract. `precisionSq` is the native squared gauge of the representation; its
 interpretation is documented by each instance rather than being forced to be a Euclidean diameter. -/
 structure Representation where
-  /-- The retained finite-observation type of this representation. -/ Observation : Type
-  /-- The Gaussian rational readings admitted by a displayed observation. -/ Possible : Observation →
-    Canonical → Prop
-  /-- Compute the explicit Gaussian rational witness of an observation. -/ witness : Observation →
-    Canonical
-  /-- The displayed witness is admitted by its original observation. -/ witness_possible : ∀ observation, Possible
-    observation (witness observation)
-  /-- The representation's relation of finite observation refinement. -/ Refines : Observation → Observation → Prop
-  /-- Every observation refines itself. -/ refines_refl : ∀ observation, Refines observation observation
-  /-- Compose two successive observation refinements. -/ refines_trans : ∀ {inner middle outer},
-    Refines inner middle → Refines middle outer → Refines inner outer
-  /-- A refined observation admits only readings admitted by the original observation. -/ possible_persists : ∀ {inner
-    outer value},
-    Refines inner outer → Possible inner value → Possible outer value
-  /-- The native rational squared-precision gauge of each observation. -/ precisionSq : Observation → Fraction.Rational
-  /-- Every native squared-precision gauge is nonnegative. -/ precisionSq_nonneg : ∀ observation, 0 ≤ precisionSq
-    observation
-  /-- The boundary convention retained by this representation. -/ boundary :
-    Representation.Basic.BoundaryConvention
+  /-- The retained finite-observation type of this representation. -/
+  Observation : Type
+  /-- The Gaussian rational readings admitted by a displayed observation. -/
+  Possible : Observation → Canonical → Prop
+  /-- Compute the explicit Gaussian rational witness of an observation. -/
+  witness : Observation → Canonical
+  /-- The representation's relation of finite observation refinement. -/
+  Refines : Observation → Observation → Prop
+  /-- The native rational squared-precision gauge of each observation. -/
+  precisionSq : Observation → Fraction.Rational
+  /-- The boundary convention retained by this representation. -/
+  boundary : Representation.Basic.BoundaryConvention
+  /-- Witness, refinement-preorder, persistence and precision-gauge laws for this representation. -/
+  laws : RepresentationLaws Observation Possible witness Refines precisionSq
 
 constructive_injectivity Representation
 
@@ -77,6 +90,34 @@ namespace Representation.mk
 end Representation.mk
 
 namespace Representation
+
+/-- The displayed witness is admitted by its original observation. -/
+theorem witness_possible (representation : Representation) (observation : representation.Observation) :
+    representation.Possible observation (representation.witness observation) :=
+  representation.laws.witness_possible observation
+
+/-- Every observation refines itself. -/
+theorem refines_refl (representation : Representation) (observation : representation.Observation) :
+    representation.Refines observation observation :=
+  representation.laws.refines_refl observation
+
+/-- Compose two successive observation refinements. -/
+theorem refines_trans (representation : Representation) {inner middle outer : representation.Observation} :
+    representation.Refines inner middle → representation.Refines middle outer →
+      representation.Refines inner outer :=
+  representation.laws.refines_trans
+
+/-- A refined observation admits only readings admitted by the original observation. -/
+theorem possible_persists (representation : Representation)
+    {inner outer : representation.Observation} {value : Canonical} :
+    representation.Refines inner outer → representation.Possible inner value →
+      representation.Possible outer value :=
+  representation.laws.possible_persists
+
+/-- Every native squared-precision gauge is nonnegative. -/
+theorem precisionSq_nonneg (representation : Representation) (observation : representation.Observation) :
+    0 ≤ representation.precisionSq observation :=
+  representation.laws.precisionSq_nonneg observation
 
 /-- Two observations are finitely compatible when one displayed rational reading is admitted by both. -/
 def Compatible (representation :

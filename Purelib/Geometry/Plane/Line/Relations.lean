@@ -1,7 +1,7 @@
 module
-public import Purelib.Algebra.Group.Basic
-public import Purelib.Data.Nat.Order
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Basic
+import Purelib.Data.Nat.Order
+import Purelib.Algebra.Group.Negation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Geometry.Plane.Line.Basic
 import Purelib.Geometry.Plane.Line.Construction

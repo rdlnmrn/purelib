@@ -96,14 +96,14 @@ private def independentClocks : Bool :=
   match samples.tryIndependentSeams opposite request with
   | .paid saved _ _ =>
     let changed := (List.ofFn fun index : Fin layout.triangulation.internalEdges.length => index).any fun index =>
-      decide (saved.reverse.get index ≠ samples.occurrenceGeodesic.atCorner
+      decide (saved.reverse.get index ≠ samples.occurrenceSamples.geodesic.atCorner
         (layout.incidence.property.internalCornerPair index).2)
     let common := PeriodSamples.IndependentSeams.observe samples forward
     let reused := match saved.check tight with
       | .inconclusive attempt _ _ _ => decide (attempt.seamAllowance = saved.seamAllowance)
       | .paid .. => false
     changed && reused && decide (forward.depth ≠ opposite.depth ∧ 0 < saved.seamAllowance ∧
-      common.rawWholeGeodesic = samples.occurrenceGeodesic.whole ∧ samples.residualSq < request.targetSq ∧
+      common.rawWholeGeodesic = samples.occurrenceSamples.geodesic.whole ∧ samples.residualSq < request.targetSq ∧
       saved.residualSq < request.targetSq)
   | .inconclusive .. => false
 

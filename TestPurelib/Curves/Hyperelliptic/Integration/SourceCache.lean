@@ -3,7 +3,7 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
-public import Purelib.Examples.Curves.Legendre.LoopBaseBranches
+import Purelib.Examples.Curves.Legendre.LoopBaseBranches
 
 import Purelib.Riemann.Integration.PreparedSwitchedRefinements
 import Init.Prelude
@@ -26,7 +26,7 @@ open Purelib.Data.Rat
 open Purelib.Examples.Curves.Legendre
 
 section
-@[expose] public section
+section
 
 /-!
 # Certificate-free source-state cache regressions
@@ -83,8 +83,8 @@ def profile {curve : Hyperelliptic.Basic.HyperellipticCurve
 /-- The exact retained genus-one curve of the branch-loop regression. -/
 abbrev testCurve := LoopBaseBranches.baseCurve
 
-/-- The zero polynomial differential on the retained genus-one test curve. -/
-def testSource : Differentials.Basic.Differential 1 := ⟨0⟩
+/-- The exponent-zero differential on the retained genus-one test curve. -/
+def testSource : Differentials.Basic.Differential 1 := ⟨⟨0, by decide⟩⟩
 
 /-- The first cached stage retains two switches and two zero-valued model cells with no geometric parents. -/
 theorem initial_profile :

@@ -1,6 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Cached
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.State
@@ -43,7 +43,7 @@ finite-word period theorem.
 -/
 
 namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.State
-open Purelib.Riemann.Integration.LegendreModularMonodromy (fractionalDenominator fractionalLinear)
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic (fractionalDenominator fractionalLinear)
 
 set_option genInjectivity false in
 /-- The four stages of dependent fractional-word acquisition.
@@ -60,6 +60,23 @@ inductive CursorPayload (headType
 
 constructive_injectivity CursorPayload
 
+section
+
+attribute [local irreducible] fractionalDenominator fractionalLinear Word.matrixProduct
+
+set_option genInjectivity false in
+/-- The prepared head, completed suffix and combined search retained in a combined cursor. -/
+structure CombinedPayload (tau : Coherent.CoherentNamed) (matrix : IntegralMatrix)
+    (remaining : List IntegralMatrix) : Type 1 where
+  /-- The prepared head denominator. -/
+  head : Prepared.DenominatorPreparation (fractionalDenominator matrix tau)
+  /-- The completed suffix preparations at the head's output channel. -/
+  tail : FoldPreparations (fractionalLinear matrix tau head) remaining
+  /-- The cached combined-matrix denominator search. -/
+  search : Cached.CachedSearch tau (Word.matrixProduct (matrix :: remaining))
+
+end
+
 /-- Finite dependent acquisition cursor; every preparation is indexed by the literal intermediate name at which division
 will execute. -/
 def Cursor (tau :
@@ -71,9 +88,7 @@ def Cursor (tau :
       (Sigma fun head : Prepared.DenominatorPreparation (fractionalDenominator matrix tau) =>
         Cursor (fractionalLinear matrix
           tau head) remaining)
-      (Sigma fun head : Prepared.DenominatorPreparation (fractionalDenominator matrix tau) =>
-        Sigma fun _tail : FoldPreparations (fractionalLinear matrix tau head) remaining =>
-          Cached.CachedSearch tau (Word.matrixProduct (matrix :: remaining)))
+      (CombinedPayload tau matrix remaining)
       (FoldPreparations tau (matrix :: remaining))
 
 /-- Initialize a finite-word cursor at the head denominator, or the identity denominator for an empty word. -/

@@ -1,7 +1,9 @@
 module
 
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Uniform.Grid
-import Purelib.Algebra.FiniteSum.Bijection
+public import Purelib.Algebra.FiniteSum.Bijection
+import Purelib.Data.Fin
+import Purelib.Data.Fin.Product.Code
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.OfFn.Blocks
 import Purelib.Data.List.OfFn.Nodup
@@ -32,7 +34,7 @@ The cast retains that value while identifying the product of dyadic counts
 with the count at the combined depth. -/
 @[expose] def refinedIndex (depth extra : Nat) (coarse : Fin (2 ^ depth))
     (offset : Fin (2 ^ extra)) : Fin (2 ^ (depth + extra)) :=
-  Fin.cast (Nat.pow_add 2 depth extra).symm (Product.Code.encode (coarse, offset))
+  Fin.cast (Nat.pow_add 2 depth extra).symm (block coarse offset)
 
 /-- The refined index reads back the original coarse and offset coordinates. -/
 theorem refinedIndex_val (depth extra : Nat) (coarse : Fin (2 ^ depth))
@@ -103,11 +105,11 @@ theorem refinedIndex_node_endpoints (depth extra : Nat) (coarse : Fin (2 ^ depth
 
 /-- Recover the original coarse coordinate of a fine index by division. -/
 @[expose] def refinedCoarse (depth extra : Nat) (index : Fin (2 ^ (depth + extra))) : Fin (2 ^ depth) :=
-  Product.Code.left (Fin.cast (Nat.pow_add 2 depth extra) index)
+  divNat (Fin.cast (Nat.pow_add 2 depth extra) index)
 
 /-- Recover the original fine offset by remainder. -/
 @[expose] def refinedOffset (depth extra : Nat) (index : Fin (2 ^ (depth + extra))) : Fin (2 ^ extra) :=
-  Product.Code.right (Fin.cast (Nat.pow_add 2 depth extra) index)
+  modNat (Fin.cast (Nat.pow_add 2 depth extra) index)
 
 /-- Division recovers the original coarse coordinate. -/
 theorem refinedCoarse_index (depth extra : Nat) (coarse : Fin (2 ^ depth))
@@ -125,8 +127,10 @@ theorem refinedOffset_index (depth extra : Nat) (coarse : Fin (2 ^ depth))
 theorem refinedIndex_decode (depth extra : Nat) (index : Fin (2 ^ (depth + extra))) :
     refinedIndex depth extra (refinedCoarse depth extra index) (refinedOffset depth extra index) = index := by
   apply Fin.ext
-  exact congrArg (fun value : Fin (2 ^ depth * 2 ^ extra) => value.val)
-    (Product.Code.encode_decode (Fin.cast (Nat.pow_add 2 depth extra) index))
+  let coded := Fin.cast (Nat.pow_add 2 depth extra) index
+  exact (congrArg (fun value => value + (modNat coded).val)
+    (Nat.mul_comm (divNat coded).val (2 ^ extra))).trans
+      (congrArg Fin.val (mkDivMod_divNat_modNat coded))
 
 /-- The ordered table preserves the original coarse and offset enumeration. -/
 @[expose] def refinedIndices (depth extra : Nat) : List (Fin (2 ^ (depth + extra))) :=

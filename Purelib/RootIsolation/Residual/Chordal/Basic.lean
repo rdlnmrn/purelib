@@ -44,7 +44,7 @@ import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Residual
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
 import Purelib.Polynomial.Dense.Gaussian.Derivative.Separation.Squarefree
 import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Anchor
-public import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Band.Bounds
+import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Band.Bounds
 import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Band.Parameters
 import Purelib.Polynomial.Elimination.Axis.Band
 import Purelib.RootIsolation.Newton.Restart.Anchored.Basic
@@ -95,6 +95,50 @@ abbrev protectedAmbient
   Clearance.Box.Region.ProtectedAmbient.ofWindingOne current
 
 set_option genInjectivity false in
+/-- Residual-target and selected-radius laws for a local residual-to-chordal output. -/
+structure ResidualChordalBudgetLaws
+    {p : CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
+    (squarefree : SquarefreeCertificate p)
+    (current : State.WindingOne.Basic.WindingOneState p ambient)
+    (sample : Gaussian.Basic.Canonical) (epsilon residualTarget radius : Fraction.Rational) : Prop where
+  /-- The retained threshold is exactly the original anchored residual target. -/
+  residualTarget_eq : residualTarget =
+    Newton.Restart.Anchored.Budget.anchoredResidualTarget squarefree (protectedAmbient current) sample epsilon
+  /-- The retained residual target is positive. -/
+  residualTargetPositive : 0 < residualTarget
+  /-- The selected band radius is positive. -/
+  radiusPositive : 0 < radius
+  /-- The selected band radius does not exceed the requested tolerance. -/
+  radiusLeRequested : radius <= epsilon
+
+set_option genInjectivity false in
+/-- Containment, winding, diagonal, track-initial and distance laws for a local residual-to-chordal output. -/
+structure ResidualChordalStateLaws
+    {p : CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
+    (current : State.WindingOne.Basic.WindingOneState p ambient)
+    (sample : Gaussian.Basic.Canonical) (epsilon radius : Fraction.Rational)
+    (state : State.WindingOne.Basic.WindingOneState p ambient)
+    (track : Track.Basic.WindingOneTrack p ambient) : Prop where
+  /-- The new state box lies strictly inside the original state box. -/
+  stateStrictCurrent : state.box.StrictInterior current.box
+  /-- The retained state has raw quadrupled winding equal to four. -/
+  windingFour : Winding.Box.Basic.quadrupledBoxWinding p state.box = 4
+  /-- The retained box's squared diagonal is at most thirty-two times the selected radius squared. -/
+  bandDiagonal : state.box.diagonalSq <= 32 * radius ^ 2
+  /-- The retained box's squared diagonal is at most thirty-two times the requested tolerance squared. -/
+  diagonalBound : state.box.diagonalSq <= 32 * epsilon ^ 2
+  /-- The track's initial state is exactly the retained new state. -/
+  trackInitial : track.initial = state
+  /-- Every point in the retained box has squared Euclidean distance from the sample at most eighteen times the selected
+    radius squared. -/
+  bandNearSample : forall z, state.box.Contains z ->
+    Gaussian.Norm.Basic.normSq (z - sample) <= 18 * radius ^ 2
+  /-- Every point in the retained box has squared chordal distance from the sample at most eighteen times the requested
+    tolerance squared. -/
+  chordalBound : forall z, state.box.Contains z ->
+    Geometry.Projective.Chordal.Affine.affineChordalSq sample z <= 18 * epsilon ^ 2
+
+set_option genInjectivity false in
 /-- Paper-facing output of the local residual converse.  Every field is
 finite data or a proof about displayed rational data. -/
 structure ResidualChordalResult
@@ -104,36 +148,90 @@ structure ResidualChordalResult
     (elimination : AxisSafeCuts.AxisEliminationCertificate p degreeBound)
     (current : State.WindingOne.Basic.WindingOneState p ambient)
     (sample : Gaussian.Basic.Canonical) (epsilon : Fraction.Rational) where
-  /-- The retained residual threshold for the original sample and requested radius. -/ residualTarget :
-    Fraction.Rational
-  /-- The retained threshold is exactly the original anchored residual target. -/ residualTarget_eq : residualTarget =
-    Newton.Restart.Anchored.Budget.anchoredResidualTarget
-      squarefree (protectedAmbient current) sample epsilon
-  /-- The retained residual target is positive. -/ residualTargetPositive : 0 < residualTarget
-  /-- The actual radius selected for the retained Newton band. -/ radius : Fraction.Rational
-  /-- The selected band radius is positive. -/ radiusPositive : 0 < radius
-  /-- The selected band radius does not exceed the requested tolerance. -/ radiusLeRequested : radius <= epsilon
-  /-- The actual winding-one state extracted near the original sample. -/ state : State.WindingOne.Basic.WindingOneState
-    p ambient
-  /-- The new state box lies strictly inside the original state box. -/ stateStrictCurrent : state.box.StrictInterior
-    current.box
-  /-- The retained state has raw quadrupled winding equal to four. -/ windingFour :
-    Winding.Box.Basic.quadrupledBoxWinding p state.box = 4
-  /-- The retained box's squared diagonal is at most thirty-two times the selected radius squared. -/ bandDiagonal :
-    state.box.diagonalSq <= 32 * radius ^ 2
-  /-- The retained box's squared diagonal is at most thirty-two times the requested tolerance squared. -/ diagonalBound
-    : state.box.diagonalSq <= 32 * epsilon ^ 2
-  /-- The shrinking track built from the retained new winding-one state. -/ track : Track.Basic.WindingOneTrack p
-    ambient
-  /-- The track's initial state is exactly the retained new state. -/ trackInitial : track.initial = state
-  /-- Every point in the retained box has squared Euclidean distance from the sample at most eighteen times the selected
-    radius squared. -/ bandNearSample : forall z, state.box.Contains z ->
-    Gaussian.Norm.Basic.normSq (z - sample) <= 18 * radius ^ 2
-  /-- Every point in the retained box has squared chordal distance from the sample at most eighteen times the requested
-    tolerance squared. -/ chordalBound : forall z, state.box.Contains z ->
-    Geometry.Projective.Chordal.Affine.affineChordalSq sample z <= 18 * epsilon ^ 2
+  /-- The retained residual threshold for the original sample and requested radius. -/
+  residualTarget : Fraction.Rational
+  /-- The actual radius selected for the retained Newton band. -/
+  radius : Fraction.Rational
+  /-- Residual-target and selected-radius positivity and tolerance laws. -/
+  budgetLaws : ResidualChordalBudgetLaws squarefree current sample epsilon residualTarget radius
+  /-- The actual winding-one state extracted near the original sample. -/
+  state : State.WindingOne.Basic.WindingOneState p ambient
+  /-- The shrinking track built from the retained new winding-one state. -/
+  track : Track.Basic.WindingOneTrack p ambient
+  /-- Containment, winding, diagonal, track-initial and distance laws for the extracted state and track. -/
+  stateLaws : ResidualChordalStateLaws current sample epsilon radius state track
 
 constructive_injectivity ResidualChordalResult
+
+namespace ResidualChordalResult
+
+variable {p : CanonicalCoefficients.CoefficientPolynomial} {ambient : Box} {degreeBound : Nat}
+  {squarefree : SquarefreeCertificate p}
+  {elimination : AxisSafeCuts.AxisEliminationCertificate p degreeBound}
+  {current : State.WindingOne.Basic.WindingOneState p ambient}
+  {sample : Gaussian.Basic.Canonical} {epsilon : Fraction.Rational}
+
+/-- The retained threshold is exactly the original anchored residual target. -/
+theorem residualTarget_eq (result : ResidualChordalResult squarefree elimination current sample epsilon) :
+    result.residualTarget =
+      Newton.Restart.Anchored.Budget.anchoredResidualTarget squarefree (protectedAmbient current) sample epsilon :=
+  result.budgetLaws.residualTarget_eq
+
+/-- The retained residual target is positive. -/
+theorem residualTargetPositive (result : ResidualChordalResult squarefree elimination current sample epsilon) :
+    0 < result.residualTarget :=
+  result.budgetLaws.residualTargetPositive
+
+/-- The selected band radius is positive. -/
+theorem radiusPositive (result : ResidualChordalResult squarefree elimination current sample epsilon) :
+    0 < result.radius :=
+  result.budgetLaws.radiusPositive
+
+/-- The selected band radius does not exceed the requested tolerance. -/
+theorem radiusLeRequested (result : ResidualChordalResult squarefree elimination current sample epsilon) :
+    result.radius <= epsilon :=
+  result.budgetLaws.radiusLeRequested
+
+/-- The new state box lies strictly inside the original state box. -/
+theorem stateStrictCurrent (result : ResidualChordalResult squarefree elimination current sample epsilon) :
+    result.state.box.StrictInterior current.box :=
+  result.stateLaws.stateStrictCurrent
+
+/-- The retained state has raw quadrupled winding equal to four. -/
+theorem windingFour (result : ResidualChordalResult squarefree elimination current sample epsilon) :
+    Winding.Box.Basic.quadrupledBoxWinding p result.state.box = 4 :=
+  result.stateLaws.windingFour
+
+/-- The retained box's squared diagonal is at most thirty-two times the selected radius squared. -/
+theorem bandDiagonal (result : ResidualChordalResult squarefree elimination current sample epsilon) :
+    result.state.box.diagonalSq <= 32 * result.radius ^ 2 :=
+  result.stateLaws.bandDiagonal
+
+/-- The retained box's squared diagonal is at most thirty-two times the requested tolerance squared. -/
+theorem diagonalBound (result : ResidualChordalResult squarefree elimination current sample epsilon) :
+    result.state.box.diagonalSq <= 32 * epsilon ^ 2 :=
+  result.stateLaws.diagonalBound
+
+/-- The track's initial state is exactly the retained new state. -/
+theorem trackInitial (result : ResidualChordalResult squarefree elimination current sample epsilon) :
+    result.track.initial = result.state :=
+  result.stateLaws.trackInitial
+
+/-- Every point in the retained box has squared Euclidean distance from the sample at most eighteen times the selected
+radius squared. -/
+theorem bandNearSample (result : ResidualChordalResult squarefree elimination current sample epsilon) :
+    forall z, result.state.box.Contains z ->
+      Gaussian.Norm.Basic.normSq (z - sample) <= 18 * result.radius ^ 2 :=
+  result.stateLaws.bandNearSample
+
+/-- Every point in the retained box has squared chordal distance from the sample at most eighteen times the requested
+tolerance squared. -/
+theorem chordalBound (result : ResidualChordalResult squarefree elimination current sample epsilon) :
+    forall z, result.state.box.Contains z ->
+      Geometry.Projective.Chordal.Affine.affineChordalSq sample z <= 18 * epsilon ^ 2 :=
+  result.stateLaws.chordalBound
+
+end ResidualChordalResult
 
 set_option genInjectivity false in
 /-- The public residual observation distinguishes an exact displayed
@@ -207,67 +305,68 @@ def ofResidual
       radiusSquareLe (by decide)
   exact
     { residualTarget := Basic.residualTarget squarefree current sample epsilon
-      residualTarget_eq := rfl
-      residualTargetPositive := residualTarget_pos squarefree current sample
-        strict epsilonPositive
       radius := seed.radius
-      radiusPositive := seed.radiusPositive
-      radiusLeRequested := radiusLe
+      budgetLaws :=
+        { residualTarget_eq := rfl
+          residualTargetPositive := residualTarget_pos squarefree current sample strict epsilonPositive
+          radiusPositive := seed.radiusPositive
+          radiusLeRequested := radiusLe }
       state := state
-      stateStrictCurrent := seed.state_strict_current degreeAtLeastTwo
-      windingFour := (seed.state degreeAtLeastTwo).rawWindingFour
-      bandDiagonal := by
-        simpa only [state, Newton.Restart.Seed.state,
-          Newton.Restart.Seed.band] using
-            seed.band.diagonalSq_le seed.radiusPositive
-      diagonalBound := by
-        have bandDiagonal := seed.band.diagonalSq_le seed.radiusPositive
-        have scaled : 32 * seed.radius ^ 2 <= 32 * epsilon ^ 2 :=
-          Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
-            radiusSquareLe
-              (Fraction.Cast.Order.natCast_pos_direct
-                (n := 32) (by decide)).le
-        exact (by
-          simpa only [state, Newton.Restart.Seed.state,
-            Newton.Restart.Seed.band] using
-              bandDiagonal.trans scaled)
       track := track
-      trackInitial := rfl
-      bandNearSample := by
-        intro z inside
-        have distance := seed.band.normSq_sub_anchor_le
-          seed.displacementSmall inside
-        simpa only [seed, state,
-          Newton.Restart.Seed.state,
-          Newton.Restart.Seed.band,
-          Newton.Restart.Anchored.Seed.seedOfResidual,
-          Newton.Restart.Anchored.Basic.AnchoredInput.seed,
-          Newton.Restart.Anchored.Prepare.anchoredInputOfResidual,
-          Box.Square.Anchored.anchoredSquare_anchor] using distance
-      chordalBound := by
-        intro z inside
-        have distance := seed.band.normSq_sub_anchor_le
-          seed.displacementSmall inside
-        have distanceFromSample : Gaussian.Norm.Basic.normSq (sample - z) <=
-            18 * seed.radius ^ 2 := by
-          have swapped : sample - z = -(z - sample) := by
-            apply Gaussian.Basic.ext <;>
-              simp only [Gaussian.Basic.sub_re,
-                Gaussian.Basic.sub_im,
-                Gaussian.Basic.neg_re,
-                Gaussian.Basic.neg_im] <;>
-              ring1
-          rw [swapped, Gaussian.Norm.Basic.normSq_neg]
-          simpa only [seed, state,
-            Newton.Restart.Seed.state,
-            Newton.Restart.Seed.band,
-            Newton.Restart.Anchored.Seed.seedOfResidual,
-            Newton.Restart.Anchored.Basic.AnchoredInput.seed,
-            Newton.Restart.Anchored.Prepare.anchoredInputOfResidual,
-            Box.Square.Anchored.anchoredSquare_anchor] using
-              distance
-        exact (Geometry.Projective.Chordal.Affine.affineChordalSq_le_normSq sample z).trans
-          (distanceFromSample.trans scaledRadiusSquare) }
+      stateLaws :=
+        { stateStrictCurrent := seed.state_strict_current degreeAtLeastTwo
+          windingFour := (seed.state degreeAtLeastTwo).rawWindingFour
+          bandDiagonal := by
+            simpa only [state, Newton.Restart.Seed.state,
+              Newton.Restart.Seed.band] using
+                seed.band.diagonalSq_le seed.radiusPositive
+          diagonalBound := by
+            have bandDiagonal := seed.band.diagonalSq_le seed.radiusPositive
+            have scaled : 32 * seed.radius ^ 2 <= 32 * epsilon ^ 2 :=
+              Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
+                radiusSquareLe
+                  (Fraction.Cast.Order.natCast_pos_direct
+                    (n := 32) (by decide)).le
+            exact (by
+              simpa only [state, Newton.Restart.Seed.state,
+                Newton.Restart.Seed.band] using
+                  bandDiagonal.trans scaled)
+          trackInitial := rfl
+          bandNearSample := by
+            intro z inside
+            have distance := seed.band.normSq_sub_anchor_le
+              seed.displacementSmall inside
+            simpa only [seed, state,
+              Newton.Restart.Seed.state,
+              Newton.Restart.Seed.band,
+              Newton.Restart.Anchored.Seed.seedOfResidual,
+              Newton.Restart.Anchored.Basic.AnchoredInput.seed,
+              Newton.Restart.Anchored.Prepare.anchoredInputOfResidual,
+              Box.Square.Anchored.anchoredSquare_anchor] using distance
+          chordalBound := by
+            intro z inside
+            have distance := seed.band.normSq_sub_anchor_le
+              seed.displacementSmall inside
+            have distanceFromSample : Gaussian.Norm.Basic.normSq (sample - z) <=
+                18 * seed.radius ^ 2 := by
+              have swapped : sample - z = -(z - sample) := by
+                apply Gaussian.Basic.ext <;>
+                  simp only [Gaussian.Basic.sub_re,
+                    Gaussian.Basic.sub_im,
+                    Gaussian.Basic.neg_re,
+                    Gaussian.Basic.neg_im] <;>
+                  ring1
+              rw [swapped, Gaussian.Norm.Basic.normSq_neg]
+              simpa only [seed, state,
+                Newton.Restart.Seed.state,
+                Newton.Restart.Seed.band,
+                Newton.Restart.Anchored.Seed.seedOfResidual,
+                Newton.Restart.Anchored.Basic.AnchoredInput.seed,
+                Newton.Restart.Anchored.Prepare.anchoredInputOfResidual,
+                Box.Square.Anchored.anchoredSquare_anchor] using
+                  distance
+            exact (Geometry.Projective.Chordal.Affine.affineChordalSq_le_normSq sample z).trans
+              (distanceFromSample.trans scaledRadiusSquare) } }
 
 /-- Point-independent variant for an ordinarily contained sample.  The
 boundary-clearance quarter first proves strict containment, then invokes the

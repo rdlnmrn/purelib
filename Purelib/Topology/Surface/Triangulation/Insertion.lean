@@ -145,14 +145,14 @@ private theorem occurrences (owner : Stokes.Triangulation vertexCount (faceCount
   boundary := owner.boundary.map (Stokes.OrientedEdge.map oldVertex)
   internalEdges := owner.internalEdges.map (Stokes.OrientedEdge.map oldVertex) ++ radialEdges (owner.faces selected)
   incidence := by
-    let old := owner.map oldVertex
+    let old := owner.mapVertices oldVertex
     let remaining := Stokes.triangleEdgeOccurrences
       (fun index : Fin faceCount => (owner.faces ((faceOrder selected).forward index.succ)).map oldVertex)
     let radial := Stokes.pairedEdgeOccurrences (radialEdges (owner.faces selected))
     have children := EdgeCancellation.EdgeReordering.append_right (children_reordering (owner.faces selected)) remaining
     have swapped := EdgeCancellation.EdgeReordering.append_left ((owner.faces selected).map oldVertex).boundary
       (EdgeCancellation.EdgeReordering.append_swap radial remaining [])
-    dsimp only [old, Stokes.Triangulation.map, radial] at swapped
+    dsimp only [old, Stokes.Triangulation.mapVertices, radial] at swapped
     have oldOccurrences : Stokes.triangleEdgeOccurrences
         (fun index => (owner.faces ((faceOrder selected).forward index)).map oldVertex) =
         ((owner.faces selected).map oldVertex).boundary ++ remaining := by
@@ -164,12 +164,12 @@ private theorem occurrences (owner : Stokes.Triangulation vertexCount (faceCount
           (fun index => (owner.faces ((faceOrder selected).forward index)).map oldVertex) ++ radial) := by
       rewrite [occurrences, oldOccurrences]
       exact children.trans (by
-        dsimp only [old, Stokes.Triangulation.map, radial]
+        dsimp only [old, Stokes.Triangulation.mapVertices, radial]
         simpa only [Append.append_assoc, Append.append_nil] using swapped)
     have originalOrdering := Stokes.triangleEdgeOccurrences_reindex old.faces (faceOrder selected)
     have ordered := replaced.trans (EdgeCancellation.EdgeReordering.append_right
       (originalOrdering.trans old.incidence) radial)
-    dsimp only [old, Stokes.Triangulation.map, radial] at ordered
+    dsimp only [old, Stokes.Triangulation.mapVertices, radial] at ordered
     rewrite [Stokes.pairedEdgeOccurrences_append]
     exact (by simpa only [Append.append_assoc] using ordered)
 

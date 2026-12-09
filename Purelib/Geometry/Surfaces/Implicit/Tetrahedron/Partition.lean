@@ -8,6 +8,7 @@ import Purelib.Data.Fin
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.FilterMap
 import Purelib.Data.Rat.List.Minimum
+import Purelib.Data.Vector.Dependent.Parallel
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Inspection.Clock
 
 /-!
@@ -46,7 +47,7 @@ public def inspectWith (equation : Sparse Rational 3) (partition : box.Partition
     (readings : (leaf : Fin partition.leaves.length) → (index : Fin 6) →
       VertexReadings equation (partition.leaves.get leaf) index)
     (fallback : Option (FaceValueRange.Fallback equation) := none) : SectionVolume equation partition :=
-  DependentVector.ofFn fun leaf =>
+  DependentVector.ofFnParallelWith 8 fun leaf =>
     DependentVector.ofFn fun index => TetrahedronInspection.inspectReadings (readings leaf index) fallback
 
 /-- Reading a stored inspection recovers the outcome for the original supplied vertex cache. -/
@@ -58,7 +59,7 @@ public theorem inspectWith_get (equation : Sparse Rational 3) (partition : box.P
     ((inspectWith equation partition readings fallback).get leaf).get index =
       TetrahedronInspection.inspectReadings (readings leaf index) fallback := by
   unfold inspectWith
-  rw [DependentVector.ofFn_get, DependentVector.ofFn_get]
+  rw [DependentVector.ofFnParallelWith_get 8, DependentVector.ofFn_get]
 
 /-- Inspect each tetrahedron of every original leaf in its exact stored order. -/
 public def inspect (equation : Sparse Rational 3) (partition : box.Partition)

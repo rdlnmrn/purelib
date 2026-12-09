@@ -16,7 +16,6 @@ import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 
 public section
 

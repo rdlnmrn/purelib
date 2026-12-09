@@ -190,13 +190,13 @@ private theorem source_tangent (side : Fin 4) (time : Rational) :
 
 /-- Read the genuine original first-axis frame curve at this same physical source vertex. -/
 @[expose] public def factor (side : Fin 4) : Pair Rational 1 :=
-  (Traces.retained.get side).outputPrepared.position 1 1
+  (Traces.retained.get side).output.outputPrepared.position 1 1
 
 /-- The original full frame-coordinate readback gives both coordinates of the actual fixed corner factor. -/
 private theorem factor_value (side : Fin 4) : factor side =
     ⟨1 - (Corners.vertex side).y ^ 2, 2 * (Corners.vertex side).y⟩ := by
-  change (⟨((Traces.retained.get side).outputCurve.point 1).re,
-    ((Traces.retained.get side).outputCurve.point 1).im⟩ : Pair Rational 1) = _
+  change (⟨((Traces.retained.get side).output.outputCurve.point 1).re,
+    ((Traces.retained.get side).output.outputCurve.point 1).im⟩ : Pair Rational 1) = _
   rewrite [Traces.output_curve_original side]
   have actual := congrArg (fun value : Canonical => (⟨value.re, value.im⟩ : Pair Rational 1))
     (Traces.point_value side 1 (by decide) (by decide))
@@ -580,7 +580,7 @@ public def whole_meaning (side : Fin 4) : NamedEquivalent
 public abbrev observed (side : Fin 4) := Corners.radialObservations side
 
 /-- Its sole whole-curve row is the same original supplied normalized source curve. -/
-private theorem observed_curve (side : Fin 4) : (observed side).curves 0 = (actual side).curve := by
+private theorem observed_curve (side : Fin 4) : (observed side).chords.curves 0 = (actual side).curve := by
   have clause {base : Direction (1 : Rational)} {lift : Lifted (1 : Rational)}
       (segment : Segment base lift) (source : Segment.Sources segment) :
       Realization.Sources.curve
@@ -590,10 +590,10 @@ private theorem observed_curve (side : Fin 4) : (observed side).curves 0 = (actu
             base () [] segment (.nil segment.product)) from by
             dsimp only [Realization.Sources]
             exact ⟨source, PUnit.unit⟩) (0 : Fin 1) = source.curve := rfl
-  exact ((observed side).curves_eq 0).trans (clause (Corners.segments.get side) (actual side))
+  exact ((observed side).chords.curves_eq 0).trans (clause (Corners.segments.get side) (actual side))
 
 /-- The sole table preparation is the complete same supplied preparation under erased curve transport. -/
-private theorem observed_prepared (side : Fin 4) : HEq ((observed side).whole.get 0) (prepared side) := by
+private theorem observed_prepared (side : Fin 4) : HEq ((observed side).chords.whole.get 0) (prepared side) := by
   have clause {base : Direction (1 : Rational)} {lift : Lifted (1 : Rational)}
       (segment : Segment base lift) (source : Segment.Sources segment) :
       HEq (Realization.Sources.prepared
@@ -603,26 +603,26 @@ private theorem observed_prepared (side : Fin 4) : HEq ((observed side).whole.ge
             base () [] segment (.nil segment.product)) from by
             dsimp only [Realization.Sources]
             exact ⟨source, PUnit.unit⟩) (0 : Fin 1)) source.prepared := HEq.rfl
-  exact (heq_of_eq ((observed side).whole_eq 0)).trans
+  exact (heq_of_eq ((observed side).chords.whole_eq 0)).trans
     ((CurvePrepared.cast_original _ _).trans (clause (Corners.segments.get side) (actual side)))
 
 /-- Actual source admission concerns that same retained table preparation, not another curve factory. -/
 private theorem observed_admitted (side : Fin 4) : (sources.get side).program.Admits
-    (((observed side).whole.get 0).turningCoefficient 1) :=
+    (((observed side).chords.whole.get 0).turningCoefficient 1) :=
   (admitted side).congr fun time _ _ =>
-    (CurvePrepared.turningCoefficient_heq (observed_curve side) ((observed side).whole.get 0)
+    (CurvePrepared.turningCoefficient_heq (observed_curve side) ((observed side).chords.whole.get 0)
       (prepared side) (observed_prepared side) 1 time).symm
 
 /-- Only the missing one-row programme spine is built from the same already-retained cell programmes. -/
 private def rowWords : VectorData (List RefinementProgram) 4 := vectorOfFn fun side =>
-  List.ofFn ((observed side).programs.get 0)
+  List.ofFn ((observed side).programRows.programs.get 0)
 
 /-- The row word retains the same actual cell programmes in original bounded order. -/
 private theorem rowWord_original (side : Fin 4) : rowWords.get side =
-    List.ofFn ((observed side).programs.get 0) := vectorOfFn_apply _ side
+    List.ofFn ((observed side).programRows.programs.get 0) := vectorOfFn_apply _ side
 
 /-- The exact original radial cell-occurrence type retains the sole row and its genuine cell indices. -/
-private abbrev Cell (side : Fin 4) := (entry : Fin 1) × Fin ((observed side).partitions.get entry).count
+private abbrev Cell (side : Fin 4) := (entry : Fin 1) × Fin ((observed side).chords.partitions.get entry).count
 
 /-- The original one-segment realization has exactly its sole bounded row occurrence. -/
 private theorem positions (side : Fin 4) : (Corners.original side).positions = [0] :=
@@ -630,53 +630,54 @@ private theorem positions (side : Fin 4) : (Corners.original side).positions = [
 
 /-- The same complete original radial word is exactly the retained sole row's cell word. -/
 private theorem cell_word (side : Fin 4) :
-    (observed side).occurrences.map (fun cell => ((observed side).programs.get cell.1) cell.2) =
+    (observed side).summary.occurrences.map (fun cell => ((observed side).programRows.programs.get cell.1) cell.2) =
       rowWords.get side := by
   let rows (entry : Fin 1) : List (Cell side) := List.ofFn fun cell => ⟨entry, cell⟩
-  let program (cell : Cell side) := ((observed side).programs.get cell.1) cell.2
-  have cells : (observed side).occurrences = (Corners.original side).positions.flatMap rows :=
-    (observed side).occurrences_eq.trans
-      (Primitive.wordCells_eq (observed side).partitions (Corners.original side).positions)
+  let program (cell : Cell side) := ((observed side).programRows.programs.get cell.1) cell.2
+  have cells : (observed side).summary.occurrences = (Corners.original side).positions.flatMap rows :=
+    (observed side).summary.occurrences_eq.trans
+      (Primitive.wordCells_eq (observed side).chords.partitions (Corners.original side).positions)
   have single {Item : Type} (row : Fin 1 → List Item) : ([0] : List (Fin 1)).flatMap row = row 0 := by
     change row 0 ++ [] = row 0
     exact List.append_nil _
-  have ordered : (observed side).occurrences = rows 0 := cells.trans
+  have ordered : (observed side).summary.occurrences = rows 0 := cells.trans
     ((congrArg (fun word : List (Fin 1) => word.flatMap rows) (positions side)).trans (single rows))
   exact (congrArg (List.map program) ordered).trans
     (Purelib.Data.List.OfFn.Basic.map_ofFn.trans (rowWord_original side).symm)
 
 /-- The supplied whole radial output is that same row's actual programme fold. -/
-private theorem radial_output_original (side : Fin 4) : (observed side).folds.1 =
+private theorem radial_output_original (side : Fin 4) : (observed side).summary.folds.1 =
     RefinementProgram.outputSum (rowWords.get side) :=
-  (observed side).folds_output.trans
+  (observed side).summary.folds_output.trans
     (congrArg RefinementProgram.outputSum (cell_word side))
 
 /-- The supplied whole radial geometry is the same row's actual geometric fold. -/
-private theorem radial_geometric_original (side : Fin 4) : (observed side).folds.2 =
+private theorem radial_geometric_original (side : Fin 4) : (observed side).summary.folds.2 =
     RefinementProgram.geometricSum (rowWords.get side) :=
-  (observed side).folds_geometric.trans
+  (observed side).summary.folds_geometric.trans
     (congrArg RefinementProgram.geometricSum (cell_word side))
 
 /-- The genuine original partition telescope compares both supplied complete whole/radial observations. -/
 private def rowCompared (side : Fin 4) : NamedEquivalent
-    (observations.get side).output.name (observed side).folds.1.name :=
-  ((observed side).whole.get 0).partition_output_equivalent_ofObservations 1
-    ((observed side).partitions.get 0) (Line.Radial.cellAt ((observed side).partitions.get 0)) (fun _ => rfl)
-    ((observed side).physical.get 0) (sources.get side).program (observed_admitted side)
-    ((observed side).programs.get 0) (fun cell => (observed side).admitted 0 cell)
-    (rowWords.get side) (rowWord_original side) ((observed side).heads.get 0)
+    (observations.get side).output.name (observed side).summary.folds.1.name :=
+  ((observed side).chords.whole.get 0).partition_output_equivalent_ofObservations 1
+    ((observed side).chords.partitions.get 0)
+    (Line.Radial.cellAt ((observed side).chords.partitions.get 0)) (fun _ => rfl)
+    ((observed side).programRows.physical.get 0) (sources.get side).program (observed_admitted side)
+    ((observed side).programRows.programs.get 0) (fun cell => (observed side).admitted 0 cell)
+    (rowWords.get side) (rowWord_original side) ((observed side).programRows.heads.get 0)
     (fun cell => (observed side).heads_original 0 cell)
-    (observations.get side).output (observed side).folds.1
+    (observations.get side).output (observed side).summary.folds.1
     (observations.get side).output_original (radial_output_original side)
-    (observations.get side).geometric (observed side).folds.2
+    (observations.get side).geometric (observed side).summary.folds.2
     (observations.get side).geometric_original (radial_geometric_original side)
 
 /-- Cache the same supplied target folds beside their once-completed partition controller. -/
 public def rowComparisons : DependentVector fun side : Fin 4 =>
     (CoherentNamed ×
       Geometric.GeometricApproximation) ×
-      NamedEquivalent (observations.get side).output.name (observed side).folds.1.name :=
-  .ofFn fun side => ((observed side).folds, rowCompared side)
+      NamedEquivalent (observations.get side).output.name (observed side).summary.folds.1.name :=
+  .ofFn fun side => ((observed side).summary.folds, rowCompared side)
 
 /-- The physical-corner canonical reading retains both original adjacent side anchors and its own corner count. -/
 public abbrev SourceReading (side : Fin 4) := Endpoint.Reading (Normalized.Output.physicalHead true side)

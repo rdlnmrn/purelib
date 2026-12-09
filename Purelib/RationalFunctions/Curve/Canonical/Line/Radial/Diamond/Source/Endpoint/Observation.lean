@@ -1,4 +1,5 @@
 module
+import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Primitive.Interval
 
 public import Purelib.Geometry.Rational.Plane.Turn.Path.Branch.Sum
 import Purelib.Tactic.QuotientFreeOmega
@@ -58,58 +59,38 @@ open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 
 variable {parameter : Rational}
 
+set_option genInjectivity false in
 /-- An endpoint observation retains its genuine prefix and both original source folds.
 
 Only constructor provenance is stored. The normalized fold retains the
 original included-positive-cut subtraction against the same supplied
 period; no source reading or winding is included as a premise.
 -/
-abbrev Observation (canonical : Source parameter) (period : CoherentNamed × GeometricApproximation)
-    (phase : Direction parameter) :=
-  (initial : Prefix canonical phase) ×
-  (_head : {value : CoherentNamed // value = initial.program.output}) ×
-  (raw : {value : CoherentNamed × GeometricApproximation //
-    value.1 = RefinementProgram.outputSum ((occurrences initial.quadrant).map (program canonical initial.program)) ∧
-    value.2 = RefinementProgram.geometricSum
-      ((occurrences initial.quadrant).map (program canonical initial.program))}) ×
-  {value : CoherentNamed × GeometricApproximation // value = ofFolds initial.quadrant initial.time raw.val period}
+structure Observation (canonical : Source parameter) (period : CoherentNamed × GeometricApproximation)
+    (phase : Direction parameter) where
+  /-- The actual retained canonical endpoint prefix. -/
+  initial : Prefix canonical phase
+  /-- The same already completed original prefix output. -/
+  head : CoherentNamed
+  /-- The saved prefix head belongs to the same actual original program. -/
+  head_eq : head = initial.program.output
+  /-- Both same retained original raw prefix-source folds. -/
+  raw : CoherentNamed × GeometricApproximation
+  /-- The raw output retains the original exhaustive quarter and prefix word. -/
+  raw_output : raw.1 = RefinementProgram.outputSum
+    ((occurrences initial.quadrant).map (program canonical initial.program))
+  /-- The raw geometric observation retains that same ordered original word. -/
+  raw_geometric : raw.2 = RefinementProgram.geometricSum
+    ((occurrences initial.quadrant).map (program canonical initial.program))
+  /-- Both same original included-cut endpoint observations. -/
+  fold : CoherentNamed × GeometricApproximation
+  /-- The saved normalized fold is the same original included-cut operation. -/
+  fold_eq : fold = ofFolds initial.quadrant initial.time raw period
 
 namespace Observation
 
 variable {canonical : Source parameter} {period : CoherentNamed × GeometricApproximation}
   {phase : Direction parameter}
-
-/-- Read the actual retained canonical endpoint prefix. -/
-@[expose] def initial (actual : Observation canonical period phase) : Prefix canonical phase := actual.1
-
-/-- Read the same already completed original prefix output. -/
-@[expose] def head (actual : Observation canonical period phase) : CoherentNamed := actual.2.1.val
-
-/-- Read both same retained original raw prefix-source folds. -/
-@[expose] def raw (actual : Observation canonical period phase) : CoherentNamed × GeometricApproximation :=
-  actual.2.2.1.val
-
-/-- Read both same original included-cut endpoint observations. -/
-@[expose] def fold (actual : Observation canonical period phase) : CoherentNamed × GeometricApproximation :=
-  actual.2.2.2.val
-
-/-- The saved prefix head belongs to the same actual original program. -/
-theorem head_eq (actual : Observation canonical period phase) : actual.head = actual.initial.program.output :=
-  actual.2.1.property
-
-/-- The raw output retains the original exhaustive quarter and prefix word. -/
-theorem raw_output (actual : Observation canonical period phase) : actual.raw.1 = RefinementProgram.outputSum
-    ((occurrences actual.initial.quadrant).map (program canonical actual.initial.program)) :=
-  actual.2.2.1.property.1
-
-/-- The raw geometric observation retains that same ordered original word. -/
-theorem raw_geometric (actual : Observation canonical period phase) : actual.raw.2 = RefinementProgram.geometricSum
-    ((occurrences actual.initial.quadrant).map (program canonical actual.initial.program)) :=
-  actual.2.2.1.property.2
-
-/-- The saved normalized fold is the same original included-cut operation. -/
-theorem fold_eq (actual : Observation canonical period phase) :
-    actual.fold = ofFolds actual.initial.quadrant actual.initial.time actual.raw period := actual.2.2.2.property
 
 /-- Transport only the endpoint index of the complete supplied source observation. -/
 def cast {other : Direction parameter} (same : phase = other)
@@ -265,9 +246,9 @@ def ofCaches {canonical : Source parameter} {period : CoherentNamed × Geometric
       ((occurrences initial.quadrant).map (program canonical initial.program)))
     (fold : CoherentNamed × GeometricApproximation)
     (foldOriginal : fold = ofFolds initial.quadrant initial.time raw period) : Observation canonical period phase :=
-  ⟨initial, ⟨head, headOriginal⟩, ⟨raw, rawOutput, rawGeometric⟩, ⟨fold, foldOriginal⟩⟩
+  ⟨initial, head, headOriginal, raw, rawOutput, rawGeometric, fold, foldOriginal⟩
 
-/-- Exact cache adoption is the complete original endpoint tuple with every supplied proof and value retained. -/
+/-- Exact cache adoption is the complete original endpoint structure with every supplied proof and value retained. -/
 private theorem ofCaches_original_proof {canonical : Source parameter} {period : CoherentNamed × GeometricApproximation}
     {phase : Direction parameter} (initial : Prefix canonical phase) (head : CoherentNamed)
     (headOriginal : head = initial.program.output) (raw : CoherentNamed × GeometricApproximation)
@@ -278,9 +259,9 @@ private theorem ofCaches_original_proof {canonical : Source parameter} {period :
     (fold : CoherentNamed × GeometricApproximation)
     (foldOriginal : fold = ofFolds initial.quadrant initial.time raw period) :
     ofCaches initial head headOriginal raw rawOutput rawGeometric fold foldOriginal =
-      ⟨initial, ⟨head, headOriginal⟩, ⟨raw, rawOutput, rawGeometric⟩, ⟨fold, foldOriginal⟩⟩ := rfl
+      ⟨initial, head, headOriginal, raw, rawOutput, rawGeometric, fold, foldOriginal⟩ := rfl
 
-/-- Exact cache adoption is the complete original endpoint tuple with every supplied proof and value retained. -/
+/-- Exact cache adoption is the complete original endpoint structure with every supplied proof and value retained. -/
 theorem ofCaches_original {canonical : Source parameter} {period : CoherentNamed × GeometricApproximation}
     {phase : Direction parameter} (initial : Prefix canonical phase) (head : CoherentNamed)
     (headOriginal : head = initial.program.output) (raw : CoherentNamed × GeometricApproximation)
@@ -291,7 +272,7 @@ theorem ofCaches_original {canonical : Source parameter} {period : CoherentNamed
     (fold : CoherentNamed × GeometricApproximation)
     (foldOriginal : fold = ofFolds initial.quadrant initial.time raw period) :
     ofCaches initial head headOriginal raw rawOutput rawGeometric fold foldOriginal =
-      ⟨initial, ⟨head, headOriginal⟩, ⟨raw, rawOutput, rawGeometric⟩, ⟨fold, foldOriginal⟩⟩ :=
+      ⟨initial, head, headOriginal, raw, rawOutput, rawGeometric, fold, foldOriginal⟩ :=
   ofCaches_original_proof initial head headOriginal raw rawOutput rawGeometric fold foldOriginal
 
 /-- Every original endpoint cache reader returns its same supplied prefix, head, raw pair and normalized pair. -/
@@ -1280,53 +1261,88 @@ private theorem pair_sample_le (canonical : Source parameter)
   rewrite [value] at paid
   exact paid
 
+set_option genInjectivity false in
+/-- Retained canonical quadrant, interval parameters, endpoint weights and weighted points. -/
+structure WeightedEndpoints where
+  /-- The canonical diamond quadrant containing the weighted interval. -/
+  entry : Quadrant
+  /-- The starting parameter on the canonical side. -/
+  startParam : Rational
+  /-- The ending parameter on the canonical side. -/
+  stopParam : Rational
+  /-- The positive radial weight at the starting endpoint. -/
+  startWeight : Rational
+  /-- The positive radial weight at the ending endpoint. -/
+  stopWeight : Rational
+  /-- The weighted starting point. -/
+  startPoint : Canonical
+  /-- The weighted ending point. -/
+  stopPoint : Canonical
+
+set_option genInjectivity false in
+/-- Retained homography matrix, denominator floor, tangent bound and remainder bound. -/
+structure HomographyBounds where
+  /-- The endpoint-weight homography matrix. -/
+  matrix : Matrix2 Rational
+  /-- The closed-cell denominator floor. -/
+  floor : Rational
+  /-- The squared derivative bound on the closed unit interval. -/
+  tangentBound : Rational
+  /-- The squared remainder bound on the closed unit interval. -/
+  remainderBound : Rational
+
 /-- Genuine weighted affine geometry pays the original open source against both saved endpoint observations. -/
 private theorem weighted_interval_sample_le (canonical : Source parameter)
-    (period : CertifiedProgram.Program periodOperations) (periodOriginal : period = canonical.periodProgram)
+    (period : CertifiedProgram.Program periodOperations)
     (periodFold : CoherentNamed × GeometricApproximation)
-    (periodGeometricOriginal : periodFold.2 = RefinementProgram.geometricSum canonical.word)
-    (entry : Quadrant) (first last initial terminal : Rational)
-    (firstInside : 0 ≤ first ∧ first ≤ 1) (lastInside : 0 ≤ last ∧ last ≤ 1)
-    (weightedFirst weightedLast : Canonical)
-    (firstOriginal : weightedFirst = ⟨initial * ((canonical.curves entry).point first).re,
-      initial * ((canonical.curves entry).point first).im⟩)
-    (lastOriginal : weightedLast = ⟨terminal * ((canonical.curves entry).point last).re,
-      terminal * ((canonical.curves entry).point last).im⟩)
+    (endpoints : WeightedEndpoints)
     {curve : RationalCurve} {start stop : Rational} (part : Prepared curve start stop)
-    (matrix : Matrix2 Rational) (matrixOriginal : matrix = Parameter.endpointWeights initial terminal)
-    (initialPositive : 0 < initial) (terminalPositive : 0 < terminal)
-    (floor tangentBound remainderBound : Rational) (floorOriginal : floor = min initial terminal)
-    (tangentOriginal : tangentBound = matrix.determinant ^ 2 / floor ^ 4)
-    (remainderOriginal : remainderBound = (matrix.determinant * matrix.c) ^ 2 / floor ^ 6)
-    (program : RefinementProgram) (admitted : program.Admits (part.turningCoefficient parameter))
-    (pointOriginal : ∀ time, 0 ≤ time → time ≤ 1 →
-      part.position parameter (start + (stop - start) * time) =
-        ⟨weightedFirst.re + time * (weightedLast.re - weightedFirst.re),
-          weightedFirst.im + time * (weightedLast.im - weightedFirst.im)⟩)
-    (velocityOriginal : ∀ time, 0 ≤ time → time ≤ 1 →
-      Pair.scale (stop - start) (part.tangent parameter (start + (stop - start) * time)) =
-        ⟨weightedLast.re - weightedFirst.re, weightedLast.im - weightedFirst.im⟩)
+    (bounds : HomographyBounds) (program : RefinementProgram)
     (firstPhase lastPhase : Direction parameter)
     (initialObservation : Observation canonical periodFold firstPhase)
     (terminalObservation : Observation canonical periodFold lastPhase)
-    (firstNonzero : (⟨weightedFirst.re, weightedFirst.im⟩ : Pair Rational parameter) ≠ 0)
-    (lastNonzero : (⟨weightedLast.re, weightedLast.im⟩ : Pair Rational parameter) ≠ 0)
-    (firstPhaseOriginal : firstPhase.value = Direction.normalizedPair
-      (⟨weightedFirst.re, weightedFirst.im⟩ : Pair Rational parameter))
-    (lastPhaseOriginal : lastPhase.value = Direction.normalizedPair
-      (⟨weightedLast.re, weightedLast.im⟩ : Pair Rational parameter))
     (stage : Nat) :
+    period = canonical.periodProgram →
+    periodFold.2 = RefinementProgram.geometricSum canonical.word →
+    (0 ≤ endpoints.startParam ∧ endpoints.startParam ≤ 1) →
+    (0 ≤ endpoints.stopParam ∧ endpoints.stopParam ≤ 1) →
+    endpoints.startPoint = ⟨endpoints.startWeight * ((canonical.curves endpoints.entry).point endpoints.startParam).re,
+      endpoints.startWeight * ((canonical.curves endpoints.entry).point endpoints.startParam).im⟩ →
+    endpoints.stopPoint = ⟨endpoints.stopWeight * ((canonical.curves endpoints.entry).point endpoints.stopParam).re,
+      endpoints.stopWeight * ((canonical.curves endpoints.entry).point endpoints.stopParam).im⟩ →
+    bounds.matrix = Parameter.endpointWeights endpoints.startWeight endpoints.stopWeight →
+    0 < endpoints.startWeight → 0 < endpoints.stopWeight →
+    bounds.floor = min endpoints.startWeight endpoints.stopWeight →
+    bounds.tangentBound = bounds.matrix.determinant ^ 2 / bounds.floor ^ 4 →
+    bounds.remainderBound = (bounds.matrix.determinant * bounds.matrix.c) ^ 2 / bounds.floor ^ 6 →
+    program.Admits (part.turningCoefficient parameter) →
+    (∀ time, 0 ≤ time → time ≤ 1 →
+      part.position parameter (start + (stop - start) * time) =
+        ⟨endpoints.startPoint.re + time * (endpoints.stopPoint.re - endpoints.startPoint.re),
+          endpoints.startPoint.im + time * (endpoints.stopPoint.im - endpoints.startPoint.im)⟩) →
+    (∀ time, 0 ≤ time → time ≤ 1 →
+      Pair.scale (stop - start) (part.tangent parameter (start + (stop - start) * time)) =
+        ⟨endpoints.stopPoint.re - endpoints.startPoint.re, endpoints.stopPoint.im - endpoints.startPoint.im⟩) →
+    (⟨endpoints.startPoint.re, endpoints.startPoint.im⟩ : Pair Rational parameter) ≠ 0 →
+    (⟨endpoints.stopPoint.re, endpoints.stopPoint.im⟩ : Pair Rational parameter) ≠ 0 →
+    firstPhase.value = Direction.normalizedPair
+      (⟨endpoints.startPoint.re, endpoints.startPoint.im⟩ : Pair Rational parameter) →
+    lastPhase.value = Direction.normalizedPair
+      (⟨endpoints.stopPoint.re, endpoints.stopPoint.im⟩ : Pair Rational parameter) →
     Norm.Basic.normSq (terminalObservation.fold.2.sample stage - initialObservation.fold.2.sample stage +
-      (quarterCount entry first last : Canonical) * periodFold.2.sample stage -
+      (quarterCount endpoints.entry endpoints.startParam endpoints.stopParam : Canonical) * periodFold.2.sample stage -
         (program.model stage).integralSample) ≤
-      quarterRadius (2 * (4 * ((last - first) ^ 2 * tangentBound *
-          (canonical.programs entry).errorScale + program.errorScale) +
+      quarterRadius (2 * (4 * ((endpoints.stopParam - endpoints.startParam) ^ 2 * bounds.tangentBound *
+          (canonical.programs endpoints.entry).errorScale + program.errorScale) +
         2 * (4 * ((terminalObservation.initial.time - 0) ^ 2 *
             (canonical.programs terminalObservation.initial.quadrant).errorScale +
               terminalObservation.initial.program.errorScale) +
           4 * ((initialObservation.initial.time - 0) ^ 2 *
             (canonical.programs initialObservation.initial.quadrant).errorScale +
               initialObservation.initial.program.errorScale)))) stage := by
+  intro periodOriginal periodGeometricOriginal firstInside lastInside firstOriginal lastOriginal
+    matrixOriginal initialPositive terminalPositive floorOriginal tangentOriginal remainderOriginal
+    admitted pointOriginal velocityOriginal firstNonzero lastNonzero firstPhaseOriginal lastPhaseOriginal
   let cache := period.stage stage
   let radius := quarterRadius period.errorScale stage
   have fine : radius < radius + 1 := by
@@ -1343,50 +1359,56 @@ private theorem weighted_interval_sample_le (canonical : Source parameter)
   have initialPaid := pair_sample_le canonical period periodOriginal prepared primitive.1
     (Primitive.ofPrepared_cells canonical period periodOriginal prepared) primitive.2
     (Primitive.ofPrepared_bank canonical period periodOriginal prepared) periodFold periodSample firstPhase
-    initialObservation ⟨weightedFirst.re, weightedFirst.im⟩ firstNonzero firstPhaseOriginal
+    initialObservation ⟨endpoints.startPoint.re, endpoints.startPoint.im⟩ firstNonzero firstPhaseOriginal
   have terminalPaid := pair_sample_le canonical period periodOriginal prepared primitive.1
     (Primitive.ofPrepared_cells canonical period periodOriginal prepared) primitive.2
     (Primitive.ofPrepared_bank canonical period periodOriginal prepared) periodFold periodSample lastPhase
-    terminalObservation ⟨weightedLast.re, weightedLast.im⟩ lastNonzero lastPhaseOriginal
-  have sourcePaid := Primitive.weighted_interval_sample_le_of_geometry canonical period periodOriginal prepared
-    primitive.1 (Primitive.ofPrepared_cells canonical period periodOriginal prepared) primitive.2
+    terminalObservation ⟨endpoints.stopPoint.re, endpoints.stopPoint.im⟩ lastNonzero lastPhaseOriginal
+  have sourcePaid := Primitive.weighted_interval_sample_le_of_geometry canonical period prepared
+    primitive.1 primitive.2 endpoints.entry endpoints.startParam endpoints.stopParam
+    endpoints.startWeight endpoints.stopWeight endpoints.startPoint endpoints.stopPoint
+    part bounds.matrix bounds.floor bounds.tangentBound bounds.remainderBound program
+    periodOriginal (Primitive.ofPrepared_cells canonical period periodOriginal prepared)
     (Primitive.ofPrepared_bank canonical period periodOriginal prepared)
-    entry first last initial terminal firstInside lastInside weightedFirst weightedLast firstOriginal lastOriginal
-    part matrix matrixOriginal initialPositive terminalPositive floor tangentBound remainderBound
-    floorOriginal tangentOriginal remainderOriginal program admitted pointOriginal velocityOriginal
+    firstInside lastInside firstOriginal lastOriginal matrixOriginal initialPositive terminalPositive
+    floorOriginal tangentOriginal remainderOriginal admitted pointOriginal velocityOriginal
   have firstPoint := weighted_point_value canonical period periodOriginal prepared primitive.1
     (Primitive.ofPrepared_cells canonical period periodOriginal prepared) primitive.2
     (Primitive.ofPrepared_bank canonical period periodOriginal prepared)
-    entry first initial firstInside initialPositive weightedFirst firstOriginal
+    endpoints.entry endpoints.startParam endpoints.startWeight firstInside initialPositive
+    endpoints.startPoint firstOriginal
   have lastPoint := weighted_point_value canonical period periodOriginal prepared primitive.1
     (Primitive.ofPrepared_cells canonical period periodOriginal prepared) primitive.2
     (Primitive.ofPrepared_bank canonical period periodOriginal prepared)
-    entry last terminal lastInside terminalPositive weightedLast lastOriginal
-  have increment : (primitive.2.get entry).value.eval (⟨last, 0⟩ : Canonical) -
-      (primitive.2.get entry).value.eval (⟨first, 0⟩ : Canonical) =
-      Primitive.pointValue primitive.2 prepared ⟨weightedLast.re, weightedLast.im⟩ -
-        Primitive.pointValue primitive.2 prepared ⟨weightedFirst.re, weightedFirst.im⟩ +
-        (quarterCount entry first last : Canonical) * periodFold.2.sample prepared.index := by
+    endpoints.entry endpoints.stopParam endpoints.stopWeight lastInside terminalPositive
+    endpoints.stopPoint lastOriginal
+  have increment : (primitive.2.get endpoints.entry).value.eval (⟨endpoints.stopParam, 0⟩ : Canonical) -
+      (primitive.2.get endpoints.entry).value.eval (⟨endpoints.startParam, 0⟩ : Canonical) =
+      Primitive.pointValue primitive.2 prepared ⟨endpoints.stopPoint.re, endpoints.stopPoint.im⟩ -
+        Primitive.pointValue primitive.2 prepared ⟨endpoints.startPoint.re, endpoints.startPoint.im⟩ +
+        (quarterCount endpoints.entry endpoints.startParam endpoints.stopParam : Canonical) *
+          periodFold.2.sample prepared.index := by
     rewrite [firstPoint, lastPoint, Primitive.branchValue_eq, Primitive.branchValue_eq, periodSample]
-    have cut := quarterCount_scale entry first last prepared.cache.sample
+    have cut := quarterCount_scale endpoints.entry endpoints.startParam endpoints.stopParam prepared.cache.sample
     rewrite [← cut]
     ring1
   have indexOriginal : prepared.index = stage := rfl
   rewrite [indexOriginal] at initialPaid terminalPaid sourcePaid increment
-  let firstError := Primitive.pointValue primitive.2 prepared ⟨weightedFirst.re, weightedFirst.im⟩ -
+  let firstError := Primitive.pointValue primitive.2 prepared ⟨endpoints.startPoint.re, endpoints.startPoint.im⟩ -
     initialObservation.fold.2.sample stage
-  let lastError := Primitive.pointValue primitive.2 prepared ⟨weightedLast.re, weightedLast.im⟩ -
+  let lastError := Primitive.pointValue primitive.2 prepared ⟨endpoints.stopPoint.re, endpoints.stopPoint.im⟩ -
     terminalObservation.fold.2.sample stage
-  let sourceError := (primitive.2.get entry).value.eval (⟨last, 0⟩ : Canonical) -
-    (primitive.2.get entry).value.eval (⟨first, 0⟩ : Canonical) - (program.model stage).integralSample
-  have endpoints := (Norm.Bounds.normSq_sub_le_two lastError firstError).trans
+  let sourceError := (primitive.2.get endpoints.entry).value.eval (⟨endpoints.stopParam, 0⟩ : Canonical) -
+    (primitive.2.get endpoints.entry).value.eval (⟨endpoints.startParam, 0⟩ : Canonical) -
+      (program.model stage).integralSample
+  have endpointsPaid := (Norm.Bounds.normSq_sub_le_two lastError firstError).trans
     (Arithmetic.mul_le_mul_of_nonneg_left_direct
       (Arithmetic.add_le_add_direct terminalPaid initialPaid) (by decide : (0 : Rational) ≤ 2))
   have total := (Norm.Bounds.normSq_sub_le_two sourceError (lastError - firstError)).trans
     (Arithmetic.mul_le_mul_of_nonneg_left_direct
-      (Arithmetic.add_le_add_direct sourcePaid endpoints) (by decide : (0 : Rational) ≤ 2))
+      (Arithmetic.add_le_add_direct sourcePaid endpointsPaid) (by decide : (0 : Rational) ≤ 2))
   have actual : terminalObservation.fold.2.sample stage - initialObservation.fold.2.sample stage +
-      (quarterCount entry first last : Canonical) * periodFold.2.sample stage -
+      (quarterCount endpoints.entry endpoints.startParam endpoints.stopParam : Canonical) * periodFold.2.sample stage -
       (program.model stage).integralSample = sourceError - (lastError - firstError) := by
     dsimp only [sourceError, firstError, lastError]
     rewrite [increment]
@@ -1406,58 +1428,64 @@ values; this operation constructs none of those four factors. All original
 programme, preparation, fold and output/geometric provenance remain inputs.
 -/
 def weighted_interval_output_equivalent_ofComparisons (canonical : Source parameter)
-    (period : CertifiedProgram.Program periodOperations) (periodOriginal : period = canonical.periodProgram)
+    (period : CertifiedProgram.Program periodOperations)
     (periodFold : CoherentNamed × GeometricApproximation)
-    (periodGeometricOriginal : periodFold.2 = RefinementProgram.geometricSum canonical.word)
-    (entry : Quadrant) (first last initial terminal : Rational)
-    (firstInside : 0 ≤ first ∧ first ≤ 1) (lastInside : 0 ≤ last ∧ last ≤ 1)
-    (weightedFirst weightedLast : Canonical)
-    (firstOriginal : weightedFirst = ⟨initial * ((canonical.curves entry).point first).re,
-      initial * ((canonical.curves entry).point first).im⟩)
-    (lastOriginal : weightedLast = ⟨terminal * ((canonical.curves entry).point last).re,
-      terminal * ((canonical.curves entry).point last).im⟩)
+    (endpoints : WeightedEndpoints)
     {curve : RationalCurve} {start stop : Rational} (part : Prepared curve start stop)
-    (matrix : Matrix2 Rational) (matrixOriginal : matrix = Parameter.endpointWeights initial terminal)
-    (initialPositive : 0 < initial) (terminalPositive : 0 < terminal)
-    (floor tangentBound remainderBound : Rational) (floorOriginal : floor = min initial terminal)
-    (tangentOriginal : tangentBound = matrix.determinant ^ 2 / floor ^ 4)
-    (remainderOriginal : remainderBound = (matrix.determinant * matrix.c) ^ 2 / floor ^ 6)
-    (program : RefinementProgram) (admitted : program.Admits (part.turningCoefficient parameter))
-    (pointOriginal : ∀ time, 0 ≤ time → time ≤ 1 →
-      part.position parameter (start + (stop - start) * time) =
-        ⟨weightedFirst.re + time * (weightedLast.re - weightedFirst.re),
-          weightedFirst.im + time * (weightedLast.im - weightedFirst.im)⟩)
-    (velocityOriginal : ∀ time, 0 ≤ time → time ≤ 1 →
-      Pair.scale (stop - start) (part.tangent parameter (start + (stop - start) * time)) =
-        ⟨weightedLast.re - weightedFirst.re, weightedLast.im - weightedFirst.im⟩)
+    (bounds : HomographyBounds) (program : RefinementProgram)
     (firstPhase lastPhase : Direction parameter)
     (initialObservation : Observation canonical periodFold firstPhase)
     (terminalObservation : Observation canonical periodFold lastPhase)
-    (firstNonzero : (⟨weightedFirst.re, weightedFirst.im⟩ : Pair Rational parameter) ≠ 0)
-    (lastNonzero : (⟨weightedLast.re, weightedLast.im⟩ : Pair Rational parameter) ≠ 0)
-    (firstPhaseOriginal : firstPhase.value = Direction.normalizedPair
-      (⟨weightedFirst.re, weightedFirst.im⟩ : Pair Rational parameter))
-    (lastPhaseOriginal : lastPhase.value = Direction.normalizedPair
-      (⟨weightedLast.re, weightedLast.im⟩ : Pair Rational parameter))
     (_quarterHeads : Purelib.Data.Vector CoherentNamed 4)
-    (_quartersOriginal : ∀ position, _quarterHeads position = (canonical.programs position).output)
-    (_periodOutputOriginal : periodFold.1 = RefinementProgram.outputSum canonical.word)
     (output : CoherentNamed) (geometric : GeometricApproximation)
-    (_outputOriginal : output = program.output) (geometricOriginal : geometric = program.geometric)
     (source : NamedEquivalent output.name (PeriodMatrix.geometricNamed geometric).name)
     (canonicalSource : NamedEquivalent periodFold.1.name (PeriodMatrix.geometricNamed periodFold.2).name)
     (before : NamedEquivalent initialObservation.fold.1.name
       (PeriodMatrix.geometricNamed initialObservation.fold.2).name)
     (after : NamedEquivalent terminalObservation.fold.1.name
       (PeriodMatrix.geometricNamed terminalObservation.fold.2).name) :
+    period = canonical.periodProgram →
+    periodFold.2 = RefinementProgram.geometricSum canonical.word →
+    (0 ≤ endpoints.startParam ∧ endpoints.startParam ≤ 1) →
+    (0 ≤ endpoints.stopParam ∧ endpoints.stopParam ≤ 1) →
+    endpoints.startPoint = ⟨endpoints.startWeight * ((canonical.curves endpoints.entry).point endpoints.startParam).re,
+      endpoints.startWeight * ((canonical.curves endpoints.entry).point endpoints.startParam).im⟩ →
+    endpoints.stopPoint = ⟨endpoints.stopWeight * ((canonical.curves endpoints.entry).point endpoints.stopParam).re,
+      endpoints.stopWeight * ((canonical.curves endpoints.entry).point endpoints.stopParam).im⟩ →
+    bounds.matrix = Parameter.endpointWeights endpoints.startWeight endpoints.stopWeight →
+    0 < endpoints.startWeight → 0 < endpoints.stopWeight →
+    bounds.floor = min endpoints.startWeight endpoints.stopWeight →
+    bounds.tangentBound = bounds.matrix.determinant ^ 2 / bounds.floor ^ 4 →
+    bounds.remainderBound = (bounds.matrix.determinant * bounds.matrix.c) ^ 2 / bounds.floor ^ 6 →
+    program.Admits (part.turningCoefficient parameter) →
+    (∀ time, 0 ≤ time → time ≤ 1 →
+      part.position parameter (start + (stop - start) * time) =
+        ⟨endpoints.startPoint.re + time * (endpoints.stopPoint.re - endpoints.startPoint.re),
+          endpoints.startPoint.im + time * (endpoints.stopPoint.im - endpoints.startPoint.im)⟩) →
+    (∀ time, 0 ≤ time → time ≤ 1 →
+      Pair.scale (stop - start) (part.tangent parameter (start + (stop - start) * time)) =
+        ⟨endpoints.stopPoint.re - endpoints.startPoint.re, endpoints.stopPoint.im - endpoints.startPoint.im⟩) →
+    (⟨endpoints.startPoint.re, endpoints.startPoint.im⟩ : Pair Rational parameter) ≠ 0 →
+    (⟨endpoints.stopPoint.re, endpoints.stopPoint.im⟩ : Pair Rational parameter) ≠ 0 →
+    firstPhase.value = Direction.normalizedPair
+      (⟨endpoints.startPoint.re, endpoints.startPoint.im⟩ : Pair Rational parameter) →
+    lastPhase.value = Direction.normalizedPair
+      (⟨endpoints.stopPoint.re, endpoints.stopPoint.im⟩ : Pair Rational parameter) →
+    (∀ position, _quarterHeads position = (canonical.programs position).output) →
+    periodFold.1 = RefinementProgram.outputSum canonical.word →
+    output = program.output → geometric = program.geometric →
     Reading output initialObservation.fold.1 terminalObservation.fold.1 periodFold.1
-      (quarterCount entry first last) := by
-  let factor : Canonical := (quarterCount entry first last : Canonical)
+      (quarterCount endpoints.entry endpoints.startParam endpoints.stopParam) := by
+  intro periodOriginal periodGeometricOriginal firstInside lastInside firstOriginal lastOriginal
+    matrixOriginal initialPositive terminalPositive floorOriginal tangentOriginal remainderOriginal
+    admitted pointOriginal velocityOriginal firstNonzero lastNonzero firstPhaseOriginal lastPhaseOriginal
+    _ _ _ geometricOriginal
+  let factor : Canonical := (quarterCount endpoints.entry endpoints.startParam endpoints.stopParam : Canonical)
   let product := (GeometricApproximation.exact factor).mul periodFold.2
   let difference := terminalObservation.fold.2.sub initialObservation.fold.2
   let result := difference.add product
-  let scale := 2 * (4 * ((last - first) ^ 2 * tangentBound *
-      (canonical.programs entry).errorScale + program.errorScale) +
+  let scale := 2 * (4 * ((endpoints.stopParam - endpoints.startParam) ^ 2 * bounds.tangentBound *
+      (canonical.programs endpoints.entry).errorScale + program.errorScale) +
     2 * (4 * ((terminalObservation.initial.time - 0) ^ 2 *
         (canonical.programs terminalObservation.initial.quadrant).errorScale +
           terminalObservation.initial.program.errorScale) +
@@ -1470,12 +1498,11 @@ def weighted_interval_output_equivalent_ofComparisons (canonical : Source parame
     rewrite [GeometricApproximation.add_sample, GeometricApproximation.sub_sample,
       GeometricApproximation.mul_sample, GeometricApproximation.exact_sample,
       geometricOriginal, RefinementProgram.geometric_sample]
-    exact weighted_interval_sample_le canonical period periodOriginal periodFold periodGeometricOriginal
-      entry first last initial terminal firstInside lastInside weightedFirst weightedLast firstOriginal lastOriginal
-      part matrix matrixOriginal initialPositive terminalPositive floor tangentBound remainderBound floorOriginal
-      tangentOriginal remainderOriginal program admitted pointOriginal velocityOriginal
-      firstPhase lastPhase initialObservation terminalObservation firstNonzero lastNonzero
-      firstPhaseOriginal lastPhaseOriginal stage
+    exact weighted_interval_sample_le canonical period periodFold endpoints part bounds program
+      firstPhase lastPhase initialObservation terminalObservation stage
+      periodOriginal periodGeometricOriginal firstInside lastInside firstOriginal lastOriginal
+      matrixOriginal initialPositive terminalPositive floorOriginal tangentOriginal remainderOriginal
+      admitted pointOriginal velocityOriginal firstNonzero lastNonzero firstPhaseOriginal lastPhaseOriginal
   have nonnegative : 0 ≤ scale := by
     have actual := (Norm.Basic.normSq_nonneg (result.sample 0 - geometric.sample 0)).trans (paid 0)
     rewrite [quarterRadius_eq_mul_pow] at actual
@@ -1503,46 +1530,52 @@ original programmes, heads, geometric folds and canonical period remain
 input caches; no output, scanner or integer relation is assumed.
 -/
 def weighted_interval_output_equivalent_ofObservations (canonical : Source parameter)
-    (period : CertifiedProgram.Program periodOperations) (periodOriginal : period = canonical.periodProgram)
+    (period : CertifiedProgram.Program periodOperations)
     (periodFold : CoherentNamed × GeometricApproximation)
-    (periodGeometricOriginal : periodFold.2 = RefinementProgram.geometricSum canonical.word)
-    (entry : Quadrant) (first last initial terminal : Rational)
-    (firstInside : 0 ≤ first ∧ first ≤ 1) (lastInside : 0 ≤ last ∧ last ≤ 1)
-    (weightedFirst weightedLast : Canonical)
-    (firstOriginal : weightedFirst = ⟨initial * ((canonical.curves entry).point first).re,
-      initial * ((canonical.curves entry).point first).im⟩)
-    (lastOriginal : weightedLast = ⟨terminal * ((canonical.curves entry).point last).re,
-      terminal * ((canonical.curves entry).point last).im⟩)
+    (endpoints : WeightedEndpoints)
     {curve : RationalCurve} {start stop : Rational} (part : Prepared curve start stop)
-    (matrix : Matrix2 Rational) (matrixOriginal : matrix = Parameter.endpointWeights initial terminal)
-    (initialPositive : 0 < initial) (terminalPositive : 0 < terminal)
-    (floor tangentBound remainderBound : Rational) (floorOriginal : floor = min initial terminal)
-    (tangentOriginal : tangentBound = matrix.determinant ^ 2 / floor ^ 4)
-    (remainderOriginal : remainderBound = (matrix.determinant * matrix.c) ^ 2 / floor ^ 6)
-    (program : RefinementProgram) (admitted : program.Admits (part.turningCoefficient parameter))
-    (pointOriginal : ∀ time, 0 ≤ time → time ≤ 1 →
-      part.position parameter (start + (stop - start) * time) =
-        ⟨weightedFirst.re + time * (weightedLast.re - weightedFirst.re),
-          weightedFirst.im + time * (weightedLast.im - weightedFirst.im)⟩)
-    (velocityOriginal : ∀ time, 0 ≤ time → time ≤ 1 →
-      Pair.scale (stop - start) (part.tangent parameter (start + (stop - start) * time)) =
-        ⟨weightedLast.re - weightedFirst.re, weightedLast.im - weightedFirst.im⟩)
+    (bounds : HomographyBounds) (program : RefinementProgram)
     (firstPhase lastPhase : Direction parameter)
     (initialObservation : Observation canonical periodFold firstPhase)
     (terminalObservation : Observation canonical periodFold lastPhase)
-    (firstNonzero : (⟨weightedFirst.re, weightedFirst.im⟩ : Pair Rational parameter) ≠ 0)
-    (lastNonzero : (⟨weightedLast.re, weightedLast.im⟩ : Pair Rational parameter) ≠ 0)
-    (firstPhaseOriginal : firstPhase.value = Direction.normalizedPair
-      (⟨weightedFirst.re, weightedFirst.im⟩ : Pair Rational parameter))
-    (lastPhaseOriginal : lastPhase.value = Direction.normalizedPair
-      (⟨weightedLast.re, weightedLast.im⟩ : Pair Rational parameter))
     (quarterHeads : Purelib.Data.Vector CoherentNamed 4)
-    (quartersOriginal : ∀ position, quarterHeads position = (canonical.programs position).output)
-    (periodOutputOriginal : periodFold.1 = RefinementProgram.outputSum canonical.word)
-    (output : CoherentNamed) (geometric : GeometricApproximation)
-    (outputOriginal : output = program.output) (geometricOriginal : geometric = program.geometric) :
+    (output : CoherentNamed) (geometric : GeometricApproximation) :
+    period = canonical.periodProgram →
+    periodFold.2 = RefinementProgram.geometricSum canonical.word →
+    (0 ≤ endpoints.startParam ∧ endpoints.startParam ≤ 1) →
+    (0 ≤ endpoints.stopParam ∧ endpoints.stopParam ≤ 1) →
+    endpoints.startPoint = ⟨endpoints.startWeight * ((canonical.curves endpoints.entry).point endpoints.startParam).re,
+      endpoints.startWeight * ((canonical.curves endpoints.entry).point endpoints.startParam).im⟩ →
+    endpoints.stopPoint = ⟨endpoints.stopWeight * ((canonical.curves endpoints.entry).point endpoints.stopParam).re,
+      endpoints.stopWeight * ((canonical.curves endpoints.entry).point endpoints.stopParam).im⟩ →
+    bounds.matrix = Parameter.endpointWeights endpoints.startWeight endpoints.stopWeight →
+    0 < endpoints.startWeight → 0 < endpoints.stopWeight →
+    bounds.floor = min endpoints.startWeight endpoints.stopWeight →
+    bounds.tangentBound = bounds.matrix.determinant ^ 2 / bounds.floor ^ 4 →
+    bounds.remainderBound = (bounds.matrix.determinant * bounds.matrix.c) ^ 2 / bounds.floor ^ 6 →
+    program.Admits (part.turningCoefficient parameter) →
+    (∀ time, 0 ≤ time → time ≤ 1 →
+      part.position parameter (start + (stop - start) * time) =
+        ⟨endpoints.startPoint.re + time * (endpoints.stopPoint.re - endpoints.startPoint.re),
+          endpoints.startPoint.im + time * (endpoints.stopPoint.im - endpoints.startPoint.im)⟩) →
+    (∀ time, 0 ≤ time → time ≤ 1 →
+      Pair.scale (stop - start) (part.tangent parameter (start + (stop - start) * time)) =
+        ⟨endpoints.stopPoint.re - endpoints.startPoint.re, endpoints.stopPoint.im - endpoints.startPoint.im⟩) →
+    (⟨endpoints.startPoint.re, endpoints.startPoint.im⟩ : Pair Rational parameter) ≠ 0 →
+    (⟨endpoints.stopPoint.re, endpoints.stopPoint.im⟩ : Pair Rational parameter) ≠ 0 →
+    firstPhase.value = Direction.normalizedPair
+      (⟨endpoints.startPoint.re, endpoints.startPoint.im⟩ : Pair Rational parameter) →
+    lastPhase.value = Direction.normalizedPair
+      (⟨endpoints.stopPoint.re, endpoints.stopPoint.im⟩ : Pair Rational parameter) →
+    (∀ position, quarterHeads position = (canonical.programs position).output) →
+    periodFold.1 = RefinementProgram.outputSum canonical.word →
+    output = program.output → geometric = program.geometric →
     Reading output initialObservation.fold.1 terminalObservation.fold.1 periodFold.1
-      (quarterCount entry first last) := by
+      (quarterCount endpoints.entry endpoints.startParam endpoints.stopParam) := by
+  intro periodOriginal periodGeometricOriginal firstInside lastInside firstOriginal lastOriginal
+    matrixOriginal initialPositive terminalPositive floorOriginal tangentOriginal remainderOriginal
+    admitted pointOriginal velocityOriginal firstNonzero lastNonzero firstPhaseOriginal lastPhaseOriginal
+    quartersOriginal periodOutputOriginal outputOriginal geometricOriginal
   let source := Comparison.output_equivalent_geometric_ofObservations program output geometric
     outputOriginal geometricOriginal
   let canonicalSource := RefinementProgram.outputSum_equivalent_geometricSum_ofObservations
@@ -1559,13 +1592,12 @@ def weighted_interval_output_equivalent_ofObservations (canonical : Source param
       quarterHeads terminalObservation.head quartersOriginal terminalObservation.head_eq terminalObservation.raw
       terminalObservation.raw_output terminalObservation.raw_geometric) canonicalSource
   exact weighted_interval_output_equivalent_ofComparisons
-    canonical period periodOriginal periodFold periodGeometricOriginal entry first last initial terminal
-    firstInside lastInside weightedFirst weightedLast firstOriginal lastOriginal part matrix matrixOriginal
-    initialPositive terminalPositive floor tangentBound remainderBound floorOriginal tangentOriginal
-    remainderOriginal program admitted pointOriginal velocityOriginal firstPhase lastPhase initialObservation
-    terminalObservation firstNonzero lastNonzero firstPhaseOriginal lastPhaseOriginal quarterHeads
-    quartersOriginal periodOutputOriginal output geometric outputOriginal geometricOriginal source canonicalSource
-    before after
+    canonical period periodFold endpoints part bounds program firstPhase lastPhase
+    initialObservation terminalObservation quarterHeads output geometric source canonicalSource before after
+    periodOriginal periodGeometricOriginal firstInside lastInside firstOriginal lastOriginal
+    matrixOriginal initialPositive terminalPositive floorOriginal tangentOriginal remainderOriginal
+    admitted pointOriginal velocityOriginal firstNonzero lastNonzero firstPhaseOriginal lastPhaseOriginal
+    quartersOriginal periodOutputOriginal outputOriginal geometricOriginal
 
 open Purelib.Data renaming Vector → VectorData
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
@@ -1847,67 +1879,74 @@ weighted interval engine retain both programmes, heads, geometric caches,
 canonical endpoint observations and the same whole period.
 -/
 def negative_quadrant_output_equivalent_ofObservations (canonical : Source parameter)
-    (period : CertifiedProgram.Program periodOperations) (periodOriginal : period = canonical.periodProgram)
+    (period : CertifiedProgram.Program periodOperations)
     (periodFold : CoherentNamed × GeometricApproximation)
-    (periodGeometricOriginal : periodFold.2 = RefinementProgram.geometricSum canonical.word)
-    (entry : Quadrant) (first last initial terminal : Rational)
-    (firstInside : 0 ≤ first ∧ first ≤ 1) (lastInside : 0 ≤ last ∧ last ≤ 1)
-    (weightedFirst weightedLast : Canonical)
-    (firstOriginal : weightedFirst = ⟨initial * ((canonical.curves entry).point first).re,
-      initial * ((canonical.curves entry).point first).im⟩)
-    (lastOriginal : weightedLast = ⟨terminal * ((canonical.curves entry).point last).re,
-      terminal * ((canonical.curves entry).point last).im⟩)
+    (endpoints : WeightedEndpoints)
     {curve : RationalCurve} {start stop : Rational} (part : Prepared curve start stop)
-    (matrix : Matrix2 Rational) (matrixOriginal : matrix = Parameter.endpointWeights initial terminal)
-    (initialPositive : 0 < initial) (terminalPositive : 0 < terminal)
-    (floor tangentBound remainderBound : Rational) (floorOriginal : floor = min initial terminal)
-    (tangentOriginal : tangentBound = matrix.determinant ^ 2 / floor ^ 4)
-    (remainderOriginal : remainderBound = (matrix.determinant * matrix.c) ^ 2 / floor ^ 6)
-    (program : RefinementProgram) (admitted : program.Admits (part.turningCoefficient parameter))
-    (pointOriginal : ∀ time, 0 ≤ time → time ≤ 1 →
-      part.position parameter (start + (stop - start) * time) =
-        ⟨weightedFirst.re + time * (weightedLast.re - weightedFirst.re),
-          weightedFirst.im + time * (weightedLast.im - weightedFirst.im)⟩)
-    (velocityOriginal : ∀ time, 0 ≤ time → time ≤ 1 →
-      Pair.scale (stop - start) (part.tangent parameter (start + (stop - start) * time)) =
-        ⟨weightedLast.re - weightedFirst.re, weightedLast.im - weightedFirst.im⟩)
+    (bounds : HomographyBounds) (program : RefinementProgram)
     (firstPhase lastPhase : Direction parameter)
     (initialObservation : Observation canonical periodFold firstPhase)
     (terminalObservation : Observation canonical periodFold lastPhase)
-    (firstNonzero : (⟨weightedFirst.re, weightedFirst.im⟩ : Pair Rational parameter) ≠ 0)
-    (lastNonzero : (⟨weightedLast.re, weightedLast.im⟩ : Pair Rational parameter) ≠ 0)
-    (firstPhaseOriginal : firstPhase.value = Direction.normalizedPair
-      (⟨weightedFirst.re, weightedFirst.im⟩ : Pair Rational parameter))
-    (lastPhaseOriginal : lastPhase.value = Direction.normalizedPair
-      (⟨weightedLast.re, weightedLast.im⟩ : Pair Rational parameter))
     (quarterHeads : Purelib.Data.Vector CoherentNamed 4)
-    (quartersOriginal : ∀ position, quarterHeads position = (canonical.programs position).output)
-    (periodOutputOriginal : periodFold.1 = RefinementProgram.outputSum canonical.word)
     (output : CoherentNamed) (geometric : GeometricApproximation)
-    (outputOriginal : output = program.output) (geometricOriginal : geometric = program.geometric)
     {sourceCurve : RationalCurve} {sourceStart sourceStop : Rational}
     (sourcePart : Prepared sourceCurve sourceStart sourceStop)
     (sourceComparison : Turn.Path.Winding.Comparison sourcePart.edge parameter)
-    (sourceFirst : sourceCurve.point sourceStart = weightedFirst)
-    (sourceLast : sourceCurve.point sourceStop = weightedLast)
-    (sourceDefined : ∀ time, sourceComparison.interval.Contains time → sourceCurve.denominatorAt time ≠ 0)
-    (sourceContains : ∀ time, sourceComparison.interval.Contains time →
-      Quadrant.Contains entry (⟨(sourceCurve.point time).re, (sourceCurve.point time).im⟩ : Point Rational))
     (sourceOutput : CoherentNamed)
     (sourceCompared : NamedEquivalent sourceOutput.name (CoherentNamed.neg output).name) :
+    period = canonical.periodProgram →
+    periodFold.2 = RefinementProgram.geometricSum canonical.word →
+    (0 ≤ endpoints.startParam ∧ endpoints.startParam ≤ 1) →
+    (0 ≤ endpoints.stopParam ∧ endpoints.stopParam ≤ 1) →
+    endpoints.startPoint = ⟨endpoints.startWeight * ((canonical.curves endpoints.entry).point endpoints.startParam).re,
+      endpoints.startWeight * ((canonical.curves endpoints.entry).point endpoints.startParam).im⟩ →
+    endpoints.stopPoint = ⟨endpoints.stopWeight * ((canonical.curves endpoints.entry).point endpoints.stopParam).re,
+      endpoints.stopWeight * ((canonical.curves endpoints.entry).point endpoints.stopParam).im⟩ →
+    bounds.matrix = Parameter.endpointWeights endpoints.startWeight endpoints.stopWeight →
+    0 < endpoints.startWeight → 0 < endpoints.stopWeight →
+    bounds.floor = min endpoints.startWeight endpoints.stopWeight →
+    bounds.tangentBound = bounds.matrix.determinant ^ 2 / bounds.floor ^ 4 →
+    bounds.remainderBound = (bounds.matrix.determinant * bounds.matrix.c) ^ 2 / bounds.floor ^ 6 →
+    program.Admits (part.turningCoefficient parameter) →
+    (∀ time, 0 ≤ time → time ≤ 1 →
+      part.position parameter (start + (stop - start) * time) =
+        ⟨endpoints.startPoint.re + time * (endpoints.stopPoint.re - endpoints.startPoint.re),
+          endpoints.startPoint.im + time * (endpoints.stopPoint.im - endpoints.startPoint.im)⟩) →
+    (∀ time, 0 ≤ time → time ≤ 1 →
+      Pair.scale (stop - start) (part.tangent parameter (start + (stop - start) * time)) =
+        ⟨endpoints.stopPoint.re - endpoints.startPoint.re, endpoints.stopPoint.im - endpoints.startPoint.im⟩) →
+    (⟨endpoints.startPoint.re, endpoints.startPoint.im⟩ : Pair Rational parameter) ≠ 0 →
+    (⟨endpoints.stopPoint.re, endpoints.stopPoint.im⟩ : Pair Rational parameter) ≠ 0 →
+    firstPhase.value = Direction.normalizedPair
+      (⟨endpoints.startPoint.re, endpoints.startPoint.im⟩ : Pair Rational parameter) →
+    lastPhase.value = Direction.normalizedPair
+      (⟨endpoints.stopPoint.re, endpoints.stopPoint.im⟩ : Pair Rational parameter) →
+    (∀ position, quarterHeads position = (canonical.programs position).output) →
+    periodFold.1 = RefinementProgram.outputSum canonical.word →
+    output = program.output → geometric = program.geometric →
+    sourceCurve.point sourceStart = endpoints.startPoint →
+    sourceCurve.point sourceStop = endpoints.stopPoint →
+    (∀ time, sourceComparison.interval.Contains time → sourceCurve.denominatorAt time ≠ 0) →
+    (∀ time, sourceComparison.interval.Contains time →
+      Quadrant.Contains endpoints.entry (⟨(sourceCurve.point time).re, (sourceCurve.point time).im⟩ : Point Rational)) →
     Reading sourceOutput (CoherentNamed.neg initialObservation.fold.1) (CoherentNamed.neg terminalObservation.fold.1)
       periodFold.1 (-sourceComparison.traversal.crossings) := by
-  let actual := weighted_interval_output_equivalent_ofObservations canonical period periodOriginal
-    periodFold periodGeometricOriginal entry first last initial terminal firstInside lastInside
-    weightedFirst weightedLast firstOriginal lastOriginal part matrix matrixOriginal initialPositive terminalPositive
-    floor tangentBound remainderBound floorOriginal tangentOriginal remainderOriginal program admitted
-    pointOriginal velocityOriginal firstPhase lastPhase initialObservation terminalObservation firstNonzero lastNonzero
-    firstPhaseOriginal lastPhaseOriginal quarterHeads quartersOriginal periodOutputOriginal
-    output geometric outputOriginal geometricOriginal
+  intro periodOriginal periodGeometricOriginal firstInside lastInside firstOriginal lastOriginal
+    matrixOriginal initialPositive terminalPositive floorOriginal tangentOriginal remainderOriginal
+    admitted pointOriginal velocityOriginal firstNonzero lastNonzero firstPhaseOriginal lastPhaseOriginal
+    quartersOriginal periodOutputOriginal outputOriginal geometricOriginal
+    sourceFirst sourceLast sourceDefined sourceContains
+  let actual := weighted_interval_output_equivalent_ofObservations canonical period periodFold endpoints
+    part bounds program firstPhase lastPhase initialObservation terminalObservation quarterHeads output geometric
+    periodOriginal periodGeometricOriginal firstInside lastInside firstOriginal lastOriginal
+    matrixOriginal initialPositive terminalPositive floorOriginal tangentOriginal remainderOriginal
+    admitted pointOriginal velocityOriginal firstNonzero lastNonzero firstPhaseOriginal lastPhaseOriginal
+    quartersOriginal periodOutputOriginal outputOriginal geometricOriginal
   let signed := Reading.negate output initialObservation.fold.1 terminalObservation.fold.1
-    periodFold.1 (quarterCount entry first last) actual
-  have count := quarterCount_eq_crossings canonical sourcePart sourceComparison entry
-    first last initial terminal firstInside lastInside initialPositive terminalPositive
+    periodFold.1 (quarterCount endpoints.entry endpoints.startParam endpoints.stopParam) actual
+  have count := quarterCount_eq_crossings canonical sourcePart sourceComparison endpoints.entry
+    endpoints.startParam endpoints.stopParam endpoints.startWeight endpoints.stopWeight
+    firstInside lastInside initialPositive terminalPositive
     (sourceFirst.trans firstOriginal) (sourceLast.trans lastOriginal) sourceDefined sourceContains
   rewrite [count] at signed
   exact sourceCompared.trans signed
@@ -1921,76 +1960,80 @@ the original weighted interval controller retain their actual operands;
 no restricted scan, source programme, head or endpoint observation is built.
 -/
 def negative_quadrant_prefix_output_equivalent_ofObservations (canonical : Source parameter)
-    (period : CertifiedProgram.Program periodOperations) (periodOriginal : period = canonical.periodProgram)
+    (period : CertifiedProgram.Program periodOperations)
     (periodFold : CoherentNamed × GeometricApproximation)
-    (periodGeometricOriginal : periodFold.2 = RefinementProgram.geometricSum canonical.word)
-    (entry : Quadrant) (first last initial terminal : Rational)
-    (firstInside : 0 ≤ first ∧ first ≤ 1) (lastInside : 0 ≤ last ∧ last ≤ 1)
-    (weightedFirst weightedLast : Canonical)
-    (firstOriginal : weightedFirst = ⟨initial * ((canonical.curves entry).point first).re,
-      initial * ((canonical.curves entry).point first).im⟩)
-    (lastOriginal : weightedLast = ⟨terminal * ((canonical.curves entry).point last).re,
-      terminal * ((canonical.curves entry).point last).im⟩)
+    (endpoints : WeightedEndpoints)
     {curve : RationalCurve} {start stop : Rational} (part : Prepared curve start stop)
-    (matrix : Matrix2 Rational) (matrixOriginal : matrix = Parameter.endpointWeights initial terminal)
-    (initialPositive : 0 < initial) (terminalPositive : 0 < terminal)
-    (floor tangentBound remainderBound : Rational) (floorOriginal : floor = min initial terminal)
-    (tangentOriginal : tangentBound = matrix.determinant ^ 2 / floor ^ 4)
-    (remainderOriginal : remainderBound = (matrix.determinant * matrix.c) ^ 2 / floor ^ 6)
-    (program : RefinementProgram) (admitted : program.Admits (part.turningCoefficient parameter))
-    (pointOriginal : ∀ time, 0 ≤ time → time ≤ 1 →
-      part.position parameter (start + (stop - start) * time) =
-        ⟨weightedFirst.re + time * (weightedLast.re - weightedFirst.re),
-          weightedFirst.im + time * (weightedLast.im - weightedFirst.im)⟩)
-    (velocityOriginal : ∀ time, 0 ≤ time → time ≤ 1 →
-      Pair.scale (stop - start) (part.tangent parameter (start + (stop - start) * time)) =
-        ⟨weightedLast.re - weightedFirst.re, weightedLast.im - weightedFirst.im⟩)
+    (bounds : HomographyBounds) (program : RefinementProgram)
     (firstPhase lastPhase : Direction parameter)
     (initialObservation : Observation canonical periodFold firstPhase)
     (terminalObservation : Observation canonical periodFold lastPhase)
-    (firstNonzero : (⟨weightedFirst.re, weightedFirst.im⟩ : Pair Rational parameter) ≠ 0)
-    (lastNonzero : (⟨weightedLast.re, weightedLast.im⟩ : Pair Rational parameter) ≠ 0)
-    (firstPhaseOriginal : firstPhase.value = Direction.normalizedPair
-      (⟨weightedFirst.re, weightedFirst.im⟩ : Pair Rational parameter))
-    (lastPhaseOriginal : lastPhase.value = Direction.normalizedPair
-      (⟨weightedLast.re, weightedLast.im⟩ : Pair Rational parameter))
     (quarterHeads : Purelib.Data.Vector CoherentNamed 4)
-    (quartersOriginal : ∀ position, quarterHeads position = (canonical.programs position).output)
-    (periodOutputOriginal : periodFold.1 = RefinementProgram.outputSum canonical.word)
     (output : CoherentNamed) (geometric : GeometricApproximation)
-    (outputOriginal : output = program.output) (geometricOriginal : geometric = program.geometric)
     {sourceCurve : RationalCurve} {sourceStart sourceStop : Rational}
     (sourcePart : Prepared sourceCurve sourceStart sourceStop)
     (sourceComparison : Turn.Path.Winding.Comparison sourcePart.edge parameter)
-    (firstTime lastTime : Rational)
-    (firstTimeInside : sourceComparison.interval.Contains firstTime)
-    (lastTimeInside : sourceComparison.interval.Contains lastTime) (ordered : firstTime ≤ lastTime)
-    (restricted : Prepared sourceCurve firstTime lastTime)
-    (restrictedOriginal : restricted = sourcePart.restrict firstTime lastTime)
-    (sourceFirst : sourceCurve.point firstTime = weightedFirst)
-    (sourceLast : sourceCurve.point lastTime = weightedLast)
-    (sourceDefined : ∀ time, firstTime ≤ time → time ≤ lastTime → sourceCurve.denominatorAt time ≠ 0)
-    (sourceContains : ∀ time, firstTime ≤ time → time ≤ lastTime →
-      Quadrant.Contains entry (⟨(sourceCurve.point time).re, (sourceCurve.point time).im⟩ : Point Rational))
+    (firstTime lastTime : Rational) (restricted : Prepared sourceCurve firstTime lastTime)
     (sourceOutput : CoherentNamed)
     (sourceCompared : NamedEquivalent sourceOutput.name (CoherentNamed.neg output).name) :
+    period = canonical.periodProgram →
+    periodFold.2 = RefinementProgram.geometricSum canonical.word →
+    (0 ≤ endpoints.startParam ∧ endpoints.startParam ≤ 1) →
+    (0 ≤ endpoints.stopParam ∧ endpoints.stopParam ≤ 1) →
+    endpoints.startPoint = ⟨endpoints.startWeight * ((canonical.curves endpoints.entry).point endpoints.startParam).re,
+      endpoints.startWeight * ((canonical.curves endpoints.entry).point endpoints.startParam).im⟩ →
+    endpoints.stopPoint = ⟨endpoints.stopWeight * ((canonical.curves endpoints.entry).point endpoints.stopParam).re,
+      endpoints.stopWeight * ((canonical.curves endpoints.entry).point endpoints.stopParam).im⟩ →
+    bounds.matrix = Parameter.endpointWeights endpoints.startWeight endpoints.stopWeight →
+    0 < endpoints.startWeight → 0 < endpoints.stopWeight →
+    bounds.floor = min endpoints.startWeight endpoints.stopWeight →
+    bounds.tangentBound = bounds.matrix.determinant ^ 2 / bounds.floor ^ 4 →
+    bounds.remainderBound = (bounds.matrix.determinant * bounds.matrix.c) ^ 2 / bounds.floor ^ 6 →
+    program.Admits (part.turningCoefficient parameter) →
+    (∀ time, 0 ≤ time → time ≤ 1 →
+      part.position parameter (start + (stop - start) * time) =
+        ⟨endpoints.startPoint.re + time * (endpoints.stopPoint.re - endpoints.startPoint.re),
+          endpoints.startPoint.im + time * (endpoints.stopPoint.im - endpoints.startPoint.im)⟩) →
+    (∀ time, 0 ≤ time → time ≤ 1 →
+      Pair.scale (stop - start) (part.tangent parameter (start + (stop - start) * time)) =
+        ⟨endpoints.stopPoint.re - endpoints.startPoint.re, endpoints.stopPoint.im - endpoints.startPoint.im⟩) →
+    (⟨endpoints.startPoint.re, endpoints.startPoint.im⟩ : Pair Rational parameter) ≠ 0 →
+    (⟨endpoints.stopPoint.re, endpoints.stopPoint.im⟩ : Pair Rational parameter) ≠ 0 →
+    firstPhase.value = Direction.normalizedPair
+      (⟨endpoints.startPoint.re, endpoints.startPoint.im⟩ : Pair Rational parameter) →
+    lastPhase.value = Direction.normalizedPair
+      (⟨endpoints.stopPoint.re, endpoints.stopPoint.im⟩ : Pair Rational parameter) →
+    (∀ position, quarterHeads position = (canonical.programs position).output) →
+    periodFold.1 = RefinementProgram.outputSum canonical.word →
+    output = program.output → geometric = program.geometric →
+    sourceComparison.interval.Contains firstTime → sourceComparison.interval.Contains lastTime →
+    firstTime ≤ lastTime → restricted = sourcePart.restrict firstTime lastTime →
+    sourceCurve.point firstTime = endpoints.startPoint →
+    sourceCurve.point lastTime = endpoints.stopPoint →
+    (∀ time, firstTime ≤ time → time ≤ lastTime → sourceCurve.denominatorAt time ≠ 0) →
+    (∀ time, firstTime ≤ time → time ≤ lastTime →
+      Quadrant.Contains endpoints.entry (⟨(sourceCurve.point time).re, (sourceCurve.point time).im⟩ : Point Rational)) →
     Reading sourceOutput (CoherentNamed.neg initialObservation.fold.1) (CoherentNamed.neg terminalObservation.fold.1)
       periodFold.1 (-(sourceComparison.traversal.cover.prefixCount lastTime -
         sourceComparison.traversal.cover.prefixCount firstTime)) := by
+  intro periodOriginal periodGeometricOriginal firstInside lastInside firstOriginal lastOriginal
+    matrixOriginal initialPositive terminalPositive floorOriginal tangentOriginal remainderOriginal
+    admitted pointOriginal velocityOriginal firstNonzero lastNonzero firstPhaseOriginal lastPhaseOriginal
+    quartersOriginal periodOutputOriginal outputOriginal geometricOriginal
+    firstTimeInside lastTimeInside ordered restrictedOriginal sourceFirst sourceLast sourceDefined sourceContains
   cases restrictedOriginal
-  let actual := weighted_interval_output_equivalent_ofObservations canonical period periodOriginal
-    periodFold periodGeometricOriginal entry first last initial terminal firstInside lastInside
-    weightedFirst weightedLast firstOriginal lastOriginal part matrix matrixOriginal initialPositive terminalPositive
-    floor tangentBound remainderBound floorOriginal tangentOriginal remainderOriginal program admitted
-    pointOriginal velocityOriginal firstPhase lastPhase initialObservation terminalObservation firstNonzero lastNonzero
-    firstPhaseOriginal lastPhaseOriginal quarterHeads quartersOriginal periodOutputOriginal
-    output geometric outputOriginal geometricOriginal
+  let actual := weighted_interval_output_equivalent_ofObservations canonical period periodFold endpoints
+    part bounds program firstPhase lastPhase initialObservation terminalObservation quarterHeads output geometric
+    periodOriginal periodGeometricOriginal firstInside lastInside firstOriginal lastOriginal
+    matrixOriginal initialPositive terminalPositive floorOriginal tangentOriginal remainderOriginal
+    admitted pointOriginal velocityOriginal firstNonzero lastNonzero firstPhaseOriginal lastPhaseOriginal
+    quartersOriginal periodOutputOriginal outputOriginal geometricOriginal
   let signed := Reading.negate output initialObservation.fold.1 terminalObservation.fold.1
-    periodFold.1 (quarterCount entry first last) actual
+    periodFold.1 (quarterCount endpoints.entry endpoints.startParam endpoints.stopParam) actual
   have count := quarterCount_eq_prefix_difference canonical sourcePart sourceComparison firstTime lastTime
-    firstTimeInside lastTimeInside ordered entry first last initial terminal firstInside lastInside
-    initialPositive terminalPositive (sourceFirst.trans firstOriginal) (sourceLast.trans lastOriginal)
-    sourceDefined sourceContains
+    firstTimeInside lastTimeInside ordered endpoints.entry endpoints.startParam endpoints.stopParam
+    endpoints.startWeight endpoints.stopWeight firstInside lastInside initialPositive terminalPositive
+    (sourceFirst.trans firstOriginal) (sourceLast.trans lastOriginal) sourceDefined sourceContains
   rewrite [count] at signed
   exact sourceCompared.trans signed
 

@@ -1,4 +1,5 @@
 module
+import Purelib.Data.Gaussian.Norm.Bounds
 
 public import Purelib.Approximation.Gaussian.Sequence
 public import Purelib.Approximation.Gaussian.Equivalence

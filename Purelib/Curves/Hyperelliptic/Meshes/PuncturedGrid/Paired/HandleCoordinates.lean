@@ -42,7 +42,7 @@ import Purelib.Topology.Surface.Word.NormalForm
 import Purelib.Topology.Surface.Word.PairedWord
 import Purelib.Topology.Surface.Word.Surgery
 import Purelib.Tactic.Ring
-public import Purelib.LinearAlgebra.Alternating.NormalForm.Evaluation
+import Purelib.LinearAlgebra.Alternating.NormalForm.Evaluation
 
 open Purelib
 

@@ -156,7 +156,7 @@ theorem a_canonical_charge
   rw [CutReadings.IntersectionRow.CutReading.charge_eq,
     CutReadings.IntersectionRow.CutReading.changes_eq]
   simpa only [Meshes.GridLiftedMesh.LiftedMesh.PathFaces.routeSpine_values] using
-    readings.aCharts.charge_lt readings.aCharts_later readings.triangles
+    readings.aSide.mesh.charts.charge_lt readings.aSide.mesh.charts_later readings.triangles
 
 /-- The actual canonical a-cycle word and retained charted corner value differ by less than their allocated chart
 allowance. -/
@@ -166,8 +166,8 @@ private theorem a_chart_error
     Gaussian.Norm.Basic.normSq (Sewing.SewingRetraction.wordValue
       (CanonicalEdgeValues.edgeValuation lifted.mesh readings.triangles.values)
       row.pair.aFaces.geometry.indexed -
-      readings.a.cornerValue) < target / 16 := by
-  rw [readings.a.cornerValue_eq_triangles readings.triangles]
+      readings.aSide.mesh.readings.cornerValue) < target / 16 := by
+  rw [readings.aSide.mesh.readings.cornerValue_eq_triangles readings.triangles]
   rw [show Sewing.SewingRetraction.wordValue
     (CanonicalEdgeValues.edgeValuation lifted.mesh readings.triangles.values)
     row.pair.aFaces.geometry.indexed -
@@ -184,7 +184,7 @@ private theorem a_chart_error
   exact (Gaussian.Norm.Sum.Basic.normSq_gaussianSum_le _).trans_lt
     (by
         simpa only [Meshes.GridLiftedMesh.LiftedMesh.PathFaces.routeSpine_values]
-          using readings.aCharts.charge_lt readings.aCharts_later readings.triangles)
+          using readings.aSide.mesh.charts.charge_lt readings.aSide.mesh.charts_later readings.triangles)
 
 /-- The retained canonical b-cycle chart charge is below its allocated sixteenth of the target. -/
 theorem b_canonical_charge
@@ -198,7 +198,7 @@ theorem b_canonical_charge
   rw [CutReadings.IntersectionRow.CutReading.charge_eq,
     CutReadings.IntersectionRow.CutReading.changes_eq]
   simpa only [Meshes.GridLiftedMesh.LiftedMesh.PathFaces.routeSpine_values] using
-    readings.bCharts.charge_lt readings.bCharts_later readings.triangles
+    readings.bSide.mesh.charts.charge_lt readings.bSide.mesh.charts_later readings.triangles
 
 /-- The actual canonical b-cycle word and retained charted corner value differ by less than their allocated chart
 allowance. -/
@@ -208,8 +208,8 @@ private theorem b_chart_error
     Gaussian.Norm.Basic.normSq (Sewing.SewingRetraction.wordValue
       (CanonicalEdgeValues.edgeValuation lifted.mesh readings.triangles.values)
       row.pair.bFaces.geometry.indexed -
-      readings.b.cornerValue) < target / 16 := by
-  rw [readings.b.cornerValue_eq_triangles readings.triangles]
+      readings.bSide.mesh.readings.cornerValue) < target / 16 := by
+  rw [readings.bSide.mesh.readings.cornerValue_eq_triangles readings.triangles]
   rw [show Sewing.SewingRetraction.wordValue
     (CanonicalEdgeValues.edgeValuation lifted.mesh readings.triangles.values)
     row.pair.bFaces.geometry.indexed -
@@ -226,7 +226,7 @@ private theorem b_chart_error
   exact (Gaussian.Norm.Sum.Basic.normSq_gaussianSum_le _).trans_lt
     (by
         simpa only [Meshes.GridLiftedMesh.LiftedMesh.PathFaces.routeSpine_values]
-          using readings.bCharts.charge_lt readings.bCharts_later readings.triangles)
+          using readings.bSide.mesh.charts.charge_lt readings.bSide.mesh.charts_later readings.triangles)
 
 variable
   {raw : List (Handle.Basic.PivotIndices lifted.cutBoundaryWord.alphabet.count)}
@@ -250,8 +250,8 @@ theorem a_valuation_accurate
       (((Integration.PreparedRefinementPrograms.rawPeriodDataOfData curve branches).aProgram differential
         index).integral.model stage).integralSample) < target := by
   apply CanonicalCut.compose
-    (CanonicalCut.a_chart_error readings) (readings.a.accurate.trans_lt
-    readings.a_small)
+    (CanonicalCut.a_chart_error readings) (readings.aSide.mesh.readings.accurate.trans_lt
+    readings.aSide.mesh.small)
   · rw [GroupedReadings.StandardBoundaryReadings.a_routes_value_ofPeriod
       normal period periodEq readings]
     exact readings.a_routes_accurate
@@ -305,8 +305,8 @@ theorem b_valuation_accurate
       (((Integration.PreparedRefinementPrograms.rawPeriodDataOfData curve branches).bProgram differential
         index).integral.model stage).integralSample) < target := by
   apply CanonicalCut.compose
-    (CanonicalCut.b_chart_error readings) (readings.b.accurate.trans_lt
-    readings.b_small)
+    (CanonicalCut.b_chart_error readings) (readings.bSide.mesh.readings.accurate.trans_lt
+    readings.bSide.mesh.small)
   · rw [GroupedReadings.StandardBoundaryReadings.b_routes_value_ofPeriod
       normal period periodEq readings]
     exact readings.b_routes_accurate

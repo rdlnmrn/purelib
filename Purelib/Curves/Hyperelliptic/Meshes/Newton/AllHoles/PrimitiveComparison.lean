@@ -41,7 +41,6 @@ import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.LiftedBoundary
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ContactBanks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.Forest
@@ -468,33 +467,42 @@ theorem total_bound (term :
 end Term
 
 set_option genInjectivity false in
+/-- Exact readback and Gaussian-sum laws for a `Sample`. -/
+structure SampleLaws (comparison : Comparison prepared differential domains) {stage : Nat}
+    {shared : FacePrimitiveBank (PeriodMatrix.standardDifferential differential) stage domains}
+    (readings : TriangleReadings shared lifted.mesh)
+    (terms : List (Term readings)) (areas totals : List Gaussian) (area total : Gaussian) : Prop where
+  /-- The retained polygon terms project to exactly the original comparison entries. -/
+  terms_eq : terms.map Term.source = comparison.entries
+  /-- The area list is exactly the readback of the retained term summaries. -/
+  areas_eq : areas = terms.map (fun term => term.data.area)
+  /-- The total list is exactly the readback of the retained term summaries. -/
+  totals_eq : totals = terms.map (fun term => term.data.total)
+  /-- The area cache is exactly the Gaussian sum of the retained polygon-area list. -/
+  area_eq : area = gaussianSum areas
+  /-- The total cache is exactly the Gaussian sum of the retained total list. -/
+  total_eq : total = gaussianSum totals
+
+set_option genInjectivity false in
 /-- The complete actual source polygon summaries and their separate cached area and total sums.
 
 The retained term ordering agrees with the original comparison entries, and every sum is linked to those exact
 summaries. -/
-structure Sample (comparison :
-  Comparison
-  prepared differential domains) {stage : Nat}
+structure Sample (comparison : Comparison prepared differential domains) {stage : Nat}
     {shared : FacePrimitiveBank (PeriodMatrix.standardDifferential differential) stage domains}
     (readings : TriangleReadings shared lifted.mesh) where
-  /-- The cached complete source polygon terms in original comparison order. -/ terms : List
-    (Term
-    readings)
-  /-- The retained polygon terms project to exactly the original comparison entries. -/ terms_eq : terms.map
-    Term.source
-    = comparison.entries
-  /-- The cached ordered list of actual complete source polygon areas. -/ areas : List Gaussian.Basic.Canonical
-  /-- The area list is exactly the readback of the retained term summaries. -/ areas_eq : areas = terms.map (fun term =>
-    term.data.area)
-  /-- The cached ordered list of actual source polygon totals. -/ totals : List Gaussian.Basic.Canonical
-  /-- The total list is exactly the readback of the retained term summaries. -/ totals_eq : totals = terms.map (fun term
-    => term.data.total)
-  /-- The cached sum of all actual complete source polygon areas. -/ area : Gaussian.Basic.Canonical
-  /-- The area cache is exactly the Gaussian sum of the retained polygon-area list. -/ area_eq : area =
-    Gaussian.Norm.Sum.Basic.gaussianSum areas
-  /-- The cached sum of all actual source polygon totals. -/ total : Gaussian.Basic.Canonical
-  /-- The total cache is exactly the Gaussian sum of the retained total list. -/ total_eq : total =
-    Gaussian.Norm.Sum.Basic.gaussianSum totals
+  /-- The cached complete source polygon terms in original comparison order. -/
+  terms : List (Term readings)
+  /-- The cached ordered list of actual complete source polygon areas. -/
+  areas : List Gaussian
+  /-- The cached ordered list of actual source polygon totals. -/
+  totals : List Gaussian
+  /-- The cached sum of all actual complete source polygon areas. -/
+  area : Gaussian
+  /-- The cached sum of all actual source polygon totals. -/
+  total : Gaussian
+  /-- Exact readback and Gaussian-sum laws for the cached terms, lists and sums. -/
+  laws : SampleLaws comparison readings terms areas totals area total
 
 constructive_injectivity Sample
 
@@ -508,28 +516,54 @@ variable {comparison :
   {readings : TriangleReadings shared
     lifted.mesh}
 
+/-- The retained polygon terms project to exactly the original comparison entries. -/
+theorem terms_eq (sample : Sample comparison readings) :
+    sample.terms.map Term.source = comparison.entries :=
+  sample.laws.terms_eq
+
+/-- The area list is exactly the readback of the retained term summaries. -/
+theorem areas_eq (sample : Sample comparison readings) :
+    sample.areas = sample.terms.map (fun term => term.data.area) :=
+  sample.laws.areas_eq
+
+/-- The total list is exactly the readback of the retained term summaries. -/
+theorem totals_eq (sample : Sample comparison readings) :
+    sample.totals = sample.terms.map (fun term => term.data.total) :=
+  sample.laws.totals_eq
+
+/-- The area cache is exactly the Gaussian sum of the retained polygon-area list. -/
+theorem area_eq (sample : Sample comparison readings) :
+    sample.area = gaussianSum sample.areas :=
+  sample.laws.area_eq
+
+/-- The total cache is exactly the Gaussian sum of the retained total list. -/
+theorem total_eq (sample : Sample comparison readings) :
+    sample.total = gaussianSum sample.totals :=
+  sample.laws.total_eq
+
 /-- Cache every original source polygon summary and its separate area and total readbacks on the supplied shared
 readings. -/
-@[expose] def build (comparison :
-  Comparison
-  prepared differential domains) (readings : TriangleReadings shared lifted.mesh) :
-
-      Sample
-      comparison readings :=
-  let terms := comparison.entries.map
-    (Term.build
-    readings)
+@[expose] def build (comparison : Comparison prepared differential domains)
+    (readings : TriangleReadings shared lifted.mesh) :
+    Sample comparison readings :=
+  let terms := comparison.entries.map (Term.build readings)
   let areas := terms.map (fun term => term.data.area)
   let totals := terms.map (fun term => term.data.total)
   { terms := terms
-    terms_eq := by
-      dsimp only [terms]
-      induction comparison.entries with
-      | nil => rfl
-      | cons source tail ih => exact congrArg (List.cons source) ih
-    areas := areas, areas_eq := rfl, totals := totals, totals_eq := rfl
-    area := Gaussian.Norm.Sum.Basic.gaussianSum areas, area_eq := rfl, total :=
-      Gaussian.Norm.Sum.Basic.gaussianSum totals, total_eq := rfl }
+    areas := areas
+    totals := totals
+    area := gaussianSum areas
+    total := gaussianSum totals
+    laws :=
+      { terms_eq := by
+          dsimp only [terms]
+          induction comparison.entries with
+          | nil => rfl
+          | cons source tail ih => exact congrArg (List.cons source) ih
+        areas_eq := rfl
+        totals_eq := rfl
+        area_eq := rfl
+        total_eq := rfl } }
 
 /-- The actual retained term count is bounded by the original request's hole cap. -/
 theorem terms_count (sample :

@@ -1,4 +1,5 @@
 module
+import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Nat.Subtraction
 
 import Purelib.Data.Fin.Bijection.Basic
@@ -150,6 +151,87 @@ theorem isSingleCycle_of_noEarlyReturn
 
 namespace IsSingleCycle
 
+/-- Pointwise agreement of retained forward maps preserves a finite single cycle.
+
+The same original indices are used on both sides. The full return and every
+excluded early return transport through pointwise agreement of their iterates. -/
+theorem of_same {count : Nat} {left right : Bijection count count}
+    (cycle : IsSingleCycle left) (same : Same left right) : IsSingleCycle right where
+  return_at_count := fun index =>
+    (Iteration.iterateForward_same same count index).symm.trans (cycle.return_at_count index)
+  no_early_return := by
+    intro index steps positive small returned
+    exact cycle.no_early_return index steps positive small
+      ((Iteration.iterateForward_same same steps index).trans returned)
+
+/-- Transport a single-cycle certificate with its original reindexed permutation. -/
+theorem reindex {sourceCount targetCount : Nat} (equal : sourceCount = targetCount)
+    {bijection : Bijection sourceCount sourceCount} (cycle : IsSingleCycle bijection) :
+    IsSingleCycle (Bijection.reindex equal bijection) := by
+  subst targetCount
+  exact cycle
+
+/-- Matching equal finite counts transports a complete single cycle to the original target labels. -/
+theorem conjugate {count : Nat} (matching : Bijection count count)
+    {action : Bijection count count} (cycle : IsSingleCycle action) : IsSingleCycle (matching.conjugate action) where
+  return_at_count := by
+    intro index
+    have iterates := iterateForward_conjugate matching action count (matching.backward index)
+    rw [matching.forward_backward, cycle.return_at_count, matching.forward_backward] at iterates
+    exact iterates
+  no_early_return := by
+    intro index steps positive small returned
+    have iterates := iterateForward_conjugate matching action steps (matching.backward index)
+    rw [matching.forward_backward] at iterates
+    have images : matching.forward (iterateForward action steps (matching.backward index)) =
+        matching.forward (matching.backward index) :=
+      iterates.symm.trans (returned.trans (matching.forward_backward index).symm)
+    exact cycle.no_early_return (matching.backward index) steps positive small (matching.forward_injective images)
+
+/-- Two complete three-cycles with the same directed edge have identical forward maps.
+
+A displayed source and its successor fix two of the three original labels.
+Injectivity and the excluded one-step and two-step returns force the image
+of each remaining label, without selecting another enumeration.
+-/
+theorem same_of_three_edge {first second : Bijection 3 3}
+    (firstCycle : IsSingleCycle first) (secondCycle : IsSingleCycle second)
+    (base : Fin 3) (edge : first.forward base = second.forward base) : Same first second := by
+  have unique : ∀ (one two left right : Fin 3), one ≠ two → left ≠ one → left ≠ two →
+      right ≠ one → right ≠ two → left = right := by
+    intro one two left right different leftOne leftTwo rightOne rightTwo
+    apply Fin.ext
+    have oneBound := one.isLt
+    have twoBound := two.isLt
+    have leftBound := left.isLt
+    have rightBound := right.isLt
+    have differentValues : one.val ≠ two.val := fun same => different (Fin.ext same)
+    have leftOneValues : left.val ≠ one.val := fun same => leftOne (Fin.ext same)
+    have leftTwoValues : left.val ≠ two.val := fun same => leftTwo (Fin.ext same)
+    have rightOneValues : right.val ≠ one.val := fun same => rightOne (Fin.ext same)
+    have rightTwoValues : right.val ≠ two.val := fun same => rightTwo (Fin.ext same)
+    omega0
+  have firstFixed : ∀ index, first.forward index ≠ index := fun index =>
+    firstCycle.no_early_return index 1 (by decide) (by decide)
+  have secondFixed : ∀ index, second.forward index ≠ index := fun index =>
+    secondCycle.no_early_return index 1 (by decide) (by decide)
+  have firstTwo : first.forward (first.forward base) ≠ base :=
+    firstCycle.no_early_return base 2 (by decide) (by decide)
+  have secondTwo : second.forward (second.forward base) ≠ base :=
+    secondCycle.no_early_return base 2 (by decide) (by decide)
+  let next := first.forward base
+  have secondBase : second.forward base = next := edge.symm
+  intro index
+  by_cases isBase : index = base
+  · exact isBase ▸ edge
+  by_cases isNext : index = next
+  · subst index
+    exact unique base next (first.forward next) (second.forward next) (firstFixed base).symm
+      firstTwo (firstFixed next) (secondBase ▸ secondTwo) (secondFixed next)
+  · exact unique next index (first.forward index) (second.forward index) (fun same => isNext same.symm)
+      (fun same => isBase (first.forward_injective same)) (firstFixed index)
+      (fun same => isBase (second.forward_injective (same.trans secondBase.symm))) (secondFixed index)
+
 /-- A certified single cycle reaches any target within the first count iterates from any
 start. -/
 theorem reaches
@@ -159,6 +241,27 @@ theorem reaches
       Bijection.iterateForward bijection steps.val start = target :=
   Bijection.iterateForward_surjective_of_noEarlyReturn bijection
     cycle.no_early_return start target
+
+/-- A map commuting with one finite single cycle and agreeing with its forward step at a base agrees everywhere.
+
+Reachability is the original bounded finite-cycle theorem. No bijectivity of
+the commuting map or new orbit enumeration is required.
+-/
+theorem eq_forward_of_commutes {count : Nat} {bijection : Bijection count count}
+    (cycle : IsSingleCycle bijection) (action : Fin count → Fin count) (base : Fin count)
+    (commutes : ∀ index, action (bijection.forward index) = bijection.forward (action index))
+    (atBase : action base = bijection.forward base) :
+    ∀ index, action index = bijection.forward index := by
+  have along : ∀ steps, action (Bijection.iterateForward bijection steps base) =
+      bijection.forward (Bijection.iterateForward bijection steps base) := by
+    intro steps
+    induction steps with
+    | zero => exact atBase
+    | succ steps prior =>
+      exact (commutes (Bijection.iterateForward bijection steps base)).trans (congrArg bijection.forward prior)
+  intro index
+  obtain ⟨steps, reaches⟩ := cycle.reaches base index
+  exact Eq.mp (congrArg (fun point => action point = bijection.forward point) reaches) (along steps.val)
 
 end IsSingleCycle
 end Bijection

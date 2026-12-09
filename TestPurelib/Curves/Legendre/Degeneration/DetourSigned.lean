@@ -72,8 +72,8 @@ private def retainedSignedTrace {degreeBound : Nat}
       NamedEquivalent (ownerName returned) (ownerName sourceOwner) :=
   let produced := Execution.Cache.prepareSignedDetour execution elimination clearances frame bank
   let retained := produced.1
-  let cached := retained.val.2.1
-  let references := cached.pointReferences retained.val.2.2
+  let cached := retained.val.cached
+  let references := cached.pointReferences retained.val.reference
     (Cache.DetourReference.ambient_eq execution elimination clearances frame bank retained)
   let signed := produced.2
   ⟨Execution.Cache.Lines.DetourCache.Signed.returnOwner cached references signed,

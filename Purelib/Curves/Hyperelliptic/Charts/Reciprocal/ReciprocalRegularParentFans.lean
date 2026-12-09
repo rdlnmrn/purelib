@@ -35,7 +35,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularCoordinat
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularPolynomialArcs
 import Purelib.Data.Vector.Dependent
 import Purelib.Integration.Path.Dyadic.RadialTriangles
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Periods.ReciprocalCapBilinearBounds
@@ -161,13 +160,33 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential other :
       (ReciprocalCapBilinearBounds.bilinearScale_nonnegative left right)
   let radialDepth := Search.firstQuarterBelow scale floor fanAllowance
   let fan : FanRequest entry fanAllowance floor :=
-    ⟨left, right, scale, rfl, radialDepth, Nat.le_refl _,
-      Search.firstQuarterBelow_ge scale floor fanAllowance,
-      Parameters.build radialDepth, quarterRadius scale radialDepth, rfl,
-      Search.firstQuarterBelow_accurate scale nonnegative floor fanAllowance fanPositive⟩
-  exact ⟨maximumEdges, rfl, intervalAllowance, rfl, intervalPositive,
-    Aggregate.count_mul_perTerm_lt positive _, fanAllowance, rfl, fanPositive,
-    Aggregate.count_mul_perTerm_lt intervalPositive _, fan⟩
+    { firstBounds := left
+      otherBounds := right
+      scale
+      depth := radialDepth
+      parameters := Parameters.build radialDepth
+      error := quarterRadius scale radialDepth
+      laws := by
+        exact
+          { scale_eq := rfl
+            depth_ge := Nat.le_refl _
+            minimum_le := Search.firstQuarterBelow_ge scale floor fanAllowance
+            error_eq := rfl
+            accurate := Search.firstQuarterBelow_accurate scale nonnegative floor fanAllowance fanPositive } }
+  exact
+    { maximumEdges
+      intervalAllowance
+      fanAllowance
+      fan
+      laws := by
+        exact
+          { maximumEdges_eq := rfl
+            intervalAllowance_eq := rfl
+            intervalPositive
+            intervalPaid := Aggregate.count_mul_perTerm_lt positive _
+            fanAllowance_eq := rfl
+            fanPositive
+            fanPaid := Aggregate.count_mul_perTerm_lt intervalPositive _ } }
 
 /-- The actual radial depth of the retained original parent fan request. -/
 @[expose] def regularFanDepth {allowance : Coordinate} {floor : Nat} (i : Fin

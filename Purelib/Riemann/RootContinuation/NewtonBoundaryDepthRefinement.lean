@@ -201,16 +201,15 @@ rebuilt obligations. -/
     (((((cutTarget / 4) / 4) / 4) / 4) / 4)
     (quarter (quarter (quarter (quarter (quarter cut.positive))))) floor
   let index := max cut.index (max exterior.prepared.ownership.index total.allocated.index)
-  { cut with
-    exterior := exterior
-    crossings := crossings
-    total := total
+  { requests := { cut.requests with exterior := exterior, crossings := crossings, total := total }
     index := index
-    floor_le := cut.floor_le.trans (Data.Nat.Order.le_max_left _ _)
-    ownership_le := (Data.Nat.Order.le_max_left _ _).trans (Data.Nat.Order.le_max_right _ _)
-    crossing_le := (Data.Nat.Order.le_max_right _ _).trans (Data.Nat.Order.le_max_right _ _)
-    corner_le := cut.corner_le.trans (Data.Nat.Order.le_max_left _ _)
-    sewing_le := cut.sewing_le.trans (Data.Nat.Order.le_max_left _ _) }
+    laws :=
+      { positive := cut.positive
+        floor_le := cut.floor_le.trans (Data.Nat.Order.le_max_left _ _)
+        ownership_le := (Data.Nat.Order.le_max_left _ _).trans (Data.Nat.Order.le_max_right _ _)
+        crossing_le := (Data.Nat.Order.le_max_right _ _).trans (Data.Nat.Order.le_max_right _ _)
+        corner_le := cut.corner_le.trans (Data.Nat.Order.le_max_left _ _)
+        sewing_le := cut.sewing_le.trans (Data.Nat.Order.le_max_left _ _) } }
 
 /-- Replace only the original paid request's cut by its exact minimum-depth refinement. -/
 @[expose] def refinePaid {holeTarget : Fraction.Rational} {family :

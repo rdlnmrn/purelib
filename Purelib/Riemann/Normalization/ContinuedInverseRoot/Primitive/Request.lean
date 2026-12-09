@@ -38,6 +38,28 @@ variable {polynomial : Coefficients} {count : Nat}
     {patch : ContinuedNeighborhood polynomial count} {point : Canonical}
 
 set_option genInjectivity false in
+/-- Defining factor, scale and paid geometric-search laws for one original primitive precision request. -/
+structure PrimitiveRequestLaws (coord : Canonical) (numerator : Coefficients) (boundScale : Fraction.Rational)
+    (floor : Nat) (target : Fraction.Rational) (factor : Canonical)
+    (factorNorm scale : Fraction.Rational) (stage : Nat) : Prop where
+  /-- The retained factor belongs to the original numerator and coordinate. -/
+  factor_eq : factor = numerator.eval coord
+  /-- The scalar norm consumes that exact cached original numerator reading. -/
+  factorNorm_eq : factorNorm = Norm.Basic.normSq factor
+  /-- The scale multiplies the same retained numerator norm by the same retained original odd-reading scale. -/
+  scale_eq : scale = factorNorm * boundScale
+  /-- The actual retained primitive comparison scale is nonnegative. -/
+  scale_nonnegative : 0 ≤ scale
+  /-- The original requested target is strictly positive. -/
+  positive : 0 < target
+  /-- The retained stage is the result of the actual original finite geometric search. -/
+  stage_eq : stage = Geometric.Search.firstQuarterBelow scale floor target
+  /-- The selected stage retains the original floor. -/
+  stage_ge : floor ≤ stage
+  /-- The actual selected quarter-radius allowance pays the original requested target. -/
+  payment : quarterRadius scale stage < target
+
+set_option genInjectivity false in
 /-- A retained finite precision request on one original continued primitive source.
 
 The source point, original numerator, power and scalar cache determine the
@@ -49,30 +71,63 @@ structure PrimitiveRequest (sample : Point patch point) (pairs : Fin 3) (numerat
   bounds : PrimitiveBounds sample
   /-- The cached original source numerator evaluation at the same actual point. -/
   factor : Canonical
-  /-- The retained factor belongs to the original numerator and coordinate. -/
-  factor_eq : factor = numerator.eval point
   /-- The cached quadrance of the actual retained source factor. -/
   factorNorm : Fraction.Rational
-  /-- The scalar norm consumes that exact cached original numerator reading. -/
-  factorNorm_eq : factorNorm = Norm.Basic.normSq factor
   /-- The cached geometric scale for this original primitive numerator and power. -/
   scale : Fraction.Rational
-  /-- The scale multiplies the same retained numerator norm by the same retained original odd-reading scale. -/
-  scale_eq : scale = factorNorm * bounds.scale pairs
-  /-- The actual retained primitive comparison scale is nonnegative. -/
-  scale_nonnegative : 0 ≤ scale
-  /-- The original requested target is strictly positive. -/
-  positive : 0 < target
   /-- The first finite depth paying this actual original request above its original stage floor. -/
   stage : Nat
-  /-- The retained stage is the result of the actual original finite geometric search. -/
-  stage_eq : stage = Geometric.Search.firstQuarterBelow scale floor target
-  /-- The selected stage retains the original floor. -/
-  stage_ge : floor ≤ stage
-  /-- The actual selected quarter-radius allowance pays the original requested target. -/
-  payment : quarterRadius scale stage < target
+  /-- Defining factor, scale and paid geometric-search laws for this request. -/
+  laws : PrimitiveRequestLaws point numerator (bounds.scale pairs) floor target factor factorNorm scale stage
 
 constructive_injectivity PrimitiveRequest
+
+namespace PrimitiveRequest
+
+variable {sample : Point patch point} {pairs : Fin 3} {numerator : Coefficients}
+    {floor : Nat} {target : Fraction.Rational}
+
+/-- The retained factor belongs to the original numerator and coordinate. -/
+theorem factor_eq (request : PrimitiveRequest sample pairs numerator floor target) :
+    request.factor = numerator.eval point :=
+  request.laws.factor_eq
+
+/-- The scalar norm consumes that exact cached original numerator reading. -/
+theorem factorNorm_eq (request : PrimitiveRequest sample pairs numerator floor target) :
+    request.factorNorm = Norm.Basic.normSq request.factor :=
+  request.laws.factorNorm_eq
+
+/-- The scale multiplies the same retained numerator norm by the same retained original odd-reading scale. -/
+theorem scale_eq (request : PrimitiveRequest sample pairs numerator floor target) :
+    request.scale = request.factorNorm * request.bounds.scale pairs :=
+  request.laws.scale_eq
+
+/-- The actual retained primitive comparison scale is nonnegative. -/
+theorem scale_nonnegative (request : PrimitiveRequest sample pairs numerator floor target) :
+    0 ≤ request.scale :=
+  request.laws.scale_nonnegative
+
+/-- The original requested target is strictly positive. -/
+theorem positive (request : PrimitiveRequest sample pairs numerator floor target) :
+    0 < target :=
+  request.laws.positive
+
+/-- The retained stage is the result of the actual original finite geometric search. -/
+theorem stage_eq (request : PrimitiveRequest sample pairs numerator floor target) :
+    request.stage = Geometric.Search.firstQuarterBelow request.scale floor target :=
+  request.laws.stage_eq
+
+/-- The selected stage retains the original floor. -/
+theorem stage_ge (request : PrimitiveRequest sample pairs numerator floor target) :
+    floor ≤ request.stage :=
+  request.laws.stage_ge
+
+/-- The actual selected quarter-radius allowance pays the original requested target. -/
+theorem payment (request : PrimitiveRequest sample pairs numerator floor target) :
+    quarterRadius request.scale request.stage < target :=
+  request.laws.payment
+
+end PrimitiveRequest
 
 /-- Select a primitive depth from the retained original numerator factor and its cached scalar quadrance.
 
@@ -92,9 +147,10 @@ than evaluating the numerator or recomputing its quadrance.
   have scaleNonnegative := Fraction.Order.Arithmetic.mul_nonneg_direct
     normNonnegative (bounds.scale_nonnegative pairs)
   let stage := Geometric.Search.firstQuarterBelow scale floor target
-  ⟨bounds, factor.val, factor.property, factorNorm.val, factorNorm.property, scale, rfl,
-    scaleNonnegative, positive, stage, rfl, Geometric.Search.firstQuarterBelow_ge scale floor target,
-    Geometric.Search.firstQuarterBelow_accurate scale scaleNonnegative floor target positive⟩
+  ⟨bounds, factor.val, factorNorm.val, scale, stage,
+    ⟨factor.property, factorNorm.property, rfl, scaleNonnegative, positive, rfl,
+      Geometric.Search.firstQuarterBelow_ge scale floor target,
+      Geometric.Search.firstQuarterBelow_accurate scale scaleNonnegative floor target positive⟩⟩
 
 /-- Select a primitive source's first paid stage from its retained exact scalar bounds and original request. -/
 @[expose] def PrimitiveBounds.request {sample : Point patch point} (bounds : PrimitiveBounds sample)
@@ -118,6 +174,30 @@ theorem PrimitiveRequest.residual_lt {sample : Point patch point} {pairs : Fin 3
     ((quarterRadius_antitone request.scale_nonnegative stage).trans_lt request.payment)
 
 set_option genInjectivity false in
+/-- Refinement, witness-possibility and semantic-allowance laws for one requested original primitive root. -/
+structure PrimitiveRootLaws (sample : Point patch point) (depth : Nat) (target : Fraction.Rational)
+    (sourceState : RootState sample) (request : Fraction.Rational)
+    (state : RootState sample) (root : Canonical) : Prop where
+  /-- The original positive semantic accuracy target. -/
+  positive : 0 < target
+  /-- The source state belongs to the original scheduled point reading. -/
+  sourceState_eq : sourceState = sample.readingState depth
+  /-- The request uses the original channel's actual visible and semantic accuracy owner. -/
+  request_eq : request = Request.channelTarget sample.certificate.value target
+  /-- The actual retained request is strictly positive. -/
+  request_positive : 0 < request
+  /-- The root state is the exact original process refinement of the retained original source state. -/
+  state_eq : state = sample.certificate.value.name.process.refine sourceState request request_positive
+  /-- The root is the finite witness supplied by that exact original process and retained state. -/
+  root_eq : root = (sample.certificate.value.name.process.witness state).val
+  /-- The actual retained root witness is possible at its actual retained state. -/
+  possible : RootPossible sample state root
+  /-- That same root witness persists at the original source model's residual-reading state. -/
+  atReading : RootPossible sample (sample.readingState depth) root
+  /-- The retained requested state has semantic allowance below the original target. -/
+  allowance_lt : sample.certificate.value.coherent.allowance state < target
+
+set_option genInjectivity false in
 /-- An actual requested shared root witness on the original continued point's selected process.
 
 The original residual-reading state is cached first, then refined for the
@@ -128,34 +208,67 @@ structure PrimitiveRoot (sample : Point patch point) (depth : Nat) (target : Fra
   owner : Point patch point
   /-- The retained point is the original source owner. -/
   owner_eq : owner = sample
-  /-- The original positive semantic accuracy target. -/
-  positive : 0 < target
   /-- The cached original source residual-reading state at the actual common model depth. -/
   sourceState : RootState sample
-  /-- The source state belongs to the original scheduled point reading. -/
-  sourceState_eq : sourceState = sample.readingState depth
   /-- The cached semantic refinement request computed for that same original root process. -/
   request : Fraction.Rational
-  /-- The request uses the original channel's actual visible and semantic accuracy owner. -/
-  request_eq : request = Request.channelTarget sample.certificate.value target
-  /-- The actual retained request is strictly positive. -/
-  request_positive : 0 < request
   /-- The cached actual requested root state. -/
   state : RootState sample
-  /-- The root state is the exact original process refinement of the retained original source state. -/
-  state_eq : state = sample.certificate.value.name.process.refine sourceState request request_positive
   /-- The cached actual root witness at the original requested state. -/
   root : Canonical
-  /-- The root is the finite witness supplied by that exact original process and retained state. -/
-  root_eq : root = (sample.certificate.value.name.process.witness state).val
-  /-- The actual retained root witness is possible at its actual retained state. -/
-  possible : RootPossible sample state root
-  /-- That same root witness persists at the original source model's residual-reading state. -/
-  atReading : RootPossible sample (sample.readingState depth) root
-  /-- The retained requested state has semantic allowance below the original target. -/
-  allowance_lt : sample.certificate.value.coherent.allowance state < target
+  /-- Refinement, witness-possibility and semantic-allowance laws for this requested root. -/
+  laws : PrimitiveRootLaws sample depth target sourceState request state root
 
 constructive_injectivity PrimitiveRoot
+
+namespace PrimitiveRoot
+
+variable {sample : Point patch point} {depth : Nat} {target : Fraction.Rational}
+
+/-- The original positive semantic accuracy target. -/
+theorem positive (root : PrimitiveRoot sample depth target) : 0 < target :=
+  root.laws.positive
+
+/-- The source state belongs to the original scheduled point reading. -/
+theorem sourceState_eq (root : PrimitiveRoot sample depth target) :
+    root.sourceState = sample.readingState depth :=
+  root.laws.sourceState_eq
+
+/-- The request uses the original channel's actual visible and semantic accuracy owner. -/
+theorem request_eq (root : PrimitiveRoot sample depth target) :
+    root.request = Request.channelTarget sample.certificate.value target :=
+  root.laws.request_eq
+
+/-- The actual retained request is strictly positive. -/
+theorem request_positive (root : PrimitiveRoot sample depth target) : 0 < root.request :=
+  root.laws.request_positive
+
+/-- The root state is the exact original process refinement of the retained original source state. -/
+theorem state_eq (root : PrimitiveRoot sample depth target) :
+    root.state = sample.certificate.value.name.process.refine root.sourceState root.request root.request_positive :=
+  root.laws.state_eq
+
+/-- The root is the finite witness supplied by that exact original process and retained state. -/
+theorem root_eq (root : PrimitiveRoot sample depth target) :
+    root.root = (sample.certificate.value.name.process.witness root.state).val :=
+  root.laws.root_eq
+
+/-- The actual retained root witness is possible at its actual retained state. -/
+theorem possible (root : PrimitiveRoot sample depth target) :
+    RootPossible sample root.state root.root :=
+  root.laws.possible
+
+/-- That same root witness persists at the original source model's residual-reading state. -/
+theorem atReading (root : PrimitiveRoot sample depth target) :
+    RootPossible sample (sample.readingState depth) root.root :=
+  root.laws.atReading
+
+/-- The retained requested state has semantic allowance below the original target. -/
+theorem allowance_lt (root : PrimitiveRoot sample depth target) :
+    sample.certificate.value.coherent.allowance root.state < target :=
+  root.laws.allowance_lt
+
+end PrimitiveRoot
 
 /-- The actual retained root state has visible squared radius below its original semantic target. -/
 theorem PrimitiveRoot.radius_lt {sample : Point patch point} {depth : Nat} {target : Fraction.Rational}
@@ -179,8 +292,8 @@ theorem PrimitiveRoot.radius_lt {sample : Point patch point} {depth : Nat} {targ
     sample.certificate.value.name.process.refine_persists sourceState request requestPositive witness.property
   have allowance := sample.certificate.value.coherent.refine_accurate sourceState target positive
     request requestPositive (Request.channelTarget_lt_allowanceRequest sample.certificate.value positive)
-  exact ⟨sample, rfl, positive, sourceState, rfl, request, rfl, requestPositive, state, rfl,
-    witness.val, rfl, witness.property, atReading, allowance⟩
+  exact ⟨sample, rfl, sourceState, request, state, witness.val,
+    ⟨positive, rfl, rfl, requestPositive, rfl, rfl, witness.property, atReading, allowance⟩⟩
 
 /-- Transport only the original point index of the same retained primitive-root request. -/
 @[expose] def PrimitiveRoot.castOwner {sample replacement : Point patch point} {depth : Nat}
@@ -212,8 +325,7 @@ theorem PrimitiveRoot.readModel_root {sample : Point patch point} {depth : Nat} 
     (sameModel : model = patch.base.refine depth) (powers : OddPowers model.value) :
     (root.readModel model sameModel powers).root = root.root := by
   cases root with
-  | mk owner owner_eq positive sourceState sourceState_eq request request_eq request_positive state state_eq
-      value value_eq possible atReading allowance =>
+  | mk owner owner_eq sourceState request state value laws =>
       cases owner_eq
       rfl
 
@@ -223,8 +335,7 @@ theorem PrimitiveRoot.readModel_state {sample : Point patch point} {depth : Nat}
     (sameModel : model = patch.base.refine depth) (powers : OddPowers model.value) :
     (root.readModel model sameModel powers).state = root.state := by
   cases root with
-  | mk owner owner_eq positive sourceState sourceState_eq request request_eq request_positive state state_eq
-      value value_eq possible atReading allowance =>
+  | mk owner owner_eq sourceState request state value laws =>
       cases owner_eq
       rfl
 

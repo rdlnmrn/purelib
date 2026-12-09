@@ -46,21 +46,33 @@ public def DirectionScans.frameAt {saved : Bank metric density geometry sides co
   let original := scans.2.2.get (ordinal item)
   original.cast (congrArg (fun value => (saved.get value).direction.edge) (occurrence_ordinal item))
 
+section
 
+attribute [local irreducible] Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.sub Purelib.Data.Rat.Fraction.add
+
+set_option genInjectivity false in
 /-- The native and framed scan banks retain the original curves, wraps, and calibrated angular source.
 
 The original native side and corner comparisons and the independent target
 comparisons keep their distinct exact polynomial edges. The angular bank
 is indexed by those same framed scans and the caller's original period.
 -/
-public abbrev Angular (saved : Bank metric density geometry sides corners) (canonical : Source parameter)
-    (period : CoherentNamed × GeometricApproximation) :=
-  (_nativeSides : ∀ side, Comparison (sides side).edge parameter) ×
-  (_nativeCorners : ∀ side, Comparison (corners side).edge parameter) ×
-  (scans : ∀ item, Comparison (saved.get item).direction.edge parameter) ×
-  (actual : WordInputs.Preparation (fun index => (saved.get (occurrence index)).direction)
-    (fun index => scans (occurrence index)) canonical period) ×
-  NamedEquivalent actual.2.2.1.1.name period.1.name
+public structure Angular (saved : Bank metric density geometry sides corners) (canonical : Source parameter)
+    (period : CoherentNamed × GeometricApproximation) where
+  /-- The original native side direction comparisons. -/
+  nativeSides : ∀ side, Comparison (sides side).edge parameter
+  /-- The original native corner direction comparisons. -/
+  nativeCorners : ∀ side, Comparison (corners side).edge parameter
+  /-- The framed side and corner direction comparisons. -/
+  scans : ∀ item, Comparison (saved.get item).direction.edge parameter
+  /-- The calibrated angular word preparation indexed by those framed scans. -/
+  actual : WordInputs.Preparation (fun index => (saved.get (occurrence index)).direction)
+    (fun index => scans (occurrence index)) canonical period
+  /-- The prepared angular total compares to the caller's original period. -/
+  full : NamedEquivalent actual.whole.value.name period.1.name
+
+end
 
 /-- Scan the original directions at positive certified squared floors.
 

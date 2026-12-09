@@ -4,7 +4,7 @@ public import Purelib.Riemann.RootContinuation.CoherentRoot.FactorRegion
 public import Purelib.Riemann.RootContinuation.CoherentRoot.Identification
 public import Purelib.RootIsolation.Exact.Partition.Location
 public import Purelib.RootIsolation.Exact.Ownership.Radius
-public import Purelib.RootIsolation.State.Raw.Interior
+import Purelib.RootIsolation.State.Raw.Interior
 public import Purelib.Polynomial.Winding.Box.Region
 import Purelib.Riemann.RootContinuation.CoherentRoot.Refinement
 import Purelib.RootIsolation.State.Raw.FromRegion
@@ -24,6 +24,25 @@ open Purelib.Geometry.Rational
 open Purelib.Data.Rat
 
 set_option genInjectivity false in
+/-- Paid refinement-request, stage and cache-read laws for an assigned original factor state. -/
+structure AssignmentStageLaws {factor : GaussianPolynomial} {factorAmbient : Box}
+    {track : WindingOneTrack factor factorAmbient} (factorRoot : CertifiedName track)
+    (protectIndex : Nat) (expectedTarget targetSq : Coordinate) (index : Nat)
+    (current : WindingOneState factor factorAmbient) : Prop where
+  /-- The request uses the original output and source ambient. -/
+  targetSq_eq : targetSq = expectedTarget
+  /-- The original request is positive. -/
+  target_positive : 0 < targetSq
+  /-- The original refiner consumes the same retained protection stage and ownership request. -/
+  index_eq : index = factorRoot.approximation.refineIndex protectIndex targetSq target_positive
+  /-- The assignment follows the same original protected factor stage. -/
+  index_ge : protectIndex ≤ index
+  /-- The retained state is the exact original cache read at the assigned stage. -/
+  current_eq : current = factorRoot.stateAt index
+  /-- The actual original factor state meets this output's ownership budget. -/
+  diagonal_lt : current.box.diagonalSq < targetSq
+
+set_option genInjectivity false in
 /-- An original factor-root stage assigned to one actual cached owner of a prepared source partition.
 
 The paid ownership request, index and cache read retain the original factor
@@ -36,22 +55,13 @@ structure Assignment {source factor cofactor : GaussianPolynomial} {factorAmbien
     (output : Exact.Basic.Output source sourceAmbient count) (cache : Family output.tracks) where
   /-- The actual squared ownership-radius request for this original source output. -/
   targetSq : Coordinate
-  /-- The request uses the original output and source ambient. -/
-  targetSq_eq : targetSq = Exact.Ownership.Radius.assignmentRadius source sourceAmbient output ^ 2
-  /-- The original request is positive. -/
-  target_positive : 0 < targetSq
   /-- The actual index selected by the original factor refiner after its retained protection stage. -/
   index : Nat
-  /-- The original refiner consumes the same retained protection stage and ownership request. -/
-  index_eq : index = factorRoot.approximation.refineIndex certificate.index targetSq target_positive
-  /-- The assignment follows the same original protected factor stage. -/
-  index_ge : certificate.index ≤ index
   /-- The actual original factor state read from its shared cache. -/
   current : WindingOneState factor factorAmbient
-  /-- The retained state is the exact original cache read at the assigned stage. -/
-  current_eq : current = factorRoot.stateAt index
-  /-- The actual original factor state meets this output's ownership budget. -/
-  diagonal_lt : current.box.diagonalSq < targetSq
+  /-- Paid refinement-request, stage and cache-read laws for this assigned factor state. -/
+  stageLaws : AssignmentStageLaws factorRoot certificate.index
+    (Exact.Ownership.Radius.assignmentRadius source sourceAmbient output ^ 2) targetSq index current
   /-- The source region at this same retained original factor box. -/
   region : Clearance.Box.Region.ClearRegion source sourceAmbient
   /-- The retained source region is precisely the original factor state box. -/
@@ -66,6 +76,59 @@ structure Assignment {source factor cofactor : GaussianPolynomial} {factorAmbien
 constructive_injectivity Assignment
 
 namespace Assignment
+
+/-- The request uses the original output and source ambient. -/
+theorem targetSq_eq {source factor cofactor : GaussianPolynomial} {factorAmbient sourceAmbient : Box}
+    {track : WindingOneTrack factor factorAmbient} {factorRoot : CertifiedName track} {start count : Nat}
+    {certificate : FactorRegion factorRoot source cofactor start}
+    {output : Exact.Basic.Output source sourceAmbient count} {cache : Family output.tracks}
+    (assignment : Assignment certificate output cache) :
+    assignment.targetSq = Exact.Ownership.Radius.assignmentRadius source sourceAmbient output ^ 2 :=
+  assignment.stageLaws.targetSq_eq
+
+/-- The original request is positive. -/
+theorem target_positive {source factor cofactor : GaussianPolynomial} {factorAmbient sourceAmbient : Box}
+    {track : WindingOneTrack factor factorAmbient} {factorRoot : CertifiedName track} {start count : Nat}
+    {certificate : FactorRegion factorRoot source cofactor start}
+    {output : Exact.Basic.Output source sourceAmbient count} {cache : Family output.tracks}
+    (assignment : Assignment certificate output cache) : 0 < assignment.targetSq :=
+  assignment.stageLaws.target_positive
+
+/-- The original refiner consumes the same retained protection stage and ownership request. -/
+theorem index_eq {source factor cofactor : GaussianPolynomial} {factorAmbient sourceAmbient : Box}
+    {track : WindingOneTrack factor factorAmbient} {factorRoot : CertifiedName track} {start count : Nat}
+    {certificate : FactorRegion factorRoot source cofactor start}
+    {output : Exact.Basic.Output source sourceAmbient count} {cache : Family output.tracks}
+    (assignment : Assignment certificate output cache) :
+    assignment.index = factorRoot.approximation.refineIndex certificate.index
+      assignment.targetSq assignment.target_positive :=
+  assignment.stageLaws.index_eq
+
+/-- The assignment follows the same original protected factor stage. -/
+theorem index_ge {source factor cofactor : GaussianPolynomial} {factorAmbient sourceAmbient : Box}
+    {track : WindingOneTrack factor factorAmbient} {factorRoot : CertifiedName track} {start count : Nat}
+    {certificate : FactorRegion factorRoot source cofactor start}
+    {output : Exact.Basic.Output source sourceAmbient count} {cache : Family output.tracks}
+    (assignment : Assignment certificate output cache) : certificate.index ≤ assignment.index :=
+  assignment.stageLaws.index_ge
+
+/-- The retained state is the exact original cache read at the assigned stage. -/
+theorem current_eq {source factor cofactor : GaussianPolynomial} {factorAmbient sourceAmbient : Box}
+    {track : WindingOneTrack factor factorAmbient} {factorRoot : CertifiedName track} {start count : Nat}
+    {certificate : FactorRegion factorRoot source cofactor start}
+    {output : Exact.Basic.Output source sourceAmbient count} {cache : Family output.tracks}
+    (assignment : Assignment certificate output cache) :
+    assignment.current = factorRoot.stateAt assignment.index :=
+  assignment.stageLaws.current_eq
+
+/-- The actual original factor state meets this output's ownership budget. -/
+theorem diagonal_lt {source factor cofactor : GaussianPolynomial} {factorAmbient sourceAmbient : Box}
+    {track : WindingOneTrack factor factorAmbient} {factorRoot : CertifiedName track} {start count : Nat}
+    {certificate : FactorRegion factorRoot source cofactor start}
+    {output : Exact.Basic.Output source sourceAmbient count} {cache : Family output.tracks}
+    (assignment : Assignment certificate output cache) :
+    assignment.current.box.diagonalSq < assignment.targetSq :=
+  assignment.stageLaws.diagonal_lt
 
 /-- Assign an original factor channel using its exact retained ownership refinement.
 
@@ -122,14 +185,15 @@ location, preserving the original bounded owner and complete assignment.
           (Exact.Partition.Margin.partitionMargin_le_track output owner))
       exact
         { targetSq := targetSq
-          targetSq_eq := request
-          target_positive := targetPositive
           index := index
-          index_eq := maximum.trans paid.maxIndex_eq
-          index_ge := indexGe
           current := current
-          current_eq := paid.current_eq
-          diagonal_lt := paid.diagonal_lt
+          stageLaws :=
+            { targetSq_eq := request
+              target_positive := targetPositive
+              index_eq := maximum.trans paid.maxIndex_eq
+              index_ge := indexGe
+              current_eq := paid.current_eq
+              diagonal_lt := paid.diagonal_lt }
           region := region
           region_box := rfl
           source_winding := winding
@@ -283,26 +347,28 @@ original protection and ownership requests.
     (different : first.owner ≠ second.owner) : PairSeparation firstRoot secondRoot firstStart secondStart :=
   let separated := (output.tracks_get_separated first.owner second.owner different).of_refines
     (Box.Refinement.StrictInterior.refines first.strict) (Box.Refinement.StrictInterior.refines second.strict)
-  { leftTargetSq := first.targetSq
-    leftTarget_positive := first.target_positive
-    rightTargetSq := second.targetSq
-    rightTarget_positive := second.target_positive
-    leftRequestStart := firstCertificate.index
-    leftRequest_ge := firstCertificate.index_ge
-    rightRequestStart := secondCertificate.index
-    rightRequest_ge := secondCertificate.index_ge
-    leftIndex := first.index
-    rightIndex := second.index
-    leftIndex_eq := first.index_eq
-    rightIndex_eq := second.index_eq
-    left_ge := firstCertificate.index_ge.trans first.index_ge
-    right_ge := secondCertificate.index_ge.trans second.index_ge
-    leftState := first.current
-    rightState := second.current
-    leftState_eq := first.current_eq
-    rightState_eq := second.current_eq
-    left_diagonal_lt := first.diagonal_lt
-    right_diagonal_lt := second.diagonal_lt
+  { left :=
+      { targetSq := first.targetSq
+        target_positive := first.target_positive
+        requestStart := firstCertificate.index
+        request_ge := firstCertificate.index_ge
+        index := first.index
+        index_eq := first.index_eq
+        index_ge := firstCertificate.index_ge.trans first.index_ge
+        state := first.current
+        state_eq := first.current_eq
+        diagonal_lt := first.diagonal_lt }
+    right :=
+      { targetSq := second.targetSq
+        target_positive := second.target_positive
+        requestStart := secondCertificate.index
+        request_ge := secondCertificate.index_ge
+        index := second.index
+        index_eq := second.index_eq
+        index_ge := secondCertificate.index_ge.trans second.index_ge
+        state := second.current
+        state_eq := second.current_eq
+        diagonal_lt := second.diagonal_lt }
     separation := Box.separationCertificate separated }
 
 set_option genInjectivity false in

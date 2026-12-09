@@ -230,12 +230,13 @@ the already selected length and owner budgets. -/
         originals coefficients (parameters vertex)⟩ : Topology.Polygon.Stokes.PrimitivePoint))) :
     BudgetedFragment (originals :=
       originals) (coefficients := coefficients) selected data :=
-  ⟨
-  { member := member, piece := piece, vertices := vertices position, parameters := parameters
-    inside := inside, forward := forward, ordered := ordered, allowance := 1
-    budget := (prepared.budgets.get position).budget
-    owners := prepared.owners.get position, later := (prepared.owner_le position).trans later
-    readings := readings, owned := owned, source := source }, le_rfl, (prepared.budgets.get position).tolerance_le⟩
+  ⟨{ geometry :=
+       { member := member, piece := piece, vertices := vertices position, parameters := parameters
+         inside := inside, forward := forward, ordered := ordered }
+     budgetData :=
+       { allowance := 1, budget := (prepared.budgets.get position).budget
+         owners := prepared.owners.get position, later := (prepared.owner_le position).trans later }
+     readings := readings, owned := owned, source := source }, le_rfl, (prepared.budgets.get position).tolerance_le⟩
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.RequestedBlocks.BlockRequest.OwnerPreparation in
 /-- The common stage pays query and owner requirements together. The

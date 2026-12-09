@@ -14,7 +14,6 @@ import Purelib.Integration.Program.Comparison
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Tactic.Ring
 import Purelib.Data.Vector.Basic
-import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Geometry.Plane.Metric.Connection.Transport.Word.Path.Coframe
 
 /-!
@@ -99,8 +98,9 @@ structure Reading where
   /-- The paid per-occurrence endpoint readings retained by the complete angular reading. -/
   rows : preparation.input.Readings
   /-- The signed endpoint meaning of the same supplied whole source fold. -/
-  meaning : Endpoint.Reading sourceWhole.1 (CoherentNamed.neg (preparation.input.initials first).fold.1)
-    (CoherentNamed.neg (preparation.input.terminals last).fold.1) period.1
+  meaning : Endpoint.Reading sourceWhole.value
+    (CoherentNamed.neg (preparation.input.segments first).endpoints.initial.fold.1)
+    (CoherentNamed.neg (preparation.input.segments last).endpoints.terminal.fold.1) period.1
     (-((List.ofFn fun index => (Based.comparison (based.get index)).traversal.crossings).foldr
       Int.add 0))
 

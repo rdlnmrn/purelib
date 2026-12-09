@@ -150,6 +150,33 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential :
         boundaryTerms rest tail energies.2 first.cap.joined.lastValue
 
 set_option genInjectivity false in
+/-- Energy, trace, boundary, residual-count and error-bound laws for an exterior energy connection. -/
+structure EnergyConnectionLaws {parents : List (CenteredEdge curve differential)}
+    {covers : UniformReciprocalCover.ParentCovers parents}
+    {prepared : SideBank regular covers}
+    {requests : Requests sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget
+      minimum prepared}
+    (evaluated : Evaluations sample depth readingIndex requests)
+    (charts : ChartReplacements target evaluated)
+    (energies : EnergyData energyTarget energyFloor energyDepth evaluated charts)
+    (previous energy trace boundary : Gaussian) (errors : List Gaussian) : Prop where
+  /-- The energy cache is exactly the Gaussian sum of the original parent energy readings. -/
+  energy_eq : energy = gaussianSum (EnergyData.values evaluated charts energies)
+  /-- The signed imaginary energy is bounded below by the negative original parent-count energy allowance. -/
+  lower : -((parents.length : Coordinate) * energyTarget) ≤ energy.im / 4
+  /-- The trace cache equals the actual original connected path's full trace area. -/
+  trace_eq : trace = traceArea previous (connectedPaths evaluated charts previous).flatten
+  /-- The boundary cache equals the complete original ordered boundary-term sum. -/
+  boundary_eq : boundary = gaussianSum (EnergyData.boundaryTerms evaluated charts energies previous)
+  /-- There is exactly one retained energy residual per actual original parent. -/
+  count_eq : errors.length = parents.length
+  /-- The actual total energy discrepancy equals the sum of the retained parent residuals. -/
+  discrepancy : energy - (-trace + boundary) = gaussianSum errors
+  /-- Every actual parent residual satisfies the original chart and total-error allowance. -/
+  bounded : ∀ error ∈ errors,
+    Data.Gaussian.Norm.Basic.normSq error ≤ 256 * (4 * target + totalTarget / 4)
+
+set_option genInjectivity false in
 /-- The complete retained exterior energy sum and its exact connected trace and boundary correction.
 
 The actual parent-count error list and signed lower energy bound use the same cached fans and every original connector.
@@ -162,32 +189,121 @@ structure EnergyConnection {parents : List (CenteredEdge curve differential)} {c
       target evaluated)
     (energies : EnergyData energyTarget energyFloor energyDepth evaluated charts) (previous :
       Gaussian) where
-  /-- The cached sum of all actual retained parent fan energies. -/ energy : Gaussian
-  /-- The energy cache is exactly the Gaussian sum of the original parent energy readings. -/ energy_eq : energy =
-    gaussianSum
-    (EnergyData.values evaluated charts energies)
-  /-- The signed imaginary energy is bounded below by the negative original parent-count energy allowance. -/ lower :
-    -((parents.length : Coordinate) * energyTarget) ≤ energy.im / 4
-  /-- The cached complete connected replacement-path trace from the supplied previous value. -/ trace :
-    Gaussian
-  /-- The trace cache equals the actual original connected path's full trace area. -/ trace_eq : trace =
-    traceArea previous (connectedPaths evaluated charts previous).flatten
-  /-- The cached sum of original potential differences and inter-parent connector wedges. -/ boundary :
-    Gaussian
-  /-- The boundary cache equals the complete original ordered boundary-term sum. -/ boundary_eq : boundary =
-    gaussianSum
-    (EnergyData.boundaryTerms evaluated charts energies previous)
-  /-- The retained list of actual parent energy-versus-trace residuals. -/ errors : List Gaussian
-  /-- There is exactly one retained energy residual per actual original parent. -/ count_eq : errors.length =
-    parents.length
-  /-- The actual total energy discrepancy equals the sum of the retained parent residuals. -/ discrepancy : energy -
-    (-trace + boundary) = gaussianSum errors
-  /-- Every actual parent residual satisfies the original chart and total-error allowance. -/ bounded : ∀ error ∈
-    errors, Data.Gaussian.Norm.Basic.normSq error ≤ 256 * (4 * target + totalTarget / 4)
+  /-- The cached sum of all actual retained parent fan energies. -/
+  energy : Gaussian
+  /-- The cached complete connected replacement-path trace from the supplied previous value. -/
+  trace : Gaussian
+  /-- The cached sum of original potential differences and inter-parent connector wedges. -/
+  boundary : Gaussian
+  /-- The retained list of actual parent energy-versus-trace residuals. -/
+  errors : List Gaussian
+  /-- Energy, trace, boundary, residual-count and error-bound laws for the energy connection. -/
+  laws : EnergyConnectionLaws evaluated charts energies previous energy trace boundary errors
 
 constructive_injectivity EnergyConnection
 
 namespace EnergyConnection
+
+/-- The energy cache is exactly the Gaussian sum of the original parent energy readings. -/
+theorem energy_eq {parents : List (CenteredEdge curve differential)}
+    {covers : UniformReciprocalCover.ParentCovers parents}
+    {prepared : SideBank regular covers}
+    {requests : Requests sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget
+      minimum prepared}
+    {evaluated : Evaluations sample depth readingIndex requests}
+    {charts : ChartReplacements target evaluated}
+    {energies : EnergyData energyTarget energyFloor energyDepth evaluated charts}
+    {previous : Gaussian}
+    (connection : EnergyConnection evaluated charts energies previous) :
+    connection.energy = gaussianSum (EnergyData.values evaluated charts energies) :=
+  connection.laws.energy_eq
+
+/-- The signed imaginary energy is bounded below by the negative original parent-count energy allowance. -/
+theorem lower {parents : List (CenteredEdge curve differential)}
+    {covers : UniformReciprocalCover.ParentCovers parents}
+    {prepared : SideBank regular covers}
+    {requests : Requests sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget
+      minimum prepared}
+    {evaluated : Evaluations sample depth readingIndex requests}
+    {charts : ChartReplacements target evaluated}
+    {energies : EnergyData energyTarget energyFloor energyDepth evaluated charts}
+    {previous : Gaussian}
+    (connection : EnergyConnection evaluated charts energies previous) :
+    -((parents.length : Coordinate) * energyTarget) ≤ connection.energy.im / 4 :=
+  connection.laws.lower
+
+/-- The trace cache equals the actual original connected path's full trace area. -/
+theorem trace_eq {parents : List (CenteredEdge curve differential)}
+    {covers : UniformReciprocalCover.ParentCovers parents}
+    {prepared : SideBank regular covers}
+    {requests : Requests sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget
+      minimum prepared}
+    {evaluated : Evaluations sample depth readingIndex requests}
+    {charts : ChartReplacements target evaluated}
+    {energies : EnergyData energyTarget energyFloor energyDepth evaluated charts}
+    {previous : Gaussian}
+    (connection : EnergyConnection evaluated charts energies previous) :
+    connection.trace = traceArea previous (connectedPaths evaluated charts previous).flatten :=
+  connection.laws.trace_eq
+
+/-- The boundary cache equals the complete original ordered boundary-term sum. -/
+theorem boundary_eq {parents : List (CenteredEdge curve differential)}
+    {covers : UniformReciprocalCover.ParentCovers parents}
+    {prepared : SideBank regular covers}
+    {requests : Requests sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget
+      minimum prepared}
+    {evaluated : Evaluations sample depth readingIndex requests}
+    {charts : ChartReplacements target evaluated}
+    {energies : EnergyData energyTarget energyFloor energyDepth evaluated charts}
+    {previous : Gaussian}
+    (connection : EnergyConnection evaluated charts energies previous) :
+    connection.boundary =
+      gaussianSum (EnergyData.boundaryTerms evaluated charts energies previous) :=
+  connection.laws.boundary_eq
+
+/-- There is exactly one retained energy residual per actual original parent. -/
+theorem count_eq {parents : List (CenteredEdge curve differential)}
+    {covers : UniformReciprocalCover.ParentCovers parents}
+    {prepared : SideBank regular covers}
+    {requests : Requests sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget
+      minimum prepared}
+    {evaluated : Evaluations sample depth readingIndex requests}
+    {charts : ChartReplacements target evaluated}
+    {energies : EnergyData energyTarget energyFloor energyDepth evaluated charts}
+    {previous : Gaussian}
+    (connection : EnergyConnection evaluated charts energies previous) :
+    connection.errors.length = parents.length :=
+  connection.laws.count_eq
+
+/-- The actual total energy discrepancy equals the sum of the retained parent residuals. -/
+theorem discrepancy {parents : List (CenteredEdge curve differential)}
+    {covers : UniformReciprocalCover.ParentCovers parents}
+    {prepared : SideBank regular covers}
+    {requests : Requests sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget
+      minimum prepared}
+    {evaluated : Evaluations sample depth readingIndex requests}
+    {charts : ChartReplacements target evaluated}
+    {energies : EnergyData energyTarget energyFloor energyDepth evaluated charts}
+    {previous : Gaussian}
+    (connection : EnergyConnection evaluated charts energies previous) :
+    connection.energy - (-connection.trace + connection.boundary) =
+      gaussianSum connection.errors :=
+  connection.laws.discrepancy
+
+/-- Every actual parent residual satisfies the original chart and total-error allowance. -/
+theorem bounded {parents : List (CenteredEdge curve differential)}
+    {covers : UniformReciprocalCover.ParentCovers parents}
+    {prepared : SideBank regular covers}
+    {requests : Requests sourceTarget reciprocalTarget coefficientTarget totalTarget areaTarget
+      minimum prepared}
+    {evaluated : Evaluations sample depth readingIndex requests}
+    {charts : ChartReplacements target evaluated}
+    {energies : EnergyData energyTarget energyFloor energyDepth evaluated charts}
+    {previous : Gaussian}
+    (connection : EnergyConnection evaluated charts energies previous) :
+    ∀ error ∈ connection.errors,
+      Data.Gaussian.Norm.Basic.normSq error ≤ 256 * (4 * target + totalTarget / 4) :=
+  connection.laws.bounded
 
 /-- Combine the actual retained same-depth fan energies, preserving every original connector and exact trace and
 boundary readback. -/
@@ -202,7 +318,7 @@ boundary readback. -/
       Gaussian) →
     EnergyConnection evaluated charts energies previous
   | _, _, _, _, .nil, .nil, _, _ => by
-      refine ⟨0, rfl, ?_, 0, rfl, 0, rfl, [], rfl, ?_, ?_⟩
+      refine ⟨0, 0, 0, [], ⟨rfl, ?_, rfl, rfl, rfl, ?_, ?_⟩⟩
       · change -((0 : Coordinate) * energyTarget) ≤ 0 / 4
         rw [show -((0 : Coordinate) * energyTarget) = 0 by ring1]; decide
       · change (0 : Gaussian) - (-0 + 0) = 0; ring1
@@ -214,9 +330,10 @@ boundary readback. -/
       let potential := terminalPotential energy.blocks energy.firstPotential - energy.firstPotential
       let boundary := potential + area previous first.cap.firstValue
       let error := energy.connection.energy - (-energy.connection.trace + potential)
-      refine ⟨energy.connection.energy + remaining.energy, ?_, ?_,
-        area previous first.cap.firstValue + energy.connection.trace + remaining.trace, ?_,
-        boundary + remaining.boundary, ?_, error :: remaining.errors, congrArg Nat.succ remaining.count_eq, ?_, ?_⟩
+      refine ⟨energy.connection.energy + remaining.energy,
+        area previous first.cap.firstValue + energy.connection.trace + remaining.trace,
+        boundary + remaining.boundary, error :: remaining.errors,
+        ⟨?_, ?_, ?_, ?_, congrArg Nat.succ remaining.count_eq, ?_, ?_⟩⟩
       · change energy.connection.energy + remaining.energy = energy.connection.energy +
           gaussianSum _
         rw [remaining.energy_eq]

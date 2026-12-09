@@ -4,10 +4,6 @@ public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.RootLocation
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Coherent
 public import Purelib.LinearAlgebra.Matrix.Determinant.Coherent
 public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Coverage
-public import Purelib.RootIsolation.FTA.Multiplicity.Build
-public import Purelib.LinearAlgebra.PolynomialMatrix.Determinant
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
-public import Purelib.RootIsolation.Multiplicity.Site.Realization
 public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Admission
 import Purelib.Data.List.Search
 import Purelib.Data.List.OfFn.Basic
@@ -52,7 +48,6 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq normSq_zero normSq_mul normSq_nonn
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius quarterRadius_nonneg quarterRadius_eq_mul_pow)
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Riemann.RootContinuation.CoherentRoot.Multiplicity (Realization count)
 open Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box (largeSquareBox)
 open Purelib.Geometry
@@ -241,56 +236,45 @@ constructive_injectivity RootPositions
 
 namespace RootPositions
 
-/-- Compare original factor and degree indices without changing their owners. -/
-@[expose] def sameIndex {factors : List FTA.Multiplicity.Basic.BoxFactor}
-    (left right : RootIndex factors) : Bool :=
-  decide (left.factor.val = right.factor.val ∧ left.root.val = right.root.val)
-
-/-- Equal original factor and degree coordinates identify the same bounded root index. -/
-theorem eq_of_sameIndex {factors : List FTA.Multiplicity.Basic.BoxFactor}
-    {left right : RootIndex factors} (same : sameIndex left right = true) : left = right := by
-  have coordinates : left.factor.val = right.factor.val ∧ left.root.val = right.root.val := of_decide_eq_true same
-  cases left with
-  | mk leftFactor leftRoot =>
-    cases right with
-    | mk rightFactor rightRoot =>
-      have factorsEqual : leftFactor = rightFactor := Fin.ext coordinates.1
-      cases factorsEqual
-      have rootsEqual : leftRoot = rightRoot := Fin.ext coordinates.2
-      cases rootsEqual
-      rfl
-
 /-- Search the displayed index list for the exact original factor/root index. -/
 @[expose] def findIndex? {factors : List FTA.Multiplicity.Basic.BoxFactor}
     (indices : List (RootIndex factors)) (wanted : RootIndex factors) : Option (Fin indices.length) :=
-  (List.ofFn fun index : Fin indices.length => index).find? fun index => sameIndex (indices.get index) wanted
+  (List.ofFn fun index : Fin indices.length => index).find? fun index => RootIndex.sameIndex (indices.get index) wanted
 
 /-- A successful search reads back the same original factor/root index. -/
 theorem findIndex?_correct {factors : List FTA.Multiplicity.Basic.BoxFactor}
     {indices : List (RootIndex factors)} {wanted : RootIndex factors} {index : Fin indices.length}
     (found : findIndex? indices wanted = some index) : indices.get index = wanted := by
-  apply eq_of_sameIndex
+  apply RootIndex.eq_of_sameIndex.mp
   exact Purelib.Data.List.Search.find?_eq_some_accepts_certificate
-    (predicate := fun position : Fin indices.length => sameIndex (indices.get position) wanted)
+    (predicate := fun position : Fin indices.length => RootIndex.sameIndex (indices.get position) wanted)
     (target := index) found
 
-/-- Every member has a computed bounded position in the same displayed list. -/
+/-- Having a computed bounded position characterizes membership in the same displayed list. -/
 theorem findIndex?_isSome_of_mem {factors : List FTA.Multiplicity.Basic.BoxFactor}
-    {indices : List (RootIndex factors)} {wanted : RootIndex factors} (member : wanted ∈ indices) :
-    (findIndex? indices wanted).isSome = true := by
-  have table : List.ofFn (fun index : Fin indices.length => indices.get index) = indices :=
-    Purelib.Data.List.OfFn.Basic.ofFn_getElem indices
-  rw [← table] at member
-  obtain ⟨index, equal⟩ := Purelib.Data.List.OfFn.Basic.mem_ofFn.mp member
-  apply Purelib.Data.List.Search.find?_isSome.mpr
-  refine ⟨index, Purelib.Data.List.OfFn.Basic.mem_ofFn.mpr ⟨index, rfl⟩, ?_⟩
-  rw [← equal]
-  exact decide_eq_true ⟨rfl, rfl⟩
+    {indices : List (RootIndex factors)} {wanted : RootIndex factors} :
+    (findIndex? indices wanted).isSome = true ↔ wanted ∈ indices := by
+  constructor
+  · intro found
+    cases read : findIndex? indices wanted with
+    | none => rw [read] at found; cases found
+    | some index =>
+      rw [← findIndex?_correct read]
+      exact List.get_mem indices index
+  · intro member
+    have table : List.ofFn (fun index : Fin indices.length => indices.get index) = indices :=
+      Purelib.Data.List.OfFn.Basic.ofFn_getElem indices
+    rw [← table] at member
+    obtain ⟨index, equal⟩ := Purelib.Data.List.OfFn.Basic.mem_ofFn.mp member
+    apply Purelib.Data.List.Search.find?_isSome.mpr
+    refine ⟨index, Purelib.Data.List.OfFn.Basic.mem_ofFn.mpr ⟨index, rfl⟩, ?_⟩
+    rw [← equal]
+    exact decide_eq_true ⟨rfl, rfl⟩
 
 /-- The exhaustive original enumeration yields a computed position for every original root index. -/
 theorem findIndex?_enumerate {factors : List FTA.Multiplicity.Basic.BoxFactor} (wanted : RootIndex factors) :
     (findIndex? (RootIndex.enumerate factors) wanted).isSome = true :=
-  findIndex?_isSome_of_mem (RootIndex.mem_enumerate wanted)
+  findIndex?_isSome_of_mem.mpr (RootIndex.mem_enumerate wanted)
 
 /-- Compute one position per supplied original index, retaining each source and result once. -/
 @[expose] def build {n : Nat} {piece : RawPiece n} {tail : List (RawPiece n)}
@@ -544,19 +528,6 @@ constructive_injectivity RootIsolationInventory
   rw [observed] at roots
   exact roots
 
-/-- The actual Laplace determinant polynomial of an original matrix piece. -/
-@[expose] def RawPiece.determinant {n : Nat} (piece : RawPiece n) : GaussianPolynomial :=
-  PolynomialMatrix.Determinant.determinant n piece.entries
-
-/-- The determinant polynomial evaluates to the determinant of the same original matrix reading. -/
-theorem RawPiece.eval_determinant {n : Nat} (piece : RawPiece n) (t : Rational) :
-    piece.determinant.eval ⟨t, 0⟩ = Laplace.scalarDeterminant n (piece.eval t) := by
-  unfold RawPiece.determinant
-  rw [PolynomialMatrix.Determinant.eval_determinant]
-  apply Laplace.scalarDeterminant_congr
-  intro row column
-  rw [Matrix.matrixOfFn_apply, RawPiece.eval, PolynomialMatrix.Evaluation.evalMatrix_apply]
-
 set_option genInjectivity false in
 /-- The original matrix piece, its determinant polynomial and the original isolation result. -/
 structure PieceDeterminantInventory {n : Nat} (piece : RawPiece n) where
@@ -638,11 +609,12 @@ the determinant isolation's constant branch. -/
 theorem PieceDeterminantInventory.constant_eval_ne_zero {n : Nat} {piece : RawPiece n}
     (inventory : PieceDeterminantInventory piece) (nonzero : inventory.polynomial.isZero = false)
     (degree : inventory.polynomial.natDegree = 0) (t : Rational) :
-    Laplace.scalarDeterminant n (piece.eval t) ≠ 0 := by
+    Laplace.scalarDeterminant n (piece.eval t) = inventory.polynomial.leadingCoeff ∧
+      inventory.polynomial.leadingCoeff ≠ 0 := by
+  refine ⟨?_, Basic.DensePolynomial.leadingCoeff_ne_zero nonzero⟩
   rw [← inventory.eval t, ← Basic.DensePolynomial.eval_normalize inventory.polynomial ⟨t, 0⟩,
     Basic.DensePolynomial.normalize_eq_constant_leadingCoeff_of_degree_zero nonzero degree,
     Basic.DensePolynomial.eval_constant]
-  exact Basic.DensePolynomial.leadingCoeff_ne_zero nonzero
 
 /-- A positive isolation retains the original computed factor list and preprocessing result. -/
 theorem RootIsolationInventory.original_factors {polynomial : GaussianPolynomial}
@@ -1020,6 +992,28 @@ def PieceDeterminantInventory.locateSource {n : Nat} {piece : RawPiece n}
     factor.decomposition_eq factor.selection
   exact ⟨factor, located.1, rfl, located.2, RootIndex.mem_enumerate located.1⟩
 
+/-- Locate an exact rational-Gaussian root of the retained determinant polynomial. -/
+private def PieceDeterminantInventory.locateExactPoint {n : Nat} {piece : RawPiece n}
+    (inventory : PieceDeterminantInventory piece)
+    {preprocessing : Compute.PositivePreprocessing inventory.polynomial}
+    {factors : List FTA.Multiplicity.Basic.BoxFactor} {nonempty : factors ≠ []}
+    {pairwise : factors.Pairwise fun left right => Gaussian.Multiplicity.CoprimeRelation
+      (Part.Factor.toPart left.factor) (Part.Factor.toPart right.factor)}
+    (observed : inventory.isolation.result = .positive preprocessing factors nonempty pairwise)
+    (point : Purelib.Data.Gaussian.Basic.Canonical) (zero : inventory.polynomial.eval point = 0) :
+    (index : RootIndex factors) ×' Equivalence.NamedEquivalent (CoherentNamed.Coherence.exact point).name
+      (FactorRootCaches.name
+        ((inventory.isolation.positiveRoots preprocessing factors nonempty pairwise observed).get index.factor)
+        index.factorRoot) := by
+  let residual := Purelib.Polynomial.Approximation.Gaussian.Residual.exact point
+  have bound (index : Nat) : normSq (inventory.polynomial.eval (residual.source.sample index)) ≤
+      quarterRadius 0 index := by
+    change normSq (inventory.polynomial.eval point) ≤ _
+    rw [zero, normSq_zero]
+    exact quarterRadius_nonneg le_rfl index
+  let located := inventory.locateSource observed residual.source 0 le_rfl bound
+  exact ⟨located.index, residual.equivalent.trans located.equivalent⟩
+
 /-- Locate a rational singular matrix reading in the original determinant root caches.
 
 The determinant-zero hypothesis concerns the displayed matrix at the given
@@ -1036,16 +1030,8 @@ def PieceDeterminantInventory.locateRationalSingularity {n : Nat} {piece : RawPi
     (index : RootIndex factors) ×' Equivalence.NamedEquivalent (CoherentNamed.Coherence.exact ⟨t, 0⟩).name
       (FactorRootCaches.name
         ((inventory.isolation.positiveRoots preprocessing factors nonempty pairwise observed).get index.factor)
-        index.factorRoot) := by
-  let residual := Purelib.Polynomial.Approximation.Gaussian.Residual.exact ⟨t, 0⟩
-  have zero : inventory.polynomial.eval ⟨t, 0⟩ = 0 := (inventory.eval t).trans singular
-  have bound (index : Nat) : normSq (inventory.polynomial.eval (residual.source.sample index)) ≤
-      quarterRadius 0 index := by
-    change normSq (inventory.polynomial.eval ⟨t, 0⟩) ≤ _
-    rw [zero, normSq_zero]
-    exact quarterRadius_nonneg (by decide) index
-  let located := inventory.locateSource observed residual.source 0 (by decide) bound
-  exact ⟨located.index, residual.equivalent.trans located.equivalent⟩
+        index.factorRoot) :=
+  inventory.locateExactPoint observed ⟨t, 0⟩ ((inventory.eval t).trans singular)
 
 /-- The original determinant track supplies its own geometric residual bound. -/
 theorem PieceDeterminantInventory.trackResidual {n : Nat} {piece : RawPiece n}
@@ -1234,14 +1220,8 @@ def PieceDeterminantInventory.locateObservation {n : Nat} {piece : RawPiece n}
   | exact root _ _ _ _ reading same =>
     have zero : inventory.polynomial.eval reading.value = 0 := by
       rw [same, identity root.point, input.exactSourceRoot context root, Purelib.Data.Gaussian.Basic.mul_zero]
-    let residual := Purelib.Polynomial.Approximation.Gaussian.Residual.exact reading.value
-    have bound (index : Nat) : normSq (inventory.polynomial.eval (residual.source.sample index)) ≤
-        quarterRadius 0 index := by
-      change normSq (inventory.polynomial.eval reading.value) ≤ _
-      rw [zero, normSq_zero]
-      exact quarterRadius_nonneg (by decide) index
-    let located := inventory.locateSource observed residual.source 0 (by decide) bound
-    exact ⟨located.index, reading.equivalent.trans (residual.equivalent.trans located.equivalent)⟩
+    let located := inventory.locateExactPoint observed reading.value zero
+    exact ⟨located.1, reading.equivalent.trans located.2⟩
   | higher _ degree attached original site channelEq =>
     let candidate := (List.ofFn fun index : Fin factors.length => index).find? fun index =>
       decide ((factors.get index).entry.part.polynomial = context.focus.part.polynomial)
@@ -1387,7 +1367,7 @@ def PieceDeterminantInventory.locateCoherentSingularity {n : Nat} {piece : RawPi
       (CoherentEvaluation.evaluate_agrees inventory.polynomial parameter source agreement).symm.trans polynomialZero
     let scale := 2 * (evaluated.errorScale + 1)
     have nonnegative : 0 ≤ scale :=
-      mul_nonneg_direct (by decide) (add_nonneg evaluated.errorScale_nonneg (by decide))
+      mul_nonneg_direct (add_nonneg zero_le_one zero_le_one) (add_nonneg evaluated.errorScale_nonneg zero_le_one)
     have residual (index : Nat) : normSq (inventory.polynomial.eval (source.sample index)) ≤
         quarterRadius scale index := evaluated.geometric_zero_bound sourceZero index
     let located := inventory.locateSource observed source scale nonnegative residual

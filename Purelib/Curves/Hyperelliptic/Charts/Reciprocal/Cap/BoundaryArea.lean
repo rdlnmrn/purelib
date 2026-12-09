@@ -118,40 +118,174 @@ theorem floor_le (request : AreaRequest data totalTarget areaTarget floor)
   : floor ≤ request.index := request.comparison.floor_le
 
 set_option genInjectivity false in
+/-- Retained joined comparison, closing readings, endpoint connector and closed polygon for `Evaluation`. -/
+structure EvaluationReadings (request : AreaRequest data totalTarget areaTarget floor)
+    {capIndex : Nat} {box : Rational.Box} (sample : Primitives.Sample cap differential capIndex box) where
+  /-- The actual original joined comparison. -/
+  joined : PathCover.AreaRequest.Evaluation request.comparison sample
+  /-- The retained closing readings. -/
+  closing : List (Junction (totalTarget / 4))
+  /-- The actual endpoint-closing increment. -/
+  connector : Normalization.InverseRootPolynomial.Gaussian
+  /-- The literal flattened original connection followed by its connector. -/
+  polygon : Path.IncrementArea.Summary
+    ((joined.connections.map (fun block => block.1 :: block.2)).flatten ++ [connector])
+
+set_option genInjectivity false in
+/-- Closing-reading count, stage-index and connector laws for `Evaluation`. -/
+structure EvaluationClosingLaws (request : AreaRequest data totalTarget areaTarget floor)
+    {capIndex : Nat} {box : Rational.Box} (sample : Primitives.Sample cap differential capIndex box)
+    (readings : EvaluationReadings request sample) : Prop where
+  /-- There are no closing readings for an empty parent family and one otherwise. -/
+  closing_count : readings.closing.length = if data.covered.cache.parents = [] then 0 else 1
+  /-- Both original closing indices meet the retained joined stage. -/
+  closing_indices : ∀ item ∈ readings.closing,
+    item.comparison.leftIndex ≤ readings.joined.stage ∧ item.comparison.rightIndex ≤ readings.joined.stage
+  /-- The connector is the negative of the original joined total. -/
+  connector_eq : readings.connector = -readings.joined.chart.total
+  /-- The connector is the first endpoint minus the last endpoint. -/
+  connector_endpoints :
+    readings.connector = readings.joined.separated.fine.firstValue - readings.joined.separated.fine.lastValue
+  /-- The connector is exactly the sum of the retained closing readings. -/
+  connector_readings : readings.connector =
+    Gaussian.Norm.Sum.Basic.gaussianSum (readings.closing.map (fun item =>
+      item.source.first.sample readings.joined.stage - item.source.last.sample readings.joined.stage))
+  /-- The actual connector magnitude is below one quarter of the total target. -/
+  connector_small : Gaussian.Norm.Basic.normSq readings.connector < totalTarget / 4
+
+set_option genInjectivity false in
+/-- Closed-polygon total, area and accuracy laws for `Evaluation`. -/
+structure EvaluationPolygonLaws (request : AreaRequest data totalTarget areaTarget floor)
+    {capIndex : Nat} {box : Rational.Box} (sample : Primitives.Sample cap differential capIndex box)
+    (readings : EvaluationReadings request sample) : Prop where
+  /-- The retained polygon has total zero. -/
+  polygon_total : readings.polygon.total = 0
+  /-- Closing preserves the original joined path's area. -/
+  polygon_area : readings.polygon.area = readings.joined.chart.area
+  /-- The original comparison and closed polygon totals differ by less than the total target. -/
+  total_close : Gaussian.Norm.Basic.normSq (readings.polygon.total - readings.joined.right.total) < totalTarget
+  /-- Their actual areas differ by less than the independently retained area target. -/
+  area_close : Gaussian.Norm.Basic.normSq (readings.polygon.area - readings.joined.right.area) < areaTarget
+
+set_option genInjectivity false in
 /-- The actual joined comparison, retained closing readings and closed polygon.
 
 The endpoint connector closes the literal flattened path, preserves its area and retains separate total and area error
 bounds. -/
-structure Evaluation (request : AreaRequest data totalTarget areaTarget
-  floor)
-    {capIndex : Nat} {box : Rational.Box} (sample :
-      Primitives.Sample cap differential capIndex box) where
-  /-- The actual original joined comparison. -/ joined :
-    PathCover.AreaRequest.Evaluation request.comparison sample
-  /-- The retained closing readings. -/ closing : List (Junction (totalTarget / 4))
-  /-- There are no closing readings for an empty parent family and one otherwise. -/ closing_count : closing.length = if
-    data.covered.cache.parents = [] then 0 else 1
-  /-- Both original closing indices meet the retained joined stage. -/ closing_indices : ∀ item ∈ closing,
-    item.comparison.leftIndex ≤ joined.stage ∧ item.comparison.rightIndex ≤ joined.stage
-  /-- The actual endpoint-closing increment. -/ connector : Normalization.InverseRootPolynomial.Gaussian
-  /-- The connector is the negative of the original joined total. -/ connector_eq : connector = -joined.chart.total
-  /-- The connector is the first endpoint minus the last endpoint. -/ connector_endpoints : connector =
-    joined.separated.fine.firstValue - joined.separated.fine.lastValue
-  /-- The connector is exactly the sum of the retained closing readings. -/ connector_readings : connector =
-    Gaussian.Norm.Sum.Basic.gaussianSum (closing.map (fun item =>
-    item.source.first.sample joined.stage - item.source.last.sample joined.stage))
-  /-- The actual connector magnitude is below one quarter of the total target. -/ connector_small :
-    Gaussian.Norm.Basic.normSq connector < totalTarget / 4
-  /-- The literal flattened original connection followed by its connector. -/ polygon : Path.IncrementArea.Summary
-    ((joined.connections.map (fun block => block.1 :: block.2)).flatten ++ [connector])
-  /-- The retained polygon has total zero. -/ polygon_total : polygon.total = 0
-  /-- Closing preserves the original joined path's area. -/ polygon_area : polygon.area = joined.chart.area
-  /-- The original comparison and closed polygon totals differ by less than the total target. -/ total_close :
-    Gaussian.Norm.Basic.normSq (polygon.total - joined.right.total) < totalTarget
-  /-- Their actual areas differ by less than the independently retained area target. -/ area_close :
-    Gaussian.Norm.Basic.normSq (polygon.area - joined.right.area) < areaTarget
+structure Evaluation (request : AreaRequest data totalTarget areaTarget floor)
+    {capIndex : Nat} {box : Rational.Box} (sample : Primitives.Sample cap differential capIndex box) where
+  /-- The retained joined comparison, closing readings, connector and closed polygon. -/
+  readings : EvaluationReadings request sample
+  /-- The closing-reading and connector laws. -/
+  closingLaws : EvaluationClosingLaws request sample readings
+  /-- The closed-polygon total, area and accuracy laws. -/
+  polygonLaws : EvaluationPolygonLaws request sample readings
 
 constructive_injectivity Evaluation
+
+namespace Evaluation
+
+/-- The actual original joined comparison. -/
+abbrev joined {request : AreaRequest data totalTarget areaTarget floor}
+    {capIndex : Nat} {box : Rational.Box} {sample : Primitives.Sample cap differential capIndex box}
+    (evaluation : Evaluation request sample) :
+    PathCover.AreaRequest.Evaluation request.comparison sample :=
+  evaluation.readings.joined
+
+/-- The retained closing readings. -/
+abbrev closing {request : AreaRequest data totalTarget areaTarget floor}
+    {capIndex : Nat} {box : Rational.Box} {sample : Primitives.Sample cap differential capIndex box}
+    (evaluation : Evaluation request sample) : List (Junction (totalTarget / 4)) :=
+  evaluation.readings.closing
+
+/-- The actual endpoint-closing increment. -/
+abbrev connector {request : AreaRequest data totalTarget areaTarget floor}
+    {capIndex : Nat} {box : Rational.Box} {sample : Primitives.Sample cap differential capIndex box}
+    (evaluation : Evaluation request sample) : Normalization.InverseRootPolynomial.Gaussian :=
+  evaluation.readings.connector
+
+/-- The literal flattened original connection followed by its connector. -/
+abbrev polygon {request : AreaRequest data totalTarget areaTarget floor}
+    {capIndex : Nat} {box : Rational.Box} {sample : Primitives.Sample cap differential capIndex box}
+    (evaluation : Evaluation request sample) :
+    Path.IncrementArea.Summary
+      ((evaluation.joined.connections.map (fun block => block.1 :: block.2)).flatten ++ [evaluation.connector]) :=
+  evaluation.readings.polygon
+
+/-- There are no closing readings for an empty parent family and one otherwise. -/
+theorem closing_count {request : AreaRequest data totalTarget areaTarget floor}
+    {capIndex : Nat} {box : Rational.Box} {sample : Primitives.Sample cap differential capIndex box}
+    (evaluation : Evaluation request sample) :
+    evaluation.closing.length = if data.covered.cache.parents = [] then 0 else 1 :=
+  evaluation.closingLaws.closing_count
+
+/-- Both original closing indices meet the retained joined stage. -/
+theorem closing_indices {request : AreaRequest data totalTarget areaTarget floor}
+    {capIndex : Nat} {box : Rational.Box} {sample : Primitives.Sample cap differential capIndex box}
+    (evaluation : Evaluation request sample) :
+    ∀ item ∈ evaluation.closing,
+      item.comparison.leftIndex ≤ evaluation.joined.stage ∧ item.comparison.rightIndex ≤ evaluation.joined.stage :=
+  evaluation.closingLaws.closing_indices
+
+/-- The connector is the negative of the original joined total. -/
+theorem connector_eq {request : AreaRequest data totalTarget areaTarget floor}
+    {capIndex : Nat} {box : Rational.Box} {sample : Primitives.Sample cap differential capIndex box}
+    (evaluation : Evaluation request sample) :
+    evaluation.connector = -evaluation.joined.chart.total :=
+  evaluation.closingLaws.connector_eq
+
+/-- The connector is the first endpoint minus the last endpoint. -/
+theorem connector_endpoints {request : AreaRequest data totalTarget areaTarget floor}
+    {capIndex : Nat} {box : Rational.Box} {sample : Primitives.Sample cap differential capIndex box}
+    (evaluation : Evaluation request sample) :
+    evaluation.connector = evaluation.joined.separated.fine.firstValue - evaluation.joined.separated.fine.lastValue :=
+  evaluation.closingLaws.connector_endpoints
+
+/-- The connector is exactly the sum of the retained closing readings. -/
+theorem connector_readings {request : AreaRequest data totalTarget areaTarget floor}
+    {capIndex : Nat} {box : Rational.Box} {sample : Primitives.Sample cap differential capIndex box}
+    (evaluation : Evaluation request sample) :
+    evaluation.connector =
+      Gaussian.Norm.Sum.Basic.gaussianSum (evaluation.closing.map (fun item =>
+        item.source.first.sample evaluation.joined.stage - item.source.last.sample evaluation.joined.stage)) :=
+  evaluation.closingLaws.connector_readings
+
+/-- The actual connector magnitude is below one quarter of the total target. -/
+theorem connector_small {request : AreaRequest data totalTarget areaTarget floor}
+    {capIndex : Nat} {box : Rational.Box} {sample : Primitives.Sample cap differential capIndex box}
+    (evaluation : Evaluation request sample) :
+    Gaussian.Norm.Basic.normSq evaluation.connector < totalTarget / 4 :=
+  evaluation.closingLaws.connector_small
+
+/-- The retained polygon has total zero. -/
+theorem polygon_total {request : AreaRequest data totalTarget areaTarget floor}
+    {capIndex : Nat} {box : Rational.Box} {sample : Primitives.Sample cap differential capIndex box}
+    (evaluation : Evaluation request sample) :
+    evaluation.polygon.total = 0 :=
+  evaluation.polygonLaws.polygon_total
+
+/-- Closing preserves the original joined path's area. -/
+theorem polygon_area {request : AreaRequest data totalTarget areaTarget floor}
+    {capIndex : Nat} {box : Rational.Box} {sample : Primitives.Sample cap differential capIndex box}
+    (evaluation : Evaluation request sample) :
+    evaluation.polygon.area = evaluation.joined.chart.area :=
+  evaluation.polygonLaws.polygon_area
+
+/-- The original comparison and closed polygon totals differ by less than the total target. -/
+theorem total_close {request : AreaRequest data totalTarget areaTarget floor}
+    {capIndex : Nat} {box : Rational.Box} {sample : Primitives.Sample cap differential capIndex box}
+    (evaluation : Evaluation request sample) :
+    Gaussian.Norm.Basic.normSq (evaluation.polygon.total - evaluation.joined.right.total) < totalTarget :=
+  evaluation.polygonLaws.total_close
+
+/-- Their actual areas differ by less than the independently retained area target. -/
+theorem area_close {request : AreaRequest data totalTarget areaTarget floor}
+    {capIndex : Nat} {box : Rational.Box} {sample : Primitives.Sample cap differential capIndex box}
+    (evaluation : Evaluation request sample) :
+    Gaussian.Norm.Basic.normSq (evaluation.polygon.area - evaluation.joined.right.area) < areaTarget :=
+  evaluation.polygonLaws.area_close
+
+end Evaluation
 
 /-- Refine the original comparison once to the common junction and closing stage, then close its cached path with the
 retained endpoint connector. -/
@@ -202,11 +336,12 @@ retained endpoint connector. -/
     exact (congrArg Gaussian.Norm.Basic.normSq (show (0 : Normalization.InverseRootPolynomial.Gaussian) -
       joined.right.total =
       -joined.chart.total + (joined.chart.total - joined.right.total) by ring1)).trans_lt estimate
-  exact ⟨joined, closing.items, closing.count_eq,
-    (fun item member => let bounds := Junction.indices_le closing.items item member
-      ⟨bounds.1.trans (closing.stage_eq ▸ closingReady), bounds.2.trans (closing.stage_eq ▸ closingReady)⟩),
-    -joined.chart.total, rfl, connectorEq, connectorEq.trans (closing.value_eq fineLater stage firstReady), small,
-    polygon, rfl, rfl, totalClose, joined.area_close⟩
+  exact ⟨⟨joined, closing.items, -joined.chart.total, polygon⟩,
+    ⟨closing.count_eq,
+      (fun item member => let bounds := Junction.indices_le closing.items item member
+        ⟨bounds.1.trans (closing.stage_eq ▸ closingReady), bounds.2.trans (closing.stage_eq ▸ closingReady)⟩),
+      rfl, connectorEq, connectorEq.trans (closing.value_eq fineLater stage firstReady), small⟩,
+    ⟨rfl, rfl, totalClose, joined.area_close⟩⟩
 
 end AreaRequest
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Boundary

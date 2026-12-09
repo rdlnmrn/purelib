@@ -2,7 +2,7 @@ module
 
 public import Purelib.Algebra.Radical.BallValue
 public import Purelib.Algebra.Radical.CharPoly
-public import Purelib.Algebra.Radical.Continuation
+import Purelib.Algebra.Radical.Continuation
 public import Purelib.Algebra.Radical.Elimination
 public import Purelib.Algebra.Radical.Syntax
 public import Purelib.Data.Fin.Bijection.Derived
@@ -11,7 +11,7 @@ public import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Data.Rat.Fraction
 public import Purelib.Geometry.Rational.Box.Basic
-public import Purelib.Polynomial.Multivariate.Sparse
+import Purelib.Polynomial.Multivariate.Sparse
 public import Purelib.Polynomial.Vieta.Basic
 import Purelib.Algebra.Radical.RootTable
 import Purelib.Data.Fin.Bijection.Derived.Projection
@@ -867,45 +867,94 @@ private theorem out_step_le_sep16 {sepMin outDenMin lipA lipV numB denLip coeffS
         mul_le_mul_of_nonneg_left_direct (add_le_add_direct hT1 hT2) (by decide +kernel)
   _ = sepMin / 16 := h16
 
+set_option genInjectivity false in
+/-- Positive rational scale thresholds for root tracking along a subdivided Vieta loop. -/
+private structure TrackingScales where
+  /-- Uniform coefficient norm-squared bound (`≥ 1`). -/
+  aBound : Rational
+  /-- Tower exceptional-polynomial lower bound. -/
+  towerExcMin : Rational
+  /-- Output denominator lower bound. -/
+  outDenMin : Rational
+  /-- Residual characteristic-polynomial lowest-coefficient lower bound. -/
+  resCMin : Rational
+  /-- Minimum root separation squared. -/
+  sepMin : Rational
+  /-- Per-step vertical tower movement budget. -/
+  dvOut : Rational
+  /-- Per-step coefficient movement budget. -/
+  coeffStep : Rational
+
+set_option genInjectivity false in
+/-- Positivity and unit-floor witnesses for a `TrackingScales` configuration. -/
+private structure TrackingScalesPos (sc : TrackingScales) : Prop where
+  /-- `1 ≤ sc.aBound`. -/
+  aBound : 1 ≤ sc.aBound
+  /-- `0 < sc.towerExcMin`. -/
+  towerExcMin : 0 < sc.towerExcMin
+  /-- `0 < sc.outDenMin`. -/
+  outDenMin : 0 < sc.outDenMin
+  /-- `0 < sc.resCMin`. -/
+  resCMin : 0 < sc.resCMin
+  /-- `0 < sc.sepMin`. -/
+  sepMin : 0 < sc.sepMin
+  /-- `0 < sc.dvOut`. -/
+  dvOut : 0 < sc.dvOut
+  /-- `0 < sc.coeffStep`. -/
+  coeffStep : 0 < sc.coeffStep
+
+set_option genInjectivity false in
+/-- Step-size and Lipschitz-margin bounds ensuring one tower step tracks both residual zero status
+and the selected root index. -/
+private structure TrackingStepBounds {n h r : Nat} (T : IntegralTower n h r)
+    (outNum : AlgElem n r) (outDen : BasePoly n) (sc : TrackingScales) : Prop where
+  /-- Coefficient step fits the tower continuation requirement. -/
+  stepReq : sc.coeffStep ≤ stepReq T sc.aBound sc.towerExcMin sc.dvOut
+  /-- Vertical move fits the residual gap margin. -/
+  dvRes : sc.dvOut ≤ elemGap T (monicResidualElem T outNum outDen) sc.aBound sc.resCMin /
+    (4 * algElemLipV T (monicResidualElem T outNum outDen) sc.aBound)
+  /-- Coefficient move fits the residual gap margin. -/
+  csRes : sc.coeffStep ≤ elemGap T (monicResidualElem T outNum outDen) sc.aBound sc.resCMin /
+    (4 * algElemLipA T (monicResidualElem T outNum outDen) sc.aBound)
+  /-- Vertical move fits the output-branch separation margin. -/
+  dvOut : sc.dvOut ≤ (sc.sepMin * sc.outDenMin) / (128 * algElemLipV T outNum sc.aBound)
+  /-- Coefficient move fits the numerator output-branch separation margin. -/
+  csOut1 : sc.coeffStep ≤ (sc.sepMin * sc.outDenMin) / (128 * algElemLipA T outNum sc.aBound)
+  /-- Coefficient move fits the denominator output-branch separation margin. -/
+  csOut2 : sc.coeffStep ≤ (sc.sepMin * (sc.outDenMin * sc.outDenMin)) /
+    (64 * algElemBound T outNum sc.aBound * (lipschitzSqBound outDen sc.aBound + 1))
+
 /-- Single-step invariance of residual vanishing and continuous root tracking along one sub-step
 `w1 → w2` of a subdivided Vieta loop. -/
 private theorem step_tracks_root {n h r : Nat} (T : IntegralTower n h r) (hDeg : AllDegGeTwo T)
     (outNum : AlgElem n r) (outDen : BasePoly n)
-    {aBound towerExcMin outDenMin resCMin sepMin dvOut coeffStep : Rational}
-    (hAB : 1 ≤ aBound) (hTExc : 0 < towerExcMin) (hDenMin : 0 < outDenMin)
-    (hResCMin : 0 < resCMin) (hSep : 0 < sepMin) (hDv : 0 < dvOut) (hCS : 0 < coeffStep)
-    (hStepReq : coeffStep ≤ stepReq T aBound towerExcMin dvOut)
-    (hDvRes : dvOut ≤ elemGap T (monicResidualElem T outNum outDen) aBound resCMin /
-      (4 * algElemLipV T (monicResidualElem T outNum outDen) aBound))
-    (hCSRes : coeffStep ≤ elemGap T (monicResidualElem T outNum outDen) aBound resCMin /
-      (4 * algElemLipA T (monicResidualElem T outNum outDen) aBound))
-    (hDvOut : dvOut ≤ (sepMin * outDenMin) / (128 * algElemLipV T outNum aBound))
-    (hCSOut1 : coeffStep ≤ (sepMin * outDenMin) / (128 * algElemLipA T outNum aBound))
-    (hCSOut2 : coeffStep ≤ (sepMin * (outDenMin * outDenMin)) /
-      (64 * algElemBound T outNum aBound * (lipschitzSqBound outDen aBound + 1)))
+    {sc : TrackingScales} (hPos : TrackingScalesPos sc)
+    (hBounds : TrackingStepBounds T outNum outDen sc)
     {r1 r2 : Fin n → Canonical}
-    (ha1 : ∀ j, normSq (vietaCoeffs r1 j) ≤ aBound)
-    (ha2 : ∀ j, normSq (vietaCoeffs r2 j) ≤ aBound)
-    (hTGap1 : towerExcMin ≤ normSq ((integralTowerGapPoly T).eval (vietaCoeffs r1)))
-    (hTGap2 : towerExcMin ≤ normSq ((integralTowerGapPoly T).eval (vietaCoeffs r2)))
-    (hDen1 : outDenMin ≤ normSq (outDen.eval (vietaCoeffs r1)))
-    (hDen2 : outDenMin ≤ normSq (outDen.eval (vietaCoeffs r2)))
-    (hRC1 : resCMin ≤ normSq ((lowestTermDecomp (charPoly (mulMat T (monicResidualElem T outNum outDen)))
+    (ha1 : ∀ j, normSq (vietaCoeffs r1 j) ≤ sc.aBound)
+    (ha2 : ∀ j, normSq (vietaCoeffs r2 j) ≤ sc.aBound)
+    (hTGap1 : sc.towerExcMin ≤ normSq ((integralTowerGapPoly T).eval (vietaCoeffs r1)))
+    (hTGap2 : sc.towerExcMin ≤ normSq ((integralTowerGapPoly T).eval (vietaCoeffs r2)))
+    (hDen1 : sc.outDenMin ≤ normSq (outDen.eval (vietaCoeffs r1)))
+    (hDen2 : sc.outDenMin ≤ normSq (outDen.eval (vietaCoeffs r2)))
+    (hRC1 : sc.resCMin ≤ normSq ((lowestTermDecomp (charPoly (mulMat T (monicResidualElem T outNum outDen)))
       (charPoly_terms_ne_nil _ basePoly_one_ne_zero)).coeff.eval (vietaCoeffs r1)))
-    (hRC2 : resCMin ≤ normSq ((lowestTermDecomp (charPoly (mulMat T (monicResidualElem T outNum outDen)))
+    (hRC2 : sc.resCMin ≤ normSq ((lowestTermDecomp (charPoly (mulMat T (monicResidualElem T outNum outDen)))
       (charPoly_terms_ne_nil _ basePoly_one_ne_zero)).coeff.eval (vietaCoeffs r2)))
-    (hSep2 : ∀ i j : Fin n, i ≠ j → sepMin ≤ normSq (r2 i - r2 j))
-    (hAStep : ∀ j, normSq (vietaCoeffs r2 j - vietaCoeffs r1 j) ≤ coeffStep)
-    (hRStep : ∀ k, normSq (r2 k - r1 k) ≤ sepMin / 16)
+    (hSep2 : ∀ i j : Fin n, i ≠ j → sc.sepMin ≤ normSq (r2 i - r2 j))
+    (hAStep : ∀ j, normSq (vietaCoeffs r2 j - vietaCoeffs r1 j) ≤ sc.coeffStep)
+    (hRStep : ∀ k, normSq (r2 k - r1 k) ≤ sc.sepMin / 16)
     (v1 : Fin h → BallValue) (hVal1 : ValidIntegral ringEval T (vietaCoeffs r1) v1) :
     let resElem := monicResidualElem T outNum outDen
-    let s := stepTower T hDeg hAB hTExc hDv (vietaCoeffs r1) (vietaCoeffs r2)
-      ha1 ha2 hTGap1 hTGap2 (fun j => (hAStep j).trans hStepReq) v1 hVal1
+    let s := stepTower T hDeg hPos.aBound hPos.towerExcMin hPos.dvOut (vietaCoeffs r1) (vietaCoeffs r2)
+      ha1 ha2 hTGap1 hTGap2 (fun j => (hAStep j).trans hBounds.stepReq) v1 hVal1
     (IsZero (evalAlg ringEval T (vietaCoeffs r1) v1 resElem) ↔
       IsZero (evalAlg ringEval T (vietaCoeffs r2) s.val resElem)) ∧
     (IsZero (evalAlg ringEval T (vietaCoeffs r1) v1 resElem) →
       ∀ k : Fin n, ApproxEq (branchOutput T outNum outDen (vietaCoeffs r1) v1) (ofGaussian (r1 k)) →
         ApproxEq (branchOutput T outNum outDen (vietaCoeffs r2) s.val) (ofGaussian (r2 k))) := by
+  rcases sc with ⟨aBound, towerExcMin, outDenMin, resCMin, sepMin, dvOut, coeffStep⟩
+  rcases hPos with ⟨hAB, hTExc, hDenMin, hResCMin, hSep, hDv, hCS⟩
   intro resElem s
   let a1 := vietaCoeffs r1
   let a2 := vietaCoeffs r2
@@ -918,7 +967,7 @@ private theorem step_tracks_root {n h r : Nat} (T : IntegralTower n h r) (hDeg :
       (elemGap T resElem aBound resCMin / 2) :=
     BallValue.NormSqLe.mono hResDiff
       (res_step_lt_gap hResGapPos (one_le_algElemLipA T resElem aBound) (one_le_algElemLipV T resElem aBound)
-        hCSRes hDvRes)
+        hBounds.csRes hBounds.dvRes)
   have hHalfLtGap : elemGap T resElem aBound resCMin / 2 < elemGap T resElem aBound resCMin := by
     rw [div_eq_mul_inv_direct]
     calc elemGap T resElem aBound resCMin * (2 : Rational)⁻¹
@@ -976,7 +1025,7 @@ private theorem step_tracks_root {n h r : Nat} (T : IntegralTower n h r) (hDeg :
     exact BallValue.NormSqLe.mono hSum
       (out_step_le_sep16 hSep hDenMin (one_le_algElemLipA T outNum aBound) (one_le_algElemLipV T outNum aBound)
         (one_le_algElemBound T outNum aBound) (lipschitzSqBound_nonneg outDen (rat_nonneg_of_one_le hAB))
-        hCS.le hCSOut1 hDvOut hCSOut2)
+        hCS.le hBounds.csOut1 hBounds.dvOut hBounds.csOut2)
   have hClose : normSq (r2 k' - r2 k) ≤ sepMin / 4 := by
     have hSubEq : ApproxEq (add (sub (branchOutput T outNum outDen a2 s.val) (branchOutput T outNum outDen a1 v1))
         (sub (ofGaussian (r1 k)) (ofGaussian (r2 k)))) (ofGaussian (r2 k' - r2 k)) := by
@@ -1024,37 +1073,27 @@ private theorem step_tracks_root {n h r : Nat} (T : IntegralTower n h r) (hDeg :
 /-- Multi-step induction along a `w`-plane vertex chain tracking residual zero status and root index. -/
 private theorem chain_tracks_root {n h r : Nat} (T : IntegralTower n h r) (hDeg : AllDegGeTwo T)
     (outNum : AlgElem n r) (outDen : BasePoly n) (p : Fin n → Canonical) (perm : Bijection n n)
-    {aBound towerExcMin outDenMin resCMin sepMin dvOut coeffStep : Rational}
-    (hAB : 1 ≤ aBound) (hTExc : 0 < towerExcMin) (hDenMin : 0 < outDenMin)
-    (hResCMin : 0 < resCMin) (hSep : 0 < sepMin) (hDv : 0 < dvOut) (hCS : 0 < coeffStep)
-    (hStepReq : coeffStep ≤ stepReq T aBound towerExcMin dvOut)
-    (hDvRes : dvOut ≤ elemGap T (monicResidualElem T outNum outDen) aBound resCMin /
-      (4 * algElemLipV T (monicResidualElem T outNum outDen) aBound))
-    (hCSRes : coeffStep ≤ elemGap T (monicResidualElem T outNum outDen) aBound resCMin /
-      (4 * algElemLipA T (monicResidualElem T outNum outDen) aBound))
-    (hDvOut : dvOut ≤ (sepMin * outDenMin) / (128 * algElemLipV T outNum aBound))
-    (hCSOut1 : coeffStep ≤ (sepMin * outDenMin) / (128 * algElemLipA T outNum aBound))
-    (hCSOut2 : coeffStep ≤ (sepMin * (outDenMin * outDenMin)) /
-      (64 * algElemBound T outNum aBound * (lipschitzSqBound outDen aBound + 1)))
+    {sc : TrackingScales} (hPos : TrackingScalesPos sc)
+    (hBounds : TrackingStepBounds T outNum outDen sc)
     (w1 : Canonical) (rest : List Canonical)
-    (hA : ∀ w ∈ w1 :: rest, ∀ j, normSq (vietaCoeffs (rootAt p perm w) j) ≤ aBound)
-    (hTG : ∀ w ∈ w1 :: rest, towerExcMin ≤ normSq ((integralTowerGapPoly T).eval (vietaCoeffs (rootAt p perm w))))
-    (hDG : ∀ w ∈ w1 :: rest, outDenMin ≤ normSq (outDen.eval (vietaCoeffs (rootAt p perm w))))
-    (hRG : ∀ w ∈ w1 :: rest, resCMin ≤ normSq
+    (hA : ∀ w ∈ w1 :: rest, ∀ j, normSq (vietaCoeffs (rootAt p perm w) j) ≤ sc.aBound)
+    (hTG : ∀ w ∈ w1 :: rest, sc.towerExcMin ≤ normSq ((integralTowerGapPoly T).eval (vietaCoeffs (rootAt p perm w))))
+    (hDG : ∀ w ∈ w1 :: rest, sc.outDenMin ≤ normSq (outDen.eval (vietaCoeffs (rootAt p perm w))))
+    (hRG : ∀ w ∈ w1 :: rest, sc.resCMin ≤ normSq
       ((lowestTermDecomp (charPoly (mulMat T (monicResidualElem T outNum outDen)))
         (charPoly_terms_ne_nil _ basePoly_one_ne_zero)).coeff.eval (vietaCoeffs (rootAt p perm w))))
-    (hSepAll : ∀ w ∈ w1 :: rest, ∀ i j : Fin n, i ≠ j → sepMin ≤ normSq (rootAt p perm w i - rootAt p perm w j))
+    (hSepAll : ∀ w ∈ w1 :: rest, ∀ i j : Fin n, i ≠ j → sc.sepMin ≤ normSq (rootAt p perm w i - rootAt p perm w j))
     (hWSteps : AdjacentSteps (fun u1 u2 =>
-      (∀ j, normSq (vietaCoeffs (rootAt p perm u2) j - vietaCoeffs (rootAt p perm u1) j) ≤ coeffStep) ∧
-      (∀ k, normSq (rootAt p perm u2 k - rootAt p perm u1 k) ≤ sepMin / 16)) (w1 :: rest))
-    (hBList : ∀ a ∈ (w1 :: rest).map (fun w => vietaCoeffs (rootAt p perm w)), ∀ j, normSq (a j) ≤ aBound)
+      (∀ j, normSq (vietaCoeffs (rootAt p perm u2) j - vietaCoeffs (rootAt p perm u1) j) ≤ sc.coeffStep) ∧
+      (∀ k, normSq (rootAt p perm u2 k - rootAt p perm u1 k) ≤ sc.sepMin / 16)) (w1 :: rest))
+    (hBList : ∀ a ∈ (w1 :: rest).map (fun w => vietaCoeffs (rootAt p perm w)), ∀ j, normSq (a j) ≤ sc.aBound)
     (hGList : ∀ a ∈ (w1 :: rest).map (fun w => vietaCoeffs (rootAt p perm w)),
-      towerExcMin ≤ normSq ((integralTowerGapPoly T).eval a))
-    (hSList : AdjacentSteps (StepClose coeffStep) ((w1 :: rest).map (fun w => vietaCoeffs (rootAt p perm w))))
+      sc.towerExcMin ≤ normSq ((integralTowerGapPoly T).eval a))
+    (hSList : AdjacentSteps (StepClose sc.coeffStep) ((w1 :: rest).map (fun w => vietaCoeffs (rootAt p perm w))))
     (v1 : Fin h → BallValue) (hVal1 : ValidIntegral ringEval T (vietaCoeffs (rootAt p perm w1)) v1) :
     let resElem := monicResidualElem T outNum outDen
     let wEnd := (w1 :: rest).getLast (by intro he; cases he)
-    let tc := transportChain T hDeg hAB hTExc hDv hStepReq
+    let tc := transportChain T hDeg hPos.aBound hPos.towerExcMin hPos.dvOut hBounds.stepReq
       (vietaCoeffs (rootAt p perm w1)) (rest.map (fun w => vietaCoeffs (rootAt p perm w)))
       hBList hGList hSList v1 hVal1
     (IsZero (evalAlg ringEval T (vietaCoeffs (rootAt p perm w1)) v1 resElem) ↔
@@ -1064,18 +1103,21 @@ private theorem chain_tracks_root {n h r : Nat} (T : IntegralTower n h r) (hDeg 
           (ofGaussian (rootAt p perm w1 k)) →
         ApproxEq (branchOutput T outNum outDen (vietaCoeffs (rootAt p perm wEnd)) tc.val)
           (ofGaussian (rootAt p perm wEnd k))) := by
+  rcases sc with ⟨aBound, towerExcMin, outDenMin, resCMin, sepMin, dvOut, coeffStep⟩
+  rcases hPos with ⟨hAB, hTExc, hDenMin, hResCMin, hSep, hDv, hCS⟩
   induction rest generalizing w1 v1 with
   | nil =>
       intro resElem wEnd tc
-      have hTcEq : tc.val = v1 := transportChain_nil T hDeg hAB hTExc hDv hStepReq _ hBList hGList hSList v1 hVal1
+      have hTcEq : tc.val = v1 :=
+        transportChain_nil T hDeg hAB hTExc hDv hBounds.stepReq _ hBList hGList hSList v1 hVal1
       rw [hTcEq]
       exact ⟨Iff.rfl, fun _ _ hk => hk⟩
   | cons w2 tl ih =>
       intro resElem wEnd tc
       obtain ⟨⟨hAS1, hRS1⟩, hWRest⟩ := hWSteps
       obtain ⟨hS1, hSRest⟩ := hSList
-      have hStep1 := step_tracks_root T hDeg outNum outDen hAB hTExc hDenMin hResCMin hSep hDv hCS
-        hStepReq hDvRes hCSRes hDvOut hCSOut1 hCSOut2
+      have hStep1 := step_tracks_root T hDeg outNum outDen
+        ⟨hAB, hTExc, hDenMin, hResCMin, hSep, hDv, hCS⟩ hBounds
         (hA w1 (.head _)) (hA w2 (.tail _ (.head _)))
         (hTG w1 (.head _)) (hTG w2 (.tail _ (.head _)))
         (hDG w1 (.head _)) (hDG w2 (.tail _ (.head _)))
@@ -1084,18 +1126,18 @@ private theorem chain_tracks_root {n h r : Nat} (T : IntegralTower n h r) (hDeg 
       let s1 := stepTower T hDeg hAB hTExc hDv (vietaCoeffs (rootAt p perm w1)) (vietaCoeffs (rootAt p perm w2))
         (hA w1 (.head _)) (hA w2 (.tail _ (.head _)))
         (hTG w1 (.head _)) (hTG w2 (.tail _ (.head _)))
-        (fun j => (hAS1 j).trans hStepReq) v1 hVal1
-      have hTcEq : tc.val = (transportChain T hDeg hAB hTExc hDv hStepReq
+        (fun j => (hAS1 j).trans hBounds.stepReq) v1 hVal1
+      have hTcEq : tc.val = (transportChain T hDeg hAB hTExc hDv hBounds.stepReq
           (vietaCoeffs (rootAt p perm w2)) (tl.map (fun w => vietaCoeffs (rootAt p perm w)))
           (fun a ha => hBList a (.tail _ ha)) (fun a ha => hGList a (.tail _ ha))
           hSRest s1.val s1.property.1).val :=
-        transportChain_cons T hDeg hAB hTExc hDv hStepReq _ _ _ hBList hGList ⟨hS1, hSRest⟩ v1 hVal1
-      have hRec := ih w2
+        transportChain_cons T hDeg hAB hTExc hDv hBounds.stepReq _ _ _ hBList hGList ⟨hS1, hSRest⟩ v1 hVal1
+      have hRec := ih w2 s1.val s1.property.1
         (fun w hw => hA w (.tail _ hw)) (fun w hw => hTG w (.tail _ hw))
         (fun w hw => hDG w (.tail _ hw)) (fun w hw => hRG w (.tail _ hw))
         (fun w hw => hSepAll w (.tail _ hw)) hWRest
         (fun a ha => hBList a (.tail _ ha)) (fun a ha => hGList a (.tail _ ha))
-        hSRest s1.val s1.property.1
+        hSRest
       rw [hTcEq]
       refine ⟨hStep1.1.trans hRec.1, fun hZ1 k hk1 => ?_⟩
       exact hRec.2 (hStep1.1.mp hZ1) k (hStep1.2 hZ1 k hk1)
@@ -1559,11 +1601,12 @@ private theorem integral_tower_monodromy_obs_lifts {n h r m : Nat}
           have hPtEq : ∀ j, a0 j = vietaCoeffs (rootAt p (perms g) 0) j := fun j =>
             (vietaCoeffsRing_congr (rootAt_zero p (perms g)) j).symm
           exact validIntegral_congr_a T (tab.valid s) hPtEq
-        have hTrack := chain_tracks_root T hDeg outNum outDen p (perms g) hAB hTExcPos hDenMinPos hResCMinPos
-          hSepMinPos hDvPos hCSPos hStepReq
-          (Basic.min_le_left _ _) ((Basic.min_le_left cs1 cs2).trans (Basic.min_le_right _ _))
-          (Basic.min_le_right _ _) ((Basic.min_le_right cs1 cs2).trans (Basic.min_le_left _ _))
-          ((Basic.min_le_right cs1 cs2).trans (Basic.min_le_right _ _))
+        have hTrack := chain_tracks_root T hDeg outNum outDen p (perms g)
+          (sc := ⟨aBound, towerExcMin, outDenMin, resCMin, sepMin, dvOut, coeffStep⟩)
+          ⟨hAB, hTExcPos, hDenMinPos, hResCMinPos, hSepMinPos, hDvPos, hCSPos⟩
+          ⟨hStepReq, Basic.min_le_left _ _, (Basic.min_le_left cs1 cs2).trans (Basic.min_le_right _ _),
+            Basic.min_le_right _ _, (Basic.min_le_right cs1 cs2).trans (Basic.min_le_left _ _),
+            (Basic.min_le_right cs1 cs2).trans (Basic.min_le_right _ _)⟩
           0 wtl hA (fun w hw => (hFAll w hw).1) (fun w hw => (hFAll w hw).2.1) (fun w hw => (hFAll w hw).2.2)
           hSepAll hWSteps hBListV hGListV hSListV (tab.state s) hValAt0
         -- Compare `transportChain` along `mapVert g` vs `vietaCoeffs (rootAt p (perms g) _)`

@@ -214,31 +214,36 @@ public theorem original_crossings (entry : Fin 2) : (Programme.Cells.original en
 
 attribute [local irreducible] Programme.Cells.observations
 
-/-- The same original path, source spine and completed observation form one exact dependent cache tuple. -/
-@[expose] public def Input (entry : Fin 2) :=
-  (original : Realization (by decide : (0 : Rational) < 1)
-    (fun _ : Unit => turn (Programme.shifted.get entry)) (initial (Programme.shifted.get entry)) [()]) ×
-    (source : Realization.Sources original) × Realization.Sources.Observation original source 1 rfl
+set_option genInjectivity false in
+/-- The same original path, source spine and completed observation form one exact dependent cache structure. -/
+public structure Input (entry : Fin 2) where
+  /-- The retained original one-segment turning realization. -/
+  original : Realization (by decide : (0 : Rational) < 1)
+    (fun _ : Unit => turn (Programme.shifted.get entry)) (initial (Programme.shifted.get entry)) [()]
+  /-- The retained source spine over that realization. -/
+  source : Realization.Sources original
+  /-- The retained completed radial observation over that realization and source spine. -/
+  observation : Realization.Sources.Observation original source 1 rfl
 
 /-- Retain the missing path/spine wrappers once beside the same completed fourteen-table pointer. -/
 @[expose] public def inputs : DependentVector Input := .ofFn fun entry =>
   ⟨Programme.Cells.original entry, Programme.Cells.sourceSpine entry, Programme.Cells.observed entry⟩
 
 /-- The retained path is the exact original one-segment constructor over the same normalized segment. -/
-public theorem input_original (entry : Fin 2) : (inputs.get entry).1 = Programme.Cells.original entry :=
-  congrArg (fun actual : Input entry => actual.1) (DependentVector.ofFn_get _ entry)
+public theorem input_original (entry : Fin 2) : (inputs.get entry).original = Programme.Cells.original entry :=
+  congrArg (fun actual : Input entry => actual.original) (DependentVector.ofFn_get _ entry)
 
 /-- Read both complete supplied folds at the exact retained dependent observation owner. -/
-private def inputFolds (entry : Fin 2) (actual : Input entry) := actual.2.2.folds
+private def inputFolds (entry : Fin 2) (actual : Input entry) := actual.observation.summary.folds
 
 /-- Both retained whole folds remain those of the complete same original fourteen-table observation. -/
 private theorem input_folds (entry : Fin 2) : inputFolds entry (inputs.get entry) =
-    (Programme.Cells.observed entry).folds :=
+    (Programme.Cells.observed entry).summary.folds :=
   congrArg (inputFolds entry) (DependentVector.ofFn_get _ entry)
 
 /-- The same complete terminal tuple adopts only the exact retained path index. -/
 private def observedLasts : DependentVector fun entry : Fin 2 => Endpoint.Observation
-    Anchors.canonical Anchors.canonicalFolds (inputs.get entry).1.terminal := .ofFn fun entry =>
+    Anchors.canonical Anchors.canonicalFolds (inputs.get entry).original.terminal := .ofFn fun entry =>
   (lasts.get entry).cast (congrArg (fun actual => actual.terminal) (input_original entry)).symm
 
 /-- The retained terminal-path view keeps both complete original endpoint folds. -/
@@ -248,21 +253,22 @@ private theorem observedLast_fold (entry : Fin 2) : (observedLasts.get entry).fo
   exact Endpoint.Observation.cast_fold _ _
 
 /-- The canonical reading keeps both actual complete anchors and the same original independent shifted count. -/
-private abbrev Reading (entry : Fin 2) := Endpoint.Reading (Programme.Cells.observed entry).folds.1
+private abbrev Reading (entry : Fin 2) := Endpoint.Reading (Programme.Cells.observed entry).summary.folds.1
   (firsts.get (Programme.shifted.get entry)).fold.1 (lasts.get entry).fold.1
   Anchors.canonicalFolds.1 (scans.get (Programme.shifted.get entry)).traversal.crossings
 
 /-- Cache the genuine canonical controller over the same already completed radial tables and period observations. -/
 private def readings : DependentVector Reading := .ofFn fun entry =>
   let actual := inputs.get entry
-  actual.2.2.reading_ofFolds Anchors.canonical
+  actual.observation.reading_ofFolds Anchors.canonical
     Anchors.canonicalFolds Anchors.canonicalOutput_original rfl
     Anchors.canonicalHeads Anchors.canonicalHead_original
-    (firsts.get (Programme.shifted.get entry)) (observedLasts.get entry) (Programme.Cells.observed entry).folds.1
+    (firsts.get (Programme.shifted.get entry)) (observedLasts.get entry)
+    (Programme.Cells.observed entry).summary.folds.1
     (firsts.get (Programme.shifted.get entry)).fold.1 (lasts.get entry).fold.1
     (scans.get (Programme.shifted.get entry)).traversal.crossings
     (congrArg Prod.fst (input_folds entry)) rfl (congrArg Prod.fst (observedLast_fold entry))
-    (actual.2.2.crossings_eq.trans
+    (actual.observation.crossings_eq.trans
       ((congrArg (fun original => original.chain.crossings) (input_original entry)).trans (original_crossings entry)))
 
 /-- Each complete physical source reading keeps its original observation and the two actual existing endpoint folds. -/

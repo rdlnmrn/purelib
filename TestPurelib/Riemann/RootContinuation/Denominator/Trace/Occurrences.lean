@@ -36,13 +36,13 @@ variable {first middle last finish : ChamberFrame}
 /-- The exact second occurrence retains its supplied genuine original piece and complete remaining family. -/
 private abbrev secondPieces :=
   Pieces.cons (Trace.cons (source := middleRoot) lastRoot rest) rfl secondPiece tail
-    secondInspection secondComputed remaining
+    ⟨secondInspection, secondComputed⟩ remaining
 
 /-- The exact first occurrence retains the two actual ordered pieces and the same complete original tail. -/
 private abbrev firstPieces :=
   Pieces.cons (Trace.cons (source := source) middleRoot (Trace.cons (source := middleRoot) lastRoot rest)) rfl
     firstPiece (Trace.Interior.cons (Trace.cons (source := middleRoot) lastRoot rest) rfl secondPiece tail)
-    firstInspection firstComputed
+    ⟨firstInspection, firstComputed⟩
     (secondPieces secondPiece tail kind secondInspection secondComputed remaining)
 
 /-- Two unresolved original occurrences remain ordered beside every later unresolved occurrence.

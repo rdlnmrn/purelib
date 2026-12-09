@@ -96,7 +96,7 @@ private theorem coverage_prepare_eq_observe {polynomial : CoefficientPolynomial}
         let localized := observation.localizeLater epsilonPositive later order
         preparation.roots.nearby localized.selected.index (preparation.source.sample later)
           targetPositive radiusSmall localized.localized⟩ := by
-    rcases observation with ⟨_, thresholdEq, _, indexEq, _, _, _, _, _, _, _⟩
+    rcases observation with ⟨_, _, _, _, ⟨thresholdEq, indexEq, _, _, _, _, _⟩⟩
     cases thresholdEq
     cases indexEq
     rfl

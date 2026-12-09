@@ -199,18 +199,53 @@ private theorem collect_requests_nil
 
 end CommonSplit
 
+set_option genInjectivity false in
+/-- The retained original grid caches and ordered source endpoints for a common split. -/
+structure Originals (leftGeometry : Geometry leftColumns leftRows)
+    (rightGeometry : Geometry rightColumns rightRows) where
+  /-- The original left grid cuts. -/
+  left : GridCuts leftGeometry
+  /-- The original right grid cuts. -/
+  right : GridCuts rightGeometry
+  /-- The ordered first source endpoint. -/
+  firstEndpoint : Canonical
+  /-- The ordered last source endpoint. -/
+  lastEndpoint : Canonical
+
+set_option genInjectivity false in
+/-- Factory and length equalities for `CommonSplit`. -/
+structure CommonSplitLaws (originals : Originals leftGeometry rightGeometry)
+    (partition : AxisPartition 0 1 (commonParameters leftCuts rightCuts first last))
+    (children requests : List (CommonChild leftCuts rightCuts first last partition))
+    (count : Nat) : Prop where
+  /-- The complete original grid caches and ordered source endpoints remain unchanged. -/
+  originals_eq : originals = ⟨leftCuts, rightCuts, first, last⟩
+  /-- The retained partition is the whole original factory on the actual union crossing list. -/
+  partition_eq : partition = AxisPartition.build 0 1 (of_decide_eq_true rfl)
+    (commonParameters leftCuts rightCuts first last)
+  /-- The whole child list retains its original collection factory on the SAME partition cache. -/
+  children_eq : children = CommonSplit.collect (leftCuts := leftCuts) (rightCuts := rightCuts)
+    (first := first) (last := last) partition partition.intervals (fun _ member => member)
+  /-- The retained requests are exactly the unresolved outcomes in that SAME whole child list. -/
+  requests_eq : requests = CommonChild.requests children
+  /-- The retained count is the actual ordered child-list length. -/
+  count_eq : count = children.length
+
+set_option genInjectivity false in
 /-- Retain both old grids, the whole common partition, child/request factories and actual count. -/
-abbrev CommonSplit :=
-  {value : GridCuts leftGeometry × GridCuts rightGeometry × (Canonical × Canonical) //
-    value = (leftCuts, rightCuts, (first, last))} ×
-  (Σ partition : {value : AxisPartition 0 1 (commonParameters leftCuts rightCuts first last) //
-      value = AxisPartition.build 0 1 (of_decide_eq_true rfl) (commonParameters leftCuts rightCuts first last)},
-  Σ children : {value : List (CommonChild leftCuts rightCuts first last partition.val) //
-      value = CommonSplit.collect (leftCuts := leftCuts) (rightCuts := rightCuts)
-        (first := first) (last := last) partition.val partition.val.intervals (fun _ member => member)},
-  {value : List (CommonChild leftCuts rightCuts first last partition.val) //
-      value = CommonChild.requests children.val} ×
-  {value : Nat // value = children.val.length})
+structure CommonSplit where
+  /-- The complete original grid caches and ordered source endpoints. -/
+  originals : Originals leftGeometry rightGeometry
+  /-- The SAME retained union crossing partition. -/
+  partition : AxisPartition 0 1 (commonParameters leftCuts rightCuts first last)
+  /-- Every literal ordered child with its two original-grid outcomes. -/
+  children : List (CommonChild leftCuts rightCuts first last partition)
+  /-- The retained unresolved children, preserving all successful partial companion work. -/
+  requests : List (CommonChild leftCuts rightCuts first last partition)
+  /-- The actual common-child count without reusing an old one-grid ceiling. -/
+  count : Nat
+  /-- The factory and length equalities for the retained split caches. -/
+  laws : CommonSplitLaws leftCuts rightCuts first last originals partition children requests count
 
 namespace CommonSplit
 
@@ -225,40 +260,38 @@ def build : CommonSplit leftCuts rightCuts first last :=
     (first := first) (last := last) partition partition.intervals (fun _ member => member)
   let requests := CommonChild.requests children
   let count := children.length
-  (⟨(leftCuts, rightCuts, (first, last)), rfl⟩,
-    ⟨⟨partition, rfl⟩, ⟨children, rfl⟩, ⟨requests, rfl⟩, ⟨count, rfl⟩⟩)
+  ⟨⟨leftCuts, rightCuts, first, last⟩, partition, children, requests, count, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
 
-variable {leftCuts rightCuts first last} (split : CommonSplit leftCuts rightCuts first last)
-
-/-- Read the SAME retained union crossing partition. -/
-abbrev partition : AxisPartition 0 1 (commonParameters leftCuts rightCuts first last) := split.2.1.val
-
-/-- Read every literal ordered child with its two original-grid outcomes. -/
-abbrev children : List (CommonChild leftCuts rightCuts first last split.partition) := split.2.2.1.val
-
-/-- Read the retained unresolved children, preserving all successful partial companion work. -/
-abbrev requests : List (CommonChild leftCuts rightCuts first last split.partition) := split.2.2.2.1.val
-
-/-- Read the actual common-child count without reusing an old one-grid ceiling. -/
-abbrev count : Nat := split.2.2.2.2.val
+variable {leftCuts rightCuts first last}
 
 /-- The complete original grid caches and ordered source endpoints remain unchanged. -/
-theorem originals_eq : split.1.val = (leftCuts, rightCuts, (first, last)) := split.1.property
+theorem originals_eq (split : CommonSplit leftCuts rightCuts first last) :
+    split.originals = ⟨leftCuts, rightCuts, first, last⟩ :=
+  split.laws.originals_eq
 
 /-- The retained partition is the whole original factory on the actual union crossing list. -/
-theorem partition_eq : split.partition = AxisPartition.build 0 1 (of_decide_eq_true rfl)
-    (commonParameters leftCuts rightCuts first last) := split.2.1.property
+theorem partition_eq (split : CommonSplit leftCuts rightCuts first last) :
+    split.partition = AxisPartition.build 0 1 (of_decide_eq_true rfl)
+      (commonParameters leftCuts rightCuts first last) :=
+  split.laws.partition_eq
 
 /-- The whole child list retains its original collection factory on the SAME partition cache. -/
-theorem children_eq : split.children = collect (leftCuts := leftCuts) (rightCuts := rightCuts)
-    (first := first) (last := last) split.partition split.partition.intervals (fun _ member => member) :=
-  split.2.2.1.property
+theorem children_eq (split : CommonSplit leftCuts rightCuts first last) :
+    split.children = CommonSplit.collect (leftCuts := leftCuts) (rightCuts := rightCuts)
+      (first := first) (last := last) split.partition split.partition.intervals (fun _ member => member) :=
+  split.laws.children_eq
 
 /-- The retained requests are exactly the unresolved outcomes in that SAME whole child list. -/
-theorem requests_eq : split.requests = CommonChild.requests split.children := split.2.2.2.1.property
+theorem requests_eq (split : CommonSplit leftCuts rightCuts first last) :
+    split.requests = CommonChild.requests split.children :=
+  split.laws.requests_eq
 
 /-- The retained count is the actual ordered child-list length. -/
-theorem count_eq : split.count = split.children.length := split.2.2.2.2.property
+theorem count_eq (split : CommonSplit leftCuts rightCuts first last) :
+    split.count = split.children.length :=
+  split.laws.count_eq
+
+variable (split : CommonSplit leftCuts rightCuts first last)
 
 /-- Both original grids share the SAME ordered parameter intervals without identifying root occurrences. -/
 theorem intervals_eq : split.children.map (fun child => child.1.val) = split.partition.intervals := by

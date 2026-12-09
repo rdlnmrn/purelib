@@ -3,6 +3,7 @@ module
 public import Purelib.Geometry.Surfaces.Implicit.Curvature
 public import Purelib.Geometry.Surfaces.Implicit.Graph.GramEnclosure
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod.Quadrature
+public import Purelib.LinearAlgebra.Coordinates3.Rational.Enclosure
 import Purelib.Data.Rat.Interval.Arithmetic
 import Purelib.Data.Rat.Interval.Arithmetic.Reciprocal
 import Purelib.Data.Rat.Interval.Arithmetic.Square
@@ -19,19 +20,11 @@ open Fraction (Rational)
 open Fraction.Order
 open Interval (Bounds)
 open Interval.Arithmetic (constant add add_contains sub sub_contains mul mul_contains reciprocal reciprocal_contains)
-open Purelib.LinearAlgebra.Coordinates3 (Matrix3)
+open Purelib.LinearAlgebra.Coordinates3 (Matrix3 ContainsVector ContainsMatrix)
+open Purelib.LinearAlgebra.Coordinates3.Enclosure (adjugate adjugate_contains dot dot_contains
+  rowMul rowMul_contains quadrance quadrance_contains)
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
-
-/-- Each actual vector coordinate belongs to its corresponding retained interval. -/
-public abbrev ContainsVector (ranges : Vector3 Bounds) (value : Vector3 Rational) : Prop :=
-  ranges.t.Contains value.t ∧ ranges.r.Contains value.r ∧ ranges.s.Contains value.s
-
-/-- Each actual matrix entry belongs to its corresponding original entry interval. -/
-public abbrev ContainsMatrix (ranges : Matrix3 Bounds) (value : Matrix3 Rational) : Prop :=
-  ranges.tt.Contains value.tt ∧ ranges.tr.Contains value.tr ∧ ranges.ts.Contains value.ts ∧
-  ranges.rt.Contains value.rt ∧ ranges.rr.Contains value.rr ∧ ranges.rs.Contains value.rs ∧
-  ranges.st.Contains value.st ∧ ranges.sr.Contains value.sr ∧ ranges.ss.Contains value.ss
 
 set_option genInjectivity false in
 /-- Enclose the original signed curvature and induced Gram determinant using one ambient derivative box.
@@ -64,74 +57,6 @@ private theorem raiseLower_contains (range : Bounds) (floor : Rational) (belowUp
     {value : Rational} (inside : range.Contains value) (above : floor ≤ value) :
     (raiseLower range floor belowUpper).Contains value :=
   ⟨Basic.max_le inside.1 above, inside.2⟩
-
-/-- Enclose the direct signed determinant of two selected coefficient pairs. -/
-private def minor (a b c d : Bounds) : Bounds := sub (mul a b) (mul c d)
-
-/-- Each enclosed two-by-two minor carries the exact product signs. -/
-private theorem minor_contains {a b c d : Bounds} {x y z w : Rational}
-    (ha : a.Contains x) (hb : b.Contains y) (hc : c.Contains z) (hd : d.Contains w) :
-    (minor a b c d).Contains (x * y - z * w) :=
-  sub_contains (mul_contains a b ha hb) (mul_contains c d hc hd)
-
-/-- Enclose the exact nine signed minors of the original ambient adjugate. -/
-private def adjugate (ranges : Matrix3 Bounds) : Matrix3 Bounds :=
-  ⟨minor ranges.rr ranges.ss ranges.rs ranges.sr, minor ranges.ts ranges.sr ranges.tr ranges.ss,
-    minor ranges.tr ranges.rs ranges.ts ranges.rr, minor ranges.rs ranges.st ranges.rt ranges.ss,
-    minor ranges.tt ranges.ss ranges.ts ranges.st, minor ranges.ts ranges.rt ranges.tt ranges.rs,
-    minor ranges.rt ranges.sr ranges.rr ranges.st, minor ranges.tr ranges.st ranges.tt ranges.sr,
-    minor ranges.tt ranges.rr ranges.tr ranges.rt⟩
-
-/-- The ambient Hessian enclosure contains the exact original adjugate. -/
-private theorem adjugate_contains {ranges : Matrix3 Bounds} {value : Matrix3 Rational}
-    (inside : ContainsMatrix ranges value) : ContainsMatrix (adjugate ranges) value.adjugate := by
-  obtain ⟨tt, tr, ts, rt, rr, rs, st, sr, ss⟩ := inside
-  exact ⟨minor_contains rr ss rs sr, minor_contains ts sr tr ss, minor_contains tr rs ts rr,
-    minor_contains rs st rt ss, minor_contains tt ss ts st, minor_contains ts rt tt rs,
-    minor_contains rt sr rr st, minor_contains tr st tt sr, minor_contains tt rr tr rt⟩
-
-/-- Enclose the original signed three-coordinate dot product. -/
-private def dot (left right : Vector3 Bounds) : Bounds :=
-  add (add (mul left.t right.t) (mul left.r right.r)) (mul left.s right.s)
-
-/-- The interval dot product contains the original signed dot product. -/
-private theorem dot_contains {left right : Vector3 Bounds} {first last : Vector3 Rational}
-    (hfirst : ContainsVector left first) (hlast : ContainsVector right last) :
-    (dot left right).Contains (first.dot last) :=
-  add_contains _ _ (add_contains _ _ (mul_contains _ _ hfirst.1 hlast.1)
-    (mul_contains _ _ hfirst.2.1 hlast.2.1)) (mul_contains _ _ hfirst.2.2 hlast.2.2)
-
-/-- The right action of the original matrix on the gradient uses its three signed column pairings. -/
-private def rowMul (gradient : Vector3 Bounds) (matrix : Matrix3 Bounds) : Vector3 Bounds :=
-  ⟨dot gradient ⟨matrix.tt, matrix.rt, matrix.st⟩, dot gradient ⟨matrix.tr, matrix.rr, matrix.sr⟩,
-    dot gradient ⟨matrix.ts, matrix.rs, matrix.ss⟩⟩
-
-/-- Each component of the original row action lies in its computed column pairing interval. -/
-private theorem rowMul_contains {gradient : Vector3 Bounds} {matrix : Matrix3 Bounds}
-    {first : Vector3 Rational} {second : Matrix3 Rational}
-    (hfirst : ContainsVector gradient first) (hsecond : ContainsMatrix matrix second) :
-    ContainsVector (rowMul gradient matrix) (second.rowMul first) := by
-  obtain ⟨tt, tr, ts, rt, rr, rs, st, sr, ss⟩ := hsecond
-  exact ⟨dot_contains (right := ⟨matrix.tt, matrix.rt, matrix.st⟩)
-      (last := ⟨second.tt, second.rt, second.st⟩) hfirst ⟨tt, rt, st⟩,
-    dot_contains (right := ⟨matrix.tr, matrix.rr, matrix.sr⟩)
-      (last := ⟨second.tr, second.rr, second.sr⟩) hfirst ⟨tr, rr, sr⟩,
-    dot_contains (right := ⟨matrix.ts, matrix.rs, matrix.ss⟩)
-      (last := ⟨second.ts, second.rs, second.ss⟩) hfirst ⟨ts, rs, ss⟩⟩
-
-/-- The original gradient quadrance is the sum of its three squared coordinate readings. -/
-private def quadrance (range : Vector3 Bounds) : Bounds :=
-  add (add range.t.square range.r.square) range.s.square
-
-/-- The squared coordinate intervals contain the original gradient quadrance. -/
-private theorem quadrance_contains {range : Vector3 Bounds} {value : Vector3 Rational}
-    (inside : ContainsVector range value) : (quadrance range).Contains value.quadrance := by
-  have result := add_contains _ _ (add_contains _ _ (Bounds.square_contains inside.1)
-    (Bounds.square_contains inside.2.1)) (Bounds.square_contains inside.2.2)
-  refine ⟨result.1.trans_eq ?_, ?_⟩
-  · dsimp only [Vector3.quadrance, Vector3.dot]; ring1
-  · exact (show value.quadrance = value.t ^ 2 + value.r ^ 2 + value.s ^ 2 by
-      dsimp only [Vector3.quadrance, Vector3.dot]; ring1).trans_le result.2
 
 /-- The dependent squared gradient coordinate pays a floor on the ambient quadrance. -/
 private theorem pivot_le_quadrance (gradient : Vector3 Rational) : gradient.s ^ 2 ≤ gradient.quadrance := by

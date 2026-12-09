@@ -1,4 +1,5 @@
 module
+public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.ContactTube.FillConnector
 
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.ContactTube.FillTerminal
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Filling.Side

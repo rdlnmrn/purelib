@@ -21,6 +21,19 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open InteriorStep.Expression (Program)
 
 set_option genInjectivity false in
+/-- Once-computed expression programme paired with its exact defining equation for one interior piece. -/
+structure ComputedProgram {start middle : ChamberFrame} {step : ChamberOverlap start middle}
+    {index : start.Index} {source : Root start index} {target : Root middle (step.matching.forward index)}
+    (piece : InteriorStep step index source target) (expression : Checked.Expr 1)
+    (displayed : Canonical → Fin 2 → Ball) where
+  /-- The cached expression programme for `piece`. -/
+  program : Program piece expression
+  /-- The cached programme is the result of `InteriorStep.Expression.inspect piece expression displayed`. -/
+  computed : program = InteriorStep.Expression.inspect piece expression displayed
+
+constructive_injectivity ComputedProgram
+
+set_option genInjectivity false in
 /-- Actual common programmes for every occurrence of one exact original prepared trace.
 
 Each piece retains its complete original parent, computed expression result,
@@ -40,8 +53,7 @@ inductive Pieces (expression : Checked.Expr 1) (displayed : Canonical → Fin 2 
       (original : Trace (.cons step remaining) index source)
       (original_eq : original = Trace.cons (source := source) target rest)
       (piece : InteriorStep step index source target) (tail : Interior rest)
-      (program : Program piece expression)
-      (computed : program = InteriorStep.Expression.inspect piece expression displayed)
+      (cached : ComputedProgram piece expression displayed)
       (remaining : Pieces expression displayed tail) :
       Pieces expression displayed (.cons original original_eq piece tail)
 
@@ -63,7 +75,7 @@ constructive_injectivity Pieces
       let program := InteriorStep.Expression.inspect piece expression displayed
       let remaining := inspect tail expression displayed
       @Pieces.cons expression displayed start middle finish step path originalIndex source target rest
-        original same piece tail program rfl remaining)
+        original same piece tail ⟨program, rfl⟩ remaining)
     expression displayed
 termination_by structural family
 
@@ -75,8 +87,9 @@ namespace Pieces
     {source : Root start index} → {trace : Trace path index source} → {family : Interior trace} →
     Pieces expression displayed family → Type
   | _, _, _, _, _, _, _, .nil _ => PUnit
-  | _, _, _, _, _, _, _, .cons _ _ _ _ program _ remaining =>
-      { common : Bounds.Common program.balls expression // program.result = .prepared common } × Ready remaining
+  | _, _, _, _, _, _, _, .cons _ _ _ _ cached remaining =>
+      { common : Bounds.Common cached.program.balls expression //
+          cached.program.result = .prepared common } × Ready remaining
 
 /-- An exact structural occurrence whose computed common programme has an unresolved denominator condition. -/
 @[expose] def Missing {expression : Checked.Expr 1} {displayed : Canonical → Fin 2 → Ball} :
@@ -84,8 +97,9 @@ namespace Pieces
     {source : Root start index} → {trace : Trace path index source} → {family : Interior trace} →
     Pieces expression displayed family → Type
   | _, _, _, _, _, _, _, .nil _ => Empty
-  | _, _, _, _, _, _, _, .cons _ _ _ _ program _ remaining =>
-      { request : Bounds.Request program.balls expression // program.result = .requested request } ⊕
+  | _, _, _, _, _, _, _, .cons _ _ _ _ cached remaining =>
+      { request : Bounds.Request cached.program.balls expression //
+          cached.program.result = .requested request } ⊕
         Missing remaining
 
 /-- Enumerate every unresolved original trace occurrence from the same cached programmes in original order. -/
@@ -95,9 +109,9 @@ namespace Pieces
     (pieces : Pieces expression displayed family) : List pieces.Missing :=
   Pieces.casesOn (motive := fun {_ _ _ _ _ _ _} pieces => List pieces.Missing) pieces
     (fun {_ _} _ => [])
-    (fun {_ _ _ _ _ _ _ _ _} _ _ _ _ program _ remaining =>
+    (fun {_ _ _ _ _ _ _ _ _} _ _ _ _ cached remaining =>
       let tail := (missing remaining).map Sum.inr
-      match program.result.request with
+      match cached.program.result.request with
       | none => tail
       | some request => Sum.inl request :: tail)
 termination_by structural pieces
@@ -122,8 +136,8 @@ def read {expression : Checked.Expr 1} {displayed : Canonical → Fin 2 → Ball
     (pieces : Pieces expression displayed family) : pieces.Reading :=
   Pieces.casesOn (motive := fun {_ _ _ _ _ _ _} pieces => pieces.Reading) pieces
     (fun {_ _} _ => .ready PUnit.unit)
-    (fun {_ _ _ _ _ _ _ _ _} _ _ _ _ program _ remaining =>
-      match same : program.result with
+    (fun {_ _ _ _ _ _ _ _ _} _ _ _ _ cached remaining =>
+      match same : cached.program.result with
       | .requested request => .requested (.inl ⟨request, same⟩)
       | .prepared common =>
           match read remaining with
@@ -170,64 +184,62 @@ variable {expression : Checked.Expr 1} {displayed : Canonical → Fin 2 → Ball
 /-- The first unresolved programme preserves itself and every actual unresolved tail occurrence in order. -/
 private theorem missing_cons_requested_readback (request : Bounds.Request program.balls expression)
     (requested : program.result = .requested request) :
-    (Pieces.cons original same piece tail program computed restPrograms).missing =
+    (Pieces.cons original same piece tail ⟨program, computed⟩ restPrograms).missing =
       Sum.inl ⟨request, requested⟩ :: restPrograms.missing.map Sum.inr := by
-  change (match program.result.request with
-    | none => restPrograms.missing.map Sum.inr
-    | some first => Sum.inl first :: restPrograms.missing.map Sum.inr) = _
+  conv_lhs => unfold missing
+  dsimp only
   rewrite [Bounds.Outcome.request_of_requested requested]
   rfl
 
 /-- The first unresolved programme preserves itself and every actual unresolved tail occurrence in order. -/
 theorem missing_cons_requested (request : Bounds.Request program.balls expression)
     (requested : program.result = .requested request) :
-    (Pieces.cons original same piece tail program computed restPrograms).missing =
+    (Pieces.cons original same piece tail ⟨program, computed⟩ restPrograms).missing =
       Sum.inl ⟨request, requested⟩ :: restPrograms.missing.map Sum.inr :=
   missing_cons_requested_readback request requested
 
 /-- A positive first programme preserves every actual unresolved tail occurrence without re-inspection. -/
 private theorem missing_cons_prepared_readback (common : Bounds.Common program.balls expression)
     (prepared : program.result = .prepared common) :
-    (Pieces.cons original same piece tail program computed restPrograms).missing =
+    (Pieces.cons original same piece tail ⟨program, computed⟩ restPrograms).missing =
       restPrograms.missing.map Sum.inr := by
-  change (match program.result.request with
-    | none => restPrograms.missing.map Sum.inr
-    | some first => Sum.inl first :: restPrograms.missing.map Sum.inr) = _
+  conv_lhs => unfold missing
+  dsimp only
   rewrite [Bounds.Outcome.request_of_prepared prepared]
   rfl
 
 /-- A positive first programme preserves every actual unresolved tail occurrence without re-inspection. -/
 theorem missing_cons_prepared (common : Bounds.Common program.balls expression)
     (prepared : program.result = .prepared common) :
-    (Pieces.cons original same piece tail program computed restPrograms).missing =
+    (Pieces.cons original same piece tail ⟨program, computed⟩ restPrograms).missing =
       restPrograms.missing.map Sum.inr :=
   missing_cons_prepared_readback common prepared
 
 /-- Read the actual original first common programme from the complete retained positive decision. -/
 @[expose] def Ready.first
-    (ready : (Pieces.cons original same piece tail program computed restPrograms).Ready) :
+    (ready : (Pieces.cons original same piece tail ⟨program, computed⟩ restPrograms).Ready) :
     Bounds.Common program.balls expression := ready.1.val
 
 /-- The retained first common programme is the positive branch of the actual original computation. -/
 theorem Ready.first_result
-    (ready : (Pieces.cons original same piece tail program computed restPrograms).Ready) :
+    (ready : (Pieces.cons original same piece tail ⟨program, computed⟩ restPrograms).Ready) :
     program.result = .prepared ready.first := ready.1.property
 
 /-- Read complete positive programmes for the same actual original remaining trace. -/
 @[expose] def Ready.remaining
-    (ready : (Pieces.cons original same piece tail program computed restPrograms).Ready) :
+    (ready : (Pieces.cons original same piece tail ⟨program, computed⟩ restPrograms).Ready) :
     restPrograms.Ready := ready.2
 
 /-- Realize the exact first positive common programme on one actual retained same-parameter input. -/
 def Ready.realizeFirst
-    (ready : (Pieces.cons original same piece tail program computed restPrograms).Ready)
+    (ready : (Pieces.cons original same piece tail ⟨program, computed⟩ restPrograms).Ready)
     {time : Purelib.Data.Rat.Fraction.Rational} {inside : InteriorStep.Inside time}
     (input : program.Input time inside) (geometry : Bounds.Inputs program.balls input.admitted) :=
   ready.first.realize input.admitted geometry
 
 /-- Every actual parameter's first positive realization lies in the same stored bound at every index. -/
 theorem Ready.containsFirst
-    (ready : (Pieces.cons original same piece tail program computed restPrograms).Ready)
+    (ready : (Pieces.cons original same piece tail ⟨program, computed⟩ restPrograms).Ready)
     {time : Purelib.Data.Rat.Fraction.Rational} {inside : InteriorStep.Inside time}
     (input : program.Input time inside) (geometry : Bounds.Inputs program.balls input.admitted) (stage : Nat) :
     ready.first.ball.Contains ((ready.realizeFirst input geometry).value.enclosing.source.sample stage) :=

@@ -28,7 +28,7 @@ private def compareDensityProduct (grid : QuarterPeriod.Quadrature)
     {bound : Rational //
       Fraction.abs (lastWeight * grid.density lastDet - firstWeight * grid.density firstDet) ≤ bound} := by
   let upper := max firstDet lastDet
-  let period := grid.read upper
+  let period := grid.readFast upper
   let weightGap := Fraction.abs (lastWeight - firstWeight)
   let determinantGap := Fraction.abs (lastDet - firstDet)
   refine ⟨(weightGap * upper + Fraction.abs firstWeight * determinantGap) * period, ?_⟩
@@ -50,6 +50,7 @@ private def compareDensityProduct (grid : QuarterPeriod.Quadrature)
     (Arithmetic.mul_le_mul_of_nonneg_left_direct densityChange (Arithmetic.abs_nonneg_direct firstWeight))
   exact combined.trans_eq (by
     dsimp only [weightGap, determinantGap, period, upper, QuarterPeriod.Quadrature.density]
+    rw [grid.readFast_eq]
     ring1)
 
 namespace WeightedInput
@@ -129,18 +130,26 @@ public def comparePulledNormalQuarter (first last : WeightedInput) (grid : Quart
     {bound : Rational // Fraction.abs (lastArea * normalQuarter grid last.gradient last.hessian -
       firstArea * normalQuarter grid first.gradient first.hessian) ≤ bound} := by
   intro firstArea lastArea
-  let firstQuarter := normalQuarter grid first.gradient first.hessian
-  let lastQuarter := normalQuarter grid last.gradient last.hessian
+  let firstQuarter := gaussian first.gradient first.hessian * normalScale first.gradient *
+    grid.densityFast (normalParameter first.gradient)
   let variation := evaluatedNormalQuarterGap grid first.gradient last.gradient first.hessian last.hessian
     firstPositive lastPositive
   refine ⟨Fraction.abs lastArea * variation.val +
     Fraction.abs (lastArea - firstArea) * Fraction.abs firstQuarter, ?_⟩
-  change Fraction.abs (lastArea * lastQuarter - firstArea * firstQuarter) ≤ _
-  have split : lastArea * lastQuarter - firstArea * firstQuarter =
-      lastArea * (lastQuarter - firstQuarter) + (lastArea - firstArea) * firstQuarter := by ring1
+  have firstEq : firstQuarter = normalQuarter grid first.gradient first.hessian := by
+    dsimp only [firstQuarter]
+    rw [grid.densityFast_eq]
+    rfl
+  rw [firstEq]
+  let lastQuarter := normalQuarter grid last.gradient last.hessian
+  change Fraction.abs (lastArea * lastQuarter - firstArea * normalQuarter grid first.gradient first.hessian) ≤ _
+  have split : lastArea * lastQuarter - firstArea * normalQuarter grid first.gradient first.hessian =
+      lastArea * (lastQuarter - normalQuarter grid first.gradient first.hessian) +
+        (lastArea - firstArea) * normalQuarter grid first.gradient first.hessian := by ring1
   rw [split]
   apply (abs_add_le_direct _ _).trans
-  rw [abs_mul_direct lastArea (lastQuarter - firstQuarter), abs_mul_direct (lastArea - firstArea) firstQuarter]
+  rw [abs_mul_direct lastArea (lastQuarter - normalQuarter grid first.gradient first.hessian),
+    abs_mul_direct (lastArea - firstArea) (normalQuarter grid first.gradient first.hessian)]
   exact Arithmetic.add_le_add_direct
     (Arithmetic.mul_le_mul_of_nonneg_left_direct variation.property (Arithmetic.abs_nonneg_direct _))
     (Basic.le_refl _)

@@ -25,7 +25,7 @@ open Purelib.Approximation.Gaussian.Division
 open Purelib.Approximation.Gaussian.Equivalence
 open Purelib.Data.Gaussian
 open Purelib.LinearAlgebra.Matrix.Basic (IntegralMatrix)
-open Purelib.Riemann.Integration.LegendreModularMonodromy
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
   (fractionalRow fractionalDenominator fractionalNumerator fractionalLinear)
 
 variable {tau : CoherentNamed}
@@ -79,38 +79,83 @@ section
 attribute [local irreducible] InputSidecar RowChannel RowEvidence rowChannel
 
 set_option genInjectivity false in
-/-- Both original row sidecars, cached for one retained input and requested matrix. -/
-structure Rows (input : InputSidecar tau) (matrix : IntegralMatrix) where
-  /-- The complete original algebraic input. -/
-  source : InputSidecar tau
+/-- Original-input, matrix-request and row-construction laws for cached integral fractional rows. -/
+structure RowsLaws (input : InputSidecar tau) (matrix : IntegralMatrix)
+    (source : InputSidecar tau) (request : IntegralMatrix)
+    (denominator : RowChannel) (denominatorEvidence : RowEvidence denominator)
+    (numerator : RowChannel) (numeratorEvidence : RowEvidence numerator) : Prop where
   /-- The retained source is the original input. -/
   source_eq : source = input
-  /-- The complete original matrix request. -/
-  request : IntegralMatrix
   /-- The retained matrix is the original request. -/
   request_eq : request = matrix
-  /-- The actual retained denominator row channel. -/
-  denominator : RowChannel
   /-- The retained channel is the original requested denominator row. -/
   denominator_eq : denominator = rowChannel tau matrix 0
-  /-- The original algebraic evidence indexed by that exact retained channel. -/
-  denominatorEvidence : RowEvidence denominator
   /-- The retained evidence is constructed from the original input and request. -/
   denominatorEvidence_eq :
     Eq.ndrec (motive := fun channel : RowChannel => RowEvidence channel)
       denominatorEvidence denominator_eq = row input matrix 0
-  /-- The actual retained numerator row channel. -/
-  numerator : RowChannel
   /-- The retained channel is the original requested numerator row. -/
   numerator_eq : numerator = rowChannel tau matrix 1
-  /-- The original algebraic evidence indexed by that exact retained channel. -/
-  numeratorEvidence : RowEvidence numerator
   /-- The retained evidence is constructed from the original input and request. -/
   numeratorEvidence_eq :
     Eq.ndrec (motive := fun channel : RowChannel => RowEvidence channel)
       numeratorEvidence numerator_eq = row input matrix 1
 
+set_option genInjectivity false in
+/-- Both original row sidecars, cached for one retained input and requested matrix. -/
+structure Rows (input : InputSidecar tau) (matrix : IntegralMatrix) where
+  /-- The complete original algebraic input. -/
+  source : InputSidecar tau
+  /-- The complete original matrix request. -/
+  request : IntegralMatrix
+  /-- The actual retained denominator row channel. -/
+  denominator : RowChannel
+  /-- The original algebraic evidence indexed by that exact retained channel. -/
+  denominatorEvidence : RowEvidence denominator
+  /-- The actual retained numerator row channel. -/
+  numerator : RowChannel
+  /-- The original algebraic evidence indexed by that exact retained channel. -/
+  numeratorEvidence : RowEvidence numerator
+  /-- Original-input, matrix-request and row-construction laws for these cached rows. -/
+  laws : RowsLaws input matrix source request denominator denominatorEvidence numerator numeratorEvidence
+
 constructive_injectivity Rows
+
+namespace Rows
+
+/-- The retained source is the original input. -/
+theorem source_eq {input : InputSidecar tau} {matrix : IntegralMatrix} (rows : Rows input matrix) :
+    rows.source = input :=
+  rows.laws.source_eq
+
+/-- The retained matrix is the original request. -/
+theorem request_eq {input : InputSidecar tau} {matrix : IntegralMatrix} (rows : Rows input matrix) :
+    rows.request = matrix :=
+  rows.laws.request_eq
+
+/-- The retained channel is the original requested denominator row. -/
+theorem denominator_eq {input : InputSidecar tau} {matrix : IntegralMatrix} (rows : Rows input matrix) :
+    rows.denominator = rowChannel tau matrix 0 :=
+  rows.laws.denominator_eq
+
+/-- The retained evidence is constructed from the original input and request. -/
+theorem denominatorEvidence_eq {input : InputSidecar tau} {matrix : IntegralMatrix} (rows : Rows input matrix) :
+    Eq.ndrec (motive := fun channel : RowChannel => RowEvidence channel)
+      rows.denominatorEvidence rows.denominator_eq = row input matrix 0 :=
+  rows.laws.denominatorEvidence_eq
+
+/-- The retained channel is the original requested numerator row. -/
+theorem numerator_eq {input : InputSidecar tau} {matrix : IntegralMatrix} (rows : Rows input matrix) :
+    rows.numerator = rowChannel tau matrix 1 :=
+  rows.laws.numerator_eq
+
+/-- The retained evidence is constructed from the original input and request. -/
+theorem numeratorEvidence_eq {input : InputSidecar tau} {matrix : IntegralMatrix} (rows : Rows input matrix) :
+    Eq.ndrec (motive := fun channel : RowChannel => RowEvidence channel)
+      rows.numeratorEvidence rows.numerator_eq = row input matrix 1 :=
+  rows.laws.numeratorEvidence_eq
+
+end Rows
 
 end
 
@@ -121,8 +166,19 @@ end
   let numerator := rowChannel tau matrix 1
   let denominatorEvidence := rowAt input matrix 0 denominator rfl
   let numeratorEvidence := rowAt input matrix 1 numerator rfl
-  ⟨input, rfl, matrix, rfl, denominator, rfl, denominatorEvidence, rfl,
-    numerator, rfl, numeratorEvidence, rfl⟩
+  { source := input
+    request := matrix
+    denominator := denominator
+    denominatorEvidence := denominatorEvidence
+    numerator := numerator
+    numeratorEvidence := numeratorEvidence
+    laws :=
+      { source_eq := rfl
+        request_eq := rfl
+        denominator_eq := rfl
+        denominatorEvidence_eq := rfl
+        numerator_eq := rfl
+        numeratorEvidence_eq := rfl } }
 
 /-- Decide the actual cached denominator, retaining its exact zero or equivalent prepared presentation. -/
 @[expose, noinline, nospecialize] def Rows.decide {input : Sidecar tau} {matrix : IntegralMatrix}
@@ -189,50 +245,33 @@ theorem Rows.outputPrepared_eq_output {input : Sidecar tau} {matrix : IntegralMa
   cases prepared
   rfl
 
+section
+
+attribute [local irreducible] fractionalDenominator Rows.decide Rows.output Rows.toPreparation
+  Purelib.Approximation.Matrix.Operational.Integral.Basic.integralGeometricMatrix
+  Purelib.Approximation.Matrix.Operational.Integral.Basic.integralNamedMatrix
+
+set_option genInjectivity false in
 /-- A successful row cache and its actual action at the same prepared denominator. -/
-@[expose] def Head {input : Sidecar tau} {matrix : IntegralMatrix}
+structure Head {input : Sidecar tau} {matrix : IntegralMatrix}
     (rows : Rows input matrix) (preparation : Prepared.DenominatorPreparation (fractionalDenominator matrix tau)) :
-    Type 1 :=
-  Σ source : { value : Rows input matrix // value = rows },
-    Σ prepared : { value : Prepared (fractionalDenominator matrix tau) // source.val.decide = .prepared value },
-      { action : Action tau matrix preparation // action = source.val.output preparation ∧
-        preparation = source.val.toPreparation prepared.val prepared.property }
+    Type 1 where
+  /-- The exact retained original row cache of this successful head. -/
+  source : Rows input matrix
+  /-- The successful head retains the same supplied row cache. -/
+  source_eq : source = rows
+  /-- The exact equivalent denominator presentation computed by the retained rows. -/
+  prepared : Prepared (fractionalDenominator matrix tau)
+  /-- The retained denominator presentation is the actual decision of the same cached rows. -/
+  decision_eq : source.decide = .prepared prepared
+  /-- The actual retained output and sidecar of this successful head. -/
+  action : Action tau matrix preparation
+  /-- The retained action uses the same cached rows and original preparation. -/
+  action_eq : action = source.output preparation
+  /-- The original matrix preparation is the conversion of the same retained decision. -/
+  preparation_eq : preparation = source.toPreparation prepared decision_eq
 
-/-- Read the exact retained original row cache of a successful head. -/
-@[expose] def Head.source {input : Sidecar tau} {matrix : IntegralMatrix}
-    {rows : Rows input matrix} {preparation : Prepared.DenominatorPreparation (fractionalDenominator matrix tau)}
-    (head : Head rows preparation) : Rows input matrix := head.1.val
-
-/-- The successful head retains the same supplied row cache. -/
-theorem Head.source_eq {input : Sidecar tau} {matrix : IntegralMatrix}
-    {rows : Rows input matrix} {preparation : Prepared.DenominatorPreparation (fractionalDenominator matrix tau)}
-    (head : Head rows preparation) : head.source = rows := head.1.property
-
-/-- Read the exact equivalent denominator presentation computed by the retained rows. -/
-@[expose] def Head.prepared {input : Sidecar tau} {matrix : IntegralMatrix}
-    {rows : Rows input matrix} {preparation : Prepared.DenominatorPreparation (fractionalDenominator matrix tau)}
-    (head : Head rows preparation) : Prepared (fractionalDenominator matrix tau) := head.2.1.val
-
-/-- The retained denominator presentation is the actual decision of the same cached rows. -/
-theorem Head.decision_eq {input : Sidecar tau} {matrix : IntegralMatrix}
-    {rows : Rows input matrix} {preparation : Prepared.DenominatorPreparation (fractionalDenominator matrix tau)}
-    (head : Head rows preparation) : head.source.decide = .prepared head.prepared := head.2.1.property
-
-/-- Read the actual retained output and sidecar of a successful head. -/
-@[expose] def Head.action {input : Sidecar tau} {matrix : IntegralMatrix}
-    {rows : Rows input matrix} {preparation : Prepared.DenominatorPreparation (fractionalDenominator matrix tau)}
-    (head : Head rows preparation) : Action tau matrix preparation := head.2.2.val
-
-/-- The retained action uses the same cached rows and original preparation. -/
-theorem Head.action_eq {input : Sidecar tau} {matrix : IntegralMatrix}
-    {rows : Rows input matrix} {preparation : Prepared.DenominatorPreparation (fractionalDenominator matrix tau)}
-    (head : Head rows preparation) : head.action = head.source.output preparation := head.2.2.property.1
-
-/-- The original matrix preparation is the conversion of the same retained decision. -/
-theorem Head.preparation_eq {input : Sidecar tau} {matrix : IntegralMatrix}
-    {rows : Rows input matrix} {preparation : Prepared.DenominatorPreparation (fractionalDenominator matrix tau)}
-    (head : Head rows preparation) :
-    preparation = head.source.toPreparation head.prepared head.decision_eq := head.2.2.property.2
+end
 
 /-- A cached original row and the exact zero decision computed for its denominator. -/
 @[expose] def Obstruction {input : Sidecar tau} {matrix : IntegralMatrix}
@@ -274,8 +313,8 @@ the actual action using the same prepared denominator. -/
   | .prepared prepared =>
       let preparation := rows.toPreparation prepared computed
       let action := rows.outputPrepared prepared
-      exact .ok ⟨preparation, ⟨⟨rows, rfl⟩, ⟨⟨prepared, computed⟩,
-        ⟨action, ⟨rows.outputPrepared_eq_output prepared computed, rfl⟩⟩⟩⟩⟩
+      exact .ok ⟨preparation, ⟨rows, rfl, prepared, computed, action,
+        rows.outputPrepared_eq_output prepared computed, rfl⟩⟩
 
 end Purelib.Approximation.Gaussian.FractionalAction.Integral.Algebraic
 

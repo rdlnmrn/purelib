@@ -57,6 +57,16 @@ variable {within : segment.WithinAmbient}
     (time : Fraction.Rational) (inside : FixedRootBoxPath.Inside time) (query : UnitQuery completed time) : Prop :=
   query = completed.preparedUnit.read time inside
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  ClearSegment.pointAt
+  Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub Purelib.Data.Rat.Fraction.mul
+
+set_option genInjectivity false in
 /-- Actual original factor queries, reindexed complete Owners and one stored full product at a physical segment point.
 
 Whole query-factory identities preserve both completed preparation caches.
@@ -64,17 +74,31 @@ The Owner equations are the original parameter transports of those exact
 queries; Values retains their complete original certificate/product/coordinate
 caches. The underlying physical segment is never replaced by a chart witness.
 -/
-@[expose] def Reading (completed : Segment budgets segment within) (time : Fraction.Rational)
-    (inside : FixedRootBoxPath.Inside time) :=
-  Σ normalQuery : { query : NormalQuery completed time // NormalQueryCache completed time inside query },
-    Σ unitQuery : { query : UnitQuery completed time // UnitQueryCache completed time inside query },
-      Σ normal : { owner : SquareRootContinuationChain.Owner
-          (Clearance.normalizedRadicand site parameter (segment.pointAt time)) // owner =
-          Owner.Transport.castOwnerParameter (completed.normal_point time) normalQuery.val.owner },
-        Σ unit : { owner : SquareRootContinuationChain.Owner ((unitPolynomial site).eval (segment.pointAt time)) //
-            owner = Owner.Transport.castOwnerParameter (completed.unit_point time) unitQuery.val.owner },
-          { values : Values site parameter (segment.pointAt time) unit.val normal.val //
-              values = Values.build unit.val normal.val }
+structure Reading (completed : Segment budgets segment within) (time : Fraction.Rational)
+    (inside : FixedRootBoxPath.Inside time) where
+  /-- The identical entire original normalized trace query on the unchanged cached preparation. -/
+  normalQuery : NormalQuery completed time
+  /-- The actual normalized query retains its completed original preparation and exact requested-time identity. -/
+  normalQueryCache : NormalQueryCache completed time inside normalQuery
+  /-- The identical entire original cofactor trace query on its separate unchanged cached preparation. -/
+  unitQuery : UnitQuery completed time
+  /-- The actual cofactor query retains its completed original preparation and requested-time identity. -/
+  unitQueryCache : UnitQueryCache completed time inside unitQuery
+  /-- The reindexed complete original normalized Owner at the actual physical segment coordinate. -/
+  normal : SquareRootContinuationChain.Owner
+    (Clearance.normalizedRadicand site parameter (segment.pointAt time))
+  /-- The normalized Owner is only the original exact-parameter transport of the identical actual query Owner. -/
+  normal_eq : normal = Owner.Transport.castOwnerParameter (completed.normal_point time) normalQuery.owner
+  /-- The reindexed complete original cofactor Owner at that same physical coordinate. -/
+  unit : SquareRootContinuationChain.Owner ((unitPolynomial site).eval (segment.pointAt time))
+  /-- The cofactor Owner is only the original exact-parameter transport of its identical actual query Owner. -/
+  unit_eq : unit = Owner.Transport.castOwnerParameter (completed.unit_point time) unitQuery.owner
+  /-- The complete original certificate/product/coordinate cache constructed from those identical queried Owners. -/
+  values : Values site parameter (segment.pointAt time) unit normal
+  /-- The full product/cache is the original complete factory on those actual separately retained query Owners. -/
+  values_eq : values = Values.build unit normal
+
+end
 
 namespace Reading
 
@@ -92,8 +116,7 @@ private def ofCompleted (completed : Segment budgets segment within) (time : Fra
     (unit_eq : unit = Owner.Transport.castOwnerParameter (completed.unit_point time) unitQuery.owner)
     (values : Values site parameter (segment.pointAt time) unit normal)
     (values_eq : values = Values.build unit normal) : Reading completed time inside :=
-  ⟨⟨normalQuery, normalQuery_eq⟩,
-    ⟨⟨unitQuery, unitQuery_eq⟩, ⟨⟨normal, normal_eq⟩, ⟨⟨unit, unit_eq⟩, ⟨values, values_eq⟩⟩⟩⟩⟩
+  ⟨normalQuery, normalQuery_eq, unitQuery, unitQuery_eq, normal, normal_eq, unit, unit_eq, values, values_eq⟩
 
 /-- Query both retained original factors once and cache their actual Owners and full product. -/
 def build (completed : Segment budgets segment within) (time : Fraction.Rational)
@@ -117,49 +140,19 @@ def build (completed : Segment budgets segment within) (time : Fraction.Rational
 variable {completed : Segment budgets segment within} {time : Fraction.Rational}
 variable {inside : FixedRootBoxPath.Inside time}
 
-/-- Read the identical entire original normalized trace query on the unchanged cached preparation. -/
-@[expose] def normalQuery (reading : Reading completed time inside) : NormalQuery completed time := reading.1.val
-
-/-- Read the identical entire original cofactor trace query on its separate unchanged cached preparation. -/
-@[expose] def unitQuery (reading : Reading completed time inside) : UnitQuery completed time := reading.2.1.val
-
-/-- Read the reindexed complete original normalized Owner at the actual physical segment coordinate. -/
-@[expose] def normal (reading : Reading completed time inside) := reading.2.2.1.val
-
-/-- Read the reindexed complete original cofactor Owner at that same physical coordinate. -/
-@[expose] def unit (reading : Reading completed time inside) := reading.2.2.2.1.val
-
-/-- Read the complete original certificate/product/coordinate cache constructed from those identical queried Owners. -/
-@[expose] def values (reading : Reading completed time inside) :
-    Values site parameter (segment.pointAt time) reading.unit reading.normal := reading.2.2.2.2.val
-
 /-- The actual normalized query keeps the completed original preparation and exact requested-time identity. -/
 theorem normalQuery_eq (reading : Reading completed time inside) :
     reading.normalQuery = completed.preparedNormal.read time inside := by
-  have retained := reading.1.property
+  have retained := reading.normalQueryCache
   unfold NormalQueryCache at retained
   exact retained
 
 /-- The actual cofactor query keeps its completed original preparation and that same requested-time identity. -/
 theorem unitQuery_eq (reading : Reading completed time inside) :
     reading.unitQuery = completed.preparedUnit.read time inside := by
-  have retained := reading.2.1.property
+  have retained := reading.unitQueryCache
   unfold UnitQueryCache at retained
   exact retained
-
-/-- The normalized Owner is only the original exact-parameter transport of the identical actual query Owner. -/
-theorem normal_eq (reading : Reading completed time inside) : reading.normal =
-    Owner.Transport.castOwnerParameter (completed.normal_point time) reading.normalQuery.owner :=
-  reading.2.2.1.property
-
-/-- The cofactor Owner is only the original exact-parameter transport of its identical actual query Owner. -/
-theorem unit_eq (reading : Reading completed time inside) : reading.unit =
-    Owner.Transport.castOwnerParameter (completed.unit_point time) reading.unitQuery.owner :=
-  reading.2.2.2.1.property
-
-/-- The full product/cache is the original complete factory on those actual separately retained query Owners. -/
-theorem values_eq (reading : Reading completed time inside) :
-    reading.values = Values.build reading.unit reading.normal := reading.2.2.2.2.property
 
 /-- The actual normalized query Owner preserves refinement to the identical original source seed box. -/
 theorem normal_refines (reading : Reading completed time inside) :

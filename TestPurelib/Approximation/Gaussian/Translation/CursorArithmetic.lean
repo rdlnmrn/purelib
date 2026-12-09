@@ -139,12 +139,14 @@ private def checkCase (label : String) (leftChannel rightChannel : CoherentNamed
   let requestsLeft : List ChannelCursor.RequestStep := [⟨1 / 4, by decide, 1⟩, ⟨1 / 16, by decide, 2⟩]
   let requestsRight : List ChannelCursor.RequestStep := [⟨1 / 8, by decide, 2⟩]
   let result := ChannelCursor.compareSchedules left right law requestsLeft requestsRight
-  unless result.sourceLeft.cursor.machine.emitted.length = 1 && result.sourceRight.cursor.machine.emitted.length = 2 do
+  unless result.leftExecution.source.cursor.machine.emitted.length = 1 &&
+      result.rightExecution.source.cursor.machine.emitted.length = 2 do
     throw (IO.userError s!"{label}: discarded an original nonempty prefix")
-  unless result.outputLeft.cursor.machine.emitted.length = 4 && result.outputRight.cursor.machine.emitted.length = 4 do
+  unless result.leftExecution.output.cursor.machine.emitted.length = 4 &&
+      result.rightExecution.output.cursor.machine.emitted.length = 4 do
     throw (IO.userError s!"{label}: schedule failed to append the exact original requested bit counts")
-  unless ChannelCursor.scheduledBitCount result.requestsLeft = 3 &&
-      ChannelCursor.scheduledBitCount result.requestsRight = 2 do
+  unless ChannelCursor.scheduledBitCount result.leftExecution.requests = 3 &&
+      ChannelCursor.scheduledBitCount result.rightExecution.requests = 2 do
     throw (IO.userError s!"{label}: discarded the independently retained requests")
   let observed := result.observe 2 5 (1 / 16) (by decide)
   unless observed.comparison.leftIndex ≥ 2 && observed.comparison.rightIndex ≥ 5 do

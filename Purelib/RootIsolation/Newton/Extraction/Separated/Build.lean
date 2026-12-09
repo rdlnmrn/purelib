@@ -218,22 +218,25 @@ def extractSeparated
   exact
     { source := source
       radius := r
-      radius_eq := rfl
-      radiusPositive := radiusPositive
       newton := newton
-      displacementSmall := displacementSmall
-      taylorSmall := taylorSmall
+      sourceLaws :=
+        { sourceProtected := sourceProtected
+          radius_eq := rfl
+          radiusPositive := radiusPositive
+          displacementSmall := displacementSmall
+          taylorSmall := taylorSmall }
       box := target
-      box_eq := rfl
-      strictCurrent := targetStrict
-      refinesAmbient := targetRefinesAmbient
-      proper := Box.Square.Centered.centeredSquare_proper (Anchor.anchorNewtonCenter p
-        source.box)
-        radiusPositive
       clearance := targetClearance
-      clearance_bound := targetClearanceBound
-      rawWindingFour := windingFour
-      diagonalSq_le := targetDiagonal }
+      boxLaws :=
+        { box_eq := rfl
+          strictCurrent := targetStrict
+          refinesAmbient := targetRefinesAmbient
+          proper := Box.Square.Centered.centeredSquare_proper (Anchor.anchorNewtonCenter p
+            source.box)
+            radiusPositive
+          clearance_bound := targetClearanceBound
+          rawWindingFour := windingFour
+          diagonalSq_le := targetDiagonal } }
 end Purelib.RootIsolation.Newton.Extraction.Separated.Build
 
 end

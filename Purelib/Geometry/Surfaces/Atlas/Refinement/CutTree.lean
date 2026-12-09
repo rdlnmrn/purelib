@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Rational.Box.Polynomial.Integral.Subdivision.Boundary
 public import Purelib.Geometry.Surfaces.Atlas.Coverage
-public import Purelib.Integration.Partition.Unit.Chain
+import Purelib.Integration.Partition.Unit.Chain
 public import Purelib.Integration.Partition.Affine
 import Purelib.Geometry.Rational.Box.Subdivision.Sewing
 public import Purelib.Geometry.Surfaces.Atlas.Partition
@@ -34,14 +34,14 @@ variable {source : Canonical → Rational} {box : Box} {parent : CachedProgram}
 /-- Count every actual terminal occurrence in the original first-child, last-child order. -/
 @[expose] public def leafCount : {box : Box} → {parent : CachedProgram} → CutTree source box parent → Nat
   | _, _, .leaf _ => 1
-  | _, _, .split _ _ _ _ first last => first.leafCount + last.leafCount
+  | _, _, .split _ first last => first.leafCount + last.leafCount
 
 /-- Read the exact box and integration program at a bounded original terminal position. -/
 @[expose] public def leafAt :
     {box : Box} → {parent : CachedProgram} → (tree : CutTree source box parent) →
       Fin tree.leafCount → Box × CachedProgram
   | box, _, .leaf program, _ => (box, program)
-  | _, _, .split _ _ _ _ first last, position => addCases first.leafAt last.leafAt position
+  | _, _, .split _ first last, position => addCases first.leafAt last.leafAt position
 
 /-- Read a directed original side as bounded terminal occurrences in the actual cut tree.
 
@@ -53,8 +53,8 @@ two native boxes have equal coordinates.
     {box : Box} → {parent : CachedProgram} → (tree : CutTree source box parent) →
       (side : Fin 4) → List (Fin tree.leafCount × Fin 4)
   | _, _, .leaf _, side => [((0 : Fin 1), side)]
-  | _, _, .split cut _ _ _ first last, side =>
-    (cut.exterior side).flatMap fun piece =>
+  | _, _, .split detail first last, side =>
+    (detail.cut.exterior side).flatMap fun piece =>
       Fin.cases
         ((first.exteriorLeafSlots piece.2).map fun leaf => (Fin.castAdd last.leafCount leaf.1, leaf.2))
         (Fin.cases ((last.exteriorLeafSlots piece.2).map fun leaf =>
@@ -67,20 +67,20 @@ public theorem exteriorLeafSlots_support (tree : CutTree source box parent) (sid
   induction tree generalizing side with
   | leaf program =>
     exact ⟨congrArg Prod.snd (Membership.mem_singleton.mp member), SameSideSupport.refl _ _⟩
-  | split cut rootMeaning firstMeaning lastMeaning first last firstRead lastRead =>
+  | split detail first last firstRead lastRead =>
     let before := fun slot : Fin first.leafCount × Fin 4 => (Fin.castAdd last.leafCount slot.1, slot.2)
     let after := fun slot : Fin last.leafCount × Fin 4 => (Fin.natAdd first.leafCount slot.1, slot.2)
     let rows : Fin 2 × Fin 4 → List (Fin (first.leafCount + last.leafCount) × Fin 4) := fun piece =>
       Fin.cases ((first.exteriorLeafSlots piece.2).map before)
         (Fin.cases ((last.exteriorLeafSlots piece.2).map after) Fin.elim0) piece.1
     let native : Fin (first.leafCount + last.leafCount) → Box :=
-      fun slot => ((CutTree.split cut rootMeaning firstMeaning lastMeaning first last).leafAt slot).1
-    have held : leaf ∈ (cut.exterior side).flatMap rows := member
+      fun slot => ((CutTree.split detail first last).leafAt slot).1
+    have held : leaf ∈ (detail.cut.exterior side).flatMap rows := member
     obtain ⟨piece, root, inside⟩ := Flatten.mem_flatMap.mp held
-    have inherited := cut.exterior_sameSideSupport side piece root
-    have child : leaf.2 = piece.2 ∧ SameSideSupport (cut.child piece.1) (native leaf.1) piece.2 := by
+    have inherited := detail.cut.exterior_sameSideSupport side piece root
+    have child : leaf.2 = piece.2 ∧ SameSideSupport (detail.cut.child piece.1) (native leaf.1) piece.2 := by
       let goal := fun index => leaf ∈ rows (index, piece.2) →
-        leaf.2 = piece.2 ∧ SameSideSupport (cut.child index) (native leaf.1) piece.2
+        leaf.2 = piece.2 ∧ SameSideSupport (detail.cut.child index) (native leaf.1) piece.2
       have left : goal 0 := by
         intro found
         obtain ⟨slot, selected, exactLeaf⟩ := Map.mem_map.mp found
@@ -125,9 +125,9 @@ public theorem exteriorLeafSlots_pieces (tree : CutTree source box parent) (side
     (tree.exteriorLeafSlots side).map tree.exteriorLeafPiece = tree.exteriorPieces side := by
   induction tree generalizing side with
   | leaf program => rfl
-  | split cut rootMeaning firstMeaning lastMeaning first last firstRead lastRead =>
+  | split detail first last firstRead lastRead =>
     let read : Fin (first.leafCount + last.leafCount) × Fin 4 → Box × Fin 4 :=
-      (CutTree.split cut rootMeaning firstMeaning lastMeaning first last).exteriorLeafPiece
+      (CutTree.split detail first last).exteriorLeafPiece
     let before := fun slot : Fin first.leafCount × Fin 4 => (Fin.castAdd last.leafCount slot.1, slot.2)
     let after := fun slot : Fin last.leafCount × Fin 4 => (Fin.natAdd first.leafCount slot.1, slot.2)
     let rows : Fin 2 × Fin 4 → List (Fin (first.leafCount + last.leafCount) × Fin 4) := fun piece =>
@@ -156,8 +156,8 @@ public theorem exteriorLeafSlots_pieces (tree : CutTree source box parent) (side
       exact Fin.cases (motive := goal) left
         (Fin.cases (motive := fun index => goal index.succ) right (fun impossible => nomatch impossible)) piece.1
     calc
-      _ = ((cut.exterior side).flatMap rows).map read := rfl
-      _ = (cut.exterior side).flatMap (fun piece => (rows piece).map read) := map_rows read rows _
+      _ = ((detail.cut.exterior side).flatMap rows).map read := rfl
+      _ = (detail.cut.exterior side).flatMap (fun piece => (rows piece).map read) := map_rows read rows _
       _ = _ := Flatten.flatMap_congr_direct _ _ _ (fun piece _ => row piece)
 
 /-- The literal terminal slots preserve both full original endpoints and every native join. -/
@@ -264,14 +264,14 @@ public theorem leaf_refines (tree : CutTree source box parent) (slot : Fin tree.
     (tree.leafAt slot).1.Refines box := by
   induction tree with
   | leaf program => exact refines_refl _
-  | split cut _ _ _ first last firstHeld lastHeld =>
+  | split detail first last firstHeld lastHeld =>
     rcases addCases_split slot with ⟨index, rfl⟩ | ⟨index, rfl⟩
     · change (addCases first.leafAt last.leafAt (Fin.castAdd last.leafCount index)).1.Refines _
       rw [addCases_left]
-      exact (firstHeld index).trans (cut.child_refines 0)
+      exact (firstHeld index).trans (detail.cut.child_refines 0)
     · change (addCases first.leafAt last.leafAt (Fin.natAdd first.leafCount index)).1.Refines _
       rw [addCases_right]
-      exact (lastHeld index).trans (cut.child_refines 1)
+      exact (lastHeld index).trans (detail.cut.child_refines 1)
 
 /-- A point strictly inside a terminal box remains strictly inside its original ancestor. -/
 public theorem leaf_strict_parent (tree : CutTree source box parent) (slot : Fin tree.leafCount)
@@ -287,7 +287,7 @@ public theorem strict_leaf_unique (tree : CutTree source box parent) (first last
   induction tree with
   | leaf program =>
     exact (by decide +kernel : ∀ first last : Fin 1, first = last) first last
-  | split cut _ _ _ left right leftUnique rightUnique =>
+  | split detail left right leftUnique rightUnique =>
     rcases addCases_split first with ⟨firstInLeft, rfl⟩ | ⟨firstInRight, rfl⟩
     · change (addCases left.leafAt right.leafAt (Fin.castAdd right.leafCount firstInLeft)).1.StrictContains
         point at firstInside
@@ -300,7 +300,7 @@ public theorem strict_leaf_unique (tree : CutTree source box parent) (first last
       · change (addCases left.leafAt right.leafAt (Fin.natAdd left.leafCount lastInRight)).1.StrictContains
           point at lastInside
         rw [addCases_right] at lastInside
-        have same := cut.strict_index_unique point 0 1
+        have same := detail.cut.strict_index_unique point 0 1
           (left.leaf_strict_parent firstInLeft firstInside) (right.leaf_strict_parent lastInRight lastInside)
         exact ((show (0 : Fin 2) ≠ 1 by decide +kernel) same).elim
     · change (addCases left.leafAt right.leafAt (Fin.natAdd left.leafCount firstInRight)).1.StrictContains
@@ -310,7 +310,7 @@ public theorem strict_leaf_unique (tree : CutTree source box parent) (first last
       · change (addCases left.leafAt right.leafAt (Fin.castAdd right.leafCount lastInLeft)).1.StrictContains
           point at lastInside
         rw [addCases_left] at lastInside
-        have same := cut.strict_index_unique point 0 1
+        have same := detail.cut.strict_index_unique point 0 1
           (left.leaf_strict_parent lastInLeft lastInside) (right.leaf_strict_parent firstInRight firstInside)
         exact ((show (0 : Fin 2) ≠ 1 by decide +kernel) same).elim
       · change (addCases left.leafAt right.leafAt (Fin.natAdd left.leafCount lastInRight)).1.StrictContains
@@ -329,8 +329,8 @@ public def locate :
       (point : Canonical) → box.Contains point →
       {slot : Fin tree.leafCount // (tree.leafAt slot).1.Contains point}
   | _, _, .leaf _, _, inside => ⟨(0 : Fin 1), inside⟩
-  | _, _, .split cut _ _ _ first last, point, inside => by
-    let child := cut.locate point inside
+  | _, _, .split detail first last, point, inside => by
+    let child := detail.cut.locate point inside
     if zero : child.val = 0 then
       let selected := first.locate point (zero ▸ child.property)
       refine ⟨Fin.castAdd last.leafCount selected.val, ?_⟩

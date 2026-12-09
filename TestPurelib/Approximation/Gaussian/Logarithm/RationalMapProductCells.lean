@@ -1,5 +1,7 @@
 module
 
+import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
+
 import TestPurelib.Approximation.Gaussian.Logarithm.PolynomialPath
 import Purelib.RationalFunctions.Curve.Logarithm.Admission
 import Purelib.RationalFunctions.Curve.Logarithm.Product
@@ -41,7 +43,7 @@ import Purelib.Polynomial.Dense.Gaussian.Components
 import Purelib.Polynomial.Dense.Gaussian.Components.Differential
 import Purelib.Polynomial.Clearance.Pair.Enclosure
 import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored.Reanchor
-import Purelib.Approximation.Gaussian.Logarithm.Real.Progressive.Dyadic.LineCalibration
+import Purelib.RationalFunctions.Curve.Canonical.Line.Logarithm.Calibration
 import Purelib.Data.Vector.Dependent
 import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Tactic.Ring
@@ -178,20 +180,20 @@ private def squareSource : BranchAt square := BranchAt.onCurve source square 0 (
   rw [source_time, first_point, square_first])
 
 /-- The original factor endpoint is nonzero. -/
-private theorem factor_target_nonzero : curve.point target.1 ≠ 0 := by
+private theorem factor_target_nonzero : curve.point target.time ≠ 0 := by
   rw [target_time]
   exact (factor_domain 1 (by decide) (by decide)).2
 
 /-- The actual product endpoint is in the original target chart's reanchoring domain. -/
 private theorem square_target_denominator :
-    (curve.point target.1)⁻¹ * square.point 1 + 1 ≠ 0 := by
+    (curve.point target.time)⁻¹ * square.point 1 + 1 ≠ 0 := by
   rw [target_time, last_point, square_last]
   decide
 
 /-- The product endpoint's reduced coordinate lies in the genuine source disk. -/
 private theorem square_target_bound :
-    Norm.Basic.normSq (((curve.point target.1)⁻¹ * square.point 1 - 1) /
-      ((curve.point target.1)⁻¹ * square.point 1 + 1)) ≤ 1 / 9 := by
+    Norm.Basic.normSq (((curve.point target.time)⁻¹ * square.point 1 - 1) /
+      ((curve.point target.time)⁻¹ * square.point 1 + 1)) ≤ 1 / 9 := by
   rw [target_time, last_point, square_last]
   decide
 
@@ -201,15 +203,15 @@ private def squareTarget : BranchAt square := BranchAt.ofChart 1
     square_target_denominator square_target_bound)
 
 /-- The actual product branches retain the physical unit endpoints. -/
-example : squareSource.1 = 0 ∧ squareTarget.1 = 1 := ⟨rfl, rfl⟩
+example : squareSource.time = 0 ∧ squareTarget.time = 1 := ⟨rfl, rfl⟩
 
 /-- Cache the actual reduced coordinate of the reanchored product endpoint. -/
 private def squareReduced := Reconstruction.exactReducedValue (square.point 1) (BranchAt.chart squareTarget).chart
 
 /-- The actual continuation's reduced endpoint is one quarter. -/
 private theorem squareReduced_eq : squareReduced = (⟨1 / 4, 0⟩ : Canonical) := by
-  change ((curve.point target.1)⁻¹ * square.point 1 - 1) /
-    ((curve.point target.1)⁻¹ * square.point 1 + 1) = _
+  change ((curve.point target.time)⁻¹ * square.point 1 - 1) /
+    ((curve.point target.time)⁻¹ * square.point 1 + 1) = _
   rw [target_time, last_point, square_last]
   decide
 
@@ -335,9 +337,9 @@ private def squareEdge : PrimitiveEdge (BranchAt.output squareSource) (BranchAt.
   ⟨squareProgram, squareMeaning⟩
 
 /-- The actual product source covers the same literal unit parameter interval. -/
-private theorem square_parameterization : Parameterization map squareSource.1 squareTarget.1 := by
+private theorem square_parameterization : Parameterization map squareSource.time squareTarget.time := by
   have original := cell.property.1
-  change Parameterization (Cell.map cell) source.1 target.1 at original
+  change Parameterization (Cell.map cell) source.time target.time at original
   rw [cell_map, source_time, target_time] at original
   exact original
 
@@ -446,32 +448,32 @@ private theorem onlyIndex (index : Fin 1) : index = ⟨0, by decide⟩ := by
 /-- A single actual forward cell and its nonzero endpoint form an indexed word. -/
 private def oneWord {path : RationalCurve} (prepared : Turning.Prepared path 0 1)
     (first last : BranchAt path) (item : Cell prepared.differential first last)
-    (lastNonzero : path.point last.1 ≠ 0) : Word.Oriented prepared.differential first [last] :=
+    (lastNonzero : path.point last.time ≠ 0) : Word.Oriented prepared.differential first [last] :=
   .cons (Cell.Oriented.forward item) (.nil _ lastNonzero)
 
 /-- A forward unit word has the actual strict endpoint orientation at its one occurrence. -/
 private theorem oneStrict {path : RationalCurve} (prepared : Turning.Prepared path 0 1)
     (first last : BranchAt path) (item : Cell prepared.differential first last)
-    (lastNonzero : path.point last.1 ≠ 0) (firstTime : first.1 = 0) (lastTime : last.1 = 1)
+    (lastNonzero : path.point last.time ≠ 0) (firstTime : first.time = 0) (lastTime : last.time = 1)
     (index : Fin 1) (_different :
-      ((oneWord prepared first last item lastNonzero).sourceIndex index).1 ≠
-      ((oneWord prepared first last item lastNonzero).targetIndex index).1) :
+      ((oneWord prepared first last item lastNonzero).sourceIndex index).time ≠
+      ((oneWord prepared first last item lastNonzero).targetIndex index).time) :
     Cell.Oriented.Strict
       ((oneWord prepared first last item lastNonzero).step index) := by
   rw [onlyIndex index]
-  change first.1 < last.1
+  change first.time < last.time
   rw [firstTime, lastTime]
   decide
 
 /-- The original source of a unit word lies in the whole scan's retained interval. -/
 private theorem oneSourceInside {path : RationalCurve} (prepared : Turning.Prepared path 0 1)
     (first last : BranchAt path) (item : Cell prepared.differential first last)
-    (lastNonzero : path.point last.1 ≠ 0) (firstTime : first.1 = 0)
+    (lastNonzero : path.point last.time ≠ 0) (firstTime : first.time = 0)
     (whole : Winding.Comparison prepared.edge 1) (index : Fin 1) :
     whole.interval.Contains
-      ((oneWord prepared first last item lastNonzero).sourceIndex index).1 := by
+      ((oneWord prepared first last item lastNonzero).sourceIndex index).time := by
   rw [onlyIndex index]
-  change whole.interval.Contains first.1
+  change whole.interval.Contains first.time
   have start := whole.start_eq.trans prepared.edge_start
   rw [firstTime]
   exact ⟨start.le, start.symm.le.trans whole.interval.valid⟩
@@ -479,12 +481,12 @@ private theorem oneSourceInside {path : RationalCurve} (prepared : Turning.Prepa
 /-- The original target of a unit word lies in the whole scan's retained interval. -/
 private theorem oneTargetInside {path : RationalCurve} (prepared : Turning.Prepared path 0 1)
     (first last : BranchAt path) (item : Cell prepared.differential first last)
-    (lastNonzero : path.point last.1 ≠ 0) (lastTime : last.1 = 1)
+    (lastNonzero : path.point last.time ≠ 0) (lastTime : last.time = 1)
     (whole : Winding.Comparison prepared.edge 1) (index : Fin 1) :
     whole.interval.Contains
-      ((oneWord prepared first last item lastNonzero).targetIndex index).1 := by
+      ((oneWord prepared first last item lastNonzero).targetIndex index).time := by
   rw [onlyIndex index]
-  change whole.interval.Contains last.1
+  change whole.interval.Contains last.time
   have stop := whole.stop_eq.trans prepared.edge_stop
   rw [lastTime]
   exact ⟨whole.interval.valid.trans stop.le, stop.symm.le⟩
@@ -492,7 +494,7 @@ private theorem oneTargetInside {path : RationalCurve} (prepared : Turning.Prepa
 /-- Materialize the one original occurrence using its own whole scan and original cell. -/
 private def oneBank {path : RationalCurve} (prepared : Turning.Prepared path 0 1)
     (first last : BranchAt path) (item : Cell prepared.differential first last)
-    (lastNonzero : path.point last.1 ≠ 0) (firstTime : first.1 = 0) (lastTime : last.1 = 1)
+    (lastNonzero : path.point last.time ≠ 0) (firstTime : first.time = 0) (lastTime : last.time = 1)
     (whole : Winding.Comparison prepared.edge 1) :=
   Word.Oriented.restrictionBank prepared whole (oneWord prepared first last item lastNonzero)
     (oneStrict prepared first last item lastNonzero firstTime lastTime)
@@ -560,7 +562,7 @@ private theorem second_admission : Admission differential secondEdge.program map
 private def secondCell : Cell differential source target :=
   Cell.ofData differential source target (map, secondEdge) ⟨by
     have actual := cell.property.1
-    change Parameterization (Cell.map cell) source.1 target.1 at actual
+    change Parameterization (Cell.map cell) source.time target.time at actual
     rw [cell_map] at actual
     exact actual, second_admission⟩
 
@@ -661,15 +663,15 @@ private theorem scanInterval {leftCurve rightCurve : RationalCurve}
 
 /-- The original unit word begins at its prepared edge's initial time. -/
 private theorem oneFirst {path : RationalCurve} (prepared : Turning.Prepared path 0 1)
-    (first : BranchAt path) (firstTime : first.1 = 0) : first.1 = prepared.edge.start :=
+    (first : BranchAt path) (firstTime : first.time = 0) : first.time = prepared.edge.start :=
   firstTime.trans prepared.edge_start.symm
 
 /-- The original unit word ends at its prepared edge's terminal time. -/
 private theorem oneLast {path : RationalCurve} (prepared : Turning.Prepared path 0 1)
     (first last : BranchAt path) (item : Cell prepared.differential first last)
-    (lastNonzero : path.point last.1 ≠ 0) (lastTime : last.1 = 1) :
-    (Word.Oriented.terminal (oneWord prepared first last item lastNonzero)).1 = prepared.edge.stop := by
-  change last.1 = prepared.edge.stop
+    (lastNonzero : path.point last.time ≠ 0) (lastTime : last.time = 1) :
+    (Word.Oriented.terminal (oneWord prepared first last item lastNonzero)).time = prepared.edge.stop := by
+  change last.time = prepared.edge.stop
   exact lastTime.trans prepared.edge_stop.symm
 
 /-- The first original bank starts with the actual initial ray of its own scan. -/
@@ -1413,6 +1415,14 @@ private def factorChordSources := DependentVector.ofFn (fun index : Fin factorLe
     (Rational.Reciprocal.residual (factorChordExpression index).denominator
       (factorChordReciprocal index)) rfl rfl (factorChordBlock index) rfl)
 
+/-- Bundle the retained endpoint-chord core provenance for one factor leaf. -/
+private abbrev factorChordCore (index : Fin factorLeaves.length) :
+    Turning.Prepared.HalfPlaneChordCore (factorChords.source index) (factorChords.cell index) :=
+  ⟨⟨factorChords.first index, factorChords.last index, factorChords.curves index,
+      factorChords.preparations.get index, factorChords.pivots index, factorChords.minima index⟩,
+    ⟨factorChords.first_point index, factorChords.last_point index, factorLeafDefined index,
+      factorChords.curves_original index, factorChords.pivots_source index, factorChords.minima_source index⟩⟩
+
 /-- The original chord geometry proves its lower and upper norm bounds on the full unit segment. -/
 private theorem factorChordNormBounds (index : Fin factorLeaves.length) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
@@ -1420,21 +1430,13 @@ private theorem factorChordNormBounds (index : Fin factorLeaves.length) (time : 
         ((factorChords.preparations.get index).position 1 time).norm ∧
       ((factorChords.preparations.get index).position 1 time).norm ≤ factorChordCeiling index :=
   Turning.Prepared.quadratic_halfPlane_segment_norm (factorChords.source index) (factorChords.cell index)
-    (factorChords.first index) (factorChords.last index) (factorChords.first_point index)
-    (factorChords.last_point index) (factorLeafDefined index) (factorChords.curves index)
-    (factorChords.curves_original index) (factorChords.preparations.get index) (factorChords.pivots index)
-    (factorChords.pivots_source index) (factorChords.minima index) (factorChords.minima_source index)
-    1 (by decide) time lower upper
+    (factorChordCore index) 1 (by decide) time lower upper
 
 /-- The retained chord's strict source cell supplies a positive common radial floor. -/
 private theorem factorChordFloorPositive (index : Fin factorLeaves.length) :
     0 < min 1 (1 : Rational) * factorChords.minima index :=
   (Turning.Prepared.quadratic_halfPlane_segment_bounds (factorChords.source index) (factorChords.cell index)
-    (factorChords.first index) (factorChords.last index) (factorChords.first_point index)
-    (factorChords.last_point index) (factorLeafDefined index) (factorChords.curves index)
-    (factorChords.curves_original index) (factorChords.preparations.get index) (factorChords.pivots index)
-    (factorChords.pivots_source index) (factorChords.minima index) (factorChords.minima_source index)
-    1 (by decide) (factorChordExpression index) rfl (factorChordCeiling index) rfl
+    (factorChordCore index) 1 (by decide) (factorChordExpression index) rfl (factorChordCeiling index) rfl
     (factorChordNumerator index) rfl).1
 
 /-- Each chord retains the partition at its own original canonical radial cuts. -/
@@ -1515,26 +1517,26 @@ private theorem factorRadialOutputOriginal : factorRadialOutput = RefinementProg
 private def factorChordPrograms := vectorOfFn (fun index : Fin factorLeaves.length =>
   (factorChordSources.get index).program)
 
-/-- Each retained chord program is the original strict-leaf factory program.
+/-- Bundle the retained endpoint-chord norm and numerator bounds for one factor leaf. -/
+private abbrev factorChordBounds (index : Fin factorLeaves.length) :
+    Turning.Prepared.HalfPlaneChordBounds (factorChordCore index) :=
+  ⟨factorChordCeiling index, factorChords.unitQuadraticSource_ceiling index (factorChordCeiling index) rfl,
+    factorChordExpression index, rfl, factorChordNumerator index, rfl⟩
 
-The factory uses the same source leaf, endpoint chord and saved reciprocal,
-polynomial and contraction caches as the factor's chord source bank.
--/
+/-- Bundle the retained endpoint-chord reciprocal and contraction caches for one factor leaf. -/
+private abbrev factorChordCaches (index : Fin factorLeaves.length) :
+    Turning.Prepared.HalfPlaneChordReciprocal (factorChordBounds index) :=
+  ⟨⟨factorChordReciprocal index,
+      Rational.Basic.scale (factorChordReciprocal index) (factorChordExpression index).numerator,
+      Rational.Reciprocal.residual (factorChordExpression index).denominator (factorChordReciprocal index),
+      factorChordBlock index⟩,
+    ⟨rfl, rfl, rfl, by
+      change Contraction.block (min 1 (1 : Rational) * factorChords.minima index) _ = _
+      rw [min_self, Rat.Fraction.Field.one_mul]⟩⟩
+
 private theorem factorChordFactoryOriginal (index : Fin factorLeaves.length) :
     Turning.Prepared.segmentProgramOriginal (factorChords.source index) (factorChords.cell index)
-      (factorChords.first index) (factorChords.last index) (factorChords.first_point index)
-      (factorChords.last_point index) (factorLeafDefined index) (factorChords.curves index)
-      (factorChords.curves_original index) (factorChords.preparations.get index) (factorChords.pivots index)
-      (factorChords.pivots_source index) (factorChords.minima index) (factorChordCeiling index)
-      (factorChords.minima_source index)
-      (factorChords.unitQuadraticSource_ceiling index (factorChordCeiling index) rfl)
-      (factorChordExpression index) rfl (factorChordNumerator index) rfl (factorChordReciprocal index) rfl
-      (Rational.Basic.scale (factorChordReciprocal index) (factorChordExpression index).numerator)
-      (Rational.Reciprocal.residual (factorChordExpression index).denominator
-        (factorChordReciprocal index)) rfl rfl (factorChordBlock index)
-      (by
-        change Contraction.block (min 1 (1 : Rational) * factorChords.minima index) _ = _
-        rw [min_self, Rat.Fraction.Field.one_mul])
+      (factorChordCore index) (factorChordBounds index) (factorChordCaches index)
       (factorChordPrograms index) := by
   rw [show factorChordPrograms index = (factorChordSources.get index).program from vectorOfFn_apply _ index]
   rw [show factorChordSources.get index = _ from DependentVector.ofFn_get _ index]
@@ -1647,6 +1649,14 @@ private def secondChordSources := DependentVector.ofFn (fun index : Fin secondLe
     (Rational.Reciprocal.residual (secondChordExpression index).denominator
       (secondChordReciprocal index)) rfl rfl (secondChordBlock index) rfl)
 
+/-- Bundle the retained endpoint-chord core provenance for one second leaf. -/
+private abbrev secondChordCore (index : Fin secondLeaves.length) :
+    Turning.Prepared.HalfPlaneChordCore (secondChords.source index) (secondChords.cell index) :=
+  ⟨⟨secondChords.first index, secondChords.last index, secondChords.curves index,
+      secondChords.preparations.get index, secondChords.pivots index, secondChords.minima index⟩,
+    ⟨secondChords.first_point index, secondChords.last_point index, secondLeafDefined index,
+      secondChords.curves_original index, secondChords.pivots_source index, secondChords.minima_source index⟩⟩
+
 /-- The original chord geometry proves its lower and upper norm bounds on the full unit segment. -/
 private theorem secondChordNormBounds (index : Fin secondLeaves.length) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
@@ -1654,21 +1664,13 @@ private theorem secondChordNormBounds (index : Fin secondLeaves.length) (time : 
         ((secondChords.preparations.get index).position 1 time).norm ∧
       ((secondChords.preparations.get index).position 1 time).norm ≤ secondChordCeiling index :=
   Turning.Prepared.quadratic_halfPlane_segment_norm (secondChords.source index) (secondChords.cell index)
-    (secondChords.first index) (secondChords.last index) (secondChords.first_point index)
-    (secondChords.last_point index) (secondLeafDefined index) (secondChords.curves index)
-    (secondChords.curves_original index) (secondChords.preparations.get index) (secondChords.pivots index)
-    (secondChords.pivots_source index) (secondChords.minima index) (secondChords.minima_source index)
-    1 (by decide) time lower upper
+    (secondChordCore index) 1 (by decide) time lower upper
 
 /-- The retained chord's strict source cell supplies a positive common radial floor. -/
 private theorem secondChordFloorPositive (index : Fin secondLeaves.length) :
     0 < min 1 (1 : Rational) * secondChords.minima index :=
   (Turning.Prepared.quadratic_halfPlane_segment_bounds (secondChords.source index) (secondChords.cell index)
-    (secondChords.first index) (secondChords.last index) (secondChords.first_point index)
-    (secondChords.last_point index) (secondLeafDefined index) (secondChords.curves index)
-    (secondChords.curves_original index) (secondChords.preparations.get index) (secondChords.pivots index)
-    (secondChords.pivots_source index) (secondChords.minima index) (secondChords.minima_source index)
-    1 (by decide) (secondChordExpression index) rfl (secondChordCeiling index) rfl
+    (secondChordCore index) 1 (by decide) (secondChordExpression index) rfl (secondChordCeiling index) rfl
     (secondChordNumerator index) rfl).1
 
 /-- Each chord retains the partition at its own original canonical radial cuts. -/
@@ -1749,26 +1751,26 @@ private theorem secondRadialOutputOriginal : secondRadialOutput = RefinementProg
 private def secondChordPrograms := vectorOfFn (fun index : Fin secondLeaves.length =>
   (secondChordSources.get index).program)
 
-/-- Each retained chord program is the original strict-leaf factory program.
+/-- Bundle the retained endpoint-chord norm and numerator bounds for one second leaf. -/
+private abbrev secondChordBounds (index : Fin secondLeaves.length) :
+    Turning.Prepared.HalfPlaneChordBounds (secondChordCore index) :=
+  ⟨secondChordCeiling index, secondChords.unitQuadraticSource_ceiling index (secondChordCeiling index) rfl,
+    secondChordExpression index, rfl, secondChordNumerator index, rfl⟩
 
-The factory uses the same source leaf, endpoint chord and saved reciprocal,
-polynomial and contraction caches as the second scan's chord source bank.
--/
+/-- Bundle the retained endpoint-chord reciprocal and contraction caches for one second leaf. -/
+private abbrev secondChordCaches (index : Fin secondLeaves.length) :
+    Turning.Prepared.HalfPlaneChordReciprocal (secondChordBounds index) :=
+  ⟨⟨secondChordReciprocal index,
+      Rational.Basic.scale (secondChordReciprocal index) (secondChordExpression index).numerator,
+      Rational.Reciprocal.residual (secondChordExpression index).denominator (secondChordReciprocal index),
+      secondChordBlock index⟩,
+    ⟨rfl, rfl, rfl, by
+      change Contraction.block (min 1 (1 : Rational) * secondChords.minima index) _ = _
+      rw [min_self, Rat.Fraction.Field.one_mul]⟩⟩
+
 private theorem secondChordFactoryOriginal (index : Fin secondLeaves.length) :
     Turning.Prepared.segmentProgramOriginal (secondChords.source index) (secondChords.cell index)
-      (secondChords.first index) (secondChords.last index) (secondChords.first_point index)
-      (secondChords.last_point index) (secondLeafDefined index) (secondChords.curves index)
-      (secondChords.curves_original index) (secondChords.preparations.get index) (secondChords.pivots index)
-      (secondChords.pivots_source index) (secondChords.minima index) (secondChordCeiling index)
-      (secondChords.minima_source index)
-      (secondChords.unitQuadraticSource_ceiling index (secondChordCeiling index) rfl)
-      (secondChordExpression index) rfl (secondChordNumerator index) rfl (secondChordReciprocal index) rfl
-      (Rational.Basic.scale (secondChordReciprocal index) (secondChordExpression index).numerator)
-      (Rational.Reciprocal.residual (secondChordExpression index).denominator
-        (secondChordReciprocal index)) rfl rfl (secondChordBlock index)
-      (by
-        change Contraction.block (min 1 (1 : Rational) * secondChords.minima index) _ = _
-        rw [min_self, Rat.Fraction.Field.one_mul])
+      (secondChordCore index) (secondChordBounds index) (secondChordCaches index)
       (secondChordPrograms index) := by
   rw [show secondChordPrograms index = (secondChordSources.get index).program from vectorOfFn_apply _ index]
   rw [show secondChordSources.get index = _ from DependentVector.ofFn_get _ index]
@@ -1881,6 +1883,14 @@ private def squareChordSources := DependentVector.ofFn (fun index : Fin squareLe
     (Rational.Reciprocal.residual (squareChordExpression index).denominator
       (squareChordReciprocal index)) rfl rfl (squareChordBlock index) rfl)
 
+/-- Bundle the retained endpoint-chord core provenance for one square leaf. -/
+private abbrev squareChordCore (index : Fin squareLeaves.length) :
+    Turning.Prepared.HalfPlaneChordCore (squareChords.source index) (squareChords.cell index) :=
+  ⟨⟨squareChords.first index, squareChords.last index, squareChords.curves index,
+      squareChords.preparations.get index, squareChords.pivots index, squareChords.minima index⟩,
+    ⟨squareChords.first_point index, squareChords.last_point index, squareLeafDefined index,
+      squareChords.curves_original index, squareChords.pivots_source index, squareChords.minima_source index⟩⟩
+
 /-- The original chord geometry proves its lower and upper norm bounds on the full unit segment. -/
 private theorem squareChordNormBounds (index : Fin squareLeaves.length) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
@@ -1888,21 +1898,13 @@ private theorem squareChordNormBounds (index : Fin squareLeaves.length) (time : 
         ((squareChords.preparations.get index).position 1 time).norm ∧
       ((squareChords.preparations.get index).position 1 time).norm ≤ squareChordCeiling index :=
   Turning.Prepared.quadratic_halfPlane_segment_norm (squareChords.source index) (squareChords.cell index)
-    (squareChords.first index) (squareChords.last index) (squareChords.first_point index)
-    (squareChords.last_point index) (squareLeafDefined index) (squareChords.curves index)
-    (squareChords.curves_original index) (squareChords.preparations.get index) (squareChords.pivots index)
-    (squareChords.pivots_source index) (squareChords.minima index) (squareChords.minima_source index)
-    1 (by decide) time lower upper
+    (squareChordCore index) 1 (by decide) time lower upper
 
 /-- The retained chord's strict source cell supplies a positive common radial floor. -/
 private theorem squareChordFloorPositive (index : Fin squareLeaves.length) :
     0 < min 1 (1 : Rational) * squareChords.minima index :=
   (Turning.Prepared.quadratic_halfPlane_segment_bounds (squareChords.source index) (squareChords.cell index)
-    (squareChords.first index) (squareChords.last index) (squareChords.first_point index)
-    (squareChords.last_point index) (squareLeafDefined index) (squareChords.curves index)
-    (squareChords.curves_original index) (squareChords.preparations.get index) (squareChords.pivots index)
-    (squareChords.pivots_source index) (squareChords.minima index) (squareChords.minima_source index)
-    1 (by decide) (squareChordExpression index) rfl (squareChordCeiling index) rfl
+    (squareChordCore index) 1 (by decide) (squareChordExpression index) rfl (squareChordCeiling index) rfl
     (squareChordNumerator index) rfl).1
 
 /-- Each chord retains the partition at its own original canonical radial cuts. -/
@@ -1979,26 +1981,26 @@ private theorem squareRadialOutputOriginal : squareRadialOutput = RefinementProg
 private def squareChordPrograms := vectorOfFn (fun index : Fin squareLeaves.length =>
   (squareChordSources.get index).program)
 
-/-- Each retained chord program is the original strict-leaf factory program.
+/-- Bundle the retained endpoint-chord norm and numerator bounds for one square leaf. -/
+private abbrev squareChordBounds (index : Fin squareLeaves.length) :
+    Turning.Prepared.HalfPlaneChordBounds (squareChordCore index) :=
+  ⟨squareChordCeiling index, squareChords.unitQuadraticSource_ceiling index (squareChordCeiling index) rfl,
+    squareChordExpression index, rfl, squareChordNumerator index, rfl⟩
 
-The factory uses the same source leaf, endpoint chord and saved reciprocal,
-polynomial and contraction caches as the square scan's chord source bank.
--/
+/-- Bundle the retained endpoint-chord reciprocal and contraction caches for one square leaf. -/
+private abbrev squareChordCaches (index : Fin squareLeaves.length) :
+    Turning.Prepared.HalfPlaneChordReciprocal (squareChordBounds index) :=
+  ⟨⟨squareChordReciprocal index,
+      Rational.Basic.scale (squareChordReciprocal index) (squareChordExpression index).numerator,
+      Rational.Reciprocal.residual (squareChordExpression index).denominator (squareChordReciprocal index),
+      squareChordBlock index⟩,
+    ⟨rfl, rfl, rfl, by
+      change Contraction.block (min 1 (1 : Rational) * squareChords.minima index) _ = _
+      rw [min_self, Rat.Fraction.Field.one_mul]⟩⟩
+
 private theorem squareChordFactoryOriginal (index : Fin squareLeaves.length) :
     Turning.Prepared.segmentProgramOriginal (squareChords.source index) (squareChords.cell index)
-      (squareChords.first index) (squareChords.last index) (squareChords.first_point index)
-      (squareChords.last_point index) (squareLeafDefined index) (squareChords.curves index)
-      (squareChords.curves_original index) (squareChords.preparations.get index) (squareChords.pivots index)
-      (squareChords.pivots_source index) (squareChords.minima index) (squareChordCeiling index)
-      (squareChords.minima_source index)
-      (squareChords.unitQuadraticSource_ceiling index (squareChordCeiling index) rfl)
-      (squareChordExpression index) rfl (squareChordNumerator index) rfl (squareChordReciprocal index) rfl
-      (Rational.Basic.scale (squareChordReciprocal index) (squareChordExpression index).numerator)
-      (Rational.Reciprocal.residual (squareChordExpression index).denominator
-        (squareChordReciprocal index)) rfl rfl (squareChordBlock index)
-      (by
-        change Contraction.block (min 1 (1 : Rational) * squareChords.minima index) _ = _
-        rw [min_self, Rat.Fraction.Field.one_mul])
+      (squareChordCore index) (squareChordBounds index) (squareChordCaches index)
       (squareChordPrograms index) := by
   rw [show squareChordPrograms index = (squareChordSources.get index).program from vectorOfFn_apply _ index]
   rw [show squareChordSources.get index = _ from DependentVector.ofFn_get _ index]
@@ -2448,173 +2450,93 @@ private theorem factorSlopeTargetHeadOriginal (index : Fin factorLeaves.length) 
 /-- The paired chord program retains its original strict-cell factory provenance. -/
 private theorem factorSlopeChordFactoryOriginal (index : Fin factorLeaves.length) :
     Turning.Prepared.segmentProgramOriginal (factorChords.source index) (factorChords.cell index)
-      (factorChords.first index) (factorChords.last index) (factorChords.first_point index)
-      (factorChords.last_point index) (factorLeafDefined index) (factorChords.curves index)
-      (factorChords.curves_original index) (factorChords.preparations.get index) (factorChords.pivots index)
-      (factorChords.pivots_source index) (factorChords.minima index) (factorChordCeiling index)
-      (factorChords.minima_source index)
-      (factorChords.unitQuadraticSource_ceiling index (factorChordCeiling index) rfl)
-      (factorChordExpression index) rfl (factorChordNumerator index) rfl (factorChordReciprocal index) rfl
-      (Rational.Basic.scale (factorChordReciprocal index) (factorChordExpression index).numerator)
-      (Rational.Reciprocal.residual (factorChordExpression index).denominator
-        (factorChordReciprocal index)) rfl rfl (factorChordBlock index)
-      (by
-        change Contraction.block (min 1 (1 : Rational) * factorChords.minima index) _ = _
-        rw [min_self, Rat.Fraction.Field.one_mul])
+      (factorChordCore index) (factorChordBounds index) (factorChordCaches index)
       ((factorSlopePrograms index) 1) := by
   rw [factorSlopeProgramsOriginal index 1]
   exact factorChordFactoryOriginal index
+
+/-- Bundle the per-leaf paired charts, endpoints and programs for the factor source comparison. -/
+private abbrev factorWordEntries : Fin factorLeaves.length → Turning.Prepared.SegmentOccurrence := fun index =>
+  ⟨⟨factorChords.pairedCurves index, factorChords.pairedIntervals index, factorChords.pairedPreparations index,
+      factorSlopeAxes index, fun side => (factorSlopePartials index) side, factorSlopePartialsOriginal index,
+      fun side => (factorSlopePivots index) side, fun side => (factorSlopeTransverses index) side,
+      fun side => (factorSlopePivotDerivatives index) side,
+      fun side => (factorSlopeTransverseDerivatives index) side⟩,
+    ⟨⟨factorSlopeBank.radii index, factorSlopeBank.factors index,
+        fun side => (factorSlopeBank.values.get index).get side, fun side => factorSlopeBank.floors index side⟩,
+      ⟨factorSlopePivotsOriginal index, factorSlopeTransversesOriginal index,
+        factorSlopePivotDerivativesOriginal index, factorSlopeTransverseDerivativesOriginal index,
+        factorSlopeBank.factor_original index, (factorSlopeBank.radius_original index).symm.le⟩⟩,
+    ⟨⟨factorChords.cell index, factorChords.first index, factorChords.last index⟩,
+      ⟨factorChords.first_point index, factorChords.last_point index, factorLeafDefined index,
+        factorChords.curves_original index, rfl, factorSlopeBank.targetFloor_original index⟩⟩,
+    ⟨fun side => (factorSlopePrograms index) side, factorSlopeCommon index,
+      factorCoverSources.heads index, factorChordHeads index,
+      factorSlopeSourceHeadOriginal index, factorSlopeTargetHeadOriginal index⟩⟩
+
+/-- Bundle the per-leaf strict-cell readbacks for the factor source comparison. -/
+private abbrev factorWordReadbacks : ∀ index,
+    Turning.Prepared.SegmentOccurrenceCellReadback (factorWordEntries index).charts
+      (factorWordEntries index).laws (factorWordEntries index).endpoints := fun index =>
+  ⟨factorSlopeSourcePivot index, factorSlopeSourceTransverse index, factorSlopeBank.sourceFloor_original index⟩
+
+/-- Bundle the per-leaf curve, chord and common-primitive sources for the factor source comparison. -/
+private abbrev factorWordSources : ∀ index,
+    Turning.Prepared.SegmentOccurrenceSourceBundle (factorWordEntries index).charts
+      (factorWordEntries index).laws (factorWordEntries index).endpoints (factorWordEntries index).programs :=
+  fun index =>
+    ⟨⟨factorRaw, factorSlopeRawOriginal index, factorFloor, factorReal.value + factorImaginary.value,
+        ((factorPhysical index).finish - (factorPhysical index).start) ^ 2 *
+          ((factorReal.value + factorImaginary.value) * (factorRealDerivative.value + factorImaginaryDerivative.value)),
+        factorSlopeSourceView index, (factorSlopeProgramsOriginal index 0).trans
+          (factorSlopeSourceViewProgram index).symm⟩,
+      ⟨factorChords.preparations.get index, factorChords.pivots index, factorChords.pivots_source index,
+        factorChords.minima index, factorChords.minima_source index, factorChordBounds index,
+        factorChordCaches index, factorSlopeChordFactoryOriginal index⟩,
+      ⟨1, 1 + 2 * ((-factorSlopeBank.radii index) ^ 2 +
+          (factorSlopeBank.radii index - -factorSlopeBank.radii index) ^ 2),
+        4 * (factorSlopeBank.radii index - -factorSlopeBank.radii index) ^ 2,
+        factorSlopeBank.sources.get index, factorSlopeCommonOriginal index⟩⟩
 
 /-- The source and chord whole folds are compared by their original source factory. -/
 private def factorStageSourceComparison : RefinementProgram.OutputSumComparison
     (factorChords.positions.map (fun index => (factorSlopePrograms index) 0))
     (factorChords.positions.map (fun index => (factorSlopePrograms index) 1)) :=
   Turning.Prepared.segment_word_compare_ofSourcesAndWholeObservations
-  factorChords.pairedCurves factorChords.pairedIntervals factorChords.pairedPreparations factorSlopeAxes
-  (fun index side => (factorSlopePartials index) side) factorSlopePartialsOriginal
-  (fun index side => (factorSlopePivots index) side) (fun index side => (factorSlopeTransverses index) side)
-  (fun index side => (factorSlopePivotDerivatives index) side)
-  (fun index side => (factorSlopeTransverseDerivatives index) side)
-  factorSlopePivotsOriginal factorSlopeTransversesOriginal factorSlopePivotDerivativesOriginal
-  factorSlopeTransverseDerivativesOriginal factorSlopeBank.radii factorSlopeBank.factors
-  factorSlopeBank.factor_original factorChords.cell factorSlopeSourcePivot factorSlopeSourceTransverse
-  factorChords.first factorChords.last factorChords.first_point factorChords.last_point factorLeafDefined
-  factorChords.curves_original (fun _ => rfl)
-  (fun index side => (factorSlopeBank.values.get index).get side) (fun index side => factorSlopeBank.floors index side)
-  factorSlopeBank.sourceFloor_original factorSlopeBank.targetFloor_original
-  (fun index => (factorSlopeBank.radius_original index).symm.le)
-  (fun index side => (factorSlopePrograms index) side) factorSlopeCommon factorCoverSources.heads factorChordHeads
-  factorSlopeSourceHeadOriginal factorSlopeTargetHeadOriginal
-  (fun _ => factorRaw) factorSlopeRawOriginal (fun _ => factorFloor)
-  (fun _ => factorReal.value + factorImaginary.value)
-  (fun index => ((factorPhysical index).finish - (factorPhysical index).start) ^ 2 *
-    ((factorReal.value + factorImaginary.value) * (factorRealDerivative.value + factorImaginaryDerivative.value)))
-  factorSlopeSourceView (fun index => (factorSlopeProgramsOriginal index 0).trans
-    (factorSlopeSourceViewProgram index).symm)
-  (fun index => factorChords.preparations.get index) factorChords.pivots factorChords.pivots_source
-  factorChords.minima factorChordCeiling factorChords.minima_source
-  (fun index => factorChords.unitQuadraticSource_ceiling index (factorChordCeiling index) rfl)
-  factorChordExpression (fun _ => rfl) factorChordNumerator (fun _ => rfl) factorChordReciprocal (fun _ => rfl)
-  (fun index => Rational.Basic.scale (factorChordReciprocal index) (factorChordExpression index).numerator)
-  (fun index => Rational.Reciprocal.residual (factorChordExpression index).denominator
-    (factorChordReciprocal index)) (fun _ => rfl) (fun _ => rfl) factorChordBlock
-  (by
-    intro index
-    change Contraction.block (min 1 (1 : Rational) * factorChords.minima index) _ = _
-    rw [min_self, Rat.Fraction.Field.one_mul])
-  factorSlopeChordFactoryOriginal
-  (fun _ => 1)
-  (fun index => 1 + 2 * ((-factorSlopeBank.radii index) ^ 2 +
-    (factorSlopeBank.radii index - -factorSlopeBank.radii index) ^ 2))
-  (fun index => 4 * (factorSlopeBank.radii index - -factorSlopeBank.radii index) ^ 2)
-  (fun index => factorSlopeBank.sources.get index) factorSlopeCommonOriginal
-  factorChords.positions factorCoverSources.outputSum factorChordOutput
-  (factorSlopeSourceOutputOriginal.trans (congrArg RefinementProgram.outputSum factorSlopeSourceProgramWord.symm))
-  (factorChordOutputOriginal.trans (congrArg RefinementProgram.outputSum factorSlopeChordProgramWord.symm))
-  factorLeafGeometric factorChordGeometric
-  ((congrArg RefinementProgram.geometricSum factorSlopeSourceWord.symm).trans
-    (congrArg RefinementProgram.geometricSum factorSlopeSourceProgramWord.symm))
-  (congrArg RefinementProgram.geometricSum factorSlopeChordProgramWord.symm)
+    factorWordEntries factorWordReadbacks factorWordSources factorChords.positions
+    factorCoverSources.outputSum factorChordOutput
+    (factorSlopeSourceOutputOriginal.trans (congrArg RefinementProgram.outputSum factorSlopeSourceProgramWord.symm))
+    (factorChordOutputOriginal.trans (congrArg RefinementProgram.outputSum factorSlopeChordProgramWord.symm))
+    factorLeafGeometric factorChordGeometric
+    ((congrArg RefinementProgram.geometricSum factorSlopeSourceWord.symm).trans
+      (congrArg RefinementProgram.geometricSum factorSlopeSourceProgramWord.symm))
+    (congrArg RefinementProgram.geometricSum factorSlopeChordProgramWord.symm)
 
 /-- The retained comparison is exactly the source-derived whole-observation factory call. -/
 private theorem factorStageSourceComparisonOriginal : factorStageSourceComparison =
-  Turning.Prepared.segment_word_compare_ofSourcesAndWholeObservations
-  factorChords.pairedCurves factorChords.pairedIntervals factorChords.pairedPreparations factorSlopeAxes
-  (fun index side => (factorSlopePartials index) side) factorSlopePartialsOriginal
-  (fun index side => (factorSlopePivots index) side) (fun index side => (factorSlopeTransverses index) side)
-  (fun index side => (factorSlopePivotDerivatives index) side)
-  (fun index side => (factorSlopeTransverseDerivatives index) side)
-  factorSlopePivotsOriginal factorSlopeTransversesOriginal factorSlopePivotDerivativesOriginal
-  factorSlopeTransverseDerivativesOriginal factorSlopeBank.radii factorSlopeBank.factors
-  factorSlopeBank.factor_original factorChords.cell factorSlopeSourcePivot factorSlopeSourceTransverse
-  factorChords.first factorChords.last factorChords.first_point factorChords.last_point factorLeafDefined
-  factorChords.curves_original (fun _ => rfl)
-  (fun index side => (factorSlopeBank.values.get index).get side) (fun index side => factorSlopeBank.floors index side)
-  factorSlopeBank.sourceFloor_original factorSlopeBank.targetFloor_original
-  (fun index => (factorSlopeBank.radius_original index).symm.le)
-  (fun index side => (factorSlopePrograms index) side) factorSlopeCommon factorCoverSources.heads factorChordHeads
-  factorSlopeSourceHeadOriginal factorSlopeTargetHeadOriginal
-  (fun _ => factorRaw) factorSlopeRawOriginal (fun _ => factorFloor)
-  (fun _ => factorReal.value + factorImaginary.value)
-  (fun index => ((factorPhysical index).finish - (factorPhysical index).start) ^ 2 *
-    ((factorReal.value + factorImaginary.value) * (factorRealDerivative.value + factorImaginaryDerivative.value)))
-  factorSlopeSourceView (fun index => (factorSlopeProgramsOriginal index 0).trans
-    (factorSlopeSourceViewProgram index).symm)
-  (fun index => factorChords.preparations.get index) factorChords.pivots factorChords.pivots_source
-  factorChords.minima factorChordCeiling factorChords.minima_source
-  (fun index => factorChords.unitQuadraticSource_ceiling index (factorChordCeiling index) rfl)
-  factorChordExpression (fun _ => rfl) factorChordNumerator (fun _ => rfl) factorChordReciprocal (fun _ => rfl)
-  (fun index => Rational.Basic.scale (factorChordReciprocal index) (factorChordExpression index).numerator)
-  (fun index => Rational.Reciprocal.residual (factorChordExpression index).denominator
-    (factorChordReciprocal index)) (fun _ => rfl) (fun _ => rfl) factorChordBlock
-  (by
-    intro index
-    change Contraction.block (min 1 (1 : Rational) * factorChords.minima index) _ = _
-    rw [min_self, Rat.Fraction.Field.one_mul])
-  factorSlopeChordFactoryOriginal
-  (fun _ => 1)
-  (fun index => 1 + 2 * ((-factorSlopeBank.radii index) ^ 2 +
-    (factorSlopeBank.radii index - -factorSlopeBank.radii index) ^ 2))
-  (fun index => 4 * (factorSlopeBank.radii index - -factorSlopeBank.radii index) ^ 2)
-  (fun index => factorSlopeBank.sources.get index) factorSlopeCommonOriginal
-  factorChords.positions factorCoverSources.outputSum factorChordOutput
-  (factorSlopeSourceOutputOriginal.trans (congrArg RefinementProgram.outputSum factorSlopeSourceProgramWord.symm))
-  (factorChordOutputOriginal.trans (congrArg RefinementProgram.outputSum factorSlopeChordProgramWord.symm))
-  factorLeafGeometric factorChordGeometric
-  ((congrArg RefinementProgram.geometricSum factorSlopeSourceWord.symm).trans
-    (congrArg RefinementProgram.geometricSum factorSlopeSourceProgramWord.symm))
-  (congrArg RefinementProgram.geometricSum factorSlopeChordProgramWord.symm) := rfl
+    Turning.Prepared.segment_word_compare_ofSourcesAndWholeObservations
+      factorWordEntries factorWordReadbacks factorWordSources factorChords.positions
+      factorCoverSources.outputSum factorChordOutput
+      (factorSlopeSourceOutputOriginal.trans (congrArg RefinementProgram.outputSum factorSlopeSourceProgramWord.symm))
+      (factorChordOutputOriginal.trans (congrArg RefinementProgram.outputSum factorSlopeChordProgramWord.symm))
+      factorLeafGeometric factorChordGeometric
+      ((congrArg RefinementProgram.geometricSum factorSlopeSourceWord.symm).trans
+        (congrArg RefinementProgram.geometricSum factorSlopeSourceProgramWord.symm))
+      (congrArg RefinementProgram.geometricSum factorSlopeChordProgramWord.symm) := rfl
 
 /-- The genuine source factory retains both original whole outputs. -/
 private theorem factorStageSourceComparisonFields :
     factorStageSourceComparison.first = factorCoverSources.outputSum ∧
       factorStageSourceComparison.last = factorChordOutput :=
   Turning.Prepared.segment_word_compare_ofSourcesAndWholeObservations_original
-  factorChords.pairedCurves factorChords.pairedIntervals factorChords.pairedPreparations factorSlopeAxes
-  (fun index side => (factorSlopePartials index) side) factorSlopePartialsOriginal
-  (fun index side => (factorSlopePivots index) side) (fun index side => (factorSlopeTransverses index) side)
-  (fun index side => (factorSlopePivotDerivatives index) side)
-  (fun index side => (factorSlopeTransverseDerivatives index) side)
-  factorSlopePivotsOriginal factorSlopeTransversesOriginal factorSlopePivotDerivativesOriginal
-  factorSlopeTransverseDerivativesOriginal factorSlopeBank.radii factorSlopeBank.factors
-  factorSlopeBank.factor_original factorChords.cell factorSlopeSourcePivot factorSlopeSourceTransverse
-  factorChords.first factorChords.last factorChords.first_point factorChords.last_point factorLeafDefined
-  factorChords.curves_original (fun _ => rfl)
-  (fun index side => (factorSlopeBank.values.get index).get side) (fun index side => factorSlopeBank.floors index side)
-  factorSlopeBank.sourceFloor_original factorSlopeBank.targetFloor_original
-  (fun index => (factorSlopeBank.radius_original index).symm.le)
-  (fun index side => (factorSlopePrograms index) side) factorSlopeCommon factorCoverSources.heads factorChordHeads
-  factorSlopeSourceHeadOriginal factorSlopeTargetHeadOriginal
-  (fun _ => factorRaw) factorSlopeRawOriginal (fun _ => factorFloor)
-  (fun _ => factorReal.value + factorImaginary.value)
-  (fun index => ((factorPhysical index).finish - (factorPhysical index).start) ^ 2 *
-    ((factorReal.value + factorImaginary.value) * (factorRealDerivative.value + factorImaginaryDerivative.value)))
-  factorSlopeSourceView (fun index => (factorSlopeProgramsOriginal index 0).trans
-    (factorSlopeSourceViewProgram index).symm)
-  (fun index => factorChords.preparations.get index) factorChords.pivots factorChords.pivots_source
-  factorChords.minima factorChordCeiling factorChords.minima_source
-  (fun index => factorChords.unitQuadraticSource_ceiling index (factorChordCeiling index) rfl)
-  factorChordExpression (fun _ => rfl) factorChordNumerator (fun _ => rfl) factorChordReciprocal (fun _ => rfl)
-  (fun index => Rational.Basic.scale (factorChordReciprocal index) (factorChordExpression index).numerator)
-  (fun index => Rational.Reciprocal.residual (factorChordExpression index).denominator
-    (factorChordReciprocal index)) (fun _ => rfl) (fun _ => rfl) factorChordBlock
-  (by
-    intro index
-    change Contraction.block (min 1 (1 : Rational) * factorChords.minima index) _ = _
-    rw [min_self, Rat.Fraction.Field.one_mul])
-  factorSlopeChordFactoryOriginal
-  (fun _ => 1)
-  (fun index => 1 + 2 * ((-factorSlopeBank.radii index) ^ 2 +
-    (factorSlopeBank.radii index - -factorSlopeBank.radii index) ^ 2))
-  (fun index => 4 * (factorSlopeBank.radii index - -factorSlopeBank.radii index) ^ 2)
-  (fun index => factorSlopeBank.sources.get index) factorSlopeCommonOriginal
-  factorChords.positions factorCoverSources.outputSum factorChordOutput
-  (factorSlopeSourceOutputOriginal.trans (congrArg RefinementProgram.outputSum factorSlopeSourceProgramWord.symm))
-  (factorChordOutputOriginal.trans (congrArg RefinementProgram.outputSum factorSlopeChordProgramWord.symm))
-  factorLeafGeometric factorChordGeometric
-  ((congrArg RefinementProgram.geometricSum factorSlopeSourceWord.symm).trans
-    (congrArg RefinementProgram.geometricSum factorSlopeSourceProgramWord.symm))
-  (congrArg RefinementProgram.geometricSum factorSlopeChordProgramWord.symm)
+    factorWordEntries factorWordReadbacks factorWordSources factorChords.positions
+    factorCoverSources.outputSum factorChordOutput
+    (factorSlopeSourceOutputOriginal.trans (congrArg RefinementProgram.outputSum factorSlopeSourceProgramWord.symm))
+    (factorChordOutputOriginal.trans (congrArg RefinementProgram.outputSum factorSlopeChordProgramWord.symm))
+    factorLeafGeometric factorChordGeometric
+    ((congrArg RefinementProgram.geometricSum factorSlopeSourceWord.symm).trans
+      (congrArg RefinementProgram.geometricSum factorSlopeSourceProgramWord.symm))
+    (congrArg RefinementProgram.geometricSum factorSlopeChordProgramWord.symm)
 
 /-- The stage controller consumes the same factory's retained outputs. -/
 private def factorStageSourceController := factorStageSourceComparison.onOutputs
@@ -3018,173 +2940,93 @@ private theorem secondSlopeTargetHeadOriginal (index : Fin secondLeaves.length) 
 /-- The paired chord program retains its original strict-cell factory provenance. -/
 private theorem secondSlopeChordFactoryOriginal (index : Fin secondLeaves.length) :
     Turning.Prepared.segmentProgramOriginal (secondChords.source index) (secondChords.cell index)
-      (secondChords.first index) (secondChords.last index) (secondChords.first_point index)
-      (secondChords.last_point index) (secondLeafDefined index) (secondChords.curves index)
-      (secondChords.curves_original index) (secondChords.preparations.get index) (secondChords.pivots index)
-      (secondChords.pivots_source index) (secondChords.minima index) (secondChordCeiling index)
-      (secondChords.minima_source index)
-      (secondChords.unitQuadraticSource_ceiling index (secondChordCeiling index) rfl)
-      (secondChordExpression index) rfl (secondChordNumerator index) rfl (secondChordReciprocal index) rfl
-      (Rational.Basic.scale (secondChordReciprocal index) (secondChordExpression index).numerator)
-      (Rational.Reciprocal.residual (secondChordExpression index).denominator
-        (secondChordReciprocal index)) rfl rfl (secondChordBlock index)
-      (by
-        change Contraction.block (min 1 (1 : Rational) * secondChords.minima index) _ = _
-        rw [min_self, Rat.Fraction.Field.one_mul])
+      (secondChordCore index) (secondChordBounds index) (secondChordCaches index)
       ((secondSlopePrograms index) 1) := by
   rw [secondSlopeProgramsOriginal index 1]
   exact secondChordFactoryOriginal index
+
+/-- Bundle the per-leaf paired charts, endpoints and programs for the second source comparison. -/
+private abbrev secondWordEntries : Fin secondLeaves.length → Turning.Prepared.SegmentOccurrence := fun index =>
+  ⟨⟨secondChords.pairedCurves index, secondChords.pairedIntervals index, secondChords.pairedPreparations index,
+      secondSlopeAxes index, fun side => (secondSlopePartials index) side, secondSlopePartialsOriginal index,
+      fun side => (secondSlopePivots index) side, fun side => (secondSlopeTransverses index) side,
+      fun side => (secondSlopePivotDerivatives index) side,
+      fun side => (secondSlopeTransverseDerivatives index) side⟩,
+    ⟨⟨secondSlopeBank.radii index, secondSlopeBank.factors index,
+        fun side => (secondSlopeBank.values.get index).get side, fun side => secondSlopeBank.floors index side⟩,
+      ⟨secondSlopePivotsOriginal index, secondSlopeTransversesOriginal index,
+        secondSlopePivotDerivativesOriginal index, secondSlopeTransverseDerivativesOriginal index,
+        secondSlopeBank.factor_original index, (secondSlopeBank.radius_original index).symm.le⟩⟩,
+    ⟨⟨secondChords.cell index, secondChords.first index, secondChords.last index⟩,
+      ⟨secondChords.first_point index, secondChords.last_point index, secondLeafDefined index,
+        secondChords.curves_original index, rfl, secondSlopeBank.targetFloor_original index⟩⟩,
+    ⟨fun side => (secondSlopePrograms index) side, secondSlopeCommon index,
+      secondCoverSources.heads index, secondChordHeads index,
+      secondSlopeSourceHeadOriginal index, secondSlopeTargetHeadOriginal index⟩⟩
+
+/-- Bundle the per-leaf strict-cell readbacks for the second source comparison. -/
+private abbrev secondWordReadbacks : ∀ index,
+    Turning.Prepared.SegmentOccurrenceCellReadback (secondWordEntries index).charts
+      (secondWordEntries index).laws (secondWordEntries index).endpoints := fun index =>
+  ⟨secondSlopeSourcePivot index, secondSlopeSourceTransverse index, secondSlopeBank.sourceFloor_original index⟩
+
+/-- Bundle the per-leaf curve, chord and common-primitive sources for the second source comparison. -/
+private abbrev secondWordSources : ∀ index,
+    Turning.Prepared.SegmentOccurrenceSourceBundle (secondWordEntries index).charts
+      (secondWordEntries index).laws (secondWordEntries index).endpoints (secondWordEntries index).programs :=
+  fun index =>
+    ⟨⟨factorRaw, secondSlopeRawOriginal index, secondFloor, secondReal.value + secondImaginary.value,
+        ((secondPhysical index).finish - (secondPhysical index).start) ^ 2 *
+          ((secondReal.value + secondImaginary.value) * (secondRealDerivative.value + secondImaginaryDerivative.value)),
+        secondSlopeSourceView index, (secondSlopeProgramsOriginal index 0).trans
+          (secondSlopeSourceViewProgram index).symm⟩,
+      ⟨secondChords.preparations.get index, secondChords.pivots index, secondChords.pivots_source index,
+        secondChords.minima index, secondChords.minima_source index, secondChordBounds index,
+        secondChordCaches index, secondSlopeChordFactoryOriginal index⟩,
+      ⟨1, 1 + 2 * ((-secondSlopeBank.radii index) ^ 2 +
+          (secondSlopeBank.radii index - -secondSlopeBank.radii index) ^ 2),
+        4 * (secondSlopeBank.radii index - -secondSlopeBank.radii index) ^ 2,
+        secondSlopeBank.sources.get index, secondSlopeCommonOriginal index⟩⟩
 
 /-- The source and chord whole folds are compared by their original source factory. -/
 private def secondStageSourceComparison : RefinementProgram.OutputSumComparison
     (secondChords.positions.map (fun index => (secondSlopePrograms index) 0))
     (secondChords.positions.map (fun index => (secondSlopePrograms index) 1)) :=
   Turning.Prepared.segment_word_compare_ofSourcesAndWholeObservations
-  secondChords.pairedCurves secondChords.pairedIntervals secondChords.pairedPreparations secondSlopeAxes
-  (fun index side => (secondSlopePartials index) side) secondSlopePartialsOriginal
-  (fun index side => (secondSlopePivots index) side) (fun index side => (secondSlopeTransverses index) side)
-  (fun index side => (secondSlopePivotDerivatives index) side)
-  (fun index side => (secondSlopeTransverseDerivatives index) side)
-  secondSlopePivotsOriginal secondSlopeTransversesOriginal secondSlopePivotDerivativesOriginal
-  secondSlopeTransverseDerivativesOriginal secondSlopeBank.radii secondSlopeBank.factors
-  secondSlopeBank.factor_original secondChords.cell secondSlopeSourcePivot secondSlopeSourceTransverse
-  secondChords.first secondChords.last secondChords.first_point secondChords.last_point secondLeafDefined
-  secondChords.curves_original (fun _ => rfl)
-  (fun index side => (secondSlopeBank.values.get index).get side) (fun index side => secondSlopeBank.floors index side)
-  secondSlopeBank.sourceFloor_original secondSlopeBank.targetFloor_original
-  (fun index => (secondSlopeBank.radius_original index).symm.le)
-  (fun index side => (secondSlopePrograms index) side) secondSlopeCommon secondCoverSources.heads secondChordHeads
-  secondSlopeSourceHeadOriginal secondSlopeTargetHeadOriginal
-  (fun _ => factorRaw) secondSlopeRawOriginal (fun _ => secondFloor)
-  (fun _ => secondReal.value + secondImaginary.value)
-  (fun index => ((secondPhysical index).finish - (secondPhysical index).start) ^ 2 *
-    ((secondReal.value + secondImaginary.value) * (secondRealDerivative.value + secondImaginaryDerivative.value)))
-  secondSlopeSourceView (fun index => (secondSlopeProgramsOriginal index 0).trans
-    (secondSlopeSourceViewProgram index).symm)
-  (fun index => secondChords.preparations.get index) secondChords.pivots secondChords.pivots_source
-  secondChords.minima secondChordCeiling secondChords.minima_source
-  (fun index => secondChords.unitQuadraticSource_ceiling index (secondChordCeiling index) rfl)
-  secondChordExpression (fun _ => rfl) secondChordNumerator (fun _ => rfl) secondChordReciprocal (fun _ => rfl)
-  (fun index => Rational.Basic.scale (secondChordReciprocal index) (secondChordExpression index).numerator)
-  (fun index => Rational.Reciprocal.residual (secondChordExpression index).denominator
-    (secondChordReciprocal index)) (fun _ => rfl) (fun _ => rfl) secondChordBlock
-  (by
-    intro index
-    change Contraction.block (min 1 (1 : Rational) * secondChords.minima index) _ = _
-    rw [min_self, Rat.Fraction.Field.one_mul])
-  secondSlopeChordFactoryOriginal
-  (fun _ => 1)
-  (fun index => 1 + 2 * ((-secondSlopeBank.radii index) ^ 2 +
-    (secondSlopeBank.radii index - -secondSlopeBank.radii index) ^ 2))
-  (fun index => 4 * (secondSlopeBank.radii index - -secondSlopeBank.radii index) ^ 2)
-  (fun index => secondSlopeBank.sources.get index) secondSlopeCommonOriginal
-  secondChords.positions secondCoverSources.outputSum secondChordOutput
-  (secondSlopeSourceOutputOriginal.trans (congrArg RefinementProgram.outputSum secondSlopeSourceProgramWord.symm))
-  (secondChordOutputOriginal.trans (congrArg RefinementProgram.outputSum secondSlopeChordProgramWord.symm))
-  secondLeafGeometric secondChordGeometric
-  ((congrArg RefinementProgram.geometricSum secondSlopeSourceWord.symm).trans
-    (congrArg RefinementProgram.geometricSum secondSlopeSourceProgramWord.symm))
-  (congrArg RefinementProgram.geometricSum secondSlopeChordProgramWord.symm)
+    secondWordEntries secondWordReadbacks secondWordSources secondChords.positions
+    secondCoverSources.outputSum secondChordOutput
+    (secondSlopeSourceOutputOriginal.trans (congrArg RefinementProgram.outputSum secondSlopeSourceProgramWord.symm))
+    (secondChordOutputOriginal.trans (congrArg RefinementProgram.outputSum secondSlopeChordProgramWord.symm))
+    secondLeafGeometric secondChordGeometric
+    ((congrArg RefinementProgram.geometricSum secondSlopeSourceWord.symm).trans
+      (congrArg RefinementProgram.geometricSum secondSlopeSourceProgramWord.symm))
+    (congrArg RefinementProgram.geometricSum secondSlopeChordProgramWord.symm)
 
 /-- The retained comparison is exactly the source-derived whole-observation factory call. -/
 private theorem secondStageSourceComparisonOriginal : secondStageSourceComparison =
-  Turning.Prepared.segment_word_compare_ofSourcesAndWholeObservations
-  secondChords.pairedCurves secondChords.pairedIntervals secondChords.pairedPreparations secondSlopeAxes
-  (fun index side => (secondSlopePartials index) side) secondSlopePartialsOriginal
-  (fun index side => (secondSlopePivots index) side) (fun index side => (secondSlopeTransverses index) side)
-  (fun index side => (secondSlopePivotDerivatives index) side)
-  (fun index side => (secondSlopeTransverseDerivatives index) side)
-  secondSlopePivotsOriginal secondSlopeTransversesOriginal secondSlopePivotDerivativesOriginal
-  secondSlopeTransverseDerivativesOriginal secondSlopeBank.radii secondSlopeBank.factors
-  secondSlopeBank.factor_original secondChords.cell secondSlopeSourcePivot secondSlopeSourceTransverse
-  secondChords.first secondChords.last secondChords.first_point secondChords.last_point secondLeafDefined
-  secondChords.curves_original (fun _ => rfl)
-  (fun index side => (secondSlopeBank.values.get index).get side) (fun index side => secondSlopeBank.floors index side)
-  secondSlopeBank.sourceFloor_original secondSlopeBank.targetFloor_original
-  (fun index => (secondSlopeBank.radius_original index).symm.le)
-  (fun index side => (secondSlopePrograms index) side) secondSlopeCommon secondCoverSources.heads secondChordHeads
-  secondSlopeSourceHeadOriginal secondSlopeTargetHeadOriginal
-  (fun _ => factorRaw) secondSlopeRawOriginal (fun _ => secondFloor)
-  (fun _ => secondReal.value + secondImaginary.value)
-  (fun index => ((secondPhysical index).finish - (secondPhysical index).start) ^ 2 *
-    ((secondReal.value + secondImaginary.value) * (secondRealDerivative.value + secondImaginaryDerivative.value)))
-  secondSlopeSourceView (fun index => (secondSlopeProgramsOriginal index 0).trans
-    (secondSlopeSourceViewProgram index).symm)
-  (fun index => secondChords.preparations.get index) secondChords.pivots secondChords.pivots_source
-  secondChords.minima secondChordCeiling secondChords.minima_source
-  (fun index => secondChords.unitQuadraticSource_ceiling index (secondChordCeiling index) rfl)
-  secondChordExpression (fun _ => rfl) secondChordNumerator (fun _ => rfl) secondChordReciprocal (fun _ => rfl)
-  (fun index => Rational.Basic.scale (secondChordReciprocal index) (secondChordExpression index).numerator)
-  (fun index => Rational.Reciprocal.residual (secondChordExpression index).denominator
-    (secondChordReciprocal index)) (fun _ => rfl) (fun _ => rfl) secondChordBlock
-  (by
-    intro index
-    change Contraction.block (min 1 (1 : Rational) * secondChords.minima index) _ = _
-    rw [min_self, Rat.Fraction.Field.one_mul])
-  secondSlopeChordFactoryOriginal
-  (fun _ => 1)
-  (fun index => 1 + 2 * ((-secondSlopeBank.radii index) ^ 2 +
-    (secondSlopeBank.radii index - -secondSlopeBank.radii index) ^ 2))
-  (fun index => 4 * (secondSlopeBank.radii index - -secondSlopeBank.radii index) ^ 2)
-  (fun index => secondSlopeBank.sources.get index) secondSlopeCommonOriginal
-  secondChords.positions secondCoverSources.outputSum secondChordOutput
-  (secondSlopeSourceOutputOriginal.trans (congrArg RefinementProgram.outputSum secondSlopeSourceProgramWord.symm))
-  (secondChordOutputOriginal.trans (congrArg RefinementProgram.outputSum secondSlopeChordProgramWord.symm))
-  secondLeafGeometric secondChordGeometric
-  ((congrArg RefinementProgram.geometricSum secondSlopeSourceWord.symm).trans
-    (congrArg RefinementProgram.geometricSum secondSlopeSourceProgramWord.symm))
-  (congrArg RefinementProgram.geometricSum secondSlopeChordProgramWord.symm) := rfl
+    Turning.Prepared.segment_word_compare_ofSourcesAndWholeObservations
+      secondWordEntries secondWordReadbacks secondWordSources secondChords.positions
+      secondCoverSources.outputSum secondChordOutput
+      (secondSlopeSourceOutputOriginal.trans (congrArg RefinementProgram.outputSum secondSlopeSourceProgramWord.symm))
+      (secondChordOutputOriginal.trans (congrArg RefinementProgram.outputSum secondSlopeChordProgramWord.symm))
+      secondLeafGeometric secondChordGeometric
+      ((congrArg RefinementProgram.geometricSum secondSlopeSourceWord.symm).trans
+        (congrArg RefinementProgram.geometricSum secondSlopeSourceProgramWord.symm))
+      (congrArg RefinementProgram.geometricSum secondSlopeChordProgramWord.symm) := rfl
 
 /-- The genuine source factory retains both original whole outputs. -/
 private theorem secondStageSourceComparisonFields :
     secondStageSourceComparison.first = secondCoverSources.outputSum ∧
       secondStageSourceComparison.last = secondChordOutput :=
   Turning.Prepared.segment_word_compare_ofSourcesAndWholeObservations_original
-  secondChords.pairedCurves secondChords.pairedIntervals secondChords.pairedPreparations secondSlopeAxes
-  (fun index side => (secondSlopePartials index) side) secondSlopePartialsOriginal
-  (fun index side => (secondSlopePivots index) side) (fun index side => (secondSlopeTransverses index) side)
-  (fun index side => (secondSlopePivotDerivatives index) side)
-  (fun index side => (secondSlopeTransverseDerivatives index) side)
-  secondSlopePivotsOriginal secondSlopeTransversesOriginal secondSlopePivotDerivativesOriginal
-  secondSlopeTransverseDerivativesOriginal secondSlopeBank.radii secondSlopeBank.factors
-  secondSlopeBank.factor_original secondChords.cell secondSlopeSourcePivot secondSlopeSourceTransverse
-  secondChords.first secondChords.last secondChords.first_point secondChords.last_point secondLeafDefined
-  secondChords.curves_original (fun _ => rfl)
-  (fun index side => (secondSlopeBank.values.get index).get side) (fun index side => secondSlopeBank.floors index side)
-  secondSlopeBank.sourceFloor_original secondSlopeBank.targetFloor_original
-  (fun index => (secondSlopeBank.radius_original index).symm.le)
-  (fun index side => (secondSlopePrograms index) side) secondSlopeCommon secondCoverSources.heads secondChordHeads
-  secondSlopeSourceHeadOriginal secondSlopeTargetHeadOriginal
-  (fun _ => factorRaw) secondSlopeRawOriginal (fun _ => secondFloor)
-  (fun _ => secondReal.value + secondImaginary.value)
-  (fun index => ((secondPhysical index).finish - (secondPhysical index).start) ^ 2 *
-    ((secondReal.value + secondImaginary.value) * (secondRealDerivative.value + secondImaginaryDerivative.value)))
-  secondSlopeSourceView (fun index => (secondSlopeProgramsOriginal index 0).trans
-    (secondSlopeSourceViewProgram index).symm)
-  (fun index => secondChords.preparations.get index) secondChords.pivots secondChords.pivots_source
-  secondChords.minima secondChordCeiling secondChords.minima_source
-  (fun index => secondChords.unitQuadraticSource_ceiling index (secondChordCeiling index) rfl)
-  secondChordExpression (fun _ => rfl) secondChordNumerator (fun _ => rfl) secondChordReciprocal (fun _ => rfl)
-  (fun index => Rational.Basic.scale (secondChordReciprocal index) (secondChordExpression index).numerator)
-  (fun index => Rational.Reciprocal.residual (secondChordExpression index).denominator
-    (secondChordReciprocal index)) (fun _ => rfl) (fun _ => rfl) secondChordBlock
-  (by
-    intro index
-    change Contraction.block (min 1 (1 : Rational) * secondChords.minima index) _ = _
-    rw [min_self, Rat.Fraction.Field.one_mul])
-  secondSlopeChordFactoryOriginal
-  (fun _ => 1)
-  (fun index => 1 + 2 * ((-secondSlopeBank.radii index) ^ 2 +
-    (secondSlopeBank.radii index - -secondSlopeBank.radii index) ^ 2))
-  (fun index => 4 * (secondSlopeBank.radii index - -secondSlopeBank.radii index) ^ 2)
-  (fun index => secondSlopeBank.sources.get index) secondSlopeCommonOriginal
-  secondChords.positions secondCoverSources.outputSum secondChordOutput
-  (secondSlopeSourceOutputOriginal.trans (congrArg RefinementProgram.outputSum secondSlopeSourceProgramWord.symm))
-  (secondChordOutputOriginal.trans (congrArg RefinementProgram.outputSum secondSlopeChordProgramWord.symm))
-  secondLeafGeometric secondChordGeometric
-  ((congrArg RefinementProgram.geometricSum secondSlopeSourceWord.symm).trans
-    (congrArg RefinementProgram.geometricSum secondSlopeSourceProgramWord.symm))
-  (congrArg RefinementProgram.geometricSum secondSlopeChordProgramWord.symm)
+    secondWordEntries secondWordReadbacks secondWordSources secondChords.positions
+    secondCoverSources.outputSum secondChordOutput
+    (secondSlopeSourceOutputOriginal.trans (congrArg RefinementProgram.outputSum secondSlopeSourceProgramWord.symm))
+    (secondChordOutputOriginal.trans (congrArg RefinementProgram.outputSum secondSlopeChordProgramWord.symm))
+    secondLeafGeometric secondChordGeometric
+    ((congrArg RefinementProgram.geometricSum secondSlopeSourceWord.symm).trans
+      (congrArg RefinementProgram.geometricSum secondSlopeSourceProgramWord.symm))
+    (congrArg RefinementProgram.geometricSum secondSlopeChordProgramWord.symm)
 
 /-- The stage controller consumes the same factory's retained outputs. -/
 private def secondStageSourceController := secondStageSourceComparison.onOutputs
@@ -3591,173 +3433,93 @@ private theorem squareSlopeTargetHeadOriginal (index : Fin squareLeaves.length) 
 /-- The paired chord program retains its original strict-cell factory provenance. -/
 private theorem squareSlopeChordFactoryOriginal (index : Fin squareLeaves.length) :
     Turning.Prepared.segmentProgramOriginal (squareChords.source index) (squareChords.cell index)
-      (squareChords.first index) (squareChords.last index) (squareChords.first_point index)
-      (squareChords.last_point index) (squareLeafDefined index) (squareChords.curves index)
-      (squareChords.curves_original index) (squareChords.preparations.get index) (squareChords.pivots index)
-      (squareChords.pivots_source index) (squareChords.minima index) (squareChordCeiling index)
-      (squareChords.minima_source index)
-      (squareChords.unitQuadraticSource_ceiling index (squareChordCeiling index) rfl)
-      (squareChordExpression index) rfl (squareChordNumerator index) rfl (squareChordReciprocal index) rfl
-      (Rational.Basic.scale (squareChordReciprocal index) (squareChordExpression index).numerator)
-      (Rational.Reciprocal.residual (squareChordExpression index).denominator
-        (squareChordReciprocal index)) rfl rfl (squareChordBlock index)
-      (by
-        change Contraction.block (min 1 (1 : Rational) * squareChords.minima index) _ = _
-        rw [min_self, Rat.Fraction.Field.one_mul])
+      (squareChordCore index) (squareChordBounds index) (squareChordCaches index)
       ((squareSlopePrograms index) 1) := by
   rw [squareSlopeProgramsOriginal index 1]
   exact squareChordFactoryOriginal index
+
+/-- Bundle the per-leaf paired charts, endpoints and programs for the square source comparison. -/
+private abbrev squareWordEntries : Fin squareLeaves.length → Turning.Prepared.SegmentOccurrence := fun index =>
+  ⟨⟨squareChords.pairedCurves index, squareChords.pairedIntervals index, squareChords.pairedPreparations index,
+      squareSlopeAxes index, fun side => (squareSlopePartials index) side, squareSlopePartialsOriginal index,
+      fun side => (squareSlopePivots index) side, fun side => (squareSlopeTransverses index) side,
+      fun side => (squareSlopePivotDerivatives index) side,
+      fun side => (squareSlopeTransverseDerivatives index) side⟩,
+    ⟨⟨squareSlopeBank.radii index, squareSlopeBank.factors index,
+        fun side => (squareSlopeBank.values.get index).get side, fun side => squareSlopeBank.floors index side⟩,
+      ⟨squareSlopePivotsOriginal index, squareSlopeTransversesOriginal index,
+        squareSlopePivotDerivativesOriginal index, squareSlopeTransverseDerivativesOriginal index,
+        squareSlopeBank.factor_original index, (squareSlopeBank.radius_original index).symm.le⟩⟩,
+    ⟨⟨squareChords.cell index, squareChords.first index, squareChords.last index⟩,
+      ⟨squareChords.first_point index, squareChords.last_point index, squareLeafDefined index,
+        squareChords.curves_original index, rfl, squareSlopeBank.targetFloor_original index⟩⟩,
+    ⟨fun side => (squareSlopePrograms index) side, squareSlopeCommon index,
+      squareCoverSources.heads index, squareChordHeads index,
+      squareSlopeSourceHeadOriginal index, squareSlopeTargetHeadOriginal index⟩⟩
+
+/-- Bundle the per-leaf strict-cell readbacks for the square source comparison. -/
+private abbrev squareWordReadbacks : ∀ index,
+    Turning.Prepared.SegmentOccurrenceCellReadback (squareWordEntries index).charts
+      (squareWordEntries index).laws (squareWordEntries index).endpoints := fun index =>
+  ⟨squareSlopeSourcePivot index, squareSlopeSourceTransverse index, squareSlopeBank.sourceFloor_original index⟩
+
+/-- Bundle the per-leaf curve, chord and common-primitive sources for the square source comparison. -/
+private abbrev squareWordSources : ∀ index,
+    Turning.Prepared.SegmentOccurrenceSourceBundle (squareWordEntries index).charts
+      (squareWordEntries index).laws (squareWordEntries index).endpoints (squareWordEntries index).programs :=
+  fun index =>
+    ⟨⟨squareRaw, squareSlopeRawOriginal index, squareFloor, squareReal.value + squareImaginary.value,
+        ((squarePhysical index).finish - (squarePhysical index).start) ^ 2 *
+          ((squareReal.value + squareImaginary.value) * (squareRealDerivative.value + squareImaginaryDerivative.value)),
+        squareSlopeSourceView index, (squareSlopeProgramsOriginal index 0).trans
+          (squareSlopeSourceViewProgram index).symm⟩,
+      ⟨squareChords.preparations.get index, squareChords.pivots index, squareChords.pivots_source index,
+        squareChords.minima index, squareChords.minima_source index, squareChordBounds index,
+        squareChordCaches index, squareSlopeChordFactoryOriginal index⟩,
+      ⟨1, 1 + 2 * ((-squareSlopeBank.radii index) ^ 2 +
+          (squareSlopeBank.radii index - -squareSlopeBank.radii index) ^ 2),
+        4 * (squareSlopeBank.radii index - -squareSlopeBank.radii index) ^ 2,
+        squareSlopeBank.sources.get index, squareSlopeCommonOriginal index⟩⟩
 
 /-- The source and chord whole folds are compared by their original source factory. -/
 private def squareStageSourceComparison : RefinementProgram.OutputSumComparison
     (squareChords.positions.map (fun index => (squareSlopePrograms index) 0))
     (squareChords.positions.map (fun index => (squareSlopePrograms index) 1)) :=
   Turning.Prepared.segment_word_compare_ofSourcesAndWholeObservations
-  squareChords.pairedCurves squareChords.pairedIntervals squareChords.pairedPreparations squareSlopeAxes
-  (fun index side => (squareSlopePartials index) side) squareSlopePartialsOriginal
-  (fun index side => (squareSlopePivots index) side) (fun index side => (squareSlopeTransverses index) side)
-  (fun index side => (squareSlopePivotDerivatives index) side)
-  (fun index side => (squareSlopeTransverseDerivatives index) side)
-  squareSlopePivotsOriginal squareSlopeTransversesOriginal squareSlopePivotDerivativesOriginal
-  squareSlopeTransverseDerivativesOriginal squareSlopeBank.radii squareSlopeBank.factors
-  squareSlopeBank.factor_original squareChords.cell squareSlopeSourcePivot squareSlopeSourceTransverse
-  squareChords.first squareChords.last squareChords.first_point squareChords.last_point squareLeafDefined
-  squareChords.curves_original (fun _ => rfl)
-  (fun index side => (squareSlopeBank.values.get index).get side) (fun index side => squareSlopeBank.floors index side)
-  squareSlopeBank.sourceFloor_original squareSlopeBank.targetFloor_original
-  (fun index => (squareSlopeBank.radius_original index).symm.le)
-  (fun index side => (squareSlopePrograms index) side) squareSlopeCommon squareCoverSources.heads squareChordHeads
-  squareSlopeSourceHeadOriginal squareSlopeTargetHeadOriginal
-  (fun _ => squareRaw) squareSlopeRawOriginal (fun _ => squareFloor)
-  (fun _ => squareReal.value + squareImaginary.value)
-  (fun index => ((squarePhysical index).finish - (squarePhysical index).start) ^ 2 *
-    ((squareReal.value + squareImaginary.value) * (squareRealDerivative.value + squareImaginaryDerivative.value)))
-  squareSlopeSourceView (fun index => (squareSlopeProgramsOriginal index 0).trans
-    (squareSlopeSourceViewProgram index).symm)
-  (fun index => squareChords.preparations.get index) squareChords.pivots squareChords.pivots_source
-  squareChords.minima squareChordCeiling squareChords.minima_source
-  (fun index => squareChords.unitQuadraticSource_ceiling index (squareChordCeiling index) rfl)
-  squareChordExpression (fun _ => rfl) squareChordNumerator (fun _ => rfl) squareChordReciprocal (fun _ => rfl)
-  (fun index => Rational.Basic.scale (squareChordReciprocal index) (squareChordExpression index).numerator)
-  (fun index => Rational.Reciprocal.residual (squareChordExpression index).denominator
-    (squareChordReciprocal index)) (fun _ => rfl) (fun _ => rfl) squareChordBlock
-  (by
-    intro index
-    change Contraction.block (min 1 (1 : Rational) * squareChords.minima index) _ = _
-    rw [min_self, Rat.Fraction.Field.one_mul])
-  squareSlopeChordFactoryOriginal
-  (fun _ => 1)
-  (fun index => 1 + 2 * ((-squareSlopeBank.radii index) ^ 2 +
-    (squareSlopeBank.radii index - -squareSlopeBank.radii index) ^ 2))
-  (fun index => 4 * (squareSlopeBank.radii index - -squareSlopeBank.radii index) ^ 2)
-  (fun index => squareSlopeBank.sources.get index) squareSlopeCommonOriginal
-  squareChords.positions squareCoverSources.outputSum squareChordOutput
-  (squareSlopeSourceOutputOriginal.trans (congrArg RefinementProgram.outputSum squareSlopeSourceProgramWord.symm))
-  (squareChordOutputOriginal.trans (congrArg RefinementProgram.outputSum squareSlopeChordProgramWord.symm))
-  squareLeafGeometric squareChordGeometric
-  ((congrArg RefinementProgram.geometricSum squareSlopeSourceWord.symm).trans
-    (congrArg RefinementProgram.geometricSum squareSlopeSourceProgramWord.symm))
-  (congrArg RefinementProgram.geometricSum squareSlopeChordProgramWord.symm)
+    squareWordEntries squareWordReadbacks squareWordSources squareChords.positions
+    squareCoverSources.outputSum squareChordOutput
+    (squareSlopeSourceOutputOriginal.trans (congrArg RefinementProgram.outputSum squareSlopeSourceProgramWord.symm))
+    (squareChordOutputOriginal.trans (congrArg RefinementProgram.outputSum squareSlopeChordProgramWord.symm))
+    squareLeafGeometric squareChordGeometric
+    ((congrArg RefinementProgram.geometricSum squareSlopeSourceWord.symm).trans
+      (congrArg RefinementProgram.geometricSum squareSlopeSourceProgramWord.symm))
+    (congrArg RefinementProgram.geometricSum squareSlopeChordProgramWord.symm)
 
 /-- The retained comparison is exactly the source-derived whole-observation factory call. -/
 private theorem squareStageSourceComparisonOriginal : squareStageSourceComparison =
-  Turning.Prepared.segment_word_compare_ofSourcesAndWholeObservations
-  squareChords.pairedCurves squareChords.pairedIntervals squareChords.pairedPreparations squareSlopeAxes
-  (fun index side => (squareSlopePartials index) side) squareSlopePartialsOriginal
-  (fun index side => (squareSlopePivots index) side) (fun index side => (squareSlopeTransverses index) side)
-  (fun index side => (squareSlopePivotDerivatives index) side)
-  (fun index side => (squareSlopeTransverseDerivatives index) side)
-  squareSlopePivotsOriginal squareSlopeTransversesOriginal squareSlopePivotDerivativesOriginal
-  squareSlopeTransverseDerivativesOriginal squareSlopeBank.radii squareSlopeBank.factors
-  squareSlopeBank.factor_original squareChords.cell squareSlopeSourcePivot squareSlopeSourceTransverse
-  squareChords.first squareChords.last squareChords.first_point squareChords.last_point squareLeafDefined
-  squareChords.curves_original (fun _ => rfl)
-  (fun index side => (squareSlopeBank.values.get index).get side) (fun index side => squareSlopeBank.floors index side)
-  squareSlopeBank.sourceFloor_original squareSlopeBank.targetFloor_original
-  (fun index => (squareSlopeBank.radius_original index).symm.le)
-  (fun index side => (squareSlopePrograms index) side) squareSlopeCommon squareCoverSources.heads squareChordHeads
-  squareSlopeSourceHeadOriginal squareSlopeTargetHeadOriginal
-  (fun _ => squareRaw) squareSlopeRawOriginal (fun _ => squareFloor)
-  (fun _ => squareReal.value + squareImaginary.value)
-  (fun index => ((squarePhysical index).finish - (squarePhysical index).start) ^ 2 *
-    ((squareReal.value + squareImaginary.value) * (squareRealDerivative.value + squareImaginaryDerivative.value)))
-  squareSlopeSourceView (fun index => (squareSlopeProgramsOriginal index 0).trans
-    (squareSlopeSourceViewProgram index).symm)
-  (fun index => squareChords.preparations.get index) squareChords.pivots squareChords.pivots_source
-  squareChords.minima squareChordCeiling squareChords.minima_source
-  (fun index => squareChords.unitQuadraticSource_ceiling index (squareChordCeiling index) rfl)
-  squareChordExpression (fun _ => rfl) squareChordNumerator (fun _ => rfl) squareChordReciprocal (fun _ => rfl)
-  (fun index => Rational.Basic.scale (squareChordReciprocal index) (squareChordExpression index).numerator)
-  (fun index => Rational.Reciprocal.residual (squareChordExpression index).denominator
-    (squareChordReciprocal index)) (fun _ => rfl) (fun _ => rfl) squareChordBlock
-  (by
-    intro index
-    change Contraction.block (min 1 (1 : Rational) * squareChords.minima index) _ = _
-    rw [min_self, Rat.Fraction.Field.one_mul])
-  squareSlopeChordFactoryOriginal
-  (fun _ => 1)
-  (fun index => 1 + 2 * ((-squareSlopeBank.radii index) ^ 2 +
-    (squareSlopeBank.radii index - -squareSlopeBank.radii index) ^ 2))
-  (fun index => 4 * (squareSlopeBank.radii index - -squareSlopeBank.radii index) ^ 2)
-  (fun index => squareSlopeBank.sources.get index) squareSlopeCommonOriginal
-  squareChords.positions squareCoverSources.outputSum squareChordOutput
-  (squareSlopeSourceOutputOriginal.trans (congrArg RefinementProgram.outputSum squareSlopeSourceProgramWord.symm))
-  (squareChordOutputOriginal.trans (congrArg RefinementProgram.outputSum squareSlopeChordProgramWord.symm))
-  squareLeafGeometric squareChordGeometric
-  ((congrArg RefinementProgram.geometricSum squareSlopeSourceWord.symm).trans
-    (congrArg RefinementProgram.geometricSum squareSlopeSourceProgramWord.symm))
-  (congrArg RefinementProgram.geometricSum squareSlopeChordProgramWord.symm) := rfl
+    Turning.Prepared.segment_word_compare_ofSourcesAndWholeObservations
+      squareWordEntries squareWordReadbacks squareWordSources squareChords.positions
+      squareCoverSources.outputSum squareChordOutput
+      (squareSlopeSourceOutputOriginal.trans (congrArg RefinementProgram.outputSum squareSlopeSourceProgramWord.symm))
+      (squareChordOutputOriginal.trans (congrArg RefinementProgram.outputSum squareSlopeChordProgramWord.symm))
+      squareLeafGeometric squareChordGeometric
+      ((congrArg RefinementProgram.geometricSum squareSlopeSourceWord.symm).trans
+        (congrArg RefinementProgram.geometricSum squareSlopeSourceProgramWord.symm))
+      (congrArg RefinementProgram.geometricSum squareSlopeChordProgramWord.symm) := rfl
 
 /-- The genuine source factory retains both original whole outputs. -/
 private theorem squareStageSourceComparisonFields :
     squareStageSourceComparison.first = squareCoverSources.outputSum ∧
       squareStageSourceComparison.last = squareChordOutput :=
   Turning.Prepared.segment_word_compare_ofSourcesAndWholeObservations_original
-  squareChords.pairedCurves squareChords.pairedIntervals squareChords.pairedPreparations squareSlopeAxes
-  (fun index side => (squareSlopePartials index) side) squareSlopePartialsOriginal
-  (fun index side => (squareSlopePivots index) side) (fun index side => (squareSlopeTransverses index) side)
-  (fun index side => (squareSlopePivotDerivatives index) side)
-  (fun index side => (squareSlopeTransverseDerivatives index) side)
-  squareSlopePivotsOriginal squareSlopeTransversesOriginal squareSlopePivotDerivativesOriginal
-  squareSlopeTransverseDerivativesOriginal squareSlopeBank.radii squareSlopeBank.factors
-  squareSlopeBank.factor_original squareChords.cell squareSlopeSourcePivot squareSlopeSourceTransverse
-  squareChords.first squareChords.last squareChords.first_point squareChords.last_point squareLeafDefined
-  squareChords.curves_original (fun _ => rfl)
-  (fun index side => (squareSlopeBank.values.get index).get side) (fun index side => squareSlopeBank.floors index side)
-  squareSlopeBank.sourceFloor_original squareSlopeBank.targetFloor_original
-  (fun index => (squareSlopeBank.radius_original index).symm.le)
-  (fun index side => (squareSlopePrograms index) side) squareSlopeCommon squareCoverSources.heads squareChordHeads
-  squareSlopeSourceHeadOriginal squareSlopeTargetHeadOriginal
-  (fun _ => squareRaw) squareSlopeRawOriginal (fun _ => squareFloor)
-  (fun _ => squareReal.value + squareImaginary.value)
-  (fun index => ((squarePhysical index).finish - (squarePhysical index).start) ^ 2 *
-    ((squareReal.value + squareImaginary.value) * (squareRealDerivative.value + squareImaginaryDerivative.value)))
-  squareSlopeSourceView (fun index => (squareSlopeProgramsOriginal index 0).trans
-    (squareSlopeSourceViewProgram index).symm)
-  (fun index => squareChords.preparations.get index) squareChords.pivots squareChords.pivots_source
-  squareChords.minima squareChordCeiling squareChords.minima_source
-  (fun index => squareChords.unitQuadraticSource_ceiling index (squareChordCeiling index) rfl)
-  squareChordExpression (fun _ => rfl) squareChordNumerator (fun _ => rfl) squareChordReciprocal (fun _ => rfl)
-  (fun index => Rational.Basic.scale (squareChordReciprocal index) (squareChordExpression index).numerator)
-  (fun index => Rational.Reciprocal.residual (squareChordExpression index).denominator
-    (squareChordReciprocal index)) (fun _ => rfl) (fun _ => rfl) squareChordBlock
-  (by
-    intro index
-    change Contraction.block (min 1 (1 : Rational) * squareChords.minima index) _ = _
-    rw [min_self, Rat.Fraction.Field.one_mul])
-  squareSlopeChordFactoryOriginal
-  (fun _ => 1)
-  (fun index => 1 + 2 * ((-squareSlopeBank.radii index) ^ 2 +
-    (squareSlopeBank.radii index - -squareSlopeBank.radii index) ^ 2))
-  (fun index => 4 * (squareSlopeBank.radii index - -squareSlopeBank.radii index) ^ 2)
-  (fun index => squareSlopeBank.sources.get index) squareSlopeCommonOriginal
-  squareChords.positions squareCoverSources.outputSum squareChordOutput
-  (squareSlopeSourceOutputOriginal.trans (congrArg RefinementProgram.outputSum squareSlopeSourceProgramWord.symm))
-  (squareChordOutputOriginal.trans (congrArg RefinementProgram.outputSum squareSlopeChordProgramWord.symm))
-  squareLeafGeometric squareChordGeometric
-  ((congrArg RefinementProgram.geometricSum squareSlopeSourceWord.symm).trans
-    (congrArg RefinementProgram.geometricSum squareSlopeSourceProgramWord.symm))
-  (congrArg RefinementProgram.geometricSum squareSlopeChordProgramWord.symm)
+    squareWordEntries squareWordReadbacks squareWordSources squareChords.positions
+    squareCoverSources.outputSum squareChordOutput
+    (squareSlopeSourceOutputOriginal.trans (congrArg RefinementProgram.outputSum squareSlopeSourceProgramWord.symm))
+    (squareChordOutputOriginal.trans (congrArg RefinementProgram.outputSum squareSlopeChordProgramWord.symm))
+    squareLeafGeometric squareChordGeometric
+    ((congrArg RefinementProgram.geometricSum squareSlopeSourceWord.symm).trans
+      (congrArg RefinementProgram.geometricSum squareSlopeSourceProgramWord.symm))
+    (congrArg RefinementProgram.geometricSum squareSlopeChordProgramWord.symm)
 
 /-- The stage controller consumes the same factory's retained outputs. -/
 private def squareStageSourceController := squareStageSourceComparison.onOutputs
@@ -3868,61 +3630,44 @@ private theorem factorChordProgramOriginal (index : Fin factorLeaves.length) :
     factorChordPrograms index = (factorSlopePrograms index) 1 :=
   (factorSlopeProgramsOriginal index 1).symm
 
+/-- Bundle the radial vertex coordinates and chord programs for the factor canonical admissions. -/
+private abbrev factorWordVertices : Turning.Prepared.RadialWordVertices (Vertex := Canonical) factorWordEntries :=
+  ⟨⟨fun point : Canonical => point, factorChords.first, factorChords.last, factorChords.curves,
+      factorChords.preparations, factorChordPrograms⟩,
+    ⟨fun _ => rfl, fun _ => rfl, factorChords.curves_original, factorChordProgramOriginal⟩⟩
+
+/-- Bundle the radial cell bank tables for the factor canonical admissions. -/
+private abbrev factorRadialCellBank :
+    Turning.Prepared.RadialCellBank factorWordVertices.point factorWordVertices.starts
+      factorWordVertices.finishes factorWordVertices.radialCurves :=
+  ⟨factorRadialPartitions, factorRadial, factorRadialPhysicals, factorRadialPhysicalOriginal,
+    factorRadialPrograms, factorRadialProgramOriginal⟩
+
+/-- Bundle the word-level output folds for the factor canonical admissions. -/
+private abbrev factorWordFolds :
+    Turning.Prepared.WordFoldOutputs factorWordEntries factorWordVertices factorRadialCellBank :=
+  ⟨factorChords.positions, factorCoverSources.outputSum, factorChordOutput, factorRadialOutput,
+    factorSlopeSourceOutputOriginal.trans (congrArg RefinementProgram.outputSum factorSlopeSourceProgramWord.symm),
+    factorChordOutputOriginal.trans (congrArg RefinementProgram.outputSum factorSlopeChordProgramWord.symm),
+    factorRadialOccurrences, factorRadialOccurrencesOriginal, factorRadialOutputOriginal⟩
+
 /-- The original paired chord factory admits the retained chord programs. -/
 private theorem factorCanonicalChordAdmitted (index : Fin factorLeaves.length) :
     (factorChordPrograms index).Admits ((factorChords.preparations.get index).turningCoefficient 1) :=
-  Turning.Prepared.canonicalChordAdmissions
-        (curves := factorChords.pairedCurves) (intervals := factorChords.pairedIntervals)
-        (preparations := factorChords.pairedPreparations)
-        (cells := factorChords.cell) (firstPoints := factorChords.first) (lastPoints := factorChords.last)
-        (firstPoints_original := factorChords.first_point) (lastPoints_original := factorChords.last_point)
-        (defined := factorLeafDefined) (chords_original := factorChords.curves_original)
-        (programs := fun index side => (factorSlopePrograms index) side)
-        (chords := fun index => factorChords.preparations.get index)
-        (chordPivots := factorChords.pivots) (chordPivotsOriginal := factorChords.pivots_source)
-        (chordMinimum := factorChords.minima) (chordCeiling := factorChordCeiling)
-        (chordMinimumOriginal := factorChords.minima_source)
-        (chordCeilingOriginal := fun index => factorChords.unitQuadraticSource_ceiling index
-          (factorChordCeiling index) rfl)
-        (chordExpressions := factorChordExpression) (chordExpressionsOriginal := fun _ => rfl)
-        (chordNumeratorBound := factorChordNumerator) (chordNumeratorBoundOriginal := fun _ => rfl)
-        (chordReciprocal := factorChordReciprocal) (chordReciprocalOriginal := fun _ => rfl)
-        (chordScaled := fun index => Rational.Basic.scale (factorChordReciprocal index)
-          (factorChordExpression index).numerator)
-        (chordResidual := fun index => Rational.Reciprocal.residual (factorChordExpression index).denominator
-          (factorChordReciprocal index)) (chordScaledOriginal := fun _ => rfl)
-        (chordResidualOriginal := fun _ => rfl) (chordBlock := factorChordBlock)
-        (chordBlockOriginal := by
-          intro index
-          change Contraction.block (min 1 (1 : Rational) * factorChords.minima index) _ = _
-          rw [min_self, Rat.Fraction.Field.one_mul])
-        (chordConstructorOriginal := factorSlopeChordFactoryOriginal)
-        (point := fun point : Canonical => point) (starts := factorChords.first) (finishes := factorChords.last)
-        (pointFirstOriginal := fun _ => rfl) (pointLastOriginal := fun _ => rfl)
-        (radialCurves := factorChords.curves) (radialCurvesOriginal := factorChords.curves_original)
-        (radialWhole := factorChords.preparations) (chordPrograms := factorChordPrograms)
-        (chordProgramsOriginal := factorChordProgramOriginal) index
+  Turning.Prepared.canonicalChordAdmissions factorWordEntries factorWordSources factorWordVertices index
 
 /-- The original radial cell banks admit their retained programs. -/
 private theorem factorCanonicalCellAdmitted (index : Fin factorLeaves.length)
     (cell : Fin (factorRadialPartitions.get index).count) :
     ((factorRadialPrograms.get index) cell).Admits
       (((factorRadialPhysicals.get index).get cell).turningCoefficient 1) :=
-  Turning.Prepared.canonicalCellAdmissions (point := fun point : Canonical => point) (starts := factorChords.first)
-    (finishes := factorChords.last) (radialCurves := factorChords.curves)
-    (radialPartitions := factorRadialPartitions)
-        (radialBanks := factorRadial) (radialPhysical := factorRadialPhysicals)
-        (radialPhysicalOriginal := factorRadialPhysicalOriginal) (radialPrograms := factorRadialPrograms)
-        (radialProgramsOriginal := factorRadialProgramOriginal) index cell
+  Turning.Prepared.canonicalCellAdmissions factorRadialCellBank index cell
 
 /-- The saved chord output is the fold of the same original chord program column. -/
 private theorem factorCanonicalChordOutputOriginal :
     factorChordOutput = RefinementProgram.outputSum (factorChords.positions.map factorChordPrograms) :=
-  Turning.Prepared.canonicalChordOutputOriginal (chordPrograms := factorChordPrograms)
-        (chordProgramsOriginal := factorChordProgramOriginal) (word := factorChords.positions)
-        (chordOutput := factorChordOutput)
-        (chordOutputOriginal := factorChordOutputOriginal.trans
-          (congrArg RefinementProgram.outputSum factorSlopeChordProgramWord.symm))
+  Turning.Prepared.canonicalChordOutputOriginal factorWordEntries factorWordVertices
+    factorRadialCellBank factorWordFolds
 
 /-- The retained radial comparison is the original canonical-admission factory result.
 
@@ -3947,52 +3692,14 @@ example : factorRadialComparison =
       (fun index => Line.Radial.cuts (factorChords.first index) (factorChords.last index))
       factorRadialPartitions (fun index cell => Line.Radial.cellAt (factorRadialPartitions.get index) cell)
       (fun _ _ => rfl) factorChords.preparations factorRadialPhysicals factorChordPrograms factorRadialPrograms 1
-      (Turning.Prepared.canonicalChordAdmissions
-        (curves := factorChords.pairedCurves) (intervals := factorChords.pairedIntervals)
-        (preparations := factorChords.pairedPreparations)
-        (cells := factorChords.cell) (firstPoints := factorChords.first) (lastPoints := factorChords.last)
-        (firstPoints_original := factorChords.first_point) (lastPoints_original := factorChords.last_point)
-        (defined := factorLeafDefined) (chords_original := factorChords.curves_original)
-        (programs := fun index side => (factorSlopePrograms index) side)
-        (chords := fun index => factorChords.preparations.get index)
-        (chordPivots := factorChords.pivots) (chordPivotsOriginal := factorChords.pivots_source)
-        (chordMinimum := factorChords.minima) (chordCeiling := factorChordCeiling)
-        (chordMinimumOriginal := factorChords.minima_source)
-        (chordCeilingOriginal := fun index => factorChords.unitQuadraticSource_ceiling index
-          (factorChordCeiling index) rfl)
-        (chordExpressions := factorChordExpression) (chordExpressionsOriginal := fun _ => rfl)
-        (chordNumeratorBound := factorChordNumerator) (chordNumeratorBoundOriginal := fun _ => rfl)
-        (chordReciprocal := factorChordReciprocal) (chordReciprocalOriginal := fun _ => rfl)
-        (chordScaled := fun index => Rational.Basic.scale (factorChordReciprocal index)
-          (factorChordExpression index).numerator)
-        (chordResidual := fun index => Rational.Reciprocal.residual (factorChordExpression index).denominator
-          (factorChordReciprocal index)) (chordScaledOriginal := fun _ => rfl)
-        (chordResidualOriginal := fun _ => rfl) (chordBlock := factorChordBlock)
-        (chordBlockOriginal := by
-          intro index
-          change Contraction.block (min 1 (1 : Rational) * factorChords.minima index) _ = _
-          rw [min_self, Rat.Fraction.Field.one_mul])
-        (chordConstructorOriginal := factorSlopeChordFactoryOriginal)
-        (point := fun point : Canonical => point) (starts := factorChords.first) (finishes := factorChords.last)
-        (pointFirstOriginal := fun _ => rfl) (pointLastOriginal := fun _ => rfl)
-        (radialCurves := factorChords.curves) (radialCurvesOriginal := factorChords.curves_original)
-        (radialWhole := factorChords.preparations) (chordPrograms := factorChordPrograms)
-        (chordProgramsOriginal := factorChordProgramOriginal))
-      (Turning.Prepared.canonicalCellAdmissions (point := fun point : Canonical => point) (starts := factorChords.first)
-    (finishes := factorChords.last) (radialCurves := factorChords.curves)
-    (radialPartitions := factorRadialPartitions)
-        (radialBanks := factorRadial) (radialPhysical := factorRadialPhysicals)
-        (radialPhysicalOriginal := factorRadialPhysicalOriginal) (radialPrograms := factorRadialPrograms)
-        (radialProgramsOriginal := factorRadialProgramOriginal))
+      (Turning.Prepared.canonicalChordAdmissions factorWordEntries factorWordSources factorWordVertices)
+      (Turning.Prepared.canonicalCellAdmissions factorRadialCellBank)
       factorRadialRows factorRadialRowsOriginal factorChords.positions factorRadialOccurrences
       (factorRadialOccurrencesOriginal.trans (Primitive.wordCells_eq _ _))
       factorChordHeads factorChordHeadOriginal factorRadialHeads factorRadialHeadOriginal
       factorChordOutput factorRadialOutput factorChordGeometric factorRadialGeometric
-      (Turning.Prepared.canonicalChordOutputOriginal (chordPrograms := factorChordPrograms)
-        (chordProgramsOriginal := factorChordProgramOriginal) (word := factorChords.positions)
-        (chordOutput := factorChordOutput)
-        (chordOutputOriginal := factorChordOutputOriginal.trans
-          (congrArg RefinementProgram.outputSum factorSlopeChordProgramWord.symm)))
+      (Turning.Prepared.canonicalChordOutputOriginal factorWordEntries factorWordVertices
+        factorRadialCellBank factorWordFolds)
       factorRadialOutputOriginal rfl rfl :=
   factorRadialComparisonFactoryOriginal
 
@@ -4233,22 +3940,35 @@ private def factorCanonicalReading := factorChords.reading_ofObservations factor
   factorLastObservation (factorEndpointCompared factorFirstObservation) (factorEndpointCompared factorLastObservation)
   factorPeriodCompared
 
+/-- Bundle the saved radial tables and programs for the factor chord prefix comparison. -/
+private abbrev factorPrefixRadialBank : CoverSources.Chords.ChordsRadialBank factorChords :=
+  ⟨⟨factorRadialPartitions, factorRadial, factorRadialMatrices, factorRadialRestrictions, factorRadialMinima,
+      fun index => DependentVector.ofFn_get _ index, fun index => DependentVector.ofFn_get _ index,
+      fun index => DependentVector.ofFn_get _ index⟩,
+    ⟨factorRadialPhysicals, fun index => DependentVector.ofFn_get _ index, factorRadialProjected,
+      factorRadialPrograms, fun index => DependentVector.ofFn_get _ index⟩⟩
+
+/-- Bundle the whole-scan provenance for the factor chord prefix comparison. -/
+private abbrev factorPrefixWholeCtx : CoverSources.Chords.ChordsWholeContext factorChords :=
+  ⟨factorWhole, rfl, rfl, factorLeafDefined⟩
+
+/-- Bundle the physical endpoint provenance for the factor chord prefix comparison. -/
+private abbrev factorPrefixEndpointsCtx :
+    CoverSources.Chords.ChordsEndpointsContext factorChords factorWhole :=
+  ⟨factorChords.points 0, factorChords.points (Fin.last factorChords.word.length), rfl, rfl,
+    factorInitialDefined, factorTerminalDefined⟩
+
 /-- The original radial word has the canonical endpoint reading with its own chord-scan count. -/
 private def factorCanonicalController := Primitive.word_output_equivalent_of_prefixes
   factorCanonical factorCanonical.periodProgram rfl
   (fun point : Canonical => point) factorChords.first factorChords.last factorChords.curves
   factorChords.curves_original factorChords.preparations factorChords.comparisons
   factorRadialPartitions factorRadialMatrices factorRadialRestrictions factorRadialMinima
-  (factorChords.saved_matrices factorRadialPartitions factorRadial factorRadialMatrices
-    (fun index => DependentVector.ofFn_get _ index))
-  (factorChords.saved_restricted factorRadialPartitions factorRadial factorRadialMatrices factorRadialRestrictions
-    (fun index => DependentVector.ofFn_get _ index) (fun index => DependentVector.ofFn_get _ index))
-  (factorChords.saved_minimum factorRadialPartitions factorRadial factorRadialMinima
-    (fun index => DependentVector.ofFn_get _ index))
+  (factorChords.saved_matrices factorPrefixRadialBank)
+  (factorChords.saved_restricted factorPrefixRadialBank)
+  (factorChords.saved_minimum factorPrefixRadialBank)
   factorRadialPhysicals factorRadialProjected factorRadialPrograms
-  (factorChords.saved_admitted factorRadialPartitions factorRadial factorRadialPhysicals
-    (fun index => DependentVector.ofFn_get _ index) factorRadialPrograms
-    (fun index => DependentVector.ofFn_get _ index))
+  (factorChords.saved_admitted factorPrefixRadialBank)
   (factorChords.saved_path (factorChords.points 0) (factorChords.points (Fin.last factorChords.word.length))
     rfl rfl factorChords.positions rfl)
   factorRadialOccurrences factorRadialOccurrencesOriginal factorRadialGeometric rfl
@@ -4269,6 +3989,26 @@ private def factorCanonicalController := Primitive.word_output_equivalent_of_pre
   factorLastObservation.head_eq factorRadialOutput factorRadialOutputOriginal
   factorFirstObservation.raw_output factorLastObservation.raw_output rfl
 
+/-- Bundle the prefix word, folds, heads, outputs and controller for the factor scanner adoption. -/
+private abbrev factorPrefixComparisonCtx :
+    CoverSources.Chords.ChordsPrefixContext factorChords factorPrefixWholeCtx
+      factorPrefixEndpointsCtx factorPrefixRadialBank :=
+  ⟨⟨⟨factorChords.positions, factorCanonical, factorCanonical.periodProgram, factorRadialOccurrences,
+        factorRadialGeometric, factorFirstObservation.initial, factorLastObservation.initial⟩,
+      ⟨rfl, rfl, factorRadialOccurrencesOriginal, rfl⟩⟩,
+    ⟨⟨factorFirstObservation.raw, factorLastObservation.raw, factorPeriodFold,
+        factorFirstObservation.fold, factorLastObservation.fold⟩,
+      ⟨factorFirstObservation.raw_geometric, factorLastObservation.raw_geometric, rfl,
+        factorFirstObservation.fold_eq, factorLastObservation.fold_eq⟩⟩,
+    ⟨⟨fun occurrence => (factorRadialHeads.get occurrence.1) occurrence.2, factorQuarterHeads,
+        factorFirstObservation.head, factorLastObservation.head⟩,
+      ⟨fun occurrence => factorRadialHeadOriginal occurrence.1 occurrence.2,
+        fun entry => vectorOfFn_apply (fun entry => (factorCanonical.programs entry).output) entry,
+        factorFirstObservation.head_eq, factorLastObservation.head_eq⟩⟩,
+    ⟨factorRadialOutput, factorRadialOutputOriginal,
+      factorFirstObservation.raw_output, factorLastObservation.raw_output, rfl⟩,
+    factorCanonicalController, rfl⟩
+
 /-- The canonical reading uses the independently scanned original factor's crossing count. -/
 private def factorCanonicalScanOutput := CoherentNamed.add
   (subtractName factorLastObservation.fold.1 factorFirstObservation.fold.1)
@@ -4278,37 +4018,8 @@ private def factorCanonicalScanOutput := CoherentNamed.add
 /-- Adopt the original controller using the genuine cover and factor scan. -/
 private def factorCanonicalScanner : Equivalence.NamedEquivalent factorRadialOutput.name
     factorCanonicalScanOutput.name :=
-  factorChords.output_equivalent_ofPrefixComparison
-    (whole := factorWhole) (intervalOriginal := rfl) (coverOriginal := rfl) (domain := factorLeafDefined)
-    (firstPoint := factorChords.points 0) (lastPoint := factorChords.points (Fin.last factorChords.word.length))
-    (firstPointOriginal := rfl) (lastPointOriginal := rfl)
-    (firstDefined := factorInitialDefined) (lastDefined := factorTerminalDefined)
-    (partitions := factorRadialPartitions) (radial := factorRadial) (matrices := factorRadialMatrices)
-    (restricted := factorRadialRestrictions) (minimum := factorRadialMinima)
-    (matrixOriginal := fun index => DependentVector.ofFn_get _ index)
-    (restrictedOriginal := fun index => DependentVector.ofFn_get _ index)
-    (minimumOriginal := fun index => DependentVector.ofFn_get _ index)
-    (physicalRows := factorRadialPhysicals) (physicalOriginal := fun index => DependentVector.ofFn_get _ index)
-    (projectedRows := factorRadialProjected) (programs := factorRadialPrograms)
-    (programsOriginal := fun index => DependentVector.ofFn_get _ index)
-    (word := factorChords.positions) (wordOriginal := rfl)
-    (canonical := factorCanonical) (period := factorCanonical.periodProgram) (periodOriginal := rfl)
-    (occurrences := factorRadialOccurrences) (occurrencesOriginal := factorRadialOccurrencesOriginal)
-    (geometric := factorRadialGeometric) (geometricOriginal := rfl)
-    (initial := factorFirstObservation.initial) (terminal := factorLastObservation.initial)
-    (firstRaw := factorFirstObservation.raw) (lastRaw := factorLastObservation.raw) (periodFold := factorPeriodFold)
-    (firstFold := factorFirstObservation.fold) (lastFold := factorLastObservation.fold)
-    (firstRawOriginal := factorFirstObservation.raw_geometric)
-    (lastRawOriginal := factorLastObservation.raw_geometric) (periodGeometricOriginal := rfl)
-    (firstFoldOriginal := factorFirstObservation.fold_eq) (lastFoldOriginal := factorLastObservation.fold_eq)
-    (heads := fun occurrence => (factorRadialHeads.get occurrence.1) occurrence.2)
-    (headsOriginal := fun occurrence => factorRadialHeadOriginal occurrence.1 occurrence.2)
-    (quarters := factorQuarterHeads) (quartersOriginal := fun entry => vectorOfFn_apply _ entry)
-    (initialOutput := factorFirstObservation.head) (terminalOutput := factorLastObservation.head)
-    (sourceOutput := factorRadialOutput) (initialOutputOriginal := factorFirstObservation.head_eq)
-    (terminalOutputOriginal := factorLastObservation.head_eq) (sourceOutputOriginal := factorRadialOutputOriginal)
-    (firstRawOutput := factorFirstObservation.raw_output) (lastRawOutput := factorLastObservation.raw_output)
-    (periodOutputOriginal := rfl) (controller := factorCanonicalController) (controllerOriginal := rfl)
+  factorChords.output_equivalent_ofPrefixComparison factorPrefixWholeCtx
+    factorPrefixEndpointsCtx factorPrefixRadialBank factorPrefixComparisonCtx
 
 /-- An ordinary consumer retains the complete scanner factory value required by radius reading. -/
 example : factorCanonicalScanner = Eq.mp
@@ -4317,37 +4028,8 @@ example : factorCanonicalScanner = Eq.mp
         (subtractName factorLastObservation.fold.1 factorFirstObservation.fold.1)
         (CoherentNamed.mul (CoherentNamed.Coherence.exact (factorWhole.traversal.crossings : Canonical))
           factorPeriodFold.1) from rfl).symm)
-  (factorChords.output_equivalent_ofPrefixComparison
-    (whole := factorWhole) (intervalOriginal := rfl) (coverOriginal := rfl) (domain := factorLeafDefined)
-    (firstPoint := factorChords.points 0) (lastPoint := factorChords.points (Fin.last factorChords.word.length))
-    (firstPointOriginal := rfl) (lastPointOriginal := rfl)
-    (firstDefined := factorInitialDefined) (lastDefined := factorTerminalDefined)
-    (partitions := factorRadialPartitions) (radial := factorRadial) (matrices := factorRadialMatrices)
-    (restricted := factorRadialRestrictions) (minimum := factorRadialMinima)
-    (matrixOriginal := fun index => DependentVector.ofFn_get _ index)
-    (restrictedOriginal := fun index => DependentVector.ofFn_get _ index)
-    (minimumOriginal := fun index => DependentVector.ofFn_get _ index)
-    (physicalRows := factorRadialPhysicals) (physicalOriginal := fun index => DependentVector.ofFn_get _ index)
-    (projectedRows := factorRadialProjected) (programs := factorRadialPrograms)
-    (programsOriginal := fun index => DependentVector.ofFn_get _ index)
-    (word := factorChords.positions) (wordOriginal := rfl)
-    (canonical := factorCanonical) (period := factorCanonical.periodProgram) (periodOriginal := rfl)
-    (occurrences := factorRadialOccurrences) (occurrencesOriginal := factorRadialOccurrencesOriginal)
-    (geometric := factorRadialGeometric) (geometricOriginal := rfl)
-    (initial := factorFirstObservation.initial) (terminal := factorLastObservation.initial)
-    (firstRaw := factorFirstObservation.raw) (lastRaw := factorLastObservation.raw) (periodFold := factorPeriodFold)
-    (firstFold := factorFirstObservation.fold) (lastFold := factorLastObservation.fold)
-    (firstRawOriginal := factorFirstObservation.raw_geometric)
-    (lastRawOriginal := factorLastObservation.raw_geometric) (periodGeometricOriginal := rfl)
-    (firstFoldOriginal := factorFirstObservation.fold_eq) (lastFoldOriginal := factorLastObservation.fold_eq)
-    (heads := fun occurrence => (factorRadialHeads.get occurrence.1) occurrence.2)
-    (headsOriginal := fun occurrence => factorRadialHeadOriginal occurrence.1 occurrence.2)
-    (quarters := factorQuarterHeads) (quartersOriginal := fun entry => vectorOfFn_apply _ entry)
-    (initialOutput := factorFirstObservation.head) (terminalOutput := factorLastObservation.head)
-    (sourceOutput := factorRadialOutput) (initialOutputOriginal := factorFirstObservation.head_eq)
-    (terminalOutputOriginal := factorLastObservation.head_eq) (sourceOutputOriginal := factorRadialOutputOriginal)
-    (firstRawOutput := factorFirstObservation.raw_output) (lastRawOutput := factorLastObservation.raw_output)
-    (periodOutputOriginal := rfl) (controller := factorCanonicalController) (controllerOriginal := rfl)) := rfl
+  (factorChords.output_equivalent_ofPrefixComparison factorPrefixWholeCtx
+    factorPrefixEndpointsCtx factorPrefixRadialBank factorPrefixComparisonCtx) := rfl
 
 /-- The original integral's imaginary projection has the same factor-scan endpoint and canonical-period reading. -/
 private def factorProjectedReading : Endpoint.Reading (PeriodMatrix.geometricNamed factorProjected)
@@ -4425,61 +4107,44 @@ private theorem secondChordProgramOriginal (index : Fin secondLeaves.length) :
     secondChordPrograms index = (secondSlopePrograms index) 1 :=
   (secondSlopeProgramsOriginal index 1).symm
 
+/-- Bundle the radial vertex coordinates and chord programs for the second canonical admissions. -/
+private abbrev secondWordVertices : Turning.Prepared.RadialWordVertices (Vertex := Canonical) secondWordEntries :=
+  ⟨⟨fun point : Canonical => point, secondChords.first, secondChords.last, secondChords.curves,
+      secondChords.preparations, secondChordPrograms⟩,
+    ⟨fun _ => rfl, fun _ => rfl, secondChords.curves_original, secondChordProgramOriginal⟩⟩
+
+/-- Bundle the radial cell bank tables for the second canonical admissions. -/
+private abbrev secondRadialCellBank :
+    Turning.Prepared.RadialCellBank secondWordVertices.point secondWordVertices.starts
+      secondWordVertices.finishes secondWordVertices.radialCurves :=
+  ⟨secondRadialPartitions, secondRadial, secondRadialPhysicals, secondRadialPhysicalOriginal,
+    secondRadialPrograms, secondRadialProgramOriginal⟩
+
+/-- Bundle the word-level output folds for the second canonical admissions. -/
+private abbrev secondWordFolds :
+    Turning.Prepared.WordFoldOutputs secondWordEntries secondWordVertices secondRadialCellBank :=
+  ⟨secondChords.positions, secondCoverSources.outputSum, secondChordOutput, secondRadialOutput,
+    secondSlopeSourceOutputOriginal.trans (congrArg RefinementProgram.outputSum secondSlopeSourceProgramWord.symm),
+    secondChordOutputOriginal.trans (congrArg RefinementProgram.outputSum secondSlopeChordProgramWord.symm),
+    secondRadialOccurrences, secondRadialOccurrencesOriginal, secondRadialOutputOriginal⟩
+
 /-- The original paired chord factory admits the retained chord programs. -/
 private theorem secondCanonicalChordAdmitted (index : Fin secondLeaves.length) :
     (secondChordPrograms index).Admits ((secondChords.preparations.get index).turningCoefficient 1) :=
-  Turning.Prepared.canonicalChordAdmissions
-        (curves := secondChords.pairedCurves) (intervals := secondChords.pairedIntervals)
-        (preparations := secondChords.pairedPreparations)
-        (cells := secondChords.cell) (firstPoints := secondChords.first) (lastPoints := secondChords.last)
-        (firstPoints_original := secondChords.first_point) (lastPoints_original := secondChords.last_point)
-        (defined := secondLeafDefined) (chords_original := secondChords.curves_original)
-        (programs := fun index side => (secondSlopePrograms index) side)
-        (chords := fun index => secondChords.preparations.get index)
-        (chordPivots := secondChords.pivots) (chordPivotsOriginal := secondChords.pivots_source)
-        (chordMinimum := secondChords.minima) (chordCeiling := secondChordCeiling)
-        (chordMinimumOriginal := secondChords.minima_source)
-        (chordCeilingOriginal := fun index => secondChords.unitQuadraticSource_ceiling index
-          (secondChordCeiling index) rfl)
-        (chordExpressions := secondChordExpression) (chordExpressionsOriginal := fun _ => rfl)
-        (chordNumeratorBound := secondChordNumerator) (chordNumeratorBoundOriginal := fun _ => rfl)
-        (chordReciprocal := secondChordReciprocal) (chordReciprocalOriginal := fun _ => rfl)
-        (chordScaled := fun index => Rational.Basic.scale (secondChordReciprocal index)
-          (secondChordExpression index).numerator)
-        (chordResidual := fun index => Rational.Reciprocal.residual (secondChordExpression index).denominator
-          (secondChordReciprocal index)) (chordScaledOriginal := fun _ => rfl)
-        (chordResidualOriginal := fun _ => rfl) (chordBlock := secondChordBlock)
-        (chordBlockOriginal := by
-          intro index
-          change Contraction.block (min 1 (1 : Rational) * secondChords.minima index) _ = _
-          rw [min_self, Rat.Fraction.Field.one_mul])
-        (chordConstructorOriginal := secondSlopeChordFactoryOriginal)
-        (point := fun point : Canonical => point) (starts := secondChords.first) (finishes := secondChords.last)
-        (pointFirstOriginal := fun _ => rfl) (pointLastOriginal := fun _ => rfl)
-        (radialCurves := secondChords.curves) (radialCurvesOriginal := secondChords.curves_original)
-        (radialWhole := secondChords.preparations) (chordPrograms := secondChordPrograms)
-        (chordProgramsOriginal := secondChordProgramOriginal) index
+  Turning.Prepared.canonicalChordAdmissions secondWordEntries secondWordSources secondWordVertices index
 
 /-- The original radial cell banks admit their retained programs. -/
 private theorem secondCanonicalCellAdmitted (index : Fin secondLeaves.length)
     (cell : Fin (secondRadialPartitions.get index).count) :
     ((secondRadialPrograms.get index) cell).Admits
       (((secondRadialPhysicals.get index).get cell).turningCoefficient 1) :=
-  Turning.Prepared.canonicalCellAdmissions (point := fun point : Canonical => point) (starts := secondChords.first)
-    (finishes := secondChords.last) (radialCurves := secondChords.curves)
-    (radialPartitions := secondRadialPartitions)
-        (radialBanks := secondRadial) (radialPhysical := secondRadialPhysicals)
-        (radialPhysicalOriginal := secondRadialPhysicalOriginal) (radialPrograms := secondRadialPrograms)
-        (radialProgramsOriginal := secondRadialProgramOriginal) index cell
+  Turning.Prepared.canonicalCellAdmissions secondRadialCellBank index cell
 
 /-- The saved chord output is the fold of the same original chord program column. -/
 private theorem secondCanonicalChordOutputOriginal :
     secondChordOutput = RefinementProgram.outputSum (secondChords.positions.map secondChordPrograms) :=
-  Turning.Prepared.canonicalChordOutputOriginal (chordPrograms := secondChordPrograms)
-        (chordProgramsOriginal := secondChordProgramOriginal) (word := secondChords.positions)
-        (chordOutput := secondChordOutput)
-        (chordOutputOriginal := secondChordOutputOriginal.trans
-          (congrArg RefinementProgram.outputSum secondSlopeChordProgramWord.symm))
+  Turning.Prepared.canonicalChordOutputOriginal secondWordEntries secondWordVertices
+    secondRadialCellBank secondWordFolds
 
 /-- The retained radial comparison is the original canonical-admission factory result.
 
@@ -4504,52 +4169,14 @@ example : secondRadialComparison =
       (fun index => Line.Radial.cuts (secondChords.first index) (secondChords.last index))
       secondRadialPartitions (fun index cell => Line.Radial.cellAt (secondRadialPartitions.get index) cell)
       (fun _ _ => rfl) secondChords.preparations secondRadialPhysicals secondChordPrograms secondRadialPrograms 1
-      (Turning.Prepared.canonicalChordAdmissions
-        (curves := secondChords.pairedCurves) (intervals := secondChords.pairedIntervals)
-        (preparations := secondChords.pairedPreparations)
-        (cells := secondChords.cell) (firstPoints := secondChords.first) (lastPoints := secondChords.last)
-        (firstPoints_original := secondChords.first_point) (lastPoints_original := secondChords.last_point)
-        (defined := secondLeafDefined) (chords_original := secondChords.curves_original)
-        (programs := fun index side => (secondSlopePrograms index) side)
-        (chords := fun index => secondChords.preparations.get index)
-        (chordPivots := secondChords.pivots) (chordPivotsOriginal := secondChords.pivots_source)
-        (chordMinimum := secondChords.minima) (chordCeiling := secondChordCeiling)
-        (chordMinimumOriginal := secondChords.minima_source)
-        (chordCeilingOriginal := fun index => secondChords.unitQuadraticSource_ceiling index
-          (secondChordCeiling index) rfl)
-        (chordExpressions := secondChordExpression) (chordExpressionsOriginal := fun _ => rfl)
-        (chordNumeratorBound := secondChordNumerator) (chordNumeratorBoundOriginal := fun _ => rfl)
-        (chordReciprocal := secondChordReciprocal) (chordReciprocalOriginal := fun _ => rfl)
-        (chordScaled := fun index => Rational.Basic.scale (secondChordReciprocal index)
-          (secondChordExpression index).numerator)
-        (chordResidual := fun index => Rational.Reciprocal.residual (secondChordExpression index).denominator
-          (secondChordReciprocal index)) (chordScaledOriginal := fun _ => rfl)
-        (chordResidualOriginal := fun _ => rfl) (chordBlock := secondChordBlock)
-        (chordBlockOriginal := by
-          intro index
-          change Contraction.block (min 1 (1 : Rational) * secondChords.minima index) _ = _
-          rw [min_self, Rat.Fraction.Field.one_mul])
-        (chordConstructorOriginal := secondSlopeChordFactoryOriginal)
-        (point := fun point : Canonical => point) (starts := secondChords.first) (finishes := secondChords.last)
-        (pointFirstOriginal := fun _ => rfl) (pointLastOriginal := fun _ => rfl)
-        (radialCurves := secondChords.curves) (radialCurvesOriginal := secondChords.curves_original)
-        (radialWhole := secondChords.preparations) (chordPrograms := secondChordPrograms)
-        (chordProgramsOriginal := secondChordProgramOriginal))
-      (Turning.Prepared.canonicalCellAdmissions (point := fun point : Canonical => point) (starts := secondChords.first)
-    (finishes := secondChords.last) (radialCurves := secondChords.curves)
-    (radialPartitions := secondRadialPartitions)
-        (radialBanks := secondRadial) (radialPhysical := secondRadialPhysicals)
-        (radialPhysicalOriginal := secondRadialPhysicalOriginal) (radialPrograms := secondRadialPrograms)
-        (radialProgramsOriginal := secondRadialProgramOriginal))
+      (Turning.Prepared.canonicalChordAdmissions secondWordEntries secondWordSources secondWordVertices)
+      (Turning.Prepared.canonicalCellAdmissions secondRadialCellBank)
       secondRadialRows secondRadialRowsOriginal secondChords.positions secondRadialOccurrences
       (secondRadialOccurrencesOriginal.trans (Primitive.wordCells_eq _ _))
       secondChordHeads secondChordHeadOriginal secondRadialHeads secondRadialHeadOriginal
       secondChordOutput secondRadialOutput secondChordGeometric secondRadialGeometric
-      (Turning.Prepared.canonicalChordOutputOriginal (chordPrograms := secondChordPrograms)
-        (chordProgramsOriginal := secondChordProgramOriginal) (word := secondChords.positions)
-        (chordOutput := secondChordOutput)
-        (chordOutputOriginal := secondChordOutputOriginal.trans
-          (congrArg RefinementProgram.outputSum secondSlopeChordProgramWord.symm)))
+      (Turning.Prepared.canonicalChordOutputOriginal secondWordEntries secondWordVertices
+        secondRadialCellBank secondWordFolds)
       secondRadialOutputOriginal rfl rfl :=
   secondRadialComparisonFactoryOriginal
 
@@ -4756,22 +4383,35 @@ private def secondCanonicalReading := secondChords.reading_ofObservations second
   secondLastObservation (factorEndpointCompared secondFirstObservation) (factorEndpointCompared secondLastObservation)
   factorPeriodCompared
 
+/-- Bundle the saved radial tables and programs for the second chord prefix comparison. -/
+private abbrev secondPrefixRadialBank : CoverSources.Chords.ChordsRadialBank secondChords :=
+  ⟨⟨secondRadialPartitions, secondRadial, secondRadialMatrices, secondRadialRestrictions, secondRadialMinima,
+      fun index => DependentVector.ofFn_get _ index, fun index => DependentVector.ofFn_get _ index,
+      fun index => DependentVector.ofFn_get _ index⟩,
+    ⟨secondRadialPhysicals, fun index => DependentVector.ofFn_get _ index, secondRadialProjected,
+      secondRadialPrograms, fun index => DependentVector.ofFn_get _ index⟩⟩
+
+/-- Bundle the whole-scan provenance for the second chord prefix comparison. -/
+private abbrev secondPrefixWholeCtx : CoverSources.Chords.ChordsWholeContext secondChords :=
+  ⟨secondWhole, rfl, rfl, secondLeafDefined⟩
+
+/-- Bundle the physical endpoint provenance for the second chord prefix comparison. -/
+private abbrev secondPrefixEndpointsCtx :
+    CoverSources.Chords.ChordsEndpointsContext secondChords secondWhole :=
+  ⟨secondChords.points 0, secondChords.points (Fin.last secondChords.word.length), rfl, rfl,
+    secondInitialDefined, secondTerminalDefined⟩
+
 /-- The original radial word has the canonical endpoint reading with its own chord-scan count. -/
 private def secondCanonicalController := Primitive.word_output_equivalent_of_prefixes
   factorCanonical factorCanonical.periodProgram rfl
   (fun point : Canonical => point) secondChords.first secondChords.last secondChords.curves
   secondChords.curves_original secondChords.preparations secondChords.comparisons
   secondRadialPartitions secondRadialMatrices secondRadialRestrictions secondRadialMinima
-  (secondChords.saved_matrices secondRadialPartitions secondRadial secondRadialMatrices
-    (fun index => DependentVector.ofFn_get _ index))
-  (secondChords.saved_restricted secondRadialPartitions secondRadial secondRadialMatrices secondRadialRestrictions
-    (fun index => DependentVector.ofFn_get _ index) (fun index => DependentVector.ofFn_get _ index))
-  (secondChords.saved_minimum secondRadialPartitions secondRadial secondRadialMinima
-    (fun index => DependentVector.ofFn_get _ index))
+  (secondChords.saved_matrices secondPrefixRadialBank)
+  (secondChords.saved_restricted secondPrefixRadialBank)
+  (secondChords.saved_minimum secondPrefixRadialBank)
   secondRadialPhysicals secondRadialProjected secondRadialPrograms
-  (secondChords.saved_admitted secondRadialPartitions secondRadial secondRadialPhysicals
-    (fun index => DependentVector.ofFn_get _ index) secondRadialPrograms
-    (fun index => DependentVector.ofFn_get _ index))
+  (secondChords.saved_admitted secondPrefixRadialBank)
   (secondChords.saved_path (secondChords.points 0) (secondChords.points (Fin.last secondChords.word.length))
     rfl rfl secondChords.positions rfl)
   secondRadialOccurrences secondRadialOccurrencesOriginal secondRadialGeometric rfl
@@ -4792,6 +4432,26 @@ private def secondCanonicalController := Primitive.word_output_equivalent_of_pre
   secondLastObservation.head_eq secondRadialOutput secondRadialOutputOriginal
   secondFirstObservation.raw_output secondLastObservation.raw_output rfl
 
+/-- Bundle the prefix word, folds, heads, outputs and controller for the second scanner adoption. -/
+private abbrev secondPrefixComparisonCtx :
+    CoverSources.Chords.ChordsPrefixContext secondChords secondPrefixWholeCtx
+      secondPrefixEndpointsCtx secondPrefixRadialBank :=
+  ⟨⟨⟨secondChords.positions, factorCanonical, factorCanonical.periodProgram, secondRadialOccurrences,
+        secondRadialGeometric, secondFirstObservation.initial, secondLastObservation.initial⟩,
+      ⟨rfl, rfl, secondRadialOccurrencesOriginal, rfl⟩⟩,
+    ⟨⟨secondFirstObservation.raw, secondLastObservation.raw, factorPeriodFold,
+        secondFirstObservation.fold, secondLastObservation.fold⟩,
+      ⟨secondFirstObservation.raw_geometric, secondLastObservation.raw_geometric, rfl,
+        secondFirstObservation.fold_eq, secondLastObservation.fold_eq⟩⟩,
+    ⟨⟨fun occurrence => (secondRadialHeads.get occurrence.1) occurrence.2, factorQuarterHeads,
+        secondFirstObservation.head, secondLastObservation.head⟩,
+      ⟨fun occurrence => secondRadialHeadOriginal occurrence.1 occurrence.2,
+        fun entry => vectorOfFn_apply (fun entry => (factorCanonical.programs entry).output) entry,
+        secondFirstObservation.head_eq, secondLastObservation.head_eq⟩⟩,
+    ⟨secondRadialOutput, secondRadialOutputOriginal,
+      secondFirstObservation.raw_output, secondLastObservation.raw_output, rfl⟩,
+    secondCanonicalController, rfl⟩
+
 /-- The canonical reading uses the independently scanned original factor's crossing count. -/
 private def secondCanonicalScanOutput := CoherentNamed.add
   (subtractName secondLastObservation.fold.1 secondFirstObservation.fold.1)
@@ -4801,37 +4461,8 @@ private def secondCanonicalScanOutput := CoherentNamed.add
 /-- Adopt the original controller using the genuine cover and factor scan. -/
 private def secondCanonicalScanner : Equivalence.NamedEquivalent secondRadialOutput.name
     secondCanonicalScanOutput.name :=
-  secondChords.output_equivalent_ofPrefixComparison
-    (whole := secondWhole) (intervalOriginal := rfl) (coverOriginal := rfl) (domain := secondLeafDefined)
-    (firstPoint := secondChords.points 0) (lastPoint := secondChords.points (Fin.last secondChords.word.length))
-    (firstPointOriginal := rfl) (lastPointOriginal := rfl)
-    (firstDefined := secondInitialDefined) (lastDefined := secondTerminalDefined)
-    (partitions := secondRadialPartitions) (radial := secondRadial) (matrices := secondRadialMatrices)
-    (restricted := secondRadialRestrictions) (minimum := secondRadialMinima)
-    (matrixOriginal := fun index => DependentVector.ofFn_get _ index)
-    (restrictedOriginal := fun index => DependentVector.ofFn_get _ index)
-    (minimumOriginal := fun index => DependentVector.ofFn_get _ index)
-    (physicalRows := secondRadialPhysicals) (physicalOriginal := fun index => DependentVector.ofFn_get _ index)
-    (projectedRows := secondRadialProjected) (programs := secondRadialPrograms)
-    (programsOriginal := fun index => DependentVector.ofFn_get _ index)
-    (word := secondChords.positions) (wordOriginal := rfl)
-    (canonical := factorCanonical) (period := factorCanonical.periodProgram) (periodOriginal := rfl)
-    (occurrences := secondRadialOccurrences) (occurrencesOriginal := secondRadialOccurrencesOriginal)
-    (geometric := secondRadialGeometric) (geometricOriginal := rfl)
-    (initial := secondFirstObservation.initial) (terminal := secondLastObservation.initial)
-    (firstRaw := secondFirstObservation.raw) (lastRaw := secondLastObservation.raw) (periodFold := factorPeriodFold)
-    (firstFold := secondFirstObservation.fold) (lastFold := secondLastObservation.fold)
-    (firstRawOriginal := secondFirstObservation.raw_geometric)
-    (lastRawOriginal := secondLastObservation.raw_geometric) (periodGeometricOriginal := rfl)
-    (firstFoldOriginal := secondFirstObservation.fold_eq) (lastFoldOriginal := secondLastObservation.fold_eq)
-    (heads := fun occurrence => (secondRadialHeads.get occurrence.1) occurrence.2)
-    (headsOriginal := fun occurrence => secondRadialHeadOriginal occurrence.1 occurrence.2)
-    (quarters := factorQuarterHeads) (quartersOriginal := fun entry => vectorOfFn_apply _ entry)
-    (initialOutput := secondFirstObservation.head) (terminalOutput := secondLastObservation.head)
-    (sourceOutput := secondRadialOutput) (initialOutputOriginal := secondFirstObservation.head_eq)
-    (terminalOutputOriginal := secondLastObservation.head_eq) (sourceOutputOriginal := secondRadialOutputOriginal)
-    (firstRawOutput := secondFirstObservation.raw_output) (lastRawOutput := secondLastObservation.raw_output)
-    (periodOutputOriginal := rfl) (controller := secondCanonicalController) (controllerOriginal := rfl)
+  secondChords.output_equivalent_ofPrefixComparison secondPrefixWholeCtx
+    secondPrefixEndpointsCtx secondPrefixRadialBank secondPrefixComparisonCtx
 
 /-- An ordinary consumer retains the complete scanner factory value required by radius reading. -/
 example : secondCanonicalScanner = Eq.mp
@@ -4840,37 +4471,8 @@ example : secondCanonicalScanner = Eq.mp
         (subtractName secondLastObservation.fold.1 secondFirstObservation.fold.1)
         (CoherentNamed.mul (CoherentNamed.Coherence.exact (secondWhole.traversal.crossings : Canonical))
           factorPeriodFold.1) from rfl).symm)
-  (secondChords.output_equivalent_ofPrefixComparison
-    (whole := secondWhole) (intervalOriginal := rfl) (coverOriginal := rfl) (domain := secondLeafDefined)
-    (firstPoint := secondChords.points 0) (lastPoint := secondChords.points (Fin.last secondChords.word.length))
-    (firstPointOriginal := rfl) (lastPointOriginal := rfl)
-    (firstDefined := secondInitialDefined) (lastDefined := secondTerminalDefined)
-    (partitions := secondRadialPartitions) (radial := secondRadial) (matrices := secondRadialMatrices)
-    (restricted := secondRadialRestrictions) (minimum := secondRadialMinima)
-    (matrixOriginal := fun index => DependentVector.ofFn_get _ index)
-    (restrictedOriginal := fun index => DependentVector.ofFn_get _ index)
-    (minimumOriginal := fun index => DependentVector.ofFn_get _ index)
-    (physicalRows := secondRadialPhysicals) (physicalOriginal := fun index => DependentVector.ofFn_get _ index)
-    (projectedRows := secondRadialProjected) (programs := secondRadialPrograms)
-    (programsOriginal := fun index => DependentVector.ofFn_get _ index)
-    (word := secondChords.positions) (wordOriginal := rfl)
-    (canonical := factorCanonical) (period := factorCanonical.periodProgram) (periodOriginal := rfl)
-    (occurrences := secondRadialOccurrences) (occurrencesOriginal := secondRadialOccurrencesOriginal)
-    (geometric := secondRadialGeometric) (geometricOriginal := rfl)
-    (initial := secondFirstObservation.initial) (terminal := secondLastObservation.initial)
-    (firstRaw := secondFirstObservation.raw) (lastRaw := secondLastObservation.raw) (periodFold := factorPeriodFold)
-    (firstFold := secondFirstObservation.fold) (lastFold := secondLastObservation.fold)
-    (firstRawOriginal := secondFirstObservation.raw_geometric)
-    (lastRawOriginal := secondLastObservation.raw_geometric) (periodGeometricOriginal := rfl)
-    (firstFoldOriginal := secondFirstObservation.fold_eq) (lastFoldOriginal := secondLastObservation.fold_eq)
-    (heads := fun occurrence => (secondRadialHeads.get occurrence.1) occurrence.2)
-    (headsOriginal := fun occurrence => secondRadialHeadOriginal occurrence.1 occurrence.2)
-    (quarters := factorQuarterHeads) (quartersOriginal := fun entry => vectorOfFn_apply _ entry)
-    (initialOutput := secondFirstObservation.head) (terminalOutput := secondLastObservation.head)
-    (sourceOutput := secondRadialOutput) (initialOutputOriginal := secondFirstObservation.head_eq)
-    (terminalOutputOriginal := secondLastObservation.head_eq) (sourceOutputOriginal := secondRadialOutputOriginal)
-    (firstRawOutput := secondFirstObservation.raw_output) (lastRawOutput := secondLastObservation.raw_output)
-    (periodOutputOriginal := rfl) (controller := secondCanonicalController) (controllerOriginal := rfl)) := rfl
+  (secondChords.output_equivalent_ofPrefixComparison secondPrefixWholeCtx
+    secondPrefixEndpointsCtx secondPrefixRadialBank secondPrefixComparisonCtx) := rfl
 
 /-- The second projection reads the endpoints and crossing count of its own scan. -/
 private def secondProjectedReading : Endpoint.Reading (PeriodMatrix.geometricNamed secondProjected)
@@ -4948,61 +4550,44 @@ private theorem squareChordProgramOriginal (index : Fin squareLeaves.length) :
     squareChordPrograms index = (squareSlopePrograms index) 1 :=
   (squareSlopeProgramsOriginal index 1).symm
 
+/-- Bundle the radial vertex coordinates and chord programs for the square canonical admissions. -/
+private abbrev squareWordVertices : Turning.Prepared.RadialWordVertices (Vertex := Canonical) squareWordEntries :=
+  ⟨⟨fun point : Canonical => point, squareChords.first, squareChords.last, squareChords.curves,
+      squareChords.preparations, squareChordPrograms⟩,
+    ⟨fun _ => rfl, fun _ => rfl, squareChords.curves_original, squareChordProgramOriginal⟩⟩
+
+/-- Bundle the radial cell bank tables for the square canonical admissions. -/
+private abbrev squareRadialCellBank :
+    Turning.Prepared.RadialCellBank squareWordVertices.point squareWordVertices.starts
+      squareWordVertices.finishes squareWordVertices.radialCurves :=
+  ⟨squareRadialPartitions, squareRadial, squareRadialPhysicals, squareRadialPhysicalOriginal,
+    squareRadialPrograms, squareRadialProgramOriginal⟩
+
+/-- Bundle the word-level output folds for the square canonical admissions. -/
+private abbrev squareWordFolds :
+    Turning.Prepared.WordFoldOutputs squareWordEntries squareWordVertices squareRadialCellBank :=
+  ⟨squareChords.positions, squareCoverSources.outputSum, squareChordOutput, squareRadialOutput,
+    squareSlopeSourceOutputOriginal.trans (congrArg RefinementProgram.outputSum squareSlopeSourceProgramWord.symm),
+    squareChordOutputOriginal.trans (congrArg RefinementProgram.outputSum squareSlopeChordProgramWord.symm),
+    squareRadialOccurrences, squareRadialOccurrencesOriginal, squareRadialOutputOriginal⟩
+
 /-- The original paired chord factory admits the retained chord programs. -/
 private theorem squareCanonicalChordAdmitted (index : Fin squareLeaves.length) :
     (squareChordPrograms index).Admits ((squareChords.preparations.get index).turningCoefficient 1) :=
-  Turning.Prepared.canonicalChordAdmissions
-        (curves := squareChords.pairedCurves) (intervals := squareChords.pairedIntervals)
-        (preparations := squareChords.pairedPreparations)
-        (cells := squareChords.cell) (firstPoints := squareChords.first) (lastPoints := squareChords.last)
-        (firstPoints_original := squareChords.first_point) (lastPoints_original := squareChords.last_point)
-        (defined := squareLeafDefined) (chords_original := squareChords.curves_original)
-        (programs := fun index side => (squareSlopePrograms index) side)
-        (chords := fun index => squareChords.preparations.get index)
-        (chordPivots := squareChords.pivots) (chordPivotsOriginal := squareChords.pivots_source)
-        (chordMinimum := squareChords.minima) (chordCeiling := squareChordCeiling)
-        (chordMinimumOriginal := squareChords.minima_source)
-        (chordCeilingOriginal := fun index => squareChords.unitQuadraticSource_ceiling index
-          (squareChordCeiling index) rfl)
-        (chordExpressions := squareChordExpression) (chordExpressionsOriginal := fun _ => rfl)
-        (chordNumeratorBound := squareChordNumerator) (chordNumeratorBoundOriginal := fun _ => rfl)
-        (chordReciprocal := squareChordReciprocal) (chordReciprocalOriginal := fun _ => rfl)
-        (chordScaled := fun index => Rational.Basic.scale (squareChordReciprocal index)
-          (squareChordExpression index).numerator)
-        (chordResidual := fun index => Rational.Reciprocal.residual (squareChordExpression index).denominator
-          (squareChordReciprocal index)) (chordScaledOriginal := fun _ => rfl)
-        (chordResidualOriginal := fun _ => rfl) (chordBlock := squareChordBlock)
-        (chordBlockOriginal := by
-          intro index
-          change Contraction.block (min 1 (1 : Rational) * squareChords.minima index) _ = _
-          rw [min_self, Rat.Fraction.Field.one_mul])
-        (chordConstructorOriginal := squareSlopeChordFactoryOriginal)
-        (point := fun point : Canonical => point) (starts := squareChords.first) (finishes := squareChords.last)
-        (pointFirstOriginal := fun _ => rfl) (pointLastOriginal := fun _ => rfl)
-        (radialCurves := squareChords.curves) (radialCurvesOriginal := squareChords.curves_original)
-        (radialWhole := squareChords.preparations) (chordPrograms := squareChordPrograms)
-        (chordProgramsOriginal := squareChordProgramOriginal) index
+  Turning.Prepared.canonicalChordAdmissions squareWordEntries squareWordSources squareWordVertices index
 
 /-- The original radial cell banks admit their retained programs. -/
 private theorem squareCanonicalCellAdmitted (index : Fin squareLeaves.length)
     (cell : Fin (squareRadialPartitions.get index).count) :
     ((squareRadialPrograms.get index) cell).Admits
       (((squareRadialPhysicals.get index).get cell).turningCoefficient 1) :=
-  Turning.Prepared.canonicalCellAdmissions (point := fun point : Canonical => point) (starts := squareChords.first)
-    (finishes := squareChords.last) (radialCurves := squareChords.curves)
-    (radialPartitions := squareRadialPartitions)
-        (radialBanks := squareRadial) (radialPhysical := squareRadialPhysicals)
-        (radialPhysicalOriginal := squareRadialPhysicalOriginal) (radialPrograms := squareRadialPrograms)
-        (radialProgramsOriginal := squareRadialProgramOriginal) index cell
+  Turning.Prepared.canonicalCellAdmissions squareRadialCellBank index cell
 
 /-- The saved chord output is the fold of the same original chord program column. -/
 private theorem squareCanonicalChordOutputOriginal :
     squareChordOutput = RefinementProgram.outputSum (squareChords.positions.map squareChordPrograms) :=
-  Turning.Prepared.canonicalChordOutputOriginal (chordPrograms := squareChordPrograms)
-        (chordProgramsOriginal := squareChordProgramOriginal) (word := squareChords.positions)
-        (chordOutput := squareChordOutput)
-        (chordOutputOriginal := squareChordOutputOriginal.trans
-          (congrArg RefinementProgram.outputSum squareSlopeChordProgramWord.symm))
+  Turning.Prepared.canonicalChordOutputOriginal squareWordEntries squareWordVertices
+    squareRadialCellBank squareWordFolds
 
 /-- The retained radial comparison is the original canonical-admission factory result.
 
@@ -5027,52 +4612,14 @@ example : squareRadialComparison =
       (fun index => Line.Radial.cuts (squareChords.first index) (squareChords.last index))
       squareRadialPartitions (fun index cell => Line.Radial.cellAt (squareRadialPartitions.get index) cell)
       (fun _ _ => rfl) squareChords.preparations squareRadialPhysicals squareChordPrograms squareRadialPrograms 1
-      (Turning.Prepared.canonicalChordAdmissions
-        (curves := squareChords.pairedCurves) (intervals := squareChords.pairedIntervals)
-        (preparations := squareChords.pairedPreparations)
-        (cells := squareChords.cell) (firstPoints := squareChords.first) (lastPoints := squareChords.last)
-        (firstPoints_original := squareChords.first_point) (lastPoints_original := squareChords.last_point)
-        (defined := squareLeafDefined) (chords_original := squareChords.curves_original)
-        (programs := fun index side => (squareSlopePrograms index) side)
-        (chords := fun index => squareChords.preparations.get index)
-        (chordPivots := squareChords.pivots) (chordPivotsOriginal := squareChords.pivots_source)
-        (chordMinimum := squareChords.minima) (chordCeiling := squareChordCeiling)
-        (chordMinimumOriginal := squareChords.minima_source)
-        (chordCeilingOriginal := fun index => squareChords.unitQuadraticSource_ceiling index
-          (squareChordCeiling index) rfl)
-        (chordExpressions := squareChordExpression) (chordExpressionsOriginal := fun _ => rfl)
-        (chordNumeratorBound := squareChordNumerator) (chordNumeratorBoundOriginal := fun _ => rfl)
-        (chordReciprocal := squareChordReciprocal) (chordReciprocalOriginal := fun _ => rfl)
-        (chordScaled := fun index => Rational.Basic.scale (squareChordReciprocal index)
-          (squareChordExpression index).numerator)
-        (chordResidual := fun index => Rational.Reciprocal.residual (squareChordExpression index).denominator
-          (squareChordReciprocal index)) (chordScaledOriginal := fun _ => rfl)
-        (chordResidualOriginal := fun _ => rfl) (chordBlock := squareChordBlock)
-        (chordBlockOriginal := by
-          intro index
-          change Contraction.block (min 1 (1 : Rational) * squareChords.minima index) _ = _
-          rw [min_self, Rat.Fraction.Field.one_mul])
-        (chordConstructorOriginal := squareSlopeChordFactoryOriginal)
-        (point := fun point : Canonical => point) (starts := squareChords.first) (finishes := squareChords.last)
-        (pointFirstOriginal := fun _ => rfl) (pointLastOriginal := fun _ => rfl)
-        (radialCurves := squareChords.curves) (radialCurvesOriginal := squareChords.curves_original)
-        (radialWhole := squareChords.preparations) (chordPrograms := squareChordPrograms)
-        (chordProgramsOriginal := squareChordProgramOriginal))
-      (Turning.Prepared.canonicalCellAdmissions (point := fun point : Canonical => point) (starts := squareChords.first)
-    (finishes := squareChords.last) (radialCurves := squareChords.curves)
-    (radialPartitions := squareRadialPartitions)
-        (radialBanks := squareRadial) (radialPhysical := squareRadialPhysicals)
-        (radialPhysicalOriginal := squareRadialPhysicalOriginal) (radialPrograms := squareRadialPrograms)
-        (radialProgramsOriginal := squareRadialProgramOriginal))
+      (Turning.Prepared.canonicalChordAdmissions squareWordEntries squareWordSources squareWordVertices)
+      (Turning.Prepared.canonicalCellAdmissions squareRadialCellBank)
       squareRadialRows squareRadialRowsOriginal squareChords.positions squareRadialOccurrences
       (squareRadialOccurrencesOriginal.trans (Primitive.wordCells_eq _ _))
       squareChordHeads squareChordHeadOriginal squareRadialHeads squareRadialHeadOriginal
       squareChordOutput squareRadialOutput squareChordGeometric squareRadialGeometric
-      (Turning.Prepared.canonicalChordOutputOriginal (chordPrograms := squareChordPrograms)
-        (chordProgramsOriginal := squareChordProgramOriginal) (word := squareChords.positions)
-        (chordOutput := squareChordOutput)
-        (chordOutputOriginal := squareChordOutputOriginal.trans
-          (congrArg RefinementProgram.outputSum squareSlopeChordProgramWord.symm)))
+      (Turning.Prepared.canonicalChordOutputOriginal squareWordEntries squareWordVertices
+        squareRadialCellBank squareWordFolds)
       squareRadialOutputOriginal rfl rfl :=
   squareRadialComparisonFactoryOriginal
 
@@ -5279,22 +4826,35 @@ private def squareCanonicalReading := squareChords.reading_ofObservations square
   squareLastObservation (factorEndpointCompared squareFirstObservation) (factorEndpointCompared squareLastObservation)
   factorPeriodCompared
 
+/-- Bundle the saved radial tables and programs for the square chord prefix comparison. -/
+private abbrev squarePrefixRadialBank : CoverSources.Chords.ChordsRadialBank squareChords :=
+  ⟨⟨squareRadialPartitions, squareRadial, squareRadialMatrices, squareRadialRestrictions, squareRadialMinima,
+      fun index => DependentVector.ofFn_get _ index, fun index => DependentVector.ofFn_get _ index,
+      fun index => DependentVector.ofFn_get _ index⟩,
+    ⟨squareRadialPhysicals, fun index => DependentVector.ofFn_get _ index, squareRadialProjected,
+      squareRadialPrograms, fun index => DependentVector.ofFn_get _ index⟩⟩
+
+/-- Bundle the whole-scan provenance for the square chord prefix comparison. -/
+private abbrev squarePrefixWholeCtx : CoverSources.Chords.ChordsWholeContext squareChords :=
+  ⟨squareWhole, rfl, rfl, squareLeafDefined⟩
+
+/-- Bundle the physical endpoint provenance for the square chord prefix comparison. -/
+private abbrev squarePrefixEndpointsCtx :
+    CoverSources.Chords.ChordsEndpointsContext squareChords squareWhole :=
+  ⟨squareChords.points 0, squareChords.points (Fin.last squareChords.word.length), rfl, rfl,
+    squareInitialDefined, squareTerminalDefined⟩
+
 /-- The original radial word has the canonical endpoint reading with its own chord-scan count. -/
 private def squareCanonicalController := Primitive.word_output_equivalent_of_prefixes
   factorCanonical factorCanonical.periodProgram rfl
   (fun point : Canonical => point) squareChords.first squareChords.last squareChords.curves
   squareChords.curves_original squareChords.preparations squareChords.comparisons
   squareRadialPartitions squareRadialMatrices squareRadialRestrictions squareRadialMinima
-  (squareChords.saved_matrices squareRadialPartitions squareRadial squareRadialMatrices
-    (fun index => DependentVector.ofFn_get _ index))
-  (squareChords.saved_restricted squareRadialPartitions squareRadial squareRadialMatrices squareRadialRestrictions
-    (fun index => DependentVector.ofFn_get _ index) (fun index => DependentVector.ofFn_get _ index))
-  (squareChords.saved_minimum squareRadialPartitions squareRadial squareRadialMinima
-    (fun index => DependentVector.ofFn_get _ index))
+  (squareChords.saved_matrices squarePrefixRadialBank)
+  (squareChords.saved_restricted squarePrefixRadialBank)
+  (squareChords.saved_minimum squarePrefixRadialBank)
   squareRadialPhysicals squareRadialProjected squareRadialPrograms
-  (squareChords.saved_admitted squareRadialPartitions squareRadial squareRadialPhysicals
-    (fun index => DependentVector.ofFn_get _ index) squareRadialPrograms
-    (fun index => DependentVector.ofFn_get _ index))
+  (squareChords.saved_admitted squarePrefixRadialBank)
   (squareChords.saved_path (squareChords.points 0) (squareChords.points (Fin.last squareChords.word.length))
     rfl rfl squareChords.positions rfl)
   squareRadialOccurrences squareRadialOccurrencesOriginal squareRadialGeometric rfl
@@ -5315,6 +4875,26 @@ private def squareCanonicalController := Primitive.word_output_equivalent_of_pre
   squareLastObservation.head_eq squareRadialOutput squareRadialOutputOriginal
   squareFirstObservation.raw_output squareLastObservation.raw_output rfl
 
+/-- Bundle the prefix word, folds, heads, outputs and controller for the square scanner adoption. -/
+private abbrev squarePrefixComparisonCtx :
+    CoverSources.Chords.ChordsPrefixContext squareChords squarePrefixWholeCtx
+      squarePrefixEndpointsCtx squarePrefixRadialBank :=
+  ⟨⟨⟨squareChords.positions, factorCanonical, factorCanonical.periodProgram, squareRadialOccurrences,
+        squareRadialGeometric, squareFirstObservation.initial, squareLastObservation.initial⟩,
+      ⟨rfl, rfl, squareRadialOccurrencesOriginal, rfl⟩⟩,
+    ⟨⟨squareFirstObservation.raw, squareLastObservation.raw, factorPeriodFold,
+        squareFirstObservation.fold, squareLastObservation.fold⟩,
+      ⟨squareFirstObservation.raw_geometric, squareLastObservation.raw_geometric, rfl,
+        squareFirstObservation.fold_eq, squareLastObservation.fold_eq⟩⟩,
+    ⟨⟨fun occurrence => (squareRadialHeads.get occurrence.1) occurrence.2, factorQuarterHeads,
+        squareFirstObservation.head, squareLastObservation.head⟩,
+      ⟨fun occurrence => squareRadialHeadOriginal occurrence.1 occurrence.2,
+        fun entry => vectorOfFn_apply (fun entry => (factorCanonical.programs entry).output) entry,
+        squareFirstObservation.head_eq, squareLastObservation.head_eq⟩⟩,
+    ⟨squareRadialOutput, squareRadialOutputOriginal,
+      squareFirstObservation.raw_output, squareLastObservation.raw_output, rfl⟩,
+    squareCanonicalController, rfl⟩
+
 /-- The canonical reading uses the independently scanned original factor's crossing count. -/
 private def squareCanonicalScanOutput := CoherentNamed.add
   (subtractName squareLastObservation.fold.1 squareFirstObservation.fold.1)
@@ -5324,37 +4904,8 @@ private def squareCanonicalScanOutput := CoherentNamed.add
 /-- Adopt the original controller using the genuine cover and factor scan. -/
 private def squareCanonicalScanner : Equivalence.NamedEquivalent squareRadialOutput.name
     squareCanonicalScanOutput.name :=
-  squareChords.output_equivalent_ofPrefixComparison
-    (whole := squareWhole) (intervalOriginal := rfl) (coverOriginal := rfl) (domain := squareLeafDefined)
-    (firstPoint := squareChords.points 0) (lastPoint := squareChords.points (Fin.last squareChords.word.length))
-    (firstPointOriginal := rfl) (lastPointOriginal := rfl)
-    (firstDefined := squareInitialDefined) (lastDefined := squareTerminalDefined)
-    (partitions := squareRadialPartitions) (radial := squareRadial) (matrices := squareRadialMatrices)
-    (restricted := squareRadialRestrictions) (minimum := squareRadialMinima)
-    (matrixOriginal := fun index => DependentVector.ofFn_get _ index)
-    (restrictedOriginal := fun index => DependentVector.ofFn_get _ index)
-    (minimumOriginal := fun index => DependentVector.ofFn_get _ index)
-    (physicalRows := squareRadialPhysicals) (physicalOriginal := fun index => DependentVector.ofFn_get _ index)
-    (projectedRows := squareRadialProjected) (programs := squareRadialPrograms)
-    (programsOriginal := fun index => DependentVector.ofFn_get _ index)
-    (word := squareChords.positions) (wordOriginal := rfl)
-    (canonical := factorCanonical) (period := factorCanonical.periodProgram) (periodOriginal := rfl)
-    (occurrences := squareRadialOccurrences) (occurrencesOriginal := squareRadialOccurrencesOriginal)
-    (geometric := squareRadialGeometric) (geometricOriginal := rfl)
-    (initial := squareFirstObservation.initial) (terminal := squareLastObservation.initial)
-    (firstRaw := squareFirstObservation.raw) (lastRaw := squareLastObservation.raw) (periodFold := factorPeriodFold)
-    (firstFold := squareFirstObservation.fold) (lastFold := squareLastObservation.fold)
-    (firstRawOriginal := squareFirstObservation.raw_geometric)
-    (lastRawOriginal := squareLastObservation.raw_geometric) (periodGeometricOriginal := rfl)
-    (firstFoldOriginal := squareFirstObservation.fold_eq) (lastFoldOriginal := squareLastObservation.fold_eq)
-    (heads := fun occurrence => (squareRadialHeads.get occurrence.1) occurrence.2)
-    (headsOriginal := fun occurrence => squareRadialHeadOriginal occurrence.1 occurrence.2)
-    (quarters := factorQuarterHeads) (quartersOriginal := fun entry => vectorOfFn_apply _ entry)
-    (initialOutput := squareFirstObservation.head) (terminalOutput := squareLastObservation.head)
-    (sourceOutput := squareRadialOutput) (initialOutputOriginal := squareFirstObservation.head_eq)
-    (terminalOutputOriginal := squareLastObservation.head_eq) (sourceOutputOriginal := squareRadialOutputOriginal)
-    (firstRawOutput := squareFirstObservation.raw_output) (lastRawOutput := squareLastObservation.raw_output)
-    (periodOutputOriginal := rfl) (controller := squareCanonicalController) (controllerOriginal := rfl)
+  squareChords.output_equivalent_ofPrefixComparison squarePrefixWholeCtx
+    squarePrefixEndpointsCtx squarePrefixRadialBank squarePrefixComparisonCtx
 
 /-- An ordinary consumer retains the complete scanner factory value required by radius reading. -/
 example : squareCanonicalScanner = Eq.mp
@@ -5363,37 +4914,8 @@ example : squareCanonicalScanner = Eq.mp
         (subtractName squareLastObservation.fold.1 squareFirstObservation.fold.1)
         (CoherentNamed.mul (CoherentNamed.Coherence.exact (squareWhole.traversal.crossings : Canonical))
           factorPeriodFold.1) from rfl).symm)
-  (squareChords.output_equivalent_ofPrefixComparison
-    (whole := squareWhole) (intervalOriginal := rfl) (coverOriginal := rfl) (domain := squareLeafDefined)
-    (firstPoint := squareChords.points 0) (lastPoint := squareChords.points (Fin.last squareChords.word.length))
-    (firstPointOriginal := rfl) (lastPointOriginal := rfl)
-    (firstDefined := squareInitialDefined) (lastDefined := squareTerminalDefined)
-    (partitions := squareRadialPartitions) (radial := squareRadial) (matrices := squareRadialMatrices)
-    (restricted := squareRadialRestrictions) (minimum := squareRadialMinima)
-    (matrixOriginal := fun index => DependentVector.ofFn_get _ index)
-    (restrictedOriginal := fun index => DependentVector.ofFn_get _ index)
-    (minimumOriginal := fun index => DependentVector.ofFn_get _ index)
-    (physicalRows := squareRadialPhysicals) (physicalOriginal := fun index => DependentVector.ofFn_get _ index)
-    (projectedRows := squareRadialProjected) (programs := squareRadialPrograms)
-    (programsOriginal := fun index => DependentVector.ofFn_get _ index)
-    (word := squareChords.positions) (wordOriginal := rfl)
-    (canonical := factorCanonical) (period := factorCanonical.periodProgram) (periodOriginal := rfl)
-    (occurrences := squareRadialOccurrences) (occurrencesOriginal := squareRadialOccurrencesOriginal)
-    (geometric := squareRadialGeometric) (geometricOriginal := rfl)
-    (initial := squareFirstObservation.initial) (terminal := squareLastObservation.initial)
-    (firstRaw := squareFirstObservation.raw) (lastRaw := squareLastObservation.raw) (periodFold := factorPeriodFold)
-    (firstFold := squareFirstObservation.fold) (lastFold := squareLastObservation.fold)
-    (firstRawOriginal := squareFirstObservation.raw_geometric)
-    (lastRawOriginal := squareLastObservation.raw_geometric) (periodGeometricOriginal := rfl)
-    (firstFoldOriginal := squareFirstObservation.fold_eq) (lastFoldOriginal := squareLastObservation.fold_eq)
-    (heads := fun occurrence => (squareRadialHeads.get occurrence.1) occurrence.2)
-    (headsOriginal := fun occurrence => squareRadialHeadOriginal occurrence.1 occurrence.2)
-    (quarters := factorQuarterHeads) (quartersOriginal := fun entry => vectorOfFn_apply _ entry)
-    (initialOutput := squareFirstObservation.head) (terminalOutput := squareLastObservation.head)
-    (sourceOutput := squareRadialOutput) (initialOutputOriginal := squareFirstObservation.head_eq)
-    (terminalOutputOriginal := squareLastObservation.head_eq) (sourceOutputOriginal := squareRadialOutputOriginal)
-    (firstRawOutput := squareFirstObservation.raw_output) (lastRawOutput := squareLastObservation.raw_output)
-    (periodOutputOriginal := rfl) (controller := squareCanonicalController) (controllerOriginal := rfl)) := rfl
+  (squareChords.output_equivalent_ofPrefixComparison squarePrefixWholeCtx
+    squarePrefixEndpointsCtx squarePrefixRadialBank squarePrefixComparisonCtx) := rfl
 
 /-- The square projection reads the endpoints and crossing count of its own scan. -/
 private def squareProjectedReading : Endpoint.Reading (PeriodMatrix.geometricNamed squareProjected)
@@ -5858,14 +5380,14 @@ private theorem squareRadiusQuotientBounds (time : Rational) (lower : 0 ≤ time
       (show (4 : Rational) ^ 2 = 16 by decide).le
 
 /-- The product's original source squared norm is one. -/
-private theorem squareRadiusFirstNorm : Gaussian.Norm.Basic.normSq (square.point squareSource.1) = 1 := by
+private theorem squareRadiusFirstNorm : Gaussian.Norm.Basic.normSq (square.point squareSource.time) = 1 := by
   change Gaussian.Norm.Basic.normSq (square.point 0) = 1
   rw [square_first]
   decide
 
 /-- The product's original terminal squared norm is the square of twenty-five ninths. -/
 private theorem squareRadiusLastNorm :
-    Gaussian.Norm.Basic.normSq (square.point squareWord.terminal.1) = (25 / 9 : Rational) ^ 2 := by
+    Gaussian.Norm.Basic.normSq (square.point squareWord.terminal.time) = (25 / 9 : Rational) ^ 2 := by
   change Gaussian.Norm.Basic.normSq (square.point 1) = (25 / 9 : Rational) ^ 2
   rw [square_last]
   change (25 / 9 : Rational) * (25 / 9) + 0 * 0 = (25 / 9 : Rational) ^ 2
@@ -6159,13 +5681,13 @@ private theorem squareRadiusRemainder (index : Fin 1) (x y : Rational)
     (-1) (1 / 15) x y xLower xUpper yLower yUpper
 
 /-- The original source squared norm is exactly one. -/
-private theorem factorRadiusFirstNorm : Gaussian.Norm.Basic.normSq (curve.point source.1) = 1 := by
+private theorem factorRadiusFirstNorm : Gaussian.Norm.Basic.normSq (curve.point source.time) = 1 := by
   rw [source_time, first_point]
   decide
 
 /-- The original terminal squared norm is exactly twenty-five ninths. -/
-private theorem factorRadiusLastNorm : Gaussian.Norm.Basic.normSq (curve.point factorWord.terminal.1) = 25 / 9 := by
-  change Gaussian.Norm.Basic.normSq (curve.point target.1) = 25 / 9
+private theorem factorRadiusLastNorm : Gaussian.Norm.Basic.normSq (curve.point factorWord.terminal.time) = 25 / 9 := by
+  change Gaussian.Norm.Basic.normSq (curve.point target.time) = 25 / 9
   rw [target_time, last_point]
   decide
 
@@ -6206,9 +5728,9 @@ private theorem squareRadiusKernel (time : Rational) (lower : 0 ≤ time) (upper
 /-- The product endpoint interval retains its original normalized squared norms. -/
 private def squareRadiusEndpointInterval : Integration.Partition.Interval :=
   ⟨Quotient.normalize squareRadiusNumerator squareRadiusDenominator Primitive.unitInterval (-1) (1 / 15)
-      squareSource.1,
+      squareSource.time,
     Quotient.normalize squareRadiusNumerator squareRadiusDenominator Primitive.unitInterval (-1) (1 / 15)
-      squareWord.terminal.1⟩
+      squareWord.terminal.time⟩
 
 /-- The product's initial normalized squared norm is zero. -/
 private theorem squareRadiusEndpointFirst : squareRadiusEndpointInterval.start = 0 := by
@@ -6308,16 +5830,16 @@ private theorem factorRadiusKernel (time : Rational) (lower : 0 ≤ time) (upper
 
 /-- The interval retains the normalized radii at the original word endpoints. -/
 private def factorRadiusEndpointInterval : Integration.Partition.Interval :=
-  ⟨Quotient.normalize factorRadiusNumerator factorRadiusDenominator Primitive.unitInterval (-1) (1 / 3) source.1,
+  ⟨Quotient.normalize factorRadiusNumerator factorRadiusDenominator Primitive.unitInterval (-1) (1 / 3) source.time,
     Quotient.normalize factorRadiusNumerator factorRadiusDenominator Primitive.unitInterval (-1) (1 / 3)
-      factorWord.terminal.1⟩
+      factorWord.terminal.time⟩
 
 /-- The original normalized endpoint readings are zero and sixteen twenty-sevenths. -/
 private theorem factorRadiusEndpointReadings :
     factorRadiusEndpointInterval.start = 0 ∧ factorRadiusEndpointInterval.finish = 16 / 27 := by
   constructor
   · change Quotient.normalize factorRadiusNumerator factorRadiusDenominator Primitive.unitInterval
-      (-1) (1 / 3) source.1 = 0
+      (-1) (1 / 3) source.time = 0
     rw [source_time, Quotient.normalize_eq]
     change (1 / 3 : Rational) *
       (factorRadiusNumerator.eval (0 + (1 - 0) * 0) /
@@ -6326,7 +5848,7 @@ private theorem factorRadiusEndpointReadings :
       factorRadiusNumeratorReading, factorRadiusDenominatorReading]
     decide
   · change Quotient.normalize factorRadiusNumerator factorRadiusDenominator Primitive.unitInterval
-      (-1) (1 / 3) target.1 = 16 / 27
+      (-1) (1 / 3) target.time = 16 / 27
     rw [target_time, Quotient.normalize_eq]
     change (1 / 3 : Rational) *
       (factorRadiusNumerator.eval (0 + (1 - 0) * 1) /
@@ -6487,12 +6009,12 @@ open Purelib.Approximation.Gaussian.Name.Basic
 open Purelib.Approximation.Gaussian.Logarithm.Real.Progressive
 
 /-- The original product's first squared norm is positive. -/
-private theorem squareFirstPositive : 0 < Gaussian.Norm.Basic.normSq (square.point squareSource.1) := by
+private theorem squareFirstPositive : 0 < Gaussian.Norm.Basic.normSq (square.point squareSource.time) := by
   rw [squareRadiusFirstNorm]
   decide
 
 /-- The original product's terminal squared norm is positive. -/
-private theorem squareLastPositive : 0 < Gaussian.Norm.Basic.normSq (square.point squareWord.terminal.1) := by
+private theorem squareLastPositive : 0 < Gaussian.Norm.Basic.normSq (square.point squareWord.terminal.time) := by
   rw [squareRadiusLastNorm]
   exact Arithmetic.pow_pos_direct (by decide : (0 : Rational) < 25 / 9) 2
 
@@ -6514,7 +6036,7 @@ private theorem squareRadiusPhysicalLastPositive : 0 < (25 / 9 : Rational) ^ 2 :
 
 /-- The product's original endpoints retain their actual denominator exclusions. -/
 private theorem squareRadiusEndpointsDefined :
-    square.denominatorAt squareSource.1 ≠ 0 ∧ square.denominatorAt squareWord.terminal.1 ≠ 0 :=
+    square.denominatorAt squareSource.time ≠ 0 ∧ square.denominatorAt squareWord.terminal.time ≠ 0 :=
   ⟨(square_domain 0 (by decide) (by decide)).1, (square_domain 1 (by decide) (by decide)).1⟩
 
 /-- Prepare the directed physical source between the product's actual endpoint norms. -/
@@ -6532,14 +6054,14 @@ private def squareRadiusDifference := CoherentNamed.add
     (PositiveReal.exact 1 squareRadiusPhysicalFirstPositive)))
 
 /-- The original factor's initial squared norm is positive. -/
-private theorem factorFirstPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point source.1) := by
+private theorem factorFirstPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point source.time) := by
   rw [source_time, first_point]
   decide
 
 /-- The original factor word's terminal squared norm is positive. -/
 private theorem factorLastPositive :
-    0 < Gaussian.Norm.Basic.normSq (curve.point factorWord.terminal.1) := by
-  change 0 < Gaussian.Norm.Basic.normSq (curve.point target.1)
+    0 < Gaussian.Norm.Basic.normSq (curve.point factorWord.terminal.time) := by
+  change 0 < Gaussian.Norm.Basic.normSq (curve.point target.time)
   rw [target_time, last_point]
   decide
 
@@ -6561,11 +6083,11 @@ private theorem factorRadiusPhysicalLastPositive : 0 < (25 / 9 : Rational) := by
 
 /-- Both original word endpoints retain their actual denominator exclusions. -/
 private theorem factorRadiusEndpointsDefined :
-    curve.denominatorAt source.1 ≠ 0 ∧ curve.denominatorAt factorWord.terminal.1 ≠ 0 := by
+    curve.denominatorAt source.time ≠ 0 ∧ curve.denominatorAt factorWord.terminal.time ≠ 0 := by
   constructor
   · rw [source_time]
     exact (factor_domain 0 (by decide) (by decide)).1
-  · change curve.denominatorAt target.1 ≠ 0
+  · change curve.denominatorAt target.time ≠ 0
     rw [target_time]
     exact (factor_domain 1 (by decide) (by decide)).1
 
@@ -6802,7 +6324,7 @@ example (traceStart differenceStart : Nat) (tolerance : Rational) (positive : 0 
 /-- The initial potential retains the actual factor endpoint and initial scan observation. -/
 private def factorFirstPotential := CoherentNamed.add
   (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.half)
-    (Positive.Coherent.positiveLog (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point source.1))))
+    (Positive.Coherent.positiveLog (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point source.time))))
       (PositiveReal.exact _ factorFirstPositive)))
   (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.imaginaryUnit) factorFirstObservation.fold.1)
 
@@ -6810,7 +6332,7 @@ private def factorFirstPotential := CoherentNamed.add
 private def factorLastPotential := CoherentNamed.add
   (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.half)
     (Positive.Coherent.positiveLog
-      (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point factorWord.terminal.1))))
+      (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point factorWord.terminal.time))))
       (PositiveReal.exact _ factorLastPositive)))
   (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.imaginaryUnit) factorLastObservation.fold.1)
 
@@ -6857,6 +6379,9 @@ private def factorAngularFactory : Equivalence.NamedEquivalent
     (stageRadialPhysicalOriginal := factorRadialPhysicalOriginal) (stageRadialBanks := factorRadial)
     (stageRadialCurvesOriginal := factorChords.curves_original)
     (stagePointFirstOriginal := fun _ => rfl) (stagePointLastOriginal := fun _ => rfl)
+    (stageSourcePivots_original := factorSlopeSourcePivot)
+    (stageSourceTransverses_original := factorSlopeSourceTransverse)
+    (stageSourceFloors_original := factorSlopeBank.sourceFloor_original)
     (sourceMeaningOriginal := rfl) (coverComparisonOriginal := rfl)
     (stageSourceComparisonOriginal := factorStageSourceComparisonOriginal)
     (stageRadialComparisonOriginal := factorRadialComparisonFactoryOriginal)
@@ -6876,12 +6401,12 @@ private def factorReconstructed := Coherent.Comparison.coherentFromParts_ofObser
 
 /-- The first positive logarithm uses the actual first norm and its positivity proof. -/
 private def factorFirstLog := Positive.Coherent.positiveLog
-  (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point source.1))))
+  (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point source.time))))
   (PositiveReal.exact _ factorFirstPositive)
 
 /-- The last positive logarithm uses the actual terminal norm and its positivity proof. -/
 private def factorLastLog := Positive.Coherent.positiveLog
-  (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point factorWord.terminal.1))))
+  (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point factorWord.terminal.time))))
   (PositiveReal.exact _ factorLastPositive)
 
 /-- The physical difference retains the same last-minus-first positive logarithm names. -/
@@ -6934,9 +6459,8 @@ private theorem factorFirstObservationOriginal : factorFirstObservation = Endpoi
     factorFirstObservation.raw_output factorFirstObservation.raw_geometric factorFirstObservation.fold
     factorFirstObservation.fold_eq := by
   generalize factorFirstObservation = actual
-  rcases actual with ⟨initial, ⟨⟨head, head_eq⟩, ⟨⟨raw, raw_output, raw_geometric⟩, ⟨fold, fold_eq⟩⟩⟩⟩
+  rcases actual with ⟨initial, head, head_eq, raw, raw_output, raw_geometric, fold, fold_eq⟩
   rw [Endpoint.Observation.ofCaches_original]
-  rfl
 
 /-- The original first endpoint fold is zero at the independently checked unit ray. -/
 private def factorFirstEndpointZero : Equivalence.NamedEquivalent factorFirstObservation.fold.1.name
@@ -6989,7 +6513,7 @@ private theorem factorUnitOriginal : SourceReading.UnitOriginal factorFirstPoten
     factorUnitCalibration rfl
 
 /-- The factor's actual source point is nonzero. -/
-private theorem factorSourceNonzero : curve.point source.1 ≠ 0 := by
+private theorem factorSourceNonzero : curve.point source.time ≠ 0 := by
   rw [source_time, first_point]
   decide
 
@@ -7221,7 +6745,7 @@ private def secondRadiusPositiveTraceCompared :=
 /-- The initial potential retains the actual factor endpoint and initial scan observation. -/
 private def secondFirstPotential := CoherentNamed.add
   (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.half)
-    (Positive.Coherent.positiveLog (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point source.1))))
+    (Positive.Coherent.positiveLog (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point source.time))))
       (PositiveReal.exact _ factorFirstPositive)))
   (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.imaginaryUnit) secondFirstObservation.fold.1)
 
@@ -7229,7 +6753,7 @@ private def secondFirstPotential := CoherentNamed.add
 private def secondLastPotential := CoherentNamed.add
   (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.half)
     (Positive.Coherent.positiveLog
-      (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point secondWord.terminal.1))))
+      (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point secondWord.terminal.time))))
       (PositiveReal.exact _ factorLastPositive)))
   (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.imaginaryUnit) secondLastObservation.fold.1)
 
@@ -7272,6 +6796,9 @@ private def secondAngularFactory : Equivalence.NamedEquivalent
     (stageRadialPhysicalOriginal := secondRadialPhysicalOriginal) (stageRadialBanks := secondRadial)
     (stageRadialCurvesOriginal := secondChords.curves_original)
     (stagePointFirstOriginal := fun _ => rfl) (stagePointLastOriginal := fun _ => rfl)
+    (stageSourcePivots_original := secondSlopeSourcePivot)
+    (stageSourceTransverses_original := secondSlopeSourceTransverse)
+    (stageSourceFloors_original := secondSlopeBank.sourceFloor_original)
     (sourceMeaningOriginal := rfl) (coverComparisonOriginal := rfl)
     (stageSourceComparisonOriginal := secondStageSourceComparisonOriginal)
     (stageRadialComparisonOriginal := secondRadialComparisonFactoryOriginal)
@@ -7303,12 +6830,12 @@ private def secondFactoryReconstructed := Coherent.Comparison.coherentFromParts_
 
 /-- The first positive logarithm uses the actual first norm and its positivity proof. -/
 private def squareFirstLog := Positive.Coherent.positiveLog
-  (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (square.point squareSource.1))))
+  (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (square.point squareSource.time))))
   (PositiveReal.exact _ squareFirstPositive)
 
 /-- The last positive logarithm uses the actual terminal norm and its positivity proof. -/
 private def squareLastLog := Positive.Coherent.positiveLog
-  (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (square.point squareWord.terminal.1))))
+  (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (square.point squareWord.terminal.time))))
   (PositiveReal.exact _ squareLastPositive)
 
 /-- The physical difference retains the same last-minus-first positive logarithm names. -/
@@ -7348,7 +6875,8 @@ private theorem squareLastLogOriginal : squareLastLog = Positive.Coherent.positi
 /-- The initial potential retains the actual product endpoint and initial scan observation. -/
 private def squareFirstPotential := CoherentNamed.add
   (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.half)
-    (Positive.Coherent.positiveLog (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (square.point squareSource.1))))
+    (Positive.Coherent.positiveLog
+      (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (square.point squareSource.time))))
       (PositiveReal.exact _ squareFirstPositive)))
   (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.imaginaryUnit) squareFirstObservation.fold.1)
 
@@ -7356,7 +6884,7 @@ private def squareFirstPotential := CoherentNamed.add
 private def squareLastPotential := CoherentNamed.add
   (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.half)
     (Positive.Coherent.positiveLog
-      (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (square.point squareWord.terminal.1))))
+      (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (square.point squareWord.terminal.time))))
       (PositiveReal.exact _ squareLastPositive)))
   (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.imaginaryUnit) squareLastObservation.fold.1)
 
@@ -7399,6 +6927,9 @@ private def squareAngularFactory : Equivalence.NamedEquivalent
     (stageRadialPhysicalOriginal := squareRadialPhysicalOriginal) (stageRadialBanks := squareRadial)
     (stageRadialCurvesOriginal := squareChords.curves_original)
     (stagePointFirstOriginal := fun _ => rfl) (stagePointLastOriginal := fun _ => rfl)
+    (stageSourcePivots_original := squareSlopeSourcePivot)
+    (stageSourceTransverses_original := squareSlopeSourceTransverse)
+    (stageSourceFloors_original := squareSlopeBank.sourceFloor_original)
     (sourceMeaningOriginal := rfl) (coverComparisonOriginal := rfl)
     (stageSourceComparisonOriginal := squareStageSourceComparisonOriginal)
     (stageRadialComparisonOriginal := squareRadialComparisonFactoryOriginal)
@@ -7472,6 +7003,9 @@ private def factorFactoryReading : Endpoint.Reading factorIntegral.output factor
     (stageRadialPhysicalOriginal := factorRadialPhysicalOriginal) (stageRadialBanks := factorRadial)
     (stageRadialCurvesOriginal := factorChords.curves_original)
     (stagePointFirstOriginal := fun _ => rfl) (stagePointLastOriginal := fun _ => rfl)
+    (stageSourcePivots_original := factorSlopeSourcePivot)
+    (stageSourceTransverses_original := factorSlopeSourceTransverse)
+    (stageSourceFloors_original := factorSlopeBank.sourceFloor_original)
     (sourceMeaningOriginal := rfl) (coverComparisonOriginal := rfl)
     (stageSourceComparisonOriginal := factorStageSourceComparisonOriginal)
     (stageRadialComparisonOriginal := factorRadialComparisonFactoryOriginal)
@@ -7566,6 +7100,9 @@ private theorem factorFactoryOriginal : SourceReading.Original factorIntegral fa
     (stageRadialPhysicalOriginal := factorRadialPhysicalOriginal) (stageRadialBanks := factorRadial)
     (stageRadialCurvesOriginal := factorChords.curves_original)
     (stagePointFirstOriginal := fun _ => rfl) (stagePointLastOriginal := fun _ => rfl)
+    (stageSourcePivots_original := factorSlopeSourcePivot)
+    (stageSourceTransverses_original := factorSlopeSourceTransverse)
+    (stageSourceFloors_original := factorSlopeBank.sourceFloor_original)
     (sourceMeaningOriginal := rfl) (coverComparisonOriginal := rfl)
     (stageSourceComparisonOriginal := factorStageSourceComparisonOriginal)
     (stageRadialComparisonOriginal := factorRadialComparisonFactoryOriginal)
@@ -7661,6 +7198,9 @@ private def secondFactoryReading : Endpoint.Reading secondIntegral.output second
     (stageRadialPhysicalOriginal := secondRadialPhysicalOriginal) (stageRadialBanks := secondRadial)
     (stageRadialCurvesOriginal := secondChords.curves_original)
     (stagePointFirstOriginal := fun _ => rfl) (stagePointLastOriginal := fun _ => rfl)
+    (stageSourcePivots_original := secondSlopeSourcePivot)
+    (stageSourceTransverses_original := secondSlopeSourceTransverse)
+    (stageSourceFloors_original := secondSlopeBank.sourceFloor_original)
     (sourceMeaningOriginal := rfl) (coverComparisonOriginal := rfl)
     (stageSourceComparisonOriginal := secondStageSourceComparisonOriginal)
     (stageRadialComparisonOriginal := secondRadialComparisonFactoryOriginal)
@@ -7755,6 +7295,9 @@ private theorem secondFactoryOriginal : SourceReading.Original secondIntegral se
     (stageRadialPhysicalOriginal := secondRadialPhysicalOriginal) (stageRadialBanks := secondRadial)
     (stageRadialCurvesOriginal := secondChords.curves_original)
     (stagePointFirstOriginal := fun _ => rfl) (stagePointLastOriginal := fun _ => rfl)
+    (stageSourcePivots_original := secondSlopeSourcePivot)
+    (stageSourceTransverses_original := secondSlopeSourceTransverse)
+    (stageSourceFloors_original := secondSlopeBank.sourceFloor_original)
     (sourceMeaningOriginal := rfl) (coverComparisonOriginal := rfl)
     (stageSourceComparisonOriginal := secondStageSourceComparisonOriginal)
     (stageRadialComparisonOriginal := secondRadialComparisonFactoryOriginal)
@@ -7850,6 +7393,9 @@ private def squareFactoryReading : Endpoint.Reading squareIntegral.output square
     (stageRadialPhysicalOriginal := squareRadialPhysicalOriginal) (stageRadialBanks := squareRadial)
     (stageRadialCurvesOriginal := squareChords.curves_original)
     (stagePointFirstOriginal := fun _ => rfl) (stagePointLastOriginal := fun _ => rfl)
+    (stageSourcePivots_original := squareSlopeSourcePivot)
+    (stageSourceTransverses_original := squareSlopeSourceTransverse)
+    (stageSourceFloors_original := squareSlopeBank.sourceFloor_original)
     (sourceMeaningOriginal := rfl) (coverComparisonOriginal := rfl)
     (stageSourceComparisonOriginal := squareStageSourceComparisonOriginal)
     (stageRadialComparisonOriginal := squareRadialComparisonFactoryOriginal)
@@ -7943,6 +7489,9 @@ private theorem squareFactoryOriginal : SourceReading.Original squareIntegral sq
     (stageRadialPhysicalOriginal := squareRadialPhysicalOriginal) (stageRadialBanks := squareRadial)
     (stageRadialCurvesOriginal := squareChords.curves_original)
     (stagePointFirstOriginal := fun _ => rfl) (stagePointLastOriginal := fun _ => rfl)
+    (stageSourcePivots_original := squareSlopeSourcePivot)
+    (stageSourceTransverses_original := squareSlopeSourceTransverse)
+    (stageSourceFloors_original := squareSlopeBank.sourceFloor_original)
     (sourceMeaningOriginal := rfl) (coverComparisonOriginal := rfl)
     (stageSourceComparisonOriginal := squareStageSourceComparisonOriginal)
     (stageRadialComparisonOriginal := squareRadialComparisonFactoryOriginal)
@@ -8020,9 +7569,8 @@ private theorem secondFirstObservationOriginal : secondFirstObservation = Endpoi
     secondFirstObservation.raw_output secondFirstObservation.raw_geometric secondFirstObservation.fold
     secondFirstObservation.fold_eq := by
   generalize secondFirstObservation = actual
-  rcases actual with ⟨initial, ⟨⟨head, head_eq⟩, ⟨⟨raw, raw_output, raw_geometric⟩, ⟨fold, fold_eq⟩⟩⟩⟩
+  rcases actual with ⟨initial, head, head_eq, raw, raw_output, raw_geometric, fold, fold_eq⟩
   rw [Endpoint.Observation.ofCaches_original]
-  rfl
 
 /-- The original first endpoint fold is zero at the independently checked unit ray. -/
 private def secondFirstEndpointZero : Equivalence.NamedEquivalent secondFirstObservation.fold.1.name
@@ -8122,9 +7670,8 @@ private theorem squareFirstObservationOriginal : squareFirstObservation = Endpoi
     squareFirstObservation.raw_output squareFirstObservation.raw_geometric squareFirstObservation.fold
     squareFirstObservation.fold_eq := by
   generalize squareFirstObservation = actual
-  rcases actual with ⟨initial, ⟨⟨head, head_eq⟩, ⟨⟨raw, raw_output, raw_geometric⟩, ⟨fold, fold_eq⟩⟩⟩⟩
+  rcases actual with ⟨initial, head, head_eq, raw, raw_output, raw_geometric, fold, fold_eq⟩
   rw [Endpoint.Observation.ofCaches_original]
-  rfl
 
 /-- The original first endpoint fold is zero at the independently checked unit ray. -/
 private def squareFirstEndpointZero : Equivalence.NamedEquivalent squareFirstObservation.fold.1.name
@@ -8166,7 +7713,7 @@ private theorem squareUnitOriginal : SourceReading.UnitOriginal squareFirstPoten
     squareUnitCalibration rfl
 
 /-- The square's actual source point is nonzero. -/
-private theorem squareSourceNonzero : square.point squareSource.1 ≠ 0 := by
+private theorem squareSourceNonzero : square.point squareSource.time ≠ 0 := by
   change square.point 0 ≠ 0
   rw [square_first]
   decide
@@ -8912,63 +8459,14 @@ private def productNormIntervalOriginal (value : Rational) (positive : 0 < value
     (actual : Equivalence.NamedEquivalent (IntervalSource.Observed.output bank).name
       (CoherentNamed.add target (CoherentNamed.neg productNormOne)).name) : Prop :=
   IntervalSource.Observed.IntervalOriginal
-    (reference := Reference.reference)
     (unit := UnitCalibration.source)
-    (localProgram := DyadicReference.program)
-    (first := fun time => referenceExpression.eval (Gaussian.Cast.Path.ofCoordinate time))
-    (second := fun time => coordinate (1 / (1 + time)))
-    (third := DyadicTelescope.coefficients UnitCalibration.occurrence)
-    (referenceAdmitted := reference_admitted)
-    (unitAdmitted := UnitCalibration.admitted)
-    (reduced := DyadicReference.reduced)
-    (reducedOriginal := by decide)
-    (bound := DyadicReference.bound)
-    (sourceCoordinate := DyadicReference.reducedCoordinate)
-    (localStages := DyadicReference.stages)
-    (localProgramOriginal := rfl)
-    (thirdOriginal := UnitCalibration.coefficientOriginal)
-    (referenceStages := referenceStage)
-    (map := DyadicTelescope.maps 0)
-    (tangent := DyadicTelescope.tangents 0)
-    (initial := 0)
-    (terminal := 1 / 3)
-    (initial_eq := UnitCalibration.initial)
-    (terminal_eq := UnitCalibration.terminal)
-    (inside := DyadicTelescope.maps_inside 0)
-    (tangentBound := DyadicTelescope.tangentBounds 0)
-    (displacementBound := DyadicTelescope.displacementBounds 0)
-    (remainderBound := DyadicTelescope.remainderBounds 0)
-    (tangentNonnegative := UnitCalibration.tangentNonnegative)
-    (remainderNonnegative := UnitCalibration.remainderNonnegative)
-    (tangent_le := DyadicTelescope.tangent_bound 0)
-    (displacement := DyadicTelescope.displacement_bound 0)
-    (remainder := DyadicTelescope.remainder_bound 0)
-    (intervalChain := UnitCalibration.intervalChain)
-    (mappedChain := UnitCalibration.mappedChain)
-    (payment := UnitCalibration.payment)
-    (paymentOriginal := rfl)
     (unitHead := UnitCalibration.head)
-    (localHead := DyadicReference.head)
-    (localGeometric := DyadicReference.geometric)
-    (localHeadOriginal := rfl)
-    (localGeometricOriginal := rfl)
+    (unitView := UnitCalibration.geometric)
+    (unitOriginal := rfl)
+    (unitViewOriginal := rfl)
     (unitCompared := UnitCalibration.comparison)
     (unitComparedOriginal := rfl)
-    (localCompared := DyadicReference.comparison)
-    (localComparedOriginal := rfl)
-    (localSource := DyadicReference.source)
-    (localSourceOriginal := rfl)
-    (primitiveMeaning := DyadicReference.primitiveMeaning)
-    (primitiveMeaningOriginal := rfl)
-    (sourceMeaning := DyadicReference.sourceMeaning)
-    (sourceMeaningOriginal := rfl)
-    (unitMeaning := UnitCalibration.outputMeaning)
-    (localMeaning := DyadicReference.meaning)
-    (unitView := UnitCalibration.geometric)
-    (unitViewOriginal := rfl)
-    (unitMeaningOriginal := rfl)
-    (unitOriginal := rfl)
-    (localMeaningOriginal := rfl)
+    (calibrationContext := UnitCalibration.calibrationContext)
     (calibration := UnitCalibration.calibration)
     (periodName := DyadicTelescope.namedLogTwo)
     (periodOriginal := rfl)
@@ -8993,63 +8491,14 @@ private theorem productNormWholeOriginal :
 /-- The actual factor and product interval factories derive their shared norm-product comparison. -/
 private def productNormCompared :=
   IntervalSource.Observed.positive_mul_interval_output_equivalent_ofObservations
-    (reference := Reference.reference)
     (unit := UnitCalibration.source)
-    (localProgram := DyadicReference.program)
-    (first := fun time => referenceExpression.eval (Gaussian.Cast.Path.ofCoordinate time))
-    (second := fun time => coordinate (1 / (1 + time)))
-    (third := DyadicTelescope.coefficients UnitCalibration.occurrence)
-    (referenceAdmitted := reference_admitted)
-    (unitAdmitted := UnitCalibration.admitted)
-    (reduced := DyadicReference.reduced)
-    (reducedOriginal := by decide)
-    (bound := DyadicReference.bound)
-    (sourceCoordinate := DyadicReference.reducedCoordinate)
-    (localStages := DyadicReference.stages)
-    (localProgramOriginal := rfl)
-    (thirdOriginal := UnitCalibration.coefficientOriginal)
-    (referenceStages := referenceStage)
-    (map := DyadicTelescope.maps 0)
-    (tangent := DyadicTelescope.tangents 0)
-    (initial := 0)
-    (terminal := 1 / 3)
-    (initial_eq := UnitCalibration.initial)
-    (terminal_eq := UnitCalibration.terminal)
-    (inside := DyadicTelescope.maps_inside 0)
-    (tangentBound := DyadicTelescope.tangentBounds 0)
-    (displacementBound := DyadicTelescope.displacementBounds 0)
-    (remainderBound := DyadicTelescope.remainderBounds 0)
-    (tangentNonnegative := UnitCalibration.tangentNonnegative)
-    (remainderNonnegative := UnitCalibration.remainderNonnegative)
-    (tangent_le := DyadicTelescope.tangent_bound 0)
-    (displacement := DyadicTelescope.displacement_bound 0)
-    (remainder := DyadicTelescope.remainder_bound 0)
-    (intervalChain := UnitCalibration.intervalChain)
-    (mappedChain := UnitCalibration.mappedChain)
-    (payment := UnitCalibration.payment)
-    (paymentOriginal := rfl)
     (unitHead := UnitCalibration.head)
-    (localHead := DyadicReference.head)
-    (localGeometric := DyadicReference.geometric)
-    (localHeadOriginal := rfl)
-    (localGeometricOriginal := rfl)
+    (unitView := UnitCalibration.geometric)
+    (unitOriginal := rfl)
+    (unitViewOriginal := rfl)
     (unitCompared := UnitCalibration.comparison)
     (unitComparedOriginal := rfl)
-    (localCompared := DyadicReference.comparison)
-    (localComparedOriginal := rfl)
-    (localSource := DyadicReference.source)
-    (localSourceOriginal := rfl)
-    (primitiveMeaning := DyadicReference.primitiveMeaning)
-    (primitiveMeaningOriginal := rfl)
-    (sourceMeaning := DyadicReference.sourceMeaning)
-    (sourceMeaningOriginal := rfl)
-    (unitMeaning := UnitCalibration.outputMeaning)
-    (localMeaning := DyadicReference.meaning)
-    (unitView := UnitCalibration.geometric)
-    (unitViewOriginal := rfl)
-    (unitMeaningOriginal := rfl)
-    (unitOriginal := rfl)
-    (localMeaningOriginal := rfl)
+    (calibrationContext := UnitCalibration.calibrationContext)
     (calibration := UnitCalibration.calibration)
     (periodName := DyadicTelescope.namedLogTwo)
     (periodOriginal := rfl)
@@ -9093,63 +8542,14 @@ private theorem productTargetPotentialOriginal : squareLastPotential = CoherentN
 /-- The original norm and angular controllers derive the saved baseline potential discrepancy. -/
 private def productPotentialCompared :=
   Product.potential_product_ofIntervalObservations
-    (reference := Reference.reference)
     (unit := UnitCalibration.source)
-    (localProgram := DyadicReference.program)
-    (first := fun time => referenceExpression.eval (Gaussian.Cast.Path.ofCoordinate time))
-    (second := fun time => coordinate (1 / (1 + time)))
-    (third := DyadicTelescope.coefficients UnitCalibration.occurrence)
-    (referenceAdmitted := reference_admitted)
-    (unitAdmitted := UnitCalibration.admitted)
-    (reduced := DyadicReference.reduced)
-    (reducedOriginal := by decide)
-    (bound := DyadicReference.bound)
-    (sourceCoordinate := DyadicReference.reducedCoordinate)
-    (localStages := DyadicReference.stages)
-    (localProgramOriginal := rfl)
-    (thirdOriginal := UnitCalibration.coefficientOriginal)
-    (referenceStages := referenceStage)
-    (map := DyadicTelescope.maps 0)
-    (tangent := DyadicTelescope.tangents 0)
-    (initial := 0)
-    (terminal := 1 / 3)
-    (initial_eq := UnitCalibration.initial)
-    (terminal_eq := UnitCalibration.terminal)
-    (inside := DyadicTelescope.maps_inside 0)
-    (tangentBound := DyadicTelescope.tangentBounds 0)
-    (displacementBound := DyadicTelescope.displacementBounds 0)
-    (remainderBound := DyadicTelescope.remainderBounds 0)
-    (tangentNonnegative := UnitCalibration.tangentNonnegative)
-    (remainderNonnegative := UnitCalibration.remainderNonnegative)
-    (tangent_le := DyadicTelescope.tangent_bound 0)
-    (displacement := DyadicTelescope.displacement_bound 0)
-    (remainder := DyadicTelescope.remainder_bound 0)
-    (intervalChain := UnitCalibration.intervalChain)
-    (mappedChain := UnitCalibration.mappedChain)
-    (payment := UnitCalibration.payment)
-    (paymentOriginal := rfl)
     (unitHead := UnitCalibration.head)
-    (localHead := DyadicReference.head)
-    (localGeometric := DyadicReference.geometric)
-    (localHeadOriginal := rfl)
-    (localGeometricOriginal := rfl)
+    (unitView := UnitCalibration.geometric)
+    (unitOriginal := rfl)
+    (unitViewOriginal := rfl)
     (unitCompared := UnitCalibration.comparison)
     (unitComparedOriginal := rfl)
-    (localCompared := DyadicReference.comparison)
-    (localComparedOriginal := rfl)
-    (localSource := DyadicReference.source)
-    (localSourceOriginal := rfl)
-    (primitiveMeaning := DyadicReference.primitiveMeaning)
-    (primitiveMeaningOriginal := rfl)
-    (sourceMeaning := DyadicReference.sourceMeaning)
-    (sourceMeaningOriginal := rfl)
-    (unitMeaning := UnitCalibration.outputMeaning)
-    (localMeaning := DyadicReference.meaning)
-    (unitView := UnitCalibration.geometric)
-    (unitViewOriginal := rfl)
-    (unitMeaningOriginal := rfl)
-    (unitOriginal := rfl)
-    (localMeaningOriginal := rfl)
+    (calibrationContext := UnitCalibration.calibrationContext)
     (calibration := UnitCalibration.calibration)
     (periodName := DyadicTelescope.namedLogTwo)
     (periodOriginal := rfl)
@@ -9175,20 +8575,20 @@ open Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
 
 /-- The three anchored inputs are the original physical factor and product points. -/
 private def productInputsCompared : Equivalence.NamedEquivalent
-    (CoherentNamed.Coherence.exact (square.point squareWord.terminal.1)).name
-    (CoherentNamed.mul (CoherentNamed.Coherence.exact (curve.point factorWord.terminal.1))
-      (CoherentNamed.Coherence.exact (curve.point secondWord.terminal.1))).name := by
-  have physical : curve.point factorWord.terminal.1 * curve.point secondWord.terminal.1 =
-      square.point squareWord.terminal.1 := by
-    change curve.point target.1 * curve.point target.1 = square.point 1
+    (CoherentNamed.Coherence.exact (square.point squareWord.terminal.time)).name
+    (CoherentNamed.mul (CoherentNamed.Coherence.exact (curve.point factorWord.terminal.time))
+      (CoherentNamed.Coherence.exact (curve.point secondWord.terminal.time))).name := by
+  have physical : curve.point factorWord.terminal.time * curve.point secondWord.terminal.time =
+      square.point squareWord.terminal.time := by
+    change curve.point target.time * curve.point target.time = square.point 1
     rw [target_time]
     exact (point_mul curve curve 1 (factor_domain 1 (by decide) (by decide)).1
       (factor_domain 1 (by decide) (by decide)).1).symm
   exact Eq.ndrec (motive := fun point : Canonical => Equivalence.NamedEquivalent
     (CoherentNamed.Coherence.exact point).name
-    (CoherentNamed.mul (CoherentNamed.Coherence.exact (curve.point factorWord.terminal.1))
-      (CoherentNamed.Coherence.exact (curve.point secondWord.terminal.1))).name)
-    (exact_mul (curve.point factorWord.terminal.1) (curve.point secondWord.terminal.1)).symm physical
+    (CoherentNamed.mul (CoherentNamed.Coherence.exact (curve.point factorWord.terminal.time))
+      (CoherentNamed.Coherence.exact (curve.point secondWord.terminal.time))).name)
+    (exact_mul (curve.point factorWord.terminal.time) (curve.point secondWord.terminal.time)).symm physical
 
 /-- The whole-scan branch view retains the first word's actual sequential final lift. -/
 private def factorScanBranch : Turn.Path.Branch factorWhole.traversal factorInitial := by
@@ -9248,63 +8648,14 @@ private theorem productTargetTurnOriginal : squareBranches.final =
 /-- The original three finished paths derive their actual anchored product discrepancy. -/
 private def productBranchController :=
   Product.branch_product_ofObservations
-    (reference := Reference.reference)
     (unit := UnitCalibration.source)
-    (localProgram := DyadicReference.program)
-    (first := fun time => referenceExpression.eval (Gaussian.Cast.Path.ofCoordinate time))
-    (second := fun time => coordinate (1 / (1 + time)))
-    (third := DyadicTelescope.coefficients UnitCalibration.occurrence)
-    (referenceAdmitted := reference_admitted)
-    (unitAdmitted := UnitCalibration.admitted)
-    (reduced := DyadicReference.reduced)
-    (reducedOriginal := by decide)
-    (bound := DyadicReference.bound)
-    (sourceCoordinate := DyadicReference.reducedCoordinate)
-    (localStages := DyadicReference.stages)
-    (localProgramOriginal := rfl)
-    (thirdOriginal := UnitCalibration.coefficientOriginal)
-    (referenceStages := referenceStage)
-    (map := DyadicTelescope.maps 0)
-    (tangent := DyadicTelescope.tangents 0)
-    (initial := 0)
-    (terminal := 1 / 3)
-    (initial_eq := UnitCalibration.initial)
-    (terminal_eq := UnitCalibration.terminal)
-    (inside := DyadicTelescope.maps_inside 0)
-    (tangentBound := DyadicTelescope.tangentBounds 0)
-    (displacementBound := DyadicTelescope.displacementBounds 0)
-    (remainderBound := DyadicTelescope.remainderBounds 0)
-    (tangentNonnegative := UnitCalibration.tangentNonnegative)
-    (remainderNonnegative := UnitCalibration.remainderNonnegative)
-    (tangent_le := DyadicTelescope.tangent_bound 0)
-    (displacement := DyadicTelescope.displacement_bound 0)
-    (remainder := DyadicTelescope.remainder_bound 0)
-    (intervalChain := UnitCalibration.intervalChain)
-    (mappedChain := UnitCalibration.mappedChain)
-    (payment := UnitCalibration.payment)
-    (paymentOriginal := rfl)
     (unitHead := UnitCalibration.head)
-    (localHead := DyadicReference.head)
-    (localGeometric := DyadicReference.geometric)
-    (localHeadOriginal := rfl)
-    (localGeometricOriginal := rfl)
+    (unitView := UnitCalibration.geometric)
+    (unitOriginal := rfl)
+    (unitViewOriginal := rfl)
     (unitCompared := UnitCalibration.comparison)
     (unitComparedOriginal := rfl)
-    (localCompared := DyadicReference.comparison)
-    (localComparedOriginal := rfl)
-    (localSource := DyadicReference.source)
-    (localSourceOriginal := rfl)
-    (primitiveMeaning := DyadicReference.primitiveMeaning)
-    (primitiveMeaningOriginal := rfl)
-    (sourceMeaning := DyadicReference.sourceMeaning)
-    (sourceMeaningOriginal := rfl)
-    (unitMeaning := UnitCalibration.outputMeaning)
-    (localMeaning := DyadicReference.meaning)
-    (unitView := UnitCalibration.geometric)
-    (unitViewOriginal := rfl)
-    (unitMeaningOriginal := rfl)
-    (unitOriginal := rfl)
-    (localMeaningOriginal := rfl)
+    (calibrationContext := UnitCalibration.calibrationContext)
     (calibration := UnitCalibration.calibration)
     (periodName := DyadicTelescope.namedLogTwo)
     (periodOriginal := rfl)
@@ -9334,9 +8685,9 @@ private def productBranchController :=
     BranchAt.output squarePathSource squareObserved
     (squareEmptyPath.append (.cons squareAppendStep (.nil _ True.intro)))
     (squareInitial.winding + squareWhole.traversal.crossings) squareAppended.1
-    (CoherentNamed.Coherence.exact (curve.point factorWord.terminal.1))
-    (CoherentNamed.Coherence.exact (curve.point secondWord.terminal.1))
-    (CoherentNamed.Coherence.exact (square.point squareWord.terminal.1))
+    (CoherentNamed.Coherence.exact (curve.point factorWord.terminal.time))
+    (CoherentNamed.Coherence.exact (curve.point secondWord.terminal.time))
+    (CoherentNamed.Coherence.exact (square.point squareWord.terminal.time))
     (BranchAt.chart factorWord.terminal) (BranchAt.chart secondWord.terminal) (BranchAt.chart squareWord.terminal)
     productInputsCompared (BranchAt.output_eq factorWord.terminal) (BranchAt.output_eq secondWord.terminal)
     (BranchAt.output_eq squareWord.terminal)
@@ -9428,18 +8779,18 @@ example : actualProductReading.1.value = 0 := actualProductZero
 /-- The anchored discrepancy uses the original scan correction and original complex-period output. -/
 example : Equivalence.NamedEquivalent
     (Chart.Transition.productBranchDiscrepancy
-      (CoherentNamed.Coherence.exact (curve.point factorWord.terminal.1))
-      (CoherentNamed.Coherence.exact (curve.point secondWord.terminal.1))
-      (CoherentNamed.Coherence.exact (square.point squareWord.terminal.1))
+      (CoherentNamed.Coherence.exact (curve.point factorWord.terminal.time))
+      (CoherentNamed.Coherence.exact (curve.point secondWord.terminal.time))
+      (CoherentNamed.Coherence.exact (square.point squareWord.terminal.time))
       (BranchAt.chart factorWord.terminal) (BranchAt.chart secondWord.terminal)
       (BranchAt.chart squareWord.terminal)).name
     (CoherentNamed.mul (CoherentNamed.Coherence.exact (actualCorrection.value : Canonical))
       factorComplexPeriod).name :=
   Eq.ndrec (motive := fun count : Int => Equivalence.NamedEquivalent
     (Chart.Transition.productBranchDiscrepancy
-      (CoherentNamed.Coherence.exact (curve.point factorWord.terminal.1))
-      (CoherentNamed.Coherence.exact (curve.point secondWord.terminal.1))
-      (CoherentNamed.Coherence.exact (square.point squareWord.terminal.1))
+      (CoherentNamed.Coherence.exact (curve.point factorWord.terminal.time))
+      (CoherentNamed.Coherence.exact (curve.point secondWord.terminal.time))
+      (CoherentNamed.Coherence.exact (square.point squareWord.terminal.time))
       (BranchAt.chart factorWord.terminal) (BranchAt.chart secondWord.terminal)
       (BranchAt.chart squareWord.terminal)).name
     (CoherentNamed.mul (CoherentNamed.Coherence.exact (count : Canonical)) factorComplexPeriod).name)
@@ -9466,9 +8817,9 @@ private def retainedProductReading : Product.BranchProductReading
     (squareInitial.winding + squareWhole.traversal.crossings) := by
   let compared := Eq.ndrec (motive := fun count : Int => Equivalence.NamedEquivalent
     (Chart.Transition.productBranchDiscrepancy
-      (CoherentNamed.Coherence.exact (curve.point factorWord.terminal.1))
-      (CoherentNamed.Coherence.exact (curve.point secondWord.terminal.1))
-      (CoherentNamed.Coherence.exact (square.point squareWord.terminal.1))
+      (CoherentNamed.Coherence.exact (curve.point factorWord.terminal.time))
+      (CoherentNamed.Coherence.exact (curve.point secondWord.terminal.time))
+      (CoherentNamed.Coherence.exact (square.point squareWord.terminal.time))
       (BranchAt.chart factorWord.terminal) (BranchAt.chart secondWord.terminal)
       (BranchAt.chart squareWord.terminal)).name
     (CoherentNamed.mul (CoherentNamed.Coherence.exact (count : Canonical)) factorComplexPeriod).name)

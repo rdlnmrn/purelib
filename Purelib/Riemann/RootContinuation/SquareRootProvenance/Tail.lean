@@ -37,16 +37,27 @@ open Purelib.Approximation.Gaussian.Equivalence (Comparison NamedEquivalent)
 theorem tailRequest_positive {ceiling : Fraction.Rational} (positive : 0 < ceiling) : 0 < tailRequest ceiling :=
   Fraction.Order.Field.div_pos_direct (Fraction.Order.Arithmetic.pow_pos_direct positive 2) (by decide +kernel)
 
+set_option genInjectivity false in
 /-- The actual square comparison, native tail and same-channel common enclosure retain their original factories. -/
-@[expose] def Tail (channel : CoherentNamed) (parameter : Canonical) (square : SquareIdentity channel parameter)
-    (floor : Nat) (ceiling : Fraction.Rational) (positive : 0 < ceiling) : Type _ :=
-  (compared : { value : Comparison
-      (Sequence.Arithmetic.Product.sampledProductApproximation channel.name channel.name)
-      (Name.Sampling.approximation (Name.Basic.Named.exact parameter)) floor 0 (tailRequest ceiling) //
-    value = (sampled_square square).compare floor 0 (tailRequest ceiling) (tailRequest_positive positive) }) ×
-  (tail : { value : GeometricApproximation // value = nativeTail channel compared.val.leftIndex }) ×
-  { value : Enclosure channel // value.source = tail.val ∧
-    value.ball = { center := 0, radiusSq := ceiling, radiusSq_nonneg := positive.le } }
+structure Tail (channel : CoherentNamed) (parameter : Canonical) (square : SquareIdentity channel parameter)
+    (floor : Nat) (ceiling : Fraction.Rational) (positive : 0 < ceiling) where
+  /-- The paid square comparison selecting the native tail floor. -/
+  compared : Comparison
+    (Sequence.Arithmetic.Product.sampledProductApproximation channel.name channel.name)
+    (Name.Sampling.approximation (Name.Basic.Named.exact parameter)) floor 0 (tailRequest ceiling)
+  /-- The retained square comparison is the original factory on this square identity and request. -/
+  compared_eq : compared = (sampled_square square).compare floor 0 (tailRequest ceiling)
+    (tailRequest_positive positive)
+  /-- The native tail selected at the paid comparison's left index. -/
+  tail : GeometricApproximation
+  /-- The retained native tail is the original channel tail at that left index. -/
+  tail_eq : tail = nativeTail channel compared.leftIndex
+  /-- The same original channel enclosure stored after the actual square-comparison selection. -/
+  enclosure : Enclosure channel
+  /-- The enclosure's source is the retained native tail. -/
+  enclosure_source : enclosure.source = tail
+  /-- The enclosure's ball is centered at zero with the retained positive quadrance ceiling. -/
+  enclosure_ball : enclosure.ball = { center := 0, radiusSq := ceiling, radiusSq_nonneg := positive.le }
 
 /-- A paid original square comparison bounds every later original native sample through its actual residual. -/
 theorem native_normSq_le (channel : CoherentNamed) (parameter : Canonical)
@@ -75,7 +86,6 @@ def encloseAt (channel : CoherentNamed) (parameter : Canonical) (square : Square
     Tail channel parameter square floor ceiling positive := by
   let compared := (sampled_square square).compare floor 0 (tailRequest ceiling) (tailRequest_positive positive)
   let tail := nativeTail channel compared.leftIndex
-  let tailCache : { value : GeometricApproximation // value = nativeTail channel compared.leftIndex } := ⟨tail, rfl⟩
   have bound (index : Nat) : Norm.Basic.normSq (tail.sample index) ≤ ceiling := by
     have actual := native_normSq_le channel parameter positive parameterBound compared
       (index := compared.leftIndex + index) (Nat.le_add_right _ _)
@@ -88,7 +98,7 @@ def encloseAt (channel : CoherentNamed) (parameter : Canonical) (square : Square
         change Norm.Basic.normSq (tail.sample index - 0) ≤ ceiling
         rewrite [Basic.sub_zero]
         exact bound index }
-  exact ⟨⟨compared, rfl⟩, tailCache, ⟨enclosed, rfl, rfl⟩⟩
+  exact ⟨compared, rfl, tail, rfl, enclosed, rfl, rfl⟩
 
 /-- The coefficient-computed ceiling gives an actual bounded native tail for every original square identity. -/
 def enclose (channel : CoherentNamed) (parameter : Canonical) (square : SquareIdentity channel parameter)
@@ -103,19 +113,16 @@ variable {channel : CoherentNamed} {parameter : Canonical} {square : SquareIdent
     {floor : Nat} {ceiling : Fraction.Rational} {positive : 0 < ceiling}
     (actual : Tail channel parameter square floor ceiling positive)
 
-/-- Read the SAME original channel enclosure stored after the actual square-comparison selection. -/
-@[expose] def enclosure : Enclosure channel := actual.2.2.val
-
 /-- The original minimum native floor is paid by the actual retained comparison. -/
-theorem floor_le : floor ≤ actual.1.val.leftIndex := actual.1.val.left_ge
+theorem floor_le : floor ≤ actual.compared.leftIndex := actual.compared.left_ge
 
 /-- The enclosure's source samples retain the actual original native floor without changing indices. -/
 theorem source_sample (index : Nat) :
     actual.enclosure.source.sample index =
-      (Name.Sampling.approximation channel.name).sample (actual.1.val.leftIndex + index) :=
-  (congrArg (fun value : GeometricApproximation => value.sample index) actual.2.2.property.1).trans
-    ((congrArg (fun value : GeometricApproximation => value.sample index) actual.2.1.property).trans
-      (nativeTail_sample channel actual.1.val.leftIndex index))
+      (Name.Sampling.approximation channel.name).sample (actual.compared.leftIndex + index) :=
+  (congrArg (fun value : GeometricApproximation => value.sample index) actual.enclosure_source).trans
+    ((congrArg (fun value : GeometricApproximation => value.sample index) actual.tail_eq).trans
+      (nativeTail_sample channel actual.compared.leftIndex index))
 
 end Tail
 

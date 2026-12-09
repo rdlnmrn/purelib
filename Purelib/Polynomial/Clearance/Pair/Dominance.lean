@@ -1,6 +1,6 @@
 module
 import Purelib.Data.Rat.Fraction
-public import Purelib.Data.Rat.Bounds.Square
+import Purelib.Data.Rat.Bounds.Square
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Field

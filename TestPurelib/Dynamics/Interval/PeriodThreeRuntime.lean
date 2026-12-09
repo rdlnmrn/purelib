@@ -7,6 +7,7 @@ import Purelib.RootIsolation.Real.TotalBank
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Geometric.SignBracket
 import Purelib.Polynomial.Approximation.Gaussian.Residual.SignBracket
+import Purelib.Examples.Dynamics.Interval.ThreeCycle
 
 /-!
 # Executable acceptance regressions for constructive period three
@@ -59,14 +60,14 @@ private def verifySeparation {first second : CoherentNamed} (label : String)
   match sep.order with
   | .inl strict =>
     let paid := Strict.paidReadings strict
-    let s1 := (Name.Sampling.approximation first.name).sample paid.firstFloor
-    let s2 := (Name.Sampling.approximation second.name).sample paid.secondFloor
+    let s1 := (Name.Sampling.approximation first.name).sample paid.firstSide.floor
+    let s2 := (Name.Sampling.approximation second.name).sample paid.secondSide.floor
     unless strict.gap / 2 ≤ s2.re - s1.re do
       throw (IO.userError s!"{label}: forward paid sampling floors did not expose half the gap")
   | .inr strict =>
     let paid := Strict.paidReadings strict
-    let s1 := (Name.Sampling.approximation second.name).sample paid.firstFloor
-    let s2 := (Name.Sampling.approximation first.name).sample paid.secondFloor
+    let s1 := (Name.Sampling.approximation second.name).sample paid.firstSide.floor
+    let s2 := (Name.Sampling.approximation first.name).sample paid.secondSide.floor
     unless strict.gap / 2 ≤ s2.re - s1.re do
       throw (IO.userError s!"{label}: reverse paid sampling floors did not expose half the gap")
 

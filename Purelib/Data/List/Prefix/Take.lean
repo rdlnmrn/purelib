@@ -1,8 +1,7 @@
 module
 
--- The pointwise prefix law reduces the original private `List.takeTR.go` worker.
-import all Init.Data.List.Impl
 import Init.Data.Array.Bootstrap
+import Init.Data.List.TakeDrop
 
 /-! Pointwise laws for finite list prefixes, suffixes, and their tail-recursive implementations. -/
 
@@ -37,16 +36,27 @@ public theorem lengthTR_eq_length {Item : Type u} (entries : List Item) :
     | cons _ tail ih => exact (ih (count + 1)).trans (Nat.succ_add tail.length count).symm
   exact lengthAux entries 0
 
+/-- Tail-recursive worker for `takeTR`. -/
+@[expose] public def takeTRGo {Item : Type u} (original : List Item) :
+    List Item → Nat → Array Item → List Item
+  | [], _, _ => original
+  | _ :: _, 0, accumulated => accumulated.toList
+  | head :: tail, count + 1, accumulated => takeTRGo original tail count (accumulated.push head)
+
+/-- Tail-recursive list prefix matching `List.take`. -/
+@[expose] public def takeTR {Item : Type u} (count : Nat) (entries : List Item) : List Item :=
+  takeTRGo entries entries count #[]
+
 /-- The tail-recursive take returns the same ordered prefix as `List.take`.
 
 The array accumulator and remaining spine split the original input. On
 exhaustion the worker can return that original list, and at a zero request it
 can return the accumulated prefix. -/
 public theorem takeTR_eq_take {Item : Type u} (entries : List Item) (count : Nat) :
-    entries.takeTR count = entries.take count := by
+    takeTR count entries = entries.take count := by
   have takeAux (remaining : List Item) (count : Nat) (accumulated : Array Item)
       (split : entries = accumulated.toList ++ remaining) :
-      List.takeTR.go entries remaining count accumulated = accumulated.toList ++ remaining.take count := by
+      takeTRGo entries remaining count accumulated = accumulated.toList ++ remaining.take count := by
     induction remaining generalizing count accumulated with
     | nil =>
         cases count <;> exact split
@@ -54,7 +64,7 @@ public theorem takeTR_eq_take {Item : Type u} (entries : List Item) (count : Nat
         cases count with
         | zero => exact (List.append_nil accumulated.toList).symm
         | succ count =>
-            change List.takeTR.go entries tail count (accumulated.push head) =
+            change takeTRGo entries tail count (accumulated.push head) =
               accumulated.toList ++ head :: tail.take count
             have push : (accumulated.push head).toList = accumulated.toList ++ [head] :=
               Array.toList_push
@@ -155,5 +165,41 @@ public theorem length_drop {Alpha : Type u} (entries : List Alpha) (count : Nat)
       | succ count =>
           rewrite [List.drop_succ_cons, List.length_cons, Nat.succ_sub_succ_eq_sub]
           exact retained count
+
+/-- Two bounded positions with an intervening entry split their same original word into exact retained subwords.
+
+The two displayed entries keep their original indices and bounds. The
+entry immediately before the later position supplies the retained middle
+witness; structural recursion preserves every earlier head in the prefix.
+-/
+public theorem split_separated_getElem {Alpha : Type u} (entries : List Alpha) (first last : Nat)
+    (firstBound : first < entries.length) (lastBound : last < entries.length) (gap : first + 1 < last) :
+    ∃ before between skipped after,
+      entries = before ++ entries[first]'firstBound :: (between ++ skipped :: entries[last]'lastBound :: after) := by
+  induction entries generalizing first last with
+  | nil => exact False.elim (Nat.not_lt_zero first firstBound)
+  | cons head tail ih =>
+      cases first with
+      | zero =>
+          cases last with
+          | zero => exact False.elim (Nat.not_lt_zero 1 gap)
+          | succ last =>
+              cases last with
+              | zero => exact False.elim (Nat.lt_irrefl 1 gap)
+              | succ last =>
+                  have laterBound : last + 1 < tail.length := Nat.lt_of_succ_lt_succ lastBound
+                  have skippedBound : last < tail.length := Nat.lt_trans (Nat.lt_succ_self last) laterBound
+                  have word := (List.take_append_drop last tail).symm
+                  rewrite [List.drop_eq_getElem_cons skippedBound, List.drop_eq_getElem_cons laterBound] at word
+                  exact ⟨[], tail.take last, tail[last]'skippedBound, tail.drop (last + 2),
+                    congrArg (List.cons head) word⟩
+      | succ first =>
+          cases last with
+          | zero => exact False.elim (Nat.not_lt_zero (first + 1 + 1) gap)
+          | succ last =>
+              obtain ⟨before, between, skipped, after, word⟩ := ih first last
+                (Nat.lt_of_succ_lt_succ firstBound) (Nat.lt_of_succ_lt_succ lastBound)
+                (Nat.lt_of_succ_lt_succ gap)
+              exact ⟨head :: before, between, skipped, after, congrArg (List.cons head) word⟩
 
 end Purelib.Data.List.Prefix.Take

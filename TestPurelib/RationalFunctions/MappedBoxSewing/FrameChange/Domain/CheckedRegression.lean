@@ -173,7 +173,7 @@ import Purelib.Polynomial.Multivariate.Rational.Bounds
 import Purelib.Geometry.Rational.Box.Segment
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Topology.Surface.Triangulation.Edge
-import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Geometry.Rational.Affine
 import Purelib.Geometry.Rational.Box.Refinement
@@ -266,10 +266,10 @@ open Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Trace
 
 /-- The nonconstant chart frame gives each original angular program its actual retained curve meaning. -/
 example (side : Fin 4) : (angularPrograms.get side).Admits
-    ((retained.get side).outputPrepared.turningCoefficient 1) := turning_admitted side
+    ((retained.get side).output.outputPrepared.turningCoefficient 1) := turning_admitted side
 
 /-- One of the same four physical traces changes direction on its original full side interval. -/
-example : (retained.get 1).horizontal.curve.point 0 ≠ (retained.get 1).horizontal.curve.point 1 :=
+example : (retained.get 1).output.horizontal.curve.point 0 ≠ (retained.get 1).output.horizontal.curve.point 1 :=
   endpoints_distinct
 
 end Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain

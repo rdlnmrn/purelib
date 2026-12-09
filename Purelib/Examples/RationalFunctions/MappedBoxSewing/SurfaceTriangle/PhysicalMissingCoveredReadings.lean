@@ -17,7 +17,6 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jac
 
 import Purelib.Geometry.Rational.Plane.Turn.Path.Cover
 import Purelib.Approximation.Gaussian.Coherent.Additive
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint.Observation
 import Purelib.RationalFunctions.Curve.Turning
@@ -32,15 +31,11 @@ import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Polynomial.Bounds.Horner
 import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Sources.Cover.Chords
 import Purelib.Integration.Program.Gaussian.Rational.Affine
-import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Integration.Program.Gaussian.Combination
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Polynomial.Multivariate.Sparse
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
-import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Approximation.Gaussian.Coherent.Additive.Sum.Observation
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 import Purelib.RationalFunctions.Ascending.Rational.Basic
@@ -103,7 +98,7 @@ open Purelib.RationalFunctions.Curve.Canonical.Line.Radial
 open Purelib.Geometry.Rational.Plane.Turn.Path
 
 /-- The actual cell reading keeps both endpoint folds, the original period and the independent source scan count. -/
-private def CellReading (root : Fin 2) := Endpoint.Reading (CellWord.folds.get root).1
+private def CellReading (root : Fin 2) := Endpoint.Reading (CellWord.folds.get root).value
   (Endpoints.initial.get root).1.fold.1 (Endpoints.terminal.get root).fold.1 Anchors.canonicalFolds.1
     (scans.get root).traversal.crossings
 
@@ -157,9 +152,9 @@ private def SourceReading (root : Fin 2) := Endpoint.Reading (Missing.observatio
 /-- Compose the retained whole, leaf, chord, partition and canonical factors in their genuine source order. -/
 private def sourceAt (root : Fin 2) : SourceReading root :=
   (leafComparisons.get root).trans
-    (((CellWord.paired.get root).onOutputs (leafFolds.get root).1 (ChordSources.folds.get root).1
+    (((CellWord.paired.get root).onOutputs (leafFolds.get root).value (ChordSources.folds.get root).value
       (CellWord.paired_outputs root).1 (CellWord.paired_outputs root).2).trans
-        (((CellWord.partitions.get root).onOutputs (ChordSources.folds.get root).1 (CellWord.folds.get root).1
+        (((CellWord.partitions.get root).onOutputs (ChordSources.folds.get root).value (CellWord.folds.get root).value
           (CellWord.partition_outputs root).1 (CellWord.partition_outputs root).2).trans (cellReadings.get root)))
 
 /-- Retain the two complete source readings before physical-word consumers. -/

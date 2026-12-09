@@ -13,7 +13,7 @@ import Purelib.Tactic.QuotientFreeOmega
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Circuit.Closure.Source
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Observation.Source.Assembly
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Coordinates.Injective
-import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Coordinates
 import Purelib.Geometry.Gaussian.UnitCircle.Stereographic
 import Purelib.Geometry.Gaussian.UnitCircle.Basic
 import Purelib.Data.Fin
@@ -54,6 +54,8 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
 open Purelib.Riemann.Paths.OwnerTracePath (OwnerPath)
 open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
+open Purelib.Riemann.RootContinuation
 open Purelib.Curves.Legendre.Periods
 open Purelib.Geometry.Gaussian.UnitCircle.Basic (UnitVertex)
 open Purelib.Geometry.Gaussian.UnitCircle
@@ -74,18 +76,18 @@ open Purelib.Polynomial.Geometry
 
 section ActualInputs
 
-variable {site : Fin 2} {parameter : Canonical}
-variable {circuit : Transport.Circuit site parameter} {firstInput : Input circuit.first}
-variable {sourceOwner : OwnerAt site parameter .first (of_decide_eq_true rfl) firstInput.sourceEndpoint}
-variable {agreement : InitialAgreement firstInput.sourceEndpoint firstInput.sourceReading sourceOwner}
-variable {initial : Input.Realization firstInput sourceOwner agreement}
-variable {secondInput : Input circuit.second} {thirdInput : Input circuit.third} {fourthInput : Input circuit.fourth}
-variable {execution : Execution.Cache initial secondInput thirdInput fourthInput}
-
-variable {frame : Paths.Frame parameter} {basis : Differential 1}
-variable {modelCount floor : Nat} {sheet : Fin 2}
-variable {baseStart baseFinish : LiftedPoint 2} {sourcePath : LiftedPath 2 baseStart baseFinish} {stage : Nat}
-variable {sourceTargets : CellEndpoints.Targets sourcePath stage}
+variable
+  {site : Fin 2} {parameter : Canonical}
+  {circuit : Transport.Circuit site parameter} {firstInput : Input circuit.first}
+  {sourceOwner : OwnerAt site parameter .first (of_decide_eq_true rfl) firstInput.sourceEndpoint}
+  {agreement : InitialAgreement firstInput.sourceEndpoint firstInput.sourceReading sourceOwner}
+  {initial : Input.Realization firstInput sourceOwner agreement}
+  {secondInput : Input circuit.second} {thirdInput : Input circuit.third} {fourthInput : Input circuit.fourth}
+  {execution : Execution.Cache initial secondInput thirdInput fourthInput}
+  {frame : Paths.Frame parameter} {basis : Differential 1}
+  {modelCount floor : Nat} {sheet : Fin 2}
+  {baseStart baseFinish : LiftedPoint 2} {sourcePath : LiftedPath 2 baseStart baseFinish} {stage : Nat}
+  {sourceTargets : CellEndpoints.Targets sourcePath stage}
 
 attribute [local irreducible] coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
@@ -107,10 +109,10 @@ def assemble : Spine.Sources.Assembled (frame := frame) (basis := basis) (count 
     (floor := floor) (sheet := sheet) (targets := sourceTargets)
     (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter)
     (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter) :=
-  let first := Realization.Sources.assemble execution.first sources.1
-  let second := Realization.Sources.assemble execution.second.paid sources.2.1
-  let third := Realization.Sources.assemble execution.third.paid sources.2.2.1
-  let fourth := Realization.Sources.assemble execution.fourth.paid sources.2.2.2
+  let first := Realization.Sources.assemble execution.first sources.first
+  let second := Realization.Sources.assemble execution.second.paid sources.second
+  let third := Realization.Sources.assemble execution.third.paid sources.third
+  let fourth := Realization.Sources.assemble execution.fourth.paid sources.fourth
   let firstSecond := Transport.Seam.point_eq (site := site) (parameter := parameter)
     (leftQuarter := .first) (rightQuarter := .second)
     execution.first.finish_time secondInput.source_time Waist.directions_join.1
@@ -129,10 +131,10 @@ def assemble : Spine.Sources.Assembled (frame := frame) (basis := basis) (count 
 
 /-- Read the four actual ordered parent words directly from their original stored Block/source families. -/
 @[expose] def parentWords : List (List (CenteredEdge (Fibre.frameCurve frame) basis)) :=
-  [ (Realization.Sources.parentWords execution.first sources.1).flatten,
-    (Realization.Sources.parentWords execution.second.paid sources.2.1).flatten,
-    (Realization.Sources.parentWords execution.third.paid sources.2.2.1).flatten,
-    (Realization.Sources.parentWords execution.fourth.paid sources.2.2.2).flatten ]
+  [ (Realization.Sources.parentWords execution.first sources.first).flatten,
+    (Realization.Sources.parentWords execution.second.paid sources.second).flatten,
+    (Realization.Sources.parentWords execution.third.paid sources.third).flatten,
+    (Realization.Sources.parentWords execution.fourth.paid sources.fourth).flatten ]
 
 /-- The global assembly preserves the exact four-quarter parent flattening, including all repeated occurrences. -/
 theorem assemble_parents : (assemble sources).geometry.parents = (parentWords sources).flatten := by
@@ -140,10 +142,10 @@ theorem assemble_parents : (assemble sources).geometry.parents = (parentWords so
   rewrite [Spine.Sources.Assembled.append_parents, Spine.Sources.Assembled.append_parents,
     Spine.Sources.Assembled.append_parents, Spine.Sources.Assembled.castEndpoints_parents,
     Spine.Sources.Assembled.castEndpoints_parents, Spine.Sources.Assembled.castEndpoints_parents]
-  have first := Realization.Sources.assemble_parents execution.first sources.1
-  have second := Realization.Sources.assemble_parents execution.second.paid sources.2.1
-  have third := Realization.Sources.assemble_parents execution.third.paid sources.2.2.1
-  have fourth := Realization.Sources.assemble_parents execution.fourth.paid sources.2.2.2
+  have first := Realization.Sources.assemble_parents execution.first sources.first
+  have second := Realization.Sources.assemble_parents execution.second.paid sources.second
+  have third := Realization.Sources.assemble_parents execution.third.paid sources.third
+  have fourth := Realization.Sources.assemble_parents execution.fourth.paid sources.fourth
   refine (congrArg₂ List.append first (congrArg₂ List.append second
     (congrArg₂ List.append third fourth))).trans ?_
   change _ = _ ++ (_ ++ (_ ++ (_ ++ [])))
@@ -170,18 +172,18 @@ private theorem firstEndpoints_ne :
 
 /-- The actual original first quarter contains a retained physical source parent. -/
 theorem first_parents_ne_nil :
-    (Realization.Sources.assemble execution.first sources.1).geometry.parents ≠ [] :=
+    (Realization.Sources.assemble execution.first sources.first).geometry.parents ≠ [] :=
   Spine.Sources.Assembled.parents_ne_nil_of_endpoints_ne
-    (Realization.Sources.assemble execution.first sources.1) (firstEndpoints_ne (execution := execution))
+    (Realization.Sources.assemble execution.first sources.first) (firstEndpoints_ne (execution := execution))
 
 /-- The SAME global assembled source geometry is nonempty before a new global allocation is selected. -/
 theorem assemble_parents_ne_nil : (assemble sources).geometry.parents ≠ [] := by
   intro empty
   have nonempty := first_parents_ne_nil sources
   have words := (assemble_parents sources).symm.trans empty
-  change (Realization.Sources.parentWords execution.first sources.1).flatten ++ _ = [] at words
-  rewrite [← Realization.Sources.assemble_parents execution.first sources.1] at words
-  generalize (Realization.Sources.assemble execution.first sources.1).geometry.parents =
+  change (Realization.Sources.parentWords execution.first sources.first).flatten ++ _ = [] at words
+  rewrite [← Realization.Sources.assemble_parents execution.first sources.first] at words
+  generalize (Realization.Sources.assemble execution.first sources.first).geometry.parents =
     firstParents at nonempty words
   cases firstParents with
   | nil => exact nonempty rfl
@@ -209,10 +211,10 @@ containers and do not acquire patches, models, queries or observations.
 -/
 @[expose] def quarterSource : Fin 4 → QuarterSource (frame := frame) (basis := basis)
     (modelCount := modelCount) (floor := floor) (sheet := sheet) (sourceTargets := sourceTargets) :=
-  Data.Fin.cases ⟨⟨_, _⟩, Realization.Sources.assemble execution.first sources.1⟩
-    (Data.Fin.cases ⟨⟨_, _⟩, Realization.Sources.assemble execution.second.paid sources.2.1⟩
-      (Data.Fin.cases ⟨⟨_, _⟩, Realization.Sources.assemble execution.third.paid sources.2.2.1⟩
-        (fun _ : Fin 1 => ⟨⟨_, _⟩, Realization.Sources.assemble execution.fourth.paid sources.2.2.2⟩)))
+  Data.Fin.cases ⟨⟨_, _⟩, Realization.Sources.assemble execution.first sources.first⟩
+    (Data.Fin.cases ⟨⟨_, _⟩, Realization.Sources.assemble execution.second.paid sources.second⟩
+      (Data.Fin.cases ⟨⟨_, _⟩, Realization.Sources.assemble execution.third.paid sources.third⟩
+        (fun _ : Fin 1 => ⟨⟨_, _⟩, Realization.Sources.assemble execution.fourth.paid sources.fourth⟩)))
 
 /-- The selected quarter view retains exactly its own original quarter parent word. -/
 theorem quarterSource_parents (quarter : Fin 4) :
@@ -220,13 +222,13 @@ theorem quarterSource_parents (quarter : Fin 4) :
       (parentWords sources)[quarter.val]'(Eq.mpr
         (congrArg (fun length => quarter.val < length) (parentWords_length sources)) quarter.isLt) := by
   refine Data.Fin.cases_induction ?_ (fun second => ?_) quarter
-  · exact Realization.Sources.assemble_parents execution.first sources.1
+  · exact Realization.Sources.assemble_parents execution.first sources.first
   · refine Data.Fin.cases_induction ?_ (fun third => ?_) second
-    · exact Realization.Sources.assemble_parents execution.second.paid sources.2.1
+    · exact Realization.Sources.assemble_parents execution.second.paid sources.second
     · refine Data.Fin.cases_induction ?_ (fun fourth => ?_) third
-      · exact Realization.Sources.assemble_parents execution.third.paid sources.2.2.1
+      · exact Realization.Sources.assemble_parents execution.third.paid sources.third
       · refine Data.Fin.cases_induction ?_ (fun empty => Fin.elim0 empty) fourth
-        exact Realization.Sources.assemble_parents execution.fourth.paid sources.2.2.2
+        exact Realization.Sources.assemble_parents execution.fourth.paid sources.fourth
 
 /-- Transfer the SAME assembled source index to the identical ordered quarter flattening. -/
 @[expose] def flattenedIndex (index : Fin (assemble sources).geometry.parents.length) :
@@ -244,8 +246,9 @@ theorem locate_eq (index : Fin (assemble sources).geometry.parents.length) :
   unfold locate
   rfl
 
-variable (index : Fin (assemble sources).geometry.parents.length)
-variable (position : Flatten.Occurrence (parentWords sources) (flattenedIndex sources index))
+variable
+  (index : Fin (assemble sources).geometry.parents.length)
+  (position : Flatten.Occurrence (parentWords sources) (flattenedIndex sources index))
 
 /-- Read the literal first-to-fourth quarter occurrence from the SAME retained global location. -/
 @[expose] def quarter : Fin 4 :=
@@ -274,6 +277,8 @@ theorem parent_eq :
 section SignedRoots
 
 open Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence (ownerRootName)
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
+open Purelib.Riemann.RootContinuation
 open Purelib.Riemann.Topology.PreparedRefinementRootChains (RootChain)
 open Purelib.Riemann.Topology
 
@@ -288,20 +293,20 @@ handoffs through RootChain.append; no geometric closure or key supplies a sign.
 def rootChain : RootChain (assemble sources).geometry.parents
     (ownerRootName sourceOwner.parameterNonzero sourceOwner)
     (ownerRootName sourceOwner.parameterNonzero sourceOwner) := by
-  let first := Realization.Sources.rootChain execution.first sources.1
-  let second := Realization.Sources.rootChain execution.second.paid sources.2.1
-  let third := Realization.Sources.rootChain execution.third.paid sources.2.2.1
-  let fourth := Realization.Sources.rootChain execution.fourth.paid sources.2.2.2
+  let first := Realization.Sources.rootChain execution.first sources.first
+  let second := Realization.Sources.rootChain execution.second.paid sources.second
+  let third := Realization.Sources.rootChain execution.third.paid sources.third
+  let fourth := Realization.Sources.rootChain execution.fourth.paid sources.fourth
   let firstHandoff := PreparedBankRootChains.RootChain.castNames rfl execution.second.seam.name_eq.symm first
   let secondHandoff := PreparedBankRootChains.RootChain.castNames rfl execution.third.seam.name_eq.symm second
   let thirdHandoff := PreparedBankRootChains.RootChain.castNames rfl execution.fourth.seam.name_eq.symm third
   let returned := PreparedBankRootChains.RootChain.changeFinish fourth execution.returnEquivalent
   let joined := firstHandoff.append (secondHandoff.append (thirdHandoff.append returned))
   have parents : (assemble sources).geometry.parents =
-      (Realization.Sources.assemble execution.first sources.1).geometry.parents ++
-        ((Realization.Sources.assemble execution.second.paid sources.2.1).geometry.parents ++
-          ((Realization.Sources.assemble execution.third.paid sources.2.2.1).geometry.parents ++
-            (Realization.Sources.assemble execution.fourth.paid sources.2.2.2).geometry.parents)) := by
+      (Realization.Sources.assemble execution.first sources.first).geometry.parents ++
+        ((Realization.Sources.assemble execution.second.paid sources.second).geometry.parents ++
+          ((Realization.Sources.assemble execution.third.paid sources.third).geometry.parents ++
+            (Realization.Sources.assemble execution.fourth.paid sources.fourth).geometry.parents)) := by
     unfold assemble
     rewrite [Spine.Sources.Assembled.append_parents, Spine.Sources.Assembled.append_parents,
       Spine.Sources.Assembled.append_parents, Spine.Sources.Assembled.castEndpoints_parents,
@@ -315,35 +320,35 @@ end Execution.Cache.Sources
 
 end ActualInputs
 
-variable {site : Fin 2} {parameter : Canonical}
-variable {circuit : Transport.Circuit site parameter}
-variable {firstReading : ReadingAt circuit.first.actual UniformPrimitiveMesh.firstEndpoint}
-variable {firstOriginalOwner : OwnerAt site parameter .first (of_decide_eq_true rfl) UniformPrimitiveMesh.firstEndpoint}
-variable {firstOriginal : Steps.Quarter circuit.first.actual circuit.first.regular
-  UniformPrimitiveMesh.firstEndpoint firstReading firstOriginalOwner}
-variable {sourceOwner : OwnerAt site parameter .first (of_decide_eq_true rfl) UniformPrimitiveMesh.firstEndpoint}
-variable {agreement : InitialAgreement UniformPrimitiveMesh.firstEndpoint firstReading sourceOwner}
-variable {initial : Quarter firstOriginal sourceOwner agreement}
-variable {secondReading : ReadingAt circuit.second.actual UniformPrimitiveMesh.firstEndpoint}
-variable {secondOriginalOwner : OwnerAt site parameter .second (of_decide_eq_true rfl)
-  UniformPrimitiveMesh.firstEndpoint}
-variable {secondOriginal : Steps.Quarter circuit.second.actual circuit.second.regular
-  UniformPrimitiveMesh.firstEndpoint secondReading secondOriginalOwner}
-variable {thirdReading : ReadingAt circuit.third.actual UniformPrimitiveMesh.firstEndpoint}
-variable {thirdOriginalOwner : OwnerAt site parameter .third (of_decide_eq_true rfl) UniformPrimitiveMesh.firstEndpoint}
-variable {thirdOriginal : Steps.Quarter circuit.third.actual circuit.third.regular
-  UniformPrimitiveMesh.firstEndpoint thirdReading thirdOriginalOwner}
-variable {fourthReading : ReadingAt circuit.fourth.actual UniformPrimitiveMesh.firstEndpoint}
-variable {fourthOriginalOwner : OwnerAt site parameter .fourth (of_decide_eq_true rfl)
-  UniformPrimitiveMesh.firstEndpoint}
-variable {fourthOriginal : Steps.Quarter circuit.fourth.actual circuit.fourth.regular
-  UniformPrimitiveMesh.firstEndpoint fourthReading fourthOriginalOwner}
-variable {execution : Execution initial secondOriginal thirdOriginal fourthOriginal}
-
-variable {frame : Paths.Frame parameter} {basis : Differential 1}
-variable {modelCount floor : Nat} {sheet : Fin 2}
-variable {baseStart baseFinish : LiftedPoint 2} {sourcePath : LiftedPath 2 baseStart baseFinish} {stage : Nat}
-variable {sourceTargets : CellEndpoints.Targets sourcePath stage}
+variable
+  {site : Fin 2} {parameter : Canonical}
+  {circuit : Transport.Circuit site parameter}
+  {firstReading : ReadingAt circuit.first.actual UniformPrimitiveMesh.firstEndpoint}
+  {firstOriginalOwner : OwnerAt site parameter .first (of_decide_eq_true rfl) UniformPrimitiveMesh.firstEndpoint}
+  {firstOriginal : Steps.Quarter circuit.first.actual circuit.first.regular
+    UniformPrimitiveMesh.firstEndpoint firstReading firstOriginalOwner}
+  {sourceOwner : OwnerAt site parameter .first (of_decide_eq_true rfl) UniformPrimitiveMesh.firstEndpoint}
+  {agreement : InitialAgreement UniformPrimitiveMesh.firstEndpoint firstReading sourceOwner}
+  {initial : Quarter firstOriginal sourceOwner agreement}
+  {secondReading : ReadingAt circuit.second.actual UniformPrimitiveMesh.firstEndpoint}
+  {secondOriginalOwner : OwnerAt site parameter .second (of_decide_eq_true rfl)
+    UniformPrimitiveMesh.firstEndpoint}
+  {secondOriginal : Steps.Quarter circuit.second.actual circuit.second.regular
+    UniformPrimitiveMesh.firstEndpoint secondReading secondOriginalOwner}
+  {thirdReading : ReadingAt circuit.third.actual UniformPrimitiveMesh.firstEndpoint}
+  {thirdOriginalOwner : OwnerAt site parameter .third (of_decide_eq_true rfl) UniformPrimitiveMesh.firstEndpoint}
+  {thirdOriginal : Steps.Quarter circuit.third.actual circuit.third.regular
+    UniformPrimitiveMesh.firstEndpoint thirdReading thirdOriginalOwner}
+  {fourthReading : ReadingAt circuit.fourth.actual UniformPrimitiveMesh.firstEndpoint}
+  {fourthOriginalOwner : OwnerAt site parameter .fourth (of_decide_eq_true rfl)
+    UniformPrimitiveMesh.firstEndpoint}
+  {fourthOriginal : Steps.Quarter circuit.fourth.actual circuit.fourth.regular
+    UniformPrimitiveMesh.firstEndpoint fourthReading fourthOriginalOwner}
+  {execution : Execution initial secondOriginal thirdOriginal fourthOriginal}
+  {frame : Paths.Frame parameter} {basis : Differential 1}
+  {modelCount floor : Nat} {sheet : Fin 2}
+  {baseStart baseFinish : LiftedPoint 2} {sourcePath : LiftedPath 2 baseStart baseFinish} {stage : Nat}
+  {sourceTargets : CellEndpoints.Targets sourcePath stage}
 
 namespace Execution.Sources
 
@@ -371,10 +376,10 @@ theorem assemble_parents : (assemble sources).geometry.parents = (parentWords so
   Cache.Sources.assemble_parents (execution := execution) sources
 
 /-- The actual original first quarter remains nonempty on its literal old source parents. -/
-theorem first_parents_ne_nil : (Quarter.Sources.assemble execution.first sources.1).geometry.parents ≠ [] := by
+theorem first_parents_ne_nil : (Quarter.Sources.assemble execution.first sources.first).geometry.parents ≠ [] := by
   have nonempty := Cache.Sources.first_parents_ne_nil (execution := execution) sources
   have same := congrArg (fun retained => retained.geometry.parents)
-    (Realization.Sources.assemble_ofSteps rfl execution.first sources.1)
+    (Realization.Sources.assemble_ofSteps rfl execution.first sources.first)
   exact Eq.mp (congrArg (fun parents => parents ≠ []) same) nonempty
 
 /-- The shared original old-input source assembly is nonempty before a new Stage request is selected. -/
@@ -416,8 +421,9 @@ theorem locate_eq (index : Fin (assemble sources).geometry.parents.length) :
     locate sources index = Flatten.locate (parentWords sources) (flattenedIndex sources index) :=
   Cache.Sources.locate_eq (execution := execution) sources index
 
-variable (index : Fin (assemble sources).geometry.parents.length)
-variable (position : Flatten.Occurrence (parentWords sources) (flattenedIndex sources index))
+variable
+  (index : Fin (assemble sources).geometry.parents.length)
+  (position : Flatten.Occurrence (parentWords sources) (flattenedIndex sources index))
 
 /-- Read the original first-to-fourth coordinate of the SAME retained old-input global position. -/
 @[expose] def quarter : Fin 4 := Cache.Sources.quarter (execution := execution) sources index position
@@ -439,35 +445,50 @@ end Execution.Sources
 
 section ActualDetours
 
-variable {site : Fin 2} {parameter : Canonical}
-variable {circuit : Transport.Circuit site parameter} {firstInput : Input circuit.first}
-variable {sourceOwner : OwnerAt site parameter .first (of_decide_eq_true rfl) firstInput.sourceEndpoint}
-variable {agreement : InitialAgreement firstInput.sourceEndpoint firstInput.sourceReading sourceOwner}
-variable {initial : Input.Realization firstInput sourceOwner agreement}
-variable {secondInput : Input circuit.second} {thirdInput : Input circuit.third} {fourthInput : Input circuit.fourth}
-variable {execution : Execution.Cache initial secondInput thirdInput fourthInput}
+variable
+  {site : Fin 2} {parameter : Canonical}
+  {circuit : Transport.Circuit site parameter} {firstInput : Input circuit.first}
+  {sourceOwner : OwnerAt site parameter .first (of_decide_eq_true rfl) firstInput.sourceEndpoint}
+  {agreement : InitialAgreement firstInput.sourceEndpoint firstInput.sourceReading sourceOwner}
+  {initial : Input.Realization firstInput sourceOwner agreement}
+  {secondInput : Input circuit.second} {thirdInput : Input circuit.third} {fourthInput : Input circuit.fourth}
+  {execution : Execution.Cache initial secondInput thirdInput fourthInput}
 
 namespace Execution.Cache
 
+section
+
+attribute [local irreducible]
+  Entry.next CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+
+set_option genInjectivity false in
 /-- The four original paired-line banks on the SAME actual paid quarter realizations.
 
-This is an ordinary product of the shared original bank view. Each factor
-retains its actual branch and ordered endpoints, including repetitions.
-One supplied coefficient eliminant and line provider index all four banks.
+This structure retains each shared original bank view. Each field retains
+its actual branch and ordered endpoints, including repetitions. One
+supplied coefficient eliminant and line provider index all four banks.
 -/
-abbrev Lines {degreeBound : Nat} (execution : Execution.Cache initial secondInput thirdInput fourthInput)
+structure Lines {degreeBound : Nat} (execution : Execution.Cache initial secondInput thirdInput fourthInput)
     (elimination : AxisEliminationCertificate (Paths.polynomial parameter) degreeBound)
-    (clearances : AxisClearances elimination) :=
-  Input.Realization.Lines execution.first elimination clearances ×
-    Input.Realization.Lines execution.second.paid elimination clearances ×
-    Input.Realization.Lines execution.third.paid elimination clearances ×
-    Input.Realization.Lines execution.fourth.paid elimination clearances
+    (clearances : AxisClearances elimination) where
+  /-- The retained paired-line bank for the first paid quarter realization. -/
+  first : Input.Realization.Lines execution.first elimination clearances
+  /-- The retained paired-line bank for the second paid quarter realization. -/
+  second : Input.Realization.Lines execution.second.paid elimination clearances
+  /-- The retained paired-line bank for the third paid quarter realization. -/
+  third : Input.Realization.Lines execution.third.paid elimination clearances
+  /-- The retained paired-line bank for the fourth paid quarter realization. -/
+  fourth : Input.Realization.Lines execution.fourth.paid elimination clearances
+
+end
 
 namespace Lines
 
-variable {degreeBound : Nat}
-variable {elimination : AxisEliminationCertificate (Paths.polynomial parameter) degreeBound}
-variable {clearances : AxisClearances elimination}
+variable
+  {degreeBound : Nat}
+  {elimination : AxisEliminationCertificate (Paths.polynomial parameter) degreeBound}
+  {clearances : AxisClearances elimination}
 
 /-- Compute the four occurrence banks once from the same actual execution and supplied original eliminant. -/
 def build (execution : Execution.Cache initial secondInput thirdInput fourthInput)
@@ -503,18 +524,31 @@ def build (execution : Execution.Cache initial secondInput thirdInput fourthInpu
         endpoint.parameter)
   ⟨first, second, third, fourth⟩
 
+section
+
+attribute [local irreducible]
+  Entry.next CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+
+set_option genInjectivity false in
 /-- The four original occurrence products on the same final grid and unchanged paid execution.
 
 Each component retains the corresponding input branch's actual head Walks;
 ordered repetitions and old/fine branch ownership remain unchanged.
 -/
-abbrev DetourWalks (_lines : Lines execution elimination clearances)
+structure DetourWalks (_lines : Lines execution elimination clearances)
     (grid : Grid.ClearGrid (Paths.polynomial parameter)
-      (RootRadius.Box.largeSquareBox (Paths.polynomial parameter))) :=
-  Input.Realization.DetourWalks execution.first elimination grid ×
-    Input.Realization.DetourWalks execution.second.paid elimination grid ×
-      Input.Realization.DetourWalks execution.third.paid elimination grid ×
-        Input.Realization.DetourWalks execution.fourth.paid elimination grid
+      (RootRadius.Box.largeSquareBox (Paths.polynomial parameter))) where
+  /-- The retained numeric detour walks of the first paid quarter realization. -/
+  first : Input.Realization.DetourWalks execution.first elimination grid
+  /-- The retained numeric detour walks of the second paid quarter realization. -/
+  second : Input.Realization.DetourWalks execution.second.paid elimination grid
+  /-- The retained numeric detour walks of the third paid quarter realization. -/
+  third : Input.Realization.DetourWalks execution.third.paid elimination grid
+  /-- The retained numeric detour walks of the fourth paid quarter realization. -/
+  fourth : Input.Realization.DetourWalks execution.fourth.paid elimination grid
+
+end
 
 /-- All four original occurrence banks lie on their same ordered final grid extension.
 
@@ -526,28 +560,28 @@ preserves repeated points and the original quarter order.
     (base : Grid.ClearGrid (Paths.polynomial parameter)
       (RootRadius.Box.largeSquareBox (Paths.polynomial parameter))) : Prop :=
   let firstPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular) lines.1
+    (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular) lines.first
   let secondPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular) lines.2.1
+    (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular) lines.second
   let thirdPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular) lines.2.2.1
+    (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular) lines.third
   let fourthPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular) lines.2.2.2
+    (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular) lines.fourth
   let firstGrid := Grid.Extension.extend base (firstPairs.map Prod.fst) (firstPairs.map Prod.snd)
   let secondGrid := Grid.Extension.extend firstGrid (secondPairs.map Prod.fst) (secondPairs.map Prod.snd)
   let thirdGrid := Grid.Extension.extend secondGrid (thirdPairs.map Prod.fst) (thirdPairs.map Prod.snd)
   let finalGrid := Grid.Extension.extend thirdGrid (fourthPairs.map Prod.fst) (fourthPairs.map Prod.snd)
   (∀ point ∈ Geometry.Lines.Bank.points
-      (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular) lines.1,
+      (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular) lines.first,
       Grid.FromStates.ContainsVertex finalGrid point) ∧
   (∀ point ∈ Geometry.Lines.Bank.points
-      (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular) lines.2.1,
+      (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular) lines.second,
       Grid.FromStates.ContainsVertex finalGrid point) ∧
   (∀ point ∈ Geometry.Lines.Bank.points
-      (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular) lines.2.2.1,
+      (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular) lines.third,
       Grid.FromStates.ContainsVertex finalGrid point) ∧
   (∀ point ∈ Geometry.Lines.Bank.points
-      (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular) lines.2.2.2,
+      (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular) lines.fourth,
       Grid.FromStates.ContainsVertex finalGrid point)
 
 /-- Derive all four occurrence memberships through the original coordinate inclusions. -/
@@ -555,13 +589,13 @@ theorem onExtended (lines : Lines execution elimination clearances)
     (base : Grid.ClearGrid (Paths.polynomial parameter)
       (RootRadius.Box.largeSquareBox (Paths.polynomial parameter))) : OnExtended lines base :=
   let firstPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular) lines.1
+    (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular) lines.first
   let secondPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular) lines.2.1
+    (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular) lines.second
   let thirdPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular) lines.2.2.1
+    (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular) lines.third
   let fourthPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular) lines.2.2.2
+    (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular) lines.fourth
   let firstGrid := Grid.Extension.extend base (firstPairs.map Prod.fst) (firstPairs.map Prod.snd)
   let secondGrid := Grid.Extension.extend firstGrid (secondPairs.map Prod.fst) (secondPairs.map Prod.snd)
   let thirdGrid := Grid.Extension.extend secondGrid (thirdPairs.map Prod.fst) (thirdPairs.map Prod.snd)
@@ -571,18 +605,18 @@ theorem onExtended (lines : Lines execution elimination clearances)
   ⟨    (fun point member => (firstSecond.trans (secondThird.trans thirdFourth)).vertex
       (Geometry.Lines.Bank.onExtended
         (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular)
-        lines.1 base point member)),
+        lines.first base point member)),
         (fun point member => (secondThird.trans thirdFourth).vertex
       (Geometry.Lines.Bank.onExtended
         (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular)
-        lines.2.1 firstGrid point member)),
+        lines.second firstGrid point member)),
         (fun point member => thirdFourth.vertex
       (Geometry.Lines.Bank.onExtended
         (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular)
-        lines.2.2.1 secondGrid point member)),
+        lines.third secondGrid point member)),
         (Geometry.Lines.Bank.onExtended
       (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular)
-      lines.2.2.2 thirdGrid)⟩
+      lines.fourth thirdGrid)⟩
 
 /-- Retain all original head Walks and the closed aggregate on ONE actual original clear-grid extension.
 
@@ -606,25 +640,25 @@ seam coordinate laws close the walk without any root or cycle identification.
           (Geometry.move elimination circuit.first.regular
             (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter))} :=
   let firstPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular) lines.1
+    (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular) lines.first
   let secondPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular) lines.2.1
+    (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular) lines.second
   let thirdPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular) lines.2.2.1
+    (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular) lines.third
   let fourthPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular) lines.2.2.2
+    (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular) lines.fourth
   let firstGrid := Grid.Extension.extend base (firstPairs.map Prod.fst) (firstPairs.map Prod.snd)
   let secondGrid := Grid.Extension.extend firstGrid (secondPairs.map Prod.fst) (secondPairs.map Prod.snd)
   let thirdGrid := Grid.Extension.extend secondGrid (thirdPairs.map Prod.fst) (thirdPairs.map Prod.snd)
   let finalGrid := Grid.Extension.extend thirdGrid (fourthPairs.map Prod.fst) (fourthPairs.map Prod.snd)
-  let firstWalk := Input.Realization.prepareDetourOn execution.first elimination clearances lines.1 finalGrid
+  let firstWalk := Input.Realization.prepareDetourOn execution.first elimination clearances lines.first finalGrid
     ((lines.onExtended base).1)
-  let secondWalk := Input.Realization.prepareDetourOn execution.second.paid elimination clearances lines.2.1 finalGrid
-    ((lines.onExtended base).2.1)
-  let thirdWalk := Input.Realization.prepareDetourOn execution.third.paid elimination clearances lines.2.2.1 finalGrid
+  let secondWalk := Input.Realization.prepareDetourOn execution.second.paid elimination clearances lines.second
+    finalGrid ((lines.onExtended base).2.1)
+  let thirdWalk := Input.Realization.prepareDetourOn execution.third.paid elimination clearances lines.third finalGrid
     ((lines.onExtended base).2.2.1)
-  let fourthWalk := Input.Realization.prepareDetourOn execution.fourth.paid elimination clearances lines.2.2.2 finalGrid
-    ((lines.onExtended base).2.2.2)
+  let fourthWalk := Input.Realization.prepareDetourOn execution.fourth.paid elimination clearances lines.fourth
+    finalGrid ((lines.onExtended base).2.2.2)
   let firstSeam := congrArg (Geometry.move elimination circuit.first.regular)
     (Transport.Seam.point_eq (site := site) (parameter := parameter) (leftQuarter := .first) (rightQuarter := .second)
       execution.first.finish_time secondInput.source_time Waist.directions_join.1)
@@ -696,9 +730,10 @@ separate from this exact finite numeric construction.
 
 namespace Lines
 
-variable {degreeBound : Nat}
-variable {elimination : AxisEliminationCertificate (Paths.polynomial parameter) degreeBound}
-variable {clearances : AxisClearances elimination}
+variable
+  {degreeBound : Nat}
+  {elimination : AxisEliminationCertificate (Paths.polynomial parameter) degreeBound}
+  {clearances : AxisClearances elimination}
 
 /-- The actual four-quarter detour grid retains every coordinate of its original base grid.
 
@@ -711,13 +746,13 @@ theorem detour_inclusion (lines : Lines execution elimination clearances)
       (RootRadius.Box.largeSquareBox (Paths.polynomial parameter))) :
     Grid.Extension.CoordinateInclusion base (lines.detour base).1 := by
   let firstPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular) lines.1
+    (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular) lines.first
   let secondPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular) lines.2.1
+    (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular) lines.second
   let thirdPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular) lines.2.2.1
+    (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular) lines.third
   let fourthPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular) lines.2.2.2
+    (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular) lines.fourth
   let firstGrid := Grid.Extension.extend base (firstPairs.map Prod.fst) (firstPairs.map Prod.snd)
   let secondGrid := Grid.Extension.extend firstGrid (secondPairs.map Prod.fst) (secondPairs.map Prod.snd)
   let thirdGrid := Grid.Extension.extend secondGrid (thirdPairs.map Prod.fst) (thirdPairs.map Prod.snd)
@@ -784,23 +819,24 @@ abbrev DetourCache (lines : Lines execution elimination clearances)
 
 namespace DetourCache
 
-variable {lines : Lines execution elimination clearances}
-variable {base : Grid.ClearGrid (Paths.polynomial parameter)
-  (RootRadius.Box.largeSquareBox (Paths.polynomial parameter))}
+variable
+  {lines : Lines execution elimination clearances}
+  {base : Grid.ClearGrid (Paths.polynomial parameter)
+    (RootRadius.Box.largeSquareBox (Paths.polynomial parameter))}
 
 /-- The same four original occurrence banks remain members of the literal stored numeric grid. -/
 theorem onGrid (cached : DetourCache lines base) :
     (∀ point ∈ Geometry.Lines.Bank.points
-      (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular) lines.1,
+      (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular) lines.first,
       Grid.FromStates.ContainsVertex cached.val.1 point) ∧
     (∀ point ∈ Geometry.Lines.Bank.points
-      (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular) lines.2.1,
+      (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular) lines.second,
       Grid.FromStates.ContainsVertex cached.val.1 point) ∧
     (∀ point ∈ Geometry.Lines.Bank.points
-      (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular) lines.2.2.1,
+      (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular) lines.third,
       Grid.FromStates.ContainsVertex cached.val.1 point) ∧
     (∀ point ∈ Geometry.Lines.Bank.points
-      (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular) lines.2.2.2,
+      (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular) lines.fourth,
       Grid.FromStates.ContainsVertex cached.val.1 point) := by
   have same : cached.val.1 = (lines.prepareDetour base).1 := congrArg Sigma.fst cached.property
   have retained := lines.onExtended base
@@ -830,15 +866,15 @@ query, line bank or grid extension is recomputed by this projection.
 -/
 def components (cached : DetourCache lines base) :
     Input.Realization.DetourWalkCache elimination clearances cached.val.1
-      execution.first lines.1 cached.onGrid.1 ×
+      execution.first lines.first cached.onGrid.1 ×
     Input.Realization.DetourWalkCache elimination clearances cached.val.1
-      execution.second.paid lines.2.1 cached.onGrid.2.1 ×
+      execution.second.paid lines.second cached.onGrid.2.1 ×
     Input.Realization.DetourWalkCache elimination clearances cached.val.1
-      execution.third.paid lines.2.2.1 cached.onGrid.2.2.1 ×
+      execution.third.paid lines.third cached.onGrid.2.2.1 ×
     Input.Realization.DetourWalkCache elimination clearances cached.val.1
-      execution.fourth.paid lines.2.2.2 cached.onGrid.2.2.2 := by
-  refine ⟨⟨cached.val.2.1.1, ?_⟩, ⟨cached.val.2.1.2.1, ?_⟩,
-    ⟨cached.val.2.1.2.2.1, ?_⟩, ⟨cached.val.2.1.2.2.2, ?_⟩⟩
+      execution.fourth.paid lines.fourth cached.onGrid.2.2.2 := by
+  refine ⟨⟨cached.val.2.1.first, ?_⟩, ⟨cached.val.2.1.second, ?_⟩,
+    ⟨cached.val.2.1.third, ?_⟩, ⟨cached.val.2.1.fourth, ?_⟩⟩
   all_goals
     cases cached with
     | mk value retained =>
@@ -883,8 +919,13 @@ def pointReferences (cached : DetourCache lines base)
       (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter))
     reference same point member cached.val.2.2.property
 
-attribute [local irreducible] Realization.DetourSpine components
+section
 
+attribute [local irreducible] Realization.DetourSpine components
+  Entry.next CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+
+set_option genInjectivity false in
 /-- The four actual signed quarter cofolds retain their literal preceding finishes and original seam comparisons.
 
 Each head uses the stored numeric bank on the one cached grid. The existing
@@ -892,31 +933,45 @@ seam casts preserve its entire actual finish Owner and supply the next
 optional start with the same retained relation to the old paid Owner. This
 carrier contains no desired signed closure or canonical period relation.
 -/
-@[expose] def Signed
+structure Signed
     (cached : DetourCache lines base)
     (reference : ∀ point, Grid.FromStates.ContainsVertex cached.val.1 point →
-      WindingOneLoop (Paths.polynomial parameter) point) :=
-  let heads := cached.components
-  Σ first : Realization.DetourSpine elimination clearances cached.val.1 reference
-      firstInput sourceOwner agreement execution.first lines.1 cached.onGrid.1 heads.1 none,
-  let secondStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-      execution.first lines.1 cached.onGrid.1 heads.1 none
-      first secondInput Waist.directions_join.1 circuit.first_second execution.second.seam
-  Σ second : Realization.DetourSpine elimination clearances cached.val.1 reference
-      secondInput execution.second.seam.owner execution.second.seam.nextAgreement
-      execution.second.paid lines.2.1 cached.onGrid.2.1 heads.2.1 (some secondStart),
-  let thirdStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-      execution.second.paid lines.2.1 cached.onGrid.2.1 heads.2.1 (some secondStart)
-      second thirdInput Waist.directions_join.2.1 circuit.second_third execution.third.seam
-  Σ third : Realization.DetourSpine elimination clearances cached.val.1 reference
-      thirdInput execution.third.seam.owner execution.third.seam.nextAgreement
-      execution.third.paid lines.2.2.1 cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart),
-  let fourthStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-      execution.third.paid lines.2.2.1 cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart)
-      third fourthInput Waist.directions_join.2.2.1 circuit.third_fourth execution.fourth.seam
-  Realization.DetourSpine elimination clearances cached.val.1 reference
-      fourthInput execution.fourth.seam.owner execution.fourth.seam.nextAgreement
-      execution.fourth.paid lines.2.2.2 cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart)
+      WindingOneLoop (Paths.polynomial parameter) point) where
+  /-- The retained actual signed first quarter detour spine. -/
+  first : Realization.DetourSpine elimination clearances cached.val.1 reference
+    firstInput sourceOwner agreement execution.first lines.first cached.onGrid.1 cached.components.1 none
+  /-- The retained actual signed second quarter detour spine, continuing from the first finish. -/
+  second : Realization.DetourSpine elimination clearances cached.val.1 reference
+    secondInput execution.second.seam.owner execution.second.seam.nextAgreement
+    execution.second.paid lines.second cached.onGrid.2.1 cached.components.2.1
+    (some (Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
+      execution.first lines.first cached.onGrid.1 cached.components.1 none
+      first secondInput Waist.directions_join.1 circuit.first_second execution.second.seam))
+  /-- The retained actual signed third quarter detour spine, continuing from the second finish. -/
+  third : Realization.DetourSpine elimination clearances cached.val.1 reference
+    thirdInput execution.third.seam.owner execution.third.seam.nextAgreement
+    execution.third.paid lines.third cached.onGrid.2.2.1 cached.components.2.2.1
+    (some (Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
+      execution.second.paid lines.second cached.onGrid.2.1 cached.components.2.1
+      (some (Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
+        execution.first lines.first cached.onGrid.1 cached.components.1 none
+        first secondInput Waist.directions_join.1 circuit.first_second execution.second.seam))
+      second thirdInput Waist.directions_join.2.1 circuit.second_third execution.third.seam))
+  /-- The retained actual signed fourth quarter detour spine, continuing from the third finish. -/
+  fourth : Realization.DetourSpine elimination clearances cached.val.1 reference
+    fourthInput execution.fourth.seam.owner execution.fourth.seam.nextAgreement
+    execution.fourth.paid lines.fourth cached.onGrid.2.2.2 cached.components.2.2.2
+    (some (Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
+      execution.third.paid lines.third cached.onGrid.2.2.1 cached.components.2.2.1
+      (some (Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
+        execution.second.paid lines.second cached.onGrid.2.1 cached.components.2.1
+        (some (Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
+          execution.first lines.first cached.onGrid.1 cached.components.1 none
+          first secondInput Waist.directions_join.1 circuit.first_second execution.second.seam))
+        second thirdInput Waist.directions_join.2.1 circuit.second_third execution.third.seam))
+      third fourthInput Waist.directions_join.2.2.1 circuit.third_fourth execution.fourth.seam))
+
+end
 
 /-- Prepare the four actual signed quarter cofolds once in their retained original circuit order. -/
 def sign
@@ -925,22 +980,22 @@ def sign
       WindingOneLoop (Paths.polynomial parameter) point) : Signed cached reference :=
   let heads := cached.components
   let first := Input.Realization.prepareDetour elimination clearances cached.val.1 reference
-      execution.first lines.1 cached.onGrid.1 heads.1 none
+      execution.first lines.first cached.onGrid.1 heads.1 none
   let secondStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-      execution.first lines.1 cached.onGrid.1 heads.1 none
+      execution.first lines.first cached.onGrid.1 heads.1 none
       first secondInput Waist.directions_join.1 circuit.first_second execution.second.seam
   let second := Input.Realization.prepareDetour elimination clearances cached.val.1 reference
-      execution.second.paid lines.2.1 cached.onGrid.2.1 heads.2.1 (some secondStart)
+      execution.second.paid lines.second cached.onGrid.2.1 heads.2.1 (some secondStart)
   let thirdStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-      execution.second.paid lines.2.1 cached.onGrid.2.1 heads.2.1 (some secondStart)
+      execution.second.paid lines.second cached.onGrid.2.1 heads.2.1 (some secondStart)
       second thirdInput Waist.directions_join.2.1 circuit.second_third execution.third.seam
   let third := Input.Realization.prepareDetour elimination clearances cached.val.1 reference
-      execution.third.paid lines.2.2.1 cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart)
+      execution.third.paid lines.third cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart)
   let fourthStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-      execution.third.paid lines.2.2.1 cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart)
+      execution.third.paid lines.third cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart)
       third fourthInput Waist.directions_join.2.2.1 circuit.third_fourth execution.fourth.seam
   let fourth := Input.Realization.prepareDetour elimination clearances cached.val.1 reference
-      execution.fourth.paid lines.2.2.2 cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart)
+      execution.fourth.paid lines.fourth cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart)
   ⟨first, second, third, fourth⟩
 
 namespace Signed
@@ -953,22 +1008,22 @@ namespace Signed
     (prepared : Signed cached reference) :
     OwnerAt site parameter .fourth (of_decide_eq_true rfl) execution.fourth.paid.finishEndpoint :=
   let heads := cached.components
-  let first := prepared.1
+  let first := prepared.first
   let secondStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-      execution.first lines.1 cached.onGrid.1 heads.1 none
+      execution.first lines.first cached.onGrid.1 heads.1 none
       first secondInput Waist.directions_join.1 circuit.first_second execution.second.seam
-  let second := prepared.2.1
+  let second := prepared.second
   let thirdStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-      execution.second.paid lines.2.1 cached.onGrid.2.1 heads.2.1 (some secondStart)
+      execution.second.paid lines.second cached.onGrid.2.1 heads.2.1 (some secondStart)
       second thirdInput Waist.directions_join.2.1 circuit.second_third execution.third.seam
-  let third := prepared.2.2.1
+  let third := prepared.third
   let fourthStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-      execution.third.paid lines.2.2.1 cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart)
+      execution.third.paid lines.third cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart)
       third fourthInput Waist.directions_join.2.2.1 circuit.third_fourth execution.fourth.seam
-  let fourth := prepared.2.2.2
+  let fourth := prepared.fourth
   Realization.DetourSpine.finishOwner elimination clearances cached.val.1 reference
     fourthInput execution.fourth.seam.owner execution.fourth.seam.nextAgreement
-    execution.fourth.paid lines.2.2.2 cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart) fourth
+    execution.fourth.paid lines.fourth cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart) fourth
 
 /-- Derive the actual signed terminal-to-initial root comparison from the stored fourth comparison and old closing.
 
@@ -984,22 +1039,22 @@ def equivalent
     (prepared : Signed cached reference) :
     NamedEquivalent (ownerName (finishOwner cached reference prepared)) (ownerName sourceOwner) := by
   let heads := cached.components
-  let first := prepared.1
+  let first := prepared.first
   let secondStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-      execution.first lines.1 cached.onGrid.1 heads.1 none
+      execution.first lines.first cached.onGrid.1 heads.1 none
       first secondInput Waist.directions_join.1 circuit.first_second execution.second.seam
-  let second := prepared.2.1
+  let second := prepared.second
   let thirdStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-      execution.second.paid lines.2.1 cached.onGrid.2.1 heads.2.1 (some secondStart)
+      execution.second.paid lines.second cached.onGrid.2.1 heads.2.1 (some secondStart)
       second thirdInput Waist.directions_join.2.1 circuit.second_third execution.third.seam
-  let third := prepared.2.2.1
+  let third := prepared.third
   let fourthStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-      execution.third.paid lines.2.2.1 cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart)
+      execution.third.paid lines.third cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart)
       third fourthInput Waist.directions_join.2.2.1 circuit.third_fourth execution.fourth.seam
-  let fourth := prepared.2.2.2
+  let fourth := prepared.fourth
   have fourthEquivalent := Realization.DetourSpine.equivalent elimination clearances cached.val.1 reference
     fourthInput execution.fourth.seam.owner execution.fourth.seam.nextAgreement
-    execution.fourth.paid lines.2.2.2 cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart) fourth
+    execution.fourth.paid lines.fourth cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart) fourth
   have returned := execution.returnEquivalent
   unfold ownerRootName at returned
   exact fourthEquivalent.trans returned
@@ -1056,27 +1111,27 @@ def closingEntryEquivalent
     (prepared : Signed cached reference) := by
   let heads := cached.components
   let secondStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-    execution.first lines.1 cached.onGrid.1 heads.1 none prepared.1
+    execution.first lines.first cached.onGrid.1 heads.1 none prepared.first
     secondInput Waist.directions_join.1 circuit.first_second execution.second.seam
   let thirdStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-    execution.second.paid lines.2.1 cached.onGrid.2.1 heads.2.1 (some secondStart) prepared.2.1
+    execution.second.paid lines.second cached.onGrid.2.1 heads.2.1 (some secondStart) prepared.second
     thirdInput Waist.directions_join.2.1 circuit.second_third execution.third.seam
   let fourthStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-    execution.third.paid lines.2.2.1 cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart) prepared.2.2.1
+    execution.third.paid lines.third cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart) prepared.third
     fourthInput Waist.directions_join.2.2.1 circuit.third_fourth execution.fourth.seam
   let closingStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-    execution.fourth.paid lines.2.2.2 cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart) prepared.2.2.2
+    execution.fourth.paid lines.fourth cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart) prepared.fourth
     firstInput Waist.directions_join.2.2.2 circuit.fourth_first execution.closing
   have same : closingStart.1 = returnOwner cached reference prepared :=
     Realization.DetourSpine.nextStart_owner_eq elimination clearances cached.val.1 reference
-      execution.fourth.paid lines.2.2.2 cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart) prepared.2.2.2
+      execution.fourth.paid lines.fourth cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart) prepared.fourth
       firstInput Waist.directions_join.2.2.2 circuit.fourth_first execution.closing
   have handoff := NamedEquivalent.transport (congrArg ownerName same).symm rfl
     (returnEquivalent cached reference prepared)
   exact Realization.DetourSpine.nextEntryEquivalent elimination clearances cached.val.1 reference
-    execution.fourth.paid lines.2.2.2 cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart) prepared.2.2.2
+    execution.fourth.paid lines.fourth cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart) prepared.fourth
     firstInput Waist.directions_join.2.2.2 circuit.fourth_first execution.closing
-    sourceOwner agreement execution.first lines.1 cached.onGrid.1 heads.1 none prepared.1 handoff
+    sourceOwner agreement execution.first lines.first cached.onGrid.1 heads.1 none prepared.first handoff
 
 /-- Join the four actual signed traces through their retained seam index transports and exact physical closure.
 
@@ -1095,50 +1150,50 @@ def trace
       (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter)
       (returnOwner cached reference prepared) := by
   let heads := cached.components
-  let first := prepared.1
+  let first := prepared.first
   let secondStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-      execution.first lines.1 cached.onGrid.1 heads.1 none
+      execution.first lines.first cached.onGrid.1 heads.1 none
       first secondInput Waist.directions_join.1 circuit.first_second execution.second.seam
-  let second := prepared.2.1
+  let second := prepared.second
   let thirdStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-      execution.second.paid lines.2.1 cached.onGrid.2.1 heads.2.1 (some secondStart)
+      execution.second.paid lines.second cached.onGrid.2.1 heads.2.1 (some secondStart)
       second thirdInput Waist.directions_join.2.1 circuit.second_third execution.third.seam
-  let third := prepared.2.2.1
+  let third := prepared.third
   let fourthStart := Realization.DetourSpine.nextStart elimination clearances cached.val.1 reference
-      execution.third.paid lines.2.2.1 cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart)
+      execution.third.paid lines.third cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart)
       third fourthInput Waist.directions_join.2.2.1 circuit.third_fourth execution.fourth.seam
-  let fourth := prepared.2.2.2
+  let fourth := prepared.fourth
   let firstTrace := Realization.DetourSpine.trace elimination clearances cached.val.1 reference
     firstInput sourceOwner agreement
-    execution.first lines.1 cached.onGrid.1 heads.1 none first
+    execution.first lines.first cached.onGrid.1 heads.1 none first
   let secondTrace := Realization.DetourSpine.trace elimination clearances cached.val.1 reference
     secondInput execution.second.seam.owner execution.second.seam.nextAgreement
-    execution.second.paid lines.2.1 cached.onGrid.2.1 heads.2.1 (some secondStart) second
+    execution.second.paid lines.second cached.onGrid.2.1 heads.2.1 (some secondStart) second
   let thirdTrace := Realization.DetourSpine.trace elimination clearances cached.val.1 reference
     thirdInput execution.third.seam.owner execution.third.seam.nextAgreement
-    execution.third.paid lines.2.2.1 cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart) third
+    execution.third.paid lines.third cached.onGrid.2.2.1 heads.2.2.1 (some thirdStart) third
   let fourthTrace := Realization.DetourSpine.trace elimination clearances cached.val.1 reference
     fourthInput execution.fourth.seam.owner execution.fourth.seam.nextAgreement
-    execution.fourth.paid lines.2.2.2 cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart) fourth
+    execution.fourth.paid lines.fourth cached.onGrid.2.2.2 heads.2.2.2 (some fourthStart) fourth
   have firstsecond := Transport.Seam.point_eq (site := site) (parameter := parameter)
     (leftQuarter := .first) (rightQuarter := .second)
     execution.first.finish_time secondInput.source_time Waist.directions_join.1
   have secondOwner := Realization.DetourSpine.nextStart_owner_heq
-    elimination clearances cached.val.1 reference execution.first lines.1 cached.onGrid.1 heads.1
+    elimination clearances cached.val.1 reference execution.first lines.first cached.onGrid.1 heads.1
     none first secondInput Waist.directions_join.1 circuit.first_second execution.second.seam
   let secondJoined := OwnerPath.castEndpoints firstsecond.symm rfl secondOwner HEq.rfl secondTrace
   have secondthird := Transport.Seam.point_eq (site := site) (parameter := parameter)
     (leftQuarter := .second) (rightQuarter := .third)
     execution.second.paid.finish_time thirdInput.source_time Waist.directions_join.2.1
   have thirdOwner := Realization.DetourSpine.nextStart_owner_heq
-    elimination clearances cached.val.1 reference execution.second.paid lines.2.1 cached.onGrid.2.1 heads.2.1
+    elimination clearances cached.val.1 reference execution.second.paid lines.second cached.onGrid.2.1 heads.2.1
     (some secondStart) second thirdInput Waist.directions_join.2.1 circuit.second_third execution.third.seam
   let thirdJoined := OwnerPath.castEndpoints secondthird.symm rfl thirdOwner HEq.rfl thirdTrace
   have thirdfourth := Transport.Seam.point_eq (site := site) (parameter := parameter)
     (leftQuarter := .third) (rightQuarter := .fourth)
     execution.third.paid.finish_time fourthInput.source_time Waist.directions_join.2.2.1
   have fourthOwner := Realization.DetourSpine.nextStart_owner_heq
-    elimination clearances cached.val.1 reference execution.third.paid lines.2.2.1 cached.onGrid.2.2.1 heads.2.2.1
+    elimination clearances cached.val.1 reference execution.third.paid lines.third cached.onGrid.2.2.1 heads.2.2.1
     (some thirdStart) third fourthInput Waist.directions_join.2.2.1 circuit.third_fourth execution.fourth.seam
   let fourthJoined := OwnerPath.castEndpoints thirdfourth.symm rfl fourthOwner HEq.rfl fourthTrace
   let joined := firstTrace.append (secondJoined.append (thirdJoined.append fourthJoined))
@@ -1153,20 +1208,33 @@ end DetourCache
 
 end Lines
 
+section
+
+attribute [local irreducible]
+  Entry.next CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+
+set_option genInjectivity false in
 /-- The whole original line/numeric/reference producer result retains its exact original dependent owners. -/
-@[expose] def DetourReference {degreeBound : Nat}
+structure DetourReference {degreeBound : Nat}
     (execution : Execution.Cache initial secondInput thirdInput fourthInput)
     (elimination : AxisEliminationCertificate (Paths.polynomial parameter) degreeBound)
     (clearances : AxisClearances elimination) (frame : Paths.Frame parameter)
     {branches : Hyperelliptic.Branches.BranchIsolation.Data (Fibre.frameCurve frame)}
     {higher : 1 < (Fibre.frameCurve frame).polynomial.natDegree}
-    (bank : Hyperelliptic.Branches.BranchCellBank (Fibre.frameCurve frame) branches higher) :=
-    Σ lines : { value : Lines execution elimination clearances //
-        value = Lines.build execution elimination clearances },
-      Σ _cached : Lines.DetourCache lines.val bank.grid,
-        Riemann.Paths.OwnerLoopMonodromy.WindingOneLoop (Paths.polynomial parameter)
-          (Geometry.move elimination circuit.first.regular
-            (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter))
+    (bank : Hyperelliptic.Branches.BranchCellBank (Fibre.frameCurve frame) branches higher) where
+  /-- The retained four-quarter paired-line banks. -/
+  lines : Lines execution elimination clearances
+  /-- The retained line banks equal the original Lines.build factory result. -/
+  lines_eq : lines = Lines.build execution elimination clearances
+  /-- The cached numeric detour built on the retained line banks and branch-bank grid. -/
+  cached : Lines.DetourCache lines bank.grid
+  /-- The winding-one reference loop at the initial moved detour vertex. -/
+  reference : Riemann.Paths.OwnerLoopMonodromy.WindingOneLoop (Paths.polynomial parameter)
+    (Geometry.move elimination circuit.first.regular
+      (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter))
+
+end
 
 /-- Produce the actual four-quarter detour and its genuine moved-vertex reference from the same retained branch bank.
 
@@ -1190,7 +1258,7 @@ or canonical homology identification.
     (Geometry.move elimination circuit.first.regular
       (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter))
     cached.2.2.property
-  ⟨⟨lines, rfl⟩, ⟨cached, rfl⟩, reference⟩
+  ⟨lines, rfl, ⟨cached, rfl⟩, reference⟩
 
 namespace DetourReference
 
@@ -1204,9 +1272,9 @@ theorem ambient_eq {degreeBound : Nat}
     (bank : Hyperelliptic.Branches.BranchCellBank (Fibre.frameCurve frame) branches higher)
     (retained : { value : DetourReference execution elimination clearances frame bank //
       value = execution.detourWithReference elimination clearances frame bank }) :
-    retained.val.2.2.ambient = RootRadius.Box.largeSquareBox (Paths.polynomial parameter) := by
+    retained.val.reference.ambient = RootRadius.Box.largeSquareBox (Paths.polynomial parameter) := by
   have selected := congrArg (fun value : DetourReference execution elimination clearances frame bank =>
-    value.2.2.ambient) retained.property
+    value.reference.ambient) retained.property
   refine selected.trans ?_
   unfold detourWithReference
   let lines := Lines.build execution elimination clearances
@@ -1233,25 +1301,25 @@ def framedBank {degreeBound : Nat}
     (bank : Hyperelliptic.Branches.FramedBranchCellBank (Fibre.frameCurve frame) branches higher)
     (retained : DetourReference execution elimination clearances frame bank.toBranchCellBank) :
     { target : Hyperelliptic.Branches.FramedBranchCellBank (Fibre.frameCurve frame) branches higher //
-      target.grid = retained.2.1.val.1 ∧
+      target.grid = retained.cached.val.1 ∧
       ∀ index, (target.cell index).box.Refines (bank.cell index).box } := by
-  have same : retained.2.1.val.1 = (retained.1.val.detour bank.grid).1 :=
-    congrArg Sigma.fst retained.2.1.property
-  have included : Grid.Extension.CoordinateInclusion bank.grid retained.2.1.val.1 :=
+  have same : retained.cached.val.1 = (retained.lines.detour bank.grid).1 :=
+    congrArg Sigma.fst retained.cached.property
+  have included : Grid.Extension.CoordinateInclusion bank.grid retained.cached.val.1 :=
     Eq.mpr (congrArg (Grid.Extension.CoordinateInclusion bank.grid) same)
-      (retained.1.val.detour_inclusion bank.grid)
-  let target := bank.onGrid retained.2.1.val.1 included
-  have bankEq := bank.onGrid_toBranchCellBank retained.2.1.val.1 included
-  have gridEq : target.grid = retained.2.1.val.1 :=
+      (retained.lines.detour_inclusion bank.grid)
+  let target := bank.onGrid retained.cached.val.1 included
+  have bankEq := bank.onGrid_toBranchCellBank retained.cached.val.1 included
+  have gridEq : target.grid = retained.cached.val.1 :=
     (congrArg (fun value : Hyperelliptic.Branches.BranchCellBank
       (Fibre.frameCurve frame) branches higher => value.grid) bankEq).trans
-      (bank.toBranchCellBank.onGrid_grid retained.2.1.val.1 included)
+      (bank.toBranchCellBank.onGrid_grid retained.cached.val.1 included)
   refine ⟨target, gridEq, ?_⟩
   intro index
   exact Eq.mpr (congrArg (fun value : Hyperelliptic.Branches.BranchCellBank
       (Fibre.frameCurve frame) branches higher =>
       (value.cell index).box.Refines (bank.cell index).box) bankEq)
-    (bank.toBranchCellBank.onGrid_cell_refines retained.2.1.val.1 included index)
+    (bank.toBranchCellBank.onGrid_cell_refines retained.cached.val.1 included index)
 
 end DetourReference
 
@@ -1271,25 +1339,26 @@ def prepareSignedDetour {degreeBound : Nat}
     (bank : Hyperelliptic.Branches.BranchCellBank (Fibre.frameCurve frame) branches higher) :
     Σ retained : { value : DetourReference execution elimination clearances frame bank //
         value = execution.detourWithReference elimination clearances frame bank },
-      Lines.DetourCache.Signed retained.val.2.1
-        (retained.val.2.1.pointReferences retained.val.2.2
+      Lines.DetourCache.Signed retained.val.cached
+        (retained.val.cached.pointReferences retained.val.reference
           (DetourReference.ambient_eq execution elimination clearances frame bank retained)) :=
   let retained := execution.detourWithReference elimination clearances frame bank
-  let references := retained.2.1.pointReferences retained.2.2
+  let references := retained.cached.pointReferences retained.reference
     (DetourReference.ambient_eq execution elimination clearances frame bank ⟨retained, rfl⟩)
-  let prepared := retained.2.1.sign references
+  let prepared := retained.cached.sign references
   ⟨⟨retained, rfl⟩, prepared⟩
 
 namespace Lines.DetourCache.Signed
 
 open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
 
-variable {degreeBound : Nat}
-variable {elimination : AxisEliminationCertificate (Paths.polynomial parameter) degreeBound}
-variable {clearances : AxisClearances elimination}
-variable {lines : Lines execution elimination clearances}
-variable {base : Grid.ClearGrid (Paths.polynomial parameter)
-  (RootRadius.Box.largeSquareBox (Paths.polynomial parameter))}
+variable
+  {degreeBound : Nat}
+  {elimination : AxisEliminationCertificate (Paths.polynomial parameter) degreeBound}
+  {clearances : AxisClearances elimination}
+  {lines : Lines execution elimination clearances}
+  {base : Grid.ClearGrid (Paths.polynomial parameter)
+    (RootRadius.Box.largeSquareBox (Paths.polynomial parameter))}
 
 attribute [local irreducible] Realization.DetourSpine components
 
@@ -1310,7 +1379,7 @@ comparison and complete numerical loop remain untouched.
         (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter))) :=
   let heads := cached.components
   Realization.DetourSpine.middleSource elimination clearances cached.val.1 reference
-    firstInput sourceOwner agreement execution.first lines.1 cached.onGrid.1 heads.1 none prepared.1
+    firstInput sourceOwner agreement execution.first lines.first cached.onGrid.1 heads.1 none prepared.first
 
 end Lines.DetourCache.Signed
 

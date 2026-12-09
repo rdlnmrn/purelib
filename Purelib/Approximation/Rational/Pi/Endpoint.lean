@@ -1,4 +1,5 @@
 module
+import Purelib.Data.List.Map
 
 public import Purelib.Approximation.Rational.Pi.Source
 import Purelib.Integration.Partition.Uniform.Grid
@@ -6,6 +7,7 @@ import Purelib.Data.List.Range.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
+import Purelib.Data.Rat.Grid.Uniform
 
 /-!
 # Endpoint enclosures for the circle source
@@ -88,34 +90,34 @@ public theorem frontier_endpoints (extra : Nat) (cell : IntegrationCell (SourceP
 
 /-- The consecutive grid chain retains the ascending indices of its intervals. -/
 private theorem grid_intervals (denominator : Nat) : ∀ start count,
-    Partition.Interval.intervalsBetween (Uniform.Grid.point denominator start)
-      (Uniform.Grid.point denominator (start + count + 1)) (Uniform.Grid.nodes denominator start count) =
+    Partition.Interval.intervalsBetween (Grid.Uniform.point denominator start)
+      (Grid.Uniform.point denominator (start + count + 1)) (Grid.Uniform.nodes denominator start count) =
       (List.range (count + 1)).map (fun index =>
-        (⟨Uniform.Grid.point denominator (start + index),
-          Uniform.Grid.point denominator (start + index + 1)⟩ : Partition.Interval))
+        (⟨Grid.Uniform.point denominator (start + index),
+          Grid.Uniform.point denominator (start + index + 1)⟩ : Partition.Interval))
   | start, 0 => by
       rfl
   | start, count + 1 => by
       rw [Purelib.Data.List.Range.Basic.range_succ_eq_map, List.map_cons, Purelib.Data.List.Map.map_map]
-      change _ :: Partition.Interval.intervalsBetween (Uniform.Grid.point denominator (start + 1))
-        (Uniform.Grid.point denominator (start + (count + 1) + 1))
-        (Uniform.Grid.nodes denominator (start + 1) count) = _ :: _
+      change _ :: Partition.Interval.intervalsBetween (Grid.Uniform.point denominator (start + 1))
+        (Grid.Uniform.point denominator (start + (count + 1) + 1))
+        (Grid.Uniform.nodes denominator (start + 1) count) = _ :: _
       apply congrArg (List.cons _)
       rw [show start + (count + 1) + 1 = (start + 1) + count + 1 from by omega0,
         grid_intervals denominator (start + 1) count]
       apply Purelib.Data.List.Map.map_congr_left
       intro index _
-      change (⟨Uniform.Grid.point denominator (start + 1 + index),
-        Uniform.Grid.point denominator (start + 1 + index + 1)⟩ : Partition.Interval) =
-        ⟨Uniform.Grid.point denominator (start + (index + 1)),
-          Uniform.Grid.point denominator (start + (index + 1) + 1)⟩
+      change (⟨Grid.Uniform.point denominator (start + 1 + index),
+        Grid.Uniform.point denominator (start + 1 + index + 1)⟩ : Partition.Interval) =
+        ⟨Grid.Uniform.point denominator (start + (index + 1)),
+          Grid.Uniform.point denominator (start + (index + 1) + 1)⟩
       rw [show start + 1 + index = start + (index + 1) from by omega0]
 
 /-- The actual ordered cell domains are the original consecutive indexed grid intervals. -/
 public theorem frontier_domains (extra : Nat) :
     (frontier extra).cells.map (fun cell => cell.item.interval) =
       (List.range (extra + 1)).map (fun index =>
-        (⟨Uniform.Grid.point (extra + 1) index, Uniform.Grid.point (extra + 1) (index + 1)⟩ :
+        (⟨Grid.Uniform.point (extra + 1) index, Grid.Uniform.point (extra + 1) (index + 1)⟩ :
           Partition.Interval)) := by
   rw [(frontier extra).domains_eq, frontier_partition]
   change (Unit.Normalized.ofRequest (Purelib.CCL.Progressive.IntegrationPrograms.uniformCuts extra)).intervals = _
@@ -154,7 +156,7 @@ public theorem lowerIntegral_eq (extra : Nat) :
     lowerIntegral (frontier extra).cells =
       ((List.range (extra + 1)).map (fun index =>
         (1 / ((extra + 1 : Nat) : Fraction.Rational)) *
-          Source.value (Uniform.Grid.point (extra + 1) (index + 1)))).sum := by
+          Source.value (Grid.Uniform.point (extra + 1) (index + 1)))).sum := by
   let weight : Fraction.Rational := 1 / ((extra + 1 : Nat) : Fraction.Rational)
   have readback := integral_readbacks weight (frontier extra).cells
     (fun cell member => frontier_weight extra cell member)
@@ -175,7 +177,7 @@ public theorem upperIntegral_eq (extra : Nat) :
     upperIntegral (frontier extra).cells =
       ((List.range (extra + 1)).map (fun index =>
         (1 / ((extra + 1 : Nat) : Fraction.Rational)) *
-          Source.value (Uniform.Grid.point (extra + 1) index))).sum := by
+          Source.value (Grid.Uniform.point (extra + 1) index))).sum := by
   let weight : Fraction.Rational := 1 / ((extra + 1 : Nat) : Fraction.Rational)
   have readback := integral_readbacks weight (frontier extra).cells
     (fun cell member => frontier_weight extra cell member)

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Payment
-public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Clearance.Envelope
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Clearance.Envelope
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Polynomial.Quadratic.Split

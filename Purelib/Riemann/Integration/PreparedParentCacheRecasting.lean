@@ -16,7 +16,6 @@ public import Purelib.Riemann.Paths.PreparedPathDifferentialRecasting
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Branches.ClearSheetContinuation
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Paths.PreparedPathTrace
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Integration.PreparedConstantModels

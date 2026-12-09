@@ -207,9 +207,13 @@ public def ownedJunction {vertical forward : Bool} {physical : PreparedAxisParti
     fun row => ⟨(original row).owners, fun vertex => ((original row).point_eq vertex).trans (pointEq vertex),
       (original row).values, (original row).value_eq⟩
   let value := PrimitiveBank.value originals coefficients block.lastParameter
-  { member := block.member, piece := block.located.piece, vertices := 1, parameters := fun _ => block.lastParameter
-    inside := fun _ => block.located.contains block.last_inside, forward := true, ordered := fun _ => le_rfl
-    allowance := allowance, budget := budget, owners := owners, later := later, readings := readings
+  { geometry :=
+      { member := block.member, piece := block.located.piece, vertices := 1
+        parameters := fun _ => block.lastParameter
+        inside := fun _ => block.located.contains block.last_inside
+        forward := true, ordered := fun _ => le_rfl }
+    budgetData := { allowance := allowance, budget := budget, owners := owners, later := later }
+    readings := readings
     owned := Sample.build (fun vertex => ConjugateIncrementComparison.conjugateFirst
       (⟨ownedValue readings coefficients vertex, ownedValue readings coefficients vertex⟩ :
         PrimitivePoint))

@@ -1,5 +1,4 @@
 module
-import Purelib.Data.List.Membership
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -13,8 +12,8 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchFaceClassification
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.ClearGridCoverage
+public import Purelib.Polynomial.Geometry.Grid.Punctures
 public import Purelib.Riemann.Meshes.AnalyticGridFaces
-import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Curves.Hyperelliptic
 
@@ -39,6 +38,7 @@ open Purelib.Riemann.Meshes.AnalyticGridFaces (AnalyticFace AnalyticKind analyti
 open Purelib.Curves.Hyperelliptic.Branches.BranchFaceClassification (FaceKind)
 open Purelib.Curves.Hyperelliptic.Branches.BranchFaceClassification.FaceKind (branch_unique)
 open Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding (selected_winding_four)
+open _root_.Purelib.Polynomial.Geometry.Grid
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   Branches.BranchIsolation.Data curve}
@@ -94,23 +94,14 @@ theorem unassigned {bank : BranchCellBank curve branches higher} (face : Regular
 end RegularFace
 
 open Purelib.Curves in
-open Purelib.Polynomial in
-set_option genInjectivity false in
-/-- An ordered classification spine indexed by the exact original cell list.
+/-- The shared ordered partition of the original bank's ordinary faces and branch holes.
 
-Each constructor retains either a certified regular face or a branch hole while preserving that cell at the head of the
-original list. -/
-inductive FaceSplit (bank : BranchCellBank curve branches higher) :
-    List (Cell curve.polynomial (Branches.Cuts.Ambient curve)) → Type
-  /-- The empty cell list has an empty classification spine. -/ | nil : FaceSplit bank []
-  /-- Prepend a retained regular face to the exact classified cell tail. -/ | regular {cells : List
-    (Cell curve.polynomial (Branches.Cuts.Ambient curve))}
-      (face : RegularFace bank) (tail : FaceSplit bank cells) : FaceSplit bank (face.cell :: cells)
-  /-- Prepend a retained branch hole to the exact classified cell tail. -/ | hole {cells : List
-    (Cell curve.polynomial (Branches.Cuts.Ambient curve))}
-      (face : BranchHole bank) (tail : FaceSplit bank cells) : FaceSplit bank (face.cell :: cells)
-
-constructive_injectivity FaceSplit
+Its payloads retain their original curve and branch owners. The common
+indexed spine keeps the exact original cell list and both ordered caches.
+-/
+abbrev FaceSplit (bank : BranchCellBank curve branches higher) :=
+  Punctures.Split
+    (RegularFace.cell (bank := bank)) (BranchHole.cell (bank := bank))
 
 namespace FaceSplit
 
@@ -125,90 +116,49 @@ The conversion preserves each actual cell, grid membership and the existing clea
   | [] => .nil
   | face :: faces =>
       match face.model with
-      | .regular zero clearance => .regular ⟨face.cell, face.member, zero, clearance⟩ (ofAnalytic faces)
+      | .regular zero clearance =>
+          .regular (⟨face.cell, face.member, zero, clearance⟩ : RegularFace bank) (ofAnalytic faces)
       | .ramified index equal state boxEq =>
-          .hole ⟨index, face.cell, face.member, equal, state, boxEq⟩ (ofAnalytic faces)
+          .hole (⟨index, face.cell, face.member, equal, state, boxEq⟩ : BranchHole bank) (ofAnalytic faces)
 
 section
 open Purelib.Curves
 open Purelib.Polynomial
-/-- Read the regular faces from the classification spine in their original order. -/
-@[expose] def regulars : {cells : List (Cell curve.polynomial
-  (Branches.Cuts.Ambient curve))} → FaceSplit bank cells → List (RegularFace bank)
-  | _, .nil => []
-  | _, .regular face tail => face :: tail.regulars
-  | _, .hole _ tail => tail.regulars
+/-- Read the regular faces from the shared classification spine in their original order. -/
+abbrev regulars {cells : List (Cell curve.polynomial
+    (Branches.Cuts.Ambient curve))} (split : FaceSplit bank cells) : List (RegularFace bank) :=
+  Punctures.Split.regulars split
 
-/-- Read the branch holes from the classification spine in their original order. -/
-@[expose] def holes : {cells : List (Cell curve.polynomial (Branches.Cuts.Ambient
-  curve))} → FaceSplit bank cells → List (BranchHole bank)
-  | _, .nil => []
-  | _, .regular _ tail => tail.holes
-  | _, .hole face tail => face :: tail.holes
+/-- Read the branch holes from the shared classification spine in their original order. -/
+abbrev holes {cells : List (Cell curve.polynomial
+    (Branches.Cuts.Ambient curve))} (split : FaceSplit bank cells) : List (BranchHole bank) :=
+  Punctures.Split.holes split
 
 /-- The two classified list lengths sum to the original cell-list length. -/
-theorem length_eq : ∀ {cells : List (Cell curve.polynomial (Branches.Cuts.Ambient
-  curve))} (split : FaceSplit bank cells),
-    split.regulars.length + split.holes.length = cells.length
-  | _, .nil => rfl
-  | _, .regular _ tail => by
-      simp only [regulars, holes, List.length_cons]
-      have count := tail.length_eq
-      omega
-  | _, .hole _ tail => by
-      simp only [regulars, holes, List.length_cons]
-      have count := tail.length_eq
-      omega
+theorem length_eq {cells : List (Cell curve.polynomial
+    (Branches.Cuts.Ambient curve))} (split : FaceSplit bank cells) :
+    split.regulars.length + split.holes.length = cells.length :=
+  Punctures.Split.length_eq split
 
-/-- Every classified regular face retains a cell from the original indexed list.
+/-- Every classified regular face retains a cell from the exact original indexed list. -/
+theorem regular_member {cells : List (Cell curve.polynomial
+    (Branches.Cuts.Ambient curve))} (split : FaceSplit bank cells)
+    {face : RegularFace bank} (member : face ∈ split.regulars) : face.cell ∈ cells :=
+  Punctures.Split.regular_member split member
 
-Structural recursion retains the original regular-face occurrence and its exact source cell. Each head or tail
-membership constructor identifies that same cell in the classification spine. -/
-theorem regular_member : ∀ {cells : List (Cell curve.polynomial
-  (Branches.Cuts.Ambient curve))} (split : FaceSplit bank cells)
-    {face : RegularFace bank}, face ∈ split.regulars → face.cell ∈ cells
-  | _, .nil, _, member => (List.not_mem_nil member).elim
-  | _, .regular head tail, face, member => by
-      rcases Membership.mem_cons.mp member with equal | member
-      · exact Membership.mem_cons.mpr (Or.inl (congrArg RegularFace.cell equal))
-      · exact List.mem_cons_of_mem _ (tail.regular_member member)
-  | _, .hole _ tail, _, member => List.mem_cons_of_mem _ (tail.regular_member member)
+/-- Every classified branch hole retains a cell from the exact original indexed list. -/
+theorem hole_member {cells : List (Cell curve.polynomial
+    (Branches.Cuts.Ambient curve))} (split : FaceSplit bank cells)
+    {face : BranchHole bank} (member : face ∈ split.holes) : face.cell ∈ cells :=
+  Punctures.Split.hole_member split member
 
-/-- Every classified branch hole retains a cell from the original indexed list.
-
-Structural recursion retains the original branch-hole occurrence and its exact source cell. Each head or tail membership
-constructor identifies that same cell in the classification spine. -/
-theorem hole_member : ∀ {cells : List (Cell curve.polynomial
-  (Branches.Cuts.Ambient curve))} (split : FaceSplit bank cells)
-    {face : BranchHole bank}, face ∈ split.holes → face.cell ∈ cells
-  | _, .nil, _, member => (List.not_mem_nil member).elim
-  | _, .regular _ tail, _, member => List.mem_cons_of_mem _ (tail.hole_member member)
-  | _, .hole head tail, face, member => by
-      rcases Membership.mem_cons.mp member with equal | member
-      · exact Membership.mem_cons.mpr (Or.inl (congrArg BranchHole.cell equal))
-      · exact List.mem_cons_of_mem _ (tail.hole_member member)
-
-/-- Every original cell is retained by a regular face or a branch hole in the split.
-
-Each original cell occurrence is retained in exactly the regular or hole branch supplied by the classification spine.
-Structural recursion returns the corresponding original face and its ordered-list membership witness. -/
-theorem covers : ∀ {cells : List (Cell curve.polynomial (Branches.Cuts.Ambient
-  curve))} (split : FaceSplit bank cells)
-    {cell : Cell curve.polynomial (Branches.Cuts.Ambient curve)}, cell ∈ cells →
-      (∃ face ∈ split.regulars, face.cell = cell) ∨ (∃ hole ∈ split.holes, hole.cell = cell)
-  | _, .nil, _, member => (List.not_mem_nil member).elim
-  | _, .regular face tail, cell, member => by
-      rcases Membership.mem_cons.mp member with equal | member
-      · exact Or.inl ⟨face, List.mem_cons_self, equal.symm⟩
-      · rcases tail.covers member with ⟨other, belongs, equal⟩ | found
-        · exact Or.inl ⟨other, List.mem_cons_of_mem _ belongs, equal⟩
-        · exact Or.inr found
-  | _, .hole face tail, cell, member => by
-      rcases Membership.mem_cons.mp member with equal | member
-      · exact Or.inr ⟨face, List.mem_cons_self, equal.symm⟩
-      · rcases tail.covers member with found | ⟨other, belongs, equal⟩
-        · exact Or.inl found
-        · exact Or.inr ⟨other, List.mem_cons_of_mem _ belongs, equal⟩
+/-- Every original cell retains an ordinary-face or branch-hole occurrence in the shared partition. -/
+theorem covers {cells : List (Cell curve.polynomial
+    (Branches.Cuts.Ambient curve))} (split : FaceSplit bank cells)
+    {cell : Cell curve.polynomial (Branches.Cuts.Ambient curve)}
+    (member : cell ∈ cells) :
+    (∃ face ∈ split.regulars, face.cell = cell) ∨ (∃ hole ∈ split.holes, hole.cell = cell) :=
+  Punctures.Split.covers split member
 
 /-- A proper grid cell's interior is not separated from itself. -/
 private theorem not_self_separated (cell : Cell curve.polynomial
@@ -226,9 +176,9 @@ theorem holes_pairwise : ∀ {cells : List (Cell curve.polynomial
     cells.Pairwise (fun first second => first.box.InteriorSeparated second.box) →
       split.holes.Pairwise (fun first second => first.index ≠ second.index)
   | _, .nil, _ => .nil
-  | _, .regular _ tail, separated => tail.holes_pairwise (List.pairwise_cons.mp separated).2
+  | _, .regular _ tail, separated => holes_pairwise tail (List.pairwise_cons.mp separated).2
   | _, .hole head tail, separated => by
-      refine .cons ?_ (tail.holes_pairwise (List.pairwise_cons.mp separated).2)
+      refine .cons ?_ (holes_pairwise tail (List.pairwise_cons.mp separated).2)
       intro other member equal
       have apart := (List.pairwise_cons.mp separated).1 other.cell (tail.hole_member member)
       have cellsEq : head.cell = other.cell := head.cell_eq.trans ((congrArg bank.cell equal).trans other.cell_eq.symm)
@@ -294,7 +244,7 @@ open Purelib.Polynomial in
 theorem holes_pairwise (faces : PuncturedFaces bank) :
     faces.holes.Pairwise (fun first second => first.index ≠ second.index) := by
   rw [faces.holes_eq]
-  exact faces.split.holes_pairwise (Geometry.Grid.ClearGridCoverage.cells_pairwise bank.grid)
+  exact FaceSplit.holes_pairwise faces.split (Polynomial.Geometry.Grid.ClearGridCoverage.cells_pairwise bank.grid)
 
 end PuncturedFaces
 

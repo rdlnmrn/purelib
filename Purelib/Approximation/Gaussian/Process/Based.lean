@@ -2,8 +2,6 @@ module
 
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Approximation.Gaussian.Process.Basic
-import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
-import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -65,19 +63,21 @@ def based (process : Approximation.Gaussian.Process) (base :
   ball state := process.ball state.source
   Possible state value := process.Possible state.source value
   witness state := process.witness state.source
-  possible_inside possible := process.possible_inside possible
   refine state target positive :=
     { source := process.refine state.source target positive
       persists := fun possible =>
         state.persists
           (process.refine_persists state.source target positive possible) }
-  refine_persists := by
-    intro state target positive value possible
-    exact process.refine_persists state.source target positive possible
-  accurate state target positive := process.accurate state.source target positive
   centerBound := process.centerBound
-  centerBound_nonneg := process.centerBound_nonneg
-  center_bounded state := process.center_bounded state.source
+  laws := by
+    exact
+      { possible_inside := fun possible => process.possible_inside possible
+        refine_persists := by
+          intro state target positive value possible
+          exact process.refine_persists state.source target positive possible
+        accurate := fun state target positive => process.accurate state.source target positive
+        centerBound_nonneg := process.centerBound_nonneg
+        center_bounded := fun state => process.center_bounded state.source }
 
 /-- Every possible reading of a based process remains possible at its original source base state. -/
 theorem based_initial_persists (process :

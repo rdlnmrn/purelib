@@ -194,46 +194,56 @@ reading floor. -/
 end Chart
 
 set_option genInjectivity false in
+/-- Coordinate, source-pullback, chart-value, accuracy, square-residual and nonzeroness laws for `Reading`. -/
+structure ReadingLaws (sample : ArcSamples.Sample comparison capSample)
+    {prepared : Prepared regular model parameter target floor} {minimum stage : Nat}
+    {chart : Chart prepared capSample minimum} (root : Endpoint.Reading chart.endpoint stage)
+    (coordinateValue sourceValue chartValue : Gaussian) : Prop where
+  /-- The intrinsic coordinate uses the original radicand and the retained local and shared inverse polynomial
+  values. -/
+  coordinate_eq : coordinateValue = (HyperellipticReciprocal.polynomial curve).eval (parent.edge.point parameter)⁻¹ *
+    sample.retained.inverse.value.eval (parent.edge.point parameter)⁻¹ *
+    capSample.inverse.value.eval (parent.edge.point parameter)⁻¹
+  /-- The cached coordinate polynomial approximates the actual retained root reading within the original target. -/
+  coordinate_accurate : Basic.normSq (coordinateValue - root.coordinate) < target
+  /-- The source value is exactly the supplied retained pullback's endpoint evaluation. -/
+  source_eq : sourceValue = sample.pullback.value.eval (parent.edge.point parameter)⁻¹
+  /-- The chart value is the original parity-dependent cap primitive evaluated on the retained coordinate. -/
+  chart_eq : chartValue = if HyperellipticReciprocal.originOrder curve = 0 then
+    root.coordinate * capSample.primitive.value.eval (parent.edge.point parameter)⁻¹
+    else capSample.primitive.value.eval root.coordinate
+  /-- The retained endpoint and chart primitive readings differ by less than the original target. -/
+  chart_accurate : Basic.normSq (root.value - chartValue) < target
+  /-- The original source pullback and retained chart value differ by less than four targets. -/
+  accurate : Basic.normSq (sourceValue - chartValue) < 4 * target
+  /-- The cached original root coordinate satisfies its requested square relation. -/
+  square : Basic.normSq (root.coordinate * root.coordinate -
+    (parent.edge.point parameter)⁻¹ ^ HyperellipticReciprocal.originOrder curve) < target
+  /-- The retained original root-coordinate reading is nonzero. -/
+  nonzero : root.coordinate ≠ 0
+
+set_option genInjectivity false in
 /-- The coordinate, both primitive values, and all original requests remain available to the finite polygon and its
 later orientation proof. -/
 structure Reading (regular : RegularBounds.Data cap) (model : UniformReciprocalRootChannels.RootModel cell)
     {comparison : ArcSamples.Data regular cell}
-    (sample : ArcSamples.Sample comparison capSample) (parameter target : Coordinate) (floor stage
-      : Nat) where
-  /-- The retained original vertex preparation and its pre-polynomial request. -/ prepared :
-    Prepared regular model parameter target floor
-  /-- The original independent chart-reading floor. -/ minimum : Nat
-  /-- The retained chart request using this exact original vertex preparation and cap polynomial. -/ chart :
-    Chart prepared capSample minimum
-  /-- The actual cached original endpoint root-coordinate reading. -/ root : Endpoint.Reading
-    chart.endpoint stage
-  /-- The cached intrinsic reciprocal coordinate polynomial evaluation. -/ coordinateValue :
-    Gaussian
-  /-- The intrinsic coordinate uses the original radicand and the retained local and shared inverse polynomial values.
-  -/
-  coordinate_eq : coordinateValue = (HyperellipticReciprocal.polynomial curve).eval (parent.edge.point parameter)⁻¹
-    *
-    sample.retained.inverse.value.eval (parent.edge.point parameter)⁻¹ * capSample.inverse.value.eval (parent.edge.point
-      parameter)⁻¹
-  /-- The cached coordinate polynomial approximates the actual retained root reading within the original target. -/
-    coordinate_accurate : Basic.normSq (coordinateValue - root.coordinate) < target
-  /-- The cached original pullback polynomial value at the actual inverse source point. -/ sourceValue :
-    Gaussian
-  /-- The source value is exactly the supplied retained pullback's endpoint evaluation. -/ source_eq : sourceValue =
-    sample.pullback.value.eval (parent.edge.point parameter)⁻¹
-  /-- The cached original regular or ramified cap primitive reading. -/ chartValue : Gaussian
-  /-- The chart value is the original parity-dependent cap primitive evaluated on the retained coordinate. -/ chart_eq :
-    chartValue = if HyperellipticReciprocal.originOrder curve = 0 then
-    root.coordinate * capSample.primitive.value.eval (parent.edge.point parameter)⁻¹
-    else capSample.primitive.value.eval root.coordinate
-  /-- The retained endpoint and chart primitive readings differ by less than the original target. -/ chart_accurate :
-    Basic.normSq (root.value - chartValue) < target
-  /-- The original source pullback and retained chart value differ by less than four targets. -/ accurate :
-    Basic.normSq (sourceValue - chartValue) < 4 * target
-  /-- The cached original root coordinate satisfies its requested square relation. -/ square :
-    Basic.normSq (root.coordinate * root.coordinate -
-    (parent.edge.point parameter)⁻¹ ^ HyperellipticReciprocal.originOrder curve) < target
-  /-- The retained original root-coordinate reading is nonzero. -/ nonzero : root.coordinate ≠ 0
+    (sample : ArcSamples.Sample comparison capSample) (parameter target : Coordinate) (floor stage : Nat) where
+  /-- The retained original vertex preparation and its pre-polynomial request. -/
+  prepared : Prepared regular model parameter target floor
+  /-- The original independent chart-reading floor. -/
+  minimum : Nat
+  /-- The retained chart request using this exact original vertex preparation and cap polynomial. -/
+  chart : Chart prepared capSample minimum
+  /-- The actual cached original endpoint root-coordinate reading. -/
+  root : Endpoint.Reading chart.endpoint stage
+  /-- The cached intrinsic reciprocal coordinate polynomial evaluation. -/
+  coordinateValue : Gaussian
+  /-- The cached original pullback polynomial value at the actual inverse source point. -/
+  sourceValue : Gaussian
+  /-- The cached original regular or ramified cap primitive reading. -/
+  chartValue : Gaussian
+  /-- The coordinate, source-pullback, chart-value, accuracy, square-residual and nonzeroness laws. -/
+  laws : ReadingLaws sample root coordinateValue sourceValue chartValue
 
 constructive_injectivity Reading
 
@@ -281,9 +291,9 @@ comparisons. -/
       HyperellipticReciprocal.originOrder curve) := by
       rw [chart.tolerance_eq]; exact Fraction.Order.Basic.min_le_right _ _
     exact lt_irrefl _ (bound.trans_le small)
-  exact ⟨prepared, minimum, chart, root, coordinateValue, coordinateEq, coordinateAccurate, sourceValue, rfl,
-    value.value, value.value_eq, value.accurate.trans_le toleranceLe, accurate,
-    value.square_accurate.trans_le toleranceLe, nonzero⟩
+  exact ⟨prepared, minimum, chart, root, coordinateValue, sourceValue, value.value,
+    ⟨coordinateEq, coordinateAccurate, rfl, value.value_eq, value.accurate.trans_le toleranceLe, accurate,
+      value.square_accurate.trans_le toleranceLe, nonzero⟩⟩
 
 end Chart
 
@@ -291,6 +301,51 @@ namespace Reading
 
 variable {sample : ArcSamples.Sample comparison capSample} {stage :
   Nat}
+
+/-- The intrinsic coordinate uses the original radicand and the retained local and shared inverse polynomial values. -/
+theorem coordinate_eq (reading : Reading regular model sample parameter target floor stage) :
+    reading.coordinateValue = (HyperellipticReciprocal.polynomial curve).eval (parent.edge.point parameter)⁻¹ *
+      sample.retained.inverse.value.eval (parent.edge.point parameter)⁻¹ *
+      capSample.inverse.value.eval (parent.edge.point parameter)⁻¹ :=
+  reading.laws.coordinate_eq
+
+/-- The cached coordinate polynomial approximates the actual retained root reading within the original target. -/
+theorem coordinate_accurate (reading : Reading regular model sample parameter target floor stage) :
+    Basic.normSq (reading.coordinateValue - reading.root.coordinate) < target :=
+  reading.laws.coordinate_accurate
+
+/-- The source value is exactly the supplied retained pullback's endpoint evaluation. -/
+theorem source_eq (reading : Reading regular model sample parameter target floor stage) :
+    reading.sourceValue = sample.pullback.value.eval (parent.edge.point parameter)⁻¹ :=
+  reading.laws.source_eq
+
+/-- The chart value is the original parity-dependent cap primitive evaluated on the retained coordinate. -/
+theorem chart_eq (reading : Reading regular model sample parameter target floor stage) :
+    reading.chartValue = if HyperellipticReciprocal.originOrder curve = 0 then
+      reading.root.coordinate * capSample.primitive.value.eval (parent.edge.point parameter)⁻¹
+      else capSample.primitive.value.eval reading.root.coordinate :=
+  reading.laws.chart_eq
+
+/-- The retained endpoint and chart primitive readings differ by less than the original target. -/
+theorem chart_accurate (reading : Reading regular model sample parameter target floor stage) :
+    Basic.normSq (reading.root.value - reading.chartValue) < target :=
+  reading.laws.chart_accurate
+
+/-- The original source pullback and retained chart value differ by less than four targets. -/
+theorem accurate (reading : Reading regular model sample parameter target floor stage) :
+    Basic.normSq (reading.sourceValue - reading.chartValue) < 4 * target :=
+  reading.laws.accurate
+
+/-- The cached original root coordinate satisfies its requested square relation. -/
+theorem square (reading : Reading regular model sample parameter target floor stage) :
+    Basic.normSq (reading.root.coordinate * reading.root.coordinate -
+      (parent.edge.point parameter)⁻¹ ^ HyperellipticReciprocal.originOrder curve) < target :=
+  reading.laws.square
+
+/-- The retained original root-coordinate reading is nonzero. -/
+theorem nonzero (reading : Reading regular model sample parameter target floor stage) :
+    reading.root.coordinate ≠ 0 :=
+  reading.laws.nonzero
 
 /-- For an odd-degree original curve, the retained chart reading is the cap primitive at its actual root coordinate. -/
 theorem odd_value (reading : Reading regular model sample

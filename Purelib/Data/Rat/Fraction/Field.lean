@@ -7,9 +7,9 @@ public import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Data.Rat.Fraction.Arithmetic
 -- Exposed field certificates retain the direct scalar arithmetic and sign laws.
 import Purelib.Data.Int.Arithmetic
-public import Purelib.Data.Int.Order
+import Purelib.Data.Int.Order
 import Purelib.Algebra.Group.Negation
-public import Purelib.Algebra.Ring.Multiplication
+import Purelib.Algebra.Ring.Multiplication
 public import Purelib.Algebra.Ring.Basic
 public import Purelib.Data.Nat.Order
 

@@ -1,7 +1,5 @@
 module
 
-import Purelib.Geometry.Plane.Metric.Field.Pullback
-
 import Purelib.Geometry.Plane.Metric.Connection.Differential
 
 import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Canonical.Word
@@ -20,7 +18,6 @@ import Purelib.Geometry.Plane.Metric.Connection.Geodesic.Source
 import Purelib.RationalFunctions.Multivariate.Basic
 
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Boundaries
-import Purelib.Geometry.Plane.Point.RationalMap.ThirdDerivatives
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 import Purelib.Geometry.Plane.Point.RationalMap
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Map
@@ -70,6 +67,7 @@ import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Geometry.Rational.Box.Polynomial.Rational.Sewing
 
 public import Purelib.Examples.Geometry.Sphere.Reference.Curved.Phi.Word
+public import Purelib.Examples.Geometry.Sphere.Reference.Curved.Phi.Vertex
 
 /-!
 # Reference Curved Phi Physical on the original stereographic sphere
@@ -105,7 +103,7 @@ private theorem preimage_velocity_zero (quarter : Quadrant) (row : Row quarter)
       velocity = ⟨0, 0⟩) :
     transform (Matrix2.RationalFunctions.eval (Point.environment point) region.2.jacobian) velocity = ⟨0, 0⟩ := by
   have domain := preimage_region_domain quarter inverse region point defined inside
-  let data := RationalMap.Differential.ofPoint row.2.1 _ (row_admitted quarter row _ domain.2)
+  let data := RationalMap.Differential.ofPoint row.expressions _ (row_admitted quarter row _ domain.2)
   have geometry := area_preimage_geometry quarter row inverse inverseExpressions targetExpressions region
     point defined inside data
   have forward : transform data.jacobian
@@ -205,7 +203,7 @@ public theorem nativeTwo_collapsed_geometry (quarter : Quadrant)
       rewrite [Curvature.triangle_original]
       exact Radial.Map.defined _ _
     have target := (Integral.contains (Curvature.triangle_original quarter) point inside).1
-    have domain := preimage_region_domain quarter (areaCaches.get quarter).1 (triangleRegion quarter)
+    have domain := preimage_region_domain quarter (areaCaches.get quarter).inverse (triangleRegion quarter)
       point defined target
     refine ⟨point, ⟨0, -1⟩, domain.1, ?_, by decide, ?_⟩
     · apply Canonical.ext
@@ -213,9 +211,9 @@ public theorem nativeTwo_collapsed_geometry (quarter : Quadrant)
         ring1
       · change 1 - time = 1 + (time * (0 - 1) + 0 * (0 - 0))
         ring1
-    · exact preimage_velocity_zero quarter (caches.2.get quarter) (areaCaches.get quarter).1
-        (areaCaches.get quarter).2.1.get (Curvature.trianglePartials.get quarter) (triangleRegion quarter)
-        point ⟨0, -1⟩ defined target (triangle_collapsed_velocity quarter (1 - time))
+    · exact preimage_velocity_zero quarter (caches.2.get quarter) (areaCaches.get quarter).inverse
+        (areaCaches.get quarter).inverseExpressions.get (Curvature.trianglePartials.get quarter)
+        (triangleRegion quarter) point ⟨0, -1⟩ defined target (triangle_collapsed_velocity quarter (1 - time))
   · intro time lower upper
     let point : Point Rational := ⟨time, 0⟩
     have inside : Box.unit.Contains (⟨point.x, point.y⟩ : Canonical) :=
@@ -224,15 +222,16 @@ public theorem nativeTwo_collapsed_geometry (quarter : Quadrant)
       rewrite [cap_original]
       exact Sector.Cap.Map.defined _ _
     have target := (Sector.Cap.Integral.contains (preparations.get quarter) (cap_original quarter) point inside).1
-    have domain := preimage_region_domain quarter (areaCaches.get quarter).1 (capRegion quarter) point defined target
+    have domain := preimage_region_domain quarter (areaCaches.get quarter).inverse (capRegion quarter)
+      point defined target
     refine ⟨point, ⟨1, 0⟩, domain.1, ?_, by decide, ?_⟩
     · apply Canonical.ext
       · change time = 0 + (time * (1 - 0) - 0 * (0 - 0))
         ring1
       · change (0 : Rational) = 0 + (time * (0 - 0) + 0 * (1 - 0))
         ring1
-    · exact preimage_velocity_zero quarter (caches.2.get quarter) (areaCaches.get quarter).1
-        (areaCaches.get quarter).2.1.get (capPartials.get quarter) (capRegion quarter)
+    · exact preimage_velocity_zero quarter (caches.2.get quarter) (areaCaches.get quarter).inverse
+        (areaCaches.get quarter).inverseExpressions.get (capPartials.get quarter) (capRegion quarter)
         point ⟨1, 0⟩ defined target (cap_initial_velocity quarter time)
   · intro time lower upper
     let point : Point Rational := ⟨0, 1 - time⟩
@@ -245,15 +244,16 @@ public theorem nativeTwo_collapsed_geometry (quarter : Quadrant)
       rewrite [cap_original]
       exact Sector.Cap.Map.defined _ _
     have target := (Sector.Cap.Integral.contains (preparations.get quarter) (cap_original quarter) point inside).1
-    have domain := preimage_region_domain quarter (areaCaches.get quarter).1 (capRegion quarter) point defined target
+    have domain := preimage_region_domain quarter (areaCaches.get quarter).inverse (capRegion quarter)
+      point defined target
     refine ⟨point, ⟨0, -1⟩, domain.1, ?_, by decide, ?_⟩
     · apply Canonical.ext
       · change (0 : Rational) = 0 + (time * (0 - 0) - 0 * (0 - 1))
         ring1
       · change 1 - time = 1 + (time * (0 - 1) + 0 * (0 - 0))
         ring1
-    · exact preimage_velocity_zero quarter (caches.2.get quarter) (areaCaches.get quarter).1
-        (areaCaches.get quarter).2.1.get (capPartials.get quarter) (capRegion quarter)
+    · exact preimage_velocity_zero quarter (caches.2.get quarter) (areaCaches.get quarter).inverse
+        (areaCaches.get quarter).inverseExpressions.get (capPartials.get quarter) (capRegion quarter)
         point ⟨0, -1⟩ defined target (cap_collapsed_velocity quarter (1 - time))
 
 open Purelib.Data.List
@@ -377,11 +377,11 @@ public theorem nativeBoundary_image_jets (quarter : Quadrant) (values : NativeBo
       (nativeSide quarter side).2.2 image.2 (values side time lower upper).connection
       (nativeBoundaryFrame quarter values side time lower upper) time := by
   let row := caches.2.get quarter
-  let data := RationalMap.Differential.ofPoint row.2.1 _
+  let data := RationalMap.Differential.ofPoint row.expressions _
     (row_admitted quarter row _ (native_side_inside quarter side time lower upper))
-  let inverse := RationalMap.InverseDerivatives.ofExpressions row.2.1
+  let inverse := RationalMap.InverseDerivatives.ofExpressions row.expressions
   let partials := RationalMap.FirstDerivatives.ofMap
-    (RationalMap.matrixAction ((matrices quarter).1.get (sideSlot side)) image.1.1.val)
+    (RationalMap.matrixAction ((matrices quarter).1.get (sideSlot side)) image.1.coordinates.val)
   have actual := side_image_jet quarter side image partials (RationalMap.FirstDerivatives.ofMap_equations _)
     time lower upper data inverse (RationalMap.InverseDerivatives.Values.ofPoint inverse data)
     (values side time lower upper).data (values side time lower upper).connection
@@ -497,7 +497,7 @@ its distinct actual vertex order; no old chronological head is relabelled.
       (fun side => (imageAngularObservation quarter images scans sources (CoframeSources.side side)).comparison)
       [0, 1, 2] angularHead angularView angularOriginal rfl
     let angular : CoveredAngularSides quarter images scans sources :=
-      ⟨angularHead, angularView, ⟨angularCompared, angularOriginal, rfl⟩⟩
+      ⟨angularHead, angularView, angularCompared, angularOriginal, rfl⟩
     let connectionHeads := fun side : Fin 3 =>
       (nativeTwoObservations quarter (nativeBoundaryLabel side).1 (nativeBoundaryLabel side).2).output
     let connectionViews := fun side : Fin 3 =>
@@ -507,7 +507,7 @@ its distinct actual vertex order; no old chronological head is relabelled.
       (fun side => (nativeTwoObservations quarter (nativeBoundaryLabel side).1 (nativeBoundaryLabel side).2).comparison)
       [0, 1, 2] (connectionWhole quarter) connectionView (connection_whole_heads quarter) rfl
     let connection : CoveredConnections quarter :=
-      ⟨connectionWhole quarter, connectionView, ⟨connectionCompared, connection_whole_heads quarter, rfl⟩⟩
+      ⟨connectionWhole quarter, connectionView, connectionCompared, connection_whole_heads quarter, rfl⟩
     let exterior : CoveredExteriors quarter images scans sources := Sum.observedFold
       (fun position => (imageAngularObservation quarter images scans sources (CoframeSources.exterior position)).output)
       (fun position =>
@@ -528,8 +528,8 @@ its distinct actual vertex order; no old chronological head is relabelled.
   let geometric := Sum.geometricList ([0, 1, 2].map views)
   let compared := fun position : Fin 3 => (corners.get position).2.val.trans
     (Sum.headEquivalent (Realized.Canonical.canonicalHeads 0) meshQuarterView rfl)
-  ⟨head, geometric, ⟨Sum.equivalent_geometric_ofHeadComparisons heads views compared [0, 1, 2]
-    head geometric original rfl, original, rfl⟩⟩
+  ⟨head, geometric, Sum.equivalent_geometric_ofHeadComparisons heads views compared [0, 1, 2]
+    head geometric original rfl, original, rfl⟩
 
 /-- Actual native cell, side and independent angular caches construct the original physical face input.
 
@@ -552,146 +552,182 @@ to the older unpadded area whole remains a separate controller.
     (corners : NativeCornerSourceBank quarter images scans sources)
     (cornerWhole : CoveredCorners quarter images scans sources corners)
     (excess : CoherentNamed)
-    (excessOriginal : excess = CoherentNamed.add cornerWhole.1 (CoherentNamed.neg Weights.Euler.half)) :
+    (excessOriginal : excess = CoherentNamed.add cornerWhole.value (CoherentNamed.neg Weights.Euler.half)) :
     CoframeSources.WordPhysicalInputs 1 := {
-  curves := coveredCurves quarter images
-  targets := coveredRoots quarter images
-  scans := coveredScans quarter images scans
-  programs := coveredPrograms quarter images scans sources
-  observations := coveredObservations quarter images scans sources
-  canonical := Realized.Canonical.canonical
-  periodProgram := Closed.canonicalPeriod
-  periodView := Realized.Canonical.canonicalFolds
-  whole := whole
-  wordInputs := input
-  path := source_closed_path quarter images scans
-  full := source_full_turn quarter phase images scans
-  cellCount := 2
-  cellMetrics := fun _ => compactMetrics.get quarter
-  cellPartials := fun _ => (sourceExpressions.get quarter).1
-  cellConnections := fun _ => (sourceExpressions.get quarter).2
-  cellCurvatures := fun _ => (sourceForms.get quarter).1
-  cellParameters := fun _ => 1
-  cellDensities := fun _ => Sector.Triangle.compactDensity quarter (compactMetrics.get quarter)
-  cellFactors := fun _ => (compact_density_on quarter).factorization
-  cellScaled := fun _ => (sourceForms.get quarter).2.1
-  boxes := fun _ => Box.unit
-  horizontal := nativeTwoCoefficients quarter 0
-  vertical := nativeTwoCoefficients quarter 1
-  regions := fun cell => ((nativeTwoRegions quarter).get cell).1
-  regionPartials := fun cell => ((nativeTwoRegions quarter).get cell).2
-  families := nativeTwoFamilies quarter
-  areaScales := fun _ => 64
-  areaPrograms := nativeTwoAreas quarter
-  sidePrograms := nativeTwoPrograms quarter
-  curvatureSources := nativeTwoSources quarter
-  vertexCount := 3
-  meshCells := nativeTwoCells
-  cellWord := [0, 1]
-  area := nativeTwoSums.get quarter
-  cellCurves := nativeTwoCurves quarter
-  cellDifferentials := nativeTwoDifferentials quarter
-  cellHeads := nativeTwoHeads quarter
-  cellHeadOriginal := nativeTwoHeads_original quarter
-  cellViews := nativeTwoViews quarter
-  cellViewsOriginal := nativeTwoViews_original quarter
-  Vertex := Fin 3
-  Step := NativeBoundaryStep
-  Included := fun _ => True
-  start := 0
-  vertices := [1, 2, 0]
-  walk := nativeBoundaryWalk
-  active := fun step => step.val
-  labels := nativeBoundaryLabel
-  walkReadback := nativeBoundaryWalk_labels
-  collapsed := [(0, 3), (1, 0), (1, 3)]
-  collapsedGeometry := nativeTwo_collapsed_geometry quarter
-  collapsedAdmitted := nativeBoundary_collapsed_admitted quarter
-  pairs := nativePairs
-  incidence := by
-    rewrite [nativeBoundaryWalk_labels]
-    exact nativeTwo_incidence
-  seamOpposite := by
-    intro pair member
-    have original : pair = ((0, 1), (1, 2)) := by
-      cases member with
-      | head => rfl
-      | tail _ absent => cases absent
-    cases original
-    exact native_inner_opposite quarter
-  metric := compactMetrics.get quarter
-  metricPartials := (sourceExpressions.get quarter).1
-  connectionExpressions := (sourceExpressions.get quarter).2
-  curvature := (sourceForms.get quarter).1
-  density := Sector.Triangle.compactDensity quarter (compactMetrics.get quarter)
-  factor := (compact_density_on quarter).factorization
-  scaled := (sourceForms.get quarter).2.1
-  cellAdmitted := nativeTwo_admitted quarter
-  sideCurves := fun side => (nativeSide quarter side).1
-  sideData := fun side => (nativeSide quarter side).2.1.differential
-  accelerations := fun side => (nativeSide quarter side).2.2
-  cellPoint := fun side time _lower _upper => (nativeBoundaryLabel_jets quarter side time).1
-  cellTangent := fun side time _lower _upper => (nativeBoundaryLabel_jets quarter side time).2
-  points := fun side time => (nativeSide quarter side).2.1.chartPoint time
-  pointOriginal := by
-    intro side time _lower _upper
-    have normalized : (0 : Rational) + (1 - 0) * time = time := by ring1
-    rewrite [normalized]
-    rfl
-  sideDomains := by
-    intro side time _lower _upper
-    have normalized : (0 : Rational) + (1 - 0) * time = time := by ring1
-    rewrite [normalized]
-    exact native_side_defined quarter side time
-  sideNonzero := by
-    intro side time lower upper
-    have normalized : (0 : Rational) + (1 - 0) * time = time := by ring1
-    rewrite [normalized]
-    exact native_side_nonzero quarter side time lower upper
-      (RationalMap.Differential.ofPoint (caches.2.get quarter).2.1 _
-        (row_admitted quarter (caches.2.get quarter) _ (native_side_inside quarter side time lower upper)))
-  metricDomains := nativeBoundary_metric_admitted quarter
-  pointData := fun side time lower upper => (values side time lower upper).data
-  partialsRetained := fun side time lower upper => (values side time lower upper).retained
-  connections := fun side time lower upper => (values side time lower upper).connection
-  differentials := fun side time lower upper => (values side time lower upper).differential
-  sideChanges := nativeBoundaryChange quarter values
-  sideFrames := nativeBoundaryFrame quarter values
-  sideParameter := fun side time lower upper =>
-    (compact_density_on quarter).parameterMap_factor (values side time lower upper).data
-      (native_side_inside quarter side time lower upper)
-  sidePositions := by
-    intro side time lower upper
-    rewrite [nativeBoundary_side_slot]
-    exact (nativeBoundary_image_jets quarter values side (images.get (sideSlot side)) time lower upper).1
-  sideTangents := by
-    intro side time lower upper
-    rewrite [nativeBoundary_side_slot]
-    exact (nativeBoundary_image_jets quarter values side (images.get (sideSlot side)) time lower upper).2
-  intrinsicPrograms := fun _ => Phases.Source.program
-  intrinsicAdmitted := nativeBoundary_intrinsic_admitted quarter
-  intrinsicObservations := fun _ => PhysicalSources.Intrinsic.zeroObserved
-  coarsePrograms := ()
-  groupedObservations := PUnit.unit
-  connectionObservations := fun side => nativeTwoObservations quarter (nativeBoundaryLabel side).1
-    (nativeBoundaryLabel side).2
-  intrinsicWhole := nativeIntrinsicFold
-  angularSides := angularSides
-  connectionWhole := connections
-  exteriorWhole := exteriors
-  positiveCurvature := CoherentNamed.neg (nativeTwoSums.get quarter).area
-  positiveOriginal := rfl
-  half := Weights.Euler.half
-  twiceHalf := Weights.Euler.twiceHalf
-  cornerHeads := fun position => (corners.get position).1
-  cornerViews := fun _ => meshQuarterView
-  cornerOriginal := by
-    intro position
-    rewrite [nativeBoundary_exterior_slot]
-    exact (corners.get position).2.property
-  cornerWhole := cornerWhole
-  excess := excess
-  excessOriginal := excessOriginal }
+  word := {
+    segments := {
+      curves := coveredCurves quarter images
+      targets := coveredRoots quarter images
+      scans := coveredScans quarter images scans
+      programs := coveredPrograms quarter images scans sources
+      observations := coveredObservations quarter images scans sources
+    }
+    period := {
+      canonical := Realized.Canonical.canonical
+      periodProgram := Closed.canonicalPeriod
+      periodView := Realized.Canonical.canonicalFolds
+    }
+    whole := whole
+    wordInputs := input
+    path := source_closed_path quarter images scans
+    full := source_full_turn quarter phase images scans
+  }
+  filling := {
+    cellCount := 2
+    cells := fun cell => {
+      metric := {
+        metric := compactMetrics.get quarter
+        partials := (sourceExpressions.get quarter).1
+        connection := (sourceExpressions.get quarter).2
+        curvature := (sourceForms.get quarter).1
+        parameter := 1
+        density := Sector.Triangle.compactDensity quarter (compactMetrics.get quarter)
+        factor := (compact_density_on quarter).factorization
+        scaled := (sourceForms.get quarter).2.1
+      }
+      geometry := {
+        box := Box.unit
+        horizontal := nativeTwoCoefficients quarter 0 cell
+        vertical := nativeTwoCoefficients quarter 1 cell
+        region := ((nativeTwoRegions quarter).get cell).1
+        regionPartials := ((nativeTwoRegions quarter).get cell).2
+        family := nativeTwoFamilies quarter cell
+        areaScale := 64
+      }
+    }
+    sources := {
+      areaPrograms := nativeTwoAreas quarter
+      sidePrograms := nativeTwoPrograms quarter
+      curvatureSources := nativeTwoSources quarter
+    }
+    mesh := {
+      vertexCount := 3
+      meshCells := nativeTwoCells
+      cellWord := [0, 1]
+      area := nativeTwoSums.get quarter
+      cellCurves := nativeTwoCurves quarter
+      cellDifferentials := nativeTwoDifferentials quarter
+      cellHeads := nativeTwoHeads quarter
+      cellHeadOriginal := nativeTwoHeads_original quarter
+      cellViews := nativeTwoViews quarter
+      cellViewsOriginal := nativeTwoViews_original quarter
+    }
+    walk := {
+      Vertex := Fin 3
+      Step := NativeBoundaryStep
+      Included := fun _ => True
+      start := 0
+      vertices := [1, 2, 0]
+      walk := nativeBoundaryWalk
+      active := fun step => step.val
+    }
+    incidence := {
+      collapsed := [(0, 3), (1, 0), (1, 3)]
+      collapsedGeometry := nativeTwo_collapsed_geometry quarter
+      collapsedAdmitted := nativeBoundary_collapsed_admitted quarter
+      pairs := nativePairs
+      incidence := by
+        rewrite [nativeBoundaryWalk_labels]
+        exact nativeTwo_incidence
+      seamOpposite := by
+        intro pair member
+        have original : pair = ((0, 1), (1, 2)) := by
+          cases member with
+          | head => rfl
+          | tail _ absent => cases absent
+        cases original
+        exact native_inner_opposite quarter
+    }
+  }
+  physicalMetric := {
+    metric := compactMetrics.get quarter
+    partials := (sourceExpressions.get quarter).1
+    connection := (sourceExpressions.get quarter).2
+    curvature := (sourceForms.get quarter).1
+    density := Sector.Triangle.compactDensity quarter (compactMetrics.get quarter)
+    factor := (compact_density_on quarter).factorization
+    scaled := (sourceForms.get quarter).2.1
+  }
+  sides := fun side => {
+    curve := (nativeSide quarter side).1
+    data := (nativeSide quarter side).2.1.differential
+    acceleration := (nativeSide quarter side).2.2
+    point := fun time => (nativeSide quarter side).2.1.chartPoint time
+    pointAt := fun time lower upper => {
+      metric := {
+        pointOriginal := by
+          have normalized : (0 : Rational) + (1 - 0) * time = time := by ring1
+          rewrite [normalized]
+          rfl
+        domain := by
+          have normalized : (0 : Rational) + (1 - 0) * time = time := by ring1
+          rewrite [normalized]
+          exact native_side_defined quarter side time
+        nonzero := by
+          have normalized : (0 : Rational) + (1 - 0) * time = time := by ring1
+          rewrite [normalized]
+          exact native_side_nonzero quarter side time lower upper
+            (RationalMap.Differential.ofPoint (caches.2.get quarter).expressions _
+              (row_admitted quarter (caches.2.get quarter) _
+                (native_side_inside quarter side time lower upper)))
+        metricDomain := nativeBoundary_metric_admitted quarter side time lower upper
+        pointData := (values side time lower upper).data
+        partialsRetained := (values side time lower upper).retained
+        connection := (values side time lower upper).connection
+        differential := (values side time lower upper).differential
+      }
+      frame := {
+        change := nativeBoundaryChange quarter values side time lower upper
+        frame := nativeBoundaryFrame quarter values side time lower upper
+        parameterEq := (compact_density_on quarter).parameterMap_factor (values side time lower upper).data
+          (native_side_inside quarter side time lower upper)
+        positionEq := by
+          rewrite [nativeBoundary_side_slot]
+          exact (nativeBoundary_image_jets quarter values side (images.get (sideSlot side))
+            time lower upper).1
+        tangentEq := by
+          rewrite [nativeBoundary_side_slot]
+          exact (nativeBoundary_image_jets quarter values side (images.get (sideSlot side))
+            time lower upper).2
+      }
+    }
+    intrinsicProgram := Phases.Source.program
+    intrinsicAdmitted := nativeBoundary_intrinsic_admitted quarter side
+    intrinsicObservation := PhysicalSources.Intrinsic.zeroObserved
+  }
+  alignment := {
+    cellAdmitted := nativeTwo_admitted quarter
+    labels := nativeBoundaryLabel
+    walkReadback := nativeBoundaryWalk_labels
+    cellPoint := fun side time _lower _upper => (nativeBoundaryLabel_jets quarter side time).1
+    cellTangent := fun side time _lower _upper => (nativeBoundaryLabel_jets quarter side time).2
+    coarsePrograms := ()
+    connectionObservations := fun side => nativeTwoObservations quarter (nativeBoundaryLabel side).1
+      (nativeBoundaryLabel side).2
+    groupedObservations := PUnit.unit
+  }
+  folds := {
+    intrinsicWhole := nativeIntrinsicFold
+    angularSides := angularSides
+    connectionWhole := connections
+    exteriorWhole := exteriors
+  }
+  cornerExcess := {
+    positiveCurvature := CoherentNamed.neg (nativeTwoSums.get quarter).area
+    positiveOriginal := rfl
+    half := Weights.Euler.half
+    twiceHalf := Weights.Euler.twiceHalf
+    cornerHeads := fun position => (corners.get position).1
+    cornerViews := fun _ => meshQuarterView
+    cornerOriginal := by
+      intro position
+      rewrite [nativeBoundary_exterior_slot]
+      exact (corners.get position).2.property
+    cornerWhole := cornerWhole
+    excess := excess
+    excessOriginal := excessOriginal
+  }
+}
 
 end Purelib.Examples.Geometry.Sphere.Reference.Curved.Phi
 
@@ -722,10 +758,10 @@ construction or desired local physical comparison is supplied.
     (corners : NativeCornerSourceBank quarter images scans sources)
     (cornerWhole : CoveredCorners quarter images scans sources corners)
     (excess : CoherentNamed)
-    (excessOriginal : excess = CoherentNamed.add cornerWhole.1 (CoherentNamed.neg Weights.Euler.half)) :
+    (excessOriginal : excess = CoherentNamed.add cornerWhole.value (CoherentNamed.neg Weights.Euler.half)) :
     input.Readings × (CoframeSources.WordPhysicalInputs 1 ×
       NamedEquivalent excess.name
-        (CoherentNamed.add (CoherentNamed.neg (nativeTwoSums.get quarter).area) nativeIntrinsicFold.1).name) :=
+        (CoherentNamed.add (CoherentNamed.neg (nativeTwoSums.get quarter).area) nativeIntrinsicFold.value).name) :=
   let retained := coveredPhysicalInputs quarter phase images scans sources whole input values
     angularSides connections exteriors corners cornerWhole excess excessOriginal
   (rows, retained, retained.curvature_geodesic_excess_from rows)
@@ -762,7 +798,7 @@ comparison is used as a premise.
     (corners : NativeCornerSourceBank quarter images scans sources)
     (cornerWhole : CoveredCorners quarter images scans sources corners)
     (excess : CoherentNamed)
-    (excessOriginal : excess = CoherentNamed.add cornerWhole.1 (CoherentNamed.neg Weights.Euler.half))
+    (excessOriginal : excess = CoherentNamed.add cornerWhole.value (CoherentNamed.neg Weights.Euler.half))
     (retained : CoframeSources.WordPhysicalInputs 1)
     (retainedOriginal : retained = coveredPhysicalInputs quarter phase images scans sources whole input values
       angularSides connections exteriors corners cornerWhole excess excessOriginal) :
@@ -770,13 +806,13 @@ comparison is used as a premise.
       (CoherentNamed.neg (CoherentNamed.add (Signed.trianglePrograms.get quarter).output
       Signed.capProgram.output)).name := by
   cases retainedOriginal
-  have native : NamedEquivalent (nativeTwoSums.get quarter).area.name connections.1.name :=
+  have native : NamedEquivalent (nativeTwoSums.get quarter).area.name connections.value.name :=
     (coveredPhysicalInputs quarter phase images scans sources whole input values
       angularSides connections exteriors corners cornerWhole excess excessOriginal).area_boundary
-  have headOriginal : connections.1 = connectionWhole quarter :=
-    connections.2.2.property.1.trans (connection_whole_heads quarter).symm
-  let aligned : NamedEquivalent connections.1.name (connectionWhole quarter).name :=
-    Eq.mp (congrArg (fun head : CoherentNamed => NamedEquivalent connections.1.name head.name) headOriginal)
+  have headOriginal : connections.value = connectionWhole quarter :=
+    connections.value_eq.trans (connection_whole_heads quarter).symm
+  let aligned : NamedEquivalent connections.value.name (connectionWhole quarter).name :=
+    Eq.mp (congrArg (fun head : CoherentNamed => NamedEquivalent connections.value.name head.name) headOriginal)
       (NamedEquivalent.refl _)
   let reference : NamedEquivalent (nativeTwoSums.get quarter).area.name (areaWhole quarter).name :=
     native.trans (aligned.trans ((connectionWhole_arc quarter).trans (areaWhole_arc quarter).symm))
@@ -813,13 +849,13 @@ public theorem coveredPhysicalInputs_meetings (quarter : Quadrant) (phase : Phas
     (corners : NativeCornerSourceBank quarter images scans sources)
     (cornerWhole : CoveredCorners quarter images scans sources corners)
     (excess : CoherentNamed)
-    (excessOriginal : excess = CoherentNamed.add cornerWhole.1 (CoherentNamed.neg Weights.Euler.half))
+    (excessOriginal : excess = CoherentNamed.add cornerWhole.value (CoherentNamed.neg Weights.Euler.half))
     (retained : CoframeSources.WordPhysicalInputs 1)
     (retainedOriginal : retained = coveredPhysicalInputs quarter phase images scans sources whole input values
       angularSides connections exteriors corners cornerWhole excess excessOriginal) :
-    retained.points 0 1 = retained.points 1 0 ∧
-      retained.points 1 1 = retained.points 2 0 ∧
-      retained.points 2 1 = retained.points 0 0 := by
+    (retained.sides 0).point 1 = (retained.sides 1).point 0 ∧
+      (retained.sides 1).point 1 = (retained.sides 2).point 0 ∧
+      (retained.sides 2).point 1 = (retained.sides 0).point 0 := by
   cases retainedOriginal
   change (nativeSide quarter 0).2.1.chartPoint 1 = (nativeSide quarter 1).2.1.chartPoint 0 ∧
     (nativeSide quarter 1).2.1.chartPoint 1 = (nativeSide quarter 2).2.1.chartPoint 0 ∧

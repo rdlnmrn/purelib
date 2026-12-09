@@ -64,7 +64,8 @@ theorem ordinary_to_preparations_le {box : Box} {orientation : Orientation} {hor
       2 * (2 * (lastScale / (refinement : Rational) + lastScale / (lastRefinement : Rational)) +
         trailing.amplification * (2 * (firstScale / (refinement : Rational) +
           firstScale / (firstRefinement : Rational)))) := by
-  let replaced := trailingSafe.prepareConnectionFromCoarse trailing.1 lastRefinement lastPositive ordinary.head.value
+  let replaced := trailingSafe.prepareConnectionFromCoarse ⟨trailing.coarse, trailing.coarse_eq⟩
+    lastRefinement lastPositive ordinary.head.value
   have coarse : replaced.coarse = trailing.coarse := replaced.coarse_eq.trans trailing.coarse_eq.symm
   have growth : replaced.amplification = trailing.amplification := by
     unfold AxisSegment.Safe.ConnectionPreparation.amplification

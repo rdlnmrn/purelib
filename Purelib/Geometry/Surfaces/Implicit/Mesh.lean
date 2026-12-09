@@ -2,10 +2,10 @@ module
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Edge
 public import Purelib.Topology.Surface.Triangulation.Euler
-public import Purelib.Topology.Surface.Triangulation.Incidence.Endpoints
+import Purelib.Topology.Surface.Triangulation.Incidence.Endpoints
 public import Purelib.Data.Vector.Basic
 import Purelib.Data.Fin.Check
-import Purelib.Topology.Mesh.EdgeCancellation
+import Purelib.Topology.Mesh.EdgeCancellation.Sorted
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 
 /-!
@@ -172,6 +172,26 @@ public inductive Preparation (proposal : MeshProposal source) where
   /-- The original keyed surface is checked and closed. -/
   | ready (mesh : SectionMesh proposal)
 
+namespace Preparation
+
+/-- Read the original certified closed mesh when the assembly actually succeeded. -/
+public def readyMesh? (attempt : Preparation proposal) : Option (SectionMesh proposal) :=
+  match attempt with
+  | .ready mesh => some mesh
+  | _ => none
+
+/-- Finding a ready mesh identifies the complete original assembly outcome. -/
+public theorem readyMesh_eq (attempt : Preparation proposal) (mesh : SectionMesh proposal)
+    (same : attempt.readyMesh? = some mesh) : attempt = .ready mesh := by
+  cases attempt
+  case ready original =>
+    change some original = some mesh at same
+    cases same
+    rfl
+  all_goals cases same
+
+end Preparation
+
 /-- Assemble and check the original triangulation from its already certified key bank.
 
 The supplied evidence concerns the exact submitted proposal. Incidence,
@@ -180,8 +200,8 @@ closedness, and vertex links are checked on the original oriented face bank.
 public def prepareWithKeys (proposal : MeshProposal source)
     (distinct : ∀ first last, proposal.Separates first last)
     (aligned : ∀ face position, proposal.Matches face position) : Preparation proposal :=
-  let owner := EdgeCancellation.triangulateFaces proposal.faces
-  let read := EdgeCancellation.triangulateFaces_faces proposal.faces
+  let owner := EdgeCancellation.Sorted.triangulateFacesSorted proposal.faces
+  let read := EdgeCancellation.Sorted.triangulateFacesSorted_faces proposal.faces
   if closed : owner.boundary.length = 0 then
     match Manifold.prepareTriangulation owner with
     | .repeatedFace face failure => .repeatedFace owner read face failure

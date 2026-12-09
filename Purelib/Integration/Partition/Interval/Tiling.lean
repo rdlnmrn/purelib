@@ -1,4 +1,5 @@
 module
+import Purelib.Data.List.Membership
 
 public import Purelib.Integration.Partition.Interval.Chain.Presentation
 import Purelib.Integration.Partition.Interval.Coverage

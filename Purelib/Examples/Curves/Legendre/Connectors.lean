@@ -6,7 +6,6 @@ import Purelib.Data.Fin
 import Purelib.Data.List.Append
 import Purelib.Algebra.NatCast
 import Purelib.RootIsolation.Owner.Local.Basic
-import Purelib.RootIsolation.Progressive.Chamber.Target
 import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Legendre.Coefficients.Exact
 public import Purelib.Curves.Legendre.Monodromy
@@ -57,7 +56,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 import Purelib.RootIsolation.Progressive.Braid.Projected.Frame
-import Purelib.RootIsolation.Progressive.Chamber.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
 import Purelib.Topology.Knot.Braid.Basic
@@ -975,18 +973,13 @@ Its retained reference maximality comes from the squarefree isolation constructi
 @[expose] def connectorChamber (side :
   Side) (height : Fraction.Rational) :
     Progressive.Chamber.Frame.ChamberFrame where
-  reference := Exact.coefficientTable (connectorParameter side height)
+  reference := Legendre.Paths.reference (connectorParameter side height)
   chamber :=
     { degreeAtLeastTwo := by
         change 2 <= 3
         decide
       squarefree := connectorSquarefree side height
       owners := connectorOwnerFamily side height
-      referenceSmall := Exact.coefficientTable_allowances_lt _
-        (Progressive.Chamber.Target.simpleRootChamberTarget_pos
-          (Exact.coefficientTable (connectorParameter side height))
-          (connectorSquarefree side height)
-          (connectorOwnerFamily side height))
       referenceMaximality :=
         (FTA.Squarefree.Build.Box.prove
           (connectorIsolationInput side height)).boxes.maximality }

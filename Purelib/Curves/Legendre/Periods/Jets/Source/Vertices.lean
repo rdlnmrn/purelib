@@ -1,13 +1,14 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Endpoint
+public import Purelib.Data.Cached
 public import Purelib.Approximation.Gaussian.Equivalence.Observation
-public import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
-import Purelib.Riemann.RootContinuation.CoherentRoot
+import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 import Purelib.Data.Rat.Bounds.AccuracyRadius
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+public import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 
 /-!
 # Original continued vertex banks
@@ -23,6 +24,7 @@ public section
 namespace Purelib.Curves.Legendre.Periods.Jets.Source
 
 open Purelib
+open Purelib.Data (Cached)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
 open Purelib.Curves.Legendre.PicardFuchs
@@ -41,6 +43,16 @@ open Purelib.Data.Rat.Bounds
 attribute [local irreducible] CertifiedSquareRoot.rawRoot
 
 set_option genInjectivity false in
+/-- Cached scalar evaluation and quadrance of one primitive numerator polynomial at a vertex coordinate. -/
+structure NumeratorFactor (numerator : Coefficients) (point : Canonical) where
+  /-- The cached scalar evaluation of the original numerator at this coordinate. -/
+  factor : Cached (numerator.eval point)
+  /-- The cached quadrance of the retained scalar factor. -/
+  norm : Cached (Norm.Basic.normSq factor.value)
+
+constructive_injectivity NumeratorFactor
+
+set_option genInjectivity false in
 /-- One original lifted vertex's actual selected point owner and three algebraic primitive channels.
 
 The polynomial parameter, lifted coordinate and continued chart remain
@@ -55,30 +67,12 @@ structure Vertex (parameter : Canonical) (point : LiftedPoint 2) where
   sample : ContinuedNeighborhood.Point patch point.coordinate
   /-- The original point's cached parameter reciprocal and quantitative primitive scales. -/
   bounds : PrimitiveBounds sample
-  /-- The cached original zero primitive numerator factor at this same point. -/
-  zeroFactor : Canonical
-  /-- The retained scalar factor belongs to the actual original numerator. -/
-  zeroFactor_eq : zeroFactor = Polynomials.firstPrimitivePolynomial.eval point.coordinate
-  /-- The cached quadrance of this same original numerator factor. -/
-  zeroNorm : Rational
-  /-- The cached numerator quadrance consumes the retained factor. -/
-  zeroNorm_eq : zeroNorm = Norm.Basic.normSq zeroFactor
-  /-- The cached original one primitive numerator factor at this same point. -/
-  oneFactor : Canonical
-  /-- The retained scalar factor belongs to the actual original numerator. -/
-  oneFactor_eq : oneFactor = (Polynomials.secondPrimitivePolynomial parameter).eval point.coordinate
-  /-- The cached quadrance of this same original numerator factor. -/
-  oneNorm : Rational
-  /-- The cached numerator quadrance consumes the retained factor. -/
-  oneNorm_eq : oneNorm = Norm.Basic.normSq oneFactor
-  /-- The cached original scalar primitive numerator factor at this same point. -/
-  scalarFactor : Canonical
-  /-- The retained scalar factor belongs to the actual original numerator. -/
-  scalarFactor_eq : scalarFactor = Polynomials.picardFuchsPrimitivePolynomial.eval point.coordinate
-  /-- The cached quadrance of this same original numerator factor. -/
-  scalarNorm : Rational
-  /-- The cached numerator quadrance consumes the retained factor. -/
-  scalarNorm_eq : scalarNorm = Norm.Basic.normSq scalarFactor
+  /-- The cached original zero primitive numerator factor and quadrance at this same point. -/
+  zeroFactor : NumeratorFactor Polynomials.firstPrimitivePolynomial point.coordinate
+  /-- The cached original one primitive numerator factor and quadrance at this same point. -/
+  oneFactor : NumeratorFactor (Polynomials.secondPrimitivePolynomial parameter) point.coordinate
+  /-- The cached original scalar primitive numerator factor and quadrance at this same point. -/
+  scalarFactor : NumeratorFactor Polynomials.picardFuchsPrimitivePolynomial point.coordinate
   /-- The first primitive at that original selected generator. -/
   zero : ZeroDenotation sample
   /-- The second primitive at that same original selected generator. -/
@@ -110,9 +104,11 @@ variable {parameter : Canonical} {point : LiftedPoint 2}
     (scalarNorm : {value : Rational // value = Norm.Basic.normSq scalarFactor.val} :=
       ⟨Norm.Basic.normSq scalarFactor.val, rfl⟩)
     : Vertex parameter point :=
-  ⟨count, patch, sample, bounds, zeroFactor.val, zeroFactor.property, zeroNorm.val, zeroNorm.property,
-    oneFactor.val, oneFactor.property, oneNorm.val, oneNorm.property,
-    scalarFactor.val, scalarFactor.property, scalarNorm.val, scalarNorm.property, zero, one, scalar⟩
+  ⟨count, patch, sample, bounds,
+    ⟨Cached.ofEq zeroFactor.val zeroFactor.property, Cached.ofEq zeroNorm.val zeroNorm.property⟩,
+    ⟨Cached.ofEq oneFactor.val oneFactor.property, Cached.ofEq oneNorm.val oneNorm.property⟩,
+    ⟨Cached.ofEq scalarFactor.val scalarFactor.property, Cached.ofEq scalarNorm.val scalarNorm.property⟩,
+    zero, one, scalar⟩
 
 /-- Retain all three original primitive denotations from one actual continued point and shared scalar caches.
 

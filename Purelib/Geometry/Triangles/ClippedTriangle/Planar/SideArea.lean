@@ -92,7 +92,7 @@ theorem FilteredIncidence.exposed_eq_sideEdges {box : Box} {original : Coordinat
       (CoordinateTriangulation.triangleVertices (boxLineSequence box original).leaves))
       (work.sideEdges 0 ++ (work.sideEdges 1 ++ (work.sideEdges 2 ++ work.sideEdges 3))) := by
   apply CoordinateBoundary.edgeSum_reordering
-  apply Purelib.Topology.Polygon.Stokes.EdgeReordering.ofPermutation
+  apply Purelib.Topology.Polygon.Stokes.EdgeReordering.ofPerm
   have perm := Permutation.map (fun i => edge cornerIndex (work.exposedAt i)) (sidePositions_partition work)
   rw [OfFn.Basic.map_ofFn] at perm
   change List.Perm (List.ofFn (edge cornerIndex ∘ fun i => work.exposedAt i)) _ at perm

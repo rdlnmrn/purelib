@@ -10,7 +10,7 @@ import Purelib.Data.List.Reverse
 import Purelib.Data.List.Zip
 import Purelib.Data.List.Permutation
 import Purelib.Data.List.Flatten
-import Purelib.Data.List.OfFn.Blocks
+public import Purelib.Data.List.OfFn.Blocks
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.OfFn.Nodup
 public import Purelib.Data.Vector.Basic
@@ -22,7 +22,7 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Geometry.Rational.Box.Content
 public import Purelib.Geometry.Rational.Box.Gaussian.Corners
-public import Purelib.Integration.Partition.Interval.Chain
+public import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Subdivision
 public import Purelib.Geometry.Rational.Box.Separation
@@ -345,7 +345,7 @@ public theorem cells_length (depth : Nat) (box : Box) : (cells depth box).length
       omega
 
 /-- Select the next actual quadrant along one counterclockwise parent side. -/
-private def boundaryQuadrant (side : Fin 4) (following : Bool) : Fin 4 :=
+@[expose] public def boundaryQuadrant (side : Fin 4) (following : Bool) : Fin 4 :=
   if side.val = 0 then if following then 1 else 0
   else if side.val = 1 then if following then 3 else 1
   else if side.val = 2 then if following then 2 else 3
@@ -357,7 +357,7 @@ The supplied lower list and block width are retained once. Both maps use
 the original row-major embedding, and the first child word precedes the
 following child word without changing either ordered tail.
 -/
-private def joinBoundaryCodes (width : Nat) (side : Fin 4) (lower : List (Fin width)) :
+@[expose] public def joinBoundaryCodes (width : Nat) (side : Fin 4) (lower : List (Fin width)) :
     List (Fin (4 * width)) :=
   let first := lower.map (block (boundaryQuadrant side false))
   let following := lower.map (block (boundaryQuadrant side true))
@@ -370,14 +370,14 @@ private theorem codeCast_length {first last : Nat} (same : first = last) (values
   rfl
 
 /-- Reading a transported code word reads each same original bounded code. -/
-private theorem codeCast_map {first last : Nat} {α : Type} (same : first = last)
+public theorem codeCast_map {first last : Nat} {α : Type} (same : first = last)
     (values : List (Fin first)) (reading : Fin last → α) :
     (same ▸ values : List (Fin last)).map reading = values.map (fun code => reading (Fin.cast same code)) := by
   cases same
   rfl
 
 /-- Build the original child-block codes in counterclockwise side order, retaining each lower-depth list once. -/
-private def boundaryCodes : (depth : Nat) → Fin 4 → List (Fin (4 ^ depth))
+@[expose] public def boundaryCodes : (depth : Nat) → Fin 4 → List (Fin (4 ^ depth))
   | 0, _ => [0]
   | depth + 1, side =>
       let lower := boundaryCodes depth side
@@ -441,7 +441,7 @@ public structure SideDecomposition (depth : Nat) where
   pairs : List (SideOccurrence width × SideOccurrence width)
 
 /-- Embed the same leaf-side occurrence into its original row-major child block. -/
-private def blockSide (width : Nat) (quadrant : Fin 4) (entry : SideOccurrence width) :
+@[expose] public def blockSide (width : Nat) (quadrant : Fin 4) (entry : SideOccurrence width) :
     SideOccurrence (4 * width) := ⟨block quadrant entry.1, entry.2⟩
 
 /-- Join the four retained child side banks and their actual internal pair banks.
@@ -451,7 +451,7 @@ the original shared boundary branch. Two cached reversed side words and
 their cached zips supply all four sibling interfaces, in addition to the
 four original embedded child pair words.
 -/
-private def joinSideBanks (width : Nat) (sides : Data.Vector (List (Fin width)) 4)
+@[expose] public def joinSideBanks (width : Nat) (sides : Data.Vector (List (Fin width)) 4)
     (pairs : List (SideOccurrence width × SideOccurrence width)) :
     Data.Vector (List (Fin (4 * width))) 4 ×
       List (SideOccurrence (4 * width) × SideOccurrence (4 * width)) :=
@@ -488,7 +488,7 @@ The complete lower tuple, its width and all four side words are retained
 once. Successors multiply the retained width by four; neither a cell bank
 nor a path, scan or mesh producer is replayed for an occurrence.
 -/
-public def decomposeSides : (depth : Nat) → SideDecomposition depth
+@[expose] public def decomposeSides : (depth : Nat) → SideDecomposition depth
   | 0 =>
       let initial : List (Fin 1) := [0]
       ⟨1, rfl, .cons initial (.cons initial (.cons initial (.cons initial .nil))), []⟩
@@ -739,7 +739,7 @@ private theorem decomposeSides_codes (depth : Nat) (side : Fin 4) :
   | succ depth retained => exact joinSideBanks_codes depth (decomposeSides depth) side retained
 
 /-- Every computed outer side word retains the original dyadic side length. -/
-private theorem decomposeSides_length (depth : Nat) (side : Fin 4) :
+public theorem decomposeSides_length (depth : Nat) (side : Fin 4) :
     ((decomposeSides depth).sides side).length = 2 ^ depth := by
   have original := congrArg List.length (decomposeSides_codes depth side)
   rewrite [codeCast_length] at original
@@ -799,7 +799,7 @@ one lower-depth occurrence list before embedding its two actual child
 blocks. Only the original proved cardinality is transported to the same
 retained dyadic cell list; no cell, mesh or scanner factory runs per entry.
 -/
-public def boundaryIndices (depth : Nat) (box : Box) (side : Fin 4) : List (Fin (cells depth box).length) :=
+@[expose] public def boundaryIndices (depth : Nat) (box : Box) (side : Fin 4) : List (Fin (cells depth box).length) :=
   (cells_length depth box).symm ▸ boundaryCodes depth side
 
 /-- The actual side-index bank retains precisely the original dyadic number of boundary occurrences. -/
@@ -980,7 +980,7 @@ public theorem cells_child_readback (depth : Nat) (box : Box) (xHigh yHigh : Boo
       (Append.getElem_append_right ((a ++ b) ++ c) d index dBound inAll)
 
 /-- Select the actual first or following quadrant traversed along one parent side. -/
-private def boundaryChild (box : Box) (side : Fin 4) (following : Bool) : Box :=
+@[expose] public def boundaryChild (box : Box) (side : Fin 4) (following : Bool) : Box :=
   if side.val = 0 then child box following false
   else if side.val = 1 then child box true following
   else if side.val = 2 then child box (!following) true
@@ -1035,7 +1035,7 @@ private theorem boundaryChild_finish (box : Box) (side : Fin 4) :
         rfl
 
 /-- Every actual row-major quadrant code is bounded by the original parent cell list. -/
-private theorem boundaryCode_bound (depth : Nat) (box : Box) (quadrant : Fin 4) (index : Fin (4 ^ depth)) :
+public theorem boundaryCode_bound (depth : Nat) (box : Box) (quadrant : Fin 4) (index : Fin (4 ^ depth)) :
     quadrant.val * 4 ^ depth + index.val < (cells (depth + 1) box).length := by
   have actual := (block quadrant index).isLt
   change quadrant.val * 4 ^ depth + index.val < 4 * 4 ^ depth at actual
@@ -1043,7 +1043,7 @@ private theorem boundaryCode_bound (depth : Nat) (box : Box) (quadrant : Fin 4) 
   exact actual
 
 /-- An actual embedded child code reads the same original child-side leaf. -/
-private theorem boundaryChild_readback (depth : Nat) (box : Box) (side : Fin 4)
+public theorem boundaryChild_readback (depth : Nat) (box : Box) (side : Fin 4)
     (following : Bool) (index : Fin (4 ^ depth)) :
     (cells (depth + 1) box)[(boundaryQuadrant side following).val * 4 ^ depth + index.val]'
       (boundaryCode_bound depth box _ index) =

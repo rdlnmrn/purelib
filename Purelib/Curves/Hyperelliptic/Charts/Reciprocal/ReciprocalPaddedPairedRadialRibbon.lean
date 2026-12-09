@@ -15,7 +15,7 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedDisk
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 import Purelib.Riemann.Normalization.InverseRootPolynomial
-public import Purelib.Riemann.RootContinuation.RootRadialGeometry
+import Purelib.Riemann.RootContinuation.RootRadialGeometry
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedRadialRibbon
 public import Purelib.Riemann.Periods.DyadicBilinearBoundaryRibbon

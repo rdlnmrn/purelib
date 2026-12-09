@@ -95,7 +95,7 @@ private theorem point_crossing (vertex : Canonical) : StrictEdgeCrossing vertex 
     apply Purelib.Geometry.Plane.Point.ext <;>
       dsimp only [Purelib.Geometry.Plane.Point.Affine.affineCombination] <;> ring1
   let value : DiagonalCrossing vertex vertex vertex vertex :=
-    ⟨vertex, 1 / 2, 1 / 2, by decide, by decide, by decide, by decide, reading, reading⟩
+    ⟨vertex, ⟨1 / 2, by decide, by decide, reading.symm⟩, ⟨1 / 2, by decide, by decide, reading.symm⟩⟩
   refine ⟨value, ?_⟩
   change (0 : Purelib.Data.Rat.Fraction.Rational) < 1 / 2 ∧ (1 / 2 : Purelib.Data.Rat.Fraction.Rational) < 1 ∧
     (0 : Purelib.Data.Rat.Fraction.Rational) < 1 / 2 ∧ (1 / 2 : Purelib.Data.Rat.Fraction.Rational) < 1

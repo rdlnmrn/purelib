@@ -25,24 +25,26 @@ preserves all squared radii and centre bounds exactly.
   witness state :=
     ⟨Basic.conj (process.witness state).val, (process.witness state).val,
       (process.witness state).property, rfl⟩
-  possible_inside := by
-    rintro state value ⟨source, possible, rfl⟩
-    change Norm.Basic.normSq (Basic.conj source - Basic.conj (process.ball state).center) ≤ _
-    rw [Basic.conj_eq_canonical source, Basic.conj_eq_canonical (process.ball state).center,
-      ← Basic.Canonical.conj_sub, ← Basic.conj_eq_canonical, Norm.Basic.normSq_conj]
-    exact process.possible_inside possible
   refine := process.refine
-  refine_persists := by
-    rintro state target positive value ⟨source, possible, equal⟩
-    exact ⟨source, process.refine_persists state target positive possible, equal⟩
-  accurate := process.accurate
   centerBound := process.centerBound
-  centerBound_nonneg := process.centerBound_nonneg
-  center_bounded := by
-    intro state
-    change Norm.Basic.normSq (Basic.conj (process.ball state).center) ≤ _
-    rw [Norm.Basic.normSq_conj]
-    exact process.center_bounded state
+  laws := by
+    exact
+      { possible_inside := by
+          rintro state value ⟨source, possible, rfl⟩
+          change Norm.Basic.normSq (Basic.conj source - Basic.conj (process.ball state).center) ≤ _
+          rw [Basic.conj_eq_canonical source, Basic.conj_eq_canonical (process.ball state).center,
+            ← Basic.Canonical.conj_sub, ← Basic.conj_eq_canonical, Norm.Basic.normSq_conj]
+          exact process.possible_inside possible
+        refine_persists := by
+          rintro state target positive value ⟨source, possible, equal⟩
+          exact ⟨source, process.refine_persists state target positive possible, equal⟩
+        accurate := process.accurate
+        centerBound_nonneg := process.centerBound_nonneg
+        center_bounded := by
+          intro state
+          change Norm.Basic.normSq (Basic.conj (process.ball state).center) ≤ _
+          rw [Norm.Basic.normSq_conj]
+          exact process.center_bounded state }
 
 namespace Apart
 

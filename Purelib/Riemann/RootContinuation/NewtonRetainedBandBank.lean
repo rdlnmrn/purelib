@@ -33,7 +33,6 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Riemann.Topology.NewtonSynchronizedSurfaceRequests
 import Purelib.Riemann.RootContinuation.NewtonSelectedPerimeters
 import Purelib.Riemann.Topology.NewtonRequestedSurfaceEnergy
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.RegularSideNeighbors
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Mathlib.Order.Basic

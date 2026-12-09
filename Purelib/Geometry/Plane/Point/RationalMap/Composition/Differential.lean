@@ -39,8 +39,8 @@ public def ofCompose {innerMap outerMap : RationalMap}
     Matrix.add
       (Matrix.mul (outer.jacobianVariation (inner.coordinateDerivative direction)) inner.jacobian)
       (Matrix.mul outer.jacobian (inner.derivatives.get direction))
-  refine ⟨outer.image, ?_, jacobian, ?_, factor, rfl, Matrix.scalarScale factor⁻¹ jacobian.adjugate,
-    rfl, vectorOfFn readPartial, ?_⟩
+  refine ⟨outer.image, jacobian, factor, Matrix.scalarScale factor⁻¹ jacobian.adjugate,
+    vectorOfFn readPartial, ⟨?_, ?_, rfl, rfl, ?_⟩⟩
   · exact (outer.image_eq.trans (congrArg outerMap.eval inner.image_eq)).trans
       (RationalMap.compose_eval outerMap innerMap point innerAdmitted.1 outerDomain).symm
   · dsimp only [jacobian]

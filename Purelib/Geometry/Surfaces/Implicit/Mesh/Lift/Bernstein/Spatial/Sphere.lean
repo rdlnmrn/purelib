@@ -1,8 +1,13 @@
 module
 
-public import Purelib.Geometry.Surfaces.Implicit.Mesh.Lift.BernsteinSpatialTangentAcceleration
+public import Purelib.Geometry.Surfaces.Bernstein.Metric
+public import Purelib.Data.Rat.Fraction.Order.Basic
+public import Purelib.Geometry.Surfaces.Implicit.Local
+public import Purelib.Geometry.Surfaces.Implicit.Mesh.Lift.Bernstein.Spatial
+public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift
+import Purelib.Geometry.Surfaces.Implicit.Mesh.Lift.BernsteinSpatialTangentAcceleration
 public import Purelib.Geometry.Space.Sphere.Implicit
-import Purelib.Approximation.Rational.Bernstein.Triangle.Metric.Sphere
+import Purelib.Geometry.Surfaces.Bernstein.Metric.Sphere
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
@@ -18,7 +23,7 @@ the contracted triangle.
 
 namespace Purelib.Geometry.Surfaces.Implicit.SectionInput.Prepared.BernsteinFace.Subtriangle
 
-open Purelib.Approximation.Rational.Bernstein
+open Purelib.Geometry.Surfaces.Bernstein
 open Purelib.Data.Fin (divNat)
 open Purelib.Data.Rat
 open Fraction (Rational)

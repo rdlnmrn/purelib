@@ -159,15 +159,30 @@ theorem checkedAt_eq (index : Fin path.vertices.length) :
   unfold checkedAt
   rfl
 
+set_option genInjectivity false in
 /-- One original link, both complete native objects and its SAME checked Edge, with their exact extraction factories. -/
-@[expose] def Read (index : Fin path.vertices.length) : Type _ :=
-  (_link : { value : LinkAt path index // value = path.linkAt index }) ×
-  (first : { value : OwnerReading (path.splitAt index.val).owner // value = cached.firstAt index }) ×
-  (last : { value : OwnerReading (path.splitAt index.succ.val).owner // value = cached.lastAt index }) ×
-    { value : Edge polynomial first.val.value last.val.value
-        (path.splitAt index.val).point (path.splitAt index.succ.val).point //
-      HEq value (cached.checkedAt index) ∧
-        _link.val.leftIndex ≤ first.val.index ∧ _link.val.rightIndex ≤ last.val.index }
+structure Read (index : Fin path.vertices.length) where
+  /-- The SAME original bounded link, preserving its tails, thresholds and realization operation. -/
+  link : LinkAt path index
+  /-- The complete link is the original owned lookup on that SAME retained path. -/
+  link_eq : link = path.linkAt index
+  /-- The SAME complete original first native object at its exact source Owner. -/
+  first : OwnerReading (path.splitAt index.val).owner
+  /-- The first complete native object is the original given-bank projection. -/
+  first_eq : first = cached.firstAt index
+  /-- The SAME complete original last native object at its exact target Owner. -/
+  last : OwnerReading (path.splitAt index.succ.val).owner
+  /-- The last complete native object is the original given-bank projection. -/
+  last_eq : last = cached.lastAt index
+  /-- The SAME checked original edge, including all original norm/residual/movement caches. -/
+  checked : Edge polynomial first.value last.value
+    (path.splitAt index.val).point (path.splitAt index.succ.val).point
+  /-- The whole checked edge is the original realization's projected constructor under root-index transport. -/
+  checked_heq : HEq checked (cached.checkedAt index)
+  /-- The complete actual source sample pays this SAME original link threshold. -/
+  first_later : link.leftIndex ≤ first.index
+  /-- The complete actual target sample pays this SAME original link threshold. -/
+  last_later : link.rightIndex ≤ last.index
 
 /-- Project the actual bounded original link, paired readings and checked Edge without any producer replay. -/
 def read (initialLater : sourceMinimum path ≤ initial.index)
@@ -177,44 +192,7 @@ def read (initialLater : sourceMinimum path ≤ initial.index)
   let last := cached.lastAt index
   let checked := cached.checkedAt index
   have paid := InteriorReadings.floors path initial terminal cached.interiors initialLater terminalLater index
-  ⟨⟨link, rfl⟩, ⟨first, rfl⟩, ⟨last, rfl⟩, ⟨checked, HEq.rfl, paid⟩⟩
-
-namespace Read
-
-variable {cached} {index : Fin path.vertices.length} (kept : Read cached index)
-
-/-- Read the SAME original bounded link, preserving its tails, thresholds and realization operation. -/
-@[expose] def link : LinkAt path index := kept.1.val
-
-/-- The complete link is the original owned lookup on that SAME retained path. -/
-theorem link_eq : kept.link = path.linkAt index := kept.1.property
-
-/-- Read the SAME complete original first native object at its exact source Owner. -/
-@[expose] def first : OwnerReading (path.splitAt index.val).owner := kept.2.1.val
-
-/-- The first complete native object is the original given-bank projection. -/
-theorem first_eq : kept.first = cached.firstAt index := kept.2.1.property
-
-/-- Read the SAME complete original last native object at its exact target Owner. -/
-@[expose] def last : OwnerReading (path.splitAt index.succ.val).owner := kept.2.2.1.val
-
-/-- The last complete native object is the original given-bank projection. -/
-theorem last_eq : kept.last = cached.lastAt index := kept.2.2.1.property
-
-/-- Read the SAME checked original edge, including all original norm/residual/movement caches. -/
-@[expose] def checked : Edge polynomial kept.first.value kept.last.value
-    (path.splitAt index.val).point (path.splitAt index.succ.val).point := kept.2.2.2.val
-
-/-- The whole checked edge is the original realization's projected constructor under its exact root-index transport. -/
-theorem checked_heq : HEq kept.checked (cached.checkedAt index) := kept.2.2.2.property.1
-
-/-- The complete actual source sample pays this SAME original link threshold. -/
-theorem first_later : kept.link.leftIndex ≤ kept.first.index := kept.2.2.2.property.2.1
-
-/-- The complete actual target sample pays this SAME original link threshold. -/
-theorem last_later : kept.link.rightIndex ≤ kept.last.index := kept.2.2.2.property.2.2
-
-end Read
+  ⟨link, rfl, first, rfl, last, rfl, checked, HEq.rfl, paid.1, paid.2⟩
 
 /-- A materialized occurrence bank of the SAME original link/readings/checked-edge projections. -/
 @[expose] def Reads (initialLater : sourceMinimum path ≤ initial.index)

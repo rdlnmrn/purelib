@@ -2,7 +2,7 @@ module
 
 public import Purelib.Polynomial.Dense.Companion
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Horner
-public import Purelib.Algebra.FiniteSum.Rational.Order
+import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Gaussian.Power
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -34,31 +34,39 @@ open Purelib.Algebra.FiniteSum
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
 set_option genInjectivity false in
+/-- Nonnegativity and defining equalities for cached companion power and source bounds. -/
+structure BoundsLaws {polynomial : DensePolynomial Canonical} (radiusSq : Fraction.Rational)
+    (powers : Data.Vector Fraction.Rational polynomial.natDegree) (powerTotal powerBound : Fraction.Rational)
+    (source : Polynomial.Bounds.Horner) (leadingInverse : Fraction.Rational) : Prop where
+  /-- The requested squared disk radius is nonnegative. -/
+  radius_nonnegative : 0 ≤ radiusSq
+  /-- Every retained table entry is the corresponding original bounded radius power. -/
+  powers_eq : ∀ index, powers index = radiusSq ^ index.val
+  /-- The total consumes those same retained powers. -/
+  powerTotal_eq : powerTotal = Fin.sumFin (fun index => powers index)
+  /-- The common ceiling is one plus the same stored total. -/
+  powerBound_eq : powerBound = 1 + powerTotal
+  /-- The source bounds were computed on the original polynomial and requested radius. -/
+  source_eq : source = Gaussian.Bounds.Horner.onDisk polynomial radiusSq
+  /-- The normalization reading belongs to the original polynomial's leading inverse. -/
+  leadingInverse_eq : leadingInverse = Norm.Basic.normSq polynomial.leadingCoeff⁻¹
+
+set_option genInjectivity false in
 /-- Original companion data with one squared-radius request and its actual cached power and source bounds. -/
 structure Bounds {polynomial : DensePolynomial Canonical} (companion : Dense.Companion polynomial)
     (radiusSq : Fraction.Rational) where
-  /-- The requested squared disk radius is nonnegative. -/
-  radius_nonnegative : 0 ≤ radiusSq
   /-- The actual finite table of squared-radius powers at the original polynomial degree. -/
   powers : Data.Vector Fraction.Rational polynomial.natDegree
-  /-- Every retained table entry is the corresponding original bounded radius power. -/
-  powers_eq : ∀ index, powers index = radiusSq ^ index.val
   /-- The actual total of the same retained power table. -/
   powerTotal : Fraction.Rational
-  /-- The total consumes those same retained powers. -/
-  powerTotal_eq : powerTotal = Fin.sumFin (fun index => powers index)
   /-- The positive common ceiling for all original power-vector entries. -/
   powerBound : Fraction.Rational
-  /-- The common ceiling is one plus the same stored total. -/
-  powerBound_eq : powerBound = 1 + powerTotal
   /-- The original source polynomial's actual disk Horner bounds. -/
   source : Polynomial.Bounds.Horner
-  /-- The source bounds were computed on the original polynomial and requested radius. -/
-  source_eq : source = Gaussian.Bounds.Horner.onDisk polynomial radiusSq
   /-- The original leading inverse's squared norm used by every normalized residual. -/
   leadingInverse : Fraction.Rational
-  /-- The normalization reading belongs to the original polynomial's leading inverse. -/
-  leadingInverse_eq : leadingInverse = Norm.Basic.normSq polynomial.leadingCoeff⁻¹
+  /-- Nonnegativity and defining equalities for the cached companion bounds. -/
+  laws : BoundsLaws radiusSq powers powerTotal powerBound source leadingInverse
 
 constructive_injectivity Bounds
 
@@ -70,13 +78,48 @@ def Bounds.prepare {polynomial : DensePolynomial Canonical} (companion : Dense.C
   let powerBound := 1 + powerTotal
   let source := Gaussian.Bounds.Horner.onDisk polynomial radiusSq
   let leadingInverse := Norm.Basic.normSq companion.leadingInverse
-  ⟨nonnegative, powers, fun index => vectorOfFn_apply _ index, powerTotal, rfl,
-    powerBound, rfl, source, rfl, leadingInverse, congrArg Norm.Basic.normSq companion.leadingInverse_eq⟩
+  { powers, powerTotal, powerBound, source, leadingInverse
+    laws :=
+      { radius_nonnegative := nonnegative
+        powers_eq := fun index => vectorOfFn_apply _ index
+        powerTotal_eq := rfl
+        powerBound_eq := rfl
+        source_eq := rfl
+        leadingInverse_eq := congrArg Norm.Basic.normSq companion.leadingInverse_eq } }
 
 namespace Bounds
 
 variable {polynomial : DensePolynomial Canonical} {companion : Dense.Companion polynomial}
 variable {radiusSq : Fraction.Rational}
+
+/-- The requested squared disk radius is nonnegative. -/
+theorem radius_nonnegative (bounds : Bounds companion radiusSq) : 0 ≤ radiusSq :=
+  bounds.laws.radius_nonnegative
+
+/-- Every retained table entry is the corresponding original bounded radius power. -/
+theorem powers_eq (bounds : Bounds companion radiusSq) (index : Fin polynomial.natDegree) :
+    bounds.powers index = radiusSq ^ index.val :=
+  bounds.laws.powers_eq index
+
+/-- The total consumes those same retained powers. -/
+theorem powerTotal_eq (bounds : Bounds companion radiusSq) :
+    bounds.powerTotal = Fin.sumFin (fun index => bounds.powers index) :=
+  bounds.laws.powerTotal_eq
+
+/-- The common ceiling is one plus the same stored total. -/
+theorem powerBound_eq (bounds : Bounds companion radiusSq) :
+    bounds.powerBound = 1 + bounds.powerTotal :=
+  bounds.laws.powerBound_eq
+
+/-- The source bounds were computed on the original polynomial and requested radius. -/
+theorem source_eq (bounds : Bounds companion radiusSq) :
+    bounds.source = Gaussian.Bounds.Horner.onDisk polynomial radiusSq :=
+  bounds.laws.source_eq
+
+/-- The normalization reading belongs to the original polynomial's leading inverse. -/
+theorem leadingInverse_eq (bounds : Bounds companion radiusSq) :
+    bounds.leadingInverse = Norm.Basic.normSq polynomial.leadingCoeff⁻¹ :=
+  bounds.laws.leadingInverse_eq
 
 /-- Each retained squared-radius power is nonnegative. -/
 theorem powers_nonnegative (bounds : Bounds companion radiusSq) (index : Fin polynomial.natDegree) :

@@ -87,7 +87,9 @@ theorem build_x_compatible (observations : NewtonProtectedObservations.Protected
       (grid.faces.regulars[last.val]'last.isLt).cell.box.xUpper) :
     (SurfacePartition.build observations grid first).cuts.x.intervals = (SurfacePartition.build observations grid
       last).cuts.x.intervals :=
-  Curves.Hyperelliptic.Meshes.Newton.Surface.PartitionCompatibility.axis_intervals_eq _ _ lowerEq upperEq _
+  Curves.Hyperelliptic.Meshes.Newton.Surface.PartitionCompatibility.axis_intervals_eq
+    (grid.faces.regulars[first.val]'first.isLt).cell.box_proper.1
+    (grid.faces.regulars[last.val]'last.isLt).cell.box_proper.1 lowerEq upperEq _
 
 /-- Corresponding retained columns have the same exact x-boundaries when their original x-interval lists agree. -/
 theorem piece_x_bounds {firstPosition lastPosition : Fin grid.faces.regulars.length}
@@ -120,7 +122,9 @@ theorem build_y_compatible (observations : NewtonProtectedObservations.Protected
       (grid.faces.regulars[last.val]'last.isLt).cell.box.yUpper) :
     (SurfacePartition.build observations grid first).cuts.y.intervals = (SurfacePartition.build observations grid
       last).cuts.y.intervals :=
-  Curves.Hyperelliptic.Meshes.Newton.Surface.PartitionCompatibility.axis_intervals_eq _ _ lowerEq upperEq _
+  Curves.Hyperelliptic.Meshes.Newton.Surface.PartitionCompatibility.axis_intervals_eq
+    (grid.faces.regulars[first.val]'first.isLt).cell.box_proper.2
+    (grid.faces.regulars[last.val]'last.isLt).cell.box_proper.2 lowerEq upperEq _
 
 /-- Corresponding retained rows have the same exact y-boundaries when their original y-interval lists agree. -/
 theorem piece_y_bounds {firstPosition lastPosition : Fin grid.faces.regulars.length}

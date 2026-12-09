@@ -1,6 +1,7 @@
 module
+import Purelib.Topology.Surface.Chord.WordVertexTrace
 import Purelib.Topology.Chain.PathBoundary
-public import Purelib.Data.List.Membership
+import Purelib.Data.List.Membership
 import Purelib.Data.Nat.Subtraction
 import Purelib.Data.Vector.Basic
 
@@ -373,6 +374,27 @@ assignment of the same word. -/
         omega
       exact sizeEq ▸ WordVertexModel.rotate joined
         (WordRotation.symm selected.rotation)
+
+/-- A terminal cancellation tree gives the exact handle balance of the same retained surgery trace.
+
+The cancellation's original vertex model has one more vertex than its
+cancelled pair count. Restoring that model along the saved trace preserves
+its size, while the trace's literal length accounting retains all four
+letters of each removed handle.
+-/
+theorem trace_balance {size : Nat} {word : List (SignedGenerator count)} {integral : IntegralWordSignature word}
+    {pivots : List (LinearAlgebra.Alternating.Handle.Basic.PivotIndices count)}
+    (trace : WordSurgeryTrace word integral pivots)
+    (cancellation : ZeroReduction.WordCancellation trace.terminalWord)
+    (original : WordVertexModel word size)
+    (unique : ∀ index reversed, SignedGenerator.occurrences ⟨index, reversed⟩ word ≤ 1) :
+    2 * size + 4 * pivots.length = word.length + 2 := by
+  let terminal := vertexModel cancellation (ZeroReduction.WordSurgeryTrace.terminal_unique trace unique)
+  have vertices := Chord.WordVertexTrace.vertex_count_eq trace original terminal
+  have letters := trace.length_accounting
+  have cancelled := cancellation.length_eq
+  change size = cancellation.pairs + 1 at vertices
+  omega0
 
 end WordCancellation
 end Purelib.Topology.Surface.Word.VertexCancellation

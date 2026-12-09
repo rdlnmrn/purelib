@@ -75,7 +75,7 @@ example {tau : CoherentNamed} {input : RationalSidecar tau}
     {matrices : List IntegralMatrix} (execution : Rational.Execution input matrices)
     (completed : execution.firstUndefined = none) :
     Purelib.Approximation.Gaussian.Equivalence.NamedEquivalent execution.output.name
-      (Purelib.Riemann.Integration.LegendreModularMonodromy.fractionalLinear
+      (Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic.fractionalLinear
         (Integral.Word.matrixProduct matrices) tau
         (Fold.Basic.FoldPreparations.combined matrices (execution.fullFoldPreparations completed))).name :=
   execution.agrees_with_folded_output completed

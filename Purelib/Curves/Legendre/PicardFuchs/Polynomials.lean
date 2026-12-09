@@ -1,10 +1,9 @@
 module
-import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Data.Gaussian.Basic
-public import Purelib.Curves.Legendre.Paths
+public import Purelib.Curves.Legendre.Paths.Polynomial
 import Purelib.Polynomial.Dense.Derivative
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Dense.Gaussian.GCD
+public import Purelib.Polynomial.Dense.Gaussian.GCD
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -13,64 +12,57 @@ import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Tactic.Ring
 
-open Purelib
-
-open Purelib.Curves.Legendre
-
-open Purelib.Polynomial
-
-open Purelib.Polynomial.Dense
-
-open Purelib.Polynomial.Dense.Basic
-open _root_.Purelib.Polynomial.Dense.Basic renaming CoefficientPolynomial -> Dense
-
-open Purelib.Polynomial.Dense.Gaussian
-
-section
-@[expose] public section
-
 /-!
 # Finite Legendre Gauss--Manin reduction
 
 The parameter derivatives of the Legendre differential are reduced here by
-literal dense-polynomial arithmetic.  All denominators are cleared before an
-identity is stated.  The exact terms retain their displayed primitive
+literal dense-polynomial arithmetic. All denominators are cleared before an
+identity is stated. The exact terms retain their displayed primitive
 numerators, so the later period layer can discharge them using finite endpoint
 telescoping rather than differentiation under a completed integral sign.
 -/
 
+public section
+
 namespace Purelib.Curves.Legendre.PicardFuchs.Polynomials
+
+open Purelib
+open Purelib.Curves.Legendre
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense
+open Purelib.Polynomial.Dense.Basic
+open Purelib.Polynomial.Dense.Gaussian
 
 /-! ## Displayed polynomial data -/
 
 /-- The parameter-independent factor `g(x) = x(x-1)`. -/
-def basePolynomial :
+@[expose] def basePolynomial :
   Basic.CanonicalCoefficients.CoefficientPolynomial := ⟨[1,
   -1, 0]⟩
 
 /-- The numerator `x g(x)` of the parameter derivative of `x dx/y`. -/
-def weightedBasePolynomial :
+@[expose] def weightedBasePolynomial :
   Basic.CanonicalCoefficients.CoefficientPolynomial
   := ⟨[1, -1, 0, 0]⟩
 
 /-- The explicit spatial derivative of the Legendre cubic. -/
-def spatialDerivativePolynomial (parameter :
+@[expose] def spatialDerivativePolynomial (parameter :
   Data.Gaussian.Basic.Canonical) :
     Basic.CanonicalCoefficients.CoefficientPolynomial :=
   ⟨[3, -2 * (1 + parameter), parameter]⟩
 
 /-- The exact primitive numerator used in the first connection row. -/
-def firstPrimitivePolynomial :
+@[expose] def firstPrimitivePolynomial :
   Basic.CanonicalCoefficients.CoefficientPolynomial := ⟨[2, -2, 0]⟩
 
 /-- The exact primitive numerator used in the second connection row. -/
-def secondPrimitivePolynomial (parameter :
+@[expose] def secondPrimitivePolynomial (parameter :
   Data.Gaussian.Basic.Canonical) :
     Basic.CanonicalCoefficients.CoefficientPolynomial :=
   ⟨[2 * parameter, -2 * parameter, 0]⟩
 
 /-- The exact primitive numerator for the second-order scalar equation. -/
-def picardFuchsPrimitivePolynomial :
+@[expose] def picardFuchsPrimitivePolynomial :
   Basic.CanonicalCoefficients.CoefficientPolynomial :=
   ⟨[2, -4, 2, 0, 0]⟩
 
@@ -198,48 +190,26 @@ theorem picardFuchsPrimitiveDerivative_eval (point :
 /-! ## Fraction-free connection identities -/
 
 /-- Evaluate the factored Legendre cubic at the exact parameter and point. -/
-def curveValue (parameter point : Data.Gaussian.Basic.Canonical)
+@[expose] def curveValue (parameter point : Data.Gaussian.Basic.Canonical)
   : Data.Gaussian.Basic.Canonical :=
   point * (point - 1) * (point - parameter)
 
 /-- Evaluate the parameter-independent quadratic x times x minus one. -/
-def baseValue (point : Data.Gaussian.Basic.Canonical) :
+@[expose] def baseValue (point : Data.Gaussian.Basic.Canonical) :
   Data.Gaussian.Basic.Canonical := point * (point - 1)
 
 /-- Evaluate the explicit spatial derivative of the Legendre cubic. -/
-def spatialDerivativeValue (parameter point :
+@[expose] def spatialDerivativeValue (parameter point :
   Data.Gaussian.Basic.Canonical) : Data.Gaussian.Basic.Canonical :=
   3 * point * point - 2 * (1 + parameter) * point + parameter
-end Purelib.Curves.Legendre.PicardFuchs.Polynomials
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Synchronized finite Legendre period jets
-
-The ordinary period layer certifies differentials of the form `x^k dx/y`.
-Parameter differentiation of the Legendre family also needs the odd powers
-`y^3` and `y^5`.  This module adds only that narrow algebraic-integrand
-interface.  A finite observation evaluates an explicit polynomial numerator,
-uses the already certified sheet value, and builds the odd reciprocal power
-from repeated constructive multiplication of `1/y`.
-
-Value, first-derivative, and second-derivative programs are then locked to the
-same displayed lifted cycle and exposed through one finite request table.
--/
-
-namespace Purelib.Curves.Legendre.PicardFuchs.Polynomials
 
 /-- The dense polynomial square of x times x minus one. -/
-def squaredBasePolynomial :
+@[expose] def squaredBasePolynomial :
   Basic.CanonicalCoefficients.CoefficientPolynomial
   := ⟨[1, -2, 1, 0, 0]⟩
 
 /-- The dense polynomial x times the square of x times x minus one. -/
-def weightedSquaredBasePolynomial :
+@[expose] def weightedSquaredBasePolynomial :
   Basic.CanonicalCoefficients.CoefficientPolynomial :=
   ⟨[1, -2, 1, 0, 0, 0]⟩
 

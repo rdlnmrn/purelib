@@ -341,9 +341,12 @@ variable {source target : Gaussian}
 theorem pathWithComplements_stepCount :
     (crossing.pathWithComplements before after).stepCount = before.path.stepCount + after.path.stepCount + 3 := by
   unfold pathWithComplements
-  rewrite [Paths.Path.append_stepCount]
-  change before.path.stepCount + (after.path.stepCount + 1 + 1 + 1) = _
-  omega0
+  have split := Paths.Path.append_stepCount before.path
+    (Paths.Path.cons (crossing.joinSource before)
+      (Paths.Path.cons crossing.toSegment (Paths.Path.cons (crossing.joinTarget after) after.path)))
+  exact split.trans (by
+    change before.path.stepCount + (after.path.stepCount + 1 + 1 + 1) = _
+    omega0)
 
 /-- The combined original path extracts the crossing between the two cached complementary words in traversal order.
 
@@ -355,9 +358,12 @@ theorem pathWithComplements_word :
     (crossing.pathWithComplements before after).word =
       (before.path.word ++ crossing.toSegment.crossings) ++ after.path.word := by
   unfold pathWithComplements
-  rewrite [Paths.Path.word_append]
-  change before.path.word ++ (crossing.toSegment.crossings ++ after.path.word) = _
-  exact (List.Append.append_assoc _ _ _).symm
+  have split := Paths.Path.word_append before.path
+    (Paths.Path.cons (crossing.joinSource before)
+      (Paths.Path.cons crossing.toSegment (Paths.Path.cons (crossing.joinTarget after) after.path)))
+  exact split.trans (by
+    change before.path.word ++ (crossing.toSegment.crossings ++ after.path.word) = _
+    exact (List.Append.append_assoc _ _ _).symm)
 
 /-- The complete original crossing/complement fold retains only the actual window's crossing word.
 

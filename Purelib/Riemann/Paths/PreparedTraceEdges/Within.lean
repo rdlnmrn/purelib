@@ -130,23 +130,24 @@ private def realizeWithin (budget : PreparedTraceBudget segment first last) (wit
     exact distanceEq.trans_le (bounded.trans (div_1024_mono lowerBound))
   let data : EdgeData polynomial source.value target.value base finish :=
     { rootNorm := source.norm
-      rootNorm_eq := source.norm_eq
       distance := distance
-      distance_eq := distanceEq
       residual := source.residualNorm
-      residual_eq := source.residualNorm_eq
       variation := variation
-      variation_eq := by
-        intro time
-        rewrite [variationEq, chordVariation, eval_normalize, eval_sub, eval_constant,
-          Substitution.Affine.eval_composeLine]
-        rfl
       movementBound := budget.movementBudget
-      movementBound_valid := by
-        intro time inside
-        rewrite [variationEq, chordVariation, eval_normalize, eval_sub, eval_constant,
-          Substitution.Affine.eval_composeLine]
-        exact within_movement budget within movement startPoint endPoint startBetween endBetween time inside }
+      laws :=
+        { rootNorm_eq := source.norm_eq
+          distance_eq := distanceEq
+          residual_eq := source.residualNorm_eq
+          variation_eq := by
+            intro time
+            rewrite [variationEq, chordVariation, eval_normalize, eval_sub, eval_constant,
+              Substitution.Affine.eval_composeLine]
+            rfl
+          movementBound_valid := by
+            intro time inside
+            rewrite [variationEq, chordVariation, eval_normalize, eval_sub, eval_constant,
+              Substitution.Affine.eval_composeLine]
+            exact within_movement budget within movement startPoint endPoint startBetween endBetween time inside } }
   refine ⟨data, budget.lower_positive.trans_le lowerBound, distanceBound, source.residual_small, ?_⟩
   change budget.movementBudget ≤ source.norm ^ 2 / 1024
   rewrite [budget.movementBudget_eq]
@@ -170,12 +171,8 @@ def linkWithinTails (budget : PreparedTraceBudget segment first last) (within : 
     (leftTail : OwnerTail left) (rightTail : OwnerTail right) :
     OwnerLink polynomial (segment.pointAt lower.parameter) (segment.pointAt upper.parameter) left right :=
   let variation := chordVariation polynomial (segment.pointAt lower.parameter) (segment.pointAt upper.parameter)
-  { leftTail := leftTail
-    rightTail := rightTail
-    leftIndex := leftTail.first
-    rightIndex := rightTail.first
-    left_ge := le_rfl
-    right_ge := le_rfl
+  { leftSide := ⟨leftTail, leftTail.first, le_rfl⟩
+    rightSide := ⟨rightTail, rightTail.first, le_rfl⟩
     realize := fun source target _ _ =>
       realizeWithin (cached := cached) budget within diameter movement lower upper
         ⟨firstLower, ordered.trans upperLast⟩ ⟨firstLower.trans ordered, upperLast⟩ left right leftRefines rightRefines

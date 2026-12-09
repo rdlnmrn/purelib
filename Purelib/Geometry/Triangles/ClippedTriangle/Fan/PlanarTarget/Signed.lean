@@ -7,6 +7,7 @@ public import Purelib.Geometry.Rational.Box.Content
 import Purelib.Geometry.Triangles.ClippedTriangle.Fan.Orientation
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Signed target mass of an exact indexed projected fan cover -/
 
@@ -23,7 +24,7 @@ open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.BoxRefinement.IncidenceBoundary
   (reverseFace reverseFaces reverseSide reverseSeam reverseIncidence reverseOuter_distant)
 open Purelib.Geometry.Triangles.Crossing.Chain (point)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 /-- Choose the vertices used to check positive face areas at the same original face indices. -/

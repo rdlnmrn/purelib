@@ -3,6 +3,7 @@ module
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.ProgressiveEvaluation
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
+import Purelib.Data.List.OfFn.Basic
 
 /-! A retained coordinate factor at a coherent characteristic zero. -/
 

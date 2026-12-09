@@ -2,6 +2,7 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Collar.Preparation
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Transport
+public import Purelib.Curves.Legendre.Degeneration.Conic
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Collar.Radial
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Collar.Comparison
 import Purelib.Approximation.Gaussian.Equivalence
@@ -107,47 +108,47 @@ def profile_height : Equivalent profile.1.val.toApproximation
 
 /-- The actual forward sweep channel agrees with the exact original conic rotation coordinate at the same time. -/
 def plus_at (inside : Annulus.Contains site parameter point.plus) (timeInside : 0 ≤ time ∧ time ≤ 1) :
-    NamedEquivalent rotated.2.1.val.name
+    NamedEquivalent rotated.plus.val.name
       (Named.exact (point.plus * (Annulus.Twist.phase
         (time * Annulus.Twist.radialParameter site parameter point.plus)).value)) := by
   have forward := Annulus.Twist.Collar.PhaseNames.forward_boundary
-    (height := profile.1.val) (clipped := profile.2) (time := time) rotated.1.val timeInside
+    (height := profile.1.val) (clipped := profile.2) (time := time) rotated.phases.val timeInside
     (Annulus.Twist.radialParameter site parameter point.plus)
     (Annulus.Twist.radialParameter_inside (site := site) (parameter := parameter) (coordinate := point.plus)
       bound inside)
     (original.profile_height (bound := bound) (profile := profile))
   have product := Name.Coherent.Arithmetic.Product.Congruence.coherentMul_respects
-    original.coordinates.plus (Coherence.exact point.plus) rotated.1.val.2.val.1
+    original.coordinates.plus (Coherence.exact point.plus) rotated.phases.val.2.val.forward
     (Coherence.exact (Annulus.Twist.phase (time * Annulus.Twist.radialParameter site parameter point.plus)).value)
     original.plus_agrees forward
-  exact NamedEquivalent.transport (congrArg CoherentNamed.name rotated.2.1.property.symm) rfl
+  exact NamedEquivalent.transport (congrArg CoherentNamed.name rotated.plus.property.symm) rfl
     (product.trans (Name.Coherent.Exact.Arithmetic.exact_mul point.plus
       (Annulus.Twist.phase (time * Annulus.Twist.radialParameter site parameter point.plus)).value))
 
 /-- The actual backward sweep channel agrees with the same exact rotation's conjugate coordinate. -/
 def minus_at (inside : Annulus.Contains site parameter point.plus) (timeInside : 0 ≤ time ∧ time ≤ 1) :
-    NamedEquivalent rotated.2.2.1.val.name
+    NamedEquivalent rotated.minus.val.name
       (Named.exact (point.minus * (Annulus.Twist.phase
         (time * Annulus.Twist.radialParameter site parameter point.plus)).value.conj)) := by
   have backward := Annulus.Twist.Collar.PhaseNames.backward_boundary
-    (height := profile.1.val) (clipped := profile.2) (time := time) rotated.1.val timeInside
+    (height := profile.1.val) (clipped := profile.2) (time := time) rotated.phases.val timeInside
     (Annulus.Twist.radialParameter site parameter point.plus)
     (Annulus.Twist.radialParameter_inside (site := site) (parameter := parameter) (coordinate := point.plus)
       bound inside)
     (original.profile_height (bound := bound) (profile := profile))
   have product := Name.Coherent.Arithmetic.Product.Congruence.coherentMul_respects
-    original.coordinates.minus (Coherence.exact point.minus) rotated.1.val.2.val.2.1
+    original.coordinates.minus (Coherence.exact point.minus) rotated.phases.val.2.val.backward
     (Coherence.exact
       ((Annulus.Twist.phase (time * Annulus.Twist.radialParameter site parameter point.plus)).value.conj))
     original.minus_agrees backward
-  exact NamedEquivalent.transport (congrArg CoherentNamed.name rotated.2.2.1.property.symm) rfl
+  exact NamedEquivalent.transport (congrArg CoherentNamed.name rotated.minus.property.symm) rfl
     (product.trans (Name.Coherent.Exact.Arithmetic.exact_mul point.minus
       ((Annulus.Twist.phase (time * Annulus.Twist.radialParameter site parameter point.plus)).value.conj)))
 
 /-- The completed actual forward sweep agrees with the independently defined annular twist on the given conic Point. -/
 def plus_twist (rotated : Sweep original.coordinates bound profile 1)
     (inside : Annulus.Contains site parameter point.plus) :
-    NamedEquivalent rotated.2.1.val.name (Named.exact (Annulus.annularTwist point).plus) := by
+    NamedEquivalent rotated.plus.val.name (Named.exact (Annulus.annularTwist point).plus) := by
   have compared := original.plus_at (bound := bound) (profile := profile) (time := 1) (rotated := rotated) inside
     ⟨by decide +kernel, Fraction.Order.Basic.le_refl 1⟩
   have phaseSame := congrArg (fun position : Fraction.Rational => (Annulus.Twist.phase position).value)
@@ -159,7 +160,7 @@ def plus_twist (rotated : Sweep original.coordinates bound profile 1)
 /-- The completed actual backward sweep agrees with the same independently defined annular twist's minus coordinate. -/
 def minus_twist (rotated : Sweep original.coordinates bound profile 1)
     (inside : Annulus.Contains site parameter point.plus) :
-    NamedEquivalent rotated.2.2.1.val.name (Named.exact (Annulus.annularTwist point).minus) := by
+    NamedEquivalent rotated.minus.val.name (Named.exact (Annulus.annularTwist point).minus) := by
   have compared := original.minus_at (bound := bound) (profile := profile) (time := 1) (rotated := rotated) inside
     ⟨by decide +kernel, Fraction.Order.Basic.le_refl 1⟩
   have phaseSame := congrArg (fun position : Fraction.Rational => (Annulus.Twist.phase position).value)

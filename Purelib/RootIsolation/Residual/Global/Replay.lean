@@ -27,7 +27,6 @@ import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Clearance.Box.Region.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.RootIsolation.Exact.Basic
 import Purelib.RootIsolation.Exact.Ownership.Basic
 import Purelib.RootIsolation.FTA.Squarefree.Prepare
@@ -36,6 +35,7 @@ import Purelib.RootIsolation.Newton.Restart.Seed.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
 import Purelib.Tactic.Ring
+import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Band.Bounds
 
 open Purelib.RootIsolation.Newton.Restart (Seed)
 
@@ -112,51 +112,53 @@ def restore (saved : Refined input sample
     input.elimination input.isolation track supported saved
   exact
     { radius := seed.radius
-      radiusPositive := seed.radiusPositive
-      radiusLeRequested := radiusLe
       state := state
-      stateStrictLargeSquare := by
-        simpa only [state, parent, Assignment.largeSquareProtectedAmbient] using
-          seed.state_strict_current input.degreeAtLeastTwo
-      windingFour := state.rawWindingFour
-      diagonalBound := diagonal
       track := track
-      trackInitial := rfl
       owner := owner
-      bandNearSample := by
-        intro z zInside
-        have distance := seed.band.normSq_sub_anchor_le
-          seed.displacementSmall zInside
-        simpa only [seed, state, parent,
-          Seed.state,
-          Seed.band,
-          Newton.Restart.Anchored.Seed.seedOfResidual,
-          Newton.Restart.Anchored.Basic.AnchoredInput.seed,
-          Newton.Restart.Anchored.Prepare.anchoredInputOfResidual,
-          Box.Square.Anchored.anchoredSquare_anchor] using distance
-      chordalBound := by
-        intro z zInside
-        have distance := seed.band.normSq_sub_anchor_le
-          seed.displacementSmall zInside
-        have distanceFromSample : Gaussian.Norm.Basic.normSq (sample - z) ≤
-            18 * seed.radius ^ 2 := by
-          have swapped : sample - z = -(z - sample) := by
-            apply Gaussian.Basic.ext <;>
-              simp only [Gaussian.Basic.sub_re, Gaussian.Basic.sub_im, Gaussian.Basic.neg_re, Gaussian.Basic.neg_im] <;>
-                ring1
-          rw [swapped, Gaussian.Norm.Basic.normSq_neg]
-          simpa only [seed, state, parent,
-            Seed.state,
-            Seed.band,
-            Newton.Restart.Anchored.Seed.seedOfResidual,
-            Newton.Restart.Anchored.Basic.AnchoredInput.seed,
-            Newton.Restart.Anchored.Prepare.anchoredInputOfResidual,
-            Box.Square.Anchored.anchoredSquare_anchor] using distance
-        have scaled : 18 * seed.radius ^ 2 ≤ 18 * epsilon ^ 2 :=
-          Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
-            radiusSquareLe (by decide)
-        exact (Geometry.Projective.Chordal.Affine.affineChordalSq_le_normSq sample z).trans
-          (distanceFromSample.trans scaled) }
+      laws :=
+        { radiusPositive := seed.radiusPositive
+          radiusLeRequested := radiusLe
+          stateStrictLargeSquare := by
+            simpa only [state, parent, Assignment.largeSquareProtectedAmbient] using
+              seed.state_strict_current input.degreeAtLeastTwo
+          windingFour := state.rawWindingFour
+          diagonalBound := diagonal
+          trackInitial := rfl
+          bandNearSample := by
+            intro z zInside
+            have distance := seed.band.normSq_sub_anchor_le
+              seed.displacementSmall zInside
+            simpa only [seed, state, parent,
+              Seed.state,
+              Seed.band,
+              Newton.Restart.Anchored.Seed.seedOfResidual,
+              Newton.Restart.Anchored.Basic.AnchoredInput.seed,
+              Newton.Restart.Anchored.Prepare.anchoredInputOfResidual,
+              Box.Square.Anchored.anchoredSquare_anchor] using distance
+          chordalBound := by
+            intro z zInside
+            have distance := seed.band.normSq_sub_anchor_le
+              seed.displacementSmall zInside
+            have distanceFromSample : Gaussian.Norm.Basic.normSq (sample - z) ≤
+                18 * seed.radius ^ 2 := by
+              have swapped : sample - z = -(z - sample) := by
+                apply Gaussian.Basic.ext <;>
+                  simp only [Gaussian.Basic.sub_re, Gaussian.Basic.sub_im, Gaussian.Basic.neg_re,
+                    Gaussian.Basic.neg_im] <;>
+                    ring1
+              rw [swapped, Gaussian.Norm.Basic.normSq_neg]
+              simpa only [seed, state, parent,
+                Seed.state,
+                Seed.band,
+                Newton.Restart.Anchored.Seed.seedOfResidual,
+                Newton.Restart.Anchored.Basic.AnchoredInput.seed,
+                Newton.Restart.Anchored.Prepare.anchoredInputOfResidual,
+                Box.Square.Anchored.anchoredSquare_anchor] using distance
+            have scaled : 18 * seed.radius ^ 2 ≤ 18 * epsilon ^ 2 :=
+              Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
+                radiusSquareLe (by decide)
+            exact (Geometry.Projective.Chordal.Affine.affineChordalSq_le_normSq sample z).trans
+              (distanceFromSample.trans scaled) } }
 
 /-- Restoring the retained ownership certificate yields exactly the original global residual assignment. -/
 theorem restore_eq (saved : Refined input

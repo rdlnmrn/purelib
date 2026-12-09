@@ -1,6 +1,6 @@
 module
 
-meta import Purelib.Elab.Deriving.Json -- shake: keep
+meta import Purelib.Data.Json.Deriving -- shake: keep
 import Purelib.Data.Json.Codec
 import Purelib.Data.String.Basic
 import Init.System.IO

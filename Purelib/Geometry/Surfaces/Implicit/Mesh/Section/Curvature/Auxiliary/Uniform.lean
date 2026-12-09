@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Curvature.Auxiliary
+import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Curvature.Auxiliary
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.CurvatureObservation.SpatialFloor
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order

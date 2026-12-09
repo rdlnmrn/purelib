@@ -2,7 +2,6 @@ module
 import Purelib.Algebra.NatCast
 import Purelib.Data.Rat.Fraction
 public import Purelib.Algebra.FiniteSum.Rational.Squares
-public import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
@@ -25,11 +24,11 @@ open Purelib.Algebra.FiniteSum.Rational.Squares (coordinateSum)
 open Purelib in
 open Purelib.Algebra in
 open Purelib.Data.Rat in
-/-- Summing a constant rational over the retained finite cell list gives its length cast times that constant.
+/-- Summing a constant rational over a retained finite list gives its length cast times that constant.
 
-The original cell list is traversed in order. The exact natural length is cast through the same rational operation
+The original list is traversed in order. The exact natural length is cast through the same rational operation
 record, and each retained occurrence contributes the supplied scalar once. -/
-theorem constantSum (budget : Fraction.Rational) (cells : List Integration.Polynomial.Gaussian.Cell.Basic.CellModel) :
+theorem constantSum {α : Type u} (budget : Fraction.Rational) (cells : List α) :
     FiniteSum.Rational.Squares.coordinateSum (cells.map fun _ => budget) = (cells.length : Fraction.Rational) * budget
       := by
   induction cells with

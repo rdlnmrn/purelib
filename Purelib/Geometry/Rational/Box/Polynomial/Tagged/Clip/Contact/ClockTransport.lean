@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Contact.ClockChord
+import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Contact.ClockChord
 -- The refinement comparison reduces the original fiber request at both depths.
 import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Contact.Clock
 import Purelib.Data.Rat.Interval.SplitTransport

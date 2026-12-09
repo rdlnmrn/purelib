@@ -13,7 +13,6 @@ import Purelib.Data.List.Map
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Branches.PreparedSheetContinuation
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 
 public import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh
 public import Purelib.Riemann.Paths.PreparedBoundarySegments

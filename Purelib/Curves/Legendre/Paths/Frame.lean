@@ -3,11 +3,10 @@ module
 public import Purelib.Curves.Legendre.Paths.Owners
 import Purelib.Curves.Legendre.Paths.Projection
 import Purelib.Curves.Legendre.Paths.Preparation
-public import Purelib.Curves.Legendre.Coefficients.Exact
 public import Purelib.Curves.Legendre.Squarefree
 import Purelib.Data.Fin
 public import Purelib.RootIsolation.FTA.Squarefree.Input
-import Purelib.Data.Fin.Cases
+public import Purelib.Data.Fin.Cases
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Rotation
 import Purelib.Geometry.Rational.Box.Outside
@@ -15,8 +14,6 @@ public import Purelib.Data.Gaussian.Power
 public import Purelib.Data.Vector.Dependent
 import Purelib.RootIsolation.FTA.Squarefree.Prepare
 import Purelib.RootIsolation.Owner.Family.Basic
-import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
-import Purelib.RootIsolation.Progressive.Chamber.Target
 
 /-!
 # Intrinsic preparation of original Legendre frames
@@ -115,58 +112,46 @@ theorem InChart.castParameter {source target : Gaussian} {frame : Paths.Frame so
 /-- Replace an original frame's owner family while retaining its same reference, labels and projection samples.
 
 The new family has the same original polynomial and degree indices. Its
-coefficient payment and sample refinements construct the original chamber;
+sample refinements assemble the exact chamber;
 the existing squarefree and maximality certificates and all original
 projection data are retained. -/
 @[expose] def withOwnerFamily {lambda : Paths.Gaussian} (frame : Paths.Frame lambda)
     (owners : Owner.Family.Basic.OwnerFamily frame.chamber.polynomial frame.chamber.degree)
     (contains : ∀ label, (owners.owner (frame.labels.forward label)).box.Contains (branchPoint lambda label))
-    (small : Dense.Gaussian.Coefficient.Progressive.Table.CoefficientTable.AllowancesLt frame.chamber.reference.entries
-      (Progressive.Chamber.Target.simpleRootChamberTarget
-        frame.chamber.reference frame.chamber.chamber.squarefree owners))
     (refines : ∀ position, (frame.projectionOwner position).box.Refines
       (owners.owner (frame.projectionOrder.forward position)).box) : Paths.Frame lambda :=
   let chamber : Paths.ChamberFrame :=
     { reference := frame.chamber.reference
-      chamber := { frame.chamber.chamber with owners := owners, referenceSmall := small } }
+      chamber := { frame.chamber.chamber with owners := owners } }
   { frame with chamber := chamber, owner_contains := contains, projection_refines := refines }
 
 /-- Replacing the owner family retains the same complete original coefficient reference. -/
 theorem withOwnerFamily_reference {lambda : Paths.Gaussian} (frame : Paths.Frame lambda)
     (owners : Owner.Family.Basic.OwnerFamily frame.chamber.polynomial frame.chamber.degree)
     (contains : ∀ label, (owners.owner (frame.labels.forward label)).box.Contains (branchPoint lambda label))
-    (small : Dense.Gaussian.Coefficient.Progressive.Table.CoefficientTable.AllowancesLt frame.chamber.reference.entries
-      (Progressive.Chamber.Target.simpleRootChamberTarget
-        frame.chamber.reference frame.chamber.chamber.squarefree owners))
     (refines : ∀ position, (frame.projectionOwner position).box.Refines
       (owners.owner (frame.projectionOrder.forward position)).box) :
-    (frame.withOwnerFamily owners contains small refines).chamber.reference = frame.chamber.reference := rfl
+    (frame.withOwnerFamily owners contains refines).chamber.reference = frame.chamber.reference := rfl
 
 /-- Replacing the original owner family retains the same complete original projection-sample function. -/
 theorem withOwnerFamily_projectionOwner {lambda : Paths.Gaussian} (frame : Paths.Frame lambda)
     (owners : Owner.Family.Basic.OwnerFamily frame.chamber.polynomial frame.chamber.degree)
     (contains : ∀ label, (owners.owner (frame.labels.forward label)).box.Contains (branchPoint lambda label))
-    (small : Dense.Gaussian.Coefficient.Progressive.Table.CoefficientTable.AllowancesLt frame.chamber.reference.entries
-      (Progressive.Chamber.Target.simpleRootChamberTarget
-        frame.chamber.reference frame.chamber.chamber.squarefree owners))
     (refines : ∀ position, (frame.projectionOwner position).box.Refines
       (owners.owner (frame.projectionOrder.forward position)).box) :
-    (frame.withOwnerFamily owners contains small refines).projectionOwner = frame.projectionOwner := rfl
+    (frame.withOwnerFamily owners contains refines).projectionOwner = frame.projectionOwner := rfl
 
 /-- Replacing the original owner family reads that same supplied owner at every original chamber index. -/
 theorem withOwnerFamily_owner {lambda : Paths.Gaussian} (frame : Paths.Frame lambda)
     (owners : Owner.Family.Basic.OwnerFamily frame.chamber.polynomial frame.chamber.degree)
     (contains : ∀ label, (owners.owner (frame.labels.forward label)).box.Contains (branchPoint lambda label))
-    (small : Dense.Gaussian.Coefficient.Progressive.Table.CoefficientTable.AllowancesLt frame.chamber.reference.entries
-      (Progressive.Chamber.Target.simpleRootChamberTarget
-        frame.chamber.reference frame.chamber.chamber.squarefree owners))
     (refines : ∀ position, (frame.projectionOwner position).box.Refines
       (owners.owner (frame.projectionOrder.forward position)).box) (index : frame.chamber.Index) :
-    (frame.withOwnerFamily owners contains small refines).chamber.owner index = owners.owner index := rfl
+    (frame.withOwnerFamily owners contains refines).chamber.owner index = owners.owner index := rfl
 
 /-- Construct the original Legendre frame from labelled chamber owners and their separate projection samples.
 
-The original coefficient table and intrinsic squarefree witness construct
+The original monic coefficients and squarefree witness construct
 the same chamber. Its owners retain their actual branch labels and boxes;
 the separate samples refine those owners and have the supplied strict
 order in one retained chart. -/
@@ -180,7 +165,7 @@ order in one retained chart. -/
     (ordered : ∀ left right, left.val < right.val →
       (Box.Rotation.enclosure slope (samples left).box).xUpper <
         (Box.Rotation.enclosure slope (samples right).box).xLower) : Paths.Frame lambda := by
-  let reference := Coefficients.Exact.coefficientTable lambda
+  let reference := Paths.reference lambda
   have differenceNonzero : lambda - 1 ≠ 0 := by
     intro same
     exact notOne (Gaussian.Basic.gaussian_eq_of_sub_eq_zero same)
@@ -197,15 +182,13 @@ order in one retained chart. -/
       degreeAtLeastTwo := by
         change 2 ≤ (Paths.polynomial lambda).natDegree
         rewrite [Paths.polynomial_natDegree]
-        decide }
+        exact Nat.le_succ 2 }
   let chamber : Paths.ChamberFrame :=
     { reference := reference
       chamber :=
-        { degreeAtLeastTwo := by change 2 ≤ (3 : Nat); decide
+        { degreeAtLeastTwo := Nat.le_succ 2
           squarefree := squarefree
           owners := family
-          referenceSmall := Coefficients.Exact.coefficientTable_allowances_lt lambda
-            (Progressive.Chamber.Target.simpleRootChamberTarget_pos reference squarefree family)
           referenceMaximality := by
             intro familyCount otherFamily otherPairwise
             have bounded := FTA.Squarefree.Input.familyCardLe input otherFamily otherPairwise
@@ -257,6 +240,9 @@ theorem ofOwners_projectionOwner (lambda : Paths.Gaussian) (nonzero : lambda ≠
     (ofOwners lambda nonzero notOne owners contains pairwise slope order samples refines ordered).projectionOwner =
       samples := rfl
 
+/-- Default unit radius cap for Legendre branch squares. -/
+abbrev defaultCap : {value : Coordinate // 0 < value} := ⟨1, zero_lt_one⟩
+
 /-- Construct the original Legendre root frame in one retained separating projection chart.
 
 The computed radius, all three original boxes and their three winding-one
@@ -268,7 +254,7 @@ numerical bound or successful search is supplied. -/
 @[expose] def ofProjection (lambda : Paths.Gaussian) (nonzero : lambda ≠ 0) (notOne : lambda ≠ 1)
     (slope : Paths.Coordinate)
     (separated : lambda.re + slope * lambda.im ≠ 0 ∧ lambda.re + slope * lambda.im ≠ 1)
-    (cap : {value : Coordinate // 0 < value} := ⟨1, by decide⟩) :
+    (cap : {value : Coordinate // 0 < value} := defaultCap) :
     Paths.Frame lambda := by
   let radius := branchRadius lambda slope cap
   have positive : 0 < radius := branchRadius_positive lambda slope separated cap
@@ -301,19 +287,19 @@ numerical bound or successful search is supplied. -/
     rcases Data.Fin.Cases.three label with atZero | atOne | atTwo
     · subst label
       change (Data.Fin.cases zero (fun rest => Data.Fin.cases moving (fun _ => one) rest)
-        (⟨0, by decide⟩ : Fin 3)).box = boxes 0
+        (⟨0, Nat.zero_lt_succ 2⟩ : Fin 3)).box = boxes 0
       rewrite [Data.Fin.cases_zero]
       exact branchOwner_box lambda (boxes 0) 0 _ zeroFactors
     · subst label
       change (Data.Fin.cases zero (fun rest => Data.Fin.cases moving (fun _ => one) rest)
-        (⟨0, by decide⟩ : Fin 2).succ).box = boxes 1
+        (⟨0, Nat.zero_lt_succ 1⟩ : Fin 2).succ).box = boxes 1
       rewrite [Data.Fin.cases_succ, Data.Fin.cases_zero]
       exact branchOwner_box lambda (boxes 1) 1 _ movingFactors
     · subst label
       change (Data.Fin.cases zero (fun rest => Data.Fin.cases moving (fun _ => one) rest)
-        (⟨1, by decide⟩ : Fin 2).succ).box = boxes 2
+        (⟨1, Nat.lt_succ_self 1⟩ : Fin 2).succ).box = boxes 2
       rewrite [Data.Fin.cases_succ]
-      change (Data.Fin.cases moving (fun _ => one) (⟨0, by decide⟩ : Fin 1).succ).box = boxes 2
+      change (Data.Fin.cases moving (fun _ => one) (⟨0, Nat.zero_lt_one⟩ : Fin 1).succ).box = boxes 2
       rewrite [Data.Fin.cases_succ]
       exact branchOwner_box lambda (boxes 2) 2 _ oneFactors
   let order := branchOrder lambda slope
@@ -336,7 +322,7 @@ and coefficient-table certificates. -/
 theorem ofProjection_owner_box (lambda : Paths.Gaussian) (nonzero : lambda ≠ 0) (notOne : lambda ≠ 1)
     (slope : Paths.Coordinate)
     (separated : lambda.re + slope * lambda.im ≠ 0 ∧ lambda.re + slope * lambda.im ≠ 1)
-    (label : Fin 3) (cap : {value : Coordinate // 0 < value} := ⟨1, by decide⟩) :
+    (label : Fin 3) (cap : {value : Coordinate // 0 < value} := defaultCap) :
     ((ofProjection lambda nonzero notOne slope separated cap).chamber.owner
       ((ofProjection lambda nonzero notOne slope separated cap).labels.forward label)).box =
       branchBoxes lambda slope separated (cap := cap) label := by
@@ -350,22 +336,22 @@ theorem ofProjection_owner_box (lambda : Paths.Gaussian) (nonzero : lambda ≠ 0
 theorem ofProjection_slope (lambda : Paths.Gaussian) (nonzero : lambda ≠ 0) (notOne : lambda ≠ 1)
     (slope : Paths.Coordinate)
     (separated : lambda.re + slope * lambda.im ≠ 0 ∧ lambda.re + slope * lambda.im ≠ 1)
-    (cap : {value : Coordinate // 0 < value} := ⟨1, by decide⟩) :
+    (cap : {value : Coordinate // 0 < value} := defaultCap) :
     (ofProjection lambda nonzero notOne slope separated cap).projectionSlope = slope := rfl
 
 /-- Projection preparation retains the original exact coefficient-table reference. -/
 theorem ofProjection_reference (lambda : Paths.Gaussian) (nonzero : lambda ≠ 0) (notOne : lambda ≠ 1)
     (slope : Paths.Coordinate)
     (separated : lambda.re + slope * lambda.im ≠ 0 ∧ lambda.re + slope * lambda.im ≠ 1)
-    (cap : {value : Coordinate // 0 < value} := ⟨1, by decide⟩) :
+    (cap : {value : Coordinate // 0 < value} := defaultCap) :
     (ofProjection lambda nonzero notOne slope separated cap).chamber.reference =
-      Coefficients.Exact.coefficientTable lambda := rfl
+      Paths.reference lambda := rfl
 
 /-- The original projection frame's position map is its computed branch order followed by the same original labels. -/
 theorem ofProjection_order (lambda : Paths.Gaussian) (nonzero : lambda ≠ 0) (notOne : lambda ≠ 1)
     (slope : Paths.Coordinate)
     (separated : lambda.re + slope * lambda.im ≠ 0 ∧ lambda.re + slope * lambda.im ≠ 1)
-    (position : Fin 3) (cap : {value : Coordinate // 0 < value} := ⟨1, by decide⟩) :
+    (position : Fin 3) (cap : {value : Coordinate // 0 < value} := defaultCap) :
     (ofProjection lambda nonzero notOne slope separated cap).projectionOrder.forward position =
       (ofProjection lambda nonzero notOne slope separated cap).labels.forward ((branchOrder lambda slope).forward
         position) := rfl
@@ -374,7 +360,7 @@ theorem ofProjection_order (lambda : Paths.Gaussian) (nonzero : lambda ≠ 0) (n
 theorem ofProjection_inChart (lambda : Paths.Gaussian) (nonzero : lambda ≠ 0) (notOne : lambda ≠ 1)
     (slope : Paths.Coordinate)
     (separated : lambda.re + slope * lambda.im ≠ 0 ∧ lambda.re + slope * lambda.im ≠ 1)
-    (cap : {value : Coordinate // 0 < value} := ⟨1, by decide⟩) :
+    (cap : {value : Coordinate // 0 < value} := defaultCap) :
     (ofProjection lambda nonzero notOne slope separated cap).InChart slope := by
   apply InChart.ofReadings (ofProjection_slope lambda nonzero notOne slope separated cap)
   intro position
@@ -386,14 +372,14 @@ theorem ofProjection_inChart (lambda : Paths.Gaussian) (nonzero : lambda ≠ 0) 
 The chart is computed from the parameter. The same original chamber and
 branch-owner constructor then retain that chart and its computed boxes. -/
 @[expose] def ofParameter (lambda : Paths.Gaussian) (nonzero : lambda ≠ 0) (notOne : lambda ≠ 1)
-    (cap : {value : Coordinate // 0 < value} := ⟨1, by decide⟩) :
+    (cap : {value : Coordinate // 0 < value} := defaultCap) :
     Paths.Frame lambda :=
   ofProjection lambda nonzero notOne (Paths.projectionSlope lambda)
     (projectionSlope_separates lambda nonzero notOne) cap
 
 /-- The intrinsic point constructor retains the original computed box at every logical label. -/
 theorem ofParameter_owner_box (lambda : Paths.Gaussian) (nonzero : lambda ≠ 0) (notOne : lambda ≠ 1)
-    (label : Fin 3) (cap : {value : Coordinate // 0 < value} := ⟨1, by decide⟩) :
+    (label : Fin 3) (cap : {value : Coordinate // 0 < value} := defaultCap) :
     ((ofParameter lambda nonzero notOne cap).chamber.owner
       ((ofParameter lambda nonzero notOne cap).labels.forward label)).box =
       branchBoxes lambda (Paths.projectionSlope lambda)
@@ -441,9 +427,11 @@ theorem ofParameters_owner_box {count : Nat} (parameters : Fin count → Paths.G
       (((ofParameters parameters nonzero notOne).get index).labels.forward label)).box =
       branchBoxes (parameters index) (Projection.forParameters parameters)
         (Projection.forParameters_separates parameters index (nonzero index) (notOne index))
-        (cap := ⟨1, by decide⟩) label := by
+        (cap := defaultCap) label := by
   unfold ofParameters
   rewrite [Vector.DependentVector.ofFn_get]
   exact ofProjection_owner_box _ _ _ _ _ _
 
 end Purelib.Curves.Legendre.Paths.Frame
+
+end

@@ -10,19 +10,15 @@ public import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Dom
 
 import Purelib.Topology.Surface.Triangulation.Link.Path
 public import Purelib.Topology.Surface.Triangulation.Boundary.Components
-import Purelib.Geometry.Rational.Polygon.Turning.Realization
 public import Purelib.Topology.Surface.Triangulation.Boundary
 public import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Holonomy
 public import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Angular
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 public import Purelib.Topology.Surface.Triangulation.Quadrilateral
 public import Purelib.Geometry.Rational.Plane.Turn.Lifted.Sum
 public import Purelib.Data.Vector.Dependent
 import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate
 import Purelib.Data.List.Path
 public import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
 import Purelib.Geometry.Surfaces.Triangulation.Face

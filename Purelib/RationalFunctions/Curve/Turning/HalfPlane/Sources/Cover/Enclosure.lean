@@ -139,12 +139,19 @@ private def coverRange {edge : PolynomialEdge} (numerator : CoordinatePolynomial
   | .split cut before after left right => joinRanges cut before.le after.le
       (coverRange numerator left) (coverRange numerator right)
 
+set_option genInjectivity false in
 /-- A rational-source bank retains its actual computed denominator and numerator budgets. -/
-public abbrev Enclosed {curve : RationalCurve} (prepared : Prepared curve 0 1) {interval : Rat.Interval.Bounds}
-    (cover : Cover prepared.edge interval) (raw : RationalPolynomial) :=
-  (lower : Rational) × (upper : Rational) × (numerator : Rational) ×
-    CoverSources prepared interval cover cover.leaves
-      (fun index => (cover.leaves[index.val]'index.isLt).interval) raw lower upper numerator
+public structure Enclosed {curve : RationalCurve} (prepared : Prepared curve 0 1) {interval : Rat.Interval.Bounds}
+    (cover : Cover prepared.edge interval) (raw : RationalPolynomial) where
+  /-- The positive denominator lower bound of the enclosure. -/
+  lower : Rational
+  /-- The denominator upper bound of the enclosure. -/
+  upper : Rational
+  /-- The numerator squared ceiling of the enclosure. -/
+  numerator : Rational
+  /-- The retained cover-source bank under those bounds. -/
+  sources : CoverSources prepared interval cover cover.leaves
+    (fun index => (cover.leaves[index.val]'index.isLt).interval) raw lower upper numerator
 
 /-- Build the same original whole and restricted affine sources with tighter local norm enclosures.
 

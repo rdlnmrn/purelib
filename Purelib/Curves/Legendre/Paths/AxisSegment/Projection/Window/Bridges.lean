@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Curves.Legendre.Paths.AxisSegment.Projection.Window
-public import Purelib.Geometry.Rational.Box.Interior.Transport
-public import Purelib.Data.Rat.Bounds.Gap
+import Purelib.Geometry.Rational.Box.Interior.Transport
+import Purelib.Data.Rat.Bounds.Gap
 import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Legendre.Paths.Frame.Gaps
 import Purelib.Curves.Legendre.Paths.Owners

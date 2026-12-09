@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Vertex.AffinePeriod
 public import Purelib.Geometry.Triangles.Metric.Sector.Fan.Alignment
-public import Purelib.Topology.Surface.Triangulation.Link.Predecessor
+import Purelib.Topology.Surface.Triangulation.Link.Predecessor
 
 /-! # Checked affine fan geometry on the original closed atlas vertex link -/
 

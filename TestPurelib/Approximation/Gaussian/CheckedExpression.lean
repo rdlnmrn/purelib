@@ -287,7 +287,7 @@ private theorem materialize_complete_branch {arity : Nat} {environment : Fin ari
           ⟨result.channel, result.construction, sidecar, result.coherent, result.cacheMatches sidecar selected⟩
       | none =>
           ⟨result.channel, result.construction, result.construction.buildSidecar, result.coherent, rfl⟩) := by
-  rcases result with ⟨channel, construction, ⟨cached, coherent, cache_matches⟩⟩
+  rcases result with ⟨channel, construction, cached, coherent, cache_matches⟩
   cases cached <;> rfl
 
 /-- Packing an actual completed cache and materializing it preserves the entire original completion. -/

@@ -60,18 +60,18 @@ def build (reading : Reading completed time inside)
   Values.Samples.build reading.values unitAccuracy normalAccuracy
 
 /-- Read the identical original cofactor residual observation and its complete comparison/state cache. -/
-@[expose] def unit (samples : Samples reading unitAccuracy normalAccuracy) := samples.1
+@[expose] def unit (samples : Samples reading unitAccuracy normalAccuracy) := Values.Samples.cofactor samples
 
 /-- Read the separately retained original normalized residual observation with its own actual process state. -/
-@[expose] def normal (samples : Samples reading unitAccuracy normalAccuracy) := samples.2.1
+@[expose] def normal (samples : Samples reading unitAccuracy normalAccuracy) := Values.Samples.ordinate samples
 
 /-- Read the one stored full-product observation on those same two actual factor states. -/
-@[expose] def product (samples : Samples reading unitAccuracy normalAccuracy) := samples.2.2.val
+@[expose] def product (samples : Samples reading unitAccuracy normalAccuracy) := Values.Samples.product samples
 
 /-- The entire original product-reading cache is the factory on the identical supplied factor observations. -/
 theorem product_eq (samples : Samples reading unitAccuracy normalAccuracy) :
     samples.product = samples.unit.productReading samples.normal reading.values.value reading.values.value_eq :=
-  samples.2.2.property
+  Values.Samples.product_eq samples
 
 /-- The original cofactor refinement remains in the original signed site square. -/
 private theorem unit_refines_box (reading : Reading completed time inside) :

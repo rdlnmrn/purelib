@@ -1,8 +1,8 @@
 module
 public import Purelib.Integration.Cell.Basic
 public import Purelib.Integration.Partition.Length
-public import Purelib.Data.List.Attach
-public import Purelib.Data.List.Map
+import Purelib.Data.List.Attach
+import Purelib.Data.List.Map
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!

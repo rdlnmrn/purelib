@@ -7,6 +7,7 @@ import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Integration.Program.Gaussian.Name
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
+import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
@@ -23,6 +24,7 @@ all six row lists are read from that same retained source product.
 namespace TestPurelib.Curves.Legendre.SourceBlockRows
 
 open Purelib
+open Purelib.Approximation.Gaussian.Coherent.Additive.Sum (sumNamed)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Curves.Legendre.Periods
@@ -58,18 +60,7 @@ bounded channel lookup do not reacquire any source, point or model.
 -/
 def cachedBlocks (caches : Blocks.ParentCaches (curve := Fibre.frameCurve frame)
     basis sheet blocks) (floor stage : Nat) :
-    Σ chain : {actual : Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain caches.parents
-        (start := ⟨start, sheet⟩) (finish := ⟨finish, sheet⟩) // actual = caches.centeredChain},
-    Σ targets : {actual : CellEndpoints.Targets chain.val.path stage //
-      actual = CellEndpoints.Targets.build chain.val.path stage},
-    Σ prepared : {actual : PreparedParents (frame := frame) (basis := basis) (count := 1)
-        (parents := caches.parents) caches.covered floor targets.val //
-      actual = Source.Cell.prepareCovered caches.covered floor targets.val},
-    Σ whole : {actual : Source.Path parameter chain.val.path //
-      actual = PreparedParents.sources caches.covered prepared.val chain.val},
-    {rows : List (DependentVector (fun _ : Fin 6 => List CellModel)) //
-      rows = PreparedParents.blockRows caches prepared.val ∧
-        ∀ channel : Fin 6, whole.val.cells channel = (rows.map (fun row => row.get channel)).flatten} :=
+    PreparedParents.BlockSources caches floor stage :=
   PreparedParents.blockSources caches floor stage
 
 /-- Delegating to the original library owner preserves the complete former construction for every supplied cache. -/
@@ -81,7 +72,7 @@ example (caches : Blocks.ParentCaches (curve := Fibre.frameCurve frame)
     let prepared := Source.Cell.prepareCovered caches.covered floor targets
     let whole := PreparedParents.sources caches.covered prepared chain
     let rows := PreparedParents.blockRows caches prepared
-    refine ⟨⟨chain, rfl⟩, ⟨targets, rfl⟩, ⟨prepared, rfl⟩, ⟨whole, rfl⟩, ⟨rows, rfl, ?_⟩⟩
+    refine ⟨chain, targets, prepared, whole, rows, ⟨rfl, rfl, rfl, rfl, rfl, ?_⟩⟩
     intro channel
     exact PreparedParents.sources_cells_blockRows caches prepared channel
 ) := rfl
@@ -141,7 +132,7 @@ def independentBlocks {middle : Canonical} {firstAmbient lastAmbient : Geometry.
     Σ actual : {retained : PreparedParents.BlockPrograms caches //
         (PreparedParents.BlockPrograms.values retained).length = 2},
       ∀ channel : Fin 6, NamedEquivalent (whole.get channel).output.name
-        (PeriodMatrix.sumNamed (fun entry : Fin (PreparedParents.BlockPrograms.values actual.val).length =>
+        (sumNamed (fun entry : Fin (PreparedParents.BlockPrograms.values actual.val).length =>
           (((PreparedParents.BlockPrograms.values actual.val)[entry.val]'entry.isLt) channel).output)).name := by
   intro blocks caches
   let whole := (wrappedProgrammes caches.covered caches.centeredChain wholeAllocation wholeFloor).2.val
@@ -157,7 +148,7 @@ def emptyBlocks (point : Canonical) (owner : Owner ((Fibre.frameCurve frame).pol
     let caches := Blocks.ParentCaches.build (curve := Fibre.frameCurve frame) basis sheet (.nil point owner)
     Σ whole : PreparedParents.Programs caches.covered caches.centeredChain,
       ∀ channel : Fin 6, NamedEquivalent (whole.get channel).output.name
-        (PeriodMatrix.sumNamed (fun index : Fin 0 => Fin.elim0 index)).name := by
+        (sumNamed (fun index : Fin 0 => Fin.elim0 index)).name := by
   intro caches
   let whole := (wrappedProgrammes caches.covered caches.centeredChain allocation floor).2.val
   exact ⟨whole, fun channel => PreparedParents.BlockPrograms.output_equivalent whole PUnit.unit channel⟩
@@ -184,7 +175,7 @@ def stagedBlocks {point : Canonical}
     Σ _whole : {retained : PreparedParents.Programs caches.covered caches.centeredChain //
         ∀ channel, retained.get channel = values channel},
       ∀ channel : Fin 6, NamedEquivalent (values channel).output.name
-        (PeriodMatrix.sumNamed (fun entry : Fin (PreparedParents.BlockPrograms.values actual).length =>
+        (sumNamed (fun entry : Fin (PreparedParents.BlockPrograms.values actual).length =>
           (((PreparedParents.BlockPrograms.values actual)[entry.val]'entry.isLt) channel).output)).name := by
   let values := vectorOfFn (fun channel : Fin 6 =>
     (PreparedParents.staged caches.covered caches.centeredChain prepared stages exactSources channel).integral)
@@ -203,7 +194,7 @@ def stagedBlocks {point : Canonical}
   intro channel
   let compared := PreparedParents.BlockPrograms.output_equivalent whole actual channel
   exact Eq.mp (congrArg (fun programme : RefinementProgram => NamedEquivalent programme.output.name
-    (PeriodMatrix.sumNamed (fun entry : Fin (PreparedParents.BlockPrograms.values actual).length =>
+    (sumNamed (fun entry : Fin (PreparedParents.BlockPrograms.values actual).length =>
       (((PreparedParents.BlockPrograms.values actual)[entry.val]'entry.isLt) channel).output)).name)
     (retained channel)) compared
 

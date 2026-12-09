@@ -206,15 +206,15 @@ public def readParentWord (parent : Patch equation ambient normal) (derivatives 
   | .done _ =>
     let slope := last.sample.prepareParentSlope parent derivatives depth
     ⟨slope, slope, 0, rfl, 0, by decide +kernel⟩
-  | .next (node := node) (after := after) (later := tailPath) (tailTotals := tailTotals) chord _ _ remaining =>
+  | .next (node := node) (after := after) (later := tailPath) (tailTotals := tailTotals) step remaining =>
     let later := readParentWord parent derivatives depth refines remaining
     let startSlope := node.sample.prepareParentSlope parent derivatives depth
-    let row := chord.readParentFrom parent derivatives depth refines startSlope later.initialSlope
+    let row := step.chord.readParentFrom parent derivatives depth refines startSlope later.initialSlope
     let total := row.value + later.value
     let fee := row.retagFee + later.fee
-    have bound : Fraction.abs (chord.chord + tailTotals.1 - total) ≤ fee := by
-      rw [show chord.chord + tailTotals.1 - total =
-        (chord.chord - row.value) + (tailTotals.1 - later.value) by unfold total; ring1]
+    have bound : Fraction.abs (step.chord.chord + tailTotals.1 - total) ≤ fee := by
+      rw [show step.chord.chord + tailTotals.1 - total =
+        (step.chord.chord - row.value) + (tailTotals.1 - later.value) by unfold total; ring1]
       exact (Bounds.Abs.abs_add_le_direct _ _).trans (Arithmetic.add_le_add_direct row.chord_gap_le later.gap_le)
     ⟨startSlope, later.finalSlope, total, by
       change row.value + later.value =

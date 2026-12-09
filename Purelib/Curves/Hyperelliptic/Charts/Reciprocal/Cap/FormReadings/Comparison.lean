@@ -54,14 +54,14 @@ actual cap tangent, inverse-coordinate Jacobian and both original root
 scale factors determine this finite scalar calculation.
 -/
 def numerator (cached : Coefficient differential prepared) : Canonical :=
-  (Primitives.tangent curve parameter * (-(((Primitives.point curve parameter)⁻¹) ^ 2) * cached.1.val)) /
+  (Primitives.tangent curve parameter * (-(((Primitives.point curve parameter)⁻¹) ^ 2) * cached.reading.val)) /
     ((((Primitives.point curve parameter)⁻¹) ^ (genus + 1)) *
       factor)
 
 /-- The exact retained scalar calculation reads the actual numerator cache and original coordinate factors. -/
 theorem numerator_eq (cached : Coefficient differential prepared) :
     cached.numerator =
-      (Primitives.tangent curve parameter * (-(((Primitives.point curve parameter)⁻¹) ^ 2) * cached.1.val)) /
+      (Primitives.tangent curve parameter * (-(((Primitives.point curve parameter)⁻¹) ^ 2) * cached.reading.val)) /
         ((((Primitives.point curve parameter)⁻¹) ^ (genus + 1)) *
           factor) := by
   unfold numerator
@@ -71,21 +71,21 @@ theorem numerator_eq (cached : Coefficient differential prepared) :
 theorem numerator_cleared (cached : Coefficient differential prepared) (nonzero : parameter ≠ 0) :
     ((Primitives.point curve parameter)⁻¹) ^ (genus + 1) *
       (factor * cached.numerator) =
-      Primitives.tangent curve parameter * (-(((Primitives.point curve parameter)⁻¹) ^ 2) * cached.1.val) := by
+      Primitives.tangent curve parameter * (-(((Primitives.point curve parameter)⁻¹) ^ 2) * cached.reading.val) := by
   let first := ((Primitives.point curve parameter)⁻¹) ^ (genus + 1)
   let second := factor
   have pointNonzero : Primitives.point curve parameter ≠ 0 :=
     ExplicitField.pow_ne_zero_of_ne_zero nonzero _
   have firstNonzero : first ≠ 0 :=
     ExplicitField.pow_ne_zero_of_ne_zero (ExplicitField.inv_ne_zero pointNonzero) _
-  have secondNonzero : second ≠ 0 := prepared.2.1.factor_nonzero
+  have secondNonzero : second ≠ 0 := prepared.reciprocal.factor_nonzero
   have productNonzero := ExplicitField.mul_ne_zero firstNonzero secondNonzero
   rewrite [numerator_eq]
   change first * (second * (_ / (first * second))) = _
   rewrite [show first * (second *
-    ((Primitives.tangent curve parameter * (-(((Primitives.point curve parameter)⁻¹) ^ 2) * cached.1.val)) /
+    ((Primitives.tangent curve parameter * (-(((Primitives.point curve parameter)⁻¹) ^ 2) * cached.reading.val)) /
       (first * second))) =
-    ((Primitives.tangent curve parameter * (-(((Primitives.point curve parameter)⁻¹) ^ 2) * cached.1.val)) /
+    ((Primitives.tangent curve parameter * (-(((Primitives.point curve parameter)⁻¹) ^ 2) * cached.reading.val)) /
       (first * second)) * (first * second) by ring1]
   exact ExplicitField.div_mul_cancel _ productNonzero
 
@@ -110,7 +110,7 @@ theorem numerator_padded {prepared : Preparation cap parameter inside}
   let inversePower := (point⁻¹) ^ (genus + 1)
   let factor := parameter ^ HyperellipticReciprocal.originOrder curve
   let degree : Canonical := Primitives.degree curve
-  let reading := -((point⁻¹) ^ 2) * cached.1.val
+  let reading := -((point⁻¹) ^ 2) * cached.reading.val
   have pointNonzero : point ≠ 0 := ExplicitField.pow_ne_zero_of_ne_zero nonzero _
   have factorNonzero : factor ≠ 0 := ExplicitField.pow_ne_zero_of_ne_zero nonzero _
   have powerNonzero : power ≠ 0 := ExplicitField.pow_ne_zero_of_ne_zero pointNonzero _
@@ -133,7 +133,7 @@ theorem numerator_padded {prepared : Preparation cap parameter inside}
       _ = power * (inversePower * cached.numerator) := by ring1
       _ = power * (degree * reading) := by rewrite [simplified]; rfl
       _ = _ := by ring1
-  have padded := RootCoordinates.Overlap.padded_numerator differential pointNonzero bound polynomial cached.1
+  have padded := RootCoordinates.Overlap.padded_numerator differential pointNonzero bound polynomial cached.reading
     (⟨polynomial.val.eval point, rfl⟩ : { value : Canonical // value = polynomial.val.eval point })
   have multiplied : cached.numerator * power = degree * (-differential.scale * polynomial.val.eval point) := by
     calc
@@ -158,9 +158,9 @@ theorem numerator_padded {prepared : Preparation cap parameter inside}
     (accuracy : Fraction.Rational) : Fraction.Rational :=
   16 * Quotient.quotientBound 1
     (Name.Sampling.approximation (Coherence.exact firstNumerator).name).centerBound
-    (Name.Sampling.approximation firstPrepared.1.certificate.value.name).centerBound
+    (Name.Sampling.approximation firstPrepared.regular.certificate.value.name).centerBound
     (Name.Coherent.Division.SampleEquivalence.commonLower
-      lastPrepared.1.certificate.apart firstPrepared.1.certificate.apart)
+      lastPrepared.regular.certificate.apart firstPrepared.regular.certificate.apart)
     (Norm.Basic.normSq (lastNumerator - firstNumerator) + accuracy)
     (32 * bounds.bound * Canonical.normSq (Primitives.point curve finish - Primitives.point curve start) + accuracy) +
       accuracy
@@ -197,9 +197,11 @@ private def compareQuotients
     (first : Coefficient differential firstPrepared) (last : Coefficient differential lastPrepared)
     (firstNumerator lastNumerator : Canonical)
     (firstEquivalent : NamedEquivalent first.channel.name
-      (div (Coherence.exact firstNumerator) firstPrepared.1.certificate.value firstPrepared.1.certificate.apart).name)
+      (div (Coherence.exact firstNumerator) firstPrepared.regular.certificate.value
+        firstPrepared.regular.certificate.apart).name)
     (lastEquivalent : NamedEquivalent last.channel.name
-      (div (Coherence.exact lastNumerator) lastPrepared.1.certificate.value lastPrepared.1.certificate.apart).name)
+      (div (Coherence.exact lastNumerator) lastPrepared.regular.certificate.value
+        lastPrepared.regular.certificate.apart).name)
     (leftStart rightStart : Nat) (accuracy : Fraction.Rational) (positive : 0 < accuracy) :
     Equivalence.Comparison (Name.Sampling.approximation last.channel.name)
       (Name.Sampling.approximation first.channel.name) leftStart rightStart
@@ -213,17 +215,18 @@ private def compareQuotients
     (Name.Sampling.approximation (Coherence.exact firstNumerator).name) lastNumerator firstNumerator
     (Sequence.Name.Exact.exactNamedSample lastNumerator) (Sequence.Name.Exact.exactNamedSample firstNumerator)
     0 0 accuracy positive
-  let roots := RootChannel.Preparation.comparePoints bounds firstPrepared.1 lastPrepared.1 0 0 accuracy positive
+  let roots := RootChannel.Preparation.comparePoints bounds firstPrepared.regular lastPrepared.regular
+    0 0 accuracy positive
   let quotient := Name.Coherent.Division.Equivalence.coherentDiv_comparison
     (Coherence.exact lastNumerator) (Coherence.exact firstNumerator)
-    lastPrepared.1.certificate.value firstPrepared.1.certificate.value
-    lastPrepared.1.certificate.apart firstPrepared.1.certificate.apart
+    lastPrepared.regular.certificate.value firstPrepared.regular.certificate.value
+    lastPrepared.regular.certificate.apart firstPrepared.regular.certificate.apart
     numerators roots 0 0 precision precisionPositive
   let bound := Quotient.quotientBound 1
     (Name.Sampling.approximation (Coherence.exact firstNumerator).name).centerBound
-    (Name.Sampling.approximation firstPrepared.1.certificate.value.name).centerBound
+    (Name.Sampling.approximation firstPrepared.regular.certificate.value.name).centerBound
     (Name.Coherent.Division.SampleEquivalence.commonLower
-      lastPrepared.1.certificate.apart firstPrepared.1.certificate.apart)
+      lastPrepared.regular.certificate.apart firstPrepared.regular.certificate.apart)
     (Norm.Basic.normSq (lastNumerator - firstNumerator) + accuracy)
     (32 * bounds.bound * Canonical.normSq (Primitives.point curve finish - Primitives.point curve start) + accuracy)
   let combined := left.trans (quotient.trans right)

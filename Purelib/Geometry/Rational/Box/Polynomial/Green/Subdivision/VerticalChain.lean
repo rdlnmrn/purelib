@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Rational.Box.Polynomial.Green
-public import Purelib.Integration.Partition.Interval
+public import Purelib.Data.Rat.Interval.Partition
 public import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Polynomial.Ascending.Rational.Integral

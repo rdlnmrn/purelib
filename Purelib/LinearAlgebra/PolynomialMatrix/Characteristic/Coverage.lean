@@ -1,28 +1,25 @@
 module
 
 public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Selection
-public import Purelib.Approximation.Gaussian.Sequence.Selection.Separation
+public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.BoxSpectrum
 import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
+import Purelib.Polynomial.Dense.Gaussian.Factorization.Identity
 import Purelib.Riemann.RootContinuation.CoherentRoot.Comparison
 import Purelib.Riemann.RootContinuation.CoherentRoot.PairSeparation
 import Purelib.Riemann.RootContinuation.CoherentRoot.PointSeparation
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
 import Purelib.Data.List.Pairwise
-import Purelib.Data.List.Flatten
-import Purelib.Data.List.OfFn.Basic
-import Purelib.Data.List.OfFn.Nodup
-import Purelib.Data.List.Nodup
-import Purelib.Data.List.Fold
 import Purelib.Geometry.Rational.Box.Separation.Certificate
 import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
 
-open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! Returned characteristic roots and source-channel location. -/
 
 public section
 
 namespace Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
+
+open Purelib.Data.Rat.Geometric.QuarterRadius
 
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.List
@@ -38,69 +35,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Polynomial.Approximation.Gaussian.Localization (Preparation)
 open Purelib.Riemann.RootContinuation.CoherentRoot (PairSeparation PointSeparation CertifiedName)
 
-set_option genInjectivity false in
-/-- An original exact or degree-indexed root of one actual returned factor.
-
-The branch equation retains the exact returned factor result. A higher root
-uses the original degree index, which the output converts to its track index. -/
-inductive FactorRoot (boxed : FTA.Multiplicity.Basic.BoxFactor) : Type where
-  /-- The single exact root retained by a linear factor. -/
-  | linear (root : Gaussian.Roots.Certificate.ExactRoot boxed.entry.part.polynomial)
-      (degree : boxed.entry.part.polynomial.natDegree = 1) (observed : boxed.result = .linear root degree)
-  /-- A degree-indexed track retained by a higher factor. -/
-  | higher (boxes : FTA.Squarefree.BoxResult boxed.entry.part.polynomial)
-      (degree : 2 ≤ boxed.entry.part.polynomial.natDegree) (observed : boxed.result = .higher boxes degree)
-      (index : Fin boxed.entry.part.polynomial.natDegree)
-
-constructive_injectivity FactorRoot
-
 namespace FactorRoot
-
-/-- Enumerate an actual factor's original roots in its degree-sized order. -/
-@[expose] def ofFin (boxed : FTA.Multiplicity.Basic.BoxFactor) (index : Fin boxed.entry.part.polynomial.natDegree) :
-    FactorRoot boxed := by
-  cases observed : boxed.result with
-  | linear root degree => exact .linear root degree observed
-  | higher boxes degree => exact .higher boxes degree observed index
-
-/-- Read the original degree index of an actual returned factor root. -/
-@[expose] def toFin {boxed : FTA.Multiplicity.Basic.BoxFactor} (root : FactorRoot boxed) :
-    Fin boxed.entry.part.polynomial.natDegree := by
-  cases root with
-  | linear root degree observed => exact ⟨0, by rw [degree]; decide⟩
-  | higher boxes degree observed index => exact index
-
-/-- Enumerating and reading an original degree position recovers that position. -/
-theorem toFin_ofFin (boxed : FTA.Multiplicity.Basic.BoxFactor)
-    (index : Fin boxed.entry.part.polynomial.natDegree) : (ofFin boxed index).toFin = index := by
-  cases boxed with
-  | mk entry result =>
-    cases result with
-    | linear root degree =>
-      apply Fin.ext
-      have bound : index.val < 1 := index.isLt.trans_eq degree
-      change 0 = index.val
-      omega0
-    | higher boxes degree => rfl
-
-/-- Every returned root occurs at its original degree position in the enumeration. -/
-theorem ofFin_toFin {boxed : FTA.Multiplicity.Basic.BoxFactor} (root : FactorRoot boxed) :
-    ofFin boxed root.toFin = root := by
-  cases boxed with
-  | mk entry result =>
-    cases result with
-    | linear exactRoot degree =>
-      cases root with
-      | linear root degree observed =>
-        cases observed
-        rfl
-      | higher boxes degree observed index => cases observed
-    | higher boxes degree =>
-      cases root with
-      | linear root degree observed => cases observed
-      | higher other otherDegree observed index =>
-        cases observed
-        rfl
 
 /-- Each returned root retains the exact channel from its factor's cached readback. -/
 def name {n : Nat} {piece : RawPiece n} {t : Rational}
@@ -278,7 +213,7 @@ theorem coherent_name {n : Nat} {piece : RawPiece n} {t : Rational}
       exact readback.contextHigherRoot_name boxes degree observed index
 
 /-- The original characteristic polynomial vanishes at the retained coherent root. -/
-def source_zero {n : Nat} {piece : RawPiece n} {t : Rational} (hermitian : CoefficientHermitian piece)
+def source_zero {n : Nat} {piece : RawPiece n} {t : Rational}
     {preprocessing : Compute.PositivePreprocessing (atParameter piece.entries ⟨t, 0⟩)}
     {boxed : FTA.Multiplicity.Basic.BoxFactor} (readback : FactorReadback piece t preprocessing boxed)
     (root : FactorRoot boxed) :
@@ -286,10 +221,16 @@ def source_zero {n : Nat} {piece : RawPiece n} {t : Rational} (hermitian : Coeff
       (root.coherent readback)).name (CoherentNamed.Coherence.exact 0).name := by
   cases root with
   | linear exactRoot degree observed =>
-      have correct := readback.linearRoot_correct hermitian
-      rw [observed] at correct
+      have focused : readback.context.focus.part.polynomial.eval exactRoot.point = 0 := by
+        rw [readback.focus_eq]
+        exact exactRoot.root
+      have vanished : (atParameter piece.entries ⟨t, 0⟩).eval exactRoot.point = 0 := by
+        rw [← Basic.DensePolynomial.eval_normalize (atParameter piece.entries ⟨t, 0⟩) exactRoot.point,
+          Gaussian.Factorization.Identity.eval_factorization
+            (readback.context.focusFactorization preprocessing.decomposition rfl),
+          focused, zero_mul]
       have evaluated := Horner.polynomialEval_exact (atParameter piece.entries ⟨t, 0⟩) exactRoot.point
-      rw [correct.2] at evaluated
+      rw [vanished] at evaluated
       exact evaluated
   | higher boxes degree observed index =>
       exact readback.higherRoot_source_zero boxes degree observed index
@@ -343,7 +284,6 @@ def readbacks_equivalent {n : Nat} {firstPiece secondPiece : RawPiece n}
     exact CertifiedName.equivalent_initial ⟨boxed.entry.part.squarefree, degree⟩
       (first.higherRoot boxes degree observed index) (second.higherRoot boxes degree observed index) rfl
 
-
 end FactorRoot
 
 set_option genInjectivity false in
@@ -364,72 +304,7 @@ structure LocatedRoot {n : Nat} {piece : RawPiece n} {t : Rational}
 
 constructive_injectivity LocatedRoot
 
-set_option genInjectivity false in
-/-- A returned factor index and the original degree index of one of its roots. -/
-structure RootIndex (factors : List FTA.Multiplicity.Basic.BoxFactor) where
-  /-- The original returned factor-list position. -/
-  factor : Fin factors.length
-  /-- The degree index in that same returned factor. -/
-  root : Fin (factors.get factor).entry.part.polynomial.natDegree
-
-constructive_injectivity RootIndex
-
 namespace RootIndex
-
-/-- Enumerate every returned factor and every original degree index in their displayed order. -/
-@[expose] def enumerate (factors : List FTA.Multiplicity.Basic.BoxFactor) : List (RootIndex factors) :=
-  (List.ofFn fun factor : Fin factors.length => factor).flatMap fun factor =>
-    List.ofFn fun root : Fin (factors.get factor).entry.part.polynomial.natDegree => ⟨factor, root⟩
-
-/-- Every original returned factor/degree index occurs in the nested enumeration. -/
-theorem mem_enumerate {factors : List FTA.Multiplicity.Basic.BoxFactor} (index : RootIndex factors) :
-    index ∈ enumerate factors := by
-  cases index with
-  | mk factor root =>
-    apply Purelib.Data.List.Flatten.mem_flatMap.mpr
-    exact ⟨factor, OfFn.Basic.mem_ofFn.mpr ⟨factor, rfl⟩,
-      OfFn.Basic.mem_ofFn.mpr ⟨root, rfl⟩⟩
-
-private theorem rows_nodup {factors : List FTA.Multiplicity.Basic.BoxFactor}
-    (indices : List (Fin factors.length)) (unique : indices.Nodup) :
-    (indices.flatMap fun factor =>
-      List.ofFn fun root : Fin (factors.get factor).entry.part.polynomial.natDegree =>
-        (⟨factor, root⟩ : RootIndex factors)).Nodup := by
-  induction indices with
-  | nil => exact List.Pairwise.nil
-  | cons head tail previous =>
-    obtain ⟨fresh, tailUnique⟩ := List.pairwise_cons.mp unique
-    change (List.ofFn (fun root : Fin (factors.get head).entry.part.polynomial.natDegree =>
-      (⟨head, root⟩ : RootIndex factors)) ++ tail.flatMap (fun factor =>
-        List.ofFn fun root : Fin (factors.get factor).entry.part.polynomial.natDegree =>
-          (⟨factor, root⟩ : RootIndex factors))).Nodup
-    refine Purelib.Data.List.Nodup.nodup_append ?_ (previous tailUnique) ?_
-    · apply Purelib.Data.List.OfFn.Nodup.nodup_ofFn_of_injective
-      intro first second equal
-      apply Fin.ext
-      exact congrArg (fun index : RootIndex factors => index.root.val) equal
-    · intro first firstMember second secondMember equal
-      obtain ⟨_, firstEq⟩ := OfFn.Basic.mem_ofFn.mp firstMember
-      obtain ⟨factor, factorMember, rootMember⟩ := Purelib.Data.List.Flatten.mem_flatMap.mp secondMember
-      obtain ⟨_, secondEq⟩ := OfFn.Basic.mem_ofFn.mp rootMember
-      have left : first.factor = head := (congrArg RootIndex.factor firstEq).symm
-      have right : second.factor = factor := (congrArg RootIndex.factor secondEq).symm
-      exact fresh factor factorMember (left.symm.trans ((congrArg RootIndex.factor equal).trans right))
-
-/-- The nested returned-index enumeration contains no repeated original index. -/
-theorem enumerate_nodup (factors : List FTA.Multiplicity.Basic.BoxFactor) :
-    (enumerate factors).Nodup := by
-  apply rows_nodup
-  exact Purelib.Data.List.OfFn.Nodup.nodup_ofFn_of_injective (fun _ _ equal => equal)
-
-/-- Read the actual returned factor root at the retained pair of indices. -/
-@[expose] def factorRoot {factors : List FTA.Multiplicity.Basic.BoxFactor} (index : RootIndex factors) :
-    FactorRoot (factors.get index.factor) := FactorRoot.ofFin _ index.root
-
-/-- Reconstructing an index from a returned root reads that same root. -/
-theorem factorRoot_ofRoot {factors : List FTA.Multiplicity.Basic.BoxFactor}
-    (factor : Fin factors.length) (root : FactorRoot (factors.get factor)) :
-    (RootIndex.mk factor root.toFin).factorRoot = root := FactorRoot.ofFin_toFin root
 
 /-- Read the same cached original root channel at the retained pair of indices. -/
 def name {n : Nat} {piece : RawPiece n} {t : Rational}
@@ -468,13 +343,13 @@ def readbacks_equivalent {n : Nat} {firstPiece secondPiece : RawPiece n} {firstT
   index.factorRoot.readbacks_equivalent (first.get index.factor) (second.get index.factor)
 
 /-- The original characteristic polynomial vanishes at this same cached index. -/
-def source_zero {n : Nat} {piece : RawPiece n} {t : Rational} (hermitian : CoefficientHermitian piece)
+def source_zero {n : Nat} {piece : RawPiece n} {t : Rational}
     {preprocessing : Compute.PositivePreprocessing (atParameter piece.entries ⟨t, 0⟩)}
     {factors : List FTA.Multiplicity.Basic.BoxFactor} (readbacks : FactorReadbacks piece t preprocessing factors)
     (index : RootIndex factors) :
     Equivalence.NamedEquivalent (Horner.polynomialEval (atParameter piece.entries ⟨t, 0⟩)
       (index.coherent readbacks)).name (CoherentNamed.Coherence.exact 0).name :=
-  index.factorRoot.source_zero hermitian (readbacks.get index.factor)
+  index.factorRoot.source_zero (readbacks.get index.factor)
 
 /-- Read the real-projected geometric approximation of this cached index. -/
 def realApproximation {n : Nat} {piece : RawPiece n} {t : Rational}
@@ -552,7 +427,7 @@ theorem crossFactor_not_equivalent {n : Nat} {piece : RawPiece n} {t : Rational}
     (Equivalence.Equivalent.symm (Equivalence.Equivalent.toNamed_sampling firstApprox))
     (Equivalence.Equivalent.trans names (Equivalence.Equivalent.toNamed_sampling secondApprox))
   let comparison := numeric.compare bound.leftIndex bound.rightIndex bound.gap bound.positive
-  have lower := bound.lower (by decide) comparison.leftIndex comparison.rightIndex
+  have lower := bound.lower (by intro h; cases h) comparison.leftIndex comparison.rightIndex
     comparison.left_ge comparison.right_ge
   have upper := comparison.close (Nat.le_refl comparison.leftIndex) (Nat.le_refl comparison.rightIndex)
   exact not_lt_of_ge lower upper
@@ -611,81 +486,6 @@ theorem eq_of_common_source {n : Nat} {piece : RawPiece n} {t : Rational}
           cases equal
           exact sameFactor rfl
         exact (not_equivalent readbacks pairwise _ _ different (left.symm.trans right)).elim
-
-/-- The original factor multiplicity attached to this actual root occurrence. -/
-@[expose] def multiplicity {factors : List FTA.Multiplicity.Basic.BoxFactor} (index : RootIndex factors) : Nat :=
-  (factors.get index.factor).entry.multiplicity
-
-/-- Every retained root occurrence has positive original factor multiplicity. -/
-theorem multiplicity_positive {factors : List FTA.Multiplicity.Basic.BoxFactor} (index : RootIndex factors) :
-    0 < index.multiplicity := (factors.get index.factor).entry.multiplicityPositive
-
-private theorem constant_sum (count weight : Nat) :
-    (List.ofFn (fun _ : Fin count => weight)).foldr Nat.add 0 = weight * count := by
-  induction count with
-  | zero => rfl
-  | succ count previous =>
-    rw [OfFn.Basic.ofFn_succ]
-    change weight + (List.ofFn (fun _ : Fin count => weight)).foldr Nat.add 0 = weight * (count + 1)
-    rw [previous, Nat.mul_succ, Nat.add_comm]
-
-private theorem row_weight (factors : List FTA.Multiplicity.Basic.BoxFactor) (factor : Fin factors.length) :
-    ((List.ofFn fun root : Fin (factors.get factor).entry.part.polynomial.natDegree =>
-      (⟨factor, root⟩ : RootIndex factors)).map multiplicity).foldr Nat.add 0 =
-      (factors.get factor).entry.multiplicity * (factors.get factor).entry.part.polynomial.natDegree := by
-  rw [OfFn.Basic.map_ofFn]
-  change (List.ofFn (fun _ : Fin (factors.get factor).entry.part.polynomial.natDegree =>
-    (factors.get factor).entry.multiplicity)).foldr Nat.add 0 = _
-  exact constant_sum _ _
-
-private theorem rows_weight {factors : List FTA.Multiplicity.Basic.BoxFactor}
-    (indices : List (Fin factors.length)) :
-    (((indices.flatMap fun factor =>
-      List.ofFn fun root : Fin (factors.get factor).entry.part.polynomial.natDegree =>
-        (⟨factor, root⟩ : RootIndex factors)).map multiplicity).foldr Nat.add 0) =
-      (indices.map fun factor => (factors.get factor).entry.multiplicity *
-        (factors.get factor).entry.part.polynomial.natDegree).foldr Nat.add 0 := by
-  induction indices with
-  | nil => rfl
-  | cons head tail previous =>
-    change ((List.ofFn (fun root : Fin (factors.get head).entry.part.polynomial.natDegree =>
-      (⟨head, root⟩ : RootIndex factors)) ++ tail.flatMap (fun factor =>
-        List.ofFn fun root : Fin (factors.get factor).entry.part.polynomial.natDegree =>
-          (⟨factor, root⟩ : RootIndex factors))).map multiplicity).foldr Nat.add 0 = _
-    rw [Purelib.Data.List.Map.map_append, Purelib.Data.List.Fold.foldr_add_append, row_weight, previous]
-    rfl
-
-private theorem factor_weights (factors : List FTA.Multiplicity.Basic.BoxFactor) :
-    (factors.map fun boxed => boxed.entry.multiplicity * boxed.entry.part.polynomial.natDegree).foldr Nat.add 0 =
-      weightedOwnerCount factors := by
-  induction factors with
-  | nil => rfl
-  | cons head tail previous =>
-    change head.entry.multiplicity * head.entry.part.polynomial.natDegree +
-      (tail.map fun boxed => boxed.entry.multiplicity * boxed.entry.part.polynomial.natDegree).foldr Nat.add 0 =
-      head.entry.multiplicity * ownerCount head + weightedOwnerCount tail
-    rw [previous, ownerCount_eq_degree]
-
-/-- Summing the original multiplicity at each returned root index equals the retained owner count. -/
-theorem enumerate_weighted (factors : List FTA.Multiplicity.Basic.BoxFactor) :
-    ((enumerate factors).map multiplicity).foldr Nat.add 0 = weightedOwnerCount factors := by
-  unfold enumerate
-  rw [rows_weight, OfFn.Basic.map_ofFn]
-  have entries : List.ofFn (fun factor : Fin factors.length => factors.get factor) = factors :=
-    OfFn.Basic.ofFn_getElem factors
-  have table : List.ofFn (fun factor : Fin factors.length =>
-      (factors.get factor).entry.multiplicity * (factors.get factor).entry.part.polynomial.natDegree) =
-      factors.map (fun boxed => boxed.entry.multiplicity * boxed.entry.part.polynomial.natDegree) := by
-    calc
-      _ = (List.ofFn (fun factor : Fin factors.length => factors.get factor)).map
-          (fun boxed => boxed.entry.multiplicity * boxed.entry.part.polynomial.natDegree) :=
-        OfFn.Basic.map_ofFn.symm
-      _ = _ := congrArg (List.map (fun boxed : FTA.Multiplicity.Basic.BoxFactor =>
-        boxed.entry.multiplicity * boxed.entry.part.polynomial.natDegree)) entries
-  change (List.ofFn (fun factor : Fin factors.length =>
-    (factors.get factor).entry.multiplicity * (factors.get factor).entry.part.polynomial.natDegree)).foldr
-      Nat.add 0 = _
-  rw [table, factor_weights]
 
 /-- An actual positive isolation enumerates the matrix dimension with original multiplicities. -/
 theorem isolate_enumerate_weighted {n : Nat} (piece : RawPiece n) (t : Rational)

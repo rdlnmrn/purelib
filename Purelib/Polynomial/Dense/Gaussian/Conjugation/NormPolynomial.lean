@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Polynomial.Dense.Gaussian.Conjugation
+public import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Polynomial.Dense.Rational.Map.Gaussian
 import Purelib.Polynomial.Dense.Gaussian.Extensionality
 import Purelib.Polynomial.Dense.Multiplication.Basic
@@ -118,6 +119,21 @@ theorem gaussianPolynomial_rationalNormPolynomial (polynomial : CoefficientPolyn
     Dense.Rational.Map.Gaussian.gaussianPolynomial (rationalNormPolynomial polynomial) =
       normPolynomial polynomial :=
   gaussianPolynomial_rationalPart (normPolynomial polynomial) (normPolynomial_conjugate polynomial)
+
+/-- On the rational real axis the norm polynomial evaluates to the original Gaussian squared norm. -/
+theorem eval_rationalNormPolynomial (p : CoefficientPolynomial) (t : Rational) :
+    (rationalNormPolynomial p).eval t = Norm.Basic.normSq (p.eval ⟨t, 0⟩) := by
+  have evaluated := Dense.Rational.Map.Gaussian.eval_gaussianPolynomial (rationalNormPolynomial p) t
+  rw [gaussianPolynomial_rationalNormPolynomial, normPolynomial, DensePolynomial.eval_mul] at evaluated
+  have fixed : Basic.conj (⟨t, 0⟩ : Canonical) = ⟨t, 0⟩ := Canonical.ext rfl neg_zero
+  have mapped := eval p (⟨t, 0⟩ : Canonical)
+  rw [fixed] at mapped
+  change p.eval ⟨t, 0⟩ * (conjugate p).eval ⟨t, 0⟩ = (⟨(rationalNormPolynomial p).eval t, 0⟩ : Canonical)
+    at evaluated
+  rw [mapped] at evaluated
+  change p.eval ⟨t, 0⟩ * (p.eval ⟨t, 0⟩).conj = _ at evaluated
+  rw [Canonical.mul_conj] at evaluated
+  exact (congrArg Canonical.re evaluated).symm.trans (Norm.Basic.normSq_eq_canonical _).symm
 
 /-- Return the exact rational table directly when conjugation-fixed, or its conjugate product otherwise. -/
 @[expose] def realOrNormPolynomial (polynomial : CoefficientPolynomial) :

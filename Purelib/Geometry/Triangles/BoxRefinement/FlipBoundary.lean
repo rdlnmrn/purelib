@@ -4,6 +4,7 @@ public import Purelib.Geometry.Triangles.BoxRefinement
 import Purelib.Geometry.Triangles.BoxRefinement.StrictCrossing.Reversal
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Boundaries of a diagonal flip -/
 
@@ -21,7 +22,7 @@ open Purelib.Geometry.Plane.Point.Vector (displacement)
 open Purelib.Geometry.Plane.Point.Determinant (positionDeterminant)
 open Purelib.Geometry.Triangles.Crossing.Chain (point)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea coordinateTriangleArea_cyclic)
 
 /-- A point is strictly inside one original face or lies on the original diagonal.
 
@@ -119,12 +120,9 @@ theorem DiagonalCrossing.first_new_avoids_second_old_edge {a b c d : Canonical}
 
 /-- Swap the final two vertices while retaining the original strict point. -/
 def swapLast {a b c : Point Rational} (inside : InteriorPoint a b c) : InteriorPoint a c b where
-  firstWeight := inside.firstWeight
-  secondWeight := inside.thirdWeight
-  thirdWeight := inside.secondWeight
-  firstPositive := inside.firstPositive
-  secondPositive := inside.thirdPositive
-  thirdPositive := inside.secondPositive
+  firstEntry := inside.firstEntry
+  secondEntry := inside.thirdEntry
+  thirdEntry := inside.secondEntry
   normalized := by
     calc
       _ = inside.firstWeight + inside.secondWeight + inside.thirdWeight := by ring1
@@ -347,10 +345,11 @@ def DiagonalCrossing.classifyFirstNew {a b c d : Canonical}
 /-- Reverse the first retained diagonal while keeping its crossing coordinate. -/
 private def reverseFirst {a b c d : Canonical} (crossing : DiagonalCrossing a b c d) :
     DiagonalCrossing c b a d :=
-  ⟨crossing.crossing, 1 - crossing.firstTime, crossing.secondTime,
-    Arithmetic.sub_nonneg_direct crossing.firstUpper, reverseUpper crossing.firstTime crossing.firstLower,
-    crossing.secondLower, crossing.secondUpper,
-    (reverseReading crossing.firstTime crossing.first_eq.symm).symm, crossing.second_eq⟩
+  ⟨crossing.crossing,
+    ⟨1 - crossing.firstTime, Arithmetic.sub_nonneg_direct crossing.firstUpper,
+      reverseUpper crossing.firstTime crossing.firstLower,
+      reverseReading crossing.firstTime crossing.first_eq.symm⟩,
+    crossing.second⟩
 
 /-- Classify a strict point of the second new face against the original faces and diagonal.
 
@@ -421,8 +420,8 @@ theorem DiagonalCrossing.second_new_first_old_area_ne_zero {a b c d : Canonical}
     (cyclicNonzero nonzero) inside.rotate old.rotate.rotate reading
   intro zero
   apply rotated
-  rw [Purelib.Integration.Energy.AffineTriangle.coordinateTriangleArea_cyclic b c a,
-    Purelib.Integration.Energy.AffineTriangle.coordinateTriangleArea_cyclic a b c]
+  rw [coordinateTriangleArea_cyclic b c a,
+    coordinateTriangleArea_cyclic a b c]
   exact zero
 
 /-- A strict second-new-face point and an old second-face interior witness force nonzero old area. -/
@@ -437,7 +436,7 @@ theorem DiagonalCrossing.second_new_second_old_area_ne_zero {a b c d : Canonical
     (cyclicNonzero nonzero) inside.rotate old.rotate reading
   intro zero
   apply rotated
-  rw [Purelib.Integration.Energy.AffineTriangle.coordinateTriangleArea_cyclic a c d]
+  rw [coordinateTriangleArea_cyclic a c d]
   exact zero
 
 /-- Decide equality of a face and three displayed coordinates componentwise. -/

@@ -36,16 +36,21 @@ open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian Po
 
 open Purelib.Data.Gaussian.Basic.Canonical
 
+section
+
+variable
+  {polynomial numerator leftCoefficient rightCoefficient : Polynomial}
+  {leftBox rightBox : Box} {clearance : RegionClearance polynomial leftBox}
+  (bounds : PrimitiveOverlapBounds clearance numerator) {left : Model polynomial leftBox}
+  {right : Model polynomial rightBox}
+
 set_option genInjectivity false in
 open Purelib.Data in
 /-- Cached slope and drift bounds for two anchored primitives on a common model edge.
 
 The coefficient identities link both primitives to the same numerator and their inverse-root models. The retained scalar
 bounds apply throughout the edge independently of any subdivision. -/
-structure PrimitiveEdgeControl {polynomial numerator leftCoefficient rightCoefficient : Polynomial}
-    {leftBox rightBox : Box} {clearance : RegionClearance polynomial leftBox}
-    (bounds : PrimitiveOverlapBounds clearance numerator) {left : Model polynomial leftBox} {right : Model polynomial
-      rightBox}
+structure PrimitiveEdgeControl
     {start finish : Gaussian} (edge : EdgeTransition left right start finish)
     (leftPrimitive : DensePrimitive leftCoefficient leftBox) (rightPrimitive : DensePrimitive rightCoefficient rightBox)
     (anchor : PrimitiveEdgeAnchor edge leftPrimitive.value rightPrimitive.value) where
@@ -59,6 +64,8 @@ structure PrimitiveEdgeControl {polynomial numerator leftCoefficient rightCoeffi
   /-- The cached discrepancy bound for the two aligned primitives. -/ drift : Rat.Fraction.Rational
   /-- The drift retains twelve times the summed model errors, coefficient bound and squared edge length. -/ drift_eq :
     drift = 12 * (left.bound + right.bound) * (bounds.numeratorUpper * bounds.inverseUpper) * normSq (finish - start)
+
+end
 
 constructive_injectivity PrimitiveEdgeControl
 

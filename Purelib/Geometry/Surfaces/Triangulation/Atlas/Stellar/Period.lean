@@ -2,6 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar.Period.Reading
 public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar.Period.Seams
+import Purelib.Data.Vector.Dependent.Parallel
 
 /-! # Bounded signed period checking on the original compatible chart mesh -/
 
@@ -54,7 +55,7 @@ Both paths certify the same literal pullback of the original target field.
   ⟨face, DependentVector.ofFn original, by
     intro edge
     rw [DependentVector.ofFn_get]
-    rfl, DependentVector.ofFn checks⟩
+    rfl, DependentVector.ofFnParallelWith 12 checks⟩
 
 /-- Retain the actual prepared face rows and check the original metric overlaps with the default producer. -/
 @[noinline] public def prepareAtlasPeriodFromFaces (mesh : Mesh original charts vertices faces) {depth : Nat}

@@ -1,5 +1,8 @@
 module
 
+import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
+import Purelib.Curves.Legendre.Degeneration.Frame
+
 import Purelib.Curves.Legendre.Degeneration
 import Purelib.Curves.Legendre.Degeneration.Coordinates
 import Purelib.Curves.Legendre.Degeneration.Conic
@@ -112,16 +115,17 @@ example : Degeneration.smoothing 1 (⟨9 / 8, 1 / 8⟩ : Canonical) = (⟨0, 1 /
 example (site : Fin 2) (parameter point : Canonical) (inside : (Degeneration.spatialBox site).Contains point)
     (source : Owner ((Paths.polynomial parameter).eval point)) :
     let actual := Degeneration.Coordinates.build site parameter point inside source
-    actual.sourceOwner = source ∧ actual.unitOwner = Degeneration.UnitRoot.owner site point inside :=
+    actual.sourceOwner = source ∧ actual.channels.unitOwner = Degeneration.UnitRoot.owner site point inside :=
   ⟨(Degeneration.Coordinates.build site parameter point inside source).sourceOwner_eq,
-    (Degeneration.Coordinates.build site parameter point inside source).unitOwner_eq⟩
+    (Degeneration.Coordinates.build site parameter point inside source).channels.unitOwner_eq⟩
 
 /-- Original cubic and cofactor owners internally construct conic coordinates with the computed smoothing product. -/
 example (site : Fin 2) (parameter point : Canonical) (inside : (Degeneration.spatialBox site).Contains point)
     (source : Owner ((Paths.polynomial parameter).eval point)) :
     let actual := Degeneration.Coordinates.build site parameter point inside source
-    NamedEquivalent (actual.plus.mul actual.minus).name (Named.exact (Degeneration.smoothing site parameter)) :=
-  (Degeneration.Coordinates.build site parameter point inside source).product
+    NamedEquivalent (actual.channels.plus.mul actual.channels.minus).name
+      (Named.exact (Degeneration.smoothing site parameter)) :=
+  (Degeneration.Coordinates.build site parameter point inside source).channels.product
 
 /-- A transported cofactor and its independent endpoint reading give agreeing actual normalized ordinate programs. -/
 example {site : Fin 2} (parameter first last : Canonical)
@@ -132,7 +136,7 @@ example {site : Fin 2} (parameter first last : Canonical)
     let transported := Degeneration.Coordinates.ofOwners site parameter last source traced.finishOwner
     let independent := Degeneration.Coordinates.build site parameter last
       (Degeneration.UnitRoot.PreparedTransport.path_finish_inside path within inside) source
-    NamedEquivalent transported.ordinate.name independent.ordinate.name :=
+    NamedEquivalent transported.channels.ordinate.name independent.channels.ordinate.name :=
   Degeneration.Coordinates.path_ordinate_agrees path within inside traced source
     (Degeneration.Coordinates.ofOwners site parameter last source traced.finishOwner)
     (Degeneration.Coordinates.build site parameter last

@@ -281,39 +281,95 @@ namespace Evaluation
 
 set_option genInjectivity false in
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonRibbonFamily.CommonRibbonRequest.Evaluation in
+/-- Specification equalities and paid area accuracy for paired complete source and cap paths. -/
+structure PairedPathsLaws (evaluated : Evaluation request sample otherSample source otherSource depth)
+    (sourcePath : SourcePath evaluated) (capPath : List PrimitivePoint)
+    (capSummary : Summary capPath) (origins chord correction : Canonical) : Prop where
+  /-- The cap path is the exact dyadic increment list at the combined retained depth. -/
+  capPath_eq :
+    capPath = DyadicPairedPrimitivePaths.increments
+      (capValues (parent := parent) sample otherSample) (common.depth + depth) 0 1
+  /-- The origin cache is the exact finite sum over the original ordered evaluated entries. -/
+  origins_eq : origins = gaussianSum (evaluated.entries.map Entry.capOriginTerm)
+  /-- The chord is exactly the edge area of the retained cap endpoints. -/
+  chord_eq :
+    chord = edgeArea (capValues (parent := parent) sample otherSample 0)
+      (capValues (parent := parent) sample otherSample 1)
+  /-- The retained cap summary area equals the evaluated cap area plus all origins minus its actual endpoint chord. -/
+  capArea_eq : capSummary.areaValue = evaluated.capArea + origins - chord
+  /-- The correction combines the retained source correction with exact origin and chord terms. -/
+  correction_eq : correction = sourcePath.correction - origins + chord
+  /-- The actual complete source and cap areas, after the retained correction, satisfy the original target. -/
+  accurate :
+    Data.Gaussian.Norm.Basic.normSq
+      (sourcePath.summary.areaValue - capSummary.areaValue - correction) < target
+
+set_option genInjectivity false in
+open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonRibbonFamily.CommonRibbonRequest.Evaluation in
 /-- Both complete increment paths, with shared-sign cap readback and the remaining exact correction. No endpoint
 discrepancy is silently discarded. -/
 structure PairedPaths (evaluated : Evaluation request sample otherSample source otherSource depth)
   where
-  /-- The retained complete original source increment path and its exact correction. -/ sourcePath :
-    SourcePath evaluated
-  /-- The cached complete paired cap increment path on the original common cover. -/ capPath : List
-    PrimitivePoint
-  /-- The cap path is the exact dyadic increment list at the combined retained depth. -/ capPath_eq : capPath =
-    DyadicPairedPrimitivePaths.increments
-    (capValues (parent := parent)
-    sample otherSample)
-    (common.depth + depth) 0 1
-  /-- The cached summary of this exact paired cap path. -/ capSummary : Summary capPath
-  /-- The cached sum of every actual retained cap-origin correction. -/ origins : Canonical
-  /-- The origin cache is the exact finite sum over the original ordered evaluated entries. -/ origins_eq : origins =
-    gaussianSum (evaluated.entries.map
-    Entry.capOriginTerm)
-  /-- The cached bilinear chord joining the actual first and last cap readings. -/ chord : Canonical
-  /-- The chord is exactly the edge area of the retained cap endpoints. -/ chord_eq : chord = edgeArea
-    (capValues (parent := parent)
-    sample otherSample 0) (capValues
-    (parent := parent) sample otherSample 1)
-  /-- The retained cap summary area equals the evaluated cap area plus all origins minus its actual endpoint chord. -/
-    capArea_eq : capSummary.areaValue = evaluated.capArea + origins - chord
-  /-- The cached complete source-to-cap area correction. -/ correction : Canonical
-  /-- The correction combines the retained source correction with exact origin and chord terms. -/ correction_eq :
-    correction = sourcePath.correction - origins + chord
-  /-- The actual complete source and cap areas, after the retained correction, satisfy the original target. -/ accurate
-    : Data.Gaussian.Norm.Basic.normSq
-    (sourcePath.summary.areaValue - capSummary.areaValue - correction) < target
+  /-- The retained complete original source increment path and its exact correction. -/
+  sourcePath : SourcePath evaluated
+  /-- The cached complete paired cap increment path on the original common cover. -/
+  capPath : List PrimitivePoint
+  /-- The cached summary of this exact paired cap path. -/
+  capSummary : Summary capPath
+  /-- The cached sum of every actual retained cap-origin correction. -/
+  origins : Canonical
+  /-- The cached bilinear chord joining the actual first and last cap readings. -/
+  chord : Canonical
+  /-- The cached complete source-to-cap area correction. -/
+  correction : Canonical
+  /-- Specification equalities and paid area accuracy for the paired complete paths. -/
+  laws : PairedPathsLaws evaluated sourcePath capPath capSummary origins chord correction
 
 constructive_injectivity PairedPaths
+
+namespace PairedPaths
+
+/-- The cap path is the exact dyadic increment list at the combined retained depth. -/
+theorem capPath_eq {evaluated : Evaluation request sample otherSample source otherSource depth}
+    (paths : PairedPaths evaluated) :
+    paths.capPath = DyadicPairedPrimitivePaths.increments
+      (capValues (parent := parent) sample otherSample) (common.depth + depth) 0 1 :=
+  paths.laws.capPath_eq
+
+/-- The origin cache is the exact finite sum over the original ordered evaluated entries. -/
+theorem origins_eq {evaluated : Evaluation request sample otherSample source otherSource depth}
+    (paths : PairedPaths evaluated) :
+    paths.origins = gaussianSum (evaluated.entries.map Entry.capOriginTerm) :=
+  paths.laws.origins_eq
+
+/-- The chord is exactly the edge area of the retained cap endpoints. -/
+theorem chord_eq {evaluated : Evaluation request sample otherSample source otherSource depth}
+    (paths : PairedPaths evaluated) :
+    paths.chord = edgeArea (capValues (parent := parent) sample otherSample 0)
+      (capValues (parent := parent) sample otherSample 1) :=
+  paths.laws.chord_eq
+
+/-- The retained cap summary area equals the evaluated cap area plus all origins minus its actual endpoint chord. -/
+theorem capArea_eq {evaluated : Evaluation request sample otherSample source otherSource depth}
+    (paths : PairedPaths evaluated) :
+    paths.capSummary.areaValue = evaluated.capArea + paths.origins - paths.chord :=
+  paths.laws.capArea_eq
+
+/-- The correction combines the retained source correction with exact origin and chord terms. -/
+theorem correction_eq {evaluated : Evaluation request sample otherSample source otherSource depth}
+    (paths : PairedPaths evaluated) :
+    paths.correction = paths.sourcePath.correction - paths.origins + paths.chord :=
+  paths.laws.correction_eq
+
+/-- The actual complete source and cap areas, after the retained correction, satisfy the original target. -/
+theorem accurate {evaluated : Evaluation request sample otherSample source otherSource depth}
+    (paths : PairedPaths evaluated) :
+    Data.Gaussian.Norm.Basic.normSq
+      (paths.sourcePath.summary.areaValue - paths.capSummary.areaValue - paths.correction) <
+        target :=
+  paths.laws.accurate
+
+end PairedPaths
 
 /-- Cache both complete increment paths and every actual origin and endpoint correction, preserving the original paired
 area payment. -/
@@ -333,8 +389,21 @@ def pairedPaths (evaluated : Evaluation request sample otherSample source otherS
     rw [summary.area_eq, DyadicPairedPrimitivePaths.increments_area, ← evaluated.cap_area_unanchored later]
   have equal : sourcePath.summary.areaValue - summary.areaValue - (sourcePath.correction - origins + chord) =
       sourcePath.summary.areaValue - evaluated.capArea - sourcePath.correction := by rw [area]; ring1
-  exact ⟨sourcePath, path, rfl, summary, origins, rfl, chord, rfl, area, sourcePath.correction - origins + chord, rfl,
-    (congrArg Data.Gaussian.Norm.Basic.normSq equal).trans_lt sourcePath.accurate⟩
+  exact
+    { sourcePath
+      capPath := path
+      capSummary := summary
+      origins
+      chord
+      correction := sourcePath.correction - origins + chord
+      laws := by
+        exact
+          { capPath_eq := rfl
+            origins_eq := rfl
+            chord_eq := rfl
+            capArea_eq := area
+            correction_eq := rfl
+            accurate := (congrArg Data.Gaussian.Norm.Basic.normSq equal).trans_lt sourcePath.accurate } }
 
 end Evaluation
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonRibbonFamily.CommonRibbonRequest

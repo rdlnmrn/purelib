@@ -78,17 +78,20 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourUpp
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.WeightedBoundaryRequests
 public import Purelib.Curves.Hyperelliptic.Conventions
 public import Purelib.Curves.Hyperelliptic.Family
-public import Purelib.Curves.Hyperelliptic.GaussManin.Agreement
 public import Purelib.Curves.Hyperelliptic.GaussManin.Connection
 public import Purelib.Curves.Hyperelliptic.GaussManin.Transport
 public import Purelib.Curves.Hyperelliptic.PicardLefschetz
-public import Purelib.Curves.Hyperelliptic.Preparation.PreparedPath
 public import Purelib.Curves.Hyperelliptic.Periods.MixedOrderedBilinear
 public import Purelib.Curves.Hyperelliptic.Periods.Normalization.CurveOrderedDeterminantRequest
 public import Purelib.Curves.Hyperelliptic.Periods.Normalization.ZeroTail
 
 /-!
-# Hyperelliptic curve constructions
+# Hyperelliptic curve constructions (`m = 2` specialization)
 
-Public subject entry point for the existing hyperelliptic curve constructions.
+Public subject entry point for `m = 2` hyperelliptic curve constructions.
+`HyperellipticCurve genus` is a specialization of `Superelliptic.Curve 2`;
+this tree owns `m = 2`-specific structure (the hyperelliptic involution,
+odd/even cellular symplectic homology, Legendre/Picard–Lefschetz/Gauss–Manin
+transport, and the `PeriodTheorem` contract), while new general curve-level
+constructions target `Purelib.Curves.Superelliptic`.
 -/

@@ -8,7 +8,6 @@ public import Purelib.Riemann.Branches.SquareRootSheets
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Polynomial.Dense.Evaluation
 
 open Purelib

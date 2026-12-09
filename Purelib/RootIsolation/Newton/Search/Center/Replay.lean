@@ -51,6 +51,8 @@ the original clearance constructors. No alternative owner is substituted.
 
 namespace Purelib.RootIsolation.Newton.Search.Center.Replay
 
+open Clearance.Box.Line.Basic (VerticalLineClearance HorizontalLineClearance)
+
 variable {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box} {degreeBound
   : Nat}
   (elimination : Elimination.Axis.Certificate.AxisSafeCuts.AxisEliminationCertificate p degreeBound)
@@ -153,33 +155,73 @@ def prepare : Preparation
     exact dite_eq_right positive)
 
 set_option genInjectivity false in
+/-- Provider-equality laws for `Lines`. -/
+structure LinesLaws (pending : Pending elimination current epsilon center)
+    (left : VerticalLineClearance p ambient pending.band.box.xLower)
+    (right : VerticalLineClearance p ambient pending.band.box.xUpper)
+    (bottom : HorizontalLineClearance p ambient pending.band.box.yLower)
+    (top : HorizontalLineClearance p ambient pending.band.box.yUpper) : Prop where
+  /-- The cached left clearance equals the original provider's result. -/
+  left_eq : left = clearances.vertical ambient pending.band.box.xLower (by
+    rw [pending.band_eq]; exact Elimination.Axis.Band.selectedBand_left_nonzero elimination center pending.positive)
+  /-- The cached right clearance equals the original provider's result. -/
+  right_eq : right = clearances.vertical ambient pending.band.box.xUpper (by
+    rw [pending.band_eq]; exact Elimination.Axis.Band.selectedBand_right_nonzero elimination center pending.positive)
+  /-- The cached bottom clearance equals the original provider's result. -/
+  bottom_eq : bottom = clearances.horizontal ambient pending.band.box.yLower (by
+    rw [pending.band_eq]; exact Elimination.Axis.Band.selectedBand_bottom_nonzero elimination center pending.positive)
+  /-- The cached top clearance equals the original provider's result. -/
+  top_eq : top = clearances.horizontal ambient pending.band.box.yUpper (by
+    rw [pending.band_eq]; exact Elimination.Axis.Band.selectedBand_top_nonzero elimination center pending.positive)
+
+set_option genInjectivity false in
 /-- The four cached ambient line clearances for one retained pending band.
 
 Each cache is identified with the original clearance provider at the band's exact selected coordinate. -/
-structure Lines (pending : Pending
-  elimination current epsilon center) where
-  /-- The original ambient vertical clearance at the selected left side. -/ left :
-    Clearance.Box.Line.Basic.VerticalLineClearance p ambient pending.band.box.xLower
-  /-- The original ambient vertical clearance at the selected right side. -/ right :
-    Clearance.Box.Line.Basic.VerticalLineClearance p ambient pending.band.box.xUpper
-  /-- The original ambient horizontal clearance at the selected bottom side. -/ bottom :
-    Clearance.Box.Line.Basic.HorizontalLineClearance p ambient pending.band.box.yLower
-  /-- The original ambient horizontal clearance at the selected top side. -/ top :
-    Clearance.Box.Line.Basic.HorizontalLineClearance p ambient pending.band.box.yUpper
-  /-- The cached left clearance equals the original provider's result. -/ left_eq : left = clearances.vertical ambient
-    pending.band.box.xLower (by
-      rw [pending.band_eq]; exact Elimination.Axis.Band.selectedBand_left_nonzero elimination center pending.positive)
-  /-- The cached right clearance equals the original provider's result. -/ right_eq : right = clearances.vertical
-    ambient pending.band.box.xUpper (by
-      rw [pending.band_eq]; exact Elimination.Axis.Band.selectedBand_right_nonzero elimination center pending.positive)
-  /-- The cached bottom clearance equals the original provider's result. -/ bottom_eq : bottom = clearances.horizontal
-    ambient pending.band.box.yLower (by
-      rw [pending.band_eq]; exact Elimination.Axis.Band.selectedBand_bottom_nonzero elimination center pending.positive)
-  /-- The cached top clearance equals the original provider's result. -/ top_eq : top = clearances.horizontal ambient
-    pending.band.box.yUpper (by
-      rw [pending.band_eq]; exact Elimination.Axis.Band.selectedBand_top_nonzero elimination center pending.positive)
+structure Lines (pending : Pending elimination current epsilon center) where
+  /-- The original ambient vertical clearance at the selected left side. -/
+  left : VerticalLineClearance p ambient pending.band.box.xLower
+  /-- The original ambient vertical clearance at the selected right side. -/
+  right : VerticalLineClearance p ambient pending.band.box.xUpper
+  /-- The original ambient horizontal clearance at the selected bottom side. -/
+  bottom : HorizontalLineClearance p ambient pending.band.box.yLower
+  /-- The original ambient horizontal clearance at the selected top side. -/
+  top : HorizontalLineClearance p ambient pending.band.box.yUpper
+  /-- Provider-equality laws. -/
+  laws : LinesLaws elimination current epsilon center clearances pending left right bottom top
 
 constructive_injectivity Lines
+
+/-- The cached left clearance equals the original provider's result. -/
+theorem Lines.left_eq {pending : Pending elimination current epsilon center}
+    (lines : Lines elimination current epsilon center clearances pending) :
+    lines.left = clearances.vertical ambient pending.band.box.xLower (by
+      rw [pending.band_eq]
+      exact Elimination.Axis.Band.selectedBand_left_nonzero elimination center pending.positive) :=
+  lines.laws.left_eq
+
+/-- The cached right clearance equals the original provider's result. -/
+theorem Lines.right_eq {pending : Pending elimination current epsilon center}
+    (lines : Lines elimination current epsilon center clearances pending) :
+    lines.right = clearances.vertical ambient pending.band.box.xUpper (by
+      rw [pending.band_eq]
+      exact Elimination.Axis.Band.selectedBand_right_nonzero elimination center pending.positive) :=
+  lines.laws.right_eq
+
+/-- The cached bottom clearance equals the original provider's result. -/
+theorem Lines.bottom_eq {pending : Pending elimination current epsilon center}
+    (lines : Lines elimination current epsilon center clearances pending) :
+    lines.bottom = clearances.horizontal ambient pending.band.box.yLower (by
+      rw [pending.band_eq]
+      exact Elimination.Axis.Band.selectedBand_bottom_nonzero elimination center pending.positive) :=
+  lines.laws.bottom_eq
+
+/-- The cached top clearance equals the original provider's result. -/
+theorem Lines.top_eq {pending : Pending elimination current epsilon center}
+    (lines : Lines elimination current epsilon center clearances pending) :
+    lines.top = clearances.horizontal ambient pending.band.box.yUpper (by
+      rw [pending.band_eq]; exact Elimination.Axis.Band.selectedBand_top_nonzero elimination center pending.positive) :=
+  lines.laws.top_eq
 
 /-- Finish a pending center check from its retained exact winding value.
 

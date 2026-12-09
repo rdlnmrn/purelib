@@ -21,7 +21,6 @@ public import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange
 public import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Plane.Metric.Gram
 public import Purelib.Geometry.Plane.Point.Basic
 public import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Geometry.Plane.Point.RationalMap
@@ -30,7 +29,6 @@ public import Purelib.RationalFunctions.Multivariate.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.RationalFunctions.Multivariate.Composition.Guarded
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
 import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Geometry.Triangles.Metric
 public import Purelib.Polynomial.Multivariate.Evaluation
@@ -106,21 +104,45 @@ public theorem ray_two : JacobianTriangle.ray (realization := reference.realizat
   have retained := reference.edgeVector_eq (⟨1, 2⟩ : Corner Quadrilateral.disk)
   exact retained.trans (by apply Point.ext <;> decide)
 
-/-- A private exact view couples one original side field, preparation and complete filled-boundary parent chain. -/
-@[expose] public def SideCaches (first last : Canonical) (vector : Point Rational) (lower : Rational) : Type _ :=
-  (field : Grid.Jacobian.Contraction slopeExpressions (⟨0, 0⟩ : Canonical) first last vector) ×
-  (prepared : {actual : Grid.Prepared Box.unit (field.coordinates 0) (field.coordinates 1)
-    field.horizontalBounds field.verticalBounds lower // Grid.CanonicalVertices actual}) ×
-  Grid.FilledBoundary prepared.val Normalization.unit_proper prepared.property
+set_option genInjectivity false in
+/-- An exact view couples one original side field, preparation and complete filled-boundary parent chain. -/
+public structure SideCaches (first last : Canonical) (vector : Point Rational) (lower : Rational) where
+  /-- The retained Jacobian contraction field on the unit box for this side. -/
+  field : Grid.Jacobian.Contraction slopeExpressions (⟨0, 0⟩ : Canonical) first last vector
+  /-- The retained canonical-vertex prepared grid built from that side field. -/
+  prepared : {actual : Grid.Prepared Box.unit (field.coordinates 0) (field.coordinates 1)
+    field.horizontalBounds field.verticalBounds lower // Grid.CanonicalVertices actual}
+  /-- The retained filled boundary cache built on that prepared grid. -/
+  filled : Grid.FilledBoundary prepared.val Normalization.unit_proper prepared.property
 
+/-- Package the prepared grid and filled boundary as the dependent entry pair expected by triangle banks. -/
+@[expose] public def SideCaches.entry {first last : Canonical} {vector : Point Rational} {lower : Rational}
+    (actual : SideCaches first last vector lower) :
+    (prepared : {grid : Grid.Prepared Box.unit (actual.field.coordinates 0) (actual.field.coordinates 1)
+      actual.field.horizontalBounds actual.field.verticalBounds lower // Grid.CanonicalVertices grid}) ×
+      Grid.FilledBoundary prepared.val Normalization.unit_proper prepared.property :=
+  ⟨actual.prepared, actual.filled⟩
+
+set_option genInjectivity false in
 /-- The analogous exact exterior view retains the original two ray indices and every boundary-cache parent. -/
-@[expose] public def CornerCaches (vertex : Canonical) (left right : Point Rational) (lower : Rational) : Type _ :=
-  (field : Grid.Jacobian.Corner slopeExpressions (⟨0, 0⟩ : Canonical) vertex left right) ×
-  (prepared : {actual : Grid.Prepared Box.unit (field.coordinates 0) (field.coordinates 1)
-    field.horizontalBounds field.verticalBounds lower // Grid.CanonicalVertices actual}) ×
-  Grid.FilledBoundary prepared.val Normalization.unit_proper prepared.property
+public structure CornerCaches (vertex : Canonical) (left right : Point Rational) (lower : Rational) where
+  /-- The retained Jacobian exterior-corner field on the unit box. -/
+  field : Grid.Jacobian.Corner slopeExpressions (⟨0, 0⟩ : Canonical) vertex left right
+  /-- The retained canonical-vertex prepared grid built from that corner field. -/
+  prepared : {actual : Grid.Prepared Box.unit (field.coordinates 0) (field.coordinates 1)
+    field.horizontalBounds field.verticalBounds lower // Grid.CanonicalVertices actual}
+  /-- The retained filled boundary cache built on that prepared grid. -/
+  filled : Grid.FilledBoundary prepared.val Normalization.unit_proper prepared.property
 
-/-- Reindex only genuine original side geometry and its exact scalar floor, preserving the coherent supplied tuple. -/
+/-- Package the exterior prepared grid and filled boundary as the dependent entry pair expected by triangle banks. -/
+@[expose] public def CornerCaches.entry {vertex : Canonical} {left right : Point Rational} {lower : Rational}
+    (actual : CornerCaches vertex left right lower) :
+    (prepared : {grid : Grid.Prepared Box.unit (actual.field.coordinates 0) (actual.field.coordinates 1)
+      actual.field.horizontalBounds actual.field.verticalBounds lower // Grid.CanonicalVertices grid}) ×
+      Grid.FilledBoundary prepared.val Normalization.unit_proper prepared.property :=
+  ⟨actual.prepared, actual.filled⟩
+
+/-- Reindex only genuine original side geometry and its exact scalar floor, preserving the coherent supplied cache. -/
 @[expose] public def sideView {first last newFirst newLast : Canonical} {vector newVector : Point Rational}
     {lower newLower : Rational} (actual : SideCaches first last vector lower)
     (firstSame : newFirst = first) (lastSame : newLast = last) (vectorSame : newVector = vector)
@@ -136,8 +158,8 @@ private theorem sideView_original {first last newFirst newLast : Canonical} {vec
     {lower newLower : Rational} (actual : SideCaches first last vector lower)
     (firstSame : newFirst = first) (lastSame : newLast = last) (vectorSame : newVector = vector)
     (floorSame : newLower = lower) :
-    HEq (sideView actual firstSame lastSame vectorSame floorSame).1 actual.1 ∧
-      HEq (sideView actual firstSame lastSame vectorSame floorSame).2 actual.2 := by
+    HEq (sideView actual firstSame lastSame vectorSame floorSame).field actual.field ∧
+      HEq (sideView actual firstSame lastSame vectorSame floorSame).entry actual.entry := by
   cases firstSame
   cases lastSame
   cases vectorSame
@@ -160,8 +182,8 @@ private theorem cornerView_original {vertex newVertex : Canonical} {left right n
     {lower newLower : Rational} (actual : CornerCaches vertex left right lower)
     (vertexSame : newVertex = vertex) (leftSame : newLeft = left) (rightSame : newRight = right)
     (floorSame : newLower = lower) :
-    HEq (cornerView actual vertexSame leftSame rightSame floorSame).1 actual.1 ∧
-      HEq (cornerView actual vertexSame leftSame rightSame floorSame).2 actual.2 := by
+    HEq (cornerView actual vertexSame leftSame rightSame floorSame).field actual.field ∧
+      HEq (cornerView actual vertexSame leftSame rightSame floorSame).entry actual.entry := by
   cases vertexSame
   cases leftSame
   cases rightSame
@@ -172,11 +194,11 @@ private theorem cornerView_original {vertex newVertex : Canonical} {left right n
 @[expose]
 public def firstOriginal : SideCaches (starts.get 0) (finishes.get 0) (sourceVelocities.get 0) Jacobian.floor :=
   ⟨Jacobian.contractions.get 0, Jacobian.prepared.get 0,
-    Jacobian.Cycle.fillings.get 0,
-    ⟨Jacobian.Cycle.decompositions.get 0, Jacobian.Cycle.decomposition_original 0⟩,
-    ⟨Jacobian.Cycle.codes.get 0, Jacobian.Cycle.codes_original 0⟩,
-    ⟨Jacobian.Cycle.slots.get 0, Jacobian.Cycle.slots_original 0⟩,
-    sideWhole.get 0⟩
+    ⟨Jacobian.Cycle.fillings.get 0,
+      ⟨Jacobian.Cycle.decompositions.get 0, Jacobian.Cycle.decomposition_original 0⟩,
+      ⟨Jacobian.Cycle.codes.get 0, Jacobian.Cycle.codes_original 0⟩,
+      ⟨Jacobian.Cycle.slots.get 0, Jacobian.Cycle.slots_original 0⟩,
+      sideWhole.get 0⟩⟩
 
 /-- The retained second side selector has its original true same-parent factory. -/
 public theorem second_selector : sideSlots.get 1 = Grid.boundarySlots (sideGrid 1)
@@ -188,16 +210,16 @@ public theorem second_selector : sideSlots.get 1 = Grid.boundarySlots (sideGrid 
 @[expose]
 public def secondOriginal : SideCaches (starts.get 1) (finishes.get 1) (sourceVelocities.get 1) Jacobian.floor :=
   ⟨Tangent.contractions.get 1, Tangent.prepared.get 1,
-    sideFillings.get 1, ⟨sideDecompositions.get 1, side_decomposed 1⟩,
-    ⟨sideCodes.get 1, side_codes_original 1⟩, ⟨sideSlots.get 1, second_selector⟩, sideWhole.get 1⟩
+    ⟨sideFillings.get 1, ⟨sideDecompositions.get 1, side_decomposed 1⟩,
+      ⟨sideCodes.get 1, side_codes_original 1⟩, ⟨sideSlots.get 1, second_selector⟩, sideWhole.get 1⟩⟩
 
 /-- Couple the original first exterior corner caches, including the same already retained whole-side scans. -/
 @[expose] public def cornerOriginal : CornerCaches (finishes.get 0)
     (sourceVelocities.get 0) (sourceVelocities.get 1) (Jacobian.Corner.floor 0) :=
   ⟨Jacobian.Corner.fields.get 0, Jacobian.Corner.prepared.get 0,
-    cornerFillings.get 0, ⟨cornerDecompositions.get 0, corner_decomposed 0⟩,
-    ⟨cornerCodes.get 0, corner_codes_original 0⟩,
-    ⟨cornerSlots.get 0, corner_slots_original 0⟩, cornerWhole.get 0⟩
+    ⟨cornerFillings.get 0, ⟨cornerDecompositions.get 0, corner_decomposed 0⟩,
+      ⟨cornerCodes.get 0, corner_codes_original 0⟩,
+      ⟨cornerSlots.get 0, corner_slots_original 0⟩, cornerWhole.get 0⟩⟩
 
 /-- The actual first triangle ray gives the same retained original side floor. -/
 public theorem first_floor :
@@ -262,12 +284,12 @@ public theorem exterior_floor :
 /-- Retain both original physical fields while leaving only the true diagonal side absent. -/
 public def sideSeeds : JacobianTriangle.SideSeeds (realization := reference.realization) 1
     slopeExpressions (⟨0, 0⟩ : Canonical) :=
-  .cons (some first.1) (.cons (some second.1) (.cons none .nil))
+  .cons (some first.field) (.cons (some second.field) (.cons none .nil))
 
 /-- Retain the original exterior field while leaving only the two true diagonal corners absent. -/
 public def cornerSeeds : JacobianTriangle.CornerSeeds (realization := reference.realization) 1
     slopeExpressions (⟨0, 0⟩ : Canonical) :=
-  .cons (some corner.1) (.cons none (.cons none .nil))
+  .cons (some corner.field) (.cons none (.cons none .nil))
 
 /-- The actual lower source face keeps its three original side occurrences and only one new diagonal field. -/
 @[expose] public def sides := JacobianTriangle.sides (realization := reference.realization) 1
@@ -278,19 +300,19 @@ public def cornerSeeds : JacobianTriangle.CornerSeeds (realization := reference.
   slopeExpressions (⟨0, 0⟩ : Canonical) none cornerSeeds
 
 /-- The selected side entry is literally the original retained first field after the complete-cache view. -/
-public theorem first_field : sides.get 0 = first.1 :=
+public theorem first_field : sides.get 0 = first.field :=
   (JacobianTriangle.sides_entry 1 slopeExpressions (⟨0, 0⟩ : Canonical) sideSeeds 0).trans
-    (JacobianTriangle.sideField_some 1 slopeExpressions (⟨0, 0⟩ : Canonical) 0 first.1)
+    (JacobianTriangle.sideField_some 1 slopeExpressions (⟨0, 0⟩ : Canonical) 0 first.field)
 
 /-- The selected next side entry is the complete independently retained original second field. -/
-public theorem second_field : sides.get 1 = second.1 :=
+public theorem second_field : sides.get 1 = second.field :=
   (JacobianTriangle.sides_entry 1 slopeExpressions (⟨0, 0⟩ : Canonical) sideSeeds 1).trans
-    (JacobianTriangle.sideField_some 1 slopeExpressions (⟨0, 0⟩ : Canonical) 1 second.1)
+    (JacobianTriangle.sideField_some 1 slopeExpressions (⟨0, 0⟩ : Canonical) 1 second.field)
 
 /-- The selected exterior entry is the complete original retained first exterior field. -/
-public theorem corner_field : corners.get 0 = corner.1 :=
+public theorem corner_field : corners.get 0 = corner.field :=
   (JacobianTriangle.corners_entry 1 slopeExpressions (⟨0, 0⟩ : Canonical) cornerSeeds 0).trans
-    (JacobianTriangle.cornerField_some 1 slopeExpressions (⟨0, 0⟩ : Canonical) 0 corner.1)
+    (JacobianTriangle.cornerField_some 1 slopeExpressions (⟨0, 0⟩ : Canonical) 0 corner.field)
 
 /-- Reindex the complete original first filled-boundary chain once into its selected triangle occurrence. -/
 @[expose] public def firstEntry : JacobianTriangle.Entry 1 slopeExpressions (⟨0, 0⟩ : Canonical)
@@ -302,7 +324,7 @@ public theorem corner_field : corners.get 0 = corner.1 :=
       Grid.CanonicalVertices actual}) ×
         Grid.FilledBoundary prepared.val Normalization.unit_proper prepared.property
   rewrite [first_field]
-  exact first.2
+  exact first.entry
 
 /-- Reindex the complete original second side chain once into its selected original triangle occurrence. -/
 @[expose] public def secondEntry : JacobianTriangle.Entry 1 slopeExpressions (⟨0, 0⟩ : Canonical)
@@ -314,7 +336,7 @@ public theorem corner_field : corners.get 0 = corner.1 :=
       Grid.CanonicalVertices actual}) ×
         Grid.FilledBoundary prepared.val Normalization.unit_proper prepared.property
   rewrite [second_field]
-  exact second.2
+  exact second.entry
 
 /-- Reindex the complete original exterior chain once, retaining its original two independent ray parents. -/
 @[expose] public def cornerEntry : JacobianTriangle.Entry 1 slopeExpressions (⟨0, 0⟩ : Canonical)
@@ -328,7 +350,7 @@ public theorem corner_field : corners.get 0 = corner.1 :=
         Jacobian.ceiling)) // Grid.CanonicalVertices actual}) ×
         Grid.FilledBoundary prepared.val Normalization.unit_proper prepared.property
   rewrite [corner_field]
-  exact corner.2
+  exact corner.entry
 
 /-- The alternating bank retains all three complete old cache chains and leaves exactly the diagonal three absent. -/
 public def entrySeeds : DependentVector fun index => Option
@@ -466,18 +488,18 @@ public theorem reindex_original {source target : Sort u} (same : source = target
   cases same
   exact HEq.rfl
 
-/-- The first occurrence reindexing returns the complete same original preparation and filled boundary tuple. -/
-private theorem firstEntry_original : HEq firstEntry first.2 := by
+/-- The first occurrence reindexing returns the complete same original preparation and filled boundary entry. -/
+private theorem firstEntry_original : HEq firstEntry first.entry := by
   dsimp only [firstEntry]
   exact reindex_original _ _
 
 /-- The second side reindexing returns the complete same independently retained original cache chain. -/
-private theorem secondEntry_original : HEq secondEntry second.2 := by
+private theorem secondEntry_original : HEq secondEntry second.entry := by
   dsimp only [secondEntry]
   exact reindex_original _ _
 
 /-- The exterior reindexing preserves its complete original preparation, mesh, selector and whole scans. -/
-private theorem cornerEntry_original : HEq cornerEntry corner.2 := by
+private theorem cornerEntry_original : HEq cornerEntry corner.entry := by
   dsimp only [cornerEntry]
   exact reindex_original _ _
 
@@ -496,22 +518,22 @@ public theorem actual_second : actual.get 2 = secondEntry :=
   (JacobianTriangle.entries_get 1 slopeExpressions (⟨0, 0⟩ : Canonical) sides corners 1 4 Jacobian.ceiling
     entrySeeds missing 2).trans rfl
 
-/-- The first filled-boundary occurrence is the complete old same-parent tuple after only geometric reindexing. -/
-private theorem retained_first : HEq (actual.get 0) firstOriginal.2 :=
+/-- The first filled-boundary occurrence is the complete old same-parent entry after only geometric reindexing. -/
+private theorem retained_first : HEq (actual.get 0) firstOriginal.entry :=
   (heq_of_eq actual_first).trans (firstEntry_original.trans
     (sideView_original firstOriginal point_zero
       ((congrArg (JacobianTriangle.point (inputs := reference.inputs) 1)
         (show Corner.nextPosition (0 : Fin 3) = 1 by decide)).trans point_one) ray_zero first_floor).2)
 
 /-- The second retained occurrence preserves its complete original side preparation and boundary cache chain. -/
-private theorem retained_second : HEq (actual.get 2) secondOriginal.2 :=
+private theorem retained_second : HEq (actual.get 2) secondOriginal.entry :=
   (heq_of_eq actual_second).trans (secondEntry_original.trans
     (sideView_original secondOriginal (point_one.trans (by apply Canonical.ext <;> decide))
       ((congrArg (JacobianTriangle.point (inputs := reference.inputs) 1)
         (show Corner.nextPosition (1 : Fin 3) = 2 by decide)).trans point_two) ray_one second_floor).2)
 
 /-- The exterior occurrence preserves its complete original preparation, mesh, selector and scan owners. -/
-private theorem retained_corner : HEq (actual.get 1) cornerOriginal.2 :=
+private theorem retained_corner : HEq (actual.get 1) cornerOriginal.entry :=
   (heq_of_eq actual_corner).trans (cornerEntry_original.trans
     (cornerView_original cornerOriginal
       ((congrArg (JacobianTriangle.point (inputs := reference.inputs) 1)

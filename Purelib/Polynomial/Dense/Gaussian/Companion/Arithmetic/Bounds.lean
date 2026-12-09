@@ -2,7 +2,7 @@ module
 
 public import Purelib.Polynomial.Dense.Companion.Arithmetic
 public import Purelib.Polynomial.Dense.Gaussian.Companion.Bounds
-public import Purelib.Data.Gaussian.Norm.Sum.Indexed
+import Purelib.Data.Gaussian.Norm.Sum.Indexed
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Fin
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -180,6 +180,32 @@ variable {first : Dense.Companion firstPolynomial} {second : Dense.Companion sec
 variable {operation : Operation}
 
 set_option genInjectivity false in
+/-- Defining equalities for the result radius, inverse-row folds, and residual multipliers of `Bounds`. -/
+structure BoundsLaws (elimination : Elimination operation first second)
+    (firstRadius secondRadius : Fraction.Rational)
+    (firstBounds : Gaussian.Companion.Bounds elimination.first firstRadius)
+    (secondBounds : Gaussian.Companion.Bounds elimination.second secondRadius)
+    (radius : Fraction.Rational)
+    (inverse : Data.Vector Polynomial.Bounds.Horner (firstPolynomial.natDegree * secondPolynomial.natDegree))
+    (inverseBound residual multiplier : Fraction.Rational) : Prop where
+  /-- The radius was computed from the original two input requests. -/
+  radius_eq : radius = resultRadius operation firstRadius secondRadius
+  /-- Each fold consumes that same retained inverse coefficient and computed result radius. -/
+  inverse_eq : ∀ index, inverse index = Gaussian.Bounds.Horner.onDisk
+    (elimination.pencil.data.inverse
+      (Fin.mkDivMod elimination.first.firstIndex elimination.second.firstIndex) index) radius
+  /-- The ceiling retains its unit floor and the actual finite total of those same folds. -/
+  inverseBound_eq : inverseBound = 1 + Fin.sumFin (fun index => (inverse index).value)
+  /-- The multiplier consumes the same retained input bounds. -/
+  residual_eq : residual = residualFactor operation firstRadius secondRadius
+    firstBounds.powerBound secondBounds.powerBound firstBounds.leadingInverse secondBounds.leadingInverse
+    secondBounds.source.value
+  /-- The multiplier uses the original squared dimension, same inverse ceiling and source residual factor. -/
+  multiplier_eq : multiplier =
+    ((firstPolynomial.natDegree * secondPolynomial.natDegree : Nat) : Fraction.Rational) ^ 2 *
+      inverseBound * residual
+
+set_option genInjectivity false in
 /-- Computed disk and inverse-row budgets for one original retained arithmetic elimination.
 
 Both complete original companion-bound caches are retained. The result radius
@@ -194,29 +220,16 @@ structure Bounds (elimination : Elimination operation first second)
   second : Gaussian.Companion.Bounds elimination.second secondRadius
   /-- The actual selected-operation result radius. -/
   radius : Fraction.Rational
-  /-- The radius was computed from the original two input requests. -/
-  radius_eq : radius = resultRadius operation firstRadius secondRadius
   /-- The actual inverse-row coefficient Horner folds at the original product dimension. -/
   inverse : Data.Vector Polynomial.Bounds.Horner (firstPolynomial.natDegree * secondPolynomial.natDegree)
-  /-- Each fold consumes that same retained inverse coefficient and computed result radius. -/
-  inverse_eq : ∀ index, inverse index = Gaussian.Bounds.Horner.onDisk
-    (elimination.pencil.data.inverse
-      (Fin.mkDivMod elimination.first.firstIndex elimination.second.firstIndex) index) radius
   /-- The cached positive common ceiling of all inverse-row coefficient readings. -/
   inverseBound : Fraction.Rational
-  /-- The ceiling retains its unit floor and the actual finite total of those same folds. -/
-  inverseBound_eq : inverseBound = 1 + Fin.sumFin (fun index => (inverse index).value)
   /-- The cached selected-operation source residual multiplier. -/
   residual : Fraction.Rational
-  /-- The multiplier consumes the same retained input bounds. -/
-  residual_eq : residual = residualFactor operation firstRadius secondRadius
-    first.powerBound second.powerBound first.leadingInverse second.leadingInverse second.source.value
   /-- The actual final arithmetic polynomial residual multiplier. -/
   multiplier : Fraction.Rational
-  /-- The multiplier uses the original squared dimension, same inverse ceiling and source residual factor. -/
-  multiplier_eq : multiplier =
-    ((firstPolynomial.natDegree * secondPolynomial.natDegree : Nat) : Fraction.Rational) ^ 2 *
-      inverseBound * residual
+  /-- Defining equalities for the result radius, inverse-row folds, and residual multipliers. -/
+  laws : BoundsLaws elimination firstRadius secondRadius first second radius inverse inverseBound residual multiplier
 
 constructive_injectivity Bounds
 
@@ -235,12 +248,49 @@ def Bounds.prepare (elimination : Elimination operation first second) (firstRadi
     first.leadingInverse second.leadingInverse second.source.value
   let multiplier := ((firstPolynomial.natDegree * secondPolynomial.natDegree : Nat) : Fraction.Rational) ^ 2 *
     inverseBound * residual
-  ⟨first, second, radius, rfl, inverse, fun column => vectorOfFn_apply _ column,
-    inverseBound, rfl, residual, rfl, multiplier, rfl⟩
+  { first, second, radius, inverse, inverseBound, residual, multiplier
+    laws :=
+      { radius_eq := rfl
+        inverse_eq := fun column => vectorOfFn_apply _ column
+        inverseBound_eq := rfl
+        residual_eq := rfl
+        multiplier_eq := rfl } }
 
 namespace Bounds
 
 variable {elimination : Elimination operation first second} {firstRadius secondRadius : Fraction.Rational}
+
+/-- The radius was computed from the original two input requests. -/
+theorem radius_eq (bounds : Bounds elimination firstRadius secondRadius) :
+    bounds.radius = resultRadius operation firstRadius secondRadius :=
+  bounds.laws.radius_eq
+
+/-- Each fold consumes that same retained inverse coefficient and computed result radius. -/
+theorem inverse_eq (bounds : Bounds elimination firstRadius secondRadius)
+    (index : Fin (firstPolynomial.natDegree * secondPolynomial.natDegree)) :
+    bounds.inverse index = Gaussian.Bounds.Horner.onDisk
+      (elimination.pencil.data.inverse
+        (Fin.mkDivMod elimination.first.firstIndex elimination.second.firstIndex) index) bounds.radius :=
+  bounds.laws.inverse_eq index
+
+/-- The ceiling retains its unit floor and the actual finite total of those same folds. -/
+theorem inverseBound_eq (bounds : Bounds elimination firstRadius secondRadius) :
+    bounds.inverseBound = 1 + Fin.sumFin (fun index => (bounds.inverse index).value) :=
+  bounds.laws.inverseBound_eq
+
+/-- The multiplier consumes the same retained input bounds. -/
+theorem residual_eq (bounds : Bounds elimination firstRadius secondRadius) :
+    bounds.residual = residualFactor operation firstRadius secondRadius
+      bounds.first.powerBound bounds.second.powerBound bounds.first.leadingInverse bounds.second.leadingInverse
+      bounds.second.source.value :=
+  bounds.laws.residual_eq
+
+/-- The multiplier uses the original squared dimension, same inverse ceiling and source residual factor. -/
+theorem multiplier_eq (bounds : Bounds elimination firstRadius secondRadius) :
+    bounds.multiplier =
+      ((firstPolynomial.natDegree * secondPolynomial.natDegree : Nat) : Fraction.Rational) ^ 2 *
+        bounds.inverseBound * bounds.residual :=
+  bounds.laws.multiplier_eq
 
 /-- The original computed result-disk radius is nonnegative. -/
 theorem radius_nonnegative (bounds : Bounds elimination firstRadius secondRadius) : 0 ≤ bounds.radius := by

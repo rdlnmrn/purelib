@@ -4,7 +4,7 @@ public import Purelib.Algebra.Ring.Int
 public import Purelib.Polynomial.Multivariate.Composition
 public import Purelib.Polynomial.Multivariate.Monomial
 public import Purelib.Polynomial.Multivariate.Sparse
-public import Purelib.Polynomial.Multivariate.Sparse.Coefficients
+import Purelib.Polynomial.Multivariate.Sparse.Coefficients
 public import Purelib.Polynomial.Multivariate.Sparse.Ring
 public import Purelib.Polynomial.Symmetric.Basic
 import Purelib.Data.List.Membership
@@ -645,6 +645,8 @@ private theorem compose_add {m : Nat} (p q : Sparse Int m) (coords : Fin m → S
         intro w
         rw [Sparse.weightedSum_add, Sparse.weightedSum_add, Sparse.weightedSum_add, Sparse.weightedSum_add]
         ring1
+  change Terms.compose coords (Terms.merge p.terms q.terms) = _
+  rw [Terms.merge_eq_accumulate p.canonical q.canonical]
   exact hacc p.terms q.terms
 
 private theorem compose_singleton {m : Nat} (d : Monomial m) (c : Int) (coords : Fin m → Sparse Int m) :

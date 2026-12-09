@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Basic
-import Purelib.Riemann.RootContinuation.CoherentRoot
+public import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.Data.Rat.Bounds.Square
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity

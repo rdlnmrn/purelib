@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Triangulation.Realization
-public import Purelib.Geometry.Surfaces.Triangulation.Face.Cache
+import Purelib.Geometry.Surfaces.Triangulation.Face.Cache
 import Purelib.Data.Vector.Dependent
 
 /-!

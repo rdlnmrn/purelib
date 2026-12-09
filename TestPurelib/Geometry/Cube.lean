@@ -592,7 +592,6 @@ private theorem filled_boundary {base : Fin 12} {word : Seam.Word common base ba
   let coordinate := prepared.build vector nonzero
   exact ⟨prepared.build_turn vector nonzero, coordinate.2.branch_eq⟩
 
-
 namespace AdjacentStars
 
 open Purelib.Topology.Surface.Triangulation.Contraction
@@ -1131,13 +1130,13 @@ private def terminalObserved : Endpoint.Observation canonical periodFolds sewn.t
     (Endpoint.folds_geometric canonical terminalPrefix.quadrant terminalPrefix.program quarterOutputs terminalOutput)
     terminalFold rfl
 
-/-- Exact cache adoption keeps the same complete original initial endpoint tuple. -/
+/-- Exact cache adoption keeps the same complete original initial endpoint structure. -/
 private theorem initialObserved_original : initialObserved =
-  ⟨initialPrefix, ⟨initialOutput, rfl⟩,
-    ⟨initialRaw, Endpoint.folds_output canonical initialPrefix.quadrant initialPrefix.program
+  ⟨initialPrefix, initialOutput, rfl,
+    initialRaw, Endpoint.folds_output canonical initialPrefix.quadrant initialPrefix.program
       quarterOutputs initialOutput quarterOutputs_original rfl,
-      Endpoint.folds_geometric canonical initialPrefix.quadrant initialPrefix.program quarterOutputs initialOutput⟩,
-    ⟨initialFold, rfl⟩⟩ :=
+    Endpoint.folds_geometric canonical initialPrefix.quadrant initialPrefix.program quarterOutputs initialOutput,
+    initialFold, rfl⟩ :=
   Endpoint.Observation.ofCaches_original initialPrefix initialOutput rfl initialRaw
     (Endpoint.folds_output canonical initialPrefix.quadrant initialPrefix.program
       quarterOutputs initialOutput quarterOutputs_original rfl)
@@ -1152,13 +1151,13 @@ private theorem initialObserved_fold : initialObserved.fold = initialFold :=
     (Endpoint.folds_geometric canonical initialPrefix.quadrant initialPrefix.program quarterOutputs initialOutput)
     initialFold rfl).2.2.2
 
-/-- Exact cache adoption keeps the same complete original terminal endpoint tuple. -/
+/-- Exact cache adoption keeps the same complete original terminal endpoint structure. -/
 private theorem terminalObserved_original : terminalObserved =
-  ⟨terminalPrefix, ⟨terminalOutput, rfl⟩,
-    ⟨terminalRaw, Endpoint.folds_output canonical terminalPrefix.quadrant terminalPrefix.program
+  ⟨terminalPrefix, terminalOutput, rfl,
+    terminalRaw, Endpoint.folds_output canonical terminalPrefix.quadrant terminalPrefix.program
       quarterOutputs terminalOutput quarterOutputs_original rfl,
-      Endpoint.folds_geometric canonical terminalPrefix.quadrant terminalPrefix.program quarterOutputs terminalOutput⟩,
-    ⟨terminalFold, rfl⟩⟩ :=
+    Endpoint.folds_geometric canonical terminalPrefix.quadrant terminalPrefix.program quarterOutputs terminalOutput,
+    terminalFold, rfl⟩ :=
   Endpoint.Observation.ofCaches_original terminalPrefix terminalOutput rfl terminalRaw
     (Endpoint.folds_output canonical terminalPrefix.quadrant terminalPrefix.program
       quarterOutputs terminalOutput quarterOutputs_original rfl)
@@ -1498,21 +1497,22 @@ private def CornerReversed : Type 2 := SourceObservation.Reversed cornerObserved
 /-- Adopt the same already retained backward program, preparation, head, occurrence and whole-fold caches. -/
 private def reverseCornerObserved : CornerReversed :=
   { programs := reverseCornerPrograms
-    programs_eq := rfl
     physical := reverseCornerPhysical
-    physical_eq := rfl
     heads := reverseCornerHeads
-    heads_eq := fun entry cell =>
-      CellPrograms.programHeadRows_get (partitions := cornerPartitions) reverseCornerPrograms entry cell
     occurrences := reverseCornerOccurrences
-    occurrences_eq := rfl
     folds := reverseCornerFolds
-    folds_output := CellPrograms.wordFolds_output (partitions := cornerPartitions)
-      reverseCornerPrograms reverseCornerHeads
-      (fun entry cell => CellPrograms.programHeadRows_get (partitions := cornerPartitions)
-        reverseCornerPrograms entry cell) reverseCornerOccurrences
-    folds_geometric := CellPrograms.wordFolds_geometric (partitions := cornerPartitions)
-      reverseCornerPrograms reverseCornerHeads reverseCornerOccurrences }
+    laws :=
+      { programs_eq := rfl
+        physical_eq := rfl
+        heads_eq := fun entry cell =>
+          CellPrograms.programHeadRows_get (partitions := cornerPartitions) reverseCornerPrograms entry cell
+        occurrences_eq := rfl
+        folds_output := CellPrograms.wordFolds_output (partitions := cornerPartitions)
+          reverseCornerPrograms reverseCornerHeads
+          (fun entry cell => CellPrograms.programHeadRows_get (partitions := cornerPartitions)
+            reverseCornerPrograms entry cell) reverseCornerOccurrences
+        folds_geometric := CellPrograms.wordFolds_geometric (partitions := cornerPartitions)
+          reverseCornerPrograms reverseCornerHeads reverseCornerOccurrences } }
 
 /-- The reversed programs admit the actual same backward physical preparations by genuine coefficient reversal. -/
 private theorem reverseCorner_physical_admitted
@@ -1817,10 +1817,10 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 private def interiorFolds := Seam.Filling.interiorSourceFolds cached observedLinks
 
 /-- The same retained correction fold compares with the actual separate canonical and filled whole-source outputs. -/
-private def interior_difference : NamedEquivalent sourceBalance.1.2.1.name
+private def interior_difference : NamedEquivalent sourceBalance.folds.2.1.name
     (CoherentNamed.add interiorFolds.1 (CoherentNamed.neg interiorFolds.2.val)).name :=
   Seam.Filling.sourceFolds_interior_difference cached observedLinks physicalComponents physicalObserved
-    sourceBalance.1 interiorFolds.1 interiorFolds.2.val interiorFolds.2.property.1 interiorFolds.2.property.2
+    sourceBalance.folds interiorFolds.1 interiorFolds.2.val interiorFolds.2.property.1 interiorFolds.2.property.2
 
 /-- Both independent eight-star source inventories derive their actual complete signed period difference. -/
 private def interior_difference_period :
@@ -1830,7 +1830,7 @@ private def interior_difference_period :
           (cached.get vertex).sourceCorrection (observedLinks.get vertex))).foldl Int.add 0 : Int) : Canonical))
         periodFolds.1).name :=
   Seam.Filling.sourceFolds_interior_difference_reading cached observedLinks physicalComponents physicalObserved
-    sourceBalance.1 interiorFolds.1 interiorFolds.2.val interiorFolds.2.property.1 interiorFolds.2.property.2
+    sourceBalance.folds interiorFolds.1 interiorFolds.2.val interiorFolds.2.property.1 interiorFolds.2.property.2
 
 /-- All eight saved cube-star source pairs retain their independently computed canonical-minus-filled period. -/
 example : NamedEquivalent (CoherentNamed.add interiorFolds.1 (CoherentNamed.neg interiorFolds.2.val)).name
@@ -1885,7 +1885,7 @@ private def DevelopedDisplacement (vector : Point Rational) (nonzero : vector �
     (transform_nonzero routedBoundary.transport.map vector nonzero)
   Lifted.compose (Lifted.positiveTurn common.positive first) (canonicalWord.displacement angularBank) =
     Lifted.compose (Lifted.positiveTurn common.positive last)
-      (Lifted.integerTurns common.positive (developedSource vector nonzero actual).2.2.2.crossings)
+      (Lifted.integerTurns common.positive (developedSource vector nonzero actual).observation.crossings)
 
 /-- The actual developed word's full displacement reads the same source count together with its genuine endpoints. -/
 private theorem developed_displacement (vector : Point Rational) (nonzero : vector ≠ ⟨0, 0⟩)
@@ -1903,7 +1903,7 @@ private def DevelopedRaw (vector : Point Rational) (nonzero : vector ≠ ⟨0, 0
   Basic.chainRaw coordinatePolynomial (Polygon.Turning.point first) actual.1.val.2.1.2.points =
     Polygon.Turning.vertexQuarterPhase coordinatePolynomial (Polygon.Turning.point last) -
       Polygon.Turning.vertexQuarterPhase coordinatePolynomial (Polygon.Turning.point first) +
-        4 * (developedSource vector nonzero actual).2.2.2.crossings
+        4 * (developedSource vector nonzero actual).observation.crossings
 
 /-- The original routed raw-four scanner retains the same source count and owned endpoint-cut convention. -/
 private theorem developed_raw (vector : Point Rational) (nonzero : vector ≠ ⟨0, 0⟩)

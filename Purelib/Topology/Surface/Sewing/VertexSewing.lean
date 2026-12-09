@@ -44,6 +44,18 @@ instance {count : Nat} : DecidableEq (Stokes.OrientedEdge count) := fun first se
   Stokes.OrientedEdge target :=
   ⟨vertex edge.start, vertex edge.finish⟩
 
+/-- An injective vertex map preserves the identity of each original directed edge. -/
+theorem map_injective {source target : Nat} (vertex : Fin source → Fin target)
+    (injective : Function.Injective vertex) : Function.Injective (map vertex) := by
+  intro first last same
+  have starts := injective (congrArg OrientedEdge.start same)
+  have finishes := injective (congrArg OrientedEdge.finish same)
+  cases first
+  cases last
+  cases starts
+  cases finishes
+  rfl
+
 /-- Mapping endpoints commutes with reversing an edge. -/
 theorem map_reverse {source target : Nat} (vertex : Fin source → Fin target) (edge : Stokes.OrientedEdge source) :
     OrientedEdge.map vertex edge.reverse = (OrientedEdge.map vertex edge).reverse := rfl
@@ -187,7 +199,7 @@ theorem right_injective (first : Stokes.OrientedEdge firstCount) (second : Stoke
           · exact (iStart matched.2).elim
           · exact (iFinish matched.2).elim
         · simp only [right, ite_eq_right iStart, ite_eq_right iFinish, ite_eq_right jStart,
-          ite_eq_right jFinish] at equal
+            ite_eq_right jFinish] at equal
           apply Fin.ext
           have values := congrArg Fin.val equal
           change firstCount + i.val = firstCount + j.val at values

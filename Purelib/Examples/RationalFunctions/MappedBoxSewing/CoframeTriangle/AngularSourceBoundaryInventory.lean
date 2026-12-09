@@ -72,12 +72,12 @@ private def Row (index : Fin 6) :=
 /-- Adopt all six already paid Green row factors with their same completed folds; no controller is rebuilt. -/
 private def meanings : DependentVector Row := .ofFn fun index =>
   ⟨Boundary.outputs.get index, CoherentNamed.Coherence.exact 0,
-    ⟨Boundary.zeroMeanings.get index, row_output_original index, empty_original index⟩⟩
+    Boundary.zeroMeanings.get index, row_output_original index, empty_original index⟩
 
 /-- Each row adopter keeps the exact original fold, saved payment and empty-word certificates. -/
 private theorem meaning_original (index : Fin 6) : meanings.get index =
     ⟨Boundary.outputs.get index, CoherentNamed.Coherence.exact 0,
-      ⟨Boundary.zeroMeanings.get index, row_output_original index, empty_original index⟩⟩ :=
+      Boundary.zeroMeanings.get index, row_output_original index, empty_original index⟩ :=
   DependentVector.ofFn_get _ index
 
 /-- The true original ordered boundary inventory includes every signed side of every retained coframe box. -/
@@ -100,20 +100,19 @@ private theorem compared_original : compared =
       output (CoherentNamed.Coherence.exact 0) rfl empty_word := by rfl
 
 /-- The ordered source adopter returns both supplied complete whole-fold operands unchanged. -/
-public theorem compared_outputs : compared.1 = output ∧ compared.2.1 = CoherentNamed.Coherence.exact 0 :=
+public theorem compared_outputs : compared.first = output ∧ compared.last = CoherentNamed.Coherence.exact 0 :=
   Sum.flatMap_ofObservations_original rows emptyRows head head meanings JacobianTriangle.word
     output (CoherentNamed.Coherence.exact 0) rfl empty_word
 
 /-- The actual six-box signed source inventory has a paid zero-curl reading from its retained Green controllers. -/
 @[expose] public def zero : NamedEquivalent output.name (CoherentNamed.Coherence.exact 0).name :=
   Eq.mp (congrArg₂ (fun before after : CoherentNamed => NamedEquivalent before.name after.name)
-    compared_outputs.1 compared_outputs.2) compared.2.2.val
+    compared_outputs.1 compared_outputs.2) compared.comparison
 
 /-- The inventory zero payment is exactly the ordered flattening of the six retained actual Green payments. -/
 private theorem zero_original : zero =
     Eq.mp (congrArg₂ (fun before after : CoherentNamed => NamedEquivalent before.name after.name)
-      compared_outputs.1 compared_outputs.2) compared.2.2.val := by rfl
-
+      compared_outputs.1 compared_outputs.2) compared.comparison := by rfl
 
 end Coframe.Triangle.Angular.Source.Boundary.Inventory
 

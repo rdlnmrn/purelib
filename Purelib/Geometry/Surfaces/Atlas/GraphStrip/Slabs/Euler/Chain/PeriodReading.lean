@@ -14,7 +14,6 @@ open Purelib.Approximation.Rational.Request
 open Purelib.Data.Rat
 open Fraction (Rational)
 open Fraction.Order
-open Bounds.Abs
 open Purelib.Approximation.Gaussian
 open Purelib.Geometry.Plane.Metric (Field)
 open Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary (Index)

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Polynomial.Multivariate.Rational.Homogeneous
-public import Purelib.Polynomial.Multivariate.Composition
+import Purelib.Polynomial.Multivariate.Composition
 import Purelib.Data.Rat.Fraction.Field
 
 /-!

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Paths.Preparation
-public import Purelib.Data.Fin.Cases
+import Purelib.Data.Fin.Cases
 public import Purelib.Curves.Legendre.Polynomial.Clearance
 public import Purelib.Data.Vector.Dependent
 public import Purelib.RootIsolation.Owner.Bridge.Rouche

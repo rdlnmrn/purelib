@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Segment
-public import Purelib.RationalFunctions.Curve.Canonical.Circle.Coverage
+import Purelib.RationalFunctions.Curve.Canonical.Circle.Coverage
 public import Purelib.RationalFunctions.Curve.Canonical.Circle.Quarter
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Inverse
 public import Purelib.Data.Rat.Interval.Basic

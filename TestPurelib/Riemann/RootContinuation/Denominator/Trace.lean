@@ -32,7 +32,7 @@ variable {start middle finish : ChamberFrame} {step : ChamberOverlap start middl
     {kind : Kind} {inspection : Inspection piece kind}
     {computed : inspection = InteriorStep.Denominator.inspectPiece piece kind}
     {remaining : Pieces kind tail}
-    (ready : (Pieces.cons original same piece tail inspection computed remaining).Ready)
+    (ready : (Pieces.cons original same piece tail ⟨inspection, computed⟩ remaining).Ready)
     (time : Rational) (inside : Inside time) (point : Point piece time inside)
 
 /-- Whole-trace clearance supplies an actual positive first-piece bound at every retained original parameter. -/
@@ -57,7 +57,7 @@ example (pole : InteriorStep.Denominator.Pole point kind) : False := ready.exclu
 /-- An inconclusive original piece retains all unresolved actual tail occurrences in their original order. -/
 example (contained : piece.bridge.val.box.Contains kind.pole)
     (inconclusive : inspection.result = .inconclusive contained) :
-    (Pieces.cons original same piece tail inspection computed remaining).missing =
+    (Pieces.cons original same piece tail ⟨inspection, computed⟩ remaining).missing =
       Sum.inl ⟨contained, inconclusive⟩ :: remaining.missing.map Sum.inr :=
   Pieces.missing_cons_inconclusive contained inconclusive
 

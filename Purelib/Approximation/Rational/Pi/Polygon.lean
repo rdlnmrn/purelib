@@ -1,4 +1,5 @@
 module
+import Purelib.Data.List.Map
 
 public import Purelib.Approximation.Rational.Pi.Endpoint
 public import Purelib.Geometry.Gaussian.UnitCircle.Polygon
@@ -15,9 +16,9 @@ import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Integration.Partition.Uniform.Grid
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
+import Purelib.Data.Rat.Grid.Uniform
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -161,7 +162,7 @@ public theorem area_endpoint_bounds (extra : Nat) :
     lowerIntegral (Endpoint.frontier extra).cells ≤ UnitCircle.Polygon.area extra ∧
     UnitCircle.Polygon.area extra ≤ upperIntegral (Endpoint.frontier extra).cells := by
   let indices := List.range (extra + 1)
-  let point := Uniform.Grid.point (extra + 1)
+  let point := Grid.Uniform.point (extra + 1)
   let weight : Fraction.Rational := 1 / ((extra + 1 : Nat) : Fraction.Rational)
   let edge : Nat → Fraction.Rational := fun index =>
     (point (index + 1) - point index) * (1 + point index * point (index + 1)) /
@@ -172,15 +173,15 @@ public theorem area_endpoint_bounds (extra : Nat) :
     have nonnegative : 0 ≤ point index := by
       by_cases zero : index = 0
       · subst index
-        change 0 ≤ Uniform.Grid.point (extra + 1) 0
-        rw [Uniform.Grid.point_zero]
+        change 0 ≤ Grid.Uniform.point (extra + 1) 0
+        rw [Grid.Uniform.point_zero]
       · calc
-          (0 : Fraction.Rational) = Uniform.Grid.point (extra + 1) 0 := (Uniform.Grid.point_zero _).symm
-          _ ≤ point index := (Uniform.Grid.point_lt (Nat.succ_pos extra) (Nat.pos_of_ne_zero zero)).le
+          (0 : Fraction.Rational) = Grid.Uniform.point (extra + 1) 0 := (Grid.Uniform.point_zero _).symm
+          _ ≤ point index := (Grid.Uniform.point_lt (Nat.succ_pos extra) (Nat.pos_of_ne_zero zero)).le
     have ordered : point index ≤ point (index + 1) :=
-      (Uniform.Grid.point_lt (Nat.succ_pos extra) (Nat.lt_succ_self index)).le
+      (Grid.Uniform.point_lt (Nat.succ_pos extra) (Nat.lt_succ_self index)).le
     have bounds := edge_bounds nonnegative ordered
-    have step : point (index + 1) - point index = weight := Uniform.Grid.point_step (extra + 1) index
+    have step : point (index + 1) - point index = weight := Grid.Uniform.point_step (extra + 1) index
     constructor
     · calc
         lower index = (point (index + 1) - point index) * Source.value (point (index + 1)) :=
@@ -210,20 +211,20 @@ public theorem area_in_frontier (extra : Nat) :
 The equalities identify the original grid points; the inequalities order the
 new odd-index point between the original neighboring endpoints. -/
 public theorem doubled_grid_points (extra index : Nat) :
-    Uniform.Grid.point (2 * (extra + 1)) (2 * index) =
-        Uniform.Grid.point (extra + 1) index ∧
-      Uniform.Grid.point (extra + 1) index ≤
-        Uniform.Grid.point (2 * (extra + 1)) (2 * index + 1) ∧
-      Uniform.Grid.point (2 * (extra + 1)) (2 * index + 1) ≤
-        Uniform.Grid.point (extra + 1) (index + 1) := by
-  have aligned (i : Nat) : Uniform.Grid.point (2 * (extra + 1)) (2 * i) =
-      Uniform.Grid.point (extra + 1) i := by
-    unfold Uniform.Grid.point
+    Grid.Uniform.point (2 * (extra + 1)) (2 * index) =
+        Grid.Uniform.point (extra + 1) index ∧
+      Grid.Uniform.point (extra + 1) index ≤
+        Grid.Uniform.point (2 * (extra + 1)) (2 * index + 1) ∧
+      Grid.Uniform.point (2 * (extra + 1)) (2 * index + 1) ≤
+        Grid.Uniform.point (extra + 1) (index + 1) := by
+  have aligned (i : Nat) : Grid.Uniform.point (2 * (extra + 1)) (2 * i) =
+      Grid.Uniform.point (extra + 1) i := by
+    unfold Grid.Uniform.point
     rw [Fraction.Cast.natCast_mul_direct, Fraction.Cast.natCast_mul_direct]
     exact Fraction.Field.mul_div_mul_left_direct 2 _ _ (by decide)
   have positive : 0 < 2 * (extra + 1) := by omega0
-  have before := (Uniform.Grid.point_lt positive (show 2 * index < 2 * index + 1 by omega0)).le
-  have after := (Uniform.Grid.point_lt positive (show 2 * index + 1 < 2 * (index + 1) by omega0)).le
+  have before := (Grid.Uniform.point_lt positive (show 2 * index < 2 * index + 1 by omega0)).le
+  have after := (Grid.Uniform.point_lt positive (show 2 * index + 1 < 2 * (index + 1) by omega0)).le
   rw [aligned] at before after
   exact ⟨aligned index, before, after⟩
 
@@ -232,19 +233,19 @@ public theorem doubled_grid_points (extra index : Nat) :
 This uses the original decreasing circle source and the aligned rational
 grid points, including the first and last cells. -/
 public theorem doubled_reading_bounds (extra index : Nat) :
-    Source.value (Uniform.Grid.point (extra + 1) (index + 1)) ≤
-        Source.value (Uniform.Grid.point (2 * (extra + 1)) (2 * index + 1)) ∧
-      Source.value (Uniform.Grid.point (2 * (extra + 1)) (2 * index + 1)) ≤
-        Source.value (Uniform.Grid.point (extra + 1) index) := by
+    Source.value (Grid.Uniform.point (extra + 1) (index + 1)) ≤
+        Source.value (Grid.Uniform.point (2 * (extra + 1)) (2 * index + 1)) ∧
+      Source.value (Grid.Uniform.point (2 * (extra + 1)) (2 * index + 1)) ≤
+        Source.value (Grid.Uniform.point (extra + 1) index) := by
   have grid := doubled_grid_points extra index
-  have nonnegative : 0 ≤ Uniform.Grid.point (extra + 1) index := by
+  have nonnegative : 0 ≤ Grid.Uniform.point (extra + 1) index := by
     by_cases zero : index = 0
-    · rw [zero, Uniform.Grid.point_zero]
+    · rw [zero, Grid.Uniform.point_zero]
     · calc
-        (0 : Fraction.Rational) = Uniform.Grid.point (extra + 1) 0 :=
-          (Uniform.Grid.point_zero _).symm
-        _ ≤ Uniform.Grid.point (extra + 1) index :=
-          (Uniform.Grid.point_lt (Nat.succ_pos extra) (Nat.pos_of_ne_zero zero)).le
+        (0 : Fraction.Rational) = Grid.Uniform.point (extra + 1) 0 :=
+          (Grid.Uniform.point_zero _).symm
+        _ ≤ Grid.Uniform.point (extra + 1) index :=
+          (Grid.Uniform.point_lt (Nat.succ_pos extra) (Nat.pos_of_ne_zero zero)).le
   exact ⟨Source.value_antitone (nonnegative.trans grid.2.1) grid.2.2,
     Source.value_antitone nonnegative grid.2.1⟩
 
@@ -290,11 +291,11 @@ public theorem doubled_frontier_refines (extra : Nat) :
       _ = 1 / (count : Fraction.Rational) :=
         Fraction.Field.mul_div_mul_left_direct 2 1 _ (by decide)
   let fine : Nat → Fraction.Rational := fun index =>
-    fineWeight * Source.value (Uniform.Grid.point (2 * count) index)
+    fineWeight * Source.value (Grid.Uniform.point (2 * count) index)
   let lower : Nat → Fraction.Rational := fun index =>
-    coarseWeight * Source.value (Uniform.Grid.point count (index + 1))
+    coarseWeight * Source.value (Grid.Uniform.point count (index + 1))
   let upper : Nat → Fraction.Rational := fun index =>
-    coarseWeight * Source.value (Uniform.Grid.point count index)
+    coarseWeight * Source.value (Grid.Uniform.point count index)
   have paired (index : Nat) :
       lower index ≤ fine (2 * index + 1) + fine (2 * index + 2) ∧
       fine (2 * index) + fine (2 * index + 1) ≤ upper index := by
@@ -306,21 +307,21 @@ public theorem doubled_frontier_refines (extra : Nat) :
     have low := Arithmetic.mul_le_mul_of_nonneg_left_direct values.1 finePositive.le
     have high := Arithmetic.mul_le_mul_of_nonneg_left_direct values.2 finePositive.le
     have lowFine : fine (2 * index + 2) ≤ fine (2 * index + 1) := by
-      change fineWeight * Source.value (Uniform.Grid.point (2 * count) (2 * index + 2)) ≤
-        fineWeight * Source.value (Uniform.Grid.point (2 * count) (2 * index + 1))
+      change fineWeight * Source.value (Grid.Uniform.point (2 * count) (2 * index + 2)) ≤
+        fineWeight * Source.value (Grid.Uniform.point (2 * count) (2 * index + 1))
       rw [right]
       exact low
     have highFine : fine (2 * index + 1) ≤ fine (2 * index) := by
-      change fineWeight * Source.value (Uniform.Grid.point (2 * count) (2 * index + 1)) ≤
-        fineWeight * Source.value (Uniform.Grid.point (2 * count) (2 * index))
+      change fineWeight * Source.value (Grid.Uniform.point (2 * count) (2 * index + 1)) ≤
+        fineWeight * Source.value (Grid.Uniform.point (2 * count) (2 * index))
       rw [left]
       exact high
     constructor
     · calc
         lower index = fine (2 * index + 2) + fine (2 * index + 2) := by
-          change coarseWeight * Source.value (Uniform.Grid.point count (index + 1)) =
-            fineWeight * Source.value (Uniform.Grid.point (2 * count) (2 * index + 2)) +
-              fineWeight * Source.value (Uniform.Grid.point (2 * count) (2 * index + 2))
+          change coarseWeight * Source.value (Grid.Uniform.point count (index + 1)) =
+            fineWeight * Source.value (Grid.Uniform.point (2 * count) (2 * index + 2)) +
+              fineWeight * Source.value (Grid.Uniform.point (2 * count) (2 * index + 2))
           rw [right, ← weights]
           ring1
         _ ≤ fine (2 * index + 1) + fine (2 * index + 2) :=
@@ -329,9 +330,9 @@ public theorem doubled_frontier_refines (extra : Nat) :
         fine (2 * index) + fine (2 * index + 1) ≤ fine (2 * index) + fine (2 * index) :=
           Arithmetic.add_le_add_direct (Basic.le_refl (fine (2 * index))) highFine
         _ = upper index := by
-          change fineWeight * Source.value (Uniform.Grid.point (2 * count) (2 * index)) +
-              fineWeight * Source.value (Uniform.Grid.point (2 * count) (2 * index)) =
-            coarseWeight * Source.value (Uniform.Grid.point count index)
+          change fineWeight * Source.value (Grid.Uniform.point (2 * count) (2 * index)) +
+              fineWeight * Source.value (Grid.Uniform.point (2 * count) (2 * index)) =
+            coarseWeight * Source.value (Grid.Uniform.point count index)
           rw [left, ← weights]
           ring1
   have lowerSum := Rat.Linear.sum_le lower (fun index => fine (2 * index + 1) + fine (2 * index + 2))

@@ -1,4 +1,5 @@
 module
+import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Density
 
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.PhysicalGrid.PartitionComparison
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Boundary.QuarterRotation

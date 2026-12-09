@@ -111,7 +111,7 @@ def uniform (basis : AffineBasis triangulation coordinate count) (face : Fin fac
   let secondError := WeightedNormBudget.build (fun row => AffineTriangle.affinePrimitiveIncrementError
     (basis.coefficients row face)
     (coordinate first) (coordinate third) (basis.values row first) (basis.values row third))
-  let products := restrictProducts (PrimitiveSurfaceBudget.TriangleProductBudget.uniform coefficient epsilon
+  let products := restrictProducts (TriangleProductBudget.uniform coefficient epsilon
     distance coefficientNonnegative epsilonNonnegative epsilonLe distanceNonnegative)
     firstAffine.nonnegative secondAffine.nonnegative firstError.nonnegative secondError.nonnegative
     (firstAffine.scale_eq.trans_le (affineBound _ (Or.inl rfl))) (secondAffine.scale_eq.trans_le (affineBound _ (Or.inr

@@ -104,71 +104,77 @@ theorem local_endpoint (source : Source parameter) (phase : Direction parameter)
   rewrite [source.curves_eq entry]
   exact gaussian_eq_of_point_eq ((diamondSide entry).point time) ⟨phase.value.re, phase.value.im⟩ actual
 
+set_option genInjectivity false in
+/-- Selection, unit-interval, differential-provenance and admission laws of a canonical prefix. -/
+structure PrefixLaws (source : Source parameter) (phase : Direction parameter) (quadrant : Quadrant) (time : Rational)
+    (prepared : Prepared (source.curves quadrant) 0 time) (expression : RationalPolynomial)
+    (program : RefinementProgram) : Prop where
+  /-- The actual quadrant was selected from the same original normalized direction. -/
+  quadrant_eq : quadrant = (Quadrant.select ⟨phase.value.re, phase.value.im⟩).val
+  /-- The original direction's actual inverse-rotated second coordinate is the retained side parameter. -/
+  time_eq : time = (Quadrant.unrotate quadrant ⟨phase.value.re, phase.value.im⟩).y
+  /-- The original retained side endpoint belongs to the genuine closed unit interval. -/
+  bounds : 0 ≤ time ∧ time ≤ 1
+  /-- The actual prefix directly inherits the original source preparation's retained differential bank. -/
+  differential_eq : prepared.differential = (source.preparations.get quadrant).differential
+  /-- The actual coefficient table is computed from the same original source side and retained endpoint. -/
+  expression_eq : expression = source.intervalExpression quadrant 0 time
+  /-- The actual original prefix program admits its supplied retained preparation's genuine turning coefficient. -/
+  admitted : program.Admits (prepared.turningCoefficient parameter)
+
+set_option genInjectivity false in
 /-- A canonical prefix retains existing original preparation, expression and program owners for the same direction.
 
-The reducible container adds only their genuine geometric selection,
+The nominal structure adds only their genuine geometric selection,
 inherited differential provenance and whole-cell admission. It contains no
 output equality, desired integral, comparison or selected winding.
 -/
-abbrev Prefix (source : Source parameter) (phase : Direction parameter) :=
-  (entry : Quadrant) × (time : Rational) ×
-  (prepared : Prepared (source.curves entry) 0 time) ×
-  (expression : RationalPolynomial) ×
-  { program : RefinementProgram //
-    entry = (Quadrant.select ⟨phase.value.re, phase.value.im⟩).val ∧
-    time = (Quadrant.unrotate entry ⟨phase.value.re, phase.value.im⟩).y ∧
-    (0 ≤ time ∧ time ≤ 1) ∧
-    prepared.differential = (source.preparations.get entry).differential ∧
-    expression = source.intervalExpression entry 0 time ∧
-    program.Admits (prepared.turningCoefficient parameter) }
+structure Prefix (source : Source parameter) (phase : Direction parameter) where
+  /-- The same original bounded quadrant occurrence. -/
+  quadrant : Quadrant
+  /-- The retained actual unit-side endpoint. -/
+  time : Rational
+  /-- The same inherited original curve, differential and cleared-edge preparation. -/
+  prepared : Prepared (source.curves quadrant) 0 time
+  /-- The original actual rational coefficient table. -/
+  expression : RationalPolynomial
+  /-- The same once-constructed original admitted program. -/
+  program : RefinementProgram
+  /-- Selection, interval, differential-provenance and admission laws for the retained caches. -/
+  laws : PrefixLaws source phase quadrant time prepared expression program
 
 namespace Prefix
 
 variable {source : Source parameter} {phase : Direction parameter}
 
-/-- Read the same original bounded quadrant occurrence. -/
-@[expose] def quadrant (actual : Prefix source phase) : Quadrant := actual.1
-
-/-- Read the retained actual unit-side endpoint. -/
-@[expose] def time (actual : Prefix source phase) : Rational := actual.2.1
-
-/-- Read the same inherited original curve, differential and cleared-edge preparation. -/
-@[expose] def prepared (actual : Prefix source phase) : Prepared (source.curves actual.quadrant) 0 actual.time :=
-  actual.2.2.1
-
-/-- Read the original actual rational coefficient table. -/
-@[expose] def expression (actual : Prefix source phase) : RationalPolynomial := actual.2.2.2.1
-
-/-- Read the same once-constructed original admitted program. -/
-@[expose] def program (actual : Prefix source phase) : RefinementProgram := actual.2.2.2.2.val
-
 /-- The actual quadrant was selected from the same original normalized direction. -/
 theorem quadrant_eq (actual : Prefix source phase) :
-    actual.quadrant = (Quadrant.select ⟨phase.value.re, phase.value.im⟩).val := actual.2.2.2.2.property.1
+    actual.quadrant = (Quadrant.select ⟨phase.value.re, phase.value.im⟩).val :=
+  actual.laws.quadrant_eq
 
 /-- The original direction's actual inverse-rotated second coordinate is the retained side parameter. -/
 theorem time_eq (actual : Prefix source phase) :
     actual.time = (Quadrant.unrotate actual.quadrant ⟨phase.value.re, phase.value.im⟩).y :=
-  actual.2.2.2.2.property.2.1
+  actual.laws.time_eq
 
 /-- The original retained side endpoint belongs to the genuine closed unit interval. -/
 theorem bounds (actual : Prefix source phase) : 0 ≤ actual.time ∧ actual.time ≤ 1 :=
-  actual.2.2.2.2.property.2.2.1
+  actual.laws.bounds
 
 /-- The actual prefix directly inherits the original source preparation's retained differential bank. -/
 theorem differential_eq (actual : Prefix source phase) :
     actual.prepared.differential = (source.preparations.get actual.quadrant).differential :=
-  actual.2.2.2.2.property.2.2.2.1
+  actual.laws.differential_eq
 
 /-- The actual coefficient table is computed from the same original source side and retained endpoint. -/
 theorem expression_eq (actual : Prefix source phase) :
     actual.expression = source.intervalExpression actual.quadrant 0 actual.time :=
-  actual.2.2.2.2.property.2.2.2.2.1
+  actual.laws.expression_eq
 
 /-- The actual original prefix program admits its supplied retained preparation's genuine turning coefficient. -/
 theorem admitted (actual : Prefix source phase) :
     actual.program.Admits (actual.prepared.turningCoefficient parameter) :=
-  actual.2.2.2.2.property.2.2.2.2.2
+  actual.laws.admitted
 
 /-- The actual selected original quadrant contains the same normalized direction point. -/
 theorem contains (actual : Prefix source phase) :
@@ -297,8 +303,8 @@ def ofCaches (source : Source parameter) (phase : Direction parameter)
     exact Quadrant.select_contains _
   have inside := local_bounds phase entry contains
   rewrite [← time_original] at inside
-  exact ⟨entry, time, prepared, expression, ⟨program, selected, time_original, inside,
-    inherited, expression_original, admitted⟩⟩
+  exact ⟨entry, time, prepared, expression, program,
+    ⟨selected, time_original, inside, inherited, expression_original, admitted⟩⟩
 
 section
 

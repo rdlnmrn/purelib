@@ -93,47 +93,48 @@ def approximationToCursor (approximation :
     exact
       { source' := comparison.rightIndex
         output := output
-        source_refines := comparison.right_ge
         relates := fun sourceValue targetValue =>
           Data.Gaussian.Norm.Basic.normSq
             (targetValue - sourceValue) < request.targetSq
-        source_to_target := by
-          rintro sourceValue ⟨sourceLater, sourceOrder, rfl⟩
-          refine ⟨cclApproximation.sample comparison.leftIndex,
-            cclApproximation.sample_possible comparison.leftIndex, ?_⟩
-          exact comparison.close (Nat.le_refl _) sourceOrder
-        target_to_source := by
-          rintro targetValue ⟨targetLater, targetOrder, rfl⟩
-          refine ⟨approximation.sample comparison.rightIndex,
-            approximation.sample_possible comparison.rightIndex, ?_⟩
-          exact comparison.close targetOrder (Nat.le_refl _)
         precisionLoss := 0
-        precisionLoss_nonneg := le_rfl
-        precision := by
-          change cclApproximation.radiusSq comparison.leftIndex <
-            request.targetSq + 0
-          calc
-            cclApproximation.radiusSq comparison.leftIndex ≤
-                cclApproximation.radiusSq accurateStart := by
-              change quarterRadius 4
-                  comparison.leftIndex ≤
-                quarterRadius 4 accurateStart
-              exact quarterRadius_antitone
-                (by decide) comparison.left_ge
-            _ < request.targetSq :=
-              cclApproximation.refineIndex_accurate 0 request.targetSq
-                request.positive
-            _ = request.targetSq + 0 := by ring1
         schedule :=
           { sourceRefinements := comparison.leftIndex + 1
             emittedUnits := comparison.leftIndex + 1
             arithmeticSteps := 2 }
         costBound := 2 * (comparison.leftIndex + 1) + 2
-        cost_le := by
-          change
-            (comparison.leftIndex + 1) + (comparison.leftIndex + 1) + 2 ≤
-              2 * (comparison.leftIndex + 1) + 2
-          omega }
+        laws :=
+          { source_refines := comparison.right_ge
+            source_to_target := by
+              rintro sourceValue ⟨sourceLater, sourceOrder, rfl⟩
+              refine ⟨cclApproximation.sample comparison.leftIndex,
+                cclApproximation.sample_possible comparison.leftIndex, ?_⟩
+              exact comparison.close (Nat.le_refl _) sourceOrder
+            target_to_source := by
+              rintro targetValue ⟨targetLater, targetOrder, rfl⟩
+              refine ⟨approximation.sample comparison.rightIndex,
+                approximation.sample_possible comparison.rightIndex, ?_⟩
+              exact comparison.close targetOrder (Nat.le_refl _)
+            precisionLoss_nonneg := le_rfl
+            precision := by
+              change cclApproximation.radiusSq comparison.leftIndex <
+                request.targetSq + 0
+              calc
+                cclApproximation.radiusSq comparison.leftIndex ≤
+                    cclApproximation.radiusSq accurateStart := by
+                  change quarterRadius 4
+                      comparison.leftIndex ≤
+                    quarterRadius 4 accurateStart
+                  exact quarterRadius_antitone
+                    (by decide) comparison.left_ge
+                _ < request.targetSq :=
+                  cclApproximation.refineIndex_accurate 0 request.targetSq
+                    request.positive
+                _ = request.targetSq + 0 := by ring1
+            cost_le := by
+              change
+                (comparison.leftIndex + 1) + (comparison.leftIndex + 1) + 2 ≤
+                  2 * (comparison.leftIndex + 1) + 2
+              omega } }
 
 /-- Nat-indexed executable entry point for clients of the fast-Cauchy representation. -/
 def approximationToCursorAt (approximation :

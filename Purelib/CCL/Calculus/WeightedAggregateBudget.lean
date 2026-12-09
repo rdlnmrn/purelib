@@ -4,7 +4,7 @@ public import Purelib.Approximation.Rational.Budget.Aggregate
 public import Purelib.Approximation.Rational.Budget.Weighted
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
-public import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
 public section

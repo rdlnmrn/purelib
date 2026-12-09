@@ -1,7 +1,7 @@
 module
 
 public import Purelib.RootIsolation.Real.Bank
-public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Build
+import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Build
 public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Index
 public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Admission
 import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.OriginalBankMatch

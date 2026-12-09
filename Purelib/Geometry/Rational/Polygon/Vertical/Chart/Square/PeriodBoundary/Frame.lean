@@ -5,7 +5,7 @@ public import Purelib.Geometry.Rational.Polygon.Vertical.Chart.Square.Side.Cofra
 public import Purelib.Geometry.Plane.Metric.Turning.Period.Corner
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Frame.Period
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Winding
-public import Purelib.Topology.Chain.PathBoundary.Cycle
+import Purelib.Topology.Chain.PathBoundary.Cycle
 public import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
 
 import Purelib.Geometry.Triangles.Crossing.Chain
@@ -131,7 +131,7 @@ theorem calibratedSource_defined (jets : SquareBoundaryJets surface)
     (item : AnglePiece triangles) (time : Rational) (low : 0 ≤ time) (high : time ≤ 1) :
     (jets.calibratedSource metric grid item).1.denominatorAt time ≠ 0 := by
   have sideDefined {side : SquareSide triangles} (original : side.Jets surface) :
-      (original.coframe metric grid).action.2.1.curve.denominatorAt time ≠ 0 := by
+      (original.coframe metric grid).action.horizontal.curve.denominatorAt time ≠ 0 := by
     let point := (side.positionMap surface).eval ⟨time, 0⟩
     have admitted := original.admitted (admission side.1) time low high
     have density := (calibratedDensity_readings connection grid (grid.read 1) point admitted 0).1

@@ -246,8 +246,10 @@ theorem eval_atom [DecidableEq R] (environment : Fin arity → R) (index : Fin a
 
 /-- Sparse addition preserves addition of the two retained scalar readings. -/
 theorem eval_add [DecidableEq R] (environment : Fin arity → R) (left right : Sparse R arity) :
-    eval environment (add left right) = eval environment left + eval environment right :=
-  Terms.eval_accumulate environment left.terms right.terms
+    eval environment (add left right) = eval environment left + eval environment right := by
+  change Terms.eval environment (Terms.merge left.terms right.terms) = _
+  rw [Terms.merge_eq_accumulate left.canonical right.canonical]
+  exact Terms.eval_accumulate environment left.terms right.terms
 
 /-- Sparse negation preserves state-independent scalar negation. -/
 theorem eval_neg [DecidableEq R] (environment : Fin arity → R) (input : Sparse R arity) :
@@ -264,7 +266,12 @@ theorem eval_sub [DecidableEq R] (environment : Fin arity → R) (left right : S
 /-- Sparse multiplication preserves the product of the two retained scalar readings. -/
 theorem eval_mul [DecidableEq R] (environment : Fin arity → R) (left right : Sparse R arity) :
     eval environment (mul left right) = eval environment left * eval environment right := by
-  change Terms.eval environment (Terms.multiply left.terms right.terms []) = _
+  change Terms.eval environment (Terms.multiplyBalanced left.terms right.terms) = _
+  rw [Terms.multiplyBalanced_hom Eq 0 (· + ·) (fun _ => rfl) Eq.symm Eq.trans
+    (fun h1 h2 => congrArg₂ (· + ·) h1 h2) add_zero add_assoc add_comm
+    (Terms.eval environment) rfl (Terms.eval_accumulate environment)
+    (fun t rs => Term.eval environment t * Terms.eval environment rs)
+    (Terms.eval_multiplyTerm environment) left.terms right.terms right.canonical]
   rewrite [Terms.eval_multiply]
   exact add_zero _
 

@@ -186,8 +186,36 @@ theorem centeredBox_refines (center : Basic.Canonical) {small large : Rational}
 
 end
 
+set_option genInjectivity false in
+/-- Cached center denominator value, Lipschitz slope, majorant and variation radius. -/
+structure DenominatorBounds where
+  /-- The cached squared norm of the polynomial at the original center. -/
+  value : Rational
+  /-- The cached denominator variation bound on the retained ambient box. -/
+  slope : Rational
+  /-- The cached upper bound for denominator squared norms on the retained ambient box. -/
+  majorant : Rational
+  /-- The retained positive observation-neighborhood radius. -/
+  radius : Rational
+
 open Purelib.Data.Gaussian in
-open Purelib.Data.Rat in
+open Purelib.Polynomial.Dense.Gaussian in
+set_option genInjectivity false in
+/-- Defining equations and positivity law for the cached denominator bounds on an ambient box. -/
+structure DenominatorBoundLaws (polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial)
+    (center : Basic.Canonical) (ambient : Box) (bounds : DenominatorBounds) : Prop where
+  /-- The cached denominator value equals the original center evaluation's squared norm. -/
+  value_eq : bounds.value = normSq (polynomial.eval center)
+  /-- The original center evaluation has strictly positive squared norm. -/
+  value_positive : 0 < bounds.value
+  /-- The cached slope equals the original polynomial's exact box Lipschitz bound. -/
+  slope_eq : bounds.slope = Bounds.Box.denseLipschitzBound polynomial ambient
+  /-- The cached majorant equals the original polynomial's box evaluation bound. -/
+  majorant_eq : bounds.majorant = Bounds.Box.denseEvalNormMajorant polynomial ambient
+  /-- The radius is exactly the variation radius computed from the retained denominator value and slope. -/
+  radius_eq : bounds.radius = variationRadius bounds.value bounds.slope
+
+open Purelib.Data.Gaussian in
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial.Dense.Gaussian in
 set_option genInjectivity false in
@@ -197,34 +225,67 @@ The record caches the center value squared norm, denominator slope and majorant,
 values. The numerator variation retains the same ambient box and coefficient count. -/
 structure ObservationNeighborhood (polynomial :
   Basic.CanonicalCoefficients.CoefficientPolynomial) (count : Nat) where
-  /-- The original Gaussian observation point. -/ center : Basic.Canonical
-  /-- The retained ambient box for all numerator and denominator bounds. -/ ambient : Box
-  /-- The ambient box is exactly the unit square centered at the original observation point. -/ ambient_eq : ambient =
-    BoxTransport.centeredBox center 1 (by decide)
-  /-- Cached numerator variation bounds on this exact ambient box and coefficient count. -/ variation :
-    NumeratorVariation count ambient
-  /-- The cached squared norm of the polynomial at the original center. -/ denominatorValue : Rational
-  /-- The cached denominator value equals the original center evaluation's squared norm. -/ denominatorValue_eq :
-    denominatorValue = normSq (polynomial.eval center)
-  /-- The original center evaluation has strictly positive squared norm. -/ denominatorValue_positive : 0 <
-    denominatorValue
-  /-- The cached denominator variation bound on the retained ambient box. -/ denominatorSlope : Rational
-  /-- The cached slope equals the original polynomial's exact box Lipschitz bound. -/ denominatorSlope_eq :
-    denominatorSlope = Bounds.Box.denseLipschitzBound polynomial ambient
-  /-- The cached upper bound for denominator squared norms on the retained ambient box. -/ denominatorMajorant :
-    Rational
-  /-- The cached majorant equals the original polynomial's box evaluation bound. -/ denominatorMajorant_eq :
-    denominatorMajorant =
-    Bounds.Box.denseEvalNormMajorant polynomial ambient
-  /-- The retained positive observation-neighborhood radius. -/ radius : Rational
-  /-- The radius is exactly the variation radius computed from the retained denominator value and slope. -/ radius_eq :
-    radius = variationRadius denominatorValue denominatorSlope
+  /-- The original Gaussian observation point. -/
+  center : Basic.Canonical
+  /-- The retained ambient box for all numerator and denominator bounds. -/
+  ambient : Box
+  /-- The ambient box is exactly the unit square centered at the original observation point. -/
+  ambient_eq : ambient = BoxTransport.centeredBox center 1 (by decide)
+  /-- Cached numerator variation bounds on this exact ambient box and coefficient count. -/
+  variation : NumeratorVariation count ambient
+  /-- Cached center denominator value, Lipschitz slope, majorant and variation radius. -/
+  denominator : DenominatorBounds
+  /-- Defining equations and positivity law for the cached denominator bounds. -/
+  denominatorLaws : DenominatorBoundLaws polynomial center ambient denominator
 
 constructive_injectivity ObservationNeighborhood
 
 namespace ObservationNeighborhood
 
 variable {polynomial : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {count : Nat}
+
+/-- The cached squared norm of the polynomial at the original center. -/
+abbrev denominatorValue (site : ObservationNeighborhood polynomial count) : Rational :=
+  site.denominator.value
+
+/-- The cached denominator value equals the original center evaluation's squared norm. -/
+theorem denominatorValue_eq (site : ObservationNeighborhood polynomial count) :
+    site.denominatorValue = normSq (polynomial.eval site.center) :=
+  site.denominatorLaws.value_eq
+
+/-- The original center evaluation has strictly positive squared norm. -/
+theorem denominatorValue_positive (site : ObservationNeighborhood polynomial count) :
+    0 < site.denominatorValue :=
+  site.denominatorLaws.value_positive
+
+/-- The cached denominator variation bound on the retained ambient box. -/
+abbrev denominatorSlope (site : ObservationNeighborhood polynomial count) : Rational :=
+  site.denominator.slope
+
+open Purelib.Polynomial.Dense.Gaussian in
+/-- The cached slope equals the original polynomial's exact box Lipschitz bound. -/
+theorem denominatorSlope_eq (site : ObservationNeighborhood polynomial count) :
+    site.denominatorSlope = Bounds.Box.denseLipschitzBound polynomial site.ambient :=
+  site.denominatorLaws.slope_eq
+
+/-- The cached upper bound for denominator squared norms on the retained ambient box. -/
+abbrev denominatorMajorant (site : ObservationNeighborhood polynomial count) : Rational :=
+  site.denominator.majorant
+
+open Purelib.Polynomial.Dense.Gaussian in
+/-- The cached majorant equals the original polynomial's box evaluation bound. -/
+theorem denominatorMajorant_eq (site : ObservationNeighborhood polynomial count) :
+    site.denominatorMajorant = Bounds.Box.denseEvalNormMajorant polynomial site.ambient :=
+  site.denominatorLaws.majorant_eq
+
+/-- The retained positive observation-neighborhood radius. -/
+abbrev radius (site : ObservationNeighborhood polynomial count) : Rational :=
+  site.denominator.radius
+
+/-- The radius is exactly the variation radius computed from the retained denominator value and slope. -/
+theorem radius_eq (site : ObservationNeighborhood polynomial count) :
+    site.radius = variationRadius site.denominatorValue site.denominatorSlope :=
+  site.denominatorLaws.radius_eq
 
 open Purelib.Data.Gaussian in
 open Purelib.Geometry.Rational in
@@ -243,18 +304,20 @@ def ofPoint (polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial) (co
     ambient := ambient
     ambient_eq := rfl
     variation := NumeratorVariation.build count ambient
-    denominatorValue := value
-    denominatorValue_eq := rfl
-    denominatorValue_positive := by
-      have scalar := Norm.Basic.normSq_pos clear
-      rw [Norm.Basic.normSq_eq_canonical] at scalar
-      exact scalar
-    denominatorSlope := slope
-    denominatorSlope_eq := rfl
-    denominatorMajorant := Bounds.Box.denseEvalNormMajorant polynomial ambient
-    denominatorMajorant_eq := rfl
-    radius := variationRadius value slope
-    radius_eq := rfl }
+    denominator :=
+      { value := value
+        slope := slope
+        majorant := Bounds.Box.denseEvalNormMajorant polynomial ambient
+        radius := variationRadius value slope }
+    denominatorLaws :=
+      { value_eq := rfl
+        value_positive := by
+          have scalar := Norm.Basic.normSq_pos clear
+          rw [Norm.Basic.normSq_eq_canonical] at scalar
+          exact scalar
+        slope_eq := rfl
+        majorant_eq := rfl
+        radius_eq := rfl } }
 
 open Purelib.Polynomial.Dense.Gaussian in
 /-- The cached denominator variation slope is strictly positive. -/

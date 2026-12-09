@@ -3,15 +3,15 @@ import Lean.Elab.Tactic.Basic
 
 import Mathlib.Tactic.NormNum.Pow
 public import Mathlib.Tactic.Ring.Basic
-public import Purelib.Tactic.AC.Soundness
-public import Purelib.Tactic.NormNum.Integer
-public import Purelib.Tactic.NormNum.Natural
+public import Purelib.Tactic.AC.Soundness -- shake: keep
+public import Purelib.Tactic.NormNum.Integer -- shake: keep
+public import Purelib.Tactic.NormNum.Natural -- shake: keep
 -- Generated client proofs retain this semiring's structural law fields.
-public import Purelib.Algebra.Semiring.Normalization
-public import Purelib.Algebra.Ring.Normalization
+public import Purelib.Algebra.Semiring.Normalization -- shake: keep
+public import Purelib.Algebra.Ring.Normalization -- shake: keep
 -- Generated client certificates retain these instances and their proof fields.
-public import Purelib.Algebra.Group.Negation
-public import Purelib.Data.Nat.Order
+public import Purelib.Algebra.Group.Negation -- shake: keep
+public import Purelib.Data.Nat.Order -- shake: keep
 
 section
 /-!

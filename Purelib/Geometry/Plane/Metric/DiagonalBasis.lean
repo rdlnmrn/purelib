@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Plane.Metric.Positive
 public import Purelib.Geometry.Plane.Point.Vector
-public import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
 /-! # Oriented rational diagonal bases of symmetric plane forms -/

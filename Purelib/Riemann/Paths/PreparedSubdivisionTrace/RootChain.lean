@@ -76,7 +76,7 @@ operation without constructing another comparison or suffix cache.
     {subdivision : Subdivision segment within current inherited}
     {fits : budget.RequestsFit current subdivision.requests} {trace : Trace budget subdivision fits}
     (retained : Cache curve differential budget sheet second movement subdivision fits trace) :
-    Trace.RootViews subdivision := ⟨first, last, budget, ⟨fits⟩, trace, retained.views⟩
+    Trace.RootViews subdivision := ⟨first, last, budget, fits, trace, retained.views⟩
 
 /-- The supplied original comparison cache contributes its whole literal trace-view spine. -/
 theorem rootViews_views {current : Endpoint}
@@ -84,7 +84,7 @@ theorem rootViews_views {current : Endpoint}
     {subdivision : Subdivision segment within current inherited}
     {fits : budget.RequestsFit current subdivision.requests} {trace : Trace budget subdivision fits}
     (retained : Cache curve differential budget sheet second movement subdivision fits trace) :
-    HEq retained.rootViews.2.2.2.2.2 retained.views := by
+    HEq retained.rootViews.views retained.views := by
   unfold rootViews
   rfl
 

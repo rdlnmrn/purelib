@@ -9,7 +9,7 @@ import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Segment.Exterior
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.RationalFunctions.Curve.Canonical.Line.Segment
 import Purelib.Tactic.Ring
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Winding
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Winding
 -- Adopt the native strip's original position quotient and directed side bank.
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary
 import Purelib.Geometry.Plane.Point.RationalMap.Curve

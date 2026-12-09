@@ -139,7 +139,7 @@ private def prepared := Turning.Prepared.ofDifferential differential 0 2
   Oriented.SortedClearing.prepare prepared (Cell.Oriented.backward cell reversed)
 
 /-- The two original branch owners have the same physical time. -/
-private theorem same_time : source.1 = target.1 := by
+private theorem same_time : source.time = target.time := by
   change (1 : Rational) = 1
   rfl
 
@@ -210,7 +210,7 @@ example (time : Rational) (inside : Cell.unitBounds.Contains time) :
     Turn.Path.value forwardClearing.edge 1 time =
       Algebra.Quadratic.Pair.scale
         (Polynomial.Ascending.Rational.Evaluation.scalarEval time forwardClearing.denominator ^ 2)
-        (Turn.Path.value prepared.edge 1 source.1) := by
+        (Turn.Path.value prepared.edge 1 source.time) := by
   exact forwardClearing.stationary_value same_time 1 time inside
 
 /-- The actual backward edge scales the same prepared edge at the shared endpoint. -/
@@ -218,12 +218,12 @@ example (time : Rational) (inside : Cell.unitBounds.Contains time) :
     Turn.Path.value backwardClearing.edge 1 time =
       Algebra.Quadratic.Pair.scale
         (Polynomial.Ascending.Rational.Evaluation.scalarEval time backwardClearing.denominator ^ 2)
-        (Turn.Path.value prepared.edge 1 target.1) := by
+        (Turn.Path.value prepared.edge 1 target.time) := by
   exact backwardClearing.stationary_value same_time.symm 1 time inside
 
 /-- The existing nonstationary nonlinear cell retains its own original derivative cache. -/
 private def nonlinearPrepared := Turning.Prepared.ofDifferential PolynomialPath.differential
-  PolynomialPath.source.1 PolynomialPath.target.1
+  PolynomialPath.source.time PolynomialPath.target.time
 
 /-- The actual complementary map of the original nonstationary cell. -/
 private def nonlinearReverseMap := RationalFunctions.Ascending.Rational.Basic.RationalPolynomial.compose
@@ -262,7 +262,7 @@ private def nonlinearForwardClearance : Clearance.Pair.Basic.Certificate
   refine ⟨nonlinearClearance.bound, nonlinearClearance.positive, ?_⟩
   intro time inside
   apply nonlinearClearance.lower time
-  change PolynomialPath.source.1 ≤ time ∧ time ≤ PolynomialPath.target.1 at inside
+  change PolynomialPath.source.time ≤ time ∧ time ≤ PolynomialPath.target.time at inside
   rw [PolynomialPath.source_time, PolynomialPath.target_time] at inside
   exact inside
 
@@ -273,7 +273,7 @@ private def nonlinearBackwardClearance : Clearance.Pair.Basic.Certificate
   refine ⟨nonlinearClearance.bound, nonlinearClearance.positive, ?_⟩
   intro time inside
   apply nonlinearClearance.lower time
-  change PolynomialPath.source.1 ≤ time ∧ time ≤ PolynomialPath.target.1 at inside
+  change PolynomialPath.source.time ≤ time ∧ time ≤ PolynomialPath.target.time at inside
   rw [PolynomialPath.source_time, PolynomialPath.target_time] at inside
   exact inside
 
@@ -287,15 +287,15 @@ private def nonlinearBackwardClearance : Clearance.Pair.Basic.Certificate
 
 /-- Independently scan the original nonlinear physical restriction. -/
 @[irreducible] private def nonlinearOriginal : Turn.Path.Winding.Comparison
-    (nonlinearPrepared.edge.restrict PolynomialPath.source.1 PolynomialPath.target.1) 1 := by
-  have proper : PolynomialPath.source.1 < PolynomialPath.target.1 := by
+    (nonlinearPrepared.edge.restrict PolynomialPath.source.time PolynomialPath.target.time) 1 := by
+  have proper : PolynomialPath.source.time < PolynomialPath.target.time := by
     rw [PolynomialPath.source_time, PolynomialPath.target_time]
     decide
   apply Turn.Path.Winding.Comparison.ofClearance _ (by decide) proper
   refine ⟨nonlinearClearance.bound, nonlinearClearance.positive, ?_⟩
   intro time inside
   apply nonlinearClearance.lower time
-  change PolynomialPath.source.1 ≤ time ∧ time ≤ PolynomialPath.target.1 at inside
+  change PolynomialPath.source.time ≤ time ∧ time ≤ PolynomialPath.target.time at inside
   rw [PolynomialPath.source_time, PolynomialPath.target_time] at inside
   exact inside
 
@@ -307,7 +307,7 @@ private theorem restrict_self (edge : Polynomial.Dense.Rational.Pair.Path.Basic.
 
 /-- The same original physical scan retains its whole prepared-edge owner. -/
 @[irreducible] private def nonlinearWhole : Turn.Path.Winding.Comparison nonlinearPrepared.edge 1 := by
-  have same : nonlinearPrepared.edge.restrict PolynomialPath.source.1 PolynomialPath.target.1 =
+  have same : nonlinearPrepared.edge.restrict PolynomialPath.source.time PolynomialPath.target.time =
       nonlinearPrepared.edge := by
     calc
       _ = nonlinearPrepared.edge.restrict nonlinearPrepared.edge.start nonlinearPrepared.edge.stop := by
@@ -316,17 +316,17 @@ private theorem restrict_self (edge : Polynomial.Dense.Rational.Pair.Path.Basic.
   exact nonlinearOriginal.cast same
 
 /-- The nonlinear original cell's physical endpoints are strictly ordered. -/
-private theorem nonlinearStrict : PolynomialPath.source.1 < PolynomialPath.target.1 := by
+private theorem nonlinearStrict : PolynomialPath.source.time < PolynomialPath.target.time := by
   rw [PolynomialPath.source_time, PolynomialPath.target_time]
   decide
 
 /-- The original whole scan contains the nonlinear source endpoint. -/
-private theorem nonlinearSourceInside : nonlinearWhole.interval.Contains PolynomialPath.source.1 := by
+private theorem nonlinearSourceInside : nonlinearWhole.interval.Contains PolynomialPath.source.time := by
   have start := nonlinearWhole.start_eq.trans nonlinearPrepared.edge_start
   exact ⟨start.le, start.symm.le.trans nonlinearWhole.interval.valid⟩
 
 /-- The original whole scan contains the nonlinear target endpoint. -/
-private theorem nonlinearTargetInside : nonlinearWhole.interval.Contains PolynomialPath.target.1 := by
+private theorem nonlinearTargetInside : nonlinearWhole.interval.Contains PolynomialPath.target.time := by
   have stop := nonlinearWhole.stop_eq.trans nonlinearPrepared.edge_stop
   exact ⟨nonlinearWhole.interval.valid.trans stop.le, stop.symm.le⟩
 
@@ -338,14 +338,14 @@ private theorem reverse_restrict (edge : Polynomial.Dense.Rational.Pair.Path.Bas
 
 /-- The same original physical comparison retained as a descending traversal. -/
 @[irreducible] private def nonlinearOriginalReversal : Winding.Reversal
-    (nonlinearPrepared.edge.restrict PolynomialPath.target.1 PolynomialPath.source.1) 1 :=
-  (reverse_restrict nonlinearPrepared.edge PolynomialPath.source.1 PolynomialPath.target.1) ▸
+    (nonlinearPrepared.edge.restrict PolynomialPath.target.time PolynomialPath.source.time) 1 :=
+  (reverse_restrict nonlinearPrepared.edge PolynomialPath.source.time PolynomialPath.target.time) ▸
     Winding.Reversal.ofComparison nonlinearOriginal
 
 /-- Compare the actual nonlinear mapped scan with its independently scanned physical restriction. -/
 example : nonlinearForwardComparison.traversal.crossings = nonlinearOriginal.traversal.crossings ∧
       nonlinearForward.edge.doubledWinding =
-        (nonlinearPrepared.edge.restrict PolynomialPath.source.1 PolynomialPath.target.1).doubledWinding ∧
+        (nonlinearPrepared.edge.restrict PolynomialPath.source.time PolynomialPath.target.time).doubledWinding ∧
       nonlinearForwardComparison.traversal.turn = nonlinearOriginal.traversal.turn :=
   nonlinearForward.readings_eq nonlinearOriginal nonlinearForwardComparison
 
@@ -353,7 +353,7 @@ example : nonlinearForwardComparison.traversal.crossings = nonlinearOriginal.tra
 example : (Winding.Reversal.ofComparison nonlinearBackwardComparison).crossings =
         nonlinearOriginalReversal.crossings ∧
       nonlinearBackward.edge.reverse.doubledWinding =
-        (nonlinearPrepared.edge.restrict PolynomialPath.target.1 PolynomialPath.source.1).doubledWinding ∧
+        (nonlinearPrepared.edge.restrict PolynomialPath.target.time PolynomialPath.source.time).doubledWinding ∧
       (Winding.Reversal.ofComparison nonlinearBackwardComparison).turn =
         nonlinearOriginalReversal.turn :=
   Oriented.SortedClearing.backward_readings (prepared := nonlinearPrepared)
@@ -365,7 +365,7 @@ example : nonlinearForwardComparison.traversal.crossings =
       (Cell.Oriented.restrictionEntry nonlinearPrepared nonlinearWhole (Cell.Oriented.forward PolynomialPath.cell)
         nonlinearStrict nonlinearSourceInside nonlinearTargetInside).crossings ∧
     nonlinearForward.edge.doubledWinding =
-      (nonlinearPrepared.edge.restrict PolynomialPath.source.1 PolynomialPath.target.1).doubledWinding ∧
+      (nonlinearPrepared.edge.restrict PolynomialPath.source.time PolynomialPath.target.time).doubledWinding ∧
     nonlinearForwardComparison.traversal.turn =
       (Cell.Oriented.restrictionEntry nonlinearPrepared nonlinearWhole (Cell.Oriented.forward PolynomialPath.cell)
         nonlinearStrict nonlinearSourceInside nonlinearTargetInside).turn :=
@@ -380,7 +380,7 @@ example : (Winding.Reversal.ofComparison nonlinearBackwardComparison).crossings 
         (Cell.Oriented.backward PolynomialPath.cell nonlinearReversed) nonlinearStrict
         nonlinearTargetInside nonlinearSourceInside).crossings ∧
     nonlinearBackward.edge.reverse.doubledWinding =
-      (nonlinearPrepared.edge.restrict PolynomialPath.target.1 PolynomialPath.source.1).doubledWinding ∧
+      (nonlinearPrepared.edge.restrict PolynomialPath.target.time PolynomialPath.source.time).doubledWinding ∧
     (Winding.Reversal.ofComparison nonlinearBackwardComparison).turn =
       (Cell.Oriented.restrictionEntry nonlinearPrepared nonlinearWhole
         (Cell.Oriented.backward PolynomialPath.cell nonlinearReversed) nonlinearStrict
@@ -428,7 +428,7 @@ example : nonlinearPrepared.edge.realPart.coeffs.length ≠ nonlinearPrepared.ed
   decide
 
 /-- The nonlinear word returns to its original source using the actual reversed cell. -/
-private theorem nonlinearSourceNonzero : PolynomialPath.curve.point PolynomialPath.source.1 ≠ 0 := by
+private theorem nonlinearSourceNonzero : PolynomialPath.curve.point PolynomialPath.source.time ≠ 0 := by
   have nonzero := Cell.Oriented.nonzero (Cell.Oriented.forward PolynomialPath.cell) 0 (by decide) (by decide)
   rw [Cell.Oriented.first] at nonzero
   exact nonzero
@@ -441,7 +441,7 @@ private def nonlinearWord : Word.Oriented nonlinearPrepared.differential Polynom
 
 /-- Both moving occurrences have their actual strict physical orientation. -/
 private theorem nonlinearWordStrict (index : Fin 2)
-    (_different : (nonlinearWord.sourceIndex index).1 ≠ (nonlinearWord.targetIndex index).1) :
+    (_different : (nonlinearWord.sourceIndex index).time ≠ (nonlinearWord.targetIndex index).time) :
     Cell.Oriented.Strict (nonlinearWord.step index) := by
   rcases index with ⟨index, bound⟩
   cases index with
@@ -453,7 +453,7 @@ private theorem nonlinearWordStrict (index : Fin 2)
 
 /-- The whole scan contains the source of each original indexed occurrence. -/
 private theorem nonlinearWordSourceInside (index : Fin 2) :
-    nonlinearWhole.interval.Contains (nonlinearWord.sourceIndex index).1 := by
+    nonlinearWhole.interval.Contains (nonlinearWord.sourceIndex index).time := by
   rcases index with ⟨index, bound⟩
   cases index with
   | zero => exact nonlinearSourceInside
@@ -464,7 +464,7 @@ private theorem nonlinearWordSourceInside (index : Fin 2) :
 
 /-- The whole scan contains the target of each original indexed occurrence. -/
 private theorem nonlinearWordTargetInside (index : Fin 2) :
-    nonlinearWhole.interval.Contains (nonlinearWord.targetIndex index).1 := by
+    nonlinearWhole.interval.Contains (nonlinearWord.targetIndex index).time := by
   rcases index with ⟨index, bound⟩
   cases index with
   | zero => exact nonlinearTargetInside
@@ -486,14 +486,14 @@ private theorem nonlinearWordTargetInside (index : Fin 2) :
 /-- The original forward occurrence retains its scan, raw winding and turn. -/
 example : nonlinearFirst.mapped.traversal.crossings = nonlinearFirst.entry.val.crossings ∧
     nonlinearFirst.clearing.val.edge.doubledWinding =
-      (nonlinearPrepared.edge.restrict PolynomialPath.source.1 PolynomialPath.target.1).doubledWinding ∧
+      (nonlinearPrepared.edge.restrict PolynomialPath.source.time PolynomialPath.target.time).doubledWinding ∧
     nonlinearFirst.mapped.traversal.turn = nonlinearFirst.entry.val.turn := nonlinearFirst.readings
 
 /-- The original reversed occurrence uses its actual reversed unit traversal. -/
 example : (Winding.Reversal.ofComparison nonlinearSecond.mapped).crossings =
       nonlinearSecond.entry.val.crossings ∧
     nonlinearSecond.clearing.val.edge.reverse.doubledWinding =
-      (nonlinearPrepared.edge.restrict PolynomialPath.target.1 PolynomialPath.source.1).doubledWinding ∧
+      (nonlinearPrepared.edge.restrict PolynomialPath.target.time PolynomialPath.source.time).doubledWinding ∧
     (Winding.Reversal.ofComparison nonlinearSecond.mapped).turn = nonlinearSecond.entry.val.turn :=
   nonlinearSecond.readings
 
@@ -510,7 +510,7 @@ private def stationaryWord : Word.Oriented stationaryPrepared.differential sourc
 
 /-- Each stationary occurrence discharges strictness from its equal physical endpoints. -/
 private theorem stationaryStrict (index : Fin 2)
-    (different : (stationaryWord.sourceIndex index).1 ≠ (stationaryWord.targetIndex index).1) :
+    (different : (stationaryWord.sourceIndex index).time ≠ (stationaryWord.targetIndex index).time) :
     Cell.Oriented.Strict (stationaryWord.step index) := by
   rcases index with ⟨index, bound⟩
   cases index with
@@ -522,8 +522,8 @@ private theorem stationaryStrict (index : Fin 2)
 
 /-- The independent whole scan contains every original stationary source. -/
 private theorem stationarySourceInside (index : Fin 2) :
-    stationaryWhole.interval.Contains (stationaryWord.sourceIndex index).1 := by
-  have inside : stationaryWhole.interval.Contains source.1 := by
+    stationaryWhole.interval.Contains (stationaryWord.sourceIndex index).time := by
+  have inside : stationaryWhole.interval.Contains source.time := by
     have first := stationaryWhole.start_eq.trans stationaryPrepared.edge_start
     exact ⟨first.le, first.symm.le.trans stationaryWhole.interval.valid⟩
   rcases index with ⟨index, bound⟩
@@ -536,7 +536,7 @@ private theorem stationarySourceInside (index : Fin 2) :
 
 /-- The independent whole scan contains every original stationary target. -/
 private theorem stationaryTargetInside (index : Fin 2) :
-    stationaryWhole.interval.Contains (stationaryWord.targetIndex index).1 := by
+    stationaryWhole.interval.Contains (stationaryWord.targetIndex index).time := by
   have inside := stationarySourceInside ⟨0, by decide⟩
   rcases index with ⟨index, bound⟩
   cases index with
@@ -559,14 +559,14 @@ private theorem stationaryTargetInside (index : Fin 2) :
 /-- The forward singleton's mapped scan agrees with its actual stored entry and zero raw index. -/
 example : stationaryFirst.mapped.traversal.crossings = stationaryFirst.entry.val.crossings ∧
     stationaryFirst.clearing.val.edge.doubledWinding =
-      (stationaryPrepared.edge.restrict source.1 target.1).doubledWinding ∧
+      (stationaryPrepared.edge.restrict source.time target.time).doubledWinding ∧
     stationaryFirst.mapped.traversal.turn = stationaryFirst.entry.val.turn := stationaryFirst.readings
 
 /-- The reversed singleton keeps its selected orientation even though its endpoints coincide. -/
 example : (Winding.Reversal.ofComparison stationarySecond.mapped).crossings =
       stationarySecond.entry.val.crossings ∧
     stationarySecond.clearing.val.edge.reverse.doubledWinding =
-      (stationaryPrepared.edge.restrict target.1 source.1).doubledWinding ∧
+      (stationaryPrepared.edge.restrict target.time source.time).doubledWinding ∧
     (Winding.Reversal.ofComparison stationarySecond.mapped).turn = stationarySecond.entry.val.turn :=
   stationarySecond.readings
 

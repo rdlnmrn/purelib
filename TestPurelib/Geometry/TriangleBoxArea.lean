@@ -2,6 +2,7 @@ module
 
 import Purelib.Geometry.Triangles.BoxArea
 import Purelib.Geometry.Rational.Box.Gaussian.Corners
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! Ordinary-import clients for the original box and signed triangle area. -/
 
@@ -13,7 +14,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.Gaussian.Corners
 open Purelib.Geometry.Triangles.BoxArea
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 example (box : Box) (a b c : Canonical)
     (ha : box.Contains a) (hb : box.Contains b) (hc : box.Contains c) :

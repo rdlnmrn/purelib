@@ -40,7 +40,7 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NormalFormSample
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.WordAreaRequests
 public import Purelib.Topology.Surface.Word.NormalFormBudgets
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Approximation.Budget.WeightedRowBudgets
+import Purelib.Riemann.Readings.WeightedRowBudgets
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank

@@ -134,15 +134,15 @@ public abbrev cornerGrid (side : Fin 4) := (Corner.prepared.get side).val
 
 /-- Retain only the missing physical-side decompositions, adopting the same original side0 decomposition. -/
 @[expose] public def sideDecompositions : DependentVector (fun side : Fin 4 =>
-    PreparedBoxPartitions.SideDecomposition (sideGrid side).1) :=
+    PreparedBoxPartitions.SideDecomposition (sideGrid side).actualDepth) :=
   .ofFn fun side => Fin.cases
-    (motive := fun side => PreparedBoxPartitions.SideDecomposition (sideGrid side).1)
+    (motive := fun side => PreparedBoxPartitions.SideDecomposition (sideGrid side).actualDepth)
     (Cycle.decompositions.get 0)
-    (fun index => PreparedBoxPartitions.decomposeSides (sideGrid index.succ).1) side
+    (fun index => PreparedBoxPartitions.decomposeSides (sideGrid index.succ).actualDepth) side
 
 /-- Every retained physical-side decomposition has its actual original grid parent. -/
 public theorem side_decomposed (side : Fin 4) : sideDecompositions.get side =
-    PreparedBoxPartitions.decomposeSides (sideGrid side).1 := by
+    PreparedBoxPartitions.decomposeSides (sideGrid side).actualDepth := by
   refine Fin.cases ?_ (fun index => ?_) side
   · dsimp only [sideDecompositions]
     rewrite [DependentVector.ofFn_get]
@@ -153,12 +153,12 @@ public theorem side_decomposed (side : Fin 4) : sideDecompositions.get side =
 
 /-- Materialize the four missing corner decompositions once from their original prepared grid parents. -/
 @[expose] public def cornerDecompositions : DependentVector (fun side : Fin 4 =>
-    PreparedBoxPartitions.SideDecomposition (cornerGrid side).1) :=
-  .ofFn fun side => PreparedBoxPartitions.decomposeSides (cornerGrid side).1
+    PreparedBoxPartitions.SideDecomposition (cornerGrid side).actualDepth) :=
+  .ofFn fun side => PreparedBoxPartitions.decomposeSides (cornerGrid side).actualDepth
 
 /-- The corner decomposition is the same original constructor on the retained parent. -/
 public theorem corner_decomposed (side : Fin 4) : cornerDecompositions.get side =
-    PreparedBoxPartitions.decomposeSides (cornerGrid side).1 := DependentVector.ofFn_get _ side
+    PreparedBoxPartitions.decomposeSides (cornerGrid side).actualDepth := DependentVector.ofFn_get _ side
 
 /-- Retain the same original side0 code words and construct only the other physical-side code banks. -/
 @[expose] public def sideCodes : DependentVector (fun side : Fin 4 =>
@@ -429,34 +429,48 @@ public theorem corner_base_readings (side : Fin 4) :
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Rational.Plane.Turn.Path.Winding (Reversal)
 
+/-- Assemble a four-side comparison bank from four abstract edges, scans and boundary equations. -/
+private def mkWholeSides (cx cy : Sparse Rational 2)
+    (e0 e1 e2 e3 : PolynomialEdge)
+    (s0 : Comparison e0 (1 : Rational)) (s1 : Comparison e1 (1 : Rational))
+    (s2 : Comparison e2 (1 : Rational)) (s3 : Comparison e3 (1 : Rational))
+    (back : Reversal e3.reverse (1 : Rational)) (backEq : back = Reversal.ofComparison s3)
+    (h0 : e0 = Grid.segment cx cy ⟨0, 0⟩ ⟨1, 0⟩)
+    (h1 : e1 = Grid.segment cx cy ⟨1, 0⟩ ⟨1, 1⟩)
+    (h2 : e2 = Grid.segment cx cy ⟨1, 1⟩ ⟨0, 1⟩)
+    (h3 : e3 = Grid.segment cx cy ⟨0, 0⟩ ⟨0, 1⟩) :
+    Grid.WholeSides cx cy Box.unit :=
+  let edges : VectorData PolynomialEdge 4 := .cons e0 (.cons e1 (.cons e2 (.cons e3 .nil)))
+  let scans : DependentVector (fun side : Fin 4 => Comparison (edges side) (1 : Rational)) :=
+    .cons s0 (.cons s1 (.cons s2 (.cons s3 .nil)))
+  Grid.WholeSides.ofComparisons cx cy Box.unit edges scans back backEq (fun side => by
+    have parameters := Grid.WholeSides.unit_parameters
+    refine Fin.cases ?_ (fun rest => Fin.cases ?_ (fun last => Fin.cases ?_ (fun remaining => ?_) last) rest) side
+    · change e0 = Grid.segment _ _ (Grid.WholeSides.start Box.unit (0 : Fin 4))
+        (Grid.WholeSides.finish Box.unit (0 : Fin 4))
+      rewrite [parameters.1, parameters.2.1]
+      exact h0
+    · change e1 = Grid.segment _ _ (Grid.WholeSides.start Box.unit (1 : Fin 4))
+        (Grid.WholeSides.finish Box.unit (1 : Fin 4))
+      rewrite [parameters.2.2.1, parameters.2.2.2.1]
+      exact h1
+    · change e2 = Grid.segment _ _ (Grid.WholeSides.start Box.unit (2 : Fin 4))
+        (Grid.WholeSides.finish Box.unit (2 : Fin 4))
+      rewrite [parameters.2.2.2.2.1, parameters.2.2.2.2.2.1]
+      exact h2
+    · refine Fin.cases ?_ (fun empty => Fin.elim0 empty) remaining
+      change e3 = Grid.segment _ _ (Grid.WholeSides.start Box.unit (3 : Fin 4))
+        (Grid.WholeSides.finish Box.unit (3 : Fin 4))
+      rewrite [parameters.2.2.2.2.2.2.1, parameters.2.2.2.2.2.2.2]
+      exact h3)
+
 /-- Adopt the complete four-side comparison bank already retained by the original first physical grid. -/
 public def firstWhole : Grid.WholeSides (sideCoordinates 0 0) (sideCoordinates 0 1) Box.unit :=
-  let edges : VectorData PolynomialEdge 4 := .cons (Cycle.firstEdges.get 0)
-    (.cons (Jacobian.terminalEdges.get 0) (.cons (Cycle.topEdges.get 0) (.cons (Cycle.rawEdges.get 0) .nil)))
-  let scans : DependentVector (fun side : Fin 4 => Comparison (edges side) (1 : Rational)) :=
-    .cons (Cycle.firstScans.get 0) (.cons (Jacobian.terminalScans.get 0)
-      (.cons (Cycle.topScans.get 0) (.cons (Cycle.rawScans.get 0) .nil)))
-  Grid.WholeSides.ofComparisons (sideCoordinates 0 0) (sideCoordinates 0 1) Box.unit edges scans
-    (Cycle.backward.get 0) (Cycle.backward_original 0) (fun side => by
-      have parameters := Grid.WholeSides.unit_parameters
-      refine Fin.cases ?_ (fun rest => Fin.cases ?_ (fun last => Fin.cases ?_ (fun remaining => ?_) last) rest) side
-      · change Cycle.firstEdges.get 0 = Grid.segment _ _ (Grid.WholeSides.start Box.unit (0 : Fin 4))
-          (Grid.WholeSides.finish Box.unit (0 : Fin 4))
-        rewrite [parameters.1, parameters.2.1]
-        exact Cycle.first_original 0
-      · change Jacobian.terminalEdges.get 0 = Grid.segment _ _ (Grid.WholeSides.start Box.unit (1 : Fin 4))
-          (Grid.WholeSides.finish Box.unit (1 : Fin 4))
-        rewrite [parameters.2.2.1, parameters.2.2.2.1]
-        exact Jacobian.terminal_original 0
-      · change Cycle.topEdges.get 0 = Grid.segment _ _ (Grid.WholeSides.start Box.unit (2 : Fin 4))
-          (Grid.WholeSides.finish Box.unit (2 : Fin 4))
-        rewrite [parameters.2.2.2.2.1, parameters.2.2.2.2.2.1]
-        exact Cycle.top_original 0
-      · refine Fin.cases ?_ (fun empty => Fin.elim0 empty) remaining
-        change Cycle.rawEdges.get 0 = Grid.segment _ _ (Grid.WholeSides.start Box.unit (3 : Fin 4))
-          (Grid.WholeSides.finish Box.unit (3 : Fin 4))
-        rewrite [parameters.2.2.2.2.2.2.1, parameters.2.2.2.2.2.2.2]
-        exact Cycle.raw_original 0)
+  mkWholeSides (sideCoordinates 0 0) (sideCoordinates 0 1)
+    (Cycle.firstEdges.get 0) (Jacobian.terminalEdges.get 0) (Cycle.topEdges.get 0) (Cycle.rawEdges.get 0)
+    (Cycle.firstScans.get 0) (Jacobian.terminalScans.get 0) (Cycle.topScans.get 0) (Cycle.rawScans.get 0)
+    (Cycle.backward.get 0) (Cycle.backward_original 0)
+    (Cycle.first_original 0) (Jacobian.terminal_original 0) (Cycle.top_original 0) (Cycle.raw_original 0)
 
 /-- Genuine Jacobian, physical tangent and clearing-square bounds certify each same retained side image. -/
 public theorem side_image_floor (side : Fin 4) :

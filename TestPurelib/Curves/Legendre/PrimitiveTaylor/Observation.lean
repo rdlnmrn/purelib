@@ -1,5 +1,7 @@
 module
 
+import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
+import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Derivative.Evaluation
 import TestPurelib.Curves.Legendre.PrimitiveTaylor
 import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Derivative.Taylor.Observation
 import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Derivative
@@ -185,16 +187,17 @@ private def formerValuesBuild
   let last := specification.last.value point sheet apart
   let difference := CoherentNamed.add first (CoherentNamed.neg last)
   { primitiveValue := primitiveValue
-    primitiveValue_eq := rfl
     derivative := derivative
-    derivative_eq := rfl
     first := first
-    first_eq := rfl
     last := last
-    last_eq := rfl
     difference := difference
-    difference_eq := rfl
-    agreement := specification.agrees point sheet apart square }
+    agreement := specification.agrees point sheet apart square
+    laws :=
+      { primitiveValue_eq := rfl
+        derivative_eq := rfl
+        first_eq := rfl
+        last_eq := rfl
+        difference_eq := rfl } }
 
 /-- The complete bound former cache-consuming builder, used solely for exact supplied-cache comparison. -/
 private def formerValuesOfPrimitive
@@ -209,16 +212,17 @@ private def formerValuesOfPrimitive
   let last := specification.last.value point sheet apart
   let difference := CoherentNamed.add first (CoherentNamed.neg last)
   { primitiveValue := primitiveValue
-    primitiveValue_eq := primitiveValue_eq
     derivative := derivative
-    derivative_eq := rfl
     first := first
-    first_eq := rfl
     last := last
-    last_eq := rfl
     difference := difference
-    difference_eq := rfl
-    agreement := specification.agrees point sheet apart square }
+    agreement := specification.agrees point sheet apart square
+    laws :=
+      { primitiveValue_eq := primitiveValue_eq
+        derivative_eq := rfl
+        first_eq := rfl
+        last_eq := rfl
+        difference_eq := rfl } }
 
 /-- Every default call retains the whole previous builder, including its actual operational comparison. -/
 private theorem values_build_default

@@ -1,5 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
+public import Purelib.Data.Cached
 import Purelib.Algebra.NatCast
 import Purelib.Data.List.Map
 import Purelib.Data.Gaussian.Norm.Basic
@@ -99,36 +100,56 @@ theorem corner_map {first second : Nat} (map : Fin first → Fin second) (triang
   split <;> first | rfl | (split <;> rfl)
 
 set_option genInjectivity false in
+/-- Cached affine corner discrepancies and finite ancestor-correction lists for one cut triangle. -/
+structure FaceTraceTerms {faceCount count : Nat} (localValues : Fin faceCount → PrimitiveValues 3)
+    (values : PrimitiveValues count) (source : Fin faceCount) (triangle : OrientedTriangle count) where
+  /-- Cached discrepancies for the three affine corner readings. -/
+  errors : PrimitiveValues 3
+  /-- Each discrepancy compares the sewn and original local increments from corner zero. -/
+  errors_eq : ∀ index, errors index = (values (corner triangle index) - values triangle.first) -
+    (localValues source index - localValues source 0)
+  /-- Retained finite ancestor-correction list for each corner. -/
+  terms : Data.Vector (List Canonical) 3
+  /-- Each cached error is the Gaussian sum of its retained correction list. -/
+  sums_eq : ∀ index, errors index = gaussianSum (terms index)
+
+constructive_injectivity FaceTraceTerms
+
+set_option genInjectivity false in
+/-- Retained depth, charge and Cauchy--Schwarz squared-error allowance bounds for three corner correction lists. -/
+structure FaceTraceBudget (terms : Data.Vector (List Canonical) 3) where
+  /-- Uniform upper bound on the number of retained ancestor corrections. -/
+  depth : Nat
+  /-- Every corner's correction-list length is at most the retained depth. -/
+  length_le : ∀ index, (terms index).length ≤ depth
+  /-- Cached rational cast of the depth. -/
+  countValueCache : Cached (depth : Coordinate)
+  /-- Nonnegative upper bound for each corner's sum of squared correction norms. -/
+  charge : Coordinate
+  /-- The retained ancestor charge is nonnegative. -/
+  charge_nonnegative : 0 ≤ charge
+  /-- Each corner's retained correction terms have squared norms summing to at most the charge. -/
+  norms_le : ∀ index, gaussianNormSqSum (terms index) ≤ charge
+  /-- Cached squared-error allowance for a corner increment. -/
+  allowanceCache : Cached (countValueCache.value * charge)
+
+constructive_injectivity FaceTraceBudget
+
+set_option genInjectivity false in
 /-- Original face readings with their actual inherited sewing discrepancies.
 
 Each corner error is a retained finite sum of ancestor corrections, with a depth bound and charge bound giving its
 squared-error allowance. -/
 structure FaceTrace {faceCount count : Nat} (localValues : Fin faceCount → PrimitiveValues 3) (values :
   PrimitiveValues count) where
-  /-- Original source face occurrence. -/ source : Fin faceCount
-  /-- Actual cut triangle carrying the sewn readings. -/ triangle : OrientedTriangle count
-  /-- Cached discrepancies for the three affine corner readings. -/ errors : PrimitiveValues 3
-  /-- Each discrepancy compares the sewn and original local increments from corner zero. -/ errors_eq : ∀ index, errors
-    index = (values (corner triangle index) - values triangle.first) -
-    (localValues source index - localValues source 0)
-  /-- Retained finite ancestor-correction list for each corner. -/ terms : Data.Vector (List
-    Canonical) 3
-  /-- Each cached error is the Gaussian sum of its retained correction list. -/ sums_eq : ∀ index, errors index =
-    gaussianSum (terms index)
-  /-- Uniform upper bound on the number of retained ancestor corrections. -/ depth : Nat
-  /-- Every corner's correction-list length is at most the retained depth. -/ length_le : ∀ index, (terms index).length
-    ≤ depth
-  /-- Cached rational cast of the depth. -/ countValue : Coordinate
-  /-- The cached count equals the exact natural depth cast. -/ countValue_eq : countValue = (depth :
-    Coordinate)
-  /-- Nonnegative upper bound for each corner's sum of squared correction norms. -/ charge :
-    Coordinate
-  /-- The retained ancestor charge is nonnegative. -/ charge_nonnegative : 0 ≤ charge
-  /-- Each corner's retained correction terms have squared norms summing to at most the charge. -/ norms_le : ∀ index,
-    gaussianNormSqSum (terms index) ≤ charge
-  /-- Cached squared-error allowance for a corner increment. -/ allowance : Coordinate
-  /-- The allowance is the retained depth cast multiplied by the retained charge. -/ allowance_eq : allowance =
-    countValue * charge
+  /-- Original source face occurrence. -/
+  source : Fin faceCount
+  /-- Actual cut triangle carrying the sewn readings. -/
+  triangle : OrientedTriangle count
+  /-- Cached corner discrepancies and ancestor-correction lists. -/
+  discrepancies : FaceTraceTerms localValues values source triangle
+  /-- Retained depth, charge and squared-error allowance bounds. -/
+  budget : FaceTraceBudget discrepancies.terms
 
 constructive_injectivity FaceTrace
 
@@ -137,6 +158,65 @@ namespace FaceTrace
 variable {faceCount firstCount secondCount : Nat} {localValues : Fin faceCount → PrimitiveValues 3}
   {first : PrimitiveValues firstCount} {second : PrimitiveValues secondCount}
   {firstEdge : OrientedEdge firstCount} {secondEdge : OrientedEdge secondCount}
+
+/-- Cached discrepancies for the three affine corner readings. -/
+abbrev errors (trace : FaceTrace localValues first) : PrimitiveValues 3 :=
+  trace.discrepancies.errors
+
+/-- Each discrepancy compares the sewn and original local increments from corner zero. -/
+theorem errors_eq (trace : FaceTrace localValues first) :
+    ∀ index, trace.errors index = (first (corner trace.triangle index) - first trace.triangle.first) -
+      (localValues trace.source index - localValues trace.source 0) :=
+  trace.discrepancies.errors_eq
+
+/-- Retained finite ancestor-correction list for each corner. -/
+abbrev terms (trace : FaceTrace localValues first) : Data.Vector (List Canonical) 3 :=
+  trace.discrepancies.terms
+
+/-- Each cached error is the Gaussian sum of its retained correction list. -/
+theorem sums_eq (trace : FaceTrace localValues first) :
+    ∀ index, trace.errors index = gaussianSum (trace.terms index) :=
+  trace.discrepancies.sums_eq
+
+/-- Uniform upper bound on the number of retained ancestor corrections. -/
+abbrev depth (trace : FaceTrace localValues first) : Nat :=
+  trace.budget.depth
+
+/-- Every corner's correction-list length is at most the retained depth. -/
+theorem length_le (trace : FaceTrace localValues first) :
+    ∀ index, (trace.terms index).length ≤ trace.depth :=
+  trace.budget.length_le
+
+/-- Cached rational cast of the depth. -/
+abbrev countValue (trace : FaceTrace localValues first) : Coordinate :=
+  trace.budget.countValueCache.value
+
+/-- The cached count equals the exact natural depth cast. -/
+theorem countValue_eq (trace : FaceTrace localValues first) :
+    trace.countValue = (trace.depth : Coordinate) :=
+  trace.budget.countValueCache.eq
+
+/-- Nonnegative upper bound for each corner's sum of squared correction norms. -/
+abbrev charge (trace : FaceTrace localValues first) : Coordinate :=
+  trace.budget.charge
+
+/-- The retained ancestor charge is nonnegative. -/
+theorem charge_nonnegative (trace : FaceTrace localValues first) : 0 ≤ trace.charge :=
+  trace.budget.charge_nonnegative
+
+/-- Each corner's retained correction terms have squared norms summing to at most the charge. -/
+theorem norms_le (trace : FaceTrace localValues first) :
+    ∀ index, gaussianNormSqSum (trace.terms index) ≤ trace.charge :=
+  trace.budget.norms_le
+
+/-- Cached squared-error allowance for a corner increment. -/
+abbrev allowance (trace : FaceTrace localValues first) : Coordinate :=
+  trace.budget.allowanceCache.value
+
+/-- The allowance is the retained depth cast multiplied by the retained charge. -/
+theorem allowance_eq (trace : FaceTrace localValues first) :
+    trace.allowance = trace.countValue * trace.charge :=
+  trace.budget.allowanceCache.eq
 
 /-- Sum of the squared discrepancies in the face's two affine increments. -/
 def squaredErrors (trace : FaceTrace localValues first) : Fraction.Rational :=
@@ -167,30 +247,30 @@ def leaf (localValues : Fin faceCount → PrimitiveValues 3) (source : Fin faceC
     FaceTrace localValues (localValues source) where
   source := source
   triangle := ⟨0, 1, 2⟩
-  errors := vectorOfFn fun _ => 0
-  errors_eq := by
-    intro index
-    have same : corner (⟨0, 1, 2⟩ : OrientedTriangle 3) index = index := by
-      apply Fin.ext
-      unfold corner
-      split
-      · change 0 = index.val; omega
-      · split
-        · change 1 = index.val; omega
-        · change 2 = index.val; omega
-    rw [vectorOfFn_apply, same]
-    exact (Gaussian.Basic.sub_self _).symm
-  terms := vectorOfFn fun _ => []
-  sums_eq := fun index => by rw [vectorOfFn_apply, vectorOfFn_apply]; rfl
-  depth := 0
-  length_le := fun index => by rw [vectorOfFn_apply]; exact Nat.le_refl _
-  countValue := 0
-  countValue_eq := rfl
-  charge := 0
-  charge_nonnegative := le_rfl
-  norms_le := fun index => by rw [vectorOfFn_apply]; exact le_rfl
-  allowance := 0
-  allowance_eq := rfl
+  discrepancies :=
+    { errors := vectorOfFn fun _ => 0
+      errors_eq := by
+        intro index
+        have same : corner (⟨0, 1, 2⟩ : OrientedTriangle 3) index = index := by
+          apply Fin.ext
+          unfold corner
+          split
+          · change 0 = index.val; omega
+          · split
+            · change 1 = index.val; omega
+            · change 2 = index.val; omega
+        rw [vectorOfFn_apply, same]
+        exact (Gaussian.Basic.sub_self _).symm
+      terms := vectorOfFn fun _ => []
+      sums_eq := fun index => by rw [vectorOfFn_apply, vectorOfFn_apply]; rfl }
+  budget :=
+    { depth := 0
+      length_le := fun index => by rw [vectorOfFn_apply]; exact Nat.le_refl _
+      countValueCache := ⟨0, rfl⟩
+      charge := 0
+      charge_nonnegative := le_rfl
+      norms_le := fun index => by rw [vectorOfFn_apply]; exact le_rfl
+      allowanceCache := ⟨0, rfl⟩ }
 
 /-- Transport a face through the left side of a sewing without changing its cached discrepancies. -/
 def mapLeft (trace : FaceTrace localValues first)
@@ -198,23 +278,16 @@ def mapLeft (trace : FaceTrace localValues first)
       joined.values where
   source := trace.source
   triangle := OrientedTriangle.map EndpointGluing.left trace.triangle
-  errors := trace.errors
-  errors_eq := fun index => by
-    rw [corner_map]
-    dsimp only [OrientedTriangle.map]
-    rw [joined.left_eq, joined.left_eq]
-    exact trace.errors_eq index
-  terms := trace.terms
-  sums_eq := trace.sums_eq
-  depth := trace.depth
-  length_le := trace.length_le
-  countValue := trace.countValue
-  countValue_eq := trace.countValue_eq
-  charge := trace.charge
-  charge_nonnegative := trace.charge_nonnegative
-  norms_le := trace.norms_le
-  allowance := trace.allowance
-  allowance_eq := trace.allowance_eq
+  discrepancies :=
+    { errors := trace.errors
+      errors_eq := fun index => by
+        rw [corner_map]
+        dsimp only [OrientedTriangle.map]
+        rw [joined.left_eq, joined.left_eq]
+        exact trace.errors_eq index
+      terms := trace.terms
+      sums_eq := trace.sums_eq }
+  budget := trace.budget
 
 /-- Extend a right-side face trace by the actual new sewing correction.
 
@@ -233,34 +306,35 @@ def mapRight (trace : FaceTrace localValues second)
   let charge := joined.charge + trace.charge
   { source := trace.source
     triangle := OrientedTriangle.map map trace.triangle
-    errors := errors
-    errors_eq := by
-      intro index
-      rw [vectorOfFn_apply, trace.errors_eq, vectorOfFn_apply,
-        corner_map]
-      dsimp only [OrientedTriangle.map]
-      ring1
-    terms := terms
-    sums_eq := fun index => by
-      rw [show errors index = corrections index + trace.errors index from vectorOfFn_apply _ _,
-        show terms index = corrections index :: trace.terms index from vectorOfFn_apply _ _,
-          gaussianSum, trace.sums_eq]
-    depth := trace.depth + 1
-    length_le := fun index => by
-      rw [vectorOfFn_apply, List.length_cons]
-      exact Nat.add_le_add_right (trace.length_le index) 1
-    countValue := countValue
-    countValue_eq := by change trace.countValue + 1 = _; rw [trace.countValue_eq, NatCast.add, Nat.cast_one]
-    charge := charge
-    charge_nonnegative := add_nonneg joined.charge_nonnegative trace.charge_nonnegative
-    norms_le := fun index => by
-      rw [vectorOfFn_apply, gaussianNormSqSum]
-      apply add_le_add ?_ (trace.norms_le index)
-      rw [vectorOfFn_apply]
-      simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using
-        joined.right_increment trace.triangle.first (corner trace.triangle index)
-    allowance := countValue * charge
-    allowance_eq := rfl }
+    discrepancies :=
+      { errors := errors
+        errors_eq := by
+          intro index
+          rw [vectorOfFn_apply, trace.errors_eq, vectorOfFn_apply,
+            corner_map]
+          dsimp only [OrientedTriangle.map]
+          ring1
+        terms := terms
+        sums_eq := fun index => by
+          rw [show errors index = corrections index + trace.errors index from vectorOfFn_apply _ _,
+            show terms index = corrections index :: trace.terms index from vectorOfFn_apply _ _,
+              gaussianSum, trace.sums_eq] }
+    budget :=
+      { depth := trace.depth + 1
+        length_le := fun index => by
+          rw [vectorOfFn_apply, List.length_cons]
+          exact Nat.add_le_add_right (trace.length_le index) 1
+        countValueCache :=
+          ⟨countValue, by change trace.countValue + 1 = _; rw [trace.countValue_eq, NatCast.add, Nat.cast_one]⟩
+        charge := charge
+        charge_nonnegative := add_nonneg joined.charge_nonnegative trace.charge_nonnegative
+        norms_le := fun index => by
+          rw [vectorOfFn_apply, gaussianNormSqSum]
+          apply add_le_add ?_ (trace.norms_le index)
+          rw [vectorOfFn_apply]
+          simpa only [Gaussian.Norm.Basic.normSq_eq_canonical] using
+            joined.right_increment trace.triangle.first (corner trace.triangle index)
+        allowanceCache := ⟨countValue * charge, rfl⟩ } }
 
 end FaceTrace
 

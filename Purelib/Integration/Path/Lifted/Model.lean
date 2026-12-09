@@ -64,6 +64,58 @@ theorem followedBy_length {sheets : Nat} {models : List
   | cons start_eq finish_eq tail inductionHypothesis =>
       exact congrArg Nat.succ inductionHypothesis
 
+/-- Two model lists following the same lifted path have identical ordered, oriented physical intervals.
+
+Each following witness identifies both endpoints of every original cell with
+the same lifted edge. The conclusion preserves occurrences and their order,
+including stationary cells, while allowing different integrand polynomials. -/
+theorem followedBy_endpoints_eq {sheets : Nat}
+    {firstModels secondModels : List Basic.CellModel}
+    {start finish : LiftedPoint sheets}
+    {path : Lifted.Basic.LiftedPath sheets start finish}
+    (firstFollows : FollowedBy firstModels path)
+    (secondFollows : FollowedBy secondModels path) :
+    firstModels.map (fun cell => (cell.start, cell.finish)) =
+      secondModels.map (fun cell => (cell.start, cell.finish)) := by
+  induction firstFollows generalizing secondModels with
+  | nil point =>
+      cases secondFollows
+      rfl
+  | cons start_eq finish_eq tail inductionHypothesis =>
+      cases secondFollows with
+      | cons other_start_eq other_finish_eq other_tail =>
+          exact congrArg₂ List.cons
+            (Prod.ext (start_eq.trans other_start_eq.symm)
+              (finish_eq.trans other_finish_eq.symm))
+            (inductionHypothesis other_tail)
+
+/-- Corresponding cells of two models of one lifted path retain exactly the same oriented endpoints. -/
+theorem followedBy_cell_endpoints_eq {sheets : Nat}
+    {firstModels secondModels : List Basic.CellModel}
+    {start finish : LiftedPoint sheets}
+    {path : Lifted.Basic.LiftedPath sheets start finish}
+    (firstFollows : FollowedBy firstModels path)
+    (secondFollows : FollowedBy secondModels path)
+    (firstIndex secondIndex : Nat) (index_eq : firstIndex = secondIndex)
+    (firstBound : firstIndex < firstModels.length)
+    (secondBound : secondIndex < secondModels.length) :
+    ((firstModels[firstIndex]'firstBound).start, (firstModels[firstIndex]'firstBound).finish) =
+      ((secondModels[secondIndex]'secondBound).start, (secondModels[secondIndex]'secondBound).finish) := by
+  subst secondIndex
+  induction firstFollows generalizing secondModels firstIndex with
+  | nil point =>
+      exact False.elim (Nat.not_lt_zero firstIndex firstBound)
+  | cons start_eq finish_eq tail inductionHypothesis =>
+      cases secondFollows with
+      | cons other_start_eq other_finish_eq other_tail =>
+          cases firstIndex with
+          | zero =>
+              exact Prod.ext (start_eq.trans other_start_eq.symm)
+                (finish_eq.trans other_finish_eq.symm)
+          | succ index =>
+              exact inductionHypothesis other_tail index
+                (Nat.lt_of_succ_lt_succ firstBound) (Nat.lt_of_succ_lt_succ secondBound)
+
 end
 
 open Purelib.Data.Gaussian in

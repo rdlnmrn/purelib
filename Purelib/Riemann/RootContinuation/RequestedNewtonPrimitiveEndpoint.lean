@@ -22,21 +22,18 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Riemann.Normalization.InverseRootPrimitive
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Riemann.Integration.PreparedPairedModelAccuracy
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Riemann.RootContinuation.PreparedNewtonPairedParent
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Riemann.RootContinuation.PreparedNewtonPairedVertices
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.RootContinuation.PreparedNewtonPairedPrimitives
 import Purelib.Riemann.Integration.PreparedModelAccuracy
 import Mathlib.Order.Basic
@@ -72,9 +69,9 @@ The two stored comparison increments and exact paired increment list determine t
 def RequestedPrimitiveParent.EndpointBounded {parent : CenteredEdge curve differential}
     (prepared : RequestedPrimitiveParent request parent other count areaTarget) : Prop :=
     PrimitiveAreaBounds.PrimitivePoint.Bounded
-      ((⟨prepared.2.2.1.2.2.increment, prepared.2.2.2.val.2.2.increment⟩ : PrimitivePoint).sub
+      ((⟨prepared.first.comparison.increment, prepared.second.comparison.increment⟩ : PrimitivePoint).sub
       (PairedIncrementArea.total
-        (PreparedNewtonPairedIncrements.PairedBoundaryParent.increments prepared.1))) areaTarget
+        (PreparedNewtonPairedIncrements.PairedBoundaryParent.increments prepared.paired))) areaTarget
 open Purelib.Data.Gaussian in
 open Purelib.Riemann.RootContinuation in
 /-- Every original requested primitive parent retains its paid paired endpoint comparison. -/
@@ -82,13 +79,13 @@ theorem RequestedPrimitiveParent.endpoint_bounded {parent : CenteredEdge curve d
     (prepared : RequestedPrimitiveParent request parent other count areaTarget) : prepared.EndpointBounded := by
   constructor
   · rw [← Norm.Basic.normSq_eq_canonical]
-    exact Eq.mpr (congrArg (fun total => Data.Gaussian.Norm.Basic.normSq (prepared.2.2.1.2.2.increment - total) ≤
-      areaTarget)
-      (PreparedNewtonPairedIncrements.PairedBoundaryParent.total_left prepared.1)) (prepared.2.2.1.2.2.bounded.trans
-        prepared.2.2.2.property.2.1)
+    exact Eq.mpr (congrArg (fun total => Data.Gaussian.Norm.Basic.normSq
+      (prepared.first.comparison.increment - total) ≤ areaTarget)
+      (PreparedNewtonPairedIncrements.PairedBoundaryParent.total_left prepared.paired))
+        (prepared.first.comparison.bounded.trans prepared.first_bound_le)
   · rw [← Norm.Basic.normSq_eq_canonical]
-    exact Eq.mpr (congrArg (fun total => Data.Gaussian.Norm.Basic.normSq (prepared.2.2.2.val.2.2.increment - total) ≤
-      areaTarget)
-      (PreparedNewtonPairedIncrements.PairedBoundaryParent.total_right prepared.1))
-        (prepared.2.2.2.val.2.2.bounded.trans prepared.2.2.2.property.2.2)
+    exact Eq.mpr (congrArg (fun total => Data.Gaussian.Norm.Basic.normSq
+      (prepared.second.comparison.increment - total) ≤ areaTarget)
+      (PreparedNewtonPairedIncrements.PairedBoundaryParent.total_right prepared.paired))
+        (prepared.second.comparison.bounded.trans prepared.second_bound_le)
 end Purelib.Riemann.RootContinuation.RequestedNewtonPrimitiveParent

@@ -44,33 +44,47 @@ attribute [local irreducible] coordinate
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
 attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+
+set_option genInjectivity false in
 /-- Four complete original source families follow the SAME actual old-or-fine paid quarter realizations.
 
-This is the existing fourfold Product of each original mathematical
-parent's source family. Their endpoint/sheet indices are the actual stored
-seam handoffs, independently of later primitive-row observations.
+This structure retains each original mathematical parent's source family.
+Their endpoint/sheet indices are the actual stored seam handoffs,
+independently of later primitive-row observations.
 -/
-abbrev Sources :=
-  Realization.Sources (site := site) (parameter := parameter) (unitQuarter := .first)
-      (leg := circuit.first) (input := firstInput)
-      (sourceOwner := sourceOwner) (agreement := agreement)
-      (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
-      (sheet := sheet) (sourceTargets := sourceTargets) execution.first ×
-    (Realization.Sources (site := site) (parameter := parameter) (unitQuarter := .second)
-      (leg := circuit.second) (input := secondInput)
-      (sourceOwner := execution.second.seam.owner) (agreement := execution.second.seam.nextAgreement)
-      (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
-      (sheet := sheet) (sourceTargets := sourceTargets) execution.second.paid ×
-      (Realization.Sources (site := site) (parameter := parameter) (unitQuarter := .third)
-      (leg := circuit.third) (input := thirdInput)
-      (sourceOwner := execution.third.seam.owner) (agreement := execution.third.seam.nextAgreement)
-      (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
-      (sheet := sheet) (sourceTargets := sourceTargets) execution.third.paid ×
-        Realization.Sources (site := site) (parameter := parameter) (unitQuarter := .fourth)
-      (leg := circuit.fourth) (input := fourthInput)
-      (sourceOwner := execution.fourth.seam.owner) (agreement := execution.fourth.seam.nextAgreement)
-      (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
-      (sheet := sheet) (sourceTargets := sourceTargets) execution.fourth.paid))
+structure Sources where
+  /-- The retained source family of the first paid quarter realization. -/
+  first : Realization.Sources (site := site) (parameter := parameter) (unitQuarter := .first)
+    (leg := circuit.first) (input := firstInput)
+    (sourceOwner := sourceOwner) (agreement := agreement)
+    (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
+    (sheet := sheet) (sourceTargets := sourceTargets) execution.first
+  /-- The retained source family of the second paid quarter realization. -/
+  second : Realization.Sources (site := site) (parameter := parameter) (unitQuarter := .second)
+    (leg := circuit.second) (input := secondInput)
+    (sourceOwner := execution.second.seam.owner) (agreement := execution.second.seam.nextAgreement)
+    (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
+    (sheet := sheet) (sourceTargets := sourceTargets) execution.second.paid
+  /-- The retained source family of the third paid quarter realization. -/
+  third : Realization.Sources (site := site) (parameter := parameter) (unitQuarter := .third)
+    (leg := circuit.third) (input := thirdInput)
+    (sourceOwner := execution.third.seam.owner) (agreement := execution.third.seam.nextAgreement)
+    (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
+    (sheet := sheet) (sourceTargets := sourceTargets) execution.third.paid
+  /-- The retained source family of the fourth paid quarter realization. -/
+  fourth : Realization.Sources (site := site) (parameter := parameter) (unitQuarter := .fourth)
+    (leg := circuit.fourth) (input := fourthInput)
+    (sourceOwner := execution.fourth.seam.owner) (agreement := execution.fourth.seam.nextAgreement)
+    (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
+    (sheet := sheet) (sourceTargets := sourceTargets) execution.fourth.paid
+
+end
 
 namespace Sources
 
@@ -85,20 +99,20 @@ def build : Sources (frame := frame) (basis := basis) (modelCount := modelCount)
     (floor := floor) (sheet := sheet) (sourceTargets := sourceTargets) execution.third.paid
   let fourth := Realization.Sources.build (frame := frame) (basis := basis) (count := modelCount)
     (floor := floor) (sheet := sheet) (sourceTargets := sourceTargets) execution.fourth.paid
-  ⟨first, ⟨second, ⟨third, fourth⟩⟩⟩
+  ⟨first, second, third, fourth⟩
 
 /-- The producer retains the complete four original family factories in their exact order, without an exposed body. -/
 theorem build_eq :
     build (frame := frame) (basis := basis) (modelCount := modelCount) (floor := floor) (sheet := sheet)
       (sourceTargets := sourceTargets) execution =
-      (Realization.Sources.build (frame := frame) (basis := basis) (count := modelCount)
+      ⟨Realization.Sources.build (frame := frame) (basis := basis) (count := modelCount)
           (floor := floor) (sheet := sheet) (sourceTargets := sourceTargets) execution.first,
-        (Realization.Sources.build (frame := frame) (basis := basis) (count := modelCount)
-            (floor := floor) (sheet := sheet) (sourceTargets := sourceTargets) execution.second.paid,
-          (Realization.Sources.build (frame := frame) (basis := basis) (count := modelCount)
-              (floor := floor) (sheet := sheet) (sourceTargets := sourceTargets) execution.third.paid,
-            Realization.Sources.build (frame := frame) (basis := basis) (count := modelCount)
-              (floor := floor) (sheet := sheet) (sourceTargets := sourceTargets) execution.fourth.paid))) := by
+        Realization.Sources.build (frame := frame) (basis := basis) (count := modelCount)
+          (floor := floor) (sheet := sheet) (sourceTargets := sourceTargets) execution.second.paid,
+        Realization.Sources.build (frame := frame) (basis := basis) (count := modelCount)
+          (floor := floor) (sheet := sheet) (sourceTargets := sourceTargets) execution.third.paid,
+        Realization.Sources.build (frame := frame) (basis := basis) (count := modelCount)
+          (floor := floor) (sheet := sheet) (sourceTargets := sourceTargets) execution.fourth.paid⟩ := by
   unfold build
   rfl
 

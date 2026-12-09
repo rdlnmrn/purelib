@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Curvature.Observation.Graph
-public import Purelib.Data.Fin.Check
+import Purelib.Data.Fin.Check
 
 /-! # A graph admission at a retained original radial observation -/
 

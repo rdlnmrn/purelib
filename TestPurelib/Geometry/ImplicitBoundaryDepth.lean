@@ -61,7 +61,7 @@ private def coarseInconclusive : Bool :=
   let attempt := BoundaryInspection.inspect equation partition
   match attempt.verify, attempt.unresolved with
   | .inconclusive direction upper index _, head :: tail =>
-    decide (head.val.1 = direction ∧ head.val.2.1 = upper ∧ head.val.2.2.val = index.val) &&
+    decide (head.direction = direction ∧ head.upper = upper ∧ head.index.val = index.val) &&
       (head :: tail).all (fun row =>
         match row.inspection.sign with
         | .possible _ => true

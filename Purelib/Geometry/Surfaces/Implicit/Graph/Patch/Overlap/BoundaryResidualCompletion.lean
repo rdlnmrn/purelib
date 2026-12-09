@@ -5,6 +5,7 @@ public import Purelib.Geometry.Triangles.BoxRefinement.LineCuts.RectangleCover
 import Purelib.Data.Fin.Check
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Complete the actual unmatched target cells by a checked strip subdivision -/
 
@@ -21,7 +22,7 @@ open Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar (Triangle)
 open Purelib.Geometry.Triangles
 open BoxRefinement.AreaAlignment (BoundaryInspection)
 open BoxRefinement.RectangleCover (TriangleScan)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)

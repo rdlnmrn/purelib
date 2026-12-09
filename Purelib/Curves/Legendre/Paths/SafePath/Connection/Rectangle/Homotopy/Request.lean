@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Paths.SafePath.Connection.Rectangle.Homotopy
-public import Purelib.Curves.Legendre.Paths.SafePath.Connection.Rectangle.Comparison.Request
+import Purelib.Curves.Legendre.Paths.SafePath.Connection.Rectangle.Comparison.Request
 import Purelib.Data.Rat.AccuracyRequest.Scaling
 import Purelib.Curves.Legendre.Paths.SafePath.Connection.Refinement.Selection
 import Purelib.Data.Fin.Fold.Max

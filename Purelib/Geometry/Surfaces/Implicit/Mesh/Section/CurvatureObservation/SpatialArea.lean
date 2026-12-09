@@ -10,11 +10,11 @@ import Purelib.Data.List.OfFn.Basic
 import Purelib.Geometry.Triangles.Radial
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Integration.Energy.AffineTriangle
 import Purelib.Integration.Partition.Interval.Bisection
 import Purelib.Integration.Partition.Interval.Dyadic
 import Purelib.Integration.Partition.Length
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Radial image area of an original curvature cell
 
@@ -36,7 +36,7 @@ open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Triangles
 open Purelib.Geometry.Triangles.ClippedTriangle.Fan (PreparedOverlaps)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Integration.Partition renaming Interval → Cell
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
@@ -79,7 +79,6 @@ public theorem term_eq_radialCellTriangles_area
     (congrArg (fun area => area * ((original.samples.get row).get column).quarterRead)
       (original.radialCellTriangles_area row column).symm)
 
-
 /-- Each of the two original fan triangles lies in the fixed enclosing unit square at its vertices. -/
 public theorem radialCellTriangles_in_unit (original : CurvatureObservation seed spatialDepth extraDepth quarter)
     (row column : Fin original.cells.length) (triangle : CoordinateTriangle)
@@ -113,7 +112,6 @@ public theorem radialCellTriangles_in_unit (original : CurvatureObservation seed
     cases tail with
     | head => exact ⟨first, third, fourth⟩
     | tail _ empty => cases empty
-
 
 /-- The exact original ordered grid indices as a row-major list of source slots. -/
 public def radialSlots (original : CurvatureObservation seed spatialDepth extraDepth quarter) :

@@ -1,10 +1,11 @@
 module
+import Purelib.Data.List.Map
 public import Purelib.Geometry.Plane.Metric.Connection.Transport.Step.Coframe
 
 public import Purelib.Geometry.Plane.Metric.Connection.Transport.Word.Path
 import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
 import Purelib.Geometry.Plane.Point.RationalMap.Curve
-import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.RationalFunctions.Curve.Turning
 import Purelib.RationalFunctions.Curve.Differential
 import Purelib.Algebra.Quadratic.Pair.Norm.Positive

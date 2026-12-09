@@ -32,7 +32,7 @@ private theorem interior_owner :
     (locateInside 1 Box.unit unitProper interiorTag (by decide)).index = interiorIndex := by
   let face := (boxTriangles (cells 1 Box.unit)).get interiorIndex
   let w : Weights interiorTag (point face.first) (point face.second) (point face.third) :=
-    ⟨1 / 4, 1 / 4, 1 / 2, by decide, by decide, by decide, by decide, by decide⟩
+    ⟨⟨1 / 4, by decide⟩, ⟨1 / 4, by decide⟩, ⟨1 / 2, by decide⟩, by decide, by decide⟩
   exact (strict_member_eq_location unitProper _ interiorIndex w ⟨by decide, by decide, by decide⟩).symm
 
 /-- The first retained lower triangle of the dyadic square. -/
@@ -53,13 +53,13 @@ private theorem first_owner {query : Point Rational} (inside : Box.unit.Contains
 private theorem four_leaf_vertex_owner :
     (locateInside 1 Box.unit unitProper ⟨1 / 2, 1 / 2⟩ (by decide)).index = boundaryIndex := by
   apply first_owner
-  exact Weights.contains ⟨0, 0, 1, by decide, by decide, by decide, by decide, by decide⟩
+  exact Weights.contains ⟨⟨0, by decide⟩, ⟨0, by decide⟩, ⟨1, by decide⟩, by decide, by decide⟩
 
 /-- The original shared diagonal of the first leaf keeps its earlier lower triangle. -/
 private theorem shared_diagonal_owner :
     (locateInside 1 Box.unit unitProper ⟨1 / 4, 1 / 4⟩ (by decide)).index = boundaryIndex := by
   apply first_owner
-  exact Weights.contains ⟨1 / 2, 0, 1 / 2, by decide, by decide, by decide, by decide, by decide⟩
+  exact Weights.contains ⟨⟨1 / 2, by decide⟩, ⟨0, by decide⟩, ⟨1 / 2, by decide⟩, by decide, by decide⟩
 
 /-- An outside tag is excluded from all original triangle occurrences. -/
 private theorem no_outside_index (index : Fin (boxTriangles (cells 1 Box.unit)).length) :
@@ -98,7 +98,7 @@ private theorem tagged_order_owner :
       taggedIndex := by
   let face := (boxTriangles observedLeaves).get taggedIndex
   let weights : Weights bottomRight (point face.first) (point face.second) (point face.third) :=
-    ⟨1 / 4, 1 / 2, 1 / 4, by decide, by decide, by decide, by decide, by decide⟩
+    ⟨⟨1 / 4, by decide⟩, ⟨1 / 2, by decide⟩, ⟨1 / 4, by decide⟩, by decide, by decide⟩
   exact (strict_member_eq_location_on unitProper observedPerm _ taggedIndex weights
     ⟨by decide, by decide, by decide⟩).symm
 
@@ -107,7 +107,7 @@ private theorem partition_order_owner :
     (locateInside 1 Box.unit unitProper bottomRight (by decide)).index = partitionIndex := by
   let face := (boxTriangles (cells 1 Box.unit)).get partitionIndex
   let weights : Weights bottomRight (point face.first) (point face.second) (point face.third) :=
-    ⟨1 / 4, 1 / 2, 1 / 4, by decide, by decide, by decide, by decide, by decide⟩
+    ⟨⟨1 / 4, by decide⟩, ⟨1 / 2, by decide⟩, ⟨1 / 4, by decide⟩, by decide, by decide⟩
   exact (strict_member_eq_location unitProper _ partitionIndex weights ⟨by decide, by decide, by decide⟩).symm
 
 end TestPurelib.Geometry.DyadicTriangleLocation

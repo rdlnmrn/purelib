@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Data.List.Permutation
+import Purelib.Data.List.Permutation
 public import Purelib.Data.List.Adjacent
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Append

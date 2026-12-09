@@ -1,6 +1,6 @@
 module
 -- Exposed comparison fields retain the reconstructed natural bound.
-public import Purelib.Data.Nat.Subtraction
+import Purelib.Data.Nat.Subtraction
 import Purelib.Data.Nat.Order
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Exponential.Progressive.Local.Coherent

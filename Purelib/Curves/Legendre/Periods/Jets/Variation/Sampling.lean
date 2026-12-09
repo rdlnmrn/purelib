@@ -51,6 +51,55 @@ theorem paid_residual_le {parameter increment : Canonical}
   exact sample.reading_residual_lt.le.trans_eq accuracy_eq
 
 set_option genInjectivity false in
+/-- Retained inverse-root, cubic-composition, value-row and first-derivative scalar certificate caches for
+`SampledJet`. -/
+structure SampledJetCertificates (increment : Canonical) where
+  /-- The inverse-root scalar Taylor certificate shared by both value rows. -/
+  inverse : Quadratic.Basic.Certificate increment
+  /-- The cubic composition shared by both first derivative rows. -/
+  cubic : Quadratic.Basic.Certificate increment
+  /-- The original value-row scalar certificate bank. -/
+  value : Fin 2 → Quadratic.Basic.Certificate increment
+  /-- The original first derivative-row scalar certificate bank. -/
+  first : Fin 2 → Quadratic.Basic.Certificate increment
+
+set_option genInjectivity false in
+/-- Residual-accuracy and scalar-certificate readback laws for `SampledJet`. -/
+structure SampledJetLaws (parameter increment point : Canonical)
+    (source : CertifiedSquareRoot.Certificate (Polynomials.curveValue parameter point))
+    (target : CertifiedSquareRoot.Certificate (Polynomials.curveValue (parameter + increment) point))
+    (unit : Norm.Basic.normSq increment ≤ 1)
+    (accuracy : AccuracyRequest)
+    (sourceSample : CertifiedSquareRoot.Sampling.ResidualObservation source accuracy)
+    (targetSample : CertifiedSquareRoot.Sampling.ResidualObservation target accuracy)
+    (clearance : Clearance sourceSample targetSample)
+    (certificates : SampledJetCertificates increment) : Prop where
+  /-- Both root observations pay the fourth-order increment scale. -/
+  accuracy_eq : accuracy.tolerance = Norm.Basic.normSq increment ^ 2
+  /-- The inverse cache is the original constructor on these same paid readings and residuals. -/
+  inverse_eq : certificates.inverse =
+    SquareRoot.inverseCertificate sourceSample.reading targetSample.reading
+      (Polynomials.curveValue parameter point) increment (Polynomials.baseValue point) 1 1
+      (by decide +kernel) (by decide +kernel) sourceSample.reading_nonzero targetSample.reading_nonzero
+      clearance.sum_nonzero unit (paid_residual_le sourceSample accuracy_eq) (by
+        rewrite [← Variation.radicand_step]
+        exact paid_residual_le targetSample accuracy_eq)
+  /-- The cubic cache uses the exact retained inverse and original power polynomial. -/
+  cubic_eq : certificates.cubic =
+    certificates.inverse.compose
+      (Quadratic.Polynomial.certificate (Dense.Gaussian.Power.Coordinate.coordinatePositivePower 2)
+        certificates.inverse.base certificates.inverse.output)
+      (by simpa only [Norm.Basic.normSq_eq_canonical] using unit)
+  /-- Each value row scales the same inverse cache by its original numerator and scale. -/
+  value_eq : ∀ coordinate, certificates.value coordinate = certificates.inverse.scale
+    ((Specification.valueSpecification parameter coordinate).scale *
+      (Specification.valueSpecification parameter coordinate).numerator.eval point)
+  /-- Each first row scales the same cubic cache by its original numerator and scale. -/
+  first_eq : ∀ coordinate, certificates.first coordinate = certificates.cubic.scale
+    ((Specification.firstDerivativeSpecification parameter coordinate).scale *
+      (Specification.firstDerivativeSpecification parameter coordinate).numerator.eval point)
+
+set_option genInjectivity false in
 /-- Two exact paid root observations, their candidate clearance and shared scalar inverse/cubic caches.
 
 The distinct original certificates index their actual states and observations.
@@ -61,44 +110,120 @@ structure SampledJet (parameter increment point : Canonical)
     (source : CertifiedSquareRoot.Certificate (Polynomials.curveValue parameter point))
     (target : CertifiedSquareRoot.Certificate (Polynomials.curveValue (parameter + increment) point))
     (unit : Norm.Basic.normSq increment ≤ 1) where
-  /-- The shared original residual accuracy request. -/ accuracy : AccuracyRequest
-  /-- Both root observations pay the fourth-order increment scale. -/ accuracy_eq :
-    accuracy.tolerance = Norm.Basic.normSq increment ^ 2
-  /-- The cached paid observation of the original source process. -/ sourceSample :
-    CertifiedSquareRoot.Sampling.ResidualObservation source accuracy
-  /-- The cached paid observation of the distinct original target process. -/ targetSample :
-    CertifiedSquareRoot.Sampling.ResidualObservation target accuracy
-  /-- Positive source, target and sum floors for every candidate of these exact observations. -/ clearance :
-    Clearance sourceSample targetSample
-  /-- The inverse-root scalar Taylor certificate shared by both value rows. -/ inverse :
-    Quadratic.Basic.Certificate increment
-  /-- The inverse cache is the original constructor on these same paid readings and residuals. -/ inverse_eq : inverse =
-    SquareRoot.inverseCertificate sourceSample.reading targetSample.reading
-      (Polynomials.curveValue parameter point) increment (Polynomials.baseValue point) 1 1
-      (by decide +kernel) (by decide +kernel) sourceSample.reading_nonzero targetSample.reading_nonzero
-      clearance.sum_nonzero unit (paid_residual_le sourceSample accuracy_eq) (by
-        rewrite [← Variation.radicand_step]
-        exact paid_residual_le targetSample accuracy_eq)
-  /-- The cubic composition shared by both first derivative rows. -/ cubic :
-    Quadratic.Basic.Certificate increment
-  /-- The cubic cache uses the exact retained inverse and original power polynomial. -/ cubic_eq : cubic =
-    inverse.compose
-      (Quadratic.Polynomial.certificate (Dense.Gaussian.Power.Coordinate.coordinatePositivePower 2)
-        inverse.base inverse.output)
-      (by simpa only [Norm.Basic.normSq_eq_canonical] using unit)
-  /-- The original value-row scalar certificate bank. -/ value : Fin 2 → Quadratic.Basic.Certificate increment
-  /-- Each value row scales the same inverse cache by its original numerator and scale. -/ value_eq :
-    ∀ coordinate, value coordinate = inverse.scale
-      ((Specification.valueSpecification parameter coordinate).scale *
-        (Specification.valueSpecification parameter coordinate).numerator.eval point)
-  /-- The original first derivative-row scalar certificate bank. -/ first :
-    Fin 2 → Quadratic.Basic.Certificate increment
-  /-- Each first row scales the same cubic cache by its original numerator and scale. -/ first_eq :
-    ∀ coordinate, first coordinate = cubic.scale
-      ((Specification.firstDerivativeSpecification parameter coordinate).scale *
-        (Specification.firstDerivativeSpecification parameter coordinate).numerator.eval point)
+  /-- The shared original residual accuracy request. -/
+  accuracy : AccuracyRequest
+  /-- The cached paid observation of the original source process. -/
+  sourceSample : CertifiedSquareRoot.Sampling.ResidualObservation source accuracy
+  /-- The cached paid observation of the distinct original target process. -/
+  targetSample : CertifiedSquareRoot.Sampling.ResidualObservation target accuracy
+  /-- Positive source, target and sum floors for every candidate of these exact observations. -/
+  clearance : Clearance sourceSample targetSample
+  /-- Retained inverse-root, cubic-composition, value-row and first-derivative scalar certificate caches. -/
+  certificates : SampledJetCertificates increment
+  /-- Residual-accuracy and scalar-certificate readback laws for this sampled jet. -/
+  laws : SampledJetLaws parameter increment point source target unit accuracy sourceSample targetSample
+    clearance certificates
 
 constructive_injectivity SampledJet
+
+namespace SampledJet
+
+/-- The inverse-root scalar Taylor certificate shared by both value rows. -/
+abbrev inverse {parameter increment point : Canonical}
+    {source : CertifiedSquareRoot.Certificate (Polynomials.curveValue parameter point)}
+    {target : CertifiedSquareRoot.Certificate (Polynomials.curveValue (parameter + increment) point)}
+    {unit : Norm.Basic.normSq increment ≤ 1}
+    (jet : SampledJet parameter increment point source target unit) :
+    Quadratic.Basic.Certificate increment :=
+  jet.certificates.inverse
+
+/-- The cubic composition shared by both first derivative rows. -/
+abbrev cubic {parameter increment point : Canonical}
+    {source : CertifiedSquareRoot.Certificate (Polynomials.curveValue parameter point)}
+    {target : CertifiedSquareRoot.Certificate (Polynomials.curveValue (parameter + increment) point)}
+    {unit : Norm.Basic.normSq increment ≤ 1}
+    (jet : SampledJet parameter increment point source target unit) :
+    Quadratic.Basic.Certificate increment :=
+  jet.certificates.cubic
+
+/-- The original value-row scalar certificate bank. -/
+abbrev value {parameter increment point : Canonical}
+    {source : CertifiedSquareRoot.Certificate (Polynomials.curveValue parameter point)}
+    {target : CertifiedSquareRoot.Certificate (Polynomials.curveValue (parameter + increment) point)}
+    {unit : Norm.Basic.normSq increment ≤ 1}
+    (jet : SampledJet parameter increment point source target unit) :
+    Fin 2 → Quadratic.Basic.Certificate increment :=
+  jet.certificates.value
+
+/-- The original first derivative-row scalar certificate bank. -/
+abbrev first {parameter increment point : Canonical}
+    {source : CertifiedSquareRoot.Certificate (Polynomials.curveValue parameter point)}
+    {target : CertifiedSquareRoot.Certificate (Polynomials.curveValue (parameter + increment) point)}
+    {unit : Norm.Basic.normSq increment ≤ 1}
+    (jet : SampledJet parameter increment point source target unit) :
+    Fin 2 → Quadratic.Basic.Certificate increment :=
+  jet.certificates.first
+
+/-- Both root observations pay the fourth-order increment scale. -/
+theorem accuracy_eq {parameter increment point : Canonical}
+    {source : CertifiedSquareRoot.Certificate (Polynomials.curveValue parameter point)}
+    {target : CertifiedSquareRoot.Certificate (Polynomials.curveValue (parameter + increment) point)}
+    {unit : Norm.Basic.normSq increment ≤ 1}
+    (jet : SampledJet parameter increment point source target unit) :
+    jet.accuracy.tolerance = Norm.Basic.normSq increment ^ 2 :=
+  jet.laws.accuracy_eq
+
+/-- The inverse cache is the original constructor on these same paid readings and residuals. -/
+theorem inverse_eq {parameter increment point : Canonical}
+    {source : CertifiedSquareRoot.Certificate (Polynomials.curveValue parameter point)}
+    {target : CertifiedSquareRoot.Certificate (Polynomials.curveValue (parameter + increment) point)}
+    {unit : Norm.Basic.normSq increment ≤ 1}
+    (jet : SampledJet parameter increment point source target unit) :
+    jet.inverse =
+      SquareRoot.inverseCertificate jet.sourceSample.reading jet.targetSample.reading
+        (Polynomials.curveValue parameter point) increment (Polynomials.baseValue point) 1 1
+        (by decide +kernel) (by decide +kernel) jet.sourceSample.reading_nonzero jet.targetSample.reading_nonzero
+        jet.clearance.sum_nonzero unit (paid_residual_le jet.sourceSample jet.accuracy_eq) (by
+          rewrite [← Variation.radicand_step]
+          exact paid_residual_le jet.targetSample jet.accuracy_eq) :=
+  jet.laws.inverse_eq
+
+/-- The cubic cache uses the exact retained inverse and original power polynomial. -/
+theorem cubic_eq {parameter increment point : Canonical}
+    {source : CertifiedSquareRoot.Certificate (Polynomials.curveValue parameter point)}
+    {target : CertifiedSquareRoot.Certificate (Polynomials.curveValue (parameter + increment) point)}
+    {unit : Norm.Basic.normSq increment ≤ 1}
+    (jet : SampledJet parameter increment point source target unit) :
+    jet.cubic =
+      jet.inverse.compose
+        (Quadratic.Polynomial.certificate (Dense.Gaussian.Power.Coordinate.coordinatePositivePower 2)
+          jet.inverse.base jet.inverse.output)
+        (by simpa only [Norm.Basic.normSq_eq_canonical] using unit) :=
+  jet.laws.cubic_eq
+
+/-- Each value row scales the same inverse cache by its original numerator and scale. -/
+theorem value_eq {parameter increment point : Canonical}
+    {source : CertifiedSquareRoot.Certificate (Polynomials.curveValue parameter point)}
+    {target : CertifiedSquareRoot.Certificate (Polynomials.curveValue (parameter + increment) point)}
+    {unit : Norm.Basic.normSq increment ≤ 1}
+    (jet : SampledJet parameter increment point source target unit) :
+    ∀ coordinate, jet.value coordinate = jet.inverse.scale
+      ((Specification.valueSpecification parameter coordinate).scale *
+        (Specification.valueSpecification parameter coordinate).numerator.eval point) :=
+  jet.laws.value_eq
+
+/-- Each first row scales the same cubic cache by its original numerator and scale. -/
+theorem first_eq {parameter increment point : Canonical}
+    {source : CertifiedSquareRoot.Certificate (Polynomials.curveValue parameter point)}
+    {target : CertifiedSquareRoot.Certificate (Polynomials.curveValue (parameter + increment) point)}
+    {unit : Norm.Basic.normSq increment ≤ 1}
+    (jet : SampledJet parameter increment point source target unit) :
+    ∀ coordinate, jet.first coordinate = jet.cubic.scale
+      ((Specification.firstDerivativeSpecification parameter coordinate).scale *
+        (Specification.firstDerivativeSpecification parameter coordinate).numerator.eval point) :=
+  jet.laws.first_eq
+
+end SampledJet
 
 /-- Construct the scalar caches and row banks from the identical supplied paid observations and clearance.
 
@@ -132,18 +257,20 @@ hypotheses. One inverse and one cubic cache then feed all original row entries.
       (Specification.firstDerivativeSpecification parameter coordinate).numerator.eval point)
   exact
     { accuracy := accuracy
-      accuracy_eq := accuracy_eq
       sourceSample := sourceSample
       targetSample := targetSample
       clearance := clearance
-      inverse := inverse
-      inverse_eq := rfl
-      cubic := cubic
-      cubic_eq := rfl
-      value := value
-      value_eq := fun _ => rfl
-      first := first
-      first_eq := fun _ => rfl }
+      certificates :=
+        { inverse := inverse
+          cubic := cubic
+          value := value
+          first := first }
+      laws :=
+        { accuracy_eq := accuracy_eq
+          inverse_eq := rfl
+          cubic_eq := rfl
+          value_eq := fun _ => rfl
+          first_eq := fun _ => rfl } }
 
 section ObservationReadbacks
 

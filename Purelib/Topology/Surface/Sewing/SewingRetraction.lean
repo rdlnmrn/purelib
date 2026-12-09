@@ -27,7 +27,7 @@ public import Purelib.Data.List.Flatten
 import Purelib.Data.List.Reverse
 import Purelib.Algebra.Ring.IntCast
 -- Exposed route signatures retain negation from the supplied subtraction monoid.
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 import Purelib.Tactic.Ring
 
 public section
@@ -149,6 +149,28 @@ face boundary reading by the multiplicity and adds the unchanged tail. -/
   | [] => 0
   | term :: rest => (term.1 : Gaussian.Basic.Canonical) * SewingRetraction.wordValue value (faces term.2).boundary +
     Purelib.Topology.Surface.Sewing.SewingRetraction.faceValue faces value rest
+
+/-- Pointwise-identical original faces preserve every signed face-term reading.
+
+The same ordered term list retains each integer multiplicity and bounded
+face index. Each head changes through one scalar triangle readback;
+structural recursion preserves the unchanged tail without identifying
+whole face functions.
+-/
+theorem faceValue_congr (first second : Fin faceCount → Stokes.OrientedTriangle vertices)
+    (same : ∀ index, first index = second index)
+    (value : Stokes.OrientedEdge vertices → Canonical) :
+    ∀ terms : List (FaceTerm faceCount), faceValue first value terms = faceValue second value terms
+  | [] => rfl
+  | term :: remaining => by
+      change (term.1 : Canonical) * wordValue value (first term.2).boundary +
+          faceValue first value remaining =
+        (term.1 : Canonical) * wordValue value (second term.2).boundary +
+          faceValue second value remaining
+      exact congrArg₂ (fun head tail : Canonical => (term.1 : Canonical) * head + tail)
+        (congrArg (fun triangle : Stokes.OrientedTriangle vertices => wordValue value triangle.boundary)
+          (same term.2))
+        (faceValue_congr first second same value remaining)
 
 /-- Evaluating concatenated original face-term lists gives the sum of their two readings.
 
@@ -330,7 +352,7 @@ path, signed face corrections, endpoints and value equality. -/
 
 The boundary split retains its exact prefix, seam and suffix. Membership outside the selected seam is transported into
 the same cyclic remainder. -/
-private theorem mem_rest {boundary : List (Stokes.OrientedEdge vertices)} (split : PolygonStokes.BoundarySplit boundary)
+theorem mem_rest {boundary : List (Stokes.OrientedEdge vertices)} (split : PolygonStokes.BoundarySplit boundary)
     {edge : Stokes.OrientedEdge vertices} (member : edge ∈ boundary) (different : edge ≠ split.edge) : edge ∈ split.rest
       := by
   rw [split.equation] at member

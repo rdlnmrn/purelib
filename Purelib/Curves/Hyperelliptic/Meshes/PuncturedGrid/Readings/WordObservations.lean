@@ -119,27 +119,39 @@ theorem edge_bounded {values : Values owner} (magnitude : EdgeMagnitude values)
     · exact Data.Gaussian.Norm.Basic.normSq_zero.trans_le nonnegative
 
 set_option genInjectivity false in
+/-- Exact identity and total-norm bound laws for `Observation`. -/
+structure ObservationLaws (values : Values owner) (word : Word owner) (supplied : EdgeMagnitude values)
+    (magnitude : EdgeMagnitude values) (edges : Word owner) (increments : List Gaussian)
+    (summary : Summary increments) (bound : Rational) : Prop where
+  /-- The retained magnitude certificate is exactly the supplied original certificate. -/
+  magnitude_eq : MagnitudeIdentity supplied magnitude
+  /-- The retained edges are exactly the supplied original word. -/
+  edges_eq : WordIdentity word edges
+  /-- The increment cache equals the canonical readings of the exact original edge word. -/
+  increments_eq : EntryIdentity values word increments
+  /-- The cached bound is the original word-length expression with the retained magnitude. -/
+  bound_eq : bound = BoundSpecification word.length magnitude.bound
+  /-- The squared norm of the actual cached increment total is at most the retained bound. -/
+  bounded : Basic.normSq summary.total ≤ bound
+
+set_option genInjectivity false in
 /-- The cached canonical increments and executable summary of an original ordered mesh word.
 
 The exact original value owner, edge list and supplied magnitude certificate remain retained with the paid total bound.
 -/
 structure Observation (values : Values owner) (word : Word owner) (supplied : EdgeMagnitude values) where
-  /-- The original magnitude certificate retained by the observation. -/ magnitude : EdgeMagnitude values
-  /-- The retained magnitude certificate is exactly the supplied original certificate. -/ magnitude_eq :
-    MagnitudeIdentity supplied magnitude
-  /-- The actual retained original edge word in occurrence order. -/ edges : Word owner
-  /-- The retained edges are exactly the supplied original word. -/ edges_eq : WordIdentity word edges
-  /-- The acquired canonical increment list of the original retained word. -/ increments : List
-    Data.Gaussian.Basic.Canonical
-  /-- The increment cache equals the canonical readings of the exact original edge word. -/ increments_eq :
-    EntryIdentity values word increments
-  /-- The executable summary cached from the actual retained increment list. -/ summary : Summary
-    increments
-  /-- The cached complete squared-count total bound. -/ bound : Rational
-  /-- The cached bound is the original word-length expression with the retained magnitude. -/ bound_eq : bound =
-    BoundSpecification word.length magnitude.bound
-  /-- The squared norm of the actual cached increment total is at most the retained bound. -/ bounded :
-    Basic.normSq summary.total ≤ bound
+  /-- The original magnitude certificate retained by the observation. -/
+  magnitude : EdgeMagnitude values
+  /-- The actual retained original edge word in occurrence order. -/
+  edges : Word owner
+  /-- The acquired canonical increment list of the original retained word. -/
+  increments : List Gaussian
+  /-- The executable summary cached from the actual retained increment list. -/
+  summary : Summary increments
+  /-- The cached complete squared-count total bound. -/
+  bound : Rational
+  /-- Exact identity and total-norm bound laws for this word observation. -/
+  laws : ObservationLaws values word supplied magnitude edges increments summary bound
 
 constructive_injectivity Observation
 
@@ -164,11 +176,36 @@ word length certify the same complete squared-count bound. -/
       rw [← equal]
       exact edge_bounded magnitude edge
     · exact (Map.length_map _ _).le
-  ⟨magnitude, rfl, word, rfl, increments, rfl, summary, bound, rfl, bounded⟩
+  ⟨magnitude, word, increments, summary, bound, ⟨rfl, rfl, rfl, rfl, bounded⟩⟩
 
 namespace Observation
 
 variable {values : Values owner} {word : Word owner} {magnitude : EdgeMagnitude values}
+
+/-- The retained magnitude certificate is exactly the supplied original certificate. -/
+theorem magnitude_eq (observation : Observation values word magnitude) :
+    MagnitudeIdentity magnitude observation.magnitude :=
+  observation.laws.magnitude_eq
+
+/-- The retained edges are exactly the supplied original word. -/
+theorem edges_eq (observation : Observation values word magnitude) :
+    WordIdentity word observation.edges :=
+  observation.laws.edges_eq
+
+/-- The increment cache equals the canonical readings of the exact original edge word. -/
+theorem increments_eq (observation : Observation values word magnitude) :
+    EntryIdentity values word observation.increments :=
+  observation.laws.increments_eq
+
+/-- The cached bound is the original word-length expression with the retained magnitude. -/
+theorem bound_eq (observation : Observation values word magnitude) :
+    observation.bound = BoundSpecification word.length observation.magnitude.bound :=
+  observation.laws.bound_eq
+
+/-- The squared norm of the actual cached increment total is at most the retained bound. -/
+theorem bounded (observation : Observation values word magnitude) :
+    Basic.normSq observation.summary.total ≤ observation.bound :=
+  observation.laws.bounded
 
 /-- The total from the already retained original increment summary. -/
 @[expose] def total (observation : Observation values word magnitude) : Gaussian := observation.summary.total

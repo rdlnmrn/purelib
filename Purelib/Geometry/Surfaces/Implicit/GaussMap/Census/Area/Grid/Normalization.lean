@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.GaussMap.Census.Area.Grid
-public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod.Observation.Trisection
+import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod.Observation.Trisection
 import Purelib.Data.Rat.Geometric.Depth
 import Purelib.Geometry.Surfaces.Implicit.GaussMap.Area.EdgePrimitive
 import Purelib.Geometry.Surfaces.Implicit.GaussMap.Area.Symmetry

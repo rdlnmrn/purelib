@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Rotations.Ternary.Cayley
-public import Purelib.Geometry.Rotations.Ternary.Characteristic
+import Purelib.Geometry.Rotations.Ternary.Characteristic
 import Purelib.Algebra.Clifford.Ternary.Action
 import Purelib.Algebra.Clifford.Ternary.Basic
 import Purelib.Algebra.Field.ExplicitField

@@ -632,6 +632,21 @@ theorem regrid_intervals_overlap {n : Nat} {A B : SquareMatrix Canonical n}
       omega0
 
 set_option genInjectivity false in
+/-- Matching endpoint matrices, cluster counts, and cluster multiplicities at a join between
+two `SpectralPartition`s. -/
+structure PartitionJoin {n : Nat} {M₁ M₂ : SquareMatrix Canonical n}
+    {hM₁ : IsHermitian M₁} {hM₂ : IsHermitian M₂}
+    (pM₁ : SpectralPartition M₁ hM₁) (pM₂ : SpectralPartition M₂ hM₂) : Prop where
+  /-- Endpoint matrices agree. -/
+  matrixEq : M₁ = M₂
+  /-- Cluster window counts agree. -/
+  lengthEq : pM₁.windows.length = pM₂.windows.length
+  /-- Corresponding cluster multiplicities agree at every index. -/
+  multiplicityEq : ∀ i : Fin pM₁.windows.length,
+    (pM₁.windows[i.val]).candidate.multiplicity =
+      (pM₂.windows[i.val]'(lengthEq ▸ i.isLt)).candidate.multiplicity
+
+set_option genInjectivity false in
 /-- A finite sequence of contiguous `SeparatingGrid` steps covering a Hermitian path with
 matching cluster counts and multiplicities at every join. -/
 inductive ContinuationChain {n : Nat} :
@@ -651,11 +666,7 @@ inductive ContinuationChain {n : Nat} :
       {pA : SpectralPartition A hA} {pM₁ : SpectralPartition M₁ hM₁}
       {pM₂ : SpectralPartition M₂ hM₂} {pB : SpectralPartition B hB}
       (left : ContinuationChain hA hM₁ pA pM₁)
-      (join_eq : M₁ = M₂)
-      (join_len : pM₁.windows.length = pM₂.windows.length)
-      (join_mult : ∀ i : Fin pM₁.windows.length,
-        (pM₁.windows[i.val]).candidate.multiplicity =
-          (pM₂.windows[i.val]'(join_len ▸ i.isLt)).candidate.multiplicity)
+      (join : PartitionJoin pM₁ pM₂)
       (right : ContinuationChain hM₂ hB pM₂ pB) :
       ContinuationChain hA hB pA pB
 
@@ -672,8 +683,8 @@ theorem length_eq {n : Nat} {A B : SquareMatrix Canonical n}
   induction chain with
   | step grid =>
       exact (grid.partitionAt_count _ _).trans (grid.partitionAt_count _ _).symm
-  | trans _ _ join_len _ _ ihL ihR =>
-      exact ihL.trans (join_len.trans ihR)
+  | trans _ join _ ihL ihR =>
+      exact ihL.trans (join.lengthEq.trans ihR)
 
 /-- Compose a `ContinuationChain` into a single `Relation.Refinement` via `Refinement.compose`. -/
 @[expose] def toRefinement {n : Nat} {A B : SquareMatrix Canonical n}
@@ -684,10 +695,10 @@ theorem length_eq {n : Nat} {A B : SquareMatrix Canonical n}
   | @step _ _ _ lower upper ordered grid =>
       continueAcrossStepMult grid lower ⟨_root_.le_refl lower, ordered⟩
         upper ⟨ordered, _root_.le_refl upper⟩
-  | .trans left _ join_len join_mult right =>
+  | .trans left join right =>
       Refinement.compose
         (Refinement.compose left.toRefinement
-          (regridAtSharedPoint _ _ join_len join_mult)
+          (regridAtSharedPoint _ _ join.lengthEq join.multiplicityEq)
           SameMultiplicity.trans)
         right.toRefinement
         SameMultiplicity.trans
@@ -700,14 +711,14 @@ theorem toRefinement_continues {n : Nat} {A B : SquareMatrix Canonical n}
     chain.toRefinement.continues i = [⟨i.val, chain.length_eq ▸ i.isLt⟩] := by
   induction chain with
   | step grid => rfl
-  | @trans _ _ _ _ _ _ _ _ _ pM₁ pM₂ _ left _ join_len join_mult right ihL ihR =>
+  | @trans _ _ _ _ _ _ _ _ _ pM₁ pM₂ _ left join right ihL ihR =>
       change (((left.toRefinement.continues i).flatMap
-          (regridAtSharedPoint pM₁ pM₂ join_len join_mult).continues).flatMap
+          (regridAtSharedPoint pM₁ pM₂ join.lengthEq join.multiplicityEq).continues).flatMap
           right.toRefinement.continues) = _
       rw [ihL]
       have hMid : i.val < pM₂.toPathFibre.count := by
         have h1 : i.val < pM₁.toPathFibre.count := left.length_eq ▸ i.isLt
-        have h2 : pM₁.toPathFibre.count = pM₂.toPathFibre.count := join_len
+        have h2 : pM₁.toPathFibre.count = pM₂.toPathFibre.count := join.lengthEq
         exact h2 ▸ h1
       change ([⟨i.val, hMid⟩].flatMap right.toRefinement.continues) = _
       change right.toRefinement.continues ⟨i.val, hMid⟩ ++ [] = _

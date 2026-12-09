@@ -308,16 +308,17 @@ theorem cell_contains_of_variation {Payload : Type} (center : Values expressions
     (candidatePaid : (determinantVariation + (2 * candidate.data.form.determinant + 3) /
       ((candidateScale + 1 : Nat) : Rational)) / floor ≤ rootRadius)
     (centerPaid : (determinantVariation + (2 * center.data.form.determinant + 3) /
-      ((centerScale + 1 : Nat) : Rational)) / floor ≤ rootRadius)
-    (curvatureVariationNonnegative : 0 ≤ curvatureVariation)
-    (curvatureDifference : (candidate.curvature.gaussian - center.curvature.gaussian) ^ 2 ≤ curvatureVariation)
-    (candidateRoot : candidateBracket.upper ^ 2 ≤ rootBound)
-    (centerCurvature : center.curvature.gaussian ^ 2 ≤ curvatureBound)
-    (paid : 2 * (curvatureVariation * rootBound + curvatureBound * rootRadius ^ 2) ≤ radius ^ 2) :
+      ((centerScale + 1 : Nat) : Rational)) / floor ≤ rootRadius) :
+    0 ≤ curvatureVariation →
+    (candidate.curvature.gaussian - center.curvature.gaussian) ^ 2 ≤ curvatureVariation →
+    candidateBracket.upper ^ 2 ≤ rootBound →
+    center.curvature.gaussian ^ 2 ≤ curvatureBound →
+    2 * (curvatureVariation * rootBound + curvatureBound * rootRadius ^ 2) ≤ radius ^ 2 →
     (cell center centerBracket payload weight radius weightNonnegative radiusNonnegative).lower ≤
         reading candidate candidateBracket ∧
       reading candidate candidateBracket ≤
         (cell center centerBracket payload weight radius weightNonnegative radiusNonnegative).upper := by
+  intro curvatureVariationNonnegative curvatureDifference candidateRoot centerCurvature paid
   have roots := root_difference_sq_le candidate center candidateBracket centerBracket floor determinantVariation
     rootRadius floorPositive determinantVariationNonnegative candidateFloor centerFloor forward backward
     candidatePaid centerPaid

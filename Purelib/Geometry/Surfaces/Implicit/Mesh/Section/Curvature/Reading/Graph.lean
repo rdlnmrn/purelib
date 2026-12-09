@@ -25,11 +25,16 @@ open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 variable {box : Box} {input : SectionInput box} {equation : Sparse Rational 3}
   {prepared : Prepared input equation} {depth clock : Nat} {quarter : QuarterPeriod.Quadrature}
 
+set_option genInjectivity false in
 /-- The candidate and typed checked result at one unchanged original face, row and column. -/
-public abbrev GraphEntry (reading : CurvatureReading prepared depth clock quarter)
-    (face : Fin prepared.flat.faceCount) (row column : Fin (reading.faces.get face).2.cells.length) :=
-  Σ graphBox : Box, Σ normal : Fin 3,
-    GraphInspection (((reading.faces.get face).2.samples.get row).get column) graphBox normal
+public structure GraphEntry (reading : CurvatureReading prepared depth clock quarter)
+    (face : Fin prepared.flat.faceCount) (row column : Fin (reading.faces.get face).2.cells.length) where
+  /-- The candidate ambient chart box. -/
+  graphBox : Box
+  /-- The candidate normal coordinate axis. -/
+  normal : Fin 3
+  /-- The typed checked graph inspection result at that candidate chart. -/
+  inspection : GraphInspection (((reading.faces.get face).2.samples.get row).get column) graphBox normal
 
 /-- The original indexed inspection bank, with every chart, success and unresolved outcome retained. -/
 public abbrev GraphAttempts (reading : CurvatureReading prepared depth clock quarter) :=
@@ -55,7 +60,7 @@ public theorem atTag_eq (attempts : reading.GraphAttempts) (face : Fin prepared.
 
 /-- Every original retained tag has an admitted graph and a signed comparison receipt. -/
 @[expose] public def Accepted (attempts : reading.GraphAttempts) : Prop :=
-  ∀ face row column, (attempts.atTag face row column).2.2.Accepted
+  ∀ face row column, (attempts.atTag face row column).inspection.Accepted
 
 end GraphAttempts
 
@@ -76,14 +81,14 @@ public structure GraphComparison (reading : CurvatureReading prepared depth cloc
   value_eq : value = sumFin (fun face : Fin prepared.flat.faceCount =>
     sumFin (fun row : Fin (reading.faces.get face).2.cells.length =>
       sumFin (fun column : Fin (reading.faces.get face).2.cells.length =>
-        ((attempts.atTag face row column).2.2.reference (accepted face row column)).value)))
+        ((attempts.atTag face row column).inspection.reference (accepted face row column)).value)))
   /-- The full-turn allowance sums the actual local calibration charges. -/
   allowance : Rational
   /-- The allowance uses exactly the bounds on the compared original terms. -/
   allowance_eq : allowance = sumFin (fun face : Fin prepared.flat.faceCount =>
     sumFin (fun row : Fin (reading.faces.get face).2.cells.length =>
       sumFin (fun column : Fin (reading.faces.get face).2.cells.length =>
-        ((attempts.atTag face row column).2.2.reference (accepted face row column)).allowance)))
+        ((attempts.atTag face row column).inspection.reference (accepted face row column)).allowance)))
   /-- The retained allowance bounds the actual difference of the two signed totals. -/
   paid : Fraction.abs (reading.value - value) ≤ allowance
 
@@ -108,7 +113,7 @@ public def GraphComparison.ofAccepted {reading : CurvatureReading prepared depth
     (attempts : reading.GraphAttempts) (accepted : attempts.Accepted) : GraphComparison reading attempts := by
   let size (face : Fin prepared.flat.faceCount) := (reading.faces.get face).2.cells.length
   let saved (face : Fin prepared.flat.faceCount) (row column : Fin (size face)) :=
-    (attempts.atTag face row column).2.2.reference (accepted face row column)
+    (attempts.atTag face row column).inspection.reference (accepted face row column)
   let graph (face : Fin prepared.flat.faceCount) (row column : Fin (size face)) := (saved face row column).value
   let fee (face : Fin prepared.flat.faceCount) (row column : Fin (size face)) := (saved face row column).allowance
   let value := sumFinBalanced (fun face => sumFinBalanced (fun row => sumFinBalanced (graph face row)))
@@ -147,18 +152,18 @@ public inductive GraphCheck (reading : CurvatureReading prepared depth clock qua
   /-- A specific original face and radial tag still has an unresolved chart check. -/
   | unresolved (attempts : reading.GraphAttempts) (face : Fin prepared.flat.faceCount)
       (row column : Fin (reading.faces.get face).2.cells.length)
-      (missing : ¬ (attempts.atTag face row column).2.2.Accepted)
+      (missing : ¬ (attempts.atTag face row column).inspection.Accepted)
 
 /-- Pay the exact retained chart attempts or report the first unresolved original face and radial tag. -/
 public def GraphAttempts.verify {reading : CurvatureReading prepared depth clock quarter}
     (attempts : reading.GraphAttempts) : GraphCheck reading :=
-  match Check.check (fun face => ∀ row column, (attempts.atTag face row column).2.2.Accepted) with
+  match Check.check (fun face => ∀ row column, (attempts.atTag face row column).inspection.Accepted) with
   | .valid accepted => .certified attempts (.ofAccepted attempts accepted)
   | .invalid face failed =>
-    match Check.check (fun row => ∀ column, (attempts.atTag face row column).2.2.Accepted) with
+    match Check.check (fun row => ∀ column, (attempts.atTag face row column).inspection.Accepted) with
     | .valid accepted => False.elim (failed accepted)
     | .invalid row missing =>
-      match Check.check (fun column => (attempts.atTag face row column).2.2.Accepted) with
+      match Check.check (fun column => (attempts.atTag face row column).inspection.Accepted) with
       | .valid accepted => False.elim (missing accepted)
       | .invalid column rejected => .unresolved attempts face row column rejected
 

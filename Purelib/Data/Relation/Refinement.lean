@@ -2,9 +2,9 @@ module
 
 public import Purelib.Data.Relation.Fibre
 public import Purelib.Data.List.Flatten
-public import Purelib.Data.List.Membership
+import Purelib.Data.List.Membership
 import Purelib.Data.List.Append
-public import Init.Data.List.Lemmas
+import Init.Data.List.Lemmas
 import Init.Prelude
 meta import Purelib.Elab.ConstructiveInjectivity
 

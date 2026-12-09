@@ -53,26 +53,42 @@ structure TwoSquareRepresentation (value : K) where
 constructive_injectivity TwoSquareRepresentation
 
 set_option genInjectivity false in
+/-- Distinctness, completeness, square-root specification, odd-size count and nonzero-two laws for a finite odd-field
+presentation. -/
+structure FiniteOddFieldPresentationLaws (K : Type*) [ExplicitField K]
+    (carrier squareValues : List K) (squareRoot : K → K) : Prop where
+  /-- The carrier enumeration has no repeated values. -/
+  carrierNodup : carrier.Nodup
+  /-- Every scalar occurs in the carrier enumeration. -/
+  carrierComplete : ∀ value : K, value ∈ carrier
+  /-- The square-value table has no repeated values. -/
+  squareValuesNodup : squareValues.Nodup
+  /-- Every scalar square occurs in the square-value table. -/
+  squareValuesComplete : ∀ root : K, root ^ 2 ∈ squareValues
+  /-- The cached root squares to every value belonging to the square table. -/
+  squareRoot_spec : ∀ value ∈ squareValues, squareRoot value ^ 2 = value
+  /-- Twice the square-table length is the carrier length plus one. -/
+  squareCount : squareValues.length + squareValues.length = carrier.length + 1
+  /-- Two is nonzero in the presented field. -/
+  twoNonzero : (2 : K) ≠ 0
+
+set_option genInjectivity false in
 /-- A finite explicit field presented by a complete carrier and certified square table.
 
 The data retain decidable equality, duplicate-free enumerations, cached square roots with their equations, the odd-size
 square-count identity, and nonzero two. -/
 structure FiniteOddFieldPresentation
     (K : Type*) [ExplicitField K] where
-  /-- The equality decision procedure used by the retained tables. -/ eqDecidable : DecidableEq K
-  /-- The displayed complete finite carrier list. -/ carrier : List K
-  /-- The carrier enumeration has no repeated values. -/ carrierNodup : carrier.Nodup
-  /-- Every scalar occurs in the carrier enumeration. -/ carrierComplete : ∀ value : K, value ∈ carrier
-  /-- The displayed list of all square values. -/ squareValues : List K
-  /-- The square-value table has no repeated values. -/ squareValuesNodup : squareValues.Nodup
-  /-- Every scalar square occurs in the square-value table. -/ squareValuesComplete : ∀ root : K, root ^ 2 ∈
-    squareValues
-  /-- The retained root lookup for the square-value table. -/ squareRoot : K → K
-  /-- The cached root squares to every value belonging to the square table. -/ squareRoot_spec : ∀ value ∈ squareValues,
-    squareRoot value ^ 2 = value
-  /-- Twice the square-table length is the carrier length plus one. -/ squareCount : squareValues.length +
-    squareValues.length = carrier.length + 1
-  /-- Two is nonzero in the presented field. -/ twoNonzero : (2 : K) ≠ 0
+  /-- The equality decision procedure used by the retained tables. -/
+  eqDecidable : DecidableEq K
+  /-- The displayed complete finite carrier list. -/
+  carrier : List K
+  /-- The displayed list of all square values. -/
+  squareValues : List K
+  /-- The retained root lookup for the square-value table. -/
+  squareRoot : K → K
+  /-- Distinctness, completeness, root-specification, odd-size and nonzero-two laws for the retained tables. -/
+  laws : FiniteOddFieldPresentationLaws K carrier squareValues squareRoot
 
 constructive_injectivity FiniteOddFieldPresentation
 
@@ -83,6 +99,37 @@ namespace FiniteOddFieldPresentation
 open Purelib.Data.List
 
 variable (presentation : FiniteOddFieldPresentation K)
+
+/-- The carrier enumeration has no repeated values. -/
+theorem carrierNodup : presentation.carrier.Nodup :=
+  presentation.laws.carrierNodup
+
+/-- Every scalar occurs in the carrier enumeration. -/
+theorem carrierComplete : ∀ value : K, value ∈ presentation.carrier :=
+  presentation.laws.carrierComplete
+
+/-- The square-value table has no repeated values. -/
+theorem squareValuesNodup : presentation.squareValues.Nodup :=
+  presentation.laws.squareValuesNodup
+
+/-- Every scalar square occurs in the square-value table. -/
+theorem squareValuesComplete : ∀ root : K, root ^ 2 ∈ presentation.squareValues :=
+  presentation.laws.squareValuesComplete
+
+/-- The cached root squares to every value belonging to the square table. -/
+theorem squareRoot_spec :
+    ∀ value ∈ presentation.squareValues, presentation.squareRoot value ^ 2 = value :=
+  presentation.laws.squareRoot_spec
+
+/-- Twice the square-table length is the carrier length plus one. -/
+theorem squareCount :
+    presentation.squareValues.length + presentation.squareValues.length =
+      presentation.carrier.length + 1 :=
+  presentation.laws.squareCount
+
+/-- Two is nonzero in the presented field. -/
+theorem twoNonzero (presentation : FiniteOddFieldPresentation K) : (2 : K) ≠ 0 :=
+  presentation.laws.twoNonzero
 
 set_option genInjectivity false in
 /-- A certified square root or a proof that no square root exists.

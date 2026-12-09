@@ -10,13 +10,13 @@ public import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 public import Purelib.Riemann.RootContinuation.RootPathTransport
 public import Purelib.Riemann.RootContinuation.RootOwnerFrames
 public import Purelib.Riemann.Paths.PreparedPathTrace
-public import Purelib.Riemann.Paths.PreparedPathClosure
+import Purelib.Riemann.Paths.PreparedPathClosure
 public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
 import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Blocks
 public import Purelib.Riemann.Paths.OwnerLoopMonodromy
 public import Purelib.Riemann.Paths.OwnerTraceReadings
 public import Purelib.Riemann.Paths.OwnerTracePath
-public import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
+import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 public import Purelib.Polynomial.Geometry.Grid.Winding
 public import Purelib.Tactic.QuotientFreeOmega
 
@@ -113,6 +113,42 @@ attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEq
   endpoint = Initial.Result.Endpoint.build (geometry := geometry)
     (Comparison.Initial.ofOwner (source := reading) sourceOwner sourceAgreement) compared
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
+/-- Cache predicates and next-source equality linking a paid block's retained factories. -/
+structure BlockLaws
+    (anchor : Parameter.Anchor reading.lift)
+    (budgets : Factors.Budgets (source := reading) anchor)
+    (factors : Factors.Route budgets geometry)
+    (paid : Factors.Route.Acquisition factors sourceOwner)
+    (comparison : Initial.Result (geometry := geometry)
+      (Comparison.Initial.ofOwner (source := reading) sourceOwner sourceAgreement) paid)
+    (endpoint : Initial.Result.Endpoint (geometry := geometry)
+      (Comparison.Initial.ofOwner (source := reading) sourceOwner sourceAgreement) comparison)
+    (nextAgreement : InitialAgreement target queried.val paid.finishOwner) : Prop where
+  /-- The cached source Anchor satisfies its defining AnchorCache predicate. -/
+  anchor_cache : AnchorCache (regular := regular) anchor
+  /-- The whole budget cache satisfies its defining BudgetsCache predicate. -/
+  budgets_cache : BudgetsCache anchor budgets
+  /-- The whole factor Route cache satisfies its defining FactorsCache predicate. -/
+  factors_cache : FactorsCache queried geometry budgets factors
+  /-- The whole paid Covered cache satisfies its defining PaidCache predicate. -/
+  paid_cache : PaidCache queried geometry sourceOwner factors paid
+  /-- The whole comparison cache satisfies its defining ComparisonCache predicate. -/
+  comparison_cache : ComparisonCache queried geometry sourceOwner sourceAgreement paid comparison
+  /-- The complete Endpoint cache satisfies its defining EndpointCache predicate. -/
+  endpoint_cache : EndpointCache queried geometry sourceOwner sourceAgreement comparison endpoint
+  /-- The stored next-source witness is exactly the original paid Endpoint's finishing comparison reversed. -/
+  nextAgreement_eq : nextAgreement = endpoint.finish.symm
+
+set_option genInjectivity false in
 /-- One actual paid block retains all complete original factories and its derived next-source agreement.
 
 The target Reading and Geometry remain unchanged supplied objects. The
@@ -120,22 +156,28 @@ covered acquisition is new and indexed by the supplied actual sourceOwner.
 Its exact stored finishOwner indexes both the retained Endpoint and the
 next agreement, which stays Type-valued operational comparison data.
 -/
-@[expose] def Block :=
-  Σ anchor : { retained : Parameter.Anchor reading.lift // AnchorCache (regular := regular) retained },
-    Σ budgets : { retained : Factors.Budgets (source := reading) anchor.val // BudgetsCache anchor.val retained },
-      Σ factors : { retained : Factors.Route budgets.val geometry //
-          FactorsCache queried geometry budgets.val retained },
-        Σ paid : { retained : Factors.Route.Acquisition factors.val sourceOwner //
-            PaidCache queried geometry sourceOwner factors.val retained },
-          Σ compared : { retained : Initial.Result (geometry := geometry)
-                (Comparison.Initial.ofOwner (source := reading) sourceOwner sourceAgreement) paid.val //
-              ComparisonCache queried geometry sourceOwner sourceAgreement paid.val retained },
-            Σ endpoint : { retained : Initial.Result.Endpoint (geometry := geometry)
-                  (Comparison.Initial.ofOwner (source := reading) sourceOwner sourceAgreement) compared.val //
-                EndpointCache queried geometry sourceOwner sourceAgreement compared.val retained },
-              { following : NamedEquivalent queried.val.lift.value.name
-                  (ownerRootName paid.val.finishOwner.parameterNonzero paid.val.finishOwner) //
-                following = endpoint.val.finish.symm }
+structure Block where
+  /-- The identical complete original known-normalized-root Anchor cached for this source Reading. -/
+  anchor : Parameter.Anchor reading.lift
+  /-- The identical whole original factor budgets without acquiring them again. -/
+  budgets : Factors.Budgets (source := reading) anchor
+  /-- The unchanged complete physical factor Route on the supplied original Geometry. -/
+  factors : Factors.Route budgets geometry
+  /-- The complete actual new paid Covered acquisition on this block's unchanged supplied source Owner. -/
+  paid : Factors.Route.Acquisition factors sourceOwner
+  /-- The whole original actual paid comparison, including its complete factor observations and corner caches. -/
+  comparison : Initial.Result (geometry := geometry)
+    (Comparison.Initial.ofOwner (source := reading) sourceOwner sourceAgreement) paid
+  /-- The retained independent-target Endpoint on that same actual paid comparison and original target Lift. -/
+  endpoint : Initial.Result.Endpoint (geometry := geometry)
+    (Comparison.Initial.ofOwner (source := reading) sourceOwner sourceAgreement) comparison
+  /-- The once-computed next-source relation on the exact target Reading and this literal stored finishOwner. -/
+  nextAgreement : InitialAgreement target queried.val paid.finishOwner
+  /-- Defining cache predicates and next-source equality for the retained block caches. -/
+  laws : BlockLaws queried geometry sourceOwner sourceAgreement
+    anchor budgets factors paid comparison endpoint nextAgreement
+
+end
 
 namespace Block
 
@@ -154,7 +196,9 @@ namespace Block
       EndpointCache queried geometry sourceOwner sourceAgreement compared.val retained })
     (following : { retained : InitialAgreement target queried.val paid.val.finishOwner //
       retained = endpoint.val.finish.symm }) : Block queried geometry sourceOwner sourceAgreement :=
-  ⟨anchor, budgets, factors, paid, compared, endpoint, following⟩
+  ⟨anchor.val, budgets.val, factors.val, paid.val, compared.val, endpoint.val, following.val,
+    ⟨anchor.property, budgets.property, factors.property, paid.property, compared.property,
+      endpoint.property, following.property⟩⟩
 
 /-- Construct one paid block from the original query pair and Geometry, retaining every complete factory result once. -/
 @[expose] def build : Block queried geometry sourceOwner sourceAgreement :=
@@ -177,64 +221,64 @@ variable {sourceOwner : OwnerAt site parameter unitQuarter positive current}
 variable {sourceAgreement : InitialAgreement current reading sourceOwner}
 variable (block : Block queried geometry sourceOwner sourceAgreement)
 
-/-- Read the identical complete original known-normalized-root Anchor cached for this source Reading. -/
-@[expose] def anchor : Parameter.Anchor reading.lift := block.1.val
+/-- The cached source Anchor satisfies its defining AnchorCache predicate. -/
+theorem anchor_cache : AnchorCache (regular := regular) block.anchor := block.laws.anchor_cache
 
-/-- Read the identical whole original factor budgets without acquiring them again. -/
-@[expose] def budgets : Factors.Budgets (source := reading) block.anchor := block.2.1.val
+/-- The whole budget cache satisfies its defining BudgetsCache predicate. -/
+theorem budgets_cache : BudgetsCache block.anchor block.budgets := block.laws.budgets_cache
 
-/-- Read the unchanged complete physical factor Route on the supplied original Geometry. -/
-@[expose] def factors : Factors.Route block.budgets geometry := block.2.2.1.val
+/-- The whole factor Route cache satisfies its defining FactorsCache predicate. -/
+theorem factors_cache : FactorsCache queried geometry block.budgets block.factors := block.laws.factors_cache
 
-/-- Read the complete actual new paid Covered acquisition on this block's unchanged supplied source Owner. -/
-@[expose] def paid : Factors.Route.Acquisition block.factors sourceOwner := block.2.2.2.1.val
+/-- The whole paid Covered cache satisfies its defining PaidCache predicate. -/
+theorem paid_cache : PaidCache queried geometry sourceOwner block.factors block.paid := block.laws.paid_cache
+
+/-- The whole comparison cache satisfies its defining ComparisonCache predicate. -/
+theorem comparison_cache : ComparisonCache queried geometry sourceOwner sourceAgreement block.paid block.comparison :=
+  block.laws.comparison_cache
+
+/-- The complete Endpoint cache satisfies its defining EndpointCache predicate. -/
+theorem endpoint_cache : EndpointCache queried geometry sourceOwner sourceAgreement block.comparison block.endpoint :=
+  block.laws.endpoint_cache
+
+/-- The stored next-source witness is exactly the original paid Endpoint's finishing comparison reversed. -/
+theorem nextAgreement_eq : block.nextAgreement = block.endpoint.finish.symm := block.laws.nextAgreement_eq
 
 /-- Read the exact supplied-owner compatibility view over the unchanged source Owner and complete input comparison. -/
 @[expose] def initial (_block : Block queried geometry sourceOwner sourceAgreement) : Comparison.Initial reading :=
   Comparison.Initial.ofOwner (source := reading) sourceOwner sourceAgreement
 
-/-- Read the whole original actual paid comparison, including its complete factor observations and corner caches. -/
-@[expose] def comparison : Initial.Result (geometry := geometry) block.initial block.paid :=
-  block.2.2.2.2.1.val
-
-/-- Read the retained independent-target Endpoint on that same actual paid comparison and original target Lift. -/
-@[expose] def endpoint : Initial.Result.Endpoint (geometry := geometry) block.initial block.comparison :=
-  block.2.2.2.2.2.1.val
-
 /-- Read the identical stored actual finishOwner of this particular new paid Covered execution. -/
 @[expose] def finishOwner : OwnerAt site parameter unitQuarter positive target := block.paid.finishOwner
 
-/-- Read the once-computed next-source relation on the exact target Reading and this literal stored finishOwner. -/
-@[expose] def nextAgreement : InitialAgreement target queried.val block.finishOwner := block.2.2.2.2.2.2.val
-
 /-- The cached source Anchor is the original factory on the identical Lift and original quarter's radius admission. -/
 theorem anchor_eq : block.anchor = Parameter.Anchor.build reading.lift regular actual.data.bound := by
-  have retained := block.1.property
+  have retained := block.anchor_cache
   unfold AnchorCache at retained
   exact retained
 
 /-- The whole budget cache is the original once-computed factory on the same actual Anchor. -/
 theorem budgets_eq : block.budgets = Factors.Budgets.build (source := reading) block.anchor := by
-  have retained := block.2.1.property
+  have retained := block.budgets_cache
   unfold BudgetsCache at retained
   exact retained
 
 /-- The whole factor Route cache is the original factory on the unchanged actual Geometry and retained budgets. -/
 theorem factors_eq : block.factors = Factors.Route.build block.budgets geometry := by
-  have retained := block.2.2.1.property
+  have retained := block.factors_cache
   unfold FactorsCache at retained
   exact retained
 
 /-- The whole paid Covered cache belongs to the original acquisition factory on the exact supplied source Owner. -/
 theorem paid_eq : block.paid = Factors.Route.Acquisition.build block.factors sourceOwner := by
-  have retained := block.2.2.2.1.property
+  have retained := block.paid_cache
   unfold PaidCache at retained
   exact retained
 
 /-- The whole comparison cache is the original supplied-owner factory on the identical entry and paid execution. -/
 theorem comparison_eq :
     block.comparison = Initial.Result.build (geometry := geometry) block.initial block.paid := by
-  have retained := block.2.2.2.2.1.property
+  have retained := block.comparison_cache
   unfold ComparisonCache at retained
   exact retained
 
@@ -242,12 +286,9 @@ theorem comparison_eq :
 theorem endpoint_eq :
     block.endpoint = Initial.Result.Endpoint.build (geometry := geometry)
       block.initial block.comparison := by
-  have retained := block.2.2.2.2.2.1.property
+  have retained := block.endpoint_cache
   unfold EndpointCache at retained
   exact retained
-
-/-- The stored next-source witness is exactly the original paid Endpoint's finishing comparison reversed. -/
-theorem nextAgreement_eq : block.nextAgreement = block.endpoint.finish.symm := block.2.2.2.2.2.2.property
 
 /-- The target is the unchanged complete original-quarter query authenticated by its supplied QueryCache. -/
 theorem target_eq (_block : Block queried geometry sourceOwner sourceAgreement) :

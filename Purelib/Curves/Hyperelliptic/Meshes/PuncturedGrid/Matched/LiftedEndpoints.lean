@@ -54,7 +54,6 @@ import Purelib.Riemann.Readings.RectangularMatchedObservationSides
 import Purelib.Riemann.Readings.RectangularObservationAssembly
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 import Purelib.Riemann.Integration.RectangularMatchedSideEndpoints
 
 open Purelib

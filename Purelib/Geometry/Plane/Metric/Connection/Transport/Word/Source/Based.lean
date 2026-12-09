@@ -233,6 +233,34 @@ variable (reading : Word.Path bank) (index : Word.Path.Index bank)
   (source : AngularSource (reading.entry index) factory) (unit : Traversal.Preparation source)
 
 set_option genInjectivity false in
+/-- Retained local map, based map, horizontal restriction, differential and turning preparation data. -/
+structure PreparationData where
+  /-- The same once-converted original local unit-traversal map. -/
+  localMap : RationalMap
+  /-- The same actual based map without another prefix action. -/
+  rationalMap : RationalMap
+  /-- The original horizontal curve restriction of this same based map. -/
+  horizontal : RationalMap.Horizontal rationalMap 0
+  /-- The based curve's original formal quotient Differential. -/
+  data : horizontal.curve.Differential
+  /-- The same based turning preparation without another cleared-table construction. -/
+  prepared : Turning.Prepared horizontal.curve 0 1
+
+set_option genInjectivity false in
+/-- Exact factory equations certifying all five retained based-traversal caches. -/
+structure PreparationLaws (values : PreparationData) : Prop where
+  /-- The adopted local map retains the complete original preparation conversion equation. -/
+  localMap_eq : values.localMap = (Traversal.prepared source unit).rationalMap 0
+  /-- The based map retains the same supplied original prefix and local map. -/
+  map_eq : values.rationalMap = basedMap reading index values.localMap
+  /-- The horizontal restriction retains its complete original map factory equation. -/
+  horizontal_eq : values.horizontal = RationalMap.Horizontal.ofMap values.rationalMap 0
+  /-- The saved original quotient Differential retains its full based-curve constructor equation. -/
+  data_eq : values.data = RationalCurve.Differential.ofCurve values.horizontal.curve
+  /-- The based preparation consumes the same retained original quotient Differential. -/
+  prepared_eq : values.prepared = Turning.Prepared.ofDifferential values.data 0 1
+
+set_option genInjectivity false in
 /-- Retain the based map conversion, horizontal curve, formal Differential and preparation exactly once.
 
 The local map is converted from the supplied original unit preparation.
@@ -240,26 +268,10 @@ The five values have distinct construction boundaries and complete factory
 equations; the original local curve, source programme and bank stay indices.
 -/
 structure Preparation where
-  /-- The same once-converted original local unit-traversal map. -/
-  localMap : RationalMap
-  /-- The adopted local map retains the complete original preparation conversion equation. -/
-  localMap_original : localMap = (Traversal.prepared source unit).rationalMap 0
-  /-- The same actual based map without another prefix action. -/
-  rationalMap : RationalMap
-  /-- The based map retains the same supplied original prefix and local map. -/
-  map_original : rationalMap = basedMap reading index localMap
-  /-- The original horizontal curve restriction of this same based map. -/
-  horizontal : RationalMap.Horizontal rationalMap 0
-  /-- The horizontal restriction retains its complete original map factory equation. -/
-  horizontal_original : horizontal = RationalMap.Horizontal.ofMap rationalMap 0
-  /-- The based curve's original formal quotient Differential. -/
-  data : horizontal.curve.Differential
-  /-- The saved original quotient Differential retains its full based-curve constructor equation. -/
-  data_original : data = RationalCurve.Differential.ofCurve horizontal.curve
-  /-- The same based turning preparation without another cleared-table construction. -/
-  prepared : Turning.Prepared horizontal.curve 0 1
-  /-- The based preparation consumes the same retained original quotient Differential. -/
-  prepared_original : prepared = Turning.Prepared.ofDifferential data 0 1
+  /-- The five retained based-traversal cache values. -/
+  values : PreparationData
+  /-- The exact original factory equations for the retained values. -/
+  laws : PreparationLaws reading index source unit values
 
 /-- Adopt every supplied based-traversal cache through its exact original factory equation. -/
 @[expose] def ofCaches (localMap : RationalMap)
@@ -270,8 +282,8 @@ structure Preparation where
     (prepared : Turning.Prepared horizontal.curve 0 1)
     (preparedOriginal : prepared = Turning.Prepared.ofDifferential data 0 1) :
     Preparation reading index source unit :=
-  ⟨localMap, localOriginal, based, basedOriginal, horizontal, horizontalOriginal,
-    data, dataOriginal, prepared, preparedOriginal⟩
+  ⟨⟨localMap, based, horizontal, data, prepared⟩,
+    ⟨localOriginal, basedOriginal, horizontalOriginal, dataOriginal, preparedOriginal⟩⟩
 
 /-- Construct only the missing based traversal stages from the supplied original unit preparation and prefix. -/
 def prepare : Preparation reading index source unit :=
@@ -283,6 +295,50 @@ def prepare : Preparation reading index source unit :=
   ofCaches reading index source unit localMap rfl based rfl horizontal rfl data rfl prepared rfl
 
 variable {reading index source unit}
+
+namespace Preparation
+
+/-- Read the same once-converted original local unit-traversal map. -/
+abbrev localMap (saved : Preparation reading index source unit) : RationalMap := saved.values.localMap
+
+/-- Read the same actual based map without another prefix action. -/
+abbrev rationalMap (saved : Preparation reading index source unit) : RationalMap := saved.values.rationalMap
+
+/-- Read the original horizontal curve restriction of this same based map. -/
+abbrev horizontal (saved : Preparation reading index source unit) :
+    RationalMap.Horizontal saved.rationalMap 0 :=
+  saved.values.horizontal
+
+/-- Read the based curve's original formal quotient Differential. -/
+abbrev data (saved : Preparation reading index source unit) : saved.horizontal.curve.Differential :=
+  saved.values.data
+
+/-- Read the same based turning preparation without another cleared-table construction. -/
+abbrev prepared (saved : Preparation reading index source unit) :
+    Turning.Prepared saved.horizontal.curve 0 1 :=
+  saved.values.prepared
+
+/-- The adopted local map retains the complete original preparation conversion equation. -/
+theorem localMap_original (saved : Preparation reading index source unit) :
+    saved.localMap = (Traversal.prepared source unit).rationalMap 0 := saved.laws.localMap_eq
+
+/-- The based map retains the same supplied original prefix and local map. -/
+theorem map_original (saved : Preparation reading index source unit) :
+    saved.rationalMap = basedMap reading index saved.localMap := saved.laws.map_eq
+
+/-- The horizontal restriction retains its complete original map factory equation. -/
+theorem horizontal_original (saved : Preparation reading index source unit) :
+    saved.horizontal = RationalMap.Horizontal.ofMap saved.rationalMap 0 := saved.laws.horizontal_eq
+
+/-- The saved original quotient Differential retains its full based-curve constructor equation. -/
+theorem data_original (saved : Preparation reading index source unit) :
+    saved.data = RationalCurve.Differential.ofCurve saved.horizontal.curve := saved.laws.data_eq
+
+/-- The based preparation consumes the same retained original quotient Differential. -/
+theorem prepared_original (saved : Preparation reading index source unit) :
+    saved.prepared = Turning.Prepared.ofDifferential saved.data 0 1 := saved.laws.prepared_eq
+
+end Preparation
 
 /-- Read the same once-converted original local unit-traversal map. -/
 @[expose] def localMap (saved : Preparation reading index source unit) : RationalMap := saved.localMap
@@ -332,7 +388,7 @@ private theorem prepare_original_proof : prepare reading index source unit =
     let horizontal := RationalMap.Horizontal.ofMap based 0
     let data := RationalCurve.Differential.ofCurve horizontal.curve
     let prepared := Turning.Prepared.ofDifferential data 0 1
-    (⟨localMap, rfl, based, rfl, horizontal, rfl, data, rfl, prepared, rfl⟩ :
+    (⟨⟨localMap, based, horizontal, data, prepared⟩, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩ :
       Preparation reading index source unit) := rfl
 
 /-- The complete based preparation retains every original construction stage on all inputs. -/
@@ -342,7 +398,7 @@ theorem prepare_original : prepare reading index source unit =
     let horizontal := RationalMap.Horizontal.ofMap based 0
     let data := RationalCurve.Differential.ofCurve horizontal.curve
     let prepared := Turning.Prepared.ofDifferential data 0 1
-    (⟨localMap, rfl, based, rfl, horizontal, rfl, data, rfl, prepared, rfl⟩ :
+    (⟨⟨localMap, based, horizontal, data, prepared⟩, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩ :
       Preparation reading index source unit) := prepare_original_proof
 
 /-- Positive quadratic parameter supplies the SAME adopted based map with its whole rational domain. -/

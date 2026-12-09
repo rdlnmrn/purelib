@@ -9,7 +9,6 @@ import Purelib.Riemann.Paths.PreparedPathParentCaches
 import Purelib.Curves.Legendre.Periods.Fibre
 import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
 import Purelib.Geometry.Path.Gaussian.Lifted.Basic
-import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
@@ -72,12 +71,10 @@ open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Cells (Model)
 
 variable {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
-
-variable {limit : Option AccuracyRequest}
+  {limit : Option AccuracyRequest}
+  {leg : Leg site parameter quarter} {coarse : Leg.TraceBudget leg}
 
 namespace OwnerBudget
-
-variable {leg : Leg site parameter quarter} {coarse : Leg.TraceBudget leg}
 
 /-- The exact strict computed chart-time allowance at every bounded retained edge. -/
 @[expose] def TimePaid (budget : OwnerBudget leg coarse limit) (first : Fraction.Rational)
@@ -127,15 +124,55 @@ itself remains the original dependent OwnerPath.
 
 namespace OwnerMoves
 
-variable {leg : Leg site parameter quarter} {coarse : Leg.TraceBudget leg} {budget : OwnerBudget leg coarse limit}
+variable {budget : OwnerBudget leg coarse limit}
+
+section
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Fraction.mul Fraction.add Fraction.div
+
+set_option genInjectivity false in
+/-- The exact original source, signed source link and stored move at one bounded original chart edge.
+
+Its geometry, product observation and both payments are the same bounded
+entries of the retained original banks. No source, owner, path or
+preparation is replaced.
+-/
+structure EdgeEntry {firstTime lastTime : Fraction.Rational}
+    {firstInside : FixedRootBoxPath.Inside firstTime} {lastInside : FixedRootBoxPath.Inside lastTime}
+    {reading : Reading leg.actual firstTime firstInside}
+    {targetReading : Reading leg.actual lastTime lastInside}
+    {payment : (lastTime - firstTime) ^ 2 ≤ quarterRadius 1 7}
+    (geometry : Geometry reading targetReading leg.regular payment)
+    {oldFirst oldLast : Canonical}
+    (data : SquareRootTrace.EdgeData (Paths.polynomial parameter) oldFirst oldLast
+      (coordinate site parameter 2 quarter (by decide +kernel) firstTime)
+      (coordinate site parameter 2 quarter (by decide +kernel) lastTime))
+    (paid : (firstTime - lastTime) ^ 2 <
+      (leg.source.residualTimeRequest (OwnerBudget.accuracy leg budget.floor limit).val
+        (leg.traceMovement coarse.bounds) (leg.traceMovement_nonnegative coarse.bounds coarse.bounds_eq)).tolerance)
+    (dataPaid : data.movementBound ≤ Radial.Clearance.rootFloor site parameter ^ 2 / 1024) : Type where
+  /-- The actual original source owner at this bounded chart edge. -/
+  actual : Owner ((Paths.polynomial parameter).eval
+    (coordinate site parameter 2 quarter (by decide +kernel) firstTime))
+  /-- The retained signed equivalence between the source owner and the corresponding Reading lift. -/
+  related : NamedEquivalent (actual.certificate actual.parameterNonzero).value.name
+    reading.lift.value.name
+  /-- The stored original OwnerMove on the retained geometry, edge data and payments. -/
+  move : OwnerMove budget geometry data paid dataPaid actual related
+
+end
 
 /-- The exact original source, signed source link and stored move at one bounded original chart edge.
 
-This is an existing Sigma view of original ownership data. Its geometry,
-product observation and both payments are the same bounded entries of the
-retained original banks. No source, owner, path or preparation is replaced.
+Its geometry, product observation and both payments are the same bounded
+entries of the retained original banks. No source, owner, path or
+preparation is replaced.
 -/
-@[expose] def Entry {first : Fraction.Rational} {times : List Fraction.Rational}
+abbrev Entry {first : Fraction.Rational} {times : List Fraction.Rational}
     {inside : Inside (first :: times)} {readings : Readings leg.actual (first :: times) inside}
     {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} {edges : Readings.Edges samples}
     {step : Fraction.Rational} {steps : DyadicSteps.Steps first times step}
@@ -148,11 +185,7 @@ retained original banks. No source, owner, path or preparation is replaced.
       readings.head.lift.value.name}
     (_moves : OwnerMoves budget first times inside readings samples edges step steps payment geometries paid dataPaid
       source sourceAgreement) (edge : Fin times.length) : Type :=
-  Σ actual : Owner ((Paths.polynomial parameter).eval
-      (coordinate site parameter 2 quarter (by decide +kernel) (DyadicTrace.indexed first times edge.castSucc))),
-  Σ related : NamedEquivalent (actual.certificate actual.parameterNonzero).value.name
-      (readings.get edge.castSucc).lift.value.name,
-    OwnerMove budget (geometries.get edge) (edges.get edge).data (paid edge) (dataPaid edge) actual related
+  EdgeEntry (budget := budget) (geometries.get edge) (edges.get edge).data (paid edge) (dataPaid edge)
 
 /-- The original dependent-product bank of actual sources, signed links and whole moves at their original indices.
 
@@ -200,162 +233,6 @@ def entries {first : Fraction.Rational} {times : List Fraction.Rational} :
   | _ :: _ =>
       fun {_} {_} {_} {_} {_} {_} {_} {_} {_} {_} {source} {sourceAgreement} moves =>
         (⟨source, sourceAgreement, moves.1⟩, entries moves.2))
-
-namespace Entries
-
-variable {first : Fraction.Rational} {times : List Fraction.Rational}
-variable {inside : Inside (first :: times)} {readings : Readings leg.actual (first :: times) inside}
-variable {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} {edges : Readings.Edges samples}
-variable {step : Fraction.Rational} {steps : DyadicSteps.Steps first times step}
-variable {payment : step ^ 2 ≤ quarterRadius 1 7}
-variable {geometries : Geometries readings leg.regular step steps payment}
-variable {paid : OwnerBudget.TimePaid budget first times} {dataPaid : OwnerBudget.DataPaid first times edges}
-variable {source : Owner ((Paths.polynomial parameter).eval
-  (coordinate site parameter 2 quarter (by decide +kernel) first))}
-variable {sourceAgreement : NamedEquivalent (source.certificate source.parameterNonzero).value.name
-  readings.head.lift.value.name}
-variable {moves : OwnerMoves budget first times inside readings samples edges step steps payment geometries
-  paid dataPaid source sourceAgreement}
-
-/-- Read the exact stored original source, signed agreement and move at its unchanged bounded edge.
-
-The existing dependent-product readback consumes the completed bank and
-original ordinal directly. It does not traverse a move prefix, recompute a
-source agreement or materialize a path or numerical preparation.
--/
-@[expose] def get (bank : Entries moves) (edge : Fin times.length) : Entry moves edge :=
-  DependentProduct.get times bank edge
-
-end Entries
-
-section ConsEntries
-
-variable {first next : Fraction.Rational} {times : List Fraction.Rational}
-variable {inside : Inside (first :: next :: times)} {readings : Readings leg.actual (first :: next :: times) inside}
-variable {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} {edges : Readings.Edges samples}
-variable {step : Fraction.Rational} {steps : DyadicSteps.Steps first (next :: times) step}
-variable {payment : step ^ 2 ≤ quarterRadius 1 7}
-variable {geometries : Geometries readings leg.regular step steps payment}
-variable {paid : OwnerBudget.TimePaid budget first (next :: times)}
-variable {dataPaid : OwnerBudget.DataPaid first (next :: times) edges}
-variable {source : Owner ((Paths.polynomial parameter).eval
-  (coordinate site parameter 2 quarter (by decide +kernel) first))}
-variable {sourceAgreement : NamedEquivalent (source.certificate source.parameterNonzero).value.name
-  readings.head.lift.value.name}
-variable (moves : OwnerMoves budget first (next :: times) inside readings samples edges step steps payment geometries
-  paid dataPaid source sourceAgreement)
-
-/-- The whole cached tail uses the original tail move cache with the preceding actual target and stored signed link. -/
-theorem entries_tail : (entries moves).2 = entries moves.2 := (rfl)
-
-/-- Reading the first original cached entry returns its complete stored source, agreement and move. -/
-theorem entries_get_zero : Entries.get (entries moves) 0 = ⟨source, sourceAgreement, moves.1⟩ := (rfl)
-
-/-- Reading a successor cached entry consumes the same original entry-bank tail at the original bounded coordinate. -/
-theorem entries_get_succ (edge : Fin times.length) :
-    Entries.get (entries moves) edge.succ = Entries.get (entries moves.2) edge := (rfl)
-
-end ConsEntries
-
-section PrimitiveEntries
-
-variable {clearance : OwnerBudget.SourceClearance leg}
-variable (bounds : OwnerBudget.PrimitiveBounds leg coarse clearance)
-variable {budget : OwnerBudget leg coarse (some bounds.timeRequest)}
-variable {first : Fraction.Rational} {times : List Fraction.Rational}
-variable {inside : Inside (first :: times)} {readings : Readings leg.actual (first :: times) inside}
-variable {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} {edges : Readings.Edges samples}
-variable {step : Fraction.Rational} {steps : DyadicSteps.Steps first times step}
-variable {payment : step ^ 2 ≤ quarterRadius 1 7}
-variable {geometries : Geometries readings leg.regular step steps payment}
-variable {paid : OwnerBudget.TimePaid budget first times} {dataPaid : OwnerBudget.DataPaid first times edges}
-variable {source : Owner ((Paths.polynomial parameter).eval
-  (coordinate site parameter 2 quarter (by decide +kernel) first))}
-variable {sourceAgreement : NamedEquivalent (source.certificate source.parameterNonzero).value.name
-  readings.head.lift.value.name}
-variable {moves : OwnerMoves budget first times inside readings samples edges step steps payment geometries
-  paid dataPaid source sourceAgreement}
-
-namespace Entries
-
-/-- The exact original geometry type at the supplied bank's bounded occurrence. -/
-private def GeometryAt (edge : Fin times.length) : Type 1 :=
-  Geometry (readings.get edge.castSucc) (readings.get edge.succ) leg.regular (by
-    change (DyadicTrace.indexed first times edge.succ - DyadicTrace.indexed first times edge.castSucc) ^ 2 ≤ _
-    rewrite [steps.indexed edge]
-    exact payment)
-
-/-- The original dependent bank of whole primitive/source/reference caches on the supplied actual moves.
-
-Each entry retains its original move, source owner and signed link by the
-same bounded occurrence. Its target, source Point and fixed reference are
-complete original factory values with exact equations, rather than copied
-fields or a replacement root or programme owner.
--/
-@[expose] def Primitives (bank : Entries moves) (count : Nat) : Type :=
-  DependentProduct times (fun edge => OwnerMove.PrimitiveTarget.Anchored bounds (bank.get edge).2.2 count)
-
-/-- Build a whole primitive cache using the supplied geometry entry and retain its original bounded index.
-
-Only erased equalities transport the original move to its actual geometry.
-The executable factory consumes that same stored geometry directly, outside
-all equality elimination, so no geometry-prefix lookup is repeated.
--/
-private def prepareEntry (edge : Fin times.length) (entry : Entry moves edge)
-    (actualGeometry : GeometryAt (readings := readings) (step := step) (steps := steps)
-      (payment := payment) edge) (sameGeometry : actualGeometry = geometries.get edge) (count : Nat) :
-    OwnerMove.PrimitiveTarget.Anchored bounds entry.2.2 count :=
-  let move : OwnerMove budget actualGeometry (edges.get edge).data (paid edge) (dataPaid edge) entry.1 entry.2.1 :=
-    Eq.mp (congrArg (fun selected =>
-      OwnerMove budget selected (edges.get edge).data (paid edge) (dataPaid edge) entry.1 entry.2.1)
-        sameGeometry.symm) entry.2.2
-  let retained := OwnerMove.PrimitiveTarget.anchor bounds move count
-  have sameType : OwnerMove.PrimitiveTarget.Anchored bounds move count =
-      OwnerMove.PrimitiveTarget.Anchored bounds entry.2.2 count := by
-    cases sameGeometry
-    dsimp only [move]
-    rfl
-  Eq.mp sameType retained
-
-/-- Prepare one whole original primitive/source/reference cache per retained edge in a paired structural traversal.
-
-The supplied move-entry and geometry banks are traversed once together. Each
-factory consumes both actual stored heads, and literal tails are passed to
-the next occurrence. No Reading, geometry, source owner or trace is rebuilt;
-all ownership/index transports are erased proofs.
--/
-def primitives (bank : Entries moves) (count : Nat) : Primitives bounds bank count :=
-  DependentProduct.zipWith times bank geometries
-    (fun edge => OwnerMove.PrimitiveTarget.Anchored bounds (bank.get edge).2.2 count)
-    (fun edge entry actualGeometry sameEntry sameGeometry =>
-      let retained := prepareEntry bounds edge entry actualGeometry sameGeometry count
-      Eq.mp (congrArg (fun selected : Entry moves edge =>
-        OwnerMove.PrimitiveTarget.Anchored bounds selected.2.2 count) sameEntry) retained)
-
-namespace Primitives
-
-/-- Read the actual complete primitive/source/reference entry at its unchanged original bounded occurrence. -/
-@[expose] def get {bank : Entries moves} {count : Nat} (retained : Primitives bounds bank count)
-    (edge : Fin times.length) : OwnerMove.PrimitiveTarget.Anchored bounds (bank.get edge).2.2 count :=
-  DependentProduct.get times retained edge
-
-end Primitives
-
-/-- The paired bank retains exactly the whole original primitive factory result on the same supplied move.
-
-Both original parents and all cached Points, references and payments are
-identified as complete values. The equation does not replace the supplied
-bank in execution or reconstruct its geometry by readback.
--/
-theorem primitives_get (bank : Entries moves) (count : Nat) (edge : Fin times.length) :
-    (primitives bounds bank count).get bounds edge =
-      OwnerMove.PrimitiveTarget.anchor bounds (bank.get edge).2.2 count := by
-  unfold Primitives.get primitives
-  exact DependentProduct.get_zipWith times bank geometries _ _ edge
-
-end Entries
-
-end PrimitiveEntries
 
 /-- Construct every actual paid move in order, passing its target directly into the next original preparation cache.
 
@@ -488,26 +365,65 @@ theorem spatialBlocks_length {first : Fraction.Rational} {times : List Fraction.
       exact (moves.1.prependSpatial_length (spatialBlocks (first := next) (times := times) moves.2)).trans
         (congrArg Nat.succ (spatialBlocks_length (first := next) (times := times) moves.2)))
 
+/-- Read the actual terminal signed comparison from the same sequential move caches.
+
+The empty chain returns its supplied original source agreement. A nonempty
+chain reads the already retained last agreement through its exact tail;
+no owner, preparation, residual observation or comparison is produced here.
+-/
+@[expose] def agreement {first : Fraction.Rational} {times : List Fraction.Rational} :
+    {inside : Inside (first :: times)} → {readings : Readings leg.actual (first :: times) inside} →
+    {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} → {edges : Readings.Edges samples} →
+    {step : Fraction.Rational} → {steps : DyadicSteps.Steps first times step} →
+    {payment : step ^ 2 ≤ quarterRadius 1 7} →
+    {geometries : Geometries readings leg.regular step steps payment} →
+    {paid : OwnerBudget.TimePaid budget first times} → {dataPaid : OwnerBudget.DataPaid first times edges} →
+    {source : Owner ((Paths.polynomial parameter).eval
+      (coordinate site parameter 2 quarter (by decide +kernel) first))} →
+    {sourceAgreement : NamedEquivalent (source.certificate source.parameterNonzero).value.name
+      readings.head.lift.value.name} →
+    (moves : OwnerMoves budget first times inside readings samples edges step steps payment geometries paid dataPaid
+      source sourceAgreement) →
+    NamedEquivalent
+      (moves.finish.certificate moves.finish.parameterNonzero).value.name
+      (readings.get (Fin.last times.length)).lift.value.name
+ := @(match times with
+  | [] => fun {_} {_} {_} {_} {_} {_} {_} {_} {_} {_} {_} {sourceAgreement} _ => sourceAgreement
+  | next :: times => fun {_} {_} {_} {_} {_} {_} {_} {_} {_} {_} {_} {_} moves =>
+      agreement (first := next) (times := times) moves.2)
+
 open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
 open Purelib.Curves.Legendre.Periods
 
-section ParentCacheEntries
+section ChainEntries
 
 variable {first : Fraction.Rational} {times : List Fraction.Rational}
-variable {inside : Inside (first :: times)} {readings : Readings leg.actual (first :: times) inside}
-variable {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} {edges : Readings.Edges samples}
-variable {step : Fraction.Rational} {steps : DyadicSteps.Steps first times step}
-variable {payment : step ^ 2 ≤ quarterRadius 1 7}
-variable {geometries : Geometries readings leg.regular step steps payment}
-variable {paid : OwnerBudget.TimePaid budget first times} {dataPaid : OwnerBudget.DataPaid first times edges}
-variable {source : Owner ((Paths.polynomial parameter).eval
-  (coordinate site parameter 2 quarter (by decide +kernel) first))}
-variable {sourceAgreement : NamedEquivalent (source.certificate source.parameterNonzero).value.name
-  readings.head.lift.value.name}
-variable {moves : OwnerMoves budget first times inside readings samples edges step steps payment geometries
-  paid dataPaid source sourceAgreement}
+  {inside : Inside (first :: times)} {readings : Readings leg.actual (first :: times) inside}
+  {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} {edges : Readings.Edges samples}
+  {step : Fraction.Rational} {steps : DyadicSteps.Steps first times step}
+  {payment : step ^ 2 ≤ quarterRadius 1 7} {geometries : Geometries readings leg.regular step steps payment}
+  {dataPaid : OwnerBudget.DataPaid first times edges}
+  {source : Owner ((Paths.polynomial parameter).eval
+    (coordinate site parameter 2 quarter (by decide +kernel) first))}
+  {sourceAgreement : NamedEquivalent (source.certificate source.parameterNonzero).value.name
+    readings.head.lift.value.name}
+
+section GeneralEntries
+
+variable {paid : OwnerBudget.TimePaid budget first times}
+  {moves : OwnerMoves budget first times inside readings samples edges step steps payment geometries
+    paid dataPaid source sourceAgreement}
 
 namespace Entries
+
+/-- Read the exact stored original source, signed agreement and move at its unchanged bounded edge.
+
+The existing dependent-product readback consumes the completed bank and
+original ordinal directly. It does not traverse a move prefix, recompute a
+source agreement or materialize a path or numerical preparation.
+-/
+@[expose] def get (bank : Entries moves) (edge : Fin times.length) : Entry moves edge :=
+  DependentProduct.get times bank edge
 
 /-- The original whole parent-cache type at one supplied original move-entry occurrence.
 
@@ -517,7 +433,7 @@ indices. This exact type view does not construct a cover, owner or cache.
 @[expose] def ParentCacheAt (bank : Entries moves) (frame : Paths.Frame parameter)
     (differential : Differential 1) (sheet : Fin 2) (edge : Fin times.length) : Type :=
   ParentCache (curve := Fibre.frameCurve frame)
-    (Covered.build (geometries.get edge) (Entries.get (moves := moves) bank edge).1).block differential sheet
+    (Covered.build (geometries.get edge) (Entries.get (moves := moves) bank edge).actual).block differential sheet
 
 end Entries
 
@@ -540,14 +456,18 @@ private def cacheEntries {first : Fraction.Rational} {times : List Fraction.Rati
   := @(match times with
   | [] => fun {_} {_} {_} {_} {_} {_} {_} {_} {_} {_} {_} {_} _ _ _ _ _ => PUnit.unit
   | _ :: times =>
-      fun {_} {_} {_} {_} {_} {_} {_} {geometries} {_} {_} {_} {_} moves frame differential sheet caches =>
+      fun {_} {_} {_} {_} {_} {_} {_} {geometries} {_} {_} {source} {sourceAgreement}
+        moves frame differential sheet caches =>
         ⟨Eq.mpr (congrArg (fun selected : Entry moves 0 =>
-          ParentCache (curve := Fibre.frameCurve frame) (Covered.build (geometries.get 0) selected.1).block
-            differential sheet) (entries_get_zero moves)) caches.1,
+          ParentCache (curve := Fibre.frameCurve frame) (Covered.build (geometries.get 0) selected.actual).block
+            differential sheet)
+          (rfl : Entries.get (entries moves) 0 = ⟨source, sourceAgreement, moves.1⟩)) caches.1,
           DependentProduct.transport times (fun edge =>
             (congrArg (fun selected : Entry moves edge.succ =>
-              ParentCache (curve := Fibre.frameCurve frame) (Covered.build (geometries.get edge.succ) selected.1).block
-                differential sheet) (entries_get_succ moves edge)).symm)
+              ParentCache (curve := Fibre.frameCurve frame)
+                (Covered.build (geometries.get edge.succ) selected.actual).block
+                differential sheet)
+              (rfl : Entries.get (entries moves) edge.succ = Entries.get (entries moves.2) edge)).symm)
             (cacheEntries moves.2 frame differential sheet caches.2)⟩)
 
 /-- Retain the supplied whole parent caches at their original bounded move occurrences.
@@ -567,24 +487,29 @@ def parentCacheEntries (bank : {actual : Entries moves // actual = entries moves
   subst bank
   exact cacheEntries moves frame differential sheet caches
 
-end ParentCacheEntries
+section ConsEntries
 
-section ConsParentCacheEntries
+variable {next : Fraction.Rational}
+  {inside : Inside (first :: next :: times)} {readings : Readings leg.actual (first :: next :: times) inside}
+  {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} {edges : Readings.Edges samples}
+  {steps : DyadicSteps.Steps first (next :: times) step}
+  {geometries : Geometries readings leg.regular step steps payment}
+  {paid : OwnerBudget.TimePaid budget first (next :: times)}
+  {dataPaid : OwnerBudget.DataPaid first (next :: times) edges}
+  {sourceAgreement : NamedEquivalent (source.certificate source.parameterNonzero).value.name
+    readings.head.lift.value.name}
+  (moves : OwnerMoves budget first (next :: times) inside readings samples edges step steps payment geometries
+    paid dataPaid source sourceAgreement)
 
-variable {first next : Fraction.Rational} {times : List Fraction.Rational}
-variable {inside : Inside (first :: next :: times)} {readings : Readings leg.actual (first :: next :: times) inside}
-variable {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} {edges : Readings.Edges samples}
-variable {step : Fraction.Rational} {steps : DyadicSteps.Steps first (next :: times) step}
-variable {payment : step ^ 2 ≤ quarterRadius 1 7}
-variable {geometries : Geometries readings leg.regular step steps payment}
-variable {paid : OwnerBudget.TimePaid budget first (next :: times)}
-variable {dataPaid : OwnerBudget.DataPaid first (next :: times) edges}
-variable {source : Owner ((Paths.polynomial parameter).eval
-  (coordinate site parameter 2 quarter (by decide +kernel) first))}
-variable {sourceAgreement : NamedEquivalent (source.certificate source.parameterNonzero).value.name
-  readings.head.lift.value.name}
-variable (moves : OwnerMoves budget first (next :: times) inside readings samples edges step steps payment geometries
-  paid dataPaid source sourceAgreement)
+/-- The whole cached tail uses the original tail move cache with the preceding actual target and stored signed link. -/
+theorem entries_tail : (entries moves).2 = entries moves.2 := (rfl)
+
+/-- Reading the first original cached entry returns its complete stored source, agreement and move. -/
+theorem entries_get_zero : Entries.get (entries moves) 0 = ⟨source, sourceAgreement, moves.1⟩ := (rfl)
+
+/-- Reading a successor cached entry consumes the same original entry-bank tail at the original bounded coordinate. -/
+theorem entries_get_succ (edge : Fin times.length) :
+    Entries.get (entries moves) edge.succ = Entries.get (entries moves.2) edge := (rfl)
 
 /-- The first view lookup returns the identical complete original head parent cache. -/
 theorem parentCacheEntries_get_zero (bank : {actual : Entries moves // actual = entries moves})
@@ -596,7 +521,7 @@ theorem parentCacheEntries_get_zero (bank : {actual : Entries moves // actual = 
   rcases bank with ⟨bank, retained⟩
   subst bank
   exact cast_heq ((congrArg (fun selected : Entry moves 0 =>
-    ParentCache (curve := Fibre.frameCurve frame) (Covered.build (geometries.get 0) selected.1).block
+    ParentCache (curve := Fibre.frameCurve frame) (Covered.build (geometries.get 0) selected.actual).block
       differential sheet) (entries_get_zero moves)).symm) caches.1
 
 /-- The whole remaining view is the exact original tail view under its bounded entry-type transport. -/
@@ -610,7 +535,8 @@ theorem parentCacheEntries_tail (bank : {actual : Entries moves // actual = entr
   subst bank
   exact cast_heq (DependentProduct.family_eq times (fun edge =>
     (congrArg (fun selected : Entry moves edge.succ =>
-      ParentCache (curve := Fibre.frameCurve frame) (Covered.build (geometries.get edge.succ) selected.1).block
+      ParentCache (curve := Fibre.frameCurve frame)
+        (Covered.build (geometries.get edge.succ) selected.actual).block
         differential sheet) (entries_get_succ moves edge)).symm))
     (parentCacheEntries ⟨entries moves.2, rfl⟩ frame differential sheet caches.2)
 
@@ -627,11 +553,12 @@ theorem parentCacheEntries_get_succ (bank : {actual : Entries moves // actual = 
   subst bank
   exact DependentProduct.get_transport times (fun edge =>
     (congrArg (fun selected : Entry moves edge.succ =>
-      ParentCache (curve := Fibre.frameCurve frame) (Covered.build (geometries.get edge.succ) selected.1).block
+      ParentCache (curve := Fibre.frameCurve frame)
+        (Covered.build (geometries.get edge.succ) selected.actual).block
         differential sheet) (entries_get_succ moves edge)).symm)
     (parentCacheEntries ⟨entries moves.2, rfl⟩ frame differential sheet caches.2) edge
 
-end ConsParentCacheEntries
+end ConsEntries
 
 section SourceRows
 
@@ -643,35 +570,21 @@ open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (C
 open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
 open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath.Blocks
 
-variable {first : Fraction.Rational} {times : List Fraction.Rational}
-variable {inside : Inside (first :: times)} {readings : Readings leg.actual (first :: times) inside}
-variable {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} {edges : Readings.Edges samples}
-variable {step : Fraction.Rational} {steps : DyadicSteps.Steps first times step}
-variable {payment : step ^ 2 ≤ quarterRadius 1 7}
-variable {geometries : Geometries readings leg.regular step steps payment}
-variable {paid : OwnerBudget.TimePaid budget first times} {dataPaid : OwnerBudget.DataPaid first times edges}
-variable {source : Owner ((Paths.polynomial parameter).eval
-  (coordinate site parameter 2 quarter (by decide +kernel) first))}
-variable {sourceAgreement : NamedEquivalent (source.certificate source.parameterNonzero).value.name
-  readings.head.lift.value.name}
-variable {moves : OwnerMoves budget first times inside readings samples edges step steps payment geometries
-  paid dataPaid source sourceAgreement}
-
 variable {Value : Type u}
-variable (frame : Paths.Frame parameter) (differential : Differential 1) (sheet : Fin 2)
-variable (family : (parents : List (CenteredEdge (Fibre.frameCurve frame) differential)) →
-  CoveredParents 1 parents → Type v)
-variable (divide : ∀ {first last : List (CenteredEdge (Fibre.frameCurve frame) differential)}
-  (firstCover : CoveredParents 1 first) (lastCover : CoveredParents 1 last),
-  family (first ++ last) (Riemann.Integration.PreparedCoveredParentLists.CoveredParents.append firstCover lastCover) →
-    family first firstCover × family last lastCover)
-variable (read : ∀ {start finish : Canonical} {ambient : Geometry.Rational.Box}
-  {path : Polynomial.Geometry.ClearPath (Fibre.frameCurve frame).polynomial ambient start finish}
-  {source : Owner ((Fibre.frameCurve frame).polynomial.eval start)} (covered : CoveredTracedPath path source)
-  (cache : ParentCache (curve := Fibre.frameCurve frame) covered differential sheet),
-  family cache.parents cache.covered → Value)
-variable (predicate : (parents : List (CenteredEdge (Fibre.frameCurve frame) differential)) →
-  CoveredParents 1 parents → Value → Prop)
+  (frame : Paths.Frame parameter) (differential : Differential 1) (sheet : Fin 2)
+  (family : (parents : List (CenteredEdge (Fibre.frameCurve frame) differential)) →
+    CoveredParents 1 parents → Type v)
+  (divide : ∀ {first last : List (CenteredEdge (Fibre.frameCurve frame) differential)}
+    (firstCover : CoveredParents 1 first) (lastCover : CoveredParents 1 last),
+    family (first ++ last) (Riemann.Integration.PreparedCoveredParentLists.CoveredParents.append firstCover lastCover) →
+      family first firstCover × family last lastCover)
+  (read : ∀ {start finish : Canonical} {ambient : Geometry.Rational.Box}
+    {path : Polynomial.Geometry.ClearPath (Fibre.frameCurve frame).polynomial ambient start finish}
+    {source : Owner ((Fibre.frameCurve frame).polynomial.eval start)} (covered : CoveredTracedPath path source)
+    (cache : ParentCache (curve := Fibre.frameCurve frame) covered differential sheet),
+    family cache.parents cache.covered → Value)
+  (predicate : (parents : List (CenteredEdge (Fibre.frameCurve frame) differential)) →
+    CoveredParents 1 parents → Value → Prop)
 
 /-- The read value at one bounded retained move has its original parent-cache predicate.
 
@@ -869,28 +782,82 @@ theorem sourceRows (bank : {actual : Entries moves // actual = entries moves})
 
 end SourceRows
 
-section ParentPointEntries
+end GeneralEntries
+
+section PrimitiveEntries
 
 variable {clearance : OwnerBudget.SourceClearance leg}
-variable (bounds : OwnerBudget.PrimitiveBounds leg coarse clearance)
-variable {budget : OwnerBudget leg coarse (some bounds.timeRequest)}
-variable {first : Fraction.Rational} {times : List Fraction.Rational}
-variable {inside : Inside (first :: times)} {readings : Readings leg.actual (first :: times) inside}
-variable {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} {edges : Readings.Edges samples}
-variable {step : Fraction.Rational} {steps : DyadicSteps.Steps first times step}
-variable {payment : step ^ 2 ≤ quarterRadius 1 7}
-variable {geometries : Geometries readings leg.regular step steps payment}
-variable {paid : OwnerBudget.TimePaid budget first times} {dataPaid : OwnerBudget.DataPaid first times edges}
-variable {source : Owner ((Paths.polynomial parameter).eval
-  (coordinate site parameter 2 quarter (by decide +kernel) first))}
-variable {sourceAgreement : NamedEquivalent (source.certificate source.parameterNonzero).value.name
-  readings.head.lift.value.name}
-variable {moves : OwnerMoves budget first times inside readings samples edges step steps payment geometries
-  paid dataPaid source sourceAgreement}
+  (bounds : OwnerBudget.PrimitiveBounds leg coarse clearance)
+  {budget : OwnerBudget leg coarse (some bounds.timeRequest)}
+  {paid : OwnerBudget.TimePaid budget first times}
+  {moves : OwnerMoves budget first times inside readings samples edges step steps payment geometries
+    paid dataPaid source sourceAgreement}
 
-namespace Entries.Primitives
+namespace Entries
+
+/-- The exact original geometry type at the supplied bank's bounded occurrence. -/
+private def GeometryAt (edge : Fin times.length) : Type 1 :=
+  Geometry (readings.get edge.castSucc) (readings.get edge.succ) leg.regular (by
+    change (DyadicTrace.indexed first times edge.succ - DyadicTrace.indexed first times edge.castSucc) ^ 2 ≤ _
+    rewrite [steps.indexed edge]
+    exact payment)
+
+/-- The original dependent bank of whole primitive/source/reference caches on the supplied actual moves.
+
+Each entry retains its original move, source owner and signed link by the
+same bounded occurrence. Its target, source Point and fixed reference are
+complete original factory values with exact equations, rather than copied
+fields or a replacement root or programme owner.
+-/
+@[expose] def Primitives (bank : Entries moves) (count : Nat) : Type :=
+  DependentProduct times (fun edge => OwnerMove.PrimitiveTarget.Anchored bounds (bank.get edge).move count)
+
+/-- Build a whole primitive cache using the supplied geometry entry and retain its original bounded index.
+
+Only erased equalities transport the original move to its actual geometry.
+The executable factory consumes that same stored geometry directly, outside
+all equality elimination, so no geometry-prefix lookup is repeated.
+-/
+private def prepareEntry (edge : Fin times.length) (entry : Entry moves edge)
+    (actualGeometry : GeometryAt (readings := readings) (step := step) (steps := steps)
+      (payment := payment) edge) (sameGeometry : actualGeometry = geometries.get edge) (count : Nat) :
+    OwnerMove.PrimitiveTarget.Anchored bounds entry.move count :=
+  let move : OwnerMove budget actualGeometry (edges.get edge).data (paid edge) (dataPaid edge)
+      entry.actual entry.related :=
+    Eq.mp (congrArg (fun selected =>
+      OwnerMove budget selected (edges.get edge).data (paid edge) (dataPaid edge) entry.actual entry.related)
+        sameGeometry.symm) entry.move
+  let retained := OwnerMove.PrimitiveTarget.anchor bounds move count
+  have sameType : OwnerMove.PrimitiveTarget.Anchored bounds move count =
+      OwnerMove.PrimitiveTarget.Anchored bounds entry.move count := by
+    cases sameGeometry
+    dsimp only [move]
+    rfl
+  Eq.mp sameType retained
+
+/-- Prepare one whole original primitive/source/reference cache per retained edge in a paired structural traversal.
+
+The supplied move-entry and geometry banks are traversed once together. Each
+factory consumes both actual stored heads, and literal tails are passed to
+the next occurrence. No Reading, geometry, source owner or trace is rebuilt;
+all ownership/index transports are erased proofs.
+-/
+def primitives (bank : Entries moves) (count : Nat) : Primitives bounds bank count :=
+  DependentProduct.zipWith times bank geometries
+    (fun edge => OwnerMove.PrimitiveTarget.Anchored bounds (bank.get edge).move count)
+    (fun edge entry actualGeometry sameEntry sameGeometry =>
+      let retained := prepareEntry bounds edge entry actualGeometry sameGeometry count
+      Eq.mp (congrArg (fun selected : Entry moves edge =>
+        OwnerMove.PrimitiveTarget.Anchored bounds selected.move count) sameEntry) retained)
+
+namespace Primitives
 
 variable {bank : Entries moves} {count : Nat}
+
+/-- Read the actual complete primitive/source/reference entry at its unchanged original bounded occurrence. -/
+@[expose] def get (retained : Primitives bounds bank count)
+    (edge : Fin times.length) : OwnerMove.PrimitiveTarget.Anchored bounds (bank.get edge).move count :=
+  DependentProduct.get times retained edge
 
 /-- The original parent-Point cache type at one retained primitive and parent-cache occurrence.
 
@@ -904,7 +871,7 @@ fixed Reference, with the original signed per-parent comparisons.
     (edge : Fin times.length) : Type :=
   OwnerMove.PrimitiveTarget.ParentPoints bounds (retained.get bounds edge).target
     (retained.get bounds edge).sourcePoint frame
-    (Covered.build (geometries.get edge) (bank.get edge).1) (DependentProduct.get times caches edge)
+    (Covered.build (geometries.get edge) (bank.get edge).actual) (DependentProduct.get times caches edge)
 
 /-- One cached finite view of the original parent bank and its actual shared-reference Point results.
 
@@ -937,10 +904,10 @@ def parentPoints (retained : Primitives bounds bank count) (factory : bank = ent
     (fun edge => ParentPointsAt bounds retained frame differential sheet cacheEntries edge)
     (fun edge actual cache sameActual sameCache =>
       let value := OwnerMove.PrimitiveTarget.parentPoints bounds actual.target actual.sourcePoint frame
-        (Covered.build (geometries.get edge) (bank.get edge).1) cache
+        (Covered.build (geometries.get edge) (bank.get edge).actual) cache
         ⟨actual.reference, actual.reference_eq⟩
       have sameType : OwnerMove.PrimitiveTarget.ParentPoints bounds actual.target actual.sourcePoint frame
-          (Covered.build (geometries.get edge) (bank.get edge).1) cache =
+          (Covered.build (geometries.get edge) (bank.get edge).actual) cache =
             ParentPointsAt bounds retained frame differential sheet cacheEntries edge := by
         cases sameActual
         cases sameCache
@@ -956,49 +923,36 @@ theorem parentPoints_get (retained : Primitives bounds bank count) (factory : ba
     DependentProduct.get times (parentPoints bounds retained factory frame differential sheet caches).2 edge =
       OwnerMove.PrimitiveTarget.parentPoints bounds (retained.get bounds edge).target
         (retained.get bounds edge).sourcePoint frame
-        (Covered.build (geometries.get edge) (bank.get edge).1)
+        (Covered.build (geometries.get edge) (bank.get edge).actual)
         (DependentProduct.get times (parentPoints bounds retained factory frame differential sheet caches).1.val edge)
         ⟨(retained.get bounds edge).reference, (retained.get bounds edge).reference_eq⟩ := by
   unfold parentPoints
   exact DependentProduct.get_zipWith times retained
     (parentCacheEntries ⟨bank, factory⟩ frame differential sheet caches) _ _ edge
 
-end Entries.Primitives
+end Primitives
 
-end ParentPointEntries
+/-- The paired bank retains exactly the whole original primitive factory result on the same supplied move.
 
-/-- Read the actual terminal signed comparison from the same sequential move caches.
-
-The empty chain returns its supplied original source agreement. A nonempty
-chain reads the already retained last agreement through its exact tail;
-no owner, preparation, residual observation or comparison is produced here.
+Both original parents and all cached Points, references and payments are
+identified as complete values. The equation does not replace the supplied
+bank in execution or reconstruct its geometry by readback.
 -/
-@[expose] def agreement {first : Fraction.Rational} {times : List Fraction.Rational} :
-    {inside : Inside (first :: times)} → {readings : Readings leg.actual (first :: times) inside} →
-    {samples : Readings.Samples readings (leg.source.traceRequest leg.regular)} → {edges : Readings.Edges samples} →
-    {step : Fraction.Rational} → {steps : DyadicSteps.Steps first times step} →
-    {payment : step ^ 2 ≤ quarterRadius 1 7} →
-    {geometries : Geometries readings leg.regular step steps payment} →
-    {paid : OwnerBudget.TimePaid budget first times} → {dataPaid : OwnerBudget.DataPaid first times edges} →
-    {source : Owner ((Paths.polynomial parameter).eval
-      (coordinate site parameter 2 quarter (by decide +kernel) first))} →
-    {sourceAgreement : NamedEquivalent (source.certificate source.parameterNonzero).value.name
-      readings.head.lift.value.name} →
-    (moves : OwnerMoves budget first times inside readings samples edges step steps payment geometries paid dataPaid
-      source sourceAgreement) →
-    NamedEquivalent
-      (moves.finish.certificate moves.finish.parameterNonzero).value.name
-      (readings.get (Fin.last times.length)).lift.value.name
- := @(match times with
-  | [] => fun {_} {_} {_} {_} {_} {_} {_} {_} {_} {_} {_} {sourceAgreement} _ => sourceAgreement
-  | next :: times => fun {_} {_} {_} {_} {_} {_} {_} {_} {_} {_} {_} {_} moves =>
-      agreement (first := next) (times := times) moves.2)
+theorem primitives_get (bank : Entries moves) (count : Nat) (edge : Fin times.length) :
+    (primitives bounds bank count).get bounds edge =
+      OwnerMove.PrimitiveTarget.anchor bounds (bank.get edge).move count := by
+  unfold Primitives.get primitives
+  exact DependentProduct.get_zipWith times bank geometries _ _ edge
+
+end Entries
+
+end PrimitiveEntries
+
+end ChainEntries
 
 end OwnerMoves
 
 namespace OwnerBudget
-
-variable {leg : Leg site parameter quarter} {coarse : Leg.TraceBudget leg}
 
 /-- The exact chart step selected by the actual retained finite owner-preparation search. -/
 @[expose] def step (budget : OwnerBudget leg coarse limit) : Fraction.Rational :=
@@ -1083,6 +1037,45 @@ entry producer and is passed only to the later affine chord constructors.
 
 end OwnerBudget
 
+section
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  DyadicTrace.tail
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Fraction.mul Fraction.add Fraction.div
+
+set_option genInjectivity false in
+/-- Factory equalities for the retained source attachment, budget, root trace, geometries and owner moves. -/
+structure OwnerTraceLaws (leg : Leg site parameter quarter) (coarse : Leg.TraceBudget leg)
+    (originalSource : Source leg.source leg.sourcePrepared) (limit : Option AccuracyRequest)
+    (source : Source leg.source leg.sourcePrepared) (budget : OwnerBudget leg coarse limit)
+    (sampled : RootTrace leg budget.fine)
+    (geometries : Geometries sampled.readings leg.regular budget.step budget.steps budget.step_paid)
+    (moves : OwnerMoves budget 0
+      (DyadicTrace.tail budget.fine.selection.stage (0 : Fraction.Rational) 1)
+      (mesh_inside budget.fine.selection.stage) sampled.readings sampled.samples sampled.edges
+      budget.step budget.steps budget.step_paid geometries
+      budget.time_paid (budget.data_paid sampled) source.attached.owner
+      (budget.initialAgreement sampled source)) : Prop where
+  /-- The entire initial attachment remains the supplied original Source rather than a reconstructed owner. -/
+  source_eq : source = originalSource
+  /-- The retained budget is the original common-frame budget factory result. -/
+  budget_eq : budget = OwnerBudget.build leg coarse limit
+  /-- The retained fine trace is the original RootTrace factory result on this budget. -/
+  sampled_eq : sampled = RootTrace.build leg budget.fine
+  /-- The retained geometry bank is the original geometry factory result on this fine trace. -/
+  geometries_eq : geometries = budget.geometries sampled
+  /-- The retained sequential moves match the original OwnerMoves factory on the stored banks. -/
+  moves_eq : moves = OwnerMoves.build budget 0
+    (DyadicTrace.tail budget.fine.selection.stage (0 : Fraction.Rational) 1)
+    (mesh_inside budget.fine.selection.stage) sampled.readings sampled.samples sampled.edges
+    budget.step budget.steps budget.step_paid geometries
+    budget.time_paid (budget.data_paid sampled) source.attached.owner
+    (budget.initialAgreement sampled source)
+
+set_option genInjectivity false in
 /-- The original finite spatial OwnerPath construction with every actual source, numerical and geometric cache retained.
 
 One common owner-preparation budget is selected before materializing any fine
@@ -1091,32 +1084,62 @@ actual Source attachment, neighboring Reading/sample/product entries, whole
 Edges and sampled Chain remain present. Every later target comparison and
 move payment is computed internally from these original data.
 -/
-@[expose] def OwnerTrace (leg : Leg site parameter quarter) (coarse : Leg.TraceBudget leg)
+structure OwnerTrace (leg : Leg site parameter quarter) (coarse : Leg.TraceBudget leg)
     (originalSource : Source leg.source leg.sourcePrepared)
-    (limit : optParam (Option AccuracyRequest) none) : Type 1 :=
-  Σ source : {retained : Source leg.source leg.sourcePrepared // retained = originalSource},
-  Σ budget : {retained : OwnerBudget leg coarse limit // retained = OwnerBudget.build leg coarse limit},
-  Σ trace : {retained : RootTrace leg budget.val.fine // retained = RootTrace.build leg budget.val.fine},
-  Σ geometries : {retained : Geometries trace.val.readings leg.regular
-        budget.val.step budget.val.steps budget.val.step_paid //
-      retained = budget.val.geometries trace.val},
-    {retained : OwnerMoves budget.val 0
-        (DyadicTrace.tail budget.val.fine.selection.stage (0 : Fraction.Rational) 1)
-        (mesh_inside budget.val.fine.selection.stage) trace.val.readings trace.val.samples trace.val.edges
-        budget.val.step budget.val.steps budget.val.step_paid geometries.val
-        budget.val.time_paid (budget.val.data_paid trace.val) source.val.attached.owner
-        (budget.val.initialAgreement trace.val source.val) //
-      retained = OwnerMoves.build budget.val 0
-        (DyadicTrace.tail budget.val.fine.selection.stage (0 : Fraction.Rational) 1)
-        (mesh_inside budget.val.fine.selection.stage) trace.val.readings trace.val.samples trace.val.edges
-        budget.val.step budget.val.steps budget.val.step_paid geometries.val
-        budget.val.time_paid (budget.val.data_paid trace.val) source.val.attached.owner
-        (budget.val.initialAgreement trace.val source.val)}
+    (limit : optParam (Option AccuracyRequest) none) : Type 1 where
+  /-- The complete original source attachment retained as actual runtime ownership data. -/
+  source : Source leg.source leg.sourcePrepared
+  /-- The actual retained common-frame budget and its internally bounded stronger selection. -/
+  budget : OwnerBudget leg coarse limit
+  /-- The whole original fine Reading/sample/Edge/Chain cache without rebuilding any bank. -/
+  sampled : RootTrace leg budget.fine
+  /-- The identical complete original geometry bank used by every actual paid move. -/
+  geometries : Geometries sampled.readings leg.regular budget.step budget.steps budget.step_paid
+  /-- Every retained actual preparation, paid move, residual comparison and link in its original order. -/
+  moves : OwnerMoves budget 0
+    (DyadicTrace.tail budget.fine.selection.stage (0 : Fraction.Rational) 1)
+    (mesh_inside budget.fine.selection.stage) sampled.readings sampled.samples sampled.edges
+    budget.step budget.steps budget.step_paid geometries
+    budget.time_paid (budget.data_paid sampled) source.attached.owner
+    (budget.initialAgreement sampled source)
+  /-- Factory equalities certifying the stored source, budget, sampled trace, geometries and moves. -/
+  laws : OwnerTraceLaws leg coarse originalSource limit source budget sampled geometries moves
+
+end
 
 namespace OwnerTrace
 
-variable {leg : Leg site parameter quarter} {coarse : Leg.TraceBudget leg}
 variable {originalSource : Source leg.source leg.sourcePrepared}
+
+/-- The entire initial attachment remains the supplied original Source rather than a reconstructed owner. -/
+theorem source_eq (trace : OwnerTrace leg coarse originalSource limit) :
+    trace.source = originalSource :=
+  trace.laws.source_eq
+
+/-- The retained budget is the original common-frame budget factory result. -/
+theorem budget_eq (trace : OwnerTrace leg coarse originalSource limit) :
+    trace.budget = OwnerBudget.build leg coarse limit :=
+  trace.laws.budget_eq
+
+/-- The retained fine trace is the original RootTrace factory result on this budget. -/
+theorem sampled_eq (trace : OwnerTrace leg coarse originalSource limit) :
+    trace.sampled = RootTrace.build leg trace.budget.fine :=
+  trace.laws.sampled_eq
+
+/-- The retained geometry bank is the original geometry factory result on this fine trace. -/
+theorem geometries_eq (trace : OwnerTrace leg coarse originalSource limit) :
+    trace.geometries = trace.budget.geometries trace.sampled :=
+  trace.laws.geometries_eq
+
+/-- The retained sequential moves match the original OwnerMoves factory on the stored banks. -/
+theorem moves_eq (trace : OwnerTrace leg coarse originalSource limit) :
+    trace.moves = OwnerMoves.build trace.budget 0
+      (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1)
+      (mesh_inside trace.budget.fine.selection.stage) trace.sampled.readings trace.sampled.samples trace.sampled.edges
+      trace.budget.step trace.budget.steps trace.budget.step_paid trace.geometries
+      trace.budget.time_paid (trace.budget.data_paid trace.sampled) trace.source.attached.owner
+      (trace.budget.initialAgreement trace.sampled trace.source) :=
+  trace.laws.moves_eq
 
 /-- Build all actual finite spatial owner links from the original Leg and retained complete source attachment. -/
 @[expose] def build (leg : Leg site parameter quarter) (coarse : Leg.TraceBudget leg)
@@ -1129,7 +1152,7 @@ variable {originalSource : Source leg.source leg.sourcePrepared}
     (mesh_inside budget.fine.selection.stage) trace.readings trace.samples trace.edges
     budget.step budget.steps budget.step_paid geometries budget.time_paid (budget.data_paid trace)
     source.attached.owner (budget.initialAgreement trace source)
-  ⟨⟨source, rfl⟩, ⟨budget, rfl⟩, ⟨trace, rfl⟩, ⟨geometries, rfl⟩, ⟨moves, rfl⟩⟩
+  ⟨source, budget, trace, geometries, moves, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
 
 /-- The omitted cap retains the complete original owner-trace factory and all ordered preparation/move caches. -/
 theorem build_default (leg : Leg site parameter quarter) (coarse : Leg.TraceBudget leg)
@@ -1142,38 +1165,8 @@ theorem build_default (leg : Leg site parameter quarter) (coarse : Leg.TraceBudg
       (mesh_inside budget.fine.selection.stage) trace.readings trace.samples trace.edges
       budget.step budget.steps budget.step_paid geometries budget.time_paid (budget.data_paid trace)
       source.attached.owner (budget.initialAgreement trace source)
-    ⟨⟨source, rfl⟩, ⟨budget, rfl⟩, ⟨trace, rfl⟩, ⟨geometries, rfl⟩, ⟨moves, rfl⟩⟩
+    ⟨source, budget, trace, geometries, moves, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
       : OwnerTrace leg coarse source cap)) none := rfl
-
-/-- Read the complete original source attachment retained as actual runtime ownership data. -/
-@[expose] def source (trace : OwnerTrace leg coarse originalSource limit) : Source leg.source leg.sourcePrepared :=
-  trace.1.val
-
-/-- The entire initial attachment remains the supplied original Source rather than a reconstructed owner. -/
-theorem source_eq (trace : OwnerTrace leg coarse originalSource limit) : trace.source = originalSource :=
-  trace.1.property
-
-/-- Read the actual retained common-frame budget and its internally bounded stronger selection. -/
-@[expose] def budget (trace : OwnerTrace leg coarse originalSource limit) : OwnerBudget leg coarse limit :=
-  trace.2.1.val
-
-/-- Read the whole original fine Reading/sample/Edge/Chain cache without rebuilding any bank. -/
-@[expose] def sampled (trace : OwnerTrace leg coarse originalSource limit) : RootTrace leg trace.budget.fine :=
-  trace.2.2.1.val
-
-/-- Read the identical complete original geometry bank used by every actual paid move. -/
-@[expose] def geometries (trace : OwnerTrace leg coarse originalSource limit) :
-    Geometries trace.sampled.readings leg.regular trace.budget.step trace.budget.steps trace.budget.step_paid :=
-  trace.2.2.2.1.val
-
-/-- Read every retained actual preparation, paid move, residual comparison and link in its original order. -/
-@[expose] def moves (trace : OwnerTrace leg coarse originalSource limit) :
-    OwnerMoves trace.budget 0
-      (DyadicTrace.tail trace.budget.fine.selection.stage (0 : Fraction.Rational) 1)
-      (mesh_inside trace.budget.fine.selection.stage) trace.sampled.readings trace.sampled.samples trace.sampled.edges
-      trace.budget.step trace.budget.steps trace.budget.step_paid trace.geometries
-      trace.budget.time_paid (trace.budget.data_paid trace.sampled) trace.source.attached.owner
-      (trace.budget.initialAgreement trace.sampled trace.source) := trace.2.2.2.2.val
 
 /-- The original sampled Chain keeps its exact finite number of selected chart edges. -/
 theorem count (trace : OwnerTrace leg coarse originalSource limit) :
@@ -1335,8 +1328,8 @@ theorem blocks_heq {covered : Covered original} {genus : Nat} {curve : Hyperelli
     {presentation : curve.polynomial = Paths.polynomial parameter} {differential : Differential genus}
     {sheet : Fin 2} {accuracy : Fraction.Rational}
     (request : Covered.PrimitiveRequest covered curve presentation differential sheet accuracy) :
-    HEq request.2.1.val request.1.val.blocksAtTarget :=
-  (heq_of_eq request.2.1.property).trans (request.1.val.blocksAtTarget.castPolynomial_heq presentation.symm)
+    HEq request.2.retained request.1.val.blocksAtTarget :=
+  (heq_of_eq request.2.retained_eq).trans (request.1.val.blocksAtTarget.castPolynomial_heq presentation.symm)
 
 end PrimitiveRequest
 
@@ -1349,10 +1342,10 @@ open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferen
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement (Piece Layer)
 
 variable {clearance : OwnerBudget.SourceClearance leg}
-variable (bounds : OwnerBudget.PrimitiveBounds leg coarse clearance)
-variable {radicand : Pair.Polynomial.Coefficients} {differential : OddPowerDifferential radicand}
-variable {data : WaistBounds site parameter differential} {accuracy : AccuracyRequest}
-variable {initial : Piece data leg.actual accuracy} {count : Nat}
+  (bounds : OwnerBudget.PrimitiveBounds leg coarse clearance)
+  {radicand : Pair.Polynomial.Coefficients} {differential : OddPowerDifferential radicand}
+  {data : WaistBounds site parameter differential} {accuracy : AccuracyRequest}
+  {initial : Piece data leg.actual accuracy} {count : Nat}
 
 /-- A structural ordinal view of the same retained chart primitives and original scalar pieces.
 
@@ -1370,7 +1363,7 @@ objects; that geometric statement requires their original span laws.
   let same : scalar.pieces.length = times.length :=
     scalar.count.trans (DyadicSteps.tail_length trace.budget.fine.selection.stage 0 1).symm
   {rows : DependentProduct times (fun edge =>
-      OwnerMove.PrimitiveTarget.Anchored bounds (bank.get edge).2.2 count ×
+      OwnerMove.PrimitiveTarget.Anchored bounds (bank.get edge).move count ×
         Piece data leg.actual scalar.accuracy) //
     ∀ edge : Fin times.length, DependentProduct.get times rows edge =
       (retained.get bounds edge, scalar.pieces[edge.val]'(same.symm ▸ edge.isLt))}
@@ -1393,7 +1386,7 @@ def primitivePieces
     scalar.count.trans (DyadicSteps.tail_length trace.budget.fine.selection.stage 0 1).symm
   let pieces := DependentProduct.ofList times scalar.pieces same
   let rows := DependentProduct.zipWith times retained pieces
-    (fun edge => OwnerMove.PrimitiveTarget.Anchored bounds (bank.get edge).2.2 count ×
+    (fun edge => OwnerMove.PrimitiveTarget.Anchored bounds (bank.get edge).move count ×
       Piece data leg.actual scalar.accuracy)
     (fun _ primitive piece _ _ => (primitive, piece))
   refine ⟨rows, ?_⟩

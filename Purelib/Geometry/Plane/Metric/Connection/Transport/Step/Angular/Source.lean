@@ -1,7 +1,7 @@
 module
 public import Purelib.Geometry.Plane.Metric.Connection.Transport.Step.Coframe
 
-public import Purelib.Geometry.Plane.Metric.Connection.Transport.Step.Angular
+import Purelib.Geometry.Plane.Metric.Connection.Transport.Step.Angular
 public import Purelib.Integration.Program.Gaussian.Rational
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring

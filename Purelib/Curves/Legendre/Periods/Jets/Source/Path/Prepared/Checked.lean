@@ -41,29 +41,44 @@ variable {targets : CellEndpoints.Targets original stage}
           (RootBranch.ofCommonRefinement lastCommon) }
   | _, _ => PUnit
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation
+open Purelib.Data.Rat
+
+attribute [local irreducible]
+  PreparedParent.firstSample PreparedParent.lastSample PreparedParent.preparation
+  Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Fraction.square
+  CoherentRoot.StateCache.Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+  Fraction.mul Fraction.add Fraction.sub
+
+set_option genInjectivity false in
 /-- Both complete endpoint attempts and the original internally derived admission exactly when they succeeded.
 
 All lookup outcomes and actual refinement candidates remain stored even
 when one is unpaid. A successful result preserves the complete admission
 factory on those same two original common owners and the unchanged cell.
 -/
-abbrev Checked (prepared : PreparedParent patch count floor covered targets)
-    (bank : Vertex.Bank parameter targets.endpoint) (rootStage : Nat) :=
-  (first : Vertex.Bank.RootCheck prepared.firstSample bank rootStage) ×
-  (last : Vertex.Bank.RootCheck prepared.lastSample bank rootStage) × CheckedResult prepared bank rootStage first last
+structure Checked (prepared : PreparedParent patch count floor covered targets)
+    (bank : Vertex.Bank parameter targets.endpoint) (rootStage : Nat) where
+  /-- The entire source-endpoint lookup and same-owner refinement attempt without another bank scan. -/
+  first : Vertex.Bank.RootCheck prepared.firstSample bank rootStage
+  /-- The independent whole finishing-endpoint attempt, including any actual unpaid containment. -/
+  last : Vertex.Bank.RootCheck prepared.lastSample bank rootStage
+  /-- The actual original admission factory when both retained endpoint checks passed, and unit otherwise. -/
+  result : CheckedResult prepared bank rootStage first last
+
+end
 
 namespace Checked
 
 variable {prepared : PreparedParent patch count floor covered targets}
 variable {bank : Vertex.Bank parameter targets.endpoint} {rootStage : Nat}
-
-/-- Read the entire source-endpoint lookup and same-owner refinement attempt without another bank scan. -/
-@[expose] def first (checked : Checked prepared bank rootStage) :
-    Vertex.Bank.RootCheck prepared.firstSample bank rootStage := checked.1
-
-/-- Read the independent whole finishing-endpoint attempt, including any actual unpaid containment. -/
-@[expose] def last (checked : Checked prepared bank rootStage) :
-    Vertex.Bank.RootCheck prepared.lastSample bank rootStage := checked.2.1
 
 /-- The cell admission is available exactly when both actual retained endpoint attempts are ready. -/
 @[expose] def Ready (checked : Checked prepared bank rootStage) : Prop :=
@@ -117,7 +132,7 @@ theorem check_first (prepared : PreparedParent patch count floor covered targets
     (bank : Vertex.Bank parameter targets.endpoint) (rootStage : Nat) :
     (check prepared bank rootStage).first =
       bank.checkRoot (point := startPoint parent) prepared.firstSample rootStage := by
-  unfold check Checked.first
+  unfold check
   rfl
 
 /-- The original cell check retains the whole actual finishing lookup/refinement factory. -/
@@ -125,7 +140,7 @@ theorem check_last (prepared : PreparedParent patch count floor covered targets)
     (bank : Vertex.Bank parameter targets.endpoint) (rootStage : Nat) :
     (check prepared bank rootStage).last =
       bank.checkRoot (point := finishPoint parent) prepared.lastSample rootStage := by
-  unfold check Checked.last
+  unfold check
   rfl
 
 namespace Checked
@@ -162,16 +177,30 @@ or admission is produced; the original cached admission is consumed.
         admission = prepared.admitBranches first last firstRefinement.2.val
           (RootBranch.ofCommonRefinement lastCommon) }
   | ⟨⟨.found first, .inconclusive _ _ _ _, _⟩, ⟨.found last, .inconclusive _ _ _ _, _⟩, _⟩ =>
-      (firstRefinement : RootBranch.Refinement prepared.firstSample first.original.sample
-        (prepared.firstQueryEquivalent.symm.trans (firstQuery first))) ×
-      (lastRefinement : RootBranch.Refinement prepared.lastSample last.original.sample
-        (prepared.lastQueryEquivalent.symm.trans (lastQuery last))) ×
-      { admission : Cell.Admission prepared.preparation.cell targets bank //
-        admission = prepared.admitBranches first last firstRefinement.2.val lastRefinement.2.val }
+      Admitted prepared first last
+        (prepared.firstQueryEquivalent.symm.trans (firstQuery first))
+        (prepared.lastQueryEquivalent.symm.trans (lastQuery last))
   | ⟨⟨.absent _, _, _⟩, _, _⟩ => PEmpty
   | ⟨⟨.found _, .ready _ _, _⟩, ⟨.absent _, _, _⟩, _⟩ => PEmpty
   | ⟨⟨.found _, .inconclusive _ _ _ _, _⟩, ⟨.absent _, _, _⟩, _⟩ => PEmpty
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation
+open Purelib.Data.Rat
+
+attribute [local irreducible]
+  PreparedParent.firstSample PreparedParent.lastSample PreparedParent.preparation
+  Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Fraction.square
+  CoherentRoot.StateCache.Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+  Fraction.mul Fraction.add Fraction.sub
+
+set_option genInjectivity false in
 /-- The geometrically derived endpoint comparisons and only genuinely additional original-owner payment data.
 
 The original Checked cache remains the nominal parent. Its lookup outcomes,
@@ -179,13 +208,19 @@ old refinement candidates and ready Commons remain unchanged. Comparisons
 to any successful actual lookup at each nominal point are supplied by the
 same original source, adjacency and returning-root construction.
 -/
-@[expose] def Completion (checked : Checked prepared bank rootStage) :=
-  (firstQuery : (found : Vertex.Bank.Found bank (startPoint parent)) →
+structure Completion (checked : Checked prepared bank rootStage) where
+  /-- Operational source-query comparison to any actual bank lookup at the starting lifted point. -/
+  firstQuery : (found : Vertex.Bank.Found bank (startPoint parent)) →
     NamedEquivalent (parent.edge.rootName 0 (by decide +kernel))
-      found.original.sample.certificate.value.name) ×
-  (lastQuery : (found : Vertex.Bank.Found bank (finishPoint parent)) →
+      found.original.sample.certificate.value.name
+  /-- Operational finishing-query comparison to any actual bank lookup at the finishing lifted point. -/
+  lastQuery : (found : Vertex.Bank.Found bank (finishPoint parent)) →
     NamedEquivalent (parent.edge.rootName 1 (by decide +kernel))
-      found.original.sample.certificate.value.name) × CompletionResult firstQuery lastQuery checked
+      found.original.sample.certificate.value.name
+  /-- Additional common-refinement and admission data for exactly the endpoints left unpaid by `checked`. -/
+  result : CompletionResult firstQuery lastQuery checked
+
+end
 
 namespace Completion
 
@@ -193,13 +228,13 @@ namespace Completion
 def admission : (checked : Checked prepared bank rootStage) → Completion checked →
     Cell.Admission prepared.preparation.cell targets bank
   | ⟨⟨.found _, .ready _ _, _⟩, ⟨.found _, .ready _ _, _⟩, result⟩, _ => result.val
-  | ⟨⟨.found _, .ready _ _, _⟩, ⟨.found _, .inconclusive _ _ _ _, _⟩, _⟩, completed => completed.2.2.2.val
-  | ⟨⟨.found _, .inconclusive _ _ _ _, _⟩, ⟨.found _, .ready _ _, _⟩, _⟩, completed => completed.2.2.2.val
+  | ⟨⟨.found _, .ready _ _, _⟩, ⟨.found _, .inconclusive _ _ _ _, _⟩, _⟩, completed => completed.result.2.val
+  | ⟨⟨.found _, .inconclusive _ _ _ _, _⟩, ⟨.found _, .ready _ _, _⟩, _⟩, completed => completed.result.2.val
   | ⟨⟨.found _, .inconclusive _ _ _ _, _⟩, ⟨.found _, .inconclusive _ _ _ _, _⟩, _⟩, completed =>
-      completed.2.2.2.2.val
-  | ⟨⟨.absent _, _, _⟩, _, _⟩, completed => nomatch completed.2.2
-  | ⟨⟨.found _, .ready _ _, _⟩, ⟨.absent _, _, _⟩, _⟩, completed => nomatch completed.2.2
-  | ⟨⟨.found _, .inconclusive _ _ _ _, _⟩, ⟨.absent _, _, _⟩, _⟩, completed => nomatch completed.2.2
+      completed.result.admission
+  | ⟨⟨.absent _, _, _⟩, _, _⟩, completed => nomatch completed.result
+  | ⟨⟨.found _, .ready _ _, _⟩, ⟨.absent _, _, _⟩, _⟩, completed => nomatch completed.result
+  | ⟨⟨.found _, .inconclusive _ _ _ _, _⟩, ⟨.absent _, _, _⟩, _⟩, completed => nomatch completed.result
 
 /-- Any completion of already successful checks reads the identical original admission cache.
 
@@ -254,7 +289,7 @@ def complete (checked : Checked prepared bank rootStage)
         let lastRefinement := RootBranch.acquire prepared.lastSample last.original.sample
           (prepared.lastQueryEquivalent.symm.trans (lastQuery last))
         let admission := prepared.admitBranches first last firstRefinement.2.val lastRefinement.2.val
-        ⟨firstRefinement, lastRefinement, ⟨admission, rfl⟩⟩
+        ⟨firstRefinement, lastRefinement, admission, rfl⟩
     | ⟨⟨.absent missing, _, _⟩, _, _⟩ => False.elim (by
         have found := (Vertex.Bank.Outcome.absent missing).locate firstPresent
         have impossible := missing.symm.trans found.present

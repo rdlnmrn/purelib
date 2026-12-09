@@ -1,6 +1,6 @@
 module
 
-public import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Canonical.Word.Closed
+import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Canonical.Word.Closed
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod.Quadrature
 import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Canonical.Word.Clock
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod.EuclideanClock
@@ -79,7 +79,6 @@ private theorem anchor_eq {Label Vertex : Type} {edgeStart edgeFinish : Label �
   | nil => exact False.elim (Nat.not_lt_zero 0 nonempty)
   | cons => rfl
 
-
 variable {curves : Row → RationalCurve} (prepared : ∀ row, Prepared (curves row) 0 1)
   (scan : ∀ row, Comparison (prepared row).edge 1)
   (defined : ∀ row time, (curves row).denominatorAt time ≠ 0)
@@ -140,7 +139,7 @@ original scan geometry and satisfies the requested scalar tolerance.
     obtain ⟨_, retained⟩ := closed
     have start := anchor_eq retained nonempty
     exact (retained.castStart start.symm).castFinish start.symm
-  let meaning : NamedEquivalent actual.whole.1.name
+  let meaning : NamedEquivalent actual.whole.value.name
       (Additive.Multiple.intMultiple winding period.1).name :=
     WordInputs.period_multiple_of_list rows nonempty prepared scan path
       actual.input winding (turn_eq)

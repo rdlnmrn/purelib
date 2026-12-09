@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Differentials.Basis.Parameter.Connection
-public import Purelib.Curves.Hyperelliptic.Differentials.Basis.Parameter.Exact
+import Purelib.Curves.Hyperelliptic.Differentials.Basis.Parameter.Exact
 
 /-! # Exact algebraic representatives of the original connection rows -/
 
@@ -31,7 +31,7 @@ theorem rowPrimitive_nonzero (index : Fin (2 * genus)) : (bank.rowPrimitive inde
 
 /-- The actual retained remainder of an original row has zero finite infinity coefficient. -/
 theorem row_infinity_zero (index : Fin (2 * genus)) :
-    let remainder := (bank.row index).1.2.1.val.remainder
+    let remainder := (bank.row index).1.degree.remainder
     infinityCoefficient fibre.val jet (remainder.numerator.scale remainder.scale) = 0 :=
   CoordinateReduction.infinity_zero (bank.row index)
 

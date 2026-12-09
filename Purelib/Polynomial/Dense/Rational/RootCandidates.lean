@@ -99,6 +99,11 @@ public theorem candidates_length_le (p : Basic.RootCandidates.CoefficientPolynom
           (denominatorEndpointMagnitude p)) 1
     _ = divisorCandidateSearchSize p := rfl
 
+/-- Every returned candidate is an exact root, including for the zero polynomial. -/
+public theorem eval_eq_zero_of_mem_candidates {p : Basic.RootCandidates.CoefficientPolynomial}
+    {x : Fraction.Rational} (member : x ∈ candidates p) : p.eval x = 0 :=
+  of_decide_eq_true (Filter.mem_filter.mp member).2
+
 /-- Every displayed rational root of a nonzero dense polynomial occurs in
 the automatically derived finite candidate list.  The quantifier is over one
 supplied value only; the construction itself is the finite list `candidates

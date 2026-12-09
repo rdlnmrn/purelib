@@ -75,6 +75,22 @@ variable (actual : OwnerPath (Fibre.frameCurve target).polynomial (startPoint pa
     (finishPoint parent).coordinate retained.acquired.traced.finishOwner)
     (actual_eq : actual = retained.acquired.traced.trace.get)
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation
+open Purelib.Data.Rat
+
+attribute [local irreducible]
+  Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Fraction.square
+  CoherentRoot.StateCache.Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+  Fraction.mul Fraction.add Fraction.sub
+
+set_option genInjectivity false in
 /-- One original strip Budget, initial reference and actual shifted-subdivision comparison cache.
 
 The same materialized acquisition trace is an index. The whole factory
@@ -82,14 +98,22 @@ identities retain the original seed, actual first Point.Step, physical
 endpoints, sheet occurrence and stored width-paid acquisition. Its
 independent endpoint references are shared across the original requests.
 -/
-@[expose] def RootComparison :=
-  (budget : { value : FixedRootBoxBudget.Budget (patch.neighborhood count).base.seed.owner //
-    value = range.seedBudget }) ×
-  (_first : { value : Owner ((Fibre.frameCurve target).polynomial.eval (startPoint parent).coordinate) //
-    value = range.seedOwner budget.val budget.property (start_inside patch count) increment strip }) ×
-  { paths : Acquisition.Segment.RootComparisons (Fibre.frameCurve target) basis retained.acquired
-      actual actual_eq parent.edge.sheet budget.val (retained.strip_movement strip budget.val budget.property) //
-    paths = Acquisition.Segment.RootComparisons.build }
+structure RootComparison where
+  /-- The single cached Budget on the literal original neighborhood seed. -/
+  budget : FixedRootBoxBudget.Budget (patch.neighborhood count).base.seed.owner
+  /-- The complete cached Budget is the original whole-strip factory. -/
+  budget_eq : budget = range.seedBudget
+  /-- The retained original first physical endpoint reference, without another root query or budget execution. -/
+  firstReference : Owner ((Fibre.frameCurve target).polynomial.eval (startPoint parent).coordinate)
+  /-- The cached first reference is the original seed-owner factory on the same actual increment and endpoint. -/
+  firstReference_eq : firstReference = range.seedOwner budget budget_eq (start_inside patch count) increment strip
+  /-- The same actual original-subdivision comparison cache with every retained moving and tail Owner. -/
+  paths : Acquisition.Segment.RootComparisons (Fibre.frameCurve target) basis retained.acquired
+    actual actual_eq parent.edge.sheet budget (retained.strip_movement strip budget budget_eq)
+  /-- The complete path/reference cache is the original once-built comparison spine on these identical inputs. -/
+  paths_eq : paths = Acquisition.Segment.RootComparisons.build
+
+end
 
 namespace RootComparison
 
@@ -103,31 +127,9 @@ def build : RootComparison retained strip actual actual_eq :=
     (curve := Fibre.frameCurve target) (differential := basis) (retained := retained.acquired)
     (actual := actual) (actual_eq := actual_eq) (sheet := parent.edge.sheet)
     (second := budget) (movement := retained.strip_movement strip budget rfl)
-  ⟨⟨budget, rfl⟩, ⟨first, rfl⟩, ⟨paths, rfl⟩⟩
+  ⟨budget, rfl, first, rfl, paths, rfl⟩
 
 variable (comparison : RootComparison retained strip actual actual_eq)
-
-/-- Read the single cached Budget on the literal original neighborhood seed. -/
-@[expose] def budget : FixedRootBoxBudget.Budget (patch.neighborhood count).base.seed.owner := comparison.1.val
-
-/-- The complete cached Budget is the original whole-strip factory. -/
-theorem budget_eq : comparison.budget = range.seedBudget := comparison.1.property
-
-/-- Read the retained original first physical endpoint reference, without another root query or budget execution. -/
-@[expose] def firstReference : Owner ((Fibre.frameCurve target).polynomial.eval (startPoint parent).coordinate) :=
-  comparison.2.1.val
-
-/-- The cached first reference is the original seed-owner factory on the same actual increment and endpoint. -/
-theorem firstReference_eq : comparison.firstReference = range.seedOwner comparison.budget comparison.budget_eq
-    (start_inside patch count) increment strip := comparison.2.1.property
-
-/-- Read the same actual original-subdivision comparison cache with every retained moving and tail Owner. -/
-@[expose] def paths : Acquisition.Segment.RootComparisons (Fibre.frameCurve target) basis retained.acquired
-    actual actual_eq parent.edge.sheet comparison.budget
-    (retained.strip_movement strip comparison.budget comparison.budget_eq) := comparison.2.2.val
-
-/-- The complete path/reference cache is the original once-built comparison spine on these identical inputs. -/
-theorem paths_eq : comparison.paths = Acquisition.Segment.RootComparisons.build := comparison.2.2.property
 
 /-- The original strip's first reference has exactly the literal original seed box. -/
 theorem firstReference_box : comparison.firstReference.track.initial.box =

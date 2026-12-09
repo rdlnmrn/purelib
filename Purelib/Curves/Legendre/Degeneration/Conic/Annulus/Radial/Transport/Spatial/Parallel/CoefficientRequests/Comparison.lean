@@ -163,7 +163,7 @@ supply the proof; no source preparation or final comparison is an input.
     {sourceFloor : Nat}
     (spatial : PreparedParents spatialCache.covered sourceFloor targets)
     (_paidStages : ∀ (channel : Fin 6) (index : Fin spatialCache.parents.length),
-      (paidPairs.entry channel index).2.stage ≤ scalar.1.2.1.val.selection.stage ∧
+      (paidPairs.entry channel index).2.stage ≤ scalar.prepared.requested.selection.stage ∧
         (paidPairs.entry channel index).2.stage ≤
           (spatial.entry index).preparation.attached.source.selection.stage)
     (paid : LayerBank.Requests bounds scalar)
@@ -189,7 +189,7 @@ theorem ParentSources.scalar_accurate :
     targets paidPairs scalar sourceFloor spatial paidStages paid span_eq channel
   have quarterPositive : 0 < target / 4 := Fraction.Order.Field.div_pos_direct positive (by decide +kernel)
   have sourceBound := LayerBank.ParentSources.integral_accurate bounds retained cache covered spatialCache points
-    scalar.1.2.1.val (Budget.Aggregate.perTerm (target / 4) spatialCache.parents.length)
+    scalar.prepared.requested (Budget.Aggregate.perTerm (target / 4) spatialCache.parents.length)
     paidPairs targets spatial paidStages channel
   have countPaid := Budget.Aggregate.count_mul_perTerm_lt quarterPositive spatialCache.parents.length
   have countEq : (spatialCache.parents.length : Fraction.Rational) ^ 2 *
@@ -212,10 +212,10 @@ theorem ParentSources.scalar_accurate :
 /-- The common scalar stage lies after the original requested scalar floor. -/
 private theorem scalarFloor_le (bank : LayerBank bounds retained preparedSource cache forms initial
     modelFloor scalarFloor target positive sourceAccuracy) :
-    scalarFloor ≤ bank.2.1.val.maximum (fun _ entry => entry.2.taylor.stage) := by
-  let actual := bank.2.1.val.get 0
+    scalarFloor ≤ bank.selected.maximum (fun _ entry => entry.2.taylor.stage) := by
+  let actual := bank.selected.get 0
   exact (actual.2.coefficients.2.lower.trans actual.2.taylor.lower).trans
-    (bank.2.1.val.get_le_maximum (fun _ entry => entry.2.taylor.stage) 0)
+    (bank.selected.get_le_maximum (fun _ entry => entry.2.taylor.stage) 0)
 
 /-- Both actual future samples inherit the paid finite parent/scalar comparison on the same retained caches.
 
@@ -251,10 +251,10 @@ private theorem ParentSources.tails_accurate
         (by decide +kernel)) sourceAccuracy spatialCache.covered
       (Budget.Aggregate.perTerm (((target / 4) / 4) / 4) spatialCache.parents.length)
       (CellEndpoints.Targets.build spatialCache.centeredChain.path selected.stage))
-    (paid : LayerBank.Requests bounds result.2.1)
+    (paid : LayerBank.Requests bounds result.scalar)
     (span_eq : initial.span.lower = first ∧ initial.span.upper = last)
     (channel : Fin 6) {leftLater rightLater : Nat} (leftOrder : selected.stage ≤ leftLater)
-    (rightOrder : result.2.1.2.1.val.maximum (fun _ entry => entry.2.taylor.stage) ≤ rightLater) :
+    (rightOrder : result.scalar.selected.maximum (fun _ entry => entry.2.taylor.stage) ≤ rightLater) :
     Norm.Basic.normSq
       (((PreparedParents.program spatialCache.covered spatialCache.centeredChain
           prepared channel).model leftLater).integralSample -
@@ -265,21 +265,21 @@ private theorem ParentSources.tails_accurate
   have selectedPaid : quarterRadius scale selected.stage < (target / 4) / 4 :=
     selected.allowance_eq.symm.trans_lt selected.accurate
   have sourceTail := PreparedParents.later_close spatialCache.covered spatialCache.centeredChain
-    result.2.2.val (prepared leftLater) channel leftOrder
+    result.spatial (prepared leftLater) channel leftOrder
   have sourcePaid := sourceTail.trans_lt
     ((quarterRadius_scale_mono sourceScale selected.stage).trans_lt selectedPaid)
   have middlePaid := LayerBank.ParentSources.scalar_accurate bounds retained preparedSource cache forms initial
-    (max modelFloor result.1.modelFloor) (max scalarFloor selected.stage) ((target / 4) / 4) smallPositive
+    (max modelFloor result.paidPairs.modelFloor) (max scalarFloor selected.stage) ((target / 4) / 4) smallPositive
     sourceAccuracy
     covered spatialCache points (CellEndpoints.Targets.build spatialCache.centeredChain.path selected.stage)
-    result.1 result.2.1 result.2.2.val result.2.2.property.2 paid span_eq channel
+    result.paidPairs result.scalar result.spatial result.pairs_le paid span_eq channel
   have firstTwo := Norm.Bounds.normSq_sub_lt_of_quarter_bounds
     (target := target / 4) sourcePaid middlePaid
   let actual := initial.reweight (forms.get channel)
-  let depth := result.2.1.2.1.val.maximum (fun _ entry => entry.2.taylor.stage)
-  have layerEq : (LayerBank.layer bounds result.2.1 channel).model.integralSample =
+  let depth := result.scalar.selected.maximum (fun _ entry => entry.2.taylor.stage)
+  have layerEq : (LayerBank.layer bounds result.scalar channel).model.integralSample =
       (actual.program.model depth).integralSample :=
-    (congrArg (fun layer => layer.model.integralSample) (LayerBank.layer_factory bounds result.2.1 channel)).trans
+    (congrArg (fun layer => layer.model.integralSample) (LayerBank.layer_factory bounds result.scalar channel)).trans
       (congrArg (fun model => model.integralSample) (actual.model_eq depth)).symm
   have tail := actual.program.later_close rightOrder
   have tailBasic := (Norm.Basic.normSq_eq_canonical _).trans_le tail
@@ -288,7 +288,7 @@ private theorem ParentSources.tails_accurate
   have scalarTail := (congrArg Norm.Basic.normSq
     (congrArg (fun value => value - (actual.program.model rightLater).integralSample) layerEq)).trans_le swapped
   have stagePaid : selected.stage ≤ depth :=
-    (Nat.Order.le_max_right scalarFloor selected.stage).trans (scalarFloor_le bounds result.2.1)
+    (Nat.Order.le_max_right scalarFloor selected.stage).trans (scalarFloor_le bounds result.scalar)
   have scalarQuarter := scalarTail.trans
     (quarterRadius_antitone actual.program.errorScale_nonneg stagePaid)
   have scalarSmall := scalarQuarter.trans_lt
@@ -348,7 +348,7 @@ runtime tuple, proof, cache or owner is replaced.
         (by decide +kernel)) sourceAccuracy spatialCache.covered
       (Budget.Aggregate.perTerm (((target / 4) / 4) / 4) spatialCache.parents.length)
       (CellEndpoints.Targets.build spatialCache.centeredChain.path sourceStage)) : Type 2 :=
-  LayerBank.Requests bounds result.2.1 ×
+  LayerBank.Requests bounds result.scalar ×
       {actual : ParentSources.ProgramComparisons
           (fun channel => (PreparedParents.program spatialCache.covered spatialCache.centeredChain
             prepared channel).approximation)
@@ -356,45 +356,64 @@ runtime tuple, proof, cache or owner is replaced.
           leftStart rightStart target //
         ∀ channel : Fin 6, (actual.get channel).leftIndex = sourceStage ∧
           (actual.get channel).rightIndex =
-            result.2.1.2.1.val.maximum (fun _ entry => entry.2.taylor.stage)}
+            result.scalar.selected.maximum (fun _ entry => entry.2.taylor.stage)}
 
+section
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Fraction.mul Fraction.add Fraction.div
+
+variable
+  (retained : Anchored bounds original count)
+  (preparedSource : CurveSource bounds retained.target) (cache : Source.Cache retained.target.patch)
+  (forms : DependentVector (fun channel : Fin 6 => WaistBounds site parameter
+    (Specification.Table.forms parameter channel)))
+  {initialAccuracy : AccuracyRequest} (initial : Piece (forms.get 0) leg.actual initialAccuracy)
+  (modelFloor scalarFloor : Nat)
+
+set_option genInjectivity false in
 /-- One actual six-programme comparison request with its original paid source and scalar banks.
 
-This is the exact existing Sigma/product/vector composition. It retains
-one original finite search, Point bank, parent/scalar bank, typed request
-vector and six original Comparison records. Both original programme
-owners remain in the comparison indices; no replacement programme owner
-or new certificate record is introduced.
+This structure retains one original finite search, Point bank,
+parent/scalar bank, typed request vector and six original Comparison
+records. Both original programme owners remain in the comparison indices;
+no replacement programme owner is introduced.
 -/
-@[expose] def ParentSources.ProgramRequest (retained : Anchored bounds original count)
-    (preparedSource : CurveSource bounds retained.target) (cache : Source.Cache retained.target.patch)
-    (forms : DependentVector (fun channel : Fin 6 => WaistBounds site parameter
-      (Specification.Table.forms parameter channel)))
-    {initialAccuracy : AccuracyRequest} (initial : Piece (forms.get 0) leg.actual initialAccuracy)
-    (modelFloor scalarFloor leftStart rightStart : Nat)
+structure ParentSources.ProgramRequest
+    (leftStart rightStart : Nat)
     (target : Fraction.Rational) (positive : 0 < target) (sourceAccuracy : AccuracyRequest)
     {frame : Paths.Frame parameter} {differential : Differential 1} {sheet : Fin 2}
     (covered : Covered geometry source)
     (spatialCache : ParentCache (curve := Fibre.frameCurve frame) covered.block differential sheet)
     (pairCurrent sourceFloor : Nat)
     (prepared : (index : Nat) → PreparedParents spatialCache.covered sourceFloor
-      (CellEndpoints.Targets.build spatialCache.centeredChain.path index)) : Type 2 :=
-  let scale := PreparedParents.errorScale spatialCache.parents +
-    Algebra.FiniteSum.Fin.sumFin (fun channel : Fin 6 =>
-      (initial.reweight (forms.get channel)).program.errorScale)
-  Σ selected : Search.Selection scale (max leftStart rightStart) ((target / 4) / 4),
-  Σ _points : ParentPoints bounds retained.target retained.sourcePoint frame covered spatialCache,
-  Σ result : LayerBank.ParentSources (pairCurrent := pairCurrent) bounds retained preparedSource cache forms initial
-      modelFloor (max scalarFloor selected.stage) (((target / 4) / 4) / 4)
+      (CellEndpoints.Targets.build spatialCache.centeredChain.path index)) : Type 2 where
+  /-- The finite search selection paying the combined source and six scalar programme scales. -/
+  selected : Search.Selection
+    (PreparedParents.errorScale spatialCache.parents +
+      Algebra.FiniteSum.Fin.sumFin (fun channel : Fin 6 =>
+        (initial.reweight (forms.get channel)).program.errorScale))
+    (max leftStart rightStart) ((target / 4) / 4)
+  /-- The retained Point bank linking the covered parent cache to the common patch. -/
+  points : ParentPoints bounds retained.target retained.sourcePoint frame covered spatialCache
+  /-- The combined paid parent and six-channel scalar Layer bank at the selected stage. -/
+  result : LayerBank.ParentSources (pairCurrent := pairCurrent) bounds retained preparedSource cache forms initial
+    modelFloor (max scalarFloor selected.stage) (((target / 4) / 4) / 4)
+    (Fraction.Order.Field.div_pos_direct
       (Fraction.Order.Field.div_pos_direct
-        (Fraction.Order.Field.div_pos_direct
-          (Fraction.Order.Field.div_pos_direct positive (by decide +kernel)) (by decide +kernel))
-        (by decide +kernel)) sourceAccuracy spatialCache.covered
-      (Budget.Aggregate.perTerm (((target / 4) / 4) / 4) spatialCache.parents.length)
-      (CellEndpoints.Targets.build spatialCache.centeredChain.path selected.stage),
-    ParentSources.ProgramRequest.Tail bounds retained preparedSource cache forms initial modelFloor scalarFloor
-      leftStart rightStart target positive sourceAccuracy covered spatialCache pairCurrent sourceFloor prepared
-      selected.stage result
+        (Fraction.Order.Field.div_pos_direct positive (by decide +kernel)) (by decide +kernel))
+      (by decide +kernel)) sourceAccuracy spatialCache.covered
+    (Budget.Aggregate.perTerm (((target / 4) / 4) / 4) spatialCache.parents.length)
+    (CellEndpoints.Targets.build spatialCache.centeredChain.path selected.stage)
+  /-- The paid scalar request vector and six operational programme comparisons with stage readbacks. -/
+  tail : ParentSources.ProgramRequest.Tail bounds retained preparedSource cache forms initial modelFloor scalarFloor
+    leftStart rightStart target positive sourceAccuracy covered spatialCache pairCurrent sourceFloor prepared
+    selected.stage result
+
+end
 
 /-- Compute all six original operational programme comparisons on one actual retained acquisition bank.
 
@@ -465,10 +484,10 @@ def ParentSources.compareProgrammes (retained : Anchored bounds original count)
     spatialCache.covered pairTarget pairPositive targets
   let points := parentPoints bounds retained.target retained.sourcePoint frame covered spatialCache
     ⟨retained.reference, retained.reference_eq⟩
-  let paid := LayerBank.requests bounds result.2.1
-  let depth := result.2.1.2.1.val.maximum (fun _ entry => entry.2.taylor.stage)
+  let paid := LayerBank.requests bounds result.scalar
+  let depth := result.scalar.selected.maximum (fun _ entry => entry.2.taylor.stage)
   have stagePaid : selected.stage ≤ depth :=
-    (Nat.Order.le_max_right scalarFloor selected.stage).trans (scalarFloor_le bounds result.2.1)
+    (Nat.Order.le_max_right scalarFloor selected.stage).trans (scalarFloor_le bounds result.scalar)
   have firstPaid : leftStart ≤ selected.stage := (Nat.Order.le_max_left leftStart rightStart).trans selected.lower
   have lastPaid : rightStart ≤ depth :=
     ((Nat.Order.le_max_right leftStart rightStart).trans selected.lower).trans stagePaid
@@ -491,7 +510,7 @@ def ParentSources.compareProgrammes (retained : Anchored bounds original count)
       (comparisons.get channel).rightIndex = depth := by
     have same : comparisons.get channel = entry channel := DependentVector.ofFn_get entry channel
     exact ⟨congrArg (fun actual => actual.leftIndex) same, congrArg (fun actual => actual.rightIndex) same⟩
-  exact ⟨selected, points, result, paid, ⟨comparisons, indices⟩⟩
+  exact ⟨selected, points, result, ⟨paid, ⟨comparisons, indices⟩⟩⟩
 
 section NamedProgrammes
 
@@ -578,7 +597,7 @@ private def ParentSources.ProgramRequest.comparisons (retained : Anchored bounds
         prepared channel).approximation)
       (fun channel => (initial.reweight (forms.get channel)).program.approximation)
       leftStart rightStart target :=
-  request.2.2.2.2.val
+  request.tail.2.val
 
 /-- One all-six named comparison request retains its single raw bank and both sampler receipts per channel.
 

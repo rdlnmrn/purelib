@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Contact.TurnDiagonal
-public import Purelib.Data.Rat.Interval.Bisection.Bracket.Variation
+import Purelib.Data.Rat.Interval.Bisection.Bracket.Variation
 -- Exact angular secants use the original sector reading and its fixed-fiber membership proof.
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Arithmetic

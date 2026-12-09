@@ -14,14 +14,20 @@ choosing a mathematical construction or proof route.
   [module interfaces](docs/lean-development.md#module-interfaces-and-execution-phases)
   before changing exposure, native bindings or tool-module phases.
 - Prefer ordinary `import`; use `public import` only for deliberate API
-  re-exports (facades or required contracts). Give callers direct imports for
-  dependencies they use, verify retained public paths in the same phase, and do
-  not duplicate deliberate re-exports. Keep tactics and elaborator helpers as
-  ordinary or `meta` imports. Preserve synthesized instances when narrowing
-  imports and verify retained operations/precedence when changing instance
-  priorities. Never use project-internal `import all`, copy unused lint/tactic
-  imports (e.g. `Mathlib.Tactic.Linter.Lint`), or bypass visibility via compat
+  re-exports (facades or signatures), never for proof-only dependencies or
+  non-facade relays. Give callers direct imports for symbols they use, verify
+  retained public paths in the same phase, and preserve synthesized instances
+  and precedence when narrowing imports. Keep tactics/elaborators as ordinary or
+  `meta` imports; never use `import all`, unused lint/tactic imports, compat
   options or compiler-private names.
+- Avoid deeply serialized import chains: prefer fan-out DAGs (compact shared
+  base + parallel sibling modules + optional thin facade) over linear
+  `public import` staircases (`A ← B ← C`). Keep cross-domain bridges in
+  separate leaf modules instead of pulling heavy domains into lighter owners,
+  split definitions/interfaces from heavy proofs on slow critical-path hubs, and
+  split multi-case fat hops into parallel siblings. Audit chains and relay edges
+  with `scripts/audit-chains.sh`
+  ([profiling.md](docs/profiling.md#break-serialized-dependency-chains)).
 - Reusable sources live under `Purelib/` (`Purelib.*`); regressions under
   `TestPurelib/` (`TestPurelib.*`), reachable from `TestPurelib.All` or a
   standalone executable (run `scripts/check-purelib-surfaces.sh` when
@@ -75,16 +81,18 @@ choosing a mathematical construction or proof route.
 
 ## Constructive proofs and dependencies
 
-- **Default to a rational-only, purely algebraic formulation** (in the vein of
-  Wildberger's rational trigonometry): prefer exact rational or explicit-field
-  constructions using quadrance, spread, cross, rational turns, polynomial
-  resultants/discriminants, Sturm/Cauchy indices, and finite algebraic
-  extensions—avoiding square roots, trigonometric/transcendental functions,
-  `2π`, `Approximation.*`, `CCL.*`, `Integration.*`, `Calculus.*`, and
-  `CoherentNamed` whenever the theorem can be stated and proved rationally.
-  Isolate genuinely analytic or approximation-based comparisons (transcendental
-  periods, elementary channels, non-conformal curved integrals, infinite limit
-  streams) in separate optional bridge modules.
+- **Default to a maximal-rational, purely algebraic formulation** (Wildberger's
+  rational trigonometry): where an exact rational or explicit-field construction
+  exists (quadrance, spread, cross, rational turns, resultants/discriminants,
+  Sturm/Cauchy indices, finite extensions, formal series), keep exact tiers
+  (literal `=`) rather than introducing square roots, transcendentals, `2π`, or
+  approximation machinery unnecessarily.
+- **Use CCLs wherever approximation is needed**: do not relegate `CCL` to a thin
+  outer layer. When a proof or construction genuinely requires ε-approximation
+  or non-rational limits, use CCL properties (contracting cylinders, projective
+  decoding, finite-prefix persistence, transducers, Möbius structure) wherever
+  they simplify work over ad-hoc ε-ball or Cauchy plumbing—without turning exact
+  rational proofs into approximation proofs.
 - **Check the construction before choosing a proof, API or import.** Apply these
   rules even where automated admission checks are still being implemented.
   Exclude general quotient primitives (`Quot`, `Quot.mk`, `Quot.lift`,
@@ -149,35 +157,43 @@ choosing a mathematical construction or proof route.
 
 ## Owned data and public APIs
 
-- Separate stable mathematical owners, requests, retained realizations,
-  comparison certificates and execution outcomes. Reuse original nominal parents
-  and correctness-bearing indices/bounds rather than runtime IDs, copied fields
-  or wrappers; small certified views and reducible aliases may shorten
+- Separate mathematical owners, requests, retained realizations, comparison
+  certificates and execution outcomes. Reference the parent owner
+  (`parent : Parent`) instead of copying parent fields plus `*_original`
+  equality witnesses; small certified views and reducible aliases may shorten
   interfaces while preserving parent identity and defining equations.
-- Compare fields and invariants with existing owners before adding a record or
-  certificate family. Decompose large flat input/state records into named
-  sub-records or `Fin k`-indexed families, and prefer compact context records
-  over repeating 20+ dependent `variable` binders across sibling modules. Share
-  branch logic across alternate interpreters, replay views and queries,
-  verifying complete values, traces, failures, fuel and cache reuse.
+- Reuse existing owners before adding records. Enforced by
+  `scripts/check-purelib-surfaces.sh` (with no-stale-ratchets) and
+  `build verify`: cap `structure`s at **8 fields** (hard kernel cap **10**) /
+  **15 header binders** / **3 `*_original` witnesses** / **3 uncached
+  `(x, x_eq)` pairs**, `inductive` constructors at **15 binders**, declarations
+  at **30 binders**, modules at **50 `variable` lines**, and disallow SoA
+  parallel-field clusters, nested `Sigma`/`PSigma`, ≥ 4-way `Prod` (aliases &
+  fields), multi-parent `extends`, and wide `extends` (> 8 own / > 12 flattened
+  fields). Use named projections (never `.1`/`.2`) on named `structure`s
+  (`linter.style.numericStructProj`). Pair caches with `Purelib.Data.Cached`,
+  separate `Type` data from `Prop` laws, prefer composition (`base : A`) over
+  `extends`, split SoA into AoS/`Fin k`, and bundle telescopes
+  ([compact records](docs/lean-development.md#compact-record-design)). Share
+  branch logic across interpreters, replay views and queries, verifying values,
+  traces, failures, fuel and cache reuse.
 - Cache expensive executable data with specification equalities and consume
   those exact caches downstream (readback equality alone does not prove reuse).
-  Retain factors outside entry-producing functions and pass retained tails with
+  Retain factors outside entry producers and pass retained tails with
   original-tail identities rather than recomputing them.
 - Keep exact readback, refinement, operational agreement, quantitative
-  comparison, geometric correspondence and replay agreement distinct. Retain
+  comparison, geometric correspondence and replay agreement distinct, retaining
   input owners, relation witnesses, residuals, bounds, payments, ordered signed
   occurrences, chart witnesses, factors, constants, stage floors and
   paired/conjugate/magnitude data.
 - Public checking/preparation APIs return typed certificates of success,
-  invalidity (identifying and proving the violated condition) or inconclusive
-  finite attempt (retaining attempted data, unresolved obligations, bounds,
-  budget/depth and stopping reason, linked to the procedure). Reuse cached work;
-  a failed attempt proves no global impossibility; booleans are internal only.
-- Provide named constructors, projections and transports so clients complete
-  constructions without rebuilding records or re-proving ownership. Introduce
-  shared abstractions for demonstrated contracts (normally two+ consumers);
-  avoid speculative metadata or tracing frameworks.
+  invalidity (proving the violated condition) or inconclusive finite attempt
+  (retaining attempted data, unresolved obligations, bounds, budget/depth and
+  stopping reason linked to the procedure). Reuse cached work; a failed attempt
+  proves no global impossibility; booleans are internal only.
+- Provide named constructors, projections and transports so clients avoid
+  rebuilding records or re-proving ownership. Introduce shared abstractions for
+  demonstrated contracts (two+ consumers); avoid speculative metadata/tracing.
 
 ## Changes and consumer migration
 
@@ -200,13 +216,11 @@ choosing a mathematical construction or proof route.
 
 ## Documentation upkeep
 
-- Keep documentation focused on current contracts, usage and remaining work:
-  delete completed plans, prune completed roadmap sections and repair incoming
-  links. Extend existing subject guides rather than adding one per checkpoint;
-  keep declaration contracts in source. Keep technique guides
-  (`docs/profiling.md`) reusable and procedural (symptom, cause, repair) without
-  logs, benchmark tables, temp paths, PIDs or receipts, and leave routine
-  gate-pass claims or audit counts in CI and run artifacts.
+- Keep documentation concise and current: delete completed plans, prune done
+  roadmap items, repair links, extend existing guides and keep declaration
+  contracts in source. Keep technique guides (`docs/profiling.md`) procedural
+  (symptom, cause, repair) without logs, tables, temp paths, PIDs, receipts or
+  routine audit counts.
 
 ## Generators and build performance
 
@@ -215,15 +229,13 @@ choosing a mathematical construction or proof route.
 - Prefer executable library constructions and compact generic proofs over
   precomputed certificate dumps or bespoke search harnesses; keep expensive
   numerical/replay outputs in ignored worktree-local stores.
-- Prefer direct Lean regressions with fixed inputs and finite budgets; do not
-  add persistence/serialization machinery solely for tests. Size numerical demos
-  to small inputs and coarse accuracy sufficient to exhibit the construction;
-  keep stress trajectories optional.
-- External code/proof generators and oracles are allowed only as temporary
-  branch scaffolding (outputs verified by kernel-checked predicates within a
-  compact source budget) and must be retired before completion; keep final Lean
-  constructions, proofs and regressions self-standing. Derive constructor
-  injectivity inside Lean via `constructive_injectivity TypeName`
+- Prefer direct Lean regressions with fixed inputs and finite budgets; avoid
+  test-only persistence/serialization. Size numerical demos to small inputs and
+  coarse accuracy; keep stress trajectories optional.
+- External generators/oracles are allowed only as temporary branch scaffolding
+  (kernel-checked within a compact source budget) and must be retired before
+  completion so final Lean sources and regressions stand alone. Derive
+  constructor injectivity via `constructive_injectivity TypeName`
   ([constructor certificates](docs/constructor-certificates.md),
   [proof generators](docs/lean-development.md#proof-generators)).
 - For resumable jobs and Clojure tooling, use atomic incremental checkpoints
@@ -234,13 +246,12 @@ choosing a mathematical construction or proof route.
 - Keep ordinary Lean limits: never add `maxRecDepth`/`maxHeartbeats` overrides
   or weaken watchdogs. Diagnose slow builds via
   `scripts/run-lake.sh --profile --threshold 0 build MODULE` (not ad-hoc `lean`;
-  [profiling.md](docs/profiling.md)). Default to nominal `structure`s at
-  cache/owner boundaries over nested `Sigma`/dependent tuples (`toLCNFType`
-  ignores `def` aliases and `irreducible`), factor scalar steps (`ring1`,
-  `simp`, `decide`) outside large `variable` telescopes, match recursive helpers
-  on their spine alone, reuse table-readback lemmas or `decide +kernel` for
-  large finite tables, and scope `local irreducible` around proofs unfolding
-  large cached banks.
+  [profiling.md](docs/profiling.md)). Use nominal `structure`s at cache/owner
+  boundaries (`toLCNFType` ignores `def` aliases and `irreducible`), factor
+  scalar steps (`ring1`, `simp`, `decide`) outside large telescopes, match
+  recursive helpers on their spine alone, reuse table-readback lemmas or
+  `decide +kernel` for large finite tables, and scope `local irreducible` around
+  proofs unfolding large cached banks.
 - Size host-audit pools from whole-worker RSS and available memory; budget
   subagents separately. Check full emission early
   (`scripts/run-lake.sh --profile --threshold 30 build ...`) after exposure,
@@ -271,21 +282,18 @@ choosing a mathematical construction or proof route.
   `PURELIB_JOBSERVER_FIFO`), `--jobs <N>` on `check-tooling.sh`/`check-modular.sh`,
   and `--cores`/`--heap-mib` on `scripts/run-clojure.sh`
   ([resource limits](docs/verification.md#resource-limits-for-agents-and-standalone-commands)).
-- Keep all declared libraries in `defaultTargets`, and include in
-  `defaultTargets` only executables wired into `verifyRegressions` (opt-in
-  harnesses/benchmarks stay non-default). Preserve native linter providers for
-  Core-only sources ([linting.md](docs/linting.md)).
+- Keep all declared libraries in `defaultTargets`, and only executables wired
+  into `verifyRegressions` (opt-in harnesses/benchmarks stay non-default).
+  Preserve native linter providers for Core-only sources
+  ([linting.md](docs/linting.md)).
 - Branch work may retain disclosed timing debt without waiving correctness or
-  warning-fatal checks. Before integrating Lean changes into `master` (using
-  `git merge --no-ff --no-commit <topic>`), changed project modules, affected
-  consumers and independent checks must compile freshly in under 30 seconds with
-  full artifact/code emission. Follow [verification.md](docs/verification.md) for
-  integration, timing, watchdogs (2-minute module / 5-minute regression and
-  numerical limits + 15-second grace; never auto-raise deadlines), durable
-  release checkpoints and `--no-build` artifact currentness. Diagnose audit
-  failures with `scripts/trace-axiom.sh`
-  ([compiled tracing](docs/compiled-tracing.md)) rather than ad-hoc
-  `#print axioms` probes.
+  `--wfail`. Before `master` integration (`git merge --no-ff --no-commit <topic>`),
+  changed modules, affected consumers and independent checks must compile freshly
+  in < 30s with full emission. Follow [verification.md](docs/verification.md) for
+  integration, watchdogs (2m module / 5m regression + 15s grace; never auto-raise),
+  release checkpoints and `--no-build` currentness. Diagnose audit failures with
+  `scripts/trace-axiom.sh` ([compiled tracing](docs/compiled-tracing.md)), not
+  ad-hoc `#print axioms`.
 - Serialize builds and artifact readers in the same worktree (freeze Lean source
   edits during checked builds; follow
   [profiling setup](docs/profiling.md#keep-profiling-setup-cheaper-than-the-probe)

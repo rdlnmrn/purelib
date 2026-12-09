@@ -1,5 +1,7 @@
 module
 
+import Purelib.Data.List.Membership
+
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.OfFn.Basic
@@ -8,7 +10,7 @@ public import Purelib.RationalFunctions.Multivariate.Identity
 import Purelib.Geometry.Rational.Box.Gaussian.Corners
 import Purelib.Data.Rat.Interval.ConvexCombination
 import Purelib.Data.Rat.Interval.Bisection
-import Purelib.Integration.Partition.Interval
+import Purelib.Data.Rat.Interval.Partition
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 

@@ -87,6 +87,35 @@ open Purelib.Algebra in
 open Purelib.Integration in
 open Purelib.Data in
 set_option genInjectivity false in
+/-- Edge-correction, area, endpoint and difference equalities for `Bilinear`. -/
+structure BilinearLaws {count : Nat} (first second : Ribbon count)
+    (corrections : Data.Vector Canonical count)
+    (leftArea rightArea endpoint difference : Canonical) : Prop where
+  /-- Each correction is computed from the exact ribbon endpoints and their retained errors. -/
+  corrections_eq : ∀ edge,
+    corrections edge = Bilinear.correction
+      ⟨first.right edge.castSucc, second.right edge.castSucc⟩ ⟨first.right edge.succ, second.right edge.succ⟩
+      ⟨first.errors edge.castSucc, second.errors edge.castSucc⟩ ⟨first.errors edge.succ, second.errors edge.succ⟩
+  /-- The left-area cache equals the finite sum of actual left edge pairings. -/
+  leftArea_eq : leftArea =
+    sumFin (fun edge : Fin count => edgeArea
+      ⟨first.left edge.castSucc, second.left edge.castSucc⟩ ⟨first.left edge.succ, second.left edge.succ⟩)
+  /-- The right-area cache equals the finite sum of actual right edge pairings. -/
+  rightArea_eq : rightArea =
+    sumFin (fun edge : Fin count => edgeArea
+      ⟨first.right edge.castSucc, second.right edge.castSucc⟩ ⟨first.right edge.succ, second.right edge.succ⟩)
+  /-- The endpoint cache reads the exact first and last retained ribbon values and errors. -/
+  endpoint_eq : endpoint =
+    edgeArea ⟨first.right (Fin.last count), second.right (Fin.last count)⟩
+      ⟨first.errors (Fin.last count), second.errors (Fin.last count)⟩ -
+    edgeArea ⟨first.right 0, second.right 0⟩ ⟨first.errors 0, second.errors 0⟩
+  /-- The difference equals left area minus right area minus endpoint contribution. -/
+  difference_eq : difference = leftArea - rightArea - endpoint
+
+open Purelib.Algebra in
+open Purelib.Integration in
+open Purelib.Data in
+set_option genInjectivity false in
 /-- Cached two-differential ribbon areas, edge corrections and endpoint contribution.
 
 Every cache has an exact equation to the same two retained scalar ribbons. The difference subtracts both right area and
@@ -94,32 +123,50 @@ the retained endpoint term from left area. -/
 structure Bilinear (first second : Ribbon count) where
   /-- The materialized correction for each retained ribbon edge. -/ corrections : Data.Vector
     Canonical count
-  /-- Each correction is computed from the exact ribbon endpoints and their retained errors. -/ corrections_eq : ∀ edge,
-    corrections edge = Bilinear.correction
-    ⟨first.right edge.castSucc, second.right edge.castSucc⟩ ⟨first.right edge.succ, second.right edge.succ⟩
-    ⟨first.errors edge.castSucc, second.errors edge.castSucc⟩ ⟨first.errors edge.succ, second.errors edge.succ⟩
   /-- The cached total area from the two left ribbon readings. -/ leftArea : Canonical
-  /-- The left-area cache equals the finite sum of actual left edge pairings. -/ leftArea_eq : leftArea =
-    sumFin (fun edge : Fin count => edgeArea
-    ⟨first.left edge.castSucc, second.left edge.castSucc⟩ ⟨first.left edge.succ, second.left edge.succ⟩)
   /-- The cached total area from the two right ribbon readings. -/ rightArea : Canonical
-  /-- The right-area cache equals the finite sum of actual right edge pairings. -/ rightArea_eq : rightArea =
-    sumFin (fun edge : Fin count => edgeArea
-    ⟨first.right edge.castSucc, second.right edge.castSucc⟩ ⟨first.right edge.succ, second.right edge.succ⟩)
   /-- The cached final-minus-initial endpoint error pairing. -/ endpoint : Canonical
-  /-- The endpoint cache reads the exact first and last retained ribbon values and errors. -/ endpoint_eq : endpoint =
-    edgeArea ⟨first.right (Fin.last count), second.right (Fin.last count)⟩ ⟨first.errors (Fin.last count), second.errors
-      (Fin.last count)⟩ -
-    edgeArea ⟨first.right 0, second.right 0⟩ ⟨first.errors 0, second.errors 0⟩
   /-- The cached area difference after subtracting the endpoint contribution. -/ difference : Canonical
-  /-- The difference equals left area minus right area minus endpoint contribution. -/ difference_eq : difference =
-    leftArea - rightArea - endpoint
+  /-- The defining equalities for all five cached ribbon fields. -/
+  laws : BilinearLaws first second corrections leftArea rightArea endpoint difference
 
 constructive_injectivity Bilinear
 
 namespace Bilinear
 
 variable {count : Nat} {first second : Ribbon count}
+
+/-- Each correction is computed from the exact ribbon endpoints and their retained errors. -/
+theorem corrections_eq (ribbon : Bilinear first second) :
+    ∀ edge, ribbon.corrections edge = Bilinear.correction
+      ⟨first.right edge.castSucc, second.right edge.castSucc⟩ ⟨first.right edge.succ, second.right edge.succ⟩
+      ⟨first.errors edge.castSucc, second.errors edge.castSucc⟩ ⟨first.errors edge.succ, second.errors edge.succ⟩ :=
+  ribbon.laws.corrections_eq
+
+/-- The left-area cache equals the finite sum of actual left edge pairings. -/
+theorem leftArea_eq (ribbon : Bilinear first second) :
+    ribbon.leftArea = sumFin (fun edge : Fin count => edgeArea
+      ⟨first.left edge.castSucc, second.left edge.castSucc⟩ ⟨first.left edge.succ, second.left edge.succ⟩) :=
+  ribbon.laws.leftArea_eq
+
+/-- The right-area cache equals the finite sum of actual right edge pairings. -/
+theorem rightArea_eq (ribbon : Bilinear first second) :
+    ribbon.rightArea = sumFin (fun edge : Fin count => edgeArea
+      ⟨first.right edge.castSucc, second.right edge.castSucc⟩ ⟨first.right edge.succ, second.right edge.succ⟩) :=
+  ribbon.laws.rightArea_eq
+
+/-- The endpoint cache reads the exact first and last retained ribbon values and errors. -/
+theorem endpoint_eq (ribbon : Bilinear first second) :
+    ribbon.endpoint =
+      edgeArea ⟨first.right (Fin.last count), second.right (Fin.last count)⟩
+        ⟨first.errors (Fin.last count), second.errors (Fin.last count)⟩ -
+      edgeArea ⟨first.right 0, second.right 0⟩ ⟨first.errors 0, second.errors 0⟩ :=
+  ribbon.laws.endpoint_eq
+
+/-- The difference equals left area minus right area minus endpoint contribution. -/
+theorem difference_eq (ribbon : Bilinear first second) :
+    ribbon.difference = ribbon.leftArea - ribbon.rightArea - ribbon.endpoint :=
+  ribbon.laws.difference_eq
 
 open Purelib.Algebra in
 open Purelib.Integration in
@@ -137,8 +184,8 @@ def build (first second : Ribbon count) : Bilinear first second :=
     edgeArea ⟨first.right (Fin.last count), second.right (Fin.last count)⟩ ⟨first.errors (Fin.last count), second.errors
       (Fin.last count)⟩ -
     edgeArea ⟨first.right 0, second.right 0⟩ ⟨first.errors 0, second.errors 0⟩
-  ⟨corrections, vectorOfFn_apply _, leftArea, rfl, rightArea, rfl, endpoint, rfl,
-    leftArea - rightArea - endpoint, rfl⟩
+  ⟨corrections, leftArea, rightArea, endpoint, leftArea - rightArea - endpoint,
+    ⟨vectorOfFn_apply _, rfl, rfl, rfl, rfl⟩⟩
 
 open Purelib.Algebra in
 open Purelib.Integration in

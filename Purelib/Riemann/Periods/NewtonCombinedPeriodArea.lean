@@ -5,6 +5,7 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Integration.Energy.Polygon
 import Purelib.LinearAlgebra.Gaussian.Energy
+import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Multiplication
 import Purelib.Riemann.Paths.OwnerLoopMonodromy

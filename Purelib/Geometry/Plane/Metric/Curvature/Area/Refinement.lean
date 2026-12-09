@@ -42,23 +42,22 @@ theorem cell_refines_of_variation {Payload : Type}
     (parentPayload childPayload : Payload) (parentWeight childWeight parentRadius childRadius distanceRadius
       floor determinantVariation rootRadius curvatureVariation rootBound curvatureBound : Rational)
     (parentWeightNonnegative : 0 ≤ parentWeight) (childWeightNonnegative : 0 ≤ childWeight)
-    (parentRadiusNonnegative : 0 ≤ parentRadius) (childRadiusNonnegative : 0 ≤ childRadius)
-    (distanceRadiusNonnegative : 0 ≤ distanceRadius)
-    (floorPositive : 0 < floor) (determinantVariationNonnegative : 0 ≤ determinantVariation)
-    (childFloor : floor ^ 2 ≤ child.data.form.determinant)
-    (parentFloor : floor ^ 2 ≤ parent.data.form.determinant)
-    (forward : child.data.form.determinant - parent.data.form.determinant ≤ determinantVariation)
-    (backward : parent.data.form.determinant - child.data.form.determinant ≤ determinantVariation)
-    (childPaid : (determinantVariation + (2 * child.data.form.determinant + 3) /
-      ((childScale + 1 : Nat) : Rational)) / floor ≤ rootRadius)
-    (parentPaid : (determinantVariation + (2 * parent.data.form.determinant + 3) /
-      ((parentScale + 1 : Nat) : Rational)) / floor ≤ rootRadius)
-    (curvatureVariationNonnegative : 0 ≤ curvatureVariation)
-    (curvatureDifference : (child.curvature.gaussian - parent.curvature.gaussian) ^ 2 ≤ curvatureVariation)
-    (childRoot : childBracket.upper ^ 2 ≤ rootBound)
-    (parentCurvature : parent.curvature.gaussian ^ 2 ≤ curvatureBound)
-    (paid : 2 * (curvatureVariation * rootBound + curvatureBound * rootRadius ^ 2) ≤ distanceRadius ^ 2)
-    (contracts : distanceRadius + childRadius ≤ parentRadius) :
+    (parentRadiusNonnegative : 0 ≤ parentRadius) (childRadiusNonnegative : 0 ≤ childRadius) :
+    0 ≤ distanceRadius → 0 < floor → 0 ≤ determinantVariation →
+    floor ^ 2 ≤ child.data.form.determinant →
+    floor ^ 2 ≤ parent.data.form.determinant →
+    child.data.form.determinant - parent.data.form.determinant ≤ determinantVariation →
+    parent.data.form.determinant - child.data.form.determinant ≤ determinantVariation →
+    (determinantVariation + (2 * child.data.form.determinant + 3) /
+      ((childScale + 1 : Nat) : Rational)) / floor ≤ rootRadius →
+    (determinantVariation + (2 * parent.data.form.determinant + 3) /
+      ((parentScale + 1 : Nat) : Rational)) / floor ≤ rootRadius →
+    0 ≤ curvatureVariation →
+    (child.curvature.gaussian - parent.curvature.gaussian) ^ 2 ≤ curvatureVariation →
+    childBracket.upper ^ 2 ≤ rootBound →
+    parent.curvature.gaussian ^ 2 ≤ curvatureBound →
+    2 * (curvatureVariation * rootBound + curvatureBound * rootRadius ^ 2) ≤ distanceRadius ^ 2 →
+    distanceRadius + childRadius ≤ parentRadius →
     (cell parent parentBracket parentPayload parentWeight parentRadius parentWeightNonnegative
         parentRadiusNonnegative).lower ≤
       (cell child childBracket childPayload childWeight childRadius childWeightNonnegative
@@ -67,6 +66,9 @@ theorem cell_refines_of_variation {Payload : Type}
         childRadiusNonnegative).upper ≤
       (cell parent parentBracket parentPayload parentWeight parentRadius parentWeightNonnegative
         parentRadiusNonnegative).upper := by
+  intro distanceRadiusNonnegative floorPositive determinantVariationNonnegative childFloor parentFloor
+    forward backward childPaid parentPaid curvatureVariationNonnegative curvatureDifference childRoot
+    parentCurvature paid contracts
   have centers := cell_contains_of_variation parent child parentBracket childBracket parentPayload parentWeight
     distanceRadius floor determinantVariation rootRadius curvatureVariation rootBound curvatureBound
     parentWeightNonnegative distanceRadiusNonnegative floorPositive determinantVariationNonnegative childFloor

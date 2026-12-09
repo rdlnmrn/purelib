@@ -2,10 +2,10 @@ module
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Curves.Legendre.Polynomial
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Polynomial.Clearance.Box.Boundary.Basic
+public import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Clearance.Box.Boundary.Operations
 import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
-import Purelib.Polynomial.Winding.Box.Basic
+public import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.Polynomial.Winding.Box.Product
 
 open Purelib

@@ -236,44 +236,44 @@ theorem physical_readings_of_frames
     (firstComparisons : Comparisons first.originalPaths parameter)
     (secondComparisons : Comparisons second.originalPaths parameter)
     {phaseEdge : PolynomialEdge} (phase : Winding.Comparison phaseEdge parameter)
-    (phaseInterval : phase.interval = (comparison secondComparisons (.boundary ⟨3, by decide⟩)).interval)
-    (sourceForms targetForms : ∀ time, (0 : Rational) ≤ time ∧ time ≤ 1 → Gram Rational)
-    (sourceChanges : ∀ time inside, Pair.ParameterMap Rational (sourceForms time inside).determinant parameter)
-    (targetChanges : ∀ time inside, Pair.ParameterMap Rational (targetForms time inside).determinant parameter)
-    (sourceAxes targetAxes : Rational → Point Rational)
-    (sourceFrames : ∀ time inside,
-      Gram.Frame (sourceForms time inside) (sourceChanges time inside) (sourceAxes time))
-    (targetFrames : ∀ time inside,
-      Gram.Frame (targetForms time inside) (targetChanges time inside) (targetAxes time))
-    (maps : ∀ time, (0 : Rational) ≤ time ∧ time ≤ 1 → Matrix2.Invertible Rational)
-    (isometries : ∀ time inside,
-      Gram.Isometry (sourceForms time inside) (targetForms time inside) (maps time inside))
-    (factorsOriginal : ∀ time inside, (sourceChanges time inside).factor =
-      (targetChanges time inside).factor * (isometries time inside).factor)
-    (sourceVectors imageVectors : Rational → Point Rational) (incidenceFactor : Rational → Rational)
-    (mapped : ∀ time inside, imageVectors time = Point.Vector.scale (incidenceFactor time)
-      (Point.Vector.transform (maps time inside).matrix (sourceVectors (1 - time))))
-    (phaseClearings sourceClearings imageClearings : Rational → Rational)
-    (phasePositive : ∀ time, (0 : Rational) ≤ time ∧ time ≤ 1 → 0 < phaseClearings time)
-    (sourcePositive : ∀ time, (0 : Rational) ≤ time ∧ time ≤ 1 → 0 < sourceClearings time)
-    (imagePositive : ∀ time, (0 : Rational) ≤ time ∧ time ≤ 1 → 0 < imageClearings time)
-    (phaseReading : ∀ time inside, Path.value phaseEdge parameter time =
+    (phaseInterval : phase.interval = (comparison secondComparisons (.boundary ⟨3, by decide⟩)).interval) :
+    ∀ (sourceForms targetForms : ∀ time, (0 : Rational) ≤ time ∧ time ≤ 1 → Gram Rational)
+      (sourceChanges : ∀ time inside, Pair.ParameterMap Rational (sourceForms time inside).determinant parameter)
+      (targetChanges : ∀ time inside, Pair.ParameterMap Rational (targetForms time inside).determinant parameter)
+      (sourceAxes targetAxes : Rational → Point Rational)
+      (sourceFrames : ∀ time inside,
+        Gram.Frame (sourceForms time inside) (sourceChanges time inside) (sourceAxes time))
+      (targetFrames : ∀ time inside,
+        Gram.Frame (targetForms time inside) (targetChanges time inside) (targetAxes time))
+      (maps : ∀ time, (0 : Rational) ≤ time ∧ time ≤ 1 → Matrix2.Invertible Rational)
+      (isometries : ∀ time inside,
+        Gram.Isometry (sourceForms time inside) (targetForms time inside) (maps time inside)),
+    (∀ time inside, (sourceChanges time inside).factor =
+      (targetChanges time inside).factor * (isometries time inside).factor) →
+    ∀ (sourceVectors imageVectors : Rational → Point Rational) (incidenceFactor : Rational → Rational),
+    (∀ time inside, imageVectors time = Point.Vector.scale (incidenceFactor time)
+      (Point.Vector.transform (maps time inside).matrix (sourceVectors (1 - time)))) →
+    ∀ (phaseClearings sourceClearings imageClearings : Rational → Rational),
+    (∀ time, (0 : Rational) ≤ time ∧ time ≤ 1 → 0 < phaseClearings time) →
+    (∀ time, (0 : Rational) ≤ time ∧ time ≤ 1 → 0 < sourceClearings time) →
+    (∀ time, (0 : Rational) ≤ time ∧ time ≤ 1 → 0 < imageClearings time) →
+    (∀ time inside, Path.value phaseEdge parameter time =
       Pair.scale (phaseClearings time) (Pair.scale (incidenceFactor time)
         (Pair.scale (sourceFrames time inside).quadrance⁻¹
           ⟨(Point.Vector.transform (targetFrames time inside).map.matrix
             (Point.Vector.transform (maps time inside).matrix (sourceAxes time))).x,
             (Point.Vector.transform (targetFrames time inside).map.matrix
-              (Point.Vector.transform (maps time inside).matrix (sourceAxes time))).y⟩)))
-    (sourceFrameValues : ∀ time inside,
+              (Point.Vector.transform (maps time inside).matrix (sourceAxes time))).y⟩))) →
+    (∀ time inside,
       Point.Vector.transform
         (firstMatrices (firstBox.yLower + (1 - time) * (firstBox.yUpper - firstBox.yLower))) firstVector =
       Point.Vector.scale (sourceClearings time)
-        (Point.Vector.transform (sourceFrames time inside).map.matrix (sourceVectors (1 - time))))
-    (imageFrameValues : ∀ time inside,
+        (Point.Vector.transform (sourceFrames time inside).map.matrix (sourceVectors (1 - time)))) →
+    (∀ time inside,
       Point.Vector.transform
         (secondMatrices (secondBox.yLower + time * (secondBox.yUpper - secondBox.yLower))) secondVector =
       Point.Vector.scale (imageClearings time)
-        (Point.Vector.transform (targetFrames time inside).map.matrix (imageVectors time))) :
+        (Point.Vector.transform (targetFrames time inside).map.matrix (imageVectors time))) →
     let source := comparison firstComparisons (.boundary ⟨3, by decide⟩)
     let image := comparison secondComparisons (.boundary ⟨3, by decide⟩)
     image.traversal.turn = Lifted.compose phase.traversal.turn source.traversal.turn.inverse ∧
@@ -292,6 +292,10 @@ theorem physical_readings_of_frames
             (phaseEdge.imagPart.eval image.interval.upper *
               (path first.originalPaths (.boundary ⟨3, by decide⟩)).imagPart.eval
                 source.interval.lower)) := by
+  intro sourceForms targetForms sourceChanges targetChanges sourceAxes targetAxes sourceFrames targetFrames
+    maps isometries factorsOriginal sourceVectors imageVectors incidenceFactor mapped
+    phaseClearings sourceClearings imageClearings phasePositive sourcePositive imagePositive
+    phaseReading sourceFrameValues imageFrameValues
   let source := comparison firstComparisons (.boundary ⟨3, by decide⟩)
   let image := comparison secondComparisons (.boundary ⟨3, by decide⟩)
   have firstUnit := first.law.2.1 (.boundary ⟨3, by decide⟩)

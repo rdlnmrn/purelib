@@ -50,6 +50,22 @@ variable {curvatureExpressions : Curvature.Expressions connectionExpressions}
 variable {scaled : Connection.Scaled curvatureExpressions densityFactor.factorization}
 variable {change : FrameChange scaled pullback} {index : Quadrant}
 
+/-- Multiply real scalar `stop` with `(⟨v, 0⟩ * ⟨w, 0⟩)` in `Canonical`. -/
+private theorem mul_real_real (stop v w : Rational) :
+    (⟨stop, 0⟩ : Canonical) * (⟨v, 0⟩ * ⟨w, 0⟩) = ⟨stop * (v * w), 0⟩ := by
+  apply Basic.ext <;> simp only [Basic.mul_re, Basic.mul_im] <;> ring1
+
+/-- Multiply `(⟨0, 2⟩ : Canonical)` with `⟨0, stop * t⟩`. -/
+private theorem mul_twoI_imag (stop t : Rational) :
+    (⟨stop * (-2 * t), 0⟩ : Canonical) = (⟨0, 2⟩ : Canonical) * ⟨0, stop * t⟩ := by
+  apply Basic.ext <;> simp only [Basic.mul_re, Basic.mul_im] <;> ring1
+
+/-- Nested scaling `(-2) * (⟨0, -1⟩ * x)` equals `⟨0, 2⟩ * x`. -/
+private theorem scale_negTwo_negI (x : Canonical) :
+    (-2 : Canonical) * ((⟨0, -1⟩ : Canonical) * x) = (⟨0, 2⟩ : Canonical) * x := by
+  rewrite [show (-2 : Canonical) = ⟨-2, 0⟩ by decide]
+  apply Basic.ext <;> simp only [Basic.mul_re, Basic.mul_im] <;> ring1
+
 /-- Read the retained quotient expression through the actual supplied restoring expression and its genuine derivative.
 
 The original scalar expression, restoring quotient and source endpoint
@@ -59,7 +75,7 @@ source program or scanner.
 @[expose] def quotientCoefficient (trace : FrameChange.Trace change (preparations.get index))
     (restoring : RationalPolynomial) (stop parameter : Rational) : Canonical :=
   (⟨stop, 0⟩ : Canonical) *
-    (trace.expression.eval (restoring.eval (Cast.Path.ofCoordinate (parameter * stop))) *
+    (trace.integrand.expression.eval (restoring.eval (Cast.Path.ofCoordinate (parameter * stop))) *
       restoring.derivativeEval (Cast.Path.ofCoordinate (parameter * stop)))
 
 section
@@ -78,7 +94,7 @@ include maps frames connections
 
 /-- The actual new quotient and original polynomial frame edge have the same genuine restored turning coefficient. -/
 theorem quotient_restored_turning (anchor time : Rational) :
-    restoredTurning trace.outputPrepared.edge trace.edgePartials anchor time =
+    restoredTurning trace.output.outputPrepared.edge trace.output.edgePartials anchor time =
       restoredTurning (edges.get index).val (partials.get index).val anchor time := by
   let target := (anchor + time) / (1 - anchor * time)
   have actual := trace.turning target (boundaries.defined index 1 target) (maps target) (frames target)
@@ -92,7 +108,7 @@ theorem quotient_restored_turning (anchor time : Rational) :
 /-- Original whole-cell frame payments admit the exact new quotient edge with its same retained derivative bank. -/
 theorem quotient_restored_admission {program : RefinementProgram} {anchor stop : Rational}
     (admitted : RestoredAdmission (edges.get index).val (partials.get index).val program anchor stop) :
-    RestoredAdmission trace.outputPrepared.edge trace.edgePartials program anchor stop := by
+    RestoredAdmission trace.output.outputPrepared.edge trace.output.edgePartials program anchor stop := by
   intro depth parameter lower upper
   have original := admitted depth parameter lower upper
   refine ⟨original.1, ?_⟩
@@ -107,7 +123,8 @@ theorem quotient_coefficient (restoring : RationalPolynomial) (anchor stop param
     (restoring_eq : restoring = Circle.Parameter.restore anchor)
     (guard : 1 - anchor * (parameter * stop) ≠ 0) :
     quotientCoefficient trace restoring stop parameter =
-      (⟨stop * restoredTurning trace.outputPrepared.edge trace.edgePartials anchor (parameter * stop), 0⟩ :
+      (⟨stop * restoredTurning trace.output.outputPrepared.edge trace.output.edgePartials anchor
+          (parameter * stop), 0⟩ :
         Canonical) := by
   let target := (anchor + parameter * stop) / (1 - anchor * (parameter * stop))
   have expression := trace.expression_eval target (boundaries.defined index 1 target) (maps target) (frames target)
@@ -116,11 +133,11 @@ theorem quotient_coefficient (restoring : RationalPolynomial) (anchor stop param
   rewrite [restoring_eq, Circle.Parameter.restore_eval anchor _ guard,
     Circle.Parameter.restore_derivative anchor _ guard]
   change (⟨stop, 0⟩ : Canonical) *
-    (trace.expression.eval (Cast.Path.ofCoordinate target) *
+    (trace.integrand.expression.eval (Cast.Path.ofCoordinate target) *
       ⟨(1 + anchor ^ 2) / (1 - anchor * (parameter * stop)) ^ 2, 0⟩) = _
   rewrite [expression, turning]
   dsimp only [RationalEmbedding.PolynomialEmbedding.coordinate, target]
-  apply Basic.ext <;> simp only [Basic.mul_re, Basic.mul_im] <;> ring1
+  exact mul_real_real stop _ _
 
 include connections
 
@@ -135,7 +152,7 @@ theorem quotient_source_cell {program : RefinementProgram} {anchor stop : Ration
     (restoring : RationalPolynomial) (restoring_eq : restoring = Circle.Parameter.restore anchor)
     (depth : Nat) (parameter : Rational) (lower : 0 ≤ parameter) (upper : parameter ≤ 1) :
     restoring.Defined (Cast.Path.ofCoordinate (parameter * stop)) ∧
-      trace.expression.Defined (restoring.eval (Cast.Path.ofCoordinate (parameter * stop))) ∧
+      trace.integrand.expression.Defined (restoring.eval (Cast.Path.ofCoordinate (parameter * stop))) ∧
       ∀ cell, cell ∈ (program.model depth).cells →
         Norm.Basic.normSq (cell.displacement *
           Purelib.Polynomial.Ascending.Gaussian.Evaluation.eval cell.polynomial (Cast.Path.ofCoordinate parameter) -
@@ -180,7 +197,7 @@ theorem quotient_circle_coefficient
   rewrite [quotient_coefficient index trace maps frames restoring anchor stop parameter restoring_eq guard,
     quotient_restored_turning edges partials index trace maps frames connections,
     restored_turning_eq edges partials index differential differential_eq]
-  apply Basic.ext <;> simp only [Basic.mul_re, Basic.mul_im] <;> ring1
+  exact mul_twoI_imag stop _
 
 /-- The original directly scaled source programs admit the retained quotient expression under its original map. -/
 theorem quotient_circle_admits
@@ -231,8 +248,7 @@ theorem quotient_nested_admits
     rfl
   rewrite [quotient_circle_coefficient edges partials index trace maps frames connections differential
     differential_eq restoring anchor stop parameter restoring_eq guard]
-  rewrite [show (-2 : Canonical) = ⟨-2, 0⟩ by decide]
-  apply Basic.ext <;> simp only [Basic.mul_re, Basic.mul_im] <;> ring1
+  exact scale_negTwo_negI _
 
 /-- Every same ordered circle-source occurrence admits the new quotient expression after its actual two scalings.
 
@@ -272,21 +288,25 @@ theorem quotient_source_sample (program : RefinementProgram) (stage : Nat) :
       ((program.scale (⟨0, 2⟩ : Canonical)).model stage).integralSample := by
   rewrite [RefinementProgram.scale_integralSample, RefinementProgram.scale_integralSample,
     RefinementProgram.scale_integralSample]
-  rewrite [show (-2 : Canonical) = ⟨-2, 0⟩ by decide]
-  apply Basic.ext <;> simp only [Basic.mul_re, Basic.mul_im] <;> ring1
+  exact scale_negTwo_negI _
+
+/-- Map followed by `foldr` agrees with direct `foldr` when the element contributions are equal. -/
+private theorem foldr_map_congr {α : Type} (m : α → α) (f g : α → Canonical)
+    (h : ∀ x, f (m x) = g x) :
+    ∀ xs : List α, (xs.map m).foldr (fun x acc => f x + acc) 0 = xs.foldr (fun x acc => g x + acc) 0
+  | [] => rfl
+  | x :: xs => by
+      change f (m x) + (xs.map m).foldr (fun x acc => f x + acc) 0 =
+        g x + xs.foldr (fun x acc => g x + acc) 0
+      rw [h x, foldr_map_congr m f g h xs]
 
 /-- The same ordered original occurrences have equal nested-scaled and directly scaled source-model sample sums. -/
 private theorem quotient_source_samples (programs : List RefinementProgram) (stage : Nat) :
     (programs.map (fun program => program.scale (⟨0, -1⟩ : Canonical))).foldr
         (fun program total => ((program.scale (-2)).model stage).integralSample + total) 0 =
       programs.foldr (fun program total =>
-        ((program.scale (⟨0, 2⟩ : Canonical)).model stage).integralSample + total) 0 := by
-  induction programs with
-  | nil => rfl
-  | cons program remaining induction =>
-      dsimp only [List.map_cons, List.foldr_cons]
-      exact congrArg₂ (fun first second : Canonical => first + second)
-        (quotient_source_sample program stage) induction
+        ((program.scale (⟨0, 2⟩ : Canonical)).model stage).integralSample + total) 0 :=
+  foldr_map_congr _ _ _ (fun program => quotient_source_sample program stage) programs
 
 /-- Actual source-model samples compare the new quotient-expression output with the retained physical-frame output.
 

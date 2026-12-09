@@ -199,7 +199,7 @@ def ofOddColumn (odd : fibre.val.polynomial.natDegree = 2 * genus + 1)
   let motion := Parameter.differential family parameter fibre (oddColumnFamily index) 0 scale
   let reduced := reduce fibre.val jet preparation motion
   refine ⟨reduced, ?_⟩
-  cases same : reduced.2.2 with
+  cases same : reduced.decomposition with
   | inl coordinates => exact ⟨coordinates, rfl⟩
   | inr obstruction => exact (obstruction.property.2
       (obstruction.property.1.trans (odd_infinity_zero fibre.val odd jet _))).elim
@@ -214,9 +214,9 @@ variable {family parameter fibre jet index scale}
 include odd in
 /-- The returned scaled affine remainder fits in the original odd coordinate table. -/
 theorem remainder_count :
-    let remainder := constructed.1.2.1.val.remainder
+    let remainder := constructed.1.degree.remainder
     (remainder.numerator.scale remainder.scale).degreeCount ≤ 2 * genus := by
-  let degree := constructed.1.2.1.val
+  let degree := constructed.1.degree
   let remainder := degree.remainder
   have small : (remainder.numerator.scale remainder.scale).degreeCount ≤ fibre.val.polynomial.natDegree - 1 :=
     (degreeCount_le_coeffs_length _).trans ((coeffs_length_scale_le _ _).trans
@@ -236,9 +236,9 @@ theorem coefficient_eq (point : Canonical) :
     let tangent := (Specialization.atInner parameter (Bivariate.Derivative.inner family)).eval point
     ((scale / 2) * ((-1 : Canonical) * ((column fibre.val jet index).eval point * tangent))) * value =
       (combination fibre.val jet constructed.2.val.val).eval point * value ^ 2 +
-        (reduced.2.1.val.specification.differential.scale *
-          reduced.2.1.val.specification.differential.numerator.eval point) * value +
-        reduced.1.exactCoefficient point * value := by
+        (reduced.degree.specification.differential.scale *
+          reduced.degree.specification.differential.numerator.eval point) * value +
+        reduced.chain.exactCoefficient point * value := by
   let motion := Parameter.differential family parameter fibre (oddColumnFamily index) 0 scale
   have identity := Parameter.coefficient_eq fibre.val jet preparation motion constructed.1 constructed.2.val point
   have moving : motion.numerator =
@@ -251,9 +251,9 @@ theorem coefficient_eq (point : Canonical) :
     rw [moving, eval_scale, eval_mul]
   let value := fibre.val.polynomial.eval point
   let basisValue := (combination fibre.val jet constructed.2.val.val).eval point
-  let degree := constructed.1.2.1.val.specification.differential
+  let degree := constructed.1.degree.specification.differential
   let degreeValue := degree.scale * degree.numerator.eval point
-  let exactValue := constructed.1.1.exactCoefficient point * value
+  let exactValue := constructed.1.chain.exactCoefficient point * value
   have pairs : motion.denominatorPairs = 1 := rfl
   have first := congrArg (fun pairs : Nat => value ^ (pairs + 1)) pairs
   have second := (congrArg (fun pairs : Nat => value ^ pairs) pairs).trans (pow_one value)

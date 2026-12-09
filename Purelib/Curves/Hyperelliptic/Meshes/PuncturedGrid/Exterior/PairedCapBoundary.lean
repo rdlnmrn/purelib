@@ -16,7 +16,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBilinear
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapGeometry
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapRefinement
@@ -47,6 +46,7 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Rational.Affine.ReciprocalRadial
 
 open Purelib.Geometry.Rectangle.Partition
 
@@ -74,13 +74,13 @@ open Purelib
 
 /-! Exact inverse-arc readback of the full paired cap family. The retained
 closed attachment words cancel every radial side at the common depth. -/
+open Purelib.Geometry.Rational.Affine
+
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry.Bilinear
 
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 
 open Purelib.Data.Gaussian.Basic.Canonical
-
-open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry (source point outer)
 
 section
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry
@@ -93,7 +93,8 @@ def radialArea (values : Gaussian.Basic.Canonical → Topology.Polygon.Stokes.Pr
 /-- The dyadic paired area along the inverse of the original source segment. -/
 def arcArea (values : Gaussian.Basic.Canonical → Topology.Polygon.Stokes.PrimitivePoint) (depth : Nat) (first last :
   Gaussian.Basic.Canonical) : Gaussian :=
-  Periods.DyadicBilinearBoundaryRibbon.dyadicArea (fun parameter => values (source first last parameter)⁻¹) depth 0 1
+  Periods.DyadicBilinearBoundaryRibbon.dyadicArea
+    (fun parameter => values (ReciprocalRadial.source first last parameter)⁻¹) depth 0 1
 
 end
 
@@ -127,16 +128,19 @@ theorem arcArea_reverse (values : Gaussian.Basic.Canonical → Topology.Polygon.
   (first last : Gaussian.Basic.Canonical) :
     Bilinear.arcArea values depth last first =
       -Bilinear.arcArea values depth first last := by
-  have reversed (parameter : Fraction.Rational) : source last first parameter = source first last (1 + (-1) * parameter)
+  have reversed (parameter : Fraction.Rational) :
+      ReciprocalRadial.source last first parameter =
+        ReciprocalRadial.source first last (1 + (-1) * parameter)
     := by
-    apply Gaussian.Basic.ext <;> simp only [source, Gaussian.Basic.add_re, Gaussian.Basic.add_im, Gaussian.Basic.sub_re,
+    apply Gaussian.Basic.ext <;> simp only [ReciprocalRadial.source,
+      Gaussian.Basic.add_re, Gaussian.Basic.add_im, Gaussian.Basic.sub_re,
       Gaussian.Basic.sub_im,
       Gaussian.Scale.scale_re, Gaussian.Scale.scale_im] <;> ring1
   unfold Bilinear.arcArea
   rw [Periods.DyadicBilinearBoundaryRibbon.dyadicArea_congr
     (fun parameter => congrArg (fun point : Gaussian.Basic.Canonical => values point⁻¹) (reversed parameter)),
     Periods.DyadicBilinearBoundaryRibbon.dyadicArea_affine
-      (fun parameter => values (source first last parameter)⁻¹) 1 (-1)]
+      (fun parameter => values (ReciprocalRadial.source first last parameter)⁻¹) 1 (-1)]
   have firstEndpoint : (1 + (-1) * 0 : Fraction.Rational) = 1 := by ring1
   have lastEndpoint : (1 + (-1) * 1 : Fraction.Rational) = 0 := by ring1
   rw [firstEndpoint, lastEndpoint]
@@ -155,27 +159,31 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry in
 area. -/
 theorem rectangle_boundary (values : Gaussian.Basic.Canonical → Topology.Polygon.Stokes.PrimitivePoint) (depth : Nat)
   (first last : Gaussian.Basic.Canonical) :
-    PreparedBoxBoundary.rectangleBoundary (fun parameter => values (point first last parameter))
+    PreparedBoxBoundary.rectangleBoundary (fun parameter => values (ReciprocalRadial.point first last parameter))
       depth Path.Dyadic.RadialTriangles.unitBox =
         Bilinear.radialArea values depth first +
           Bilinear.arcArea values depth first last -
           Bilinear.radialArea values depth last := by
-  have sourceZero : source first last 0 = first := by
-    apply Gaussian.Basic.ext <;> simp only [source, Gaussian.Basic.add_re, Gaussian.Basic.add_im, Gaussian.Basic.sub_re,
+  have sourceZero : ReciprocalRadial.source first last 0 = first := by
+    apply Gaussian.Basic.ext <;> simp only [ReciprocalRadial.source,
+      Gaussian.Basic.add_re, Gaussian.Basic.add_im, Gaussian.Basic.sub_re,
       Gaussian.Basic.sub_im, Gaussian.Scale.scale_re, Gaussian.Scale.scale_im] <;> ring1
-  have sourceOne : source first last 1 = last := by
-    apply Gaussian.Basic.ext <;> simp only [source, Gaussian.Basic.add_re, Gaussian.Basic.add_im, Gaussian.Basic.sub_re,
+  have sourceOne : ReciprocalRadial.source first last 1 = last := by
+    apply Gaussian.Basic.ext <;> simp only [ReciprocalRadial.source,
+      Gaussian.Basic.add_re, Gaussian.Basic.add_im, Gaussian.Basic.sub_re,
       Gaussian.Basic.sub_im, Gaussian.Scale.scale_re, Gaussian.Scale.scale_im] <;> ring1
-  have bottom (parameter : Fraction.Rational) : point first last ⟨parameter, 0⟩ = Gaussian.Scale.scale parameter first⁻¹
+  have bottom (parameter : Fraction.Rational) :
+      ReciprocalRadial.point first last ⟨parameter, 0⟩ = Gaussian.Scale.scale parameter first⁻¹
     := by
-    change Gaussian.Scale.scale parameter (source first last 0)⁻¹ = _
+    change Gaussian.Scale.scale parameter (ReciprocalRadial.source first last 0)⁻¹ = _
     rw [sourceZero]
-  have top (parameter : Fraction.Rational) : point first last ⟨parameter, 1⟩ = Gaussian.Scale.scale parameter last⁻¹ :=
+  have top (parameter : Fraction.Rational) :
+      ReciprocalRadial.point first last ⟨parameter, 1⟩ = Gaussian.Scale.scale parameter last⁻¹ :=
     by
-    change Gaussian.Scale.scale parameter (source first last 1)⁻¹ = _
+    change Gaussian.Scale.scale parameter (ReciprocalRadial.source first last 1)⁻¹ = _
     rw [sourceOne]
-  have apex (parameter : Fraction.Rational) : point first last ⟨0, parameter⟩ = 0 := by
-    change Gaussian.Scale.scale 0 (source first last parameter)⁻¹ = _
+  have apex (parameter : Fraction.Rational) : ReciprocalRadial.point first last ⟨0, parameter⟩ = 0 := by
+    change Gaussian.Scale.scale 0 (ReciprocalRadial.source first last parameter)⁻¹ = _
     apply Gaussian.Basic.ext <;> simp only [Gaussian.Scale.scale_re, Gaussian.Scale.scale_im, Gaussian.Basic.zero_re,
       Gaussian.Basic.zero_im] <;> ring1
   unfold PreparedBoxBoundary.rectangleBoundary
@@ -189,7 +197,7 @@ theorem rectangle_boundary (values : Gaussian.Basic.Canonical → Topology.Polyg
       Periods.DyadicBilinearBoundaryRibbon.verticalBoundary_eq_dyadicArea]
   rw [Periods.DyadicBilinearBoundaryRibbon.dyadicArea_congr (fun parameter => congrArg values (bottom parameter)),
     Periods.DyadicBilinearBoundaryRibbon.dyadicArea_congr (fun parameter => congrArg values
-      (ReciprocalRadialGeometry.outer first last parameter)),
+      (ReciprocalRadial.outer first last parameter)),
     Periods.DyadicBilinearBoundaryRibbon.dyadicArea_congr (fun parameter => congrArg values (top parameter)),
     Periods.DyadicBilinearBoundaryRibbon.dyadicArea_congr (fun parameter => congrArg values (apex parameter)),
       Bilinear.constant_area]

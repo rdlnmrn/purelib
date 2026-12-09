@@ -4,7 +4,7 @@ public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Derivative
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Observation
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
-public import Purelib.Data.Gaussian.Norm.Reciprocal
+import Purelib.Data.Gaussian.Norm.Reciprocal
 import Purelib.Tactic.Ring
 
 /-! # The original square residual pays the cleared derivative discrepancy

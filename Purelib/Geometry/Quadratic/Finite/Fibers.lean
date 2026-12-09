@@ -52,11 +52,11 @@ open Purelib.Data.List.Bijection
 
 open Purelib.Data.Nat
 
-section
-@[expose] public section
+public section
+
 namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
+
 variable {K : Type*} [ExplicitField K]
-section
 variable (presentation : FiniteOddFieldPresentation K)
 
 /-- The carrier size minus one is the number of nonroots of zero. -/
@@ -71,34 +71,12 @@ private theorem carrier_predecessor
         (1 + presentation.squareNonrootCount 0) - 1 := by rw [partition]
     _ = presentation.squareNonrootCount 0 := by
       rw [Subtraction.add_sub_cancel_left]
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- The `q` affine parameters followed by the exceptional parameter at infinity. `Option` keeps the two pieces disjoint
 without a quotient. -/
-def circleParameters : List (Option K)
+@[expose] def circleParameters : List (Option K)
   :=
   presentation.carrier.map some ++ [none]
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- The affine circle parameters together with infinity have `q + 1` entries. -/
 theorem circleParameters_length :
@@ -106,17 +84,6 @@ theorem circleParameters_length :
   unfold circleParameters
   rw [Append.length_append, Map.length_map]
   rfl
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- The displayed circle parameters have no duplicates. -/
 theorem circleParameters_nodup :
@@ -136,17 +103,6 @@ theorem circleParameters_nodup :
         parameterEqual.trans (equal.trans rightEqual)
       nomatch contradiction
     · nomatch impossible
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- Filtering an explicitly nonzero list removes no entries. -/
 private theorem filter_nonzero_eq_self
@@ -163,17 +119,6 @@ private theorem filter_nonzero_eq_self
       rw [filter_nonzero_eq_self eqDecidable
         (fun value member =>
         allNonzero value (List.mem_cons_of_mem head member))]
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- Removing zero from a duplicate-free list containing zero decreases its length by one. -/
 private theorem
@@ -210,17 +155,6 @@ private theorem
             eqDecidable
             (List.pairwise_cons.mp nodup).2 tailMember
           exact congrArg Nat.succ induction
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- The first coordinate of a pair with nonzero coordinate product is nonzero. -/
 private theorem
@@ -233,17 +167,6 @@ private theorem
   calc
     value = pair.re * pair.im := product.symm
     _ = 0 := by rw [firstZero, zero_mul]
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- Interchange the first two summands in a right-associated natural sum. -/
 private theorem nat_add_swap_first
@@ -255,17 +178,6 @@ private theorem nat_add_swap_first
     _ = (second + first) + third :=
       congrArg (fun value => value + third) (Nat.add_comm first second)
     _ = second + (first + third) := Nat.add_assoc second first third
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- Move the first summand to the end of a right-associated natural sum. -/
 private theorem nat_add_rotate_first
@@ -276,17 +188,6 @@ private theorem nat_add_rotate_first
       nat_add_swap_first first second third
     _ = second + (third + first) :=
       congrArg (fun value => second + value) (Nat.add_comm first third)
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- Interchange the first two summands and reassociate to the left. -/
 private theorem nat_add_swap_first_flat
@@ -297,17 +198,6 @@ private theorem nat_add_swap_first_flat
       (Nat.add_assoc first second third).symm
     _ = (second + first) + third :=
       congrArg (fun value => value + third) (Nat.add_comm first second)
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- An additive natural-number equation gives the corresponding truncated-subtraction equation. -/
 private theorem nat_eq_sub_of_add_eq
@@ -318,33 +208,11 @@ private theorem nat_eq_sub_of_add_eq
       (Subtraction.add_sub_cancel_right left subtracted).symm
     _ = total - subtracted :=
       congrArg (fun value => value - subtracted) equal
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- The displayed nonzero field carrier, computed by a direct finite filter. -/
-def nonzeroScalars : List K := by
+@[expose] def nonzeroScalars : List K := by
   letI : DecidableEq K := presentation.eqDecidable
   exact presentation.carrier.filter fun value => value ≠ 0
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- A retained nonzero scalar has its original carrier occurrence and nonvanishing.
 
@@ -362,17 +230,6 @@ theorem mem_nonzeroScalars_iff (value :
     exact ⟨of_decide_eq_true retained.2, retained.1⟩
   · rintro ⟨nonzero, member⟩
     exact Filter.mem_filter.mpr ⟨member, decide_eq_true nonzero⟩
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- The nonzero scalar carrier has `q - 1` entries. -/
 theorem nonzeroScalars_length :
@@ -387,17 +244,6 @@ theorem nonzeroScalars_length :
         ((presentation.carrier.filter fun value => value ≠ 0).length + 1) - 1 := by
       rw [Subtraction.add_sub_cancel_right]
     _ = presentation.carrier.length - 1 := congrArg (fun length => length - 1) count
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- The filtered nonzero scalar carrier has no duplicates. -/
 theorem nonzeroScalars_nodup :
@@ -405,46 +251,12 @@ theorem nonzeroScalars_nodup :
   let : DecidableEq K := presentation.eqDecidable
   unfold nonzeroScalars
   exact Filter.pairwise_filter _ presentation.carrierNodup
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Rotations
-variable {K : Type*} [ExplicitField K]
-namespace FiniteOddFieldPresentation
-variable (presentation : FiniteOddFieldPresentation K)
-
-end FiniteOddFieldPresentation
-end Purelib.Rotations
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- The pair computed by the cached two-square search. -/
-def representedPair (value : K) :
+@[expose] def representedPair (value : K) :
   Pair K (1 : K) :=
   let representation := presentation.twoSquareRepresentation value
   ⟨representation.first, representation.second⟩
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- The pair computed by the two-square search has the requested quadrance. -/
 theorem representedPair_quadrance (value
@@ -452,17 +264,6 @@ theorem representedPair_quadrance (value
     (presentation.representedPair value).quadrance = value := by
   unfold representedPair Pair.quadrance
   exact (presentation.twoSquareRepresentation value).equation
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- A square root of minus one in the displayed odd field is nonzero. -/
 theorem root_ne_zero (presentation :
@@ -478,53 +279,20 @@ theorem root_ne_zero (presentation :
   calc
     (1 : K) = -(-1) := by ring1
     _ = 0 := by rw [minusOneZero]; ring1
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- The complete displayed affine pair carrier. -/
-def scalarPairs : List
+@[expose] def scalarPairs : List
   (Pair
   K (1 : K)) :=
   presentation.carrier.flatMap fun first =>
     presentation.carrier.map fun second => ⟨first, second⟩
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- The factorized hyperbola fiber `uv = value`. -/
-def productFiber (value : K) : List
+@[expose] def productFiber (value : K) : List
   (Pair K (1 : K)) := by
   letI : DecidableEq K := presentation.eqDecidable
   exact presentation.scalarPairs.filter fun pair =>
     pair.re * pair.im = value
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- Every displayed pair occurs in the explicit pair carrier. -/
 theorem scalarPairs_complete (pair :
@@ -535,17 +303,6 @@ theorem scalarPairs_complete (pair :
   refine ⟨pair.re, presentation.carrierComplete pair.re, ?_⟩
   exact Map.mem_map.mpr
     ⟨pair.im, presentation.carrierComplete pair.im, rfl⟩
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- A product-fiber occurrence has the requested coordinate product.
 
@@ -563,20 +320,9 @@ theorem mem_productFiber_iff (value : K)
   · intro equation
     exact Filter.mem_filter.mpr ⟨presentation.scalarPairs_complete pair,
       decide_eq_true equation⟩
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- A nonzero product fiber is parametrized by its nonzero first coordinate. -/
-def nonzeroProductBijection (value : K)
+@[expose] def nonzeroProductBijection (value : K)
   (valueNonzero : value ≠ 0) :
     ListBijection (presentation.productFiber value)
       presentation.nonzeroScalars where
@@ -620,17 +366,6 @@ def nonzeroProductBijection (value : K)
   forward_backward := by
     intro _ _
     rfl
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- Enumerating second coordinates over a duplicate-free first-coordinate list yields no duplicate pairs. -/
 private theorem
@@ -664,17 +399,6 @@ private theorem
           _ = right.re := congrArg Pair.re equal
           _ = rightFirst :=
             (congrArg Pair.re rightEqual).symm
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- The complete pair carrier has no duplicates. -/
 theorem scalarPairs_nodup :
@@ -682,17 +406,6 @@ theorem scalarPairs_nodup :
   unfold scalarPairs
   exact scalarPairs_nodup_flatMap presentation
     presentation.carrierNodup
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- Filtering by a coordinate product yields a duplicate-free fiber. -/
 theorem productFiber_nodup (value : K) :
@@ -700,17 +413,6 @@ theorem productFiber_nodup (value : K) :
   let : DecidableEq K := presentation.eqDecidable
   unfold productFiber
   exact Filter.pairwise_filter _ presentation.scalarPairs_nodup
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- A nonzero product fiber has the same size as the nonzero scalar carrier. -/
 theorem productFiber_length_of_ne_zero
@@ -721,66 +423,22 @@ theorem productFiber_length_of_ne_zero
     (presentation.nonzeroProductBijection value valueNonzero)
     (presentation.productFiber_nodup value)
     presentation.nonzeroScalars_nodup
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- One two-square affine quadric fiber. -/
-def twoSquareFiber (value : K) : List
+@[expose] def twoSquareFiber (value : K) : List
   (Pair K (1 : K)) := by
   letI : DecidableEq K := presentation.eqDecidable
   exact presentation.scalarPairs.filter fun pair => pair.quadrance = value
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- Executable cardinality of one two-square fiber. -/
-def twoSquareCount (value : K) : Nat :=
+@[expose] def twoSquareCount (value : K) : Nat :=
   (presentation.twoSquareFiber value).length
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- The ternary quadrance count expressed as the finite sum of its binary slices `r²+s² = value-t²`. -/
-def ternaryQuadranceSlicedCount (value :
+@[expose] def ternaryQuadranceSlicedCount (value :
   K) : Nat :=
   (presentation.carrier.map fun t =>
     presentation.twoSquareCount (value - t ^ 2)).foldr Nat.add 0
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- Partition a finite sum of two-square slice sizes by square roots of the requested value.
 
@@ -841,18 +499,6 @@ private theorem ternarySlice_partition
             Nat.succ_mul]
           exact nat_add_rotate_first nonzeroFiberSize _
             _
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- The ternary slice count is the square-root count times the zero-fiber size plus the nonroot count times the common
 nonzero-fiber size. -/
@@ -872,17 +518,6 @@ theorem
     presentation.eqDecidable value
     zeroFiberSize nonzeroFiberSize zeroFiberCount nonzeroFiberCount
     presentation.carrier
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- A two-square-fiber occurrence has the requested quadrance.
 
@@ -899,20 +534,9 @@ theorem mem_twoSquareFiber_iff (value :
   · intro equation
     exact Filter.mem_filter.mpr ⟨presentation.scalarPairs_complete pair,
       decide_eq_true equation⟩
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- In the nonsplit case, the zero conic contains only the origin. -/
-def nonsplitZeroFiberBijection
+@[expose] def nonsplitZeroFiberBijection
     (minusOneNoRoot : ∀ root : K, root ^ 2 ≠ -1) :
     ListBijection (presentation.twoSquareFiber 0)
       [(⟨0, 0⟩ : Pair K (1 : K))] where
@@ -936,17 +560,6 @@ def nonsplitZeroFiberBijection
     · nomatch impossible
   backward_forward := by intro _ _; rfl
   forward_backward := by intro _ _; rfl
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- Each two-square fiber has no duplicates. -/
 theorem twoSquareFiber_nodup (value : K)
@@ -955,18 +568,6 @@ theorem twoSquareFiber_nodup (value : K)
   let : DecidableEq K := presentation.eqDecidable
   unfold twoSquareFiber
   exact Filter.pairwise_filter _ presentation.scalarPairs_nodup
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- If minus one is nonsquare, the zero two-square fiber contains exactly one point. -/
 theorem
@@ -978,21 +579,10 @@ theorem
     (presentation.nonsplitZeroFiberBijection minusOneNoRoot)
     (presentation.twoSquareFiber_nodup 0)
     (Nodup.nodup_singleton (⟨0, 0⟩ : Pair K (1 : K)))
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- When `-1` has the displayed square root `root`, split coordinates give a constructive bijection from the two-square
 conic to the product hyperbola. -/
-def twoSquareProductBijection (value
+@[expose] def twoSquareProductBijection (value
   root : K) (rootSquare : root ^ 2 = -1) :
     ListBijection (presentation.twoSquareFiber value)
       (presentation.productFiber value) where
@@ -1024,17 +614,6 @@ def twoSquareProductBijection (value
     exact Coordinates.split_unsplit root
       (root_ne_zero presentation rootSquare)
         presentation.twoNonzero pair
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- A displayed square root of minus one identifies the two-square and product-fiber counts. -/
 theorem
@@ -1048,18 +627,6 @@ theorem
     (presentation.twoSquareProductBijection value root rootSquare)
     (presentation.twoSquareFiber_nodup value)
     (presentation.productFiber_nodup value)
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- If minus one is square, each nonzero two-square fiber has `q - 1` points. -/
 theorem
@@ -1071,21 +638,10 @@ theorem
   rw [presentation.twoSquareCount_eq_productFiber_length value root rootSquare,
     presentation.productFiber_length_of_ne_zero value valueNonzero,
     presentation.nonzeroScalars_length]
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- If `-1` is nonsquare, the rational circle parametrization plus its exceptional point is a complete constructive
 enumeration of `x²+y²=1`. -/
-def unitCircleParameterBijection
+@[expose] def unitCircleParameterBijection
     (minusOneNoRoot : ∀ root : K, root ^ 2 ≠ -1) :
     ListBijection (presentation.twoSquareFiber 1)
       presentation.circleParameters := by
@@ -1140,18 +696,6 @@ def unitCircleParameterBijection
               presentation.twoNonzero minusOneNoRoot value)]
             rw [Coordinates.circleParameter_inverse presentation.twoNonzero
               minusOneNoRoot value] }
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- If minus one is nonsquare, the unit two-square fiber has `q + 1` points. -/
 theorem
@@ -1168,21 +712,10 @@ theorem
         presentation.circleParameters_nodup
     _ = presentation.carrier.length + 1 :=
       presentation.circleParameters_length
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- Multiplication by a computed representation of a nonzero value transports the unit circle bijectively onto that
 value's two-square fiber. -/
-def unitCircleToNonzeroFiberBijection
+@[expose] def unitCircleToNonzeroFiberBijection
   (value : K) (valueNonzero : value ≠ 0) :
     ListBijection (presentation.twoSquareFiber 1)
       (presentation.twoSquareFiber value) where
@@ -1210,17 +743,6 @@ def unitCircleToNonzeroFiberBijection
     exact Coordinates.mul_divideMul value valueNonzero
       (presentation.representedPair value) pair
       (presentation.representedPair_quadrance value)
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- Every nonzero two-square fiber has the same count as the unit fiber. -/
 theorem twoSquareCount_eq_one_of_ne_zero
@@ -1231,18 +753,6 @@ theorem twoSquareCount_eq_one_of_ne_zero
     (presentation.unitCircleToNonzeroFiberBijection value valueNonzero)
     (presentation.twoSquareFiber_nodup 1)
     (presentation.twoSquareFiber_nodup value)).symm
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- If minus one is nonsquare, each nonzero two-square fiber has `q + 1` points. -/
 theorem
@@ -1252,18 +762,6 @@ theorem
     presentation.twoSquareCount value = presentation.carrier.length + 1 := by
   rw [presentation.twoSquareCount_eq_one_of_ne_zero value valueNonzero,
     presentation.twoSquareCount_one_of_minus_one_nonsquare minusOneNoRoot]
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- A nonsquare value has `q² + q` ternary representations when minus one is nonsquare. -/
 theorem
@@ -1285,18 +783,6 @@ theorem
         residual residualNonzero minusOneNoRoot)
   rw [rootCount, Nat.zero_mul, Nat.zero_add, partition] at sliced
   exact sliced.trans (by ring1)
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- A nonzero square has `q² - q` ternary representations when minus one is nonsquare. -/
 theorem
@@ -1333,35 +819,13 @@ theorem
       _ = (2 + presentation.squareNonrootCount value) *
           (2 + presentation.squareNonrootCount value) := by ring1
   exact nat_eq_sub_of_add_eq added
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- The zero product fiber, with the origin included only on the vertical axis and the horizontal axis restricted to
 nonzero first coordinates. -/
-def zeroProductPoints : List
+@[expose] def zeroProductPoints : List
   (Pair K (1 : K)) :=
   presentation.carrier.map (fun second => ⟨0, second⟩) ++
     presentation.nonzeroScalars.map (fun first => ⟨first, 0⟩)
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- The disjoint two-axis display consists exactly of pairs with zero coordinate product. -/
 theorem mem_zeroProductPoints_iff (pair
@@ -1405,20 +869,9 @@ theorem mem_zeroProductPoints_iff (pair
         apply Algebra.Quadratic.Pair.ext
         · rfl
         · exact secondZero.symm
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- The zero hyperbola fiber and its explicit two-axis display contain the same points. -/
-def zeroProductBijection :
+@[expose] def zeroProductBijection :
     ListBijection (presentation.productFiber 0)
       presentation.zeroProductPoints where
   forward := fun pair => pair
@@ -1433,17 +886,6 @@ def zeroProductBijection :
       ((presentation.mem_zeroProductPoints_iff pair).1 member)
   backward_forward := by intro _ _; rfl
   forward_backward := by intro _ _; rfl
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- The disjoint two-axis display has `q + (q - 1)` entries. -/
 theorem zeroProductPoints_length :
@@ -1452,17 +894,6 @@ theorem zeroProductPoints_length :
   unfold zeroProductPoints
   rw [Append.length_append, Map.length_map, Map.length_map,
     presentation.nonzeroScalars_length]
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- The disjoint two-axis display has no duplicates. -/
 theorem zeroProductPoints_nodup :
@@ -1489,17 +920,6 @@ theorem zeroProductPoints_nodup :
       rightFirst = right.re := congrArg Pair.re rightEqual
       _ = left.re := (congrArg Pair.re equal).symm
       _ = 0 := (congrArg Pair.re leftEqual).symm
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- The zero product fiber has `q + (q - 1)` points. -/
 theorem productFiber_zero_length :
@@ -1514,18 +934,6 @@ theorem productFiber_zero_length :
     _ = presentation.carrier.length +
         (presentation.carrier.length - 1) :=
       presentation.zeroProductPoints_length
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- If minus one is square, the zero two-square fiber has `q + (q - 1)` points. -/
 theorem
@@ -1535,18 +943,6 @@ theorem
       presentation.carrier.length + (presentation.carrier.length - 1) := by
   rw [presentation.twoSquareCount_eq_productFiber_length 0 root rootSquare,
     presentation.productFiber_zero_length]
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- A nonsquare value has `q² - q` ternary representations when minus one is square. -/
 theorem
@@ -1586,18 +982,6 @@ theorem
         rw [predecessor, ← zeroPartition]
         ring1
   exact nat_eq_sub_of_add_eq added
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- A nonzero square has `q² + q` ternary representations when minus one is square. -/
 theorem
@@ -1638,17 +1022,6 @@ theorem
   rw [rootCount, predecessor] at sliced
   rw [← partition] at sliced ⊢
   exact sliced.trans (by ring1)
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
 
 /-- The ternary null cone has exactly `q²` affine points in every displayed odd finite field, independently of the
 split/nonsplit binary regime. -/
@@ -1689,17 +1062,12 @@ theorem ternaryQuadranceSlicedCount_zero
       rw [rootCount, Nat.one_mul] at sliced
       rw [← partition] at sliced ⊢
       exact sliced.trans (by ring1)
-end
+
 end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
 
-end
-
-section
-@[expose] public section
 namespace Purelib.Geometry.Quadratic.Finite.Fibers.FiniteOddFieldPresentation
 
 variable {K : Type*} [ExplicitField K]
-section
 variable (presentation : FiniteOddFieldPresentation K)
 
 set_option genInjectivity false in
@@ -1742,22 +1110,36 @@ inductive TernaryQuadranceCountClassification
 
 constructive_injectivity TernaryQuadranceCountClassification
 
-end
+set_option genInjectivity false in
+/-- Constructive exhaustive classification of every binary affine quadric fiber. This is the square-status form of the
+usual `q mod 4` dichotomy. -/
+inductive TwoSquareCountClassification where
+  /-- A displayed root of minus one certifies `2q - 1` points at zero and `q - 1` at every nonzero binary fiber. -/ |
+    split (root : K) (rootSquare : root ^ 2 = -1)
+      (zeroCount : presentation.twoSquareCount 0 =
+        presentation.carrier.length + (presentation.carrier.length - 1))
+      (nonzeroCount : ∀ value : K, value ≠ 0 →
+        presentation.twoSquareCount value = presentation.carrier.length - 1)
+  /-- Nonsquareness of minus one certifies one point at zero and `q + 1` at every nonzero binary fiber. -/ | nonsplit
+    (minusOneNoRoot : ∀ root : K, root ^ 2 ≠ -1)
+      (zeroCount : presentation.twoSquareCount 0 = 1)
+      (nonzeroCount : ∀ value : K, value ≠ 0 →
+        presentation.twoSquareCount value = presentation.carrier.length + 1)
+
+constructive_injectivity
+  TwoSquareCountClassification
+
 end Purelib.Geometry.Quadratic.Finite.Fibers.FiniteOddFieldPresentation
 
-end
-
 section
-@[expose] public section
-
 open Purelib.Geometry.Quadratic.Finite.Fibers.FiniteOddFieldPresentation
 namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
+
 variable {K : Type*} [ExplicitField K]
-section
 variable (presentation : FiniteOddFieldPresentation K)
 
 /-- Compute the exact ternary-fiber regime from the displayed equality and square classifiers. -/
-def classifyTernaryQuadranceCount (value
+@[expose] def classifyTernaryQuadranceCount (value
   : K) :
     (TernaryQuadranceCountClassification presentation) value
       := by
@@ -1799,65 +1181,25 @@ def classifyTernaryQuadranceCount (value
                 (presentation.ternaryQuadranceSlicedCount_of_nonsplit_nonsquare
                   value minusOneNoRoot valueNoRoot)
 
-end
-end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-
-end
-
-section
-@[expose] public section
-namespace Purelib.Geometry.Quadratic.Finite.Fibers.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
-
-set_option genInjectivity false in
-/-- Constructive exhaustive classification of every binary affine quadric fiber. This is the square-status form of the
-usual `q mod 4` dichotomy. -/
-inductive TwoSquareCountClassification where
-  /-- A displayed root of minus one certifies `2q - 1` points at zero and `q - 1` at every nonzero binary fiber. -/ |
-    split (root : K) (rootSquare : root ^ 2 = -1)
-      (zeroCount : presentation.twoSquareCount 0 =
-        presentation.carrier.length + (presentation.carrier.length - 1))
-      (nonzeroCount : ∀ value : K, value ≠ 0 →
-        presentation.twoSquareCount value = presentation.carrier.length - 1)
-  /-- Nonsquareness of minus one certifies one point at zero and `q + 1` at every nonzero binary fiber. -/ | nonsplit
-    (minusOneNoRoot : ∀ root : K, root ^ 2 ≠ -1)
-      (zeroCount : presentation.twoSquareCount 0 = 1)
-      (nonzeroCount : ∀ value : K, value ≠ 0 →
-        presentation.twoSquareCount value = presentation.carrier.length + 1)
-
-constructive_injectivity
-  TwoSquareCountClassification
-
-end
-end Purelib.Geometry.Quadratic.Finite.Fibers.FiniteOddFieldPresentation
-
-end
-section
-@[expose] public section
-namespace Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
-variable {K : Type*} [ExplicitField K]
-section
-variable (presentation : FiniteOddFieldPresentation K)
-
 /-- Compute the binary-quadric count regime from the cached square table. -/
-def classifyTwoSquareCounts :
-    (Geometry.Quadratic.Finite.Fibers.FiniteOddFieldPresentation.TwoSquareCountClassification presentation) :=
+@[expose] def classifyTwoSquareCounts :
+    (TwoSquareCountClassification presentation) :=
   match presentation.classifyMinusOne with
   | SquareClassification.square root rootSquare =>
-      Geometry.Quadratic.Finite.Fibers.FiniteOddFieldPresentation.TwoSquareCountClassification.split root rootSquare
+      TwoSquareCountClassification.split root rootSquare
         (presentation.twoSquareCount_zero_of_minus_one_square root rootSquare)
         (fun value valueNonzero =>
           presentation.twoSquareCount_of_minus_one_square_of_ne_zero
             value root rootSquare valueNonzero)
   | SquareClassification.nonsquare minusOneNoRoot =>
-      Geometry.Quadratic.Finite.Fibers.FiniteOddFieldPresentation.TwoSquareCountClassification.nonsplit minusOneNoRoot
+      TwoSquareCountClassification.nonsplit minusOneNoRoot
         (presentation.twoSquareCount_zero_of_minus_one_nonsquare minusOneNoRoot)
         (fun value valueNonzero =>
           presentation.twoSquareCount_of_minus_one_nonsquare_of_ne_zero
             value valueNonzero minusOneNoRoot)
-end
+
 end Purelib.Algebra.Field.Finite.Odd.Presentation.FiniteOddFieldPresentation
+
+end
 
 end

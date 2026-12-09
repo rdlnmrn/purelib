@@ -1,4 +1,5 @@
 module
+public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic
 import Purelib.Algebra.Semiring.Normalization
 import Purelib.Polynomial.Dense.Gaussian.Reciprocal

@@ -2,6 +2,7 @@ module
 
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization.Endpoint
 public import Purelib.LinearAlgebra.PolynomialMatrix.Evaluation
+public import Purelib.LinearAlgebra.PolynomialMatrix.Determinant
 public import Purelib.Polynomial.Dense.Gaussian.Conjugate
 import Purelib.LinearAlgebra.Matrix.Pivot
 import Purelib.Data.Gaussian.Field
@@ -106,4 +107,21 @@ constructive_injectivity PieceCheck
     Diagonalization.EndpointPreparation (piece.eval t) (piece.eval_hermitian hermitian t) :=
   Diagonalization.prepareEndpoint (piece.eval t) (piece.eval_hermitian hermitian t)
 
+/-- The actual Laplace determinant polynomial of an original matrix piece. -/
+@[expose] def RawPiece.determinant {n : Nat} (piece : RawPiece n) :
+    Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial :=
+  Determinant.determinant n piece.entries
+
+/-- The determinant polynomial evaluates to the determinant of the same original matrix reading. -/
+theorem RawPiece.eval_determinant {n : Nat} (piece : RawPiece n) (t : Rational) :
+    piece.determinant.eval ⟨t, 0⟩ =
+      Purelib.LinearAlgebra.Matrix.Determinant.Laplace.scalarDeterminant n (piece.eval t) := by
+  unfold RawPiece.determinant
+  rw [Determinant.eval_determinant]
+  apply Purelib.LinearAlgebra.Matrix.Determinant.Laplace.scalarDeterminant_congr
+  intro row column
+  rw [SquareMatrix.matrixOfFn_apply, RawPiece.eval, PolynomialMatrix.Evaluation.evalMatrix_apply]
+
 end Purelib.LinearAlgebra.Matrix.Hermitian.Path
+
+end

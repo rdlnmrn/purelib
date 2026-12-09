@@ -24,6 +24,15 @@ open Purelib.Approximation
 open Purelib.Data.Rat
 
 set_option genInjectivity false in
+/-- Cached interval readback, process equation and overlap law for one side of a joint point request. -/
+structure JointReadingSide (process : BoundProcess) (sideState : process.State) (saved : Interval) where
+  /-- The cached point interval read from the joint state. -/ bound : Interval
+  /-- The interval is the original process readback of that side state. -/ bound_eq :
+    bound = process.bound sideState
+  /-- The saved point interval overlaps the actual joint interval. -/ overlap :
+    saved.Overlaps bound
+
+set_option genInjectivity false in
 /-- A retained joint point request for the original common numerical observation.
 
 The original reading retains both indexed parents and cached point requests.
@@ -38,16 +47,10 @@ structure JointReading {leftSource rightSource : Fraction.Rational → BoundProc
   /-- The actual state returned by the original joint scheduler. -/ state : equivalent.State
   /-- The state comes from the original positive joint request. -/ state_eq :
     state = equivalent.request equivalent.initial budget.tolerance budget.positive
-  /-- The cached left point interval read from that joint state. -/ leftBound : Purelib.Data.Rat.Interval
-  /-- The left interval is the original process readback of that state. -/ left_bound_eq :
-    leftBound = (leftSource reading.tag).bound (equivalent.leftState state)
-  /-- The cached right point interval read from that joint state. -/ rightBound : Purelib.Data.Rat.Interval
-  /-- The right interval is the original process readback of that state. -/ right_bound_eq :
-    rightBound = (rightSource reading.tag).bound (equivalent.rightState state)
-  /-- The saved left point interval overlaps the actual joint left interval. -/ left_overlap :
-    reading.leftPoint.reading.Overlaps leftBound
-  /-- The saved right point interval overlaps the actual joint right interval. -/ right_overlap :
-    reading.rightPoint.reading.Overlaps rightBound
+  /-- The cached left interval readback, process equation and overlap law. -/ leftSide :
+    JointReadingSide (leftSource reading.tag) (equivalent.leftState state) reading.leftPoint.reading
+  /-- The cached right interval readback, process equation and overlap law. -/ rightSide :
+    JointReadingSide (rightSource reading.tag) (equivalent.rightState state) reading.rightPoint.reading
 
 constructive_injectivity JointReading
 
@@ -63,14 +66,56 @@ constructive_injectivity JointReading
     equivalent := equivalent
     state := state
     state_eq := rfl
-    leftBound := (leftSource reading.tag).bound (equivalent.leftState state)
-    left_bound_eq := rfl
-    rightBound := (rightSource reading.tag).bound (equivalent.rightState state)
-    right_bound_eq := rfl
-    left_overlap := reading.leftPoint_overlaps leftCoherent (equivalent.leftState state)
-    right_overlap := reading.rightPoint_overlaps rightCoherent (equivalent.rightState state) }
+    leftSide :=
+      { bound := (leftSource reading.tag).bound (equivalent.leftState state)
+        bound_eq := rfl
+        overlap := reading.leftPoint_overlaps leftCoherent (equivalent.leftState state) }
+    rightSide :=
+      { bound := (rightSource reading.tag).bound (equivalent.rightState state)
+        bound_eq := rfl
+        overlap := reading.rightPoint_overlaps rightCoherent (equivalent.rightState state) } }
 
 namespace JointReading
+
+/-- The cached left point interval read from that joint state. -/
+abbrev leftBound {leftSource rightSource : Fraction.Rational → BoundProcess}
+    {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource}
+    {request budget : AccuracyRequest} (joint : JointReading left right request budget) : Interval :=
+  joint.leftSide.bound
+
+/-- The left interval is the original process readback of that state. -/
+theorem left_bound_eq {leftSource rightSource : Fraction.Rational → BoundProcess}
+    {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource}
+    {request budget : AccuracyRequest} (joint : JointReading left right request budget) :
+    joint.leftBound = (leftSource joint.reading.tag).bound (joint.equivalent.leftState joint.state) :=
+  joint.leftSide.bound_eq
+
+/-- The cached right point interval read from that joint state. -/
+abbrev rightBound {leftSource rightSource : Fraction.Rational → BoundProcess}
+    {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource}
+    {request budget : AccuracyRequest} (joint : JointReading left right request budget) : Interval :=
+  joint.rightSide.bound
+
+/-- The right interval is the original process readback of that state. -/
+theorem right_bound_eq {leftSource rightSource : Fraction.Rational → BoundProcess}
+    {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource}
+    {request budget : AccuracyRequest} (joint : JointReading left right request budget) :
+    joint.rightBound = (rightSource joint.reading.tag).bound (joint.equivalent.rightState joint.state) :=
+  joint.rightSide.bound_eq
+
+/-- The saved left point interval overlaps the actual joint left interval. -/
+theorem left_overlap {leftSource rightSource : Fraction.Rational → BoundProcess}
+    {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource}
+    {request budget : AccuracyRequest} (joint : JointReading left right request budget) :
+    joint.reading.leftPoint.reading.Overlaps joint.leftBound :=
+  joint.leftSide.overlap
+
+/-- The saved right point interval overlaps the actual joint right interval. -/
+theorem right_overlap {leftSource rightSource : Fraction.Rational → BoundProcess}
+    {left : NumericalFrontier leftSource} {right : NumericalFrontier rightSource}
+    {request budget : AccuracyRequest} (joint : JointReading left right request budget) :
+    joint.reading.rightPoint.reading.Overlaps joint.rightBound :=
+  joint.rightSide.overlap
 
 /-- The rational bridge witness in the original and joint left point intervals. -/
 @[expose] def leftWitness {leftSource rightSource : Fraction.Rational → BoundProcess}
@@ -188,7 +233,6 @@ theorem requestJointReadings_original_order {leftSource rightSource : Fraction.R
   change common.readings.map (jointForReading budget equivalent leftCoherent rightCoherent) =
     common.readings.attach.map ((jointForReading budget equivalent leftCoherent rightCoherent) ∘ Subtype.val)
   rw [← Purelib.Data.List.Map.map_map, Purelib.Data.List.attach_map_subtype_val]
-
 
 namespace JointReadings
 

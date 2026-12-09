@@ -3,10 +3,11 @@ module
 public import Purelib.Curves.Legendre.Periods.Jets.Variation.Sampling
 public import Purelib.Calculus.Jet.Quadratic.SquareRoot.Bounds
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
-public import Purelib.Calculus.Jet.Quadratic.Polynomial.Bounds
+import Purelib.Calculus.Jet.Quadratic.Polynomial.Bounds
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Polynomial.Dense.Gaussian.Basic
+import Purelib.Data.Gaussian.Norm.Reciprocal
 
 /-! # Fixed-box bounds on the original sampled inverse and cubic caches
 

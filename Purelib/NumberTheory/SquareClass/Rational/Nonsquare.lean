@@ -1,6 +1,7 @@
 module
 import Purelib.Data.Int.Arithmetic
 import Purelib.Data.Nat.Divisibility
+import Purelib.Data.Nat.Remainder
 import Purelib.Data.Nat.Remainder.Arithmetic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Basic

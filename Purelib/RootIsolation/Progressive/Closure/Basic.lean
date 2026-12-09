@@ -1,6 +1,6 @@
 module
-meta import Purelib.Elab.ConstructiveInjectivity
 
+meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Approximation.Gaussian.Name.Basic
 public import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Approximation.Gaussian.Sequence
@@ -25,31 +25,17 @@ import Purelib.Geometry.Rational.Box.Separation
 import Purelib.RootIsolation.Progressive.Chamber.Continuation
 import Purelib.RootIsolation.State.WindingOne.Basic
 
+/-! Effective algebraic-closure witnesses on progressive simple-root chambers. -/
+
+public section
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Gaussian
-
 open Purelib.Polynomial
-
 open Purelib.RootIsolation
 
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
 namespace Purelib.RootIsolation.Progressive.Closure.Basic
+
 open Purelib.Data.Gaussian
 
 set_option genInjectivity false in
@@ -95,7 +81,7 @@ open Purelib.Data.Rat.Bounds
 open Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table (CoefficientTable)
 
 /-- Iterated nested continuation states shrinking every owner's squared diagonal below `quarterRadius 1 n`. -/
-def RootContinuation.stateAt {initialTable : CoefficientTable}
+@[expose] def RootContinuation.stateAt {initialTable : CoefficientTable}
     (continuation : RootContinuation initialTable) : Nat → continuation.State
   | 0 => continuation.initial
   | n + 1 =>
@@ -130,7 +116,7 @@ theorem RootContinuation.stateAt_diagonalSq_lt {initialTable : CoefficientTable}
       (quarterRadius_pos (by decide : (0 : Fraction.Rational) < 1) (n + 1)))
 
 /-- Limit-free finite approximation sequence for one persistent root owner of a continuation. -/
-def RootContinuation.rootApproximationAt {initialTable : CoefficientTable}
+@[expose] def RootContinuation.rootApproximationAt {initialTable : CoefficientTable}
     (continuation : RootContinuation initialTable) (index : Fin initialTable.degree) :
     ApproximationData where
   sample n := (continuation.box (continuation.stateAt n) index).anchor
@@ -170,7 +156,7 @@ def RootContinuation.rootApproximationAt {initialTable : CoefficientTable}
         (continuation.box (continuation.stateAt n) index).contains_anchor)
 
 /-- Coherent productive CCL name for one persistent root owner of a continuation. -/
-def RootContinuation.coherentRootAt {initialTable : CoefficientTable}
+@[expose] def RootContinuation.coherentRootAt {initialTable : CoefficientTable}
     (continuation : RootContinuation initialTable) (index : Fin initialTable.degree) :
     CoherentNamed :=
   CoherentNamed.ofApproximation (continuation.rootApproximationAt index)
@@ -183,40 +169,22 @@ open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table (CoefficientTable)
 
 /-- Coherent degree-indexed root channels exposed by an effective algebraic closure. -/
-def EffectiveAlgebraicClosure.coherentRoots
+@[expose] def EffectiveAlgebraicClosure.coherentRoots
     {reference : CoefficientTable} {chamber : Progressive.Chamber.Basic.SimpleRootChamber reference}
     (closure : EffectiveAlgebraicClosure chamber) : Fin reference.degree → CoherentNamed :=
   fun index => closure.continuation.coherentRootAt index
 
 end Purelib.RootIsolation.Progressive.Closure.Basic
 
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
 namespace Purelib.RootIsolation.Progressive.Chamber.Basic.SimpleRootChamber
+
 open Purelib.Data.Gaussian
 
 /-- Effective algebraic closure for a monic progressive polynomial on a
 finitely certified simple-root chamber.  The construction performs only
 finite coefficient refinements, rational winding transport, bounded safe-cut
 searches, and exact rational Newton calculations. -/
-def effectiveAlgebraicClosure
+@[expose] def effectiveAlgebraicClosure
     {reference : Dense.Gaussian.Coefficient.Progressive.Table.CoefficientTable} (chamber :
       Progressive.Chamber.Basic.SimpleRootChamber reference) :
     Progressive.Closure.Basic.EffectiveAlgebraicClosure chamber where

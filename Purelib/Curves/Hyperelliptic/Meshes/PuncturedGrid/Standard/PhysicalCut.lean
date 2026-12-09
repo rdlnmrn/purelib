@@ -143,7 +143,7 @@ theorem a_faces_small (readings : BoundaryReadings.StandardBoundaryReadings
       lifted.mesh.triangulation.faces (CanonicalEdgeValues.edgeValuation lifted.mesh
       readings.triangles.values)
       row.coordinates.routes.a.correction) < target / 16 :=
-  readings.aFaceRequest.accurate readings.aFaces_later readings.triangles
+  readings.aSide.mesh.faceRequest.accurate readings.aSide.mesh.faces_later readings.triangles
 
 /-- The actual b-cycle signed-face correction meets its allocated sixteenth of the target. -/
 theorem b_faces_small (readings : BoundaryReadings.StandardBoundaryReadings
@@ -152,7 +152,7 @@ theorem b_faces_small (readings : BoundaryReadings.StandardBoundaryReadings
       lifted.mesh.triangulation.faces (CanonicalEdgeValues.edgeValuation lifted.mesh
       readings.triangles.values)
       row.coordinates.routes.b.correction) < target / 16 :=
-  readings.bFaceRequest.accurate readings.bFaces_later readings.triangles
+  readings.bSide.mesh.faceRequest.accurate readings.bSide.mesh.faces_later readings.triangles
 
 variable
   {raw : List (Handle.Basic.PivotIndices lifted.cutBoundaryWord.alphabet.count)}

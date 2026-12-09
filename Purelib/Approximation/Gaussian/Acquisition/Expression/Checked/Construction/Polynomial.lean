@@ -40,45 +40,31 @@ open Purelib.Data.Fin (Check)
 
 variable {arity : Nat}
 
+set_option genInjectivity false in
 /-- The actual original occurrence table, interpreted channels, sidecars and indexed normalization.
 
 The finite conjugation count authenticates each actual channel against its
 original unchanged leaf. Actual channels and sidecars are retained separately;
 no equality of independently supplied admissions follows from that equation.
 -/
-abbrev Polynomial (environment : Fin arity → Annotated) (channel : CoherentNamed) :=
-  (bindings : List (Basic.Binding environment)) × (depths : Fin bindings.length → Nat) ×
-    (channels : Fin bindings.length → CoherentNamed) ×
-      PLift (∀ index, channels index =
-        CoherentNamed.conjIterate (Basic.Binding.channels bindings index) (depths index)) ×
-        (_slots : Base.Slots bindings channels) × Normalized channels channel
+structure Polynomial (environment : Fin arity → Annotated) (channel : CoherentNamed) where
+  /-- The complete original occurrence table without rebuilding annotations. -/
+  bindings : List (Basic.Binding environment)
+  /-- The actual finite conjugation history of each original occurrence. -/
+  depths : Fin bindings.length → Nat
+  /-- Each actual retained interpreted channel at its unchanged original occurrence. -/
+  channels : Fin bindings.length → CoherentNamed
+  /-- Each actual interpreted channel is the original leaf's actual iterated conjugate. -/
+  channels_eq : ∀ index : Fin bindings.length, channels index =
+    CoherentNamed.conjIterate (Basic.Binding.channels bindings index) (depths index)
+  /-- The same original sidecar table, including absent and repeated actual interpreted owners. -/
+  slots : Base.Slots bindings channels
+  /-- The original coefficient, product and suffix caches at their actual retained interpreted channels. -/
+  normalized : Normalized channels channel
 
 namespace Polynomial
 
 variable {environment : Fin arity → Annotated} {channel : CoherentNamed}
-
-/-- Read the complete original occurrence table without rebuilding annotations. -/
-@[expose] def bindings (input : Polynomial environment channel) : List (Basic.Binding environment) := input.1
-
-/-- Read the actual finite conjugation history of each original occurrence. -/
-@[expose] def depths (input : Polynomial environment channel) : Fin input.bindings.length → Nat := input.2.1
-
-/-- Read each actual retained interpreted channel at its unchanged original occurrence. -/
-@[expose] def channels (input : Polynomial environment channel) :
-    Fin input.bindings.length → CoherentNamed := input.2.2.1
-
-/-- Each actual interpreted channel is the original leaf's actual iterated conjugate. -/
-theorem channels_eq (input : Polynomial environment channel) (index : Fin input.bindings.length) :
-    input.channels index =
-      CoherentNamed.conjIterate (Basic.Binding.channels input.bindings index) (input.depths index) :=
-  input.2.2.2.1.down index
-
-/-- Read the same original sidecar table, including absent and repeated actual interpreted owners. -/
-@[expose] def slots (input : Polynomial environment channel) :
-    Base.Slots input.bindings input.channels := input.2.2.2.2.1
-
-/-- Read the original coefficient, product and suffix caches at their actual retained interpreted channels. -/
-@[expose] def normalized (input : Polynomial environment channel) : Normalized input.channels channel := input.2.2.2.2.2
 
 /-- Read one actual original optional generator at its same bounded occurrence. -/
 @[expose] def generator (input : Polynomial environment channel) (index : Fin input.bindings.length) :
@@ -87,7 +73,7 @@ theorem channels_eq (input : Polynomial environment channel) (index : Fin input.
 /-- Retain an actual original normalization and its same original default-index sidecars. -/
 @[expose] def ofOriginal (bindings : List (Basic.Binding environment)) (slots : Base.Slots bindings)
     (normalized : Normalized (Basic.Binding.channels bindings) channel) : Polynomial environment channel :=
-  ⟨bindings, (fun _ => 0), Basic.Binding.channels bindings, ⟨fun _ => rfl⟩, slots, normalized⟩
+  ⟨bindings, (fun _ => 0), Basic.Binding.channels bindings, fun _ => rfl, slots, normalized⟩
 
 /-- Retain the original base polynomial or normalize its same stored compilation once on actual demand.
 
@@ -108,14 +94,14 @@ compilation, root isolation, reduction and Euclidean work are not repeated.
 /-- Negate the cached form while preserving the whole original input occurrence and admission tables. -/
 @[expose] def neg (input : Polynomial environment channel) : Polynomial environment (CoherentNamed.neg channel) :=
   let cached := input.normalized.prepareNeg
-  ⟨input.bindings, input.depths, input.channels, ⟨input.channels_eq⟩, input.slots,
+  ⟨input.bindings, input.depths, input.channels, input.channels_eq, input.slots,
     input.normalized.neg (some cached)⟩
 
 /-- Power the cached form while preserving the whole original input occurrence and admission tables. -/
 @[expose] def pow (input : Polynomial environment channel) (exponent : Nat) :
     Polynomial environment (Power.namedPower channel exponent) :=
   let cached := input.normalized.preparePow exponent
-  ⟨input.bindings, input.depths, input.channels, ⟨input.channels_eq⟩, input.slots,
+  ⟨input.bindings, input.depths, input.channels, input.channels_eq, input.slots,
     input.normalized.pow exponent (some cached)⟩
 
 /-- Conjugate the actual numerical input and each retained actual generator once.
@@ -133,7 +119,7 @@ iterated channels rather than replacing two conjugations by an original owner.
       (Basic.Binding.channels input.bindings index) (input.depths index + 1) := by
     intro index
     exact (cached.channels_eq index).trans (congrArg CoherentNamed.conj (input.channels_eq index))
-  exact ⟨input.bindings, (fun index => input.depths index + 1), cached.channels, ⟨origin⟩, slots,
+  exact ⟨input.bindings, (fun index => input.depths index + 1), cached.channels, origin, slots,
     input.normalized.conj cached⟩
 
 /-- Rebase actual cached coefficients through supplied operational channel relations and optional literal identities.
@@ -302,8 +288,8 @@ admissions or annihilators is inferred from equal original leaf channels.
   ⟨left.bindings ++ right.bindings,
     DependentProduct.appendFn left.bindings right.bindings left.depths right.depths,
     DependentProduct.appendFn left.bindings right.bindings left.channels right.channels,
-    ⟨append_origin left.bindings right.bindings left.depths right.depths left.channels right.channels
-      left.channels_eq right.channels_eq⟩,
+    append_origin left.bindings right.bindings left.depths right.depths left.channels right.channels
+      left.channels_eq right.channels_eq,
     DependentProduct.append (fun channel => Option (Algebraic.Sidecar channel)) left.bindings right.bindings
       left.channels right.channels left.slots right.slots, normalized⟩
 
@@ -365,23 +351,30 @@ theorem mul_slots {first second : CoherentNamed} (left : Polynomial environment 
 
 end Polynomial
 
+set_option genInjectivity false in
 /-- Retain the actual original selected-generator certificate at the unchanged denominator channel. -/
-abbrev GeneratorInverse (channel : CoherentNamed) :=
-  (size : Nat) × (bindings : Fin size → CoherentNamed) ×
-    (input : Normalized bindings channel) × Normalized.Inverse input
+structure GeneratorInverse (channel : CoherentNamed) where
+  /-- The finite arity of the original binding family. -/
+  size : Nat
+  /-- The original indexed binding channels. -/
+  bindings : Fin size → CoherentNamed
+  /-- The retained normalized polynomial at the unchanged denominator channel. -/
+  input : Normalized bindings channel
+  /-- The actual selected-generator inverse certificate for that normalization. -/
+  certificate : Normalized.Inverse input
 
 /-- Read the same actual numerical reciprocal output cached by the original selected-generator certificate. -/
 @[expose] def GeneratorInverse.output {channel : CoherentNamed} (cache : GeneratorInverse channel) : CoherentNamed :=
-  cache.2.2.2.output
+  cache.certificate.preparation.output
 
 /-- Read the same actual original denominator preparation from the retained unit-product certificate. -/
 @[expose] def GeneratorInverse.prepared {channel : CoherentNamed} (cache : GeneratorInverse channel) :
     Prepared channel :=
-  cache.2.2.2.prepared
+  cache.certificate.preparation.prepared
 
 /-- The demanded reciprocal preparation receipt is bound to this same actual original inverse certificate. -/
 abbrev GeneratorInverse.Reciprocal {channel : CoherentNamed} (cache : GeneratorInverse channel) :=
-  {receipt : cache.2.2.2.ReciprocalPreparation // receipt = cache.2.2.2.prepareReciprocal}
+  {receipt : cache.certificate.ReciprocalPreparation // receipt = cache.certificate.prepareReciprocal}
 
 namespace GeneratorInverse
 
@@ -397,7 +390,7 @@ abbrev Source (environment : Fin arity → Annotated) (cache : GeneratorInverse 
   (input : Polynomial environment channel) ×
     {certificate : Normalized.Inverse input.normalized //
       (⟨input.bindings.length, input.channels, input.normalized, certificate⟩ : GeneratorInverse channel) = cache ∧
-        input.generator certificate.index = some certificate.generator}
+        input.generator certificate.reduction.index = some certificate.reduction.generator}
 
 /-- Read the same complete original table, actual channels, sidecars and source normalization. -/
 @[expose] def Source.input {cache : GeneratorInverse channel} (source : Source environment cache) :
@@ -414,7 +407,8 @@ theorem Source.cache_eq {cache : GeneratorInverse channel} (source : Source envi
 
 /-- The selected original generator is the identical stored Sidecar at its actual bounded source occurrence. -/
 theorem Source.generator_eq {cache : GeneratorInverse channel} (source : Source environment cache) :
-    source.input.generator source.certificate.index = some source.certificate.generator := source.2.property.2
+    source.input.generator source.certificate.reduction.index = some source.certificate.reduction.generator :=
+  source.2.property.2
 
 /-- Construct the reciprocal polynomial from the same whole original selected-generator source view. -/
 @[expose] def Source.normalizeOutput {cache : GeneratorInverse channel} (source : Source environment cache) :
@@ -422,8 +416,8 @@ theorem Source.generator_eq {cache : GeneratorInverse channel} (source : Source 
   rcases source with ⟨input, certificate⟩
   let output := certificate.val.normalizeOutput
   have same := congrArg GeneratorInverse.output certificate.property.1
-  exact same ▸ (⟨input.bindings, input.depths, input.channels, ⟨input.channels_eq⟩, input.slots, output⟩ :
-    Polynomial environment certificate.val.output)
+  exact same ▸ (⟨input.bindings, input.depths, input.channels, input.channels_eq, input.slots, output⟩ :
+    Polynomial environment certificate.val.preparation.output)
 
 /-- A selected-generator cache with its actual original binding and admission view. -/
 abbrev Selected (environment : Fin arity → Annotated) (channel : CoherentNamed) :=
@@ -451,7 +445,7 @@ abbrev InverseCheck (input : Polynomial environment channel) := input.normalized
 
 /-- Retain a successful original inverse and the same actual source table without rebuilding either owner. -/
 @[expose] def ofInverse (input : Polynomial environment channel) (certificate : Normalized.Inverse input.normalized)
-    (selected : input.generator certificate.index = some certificate.generator) :
+    (selected : input.generator certificate.reduction.index = some certificate.reduction.generator) :
     GeneratorInverse.Selected environment channel :=
   ⟨⟨input.bindings.length, input.channels, input.normalized, certificate⟩, ⟨input, ⟨certificate, rfl, selected⟩⟩⟩
 
@@ -654,7 +648,7 @@ by denominator refinement and the original checked decision operation.
     Caches environment cache × Prepared cache.output :=
   let receipt := match cached.reciprocal with
     | some retained => retained
-    | none => ⟨cache.2.2.2.prepareReciprocal, rfl⟩
+    | none => ⟨cache.certificate.prepareReciprocal, rfl⟩
   ⟨cached.withReciprocal (some receipt), receipt.val.prepared⟩
 
 /-- Demanding a reciprocal retains the exact original source view. -/

@@ -23,7 +23,7 @@ import Purelib.Topology.Mesh.RetracingWords
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Topology.Surface.Sewing.SewingRetraction
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.StemArea
-import Purelib.Topology.Surface.Boundary.PolarizedWordArea
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
@@ -51,7 +51,7 @@ open Purelib.Topology.Mesh
 
 open Purelib.Topology.Polygon
 
-open Purelib.Topology.Surface.Boundary.PolarizedWordArea
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea
 
 open Purelib.Topology.Surface.Sewing
 
@@ -67,7 +67,7 @@ open Purelib.Curves.Hyperelliptic.Branches.Cuts (Ambient)
 open Purelib.Topology.Mesh.RetracingWords (wordArea)
 open Purelib.Topology.Polygon.Stokes (OrientedEdge PrimitivePoint edgeArea)
 open Purelib.Topology.Surface.Sewing.SewingRetraction (wordValue)
-open Purelib.Topology.Surface.Boundary.PolarizedWordArea.BilinearPolarization
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea.BilinearPolarization
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.BilinearIdentity.BilinearPolarization
 open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open _root_.Purelib.Polynomial.Geometry.Grid renaming ClearGrid -> Grid

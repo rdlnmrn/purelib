@@ -20,12 +20,12 @@ open Path.Branch.Mixed
 open Purelib.Integration.Partition renaming Interval → EndpointInterval
 
 variable {curve : RationalCurve} {source target : BranchAt curve} {parameter : Rational}
-variable (prepared : Turning.Prepared curve source.1 target.1)
+variable (prepared : Turning.Prepared curve source.time target.time)
 variable (whole : Path.Winding.Comparison prepared.edge parameter)
 variable (cell : Cell prepared.differential source target) (reverse : Cell.Reversal cell)
-variable (targetNonzero : curve.point target.1 ≠ 0)
-variable (strict : source.1 < target.1)
-variable (sourceInside : whole.interval.Contains source.1) (targetInside : whole.interval.Contains target.1)
+variable (targetNonzero : curve.point target.time ≠ 0)
+variable (strict : source.time < target.time)
+variable (sourceInside : whole.interval.Contains source.time) (targetInside : whole.interval.Contains target.time)
 
 /-- The original word retains the supplied cell and genuine reversal in order. -/
 def word :
@@ -40,9 +40,9 @@ inductive Occurrence where
 
 /-- The actual original physical endpoints in occurrence order. -/
 def intervals : Occurrence → EndpointInterval
-  | .first => ⟨source.1, target.1⟩
-  | .backward => ⟨target.1, source.1⟩
-  | .last => ⟨source.1, target.1⟩
+  | .first => ⟨source.time, target.time⟩
+  | .backward => ⟨target.time, source.time⟩
+  | .last => ⟨source.time, target.time⟩
 
 /-- Each entry reads its own retained original word occurrence once. -/
 def entries : ∀ item, Entry (prepared.edge.restrict
@@ -72,28 +72,28 @@ theorem crossings :
 /-- The first entry selects the clearance-backed original forward comparison. -/
 theorem forward_selected :
     entries prepared whole cell reverse targetNonzero strict sourceInside targetInside .first =
-      .forward (Path.Winding.Comparison.ofClearance (prepared.edge.restrict source.1 target.1)
+      .forward (Path.Winding.Comparison.ofClearance (prepared.edge.restrict source.time target.time)
         whole.traversal.positive strict (whole.retained_clearance.restrict ⟨sourceInside.1, targetInside.2⟩)) :=
   Cell.Oriented.restrictionEntry_forward prepared whole cell strict sourceInside targetInside
 
 /-- The middle entry selects the clearance-backed genuine descending reversal. -/
 theorem backward_selected :
     entries prepared whole cell reverse targetNonzero strict sourceInside targetInside .backward =
-      .descending (Path.Winding.Reversal.ofClearance (prepared.edge.restrict target.1 source.1)
+      .descending (Path.Winding.Reversal.ofClearance (prepared.edge.restrict target.time source.time)
         whole.traversal.positive strict (whole.retained_clearance.restrict ⟨sourceInside.1, targetInside.2⟩)) :=
   Cell.Oriented.restrictionEntry_backward prepared whole cell reverse strict targetInside sourceInside
 
 /-- Forward selection retains its supplied original map's initial endpoint. -/
 theorem forward_first :
     (Cell.Oriented.map (Cell.Oriented.forward cell)).eval (Purelib.Data.Gaussian.Cast.Path.ofCoordinate 0) =
-      Purelib.Data.Gaussian.Cast.Path.ofCoordinate (prepared.edge.restrict source.1 target.1).start :=
+      Purelib.Data.Gaussian.Cast.Path.ofCoordinate (prepared.edge.restrict source.time target.time).start :=
   Cell.Oriented.restrictionEntry_first prepared (Cell.Oriented.forward cell)
 
 /-- Backward selection retains the actual reversed map's final endpoint. -/
 theorem backward_last :
     (Cell.Oriented.map (Cell.Oriented.backward cell reverse)).eval
       (Purelib.Data.Gaussian.Cast.Path.ofCoordinate 1) =
-      Purelib.Data.Gaussian.Cast.Path.ofCoordinate (prepared.edge.restrict target.1 source.1).stop :=
+      Purelib.Data.Gaussian.Cast.Path.ofCoordinate (prepared.edge.restrict target.time source.time).stop :=
   Cell.Oriented.restrictionEntry_last prepared (Cell.Oriented.backward cell reverse)
 
 end TestPurelib.Approximation.Gaussian.Logarithm.OrientedRestriction

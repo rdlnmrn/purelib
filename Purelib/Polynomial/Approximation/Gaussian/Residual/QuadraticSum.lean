@@ -91,6 +91,22 @@ theorem identity (first second : Rational) (left right : Canonical) :
 end QuadraticSum
 
 set_option genInjectivity false in
+/-- One actual original quadratic residual together with its retained cofactor sample cache. -/
+structure QuadraticTerm {parameter : Rational} {channel : CoherentNamed}
+    (original : Residual (Power.Gaussian.rootPolynomial ⟨parameter, 0⟩ ⟨2, by decide⟩) channel)
+    (expectedCofactor : GeometricApproximation) where
+  /-- The actual retained quadratic residual and original sample cache. -/
+  residual : Residual (Power.Gaussian.rootPolynomial ⟨parameter, 0⟩ ⟨2, by decide⟩) channel
+  /-- The retained input is the supplied original record. -/
+  residual_eq : residual = original
+  /-- The same finite geometric cofactor program and computed magnitude bound. -/
+  cofactor : GeometricApproximation
+  /-- The retained cofactor consumes both original source caches. -/
+  cofactor_eq : cofactor = expectedCofactor
+
+constructive_injectivity QuadraticTerm
+
+set_option genInjectivity false in
 /-- Both actual original quadratic residuals with their unchanged sum channel and retained cofactor sample caches.
 
 The original two input records remain stored with their identities. Finite
@@ -100,33 +116,23 @@ sample program; no companion elimination or replacement root is constructed.
 structure QuadraticSum {firstParameter secondParameter : Rational} {firstChannel secondChannel : CoherentNamed}
     (originalFirst : Residual (Power.Gaussian.rootPolynomial ⟨firstParameter, 0⟩ ⟨2, by decide⟩) firstChannel)
     (originalSecond : Residual (Power.Gaussian.rootPolynomial ⟨secondParameter, 0⟩ ⟨2, by decide⟩) secondChannel) where
-  /-- The actual retained first quadratic residual and original sample cache. -/
-  first : Residual (Power.Gaussian.rootPolynomial ⟨firstParameter, 0⟩ ⟨2, by decide⟩) firstChannel
-  /-- The retained first input is the supplied original record. -/
-  first_eq : first = originalFirst
-  /-- The actual retained second quadratic residual and original sample cache. -/
-  second : Residual (Power.Gaussian.rootPolynomial ⟨secondParameter, 0⟩ ⟨2, by decide⟩) secondChannel
-  /-- The retained second input is the supplied original record. -/
-  second_eq : second = originalSecond
-  /-- The same finite geometric first cofactor program and computed magnitude bound. -/
-  firstCofactor : GeometricApproximation
-  /-- The retained first cofactor consumes both same original source caches. -/
-  firstCofactor_eq : firstCofactor = QuadraticSum.firstProgram firstParameter secondParameter first.source second.source
-  /-- The same finite geometric second cofactor program and computed magnitude bound. -/
-  secondCofactor : GeometricApproximation
-  /-- The retained second cofactor consumes both same original source caches. -/
-  secondCofactor_eq : secondCofactor =
-    QuadraticSum.secondProgram firstParameter secondParameter first.source second.source
+  /-- The retained first quadratic residual and its cofactor sample cache. -/
+  first : QuadraticTerm originalFirst
+    (QuadraticSum.firstProgram firstParameter secondParameter originalFirst.source originalSecond.source)
+  /-- The retained second quadratic residual and its cofactor sample cache. -/
+  second : QuadraticTerm originalSecond
+    (QuadraticSum.secondProgram firstParameter secondParameter originalFirst.source originalSecond.source)
   /-- The actual unchanged same-index original sum sample program. -/
   result : GeometricApproximation
   /-- The retained sum program reads both original samples at the same index. -/
-  result_eq : result = first.source.add second.source
+  result_eq : result = first.residual.source.add second.residual.source
   /-- The original numerical sum channel agrees with this same retained source program. -/
   equivalent : NamedEquivalent (CoherentNamed.add firstChannel secondChannel).name result.toApproximation.toNamed
   /-- The computed quartic residual scale from both original errors and same retained cofactor bounds. -/
   scale : Rational
   /-- The scale consumes the same original input scales and actual cofactor magnitude bounds. -/
-  scale_eq : scale = 2 * (firstCofactor.centerBound * first.scale + secondCofactor.centerBound * second.scale)
+  scale_eq : scale = 2 *
+    (first.cofactor.centerBound * first.residual.scale + second.cofactor.centerBound * second.residual.scale)
 
 constructive_injectivity QuadraticSum
 
@@ -147,15 +153,17 @@ variable {second : Residual (Power.Gaussian.rootPolynomial ⟨secondParameter, 0
   let equivalent := Geometric.Coherent.Comparison.add_agreesWith firstChannel secondChannel first.source second.source
     result first.equivalent second.equivalent (fun _ => rfl)
   let scale := 2 * (left.centerBound * first.scale + right.centerBound * second.scale)
-  ⟨first, rfl, second, rfl, left, rfl, right, rfl, result, rfl, equivalent, scale, rfl⟩
+  ⟨⟨first, rfl, left, rfl⟩, ⟨second, rfl, right, rfl⟩, result, rfl, equivalent, scale, rfl⟩
 
 /-- The retained cofactor and original input scales make the computed quartic allowance nonnegative. -/
 theorem scale_nonnegative (certificate : QuadraticSum first second) : 0 ≤ certificate.scale := by
   rewrite [certificate.scale_eq]
   exact Arithmetic.mul_nonneg_direct (by decide)
     (Arithmetic.add_le_add_direct
-      (Arithmetic.mul_nonneg_direct certificate.firstCofactor.centerBound_nonneg certificate.first.scale_nonnegative)
-      (Arithmetic.mul_nonneg_direct certificate.secondCofactor.centerBound_nonneg certificate.second.scale_nonnegative))
+      (Arithmetic.mul_nonneg_direct certificate.first.cofactor.centerBound_nonneg
+        certificate.first.residual.scale_nonnegative)
+      (Arithmetic.mul_nonneg_direct certificate.second.cofactor.centerBound_nonneg
+        certificate.second.residual.scale_nonnegative))
 
 /-- Every actual sum sample obeys the quartic residual allowance computed from both original quadratic errors. -/
 theorem bound (certificate : QuadraticSum first second) (index : Nat) :
@@ -163,30 +171,31 @@ theorem bound (certificate : QuadraticSum first second) (index : Nat) :
       quarterRadius certificate.scale index := by
   have identity : (polynomial firstParameter secondParameter).eval (certificate.result.sample index) =
       (Power.Gaussian.rootPolynomial ⟨firstParameter, 0⟩ ⟨2, by decide⟩).eval
-          (certificate.first.source.sample index) * certificate.firstCofactor.sample index +
+          (certificate.first.residual.source.sample index) * certificate.first.cofactor.sample index +
       (Power.Gaussian.rootPolynomial ⟨secondParameter, 0⟩ ⟨2, by decide⟩).eval
-          (certificate.second.source.sample index) * certificate.secondCofactor.sample index := by
-    rewrite [certificate.result_eq, certificate.firstCofactor_eq, certificate.secondCofactor_eq]
+          (certificate.second.residual.source.sample index) * certificate.second.cofactor.sample index := by
+    rewrite [certificate.result_eq, certificate.first.cofactor_eq, certificate.second.cofactor_eq,
+      certificate.first.residual_eq, certificate.second.residual_eq]
     exact identity firstParameter secondParameter _ _
   rewrite [identity]
   have sum := Purelib.Data.Gaussian.Norm.Bounds.normSq_add_le_two
     ((Power.Gaussian.rootPolynomial ⟨firstParameter, 0⟩ ⟨2, by decide⟩).eval
-      (certificate.first.source.sample index) * certificate.firstCofactor.sample index)
+      (certificate.first.residual.source.sample index) * certificate.first.cofactor.sample index)
     ((Power.Gaussian.rootPolynomial ⟨secondParameter, 0⟩ ⟨2, by decide⟩).eval
-      (certificate.second.source.sample index) * certificate.secondCofactor.sample index)
+      (certificate.second.residual.source.sample index) * certificate.second.cofactor.sample index)
   rewrite [Purelib.Data.Gaussian.Norm.Basic.normSq_mul, Purelib.Data.Gaussian.Norm.Basic.normSq_mul] at sum
-  have left := Arithmetic.mul_le_mul_of_nonneg_left_direct (certificate.firstCofactor.sample_bounded index)
+  have left := Arithmetic.mul_le_mul_of_nonneg_left_direct (certificate.first.cofactor.sample_bounded index)
     (Purelib.Data.Gaussian.Norm.Basic.normSq_nonneg
       ((Power.Gaussian.rootPolynomial ⟨firstParameter, 0⟩ ⟨2, by decide⟩).eval
-        (certificate.first.source.sample index)))
-  have right := Arithmetic.mul_le_mul_of_nonneg_left_direct (certificate.secondCofactor.sample_bounded index)
+        (certificate.first.residual.source.sample index)))
+  have right := Arithmetic.mul_le_mul_of_nonneg_left_direct (certificate.second.cofactor.sample_bounded index)
     (Purelib.Data.Gaussian.Norm.Basic.normSq_nonneg
       ((Power.Gaussian.rootPolynomial ⟨secondParameter, 0⟩ ⟨2, by decide⟩).eval
-        (certificate.second.source.sample index)))
+        (certificate.second.residual.source.sample index)))
   have leftResidual := Arithmetic.mul_le_mul_of_nonneg_right_direct
-    (certificate.first.bound index) certificate.firstCofactor.centerBound_nonneg
+    (certificate.first.residual.bound index) certificate.first.cofactor.centerBound_nonneg
   have rightResidual := Arithmetic.mul_le_mul_of_nonneg_right_direct
-    (certificate.second.bound index) certificate.secondCofactor.centerBound_nonneg
+    (certificate.second.residual.bound index) certificate.second.cofactor.centerBound_nonneg
   have paid := Arithmetic.mul_le_mul_of_nonneg_left_direct
     (Arithmetic.add_le_add_direct (left.trans leftResidual) (right.trans rightResidual))
     (by decide : (0 : Rational) ≤ 2)
@@ -205,7 +214,7 @@ theorem bound (certificate : QuadraticSum first second) (index : Nat) :
 /-- The same actual original sample caches are read by every retained sum residual sample. -/
 theorem residualCertificate_sample (certificate : QuadraticSum first second) (index : Nat) :
     certificate.residualCertificate.source.sample index =
-      certificate.first.source.sample index + certificate.second.source.sample index := by
+      certificate.first.residual.source.sample index + certificate.second.residual.source.sample index := by
   change certificate.result.sample index = _
   rewrite [certificate.result_eq]
   rfl

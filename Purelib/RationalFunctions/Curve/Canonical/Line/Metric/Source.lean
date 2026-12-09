@@ -3,6 +3,7 @@ module
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Metric
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Program
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
+public import Purelib.Data.Cached
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Polynomial.Ascending.Rational.Reciprocal
@@ -21,6 +22,7 @@ public section
 namespace Purelib.RationalFunctions.Curve.Canonical.Line
 
 open Purelib.Data renaming Vector → VectorData
+open Purelib.Data (Cached)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Data.Rat.Fraction (Rational)
@@ -44,52 +46,49 @@ open Radial
 
 namespace MetricSources
 
+set_option genInjectivity false in
 /-- An actual affine-interval expression retains its exact quotient caches, constructed program and completed head.
 
 The original endpoint and parameter values remain indices. The stored
 RationalSource keeps its real reciprocal, polynomial residual and finite
 contraction schedule; the final head is that same program's output.
 -/
-abbrev IntervalSource (first last : Canonical) (parameter initial terminal lower upper : Rational) :=
-  Σ expression : { value : RationalPolynomial // value = turningExpression first last parameter initial terminal },
-    Σ' bounds : RefinementProgram.RationalBounds expression.val lower upper
-        (((terminal - initial) * (first.re * last.im - first.im * last.re)) ^ 2),
-      Σ source : RefinementProgram.RationalSource expression.val lower upper
-          (((terminal - initial) * (first.re * last.im - first.im * last.re)) ^ 2) bounds,
-        { output : CoherentNamed // output = source.program.output }
+structure IntervalSource (first last : Canonical) (parameter initial terminal lower upper : Rational) where
+  /-- The same stored original affine coefficient table. -/
+  expression : RationalPolynomial
+  /-- The retained coefficient table belongs to the same original endpoints and oriented interval. -/
+  expression_original : expression = turningExpression first last parameter initial terminal
+  /-- The genuine rational denominator and numerator bounds on that expression. -/
+  bounds : RefinementProgram.RationalBounds expression lower upper
+    (((terminal - initial) * (first.re * last.im - first.im * last.re)) ^ 2)
+  /-- The retained rational source with its reciprocal, residual and contraction schedule. -/
+  rationalSource : RefinementProgram.RationalSource expression lower upper
+    (((terminal - initial) * (first.re * last.im - first.im * last.re)) ^ 2) bounds
+  /-- The same completed original output head. -/
+  head : CoherentNamed
+  /-- The stored head equals the output of the retained rational source program. -/
+  head_eq : head = rationalSource.program.output
 
 namespace IntervalSource
 
 variable {first last : Canonical} {parameter initial terminal lower upper : Rational}
 
-/-- Read the same stored original affine coefficient table. -/
-def expression (source : IntervalSource first last parameter initial terminal lower upper) : RationalPolynomial :=
-  source.1.val
-
 /-- Read the actual retained rational program without invoking its producer again. -/
 def program (source : IntervalSource first last parameter initial terminal lower upper) : RefinementProgram :=
-  source.2.2.1.program
-
-/-- Read the same completed original output head. -/
-def head (source : IntervalSource first last parameter initial terminal lower upper) : CoherentNamed :=
-  source.2.2.2.val
-
-/-- The retained coefficient table belongs to the same original endpoints and oriented interval. -/
-theorem expression_original (source : IntervalSource first last parameter initial terminal lower upper) :
-    source.expression = turningExpression first last parameter initial terminal := source.1.property
+  source.rationalSource.program
 
 /-- The complete stored output is the output of that exact retained program. -/
 theorem head_original (source : IntervalSource first last parameter initial terminal lower upper) :
-    source.head = source.program.output := source.2.2.2.property
+    source.head = source.program.output := source.head_eq
 
 /-- Genuine original rational bounds and the supplied curve differential admit the same retained turning source. -/
 theorem admitted (source : IntervalSource first last parameter initial terminal lower upper)
     (curve : RationalCurve) (original : curve = segment first last)
     (prepared : Prepared curve initial terminal) :
     source.program.Admits (prepared.turningCoefficient parameter) := by
-  apply source.2.2.1.admitted.congr
+  apply source.rationalSource.admitted.congr
   intro time start stop
-  have norm := (source.2.1.1).trans_le (source.2.1.2.2 time start stop).1
+  have norm := (source.bounds.1).trans_le (source.bounds.2.2 time start stop).1
   change 0 < Evaluation.scalarEval time source.expression.denominator at norm
   rewrite [turningExpression_norm curve first last original prepared parameter source.expression
     source.expression_original time] at norm
@@ -117,10 +116,10 @@ private def intervalSource (first last : Canonical)
     (((terminal - initial) * (first.re * last.im - first.im * last.re)) ^ 2) bounds reciprocal
     reciprocalOriginal scaled residual rfl rfl block blockOriginal program rfl
   let output := program.output
-  ⟨⟨expression, expressionOriginal⟩, bounds, source,
-    ⟨output, (congrArg RefinementProgram.output (RefinementProgram.RationalSource.ofCaches_program
+  ⟨expression, expressionOriginal, bounds, source, output,
+    (congrArg RefinementProgram.output (RefinementProgram.RationalSource.ofCaches_program
       expression lower upper _ bounds reciprocal reciprocalOriginal scaled residual rfl rfl block blockOriginal
-      program rfl)).symm⟩⟩
+      program rfl)).symm⟩
 
 /-- The original canonical side is L1-normalized on its entire actual closed unit interval. -/
 private theorem side_normalized (side : Quadrant) (time : Rational) (start : 0 ≤ time) (stop : time ≤ 1) :
@@ -226,6 +225,141 @@ private theorem canonical_norm_bounds {parameter : Rational} (source : Diamond.S
   rewrite [source.curves_eq side, source.floor_eq, source.ceiling_eq]
   exact Diamond.side_norm_bounds parameter source.positive side time start stop
 
+set_option genInjectivity false in
+/-- Positivity, coefficient realization, inverse identity and positive orientation of the Gram map. -/
+structure MapData (form : Gram Rational) (map inverse : Matrix2.Invertible Rational) : Prop where
+  /-- The original supplied Gram principal minors are positive. -/
+  positive : form.Positive
+  /-- The same supplied map has its original first-axis Gram coefficients. -/
+  map_original : map.matrix = ⟨form.matrix.a, form.matrix.b, 0, 1⟩
+  /-- The supplied inverse belongs to that same original map. -/
+  inverse_original : inverse = map.inverse
+  /-- The same original supplied map is positively oriented. -/
+  oriented : 0 < map.matrix.determinant
+
+set_option genInjectivity false in
+/-- Retained forward and inverse diamond vertices, curve readback, whole preparations and axis partitions. -/
+structure VertexPartitions (map inverse : Matrix2.Invertible Rational)
+    (curves : VectorData RationalCurve 4) where
+  /-- The retained actual image vertices. -/
+  vertices : VectorData Canonical 4
+  /-- Each image vertex belongs to the original map. -/
+  vertices_original : ∀ side, vertices side = Diamond.imageVertices map.matrix side
+  /-- The retained actual inverse-image vertices. -/
+  preimages : VectorData Canonical 4
+  /-- Each inverse vertex belongs to the same supplied inverse. -/
+  preimages_original : ∀ side, preimages side = Diamond.imageVertices inverse.matrix side
+  /-- The supplied actual curve has these same original adjacent endpoints. -/
+  curves_original : ∀ side, curves side = segment (vertices side) (vertices (Quadrant.next side))
+  /-- The original supplied whole image preparations. -/
+  whole : DependentVector (fun side => Prepared (curves side) 0 1)
+  /-- The original sorted image-side coordinate event partitions. -/
+  sourcePartitions : Diamond.PartitionBank vertices
+  /-- The independently computed inverse-image event partitions. -/
+  targetPartitions : Diamond.PartitionBank preimages
+
+set_option genInjectivity false in
+/-- Defining equations tying the shared Gram denominator bounds, reciprocal and contraction block to `form`. -/
+structure DenominatorScheduleLaws (form : Gram Rational) (lower upper reciprocal : Rational) (block : Nat) : Prop where
+  /-- The lower bound uses the same original Gram trace and quadrance. -/
+  lower_eq : lower = form.quadrance ⟨1, 0⟩ * form.quadranceLowerBound
+  /-- The upper bound belongs to the same original form. -/
+  upper_eq : upper = form.quadrance ⟨1, 0⟩ * form.quadranceUpperBound
+  /-- The reciprocal retains its exact original ceiling. -/
+  reciprocal_eq : reciprocal = upper⁻¹
+  /-- The schedule belongs to those same actual denominator bounds. -/
+  block_eq : block = Geometric.Contraction.block lower upper
+
+set_option genInjectivity false in
+/-- Shared Gram image denominator bounds, reciprocal ceiling and geometric contraction block. -/
+structure DenominatorSchedule (form : Gram Rational) where
+  /-- The shared genuine image denominator lower bound. -/
+  lower : Rational
+  /-- The shared genuine image denominator upper bound. -/
+  upper : Rational
+  /-- The one retained reciprocal of the image ceiling. -/
+  reciprocal : Rational
+  /-- The one retained image contraction block. -/
+  block : Nat
+  /-- Defining equations for the shared denominator bounds, reciprocal and contraction block. -/
+  laws : DenominatorScheduleLaws form lower upper reciprocal block
+
+set_option genInjectivity false in
+/-- Retained image-cell programs, whole-side interval sources and independently cut canonical cell sources. -/
+structure ProgramBanks (form : Gram Rational) (curves : VectorData RationalCurve 4)
+    (canonical : Diamond.Source form.determinant)
+    (vertices preimages : VectorData Canonical 4)
+    (sourcePartitions : Diamond.PartitionBank vertices)
+    (targetPartitions : Diamond.PartitionBank preimages)
+    (lower upper : Rational) where
+  /-- Each original image cell retains all actual quotient/program/preparation caches. -/
+  cells : DependentVector (fun side => CellPrograms (curves side) (vertices side)
+    (vertices (Quadrant.next side)) form.determinant (sourcePartitions.get side))
+  /-- The four genuinely constructed whole image quotient sources. -/
+  wholeSources : DependentVector (fun side => IntervalSource (vertices side) (vertices (Quadrant.next side))
+    form.determinant 0 1 lower upper)
+  /-- Canonical cells restrict the same original supplied whole preparations once. -/
+  canonicalPieces : Diamond.PreparationBank preimages targetPartitions canonical.curves
+  /-- Every independently cut canonical cell retains its actual coefficient source and head. -/
+  canonicalSources : DependentVector (fun side => DependentVector (fun entry : Fin (targetPartitions.get side).count =>
+    IntervalSource
+      ⟨(Quadrant.axis side).x, (Quadrant.axis side).y⟩
+      ⟨(Quadrant.axis (Quadrant.next side)).x, (Quadrant.axis (Quadrant.next side)).y⟩
+      form.determinant (cellAt (targetPartitions.get side) entry).lower
+      (cellAt (targetPartitions.get side) entry).upper canonical.floor canonical.ceiling))
+
+set_option genInjectivity false in
+/-- Retained forward midpoint quadrants, cell homographies, normalized homographies and radial floors. -/
+structure ForwardTables (form : Gram Rational) (curves : VectorData RationalCurve 4)
+    (vertices : VectorData Canonical 4) (sourcePartitions : Diamond.PartitionBank vertices)
+    (cells : DependentVector (fun side => CellPrograms (curves side) (vertices side)
+      (vertices (Quadrant.next side)) form.determinant (sourcePartitions.get side))) where
+  /-- The actual image-cell midpoint quadrants. -/
+  selected : Diamond.QuadrantBank vertices sourcePartitions
+  /-- Every retained quadrant is the original actual midpoint selection. -/
+  selected_original : Diamond.QuadrantReadback vertices sourcePartitions selected
+  /-- The actual image-cell parameter matrices read the original CellPrograms. -/
+  parameters : Diamond.ParameterBank vertices sourcePartitions
+  /-- Every retained image matrix has its actual original quadrant and endpoints. -/
+  parameters_original : Diamond.ParameterReadback vertices sourcePartitions selected parameters
+  /-- Actual unit-interval homographies are computed once from those same retained image matrices. -/
+  normalized : Diamond.ParameterBank vertices sourcePartitions
+  /-- Every normalized entry retains its exact original physical cell and cached matrix. -/
+  normalized_original : ∀ occurrence : Diamond.Occurrence vertices sourcePartitions,
+    (normalized.get occurrence.1) occurrence.2 =
+      Parameter.normalize ((parameters.get occurrence.1) occurrence.2)
+        (cellAt (sourcePartitions.get occurrence.1) occurrence.2).lower
+        (cellAt (sourcePartitions.get occurrence.1) occurrence.2).upper
+  /-- The floor table reads the same original denominator floors without recomputing them. -/
+  minima : Diamond.FloorBank vertices sourcePartitions
+  /-- Each floor entry is the same already retained source-cell floor. -/
+  minima_retained : ∀ occurrence : Diamond.Occurrence vertices sourcePartitions,
+    (minima.get occurrence.1) occurrence.2 = (cells.get occurrence.1).minimum occurrence.2
+
+set_option genInjectivity false in
+/-- Retained inverse-cell quadrant and homography tables together with the exhaustive occurrence pairing. -/
+structure InversePairing (form : Gram Rational) (map inverse : Matrix2.Invertible Rational)
+    (curves : VectorData RationalCurve 4) (mapData : MapData form map inverse)
+    (geometry : VertexPartitions map inverse curves)
+    (cells : DependentVector (fun side => CellPrograms (curves side) (geometry.vertices side)
+      (geometry.vertices (Quadrant.next side)) form.determinant (geometry.sourcePartitions.get side)))
+    (forward : ForwardTables form curves geometry.vertices geometry.sourcePartitions cells) where
+  /-- The independently retained inverse-cell quadrants. -/
+  backSelected : Diamond.QuadrantBank geometry.preimages geometry.targetPartitions
+  /-- Every inverse-cell quadrant is its actual original selection. -/
+  backSelected_original : Diamond.QuadrantReadback geometry.preimages geometry.targetPartitions backSelected
+  /-- The independently retained inverse-cell homographies. -/
+  backParameters : Diamond.ParameterBank geometry.preimages geometry.targetPartitions
+  /-- Every inverse parameter belongs to its actual original selected quadrant. -/
+  backParameters_original :
+    Diamond.ParameterReadback geometry.preimages geometry.targetPartitions backSelected backParameters
+  /-- The actual exhaustive original bounded-occurrence pairing derived from the retained tables. -/
+  pairing : Cached (Diamond.pairingOfTables map inverse mapData.inverse_original mapData.oriented
+    geometry.vertices geometry.preimages geometry.vertices_original geometry.preimages_original
+    geometry.sourcePartitions geometry.targetPartitions forward.selected forward.parameters
+    backSelected backParameters
+    forward.selected_original forward.parameters_original backSelected_original backParameters_original)
+
 end MetricSources
 
 set_option genInjectivity false in
@@ -238,85 +372,19 @@ No integral, output balance, scanner reading or winding is a field.
 -/
 structure MetricSources (form : Gram Rational) (map inverse : Matrix2.Invertible Rational)
     (curves : VectorData RationalCurve 4) (canonical : Diamond.Source form.determinant) where
-  /-- The original supplied Gram principal minors are positive. -/ positive : form.Positive
-  /-- The same supplied map has its original first-axis Gram coefficients. -/ map_original :
-    map.matrix = ⟨form.matrix.a, form.matrix.b, 0, 1⟩
-  /-- The supplied inverse belongs to that same original map. -/ inverse_original : inverse = map.inverse
-  /-- The retained actual image vertices. -/ vertices : VectorData Canonical 4
-  /-- Each image vertex belongs to the original map. -/ vertices_original :
-    ∀ side, vertices side = Diamond.imageVertices map.matrix side
-  /-- The retained actual inverse-image vertices. -/ preimages : VectorData Canonical 4
-  /-- Each inverse vertex belongs to the same supplied inverse. -/ preimages_original :
-    ∀ side, preimages side = Diamond.imageVertices inverse.matrix side
-  /-- The supplied actual curve has these same original adjacent endpoints. -/ curves_original :
-    ∀ side, curves side = segment (vertices side) (vertices (Quadrant.next side))
-  /-- The original supplied whole image preparations. -/ whole :
-    DependentVector (fun side => Prepared (curves side) 0 1)
-  /-- The original sorted image-side coordinate event partitions. -/ sourcePartitions : Diamond.PartitionBank vertices
-  /-- The independently computed inverse-image event partitions. -/ targetPartitions : Diamond.PartitionBank preimages
-  /-- The shared genuine image denominator lower bound. -/ lower : Rational
-  /-- The lower bound uses the same original Gram trace and quadrance. -/ lower_original :
-    lower = form.quadrance ⟨1, 0⟩ * form.quadranceLowerBound
-  /-- The shared genuine image denominator upper bound. -/ upper : Rational
-  /-- The upper bound belongs to the same original form. -/ upper_original :
-    upper = form.quadrance ⟨1, 0⟩ * form.quadranceUpperBound
-  /-- The one retained reciprocal of the image ceiling. -/ reciprocal : Rational
-  /-- The reciprocal retains its exact original ceiling. -/ reciprocal_original : reciprocal = upper⁻¹
-  /-- The one retained image contraction block. -/ block : Nat
-  /-- The schedule belongs to those same actual denominator bounds. -/ block_original :
-    block = Geometric.Contraction.block lower upper
-  /-- Each original image cell retains all actual quotient/program/preparation caches. -/ cells :
-    DependentVector (fun side => CellPrograms (curves side) (vertices side)
-      (vertices (Quadrant.next side)) form.determinant (sourcePartitions.get side))
-  /-- The four genuinely constructed whole image quotient sources. -/ wholeSources :
-    DependentVector (fun side => MetricSources.IntervalSource (vertices side) (vertices (Quadrant.next side))
-      form.determinant 0 1 lower upper)
-  /-- Canonical cells restrict the same original supplied whole preparations once. -/ canonicalPieces :
-    Diamond.PreparationBank preimages targetPartitions canonical.curves
-  /-- Every independently cut canonical cell retains its actual coefficient source and head. -/ canonicalSources :
-    DependentVector (fun side => DependentVector (fun entry : Fin (targetPartitions.get side).count =>
-      MetricSources.IntervalSource
-        ⟨(Quadrant.axis side).x, (Quadrant.axis side).y⟩
-        ⟨(Quadrant.axis (Quadrant.next side)).x, (Quadrant.axis (Quadrant.next side)).y⟩
-        form.determinant (cellAt (targetPartitions.get side) entry).lower
-        (cellAt (targetPartitions.get side) entry).upper canonical.floor canonical.ceiling))
-  /-- The actual image-cell midpoint quadrants. -/ selected : Diamond.QuadrantBank vertices sourcePartitions
-  /-- Every retained quadrant is the original actual midpoint selection. -/ selected_original :
-    Diamond.QuadrantReadback vertices sourcePartitions selected
-  /-- The actual image-cell parameter matrices read the original CellPrograms. -/ parameters :
-    Diamond.ParameterBank vertices sourcePartitions
-  /-- Every retained image matrix has its actual original quadrant and endpoints. -/ parameters_original :
-    Diamond.ParameterReadback vertices sourcePartitions selected parameters
-  /-- Actual unit-interval homographies are computed once from those same retained image matrices. -/ normalized :
-    Diamond.ParameterBank vertices sourcePartitions
-  /-- Every normalized entry retains its exact original physical cell and cached matrix. -/ normalized_original :
-    ∀ occurrence : Diamond.Occurrence vertices sourcePartitions,
-      (normalized.get occurrence.1) occurrence.2 =
-        Parameter.normalize ((parameters.get occurrence.1) occurrence.2)
-          (cellAt (sourcePartitions.get occurrence.1) occurrence.2).lower
-          (cellAt (sourcePartitions.get occurrence.1) occurrence.2).upper
-  /-- The floor table reads the same original denominator floors without recomputing them. -/ minima :
-    Diamond.FloorBank vertices sourcePartitions
-  /-- Each floor entry is the same already retained source-cell floor. -/ minima_retained :
-    ∀ occurrence : Diamond.Occurrence vertices sourcePartitions,
-      (minima.get occurrence.1) occurrence.2 = (cells.get occurrence.1).minimum occurrence.2
-  /-- The independently retained inverse-cell quadrants. -/ backSelected :
-    Diamond.QuadrantBank preimages targetPartitions
-  /-- Every inverse-cell quadrant is its actual original selection. -/ backSelected_original :
-    Diamond.QuadrantReadback preimages targetPartitions backSelected
-  /-- The independently retained inverse-cell homographies. -/ backParameters :
-    Diamond.ParameterBank preimages targetPartitions
-  /-- Every inverse parameter belongs to its actual original selected quadrant. -/ backParameters_original :
-    Diamond.ParameterReadback preimages targetPartitions backSelected backParameters
-  /-- The same original supplied map is positively oriented. -/ oriented : 0 < map.matrix.determinant
-  /-- The actual exhaustive original bounded-occurrence pairing. -/ pairing :
-    Purelib.Data.List.Bijection.ListBijection
-      (Diamond.occurrences vertices sourcePartitions) (Diamond.occurrences preimages targetPartitions)
-  /-- The pairing is derived from the same actual retained forward and inverse tables. -/ pairing_original :
-    pairing = Diamond.pairingOfTables map inverse inverse_original oriented vertices preimages
-      vertices_original preimages_original sourcePartitions targetPartitions selected parameters
-      backSelected backParameters
-      selected_original parameters_original backSelected_original backParameters_original
+  /-- Positivity, coefficient realization, inverse identity and positive orientation of the Gram map. -/
+  mapData : MetricSources.MapData form map inverse
+  /-- Retained image and inverse vertices, curve readback, whole preparations and axis partitions. -/
+  geometry : MetricSources.VertexPartitions map inverse curves
+  /-- Shared Gram image denominator bounds, reciprocal ceiling and contraction block. -/
+  schedule : MetricSources.DenominatorSchedule form
+  /-- Retained image-cell programs, whole-side interval sources and canonical cell sources. -/
+  banks : MetricSources.ProgramBanks form curves canonical geometry.vertices geometry.preimages
+    geometry.sourcePartitions geometry.targetPartitions schedule.lower schedule.upper
+  /-- Forward midpoint quadrants, cell homographies, normalized homographies and radial floors. -/
+  forward : MetricSources.ForwardTables form curves geometry.vertices geometry.sourcePartitions banks.cells
+  /-- Inverse-cell quadrants, inverse homographies and the exhaustive bounded-occurrence pairing. -/
+  inversePairing : MetricSources.InversePairing form map inverse curves mapData geometry banks.cells forward
 
 namespace MetricSources
 
@@ -433,15 +501,219 @@ def ofPrepared (form : Gram Rational) (positive : form.Positive)
   let pairing := Diamond.pairingOfTables map inverse inverseOriginal oriented vertices preimages
     (fun _ => rfl) (fun _ => rfl) sources targets selected parameters backSelected backParameters
     selectedOriginal parametersOriginal backSelectedOriginal backParametersOriginal
-  ⟨positive, mapOriginal, inverseOriginal, vertices, (fun _ => rfl), preimages, (fun _ => rfl),
-    curvesOriginal, whole, sources, targets, lower, rfl, upper, rfl, reciprocal, rfl, block, rfl,
-    cells, wholeSources, canonicalPieces, canonicalSources, selected, selectedOriginal,
-    parameters, parametersOriginal, normalized, normalizedOriginal, minima, minimaRetained,
-    backSelected, backSelectedOriginal,
-    backParameters, backParametersOriginal, oriented, pairing, rfl⟩
+  ⟨⟨positive, mapOriginal, inverseOriginal, oriented⟩,
+    ⟨vertices, (fun _ => rfl), preimages, (fun _ => rfl), curvesOriginal, whole, sources, targets⟩,
+    ⟨lower, upper, reciprocal, block, ⟨rfl, rfl, rfl, rfl⟩⟩,
+    ⟨cells, wholeSources, canonicalPieces, canonicalSources⟩,
+    ⟨selected, selectedOriginal, parameters, parametersOriginal, normalized, normalizedOriginal,
+      minima, minimaRetained⟩,
+    ⟨backSelected, backSelectedOriginal, backParameters, backParametersOriginal, ⟨pairing, rfl⟩⟩⟩
 
 variable {form : Gram Rational} {map inverse : Matrix2.Invertible Rational}
   {curves : VectorData RationalCurve 4} {canonical : Diamond.Source form.determinant}
+
+/-- The original supplied Gram principal minors are positive. -/
+theorem positive (source : MetricSources form map inverse curves canonical) : form.Positive :=
+  source.mapData.positive
+
+/-- The same supplied map has its original first-axis Gram coefficients. -/
+theorem map_original (source : MetricSources form map inverse curves canonical) :
+    map.matrix = ⟨form.matrix.a, form.matrix.b, 0, 1⟩ :=
+  source.mapData.map_original
+
+/-- The supplied inverse belongs to that same original map. -/
+theorem inverse_original (source : MetricSources form map inverse curves canonical) :
+    inverse = map.inverse :=
+  source.mapData.inverse_original
+
+/-- The same original supplied map is positively oriented. -/
+theorem oriented (source : MetricSources form map inverse curves canonical) :
+    0 < map.matrix.determinant :=
+  source.mapData.oriented
+
+/-- The retained actual image vertices. -/
+abbrev vertices (source : MetricSources form map inverse curves canonical) : VectorData Canonical 4 :=
+  source.geometry.vertices
+
+/-- Each image vertex belongs to the original map. -/
+theorem vertices_original (source : MetricSources form map inverse curves canonical) :
+    ∀ side, source.vertices side = Diamond.imageVertices map.matrix side :=
+  source.geometry.vertices_original
+
+/-- The retained actual inverse-image vertices. -/
+abbrev preimages (source : MetricSources form map inverse curves canonical) : VectorData Canonical 4 :=
+  source.geometry.preimages
+
+/-- Each inverse vertex belongs to the same supplied inverse. -/
+theorem preimages_original (source : MetricSources form map inverse curves canonical) :
+    ∀ side, source.preimages side = Diamond.imageVertices inverse.matrix side :=
+  source.geometry.preimages_original
+
+/-- The supplied actual curve has these same original adjacent endpoints. -/
+theorem curves_original (source : MetricSources form map inverse curves canonical) :
+    ∀ side, curves side = segment (source.vertices side) (source.vertices (Quadrant.next side)) :=
+  source.geometry.curves_original
+
+/-- The original supplied whole image preparations. -/
+abbrev whole (source : MetricSources form map inverse curves canonical) :
+    DependentVector (fun side => Prepared (curves side) 0 1) :=
+  source.geometry.whole
+
+/-- The original sorted image-side coordinate event partitions. -/
+abbrev sourcePartitions (source : MetricSources form map inverse curves canonical) :
+    Diamond.PartitionBank source.vertices :=
+  source.geometry.sourcePartitions
+
+/-- The independently computed inverse-image event partitions. -/
+abbrev targetPartitions (source : MetricSources form map inverse curves canonical) :
+    Diamond.PartitionBank source.preimages :=
+  source.geometry.targetPartitions
+
+/-- The shared genuine image denominator lower bound. -/
+abbrev lower (source : MetricSources form map inverse curves canonical) : Rational :=
+  source.schedule.lower
+
+/-- The lower bound uses the same original Gram trace and quadrance. -/
+theorem lower_original (source : MetricSources form map inverse curves canonical) :
+    source.lower = form.quadrance ⟨1, 0⟩ * form.quadranceLowerBound :=
+  source.schedule.laws.lower_eq
+
+/-- The shared genuine image denominator upper bound. -/
+abbrev upper (source : MetricSources form map inverse curves canonical) : Rational :=
+  source.schedule.upper
+
+/-- The upper bound belongs to the same original form. -/
+theorem upper_original (source : MetricSources form map inverse curves canonical) :
+    source.upper = form.quadrance ⟨1, 0⟩ * form.quadranceUpperBound :=
+  source.schedule.laws.upper_eq
+
+/-- The one retained reciprocal of the image ceiling. -/
+abbrev reciprocal (source : MetricSources form map inverse curves canonical) : Rational :=
+  source.schedule.reciprocal
+
+/-- The reciprocal retains its exact original ceiling. -/
+theorem reciprocal_original (source : MetricSources form map inverse curves canonical) :
+    source.reciprocal = source.upper⁻¹ :=
+  source.schedule.laws.reciprocal_eq
+
+/-- The one retained image contraction block. -/
+abbrev block (source : MetricSources form map inverse curves canonical) : Nat :=
+  source.schedule.block
+
+/-- The schedule belongs to those same actual denominator bounds. -/
+theorem block_original (source : MetricSources form map inverse curves canonical) :
+    source.block = Geometric.Contraction.block source.lower source.upper :=
+  source.schedule.laws.block_eq
+
+/-- Each original image cell retains all actual quotient/program/preparation caches. -/
+abbrev cells (source : MetricSources form map inverse curves canonical) :
+    DependentVector (fun side => CellPrograms (curves side) (source.vertices side)
+      (source.vertices (Quadrant.next side)) form.determinant (source.sourcePartitions.get side)) :=
+  source.banks.cells
+
+/-- The four genuinely constructed whole image quotient sources. -/
+abbrev wholeSources (source : MetricSources form map inverse curves canonical) :
+    DependentVector (fun side => MetricSources.IntervalSource (source.vertices side)
+      (source.vertices (Quadrant.next side)) form.determinant 0 1 source.lower source.upper) :=
+  source.banks.wholeSources
+
+/-- Canonical cells restrict the same original supplied whole preparations once. -/
+abbrev canonicalPieces (source : MetricSources form map inverse curves canonical) :
+    Diamond.PreparationBank source.preimages source.targetPartitions canonical.curves :=
+  source.banks.canonicalPieces
+
+/-- Every independently cut canonical cell retains its actual coefficient source and head. -/
+abbrev canonicalSources (source : MetricSources form map inverse curves canonical) :
+    DependentVector (fun side => DependentVector (fun entry : Fin (source.targetPartitions.get side).count =>
+      MetricSources.IntervalSource
+        ⟨(Quadrant.axis side).x, (Quadrant.axis side).y⟩
+        ⟨(Quadrant.axis (Quadrant.next side)).x, (Quadrant.axis (Quadrant.next side)).y⟩
+        form.determinant (cellAt (source.targetPartitions.get side) entry).lower
+        (cellAt (source.targetPartitions.get side) entry).upper canonical.floor canonical.ceiling)) :=
+  source.banks.canonicalSources
+
+/-- The actual image-cell midpoint quadrants. -/
+abbrev selected (source : MetricSources form map inverse curves canonical) :
+    Diamond.QuadrantBank source.vertices source.sourcePartitions :=
+  source.forward.selected
+
+/-- Every retained quadrant is the original actual midpoint selection. -/
+theorem selected_original (source : MetricSources form map inverse curves canonical) :
+    Diamond.QuadrantReadback source.vertices source.sourcePartitions source.selected :=
+  source.forward.selected_original
+
+/-- The actual image-cell parameter matrices read the original CellPrograms. -/
+abbrev parameters (source : MetricSources form map inverse curves canonical) :
+    Diamond.ParameterBank source.vertices source.sourcePartitions :=
+  source.forward.parameters
+
+/-- Every retained image matrix has its actual original quadrant and endpoints. -/
+theorem parameters_original (source : MetricSources form map inverse curves canonical) :
+    Diamond.ParameterReadback source.vertices source.sourcePartitions source.selected source.parameters :=
+  source.forward.parameters_original
+
+/-- Actual unit-interval homographies are computed once from those same retained image matrices. -/
+abbrev normalized (source : MetricSources form map inverse curves canonical) :
+    Diamond.ParameterBank source.vertices source.sourcePartitions :=
+  source.forward.normalized
+
+/-- Every normalized entry retains its exact original physical cell and cached matrix. -/
+theorem normalized_original (source : MetricSources form map inverse curves canonical) :
+    ∀ occurrence : Diamond.Occurrence source.vertices source.sourcePartitions,
+      (source.normalized.get occurrence.1) occurrence.2 =
+        Parameter.normalize ((source.parameters.get occurrence.1) occurrence.2)
+          (cellAt (source.sourcePartitions.get occurrence.1) occurrence.2).lower
+          (cellAt (source.sourcePartitions.get occurrence.1) occurrence.2).upper :=
+  source.forward.normalized_original
+
+/-- The floor table reads the same original denominator floors without recomputing them. -/
+abbrev minima (source : MetricSources form map inverse curves canonical) :
+    Diamond.FloorBank source.vertices source.sourcePartitions :=
+  source.forward.minima
+
+/-- Each floor entry is the same already retained source-cell floor. -/
+theorem minima_retained (source : MetricSources form map inverse curves canonical) :
+    ∀ occurrence : Diamond.Occurrence source.vertices source.sourcePartitions,
+      (source.minima.get occurrence.1) occurrence.2 = (source.cells.get occurrence.1).minimum occurrence.2 :=
+  source.forward.minima_retained
+
+/-- The independently retained inverse-cell quadrants. -/
+abbrev backSelected (source : MetricSources form map inverse curves canonical) :
+    Diamond.QuadrantBank source.preimages source.targetPartitions :=
+  source.inversePairing.backSelected
+
+/-- Every inverse-cell quadrant is its actual original selection. -/
+theorem backSelected_original (source : MetricSources form map inverse curves canonical) :
+    Diamond.QuadrantReadback source.preimages source.targetPartitions source.backSelected :=
+  source.inversePairing.backSelected_original
+
+/-- The independently retained inverse-cell homographies. -/
+abbrev backParameters (source : MetricSources form map inverse curves canonical) :
+    Diamond.ParameterBank source.preimages source.targetPartitions :=
+  source.inversePairing.backParameters
+
+/-- Every inverse parameter belongs to its actual original selected quadrant. -/
+theorem backParameters_original (source : MetricSources form map inverse curves canonical) :
+    Diamond.ParameterReadback source.preimages source.targetPartitions
+      source.backSelected source.backParameters :=
+  source.inversePairing.backParameters_original
+
+/-- The actual exhaustive original bounded-occurrence pairing. -/
+abbrev pairing (source : MetricSources form map inverse curves canonical) :
+    Purelib.Data.List.Bijection.ListBijection
+      (Diamond.occurrences source.vertices source.sourcePartitions)
+      (Diamond.occurrences source.preimages source.targetPartitions) :=
+  source.inversePairing.pairing.value
+
+/-- The pairing is derived from the same actual retained forward and inverse tables. -/
+theorem pairing_original (source : MetricSources form map inverse curves canonical) :
+    source.pairing = Diamond.pairingOfTables map inverse source.inverse_original source.oriented
+      source.vertices source.preimages source.vertices_original source.preimages_original
+      source.sourcePartitions source.targetPartitions source.selected source.parameters
+      source.backSelected source.backParameters
+      source.selected_original source.parameters_original
+      source.backSelected_original source.backParameters_original :=
+  source.inversePairing.pairing.eq
 
 /-- The retained image denominator floor is positive in its original Gram units. -/
 theorem lower_pos (source : MetricSources form map inverse curves canonical) : 0 < source.lower :=
@@ -607,10 +879,10 @@ theorem ofPrepared_cell (form : Gram Rational) (positive : form.Positive)
     (entry : Fin ((ofPrepared form positive map inverse mapOriginal inverseOriginal curves
       curvesOriginal whole canonical).sourcePartitions.get side).count) :
     let source := ofPrepared form positive map inverse mapOriginal inverseOriginal curves curvesOriginal whole canonical
-    ((source.cells.get side).get entry).1 =
+    ((source.cells.get side).get entry).physical =
       (whole.get side).restrict (cellAt (source.sourcePartitions.get side) entry).lower
         (cellAt (source.sourcePartitions.get side) entry).upper := by
-  dsimp only [ofPrepared]
+  dsimp only [ofPrepared, MetricSources.cells, MetricSources.sourcePartitions]
   rewrite [DependentVector.ofFn_get]
   apply CellPrograms.ofBounds_physical
 

@@ -28,23 +28,36 @@ open Purelib.Data.Rat
 open Purelib.Data.Gaussian.Coordinates
 open Fraction.Order
 
+set_option genInjectivity false in
 /-- An original anchor frame, its stored moving-root sides and radius, and the parameter interval they certify.
 
 The existing objects retain their original parameter and frame indices.
 The radius cache has its exact defining equality. Every parameter of the
 original proper unit window has squared displacement below that same
 stored radius squared, and the window contains the original collision. -/
-abbrev OwnerWindow {start finish : Gaussian} {segment : AxisSegment start finish} {slope reading : Coordinate}
-    (collision : ProjectionCollision segment slope reading) :=
-  Σ frame : Paths.Frame (segment.pointAt collision.val),
-    Σ sides : Paths.Frame.MovingSides frame,
-      Σ radius : {value : Coordinate // value = frame.displacementRadius sides},
-        {interval : Interval.Bounds //
-          0 ≤ interval.lower ∧ interval.lower < interval.upper ∧ interval.upper ≤ 1 ∧
-          interval.Contains collision.val ∧
-          ∀ parameter : Coordinate, interval.Contains parameter →
-            Gaussian.Norm.Basic.normSq (segment.pointAt parameter - segment.pointAt collision.val) < radius.val ^ 2}
-
+structure OwnerWindow {start finish : Gaussian} {segment : AxisSegment start finish} {slope reading : Coordinate}
+    (collision : ProjectionCollision segment slope reading) where
+  /-- Read the same retained original frame at the window's collision parameter. -/
+  frame : Paths.Frame (segment.pointAt collision.val)
+  /-- Read the original stored moving-root side vector indexed by that same retained frame. -/
+  sides : Paths.Frame.MovingSides frame
+  /-- Read the original cached displacement radius without recomputing its gap minimum. -/
+  radius : Coordinate
+  /-- The stored radius is exactly the displacement radius of the same original frame and side cache. -/
+  radius_eq : radius = frame.displacementRadius sides
+  /-- Read the same retained original rational parameter interval. -/
+  parameters : Interval.Bounds
+  /-- The lower endpoint of the retained parameter interval is nonnegative. -/
+  lower_nonneg : 0 ≤ parameters.lower
+  /-- The retained parameter interval is strictly proper. -/
+  lower_lt_upper : parameters.lower < parameters.upper
+  /-- The upper endpoint of the retained parameter interval is at most one. -/
+  upper_le_one : parameters.upper ≤ 1
+  /-- The retained original parameter interval contains that same collision parameter. -/
+  contains_collision : parameters.Contains collision.val
+  /-- Every original point in the retained parameter window pays the same cached root-derived squared radius. -/
+  normSq_lt : ∀ parameter : Coordinate, parameters.Contains parameter →
+    Gaussian.Norm.Basic.normSq (segment.pointAt parameter - segment.pointAt collision.val) < radius ^ 2
 
 namespace OwnerWindow
 
@@ -63,38 +76,11 @@ parameter window, including either original unit endpoint. -/
   have allowancePositive : 0 < radius ^ 2 := Arithmetic.exact_rational_sq_pos radiusPositive.ne'
   let unitBounds := And.intro collision.property.1 collision.property.2.1
   let parameters := segment.window collision.val (radius ^ 2) unitBounds allowancePositive
-  refine ⟨frame, sides, ⟨radius, rfl⟩, parameters, ?_⟩
   have bounds := segment.window_bounds collision.val (radius ^ 2) unitBounds allowancePositive
-  exact ⟨bounds.1, bounds.2.1, bounds.2.2,
+  exact ⟨frame, sides, radius, rfl, parameters, bounds.1, bounds.2.1, bounds.2.2,
     segment.window_contains_anchor collision.val (radius ^ 2) unitBounds allowancePositive,
     fun parameter inside => segment.window_normSq_lt collision.val (radius ^ 2)
       unitBounds allowancePositive parameter inside⟩
-
-
-/-- Read the same retained original frame at the window's collision parameter. -/
-@[expose] def frame {start finish : Gaussian} {segment : AxisSegment start finish} {slope reading : Coordinate}
-    {collision : ProjectionCollision segment slope reading} (window : OwnerWindow collision) :
-    Paths.Frame (segment.pointAt collision.val) := window.1
-
-/-- Read the original stored moving-root side vector indexed by that same retained frame. -/
-@[expose] def sides {start finish : Gaussian} {segment : AxisSegment start finish} {slope reading : Coordinate}
-    {collision : ProjectionCollision segment slope reading} (window : OwnerWindow collision) :
-    Paths.Frame.MovingSides window.frame := window.2.1
-
-/-- Read the original cached displacement radius without recomputing its gap minimum. -/
-@[expose] def radius {start finish : Gaussian} {segment : AxisSegment start finish} {slope reading : Coordinate}
-    {collision : ProjectionCollision segment slope reading} (window : OwnerWindow collision) : Coordinate :=
-  window.2.2.1.val
-
-/-- Read the same retained original rational parameter interval. -/
-@[expose] def parameters {start finish : Gaussian} {segment : AxisSegment start finish} {slope reading : Coordinate}
-    {collision : ProjectionCollision segment slope reading} (window : OwnerWindow collision) : Interval.Bounds :=
-  window.2.2.2.val
-
-/-- The stored radius is exactly the displacement radius of the same original frame and side cache. -/
-theorem radius_eq {start finish : Gaussian} {segment : AxisSegment start finish} {slope reading : Coordinate}
-    {collision : ProjectionCollision segment slope reading} (window : OwnerWindow collision) :
-    window.radius = window.frame.displacementRadius window.sides := window.2.2.1.property
 
 /-- The same retained original displacement radius is strictly positive. -/
 theorem radius_positive {start finish : Gaussian} {segment : AxisSegment start finish} {slope reading : Coordinate}
@@ -106,19 +92,7 @@ theorem radius_positive {start finish : Gaussian} {segment : AxisSegment start f
 theorem bounds {start finish : Gaussian} {segment : AxisSegment start finish} {slope reading : Coordinate}
     {collision : ProjectionCollision segment slope reading} (window : OwnerWindow collision) :
     0 ≤ window.parameters.lower ∧ window.parameters.lower < window.parameters.upper ∧ window.parameters.upper ≤ 1 :=
-  ⟨window.2.2.2.property.1, window.2.2.2.property.2.1, window.2.2.2.property.2.2.1⟩
-
-/-- The retained original parameter interval contains that same collision parameter. -/
-theorem contains_collision {start finish : Gaussian} {segment : AxisSegment start finish} {slope reading : Coordinate}
-    {collision : ProjectionCollision segment slope reading} (window : OwnerWindow collision) :
-    window.parameters.Contains collision.val := window.2.2.2.property.2.2.2.1
-
-/-- Every original point in the retained parameter window pays the same cached root-derived squared radius. -/
-theorem normSq_lt {start finish : Gaussian} {segment : AxisSegment start finish} {slope reading : Coordinate}
-    {collision : ProjectionCollision segment slope reading} (window : OwnerWindow collision)
-    (parameter : Coordinate) (inside : window.parameters.Contains parameter) :
-    Gaussian.Norm.Basic.normSq (segment.pointAt parameter - segment.pointAt collision.val) < window.radius ^ 2 :=
-  window.2.2.2.property.2.2.2.2 parameter inside
+  ⟨window.lower_nonneg, window.lower_lt_upper, window.upper_le_one⟩
 
 /-- Original frame-window preparation retains the complete same anchor frame. -/
 theorem ofFrame_frame {start finish : Gaussian} {segment : AxisSegment start finish} {slope reading : Coordinate}

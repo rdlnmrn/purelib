@@ -4,7 +4,6 @@ import Purelib.Curves.Hyperelliptic.Differentials.Basic
 
 public import Purelib.Riemann.Transport.PreparedDirectRefinementReplay
 public import Purelib.Riemann.Integration.PreparedSwitchedRefinements
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedDyadicRefinements
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Data.Rat.Fraction.Order.Basic

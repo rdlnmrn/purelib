@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Conjugate
-public import Purelib.Approximation.Gaussian.Division.Prepared.Product
+import Purelib.Approximation.Gaussian.Division.Prepared.Product
 import Purelib.Approximation.Gaussian.Division.Prepared.Equivalence
 import Purelib.Approximation.Gaussian.Division.Prepared.Rational
 import Purelib.Approximation.Gaussian.Name.Coherent.RealProjection

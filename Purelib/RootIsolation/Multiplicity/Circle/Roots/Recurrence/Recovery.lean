@@ -184,24 +184,24 @@ theorem read_scalar (observation : Observation request) (value : Canonical) :
 theorem coefficient_scalar (observation : Observation request) (column : Fin retained.recurrence.fullWord.length)
     (value : Canonical)
     (same : coefficients column = retained.prepared.separation.prepared.stages.embed value) :
-    observation.observed.coefficientValues column = value := by
-  rewrite [observation.observed.coefficientValues_eq, same]
+    observation.observed.readbacks.coefficientValues column = value := by
+  rewrite [observation.observed.readbacks.coefficientValues_eq, same]
   exact observation.read_scalar value
 
 /-- Each observed entry reads the same original full-basis combination at its chosen late index. -/
 theorem window_eq (observation : Observation request) (index : Fin retained.recurrence.fullWord.length) :
-    observation.observed.values index = observation.reading.read
+    observation.observed.readbacks.values index = observation.reading.read
       (LinearAlgebra.Matrix.Rectangular.apply
-        (retained.recurrence.basis.horizonFrom request.schedule.start retained.recurrence.fullWord.length)
+        (retained.recurrence.basis.horizonFrom request.schedule.window.start retained.recurrence.fullWord.length)
         coefficients index) := by
-  rewrite [observation.observed.values_eq, request.schedule.values_eq, request.schedule.matrix_eq]
+  rewrite [observation.observed.readbacks.values_eq, request.schedule.late.values_eq, request.schedule.late.matrix_eq]
   rfl
 
 /-- Every cached physical outside root is bounded by the same source-fixed common outside floor. -/
 theorem outside (observation : Observation request) (tag : Fin retained.prepared.bank.blocks.length)
     (selected : request.outside.selected tag = true) :
-    request.outside.commonFloor ≤ Norm.Basic.normSq (observation.observed.roots tag) := by
-  rewrite [observation.observed.roots_eq]
+    request.outside.commonFloor ≤ Norm.Basic.normSq (observation.observed.rootData.roots tag) := by
+  rewrite [observation.observed.rootData.roots_eq]
   have original := Reading.Bank.outside retained.prepared retained.owners observation.association tag
     (request.outside.outside tag selected)
   rewrite [← request.outside.floors_at] at original
@@ -220,9 +220,9 @@ abbrev Outcome (observation : Observation request) (column : Fin retained.recurr
 /-- Genuine physical coefficient evidence forces a concrete large entry of the same original complete late window. -/
 @[expose] def obstruction (observation : Observation request) (column : Fin retained.recurrence.fullWord.length)
     (selected : request.outside.selected (retained.recurrence.fullWord[column.val]'column.isLt) = true)
-    (coefficientBound : lower ≤ Norm.Basic.normSq (observation.observed.coefficientValues column)) :
+    (coefficientBound : lower ≤ Norm.Basic.normSq (observation.observed.readbacks.coefficientValues column)) :
     {index : Fin retained.recurrence.fullWord.length //
-      target < Norm.Basic.normSq (observation.observed.values index)} :=
+      target < Norm.Basic.normSq (observation.observed.readbacks.values index)} :=
   observation.observed.obstruction observation.gain_eq observation.outside observation.error_le
     column selected coefficientBound
 
@@ -239,7 +239,7 @@ coefficient readback; no faithfulness premise for formal coefficients is used.
     (same : coefficients column = retained.prepared.separation.prepared.stages.embed value)
     (threshold : lower = Norm.Basic.normSq value) :
     {index : Fin retained.recurrence.fullWord.length //
-      target < Norm.Basic.normSq (observation.observed.values index)} := by
+      target < Norm.Basic.normSq (observation.observed.readbacks.values index)} := by
   apply observation.obstruction column selected
   exact (threshold.trans (congrArg Norm.Basic.normSq (observation.coefficient_scalar column value same)).symm).le
 

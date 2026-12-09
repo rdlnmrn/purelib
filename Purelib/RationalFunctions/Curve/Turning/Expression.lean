@@ -964,8 +964,9 @@ theorem ofCaches_original
     ofCaches partials partialsOriginal real imaginary realDerivative imaginaryDerivative
       realOriginal imaginaryOriginal realDerivativeOriginal imaginaryDerivativeOriginal raw rawOriginal
       source scaled scaledOriginal observation =
-  ⟨partials, partialsOriginal, real, realOriginal, imaginary, imaginaryOriginal,
-    realDerivative, realDerivativeOriginal, imaginaryDerivative, imaginaryDerivativeOriginal,
+  ⟨partials, partialsOriginal,
+    ⟨real, imaginary, realDerivative, imaginaryDerivative,
+      ⟨realOriginal, imaginaryOriginal, realDerivativeOriginal, imaginaryDerivativeOriginal⟩⟩,
     raw, rawOriginal, source, scaled, scaledOriginal, observation⟩ :=
   Turn.Path.HornerSource.ofCaches_original partials partialsOriginal real imaginary realDerivative imaginaryDerivative
     realOriginal imaginaryOriginal realDerivativeOriginal imaginaryDerivativeOriginal raw rawOriginal
@@ -1025,7 +1026,7 @@ theorem prepare_original (prepared : Prepared curve start stop) (interval : Inte
       rfl rfl rfl rfl initial terminal floor positive normLower raw rfl
     let scaled := source.program.scale factor
     let observation := RefinementProgram.Observation.prepare scaled
-    ⟨partials, rfl, real, rfl, imaginary, rfl, realDerivative, rfl, imaginaryDerivative, rfl,
+    ⟨partials, rfl, ⟨real, imaginary, realDerivative, imaginaryDerivative, ⟨rfl, rfl, rfl, rfl⟩⟩,
       raw, rfl, source, scaled, rfl, observation⟩ := by
   cases cached with
   | none =>
@@ -1053,9 +1054,9 @@ theorem admitted (actual : HornerSource prepared interval floor factor)
     actual.program.Admits (fun time => factor * prepared.turningCoefficient 1 time) := by
   have original := prepared.turningExpression_affineSource_admitted_of_domain actual.partials actual.partials_eq
     actual.raw actual.raw_eq floor
-    (actual.real.value + actual.imaginary.value)
-    ((stop - start) ^ 2 * ((actual.real.value + actual.imaginary.value) *
-      (actual.realDerivative.value + actual.imaginaryDerivative.value)))
+    (actual.bounds.real.value + actual.bounds.imaginary.value)
+    ((stop - start) ^ 2 * ((actual.bounds.real.value + actual.bounds.imaginary.value) *
+      (actual.bounds.realDerivative.value + actual.bounds.imaginaryDerivative.value)))
     actual.source defined (positive := (by decide : (0 : Rational) < 1))
   have scaled := original.scale factor
   rewrite [← actual.program_original] at scaled

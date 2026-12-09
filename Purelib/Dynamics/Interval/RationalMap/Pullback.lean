@@ -2,8 +2,8 @@ module
 
 public import Purelib.Dynamics.Interval.EndpointCover
 public import Purelib.Dynamics.Interval.RationalMap.Iterate
-public import Purelib.Dynamics.Interval.RationalMap.IVT
-public import Purelib.RootIsolation.Real.TotalBank
+import Purelib.Dynamics.Interval.RationalMap.IVT
+import Purelib.RootIsolation.Real.TotalBank
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
 import Purelib.Approximation.Gaussian.Name.Coherent.RealProjection

@@ -18,9 +18,10 @@ import Purelib.Polynomial.Winding.Box.Product
 import Purelib.Polynomial.Dense.Gaussian.Power
 import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
 import Purelib.Data.Fin.Two
-import Purelib.Curves.Legendre.Paths.Frame
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
@@ -43,6 +44,7 @@ open Purelib.Geometry.Rational.Box
 
 open Purelib
 open Purelib.Data
+open Purelib.Data.Rat
 open Purelib.Algebra.Field
 open Purelib.Geometry.Rational
 open Purelib.Polynomial
@@ -122,26 +124,33 @@ nonvanishing and a separately constructed compatible unit-root reading.
 theorem polynomial_centered (site : Fin 2) (parameter point : Canonical) :
     (Paths.polynomial parameter).eval point =
       (coordinate site parameter point ^ 2 - smoothing site parameter) * (unitPolynomial site).eval point := by
-  rewrite [polynomial_eq_pair, Split.product_eq (criticalValue site) parameter point (by decide +kernel)]
+  rewrite [polynomial_eq_pair, Split.product_eq (criticalValue site) parameter point Basic.two_ne_zero]
   rfl
 
 /-- The negative half-gap recovers the original fixed root in the centered coordinate. -/
 theorem center_sub_halfGap (site : Fin 2) (parameter : Canonical) :
     center site parameter - halfGap site parameter = Paths.branchPoint parameter (fixedLabel site) :=
-  (Split.center_sub_halfGap _ _ (by decide +kernel)).trans (criticalValue_eq_branchPoint site parameter)
+  (Split.center_sub_halfGap _ _ Basic.two_ne_zero).trans (criticalValue_eq_branchPoint site parameter)
 
 /-- The positive half-gap recovers the same original moving root. -/
 theorem center_add_halfGap (site : Fin 2) (parameter : Canonical) :
     center site parameter + halfGap site parameter = Paths.branchPoint parameter 1 :=
-  (Split.center_add_halfGap _ _ (by decide +kernel)).trans (Paths.branchPoint_one parameter).symm
+  (Split.center_add_halfGap _ _ Basic.two_ne_zero).trans (Paths.branchPoint_one parameter).symm
 
-/-- A parameter different from the selected critical value has a nonzero computed smoothing parameter. -/
-theorem smoothing_ne_zero (site : Fin 2) {parameter : Canonical} (regular : parameter ≠ criticalValue site) :
-    smoothing site parameter ≠ 0 := by
-  have gap : halfGap site parameter ≠ 0 := Split.halfGap_ne_zero (by decide +kernel) regular.symm
-  unfold smoothing
-  rewrite [pow_two]
-  exact Field.mul_ne_zero_direct gap gap
+/-- The computed smoothing parameter is nonzero if and only if the parameter differs from the critical value. -/
+theorem smoothing_ne_zero (site : Fin 2) (parameter : Canonical) :
+    smoothing site parameter ≠ 0 ↔ parameter ≠ criticalValue site := by
+  constructor
+  · intro nonzero same
+    apply nonzero
+    unfold smoothing halfGap Split.halfGap
+    rw [same, show criticalValue site - criticalValue site = 0 by ring1]
+    decide +kernel
+  · intro regular
+    have gap : halfGap site parameter ≠ 0 := Split.halfGap_ne_zero Basic.two_ne_zero regular.symm
+    unfold smoothing
+    rewrite [pow_two]
+    exact Field.mul_ne_zero_direct gap gap
 
 /-- The computed half-width-one-half spatial square around the original collision coordinate. -/
 @[expose] def spatialBox (site : Fin 2) : Box :=
@@ -206,22 +215,29 @@ theorem parameter_ne_remaining (site : Fin 2) {parameter : Canonical}
   rewrite [unitPolynomial, Linear.Translated.translatedCoordinate_eval, equal]
   ring1
 
-/-- Construct the original regular Legendre frame on the computed collision-parameter patch.
+/-- The squared half-gap is a quarter of the squared parameter displacement. -/
+theorem halfGap_normSq_eq (site : Fin 2) (parameter : Canonical) :
+    Norm.Basic.normSq (halfGap site parameter) =
+      Norm.Basic.normSq (parameter - criticalValue site) / 4 := by
+  apply Rat.Fraction.Field.mul_right_cancel_of_ne (c := 4) (by decide +kernel)
+  have norm := congrArg Norm.Basic.normSq
+    (Polynomial.Quadratic.Split.halfGap_mul_two (criticalValue site) parameter (by decide +kernel))
+  change Norm.Basic.normSq (halfGap site parameter * 2) = Norm.Basic.normSq (parameter - criticalValue site) at norm
+  rewrite [Norm.Basic.normSq_mul, show Norm.Basic.normSq (2 : Canonical) = 4 by decide +kernel] at norm
+  exact norm.trans (Rat.Fraction.Field.div_mul_cancel_of_ne _ _ (by decide +kernel)).symm
 
-Intrinsic exclusion of the selected critical value and patch admission
-derive both original zero/one exclusions. The existing original frame
-constructor computes all three owners and their chart internally.
--/
-def frameOnPatch (site : Fin 2) (parameter : Canonical)
-    (regular : parameter ≠ criticalValue site) (inside : (parameterBox site).Contains parameter) :
-    Paths.Frame parameter := by
-  have other := parameter_ne_remaining site inside
-  by_cases zero : site = 0
-  · subst site
-    exact Paths.Frame.ofParameter parameter regular other
-  · have one := (Fin.Two.finTwo_cases site).resolve_left zero
-    subst site
-    exact Paths.Frame.ofParameter parameter other regular
+/-- Any squared bound on the parameter displacement gives a quarter as large a squared bound on the half-gap. -/
+theorem halfGap_normSq_le_div (site : Fin 2) (parameter : Canonical) {bound : Fraction.Rational}
+    (distance : Norm.Basic.normSq (parameter - criticalValue site) ≤ bound) :
+    Norm.Basic.normSq (halfGap site parameter) ≤ bound / 4 := by
+  rewrite [halfGap_normSq_eq]
+  exact Rat.Fraction.Order.Field.divide_mono distance (by decide +kernel)
+
+/-- The small collision patch gives the squared half-gap budget `1 / 256`. -/
+theorem halfGap_normSq_le (site : Fin 2) (parameter : Canonical)
+    (bound : Norm.Basic.normSq (parameter - criticalValue site) ≤ (1 / 64 : Fraction.Rational)) :
+    Norm.Basic.normSq (halfGap site parameter) ≤ 1 / 256 :=
+  (halfGap_normSq_le_div site parameter bound).trans_eq (by decide +kernel)
 
 /-- The original smoothing parameter is represented by a quarter-scaled square of the same translated parameter. -/
 @[expose] def smoothingPolynomial (site : Fin 2) : Paths.GaussianPolynomial :=
@@ -354,11 +370,11 @@ theorem spatialBox_enclosingRadius_le (site : Fin 2) :
   · subst site
     change max 0 (max (max (-((0 : Rat.Fraction.Rational) - 1 / 2)) (0 + 1 / 2))
       (max (-(0 - 1 / 2)) (0 + 1 / 2))) ≤ 3 / 2
-    decide
+    decide +kernel
   · subst site
     change max 0 (max (max (-((1 : Rat.Fraction.Rational) - 1 / 2)) (1 + 1 / 2))
       (max (-((0 : Rat.Fraction.Rational) - 1 / 2)) (0 + 1 / 2))) ≤ 3 / 2
-    decide
+    decide +kernel
 
 /-- Both original nodal spatial squares lie in the same coefficient-computed Legendre ambient square.
 
@@ -370,7 +386,9 @@ theorem spatialBox_refines_largeSquare (site : Fin 2) (parameter : Canonical) :
   have enclosed := spatialBox_enclosingRadius_le site
   exact (spatialBox site).refines_symmetric_of_enclosingRadius_le
     (RootRadius.denseLargeSquareRadius_pos (Paths.polynomial parameter)).le
-    (enclosed.trans ((by decide : (3 / 2 : Rat.Fraction.Rational) ≤ 4).trans
+    (enclosed.trans ((by decide +kernel : (3 / 2 : Rat.Fraction.Rational) ≤ 4).trans
       (Curves.Legendre.Polynomial.four_le_largeSquareRadius parameter)))
 
 end Purelib.Curves.Legendre.Degeneration
+
+end

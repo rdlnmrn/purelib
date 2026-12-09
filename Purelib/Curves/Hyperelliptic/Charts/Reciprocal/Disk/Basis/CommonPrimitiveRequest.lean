@@ -118,6 +118,32 @@ variable {minimum : Nat} {common :
   BasisCommonCover cover covers minimum}
 
 set_option genInjectivity false in
+/-- Specification equalities, positivity and paid area allowance for a common primitive request. -/
+structure CommonPrimitiveRequestLaws (regular : RegularBounds.Data cap)
+    (common : BasisCommonCover cover covers minimum) (allowance : Coordinate) (floor : Nat)
+    (slope weight tolerance : Coordinate)
+    (plans : CommonPrimitivePlans regular tolerance floor common.intervals)
+    (stage : Nat) : Prop where
+  /-- The retained slope is exactly the original source-cover primitive bound. -/
+  slope_eq : slope = BasisSourceCovers.primitiveSlope covers
+  /-- The cached weight is exactly the original quadratic and fourth-power interval-count expression. -/
+  weight_eq :
+    weight = 2 * (common.intervals.length : Coordinate)^2 * (144 * slope + 160) +
+      64 * (common.intervals.length : Coordinate)^4 * (slope + 1)
+  /-- The tolerance is the smaller of one and the weighted allowance for the requested squared error. -/
+  tolerance_eq : tolerance = min 1 (Weighted.allowance (allowance^2) weight)
+  /-- The retained common tolerance is strictly positive. -/
+  positive : 0 < tolerance
+  /-- The full original interval perturbation expression is bounded by the requested squared allowance. -/
+  paid :
+    2 * (common.intervals.length : Coordinate)^2 * tolerance *
+        (144 * BasisSourceCovers.primitiveSlope covers + 160 * tolerance) +
+      64 * (common.intervals.length : Coordinate)^4 * tolerance *
+        (BasisSourceCovers.primitiveSlope covers + tolerance) ≤ allowance^2
+  /-- The retained request stage equals the actual original plan stage. -/
+  index_eq : stage = plans.stage
+
+set_option genInjectivity false in
 /-- A paid common-interval primitive schedule controlling the complete original source/pullback area discrepancy.
 
 The shared slope, interval count and squared allowance fix one tolerance before the original chart and source reading
@@ -125,27 +151,18 @@ stages are chosen. -/
 structure CommonPrimitiveRequest (regular : RegularBounds.Data cap)
     (common : BasisCommonCover cover covers minimum) (allowance : Coordinate) (floor :
       Nat) where
-  /-- The cached primitive slope bound of the original basis source covers. -/ slope : Coordinate
-  /-- The retained slope is exactly the original source-cover primitive bound. -/ slope_eq : slope =
-    BasisSourceCovers.primitiveSlope covers
-  /-- The cached complete interval-count and slope area perturbation weight. -/ weight :
-    Coordinate
-  /-- The cached weight is exactly the original quadratic and fourth-power interval-count expression. -/ weight_eq :
-    weight = 2 * (common.intervals.length : Coordinate)^2 * (144 * slope + 160) +
-    64 * (common.intervals.length : Coordinate)^4 * (slope + 1)
-  /-- The retained common primitive-reading tolerance. -/ tolerance : Coordinate
-  /-- The tolerance is the smaller of one and the weighted allowance for the requested squared error. -/ tolerance_eq :
-    tolerance = min 1 (Weighted.allowance (allowance^2) weight)
-  /-- The retained common tolerance is strictly positive. -/ positive : 0 < tolerance
-  /-- The full original interval perturbation expression is bounded by the requested squared allowance. -/ paid : 2 *
-    (common.intervals.length : Coordinate)^2 * tolerance *
-      (144 * BasisSourceCovers.primitiveSlope covers + 160 * tolerance) +
-    64 * (common.intervals.length : Coordinate)^4 * tolerance * (BasisSourceCovers.primitiveSlope
-      covers + tolerance) ≤ allowance^2
-  /-- All original common-interval chart and source plans at the retained tolerance and floor. -/ plans :
-    CommonPrimitivePlans regular tolerance floor common.intervals
-  /-- The cached stage paying the original complete plan bank. -/ index : Nat
-  /-- The retained request stage equals the actual original plan stage. -/ index_eq : index = plans.stage
+  /-- The cached primitive slope bound of the original basis source covers. -/
+  slope : Coordinate
+  /-- The cached complete interval-count and slope area perturbation weight. -/
+  weight : Coordinate
+  /-- The retained common primitive-reading tolerance. -/
+  tolerance : Coordinate
+  /-- All original common-interval chart and source plans at the retained tolerance and floor. -/
+  plans : CommonPrimitivePlans regular tolerance floor common.intervals
+  /-- The cached stage paying the original complete plan bank. -/
+  index : Nat
+  /-- Specification equalities, positivity and paid area allowance for the request. -/
+  laws : CommonPrimitiveRequestLaws regular common allowance floor slope weight tolerance plans index
 
 constructive_injectivity CommonPrimitiveRequest
 
@@ -193,9 +210,27 @@ certify the full area allowance. -/
       _) weightNonnegative).trans
       (Weighted.mul_allowance_le squarePositive.le weightNonnegative)
   let plans := CommonPrimitivePlans.build regular tolerance tolerancePositive floor common.intervals
-  refine ⟨slope, rfl, weight, rfl, tolerance, rfl, tolerancePositive, ?_, plans, plans.stage, rfl⟩
-  exact estimate.trans ((show firstWeight * tolerance * (144 * slope + 160) + lastWeight * tolerance * (slope + 1) =
-    weight * tolerance by ring1).trans_le paid)
+  have totalPaid :
+      2 * (common.intervals.length : Coordinate)^2 * tolerance *
+          (144 * BasisSourceCovers.primitiveSlope covers + 160 * tolerance) +
+        64 * (common.intervals.length : Coordinate)^4 * tolerance *
+          (BasisSourceCovers.primitiveSlope covers + tolerance) ≤ allowance^2 :=
+    estimate.trans ((show firstWeight * tolerance * (144 * slope + 160) +
+      lastWeight * tolerance * (slope + 1) = weight * tolerance by ring1).trans_le paid)
+  exact
+    { slope
+      weight
+      tolerance
+      plans
+      index := plans.stage
+      laws := by
+        exact
+          { slope_eq := rfl
+            weight_eq := rfl
+            tolerance_eq := rfl
+            positive := tolerancePositive
+            paid := totalPaid
+            index_eq := rfl } }
 
 variable {allowance : Coordinate} {polynomials :
   RegularBasisPolynomials cap index box}
@@ -205,6 +240,40 @@ variable {allowance : Coordinate} {polynomials :
     BasisSourceLocations.SampleBank covers
     index}
   {coefficients : GaussianVector genus} {depth : Nat}
+
+/-- The retained slope is exactly the original source-cover primitive bound. -/
+theorem slope_eq (request : CommonPrimitiveRequest regular common allowance floor) :
+    request.slope = BasisSourceCovers.primitiveSlope covers :=
+  request.laws.slope_eq
+
+/-- The cached weight is exactly the original quadratic and fourth-power interval-count expression. -/
+theorem weight_eq (request : CommonPrimitiveRequest regular common allowance floor) :
+    request.weight = 2 * (common.intervals.length : Coordinate)^2 * (144 * request.slope + 160) +
+      64 * (common.intervals.length : Coordinate)^4 * (request.slope + 1) :=
+  request.laws.weight_eq
+
+/-- The tolerance is the smaller of one and the weighted allowance for the requested squared error. -/
+theorem tolerance_eq (request : CommonPrimitiveRequest regular common allowance floor) :
+    request.tolerance = min 1 (Weighted.allowance (allowance^2) request.weight) :=
+  request.laws.tolerance_eq
+
+/-- The retained common tolerance is strictly positive. -/
+theorem positive (request : CommonPrimitiveRequest regular common allowance floor) :
+    0 < request.tolerance :=
+  request.laws.positive
+
+/-- The full original interval perturbation expression is bounded by the requested squared allowance. -/
+theorem paid (request : CommonPrimitiveRequest regular common allowance floor) :
+    2 * (common.intervals.length : Coordinate)^2 * request.tolerance *
+        (144 * BasisSourceCovers.primitiveSlope covers + 160 * request.tolerance) +
+      64 * (common.intervals.length : Coordinate)^4 * request.tolerance *
+        (BasisSourceCovers.primitiveSlope covers + request.tolerance) ≤ allowance^2 :=
+  request.laws.paid
+
+/-- The retained request stage equals the actual original plan stage. -/
+theorem index_eq (request : CommonPrimitiveRequest regular common allowance floor) :
+    request.index = request.plans.stage :=
+  request.laws.index_eq
 
 /-- The original requested numerical floor is no greater than the retained request stage. -/
 theorem floor_le (request :

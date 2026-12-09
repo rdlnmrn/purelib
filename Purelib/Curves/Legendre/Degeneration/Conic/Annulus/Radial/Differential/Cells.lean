@@ -17,7 +17,7 @@ public import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Reque
 public import Purelib.Riemann.Normalization.InverseRootPrimitive
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport
 public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling.Admission
-public import Purelib.Integration.Polynomial.Gaussian.Cell.Constant
+import Purelib.Integration.Polynomial.Gaussian.Cell.Constant
 public import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Rat.Interval.Radius
 import Purelib.Data.Rat.Fraction.Order
@@ -26,6 +26,7 @@ import Purelib.Approximation.Gaussian.Equivalence.Observation
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Ordinate
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Paid original odd-power cells on the retained regular parallel chart
@@ -581,33 +582,40 @@ theorem comparison_bound_le (model : Model data source accuracy)
       (by decide +kernel : (0 : Fraction.Rational) ≤ 16))
     (Fraction.Order.Basic.le_refl _)).trans_eq (by unfold comparisonAllowance; ring1)
 
-/-- The exact original root, shared reading and comparison Sigma of a paid scalar coefficient request.
+set_option genInjectivity false in
+/-- The exact original root, shared reading and comparison of a paid scalar coefficient request.
 
-This ordinary named type retains the complete original indices, numerical
-caches, factory equations and both payment guarantees. It adds no record or
-alternative result; the name keeps dependent source-parent applications
-compact until a client reads an actual retained component.
+This nominal structure retains the complete original indices, numerical
+caches, factory equations and both payment guarantees.
 -/
-@[expose] def CoefficientRequest (model : Model data source accuracy)
+structure CoefficientRequest (model : Model data source accuracy)
     (sameModel : inverse = patch.base.refine stage)
-    (common : PrimitiveModel patch stage numerator pairCount) : Type 1 :=
-  Σ root : {actual : ContinuedNeighborhood.Point.PrimitiveRoot sample stage accuracy.tolerance //
-      actual = ContinuedNeighborhood.Point.selectPrimitiveRoot sample stage accuracy.tolerance accuracy.positive},
-    Σ shared : {actual : PrimitiveReading sample stage inverse powers //
-      actual = root.val.readModel inverse sameModel powers},
-    {actual : Equivalence.Observation.Comparison model.rootReading shared.val.rootReading accuracy.tolerance //
-      actual.bound ≤ model.comparisonAllowance ∧
-      let floor := comparisonFloor source patch
-      let error := 2 * (quarterRadius patch.inverseErrorScale stage +
-        (floor⁻¹ * floor⁻¹) * model.comparisonAllowance)
-      let upper := 2 * (patch.inverseErrorScale + patch.rootLower⁻¹) + floor⁻¹
-      model.primitiveResidual common.coefficient ≤
-        normSq ((differential.scale * differential.numerator.eval
-          (Radial.point site parameter 2 (Waist.direction quarter span.lower) positive).base) *
-            Tangent.baseVelocity site parameter 2 quarter span.lower) *
-          ((fun count : Nat => match count with
-          | 0 => error
-          | remaining + 1 => Norm.Power.differenceFactor upper (2 * (remaining + 1) + 1) * error) pairCount)}
+    (common : PrimitiveModel patch stage numerator pairCount) : Type 1 where
+  /-- The retained selected primitive root at this stage and accuracy. -/
+  root : ContinuedNeighborhood.Point.PrimitiveRoot sample stage accuracy.tolerance
+  /-- The retained root equals the original `selectPrimitiveRoot` factory. -/
+  root_eq : root = ContinuedNeighborhood.Point.selectPrimitiveRoot sample stage accuracy.tolerance accuracy.positive
+  /-- The shared primitive reading obtained from the retained root and inverse/power caches. -/
+  shared : PrimitiveReading sample stage inverse powers
+  /-- The shared reading equals the original `readModel` factory on the retained root. -/
+  shared_eq : shared = root.readModel inverse sameModel powers
+  /-- The observation comparison between the model's root reading and the shared reading. -/
+  comparison : Equivalence.Observation.Comparison model.rootReading shared.rootReading accuracy.tolerance
+  /-- The comparison bound is paid by the model's comparison allowance. -/
+  bound_le : comparison.bound ≤ model.comparisonAllowance
+  /-- The model's primitive residual is bounded using the common floor and comparison allowance. -/
+  residual_le :
+    let floor := comparisonFloor source patch
+    let error := 2 * (quarterRadius patch.inverseErrorScale stage +
+      (floor⁻¹ * floor⁻¹) * model.comparisonAllowance)
+    let upper := 2 * (patch.inverseErrorScale + patch.rootLower⁻¹) + floor⁻¹
+    model.primitiveResidual common.coefficient ≤
+      normSq ((differential.scale * differential.numerator.eval
+        (Radial.point site parameter 2 (Waist.direction quarter span.lower) positive).base) *
+          Tangent.baseVelocity site parameter 2 quarter span.lower) *
+        ((fun count : Nat => match count with
+        | 0 => error
+        | remaining + 1 => Norm.Power.differenceFactor upper (2 * (remaining + 1) + 1) * error) pairCount)
 
 namespace CoefficientRequest
 
@@ -656,7 +664,7 @@ acquired again.
         (Arithmetic.mul_nonneg_direct (by decide +kernel : (0 : Fraction.Rational) ≤ 2) inverseSumNonnegative)
         inverseNonnegative
   have coefficientPaid := model.primitiveComparison_le pairs scale shared.val common contained comparison
-  refine ⟨root, shared, ⟨comparison, comparisonPaid, ?_⟩⟩
+  refine ⟨root.val, root.property, shared.val, shared.property, comparison, comparisonPaid, ?_⟩
   apply coefficientPaid.trans
   apply Arithmetic.mul_le_mul_of_nonneg_left_direct _ (Norm.Basic.normSq_nonneg _)
   cases pairCount with
@@ -686,9 +694,10 @@ same data.
       (Radial.point site parameter 2 (Waist.direction quarter span.lower) positive).base) :
     CoefficientRequest (sample := sample) (powers := powers) (Model.reweight model nextData) sameModel nextCommon :=
   let comparison := Eq.mpr
-    (congrArg (fun retained => Equivalence.Observation.Comparison retained request.2.1.val.rootReading
-      accuracy.tolerance) (model.rootReading_reweight nextData)) request.2.2.val
-  ofReadings (Model.reweight model nextData) pairs scale sameModel nextCommon contained request.1 request.2.1 comparison
+    (congrArg (fun retained => Equivalence.Observation.Comparison retained request.shared.rootReading
+      accuracy.tolerance) (model.rootReading_reweight nextData)) request.comparison
+  ofReadings (Model.reweight model nextData) pairs scale sameModel nextCommon contained
+    ⟨request.root, request.root_eq⟩ ⟨request.shared, request.shared_eq⟩ comparison
 
 end CoefficientRequest
 

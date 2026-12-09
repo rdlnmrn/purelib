@@ -1,5 +1,6 @@
 module
 
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation.Cell
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Metric
 import Purelib.Geometry.Plane.Metric.Field.Denominator
 import Purelib.Data.Rat.Bounds.Abs

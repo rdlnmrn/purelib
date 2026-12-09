@@ -7,6 +7,7 @@ import Purelib.Geometry.Triangles.BoxRefinement.FlipIndexed
 -- Inspect the retained intersection and endpoint decisions, including their parameters.
 import Purelib.Geometry.Triangles.BoxRefinement
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Face geometry of an inserted recovery seam
 
@@ -27,7 +28,7 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Geometry.Plane.Point.Vector (displacement)
 open Purelib.Geometry.Plane.Point.Determinant (positionDeterminant)
 open Purelib.Geometry.Triangles.Crossing.Chain (point)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 attribute [local instance high] Purelib.Algebra.Group.Negation.subNegZeroMonoid
 

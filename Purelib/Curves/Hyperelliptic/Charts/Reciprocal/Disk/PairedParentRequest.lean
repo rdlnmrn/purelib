@@ -144,39 +144,102 @@ theorem sourceMaximum_nonnegative {parents : List (CenteredEdge curve differenti
   | cons patch data cover tail ih => exact ih.trans (Basic.le_max_right ..)
 
 set_option genInjectivity false in
+/-- One differential's retained patch, uniform reciprocal model data and cover on a parent edge. -/
+structure PlanSide (parent : CenteredEdge curve differential) where
+  /-- The original prepared patch on this retained parent. -/
+  patch : PreparedPatch parent
+  /-- The retained patch's uniform reciprocal model data. -/
+  data : UniformReciprocalModels.Data patch genus
+  /-- The actual retained cover on the original parent. -/
+  cover : Cover data
+
+set_option genInjectivity false in
+/-- Common-ribbon, paired-area, total-discrepancy and controlled-source requests for `Plan`. -/
+structure PlanRequests (regular : RegularBounds.Data cap)
+    {parent : CenteredEdge curve differential}
+    (firstSide : PlanSide parent) (secondSide : PlanSide (recastCenteredEdge other parent))
+    (common : CommonCover firstSide.cover secondSide.cover)
+    (allowance : Coordinate) (minimum : Nat) where
+  /-- The original common-ribbon request on the complete paired cover mesh. -/
+  request : CommonRibbonRequest regular common allowance minimum
+  /-- The retained paired area preparation on the original common ribbon request. -/
+  prepared : AreaRequest request
+  /-- The separate retained total-discrepancy request on that same original paired area preparation. -/
+  totals : TotalRequest prepared allowance
+  /-- The original first-differential controlled local plan with the retained common allowance. -/
+  source : CoupledLocalPlan firstSide.data allowance allowance allowance minimum
+  /-- The original second-differential controlled local plan with that same allowance. -/
+  otherSource : CoupledLocalPlan secondSide.data allowance allowance allowance minimum
+
+set_option genInjectivity false in
 /-- One original parent's paired covers, complete common mesh and paid area, total and controlled-source requests. -/
 structure Plan (regular : RegularBounds.Data cap)
-    (differential other : Differential genus) (allowance : Coordinate)
-      (minimum : Nat) where
-  /-- The exact original source parent retained by this paired plan. -/ parent :
-    CenteredEdge curve differential
-  /-- The original first-differential patch on this retained parent. -/ patch :
-    PreparedPatch parent
-  /-- The original second-differential patch on this same recast parent. -/ otherPatch :
-    PreparedPatch (recastCenteredEdge other parent)
-  /-- The retained first patch's uniform reciprocal model data. -/ data : UniformReciprocalModels.Data patch genus
-  /-- The retained second patch's uniform reciprocal model data. -/ otherData : UniformReciprocalModels.Data otherPatch
-    genus
-  /-- The actual retained first-differential cover on the original parent. -/ left : Cover data
-  /-- The actual retained second-differential cover on that same original parent. -/ right :
-    Cover otherData
-  /-- The complete actual common mesh of both original parent covers. -/ common :
-    CommonCover left right
-  /-- The original common-ribbon request on the complete paired cover mesh. -/ request :
-    CommonRibbonRequest regular common allowance minimum
-  /-- The retained paired area preparation on the original common ribbon request. -/ prepared :
-    AreaRequest request
-  /-- The separate retained total-discrepancy request on that same original paired area preparation. -/ totals :
-    TotalRequest prepared allowance
-  /-- The original first-differential controlled local plan with the retained common allowance. -/ source :
-    CoupledLocalPlan data allowance allowance allowance minimum
-  /-- The original second-differential controlled local plan with that same allowance. -/ otherSource :
-    CoupledLocalPlan otherData allowance allowance allowance minimum
+    (differential other : Differential genus) (allowance : Coordinate) (minimum : Nat) where
+  /-- The exact original source parent retained by this paired plan. -/
+  parent : CenteredEdge curve differential
+  /-- The original first-differential patch, model data and cover on this retained parent. -/
+  firstSide : PlanSide parent
+  /-- The original second-differential patch, model data and cover on this same recast parent. -/
+  secondSide : PlanSide (recastCenteredEdge other parent)
+  /-- The complete actual common mesh of both original parent covers. -/
+  common : CommonCover firstSide.cover secondSide.cover
+  /-- The paid ribbon, paired-area, total-discrepancy and controlled-source requests. -/
+  requests : PlanRequests regular firstSide secondSide common allowance minimum
 
 constructive_injectivity Plan
 
 namespace Plan
 variable {allowance : Coordinate} {minimum : Nat}
+
+/-- The original first-differential patch on this retained parent. -/
+abbrev patch (plan : Plan regular differential other allowance minimum) : PreparedPatch plan.parent :=
+  plan.firstSide.patch
+
+/-- The original second-differential patch on this same recast parent. -/
+abbrev otherPatch (plan : Plan regular differential other allowance minimum) :
+    PreparedPatch (recastCenteredEdge other plan.parent) :=
+  plan.secondSide.patch
+
+/-- The retained first patch's uniform reciprocal model data. -/
+abbrev data (plan : Plan regular differential other allowance minimum) :
+    UniformReciprocalModels.Data plan.patch genus :=
+  plan.firstSide.data
+
+/-- The retained second patch's uniform reciprocal model data. -/
+abbrev otherData (plan : Plan regular differential other allowance minimum) :
+    UniformReciprocalModels.Data plan.otherPatch genus :=
+  plan.secondSide.data
+
+/-- The actual retained first-differential cover on the original parent. -/
+abbrev left (plan : Plan regular differential other allowance minimum) : Cover plan.data :=
+  plan.firstSide.cover
+
+/-- The actual retained second-differential cover on that same original parent. -/
+abbrev right (plan : Plan regular differential other allowance minimum) : Cover plan.otherData :=
+  plan.secondSide.cover
+
+/-- The original common-ribbon request on the complete paired cover mesh. -/
+abbrev request (plan : Plan regular differential other allowance minimum) :
+    CommonRibbonRequest regular plan.common allowance minimum :=
+  plan.requests.request
+
+/-- The retained paired area preparation on the original common ribbon request. -/
+abbrev prepared (plan : Plan regular differential other allowance minimum) : AreaRequest plan.request :=
+  plan.requests.prepared
+
+/-- The separate retained total-discrepancy request on that same original paired area preparation. -/
+abbrev totals (plan : Plan regular differential other allowance minimum) : TotalRequest plan.prepared allowance :=
+  plan.requests.totals
+
+/-- The original first-differential controlled local plan with the retained common allowance. -/
+abbrev source (plan : Plan regular differential other allowance minimum) :
+    CoupledLocalPlan plan.data allowance allowance allowance minimum :=
+  plan.requests.source
+
+/-- The original second-differential controlled local plan with that same allowance. -/
+abbrev otherSource (plan : Plan regular differential other allowance minimum) :
+    CoupledLocalPlan plan.otherData allowance allowance allowance minimum :=
+  plan.requests.otherSource
 
 /-- Prepare both original cover banks in parent order, retaining each exact common mesh and paid area, total and source
 requests. -/
@@ -197,10 +260,10 @@ requests. -/
           let assemble (common : CommonCover left right)
               (request : CommonRibbonRequest regular common allowance minimum)
               (prepared : AreaRequest request) : Plan regular differential other allowance minimum :=
-            ⟨parent, patch, otherPatch, data, otherData, left, right, common, request,
-              prepared, TotalRequest.build prepared allowance positive,
-              CoupledLocalPlan.build data allowance allowance allowance positive positive positive minimum,
-              CoupledLocalPlan.build otherData allowance allowance allowance positive positive positive minimum⟩
+            ⟨parent, ⟨patch, data, left⟩, ⟨otherPatch, otherData, right⟩, common,
+              ⟨request, prepared, TotalRequest.build prepared allowance positive,
+                CoupledLocalPlan.build data allowance allowance allowance positive positive positive minimum,
+                CoupledLocalPlan.build otherData allowance allowance allowance positive positive positive minimum⟩⟩
           let common : CommonCover left right := CommonCover.build left right
           let request : CommonRibbonRequest regular common allowance minimum :=
             CommonRibbonRequest.build regular common allowance positive minimum
@@ -309,6 +372,77 @@ theorem depth_le {plans : List (Plan regular
 end Plan
 
 set_option genInjectivity false in
+/-- Cached common source-slope ceiling, full-area coefficient, movement mass and allowance scalars. -/
+structure RequestBudget where
+  /-- The cached common upper bound on both original parent-cover source slopes. -/
+  slope : Coordinate
+  /-- The cached parent-count and slope coefficient for the full concatenated area comparison. -/
+  coefficient : Coordinate
+  /-- The cached movement mass of the exact original parent list. -/
+  sourceMass : Coordinate
+  /-- The cached positive common allowance paying all original local and whole-path obligations. -/
+  allowance : Coordinate
+
+set_option genInjectivity false in
+/-- Cached common model stage and maximum common-cover depth across all paired parent plans. -/
+structure RequestSchedule where
+  /-- The cached sufficient stage for all original paired parent plans. -/
+  index : Nat
+  /-- The cached maximum common-cover depth across all actual original parent plans. -/
+  depth : Nat
+
+set_option genInjectivity false in
+/-- Defining equations and nonnegativity laws for the cached paired parent request budget scalars. -/
+structure RequestBudgetEquations {parents : List (CenteredEdge curve differential)}
+    (left : ParentCovers parents) (right : ParentCovers (parents.map (recastCenteredEdge other)))
+    (target : Coordinate) (budget : RequestBudget) : Prop where
+  /-- The slope cache is exactly the maximum of the two original cover-bank maxima. -/
+  slope_eq : budget.slope = max (sourceMaximum left) (sourceMaximum right)
+  /-- The retained common source-slope bound is nonnegative. -/
+  slope_nonnegative : 0 ≤ budget.slope
+  /-- The coefficient cache is exactly the prescribed parent-count quadratic and quartic expression. -/
+  coefficient_eq : budget.coefficient = 2 * ((parents.length : Coordinate)^2 +
+    16 * (parents.length : Coordinate)^4 * (2 * (budget.slope + 1)))
+  /-- The retained full-area coefficient is nonnegative. -/
+  coefficient_nonnegative : 0 ≤ budget.coefficient
+  /-- The source-mass cache equals the actual original parent movement mass. -/
+  sourceMass_eq : budget.sourceMass = PreparedRefinementMovement.movementMass parents
+  /-- The allowance is exactly the minimum of the unit, count, full-area and source-mass budgets. -/
+  allowance_eq : budget.allowance = min 1 (min (Aggregate.perTerm target parents.length)
+    (min (target / (budget.coefficient + 1)) ((target / 2) / (budget.sourceMass + 1))))
+
+set_option genInjectivity false in
+/-- Positivity and target-payment bounds for the cached paired parent request allowance. -/
+structure RequestBudgetBounds (parents : List (CenteredEdge curve differential))
+    (target : Coordinate) (budget : RequestBudget) : Prop where
+  /-- The retained common allowance is strictly positive. -/
+  positive : 0 < budget.allowance
+  /-- The retained common allowance is at most one. -/
+  allowance_le_one : budget.allowance ≤ 1
+  /-- The retained allowance pays the original source-mass comparison budget. -/
+  source_paid : budget.allowance ≤ (target / 2) / (budget.sourceMass + 1)
+  /-- The original parent count squared times the retained allowance is below the requested target. -/
+  paid : (parents.length : Coordinate) * ((parents.length : Coordinate) * budget.allowance) < target
+  /-- The original full-area coefficient times the retained allowance is below the requested target. -/
+  full_paid : budget.coefficient * budget.allowance < target
+
+set_option genInjectivity false in
+/-- Parent properness, projection, slope-bound and schedule equations for the paired parent plan list. -/
+structure RequestPlanLaws (parents : List (CenteredEdge curve differential))
+    {allowance : Coordinate} {minimum : Nat} (slope : Coordinate)
+    (plans : List (Plan regular differential other allowance minimum)) (index depth : Nat) : Prop where
+  /-- Every actual original parent has a strictly increasing source parameter interval. -/
+  proper : PreparedDyadicRefinements.AllParentsProper parents
+  /-- The retained paired plans project to exactly the original parent list. -/
+  parents_eq : plans.map Plan.parent = parents
+  /-- Every actual retained plan satisfies the same cached original source-slope bound. -/
+  plan_bounds : ∀ plan ∈ plans, plan.SourceBound slope
+  /-- The request stage is exactly the maximum of the retained plan stages and original floor. -/
+  index_eq : index = Plan.maximumIndex plans
+  /-- The request depth is exactly the maximum original retained plan depth. -/
+  depth_eq : depth = Plan.maximumDepth plans
+
+set_option genInjectivity false in
 /-- The original parent spine's paid paired area, total and source comparison request.
 
 Both cover banks, parent properness, source mass and complete paired plans are retained before sampling; the allowance
@@ -317,59 +451,134 @@ structure Request (regular : RegularBounds.Data cap)
     (other : Differential genus) (parents : List (CenteredEdge curve
       differential))
     (target : Coordinate) (minimum : Nat) where
-  /-- The retained first-differential cover bank on the exact original parent spine. -/ left :
-    ParentCovers parents
-  /-- The retained second-differential cover bank on that same recast parent spine. -/ right :
-    ParentCovers (parents.map (recastCenteredEdge other))
-  /-- Every actual original parent has a strictly increasing source parameter interval. -/ proper :
-    PreparedDyadicRefinements.AllParentsProper parents
-  /-- The cached common upper bound on both original parent-cover source slopes. -/ slope :
-    Coordinate
-  /-- The slope cache is exactly the maximum of the two original cover-bank maxima. -/ slope_eq : slope = max
-    (sourceMaximum left)
-    (sourceMaximum right)
-  /-- The retained common source-slope bound is nonnegative. -/ slope_nonnegative : 0 ≤ slope
-  /-- The cached parent-count and slope coefficient for the full concatenated area comparison. -/ coefficient :
-    Coordinate
-  /-- The coefficient cache is exactly the prescribed parent-count quadratic and quartic expression. -/ coefficient_eq :
-    coefficient = 2 * ((parents.length : Coordinate)^2 +
-    16 * (parents.length : Coordinate)^4 * (2 * (slope + 1)))
-  /-- The retained full-area coefficient is nonnegative. -/ coefficient_nonnegative : 0 ≤ coefficient
-  /-- The cached movement mass of the exact original parent list. -/ sourceMass : Coordinate
-  /-- The source-mass cache equals the actual original parent movement mass. -/ sourceMass_eq : sourceMass =
-    PreparedRefinementMovement.movementMass parents
-  /-- The cached positive common allowance paying all original local and whole-path obligations. -/ allowance :
-    Coordinate
-  /-- The allowance is exactly the minimum of the unit, count, full-area and source-mass budgets. -/ allowance_eq :
-    allowance = min 1 (min (Aggregate.perTerm target parents.length)
-    (min (target / (coefficient + 1)) ((target / 2) / (sourceMass + 1))))
-  /-- The retained common allowance is strictly positive. -/ positive : 0 < allowance
-  /-- The retained common allowance is at most one. -/ allowance_le_one : allowance ≤ 1
-  /-- The retained allowance pays the original source-mass comparison budget. -/ source_paid : allowance ≤ (target / 2)
-    / (sourceMass + 1)
-  /-- The original parent count squared times the retained allowance is below the requested target. -/ paid :
-    (parents.length : Coordinate) * ((parents.length : Coordinate) *
-    allowance) < target
-  /-- The original full-area coefficient times the retained allowance is below the requested target. -/ full_paid :
-    coefficient * allowance < target
-  /-- The cached complete ordered list of actual paired parent plans. -/ plans : List
-    (Plan regular differential other allowance minimum)
-  /-- The retained paired plans project to exactly the original parent list. -/ parents_eq : plans.map
-    Plan.parent = parents
-  /-- Every actual retained plan satisfies the same cached original source-slope bound. -/ plan_bounds : ∀ plan ∈ plans,
-    plan.SourceBound slope
-  /-- The cached sufficient stage for all original paired parent plans. -/ index : Nat
-  /-- The request stage is exactly the maximum of the retained plan stages and original floor. -/ index_eq : index =
-    Plan.maximumIndex plans
-  /-- The cached maximum common-cover depth across all actual original parent plans. -/ depth : Nat
-  /-- The request depth is exactly the maximum original retained plan depth. -/ depth_eq : depth =
-    Plan.maximumDepth plans
+  /-- The retained first-differential cover bank on the exact original parent spine. -/
+  left : ParentCovers parents
+  /-- The retained second-differential cover bank on that same recast parent spine. -/
+  right : ParentCovers (parents.map (recastCenteredEdge other))
+  /-- The cached common slope, full-area coefficient, source movement mass and allowance scalars. -/
+  budget : RequestBudget
+  /-- The cached complete ordered list of actual paired parent plans. -/
+  plans : List (Plan regular differential other budget.allowance minimum)
+  /-- The cached sufficient model stage and maximum common-cover depth. -/
+  schedule : RequestSchedule
+  /-- Defining equations and nonnegativity laws for the cached budget scalars. -/
+  budgetEquations : RequestBudgetEquations left right target budget
+  /-- Positivity and target-payment bounds for the cached allowance. -/
+  budgetBounds : RequestBudgetBounds parents target budget
+  /-- Parent properness, projection, slope-bound and schedule laws for the retained plan list. -/
+  planLaws : RequestPlanLaws parents budget.slope plans schedule.index schedule.depth
 
 constructive_injectivity Request
 
 namespace Request
 variable {parents : List (CenteredEdge curve differential)}
   {target : Coordinate} {minimum : Nat}
+
+/-- The cached common upper bound on both original parent-cover source slopes. -/
+abbrev slope (request : Request regular other parents target minimum) : Coordinate :=
+  request.budget.slope
+
+/-- The cached parent-count and slope coefficient for the full concatenated area comparison. -/
+abbrev coefficient (request : Request regular other parents target minimum) : Coordinate :=
+  request.budget.coefficient
+
+/-- The cached movement mass of the exact original parent list. -/
+abbrev sourceMass (request : Request regular other parents target minimum) : Coordinate :=
+  request.budget.sourceMass
+
+/-- The cached positive common allowance paying all original local and whole-path obligations. -/
+abbrev allowance (request : Request regular other parents target minimum) : Coordinate :=
+  request.budget.allowance
+
+/-- The cached sufficient stage for all original paired parent plans. -/
+abbrev index (request : Request regular other parents target minimum) : Nat :=
+  request.schedule.index
+
+/-- The cached maximum common-cover depth across all actual original parent plans. -/
+abbrev depth (request : Request regular other parents target minimum) : Nat :=
+  request.schedule.depth
+
+/-- Every actual original parent has a strictly increasing source parameter interval. -/
+theorem proper (request : Request regular other parents target minimum) :
+    PreparedDyadicRefinements.AllParentsProper parents :=
+  request.planLaws.proper
+
+/-- The slope cache is exactly the maximum of the two original cover-bank maxima. -/
+theorem slope_eq (request : Request regular other parents target minimum) :
+    request.slope = max (sourceMaximum request.left) (sourceMaximum request.right) :=
+  request.budgetEquations.slope_eq
+
+/-- The retained common source-slope bound is nonnegative. -/
+theorem slope_nonnegative (request : Request regular other parents target minimum) :
+    0 ≤ request.slope :=
+  request.budgetEquations.slope_nonnegative
+
+/-- The coefficient cache is exactly the prescribed parent-count quadratic and quartic expression. -/
+theorem coefficient_eq (request : Request regular other parents target minimum) :
+    request.coefficient = 2 * ((parents.length : Coordinate)^2 +
+      16 * (parents.length : Coordinate)^4 * (2 * (request.slope + 1))) :=
+  request.budgetEquations.coefficient_eq
+
+/-- The retained full-area coefficient is nonnegative. -/
+theorem coefficient_nonnegative (request : Request regular other parents target minimum) :
+    0 ≤ request.coefficient :=
+  request.budgetEquations.coefficient_nonnegative
+
+/-- The source-mass cache equals the actual original parent movement mass. -/
+theorem sourceMass_eq (request : Request regular other parents target minimum) :
+    request.sourceMass = PreparedRefinementMovement.movementMass parents :=
+  request.budgetEquations.sourceMass_eq
+
+/-- The allowance is exactly the minimum of the unit, count, full-area and source-mass budgets. -/
+theorem allowance_eq (request : Request regular other parents target minimum) :
+    request.allowance = min 1 (min (Aggregate.perTerm target parents.length)
+      (min (target / (request.coefficient + 1)) ((target / 2) / (request.sourceMass + 1)))) :=
+  request.budgetEquations.allowance_eq
+
+/-- The retained common allowance is strictly positive. -/
+theorem positive (request : Request regular other parents target minimum) :
+    0 < request.allowance :=
+  request.budgetBounds.positive
+
+/-- The retained common allowance is at most one. -/
+theorem allowance_le_one (request : Request regular other parents target minimum) :
+    request.allowance ≤ 1 :=
+  request.budgetBounds.allowance_le_one
+
+/-- The retained allowance pays the original source-mass comparison budget. -/
+theorem source_paid (request : Request regular other parents target minimum) :
+    request.allowance ≤ (target / 2) / (request.sourceMass + 1) :=
+  request.budgetBounds.source_paid
+
+/-- The original parent count squared times the retained allowance is below the requested target. -/
+theorem paid (request : Request regular other parents target minimum) :
+    (parents.length : Coordinate) * ((parents.length : Coordinate) * request.allowance) < target :=
+  request.budgetBounds.paid
+
+/-- The original full-area coefficient times the retained allowance is below the requested target. -/
+theorem full_paid (request : Request regular other parents target minimum) :
+    request.coefficient * request.allowance < target :=
+  request.budgetBounds.full_paid
+
+/-- The retained paired plans project to exactly the original parent list. -/
+theorem parents_eq (request : Request regular other parents target minimum) :
+    request.plans.map Plan.parent = parents :=
+  request.planLaws.parents_eq
+
+/-- Every actual retained plan satisfies the same cached original source-slope bound. -/
+theorem plan_bounds (request : Request regular other parents target minimum) :
+    ∀ plan ∈ request.plans, plan.SourceBound request.slope :=
+  request.planLaws.plan_bounds
+
+/-- The request stage is exactly the maximum of the retained plan stages and original floor. -/
+theorem index_eq (request : Request regular other parents target minimum) :
+    request.index = Plan.maximumIndex request.plans :=
+  request.planLaws.index_eq
+
+/-- The request depth is exactly the maximum original retained plan depth. -/
+theorem depth_eq (request : Request regular other parents target minimum) :
+    request.depth = Plan.maximumDepth request.plans :=
+  request.planLaws.depth_eq
 
 /-- Cache both original cover banks and select a positive allowance paying local sums, source movement and the complete
 cross-parent area bound. -/
@@ -429,15 +638,15 @@ cross-parent area bound. -/
       (Fraction.Field.div_mul_cancel_of_ne target (coefficient + 1) denominatorPositive.ne')))
   let plans := Plan.build regular other allowance h
     minimum left right
-  exact ⟨left, right, proper, slope, rfl, slopeNonnegative, coefficient, rfl, nonnegative, sourceMass, rfl,
-    allowance, rfl, h, Basic.min_le_left ..,
-    (Basic.min_le_right ..).trans ((Basic.min_le_right ..).trans
-      (Basic.min_le_right ..)), paid, fullPaid, plans,
-    Plan.build_parents regular other allowance h minimum
-      left right,
-    Plan.build_bounds regular other allowance h minimum
-      left right, Plan.maximumIndex plans, rfl,
-    Plan.maximumDepth plans, rfl⟩
+  exact ⟨left, right, ⟨slope, coefficient, sourceMass, allowance⟩, plans,
+    ⟨Plan.maximumIndex plans, Plan.maximumDepth plans⟩,
+    ⟨rfl, slopeNonnegative, rfl, nonnegative, rfl, rfl⟩,
+    ⟨h, Basic.min_le_left ..,
+      (Basic.min_le_right ..).trans ((Basic.min_le_right ..).trans
+        (Basic.min_le_right ..)), paid, fullPaid⟩,
+    ⟨proper,
+      Plan.build_parents regular other allowance h minimum left right,
+      Plan.build_bounds regular other allowance h minimum left right, rfl, rfl⟩⟩
 
 variable {stage fine : Nat} {box otherBox : Geometry.Rational.Box}
   {sample : Primitives.Sample cap differential stage box}

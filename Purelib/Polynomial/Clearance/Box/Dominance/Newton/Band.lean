@@ -4,13 +4,10 @@ import Purelib.Geometry.Rational.Box.Band.Basic
 import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Polynomial.Clearance.Box.Dominance.Basic
 import Purelib.Polynomial.Dense.Gaussian.Basic
-import Purelib.Polynomial.Dense.Gaussian.Derivative.Separation.Squarefree
 import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Anchor
 public import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Band.Bounds
 import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Band.Parameters
 import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Linearization
-import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Squarefree
-import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
 import Mathlib.Algebra.Ring.Defs
@@ -50,9 +47,9 @@ namespace Purelib.Polynomial.Clearance.Box.Dominance.Newton.Band
 /-- Finite Taylor dominance on every side of a selected Newton band. -/
 def newtonBandBoundaryNormDominance
     {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient source : Box}
-    {squarefree : Dense.Gaussian.Squarefree.Basic.SquarefreeCertificate p}
-    (newton : Dense.Gaussian.Newton.Box.Squarefree.NewtonCenterCertificate
-      p ambient source squarefree)
+    {separation : Dense.Gaussian.Derivative.Separation.Basic.Certificate p ambient}
+    (newton : Dense.Gaussian.Newton.Box.Certificate.SeparatedNewtonCenterCertificate
+      p ambient source separation)
     (sourceRefines : source.Refines ambient) {r : Fraction.Rational}
     (positive : 0 < r)
     (band : Box.Band.Basic.BandBox (Dense.Gaussian.Newton.Box.Anchor.anchorNewtonCenter p source) r)
@@ -62,12 +59,12 @@ def newtonBandBoundaryNormDominance
     (taylorSmall :
       2 * (Parameters.extractionBandTaylorCoefficient *
         Dense.Gaussian.Bounds.Box.Taylor.denseTaylorRemainderBound p ambient * r ^ 2) ≤
-          Dense.Gaussian.Derivative.Separation.Squarefree.derivativeMargin squarefree ambient) :
+          separation.margin) :
     Basic.BoundaryNormDominance
       (Dense.Gaussian.Newton.Box.Linearization.newtonLinearization p source)
         (Dense.Gaussian.Newton.Box.Linearization.newtonError p source) band.box where
-  margin := Bounds.bandDominanceMargin squarefree ambient r
-  positive := Bounds.bandDominanceMargin_pos squarefree positive taylorSmall
+  margin := Bounds.bandDominanceMargin separation r
+  positive := Bounds.bandDominanceMargin_pos separation positive taylorSmall
   lower := by
     intro z boundary
     have errorBound := Bounds.newtonError_le_bandBudget newton sourceRefines band

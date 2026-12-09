@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Contact.Clock
-public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Fiber.Motion
+import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Fiber.Motion
 -- The signed secant in the original entry port specializes the common fiber proof.
 import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Contact.Ports
 

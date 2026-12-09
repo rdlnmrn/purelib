@@ -1,4 +1,6 @@
 module
+public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar.Chart.Edge
+import Purelib.Geometry.Plane.Point.RationalMap.Affine.Ray
 
 public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar.Period.Seams
 public import Purelib.RationalFunctions.Ascending.Rational.Derivative

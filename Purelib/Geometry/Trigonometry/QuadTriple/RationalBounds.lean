@@ -1,7 +1,7 @@
 module
-public import Purelib.Algebra.Group.Basic
+import Purelib.Algebra.Group.Basic
 public import Purelib.Data.Nat.Order
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Geometry.Trigonometry.QuadTriple.Basic

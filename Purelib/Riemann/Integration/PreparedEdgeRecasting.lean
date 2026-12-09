@@ -70,11 +70,7 @@ def recastPreparedEdge {genus : Nat}
     (target : Basic.Differential genus)
     (edge : PreparedSubdivisionModelCore.PreparedEdge curve source) :
     PreparedSubdivisionModelCore.PreparedEdge curve target where
-  ambient := edge.ambient
-  start := edge.start
-  finish := edge.finish
-  segment := edge.segment
-  within := edge.within
+  base := edge.base
   left := edge.left
   owner := edge.owner
   request := edge.request

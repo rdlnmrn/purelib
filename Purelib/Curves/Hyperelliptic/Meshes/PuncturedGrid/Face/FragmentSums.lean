@@ -20,7 +20,7 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.InverseModels
 import Purelib.LinearAlgebra.Grid.Offsets
 import Purelib.Riemann.Branches.RectangularSheetGauge
 import Purelib.Riemann.Comparison.PrimitiveEdgeComparison
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
+import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPaths
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Riemann.Integration.PreparedParentSplitting
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
@@ -645,6 +645,29 @@ theorem accurate (entries : SplitReadings (gridRequest :=
 end SplitReadings
 
 set_option genInjectivity false in
+/-- Exact readback and discrepancy-bound laws for a cached fragment sum. -/
+structure FragmentSumLaws (bounds : FragmentBounds patch differential)
+    (readings : RectangularSharedPrimitives.SharedPrimitiveValues anchors offsets mesh.mesh.surface)
+    {parents : List (CenteredEdge curve differential)} (splits : ParentSplits cuts parents)
+    (requests : RequestedParents count target parents)
+    (entries : SplitReadings (gridRequest := gridRequest) bounds readings splits requests)
+    (values : List InverseRootPolynomial.Gaussian) (fragmentCount : Nat)
+    (value : InverseRootPolynomial.Gaussian)
+    (chargeSum bound : InverseRootPolynomial.Coordinate) : Prop where
+  /-- The cached list is exactly the values of the retained original reading spine. -/
+  values_eq : values = entries.values
+  /-- The cached count is exactly the original retained splits' piece count. -/
+  fragmentCount_eq : fragmentCount = splits.pieceCount
+  /-- The cached aggregate is exactly the finite sum of its retained value list. -/
+  value_eq : value = Sum.Basic.gaussianSum values
+  /-- The cached total is exactly the charge sum of the retained original reading spine. -/
+  chargeSum_eq : chargeSum = entries.chargeSum
+  /-- The cached bound multiplies the exact original fragment count by the retained total charge. -/
+  bound_eq : bound = Aggregate.countCoordinate fragmentCount * chargeSum
+  /-- The cached aggregate differs from the unchanged original request increment sum by at most its retained bound. -/
+  accurate : Basic.normSq (value - Sum.Basic.gaussianSum requests.increments) ≤ bound
+
+set_option genInjectivity false in
 /-- Cached reduction against the original actual requests. Generated summaries may use the same exact data equations and
 accuracy certificate.
 
@@ -655,27 +678,21 @@ structure FragmentSum (bounds : FragmentBounds patch differential)
     {parents : List (CenteredEdge curve differential)} (splits :
       ParentSplits cuts parents)
     (requests : RequestedParents count target parents) where
-  /-- The retained readings indexed by the original splits and unchanged actual requests. -/ entries :
-    SplitReadings (gridRequest := gridRequest) bounds
-    readings splits requests
-  /-- The cached ordered list of actual shared fragment values. -/ values : List InverseRootPolynomial.Gaussian
-  /-- The cached list is exactly the values of the retained original reading spine. -/ values_eq : values =
-    entries.values
-  /-- The cached full count of original fragment occurrences. -/ fragmentCount : Nat
-  /-- The cached count is exactly the original retained splits' piece count. -/ fragmentCount_eq : fragmentCount =
-    splits.pieceCount
-  /-- The cached Gaussian sum of the original shared fragment readings. -/ value : InverseRootPolynomial.Gaussian
-  /-- The cached aggregate is exactly the finite sum of its retained value list. -/ value_eq : value =
-    Sum.Basic.gaussianSum values
-  /-- The cached total of the original fragment charges. -/ chargeSum : InverseRootPolynomial.Coordinate
-  /-- The cached total is exactly the charge sum of the retained original reading spine. -/ chargeSum_eq : chargeSum =
-    entries.chargeSum
-  /-- The cached full-fragment-count discrepancy bound. -/ bound : InverseRootPolynomial.Coordinate
-  /-- The cached bound multiplies the exact original fragment count by the retained total charge. -/ bound_eq : bound =
-    Aggregate.countCoordinate fragmentCount * chargeSum
-  /-- The cached aggregate differs from the unchanged original request increment sum by at most its retained bound. -/
-    accurate : Basic.normSq (value - Sum.Basic.gaussianSum
-    requests.increments) ≤ bound
+  /-- The retained readings indexed by the original splits and unchanged actual requests. -/
+  entries : SplitReadings (gridRequest := gridRequest) bounds readings splits requests
+  /-- The cached ordered list of actual shared fragment values. -/
+  values : List InverseRootPolynomial.Gaussian
+  /-- The cached full count of original fragment occurrences. -/
+  fragmentCount : Nat
+  /-- The cached Gaussian sum of the original shared fragment readings. -/
+  value : InverseRootPolynomial.Gaussian
+  /-- The cached total of the original fragment charges. -/
+  chargeSum : InverseRootPolynomial.Coordinate
+  /-- The cached full-fragment-count discrepancy bound. -/
+  bound : InverseRootPolynomial.Coordinate
+  /-- Exact readback and discrepancy-bound laws. -/
+  laws : FragmentSumLaws (gridRequest := gridRequest) bounds readings splits requests
+    entries values fragmentCount value chargeSum bound
 
 constructive_injectivity FragmentSum
 
@@ -686,6 +703,36 @@ variable {readings : SharedPrimitiveValues anchors offsets
   {parents : List (CenteredEdge curve differential)} {splits :
     ParentSplits cuts parents}
   {requests : RequestedParents count target parents}
+
+/-- The cached list is exactly the values of the retained original reading spine. -/
+theorem values_eq (summary : FragmentSum (gridRequest := gridRequest) bounds readings splits requests) :
+    summary.values = summary.entries.values :=
+  summary.laws.values_eq
+
+/-- The cached count is exactly the original retained splits' piece count. -/
+theorem fragmentCount_eq (summary : FragmentSum (gridRequest := gridRequest) bounds readings splits requests) :
+    summary.fragmentCount = splits.pieceCount :=
+  summary.laws.fragmentCount_eq
+
+/-- The cached aggregate is exactly the finite sum of its retained value list. -/
+theorem value_eq (summary : FragmentSum (gridRequest := gridRequest) bounds readings splits requests) :
+    summary.value = Sum.Basic.gaussianSum summary.values :=
+  summary.laws.value_eq
+
+/-- The cached total is exactly the charge sum of the retained original reading spine. -/
+theorem chargeSum_eq (summary : FragmentSum (gridRequest := gridRequest) bounds readings splits requests) :
+    summary.chargeSum = summary.entries.chargeSum :=
+  summary.laws.chargeSum_eq
+
+/-- The cached bound multiplies the exact original fragment count by the retained total charge. -/
+theorem bound_eq (summary : FragmentSum (gridRequest := gridRequest) bounds readings splits requests) :
+    summary.bound = Aggregate.countCoordinate summary.fragmentCount * summary.chargeSum :=
+  summary.laws.bound_eq
+
+/-- The cached aggregate differs from the unchanged original request increment sum by at most its retained bound. -/
+theorem accurate (summary : FragmentSum (gridRequest := gridRequest) bounds readings splits requests) :
+    Basic.normSq (summary.value - Sum.Basic.gaussianSum requests.increments) ≤ summary.bound :=
+  summary.laws.accurate
 
 /-- Fold cached values and charges, without evaluating request polynomials or recomputing mesh geometry, roots, or
 analytic comparisons.
@@ -699,17 +746,25 @@ discrepancy proof uses those same caches and original request increments. -/
   let values := entries.values
   let fragmentCount := values.length
   let chargeSum := entries.chargeSum
-  { entries := entries, values := values, values_eq := rfl
-    fragmentCount := fragmentCount, fragmentCount_eq := entries.values_length
-    value := Sum.Basic.gaussianSum values, value_eq := rfl
-    chargeSum := chargeSum, chargeSum_eq := rfl
-    bound := Aggregate.countCoordinate fragmentCount * chargeSum, bound_eq := rfl
-    accurate := by
-      change Basic.normSq (Sum.Basic.gaussianSum entries.values -
-        Sum.Basic.gaussianSum requests.increments) ≤
-        Aggregate.countCoordinate entries.values.length * entries.chargeSum
-      rw [entries.values_length]
-      exact entries.accurate }
+  { entries := entries
+    values := values
+    fragmentCount := fragmentCount
+    value := Sum.Basic.gaussianSum values
+    chargeSum := chargeSum
+    bound := Aggregate.countCoordinate fragmentCount * chargeSum
+    laws := by
+      exact
+        { values_eq := rfl
+          fragmentCount_eq := entries.values_length
+          value_eq := rfl
+          chargeSum_eq := rfl
+          bound_eq := rfl
+          accurate := by
+            change Basic.normSq (Sum.Basic.gaussianSum entries.values -
+              Sum.Basic.gaussianSum requests.increments) ≤
+              Aggregate.countCoordinate entries.values.length * entries.chargeSum
+            rw [entries.values_length]
+            exact entries.accurate } }
 
 /-- The cached aggregate value is exactly the difference of the original shared readings at the retained chain
 endpoints. -/

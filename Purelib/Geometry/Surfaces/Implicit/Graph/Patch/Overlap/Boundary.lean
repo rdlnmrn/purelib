@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Overlap.Differential
+import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Overlap.Differential
 public import Purelib.Geometry.Surfaces.Implicit.Curvature.Area.Patch.Triangle
 public import Purelib.Geometry.Plane.Point.Affine
 import Purelib.Geometry.Surfaces.Implicit.Graph.Sample

@@ -2,7 +2,7 @@ module
 
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.LinearAlgebra.Matrix.Basic
-public import Purelib.Riemann.Integration.LegendreModularMonodromy
+public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Comparison
 import Init.Core
 import Init.Prelude
@@ -35,9 +35,7 @@ each homology matrix, and proves that this finite fold is exactly the dual
 
 namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Step
 
-open Purelib.Riemann.Integration.LegendreGaussManin
-open Purelib.Riemann.Integration.LegendreModularMonodromy hiding IntegralMatrix
-open Purelib.Riemann.Integration.LegendreFractionalAction
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic hiding IntegralMatrix
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
 /-! ## Stepwise productive preparations and append -/

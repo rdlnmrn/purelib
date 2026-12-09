@@ -1,6 +1,5 @@
 module
 
-
 public import Purelib.Geometry.Space.Box.Partition.Tetrahedra
 import Purelib.Geometry.Space.Tetrahedron.CommonFace.Proposal.Automatic
 import Purelib.Geometry.Space.Box.Partition.Tetrahedra.ContactReference
@@ -9,6 +8,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Vector.Basic
+import Purelib.Data.Vector.Dependent.Parallel
 import Purelib.Data.Rat.Interval.Width
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -1243,10 +1243,11 @@ private theorem inspectLeafPair_accepted (partition : Partition box) (first last
 /-- Materialize each original leaf pair once and inspect only the pairs whose closed boxes touch or overlap. -/
 public def inspectAutomatic (partition : Partition box) : AutomaticInspection partition :=
   let leaves := partition.leaves
-  DependentVector.ofFn fun first =>
-    let left := leaves.get first
+  let leafArr := leaves.toArray
+  DependentVector.ofFnParallelWith 8 fun first =>
+    let left := leafArr[first.val]'first.isLt
     DependentVector.ofFn fun last =>
-      let right := leaves.get last
+      let right := leafArr[last.val]'last.isLt
       match strictGap? left right with
       | some gap => .separated gap
       | none =>
@@ -1264,9 +1265,11 @@ public theorem inspectAutomatic_ready_of_strictGap (partition : Partition box)
     (((inspectAutomatic partition).get first).get last).Ready := by
   obtain ⟨found, reads⟩ := strictGap?_some gap
   unfold inspectAutomatic
-  rw [DependentVector.ofFn_get, DependentVector.ofFn_get]
+  rw [DependentVector.ofFnParallelWith_get 8, DependentVector.ofFn_get]
   dsimp only
-  rw [reads]
+  have reads' : strictGap? (partition.leaves.toArray[first.val]'first.isLt)
+      (partition.leaves.toArray[last.val]'last.isLt) = some found := reads
+  rw [reads']
   exact fun _ => True.intro
 
 /-- Proper aligned touching leaves certify all their actual original tetrahedral intersections. -/
@@ -1275,9 +1278,10 @@ public theorem inspectAutomatic_ready_of_contact (partition : Partition box) (pr
     (touch : ContactAxes (partition.leaves.get first) (partition.leaves.get last)) :
     (((inspectAutomatic partition).get first).get last).Ready := by
   unfold inspectAutomatic
-  rw [DependentVector.ofFn_get, DependentVector.ofFn_get]
+  rw [DependentVector.ofFnParallelWith_get 8, DependentVector.ofFn_get]
   dsimp only
-  cases gap : strictGap? (partition.leaves.get first) (partition.leaves.get last) with
+  cases gap : strictGap? (partition.leaves.toArray[first.val]'first.isLt)
+      (partition.leaves.toArray[last.val]'last.isLt) with
   | some separated => exact fun _ => True.intro
   | none =>
     intro pair

@@ -15,7 +15,6 @@ open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.RootIsolation
-open Purelib.Approximation.Gaussian
 
 /-- Transporting a polynomial transports its actual deterministic isolation result. -/
 theorem isolateByBoxes_transport {first second : DensePolynomial Canonical} (same : first = second) :
@@ -26,8 +25,8 @@ theorem isolateByBoxes_transport {first second : DensePolynomial Canonical} (sam
 variable {n : Nat} {firstPiece secondPiece : RawPiece n} {firstTime secondTime : Rational}
 
 /-- The original computed isolation results agree along a characteristic-polynomial equality. -/
-theorem spectrumResult_transport (first : RationalSpectrum firstPiece firstTime)
-    (second : RationalSpectrum secondPiece secondTime)
+theorem spectrumResult_transport (first : BoxSpectrum firstPiece firstTime)
+    (second : BoxSpectrum secondPiece secondTime)
     (same : atParameter firstPiece.entries ⟨firstTime, 0⟩ = atParameter secondPiece.entries ⟨secondTime, 0⟩) :
     (same ▸ first.result) = second.result := by
   calc
@@ -36,15 +35,15 @@ theorem spectrumResult_transport (first : RationalSpectrum firstPiece firstTime)
     _ = second.result := second.result_eq.symm
 
 /-- Move an original root index to the other retained spectrum at the same characteristic polynomial. -/
-@[expose] def spectrumIndexTransport (first : RationalSpectrum firstPiece firstTime)
-    (second : RationalSpectrum secondPiece secondTime)
+@[expose] def spectrumIndexTransport (first : BoxSpectrum firstPiece firstTime)
+    (second : BoxSpectrum secondPiece secondTime)
     (same : atParameter firstPiece.entries ⟨firstTime, 0⟩ = atParameter secondPiece.entries ⟨secondTime, 0⟩) :
     ResultIndex first.result → ResultIndex second.result :=
   transportResultIndex same (spectrumResult_transport first second same)
 
 /-- The corresponding original factor multiplicity is preserved by spectrum index transport. -/
-theorem spectrumIndexTransport_multiplicity (first : RationalSpectrum firstPiece firstTime)
-    (second : RationalSpectrum secondPiece secondTime)
+theorem spectrumIndexTransport_multiplicity (first : BoxSpectrum firstPiece firstTime)
+    (second : BoxSpectrum secondPiece secondTime)
     (same : atParameter firstPiece.entries ⟨firstTime, 0⟩ = atParameter secondPiece.entries ⟨secondTime, 0⟩)
     (index : ResultIndex first.result) :
     resultMultiplicity second.result (spectrumIndexTransport first second same index) =
@@ -52,29 +51,19 @@ theorem spectrumIndexTransport_multiplicity (first : RationalSpectrum firstPiece
   transportResultIndex_multiplicity same (spectrumResult_transport first second same) index
 
 /-- Transport maps the complete ordered original index list onto the second original list. -/
-theorem spectrumIndexTransport_indices (first : RationalSpectrum firstPiece firstTime)
-    (second : RationalSpectrum secondPiece secondTime)
+theorem spectrumIndexTransport_indices (first : BoxSpectrum firstPiece firstTime)
+    (second : BoxSpectrum secondPiece secondTime)
     (same : atParameter firstPiece.entries ⟨firstTime, 0⟩ = atParameter secondPiece.entries ⟨secondTime, 0⟩) :
     first.indices.map (spectrumIndexTransport first second same) = second.indices :=
   transportResultIndex_indices same (spectrumResult_transport first second same)
 
 /-- Transporting an index back recovers the original factor/root index. -/
-theorem spectrumIndexTransport_inverse (first : RationalSpectrum firstPiece firstTime)
-    (second : RationalSpectrum secondPiece secondTime)
+theorem spectrumIndexTransport_inverse (first : BoxSpectrum firstPiece firstTime)
+    (second : BoxSpectrum secondPiece secondTime)
     (same : atParameter firstPiece.entries ⟨firstTime, 0⟩ = atParameter secondPiece.entries ⟨secondTime, 0⟩)
     (index : ResultIndex first.result) :
     spectrumIndexTransport second first same.symm (spectrumIndexTransport first second same index) = index :=
   transportResultIndex_inverse same (spectrumResult_transport first second same) index
-
-/-- Corresponding indices in the two original caches name equivalent roots. -/
-def spectrumIndexTransport_root (first : RationalSpectrum firstPiece firstTime)
-    (second : RationalSpectrum secondPiece secondTime)
-    (same : atParameter firstPiece.entries ⟨firstTime, 0⟩ = atParameter secondPiece.entries ⟨secondTime, 0⟩)
-    (index : ResultIndex first.result) :
-    Equivalence.NamedEquivalent (resultRoot first.result first.readbacks index).name
-      (resultRoot second.result second.readbacks (spectrumIndexTransport first second same index)).name :=
-  resultRoot_transport_equivalent first.result second.result first.readbacks second.readbacks
-    same (spectrumResult_transport first second same) index
 
 variable {left right epsilon : Rational} (positive : 0 < epsilon) (budget : Nat)
 variable (ordered : left ≤ right) (height : Rational) (heightPositive : 0 < height)
@@ -89,16 +78,15 @@ The observed equation identifies the first spectrum with the returned cache.
 structure PieceJoinRootComparison
     (join : PieceJoinAttempt (n := n) positive budget ordered height heightPositive proper) where
   /-- The retained upper spectrum and its actual preparation equation. -/
-  first : {spectrum : RationalSpectrum join.first join.firstCell.upper //
-    spectrum = RationalSpectrum.prepare join.first join.firstCell.upper}
+  first : {spectrum : BoxSpectrum join.first join.firstCell.upper //
+    spectrum = BoxSpectrum.prepare join.first join.firstCell.upper}
   /-- The first cell returned this exact cached spectrum. -/
   observed : FullCellPreparation.upperSpectrum (piece := join.first) (hermitian := join.firstHermitian)
     (cell := join.firstCell) positive budget ordered height heightPositive proper join.firstPrepared = some first
 
 /-- The original matrix join identifies these two actual characteristic polynomials. -/
-theorem PieceJoinRootComparison.samePolynomial
-    {join : PieceJoinAttempt (n := n) positive budget ordered height heightPositive proper}
-    (_comparison : PieceJoinRootComparison positive budget ordered height heightPositive proper join) :
+theorem PieceJoinAttempt.samePolynomial
+    (join : PieceJoinAttempt (n := n) positive budget ordered height heightPositive proper) :
     atParameter join.first.entries ⟨join.firstCell.upper, 0⟩ =
       atParameter join.next.entries ⟨join.nextCell.lower, 0⟩ := by
   rw [join.firstEnd, join.nextStart]
@@ -110,7 +98,7 @@ theorem PieceJoinRootComparison.samePolynomial
     (comparison : PieceJoinRootComparison positive budget ordered height heightPositive proper join) :
     ResultIndex comparison.first.val.result → ResultIndex join.nextPrepared.leftBoundary.spectrum.result :=
   spectrumIndexTransport comparison.first.val join.nextPrepared.leftBoundary.spectrum
-    (comparison.samePolynomial positive budget ordered height heightPositive proper)
+    (join.samePolynomial positive budget ordered height heightPositive proper)
 
 /-- Recover the first original index from an index of the next retained spectrum. -/
 @[expose] def PieceJoinRootComparison.reverseIndex
@@ -118,7 +106,7 @@ theorem PieceJoinRootComparison.samePolynomial
     (comparison : PieceJoinRootComparison positive budget ordered height heightPositive proper join) :
     ResultIndex join.nextPrepared.leftBoundary.spectrum.result → ResultIndex comparison.first.val.result :=
   spectrumIndexTransport join.nextPrepared.leftBoundary.spectrum comparison.first.val
-    (comparison.samePolynomial positive budget ordered height heightPositive proper).symm
+    (join.samePolynomial positive budget ordered height heightPositive proper).symm
 
 /-- The two directions recover each original index. -/
 theorem PieceJoinRootComparison.reverse_index
@@ -128,7 +116,7 @@ theorem PieceJoinRootComparison.reverse_index
     comparison.reverseIndex positive budget ordered height heightPositive proper
       (comparison.index positive budget ordered height heightPositive proper index) = index :=
   spectrumIndexTransport_inverse comparison.first.val join.nextPrepared.leftBoundary.spectrum
-    (comparison.samePolynomial positive budget ordered height heightPositive proper) index
+    (join.samePolynomial positive budget ordered height heightPositive proper) index
 
 /-- Reversing and then transporting recovers each next-piece original index. -/
 theorem PieceJoinRootComparison.index_reverse
@@ -138,7 +126,7 @@ theorem PieceJoinRootComparison.index_reverse
     comparison.index positive budget ordered height heightPositive proper
       (comparison.reverseIndex positive budget ordered height heightPositive proper index) = index :=
   spectrumIndexTransport_inverse join.nextPrepared.leftBoundary.spectrum comparison.first.val
-    (comparison.samePolynomial positive budget ordered height heightPositive proper).symm index
+    (join.samePolynomial positive budget ordered height heightPositive proper).symm index
 
 /-- The comparison maps every original index in order onto the next original index list. -/
 theorem PieceJoinRootComparison.indices
@@ -147,7 +135,7 @@ theorem PieceJoinRootComparison.indices
     comparison.first.val.indices.map (comparison.index positive budget ordered height heightPositive proper) =
       join.nextPrepared.leftBoundary.spectrum.indices :=
   spectrumIndexTransport_indices comparison.first.val join.nextPrepared.leftBoundary.spectrum
-    (comparison.samePolynomial positive budget ordered height heightPositive proper)
+    (join.samePolynomial positive budget ordered height heightPositive proper)
 
 /-- Corresponding original factor indices retain the same multiplicity. -/
 theorem PieceJoinRootComparison.multiplicity
@@ -158,18 +146,7 @@ theorem PieceJoinRootComparison.multiplicity
       (comparison.index positive budget ordered height heightPositive proper index) =
       resultMultiplicity comparison.first.val.result index :=
   spectrumIndexTransport_multiplicity comparison.first.val join.nextPrepared.leftBoundary.spectrum
-    (comparison.samePolynomial positive budget ordered height heightPositive proper) index
-
-/-- Corresponding original cached channels name equivalent roots. -/
-def PieceJoinRootComparison.root
-    {join : PieceJoinAttempt (n := n) positive budget ordered height heightPositive proper}
-    (comparison : PieceJoinRootComparison positive budget ordered height heightPositive proper join)
-    (index : ResultIndex comparison.first.val.result) :
-    Equivalence.NamedEquivalent (resultRoot comparison.first.val.result comparison.first.val.readbacks index).name
-      (resultRoot join.nextPrepared.leftBoundary.spectrum.result join.nextPrepared.leftBoundary.spectrum.readbacks
-        (comparison.index positive budget ordered height heightPositive proper index)).name :=
-  spectrumIndexTransport_root comparison.first.val join.nextPrepared.leftBoundary.spectrum
-    (comparison.samePolynomial positive budget ordered height heightPositive proper) index
+    (join.samePolynomial positive budget ordered height heightPositive proper) index
 
 set_option genInjectivity false in
 /-- An original join either retains its index comparison or lacks the first cached spectrum. -/

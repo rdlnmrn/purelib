@@ -20,6 +20,7 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Rational
 
 open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 
 open Purelib.RootIsolation
 
@@ -42,30 +43,48 @@ namespace Purelib.RootIsolation.Newton.Extraction.Initial.Search
 
 /-- The proper real-coordinate cell of the actual retained Gaussian region. -/
 @[expose] public def eventCell
-    {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
+    {p : CoefficientPolynomial} {ambient : Box}
     (current : State.Raw.RawWindingState p ambient) : Data.Rat.Interval.Proper.Cell :=
   ⟨⟨current.box.xLower, current.box.xUpper, current.box.x_valid⟩, current.proper.1⟩
 
+set_option genInjectivity false in
+/-- The typed outcome of a finite real-axis Sturm proposal on one cached projection. -/
+public inductive SturmOutcome
+    {p : CoefficientPolynomial} {ambient : Box}
+    (current : State.Raw.RawWindingState p ambient) (width : Fraction.Rational)
+    (projected : Dense.Rational.Basic.CoordinatePolynomial) where
+  /-- The real-axis projection vanishes identically. -/
+  | zeroProjection (isZero : projected.isZero = true)
+  /-- The nonzero projection has zero Sturm root count on the region's real cell. -/
+  | zeroCount (nonzero : projected.isZero = false) (count : Int)
+      (count_eq : count = Sturm.Count.Basic.sturmRootCount2 projected
+        (eventCell current).interval.lower (eventCell current).interval.upper)
+      (empty : count = 0)
+  /-- A nonzero Sturm count retains the original event track and its requested refinement. -/
+  | proposal (nonzero : projected.isZero = false) (count : Int)
+      (count_eq : count = Sturm.Count.Basic.sturmRootCount2 projected
+        (eventCell current).interval.lower (eventCell current).interval.upper)
+      (event : Sturm.Track.Interface.ZeroEventTrack projected)
+      (event_cell_eq : event.current.cell = eventCell current)
+      (refined : Sturm.Track.Interface.ZeroEventTrack projected)
+      (refined_eq : refined = event.request width)
+
+set_option genInjectivity false in
 /-- A finite real-axis event proposal with its actual coefficient and interval caches.
 
 Zero projection and zero count are typed inconclusive outcomes. A nonzero
 count retains the original event and the exact requested event refinement;
 no Gaussian-root correspondence or successful Newton check is assumed.
 -/
-@[expose] public def SturmAttempt
-    {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
-    (current : State.Raw.RawWindingState p ambient) (width : Fraction.Rational) : Type :=
-  (projected : {q : Dense.Rational.Basic.CoordinatePolynomial //
-    q = Dense.Gaussian.Path.Axis.horizontalPathReal p 0}) ×
-  Sum (PLift (projected.val.isZero = true))
-    ((_nonzero : PLift (projected.val.isZero = false)) ×
-      (count : {value : Int // value = Sturm.Count.Basic.sturmRootCount2 projected.val
-        (eventCell current).interval.lower (eventCell current).interval.upper}) ×
-      Sum (PLift (count.val = 0))
-        ((event : {track : Sturm.Track.Interface.ZeroEventTrack projected.val //
-          track.current.cell = eventCell current}) ×
-          {refined : Sturm.Track.Interface.ZeroEventTrack projected.val //
-            refined = event.val.request width}))
+public structure SturmAttempt
+    {p : CoefficientPolynomial} {ambient : Box}
+    (current : State.Raw.RawWindingState p ambient) (width : Fraction.Rational) where
+  /-- The cached real-axis projection of the original polynomial. -/
+  projected : Dense.Rational.Basic.CoordinatePolynomial
+  /-- Provenance identifying the cached projection with the horizontal real-axis polynomial. -/
+  projected_eq : projected = Dense.Gaussian.Path.Axis.horizontalPathReal p 0
+  /-- The typed finite Sturm outcome on this cached projection. -/
+  outcome : SturmOutcome current width projected
 
 /-- Compute one coefficient-derived event proposal on the original region.
 
@@ -74,11 +93,11 @@ once. Every successful event still supplies only a proposed center to the
 original finite Gaussian checker.
 -/
 @[expose] public def sturm
-    {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
+    {p : CoefficientPolynomial} {ambient : Box}
     (current : State.Raw.RawWindingState p ambient) (width : Fraction.Rational) : SturmAttempt current width :=
   let projected := Dense.Gaussian.Path.Axis.horizontalPathReal p 0
   if zero : projected.isZero = true then
-    ⟨⟨projected, rfl⟩, .inl ⟨zero⟩⟩
+    ⟨projected, rfl, .zeroProjection zero⟩
   else
     have nonzero : projected.isZero = false := by
       cases same : projected.isZero with
@@ -87,13 +106,12 @@ original finite Gaussian checker.
     let count := Sturm.Count.Basic.sturmRootCount2 projected
       (eventCell current).interval.lower (eventCell current).interval.upper
     if empty : count = 0 then
-      ⟨⟨projected, rfl⟩, .inr ⟨⟨nonzero⟩, ⟨count, rfl⟩, .inl ⟨empty⟩⟩⟩
+      ⟨projected, rfl, .zeroCount nonzero count rfl empty⟩
     else
       let event : Sturm.Track.Interface.ZeroEventTrack projected :=
         ⟨nonzero, ⟨eventCell current, empty⟩⟩
       let refined := event.request width
-      ⟨⟨projected, rfl⟩, .inr ⟨⟨nonzero⟩, ⟨count, rfl⟩,
-        .inr ⟨⟨event, rfl⟩, ⟨refined, rfl⟩⟩⟩⟩
+      ⟨projected, rfl, .proposal nonzero count rfl event rfl refined rfl⟩
 
 /-- Read at most one checked-search proposal from the retained event attempt.
 
@@ -101,24 +119,25 @@ An unavailable event contributes no extra seed. The midpoint of an actual
 refined event contributes the sole extra seed without repeating refinement.
 -/
 @[expose] public def sturmSeeds
-    {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
+    {p : CoefficientPolynomial} {ambient : Box}
     {current : State.Raw.RawWindingState p ambient} {width : Fraction.Rational}
     (attempt : SturmAttempt current width) : List Gaussian.Basic.Canonical :=
-  match attempt with
-  | ⟨_, .inl _⟩ => []
-  | ⟨_, .inr ⟨_, _, .inl _⟩⟩ => []
-  | ⟨_, .inr ⟨_, _, .inr ⟨_, refined⟩⟩⟩ =>
-      [⟨Data.Rat.Interval.Bisection.midpoint refined.val.current.cell.interval, 0⟩]
+  match attempt.outcome with
+  | .zeroProjection _ => []
+  | .zeroCount .. => []
+  | .proposal _ _ _ _ _ refined _ =>
+      [⟨Data.Rat.Interval.Bisection.midpoint refined.current.cell.interval, 0⟩]
 
 /-- An event attempt contributes at most one additional original Newton seed. -/
 public theorem sturmSeeds_length_le
-    {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
+    {p : CoefficientPolynomial} {ambient : Box}
     {current : State.Raw.RawWindingState p ambient} {width : Fraction.Rational}
     (attempt : SturmAttempt current width) : (sturmSeeds attempt).length ≤ 1 := by
-  rcases attempt with ⟨projected, zero | ⟨nonzero, count, empty | event⟩⟩
-  · exact Nat.zero_le 1
-  · exact Nat.zero_le 1
-  · exact Nat.le_refl 1
+  rcases attempt with ⟨_, _, outcome⟩
+  cases outcome with
+  | zeroProjection _ => exact Nat.zero_le 1
+  | zeroCount _ _ _ _ => exact Nat.zero_le 1
+  | proposal _ _ _ _ _ _ _ => exact Nat.le_refl 1
 
 /-- Retain the first completely checked root refinement in the supplied seed list.
 

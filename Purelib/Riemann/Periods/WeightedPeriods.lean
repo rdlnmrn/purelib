@@ -1,6 +1,6 @@
 module
 import Purelib.Algebra.Ring.IntCast
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
@@ -117,23 +117,31 @@ namespace Purelib.Riemann.Periods.WeightedPeriods
 
 open Purelib.Algebra in
 set_option genInjectivity false in
+/-- Value, quadrance, count and mass equalities for `Coefficients`. -/
+structure CoefficientsLaws {count : Nat} (weights : Vector Int count)
+    (values : Vector Gaussian count) (norms : Vector Coordinate count)
+    (countValue mass : Coordinate) : Prop where
+  /-- The cached coefficient equals the corresponding integer ring cast. -/
+  values_eq : ∀ index, values index = (weights index : Gaussian)
+  /-- Each cached norm is the quadrance of that exact cached coefficient. -/
+  norms_eq : ∀ index, norms index = normSq (values index)
+  /-- The cached count equals the natural count cast to the rational scalar type. -/
+  countValue_eq : countValue = (count : Coordinate)
+  /-- The cached mass equals countValue times the exact sum of cached norms. -/
+  mass_eq : mass = countValue * sumFin norms
+
+set_option genInjectivity false in
 /-- Cached Gaussian coefficients, their quadrances, finite count and aggregate error mass.
 
 Every cache has an exact readback equation to the same retained integer weight vector. The mass is count times the sum
 of squared coefficient magnitudes. -/
 structure Coefficients {count : Nat} (weights : Vector Int count) where
   /-- The cached Gaussian rational representation of each integer coefficient. -/ values : Vector Gaussian count
-  /-- The cached coefficient equals the corresponding integer ring cast. -/ values_eq : ∀ index, values index = (weights
-    index : Gaussian)
   /-- The cached quadrance of each retained Gaussian coefficient. -/ norms : Vector Coordinate count
-  /-- Each cached norm is the quadrance of that exact cached coefficient. -/ norms_eq : ∀ index, norms index = normSq
-    (values index)
   /-- The cached rational representation of the finite coefficient count. -/ countValue : Coordinate
-  /-- The cached count equals the natural count cast to the rational scalar type. -/ countValue_eq : countValue = (count
-    : Coordinate)
   /-- The cached finite-count weighted coefficient quadrance sum. -/ mass : Coordinate
-  /-- The cached mass equals countValue times the exact sum of cached norms. -/ mass_eq : mass = countValue *
-    sumFin norms
+  /-- The readback equalities for the cached coefficients, norms, count and mass. -/
+  laws : CoefficientsLaws weights values norms countValue mass
 
 constructive_injectivity Coefficients
 
@@ -143,6 +151,26 @@ variable {count : Nat} {weights : Vector Int count}
 
 namespace Purelib.Riemann.Periods.WeightedPeriods.Coefficients
 
+/-- The cached coefficient equals the corresponding integer ring cast. -/
+theorem values_eq (coefficients : Coefficients weights) :
+    ∀ index, coefficients.values index = (weights index : Gaussian) :=
+  coefficients.laws.values_eq
+
+/-- Each cached norm is the quadrance of that exact cached coefficient. -/
+theorem norms_eq (coefficients : Coefficients weights) :
+    ∀ index, coefficients.norms index = normSq (coefficients.values index) :=
+  coefficients.laws.norms_eq
+
+/-- The cached count equals the natural count cast to the rational scalar type. -/
+theorem countValue_eq (coefficients : Coefficients weights) :
+    coefficients.countValue = (count : Coordinate) :=
+  coefficients.laws.countValue_eq
+
+/-- The cached mass equals countValue times the exact sum of cached norms. -/
+theorem mass_eq (coefficients : Coefficients weights) :
+    coefficients.mass = coefficients.countValue * sumFin coefficients.norms :=
+  coefficients.laws.mass_eq
+
 open Purelib.Algebra in
 open Purelib.Approximation in
 open Purelib.Data in
@@ -151,8 +179,9 @@ open Purelib.Data in
   let values := vectorOfFn fun index => integer (weights index)
   let norms := vectorOfFn fun index => normSq (values index)
   let countValue := Rational.Budget.Aggregate.countCoordinate count
-  ⟨values, fun index => by rw [vectorOfFn_apply, integer_eq], norms, vectorOfFn_apply _,
-    countValue, Rational.Budget.Aggregate.countCoordinate_eq count, countValue * sumFin norms, rfl⟩
+  ⟨values, norms, countValue, countValue * sumFin norms,
+    ⟨fun index => by rw [vectorOfFn_apply, integer_eq], vectorOfFn_apply _,
+      Rational.Budget.Aggregate.countCoordinate_eq count, rfl⟩⟩
 
 end Purelib.Riemann.Periods.WeightedPeriods.Coefficients
 
@@ -409,16 +438,16 @@ The resulting bank is indexed by the exact pointwise-negated integer vector. -/
 @[expose] def negate (coefficients : Coefficients weights) : Coefficients (vectorOfFn fun index => -weights
   index) :=
   { values := vectorOfFn fun index => -coefficients.values index
-    values_eq := fun index => by
-      rw [vectorOfFn_apply, vectorOfFn_apply, coefficients.values_eq]
-      exact (IntCast.neg (R := Gaussian) (weights index)).symm
     norms := coefficients.norms
-    norms_eq := fun index => by rw [vectorOfFn_apply, normSq_neg,
-      coefficients.norms_eq]
     countValue := coefficients.countValue
-    countValue_eq := coefficients.countValue_eq
     mass := coefficients.mass
-    mass_eq := coefficients.mass_eq }
+    laws :=
+      { values_eq := fun index => by
+          rw [vectorOfFn_apply, vectorOfFn_apply, coefficients.values_eq]
+          exact (IntCast.neg (R := Gaussian) (weights index)).symm
+        norms_eq := fun index => by rw [vectorOfFn_apply, normSq_neg, coefficients.norms_eq]
+        countValue_eq := coefficients.countValue_eq
+        mass_eq := coefficients.mass_eq } }
 
 end Purelib.Riemann.Periods.WeightedPeriods.Coefficients
 

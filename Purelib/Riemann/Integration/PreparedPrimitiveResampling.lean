@@ -13,7 +13,6 @@ public import Purelib.Riemann.Integration.PreparedModelAccuracy
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 public import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Riemann.Normalization.InverseRootPrimitive
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Branches.ClearSheetContinuation
@@ -251,12 +250,17 @@ remain bound to the original primitive data. -/
   let model := Basic.PathModel.mk (blocks.children.map CenteredEdge.model)
   { request with
     requests := requests
-    blocks := blocks
-    blocks_eq := rfl
-    increments_eq := request.increments_eq.trans (RequestedParents.resample_increments request.requests proper
-      positive).symm
-    integralSample := model.tailIntegralSample
-    integralSample_eq := model.integralSample_eq_tailIntegralSample.symm }
+    caches :=
+      { blocks := blocks
+        increments := request.increments
+        primitiveSum := request.primitiveSum
+        integralSample := model.tailIntegralSample
+        laws :=
+          { blocks_eq := rfl
+            increments_eq := request.increments_eq.trans (RequestedParents.resample_increments request.requests proper
+              positive).symm
+            primitiveSum_eq := request.primitiveSum_eq
+            integralSample_eq := model.integralSample_eq_tailIntegralSample.symm } } }
 
 open Purelib.Riemann.Integration
 /-- Resampling retains the exact original cached primitive sum. -/

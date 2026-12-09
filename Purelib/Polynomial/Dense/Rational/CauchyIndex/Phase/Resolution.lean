@@ -19,7 +19,7 @@ public import Mathlib.Algebra.Field.Defs
 import Mathlib.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Clearance.Pair.Operations
-import Purelib.Data.Int.Division
+public import Purelib.Data.Int.Division
 import Purelib.Tactic.Ring
 
 open Purelib.Polynomial.Dense.Rational.SignedRemainder.Signs

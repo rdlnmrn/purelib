@@ -21,11 +21,11 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Riemann.RootContinuation.CoherentRoot
 
 /-- A cached box fitting the cell places every sample of its original selected tail there. -/
-theorem selected_cell_bounds {n : Nat} {pieces : List (RawPiece n)}
+theorem selected_cell_bounds {n : Nat} {piece : RawPiece n}
     {polynomial : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack polynomial ambient}
     (root : CertifiedName track) (source : GeometricApproximation)
     (sameReal : ∀ stage, (source.sample stage).re = (root.approximation.sample stage).re)
-    (index : Fin pieces.length) (cell : ParameterCell (pieces.get index)) (floor : Nat)
+    (cell : ParameterCell piece) (floor : Nat)
     (fit : cell.lower ≤ (root.stateAt floor).box.xLower ∧
       (root.stateAt floor).box.xUpper ≤ cell.upper) :
     ∀ stage, cell.lower ≤ ((source.selectStages (fun stage => floor + stage)
@@ -53,7 +53,7 @@ theorem selected_cell_bounds {n : Nat} {pieces : List (RawPiece n)}
   let stages := fun stage : Nat => floor + stage
   have above : ∀ stage, stage ≤ stages stage := fun stage => Nat.le_add_left stage floor
   let selected := source.selectStages stages above
-  have inside := selected_cell_bounds root source sameReal index cell floor fit
+  have inside := selected_cell_bounds root source sameReal cell floor fit
   let location := RootLocation.ofBounds chain index selected
     (agreement.trans (source.selectedStages_equivalent stages above).toNamed)
     (fun stage => by
@@ -144,46 +144,53 @@ theorem CellFitAttempt.spent_le {n : Nat} {pieces : List (RawPiece n)}
   attempt.fittingStage.map fun found =>
     (found.val, locatedFromCellBox root chain source agreement real sameReal index cell found.val found.property)
 
-/-- A fitted cached box supplies the membership used by the located boundary exclusion. -/
-theorem cellBox_slice_not_zero {n : Nat} {pieces : List (RawPiece n)}
+/-- A fitted cached box supplies the membership used by the boundary exclusion. -/
+theorem cellBox_slice_not_zero {n : Nat} {piece : RawPiece n}
     {polynomial : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack polynomial ambient}
-    (root : CertifiedName track) (chain : Chain pieces) (source : GeometricApproximation)
+    (root : CertifiedName track) (source : GeometricApproximation)
     (agreement : Equivalence.NamedEquivalent root.value.name source.toApproximation.toNamed)
     (real : ∀ stage, (source.sample stage).im = 0)
     (sameReal : ∀ stage, (source.sample stage).re = (root.approximation.sample stage).re)
-    (index : Fin pieces.length) (cell : ParameterCell (pieces.get index)) (floor : Nat)
+    (cell : ParameterCell piece) (floor : Nat)
     (fit : cell.lower ≤ (root.stateAt floor).box.xLower ∧
       (root.stateAt floor).box.xUpper ≤ cell.upper)
-    {hermitian : CoefficientHermitian (pieces.get index)} {boundary : Rational}
-    (prepared : BoundaryPreparation (pieces.get index) hermitian cell boundary)
+    {hermitian : CoefficientHermitian piece} {boundary : Rational}
+    (prepared : BoundaryWitness piece hermitian cell boundary)
     (clear : EndpointClear prepared.anchor.diagonalization)
     (paid : 4 * ((n : Rational) * prepared.variation) ≤ clear.inverse.actionGap)
-    (cache : CoefficientCache (pieces.get index)) (slice : SpectralSlice cache (⟨boundary, 0⟩ : Canonical)) :
+    (cache : CoefficientCache piece) (slice : SpectralSlice cache (⟨boundary, 0⟩ : Canonical)) :
     ¬ Nonempty (Equivalence.NamedEquivalent (slice.coherent root.value).name
       (CoherentNamed.Coherence.exact 0).name) := by
-  let location := locatedFromCellBox root chain source agreement real sameReal index cell floor fit
-  exact prepared.located_slice_not_zero location.val clear paid cache slice location.property.2
+  let stages := fun stage : Nat => floor + stage
+  have above : ∀ stage, stage ≤ stages stage := fun stage => Nat.le_add_left stage floor
+  let selected := source.selectStages stages above
+  exact prepared.slice_not_zero clear paid cache slice root.value selected
+    (agreement.trans (source.selectedStages_equivalent stages above).toNamed)
+    (fun stage => by
+      change ((source.selectStages stages above).sample stage).im = 0
+      rw [GeometricApproximation.selectStages_sample]
+      exact real (stages stage))
+    (selected_cell_bounds root source sameReal cell floor fit)
 
 /-- A stage returned by the actual bounded scan excludes a paid characteristic boundary zero. -/
 theorem CellFitAttempt.fitted_slice_not_zero {n : Nat} {pieces : List (RawPiece n)}
     {polynomial : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack polynomial ambient}
     {root : CertifiedName track} {index : Fin pieces.length} {cell : ParameterCell (pieces.get index)}
-    {start budget : Nat} (attempt : CellFitAttempt root index cell start budget)
+    {start budget : Nat} (_attempt : CellFitAttempt root index cell start budget)
     (found : {floor : Nat // cell.lower ≤ (root.stateAt floor).box.xLower ∧
       (root.stateAt floor).box.xUpper ≤ cell.upper})
-    (_selected : attempt.fittingStage = some found)
-    (chain : Chain pieces) (source : GeometricApproximation)
+    (source : GeometricApproximation)
     (agreement : Equivalence.NamedEquivalent root.value.name source.toApproximation.toNamed)
     (real : ∀ stage, (source.sample stage).im = 0)
     (sameReal : ∀ stage, (source.sample stage).re = (root.approximation.sample stage).re)
     {hermitian : CoefficientHermitian (pieces.get index)} {boundary : Rational}
-    (prepared : BoundaryPreparation (pieces.get index) hermitian cell boundary)
+    (prepared : BoundaryWitness (pieces.get index) hermitian cell boundary)
     (clear : EndpointClear prepared.anchor.diagonalization)
     (paid : 4 * ((n : Rational) * prepared.variation) ≤ clear.inverse.actionGap)
     (cache : CoefficientCache (pieces.get index)) (slice : SpectralSlice cache (⟨boundary, 0⟩ : Canonical)) :
     ¬ Nonempty (Equivalence.NamedEquivalent (slice.coherent root.value).name
       (CoherentNamed.Coherence.exact 0).name) :=
-  cellBox_slice_not_zero root chain source agreement real sameReal index cell found.val found.property
+  cellBox_slice_not_zero root source agreement real sameReal cell found.val found.property
     prepared clear paid cache slice
 
 end Purelib.LinearAlgebra.SpectralFlow.Clusters

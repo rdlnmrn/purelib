@@ -80,14 +80,15 @@ private def paid {source opposite : CoefficientPolynomial} {clearance : Certific
       have _ := combinedRequest.restore
       have _ := combinedObservation.restore
       unless combinedObservation.reading.error == 0 &&
-          decide (combinedObservation.reading.error < combinedRequest.schedule.tolerance) do
+          decide (combinedObservation.reading.error < combinedRequest.schedule.errors.tolerance) do
         throw (IO.userError "the same near-circle ledger failed its weighted common-window payment")
       for offset in List.ofFn (fun offset : Fin 2 => offset) do
         have _ := combinedObservation.window_lt offset
         let value := combinedObservation.reading.read (combinedRequest.schedule.value offset)
         unless decide (value.normSq < (1 / 16 : Rational)) do
           throw (IO.userError "the actual near-circle weighted formal sum exceeded its paid common-window bound")
-      System.IO.println s!"Toeplitz small margin: coefficient2; computed common start{combinedRequest.schedule.start}; \
+      System.IO.println s!"Toeplitz small margin: coefficient2; \
+        computed common start{combinedRequest.schedule.window.start}; \
         actual original weighted sum paid at both common-window coordinates."
 
 /-- Run the actual public automatic constructor and pay its same retained near-circle mode schedule. -/

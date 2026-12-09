@@ -8,6 +8,7 @@ import Purelib.Data.Int.Arithmetic
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Polynomial.Winding.Circle.Product
 
 /-!
 # Independent circle comparison for actual Laurent products
@@ -72,6 +73,26 @@ theorem polynomial_raw_add (product : Arithmetic.Product left right)
     _ = _ := by ring1
 
 set_option genInjectivity false in
+/-- Specification equalities for the cached product normalization, margin, clearance, and circle comparison. -/
+structure ComparisonLaws (product : Arithmetic.Product left right)
+    (leftMargin : Certificate leftResult.polynomial) (rightMargin : Certificate rightResult.polynomial)
+    (normalized : Normalized product.symbol) (extraShift : Nat)
+    (paths : Boundary.Substitutions normalized.polynomial) (margin : Certificate normalized.polynomial)
+    (clearance : Boundary.Clearance paths) (result : Circle.Comparison normalized paths clearance) : Prop where
+  /-- The normalization uses the original nonzero-product constructor. -/
+  normalized_eq : normalized = product.normalize leftResult rightResult
+  /-- The retained compensation is the actual common shift minus the minimal product pole order. -/
+  extraShift_eq : extraShift = leftResult.poleOrder + rightResult.poleOrder - normalized.poleOrder
+  /-- The original substitution constructor consumes this same cached polynomial. -/
+  paths_eq : paths = Boundary.Substitutions.prepare normalized.polynomial
+  /-- The original product norm identity transports exactly these retained margin payments. -/
+  margin_eq : margin = polynomialMargin product leftMargin rightMargin normalized
+  /-- The stored original substitutions and margin produce this same clearance. -/
+  clearance_eq : clearance = margin.onBoundary paths
+  /-- The original automatic circle comparison consumes these same retained product caches. -/
+  result_eq : result = Circle.Comparison.prepare normalized paths clearance
+
+set_option genInjectivity false in
 /-- The actual normalized product comparison retaining both original independent input comparisons.
 
 The product normalization, boundary substitutions and margin are materialized
@@ -83,29 +104,19 @@ structure Comparison (product : Arithmetic.Product left right)
     (rightComparison : Circle.Comparison rightResult rightPaths rightClearance) where
   /-- The actual normalization of this same retained original raw product. -/
   normalized : Normalized product.symbol
-  /-- The normalization uses the original nonzero-product constructor. -/
-  normalized_eq : normalized = product.normalize leftResult rightResult
   /-- The actual pole-power compensation retained from these same normalized parents. -/
   extraShift : Nat
-  /-- The retained compensation is the actual common shift minus the minimal product pole order. -/
-  extraShift_eq : extraShift = leftResult.poleOrder + rightResult.poleOrder - normalized.poleOrder
   /-- The once-computed original numerator substitutions of the normalized product. -/
   paths : Boundary.Substitutions normalized.polynomial
-  /-- The original substitution constructor consumes this same cached polynomial. -/
-  paths_eq : paths = Boundary.Substitutions.prepare normalized.polynomial
   /-- The whole-circle payment is obtained from the same two original input margins. -/
   margin : Certificate normalized.polynomial
-  /-- The original product norm identity transports exactly these retained margin payments. -/
-  margin_eq : margin = polynomialMargin product leftComparison.polynomial.margin.toCertificate
-    rightComparison.polynomial.margin.toCertificate normalized
   /-- Both original circle charts inherit this same stored product margin. -/
   clearance : Boundary.Clearance paths
-  /-- The stored original substitutions and margin produce this same clearance. -/
-  clearance_eq : clearance = margin.onBoundary paths
   /-- The actual independent product phase reading and complete root inventory. -/
   result : Circle.Comparison normalized paths clearance
-  /-- The original automatic circle comparison consumes these same retained product caches. -/
-  result_eq : result = Circle.Comparison.prepare normalized paths clearance
+  /-- Specification equalities for the retained product caches and comparison. -/
+  laws : ComparisonLaws product leftComparison.polynomial.margin.toCertificate
+    rightComparison.polynomial.margin.toCertificate normalized extraShift paths margin clearance result
 
 constructive_injectivity Comparison
 
@@ -114,6 +125,37 @@ namespace Comparison
 variable {product : Arithmetic.Product left right}
 variable {leftComparison : Circle.Comparison leftResult leftPaths leftClearance}
 variable {rightComparison : Circle.Comparison rightResult rightPaths rightClearance}
+
+/-- The normalization uses the original nonzero-product constructor. -/
+theorem normalized_eq (comparison : Comparison product leftComparison rightComparison) :
+    comparison.normalized = product.normalize leftResult rightResult :=
+  comparison.laws.normalized_eq
+
+/-- The retained compensation is the actual common shift minus the minimal product pole order. -/
+theorem extraShift_eq (comparison : Comparison product leftComparison rightComparison) :
+    comparison.extraShift = leftResult.poleOrder + rightResult.poleOrder - comparison.normalized.poleOrder :=
+  comparison.laws.extraShift_eq
+
+/-- The original substitution constructor consumes this same cached polynomial. -/
+theorem paths_eq (comparison : Comparison product leftComparison rightComparison) :
+    comparison.paths = Boundary.Substitutions.prepare comparison.normalized.polynomial :=
+  comparison.laws.paths_eq
+
+/-- The original product norm identity transports exactly these retained margin payments. -/
+theorem margin_eq (comparison : Comparison product leftComparison rightComparison) :
+    comparison.margin = polynomialMargin product leftComparison.polynomial.margin.toCertificate
+      rightComparison.polynomial.margin.toCertificate comparison.normalized :=
+  comparison.laws.margin_eq
+
+/-- The stored original substitutions and margin produce this same clearance. -/
+theorem clearance_eq (comparison : Comparison product leftComparison rightComparison) :
+    comparison.clearance = comparison.margin.onBoundary comparison.paths :=
+  comparison.laws.clearance_eq
+
+/-- The original automatic circle comparison consumes these same retained product caches. -/
+theorem result_eq (comparison : Comparison product leftComparison rightComparison) :
+    comparison.result = Circle.Comparison.prepare comparison.normalized comparison.paths comparison.clearance :=
+  comparison.laws.result_eq
 
 /-- Compute the actual normalized product's independent circle comparison with the original input margins. -/
 @[expose] def prepare (product : Arithmetic.Product left right)
@@ -126,9 +168,16 @@ variable {rightComparison : Circle.Comparison rightResult rightPaths rightCleara
     rightComparison.polynomial.margin.toCertificate normalized
   let clearance := margin.onBoundary paths
   let result := Circle.Comparison.prepare normalized paths clearance
-  { normalized, normalized_eq := rfl
-    extraShift := leftResult.poleOrder + rightResult.poleOrder - normalized.poleOrder, extraShift_eq := rfl
-    paths, paths_eq := rfl, margin, margin_eq := rfl, clearance, clearance_eq := rfl, result, result_eq := rfl }
+  { normalized
+    extraShift := leftResult.poleOrder + rightResult.poleOrder - normalized.poleOrder
+    paths, margin, clearance, result
+    laws :=
+      { normalized_eq := rfl
+        extraShift_eq := rfl
+        paths_eq := rfl
+        margin_eq := rfl
+        clearance_eq := rfl
+        result_eq := rfl } }
 
 /-- The actual product numerator's independent raw reading includes the exact retained zero-shift compensation. -/
 theorem polynomial_raw_eq (comparison : Comparison product leftComparison rightComparison) :

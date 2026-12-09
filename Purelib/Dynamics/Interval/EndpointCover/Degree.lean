@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Dynamics.Interval.EndpointCover
-public import Purelib.Polynomial.Dense.Gaussian.Substitution.Composition.Leading
+import Purelib.Polynomial.Dense.Gaussian.Substitution.Composition.Leading
 import Purelib.Polynomial.Approximation.CoherentEvaluation
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder

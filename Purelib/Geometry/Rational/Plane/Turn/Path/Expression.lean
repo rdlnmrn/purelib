@@ -409,6 +409,63 @@ theorem turningExpression_affineSource_admitted (edge : PolynomialEdge)
   rfl
 
 set_option genInjectivity false in
+/-- The specification equalities retained by `HornerBounds`. -/
+structure HornerBoundsLaws (edge : PolynomialEdge) (interval : Interval.Bounds)
+    (partials : VectorData (DensePolynomial Rational) 2)
+    (real imaginary realDerivative imaginaryDerivative : Horner) : Prop where
+  /-- The real Horner bound equals the dense Horner squared bound. -/
+  real_eq : real = Lipschitz.denseHornerSqBounds edge.realPart interval
+  /-- The imaginary Horner bound equals the dense Horner squared bound. -/
+  imaginary_eq : imaginary = Lipschitz.denseHornerSqBounds edge.imagPart interval
+  /-- The real-derivative Horner bound equals the dense Horner squared bound. -/
+  realDerivative_eq : realDerivative = Lipschitz.denseHornerSqBounds (partials.get 0) interval
+  /-- The imaginary-derivative Horner bound equals the dense Horner squared bound. -/
+  imaginaryDerivative_eq : imaginaryDerivative = Lipschitz.denseHornerSqBounds (partials.get 1) interval
+
+set_option genInjectivity false in
+/-- The four cached Horner squared-evaluation bounds for an edge and its coordinate derivatives. -/
+structure HornerBounds (edge : PolynomialEdge) (interval : Interval.Bounds)
+    (partials : VectorData (DensePolynomial Rational) 2) where
+  /-- The retained Horner squared-evaluation bound for the real part. -/
+  real : Horner
+  /-- The retained Horner squared-evaluation bound for the imaginary part. -/
+  imaginary : Horner
+  /-- The retained Horner squared-evaluation bound for the real derivative. -/
+  realDerivative : Horner
+  /-- The retained Horner squared-evaluation bound for the imaginary derivative. -/
+  imaginaryDerivative : Horner
+  /-- The retained specification equalities for the four Horner bounds. -/
+  laws : HornerBoundsLaws edge interval partials real imaginary realDerivative imaginaryDerivative
+
+namespace HornerBounds
+
+/-- The real Horner bound equals the dense Horner squared bound. -/
+theorem real_eq {edge : PolynomialEdge} {interval : Interval.Bounds}
+    {partials : VectorData (DensePolynomial Rational) 2} (s : HornerBounds edge interval partials) :
+    s.real = Lipschitz.denseHornerSqBounds edge.realPart interval :=
+  s.laws.real_eq
+
+/-- The imaginary Horner bound equals the dense Horner squared bound. -/
+theorem imaginary_eq {edge : PolynomialEdge} {interval : Interval.Bounds}
+    {partials : VectorData (DensePolynomial Rational) 2} (s : HornerBounds edge interval partials) :
+    s.imaginary = Lipschitz.denseHornerSqBounds edge.imagPart interval :=
+  s.laws.imaginary_eq
+
+/-- The real-derivative Horner bound equals the dense Horner squared bound. -/
+theorem realDerivative_eq {edge : PolynomialEdge} {interval : Interval.Bounds}
+    {partials : VectorData (DensePolynomial Rational) 2} (s : HornerBounds edge interval partials) :
+    s.realDerivative = Lipschitz.denseHornerSqBounds (partials.get 0) interval :=
+  s.laws.realDerivative_eq
+
+/-- The imaginary-derivative Horner bound equals the dense Horner squared bound. -/
+theorem imaginaryDerivative_eq {edge : PolynomialEdge} {interval : Interval.Bounds}
+    {partials : VectorData (DensePolynomial Rational) 2} (s : HornerBounds edge interval partials) :
+    s.imaginaryDerivative = Lipschitz.denseHornerSqBounds (partials.get 1) interval :=
+  s.laws.imaginaryDerivative_eq
+
+end HornerBounds
+
+set_option genInjectivity false in
 /-- Retain the actual polynomial bounds, affine angular source and scaled programme observation.
 
 The structure is indexed by the original edge, physical and bound intervals,
@@ -422,31 +479,17 @@ structure HornerSource (edge : PolynomialEdge) (physical : SourceInterval) (inte
   partials : VectorData (DensePolynomial Rational) 2
   /-- The retained derivatives equal the original edge derivatives. -/
   partials_eq : partials = edge.derivatives
-  /-- The retained Horner squared-evaluation bound for the real part. -/
-  real : Horner
-  /-- The real Horner bound equals the dense Horner squared bound. -/
-  real_eq : real = Lipschitz.denseHornerSqBounds edge.realPart interval
-  /-- The retained Horner squared-evaluation bound for the imaginary part. -/
-  imaginary : Horner
-  /-- The imaginary Horner bound equals the dense Horner squared bound. -/
-  imaginary_eq : imaginary = Lipschitz.denseHornerSqBounds edge.imagPart interval
-  /-- The retained Horner squared-evaluation bound for the real derivative. -/
-  realDerivative : Horner
-  /-- The real-derivative Horner bound equals the dense Horner squared bound. -/
-  realDerivative_eq : realDerivative = Lipschitz.denseHornerSqBounds (partials.get 0) interval
-  /-- The retained Horner squared-evaluation bound for the imaginary derivative. -/
-  imaginaryDerivative : Horner
-  /-- The imaginary-derivative Horner bound equals the dense Horner squared bound. -/
-  imaginaryDerivative_eq : imaginaryDerivative = Lipschitz.denseHornerSqBounds (partials.get 1) interval
+  /-- The four retained Horner squared-evaluation bounds for the edge and its derivatives. -/
+  bounds : HornerBounds edge interval partials
   /-- The retained raw turning rational polynomial expression. -/
   raw : RationalPolynomial
   /-- The raw expression equals the turning expression of the edge and retained derivatives. -/
   raw_eq : raw = turningExpression edge partials 1
   /-- Read the existing affine source without constructing any reciprocal programme. -/
   source : RefinementProgram.AffineSource raw physical floor
-    (real.value + imaginary.value)
-    ((physical.finish - physical.start) ^ 2 * ((real.value + imaginary.value) *
-      (realDerivative.value + imaginaryDerivative.value)))
+    (bounds.real.value + bounds.imaginary.value)
+    ((physical.finish - physical.start) ^ 2 * ((bounds.real.value + bounds.imaginary.value) *
+      (bounds.realDerivative.value + bounds.imaginaryDerivative.value)))
   /-- Read the retained scaled programme without a scale factory. -/
   program : RefinementProgram
   /-- The stored programme retains the exact original scalar operation. -/
@@ -473,8 +516,9 @@ def ofCaches
         ((real.value + imaginary.value) * (realDerivative.value + imaginaryDerivative.value))))
     (scaled : RefinementProgram) (scaledOriginal : scaled = source.program.scale factor)
     (observation : scaled.Observation) : HornerSource edge physical interval floor factor :=
-  ⟨partials, partialsOriginal, real, realOriginal, imaginary, imaginaryOriginal,
-    realDerivative, realDerivativeOriginal, imaginaryDerivative, imaginaryDerivativeOriginal,
+  ⟨partials, partialsOriginal,
+    ⟨real, imaginary, realDerivative, imaginaryDerivative,
+      ⟨realOriginal, imaginaryOriginal, realDerivativeOriginal, imaginaryDerivativeOriginal⟩⟩,
     raw, rawOriginal, source, scaled, scaledOriginal, observation⟩
 
 /-- The cache adopter retains every supplied field and its original ownership equation. -/
@@ -494,8 +538,9 @@ theorem ofCaches_original
     ofCaches partials partialsOriginal real imaginary realDerivative imaginaryDerivative
       realOriginal imaginaryOriginal realDerivativeOriginal imaginaryDerivativeOriginal raw rawOriginal
       source scaled scaledOriginal observation =
-  ⟨partials, partialsOriginal, real, realOriginal, imaginary, imaginaryOriginal,
-    realDerivative, realDerivativeOriginal, imaginaryDerivative, imaginaryDerivativeOriginal,
+  ⟨partials, partialsOriginal,
+    ⟨real, imaginary, realDerivative, imaginaryDerivative,
+      ⟨realOriginal, imaginaryOriginal, realDerivativeOriginal, imaginaryDerivativeOriginal⟩⟩,
     raw, rawOriginal, source, scaled, scaledOriginal, observation⟩ := by rfl
 
 /-- Adopt a complete cache before constructing any genuinely missing source data.
@@ -525,7 +570,7 @@ def prepare (edge : PolynomialEdge) (physical : SourceInterval) (interval : Inte
       rfl rfl rfl rfl initial terminal floor positive normLower raw rfl
     let scaled := source.program.scale factor
     let observation := RefinementProgram.Observation.prepare scaled
-    ⟨partials, rfl, real, rfl, imaginary, rfl, realDerivative, rfl, imaginaryDerivative, rfl,
+    ⟨partials, rfl, ⟨real, imaginary, realDerivative, imaginaryDerivative, ⟨rfl, rfl, rfl, rfl⟩⟩,
       raw, rfl, source, scaled, rfl, observation⟩
 
 /-- The complete factory preserves the cache-first branch and every original construction. -/
@@ -550,7 +595,7 @@ theorem prepare_original (edge : PolynomialEdge) (physical : SourceInterval) (in
       rfl rfl rfl rfl initial terminal floor positive normLower raw rfl
     let scaled := source.program.scale factor
     let observation := RefinementProgram.Observation.prepare scaled
-    ⟨partials, rfl, real, rfl, imaginary, rfl, realDerivative, rfl, imaginaryDerivative, rfl,
+    ⟨partials, rfl, ⟨real, imaginary, realDerivative, imaginaryDerivative, ⟨rfl, rfl, rfl, rfl⟩⟩,
       raw, rfl, source, scaled, rfl, observation⟩ := by rfl
 
 /-- A supplied complete cache is returned before any source or observation operation. -/
@@ -568,9 +613,9 @@ theorem admitted (actual : HornerSource edge physical interval floor factor) :
       ⟨turning edge actual.partials 1 (physical.start + (physical.finish - physical.start) * time), 0⟩)) := by
   have original := turningExpression_affineSource_admitted edge actual.partials 1
     actual.raw actual.raw_eq floor
-    (actual.real.value + actual.imaginary.value)
-    ((physical.finish - physical.start) ^ 2 * ((actual.real.value + actual.imaginary.value) *
-      (actual.realDerivative.value + actual.imaginaryDerivative.value))) actual.source
+    (actual.bounds.real.value + actual.bounds.imaginary.value)
+    ((physical.finish - physical.start) ^ 2 * ((actual.bounds.real.value + actual.bounds.imaginary.value) *
+      (actual.bounds.realDerivative.value + actual.bounds.imaginaryDerivative.value))) actual.source
   have scaled := original.scale factor
   rewrite [← actual.program_original] at scaled
   exact scaled

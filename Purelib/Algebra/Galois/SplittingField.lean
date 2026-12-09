@@ -670,33 +670,53 @@ def autoGroupOfCompleteHoms {K : Type*} [ExplicitField K] [DecidableEq K]
       mul_inv := hMulInv
       inv_mul := hInvMul
       aut := homs
-      aut_id := hIdSpec
-      aut_mul := hMulSpec
-      faithful := hDistinct }
+      laws :=
+        { aut_id := hIdSpec
+          aut_mul := hMulSpec
+          faithful := hDistinct } }
   ⟨G, rfl, AutoGroup.isGalois_of_order_eq hK G rfl⟩
 
 /-! ## Section 2: Splitting field tower construction (`SplitStep` and `splittingFieldOfSquarefree`) -/
 
 set_option genInjectivity false in
-/-- Nominal intermediate stage after splitting off `k` roots of a squarefree polynomial `f ∈ K[X]`. -/
-private structure SplitStep {K : Type u} [ExplicitField K] [DecidableEq K]
-    (f : DensePolynomial K) (k : Nat) where
-  dim : Nat
+/-- Degree, cofactor, factorization and homomorphism-uniqueness laws for an intermediate splitting step. -/
+private structure SplitStepLaws {K : Type u} [ExplicitField K] [DecidableEq K]
+    (f : DensePolynomial K) (k : Nat) (dim : Nat) (field : FinFieldExt K dim)
+    (roots : Fin k → AlgElem field.toFinAlgebra)
+    (cofactor : DensePolynomial (AlgElem field.toFinAlgebra)) : Prop where
+  /-- Positivity `1 ≤ dim`. -/
   dim_pos : 1 ≤ dim
-  field : FinFieldExt K dim
-  fac : PolyFactorizer (AlgElem field.toFinAlgebra)
-  roots : Fin k → AlgElem field.toFinAlgebra
-  cofactor : DensePolynomial (AlgElem field.toFinAlgebra)
+  /-- The remaining cofactor is nonzero. -/
   cofactor_nz : cofactor.isZero = false
+  /-- The remaining cofactor has degree `f.natDegree - k`. -/
   cofactor_deg : cofactor.natDegree = f.natDegree - k
+  /-- The remaining cofactor is monic. -/
   cofactor_monic : cofactor.leadingCoeff = 1
+  /-- Exact partial splitting identity. -/
   factor_eq : ∀ x : AlgElem field.toFinAlgebra,
     evalPolyAlg f x = AlgElem.scalar f.leadingCoeff *
       (ringProdFin fun i : Fin k => x - roots i) * cofactor.eval x
+  /-- Uniqueness of `K`-algebra homomorphisms determined by their values on `roots`. -/
   gen_unique : ∀ {dA : Nat} (A : FinFieldExt K dA)
     (ψ1 ψ2 : AlgHom field.toFinAlgebra A.toFinAlgebra),
     (∀ i : Fin k, ψ1.toFun (roots i) = ψ2.toFun (roots i)) →
     ∀ x : AlgElem field.toFinAlgebra, ψ1.toFun x = ψ2.toFun x
+
+set_option genInjectivity false in
+/-- Nominal intermediate stage after splitting off `k` roots of a squarefree polynomial `f ∈ K[X]`. -/
+private structure SplitStep {K : Type u} [ExplicitField K] [DecidableEq K]
+    (f : DensePolynomial K) (k : Nat) where
+  /-- Extension degree over `K`. -/
+  dim : Nat
+  /-- Intermediate finite field extension. -/
+  field : FinFieldExt K dim
+  /-- Polynomial factorizer over the intermediate field. -/
+  fac : PolyFactorizer (AlgElem field.toFinAlgebra)
+  /-- The `k` roots already split off. -/
+  roots : Fin k → AlgElem field.toFinAlgebra
+  /-- Remaining monic cofactor polynomial. -/
+  cofactor : DensePolynomial (AlgElem field.toFinAlgebra)
+  /-- Complete enumeration of `K`-algebra homomorphisms into any splitting target. -/
   allHoms : ∀ {dA : Nat} (A : FinFieldExt K dA)
     (tRoots : Fin f.natDegree → AlgElem A.toFinAlgebra),
     (∀ x : AlgElem A.toFinAlgebra,
@@ -705,6 +725,53 @@ private structure SplitStep {K : Type u} [ExplicitField K] [DecidableEq K]
     { hs : Fin dim → AlgHom field.toFinAlgebra A.toFinAlgebra //
         (∀ a b : Fin dim, (∀ x, (hs a).toFun x = (hs b).toFun x) → a = b) ∧
         (∀ ψ : AlgHom field.toFinAlgebra A.toFinAlgebra, ∃ a : Fin dim, ∀ x, (hs a).toFun x = ψ.toFun x) }
+  /-- Degree, cofactor, factorization and homomorphism-uniqueness laws. -/
+  laws : SplitStepLaws f k dim field roots cofactor
+
+namespace SplitStep
+
+/-- Positivity `1 ≤ dim`. -/
+private theorem dim_pos {K : Type u} [ExplicitField K] [DecidableEq K]
+    {f : DensePolynomial K} {k : Nat} (st : SplitStep f k) :
+    1 ≤ st.dim :=
+  st.laws.dim_pos
+
+/-- The remaining cofactor is nonzero. -/
+private theorem cofactor_nz {K : Type u} [ExplicitField K] [DecidableEq K]
+    {f : DensePolynomial K} {k : Nat} (st : SplitStep f k) :
+    st.cofactor.isZero = false :=
+  st.laws.cofactor_nz
+
+/-- The remaining cofactor has degree `f.natDegree - k`. -/
+private theorem cofactor_deg {K : Type u} [ExplicitField K] [DecidableEq K]
+    {f : DensePolynomial K} {k : Nat} (st : SplitStep f k) :
+    st.cofactor.natDegree = f.natDegree - k :=
+  st.laws.cofactor_deg
+
+/-- The remaining cofactor is monic. -/
+private theorem cofactor_monic {K : Type u} [ExplicitField K] [DecidableEq K]
+    {f : DensePolynomial K} {k : Nat} (st : SplitStep f k) :
+    st.cofactor.leadingCoeff = 1 :=
+  st.laws.cofactor_monic
+
+/-- Exact partial splitting identity. -/
+private theorem factor_eq {K : Type u} [ExplicitField K] [DecidableEq K]
+    {f : DensePolynomial K} {k : Nat} (st : SplitStep f k) :
+    ∀ x : AlgElem st.field.toFinAlgebra,
+      evalPolyAlg f x = AlgElem.scalar f.leadingCoeff *
+        (ringProdFin fun i : Fin k => x - st.roots i) * st.cofactor.eval x :=
+  st.laws.factor_eq
+
+/-- Uniqueness of `K`-algebra homomorphisms determined by their values on `roots`. -/
+private theorem gen_unique {K : Type u} [ExplicitField K] [DecidableEq K]
+    {f : DensePolynomial K} {k : Nat} (st : SplitStep f k) :
+    ∀ {dA : Nat} (A : FinFieldExt K dA)
+      (ψ1 ψ2 : AlgHom st.field.toFinAlgebra A.toFinAlgebra),
+      (∀ i : Fin k, ψ1.toFun (st.roots i) = ψ2.toFun (st.roots i)) →
+      ∀ x : AlgElem st.field.toFinAlgebra, ψ1.toFun x = ψ2.toFun x :=
+  st.laws.gen_unique
+
+end SplitStep
 
 set_option genInjectivity false in
 /-- Packaged splitting field and Galois group for a polynomial `f ∈ K[X]`. -/
@@ -929,35 +996,10 @@ private def splitStepBase {K : Type u} [ExplicitField K] [DecidableEq K]
   have hSc0Inj : ∀ c : K, AlgElem.scalar (A := F0.toFinAlgebra) c = 0 → c = 0 := fun c hc =>
     F0.scalar_injective (by rw [AlgElem.scalar_zero]; exact hc)
   { dim := mX.natDegree
-    dim_pos := hMXDeg
     field := F0
     fac := fac0
     roots := fun i => Fin.elim0 i
     cofactor := mapDensePoly (AlgElem.scalar (A := F0.toFinAlgebra)) (makeMonic f)
-    cofactor_nz := by
-      rw [mapDensePoly_isZero_of_inj _ AlgElem.scalar_zero hSc0Inj]; exact makeMonic_isZero_false hfNz
-    cofactor_deg := by
-      rw [mapDensePoly_natDegree_of_inj _ AlgElem.scalar_zero hSc0Inj, makeMonic_natDegree hfNz, Nat.sub_zero]
-    cofactor_monic := by
-      rw [mapDensePoly_leadingCoeff_of_inj _ AlgElem.scalar_zero hSc0Inj, makeMonic_leadingCoeff hfNz,
-        AlgElem.scalar_one]
-    factor_eq := fun x => by
-      change evalPolyAlg f x = AlgElem.scalar f.leadingCoeff * 1 * _
-      rw [mul_one, evalPolyAlg_eq_evalPolyRing]
-      have hEvMM : (mapDensePoly (AlgElem.scalar (A := F0.toFinAlgebra)) (makeMonic f)).eval x =
-          evalPolyRing (AlgElem.scalarRingMap F0.toFinAlgebra) (makeMonic f) x := by
-        rw [← evalPolyRing_id _ x]
-        change evalPolyRing (RingMap.id _)
-          (mapDensePoly (AlgElem.scalarRingMap F0.toFinAlgebra).toFun (makeMonic f)) x = _
-        rw [evalPolyRing_mapDensePoly]; rfl
-      rw [hEvMM]
-      have hScEq : ∀ t : K, f.eval t = (DensePolynomial.scale f.leadingCoeff (makeMonic f)).eval t := fun t => by
-        rw [DensePolynomial.eval_scale, eval_makeMonic, ← mul_assoc,
-          ExplicitField.mul_inv_cancel f.leadingCoeff hfLcNz, one_mul]
-      rw [evalPolyRing_eval_congr hK (AlgElem.scalarRingMap F0.toFinAlgebra) x hScEq,
-        evalPolyRing_scale hK]; rfl
-    gen_unique := fun _ ψ1 ψ2 _ x => by
-      rw [← hScalarF0 x, ψ1.map_scalar, ψ2.map_scalar]
     allHoms := fun A _ _ _ =>
       let homA : AlgHom F0.toFinAlgebra A.toFinAlgebra :=
         { toFun := fun x => AlgElem.scalar (valMap0.toFun x)
@@ -972,7 +1014,33 @@ private def splitStepBase {K : Type u} [ExplicitField K] [DecidableEq K]
         fun a b _ => Fin.ext (by omega0),
         fun ψ => ⟨idx0, fun x => by
           dsimp only [homA]; change AlgElem.scalar (x.val idx0) = ψ.toFun x
-          conv_rhs => rw [← hScalarF0 x, ψ.map_scalar]⟩⟩ }
+          conv_rhs => rw [← hScalarF0 x, ψ.map_scalar]⟩⟩
+    laws :=
+      { dim_pos := hMXDeg
+        cofactor_nz := by
+          rw [mapDensePoly_isZero_of_inj _ AlgElem.scalar_zero hSc0Inj]; exact makeMonic_isZero_false hfNz
+        cofactor_deg := by
+          rw [mapDensePoly_natDegree_of_inj _ AlgElem.scalar_zero hSc0Inj, makeMonic_natDegree hfNz, Nat.sub_zero]
+        cofactor_monic := by
+          rw [mapDensePoly_leadingCoeff_of_inj _ AlgElem.scalar_zero hSc0Inj, makeMonic_leadingCoeff hfNz,
+            AlgElem.scalar_one]
+        factor_eq := fun x => by
+          change evalPolyAlg f x = AlgElem.scalar f.leadingCoeff * 1 * _
+          rw [mul_one, evalPolyAlg_eq_evalPolyRing]
+          have hEvMM : (mapDensePoly (AlgElem.scalar (A := F0.toFinAlgebra)) (makeMonic f)).eval x =
+              evalPolyRing (AlgElem.scalarRingMap F0.toFinAlgebra) (makeMonic f) x := by
+            rw [← evalPolyRing_id _ x]
+            change evalPolyRing (RingMap.id _)
+              (mapDensePoly (AlgElem.scalarRingMap F0.toFinAlgebra).toFun (makeMonic f)) x = _
+            rw [evalPolyRing_mapDensePoly]; rfl
+          rw [hEvMM]
+          have hScEq : ∀ t : K, f.eval t = (DensePolynomial.scale f.leadingCoeff (makeMonic f)).eval t := fun t => by
+            rw [DensePolynomial.eval_scale, eval_makeMonic, ← mul_assoc,
+              ExplicitField.mul_inv_cancel f.leadingCoeff hfLcNz, one_mul]
+          rw [evalPolyRing_eval_congr hK (AlgElem.scalarRingMap F0.toFinAlgebra) x hScEq,
+            evalPolyRing_scale hK]; rfl
+        gen_unique := fun _ ψ1 ψ2 _ x => by
+          rw [← hScalarF0 x, ψ1.map_scalar, ψ2.map_scalar] } }
 
 /-- Inductive step (`k → k + 1`) of the splitting-field tower construction. -/
 private def splitStepSucc {K : Type u} [ExplicitField K] [DecidableEq K]
@@ -1176,27 +1244,28 @@ private def splitStepSucc {K : Type u} [ExplicitField K] [DecidableEq K]
             rw [incl.map_scalar] at hRing; rw [hRing]; ring1
           rw [hPush, hCofSplit x]; ring1
         { dim := mF.natDegree * st.dim
-          dim_pos := Nat.mul_le_mul hmFDeg st.dim_pos
           field := F'
           fac := fac'
           roots := roots'
           cofactor := cofactor'
-          cofactor_nz := hCof'Nz
-          cofactor_deg := hCof'Deg
-          cofactor_monic := hCof'Mon
-          factor_eq := hFactor'
-          gen_unique := fun A ψ1 ψ2 hRootsEq =>
-            have hBase : ∀ c : AlgElem st.field.toFinAlgebra,
-                ψ1.toFun (incl.toFun c) = ψ2.toFun (incl.toFun c) :=
-              st.gen_unique A (ψ1.comp incl) (ψ2.comp incl) fun i => by
-                have hR := hRootsEq ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩
-                dsimp only [roots'] at hR
-                rw [dite_eq_left i.isLt] at hR; exact hR
-            have hGen : ψ1.toFun α = ψ2.toFun α := by
-              have hR := hRootsEq ⟨k, Nat.le_refl (k + 1)⟩
-              dsimp only [roots'] at hR
-              rw [dite_eq_right (Nat.lt_irrefl k)] at hR; exact hR
-            towerMonogenicHom_ext hK st.field mF hmFNz hmFDeg hmFIrred ψ1 ψ2 hBase hGen
+          laws :=
+            { dim_pos := Nat.mul_le_mul hmFDeg st.dim_pos
+              cofactor_nz := hCof'Nz
+              cofactor_deg := hCof'Deg
+              cofactor_monic := hCof'Mon
+              factor_eq := hFactor'
+              gen_unique := fun A ψ1 ψ2 hRootsEq =>
+                have hBase : ∀ c : AlgElem st.field.toFinAlgebra,
+                    ψ1.toFun (incl.toFun c) = ψ2.toFun (incl.toFun c) :=
+                  st.gen_unique A (ψ1.comp incl) (ψ2.comp incl) fun i => by
+                    have hR := hRootsEq ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩
+                    dsimp only [roots'] at hR
+                    rw [dite_eq_left i.isLt] at hR; exact hR
+                have hGen : ψ1.toFun α = ψ2.toFun α := by
+                  have hR := hRootsEq ⟨k, Nat.le_refl (k + 1)⟩
+                  dsimp only [roots'] at hR
+                  rw [dite_eq_right (Nat.lt_irrefl k)] at hR; exact hR
+                towerMonogenicHom_ext hK st.field mF hmFNz hmFDeg hmFIrred ψ1 ψ2 hBase hGen }
           allHoms := fun A tRoots hTSplit hTDist =>
             let prevRes := st.allHoms A tRoots hTSplit hTDist
             let prevHoms := prevRes.val

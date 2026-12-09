@@ -1,6 +1,7 @@
 module
 
-public import Purelib.LinearAlgebra.SpectralFlow.Maslov.Basic
+public import Purelib.LinearAlgebra.SpectralFlow.Maslov.Closed
+import Purelib.LinearAlgebra.SpectralFlow.Suspension
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction.Cast.Order
@@ -960,18 +961,21 @@ theorem stopX_applyLowerShear {n : Nat} {piece : LagrangianPiece n} {tail : List
   rw [path.applySymplectic_lastPiece]
   exact evalX_applyLowerShear C hC path.lastPiece path.lastPiece.stop
 
-/-- Exact invariance of `maslovIndex` under any lower-triangular symplectic shear `[[I, 0], [C, I]]`
-(`C` Hermitian), which preserves `Λ_vert` and fixes `X(t)` pointwise. -/
-theorem maslovIndex_lowerShear {n : Nat} {piece : LagrangianPiece n} {tail : List (LagrangianPiece n)}
+/-- A single rational shear deformation controls the closed rays and the transverse endpoint caps. -/
+private theorem lowerShear_invariance {n : Nat} {piece : LagrangianPiece n} {tail : List (LagrangianPiece n)}
     (path : LagrangianPath (piece :: tail))
     (C : SquareMatrix Canonical n) (hC : IsHermitian C)
-    (gA gB : Rational) (gAPos : 0 < gA) (gBPos : 0 < gB)
-    (gapA : ∀ v, gA * Norm.vector v ≤ Norm.vector (matrixVector path.startX v))
-    (gapB : ∀ v, gB * Norm.vector v ≤ Norm.vector (matrixVector path.stopX v)) :
+    (gA gB : Rational) (gAPos : 0 < gA) (gBPos : 0 < gB) :
+    (∀ closed : path.FrameClosure,
+      closedMaslovIndex (path.applySymplectic (SymplecticBlock.lowerShear C hC))
+          (souriauRay_of_frameClosure (closed.applySymplectic _)) =
+        closedMaslovIndex path (souriauRay_of_frameClosure closed)) ∧
+    (∀ (gapA : ∀ v, gA * Norm.vector v ≤ Norm.vector (matrixVector path.startX v))
+    (gapB : ∀ v, gB * Norm.vector v ≤ Norm.vector (matrixVector path.stopX v)),
     maslovIndex (path.applySymplectic (SymplecticBlock.lowerShear C hC)) gA gB gAPos gBPos
       (by rw [startX_applyLowerShear]; exact gapA)
       (by rw [stopX_applyLowerShear]; exact gapB) =
-      maslovIndex path gA gB gAPos gBPos gapA gapB := by
+      maslovIndex path gA gB gAPos gBPos gapA gapB) := by
   have hScaleHerm (u : Rational) : IsHermitian (SquareMatrix.Arithmetic.scale ⟨u, 0⟩ C) := by
     apply (isHermitian_iff_adjoint _).mpr
     have hCU : conj (⟨u, 0⟩ : Canonical) = ⟨u, 0⟩ :=
@@ -1352,6 +1356,73 @@ theorem maslovIndex_lowerShear {n : Nat} {piece : LagrangianPiece n} {tail : Lis
   have hScale1Eq (M0 : SquareMatrix Canonical n) : SquareMatrix.Arithmetic.scale ⟨1, 0⟩ M0 = M0 := by
     apply SquareMatrix.matrix_ext; intro r c; rw [SquareMatrix.Arithmetic.scale_apply]
     change (1 : Canonical) * M0 r c = M0 r c; exact one_mul _
+  have rayDom (u1 : Rational) (hu1 : 0 ≤ u1 ∧ u1 ≤ 1) (u2 : Rational) (hu2 : 0 ≤ u2 ∧ u2 ≤ 1)
+      (hSmall : lipVal * (u2 - u1) ^ 2 < floorVal) (k : Nat) (q1 q2 : LagrangianPiece n)
+      (h1 : ((piece.applySymplectic (shearU u1)) :: tail.map (LagrangianPiece.applySymplectic (shearU u1)))[k]? =
+        some q1)
+      (h2 : ((piece.applySymplectic (shearU u2)) :: tail.map (LagrangianPiece.applySymplectic (shearU u2)))[k]? =
+        some q2)
+      (t : Rational) (ht : q1.start ≤ t ∧ t ≤ q1.stop) :
+      normSq (souriauRay (q2.evalX t) (q2.evalY t) - souriauRay (q1.evalX t) (q1.evalY t)) <
+        normSq (souriauRay (q1.evalX t) (q1.evalY t)) := by
+    obtain ⟨orig, hMem, rfl, rfl⟩ := hPieceLookup u1 u2 k q1 q2 h1 h2
+    have htOrig : orig.start ≤ t ∧ t ≤ orig.stop := ht
+    rw [hShearX, hShearX, hShearY, hShearY]
+    have hY1 : SquareMatrix.add (SquareMatrix.Arithmetic.scale ⟨u1, 0⟩ (mul C (orig.evalX t))) (orig.evalY t) =
+        SquareMatrix.Arithmetic.scale ⟨1, 0⟩
+          (SquareMatrix.add (SquareMatrix.Arithmetic.scale ⟨u1, 0⟩ (mul C (orig.evalX t))) (orig.evalY t)) :=
+      (hScale1Eq _).symm
+    have hY2 : SquareMatrix.add (SquareMatrix.Arithmetic.scale ⟨u2, 0⟩ (mul C (orig.evalX t))) (orig.evalY t) =
+        SquareMatrix.Arithmetic.scale ⟨1, 0⟩
+          (SquareMatrix.add (SquareMatrix.Arithmetic.scale ⟨u2, 0⟩ (mul C (orig.evalX t))) (orig.evalY t)) :=
+      (hScale1Eq _).symm
+    rw [hY1, hY2]
+    have hGapGe : gFloor ≤ (orig.applySymplectic (shearU u1)).gap := by
+      have hStep1 : gFloor ≤ gMin / scaleMax := Basic.min_le_left _ _
+      have hStep2 : gMin / scaleMax ≤ orig.gap / LagrangianPiece.sympInvScale (shearU u1) := by
+        rw [Rat.Fraction.Field.div_eq_mul_inv_direct, Rat.Fraction.Field.div_eq_mul_inv_direct]
+        have hInvLe : scaleMax⁻¹ ≤ (LagrangianPiece.sympInvScale (shearU u1))⁻¹ := by
+          have hPos1 := LagrangianPiece.sympInvScale_pos (shearU u1)
+          have hMul := mul_le_mul_of_nonneg_left_direct (hScaleLe u1 hu1) (inv_pos_direct hPos1).le
+          rw [Rat.Fraction.Field.inv_mul_cancel _ hPos1.ne.symm] at hMul
+          have hMul2 := mul_le_mul_of_nonneg_right_direct hMul (inv_pos_direct hScaleMaxPos).le
+          rwa [one_mul, mul_assoc, Rat.Fraction.Field.mul_inv_cancel _ hScaleMaxPos.ne.symm, mul_one] at hMul2
+        exact mul_le_mul_direct (hGMin orig hMem) hInvLe (inv_pos_direct hScaleMaxPos).le orig.gap_pos.le
+      exact hStep1.trans hStep2
+    have hFloor1 : floorVal ≤ normSq (souriauRay (orig.evalX t) (SquareMatrix.Arithmetic.scale ⟨1, 0⟩
+        (SquareMatrix.add (SquareMatrix.Arithmetic.scale ⟨u1, 0⟩ (mul C (orig.evalX t))) (orig.evalY t)))) := by
+      rw [hScale1Eq]
+      have hEqX := hShearX u1 orig t
+      have hEqY := hShearY u1 orig t
+      have hF := hRayFloorOfGap ((orig.applySymplectic (shearU u1)).evalX t)
+        ((orig.applySymplectic (shearU u1)).evalY t)
+        ((orig.applySymplectic (shearU u1)).isotropic t)
+        (orig.applySymplectic (shearU u1)).gap hGapGe
+        ((orig.applySymplectic (shearU u1)).gap_lower t htOrig)
+      rwa [hEqX, hEqY] at hF
+    exact hShearRayDom (orig.evalX t) (orig.evalY t) (hMBound orig hMem t htOrig)
+      1 u1 u2 ⟨by decide, Basic.le_refl 1⟩ hu1 hu2 hFloor1 hSmall
+  refine ⟨?_, ?_⟩
+  · intro closed
+    let index (S : SymplecticBlock n) :=
+      closedMaslovIndex (path.applySymplectic S) (souriauRay_of_frameClosure (closed.applySymplectic S))
+    have deform : index (shearU 1) = index (shearU 0) :=
+      closedMaslovIndex_homotopy_invariant _ _ fam hMesh
+        (fun u => souriauRay_of_frameClosure (closed.applySymplectic (shearU u))) floorVal lipVal hFloorPos hLipNonneg
+        (fun u v hu hv small => syncPathSouriauChains_normDom _ (rayDom u hu v hv small))
+    have atOne : shearU 1 = SymplecticBlock.lowerShear C hC := by
+      dsimp only [shearU]
+      congr 1
+      exact hScale1Eq C
+    have atZero : ∀ i j, (shearU 0).b i j = -(shearU 0).c i j ∧ (shearU 0).d i j = (shearU 0).a i j := by
+      intro i j
+      refine ⟨?_, rfl⟩
+      change (matrixOfFn fun _ _ : Fin n => (0 : Canonical)) i j = -(SquareMatrix.Arithmetic.scale ⟨0, 0⟩ C i j)
+      rw [matrixOfFn_apply, SquareMatrix.Arithmetic.scale_apply]
+      change (0 : Canonical) = -(0 * C i j)
+      rw [zero_mul, neg_zero]
+    exact ((congrArg index atOne).symm.trans deform).trans (closedMaslovIndex_complexLinear path closed _ atZero)
+  intro gapA gapB
   have hHom : maslovIndex (fam 1) gA gB gAPos gBPos (by rw [hFamStartX]; exact gapA) (by rw [hFamStopX]; exact gapB) =
       maslovIndex (fam 0) gA gB gAPos gBPos (by rw [hFamStartX]; exact gapA) (by rw [hFamStopX]; exact gapB) :=
     maslovIndex_homotopy_invariant
@@ -1362,44 +1433,7 @@ theorem maslovIndex_lowerShear {n : Nat} {piece : LagrangianPiece n} {tail : Lis
       (fun u _ => by rw [hFamStartX]; exact gapA)
       (fun u _ => by rw [hFamStopX]; exact gapB)
       floorVal lipVal hFloorPos hLipNonneg
-      (fun u1 hu1 u2 hu2 hSmall k q1 q2 h1 h2 t ht => by
-        obtain ⟨orig, hMem, rfl, rfl⟩ := hPieceLookup u1 u2 k q1 q2 h1 h2
-        have htOrig : orig.start ≤ t ∧ t ≤ orig.stop := ht
-        rw [hShearX, hShearX, hShearY, hShearY]
-        have hY1 : SquareMatrix.add (SquareMatrix.Arithmetic.scale ⟨u1, 0⟩ (mul C (orig.evalX t))) (orig.evalY t) =
-            SquareMatrix.Arithmetic.scale ⟨1, 0⟩
-              (SquareMatrix.add (SquareMatrix.Arithmetic.scale ⟨u1, 0⟩ (mul C (orig.evalX t))) (orig.evalY t)) :=
-          (hScale1Eq _).symm
-        have hY2 : SquareMatrix.add (SquareMatrix.Arithmetic.scale ⟨u2, 0⟩ (mul C (orig.evalX t))) (orig.evalY t) =
-            SquareMatrix.Arithmetic.scale ⟨1, 0⟩
-              (SquareMatrix.add (SquareMatrix.Arithmetic.scale ⟨u2, 0⟩ (mul C (orig.evalX t))) (orig.evalY t)) :=
-          (hScale1Eq _).symm
-        rw [hY1, hY2]
-        have hGapGe : gFloor ≤ (orig.applySymplectic (shearU u1)).gap := by
-          have hStep1 : gFloor ≤ gMin / scaleMax := Basic.min_le_left _ _
-          have hStep2 : gMin / scaleMax ≤ orig.gap / LagrangianPiece.sympInvScale (shearU u1) := by
-            rw [Rat.Fraction.Field.div_eq_mul_inv_direct, Rat.Fraction.Field.div_eq_mul_inv_direct]
-            have hInvLe : scaleMax⁻¹ ≤ (LagrangianPiece.sympInvScale (shearU u1))⁻¹ := by
-              have hPos1 := LagrangianPiece.sympInvScale_pos (shearU u1)
-              have hMul := mul_le_mul_of_nonneg_left_direct (hScaleLe u1 hu1) (inv_pos_direct hPos1).le
-              rw [Rat.Fraction.Field.inv_mul_cancel _ hPos1.ne.symm] at hMul
-              have hMul2 := mul_le_mul_of_nonneg_right_direct hMul (inv_pos_direct hScaleMaxPos).le
-              rwa [one_mul, mul_assoc, Rat.Fraction.Field.mul_inv_cancel _ hScaleMaxPos.ne.symm, mul_one] at hMul2
-            exact mul_le_mul_direct (hGMin orig hMem) hInvLe (inv_pos_direct hScaleMaxPos).le orig.gap_pos.le
-          exact hStep1.trans hStep2
-        have hFloor1 : floorVal ≤ normSq (souriauRay (orig.evalX t) (SquareMatrix.Arithmetic.scale ⟨1, 0⟩
-            (SquareMatrix.add (SquareMatrix.Arithmetic.scale ⟨u1, 0⟩ (mul C (orig.evalX t))) (orig.evalY t)))) := by
-          rw [hScale1Eq]
-          have hEqX := hShearX u1 orig t
-          have hEqY := hShearY u1 orig t
-          have hF := hRayFloorOfGap ((orig.applySymplectic (shearU u1)).evalX t)
-            ((orig.applySymplectic (shearU u1)).evalY t)
-            ((orig.applySymplectic (shearU u1)).isotropic t)
-            (orig.applySymplectic (shearU u1)).gap hGapGe
-            ((orig.applySymplectic (shearU u1)).gap_lower t htOrig)
-          rwa [hEqX, hEqY] at hF
-        exact hShearRayDom (orig.evalX t) (orig.evalY t) (hMBound orig hMem t htOrig)
-          1 u1 u2 ⟨by decide, Basic.le_refl 1⟩ hu1 hu2 hFloor1 hSmall)
+      rayDom
       (fun u1 hu1 u2 hu2 hSmall s hs => by
         rw [hFamStopX, hFamStopX]
         have hStopY (u : Rational) : (fam u).stopY =
@@ -1524,6 +1558,31 @@ theorem maslovIndex_lowerShear {n : Nat} {piece : LagrangianPiece n} {tail : Lis
       · unfold LagrangianPath.stopY; rw [path.applySymplectic_lastPiece]
         exact hY0Eq path.lastPiece path.lastPiece.stop
   exact hAt1.trans (hHom.trans hAt0)
+
+/-- Exact invariance of `maslovIndex` under any lower-triangular symplectic shear `[[I, 0], [C, I]]`
+(`C` Hermitian), which preserves `Λ_vert` and fixes `X(t)` pointwise. -/
+theorem maslovIndex_lowerShear {n : Nat} {piece : LagrangianPiece n} {tail : List (LagrangianPiece n)}
+    (path : LagrangianPath (piece :: tail))
+    (C : SquareMatrix Canonical n) (hC : IsHermitian C)
+    (gA gB : Rational) (gAPos : 0 < gA) (gBPos : 0 < gB)
+    (gapA : ∀ v, gA * Norm.vector v ≤ Norm.vector (matrixVector path.startX v))
+    (gapB : ∀ v, gB * Norm.vector v ≤ Norm.vector (matrixVector path.stopX v)) :
+    maslovIndex (path.applySymplectic (SymplecticBlock.lowerShear C hC)) gA gB gAPos gBPos
+      (by rw [startX_applyLowerShear]; exact gapA)
+      (by rw [stopX_applyLowerShear]; exact gapB) =
+      maslovIndex path gA gB gAPos gBPos gapA gapB :=
+  (lowerShear_invariance path C hC gA gB gAPos gBPos).2 gapA gapB
+
+/-- Any lower symplectic shear preserves the index of a geometrically closed Lagrangian path,
+including loops with singular endpoint horizontal blocks. -/
+theorem closedMaslovIndex_lowerShear {n : Nat} {piece : LagrangianPiece n} {tail : List (LagrangianPiece n)}
+    (path : LagrangianPath (piece :: tail))
+    (C : SquareMatrix Canonical n) (hC : IsHermitian C)
+    (closed : path.FrameClosure) :
+    closedMaslovIndex (path.applySymplectic (SymplecticBlock.lowerShear C hC))
+        (souriauRay_of_frameClosure (closed.applySymplectic _)) =
+      closedMaslovIndex path (souriauRay_of_frameClosure closed) :=
+  (lowerShear_invariance path C hC 1 1 (by decide) (by decide)).1 closed
 
 /-- Block-diagonal unitary symplectic transformation `[[U, 0], [0, U]]` for any unitary `U` (`U^* U = I`). -/
 @[expose] def unitarySymplecticBlock {n : Nat} (U : SquareMatrix Canonical n)

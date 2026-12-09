@@ -91,30 +91,100 @@ theorem pairs_second : ∀ {start finish : Gaussian.Basic.Canonical} {walk : Wal
   retained = paired.sources sheet
 
 set_option genInjectivity false in
+/-- Parent, pair, projection and count identity laws for `Selection`. -/
+structure SelectionLaws {start finish : Gaussian.Basic.Canonical} {walk : Walk owner start finish}
+    (paired : Parent walk) (left right : Fin 2)
+    (parent : Parent walk) (entries : List (Pair owner))
+    (first second : Sources owner) (count : Nat) : Prop where
+  /-- The selected parent is exactly the original supplied owner. -/
+  parent_eq : ParentIdentity paired parent
+  /-- The cached entries equal the original recursive paired reading. -/
+  entries_eq : PairIdentity paired left right entries
+  /-- The first list equals the original paired-walk source projection. -/
+  first_eq : SourceIdentity paired left first
+  /-- The first list is the exact first projection of the retained paired entries. -/
+  first_entries : first = entries.map Prod.fst
+  /-- The second list equals the original paired-walk source projection. -/
+  second_eq : SourceIdentity paired right second
+  /-- The second list is the exact second projection of the retained paired entries. -/
+  second_entries : second = entries.map Prod.snd
+  /-- The count equals the original retained walk's edge count. -/
+  count_eq : count = walk.edgeCount
+  /-- The retained paired-entry list has exactly the cached original count. -/
+  entries_count : entries.length = count
+
+set_option genInjectivity false in
 /-- A cached reading of the original paired sources.
 
 Retain the actual parent, paired entries, both projections and count with their defining identities. -/
 structure Selection {start finish : Gaussian.Basic.Canonical} {walk : Walk owner start finish}
     (paired : Parent walk) (left right : Fin 2) where
-  /-- The actual retained original paired-walk parent. -/ parent : Parent walk
-  /-- The selected parent is exactly the original supplied owner. -/ parent_eq : ParentIdentity paired parent
-  /-- The cached ordered pairs of original labeled source occurrences. -/ entries : List (Pair owner)
-  /-- The cached entries equal the original recursive paired reading. -/ entries_eq : PairIdentity paired left right
-    entries
-  /-- The cached first original source list. -/ first : Sources owner
-  /-- The first list equals the original paired-walk source projection. -/ first_eq : SourceIdentity paired left first
-  /-- The first list is the exact first projection of the retained paired entries. -/ first_entries : first =
-    entries.map Prod.fst
-  /-- The cached second original source list. -/ second : Sources owner
-  /-- The second list equals the original paired-walk source projection. -/ second_eq : SourceIdentity paired right
-    second
-  /-- The second list is the exact second projection of the retained paired entries. -/ second_entries : second =
-    entries.map Prod.snd
-  /-- The cached original paired edge count. -/ count : Nat
-  /-- The count equals the original retained walk's edge count. -/ count_eq : count = walk.edgeCount
-  /-- The retained paired-entry list has exactly the cached original count. -/ entries_count : entries.length = count
+  /-- The actual retained original paired-walk parent. -/
+  parent : Parent walk
+  /-- The cached ordered pairs of original labeled source occurrences. -/
+  entries : List (Pair owner)
+  /-- The cached first original source list. -/
+  first : Sources owner
+  /-- The cached second original source list. -/
+  second : Sources owner
+  /-- The cached original paired edge count. -/
+  count : Nat
+  /-- Parent, pair, projection and count identity laws for this selection. -/
+  laws : SelectionLaws paired left right parent entries first second count
 
 constructive_injectivity Selection
+
+namespace Selection
+
+/-- The selected parent is exactly the original supplied owner. -/
+theorem parent_eq {start finish : Gaussian.Basic.Canonical} {walk : Walk owner start finish}
+    {paired : Parent walk} {left right : Fin 2} (selection : Selection paired left right) :
+    ParentIdentity paired selection.parent :=
+  selection.laws.parent_eq
+
+/-- The cached entries equal the original recursive paired reading. -/
+theorem entries_eq {start finish : Gaussian.Basic.Canonical} {walk : Walk owner start finish}
+    {paired : Parent walk} {left right : Fin 2} (selection : Selection paired left right) :
+    PairIdentity paired left right selection.entries :=
+  selection.laws.entries_eq
+
+/-- The first list equals the original paired-walk source projection. -/
+theorem first_eq {start finish : Gaussian.Basic.Canonical} {walk : Walk owner start finish}
+    {paired : Parent walk} {left right : Fin 2} (selection : Selection paired left right) :
+    SourceIdentity paired left selection.first :=
+  selection.laws.first_eq
+
+/-- The first list is the exact first projection of the retained paired entries. -/
+theorem first_entries {start finish : Gaussian.Basic.Canonical} {walk : Walk owner start finish}
+    {paired : Parent walk} {left right : Fin 2} (selection : Selection paired left right) :
+    selection.first = selection.entries.map Prod.fst :=
+  selection.laws.first_entries
+
+/-- The second list equals the original paired-walk source projection. -/
+theorem second_eq {start finish : Gaussian.Basic.Canonical} {walk : Walk owner start finish}
+    {paired : Parent walk} {left right : Fin 2} (selection : Selection paired left right) :
+    SourceIdentity paired right selection.second :=
+  selection.laws.second_eq
+
+/-- The second list is the exact second projection of the retained paired entries. -/
+theorem second_entries {start finish : Gaussian.Basic.Canonical} {walk : Walk owner start finish}
+    {paired : Parent walk} {left right : Fin 2} (selection : Selection paired left right) :
+    selection.second = selection.entries.map Prod.snd :=
+  selection.laws.second_entries
+
+/-- The count equals the original retained walk's edge count. -/
+theorem count_eq {start finish : Gaussian.Basic.Canonical} {walk : Walk owner start finish}
+    {paired : Parent walk} {left right : Fin 2} (selection : Selection paired left right) :
+    selection.count = walk.edgeCount :=
+  selection.laws.count_eq
+
+/-- The retained paired-entry list has exactly the cached original count. -/
+theorem entries_count {start finish : Gaussian.Basic.Canonical} {walk : Walk owner start finish}
+    {paired : Parent walk} {left right : Fin 2} (selection : Selection paired left right) :
+    selection.entries.length = selection.count :=
+  selection.laws.entries_count
+
+end Selection
 
 /-- Read the original paired entries once and retain their two exact projections and original parent identity. -/
 def realize {start finish : Gaussian.Basic.Canonical} {walk : Walk owner start finish}
@@ -123,17 +193,18 @@ def realize {start finish : Gaussian.Basic.Canonical} {walk : Walk owner start f
   let first := entries.map Prod.fst
   let second := entries.map Prod.snd
   { parent := paired
-    parent_eq := rfl
     entries := entries
-    entries_eq := rfl
     first := first
-    first_eq := by exact pairs_first paired left right
-    first_entries := rfl
     second := second
-    second_eq := by exact pairs_second paired left right
-    second_entries := rfl
     count := walk.edgeCount
-    count_eq := rfl
-    entries_count := by exact pairs_length paired left right }
+    laws :=
+      { parent_eq := rfl
+        entries_eq := rfl
+        first_eq := by exact pairs_first paired left right
+        first_entries := rfl
+        second_eq := by exact pairs_second paired left right
+        second_entries := rfl
+        count_eq := rfl
+        entries_count := by exact pairs_length paired left right } }
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.PairedSources

@@ -41,7 +41,6 @@ import Purelib.Riemann.Integration.PreparedPairedModelAccuracy
 import Purelib.Riemann.Paths.PreparedClearPathModels
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Polynomial.Dense.Evaluation
 
 public section
@@ -164,17 +163,30 @@ structure PrimitivePatchCoverage (parent : CenteredEdge curve differential) (cou
 
 constructive_injectivity PrimitivePatchCoverage
 
-open Purelib.Approximation.Rational in
-open Purelib.Integration.Polynomial.Gaussian.Path in
-open Purelib.Polynomial.Dense.Gaussian in
+section
+
+open Purelib.Approximation.Rational
+open Purelib.Integration.Polynomial.Gaussian.Path
+open Purelib.Polynomial.Dense.Gaussian
+
+attribute [local irreducible] differentialNumerator movement quarterRadius
+  Bounds.Box.denseEvalNormBound Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.normalize
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.scale
+  CenteredEdge.model PreparedPatch.neighborhood
+
+set_option genInjectivity false in
 /-- The original covered patch, indexed model and certified increment comparison.
 
-The dependent tuple retains the actual neighborhood owner and model index together with the exact prepared-child
+The record retains the actual neighborhood owner and model index together with the exact prepared-child
 integral and quantitative error formula. -/
-@[expose] def PrimitiveComparison (request : Request profile target) (count index : Nat) :=
-  (coverage : PrimitivePatchCoverage parent count) ×
-  (model : PrimitiveModel (coverage.patch.neighborhood count) index (differentialNumerator differential)) ×
-  IncrementComparison
+structure PrimitiveComparison (request : Request profile target) (count index : Nat) where
+  /-- The retained prepared patch and endpoint containment coverage. -/
+  coverage : PrimitivePatchCoverage parent count
+  /-- The indexed primitive model on the retained patch neighborhood. -/
+  model : PrimitiveModel (coverage.patch.neighborhood count) index (differentialNumerator differential)
+  /-- The certified increment comparison against the prepared child integral sample. -/
+  comparison : IncrementComparison
     (model.primitive.value.eval (parent.edge.point 1) - model.primitive.value.eval (parent.edge.point 0))
     (Basic.PathModel.mk (request.block.children.map CenteredEdge.model)).integralSample
     (2 * model.primitive.remainderBound * movement parent * quarterRadius (movement parent)
@@ -182,6 +194,8 @@ integral and quantitative error formula. -/
       (4 * Bounds.Box.denseEvalNormBound (differentialNumerator differential) (coverage.patch.neighborhood count).box *
         quarterRadius (coverage.patch.neighborhood count).inverseErrorScale index + 40 * target) *
           movement parent)
+
+end
 
 open Purelib.Riemann.RootContinuation in
 /-- Retain an original primitive model and certify its prepared increment comparison.
@@ -193,8 +207,8 @@ the model. -/
     (model : PrimitiveModel (patch.neighborhood count) index (differentialNumerator differential))
     (finishInside : (patch.neighborhood count).box.Contains (parent.edge.point 1)) :
     PrimitiveComparison request count index :=
-  ⟨⟨patch, finishInside⟩, model, _, rfl, _, rfl,
-    PreparedNewtonPairedPrimitives.Request.primitive_error_le request patch model finishInside⟩
+  ⟨⟨patch, finishInside⟩, model,
+    ⟨_, rfl, _, rfl, PreparedNewtonPairedPrimitives.Request.primitive_error_le request patch model finishInside⟩⟩
 
 /-- Build the original patch model at the requested index and retain its increment comparison.
 

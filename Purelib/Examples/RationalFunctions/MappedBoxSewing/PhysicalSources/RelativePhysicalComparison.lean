@@ -127,11 +127,11 @@ private theorem quotient_position_product (side : Fin 4) (time : Rational)
     (Side.prepared side).position 1 time =
       Pair.scale (radialSquare := (1 : Rational))
         (sourceMetric.xx.eval (Point.environment ((sourcePreparations.get side).chartPoint time)))⁻¹
-        ((Traces.retained.get side).outputPrepared.position 1 time *
+        ((Traces.retained.get side).output.outputPrepared.position 1 time *
           (retained.get side).preparation.position 1 time) := by
   let amount := sourceMetric.xx.eval (Point.environment ((sourcePreparations.get side).chartPoint time))
   have original : ProductReading side time lower upper := product side time lower upper
-  have actual : (Traces.retained.get side).outputPrepared.position 1 time *
+  have actual : (Traces.retained.get side).output.outputPrepared.position 1 time *
       (retained.get side).preparation.position 1 time =
       Pair.scale amount ((Side.prepared side).position 1 time) :=
     original.trans (congrArg (Pair.scale amount) (mapped_frame_position side time lower upper))
@@ -177,7 +177,7 @@ public theorem physical_scan_product_readings (side : Fin 4) :
       (unitSourceAdmitted side time (bounds time inside).1 (bounds time inside).2).2.1
   have relativeDefined (time : Rational) (inside : (Traces.Sources.scans.get side).interval.Contains time) :=
     (retained.get side).horizontal.defined time (defined side time (bounds time inside).1 (bounds time inside).2)
-  have actual := (Traces.retained.get side).outputPrepared.quadratic_product_readings_of_positions
+  have actual := (Traces.retained.get side).output.outputPrepared.quadratic_product_readings_of_positions
     (retained.get side).preparation (Side.prepared side) (Traces.Sources.scans.get side)
     (Scans.scans.get side) (Normalized.sides.get side) sameRelative samePhysical proper factor
     (fun time inside => by

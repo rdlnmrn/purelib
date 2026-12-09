@@ -1,6 +1,7 @@
 module
 
 import Purelib.Geometry.Triangles.ClippedTriangle.Planar.CellArea
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! Ordinary-import clients of the retained triangle and rectangle cuts. -/
 
@@ -12,7 +13,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Plane.Point
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 /-- Geometric disjointness alone gives zero area for the original four cuts. -/

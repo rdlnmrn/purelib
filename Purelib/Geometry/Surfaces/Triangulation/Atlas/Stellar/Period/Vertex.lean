@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar.Period.Vertex.Complement
 public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Vertex.AffineAlignment
-public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Vertex.AffineTransport
+import Purelib.Geometry.Surfaces.Triangulation.Atlas.Vertex.AffineTransport
 import Purelib.Data.List.Map
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Nat.Order

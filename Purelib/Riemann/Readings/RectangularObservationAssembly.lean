@@ -262,6 +262,41 @@ end Purelib.Riemann.Meshes.RectangularObservationMesh.ObservationMesh
 
 namespace Purelib.Riemann.Readings.RectangularObservationAssembly.ObservationMesh
 
+set_option genInjectivity false in
+/-- Cached local-boundary, stitched-exterior, corrected-seam and internal-corner totals. -/
+structure ClippedBoundaryTotals where
+  /-- The cached original sum of local observation-box boundaries. -/
+  localTotal : Gaussian
+  /-- The cached stitched exterior contribution. -/
+  exterior : Gaussian
+  /-- The cached corrected internal-seam contribution. -/
+  seams : Gaussian
+  /-- The cached internal-corner contribution. -/
+  cornerTotal : Gaussian
+
+open Purelib.Data in
+open Purelib.Integration.Polynomial.Rectangle in
+open Purelib.Riemann.Periods in
+set_option genInjectivity false in
+/-- Exact evaluation and boundary-splitting laws for cached clipped-assembly totals. -/
+structure ClippedBoundaryTotalLaws (mesh : ObservationMesh cuts box)
+    (values : Fin (columns + 1) → Fin (rows + 1) → Gaussian → PrimitivePoint)
+    (sides : Data.Vector (Data.Vector Boundary.Assembly.Sides (mesh.boundaryRows + 1)) (mesh.boundaryColumns + 1))
+    (corners : BilinearGridBoundary.Values mesh.boundaryColumns mesh.boundaryRows)
+    (totals : ClippedBoundaryTotals) : Prop where
+  /-- The local-total cache equals the original observation-piece boundary. -/
+  localTotal_eq : totals.localTotal = mesh.pieces.localBoundary values mesh.depth
+  /-- The exterior cache equals the original outer side sum plus exact exterior joins. -/
+  exterior_eq : totals.exterior =
+    Boundary.Assembly.exteriorSides (fun column row => sides column row) +
+    BilinearGridBoundary.exteriorJoins corners
+  /-- The seam cache equals the exact corrected seam sum of the retained side and corner grids. -/
+  seams_eq : totals.seams = BilinearGridBoundary.correctedSeamSum (fun column row => sides column row) corners
+  /-- The corner cache equals the exact retained grid-corner sum. -/
+  cornerTotal_eq : totals.cornerTotal = BilinearGridBoundary.cornerSum corners
+  /-- The original local total equals the separate exterior, seam and corner contributions. -/
+  decomposition : totals.localTotal = totals.exterior + totals.seams + totals.cornerTotal
+
 open Purelib.Data in
 open Purelib.Integration.Polynomial.Rectangle in
 open Purelib.Riemann.Periods in
@@ -272,29 +307,18 @@ The cache equations retain the observation mesh, primitive values and original d
 separately stored contributions. -/
 structure ClippedAssembly (mesh : ObservationMesh cuts box)
     (values : Fin (columns + 1) → Fin (rows + 1) → Gaussian → PrimitivePoint) where
-  /-- The cached original rectangular grid of primitive side values. -/ sides : Data.Vector
-    (Data.Vector Boundary.Assembly.Sides (mesh.boundaryRows + 1)) (mesh.boundaryColumns + 1)
-  /-- Each cached side record equals the exact original owner-indexed grid readback. -/ sides_eq : ∀ column row, sides
-    column row = mesh.sideGrid values column row
-  /-- The cached original rectangular grid of primitive corner values. -/ corners : BilinearGridBoundary.Values
-    mesh.boundaryColumns mesh.boundaryRows
-  /-- Each cached corner record equals the exact original owner-indexed readback. -/ corners_eq : ∀ column row, corners
-    column row = mesh.cornerGrid values column row
-  /-- The cached original sum of local observation-box boundaries. -/ localTotal : Gaussian
-  /-- The local-total cache equals the original observation-piece boundary. -/ localTotal_eq : localTotal =
-    mesh.pieces.localBoundary values mesh.depth
-  /-- The cached stitched exterior contribution. -/ exterior : Gaussian
-  /-- The exterior cache equals the original outer side sum plus exact exterior joins. -/ exterior_eq : exterior =
-    Boundary.Assembly.exteriorSides (fun column row => sides column row) +
-    BilinearGridBoundary.exteriorJoins corners
-  /-- The cached corrected internal-seam contribution. -/ seams : Gaussian
-  /-- The seam cache equals the exact corrected seam sum of the retained side and corner grids. -/ seams_eq : seams =
-    BilinearGridBoundary.correctedSeamSum (fun column row => sides column row) corners
-  /-- The cached internal-corner contribution. -/ cornerTotal : Gaussian
-  /-- The corner cache equals the exact retained grid-corner sum. -/ cornerTotal_eq : cornerTotal =
-    BilinearGridBoundary.cornerSum corners
-  /-- The original local total equals the separate exterior, seam and corner contributions. -/ decomposition :
-    localTotal = exterior + seams + cornerTotal
+  /-- The cached original rectangular grid of primitive side values. -/
+  sides : Data.Vector (Data.Vector Boundary.Assembly.Sides (mesh.boundaryRows + 1)) (mesh.boundaryColumns + 1)
+  /-- Each cached side record equals the exact original owner-indexed grid readback. -/
+  sides_eq : ∀ column row, sides column row = mesh.sideGrid values column row
+  /-- The cached original rectangular grid of primitive corner values. -/
+  corners : BilinearGridBoundary.Values mesh.boundaryColumns mesh.boundaryRows
+  /-- Each cached corner record equals the exact original owner-indexed readback. -/
+  corners_eq : ∀ column row, corners column row = mesh.cornerGrid values column row
+  /-- Cached local-boundary, stitched-exterior, corrected-seam and internal-corner totals. -/
+  totals : ClippedBoundaryTotals
+  /-- Exact evaluation and boundary-splitting laws for the cached assembly totals. -/
+  totalLaws : ClippedBoundaryTotalLaws mesh values sides corners totals
 
 constructive_injectivity ClippedAssembly
 
@@ -303,6 +327,60 @@ end Purelib.Riemann.Readings.RectangularObservationAssembly.ObservationMesh
 section
 
 namespace Purelib.Riemann.Readings.RectangularObservationAssembly.ObservationMesh.ClippedAssembly
+
+section
+variable {mesh : ObservationMesh cuts box}
+  {values : Fin (columns + 1) → Fin (rows + 1) → Gaussian → PrimitivePoint}
+
+/-- The cached original sum of local observation-box boundaries. -/
+abbrev localTotal (assembly : ClippedAssembly mesh values) : Gaussian :=
+  assembly.totals.localTotal
+
+/-- The local-total cache equals the original observation-piece boundary. -/
+theorem localTotal_eq (assembly : ClippedAssembly mesh values) :
+    assembly.localTotal = mesh.pieces.localBoundary values mesh.depth :=
+  assembly.totalLaws.localTotal_eq
+
+/-- The cached stitched exterior contribution. -/
+abbrev exterior (assembly : ClippedAssembly mesh values) : Gaussian :=
+  assembly.totals.exterior
+
+open Purelib.Integration.Polynomial.Rectangle in
+open Purelib.Riemann.Periods in
+/-- The exterior cache equals the original outer side sum plus exact exterior joins. -/
+theorem exterior_eq (assembly : ClippedAssembly mesh values) :
+    assembly.exterior =
+      Boundary.Assembly.exteriorSides (fun column row => assembly.sides column row) +
+      BilinearGridBoundary.exteriorJoins assembly.corners :=
+  assembly.totalLaws.exterior_eq
+
+/-- The cached corrected internal-seam contribution. -/
+abbrev seams (assembly : ClippedAssembly mesh values) : Gaussian :=
+  assembly.totals.seams
+
+open Purelib.Riemann.Periods in
+/-- The seam cache equals the exact corrected seam sum of the retained side and corner grids. -/
+theorem seams_eq (assembly : ClippedAssembly mesh values) :
+    assembly.seams =
+      BilinearGridBoundary.correctedSeamSum (fun column row => assembly.sides column row) assembly.corners :=
+  assembly.totalLaws.seams_eq
+
+/-- The cached internal-corner contribution. -/
+abbrev cornerTotal (assembly : ClippedAssembly mesh values) : Gaussian :=
+  assembly.totals.cornerTotal
+
+open Purelib.Riemann.Periods in
+/-- The corner cache equals the exact retained grid-corner sum. -/
+theorem cornerTotal_eq (assembly : ClippedAssembly mesh values) :
+    assembly.cornerTotal = BilinearGridBoundary.cornerSum assembly.corners :=
+  assembly.totalLaws.cornerTotal_eq
+
+/-- The original local total equals the separate exterior, seam and corner contributions. -/
+theorem decomposition (assembly : ClippedAssembly mesh values) :
+    assembly.localTotal = assembly.exterior + assembly.seams + assembly.cornerTotal :=
+  assembly.totalLaws.decomposition
+
+end
 
 open Purelib.Algebra in
 open Purelib.Data in
@@ -337,11 +415,12 @@ seam and corner terms. -/
     dsimp only [corners]
     rw [Vector.Basic.vectorOfFn_apply, Vector.Basic.vectorOfFn_apply]
   refine ⟨sides, readback, corners, cornerReadback,
-    Boundary.Assembly.localBoundary (fun column row => sides column row), original,
-    Boundary.Assembly.exteriorSides (fun column row => sides column row) + BilinearGridBoundary.exteriorJoins corners,
-      rfl,
-    BilinearGridBoundary.correctedSeamSum (fun column row => sides column row) corners, rfl,
-    BilinearGridBoundary.cornerSum corners, rfl, ?_⟩
+    ⟨Boundary.Assembly.localBoundary (fun column row => sides column row),
+      Boundary.Assembly.exteriorSides (fun column row => sides column row) +
+        BilinearGridBoundary.exteriorJoins corners,
+      BilinearGridBoundary.correctedSeamSum (fun column row => sides column row) corners,
+      BilinearGridBoundary.cornerSum corners⟩,
+    ⟨original, rfl, rfl, rfl, ?_⟩⟩
   have equal := BilinearGridBoundary.localBoundary_sub_stitchedExterior (fun column row => sides column row) corners
   calc
     _ = (Boundary.Assembly.localBoundary (fun column row => sides column row) -

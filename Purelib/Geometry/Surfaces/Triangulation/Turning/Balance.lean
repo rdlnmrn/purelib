@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Triangulation.Turning.Expression
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Data.List.Map
+public import Purelib.Data.List.Map
 
 /-!
 # Finite constructions of original geometric balance derivations

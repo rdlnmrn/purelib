@@ -77,7 +77,7 @@ no old Steps execution, replacement Owner or parallel circuit is introduced.
         (blockFlattenedIndex sources selected index)) →
       Type 1)
     (fun index position => Realization.Sources.FineOriginCache
-      firstFine execution.first sources.1 index position)
+      firstFine execution.first sources.first index position)
     (fun second => Data.Fin.casesDependent
       (motive := fun selected : Fin 3 =>
         (index : Fin (quarterSource sources selected.succ).2.geometry.parents.length) →
@@ -85,7 +85,7 @@ no old Steps execution, replacement Owner or parallel circuit is introduced.
           (blockFlattenedIndex sources selected.succ index)) →
         Type 1)
       (fun index position => Realization.Sources.FineOriginCache
-        secondFine execution.second.paid sources.2.1 index position)
+        secondFine execution.second.paid sources.second index position)
       (fun third => Data.Fin.casesDependent
         (motive := fun selected : Fin 2 =>
           (index : Fin (quarterSource sources selected.succ.succ).2.geometry.parents.length) →
@@ -93,9 +93,9 @@ no old Steps execution, replacement Owner or parallel circuit is introduced.
             (blockFlattenedIndex sources selected.succ.succ index)) →
           Type 1)
         (fun index position => Realization.Sources.FineOriginCache
-          thirdFine execution.third.paid sources.2.2.1 index position)
+          thirdFine execution.third.paid sources.third index position)
         (fun _ : Fin 1 => fun index position => Realization.Sources.FineOriginCache
-          fourthFine execution.fourth.paid sources.2.2.2 index position) third) second)
+          fourthFine execution.fourth.paid sources.fourth index position) third) second)
 
 /-- Retain the exact selected original Entry/origin pair once on the SAME four-quarter source occurrence. -/
 def fineOrigin : (quarter : Fin 4) →
@@ -109,7 +109,7 @@ def fineOrigin : (quarter : Fin 4) →
         (blockFlattenedIndex sources selected index)) →
       FineOrigin sources selected index position)
     (fun index position => Realization.Sources.keepFineOrigin
-      firstFine execution.first sources.1 index position)
+      firstFine execution.first sources.first index position)
     (fun second => Data.Fin.casesDependent
       (motive := fun selected : Fin 3 =>
         (index : Fin (quarterSource sources selected.succ).2.geometry.parents.length) →
@@ -117,7 +117,7 @@ def fineOrigin : (quarter : Fin 4) →
           (blockFlattenedIndex sources selected.succ index)) →
         FineOrigin sources selected.succ index position)
       (fun index position => Realization.Sources.keepFineOrigin
-        secondFine execution.second.paid sources.2.1 index position)
+        secondFine execution.second.paid sources.second index position)
       (fun third => Data.Fin.casesDependent
         (motive := fun selected : Fin 2 =>
           (index : Fin (quarterSource sources selected.succ.succ).2.geometry.parents.length) →
@@ -125,9 +125,9 @@ def fineOrigin : (quarter : Fin 4) →
             (blockFlattenedIndex sources selected.succ.succ index)) →
           FineOrigin sources selected.succ.succ index position)
         (fun index position => Realization.Sources.keepFineOrigin
-          thirdFine execution.third.paid sources.2.2.1 index position)
+          thirdFine execution.third.paid sources.third index position)
         (fun _ : Fin 1 => fun index position => Realization.Sources.keepFineOrigin
-          fourthFine execution.fourth.paid sources.2.2.2 index position) third) second)
+          fourthFine execution.fourth.paid sources.fourth index position) third) second)
 
 namespace FineOrigin
 

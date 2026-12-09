@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh
 public import Purelib.Data.Fin.Bijection.Basic
-public import Purelib.Data.Fin.Check
+import Purelib.Data.Fin.Check
 import Purelib.Data.Fin.Cardinality
 import Purelib.Tactic.QuotientFreeOmega
 

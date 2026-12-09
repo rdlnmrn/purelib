@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 -- Exposed owner builders retain mapped-coordinate bound and readback certificates.
-public import Purelib.Data.List.Map
+import Purelib.Data.List.Map
 import Purelib.Data.List.Membership
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Basic

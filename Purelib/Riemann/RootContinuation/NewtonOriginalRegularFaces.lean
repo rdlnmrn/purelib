@@ -32,7 +32,7 @@ namespace Purelib.Riemann.RootContinuation.NewtonOriginalRegularFaces
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Topology.Polygon.Stokes (OrientedTriangle PrimitivePoint edgeListArea)
 open Purelib.Curves.Hyperelliptic.Branches (BranchCellBank)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace BranchHole)
+open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace BranchHole FaceSplit)
 open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
 open Purelib.Riemann.Meshes (LiftedPuncturedGrid)
 open Purelib.Riemann.Meshes.GridLiftedMesh (LiftedFaces)
@@ -111,7 +111,8 @@ theorem sum_balance (region : OriginalRegularFaces grid face) (value : Cell curv
       sumValues value region.window.cells := by
   rw [region.faces_eq, region.window.cells_eq, sumValues_filter,
     sumValues_filter]
-  have balance := grid.faces.split.sum_eq (fun cell => if cell.box.Refines face.cell.box then value cell else 0)
+  have balance := FaceSplit.sum_eq
+    (fun cell => if cell.box.Refines face.cell.box then value cell else 0) grid.faces.split
   rw [← grid.faces.regulars_eq, ← grid.faces.holes_eq] at balance
   have holes : sumValues (fun hole => if hole.cell.box.Refines face.cell.box then value
     hole.cell else 0) grid.faces.holes = 0 := by

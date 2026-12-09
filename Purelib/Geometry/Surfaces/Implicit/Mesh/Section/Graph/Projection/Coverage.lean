@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Graph.Projection
 public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Overlap.BoundaryResidualSourceComplement
-public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Overlap.Boundary.Uniform
+import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Overlap.Boundary.Uniform
 import Purelib.Data.Fin.Cases
 
 /-! # Original mesh face assignments and graph boundary strips -/

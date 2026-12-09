@@ -44,6 +44,52 @@ public def maskedPhysicalCurvature {grid : QuarterPeriod.Quadrature}
 end PeriodEulerSources
 
 set_option genInjectivity false in
+/-- The three exact cached discrepancies of one bounded graph-strip sample attempt. -/
+public structure PeriodEulerResiduals {grid : QuarterPeriod.Quadrature}
+    {sources : PeriodEulerSources checked metric grid} (signed : PeriodEulerSamples sources)
+    {enclosure : PhysicalEnclosure strip} {spatial : Nat}
+    (physical : Mesh.Observation (Mesh.uniform enclosure.box spatial) sources.maskedPhysicalCurvature) where
+  /-- The absolute raw discrepancy of the original area and connection observations. -/
+  green : Rational
+  /-- The exact Green discrepancy is formed from the cached native area and connection terms. -/
+  green_eq : green = Fraction.abs (signed.curvature.total + signed.connection)
+  /-- The absolute discrepancy of the retained turning word from the expected Euclidean full turns. -/
+  winding : Rational
+  /-- The exact winding discrepancy uses the original Euler count and period grid. -/
+  winding_eq : winding = Fraction.abs (signed.angular + signed.corner -
+    (checked.slabs.triangulation.eulerCharacteristic : Rational) * sources.fullTurnDenominator)
+  /-- The square of the raw discrepancy of the original native and physical samples. -/
+  physicalSq : Rational
+  /-- The exact squared discrepancy uses the same independently masked physical cache. -/
+  physicalSq_eq : physicalSq = (signed.curvature.total - physical.total) ^ 2
+
+set_option genInjectivity false in
+/-- The retained metric admission, physical enclosure, period grid and derived sources for a sample attempt. -/
+public structure PeriodEulerSampleSetup (checked : Prepared strip cuts depth) (metric : Field) where
+  /-- The exact admission of the original caller-selected metric. -/
+  admission : MetricAdmission strip metric
+  /-- The actual physical rectangle containing the original strip. -/
+  enclosure : PhysicalEnclosure strip
+  /-- The one auxiliary period grid used by all observations. -/
+  grid : QuarterPeriod.Quadrature
+  /-- The original metric's chart, curvature and boundary sources. -/
+  sources : PeriodEulerSources checked metric grid
+
+set_option genInjectivity false in
+/-- Depth and mesh agreement laws for `PeriodEulerSampleAttempt`. -/
+public structure PeriodEulerSampleLaws (depths : PeriodEulerDepths) {grid : QuarterPeriod.Quadrature}
+    {sources : PeriodEulerSources checked metric grid} (signed : PeriodEulerSamples sources)
+    (clock : QuarterPeriod.Quadrature) : Prop where
+  /-- The grid uses the supplied period depth. -/
+  period_eq : grid.depth = depths.period
+  /-- The native curvature observation uses the original chart mesh at the supplied depth. -/
+  native_eq : signed.mesh = Mesh.uniform strip.box depths.spatial
+  /-- The clock uses the supplied boundary depth. -/
+  clockDepth_eq : clock.depth = depths.clock
+  /-- The original boundary readings use the actual retained clock cells. -/
+  clock_eq : signed.clock = clock.cells
+
+set_option genInjectivity false in
 /-- Actual original metric observations and exact residuals at the supplied finite depths.
 
 The original chart mesh and the separately tagged physical rectangle share
@@ -52,45 +98,59 @@ depths. The three stored discrepancies concern these exact observations.
 -/
 public structure PeriodEulerSampleAttempt (checked : Prepared strip cuts depth) (metric : Field)
     (depths : PeriodEulerDepths) where
-  /-- The exact admission of the original caller-selected metric. -/
-  admission : MetricAdmission strip metric
-  /-- The actual physical rectangle containing the original strip. -/
-  enclosure : PhysicalEnclosure strip
-  /-- The one auxiliary period grid used by all observations. -/
-  grid : QuarterPeriod.Quadrature
-  /-- The grid uses the supplied period depth. -/
-  period_eq : grid.depth = depths.period
-  /-- The original metric's chart, curvature and boundary sources. -/
-  sources : PeriodEulerSources checked metric grid
+  /-- The retained metric admission, physical enclosure, period grid and derived sources. -/
+  setup : PeriodEulerSampleSetup checked metric
   /-- The original native curvature and signed boundary terms. -/
-  signed : PeriodEulerSamples sources
-  /-- The native curvature observation uses the original chart mesh at the supplied depth. -/
-  native_eq : signed.mesh = Mesh.uniform strip.box depths.spatial
+  signed : PeriodEulerSamples setup.sources
   /-- The actual original side and corner clock. -/
   clock : QuarterPeriod.Quadrature
-  /-- The clock uses the supplied boundary depth. -/
-  clockDepth_eq : clock.depth = depths.clock
-  /-- The original boundary readings use the actual retained clock cells. -/
-  clock_eq : signed.clock = clock.cells
   /-- The independently observed, masked physical curvature on its own original tags. -/
-  physical : Mesh.Observation (Mesh.uniform enclosure.box depths.spatial) sources.maskedPhysicalCurvature
-  /-- The absolute raw discrepancy of the original area and connection observations. -/
-  greenResidual : Rational
-  /-- The exact Green discrepancy is formed from the cached native area and connection terms. -/
-  green_eq : greenResidual = Fraction.abs (signed.curvature.total + signed.connection)
-  /-- The absolute discrepancy of the retained turning word from the expected Euclidean full turns. -/
-  windingResidual : Rational
-  /-- The exact winding discrepancy uses the original Euler count and period grid. -/
-  winding_eq : windingResidual = Fraction.abs (signed.angular + signed.corner -
-    (checked.slabs.triangulation.eulerCharacteristic : Rational) * sources.fullTurnDenominator)
-  /-- The square of the raw discrepancy of the original native and physical samples. -/
-  physicalResidualSq : Rational
-  /-- The exact squared discrepancy uses the same independently masked physical cache. -/
-  physical_eq : physicalResidualSq = (signed.curvature.total - physical.total) ^ 2
+  physical : Mesh.Observation (Mesh.uniform setup.enclosure.box depths.spatial) setup.sources.maskedPhysicalCurvature
+  /-- The three cached exact discrepancies of these original observations. -/
+  residuals : PeriodEulerResiduals signed physical
+  /-- Depth and mesh agreement laws for the retained observations. -/
+  laws : PeriodEulerSampleLaws depths signed clock
 
 namespace PeriodEulerSampleAttempt
 
 variable {depths : PeriodEulerDepths}
+
+/-- The exact admission of the original caller-selected metric. -/
+public abbrev admission (attempt : PeriodEulerSampleAttempt checked metric depths) : MetricAdmission strip metric :=
+  attempt.setup.admission
+
+/-- The actual physical rectangle containing the original strip. -/
+public abbrev enclosure (attempt : PeriodEulerSampleAttempt checked metric depths) : PhysicalEnclosure strip :=
+  attempt.setup.enclosure
+
+/-- The one auxiliary period grid used by all observations. -/
+public abbrev grid (attempt : PeriodEulerSampleAttempt checked metric depths) : QuarterPeriod.Quadrature :=
+  attempt.setup.grid
+
+/-- The original metric's chart, curvature and boundary sources. -/
+public abbrev sources (attempt : PeriodEulerSampleAttempt checked metric depths) :
+    PeriodEulerSources checked metric attempt.grid :=
+  attempt.setup.sources
+
+/-- The grid uses the supplied period depth. -/
+public theorem period_eq (attempt : PeriodEulerSampleAttempt checked metric depths) :
+    attempt.grid.depth = depths.period :=
+  attempt.laws.period_eq
+
+/-- The native curvature observation uses the original chart mesh at the supplied depth. -/
+public theorem native_eq (attempt : PeriodEulerSampleAttempt checked metric depths) :
+    attempt.signed.mesh = Mesh.uniform strip.box depths.spatial :=
+  attempt.laws.native_eq
+
+/-- The clock uses the supplied boundary depth. -/
+public theorem clockDepth_eq (attempt : PeriodEulerSampleAttempt checked metric depths) :
+    attempt.clock.depth = depths.clock :=
+  attempt.laws.clockDepth_eq
+
+/-- The original boundary readings use the actual retained clock cells. -/
+public theorem clock_eq (attempt : PeriodEulerSampleAttempt checked metric depths) :
+    attempt.signed.clock = attempt.clock.cells :=
+  attempt.laws.clock_eq
 
 /-- Observe the caller's original metric and strip once at each of the three supplied depths. -/
 @[noinline] public def observe (checked : Prepared strip cuts depth) (metric : Field)
@@ -111,24 +171,25 @@ variable {depths : PeriodEulerDepths}
   let signed := PeriodEulerSamples.observe sources area clock.cells
   let physical := (Mesh.uniform enclosing.box depths.spatial).observe sources.maskedPhysicalCurvature
   let count := (checked.slabs.triangulation.eulerCharacteristic : Rational)
-  exact ⟨admission, enclosing, grid, QuarterPeriod.Quadrature.build_depth _, sources, signed,
-    PeriodEulerSamples.observe_mesh area clock.cells, clock, QuarterPeriod.Quadrature.build_depth _,
-    PeriodEulerSamples.observe_clock area clock.cells, physical,
-    Fraction.abs (signed.curvature.total + signed.connection), rfl,
-    Fraction.abs (signed.angular + signed.corner - count * sources.fullTurnDenominator), rfl,
-    (signed.curvature.total - physical.total) ^ 2, rfl⟩
+  let residuals : PeriodEulerResiduals signed physical :=
+    ⟨Fraction.abs (signed.curvature.total + signed.connection), rfl,
+      Fraction.abs (signed.angular + signed.corner - count * sources.fullTurnDenominator), rfl,
+      (signed.curvature.total - physical.total) ^ 2, rfl⟩
+  exact ⟨⟨admission, enclosing, grid, sources⟩, signed, clock, physical, residuals,
+    ⟨QuarterPeriod.Quadrature.build_depth _, PeriodEulerSamples.observe_mesh area clock.cells,
+      QuarterPeriod.Quadrature.build_depth _, PeriodEulerSamples.observe_clock area clock.cells⟩⟩
 
 /-- The two exact raw comparisons pay the requested squared error against the original Euler count. -/
 public theorem paid (attempt : PeriodEulerSampleAttempt checked metric depths) (request : Observation.Request)
     (threshold : Rational) (threshold_eq : threshold = Square.pairTarget 4 1 request.targetSq)
-    (green : attempt.greenResidual ≤ threshold) (winding : attempt.windingResidual ≤ threshold) :
+    (green : attempt.residuals.green ≤ threshold) (winding : attempt.residuals.winding ≤ threshold) :
     (attempt.signed.curvatureTurns + attempt.signed.geodesicTurns + attempt.signed.cornerTurns -
       (checked.slabs.triangulation.eulerCharacteristic : Rational)) ^ 2 < request.targetSq := by
   have wound : Fraction.abs (attempt.signed.angular + attempt.signed.corner -
       (checked.slabs.triangulation.eulerCharacteristic : Rational) * attempt.sources.fullTurnDenominator) ≤
-    threshold := attempt.winding_eq ▸ winding
+    threshold := attempt.residuals.winding_eq ▸ winding
   rw [attempt.sources.fullTurnDenominator_eq] at wound
-  exact attempt.signed.paid request ((attempt.green_eq ▸ green).trans_eq threshold_eq)
+  exact attempt.signed.paid request ((attempt.residuals.green_eq ▸ green).trans_eq threshold_eq)
     (wound.trans_eq threshold_eq)
 
 end PeriodEulerSampleAttempt
@@ -144,16 +205,16 @@ public inductive PeriodEulerSampleOutcome (checked : Prepared strip cuts depth) 
   /-- Both Euler comparisons and the independent physical curvature discrepancy pay the request. -/
   | paid (attempt : PeriodEulerSampleAttempt checked metric depths)
       (threshold : Rational) (threshold_eq : threshold = Square.pairTarget 4 1 request.targetSq)
-      (green : attempt.greenResidual ≤ threshold) (winding : attempt.windingResidual ≤ threshold)
-      (physical : attempt.physicalResidualSq < request.targetSq)
+      (green : attempt.residuals.green ≤ threshold) (winding : attempt.residuals.winding ≤ threshold)
+      (physical : attempt.residuals.physicalSq < request.targetSq)
   /-- Retain all checked comparisons and the failing condition at these original depths. -/
   | inconclusive (attempt : PeriodEulerSampleAttempt checked metric depths)
       (threshold : Rational) (threshold_eq : threshold = Square.pairTarget 4 1 request.targetSq)
-      (green : Decidable (attempt.greenResidual ≤ threshold))
-      (winding : Decidable (attempt.windingResidual ≤ threshold))
-      (physical : Decidable (attempt.physicalResidualSq < request.targetSq))
-      (failed : ¬ (attempt.greenResidual ≤ threshold ∧ attempt.windingResidual ≤ threshold ∧
-        attempt.physicalResidualSq < request.targetSq))
+      (green : Decidable (attempt.residuals.green ≤ threshold))
+      (winding : Decidable (attempt.residuals.winding ≤ threshold))
+      (physical : Decidable (attempt.residuals.physicalSq < request.targetSq))
+      (failed : ¬ (attempt.residuals.green ≤ threshold ∧ attempt.residuals.winding ≤ threshold ∧
+        attempt.residuals.physicalSq < request.targetSq))
 
 namespace PeriodEulerSampleAttempt
 
@@ -161,9 +222,9 @@ namespace PeriodEulerSampleAttempt
 public def check {depths : PeriodEulerDepths} (attempt : PeriodEulerSampleAttempt checked metric depths)
     (request : Observation.Request) : PeriodEulerSampleOutcome checked metric request depths :=
   let threshold := Square.pairTarget 4 1 request.targetSq
-  let green : Decidable (attempt.greenResidual ≤ threshold) := inferInstance
-  let winding : Decidable (attempt.windingResidual ≤ threshold) := inferInstance
-  let physical : Decidable (attempt.physicalResidualSq < request.targetSq) := inferInstance
+  let green : Decidable (attempt.residuals.green ≤ threshold) := inferInstance
+  let winding : Decidable (attempt.residuals.winding ≤ threshold) := inferInstance
+  let physical : Decidable (attempt.residuals.physicalSq < request.targetSq) := inferInstance
   match green, winding, physical with
   | .isFalse outside, w, p => .inconclusive attempt threshold rfl (.isFalse outside) w p (fun paid => outside paid.1)
   | .isTrue g, .isFalse outside, p =>

@@ -2,12 +2,10 @@ module
 
 import Purelib.Topology.Surface.Triangulation.Preparation
 
-import Purelib.RationalFunctions.Curve.Canonical.Line.Radial
 import Purelib.Topology.Surface.Triangulation.Link.Path
 import Purelib.LinearAlgebra.Coordinates2.Matrix
 
 import Purelib.LinearAlgebra.Coordinates2.Invertible
-import Purelib.RationalFunctions.Curve.Turning
 import Purelib.Integration.Program.Gaussian.Combination
 import Purelib.Data.List.Map
 import Purelib.Data.Vector.Dependent
@@ -23,8 +21,6 @@ import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Data.Gaussian.Basic
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Filling.Source
-import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
-import Purelib.Geometry.Projective.Homography.Parameter
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Contraction
 
@@ -56,17 +52,17 @@ open Purelib.Geometry.Space.Sphere.Stereographic
 public abbrev closedCache (vertex : Fin 6) := (cached.get vertex).interior (closed vertex)
 
 /-- Read the same retained filled realizer without executing its builder. -/
-public abbrev realizer (vertex : Fin 6) := (closedCache vertex).2.2.1
+public abbrev realizer (vertex : Fin 6) := (closedCache vertex).realizer
 
 /-- Read the same saved independent filled coordinate tuple. -/
-public abbrev coordinates (vertex : Fin 6) := (closedCache vertex).2.2.2.1
+public abbrev coordinates (vertex : Fin 6) := (closedCache vertex).actual
 
 /-- The saved complete coordinate tuple remains the actual output of its retained builder. -/
 public theorem coordinates_original (vertex : Fin 6) :
     coordinates vertex = (realizer vertex).build
       (Filling.linkVector (realization := Reference.realization) vertex)
       (Filling.linkVector_nonzero (realization := Reference.realization) vertex) :=
-  (closedCache vertex).2.2.2.2.1
+  (closedCache vertex).actual_eq
 
 /-- The actual source observation retains that same full independently scanned coordinate tuple. -/
 public theorem source_coordinates (vertex : Fin 6) : (interior vertex).1.val.1 = coordinates vertex := by
@@ -83,7 +79,7 @@ public theorem source_coordinates (vertex : Fin 6) : (interior vertex).1.val.1 =
 
 /-- The closed-link cache's realizer is its genuine original star producer. -/
 @[expose] public def OriginalRealizer (vertex : Fin 6) (value : Filling.ClosedLinkCache Seams.bank vertex) : Prop :=
-  value.2.2.1 = Filling.realize arcs value.2.1.filling
+  value.realizer = Filling.realize arcs value.star.filling
 
 /-- The saved six-link cache retains its original star realizer independently of its winding. -/
 public theorem realizer_original (vertex : Fin 6) : OriginalRealizer vertex (closedCache vertex) := by
@@ -97,7 +93,7 @@ open Purelib.Examples.Geometry.Sphere.QuotientTrace.Sources.Radial
 open Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement renaming Sources → SignedSources
 
 /-- The genuine original star realizer is the same retained complete realizer by its constructor equation. -/
-public abbrev starRealizer (vertex : Fin 6) := Filling.realize arcs (closedCache vertex).2.1.filling
+public abbrev starRealizer (vertex : Fin 6) := Filling.realize arcs (closedCache vertex).star.filling
 
 /-- Adopt the complete saved source observation under only its true retained realizer equality.
 
@@ -180,9 +176,17 @@ open Purelib.Geometry.Rational.Plane.Turn (Direction Lifted)
 open Purelib.Geometry.Rational.Polygon.Turning (Segment)
 open Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement renaming Sources → SignedSources
 
+set_option genInjectivity false in
 /-- One read keeps the original segment, its true scan lift and complete same-source payload. -/
-public abbrev Row := (first : Direction 1) × (turn : Lifted 1) ×
-  (retained : Segment first turn) × Segment.Sources retained
+public structure Row where
+  /-- The starting unit direction of the retained segment. -/
+  first : Direction 1
+  /-- The lifted scan turn of the retained segment. -/
+  turn : Lifted 1
+  /-- The retained turning segment. -/
+  retained : Segment first turn
+  /-- The complete source payload attached to the retained segment. -/
+  sources : Segment.Sources retained
 
 /-- The bounded occurrence index belongs to the same independently filled saved path/source pair. -/
 public abbrev FilledIndex (vertex : Fin 6) :=
@@ -201,13 +205,19 @@ private abbrev CanonicalIndex (vertex : Fin 6) :=
 public def filledReader (vertex : Fin 6) : (Direction 1 × Direction 1) × (FilledIndex vertex → Row) :=
   let saved := interior vertex
   let rays := endpoints saved.1.val.1.2
-  (rays, SignedSources.segment (first := rays.1) (last := rays.2) saved.1.val.1.2 saved.2.rightSources)
+  let read := SignedSources.segment (first := rays.1) (last := rays.2) saved.1.val.1.2 saved.2.rightSources
+  (rays, fun index =>
+    let row := read index
+    ⟨row.1, row.2.1, row.2.2.1, row.2.2.2⟩)
 
 /-- Retain the independent canonical endpoint scalars with its same saved original reader. -/
 private def canonicalReader (vertex : Fin 6) : (Direction 1 × Direction 1) × (CanonicalIndex vertex → Row) :=
   let saved := interior vertex
   let rays := endpoints saved.1.val.2.1.2
-  (rays, SignedSources.segment (first := rays.1) (last := rays.2) saved.1.val.2.1.2 saved.2.leftSources)
+  let read := SignedSources.segment (first := rays.1) (last := rays.2) saved.1.val.2.1.2 saved.2.leftSources
+  (rays, fun index =>
+    let row := read index
+    ⟨row.1, row.2.1, row.2.2.1, row.2.2.2⟩)
 
 /-- Cache the six filled-reader closures outside every entry-producing callback.
 
@@ -353,7 +363,7 @@ open Purelib.Data.Vector (DependentVector)
 
 /-- Adopt the same actual positive-period and negative-corner source tuples from the saved six original stars. -/
 @[expose] public def pair (vertex : Fin 6) :=
-  Filling.Realizer.starSourcesOfCache arcs (closedCache vertex).2.1
+  Filling.Realizer.starSourcesOfCache arcs (closedCache vertex).star
     (Filling.linkVector (realization := Reference.realization) vertex)
     (Filling.linkVector_nonzero (realization := Reference.realization) vertex)
     (Boundary.banks.get vertex)
@@ -379,18 +389,25 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
+set_option genInjectivity false in
 /-- Completed weighted rows retain the same full source, observation and ordered reference-head fold. -/
-public abbrev Completed {base : Direction 1} {entries : List (Corner Octahedron.owner)}
+public structure Completed {base : Direction 1} {entries : List (Corner Octahedron.owner)}
     (original : Realization common.positive common.corner base entries) (sources : OriginalSources original)
     {count : Nat} {countOriginal : count = entries.length}
-    (observed : OriginalSources.Observation original sources count countOriginal) :=
-(rows : DependentVector (Rows.Weights.OriginalRow original sources)) ×
-    (DependentVector (fun index : Fin entries.length =>
-      NamedEquivalent
-        (Rows.Weights.referenceHead (Rows.Weights.selectedQuarter index) (entries[index.val]'index.isLt).position).name
-        (rows.get index).2.2.2.2.1.val.name)) ×
-    (output : {value : CoherentNamed // value = Rows.Weights.referenceOutput original}) ×
-    NamedEquivalent observed.folds.1.name output.val.name
+    (observed : OriginalSources.Observation original sources count countOriginal) where
+  /-- The retained weighted row caches for each original corner entry. -/
+  rows : DependentVector (Rows.Weights.OriginalRow original sources)
+  /-- The per-row equivalence controllers comparing each reference head to its cached row output. -/
+  comparisons : DependentVector (fun index : Fin entries.length =>
+    NamedEquivalent
+      (Rows.Weights.referenceHead (Rows.Weights.selectedQuarter index) (entries[index.val]'index.isLt).position).name
+      (rows.get index).output.name)
+  /-- The retained reference whole-word output head. -/
+  output : CoherentNamed
+  /-- The retained output equals the reference output of the original realization. -/
+  output_eq : output = Rows.Weights.referenceOutput original
+  /-- The whole-word equivalence comparing the observed fold with the retained reference output. -/
+  meaning : NamedEquivalent observed.summary.folds.1.name output.name
 
 /-- Complete missing weighted rows using the supplied base scalar and complete original observation. -/
 private def atBase {base : Direction 1} {entries : List (Corner Octahedron.owner)}
@@ -400,7 +417,8 @@ private def atBase {base : Direction 1} {entries : List (Corner Octahedron.owner
     (observed : OriginalSources.Observation original sources count countOriginal) :
     Completed original sources observed := by
   subst base
-  exact Rows.Weights.originalWithCaches (base := baseValue) original sources observed
+  let raw := Rows.Weights.originalWithCaches (base := baseValue) original sources observed
+  exact ⟨raw.1, raw.2.1, raw.2.2.1.val, raw.2.2.1.property, raw.2.2.2⟩
 
 /-- Entry-index transport passes the supplied ordered corner list to the same weighted constructor. -/
 public def atEntries {base : Direction 1} {entries : List (Corner Octahedron.owner)}
@@ -446,15 +464,15 @@ public theorem period_base (vertex : Fin 6) :
     (Rows.filledReaders.get vertex).1.1 =
       (common.cornerPathFrom ((Octahedron.surface.links vertex).closedPath (closed vertex))
         (common.ray (referenceCorner (Octahedron.surface.links vertex).first.face)
-          (transform ((closedCache vertex).2.1.1.reverse Seams.bank).map.matrix
+          (transform ((closedCache vertex).star.transport.reverse Seams.bank).map.matrix
             (Filling.linkVector (realization := Reference.realization) vertex))
-          (transform_nonzero ((closedCache vertex).2.1.1.reverse Seams.bank).map _
+          (transform_nonzero ((closedCache vertex).star.transport.reverse Seams.bank).map _
             (Filling.linkVector_nonzero (realization := Reference.realization) vertex)))).terminal := by
   have original := congrArg (fun value => value.1.1) (Rows.filledReaders_original vertex)
   exact original.trans (Filling.star_reference_terminal vertex (closed vertex) _ rfl
-    (closedCache vertex).2.1.1 (closedCache vertex).2.1.2.1 (closedCache vertex).2.1.2.2.1
-    (closedCache vertex).2.1.2.2.2.1 (closedCache vertex).2.1.2.2.2.2
-    ((closedCache vertex).2.1.1.reverse Seams.bank)
+    (closedCache vertex).star.transport (closedCache vertex).star.corners (closedCache vertex).star.backward
+    (closedCache vertex).star.original_eq (closedCache vertex).star.period
+    ((closedCache vertex).star.transport.reverse Seams.bank)
     (Filling.linkVector (realization := Reference.realization) vertex)
     (Filling.linkVector_nonzero (realization := Reference.realization) vertex) _).symm
 
@@ -462,13 +480,13 @@ public theorem period_base (vertex : Fin 6) :
 public theorem corner_base (vertex : Fin 6) :
     (Rows.filledReaders.get vertex).1.2 =
       common.ray (referenceCorner (Octahedron.surface.links vertex).first.face)
-        (transform ((closedCache vertex).2.1.1.reverse Seams.bank).map.matrix
+        (transform ((closedCache vertex).star.transport.reverse Seams.bank).map.matrix
           (Filling.linkVector (realization := Reference.realization) vertex))
-        (transform_nonzero ((closedCache vertex).2.1.1.reverse Seams.bank).map _
+        (transform_nonzero ((closedCache vertex).star.transport.reverse Seams.bank).map _
           (Filling.linkVector_nonzero (realization := Reference.realization) vertex)) := by
   have original := congrArg (fun value => value.1.2) (Rows.filledReaders_original vertex)
   have transport := ((realizer vertex).transport_eq).trans
-    (Filling.StarCache.filling_transport (closedCache vertex).2.1)
+    (Filling.StarCache.filling_transport (closedCache vertex).star)
   have matrix := congrArg (fun value => value.map.matrix) transport
   have point := congrArg (fun value =>
     transform value (Filling.linkVector (realization := Reference.realization) vertex)) matrix
@@ -480,9 +498,9 @@ public def complete (vertex : Fin 6) :=
   let rays := (Rows.filledReaders.get vertex).1
   let indices := entryLists.get vertex
   let face := atEntries indices.1 (period_entries vertex) rays.1 (period_base vertex)
-    selected.1.1.val selected.1.2.sources selected.1.2.observation
+    selected.periodLeaf.1.val selected.periodLeaf.2.sources selected.periodLeaf.2.observation
   let corners := atEntries indices.2 (corner_entries vertex) rays.2 (corner_base vertex)
-    selected.2.1.val selected.2.2.sources selected.2.2.observation
+    selected.cornersLeaf.1.val selected.cornersLeaf.2.sources selected.cornersLeaf.2.observation
   (face, corners)
 
 /-- Retain both completed weighted banks and all leaf controllers once for each original star. -/
@@ -635,13 +653,14 @@ public def forwardDifference
     (observed : SignedSources.Observation (Filling.starFrom_refinement corners backward period original) actual) :
     NamedEquivalent observed.output.name
       (CoherentNamed.add
-        (leaves corners backward period original firstAnchor lastAnchor actual).1.observation.folds.1
+        (leaves corners backward period original firstAnchor lastAnchor actual).1.observation.summary.folds.1
         (CoherentNamed.neg
-          (leaves corners backward period original firstAnchor lastAnchor actual).2.observation.folds.1)).name :=
+          (leaves corners backward period original firstAnchor lastAnchor actual).2.observation.summary.folds.1
+        )).name :=
   let selected := leaves corners backward period original firstAnchor lastAnchor actual
   (leafFolds corners backward period original firstAnchor lastAnchor actual observed).trans
-    (Congruence.coherentAdd_respects selected.1.folds.1 selected.1.observation.folds.1
-      selected.2.folds.1 (CoherentNamed.neg selected.2.observation.folds.1)
+    (Congruence.coherentAdd_respects selected.1.folds.1 selected.1.observation.summary.folds.1
+      selected.2.folds.1 (CoherentNamed.neg selected.2.observation.summary.folds.1)
       (NamedEquivalent.refl _) selected.2.backwards.output)
 
 end Purelib.Examples.Geometry.Sphere.Reference.Seams.Links.Based.Star.Whole
@@ -661,9 +680,9 @@ open Purelib.Examples.Geometry.Sphere.QuotientTrace.Sources.Radial
 public abbrev corners (vertex : Fin 6) :=
   common.cornerPathFrom ((Octahedron.surface.links vertex).closedPath (closed vertex))
     (common.ray (referenceCorner (Octahedron.surface.links vertex).first.face)
-      (transform ((closedCache vertex).2.1.1.reverse Seams.bank).map.matrix
+      (transform ((closedCache vertex).star.transport.reverse Seams.bank).map.matrix
         (Filling.linkVector (realization := Reference.realization) vertex))
-      (transform_nonzero ((closedCache vertex).2.1.1.reverse Seams.bank).map _
+      (transform_nonzero ((closedCache vertex).star.transport.reverse Seams.bank).map _
         (Filling.linkVector_nonzero (realization := Reference.realization) vertex)))
 
 /-- The same positive face period remains an erased parent index of its existing source observation. -/
@@ -690,15 +709,15 @@ public def meaning (vertex : Fin 6) :=
     (builderPath vertex) saved.rightSources saved.right
   let adopted := Filling.Realizer.starObservationOfCache
     (common := common) (bank := Seams.bank) Realized.Canonical.canonical Realized.Canonical.canonicalFolds
-    arcs (closedCache vertex).2.1
+    arcs (closedCache vertex).star
     (Filling.linkVector (realization := Reference.realization) vertex)
     (Filling.linkVector_nonzero (realization := Reference.realization) vertex) raw
   let source := adopted.val.sources
   let observed := adopted.val.observed
   let selected := Star.leaves (corners vertex) (corners vertex).chain.reverse (period vertex) rfl
     adopted.val.firstAnchor adopted.val.lastAnchor source
-  let target := CoherentNamed.add selected.1.observation.folds.1
-    (CoherentNamed.neg selected.2.observation.folds.1)
+  let target := CoherentNamed.add selected.1.observation.summary.folds.1
+    (CoherentNamed.neg selected.2.observation.summary.folds.1)
   let compared := forwardDifference (corners vertex) (corners vertex).chain.reverse (period vertex) rfl
     adopted.val.firstAnchor adopted.val.lastAnchor source observed
   have outputOriginal : observed.output = saved.right.output :=
@@ -713,8 +732,8 @@ public def meaning (vertex : Fin 6) :=
       (chosen : {value : _ // value = selected}) ×
       (output : CoherentNamed) ×
       {_comparison : NamedEquivalent saved.right.output.name output.name //
-        output = CoherentNamed.add chosen.val.1.observation.folds.1
-          (CoherentNamed.neg chosen.val.2.observation.folds.1)} :=
+        output = CoherentNamed.add chosen.val.1.observation.summary.folds.1
+          (CoherentNamed.neg chosen.val.2.observation.summary.folds.1)} :=
     ⟨⟨selected, rfl⟩, target, ⟨result, rfl⟩⟩
   (adopted, completed)
 
@@ -753,20 +772,22 @@ public theorem leaves_original {first last : Corner Octahedron.owner}
     (lastAnchor : Endpoint.Observation Realized.Canonical.canonical Realized.Canonical.canonicalFolds base)
     (actual : SignedSources Realized.Canonical.canonical Realized.Canonical.canonicalFolds false
       (Filling.starFrom_refinement corners backward period original) firstAnchor lastAnchor) :
-    HEq (SignedSources.boundaryLeaf false (Filling.starFrom_refinement corners backward period original) actual,
-      SignedSources.boundaryLeaf true (Filling.starFrom_refinement corners backward period original) actual)
-      (⟨⟨⟨period, rfl⟩, (leaves corners backward period original firstAnchor lastAnchor actual).1⟩,
-        ⟨⟨corners, rfl⟩, (leaves corners backward period original firstAnchor lastAnchor actual).2⟩⟩ :
-          Filling.Realizer.StarSources corners period) := by
+    HEq (SignedSources.boundaryLeaf false (Filling.starFrom_refinement corners backward period original) actual)
+        (⟨⟨period, rfl⟩, (leaves corners backward period original firstAnchor lastAnchor actual).1⟩ :
+          (retained : {value : Filling.PeriodCacheFrom corners // value = period}) ×
+            SignedSources.Original false retained.val) ∧
+      HEq (SignedSources.boundaryLeaf true (Filling.starFrom_refinement corners backward period original) actual)
+        (⟨⟨corners, rfl⟩, (leaves corners backward period original firstAnchor lastAnchor actual).2⟩ :
+          (retained : {value : Filling.CornerCacheFrom (common := common) path base // value = corners}) ×
+            SignedSources.Original true retained.val) := by
   let same := Filling.periodFrom_terminal corners period
   let face := (Refinement.ofOriginal period).cast rfl same
   let returned := Refinement.backward corners backward original
   have front := SignedSources.boundaryLeaf_joined_left face returned rfl actual
   have back := SignedSources.boundaryLeaf_joined_right face returned rfl actual
-  exact pair_heq
-    (front.trans (SignedSources.boundaryLeaf_forwardAtCast false period same
-      firstAnchor actual.middleAnchor actual.left))
-    (back.trans (heq_of_eq (SignedSources.boundaryLeaf_backward corners backward original true actual.right)))
+  exact ⟨front.trans (SignedSources.boundaryLeaf_forwardAtCast false period same
+      firstAnchor actual.middleAnchor actual.left),
+    back.trans (heq_of_eq (SignedSources.boundaryLeaf_backward corners backward original true actual.right))⟩
 
 end Purelib.Examples.Geometry.Sphere.Reference.Seams.Links.Based.Star.Values
 

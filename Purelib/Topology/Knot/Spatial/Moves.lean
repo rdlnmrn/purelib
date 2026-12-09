@@ -1,4 +1,5 @@
 module
+import Purelib.Data.Rat.Fraction.Cast
 
 public import Purelib.Data.Rat.Fraction
 public import Purelib.Topology.Knot.Braid.Artin

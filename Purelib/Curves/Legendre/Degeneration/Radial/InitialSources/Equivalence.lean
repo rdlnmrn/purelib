@@ -95,7 +95,7 @@ def equivalent : {finish : Canonical} →
             have same := congrArg (fun parent : CenteredEdge (Fibre.frameCurve frame) basis =>
               parent.edge.rootName 0 parent.edge.baseInside) (kept.1.acquiredParent_eq child)
             exact NamedEquivalent.transport same.symm rfl
-              (Entry.Cache.SourceAt.equivalent retained.1.val origin)
+              (Entry.Cache.SourceAt.equivalent retained.first origin)
           | following empty => exact Fin.elim0 empty
       | cons _second rest =>
           cases rest with
@@ -107,7 +107,7 @@ def equivalent : {finish : Canonical} →
                 have same := congrArg (fun parent : CenteredEdge (Fibre.frameCurve frame) basis =>
                   parent.edge.rootName 0 parent.edge.baseInside) (kept.1.acquiredParent_eq child)
                 exact NamedEquivalent.transport same.symm rfl
-                  (Entry.Cache.SourceAt.equivalent retained.1.1.val origin)
+                  (Entry.Cache.SourceAt.equivalent retained.1.first origin)
               | following next =>
                 cases next using Data.Fin.casesDependent with
                 | first =>

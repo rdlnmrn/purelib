@@ -1,5 +1,5 @@
 module
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 import Purelib.Algebra.Ring.IntCast
 import Purelib.Data.List.Pairwise
 import Purelib.Data.List.Append

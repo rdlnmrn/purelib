@@ -18,33 +18,16 @@ import Purelib.RootIsolation.Power.Unit.Chain.Iteration
 import Purelib.RootIsolation.Power.Unit.Chain.Vertices
 import Purelib.Tactic.Ring
 
+/-! Winding-number invariance along the unit-circle circuit of `Z^d - w`. -/
+
+public section
+
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.RootIsolation.Power.Unit.Chain.Basic (UnitChain)
-
 open Purelib
-
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate (coordinatePolynomial)
-
 open Purelib.RootIsolation
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
 
 namespace Purelib.RootIsolation.Power.Unit.Circuit.Winding
 
@@ -74,31 +57,6 @@ theorem unitQuarterChain_raw_eq_one
   rw [Winding.Polygon.UnitCircle.Rotation.unitQuarter_rotationCorrection_difference] at identity
   rw [Chain.unitCircuitVertex_zero_value]
   rw [identity]
-end Purelib.RootIsolation.Power.Unit.Circuit.Winding
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Circuit.Winding
-
-open Purelib.Data.Gaussian
 
 /-- The retained quarter chain has raw parameter winding exactly one. -/
 theorem unitQuarterChain_parameterRaw_eq_one
@@ -107,31 +65,6 @@ theorem unitQuarterChain_parameterRaw_eq_one
     UnitChain.parameterRaw coordinatePolynomial
       (Chain.unitQuarterChain quarter degree degreeAtLeastTwo) = 1 :=
   unitQuarterChain_raw_eq_one quarter degree degreeAtLeastTwo
-end Purelib.RootIsolation.Power.Unit.Circuit.Winding
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Circuit.Winding
-
-open Purelib.Data.Gaussian
 
 /-- The four retained quarter chains and equal-value connectors have total raw parameter winding exactly four. -/
 theorem unitCircuitChain_parameterRaw_eq_four
@@ -156,31 +89,6 @@ theorem unitCircuitChain_parameterRaw_eq_four
   unfold Chain.unitCircuitChain
   simp only [UnitChain.parameterRaw_append, unitQuarterChain_parameterRaw_eq_one, first, second, third, fourth]
   decide
-end Purelib.RootIsolation.Power.Unit.Circuit.Winding
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Circuit.Winding
-
-open Purelib.Data.Gaussian
 
 /-- Repeating the explicit unit circuit gives the corresponding exact raw
 winding on the synchronized parameter polygon, including its stationary
@@ -197,6 +105,7 @@ theorem repeatedUnitCircuitParameterPolygon_windingFour
     UnitChain.parameterRaw_repeatClosed,
     unitCircuitChain_parameterRaw_eq_four]
   ring1
+
 end Purelib.RootIsolation.Power.Unit.Circuit.Winding
 
 end

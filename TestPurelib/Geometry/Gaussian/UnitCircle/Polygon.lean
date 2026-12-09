@@ -5,6 +5,7 @@ import Purelib.Geometry.Gaussian.UnitCircle.Presentation
 import Purelib.Geometry.Gaussian.UnitCircle.Polygon.Presentation
 import Purelib.Data.List.Map
 import Purelib.Tactic.QuotientFreeOmega
+import Purelib.Data.Rat.Grid.Uniform
 
 namespace TestPurelib.Geometry.Gaussian.UnitCircle.Polygon
 
@@ -242,8 +243,8 @@ example : Polygon.area 1 = 14 / 5 := by decide
 
 example (extra : Nat) :
     Polygon.area extra = 4 * ((List.range (extra + 1)).map (fun index =>
-      let first := Purelib.Integration.Partition.Uniform.Grid.point (extra + 1) index
-      let second := Purelib.Integration.Partition.Uniform.Grid.point (extra + 1) (index + 1)
+      let first := Purelib.Data.Rat.Grid.Uniform.point (extra + 1) index
+      let second := Purelib.Data.Rat.Grid.Uniform.point (extra + 1) (index + 1)
       (second - first) * (1 + first * second) /
         ((first ^ 2 + 1) * (second ^ 2 + 1)))).sum :=
   Polygon.area_eq_grid_sum extra

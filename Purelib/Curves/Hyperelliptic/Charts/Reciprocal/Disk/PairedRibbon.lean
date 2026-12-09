@@ -344,59 +344,147 @@ theorem accurate_at (request : PairedRibbonRequest comparison
     (request.error_eq ▸ request.accurate)))
 
 set_option genInjectivity false in
+/-- Stage-readiness and common-interval containment laws for `Evaluation`. -/
+structure EvaluationDomainLaws
+    (request : PairedRibbonRequest comparison otherComparison target minimum)
+    (index : Nat) (lower upper : Coordinate) : Prop where
+  /-- Both original paired polynomial samples meet the retained common stage. -/
+  later : request.index ≤ index
+  /-- The common lower parameter is after the original first cell's left endpoint. -/
+  leftLower : edge.left.parameter ≤ lower
+  /-- The common upper parameter is before the original first cell's right endpoint. -/
+  leftUpper : upper ≤ edge.right.parameter
+  /-- The common lower parameter is after the original second cell's left endpoint. -/
+  rightLower : otherEdge.left.parameter ≤ lower
+  /-- The common upper parameter is before the original second cell's right endpoint. -/
+  rightUpper : upper ≤ otherEdge.right.parameter
+  /-- The retained common parameter interval is ordered. -/
+  ordered : lower ≤ upper
+
+set_option genInjectivity false in
+/-- Source-area, cap-area, endpoint-wedge and remainder accuracy laws for `Evaluation`. -/
+structure EvaluationAreaLaws (source : SourcePrimitive data index)
+    (otherSource : SourcePrimitive otherData index)
+    (left : RegularAlignment retained) (right : RegularAlignment otherRetained)
+    (lower upper : Coordinate) (depth : Nat) (target : Coordinate)
+    (sourceArea capArea endpoint remainder : Gaussian) : Prop where
+  /-- The cached source area uses the original value pair on the exact common interval and depth. -/
+  sourceArea_eq : sourceArea = DyadicBilinearBoundaryRibbon.dyadicArea
+    (RegularAlignment.pairedSourceValues (edge := edge) (otherEdge := otherEdge) source otherSource)
+    depth lower upper
+  /-- The cached cap area uses the original retained cap pair on the exact common interval and depth. -/
+  capArea_eq : capArea = DyadicBilinearBoundaryRibbon.dyadicArea
+    (RegularAlignment.pairedCapValues left right) depth lower upper
+  /-- The retained endpoint correction is the original upper wedge minus the lower wedge. -/
+  endpoint_eq : endpoint =
+    Stokes.edgeArea (RegularAlignment.pairedCapValues left right upper)
+      ((RegularAlignment.pairedSourceValues (edge := edge) (otherEdge := otherEdge) source otherSource upper).sub
+        (RegularAlignment.pairedCapValues left right upper)) -
+    Stokes.edgeArea (RegularAlignment.pairedCapValues left right lower)
+      ((RegularAlignment.pairedSourceValues (edge := edge) (otherEdge := otherEdge) source otherSource lower).sub
+        (RegularAlignment.pairedCapValues left right lower))
+  /-- The cached remainder is exactly source area minus cap area minus the original endpoint term. -/
+  remainder_eq : remainder = sourceArea - capArea - endpoint
+  /-- The retained geometric discrepancy or actual ribbon remainder is strictly below the original target. -/
+  accurate : normSq remainder < target
+
+set_option genInjectivity false in
 /-- The original paired source and cap areas with their actual open endpoint correction.
 
 The common interval retains containment in both original cells, and the cached remainder is certified against the paid
 target. -/
-structure Evaluation (request : PairedRibbonRequest comparison
-  otherComparison target minimum)
-    (source : SourcePrimitive data index) (otherSource :
-      SourcePrimitive otherData index)
+structure Evaluation (request : PairedRibbonRequest comparison otherComparison target minimum)
+    (source : SourcePrimitive data index) (otherSource : SourcePrimitive otherData index)
     (left : RegularAlignment retained) (right : RegularAlignment otherRetained)
     (lower upper : Coordinate) (depth : Nat) where
-  /-- Both original paired polynomial samples meet the retained common stage. -/ later : request.index ≤ index
-  /-- The common lower parameter is after the original first cell's left endpoint. -/ leftLower : edge.left.parameter ≤
-    lower
-  /-- The common upper parameter is before the original first cell's right endpoint. -/ leftUpper : upper ≤
-    edge.right.parameter
-  /-- The common lower parameter is after the original second cell's left endpoint. -/ rightLower :
-    otherEdge.left.parameter ≤ lower
-  /-- The common upper parameter is before the original second cell's right endpoint. -/ rightUpper : upper ≤
-    otherEdge.right.parameter
-  /-- The retained common parameter interval is ordered. -/ ordered : lower ≤ upper
-  /-- The cached actual bilinear dyadic area of the original paired source primitives. -/ sourceArea :
-    Gaussian
-  /-- The cached source area uses the original value pair on the exact common interval and depth. -/ sourceArea_eq :
-    sourceArea = DyadicBilinearBoundaryRibbon.dyadicArea
-    (RegularAlignment.pairedSourceValues (edge := edge)
-      (otherEdge := otherEdge) source otherSource) depth lower upper
-  /-- The cached actual bilinear dyadic area of the retained signed cap pair. -/ capArea :
-    Gaussian
-  /-- The cached cap area uses the original retained cap pair on the exact common interval and depth. -/ capArea_eq :
-    capArea = DyadicBilinearBoundaryRibbon.dyadicArea
-    (RegularAlignment.pairedCapValues left right) depth lower
-    upper
-  /-- The cached open endpoint wedge correction of the original paired paths. -/ endpoint :
-    Gaussian
-  /-- The retained endpoint correction is the original upper wedge minus the lower wedge. -/ endpoint_eq : endpoint =
-    Stokes.edgeArea (RegularAlignment.pairedCapValues left
-      right upper)
-      ((RegularAlignment.pairedSourceValues (edge := edge)
-        (otherEdge := otherEdge) source otherSource upper).sub
-        (RegularAlignment.pairedCapValues left right upper)) -
-    Stokes.edgeArea (RegularAlignment.pairedCapValues left
-      right lower)
-      ((RegularAlignment.pairedSourceValues (edge := edge)
-        (otherEdge := otherEdge) source otherSource lower).sub
-        (RegularAlignment.pairedCapValues left right lower))
-  /-- The cached source-minus-cap area after retaining the original endpoint correction. -/ remainder :
-    Gaussian
-  /-- The cached remainder is exactly source area minus cap area minus the original endpoint term. -/ remainder_eq :
-    remainder = sourceArea - capArea - endpoint
-  /-- The retained geometric discrepancy or actual ribbon remainder is strictly below the original target. -/ accurate :
-    normSq remainder < target
+  /-- The cached actual bilinear dyadic area of the original paired source primitives. -/
+  sourceArea : Gaussian
+  /-- The cached actual bilinear dyadic area of the retained signed cap pair. -/
+  capArea : Gaussian
+  /-- The cached open endpoint wedge correction of the original paired paths. -/
+  endpoint : Gaussian
+  /-- The cached source-minus-cap area after retaining the original endpoint correction. -/
+  remainder : Gaussian
+  /-- The stage-readiness and common-interval containment laws. -/
+  domainLaws : EvaluationDomainLaws request index lower upper
+  /-- The area, endpoint-wedge and remainder accuracy laws. -/
+  areaLaws : EvaluationAreaLaws source otherSource left right lower upper depth target
+    sourceArea capArea endpoint remainder
 
 constructive_injectivity Evaluation
+
+namespace Evaluation
+
+variable {request : PairedRibbonRequest comparison otherComparison target minimum}
+  {source : SourcePrimitive data index} {otherSource : SourcePrimitive otherData index}
+  {left : RegularAlignment retained} {right : RegularAlignment otherRetained}
+  {lower upper : Coordinate} {depth : Nat}
+
+/-- Both original paired polynomial samples meet the retained common stage. -/
+theorem later (evaluated : Evaluation request source otherSource left right lower upper depth) :
+    request.index ≤ index :=
+  evaluated.domainLaws.later
+
+/-- The common lower parameter is after the original first cell's left endpoint. -/
+theorem leftLower (evaluated : Evaluation request source otherSource left right lower upper depth) :
+    edge.left.parameter ≤ lower :=
+  evaluated.domainLaws.leftLower
+
+/-- The common upper parameter is before the original first cell's right endpoint. -/
+theorem leftUpper (evaluated : Evaluation request source otherSource left right lower upper depth) :
+    upper ≤ edge.right.parameter :=
+  evaluated.domainLaws.leftUpper
+
+/-- The common lower parameter is after the original second cell's left endpoint. -/
+theorem rightLower (evaluated : Evaluation request source otherSource left right lower upper depth) :
+    otherEdge.left.parameter ≤ lower :=
+  evaluated.domainLaws.rightLower
+
+/-- The common upper parameter is before the original second cell's right endpoint. -/
+theorem rightUpper (evaluated : Evaluation request source otherSource left right lower upper depth) :
+    upper ≤ otherEdge.right.parameter :=
+  evaluated.domainLaws.rightUpper
+
+/-- The retained common parameter interval is ordered. -/
+theorem ordered (evaluated : Evaluation request source otherSource left right lower upper depth) :
+    lower ≤ upper :=
+  evaluated.domainLaws.ordered
+
+/-- The cached source area uses the original value pair on the exact common interval and depth. -/
+theorem sourceArea_eq (evaluated : Evaluation request source otherSource left right lower upper depth) :
+    evaluated.sourceArea = DyadicBilinearBoundaryRibbon.dyadicArea
+      (RegularAlignment.pairedSourceValues (edge := edge) (otherEdge := otherEdge) source otherSource)
+      depth lower upper :=
+  evaluated.areaLaws.sourceArea_eq
+
+/-- The cached cap area uses the original retained cap pair on the exact common interval and depth. -/
+theorem capArea_eq (evaluated : Evaluation request source otherSource left right lower upper depth) :
+    evaluated.capArea = DyadicBilinearBoundaryRibbon.dyadicArea
+      (RegularAlignment.pairedCapValues left right) depth lower upper :=
+  evaluated.areaLaws.capArea_eq
+
+/-- The retained endpoint correction is the original upper wedge minus the lower wedge. -/
+theorem endpoint_eq (evaluated : Evaluation request source otherSource left right lower upper depth) :
+    evaluated.endpoint =
+      Stokes.edgeArea (RegularAlignment.pairedCapValues left right upper)
+        ((RegularAlignment.pairedSourceValues (edge := edge) (otherEdge := otherEdge) source otherSource upper).sub
+          (RegularAlignment.pairedCapValues left right upper)) -
+      Stokes.edgeArea (RegularAlignment.pairedCapValues left right lower)
+        ((RegularAlignment.pairedSourceValues (edge := edge) (otherEdge := otherEdge) source otherSource lower).sub
+          (RegularAlignment.pairedCapValues left right lower)) :=
+  evaluated.areaLaws.endpoint_eq
+
+/-- The cached remainder is exactly source area minus cap area minus the original endpoint term. -/
+theorem remainder_eq (evaluated : Evaluation request source otherSource left right lower upper depth) :
+    evaluated.remainder = evaluated.sourceArea - evaluated.capArea - evaluated.endpoint :=
+  evaluated.areaLaws.remainder_eq
+
+/-- The retained geometric discrepancy or actual ribbon remainder is strictly below the original target. -/
+theorem accurate (evaluated : Evaluation request source otherSource left right lower upper depth) :
+    normSq evaluated.remainder < target :=
+  evaluated.areaLaws.accurate
+
+end Evaluation
 
 /-- Materialize the complete paired ribbon exactly once. In particular the open endpoint contribution is retained as
 data, not hidden in an error flag. -/
@@ -418,9 +506,10 @@ data, not hidden in an error flag. -/
   let capArea := DyadicBilinearBoundaryRibbon.dyadicArea capValues depth lower upper
   let endpoint := Stokes.edgeArea (capValues upper) ((sourceValues upper).sub (capValues upper)) -
     Stokes.edgeArea (capValues lower) ((sourceValues lower).sub (capValues lower))
-  exact ⟨later, leftLower, leftUpper, rightLower, rightUpper, ordered,
-    sourceArea, rfl, capArea, rfl, endpoint, rfl, sourceArea - capArea - endpoint, rfl,
-    request.accurate_at source otherSource left right later leftLower leftUpper rightLower rightUpper ordered depth⟩
+  exact ⟨sourceArea, capArea, endpoint, sourceArea - capArea - endpoint,
+    ⟨later, leftLower, leftUpper, rightLower, rightUpper, ordered⟩,
+    ⟨rfl, rfl, rfl, rfl,
+      request.accurate_at source otherSource left right later leftLower leftUpper rightLower rightUpper ordered depth⟩⟩
 
 end PairedRibbonRequest
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedRibbon

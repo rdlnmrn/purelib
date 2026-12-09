@@ -460,20 +460,21 @@ theorem reparameterization_path_interval_sample_le {Point : Type u} {Step : Poin
 
 section
 
-variable {source target : RefinementProgram} {first second : Rational → Canonical}
-variable (sourceAdmitted : source.Admits first) (targetAdmitted : target.Admits second)
-variable (map tangent : Rational → Rational)
-variable (initial : map 0 = 0) (terminal : map 1 = 1)
-variable (inside : ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ map time ∧ map time ≤ 1)
-variable (tangentBound displacementBound remainderBound : Rational)
-variable (tangentNonnegative : 0 ≤ tangentBound) (remainderNonnegative : 0 ≤ remainderBound)
-variable (tangent_le : ∀ time, 0 ≤ time → time ≤ 1 → tangent time ^ 2 ≤ tangentBound)
-variable (displacement : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (map x - map y) ^ 2 ≤ displacementBound * (x - y) ^ 2)
-variable (remainder : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (map x - map y - tangent y * (x - y)) ^ 2 ≤ remainderBound * (x - y) ^ 4)
-variable (chain : ∀ time, 0 ≤ time → time ≤ 1 →
-  second time = first (map time) * (⟨tangent time, 0⟩ : Canonical))
+variable
+  {source target : RefinementProgram} {first second : Rational → Canonical}
+  (sourceAdmitted : source.Admits first) (targetAdmitted : target.Admits second)
+  (map tangent : Rational → Rational)
+  (initial : map 0 = 0) (terminal : map 1 = 1)
+  (inside : ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ map time ∧ map time ≤ 1)
+  (tangentBound displacementBound remainderBound : Rational)
+  (tangentNonnegative : 0 ≤ tangentBound) (remainderNonnegative : 0 ≤ remainderBound)
+  (tangent_le : ∀ time, 0 ≤ time → time ≤ 1 → tangent time ^ 2 ≤ tangentBound)
+  (displacement : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (map x - map y) ^ 2 ≤ displacementBound * (x - y) ^ 2)
+  (remainder : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (map x - map y - tangent y * (x - y)) ^ 2 ≤ remainderBound * (x - y) ^ 4)
+  (chain : ∀ time, 0 ≤ time → time ≤ 1 →
+    second time = first (map time) * (⟨tangent time, 0⟩ : Canonical))
 
 include sourceAdmitted targetAdmitted initial terminal inside tangentNonnegative remainderNonnegative
 include tangent_le displacement remainder chain
@@ -522,22 +523,23 @@ end
 
 section
 
-variable {source interval target : RefinementProgram} {first second third : Rational → Canonical}
-variable (sourceAdmitted : source.Admits first) (intervalAdmitted : interval.Admits second)
-variable (targetAdmitted : target.Admits third) (map tangent : Rational → Rational)
-variable (initial terminal : Rational) (initial_eq : map 0 = initial) (terminal_eq : map 1 = terminal)
-variable (inside : ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ map time ∧ map time ≤ 1)
-variable (tangentBound displacementBound remainderBound : Rational)
-variable (tangentNonnegative : 0 ≤ tangentBound) (remainderNonnegative : 0 ≤ remainderBound)
-variable (tangent_le : ∀ time, 0 ≤ time → time ≤ 1 → tangent time ^ 2 ≤ tangentBound)
-variable (displacement : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (map x - map y) ^ 2 ≤ displacementBound * (x - y) ^ 2)
-variable (remainder : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (map x - map y - tangent y * (x - y)) ^ 2 ≤ remainderBound * (x - y) ^ 4)
-variable (intervalChain : ∀ time, 0 ≤ time → time ≤ 1 →
-  second time = first (initial + (terminal - initial) * time) * (⟨terminal - initial, 0⟩ : Canonical))
-variable (mappedChain : ∀ time, 0 ≤ time → time ≤ 1 →
-  third time = first (map time) * (⟨tangent time, 0⟩ : Canonical))
+variable
+  {source interval target : RefinementProgram} {first second third : Rational → Canonical}
+  (sourceAdmitted : source.Admits first) (intervalAdmitted : interval.Admits second)
+  (targetAdmitted : target.Admits third) (map tangent : Rational → Rational)
+  (initial terminal : Rational) (initial_eq : map 0 = initial) (terminal_eq : map 1 = terminal)
+  (inside : ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ map time ∧ map time ≤ 1)
+  (tangentBound displacementBound remainderBound : Rational)
+  (tangentNonnegative : 0 ≤ tangentBound) (remainderNonnegative : 0 ≤ remainderBound)
+  (tangent_le : ∀ time, 0 ≤ time → time ≤ 1 → tangent time ^ 2 ≤ tangentBound)
+  (displacement : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (map x - map y) ^ 2 ≤ displacementBound * (x - y) ^ 2)
+  (remainder : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (map x - map y - tangent y * (x - y)) ^ 2 ≤ remainderBound * (x - y) ^ 4)
+  (intervalChain : ∀ time, 0 ≤ time → time ≤ 1 →
+    second time = first (initial + (terminal - initial) * time) * (⟨terminal - initial, 0⟩ : Canonical))
+  (mappedChain : ∀ time, 0 ≤ time → time ≤ 1 →
+    third time = first (map time) * (⟨tangent time, 0⟩ : Canonical))
 
 include sourceAdmitted intervalAdmitted targetAdmitted initial_eq terminal_eq inside
 include tangentNonnegative remainderNonnegative tangent_le displacement remainder intervalChain mappedChain
@@ -647,22 +649,23 @@ end
 
 section
 
-variable {common : RefinementProgram} {first : Rational → Canonical}
-variable (programs : Fin 2 → RefinementProgram) (coefficients : Fin 2 → Rational → Canonical)
-variable (admitted : ∀ index, (programs index).Admits (coefficients index))
-variable (maps tangents : Fin 2 → Rational → Rational)
-variable (initial : maps 0 0 = maps 1 0) (terminal : maps 0 1 = maps 1 1)
-variable (inside : ∀ index time, 0 ≤ time → time ≤ 1 → 0 ≤ maps index time ∧ maps index time ≤ 1)
-variable (tangentBounds displacementBounds remainderBounds : Fin 2 → Rational)
-variable (tangentNonnegative : ∀ index, 0 ≤ tangentBounds index)
-variable (remainderNonnegative : ∀ index, 0 ≤ remainderBounds index)
-variable (tangent_le : ∀ index time, 0 ≤ time → time ≤ 1 → tangents index time ^ 2 ≤ tangentBounds index)
-variable (displacement : ∀ index x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (maps index x - maps index y) ^ 2 ≤ displacementBounds index * (x - y) ^ 2)
-variable (remainder : ∀ index x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (maps index x - maps index y - tangents index y * (x - y)) ^ 2 ≤ remainderBounds index * (x - y) ^ 4)
-variable (chain : ∀ index time, 0 ≤ time → time ≤ 1 →
-  coefficients index time = first (maps index time) * (⟨tangents index time, 0⟩ : Canonical))
+variable
+  {common : RefinementProgram} {first : Rational → Canonical}
+  (programs : Fin 2 → RefinementProgram) (coefficients : Fin 2 → Rational → Canonical)
+  (admitted : ∀ index, (programs index).Admits (coefficients index))
+  (maps tangents : Fin 2 → Rational → Rational)
+  (initial : maps 0 0 = maps 1 0) (terminal : maps 0 1 = maps 1 1)
+  (inside : ∀ index time, 0 ≤ time → time ≤ 1 → 0 ≤ maps index time ∧ maps index time ≤ 1)
+  (tangentBounds displacementBounds remainderBounds : Fin 2 → Rational)
+  (tangentNonnegative : ∀ index, 0 ≤ tangentBounds index)
+  (remainderNonnegative : ∀ index, 0 ≤ remainderBounds index)
+  (tangent_le : ∀ index time, 0 ≤ time → time ≤ 1 → tangents index time ^ 2 ≤ tangentBounds index)
+  (displacement : ∀ index x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (maps index x - maps index y) ^ 2 ≤ displacementBounds index * (x - y) ^ 2)
+  (remainder : ∀ index x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (maps index x - maps index y - tangents index y * (x - y)) ^ 2 ≤ remainderBounds index * (x - y) ^ 4)
+  (chain : ∀ index time, 0 ≤ time → time ≤ 1 →
+    coefficients index time = first (maps index time) * (⟨tangents index time, 0⟩ : Canonical))
 
 include admitted initial terminal inside tangentNonnegative remainderNonnegative tangent_le displacement remainder chain
 
@@ -760,19 +763,20 @@ end
 
 section
 
-variable {source target : RefinementProgram} {first second : Rational → Canonical}
-variable (targetAdmitted : target.Admits second) (map tangent : Rational → Rational)
-variable (closed : map 1 = map 0)
-variable (inside : ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ map time ∧ map time ≤ 1)
-variable (tangentBound displacementBound remainderBound : Rational)
-variable (tangentNonnegative : 0 ≤ tangentBound) (remainderNonnegative : 0 ≤ remainderBound)
-variable (tangent_le : ∀ time, 0 ≤ time → time ≤ 1 → tangent time ^ 2 ≤ tangentBound)
-variable (displacement : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (map x - map y) ^ 2 ≤ displacementBound * (x - y) ^ 2)
-variable (remainder : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (map x - map y - tangent y * (x - y)) ^ 2 ≤ remainderBound * (x - y) ^ 4)
-variable (chain : ∀ time, 0 ≤ time → time ≤ 1 →
-  second time = first (map time) * (⟨tangent time, 0⟩ : Canonical))
+variable
+  {source target : RefinementProgram} {first second : Rational → Canonical}
+  (targetAdmitted : target.Admits second) (map tangent : Rational → Rational)
+  (closed : map 1 = map 0)
+  (inside : ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ map time ∧ map time ≤ 1)
+  (tangentBound displacementBound remainderBound : Rational)
+  (tangentNonnegative : 0 ≤ tangentBound) (remainderNonnegative : 0 ≤ remainderBound)
+  (tangent_le : ∀ time, 0 ≤ time → time ≤ 1 → tangent time ^ 2 ≤ tangentBound)
+  (displacement : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (map x - map y) ^ 2 ≤ displacementBound * (x - y) ^ 2)
+  (remainder : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (map x - map y - tangent y * (x - y)) ^ 2 ≤ remainderBound * (x - y) ^ 4)
+  (chain : ∀ time, 0 ≤ time → time ≤ 1 →
+    second time = first (map time) * (⟨tangent time, 0⟩ : Canonical))
 
 include targetAdmitted closed inside tangentNonnegative remainderNonnegative
 include tangent_le displacement remainder chain
@@ -1420,20 +1424,21 @@ theorem positive_pullback_output_equivalent_ofObservations_original
 
 section
 
-variable {source target : RefinementProgram} {first second : Rational → Canonical}
-variable (sourceAdmitted : source.Admits first) (targetAdmitted : target.Admits second)
-variable (map tangent : Rational → Rational)
-variable (initial : map 0 = 0) (terminal : map 1 = 1)
-variable (inside : ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ map time ∧ map time ≤ 1)
-variable (tangentBound displacementBound remainderBound : Rational)
-variable (tangentNonnegative : 0 ≤ tangentBound) (remainderNonnegative : 0 ≤ remainderBound)
-variable (tangent_le : ∀ time, 0 ≤ time → time ≤ 1 → tangent time ^ 2 ≤ tangentBound)
-variable (displacement : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (map x - map y) ^ 2 ≤ displacementBound * (x - y) ^ 2)
-variable (remainder : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (map x - map y - tangent y * (x - y)) ^ 2 ≤ remainderBound * (x - y) ^ 4)
-variable (chain : ∀ time, 0 ≤ time → time ≤ 1 →
-  second time = first (map time) * (⟨tangent time, 0⟩ : Canonical))
+variable
+  {source target : RefinementProgram} {first second : Rational → Canonical}
+  (sourceAdmitted : source.Admits first) (targetAdmitted : target.Admits second)
+  (map tangent : Rational → Rational)
+  (initial : map 0 = 0) (terminal : map 1 = 1)
+  (inside : ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ map time ∧ map time ≤ 1)
+  (tangentBound displacementBound remainderBound : Rational)
+  (tangentNonnegative : 0 ≤ tangentBound) (remainderNonnegative : 0 ≤ remainderBound)
+  (tangent_le : ∀ time, 0 ≤ time → time ≤ 1 → tangent time ^ 2 ≤ tangentBound)
+  (displacement : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (map x - map y) ^ 2 ≤ displacementBound * (x - y) ^ 2)
+  (remainder : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (map x - map y - tangent y * (x - y)) ^ 2 ≤ remainderBound * (x - y) ^ 4)
+  (chain : ∀ time, 0 ≤ time → time ≤ 1 →
+    second time = first (map time) * (⟨tangent time, 0⟩ : Canonical))
 
 include sourceAdmitted targetAdmitted initial terminal inside tangentNonnegative remainderNonnegative
 include tangent_le displacement remainder chain
@@ -1489,22 +1494,23 @@ end
 
 section
 
-variable {common : RefinementProgram} {first : Rational → Canonical}
-variable (programs : Fin 2 → RefinementProgram) (coefficients : Fin 2 → Rational → Canonical)
-variable (admitted : ∀ index, (programs index).Admits (coefficients index))
-variable (maps tangents : Fin 2 → Rational → Rational)
-variable (initial : maps 0 0 = maps 1 0) (terminal : maps 0 1 = maps 1 1)
-variable (inside : ∀ index time, 0 ≤ time → time ≤ 1 → 0 ≤ maps index time ∧ maps index time ≤ 1)
-variable (tangentBounds displacementBounds remainderBounds : Fin 2 → Rational)
-variable (tangentNonnegative : ∀ index, 0 ≤ tangentBounds index)
-variable (remainderNonnegative : ∀ index, 0 ≤ remainderBounds index)
-variable (tangent_le : ∀ index time, 0 ≤ time → time ≤ 1 → tangents index time ^ 2 ≤ tangentBounds index)
-variable (displacement : ∀ index x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (maps index x - maps index y) ^ 2 ≤ displacementBounds index * (x - y) ^ 2)
-variable (remainder : ∀ index x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (maps index x - maps index y - tangents index y * (x - y)) ^ 2 ≤ remainderBounds index * (x - y) ^ 4)
-variable (chain : ∀ index time, 0 ≤ time → time ≤ 1 →
-  coefficients index time = first (maps index time) * (⟨tangents index time, 0⟩ : Canonical))
+variable
+  {common : RefinementProgram} {first : Rational → Canonical}
+  (programs : Fin 2 → RefinementProgram) (coefficients : Fin 2 → Rational → Canonical)
+  (admitted : ∀ index, (programs index).Admits (coefficients index))
+  (maps tangents : Fin 2 → Rational → Rational)
+  (initial : maps 0 0 = maps 1 0) (terminal : maps 0 1 = maps 1 1)
+  (inside : ∀ index time, 0 ≤ time → time ≤ 1 → 0 ≤ maps index time ∧ maps index time ≤ 1)
+  (tangentBounds displacementBounds remainderBounds : Fin 2 → Rational)
+  (tangentNonnegative : ∀ index, 0 ≤ tangentBounds index)
+  (remainderNonnegative : ∀ index, 0 ≤ remainderBounds index)
+  (tangent_le : ∀ index time, 0 ≤ time → time ≤ 1 → tangents index time ^ 2 ≤ tangentBounds index)
+  (displacement : ∀ index x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (maps index x - maps index y) ^ 2 ≤ displacementBounds index * (x - y) ^ 2)
+  (remainder : ∀ index x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (maps index x - maps index y - tangents index y * (x - y)) ^ 2 ≤ remainderBounds index * (x - y) ^ 4)
+  (chain : ∀ index time, 0 ≤ time → time ≤ 1 →
+    coefficients index time = first (maps index time) * (⟨tangents index time, 0⟩ : Canonical))
 
 include admitted initial terminal inside tangentNonnegative remainderNonnegative tangent_le displacement remainder chain
 
@@ -1569,20 +1575,21 @@ open Purelib.Approximation.Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate (DensePrimitive)
 open Purelib.Integration.Polynomial.Gaussian.Path.Basic (PathModel)
 
-variable {source target : RefinementProgram} {first second : Rational → Canonical}
-variable (sourceAdmitted : source.Admits first) (targetAdmitted : target.Admits second)
-variable (map tangent : Rational → Rational)
-variable (initial : map 0 = 1) (terminal : map 1 = 0)
-variable (inside : ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ map time ∧ map time ≤ 1)
-variable (tangentBound displacementBound remainderBound : Rational)
-variable (tangentNonnegative : 0 ≤ tangentBound) (remainderNonnegative : 0 ≤ remainderBound)
-variable (tangent_le : ∀ time, 0 ≤ time → time ≤ 1 → tangent time ^ 2 ≤ tangentBound)
-variable (displacement : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (map x - map y) ^ 2 ≤ displacementBound * (x - y) ^ 2)
-variable (remainder : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (map x - map y - tangent y * (x - y)) ^ 2 ≤ remainderBound * (x - y) ^ 4)
-variable (chain : ∀ time, 0 ≤ time → time ≤ 1 →
-  second time = first (map time) * (⟨tangent time, 0⟩ : Canonical))
+variable
+  {source target : RefinementProgram} {first second : Rational → Canonical}
+  (sourceAdmitted : source.Admits first) (targetAdmitted : target.Admits second)
+  (map tangent : Rational → Rational)
+  (initial : map 0 = 1) (terminal : map 1 = 0)
+  (inside : ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ map time ∧ map time ≤ 1)
+  (tangentBound displacementBound remainderBound : Rational)
+  (tangentNonnegative : 0 ≤ tangentBound) (remainderNonnegative : 0 ≤ remainderBound)
+  (tangent_le : ∀ time, 0 ≤ time → time ≤ 1 → tangent time ^ 2 ≤ tangentBound)
+  (displacement : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (map x - map y) ^ 2 ≤ displacementBound * (x - y) ^ 2)
+  (remainder : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (map x - map y - tangent y * (x - y)) ^ 2 ≤ remainderBound * (x - y) ^ 4)
+  (chain : ∀ time, 0 ≤ time → time ≤ 1 →
+    second time = first (map time) * (⟨tangent time, 0⟩ : Canonical))
 
 include sourceAdmitted targetAdmitted initial terminal inside tangentNonnegative remainderNonnegative
 include tangent_le displacement remainder chain

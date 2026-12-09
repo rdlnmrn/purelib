@@ -84,11 +84,11 @@ def requestedParentRoots (retained : Entries.Primitives bounds bank count) (fact
       (stage : Nat) → (accuracy : AccuracyRequest) →
         Point.PrimitiveRoot
           (DependentProduct.get (DependentProduct.get times points.val.1.val edge).parents
-            (DependentProduct.get times points.val.2 edge).2.val parent).1 stage accuracy.tolerance :=
+            (DependentProduct.get times points.val.2 edge).2.val parent).sample stage accuracy.tolerance :=
   let points := Entries.Primitives.parentPoints bounds retained factory frame differential sheet caches
   ⟨⟨points, rfl⟩, fun edge parent stage accuracy =>
     let sample := (DependentProduct.get (DependentProduct.get times points.1.val edge).parents
-      (DependentProduct.get times points.2 edge).2.val parent).1
+      (DependentProduct.get times points.2 edge).2.val parent).sample
     Point.selectPrimitiveRoot sample stage accuracy.tolerance accuracy.positive⟩
 
 end TestPurelib.Curves.Legendre.ParallelParentPoints

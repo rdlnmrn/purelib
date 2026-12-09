@@ -4,7 +4,7 @@ public import Purelib.Algebra.NatCast
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Data.Nat.SquareRoot
-import Purelib.Data.Rat.Fraction.Cast
+public import Purelib.Data.Rat.Fraction.Cast
 public import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -50,6 +50,40 @@ namespace Purelib.Approximation.Rational.SquareRootBracket.KernelApproximation
 /-! ## Finite square-root brackets -/
 
 set_option genInjectivity false in
+/-- Defining construction equations for the radicand, floor numerator, denominator and endpoints of `SqrtBracket`. -/
+structure SqrtBracketEquations
+    (target : TheoremSixtyTwo.PositiveSquareClassRepresentative) (scale : Nat)
+    (radicand lowerNumerator denominator : Nat) (lower upper : Fraction.Rational) : Prop where
+  /-- The radicand is the target numerator times its denominator times the squared refinement factor. -/
+  radicand_eq : radicand = target.numerator * target.denominator * (scale + 1) ^ 2
+  /-- The cached lower numerator equals the executable square-root floor of the retained radicand. -/
+  lowerNumerator_eq : lowerNumerator = SquareRoot.floor radicand
+  /-- The denominator is the target denominator times the positive refinement factor. -/
+  denominator_eq : denominator = target.denominator * (scale + 1)
+  /-- The retained denominator is strictly positive. -/
+  denominator_positive : 0 < denominator
+  /-- The lower endpoint uses the retained floor numerator and common denominator. -/
+  lower_eq : lower = (lowerNumerator : Fraction.Rational) / (denominator : Fraction.Rational)
+  /-- The upper endpoint uses the successor floor numerator and common denominator. -/
+  upper_eq : upper = (lowerNumerator + 1 : Nat) / (denominator : Fraction.Rational)
+
+set_option genInjectivity false in
+/-- Sign, square bracketing and reciprocal-width certificates for `SqrtBracket`. -/
+structure SqrtBracketBounds
+    (target : TheoremSixtyTwo.PositiveSquareClassRepresentative)
+    (denominator : Nat) (lower upper : Fraction.Rational) : Prop where
+  /-- The lower endpoint is nonnegative. -/
+  lower_nonnegative : 0 ≤ lower
+  /-- The upper endpoint is strictly positive. -/
+  upper_positive : 0 < upper
+  /-- The lower endpoint squared is at most the target value. -/
+  lower_square_le : lower ^ 2 ≤ target.representative.value
+  /-- The target value is strictly below the upper endpoint squared. -/
+  value_lt_upper_square : target.representative.value < upper ^ 2
+  /-- The exact endpoint width is the reciprocal of the retained denominator. -/
+  width_eq : upper - lower = 1 / (denominator : Fraction.Rational)
+
+set_option genInjectivity false in
 /-- Cached finite bracket around the square root of a positive rational target.
 
 The parameter `scale` requests denominator refinement by `scale + 1`. The
@@ -58,34 +92,87 @@ endpoints and their square, sign and exact-width certificates. -/
 structure SqrtBracket
     (target : TheoremSixtyTwo.PositiveSquareClassRepresentative)
     (scale : Nat) where
-  /-- The cached natural radicand for the requested denominator refinement. -/ radicand : Nat
-  /-- The radicand is the target numerator times its denominator times the squared refinement factor. -/ radicand_eq :
-    radicand = target.numerator * target.denominator *
-    (scale + 1) ^ 2
-  /-- The cached integer square-root floor used for the lower endpoint. -/ lowerNumerator : Nat
-  /-- The cached lower numerator equals the executable square-root floor of the retained radicand. -/ lowerNumerator_eq
-    : lowerNumerator =
-    SquareRoot.floor radicand
-  /-- The common natural denominator of both rational endpoints. -/ denominator : Nat
-  /-- The denominator is the target denominator times the positive refinement factor. -/ denominator_eq : denominator =
-    target.denominator * (scale + 1)
-  /-- The retained denominator is strictly positive. -/ denominator_positive : 0 < denominator
-  /-- The cached lower rational endpoint. -/ lower : Fraction.Rational
-  /-- The lower endpoint uses the retained floor numerator and common denominator. -/ lower_eq : lower = (lowerNumerator
-    : Fraction.Rational) / (denominator : Fraction.Rational)
-  /-- The cached upper rational endpoint. -/ upper : Fraction.Rational
-  /-- The upper endpoint uses the successor floor numerator and common denominator. -/ upper_eq : upper =
-    (lowerNumerator + 1 : Nat) / (denominator : Fraction.Rational)
-  /-- The lower endpoint is nonnegative. -/ lower_nonnegative : 0 ≤ lower
-  /-- The upper endpoint is strictly positive. -/ upper_positive : 0 < upper
-  /-- The lower endpoint squared is at most the target value. -/ lower_square_le : lower ^ 2 ≤
-    target.representative.value
-  /-- The target value is strictly below the upper endpoint squared. -/ value_lt_upper_square :
-    target.representative.value < upper ^ 2
-  /-- The exact endpoint width is the reciprocal of the retained denominator. -/ width_eq : upper - lower = 1 /
-    (denominator : Fraction.Rational)
+  /-- The cached natural radicand for the requested denominator refinement. -/
+  radicand : Nat
+  /-- The cached integer square-root floor used for the lower endpoint. -/
+  lowerNumerator : Nat
+  /-- The common natural denominator of both rational endpoints. -/
+  denominator : Nat
+  /-- The cached lower rational endpoint. -/
+  lower : Fraction.Rational
+  /-- The cached upper rational endpoint. -/
+  upper : Fraction.Rational
+  /-- Defining construction equations for the radicand, floor numerator, denominator and endpoints. -/
+  equations : SqrtBracketEquations target scale radicand lowerNumerator denominator lower upper
+  /-- Sign, square bracketing and reciprocal-width certificates. -/
+  bounds : SqrtBracketBounds target denominator lower upper
 
 constructive_injectivity SqrtBracket
+
+namespace SqrtBracket
+
+/-- The radicand is the target numerator times its denominator times the squared refinement factor. -/
+theorem radicand_eq {target : TheoremSixtyTwo.PositiveSquareClassRepresentative} {scale : Nat}
+    (bracket : SqrtBracket target scale) :
+    bracket.radicand = target.numerator * target.denominator * (scale + 1) ^ 2 :=
+  bracket.equations.radicand_eq
+
+/-- The cached lower numerator equals the executable square-root floor of the retained radicand. -/
+theorem lowerNumerator_eq {target : TheoremSixtyTwo.PositiveSquareClassRepresentative} {scale : Nat}
+    (bracket : SqrtBracket target scale) :
+    bracket.lowerNumerator = SquareRoot.floor bracket.radicand :=
+  bracket.equations.lowerNumerator_eq
+
+/-- The denominator is the target denominator times the positive refinement factor. -/
+theorem denominator_eq {target : TheoremSixtyTwo.PositiveSquareClassRepresentative} {scale : Nat}
+    (bracket : SqrtBracket target scale) :
+    bracket.denominator = target.denominator * (scale + 1) :=
+  bracket.equations.denominator_eq
+
+/-- The retained denominator is strictly positive. -/
+theorem denominator_positive {target : TheoremSixtyTwo.PositiveSquareClassRepresentative} {scale : Nat}
+    (bracket : SqrtBracket target scale) : 0 < bracket.denominator :=
+  bracket.equations.denominator_positive
+
+/-- The lower endpoint uses the retained floor numerator and common denominator. -/
+theorem lower_eq {target : TheoremSixtyTwo.PositiveSquareClassRepresentative} {scale : Nat}
+    (bracket : SqrtBracket target scale) :
+    bracket.lower = (bracket.lowerNumerator : Fraction.Rational) / (bracket.denominator : Fraction.Rational) :=
+  bracket.equations.lower_eq
+
+/-- The upper endpoint uses the successor floor numerator and common denominator. -/
+theorem upper_eq {target : TheoremSixtyTwo.PositiveSquareClassRepresentative} {scale : Nat}
+    (bracket : SqrtBracket target scale) :
+    bracket.upper = (bracket.lowerNumerator + 1 : Nat) / (bracket.denominator : Fraction.Rational) :=
+  bracket.equations.upper_eq
+
+/-- The lower endpoint is nonnegative. -/
+theorem lower_nonnegative {target : TheoremSixtyTwo.PositiveSquareClassRepresentative} {scale : Nat}
+    (bracket : SqrtBracket target scale) : 0 ≤ bracket.lower :=
+  bracket.bounds.lower_nonnegative
+
+/-- The upper endpoint is strictly positive. -/
+theorem upper_positive {target : TheoremSixtyTwo.PositiveSquareClassRepresentative} {scale : Nat}
+    (bracket : SqrtBracket target scale) : 0 < bracket.upper :=
+  bracket.bounds.upper_positive
+
+/-- The lower endpoint squared is at most the target value. -/
+theorem lower_square_le {target : TheoremSixtyTwo.PositiveSquareClassRepresentative} {scale : Nat}
+    (bracket : SqrtBracket target scale) : bracket.lower ^ 2 ≤ target.representative.value :=
+  bracket.bounds.lower_square_le
+
+/-- The target value is strictly below the upper endpoint squared. -/
+theorem value_lt_upper_square {target : TheoremSixtyTwo.PositiveSquareClassRepresentative} {scale : Nat}
+    (bracket : SqrtBracket target scale) : target.representative.value < bracket.upper ^ 2 :=
+  bracket.bounds.value_lt_upper_square
+
+/-- The exact endpoint width is the reciprocal of the retained denominator. -/
+theorem width_eq {target : TheoremSixtyTwo.PositiveSquareClassRepresentative} {scale : Nat}
+    (bracket : SqrtBracket target scale) :
+    bracket.upper - bracket.lower = 1 / (bracket.denominator : Fraction.Rational) :=
+  bracket.bounds.width_eq
+
+end SqrtBracket
 
 /-- Compute a finite square-root bracket at the requested denominator scale.
 
@@ -141,21 +228,23 @@ The integer bounds certify both endpoints and their width. -/
       (Fraction.Cast.natCast_eq_fromInt denominator).symm
   refine
     { radicand := radicand
-      radicand_eq := rfl
       lowerNumerator := lowerNumerator
-      lowerNumerator_eq := rfl
       denominator := denominator
-      denominator_eq := rfl
-      denominator_positive := denominatorPositive
       lower := lower
-      lower_eq := lowerReadback
       upper := upper
-      upper_eq := upperReadback
-      lower_nonnegative := ?_
-      upper_positive := ?_
-      lower_square_le := ?_
-      value_lt_upper_square := ?_
-      width_eq := ?_ }
+      equations :=
+        { radicand_eq := rfl
+          lowerNumerator_eq := rfl
+          denominator_eq := rfl
+          denominator_positive := denominatorPositive
+          lower_eq := lowerReadback
+          upper_eq := upperReadback }
+      bounds :=
+        { lower_nonnegative := ?_
+          upper_positive := ?_
+          lower_square_le := ?_
+          value_lt_upper_square := ?_
+          width_eq := ?_ } }
   · rw [lowerReadback]
     exact Field.div_nonneg_direct
       (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le _))

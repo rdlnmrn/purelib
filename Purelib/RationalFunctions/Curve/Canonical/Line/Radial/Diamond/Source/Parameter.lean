@@ -81,69 +81,107 @@ integer-count condition.
   (∀ side, sourceViews side = (bank.programs side).geometric) ∧
   (∀ side, scaledViews side = (programs side).geometric)
 
+set_option genInjectivity false in
+/-- Retained weighted parameter matrices, denominator floors, tangent bounds and remainder bounds. -/
+structure Weights where
+  /-- The actual cached weighted parameter matrices. -/
+  matrices : VectorData (Matrix2 Rational) 4
+  /-- The closed-cell denominator floors computed from those same original endpoint weights. -/
+  floors : VectorData Rational 4
+  /-- The actual retained rational parameter tangent bounds. -/
+  tangents : VectorData Rational 4
+  /-- The actual retained rational parameter remainder bounds. -/
+  remainders : VectorData Rational 4
+
+set_option genInjectivity false in
+/-- Retained shared scalar factor, coherent operand, scaled source programs, heads and geometric views. -/
+structure Scaled where
+  /-- The one shared original Gaussian scalar factor. -/
+  factor : Canonical
+  /-- The one shared exact coherent operand for that same factor. -/
+  coefficient : CoherentNamed
+  /-- The actual original scaled source programs. -/
+  programs : VectorData RefinementProgram 4
+  /-- The same scaled programs' retained output heads. -/
+  heads : VectorData CoherentNamed 4
+  /-- The independently supplied original source geometric views. -/
+  sourceViews : VectorData GeometricApproximation 4
+  /-- The same scaled programs' retained original geometric views. -/
+  scaledViews : VectorData GeometricApproximation 4
+
 end ParameterImages
 
-/-- The original source/map image data and literal provenance retained as one exact dependent tuple.
+set_option genInjectivity false in
+/-- The original source/map image data and literal provenance retained as one nominal structure.
 
-Each original Prepared already owns its actual Differential, so the tuple
+Each original Prepared already owns its actual Differential, so the structure
 retains that same cache through the preparation instead of constructing a
-second derivative bank. The scalar/coherent factor is shared outside all
-entry factories. No target Source or observation is produced here.
+second derivative bank. The weighted parameter tables live in `weights`, and
+the shared scalar factor with scaled programs, heads and views live in `scaled`.
+No target Source or observation is produced here.
 -/
-@[expose] def ParameterImages (change : Pair.ParameterMap Rational sourceParameter targetParameter)
-    (bank : Source sourceParameter) :=
-  (curves : VectorData RationalCurve 4) ×
-  (_ : DependentVector fun side : Quadrant => Prepared (curves side) 0 1) ×
-  (matrices : VectorData (Matrix2 Rational) 4) ×
-  (floors : VectorData Rational 4) × (tangents : VectorData Rational 4) × (remainders : VectorData Rational 4) ×
-  (factor : Canonical) × (coefficient : CoherentNamed) × (programs : VectorData RefinementProgram 4) ×
-  (heads : VectorData CoherentNamed 4) × (sourceViews : VectorData GeometricApproximation 4) ×
-  {scaledViews : VectorData GeometricApproximation 4 // ParameterImages.Conditions change bank curves matrices
-    floors tangents remainders factor coefficient programs heads sourceViews scaledViews}
+structure ParameterImages (change : Pair.ParameterMap Rational sourceParameter targetParameter)
+    (bank : Source sourceParameter) where
+  /-- The actual retained original parameter-image curves. -/
+  curves : VectorData RationalCurve 4
+  /-- The supplied original preparations of those same image curves. -/
+  preparations : DependentVector fun side : Quadrant => Prepared (curves side) 0 1
+  /-- Retained weighted parameter matrices, denominator floors, tangent bounds and remainder bounds. -/
+  weights : ParameterImages.Weights
+  /-- Retained shared scalar factor, coherent operand, scaled programs, heads and geometric views. -/
+  scaled : ParameterImages.Scaled
+  /-- The same retained image caches satisfy all their original construction equations. -/
+  conditions : ParameterImages.Conditions change bank curves weights.matrices weights.floors weights.tangents
+    weights.remainders scaled.factor scaled.coefficient scaled.programs scaled.heads
+    scaled.sourceViews scaled.scaledViews
 
 namespace ParameterImages
 
 variable {change : Pair.ParameterMap Rational sourceParameter targetParameter} {bank : Source sourceParameter}
 
-/-- Read the actual retained original parameter-image curves. -/
-@[expose] def curves (actual : ParameterImages change bank) := actual.1
+/-- The actual cached weighted parameter matrices. -/
+abbrev matrices (actual : ParameterImages change bank) : VectorData (Matrix2 Rational) 4 :=
+  actual.weights.matrices
 
-/-- Read the supplied original preparations of those same image curves. -/
-def preparations (actual : ParameterImages change bank) := actual.2.1
+/-- The closed-cell denominator floors computed from those same original endpoint weights. -/
+abbrev floors (actual : ParameterImages change bank) : VectorData Rational 4 :=
+  actual.weights.floors
+
+/-- The actual retained rational parameter tangent bounds. -/
+abbrev tangents (actual : ParameterImages change bank) : VectorData Rational 4 :=
+  actual.weights.tangents
+
+/-- The actual retained rational parameter remainder bounds. -/
+abbrev remainders (actual : ParameterImages change bank) : VectorData Rational 4 :=
+  actual.weights.remainders
+
+/-- The one shared original Gaussian scalar factor. -/
+abbrev factor (actual : ParameterImages change bank) : Canonical :=
+  actual.scaled.factor
+
+/-- The one shared exact coherent operand for that same factor. -/
+abbrev coefficient (actual : ParameterImages change bank) : CoherentNamed :=
+  actual.scaled.coefficient
+
+/-- The actual original scaled source programs. -/
+abbrev programs (actual : ParameterImages change bank) : VectorData RefinementProgram 4 :=
+  actual.scaled.programs
+
+/-- The same scaled programs' retained output heads. -/
+abbrev heads (actual : ParameterImages change bank) : VectorData CoherentNamed 4 :=
+  actual.scaled.heads
+
+/-- The independently supplied original source geometric views. -/
+abbrev sourceViews (actual : ParameterImages change bank) : VectorData GeometricApproximation 4 :=
+  actual.scaled.sourceViews
+
+/-- The same scaled programs' retained original geometric views. -/
+abbrev scaledViews (actual : ParameterImages change bank) : VectorData GeometricApproximation 4 :=
+  actual.scaled.scaledViews
 
 /-- Read the actual original Differential already retained inside the same image preparation. -/
 def differential (actual : ParameterImages change bank) (side : Quadrant) :=
   (actual.preparations.get side).differential
-
-/-- Read the actual cached weighted parameter matrices. -/
-def matrices (actual : ParameterImages change bank) := actual.2.2.1
-
-/-- Read the closed-cell denominator floors computed from those same original endpoint weights. -/
-def floors (actual : ParameterImages change bank) := actual.2.2.2.1
-
-/-- Read the actual retained rational parameter tangent bounds. -/
-def tangents (actual : ParameterImages change bank) := actual.2.2.2.2.1
-
-/-- Read the actual retained rational parameter remainder bounds. -/
-def remainders (actual : ParameterImages change bank) := actual.2.2.2.2.2.1
-
-/-- Read the one shared original Gaussian scalar factor. -/
-def factor (actual : ParameterImages change bank) := actual.2.2.2.2.2.2.1
-
-/-- Read the one shared exact coherent operand for that same factor. -/
-def coefficient (actual : ParameterImages change bank) := actual.2.2.2.2.2.2.2.1
-
-/-- Read the actual original scaled source programs. -/
-def programs (actual : ParameterImages change bank) := actual.2.2.2.2.2.2.2.2.1
-
-/-- Read the same scaled programs' retained output heads. -/
-def heads (actual : ParameterImages change bank) := actual.2.2.2.2.2.2.2.2.2.1
-
-/-- Read the independently supplied original source geometric views. -/
-def sourceViews (actual : ParameterImages change bank) := actual.2.2.2.2.2.2.2.2.2.2.1
-
-/-- Read the same scaled programs' retained original geometric views. -/
-def scaledViews (actual : ParameterImages change bank) := actual.2.2.2.2.2.2.2.2.2.2.2.val
 
 /-- The original getter reads the same supplied preparation Differential. -/
 private theorem differential_eq_proof (actual : ParameterImages change bank) (side : Quadrant) :
@@ -154,14 +192,9 @@ theorem differential_eq (actual : ParameterImages change bank) (side : Quadrant)
     actual.differential side = (actual.preparations.get side).differential :=
   differential_eq_proof actual side
 
-/-- The same retained image caches satisfy all their original construction equations. -/
-theorem conditions (actual : ParameterImages change bank) : Conditions change bank actual.curves actual.matrices
-    actual.floors actual.tangents actual.remainders actual.factor actual.coefficient actual.programs actual.heads
-    actual.sourceViews actual.scaledViews := actual.2.2.2.2.2.2.2.2.2.2.2.property
-
 /-- Adopt all supplied original image preparations, weighted tables, programs, heads and views once.
 
-Only the exact tuple is allocated. Its original Source/map indices and
+Only the nominal structure is allocated. Its original Source/map indices and
 literal cache equations are preserved, with no derivative, curve, program,
 period, quotient or observation factory.
 -/
@@ -172,8 +205,8 @@ def ofCaches (curves : VectorData RationalCurve 4)
     (heads : VectorData CoherentNamed 4) (sourceViews scaledViews : VectorData GeometricApproximation 4)
     (original : Conditions change bank curves matrices floors tangents remainders factor coefficient
       programs heads sourceViews scaledViews) : ParameterImages change bank :=
-  ⟨curves, preparations, matrices, floors, tangents, remainders, factor, coefficient, programs, heads,
-    sourceViews, ⟨scaledViews, original⟩⟩
+  ⟨curves, preparations, ⟨matrices, floors, tangents, remainders⟩,
+    ⟨factor, coefficient, programs, heads, sourceViews, scaledViews⟩, original⟩
 
 /-- The original retained image curve is its same parameter-map axis segment. -/
 theorem curves_eq (actual : ParameterImages change bank) (side : Quadrant) :
@@ -296,51 +329,37 @@ source comparison, normalized reading or selected integer is a premise.
 
 end Prefix
 
+set_option genInjectivity false in
 /-- A source/map image bank retains the actual original prefix interval, map, program, head and sampling views.
 
-This exact tuple is indexed by the original Prefix and image bank. An
+This nominal structure is indexed by the original Prefix and image bank. An
 adopter preserves the supplied complete Preparation; the computing builder
 restricts the already retained parent Preparation and its Differential once.
 -/
-@[expose] def Prefix {phase : Direction sourceParameter} (images : ParameterImages change bank)
-    (arc : Endpoint.Prefix bank phase) :=
-  (_ : Prepared (images.curves arc.quadrant) 0 arc.time) ×
-  (matrix : Matrix2 Rational) × (tangent : Rational) × (remainder : Rational) ×
-  (program : RefinementProgram) × (head : CoherentNamed) × (sourceView : GeometricApproximation) ×
-  {scaledView : GeometricApproximation // Prefix.Conditions images arc matrix tangent remainder
-    program head sourceView scaledView}
+structure Prefix {phase : Direction sourceParameter} (images : ParameterImages change bank)
+    (arc : Endpoint.Prefix bank phase) where
+  /-- The complete supplied original prefix interval Preparation. -/
+  interval : Prepared (images.curves arc.quadrant) 0 arc.time
+  /-- The same original restricted parameter matrix. -/
+  matrix : Matrix2 Rational
+  /-- The same retained prefix tangent bound. -/
+  tangent : Rational
+  /-- The same retained prefix remainder bound. -/
+  remainder : Rational
+  /-- The original prefix's retained scaled source program. -/
+  program : RefinementProgram
+  /-- The same scaled prefix program's retained output head. -/
+  head : CoherentNamed
+  /-- The retained original prefix program's actual geometric view. -/
+  sourceView : GeometricApproximation
+  /-- The same retained scaled prefix program's actual geometric view. -/
+  scaledView : GeometricApproximation
+  /-- Every retained prefix cache satisfies its literal original construction equation. -/
+  conditions : Prefix.Conditions images arc matrix tangent remainder program head sourceView scaledView
 
 namespace Prefix
 
 variable {phase : Direction sourceParameter} {images : ParameterImages change bank} {arc : Endpoint.Prefix bank phase}
-
-/-- Read the complete supplied original prefix interval Preparation. -/
-def interval (actual : Prefix images arc) : Prepared (images.curves arc.quadrant) 0 arc.time := actual.1
-
-/-- Read the same original restricted parameter matrix. -/
-def matrix (actual : Prefix images arc) : Matrix2 Rational := actual.2.1
-
-/-- Read the same retained prefix tangent bound. -/
-def tangent (actual : Prefix images arc) : Rational := actual.2.2.1
-
-/-- Read the same retained prefix remainder bound. -/
-def remainder (actual : Prefix images arc) : Rational := actual.2.2.2.1
-
-/-- Read the original prefix's retained scaled source program. -/
-def program (actual : Prefix images arc) : RefinementProgram := actual.2.2.2.2.1
-
-/-- Read the same scaled prefix program's retained output head. -/
-def head (actual : Prefix images arc) : CoherentNamed := actual.2.2.2.2.2.1
-
-/-- Read the retained original prefix program's actual geometric view. -/
-def sourceView (actual : Prefix images arc) : GeometricApproximation := actual.2.2.2.2.2.2.1
-
-/-- Read the same retained scaled prefix program's actual geometric view. -/
-def scaledView (actual : Prefix images arc) : GeometricApproximation := actual.2.2.2.2.2.2.2.val
-
-/-- Every retained prefix cache satisfies its literal original construction equation. -/
-theorem conditions (actual : Prefix images arc) : Conditions images arc actual.matrix actual.tangent actual.remainder
-    actual.program actual.head actual.sourceView actual.scaledView := actual.2.2.2.2.2.2.2.property
 
 /-- The retained prefix matrix restricts the same original full-side weighted map. -/
 theorem matrix_eq (actual : Prefix images arc) :
@@ -381,7 +400,7 @@ def ofCaches (interval : Prepared (images.curves arc.quadrant) 0 arc.time) (matr
     (sourceView scaledView : GeometricApproximation)
     (original : Conditions images arc matrix tangent remainder program head sourceView scaledView) :
     Prefix images arc :=
-  ⟨interval, matrix, tangent, remainder, program, head, sourceView, ⟨scaledView, original⟩⟩
+  ⟨interval, matrix, tangent, remainder, program, head, sourceView, scaledView, original⟩
 
 /-- Prefix adoption preserves the complete original interval and every supplied cache. -/
 theorem ofCaches_original (interval : Prepared (images.curves arc.quadrant) 0 arc.time) (matrix : Matrix2 Rational)

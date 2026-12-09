@@ -26,6 +26,7 @@ import Purelib.Integration.Path.HomogeneousTraceConnection
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
+public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentFirstValues
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentSamples
 public import Purelib.Integration.Path.Homogeneous.FamilyConnection
 import Init.Prelude
@@ -46,7 +47,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentReq
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentSample
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.RestorationJoins
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ParentOwners
-import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Integration.Budget.Trace.Restoration
@@ -131,41 +131,6 @@ open Purelib.Data.Rat.Fraction.Compatibility
 
 namespace Samples
 
-/-- The literal restored parent paths in their original order, joined at cached direct endpoints. -/
-@[expose] def restoredPaths : {parents : List (PreparedSubdivisionModelCore.CenteredEdge curve differential)} →
-    (anchors : UniformReciprocalCover.ParentCovers parents) → (sources : SourceLocations.BasisParentSourceCovers
-      parents) →
-    (bank : CommonParentBank.BasisCommonParentBank anchors sources basis allowance coefficientTarget coverFloor floor) →
-    (plans : CommonParentPlans.Plans capSample polynomials minimum anchors sources bank) → (inputs :
-      CommonParentPlans.NumericalBank index anchors sources) →
-    (readings : CommonParentPlans.Readings anchors sources bank plans inputs stage) →
-    (prepared : CommonParentSamples.FanPreparations energyFloor anchors sources bank plans inputs readings) →
-    CommonParentSamples.Samples coefficients radialDepth anchors sources bank plans inputs readings prepared →
-      InverseRootPolynomial.Gaussian → List (List InverseRootPolynomial.Gaussian)
-  | _, .nil, _, _, _, _, _, _, _, _ => []
-  | _, .cons _ _ _ tail, sources, bank, plans, inputs, readings, prepared, samples, previous =>
-      Acquisition.Sample.restoredPath samples.1 previous ::
-        restoredPaths tail
-        sources.tail bank.2 plans.2 inputs.2 readings.2 prepared.2 samples.2 samples.1.endpoints.last.2
-
-/-- The last actual source endpoint and outgoing potential, retaining the supplied values for an empty bank. -/
-@[expose] def lastValues : {parents : List (PreparedSubdivisionModelCore.CenteredEdge curve differential)} →
-    (anchors : UniformReciprocalCover.ParentCovers parents) → (sources : SourceLocations.BasisParentSourceCovers
-      parents) →
-    (bank : CommonParentBank.BasisCommonParentBank anchors sources basis allowance coefficientTarget coverFloor floor) →
-    (plans : CommonParentPlans.Plans capSample polynomials minimum anchors sources bank) → (inputs :
-      CommonParentPlans.NumericalBank index anchors sources) →
-    (readings : CommonParentPlans.Readings anchors sources bank plans inputs stage) →
-    (prepared : CommonParentSamples.FanPreparations energyFloor anchors sources bank plans inputs readings) →
-    CommonParentSamples.Samples coefficients radialDepth anchors sources bank plans inputs readings prepared →
-      InverseRootPolynomial.Gaussian → InverseRootPolynomial.Gaussian → InverseRootPolynomial.Gaussian ×
-      InverseRootPolynomial.Gaussian
-  | _, .nil, _, _, _, _, _, _, _, previous, potential => (previous, potential)
-  | _, .cons _ _ _ tail, sources, bank, plans, inputs, readings, prepared, samples, _, _ =>
-      lastValues tail
-        sources.tail bank.2 plans.2 inputs.2 readings.2 prepared.2 samples.2 samples.1.endpoints.last.2
-        (Acquisition.Sample.outgoingPotential samples.1)
-
 /-- The homogeneous trace on the original first restored parent, or the trivial datum for an empty bank. -/
 @[expose] def HeadTrace : {parents : List (PreparedSubdivisionModelCore.CenteredEdge curve differential)} →
     (anchors : UniformReciprocalCover.ParentCovers parents) → (sources : SourceLocations.BasisParentSourceCovers
@@ -233,21 +198,6 @@ The family keeps literal source-detour paths, original interval counts and every
             samples.1)
           (Acquisition.Sample.restoreAfter samples.1 samples.2.1 joins.1.request branch
             ((Nat.Order.le_max_left ..).trans later) ((Nat.Order.le_max_left ..).trans later)))
-
-/-- The first actual direct endpoint and incoming potential, or zero values for an empty bank. -/
-@[expose] def firstValues : {parents : List (PreparedSubdivisionModelCore.CenteredEdge curve differential)} →
-    (anchors : UniformReciprocalCover.ParentCovers parents) → (sources : SourceLocations.BasisParentSourceCovers
-      parents) →
-    (bank : CommonParentBank.BasisCommonParentBank anchors sources basis allowance coefficientTarget coverFloor floor) →
-    (plans : CommonParentPlans.Plans capSample polynomials minimum anchors sources bank) → (inputs :
-      CommonParentPlans.NumericalBank index anchors sources) →
-    (readings : CommonParentPlans.Readings anchors sources bank plans inputs stage) →
-    (prepared : CommonParentSamples.FanPreparations energyFloor anchors sources bank plans inputs readings) →
-    CommonParentSamples.Samples coefficients radialDepth anchors sources bank plans inputs readings prepared →
-      InverseRootPolynomial.Gaussian × InverseRootPolynomial.Gaussian
-  | _, .nil, _, _, _, _, _, _, _ => (0, 0)
-  | _, .cons _ _ _ _, _, _, _, _, _, _, samples => (samples.1.endpoints.first.2, (Acquisition.Sample.incomingPotential
-    samples.1))
 
 /-- Restore the original first parent at its own cached direct starting endpoint. -/
 @[expose] def firstTrace : {parents : List (PreparedSubdivisionModelCore.CenteredEdge curve differential)} →

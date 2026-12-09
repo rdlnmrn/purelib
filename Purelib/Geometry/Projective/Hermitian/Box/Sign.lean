@@ -3,7 +3,7 @@ module
 import Purelib.Data.Rat.Sign.Products
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
-public import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Projective.Hermitian.Basic
 public import Purelib.Geometry.Projective.Hermitian.Box.Variation
 import Purelib.Geometry.Rational.Box.Basic

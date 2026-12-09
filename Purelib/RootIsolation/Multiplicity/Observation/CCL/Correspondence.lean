@@ -1,7 +1,7 @@
 module
 
 public import Purelib.RootIsolation.Multiplicity.Observation.CCL.Admission
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Comparison
+import Purelib.Riemann.RootContinuation.CoherentRoot.Comparison
 public import Purelib.RootIsolation.Exact.Ownership.Basic
 import Purelib.RootIsolation.Track.Transport
 

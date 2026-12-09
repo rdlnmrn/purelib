@@ -77,14 +77,15 @@ certificate. -/
   { budget with
     depth := depth
     leafVariation := quarterRadius budget.variation depth
-    leafVariation_eq := rfl
-    leafSmall := by
-      have nonnegative : 0 ≤ budget.variation := by
-        rw [budget.variation_eq]
-        exact ClearSheetContinuation.variationBound_nonneg segment _ _
-      have small := budget.leafSmall
-      rw [budget.leafVariation_eq] at small
-      exact (quarterRadius_antitone nonnegative later).trans_lt small }
+    leafLaws :=
+      { leafVariation_eq := rfl
+        leafSmall := by
+          have nonnegative : 0 ≤ budget.variation := by
+            rw [budget.variation_eq]
+            exact ClearSheetContinuation.variationBound_nonneg segment _ _
+          have small := budget.leafSmall
+          rw [budget.leafVariation_eq] at small
+          exact (quarterRadius_antitone nonnegative later).trans_lt small } }
 
 end Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedTraceBudget
 

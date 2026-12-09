@@ -226,47 +226,90 @@ open Purelib.Geometry.Projective
 open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2
 
 set_option genInjectivity false in
+/-- Parser, normalization, matrix, adjugate and nonsingularity laws for `Frame`. -/
+structure FrameLaws (machine : Transducer.Machine) (parser : Parser.State)
+    (normalization matrix adjugate : Matrix2.GaussianMatrix) : Prop where
+  /-- The cache is the actual parser of the retained committed word. -/
+  parserEq : parser = Parser.State.parse (Transducer.Machine.committed machine)
+  /-- This normalization cache belongs to the original mode and count. -/
+  normalizationEq : normalization = Mode.tailMatrix machine.mode
+  /-- The combined cache consumes the exact retained parser and normalization factors. -/
+  factorsEq : matrix = Matrix2.mul parser.matrix normalization
+  /-- The combined cache is the original cursor's image matrix. -/
+  matrixEq : matrix = imageMatrix machine
+  /-- The adjugate consumes the same retained combined image matrix. -/
+  adjugateEq : adjugate = Matrix2.BoundaryAdjugate.adjugate matrix
+  /-- This actual retained image chart is nonsingular. -/
+  determinantNonzero : Matrix2.Matrix2.determinant matrix ≠ 0
+
+set_option genInjectivity false in
 /-- Retain one cursor's actual parser, normalization matrix, combined image matrix and adjugate caches. -/
 structure Frame (machine : Transducer.Machine) where
-  /-- The original finite parser state cached for this same committed word. -/ parser : Parser.State
-  /-- The cache is the actual parser of the retained committed word. -/ parserEq :
-    parser = Parser.State.parse (Transducer.Machine.committed machine)
-  /-- The mode's exact retained normalization matrix. -/ normalization : Matrix2.GaussianMatrix
-  /-- This normalization cache belongs to the original mode and count. -/ normalizationEq :
-    normalization = Cursor.Image.Mode.tailMatrix machine.mode
-  /-- The combined image matrix computed once from the two retained factors. -/ matrix : Matrix2.GaussianMatrix
-  /-- The combined cache consumes the exact retained parser and normalization factors. -/ factorsEq :
-    matrix = Matrix2.mul parser.matrix normalization
-  /-- The combined cache is the original cursor's image matrix. -/ matrixEq :
-    matrix = Cursor.Image.Machine.imageMatrix machine
-  /-- The exact inverse-chart adjugate computed once from this combined cache. -/ adjugate : Matrix2.GaussianMatrix
-  /-- The adjugate consumes the same retained combined image matrix. -/ adjugateEq :
-    adjugate = Matrix2.BoundaryAdjugate.adjugate matrix
-  /-- This actual retained image chart is nonsingular. -/ determinantNonzero : Matrix2.Matrix2.determinant matrix ≠ 0
+  /-- The original finite parser state cached for this same committed word. -/
+  parser : Parser.State
+  /-- The mode's exact retained normalization matrix. -/
+  normalization : Matrix2.GaussianMatrix
+  /-- The combined image matrix computed once from the two retained factors. -/
+  matrix : Matrix2.GaussianMatrix
+  /-- The exact inverse-chart adjugate computed once from this combined cache. -/
+  adjugate : Matrix2.GaussianMatrix
+  /-- Parser, normalization, matrix, adjugate and nonsingularity laws. -/
+  laws : FrameLaws machine parser normalization matrix adjugate
 
 namespace Frame
+
+/-- The cache is the actual parser of the retained committed word. -/
+theorem parserEq {machine : Transducer.Machine} (frame : Frame machine) :
+    frame.parser = Parser.State.parse (Transducer.Machine.committed machine) :=
+  frame.laws.parserEq
+
+/-- This normalization cache belongs to the original mode and count. -/
+theorem normalizationEq {machine : Transducer.Machine} (frame : Frame machine) :
+    frame.normalization = Mode.tailMatrix machine.mode :=
+  frame.laws.normalizationEq
+
+/-- The combined cache consumes the exact retained parser and normalization factors. -/
+theorem factorsEq {machine : Transducer.Machine} (frame : Frame machine) :
+    frame.matrix = Matrix2.mul frame.parser.matrix frame.normalization :=
+  frame.laws.factorsEq
+
+/-- The combined cache is the original cursor's image matrix. -/
+theorem matrixEq {machine : Transducer.Machine} (frame : Frame machine) :
+    frame.matrix = imageMatrix machine :=
+  frame.laws.matrixEq
+
+/-- The adjugate consumes the same retained combined image matrix. -/
+theorem adjugateEq {machine : Transducer.Machine} (frame : Frame machine) :
+    frame.adjugate = Matrix2.BoundaryAdjugate.adjugate frame.matrix :=
+  frame.laws.adjugateEq
+
+/-- This actual retained image chart is nonsingular. -/
+theorem determinantNonzero {machine : Transducer.Machine} (frame : Frame machine) :
+    Matrix2.Matrix2.determinant frame.matrix ≠ 0 :=
+  frame.laws.determinantNonzero
 
 /-- Cache a cursor frame from an already retained parser without reparsing its committed word. -/
 def ofParser (machine : Transducer.Machine) (parser : Parser.State)
     (parsed : parser = Parser.State.parse (Transducer.Machine.committed machine)) : Frame machine := by
-  let normalization : Matrix2.GaussianMatrix := Cursor.Image.Mode.tailMatrix machine.mode
+  let normalization : Matrix2.GaussianMatrix := Mode.tailMatrix machine.mode
   let matrix : Matrix2.GaussianMatrix := Matrix2.mul parser.matrix normalization
-  have matrixEq : matrix = Cursor.Image.Machine.imageMatrix machine :=
+  have matrixEq : matrix = imageMatrix machine :=
     congrArg (fun (retained : Parser.State) => Matrix2.mul retained.matrix normalization) parsed
   have determinantNonzero : Matrix2.Matrix2.determinant matrix ≠ 0 := by
     rewrite [matrixEq]
-    exact Cursor.Image.Machine.imageMatrix_det_ne machine
+    exact imageMatrix_det_ne machine
   exact
     { parser := parser
-      parserEq := parsed
       normalization := normalization
-      normalizationEq := rfl
       matrix := matrix
-      factorsEq := rfl
-      matrixEq := matrixEq
       adjugate := Matrix2.BoundaryAdjugate.adjugate matrix
-      adjugateEq := rfl
-      determinantNonzero := determinantNonzero }
+      laws :=
+        { parserEq := parsed
+          normalizationEq := rfl
+          factorsEq := rfl
+          matrixEq := matrixEq
+          adjugateEq := rfl
+          determinantNonzero := determinantNonzero } }
 
 /-- Parse a cursor's original committed word once and cache its complete image frame. -/
 def ofMachine (machine : Transducer.Machine) : Frame machine :=
@@ -294,15 +337,16 @@ def transport {original : Transducer.Machine} (frame : Frame original) (next : T
     rfl
   exact
     { parser := frame.parser
-      parserEq := frame.parserEq.trans (congrArg Parser.State.parse committedEq.symm)
       normalization := frame.normalization
-      normalizationEq := frame.normalizationEq.trans normalizationEq.symm
       matrix := frame.matrix
-      factorsEq := frame.factorsEq
-      matrixEq := frame.matrixEq.trans imageEq.symm
       adjugate := frame.adjugate
-      adjugateEq := frame.adjugateEq
-      determinantNonzero := frame.determinantNonzero }
+      laws :=
+        { parserEq := frame.parserEq.trans (congrArg Parser.State.parse committedEq.symm)
+          normalizationEq := frame.normalizationEq.trans normalizationEq.symm
+          factorsEq := frame.factorsEq
+          matrixEq := frame.matrixEq.trans imageEq.symm
+          adjugateEq := frame.adjugateEq
+          determinantNonzero := frame.determinantNonzero } }
 
 /-- Cache transport retains the four exact original data fields. -/
 private theorem transport_specification {original : Transducer.Machine} (frame : Frame original)

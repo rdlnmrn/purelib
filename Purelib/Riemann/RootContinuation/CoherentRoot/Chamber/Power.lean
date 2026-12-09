@@ -122,12 +122,12 @@ intermediate occurrences are preserved by the numerical owner trace.
       (Data.Fin.Bijection.cast_forward
         (Unit.Move.Frame.unitMoveCountEq sourceUnit targetUnit degree degreeTwo) index).symm moved
       (.cons targetIndex (by
-        rcases targetFrame with ⟨frame, same, _, _, _, _, _, _⟩
+        rcases targetFrame with ⟨frame, _, _, _, ⟨same, _, _, _⟩⟩
         cases same
         exact selected_eq) targetOwner
         (.cons (Fin.cast (Unit.Frame.Overlap.isolationRobustCountEq (nonzero_of_normSq_eq_one targetUnit)
           targetUnit degree degreeTwo) selected) (by
-          rcases targetFrame with ⟨frame, same, _, _, _, _, _, _⟩
+          rcases targetFrame with ⟨frame, _, _, _, ⟨same, _, _, _⟩⟩
           cases same
           apply Fin.ext
           rfl) robust (.nil _ _)))
@@ -216,12 +216,12 @@ actual bridge; no canonical refinement or owner selection is rerun.
     (Data.Fin.Bijection.cast_forward
       (Unit.Move.Frame.unitMoveCountEq sourceUnit targetUnit degree degreeTwo) index).symm moved
     (.cons targetIndex (by
-      rcases targetFrame with ⟨frame, same, _, _, _, _, _, _⟩
+      rcases targetFrame with ⟨frame, _, _, _, ⟨same, _, _, _⟩⟩
       cases same
       exact (Unit.Rebase.Overlap.Preparation.overlapFromAssignment_forward assignment).symm) targetOwner
       (.cons (Fin.cast (Unit.Frame.Overlap.isolationRobustCountEq (nonzero_of_normSq_eq_one targetUnit)
         targetUnit degree degreeTwo) assignment.selected) (by
-        rcases targetFrame with ⟨frame, same, _, _, _, _, _, _⟩
+        rcases targetFrame with ⟨frame, _, _, _, ⟨same, _, _, _⟩⟩
         cases same
         apply Fin.ext
         rfl) robust (.nil _ _)))

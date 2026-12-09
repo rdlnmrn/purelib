@@ -14,7 +14,7 @@ import Purelib.Riemann.RootContinuation.NewtonBandWindowCircuits
 import Purelib.Riemann.RootContinuation.NewtonBandWindowHole
 import Purelib.Riemann.RootContinuation.NewtonPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
-import Purelib.Topology.Surface.Boundary.PolarizedWordArea
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolarizedWordArea
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.Newton.Annulus.AreaRequests
@@ -171,8 +171,8 @@ fortyfold outer target on every later cache. -/
       unfold BilinearPolarization.extract
       ring1
     exact (distribute _ _).trans (congrArg₂ (· - ·)
-      (Topology.Surface.Boundary.PolarizedWordArea.BilinearPolarization.extract_wordArea_mix _ _ _)
-        (Topology.Surface.Boundary.PolarizedWordArea.BilinearPolarization.extract_wordArea_mix _ _ _))
+      (PuncturedGrid.Paired.PolarizedWordArea.BilinearPolarization.extract_wordArea_mix _ _ _)
+        (PuncturedGrid.Paired.PolarizedWordArea.BilinearPolarization.extract_wordArea_mix _ _ _))
   dsimp only at triangleBound
   rw [readback 0, readback 1] at triangleBound
   change Gaussian.Norm.Basic.normSq ((lap 0 - kept 0) + (lap 1 - kept 1) - selected) < target at triangleBound

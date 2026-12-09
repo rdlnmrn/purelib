@@ -1,6 +1,8 @@
 module
 
 public import Purelib.Data.Fin.Bijection.Iteration
+public import Purelib.Data.Fin.Bijection.Cycle
+public import Purelib.Data.Fin.Cyclic.Successor
 public import Purelib.Data.Fin.Cyclic.Predecessor
 public import Purelib.Data.List.Path
 import Purelib.Data.List.Chain
@@ -555,6 +557,141 @@ theorem nodesAfter_inverse_permutation (orbit : Orbit bijection start) (cut : Fi
   have inverse := Permutation.map bijection.backward orbit.nodes_forward_permutation
   rewrite [undone orbit.nodes] at inverse
   exact (Permutation.map bijection.backward (orbit.nodesAfter_permutation cut)).symm.trans inverse.symm
+
+variable {matching : Bijection count count} {base : Fin count}
+
+/-- Read the same stored original orbit labels without running the forward scan again. -/
+@[expose] def labels (orbit : matching.Orbit base) : List (Fin count) := orbit.nodes
+
+/-- The stored orbit has at least one original label. -/
+theorem labels_positive (orbit : matching.Orbit base) : 0 < orbit.labels.length :=
+  orbit.nodes_length.symm ▸ orbit.positive
+
+/-- The first positive return uses at most the original finite carrier size. -/
+theorem length_le (orbit : matching.Orbit base) : orbit.labels.length ≤ count :=
+  orbit.nodes_length.symm ▸ orbit.bounded
+
+/-- The stored orbit's final actual forward step returns to the same original base label. -/
+theorem returns (orbit : matching.Orbit base) : iterateForward matching orbit.labels.length base = base :=
+  orbit.nodes_length.symm ▸ orbit.returned
+
+/-- No positive shorter forward iteration returns to this same original base label. -/
+theorem no_early_return (orbit : matching.Orbit base) (steps : Nat) (positive : 0 < steps)
+    (small : steps < orbit.labels.length) : iterateForward matching steps base ≠ base :=
+  orbit.minimal steps positive (orbit.nodes_length ▸ small)
+
+/-- Read one same stored original orbit label at its retained bounded position. -/
+@[expose] def get (orbit : matching.Orbit base) (index : Fin orbit.labels.length) : Fin count :=
+  orbit.labels[index.val]'index.isLt
+
+/-- Every original bounded orbit readback is the corresponding actual forward iterate from the same base. -/
+theorem get_eq (orbit : matching.Orbit base) (index : Fin orbit.labels.length) :
+    orbit.get index = iterateForward matching index.val base := orbit.node_eq (Fin.cast orbit.nodes_length index)
+
+/-- The original first retained orbit label is its same original base label. -/
+theorem first (orbit : matching.Orbit base) : orbit.get ⟨0, orbit.labels_positive⟩ = base := orbit.get_eq _
+
+/-- The same retained orbit labels have their complete actual original iterate-table readback. -/
+theorem labels_eq (orbit : matching.Orbit base) :
+    orbit.labels = List.ofFn (fun index : Fin orbit.labels.length => iterateForward matching index.val base) :=
+  (OfFn.Basic.ofFn_getElem orbit.labels).symm.trans (OfFn.Basic.ofFn_congr orbit.get_eq)
+
+/-- Every original label occurs exactly once before the same orbit's first positive return. -/
+theorem labels_nodup (orbit : matching.Orbit base) : orbit.labels.Nodup := orbit.nodes_unique
+
+/-- The actual forward map takes every retained orbit label to its same stored cyclic successor. -/
+theorem successor (orbit : matching.Orbit base) (index : Fin orbit.labels.length) :
+    matching.forward (orbit.get index) = orbit.get (Successor.cyclicSuccessor orbit.labels_positive index) := by
+  unfold Successor.cyclicSuccessor
+  split
+  · rename_i below
+    rewrite [orbit.get_eq index, orbit.get_eq ⟨index.val + 1, below⟩]
+    rfl
+  · rename_i notBelow
+    rewrite [orbit.get_eq index, orbit.get_eq ⟨0, orbit.labels_positive⟩]
+    have last : index.val + 1 = orbit.labels.length := Nat.le_antisymm index.isLt (Nat.le_of_not_gt notBelow)
+    exact (congrArg (fun steps => iterateForward matching steps base) last).trans orbit.returns
+
+/-- Membership in the stored orbit retains an original bounded position and its exact label reading. -/
+theorem mem_iff (orbit : matching.Orbit base) {label : Fin count} :
+    label ∈ orbit.labels ↔ ∃ index, orbit.get index = label := by
+  have stored : List.ofFn orbit.get = orbit.labels := OfFn.Basic.ofFn_getElem orbit.labels
+  constructor
+  · intro member
+    exact OfFn.Basic.mem_ofFn.mp (stored.symm ▸ member)
+  · intro member
+    exact stored ▸ OfFn.Basic.mem_ofFn.mpr member
+
+/-- Every bounded stored reading belongs to its same original orbit. -/
+theorem get_mem (orbit : matching.Orbit base) (index : Fin orbit.labels.length) :
+    orbit.get index ∈ orbit.labels := orbit.mem_iff.mpr ⟨index, rfl⟩
+
+/-- The original starting label belongs to its own stored first-return orbit. -/
+theorem base_mem (orbit : matching.Orbit base) : base ∈ orbit.labels :=
+  Eq.mp (congrArg (fun label => label ∈ orbit.labels) orbit.first) (orbit.get_mem ⟨0, orbit.labels_positive⟩)
+
+/-- Membership after finitely many original forward steps implies membership before those same steps.
+
+Induction removes one actual forward step with the same orbit's backward
+membership law. The original inverse equation preserves the earlier label
+at each stage without constructing a replacement orbit.
+-/
+theorem mem_of_iterate_mem (orbit : matching.Orbit base) (steps : Nat) {label : Fin count}
+    (member : iterateForward matching steps label ∈ orbit.labels) : label ∈ orbit.labels := by
+  revert member
+  induction steps with
+  | zero => intro member; exact member
+  | succ steps previous =>
+      intro member
+      have predecessor := orbit.backward_closed member
+      change matching.backward (matching.forward (iterateForward matching steps label)) ∈ orbit.labels at predecessor
+      exact previous (Eq.mp (congrArg (fun value : Fin count => value ∈ orbit.labels)
+        (matching.backward_forward (iterateForward matching steps label))) predecessor)
+
+/-- Every finite forward continuation of a stored orbit label remains in that same orbit. -/
+theorem iterate_mem (orbit : matching.Orbit base) (steps : Nat) {label : Fin count}
+    (member : label ∈ orbit.labels) : iterateForward matching steps label ∈ orbit.labels := by
+  induction steps with
+  | zero => exact member
+  | succ steps ih => exact orbit.forward_closed ih
+
+/-- Two stored return orbits sharing a label contain the first orbit's original base in the second orbit. -/
+theorem base_mem_of_common {first last : Fin count} (left : matching.Orbit first) (right : matching.Orbit last)
+    {label : Fin count} (inLeft : label ∈ left.labels) (inRight : label ∈ right.labels) :
+    first ∈ right.labels := by
+  obtain ⟨index, same⟩ := left.mem_iff.mp inLeft
+  have returned : iterateForward matching (left.labels.length - index.val) label = first := by
+    rewrite [← same, left.get_eq index]
+    have split := Nat.Subtraction.add_sub_of_le (Nat.le_of_lt index.isLt)
+    exact (iterateForward_add matching index.val (left.labels.length - index.val) first).symm.trans
+      ((congrArg (fun steps => iterateForward matching steps first) split).trans left.returns)
+  exact returned ▸ right.iterate_mem _ inRight
+
+/-- A stored orbit whose base belongs to another stored orbit has all its labels in that original orbit. -/
+theorem mem_of_base_mem {first last : Fin count} (left : matching.Orbit first) (right : matching.Orbit last)
+    (baseMember : last ∈ left.labels) {label : Fin count} (member : label ∈ right.labels) :
+    label ∈ left.labels := by
+  obtain ⟨index, same⟩ := right.mem_iff.mp member
+  have actual := (right.get_eq index).symm.trans same
+  exact actual ▸ left.iterate_mem index.val baseMember
+
+/-- Any positive actual return bounds the same original orbit's least return length. -/
+theorem length_le_of_return (orbit : matching.Orbit base) (steps : Nat) (positive : 0 < steps)
+    (returned : iterateForward matching steps base = base) : orbit.labels.length ≤ steps :=
+  Nat.le_of_not_gt (fun small => orbit.no_early_return steps positive small returned)
+
+/-- An original single-cycle certificate identifies the stored first return length with the original carrier size. -/
+theorem length_eq_of_singleCycle (orbit : matching.Orbit base) (cycle : IsSingleCycle matching) :
+    orbit.labels.length = count :=
+  Nat.le_antisymm orbit.length_le
+    (Nat.le_of_not_gt (fun small =>
+      cycle.no_early_return base orbit.labels.length orbit.labels_positive small orbit.returns))
+
+/-- Every original label belongs to a stored return orbit of a single-cycle bijection. -/
+theorem contains_of_singleCycle (orbit : matching.Orbit base) (cycle : IsSingleCycle matching) (label : Fin count) :
+    label ∈ orbit.labels := by
+  obtain ⟨steps, reaches⟩ := cycle.reaches base label
+  exact reaches ▸ orbit.iterate_mem steps.val orbit.base_mem
 
 end Orbit
 

@@ -301,38 +301,152 @@ The retained natural cast supplies both the square-class representative and its 
 end PositiveSquareClassSignatures
 
 set_option genInjectivity false in
+/-- Retained numeric components of one positive rational square-class signature.
+
+Stores the numerator-times-denominator natural source, extracted square root,
+ordered odd-prime support, square-free natural kernel and rational scaling factor. -/
+structure PositiveData where
+  /-- The retained natural source obtained by multiplying the target numerator and denominator. -/
+  source : Nat
+  /-- The retained natural root of the extracted square factor. -/
+  root : Nat
+  /-- The finite support of primes occurring with odd exponent. -/
+  primes : List Nat
+  /-- The cached natural square-free kernel. -/
+  kernel : Nat
+  /-- The rational scaling factor relating the kernel to the original target. -/
+  squareFactor : PositiveSquareClassSignatures.Scalar
+
+constructive_injectivity PositiveData
+
+set_option genInjectivity false in
+/-- Source, prime-support and multiplicative decomposition laws for one positive square-class signature. -/
+structure PositiveDecompositionLaws
+    (target : Basic.TheoremSixtyTwo.PositiveSquareClassRepresentative)
+    (data : PositiveData) : Prop where
+  /-- The retained source is exactly the canonical numerator times denominator. -/
+  source_eq : data.source = target.numerator * target.denominator
+  /-- The retained natural source is positive. -/
+  source_positive : 0 < data.source
+  /-- The retained square-factor root is positive. -/
+  root_positive : 0 < data.root
+  /-- Every retained support entry is prime. -/
+  primes_prime : ∀ prime ∈ data.primes, NumberTheory.Prime prime
+  /-- The retained support contains each prime at most once. -/
+  primes_nodup : data.primes.Nodup
+  /-- The retained source equals the root squared times the cached kernel. -/
+  decomposition : data.source = data.root ^ 2 * data.kernel
+
+set_option genInjectivity false in
+/-- Kernel-product and rational square-class equivalence laws for one positive square-class signature. -/
+structure PositiveEquivalenceLaws
+    (target : Basic.TheoremSixtyTwo.PositiveSquareClassRepresentative)
+    (data : PositiveData) : Prop where
+  /-- The cached kernel is the product of the exact retained prime list. -/
+  kernel_eq : data.kernel = data.primes.prod
+  /-- The cached natural kernel is positive. -/
+  kernel_positive : 0 < data.kernel
+  /-- The retained rational scaling factor is nonzero. -/
+  squareFactor_nonzero : data.squareFactor ≠ 0
+  /-- The original target value equals the retained rational factor squared times the cached kernel. -/
+  value_eq_squareFactor_sq_mul_kernel :
+    target.representative.value = data.squareFactor ^ 2 * (data.kernel :
+      PositiveSquareClassSignatures.Scalar)
+  /-- The positive natural kernel represents the same square class as the original target. -/
+  equivalent :
+    (PositiveSquareClassSignatures.positiveNaturalClass
+      data.kernel kernel_positive).Equivalent
+      target.representative
+
+set_option genInjectivity false in
 /-- Cached output of the finite square-class signature computation.
 
 The record keeps the exact numerator-times-denominator source, factorization root and ordered odd-prime support. Its
 kernel and rational scaling factor relate those same caches to the supplied positive target. -/
 structure Positive
     (target : Basic.TheoremSixtyTwo.PositiveSquareClassRepresentative) where
-  /-- The retained natural source obtained by multiplying the target numerator and denominator. -/ source : Nat
-  /-- The retained source is exactly the canonical numerator times denominator. -/ source_eq : source = target.numerator
-    * target.denominator
-  /-- The retained natural source is positive. -/ source_positive : 0 < source
-  /-- The retained natural root of the extracted square factor. -/ root : Nat
-  /-- The retained square-factor root is positive. -/ root_positive : 0 < root
-  /-- The finite support of primes occurring with odd exponent. -/ primes : List Nat
-  /-- Every retained support entry is prime. -/ primes_prime : ∀ prime ∈ primes, NumberTheory.Prime prime
-  /-- The retained support contains each prime at most once. -/ primes_nodup : primes.Nodup
-  /-- The cached natural square-free kernel. -/ kernel : Nat
-  /-- The cached kernel is the product of the exact retained prime list. -/ kernel_eq : kernel = primes.prod
-  /-- The cached natural kernel is positive. -/ kernel_positive : 0 < kernel
-  /-- The retained source equals the root squared times the cached kernel. -/ decomposition : source = root ^ 2 * kernel
-  /-- The rational scaling factor relating the kernel to the original target. -/ squareFactor :
-    PositiveSquareClassSignatures.Scalar
-  /-- The retained rational scaling factor is nonzero. -/ squareFactor_nonzero : squareFactor ≠ 0
-  /-- The original target value equals the retained rational factor squared times the cached kernel. -/
-    value_eq_squareFactor_sq_mul_kernel :
-    target.representative.value = squareFactor ^ 2 * (kernel :
-      PositiveSquareClassSignatures.Scalar)
-  /-- The positive natural kernel represents the same square class as the original target. -/ equivalent :
-    (PositiveSquareClassSignatures.positiveNaturalClass
-      kernel kernel_positive).Equivalent
-      target.representative
+  /-- The retained numeric components of the square-class signature. -/
+  data : PositiveData
+  /-- Source, prime-support and multiplicative decomposition laws. -/
+  decompositionLaws : PositiveDecompositionLaws target data
+  /-- Kernel-product and rational square-class equivalence laws. -/
+  equivalenceLaws : PositiveEquivalenceLaws target data
 
 constructive_injectivity Positive
+
+namespace Positive
+
+variable {target : Basic.TheoremSixtyTwo.PositiveSquareClassRepresentative}
+
+/-- The retained natural source obtained by multiplying the target numerator and denominator. -/
+abbrev source (signature : Positive target) : Nat := signature.data.source
+
+/-- The retained source is exactly the canonical numerator times denominator. -/
+theorem source_eq (signature : Positive target) :
+    signature.source = target.numerator * target.denominator :=
+  signature.decompositionLaws.source_eq
+
+/-- The retained natural source is positive. -/
+theorem source_positive (signature : Positive target) : 0 < signature.source :=
+  signature.decompositionLaws.source_positive
+
+/-- The retained natural root of the extracted square factor. -/
+abbrev root (signature : Positive target) : Nat := signature.data.root
+
+/-- The retained square-factor root is positive. -/
+theorem root_positive (signature : Positive target) : 0 < signature.root :=
+  signature.decompositionLaws.root_positive
+
+/-- The finite support of primes occurring with odd exponent. -/
+abbrev primes (signature : Positive target) : List Nat := signature.data.primes
+
+/-- Every retained support entry is prime. -/
+theorem primes_prime (signature : Positive target) :
+    ∀ prime ∈ signature.primes, NumberTheory.Prime prime :=
+  signature.decompositionLaws.primes_prime
+
+/-- The retained support contains each prime at most once. -/
+theorem primes_nodup (signature : Positive target) : signature.primes.Nodup :=
+  signature.decompositionLaws.primes_nodup
+
+/-- The cached natural square-free kernel. -/
+abbrev kernel (signature : Positive target) : Nat := signature.data.kernel
+
+/-- The cached kernel is the product of the exact retained prime list. -/
+theorem kernel_eq (signature : Positive target) : signature.kernel = signature.primes.prod :=
+  signature.equivalenceLaws.kernel_eq
+
+/-- The cached natural kernel is positive. -/
+theorem kernel_positive (signature : Positive target) : 0 < signature.kernel :=
+  signature.equivalenceLaws.kernel_positive
+
+/-- The retained source equals the root squared times the cached kernel. -/
+theorem decomposition (signature : Positive target) :
+    signature.source = signature.root ^ 2 * signature.kernel :=
+  signature.decompositionLaws.decomposition
+
+/-- The rational scaling factor relating the kernel to the original target. -/
+abbrev squareFactor (signature : Positive target) : PositiveSquareClassSignatures.Scalar :=
+  signature.data.squareFactor
+
+/-- The retained rational scaling factor is nonzero. -/
+theorem squareFactor_nonzero (signature : Positive target) : signature.squareFactor ≠ 0 :=
+  signature.equivalenceLaws.squareFactor_nonzero
+
+/-- The original target value equals the retained rational factor squared times the cached kernel. -/
+theorem value_eq_squareFactor_sq_mul_kernel (signature : Positive target) :
+    target.representative.value = signature.squareFactor ^ 2 * (signature.kernel :
+      PositiveSquareClassSignatures.Scalar) :=
+  signature.equivalenceLaws.value_eq_squareFactor_sq_mul_kernel
+
+/-- The positive natural kernel represents the same square class as the original target. -/
+theorem equivalent (signature : Positive target) :
+    (PositiveSquareClassSignatures.positiveNaturalClass
+      signature.kernel signature.kernel_positive).Equivalent
+      target.representative :=
+  signature.equivalenceLaws.equivalent
+
+end Positive
 
 namespace Positive.mk
 
@@ -426,22 +540,25 @@ the ordered support, kernel and square root; the same denominator then determine
       ring1
     exact targetFormula.trans (scaledDecomposition.trans rearranged)
   exact
-    { source := source
-      source_eq := rfl
-      source_positive := sourcePositive
-      root := output.root
-      root_positive := rootPositive
-      primes := output.primes
-      primes_prime := output.primes_prime
-      primes_nodup := output.primes_nodup
-      kernel := output.primes.prod
-      kernel_eq := rfl
-      kernel_positive := kernelPositive
-      decomposition := output.equation
-      squareFactor := squareFactor
-      squareFactor_nonzero := squareFactorNonzero
-      value_eq_squareFactor_sq_mul_kernel := valueEquation
-      equivalent := ⟨squareFactor, squareFactorNonzero, valueEquation⟩ }
+    { data :=
+        { source := source
+          root := output.root
+          primes := output.primes
+          kernel := output.primes.prod
+          squareFactor := squareFactor }
+      decompositionLaws :=
+        { source_eq := rfl
+          source_positive := sourcePositive
+          root_positive := rootPositive
+          primes_prime := output.primes_prime
+          primes_nodup := output.primes_nodup
+          decomposition := output.equation }
+      equivalenceLaws :=
+        { kernel_eq := rfl
+          kernel_positive := kernelPositive
+          squareFactor_nonzero := squareFactorNonzero
+          value_eq_squareFactor_sq_mul_kernel := valueEquation
+          equivalent := ⟨squareFactor, squareFactorNonzero, valueEquation⟩ } }
 
 end PositiveSquareClassSignatures
 

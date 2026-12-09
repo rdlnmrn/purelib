@@ -1,4 +1,5 @@
 module
+import Purelib.Polynomial.Winding.Polygon.Reversal
 
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Turning

@@ -83,6 +83,29 @@ open Purelib.Polynomial in
 open Purelib.Polynomial.Dense.Gaussian in
 open Purelib.Riemann.Branches in
 set_option genInjectivity false in
+/-- Factory equalities for the cached polynomial, source, initial leaf and cover of `PreparedTraceClearance`. -/
+structure PreparedTraceClearanceLaws {polynomial : GaussianPolynomial} {ambient : Box}
+    {start finish : Basic.Canonical} (segment : ClearSegment polynomial ambient start finish)
+    (composed : GaussianPolynomial)
+    (source : Cover.Leaf.Source (Components.realPart composed) (Components.imagPart composed))
+    (initial : Cover.Leaf source PreparedTraceClearance.traceParameters)
+    (cover : Cover.Prepare.Prepared source PreparedTraceClearance.traceParameters) : Prop where
+  /-- The cache equals the original segment polynomial construction. -/
+  composed_eq : composed = ClearSheetContinuation.segmentPolynomial segment
+  /-- The source equals the exact original preparation of those cached component polynomials. -/
+  source_eq : source = Cover.Leaf.Source.prepare
+    (Components.realPart composed) (Components.imagPart composed)
+  /-- The leaf equals the exact original source preparation on the retained trace interval. -/
+  initial_eq : initial = Cover.Leaf.prepare source PreparedTraceClearance.traceParameters
+  /-- The cover equals the original initial leaf refined through the fixed depth-eight procedure. -/
+  cover_eq : cover = PreparedTraceClearance.refineTraceClearance initial 8
+
+open Purelib.Data.Gaussian in
+open Purelib.Geometry.Rational in
+open Purelib.Polynomial in
+open Purelib.Polynomial.Dense.Gaussian in
+open Purelib.Riemann.Branches in
+set_option genInjectivity false in
 /-- Cached clearance data for the polynomial restricted to an original cleared segment.
 
 Exact equations retain the composed polynomial, prepared real/imaginary source, initial unit-interval leaf and the
@@ -91,24 +114,16 @@ structure PreparedTraceClearance {polynomial : GaussianPolynomial} {ambient : Bo
     {start finish : Basic.Canonical} (segment : ClearSegment polynomial ambient start finish) where
   /-- The cached original polynomial composed with the exact retained segment parameterization. -/ composed :
     GaussianPolynomial
-  /-- The cache equals the original segment polynomial construction. -/ composed_eq : composed =
-    ClearSheetContinuation.segmentPolynomial segment
   /-- The retained clearance source for the exact cached real and imaginary polynomials. -/ source :
     Cover.Leaf.Source
-    (Components.realPart composed) (Components.imagPart composed)
-  /-- The source equals the exact original preparation of those cached component polynomials. -/ source_eq : source =
-    Cover.Leaf.Source.prepare
     (Components.realPart composed) (Components.imagPart composed)
   /-- The retained original clearance leaf on the exact unit trace interval. -/ initial :
     Cover.Leaf
     source _root_.Purelib.Riemann.Paths.PreparedTraceClearance.traceParameters
-  /-- The leaf equals the exact original source preparation on the retained trace interval. -/ initial_eq : initial =
-    Cover.Leaf.prepare source
-      _root_.Purelib.Riemann.Paths.PreparedTraceClearance.traceParameters
   /-- The cached refined clearance cover for the exact original source and trace interval. -/ cover :
     Cover.Prepare.Prepared source _root_.Purelib.Riemann.Paths.PreparedTraceClearance.traceParameters
-  /-- The cover equals the original initial leaf refined through the fixed depth-eight procedure. -/ cover_eq : cover =
-    _root_.Purelib.Riemann.Paths.PreparedTraceClearance.refineTraceClearance initial 8
+  /-- The factory equalities identifying the cached polynomial, source, leaf and cover. -/
+  laws : PreparedTraceClearanceLaws segment composed source initial cover
 
 constructive_injectivity PreparedTraceClearance
 
@@ -117,6 +132,31 @@ namespace PreparedTraceClearance
 variable {polynomial : GaussianPolynomial} {ambient :
   Box} {start finish : Data.Gaussian.Basic.Canonical}
   {segment : ClearSegment polynomial ambient start finish}
+
+open Purelib.Riemann.Branches in
+/-- The cache equals the original segment polynomial construction. -/
+theorem composed_eq (clearance : PreparedTraceClearance segment) :
+    clearance.composed = ClearSheetContinuation.segmentPolynomial segment :=
+  clearance.laws.composed_eq
+
+open Purelib.Polynomial in
+open Purelib.Polynomial.Dense.Gaussian in
+/-- The source equals the exact original preparation of those cached component polynomials. -/
+theorem source_eq (clearance : PreparedTraceClearance segment) :
+    clearance.source = Cover.Leaf.Source.prepare
+      (Components.realPart clearance.composed) (Components.imagPart clearance.composed) :=
+  clearance.laws.source_eq
+
+open Purelib.Polynomial in
+/-- The leaf equals the exact original source preparation on the retained trace interval. -/
+theorem initial_eq (clearance : PreparedTraceClearance segment) :
+    clearance.initial = Cover.Leaf.prepare clearance.source traceParameters :=
+  clearance.laws.initial_eq
+
+/-- The cover equals the original initial leaf refined through the fixed depth-eight procedure. -/
+theorem cover_eq (clearance : PreparedTraceClearance segment) :
+    clearance.cover = refineTraceClearance clearance.initial 8 :=
+  clearance.laws.cover_eq
 
 open Purelib.Polynomial in
 open Purelib.Polynomial.Dense.Gaussian in
@@ -128,11 +168,11 @@ def build (segment : ClearSegment polynomial ambient start finish) : PreparedTra
   let source := Cover.Leaf.Source.prepare
     (Components.realPart composed) (Components.imagPart composed)
   let initial := Cover.Leaf.prepare source traceParameters
-  { composed, composed_eq := rfl
-    source, source_eq := rfl
-    initial, initial_eq := rfl
+  { composed
+    source
+    initial
     cover := refineTraceClearance initial 8
-    cover_eq := rfl }
+    laws := ⟨rfl, rfl, rfl, rfl⟩ }
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in

@@ -1,6 +1,23 @@
 module
 
+import Purelib.Data.Int.Arithmetic
+
 namespace Purelib.Data.Int.ToNat
+
+/-- An integer's positive natural part is its value plus the natural part of its negation.
+
+The original integer constructors retain their displayed nonnegative
+magnitude. Their positive and negative parts give this exact signed
+balance, including zero, without a maximum or an order-based selection.
+-/
+public theorem balance (value : Int) : (value.toNat : Int) = value + ((-value).toNat : Int) := by
+  cases value with
+  | ofNat value =>
+      cases value with
+      | zero => rfl
+      | succ value => rfl
+  | negSucc value =>
+      exact (Arithmetic.neg_add_cancel (Int.ofNat (value + 1))).symm
 
 /-- Converting a positive integer to a natural and back retains its value.
 

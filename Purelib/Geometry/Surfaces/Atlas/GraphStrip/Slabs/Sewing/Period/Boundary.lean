@@ -6,7 +6,7 @@ public import Purelib.Geometry.Plane.Metric.Connection.Geodesic.VariableParamete
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod.Quadrature
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Plane.Metric.Turning
+public import Purelib.Geometry.Plane.Metric.Turning
 import Purelib.Geometry.Plane.Point.Affine
 
 /-! # Observations on the actual sewn exterior cycles -/

@@ -205,15 +205,22 @@ variable {within : path.WithinAmbient}
 variable (retained : Acquisition width path within owner)
 variable (observed : Primitive.Spine expression accuracy retained.covered.traced.trace.get)
 
+set_option genInjectivity false in
 /-- The SAME complete old physical spine and the actual segment split execution are retained with whole factory laws. -/
-@[expose] def Observations :=
-  Σ original : { old : Primitive.Spine expression accuracy retained.covered.traced.trace.get //
-      old = observed },
-    Σ aligned : { old : Primitive.Spine expression accuracy
-          (Spine.assemble width path within owner retained.spine).traced.trace.get //
-        old = Observation.cast retained.covered_eq original.val },
-      { segments : Spine.Segments expression accuracy width path within owner retained.spine aligned.val //
-        segments = Spine.Segments.build expression accuracy width path within owner retained.spine aligned.val }
+structure Observations where
+  /-- The complete supplied old physical observation execution, unchanged. -/
+  original : Primitive.Spine expression accuracy retained.covered.traced.trace.get
+  /-- The old physical spine is the identical complete supplied input. -/
+  original_eq : original = observed
+  /-- The identical old cache at its actual retained whole assembly index. -/
+  aligned : Primitive.Spine expression accuracy
+    (Spine.assemble width path within owner retained.spine).traced.trace.get
+  /-- The whole aligned input is the exact original whole-Covered identity transport. -/
+  aligned_eq : aligned = Observation.cast retained.covered_eq original
+  /-- The complete actual segment-view cache on those SAME original acquisitions and old observations. -/
+  segments : Spine.Segments expression accuracy width path within owner retained.spine aligned
+  /-- The full segment split execution is its original factory on the SAME old input and retained acquisition spine. -/
+  segments_eq : segments = Spine.Segments.build expression accuracy width path within owner retained.spine aligned
 
 namespace Observations
 
@@ -221,32 +228,10 @@ namespace Observations
 def build : Observations retained observed :=
   let aligned := Observation.cast retained.covered_eq observed
   let segments := Spine.Segments.build expression accuracy width path within owner retained.spine aligned
-  ⟨⟨observed, rfl⟩, ⟨aligned, rfl⟩, ⟨segments, rfl⟩⟩
+  ⟨observed, rfl, aligned, rfl, segments, rfl⟩
 
 variable {observed}
 variable (views : Observations retained observed)
-
-/-- Read the complete supplied old physical observation execution, unchanged. -/
-@[expose] def original : Primitive.Spine expression accuracy retained.covered.traced.trace.get :=
-  views.1.val
-
-/-- Read the identical old cache at its actual retained whole assembly index. -/
-@[expose] def aligned : Primitive.Spine expression accuracy
-    (Spine.assemble width path within owner retained.spine).traced.trace.get := views.2.1.val
-
-/-- Read the complete actual segment-view cache on those SAME original acquisitions and old observations. -/
-@[expose] def segments : Spine.Segments expression accuracy width path within owner retained.spine views.aligned :=
-  views.2.2.val
-
-/-- The old physical spine is the identical complete supplied input. -/
-theorem original_eq : views.original = observed := views.1.property
-
-/-- The whole aligned input is the exact original whole-Covered identity transport. -/
-theorem aligned_eq : views.aligned = Observation.cast retained.covered_eq views.original := views.2.1.property
-
-/-- The full segment split execution is its original factory on the SAME old input and retained acquisition spine. -/
-theorem segments_eq : views.segments = Spine.Segments.build expression accuracy width path within owner
-    retained.spine views.aligned := views.2.2.property
 
 /-- The complete aligned observation cache is the supplied old physical input under exact nominal index transport. -/
 theorem aligned_heq : HEq views.aligned observed :=

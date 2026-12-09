@@ -10,7 +10,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Integration.PreparedSwitchedRefinements
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Integration.PreparedEdgeRecasting
 import Purelib.Data.Rat.Fraction.Order.Basic

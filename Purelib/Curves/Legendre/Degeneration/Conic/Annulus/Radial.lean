@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist
-public import Purelib.Approximation.Gaussian.Division.Prepared.ExactFactor
+import Purelib.Approximation.Gaussian.Division.Prepared.ExactFactor
 import Purelib.Data.Gaussian.Scale
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -86,27 +86,13 @@ theorem point_minus (site : Fin 2) (parameter : Canonical) (scale : Fraction.Rat
   unfold point
   rfl
 
-/-- The tighter original parameter-distance bound gives the exact radial family half-gap budget. -/
-theorem halfGap_bound (site : Fin 2) (parameter : Canonical)
-    (bound : Norm.Basic.normSq (parameter - criticalValue site) ≤ (1 / 64 : Fraction.Rational)) :
-    Norm.Basic.normSq (halfGap site parameter) ≤ 1 / 256 := by
-  have norm := congrArg Norm.Basic.normSq
-    (Polynomial.Quadratic.Split.halfGap_mul_two (criticalValue site) parameter (by decide +kernel))
-  change Norm.Basic.normSq (halfGap site parameter * 2) = Norm.Basic.normSq (parameter - criticalValue site) at norm
-  rewrite [Norm.Basic.normSq_mul, show Norm.Basic.normSq (2 : Canonical) = 4 by decide +kernel] at norm
-  apply Arithmetic.le_of_mul_le_mul_right_direct (c := 4) _ (by decide +kernel)
-  calc
-    _ = Norm.Basic.normSq (parameter - criticalValue site) := norm
-    _ ≤ 1 / 64 := bound
-    _ = (1 / 256 : Fraction.Rational) * 4 := by decide +kernel
-
 /-- Both original radial conic coordinates satisfy the annulus outer bound throughout the retained scale interval. -/
 theorem point_norm_bounds (site : Fin 2) (parameter : Canonical) (scale : Fraction.Rational) (original : UnitVertex)
     (positive : 0 < scale) (lower : 1 ≤ scale) (upper : scale ≤ 2)
     (bound : Norm.Basic.normSq (parameter - criticalValue site) ≤ (1 / 64 : Fraction.Rational)) :
     Norm.Basic.normSq (point site parameter scale original positive).plus ≤ outerRadiusSq ∧
       Norm.Basic.normSq (point site parameter scale original positive).minus ≤ outerRadiusSq := by
-  have gapBound := halfGap_bound site parameter bound
+  have gapBound := halfGap_normSq_le site parameter bound
   have scaleBound : scale ^ 2 ≤ 4 := by
     have result := Arithmetic.pow_le_pow_direct positive.le upper 2
     rewrite [show (2 : Fraction.Rational) ^ 2 = 4 by decide +kernel] at result

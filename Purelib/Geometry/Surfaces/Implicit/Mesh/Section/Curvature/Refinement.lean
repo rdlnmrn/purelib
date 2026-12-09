@@ -1,13 +1,12 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Curvature.Fiber
-public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Sampling.Refinement
+import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Sampling.Refinement
 public import Purelib.RationalFunctions.Multivariate.Bounds
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod.Quadrature
 import Purelib.Algebra.FiniteSum.Rational.Squares
 import Purelib.Data.List.Map
 import Purelib.Data.List.Rat.Linear
-import Purelib.Data.Rat.Interval.Bisection.Bracket.Approximation
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Polynomial.Multivariate.Rational.Enclosure

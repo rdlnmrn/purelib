@@ -105,7 +105,7 @@ private theorem eval_horner_other (environment : Fin 2 → Rational) (coordinate
       dsimp only [List.foldl_cons]
       apply induction
       rewrite [eval_partial_add, eval_partial_mul, eval_partial_constant, coordinate_partial,
-        ite_eq_right different, zero]
+          ite_eq_right different, zero]
       ring1
 
 /-- Genuine coordinate differentiation of the actual converted table reads the original dense derivative or zero.

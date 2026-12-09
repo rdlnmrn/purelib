@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Polynomial.Winding.Circle.Product
+import Purelib.Polynomial.Winding.Circle.Product
 public import Purelib.Polynomial.Winding.Circle.LinearFactor
 public import Purelib.Polynomial.Dense.Gaussian.Power
 public import Purelib.Polynomial.Dense.Gaussian.Split

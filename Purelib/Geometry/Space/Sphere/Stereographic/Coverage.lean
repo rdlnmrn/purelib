@@ -233,11 +233,15 @@ theorem inverse_position (point : Point Rational) : inverse (position point) = p
   apply Point.ext
   · change (Stereographic.position point).t / (1 - (Stereographic.position point).s) = point.x
     exact congrArg (fun value : Point Rational => value.x) original
-  · calc
-      _ = (Stereographic.position point).r / (1 - (Stereographic.position point).s) := by
-        simp only [Fraction.Field.div_eq_mul_inv_direct]
-        ring1
-      _ = point.y := congrArg Point.y original
+  · change -(-(Stereographic.position point).r / (1 - (Stereographic.position point).s)) = point.y
+    have negDiv (a b : Rational) : -(-a / b) = a / b := by
+      simp only [Fraction.Field.div_eq_mul_inv_direct]
+      ring1
+    have originalY : (Stereographic.position point).r / (1 - (Stereographic.position point).s) = point.y := by
+      have h := congrArg (fun value : Point Rational => value.y) original
+      exact h
+    rewrite [negDiv]
+    exact originalY
 
 end Opposite
 

@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.CCL.Encoding.Block.Basic
 import Purelib.Data.CCL.Encoding.Block.Matrix
-public import Purelib.Data.CCL.Encoding.Block.Semantics
+import Purelib.Data.CCL.Encoding.Block.Semantics
 public import Purelib.Data.CCL.Encoding.Cylinder.Projective
 public import Purelib.Data.CCL.Encoding.Encoder.Annulus
 

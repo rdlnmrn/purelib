@@ -1,0 +1,172 @@
+module
+
+import Purelib.Curves.Superelliptic.Branches.CollarFilling.Primitive.CornerBankAnnularEnergyFan.Spans
+public import Purelib.Curves.Superelliptic.Branches.CollarFilling.Primitive.CornerBankEnergy.Polynomial
+public import Purelib.Curves.Superelliptic.Branches.CollarFilling.Primitive.CornerBankAnnular.Energy
+public import Purelib.Algebra.FiniteSum.Fin
+import Purelib.Curves.Superelliptic.Branches.CollarFilling.Primitive.Support
+import Purelib.Curves.Superelliptic.Branches.CollarFilling.Primitive.Contacts
+
+/-! # Signed fan loss on the original annular clock -/
+
+namespace Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid
+
+open Purelib
+open Purelib.Data
+open Purelib.Data.Rat
+open Purelib.Data.Rat.Fraction.Order
+open Purelib.Geometry.Rational
+open Purelib.Data.Vector (DependentVector)
+open Purelib.Topology.Surface.Sewing.SewnPrimitiveContacts (SourceEdge)
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.RootIsolation
+open Purelib.Data.Gaussian.Norm.Basic (normSq)
+open Purelib.LinearAlgebra.Gaussian.Energy (GaussianVector)
+open Purelib.Integration.Energy
+open Purelib.Algebra.FiniteSum.Fin
+open Primitive.Certificate (DensePrimitive)
+open Framed (ChartDomains)
+
+namespace PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary.Continuations.Lift.Cycle.BranchOverlaps
+namespace ParameterPath.Polygon.Collar.SeparatedBalancedPreparation
+
+namespace FaceQuery.CornerBank
+
+set_option cleanup.letToHave false in
+/-- Closed statement that the original annular fan sums the signed polynomial loss on its bounded child clocks. -/
+@[expose] public def annular_fan_polynomial_energy_lowerStatement : Prop :=
+  ∀ {sheets : Nat} {DegreeShape : Basic.CanonicalCoefficients.CoefficientPolynomial → Type}
+    {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}
+    {higher : 1 < curve.polynomial.natDegree} {original : BranchGrid neighborhoods higher}
+    {domains : ChartDomains original} {faces : PuncturedFaces domains.val.bank}
+    {frames : Power.Grid.FrameBank domains.val.bank.grid ⟨sheets, neighborhoods.sheetsPositive⟩}
+    {edges : Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges} {refined : CellMeshes.Refinement cells}
+    {exteriors : CellMeshes.Refinement.Exteriors refined} {neighbors : faces.HoleNeighborBank}
+    {hole : Fin faces.holes.length} {sewing : exteriors.Sewing} {vertices : CellMeshes.Refinement.VertexBank refined}
+    {identified : sewing.Vertices vertices} {boundary : exteriors.HoleBoundary neighbors hole}
+    {continuations : boundary.Continuations identified} {lifted : continuations.Lift} {base : Fin sheets}
+    {common : Nat} {fine : CellMeshes.Refinement cells (cells.depth + common)}
+    {fineExteriors : CellMeshes.Refinement.Exteriors fine} {fineSewing : fineExteriors.Sewing}
+    {fineVertices : CellMeshes.Refinement.VertexBank fine} {cycle : lifted.Cycle base} {start : Nat}
+    {requested : Fraction.Rational} {square : Geometry.Rational.Box} {overlaps : BranchOverlaps cycle start square}
+    {fineIdentified : fineSewing.Vertices fineVertices} {blockCount : Nat} {blockSizes : Nat → Nat}
+    {blockTotal : Nat} {blockTotal_eq : blockTotal = Fin.Family.total blockCount blockSizes} {block : Fin blockCount}
+    (G : SeparatedBalancedPreparation cycle overlaps requested)
+    {blockSize_eq : G.collar.count = blockSizes block.val}
+    (cap : PreparedCap G common fine fineExteriors fineVertices fineIdentified
+      blockCount blockSizes blockTotal blockTotal_eq block blockSize_eq)
+    (bank : CornerBank G cap) (index : Fin G.collar.count)
+    (polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial)
+    {support envelope : Box},
+    overlaps.cap.box.StrictInterior support →
+    overlaps.cap.radius ≤ Box.Interior.strictBoxGap overlaps.cap.box support →
+    support.Refines envelope →
+    ∀ (sampleStage : Nat) (long : Fraction.Rational),
+      0 ≤ long → support.diagonalSq ≤ long ^ 2 →
+      let position := Fin.cast G.collar.count_eq index
+      let short := BoundaryCurve.Preparation.StripCoordinate.outerSecantScale G position
+      let slope := Bounds.Box.denseLipschitzBound polynomial envelope
+      let energy (slot : Fin (cap.interior + 2)) :=
+        polynomialCornerEnergy G cap bank polynomial sampleStage (cap.annularIndex index slot)
+      let entry := AnnularQuery.fanEntry G cap index
+      let point (fan : Fin (cap.interior + 1)) (corner : Fin 3) :=
+        chartParameter G cap (queries G cap bank (cap.annularIndex index fan.castSucc) corner) sampleStage
+      (∀ fan, normSq (point fan 1 - point fan 0) ≤ (short * ((entry fan).right - (entry fan).left)) ^ 2) →
+      show Prop from -(slope * short * long) ≤
+        sumFin (fun fan : Fin (cap.interior + 1) => energy fan.castSucc)
+
+set_option cleanup.letToHave false in
+/-- The original annular fan sums the signed loss on its bounded child clocks.
+
+The fan terms use the exact reversed child clock partition and the same
+original corner table at the paid sample stage.
+-/
+public theorem annular_fan_polynomial_energy_lower :
+    annular_fan_polynomial_energy_lowerStatement := by
+  intro _sheets _DegreeShape _curve _neighborhoods _higher _original _domains _faces _frames _edges _cells _refined
+    _exteriors _neighbors _hole _sewing _vertices _identified _boundary _continuations _lifted _base _common _fine
+    _fineExteriors _fineSewing _fineVertices _cycle _start _requested _square _overlaps _fineIdentified _blockCount
+    _blockSizes _blockTotal _blockTotal_eq _block G _blockSize_eq cap bank index polynomial support _envelope strict
+    supportGap refines sampleStage long longNonnegative diagonal _position _short _slope _energy _entry fanPoint
+    shortSpans
+  have longSpans (fan : Fin (cap.interior + 1)) : normSq (fanPoint fan 2 - fanPoint fan 0) ≤ long ^ 2 :=
+    have inside (corner : Fin 3) : support.Contains (fanPoint fan corner) :=
+      chartParameter_inside_support G cap (queries G cap bank (cap.annularIndex index fan.castSucc) corner)
+        strict supportGap sampleStage
+    (support.normSq_sub_le_diagonalSq (inside 2) (inside 0)).trans diagonal
+  exact annular_fan_polynomial_energy_lower_of_spans G cap bank index polynomial strict supportGap
+    refines sampleStage long longNonnegative shortSpans longSpans
+
+set_option cleanup.letToHave false in
+/-- Closed statement that the original annular fan sums the signed primitive loss on its bounded child clocks. -/
+@[expose] public def annular_fan_primitive_energy_lowerStatement : Prop :=
+  ∀ {sheets : Nat} {DegreeShape : Basic.CanonicalCoefficients.CoefficientPolynomial → Type}
+    {curve : Curve sheets DegreeShape} {neighborhoods : Neighborhoods curve}
+    {higher : 1 < curve.polynomial.natDegree} {original : BranchGrid neighborhoods higher}
+    {domains : ChartDomains original} {faces : PuncturedFaces domains.val.bank}
+    {frames : Power.Grid.FrameBank domains.val.bank.grid ⟨sheets, neighborhoods.sheetsPositive⟩}
+    {edges : Power.Grid.EdgeBank frames} {cells : faces.CellMeshes edges} {refined : CellMeshes.Refinement cells}
+    {exteriors : CellMeshes.Refinement.Exteriors refined} {neighbors : faces.HoleNeighborBank}
+    {hole : Fin faces.holes.length} {sewing : exteriors.Sewing} {vertices : CellMeshes.Refinement.VertexBank refined}
+    {identified : sewing.Vertices vertices} {boundary : exteriors.HoleBoundary neighbors hole}
+    {continuations : boundary.Continuations identified} {lifted : continuations.Lift} {base : Fin sheets}
+    {common : Nat} {fine : CellMeshes.Refinement cells (cells.depth + common)}
+    {fineExteriors : CellMeshes.Refinement.Exteriors fine} {fineSewing : fineExteriors.Sewing}
+    {fineVertices : CellMeshes.Refinement.VertexBank fine} {cycle : lifted.Cycle base} {start : Nat}
+    {requested : Fraction.Rational} {square : Geometry.Rational.Box} {overlaps : BranchOverlaps cycle start square}
+    {fineIdentified : fineSewing.Vertices fineVertices} {blockCount : Nat} {blockSizes : Nat → Nat}
+    {blockTotal : Nat} {blockTotal_eq : blockTotal = Fin.Family.total blockCount blockSizes} {block : Fin blockCount}
+    (G : SeparatedBalancedPreparation cycle overlaps requested)
+    {blockSize_eq : G.collar.count = blockSizes block.val}
+    (cap : PreparedCap G common fine fineExteriors fineVertices fineIdentified
+      blockCount blockSizes blockTotal blockTotal_eq block blockSize_eq)
+    (bank : CornerBank G cap) (index : Fin G.collar.count)
+    {coefficients : GaussianVector curve.differentialDimension} {rows : curve.RowPolynomials coefficients}
+    {centerStage : Nat} {model : rows.BranchPolynomial overlaps.cap.center.coordinate centerStage}
+    (primitive : DensePrimitive model.polynomial overlaps.cap.box)
+    {support envelope : Box},
+    overlaps.cap.box.StrictInterior support →
+    overlaps.cap.radius ≤ Box.Interior.strictBoxGap overlaps.cap.box support →
+    support.Refines envelope →
+    ∀ (sampleStage : Nat) (long : Fraction.Rational),
+      0 ≤ long → support.diagonalSq ≤ long ^ 2 →
+      let position := Fin.cast G.collar.count_eq index
+      let short := BoundaryCurve.Preparation.StripCoordinate.outerSecantScale G position
+      let slope := Bounds.Box.denseLipschitzBound primitive.value envelope
+      let values := cornerValuesAt G cap (model := model) primitive (queries G cap bank) sampleStage
+      let energy (slot : Fin (cap.interior + 2)) :=
+        let ordered := values (cap.annularIndex index slot)
+        AffineTriangle.primitiveTriangleEnergy (Polygon.energyPrimitivePoint (ordered 0))
+          (Polygon.energyPrimitivePoint (ordered 1)) (Polygon.energyPrimitivePoint (ordered 2))
+      let entry := AnnularQuery.fanEntry G cap index
+      let point (fan : Fin (cap.interior + 1)) (corner : Fin 3) :=
+        chartParameter G cap (queries G cap bank (cap.annularIndex index fan.castSucc) corner) sampleStage
+      (∀ fan, normSq (point fan 1 - point fan 0) ≤ (short * ((entry fan).right - (entry fan).left)) ^ 2) →
+      show Prop from -(slope * short * long) ≤
+        sumFin (fun fan : Fin (cap.interior + 1) => energy fan.castSucc)
+
+set_option cleanup.letToHave false in
+/-- The original annular fan sums the signed loss on its bounded child clocks.
+
+The fan terms use the exact reversed child clock partition and the same
+original corner table at the paid sample stage.
+-/
+public theorem annular_fan_primitive_energy_lower :
+    annular_fan_primitive_energy_lowerStatement := by
+  intro _sheets _DegreeShape _curve _neighborhoods _higher _original _domains _faces _frames _edges _cells _refined
+    _exteriors _neighbors _hole _sewing _vertices _identified _boundary _continuations _lifted _base _common _fine
+    _fineExteriors _fineSewing _fineVertices _cycle _start _requested _square _overlaps _fineIdentified _blockCount
+    _blockSizes _blockTotal _blockTotal_eq _block G _blockSize_eq cap bank index _coefficients _rows _centerStage model
+    primitive _support _envelope strict supportGap refines sampleStage long longNonnegative diagonal _position _short
+    _slope _values _energy _entry _fanPoint shortSpans
+  have paid := annular_fan_polynomial_energy_lower G cap bank index primitive.value
+    strict supportGap refines sampleStage long longNonnegative diagonal shortSpans
+  exact paid.trans_eq (sumFin_congr (fun fan =>
+    primitiveCornerEnergy_eq G cap bank (model := model) primitive sampleStage (cap.annularIndex index
+      fan.castSucc))).symm
+
+end FaceQuery.CornerBank
+end ParameterPath.Polygon.Collar.SeparatedBalancedPreparation
+end PuncturedFaces.CellMeshes.Refinement.Exteriors.HoleBoundary.Continuations.Lift.Cycle.BranchOverlaps
+end Purelib.Curves.Superelliptic.Branches.Neighborhoods.BranchGrid

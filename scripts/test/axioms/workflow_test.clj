@@ -3,8 +3,8 @@
             [purelib.axioms.workflow :as workflow] [purelib.axioms.lake-prepared :as lake-prepared]
             [purelib.artifacts.bytes :as b] [purelib.kernel.inputs :as inputs]
             [purelib.artifacts.audit :as audit] [purelib.artifacts.imports :as imports]
-            [purelib.resources :as resources])
-  (:import [java.nio.file Files]))
+            [purelib.artifacts.names :as names] [purelib.resources :as resources])
+  (:import [java.nio.file Files] [java.util HashMap]))
 
 (deftest independent-environments
   (let [records [["project" "Ordinary"] ["project" "scripts.First"] ["project" "Importer"] ["canonical" "@canonical"]]
@@ -26,11 +26,21 @@
     (is (= [160 160 30] (mapv count partitioned)))
     (is (= ordinary (vec (mapcat identity partitioned))))))
 
+(deftest batches-share-imports-and-isolate-expensive-roots
+  (let [records (mapv #(vector "project" %) ["A" "B" "C" "Large" "D" "Script"])
+        graph {"A" ["X"] "B" ["X"] "C" ["U"] "Large" ["X" "Y" "Z"] "D" ["Y"]
+               "Script" ["X"] "U" [] "X" [] "Y" [] "Z" []}
+        config {"lean_exe" [{"root" "Script"}]}]
+    (is (= [[(nth records 0) (nth records 1)] [(nth records 2)]
+            [(nth records 3) (nth records 4)] [(nth records 5)]]
+           (workflow/groups records graph config 10 1)))))
+
 (deftest memory-and-core-admission
   (with-redefs [resources/cpus (constantly 8) resources/available-memory (constantly (* 32 resources/gib))]
-    (doseq [[heap expected] [[4 1] [8 2] [16 2]]]
+    (doseq [[heap expected] [[4 1] [8 4] [16 8]]]
       (is (= expected (:workers (workflow/jobs {} 12
                                               8 (* 32 resources/gib) (* heap resources/gib))))))
+    (is (= 24 (:workers (workflow/jobs {} 64 94 (* 128 resources/gib) (* 32 resources/gib)))))
     (is (= 1 (:workers (workflow/jobs {} 12 1 (* 32 resources/gib) (* 16 resources/gib)))))
     (is (= 1 (:workers (workflow/jobs {} 1))))
     (with-redefs [resources/available-memory (constantly nil)]
@@ -140,6 +150,85 @@
         (is (thrown-with-msg? clojure.lang.ExceptionInfo #"changed invocation input"
                               (inputs/verify-signatures! (:binding session)))))
       (finally (#'workflow/delete-tree! root)))))
+
+(deftest execution-coverage-cache-round-trip-and-invalidation
+  (let [dir (Files/createTempDirectory "axiom-exec-cache-" (make-array java.nio.file.attribute.FileAttribute 0))
+        cache-file (.resolve dir "execution-passes-v1.json")
+        sig-a (apply str (repeat 64 "1"))
+        sig-b (apply str (repeat 64 "2"))
+        key-m (apply str (repeat 64 "a"))
+        key-n (apply str (repeat 64 "b"))
+        wanted [["project" "Purelib.M" key-m sig-a]
+                ["project" "Purelib.N" key-n sig-a]]
+        clean-outcome {:ok true
+                       :records [["project" "Purelib.M"]]
+                       :execution-coverage {:ok true
+                                            :visited_ir_nodes 42
+                                            :verified_ctor_idx_registrations 3
+                                            :verified_ctor_idx_reached 2
+                                            :checked_csimp_edges 0
+                                            :admitted_externs {"Init.Prelude:Nat.add" 1}
+                                            :admitted_core_unsafes {}
+                                            :violations []}}
+        dirty-outcome {:ok true
+                       :records [["project" "Purelib.N"]]
+                       :execution-coverage {:ok false
+                                            :visited_ir_nodes 10
+                                            :verified_ctor_idx_registrations 0
+                                            :verified_ctor_idx_reached 0
+                                            :checked_csimp_edges 0
+                                            :admitted_externs {}
+                                            :admitted_core_unsafes {}
+                                            :violations [{:kind :unadmitted-extern}]}}]
+    (try
+      (#'workflow/write-execution-cache! cache-file sig-a {:passes {} :summaries {}}
+                                         [clean-outcome dirty-outcome] wanted (constantly nil))
+      (let [loaded (#'workflow/read-execution-cache cache-file sig-a)
+            k-m (#'workflow/execution-cache-key "project" "Purelib.M" key-m)
+            k-n (#'workflow/execution-cache-key "project" "Purelib.N" key-n)
+            sid (get-in loaded [:passes k-m])]
+        (is (some? sid))
+        (is (nil? (get-in loaded [:passes k-n])))
+        (is (= 42 (get-in loaded [:summaries sid :visited_ir_nodes])))
+        (is (= {"Init.Prelude:Nat.add" 1} (get-in loaded [:summaries sid :admitted_externs]))))
+      (is (= {:passes {} :summaries {}} (#'workflow/read-execution-cache cache-file sig-b)))
+      (finally (#'workflow/delete-tree! dir)))))
+
+(deftest shortest-axiom-path-is-minimal-and-deterministic
+  (let [pool (names/pool)
+        n #(names/query pool (names/parse %))
+        root (n "Purelib.Demo.claim")
+        long-a (n "Purelib.Demo.longStep")
+        long-b (n "Purelib.Demo.deeperStep")
+        short-z (n "Purelib.Demo.zHelper")
+        short-a (n "Purelib.Demo.aHelper")
+        clean (n "Purelib.Demo.cleanHelper")
+        ax-q (n "Quot.sound")
+        ax-c (n "Classical.choice")
+        projections (doto (HashMap.)
+                      (.put root [clean long-a short-z short-a])
+                      (.put clean [])
+                      (.put long-a [long-b])
+                      (.put long-b [ax-q])
+                      (.put short-z [ax-q ax-c])
+                      (.put short-a [ax-q]))
+        answers (doto (HashMap.)
+                  (.put root [ax-c ax-q])
+                  (.put clean [])
+                  (.put long-a [ax-q])
+                  (.put long-b [ax-q])
+                  (.put short-z [ax-c ax-q])
+                  (.put short-a [ax-q])
+                  (.put ax-q [ax-q])
+                  (.put ax-c [ax-c]))
+        service {:projections projections :answers answers}]
+    (is (= ["Purelib.Demo.claim" "Purelib.Demo.aHelper" "Quot.sound"]
+           (mapv names/render (audit/shortest-axiom-path service root ax-q))))
+    (is (= ["Purelib.Demo.claim" "Purelib.Demo.zHelper" "Classical.choice"]
+           (mapv names/render (audit/shortest-axiom-path service root ax-c))))
+    (is (= ["Quot.sound"]
+           (mapv names/render (audit/shortest-axiom-path service ax-q ax-q))))
+    (is (nil? (audit/shortest-axiom-path service clean ax-q)))))
 
 (defn run-suite []
   (let [result (run-tests 'purelib.axiom-workflow-test)]

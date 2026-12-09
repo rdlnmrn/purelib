@@ -2,6 +2,7 @@ module
 
 public import Purelib.Geometry.Rational.Box.Polynomial.Bernstein.SourceBounds
 public import Purelib.Approximation.Rational.Bernstein.Weights
+public import Purelib.Polynomial.Ascending.Rational.Bernstein.Basis
 public import Purelib.Polynomial.Multivariate.Evaluation
 public import Purelib.Data.Vector.Basic
 import Purelib.Approximation.Rational.Budget.Weighted
@@ -30,6 +31,7 @@ open Purelib.Integration.Program.Gaussian.Cached.Basic (CachedProgram)
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Approximation.Rational
 open Purelib.Approximation.Rational.Bernstein
+open Purelib.Polynomial.Ascending.Rational.Bernstein
 open Purelib.Algebra.FiniteSum
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
@@ -138,21 +140,21 @@ variance. The identity and bound remain valid when the width is zero. -/
 theorem coordinate_variance (lower upper value : Rational) (ordered : lower ≤ upper)
     (inside : lower ≤ value ∧ value ≤ upper) (degree : Nat) (positive : 0 < degree) :
     Fin.sumFin (fun index : Fin (degree + 1) =>
-      Weights.weight degree ((value - lower) * (upper - lower)⁻¹) index *
+      Basis.weight degree ((value - lower) * (upper - lower)⁻¹) index *
         (lower + (upper - lower) * Grid.Unit.node degree index - value) ^ 2) ≤
       (upper - lower) ^ 2 * (1 / degree) := by
   let t := (value - lower) * (upper - lower)⁻¹
   have unit : 0 ≤ t ∧ t ≤ 1 := normalized_bounds lower upper value ordered inside
   have scalar (index : Fin (degree + 1)) :
-      Weights.weight degree t index *
+      Basis.weight degree t index *
         (lower + (upper - lower) * Grid.Unit.node degree index - value) ^ 2 =
-      (upper - lower) ^ 2 * (Weights.weight degree t index *
+      (upper - lower) ^ 2 * (Basis.weight degree t index *
         (Grid.Unit.node degree index - t) * (Grid.Unit.node degree index - t)) := by
     rewrite [normalized_grid_difference lower upper value (Grid.Unit.node degree index) ordered inside]
     ring1
   calc
     _ = (upper - lower) ^ 2 * Fin.sumFin (fun index : Fin (degree + 1) =>
-        Weights.weight degree t index *
+        Basis.weight degree t index *
           (Grid.Unit.node degree index - t) * (Grid.Unit.node degree index - t)) := by
       rewrite [Fin.sumFin_congr scalar, Fin.sumFin_mul_left]
       rfl
@@ -283,7 +285,7 @@ theorem sum_eval {count : Nat} (values : Fin count → Sparse Rational 2)
 theorem basis_eval (input : Sparse Rational 2) (degree : Nat) (index : Fin (degree + 1))
     (environment : Fin 2 → Rational) :
     (basis input degree index).eval environment =
-      Approximation.Rational.Bernstein.Weights.weight degree (input.eval environment) index := by
+      Polynomial.Ascending.Rational.Bernstein.Basis.weight degree (input.eval environment) index := by
   rewrite [basis, Sparse.eval_mul, Sparse.eval_mul, Sparse.eval_pow, Sparse.eval_pow,
     Sparse.eval_sub, Sparse.eval_constant, Sparse.eval_constant]
   rfl
@@ -318,9 +320,9 @@ theorem polynomial_eval (box : Box) (degree : Nat)
       Fin.sumFin (fun x =>
         Fin.sumFin (fun y =>
           table x y *
-            (Approximation.Rational.Bernstein.Weights.weight degree
+            (Polynomial.Ascending.Rational.Bernstein.Basis.weight degree
               ((environment 0 - box.xLower) * (box.xUpper - box.xLower)⁻¹) x *
-             Approximation.Rational.Bernstein.Weights.weight degree
+             Polynomial.Ascending.Rational.Bernstein.Basis.weight degree
               ((environment 1 - box.yLower) * (box.yUpper - box.yLower)⁻¹) y))) := by
   rewrite [polynomial, sum_eval]
   apply Fin.sumFin_congr
@@ -342,9 +344,9 @@ theorem sampledPolynomial_eval (box : Box) (source : Canonical → Rational) (de
     (sampledPolynomial box source degree).eval environment =
       Fin.sumFin (fun x => Fin.sumFin (fun y =>
         source (gridPoint box degree x y) *
-          (Approximation.Rational.Bernstein.Weights.weight degree
+          (Polynomial.Ascending.Rational.Bernstein.Basis.weight degree
             ((environment 0 - box.xLower) * (box.xUpper - box.xLower)⁻¹) x *
-           Approximation.Rational.Bernstein.Weights.weight degree
+           Polynomial.Ascending.Rational.Bernstein.Basis.weight degree
             ((environment 1 - box.yLower) * (box.yUpper - box.yLower)⁻¹) y))) := by
   rewrite [sampledPolynomial, polynomial_eval]
   apply Fin.sumFin_congr
@@ -435,10 +437,10 @@ def StageTail (box : Box) (horizontal vertical : Nat → Sparse Rational 2)
   let xParameter := (point.re - box.xLower) * (box.xUpper - box.xLower)⁻¹
   let yParameter := (point.im - box.yLower) * (box.yUpper - box.yLower)⁻¹
   let xMoment := Fin.sumFin (fun x : Fin (degree + 1) =>
-    Weights.weight degree xParameter x *
+    Basis.weight degree xParameter x *
       (box.xLower + (box.xUpper - box.xLower) * Grid.Unit.node degree x - point.re) ^ 2)
   let yMoment := Fin.sumFin (fun y : Fin (degree + 1) =>
-    Weights.weight degree yParameter y *
+    Basis.weight degree yParameter y *
       (box.yLower + (box.yUpper - box.yLower) * Grid.Unit.node degree y - point.im) ^ 2)
   (source point - (stageData box horizontal vertical scale source depth).2.eval
       (fun index => if index.val = 0 then point.re else point.im)) ^ 2 ≤
@@ -467,15 +469,15 @@ theorem stageTail {box : Box} {horizontal vertical : Nat → Sparse Rational 2}
   have xUnit : 0 ≤ tx ∧ tx ≤ 1 := normalized_bounds _ _ _ box.x_valid ⟨inside.1, inside.2.1⟩
   have yUnit : 0 ≤ ty ∧ ty ≤ 1 := normalized_bounds _ _ _ box.y_valid ⟨inside.2.2.1, inside.2.2.2⟩
   have bound := TensorBound.weighted_tail
-    (Weights.weight degree tx) (Weights.weight degree ty)
+    (Basis.weight degree tx) (Basis.weight degree ty)
     (fun x => box.xLower + (box.xUpper - box.xLower) * Grid.Unit.node degree x - point.re)
     (fun y => box.yLower + (box.yUpper - box.yLower) * Grid.Unit.node degree y - point.im)
     (source point) (fun x y => source (gridPoint box degree x y))
     (Family.Integrates.sourceMagnitude box horizontal vertical scale)
     (Family.Integrates.sourceTolerance box horizontal vertical scale (stageBudget depth))
     (stageBudget depth)
-    (Weights.weight_nonnegative degree tx xUnit) (Weights.weight_nonnegative degree ty yUnit)
-    (Weights.sum_weight degree tx) (Weights.sum_weight degree ty)
+    (Basis.weight_nonnegative degree tx xUnit) (Basis.weight_nonnegative degree ty yUnit)
+    (Basis.sum_weight degree tx) (Basis.sum_weight degree ty)
     magnitudeNonnegative (integrates.sourceTolerance_pos _ (stageBudget_positive depth))
     (stageBudget_positive depth).le (integrates.source_sq_le point inside)
     (fun x y => integrates.source_sq_le _ (gridPoint_inside box degree
@@ -507,10 +509,10 @@ theorem stageResidual_of_tail {box : Box} {horizontal vertical : Nat → Sparse 
     box horizontal vertical scale (stageBudget depth)
   let factor := 4 * magnitude / threshold
   let xMoment := Fin.sumFin (fun x : Fin (degree + 1) =>
-    Weights.weight degree ((point.re - box.xLower) * (box.xUpper - box.xLower)⁻¹) x *
+    Basis.weight degree ((point.re - box.xLower) * (box.xUpper - box.xLower)⁻¹) x *
       (box.xLower + (box.xUpper - box.xLower) * Grid.Unit.node degree x - point.re) ^ 2)
   let yMoment := Fin.sumFin (fun y : Fin (degree + 1) =>
-    Weights.weight degree ((point.im - box.yLower) * (box.yUpper - box.yLower)⁻¹) y *
+    Basis.weight degree ((point.im - box.yLower) * (box.yUpper - box.yLower)⁻¹) y *
       (box.yLower + (box.yUpper - box.yLower) * Grid.Unit.node degree y - point.im) ^ 2)
   let corner : Canonical := ⟨box.xLower, box.yLower⟩
   have cornerInside : box.Contains corner := ⟨le_rfl, box.x_valid, le_rfl, box.y_valid⟩

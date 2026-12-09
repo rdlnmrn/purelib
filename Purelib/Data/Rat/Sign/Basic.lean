@@ -3,7 +3,7 @@ module
 public import Purelib.Data.Rat.Fraction.Order.Basic
 public import Mathlib.Algebra.Group.Even
 -- Integer-valued public laws retain the original arithmetic parents.
-public import Purelib.Algebra.Ring.Int
+import Purelib.Algebra.Ring.Int
 public import Purelib.Algebra.Group.Negation
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Arithmetic

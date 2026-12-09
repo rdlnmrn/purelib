@@ -7,6 +7,7 @@ import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Data.List.Append
 import Purelib.Data.List.Reverse
+import Purelib.LinearAlgebra.SpectralFlow.Clusters.MonicShape
 
 /-! Deflation at an original tracked determinant event. -/
 

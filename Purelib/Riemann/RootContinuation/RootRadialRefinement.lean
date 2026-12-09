@@ -14,6 +14,7 @@ import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
 import Purelib.Integration.Path.Dyadic.RadialTriangles
 public import Purelib.Riemann.RootContinuation.RootRadialGeometry
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 public section
@@ -24,7 +25,7 @@ namespace Purelib.Riemann.RootContinuation.RootRadialRefinement
 
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Integration.Path.Dyadic.RadialTriangles (Parameters unitBox triangles_inside)
 open Purelib.Riemann.RootContinuation.RootRadialGeometry (point domain point_inside point_distance
   triangles_nonnegative)

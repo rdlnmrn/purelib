@@ -14,7 +14,7 @@ public import Mathlib.Order.Basic
 public import Mathlib.Tactic.NormNum.Result
 
 meta import Purelib.Elab.ConstructiveInjectivity
-public import Purelib.Data.List.Membership
+import Purelib.Data.List.Membership
 
 open Purelib.Data.GaussianInt.Division
 

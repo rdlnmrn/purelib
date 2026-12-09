@@ -13,7 +13,7 @@ import Purelib.Data.List.OfFn.Nodup
 import Purelib.Topology.Polygon.Stokes.Relabeling
 import Purelib.Tactic.Ring
 import Purelib.Data.List.Permutation
-import Purelib.Integration.Energy.AffineTriangle
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Zero-face original boundary occurrences
 
@@ -36,7 +36,7 @@ open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Topology.Mesh (CoordinateTriangulation)
 open Purelib.Topology.Polygon
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea coordinateTriangleArea_cyclic)
 
 /-- Test the coordinate area of the original face incident to this side. -/
 @[expose] def zeroFaceSide {faces : List CoordinateTriangle} (side : IndexedSide faces) : Bool :=
@@ -159,7 +159,7 @@ theorem FilteredIncidence.zeroFaceSides_area_zero {box : Box} {original : Coordi
     CoordinateBoundary.edgeSum (CoordinateTriangulation.vertexAt
       (CoordinateTriangulation.triangleVertices (boxLineSequence box original).leaves))
       ((work.faceSides.filter zeroFaceSide).map (edge cornerIndex)) = 0 := by
-  have reorder := Stokes.EdgeReordering.ofPermutation
+  have reorder := Stokes.EdgeReordering.ofPerm
     (Permutation.map (edge cornerIndex) work.zeroEnumeratedSides_perm_faceSides)
   rw [← CoordinateBoundary.edgeSum_reordering _ reorder]
   unfold FilteredIncidence.enumeratedSides
@@ -280,7 +280,7 @@ theorem FilteredIncidence.zero_boundary_exposed_mixed_area {box : Box} {original
       (CoordinateTriangulation.triangleVertices (boxLineSequence box original).leaves))
       (work.mixedZeroSeamSides.map (edge cornerIndex)) = 0 := by
   have zero := work.zeroFaceSides_area_zero
-  have reorder := Stokes.EdgeReordering.ofPermutation
+  have reorder := Stokes.EdgeReordering.ofPerm
     (Permutation.map (edge cornerIndex) work.zeroFaceSides_perm_incidence)
   rw [CoordinateBoundary.edgeSum_reordering _ reorder, work.incidenceSides_eq, work.internalSides_eq,
     Filter.filter_append, Filter.filter_append, Map.map_append, Map.map_append,
@@ -335,7 +335,7 @@ private theorem zero_face_endpoint {box : Box} {original : CoordinateTriangle}
     (work : FilteredIncidence box original)
     (reading : Fin (CoordinateTriangulation.triangleVertices (boxLineSequence box original).leaves).length → Rational) :
     endpointSum reading ((work.faceSides.filter zeroFaceSide).map (edge cornerIndex)) = 0 := by
-  have reorder := Stokes.EdgeReordering.ofPermutation
+  have reorder := Stokes.EdgeReordering.ofPerm
     (Permutation.map (edge cornerIndex) work.zeroEnumeratedSides_perm_faceSides)
   rw [← endpointSum_perm reading reorder]
   unfold FilteredIncidence.enumeratedSides
@@ -460,7 +460,7 @@ theorem FilteredIncidence.zero_boundary_exposed_mixed_endpoint {box : Box} {orig
     endpointSum reading (work.zeroExposedSides.map (edge cornerIndex)) +
     endpointSum reading (work.mixedZeroSeamSides.map (edge cornerIndex)) = 0 := by
   have zero := zero_face_endpoint work reading
-  have reorder := Stokes.EdgeReordering.ofPermutation
+  have reorder := Stokes.EdgeReordering.ofPerm
     (Permutation.map (edge cornerIndex) work.zeroFaceSides_perm_incidence)
   rw [endpointSum_perm reading reorder, work.incidenceSides_eq, work.internalSides_eq,
     Filter.filter_append, Filter.filter_append, Map.map_append, Map.map_append,
@@ -628,8 +628,8 @@ theorem zeroArea_cyclic_supportedScalarCut {faces : List CoordinateTriangle}
             sideDistance box boundary c = 0) from fun h => hb h.1),
           ite_eq_left (show sideDistance box boundary c = 0 ∧
             sideDistance box boundary a = 0 from ⟨hc, ha⟩)]
-        have rotated := (Purelib.Integration.Energy.AffineTriangle.coordinateTriangleArea_cyclic b c a).trans
-          ((Purelib.Integration.Energy.AffineTriangle.coordinateTriangleArea_cyclic a b c).trans zero)
+        have rotated := (coordinateTriangleArea_cyclic b c a).trans
+          ((coordinateTriangleArea_cyclic a b c).trans zero)
         have same := zeroArea_supported_scalar_eq box boundary c a b rotated hc ha hb
         rw [same]
         ring1
@@ -648,7 +648,7 @@ theorem zeroArea_cyclic_supportedScalarCut {faces : List CoordinateTriangle}
             sideDistance box boundary c = 0 from ⟨hb, hc⟩),
           ite_eq_right (show ¬ (sideDistance box boundary c = 0 ∧
             sideDistance box boundary a = 0) from fun h => ha h.2)]
-        have rotated := (Purelib.Integration.Energy.AffineTriangle.coordinateTriangleArea_cyclic a b c).trans zero
+        have rotated := (coordinateTriangleArea_cyclic a b c).trans zero
         have same := zeroArea_supported_scalar_eq box boundary b c a rotated hb hc ha
         rw [same]
         ring1

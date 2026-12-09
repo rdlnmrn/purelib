@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Filter
 import Purelib.Data.List.Map
-public import Purelib.Data.List.Membership
+import Purelib.Data.List.Membership
 import Purelib.Data.Vector.Basic
 import Purelib.Topology.Chain.PathBoundary
 

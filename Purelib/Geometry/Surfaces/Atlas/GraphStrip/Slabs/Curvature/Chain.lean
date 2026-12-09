@@ -46,11 +46,11 @@ def compareChainArea (slabs : Slabs strip cuts) {horizontal vertical : Nat → S
     (parentSamples : ∀ stage, parent.geometric.sample stage = (parentFamily stage).integral)
     (childSamples : ∀ cell stage, (children cell).geometric.sample stage = (childFamily cell stage).integral) :
     (fold : Sum.ObservedFold (fun cell => (children cell).output) (fun cell => (children cell).geometric) slabs.word) ×
-      NamedEquivalent fold.1.name parent.output.name := by
+      NamedEquivalent fold.value.name parent.output.name := by
   let fold := Sum.observedFold (fun cell => (children cell).output) (fun cell => (children cell).geometric)
     (fun cell => output_equivalent_geometric (children cell)) slabs.word
-  have samples (stage : Nat) : parent.geometric.sample stage = fold.2.1.sample stage := by
-    rw [parentSamples, fold.2.2.property.2, Sum.geometricList_sample, Map.map_map, word, OfFn.Basic.map_ofFn]
+  have samples (stage : Nat) : parent.geometric.sample stage = fold.geometric.sample stage := by
+    rw [parentSamples, fold.geometric_eq, Sum.geometricList_sample, Map.map_map, word, OfFn.Basic.map_ofFn]
     change _ = gaussianSum (List.ofFn fun cell => (children cell).geometric.sample stage)
     have same := OfFn.Basic.ofFn_congr (fun cell => childSamples cell stage)
     rw [same]
@@ -58,10 +58,10 @@ def compareChainArea (slabs : Slabs strip cuts) {horizontal vertical : Nat → S
       (fun cell => (slabs.stripAt cell).box) (fun _ => rfl) (fun _ => rfl)
       (fun _ => rfl) (fun _ => rfl) (fun cell => childFamily cell stage)
   let equivalent : NamedEquivalent (PeriodMatrix.geometricNamed parent.geometric).name
-      (PeriodMatrix.geometricNamed fold.2.1).name :=
+      (PeriodMatrix.geometricNamed fold.geometric).name :=
     Sequence.Name.Equivalence.approximationEquivalent_toNamed
       (Sequence.Equivalence.approximationEquivalentOfSamplesEq
-        parent.geometric.toApproximation fold.2.1.toApproximation samples)
-  exact ⟨fold, fold.2.2.val.trans (equivalent.symm.trans (output_equivalent_geometric parent).symm)⟩
+        parent.geometric.toApproximation fold.geometric.toApproximation samples)
+  exact ⟨fold, fold.relation.trans (equivalent.symm.trans (output_equivalent_geometric parent).symm)⟩
 
 end Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs

@@ -72,164 +72,164 @@ namespace FaceInputs
 @[expose] def curvature (input : FaceInputs parameter) :
     Metric.Curvature.Expressions input.connectionExpressions :=
   match input with
-  | .inl retained => retained.curvature
-  | .inr retained => retained.curvature
+  | .inl retained => retained.physicalMetric.curvature
+  | .inr retained => retained.physicalMetric.curvature
 
 /-- The same original scaled face-connection cache. -/
 @[expose] def scaled (input : FaceInputs parameter) :
     Scaled input.curvature input.factor :=
   match input with
-  | .inl retained => retained.scaled
-  | .inr retained => retained.scaled
+  | .inl retained => retained.physicalMetric.scaled
+  | .inr retained => retained.physicalMetric.scaled
 
 /-- The original finite number of cells in this same face source bank. -/
 @[expose] def cellCount (input : FaceInputs parameter) :
     Nat :=
   match input with
-  | .inl retained => retained.cellCount
-  | .inr retained => retained.cellCount
+  | .inl retained => retained.filling.cellCount
+  | .inr retained => retained.filling.cellCount
 
 /-- The original per-cell native metric owners. -/
 @[expose] def cellMetrics (input : FaceInputs parameter) :
     Fin input.cellCount → Metric.Field :=
   match input with
-  | .inl retained => retained.cellMetrics
-  | .inr retained => retained.cellMetrics
+  | .inl retained => fun cell => (retained.filling.cells cell).metric.metric
+  | .inr retained => fun cell => (retained.filling.cells cell).metric.metric
 
 /-- The original per-cell native metric first banks. -/
 @[expose] def cellPartials (input : FaceInputs parameter) :
     ∀ cell, Metric.Field.Expressions (input.cellMetrics cell) :=
   match input with
-  | .inl retained => retained.cellPartials
-  | .inr retained => retained.cellPartials
+  | .inl retained => fun cell => (retained.filling.cells cell).metric.partials
+  | .inr retained => fun cell => (retained.filling.cells cell).metric.partials
 
 /-- The retained original per-cell connection-expression chains. -/
 @[expose] def cellConnections (input : FaceInputs parameter) :
     ∀ cell, Metric.Connection.Expressions (input.cellMetrics cell) (input.cellPartials cell) :=
   match input with
-  | .inl retained => retained.cellConnections
-  | .inr retained => retained.cellConnections
+  | .inl retained => fun cell => (retained.filling.cells cell).metric.connection
+  | .inr retained => fun cell => (retained.filling.cells cell).metric.connection
 
 /-- The retained original per-cell curvature-expression chains. -/
 @[expose] def cellCurvatures (input : FaceInputs parameter) :
     ∀ cell, Metric.Curvature.Expressions (input.cellConnections cell) :=
   match input with
-  | .inl retained => retained.cellCurvatures
-  | .inr retained => retained.cellCurvatures
+  | .inl retained => fun cell => (retained.filling.cells cell).metric.curvature
+  | .inr retained => fun cell => (retained.filling.cells cell).metric.curvature
 
 /-- The independent original quadratic parameter of every actual cell. -/
 @[expose] def cellParameters (input : FaceInputs parameter) :
     Fin input.cellCount → Rational :=
   match input with
-  | .inl retained => retained.cellParameters
-  | .inr retained => retained.cellParameters
+  | .inl retained => fun cell => (retained.filling.cells cell).metric.parameter
+  | .inr retained => fun cell => (retained.filling.cells cell).metric.parameter
 
 /-- The retained original per-cell determinant-density expressions. -/
 @[expose] def cellDensities (input : FaceInputs parameter) :
     Fin input.cellCount → RationalFunction 2 :=
   match input with
-  | .inl retained => retained.cellDensities
-  | .inr retained => retained.cellDensities
+  | .inl retained => fun cell => (retained.filling.cells cell).metric.density
+  | .inr retained => fun cell => (retained.filling.cells cell).metric.density
 
 /-- The original per-cell determinant factorizations. -/
 theorem cellFactors (input : FaceInputs parameter) :
     ∀ cell, DeterminantFactor.Factorization
       (input.cellMetrics cell) (input.cellParameters cell) (input.cellDensities cell) :=
   match input with
-  | .inl retained => retained.cellFactors
-  | .inr retained => retained.cellFactors
+  | .inl retained => fun cell => (retained.filling.cells cell).metric.factor
+  | .inr retained => fun cell => (retained.filling.cells cell).metric.factor
 
 /-- The same original scaled per-cell curvature caches. -/
 @[expose] def cellScaled (input : FaceInputs parameter) :
     ∀ cell, Scaled (input.cellCurvatures cell) (input.cellFactors cell) :=
   match input with
-  | .inl retained => retained.cellScaled
-  | .inr retained => retained.cellScaled
+  | .inl retained => fun cell => (retained.filling.cells cell).metric.scaled
+  | .inr retained => fun cell => (retained.filling.cells cell).metric.scaled
 
 /-- The original cell parameter boxes. -/
 @[expose] def boxes (input : FaceInputs parameter) :
     Fin input.cellCount → Box :=
   match input with
-  | .inl retained => retained.boxes
-  | .inr retained => retained.boxes
+  | .inl retained => fun cell => (retained.filling.cells cell).geometry.box
+  | .inr retained => fun cell => (retained.filling.cells cell).geometry.box
 
 /-- The original horizontal polynomial family columns. -/
 @[expose] def horizontal (input : FaceInputs parameter) :
     Fin input.cellCount → Nat → Sparse Rational 2 :=
   match input with
-  | .inl retained => retained.horizontal
-  | .inr retained => retained.horizontal
+  | .inl retained => fun cell => (retained.filling.cells cell).geometry.horizontal
+  | .inr retained => fun cell => (retained.filling.cells cell).geometry.horizontal
 
 /-- The original vertical polynomial family columns. -/
 @[expose] def vertical (input : FaceInputs parameter) :
     Fin input.cellCount → Nat → Sparse Rational 2 :=
   match input with
-  | .inl retained => retained.vertical
-  | .inr retained => retained.vertical
+  | .inl retained => fun cell => (retained.filling.cells cell).geometry.vertical
+  | .inr retained => fun cell => (retained.filling.cells cell).geometry.vertical
 
 /-- The original native region-map parents. -/
 @[expose] def regions (input : FaceInputs parameter) :
     Fin input.cellCount → RationalMap :=
   match input with
-  | .inl retained => retained.regions
-  | .inr retained => retained.regions
+  | .inl retained => fun cell => (retained.filling.cells cell).geometry.region
+  | .inr retained => fun cell => (retained.filling.cells cell).geometry.region
 
 /-- The original first and second banks of those same region maps. -/
 @[expose] def regionPartials (input : FaceInputs parameter) :
     ∀ cell, RationalMap.Expressions (input.regions cell) :=
   match input with
-  | .inl retained => retained.regionPartials
-  | .inr retained => retained.regionPartials
+  | .inl retained => fun cell => (retained.filling.cells cell).geometry.regionPartials
+  | .inr retained => fun cell => (retained.filling.cells cell).geometry.regionPartials
 
 /-- The exact original polynomial-boundary integral families. -/
 @[expose] def families (input : FaceInputs parameter) :
     ∀ cell, Family (box := input.boxes cell) (input.horizontal cell) (input.vertical cell) :=
   match input with
-  | .inl retained => retained.families
-  | .inr retained => retained.families
+  | .inl retained => fun cell => (retained.filling.cells cell).geometry.family
+  | .inr retained => fun cell => (retained.filling.cells cell).geometry.family
 
 /-- The original paid area residual scales. -/
 @[expose] def areaScales (input : FaceInputs parameter) :
     Fin input.cellCount → Rational :=
   match input with
-  | .inl retained => retained.areaScales
-  | .inr retained => retained.areaScales
+  | .inl retained => fun cell => (retained.filling.cells cell).geometry.areaScale
+  | .inr retained => fun cell => (retained.filling.cells cell).geometry.areaScale
 
 /-- The exact original cached area programmes. -/
 @[expose] def areaPrograms (input : FaceInputs parameter) :
     VectorData CachedProgram input.cellCount :=
   match input with
-  | .inl retained => retained.areaPrograms
-  | .inr retained => retained.areaPrograms
+  | .inl retained => retained.filling.sources.areaPrograms
+  | .inr retained => retained.filling.sources.areaPrograms
 
 /-- The original four-side source programme banks. -/
 @[expose] def sidePrograms (input : FaceInputs parameter) :
     VectorData (VectorData RefinementProgram 4) input.cellCount :=
   match input with
-  | .inl retained => retained.sidePrograms
-  | .inr retained => retained.sidePrograms
+  | .inl retained => retained.filling.sources.sidePrograms
+  | .inr retained => retained.filling.sources.sidePrograms
 
 /-- The same original typed mapped-curvature source bank. -/
 @[expose] def curvatureSources (input : FaceInputs parameter) :
     Scaled.Sources input.cellScaled input.boxes input.horizontal input.vertical input.regions
       input.regionPartials input.families input.areaScales input.areaPrograms input.sidePrograms :=
   match input with
-  | .inl retained => retained.curvatureSources
-  | .inr retained => retained.curvatureSources
+  | .inl retained => retained.filling.sources.curvatureSources
+  | .inr retained => retained.filling.sources.curvatureSources
 
 /-- The original ordered active cell word, including repeated occurrences. -/
 @[expose] def cellWord (input : FaceInputs parameter) :
     List (Fin input.cellCount) :=
   match input with
-  | .inl retained => retained.cellWord
-  | .inr retained => retained.cellWord
+  | .inl retained => retained.filling.mesh.cellWord
+  | .inr retained => retained.filling.mesh.cellWord
 
 /-- The complete original signed area/source whole comparison. -/
 @[expose] def area (input : FaceInputs parameter) :
     Family.SourceComparison.SumComparison input.curvatureSources.bank input.cellWord :=
   match input with
-  | .inl retained => retained.area
-  | .inr retained => retained.area
+  | .inl retained => retained.filling.mesh.area
+  | .inr retained => retained.filling.mesh.area
 
 /-- The original physical curvature head is the negative of its retained signed area whole.
 
@@ -240,8 +240,8 @@ comparison, without deriving the sign from an Euler or period conclusion.
 theorem curvature_area (input : FaceInputs parameter) :
     input.curvatureHead = CoherentNamed.neg input.area.area := by
   cases input with
-  | inl retained => exact retained.positiveOriginal
-  | inr retained => exact retained.positiveOriginal
+  | inl retained => exact retained.cornerExcess.positiveOriginal
+  | inr retained => exact retained.cornerExcess.positiveOriginal
 
 /-- The original own-period curvature quotient pays the negative signed physical area whole.
 
@@ -543,10 +543,10 @@ theorem chart_integrates (faces : (face : Fin faceCount) → FaceInputs (paramet
     (views : ∀ face, (faces face).ChartArea) (areas : ChartSources faces views)
     (face : Fin faceCount) (cell : Fin (faces face).cellCount) :
     Family.Integrates ((faces face).families cell)
-      (fun point => -((views face).orientation cell) *
-        ((views face).physicalScaled cell).curvatureCoefficient.eval
-          (Point.environment (((views face).composites cell).eval ⟨point.re, point.im⟩)) *
-        ((views face).compositeExpressions cell).determinant.eval
+      (fun point => -((views face).cells cell).orientation.sign *
+        ((views face).cells cell).physical.scaled.curvatureCoefficient.eval
+          (Point.environment (((views face).cells cell).composite.map.eval ⟨point.re, point.im⟩)) *
+        ((views face).cells cell).composite.expressions.determinant.eval
           (fun component => if component.val = 0 then point.re else point.im))
       ((faces face).areaScales cell) ((faces face).areaPrograms.get cell) :=
   (views face).integrates_ofSources (areas.get face).val cell
@@ -566,10 +566,10 @@ theorem chart_tagged_output_center_error_sq_le
     let depth := Family.Integrates.requestDepth ((faces face).areaScales cell) radius
     let model := Sparse.sub (Sparse.derivative 0 ((faces face).vertical cell depth))
       (Sparse.derivative 1 ((faces face).horizontal cell depth))
-    let source := fun point : Canonical => -((views face).orientation cell) *
-      ((views face).physicalScaled cell).curvatureCoefficient.eval
-        (Point.environment (((views face).composites cell).eval ⟨point.re, point.im⟩)) *
-      ((views face).compositeExpressions cell).determinant.eval
+    let source := fun point : Canonical => -((views face).cells cell).orientation.sign *
+      ((views face).cells cell).physical.scaled.curvatureCoefficient.eval
+        (Point.environment (((views face).cells cell).composite.map.eval ⟨point.re, point.im⟩)) *
+      ((views face).cells cell).composite.expressions.determinant.eval
         (fun component => if component.val = 0 then point.re else point.im)
     let observation := (Family.Integrates.requestMesh ((faces face).boxes cell) model radius).observe source
     let prepared := program.prepare ⟨depth, target, targetPositive⟩
@@ -597,10 +597,10 @@ theorem chart_tagged_output_request
     let depth := Family.Integrates.requestDepth ((faces face).areaScales cell) radius
     let model := Sparse.sub (Sparse.derivative 0 ((faces face).vertical cell depth))
       (Sparse.derivative 1 ((faces face).horizontal cell depth))
-    let source := fun point : Canonical => -((views face).orientation cell) *
-      ((views face).physicalScaled cell).curvatureCoefficient.eval
-        (Point.environment (((views face).composites cell).eval ⟨point.re, point.im⟩)) *
-      ((views face).compositeExpressions cell).determinant.eval
+    let source := fun point : Canonical => -((views face).cells cell).orientation.sign *
+      ((views face).cells cell).physical.scaled.curvatureCoefficient.eval
+        (Point.environment (((views face).cells cell).composite.map.eval ⟨point.re, point.im⟩)) *
+      ((views face).cells cell).composite.expressions.determinant.eval
         (fun component => if component.val = 0 then point.re else point.im)
     let observation := (Family.Integrates.requestMesh ((faces face).boxes cell) model radius).observe source
     let refined := program.output.name.process.refine state outputTarget
@@ -613,10 +613,10 @@ theorem chart_tagged_output_request
 /-- The signed physical source of an original chart-cell occurrence. -/
 @[expose] def chartTaggedSource (faces : (face : Fin faceCount) → FaceInputs (parameters face))
     (views : ∀ face, (faces face).ChartArea) (cell : AreaCell faces) : Canonical → Rational :=
-  fun point => -((views cell.1).orientation cell.2) *
-    ((views cell.1).physicalScaled cell.2).curvatureCoefficient.eval
-      (Point.environment (((views cell.1).composites cell.2).eval ⟨point.re, point.im⟩)) *
-    ((views cell.1).compositeExpressions cell.2).determinant.eval
+  fun point => -((views cell.1).cells cell.2).orientation.sign *
+    ((views cell.1).cells cell.2).physical.scaled.curvatureCoefficient.eval
+      (Point.environment (((views cell.1).cells cell.2).composite.map.eval ⟨point.re, point.im⟩)) *
+    ((views cell.1).cells cell.2).composite.expressions.determinant.eval
       (fun component => if component.val = 0 then point.re else point.im)
 
 /-- Select the actual original chart-cell mesh for a positive output request. -/
@@ -1272,7 +1272,7 @@ theorem faceChartCompareOfTotal_paid (faces : (face : Fin faceCount) → FaceInp
 /-- Read the retained physical composite map for the same original face and native cell label. -/
 @[expose] def chartAreaMap (faces : (face : Fin faceCount) → FaceInputs (parameters face))
     (views : ∀ face, (faces face).ChartArea) (cell : AreaCell faces) : RationalMap :=
-  (views cell.1).composites cell.2
+  ((views cell.1).cells cell.2).composite.map
 
 /-- A selected physical composite preimage reads the same original model residual in its genuine chart coordinate.
 
@@ -1295,9 +1295,10 @@ theorem chart_preimage_residual {Ambient : Type*}
       (areaWord faces) face ambient) (depth : Nat) :
     let cell := saved.1
     let point := saved.2.val
-    (-((views cell.1).orientation cell.2) * ((views cell.1).physicalScaled cell.2).curvatureCoefficient.eval
-        (Point.environment (coordinates cell.1 ambient)) *
-        ((views cell.1).compositeExpressions cell.2).determinant.eval (Point.environment point) -
+    (-((views cell.1).cells cell.2).orientation.sign *
+        ((views cell.1).cells cell.2).physical.scaled.curvatureCoefficient.eval
+          (Point.environment (coordinates cell.1 ambient)) *
+        ((views cell.1).cells cell.2).composite.expressions.determinant.eval (Point.environment point) -
       (Sparse.sub (Sparse.derivative 0 ((faces cell.1).vertical cell.2 depth))
         (Sparse.derivative 1 ((faces cell.1).horizontal cell.2 depth))).eval (Point.environment point)) ^ 2 ≤
       quarterRadius ((faces cell.1).areaScales cell.2) depth := by
@@ -1311,10 +1312,10 @@ theorem chart_preimage_residual {Ambient : Type*}
     ((charts cell.1).coordinates_position _ inside).symm.trans (congrArg (coordinates cell.1) image)
   have paid := (chart_integrates faces views areas cell.1 cell.2).residual depth
     (⟨point.x, point.y⟩ : Canonical) saved.2.property.2.2.1
-  change (-((views cell.1).orientation cell.2) *
-    ((views cell.1).physicalScaled cell.2).curvatureCoefficient.eval
+  change (-((views cell.1).cells cell.2).orientation.sign *
+    ((views cell.1).cells cell.2).physical.scaled.curvatureCoefficient.eval
       (Point.environment ((chartAreaMap faces views cell).eval point)) *
-      ((views cell.1).compositeExpressions cell.2).determinant.eval (Point.environment point) -
+      ((views cell.1).cells cell.2).composite.expressions.determinant.eval (Point.environment point) -
     (Sparse.sub (Sparse.derivative 0 ((faces cell.1).vertical cell.2 depth))
       (Sparse.derivative 1 ((faces cell.1).horizontal cell.2 depth))).eval (Point.environment point)) ^ 2 ≤ _ at paid
   rewrite [actual] at paid
@@ -1334,10 +1335,10 @@ def chart_reference_sameBox (faces : (face : Fin faceCount) → FaceInputs (para
     (referenceFamily : Family (box := (faces face).boxes cell) referenceHorizontal referenceVertical)
     (referenceScale : Rational) (referenceProgram : CachedProgram)
     (reference : Family.Integrates referenceFamily
-      (fun point => -((views face).orientation cell) *
-        ((views face).physicalScaled cell).curvatureCoefficient.eval
-          (Point.environment (((views face).composites cell).eval ⟨point.re, point.im⟩)) *
-        ((views face).compositeExpressions cell).determinant.eval
+      (fun point => -((views face).cells cell).orientation.sign *
+        ((views face).cells cell).physical.scaled.curvatureCoefficient.eval
+          (Point.environment (((views face).cells cell).composite.map.eval ⟨point.re, point.im⟩)) *
+        ((views face).cells cell).composite.expressions.determinant.eval
           (fun component => if component.val = 0 then point.re else point.im)) referenceScale referenceProgram)
     (referenceOutput : CoherentNamed) (nativeView referenceView : GeometricApproximation)
     (referenceOriginal : referenceOutput = referenceProgram.output)
@@ -1347,14 +1348,14 @@ def chart_reference_sameBox (faces : (face : Fin faceCount) → FaceInputs (para
     (referenceCompared : NamedEquivalent referenceOutput.name referenceView.toApproximation.toNamed)
     (nativeComparedOriginal : nativeCompared =
       ((faces face).areaPrograms.get cell).output_equivalent_geometric_ofObservations
-      ((areas.get face).val.bank.get cell).1 nativeView
+      ((areas.get face).val.bank.get cell).area nativeView
       (Family.SourceComparison.area_eq ((areas.get face).val.bank.get cell)) nativeViewOriginal)
     (referenceComparedOriginal : referenceCompared = referenceProgram.output_equivalent_geometric_ofObservations
       referenceOutput referenceView referenceOriginal referenceViewOriginal) :
     NamedEquivalent ((faces face).areaPrograms.get cell).output.name referenceOutput.name := by
   let kept := (areas.get face).val.bank.get cell
   have compared := (chart_integrates faces views areas face cell).output_equivalent_ofObservations reference
-    kept.1 referenceOutput nativeView referenceView (Family.SourceComparison.area_eq kept) referenceOriginal
+    kept.area referenceOutput nativeView referenceView (Family.SourceComparison.area_eq kept) referenceOriginal
     nativeViewOriginal referenceViewOriginal nativeCompared referenceCompared nativeComparedOriginal
     referenceComparedOriginal
   exact Eq.ndrec (motive := fun head : CoherentNamed => NamedEquivalent head.name referenceOutput.name)
@@ -1399,21 +1400,23 @@ universe u v
 /-- The original finite mesh vertex count of either retained physical face route. -/
 @[expose] def vertexCount (input : FaceInputs parameter) : Nat :=
   match input with
-  | .inl retained => retained.vertexCount
-  | .inr retained => retained.vertexCount
+  | .inl retained => retained.filling.mesh.vertexCount
+  | .inr retained => retained.filling.mesh.vertexCount
 
 /-- The same original mesh-cell vector, with its original vertex and cell indices. -/
 @[expose] def meshCells (input : FaceInputs parameter) :
     VectorData (IndexedQuadrilateral input.vertexCount) input.cellCount :=
   match input with
-  | .inl retained => retained.meshCells
-  | .inr retained => retained.meshCells
+  | .inl retained => retained.filling.mesh.meshCells
+  | .inr retained => retained.filling.mesh.meshCells
 
 /-- Read the original walk's ordered side occurrences followed by its retained collapsed sides. -/
 @[expose] def boundaryOccurrences (input : FaceInputs parameter) : List (Fin input.cellCount × Fin 4) :=
   match input with
-  | .inl retained => retained.walk.readSteps retained.active ++ retained.collapsed
-  | .inr retained => retained.walk.readSteps retained.active ++ retained.collapsed
+  | .inl retained =>
+      retained.filling.walk.walk.readSteps retained.filling.walk.active ++ retained.filling.incidence.collapsed
+  | .inr retained =>
+      retained.filling.walk.walk.readSteps retained.filling.walk.active ++ retained.filling.incidence.collapsed
 
 /-- The physical face has one original cell-side occurrence at every coarse side. -/
 @[expose] def SingletonSides (input : FaceInputs parameter) : Prop :=
@@ -1425,15 +1428,15 @@ universe u v
 @[expose] def activeBoundarySides (input : FaceInputs parameter) (position : Fin 3) :
     List (Fin input.cellCount × Fin 4) :=
   match input with
-  | .inl retained => [retained.labels position]
+  | .inl retained => [retained.alignment.labels position]
   | .inr retained => retained.boundarySides position
 
 /-- Read the original cell side when the coarse side has exactly one retained occurrence. -/
 @[expose] def activeBoundaryLabel (input : FaceInputs parameter) : input.SingletonSides → Fin 3 →
     Fin input.cellCount × Fin 4 :=
   match input with
-  | .inl retained => fun _ => retained.labels
-  | .inr (kind := .singleton) retained => fun _ => retained.labels
+  | .inl retained => fun _ => retained.alignment.labels
+  | .inr (kind := .singleton) retained => fun _ => retained.alignment.labels
   | .inr (kind := .grouped) _ => fun impossible => nomatch impossible
 
 /-- The original group of a singleton face reads its unique original cell-side occurrence. -/
@@ -1448,8 +1451,8 @@ theorem activeBoundarySides_singleton (input : FaceInputs parameter) (single : i
 /-- Read the distinct original list of physically collapsed boundary occurrences. -/
 @[expose] def collapsedBoundary (input : FaceInputs parameter) : List (Fin input.cellCount × Fin 4) :=
   match input with
-  | .inl retained => retained.collapsed
-  | .inr retained => retained.collapsed
+  | .inl retained => retained.filling.incidence.collapsed
+  | .inr retained => retained.filling.incidence.collapsed
 
 /-- The original face word enumerates its three directed groups in corner order and keeps the collapsed tail. -/
 theorem boundaryOccurrences_eq (input : FaceInputs parameter) :
@@ -1462,45 +1465,46 @@ theorem boundaryOccurrences_eq (input : FaceInputs parameter) :
     rfl
   cases input with
   | inl retained =>
-      exact congrArg (fun word => word ++ retained.collapsed)
-        (retained.walkOriginal.trans (singleton retained.labels).symm)
+      exact congrArg (fun word => word ++ retained.filling.incidence.collapsed)
+        (retained.alignment.walkOriginal.trans (singleton retained.alignment.labels).symm)
   | inr retained =>
       rename_i kind
       cases kind with
       | singleton =>
-          exact congrArg (fun word => word ++ retained.collapsed)
-            (retained.walkOriginal.trans (singleton retained.labels).symm)
+          exact congrArg (fun word => word ++ retained.filling.incidence.collapsed)
+            (retained.walkOriginal.trans (singleton retained.alignment.labels).symm)
       | grouped =>
-          exact congrArg (fun word => word ++ retained.collapsed) retained.walkReadback
+          exact congrArg (fun word => word ++ retained.filling.incidence.collapsed)
+            retained.alignment.walkReadback
 
 /-- Read the original ordered internal side pairs of either retained physical face. -/
 @[expose] def seamPairs (input : FaceInputs parameter) :
     List ((Fin input.cellCount × Fin 4) × (Fin input.cellCount × Fin 4)) :=
   match input with
-  | .inl retained => retained.pairs
-  | .inr retained => retained.pairs
+  | .inl retained => retained.filling.incidence.pairs
+  | .inr retained => retained.filling.incidence.pairs
 
 /-- The original mesh occurrences split into the original boundary word and internal side pairs. -/
 theorem boundary_incidence (input : FaceInputs parameter) :
     List.Perm (occurrences input.meshCells input.cellWord)
       (input.boundaryOccurrences ++ input.seamPairs.flatMap (fun pair => [pair.1, pair.2])) := by
   cases input with
-  | inl retained => exact retained.incidence
-  | inr retained => exact retained.incidence
+  | inl retained => exact retained.filling.incidence.incidence
+  | inr retained => exact retained.filling.incidence.incidence
 
 /-- The original native curve bank of either retained physical face. -/
 @[expose] def cellCurves (input : FaceInputs parameter) :
     VectorData (VectorData RationalCurve 4) input.cellCount :=
   match input with
-  | .inl retained => retained.cellCurves
-  | .inr retained => retained.cellCurves
+  | .inl retained => retained.filling.mesh.cellCurves
+  | .inr retained => retained.filling.mesh.cellCurves
 
 /-- The original native differentials retain the same cell-curve owners. -/
 @[expose] def cellDifferentials (input : FaceInputs parameter) :
     Family.SourceComparison.Differentials input.cellCurves :=
   match input with
-  | .inl retained => retained.cellDifferentials
-  | .inr retained => retained.cellDifferentials
+  | .inl retained => retained.filling.mesh.cellDifferentials
+  | .inr retained => retained.filling.mesh.cellDifferentials
 
 /-- The original singleton label identifies the physical side with its actual cell point and signed first jet. -/
 theorem activeBoundaryLabel_geometry (input : FaceInputs parameter) (single : input.SingletonSides) (position : Fin 3)
@@ -1509,10 +1513,13 @@ theorem activeBoundaryLabel_geometry (input : FaceInputs parameter) (single : in
     (input.sideCurves position).point time = ((input.cellCurves.get label.1).get label.2).point time ∧
       (input.sideData position).tangent time = ((input.cellDifferentials.get label.1).get label.2).tangent time := by
   cases input with
-  | inl retained => exact ⟨retained.cellPoint position time lower upper, retained.cellTangent position time lower upper⟩
+  | inl retained =>
+      exact ⟨retained.alignment.cellPoint position time lower upper,
+        retained.alignment.cellTangent position time lower upper⟩
   | inr retained =>
       cases single
-      exact ⟨retained.cellPoint position time lower upper, retained.cellTangent position time lower upper⟩
+      exact ⟨retained.alignment.cellPoint position time lower upper,
+        retained.alignment.cellTangent position time lower upper⟩
 
 /-- Every retained internal pair has the original native reversed curve and tangent.
 
@@ -1522,8 +1529,8 @@ theorem seam_opposite (input : FaceInputs parameter) :
     ∀ pair ∈ input.seamPairs,
       Family.SourceComparison.Opposite input.meshCells input.cellCurves input.cellDifferentials pair := by
   cases input with
-  | inl retained => exact retained.seamOpposite
-  | inr retained => exact retained.seamOpposite
+  | inl retained => exact retained.filling.incidence.seamOpposite
+  | inr retained => exact retained.filling.incidence.seamOpposite
 
 /-- Genuine sewn boundary refinement compares the original face curvature and an independent reference bank.
 

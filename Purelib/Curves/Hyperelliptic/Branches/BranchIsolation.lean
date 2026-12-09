@@ -1,4 +1,7 @@
 module
+
+import Purelib.Curves.Superelliptic.Basic
+public import Purelib.Curves.Superelliptic.Branches
 meta import Purelib.Elab.ConstructiveInjectivity
 public import Purelib.RootIsolation.FTA.Squarefree.Approximation
 import Purelib.Approximation.Gaussian.Name.Basic
@@ -40,7 +43,6 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Newton.Box.Anchor
 import Purelib.Polynomial.Elimination.Axis.Certificate
 import Purelib.Polynomial.Winding.Box.Basic
-import Purelib.RootIsolation.FTA.Positive.Input
 import Purelib.RootIsolation.FTA.Squarefree.Basic
 import Purelib.RootIsolation.Newton.Band.Basic
 import Purelib.RootIsolation.Roots.CCL.Terminal.Basic
@@ -111,22 +113,25 @@ abbrev PositiveResult (polynomial : CanonicalCoefficients.CoefficientPolynomial)
 /-- Both admitted hyperelliptic degree shapes have positive degree. -/
 theorem degreePositive {genus : Nat}
     (curve : Basic.HyperellipticCurve genus) :
-    0 < curve.polynomial.natDegree := by
-  cases curve.degreeShape with
-  | odd degreeEqual =>
-      rw [degreeEqual]
-      omega0
-  | even degreeEqual =>
-      rw [degreeEqual]
-      omega0
+    0 < curve.polynomial.natDegree :=
+  curve.degree_positive
+
+/-- The original genus-indexed degree shape supplies the same two curve bounds.
+
+Its positive-degree proof is the existing theorem in this owner. The fixed
+two-sheet index supplies the other proposition without changing the retained
+polynomial, squarefree certificate or odd/even degree-shape value.
+-/
+instance curveBounds {genus : Nat} (curve : Basic.HyperellipticCurve genus) :
+    Curves.Superelliptic.Curve.Bounds curve where
+  degreePositive := degreePositive curve
+  sheetsAtLeastTwo := by decide
 
 /-- Automatically run finite squarefree branch isolation on the defining polynomial. -/
 def branchIsolation {genus : Nat}
     (curve : Basic.HyperellipticCurve genus) :
     PositiveResult curve.polynomial :=
-  Build.provePositive
-    { squarefree := curve.squarefree
-      degreePositive := degreePositive curve }
+  curve.branchRoots (degreePositive curve)
 
 /-- Number of displayed finite branch sites in a unified positive-degree isolation result. -/
 def siteCount {polynomial : CanonicalCoefficients.CoefficientPolynomial}

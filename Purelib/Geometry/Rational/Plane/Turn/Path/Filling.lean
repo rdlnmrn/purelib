@@ -224,8 +224,7 @@ theorem opposite_crossings {paths : Paths owner} (comparisons : Comparisons path
     decide
   have reading := (Reversal.ofComparison forward).affine_crossings (backward.cast (opposite index))
     (by decide : (-1 : Rational) ≠ 0) initial terminal
-  erw [Comparison.cast_crossings] at reading
-  exact reading
+  exact (Comparison.cast_crossings backward (opposite index)).symm.trans reading
 
 /-- The original bounded incidence sums the derived local counts and both actual opposite scan caches. -/
 private theorem boundary_crossings_of_faces {paths : Paths owner} (checked : Incidence gluing)
@@ -414,8 +413,7 @@ theorem opposite_turns {paths : Paths owner} (comparisons : Comparisons paths pa
     decide
   have reading := (Reversal.ofComparison forward).affine_turn_eq (backward.cast (opposite index))
     (by decide : (-1 : Rational) ≠ 0) initial terminal
-  erw [Comparison.cast_turn] at reading
-  exact reading
+  exact (Comparison.cast_turn (opposite index) backward).symm.trans reading
 
 /-- The original row-major corner enumeration retains each face's three actual bounded slot occurrences. -/
 private theorem face_occurrences (checked : Incidence gluing) :
@@ -527,8 +525,7 @@ theorem reference_turn_eq_inverse {paths : Paths owner} (comparisons : Compariso
     decide
   have reading := (Reversal.ofComparison (comparison comparisons slot)).affine_turn_eq
     (referenceComparison.cast opposite) (by decide : (-1 : Rational) ≠ 0) initial terminal
-  erw [Comparison.cast_turn] at reading
-  exact reading
+  exact (Comparison.cast_turn opposite referenceComparison).symm.trans reading
 
 /-- The same original outer occurrence partition reads the derived finite boundary cancellation. -/
 private theorem outer_turns_of_boundary {Item : Type} {paths : Paths owner} (positive : 0 < parameter)
@@ -697,10 +694,8 @@ theorem reference_readbacks {paths : Paths owner} (comparisons : Comparisons pat
         decide
       have endpoints := (Reversal.ofComparison original).affine_directions
         (referenceComparison.cast related) initial terminal
-      erw [Comparison.cast_initial_direction, Comparison.cast_terminal_direction] at endpoints
       have cuts := (Reversal.ofComparison original).affine_crossings
         (referenceComparison.cast related) (by decide : (-1 : Rational) ≠ 0) initial terminal
-      erw [Comparison.cast_crossings] at cuts
       have raw := (Reversal.ofComparison original).affine_raw_eq
         (referenceComparison.cast related) (by decide : (-1 : Rational) ≠ 0) initial terminal
       change ((path paths slot).affine 1 (-1) 0 1).doubledWinding =
@@ -710,7 +705,9 @@ theorem reference_readbacks {paths : Paths owner} (comparisons : Comparisons pat
       have reversedRaw := original.reverse_raw_eq
       have negative : (path paths slot).reverse.doubledWinding = -(path paths slot).doubledWinding := by
         omega0
-      exact ⟨endpoints.1, endpoints.2, cuts, raw.trans negative⟩
+      exact ⟨(Comparison.cast_initial_direction referenceComparison related).symm.trans endpoints.1,
+        (Comparison.cast_terminal_direction referenceComparison related).symm.trans endpoints.2,
+        (Comparison.cast_crossings referenceComparison related).symm.trans cuts, raw.trans negative⟩
 
 /-- A retained filling occurrence has the inverse complete turn of its actual signed reference occurrence. -/
 theorem reference_signed_turn {paths : Paths owner} (comparisons : Comparisons paths parameter)

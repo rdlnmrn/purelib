@@ -1,4 +1,6 @@
 module
+import Purelib.Data.Gaussian.Conjugate.Arithmetic
+public import Purelib.Data.Gaussian.Field
 
 public import Purelib.Polynomial.Laurent.Normalization
 public import Purelib.Polynomial.Dense.Gaussian.Conjugate

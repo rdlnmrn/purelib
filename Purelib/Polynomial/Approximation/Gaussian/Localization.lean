@@ -150,19 +150,11 @@ theorem factor_eq_ofResidual (polynomial : CoefficientPolynomial) (degreePositiv
 variable {polynomial : CoefficientPolynomial} {original : GeometricApproximation}
 
 set_option genInjectivity false in
-/-- One actual finite refinement request and its same-sample original multiplicity localization.
-
-The result retains the computed target, returned index and exact original
-sample. Lower and upper index bounds concern the actual finite scan and its
-computed fuel. Localization consumes the same retained factor caches.
--/
-structure Observation (preparation : Preparation polynomial original) (current : Nat) (epsilon : Rational) where
-  /-- The same computed source-residual target for the positive radius request. -/
-  target : Rational
+/-- Specification equalities and scan bounds for one finite residual-localization observation. -/
+structure ObservationLaws (preparation : Preparation polynomial original) (current : Nat)
+    (epsilon target : Rational) (index : Nat) (sample : Canonical) : Prop where
   /-- The target comes from the preparation's actual original factor caches. -/
   target_eq : target = preparation.factors.threshold epsilon
-  /-- The actual index returned by the finite residual-budget scan. -/
-  index : Nat
   /-- The stored index is the actual scan result on the same scale, start and target. -/
   index_eq : index = Search.firstQuarterBelow preparation.residualScale current target
   /-- Refinement preserves the supplied original starting index. -/
@@ -172,16 +164,73 @@ structure Observation (preparation : Preparation polynomial original) (current :
     (Nat.log2 (Data.Rat.Rounding.Floor.ceilNat (preparation.residualScale / target)) + 1)
   /-- The actual returned stage meets the retained original residual-budget stopping condition. -/
   budgetSmall : quarterRadius preparation.residualScale index < target
-  /-- The original displayed sample is stored once at that same finite index. -/
-  sample : Canonical
   /-- The retained point is the reading of the same stored original program at that index. -/
   sample_eq : sample = preparation.source.sample index
   /-- The actual normalized original polynomial reading meets the same computed target. -/
   residualSmall : normSq (polynomial.normalize.eval sample) < target
+
+set_option genInjectivity false in
+/-- One actual finite refinement request and its same-sample original multiplicity localization.
+
+The result retains the computed target, returned index and exact original
+sample. Lower and upper index bounds concern the actual finite scan and its
+computed fuel. Localization consumes the same retained factor caches.
+-/
+structure Observation (preparation : Preparation polynomial original) (current : Nat) (epsilon : Rational) where
+  /-- The same computed source-residual target for the positive radius request. -/
+  target : Rational
+  /-- The actual index returned by the finite residual-budget scan. -/
+  index : Nat
+  /-- The original displayed sample is stored once at that same finite index. -/
+  sample : Canonical
   /-- The selected original factor and nearby root data use that same sample and positive radius. -/
   localization : Multiplicity.Preparation.Localization preparation.factors sample epsilon
+  /-- Specification equalities, scan fuel bounds, and residual threshold bounds for this observation. -/
+  laws : ObservationLaws preparation current epsilon target index sample
 
 constructive_injectivity Observation
+
+/-- The target comes from the preparation's actual original factor caches. -/
+theorem Observation.target_eq {preparation : Preparation polynomial original} {current : Nat} {epsilon : Rational}
+    (observation : Observation preparation current epsilon) :
+    observation.target = preparation.factors.threshold epsilon :=
+  observation.laws.target_eq
+
+/-- The stored index is the actual scan result on the same scale, start and target. -/
+theorem Observation.index_eq {preparation : Preparation polynomial original} {current : Nat} {epsilon : Rational}
+    (observation : Observation preparation current epsilon) :
+    observation.index = Search.firstQuarterBelow preparation.residualScale current observation.target :=
+  observation.laws.index_eq
+
+/-- Refinement preserves the supplied original starting index. -/
+theorem Observation.index_ge {preparation : Preparation polynomial original} {current : Nat} {epsilon : Rational}
+    (observation : Observation preparation current epsilon) : current ≤ observation.index :=
+  observation.laws.index_ge
+
+/-- The actual finite scan does not exceed its computed binary-width fuel. -/
+theorem Observation.index_le {preparation : Preparation polynomial original} {current : Nat} {epsilon : Rational}
+    (observation : Observation preparation current epsilon) :
+    observation.index ≤ current +
+      (Nat.log2 (Data.Rat.Rounding.Floor.ceilNat (preparation.residualScale / observation.target)) + 1) :=
+  observation.laws.index_le
+
+/-- The actual returned stage meets the retained original residual-budget stopping condition. -/
+theorem Observation.budgetSmall {preparation : Preparation polynomial original} {current : Nat} {epsilon : Rational}
+    (observation : Observation preparation current epsilon) :
+    quarterRadius preparation.residualScale observation.index < observation.target :=
+  observation.laws.budgetSmall
+
+/-- The retained point is the reading of the same stored original program at that index. -/
+theorem Observation.sample_eq {preparation : Preparation polynomial original} {current : Nat} {epsilon : Rational}
+    (observation : Observation preparation current epsilon) :
+    observation.sample = preparation.source.sample observation.index :=
+  observation.laws.sample_eq
+
+/-- The actual normalized original polynomial reading meets the same computed target. -/
+theorem Observation.residualSmall {preparation : Preparation polynomial original} {current : Nat} {epsilon : Rational}
+    (observation : Observation preparation current epsilon) :
+    normSq (polynomial.normalize.eval observation.sample) < observation.target :=
+  observation.laws.residualSmall
 
 /-- Compute a sufficient bounded refinement and localize its actual original sample at a positive radius.
 
@@ -203,10 +252,15 @@ def observe (preparation : Preparation polynomial original) (current : Nat) {eps
     rewrite [Dense.Basic.DensePolynomial.eval_normalize]
     exact (preparation.residual index).trans_lt budgetSmall
   let localization := preparation.factors.localize sample epsilonPositive residualSmall
-  ⟨target, rfl, index, rfl,
-    Search.firstQuarterBelow_ge preparation.residualScale current target,
-    Search.firstQuarterBelow_le preparation.residualScale current target,
-    budgetSmall, sample, rfl, residualSmall, localization⟩
+  { target, index, sample, localization
+    laws :=
+      { target_eq := rfl
+        index_eq := rfl
+        index_ge := Search.firstQuarterBelow_ge preparation.residualScale current target
+        index_le := Search.firstQuarterBelow_le preparation.residualScale current target
+        budgetSmall
+        sample_eq := rfl
+        residualSmall } }
 
 /-- Read the stored coherent root cache of the same original factor selected by this actual observation. -/
 @[expose] def Observation.realization {preparation : Preparation polynomial original}

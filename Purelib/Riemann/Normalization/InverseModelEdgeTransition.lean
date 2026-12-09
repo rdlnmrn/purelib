@@ -67,7 +67,7 @@ theorem OverlapSample.flip_eq_build {polynomial : Polynomial} {leftBox rightBox 
   subst leftValue rightValue
   change alignment.flip = (SignAlignment.build _ _).flip
   apply alignment.flip_unique (SignAlignment.build _ _) (parameter := polynomial.eval point)
-    (leftError := left.bound) (rightError := right.bound) ?_ ?_ left.bound_small right.bound_small
+    (leftError := left.bound) (rightError := right.bound) ?_ ?_ left.bound_sixteenth right.bound_sixteenth
   · rw [← left.residual_eq]
     exact left.residualBound point leftInside
   · rw [← right.residual_eq]

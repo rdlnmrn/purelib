@@ -1,6 +1,6 @@
 module
 
-public import Init.Data.List.Basic
+import Init.Data.List.Basic
 import Purelib.Data.Nat.Division
 import Purelib.Tactic.QuotientFreeOmega
 

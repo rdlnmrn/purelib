@@ -157,37 +157,51 @@ namespace PhysicalOccurrenceSchedule
 end PhysicalOccurrenceSchedule
 
 set_option genInjectivity false in
+/-- Common physical-depth, numerical-stage, and cap-depth laws for a physical occurrence schedule. -/
+structure PhysicalOccurrenceScheduleLaws
+    (request : PhysicalSourceRequest prepared other target minimum floor)
+    (counts : Fin prepared.occurrences.length → Nat)
+    (entries : PhysicalOccurrenceSchedule.PhysicalOccurrencePreparations request counts)
+    (physicalDepth : Nat)
+    (owners : PhysicalOccurrenceSchedule.PhysicalOccurrenceOwners entries physicalDepth)
+    (index depth : Nat) : Prop where
+  /-- The requested physical floor is paid by the common physical depth. -/
+  physicalFloor_le : floor ≤ physicalDepth
+  /-- Every original occurrence refinement is paid at the common physical depth. -/
+  physical_ge : ∀ i, (entries.get i).refinement.depth ≤ physicalDepth
+  /-- The common numerical stage equals the maximum of its retained original requirements. -/
+  index_eq : index = max request.index (entries.maximum fun i entry =>
+    max entry.sources.plan.index (owners.get i).index)
+  /-- Every original query-refined source plan is paid at the common numerical stage. -/
+  source_ge : ∀ i, (entries.get i).sources.plan.index ≤ index
+  /-- Every original physical owner request is paid at the common numerical stage. -/
+  owner_ge : ∀ i, (owners.get i).index ≤ index
+  /-- The cap depth is exactly the maximum of the floor and all original occurrence depth requirements. -/
+  depth_eq : depth = max floor (entries.maximum fun i entry =>
+    (prepared.occurrences[i.val]'i.isLt).piece.mesh.depth +
+      max entry.sources.plan.parents.depth entry.refinement.depth)
+  /-- The common cap depth pays each original partition depth and its larger source or refinement requirement. -/
+  depth_ge : ∀ i, (prepared.occurrences[i.val]'i.isLt).piece.mesh.depth +
+    max (entries.get i).sources.plan.parents.depth (entries.get i).refinement.depth ≤ depth
+
+set_option genInjectivity false in
 /-- All occurrences use one physical depth and numerical stage. The cap arc depth additionally includes each retained
 source partition's initial depth. -/
 structure PhysicalOccurrenceSchedule (request : PhysicalSourceRequest prepared other target
   minimum floor)
     (counts : Fin prepared.occurrences.length → Nat) where
-  /-- The cached original occurrence preparations and their exact dependent piece counts. -/ entries :
-    PhysicalOccurrenceSchedule.PhysicalOccurrencePreparations request
-    counts
-  /-- The common physical trace depth paying all original occurrence refinements. -/ physicalDepth : Nat
-  /-- The requested physical floor is paid by the common physical depth. -/ physicalFloor_le : floor ≤ physicalDepth
-  /-- Every original occurrence refinement is paid at the common physical depth. -/ physical_ge : ∀ i, (entries.get
-    i).refinement.depth ≤ physicalDepth
-  /-- The cached complete bank of original piece and junction owner requests at that physical depth. -/ owners :
-    PhysicalOccurrenceSchedule.PhysicalOccurrenceOwners entries
-    physicalDepth
-  /-- The common numerical stage paying the original request, source plans and owner banks. -/ index : Nat
-  /-- The common numerical stage equals the maximum of its retained original requirements. -/ index_eq : index = max
-    request.index (entries.maximum fun i entry =>
-    max entry.sources.plan.index (owners.get i).index)
-  /-- Every original query-refined source plan is paid at the common numerical stage. -/ source_ge : ∀ i, (entries.get
-    i).sources.plan.index ≤ index
-  /-- Every original physical owner request is paid at the common numerical stage. -/ owner_ge : ∀ i, (owners.get
-    i).index ≤ index
-  /-- The common cap-arc depth including each original occurrence's source partition depth. -/ depth : Nat
-  /-- The cap depth is exactly the maximum of the floor and all original occurrence depth requirements. -/ depth_eq :
-    depth = max floor (entries.maximum fun i entry =>
-    (prepared.occurrences[i.val]'i.isLt).piece.mesh.depth +
-      max entry.sources.plan.parents.depth entry.refinement.depth)
-  /-- The common cap depth pays each original partition depth and its larger source or refinement requirement. -/
-    depth_ge : ∀ i, (prepared.occurrences[i.val]'i.isLt).piece.mesh.depth +
-    max (entries.get i).sources.plan.parents.depth (entries.get i).refinement.depth ≤ depth
+  /-- The cached original occurrence preparations and their exact dependent piece counts. -/
+  entries : PhysicalOccurrenceSchedule.PhysicalOccurrencePreparations request counts
+  /-- The common physical trace depth paying all original occurrence refinements. -/
+  physicalDepth : Nat
+  /-- The cached complete bank of original piece and junction owner requests at that physical depth. -/
+  owners : PhysicalOccurrenceSchedule.PhysicalOccurrenceOwners entries physicalDepth
+  /-- The common numerical stage paying the original request, source plans and owner banks. -/
+  index : Nat
+  /-- The common cap-arc depth including each original occurrence's source partition depth. -/
+  depth : Nat
+  /-- Common physical-depth, numerical-stage, and cap-depth laws. -/
+  laws : PhysicalOccurrenceScheduleLaws request counts entries physicalDepth owners index depth
 
 constructive_injectivity PhysicalOccurrenceSchedule
 
@@ -215,19 +229,35 @@ schedules. -/
   let depth := max floor (entries.maximum fun i entry =>
     (prepared.occurrences[i.val]'i.isLt).piece.mesh.depth +
       max entry.sources.plan.parents.depth entry.refinement.depth)
-  refine ⟨entries, physicalDepth, Data.Nat.Order.le_max_left _ _, ?_, owners, index, rfl, ?_, ?_, depth, rfl, ?_⟩
-  · intro i
-    exact (entries.get_le_maximum (fun _ entry => entry.refinement.depth) i).trans (Data.Nat.Order.le_max_right _ _)
-  · intro i
-    exact (Data.Nat.Order.le_max_left _ _).trans ((entries.get_le_maximum (fun i entry =>
-      max entry.sources.plan.index (owners.get i).index) i).trans (Data.Nat.Order.le_max_right _ _))
-  · intro i
-    exact (Data.Nat.Order.le_max_right _ _).trans ((entries.get_le_maximum (fun i entry =>
-      max entry.sources.plan.index (owners.get i).index) i).trans (Data.Nat.Order.le_max_right _ _))
-  · intro i
-    exact (entries.get_le_maximum (fun i entry =>
-      (prepared.occurrences[i.val]'i.isLt).piece.mesh.depth +
-        max entry.sources.plan.parents.depth entry.refinement.depth) i).trans (Data.Nat.Order.le_max_right _ _)
+  refine
+    { entries := entries
+      physicalDepth := physicalDepth
+      owners := owners
+      index := index
+      depth := depth
+      laws := by
+        refine
+          { physicalFloor_le := Data.Nat.Order.le_max_left _ _
+            physical_ge := ?_
+            index_eq := rfl
+            source_ge := ?_
+            owner_ge := ?_
+            depth_eq := rfl
+            depth_ge := ?_ }
+        · intro i
+          exact (entries.get_le_maximum (fun _ entry => entry.refinement.depth) i).trans
+            (Data.Nat.Order.le_max_right _ _)
+        · intro i
+          exact (Data.Nat.Order.le_max_left _ _).trans ((entries.get_le_maximum (fun i entry =>
+            max entry.sources.plan.index (owners.get i).index) i).trans (Data.Nat.Order.le_max_right _ _))
+        · intro i
+          exact (Data.Nat.Order.le_max_right _ _).trans ((entries.get_le_maximum (fun i entry =>
+            max entry.sources.plan.index (owners.get i).index) i).trans (Data.Nat.Order.le_max_right _ _))
+        · intro i
+          exact (entries.get_le_maximum (fun i entry =>
+            (prepared.occurrences[i.val]'i.isLt).piece.mesh.depth +
+              max entry.sources.plan.parents.depth entry.refinement.depth) i).trans
+            (Data.Nat.Order.le_max_right _ _) }
 
 variable {request :
   PhysicalSourceRequest prepared other
@@ -235,6 +265,39 @@ variable {request :
   {counts : Fin prepared.occurrences.length → Nat} (schedule :
     PhysicalOccurrenceSchedule
     request counts)
+
+/-- The requested physical floor is paid by the common physical depth. -/
+theorem physicalFloor_le : floor ≤ schedule.physicalDepth :=
+  schedule.laws.physicalFloor_le
+
+/-- Every original occurrence refinement is paid at the common physical depth. -/
+theorem physical_ge : ∀ i, (schedule.entries.get i).refinement.depth ≤ schedule.physicalDepth :=
+  schedule.laws.physical_ge
+
+/-- The common numerical stage equals the maximum of its retained original requirements. -/
+theorem index_eq : schedule.index = max request.index (schedule.entries.maximum fun i entry =>
+    max entry.sources.plan.index (schedule.owners.get i).index) :=
+  schedule.laws.index_eq
+
+/-- Every original query-refined source plan is paid at the common numerical stage. -/
+theorem source_ge : ∀ i, (schedule.entries.get i).sources.plan.index ≤ schedule.index :=
+  schedule.laws.source_ge
+
+/-- Every original physical owner request is paid at the common numerical stage. -/
+theorem owner_ge : ∀ i, (schedule.owners.get i).index ≤ schedule.index :=
+  schedule.laws.owner_ge
+
+/-- The cap depth is exactly the maximum of the floor and all original occurrence depth requirements. -/
+theorem depth_eq : schedule.depth = max floor (schedule.entries.maximum fun i entry =>
+    (prepared.occurrences[i.val]'i.isLt).piece.mesh.depth +
+      max entry.sources.plan.parents.depth entry.refinement.depth) :=
+  schedule.laws.depth_eq
+
+/-- The common cap depth pays each original partition depth and its larger source or refinement requirement. -/
+theorem depth_ge : ∀ i, (prepared.occurrences[i.val]'i.isLt).piece.mesh.depth +
+    max (schedule.entries.get i).sources.plan.parents.depth (schedule.entries.get i).refinement.depth ≤
+      schedule.depth :=
+  schedule.laws.depth_ge
 
 /-- Synchronize with a later complete-surface mesh before acquiring numerical banks. Retain the query-refined source
 plans and recompute only the owner requests that depend on the physical trace's number of edges. -/
@@ -247,15 +310,27 @@ plans and recompute only the owner requests that depend on the physical trace's 
       (RectangularDyadicPairedTrace.dyadicCount physicalDepth)
   let index := max request.index (schedule.entries.maximum fun i entry =>
     max entry.sources.plan.index (owners.get i).index)
-  refine ⟨schedule.entries, physicalDepth, schedule.physicalFloor_le.trans later,
-    fun i => (schedule.physical_ge i).trans later, owners, index, rfl, ?_, ?_,
-    schedule.depth, schedule.depth_eq, schedule.depth_ge⟩
-  · intro i
-    exact (Data.Nat.Order.le_max_left _ _).trans ((schedule.entries.get_le_maximum (fun i entry =>
-      max entry.sources.plan.index (owners.get i).index) i).trans (Data.Nat.Order.le_max_right _ _))
-  · intro i
-    exact (Data.Nat.Order.le_max_right _ _).trans ((schedule.entries.get_le_maximum (fun i entry =>
-      max entry.sources.plan.index (owners.get i).index) i).trans (Data.Nat.Order.le_max_right _ _))
+  refine
+    { entries := schedule.entries
+      physicalDepth := physicalDepth
+      owners := owners
+      index := index
+      depth := schedule.depth
+      laws := by
+        refine
+          { physicalFloor_le := schedule.physicalFloor_le.trans later
+            physical_ge := fun i => (schedule.physical_ge i).trans later
+            index_eq := rfl
+            source_ge := ?_
+            owner_ge := ?_
+            depth_eq := schedule.depth_eq
+            depth_ge := schedule.depth_ge }
+        · intro i
+          exact (Data.Nat.Order.le_max_left _ _).trans ((schedule.entries.get_le_maximum (fun i entry =>
+            max entry.sources.plan.index (owners.get i).index) i).trans (Data.Nat.Order.le_max_right _ _))
+        · intro i
+          exact (Data.Nat.Order.le_max_right _ _).trans ((schedule.entries.get_le_maximum (fun i entry =>
+            max entry.sources.plan.index (owners.get i).index) i).trans (Data.Nat.Order.le_max_right _ _)) }
 
 /-- The additional source depth after removing the original occurrence and retained parent partition depths. -/
 @[expose] def fine (depth : Nat) (i : Fin prepared.occurrences.length) : Nat :=

@@ -1,13 +1,14 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.RootIsolation.Owner.Local.Basic
-import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
-public import Purelib.RootIsolation.Progressive.Chamber.Basic
+public import Purelib.Polynomial.Dense.Gaussian.Coefficient.Monic
+public import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
+public import Purelib.RootIsolation.Owner.Family.Basic
+public import Purelib.RootIsolation.Track.Basic
 public import Purelib.RootIsolation.FTA.Squarefree.Input
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Dense.Basic
-import Purelib.RootIsolation.Owner.Family.Basic
 
 open Purelib.Data
 
@@ -15,38 +16,49 @@ open Purelib.Polynomial
 
 open Purelib.RootIsolation
 
-/-!
-# Frames of retained simple-root chambers
-
-The original coefficient table indexes its complete simple-root chamber.
-Its polynomial, degree and owner projections all read that same retained
-table and certificate, with distinct finite indices selecting separated boxes.
--/
+/-! Exact frames of degree-many isolated owners for monic squarefree polynomials. -/
 
 namespace Purelib.RootIsolation.Progressive.Chamber.Frame
 
-set_option genInjectivity false in
-/-- A complete degree-indexed frame retaining its original simple-root chamber.
+open Dense.Gaussian.Coefficient (Monic)
 
-The coefficient table and chamber certificate remain paired. That same
-certificate retains squarefree data, original isolated owners and the
-polynomial-degree maximality bound. -/
+set_option genInjectivity false in
+/-- Complete degree-indexed isolated owners of the exact monic reference polynomial. -/
+public structure Certificate (reference : Monic) where
+  /-- The displayed degree admits at least two owners. -/
+  degreeAtLeastTwo : 2 ≤ reference.degree
+  /-- The retained squarefree certificate of the original polynomial. -/
+  squarefree : Dense.Gaussian.Squarefree.Basic.SquarefreeCertificate reference.polynomial
+  /-- The original isolated owners at every displayed index. -/
+  owners : Owner.Family.Basic.OwnerFamily reference.polynomial reference.degree
+  /-- Any separated family of tracks in the original support is bounded by the displayed degree. -/
+  referenceMaximality : ∀ {familyCount : Nat}
+    (family : Fin familyCount → Track.Basic.WindingOneTrack reference.polynomial
+      (Dense.Gaussian.Bounds.RootRadius.Box.largeSquareBox reference.polynomial)),
+    (∀ left right, left ≠ right →
+      (family left).initial.box.Separated (family right).initial.box) →
+    familyCount ≤ reference.degree
+
+constructive_injectivity Certificate
+
+set_option genInjectivity false in
+/-- An exact monic reference and its original squarefree isolated-owner certificate. -/
 public structure ChamberFrame where
-  /-- The original coefficient table defining this chamber frame. -/ reference :
-    Dense.Gaussian.Coefficient.Progressive.Table.CoefficientTable
-  /-- The complete simple-root chamber certificate for the retained reference table. -/ chamber :
-    Basic.SimpleRootChamber reference
+  /-- Descending rational coefficients of the monic reference. -/
+  reference : Monic
+  /-- The degree-many original owner boxes and their certificates. -/
+  chamber : Certificate reference
 
 constructive_injectivity ChamberFrame
 
 namespace ChamberFrame
 
-/-- The degree of the frame's retained reference coefficient table. -/
+/-- The degree of the frame's retained monic reference. -/
 public abbrev degree (frame : Progressive.Chamber.Frame.ChamberFrame) : Nat := frame.reference.degree
 /-- A degree-bounded index of the original chamber frame. -/
 public abbrev Index (frame : Progressive.Chamber.Frame.ChamberFrame) := Fin frame.degree
 
-/-- Read the exact polynomial of the retained reference table. -/
+/-- Read the exact polynomial of the retained monic reference. -/
 @[expose] public def polynomial (frame : Progressive.Chamber.Frame.ChamberFrame) : (Dense.Basic.DensePolynomial
   Gaussian.Basic.Canonical) :=
   frame.reference.polynomial

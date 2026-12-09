@@ -4,8 +4,8 @@ public import Purelib.Approximation.Gaussian.Process.Observation
 public import Purelib.Computation.Query.Basic
 public import Purelib.Computation.Query.Path
 public import Purelib.Data.List.Append
-public import Purelib.Data.List.Map
-public import Purelib.Data.List.Membership
+import Purelib.Data.List.Map
+import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.QuotientFreeOmega
 

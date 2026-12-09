@@ -34,33 +34,33 @@ variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount
   {realization : Realization surface inputs} {parameter : Rational}
   {common : CommonParameter realization.bank parameter} {bank : Bank common}
 
+set_option genInjectivity false in
 /-- The same positive face-period and negative original-corner sources retain their entire realization parents. -/
-abbrev StarSources {first last : Corner owner}
+structure StarSources {first last : Corner owner}
     {path : Incidence.Path surface.incidence first last}
     {base : Direction parameter} (corners : CornerCacheFrom (common := common) path base)
-    (period : PeriodCacheFrom corners) :=
-  ((retained : {value : PeriodCacheFrom corners // value = period}) ×
-    RefinementSources.Original false retained.val) ×
-  ((retained : {value : CornerCacheFrom (common := common) path base // value = corners}) ×
-    RefinementSources.Original true retained.val)
+    (period : PeriodCacheFrom corners) where
+  /-- The retained positive face-period boundary leaf. -/
+  periodLeaf : (retained : {value : PeriodCacheFrom corners // value = period}) ×
+    RefinementSources.Original false retained.val
+  /-- The retained negative original-corner boundary leaf. -/
+  cornersLeaf : (retained : {value : CornerCacheFrom (common := common) path base // value = corners}) ×
+    RefinementSources.Original true retained.val
 
 include vertexCount faceCount owner gluing orders inputs surface realization parameter common in
-/-- The first and last signed leaves of the supplied star refinement are its original period and corner caches. -/
-private theorem starSources_type
+/-- The first signed leaf of the supplied star refinement is its original period cache. -/
+private theorem starSources_period_type
     {first last : Corner owner}
     {path : Incidence.Path surface.incidence first last}
     {base : Direction parameter} (corners : CornerCacheFrom (common := common) path base)
     (backward : ReverseCacheFrom corners) (period : PeriodCacheFrom corners)
     (original : backward.original = corners.chain) :
-    (RefinementSources.BoundaryLeaf false (_negative := false)
-        (starFrom_refinement corners backward period original) ×
-      RefinementSources.BoundaryLeaf true (_negative := false)
-        (starFrom_refinement corners backward period original)) = StarSources corners period := by
-  have front := RefinementSources.boundaryLeaf_cast_type (negative := false)
+    RefinementSources.BoundaryLeaf false (_negative := false)
+        (starFrom_refinement corners backward period original) =
+      ((retained : {value : PeriodCacheFrom corners // value = period}) ×
+        RefinementSources.Original false retained.val) :=
+  RefinementSources.boundaryLeaf_cast_type (negative := false)
     rfl (periodFrom_terminal corners period) (Refinement.ofOriginal period) false
-  exact congrArg (fun value : Type 3 => value ×
-    ((retained : {value : CornerCacheFrom (common := common) path base // value = corners}) ×
-      RefinementSources.Original true retained.val)) front
 
 /-- Adopt the two completed star leaves using only their original endpoint-index transport.
 
@@ -77,11 +77,12 @@ def starSources
         (starFrom_refinement corners backward period original) ×
       RefinementSources.BoundaryLeaf true (_negative := false)
         (starFrom_refinement corners backward period original)) : StarSources corners period :=
-  Eq.ndrec (motive := fun value : Type 3 => value) actual
-    (starSources_type corners backward period original)
+  ⟨Eq.ndrec (motive := fun value : Type 3 => value) actual.1
+      (starSources_period_type corners backward period original),
+    actual.2⟩
 
 include vertexCount faceCount owner gluing orders inputs surface realization parameter common in
-/-- The star adopter retains its entire supplied pair, including both original complete source observations. -/
+/-- The star adopter retains both original complete boundary-source leaves. -/
 theorem starSources_original
     {first last : Corner owner}
     {path : Incidence.Path surface.incidence first last}
@@ -92,14 +93,17 @@ theorem starSources_original
         (starFrom_refinement corners backward period original) ×
       RefinementSources.BoundaryLeaf true (_negative := false)
         (starFrom_refinement corners backward period original)) :
-    HEq (starSources corners backward period original actual) actual := by
-  exact cast_heq _ actual
+    HEq (starSources corners backward period original actual).periodLeaf actual.1 ∧
+      HEq (starSources corners backward period original actual).cornersLeaf actual.2 :=
+  ⟨eqRec_heq (φ := fun value : Type 3 => value)
+      (starSources_period_type corners backward period original) actual.1,
+    HEq.rfl⟩
 
 /-- The original shifted star sources keep their same cached transport, corner path and complete positive period. -/
 abbrev StarCacheSources {vertex : Fin vertexCount} {closed : (orders vertex).closed = true}
     (cached : StarCache bank vertex closed) (vector : Point Rational) (nonzero : vector ≠ ⟨0, 0⟩) :=
   let path := (surface.links vertex).closedPath closed
-  let target := cached.1.reverse bank
+  let target := cached.transport.reverse bank
   let base := common.ray (referenceCorner (surface.links vertex).first.face)
     (transform target.map.matrix vector) (transform_nonzero target.map vector nonzero)
   let corners := common.cornerPathFrom path base
@@ -107,28 +111,61 @@ abbrev StarCacheSources {vertex : Fin vertexCount} {closed : (orders vertex).clo
 
 include vertexCount faceCount owner gluing orders inputs surface realization parameter common
   bank in
-/-- The original star builder's signed endpoint leaves retain the same shifted original source parents. -/
-private theorem starCacheSources_type {vertex : Fin vertexCount} {closed : (orders vertex).closed = true}
+/-- The original star builder's first signed leaf retains the shifted original period source parent. -/
+private theorem starCacheSources_period_type {vertex : Fin vertexCount} {closed : (orders vertex).closed = true}
     (arcs : bank.Arcs) (cached : StarCache bank vertex closed)
     (vector : Point Rational) (nonzero : vector ≠ ⟨0, 0⟩) :
-    (RefinementSources.BoundaryLeaf false (_negative := false) ((realize arcs cached.filling).build vector nonzero).2 ×
-      RefinementSources.BoundaryLeaf true (_negative := false) ((realize arcs cached.filling).build vector nonzero).2) =
-      StarCacheSources cached vector nonzero := by
-  dsimp only [StarCache.filling, StarCache.fillingAt, realize, Realizer.build, starCoordinates]
+    RefinementSources.BoundaryLeaf false (_negative := false)
+        ((realize arcs cached.filling).build vector nonzero).2 =
+      (let path := (surface.links vertex).closedPath closed
+       let target := cached.transport.reverse bank
+       let base := common.ray (referenceCorner (surface.links vertex).first.face)
+         (transform target.map.matrix vector) (transform_nonzero target.map vector nonzero)
+       let corners := common.cornerPathFrom path base
+       let period := common.facePeriod (surface.links vertex).first.face corners.terminal
+       (retained : {value : PeriodCacheFrom corners // value = period}) ×
+         RefinementSources.Original false retained.val) := by
+  dsimp only [StarCache.filling, StarCache.fillingAt, realize, Realizer.ofStar, Realizer.build, starCoordinates]
   let path := (surface.links vertex).closedPath closed
-  let target := cached.1.reverse bank
+  let target := cached.transport.reverse bank
   let corners := common.cornerPathFrom path
     (common.ray (referenceCorner (surface.links vertex).first.face)
       (transform target.map.matrix vector) (transform_nonzero target.map vector nonzero))
   let backward := corners.chain.reverse
   let period := common.facePeriod (surface.links vertex).first.face corners.terminal
   let coordinate := starFrom_refinement corners backward period rfl
-  have endpoint := star_reference_terminal vertex closed path rfl cached.1 cached.2.1 cached.2.2.1
-    cached.2.2.2.1 cached.2.2.2.2 target vector nonzero corners
-  have front := RefinementSources.boundaryLeaf_cast_type (negative := false) endpoint rfl coordinate false
-  have back := RefinementSources.boundaryLeaf_cast_type (negative := false) endpoint rfl coordinate true
-  exact (congrArg₂ (fun first last : Type 3 => first × last) front back).trans
-    (starSources_type corners backward period rfl)
+  have endpoint := star_reference_terminal vertex closed path rfl cached.transport cached.corners cached.backward
+    cached.original_eq cached.period target vector nonzero corners
+  exact (RefinementSources.boundaryLeaf_cast_type (negative := false) endpoint rfl coordinate false).trans
+    (starSources_period_type corners backward period rfl)
+
+include vertexCount faceCount owner gluing orders inputs surface realization parameter common
+  bank in
+/-- The original star builder's last signed leaf retains the shifted original corner source parent. -/
+private theorem starCacheSources_corners_type {vertex : Fin vertexCount} {closed : (orders vertex).closed = true}
+    (arcs : bank.Arcs) (cached : StarCache bank vertex closed)
+    (vector : Point Rational) (nonzero : vector ≠ ⟨0, 0⟩) :
+    RefinementSources.BoundaryLeaf true (_negative := false)
+        ((realize arcs cached.filling).build vector nonzero).2 =
+      (let path := (surface.links vertex).closedPath closed
+       let target := cached.transport.reverse bank
+       let base := common.ray (referenceCorner (surface.links vertex).first.face)
+         (transform target.map.matrix vector) (transform_nonzero target.map vector nonzero)
+       let corners := common.cornerPathFrom path base
+       (retained : {value : CornerCacheFrom (common := common) path base // value = corners}) ×
+         RefinementSources.Original true retained.val) := by
+  dsimp only [StarCache.filling, StarCache.fillingAt, realize, Realizer.ofStar, Realizer.build, starCoordinates]
+  let path := (surface.links vertex).closedPath closed
+  let target := cached.transport.reverse bank
+  let corners := common.cornerPathFrom path
+    (common.ray (referenceCorner (surface.links vertex).first.face)
+      (transform target.map.matrix vector) (transform_nonzero target.map vector nonzero))
+  let backward := corners.chain.reverse
+  let period := common.facePeriod (surface.links vertex).first.face corners.terminal
+  let coordinate := starFrom_refinement corners backward period rfl
+  have endpoint := star_reference_terminal vertex closed path rfl cached.transport cached.corners cached.backward
+    cached.original_eq cached.period target vector nonzero corners
+  exact RefinementSources.boundaryLeaf_cast_type (negative := false) endpoint rfl coordinate true
 
 /-- Adopt the already projected builder leaves as their same original shifted-star source tuples.
 
@@ -142,11 +179,14 @@ def starSourcesOfCache {vertex : Fin vertexCount} {closed : (orders vertex).clos
         ((realize arcs cached.filling).build vector nonzero).2 ×
       RefinementSources.BoundaryLeaf true (_negative := false)
         ((realize arcs cached.filling).build vector nonzero).2) : StarCacheSources cached vector nonzero :=
-  Eq.ndrec (motive := fun value : Type 3 => value) actual (starCacheSources_type arcs cached vector nonzero)
+  ⟨Eq.ndrec (motive := fun value : Type 3 => value) actual.1
+      (starCacheSources_period_type arcs cached vector nonzero),
+    Eq.ndrec (motive := fun value : Type 3 => value) actual.2
+      (starCacheSources_corners_type arcs cached vector nonzero)⟩
 
 include vertexCount faceCount owner gluing orders inputs surface realization parameter common
   bank in
-/-- The cache adopter changes only dependent indices and retains the entire supplied source pair. -/
+/-- The cache adopter changes only dependent indices and retains both supplied source leaves. -/
 theorem starSourcesOfCache_original {vertex : Fin vertexCount} {closed : (orders vertex).closed = true}
     (arcs : bank.Arcs) (cached : StarCache bank vertex closed)
     (vector : Point Rational) (nonzero : vector ≠ ⟨0, 0⟩)
@@ -154,9 +194,12 @@ theorem starSourcesOfCache_original {vertex : Fin vertexCount} {closed : (orders
         ((realize arcs cached.filling).build vector nonzero).2 ×
       RefinementSources.BoundaryLeaf true (_negative := false)
         ((realize arcs cached.filling).build vector nonzero).2) :
-    HEq (starSourcesOfCache arcs cached vector nonzero actual) actual := by
-  exact eqRec_heq (φ := fun value : Type 3 => value)
-    (starCacheSources_type arcs cached vector nonzero) actual
+    HEq (starSourcesOfCache arcs cached vector nonzero actual).periodLeaf actual.1 ∧
+      HEq (starSourcesOfCache arcs cached vector nonzero actual).cornersLeaf actual.2 :=
+  ⟨eqRec_heq (φ := fun value : Type 3 => value)
+      (starCacheSources_period_type arcs cached vector nonzero) actual.1,
+    eqRec_heq (φ := fun value : Type 3 => value)
+      (starCacheSources_corners_type arcs cached vector nonzero) actual.2⟩
 
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
@@ -177,7 +220,7 @@ abbrev StarObservation {first last : Corner owner}
 abbrev StarCacheObservation {vertex : Fin vertexCount} {closed : (orders vertex).closed = true}
     (cached : StarCache bank vertex closed) (vector : Point Rational) (nonzero : vector ≠ ⟨0, 0⟩) :=
   let path := (surface.links vertex).closedPath closed
-  let target := cached.1.reverse bank
+  let target := cached.transport.reverse bank
   let base := common.ray (referenceCorner (surface.links vertex).first.face)
     (transform target.map.matrix vector) (transform_nonzero target.map vector nonzero)
   let corners := common.cornerPathFrom path base
@@ -197,18 +240,18 @@ def starObservationOfCache {vertex : Fin vertexCount} {closed : (orders vertex).
       ((realize arcs cached.filling).build vector nonzero).2) :
     {value : StarCacheObservation (common := common) canonical periodFolds cached vector nonzero //
       @HEq _ value _ actual ∧ value.output = actual.output} := by
-  dsimp only [StarCache.filling, StarCache.fillingAt, realize, Realizer.build, starCoordinates,
+  dsimp only [StarCache.filling, StarCache.fillingAt, realize, Realizer.ofStar, Realizer.build, starCoordinates,
     StarCacheObservation, StarObservation] at actual ⊢
   let path := (surface.links vertex).closedPath closed
-  let target := cached.1.reverse bank
+  let target := cached.transport.reverse bank
   let corners := common.cornerPathFrom path
     (common.ray (referenceCorner (surface.links vertex).first.face)
       (transform target.map.matrix vector) (transform_nonzero target.map vector nonzero))
   let backward := corners.chain.reverse
   let period := common.facePeriod (surface.links vertex).first.face corners.terminal
   let coordinate := starFrom_refinement corners backward period rfl
-  have endpoint := star_reference_terminal vertex closed path rfl cached.1 cached.2.1 cached.2.2.1
-    cached.2.2.2.1 cached.2.2.2.2 target vector nonzero corners
+  have endpoint := star_reference_terminal vertex closed path rfl cached.transport cached.corners cached.backward
+    cached.original_eq cached.period target vector nonzero corners
   exact WithSources.ofEndpointCast (parameter := parameter) (positive := common.positive)
     (canonical := canonical) (period := periodFolds) (negative := false)
     endpoint rfl coordinate actual
@@ -254,7 +297,7 @@ theorem starObservationOfCache_boundaries {vertex : Fin vertexCount} {closed : (
     (actual : WithSources (canonical := canonical) (period := periodFolds) (negative := false)
       ((realize arcs cached.filling).build vector nonzero).2) :
     let path := (surface.links vertex).closedPath closed
-    let target := cached.1.reverse bank
+    let target := cached.transport.reverse bank
     let corners := common.cornerPathFrom path
       (common.ray (referenceCorner (surface.links vertex).first.face)
         (transform target.map.matrix vector) (transform_nonzero target.map vector nonzero))
@@ -265,17 +308,74 @@ theorem starObservationOfCache_boundaries {vertex : Fin vertexCount} {closed : (
     HEq (WithSources.boundaryPair coordinate adopted.val)
       (WithSources.boundaryPair ((realize arcs cached.filling).build vector nonzero).2 actual) := by
   let path := (surface.links vertex).closedPath closed
-  let target := cached.1.reverse bank
+  let target := cached.transport.reverse bank
   let corners := common.cornerPathFrom path
     (common.ray (referenceCorner (surface.links vertex).first.face)
       (transform target.map.matrix vector) (transform_nonzero target.map vector nonzero))
   let period := common.facePeriod (surface.links vertex).first.face corners.terminal
   let coordinate := starFrom_refinement corners corners.chain.reverse period rfl
-  have endpoint := star_reference_terminal vertex closed path rfl cached.1 cached.2.1 cached.2.2.1
-    cached.2.2.2.1 cached.2.2.2.2 target vector nonzero corners
+  have endpoint := star_reference_terminal vertex closed path rfl cached.transport cached.corners cached.backward
+    cached.original_eq cached.period target vector nonzero corners
   have original := starObservationOfCache_original (common := common) (bank := bank) canonical periodFolds
     arcs cached vector nonzero actual
-  dsimp only [StarCache.filling, StarCache.fillingAt, realize, build, starCoordinates] at actual original ⊢
+  dsimp only [StarCache.filling, StarCache.fillingAt, realize, ofStar, build, starCoordinates] at actual original ⊢
   exact WithSources.boundaryPair_cast endpoint rfl coordinate actual _ original
+
+/-- Endpoint-index casts preserve each individual projected boundary leaf of a retained whole observation. -/
+private theorem boundaryLeaves_cast {first last otherFirst otherLast : Direction parameter} {vertices}
+    (firstSame : first = otherFirst) (lastSame : last = otherLast)
+    (path : Rational.Polygon.Turning.Realization.Refinement common.positive first last vertices)
+    (before : WithSources (canonical := canonical) (period := periodFolds) (negative := false)
+      (path.cast firstSame lastSame))
+    (after : WithSources (canonical := canonical) (period := periodFolds) (negative := false) path)
+    (same : HEq after before) :
+    HEq (WithSources.boundaryPair path after).1
+        (WithSources.boundaryPair (path.cast firstSame lastSame) before).1 ∧
+      HEq (WithSources.boundaryPair path after).2
+        (WithSources.boundaryPair (path.cast firstSame lastSame) before).2 := by
+  cases firstSame
+  cases lastSame
+  have pathEq := Rational.Polygon.Turning.Realization.Refinement.cast_rfl path
+  revert before same
+  rewrite [pathEq]
+  intro before same
+  have equal : after = before := eq_of_heq same
+  cases equal
+  exact ⟨HEq.rfl, HEq.rfl⟩
+
+include vertexCount faceCount owner gluing orders inputs surface realization parameter common
+  bank canonical periodFolds in
+/-- The original star-cache adopter preserves each individual projected boundary source leaf. -/
+theorem starObservationOfCache_boundaryLeaves {vertex : Fin vertexCount} {closed : (orders vertex).closed = true}
+    (arcs : bank.Arcs) (cached : StarCache bank vertex closed)
+    (vector : Point Rational) (nonzero : vector ≠ ⟨0, 0⟩)
+    (actual : WithSources (canonical := canonical) (period := periodFolds) (negative := false)
+      ((realize arcs cached.filling).build vector nonzero).2) :
+    let path := (surface.links vertex).closedPath closed
+    let target := cached.transport.reverse bank
+    let corners := common.cornerPathFrom path
+      (common.ray (referenceCorner (surface.links vertex).first.face)
+        (transform target.map.matrix vector) (transform_nonzero target.map vector nonzero))
+    let period := common.facePeriod (surface.links vertex).first.face corners.terminal
+    let coordinate := starFrom_refinement corners corners.chain.reverse period rfl
+    let adopted := starObservationOfCache (common := common) (bank := bank) canonical periodFolds
+      arcs cached vector nonzero actual
+    HEq (WithSources.boundaryPair coordinate adopted.val).1
+        (WithSources.boundaryPair ((realize arcs cached.filling).build vector nonzero).2 actual).1 ∧
+      HEq (WithSources.boundaryPair coordinate adopted.val).2
+        (WithSources.boundaryPair ((realize arcs cached.filling).build vector nonzero).2 actual).2 := by
+  let path := (surface.links vertex).closedPath closed
+  let target := cached.transport.reverse bank
+  let corners := common.cornerPathFrom path
+    (common.ray (referenceCorner (surface.links vertex).first.face)
+      (transform target.map.matrix vector) (transform_nonzero target.map vector nonzero))
+  let period := common.facePeriod (surface.links vertex).first.face corners.terminal
+  let coordinate := starFrom_refinement corners corners.chain.reverse period rfl
+  have endpoint := star_reference_terminal vertex closed path rfl cached.transport cached.corners cached.backward
+    cached.original_eq cached.period target vector nonzero corners
+  have original := starObservationOfCache_original (common := common) (bank := bank) canonical periodFolds
+    arcs cached vector nonzero actual
+  dsimp only [StarCache.filling, StarCache.fillingAt, realize, ofStar, build, starCoordinates] at actual original ⊢
+  exact boundaryLeaves_cast (common := common) canonical periodFolds endpoint rfl coordinate actual _ original
 
 end Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Filling.Realizer

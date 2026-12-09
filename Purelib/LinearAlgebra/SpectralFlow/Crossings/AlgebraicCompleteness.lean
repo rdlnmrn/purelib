@@ -1,11 +1,11 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Crossings.Inventory
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Coercivity.Determinant
+import Purelib.LinearAlgebra.Matrix.Hermitian.Coercivity.Determinant
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor
-public import Purelib.Polynomial.Dense.Gaussian.Components
+import Purelib.Polynomial.Dense.Gaussian.Components
 public import Purelib.Polynomial.Winding.Path
-public import Purelib.Data.Rat.Rounding.Floor
+import Purelib.Data.Rat.Rounding.Floor
 import Purelib.Data.Gaussian.Norm.Weighted
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -909,22 +909,22 @@ theorem strictAnti_of_realPolyPos_neg_derivative {q : Poly}
 
 namespace InteriorCrossing
 
-/-- Strict monotonicity of the factor `q` when `event.model.factorRising = true`. -/
+/-- Strict monotonicity of the factor `q` when `event.model.crossing.factorRising = true`. -/
 theorem factor_strictMono {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
-    (event : InteriorCrossing piece hermitian) (rising : event.model.factorRising = true)
+    (event : InteriorCrossing piece hermitian) (rising : event.model.crossing.factorRising = true)
     {x y : Rational} (xIn : event.lower ≤ x ∧ x ≤ event.upper)
     (yIn : event.lower ≤ y ∧ y ≤ event.upper) (xLtY : x < y) :
-    (event.model.factor.eval ⟨x, 0⟩).re < (event.model.factor.eval ⟨y, 0⟩).re := by
+    (event.model.crossing.factor.eval ⟨x, 0⟩).re < (event.model.crossing.factor.eval ⟨y, 0⟩).re := by
   have hm := event.factorMonotone
   rw [rising, ite_eq_left rfl] at hm
   exact strictMono_of_realPolyPos_derivative event.ordered hm xIn yIn xLtY
 
-/-- Strict antitonicity of the factor `q` when `event.model.factorRising = false`. -/
+/-- Strict antitonicity of the factor `q` when `event.model.crossing.factorRising = false`. -/
 theorem factor_strictAnti {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
-    (event : InteriorCrossing piece hermitian) (falling : event.model.factorRising = false)
+    (event : InteriorCrossing piece hermitian) (falling : event.model.crossing.factorRising = false)
     {x y : Rational} (xIn : event.lower ≤ x ∧ x ≤ event.upper)
     (yIn : event.lower ≤ y ∧ y ≤ event.upper) (xLtY : x < y) :
-    (event.model.factor.eval ⟨y, 0⟩).re < (event.model.factor.eval ⟨x, 0⟩).re := by
+    (event.model.crossing.factor.eval ⟨y, 0⟩).re < (event.model.crossing.factor.eval ⟨x, 0⟩).re := by
   have hm := event.factorMonotone
   rw [falling, ite_eq_right (by decide : ¬false = true)] at hm
   exact strictAnti_of_realPolyPos_neg_derivative event.ordered hm xIn yIn xLtY
@@ -935,16 +935,16 @@ theorem unique_rational_root {n : Nat} {piece : RawPiece n} {hermitian : Coeffic
     (event : InteriorCrossing piece hermitian)
     {x y : Rational} (xIn : event.lower ≤ x ∧ x ≤ event.upper)
     (yIn : event.lower ≤ y ∧ y ≤ event.upper)
-    (hx : event.model.factor.eval ⟨x, 0⟩ = 0) (hy : event.model.factor.eval ⟨y, 0⟩ = 0) :
+    (hx : event.model.crossing.factor.eval ⟨x, 0⟩ = 0) (hy : event.model.crossing.factor.eval ⟨y, 0⟩ = 0) :
     x = y := by
-  have hReEq : (event.model.factor.eval ⟨x, 0⟩).re = (event.model.factor.eval ⟨y, 0⟩).re := by
+  have hReEq : (event.model.crossing.factor.eval ⟨x, 0⟩).re = (event.model.crossing.factor.eval ⟨y, 0⟩).re := by
     rw [hx, hy]
   cases Basic.le_total x y with
   | inl xLeY =>
       by_cases hEq : x = y
       · exact hEq
       · have xLtY : x < y := rat_lt_of_le_of_ne xLeY hEq
-        cases hR : event.model.factorRising with
+        cases hR : event.model.crossing.factorRising with
         | true =>
             have hLt := event.factor_strictMono hR xIn yIn xLtY
             rw [hReEq] at hLt
@@ -957,7 +957,7 @@ theorem unique_rational_root {n : Nat} {piece : RawPiece n} {hermitian : Coeffic
       by_cases hEq : y = x
       · exact hEq.symm
       · have yLtX : y < x := rat_lt_of_le_of_ne yLeX hEq
-        cases hR : event.model.factorRising with
+        cases hR : event.model.crossing.factorRising with
         | true =>
             have hLt := event.factor_strictMono hR yIn xIn yLtX
             rw [hReEq] at hLt
@@ -983,33 +983,34 @@ theorem unique_singular_point {n : Nat} {piece : RawPiece n} {hermitian : Coeffi
 theorem lower_lt_upper {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
     (event : InteriorCrossing piece hermitian) : event.lower < event.upper := by
   by_cases hEq : event.lower = event.upper
-  · have hEvalEq : event.model.factor.eval ⟨event.lower, 0⟩ = event.model.factor.eval ⟨event.upper, 0⟩ :=
-      congrArg (fun t => event.model.factor.eval ⟨t, 0⟩) hEq
-    cases hR : event.model.factorRising with
+  · have hEvalEq :
+        event.model.crossing.factor.eval ⟨event.lower, 0⟩ = event.model.crossing.factor.eval ⟨event.upper, 0⟩ :=
+      congrArg (fun t => event.model.crossing.factor.eval ⟨t, 0⟩) hEq
+    cases hR : event.model.crossing.factorRising with
     | true =>
-        have hs := event.model.factorSigns
+        have hs := event.model.crossing.factorSigns
         rw [hR, ite_eq_left rfl] at hs
         have h1 := hs.1; have h2 := hs.2
         rw [hEvalEq] at h1
         exact (rat_lt_irrefl (h1.trans h2)).elim
     | false =>
-        have hs := event.model.factorSigns
+        have hs := event.model.crossing.factorSigns
         rw [hR, ite_eq_right (by decide : ¬false = true)] at hs
         have h1 := hs.1; have h2 := hs.2
         rw [hEvalEq] at h1
         exact (rat_lt_irrefl (h2.trans h1)).elim
   · exact rat_lt_of_le_of_ne event.ordered hEq
 
-/-- Positive derivative margin of `event.model.factor` on `[event.lower, event.upper]`. -/
+/-- Positive derivative margin of `event.model.crossing.factor` on `[event.lower, event.upper]`. -/
 @[expose] def derivMargin {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
     (event : InteriorCrossing piece hermitian) : Rational :=
-  match hR : event.model.factorRising with
+  match hR : event.model.crossing.factorRising with
   | true =>
-      let hm : RealPolyPos (derivative event.model.factor) event.lower event.upper event.ordered := by
+      let hm : RealPolyPos (derivative event.model.crossing.factor) event.lower event.upper event.ordered := by
         have h := event.factorMonotone; rw [hR, ite_eq_left rfl] at h; exact h
       hm.minMargin
   | false =>
-      let hm : RealPolyPos (-derivative event.model.factor) event.lower event.upper event.ordered := by
+      let hm : RealPolyPos (-derivative event.model.crossing.factor) event.lower event.upper event.ordered := by
         have h := event.factorMonotone; rw [hR, ite_eq_right (by decide : ¬false = true)] at h; exact h
       hm.minMargin
 
@@ -1024,14 +1025,16 @@ theorem derivMargin_pos {n : Nat} {piece : RawPiece n} {hermitian : CoefficientH
 /-- Uniform derivative bound on `[event.lower, event.upper]` from `event.derivMargin`. -/
 theorem derivMargin_spec {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
     (event : InteriorCrossing piece hermitian) (t : Rational) (inside : event.lower ≤ t ∧ t ≤ event.upper) :
-    (event.model.factorRising = true → event.derivMargin ≤ ((derivative event.model.factor).eval ⟨t, 0⟩).re) ∧
-    (event.model.factorRising = false → event.derivMargin ≤ -((derivative event.model.factor).eval ⟨t, 0⟩).re) := by
+    (event.model.crossing.factorRising = true →
+      event.derivMargin ≤ ((derivative event.model.crossing.factor).eval ⟨t, 0⟩).re) ∧
+    (event.model.crossing.factorRising = false →
+      event.derivMargin ≤ -((derivative event.model.crossing.factor).eval ⟨t, 0⟩).re) := by
   constructor
   · intro hR
     unfold derivMargin
     split
     · next hR' =>
-        let hm : RealPolyPos (derivative event.model.factor) event.lower event.upper event.ordered := by
+        let hm : RealPolyPos (derivative event.model.crossing.factor) event.lower event.upper event.ordered := by
           have h := event.factorMonotone; rw [hR', ite_eq_left rfl] at h; exact h
         exact hm.minMargin_le t inside
     · next hF => rw [hR] at hF; exact Bool.noConfusion hF
@@ -1040,7 +1043,7 @@ theorem derivMargin_spec {n : Nat} {piece : RawPiece n} {hermitian : Coefficient
     split
     · next hR => rw [hF] at hR; exact Bool.noConfusion hR
     · next hF' =>
-        let hm : RealPolyPos (-derivative event.model.factor) event.lower event.upper event.ordered := by
+        let hm : RealPolyPos (-derivative event.model.crossing.factor) event.lower event.upper event.ordered := by
           have h := event.factorMonotone; rw [hF', ite_eq_right (by decide : ¬false = true)] at h; exact h
         have h := hm.minMargin_le t inside
         rw [DensePolynomial.eval_neg] at h
@@ -1050,7 +1053,7 @@ theorem derivMargin_spec {n : Nat} {piece : RawPiece n} {hermitian : Coefficient
 an `InteriorCrossing`, guaranteeing strict half-plane separation on all four boundary edges. -/
 @[expose] def enclosingHeight {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
     (event : InteriorCrossing piece hermitian) : Rational :=
-  let q := event.model.factor
+  let q := event.model.crossing.factor
   let box1 := complexStripBox event.lower event.upper 1 event.ordered (by decide : (0 : Rational) ≤ 1)
   let R := denseTaylorRemainderBound q box1
   let L := denseLipschitzBound q box1
@@ -1064,28 +1067,28 @@ theorem enclosingHeight_pos_and_le_one {n : Nat} {piece : RawPiece n} {hermitian
     0 < event.enclosingHeight ∧ event.enclosingHeight ≤ 1 := by
   unfold enclosingHeight
   dsimp only
-  let q := event.model.factor
+  let q := event.model.crossing.factor
   let box1 := complexStripBox event.lower event.upper 1 event.ordered (by decide : (0 : Rational) ≤ 1)
   have hR : 0 < denseTaylorRemainderBound q box1 := denseTaylorRemainderBound_pos q box1
   have hL : 0 < denseLipschitzBound q box1 := denseLipschitzBound_pos q box1
   have hM : 0 < event.derivMargin ^ 2 := pow_pos_direct event.derivMargin_pos 2
   have hEL : 0 < ((q.eval ⟨event.lower, 0⟩).re) ^ 2 := by
-    cases hR : event.model.factorRising with
+    cases hR : event.model.crossing.factorRising with
     | true =>
-        have hs := event.model.factorSigns; rw [hR, ite_eq_left rfl] at hs
+        have hs := event.model.crossing.factorSigns; rw [hR, ite_eq_left rfl] at hs
         have hNeg : 0 < -(q.eval ⟨event.lower, 0⟩).re := by
           have h := neg_lt_neg_direct hs.1; rwa [neg_zero] at h
         exact (pow_pos_direct hNeg 2).trans_eq (by ring1)
     | false =>
-        have hs := event.model.factorSigns; rw [hR, ite_eq_right (by decide : ¬false = true)] at hs
+        have hs := event.model.crossing.factorSigns; rw [hR, ite_eq_right (by decide : ¬false = true)] at hs
         exact pow_pos_direct hs.1 2
   have hEU : 0 < ((q.eval ⟨event.upper, 0⟩).re) ^ 2 := by
-    cases hR : event.model.factorRising with
+    cases hR : event.model.crossing.factorRising with
     | true =>
-        have hs := event.model.factorSigns; rw [hR, ite_eq_left rfl] at hs
+        have hs := event.model.crossing.factorSigns; rw [hR, ite_eq_left rfl] at hs
         exact pow_pos_direct hs.2 2
     | false =>
-        have hs := event.model.factorSigns; rw [hR, ite_eq_right (by decide : ¬false = true)] at hs
+        have hs := event.model.crossing.factorSigns; rw [hR, ite_eq_right (by decide : ¬false = true)] at hs
         have hNeg : 0 < -(q.eval ⟨event.upper, 0⟩).re := by
           have h := neg_lt_neg_direct hs.2; rwa [neg_zero] at h
         exact (pow_pos_direct hNeg 2).trans_eq (by ring1)
@@ -1148,15 +1151,15 @@ private theorem enclosing_horizontal_im_bound {n : Nat} {piece : RawPiece n} {he
     (event : InteriorCrossing piece hermitian) (s : Rational)
     (sAbs : s = event.enclosingHeight ∨ s = -event.enclosingHeight)
     (t : Rational) (inside : event.lower ≤ t ∧ t ≤ event.upper) :
-    let q := event.model.factor
+    let q := event.model.crossing.factor
     let η := event.enclosingHeight
     let m := event.derivMargin
-    (0 < s → event.model.factorRising = true → m * η / 2 ≤ (q.eval ⟨t, s⟩).im) ∧
-    (s < 0 → event.model.factorRising = true → (q.eval ⟨t, s⟩).im ≤ -(m * η / 2)) ∧
-    (0 < s → event.model.factorRising = false → (q.eval ⟨t, s⟩).im ≤ -(m * η / 2)) ∧
-    (s < 0 → event.model.factorRising = false → m * η / 2 ≤ (q.eval ⟨t, s⟩).im) := by
+    (0 < s → event.model.crossing.factorRising = true → m * η / 2 ≤ (q.eval ⟨t, s⟩).im) ∧
+    (s < 0 → event.model.crossing.factorRising = true → (q.eval ⟨t, s⟩).im ≤ -(m * η / 2)) ∧
+    (0 < s → event.model.crossing.factorRising = false → (q.eval ⟨t, s⟩).im ≤ -(m * η / 2)) ∧
+    (s < 0 → event.model.crossing.factorRising = false → m * η / 2 ≤ (q.eval ⟨t, s⟩).im) := by
   dsimp only
-  let q := event.model.factor
+  let q := event.model.crossing.factor
   let η := event.enclosingHeight
   let m := event.derivMargin
   let box1 := complexStripBox event.lower event.upper 1 event.ordered (by decide : (0 : Rational) ≤ 1)
@@ -1226,7 +1229,7 @@ private theorem enclosing_horizontal_im_bound {n : Nat} {piece : RawPiece n} {he
       rw [Rat.Fraction.Field.div_eq_mul_inv_direct, Rat.Fraction.Field.div_eq_mul_inv_direct]; ring1
     exact (hStep1.trans_eq hStep2).trans_lt (hStep3.trans_eq hStep4)
   -- Imaginary part of remainder: `err.im = (q.eval ⟨t, s⟩).im - s * ((derivative q).eval ⟨t, 0⟩).re`
-  have qRealIm : (q.eval ⟨t, 0⟩).im = 0 := event.model.factorReal.eval_im_zero t
+  have qRealIm : (q.eval ⟨t, 0⟩).im = 0 := event.model.crossing.factorReal.eval_im_zero t
   have errImSqLt : ((q.eval ⟨t, s⟩).im - ((derivative q).eval ⟨t, 0⟩).re * s) ^ 2 < (m * η / 2) ^ 2 := by
     let err := q.eval ⟨t, s⟩ - q.eval ⟨t, 0⟩ - (derivative q).eval ⟨t, 0⟩ * ⟨0, s⟩
     have errIm : err.im = (q.eval ⟨t, s⟩).im - ((derivative q).eval ⟨t, 0⟩).re * s := by
@@ -1361,12 +1364,12 @@ private theorem enclosing_horizontal_im_bound {n : Nat} {piece : RawPiece n} {he
 private theorem enclosing_vertical_re_bound {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
     (event : InteriorCrossing piece hermitian) (x : Rational) (xEnd : x = event.lower ∨ x = event.upper)
     (s : Rational) (sIn : -event.enclosingHeight ≤ s ∧ s ≤ event.enclosingHeight) :
-    let q := event.model.factor
+    let q := event.model.crossing.factor
     let r := (q.eval ⟨x, 0⟩).re
     (0 < r → r / 2 ≤ (q.eval ⟨x, s⟩).re) ∧
     (r < 0 → (q.eval ⟨x, s⟩).re ≤ r / 2) := by
   dsimp only
-  let q := event.model.factor
+  let q := event.model.crossing.factor
   let η := event.enclosingHeight
   let box1 := complexStripBox event.lower event.upper 1 event.ordered (by decide : (0 : Rational) ≤ 1)
   let L := denseLipschitzBound q box1
@@ -1422,20 +1425,20 @@ private theorem enclosing_vertical_re_bound {n : Nat} {piece : RawPiece n} {herm
           Rat.Fraction.Field.div_eq_mul_inv_direct, one_mul]
       rw [lhsEq, rhsEq] at h3; exact h3
     have hEL : 0 < ((q.eval ⟨event.lower, 0⟩).re) ^ 2 := by
-      cases hR : event.model.factorRising with
+      cases hR : event.model.crossing.factorRising with
       | true =>
-          have hs := event.model.factorSigns; rw [hR, ite_eq_left rfl] at hs
+          have hs := event.model.crossing.factorSigns; rw [hR, ite_eq_left rfl] at hs
           have hNeg : 0 < -(q.eval ⟨event.lower, 0⟩).re := by have h := neg_lt_neg_direct hs.1; rwa [neg_zero] at h
           exact (pow_pos_direct hNeg 2).trans_eq (by ring1)
       | false =>
-          have hs := event.model.factorSigns; rw [hR, ite_eq_right (by decide : ¬false = true)] at hs
+          have hs := event.model.crossing.factorSigns; rw [hR, ite_eq_right (by decide : ¬false = true)] at hs
           exact pow_pos_direct hs.1 2
     have hEU : 0 < ((q.eval ⟨event.upper, 0⟩).re) ^ 2 := by
-      cases hR : event.model.factorRising with
+      cases hR : event.model.crossing.factorRising with
       | true =>
-          have hs := event.model.factorSigns; rw [hR, ite_eq_left rfl] at hs; exact pow_pos_direct hs.2 2
+          have hs := event.model.crossing.factorSigns; rw [hR, ite_eq_left rfl] at hs; exact pow_pos_direct hs.2 2
       | false =>
-          have hs := event.model.factorSigns; rw [hR, ite_eq_right (by decide : ¬false = true)] at hs
+          have hs := event.model.crossing.factorSigns; rw [hR, ite_eq_right (by decide : ¬false = true)] at hs
           have hNeg : 0 < -(q.eval ⟨event.upper, 0⟩).re := by have h := neg_lt_neg_direct hs.2; rwa [neg_zero] at h
           exact (pow_pos_direct hNeg 2).trans_eq (by ring1)
     have hEMinPos : 0 < eMin := Basic.lt_min hEL hEU
@@ -1554,38 +1557,45 @@ private theorem affineFactorEdge_evalAt (q : Poly) (origin direction : Canonical
   exact hEval
 
 set_option genInjectivity false in
+/-- One certified clear boundary edge of `[event.lower, event.upper] × [-η, η]` with its readback laws. -/
+private structure EnclosingEdge (q : Poly) (lo hi : Rational) (point : Rational → Canonical)
+    (startPt stopPt : Canonical) where
+  /-- The certified clear edge. -/
+  edge : ClearEdge
+  /-- Left parameter endpoint of the edge. -/
+  lo_eq : edge.lower = lo
+  /-- Right parameter endpoint of the edge. -/
+  hi_eq : edge.upper = hi
+  /-- Pointwise evaluation matches `q` along the parameterized boundary segment. -/
+  eval_eq : ∀ t, edge.evalAt t = q.eval (point t)
+  /-- Starting corner value matches `q` at `startPt`. -/
+  start_eq : edge.startVal = q.eval startPt
+  /-- Stopping corner value matches `q` at `stopPt`. -/
+  stop_eq : edge.stopVal = q.eval stopPt
+
+set_option genInjectivity false in
 /-- Four certified clear boundary edges of `[event.lower, event.upper] × [-η, η]`. -/
 private structure EnclosingEdges {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
     (event : InteriorCrossing piece hermitian) where
-  bot : ClearEdge
-  right : ClearEdge
-  top : ClearEdge
-  left : ClearEdge
-  bot_lo : bot.lower = event.lower
-  bot_hi : bot.upper = event.upper
-  bot_eval : ∀ t, bot.evalAt t = event.model.factor.eval ⟨t, -event.enclosingHeight⟩
-  bot_start : bot.startVal = event.model.factor.eval ⟨event.lower, -event.enclosingHeight⟩
-  bot_stop : bot.stopVal = event.model.factor.eval ⟨event.upper, -event.enclosingHeight⟩
-  right_lo : right.lower = -event.enclosingHeight
-  right_hi : right.upper = event.enclosingHeight
-  right_eval : ∀ s, right.evalAt s = event.model.factor.eval ⟨event.upper, s⟩
-  right_start : right.startVal = event.model.factor.eval ⟨event.upper, -event.enclosingHeight⟩
-  right_stop : right.stopVal = event.model.factor.eval ⟨event.upper, event.enclosingHeight⟩
-  top_lo : top.lower = event.lower
-  top_hi : top.upper = event.upper
-  top_eval : ∀ t, top.evalAt t = event.model.factor.eval ⟨t, event.enclosingHeight⟩
-  top_start : top.startVal = event.model.factor.eval ⟨event.upper, event.enclosingHeight⟩
-  top_stop : top.stopVal = event.model.factor.eval ⟨event.lower, event.enclosingHeight⟩
-  left_lo : left.lower = -event.enclosingHeight
-  left_hi : left.upper = event.enclosingHeight
-  left_eval : ∀ s, left.evalAt s = event.model.factor.eval ⟨event.lower, s⟩
-  left_start : left.startVal = event.model.factor.eval ⟨event.lower, event.enclosingHeight⟩
-  left_stop : left.stopVal = event.model.factor.eval ⟨event.lower, -event.enclosingHeight⟩
+  /-- Bottom horizontal edge along `Im(z) = -η`. -/
+  bot : EnclosingEdge event.model.crossing.factor event.lower event.upper
+    (fun t => ⟨t, -event.enclosingHeight⟩) ⟨event.lower, -event.enclosingHeight⟩
+    ⟨event.upper, -event.enclosingHeight⟩
+  /-- Right vertical edge along `Re(z) = event.upper`. -/
+  right : EnclosingEdge event.model.crossing.factor (-event.enclosingHeight) event.enclosingHeight
+    (fun s => ⟨event.upper, s⟩) ⟨event.upper, -event.enclosingHeight⟩ ⟨event.upper, event.enclosingHeight⟩
+  /-- Top horizontal edge along `Im(z) = η`. -/
+  top : EnclosingEdge event.model.crossing.factor event.lower event.upper
+    (fun t => ⟨t, event.enclosingHeight⟩) ⟨event.upper, event.enclosingHeight⟩
+    ⟨event.lower, event.enclosingHeight⟩
+  /-- Left vertical edge along `Re(z) = event.lower`. -/
+  left : EnclosingEdge event.model.crossing.factor (-event.enclosingHeight) event.enclosingHeight
+    (fun s => ⟨event.lower, s⟩) ⟨event.lower, event.enclosingHeight⟩ ⟨event.lower, -event.enclosingHeight⟩
 
 /-- Construct the four boundary edges of `[event.lower, event.upper] × [-η, η]` around an interior crossing. -/
 private def buildEnclosingEdges {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
     (event : InteriorCrossing piece hermitian) : EnclosingEdges event :=
-  let q := event.model.factor
+  let q := event.model.crossing.factor
   let η := event.enclosingHeight
   have ⟨ηPos, _⟩ := event.enclosingHeight_pos_and_le_one
   have negEtaLtEta : -η < η := by
@@ -1598,10 +1608,10 @@ private def buildEnclosingEdges {n : Nat} {piece : RawPiece n} {hermitian : Coef
   let uBound : Rational := ((q.eval ⟨event.upper, 0⟩).re / 2) ^ 2
   have lBoundPos : 0 < lBound := by
     have hNe : (q.eval ⟨event.lower, 0⟩).re ≠ 0 := by
-      cases hR : event.model.factorRising with
-      | true => have hs := event.model.factorSigns; rw [hR, ite_eq_left rfl] at hs; exact hs.1.ne
+      cases hR : event.model.crossing.factorRising with
+      | true => have hs := event.model.crossing.factorSigns; rw [hR, ite_eq_left rfl] at hs; exact hs.1.ne
       | false =>
-          have hs := event.model.factorSigns
+          have hs := event.model.crossing.factorSigns
           rw [hR, ite_eq_right (by decide : ¬false = true)] at hs
           exact hs.1.ne.symm
     exact exact_rational_sq_pos (by
@@ -1612,10 +1622,10 @@ private def buildEnclosingEdges {n : Nat} {piece : RawPiece n} {hermitian : Coef
       exact hNe hMul)
   have uBoundPos : 0 < uBound := by
     have hNe : (q.eval ⟨event.upper, 0⟩).re ≠ 0 := by
-      cases hR : event.model.factorRising with
-      | true => have hs := event.model.factorSigns; rw [hR, ite_eq_left rfl] at hs; exact hs.2.ne.symm
+      cases hR : event.model.crossing.factorRising with
+      | true => have hs := event.model.crossing.factorSigns; rw [hR, ite_eq_left rfl] at hs; exact hs.2.ne.symm
       | false =>
-          have hs := event.model.factorSigns
+          have hs := event.model.crossing.factorSigns
           rw [hR, ite_eq_right (by decide : ¬false = true)] at hs
           exact hs.2.ne
     exact exact_rational_sq_pos (by
@@ -1641,14 +1651,14 @@ private def buildEnclosingEdges {n : Nat} {piece : RawPiece n} {hermitian : Coef
       have halfPos : 0 < event.derivMargin * η / 2 :=
         div_pos_direct (mul_pos_direct event.derivMargin_pos ηPos) (by decide : (0 : Rational) < 2)
       rcases hs with rfl | rfl
-      · cases hR : event.model.factorRising with
+      · cases hR : event.model.crossing.factorRising with
         | true => exact pow_le_pow_direct halfPos.le (hb.1 ηPos hR) 2
         | false =>
             have hNeg := neg_le_neg_direct (hb.2.2.1 ηPos hR)
             rw [neg_neg] at hNeg
             exact (pow_le_pow_direct halfPos.le hNeg 2).trans_eq (by ring1)
       · have negPos : -η < 0 := by have h := neg_lt_neg_direct ηPos; rwa [neg_zero] at h
-        cases hR : event.model.factorRising with
+        cases hR : event.model.crossing.factorRising with
         | true =>
             have hNeg := neg_le_neg_direct (hb.2.1 negPos hR)
             rw [neg_neg] at hNeg
@@ -1670,16 +1680,16 @@ private def buildEnclosingEdges {n : Nat} {piece : RawPiece n} {hermitian : Coef
     have hReSq : ((q.eval ⟨x, 0⟩).re / 2) ^ 2 ≤ (q.eval ⟨x, s⟩).re ^ 2 := by
       have hPosOrNeg : 0 < (q.eval ⟨x, 0⟩).re ∨ (q.eval ⟨x, 0⟩).re < 0 := by
         rcases hx with rfl | rfl
-        · cases hR : event.model.factorRising with
-          | true => have hs := event.model.factorSigns; rw [hR, ite_eq_left rfl] at hs; exact Or.inr hs.1
+        · cases hR : event.model.crossing.factorRising with
+          | true => have hs := event.model.crossing.factorSigns; rw [hR, ite_eq_left rfl] at hs; exact Or.inr hs.1
           | false =>
-              have hs := event.model.factorSigns
+              have hs := event.model.crossing.factorSigns
               rw [hR, ite_eq_right (by decide : ¬false = true)] at hs
               exact Or.inl hs.1
-        · cases hR : event.model.factorRising with
-          | true => have hs := event.model.factorSigns; rw [hR, ite_eq_left rfl] at hs; exact Or.inl hs.2
+        · cases hR : event.model.crossing.factorRising with
+          | true => have hs := event.model.crossing.factorSigns; rw [hR, ite_eq_left rfl] at hs; exact Or.inl hs.2
           | false =>
-              have hs := event.model.factorSigns
+              have hs := event.model.crossing.factorSigns
               rw [hR, ite_eq_right (by decide : ¬false = true)] at hs
               exact Or.inr hs.2
       rcases hPosOrNeg with rPos | rNeg
@@ -1705,42 +1715,38 @@ private def buildEnclosingEdges {n : Nat} {piece : RawPiece n} {hermitian : Coef
     hBound hBoundPos (imSqLower η (Or.inl rfl))
   let leftEdge := affineFactorEdge q ⟨event.lower, 0⟩ ⟨0, 1⟩ (-η) η negEtaLtEta false
     lBound lBoundPos (reSqLower event.lower (Or.inl rfl))
-  { bot := botEdge
-    right := rightEdge
-    top := topEdge
-    left := leftEdge
-    bot_lo := rfl
-    bot_hi := rfl
-    bot_eval := fun t => by rw [affineFactorEdge_evalAt, ptHoriz]
-    bot_start := by change botEdge.evalAt event.lower = _; rw [affineFactorEdge_evalAt, ptHoriz]
-    bot_stop := by change botEdge.evalAt event.upper = _; rw [affineFactorEdge_evalAt, ptHoriz]
-    right_lo := rfl
-    right_hi := rfl
-    right_eval := fun s => by rw [affineFactorEdge_evalAt, ptVert]
-    right_start := by change rightEdge.evalAt (-η) = _; rw [affineFactorEdge_evalAt, ptVert]
-    right_stop := by change rightEdge.evalAt η = _; rw [affineFactorEdge_evalAt, ptVert]
-    top_lo := rfl
-    top_hi := rfl
-    top_eval := fun t => by rw [affineFactorEdge_evalAt, ptHoriz]
-    top_start := by change topEdge.evalAt event.upper = _; rw [affineFactorEdge_evalAt, ptHoriz]
-    top_stop := by change topEdge.evalAt event.lower = _; rw [affineFactorEdge_evalAt, ptHoriz]
-    left_lo := rfl
-    left_hi := rfl
-    left_eval := fun s => by rw [affineFactorEdge_evalAt, ptVert]
-    left_start := by change leftEdge.evalAt η = _; rw [affineFactorEdge_evalAt, ptVert]
-    left_stop := by change leftEdge.evalAt (-η) = _; rw [affineFactorEdge_evalAt, ptVert] }
+  { bot :=
+      { edge := botEdge, lo_eq := rfl, hi_eq := rfl
+        eval_eq := fun t => by rw [affineFactorEdge_evalAt, ptHoriz]
+        start_eq := by change botEdge.evalAt event.lower = _; rw [affineFactorEdge_evalAt, ptHoriz]
+        stop_eq := by change botEdge.evalAt event.upper = _; rw [affineFactorEdge_evalAt, ptHoriz] }
+    right :=
+      { edge := rightEdge, lo_eq := rfl, hi_eq := rfl
+        eval_eq := fun s => by rw [affineFactorEdge_evalAt, ptVert]
+        start_eq := by change rightEdge.evalAt (-η) = _; rw [affineFactorEdge_evalAt, ptVert]
+        stop_eq := by change rightEdge.evalAt η = _; rw [affineFactorEdge_evalAt, ptVert] }
+    top :=
+      { edge := topEdge, lo_eq := rfl, hi_eq := rfl
+        eval_eq := fun t => by rw [affineFactorEdge_evalAt, ptHoriz]
+        start_eq := by change topEdge.evalAt event.upper = _; rw [affineFactorEdge_evalAt, ptHoriz]
+        stop_eq := by change topEdge.evalAt event.lower = _; rw [affineFactorEdge_evalAt, ptHoriz] }
+    left :=
+      { edge := leftEdge, lo_eq := rfl, hi_eq := rfl
+        eval_eq := fun s => by rw [affineFactorEdge_evalAt, ptVert]
+        start_eq := by change leftEdge.evalAt η = _; rw [affineFactorEdge_evalAt, ptVert]
+        stop_eq := by change leftEdge.evalAt (-η) = _; rw [affineFactorEdge_evalAt, ptVert] } }
 
-/-- Closed complex box loop evaluating `event.model.factor` counterclockwise around
+/-- Closed complex box loop evaluating `event.model.crossing.factor` counterclockwise around
 `∂([event.lower, event.upper] × [-event.enclosingHeight, event.enclosingHeight])`. -/
 def enclosingBoxLoop {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
     (event : InteriorCrossing piece hermitian) : ClosedLoop :=
   let edges := event.buildEnclosingEdges
-  ⟨event.model.factor.eval ⟨event.lower, -event.enclosingHeight⟩,
-    .cons edges.bot edges.bot_start
-      (.cons edges.right (edges.right_start.trans edges.bot_stop.symm)
-        (.cons edges.top (edges.top_start.trans edges.right_stop.symm)
-          (.cons edges.left (edges.left_start.trans edges.top_stop.symm)
-            (ClearChain.transportStop edges.left_stop (.nil edges.left.stopVal)))))⟩
+  ⟨event.model.crossing.factor.eval ⟨event.lower, -event.enclosingHeight⟩,
+    .cons edges.bot.edge edges.bot.start_eq
+      (.cons edges.right.edge (edges.right.start_eq.trans edges.bot.stop_eq.symm)
+        (.cons edges.top.edge (edges.top.start_eq.trans edges.right.stop_eq.symm)
+          (.cons edges.left.edge (edges.left.start_eq.trans edges.top.stop_eq.symm)
+            (ClearChain.transportStop edges.left.stop_eq (.nil edges.left.edge.stopVal)))))⟩
 
 /-- Helper: cardinal-direction `vertexHomotopyCorrection2` values determined strictly by corner coordinate signs. -/
 private theorem cardinal_corrections (w : Canonical) :
@@ -1805,13 +1811,13 @@ private theorem cardinal_corrections (w : Canonical) :
     have e2 : (-1 * w.im - 0 * w.re) * (-0 * w.im) = 0 := by ring1
     rw [e1, e2, signJump_one_of_pos (mul_pos_direct (negPos _ hr) (negPos _ hi)), signJump_one_zero]; rfl
 
-/-- Exact single-root-owner theorem: `event.model.factor` has winding `+1` around the enclosing box
+/-- Exact single-root-owner theorem: `event.model.crossing.factor` has winding `+1` around the enclosing box
 `[event.lower, event.upper] × [-event.enclosingHeight, event.enclosingHeight]`, establishing an exact
 one-to-one correspondence between listed interior events and distinct simple real roots of `det(H)`. -/
 theorem unique_root_owner {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHermitian piece}
     (event : InteriorCrossing piece hermitian) :
     event.enclosingBoxLoop.winding = 1 := by
-  let q := event.model.factor
+  let q := event.model.crossing.factor
   let η := event.enclosingHeight
   let edges := event.buildEnclosingEdges
   have ⟨ηPos, _⟩ := event.enclosingHeight_pos_and_le_one
@@ -1846,11 +1852,11 @@ theorem unique_root_owner {n : Nat} {piece : RawPiece n} {hermitian : Coefficien
   have hRaw : event.enclosingBoxLoop.rawWinding = 4 := by
     unfold enclosingBoxLoop ClosedLoop.rawWinding
     dsimp only
-    change edges.bot.rawIndex + (edges.right.rawIndex + (edges.top.rawIndex +
-      (edges.left.rawIndex + (ClearChain.transportStop _ _).rawIndex))) = 4
+    change edges.bot.edge.rawIndex + (edges.right.edge.rawIndex + (edges.top.edge.rawIndex +
+      (edges.left.edge.rawIndex + (ClearChain.transportStop _ _).rawIndex))) = 4
     rw [ClearChain.rawIndex_transportStop_eq]
-    change edges.bot.rawIndex + (edges.right.rawIndex + (edges.top.rawIndex +
-      (edges.left.rawIndex + 0))) = 4
+    change edges.bot.edge.rawIndex + (edges.right.edge.rawIndex + (edges.top.edge.rawIndex +
+      (edges.left.edge.rawIndex + 0))) = 4
     have hBot := fun t ht => event.enclosing_horizontal_im_bound (-η) (Or.inr rfl) t ht
     have hTop := fun t ht => event.enclosing_horizontal_im_bound η (Or.inl rfl) t ht
     have hLeft := fun s hs => event.enclosing_vertical_re_bound event.lower (Or.inl rfl) s hs
@@ -1859,9 +1865,9 @@ theorem unique_root_owner {n : Nat} {piece : RawPiece n} {hermitian : Coefficien
     have uIn : event.lower ≤ event.upper ∧ event.upper ≤ event.upper := ⟨event.ordered, Basic.le_refl _⟩
     have negEtaIn : -η ≤ -η ∧ -η ≤ η := ⟨Basic.le_refl _, negEtaLtEta.le⟩
     have etaIn : -η ≤ η ∧ η ≤ η := ⟨negEtaLtEta.le, Basic.le_refl _⟩
-    cases hR : event.model.factorRising with
+    cases hR : event.model.crossing.factorRising with
     | true =>
-        have hs := event.model.factorSigns; rw [hR, ite_eq_left rfl] at hs
+        have hs := event.model.crossing.factorSigns; rw [hR, ite_eq_left rfl] at hs
         have hBL_re : (q.eval ⟨event.lower, -η⟩).re < 0 :=
           ((hLeft (-η) negEtaIn).2 hs.1).trans_lt (rat_div_two_neg hs.1)
         have hBL_im : (q.eval ⟨event.lower, -η⟩).im < 0 :=
@@ -1876,35 +1882,37 @@ theorem unique_root_owner {n : Nat} {piece : RawPiece n} {hermitian : Coefficien
         have hTL_re : (q.eval ⟨event.lower, η⟩).re < 0 :=
           ((hLeft η etaIn).2 hs.1).trans_lt (rat_div_two_neg hs.1)
         have hTL_im : 0 < (q.eval ⟨event.lower, η⟩).im := halfPos.trans_le ((hTop event.lower lIn).1 ηPos hR)
-        have rBot := edgeRaw edges.bot 0 (-1) (by decide) (fun t ht => by
-          rw [edges.bot_lo, edges.bot_hi] at ht
-          have hIm : edges.bot.imagPart.eval t = (q.eval ⟨t, -η⟩).im := congrArg Canonical.im (edges.bot_eval t)
+        have rBot := edgeRaw edges.bot.edge 0 (-1) (by decide) (fun t ht => by
+          rw [edges.bot.lo_eq, edges.bot.hi_eq] at ht
+          have hIm : edges.bot.edge.imagPart.eval t = (q.eval ⟨t, -η⟩).im :=
+            congrArg Canonical.im (edges.bot.eval_eq t)
           rw [hIm, zero_mul, zero_add]
           have hN := ((hBot t ht).2.1 hNegEtaNeg hR).trans_lt negHalfNeg
           have hP := neg_lt_neg_direct hN; rw [neg_zero] at hP
           exact hP.trans_eq (by ring1))
-        have rRight := edgeRaw edges.right 1 0 (by decide) (fun s hsIn => by
-          rw [edges.right_lo, edges.right_hi] at hsIn
-          have hRe : edges.right.realPart.eval s = (q.eval ⟨event.upper, s⟩).re :=
-            congrArg Canonical.re (edges.right_eval s)
+        have rRight := edgeRaw edges.right.edge 1 0 (by decide) (fun s hsIn => by
+          rw [edges.right.lo_eq, edges.right.hi_eq] at hsIn
+          have hRe : edges.right.edge.realPart.eval s = (q.eval ⟨event.upper, s⟩).re :=
+            congrArg Canonical.re (edges.right.eval_eq s)
           rw [hRe, one_mul, zero_mul, add_zero]
           exact (div_pos_direct hs.2 (by decide : (0 : Rational) < 2)).trans_le ((hRight s hsIn).1 hs.2))
-        have rTop := edgeRaw edges.top 0 1 (by decide) (fun t ht => by
-          rw [edges.top_lo, edges.top_hi] at ht
-          have hIm : edges.top.imagPart.eval t = (q.eval ⟨t, η⟩).im := congrArg Canonical.im (edges.top_eval t)
+        have rTop := edgeRaw edges.top.edge 0 1 (by decide) (fun t ht => by
+          rw [edges.top.lo_eq, edges.top.hi_eq] at ht
+          have hIm : edges.top.edge.imagPart.eval t = (q.eval ⟨t, η⟩).im :=
+            congrArg Canonical.im (edges.top.eval_eq t)
           rw [hIm, zero_mul, zero_add, one_mul]
           exact halfPos.trans_le ((hTop t ht).1 ηPos hR))
-        have rLeft := edgeRaw edges.left (-1) 0 (by decide) (fun s hsIn => by
-          rw [edges.left_lo, edges.left_hi] at hsIn
-          have hRe : edges.left.realPart.eval s = (q.eval ⟨event.lower, s⟩).re :=
-            congrArg Canonical.re (edges.left_eval s)
+        have rLeft := edgeRaw edges.left.edge (-1) 0 (by decide) (fun s hsIn => by
+          rw [edges.left.lo_eq, edges.left.hi_eq] at hsIn
+          have hRe : edges.left.edge.realPart.eval s = (q.eval ⟨event.lower, s⟩).re :=
+            congrArg Canonical.re (edges.left.eval_eq s)
           rw [hRe, zero_mul, add_zero]
           have hN := ((hLeft s hsIn).2 hs.1).trans_lt (rat_div_two_neg hs.1)
           have hP := neg_lt_neg_direct hN; rw [neg_zero] at hP
           exact hP.trans_eq (by ring1))
         rw [rBot, rRight, rTop, rLeft,
-          edges.bot_start, edges.bot_stop, edges.right_start, edges.right_stop,
-          edges.top_start, edges.top_stop, edges.left_start, edges.left_stop,
+          edges.bot.start_eq, edges.bot.stop_eq, edges.right.start_eq, edges.right.stop_eq,
+          edges.top.start_eq, edges.top.stop_eq, edges.left.start_eq, edges.left.stop_eq,
           (cardinal_corrections _).1 hBL_re hBL_im,
           (cardinal_corrections _).2.1 hBR_re hBR_im,
           (cardinal_corrections _).2.2.1 hBR_re hBR_im,
@@ -1915,7 +1923,7 @@ theorem unique_root_owner {n : Nat} {piece : RawPiece n} {hermitian : Coefficien
           (cardinal_corrections _).2.2.2.2.2.2.2 hBL_re hBL_im]
         decide
     | false =>
-        have hs := event.model.factorSigns; rw [hR, ite_eq_right (by decide : ¬false = true)] at hs
+        have hs := event.model.crossing.factorSigns; rw [hR, ite_eq_right (by decide : ¬false = true)] at hs
         have hBL_re : 0 < (q.eval ⟨event.lower, -η⟩).re :=
           (div_pos_direct hs.1 (by decide : (0 : Rational) < 2)).trans_le ((hLeft (-η) negEtaIn).1 hs.1)
         have hBL_im : 0 < (q.eval ⟨event.lower, -η⟩).im :=
@@ -1932,35 +1940,37 @@ theorem unique_root_owner {n : Nat} {piece : RawPiece n} {hermitian : Coefficien
           (div_pos_direct hs.1 (by decide : (0 : Rational) < 2)).trans_le ((hLeft η etaIn).1 hs.1)
         have hTL_im : (q.eval ⟨event.lower, η⟩).im < 0 :=
           ((hTop event.lower lIn).2.2.1 ηPos hR).trans_lt negHalfNeg
-        have rBot := edgeRaw edges.bot 0 1 (by decide) (fun t ht => by
-          rw [edges.bot_lo, edges.bot_hi] at ht
-          have hIm : edges.bot.imagPart.eval t = (q.eval ⟨t, -η⟩).im := congrArg Canonical.im (edges.bot_eval t)
+        have rBot := edgeRaw edges.bot.edge 0 1 (by decide) (fun t ht => by
+          rw [edges.bot.lo_eq, edges.bot.hi_eq] at ht
+          have hIm : edges.bot.edge.imagPart.eval t = (q.eval ⟨t, -η⟩).im :=
+            congrArg Canonical.im (edges.bot.eval_eq t)
           rw [hIm, zero_mul, zero_add, one_mul]
           exact halfPos.trans_le ((hBot t ht).2.2.2 hNegEtaNeg hR))
-        have rRight := edgeRaw edges.right (-1) 0 (by decide) (fun s hsIn => by
-          rw [edges.right_lo, edges.right_hi] at hsIn
-          have hRe : edges.right.realPart.eval s = (q.eval ⟨event.upper, s⟩).re :=
-            congrArg Canonical.re (edges.right_eval s)
+        have rRight := edgeRaw edges.right.edge (-1) 0 (by decide) (fun s hsIn => by
+          rw [edges.right.lo_eq, edges.right.hi_eq] at hsIn
+          have hRe : edges.right.edge.realPart.eval s = (q.eval ⟨event.upper, s⟩).re :=
+            congrArg Canonical.re (edges.right.eval_eq s)
           rw [hRe, zero_mul, add_zero]
           have hN := ((hRight s hsIn).2 hs.2).trans_lt (rat_div_two_neg hs.2)
           have hP := neg_lt_neg_direct hN; rw [neg_zero] at hP
           exact hP.trans_eq (by ring1))
-        have rTop := edgeRaw edges.top 0 (-1) (by decide) (fun t ht => by
-          rw [edges.top_lo, edges.top_hi] at ht
-          have hIm : edges.top.imagPart.eval t = (q.eval ⟨t, η⟩).im := congrArg Canonical.im (edges.top_eval t)
+        have rTop := edgeRaw edges.top.edge 0 (-1) (by decide) (fun t ht => by
+          rw [edges.top.lo_eq, edges.top.hi_eq] at ht
+          have hIm : edges.top.edge.imagPart.eval t = (q.eval ⟨t, η⟩).im :=
+            congrArg Canonical.im (edges.top.eval_eq t)
           rw [hIm, zero_mul, zero_add]
           have hN := ((hTop t ht).2.2.1 ηPos hR).trans_lt negHalfNeg
           have hP := neg_lt_neg_direct hN; rw [neg_zero] at hP
           exact hP.trans_eq (by ring1))
-        have rLeft := edgeRaw edges.left 1 0 (by decide) (fun s hsIn => by
-          rw [edges.left_lo, edges.left_hi] at hsIn
-          have hRe : edges.left.realPart.eval s = (q.eval ⟨event.lower, s⟩).re :=
-            congrArg Canonical.re (edges.left_eval s)
+        have rLeft := edgeRaw edges.left.edge 1 0 (by decide) (fun s hsIn => by
+          rw [edges.left.lo_eq, edges.left.hi_eq] at hsIn
+          have hRe : edges.left.edge.realPart.eval s = (q.eval ⟨event.lower, s⟩).re :=
+            congrArg Canonical.re (edges.left.eval_eq s)
           rw [hRe, one_mul, zero_mul, add_zero]
           exact (div_pos_direct hs.1 (by decide : (0 : Rational) < 2)).trans_le ((hLeft s hsIn).1 hs.1))
         rw [rBot, rRight, rTop, rLeft,
-          edges.bot_start, edges.bot_stop, edges.right_start, edges.right_stop,
-          edges.top_start, edges.top_stop, edges.left_start, edges.left_stop,
+          edges.bot.start_eq, edges.bot.stop_eq, edges.right.start_eq, edges.right.stop_eq,
+          edges.top.start_eq, edges.top.stop_eq, edges.left.start_eq, edges.left.stop_eq,
           (cardinal_corrections _).2.2.2.2.1 hBL_re hBL_im,
           (cardinal_corrections _).2.2.2.2.2.1 hBR_re hBR_im,
           (cardinal_corrections _).2.2.2.2.2.2.1 hBR_re hBR_im,

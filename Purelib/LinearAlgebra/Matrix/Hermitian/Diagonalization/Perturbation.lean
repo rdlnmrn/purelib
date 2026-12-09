@@ -1,4 +1,5 @@
 module
+import Purelib.LinearAlgebra.Matrix.Hermitian.Coercivity
 
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization.Gap
 import Purelib.Algebra.FiniteSum.Fin

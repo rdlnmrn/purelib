@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 public import Purelib.Geometry.Quadratic.Space3.NullTransport
-public import Purelib.Algebra.Field.Characteristic.Nonzero
+import Purelib.Algebra.Field.Characteristic.Nonzero
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.LinearAlgebra.Coordinates3.Vector
 import Init.Prelude

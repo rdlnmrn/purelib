@@ -264,7 +264,7 @@ public def checkBoundary : moved.BoundaryCheck :=
     decideAllowed controls (chord := chord) (Code.left index) (Code.right index)
   match Check.check valid with
   | .valid completed => .clear ⟨fun first last apart => by
-      let accepted := completed (Code.encode (first, last))
+      let accepted := completed (Code.encodePair (first, last))
       change allowed controls (chord := chord) _ _ at accepted
       rw [Code.left_encode (first, last), Code.right_encode (first, last)] at accepted
       rcases accepted with touches | clear

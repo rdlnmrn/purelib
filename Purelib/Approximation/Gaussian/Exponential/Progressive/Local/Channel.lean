@@ -5,8 +5,8 @@ import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Approximation.Gaussian.Exponential.Horner.Sample
 public import Purelib.Approximation.Gaussian.Sequence.Geometric.Channel
 import Purelib.Data.Rat.Geometric.QuarterRadius
-public import Purelib.Approximation.Rational.Geometric.Order
-public import Purelib.Data.Gaussian.Norm.Bounds
+import Purelib.Approximation.Rational.Geometric.Order
+import Purelib.Data.Gaussian.Norm.Bounds
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.QuotientFreeOmega
 import Init.Prelude

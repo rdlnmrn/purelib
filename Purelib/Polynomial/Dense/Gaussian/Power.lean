@@ -4,7 +4,7 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Dense.Leading
-public import Purelib.Polynomial.Dense.Multiplication
+import Purelib.Polynomial.Dense.Multiplication
 public import Purelib.Polynomial.Dense.Derivative
 import Purelib.Polynomial.Dense.Power
 import Purelib.Polynomial.Dense.Gaussian.Extensionality

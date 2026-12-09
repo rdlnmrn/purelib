@@ -360,6 +360,39 @@ theorem step_bounds {count : Nat} (radius : Rational) (saved : VectorData Ration
   exact below.trans_le (Minimum.positiveMinimum_le_of_mem (List.Mem.tail radius member))
 
 set_option genInjectivity false in
+/-- Radius-bank, ray-step and physical-membership laws for a tangent-coverage query. -/
+structure TangentCoverageStepLaws {Ambient : Type u} {count : Nat}
+    (position : Point Rational → Ambient) (region : Ambient → Prop)
+    (ray : Rational → Point Rational) (base : Point Rational)
+    (slopes errors : Fin count → Fin 2 → Rational) (radius : Rational)
+    (radii : VectorData Rational count) (time : Rational) : Prop where
+  /-- The full radius bank is the original finite signed-jet factory value. -/
+  radii_original : radii = Chart.radii slopes errors
+  /-- The original chart admits the base of the same actual affine-ray germ. -/
+  base_mem : region (position base)
+  /-- The retained step uses the original radius bank and original finite minimum. -/
+  time_original : time = step radius radii
+  /-- The retained physical query occurs strictly inside its explicit positive extension interval. -/
+  time_bounds : 0 < time ∧ time < radius
+  /-- The original chart's own physical region contains the retained query point. -/
+  physical_mem : region (position (ray time))
+
+set_option genInjectivity false in
+/-- Coverage-cache provenance, region-membership and gate-sign laws for a tangent-coverage query. -/
+structure TangentCoverageSelectionLaws {Ambient : Type u} {count : Nat}
+    (region : Ambient → Prop) (regions : Fin count → Ambient → Prop)
+    (slopes : Fin count → Fin 2 → Rational)
+    (Covered : Ambient → Type v) (coverage : ∀ point, region point → Covered point)
+    (selected : ∀ point, Covered point → Fin count)
+    (point : Ambient) (physical_mem : region point) (cached : Covered point) : Prop where
+  /-- The complete selected cache is the original physical coverage operation at that same point and evidence. -/
+  cached_original : cached = coverage point physical_mem
+  /-- The returned original occurrence contains its same original physical query point. -/
+  selected_mem : regions (selected point cached) point
+  /-- Both original signed gate first jets are nonnegative at the returned original occurrence. -/
+  closed_gates : 0 ≤ slopes (selected point cached) 0 ∧ 0 ≤ slopes (selected point cached) 1
+
+set_option genInjectivity false in
 /-- A retained finite radius bank and common ray step keep the original physical coverage cache and both gate-jet signs.
 
 The selected occurrence belongs to the original physical region at that
@@ -374,26 +407,78 @@ structure TangentCoverage {Ambient : Type u} {count : Nat}
     (selected : ∀ point, Covered point → Fin count) where
   /-- The already materialized occurrence-radius bank. -/
   radii : VectorData Rational count
-  /-- The full radius bank is the original finite signed-jet factory value. -/
-  radii_original : radii = Chart.radii slopes errors
-  /-- The original chart admits the base of the same actual affine-ray germ. -/
-  base_mem : region (position base)
   /-- The same retained common rational step. -/
   time : Rational
-  /-- The retained step uses the original radius bank and original finite minimum. -/
-  time_original : time = step radius radii
-  /-- The retained physical query occurs strictly inside its explicit positive extension interval. -/
-  time_bounds : 0 < time ∧ time < radius
-  /-- The original chart's own physical region contains the retained query point. -/
-  physical_mem : region (position (ray time))
   /-- The complete original physical coverage cache at that same retained step. -/
   cached : Covered (position (ray time))
-  /-- The complete selected cache is the original physical coverage operation at that same point and evidence. -/
-  cached_original : cached = coverage (position (ray time)) physical_mem
-  /-- The returned original occurrence contains its same original physical query point. -/
-  selected_mem : regions (selected _ cached) (position (ray time))
-  /-- Both original signed gate first jets are nonnegative at the returned original occurrence. -/
-  closed_gates : 0 ≤ slopes (selected _ cached) 0 ∧ 0 ≤ slopes (selected _ cached) 1
+  /-- Radius-bank, ray-step and physical-membership laws. -/
+  stepLaws : TangentCoverageStepLaws position region ray base slopes errors radius radii time
+  /-- Coverage-cache provenance, region-membership and gate-sign laws. -/
+  selectionLaws : TangentCoverageSelectionLaws region regions slopes Covered coverage selected
+    (position (ray time)) stepLaws.physical_mem cached
+
+namespace TangentCoverage
+
+section
+
+variable {Ambient : Type u} {count : Nat}
+  {position : Point Rational → Ambient} {region : Ambient → Prop} {regions : Fin count → Ambient → Prop}
+  {ray : Rational → Point Rational} {base : Point Rational}
+  {slopes errors : Fin count → Fin 2 → Rational} {radius : Rational}
+  {Covered : Ambient → Type v} {coverage : ∀ point, region point → Covered point}
+  {selected : ∀ point, Covered point → Fin count}
+
+/-- The full radius bank is the original finite signed-jet factory value. -/
+theorem radii_original
+    (value : TangentCoverage position region regions ray base slopes errors radius Covered coverage selected) :
+    value.radii = Chart.radii slopes errors :=
+  value.stepLaws.radii_original
+
+/-- The original chart admits the base of the same actual affine-ray germ. -/
+theorem base_mem
+    (value : TangentCoverage position region regions ray base slopes errors radius Covered coverage selected) :
+    region (position base) :=
+  value.stepLaws.base_mem
+
+/-- The retained step uses the original radius bank and original finite minimum. -/
+theorem time_original
+    (value : TangentCoverage position region regions ray base slopes errors radius Covered coverage selected) :
+    value.time = step radius value.radii :=
+  value.stepLaws.time_original
+
+/-- The retained physical query occurs strictly inside its explicit positive extension interval. -/
+theorem time_bounds
+    (value : TangentCoverage position region regions ray base slopes errors radius Covered coverage selected) :
+    0 < value.time ∧ value.time < radius :=
+  value.stepLaws.time_bounds
+
+/-- The original chart's own physical region contains the retained query point. -/
+theorem physical_mem
+    (value : TangentCoverage position region regions ray base slopes errors radius Covered coverage selected) :
+    region (position (ray value.time)) :=
+  value.stepLaws.physical_mem
+
+/-- The complete selected cache is the original physical coverage operation at that same point and evidence. -/
+theorem cached_original
+    (value : TangentCoverage position region regions ray base slopes errors radius Covered coverage selected) :
+    value.cached = coverage (position (ray value.time)) value.physical_mem :=
+  value.selectionLaws.cached_original
+
+/-- The returned original occurrence contains its same original physical query point. -/
+theorem selected_mem
+    (value : TangentCoverage position region regions ray base slopes errors radius Covered coverage selected) :
+    regions (selected _ value.cached) (position (ray value.time)) :=
+  value.selectionLaws.selected_mem
+
+/-- Both original signed gate first jets are nonnegative at the returned original occurrence. -/
+theorem closed_gates
+    (value : TangentCoverage position region regions ray base slopes errors radius Covered coverage selected) :
+    0 ≤ slopes (selected _ value.cached) 0 ∧ 0 ≤ slopes (selected _ value.cached) 1 :=
+  value.selectionLaws.closed_gates
+
+end
+
+end TangentCoverage
 
 /-- Original local domain evidence and genuine gate remainders certify the coverage query at one finite ray step. -/
 private def tangentCoverCore {Ambient : Type u} {count : Nat}
@@ -438,8 +523,9 @@ private def tangentCoverCore {Ambient : Type u} {count : Nat}
     (nonnegative index 0) (nonnegative index 1) bounds.1 small
     (remainder index 0 time bounds.1 bounds.2.1) (remainder index 1 time bounds.1 bounds.2.1)
     admitted.1 admitted.2
-  exact ⟨saved, rfl, baseMember, time, rfl, ⟨bounds.1, bounds.2.1⟩, physicalMember,
-    covered, rfl, coveredMember, actual⟩
+  exact ⟨saved, time, covered,
+    ⟨rfl, baseMember, rfl, ⟨bounds.1, bounds.2.1⟩, physicalMember⟩,
+    ⟨rfl, coveredMember, actual⟩⟩
 
 /-- Original polynomial gate restrictions and retained quotient bounds construct a closed tangent-cone coverage witness.
 
@@ -967,20 +1053,23 @@ theorem selected_incident_of_time_bounds
     (interval : Interval.Bounds) (centerInside : interval.Contains 0) (queryInside : interval.Contains time)
     (values : ∀ index, Quotient.Values (numerators index) (denominators index)
       (numeratorDerivatives index) (denominatorDerivatives index) interval)
-    (floors : Fin count → Rational) (floorPositive : ∀ index, 0 < floors index)
-    (lower : ∀ index time, interval.Contains time → floors index ≤ (denominators index).eval time ^ 2)
-    (rayBase : ray 0 = base)
-    (restrictions : ∀ index time, interval.Contains time →
-      gates index (position (ray time)) = (numerators index).eval time / (denominators index).eval time)
-    (centers variations : Fin count → Rational)
-    (centersOriginal : ∀ index, centers index = gates index (position base))
-    (variationsOriginal : ∀ index, variations index =
-      Quotient.differenceBound (values index).numeratorBounds (values index).denominatorBounds (floors index))
-    (margins : ∀ index, incident index = false → centers index < 0)
-    (timeBounds : ∀ index, incident index = false →
-      time ≤ gateRadius (centers index) 0 (variations index) 0)
-    (cellGates : ∀ index point, regions index point → 0 ≤ gates index point) :
+    (floors : Fin count → Rational) :
+    (∀ index, 0 < floors index) →
+    (∀ index time, interval.Contains time → floors index ≤ (denominators index).eval time ^ 2) →
+    ray 0 = base →
+    (∀ index time, interval.Contains time →
+      gates index (position (ray time)) = (numerators index).eval time / (denominators index).eval time) →
+    ∀ (centers variations : Fin count → Rational),
+    (∀ index, centers index = gates index (position base)) →
+    (∀ index, variations index =
+      Quotient.differenceBound (values index).numeratorBounds (values index).denominatorBounds (floors index)) →
+    (∀ index, incident index = false → centers index < 0) →
+    (∀ index, incident index = false →
+      time ≤ gateRadius (centers index) 0 (variations index) 0) →
+    (∀ index point, regions index point → 0 ≤ gates index point) →
     incident (selected _ cached) = true := by
+  intro floorPositive lower rayBase restrictions centers variations centersOriginal variationsOriginal
+    margins timeBounds cellGates
   let index := selected _ cached
   cases original : incident index with
   | true => rfl
@@ -1071,26 +1160,17 @@ abbrev Calibration (extension : Rational) {centers variations : Fin count → Ra
 abbrev AtRadius (radius : Rational) :=
   TangentCoverage position region regions ray base slopes errors radius Covered coverage selected
 
-/-- Original margin, extension and complete coverage caches form one dependent supplied request tuple. -/
-abbrev Calibrated (extension : Rational) (centers variations : Fin count → Rational) :=
-  (margins : MarginRadii centers variations) ×
-    (calibrated : Calibration extension margins) ×
-      AtRadius (position := position) (region := region) (regions := regions) (ray := ray) (base := base)
-        (slopes := slopes) (errors := errors) (Covered := Covered) (coverage := coverage) (selected := selected)
-        calibrated.val
-
-namespace Calibrated
-
-/-- Read the same complete original query retained in a calibrated request. -/
-abbrev query {extension : Rational} {centers variations : Fin count → Rational}
-    (saved : Calibrated (position := position) (region := region) (regions := regions) (ray := ray) (base := base)
-      (slopes := slopes) (errors := errors) (Covered := Covered) (coverage := coverage) (selected := selected)
-      extension centers variations) :
-    AtRadius (position := position) (region := region) (regions := regions) (ray := ray) (base := base)
-      (slopes := slopes) (errors := errors) (Covered := Covered) (coverage := coverage) (selected := selected)
-      saved.2.1.val := saved.2.2
-
-end Calibrated
+set_option genInjectivity false in
+/-- Original margin, extension and complete coverage caches form one dependent supplied request record. -/
+structure Calibrated (extension : Rational) (centers variations : Fin count → Rational) where
+  /-- The retained margin radius bank. -/
+  margins : MarginRadii centers variations
+  /-- The retained calibrated extension bound for those margins. -/
+  calibrated : Calibration extension margins
+  /-- The same complete original tangent-coverage query retained in a calibrated request. -/
+  query : AtRadius (position := position) (region := region) (regions := regions) (ray := ray) (base := base)
+    (slopes := slopes) (errors := errors) (Covered := Covered) (coverage := coverage) (selected := selected)
+    calibrated.val
 
 /-- Nonnegative original secant scales make the unchanged margin factory's rows positive. -/
 private theorem margin_positive (centers variations : Fin count → Rational)
@@ -1121,9 +1201,9 @@ theorem calibrated_time_bounds (extension : Rational) (extensionPositive : 0 < e
       extension centers variations) (index : Fin count) :
     request.query.time ≤ Chart.gateRadius (centers index) 0 (variations index) 0 := by
   have extensionBound := (calibration_bounds extension extensionPositive centers variations nonnegative
-    request.1 request.2.1).2.2 index
-  have row : request.1.val.get index = Chart.gateRadius (centers index) 0 (variations index) 0 :=
-    (congrArg (fun saved : VectorData Rational count => saved.get index) request.1.property).trans
+    request.margins request.calibrated).2.2 index
+  have row : request.margins.val.get index = Chart.gateRadius (centers index) 0 (variations index) 0 :=
+    (congrArg (fun saved : VectorData Rational count => saved.get index) request.margins.property).trans
       (Chart.radii_original (firstColumn centers) (firstColumn variations) index)
   exact ((request.query.time_bounds.2.trans extensionBound).le).trans_eq row
 

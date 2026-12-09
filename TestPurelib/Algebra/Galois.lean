@@ -1165,182 +1165,184 @@ private def cubicAutoGroup : AutoGroup cubicCasusField where
   inv_mul a := Fin.ext (by dsimp only; have := a.isLt; omega0)
   mul_inv a := Fin.ext (by dsimp only; have := a.isLt; omega0)
   aut := cubicAut
-  aut_id x := rfl
-  aut_mul a b x := by
-    have hA1 : (cubicAut ⟨1, by decide⟩).toFun cubicCasusGen = cubicRoot2 :=
-      monogenicHom_gen charZero_rational cubicCasusPoly (by decide +kernel) (by decide +kernel)
-        cubicCasusPoly_irred cubicRoot2 cubicRoot2_is_root
-    have hA2 : (cubicAut ⟨2, by decide⟩).toFun cubicCasusGen = cubicRoot3 :=
-      monogenicHom_gen charZero_rational cubicCasusPoly (by decide +kernel) (by decide +kernel)
-        cubicCasusPoly_irred cubicRoot3 cubicRoot3_is_root
-    have hStep : ∀ u v : Fin 3,
-        (cubicAut ⟨(u.val + v.val) % 3, Nat.mod_lt _ (by decide)⟩).toFun cubicCasusGen =
-          (cubicAut u).toFun ((cubicAut v).toFun cubicCasusGen) := by
-      intro u v
-      rcases u with ⟨uv, huv⟩; rcases v with ⟨vv, hvv⟩
-      match uv with
-      | 0 =>
-          match vv with
-          | 0 => rfl
-          | 1 => rfl
-          | 2 => rfl
-          | _ + 3 => exact False.elim (by omega0)
-      | 1 =>
-          match vv with
-          | 0 => rfl
-          | 1 =>
-              change (cubicAut ⟨2, by decide⟩).toFun cubicCasusGen =
-                (cubicAut ⟨1, by decide⟩).toFun ((cubicAut ⟨1, by decide⟩).toFun cubicCasusGen)
-              rw [hA2, hA1]; unfold cubicRoot2 cubicRoot3
-              rw [(cubicAut ⟨1, by decide⟩).map_sub, (cubicAut ⟨1, by decide⟩).map_pow,
-                ← algElem_scalar_two, (cubicAut ⟨1, by decide⟩).map_scalar, algElem_scalar_two, hA1]
-              unfold cubicRoot2
-              calc -(cubicCasusGen ^ 2) - cubicCasusGen + 2
-                  = (cubicCasusGen ^ 2 - 2) ^ 2 - 2 -
-                      (cubicCasusGen ^ 3 - 3 * cubicCasusGen + 1) * cubicCasusGen := by ring1
-              _ = (cubicCasusGen ^ 2 - 2) ^ 2 - 2 := by rw [cubicCasusGen_eq]; ring1
-          | 2 =>
-              have hIdx : (⟨(↑(⟨1, huv⟩ : Fin 3) + ↑(⟨2, hvv⟩ : Fin 3)) % 3,
-                  Nat.mod_lt _ (by decide)⟩ : Fin 3) = ⟨0, by decide⟩ := Fin.ext (by change (1 + 2) % 3 = 0; decide)
-              rw [hIdx]
-              change cubicCasusGen = (cubicAut ⟨1, by decide⟩).toFun ((cubicAut ⟨2, by decide⟩).toFun cubicCasusGen)
-              rw [hA2]; unfold cubicRoot3
-              rw [(cubicAut ⟨1, by decide⟩).map_add, (cubicAut ⟨1, by decide⟩).map_sub,
-                (cubicAut ⟨1, by decide⟩).map_neg, (cubicAut ⟨1, by decide⟩).map_pow,
-                ← algElem_scalar_two, (cubicAut ⟨1, by decide⟩).map_scalar, algElem_scalar_two, hA1]
-              unfold cubicRoot2
-              calc cubicCasusGen
-                  = -((cubicCasusGen ^ 2 - 2) ^ 2) - (cubicCasusGen ^ 2 - 2) + 2 +
-                      (cubicCasusGen ^ 3 - 3 * cubicCasusGen + 1) * cubicCasusGen := by ring1
-              _ = -((cubicCasusGen ^ 2 - 2) ^ 2) - (cubicCasusGen ^ 2 - 2) + 2 := by rw [cubicCasusGen_eq]; ring1
-          | _ + 3 => exact False.elim (by omega0)
-      | 2 =>
-          match vv with
-          | 0 => rfl
-          | 1 =>
-              have hIdx : (⟨(↑(⟨2, huv⟩ : Fin 3) + ↑(⟨1, hvv⟩ : Fin 3)) % 3,
-                  Nat.mod_lt _ (by decide)⟩ : Fin 3) = ⟨0, by decide⟩ := Fin.ext (by change (2 + 1) % 3 = 0; decide)
-              rw [hIdx]
-              change cubicCasusGen = (cubicAut ⟨2, by decide⟩).toFun ((cubicAut ⟨1, by decide⟩).toFun cubicCasusGen)
-              rw [hA1]; unfold cubicRoot2
-              rw [(cubicAut ⟨2, by decide⟩).map_sub, (cubicAut ⟨2, by decide⟩).map_pow,
-                ← algElem_scalar_two, (cubicAut ⟨2, by decide⟩).map_scalar, algElem_scalar_two, hA2]
-              unfold cubicRoot3
-              calc cubicCasusGen
-                  = (-(cubicCasusGen ^ 2) - cubicCasusGen + 2) ^ 2 - 2 -
-                      (cubicCasusGen ^ 3 - 3 * cubicCasusGen + 1) * (cubicCasusGen + 2) := by ring1
-              _ = (-(cubicCasusGen ^ 2) - cubicCasusGen + 2) ^ 2 - 2 := by rw [cubicCasusGen_eq]; ring1
-          | 2 =>
-              have hIdx : (⟨(↑(⟨2, huv⟩ : Fin 3) + ↑(⟨2, hvv⟩ : Fin 3)) % 3,
-                  Nat.mod_lt _ (by decide)⟩ : Fin 3) = ⟨1, by decide⟩ := Fin.ext (by change (2 + 2) % 3 = 1; decide)
-              rw [hIdx]
-              change (cubicAut ⟨1, by decide⟩).toFun cubicCasusGen =
-                (cubicAut ⟨2, by decide⟩).toFun ((cubicAut ⟨2, by decide⟩).toFun cubicCasusGen)
-              rw [hA1, hA2]; unfold cubicRoot2 cubicRoot3
-              rw [(cubicAut ⟨2, by decide⟩).map_add, (cubicAut ⟨2, by decide⟩).map_sub,
-                (cubicAut ⟨2, by decide⟩).map_neg, (cubicAut ⟨2, by decide⟩).map_pow,
-                ← algElem_scalar_two, (cubicAut ⟨2, by decide⟩).map_scalar, algElem_scalar_two, hA2]
-              unfold cubicRoot3
-              calc cubicCasusGen ^ 2 - 2
-                  = -((-(cubicCasusGen ^ 2) - cubicCasusGen + 2) ^ 2) -
-                      (-(cubicCasusGen ^ 2) - cubicCasusGen + 2) + 2 +
-                      (cubicCasusGen ^ 3 - 3 * cubicCasusGen + 1) * (cubicCasusGen + 2) := by ring1
-              _ = -((-(cubicCasusGen ^ 2) - cubicCasusGen + 2) ^ 2) -
-                    (-(cubicCasusGen ^ 2) - cubicCasusGen + 2) + 2 := by rw [cubicCasusGen_eq]; ring1
-          | _ + 3 => exact False.elim (by omega0)
-      | _ + 3 => exact False.elim (by omega0)
-    exact monogenicHom_ext charZero_rational cubicCasusPoly (by decide +kernel) (by decide +kernel)
-      cubicCasusPoly_irred (cubicAut ⟨(a.val + b.val) % 3, Nat.mod_lt _ (by decide)⟩)
-      ((cubicAut a).comp (cubicAut b)) (hStep a b) x
-  faithful a b hEq := by
-    have hGenEq := hEq cubicCasusGen
-    have hA1 : (cubicAut ⟨1, by decide⟩).toFun cubicCasusGen = cubicRoot2 :=
-      monogenicHom_gen charZero_rational cubicCasusPoly (by decide +kernel) (by decide +kernel)
-        cubicCasusPoly_irred cubicRoot2 cubicRoot2_is_root
-    have hA2 : (cubicAut ⟨2, by decide⟩).toFun cubicCasusGen = cubicRoot3 :=
-      monogenicHom_gen charZero_rational cubicCasusPoly (by decide +kernel) (by decide +kernel)
-        cubicCasusPoly_irred cubicRoot3 cubicRoot3_is_root
-    have hCZ := charZero_finFieldExt charZero_rational cubicCasusField
-    have h3Nz : (3 : AlgElem cubicCasusField.toFinAlgebra) ≠ 0 := hCZ 3 (by decide)
-    have h1Nz : (1 : AlgElem cubicCasusField.toFinAlgebra) ≠ 0 := by
-      rw [← Nat.cast_one]; exact hCZ 1 (by decide)
-    have hNe12 : cubicCasusGen ≠ cubicRoot2 := by
-      intro h; apply h3Nz
-      have hSub : cubicCasusGen ^ 2 - cubicCasusGen - 2 = 0 := by
-        unfold cubicRoot2 at h; calc cubicCasusGen ^ 2 - cubicCasusGen - 2
-            = (cubicCasusGen ^ 2 - 2) - cubicCasusGen := by ring1
-        _ = cubicCasusGen - cubicCasusGen := by rw [← h]
-        _ = 0 := by ring1
-      calc (3 : AlgElem cubicCasusField.toFinAlgebra)
-          = (cubicCasusGen ^ 3 - 3 * cubicCasusGen + 1) -
-              (cubicCasusGen + 1) * (cubicCasusGen ^ 2 - cubicCasusGen - 2) := by ring1
-      _ = 0 := by rw [cubicCasusGen_eq, hSub]; ring1
-    have hNe13 : cubicCasusGen ≠ cubicRoot3 := by
-      intro h; apply h1Nz
-      have hSub : cubicCasusGen ^ 2 + 2 * cubicCasusGen - 2 = 0 := by
-        unfold cubicRoot3 at h; calc cubicCasusGen ^ 2 + 2 * cubicCasusGen - 2
-            = cubicCasusGen - (-(cubicCasusGen ^ 2) - cubicCasusGen + 2) := by ring1
-        _ = cubicCasusGen - cubicCasusGen := by rw [← h]
-        _ = 0 := by ring1
-      have h3x : 3 * (cubicCasusGen - 1) = 0 := by
-        calc 3 * (cubicCasusGen - 1)
+  laws := {
+    aut_id := fun x => rfl
+    aut_mul := fun (a b : Fin 3) x => by
+      have hA1 : (cubicAut ⟨1, by decide⟩).toFun cubicCasusGen = cubicRoot2 :=
+        monogenicHom_gen charZero_rational cubicCasusPoly (by decide +kernel) (by decide +kernel)
+          cubicCasusPoly_irred cubicRoot2 cubicRoot2_is_root
+      have hA2 : (cubicAut ⟨2, by decide⟩).toFun cubicCasusGen = cubicRoot3 :=
+        monogenicHom_gen charZero_rational cubicCasusPoly (by decide +kernel) (by decide +kernel)
+          cubicCasusPoly_irred cubicRoot3 cubicRoot3_is_root
+      have hStep : ∀ u v : Fin 3,
+          (cubicAut ⟨(u.val + v.val) % 3, Nat.mod_lt _ (by decide)⟩).toFun cubicCasusGen =
+            (cubicAut u).toFun ((cubicAut v).toFun cubicCasusGen) := by
+        intro u v
+        rcases u with ⟨uv, huv⟩; rcases v with ⟨vv, hvv⟩
+        match uv with
+        | 0 =>
+            match vv with
+            | 0 => rfl
+            | 1 => rfl
+            | 2 => rfl
+            | _ + 3 => exact False.elim (by omega0)
+        | 1 =>
+            match vv with
+            | 0 => rfl
+            | 1 =>
+                change (cubicAut ⟨2, by decide⟩).toFun cubicCasusGen =
+                  (cubicAut ⟨1, by decide⟩).toFun ((cubicAut ⟨1, by decide⟩).toFun cubicCasusGen)
+                rw [hA2, hA1]; unfold cubicRoot2 cubicRoot3
+                rw [(cubicAut ⟨1, by decide⟩).map_sub, (cubicAut ⟨1, by decide⟩).map_pow,
+                  ← algElem_scalar_two, (cubicAut ⟨1, by decide⟩).map_scalar, algElem_scalar_two, hA1]
+                unfold cubicRoot2
+                calc -(cubicCasusGen ^ 2) - cubicCasusGen + 2
+                    = (cubicCasusGen ^ 2 - 2) ^ 2 - 2 -
+                        (cubicCasusGen ^ 3 - 3 * cubicCasusGen + 1) * cubicCasusGen := by ring1
+                _ = (cubicCasusGen ^ 2 - 2) ^ 2 - 2 := by rw [cubicCasusGen_eq]; ring1
+            | 2 =>
+                have hIdx : (⟨(↑(⟨1, huv⟩ : Fin 3) + ↑(⟨2, hvv⟩ : Fin 3)) % 3,
+                    Nat.mod_lt _ (by decide)⟩ : Fin 3) = ⟨0, by decide⟩ := Fin.ext (by change (1 + 2) % 3 = 0; decide)
+                rw [hIdx]
+                change cubicCasusGen = (cubicAut ⟨1, by decide⟩).toFun ((cubicAut ⟨2, by decide⟩).toFun cubicCasusGen)
+                rw [hA2]; unfold cubicRoot3
+                rw [(cubicAut ⟨1, by decide⟩).map_add, (cubicAut ⟨1, by decide⟩).map_sub,
+                  (cubicAut ⟨1, by decide⟩).map_neg, (cubicAut ⟨1, by decide⟩).map_pow,
+                  ← algElem_scalar_two, (cubicAut ⟨1, by decide⟩).map_scalar, algElem_scalar_two, hA1]
+                unfold cubicRoot2
+                calc cubicCasusGen
+                    = -((cubicCasusGen ^ 2 - 2) ^ 2) - (cubicCasusGen ^ 2 - 2) + 2 +
+                        (cubicCasusGen ^ 3 - 3 * cubicCasusGen + 1) * cubicCasusGen := by ring1
+                _ = -((cubicCasusGen ^ 2 - 2) ^ 2) - (cubicCasusGen ^ 2 - 2) + 2 := by rw [cubicCasusGen_eq]; ring1
+            | _ + 3 => exact False.elim (by omega0)
+        | 2 =>
+            match vv with
+            | 0 => rfl
+            | 1 =>
+                have hIdx : (⟨(↑(⟨2, huv⟩ : Fin 3) + ↑(⟨1, hvv⟩ : Fin 3)) % 3,
+                    Nat.mod_lt _ (by decide)⟩ : Fin 3) = ⟨0, by decide⟩ := Fin.ext (by change (2 + 1) % 3 = 0; decide)
+                rw [hIdx]
+                change cubicCasusGen = (cubicAut ⟨2, by decide⟩).toFun ((cubicAut ⟨1, by decide⟩).toFun cubicCasusGen)
+                rw [hA1]; unfold cubicRoot2
+                rw [(cubicAut ⟨2, by decide⟩).map_sub, (cubicAut ⟨2, by decide⟩).map_pow,
+                  ← algElem_scalar_two, (cubicAut ⟨2, by decide⟩).map_scalar, algElem_scalar_two, hA2]
+                unfold cubicRoot3
+                calc cubicCasusGen
+                    = (-(cubicCasusGen ^ 2) - cubicCasusGen + 2) ^ 2 - 2 -
+                        (cubicCasusGen ^ 3 - 3 * cubicCasusGen + 1) * (cubicCasusGen + 2) := by ring1
+                _ = (-(cubicCasusGen ^ 2) - cubicCasusGen + 2) ^ 2 - 2 := by rw [cubicCasusGen_eq]; ring1
+            | 2 =>
+                have hIdx : (⟨(↑(⟨2, huv⟩ : Fin 3) + ↑(⟨2, hvv⟩ : Fin 3)) % 3,
+                    Nat.mod_lt _ (by decide)⟩ : Fin 3) = ⟨1, by decide⟩ := Fin.ext (by change (2 + 2) % 3 = 1; decide)
+                rw [hIdx]
+                change (cubicAut ⟨1, by decide⟩).toFun cubicCasusGen =
+                  (cubicAut ⟨2, by decide⟩).toFun ((cubicAut ⟨2, by decide⟩).toFun cubicCasusGen)
+                rw [hA1, hA2]; unfold cubicRoot2 cubicRoot3
+                rw [(cubicAut ⟨2, by decide⟩).map_add, (cubicAut ⟨2, by decide⟩).map_sub,
+                  (cubicAut ⟨2, by decide⟩).map_neg, (cubicAut ⟨2, by decide⟩).map_pow,
+                  ← algElem_scalar_two, (cubicAut ⟨2, by decide⟩).map_scalar, algElem_scalar_two, hA2]
+                unfold cubicRoot3
+                calc cubicCasusGen ^ 2 - 2
+                    = -((-(cubicCasusGen ^ 2) - cubicCasusGen + 2) ^ 2) -
+                        (-(cubicCasusGen ^ 2) - cubicCasusGen + 2) + 2 +
+                        (cubicCasusGen ^ 3 - 3 * cubicCasusGen + 1) * (cubicCasusGen + 2) := by ring1
+                _ = -((-(cubicCasusGen ^ 2) - cubicCasusGen + 2) ^ 2) -
+                      (-(cubicCasusGen ^ 2) - cubicCasusGen + 2) + 2 := by rw [cubicCasusGen_eq]; ring1
+            | _ + 3 => exact False.elim (by omega0)
+        | _ + 3 => exact False.elim (by omega0)
+      exact monogenicHom_ext charZero_rational cubicCasusPoly (by decide +kernel) (by decide +kernel)
+        cubicCasusPoly_irred (cubicAut ⟨(a.val + b.val) % 3, Nat.mod_lt _ (by decide)⟩)
+        ((cubicAut a).comp (cubicAut b)) (hStep a b) x
+    faithful := fun (a b : Fin 3) hEq => by
+      have hGenEq := hEq cubicCasusGen
+      have hA1 : (cubicAut ⟨1, by decide⟩).toFun cubicCasusGen = cubicRoot2 :=
+        monogenicHom_gen charZero_rational cubicCasusPoly (by decide +kernel) (by decide +kernel)
+          cubicCasusPoly_irred cubicRoot2 cubicRoot2_is_root
+      have hA2 : (cubicAut ⟨2, by decide⟩).toFun cubicCasusGen = cubicRoot3 :=
+        monogenicHom_gen charZero_rational cubicCasusPoly (by decide +kernel) (by decide +kernel)
+          cubicCasusPoly_irred cubicRoot3 cubicRoot3_is_root
+      have hCZ := charZero_finFieldExt charZero_rational cubicCasusField
+      have h3Nz : (3 : AlgElem cubicCasusField.toFinAlgebra) ≠ 0 := hCZ 3 (by decide)
+      have h1Nz : (1 : AlgElem cubicCasusField.toFinAlgebra) ≠ 0 := by
+        rw [← Nat.cast_one]; exact hCZ 1 (by decide)
+      have hNe12 : cubicCasusGen ≠ cubicRoot2 := by
+        intro h; apply h3Nz
+        have hSub : cubicCasusGen ^ 2 - cubicCasusGen - 2 = 0 := by
+          unfold cubicRoot2 at h; calc cubicCasusGen ^ 2 - cubicCasusGen - 2
+              = (cubicCasusGen ^ 2 - 2) - cubicCasusGen := by ring1
+          _ = cubicCasusGen - cubicCasusGen := by rw [← h]
+          _ = 0 := by ring1
+        calc (3 : AlgElem cubicCasusField.toFinAlgebra)
             = (cubicCasusGen ^ 3 - 3 * cubicCasusGen + 1) -
-                (cubicCasusGen - 2) * (cubicCasusGen ^ 2 + 2 * cubicCasusGen - 2) := by ring1
+                (cubicCasusGen + 1) * (cubicCasusGen ^ 2 - cubicCasusGen - 2) := by ring1
         _ = 0 := by rw [cubicCasusGen_eq, hSub]; ring1
-      have hx1 : cubicCasusGen = 1 := by
-        have hSub1 : cubicCasusGen - 1 = 0 := by
-          calc cubicCasusGen - 1 = (3 : AlgElem cubicCasusField.toFinAlgebra)⁻¹ * (3 * (cubicCasusGen - 1)) := by
+      have hNe13 : cubicCasusGen ≠ cubicRoot3 := by
+        intro h; apply h1Nz
+        have hSub : cubicCasusGen ^ 2 + 2 * cubicCasusGen - 2 = 0 := by
+          unfold cubicRoot3 at h; calc cubicCasusGen ^ 2 + 2 * cubicCasusGen - 2
+              = cubicCasusGen - (-(cubicCasusGen ^ 2) - cubicCasusGen + 2) := by ring1
+          _ = cubicCasusGen - cubicCasusGen := by rw [← h]
+          _ = 0 := by ring1
+        have h3x : 3 * (cubicCasusGen - 1) = 0 := by
+          calc 3 * (cubicCasusGen - 1)
+              = (cubicCasusGen ^ 3 - 3 * cubicCasusGen + 1) -
+                  (cubicCasusGen - 2) * (cubicCasusGen ^ 2 + 2 * cubicCasusGen - 2) := by ring1
+          _ = 0 := by rw [cubicCasusGen_eq, hSub]; ring1
+        have hx1 : cubicCasusGen = 1 := by
+          have hSub1 : cubicCasusGen - 1 = 0 := by
+            calc cubicCasusGen - 1 = (3 : AlgElem cubicCasusField.toFinAlgebra)⁻¹ * (3 * (cubicCasusGen - 1)) := by
+                  rw [← mul_assoc, mul_comm _ (3 : AlgElem cubicCasusField.toFinAlgebra),
+                    ExplicitField.mul_inv_cancel _ h3Nz, one_mul]
+            _ = 0 := by rw [h3x, mul_zero]
+          calc cubicCasusGen = (cubicCasusGen - 1) + 1 := by ring1
+          _ = 1 := by rw [hSub1]; ring1
+        have h0 := cubicCasusGen_eq; rw [hx1] at h0
+        calc (1 : AlgElem cubicCasusField.toFinAlgebra) = -(1 ^ 3 - 3 * 1 + 1) := by ring1
+        _ = -0 := by rw [h0]
+        _ = 0 := by ring1
+      have hNe23 : cubicRoot2 ≠ cubicRoot3 := by
+        intro h; apply h1Nz
+        have hSub : 2 * cubicCasusGen ^ 2 + cubicCasusGen - 4 = 0 := by
+          unfold cubicRoot2 cubicRoot3 at h
+          calc 2 * cubicCasusGen ^ 2 + cubicCasusGen - 4
+              = (cubicCasusGen ^ 2 - 2) - (-(cubicCasusGen ^ 2) - cubicCasusGen + 2) := by ring1
+          _ = (cubicCasusGen ^ 2 - 2) - (cubicCasusGen ^ 2 - 2) := by rw [← h]
+          _ = 0 := by ring1
+        have h3x : 3 * cubicCasusGen = 0 := by
+          calc 3 * cubicCasusGen
+              = (2 * cubicCasusGen - 1) * (2 * cubicCasusGen ^ 2 + cubicCasusGen - 4) -
+                  4 * (cubicCasusGen ^ 3 - 3 * cubicCasusGen + 1) := by ring1
+          _ = 0 := by rw [cubicCasusGen_eq, hSub]; ring1
+        have hx0 : cubicCasusGen = 0 := by
+          calc cubicCasusGen = (3 : AlgElem cubicCasusField.toFinAlgebra)⁻¹ * (3 * cubicCasusGen) := by
                 rw [← mul_assoc, mul_comm _ (3 : AlgElem cubicCasusField.toFinAlgebra),
                   ExplicitField.mul_inv_cancel _ h3Nz, one_mul]
           _ = 0 := by rw [h3x, mul_zero]
-        calc cubicCasusGen = (cubicCasusGen - 1) + 1 := by ring1
-        _ = 1 := by rw [hSub1]; ring1
-      have h0 := cubicCasusGen_eq; rw [hx1] at h0
-      calc (1 : AlgElem cubicCasusField.toFinAlgebra) = -(1 ^ 3 - 3 * 1 + 1) := by ring1
-      _ = -0 := by rw [h0]
-      _ = 0 := by ring1
-    have hNe23 : cubicRoot2 ≠ cubicRoot3 := by
-      intro h; apply h1Nz
-      have hSub : 2 * cubicCasusGen ^ 2 + cubicCasusGen - 4 = 0 := by
-        unfold cubicRoot2 cubicRoot3 at h
-        calc 2 * cubicCasusGen ^ 2 + cubicCasusGen - 4
-            = (cubicCasusGen ^ 2 - 2) - (-(cubicCasusGen ^ 2) - cubicCasusGen + 2) := by ring1
-        _ = (cubicCasusGen ^ 2 - 2) - (cubicCasusGen ^ 2 - 2) := by rw [← h]
-        _ = 0 := by ring1
-      have h3x : 3 * cubicCasusGen = 0 := by
-        calc 3 * cubicCasusGen
-            = (2 * cubicCasusGen - 1) * (2 * cubicCasusGen ^ 2 + cubicCasusGen - 4) -
-                4 * (cubicCasusGen ^ 3 - 3 * cubicCasusGen + 1) := by ring1
-        _ = 0 := by rw [cubicCasusGen_eq, hSub]; ring1
-      have hx0 : cubicCasusGen = 0 := by
-        calc cubicCasusGen = (3 : AlgElem cubicCasusField.toFinAlgebra)⁻¹ * (3 * cubicCasusGen) := by
-              rw [← mul_assoc, mul_comm _ (3 : AlgElem cubicCasusField.toFinAlgebra),
-                ExplicitField.mul_inv_cancel _ h3Nz, one_mul]
-        _ = 0 := by rw [h3x, mul_zero]
-      have h0 := cubicCasusGen_eq; rw [hx0] at h0
-      calc (1 : AlgElem cubicCasusField.toFinAlgebra) = 0 ^ 3 - 3 * 0 + 1 := by ring1
-      _ = 0 := h0
-    rcases a with ⟨av, hav⟩; rcases b with ⟨bv, hbv⟩
-    match av with
-    | 0 =>
-        match bv with
-        | 0 => rfl
-        | 1 => rw [hA1] at hGenEq; exact False.elim (hNe12 hGenEq)
-        | 2 => rw [hA2] at hGenEq; exact False.elim (hNe13 hGenEq)
-        | _ + 3 => exact False.elim (by omega0)
-    | 1 =>
-        match bv with
-        | 0 => rw [hA1] at hGenEq; exact False.elim (hNe12 hGenEq.symm)
-        | 1 => rfl
-        | 2 => rw [hA1, hA2] at hGenEq; exact False.elim (hNe23 hGenEq)
-        | _ + 3 => exact False.elim (by omega0)
-    | 2 =>
-        match bv with
-        | 0 => rw [hA2] at hGenEq; exact False.elim (hNe13 hGenEq.symm)
-        | 1 => rw [hA1, hA2] at hGenEq; exact False.elim (hNe23 hGenEq.symm)
-        | 2 => rfl
-        | _ + 3 => exact False.elim (by omega0)
-    | _ + 3 => exact False.elim (by omega0)
+        have h0 := cubicCasusGen_eq; rw [hx0] at h0
+        calc (1 : AlgElem cubicCasusField.toFinAlgebra) = 0 ^ 3 - 3 * 0 + 1 := by ring1
+        _ = 0 := h0
+      rcases a with ⟨av, hav⟩; rcases b with ⟨bv, hbv⟩
+      match av with
+      | 0 =>
+          match bv with
+          | 0 => rfl
+          | 1 => rw [hA1] at hGenEq; exact False.elim (hNe12 hGenEq)
+          | 2 => rw [hA2] at hGenEq; exact False.elim (hNe13 hGenEq)
+          | _ + 3 => exact False.elim (by omega0)
+      | 1 =>
+          match bv with
+          | 0 => rw [hA1] at hGenEq; exact False.elim (hNe12 hGenEq.symm)
+          | 1 => rfl
+          | 2 => rw [hA1, hA2] at hGenEq; exact False.elim (hNe23 hGenEq)
+          | _ + 3 => exact False.elim (by omega0)
+      | 2 =>
+          match bv with
+          | 0 => rw [hA2] at hGenEq; exact False.elim (hNe13 hGenEq.symm)
+          | 1 => rw [hA1, hA2] at hGenEq; exact False.elim (hNe23 hGenEq.symm)
+          | 2 => rfl
+          | _ + 3 => exact False.elim (by omega0)
+      | _ + 3 => exact False.elim (by omega0)
+  }
 
 private theorem cubicAutoGroup_isGalois : cubicAutoGroup.IsGalois :=
   AutoGroup.isGalois_of_order_eq charZero_rational cubicAutoGroup rfl
@@ -2373,62 +2375,64 @@ private def G_Qi : AutoGroup Qi where
   mul_inv a := Fin.ext (by change (a.val + a.val) % 2 = 0; omega0)
   inv_mul a := Fin.ext (by change (a.val + a.val) % 2 = 0; omega0)
   aut a := match a.val with | 0 => AlgHom.id _ | _ => qiConj
-  aut_id _ := rfl
-  aut_mul a b x := by
-    exact monogenicHom_ext charZero_rational polyI (by decide +kernel) (by decide +kernel) polyI_irred
-      (match ((⟨(a.val + b.val) % 2, Nat.mod_lt _ (by decide)⟩ : Fin 2)).val with | 0 => AlgHom.id _ | _ => qiConj)
-      ((match a.val with | 0 => AlgHom.id _ | _ => qiConj).comp
-        (match b.val with | 0 => AlgHom.id _ | _ => qiConj)) (by
+  laws := {
+    aut_id := fun _ => rfl
+    aut_mul := fun (a b : Fin 2) x => by
+      exact monogenicHom_ext charZero_rational polyI (by decide +kernel) (by decide +kernel) polyI_irred
+        (match ((⟨(a.val + b.val) % 2, Nat.mod_lt _ (by decide)⟩ : Fin 2)).val with | 0 => AlgHom.id _ | _ => qiConj)
+        ((match a.val with | 0 => AlgHom.id _ | _ => qiConj).comp
+          (match b.val with | 0 => AlgHom.id _ | _ => qiConj)) (by
+        rcases a with ⟨av, hav⟩; rcases b with ⟨bv, hbv⟩
+        match av with
+        | 0 =>
+            match bv with
+            | 0 => rfl
+            | 1 => rfl
+            | _ + 2 => exact False.elim (by omega0)
+        | 1 =>
+            match bv with
+            | 0 => rfl
+            | 1 =>
+                have hIdx : (⟨(↑(⟨1, hav⟩ : Fin 2) + ↑(⟨1, hbv⟩ : Fin 2)) % 2,
+                    Nat.mod_lt _ (by decide)⟩ : Fin 2) = ⟨0, by decide⟩ :=
+                  Fin.ext (by change (1 + 1) % 2 = 0; decide)
+                rw [hIdx]
+                change iGen = qiConj.toFun (qiConj.toFun iGen)
+                rw [qiConj_gen, qiConj.map_neg, qiConj_gen]; ring1
+            | _ + 2 => exact False.elim (by omega0)
+        | _ + 2 => exact False.elim (by omega0)) x
+    faithful := fun (a b : Fin 2) hEq => by
+      have hGen := hEq iGen
+      have hNe : iGen ≠ -iGen := by
+        intro h
+        have h2i : (2 : AlgElem Qi.toFinAlgebra) * iGen = 0 := by
+          calc 2 * iGen = iGen - (-iGen) := by ring1
+          _ = iGen - iGen := by rw [← h]
+          _ = 0 := by ring1
+        have h2Nz : (2 : AlgElem Qi.toFinAlgebra) ≠ 0 := charZero_finFieldExt charZero_rational Qi 2 (by decide)
+        have hi0 : iGen = 0 := by
+          calc iGen = (2 : AlgElem Qi.toFinAlgebra)⁻¹ * (2 * iGen) := by
+                rw [← mul_assoc, mul_comm _ (2 : AlgElem Qi.toFinAlgebra),
+                  ExplicitField.mul_inv_cancel _ h2Nz, one_mul]
+          _ = 0 := by rw [h2i, mul_zero]
+        have h10 := iGen_sq; rw [hi0] at h10
+        exact one_ne_zero_of_charZero (charZero_finFieldExt charZero_rational Qi) (by
+          calc (1 : AlgElem Qi.toFinAlgebra) = 0 ^ 2 + 1 := by ring1
+          _ = 0 := h10)
       rcases a with ⟨av, hav⟩; rcases b with ⟨bv, hbv⟩
       match av with
       | 0 =>
           match bv with
           | 0 => rfl
-          | 1 => rfl
+          | 1 => change iGen = qiConj.toFun iGen at hGen; rw [qiConj_gen] at hGen; exact False.elim (hNe hGen)
           | _ + 2 => exact False.elim (by omega0)
       | 1 =>
           match bv with
-          | 0 => rfl
-          | 1 =>
-              have hIdx : (⟨(↑(⟨1, hav⟩ : Fin 2) + ↑(⟨1, hbv⟩ : Fin 2)) % 2,
-                  Nat.mod_lt _ (by decide)⟩ : Fin 2) = ⟨0, by decide⟩ :=
-                Fin.ext (by change (1 + 1) % 2 = 0; decide)
-              rw [hIdx]
-              change iGen = qiConj.toFun (qiConj.toFun iGen)
-              rw [qiConj_gen, qiConj.map_neg, qiConj_gen]; ring1
+          | 0 => change qiConj.toFun iGen = iGen at hGen; rw [qiConj_gen] at hGen; exact False.elim (hNe hGen.symm)
+          | 1 => rfl
           | _ + 2 => exact False.elim (by omega0)
-      | _ + 2 => exact False.elim (by omega0)) x
-  faithful a b hEq := by
-    have hGen := hEq iGen
-    have hNe : iGen ≠ -iGen := by
-      intro h
-      have h2i : (2 : AlgElem Qi.toFinAlgebra) * iGen = 0 := by
-        calc 2 * iGen = iGen - (-iGen) := by ring1
-        _ = iGen - iGen := by rw [← h]
-        _ = 0 := by ring1
-      have h2Nz : (2 : AlgElem Qi.toFinAlgebra) ≠ 0 := charZero_finFieldExt charZero_rational Qi 2 (by decide)
-      have hi0 : iGen = 0 := by
-        calc iGen = (2 : AlgElem Qi.toFinAlgebra)⁻¹ * (2 * iGen) := by
-              rw [← mul_assoc, mul_comm _ (2 : AlgElem Qi.toFinAlgebra),
-                ExplicitField.mul_inv_cancel _ h2Nz, one_mul]
-        _ = 0 := by rw [h2i, mul_zero]
-      have h10 := iGen_sq; rw [hi0] at h10
-      exact one_ne_zero_of_charZero (charZero_finFieldExt charZero_rational Qi) (by
-        calc (1 : AlgElem Qi.toFinAlgebra) = 0 ^ 2 + 1 := by ring1
-        _ = 0 := h10)
-    rcases a with ⟨av, hav⟩; rcases b with ⟨bv, hbv⟩
-    match av with
-    | 0 =>
-        match bv with
-        | 0 => rfl
-        | 1 => change iGen = qiConj.toFun iGen at hGen; rw [qiConj_gen] at hGen; exact False.elim (hNe hGen)
-        | _ + 2 => exact False.elim (by omega0)
-    | 1 =>
-        match bv with
-        | 0 => change qiConj.toFun iGen = iGen at hGen; rw [qiConj_gen] at hGen; exact False.elim (hNe hGen.symm)
-        | 1 => rfl
-        | _ + 2 => exact False.elim (by omega0)
-    | _ + 2 => exact False.elim (by omega0)
+      | _ + 2 => exact False.elim (by omega0)
+  }
 
 private theorem G_Qi_isGalois : G_Qi.IsGalois :=
   AutoGroup.isGalois_of_order_eq charZero_rational G_Qi rfl
@@ -2861,171 +2865,173 @@ private def quarticAutoGroup : AutoGroup quarticField where
     · rw [ite_eq_right hs, d4_mod4 _ _ (Nat.mod_lt _ (by decide)), d4_div4 _ _ (Nat.mod_lt _ (by decide)),
         ite_eq_right hs]; omega0)
   aut := d4Aut
-  aut_id x := by
-    exact towerMonogenic_ext Qi quarticPoly quarticPolyQi_isZero_false
-      quarticPolyQi_deg_ge_one quarticPolyQi_irred (d4Aut ⟨0, by decide⟩) (AlgHom.id _)
-      (fun c => by
-        rw [qi_elem_decomp c]
-        rw [(towerIncl Qi quarticTopExt).map_add, (towerIncl Qi quarticTopExt).map_mul,
-          (towerIncl Qi quarticTopExt).map_scalar, (towerIncl Qi quarticTopExt).map_scalar,
-          (d4Aut ⟨0, by decide⟩).map_add, (d4Aut ⟨0, by decide⟩).map_mul,
-          (d4Aut ⟨0, by decide⟩).map_scalar, (d4Aut ⟨0, by decide⟩).map_scalar]
-        change AlgElem.scalar (c.val ⟨0, by decide⟩) +
-          AlgElem.scalar (c.val ⟨1, by decide⟩) * (d4Aut ⟨0, by decide⟩).toFun quarticI = _
-        rw [d4Aut_i]; rfl)
-      (by
-        change (d4Aut ⟨0, by decide⟩).toFun quarticAlpha = quarticAlpha
-        rw [d4Aut_alpha]; change quarticI ^ 0 * quarticAlpha = quarticAlpha; rw [pow_zero, one_mul]) x
-  aut_mul g h x := by
-    exact towerMonogenic_ext Qi quarticPoly quarticPolyQi_isZero_false
-      quarticPolyQi_deg_ge_one quarticPolyQi_irred
-      (d4Aut ⟨((g.val % 4 + if g.val / 4 = 0 then h.val % 4 else 3 * (h.val % 4)) % 4) +
-          4 * ((g.val / 4 + h.val / 4) % 2), by omega0⟩)
-      ((d4Aut g).comp (d4Aut h))
-      (fun c => by
-        have hOnI : (d4Aut ⟨((g.val % 4 + if g.val / 4 = 0 then h.val % 4 else 3 * (h.val % 4)) % 4) +
-            4 * ((g.val / 4 + h.val / 4) % 2), by omega0⟩).toFun quarticI =
-            (d4Aut g).toFun ((d4Aut h).toFun quarticI) := by
-          rw [d4Aut_i, d4Aut_i]
-          have hDiv : (⟨((g.val % 4 + if g.val / 4 = 0 then h.val % 4 else 3 * (h.val % 4)) % 4) +
-              4 * ((g.val / 4 + h.val / 4) % 2), by omega0⟩ : Fin 8).val / 4 =
-              (g.val / 4 + h.val / 4) % 2 := d4_div4 _ _ (Nat.mod_lt _ (by decide))
-          rw [hDiv]
-          by_cases hs1 : g.val / 4 = 0 <;> by_cases hs2 : h.val / 4 = 0
-          · rw [ite_eq_left hs2, d4Aut_i, ite_eq_left hs1, ite_eq_left (by omega0)]
-          · rw [ite_eq_right hs2, (d4Aut g).map_neg, d4Aut_i, ite_eq_left hs1, ite_eq_right (by omega0)]
-          · rw [ite_eq_left hs2, d4Aut_i, ite_eq_right hs1, ite_eq_right (by omega0)]
-          · rw [ite_eq_right hs2, (d4Aut g).map_neg, d4Aut_i, ite_eq_right hs1, ite_eq_left (by omega0)]; ring1
-        rw [qi_elem_decomp c]
-        rw [(towerIncl Qi quarticTopExt).map_add, (towerIncl Qi quarticTopExt).map_mul,
-          (towerIncl Qi quarticTopExt).map_scalar, (towerIncl Qi quarticTopExt).map_scalar]
-        change (d4Aut _).toFun (AlgElem.scalar (c.val ⟨0, by decide⟩) +
-            AlgElem.scalar (c.val ⟨1, by decide⟩) * quarticI) =
-          (d4Aut g).toFun ((d4Aut h).toFun (AlgElem.scalar (c.val ⟨0, by decide⟩) +
-            AlgElem.scalar (c.val ⟨1, by decide⟩) * quarticI))
-        rw [(d4Aut _).map_add, (d4Aut _).map_mul, (d4Aut _).map_scalar, (d4Aut _).map_scalar,
-          (d4Aut h).map_add, (d4Aut h).map_mul, (d4Aut h).map_scalar, (d4Aut h).map_scalar,
-          (d4Aut g).map_add, (d4Aut g).map_mul, (d4Aut g).map_scalar, (d4Aut g).map_scalar, hOnI])
-      (by
-        change (d4Aut ⟨((g.val % 4 + if g.val / 4 = 0 then h.val % 4 else 3 * (h.val % 4)) % 4) +
-            4 * ((g.val / 4 + h.val / 4) % 2), by omega0⟩).toFun quarticAlpha =
-          (d4Aut g).toFun ((d4Aut h).toFun quarticAlpha)
-        rw [d4Aut_alpha, d4Aut_alpha, (d4Aut g).map_mul, (d4Aut g).map_pow, d4Aut_i, d4Aut_alpha]
-        have hNegI : -quarticI = quarticI ^ 3 := by
-          calc -quarticI = -(quarticI) * 1 := by ring1
-          _ = quarticI * quarticI ^ 2 := by rw [quarticI_sq]; ring1
-          _ = quarticI ^ 3 := by ring1
-        have hMod0 : (⟨((g.val % 4 + if g.val / 4 = 0 then h.val % 4 else 3 * (h.val % 4)) % 4) +
-            4 * ((g.val / 4 + h.val / 4) % 2), by omega0⟩ : Fin 8).val % 4 =
-            (g.val % 4 + if g.val / 4 = 0 then h.val % 4 else 3 * (h.val % 4)) % 4 :=
-          d4_mod4 _ _ (Nat.mod_lt _ (by decide))
-        rw [hMod0]
-        by_cases hs1 : g.val / 4 = 0
-        · rw [ite_eq_left hs1, ite_eq_left hs1]
-          calc quarticI ^ ((g.val % 4 + h.val % 4) % 4) * quarticAlpha
-              = quarticI ^ (g.val % 4 + h.val % 4) * quarticAlpha := by rw [← quarticI_pow_mod4]
-          _ = quarticI ^ (h.val % 4) * (quarticI ^ (g.val % 4) * quarticAlpha) := by rw [pow_add]; ring1
-        · rw [ite_eq_right hs1, ite_eq_right hs1, hNegI, ← pow_mul]
-          calc quarticI ^ ((g.val % 4 + 3 * (h.val % 4)) % 4) * quarticAlpha
-              = quarticI ^ (g.val % 4 + 3 * (h.val % 4)) * quarticAlpha := by rw [← quarticI_pow_mod4]
-          _ = quarticI ^ (3 * (h.val % 4)) * (quarticI ^ (g.val % 4) * quarticAlpha) := by rw [pow_add]; ring1) x
-  faithful g h hEq := by
-    have hOnI := hEq quarticI
-    have hOnA := hEq quarticAlpha
-    rw [d4Aut_i, d4Aut_i] at hOnI
-    rw [d4Aut_alpha, d4Aut_alpha] at hOnA
-    have hCZ := charZero_finFieldExt charZero_rational quarticField
-    have hINeNegI : quarticI ≠ -quarticI := by
-      intro hNeg
-      have h2i : (2 : AlgElem quarticField.toFinAlgebra) * quarticI = 0 := by
-        calc 2 * quarticI = quarticI - (-quarticI) := by ring1
-        _ = 0 := by rw [← hNeg]; ring1
-      have h2Nz : (2 : AlgElem quarticField.toFinAlgebra) ≠ 0 := hCZ 2 (by decide)
-      have hi0 : quarticI = 0 := by
-        calc quarticI = (2 : AlgElem quarticField.toFinAlgebra)⁻¹ * (2 * quarticI) := by
-              rw [← mul_assoc, mul_comm _ (2 : AlgElem quarticField.toFinAlgebra),
-                ExplicitField.mul_inv_cancel _ h2Nz, one_mul]
-        _ = 0 := by rw [h2i, mul_zero]
-      have h10 := quarticI_sq; rw [hi0] at h10
-      exact one_ne_zero_of_charZero hCZ (by
-        calc (1 : AlgElem quarticField.toFinAlgebra) = -(-1) := by ring1
-        _ = -(0 ^ 2) := by rw [← h10]
-        _ = 0 := by ring1)
-    have hS : g.val / 4 = h.val / 4 := by
-      by_cases hs1 : g.val / 4 = 0 <;> by_cases hs2 : h.val / 4 = 0
-      · omega0
-      · rw [ite_eq_left hs1, ite_eq_right hs2] at hOnI; exact False.elim (hINeNegI hOnI)
-      · rw [ite_eq_right hs1, ite_eq_left hs2] at hOnI; exact False.elim (hINeNegI hOnI.symm)
-      · omega0
-    have hAlphaNz : quarticAlpha ≠ 0 := by
-      intro h0
-      have h20 := quarticAlpha_pow4; rw [h0] at h20
-      exact hCZ 2 (by decide) (by
-        calc (2 : AlgElem quarticField.toFinAlgebra) = 0 ^ 4 := h20.symm
-        _ = 0 := by ring1)
-    have hPowEq : quarticI ^ (g.val % 4) = quarticI ^ (h.val % 4) := by
-      calc quarticI ^ (g.val % 4) = (quarticI ^ (g.val % 4) * quarticAlpha) * quarticAlpha⁻¹ := by
-            rw [mul_assoc, ExplicitField.mul_inv_cancel _ hAlphaNz, mul_one]
-      _ = (quarticI ^ (h.val % 4) * quarticAlpha) * quarticAlpha⁻¹ := by rw [hOnA]
-      _ = quarticI ^ (h.val % 4) := by rw [mul_assoc, ExplicitField.mul_inv_cancel _ hAlphaNz, mul_one]
-    have hINe1 : quarticI ≠ 1 := by
-      intro h1; have hSq := quarticI_sq; rw [h1] at hSq
-      exact hCZ 2 (by decide) (by
-        calc (2 : AlgElem quarticField.toFinAlgebra) = 1 ^ 2 - (-1) := by ring1
-        _ = 0 := by rw [hSq]; ring1)
-    have hINeM1 : quarticI ≠ -1 := by
-      intro h1; have hSq := quarticI_sq; rw [h1] at hSq
-      exact hCZ 2 (by decide) (by
-        calc (2 : AlgElem quarticField.toFinAlgebra) = (-1) ^ 2 - (-1) := by ring1
-        _ = 0 := by rw [hSq]; ring1)
-    have h1NeM1 : (1 : AlgElem quarticField.toFinAlgebra) ≠ -1 := by
-      intro h1; exact hCZ 2 (by decide) (by
-        calc (2 : AlgElem quarticField.toFinAlgebra) = 1 + 1 := by ring1
-        _ = (-1) + 1 := congrArg (· + 1) h1
-        _ = 0 := by ring1)
-    have hI3 : quarticI ^ 3 = -quarticI := by
-      calc quarticI ^ 3 = quarticI * quarticI ^ 2 := by ring1
-      _ = -quarticI := by rw [quarticI_sq]; ring1
-    have hA : g.val % 4 = h.val % 4 := by
-      generalize hg : g.val % 4 = a1 at hPowEq
-      generalize hh : h.val % 4 = a2 at hPowEq
-      have ha1 : a1 < 4 := hg ▸ Nat.mod_lt _ (by decide)
-      have ha2 : a2 < 4 := hh ▸ Nat.mod_lt _ (by decide)
-      match a1 with
-      | 0 =>
-          match a2 with
-          | 0 => rfl
-          | 1 => rw [pow_zero, pow_one] at hPowEq; exact False.elim (hINe1 hPowEq.symm)
-          | 2 => rw [pow_zero, quarticI_sq] at hPowEq; exact False.elim (h1NeM1 hPowEq)
-          | 3 => rw [pow_zero, hI3] at hPowEq; exact False.elim (hINeM1 (by calc quarticI = -(-quarticI) := by ring1
-              _ = -1 := by rw [← hPowEq]))
-          | _ + 4 => exact False.elim (by omega0)
-      | 1 =>
-          match a2 with
-          | 0 => rw [pow_zero, pow_one] at hPowEq; exact False.elim (hINe1 hPowEq)
-          | 1 => rfl
-          | 2 => rw [pow_one, quarticI_sq] at hPowEq; exact False.elim (hINeM1 hPowEq)
-          | 3 => rw [pow_one, hI3] at hPowEq; exact False.elim (hINeNegI hPowEq)
-          | _ + 4 => exact False.elim (by omega0)
-      | 2 =>
-          match a2 with
-          | 0 => rw [pow_zero, quarticI_sq] at hPowEq; exact False.elim (h1NeM1 hPowEq.symm)
-          | 1 => rw [pow_one, quarticI_sq] at hPowEq; exact False.elim (hINeM1 hPowEq.symm)
-          | 2 => rfl
-          | 3 => rw [quarticI_sq, hI3] at hPowEq; exact False.elim (hINe1 (by calc quarticI = -(-quarticI) := by ring1
-              _ = 1 := by rw [← hPowEq]; ring1))
-          | _ + 4 => exact False.elim (by omega0)
-      | 3 =>
-          match a2 with
-          | 0 => rw [pow_zero, hI3] at hPowEq; exact False.elim (hINeM1 (by calc quarticI = -(-quarticI) := by ring1
-              _ = -1 := by rw [hPowEq]))
-          | 1 => rw [pow_one, hI3] at hPowEq; exact False.elim (hINeNegI hPowEq.symm)
-          | 2 => rw [quarticI_sq, hI3] at hPowEq; exact False.elim (hINe1 (by calc quarticI = -(-quarticI) := by ring1
-              _ = 1 := by rw [hPowEq]; ring1))
-          | 3 => rfl
-          | _ + 4 => exact False.elim (by omega0)
-      | _ + 4 => exact False.elim (by omega0)
-    exact Fin.ext (by omega0)
+  laws := {
+    aut_id := fun x => by
+      exact towerMonogenic_ext Qi quarticPoly quarticPolyQi_isZero_false
+        quarticPolyQi_deg_ge_one quarticPolyQi_irred (d4Aut ⟨0, by decide⟩) (AlgHom.id _)
+        (fun c => by
+          rw [qi_elem_decomp c]
+          rw [(towerIncl Qi quarticTopExt).map_add, (towerIncl Qi quarticTopExt).map_mul,
+            (towerIncl Qi quarticTopExt).map_scalar, (towerIncl Qi quarticTopExt).map_scalar,
+            (d4Aut ⟨0, by decide⟩).map_add, (d4Aut ⟨0, by decide⟩).map_mul,
+            (d4Aut ⟨0, by decide⟩).map_scalar, (d4Aut ⟨0, by decide⟩).map_scalar]
+          change AlgElem.scalar (c.val ⟨0, by decide⟩) +
+            AlgElem.scalar (c.val ⟨1, by decide⟩) * (d4Aut ⟨0, by decide⟩).toFun quarticI = _
+          rw [d4Aut_i]; rfl)
+        (by
+          change (d4Aut ⟨0, by decide⟩).toFun quarticAlpha = quarticAlpha
+          rw [d4Aut_alpha]; change quarticI ^ 0 * quarticAlpha = quarticAlpha; rw [pow_zero, one_mul]) x
+    aut_mul := fun (g h : Fin 8) x => by
+      exact towerMonogenic_ext Qi quarticPoly quarticPolyQi_isZero_false
+        quarticPolyQi_deg_ge_one quarticPolyQi_irred
+        (d4Aut ⟨((g.val % 4 + if g.val / 4 = 0 then h.val % 4 else 3 * (h.val % 4)) % 4) +
+            4 * ((g.val / 4 + h.val / 4) % 2), by omega0⟩)
+        ((d4Aut g).comp (d4Aut h))
+        (fun c => by
+          have hOnI : (d4Aut ⟨((g.val % 4 + if g.val / 4 = 0 then h.val % 4 else 3 * (h.val % 4)) % 4) +
+              4 * ((g.val / 4 + h.val / 4) % 2), by omega0⟩).toFun quarticI =
+              (d4Aut g).toFun ((d4Aut h).toFun quarticI) := by
+            rw [d4Aut_i, d4Aut_i]
+            have hDiv : (⟨((g.val % 4 + if g.val / 4 = 0 then h.val % 4 else 3 * (h.val % 4)) % 4) +
+                4 * ((g.val / 4 + h.val / 4) % 2), by omega0⟩ : Fin 8).val / 4 =
+                (g.val / 4 + h.val / 4) % 2 := d4_div4 _ _ (Nat.mod_lt _ (by decide))
+            rw [hDiv]
+            by_cases hs1 : g.val / 4 = 0 <;> by_cases hs2 : h.val / 4 = 0
+            · rw [ite_eq_left hs2, d4Aut_i, ite_eq_left hs1, ite_eq_left (by omega0)]
+            · rw [ite_eq_right hs2, (d4Aut g).map_neg, d4Aut_i, ite_eq_left hs1, ite_eq_right (by omega0)]
+            · rw [ite_eq_left hs2, d4Aut_i, ite_eq_right hs1, ite_eq_right (by omega0)]
+            · rw [ite_eq_right hs2, (d4Aut g).map_neg, d4Aut_i, ite_eq_right hs1, ite_eq_left (by omega0)]; ring1
+          rw [qi_elem_decomp c]
+          rw [(towerIncl Qi quarticTopExt).map_add, (towerIncl Qi quarticTopExt).map_mul,
+            (towerIncl Qi quarticTopExt).map_scalar, (towerIncl Qi quarticTopExt).map_scalar]
+          change (d4Aut _).toFun (AlgElem.scalar (c.val ⟨0, by decide⟩) +
+              AlgElem.scalar (c.val ⟨1, by decide⟩) * quarticI) =
+            (d4Aut g).toFun ((d4Aut h).toFun (AlgElem.scalar (c.val ⟨0, by decide⟩) +
+              AlgElem.scalar (c.val ⟨1, by decide⟩) * quarticI))
+          rw [(d4Aut _).map_add, (d4Aut _).map_mul, (d4Aut _).map_scalar, (d4Aut _).map_scalar,
+            (d4Aut h).map_add, (d4Aut h).map_mul, (d4Aut h).map_scalar, (d4Aut h).map_scalar,
+            (d4Aut g).map_add, (d4Aut g).map_mul, (d4Aut g).map_scalar, (d4Aut g).map_scalar, hOnI])
+        (by
+          change (d4Aut ⟨((g.val % 4 + if g.val / 4 = 0 then h.val % 4 else 3 * (h.val % 4)) % 4) +
+              4 * ((g.val / 4 + h.val / 4) % 2), by omega0⟩).toFun quarticAlpha =
+            (d4Aut g).toFun ((d4Aut h).toFun quarticAlpha)
+          rw [d4Aut_alpha, d4Aut_alpha, (d4Aut g).map_mul, (d4Aut g).map_pow, d4Aut_i, d4Aut_alpha]
+          have hNegI : -quarticI = quarticI ^ 3 := by
+            calc -quarticI = -(quarticI) * 1 := by ring1
+            _ = quarticI * quarticI ^ 2 := by rw [quarticI_sq]; ring1
+            _ = quarticI ^ 3 := by ring1
+          have hMod0 : (⟨((g.val % 4 + if g.val / 4 = 0 then h.val % 4 else 3 * (h.val % 4)) % 4) +
+              4 * ((g.val / 4 + h.val / 4) % 2), by omega0⟩ : Fin 8).val % 4 =
+              (g.val % 4 + if g.val / 4 = 0 then h.val % 4 else 3 * (h.val % 4)) % 4 :=
+            d4_mod4 _ _ (Nat.mod_lt _ (by decide))
+          rw [hMod0]
+          by_cases hs1 : g.val / 4 = 0
+          · rw [ite_eq_left hs1, ite_eq_left hs1]
+            calc quarticI ^ ((g.val % 4 + h.val % 4) % 4) * quarticAlpha
+                = quarticI ^ (g.val % 4 + h.val % 4) * quarticAlpha := by rw [← quarticI_pow_mod4]
+            _ = quarticI ^ (h.val % 4) * (quarticI ^ (g.val % 4) * quarticAlpha) := by rw [pow_add]; ring1
+          · rw [ite_eq_right hs1, ite_eq_right hs1, hNegI, ← pow_mul]
+            calc quarticI ^ ((g.val % 4 + 3 * (h.val % 4)) % 4) * quarticAlpha
+                = quarticI ^ (g.val % 4 + 3 * (h.val % 4)) * quarticAlpha := by rw [← quarticI_pow_mod4]
+            _ = quarticI ^ (3 * (h.val % 4)) * (quarticI ^ (g.val % 4) * quarticAlpha) := by rw [pow_add]; ring1) x
+    faithful := fun (g h : Fin 8) hEq => by
+      have hOnI := hEq quarticI
+      have hOnA := hEq quarticAlpha
+      rw [d4Aut_i, d4Aut_i] at hOnI
+      rw [d4Aut_alpha, d4Aut_alpha] at hOnA
+      have hCZ := charZero_finFieldExt charZero_rational quarticField
+      have hINeNegI : quarticI ≠ -quarticI := by
+        intro hNeg
+        have h2i : (2 : AlgElem quarticField.toFinAlgebra) * quarticI = 0 := by
+          calc 2 * quarticI = quarticI - (-quarticI) := by ring1
+          _ = 0 := by rw [← hNeg]; ring1
+        have h2Nz : (2 : AlgElem quarticField.toFinAlgebra) ≠ 0 := hCZ 2 (by decide)
+        have hi0 : quarticI = 0 := by
+          calc quarticI = (2 : AlgElem quarticField.toFinAlgebra)⁻¹ * (2 * quarticI) := by
+                rw [← mul_assoc, mul_comm _ (2 : AlgElem quarticField.toFinAlgebra),
+                  ExplicitField.mul_inv_cancel _ h2Nz, one_mul]
+          _ = 0 := by rw [h2i, mul_zero]
+        have h10 := quarticI_sq; rw [hi0] at h10
+        exact one_ne_zero_of_charZero hCZ (by
+          calc (1 : AlgElem quarticField.toFinAlgebra) = -(-1) := by ring1
+          _ = -(0 ^ 2) := by rw [← h10]
+          _ = 0 := by ring1)
+      have hS : g.val / 4 = h.val / 4 := by
+        by_cases hs1 : g.val / 4 = 0 <;> by_cases hs2 : h.val / 4 = 0
+        · omega0
+        · rw [ite_eq_left hs1, ite_eq_right hs2] at hOnI; exact False.elim (hINeNegI hOnI)
+        · rw [ite_eq_right hs1, ite_eq_left hs2] at hOnI; exact False.elim (hINeNegI hOnI.symm)
+        · omega0
+      have hAlphaNz : quarticAlpha ≠ 0 := by
+        intro h0
+        have h20 := quarticAlpha_pow4; rw [h0] at h20
+        exact hCZ 2 (by decide) (by
+          calc (2 : AlgElem quarticField.toFinAlgebra) = 0 ^ 4 := h20.symm
+          _ = 0 := by ring1)
+      have hPowEq : quarticI ^ (g.val % 4) = quarticI ^ (h.val % 4) := by
+        calc quarticI ^ (g.val % 4) = (quarticI ^ (g.val % 4) * quarticAlpha) * quarticAlpha⁻¹ := by
+              rw [mul_assoc, ExplicitField.mul_inv_cancel _ hAlphaNz, mul_one]
+        _ = (quarticI ^ (h.val % 4) * quarticAlpha) * quarticAlpha⁻¹ := by rw [hOnA]
+        _ = quarticI ^ (h.val % 4) := by rw [mul_assoc, ExplicitField.mul_inv_cancel _ hAlphaNz, mul_one]
+      have hINe1 : quarticI ≠ 1 := by
+        intro h1; have hSq := quarticI_sq; rw [h1] at hSq
+        exact hCZ 2 (by decide) (by
+          calc (2 : AlgElem quarticField.toFinAlgebra) = 1 ^ 2 - (-1) := by ring1
+          _ = 0 := by rw [hSq]; ring1)
+      have hINeM1 : quarticI ≠ -1 := by
+        intro h1; have hSq := quarticI_sq; rw [h1] at hSq
+        exact hCZ 2 (by decide) (by
+          calc (2 : AlgElem quarticField.toFinAlgebra) = (-1) ^ 2 - (-1) := by ring1
+          _ = 0 := by rw [hSq]; ring1)
+      have h1NeM1 : (1 : AlgElem quarticField.toFinAlgebra) ≠ -1 := by
+        intro h1; exact hCZ 2 (by decide) (by
+          calc (2 : AlgElem quarticField.toFinAlgebra) = 1 + 1 := by ring1
+          _ = (-1) + 1 := congrArg (· + 1) h1
+          _ = 0 := by ring1)
+      have hI3 : quarticI ^ 3 = -quarticI := by
+        calc quarticI ^ 3 = quarticI * quarticI ^ 2 := by ring1
+        _ = -quarticI := by rw [quarticI_sq]; ring1
+      have hA : g.val % 4 = h.val % 4 := by
+        generalize hg : g.val % 4 = a1 at hPowEq
+        generalize hh : h.val % 4 = a2 at hPowEq
+        have ha1 : a1 < 4 := hg ▸ Nat.mod_lt _ (by decide)
+        have ha2 : a2 < 4 := hh ▸ Nat.mod_lt _ (by decide)
+        match a1 with
+        | 0 =>
+            match a2 with
+            | 0 => rfl
+            | 1 => rw [pow_zero, pow_one] at hPowEq; exact False.elim (hINe1 hPowEq.symm)
+            | 2 => rw [pow_zero, quarticI_sq] at hPowEq; exact False.elim (h1NeM1 hPowEq)
+            | 3 => rw [pow_zero, hI3] at hPowEq; exact False.elim (hINeM1 (by calc quarticI = -(-quarticI) := by ring1
+                _ = -1 := by rw [← hPowEq]))
+            | _ + 4 => exact False.elim (by omega0)
+        | 1 =>
+            match a2 with
+            | 0 => rw [pow_zero, pow_one] at hPowEq; exact False.elim (hINe1 hPowEq)
+            | 1 => rfl
+            | 2 => rw [pow_one, quarticI_sq] at hPowEq; exact False.elim (hINeM1 hPowEq)
+            | 3 => rw [pow_one, hI3] at hPowEq; exact False.elim (hINeNegI hPowEq)
+            | _ + 4 => exact False.elim (by omega0)
+        | 2 =>
+            match a2 with
+            | 0 => rw [pow_zero, quarticI_sq] at hPowEq; exact False.elim (h1NeM1 hPowEq.symm)
+            | 1 => rw [pow_one, quarticI_sq] at hPowEq; exact False.elim (hINeM1 hPowEq.symm)
+            | 2 => rfl
+            | 3 => rw [quarticI_sq, hI3] at hPowEq; exact False.elim (hINe1 (by calc quarticI = -(-quarticI) := by ring1
+                _ = 1 := by rw [← hPowEq]; ring1))
+            | _ + 4 => exact False.elim (by omega0)
+        | 3 =>
+            match a2 with
+            | 0 => rw [pow_zero, hI3] at hPowEq; exact False.elim (hINeM1 (by calc quarticI = -(-quarticI) := by ring1
+                _ = -1 := by rw [hPowEq]))
+            | 1 => rw [pow_one, hI3] at hPowEq; exact False.elim (hINeNegI hPowEq.symm)
+            | 2 => rw [quarticI_sq, hI3] at hPowEq; exact False.elim (hINe1 (by calc quarticI = -(-quarticI) := by ring1
+                _ = 1 := by rw [hPowEq]; ring1))
+            | 3 => rfl
+            | _ + 4 => exact False.elim (by omega0)
+        | _ + 4 => exact False.elim (by omega0)
+      exact Fin.ext (by omega0)
+  }
 
 private theorem quarticAutoGroup_isGalois : quarticAutoGroup.IsGalois :=
   AutoGroup.isGalois_of_order_eq charZero_rational quarticAutoGroup (by
@@ -3192,137 +3198,139 @@ private def quarticQiAutoGroup : AutoGroup quarticTopExt where
   mul_inv a := Fin.ext (by change (a.val + (4 - a.val % 4) % 4) % 4 = 0; omega0)
   inv_mul a := Fin.ext (by change ((4 - a.val % 4) % 4 + a.val) % 4 = 0; omega0)
   aut := quarticQiAut
-  aut_id := monogenicHom_ext (charZero_finFieldExt charZero_rational Qi) quarticPolyQi
-    quarticPolyQi_isZero_false quarticPolyQi_deg_ge_one quarticPolyQi_irred
-    (quarticQiAut ⟨0, by decide⟩) (AlgHom.id _) (by
-      change (quarticQiAut ⟨0, by decide⟩).toFun quarticQiAlpha = quarticQiAlpha
-      rw [quarticQiAut_gen, pow_zero, AlgElem.scalar_one, one_mul])
-  aut_mul a b := monogenicHom_ext (charZero_finFieldExt charZero_rational Qi) quarticPolyQi
-    quarticPolyQi_isZero_false quarticPolyQi_deg_ge_one quarticPolyQi_irred
-    (quarticQiAut ⟨(a.val + b.val) % 4, Nat.mod_lt _ (by decide)⟩)
-    ((quarticQiAut a).comp (quarticQiAut b)) (by
-      change (quarticQiAut ⟨(a.val + b.val) % 4, Nat.mod_lt _ (by decide)⟩).toFun quarticQiAlpha =
-        (quarticQiAut a).toFun ((quarticQiAut b).toFun quarticQiAlpha)
-      rw [quarticQiAut_gen, quarticQiAut_gen, (quarticQiAut a).map_mul,
-        (quarticQiAut a).map_scalar, quarticQiAut_gen]
-      have hMod : iGen ^ ((a.val + b.val) % 4) = iGen ^ a.val * iGen ^ b.val := by
-        have hi4 : iGen ^ 4 = 1 := by
-          calc iGen ^ 4 = (iGen ^ 2) ^ 2 := by ring1
-          _ = (-1) ^ 2 := by rw [iGen_sq_eq]
+  laws := {
+    aut_id := monogenicHom_ext (charZero_finFieldExt charZero_rational Qi) quarticPolyQi
+      quarticPolyQi_isZero_false quarticPolyQi_deg_ge_one quarticPolyQi_irred
+      (quarticQiAut ⟨0, by decide⟩) (AlgHom.id _) (by
+        change (quarticQiAut ⟨0, by decide⟩).toFun quarticQiAlpha = quarticQiAlpha
+        rw [quarticQiAut_gen, pow_zero, AlgElem.scalar_one, one_mul])
+    aut_mul := fun (a b : Fin 4) => monogenicHom_ext (charZero_finFieldExt charZero_rational Qi) quarticPolyQi
+      quarticPolyQi_isZero_false quarticPolyQi_deg_ge_one quarticPolyQi_irred
+      (quarticQiAut ⟨(a.val + b.val) % 4, Nat.mod_lt _ (by decide)⟩)
+      ((quarticQiAut a).comp (quarticQiAut b)) (by
+        change (quarticQiAut ⟨(a.val + b.val) % 4, Nat.mod_lt _ (by decide)⟩).toFun quarticQiAlpha =
+          (quarticQiAut a).toFun ((quarticQiAut b).toFun quarticQiAlpha)
+        rw [quarticQiAut_gen, quarticQiAut_gen, (quarticQiAut a).map_mul,
+          (quarticQiAut a).map_scalar, quarticQiAut_gen]
+        have hMod : iGen ^ ((a.val + b.val) % 4) = iGen ^ a.val * iGen ^ b.val := by
+          have hi4 : iGen ^ 4 = 1 := by
+            calc iGen ^ 4 = (iGen ^ 2) ^ 2 := by ring1
+            _ = (-1) ^ 2 := by rw [iGen_sq_eq]
+            _ = 1 := by ring1
+          have hDiv : a.val + b.val = 4 * ((a.val + b.val) / 4) + (a.val + b.val) % 4 := by omega0
+          calc iGen ^ ((a.val + b.val) % 4)
+              = (iGen ^ 4) ^ ((a.val + b.val) / 4) * iGen ^ ((a.val + b.val) % 4) := by
+                rw [hi4, one_pow, one_mul]
+          _ = iGen ^ (4 * ((a.val + b.val) / 4) + (a.val + b.val) % 4) := by
+                rw [← pow_mul, ← pow_add]
+          _ = iGen ^ (a.val + b.val) := by rw [← hDiv]
+          _ = iGen ^ a.val * iGen ^ b.val := pow_add iGen a.val b.val
+        rw [hMod, AlgElem.scalar_mul]; ring1)
+    faithful := fun (g h : Fin 4) hEq => by
+      have hGen := hEq quarticQiAlpha
+      change (quarticQiAut g).toFun quarticQiAlpha = (quarticQiAut h).toFun quarticQiAlpha at hGen
+      rw [quarticQiAut_gen, quarticQiAut_gen] at hGen
+      have hAlphaNz : quarticQiAlpha ≠ 0 := by
+        intro hZ
+        have h2 := quarticQiAlpha_pow4
+        rw [hZ] at h2
+        have h0 : (AlgElem.scalar (A := quarticTopExt.toFinAlgebra) (AlgElem.scalar 2)) = 0 := by
+          calc AlgElem.scalar (AlgElem.scalar 2) = (0 : AlgElem quarticTopExt.toFinAlgebra) ^ 4 := h2.symm
+          _ = 0 := by ring1
+        have h2Eq : (2 : AlgElem Qi.toFinAlgebra) = 0 := by
+          have hS := quarticTopExt.scalar_injective (h0.trans (AlgElem.scalar_zero.symm))
+          rwa [algElem_scalar_two] at hS
+        exact charZero_finFieldExt charZero_rational Qi 2 (by decide) h2Eq
+      have hSc : AlgElem.scalar (A := quarticTopExt.toFinAlgebra) (iGen ^ g.val) =
+          AlgElem.scalar (iGen ^ h.val) := by
+        calc AlgElem.scalar (iGen ^ g.val)
+            = (AlgElem.scalar (iGen ^ g.val) * quarticQiAlpha) * quarticQiAlpha⁻¹ := by
+              rw [mul_assoc, ExplicitField.mul_inv_cancel _ hAlphaNz, mul_one]
+        _ = (AlgElem.scalar (iGen ^ h.val) * quarticQiAlpha) * quarticQiAlpha⁻¹ := by rw [hGen]
+        _ = AlgElem.scalar (iGen ^ h.val) := by
+              rw [mul_assoc, ExplicitField.mul_inv_cancel _ hAlphaNz, mul_one]
+      have hiEq : iGen ^ g.val = iGen ^ h.val := quarticTopExt.scalar_injective hSc
+      have h1NeM1 : (1 : AlgElem Qi.toFinAlgebra) ≠ -1 := by
+        intro h1
+        exact charZero_finFieldExt charZero_rational Qi 2 (by decide) (by
+          calc (2 : AlgElem Qi.toFinAlgebra) = 1 + 1 := by ring1
+          _ = 1 + (-1) := by rw [← h1]
+          _ = 0 := by ring1)
+      have hINe1 : iGen ≠ 1 := by
+        intro h1
+        have h2 : (-1 : AlgElem Qi.toFinAlgebra) = 1 := by
+          calc (-1 : AlgElem Qi.toFinAlgebra) = iGen ^ 2 := iGen_sq_eq.symm
+          _ = 1 ^ 2 := by rw [h1]
           _ = 1 := by ring1
-        have hDiv : a.val + b.val = 4 * ((a.val + b.val) / 4) + (a.val + b.val) % 4 := by omega0
-        calc iGen ^ ((a.val + b.val) % 4)
-            = (iGen ^ 4) ^ ((a.val + b.val) / 4) * iGen ^ ((a.val + b.val) % 4) := by
-              rw [hi4, one_pow, one_mul]
-        _ = iGen ^ (4 * ((a.val + b.val) / 4) + (a.val + b.val) % 4) := by
-              rw [← pow_mul, ← pow_add]
-        _ = iGen ^ (a.val + b.val) := by rw [← hDiv]
-        _ = iGen ^ a.val * iGen ^ b.val := pow_add iGen a.val b.val
-      rw [hMod, AlgElem.scalar_mul]; ring1)
-  faithful g h hEq := by
-    have hGen := hEq quarticQiAlpha
-    change (quarticQiAut g).toFun quarticQiAlpha = (quarticQiAut h).toFun quarticQiAlpha at hGen
-    rw [quarticQiAut_gen, quarticQiAut_gen] at hGen
-    have hAlphaNz : quarticQiAlpha ≠ 0 := by
-      intro hZ
-      have h2 := quarticQiAlpha_pow4
-      rw [hZ] at h2
-      have h0 : (AlgElem.scalar (A := quarticTopExt.toFinAlgebra) (AlgElem.scalar 2)) = 0 := by
-        calc AlgElem.scalar (AlgElem.scalar 2) = (0 : AlgElem quarticTopExt.toFinAlgebra) ^ 4 := h2.symm
-        _ = 0 := by ring1
-      have h2Eq : (2 : AlgElem Qi.toFinAlgebra) = 0 := by
-        have hS := quarticTopExt.scalar_injective (h0.trans (AlgElem.scalar_zero.symm))
-        rwa [algElem_scalar_two] at hS
-      exact charZero_finFieldExt charZero_rational Qi 2 (by decide) h2Eq
-    have hSc : AlgElem.scalar (A := quarticTopExt.toFinAlgebra) (iGen ^ g.val) =
-        AlgElem.scalar (iGen ^ h.val) := by
-      calc AlgElem.scalar (iGen ^ g.val)
-          = (AlgElem.scalar (iGen ^ g.val) * quarticQiAlpha) * quarticQiAlpha⁻¹ := by
-            rw [mul_assoc, ExplicitField.mul_inv_cancel _ hAlphaNz, mul_one]
-      _ = (AlgElem.scalar (iGen ^ h.val) * quarticQiAlpha) * quarticQiAlpha⁻¹ := by rw [hGen]
-      _ = AlgElem.scalar (iGen ^ h.val) := by
-            rw [mul_assoc, ExplicitField.mul_inv_cancel _ hAlphaNz, mul_one]
-    have hiEq : iGen ^ g.val = iGen ^ h.val := quarticTopExt.scalar_injective hSc
-    have h1NeM1 : (1 : AlgElem Qi.toFinAlgebra) ≠ -1 := by
-      intro h1
-      exact charZero_finFieldExt charZero_rational Qi 2 (by decide) (by
-        calc (2 : AlgElem Qi.toFinAlgebra) = 1 + 1 := by ring1
-        _ = 1 + (-1) := by rw [← h1]
-        _ = 0 := by ring1)
-    have hINe1 : iGen ≠ 1 := by
-      intro h1
-      have h2 : (-1 : AlgElem Qi.toFinAlgebra) = 1 := by
-        calc (-1 : AlgElem Qi.toFinAlgebra) = iGen ^ 2 := iGen_sq_eq.symm
-        _ = 1 ^ 2 := by rw [h1]
-        _ = 1 := by ring1
-      exact h1NeM1 h2.symm
-    have hINeM1 : iGen ≠ -1 := by
-      intro h1
-      have h2 : (-1 : AlgElem Qi.toFinAlgebra) = 1 := by
-        calc (-1 : AlgElem Qi.toFinAlgebra) = iGen ^ 2 := iGen_sq_eq.symm
-        _ = (-1) ^ 2 := by rw [h1]
-        _ = 1 := by ring1
-      exact h1NeM1 h2.symm
-    have hINeNegI : iGen ≠ -iGen := by
-      intro h1
-      have h2i : (2 : AlgElem Qi.toFinAlgebra) * iGen = 0 := by
-        calc (2 : AlgElem Qi.toFinAlgebra) * iGen = iGen + iGen := by ring1
-        _ = iGen + (-iGen) := by nth_rewrite 2 [h1]; rfl
-        _ = 0 := by ring1
-      have h2Nz : (2 : AlgElem Qi.toFinAlgebra) ≠ 0 := charZero_finFieldExt charZero_rational Qi 2 (by decide)
-      have hi0 : iGen = 0 := by
-        calc iGen = (2 : AlgElem Qi.toFinAlgebra)⁻¹ * (2 * iGen) := by
-              rw [← mul_assoc, mul_comm _ (2 : AlgElem Qi.toFinAlgebra),
-                ExplicitField.mul_inv_cancel _ h2Nz, one_mul]
-        _ = 0 := by rw [h2i, mul_zero]
-      exact one_ne_zero_of_charZero (charZero_finFieldExt charZero_rational Qi) (by
-        calc (1 : AlgElem Qi.toFinAlgebra) = -(iGen ^ 2) := by rw [iGen_sq_eq]; ring1
-        _ = 0 := by rw [hi0]; ring1)
-    have hi3 : iGen ^ 3 = -iGen := by
-      calc iGen ^ 3 = iGen * iGen ^ 2 := by ring1
-      _ = -iGen := by rw [iGen_sq_eq]; ring1
-    rcases g with ⟨gv, hgv⟩; rcases h with ⟨hv, hhv⟩
-    apply Fin.ext; dsimp only at hiEq ⊢
-    match gv with
-    | 0 =>
-        match hv with
-        | 0 => rfl
-        | 1 => rw [pow_zero, pow_one] at hiEq; exact False.elim (hINe1 hiEq.symm)
-        | 2 => rw [pow_zero, iGen_sq_eq] at hiEq; exact False.elim (h1NeM1 hiEq)
-        | 3 => rw [pow_zero, hi3] at hiEq; exact False.elim (hINeM1 (by
-            calc iGen = -(-iGen) := by ring1
-            _ = -1 := by rw [← hiEq]))
-        | _ + 4 => exact False.elim (by omega0)
-    | 1 =>
-        match hv with
-        | 0 => rw [pow_one, pow_zero] at hiEq; exact False.elim (hINe1 hiEq)
-        | 1 => rfl
-        | 2 => rw [pow_one, iGen_sq_eq] at hiEq; exact False.elim (hINeM1 hiEq)
-        | 3 => rw [pow_one, hi3] at hiEq; exact False.elim (hINeNegI hiEq)
-        | _ + 4 => exact False.elim (by omega0)
-    | 2 =>
-        match hv with
-        | 0 => rw [iGen_sq_eq, pow_zero] at hiEq; exact False.elim (h1NeM1 hiEq.symm)
-        | 1 => rw [iGen_sq_eq, pow_one] at hiEq; exact False.elim (hINeM1 hiEq.symm)
-        | 2 => rfl
-        | 3 => rw [iGen_sq_eq, hi3] at hiEq; exact False.elim (hINe1 (by
-            calc iGen = -(-iGen) := by ring1
-            _ = -(-1) := by rw [← hiEq]
-            _ = 1 := by ring1))
-        | _ + 4 => exact False.elim (by omega0)
-    | 3 =>
-        match hv with
-        | 0 => rw [hi3, pow_zero] at hiEq; exact False.elim (hINeM1 (by
-            calc iGen = -(-iGen) := by ring1
-            _ = -1 := by rw [hiEq]))
-        | 1 => rw [hi3, pow_one] at hiEq; exact False.elim (hINeNegI hiEq.symm)
-        | 2 => rw [hi3, iGen_sq_eq] at hiEq; exact False.elim (hINe1 (by
-            calc iGen = -(-iGen) := by ring1
-            _ = -(-1) := by rw [hiEq]
-            _ = 1 := by ring1))
-        | 3 => rfl
-        | _ + 4 => exact False.elim (by omega0)
-    | _ + 4 => exact False.elim (by omega0)
+        exact h1NeM1 h2.symm
+      have hINeM1 : iGen ≠ -1 := by
+        intro h1
+        have h2 : (-1 : AlgElem Qi.toFinAlgebra) = 1 := by
+          calc (-1 : AlgElem Qi.toFinAlgebra) = iGen ^ 2 := iGen_sq_eq.symm
+          _ = (-1) ^ 2 := by rw [h1]
+          _ = 1 := by ring1
+        exact h1NeM1 h2.symm
+      have hINeNegI : iGen ≠ -iGen := by
+        intro h1
+        have h2i : (2 : AlgElem Qi.toFinAlgebra) * iGen = 0 := by
+          calc (2 : AlgElem Qi.toFinAlgebra) * iGen = iGen + iGen := by ring1
+          _ = iGen + (-iGen) := by nth_rewrite 2 [h1]; rfl
+          _ = 0 := by ring1
+        have h2Nz : (2 : AlgElem Qi.toFinAlgebra) ≠ 0 := charZero_finFieldExt charZero_rational Qi 2 (by decide)
+        have hi0 : iGen = 0 := by
+          calc iGen = (2 : AlgElem Qi.toFinAlgebra)⁻¹ * (2 * iGen) := by
+                rw [← mul_assoc, mul_comm _ (2 : AlgElem Qi.toFinAlgebra),
+                  ExplicitField.mul_inv_cancel _ h2Nz, one_mul]
+          _ = 0 := by rw [h2i, mul_zero]
+        exact one_ne_zero_of_charZero (charZero_finFieldExt charZero_rational Qi) (by
+          calc (1 : AlgElem Qi.toFinAlgebra) = -(iGen ^ 2) := by rw [iGen_sq_eq]; ring1
+          _ = 0 := by rw [hi0]; ring1)
+      have hi3 : iGen ^ 3 = -iGen := by
+        calc iGen ^ 3 = iGen * iGen ^ 2 := by ring1
+        _ = -iGen := by rw [iGen_sq_eq]; ring1
+      rcases g with ⟨gv, hgv⟩; rcases h with ⟨hv, hhv⟩
+      apply Fin.ext; dsimp only at hiEq ⊢
+      match gv with
+      | 0 =>
+          match hv with
+          | 0 => rfl
+          | 1 => rw [pow_zero, pow_one] at hiEq; exact False.elim (hINe1 hiEq.symm)
+          | 2 => rw [pow_zero, iGen_sq_eq] at hiEq; exact False.elim (h1NeM1 hiEq)
+          | 3 => rw [pow_zero, hi3] at hiEq; exact False.elim (hINeM1 (by
+              calc iGen = -(-iGen) := by ring1
+              _ = -1 := by rw [← hiEq]))
+          | _ + 4 => exact False.elim (by omega0)
+      | 1 =>
+          match hv with
+          | 0 => rw [pow_one, pow_zero] at hiEq; exact False.elim (hINe1 hiEq)
+          | 1 => rfl
+          | 2 => rw [pow_one, iGen_sq_eq] at hiEq; exact False.elim (hINeM1 hiEq)
+          | 3 => rw [pow_one, hi3] at hiEq; exact False.elim (hINeNegI hiEq)
+          | _ + 4 => exact False.elim (by omega0)
+      | 2 =>
+          match hv with
+          | 0 => rw [iGen_sq_eq, pow_zero] at hiEq; exact False.elim (h1NeM1 hiEq.symm)
+          | 1 => rw [iGen_sq_eq, pow_one] at hiEq; exact False.elim (hINeM1 hiEq.symm)
+          | 2 => rfl
+          | 3 => rw [iGen_sq_eq, hi3] at hiEq; exact False.elim (hINe1 (by
+              calc iGen = -(-iGen) := by ring1
+              _ = -(-1) := by rw [← hiEq]
+              _ = 1 := by ring1))
+          | _ + 4 => exact False.elim (by omega0)
+      | 3 =>
+          match hv with
+          | 0 => rw [hi3, pow_zero] at hiEq; exact False.elim (hINeM1 (by
+              calc iGen = -(-iGen) := by ring1
+              _ = -1 := by rw [hiEq]))
+          | 1 => rw [hi3, pow_one] at hiEq; exact False.elim (hINeNegI hiEq.symm)
+          | 2 => rw [hi3, iGen_sq_eq] at hiEq; exact False.elim (hINe1 (by
+              calc iGen = -(-iGen) := by ring1
+              _ = -(-1) := by rw [hiEq]
+              _ = 1 := by ring1))
+          | 3 => rfl
+          | _ + 4 => exact False.elim (by omega0)
+      | _ + 4 => exact False.elim (by omega0)
+  }
 
 private theorem quarticQiAutoGroup_isGalois : quarticQiAutoGroup.IsGalois :=
   (AutoGroup.isGalois_iff_order_eq (charZero_finFieldExt charZero_rational Qi) quarticQiAutoGroup).mpr (by
@@ -3635,41 +3643,43 @@ private def G_K5 : AutoGroup K5Field where
   mul_inv a := Fin.ext (by change (a.val + (4 - a.val) % 4) % 4 = 0; omega0)
   inv_mul a := Fin.ext (by change ((4 - a.val) % 4 + a.val) % 4 = 0; omega0)
   aut := k5Aut
-  aut_id x :=
-    monogenicHom_ext charZero_rational phi5Poly (by decide +kernel) (by decide +kernel) phi5Poly_irred
-      (k5Aut ⟨0, by decide⟩) (AlgHom.id _)
-      (by
-        change (k5Aut ⟨0, by decide⟩).toFun zeta5 = zeta5
-        rw [k5Aut_gen]; change zeta5 ^ 1 = zeta5; exact pow_one zeta5) x
-  aut_mul a b x :=
-    monogenicHom_ext charZero_rational phi5Poly (by decide +kernel) (by decide +kernel) phi5Poly_irred
-      (k5Aut ⟨(a.val + b.val) % 4, Nat.mod_lt _ (by decide)⟩) ((k5Aut a).comp (k5Aut b))
-      (by
-        change (k5Aut ⟨(a.val + b.val) % 4, Nat.mod_lt _ (by decide)⟩).toFun zeta5 =
-          (k5Aut a).toFun ((k5Aut b).toFun zeta5)
-        rw [k5Aut_gen, k5Aut_gen, (k5Aut a).map_pow, k5Aut_gen, ← pow_mul]
-        conv_rhs => rw [zeta5_pow_mod5]
-        have hExp : pow2Mod5Nat ((a.val + b.val) % 4) = (pow2Mod5Nat a.val * pow2Mod5Nat b.val) % 5 :=
-          pow2Mod5Nat_add a.val b.val a.isLt b.isLt
-        exact congrArg (zeta5 ^ ·) hExp) x
-  faithful a b hEq := by
-    have hGen := hEq zeta5
-    rw [k5Aut_gen, k5Aut_gen] at hGen
-    have hLt : ∀ k : Fin 4, pow2Mod5Nat k.val < 5 := fun ⟨kv, _⟩ => by
-      match kv with
-      | 0 => change 1 < 5; omega0
-      | 1 => change 2 < 5; omega0
-      | 2 => change 4 < 5; omega0
-      | _ + 3 => change 3 < 5; omega0
-    have hP := zeta5_pow_inj (hLt a) (hLt b) hGen
-    rcases a with ⟨av, hav⟩; rcases b with ⟨bv, hbv⟩
-    apply Fin.ext
-    match av with
-    | 0 => match bv with | 0 => rfl | 1 => cases hP | 2 => cases hP | 3 => cases hP | _ + 4 => omega0
-    | 1 => match bv with | 0 => cases hP | 1 => rfl | 2 => cases hP | 3 => cases hP | _ + 4 => omega0
-    | 2 => match bv with | 0 => cases hP | 1 => cases hP | 2 => rfl | 3 => cases hP | _ + 4 => omega0
-    | 3 => match bv with | 0 => cases hP | 1 => cases hP | 2 => cases hP | 3 => rfl | _ + 4 => omega0
-    | _ + 4 => omega0
+  laws := {
+    aut_id := fun x =>
+      monogenicHom_ext charZero_rational phi5Poly (by decide +kernel) (by decide +kernel) phi5Poly_irred
+        (k5Aut ⟨0, by decide⟩) (AlgHom.id _)
+        (by
+          change (k5Aut ⟨0, by decide⟩).toFun zeta5 = zeta5
+          rw [k5Aut_gen]; change zeta5 ^ 1 = zeta5; exact pow_one zeta5) x
+    aut_mul := fun (a b : Fin 4) x =>
+      monogenicHom_ext charZero_rational phi5Poly (by decide +kernel) (by decide +kernel) phi5Poly_irred
+        (k5Aut ⟨(a.val + b.val) % 4, Nat.mod_lt _ (by decide)⟩) ((k5Aut a).comp (k5Aut b))
+        (by
+          change (k5Aut ⟨(a.val + b.val) % 4, Nat.mod_lt _ (by decide)⟩).toFun zeta5 =
+            (k5Aut a).toFun ((k5Aut b).toFun zeta5)
+          rw [k5Aut_gen, k5Aut_gen, (k5Aut a).map_pow, k5Aut_gen, ← pow_mul]
+          conv_rhs => rw [zeta5_pow_mod5]
+          have hExp : pow2Mod5Nat ((a.val + b.val) % 4) = (pow2Mod5Nat a.val * pow2Mod5Nat b.val) % 5 :=
+            pow2Mod5Nat_add a.val b.val a.isLt b.isLt
+          exact congrArg (zeta5 ^ ·) hExp) x
+    faithful := fun (a b : Fin 4) hEq => by
+      have hGen := hEq zeta5
+      rw [k5Aut_gen, k5Aut_gen] at hGen
+      have hLt : ∀ k : Fin 4, pow2Mod5Nat k.val < 5 := fun ⟨kv, _⟩ => by
+        match kv with
+        | 0 => change 1 < 5; omega0
+        | 1 => change 2 < 5; omega0
+        | 2 => change 4 < 5; omega0
+        | _ + 3 => change 3 < 5; omega0
+      have hP := zeta5_pow_inj (hLt a) (hLt b) hGen
+      rcases a with ⟨av, hav⟩; rcases b with ⟨bv, hbv⟩
+      apply Fin.ext
+      match av with
+      | 0 => match bv with | 0 => rfl | 1 => cases hP | 2 => cases hP | 3 => cases hP | _ + 4 => omega0
+      | 1 => match bv with | 0 => cases hP | 1 => rfl | 2 => cases hP | 3 => cases hP | _ + 4 => omega0
+      | 2 => match bv with | 0 => cases hP | 1 => cases hP | 2 => rfl | 3 => cases hP | _ + 4 => omega0
+      | 3 => match bv with | 0 => cases hP | 1 => cases hP | 2 => cases hP | 3 => rfl | _ + 4 => omega0
+      | _ + 4 => omega0
+  }
 
 private theorem G_K5_isGalois : G_K5.IsGalois :=
   AutoGroup.isGalois_of_order_eq charZero_rational G_K5 rfl
@@ -3986,93 +3996,95 @@ private def quinticAutoGroup : AutoGroup quinticField where
     | 3 => change (((5 - g.val % 5) * 2) % 5 + 2 * (g.val % 5)) % 5 + 5 * ((1 + 3) % 4) = 0; omega0
     | _ + 4 => omega0)
   aut := f20Aut
-  aut_id x :=
-    towerMonogenic_ext K5Field quinticPoly quinticPolyK5_isZero_false
-      quinticPolyK5_deg_ge_one quinticPolyK5_irred (f20Aut ⟨0, by decide⟩) (AlgHom.id _)
-      (fun c => by
-        rw [f20Aut_incl]
-        have h0 : (⟨(0 : Nat) / 5, by decide⟩ : Fin G_K5.order) = G_K5.id := rfl
-        rw [h0, G_K5.aut_id]; rfl)
-      (by
-        change (f20Aut ⟨0, by decide⟩).toFun quinticAlpha = quinticAlpha
-        rw [f20Aut_alpha]; change quinticZeta ^ 0 * quinticAlpha = quinticAlpha; rw [pow_zero, one_mul]) x
-  aut_mul g h x :=
-    towerMonogenic_ext K5Field quinticPoly quinticPolyK5_isZero_false
-      quinticPolyK5_deg_ge_one quinticPolyK5_irred
-      (f20Aut ⟨(g.val % 5 + pow2Mod5Nat (g.val / 5) * (h.val % 5)) % 5 + 5 * ((g.val / 5 + h.val / 5) % 4),
-        by omega0⟩)
-      ((f20Aut g).comp (f20Aut h))
-      (fun c => by
-        change (f20Aut _).toFun ((towerIncl K5Field quinticTopExt).toFun c) =
-          (f20Aut g).toFun ((f20Aut h).toFun ((towerIncl K5Field quinticTopExt).toFun c))
-        rw [f20Aut_incl, f20Aut_incl, f20Aut_incl]
-        have hB : (⟨(((g.val % 5 + pow2Mod5Nat (g.val / 5) * (h.val % 5)) % 5 +
-            5 * ((g.val / 5 + h.val / 5) % 4)) / 5), by change _ < 4; omega0⟩ : Fin G_K5.order) =
-            G_K5.mul ⟨g.val / 5, by change g.val / 5 < 4; omega0⟩
-              ⟨h.val / 5, by change h.val / 5 < 4; omega0⟩ := by
-          apply Fin.ext
-          change (((g.val % 5 + pow2Mod5Nat (g.val / 5) * (h.val % 5)) % 5 +
-            5 * ((g.val / 5 + h.val / 5) % 4)) / 5) = (g.val / 5 + h.val / 5) % 4
-          exact f20_div5 _ _ (Nat.mod_lt _ (by decide))
-        rw [hB, G_K5.aut_mul])
-      (by
-        change (f20Aut ⟨(g.val % 5 + pow2Mod5Nat (g.val / 5) * (h.val % 5)) % 5 +
-            5 * ((g.val / 5 + h.val / 5) % 4), by omega0⟩).toFun quinticAlpha =
-          (f20Aut g).toFun ((f20Aut h).toFun quinticAlpha)
-        rw [f20Aut_alpha, f20Aut_alpha, (f20Aut g).map_mul, (f20Aut g).map_pow, f20Aut_zeta, f20Aut_alpha, ← pow_mul]
-        have hMod : (⟨(g.val % 5 + pow2Mod5Nat (g.val / 5) * (h.val % 5)) % 5 +
-            5 * ((g.val / 5 + h.val / 5) % 4), by omega0⟩ : Fin 20).val % 5 =
-            (g.val % 5 + pow2Mod5Nat (g.val / 5) * (h.val % 5)) % 5 :=
-          f20_mod5 _ _ (Nat.mod_lt _ (by decide))
-        rw [hMod]
-        calc quinticZeta ^ ((g.val % 5 + pow2Mod5Nat (g.val / 5) * (h.val % 5)) % 5) * quinticAlpha
-            = quinticZeta ^ (g.val % 5 + pow2Mod5Nat (g.val / 5) * (h.val % 5)) * quinticAlpha := by
-              rw [← quinticZeta_pow_mod5]
-        _ = quinticZeta ^ (pow2Mod5Nat (g.val / 5) * (h.val % 5)) *
-              (quinticZeta ^ (g.val % 5) * quinticAlpha) := by rw [pow_add]; ring1) x
-  faithful g h hEq := by
-    have hOnZ := hEq quinticZeta
-    have hOnA := hEq quinticAlpha
-    rw [f20Aut_zeta, f20Aut_zeta] at hOnZ
-    rw [f20Aut_alpha, f20Aut_alpha] at hOnA
-    have hZInj : ∀ {u v : Nat}, u < 5 → v < 5 → quinticZeta ^ u = quinticZeta ^ v → u = v := by
-      intro u v hu hv hP
-      have hInc : (towerIncl K5Field quinticTopExt).toFun (zeta5 ^ u) =
-          (towerIncl K5Field quinticTopExt).toFun (zeta5 ^ v) := by
-        rw [(towerIncl K5Field quinticTopExt).map_pow, (towerIncl K5Field quinticTopExt).map_pow]; exact hP
-      exact zeta5_pow_inj hu hv (towerIncl_injective K5Field quinticTopExt hInc)
-    have hLtPow : ∀ b : Nat, pow2Mod5Nat b < 5 := fun b => by
-      match b with
-      | 0 => change 1 < 5; omega0
-      | 1 => change 2 < 5; omega0
-      | 2 => change 4 < 5; omega0
-      | _ + 3 => change 3 < 5; omega0
-    have hBPow := hZInj (hLtPow (g.val / 5)) (hLtPow (h.val / 5)) hOnZ
-    have hB : g.val / 5 = h.val / 5 := by
-      have hg : g.val / 5 < 4 := by omega0
-      have hh : h.val / 5 < 4 := by omega0
-      generalize g.val / 5 = b1 at hg hBPow ⊢
-      generalize h.val / 5 = b2 at hh hBPow ⊢
-      match b1 with
-      | 0 => match b2 with | 0 => rfl | 1 => cases hBPow | 2 => cases hBPow | 3 => cases hBPow | _ + 4 => omega0
-      | 1 => match b2 with | 0 => cases hBPow | 1 => rfl | 2 => cases hBPow | 3 => cases hBPow | _ + 4 => omega0
-      | 2 => match b2 with | 0 => cases hBPow | 1 => cases hBPow | 2 => rfl | 3 => cases hBPow | _ + 4 => omega0
-      | 3 => match b2 with | 0 => cases hBPow | 1 => cases hBPow | 2 => cases hBPow | 3 => rfl | _ + 4 => omega0
-      | _ + 4 => omega0
-    have hCZ := charZero_finFieldExt charZero_rational quinticField
-    have hAlphaNz : quinticAlpha ≠ 0 := by
-      intro h0
-      have h20 := quinticAlpha_pow5; rw [h0] at h20
-      exact hCZ 2 (by decide) (by
-        calc (2 : AlgElem quinticField.toFinAlgebra) = 0 ^ 5 := h20.symm
-        _ = 0 := by ring1)
-    have hPowEq : quinticZeta ^ (g.val % 5) = quinticZeta ^ (h.val % 5) := by
-      calc quinticZeta ^ (g.val % 5) = (quinticZeta ^ (g.val % 5) * quinticAlpha) * quinticAlpha⁻¹ := by
-            rw [mul_assoc, ExplicitField.mul_inv_cancel _ hAlphaNz, mul_one]
-      _ = (quinticZeta ^ (h.val % 5) * quinticAlpha) * quinticAlpha⁻¹ := by rw [hOnA]
-      _ = quinticZeta ^ (h.val % 5) := by rw [mul_assoc, ExplicitField.mul_inv_cancel _ hAlphaNz, mul_one]
-    have hA : g.val % 5 = h.val % 5 := hZInj (Nat.mod_lt _ (by decide)) (Nat.mod_lt _ (by decide)) hPowEq
-    exact Fin.ext (by omega0)
+  laws := {
+    aut_id := fun x =>
+      towerMonogenic_ext K5Field quinticPoly quinticPolyK5_isZero_false
+        quinticPolyK5_deg_ge_one quinticPolyK5_irred (f20Aut ⟨0, by decide⟩) (AlgHom.id _)
+        (fun c => by
+          rw [f20Aut_incl]
+          have h0 : (⟨(0 : Nat) / 5, by decide⟩ : Fin G_K5.order) = G_K5.id := rfl
+          rw [h0, G_K5.aut_id]; rfl)
+        (by
+          change (f20Aut ⟨0, by decide⟩).toFun quinticAlpha = quinticAlpha
+          rw [f20Aut_alpha]; change quinticZeta ^ 0 * quinticAlpha = quinticAlpha; rw [pow_zero, one_mul]) x
+    aut_mul := fun (g h : Fin 20) x =>
+      towerMonogenic_ext K5Field quinticPoly quinticPolyK5_isZero_false
+        quinticPolyK5_deg_ge_one quinticPolyK5_irred
+        (f20Aut ⟨(g.val % 5 + pow2Mod5Nat (g.val / 5) * (h.val % 5)) % 5 + 5 * ((g.val / 5 + h.val / 5) % 4),
+          by omega0⟩)
+        ((f20Aut g).comp (f20Aut h))
+        (fun c => by
+          change (f20Aut _).toFun ((towerIncl K5Field quinticTopExt).toFun c) =
+            (f20Aut g).toFun ((f20Aut h).toFun ((towerIncl K5Field quinticTopExt).toFun c))
+          rw [f20Aut_incl, f20Aut_incl, f20Aut_incl]
+          have hB : (⟨(((g.val % 5 + pow2Mod5Nat (g.val / 5) * (h.val % 5)) % 5 +
+              5 * ((g.val / 5 + h.val / 5) % 4)) / 5), by change _ < 4; omega0⟩ : Fin G_K5.order) =
+              G_K5.mul ⟨g.val / 5, by change g.val / 5 < 4; omega0⟩
+                ⟨h.val / 5, by change h.val / 5 < 4; omega0⟩ := by
+            apply Fin.ext
+            change (((g.val % 5 + pow2Mod5Nat (g.val / 5) * (h.val % 5)) % 5 +
+              5 * ((g.val / 5 + h.val / 5) % 4)) / 5) = (g.val / 5 + h.val / 5) % 4
+            exact f20_div5 _ _ (Nat.mod_lt _ (by decide))
+          rw [hB, G_K5.aut_mul])
+        (by
+          change (f20Aut ⟨(g.val % 5 + pow2Mod5Nat (g.val / 5) * (h.val % 5)) % 5 +
+              5 * ((g.val / 5 + h.val / 5) % 4), by omega0⟩).toFun quinticAlpha =
+            (f20Aut g).toFun ((f20Aut h).toFun quinticAlpha)
+          rw [f20Aut_alpha, f20Aut_alpha, (f20Aut g).map_mul, (f20Aut g).map_pow, f20Aut_zeta, f20Aut_alpha, ← pow_mul]
+          have hMod : (⟨(g.val % 5 + pow2Mod5Nat (g.val / 5) * (h.val % 5)) % 5 +
+              5 * ((g.val / 5 + h.val / 5) % 4), by omega0⟩ : Fin 20).val % 5 =
+              (g.val % 5 + pow2Mod5Nat (g.val / 5) * (h.val % 5)) % 5 :=
+            f20_mod5 _ _ (Nat.mod_lt _ (by decide))
+          rw [hMod]
+          calc quinticZeta ^ ((g.val % 5 + pow2Mod5Nat (g.val / 5) * (h.val % 5)) % 5) * quinticAlpha
+              = quinticZeta ^ (g.val % 5 + pow2Mod5Nat (g.val / 5) * (h.val % 5)) * quinticAlpha := by
+                rw [← quinticZeta_pow_mod5]
+          _ = quinticZeta ^ (pow2Mod5Nat (g.val / 5) * (h.val % 5)) *
+                (quinticZeta ^ (g.val % 5) * quinticAlpha) := by rw [pow_add]; ring1) x
+    faithful := fun (g h : Fin 20) hEq => by
+      have hOnZ := hEq quinticZeta
+      have hOnA := hEq quinticAlpha
+      rw [f20Aut_zeta, f20Aut_zeta] at hOnZ
+      rw [f20Aut_alpha, f20Aut_alpha] at hOnA
+      have hZInj : ∀ {u v : Nat}, u < 5 → v < 5 → quinticZeta ^ u = quinticZeta ^ v → u = v := by
+        intro u v hu hv hP
+        have hInc : (towerIncl K5Field quinticTopExt).toFun (zeta5 ^ u) =
+            (towerIncl K5Field quinticTopExt).toFun (zeta5 ^ v) := by
+          rw [(towerIncl K5Field quinticTopExt).map_pow, (towerIncl K5Field quinticTopExt).map_pow]; exact hP
+        exact zeta5_pow_inj hu hv (towerIncl_injective K5Field quinticTopExt hInc)
+      have hLtPow : ∀ b : Nat, pow2Mod5Nat b < 5 := fun b => by
+        match b with
+        | 0 => change 1 < 5; omega0
+        | 1 => change 2 < 5; omega0
+        | 2 => change 4 < 5; omega0
+        | _ + 3 => change 3 < 5; omega0
+      have hBPow := hZInj (hLtPow (g.val / 5)) (hLtPow (h.val / 5)) hOnZ
+      have hB : g.val / 5 = h.val / 5 := by
+        have hg : g.val / 5 < 4 := by omega0
+        have hh : h.val / 5 < 4 := by omega0
+        generalize g.val / 5 = b1 at hg hBPow ⊢
+        generalize h.val / 5 = b2 at hh hBPow ⊢
+        match b1 with
+        | 0 => match b2 with | 0 => rfl | 1 => cases hBPow | 2 => cases hBPow | 3 => cases hBPow | _ + 4 => omega0
+        | 1 => match b2 with | 0 => cases hBPow | 1 => rfl | 2 => cases hBPow | 3 => cases hBPow | _ + 4 => omega0
+        | 2 => match b2 with | 0 => cases hBPow | 1 => cases hBPow | 2 => rfl | 3 => cases hBPow | _ + 4 => omega0
+        | 3 => match b2 with | 0 => cases hBPow | 1 => cases hBPow | 2 => cases hBPow | 3 => rfl | _ + 4 => omega0
+        | _ + 4 => omega0
+      have hCZ := charZero_finFieldExt charZero_rational quinticField
+      have hAlphaNz : quinticAlpha ≠ 0 := by
+        intro h0
+        have h20 := quinticAlpha_pow5; rw [h0] at h20
+        exact hCZ 2 (by decide) (by
+          calc (2 : AlgElem quinticField.toFinAlgebra) = 0 ^ 5 := h20.symm
+          _ = 0 := by ring1)
+      have hPowEq : quinticZeta ^ (g.val % 5) = quinticZeta ^ (h.val % 5) := by
+        calc quinticZeta ^ (g.val % 5) = (quinticZeta ^ (g.val % 5) * quinticAlpha) * quinticAlpha⁻¹ := by
+              rw [mul_assoc, ExplicitField.mul_inv_cancel _ hAlphaNz, mul_one]
+        _ = (quinticZeta ^ (h.val % 5) * quinticAlpha) * quinticAlpha⁻¹ := by rw [hOnA]
+        _ = quinticZeta ^ (h.val % 5) := by rw [mul_assoc, ExplicitField.mul_inv_cancel _ hAlphaNz, mul_one]
+      have hA : g.val % 5 = h.val % 5 := hZInj (Nat.mod_lt _ (by decide)) (Nat.mod_lt _ (by decide)) hPowEq
+      exact Fin.ext (by omega0)
+  }
 
 private theorem quinticAutoGroup_isGalois : quinticAutoGroup.IsGalois :=
   AutoGroup.isGalois_of_order_eq charZero_rational quinticAutoGroup (by

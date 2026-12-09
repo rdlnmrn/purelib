@@ -36,6 +36,81 @@ variable {polynomial : Coefficients} {count : Nat}
     {patch : ContinuedNeighborhood polynomial count} {point : Canonical}
 
 set_option genInjectivity false in
+/-- Value-ceiling and odd-power scale equalities for `PrimitiveScales`. -/
+structure PrimitiveScalesLaws (sample : Point patch point) (inverseNorm : Fraction.Rational)
+    (lowerInverse valueCeiling inverseScale cubeScale fifthScale : Fraction.Rational) : Prop where
+  /-- The cached reciprocal uses the original retained floor. -/
+  lowerInverse_eq : lowerInverse = patch.rootLower⁻¹
+  /-- The value ceiling uses the original inverse-error scale and root floor. -/
+  valueCeiling_eq : valueCeiling = 2 * (patch.inverseErrorScale + lowerInverse)
+  /-- The inverse scale charges both original inverse error and actual root square residual. -/
+  inverseScale_eq : inverseScale = 2 * (patch.inverseErrorScale +
+    lowerInverse * ((1 / 4096) * sample.parameterNorm) * inverseNorm)
+  /-- The cubic scale uses the same inverse and initial residual ceilings. -/
+  cubeScale_eq : cubeScale = 2 * (inverseScale + valueCeiling * patch.base.model.bound) * inverseNorm
+  /-- The fifth scale retains both contributions of the original residual polynomial. -/
+  fifthScale_eq : fifthScale =
+    2 * (inverseScale + valueCeiling * ((8 + 2 * patch.base.model.bound) * patch.base.model.bound)) * inverseNorm ^ 2
+
+set_option genInjectivity false in
+/-- Cached uniform value ceiling and odd-power geometric error scales at one continued point.
+
+All ceilings consume the original root floor, initial model residual and
+inverse-error scale together with the retained parameter-reciprocal norm. -/
+structure PrimitiveScales (sample : Point patch point) (inverseNorm : Fraction.Rational) where
+  /-- The cached reciprocal of the source's original positive root-norm floor. -/
+  lowerInverse : Fraction.Rational
+  /-- The cached uniform ceiling for the same inverse-model value. -/
+  valueCeiling : Fraction.Rational
+  /-- The cached geometric scale for the divided-generator inverse reading. -/
+  inverseScale : Fraction.Rational
+  /-- The cached geometric scale for the same retained cubic inverse-model reading. -/
+  cubeScale : Fraction.Rational
+  /-- The cached geometric scale for the same retained fifth-power reading. -/
+  fifthScale : Fraction.Rational
+  /-- The defining equalities for the cached reciprocal, value ceiling and odd-power scales. -/
+  laws : PrimitiveScalesLaws sample inverseNorm lowerInverse valueCeiling inverseScale cubeScale fifthScale
+
+constructive_injectivity PrimitiveScales
+
+namespace PrimitiveScales
+
+/-- The cached reciprocal uses the original retained floor. -/
+theorem lowerInverse_eq {sample : Point patch point} {inverseNorm : Fraction.Rational}
+    (scales : PrimitiveScales sample inverseNorm) :
+    scales.lowerInverse = patch.rootLower⁻¹ :=
+  scales.laws.lowerInverse_eq
+
+/-- The value ceiling uses the original inverse-error scale and root floor. -/
+theorem valueCeiling_eq {sample : Point patch point} {inverseNorm : Fraction.Rational}
+    (scales : PrimitiveScales sample inverseNorm) :
+    scales.valueCeiling = 2 * (patch.inverseErrorScale + scales.lowerInverse) :=
+  scales.laws.valueCeiling_eq
+
+/-- The inverse scale charges both original inverse error and actual root square residual. -/
+theorem inverseScale_eq {sample : Point patch point} {inverseNorm : Fraction.Rational}
+    (scales : PrimitiveScales sample inverseNorm) :
+    scales.inverseScale = 2 * (patch.inverseErrorScale +
+      scales.lowerInverse * ((1 / 4096) * sample.parameterNorm) * inverseNorm) :=
+  scales.laws.inverseScale_eq
+
+/-- The cubic scale uses the same inverse and initial residual ceilings. -/
+theorem cubeScale_eq {sample : Point patch point} {inverseNorm : Fraction.Rational}
+    (scales : PrimitiveScales sample inverseNorm) :
+    scales.cubeScale = 2 * (scales.inverseScale + scales.valueCeiling * patch.base.model.bound) * inverseNorm :=
+  scales.laws.cubeScale_eq
+
+/-- The fifth scale retains both contributions of the original residual polynomial. -/
+theorem fifthScale_eq {sample : Point patch point} {inverseNorm : Fraction.Rational}
+    (scales : PrimitiveScales sample inverseNorm) :
+    scales.fifthScale =
+      2 * (scales.inverseScale + scales.valueCeiling * ((8 + 2 * patch.base.model.bound) * patch.base.model.bound)) *
+        inverseNorm ^ 2 :=
+  scales.laws.fifthScale_eq
+
+end PrimitiveScales
+
+set_option genInjectivity false in
 /-- Cached exact scalar factors and uniform odd-reading scales at one original continued point.
 
 The parameter reciprocal retains the source polynomial and point. All
@@ -46,10 +121,6 @@ structure PrimitiveBounds (sample : Point patch point) where
   owner : Point patch point
   /-- The retained owner is the original input. -/
   owner_eq : owner = sample
-  /-- The cached reciprocal of the source's original positive root-norm floor. -/
-  lowerInverse : Fraction.Rational
-  /-- The cached reciprocal uses the original retained floor. -/
-  lowerInverse_eq : lowerInverse = patch.rootLower⁻¹
   /-- The cached reciprocal of the exact original point parameter. -/
   parameterInverse : Canonical
   /-- The parameter inverse belongs to the original polynomial and original coordinate. -/
@@ -58,24 +129,8 @@ structure PrimitiveBounds (sample : Point patch point) where
   inverseNorm : Fraction.Rational
   /-- The cached norm reads the retained actual parameter inverse. -/
   inverseNorm_eq : inverseNorm = Norm.Basic.normSq parameterInverse
-  /-- The cached uniform ceiling for the same inverse-model value. -/
-  valueCeiling : Fraction.Rational
-  /-- The value ceiling uses the original inverse-error scale and root floor. -/
-  valueCeiling_eq : valueCeiling = 2 * (patch.inverseErrorScale + lowerInverse)
-  /-- The cached geometric scale for the divided-generator inverse reading. -/
-  inverseScale : Fraction.Rational
-  /-- The inverse scale charges both original inverse error and actual root square residual. -/
-  inverseScale_eq : inverseScale = 2 * (patch.inverseErrorScale +
-    lowerInverse * ((1 / 4096) * sample.parameterNorm) * inverseNorm)
-  /-- The cached geometric scale for the same retained cubic inverse-model reading. -/
-  cubeScale : Fraction.Rational
-  /-- The cubic scale uses the same inverse and initial residual ceilings. -/
-  cubeScale_eq : cubeScale = 2 * (inverseScale + valueCeiling * patch.base.model.bound) * inverseNorm
-  /-- The cached geometric scale for the same retained fifth-power reading. -/
-  fifthScale : Fraction.Rational
-  /-- The fifth scale retains both contributions of the original residual polynomial. -/
-  fifthScale_eq : fifthScale =
-    2 * (inverseScale + valueCeiling * ((8 + 2 * patch.base.model.bound) * patch.base.model.bound)) * inverseNorm ^ 2
+  /-- The cached uniform value ceiling and odd-power geometric error scales. -/
+  scales : PrimitiveScales sample inverseNorm
 
 constructive_injectivity PrimitiveBounds
 
@@ -90,16 +145,17 @@ constructive_injectivity PrimitiveBounds
   let cubeScale := 2 * (inverseScale + valueCeiling * patch.base.model.bound) * inverseNorm
   let fifthScale :=
     2 * (inverseScale + valueCeiling * ((8 + 2 * patch.base.model.bound) * patch.base.model.bound)) * inverseNorm ^ 2
-  ⟨sample, rfl, lowerInverse, rfl, parameterInverse, rfl, inverseNorm, rfl, valueCeiling, rfl,
-    inverseScale, rfl, cubeScale, rfl, fifthScale, rfl⟩
+  let scales : PrimitiveScales sample inverseNorm :=
+    ⟨lowerInverse, valueCeiling, inverseScale, cubeScale, fifthScale, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
+  ⟨sample, rfl, parameterInverse, rfl, inverseNorm, rfl, scales⟩
 
 namespace PrimitiveBounds
 
 variable {sample : Point patch point}
 
 /-- The retained reciprocal of the original positive root floor is nonnegative. -/
-theorem lowerInverse_nonnegative (bounds : PrimitiveBounds sample) : 0 ≤ bounds.lowerInverse := by
-  rewrite [bounds.lowerInverse_eq]
+theorem lowerInverse_nonnegative (bounds : PrimitiveBounds sample) : 0 ≤ bounds.scales.lowerInverse := by
+  rewrite [bounds.scales.lowerInverse_eq]
   exact (Fraction.Order.Field.inv_pos_direct patch.rootLower_positive).le
 
 /-- The retained squared norm of the actual source parameter inverse is nonnegative. -/
@@ -108,14 +164,14 @@ theorem inverseNorm_nonnegative (bounds : PrimitiveBounds sample) : 0 ≤ bounds
   exact Norm.Basic.normSq_nonneg _
 
 /-- The retained uniform inverse-model value ceiling is nonnegative. -/
-theorem valueCeiling_nonnegative (bounds : PrimitiveBounds sample) : 0 ≤ bounds.valueCeiling := by
-  rewrite [bounds.valueCeiling_eq]
+theorem valueCeiling_nonnegative (bounds : PrimitiveBounds sample) : 0 ≤ bounds.scales.valueCeiling := by
+  rewrite [bounds.scales.valueCeiling_eq]
   exact Order.Arithmetic.mul_nonneg_direct (by decide)
     (add_nonneg patch.inverseErrorScale_positive.le bounds.lowerInverse_nonnegative)
 
 /-- The retained inverse-reading scale charges nonnegative original source quantities. -/
-theorem inverseScale_nonnegative (bounds : PrimitiveBounds sample) : 0 ≤ bounds.inverseScale := by
-  rewrite [bounds.inverseScale_eq]
+theorem inverseScale_nonnegative (bounds : PrimitiveBounds sample) : 0 ≤ bounds.scales.inverseScale := by
+  rewrite [bounds.scales.inverseScale_eq]
   exact Order.Arithmetic.mul_nonneg_direct (by decide)
     (add_nonneg patch.inverseErrorScale_positive.le
       (Order.Arithmetic.mul_nonneg_direct
@@ -124,8 +180,8 @@ theorem inverseScale_nonnegative (bounds : PrimitiveBounds sample) : 0 ≤ bound
         bounds.inverseNorm_nonnegative))
 
 /-- The retained cubic-reading scale is nonnegative. -/
-theorem cubeScale_nonnegative (bounds : PrimitiveBounds sample) : 0 ≤ bounds.cubeScale := by
-  rewrite [bounds.cubeScale_eq]
+theorem cubeScale_nonnegative (bounds : PrimitiveBounds sample) : 0 ≤ bounds.scales.cubeScale := by
+  rewrite [bounds.scales.cubeScale_eq]
   exact Order.Arithmetic.mul_nonneg_direct
     (Order.Arithmetic.mul_nonneg_direct (by decide)
       (add_nonneg bounds.inverseScale_nonnegative
@@ -134,8 +190,8 @@ theorem cubeScale_nonnegative (bounds : PrimitiveBounds sample) : 0 ≤ bounds.c
     bounds.inverseNorm_nonnegative
 
 /-- The retained fifth-power reading scale is nonnegative. -/
-theorem fifthScale_nonnegative (bounds : PrimitiveBounds sample) : 0 ≤ bounds.fifthScale := by
-  rewrite [bounds.fifthScale_eq]
+theorem fifthScale_nonnegative (bounds : PrimitiveBounds sample) : 0 ≤ bounds.scales.fifthScale := by
+  rewrite [bounds.scales.fifthScale_eq]
   exact Order.Arithmetic.mul_nonneg_direct
     (Order.Arithmetic.mul_nonneg_direct (by decide)
       (add_nonneg bounds.inverseScale_nonnegative
@@ -157,12 +213,12 @@ variable {sample : Point patch point} {depth : Nat} {model : Model polynomial pa
 theorem generator_error_le_scale (reading : PrimitiveReading sample depth model powers)
     (bounds : PrimitiveBounds sample) (inside : patch.box.Contains point) :
     Norm.Basic.normSq (reading.inverse - reading.root * bounds.parameterInverse) ≤
-      quarterRadius bounds.inverseScale depth := by
+      quarterRadius bounds.scales.inverseScale depth := by
   rewrite [bounds.parameterInverse_eq]
   have estimate := reading.generator_error_le inside
-  have scalar : reading.generatorBound = quarterRadius bounds.inverseScale depth := by
-    rewrite [generatorBound, quarterRadius_eq_mul_pow, bounds.inverseScale_eq,
-      bounds.lowerInverse_eq, bounds.inverseNorm_eq, bounds.parameterInverse_eq, relativeRootError,
+  have scalar : reading.generatorBound = quarterRadius bounds.scales.inverseScale depth := by
+    rewrite [generatorBound, quarterRadius_eq_mul_pow, bounds.scales.inverseScale_eq,
+      bounds.scales.lowerInverse_eq, bounds.inverseNorm_eq, bounds.parameterInverse_eq, relativeRootError,
       quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow]
     ring1
   exact estimate.trans_eq scalar
@@ -200,18 +256,18 @@ theorem cube_difference (reading : PrimitiveReading sample depth model powers) (
 theorem cube_error_le_scale (reading : PrimitiveReading sample depth model powers)
     (bounds : PrimitiveBounds sample) (inside : patch.box.Contains point) :
     Norm.Basic.normSq (reading.cube - reading.root * bounds.parameterInverse ^ 2) ≤
-      quarterRadius bounds.cubeScale depth := by
+      quarterRadius bounds.scales.cubeScale depth := by
   have inverseBound := reading.generator_error_le_scale bounds inside
   have valueBound := reading.inverse_norm_le inside
-  rewrite [← bounds.lowerInverse_eq, ← bounds.valueCeiling_eq] at valueBound
+  rewrite [← bounds.scales.lowerInverse_eq, ← bounds.scales.valueCeiling_eq] at valueBound
   have residualBound := reading.residual_le inside
   have first : Norm.Basic.normSq
       ((reading.inverse - reading.root * bounds.parameterInverse) * bounds.parameterInverse) ≤
-      quarterRadius bounds.inverseScale depth * bounds.inverseNorm := by
+      quarterRadius bounds.scales.inverseScale depth * bounds.inverseNorm := by
     rewrite [Norm.Basic.normSq_mul, ← bounds.inverseNorm_eq]
     exact Order.Arithmetic.mul_le_mul_of_nonneg_right_direct inverseBound bounds.inverseNorm_nonnegative
   have second : Norm.Basic.normSq (reading.inverse * reading.residual * bounds.parameterInverse) ≤
-      bounds.valueCeiling * quarterRadius patch.base.model.bound depth * bounds.inverseNorm := by
+      bounds.scales.valueCeiling * quarterRadius patch.base.model.bound depth * bounds.inverseNorm := by
     rewrite [Norm.Basic.normSq_mul, Norm.Basic.normSq_mul, ← bounds.inverseNorm_eq]
     exact Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
       (Order.Arithmetic.mul_le_mul_direct valueBound residualBound
@@ -221,7 +277,7 @@ theorem cube_error_le_scale (reading : PrimitiveReading sample depth model power
     (Order.Arithmetic.mul_le_mul_of_nonneg_left_direct (add_le_add first second) (by decide))
   exact estimate.trans_eq (by
     rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow,
-      quarterRadius_eq_mul_pow, bounds.cubeScale_eq]
+      quarterRadius_eq_mul_pow, bounds.scales.cubeScale_eq]
     ring1)
 
 /-- The actual fifth-power discrepancy retains both the linear and squared source residual contributions. -/
@@ -260,23 +316,23 @@ theorem double_residual_error_le (reading : PrimitiveReading sample depth model 
 theorem fifth_error_le_scale (reading : PrimitiveReading sample depth model powers)
     (bounds : PrimitiveBounds sample) (inside : patch.box.Contains point) :
     Norm.Basic.normSq (reading.fifth - reading.root * bounds.parameterInverse ^ 3) ≤
-      quarterRadius bounds.fifthScale depth := by
+      quarterRadius bounds.scales.fifthScale depth := by
   have inverseBound := reading.generator_error_le_scale bounds inside
   have valueBound := reading.inverse_norm_le inside
-  rewrite [← bounds.lowerInverse_eq, ← bounds.valueCeiling_eq] at valueBound
+  rewrite [← bounds.scales.lowerInverse_eq, ← bounds.scales.valueCeiling_eq] at valueBound
   have residualBound := reading.double_residual_error_le inside
   have squareNorm : Norm.Basic.normSq (bounds.parameterInverse ^ 2) = bounds.inverseNorm ^ 2 := by
     rewrite [Power.normSq_pow, bounds.inverseNorm_eq]
     rfl
   have first : Norm.Basic.normSq
       ((reading.inverse - reading.root * bounds.parameterInverse) * bounds.parameterInverse ^ 2) ≤
-      quarterRadius bounds.inverseScale depth * bounds.inverseNorm ^ 2 := by
+      quarterRadius bounds.scales.inverseScale depth * bounds.inverseNorm ^ 2 := by
     rewrite [Norm.Basic.normSq_mul, squareNorm]
     exact Order.Arithmetic.mul_le_mul_of_nonneg_right_direct inverseBound
       (Order.Arithmetic.sq_nonneg_direct _)
   have second : Norm.Basic.normSq
       (reading.inverse * (2 * reading.residual - reading.residual ^ 2) * bounds.parameterInverse ^ 2) ≤
-      bounds.valueCeiling * ((8 + 2 * patch.base.model.bound) *
+      bounds.scales.valueCeiling * ((8 + 2 * patch.base.model.bound) *
         quarterRadius patch.base.model.bound depth) * bounds.inverseNorm ^ 2 := by
     rewrite [Norm.Basic.normSq_mul, Norm.Basic.normSq_mul, squareNorm]
     exact Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
@@ -288,7 +344,7 @@ theorem fifth_error_le_scale (reading : PrimitiveReading sample depth model powe
     (Order.Arithmetic.mul_le_mul_of_nonneg_left_direct (add_le_add first second) (by decide))
   exact estimate.trans_eq (by
     rewrite [quarterRadius_eq_mul_pow, quarterRadius_eq_mul_pow,
-      quarterRadius_eq_mul_pow, bounds.fifthScale_eq]
+      quarterRadius_eq_mul_pow, bounds.scales.fifthScale_eq]
     ring1)
 
 end PrimitiveReading

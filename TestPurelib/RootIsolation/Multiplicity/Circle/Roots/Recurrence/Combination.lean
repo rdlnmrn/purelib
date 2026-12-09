@@ -50,13 +50,13 @@ private def check {source opposite : CoefficientPolynomial} {input : PositiveSid
   have _ := request.restore
   have _ := observation.restore
   have _ := request.schedule.tolerance_positive
-  unless decide (0 < request.schedule.tolerance) && decide (0 < request.schedule.modeTarget) &&
+  unless decide (0 < request.schedule.errors.tolerance) && decide (0 < request.schedule.window.modeTarget) &&
       observation.reading.gain == ledger.parameters.finalGain &&
-      decide (observation.reading.error < request.schedule.tolerance) do
+      decide (observation.reading.error < request.schedule.errors.tolerance) do
     throw (IO.userError "the synchronized original request lost its positive common payment")
   for column in List.ofFn (fun column : Fin ledger.owners.selection.word.length => column) do
     have _ := request.schedule.threshold_le_start column
-    unless (request.schedule.thresholds.get column).index ≤ request.schedule.start do
+    unless (request.schedule.window.thresholds.get column).index ≤ request.schedule.window.start do
       throw (IO.userError "the retained common start failed to synchronize an original threshold")
   for offset in List.ofFn (fun offset : Fin 4 => offset) do
     have _ := observation.window_lt offset
@@ -67,11 +67,11 @@ private def check {source opposite : CoefficientPolynomial} {input : PositiveSid
     let independent := Purelib.Algebra.FiniteSum.Fin.sumFin (fun column =>
       coefficients column * Polynomial.Recurrence.Mode.entry
         (ledger.prepared.bank.block (Selected.original ledger.owners.selection column)).point
-        (request.orders.orders column) (request.schedule.start + offset.val))
+        (request.orders.orders column) (request.schedule.window.start + offset.val))
     unless decide (observation.reading.read independent = actual) do
       throw (IO.userError "the actual weighted combination changed an original root, order, coefficient or index")
   System.IO.println s!"Synchronized original combination: rows{rows}, columns{ledger.owners.selection.word.length}, \
-    common-start{request.schedule.start}, window4; paid actual same-model formal sums."
+    common-start{request.schedule.window.start}, window4; paid actual same-model formal sums."
 
 /-- Dispatch the same complete original source inventory without supplying selected roots or final inequalities. -/
 private def positive {source : CoefficientPolynomial} {clearance : Certificate source}

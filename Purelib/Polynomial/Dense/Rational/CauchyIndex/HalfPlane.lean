@@ -2,7 +2,7 @@ module
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Data.Rat.Geometric.Depth
-public import Purelib.Data.Rat.Grid.CentralThird
+import Purelib.Data.Rat.Grid.CentralThird
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic

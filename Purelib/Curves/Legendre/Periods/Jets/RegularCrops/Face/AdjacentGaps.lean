@@ -77,7 +77,7 @@ def adjacentGap {sourceName finishName : Named} {start finish : LiftedPoint 2}
       (geometry := geometry) (roots := roots)) :=
   selectedGap kept budgets bank views
     (banked.last ⟨position.val, Nat.lt_of_lt_of_le position.isLt (Nat.sub_le _ _)⟩).selected
-    (banked.first ⟨position.val + 1, Nat.add_lt_of_lt_sub position.isLt⟩).selected step.2.1.val
+    (banked.first ⟨position.val + 1, Nat.add_lt_of_lt_sub position.isLt⟩).selected step.joined
 
 end FaceBank
 end
@@ -124,7 +124,7 @@ theorem adjacentGap_value
         (banked.last ⟨position.val, Nat.lt_of_lt_of_le position.isLt (Nat.sub_le _ _)⟩).selected).2.values 1 -
       (selectedReadings kept budgets bank views _
         (banked.first ⟨position.val + 1, Nat.add_lt_of_lt_sub position.isLt⟩).selected).2.values 0 :=
-  selectedGap_value kept budgets bank views _ _ step.2.1.val
+  selectedGap_value kept budgets bank views _ _ step.joined
 
 /-- An adjacent gap reads the original indexed outgoing and incoming endpoints.
 
@@ -169,7 +169,7 @@ theorem adjacent_indexed_value
         (banked.first ⟨position.val + 1, Nat.add_lt_of_lt_sub position.isLt⟩).selected.position).values 0 :=
   selectedGap_indexed_value kept budgets bank views
     (banked.last ⟨position.val, Nat.lt_of_lt_of_le position.isLt (Nat.sub_le _ _)⟩).selected
-    (banked.first ⟨position.val + 1, Nat.add_lt_of_lt_sub position.isLt⟩).selected step.2.1.val
+    (banked.first ⟨position.val + 1, Nat.add_lt_of_lt_sub position.isLt⟩).selected step.joined
 
 end FaceBank
 end Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents.Trace.Physical.Spine.Sources.RegularCrops

@@ -95,7 +95,7 @@ open Purelib.Approximation.Gaussian.Name
 open Purelib.LinearAlgebra.Matrix
 open Purelib.LinearAlgebra.Matrix.Integral
 open Purelib.LinearAlgebra.Matrix.Basic (IntegralMatrix)
-open Purelib.Riemann.Integration.LegendreModularMonodromy (fractionalLinear)
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic (fractionalLinear)
 
 /-- The original complete fold transition, used as a regression reference for the selected transition. -/
 private def originalStep (tau :
@@ -187,12 +187,12 @@ theorem combined_transition_ready (tau : Coherent.CoherentNamed) (matrix : Integ
     (tail : FoldPreparations (Fold.Step.tailInput tau matrix head) remaining)
     (search : Cached.CachedSearch tau (Word.matrixProduct (matrix :: remaining)))
     (preparation : Fold.Step.HeadPreparation tau
-      (Fold.Step.inspectCombined tau matrix remaining head tail search).1.val.matrix)
-    (ready : (Fold.Step.inspectCombined tau matrix remaining head tail search).2.1.val = .ready preparation) :
-    (Fold.Step.inspectCombined tau matrix remaining head tail search).2.2.val =
+      (Fold.Step.inspectCombined tau matrix remaining head tail search).actual.matrix)
+    (ready : (Fold.Step.inspectCombined tau matrix remaining head tail search).result = .ready preparation) :
+    (Fold.Step.inspectCombined tau matrix remaining head tail search).next =
       .ready ⟨head, tail, Cached.cachedPreparation
-        (Fold.Step.inspectCombined tau matrix remaining head tail search).1.val preparation⟩ := by
-  rw [(Fold.Step.inspectCombined tau matrix remaining head tail search).2.2.property, ready]
+        (Fold.Step.inspectCombined tau matrix remaining head tail search).actual preparation⟩ := by
+  rw [(Fold.Step.inspectCombined tau matrix remaining head tail search).next_eq, ready]
   rfl
 
 /-- A progressed combined observation uses its actual next search in the resulting cursor. -/
@@ -200,14 +200,14 @@ theorem combined_transition_progressed (tau : Coherent.CoherentNamed) (matrix : 
     (remaining : List IntegralMatrix) (head : Fold.Step.HeadPreparation tau matrix)
     (tail : FoldPreparations (Fold.Step.tailInput tau matrix head) remaining)
     (search : Cached.CachedSearch tau (Word.matrixProduct (matrix :: remaining)))
-    (next : Acquisition.State (Fold.Step.inspectCombined tau matrix remaining head tail search).1.val.matrix tau)
+    (next : Acquisition.State (Fold.Step.inspectCombined tau matrix remaining head tail search).actual.matrix tau)
     (progress : Coherent.Refinement.State.Progress
-      (Fold.Step.inspectCombined tau matrix remaining head tail search).1.val.search next)
-    (observed : (Fold.Step.inspectCombined tau matrix remaining head tail search).2.1.val = .progressed next progress) :
-    (Fold.Step.inspectCombined tau matrix remaining head tail search).2.2.val =
+      (Fold.Step.inspectCombined tau matrix remaining head tail search).actual.search next)
+    (observed : (Fold.Step.inspectCombined tau matrix remaining head tail search).result = .progressed next progress) :
+    (Fold.Step.inspectCombined tau matrix remaining head tail search).next =
       .combined ⟨head, tail,
-        { (Fold.Step.inspectCombined tau matrix remaining head tail search).1.val with search := next }⟩ := by
-  rw [(Fold.Step.inspectCombined tau matrix remaining head tail search).2.2.property, observed]
+        { (Fold.Step.inspectCombined tau matrix remaining head tail search).actual with search := next }⟩ := by
+  rw [(Fold.Step.inspectCombined tau matrix remaining head tail search).next_eq, observed]
   rfl
 end FoldStep
 

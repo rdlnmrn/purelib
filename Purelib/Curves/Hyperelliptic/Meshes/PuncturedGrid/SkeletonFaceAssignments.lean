@@ -9,7 +9,7 @@ import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
 import Purelib.Data.List.Permutation
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Riemann.Integration.PuncturedVertexStars
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
+public import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.GridLiftedDualSteps
 import Purelib.Riemann.Meshes.GridLiftedMesh
 import Purelib.Riemann.Meshes.PuncturedEdgeFaces

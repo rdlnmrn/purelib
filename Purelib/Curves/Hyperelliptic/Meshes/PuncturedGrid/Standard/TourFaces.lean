@@ -582,36 +582,80 @@ public theorem frameNames_eq {first last : Canonical} (frames :
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces.StandardTours in
 set_option genInjectivity false in
+/-- Grid-vertex containment, cached split walk and face assignments for one retained tour of `Pair`. -/
+structure PairTour (lifted : LiftedPuncturedGrid base) (tour : ClosedBoundaryDoublePath curve) where
+  /-- Every actual vertex of the retained tour lies in the framed grid. -/
+  onGrid : ContainsTourVertices base.bank.grid tour
+  /-- The cached split tour on the actual retained grid. -/
+  walk : Walks.Walk base.bank.grid tour.joined.data.leftState.box.anchor tour.joined.data.leftState.box.anchor
+  /-- The walk is exactly the split of its retained original source tour. -/
+  walk_eq : walk = Grid.splitTour base.bank.grid tour onGrid
+  /-- The actual retained walk face assignments and original incoming owner. -/
+  faces : OwnerWalkFaces lifted.mesh walk tour.joined.data.forwardOwner
+
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces.StandardTours in
+set_option genInjectivity false in
 /-- One retained source pair, both split walks, and their actual face assignments. Reading A and B never prepares their
 source tours again. -/
 structure Pair (lifted : LiftedPuncturedGrid base) (index : Fin genus) where
-  /-- The cached original owner-closed A/B source-tour pair. -/ source : OwnerClosedCyclePair
-    curve
-  /-- The retained source is exactly the canonical pair for this original curve, branch data and index. -/ source_eq :
-    source = OwnerClosedCyclePair.ofData curve branches index
-  /-- Every actual vertex of the retained A tour lies in the framed grid. -/ aOnGrid : ContainsTourVertices
-    base.bank.grid source.aTour
-  /-- Every actual vertex of the retained B tour lies in the framed grid. -/ bOnGrid : ContainsTourVertices
-    base.bank.grid source.bTour
-  /-- The cached split A tour on the actual retained grid. -/ aWalk : Walks.Walk base.bank.grid
-    source.aTour.joined.data.leftState.box.anchor source.aTour.joined.data.leftState.box.anchor
-  /-- The cached split B tour on the actual retained grid. -/ bWalk : Walks.Walk base.bank.grid
-    source.bTour.joined.data.leftState.box.anchor source.bTour.joined.data.leftState.box.anchor
-  /-- The A walk is exactly the split of its retained original source tour. -/ aWalk_eq : aWalk = Grid.splitTour
-    base.bank.grid source.aTour aOnGrid
-  /-- The B walk is exactly the split of its retained original source tour. -/ bWalk_eq : bWalk = Grid.splitTour
-    base.bank.grid source.bTour bOnGrid
-  /-- The actual retained A-walk face assignments and original incoming owner. -/ aFaces : OwnerWalkFaces lifted.mesh
-    aWalk source.aTour.joined.data.forwardOwner
-  /-- The actual retained B-walk face assignments and original incoming owner. -/ bFaces : OwnerWalkFaces lifted.mesh
-    bWalk source.bTour.joined.data.forwardOwner
-  /-- Both retained tours use the same materialized starting-sheet selection. -/ sheets_eq : aFaces.sheet = bFaces.sheet
+  /-- The cached original owner-closed A/B source-tour pair. -/
+  source : OwnerClosedCyclePair curve
+  /-- The retained source is exactly the canonical pair for this original curve, branch data and index. -/
+  source_eq : source = OwnerClosedCyclePair.ofData curve branches index
+  /-- Retained grid-containment, split walk and face assignments for the A tour. -/
+  a : PairTour lifted source.aTour
+  /-- Retained grid-containment, split walk and face assignments for the B tour. -/
+  b : PairTour lifted source.bTour
+  /-- Both retained tours use the same materialized starting-sheet selection. -/
+  sheets_eq : a.faces.sheet = b.faces.sheet
 
 constructive_injectivity Pair
 
 namespace Pair
 
 variable {lifted : LiftedPuncturedGrid base} {index : Fin genus}
+
+/-- Every actual vertex of the retained A tour lies in the framed grid. -/
+theorem aOnGrid (pair : Pair lifted index) :
+    ContainsTourVertices base.bank.grid pair.source.aTour :=
+  pair.a.onGrid
+
+/-- Every actual vertex of the retained B tour lies in the framed grid. -/
+theorem bOnGrid (pair : Pair lifted index) :
+    ContainsTourVertices base.bank.grid pair.source.bTour :=
+  pair.b.onGrid
+
+/-- The cached split A tour on the actual retained grid. -/
+abbrev aWalk (pair : Pair lifted index) :
+    Walks.Walk base.bank.grid pair.source.aTour.joined.data.leftState.box.anchor
+      pair.source.aTour.joined.data.leftState.box.anchor :=
+  pair.a.walk
+
+/-- The cached split B tour on the actual retained grid. -/
+abbrev bWalk (pair : Pair lifted index) :
+    Walks.Walk base.bank.grid pair.source.bTour.joined.data.leftState.box.anchor
+      pair.source.bTour.joined.data.leftState.box.anchor :=
+  pair.b.walk
+
+/-- The A walk is exactly the split of its retained original source tour. -/
+theorem aWalk_eq (pair : Pair lifted index) :
+    pair.aWalk = Grid.splitTour base.bank.grid pair.source.aTour pair.aOnGrid :=
+  pair.a.walk_eq
+
+/-- The B walk is exactly the split of its retained original source tour. -/
+theorem bWalk_eq (pair : Pair lifted index) :
+    pair.bWalk = Grid.splitTour base.bank.grid pair.source.bTour pair.bOnGrid :=
+  pair.b.walk_eq
+
+/-- The actual retained A-walk face assignments and original incoming owner. -/
+abbrev aFaces (pair : Pair lifted index) :
+    OwnerWalkFaces lifted.mesh pair.aWalk pair.source.aTour.joined.data.forwardOwner :=
+  pair.a.faces
+
+/-- The actual retained B-walk face assignments and original incoming owner. -/
+abbrev bFaces (pair : Pair lifted index) :
+    OwnerWalkFaces lifted.mesh pair.bWalk pair.source.bTour.joined.data.forwardOwner :=
+  pair.b.faces
 
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Standard.TourFaces.StandardTours in
 /-- Reuse a supplied canonical source cache. Classification is performed once for the common starting root; B consumes
@@ -638,7 +682,12 @@ def ofSource (lifted : LiftedPuncturedGrid base) (index : Fin genus) (source :
       source.base_eq aFaces.first bFirst aFaces.sheet]
     exact aFaces.aligned
   let bFaces := OwnerWalkFaces.ofSheet lifted.mesh bWalk bFirst aFaces.sheet bAligned
-  exact ⟨source, sourceEq, aOnGrid, bOnGrid, aWalk, bWalk, rfl, rfl, aFaces, bFaces, rfl⟩
+  let aPair : PairTour lifted source.aTour := ⟨aOnGrid, aWalk, rfl, aFaces⟩
+  let bPair : PairTour lifted source.bTour := ⟨bOnGrid, bWalk, rfl, bFaces⟩
+  have aSheet : aPair.faces.sheet = aFaces.sheet := rfl
+  have bSheet : bPair.faces.sheet = bFaces.sheet := rfl
+  have sameSheet : aFaces.sheet = bFaces.sheet := rfl
+  exact ⟨source, sourceEq, aPair, bPair, (aSheet.trans sameSheet).trans bSheet.symm⟩
 
 /-- Cache the canonical owner-closed A/B source pair and its actual grid walks and face assignments. -/
 def build (lifted : LiftedPuncturedGrid base) (index : Fin genus) :

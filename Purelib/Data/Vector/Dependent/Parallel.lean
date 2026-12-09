@@ -56,11 +56,12 @@ independently finish without starting nested parallel groups.
 public def ofFnParallelWith {size : Nat} {family : Fin size → Type u}
     (jobs : Nat) (evaluate : (index : Fin size) → family index) : DependentVector family := by
   let entries := parallelEntries jobs evaluate
+  let arr := entries.toArray
   have original := parallelEntries_eq jobs evaluate
-  have length : entries.length = size := (congrArg List.length original).trans OfFn.Basic.length_ofFn
+  have length : arr.size = size := (congrArg List.length original).trans OfFn.Basic.length_ofFn
   refine ofFn (fun index => ?_)
-  have bound : index.val < entries.length := length.symm ▸ index.isLt
-  exact unpack (entries[index.val]'bound) index
+  have bound : index.val < arr.size := length.symm ▸ index.isLt
+  exact unpack (arr[index.val]'bound) index
     (congrArg Sigma.fst (parallelEntries_get jobs evaluate index bound))
 
 /-- The whole joined dependent spine equals the original sequential materialization. -/
@@ -72,6 +73,12 @@ public theorem ofFnParallelWith_eq {size : Nat} {family : Fin size → Type u}
   intro index
   exact unpack_eq (parallelEntries_get jobs evaluate index _)
 
+/-- Reading one original entry of a bounded parallel dependent vector recovers its exact evaluation. -/
+public theorem ofFnParallelWith_get {size : Nat} {family : Fin size → Type u}
+    (jobs : Nat) (evaluate : (index : Fin size) → family index) (index : Fin size) :
+    (ofFnParallelWith jobs evaluate).get index = evaluate index := by
+  rw [ofFnParallelWith_eq, ofFn_get]
+
 /-- Materialize the original dependent vector using the default bound of sixteen independent jobs. -/
 public def ofFnParallel {size : Nat} {family : Fin size → Type u}
     (evaluate : (index : Fin size) → family index) : DependentVector family :=
@@ -81,5 +88,11 @@ public def ofFnParallel {size : Nat} {family : Fin size → Type u}
 public theorem ofFnParallel_eq {size : Nat} {family : Fin size → Type u}
     (evaluate : (index : Fin size) → family index) : ofFnParallel evaluate = ofFn evaluate :=
   ofFnParallelWith_eq 16 evaluate
+
+/-- Reading one original entry of the default parallel dependent vector recovers its exact evaluation. -/
+public theorem ofFnParallel_get {size : Nat} {family : Fin size → Type u}
+    (evaluate : (index : Fin size) → family index) (index : Fin size) :
+    (ofFnParallel evaluate).get index = evaluate index :=
+  ofFnParallelWith_get 16 evaluate index
 
 end Purelib.Data.Vector.DependentVector

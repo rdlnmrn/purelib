@@ -105,26 +105,41 @@ variable {genus count otherCount depth floor index : Nat} {curve : Hyperelliptic
     index)
 
 set_option genInjectivity false in
+/-- Scale, depth-threshold and geometric error laws for a radial fan request. -/
+structure FanRequestLaws (fanTarget : Coordinate) (minimum : Nat)
+    (firstBounds : EnergyBounds evaluated.samples.firstCap RootRadialGeometry.domain)
+    (otherBounds : EnergyBounds evaluated.samples.otherCap RootRadialGeometry.domain)
+    (scale : Coordinate) (radialDepth : Nat) (error : Coordinate) : Prop where
+  /-- The retained scale is the exact radial geometric factor times the original paired coefficient scale. -/
+  scale_eq : scale = 128^2 * 64 * ReciprocalCapBilinearBounds.bilinearScale firstBounds otherBounds
+  /-- The retained depth is at least the computed positive-target search threshold. -/
+  depth_ge : Search.firstQuarterBelow scale minimum fanTarget ≤ radialDepth
+  /-- The retained depth preserves the supplied minimum. -/
+  minimum_le : minimum ≤ radialDepth
+  /-- The error cache is the quarter-radius expression for the original scale and depth. -/
+  error_eq : error = quarterRadius scale radialDepth
+  /-- The cached common geometric fan error is strictly below the original positive target. -/
+  accurate : error < fanTarget
+
+set_option genInjectivity false in
 /-- One retained pair of coefficient bounds and a shared radial mesh paying the original chart-edge fan target.
 
 The computed geometric depth retains the supplied minimum and exact error scale for every actual edge. -/
 structure FanRequest (target : Coordinate) (minimum : Nat) where
-  /-- The cached first cap-polynomial energy bounds on the original radial domain. -/ firstBounds :
-    EnergyBounds evaluated.samples.firstCap RootRadialGeometry.domain
-  /-- The cached second cap-polynomial energy bounds on that same original radial domain. -/ otherBounds :
-    EnergyBounds evaluated.samples.otherCap RootRadialGeometry.domain
-  /-- The cached common paired fan error scale. -/ scale : Coordinate
-  /-- The retained scale is the exact radial geometric factor times the original paired coefficient scale. -/ scale_eq :
-    scale = 128^2 * 64 * ReciprocalCapBilinearBounds.bilinearScale firstBounds otherBounds
-  /-- The cached common radial subdivision depth. -/ depth : Nat
-  /-- The retained depth is at least the computed positive-target search threshold. -/ depth_ge :
-    Search.firstQuarterBelow scale minimum target ≤ depth
-  /-- The retained depth preserves the supplied minimum. -/ minimum_le : minimum ≤ depth
-  /-- The actual radial parameter mesh at that exact retained depth. -/ parameters : Parameters depth
-  /-- The cached geometric fan error at the retained depth. -/ error : Coordinate
-  /-- The error cache is the quarter-radius expression for the original scale and depth. -/ error_eq : error =
-    quarterRadius scale depth
-  /-- The cached common geometric fan error is strictly below the original positive target. -/ accurate : error < target
+  /-- The cached first cap-polynomial energy bounds on the original radial domain. -/
+  firstBounds : EnergyBounds evaluated.samples.firstCap RootRadialGeometry.domain
+  /-- The cached second cap-polynomial energy bounds on that same original radial domain. -/
+  otherBounds : EnergyBounds evaluated.samples.otherCap RootRadialGeometry.domain
+  /-- The cached common paired fan error scale. -/
+  scale : Coordinate
+  /-- The cached common radial subdivision depth. -/
+  depth : Nat
+  /-- The actual radial parameter mesh at that exact retained depth. -/
+  parameters : Parameters depth
+  /-- The cached geometric fan error at the retained depth. -/
+  error : Coordinate
+  /-- Scale, depth-threshold and geometric error laws for the fan request. -/
+  laws : FanRequestLaws evaluated target minimum firstBounds otherBounds scale depth error
 
 constructive_injectivity FanRequest
 
@@ -140,30 +155,76 @@ clearance is supplied by the caller. -/
   have nonnegative : 0 ≤ scale := Arithmetic.mul_nonneg_direct
     (Arithmetic.mul_nonneg_direct (Arithmetic.sq_nonneg_direct _) (by decide +kernel))
       (ReciprocalCapBilinearBounds.bilinearScale_nonnegative firstBounds otherBounds)
-  let depth := Search.firstQuarterBelow scale minimum target
-  exact ⟨firstBounds, otherBounds, scale, rfl, depth, Nat.le_refl _,
-    Search.firstQuarterBelow_ge scale minimum target, Parameters.build depth,
-    quarterRadius scale depth, rfl, Search.firstQuarterBelow_accurate scale nonnegative minimum target
-      positive⟩
+  let radialDepth := Search.firstQuarterBelow scale minimum target
+  exact
+    { firstBounds
+      otherBounds
+      scale
+      depth := radialDepth
+      parameters := Parameters.build radialDepth
+      error := quarterRadius scale radialDepth
+      laws := by
+        exact
+          { scale_eq := rfl
+            depth_ge := Nat.le_refl _
+            minimum_le := Search.firstQuarterBelow_ge scale minimum target
+            error_eq := rfl
+            accurate := Search.firstQuarterBelow_accurate scale nonnegative minimum target positive } }
 
 variable {evaluated} {fanTarget : Coordinate} {minimum : Nat}
+
+/-- The retained scale is the exact radial geometric factor times the original paired coefficient scale. -/
+theorem scale_eq (planned : FanRequest evaluated fanTarget minimum) :
+    planned.scale =
+      128^2 * 64 * ReciprocalCapBilinearBounds.bilinearScale planned.firstBounds planned.otherBounds :=
+  planned.laws.scale_eq
+
+/-- The retained depth is at least the computed positive-target search threshold. -/
+theorem depth_ge (planned : FanRequest evaluated fanTarget minimum) :
+    Search.firstQuarterBelow planned.scale minimum fanTarget ≤ planned.depth :=
+  planned.laws.depth_ge
+
+/-- The retained depth preserves the supplied minimum. -/
+theorem minimum_le (planned : FanRequest evaluated fanTarget minimum) :
+    minimum ≤ planned.depth :=
+  planned.laws.minimum_le
+
+/-- The error cache is the quarter-radius expression for the original scale and depth. -/
+theorem error_eq (planned : FanRequest evaluated fanTarget minimum) :
+    planned.error = quarterRadius planned.scale planned.depth :=
+  planned.laws.error_eq
+
+/-- The cached common geometric fan error is strictly below the original positive target. -/
+theorem accurate (planned : FanRequest evaluated fanTarget minimum) :
+    planned.error < fanTarget :=
+  planned.laws.accurate
 
 /-- Synchronize radial meshes before acquiring any fans; coefficient caches and the original requested error budget are
 retained. -/
 @[expose] def atDepth (planned : FanRequest evaluated
-  fanTarget minimum) (depth : Nat)
-    (later : planned.depth ≤ depth) : FanRequest evaluated
+  fanTarget minimum) (radialDepth : Nat)
+    (later : planned.depth ≤ radialDepth) : FanRequest evaluated
       fanTarget minimum := by
   have nonnegative : 0 ≤ planned.scale := by
     rw [planned.scale_eq]
     exact Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct
       (Arithmetic.sq_nonneg_direct _) (by decide +kernel))
       (ReciprocalCapBilinearBounds.bilinearScale_nonnegative planned.firstBounds planned.otherBounds)
-  exact ⟨planned.firstBounds, planned.otherBounds, planned.scale, planned.scale_eq,
-    depth, planned.depth_ge.trans later, planned.minimum_le.trans later,
-    Parameters.build depth, quarterRadius planned.scale depth, rfl,
-    (quarterRadius_antitone nonnegative later).trans_lt
-      (planned.error_eq.symm.trans_lt planned.accurate)⟩
+  exact
+    { firstBounds := planned.firstBounds
+      otherBounds := planned.otherBounds
+      scale := planned.scale
+      depth := radialDepth
+      parameters := Parameters.build radialDepth
+      error := quarterRadius planned.scale radialDepth
+      laws := by
+        exact
+          { scale_eq := planned.scale_eq
+            depth_ge := planned.depth_ge.trans later
+            minimum_le := planned.minimum_le.trans later
+            error_eq := rfl
+            accurate := (quarterRadius_antitone nonnegative later).trans_lt
+              (planned.error_eq.symm.trans_lt planned.accurate) } }
 
 /-- The original retained starting chart coordinate of this actual edge. -/
 @[expose] def FirstCoordinate (i : Fin common.intervals.length) (edge : Fin (request.plans.get i).geometry.tail.length)

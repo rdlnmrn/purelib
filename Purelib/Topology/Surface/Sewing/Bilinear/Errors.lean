@@ -9,7 +9,7 @@ public import Purelib.Riemann.Readings.PrimitiveAreaBounds
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Sewing.PrimitiveSewing
 import Purelib.Topology.Surface.Sewing.SewingTree
-public import Purelib.Topology.Surface.Sewing.SewnPrimitiveBoundary
+import Purelib.Topology.Surface.Sewing.SewnPrimitiveBoundary
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveSamples
 public import Purelib.Topology.Surface.Sewing.Bilinear.Samples

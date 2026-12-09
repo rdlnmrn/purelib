@@ -245,8 +245,8 @@ example : Endpoint.Reading (CoherentNamed.add seamPhaseObservation.output seamId
     change Windows.coefficient 1 time = _
     apply Basic.ext
     · rfl
-    · change ((traces.get 1).outputPrepared.turningCoefficient 1 time).im = _
-      rewrite [(traces.get 1).outputPrepared.turningCoefficient_unit]
+    · change ((traces.get 1).output.outputPrepared.turningCoefficient 1 time).im = _
+      rewrite [(traces.get 1).output.outputPrepared.turningCoefficient_unit]
       rfl
   let compared := sewn_corrections_ofObservations 1 1 1 1
     opposite opposite primary opposite (fun time => -gauge time) (fun _ => 0) (fun _ => 0) gauge

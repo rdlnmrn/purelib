@@ -30,8 +30,8 @@ private def read (request : Request) : Bool :=
       let observed := result.observation
       let grouped := Stellar.Triangle.readBoundary observed
       decide (Triangle.equation.eval zero = 0 ∧ patch.project zero = ⟨2 / 3, 1 / 3⟩ ∧
-        region.triangles.mesh.triangulation.eulerCharacteristic = 1 ∧ 0 < observed.area ∧
-        observed.smooth < 0 ∧ 0 < observed.corners ∧ grouped.side 0 = 0 ∧
+        region.triangles.mesh.triangulation.eulerCharacteristic = 1 ∧ 0 < observed.totals.area ∧
+        observed.totals.smooth < 0 ∧ 0 < observed.totals.corners ∧ grouped.side 0 = 0 ∧
         grouped.side 1 < 0 ∧ grouped.side 2 = 0 ∧ (observed.total - 1) ^ 2 < request.targetSq)
     | _ => false
   | _ => false

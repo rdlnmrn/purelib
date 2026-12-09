@@ -8,7 +8,7 @@ import Purelib.Algebra.Ring.IntCast
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 -- The exposed coordinate conversion retains the denominator-one cast owner.
-public import Purelib.Data.Rat.Fraction.Cast
+import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.GaussianInt.Basic
 public import Purelib.Data.GaussianInt.Norm.Basic
 import Purelib.Data.Int.Order

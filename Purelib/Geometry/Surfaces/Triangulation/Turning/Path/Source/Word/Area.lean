@@ -27,10 +27,11 @@ variable {parameter : Rational}
 
 /-- The same-chart view retains this original independent face's source and scaled cache. -/
 abbrev SameChartArea (input : WordPhysicalInputs parameter) :=
-  Scaled.Sources.SameChartArea input.curvatureSources input.scaled
+  Scaled.Sources.SameChartArea input.filling.sources.curvatureSources input.physicalMetric.scaled
 
 /-- The chart-area view retains each original independent face cell and its programme bank. -/
-abbrev ChartArea (input : WordPhysicalInputs parameter) := Scaled.Sources.ChartArea input.curvatureSources
+abbrev ChartArea (input : WordPhysicalInputs parameter) :=
+  Scaled.Sources.ChartArea input.filling.sources.curvatureSources
 
 /-- The original mapped-curvature bank sews to its actual retained physical connection word.
 
@@ -40,20 +41,24 @@ supply the same Green sewing operation. No area/boundary, period or local
 excess comparison is assumed, and no programme or observation is rebuilt.
 -/
 def area_boundary (input : WordPhysicalInputs parameter) :
-    NamedEquivalent input.areaHead.name input.connectionWhole.1.name := by
+    NamedEquivalent input.areaHead.name input.folds.connectionWhole.value.name := by
+  let fill := input.filling
+  let al := input.alignment
   let connectionPrograms := fun position =>
-    Family.SourceComparison.occurrenceProgram input.sidePrograms (input.labels position)
-  have observed := RefinementProgram.observedFold_output connectionPrograms input.connectionObservations
-    ([0, 1, 2] : List (Fin 3)) input.connectionWhole
-  have chronological : input.connectionWhole.1 = RefinementProgram.outputSum
-      ((input.walk.readSteps input.active).map
-        (Family.SourceComparison.occurrenceProgram input.sidePrograms)) := by
+    Family.SourceComparison.occurrenceProgram fill.sources.sidePrograms (al.labels position)
+  have observed := RefinementProgram.observedFold_output connectionPrograms al.connectionObservations
+    ([0, 1, 2] : List (Fin 3)) input.folds.connectionWhole
+  have chronological : input.folds.connectionWhole.value = RefinementProgram.outputSum
+      ((fill.walk.walk.readSteps fill.walk.active).map
+        (Family.SourceComparison.occurrenceProgram fill.sources.sidePrograms)) := by
     rewrite (config := {transparency := .default}) [input.walkOriginal, Purelib.Data.List.OfFn.Basic.map_ofFn]
     exact observed
-  exact input.curvatureSources.sewn_path_ofObservations input.meshCells input.area input.scaled.forms
-    input.cellCurves input.cellDifferentials input.cellAdmitted input.cellHeads input.cellHeadOriginal
-    input.cellViews input.cellViewsOriginal input.walk input.active input.collapsed input.collapsedGeometry
-    input.collapsedAdmitted input.pairs input.incidence input.seamOpposite input.connectionWhole.1 chronological
+  exact fill.sources.curvatureSources.sewn_path_ofObservations fill.mesh.meshCells fill.mesh.area
+    input.physicalMetric.scaled.forms fill.mesh.cellCurves fill.mesh.cellDifferentials al.cellAdmitted
+    fill.mesh.cellHeads fill.mesh.cellHeadOriginal fill.mesh.cellViews fill.mesh.cellViewsOriginal
+    fill.walk.walk fill.walk.active fill.incidence.collapsed fill.incidence.collapsedGeometry
+    fill.incidence.collapsedAdmitted fill.incidence.pairs fill.incidence.incidence
+    fill.incidence.seamOpposite input.folds.connectionWhole.value chronological
 
 end Purelib.Geometry.Surfaces.Triangulation.Face.CoframeSources.WordPhysicalInputs
 

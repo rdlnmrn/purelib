@@ -1,6 +1,4 @@
 module
--- Kernel decisions reduce the original private worker of the retained take values.
-import all Init.Data.List.Impl
 
 public import TestPurelib.Topology.Surface.StarPatch
 public import Purelib.Topology.Surface.Triangulation.StarPatch.Preparation

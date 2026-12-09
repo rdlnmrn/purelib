@@ -78,14 +78,15 @@ private def independentCubics {firstAmbient secondAmbient : CoherentRoot.Box}
 /-- An actual retained inverse proves the original output's unit product without any caller-supplied product law. -/
 private def retainedInverse {arity : Nat} {bindings : Fin arity → CoherentNamed} {channel : CoherentNamed}
     {input : Gaussian.Normalized bindings channel} (inverse : Gaussian.Normalized.Inverse input) :
-    NamedEquivalent (CoherentNamed.mul inverse.output channel).name (CoherentNamed.Coherence.exact 1).name := by
+    NamedEquivalent
+      (CoherentNamed.mul inverse.preparation.output channel).name (CoherentNamed.Coherence.exact 1).name := by
   ccl_equiv [inverse]
 
 /-- The original prepared quotient view consumes that same retained inverse and its exact output identity. -/
 private def preparedInverse {arity : Nat} {bindings : Fin arity → CoherentNamed} {channel : CoherentNamed}
     {input : Gaussian.Normalized bindings channel} (inverse : Gaussian.Normalized.Inverse input) :
     NamedEquivalent
-      (CoherentNamed.mul (inverse.prepared.quotient (CoherentNamed.Coherence.exact 1)) channel).name
+      (CoherentNamed.mul (inverse.preparation.prepared.quotient (CoherentNamed.Coherence.exact 1)) channel).name
       (CoherentNamed.Coherence.exact 1).name := by
   ccl_equiv [inverse]
 

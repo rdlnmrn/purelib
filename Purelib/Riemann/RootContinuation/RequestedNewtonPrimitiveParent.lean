@@ -43,7 +43,6 @@ import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Integration.PreparedModelAccuracy
 import Mathlib.Order.Basic
@@ -84,22 +83,32 @@ open Purelib.Data.Rat in
 open Purelib.Integration.Path in
 open Purelib.Riemann.Periods in
 open Purelib.Riemann.RootContinuation in
+set_option genInjectivity false in
 /-- A paired parent whose original area and both endpoint comparisons meet one target.
 
-The dependent tuple retains its exact paired refinement, common model index and distinct primitive comparisons with
+The record retains its exact paired refinement, common model index and distinct primitive comparisons with
 three separate paid inequalities. -/
-@[expose] def RequestedPrimitiveParent (request : PreparedBandRequest fixed target)
+structure RequestedPrimitiveParent (request : PreparedBandRequest fixed target)
     (parent : CenteredEdge curve differential) (other : Differential genus) (count : Nat)
-      (areaTarget : Fraction.Rational) :=
-  (paired : PairedBoundaryParent request parent other) × (index : Nat) ×
-  (first : PrimitiveComparison paired.refinement.first count index) ×
-    { second : PrimitiveComparison paired.refinement.second count index //
-      normSq (CenteredBilinearPath.area
-          (fun vertex : Fin ((PreparedNewtonPairedIncrements.PairedBoundaryParent.increments paired).length + 1) =>
-            paired.primitiveVertex first second vertex.val) -
-        PairedIncrementArea.traceArea PrimitivePoint.zero
-          (PreparedNewtonPairedIncrements.PairedBoundaryParent.increments paired)) ≤ areaTarget ∧
-      first.2.2.bound ≤ areaTarget ∧ second.2.2.bound ≤ areaTarget }
+    (areaTarget : Fraction.Rational) where
+  /-- The retained paired boundary parent refinement. -/
+  paired : PairedBoundaryParent request parent other
+  /-- The shared primitive model index for both differential rows. -/
+  index : Nat
+  /-- The first differential row's primitive comparison at that index. -/
+  first : PrimitiveComparison paired.refinement.first count index
+  /-- The second differential row's primitive comparison at that index. -/
+  second : PrimitiveComparison paired.refinement.second count index
+  /-- The primitive-versus-numerical local trace area error meets the retained area target. -/
+  area_le : normSq (CenteredBilinearPath.area
+      (fun vertex : Fin ((PreparedNewtonPairedIncrements.PairedBoundaryParent.increments paired).length + 1) =>
+        paired.primitiveVertex first second vertex.val) -
+    PairedIncrementArea.traceArea PrimitivePoint.zero
+      (PreparedNewtonPairedIncrements.PairedBoundaryParent.increments paired)) ≤ areaTarget
+  /-- The first row's endpoint comparison bound meets the retained area target. -/
+  first_bound_le : first.comparison.bound ≤ areaTarget
+  /-- The second row's endpoint comparison bound meets the retained area target. -/
+  second_bound_le : second.comparison.bound ≤ areaTarget
 
 open Purelib.Approximation.Rational in
 open Purelib.Curves.Hyperelliptic in
@@ -152,13 +161,13 @@ the shared primitive request and keeps the original patch, boundary and properne
       (le_add_of_nonneg_left areaWeightNonnegative) allowancePositive.le).trans allowancePaid
   let selected := PreparedPairedPrimitiveRequests.PaidPrimitivePair.build parent other patch count finishInside proper
     request.error allowance request.errorPositive allowancePositive
-  let paired : PairedBoundaryParent request parent other := ⟨boundary, selected.1⟩
-  let first := selected.2.2.1
-  let second := selected.2.2.2.val
+  let paired : PairedBoundaryParent request parent other := ⟨boundary, selected.shared⟩
+  let first := selected.first
+  let second := selected.second
   let error := max (0 : Fraction.Rational) (max first.errorDensity second.errorDensity)
   have errorNonnegative : 0 ≤ error := Basic.le_max_left _ _
   have errorLe : error ≤ allowance := Basic.max_le allowancePositive.le
-    (Basic.max_le selected.2.2.2.property.1 selected.2.2.2.property.2)
+    (Basic.max_le selected.firstPaid selected.secondPaid)
   have estimate := paired.primitive_vertex_area_error_le otherProfile first second
   have factorLe : 2 * (density + error) ≤ 2 * (density + 1) :=
     Arithmetic.mul_le_mul_of_nonneg_left_direct (add_le_add (le_refl density) (errorLe.trans
@@ -174,14 +183,14 @@ the shared primitive request and keeps the original patch, boundary and properne
       ((show 16 * allowance * (2 * (density + 1)) * movement^2 = areaWeight * allowance by
           dsimp only [areaWeight, -eq_self, -iff_self];
           ring1).le.trans areaAllowancePaid)
-  have firstEndpoint : first.2.2.bound ≤ areaTarget := by
+  have firstEndpoint : first.comparison.bound ≤ areaTarget := by
     rw [first.bound_eq_density]
-    exact (Arithmetic.mul_le_mul_of_nonneg_right_direct selected.2.2.2.property.1
+    exact (Arithmetic.mul_le_mul_of_nonneg_right_direct selected.firstPaid
       movementNonnegative).trans endpointAllowancePaid
-  have secondEndpoint : second.2.2.bound ≤ areaTarget := by
+  have secondEndpoint : second.comparison.bound ≤ areaTarget := by
     rw [second.bound_eq_density]
-    exact (Arithmetic.mul_le_mul_of_nonneg_right_direct selected.2.2.2.property.2
+    exact (Arithmetic.mul_le_mul_of_nonneg_right_direct selected.secondPaid
       movementNonnegative).trans endpointAllowancePaid
-  exact ⟨paired, selected.2.1, first, second, estimate.trans paid, firstEndpoint, secondEndpoint⟩
+  exact ⟨paired, selected.index, first, second, estimate.trans paid, firstEndpoint, secondEndpoint⟩
 
 end Purelib.Riemann.RootContinuation.RequestedNewtonPrimitiveParent

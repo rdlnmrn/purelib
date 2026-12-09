@@ -17,7 +17,6 @@ import Purelib.Riemann.RootContinuation.PreparedRootSafeAccuracy
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Integration.PreparedSwitchedRefinements
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 
 public section
 

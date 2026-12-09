@@ -12,7 +12,7 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonEnergyPreparation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentBank
-public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentConnection
+public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentFirstValues
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentPlans
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentReadings
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentRestoration
@@ -143,7 +143,6 @@ variable {stage energyFloor radialDepth : Nat} {coefficients :
   LinearAlgebra.Gaussian.Energy.GaussianVector genus}
 
 open Purelib.Integration.Path.HomogeneousTraceConnection (HomogeneousTrace)
-open Purelib.Integration.Path.Homogeneous.FamilyConnection (BasisTraceFamily)
 open Purelib.Data.Rat.Fraction.Compatibility
 
 namespace Samples

@@ -5,7 +5,7 @@ import Purelib.Riemann.Branches.SquareRootSheets
 
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 import Purelib.Integration.Algebraic.SquareFactor.PathInput
-public import Purelib.Integration.Algebraic.SquareFactor.CellModels
+import Purelib.Integration.Algebraic.SquareFactor.CellModels
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -31,7 +31,7 @@ open Purelib.Integration.Algebraic.SquareFactor
 
 open Purelib.Riemann.Branches
 
-@[expose] public section
+section
 
 /-!
 Kernel regressions for the generated local numerical cell.  These exercise
@@ -45,15 +45,15 @@ open Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 open Purelib.Integration.Algebraic.SquareFactor.PathInput
 
 /-- The retained positively oriented unit parameter span. -/
-public def span : CellModels.Span := ⟨unitInterval, by decide⟩
+private def span : CellModels.Span := ⟨unitInterval, by decide⟩
 
 /-- The exact rational root window centered at negative nine with coordinate radius one. -/
-public def rootBox : Rational.Box :=
+private def rootBox : Rational.Box :=
   ⟨-10, -8, -1, 1, by decide, by decide⟩
 
 /-- The fixture selects `z=-9` at `x=3`; the generated radicand is `81`. Its exact residual and root-window membership
 are checked in this function, not supplied as proof arguments to it. -/
-public def snapshot (request : SquareFactor.Request) : Option (SquareFactor.Gaussian × SquareFactor.Gaussian × Bool) :=
+private def snapshot (request : SquareFactor.Request) : Option (SquareFactor.Gaussian × SquareFactor.Gaussian × Bool) :=
   match PathInput.prepare ⟨[1, 1, 0, 0]⟩ request ⟨3, ⟨13/4, 0⟩⟩ with
   | .error _ => none
   | .ok preparedPath =>

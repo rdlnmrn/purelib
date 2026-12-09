@@ -13,7 +13,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonRibbonOrigins
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCommonCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalModels
@@ -36,6 +35,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Riemann.Integration.PreparedConstantModels
+import Purelib.Geometry.Rational.Affine.ReciprocalRadial
 
 open Purelib.Curves
 
@@ -49,10 +49,12 @@ open Purelib.Riemann
 
 open Purelib
 
-@[expose] public section
+public section
 
 /-! Conjugate whole-parent area reads the unsigned inverse arc while retaining
 the endpoint chord needed by the exterior energy comparison. -/
+open Purelib.Geometry.Rational.Affine
+
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ConjugateArcReadback
 
 open Purelib.Riemann.Normalization
@@ -102,10 +104,10 @@ theorem cap_conjugate_area_arc (fine : Nat) :
         otherSample 1)) := open Purelib.Polynomial in by
   rw [Path.Dyadic.DyadicPairedPrimitivePaths.increments_area]
   have interpolate (parameter : InverseRootPolynomial.Coordinate) : parent.edge.point parameter =
-      ReciprocalRadialGeometry.source (parent.edge.point 0) (parent.edge.point 1)
+      ReciprocalRadial.source (parent.edge.point 0) (parent.edge.point 1)
         parameter := by
     change parent.edge.localSegment.pointAt parameter =
-      ReciprocalRadialGeometry.source (parent.edge.localSegment.pointAt 0)
+      ReciprocalRadial.source (parent.edge.localSegment.pointAt 0)
         (parent.edge.localSegment.pointAt 1) parameter
     rw [Geometry.ClearPath.ClearSegment.pointAt_zero, Geometry.ClearPath.ClearSegment.pointAt_one]
     rfl
@@ -114,10 +116,10 @@ theorem cap_conjugate_area_arc (fine : Nat) :
       (CommonRibbonFamily.CommonRibbonRequest.capValues (parent := parent) sample
         otherSample parameter) =
       Path.ConjugateIncrementComparison.conjugateFirst ⟨sample.primitive.value.eval
-        (ReciprocalRadialGeometry.source (parent.edge.point 0) (parent.edge.point 1)
+        (ReciprocalRadial.source (parent.edge.point 0) (parent.edge.point 1)
           parameter)⁻¹,
         otherSample.primitive.value.eval
-        (ReciprocalRadialGeometry.source (parent.edge.point 0) (parent.edge.point 1)
+        (ReciprocalRadial.source (parent.edge.point 0) (parent.edge.point 1)
           parameter)⁻¹⟩ := by
     dsimp only [CommonRibbonFamily.CommonRibbonRequest.capValues]
     rw [interpolate]

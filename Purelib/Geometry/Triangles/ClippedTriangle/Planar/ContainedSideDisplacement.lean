@@ -1,8 +1,9 @@
 module
 
-public import Purelib.Geometry.Triangles.ClippedTriangle.Planar.ContainedSideCrossing
-public import Purelib.Geometry.Triangles.ClippedTriangle.Planar.ContainedSideDivergence
+import Purelib.Geometry.Triangles.ClippedTriangle.Planar.ContainedSideCrossing
+import Purelib.Geometry.Triangles.ClippedTriangle.Planar.ContainedSideDivergence
 public import Purelib.Geometry.Triangles.ClippedTriangle.Planar.ContainedSideBounds
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Displacements of the contained original boundary banks
 
@@ -21,7 +22,7 @@ open Purelib.Geometry.Triangles.Crossing
 open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.BoxRefinement.IncidenceBoundary
 open Purelib.Geometry.Polygons.SignedArea
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 /-- A bounded conserved interval bank with unit crossing has forward displacement. -/

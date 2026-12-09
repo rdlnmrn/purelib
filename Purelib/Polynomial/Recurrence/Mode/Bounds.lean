@@ -123,6 +123,24 @@ theorem lt_quadranceRadius {ceiling : Rational} (lessOne : ceiling < 1) : ceilin
     (translated.trans_eq (by ring1))
 
 set_option genInjectivity false in
+/-- Specification equalities and uniform tail bound for an `Inside` mode decay request. -/
+structure InsideLaws (ceiling : Rational) (order : Nat) (epsilon radius rate gap coefficient : Rational)
+    (index : Nat) : Prop where
+  /-- The radius is the original rational midpoint computation. -/
+  radius_eq : radius = quadranceRadius ceiling
+  /-- The rate is the same midpoint construction on the retained radius. -/
+  rate_eq : rate = quadranceRadius radius
+  /-- The gap comes from the retained rate and radius. -/
+  gap_eq : gap = rate - radius
+  /-- The coefficient uses the same retained gap and original mode order. -/
+  coefficient_eq : coefficient = (1 / gap ^ order) ^ 2
+  /-- The original bounded contraction search consumes these same retained values. -/
+  index_eq : index = Depth.rateDepth (rate ^ 2) coefficient epsilon
+  /-- Every later finite original mode reading pays the same requested quadrance. -/
+  bound : ∀ (point : Canonical), Norm.Basic.normSq point ≤ ceiling →
+    ∀ later, index ≤ later → Norm.Basic.normSq (entry point order later) ≤ epsilon
+
+set_option genInjectivity false in
 /-- A computed uniform inside-mode request on the same strict rational quadrance ceiling.
 
 The radius, larger rate and gap are retained from the same ceiling. Their
@@ -132,31 +150,51 @@ reading for any point satisfying that same ceiling, before a point is observed.
 structure Inside (ceiling : Rational) (order : Nat) (epsilon : Rational) where
   /-- The retained rational radius above the original squared-norm ceiling. -/
   radius : Rational
-  /-- The radius is the original rational midpoint computation. -/
-  radius_eq : radius = quadranceRadius ceiling
   /-- The retained larger rational rate strictly below one. -/
   rate : Rational
-  /-- The rate is the same midpoint construction on the retained radius. -/
-  rate_eq : rate = quadranceRadius radius
   /-- The retained positive difference of those same two radii. -/
   gap : Rational
-  /-- The gap comes from the retained rate and radius. -/
-  gap_eq : gap = rate - radius
   /-- The original finite squared binomial-envelope coefficient. -/
   coefficient : Rational
-  /-- The coefficient uses the same retained gap and original mode order. -/
-  coefficient_eq : coefficient = (1 / gap ^ order) ^ 2
   /-- The computed original sufficient finite contraction depth. -/
   index : Nat
-  /-- The original bounded contraction search consumes these same retained values. -/
-  index_eq : index = Depth.rateDepth (rate ^ 2) coefficient epsilon
-  /-- Every later finite original mode reading pays the same requested quadrance. -/
-  bound : ∀ (point : Canonical), Norm.Basic.normSq point ≤ ceiling →
-    ∀ later, index ≤ later → Norm.Basic.normSq (entry point order later) ≤ epsilon
+  /-- Specification equalities and uniform tail bound for this inside-mode request. -/
+  laws : InsideLaws ceiling order epsilon radius rate gap coefficient index
 
 constructive_injectivity Inside
 
 namespace Inside
+
+/-- The radius is the original rational midpoint computation. -/
+theorem radius_eq {ceiling epsilon : Rational} {order : Nat} (request : Inside ceiling order epsilon) :
+    request.radius = quadranceRadius ceiling :=
+  request.laws.radius_eq
+
+/-- The rate is the same midpoint construction on the retained radius. -/
+theorem rate_eq {ceiling epsilon : Rational} {order : Nat} (request : Inside ceiling order epsilon) :
+    request.rate = quadranceRadius request.radius :=
+  request.laws.rate_eq
+
+/-- The gap comes from the retained rate and radius. -/
+theorem gap_eq {ceiling epsilon : Rational} {order : Nat} (request : Inside ceiling order epsilon) :
+    request.gap = request.rate - request.radius :=
+  request.laws.gap_eq
+
+/-- The coefficient uses the same retained gap and original mode order. -/
+theorem coefficient_eq {ceiling epsilon : Rational} {order : Nat} (request : Inside ceiling order epsilon) :
+    request.coefficient = (1 / request.gap ^ order) ^ 2 :=
+  request.laws.coefficient_eq
+
+/-- The original bounded contraction search consumes these same retained values. -/
+theorem index_eq {ceiling epsilon : Rational} {order : Nat} (request : Inside ceiling order epsilon) :
+    request.index = Depth.rateDepth (request.rate ^ 2) request.coefficient epsilon :=
+  request.laws.index_eq
+
+/-- Every later finite original mode reading pays the same requested quadrance. -/
+theorem bound {ceiling epsilon : Rational} {order : Nat} (request : Inside ceiling order epsilon)
+    (point : Canonical) (pointBound : Norm.Basic.normSq point ≤ ceiling) (later : Nat)
+    (laterBound : request.index ≤ later) : Norm.Basic.normSq (entry point order later) ≤ epsilon :=
+  request.laws.bound point pointBound later laterBound
 
 /-- Prepare a uniform finite inside threshold without observing or replacing an original root point. -/
 @[expose] def prepare (ceiling : Rational) (nonnegative : 0 ≤ ceiling) (lessOne : ceiling < 1)
@@ -166,26 +204,32 @@ namespace Inside
   let gap := rate - radius
   let coefficient := (1 / gap ^ order) ^ 2
   let index := Depth.rateDepth (rate ^ 2) coefficient epsilon
-  { radius, radius_eq := rfl, rate, rate_eq := rfl, gap, gap_eq := rfl
-    coefficient, coefficient_eq := rfl, index, index_eq := rfl
-    bound := by
-      intro point pointBound later laterBound
-      have radiusNonnegative : 0 ≤ radius := quadranceRadius_nonnegative nonnegative
-      have radiusLess : radius < 1 := quadranceRadius_lt_one lessOne
-      have rateNonnegative : 0 ≤ rate := quadranceRadius_nonnegative radiusNonnegative
-      have rateLess : rate < 1 := quadranceRadius_lt_one radiusLess
-      have gapPositive : radius < rate := lt_quadranceRadius radiusLess
-      have pointRadius := pointBound.trans (quadranceRadius_square ceiling)
-      have envelope := entry_envelope radiusNonnegative gapPositive pointRadius order later
-      have squareLess : rate ^ 2 < 1 := by
-        have scaled := Order.Arithmetic.mul_le_mul_of_nonneg_left_direct rateLess.le rateNonnegative
-        have bounded : rate ^ 2 ≤ rate := by
-          exact (show rate ^ 2 = rate * rate by ring1).trans_le
-            (scaled.trans_eq (Field.mul_one_direct _))
-        exact bounded.trans_lt rateLess
-      have sufficient := Depth.rateDepth_tail (Order.Arithmetic.sq_nonneg_direct rate) squareLess
-        (Order.Arithmetic.sq_nonneg_direct (1 / gap ^ order)) epsilonPositive later laterBound
-      exact envelope.trans ((Field.mul_comm _ _).trans_le sufficient) }
+  { radius, rate, gap, coefficient, index
+    laws := by
+      exact
+        { radius_eq := rfl
+          rate_eq := rfl
+          gap_eq := rfl
+          coefficient_eq := rfl
+          index_eq := rfl
+          bound := by
+            intro point pointBound later laterBound
+            have radiusNonnegative : 0 ≤ radius := quadranceRadius_nonnegative nonnegative
+            have radiusLess : radius < 1 := quadranceRadius_lt_one lessOne
+            have rateNonnegative : 0 ≤ rate := quadranceRadius_nonnegative radiusNonnegative
+            have rateLess : rate < 1 := quadranceRadius_lt_one radiusLess
+            have gapPositive : radius < rate := lt_quadranceRadius radiusLess
+            have pointRadius := pointBound.trans (quadranceRadius_square ceiling)
+            have envelope := entry_envelope radiusNonnegative gapPositive pointRadius order later
+            have squareLess : rate ^ 2 < 1 := by
+              have scaled := Order.Arithmetic.mul_le_mul_of_nonneg_left_direct rateLess.le rateNonnegative
+              have bounded : rate ^ 2 ≤ rate := by
+                exact (show rate ^ 2 = rate * rate by ring1).trans_le
+                  (scaled.trans_eq (Field.mul_one_direct _))
+              exact bounded.trans_lt rateLess
+            have sufficient := Depth.rateDepth_tail (Order.Arithmetic.sq_nonneg_direct rate) squareLess
+              (Order.Arithmetic.sq_nonneg_direct (1 / gap ^ order)) epsilonPositive later laterBound
+            exact envelope.trans ((Field.mul_comm _ _).trans_le sufficient) } }
 
 /-- Every retained finite window entry after the computed threshold has the same requested quadrance bound. -/
 theorem window_bound {ceiling epsilon : Rational} {order : Nat} (request : Inside ceiling order epsilon)

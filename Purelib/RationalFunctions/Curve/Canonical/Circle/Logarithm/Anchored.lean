@@ -2,7 +2,7 @@ module
 
 public import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored.Reanchor
 public import Purelib.RationalFunctions.Curve.Canonical.Circle.Parameter
-public import Purelib.RationalFunctions.Curve.Canonical.Circle.Logarithm
+import Purelib.RationalFunctions.Curve.Canonical.Circle.Logarithm
 public import Purelib.Integration.Program.Gaussian.Scale
 import Purelib.Data.List.Map
 import Purelib.Data.Gaussian.Field

@@ -113,8 +113,31 @@ variable {genus count otherCount depth : Nat} {curve : HyperellipticCurve genus}
 /-- Allocate one sixty-fourth of the requested error to the source ribbon. -/
 @[expose] def sourceRibbonTarget (requested : Coordinate) : Coordinate := ((requested / 4) / 4) / 4
 
-open Purelib.Curves in
+set_option genInjectivity false in
+/-- Cached endpoint-drift scale, search index and quarter-radius error for a source-chart comparison. -/
+structure EndpointDriftData where
+  /-- The cached sum of the two source sample scales. -/
+  scale : Coordinate
+  /-- The retained first permitted index paying the endpoint drift. -/
+  index : Nat
+  /-- The cached quarter-radius error at the drift index. -/
+  error : Coordinate
+
 open Purelib.Approximation in
+set_option genInjectivity false in
+/-- Exact scale, search-index and accuracy laws for cached endpoint drift. -/
+structure EndpointDriftLaws (firstScale secondScale requested : Coordinate) (minFloor : Nat)
+    (drift : EndpointDriftData) : Prop where
+  /-- The drift scale is exactly the sum of the original sample scales. -/
+  scale_eq : drift.scale = firstScale + secondScale
+  /-- The drift index is the explicit quarter-radius search from the retained floor. -/
+  index_eq : drift.index = Search.firstQuarterBelow drift.scale minFloor (sourceRibbonTarget requested)
+  /-- The cached drift error is the quarter radius of the retained scale and index. -/
+  error_eq : drift.error = quarterRadius drift.scale drift.index
+  /-- The chosen drift error is strictly below the source ribbon target. -/
+  accurate : drift.error < sourceRibbonTarget requested
+
+open Purelib.Curves in
 set_option genInjectivity false in
 /-- Retain a common-stage comparison of two source primitives with one prepared chart.
 
@@ -122,33 +145,64 @@ The original sample owners, ribbon and chart requests are retained together. The
 drift needed to restore the source increment exactly. -/
 structure SourceComparisonRequest (prepared : SourceChartRequest
   regular geometry target floor) (requested : Coordinate) where
-  /-- The original first source sample data. -/ first : ArcSamples.Data regular
-    interval.first.cell
-  /-- The original second source sample data. -/ second : ArcSamples.Data regular
-    interval.second.cell
-  /-- The paired source-to-pullback ribbon request at the allocated ribbon target. -/ ribbon :
-    PairedPullbackRequest first second (sourceRibbonTarget
-    requested) floor
-  /-- The retained prepared chart request at one quarter of the requested target. -/ chart :
-    SourceAreaRequest prepared (requested / 4)
-  /-- The cached sum of the two source sample scales. -/ driftScale : Coordinate
-  /-- The drift scale is exactly the sum of the original sample scales. -/ driftScale_eq : driftScale = first.scale +
-    second.scale
-  /-- The retained first permitted index paying the endpoint drift. -/ driftIndex : Nat
-  /-- The drift index is the explicit quarter-radius search from the retained floor. -/ driftIndex_eq : driftIndex =
-    Search.firstQuarterBelow driftScale floor (sourceRibbonTarget requested)
-  /-- The cached quarter-radius error at the drift index. -/ driftError : Coordinate
-  /-- The cached drift error is the quarter radius of the retained scale and index. -/ driftError_eq : driftError =
-    quarterRadius driftScale driftIndex
-  /-- The chosen drift error is strictly below the source ribbon target. -/ drift_accurate : driftError <
-    sourceRibbonTarget requested
-  /-- The common stage floor for ribbon, chart and endpoint drift. -/ index : Nat
-  /-- The stage floor is exactly the maximum of the three retained indices. -/ index_eq : index = max (max ribbon.index
-    chart.refined.index) driftIndex
+  /-- The original first source sample data. -/
+  first : ArcSamples.Data regular interval.first.cell
+  /-- The original second source sample data. -/
+  second : ArcSamples.Data regular interval.second.cell
+  /-- The paired source-to-pullback ribbon request at the allocated ribbon target. -/
+  ribbon : PairedPullbackRequest first second (sourceRibbonTarget requested) floor
+  /-- The retained prepared chart request at one quarter of the requested target. -/
+  chart : SourceAreaRequest prepared (requested / 4)
+  /-- Cached endpoint-drift scale, search index and quarter-radius error. -/
+  drift : EndpointDriftData
+  /-- Exact scale, search-index and accuracy laws for the cached endpoint drift. -/
+  driftLaws : EndpointDriftLaws first.scale second.scale requested floor drift
+  /-- The common stage floor for ribbon, chart and endpoint drift. -/
+  index : Nat
+  /-- The stage floor is exactly the maximum of the three retained indices. -/
+  index_eq : index = max (max ribbon.index chart.refined.index) drift.index
 
 constructive_injectivity SourceComparisonRequest
 
 namespace SourceComparisonRequest
+
+section
+variable {prepared : SourceChartRequest regular geometry target floor} {requested : Coordinate}
+
+/-- The cached sum of the two source sample scales. -/
+abbrev driftScale (request : SourceComparisonRequest prepared requested) : Coordinate :=
+  request.drift.scale
+
+/-- The drift scale is exactly the sum of the original sample scales. -/
+theorem driftScale_eq (request : SourceComparisonRequest prepared requested) :
+    request.driftScale = request.first.scale + request.second.scale :=
+  request.driftLaws.scale_eq
+
+/-- The retained first permitted index paying the endpoint drift. -/
+abbrev driftIndex (request : SourceComparisonRequest prepared requested) : Nat :=
+  request.drift.index
+
+open Purelib.Approximation in
+/-- The drift index is the explicit quarter-radius search from the retained floor. -/
+theorem driftIndex_eq (request : SourceComparisonRequest prepared requested) :
+    request.driftIndex = Search.firstQuarterBelow request.driftScale floor (sourceRibbonTarget requested) :=
+  request.driftLaws.index_eq
+
+/-- The cached quarter-radius error at the drift index. -/
+abbrev driftError (request : SourceComparisonRequest prepared requested) : Coordinate :=
+  request.drift.error
+
+/-- The cached drift error is the quarter radius of the retained scale and index. -/
+theorem driftError_eq (request : SourceComparisonRequest prepared requested) :
+    request.driftError = quarterRadius request.driftScale request.driftIndex :=
+  request.driftLaws.error_eq
+
+/-- The chosen drift error is strictly below the source ribbon target. -/
+theorem drift_accurate (request : SourceComparisonRequest prepared requested) :
+    request.driftError < sourceRibbonTarget requested :=
+  request.driftLaws.accurate
+
+end
 
 open Purelib.Curves in
 open Purelib.Approximation in
@@ -171,12 +225,12 @@ prepared chart and both original sample owners. -/
   let driftScale := first.scale + second.scale
   let driftIndex := Search.firstQuarterBelow driftScale floor (sourceRibbonTarget requested)
   let driftError := quarterRadius driftScale driftIndex
-  ⟨first, second, ribbon, chart, driftScale, rfl, driftIndex, rfl, driftError, rfl,
-    Search.firstQuarterBelow_accurate driftScale (add_nonneg first.scale_nonnegative
-      second.scale_nonnegative)
-      floor (sourceRibbonTarget requested)
-      (Field.div_pos_direct (Field.div_pos_direct
-        (Field.div_pos_direct positive (by decide)) (by decide)) (by decide)),
+  ⟨first, second, ribbon, chart, ⟨driftScale, driftIndex, driftError⟩,
+    ⟨rfl, rfl, rfl,
+      Search.firstQuarterBelow_accurate driftScale (add_nonneg first.scale_nonnegative second.scale_nonnegative)
+        floor (sourceRibbonTarget requested)
+        (Field.div_pos_direct (Field.div_pos_direct
+          (Field.div_pos_direct positive (by decide)) (by decide)) (by decide))⟩,
     max (max ribbon.index chart.refined.index) driftIndex, rfl⟩
 
 variable {prepared : SourceChartRequest regular
@@ -329,49 +383,172 @@ theorem centered_ribbon (ribbon : RibbonEvaluation request source otherSource fi
     ((Arithmetic.mul_lt_mul_of_pos_left_direct (by decide : (0 : Coordinate) < 2)
       (Arithmetic.add_lt_add_direct ribbon.full_accurate coarse.full_accurate)).trans_eq (by ring1))
 
-open Purelib.Curves in
-open Purelib.Data in
+section
+
+open Purelib.Curves
+open Purelib.Data
+
+set_option genInjectivity false in
+/-- Retained source and pullback anchors with their exact origin area contributions. -/
+structure EvaluationOriginData where
+  /-- The cached pair of original source anchors. -/
+  sourceAnchor : PrimitivePoint
+  /-- The cached pair of pullback anchors. -/
+  capAnchor : PrimitivePoint
+  /-- The cached source-origin area contribution. -/
+  sourceOriginTerm : Gaussian
+  /-- The cached pullback-origin area contribution. -/
+  capOriginTerm : Gaussian
+
+set_option genInjectivity false in
+/-- Retained unanchored source area, origin correction and centered source area. -/
+structure EvaluationAreaData where
+  /-- The cached unanchored dyadic source area. -/
+  sourceArea : Gaussian
+  /-- The cached difference between source and pullback origin contributions. -/
+  correction : Gaussian
+  /-- The cached source area centered at the common interval's left endpoint. -/
+  sourceCenteredArea : Gaussian
+
+set_option genInjectivity false in
+/-- Stage-floor and anchor-origin provenance laws for a source-chart evaluation. -/
+structure EvaluationOriginLaws (origins : EvaluationOriginData) : Prop where
+  /-- The supplied polynomial stage is no earlier than the retained common floor. -/
+  later : request.index ≤ index
+  /-- The cached source anchor equals the original source-origin pair. -/
+  sourceAnchor_eq : origins.sourceAnchor = sourceOrigin (interval := interval) source otherSource
+  /-- The cached pullback anchor equals the retained pullback-origin pair. -/
+  capAnchor_eq : origins.capAnchor = capOrigin request first second
+  /-- The cached source contribution uses its retained source anchor. -/
+  sourceOriginTerm_eq : origins.sourceOriginTerm =
+    SourceOriginTerm (interval := interval) source otherSource origins.sourceAnchor
+  /-- The cached pullback contribution uses its retained pullback anchor. -/
+  capOriginTerm_eq : origins.capOriginTerm = CapOriginTerm request first second origins.capAnchor
+
+set_option genInjectivity false in
+/-- Area readback, correction and comparison-bound laws for a source-chart evaluation. -/
+structure EvaluationAreaLaws (chart : ChartEvaluation request first second) (origins : EvaluationOriginData)
+    (areas : EvaluationAreaData) : Prop where
+  /-- The cached source area is the actual dyadic reading on the common interval. -/
+  sourceArea_eq : areas.sourceArea = dyadicArea (sourceValues source otherSource) depth
+    interval.edge.left.parameter interval.edge.right.parameter
+  /-- The correction is exactly the source contribution minus the pullback contribution. -/
+  correction_eq : areas.correction = origins.sourceOriginTerm - origins.capOriginTerm
+  /-- The origin-corrected source and original chart areas differ by less than the requested squared-error target. -/
+  bounded : normSq (areas.sourceArea - chart.retained.area.evaluated.chart.originalArea - areas.correction) < requested
+  /-- The cached centered area equals the actual centered source reading. -/
+  sourceCenteredArea_eq : areas.sourceCenteredArea =
+    SourceCenteredValue (interval := interval) (depth := depth) source otherSource
+  /-- The centered source and chart areas differ by less than the requested squared-error target. -/
+  centered_bounded : normSq (areas.sourceCenteredArea - chart.retained.area.evaluated.chart.centeredArea) < requested
+
 set_option genInjectivity false in
 /-- Cache the source and chart comparisons at the same permitted stage.
 
 The original anchors, their area contributions and the unanchored and centered source areas are retained with exact
 readbacks. Both chart comparisons satisfy the requested squared-error target. -/
 structure Evaluation where
-  /-- The supplied polynomial stage is no earlier than the retained common floor. -/ later : request.index ≤ index
-  /-- The actual retained ribbon evaluation at this stage. -/ ribbon : RibbonEvaluation request source otherSource first
-    second
-  /-- The actual retained prepared-chart evaluation at this stage. -/ chart : ChartEvaluation request first second
-  /-- The cached pair of original source anchors. -/ sourceAnchor : PrimitivePoint
-  /-- The cached source anchor equals the original source-origin pair. -/ sourceAnchor_eq : sourceAnchor = sourceOrigin
-    (interval := interval) source otherSource
-  /-- The cached pair of pullback anchors. -/ capAnchor : PrimitivePoint
-  /-- The cached pullback anchor equals the retained pullback-origin pair. -/ capAnchor_eq : capAnchor = capOrigin
-    request first second
-  /-- The cached source-origin area contribution. -/ sourceOriginTerm : Gaussian
-  /-- The cached source contribution uses its retained source anchor. -/ sourceOriginTerm_eq : sourceOriginTerm =
-    SourceOriginTerm (interval := interval) source otherSource sourceAnchor
-  /-- The cached pullback-origin area contribution. -/ capOriginTerm : Gaussian
-  /-- The cached pullback contribution uses its retained pullback anchor. -/ capOriginTerm_eq : capOriginTerm =
-    CapOriginTerm request first second capAnchor
-  /-- The cached unanchored dyadic source area. -/ sourceArea : Gaussian
-  /-- The cached source area is the actual dyadic reading on the common interval. -/ sourceArea_eq : sourceArea =
-    dyadicArea (sourceValues source
-    otherSource)
-    depth interval.edge.left.parameter interval.edge.right.parameter
-  /-- The cached difference between source and pullback origin contributions. -/ correction : Gaussian
-  /-- The correction is exactly the source contribution minus the pullback contribution. -/ correction_eq : correction =
-    sourceOriginTerm - capOriginTerm
-  /-- The origin-corrected source and original chart areas differ by less than the requested squared-error target. -/
-    bounded : normSq (sourceArea - chart.retained.area.evaluated.chart.originalArea -
-    correction) < requested
-  /-- The cached source area centered at the common interval's left endpoint. -/ sourceCenteredArea : Gaussian
-  /-- The cached centered area equals the actual centered source reading. -/ sourceCenteredArea_eq : sourceCenteredArea
-    = SourceCenteredValue (interval := interval) (depth := depth) source otherSource
-  /-- The centered source and chart areas differ by less than the requested squared-error target. -/ centered_bounded :
-    normSq (sourceCenteredArea - chart.retained.area.evaluated.chart.centeredArea) <
-    requested
+  /-- The actual retained ribbon evaluation at this stage. -/
+  ribbon : RibbonEvaluation request source otherSource first second
+  /-- The actual retained prepared-chart evaluation at this stage. -/
+  chart : ChartEvaluation request first second
+  /-- Retained source and pullback anchors with their origin area contributions. -/
+  origins : EvaluationOriginData
+  /-- Retained unanchored source area, origin correction and centered source area. -/
+  areas : EvaluationAreaData
+  /-- Stage-floor and anchor-origin provenance laws. -/
+  originLaws : EvaluationOriginLaws request source otherSource first second origins
+  /-- Area readback, correction and comparison-bound laws. -/
+  areaLaws : EvaluationAreaLaws request source otherSource first second chart origins areas
 
 constructive_injectivity Evaluation
+
+namespace Evaluation
+
+variable {request source otherSource first second}
+
+/-- The cached pair of original source anchors. -/
+abbrev sourceAnchor (evaluated : Evaluation request source otherSource first second) : PrimitivePoint :=
+  evaluated.origins.sourceAnchor
+
+/-- The cached pair of pullback anchors. -/
+abbrev capAnchor (evaluated : Evaluation request source otherSource first second) : PrimitivePoint :=
+  evaluated.origins.capAnchor
+
+/-- The cached source-origin area contribution. -/
+abbrev sourceOriginTerm (evaluated : Evaluation request source otherSource first second) : Gaussian :=
+  evaluated.origins.sourceOriginTerm
+
+/-- The cached pullback-origin area contribution. -/
+abbrev capOriginTerm (evaluated : Evaluation request source otherSource first second) : Gaussian :=
+  evaluated.origins.capOriginTerm
+
+/-- The cached unanchored dyadic source area. -/
+abbrev sourceArea (evaluated : Evaluation request source otherSource first second) : Gaussian :=
+  evaluated.areas.sourceArea
+
+/-- The cached difference between source and pullback origin contributions. -/
+abbrev correction (evaluated : Evaluation request source otherSource first second) : Gaussian :=
+  evaluated.areas.correction
+
+/-- The cached source area centered at the common interval's left endpoint. -/
+abbrev sourceCenteredArea (evaluated : Evaluation request source otherSource first second) : Gaussian :=
+  evaluated.areas.sourceCenteredArea
+
+/-- The supplied polynomial stage is no earlier than the retained common floor. -/
+theorem later (evaluated : Evaluation request source otherSource first second) : request.index ≤ index :=
+  evaluated.originLaws.later
+
+/-- The cached source anchor equals the original source-origin pair. -/
+theorem sourceAnchor_eq (evaluated : Evaluation request source otherSource first second) :
+    evaluated.sourceAnchor = sourceOrigin (interval := interval) source otherSource :=
+  evaluated.originLaws.sourceAnchor_eq
+
+/-- The cached pullback anchor equals the retained pullback-origin pair. -/
+theorem capAnchor_eq (evaluated : Evaluation request source otherSource first second) :
+    evaluated.capAnchor = capOrigin request first second :=
+  evaluated.originLaws.capAnchor_eq
+
+/-- The cached source contribution uses its retained source anchor. -/
+theorem sourceOriginTerm_eq (evaluated : Evaluation request source otherSource first second) :
+    evaluated.sourceOriginTerm = SourceOriginTerm (interval := interval) source otherSource evaluated.sourceAnchor :=
+  evaluated.originLaws.sourceOriginTerm_eq
+
+/-- The cached pullback contribution uses its retained pullback anchor. -/
+theorem capOriginTerm_eq (evaluated : Evaluation request source otherSource first second) :
+    evaluated.capOriginTerm = CapOriginTerm request first second evaluated.capAnchor :=
+  evaluated.originLaws.capOriginTerm_eq
+
+/-- The cached source area is the actual dyadic reading on the common interval. -/
+theorem sourceArea_eq (evaluated : Evaluation request source otherSource first second) :
+    evaluated.sourceArea = dyadicArea (sourceValues source otherSource) depth
+      interval.edge.left.parameter interval.edge.right.parameter :=
+  evaluated.areaLaws.sourceArea_eq
+
+/-- The correction is exactly the source contribution minus the pullback contribution. -/
+theorem correction_eq (evaluated : Evaluation request source otherSource first second) :
+    evaluated.correction = evaluated.sourceOriginTerm - evaluated.capOriginTerm :=
+  evaluated.areaLaws.correction_eq
+
+/-- The origin-corrected source and original chart areas differ by less than the requested squared-error target. -/
+theorem bounded (evaluated : Evaluation request source otherSource first second) :
+    normSq (evaluated.sourceArea - evaluated.chart.retained.area.evaluated.chart.originalArea - evaluated.correction) <
+      requested :=
+  evaluated.areaLaws.bounded
+
+/-- The cached centered area equals the actual centered source reading. -/
+theorem sourceCenteredArea_eq (evaluated : Evaluation request source otherSource first second) :
+    evaluated.sourceCenteredArea = SourceCenteredValue (interval := interval) (depth := depth) source otherSource :=
+  evaluated.areaLaws.sourceCenteredArea_eq
+
+/-- The centered source and chart areas differ by less than the requested squared-error target. -/
+theorem centered_bounded (evaluated : Evaluation request source otherSource first second) :
+    normSq (evaluated.sourceCenteredArea - evaluated.chart.retained.area.evaluated.chart.centeredArea) < requested :=
+  evaluated.areaLaws.centered_bounded
+
+end Evaluation
+
+end
 
 open Purelib.Curves in
 /-- The cached centered source area is its unanchored area minus the one-edge source area. -/
@@ -449,10 +626,30 @@ floor and later-stage evidence are sufficient. -/
     chart.retained.area.evaluated.chart.centeredArea).trans_lt
       (Arithmetic.mul_lt_mul_of_pos_left_direct (by decide : (0 : Coordinate) < 2)
         (Arithmetic.add_lt_add_direct centeredSource chart.centered_bounded))
-  exact ⟨later, ribbon, chart, sourceAnchor, rfl, capAnchor, rfl, sourceOriginTerm, rfl, capOriginTerm, rfl,
-    sourceArea, source_unanchored request source otherSource first second ribbon, correction, rfl,
-    (congrArg normSq identity).trans_lt (close.trans_eq paid), sourceCenteredArea,
-      sourceCenteredEq, centeredClose.trans_eq paid⟩
+  exact
+    { ribbon := ribbon
+      chart := chart
+      origins :=
+        { sourceAnchor := sourceAnchor
+          capAnchor := capAnchor
+          sourceOriginTerm := sourceOriginTerm
+          capOriginTerm := capOriginTerm }
+      areas :=
+        { sourceArea := sourceArea
+          correction := correction
+          sourceCenteredArea := sourceCenteredArea }
+      originLaws :=
+        { later := later
+          sourceAnchor_eq := rfl
+          capAnchor_eq := rfl
+          sourceOriginTerm_eq := rfl
+          capOriginTerm_eq := rfl }
+      areaLaws :=
+        { sourceArea_eq := source_unanchored request source otherSource first second ribbon
+          correction_eq := rfl
+          bounded := (congrArg normSq identity).trans_lt (close.trans_eq paid)
+          sourceCenteredArea_eq := sourceCenteredEq
+          centered_bounded := centeredClose.trans_eq paid } }
 
 open Purelib.Curves in
 open Purelib.Integration in
@@ -752,48 +949,165 @@ theorem Evaluation.RestoredChart.total_magnitude
 
 end
 
-open Purelib.Riemann in
-open Purelib.Integration in
-open Purelib.Data in
+section
+
+open Purelib.Riemann
+open Purelib.Integration
+open Purelib.Data
+
+set_option genInjectivity false in
+/-- Retained source-endpoint increment, restoring connector, drift bound and connector area. -/
+structure Evaluation.SourceRestoredChartConnector where
+  /-- The cached paired source endpoint increment. -/
+  sourceTotal : PrimitivePoint
+  /-- The retained edge correcting the pullback total to the source total. -/
+  connector : PrimitivePoint
+  /-- The cached endpoint drift bound. -/
+  error : Coordinate
+  /-- The cached area contribution of the source-restoring edge. -/
+  connectorArea : Gaussian
+
+set_option genInjectivity false in
+/-- Endpoint-increment, connector and drift-payment laws for a twice-restored chart. -/
+structure Evaluation.SourceRestoredChartConnectorLaws
+    (evaluated : Evaluation request source otherSource first second) (retained : evaluated.RestoredChart)
+    (connectorData : Evaluation.SourceRestoredChartConnector) : Prop where
+  /-- The cached source total is the actual source endpoint increment. -/
+  sourceTotal_eq : connectorData.sourceTotal = sourceIncrement (interval := interval) source otherSource
+  /-- The connector is the source total minus the retained pullback total. -/
+  connector_eq : connectorData.connector = connectorData.sourceTotal.sub retained.summary.totalValue
+  /-- The drift bound equals the request's actual increment error. -/
+  error_eq : connectorData.error = incrementError (index := index) request
+  /-- The endpoint drift is strictly below the source ribbon target. -/
+  error_paid : connectorData.error < sourceRibbonTarget requested
+  /-- Each connector component has squared norm at most the cached drift error. -/
+  connector_bounded : PrimitiveAreaBounds.PrimitivePoint.Bounded connectorData.connector connectorData.error
+
+set_option genInjectivity false in
+/-- Path, summary-total, connector-area and final area-comparison laws for a twice-restored chart. -/
+structure Evaluation.SourceRestoredChartSummaryLaws
+    (evaluated : Evaluation request source otherSource first second) (retained : evaluated.RestoredChart)
+    (connectorData : Evaluation.SourceRestoredChartConnector) (path : List PrimitivePoint) (summary : Summary path)
+    (bound : Coordinate) : Prop where
+  /-- The path is the first restored path followed by the source connector. -/
+  path_eq : path = retained.path ++ [connectorData.connector]
+  /-- The summary total is exactly the cached source total. -/
+  total_eq : summary.totalValue = connectorData.sourceTotal
+  /-- The connector area is the edge area from the retained pullback total to the source total. -/
+  connectorArea_eq : connectorData.connectorArea = edgeArea retained.summary.totalValue connectorData.sourceTotal
+  /-- The new summary area is the retained chart area plus the cached connector area. -/
+  area_eq : summary.areaValue = retained.summary.areaValue + connectorData.connectorArea
+  /-- The bound is twice the retained chart bound plus the magnitude-weighted source-connector error. -/
+  bound_eq : bound = 2 * (retained.bound + 4 *
+    sourceTotalMagnitude (data := data) (otherData := otherData) (requested := requested) * connectorData.error)
+  /-- The centered source area and twice-restored summary area satisfy the retained bound. -/
+  bounded : normSq (evaluated.sourceCenteredArea - summary.areaValue) ≤ bound
+
 set_option genInjectivity false in
 /-- Retain a second endpoint correction restoring the exact source increment total.
 
 The first restored chart, drift payment, appended connector and cached summary remain linked by exact equations. The new
 area comparison includes the connector's contribution. -/
 structure Evaluation.SourceRestoredChart (evaluated : Evaluation request source otherSource first second) where
-  /-- The first restored chart with exact pullback total. -/ retained : evaluated.RestoredChart
-  /-- The cached paired source endpoint increment. -/ sourceTotal : PrimitivePoint
-  /-- The cached source total is the actual source endpoint increment. -/ sourceTotal_eq : sourceTotal = sourceIncrement
-    (interval := interval) source otherSource
-  /-- The retained edge correcting the pullback total to the source total. -/ connector : PrimitivePoint
-  /-- The connector is the source total minus the retained pullback total. -/ connector_eq : connector = sourceTotal.sub
-    retained.summary.totalValue
-  /-- The cached endpoint drift bound. -/ error : Coordinate
-  /-- The drift bound equals the request's actual increment error. -/ error_eq : error = incrementError (index := index)
-    request
-  /-- The endpoint drift is strictly below the source ribbon target. -/ error_paid : error < sourceRibbonTarget
-    requested
-  /-- Each connector component has squared norm at most the cached drift error. -/ connector_bounded :
-    PrimitiveAreaBounds.PrimitivePoint.Bounded (connector) error
-  /-- The actual twice-restored chart increment list. -/ path : List PrimitivePoint
-  /-- The path is the first restored path followed by the source connector. -/ path_eq : path = retained.path ++
-    [connector]
-  /-- The cached total and cumulative-area summary of the twice-restored path. -/ summary :
-    Summary path
-  /-- The summary total is exactly the cached source total. -/ total_eq : summary.totalValue = sourceTotal
-  /-- The cached area contribution of the source-restoring edge. -/ connectorArea : Gaussian
-  /-- The connector area is the edge area from the retained pullback total to the source total. -/ connectorArea_eq :
-    connectorArea = edgeArea retained.summary.totalValue sourceTotal
-  /-- The new summary area is the retained chart area plus the cached connector area. -/ area_eq : summary.areaValue =
-    retained.summary.areaValue + connectorArea
-  /-- The retained complete source-area comparison bound. -/ bound : Coordinate
-  /-- The bound is twice the retained chart bound plus the magnitude-weighted source-connector error. -/ bound_eq :
-    bound = 2 * (retained.bound + 4 *
-    sourceTotalMagnitude (data := data) (otherData := otherData) (requested := requested) * error)
-  /-- The centered source area and twice-restored summary area satisfy the retained bound. -/ bounded :
-    normSq (evaluated.sourceCenteredArea - summary.areaValue) ≤ bound
+  /-- The first restored chart with exact pullback total. -/
+  retained : evaluated.RestoredChart
+  /-- Retained source-endpoint increment, restoring connector, drift bound and connector area. -/
+  connectorData : Evaluation.SourceRestoredChartConnector
+  /-- The actual twice-restored chart increment list. -/
+  path : List PrimitivePoint
+  /-- The cached total and cumulative-area summary of the twice-restored path. -/
+  summary : Summary path
+  /-- The retained complete source-area comparison bound. -/
+  bound : Coordinate
+  /-- Endpoint-increment, connector and drift-payment laws. -/
+  connectorLaws : Evaluation.SourceRestoredChartConnectorLaws request source otherSource first second
+    evaluated retained connectorData
+  /-- Path, summary-total, connector-area and final area-comparison laws. -/
+  summaryLaws : Evaluation.SourceRestoredChartSummaryLaws request source otherSource first second
+    evaluated retained connectorData path summary bound
 
 constructive_injectivity Evaluation.SourceRestoredChart
+
+namespace Evaluation.SourceRestoredChart
+
+variable {request source otherSource first second}
+variable {evaluated : Evaluation request source otherSource first second}
+
+/-- The cached paired source endpoint increment. -/
+abbrev sourceTotal (restored : evaluated.SourceRestoredChart) : PrimitivePoint :=
+  restored.connectorData.sourceTotal
+
+/-- The retained edge correcting the pullback total to the source total. -/
+abbrev connector (restored : evaluated.SourceRestoredChart) : PrimitivePoint :=
+  restored.connectorData.connector
+
+/-- The cached endpoint drift bound. -/
+abbrev error (restored : evaluated.SourceRestoredChart) : Coordinate :=
+  restored.connectorData.error
+
+/-- The cached area contribution of the source-restoring edge. -/
+abbrev connectorArea (restored : evaluated.SourceRestoredChart) : Gaussian :=
+  restored.connectorData.connectorArea
+
+/-- The cached source total is the actual source endpoint increment. -/
+theorem sourceTotal_eq (restored : evaluated.SourceRestoredChart) :
+    restored.sourceTotal = sourceIncrement (interval := interval) source otherSource :=
+  restored.connectorLaws.sourceTotal_eq
+
+/-- The connector is the source total minus the retained pullback total. -/
+theorem connector_eq (restored : evaluated.SourceRestoredChart) :
+    restored.connector = restored.sourceTotal.sub restored.retained.summary.totalValue :=
+  restored.connectorLaws.connector_eq
+
+/-- The drift bound equals the request's actual increment error. -/
+theorem error_eq (restored : evaluated.SourceRestoredChart) :
+    restored.error = incrementError (index := index) request :=
+  restored.connectorLaws.error_eq
+
+/-- The endpoint drift is strictly below the source ribbon target. -/
+theorem error_paid (restored : evaluated.SourceRestoredChart) :
+    restored.error < sourceRibbonTarget requested :=
+  restored.connectorLaws.error_paid
+
+/-- Each connector component has squared norm at most the cached drift error. -/
+theorem connector_bounded (restored : evaluated.SourceRestoredChart) :
+    PrimitiveAreaBounds.PrimitivePoint.Bounded restored.connector restored.error :=
+  restored.connectorLaws.connector_bounded
+
+/-- The path is the first restored path followed by the source connector. -/
+theorem path_eq (restored : evaluated.SourceRestoredChart) :
+    restored.path = restored.retained.path ++ [restored.connector] :=
+  restored.summaryLaws.path_eq
+
+/-- The summary total is exactly the cached source total. -/
+theorem total_eq (restored : evaluated.SourceRestoredChart) :
+    restored.summary.totalValue = restored.sourceTotal :=
+  restored.summaryLaws.total_eq
+
+/-- The connector area is the edge area from the retained pullback total to the source total. -/
+theorem connectorArea_eq (restored : evaluated.SourceRestoredChart) :
+    restored.connectorArea = edgeArea restored.retained.summary.totalValue restored.sourceTotal :=
+  restored.summaryLaws.connectorArea_eq
+
+/-- The new summary area is the retained chart area plus the cached connector area. -/
+theorem area_eq (restored : evaluated.SourceRestoredChart) :
+    restored.summary.areaValue = restored.retained.summary.areaValue + restored.connectorArea :=
+  restored.summaryLaws.area_eq
+
+/-- The bound is twice the retained chart bound plus the magnitude-weighted source-connector error. -/
+theorem bound_eq (restored : evaluated.SourceRestoredChart) :
+    restored.bound = 2 * (restored.retained.bound + 4 *
+      sourceTotalMagnitude (data := data) (otherData := otherData) (requested := requested) * restored.error) :=
+  restored.summaryLaws.bound_eq
+
+/-- The centered source area and twice-restored summary area satisfy the retained bound. -/
+theorem bounded (restored : evaluated.SourceRestoredChart) :
+    normSq (evaluated.sourceCenteredArea - restored.summary.areaValue) ≤ restored.bound :=
+  restored.summaryLaws.bounded
+
+end Evaluation.SourceRestoredChart
+
+end
 
 open Purelib.Riemann in
 open Purelib.Integration in
@@ -853,11 +1167,30 @@ enlarged area-error bound. -/
     rw [area, show evaluated.sourceCenteredArea - (retained.summary.areaValue + connectorArea) =
       (evaluated.sourceCenteredArea - retained.summary.areaValue) - connectorArea by ring1]
     exact estimate
-  exact ⟨retained, sourceTotal, rfl, connector, rfl, error, rfl, incrementError_paid request evaluated.later,
-    connectorBound,
-    retained.path ++ [connector], rfl, summary, total, connectorArea, rfl, area,
-    2 * (retained.bound + 4 * sourceTotalMagnitude (data := data) (otherData := otherData) (requested := requested) *
-      error), rfl, bounded⟩
+  exact
+    { retained := retained
+      connectorData :=
+        { sourceTotal := sourceTotal
+          connector := connector
+          error := error
+          connectorArea := connectorArea }
+      path := retained.path ++ [connector]
+      summary := summary
+      bound := 2 * (retained.bound + 4 *
+        sourceTotalMagnitude (data := data) (otherData := otherData) (requested := requested) * error)
+      connectorLaws :=
+        { sourceTotal_eq := rfl
+          connector_eq := rfl
+          error_eq := rfl
+          error_paid := incrementError_paid request evaluated.later
+          connector_bounded := connectorBound }
+      summaryLaws :=
+        { path_eq := rfl
+          total_eq := total
+          connectorArea_eq := rfl
+          area_eq := area
+          bound_eq := rfl
+          bounded := bounded } }
 
 open Purelib.Curves in
 open Purelib.Integration in

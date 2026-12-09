@@ -40,43 +40,27 @@ import Purelib.RootIsolation.Newton.Extraction.Separated.Basic
 import Purelib.RootIsolation.Owner.Local.Basic
 import Purelib.RootIsolation.Progressive.Extraction.Majorants
 
+/-! Root-state extraction from progressive chamber continuation states. -/
+
+public section
+
 open Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table (CoefficientTable)
 open Purelib.RootIsolation.Progressive.Chamber.Basic (SimpleRootChamber)
-
 open Purelib.Data.Rat
-
 open Purelib.Geometry.Rational
-
 open Purelib.Polynomial
-
 open Purelib.RootIsolation
 
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
 namespace Purelib.RootIsolation.Progressive.Chamber.State
-open Purelib.Data.Gaussian
 namespace ChamberContinuationState
+
+open Purelib.Data.Gaussian
 
 /-- Build the original extraction majorants for the next coefficient reading on a retained owner box.
 
 The fixed reference table and chamber allowance bound control the derivative, Lipschitz and Taylor quantities of the
 admitted next reading. -/
-def majorantsAt
+@[expose] def majorantsAt
     {reference : CoefficientTable} {chamber :
       SimpleRootChamber reference}
     (state : ChamberContinuationState chamber) (epsilon : Fraction.Rational)
@@ -89,37 +73,11 @@ def majorantsAt
     (state.reference_same_nextTable epsilon positive) chamber.referenceSmall
     (state.nextTable_chamberSmall epsilon positive)
     (state.family.owner index).box
-end ChamberContinuationState
-
-end Purelib.RootIsolation.Progressive.Chamber.State
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Chamber.State
-open Purelib.Data.Gaussian
-namespace ChamberContinuationState
 
 /-- Construct the separated axis eliminants for the next retained coefficient reading.
 
 The original positive-degree witness supplies nonzeroness and the exact degree-indexed elimination certificate. -/
-def nextElimination
+@[expose] def nextElimination
     {reference : CoefficientTable} {chamber :
       SimpleRootChamber reference}
     (state : ChamberContinuationState chamber) (epsilon : Fraction.Rational)
@@ -133,36 +91,10 @@ def nextElimination
     (Dense.Gaussian.Degree.Global.isZero_false_of_natDegree_pos
       (state.nextTableDegreePositive epsilon positive))
     (state.nextTableDegreePositive epsilon positive)
-end ChamberContinuationState
-
-end Purelib.RootIsolation.Progressive.Chamber.State
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Chamber.State
-open Purelib.Data.Gaussian
-namespace ChamberContinuationState
 
 /-- Robust derivative separation for the next reading, restricted from the
 fixed reference owner to the current live owner. -/
-def separationAt
+@[expose] def separationAt
     {reference : CoefficientTable} {chamber :
       SimpleRootChamber reference}
     (state : ChamberContinuationState chamber) (epsilon : Fraction.Rational)
@@ -182,38 +114,12 @@ def separationAt
     (state.nextTable epsilon positive) chamber.squarefree seedBox
     (state.reference_same_nextTable epsilon positive) referenceLocal nextLocal
   exact globalSeparation.restrict (state.refinesSeed index)
-end ChamberContinuationState
-
-end Purelib.RootIsolation.Progressive.Chamber.State
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Chamber.State
-open Purelib.Data.Gaussian
-namespace ChamberContinuationState
 
 /-- Transport the retained owner's winding certificate to the next coefficient reading on the same box.
 
 The original transfer supplies right-side clearance and preserves winding four, retaining a nonzero raw winding state.
 -/
-def transportedRawStateAt
+@[expose] def transportedRawStateAt
     {reference : CoefficientTable} {chamber :
       SimpleRootChamber reference}
     (state : ChamberContinuationState chamber) (epsilon : Fraction.Rational)
@@ -230,35 +136,9 @@ def transportedRawStateAt
     have transported := (state.transferAt epsilon positive index).rightWinding_eq
     rw [transported, (state.family.owner index).rawWindingFour] at zero
     exact (show (4 : Int) ≠ 0 by decide) zero
-end ChamberContinuationState
-
-end Purelib.RootIsolation.Progressive.Chamber.State
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Chamber.State
-open Purelib.Data.Gaussian
-namespace ChamberContinuationState
 
 /-- Fully explicit Newton extraction for one owner of the next reading. -/
-def extractionAt
+@[expose] def extractionAt
     {reference : CoefficientTable} {chamber :
       SimpleRootChamber reference}
     (state : ChamberContinuationState chamber) (epsilon : Fraction.Rational)
@@ -273,32 +153,6 @@ def extractionAt
     (state.separationAt epsilon positive index)
     (state.majorantsAt epsilon positive index)
     (state.nextElimination epsilon positive) positive
-end ChamberContinuationState
-
-end Purelib.RootIsolation.Progressive.Chamber.State
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Chamber.State
-open Purelib.Data.Gaussian
-namespace ChamberContinuationState
 
 /-- The next-reading derivative majorant is exactly the fixed reference-table majorant on the original owner box. -/
 @[simp] theorem majorantsAt_derivative
@@ -309,32 +163,6 @@ namespace ChamberContinuationState
     (state.majorantsAt epsilon positive index).derivative =
       reference.admittedExtractionDerivative chamber.target
         (state.family.owner index).box := rfl
-end ChamberContinuationState
-
-end Purelib.RootIsolation.Progressive.Chamber.State
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Chamber.State
-open Purelib.Data.Gaussian
-namespace ChamberContinuationState
 
 /-- The next-reading Lipschitz majorant is exactly the fixed reference-table majorant on the original owner box. -/
 @[simp] theorem majorantsAt_lipschitz
@@ -345,32 +173,6 @@ namespace ChamberContinuationState
     (state.majorantsAt epsilon positive index).lipschitz =
       reference.admittedExtractionLipschitz chamber.target
         (state.family.owner index).box := rfl
-end ChamberContinuationState
-
-end Purelib.RootIsolation.Progressive.Chamber.State
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Chamber.State
-open Purelib.Data.Gaussian
-namespace ChamberContinuationState
 
 /-- The next-reading Taylor majorant is exactly the fixed reference-table majorant on the original owner box. -/
 @[simp] theorem majorantsAt_taylor
@@ -381,32 +183,6 @@ namespace ChamberContinuationState
     (state.majorantsAt epsilon positive index).taylor =
       reference.admittedExtractionTaylor chamber.target
         (state.family.owner index).box := rfl
-end ChamberContinuationState
-
-end Purelib.RootIsolation.Progressive.Chamber.State
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Chamber.State
-open Purelib.Data.Gaussian
-namespace ChamberContinuationState
 
 /-- The retained next-reading separation margin equals the original reference Bézout margin at its seed owner. -/
 @[simp] theorem separationAt_margin
@@ -417,32 +193,6 @@ namespace ChamberContinuationState
     (state.separationAt epsilon positive index).margin =
       Dense.Gaussian.Derivative.Separation.Bezout.approximateMargin chamber.squarefree.right
         (chamber.owners.owner index).box := rfl
-end ChamberContinuationState
-
-end Purelib.RootIsolation.Progressive.Chamber.State
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Chamber.State
-open Purelib.Data.Gaussian
-namespace ChamberContinuationState
 
 /-- Transport to the next reading retains exactly the original owner box. -/
 @[simp] theorem
@@ -453,32 +203,6 @@ namespace ChamberContinuationState
     (positive : 0 < epsilon) (index : chamber.Index) :
     (state.transportedRawStateAt epsilon positive index).box =
       (state.family.owner index).box := rfl
-end ChamberContinuationState
-
-end Purelib.RootIsolation.Progressive.Chamber.State
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Chamber.State
-open Purelib.Data.Gaussian
-namespace ChamberContinuationState
 
 /-- The transported raw state retains exactly the original predicted transport-clearance bound. -/
 @[simp] theorem
@@ -490,36 +214,10 @@ namespace ChamberContinuationState
     (state.transportedRawStateAt epsilon positive index).clearance.bound =
       state.transportedClearanceBound index :=
   state.transferAt_clearance_bound epsilon positive index
-end ChamberContinuationState
-
-end Purelib.RootIsolation.Progressive.Chamber.State
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Chamber.State
-open Purelib.Data.Gaussian
-namespace ChamberContinuationState
 
 /-- The degree-indexed extracted owner family for the next coefficient
 reading. -/
-def nextFamily
+@[expose] def nextFamily
     {reference : CoefficientTable} {chamber :
       SimpleRootChamber reference}
     (state : ChamberContinuationState chamber) (epsilon : Fraction.Rational)
@@ -538,32 +236,6 @@ def nextFamily
       (state.family.pairwiseSeparated left right different)
       (Box.Refinement.StrictInterior.refines (state.extractionAt epsilon positive left).core.strictCurrent)
       (Box.Refinement.StrictInterior.refines (state.extractionAt epsilon positive right).core.strictCurrent)
-end ChamberContinuationState
-
-end Purelib.RootIsolation.Progressive.Chamber.State
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Chamber.State
-open Purelib.Data.Gaussian
-namespace ChamberContinuationState
 
 /-- Every next-reading owner box meets the original positive squared-diagonal accuracy request. -/
 theorem nextFamily_accurate
@@ -574,32 +246,6 @@ theorem nextFamily_accurate
     ((state.nextFamily epsilon positive).owner index).box.diagonalSq ≤
       epsilon ^ 2 :=
   (state.extractionAt epsilon positive index).core.diagonalSq_le
-end ChamberContinuationState
-
-end Purelib.RootIsolation.Progressive.Chamber.State
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Chamber.State
-open Purelib.Data.Gaussian
-namespace ChamberContinuationState
 
 /-- Every next-reading owner box refines its exact original indexed owner box. -/
 theorem nextFamily_nested
@@ -611,32 +257,6 @@ theorem nextFamily_nested
       (state.family.owner index).box :=
   (Box.Refinement.StrictInterior.refines (state.extractionAt epsilon positive
       index).core.strictCurrent)
-end ChamberContinuationState
-
-end Purelib.RootIsolation.Progressive.Chamber.State
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Chamber.State
-open Purelib.Data.Gaussian
-namespace ChamberContinuationState
 
 /-- Every next-reading owner box lies strictly inside its exact original indexed owner box. -/
 theorem nextFamily_strict
@@ -647,32 +267,6 @@ theorem nextFamily_strict
     ((state.nextFamily epsilon positive).owner index).box.StrictInterior
       (state.family.owner index).box :=
   (state.extractionAt epsilon positive index).core.strictCurrent
-end ChamberContinuationState
-
-end Purelib.RootIsolation.Progressive.Chamber.State
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Chamber.State
-open Purelib.Data.Gaussian
-namespace ChamberContinuationState
 
 /-- The predicted owner-clearance bound is no larger than the actual retained next-owner clearance.
 
@@ -697,31 +291,6 @@ theorem predictedOwnerClearance_le_next
       transportedRawStateAt_box,
     transportedRawStateAt_clearance_bound,
       nextFamily] using predicted
-end ChamberContinuationState
-
-end Purelib.RootIsolation.Progressive.Chamber.State
-
-end
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Chamber.State
-open Purelib.Data.Gaussian
-namespace ChamberContinuationState
 
 /-- The next reading's refinement evaluation budget is strictly below its retained next-owner clearance.
 
@@ -763,9 +332,8 @@ theorem nextFamily_stable
     (state.nextTable epsilon positive) (state.same_nextTable epsilon positive)
     (state.nextGuardTarget epsilon) (state.family.owner index).box]
   exact currentStable
-end ChamberContinuationState
 
+end ChamberContinuationState
 end Purelib.RootIsolation.Progressive.Chamber.State
 
 end
-

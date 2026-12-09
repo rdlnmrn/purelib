@@ -47,6 +47,24 @@ def definiteIntegral (polynomial :
   GaussianEvaluation.eval (Antiderivative.antiderivative 0 polynomial) right -
     GaussianEvaluation.eval (Antiderivative.antiderivative 0 polynomial) left
 
+/-- The original antiderivative's scalar endpoint values give the real-axis integral. -/
+theorem definiteIntegral_real (polynomial : CoefficientPolynomial) (first last : Fraction.Rational) :
+    definiteIntegral polynomial ⟨first, 0⟩ ⟨last, 0⟩ =
+      (⟨Evaluation.scalarEval last (Antiderivative.antiderivative 0 polynomial) -
+        Evaluation.scalarEval first (Antiderivative.antiderivative 0 polynomial), 0⟩ : Gaussian.Basic.Canonical) := by
+  change GaussianEvaluation.eval _ (Gaussian.RationalEmbedding.ComplexLog.scalar last) -
+    GaussianEvaluation.eval _ (Gaussian.RationalEmbedding.ComplexLog.scalar first) = _
+  rw [GaussianEvaluation.eval_scalar last, GaussianEvaluation.eval_scalar first]
+  apply Gaussian.Basic.ext
+  · rfl
+  · change (0 : Fraction.Rational) - 0 = 0
+    decide
+
+/-- The rational polynomial's endpoint integral on the real axis has zero imaginary coordinate. -/
+theorem definiteIntegral_im (polynomial : CoefficientPolynomial) (first last : Fraction.Rational) :
+    (definiteIntegral polynomial ⟨first, 0⟩ ⟨last, 0⟩).im = 0 :=
+  congrArg Gaussian.Basic.im (definiteIntegral_real polynomial first last)
+
 /-- Reversing the displayed interval negates the exact finite integral. -/
 theorem definiteIntegral_reverse (polynomial :
   CoefficientPolynomial)

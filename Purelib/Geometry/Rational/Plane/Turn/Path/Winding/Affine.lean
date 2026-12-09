@@ -6,7 +6,7 @@ import Purelib.Polynomial.Dense.Rational.CauchyIndex.Affine
 import Purelib.Geometry.Rational.Plane.Turn.Path.Cover
 import Purelib.Tactic.Ring
 public import Purelib.Geometry.Rational.Plane.Turn.Lifted.Sum
-public import Purelib.Integration.Partition.Interval.Chain
+public import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Tactic.QuotientFreeOmega
 
 /-!

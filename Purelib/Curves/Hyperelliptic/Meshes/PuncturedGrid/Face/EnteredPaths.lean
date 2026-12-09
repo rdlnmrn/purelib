@@ -191,38 +191,86 @@ def locate {sheet : Fin 2} (domain : Periods.PeriodDomain models sheet) (point :
 end PeriodDomain
 
 set_option genInjectivity false in
+/-- The cached split-mesh vertex indices of the original path endpoints. -/
+structure EnteredEndpoints (vertexCount : Nat) where
+  /-- The cached index of the original starting point in the retained split mesh. -/
+  first : Fin vertexCount
+  /-- The cached index of the original finishing point in the retained split mesh. -/
+  last : Fin vertexCount
+
+set_option genInjectivity false in
+/-- Parent reachability and endpoint-coordinate readback laws for an entered path. -/
+structure EnteredPathLaws (models : BranchCellBank.FaceModels frames face)
+    (prepared : CoveredTracedPath path owner) (differential : Differential genus) (parentSheet : Fin 2)
+    (entry : Entry models base owner) (domain : Periods.PeriodDomain models entry.sheet)
+    (cache : ParentCache prepared differential parentSheet)
+    (mesh : PreparedSplitMesh domain.cuts cache.parents [base, finish])
+    (endpoints : EnteredEndpoints mesh.mesh.surface.mesh.vertices.length) : Prop where
+  /-- Every original cached parent is reached from the retained face owner on its actual sheet. -/
+  reached : ∀ parent ∈ cache.parents, ParentReached face.cell.box (models.frame.owners entry.sheet) parent
+  /-- The cached first mesh vertex is exactly the original path start. -/
+  first_eq : mesh.mesh.surface.mesh.coordinate endpoints.first = base
+  /-- The cached last mesh vertex is exactly the original path finish. -/
+  last_eq : mesh.mesh.surface.mesh.coordinate endpoints.last = finish
+
+set_option genInjectivity false in
 /-- All expensive finite data are explicit caches. The source owner is the one in the supplied preparation, not an
 independently prepared substitute. -/
 structure EnteredPath (models : BranchCellBank.FaceModels frames face) (prepared :
   CoveredTracedPath path owner)
     (differential : Differential genus) (parentSheet : Fin 2) where
-  /-- The original inherited source owner's retained face-sheet assignment. -/ entry : Entry models base
-    owner
-  /-- The cached complete face domain on this exact original selected sheet. -/ domain : Periods.PeriodDomain models
-    entry.sheet
-  /-- The original preparation's retained differential parent and coverage cache. -/ cache :
-    ParentCache prepared differential parentSheet
-  /-- Every original cached parent is reached from the retained face owner on its actual sheet. -/ reached : ∀ parent ∈
-    cache.parents, ParentReached face.cell.box (models.frame.owners entry.sheet) parent
-  /-- The cached original parent splitting retaining both actual path endpoint coordinates. -/ mesh :
-    PreparedSplitMesh domain.cuts cache.parents [base, finish]
-  /-- The retained fragment bounds for the original face patch and differential. -/ bounds :
-    FragmentBounds domain.patch differential
-  /-- The retained original clear-face primitive overlap bounds. -/ globalBounds :
-    PrimitiveOverlapBounds face.clearance (PreparedPrimitiveSamples.differentialNumerator
-    differential)
-  /-- The cached index of the original starting point in the retained split mesh. -/ first : Fin
-    mesh.mesh.surface.mesh.vertices.length
-  /-- The cached index of the original finishing point in the retained split mesh. -/ last : Fin
-    mesh.mesh.surface.mesh.vertices.length
-  /-- The cached first mesh vertex is exactly the original path start. -/ first_eq : mesh.mesh.surface.mesh.coordinate
-    first = base
-  /-- The cached last mesh vertex is exactly the original path finish. -/ last_eq : mesh.mesh.surface.mesh.coordinate
-    last = finish
+  /-- The original inherited source owner's retained face-sheet assignment. -/
+  entry : Entry models base owner
+  /-- The cached complete face domain on this exact original selected sheet. -/
+  domain : Periods.PeriodDomain models entry.sheet
+  /-- The original preparation's retained differential parent and coverage cache. -/
+  cache : ParentCache prepared differential parentSheet
+  /-- The cached original parent splitting retaining both actual path endpoint coordinates. -/
+  mesh : PreparedSplitMesh domain.cuts cache.parents [base, finish]
+  /-- The retained fragment bounds for the original face patch and differential. -/
+  bounds : FragmentBounds domain.patch differential
+  /-- The retained original clear-face primitive overlap bounds. -/
+  globalBounds : PrimitiveOverlapBounds face.clearance
+    (PreparedPrimitiveSamples.differentialNumerator differential)
+  /-- The cached split-mesh vertex indices of the original path endpoints. -/
+  endpoints : EnteredEndpoints mesh.mesh.surface.mesh.vertices.length
+  /-- Parent reachability and endpoint-coordinate readback laws. -/
+  laws : EnteredPathLaws models prepared differential parentSheet entry domain cache mesh endpoints
 
 constructive_injectivity EnteredPath
 
 namespace EnteredPath
+
+/-- The cached index of the original starting point in the retained split mesh. -/
+abbrev first {prepared : CoveredTracedPath path owner} {differential : Differential genus}
+    {parentSheet : Fin 2} (entered : EnteredPath models prepared differential parentSheet) :
+    Fin entered.mesh.mesh.surface.mesh.vertices.length :=
+  entered.endpoints.first
+
+/-- The cached index of the original finishing point in the retained split mesh. -/
+abbrev last {prepared : CoveredTracedPath path owner} {differential : Differential genus}
+    {parentSheet : Fin 2} (entered : EnteredPath models prepared differential parentSheet) :
+    Fin entered.mesh.mesh.surface.mesh.vertices.length :=
+  entered.endpoints.last
+
+/-- Every original cached parent is reached from the retained face owner on its actual sheet. -/
+theorem reached {prepared : CoveredTracedPath path owner} {differential : Differential genus}
+    {parentSheet : Fin 2} (entered : EnteredPath models prepared differential parentSheet) :
+    ∀ parent ∈ entered.cache.parents,
+      ParentReached face.cell.box (models.frame.owners entered.entry.sheet) parent :=
+  entered.laws.reached
+
+/-- The cached first mesh vertex is exactly the original path start. -/
+theorem first_eq {prepared : CoveredTracedPath path owner} {differential : Differential genus}
+    {parentSheet : Fin 2} (entered : EnteredPath models prepared differential parentSheet) :
+    entered.mesh.mesh.surface.mesh.coordinate entered.first = base :=
+  entered.laws.first_eq
+
+/-- The cached last mesh vertex is exactly the original path finish. -/
+theorem last_eq {prepared : CoveredTracedPath path owner} {differential : Differential genus}
+    {parentSheet : Fin 2} (entered : EnteredPath models prepared differential parentSheet) :
+    entered.mesh.mesh.surface.mesh.coordinate entered.last = finish :=
+  entered.laws.last_eq
 
 /-- Every contained parent piece follows the original entered face's operational root at its first endpoint.
 
@@ -297,10 +345,19 @@ def ofEntry (entry : Entry models base owner) (domain : Periods.PeriodDomain mod
     (Geometry.allCells_mem domain.geometry _ _) firstCell.inside
   let last := mesh.mesh.lookup finish lastMember lastCell.column lastCell.row
     (Geometry.allCells_mem domain.geometry _ _) lastCell.inside
-  ⟨entry, domain, cache, reached, mesh, FragmentBounds.build domain.patch differential,
-    PrimitiveOverlapBounds.build face.clearance (PreparedPrimitiveSamples.differentialNumerator differential),
-      first.index, last.index,
-    first.coordinate_eq, last.coordinate_eq⟩
+  { entry := entry
+    domain := domain
+    cache := cache
+    mesh := mesh
+    bounds := FragmentBounds.build domain.patch differential
+    globalBounds := PrimitiveOverlapBounds.build face.clearance
+      (PreparedPrimitiveSamples.differentialNumerator differential)
+    endpoints := { first := first.index, last := last.index }
+    laws := by
+      exact
+        { reached := reached
+          first_eq := first.coordinate_eq
+          last_eq := last.coordinate_eq } }
 
 /-- Automatic sheet assignment and comparison geometry for an actual contained preparation starting at any grid vertex.
 No analytic premise is required, and the original preparation is never run again. -/

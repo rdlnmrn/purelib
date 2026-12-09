@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Rational.Plane.Turn.Path.Branch.Mixed
-public import Purelib.Integration.Partition.Interval
+public import Purelib.Data.Rat.Interval.Partition
 import Purelib.Data.List.Fold
 import Purelib.Tactic.QuotientFreeOmega
 

@@ -12,7 +12,7 @@ public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
 
-public import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Face.Integral.Decomposition
+import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Face.Integral.Decomposition
 
 /-! # Per-crop value-zero charges, tolerances, and fresh preparation -/
 
@@ -84,7 +84,6 @@ variable (bank : FaceBank kept budgets tolerance positive)
 variable (same : (index : Fin parents.length) → (requests.get index).patch = (covered.entry index).1)
 variable (zero : basis.exponent = 0)
 
-
 /-- The actual per-crop face-jump, numerical and independent source-comparison charge. -/
 @[expose] def valueZeroCharge (index : Fin parents.length)
     (position : Fin (splits.partitionAt index).intervals.length) : Rational :=
@@ -96,7 +95,7 @@ variable (zero : basis.exponent = 0)
       request.request.index (Purelib.Riemann.Readings.PreparedPrimitiveSamples.differentialNumerator basis))
     (same index)) request.patchPrimitive
   let face := bank.entry kept budgets tolerance positive index position
-  2 * (2 * (face.2.2.2.bound + tolerance) +
+  2 * (2 * (face.jumps.bound + tolerance) +
     2 * (source.preparation.query.valueZero_primitiveComparison frame basis zero
       (source.primitiveView primitive)).bound * (interval.upper - interval.lower) ^ 2)
 
@@ -402,16 +401,36 @@ actual crops built from those same requests and face domains.
     requestedPositive requestPositive coefficientPositive (occurrences_proper parents occurrences) minimum
   exact ⟨early, RegularCrops.build located classified regular early.2.requests occurrences domains⟩
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
+open Purelib.Riemann.RootContinuation
+
+attribute [local irreducible]
+  Purelib.Curves.Legendre.Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+
+set_option genInjectivity false in
 /-- The controlled crop and common-reading bank at its selected scalar budget. -/
-@[expose] def ValueZeroReadings (domains : FaceDomainBank frames faces.regulars)
+structure ValueZeroReadings (domains : FaceDomainBank frames faces.regulars)
     (requested requestTarget coefficientTarget : Rational)
-    (requestedPositive : 0 < requested) (minimum : Nat) : Type _ :=
-  Σ acquired : (Σ early : (Σ budgets : FaceScalarBudgets basis (2 * FaceDomainBank.stepsBound domains + 5)
-    (valueZeroFaceTolerance (splits := splits) requested / 16) domains,
-    ControlledParents parents localCount requestTarget coefficientTarget (max minimum budgets.index)),
-    RegularCrops located classified regular early.2.requests occurrences domains),
-  FaceBank acquired.2 acquired.1.1 (valueZeroFaceTolerance (splits := splits) requested)
+    (requestedPositive : 0 < requested) (minimum : Nat) where
+  /-- The retained face scalar budget bank for the proposed physical split ceiling. -/
+  budgets : FaceScalarBudgets basis (2 * FaceDomainBank.stepsBound domains + 5)
+    (valueZeroFaceTolerance (splits := splits) requested / 16) domains
+  /-- The retained controlled parent requests acquired at the combined stage floor. -/
+  controlled : ControlledParents parents localCount requestTarget coefficientTarget (max minimum budgets.index)
+  /-- The retained physical crops built from the controlled parent requests and face domains. -/
+  crops : RegularCrops located classified regular controlled.requests occurrences domains
+  /-- The retained common face-reading bank built on the crops and scalar budgets. -/
+  faceBank : FaceBank crops budgets (valueZeroFaceTolerance (splits := splits) requested)
     (valueZeroFaceTolerance_positive requestedPositive)
+
+end
 
 /-- Prepare controlled crops and their common face readings from one early scalar bank.
 
@@ -429,7 +448,8 @@ reading, with a separate connector tolerance and actual split-count stage.
   let acquired := prepareValueZeroCrops (splits := splits) (located := located) (classified := classified)
     (regular := regular) (occurrences := occurrences) covered domains requested requestTarget coefficientTarget
     requestedPositive requestPositive coefficientPositive minimum
-  exact ⟨acquired, faceBank acquired.2 acquired.1.1 _ (valueZeroFaceTolerance_positive requestedPositive)⟩
+  exact ⟨acquired.1.1, acquired.1.2, acquired.2,
+    faceBank acquired.2 acquired.1.1 _ (valueZeroFaceTolerance_positive requestedPositive)⟩
 
 /-- A fresh covered source and the controlled face bank selected for one tolerance. -/
 @[expose] def ValueZeroFresh (covered : CoveredParents localCount parents)
@@ -475,7 +495,6 @@ original crop counts and parent movements before the new readings.
     requestedPositive tolerancePositive coefficientPositive requestMinimum
   ((⟨fresh, rfl⟩ : {value : PreparedParents covered floor freshTargets // value = fresh}),
     (⟨readings, rfl⟩ : {value // value = readings}))
-
 
 end FaceBank
 

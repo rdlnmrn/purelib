@@ -56,8 +56,9 @@ import Purelib.Geometry.Rational.Box.Point
 import Purelib.Tactic.Ring
 import Purelib.Algebra.FiniteSum.Fin
 
+/-! Spectral cluster tracking, boundary clearance, and path-mesh transport regressions. -/
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
-/-! Exact inertia of a nondiagonal matrix and its sheared congruence. -/
 
 open Purelib.Data.Gaussian.Basic (Canonical conj)
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
@@ -250,7 +251,9 @@ example (t : Rational) :
   zeroDeterminantInventory.zero_eval (by decide +kernel) t
 
 example (t : Rational) :
-    Matrix.Determinant.Laplace.scalarDeterminant 1 (constantDeterminantPiece.eval t) ≠ 0 :=
+    Matrix.Determinant.Laplace.scalarDeterminant 1 (constantDeterminantPiece.eval t) =
+      constantDeterminantInventory.polynomial.leadingCoeff ∧
+      constantDeterminantInventory.polynomial.leadingCoeff ≠ 0 :=
   constantDeterminantInventory.constant_eval_ne_zero (by decide +kernel) (by decide +kernel) t
 
 /-- The degree of this determinant path is two, although its matrix dimension is one. -/
@@ -529,7 +532,7 @@ private def quadraticDeterminantLookup : Bool :=
             dsimp only [index]
             rw [found.property]
             exact prepared.inspection
-          RootPositions.sameIndex index wanted &&
+          Characteristic.RootIndex.sameIndex index wanted &&
             quadraticCheckedPosition (roots.get index.factor) index.factorRoot source inspection same chain position
     | _ => false
 
@@ -570,7 +573,7 @@ private def quadraticAdmissionPosition :=
 
 /-- Cached lookup finds the classification at the computed original admission's location. -/
 example : (quadraticAdmissionPosition.positions.lookup quadraticAdmissionLocation.1).isSome = true := by
-  have found := RootPositions.findIndex?_isSome_of_mem
+  have found := RootPositions.findIndex?_isSome_of_mem.mpr
     (show quadraticAdmissionLocation.1 ∈ [quadraticAdmissionLocation.1] from List.Mem.head _)
   unfold RootPositions.lookup
   split

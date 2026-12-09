@@ -7,7 +7,7 @@ public import Purelib.Topology.Knot.Invariants.Quandle
 public import Purelib.Topology.Knot.Tangle.Rational
 import Purelib.Algebra.Ring.Basic
 import Purelib.Data.Int.Arithmetic
-import Purelib.Data.Int.Division
+public import Purelib.Data.Int.Division
 import Purelib.Data.Int.Order
 import Purelib.Data.Nat.Division
 import Purelib.Tactic.QuotientFreeOmega

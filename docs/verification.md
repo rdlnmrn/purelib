@@ -79,25 +79,32 @@ standalone targets (each also runnable individually):
 - `verifyModules` — per-module source policy, environment lint, and prepared
   projection checks.
 - `verifyRegressions` — designated native runtime regressions (one Lake job per
-  executable; expensive numerical observations remain opt-in).
+  executable, with a separate watchdog for each configured mode; expensive
+  numerical observations remain opt-in).
 - `verifyAxioms` — authoritative axiom, constructive-exclusion, and physical IR
   execution-coverage audit across the full configured scope (including
-  configured script owners), run in one multi-threaded Babashka controller with
-  live progress (`axioms:k/16`).
+  configured script owners), run in one multi-threaded Babashka/JVM controller
+  with live progress (`axioms:k/16`), persistent execution-coverage pass
+  caching, inline shortest retained dependency paths on unexpected axiom
+  failures, and bounded per-batch extra imports on small runners (`<= 4` CPUs).
 - `verifyModular` — both independent modular proof checkers (`con-leche` and
   `con-ron`) over the resolved compiled artifact graph (including private parts
   and generated declarations), with live progress (`modular:graph`,
-  `modular:k/16`) and automatic `--modular` vs `--module` selection within host
-  RAM and watchdog limits.
+  `modular:k/16`), automatic `--modular` (with `--only-modules=FILE` partial
+  filtering) vs `--module` selection within host RAM and watchdog limits,
+  concurrent checker execution on large hosts (`>= 64` cores), and root-agnostic
+  completion-driven `--no-graph` pre-check waves on large rebuild tails
+  (disableable with `PURELIB_DISABLE_MODULAR_PIPELINE=1`).
 - `verifyTooling` — Clojure tooling suite in one supervised controller with
   reusable parallel worker JVMs, longest-case-first scheduling, and live
   per-case progress (`tooling:<suite>/<case>` + `tooling:summary`).
 
 Checked `scripts/run-lake.sh` builds coordinate CPU slots across all five
 stages via a shared POSIX FIFO jobserver (`PURELIB_JOBSERVER_FIFO`) seeded from
-`LEAN_NUM_THREADS`, raise `ulimit -Sn` up to `65536` when permitted, and
-suppress subprocess output on passing checks (retaining full output on failure
-or `-v`).
+`PURELIB_TOTAL_CORES` (the total compiler worker × thread budget derived from
+`LEAN_NUM_THREADS`, keeping `LEAN_NUM_THREADS` memory-bounded for Lean compiler
+workers), raise `ulimit -Sn` up to `65536` when permitted, and suppress
+subprocess output on passing checks (retaining full output on failure or `-v`).
 
 Freeze source and tooling edits during a final run; the wrapper holds the
 worktree build lock through verification. Completed stage results are reused
@@ -283,8 +290,15 @@ For scoped construction or execution diagnostics (which disable pass reuse):
   roots by `(module, declaration)` since standalone scripts share `main`.
 
 Verification manifests live under `.lake/verification/`. GitHub Actions CI
-(`.github/workflows/lean-ci.yml`) runs `scripts/run-lake.sh --no-ansi build verify`
-on pushes to `master`, non-draft PRs targeting `master`, and manual dispatches.
+(`.github/workflows/lean-ci.yml`) runs checked Lake on pushes to `master`,
+non-draft PRs targeting `master`, and manual dispatches. One matrix job runs
+`verifyAxioms verifyTooling verifyModules` followed by `verifyRegressions`
+(using one worker on runners with four or fewer CPUs so each native regression
+mode gets dedicated CPU time within its watchdog); the other matrix job runs
+`verifyModular`. The final `Build and audit` job requires both matrix jobs to
+succeed. Each job saves the checked SDK, pinned checkers, and its own validated
+Lean/proof checkpoints after passing, and uploads logs and timings under
+`.lake/verification/full/`, `.lake/module-times/`, and `.lake/ci-logs/`.
 It saves the checked SDK and pinned checker installations after their setup
 steps succeed, and saves the Lean build and proof checkpoints after full
 verification succeeds. It uploads available records under

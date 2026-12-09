@@ -10,7 +10,7 @@ import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
 import Purelib.Polynomial.Elimination.Axis.Band
 import Purelib.Polynomial.Elimination.Axis.Certificate
 import Purelib.Polynomial.Winding.Box.Basic
-public import Purelib.Polynomial.Winding.Box.Newton.Band
+import Purelib.Polynomial.Winding.Box.Newton.Band
 import Purelib.RootIsolation.Newton.Restart.Seed.Basic
 public import Purelib.RootIsolation.State.WindingOne.Basic
 public import Purelib.RootIsolation.Newton.Restart.Seed.Geometry
@@ -18,7 +18,7 @@ public import Purelib.RootIsolation.Newton.Band.Prepare
 public import Purelib.Polynomial.Clearance.Box.Line.Restriction
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Band.Basic
-public import Purelib.Geometry.Rational.Box.Band.Bounds
+import Purelib.Geometry.Rational.Box.Band.Bounds
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Clearance.Box.Line.Basic
 import Purelib.Polynomial.Dense.Basic

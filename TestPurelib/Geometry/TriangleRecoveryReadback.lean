@@ -61,13 +61,13 @@ private def step3 : Refinement (face v0 v4 v5)
     (.thirdFirst (1 / 2) (by decide) (by decide) (by decide)) step2
 /-- The first pair of diagonals crosses at the box top midpoint. -/
 private def crossing : DiagonalCrossing v5 v3 v1 v2 :=
-  ⟨⟨1 / 2, 1⟩, 1 / 2, 1 / 2, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨⟨1 / 2, 1⟩, ⟨1 / 2, by decide, by decide, by decide⟩, ⟨1 / 2, by decide, by decide, by decide⟩⟩
 /-- Flip the first diagonal while retaining intervening faces. -/
 private def step4 : Refinement (face v0 v4 v5)
     [face v3 v2 v5, face v3 v0 v1, face v4 v2 v1, face v3 v1 v2, face v0 v0 v4] :=
-  .flip [] [face v3 v0 v1, face v4 v2 v1] [face v0 v0 v4] v5 v3 v1 v2
+  .flip [] [face v3 v0 v1, face v4 v2 v1] [face v0 v0 v4]
     (face v5 v3 v1) (face v2 v5 v1) (face v3 v2 v5) (face v3 v1 v2)
-    (.inl rfl) (.inr (.inr rfl)) (.inr (.inl rfl)) (.inl rfl) crossing step3
+    ⟨v5, v3, v1, v2, .inl rfl, .inr (.inr rfl), .inr (.inl rfl), .inl rfl, crossing⟩ step3
 
 /-- Search the actual face list and replay the recovered branch with both directed occurrences. -/
 private def recoveredBox : Bool :=

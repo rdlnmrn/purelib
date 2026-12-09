@@ -44,15 +44,17 @@ private abbrev Reader (family : DenseBivariate Canonical) (count length : Nat) :
     {attempt : Following family count fibre owners path arrival} → {incoming : OwnerChart owners} →
     ChartTransport family count attempt incoming → length = path.length → Option (WordComparison count)
 
+attribute [local irreducible] Affine.line
+
 /-- Read one original paid junction and cell bank before a reader for the exact remaining suffix. -/
 private def readStep (length : Nat) (restWords : Reader family count length) : Reader family count length.succ :=
   fun transport =>
     match transport with
     | .nil _ => fun impossible => Nat.noConfusion impossible
     | .blocked _ _ => fun _ => none
-    | .continued _ junction _ _ _ signed _ _ _ rest => fun full =>
-      let hinge : Option (WordComparison count) := RefinedNormalization.words? junction.2
-      let cells : Option (WordComparison count) := WordTransport.words? signed
+    | .continued _ charts rest => fun full =>
+      let hinge : Option (WordComparison count) := RefinedNormalization.words? charts.junction.2
+      let cells : Option (WordComparison count) := WordTransport.words? charts.signed
       appendWords [hinge, cells, restWords rest (Nat.succ.inj full)]
 
 /-- Compose a finite original chart suffix using its exact length. -/
@@ -81,40 +83,24 @@ public theorem words?_nil {origin direction point : Canonical} {interval : Inter
       some ⟨[], ⟨[], .refl []⟩⟩ := (rfl)
 
 /-- The word fold stops at an obstruction on the exact original affine occurrence. -/
-public theorem words?_blocked {origin direction nextOrigin nextDirection start finish : Canonical}
-    {interval nextInterval : Interval.Bounds} {previous : Prepared family origin direction interval}
-    {fibre : RootFibre previous interval.upper}
-    {owners : OwnerFamily (previous.polynomialAt interval.upper) count}
-    {data : Prepared family nextOrigin nextDirection nextInterval}
-    {meeting : start = Affine.line nextOrigin nextDirection nextInterval.lower}
-    {arrival : Affine.line origin direction interval.upper = start}
-    {tail : AffineChain family (Affine.line nextOrigin nextDirection nextInterval.upper) finish}
-    (incoming : OwnerChart owners) (obstruction : data.ExactObstruction) :
-    words? (ChartTransport.blocked (fibre := fibre) (meeting := meeting) (arrival := arrival)
-      (tail := tail) incoming obstruction) = none := (rfl)
+public theorem words?_blocked {frame : IncomingFrame family count} {step : PathStep family}
+    {arrival : Affine.line frame.origin frame.direction frame.interval.upper = step.start}
+    (incoming : OwnerChart frame.owners) (obstruction : step.data.ExactObstruction) :
+    words? (ChartTransport.blocked (frame := frame) (step := step) (arrival := arrival)
+      incoming obstruction) = none := (rfl)
 
 /-- At the actual next affine occurrence, compose its junction, its own cells and the original suffix in that order. -/
-public theorem words?_continued {origin direction nextOrigin nextDirection start finish : Canonical}
-    {interval nextInterval : Interval.Bounds} {previous : Prepared family origin direction interval}
-    {fibre : RootFibre previous interval.upper}
-    {owners : OwnerFamily (previous.polynomialAt interval.upper) count}
-    {data : Prepared family nextOrigin nextDirection nextInterval}
-    {meeting : start = Affine.line nextOrigin nextDirection nextInterval.lower}
-    {arrival : Affine.line origin direction interval.upper = start}
-    {tail : AffineChain family (Affine.line nextOrigin nextDirection nextInterval.upper) finish}
-    {retained : {next : Prepared family nextOrigin nextDirection nextInterval // next.Regular}}
-    {leg : RootHinge.Leg fibre owners (arrival.trans meeting) retained.val}
-    {following : Following family count leg.terminalFibre leg.terminalOwners tail rfl}
-    (incoming : OwnerChart owners) (junction : leg.SeamedChange) (junction_eq : junction = leg.junction incoming)
-    (inside : PhaseTransport (leg.baseline.forProjection count) count leg.charts)
-    (inside_eq : inside = leg.charts.preparePhases)
-    (signed : WordTransport (leg.baseline.forProjection count) count inside)
-    (signed_eq : signed = inside.prepareWords)
-    (terminal : OwnerChart leg.terminalOwners) (terminal_eq : terminal = leg.terminalChart)
-    (rest : ChartTransport family count following terminal) :
-    words? (ChartTransport.continued (data := data) (meeting := meeting) (arrival := arrival)
-      incoming junction junction_eq inside inside_eq signed signed_eq terminal terminal_eq rest) =
-      appendWords [RefinedNormalization.words? junction.2, WordTransport.words? signed, rest.words?] := (rfl)
+public theorem words?_continued {frame : IncomingFrame family count} {step : PathStep family}
+    {arrival : Affine.line frame.origin frame.direction frame.interval.upper = step.start}
+    {retained : {next : Prepared family step.origin step.direction step.interval // next.Regular}}
+    {leg : RootHinge.Leg frame.fibre frame.owners (arrival.trans step.meeting) retained.val}
+    {following : Following family count leg.terminalFibre leg.terminalOwners step.tail rfl}
+    (incoming : OwnerChart frame.owners) (charts : LegCharts frame leg incoming)
+    (rest : ChartTransport family count following charts.terminal) :
+    words? (ChartTransport.continued (frame := frame) (step := step) (arrival := arrival)
+      incoming charts rest) =
+      appendWords [RefinedNormalization.words? charts.junction.2, WordTransport.words? charts.signed, rest.words?] :=
+  (rfl)
 
 end RootHinge.Following.ChartTransport
 

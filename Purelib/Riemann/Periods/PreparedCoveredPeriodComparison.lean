@@ -16,7 +16,6 @@ import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 
 public import Purelib.Riemann.Periods.PreparedPeriodPrimitiveCover
 public import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests

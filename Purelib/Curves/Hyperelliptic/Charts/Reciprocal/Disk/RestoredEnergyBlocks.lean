@@ -67,48 +67,146 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {differential :
   {depth : Nat} {target energyTarget joining : Coordinate}
 
 set_option genInjectivity false in
+/-- Cached source reading, restored endpoint value and shifted radial potential at one block endpoint. -/
+structure RestoredEndpoint where
+  /-- The original source primitive reading. -/
+  source : Gaussian
+  /-- The retained restored endpoint value. -/
+  value : Gaussian
+  /-- The retained original radial potential including its endpoint correction. -/
+  potential : Gaussian
+
+set_option genInjectivity false in
+/-- Source, chart, offset and shifted-potential laws at the initial endpoint of a restored block. -/
+structure FirstEndpointLaws (raw : EnergyBlocks.EnergyBlock sample depth target energyTarget)
+    (joining : Coordinate) (endpoint : RestoredEndpoint) : Prop where
+  /-- The original initial source and restored value satisfy the joining squared-norm allowance. -/
+  source : Gaussian.Norm.Basic.normSq (endpoint.source - endpoint.value) ≤ joining
+  /-- The original initial chart-to-source discrepancy is at most four times the target. -/
+  chart : Gaussian.Norm.Basic.normSq (raw.firstValue - endpoint.source) ≤ 4 * target
+  /-- The original initial chart-to-restored endpoint discrepancy satisfies the target. -/
+  offset : Gaussian.Norm.Basic.normSq (raw.firstValue - endpoint.value) ≤ target
+  /-- The retained initial chart-to-endpoint squared discrepancy is at most one. -/
+  small : Gaussian.Norm.Basic.normSq (raw.firstValue - endpoint.value) ≤ 1
+  /-- The stored initial potential equals the exact original radial and chart-to-restored endpoint expression. -/
+  potential : endpoint.potential =
+    Path.IncrementRestoration.potential raw.firstRadial raw.firstValue endpoint.value
+
+set_option genInjectivity false in
+/-- Source, chart, offset and shifted-potential laws at the final endpoint of a restored block. -/
+structure LastEndpointLaws (raw : EnergyBlocks.EnergyBlock sample depth target energyTarget)
+    (joining : Coordinate) (endpoint : RestoredEndpoint) : Prop where
+  /-- The original final restored value and source satisfy the joining squared-norm allowance. -/
+  source : Gaussian.Norm.Basic.normSq (endpoint.value - endpoint.source) ≤ joining
+  /-- The original final source-to-chart discrepancy is at most four times the target. -/
+  chart : Gaussian.Norm.Basic.normSq (endpoint.source - raw.lastValue) ≤ 4 * target
+  /-- The original final chart-to-restored endpoint discrepancy satisfies the target. -/
+  offset : Gaussian.Norm.Basic.normSq (raw.lastValue - endpoint.value) ≤ target
+  /-- The retained final chart-to-endpoint squared discrepancy is at most one. -/
+  small : Gaussian.Norm.Basic.normSq (raw.lastValue - endpoint.value) ≤ 1
+  /-- The stored final potential equals the exact original radial and chart-to-restored endpoint expression. -/
+  potential : endpoint.potential =
+    Path.IncrementRestoration.potential raw.lastRadial raw.lastValue endpoint.value
+
+set_option genInjectivity false in
 /-- An original cap energy block with retained source detours, restored endpoints and radial boundary potentials.
 
 All source, chart and endpoint discrepancy bounds refer to the actual cached path and values. -/
 structure RestoredEnergyBlock (sample : Cap.Primitives.Sample cap differential index
   box)
     (depth : Nat) (target energyTarget joining : Coordinate) where
-  /-- The original cached chart energy block at the retained common depth. -/ raw :
-    EnergyBlocks.EnergyBlock sample depth target energyTarget
-  /-- The original initial source primitive reading. -/ firstSource : Gaussian
-  /-- The original final source primitive reading. -/ lastSource : Gaussian
-  /-- The retained restored initial endpoint value. -/ firstValue : Gaussian
-  /-- The retained restored final endpoint value. -/ lastValue : Gaussian
-  /-- The original initial source and restored value satisfy the joining squared-norm allowance. -/ first_source :
-    Gaussian.Norm.Basic.normSq (firstSource - firstValue) ≤ joining
-  /-- The original final restored value and source satisfy the joining squared-norm allowance. -/ last_source :
-    Gaussian.Norm.Basic.normSq (lastValue - lastSource) ≤ joining
-  /-- The original initial chart-to-source discrepancy is at most four times the target. -/ first_chart :
-    Gaussian.Norm.Basic.normSq (raw.firstValue - firstSource) ≤ 4 * target
-  /-- The original final source-to-chart discrepancy is at most four times the target. -/ last_chart :
-    Gaussian.Norm.Basic.normSq (lastSource - raw.lastValue) ≤ 4 * target
-  /-- The original initial chart-to-restored endpoint discrepancy satisfies the target. -/ first_offset :
-    Gaussian.Norm.Basic.normSq (raw.firstValue - firstValue) ≤ target
-  /-- The original final chart-to-restored endpoint discrepancy satisfies the target. -/ last_offset :
-    Gaussian.Norm.Basic.normSq (raw.lastValue - lastValue) ≤ target
-  /-- The retained initial chart-to-endpoint squared discrepancy is at most one. -/ first_small :
-    Gaussian.Norm.Basic.normSq (raw.firstValue - firstValue) ≤ 1
-  /-- The retained final chart-to-endpoint squared discrepancy is at most one. -/ last_small :
-    Gaussian.Norm.Basic.normSq (raw.lastValue - lastValue) ≤ 1
-  /-- The retained original initial radial potential including its endpoint correction. -/ firstPotential :
-    Gaussian
-  /-- The retained original final radial potential including its endpoint correction. -/ lastPotential :
-    Gaussian
-  /-- The stored initial potential equals the exact original radial and chart-to-restored endpoint expression. -/
-    first_potential : firstPotential = Path.IncrementRestoration.potential raw.firstRadial raw.firstValue firstValue
-  /-- The stored final potential equals the exact original radial and chart-to-restored endpoint expression. -/
-    last_potential : lastPotential = Path.IncrementRestoration.potential raw.lastRadial raw.lastValue lastValue
-  /-- The cached original chart path summary including both actual source detours. -/ core : Summary
-    ((raw.firstValue - firstSource) :: (raw.path ++ [lastSource - raw.lastValue]))
+  /-- The original cached chart energy block at the retained common depth. -/
+  raw : EnergyBlocks.EnergyBlock sample depth target energyTarget
+  /-- The retained initial source reading, restored endpoint value and radial potential. -/
+  first : RestoredEndpoint
+  /-- The retained final source reading, restored endpoint value and radial potential. -/
+  last : RestoredEndpoint
+  /-- Source, chart, offset and shifted-potential laws at the initial endpoint. -/
+  firstLaws : FirstEndpointLaws raw joining first
+  /-- Source, chart, offset and shifted-potential laws at the final endpoint. -/
+  lastLaws : LastEndpointLaws raw joining last
+  /-- The cached original chart path summary including both actual source detours. -/
+  core : Summary ((raw.firstValue - first.source) :: (raw.path ++ [last.source - raw.lastValue]))
 
 constructive_injectivity RestoredEnergyBlock
 
 namespace RestoredEnergyBlock
+
+/-- The original initial source primitive reading. -/
+abbrev firstSource (block : RestoredEnergyBlock sample depth target energyTarget joining) : Gaussian :=
+  block.first.source
+
+/-- The original final source primitive reading. -/
+abbrev lastSource (block : RestoredEnergyBlock sample depth target energyTarget joining) : Gaussian :=
+  block.last.source
+
+/-- The retained restored initial endpoint value. -/
+abbrev firstValue (block : RestoredEnergyBlock sample depth target energyTarget joining) : Gaussian :=
+  block.first.value
+
+/-- The retained restored final endpoint value. -/
+abbrev lastValue (block : RestoredEnergyBlock sample depth target energyTarget joining) : Gaussian :=
+  block.last.value
+
+/-- The retained original initial radial potential including its endpoint correction. -/
+abbrev firstPotential (block : RestoredEnergyBlock sample depth target energyTarget joining) : Gaussian :=
+  block.first.potential
+
+/-- The retained original final radial potential including its endpoint correction. -/
+abbrev lastPotential (block : RestoredEnergyBlock sample depth target energyTarget joining) : Gaussian :=
+  block.last.potential
+
+/-- The original initial source and restored value satisfy the joining squared-norm allowance. -/
+theorem first_source (block : RestoredEnergyBlock sample depth target energyTarget joining) :
+    Gaussian.Norm.Basic.normSq (block.firstSource - block.firstValue) ≤ joining :=
+  block.firstLaws.source
+
+/-- The original final restored value and source satisfy the joining squared-norm allowance. -/
+theorem last_source (block : RestoredEnergyBlock sample depth target energyTarget joining) :
+    Gaussian.Norm.Basic.normSq (block.lastValue - block.lastSource) ≤ joining :=
+  block.lastLaws.source
+
+/-- The original initial chart-to-source discrepancy is at most four times the target. -/
+theorem first_chart (block : RestoredEnergyBlock sample depth target energyTarget joining) :
+    Gaussian.Norm.Basic.normSq (block.raw.firstValue - block.firstSource) ≤ 4 * target :=
+  block.firstLaws.chart
+
+/-- The original final source-to-chart discrepancy is at most four times the target. -/
+theorem last_chart (block : RestoredEnergyBlock sample depth target energyTarget joining) :
+    Gaussian.Norm.Basic.normSq (block.lastSource - block.raw.lastValue) ≤ 4 * target :=
+  block.lastLaws.chart
+
+/-- The original initial chart-to-restored endpoint discrepancy satisfies the target. -/
+theorem first_offset (block : RestoredEnergyBlock sample depth target energyTarget joining) :
+    Gaussian.Norm.Basic.normSq (block.raw.firstValue - block.firstValue) ≤ target :=
+  block.firstLaws.offset
+
+/-- The original final chart-to-restored endpoint discrepancy satisfies the target. -/
+theorem last_offset (block : RestoredEnergyBlock sample depth target energyTarget joining) :
+    Gaussian.Norm.Basic.normSq (block.raw.lastValue - block.lastValue) ≤ target :=
+  block.lastLaws.offset
+
+/-- The retained initial chart-to-endpoint squared discrepancy is at most one. -/
+theorem first_small (block : RestoredEnergyBlock sample depth target energyTarget joining) :
+    Gaussian.Norm.Basic.normSq (block.raw.firstValue - block.firstValue) ≤ 1 :=
+  block.firstLaws.small
+
+/-- The retained final chart-to-endpoint squared discrepancy is at most one. -/
+theorem last_small (block : RestoredEnergyBlock sample depth target energyTarget joining) :
+    Gaussian.Norm.Basic.normSq (block.raw.lastValue - block.lastValue) ≤ 1 :=
+  block.lastLaws.small
+
+/-- The stored initial potential equals the exact original radial and chart-to-restored endpoint expression. -/
+theorem first_potential (block : RestoredEnergyBlock sample depth target energyTarget joining) :
+    block.firstPotential =
+      Path.IncrementRestoration.potential block.raw.firstRadial block.raw.firstValue block.firstValue :=
+  block.firstLaws.potential
+
+/-- The stored final potential equals the exact original radial and chart-to-restored endpoint expression. -/
+theorem last_potential (block : RestoredEnergyBlock sample depth target energyTarget joining) :
+    block.lastPotential =
+      Path.IncrementRestoration.potential block.raw.lastRadial block.raw.lastValue block.lastValue :=
+  block.lastLaws.potential
 
 /-- Read the actual restored original increment path, including its incoming source correction and final retained
 endpoint correction. -/
@@ -223,41 +321,98 @@ theorem local_bound (block : RestoredEnergyBlock sample depth
     RestoredEnergyBlock.terminalPotential tail
     head.lastPotential
 
-open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RestoredEnergyBlocks.RestoredEnergyBlock in
+set_option genInjectivity false in
+/-- Total, trace, energy, count, discrepancy and error-bound laws for a restored block connection. -/
+structure ConnectionLaws (blocks : List (RestoredEnergyBlock sample depth target energyTarget joining))
+    (previous previousPotential : Gaussian) (summary : Summary (paths blocks previous).flatten)
+    (trace energy : Gaussian) (errors : List Gaussian) : Prop where
+  /-- The retained complete path total is the original terminal value minus its supplied initial value. -/
+  total_eq : summary.total = terminalValue blocks previous - previous
+  /-- The cached trace equals the exact complete original increment trace at its supplied initial value. -/
+  trace_eq : trace = traceArea previous (paths blocks previous).flatten
+  /-- The stored energy equals the finite sum of the exact retained original raw energies. -/
+  energy_eq : energy = Gaussian.Norm.Sum.Basic.gaussianSum (blocks.map (fun block => block.raw.energy))
+  /-- The retained imaginary energy divided by four is bounded below by minus the block count times the target. -/
+  lower : -((blocks.length : Coordinate) * energyTarget) ≤ energy.im / 4
+  /-- There is exactly one retained original local error for each block. -/
+  count_eq : errors.length = blocks.length
+  /-- The full original energy-minus-boundary potential expression equals the sum of the retained local errors. -/
+  discrepancy : energy - (-trace + terminalPotential blocks previousPotential - previousPotential) =
+    Gaussian.Norm.Sum.Basic.gaussianSum errors
+  /-- Every original retained local error satisfies the same 1024-scaled target-plus-joining allowance. -/
+  bounded : ∀ error ∈ errors, Gaussian.Norm.Basic.normSq error ≤ 1024 * (target + joining)
+
 set_option genInjectivity false in
 /-- The complete original restored block connection with exact total, trace, energy and paid local-error list. -/
 structure Connection (blocks : List (RestoredEnergyBlock
   sample depth target energyTarget joining)) (previous previousPotential : Gaussian)
   where
-  /-- The finite summary of the complete original restored path concatenation. -/ summary : Summary
-    (paths blocks previous).flatten
-  /-- The retained complete path total is the original terminal value minus its supplied initial value. -/ total_eq :
-    summary.total = terminalValue blocks
-    previous - previous
-  /-- The retained signed trace area of the complete original restored path. -/ trace :
-    Gaussian
-  /-- The cached trace equals the exact complete original increment trace at its supplied initial value. -/ trace_eq :
-    trace = traceArea previous
-    (paths blocks previous).flatten
-  /-- The retained sum of all actual original block energies. -/ energy : Gaussian
-  /-- The stored energy equals the finite sum of the exact retained original raw energies. -/ energy_eq : energy =
-    Gaussian.Norm.Sum.Basic.gaussianSum (blocks.map (fun block => block.raw.energy))
-  /-- The retained imaginary energy divided by four is bounded below by minus the original block count times the energy
-    target. -/ lower : -((blocks.length : Coordinate) * energyTarget) ≤ energy.im /
-    4
-  /-- The ordered retained original local energy-boundary errors. -/ errors : List
-    Gaussian
-  /-- There is exactly one retained original local error for each block. -/ count_eq : errors.length = blocks.length
-  /-- The full original energy-minus-boundary potential expression equals the sum of the retained local errors. -/
-    discrepancy : energy - (-trace +
-    terminalPotential blocks
-    previousPotential - previousPotential) = Gaussian.Norm.Sum.Basic.gaussianSum errors
-  /-- Every original retained local error satisfies the same 1024-scaled target-plus-joining allowance. -/ bounded : ∀
-    error ∈ errors, Gaussian.Norm.Basic.normSq error ≤ 1024 * (target + joining)
+  /-- The finite summary of the complete original restored path concatenation. -/
+  summary : Summary (paths blocks previous).flatten
+  /-- The retained signed trace area of the complete original restored path. -/
+  trace : Gaussian
+  /-- The retained sum of all actual original block energies. -/
+  energy : Gaussian
+  /-- The ordered retained original local energy-boundary errors. -/
+  errors : List Gaussian
+  /-- Total, trace, energy, count, discrepancy and error-bound laws for the restored connection. -/
+  laws : ConnectionLaws blocks previous previousPotential summary trace energy errors
 
 constructive_injectivity Connection
 
 namespace Connection
+
+/-- The retained complete path total is the original terminal value minus its supplied initial value. -/
+theorem total_eq {blocks : List (RestoredEnergyBlock sample depth target energyTarget joining)}
+    {previous previousPotential : Gaussian}
+    (connection : Connection blocks previous previousPotential) :
+    connection.summary.total = terminalValue blocks previous - previous :=
+  connection.laws.total_eq
+
+/-- The cached trace equals the exact complete original increment trace at its supplied initial value. -/
+theorem trace_eq {blocks : List (RestoredEnergyBlock sample depth target energyTarget joining)}
+    {previous previousPotential : Gaussian}
+    (connection : Connection blocks previous previousPotential) :
+    connection.trace = traceArea previous (paths blocks previous).flatten :=
+  connection.laws.trace_eq
+
+/-- The stored energy equals the finite sum of the exact retained original raw energies. -/
+theorem energy_eq {blocks : List (RestoredEnergyBlock sample depth target energyTarget joining)}
+    {previous previousPotential : Gaussian}
+    (connection : Connection blocks previous previousPotential) :
+    connection.energy =
+      Gaussian.Norm.Sum.Basic.gaussianSum (blocks.map (fun block => block.raw.energy)) :=
+  connection.laws.energy_eq
+
+/-- The retained imaginary energy divided by four is bounded below by minus the block count times the target. -/
+theorem lower {blocks : List (RestoredEnergyBlock sample depth target energyTarget joining)}
+    {previous previousPotential : Gaussian}
+    (connection : Connection blocks previous previousPotential) :
+    -((blocks.length : Coordinate) * energyTarget) ≤ connection.energy.im / 4 :=
+  connection.laws.lower
+
+/-- There is exactly one retained original local error for each block. -/
+theorem count_eq {blocks : List (RestoredEnergyBlock sample depth target energyTarget joining)}
+    {previous previousPotential : Gaussian}
+    (connection : Connection blocks previous previousPotential) :
+    connection.errors.length = blocks.length :=
+  connection.laws.count_eq
+
+/-- The full original energy-minus-boundary potential expression equals the sum of the retained local errors. -/
+theorem discrepancy {blocks : List (RestoredEnergyBlock sample depth target energyTarget joining)}
+    {previous previousPotential : Gaussian}
+    (connection : Connection blocks previous previousPotential) :
+    connection.energy - (-connection.trace +
+      terminalPotential blocks previousPotential - previousPotential) =
+      Gaussian.Norm.Sum.Basic.gaussianSum connection.errors :=
+  connection.laws.discrepancy
+
+/-- Every original retained local error satisfies the same 1024-scaled target-plus-joining allowance. -/
+theorem bounded {blocks : List (RestoredEnergyBlock sample depth target energyTarget joining)}
+    {previous previousPotential : Gaussian}
+    (connection : Connection blocks previous previousPotential) :
+    ∀ error ∈ connection.errors, Gaussian.Norm.Basic.normSq error ≤ 1024 * (target + joining) :=
+  connection.laws.bounded
 
 /-- Combine the original restored blocks recursively, retaining actual predecessor values, radial potentials and every
 paid local error. -/
@@ -268,7 +423,7 @@ paid local error. -/
       previousPotential → Connection
       blocks previous previousPotential
   | [], previous, previousPotential, _ => by
-      refine ⟨Summary.build [], ?_, 0, rfl, 0, rfl, ?_, [], rfl, ?_, ?_⟩
+      refine ⟨Summary.build [], 0, 0, [], ⟨?_, rfl, rfl, ?_, rfl, ?_, ?_⟩⟩
       · change (0 : Gaussian) = previous - previous; ring1
       · change -((0 : Coordinate) * energyTarget) ≤ 0 / 4
         rw [show -((0 : Coordinate) * energyTarget) = 0 by ring1]; decide
@@ -283,8 +438,9 @@ paid local error. -/
       let headTrace := (head.summary previous).area + area previous (head.summary previous).total
       have headTraceEq : headTrace = traceArea previous (head.path previous) := by
         rw [Path.IncrementArea.traceArea_eq, ← (head.summary previous).area_eq, ← (head.summary previous).total_eq]
-      refine ⟨summary, ?_, headTrace + rest.trace, ?_, head.raw.energy + rest.energy, ?_, ?_,
-        head.localError previous previousPotential :: rest.errors, congrArg Nat.succ rest.count_eq, ?_, ?_⟩
+      refine ⟨summary, headTrace + rest.trace, head.raw.energy + rest.energy,
+        head.localError previous previousPotential :: rest.errors,
+        ⟨?_, ?_, ?_, ?_, congrArg Nat.succ rest.count_eq, ?_, ?_⟩⟩
       · change (head.summary previous).total + rest.summary.total =
           terminalValue tail head.lastValue
           - previous

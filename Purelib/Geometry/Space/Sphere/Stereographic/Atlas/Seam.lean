@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Space.Sphere.Stereographic.Atlas
-public import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Source.Bank
+import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Source.Bank
 public import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Source.Occurrences
 import Purelib.Data.List.Map
 import Purelib.Integration.Program.Gaussian.Combination

@@ -1,7 +1,9 @@
 module
 
-public import Purelib.LinearAlgebra.SpectralFlow.Clusters.PieceJoin
+public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Mesh
+public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Chain
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Location
+import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Specialization
 
 /-! Preparing original cell meshes along a checked path of matrix pieces. -/
 
@@ -15,6 +17,49 @@ open Purelib.LinearAlgebra.Matrix.Hermitian.Path
 open Purelib.LinearAlgebra.PolynomialMatrix.Characteristic
 
 variable {n : Nat}
+
+/-- The same evaluated matrix at an original join has the same characteristic polynomial. -/
+theorem join_characteristic {first next : RawPiece n}
+    (entries : ∀ row column, first.eval first.stop row column = next.eval next.start row column) :
+    atParameter first.entries ⟨first.stop, 0⟩ = atParameter next.entries ⟨next.start, 0⟩ := by
+  unfold atParameter
+  rw [normalize_specialization_eq_determinant, normalize_specialization_eq_determinant]
+  change (Purelib.LinearAlgebra.PolynomialMatrix.Determinant.determinant n
+      (Purelib.LinearAlgebra.PolynomialMatrix.Pencil.coefficients (first.eval first.stop))).normalize =
+    (Purelib.LinearAlgebra.PolynomialMatrix.Determinant.determinant n
+      (Purelib.LinearAlgebra.PolynomialMatrix.Pencil.coefficients (next.eval next.start))).normalize
+  rw [join_matrix_eq entries]
+
+/-- Resolved counts agree across an actual matrix join, without identifying the two root owners. -/
+theorem counts_transport_across_piece_join {first next : RawPiece n}
+    {firstHermitian : CoefficientHermitian first} {nextHermitian : CoefficientHermitian next}
+    {firstCell : ParameterCell first} {nextCell : ParameterCell next}
+    {left right epsilon : Rational} (positive : 0 < epsilon) (budget : Nat)
+    (ordered : left ≤ right) (height : Rational) (heightPositive : 0 < height)
+    (proper : (spectralRectangle left right height ordered heightPositive).Proper)
+    (firstPrepared : FullCellPreparation positive budget ordered height heightPositive proper
+      (hermitian := firstHermitian) firstCell)
+    (nextPrepared : FullCellPreparation positive budget ordered height heightPositive proper
+      (hermitian := nextHermitian) nextCell)
+    (firstEnd : firstCell.upper = first.stop) (nextStart : nextCell.lower = next.start)
+    (entries : ∀ row column, first.eval first.stop row column = next.eval next.start row column)
+    (a b c d : Nat) (firstResolved : firstPrepared.outcome.counts = some (a, b))
+    (nextResolved : nextPrepared.outcome.counts = some (c, d)) : a = b ∧ b = c ∧ c = d := by
+  have firstEq := firstPrepared.outcome.counts_eq positive budget ordered height heightPositive proper
+    firstPrepared.leftBoundary firstPrepared.rightBoundary firstCell.upper ⟨firstCell.ordered, le_rfl⟩
+    a b firstResolved
+  have nextEq := nextPrepared.outcome.counts_eq positive budget ordered height heightPositive proper
+    nextPrepared.leftBoundary nextPrepared.rightBoundary nextCell.upper ⟨nextCell.ordered, le_rfl⟩
+    c d nextResolved
+  have firstWinding := CellCountOutcome.windings_of_counts positive budget ordered height heightPositive proper
+    firstCell.upper ⟨firstCell.ordered, le_rfl⟩ firstPrepared.leftBoundary firstPrepared.rightBoundary
+    firstPrepared.outcome a b firstResolved
+  have nextWinding := CellCountOutcome.windings_of_counts positive budget ordered height heightPositive proper
+    nextCell.upper ⟨nextCell.ordered, le_rfl⟩ nextPrepared.leftBoundary nextPrepared.rightBoundary
+    nextPrepared.outcome c d nextResolved
+  have middle : (4 : Int) * (b : Int) = 4 * (c : Int) := by
+    rw [← firstWinding.2, ← nextWinding.1, firstEnd, nextStart, join_characteristic entries]
+  exact ⟨firstEq, nat_eq_of_four_mul_eq middle, nextEq⟩
 
 set_option genInjectivity false in
 /-- One full-domain cell mesh for each original piece, in original list order. -/
@@ -123,6 +168,23 @@ theorem PathMeshAttempts.counts_length {pieces : List (RawPiece n)}
   | cons _ _ _ _ ih => exact congrArg Nat.succ ih
 
 set_option genInjectivity false in
+/-- Endpoint-matching, matrix-equality, Hermitian and boundary-alignment laws at a path-piece join. -/
+structure PieceJoinAttemptLaws (first next : RawPiece n)
+    (firstCell : ParameterCell first) (nextCell : ParameterCell next) : Prop where
+  /-- The original pieces meet at the same parameter. -/
+  bounds : first.stop = next.start
+  /-- The original matrices agree entrywise at that parameter. -/
+  entries : ∀ row column, first.eval first.stop row column = next.eval next.start row column
+  /-- Hermitian evidence from the checked first piece. -/
+  firstHermitian : CoefficientHermitian first
+  /-- Hermitian evidence from the checked next piece. -/
+  nextHermitian : CoefficientHermitian next
+  /-- The first cell reaches its original piece's endpoint. -/
+  firstEnd : firstCell.upper = first.stop
+  /-- The next cell starts at its original piece's endpoint. -/
+  nextStart : nextCell.lower = next.start
+
+set_option genInjectivity false in
 /-- The two original cell attempts and exact matrix equality at a path-piece join.
 
 Both original spectral owners remain in their own preparations. A correspondence
@@ -133,34 +195,62 @@ structure PieceJoinAttempt where
   first : RawPiece n
   /-- The next original piece. -/
   next : RawPiece n
-  /-- The original pieces meet at the same parameter. -/
-  bounds : first.stop = next.start
-  /-- The original matrices agree entrywise at that parameter. -/
-  entries : ∀ row column, first.eval first.stop row column = next.eval next.start row column
-  /-- Hermitian evidence from the checked first piece. -/
-  firstHermitian : CoefficientHermitian first
-  /-- Hermitian evidence from the checked next piece. -/
-  nextHermitian : CoefficientHermitian next
   /-- The final original cell of the first piece. -/
   firstCell : ParameterCell first
   /-- The first original cell of the next piece. -/
   nextCell : ParameterCell next
-  /-- The first cell reaches its original piece's endpoint. -/
-  firstEnd : firstCell.upper = first.stop
-  /-- The next cell starts at its original piece's endpoint. -/
-  nextStart : nextCell.lower = next.start
+  /-- Endpoint-matching, matrix-equality, Hermitian and boundary-alignment laws at the join. -/
+  laws : PieceJoinAttemptLaws first next firstCell nextCell
   /-- The retained attempt on the first original cell. -/
   firstPrepared : FullCellPreparation positive budget ordered height heightPositive proper
-    (hermitian := firstHermitian) firstCell
+    (hermitian := laws.firstHermitian) firstCell
   /-- The retained attempt on the next original cell. -/
   nextPrepared : FullCellPreparation positive budget ordered height heightPositive proper
-    (hermitian := nextHermitian) nextCell
+    (hermitian := laws.nextHermitian) nextCell
+
+namespace PieceJoinAttempt
+
+variable {positive : 0 < epsilon} {budget : Nat}
+variable {ordered : left ≤ right} {height : Rational} {heightPositive : 0 < height}
+variable {proper : (spectralRectangle left right height ordered heightPositive).Proper}
+
+/-- The original pieces meet at the same parameter. -/
+theorem bounds (join : PieceJoinAttempt (n := n) positive budget ordered height heightPositive proper) :
+    join.first.stop = join.next.start :=
+  join.laws.bounds
+
+/-- The original matrices agree entrywise at that parameter. -/
+theorem entries (join : PieceJoinAttempt (n := n) positive budget ordered height heightPositive proper) :
+    ∀ row column, join.first.eval join.first.stop row column = join.next.eval join.next.start row column :=
+  join.laws.entries
+
+/-- Hermitian evidence from the checked first piece. -/
+theorem firstHermitian (join : PieceJoinAttempt (n := n) positive budget ordered height heightPositive proper) :
+    CoefficientHermitian join.first :=
+  join.laws.firstHermitian
+
+/-- Hermitian evidence from the checked next piece. -/
+theorem nextHermitian (join : PieceJoinAttempt (n := n) positive budget ordered height heightPositive proper) :
+    CoefficientHermitian join.next :=
+  join.laws.nextHermitian
+
+/-- The first cell reaches its original piece's endpoint. -/
+theorem firstEnd (join : PieceJoinAttempt (n := n) positive budget ordered height heightPositive proper) :
+    join.firstCell.upper = join.first.stop :=
+  join.laws.firstEnd
+
+/-- The next cell starts at its original piece's endpoint. -/
+theorem nextStart (join : PieceJoinAttempt (n := n) positive budget ordered height heightPositive proper) :
+    join.nextCell.lower = join.next.start :=
+  join.laws.nextStart
+
+end PieceJoinAttempt
 
 /-- Read the two original join-spectrum owner counts when the first target spectrum is retained. -/
 def PieceJoinAttempt.ownerCounts
     (join : PieceJoinAttempt (n := n) positive budget ordered height heightPositive proper) : Option (Nat × Nat) :=
-  let first : Option {spectrum : RationalSpectrum join.first join.firstCell.upper //
-      spectrum = RationalSpectrum.prepare join.first join.firstCell.upper} :=
+  let first : Option {spectrum : BoxSpectrum join.first join.firstCell.upper //
+      spectrum = BoxSpectrum.prepare join.first join.firstCell.upper} :=
     FullCellPreparation.upperSpectrum (piece := join.first) (hermitian := join.firstHermitian)
       (cell := join.firstCell) positive budget ordered height heightPositive proper join.firstPrepared
   first.map fun spectrum => (spectrum.val.indices.length, join.nextPrepared.leftBoundary.spectrum.indices.length)
@@ -180,10 +270,19 @@ def PathMeshAttempts.joins : {pieces : List (RawPiece n)} → (chain : Chain pie
   | _, .single _ _, .cons _ _ _ .nil => []
   | _, .cons _ _ bounds entries rest, .cons firstHermitian firstMesh firstPrepared
       (.cons nextHermitian nextMesh nextPrepared tail) =>
-    ⟨_, _, bounds, entries, firstHermitian, nextHermitian, firstMesh.last, nextMesh.head,
-      firstMesh.last_upper, nextMesh.head_lower,
-      firstPrepared.last positive budget ordered height heightPositive proper,
-      nextPrepared.head positive budget ordered height heightPositive proper⟩ ::
+    { first := _
+      next := _
+      firstCell := firstMesh.last
+      nextCell := nextMesh.head
+      laws :=
+        { bounds := bounds
+          entries := entries
+          firstHermitian := firstHermitian
+          nextHermitian := nextHermitian
+          firstEnd := firstMesh.last_upper
+          nextStart := nextMesh.head_lower }
+      firstPrepared := firstPrepared.last positive budget ordered height heightPositive proper
+      nextPrepared := nextPrepared.head positive budget ordered height heightPositive proper } ::
       PathMeshAttempts.joins rest (.cons nextHermitian nextMesh nextPrepared tail)
 
 /-- Read the adjacent original piece pairs in their original order. -/
@@ -281,3 +380,5 @@ theorem PathMeshAttempts.counts_uniform {pieces : List (RawPiece n)} (chain : Ch
         | tail _ member => exact tailUniform row member reading readingMember
 
 end Purelib.LinearAlgebra.SpectralFlow.Clusters
+
+end

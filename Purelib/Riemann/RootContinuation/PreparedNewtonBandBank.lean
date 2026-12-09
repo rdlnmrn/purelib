@@ -3,7 +3,6 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Map
 import Purelib.Data.List.Membership
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Paths.PreparedBoundarySegments
 import Purelib.Riemann.RootContinuation.NewtonBandBounds

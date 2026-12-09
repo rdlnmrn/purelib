@@ -381,35 +381,96 @@ summary. -/
     (reindexSummary secondReadback.symm chartSummary)
 
 set_option genInjectivity false in
+/-- Source-identity, chart-specification and pair-readback laws for `Comparison`. -/
+structure ComparisonLaws (values : Values owner)
+    (sources : List (SewnPrimitiveContacts.SourceEdge owner.mesh.triangles.length))
+    (suppliedSource : SourceObservations values sources)
+    (source : SourceObservations values sources)
+    (chart : List Data.Gaussian.Basic.Canonical)
+    (pairs : List (Data.Gaussian.Basic.Canonical × Data.Gaussian.Basic.Canonical)) : Prop where
+  /-- The retained source observation cache is exactly the supplied original cache. -/
+  source_eq : source = suppliedSource
+  /-- The acquired chart entries are exactly the original canonical projected-edge readings. -/
+  chart_eq : chart = ChartIncrements values sources
+  /-- The retained pairs equal the canonical source/chart specification in original occurrence order. -/
+  pairs_eq : pairs = PairSpecification values sources
+  /-- The first projection of the actual retained pairs is exactly the original source increment cache. -/
+  first_readback : pairs.map Prod.fst = source.increments
+  /-- The second projection of the actual retained pairs is exactly the acquired chart increment list. -/
+  second_readback : pairs.map Prod.snd = chart
+  /-- The retained pair count equals the complete original source occurrence count. -/
+  count_readback : pairs.length = sources.length
+
+set_option genInjectivity false in
 /-- Cached observations beneath a single or mixed source/chart request. The typed request bridge retains the actual
 signed location/chart witnesses. -/
-structure Comparison (values : Values owner) (sources : List (SewnPrimitiveContacts.SourceEdge
-  owner.mesh.triangles.length))
+structure Comparison (values : Values owner)
+    (sources : List (SewnPrimitiveContacts.SourceEdge owner.mesh.triangles.length))
     (suppliedSource : SourceObservations values sources) (error magnitude : Fraction.Rational) where
-  /-- The retained actual original source observation cache. -/ source : SourceObservations values sources
-  /-- The retained source observation cache is exactly the supplied original cache. -/ source_eq : source =
-    suppliedSource
-  /-- The acquired canonical chart increment list. -/ chart : List Data.Gaussian.Basic.Canonical
-  /-- The acquired chart entries are exactly the original canonical projected-edge readings. -/ chart_eq : chart =
-    ChartIncrements values sources
-  /-- The retained paired original-source and acquired-chart readings. -/ pairs : List (Data.Gaussian.Basic.Canonical ×
-    Data.Gaussian.Basic.Canonical)
-  /-- The retained pairs equal the canonical source/chart specification in original occurrence order. -/ pairs_eq :
-    pairs = PairSpecification values sources
-  /-- The first projection of the actual retained pairs is exactly the original source increment cache. -/
-    first_readback : pairs.map Prod.fst = source.increments
-  /-- The second projection of the actual retained pairs is exactly the acquired chart increment list. -/
-    second_readback : pairs.map Prod.snd = chart
-  /-- The retained pair count equals the complete original source occurrence count. -/ count_readback : pairs.length =
-    sources.length
-  /-- The cached executable summary of the actual acquired chart increment list. -/ chartSummary : IncrementArea.Summary
-    chart
-  /-- The retained numerical certificate on those exact original source and acquired chart summaries. -/ numeric :
-    NumericCertificate source pairs first_readback chart second_readback chartSummary error magnitude
+  /-- The retained actual original source observation cache. -/
+  source : SourceObservations values sources
+  /-- The acquired canonical chart increment list. -/
+  chart : List Data.Gaussian.Basic.Canonical
+  /-- The retained paired original-source and acquired-chart readings. -/
+  pairs : List (Data.Gaussian.Basic.Canonical × Data.Gaussian.Basic.Canonical)
+  /-- The cached executable summary of the actual acquired chart increment list. -/
+  chartSummary : IncrementArea.Summary chart
+  /-- Source-identity, chart-specification and pair-readback laws for this comparison. -/
+  laws : ComparisonLaws values sources suppliedSource source chart pairs
+  /-- The retained numerical certificate on those exact original source and acquired chart summaries. -/
+  numeric : NumericCertificate source pairs laws.first_readback chart laws.second_readback chartSummary error magnitude
 
 constructive_injectivity Comparison
 
 namespace Comparison
+
+/-- The retained source observation cache is exactly the supplied original cache. -/
+theorem source_eq {values : Values owner}
+    {sources : List (SewnPrimitiveContacts.SourceEdge owner.mesh.triangles.length)}
+    {suppliedSource : SourceObservations values sources} {error magnitude : Fraction.Rational}
+    (comparison : Comparison values sources suppliedSource error magnitude) :
+    comparison.source = suppliedSource :=
+  comparison.laws.source_eq
+
+/-- The acquired chart entries are exactly the original canonical projected-edge readings. -/
+theorem chart_eq {values : Values owner}
+    {sources : List (SewnPrimitiveContacts.SourceEdge owner.mesh.triangles.length)}
+    {suppliedSource : SourceObservations values sources} {error magnitude : Fraction.Rational}
+    (comparison : Comparison values sources suppliedSource error magnitude) :
+    comparison.chart = ChartIncrements values sources :=
+  comparison.laws.chart_eq
+
+/-- The retained pairs equal the canonical source/chart specification in original occurrence order. -/
+theorem pairs_eq {values : Values owner}
+    {sources : List (SewnPrimitiveContacts.SourceEdge owner.mesh.triangles.length)}
+    {suppliedSource : SourceObservations values sources} {error magnitude : Fraction.Rational}
+    (comparison : Comparison values sources suppliedSource error magnitude) :
+    comparison.pairs = PairSpecification values sources :=
+  comparison.laws.pairs_eq
+
+/-- The first projection of the actual retained pairs is exactly the original source increment cache. -/
+theorem first_readback {values : Values owner}
+    {sources : List (SewnPrimitiveContacts.SourceEdge owner.mesh.triangles.length)}
+    {suppliedSource : SourceObservations values sources} {error magnitude : Fraction.Rational}
+    (comparison : Comparison values sources suppliedSource error magnitude) :
+    comparison.pairs.map Prod.fst = comparison.source.increments :=
+  comparison.laws.first_readback
+
+/-- The second projection of the actual retained pairs is exactly the acquired chart increment list. -/
+theorem second_readback {values : Values owner}
+    {sources : List (SewnPrimitiveContacts.SourceEdge owner.mesh.triangles.length)}
+    {suppliedSource : SourceObservations values sources} {error magnitude : Fraction.Rational}
+    (comparison : Comparison values sources suppliedSource error magnitude) :
+    comparison.pairs.map Prod.snd = comparison.chart :=
+  comparison.laws.second_readback
+
+/-- The retained pair count equals the complete original source occurrence count. -/
+theorem count_readback {values : Values owner}
+    {sources : List (SewnPrimitiveContacts.SourceEdge owner.mesh.triangles.length)}
+    {suppliedSource : SourceObservations values sources} {error magnitude : Fraction.Rational}
+    (comparison : Comparison values sources suppliedSource error magnitude) :
+    comparison.pairs.length = sources.length :=
+  comparison.laws.count_readback
 
 /-- The cached actual source-area minus chart-area residual. -/
 @[expose] def residual {values : Values owner} {sources : List (SewnPrimitiveContacts.SourceEdge
@@ -534,6 +595,6 @@ chart summary; source increments occur only in erased canonical certificates. -/
   let numeric := Cached.realize pairs error (8 * magnitude.bound + 2) firstSummary secondSummary nonnegative
     (add_nonneg (Fraction.Order.Arithmetic.mul_nonneg_direct (by decide) magnitude.nonnegative) (by decide)) pairErrors
       firstBound secondBound
-  ⟨source, rfl, chart, rfl, pairs, canonical, first, second, count, chartSummary, numeric⟩
+  ⟨source, chart, pairs, chartSummary, ⟨rfl, rfl, canonical, first, second, count⟩, numeric⟩
 
 end Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.SourceChartComparison

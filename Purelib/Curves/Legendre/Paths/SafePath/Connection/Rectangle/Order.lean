@@ -66,7 +66,7 @@ private def turn (row pivot : Nat) (rowBound : row ≤ rows) (pivotBound : pivot
 /-- An exact row-major position determines the same original row and reverse column. -/
 private theorem slot_eq (slot : Fin (rows * columns)) :
     (Code.left slot).val * columns + (Code.right slot).val = slot.val :=
-  congrArg Fin.val (Code.encode_decode slot)
+  congrArg Fin.val (Code.encodePair_decode slot)
 
 /-- Each exchange retains its original lower row index. -/
 def swapRow (slot : Fin (rows * columns)) : Fin rows := Code.left slot
@@ -89,7 +89,7 @@ theorem swapStart_bound (slot : Fin (rows * columns)) : swapStart slot + 2 ≤ c
 
 /-- Read the exact position of an original cell in the right-to-left, row-by-row sweep. -/
 def swapSlot (row : Fin rows) (column : Fin columns) : Fin (rows * columns) :=
-  Code.encode (row, ⟨columns - 1 - column.val, by
+  Code.encodePair (row, ⟨columns - 1 - column.val, by
     have bound := column.isLt
     omega0⟩)
 
@@ -98,7 +98,7 @@ theorem swap_indices (row : Fin rows) (column : Fin columns) :
     swapRow (swapSlot row column) = row ∧ swapColumn (swapSlot row column) = column := by
   refine ⟨Code.left_encode _, Fin.ext ?_⟩
   unfold swapSlot
-  change columns - 1 - (Code.right (Code.encode (row, ⟨columns - 1 - column.val, _⟩))).val = column.val
+  change columns - 1 - (Code.right (Code.encodePair (row, ⟨columns - 1 - column.val, _⟩))).val = column.val
   rewrite [Code.right_encode]
   have bound := column.isLt
   change columns - 1 - (columns - 1 - column.val) = column.val
@@ -113,7 +113,7 @@ theorem swapSlot_indices (slot : Fin (rows * columns)) : swapSlot (swapRow slot)
     change columns - 1 - (columns - 1 - (Code.right slot).val) = (Code.right slot).val
     have bound := (Code.right slot).isLt
     omega0
-  exact (congrArg (fun column => Code.encode (Code.left slot, column)) offset).trans (Code.encode_decode slot)
+  exact (congrArg (fun column => Code.encodePair (Code.left slot, column)) offset).trans (Code.encodePair_decode slot)
 
 /-- The exact finite sequence has one route before the first exchange and one after each original cell.
 
@@ -213,7 +213,7 @@ private theorem route_after (slot : Fin (rows * columns))
         have rowBound := row.isLt
         omega0
       let next : Fin (rows * columns) :=
-        Code.encode (⟨row.val + 1, nextRow⟩, (⟨0, positive⟩ : Fin columns))
+        Code.encodePair (⟨row.val + 1, nextRow⟩, (⟨0, positive⟩ : Fin columns))
       have atNext : slot.succ = next.castSucc := Fin.ext
         (newCode.trans (Nat.add_zero ((row.val + 1) * columns)).symm)
       rewrite [atNext, route_before]
@@ -233,7 +233,7 @@ private theorem route_after (slot : Fin (rows * columns))
   · have nextOffset : offset.val + 1 < columns := by
       have offsetBound := offset.isLt
       omega0
-    let next : Fin (rows * columns) := Code.encode (row, ⟨offset.val + 1, nextOffset⟩)
+    let next : Fin (rows * columns) := Code.encodePair (row, ⟨offset.val + 1, nextOffset⟩)
     have atNext : slot.succ = next.castSucc := Fin.ext
       ((congrArg (· + 1) code).symm.trans (Nat.add_assoc _ _ _))
     rewrite [atNext, route_before]
@@ -272,7 +272,7 @@ theorem route_same (slot : Fin (rows * columns))
 theorem route_first (positive : 0 < columns) (rowsPositive : 0 < rows)
     (time : Fin (columns + rows + 1)) :
     (route 0 time).1.val = min time.val columns := by
-  let slot : Fin (rows * columns) := Code.encode (⟨0, rowsPositive⟩, ⟨0, positive⟩)
+  let slot : Fin (rows * columns) := Code.encodePair (⟨0, rowsPositive⟩, ⟨0, positive⟩)
   have atZero : (0 : Fin (rows * columns + 1)) = slot.castSucc := by
     apply Fin.ext
     change 0 = 0 * columns + 0

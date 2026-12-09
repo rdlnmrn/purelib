@@ -1,16 +1,15 @@
 module
 
-import Purelib.Data.Rat.Fraction
+public import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Field
-public import Purelib.Riemann.Integration.LegendreModularMonodromy
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Approximation.Gaussian.Name.Basic
-import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Approximation.Gaussian.Name.Coherent.Based
-import Purelib.Approximation.Gaussian.Process.Basic
-import Purelib.Data.Gaussian.Basic
+public import Purelib.Approximation.Gaussian.Name.Basic
+public import Purelib.Approximation.Gaussian.Name.Coherent
+public import Purelib.Approximation.Gaussian.Name.Coherent.Based
+public import Purelib.Approximation.Gaussian.Process.Basic
+public import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Basic
+public import Purelib.Data.Rat.Fraction.Order.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib
@@ -31,9 +30,8 @@ then prepare arbitrary words in either half-plane.
 
 namespace Purelib.Approximation.Gaussian.Process.Imaginary
 
-open Purelib.Riemann.Integration.LegendreModularMonodromy
-open Purelib.Data.Gaussian.Cast (integralGaussian)
 open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian.Basic.Canonical
 
 set_option genInjectivity false in
@@ -48,7 +46,7 @@ structure Separation (tau :
   /-- The retained rational magnitude of the imaginary separation. -/ gap : Fraction.Rational
   /-- The retained separation magnitude is strictly positive. -/ positive : 0 < gap
   /-- Every possible value at the retained state has imaginary square at least the squared gap. -/ squared_lower : ∀
-    {value : Gaussian}, tau.name.process.Possible state value → gap ^ 2 ≤ value.im ^ 2
+    {value : Canonical}, tau.name.process.Possible state value → gap ^ 2 ≤ value.im ^ 2
 
 constructive_injectivity Separation
 
@@ -69,7 +67,7 @@ def based {tau :
 theorem possible_squared_lower {tau
   : Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed} (certificate :
     Separation tau)
-    (state : certificate.based.name.process.State) {value : Gaussian}
+    (state : certificate.based.name.process.State) {value : Canonical}
     (possible : certificate.based.name.process.Possible state value) :
     certificate.gap ^ 2 ≤ value.im ^ 2 := certificate.squared_lower (state.persists possible)
 
@@ -78,7 +76,7 @@ def after {tau :
   Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed}
   (certificate : Separation tau)
     (state : tau.name.process.State)
-    (persists : ∀ {value : Gaussian}, tau.name.process.Possible state value →
+    (persists : ∀ {value : Canonical}, tau.name.process.Possible state value →
       tau.name.process.Possible certificate.state value) :
         Separation tau :=
   { state := state

@@ -5,10 +5,11 @@ public import Purelib.Geometry.Gaussian.UnitCircle.Quarter
 public import Purelib.Geometry.Gaussian.UnitCircle.Stereographic
 import Purelib.Geometry.Gaussian.UnitCircle.Stereographic.Coordinates
 public import Purelib.Geometry.Triangles.SignedArea
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 public import Purelib.Geometry.Polygons.SignedArea.Basic
 public import Purelib.Geometry.Plane.Point.Quadrance
-public import Purelib.Integration.Partition.Uniform.Grid
+public import Purelib.Data.Rat.Grid.Uniform
 import Purelib.Data.List.Range.Basic
 import Purelib.Data.List.Map
 import Purelib.Data.List.Membership
@@ -32,7 +33,6 @@ open Purelib.Data.Gaussian
 open Purelib.Geometry
 open Purelib.Geometry.Polygons
 open Purelib.Data.List
-open Purelib.Integration.Partition
 open Quarter
 open Purelib.Data.Rat.Fraction.Order
 
@@ -207,7 +207,7 @@ public theorem quarter_joins :
 
 /-- Each retained index selects the original stereographic point and its quarter-turn certificate. -/
 @[expose] public def indexedVertex (extra : Nat) (index : UnitCircuitQuarter × Nat) : Basic.UnitVertex :=
-  quarterPoint index.1 (Uniform.Grid.point (extra + 1) index.2)
+  quarterPoint index.1 (Grid.Uniform.point (extra + 1) index.2)
 
 /-- Consecutive grid points in every quarter have strictly positive center-fan area.
 
@@ -217,19 +217,19 @@ public theorem indexed_edge_area_pos (extra index : Nat) (quarter : UnitCircuitQ
     0 < Triangles.SignedArea.triangleSignedArea ⟨0, 0⟩
       (planePoint (indexedVertex extra (quarter, index)).value)
       (planePoint (indexedVertex extra (quarter, index + 1)).value) := by
-  have nonnegative : 0 ≤ Uniform.Grid.point (extra + 1) index := by
+  have nonnegative : 0 ≤ Grid.Uniform.point (extra + 1) index := by
     by_cases zero : index = 0
     · subst index
-      rw [Uniform.Grid.point_zero]
+      rw [Grid.Uniform.point_zero]
     · calc
-        (0 : Fraction.Rational) = Uniform.Grid.point (extra + 1) 0 :=
-          (Uniform.Grid.point_zero _).symm
-        _ ≤ Uniform.Grid.point (extra + 1) index :=
-          (Uniform.Grid.point_lt (Nat.succ_pos extra) (Nat.pos_of_ne_zero zero)).le
-  have ordered := Uniform.Grid.point_lt (Nat.succ_pos extra) (Nat.lt_succ_self index)
+        (0 : Fraction.Rational) = Grid.Uniform.point (extra + 1) 0 :=
+          (Grid.Uniform.point_zero _).symm
+        _ ≤ Grid.Uniform.point (extra + 1) index :=
+          (Grid.Uniform.point_lt (Nat.succ_pos extra) (Nat.pos_of_ne_zero zero)).le
+  have ordered := Grid.Uniform.point_lt (Nat.succ_pos extra) (Nat.lt_succ_self index)
   change 0 < Triangles.SignedArea.triangleSignedArea ⟨0, 0⟩
-    (planePoint (quarterPoint quarter (Uniform.Grid.point (extra + 1) index)).value)
-    (planePoint (quarterPoint quarter (Uniform.Grid.point (extra + 1) (index + 1))).value)
+    (planePoint (quarterPoint quarter (Grid.Uniform.point (extra + 1) index)).value)
+    (planePoint (quarterPoint quarter (Grid.Uniform.point (extra + 1) (index + 1))).value)
   rw [triangle_origin, quarter_determinant, ← triangle_origin]
   exact chart_triangle_area_pos nonnegative ordered
 
@@ -239,7 +239,7 @@ public theorem indexed_joins (extra : Nat) :
     (indexedVertex extra (.second, extra + 1)).value = (indexedVertex extra (.third, 0)).value ∧
     (indexedVertex extra (.third, extra + 1)).value = (indexedVertex extra (.fourth, 0)).value ∧
     (indexedVertex extra (.fourth, extra + 1)).value = (indexedVertex extra (.first, 0)).value := by
-  simp only [indexedVertex, Uniform.Grid.point_self (Nat.succ_pos extra), Uniform.Grid.point_zero]
+  simp only [indexedVertex, Grid.Uniform.point_self (Nat.succ_pos extra), Grid.Uniform.point_zero]
   exact quarter_joins
 
 /-- The four actual quarter joins, including the closing edge, are positively oriented. -/
@@ -346,16 +346,16 @@ private def quarterVertices (extra : Nat) (quarter : UnitCircuitQuarter) :
 /-- A quarter's ordered range starts at its zero index and continues through the original grid nodes. -/
 private theorem quarterVertices_eq (extra : Nat) (quarter : UnitCircuitQuarter) :
     quarterVertices extra quarter = gridVertex extra quarter 0 ::
-      (Uniform.Grid.nodes (extra + 1) 0 extra).map
+      (Grid.Uniform.nodes (extra + 1) 0 extra).map
         (fun parameter => planePoint (quarterPoint quarter parameter).value) := by
   unfold quarterVertices
   rw [Range.Basic.range_succ_eq_map, List.map_cons,
-    Purelib.Data.List.Map.map_map, Uniform.Grid.nodes_eq_map, Purelib.Data.List.Map.map_map]
+    Purelib.Data.List.Map.map_map, Grid.Uniform.nodes_eq_map, Purelib.Data.List.Map.map_map]
   apply congrArg (List.cons (gridVertex extra quarter 0))
   apply Purelib.Data.List.Map.map_congr_left
   intro index _
-  change planePoint (quarterPoint quarter (Uniform.Grid.point (extra + 1) (index + 1))).value =
-    planePoint (quarterPoint quarter (Uniform.Grid.point (extra + 1) (0 + index + 1))).value
+  change planePoint (quarterPoint quarter (Grid.Uniform.point (extra + 1) (index + 1))).value =
+    planePoint (quarterPoint quarter (Grid.Uniform.point (extra + 1) (0 + index + 1))).value
   rw [Nat.zero_add]
 
 /-- The original polygon is the concatenation of its four ordered quarter lists. -/
@@ -375,7 +375,7 @@ private theorem grid_nodes_shoelace (extra : Nat) (quarter : UnitCircuitQuarter)
     (first : Plane.Point Fraction.Rational) (suffix : List (Plane.Point Fraction.Rational)) :
     ∀ start count : Nat,
       SignedArea.Basic.polygonDoubleSignedAreaAux first (gridVertex extra quarter start)
-          ((Uniform.Grid.nodes (extra + 1) start count).map
+          ((Grid.Uniform.nodes (extra + 1) start count).map
             (fun parameter => planePoint (quarterPoint quarter parameter).value) ++ suffix) =
         ((List.range' start count).map (fun index =>
           Plane.Point.Determinant.positionDeterminant (gridVertex extra quarter index)
@@ -392,7 +392,7 @@ private theorem grid_nodes_shoelace (extra : Nat) (quarter : UnitCircuitQuarter)
       change Plane.Point.Determinant.positionDeterminant (gridVertex extra quarter start)
           (gridVertex extra quarter (start + 1)) +
         SignedArea.Basic.polygonDoubleSignedAreaAux first (gridVertex extra quarter (start + 1))
-          ((Uniform.Grid.nodes (extra + 1) (start + 1) count).map
+          ((Grid.Uniform.nodes (extra + 1) (start + 1) count).map
             (fun parameter => planePoint (quarterPoint quarter parameter).value) ++ suffix) =
         (Plane.Point.Determinant.positionDeterminant (gridVertex extra quarter start)
           (gridVertex extra quarter (start + 1)) +
@@ -425,7 +425,7 @@ private theorem quarter_shoelace (extra : Nat) (quarter : UnitCircuitQuarter)
     (first next : Plane.Point Fraction.Rational) (suffix : List (Plane.Point Fraction.Rational))
     (join : next = gridVertex extra quarter (extra + 1)) :
     SignedArea.Basic.polygonDoubleSignedAreaAux first (gridVertex extra quarter 0)
-        ((Uniform.Grid.nodes (extra + 1) 0 extra).map
+        ((Grid.Uniform.nodes (extra + 1) 0 extra).map
           (fun parameter => planePoint (quarterPoint quarter parameter).value) ++ next :: suffix) =
       ((List.range' 0 (extra + 1)).map (fun index =>
         Plane.Point.Determinant.positionDeterminant (gridVertex extra quarter index)
@@ -441,7 +441,7 @@ private theorem quarter_shoelace (extra : Nat) (quarter : UnitCircuitQuarter)
 private theorem quarter_shoelace_close (extra : Nat) (quarter : UnitCircuitQuarter)
     (first : Plane.Point Fraction.Rational) (join : first = gridVertex extra quarter (extra + 1)) :
     SignedArea.Basic.polygonDoubleSignedAreaAux first (gridVertex extra quarter 0)
-        ((Uniform.Grid.nodes (extra + 1) 0 extra).map
+        ((Grid.Uniform.nodes (extra + 1) 0 extra).map
           (fun parameter => planePoint (quarterPoint quarter parameter).value)) =
       ((List.range' 0 (extra + 1)).map (fun index =>
         Plane.Point.Determinant.positionDeterminant (gridVertex extra quarter index)
@@ -492,15 +492,15 @@ private theorem quarter_edge_double (extra index : Nat) (quarter : UnitCircuitQu
     2 * Triangles.SignedArea.triangleSignedArea ⟨0, 0⟩
       (gridVertex extra .first index) (gridVertex extra .first (index + 1)) := by
   change Plane.Point.Determinant.positionDeterminant
-    (planePoint (quarterPoint quarter (Uniform.Grid.point (extra + 1) index)).value)
-    (planePoint (quarterPoint quarter (Uniform.Grid.point (extra + 1) (index + 1))).value) =
+    (planePoint (quarterPoint quarter (Grid.Uniform.point (extra + 1) index)).value)
+    (planePoint (quarterPoint quarter (Grid.Uniform.point (extra + 1) (index + 1))).value) =
     2 * Triangles.SignedArea.triangleSignedArea ⟨0, 0⟩
-      (planePoint (quarterPoint .first (Uniform.Grid.point (extra + 1) index)).value)
-      (planePoint (quarterPoint .first (Uniform.Grid.point (extra + 1) (index + 1))).value)
+      (planePoint (quarterPoint .first (Grid.Uniform.point (extra + 1) index)).value)
+      (planePoint (quarterPoint .first (Grid.Uniform.point (extra + 1) (index + 1))).value)
   rw [quarter_determinant, triangle_origin, quarter_determinant]
   have halves := Fraction.Field.two_halves (Plane.Point.Determinant.positionDeterminant
-    (planePoint (Stereographic.unitQuarterPoint (Uniform.Grid.point (extra + 1) index)))
-    (planePoint (Stereographic.unitQuarterPoint (Uniform.Grid.point (extra + 1) (index + 1)))) )
+    (planePoint (Stereographic.unitQuarterPoint (Grid.Uniform.point (extra + 1) index)))
+    (planePoint (Stereographic.unitQuarterPoint (Grid.Uniform.point (extra + 1) (index + 1)))) )
   calc
     _ = _ + _ := halves.symm
     _ = _ := by ring1
@@ -578,8 +578,8 @@ stereographic fan-area formula. This is a theorem about the shoelace
 computation on `vertices`, not a replacement of that geometric observation. -/
 public theorem area_eq_grid_sum (extra : Nat) :
     area extra = 4 * ((List.range (extra + 1)).map (fun index =>
-      let first := Uniform.Grid.point (extra + 1) index
-      let second := Uniform.Grid.point (extra + 1) (index + 1)
+      let first := Grid.Uniform.point (extra + 1) index
+      let second := Grid.Uniform.point (extra + 1) (index + 1)
       (second - first) * (1 + first * second) /
         ((first ^ 2 + 1) * (second ^ 2 + 1)))).sum := by
   rw [area_eq_quarter_triangles]
@@ -587,7 +587,7 @@ public theorem area_eq_grid_sum (extra : Nat) :
   apply congrArg (fun values : List Fraction.Rational => values.sum)
   apply Purelib.Data.List.Map.map_congr_left
   intro index _
-  exact quarter_triangle_area .first (Uniform.Grid.point (extra + 1) index)
-    (Uniform.Grid.point (extra + 1) (index + 1))
+  exact quarter_triangle_area .first (Grid.Uniform.point (extra + 1) index)
+    (Grid.Uniform.point (extra + 1) (index + 1))
 
 end Purelib.Geometry.Gaussian.UnitCircle.Polygon

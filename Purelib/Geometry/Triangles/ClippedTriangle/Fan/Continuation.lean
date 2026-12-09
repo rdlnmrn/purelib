@@ -1,10 +1,12 @@
 module
+import Purelib.Data.List.Map
 
 public import Purelib.Geometry.Triangles.ClippedTriangle.Fan
 -- The original affine-cut child factory must reduce to identify its retained fan triangles.
 import Purelib.Geometry.Triangles.AffineCut
 import Purelib.Tactic.Ring
 import Purelib.Geometry.Rational.Affine
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Ordered continuations of axis cuts
 
@@ -27,7 +29,7 @@ open Purelib.Geometry.Plane (Point)
 open Purelib.Data.List
 open Purelib.Geometry.Triangles
 open Purelib.Geometry.Rational
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 /-- A cyclic start change selects the same strict crossing apex and side. -/

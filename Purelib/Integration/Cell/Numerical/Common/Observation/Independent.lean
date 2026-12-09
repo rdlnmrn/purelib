@@ -4,7 +4,7 @@ public import Purelib.Integration.Cell.Numerical.Common.Operational
 public import Purelib.Computation.Query.Boundary
 public import Purelib.Data.List.GetD
 public import Purelib.Computation.Query.CertifiedBatch
-import Purelib.Data.List.Map
+public import Purelib.Data.List.Map
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!
@@ -162,7 +162,8 @@ constructive_injectivity Failure
     (second : RightSelected left right request index) : CommonReading left right request :=
   readCommonFromPair left right request (entry left right index).val (entryValid left right index)
     (entry left right index).val.child.start ⟨le_rfl, (entryValid left right index).2.1.le⟩
-    ⟨leftParent left right index, first.val, first.property, rightParent left right index, second.val, second.property⟩
+    ⟨⟨leftParent left right index, first.val, first.property⟩,
+      ⟨rightParent left right index, second.val, second.property⟩⟩
 
 /-- The returned points build the same original common child and retain both parent occurrences. -/
 theorem returnedChild_eq {leftSource rightSource : Fraction.Rational → BoundProcess}

@@ -63,6 +63,28 @@ open Purelib in
 open Purelib.Approximation.Rational in
 open Purelib.Riemann.Integration in
 open Purelib.Riemann.Normalization in
+/-- Positivity, budget-formula, residual-decay and grid-index laws for a fragment error allocation. -/
+structure FragmentAccuracyLaws (bounds : PrimitiveOverlapBounds clearance numerator) (fragments : Nat)
+    (target : Coordinate) (pairs : Nat) (perFragment ownershipTolerance residualScale : Coordinate)
+    (minimumIndex gridIndex : Nat) : Prop where
+  /-- The original target tolerance is strictly positive. -/
+  target_positive : 0 < target
+  /-- The allocation equals the aggregate budget's per-term formula for the original fragment count. -/
+  perFragment_eq : perFragment = Budget.Aggregate.perTerm target fragments
+  /-- The ownership tolerance equals one sixty-fourth of the per-fragment allocation. -/
+  ownershipTolerance_eq : ownershipTolerance = perFragment / 64
+  /-- The scale equals three times the retained odd-power overlap weight and ambient squared diagonal. -/
+  residualScale_eq : residualScale = 3 * bounds.weight pairs * ambient.diagonalSq
+  /-- Quarter-radius decay of the residual scale is below half the per-fragment allocation. -/
+  residual_accurate : quarterRadius residualScale minimumIndex < perFragment / 2
+  /-- The retained grid index is at least the analytic minimum index. -/
+  grid_ge : minimumIndex ≤ gridIndex
+
+set_option genInjectivity false in
+open Purelib in
+open Purelib.Approximation.Rational in
+open Purelib.Riemann.Integration in
+open Purelib.Riemann.Normalization in
 /-- A retained fragment error allocation with compatible analytic and grid ownership bounds.
 
 The certificate keeps the target, per-fragment allocation, ownership tolerance,
@@ -71,27 +93,59 @@ that far. The pair count selects the retained odd-power overlap weight; zero
 pairs uses the original numerator and inverse bound product. -/
 structure FragmentAccuracy (bounds : PrimitiveOverlapBounds clearance
   numerator) (columns fragments : Nat) (target : Coordinate) (pairs : optParam Nat 0) where
-  /-- The original target tolerance is strictly positive. -/ target_positive : 0 < target
-  /-- The retained allocation for a single fragment contribution. -/ perFragment : Coordinate
-  /-- The allocation equals the aggregate budget's per-term formula for the original fragment count. -/ perFragment_eq :
-    perFragment = Budget.Aggregate.perTerm target fragments
-  /-- The retained tolerance used to build the grid ownership request. -/ ownershipTolerance :
-    Coordinate
-  /-- The ownership tolerance equals one sixty-fourth of the per-fragment allocation. -/ ownershipTolerance_eq :
-    ownershipTolerance = perFragment / 64
-  /-- The retained analytic residual scale. -/ residualScale : Coordinate
-  /-- The scale equals three times the retained odd-power overlap weight and ambient squared diagonal. -/
-  residualScale_eq : residualScale = 3 * bounds.weight pairs * ambient.diagonalSq
-  /-- The retained index at which the analytic residual is sufficiently small. -/ minimumIndex : Nat
-  /-- Quarter-radius decay of the residual scale is below half the per-fragment allocation. -/ residual_accurate :
-    quarterRadius residualScale minimumIndex < perFragment / 2
-  /-- The grid primitive accuracy request at the retained ownership tolerance. -/ grid :
-    GridPrimitiveAccuracy bounds columns ownershipTolerance pairs
-  /-- The retained grid index is at least the analytic minimum index. -/ grid_ge : minimumIndex ≤ grid.index
+  /-- The retained allocation for a single fragment contribution. -/
+  perFragment : Coordinate
+  /-- The retained tolerance used to build the grid ownership request. -/
+  ownershipTolerance : Coordinate
+  /-- The retained analytic residual scale. -/
+  residualScale : Coordinate
+  /-- The retained index at which the analytic residual is sufficiently small. -/
+  minimumIndex : Nat
+  /-- The grid primitive accuracy request at the retained ownership tolerance. -/
+  grid : GridPrimitiveAccuracy bounds columns ownershipTolerance pairs
+  /-- Positivity, budget-formula, residual-decay and grid-index laws for this fragment accuracy budget. -/
+  laws : FragmentAccuracyLaws bounds fragments target pairs perFragment ownershipTolerance residualScale
+    minimumIndex grid.index
 
 constructive_injectivity FragmentAccuracy
 
 namespace FragmentAccuracy
+
+open Purelib in
+open Purelib.Approximation.Rational in
+/-- The original target tolerance is strictly positive. -/
+theorem target_positive (budget : FragmentAccuracy bounds columns fragments target pairs) :
+    0 < target :=
+  budget.laws.target_positive
+
+open Purelib in
+open Purelib.Approximation.Rational in
+/-- The allocation equals the aggregate budget's per-term formula for the original fragment count. -/
+theorem perFragment_eq (budget : FragmentAccuracy bounds columns fragments target pairs) :
+    budget.perFragment = Budget.Aggregate.perTerm target fragments :=
+  budget.laws.perFragment_eq
+
+/-- The ownership tolerance equals one sixty-fourth of the per-fragment allocation. -/
+theorem ownershipTolerance_eq (budget : FragmentAccuracy bounds columns fragments target pairs) :
+    budget.ownershipTolerance = budget.perFragment / 64 :=
+  budget.laws.ownershipTolerance_eq
+
+open Purelib in
+open Purelib.Riemann.Normalization in
+/-- The scale equals three times the retained odd-power overlap weight and ambient squared diagonal. -/
+theorem residualScale_eq (budget : FragmentAccuracy bounds columns fragments target pairs) :
+    budget.residualScale = 3 * bounds.weight pairs * ambient.diagonalSq :=
+  budget.laws.residualScale_eq
+
+/-- Quarter-radius decay of the residual scale is below half the per-fragment allocation. -/
+theorem residual_accurate (budget : FragmentAccuracy bounds columns fragments target pairs) :
+    quarterRadius budget.residualScale budget.minimumIndex < budget.perFragment / 2 :=
+  budget.laws.residual_accurate
+
+/-- The retained grid index is at least the analytic minimum index. -/
+theorem grid_ge (budget : FragmentAccuracy bounds columns fragments target pairs) :
+    budget.minimumIndex ≤ budget.grid.index :=
+  budget.laws.grid_ge
 
 open Purelib in
 open Purelib.Data.Rat in
@@ -126,15 +180,21 @@ original geometry, polynomial bounds and odd denominator power. -/
   let minimumIndex := Geometric.Search.firstQuarterBelow residualScale 0 (perFragment / 2)
   let grid := GridPrimitiveAccuracy.build bounds columns ownershipTolerance
     (Field.div_pos_direct perPositive (by decide +kernel)) pairs
-  { target_positive := positive, perFragment := perFragment, perFragment_eq := rfl
-    ownershipTolerance := ownershipTolerance, ownershipTolerance_eq := rfl
-    residualScale := residualScale, residualScale_eq := rfl
+  { perFragment := perFragment
+    ownershipTolerance := ownershipTolerance
+    residualScale := residualScale
     minimumIndex := minimumIndex
-    residual_accurate := Geometric.Search.firstQuarterBelow_accurate residualScale
-      (residualScale_nonnegative bounds pairs) 0 _
-      (Field.div_pos_direct perPositive (by decide))
-    grid := GridPrimitiveAccuracy.atLeast grid minimumIndex, grid_ge
-      := GridPrimitiveAccuracy.atLeast_index_ge grid minimumIndex }
+    grid := GridPrimitiveAccuracy.atLeast grid minimumIndex
+    laws := by
+      exact
+        { target_positive := positive
+          perFragment_eq := rfl
+          ownershipTolerance_eq := rfl
+          residualScale_eq := rfl
+          residual_accurate := Geometric.Search.firstQuarterBelow_accurate residualScale
+            (residualScale_nonnegative bounds pairs) 0 _
+            (Field.div_pos_direct perPositive (by decide))
+          grid_ge := GridPrimitiveAccuracy.atLeast_index_ge grid minimumIndex } }
 
 open Purelib in
 open Purelib.Approximation.Rational in

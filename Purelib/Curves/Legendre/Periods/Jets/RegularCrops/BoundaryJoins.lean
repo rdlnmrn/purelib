@@ -6,8 +6,8 @@ import Purelib.Data.Sigma.Factories
 public import
   Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Parents
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Routes
-public import Purelib.Riemann.Topology.PreparedRefinementRootChains.Occurrence
-public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain.Occurrence
+import Purelib.Riemann.Topology.PreparedRefinementRootChains.Occurrence
+import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain.Occurrence
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions.Endpoints
 import Purelib.Approximation.Gaussian.Equivalence
 
@@ -226,34 +226,55 @@ def adjacentEquivalent (roots : RootChain parents sourceName finishName) :
   let first := NamedEquivalent.transport firstNames rfl (rightEnd).selected.leaf.firstComparison
   last.symm.trans ((RootChain.adjacentEquivalent parents roots leftIndex (rightIndex).isLt).trans first)
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
+open Purelib.Riemann.RootContinuation
+
+attribute [local irreducible]
+  Purelib.Curves.Legendre.Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+
+set_option genInjectivity false in
 /-- The actual adjacent comparison, whole Point/Entry/root join and retained native anchor bridge. -/
-@[expose] def Adjacent (geometry : CenteredPathChain parents (start := start) (finish := finish))
-    (roots : RootChain parents sourceName finishName) : Type _ :=
-  let leftIndex :=
-    (Fin.mk position.val (Nat.lt_of_lt_of_le position.isLt (Nat.sub_le _ _)) : Fin parents.length)
-  let rightIndex :=
-    (Fin.mk (position.val + 1) (Nat.add_lt_of_lt_sub position.isLt) : Fin parents.length)
-  let leftEnd := banked.last leftIndex
-  let rightEnd := banked.first rightIndex
-  Σ compared : {value : NamedEquivalent (leftEnd).selected.leaf.upper.sample.certificate.value.name
-      (rightEnd).selected.request.sample.certificate.value.name // value = adjacentEquivalent (banked := banked)
-        (position := position) (roots := roots)},
-  Σ joined : {value : CroppedLeaf.Joined (parameter := parameter) (frame := frame) (basis := basis)
-    (count := count)
-      (floor := floor) (sheet := sheet) (targets := targets)
-      (rightRetained := (rightEnd).selected.request) (left := (leftEnd).selected.leaf)
-      (adjacent_point (banked := banked) (position := position) (geometry := geometry)) compared.val //
-    value = CroppedLeaf.joinGiven (parameter := parameter) (frame := frame) (basis := basis) (count
-      := count)
-      (floor := floor) (sheet := sheet) (targets := targets)
-      (rightRetained := (rightEnd).selected.request) (left := (leftEnd).selected.leaf)
-      (adjacent_point (banked := banked) (position := position) (geometry := geometry)) compared.val},
-  {value : CroppedLeaf.Joined.AnchorBridge (parameter := parameter) (frame := frame) (basis :=
-    basis) (count := count)
-      (floor := floor) (sheet := sheet) (targets := targets) (retainedJoin := joined.val) //
-    value = CroppedLeaf.Joined.anchorBridge (parameter := parameter) (frame := frame) (basis :=
-      basis) (count := count)
-      (floor := floor) (sheet := sheet) (targets := targets) (retainedJoin := joined.val)}
+structure Adjacent (geometry : CenteredPathChain parents (start := start) (finish := finish))
+    (roots : RootChain parents sourceName finishName) where
+  /-- The retained adjacent two-Point signed root comparison. -/
+  compared : NamedEquivalent
+    ((banked.last (Fin.mk position.val (Nat.lt_of_lt_of_le position.isLt (Nat.sub_le _ _)) :
+      Fin parents.length))).selected.leaf.upper.sample.certificate.value.name
+    ((banked.first (Fin.mk (position.val + 1) (Nat.add_lt_of_lt_sub position.isLt) :
+      Fin parents.length))).selected.request.sample.certificate.value.name
+  /-- The retained comparison equals the original adjacent-root equivalence factory. -/
+  compared_eq : compared = adjacentEquivalent (banked := banked) (position := position) (roots := roots)
+  /-- The retained Point/Entry/root join across the adjacent parent seam. -/
+  joined : CroppedLeaf.Joined (parameter := parameter) (frame := frame) (basis := basis) (count := count)
+    (floor := floor) (sheet := sheet) (targets := targets)
+    (rightRetained := ((banked.first (Fin.mk (position.val + 1) (Nat.add_lt_of_lt_sub position.isLt) :
+      Fin parents.length))).selected.request)
+    (left := ((banked.last (Fin.mk position.val (Nat.lt_of_lt_of_le position.isLt (Nat.sub_le _ _)) :
+      Fin parents.length))).selected.leaf)
+    (adjacent_point (banked := banked) (position := position) (geometry := geometry)) compared
+  /-- The retained join equals the original `joinGiven` factory on the stored comparison. -/
+  joined_eq : joined = CroppedLeaf.joinGiven (parameter := parameter) (frame := frame) (basis := basis)
+    (count := count) (floor := floor) (sheet := sheet) (targets := targets)
+    (rightRetained := ((banked.first (Fin.mk (position.val + 1) (Nat.add_lt_of_lt_sub position.isLt) :
+      Fin parents.length))).selected.request)
+    (left := ((banked.last (Fin.mk position.val (Nat.lt_of_lt_of_le position.isLt (Nat.sub_le _ _)) :
+      Fin parents.length))).selected.leaf)
+    (adjacent_point (banked := banked) (position := position) (geometry := geometry)) compared
+  /-- The retained native anchor bridge built from the stored join. -/
+  bridge : CroppedLeaf.Joined.AnchorBridge (parameter := parameter) (frame := frame) (basis := basis)
+    (count := count) (floor := floor) (sheet := sheet) (targets := targets) (retainedJoin := joined)
+  /-- The retained anchor bridge equals the original `anchorBridge` factory on the stored join. -/
+  bridge_eq : bridge = CroppedLeaf.Joined.anchorBridge (parameter := parameter) (frame := frame) (basis := basis)
+    (count := count) (floor := floor) (sheet := sheet) (targets := targets) (retainedJoin := joined)
+
+end
 
 /-- Construct one actual adjacent-parent seam and anchor bridge using only the retained original caches. -/
 def adjacent (geometry : CenteredPathChain parents (start := start) (finish := finish))
@@ -265,29 +286,14 @@ def adjacent (geometry : CenteredPathChain parents (start := start) (finish := f
     (Fin.mk (position.val + 1) (Nat.add_lt_of_lt_sub position.isLt) : Fin parents.length)
   let leftEnd := banked.last leftIndex
   let rightEnd := banked.first rightIndex
-  let compared : {value : NamedEquivalent (leftEnd).selected.leaf.upper.sample.certificate.value.name
-      (rightEnd).selected.request.sample.certificate.value.name // value = adjacentEquivalent (banked := banked)
-        (position := position) (roots := roots)} :=
-    ⟨adjacentEquivalent (banked := banked) (position := position) (roots := roots), rfl⟩
-  let joined : {value : CroppedLeaf.Joined (parameter := parameter) (frame := frame) (basis :=
-    basis) (count := count)
-      (floor := floor) (sheet := sheet) (targets := targets)
-      (rightRetained := (rightEnd).selected.request) (left := (leftEnd).selected.leaf)
-      (adjacent_point (banked := banked) (position := position) (geometry := geometry)) compared.val //
-      value = CroppedLeaf.joinGiven (parameter := parameter) (frame := frame) (basis := basis)
-        (count := count)
-      (floor := floor) (sheet := sheet) (targets := targets)
-        (rightRetained := (rightEnd).selected.request) (left := (leftEnd).selected.leaf)
-        (adjacent_point (banked := banked) (position := position) (geometry := geometry)) compared.val} :=
-    ⟨CroppedLeaf.joinGiven (parameter := parameter) (frame := frame) (basis := basis) (count :=
-      count)
-      (floor := floor) (sheet := sheet) (targets := targets)
-      (rightRetained := (rightEnd).selected.request) (left := (leftEnd).selected.leaf)
-      (adjacent_point (banked := banked) (position := position) (geometry := geometry)) compared.val, rfl⟩
-  let bridge := CroppedLeaf.Joined.anchorBridge (parameter := parameter) (frame := frame) (basis :=
-    basis) (count := count)
-      (floor := floor) (sheet := sheet) (targets := targets) (retainedJoin := joined.val)
-  ⟨compared, joined, ⟨bridge, rfl⟩⟩
+  let compared := adjacentEquivalent (banked := banked) (position := position) (roots := roots)
+  let joined := CroppedLeaf.joinGiven (parameter := parameter) (frame := frame) (basis := basis) (count := count)
+    (floor := floor) (sheet := sheet) (targets := targets)
+    (rightRetained := (rightEnd).selected.request) (left := (leftEnd).selected.leaf)
+    (adjacent_point (banked := banked) (position := position) (geometry := geometry)) compared
+  let bridge := CroppedLeaf.Joined.anchorBridge (parameter := parameter) (frame := frame) (basis := basis)
+    (count := count) (floor := floor) (sheet := sheet) (targets := targets) (retainedJoin := joined)
+  ⟨compared, rfl, joined, rfl, bridge, rfl⟩
 
 /-- The cached physical seam derives the SAME saved adjacent contact's actual lower-sheet transition.
 
@@ -324,8 +330,8 @@ theorem adjacent_target_eq (geometry : CenteredPathChain parents (start := start
   (congrArg (EdgeBank.RootEdgeBank.target edges walk) (leftEnd).selected.leaf.sheet_eq).trans
     (CroppedLeaf.Joined.target_eq (parameter := parameter) (frame := frame) (basis := basis) (count
       := count)
-      (floor := floor) (sheet := sheet) (targets := targets) (retainedJoin := step.2.1.val)
-      (contact := contact) (walk := walk) (walkEq := walkEq) (edges := edges) (cached := step.2.2.val))
+      (floor := floor) (sheet := sheet) (targets := targets) (retainedJoin := step.joined)
+      (contact := contact) (walk := walk) (walkEq := walkEq) (edges := edges) (cached := step.bridge))
 
 /-- One actual adjacent seam and native anchor bridge for every original consecutive parent occurrence. -/
 @[expose] def AdjacentBank (geometry : CenteredPathChain parents (start := start) (finish := finish))
@@ -385,65 +391,65 @@ def closingEquivalent (roots : RootChain parents root root) :
   last.symm.trans ((RootChain.terminalEquivalent parents roots lastIndex atLast).trans
     ((RootChain.startEquivalent parents roots firstIndex atFirst).trans first))
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
+open Purelib.Riemann.RootContinuation
+
+attribute [local irreducible]
+  Purelib.Curves.Legendre.Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+
+set_option genInjectivity false in
 /-- The literal closing comparison, whole Point/Entry/root join and actual native anchor bridge. -/
-@[expose] def Closing (geometry : CenteredPathChain parents (start := point) (finish := point))
-    (roots : RootChain parents root root) : Type _ :=
-  Σ compared : {value : NamedEquivalent (lastEnd).selected.leaf.upper.sample.certificate.value.name
-      (firstEnd).selected.request.sample.certificate.value.name //
-    value = closingEquivalent (banked := banked) (firstIndex := firstIndex) (lastIndex := lastIndex) (atFirst :=
-      atFirst) (atLast := atLast) (roots := roots)},
-  Σ joined : {value : CroppedLeaf.Joined (parameter := parameter) (frame := frame) (basis := basis)
-    (count := count)
-      (floor := floor) (sheet := sheet) (targets := targets)
-      (rightRetained := (firstEnd).selected.request) (left := (lastEnd).selected.leaf)
-      (closing_point (banked := banked) (firstIndex := firstIndex) (lastIndex := lastIndex) (atFirst := atFirst)
-        (atLast := atLast) (geometry := geometry)) compared.val //
-    value = CroppedLeaf.joinGiven (parameter := parameter) (frame := frame) (basis := basis) (count
-      := count)
-      (floor := floor) (sheet := sheet) (targets := targets)
-      (rightRetained := (firstEnd).selected.request) (left := (lastEnd).selected.leaf)
-      (closing_point (banked := banked) (firstIndex := firstIndex) (lastIndex := lastIndex) (atFirst := atFirst)
-        (atLast := atLast) (geometry := geometry)) compared.val},
-  {value : CroppedLeaf.Joined.AnchorBridge (parameter := parameter) (frame := frame) (basis :=
-    basis) (count := count)
-      (floor := floor) (sheet := sheet) (targets := targets) (retainedJoin := joined.val) //
-    value = CroppedLeaf.Joined.anchorBridge (parameter := parameter) (frame := frame) (basis :=
-      basis) (count := count)
-      (floor := floor) (sheet := sheet) (targets := targets) (retainedJoin := joined.val)}
+structure Closing (geometry : CenteredPathChain parents (start := point) (finish := point))
+    (roots : RootChain parents root root) where
+  /-- The retained closing two-Point signed root comparison. -/
+  compared : NamedEquivalent (lastEnd).selected.leaf.upper.sample.certificate.value.name
+    (firstEnd).selected.request.sample.certificate.value.name
+  /-- The retained comparison equals the original closing-root equivalence factory. -/
+  compared_eq : compared = closingEquivalent (banked := banked) (firstIndex := firstIndex) (lastIndex := lastIndex)
+    (atFirst := atFirst) (atLast := atLast) (roots := roots)
+  /-- The retained Point/Entry/root join across the closing seam. -/
+  joined : CroppedLeaf.Joined (parameter := parameter) (frame := frame) (basis := basis) (count := count)
+    (floor := floor) (sheet := sheet) (targets := targets)
+    (rightRetained := (firstEnd).selected.request) (left := (lastEnd).selected.leaf)
+    (closing_point (banked := banked) (firstIndex := firstIndex) (lastIndex := lastIndex) (atFirst := atFirst)
+      (atLast := atLast) (geometry := geometry)) compared
+  /-- The retained join equals the original `joinGiven` factory on the stored comparison. -/
+  joined_eq : joined = CroppedLeaf.joinGiven (parameter := parameter) (frame := frame) (basis := basis)
+    (count := count) (floor := floor) (sheet := sheet) (targets := targets)
+    (rightRetained := (firstEnd).selected.request) (left := (lastEnd).selected.leaf)
+    (closing_point (banked := banked) (firstIndex := firstIndex) (lastIndex := lastIndex) (atFirst := atFirst)
+      (atLast := atLast) (geometry := geometry)) compared
+  /-- The retained native anchor bridge built from the stored closing join. -/
+  bridge : CroppedLeaf.Joined.AnchorBridge (parameter := parameter) (frame := frame) (basis := basis)
+    (count := count) (floor := floor) (sheet := sheet) (targets := targets) (retainedJoin := joined)
+  /-- The retained anchor bridge equals the original `anchorBridge` factory on the stored closing join. -/
+  bridge_eq : bridge = CroppedLeaf.Joined.anchorBridge (parameter := parameter) (frame := frame) (basis := basis)
+    (count := count) (floor := floor) (sheet := sheet) (targets := targets) (retainedJoin := joined)
+
+end
 
 /-- Construct the genuine closing join and bridge once, retaining both distinct endpoint roles even for a singleton.
 -/
 def close (geometry : CenteredPathChain parents (start := point) (finish := point))
     (roots : RootChain parents root root) : Closing (banked := banked) (firstIndex := firstIndex) (lastIndex :=
       lastIndex) (atFirst := atFirst) (atLast := atLast) (geometry := geometry) (roots := roots) :=
-  let compared : {value : NamedEquivalent (lastEnd).selected.leaf.upper.sample.certificate.value.name
-      (firstEnd).selected.request.sample.certificate.value.name //
-      value = closingEquivalent (banked := banked) (firstIndex := firstIndex) (lastIndex := lastIndex) (atFirst :=
-        atFirst) (atLast := atLast) (roots := roots)} :=
-    ⟨closingEquivalent (banked := banked) (firstIndex := firstIndex) (lastIndex := lastIndex) (atFirst := atFirst)
-      (atLast := atLast) (roots := roots), rfl⟩
-  let joined : {value : CroppedLeaf.Joined (parameter := parameter) (frame := frame) (basis :=
-    basis) (count := count)
-      (floor := floor) (sheet := sheet) (targets := targets)
-      (rightRetained := (firstEnd).selected.request) (left := (lastEnd).selected.leaf)
-      (closing_point (banked := banked) (firstIndex := firstIndex) (lastIndex := lastIndex) (atFirst := atFirst)
-        (atLast := atLast) (geometry := geometry)) compared.val //
-      value = CroppedLeaf.joinGiven (parameter := parameter) (frame := frame) (basis := basis)
-        (count := count)
-      (floor := floor) (sheet := sheet) (targets := targets)
-        (rightRetained := (firstEnd).selected.request) (left := (lastEnd).selected.leaf)
-        (closing_point (banked := banked) (firstIndex := firstIndex) (lastIndex := lastIndex) (atFirst := atFirst)
-          (atLast := atLast) (geometry := geometry)) compared.val} :=
-    ⟨CroppedLeaf.joinGiven (parameter := parameter) (frame := frame) (basis := basis) (count :=
-      count)
-      (floor := floor) (sheet := sheet) (targets := targets)
-      (rightRetained := (firstEnd).selected.request) (left := (lastEnd).selected.leaf)
-      (closing_point (banked := banked) (firstIndex := firstIndex) (lastIndex := lastIndex) (atFirst := atFirst)
-        (atLast := atLast) (geometry := geometry)) compared.val, rfl⟩
-  let bridge := CroppedLeaf.Joined.anchorBridge (parameter := parameter) (frame := frame) (basis :=
-    basis) (count := count)
-      (floor := floor) (sheet := sheet) (targets := targets) (retainedJoin := joined.val)
-  ⟨compared, joined, ⟨bridge, rfl⟩⟩
+  let compared := closingEquivalent (banked := banked) (firstIndex := firstIndex) (lastIndex := lastIndex)
+    (atFirst := atFirst) (atLast := atLast) (roots := roots)
+  let joined := CroppedLeaf.joinGiven (parameter := parameter) (frame := frame) (basis := basis) (count := count)
+    (floor := floor) (sheet := sheet) (targets := targets)
+    (rightRetained := (firstEnd).selected.request) (left := (lastEnd).selected.leaf)
+    (closing_point (banked := banked) (firstIndex := firstIndex) (lastIndex := lastIndex) (atFirst := atFirst)
+      (atLast := atLast) (geometry := geometry)) compared
+  let bridge := CroppedLeaf.Joined.anchorBridge (parameter := parameter) (frame := frame) (basis := basis)
+    (count := count) (floor := floor) (sheet := sheet) (targets := targets) (retainedJoin := joined)
+  ⟨compared, rfl, joined, rfl, bridge, rfl⟩
 
 /-- The actual literal closing bridge derives the SAME saved closing contact's lower-sheet return.
 
@@ -468,8 +474,8 @@ theorem closing_target_eq (geometry : CenteredPathChain parents (start := point)
   (congrArg (EdgeBank.RootEdgeBank.target edges walk) (lastEnd).selected.leaf.sheet_eq).trans
     (CroppedLeaf.Joined.target_eq (parameter := parameter) (frame := frame) (basis := basis) (count
       := count)
-      (floor := floor) (sheet := sheet) (targets := targets) (retainedJoin := step.2.1.val)
-      (contact := contact) (walk := walk) (walkEq := walkEq) (edges := edges) (cached := step.2.2.val))
+      (floor := floor) (sheet := sheet) (targets := targets) (retainedJoin := step.joined)
+      (contact := contact) (walk := walk) (walkEq := walkEq) (edges := edges) (cached := step.bridge))
 
 end Closing
 
@@ -479,6 +485,36 @@ variable {root : Named} {point : LiftedPoint 2}
 variable (geometry : CenteredPathChain parents (start := point) (finish := point))
 variable (roots : RootChain parents root root)
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
+open Purelib.Riemann.RootContinuation
+
+attribute [local irreducible]
+  Purelib.Curves.Legendre.Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+
+set_option genInjectivity false in
+/-- Identity equalities for the retained crops, parent bank, geometric path chain and root chain. -/
+structure ClosedJoinsLaws
+    (crops : RegularCrops located classified regular requests occurrences domains)
+    (retainedBank : ParentBank (kept := kept))
+    (chain : CenteredPathChain parents (start := point) (finish := point))
+    (rootChain : RootChain parents root root) : Prop where
+  /-- The retained crop cache equals the original given crop bank. -/
+  crops_eq : crops = kept
+  /-- The retained parent bank equals the original given parent bank. -/
+  retainedBank_eq : retainedBank = banked
+  /-- The retained geometric chain equals the original given chain. -/
+  chain_eq : chain = geometry
+  /-- The retained root chain equals the original given root chain. -/
+  rootChain_eq : rootChain = roots
+
+set_option genInjectivity false in
 /-- All actual original inputs, every adjacent-parent seam and the genuine closing or empty-root outcome.
 
 The empty branch retains the original emptyEquivalent value and no Point.
@@ -486,44 +522,82 @@ A nonempty branch uses the literal zero and last parent indices, including
 both roles of a singleton. Every source/face crop, internal transition and
 closed geometric/root chain stays the same given data.
 -/
-@[expose] def ClosedJoins : Type _ :=
-  {value : RegularCrops located classified regular requests occurrences domains × ParentBank (kept := kept) ×
-      CenteredPathChain parents (start := point) (finish := point) × RootChain parents root root //
-    value = (kept, banked, geometry, roots)} ×
-  AdjacentBank (banked := banked) (geometry := geometry) (roots := roots) ×
-  match same : parents with
-  | [] =>
-      {value : NamedEquivalent root root //
-        value = RootChain.emptyEquivalent
-          (Eq.mp (congrArg (fun children : List (CenteredEdge (Fibre.frameCurve frame) basis) =>
-            RootChain children root root) same) roots)}
-  | _parent :: remaining =>
-      let lengths := congrArg List.length same
-      Closing (banked := banked)
-        (firstIndex := (⟨0, Eq.mpr (congrArg (fun length => 0 < length) lengths)
-          (Nat.zero_lt_succ remaining.length)⟩ : Fin parents.length))
-        (lastIndex := (⟨remaining.length,
-          Eq.mpr (congrArg (fun length => remaining.length < length) lengths)
-            (Nat.lt_succ_self remaining.length)⟩ : Fin parents.length))
-        (atFirst := rfl) (atLast := lengths.symm) (geometry := geometry) (roots := roots)
+structure ClosedJoins where
+  /-- The retained physical crop cache on the original parent and interval occurrences. -/
+  crops : RegularCrops located classified regular requests occurrences domains
+  /-- The retained per-parent first, last and internal join bank. -/
+  retainedBank : ParentBank (kept := kept)
+  /-- The retained closed centered geometric path chain. -/
+  chain : CenteredPathChain parents (start := point) (finish := point)
+  /-- The retained closed signed root chain. -/
+  rootChain : RootChain parents root root
+  /-- The ordered bank of adjacent-parent seams and native anchor bridges. -/
+  adjacent : AdjacentBank (banked := banked) (geometry := geometry) (roots := roots)
+  /-- The literal closing join for a nonempty parent list, or the empty-root comparison when empty. -/
+  closing : match same : parents with
+    | [] =>
+        {value : NamedEquivalent root root //
+          value = RootChain.emptyEquivalent
+            (Eq.mp (congrArg (fun children : List (CenteredEdge (Fibre.frameCurve frame) basis) =>
+              RootChain children root root) same) roots)}
+    | _parent :: remaining =>
+        let lengths := congrArg List.length same
+        Closing (banked := banked)
+          (firstIndex := (⟨0, Eq.mpr (congrArg (fun length => 0 < length) lengths)
+            (Nat.zero_lt_succ remaining.length)⟩ : Fin parents.length))
+          (lastIndex := (⟨remaining.length,
+            Eq.mpr (congrArg (fun length => remaining.length < length) lengths)
+              (Nat.lt_succ_self remaining.length)⟩ : Fin parents.length))
+          (atFirst := rfl) (atLast := lengths.symm) (geometry := geometry) (roots := roots)
+  /-- Identity equalities certifying the stored crops, parent bank, geometric chain and root chain. -/
+  laws : ClosedJoinsLaws (banked := banked) (geometry := geometry) (roots := roots)
+    crops retainedBank chain rootChain
+
+end
+
+namespace ClosedJoins
+
+section LawsProjections
+
+variable {banked geometry roots}
+
+/-- The retained crop cache equals the original given crop bank. -/
+theorem crops_eq (joined : ClosedJoins (banked := banked) (geometry := geometry) (roots := roots)) :
+    joined.crops = kept :=
+  joined.laws.crops_eq
+
+/-- The retained parent bank equals the original given parent bank. -/
+theorem retainedBank_eq (joined : ClosedJoins (banked := banked) (geometry := geometry) (roots := roots)) :
+    joined.retainedBank = banked :=
+  joined.laws.retainedBank_eq
+
+/-- The retained geometric chain equals the original given chain. -/
+theorem chain_eq (joined : ClosedJoins (banked := banked) (geometry := geometry) (roots := roots)) :
+    joined.chain = geometry :=
+  joined.laws.chain_eq
+
+/-- The retained root chain equals the original given root chain. -/
+theorem rootChain_eq (joined : ClosedJoins (banked := banked) (geometry := geometry) (roots := roots)) :
+    joined.rootChain = roots :=
+  joined.laws.rootChain_eq
+
+end LawsProjections
+
+end ClosedJoins
 
 /-- Materialize the ordered actual cross-parent joins and literal closing comparison on the SAME retained caches. -/
 def closedJoins : ClosedJoins (banked := banked) (geometry := geometry) (roots := roots) := by
-  let inputs : {value : RegularCrops located classified regular requests occurrences domains × ParentBank (kept :=
-    kept) ×
-      CenteredPathChain parents (start := point) (finish := point) × RootChain parents root root //
-    value = (kept, banked, geometry, roots)} := ⟨(kept, banked, geometry, roots), rfl⟩
   let adjacent := adjacentBank (banked := banked) (geometry := geometry) (roots := roots)
   cases parents with
   | nil =>
       let empty := RootChain.emptyEquivalent roots
-      exact ⟨inputs, adjacent, ⟨empty, rfl⟩⟩
+      exact ⟨kept, banked, geometry, roots, adjacent, ⟨empty, rfl⟩, ⟨rfl, rfl, rfl, rfl⟩⟩
   | cons parent remaining =>
       let closing := close (banked := banked)
         (firstIndex := (⟨0, Nat.zero_lt_succ remaining.length⟩ : Fin (parent :: remaining).length))
         (lastIndex := (⟨remaining.length, Nat.lt_succ_self remaining.length⟩ : Fin (parent :: remaining).length))
         (atFirst := rfl) (atLast := rfl) (geometry := geometry) (roots := roots)
-      exact ⟨inputs, adjacent, closing⟩
+      exact ⟨kept, banked, geometry, roots, adjacent, closing, ⟨rfl, rfl, rfl, rfl⟩⟩
 
 end Closed
 
@@ -619,11 +693,11 @@ def closedJoins : ClosedJoins (parameter := parameter) (frame := frame) (basis :
   ⟨Data.Subtype.withEq routeKept,
     closedData (parameter := parameter) (frame := frame) (basis := basis)
       (count := count) (floor := floor) (sheet := sheet) (targets := targets)
-      (bank := route.2.2.2.2.1.val.fineBase.bank.toBranchCellBank)
-      (faces := route.2.2.2.2.1.val.fineBase.faces) (frames := route.2.2.2.2.1.val.frames)
-      (axes := route.2.2.2.2.2.1.val) (splits := route.2.2.2.2.2.2.1.val)
-      (located := route.2.2.2.2.2.2.2.1.val) (classified := route.2.2.2.2.2.2.2.2.1.val)
-      (regular := route.2.2.2.2.2.2.2.2.2.1.val)
+      (bank := route.retained.value.fineBase.bank.toBranchCellBank)
+      (faces := route.retained.value.fineBase.faces) (frames := route.retained.value.frames)
+      (axes := route.axes.value) (splits := route.splits.value)
+      (located := route.located.value) (classified := route.classified.value)
+      (regular := route.regular.value)
       (localCount := localCount) (target := routeTarget) (requests := routeKept.1.val)
       (occurrences := occurrences) (domains := routeKept.2.1.val) (kept := routeKept.2.2)
       (point := routePoint) (geometry := routeChain) (root := root) (roots := roots)⟩

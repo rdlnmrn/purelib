@@ -8,7 +8,7 @@ public import Purelib.Data.List.Flatten
 import Purelib.Data.List.Split
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 public import Purelib.Integration.Polynomial.Gaussian.Path.Basic
-public import Purelib.Integration.Polynomial.Gaussian.Path.Basic.Indexed
+import Purelib.Integration.Polynomial.Gaussian.Path.Basic.Indexed
 import Purelib.Data.List.OfFn.Basic
 public import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Integration.Path.Dyadic.DyadicSteps

@@ -153,12 +153,12 @@ private def clipNormalDefectOfSample (placed : Placed sampleTarget points)
   let tag := clipTag clip child localTag
   let value := placed.nativeInputOfSample rows reading tag sample
   let jacobian := Fraction.abs (placed.clipJacobian rows expressions child localTag)
-  let normal := Transversal.normalQuarter quarter value.gradient value.hessian
-  let area := Transversal.frameAreaScale value.gradient value.transversal value.first value.second
   have regular := placed.nativeInputOfSample_regular rows reading tag sample
   let defect := Transversal.evaluatedNormalQuarterDefect quarter value.gradient value.transversal
     value.first value.second value.hessian regular.1 regular.2
   refine ⟨jacobian * defect.val, ?_⟩
+  let normal := Transversal.normalQuarter quarter value.gradient value.hessian
+  let area := Transversal.frameAreaScale value.gradient value.transversal value.first value.second
   rw [placed.clipNormalQuarter_ofSample rows expressions reading child localTag sample original,
     placed.clipQuarterDensity_eq]
   rw [← placed.quarterReadingOfSample_original rows reading tag sample original,
@@ -342,6 +342,27 @@ public def pairedClipNormalQuarterGap (firstPlaced : Placed before points)
   pairedClipNormalQuarterGapOfSamples firstPlaced lastPlaced firstRows lastRows firstExpressions lastExpressions
     firstReading lastReading child localTag firstSample lastSample rfl rfl
 
+/-- Evaluate the original quarter quadrature from a supplied weighted input using fast balanced quadrature. -/
+private def quarterReadingOfInput (input : WeightedInput) (quarter : QuarterPeriod.Quadrature) : Rational :=
+  gaussian input.gradient input.hessian *
+    quarter.densityFast (Transversal.gram input.gradient input.transversal input.first input.second).determinant
+
+/-- Fast quarter evaluation from the shared weighted input equals the original tagged quadrature. -/
+private theorem quarterReadingOfInput_eq
+    {sampleInput : SectionInput box} {sampleMesh : Prepared sampleInput equation}
+    {sampleIndex : Fin sampleMesh.flat.faceCount} {sampleTarget : OverlapBoundary.Face sampleMesh center}
+    {sampleSpatial sampleExtra : Nat}
+    (placed : Placed sampleTarget points)
+    (rows : TargetFaceRows sampleMesh sampleIndex placed.2.targetImage.corner)
+    (reading : CurvatureReading sampleMesh sampleSpatial sampleExtra quarter) (tag : ConvexWeights)
+    (sample : placed.NativeSampleAt rows reading tag) :
+    quarterReadingOfInput (placed.nativeInputOfSample rows reading tag sample) quarter =
+      placed.quarterReadingOfSample rows reading tag sample := by
+  unfold quarterReadingOfInput
+  rw [quarter.densityFast_eq, placed.nativeInputOfSample_read rows reading tag sample]
+  exact (Transversal.frameQuarter_eq quarter _ _ _ _ _
+    (placed.nativeInputOfSample_regular rows reading tag sample).2).symm
+
 /-- Pay the actual difference of signed native quarter masses from two supplied original crossings.
 
 The common leaf magnitude weights the Jacobian, finite period and
@@ -367,17 +388,31 @@ public def pairedNativeLeafQuarterGapOfSamples (firstPlaced : Placed before poin
         firstPlaced.nativeLeafQuarter firstRows firstReading child localTag) ≤ bound} := by
   let area := Fraction.abs (clipDoubleArea clip child)
   let tag := clipTag clip child localTag
-  let firstQuarter := firstPlaced.quarterReadingOfSample firstRows firstReading tag firstSample
-  let lastQuarter := lastPlaced.quarterReadingOfSample lastRows lastReading tag lastSample
-  let firstDefect := firstPlaced.clipNormalDefectOfSample firstRows firstExpressions firstReading
-    child localTag firstSample firstOriginal
-  let lastDefect := lastPlaced.clipNormalDefectOfSample lastRows lastExpressions lastReading
-    child localTag lastSample lastOriginal
+  let firstWeighted := firstPlaced.nativeInputOfSample firstRows firstReading tag firstSample
+  let lastWeighted := lastPlaced.nativeInputOfSample lastRows lastReading tag lastSample
+  have firstRegular := firstPlaced.nativeInputOfSample_regular firstRows firstReading tag firstSample
+  have lastRegular := lastPlaced.nativeInputOfSample_regular lastRows lastReading tag lastSample
+  let firstJac := firstPlaced.clipJacobian firstRows firstExpressions child localTag
+  let lastJac := lastPlaced.clipJacobian lastRows lastExpressions child localTag
+  let firstQuarter := quarterReadingOfInput firstWeighted quarter
+  let lastQuarter := quarterReadingOfInput lastWeighted quarter
+  let firstDefectVal := Transversal.evaluatedNormalQuarterDefect quarter firstWeighted.gradient
+    firstWeighted.transversal firstWeighted.first firstWeighted.second firstWeighted.hessian
+    firstRegular.1 firstRegular.2
+  let lastDefectVal := Transversal.evaluatedNormalQuarterDefect quarter lastWeighted.gradient
+    lastWeighted.transversal lastWeighted.first lastWeighted.second lastWeighted.hessian
+    lastRegular.1 lastRegular.2
+  let firstDefect := Fraction.abs firstJac * firstDefectVal.val
+  let lastDefect := Fraction.abs lastJac * lastDefectVal.val
+  have firstPositive : 0 < firstWeighted.gradient.quadrance := Vector3.Rational.quadrance_pos _
+    (fun zero => firstRegular.1 (by dsimp only [firstWeighted] at zero; rw [zero]; exact Vector3.dot_zero_left _))
+  have lastPositive : 0 < lastWeighted.gradient.quadrance := Vector3.Rational.quadrance_pos _
+    (fun zero => lastRegular.1 (by dsimp only [lastWeighted] at zero; rw [zero]; exact Vector3.dot_zero_left _))
+  let variations := firstWeighted.comparePulledNormalQuarter lastWeighted quarter firstJac lastJac
+    firstPositive lastPositive
   let beforeError := (firstPlaced.clipJacobianRange firstRows child).width * Fraction.abs firstQuarter
   let afterError := (lastPlaced.clipJacobianRange lastRows child).width * Fraction.abs lastQuarter
-  let periodFee := Fraction.abs (lastDefect.val - firstDefect.val)
-  let variations := pairedClipNormalQuarterGapOfSamples firstPlaced lastPlaced firstRows lastRows firstExpressions
-    lastExpressions firstReading lastReading child localTag firstSample lastSample firstOriginal lastOriginal
+  let periodFee := Fraction.abs (lastDefect - firstDefect)
   refine ⟨area * (afterError + beforeError + periodFee + variations.val), ?_⟩
   let firstNative := firstPlaced.nativeLeafQuarter firstRows firstReading child localTag
   let lastNative := lastPlaced.nativeLeafQuarter lastRows lastReading child localTag
@@ -388,17 +423,31 @@ public def pairedNativeLeafQuarterGapOfSamples (firstPlaced : Placed before poin
   have split : lastNative - firstNative = (lastNative - firstNative - reference) + reference := by ring1
   let firstDensity := firstPlaced.clipQuarterDensity firstRows firstExpressions firstReading child localTag
   let lastDensity := lastPlaced.clipQuarterDensity lastRows lastExpressions lastReading child localTag
+  have firstDefectProp : firstDensity - firstNormal.val.1 = firstDefect := by
+    have h := (firstPlaced.clipNormalDefectOfSample firstRows firstExpressions firstReading child localTag
+      firstSample firstOriginal).property
+    exact h
+  have lastDefectProp : lastDensity - lastNormal.val.1 = lastDefect := by
+    have h := (lastPlaced.clipNormalDefectOfSample lastRows lastExpressions lastReading child localTag
+      lastSample lastOriginal).property
+    exact h
   have periods : Fraction.abs ((lastDensity - firstDensity) - (lastNormal.val.1 - firstNormal.val.1)) ≤ periodFee := by
     have balance : (lastDensity - firstDensity) - (lastNormal.val.1 - firstNormal.val.1) =
         (lastDensity - lastNormal.val.1) - (firstDensity - firstNormal.val.1) := by ring1
-    rw [balance, lastDefect.property, firstDefect.property]
+    rw [balance, lastDefectProp, firstDefectProp]
   have jacobian : Fraction.abs (lastNative - firstNative - area * (lastDensity - firstDensity)) ≤
       area * (afterError + beforeError) := by
     dsimp only [afterError, beforeError, lastQuarter, firstQuarter]
-    rw [lastPlaced.quarterReadingOfSample_original lastRows lastReading tag lastSample lastOriginal,
+    rw [quarterReadingOfInput_eq, quarterReadingOfInput_eq,
+      lastPlaced.quarterReadingOfSample_original lastRows lastReading tag lastSample lastOriginal,
       firstPlaced.quarterReadingOfSample_original firstRows firstReading tag firstSample firstOriginal]
     exact pairedNativeLeafQuarter_sub_clipQuarter_le firstPlaced lastPlaced firstRows lastRows
       firstExpressions lastExpressions firstReading lastReading child localTag
+  have normalProp : Fraction.abs (lastNormal.val.1 - firstNormal.val.1) ≤ variations.val := by
+    rw [firstPlaced.clipNormalQuarter_ofSample firstRows firstExpressions firstReading child localTag
+      firstSample firstOriginal, lastPlaced.clipNormalQuarter_ofSample lastRows lastExpressions lastReading
+        child localTag lastSample lastOriginal]
+    exact variations.property
   have calibrated : Fraction.abs (lastNative - firstNative - reference) ≤
       area * (afterError + beforeError + periodFee) := by
     have balance : lastNative - firstNative - reference =
@@ -417,7 +466,7 @@ public def pairedNativeLeafQuarterGapOfSamples (firstPlaced : Placed before poin
     unfold reference
     have positive : 0 ≤ area := Arithmetic.abs_nonneg_direct _
     rw [abs_mul_direct, abs_of_nonnegative positive]
-    exact Arithmetic.mul_le_mul_of_nonneg_left_direct variations.property positive
+    exact Arithmetic.mul_le_mul_of_nonneg_left_direct normalProp positive
   rw [split]
   exact (abs_add_le_direct _ _).trans
     ((Arithmetic.add_le_add_direct calibrated density).trans_eq (by ring1))

@@ -15,6 +15,7 @@ import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.RootIsolation.Track.Basic
+import Purelib.RootIsolation.Track.Comparison
 
 import Purelib.RootIsolation.SquareRoot.Clearance.ExactQuadraticOwnerClearance
 public import Purelib.Riemann.Normalization.ContinuedInverseRoot
@@ -47,6 +48,8 @@ compatibility does not require recentered child boxes to fit a fixed seed box.
 -/
 
 namespace Purelib.Riemann.Branches.PreparedPrimitiveSheets
+
+open Purelib.RootIsolation.Track
 
 open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
@@ -85,7 +88,7 @@ def rootEquivalent_of_initial_refines {parameter : Gaussian} (nonzero : paramete
   let owner : Owner parameter := ⟨nonzero, innerAmbient, inner⟩
   let tail := owner.refineAt 1
   have strict : tail.track.initial.box.StrictInterior inner.initial.box :=
-    SquareRootTrackEquivalence.state_strict_initial_of_pos inner (by decide)
+    Comparison.state_strict_initial_of_pos inner (by decide)
   have outerToTail := SquareRootTrackEquivalence.rootEquivalent_of_initial_strict nonzero outer tail.track
     (Geometry.Rational.Box.Refinement.StrictInterior.Boxes.trans_refines strict refines)
   have innerToTail := SquareRootTrackEquivalence.rootEquivalent_of_initial_strict nonzero inner tail.track strict

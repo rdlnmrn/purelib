@@ -120,16 +120,17 @@ example (bounds : Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds clea
           simp only [globalBound, edgeBound, scale, quarterRadius_eq_mul_pow]
           ring1
         { edgeScale := edgeScale
-          edgeScale_eq := rfl
           scale := scale
-          scale_eq := by dsimp only [scale]; rw [factorEq]
           index := index
           edgeBound := edgeBound
-          edgeBound_eq := rfl
           globalBound := globalBound
-          globalBound_eq := by dsimp only [globalBound]; rw [factorEq]
-          accurate := equal.trans_lt
-            (Geometric.Search.firstQuarterBelow_accurate scale scaleNonnegative 0 target positive) }) := rfl
+          laws :=
+            { edgeScale_eq := rfl
+              scale_eq := by dsimp only [scale]; rw [factorEq]
+              edgeBound_eq := rfl
+              globalBound_eq := by dsimp only [globalBound]; rw [factorEq]
+              accurate := equal.trans_lt
+                (Geometric.Search.firstQuarterBelow_accurate scale scaleNonnegative 0 target positive) } }) := rfl
 
 /-- The omitted pair index preserves the complete original glued bank and every retained cache. -/
 example {bank : Bank polynomial geometry} (sheets : SheetCache bank) (numerator : Polynomial) :
@@ -337,16 +338,20 @@ example {bounds : Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds clea
     {target : Coordinate} (request : GridPrimitiveAccuracy bounds columns target) (minimum : Nat) :
     request.atLeast minimum =
       (let index := max minimum request.index
-       { edgeScale := request.edgeScale, edgeScale_eq := request.edgeScale_eq
-         scale := request.scale, scale_eq := request.scale_eq
+       { edgeScale := request.edgeScale
+         scale := request.scale
          index := index
-         edgeBound := quarterRadius request.edgeScale index, edgeBound_eq := rfl
+         edgeBound := quarterRadius request.edgeScale index
          globalBound := quarterRadius request.scale index
-         globalBound_eq := by rw [request.scale_eq]; simp only [quarterRadius_eq_mul_pow]; ring1
-         accurate := (quarterRadius_antitone
-           (GridPrimitiveAccuracy.scale_nonnegative request)
-           (Purelib.Data.Nat.Order.le_max_right _ _)).trans_lt
-           ((GridPrimitiveAccuracy.globalBound_eq_quarter request).symm.trans_lt request.accurate) } :
+         laws :=
+           { edgeScale_eq := request.edgeScale_eq
+             scale_eq := request.scale_eq
+             edgeBound_eq := rfl
+             globalBound_eq := by rw [request.scale_eq]; simp only [quarterRadius_eq_mul_pow]; ring1
+             accurate := (quarterRadius_antitone
+               (GridPrimitiveAccuracy.scale_nonnegative request)
+               (Purelib.Data.Nat.Order.le_max_right _ _)).trans_lt
+               ((GridPrimitiveAccuracy.globalBound_eq_quarter request).symm.trans_lt request.accurate) } } :
         GridPrimitiveAccuracy bounds columns target) := rfl
 
 /-- Retain one original paid request, raise its existing stage, then acquire its actual cubic primitive bank.

@@ -126,10 +126,10 @@ public def check : IO Unit := do
   let scheduled := ChannelCursor.compareSchedules leftCursor rightCursor
     (BitLaw.ofEquivalent (retainedLeft.outputsEquivalent retainedRight coefficients))
     [⟨1 / 4, by decide, 1⟩, ⟨1 / 16, by decide, 1⟩] [⟨1 / 8, by decide, 3⟩]
-  unless scheduled.sourceLeft.cursor.machine.emitted.length = 1 &&
-      scheduled.sourceRight.cursor.machine.emitted.length = 2 &&
-      scheduled.outputLeft.cursor.machine.emitted.length = 3 &&
-      scheduled.outputRight.cursor.machine.emitted.length = 5 do
+  unless scheduled.leftExecution.source.cursor.machine.emitted.length = 1 &&
+      scheduled.rightExecution.source.cursor.machine.emitted.length = 2 &&
+      scheduled.leftExecution.output.cursor.machine.emitted.length = 3 &&
+      scheduled.rightExecution.output.cursor.machine.emitted.length = 5 do
     throw (IO.userError "Exponential comparison discarded original prefixes or independent schedules")
   let sampled := scheduled.observe 3 7 (1 / 16) (by decide)
   unless sampled.comparison.leftIndex ≥ 3 && sampled.comparison.rightIndex ≥ 7 && sampled.residual < (1 / 16) do

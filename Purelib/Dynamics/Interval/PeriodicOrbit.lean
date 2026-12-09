@@ -3,9 +3,9 @@ module
 public import Purelib.Dynamics.Interval.Input
 public import Purelib.Dynamics.Interval.PeriodOne
 public import Purelib.Dynamics.Interval.DirectThree
-public import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner.AlgebraicInput.RealSign
+import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner.AlgebraicInput.RealSign
 public import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Interval
-public import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
+import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
 import Purelib.Data.Nat.Division
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -128,21 +128,23 @@ inductive ConstructionEvidence (input : Input) (period : Nat)
     (request rootRequest : Option Rational) : Type 2 where
   /-- Period-one fixed point isolated from the `B → B` self-cover return bracket. -/
   | fixedPoint (periodEq : period = 1) (regions : CoveringRegions input)
-      (result : PeriodOne input.polynomial regions.b regions.bToB input.degree rootRequest) :
+      (result : PeriodOne input.polynomial regions.b regions.covers.bToB input.degree rootRequest) :
       ConstructionEvidence input period request rootRequest
   /-- Direct period-three orbit reusing the sorted original three-cycle (`A B B`). -/
   | directThree (periodEq : period = 3)
-      (covered : ThreeCycleCover.Result input.firstOwner input.secondOwner input.thirdOwner
+      (covered : ThreeCycleCover.Result input.first.owner input.second.owner input.third.owner
         input.firstReal input.secondReal input.thirdReal (gaussianTable input.polynomial)
-        input.firstStep input.secondStep input.thirdStep input.firstSecondDistinct)
-      (result : DirectThree input.polynomial input.firstOwner input.secondOwner input.thirdOwner
+        input.steps.firstToSecond input.steps.secondToThird input.steps.thirdToFirst
+        input.firstSecondDistinct)
+      (result : DirectThree input.polynomial input.first.owner input.second.owner input.third.owner
         input.firstReal input.secondReal input.thirdReal
-        input.firstStep input.secondStep input.thirdStep input.firstSecondDistinct covered) :
+        input.steps.firstToSecond input.steps.secondToThird input.steps.thirdToFirst
+        input.firstSecondDistinct covered) :
       ConstructionEvidence input period request rootRequest
   /-- Newly isolated period-`(extra + 2)` root authenticated by the `A B^(extra+1)` pullback chain. -/
   | pullbackWord (extra : Nat) (periodEq : period = extra + 2) (regions : CoveringRegions input)
-      (result : PeriodWord input.polynomial regions.a regions.b regions.aToB regions.bToA regions.bToB
-        input.degree regions.boundary extra request rootRequest) :
+      (result : PeriodWord input.polynomial regions.a regions.b regions.covers.aToB regions.covers.bToA
+        regions.covers.bToB input.degree regions.boundary extra request rootRequest) :
       ConstructionEvidence input period request rootRequest
 
 constructive_injectivity ConstructionEvidence
@@ -230,29 +232,22 @@ private def threePick {first second third : CoherentNamed} {P : CoherentNamed �
       h1 (fun _ => h2)) index
 
 set_option genInjectivity false in
-/-- Complete certified periodic-orbit construction for a validated input and positive period `n`. -/
-structure PeriodicOrbit (input : Input) (period : Nat) (positive : 0 < period)
-    (request rootRequest : Option Rational := none) where
-  /-- Authenticated construction evidence (fixed point, direct three-cycle, or pullback word). -/
-  evidence : ConstructionEvidence input period request rootRequest
-  /-- Oriented covering regions `A`, `B`, and three-cycle convex hull `[hullLower, hullUpper]`. -/
-  regions : CoveringRegions input
-  /-- Cached return polynomial table `Q_period = P^[period] - X`. -/
-  table : ReturnTable input.polynomial period
+/-- Defining equations and nonzeroness witnesses for the cached return table and Horner orbit. -/
+structure PeriodicOrbitEquations (input : Input) (period : Nat)
+    (table : ReturnTable input.polynomial period) (base : CoherentNamed)
+    (orbit : Horner.Orbit (gaussianTable input.polynomial) base period) : Prop where
   /-- The return table is computed from the original polynomial and period. -/
   table_eq : table = returnTable input.polynomial period
   /-- Nonzero witness for `Q_period`. -/
   tableNonzero : table.dense.isZero = false
-  /-- The selected periodic base channel `x_0`. -/
-  base : CoherentNamed
-  /-- Actual algebraic owner/admission and `Q_period`-zero certificate for `x_0`. -/
-  admission : BaseAdmission table base
-  /-- Operational realness of the base channel `x_0`. -/
-  baseReal : NamedEquivalent base.name base.conj.name
-  /-- Actual Horner evaluation chain `x_0, x_1, ..., x_period`. -/
-  orbit : Horner.Orbit (gaussianTable input.polynomial) base period
   /-- The orbit is computed from the original polynomial and base channel. -/
   orbit_eq : orbit = Horner.orbit (gaussianTable input.polynomial) base period
+
+set_option genInjectivity false in
+/-- Dynamical return, region-containment, and earlier-iterate separation certificates for a periodic orbit. -/
+structure PeriodicOrbitCertificates (input : Input) (period : Nat) (positive : 0 < period)
+    (regions : CoveringRegions input) (base : CoherentNamed)
+    (orbit : Horner.Orbit (gaussianTable input.polynomial) base period) where
   /-- Operational return equivalence `P^[period](x_0) ≃ x_0`. -/
   iterateReturns : NamedEquivalent (iterateChannel input.polynomial period base).name base.name
   /-- Certified itinerary-region containment (`A` or `B`) for every coordinate `0 ≤ k < period`. -/
@@ -265,6 +260,29 @@ structure PeriodicOrbit (input : Input) (period : Nat) (positive : 0 < period)
   /-- Owned positive rational separation between `x_0` and every earlier positive iterate `1 ≤ k < period`. -/
   earlierSeparation : (index : Nat) → (1 ≤ index) → (index < period) →
     OrbitSeparation base (iterateChannel input.polynomial index base)
+
+set_option genInjectivity false in
+/-- Complete certified periodic-orbit construction for a validated input and positive period `n`. -/
+structure PeriodicOrbit (input : Input) (period : Nat) (positive : 0 < period)
+    (request rootRequest : Option Rational := none) where
+  /-- Authenticated construction evidence (fixed point, direct three-cycle, or pullback word). -/
+  evidence : ConstructionEvidence input period request rootRequest
+  /-- Oriented covering regions `A`, `B`, and three-cycle convex hull `[hullLower, hullUpper]`. -/
+  regions : CoveringRegions input
+  /-- Cached return polynomial table `Q_period = P^[period] - X`. -/
+  table : ReturnTable input.polynomial period
+  /-- The selected periodic base channel `x_0`. -/
+  base : CoherentNamed
+  /-- Actual algebraic owner/admission and `Q_period`-zero certificate for `x_0`. -/
+  admission : BaseAdmission table base
+  /-- Operational realness of the base channel `x_0`. -/
+  baseReal : NamedEquivalent base.name base.conj.name
+  /-- Actual Horner evaluation chain `x_0, x_1, ..., x_period`. -/
+  orbit : Horner.Orbit (gaussianTable input.polynomial) base period
+  /-- Defining equations and nonzeroness witnesses for `table` and `orbit`. -/
+  equations : PeriodicOrbitEquations input period table base orbit
+  /-- Return equivalence, itinerary region bounds, and earlier-iterate separations. -/
+  certificates : PeriodicOrbitCertificates input period positive regions base orbit
 
 constructive_injectivity PeriodicOrbit
 
@@ -280,16 +298,16 @@ variable {request rootRequest : Option Rational}
 
 /-- Minimum endpoint of the three-cycle convex hull. -/
 @[expose] def hullLower (result : PeriodicOrbit input period positive request rootRequest) : CoherentNamed :=
-  result.regions.hullLower
+  result.regions.hull.lower
 
 /-- Maximum endpoint of the three-cycle convex hull. -/
 @[expose] def hullUpper (result : PeriodicOrbit input period positive request rootRequest) : CoherentNamed :=
-  result.regions.hullUpper
+  result.regions.hull.upper
 
 /-- Strict ordering `hullLower < hullUpper` of the three-cycle convex hull. -/
 def hullOrder (result : PeriodicOrbit input period positive request rootRequest) :
     RealOrder.Strict result.hullLower result.hullUpper :=
-  result.regions.hullOrder
+  result.regions.hull.order
 
 /-- Read the actual algebraic sidecar of the periodic base channel `x_0`. -/
 def baseOwner (result : PeriodicOrbit input period positive request rootRequest) :
@@ -311,7 +329,7 @@ def returns (result : PeriodicOrbit input period positive request rootRequest) :
   have startEq : result.orbit.read ⟨0, Nat.zero_lt_succ period⟩ = result.base :=
     result.orbit.read_zero
   rw [endEq, startEq]
-  exact result.iterateReturns
+  exact result.certificates.iterateReturns
 
 /-- Every orbit coordinate `0 ≤ j ≤ period` is operationally real. -/
 def coordinateReal (result : PeriodicOrbit input period positive request rootRequest)
@@ -327,7 +345,7 @@ def coordinateInRegion (result : PeriodicOrbit input period positive request roo
             Weak (result.orbit.read position.castSucc) result.regions.a.right
     | .b => Weak result.regions.b.left (result.orbit.read position.castSucc) ×
             Weak (result.orbit.read position.castSucc) result.regions.b.right :=
-  result.regionBounds position
+  result.certificates.regionBounds position
 
 /-- Every orbit coordinate `0 ≤ j ≤ period` lies weakly inside the three-cycle convex hull `[hullLower, hullUpper]`. -/
 def hullBounds (result : PeriodicOrbit input period positive request rootRequest)
@@ -337,14 +355,14 @@ def hullBounds (result : PeriodicOrbit input period positive request rootRequest
   let inHullOfFin : (pos : Fin period) →
       Weak result.hullLower (result.orbit.read pos.castSucc) ×
         Weak (result.orbit.read pos.castSucc) result.hullUpper := fun pos => by
-    have hReg := result.regionBounds pos
+    have hReg := result.certificates.regionBounds pos
     cases hIt : itineraryAt period positive pos with
     | a =>
       rw [hIt] at hReg
-      exact boundsInOuter result.regions.aLowerHull result.regions.aUpperHull hReg.1 hReg.2
+      exact boundsInOuter result.regions.hullBounds.aLower result.regions.hullBounds.aUpper hReg.1 hReg.2
     | b =>
       rw [hIt] at hReg
-      exact boundsInOuter result.regions.bLowerHull result.regions.bUpperHull hReg.1 hReg.2
+      exact boundsInOuter result.regions.hullBounds.bLower result.regions.hullBounds.bUpper hReg.1 hReg.2
   if hLt : position.val < period then
     have hEq : (⟨position.val, hLt⟩ : Fin period).castSucc = position := Fin.ext rfl
     exact hEq ▸ inHullOfFin ⟨position.val, hLt⟩
@@ -358,23 +376,23 @@ def hullBounds (result : PeriodicOrbit input period positive request rootRequest
 enclosing the three-cycle channels (requiring no self-map range hypothesis on `[L, U]`). -/
 def coordinateBoundsIn (result : PeriodicOrbit input period positive request rootRequest)
     (bounds : Rat.Interval.Bounds)
-    (firstLower : IntervalSampler.LowerWeak bounds input.first)
-    (firstUpper : IntervalSampler.UpperWeak bounds input.first)
-    (secondLower : IntervalSampler.LowerWeak bounds input.second)
-    (secondUpper : IntervalSampler.UpperWeak bounds input.second)
-    (thirdLower : IntervalSampler.LowerWeak bounds input.third)
-    (thirdUpper : IntervalSampler.UpperWeak bounds input.third)
+    (firstLower : IntervalSampler.LowerWeak bounds input.first.channel)
+    (firstUpper : IntervalSampler.UpperWeak bounds input.first.channel)
+    (secondLower : IntervalSampler.LowerWeak bounds input.second.channel)
+    (secondUpper : IntervalSampler.UpperWeak bounds input.second.channel)
+    (thirdLower : IntervalSampler.LowerWeak bounds input.third.channel)
+    (thirdUpper : IntervalSampler.UpperWeak bounds input.third.channel)
     (position : Fin (period + 1)) :
     IntervalSampler.LowerWeak bounds (result.orbit.read position) ×
       IntervalSampler.UpperWeak bounds (result.orbit.read position) := by
-  have hHullLo : IntervalSampler.LowerWeak bounds result.regions.hullLower :=
-    result.regions.hullLower_eq.symm ▸
+  have hHullLo : IntervalSampler.LowerWeak bounds result.regions.hull.lower :=
+    result.regions.hull.lower_eq.symm ▸
       threePick (P := IntervalSampler.LowerWeak bounds) firstLower secondLower thirdLower
-        result.regions.hullLowerIndex
-  have hHullHi : IntervalSampler.UpperWeak bounds result.regions.hullUpper :=
-    result.regions.hullUpper_eq.symm ▸
+        result.regions.hull.lowerIndex
+  have hHullHi : IntervalSampler.UpperWeak bounds result.regions.hull.upper :=
+    result.regions.hull.upper_eq.symm ▸
       threePick (P := IntervalSampler.UpperWeak bounds) firstUpper secondUpper thirdUpper
-        result.regions.hullUpperIndex
+        result.regions.hull.upperIndex
   let inHull := result.hullBounds position
   exact ⟨(RealOrder.WeakThenWeak.build hHullLo inHull.1).bound,
     (RealOrder.WeakThenWeak.build inHull.2 hHullHi).bound⟩
@@ -390,7 +408,7 @@ def separation (result : PeriodicOrbit input period positive request rootRequest
       iterateChannel input.polynomial index result.base :=
     result.orbit.read_eq_iterate ⟨index, Nat.lt_trans earlier (Nat.lt_succ_self period)⟩
   rw [startEq, posEq]
-  exact result.earlierSeparation index indexPos earlier
+  exact result.certificates.earlierSeparation index indexPos earlier
 
 /-- Exact period: no earlier positive orbit coordinate `x_k` (`1 ≤ k < period`) is operationally equal to `x_0`. -/
 theorem exactPeriod (result : PeriodicOrbit input period positive request rootRequest)
@@ -417,7 +435,7 @@ def pairwiseSeparation (result : PeriodicOrbit input period positive request roo
       have h1 : i.val + steps < j.val + steps := Nat.add_lt_add_right hLt steps
       have h2 : j.val + steps = period := Nat.add_sub_of_le j.isLt.le
       exact h2 ▸ h1
-    let sep := result.earlierSeparation shift hShiftPos hShiftLt
+    let sep := result.certificates.earlierSeparation shift hShiftPos hShiftLt
     have hIterI : iterateChannel input.polynomial steps (result.orbit.read i.castSucc) =
         iterateChannel input.polynomial shift result.base := by
       rw [result.orbit.read_eq_iterate]
@@ -433,7 +451,7 @@ def pairwiseSeparation (result : PeriodicOrbit input period positive request roo
               congrArg (fun n => iterateChannel input.polynomial n result.base) (Nat.add_sub_of_le j.isLt.le)
     have hJEquivBase :
         NamedEquivalent (iterateChannel input.polynomial steps (result.orbit.read j.castSucc)).name result.base.name :=
-      hIterJ.symm ▸ result.iterateReturns
+      hIterJ.symm ▸ result.certificates.iterateReturns
     have hIterOrder :
         RealOrder.Strict (iterateChannel input.polynomial steps (result.orbit.read j.castSucc))
           (iterateChannel input.polynomial steps (result.orbit.read i.castSucc)) ⊕
@@ -468,7 +486,7 @@ def iterate_add_period (result : PeriodicOrbit input period positive request roo
       iterateChannel input.polynomial k (iterateChannel input.polynomial period result.base) := by
     rw [Nat.add_comm k period]
     exact iterateChannel_add input.polynomial period k result.base
-  exact hEq.symm ▸ Itinerary.iterate_congr input.polynomial k result.iterateReturns
+  exact hEq.symm ▸ Itinerary.iterate_congr input.polynomial k result.certificates.iterateReturns
 
 /-- Every multiple `q * period` returns operationally to `result.base`. -/
 private def iterate_mul_period (result : PeriodicOrbit input period positive request rootRequest) :
@@ -514,7 +532,7 @@ theorem period_dvd_of_returns (result : PeriodicOrbit input period positive requ
     have hLt : k + 1 < period := hRem ▸ Nat.mod_lt m positive
     have hRetR : NamedEquivalent (iterateChannel input.polynomial (k + 1) result.base).name result.base.name :=
       (hRem ▸ result.iterate_mod_period m).symm.trans returnsAtM
-    have hSep := result.earlierSeparation (k + 1) (Nat.succ_le_succ (Nat.zero_le k)) hLt
+    have hSep := result.certificates.earlierSeparation (k + 1) (Nat.succ_le_succ (Nat.zero_le k)) hLt
     exact False.elim (hSep.distinct ⟨hRetR.symm⟩)
 
 end PeriodicOrbit
@@ -529,115 +547,124 @@ private theorem tableDenseNonzero (input : Input) (period : Nat) (positive : 0 <
 def constructPeriodOne (input : Input) (request rootRequest : Option Rational := none) :
     PeriodicOrbit input 1 (by decide) request rootRequest := by
   let regions := CoveringRegions.ofInput input
-  let built := PeriodOne.build input.polynomial regions.b regions.bToB input.degree rootRequest
+  let built := PeriodOne.build input.polynomial regions.b regions.covers.bToB input.degree rootRequest
   refine
     { evidence := .fixedPoint rfl regions built
       regions := regions
       table := built.table
-      table_eq := built.selected.table_eq
-      tableNonzero := tableDenseNonzero input 1 (by decide) built.table
       base := built.channel
       admission := BaseAdmission.ofReturnAdmission built.selected.admitted
       baseReal := built.selected.real
       orbit := built.orbit
-      orbit_eq := built.orbit_eq
-      iterateReturns := built.selected.returns
-      regionBounds := fun position => built.inB position.castSucc
-      earlierSeparation := fun index indexPos earlier =>
-        False.elim (Nat.not_lt_of_ge indexPos earlier) }
+      equations :=
+        { table_eq := built.selected.table_eq
+          tableNonzero := tableDenseNonzero input 1 (by decide) built.table
+          orbit_eq := built.orbit_eq }
+      certificates :=
+        { iterateReturns := built.selected.returns
+          regionBounds := fun position => built.inB position.castSucc
+          earlierSeparation := fun index indexPos earlier =>
+            False.elim (Nat.not_lt_of_ge indexPos earlier) } }
 
 /-- Assemble a `PeriodicOrbit` for `period = 3` by reusing the sorted original three-cycle directly. -/
 def constructDirectThree (input : Input) (request rootRequest : Option Rational := none) :
     PeriodicOrbit input 3 (by decide) request rootRequest := by
   let covered := input.cover
   let regions := CoveringRegions.ofCover input covered
-  let built := DirectThree.build input.polynomial input.firstOwner input.secondOwner input.thirdOwner
+  let built := DirectThree.build input.polynomial input.first.owner input.second.owner input.third.owner
     input.firstReal input.secondReal input.thirdReal
-    input.firstStep input.secondStep input.thirdStep input.firstSecondDistinct covered
+    input.steps.firstToSecond input.steps.secondToThird input.steps.thirdToFirst
+    input.firstSecondDistinct covered
   have regBounds : (position : Fin 3) →
       match itineraryAt 3 (by decide) position with
-      | .a => Weak regions.a.left (built.orbit.read position.castSucc) ×
-              Weak (built.orbit.read position.castSucc) regions.a.right
-      | .b => Weak regions.b.left (built.orbit.read position.castSucc) ×
-              Weak (built.orbit.read position.castSucc) regions.b.right := fun position => by
+      | .a => Weak regions.a.left (built.ret.orbit.read position.castSucc) ×
+              Weak (built.ret.orbit.read position.castSucc) regions.a.right
+      | .b => Weak regions.b.left (built.ret.orbit.read position.castSucc) ×
+              Weak (built.ret.orbit.read position.castSucc) regions.b.right := fun position => by
     let sorted := covered.sorted
-    let low := Sidecar.threeChannels input.first input.second input.third sorted.lower
-    let mid := Sidecar.threeChannels input.first input.second input.third sorted.middle
-    let hi := Sidecar.threeChannels input.first input.second input.third sorted.upper
-    have hBase0 : built.orbit.read ⟨0, by decide⟩ = built.base := built.orbit.read_zero
-    have hBase1 : built.orbit.read ⟨1, by decide⟩ = iterateChannel input.polynomial 1 built.base :=
-      built.orbit.read_eq_iterate ⟨1, by decide⟩
-    have hBase2 : built.orbit.read ⟨2, by decide⟩ = iterateChannel input.polynomial 2 built.base :=
-      built.orbit.read_eq_iterate ⟨2, by decide⟩
+    let low := Sidecar.threeChannels input.first.channel input.second.channel input.third.channel sorted.lower
+    let mid := Sidecar.threeChannels input.first.channel input.second.channel input.third.channel sorted.middle
+    let hi := Sidecar.threeChannels input.first.channel input.second.channel input.third.channel sorted.upper
+    have hBase0 : built.ret.orbit.read ⟨0, by decide⟩ = built.base := built.ret.orbit.read_zero
+    have hBase1 : built.ret.orbit.read ⟨1, by decide⟩ = iterateChannel input.polynomial 1 built.base :=
+      built.ret.orbit.read_eq_iterate ⟨1, by decide⟩
+    have hBase2 : built.ret.orbit.read ⟨2, by decide⟩ = iterateChannel input.polynomial 2 built.base :=
+      built.ret.orbit.read_eq_iterate ⟨2, by decide⟩
     cases hGraph : covered.graph with
     | inl fwd =>
       have ⟨hAL, hAR, hBL, hBR⟩ := CoveringRegions.ofCover_forward input covered hGraph
       have hBaseEq : built.base = low := DirectThree.build_base_forward input.polynomial
-        input.firstOwner input.secondOwner input.thirdOwner input.firstReal input.secondReal input.thirdReal
-        input.firstStep input.secondStep input.thirdStep input.firstSecondDistinct covered hGraph
+        input.first.owner input.second.owner input.third.owner input.firstReal input.secondReal input.thirdReal
+        input.steps.firstToSecond input.steps.secondToThird input.steps.thirdToFirst
+        input.firstSecondDistinct covered hGraph
       have hSecond : NamedEquivalent (iterateChannel input.polynomial 2 built.base).name hi.name := by
-        have h := built.secondVisit; rw [hGraph] at h; exact h
+        have h := built.tracking.secondVisit; rw [hGraph] at h; exact h
       match position with
       | ⟨0, _⟩ =>
-        change Weak regions.a.left (built.orbit.read ⟨0, by decide⟩) ×
-          Weak (built.orbit.read ⟨0, by decide⟩) regions.a.right
+        change Weak regions.a.left (built.ret.orbit.read ⟨0, by decide⟩) ×
+          Weak (built.ret.orbit.read ⟨0, by decide⟩) regions.a.right
         rw [hAL, hAR, hBase0, hBaseEq]
         exact ⟨.inr (NamedEquivalent.refl low.name), .inl sorted.lower_middle⟩
       | ⟨1, _⟩ =>
-        change Weak regions.b.left (built.orbit.read ⟨1, by decide⟩) ×
-          Weak (built.orbit.read ⟨1, by decide⟩) regions.b.right
+        change Weak regions.b.left (built.ret.orbit.read ⟨1, by decide⟩) ×
+          Weak (built.ret.orbit.read ⟨1, by decide⟩) regions.b.right
         rw [hBL, hBR, hBase1]
-        exact weakBoundsTransport (.inr (NamedEquivalent.refl mid.name)) (.inl sorted.middle_upper) built.firstVisit
+        exact weakBoundsTransport (.inr (NamedEquivalent.refl mid.name)) (.inl sorted.middle_upper)
+          built.tracking.firstVisit
       | ⟨2, _⟩ =>
-        change Weak regions.b.left (built.orbit.read ⟨2, by decide⟩) ×
-          Weak (built.orbit.read ⟨2, by decide⟩) regions.b.right
+        change Weak regions.b.left (built.ret.orbit.read ⟨2, by decide⟩) ×
+          Weak (built.ret.orbit.read ⟨2, by decide⟩) regions.b.right
         rw [hBL, hBR, hBase2]
         exact weakBoundsTransport (.inl sorted.middle_upper) (.inr (NamedEquivalent.refl hi.name)) hSecond
     | inr rev =>
       have ⟨hAL, hAR, hBL, hBR⟩ := CoveringRegions.ofCover_reverse input covered hGraph
       have hBaseEq : built.base = hi := DirectThree.build_base_reverse input.polynomial
-        input.firstOwner input.secondOwner input.thirdOwner input.firstReal input.secondReal input.thirdReal
-        input.firstStep input.secondStep input.thirdStep input.firstSecondDistinct covered hGraph
+        input.first.owner input.second.owner input.third.owner input.firstReal input.secondReal input.thirdReal
+        input.steps.firstToSecond input.steps.secondToThird input.steps.thirdToFirst
+        input.firstSecondDistinct covered hGraph
       have hSecond : NamedEquivalent (iterateChannel input.polynomial 2 built.base).name low.name := by
-        have h := built.secondVisit; rw [hGraph] at h; exact h
+        have h := built.tracking.secondVisit; rw [hGraph] at h; exact h
       match position with
       | ⟨0, _⟩ =>
-        change Weak regions.a.left (built.orbit.read ⟨0, by decide⟩) ×
-          Weak (built.orbit.read ⟨0, by decide⟩) regions.a.right
+        change Weak regions.a.left (built.ret.orbit.read ⟨0, by decide⟩) ×
+          Weak (built.ret.orbit.read ⟨0, by decide⟩) regions.a.right
         rw [hAL, hAR, hBase0, hBaseEq]
         exact ⟨.inl sorted.middle_upper, .inr (NamedEquivalent.refl hi.name)⟩
       | ⟨1, _⟩ =>
-        change Weak regions.b.left (built.orbit.read ⟨1, by decide⟩) ×
-          Weak (built.orbit.read ⟨1, by decide⟩) regions.b.right
+        change Weak regions.b.left (built.ret.orbit.read ⟨1, by decide⟩) ×
+          Weak (built.ret.orbit.read ⟨1, by decide⟩) regions.b.right
         rw [hBL, hBR, hBase1]
-        exact weakBoundsTransport (.inl sorted.lower_middle) (.inr (NamedEquivalent.refl mid.name)) built.firstVisit
+        exact weakBoundsTransport (.inl sorted.lower_middle) (.inr (NamedEquivalent.refl mid.name))
+          built.tracking.firstVisit
       | ⟨2, _⟩ =>
-        change Weak regions.b.left (built.orbit.read ⟨2, by decide⟩) ×
-          Weak (built.orbit.read ⟨2, by decide⟩) regions.b.right
+        change Weak regions.b.left (built.ret.orbit.read ⟨2, by decide⟩) ×
+          Weak (built.ret.orbit.read ⟨2, by decide⟩) regions.b.right
         rw [hBL, hBR, hBase2]
         exact weakBoundsTransport (.inr (NamedEquivalent.refl low.name)) (.inl sorted.lower_middle) hSecond
   refine
     { evidence := .directThree rfl covered built
       regions := regions
-      table := built.table
-      table_eq := built.table_eq
-      tableNonzero := tableDenseNonzero input 3 (by decide) built.table
+      table := built.ret.table
       base := built.base
-      admission := .cycleOwner built.baseOwner built.equation
+      admission := .cycleOwner built.baseOwner built.ret.equation
       baseReal := built.baseReal
-      orbit := built.orbit
-      orbit_eq := built.orbit_eq
-      iterateReturns := built.returns
-      regionBounds := regBounds
-      earlierSeparation := built.separation }
+      orbit := built.ret.orbit
+      equations :=
+        { table_eq := built.ret.table_eq
+          tableNonzero := tableDenseNonzero input 3 (by decide) built.ret.table
+          orbit_eq := built.ret.orbit_eq }
+      certificates :=
+        { iterateReturns := built.ret.returns
+          regionBounds := regBounds
+          earlierSeparation := built.separation } }
 
 /-- Assemble a `PeriodicOrbit` for any `extra + 2 ≥ 2` via the `A B^(extra+1)` pullback chain. -/
 def constructPullbackWord (input : Input) (extra : Nat)
     (request rootRequest : Option Rational := none) :
     PeriodicOrbit input (extra + 2) (Nat.zero_lt_succ (extra + 1)) request rootRequest := by
   let regions := CoveringRegions.ofInput input
-  let built := PeriodWord.build input.polynomial regions.a regions.b regions.aToB regions.bToA regions.bToB
-    input.degree regions.boundary extra request rootRequest
+  let built := PeriodWord.build input.polynomial regions.a regions.b regions.covers.aToB regions.covers.bToA
+    regions.covers.bToB input.degree regions.boundary extra request rootRequest
   have regBounds : (position : Fin (extra + 2)) →
       match itineraryAt (extra + 2) (Nat.zero_lt_succ (extra + 1)) position with
       | .a => Weak regions.a.left (built.orbit.read position.castSucc) ×
@@ -665,16 +692,18 @@ def constructPullbackWord (input : Input) (extra : Nat)
     { evidence := .pullbackWord extra rfl regions built
       regions := regions
       table := built.table
-      table_eq := built.selected.table_eq
-      tableNonzero := tableDenseNonzero input (extra + 2) (Nat.zero_lt_succ (extra + 1)) built.table
       base := built.channel
       admission := BaseAdmission.ofReturnAdmission built.selected.admitted
       baseReal := built.selected.real
       orbit := built.orbit
-      orbit_eq := built.orbit_eq
-      iterateReturns := built.selected.returns
-      regionBounds := regBounds
-      earlierSeparation := built.separation }
+      equations :=
+        { table_eq := built.selected.table_eq
+          tableNonzero := tableDenseNonzero input (extra + 2) (Nat.zero_lt_succ (extra + 1)) built.table
+          orbit_eq := built.orbit_eq }
+      certificates :=
+        { iterateReturns := built.selected.returns
+          regionBounds := regBounds
+          earlierSeparation := built.separation } }
 
 namespace PeriodThree
 

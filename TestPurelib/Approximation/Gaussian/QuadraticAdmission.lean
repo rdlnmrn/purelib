@@ -1,6 +1,6 @@
 module
 
-import Purelib.Algebra.Quadratic.Pair.Gaussian.Realization.Admission
+import Purelib.Approximation.Gaussian.Provenance.QuadraticAdmission
 import Purelib.Approximation.Gaussian.Acquisition.Expression.Quadratic
 import Purelib.Approximation.Gaussian.Acquisition.Expression.Compile
 import Purelib.Riemann.RootContinuation.SquareRootSidecar

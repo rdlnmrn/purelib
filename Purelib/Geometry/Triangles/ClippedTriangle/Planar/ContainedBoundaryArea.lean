@@ -96,7 +96,7 @@ theorem BoundaryBanks.weighted_area {box : Box} {face : CoordinateTriangle}
   have original := work.cellArea_eq_boundary_add_sideArea proper
   rw [← work.exposed_eq_sideArea proper, ← CoordinateBoundary.edgeSum_append,
     ← Map.map_append] at original
-  have reorder := Stokes.EdgeReordering.ofPermutation (Permutation.map (edge cornerIndex) banks.partition)
+  have reorder := Stokes.EdgeReordering.ofPerm (Permutation.map (edge cornerIndex) banks.partition)
   rw [CoordinateBoundary.edgeSum_reordering _ reorder, Map.map_append, Map.map_append,
     Map.map_append, CoordinateBoundary.edgeSum_append, CoordinateBoundary.edgeSum_append,
     CoordinateBoundary.edgeSum_append,

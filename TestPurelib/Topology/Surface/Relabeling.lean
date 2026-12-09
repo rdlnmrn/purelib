@@ -37,7 +37,7 @@ open Purelib.Data.Fin (Bijection)
 theorem annulus : Manifold annulusGluing annulusOrders := Annulus.surface.relabel annulusVertices
 
 /-- The first face has the actually swapped labels at its same original cyclic occurrence positions. -/
-theorem annulus_face : ((Annulus.owner.map annulusVertices.forward).faces 0) = ⟨1, 0, 4⟩ := rfl
+theorem annulus_face : ((Annulus.owner.mapVertices annulusVertices.forward).faces 0) = ⟨1, 0, 4⟩ := rfl
 
 /-- Every annulus corner reads the same original cached slot value at its original bounded occurrence code. -/
 theorem annulus_slots (index : Fin 18) : (annulusGluing.slots index).val = (Annulus.gluing.slots index).val :=

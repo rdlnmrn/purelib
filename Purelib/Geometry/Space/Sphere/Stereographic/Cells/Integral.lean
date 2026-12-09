@@ -1,5 +1,6 @@
 module
 
+import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Approximation.Gaussian.Coherent.Additive.Sum.Observation
 import Purelib.Data.List.Append
 
@@ -8,7 +9,7 @@ import Purelib.Geometry.Plane.Metric.Curvature.Values
 import Purelib.Geometry.Plane.RationalForm
 
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Dissection.Boundary
-public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Boundary.Logarithm
+import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Boundary.Logarithm
 public import Purelib.Geometry.Space.Sphere.Stereographic.Cells
 public import Purelib.Geometry.Space.Sphere.Stereographic.Cells.Dissection
 public import Purelib.Integration.Program.Gaussian.Combination
@@ -33,6 +34,8 @@ from the whole-region density interpretation and independent Euler count.
 public section
 
 namespace Purelib.Geometry.Space.Sphere.Stereographic.Cells.Integral
+
+open Purelib.Approximation.Gaussian.Coherent.Additive.Sum (sumNamed sumNamed_equivalent_geometricSum sumNamed_respects)
 
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
@@ -226,10 +229,10 @@ The sum keeps every actual triangle and cap output. This source assembly
 does not assign a period or curvature value to the hemisphere.
 -/
 def hemisphere_output : Equivalence.NamedEquivalent
-    (PeriodMatrix.sumNamed fun index : Quadrant =>
+    (sumNamed fun index : Quadrant =>
       CoherentNamed.add (trianglePrograms.get index).output (capPrograms.get index).output).name
     (CoherentNamed.ofApproximation hemisphereSource.toApproximation).name :=
-  PeriodMatrix.sumNamed_equivalent_geometricSum _ pairedSources paired_output_from_sources
+  sumNamed_equivalent_geometricSum _ pairedSources paired_output_from_sources
 
 /-- Retain the original unit anchor independently of the sphere density program banks. -/
 def seed : Chart.Anchored.AnchoredChart (CoherentNamed.Coherence.exact (1 : Canonical)) :=
@@ -312,9 +315,9 @@ theorem periodSource_samples (stage : Nat) :
 
 /-- The geometric sum of four original quarter streams has the actual same samples as the full retained source loop. -/
 def quarters_period_equivalent : Equivalence.NamedEquivalent
-    (PeriodMatrix.sumNamed fun _ : Quadrant => PeriodMatrix.geometricNamed quarterSource).name
+    (sumNamed fun _ : Quadrant => PeriodMatrix.geometricNamed quarterSource).name
     (PeriodMatrix.geometricNamed periodSource).name := by
-  have sum := PeriodMatrix.sumNamed_equivalent_geometricSum
+  have sum := sumNamed_equivalent_geometricSum
     (fun _ : Quadrant => PeriodMatrix.geometricNamed quarterSource) (fun _ => quarterSource)
     (fun _ => Equivalence.NamedEquivalent.refl _)
   apply sum.trans
@@ -333,14 +336,14 @@ comparison identify each sector. The target is the actual output sum of
 the retained original loop's scaled programs, not an assigned period value.
 -/
 def hemisphere_period : Equivalence.NamedEquivalent
-    (PeriodMatrix.sumNamed fun index : Quadrant =>
+    (sumNamed fun index : Quadrant =>
       CoherentNamed.add (trianglePrograms.get index).output (capPrograms.get index).output).name
     (RefinementProgram.outputSum realPeriodPrograms).name :=
   hemisphere_output.trans
-    ((PeriodMatrix.sumNamed_equivalent_geometricSum
+    ((sumNamed_equivalent_geometricSum
       (fun index : Quadrant => PeriodMatrix.geometricNamed (pairedSources index)) pairedSources
       (fun _ => Equivalence.NamedEquivalent.refl _)).symm.trans
-      ((PeriodMatrix.sumNamed_respects _ _ pair_quarter_equivalent).trans
+      ((sumNamed_respects _ _ pair_quarter_equivalent).trans
         (quarters_period_equivalent.trans
           (RefinementProgram.outputSum_equivalent_geometricSum realPeriodPrograms).symm)))
 
@@ -350,10 +353,10 @@ def sphereSource : GeometricApproximation :=
 
 /-- Each of the eight original face occurrences reads its own same supplied quadrant source pair. -/
 def sphere_output : Equivalence.NamedEquivalent
-    (PeriodMatrix.sumNamed fun face : Fin 8 => CoherentNamed.add
+    (sumNamed fun face : Fin 8 => CoherentNamed.add
       (trianglePrograms.get (Cells.quadrant face)).output (capPrograms.get (Cells.quadrant face)).output).name
     (PeriodMatrix.geometricNamed sphereSource).name :=
-  PeriodMatrix.sumNamed_equivalent_geometricSum _ _ (fun face => paired_output_from_sources (Cells.quadrant face))
+  sumNamed_equivalent_geometricSum _ _ (fun face => paired_output_from_sources (Cells.quadrant face))
 
 /-- The actual sixteen-program face sum reads eight retained outer-quarter samples at every original stage. -/
 theorem sphereSource_sample (stage : Nat) :
@@ -388,11 +391,11 @@ comparison prove this equality; neither Euler nor a prescribed curvature
 integral defines any output. Whole-region density interpretation is separate.
 -/
 def sphere_two_periods : Equivalence.NamedEquivalent
-    (PeriodMatrix.sumNamed fun face : Fin 8 => CoherentNamed.add
+    (sumNamed fun face : Fin 8 => CoherentNamed.add
       (trianglePrograms.get (Cells.quadrant face)).output (capPrograms.get (Cells.quadrant face)).output).name
     (CoherentNamed.add (RefinementProgram.outputSum realPeriodPrograms)
       (RefinementProgram.outputSum realPeriodPrograms)).name := by
-  let hemisphere := PeriodMatrix.sumNamed fun index : Quadrant =>
+  let hemisphere := sumNamed fun index : Quadrant =>
     CoherentNamed.add (trianglePrograms.get index).output (capPrograms.get index).output
   have double := Geometric.Coherent.Comparison.coherentAdd_equivalent_geometricAdd
     hemisphere hemisphere hemisphereSource hemisphereSource hemisphere_output hemisphere_output
@@ -404,10 +407,10 @@ section
 open Purelib.Geometry
 
 variable {partials : Field.Expressions Stereographic.metric}
-    {connection : Connection.Expressions Stereographic.metric partials}
-    {curvature : Curvature.Expressions connection}
-variable (scaled : Connection.Scaled curvature densityFactor.factorization)
-    (values : ∀ point : Point Rational, Curvature.Values connection point (metric_admitted point))
+  {connection : Connection.Expressions Stereographic.metric partials}
+  {curvature : Curvature.Expressions connection}
+  (scaled : Connection.Scaled curvature densityFactor.factorization)
+  (values : ∀ point : Point Rational, Curvature.Values connection point (metric_admitted point))
 
 include values
 
@@ -482,7 +485,6 @@ theorem cap_time_connection (index : Quadrant) (point : Point Rational) :
 
 end
 
-
 namespace Surface
 
 open Purelib.Data renaming Vector → VectorData
@@ -532,18 +534,18 @@ private theorem headWord_original {Cell Program : Type} (program : Cell → Prog
 section
 
 variable {SourceCell TargetCell : Type}
-variable (source : VectorData (List SourceCell) 4) (target : VectorData (List TargetCell) 4)
-variable (sourceProgram : SourceCell → CachedProgram) (targetProgram : TargetCell → RefinementProgram)
-variable (sourceHeads : SourceCell → CoherentNamed) (targetHeads : TargetCell → CoherentNamed)
-variable (sourceOriginal : ∀ cell, sourceHeads cell = (sourceProgram cell).output)
-variable (targetOriginal : ∀ cell, targetHeads cell = (targetProgram cell).output)
-variable (rows : DependentVector (fun quarter : Quadrant =>
+  (source : VectorData (List SourceCell) 4) (target : VectorData (List TargetCell) 4)
+  (sourceProgram : SourceCell → CachedProgram) (targetProgram : TargetCell → RefinementProgram)
+  (sourceHeads : SourceCell → CoherentNamed) (targetHeads : TargetCell → CoherentNamed)
+  (sourceOriginal : ∀ cell, sourceHeads cell = (sourceProgram cell).output)
+  (targetOriginal : ∀ cell, targetHeads cell = (targetProgram cell).output)
+  (rows : DependentVector (fun quarter : Quadrant =>
     Sum.OutputComparison ((source quarter).map sourceHeads) ((target quarter).map targetHeads)))
-variable (hemisphere circle first last : CoherentNamed)
-variable (hemisphereOriginal : hemisphere = Sum.sumList ((hemisphereCells source).map sourceHeads))
-variable (circleOriginal : circle = Sum.sumList ((hemisphereCells target).map targetHeads))
-variable (firstOriginal : first = Sum.sumList ((cells source).map sourceHeads))
-variable (lastOriginal : last = Sum.sumList ((cells target).map targetHeads))
+  (hemisphere circle first last : CoherentNamed)
+  (hemisphereOriginal : hemisphere = Sum.sumList ((hemisphereCells source).map sourceHeads))
+  (circleOriginal : circle = Sum.sumList ((hemisphereCells target).map targetHeads))
+  (firstOriginal : first = Sum.sumList ((cells source).map sourceHeads))
+  (lastOriginal : last = Sum.sumList ((cells target).map targetHeads))
 
 /-- Assemble the two genuine chart hemispheres from saved row comparisons and both supplied whole folds.
 
@@ -575,47 +577,47 @@ def ofRows : ProgramComparison ((cells source).map sourceProgram) ((cells target
     exact lastOriginal
   let kept := Sum.flatMap_ofObservations sourceHalves targetHalves sourceHeads targetHeads halves
     [0, 1] first last firstFold lastFold
-  have firstHead : kept.1 = first := (Sum.flatMap_ofObservations_original sourceHalves targetHalves
+  have firstHead : kept.first = first := (Sum.flatMap_ofObservations_original sourceHalves targetHalves
     sourceHeads targetHeads halves [0, 1] first last firstFold lastFold).1
-  have lastHead : kept.2.1 = last := (Sum.flatMap_ofObservations_original sourceHalves targetHalves
+  have lastHead : kept.last = last := (Sum.flatMap_ofObservations_original sourceHalves targetHalves
     sourceHeads targetHeads halves [0, 1] first last firstFold lastFold).2
-  ⟨kept.1, kept.2.1, ⟨kept.2.2.val,
+  ⟨kept.first, kept.last, kept.comparison,
     firstHead.trans (firstOriginal.trans (headWord_original sourceProgram (fun program => program.output)
       sourceHeads sourceOriginal (cells source))),
     lastHead.trans (lastOriginal.trans (headWord_original targetProgram (fun program => program.output)
-      targetHeads targetOriginal (cells target)))⟩⟩
+      targetHeads targetOriginal (cells target)))⟩
 
 /-- The mixed source assembly retains both supplied complete surface whole heads literally. -/
 theorem ofRows_original :
     (ofRows source target sourceProgram targetProgram sourceHeads targetHeads sourceOriginal targetOriginal
-      rows hemisphere circle first last hemisphereOriginal circleOriginal firstOriginal lastOriginal).1 = first ∧
+      rows hemisphere circle first last hemisphereOriginal circleOriginal firstOriginal lastOriginal).first = first ∧
     (ofRows source target sourceProgram targetProgram sourceHeads targetHeads sourceOriginal targetOriginal
-      rows hemisphere circle first last hemisphereOriginal circleOriginal firstOriginal lastOriginal).2.1 = last := by
+      rows hemisphere circle first last hemisphereOriginal circleOriginal firstOriginal lastOriginal).last = last := by
   exact Sum.flatMap_ofObservations_original _ _ _ _ _ _ _ _ _ _
 
 section
 
 variable {boundaries : Boundaries}
-variable (arcs : Boundaries.Preparations boundaries)
-variable (triangles caps : Quadrant → RationalMap)
-variable (triangleOriginal : ∀ quarter, triangles quarter = Triangle.Radial.Map.ofQuadrant quarter)
-variable (capOriginal : ∀ quarter, caps quarter = Cap.Map.ofPrepared (arcs.get quarter))
-variable (triangleExpressions : ∀ quarter, RationalMap.Expressions (triangles quarter))
-variable (capExpressions : ∀ quarter, RationalMap.Expressions (caps quarter))
-variable (triangleFamilies : ∀ quarter, Triangle.Integral.ModelFamily (triangleExpressions quarter))
-variable (capFamilies : Quadrant → Cap.Integral.ModelFamily)
-variable (trianglePrograms capPrograms : Quadrant → CachedProgram)
-variable (triangleFactory : ∀ quarter, trianglePrograms quarter = Triangle.Integral.programOfFamily
+  (arcs : Boundaries.Preparations boundaries)
+  (triangles caps : Quadrant → RationalMap)
+  (triangleOriginal : ∀ quarter, triangles quarter = Triangle.Radial.Map.ofQuadrant quarter)
+  (capOriginal : ∀ quarter, caps quarter = Cap.Map.ofPrepared (arcs.get quarter))
+  (triangleExpressions : ∀ quarter, RationalMap.Expressions (triangles quarter))
+  (capExpressions : ∀ quarter, RationalMap.Expressions (caps quarter))
+  (triangleFamilies : ∀ quarter, Triangle.Integral.ModelFamily (triangleExpressions quarter))
+  (capFamilies : Quadrant → Cap.Integral.ModelFamily)
+  (trianglePrograms capPrograms : Quadrant → CachedProgram)
+  (triangleFactory : ∀ quarter, trianglePrograms quarter = Triangle.Integral.programOfFamily
     (triangleOriginal quarter) (triangleExpressions quarter) (triangleFamilies quarter))
-variable (capFactory : ∀ quarter, capPrograms quarter = Cap.Integral.programOfFamily
+  (capFactory : ∀ quarter, capPrograms quarter = Cap.Integral.programOfFamily
     (arcs.get quarter) (capOriginal quarter) (capExpressions quarter) (capFamilies quarter))
-variable (rowPrograms : ∀ quarter, (source quarter).map sourceProgram =
+  (rowPrograms : ∀ quarter, (source quarter).map sourceProgram =
     [trianglePrograms quarter, capPrograms quarter])
-variable {metricPartials : Field.Expressions Stereographic.metric}
-variable {connection : Connection.Expressions Stereographic.metric metricPartials}
-variable {curvature : Curvature.Expressions connection}
-variable (scaled : Connection.Scaled curvature densityFactor.factorization)
-variable (values : ∀ point : Point Rational, Curvature.Values connection point (metric_admitted point))
+  {metricPartials : Field.Expressions Stereographic.metric}
+  {connection : Connection.Expressions Stereographic.metric metricPartials}
+  {curvature : Curvature.Expressions connection}
+  (scaled : Connection.Scaled curvature densityFactor.factorization)
+  (values : ∀ point : Point Rational, Curvature.Values connection point (metric_admitted point))
 
 /-- Adopt the sixteen original sources with their curvature-integral meanings and saved circle comparisons.
 
@@ -674,40 +676,39 @@ open Purelib.Integration.Program.Gaussian.Cached.Basic (CachedProgram)
 section
 
 variable {SourceCell TargetCell : Type}
-variable (source : VectorData (List SourceCell) 4) (target : VectorData (List TargetCell) 4)
-variable (sourceProgram : SourceCell → CachedProgram) (targetProgram : TargetCell → RefinementProgram)
-variable (sourceHeads : SourceCell → CoherentNamed) (targetHeads : TargetCell → CoherentNamed)
-variable (sourceOriginal : ∀ cell, sourceHeads cell = (sourceProgram cell).output)
-variable (targetOriginal : ∀ cell, targetHeads cell = (targetProgram cell).output)
-variable (rows : DependentVector (fun quarter : Quadrant =>
+  (source : VectorData (List SourceCell) 4) (target : VectorData (List TargetCell) 4)
+  (sourceProgram : SourceCell → CachedProgram) (targetProgram : TargetCell → RefinementProgram)
+  (sourceHeads : SourceCell → CoherentNamed) (targetHeads : TargetCell → CoherentNamed)
+  (sourceOriginal : ∀ cell, sourceHeads cell = (sourceProgram cell).output)
+  (targetOriginal : ∀ cell, targetHeads cell = (targetProgram cell).output)
+  (rows : DependentVector (fun quarter : Quadrant =>
     Sum.OutputComparison ((source quarter).map sourceHeads) ((target quarter).map targetHeads)))
-variable (hemisphere circle first last : CoherentNamed)
-variable (hemisphereOriginal : hemisphere = Sum.sumList ((hemisphereCells source).map sourceHeads))
-variable (circleOriginal : circle = Sum.sumList ((hemisphereCells target).map targetHeads))
-variable (firstOriginal : first = Sum.sumList ((cells source).map sourceHeads))
-variable (lastOriginal : last = Sum.sumList ((cells target).map targetHeads))
-
-variable {boundaries : Boundaries}
-variable (arcs : Boundaries.Preparations boundaries)
-variable (triangles caps : Quadrant → RationalMap)
-variable (triangleOriginal : ∀ quarter, triangles quarter = Triangle.Radial.Map.ofQuadrant quarter)
-variable (capOriginal : ∀ quarter, caps quarter = Cap.Map.ofPrepared (arcs.get quarter))
-variable (triangleExpressions : ∀ quarter, RationalMap.Expressions (triangles quarter))
-variable (capExpressions : ∀ quarter, RationalMap.Expressions (caps quarter))
-variable (triangleFamilies : ∀ quarter, Triangle.Integral.ModelFamily (triangleExpressions quarter))
-variable (capFamilies : Quadrant → Cap.Integral.ModelFamily)
-variable (trianglePrograms capPrograms : Quadrant → CachedProgram)
-variable (triangleFactory : ∀ quarter, trianglePrograms quarter = Triangle.Integral.programOfFamily
+  (hemisphere circle first last : CoherentNamed)
+  (hemisphereOriginal : hemisphere = Sum.sumList ((hemisphereCells source).map sourceHeads))
+  (circleOriginal : circle = Sum.sumList ((hemisphereCells target).map targetHeads))
+  (firstOriginal : first = Sum.sumList ((cells source).map sourceHeads))
+  (lastOriginal : last = Sum.sumList ((cells target).map targetHeads))
+  {boundaries : Boundaries}
+  (arcs : Boundaries.Preparations boundaries)
+  (triangles caps : Quadrant → RationalMap)
+  (triangleOriginal : ∀ quarter, triangles quarter = Triangle.Radial.Map.ofQuadrant quarter)
+  (capOriginal : ∀ quarter, caps quarter = Cap.Map.ofPrepared (arcs.get quarter))
+  (triangleExpressions : ∀ quarter, RationalMap.Expressions (triangles quarter))
+  (capExpressions : ∀ quarter, RationalMap.Expressions (caps quarter))
+  (triangleFamilies : ∀ quarter, Triangle.Integral.ModelFamily (triangleExpressions quarter))
+  (capFamilies : Quadrant → Cap.Integral.ModelFamily)
+  (trianglePrograms capPrograms : Quadrant → CachedProgram)
+  (triangleFactory : ∀ quarter, trianglePrograms quarter = Triangle.Integral.programOfFamily
     (triangleOriginal quarter) (triangleExpressions quarter) (triangleFamilies quarter))
-variable (capFactory : ∀ quarter, capPrograms quarter = Cap.Integral.programOfFamily
+  (capFactory : ∀ quarter, capPrograms quarter = Cap.Integral.programOfFamily
     (arcs.get quarter) (capOriginal quarter) (capExpressions quarter) (capFamilies quarter))
-variable (rowPrograms : ∀ quarter, (source quarter).map sourceProgram =
+  (rowPrograms : ∀ quarter, (source quarter).map sourceProgram =
     [trianglePrograms quarter, capPrograms quarter])
-variable {metricPartials : Field.Expressions Stereographic.metric}
-variable {connection : Connection.Expressions Stereographic.metric metricPartials}
-variable {curvature : Curvature.Expressions connection}
-variable (scaled : Connection.Scaled curvature densityFactor.factorization)
-variable (values : ∀ point : Point Rational, Curvature.Values connection point (metric_admitted point))
+  {metricPartials : Field.Expressions Stereographic.metric}
+  {connection : Connection.Expressions Stereographic.metric metricPartials}
+  {curvature : Curvature.Expressions connection}
+  (scaled : Connection.Scaled curvature densityFactor.factorization)
+  (values : ∀ point : Point Rational, Curvature.Values connection point (metric_admitted point))
 
 /-- Retain the mixed programme comparison and its eight genuine signed curvature-integral meanings. -/
 abbrev CurvatureComparison :=

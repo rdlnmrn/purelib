@@ -2,8 +2,8 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.UnitRoot.PreparedTransport
 import Purelib.Curves.Legendre.Degeneration.UnitRoot
-public import Purelib.Approximation.Gaussian.Division.Cancellation
-public import Purelib.Polynomial.Multivariate.Gaussian.Normalization
+import Purelib.Approximation.Gaussian.Division.Cancellation
+import Purelib.Polynomial.Multivariate.Gaussian.Normalization
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Riemann.Topology.SquareRootContinuationChain
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
@@ -128,6 +128,24 @@ private def recoverPair (first second : CoherentNamed) :
   exact ⟨sum.compare a sumForms, difference.compare b differenceForms⟩
 
 set_option genInjectivity false in
+/-- Defining parent-retention and arithmetic-program equalities for one nodal coordinate-channel bundle. -/
+structure CoordinateChannelsLaws (site : Fin 2) (parameter point : Canonical)
+    (source : CoherentNamed) (unit : Owner ((unitPolynomial site).eval point))
+    (unitOwner : Owner ((unitPolynomial site).eval point))
+    (unitRoot : CertifiedSquareRoot.Certificate ((unitPolynomial site).eval point))
+    (ordinate plus minus : CoherentNamed) : Prop where
+  /-- The retained cofactor owner is exactly the original input parent. -/
+  unitOwner_eq : unitOwner = unit
+  /-- The root cache belongs to the same complete retained cofactor owner. -/
+  unitRoot_eq : unitRoot = unitOwner.certificate unitOwner.parameterNonzero
+  /-- Normalization divides the original ordinate by the same cached cofactor root. -/
+  ordinate_eq : ordinate = source.div unitRoot.value unitRoot.apart
+  /-- The first conic coordinate retains its defining arithmetic operation. -/
+  plus_eq : plus = (Coherence.exact (coordinate site parameter point)).add ordinate
+  /-- The second conic coordinate retains its defining arithmetic operation. -/
+  minus_eq : minus = (Coherence.exact (coordinate site parameter point)).add ordinate.neg
+
+set_option genInjectivity false in
 /-- Actual nodal coordinate programs for an original coherent curve ordinate and retained cofactor owner.
 
 The original ordinate may be zero. Its curve-square comparison and the same
@@ -138,26 +156,16 @@ structure CoordinateChannels (site : Fin 2) (parameter point : Canonical)
     (source : CoherentNamed) (unit : Owner ((unitPolynomial site).eval point)) where
   /-- The complete original cofactor owner retained by the coordinate programs. -/
   unitOwner : Owner ((unitPolynomial site).eval point)
-  /-- The retained cofactor owner is exactly the original input parent. -/
-  unitOwner_eq : unitOwner = unit
   /-- The original cofactor owner's cached numerical certificate. -/
   unitRoot : CertifiedSquareRoot.Certificate ((unitPolynomial site).eval point)
-  /-- The root cache belongs to the same complete retained cofactor owner. -/
-  unitRoot_eq : unitRoot = unitOwner.certificate unitOwner.parameterNonzero
   /-- The original coherent ordinate satisfies the original cubic curve equation operationally. -/
   sourceSquare : NamedEquivalent (source.mul source).name (Named.exact ((Paths.polynomial parameter).eval point))
   /-- The actual normalized nodal ordinate program. -/
   ordinate : CoherentNamed
-  /-- Normalization divides the original ordinate by the same cached cofactor root. -/
-  ordinate_eq : ordinate = source.div unitRoot.value unitRoot.apart
   /-- The actual centered abscissa plus normalized ordinate program. -/
   plus : CoherentNamed
-  /-- The first conic coordinate retains its defining arithmetic operation. -/
-  plus_eq : plus = (Coherence.exact (coordinate site parameter point)).add ordinate
   /-- The actual centered abscissa minus normalized ordinate program. -/
   minus : CoherentNamed
-  /-- The second conic coordinate retains its defining arithmetic operation. -/
-  minus_eq : minus = (Coherence.exact (coordinate site parameter point)).add ordinate.neg
   /-- The normalized ordinate has the exact original quadratic nodal square operationally. -/
   square : NamedEquivalent (ordinate.mul ordinate).name
     (Named.exact (coordinate site parameter point ^ 2 - smoothing site parameter))
@@ -165,6 +173,8 @@ structure CoordinateChannels (site : Fin 2) (parameter point : Canonical)
   recovers : NamedEquivalent (ordinate.mul unitRoot.value).name source.name
   /-- The two actual coordinate programs have the original computed smoothing product. -/
   product : NamedEquivalent (plus.mul minus).name (Named.exact (smoothing site parameter))
+  /-- Defining parent-retention and arithmetic-program equalities for the retained channels. -/
+  laws : CoordinateChannelsLaws site parameter point source unit unitOwner unitRoot ordinate plus minus
 
 constructive_injectivity CoordinateChannels
 
@@ -194,19 +204,20 @@ def ofRoot (site : Fin 2) (parameter point : Canonical) (source : CoherentNamed)
     (coordinate site parameter point ^ 2 - smoothing site parameter) sourceSquare unitRoot.square originalProduct
   exact
     { unitOwner := unit
-      unitOwner_eq := rfl
       unitRoot := unitRoot
-      unitRoot_eq := unitRoot_eq
       sourceSquare := sourceSquare
       ordinate := ordinate
-      ordinate_eq := rfl
       plus := plus
-      plus_eq := rfl
       minus := minus
-      minus_eq := rfl
       square := square
       recovers := Division.Cancellation.coherentDiv_mul_cancel source unitRoot.value unitRoot.apart
-      product := conicProduct _ _ ordinate square }
+      product := conicProduct _ _ ordinate square
+      laws :=
+        { unitOwner_eq := rfl
+          unitRoot_eq := unitRoot_eq
+          ordinate_eq := rfl
+          plus_eq := rfl
+          minus_eq := rfl } }
 
 /-- Construct actual nodal channels while caching the original cofactor certificate once.
 
@@ -287,6 +298,30 @@ def ordinate_zero {site : Fin 2} {parameter point : Canonical}
 variable {site : Fin 2} {parameter point : Canonical} {source : CoherentNamed}
   {unit : Owner ((unitPolynomial site).eval point)}
 
+/-- The retained cofactor owner is exactly the original input parent. -/
+theorem unitOwner_eq (channels : CoordinateChannels site parameter point source unit) :
+    channels.unitOwner = unit := channels.laws.unitOwner_eq
+
+/-- The root cache belongs to the same complete retained cofactor owner. -/
+theorem unitRoot_eq (channels : CoordinateChannels site parameter point source unit) :
+    channels.unitRoot = channels.unitOwner.certificate channels.unitOwner.parameterNonzero :=
+  channels.laws.unitRoot_eq
+
+/-- Normalization divides the original ordinate by the same cached cofactor root. -/
+theorem ordinate_eq (channels : CoordinateChannels site parameter point source unit) :
+    channels.ordinate = source.div channels.unitRoot.value channels.unitRoot.apart :=
+  channels.laws.ordinate_eq
+
+/-- The first conic coordinate retains its defining arithmetic operation. -/
+theorem plus_eq (channels : CoordinateChannels site parameter point source unit) :
+    channels.plus = (Coherence.exact (coordinate site parameter point)).add channels.ordinate :=
+  channels.laws.plus_eq
+
+/-- The second conic coordinate retains its defining arithmetic operation. -/
+theorem minus_eq (channels : CoordinateChannels site parameter point source unit) :
+    channels.minus = (Coherence.exact (coordinate site parameter point)).add channels.ordinate.neg :=
+  channels.laws.minus_eq
+
 /-- Reconstruct the original base coordinate from the two actual conic channels and original collision midpoint. -/
 def readPoint (channels : CoordinateChannels site parameter point source unit) : CoherentNamed :=
   (Coherence.exact (center site parameter)).add
@@ -366,37 +401,12 @@ structure Coordinates (site : Fin 2) (parameter point : Canonical)
   sourceOwner : Owner ((Paths.polynomial parameter).eval point)
   /-- The retained sheet owner is exactly the original input parent. -/
   sourceOwner_eq : sourceOwner = source
-  /-- The complete original cofactor owner retained by this coordinate construction. -/
-  unitOwner : Owner ((unitPolynomial site).eval point)
-  /-- The retained cofactor owner is exactly the original input parent. -/
-  unitOwner_eq : unitOwner = unit
   /-- The original sheet owner's cached certificate and numerical channel. -/
   sourceRoot : CertifiedSquareRoot.Certificate ((Paths.polynomial parameter).eval point)
   /-- The sheet-root cache belongs to the same complete retained owner. -/
   sourceRoot_eq : sourceRoot = sourceOwner.certificate sourceOwner.parameterNonzero
-  /-- The original cofactor owner's cached certificate and numerical channel. -/
-  unitRoot : CertifiedSquareRoot.Certificate ((unitPolynomial site).eval point)
-  /-- The cofactor-root cache belongs to the same complete retained owner. -/
-  unitRoot_eq : unitRoot = unitOwner.certificate unitOwner.parameterNonzero
-  /-- The actual normalized nodal ordinate program. -/
-  ordinate : CoherentNamed
-  /-- The ordinate divides the original sheet channel by the same retained cofactor channel. -/
-  ordinate_eq : ordinate = sourceRoot.value.div unitRoot.value unitRoot.apart
-  /-- The actual centered abscissa plus normalized ordinate program. -/
-  plus : CoherentNamed
-  /-- The first conic coordinate retains the original centered abscissa and normalized ordinate. -/
-  plus_eq : plus = (Coherence.exact (coordinate site parameter point)).add ordinate
-  /-- The actual centered abscissa minus normalized ordinate program. -/
-  minus : CoherentNamed
-  /-- The second conic coordinate retains the original centered abscissa and normalized ordinate. -/
-  minus_eq : minus = (Coherence.exact (coordinate site parameter point)).add ordinate.neg
-  /-- The normalized ordinate squares operationally to the original centered quadratic factor. -/
-  square : NamedEquivalent (ordinate.mul ordinate).name
-    (Named.exact (coordinate site parameter point ^ 2 - smoothing site parameter))
-  /-- Multiplication by the same retained cofactor root recovers the original sheet channel. -/
-  recovers : NamedEquivalent (ordinate.mul unitRoot.value).name sourceRoot.value.name
-  /-- The actual two conic coordinate programs have the original computed smoothing product. -/
-  product : NamedEquivalent (plus.mul minus).name (Named.exact (smoothing site parameter))
+  /-- The shared curve-channel nodal coordinates built from the retained sheet root and cofactor owner. -/
+  channels : CoordinateChannels site parameter point sourceRoot.value unit
 
 constructive_injectivity Coordinates
 
@@ -413,27 +423,14 @@ is used.
 -/
 def ofOwners (site : Fin 2) (parameter point : Canonical)
     (source : Owner ((Paths.polynomial parameter).eval point))
-    (unit : Owner ((unitPolynomial site).eval point)) : Coordinates site parameter point source unit := by
+    (unit : Owner ((unitPolynomial site).eval point)) : Coordinates site parameter point source unit :=
   let sourceRoot := source.certificate source.parameterNonzero
   let channels := CoordinateChannels.ofSquare site parameter point sourceRoot.value sourceRoot.square unit
-  exact
-    { sourceOwner := source
-      sourceOwner_eq := rfl
-      unitOwner := channels.unitOwner
-      unitOwner_eq := channels.unitOwner_eq
-      sourceRoot := sourceRoot
-      sourceRoot_eq := rfl
-      unitRoot := channels.unitRoot
-      unitRoot_eq := channels.unitRoot_eq
-      ordinate := channels.ordinate
-      ordinate_eq := channels.ordinate_eq
-      plus := channels.plus
-      plus_eq := channels.plus_eq
-      minus := channels.minus
-      minus_eq := channels.minus_eq
-      square := channels.square
-      recovers := channels.recovers
-      product := channels.product }
+  { sourceOwner := source
+    sourceOwner_eq := rfl
+    sourceRoot := sourceRoot
+    sourceRoot_eq := rfl
+    channels := channels }
 
 /-- Construct the original signed cofactor owner and actual nodal coordinates of a retained original sheet owner.
 
@@ -458,20 +455,7 @@ curve-channel witness, without rebuilding any numerical root or quotient.
 -/
 def toChannels (coordinates : Coordinates site parameter point source unit) :
     CoordinateChannels site parameter point coordinates.sourceRoot.value unit :=
-  { unitOwner := coordinates.unitOwner
-    unitOwner_eq := coordinates.unitOwner_eq
-    unitRoot := coordinates.unitRoot
-    unitRoot_eq := coordinates.unitRoot_eq
-    sourceSquare := coordinates.sourceRoot.square
-    ordinate := coordinates.ordinate
-    ordinate_eq := coordinates.ordinate_eq
-    plus := coordinates.plus
-    plus_eq := coordinates.plus_eq
-    minus := coordinates.minus
-    minus_eq := coordinates.minus_eq
-    square := coordinates.square
-    recovers := coordinates.recovers
-    product := coordinates.product }
+  coordinates.channels
 
 /-- The cached sheet-root name belongs to the same complete original sheet owner. -/
 theorem sourceRoot_name (coordinates : Coordinates site parameter point source unit) :
@@ -483,11 +467,11 @@ theorem sourceRoot_name (coordinates : Coordinates site parameter point source u
 
 /-- The cached cofactor-root name belongs to the same complete original cofactor owner. -/
 theorem unitRoot_name (coordinates : Coordinates site parameter point source unit) :
-    coordinates.unitRoot.value.name = ownerRootName unit.parameterNonzero unit := by
+    coordinates.channels.unitRoot.value.name = ownerRootName unit.parameterNonzero unit := by
   have ownerCertificate := congrArg (fun original : Owner ((unitPolynomial site).eval point) =>
-    original.certificate original.parameterNonzero) coordinates.unitOwner_eq
+    original.certificate original.parameterNonzero) coordinates.channels.unitOwner_eq
   exact congrArg (fun certificate : CertifiedSquareRoot.Certificate ((unitPolynomial site).eval point) =>
-    certificate.value.name) (coordinates.unitRoot_eq.trans ownerCertificate)
+    certificate.value.name) (coordinates.channels.unitRoot_eq.trans ownerCertificate)
 
 /-- Compare the actual normalized ordinates through both original sheet and cofactor owner comparisons.
 
@@ -504,14 +488,14 @@ def ordinate_agrees
       (ownerRootName otherSource.parameterNonzero otherSource))
     (units : NamedEquivalent (ownerRootName unit.parameterNonzero unit)
       (ownerRootName otherUnit.parameterNonzero otherUnit)) :
-    NamedEquivalent first.ordinate.name second.ordinate.name := by
+    NamedEquivalent first.channels.ordinate.name second.channels.ordinate.name := by
   let sourceComparison := NamedEquivalent.transport first.sourceRoot_name.symm second.sourceRoot_name.symm sources
   let unitComparison := NamedEquivalent.transport first.unitRoot_name.symm second.unitRoot_name.symm units
   let divided := Name.Coherent.Division.Equivalence.coherentDiv_respects
-    first.sourceRoot.value second.sourceRoot.value first.unitRoot.value second.unitRoot.value
-    first.unitRoot.apart second.unitRoot.apart sourceComparison unitComparison
-  exact NamedEquivalent.transport (congrArg CoherentNamed.name first.ordinate_eq.symm)
-    (congrArg CoherentNamed.name second.ordinate_eq.symm) divided
+    first.sourceRoot.value second.sourceRoot.value first.channels.unitRoot.value second.channels.unitRoot.value
+    first.channels.unitRoot.apart second.channels.unitRoot.apart sourceComparison unitComparison
+  exact NamedEquivalent.transport (congrArg CoherentNamed.name first.channels.ordinate_eq.symm)
+    (congrArg CoherentNamed.name second.channels.ordinate_eq.symm) divided
 
 /-- A path-transported cofactor produces the same normalized ordinate as the independent signed endpoint cofactor.
 
@@ -528,7 +512,7 @@ def path_ordinate_agrees {first last : Canonical}
     (transported : Coordinates site parameter last sheet traced.finishOwner)
     (independent : Coordinates site parameter last sheet
       (UnitRoot.owner site last (UnitRoot.PreparedTransport.path_finish_inside path within inside))) :
-    NamedEquivalent transported.ordinate.name independent.ordinate.name := by
+    NamedEquivalent transported.channels.ordinate.name independent.channels.ordinate.name := by
   have agreement := UnitRoot.PreparedTransport.buildPath_agrees path within inside traced
   unfold UnitRoot.PreparedTransport.ReadingAgreement at agreement
   exact ordinate_agrees transported independent (NamedEquivalent.refl _) agreement

@@ -170,20 +170,20 @@ example (retained : Anchored bounds original count)
         error errorPositive sourceAccuracy
       let scalar := layerBank bounds retained preparedSource cache forms initial span_eq proper minimum scalarFloor
         target positive sourceAccuracy prepared
-      let spatial := Jets.Source.Cell.prepareCovered pairCover prepared.2.1.val.selection.stage targets
-      have same : scalar.1 = prepared := layerBank_preparation bounds retained preparedSource cache forms initial
+      let spatial := Jets.Source.Cell.prepareCovered pairCover prepared.requested.selection.stage targets
+      have same : scalar.prepared = prepared := layerBank_preparation bounds retained preparedSource cache forms initial
         span_eq proper minimum scalarFloor target positive sourceAccuracy prepared
-      have sameStage : prepared.2.1.val.selection.stage = scalar.1.2.1.val.selection.stage :=
-        congrArg (fun value => value.2.1.val.selection.stage) same.symm
+      have sameStage : prepared.requested.selection.stage = scalar.prepared.requested.selection.stage :=
+        congrArg (fun value => (Preparation.requested value).selection.stage) same.symm
       let actualSpatial := Eq.mp (congrArg
         (fun selectedStage => PreparedParents pairCover selectedStage targets) sameStage) spatial
-      have minimumPaid : minimum ≤ prepared.2.1.val.selection.stage :=
+      have minimumPaid : minimum ≤ prepared.requested.selection.stage :=
         (Preparation.modelFloor_le bounds retained.target cache forms initialAccuracy minimum scalarFloor
-          error errorPositive sourceAccuracy prepared).trans prepared.2.1.val.selection.lower
-      have originalPaid : modelFloor ≤ scalar.1.2.1.val.selection.stage :=
+          error errorPositive sourceAccuracy prepared).trans prepared.requested.selection.lower
+      have originalPaid : modelFloor ≤ scalar.prepared.requested.selection.stage :=
         ((Nat.Order.le_max_left modelFloor paidPairs.modelFloor).trans minimumPaid).trans_eq sameStage
       have pairPaid (channel : Fin 6) (index : Fin parents.length) :
-          (paidPairs.entry channel index).2.stage ≤ scalar.1.2.1.val.selection.stage :=
+          (paidPairs.entry channel index).2.stage ≤ scalar.prepared.requested.selection.stage :=
         (((paidPairs.stage_le channel index).trans (Nat.Order.le_max_right modelFloor paidPairs.modelFloor)).trans
           minimumPaid).trans_eq sameStage
       exact ⟨paidPairs, scalar, actualSpatial, originalPaid, by
@@ -213,29 +213,30 @@ private def CachedParentSix (retained : Anchored bounds original count)
           (Budget.Aggregate.perTerm (target / 4) spatialCache.parents.length) targets,
         Σ spatial : {actual : Jets.Source.Path parameter spatialCache.centeredChain.path //
             actual = PreparedParents.sources
-              spatialCache.covered result.2.2.val spatialCache.centeredChain},
+              spatialCache.covered result.spatial spatialCache.centeredChain},
         Σ readings : {actual : DependentVector (fun _ : Fin 6 =>
               CachedModel Cached.Basic.modelOperations × CachedModel Cached.Basic.modelOperations) //
             ∀ channel : Fin 6,
               (actual.get channel).1.model = PathModel.mk (spatial.val.cells channel) ∧
-                (actual.get channel).2.model = (CoefficientRequests.LayerBank.layer bounds result.2.1 channel).model},
-        {_paid : CoefficientRequests.LayerBank.Requests bounds result.2.1 //
+                (actual.get channel).2.model =
+                  (CoefficientRequests.LayerBank.layer bounds result.scalar channel).model},
+        {_paid : CoefficientRequests.LayerBank.Requests bounds result.scalar //
           (∀ (channel : Fin 6) (index : Fin spatialCache.parents.length),
             Norm.Basic.normSq
-              (((result.2.2.val.entry index).preparation.cell.models.cell channel).integralSample -
-                ((result.2.1.1.2.1.val.primitive channel).primitive.value.eval
+              (((result.spatial.entry index).preparation.cell.models.cell channel).integralSample -
+                ((result.scalar.prepared.requested.primitive channel).primitive.value.eval
                     (Jets.Source.Cell.PreparedParent.finishPoint
                       (spatialCache.parents[index.val]'index.isLt)).coordinate -
-                  (result.2.1.1.2.1.val.primitive channel).primitive.value.eval
+                  (result.scalar.prepared.requested.primitive channel).primitive.value.eval
                     (Jets.Source.Cell.PreparedParent.startPoint
                       (spatialCache.parents[index.val]'index.isLt)).coordinate)) <
                 Budget.Aggregate.perTerm (target / 4) spatialCache.parents.length) ∧
           (∀ channel : Fin 6,
-            Norm.Basic.normSq ((result.2.1.2.1.val.get channel).2.models.common.primitive.value.eval
+            Norm.Basic.normSq ((result.scalar.selected.get channel).2.models.common.primitive.value.eval
                 (coordinate site parameter 2 quarter (by decide +kernel) last) -
-              (result.2.1.2.1.val.get channel).2.models.common.primitive.value.eval
+              (result.scalar.selected.get channel).2.models.common.primitive.value.eval
                 (coordinate site parameter 2 quarter (by decide +kernel) first) -
-              (CoefficientRequests.LayerBank.layer bounds result.2.1 channel).model.integralSample) < target / 4) ∧
+              (CoefficientRequests.LayerBank.layer bounds result.scalar channel).model.integralSample) < target / 4) ∧
           ∀ channel : Fin 6,
             Norm.Basic.normSq
               ((readings.val.get channel).1.sample - (readings.val.get channel).2.sample) < target})
@@ -264,29 +265,29 @@ private def retainParentSix (retained : Anchored bounds original count)
       modelFloor scalarFloor target positive sourceAccuracy covered spatialCache pairCurrent targets := by
   let pairTarget := Budget.Aggregate.perTerm (target / 4) spatialCache.parents.length
   let sourcePath := PreparedParents.sources
-    spatialCache.covered result.2.2.val spatialCache.centeredChain
+    spatialCache.covered result.spatial spatialCache.centeredChain
   let readings : DependentVector (fun _ : Fin 6 =>
       CachedModel Cached.Basic.modelOperations × CachedModel Cached.Basic.modelOperations) :=
     DependentVector.ofFn (fun channel =>
       (CachedModel.canonical (operations := Cached.Basic.modelOperations) (PathModel.mk (sourcePath.cells channel)),
         CachedModel.canonical (operations := Cached.Basic.modelOperations)
-          (CoefficientRequests.LayerBank.layer bounds result.2.1 channel).model))
+          (CoefficientRequests.LayerBank.layer bounds result.scalar channel).model))
   have readingModels (channel : Fin 6) :
       (readings.get channel).1.model = PathModel.mk (sourcePath.cells channel) ∧
-        (readings.get channel).2.model = (CoefficientRequests.LayerBank.layer bounds result.2.1 channel).model := by
+        (readings.get channel).2.model = (CoefficientRequests.LayerBank.layer bounds result.scalar channel).model := by
     have same : readings.get channel =
         (CachedModel.canonical (operations := Cached.Basic.modelOperations)
             (PathModel.mk (sourcePath.cells channel)),
           CachedModel.canonical (operations := Cached.Basic.modelOperations)
-            (CoefficientRequests.LayerBank.layer bounds result.2.1 channel).model) :=
+            (CoefficientRequests.LayerBank.layer bounds result.scalar channel).model) :=
       DependentVector.ofFn_get _ channel
     exact ⟨congrArg (fun actual => actual.1.model) same, congrArg (fun actual => actual.2.model) same⟩
-  let paid := CoefficientRequests.LayerBank.requests bounds result.2.1
+  let paid := CoefficientRequests.LayerBank.requests bounds result.scalar
   refine ⟨points, result, ⟨sourcePath, rfl⟩, ⟨readings, readingModels⟩, paid,
     (fun channel index => LayerBank.ParentSources.increment_accurate bounds retained cache
-      covered spatialCache points result.2.1.1.2.1.val pairTarget result.1 targets result.2.2.val
-      result.2.2.property.2 channel index),
-    (fun channel => CoefficientRequests.LayerBank.accurate bounds result.2.1 paid span_eq channel),
+      covered spatialCache points result.scalar.prepared.requested pairTarget result.paidPairs targets result.spatial
+      result.pairs_le channel index),
+    (fun channel => CoefficientRequests.LayerBank.accurate bounds result.scalar paid span_eq channel),
     ?_⟩
   intro channel
   have sourceSample := (readings.get channel).1.sample_eq.trans
@@ -296,8 +297,9 @@ private def retainParentSix (retained : Anchored bounds original count)
   have differenceEq := congrArg₂ (fun left right : Canonical => left - right) sourceSample scalarSample
   exact (congrArg Norm.Basic.normSq differenceEq).trans_lt
     (LayerBank.ParentSources.scalar_accurate bounds retained preparedSource
-      cache forms initial (max modelFloor result.1.modelFloor) scalarFloor target positive sourceAccuracy
-      covered spatialCache points targets result.1 result.2.1 result.2.2.val result.2.2.property.2 paid span_eq channel)
+      cache forms initial (max modelFloor result.paidPairs.modelFloor) scalarFloor target positive sourceAccuracy
+      covered spatialCache points targets result.paidPairs result.scalar result.spatial result.pairs_le paid span_eq
+      channel)
 
 section
 
@@ -387,12 +389,11 @@ def namedParentSix (retained : Anchored bounds original count)
   intro channel leftLater rightLater leftPaid rightPaid
   exact (request.2.get channel).2.close leftPaid rightPaid
 
-/-- The compact comparison suffix preserves the complete former raw request type on every original input.
+/-- The nominal comparison request preserves the complete former raw request fields on every original input.
 
-This kernel identity includes the original search, Point bank, parent and
-scalar caches, typed request vector, whole comparison vector and index
-certificates. The producer's complete former computational body is kept
-literal and is separately checked in emitted C.
+This check exercises the nominal search, Point bank, parent and scalar
+caches, typed request vector, whole comparison vector and index
+certificates through the structure's projections.
 -/
 example (retained : Anchored bounds original count)
     (preparedSource : CurveSource bounds retained.target) (cache : Jets.Source.Cache retained.target.patch)
@@ -408,32 +409,19 @@ example (retained : Anchored bounds original count)
     (pairCurrent : Nat)
     (sourceFloor : Nat)
     (prepared : (index : Nat) → PreparedParents spatialCache.covered sourceFloor
-      (CellEndpoints.Targets.build spatialCache.centeredChain.path index)) :
-    LayerBank.ParentSources.ProgramRequest bounds retained preparedSource cache forms initial
+      (CellEndpoints.Targets.build spatialCache.centeredChain.path index))
+    (request : LayerBank.ParentSources.ProgramRequest bounds retained preparedSource cache forms initial
       modelFloor scalarFloor leftStart rightStart target positive sourceAccuracy
-      covered spatialCache pairCurrent sourceFloor prepared = (
-  let scale := PreparedParents.errorScale spatialCache.parents +
-    Algebra.FiniteSum.Fin.sumFin (fun channel : Fin 6 =>
-      (initial.reweight (forms.get channel)).program.errorScale)
-  Σ selected : Search.Selection scale (max leftStart rightStart) ((target / 4) / 4),
-  Σ _points : ParentPoints bounds retained.target retained.sourcePoint frame covered spatialCache,
-  Σ result : LayerBank.ParentSources (pairCurrent := pairCurrent) bounds retained preparedSource
-      cache forms initial
-      modelFloor (max scalarFloor selected.stage) (((target / 4) / 4) / 4)
-      (Fraction.Order.Field.div_pos_direct
-        (Fraction.Order.Field.div_pos_direct
-          (Fraction.Order.Field.div_pos_direct positive (by decide +kernel)) (by decide +kernel))
-        (by decide +kernel)) sourceAccuracy spatialCache.covered
-      (Rational.Budget.Aggregate.perTerm (((target / 4) / 4) / 4) spatialCache.parents.length)
-      (CellEndpoints.Targets.build spatialCache.centeredChain.path selected.stage),
-    CoefficientRequests.LayerBank.Requests bounds result.2.1 ×
+      covered spatialCache pairCurrent sourceFloor prepared) :
+    CoefficientRequests.LayerBank.Requests bounds request.result.scalar ×
       {actual : DependentVector (fun channel : Fin 6 => Gaussian.Equivalence.Comparison
           (PreparedParents.program spatialCache.covered spatialCache.centeredChain
             prepared channel).approximation
           (initial.reweight (forms.get channel)).program.approximation leftStart rightStart target) //
-        ∀ channel : Fin 6, (actual.get channel).leftIndex = selected.stage ∧
+        ∀ channel : Fin 6, (actual.get channel).leftIndex = request.selected.stage ∧
           (actual.get channel).rightIndex =
-            result.2.1.2.1.val.maximum (fun _ entry => entry.2.taylor.stage)}) := (rfl)
+            request.result.scalar.selected.maximum (fun _ entry => entry.2.taylor.stage)} :=
+  request.tail
 
 /-- A strictly later original source preparation meets the same actual six retained scalar Layer bounds.
 
@@ -464,7 +452,7 @@ def laterParentSix (retained : Anchored bounds original count)
       (Fraction.Order.Field.div_pos_direct positive (by decide +kernel)) sourceAccuracy)
     (paid : CoefficientRequests.LayerBank.Requests bounds scalar)
     (span_eq : initial.span.lower = first ∧ initial.span.upper = last) :
-    Σ sourceFloor : {floor : Nat // scalar.1.2.1.val.selection.stage < floor ∧ paidPairs.modelFloor ≤ floor},
+    Σ sourceFloor : {floor : Nat // scalar.prepared.requested.selection.stage < floor ∧ paidPairs.modelFloor ≤ floor},
       {spatial : PreparedParents spatialCache.covered sourceFloor.val targets //
         ∀ channel : Fin 6,
           Norm.Basic.normSq
@@ -472,20 +460,20 @@ def laterParentSix (retained : Anchored bounds original count)
                 spatialCache.centeredChain).cells channel)).integralSample -
               (CoefficientRequests.LayerBank.layer bounds scalar channel).model.integralSample) < target} := by
   have quarterPositive : 0 < target / 4 := Fraction.Order.Field.div_pos_direct positive (by decide +kernel)
-  let sourceFloor := max scalar.1.2.1.val.selection.stage paidPairs.modelFloor + 1
-  have strictlyLater : scalar.1.2.1.val.selection.stage < sourceFloor :=
+  let sourceFloor := max scalar.prepared.requested.selection.stage paidPairs.modelFloor + 1
+  have strictlyLater : scalar.prepared.requested.selection.stage < sourceFloor :=
     Nat.lt_succ_of_le (Nat.Order.le_max_left _ _)
   have pairsLater : paidPairs.modelFloor ≤ sourceFloor :=
     (Nat.Order.le_max_right _ _).trans (Nat.le_succ _)
   let spatial := Jets.Source.Cell.prepareCovered spatialCache.covered sourceFloor targets
-  have commonPaid : paidPairs.modelFloor ≤ scalar.1.2.1.val.selection.stage :=
+  have commonPaid : paidPairs.modelFloor ≤ scalar.prepared.requested.selection.stage :=
     ((Nat.Order.le_max_right modelFloor paidPairs.modelFloor).trans
       (CoefficientRequests.Preparation.modelFloor_le bounds retained.target cache forms initialAccuracy
         (max modelFloor paidPairs.modelFloor) scalarFloor (ScalarModels.coefficientTarget initial (target / 4))
-        (ScalarModels.coefficientTarget_positive initial quarterPositive) sourceAccuracy scalar.1)).trans
-          scalar.1.2.1.val.selection.lower
+        (ScalarModels.coefficientTarget_positive initial quarterPositive) sourceAccuracy scalar.prepared)).trans
+          scalar.prepared.requested.selection.lower
   have stages (channel : Fin 6) (index : Fin spatialCache.parents.length) :
-      (paidPairs.entry channel index).2.stage ≤ scalar.1.2.1.val.selection.stage ∧
+      (paidPairs.entry channel index).2.stage ≤ scalar.prepared.requested.selection.stage ∧
         (paidPairs.entry channel index).2.stage ≤
           (spatial.entry index).preparation.attached.source.selection.stage :=
     ⟨(paidPairs.stage_le channel index).trans commonPaid,

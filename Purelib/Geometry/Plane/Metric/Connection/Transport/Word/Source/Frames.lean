@@ -1,7 +1,7 @@
 module
 public import Purelib.Geometry.Plane.Metric.Connection.Transport.Step.Coframe
 
-public import Purelib.Geometry.Plane.Metric.Connection.Transport.Word.Source.Based
+public import Purelib.Geometry.Plane.Metric.Connection.Transport.Word.Source.Construction
 import Purelib.Integration.Program.Gaussian.Admission
 import Purelib.Geometry.Plane.Metric.Connection.Frame
 

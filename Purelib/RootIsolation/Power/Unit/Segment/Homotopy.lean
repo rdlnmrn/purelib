@@ -1,4 +1,6 @@
 module
+
+import Purelib.Polynomial.Dense.Gaussian.Constants
 import Purelib.Data.Nat.Subtraction
 
 import Purelib.Data.Gaussian.Basic
@@ -8,28 +10,25 @@ import Purelib.Data.Gaussian.Power
 import Purelib.Data.Nat.Positive
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Interval.Basic
 
 import Purelib.Geometry.Rational.Affine
 import Purelib.Geometry.Rational.Affine.Segment
-import Purelib.Polynomial.Clearance.Pair.Basic
-import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate
-import Purelib.Polynomial.Dense.Gaussian.Path.Components
 import Purelib.Polynomial.Dense.Gaussian.Power.Coordinate
-import Purelib.Polynomial.Dense.Rational.CauchyIndex.Comparison.Dominance
-public import Purelib.Polynomial.Winding.Polygon.Comparison
+import Purelib.Polynomial.Winding.Polygon.Comparison
+public import Purelib.Polynomial.Winding.Polygon.Comparison.Dominance
 import Purelib.RootIsolation.Power.Unit.Box
 public import Purelib.RootIsolation.Power.Unit.Move.Budget
 import Purelib.RootIsolation.Power.Unit.Segment.Bounds
-import Purelib.RootIsolation.Power.Unit.Segment.Power
 import Purelib.RootIsolation.Power.Unit.Segment.Residual
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Tactic.Ring
+
+open Purelib.Geometry
 
 open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Polynomial.Dense.Gaussian.Constants (gaussianConstant)
 
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Nat.Positive (RootDegree)
@@ -84,8 +83,8 @@ private theorem unitRobustSegmentHomotopy_of_residual
     (residual : ∀ {time : Fraction.Rational},
       (0 : Fraction.Rational) ≤ time ∧ time ≤ 1 →
       normSq
-          ((Geometry.Rational.Affine.line start (finish - start) time) ^ degree.value -
-            Geometry.Rational.Affine.line parameterStart
+          ((Rational.Affine.line start (finish - start) time) ^ degree.value -
+            Rational.Affine.line parameterStart
               (parameterFinish - parameterStart) time) ≤
         (1 / 8 : Fraction.Rational)) :
     SegmentHomotopyFormula
@@ -94,95 +93,63 @@ private theorem unitRobustSegmentHomotopy_of_residual
         parameterFinish := open Purelib.Geometry.Rational in by
   let power := Power.Coordinate.coordinatePositivePower (degree.value - 1)
   let coordinate := Monomial.Coordinate.coordinatePolynomial
-  let A := Path.Components.pathReal power start (finish - start)
-  let B := Path.Components.pathImag power start (finish - start)
-  let U := Path.Components.pathReal coordinate parameterStart
-    (parameterFinish - parameterStart)
-  let V := Path.Components.pathImag coordinate parameterStart
-    (parameterFinish - parameterStart)
-  let C := U - A
-  let D := V - B
-  let interval : Interval.Bounds :=
-    { lower := 0, upper := 1, valid := by decide }
-  let clearance : Clearance.Pair.Basic.Certificate A B interval :=
-    unitRobustSegmentPowerCertificate
-      (Norm.Nonzero.nonzero_of_normSq_eq_one sourceUnit) sourceUnit degree degreeAtLeastTwo
-      index startInside finishInside
   have exponent : degree.value - 1 + 1 = degree.value :=
     Nat.Subtraction.sub_add_cancel degree.positive
-  have startNonzero : power.eval start ≠ 0 := by
-    intro zero
-    have pair := clearance.eval_ne_zero
-      (x := (0 : Fraction.Rational)) (show interval.Contains 0 from ⟨le_rfl, by decide⟩)
-    simp only [-eq_self, -iff_self, A, B, Path.Components.eval_pathReal,
-      Path.Components.eval_pathImag, Affine.Segment.line_segment_zero,
-      zero, Basic.zero_re, Basic.zero_im] at pair
-    exact pair.elim (fun impossible => impossible rfl)
-      (fun impossible => impossible rfl)
-  have finishNonzero : power.eval finish ≠ 0 := by
-    intro zero
-    have pair := clearance.eval_ne_zero
-      (x := (1 : Fraction.Rational)) (show interval.Contains 1 from ⟨by decide, le_rfl⟩)
-    simp only [-eq_self, -iff_self, A, B, Path.Components.eval_pathReal,
-      Path.Components.eval_pathImag, Affine.Segment.line_segment_one,
-      zero, Basic.zero_re, Basic.zero_im] at pair
-    exact pair.elim (fun impossible => impossible rfl)
-      (fun impossible => impossible rfl)
-  refine
-    { sourceStartNonzero := startNonzero
-      sourceFinishNonzero := finishNonzero
-      data := ?_ }
-  apply Dense.Rational.CauchyIndex.Comparison.Dominance.lineData_of_normDominance
-    (A := A) (B := B) (C := C) (D := D) (U := U) (V := V)
-    (root := interval) (by decide) clearance (1 / 8) (by decide)
-  · intro time timeInside
-    have powerLower := Bounds.unitRobustSegment_power_lower
-      (Norm.Nonzero.nonzero_of_normSq_eq_one sourceUnit) sourceUnit degree degreeAtLeastTwo
-      index startInside finishInside timeInside
-    have errorUpper := residual timeInside
-    have powerCoordinates : (1 / 4 : Fraction.Rational) ≤
-        A.eval time ^ 2 + B.eval time ^ 2 := by
-      rw [← Power.normSq_pow] at powerLower
-      rw [← exponent] at powerLower
-      simpa only [-eq_self, -iff_self, A, B, power, Path.Components.eval_pathReal,
-        Path.Components.eval_pathImag,
-        Power.Coordinate.coordinatePositivePower_eval, normSq] using powerLower
-    have errorCoordinates : C.eval time ^ 2 + D.eval time ^ 2 ≤
-        (1 / 8 : Fraction.Rational) := by
-      calc
-        C.eval time ^ 2 + D.eval time ^ 2 =
-            normSq
-              (Affine.line parameterStart
-                  (parameterFinish - parameterStart) time -
-                (Affine.line start (finish - start) time) ^
-                  degree.value) := by
-          simp only [-eq_self, -iff_self, C, D, U, V, A, B, power, coordinate, DensePolynomial.eval_sub,
-            Path.Components.eval_pathReal,
-            Path.Components.eval_pathImag,
-            Power.Coordinate.coordinatePositivePower_eval,
-            Monomial.Coordinate.coordinatePolynomial_eval, exponent, normSq,
-            sub_re, sub_im]
-          rfl
-        _ = normSq
-              ((Affine.line start (finish - start) time) ^
-                  degree.value -
-                Affine.line parameterStart
-                  (parameterFinish - parameterStart) time) := by
-          simp only [-eq_self, -iff_self, normSq, sub_re, sub_im]
-          ring1
-        _ ≤ 1 / 8 := errorUpper
-    calc
-      (1 / 8 : Fraction.Rational) = 1 / 4 - 1 / 8 := by decide
-      _ ≤ (A.eval time ^ 2 + B.eval time ^ 2) -
-          (C.eval time ^ 2 + D.eval time ^ 2) :=
-        Fraction.Order.Arithmetic.sub_le_sub_direct powerCoordinates
-          errorCoordinates
-  · intro time
-    simp only [-eq_self, -iff_self, C, U, A, DensePolynomial.eval_sub]
-    ring1
-  · intro time
-    simp only [-eq_self, -iff_self, D, V, B, DensePolynomial.eval_sub]
-    ring1
+  apply SegmentHomotopyFormula.of_normDominance power coordinate start finish parameterStart parameterFinish
+    (1 / 8) (by decide)
+  intro time timeInside
+  have powerLower := Bounds.unitRobustSegment_power_lower
+    (Norm.Nonzero.nonzero_of_normSq_eq_one sourceUnit) sourceUnit degree degreeAtLeastTwo
+    index startInside finishInside timeInside
+  rewrite [← Power.normSq_pow] at powerLower
+  have dominance := (show (1 / 8 : Fraction.Rational) = 1 / 4 - 1 / 8 by decide).trans_le
+    (Fraction.Order.Arithmetic.sub_le_sub_direct powerLower (residual timeInside))
+  simpa only [-eq_self, -iff_self, power, coordinate, Power.Coordinate.coordinatePositivePower_eval,
+    Monomial.Coordinate.coordinatePolynomial_eval, exponent] using dominance
+
+/-- The original robust residual margin survives multiplication of both polynomial images.
+
+The supplied source box and actual segment endpoints provide the same
+quarter power lower bound and eighth residual estimate as the unscaled
+comparison. No geometric reading or numerical preparation is replaced.
+-/
+private theorem unitRobustSegmentHomotopy_mul_of_residual
+    {source parameterStart parameterFinish start finish : Canonical}
+    (sourceUnit : normSq source = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (index : Fin degree.value)
+    (startInside : (Box.unitRobustBox (Norm.Nonzero.nonzero_of_normSq_eq_one sourceUnit)
+      sourceUnit degree degreeAtLeastTwo index).Contains start)
+    (finishInside : (Box.unitRobustBox (Norm.Nonzero.nonzero_of_normSq_eq_one sourceUnit)
+      sourceUnit degree degreeAtLeastTwo index).Contains finish)
+    (factor : Canonical) (nonzero : factor ≠ 0)
+    (residual : ∀ {time : Fraction.Rational},
+      (0 : Fraction.Rational) ≤ time ∧ time ≤ 1 →
+      normSq
+          ((Rational.Affine.line start (finish - start) time) ^ degree.value -
+            Rational.Affine.line parameterStart
+              (parameterFinish - parameterStart) time) ≤
+        (1 / 8 : Fraction.Rational)) :
+    SegmentHomotopyFormula
+      (gaussianConstant factor * Power.Coordinate.coordinatePositivePower (degree.value - 1))
+      (gaussianConstant factor * Monomial.Coordinate.coordinatePolynomial) start finish parameterStart
+        parameterFinish := open Purelib.Geometry.Rational in by
+  let power := Power.Coordinate.coordinatePositivePower (degree.value - 1)
+  let coordinate := Monomial.Coordinate.coordinatePolynomial
+  have exponent : degree.value - 1 + 1 = degree.value :=
+    Nat.Subtraction.sub_add_cancel degree.positive
+  refine SegmentHomotopyFormula.of_normDominance_mul_left power coordinate start finish
+    parameterStart parameterFinish (1 / 8) (by decide) ?_ factor nonzero
+  intro time timeInside
+  have powerLower := Bounds.unitRobustSegment_power_lower
+    (Norm.Nonzero.nonzero_of_normSq_eq_one sourceUnit) sourceUnit degree degreeAtLeastTwo
+    index startInside finishInside timeInside
+  rewrite [← Power.normSq_pow] at powerLower
+  have dominance := (show (1 / 8 : Fraction.Rational) = 1 / 4 - 1 / 8 by decide).trans_le
+    (Fraction.Order.Arithmetic.sub_le_sub_direct powerLower (residual timeInside))
+  simpa only [-eq_self, -iff_self, power, coordinate, Power.Coordinate.coordinatePositivePower_eval,
+    Monomial.Coordinate.coordinatePolynomial_eval, exponent] using dominance
+
 end Purelib.RootIsolation.Power.Unit.Segment.Homotopy
 
 end
@@ -227,7 +194,35 @@ theorem unitRobustSegmentConstantTargetHomotopy
   apply unitRobustSegmentHomotopy_of_residual sourceUnit degree degreeAtLeastTwo
     index startInside finishInside
   intro time timeInside
-  rw [Geometry.Rational.Affine.Segment.line_self]
+  rw [Rational.Affine.Segment.line_self]
+  exact Residual.unitRobustSegment_constantTarget_residual_le_eighth sourceUnit
+    targetUnit degree degreeAtLeastTwo small index startInside finishInside
+    timeInside
+
+/-- A common nonzero Gaussian factor compares the same robust segment and retained parameter readings.
+
+The original small move, degree index and both box memberships provide
+the existing residual bound. Its positive dominance margin is multiplied
+by the squared norm of the supplied common factor.
+-/
+theorem unitRobustSegmentConstantTargetHomotopy_mul
+    {source target start finish : Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : Move.Budget.UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
+    (index : Fin degree.value)
+    (startInside : (Box.unitRobustBox (Norm.Nonzero.nonzero_of_normSq_eq_one sourceUnit)
+      sourceUnit degree degreeAtLeastTwo index).Contains start)
+    (finishInside : (Box.unitRobustBox (Norm.Nonzero.nonzero_of_normSq_eq_one sourceUnit)
+      sourceUnit degree degreeAtLeastTwo index).Contains finish)
+    (factor : Canonical) (nonzero : factor ≠ 0) :
+    SegmentHomotopyFormula
+      (gaussianConstant factor * Power.Coordinate.coordinatePositivePower (degree.value - 1))
+      (gaussianConstant factor * Monomial.Coordinate.coordinatePolynomial) start finish target target := by
+  apply unitRobustSegmentHomotopy_mul_of_residual sourceUnit degree degreeAtLeastTwo
+    index startInside finishInside factor nonzero
+  intro time timeInside
+  rw [Rational.Affine.Segment.line_self]
   exact Residual.unitRobustSegment_constantTarget_residual_le_eighth sourceUnit
     targetUnit degree degreeAtLeastTwo small index startInside finishInside
     timeInside
@@ -274,6 +269,32 @@ theorem unitRobustSegmentHomotopy
       Monomial.Coordinate.coordinatePolynomial start finish source target := by
   apply unitRobustSegmentHomotopy_of_residual sourceUnit degree degreeAtLeastTwo
     index startInside finishInside
+  intro time timeInside
+  exact Residual.unitRobustSegment_parameter_residual_le_eighth sourceUnit targetUnit
+    degree degreeAtLeastTwo small index startInside finishInside timeInside
+
+/-- A common nonzero Gaussian factor compares the same robust segment and retained parameter readings.
+
+The original small move, degree index and both box memberships provide
+the existing residual bound. Its positive dominance margin is multiplied
+by the squared norm of the supplied common factor.
+-/
+theorem unitRobustSegmentHomotopy_mul
+    {source target start finish : Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : Move.Budget.UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
+    (index : Fin degree.value)
+    (startInside : (Box.unitRobustBox (Norm.Nonzero.nonzero_of_normSq_eq_one sourceUnit)
+      sourceUnit degree degreeAtLeastTwo index).Contains start)
+    (finishInside : (Box.unitRobustBox (Norm.Nonzero.nonzero_of_normSq_eq_one sourceUnit)
+      sourceUnit degree degreeAtLeastTwo index).Contains finish)
+    (factor : Canonical) (nonzero : factor ≠ 0) :
+    SegmentHomotopyFormula
+      (gaussianConstant factor * Power.Coordinate.coordinatePositivePower (degree.value - 1))
+      (gaussianConstant factor * Monomial.Coordinate.coordinatePolynomial) start finish source target := by
+  apply unitRobustSegmentHomotopy_mul_of_residual sourceUnit degree degreeAtLeastTwo
+    index startInside finishInside factor nonzero
   intro time timeInside
   exact Residual.unitRobustSegment_parameter_residual_le_eighth sourceUnit targetUnit
     degree degreeAtLeastTwo small index startInside finishInside timeInside

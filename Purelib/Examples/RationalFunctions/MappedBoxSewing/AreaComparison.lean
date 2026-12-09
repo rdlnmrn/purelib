@@ -1072,12 +1072,20 @@ theorem output_signed_error (cell : Fin 2) (saved : State cell)
     (area_output_original cell) (outputState cell outputAccuracy outputPositive)
     (outputBall cell outputAccuracy outputPositive) rfl
 
+set_option genInjectivity false in
 /-- A single reading retains the selected table, its curl and moments, and the actual output state and ball. -/
-@[expose] def Reading (cell : Fin 2) (saved : State cell) (sourceAccuracy outputAccuracy : Rational)
-    (sourcePositive : 0 < sourceAccuracy) (_outputPositive : 0 < outputAccuracy) : Type :=
-  (_selected : SelectedSource cell (programRequest cell saved sourceAccuracy sourcePositive)) ×
-    (curl : Sparse Rational 2) × Area.Bank.Moments saved.val.bank curl ×
-      ((areaOutputs.get cell).name.process.State × Enclosure.Ball)
+structure Reading (cell : Fin 2) (saved : State cell) (sourceAccuracy outputAccuracy : Rational)
+    (sourcePositive : 0 < sourceAccuracy) (_outputPositive : 0 < outputAccuracy) where
+  /-- The retained selected source table and area-program preparation. -/
+  selected : SelectedSource cell (programRequest cell saved sourceAccuracy sourcePositive)
+  /-- The retained polynomial curl of the selected coefficient table. -/
+  curl : Sparse Rational 2
+  /-- The retained ordered moments of the curl on the reachable source bank. -/
+  moments : Area.Bank.Moments saved.val.bank curl
+  /-- The retained independently refined output process state. -/
+  state : (areaOutputs.get cell).name.process.State
+  /-- The retained enclosure ball at that output process state. -/
+  ball : Enclosure.Ball
 
 /-- Construct the reading once from the same selected coefficient table and output state. -/
 @[expose] def reading (cell : Fin 2) (saved : State cell) (sourceAccuracy outputAccuracy : Rational)
@@ -1096,7 +1104,7 @@ theorem reading_sample_moments (cell : Fin 2) (saved : State cell)
     (sourceAccuracy outputAccuracy : Rational) (sourcePositive : 0 < sourceAccuracy)
     (outputPositive : 0 < outputAccuracy) :
     let actual := reading cell saved sourceAccuracy outputAccuracy sourcePositive outputPositive
-    actual.1.2.2.val.cache.sample = (⟨actual.2.2.1.whole, 0⟩ : Canonical) :=
+    actual.selected.2.2.val.cache.sample = (⟨actual.moments.whole, 0⟩ : Canonical) :=
   prepared_sample_moments cell saved sourceAccuracy sourcePositive
 
 /-- The retained curl's residuals are paid on the same bank in the composite reading. -/
@@ -1104,7 +1112,7 @@ theorem reading_residuals (cell : Fin 2) (saved : State cell)
     (sourceAccuracy outputAccuracy : Rational) (sourcePositive : 0 < sourceAccuracy)
     (outputPositive : 0 < outputAccuracy) :
     Area.Bank.MomentResiduals saved.val.bank
-      (reading cell saved sourceAccuracy outputAccuracy sourcePositive outputPositive).2.1 :=
+      (reading cell saved sourceAccuracy outputAccuracy sourcePositive outputPositive).curl :=
   moment_residuals cell saved sourceAccuracy sourcePositive
 
 /-- The single reading's retained ball satisfies the negative signed source-bank error bound. -/
@@ -1112,8 +1120,8 @@ theorem reading_signed_error (cell : Fin 2) (saved : State cell)
     (sourceAccuracy outputAccuracy : Rational) (sourcePositive : 0 < sourceAccuracy)
     (outputPositive : 0 < outputAccuracy) :
     let actual := reading cell saved sourceAccuracy outputAccuracy sourcePositive outputPositive
-    Norm.Basic.normSq (actual.2.2.2.2.center - ⟨-saved.val.bank.signed, 0⟩) ≤
-      8 * (actual.1.2.2.val.radiusSq + actual.2.2.2.2.radiusSq) + 2 * saved.val.bank.bound.width ^ 2 :=
+    Norm.Basic.normSq (actual.ball.center - ⟨-saved.val.bank.signed, 0⟩) ≤
+      8 * (actual.selected.2.2.val.radiusSq + actual.ball.radiusSq) + 2 * saved.val.bank.bound.width ^ 2 :=
   output_signed_error cell saved sourceAccuracy outputAccuracy sourcePositive outputPositive
 
 /-- A requested source observation retains the actual physical request and its returned bank's composite reading. -/
@@ -1146,8 +1154,8 @@ theorem requested_signed_error (cell : Fin 2) (saved : State cell)
     (width sourceAccuracy outputAccuracy : Rational) (widthPositive : 0 < width)
     (sourcePositive : 0 < sourceAccuracy) (outputPositive : 0 < outputAccuracy) :
     let actual := requested cell saved width sourceAccuracy outputAccuracy widthPositive sourcePositive outputPositive
-    Norm.Basic.normSq (actual.2.2.2.2.2.center - ⟨-actual.1.last.val.bank.signed, 0⟩) ≤
-      8 * (actual.2.1.2.2.val.radiusSq + actual.2.2.2.2.2.radiusSq) +
+    Norm.Basic.normSq (actual.2.ball.center - ⟨-actual.1.last.val.bank.signed, 0⟩) ≤
+      8 * (actual.2.selected.2.2.val.radiusSq + actual.2.ball.radiusSq) +
         2 * actual.1.last.val.bank.bound.width ^ 2 :=
   reading_signed_error cell (request cell saved width widthPositive).last sourceAccuracy outputAccuracy
     sourcePositive outputPositive
@@ -1877,13 +1885,21 @@ theorem output_signed_error (cell : Fin 2) (saved : State cell)
     (prepared_sample_moments cell saved sourceAccuracy sourcePositive) (output cell) (output_original cell)
     (outputState cell outputAccuracy outputPositive) (outputBall cell outputAccuracy outputPositive) rfl
 
+set_option genInjectivity false in
 /-- A target reading retains one preparation, its curl and moments, and the requested output state and ball. -/
-@[expose] def Reading (cell : Fin 2) (saved : State cell) (modelAccuracy outputAccuracy : Rational)
-    (modelPositive : 0 < modelAccuracy) (_outputPositive : 0 < outputAccuracy) : Type :=
-  (_prepared : CertifiedProgram.Program.Prepared (program cell)
-    (programRequest cell saved modelAccuracy modelPositive)) ×
-    (curl : Sparse Rational 2) × Area.Bank.Moments saved.val.bank curl ×
-      ((output cell).name.process.State × Enclosure.Ball)
+structure Reading (cell : Fin 2) (saved : State cell) (modelAccuracy outputAccuracy : Rational)
+    (modelPositive : 0 < modelAccuracy) (_outputPositive : 0 < outputAccuracy) where
+  /-- The retained target program preparation at the combined moment and model accuracy request. -/
+  prepared : CertifiedProgram.Program.Prepared (program cell)
+    (programRequest cell saved modelAccuracy modelPositive)
+  /-- The retained polynomial curl at the prepared target program stage. -/
+  curl : Sparse Rational 2
+  /-- The retained ordered moments of the curl on the reachable target bank. -/
+  moments : Area.Bank.Moments saved.val.bank curl
+  /-- The retained independently refined target output process state. -/
+  state : (output cell).name.process.State
+  /-- The retained enclosure ball at that target output process state. -/
+  ball : Enclosure.Ball
 
 /-- Construct one target reading using the actual preparation and the same target bank. -/
 @[expose] def reading (cell : Fin 2) (saved : State cell) (modelAccuracy outputAccuracy : Rational)
@@ -1902,7 +1918,7 @@ theorem reading_sample_moments (cell : Fin 2) (saved : State cell)
     (modelAccuracy outputAccuracy : Rational) (modelPositive : 0 < modelAccuracy)
     (outputPositive : 0 < outputAccuracy) :
     let actual := reading cell saved modelAccuracy outputAccuracy modelPositive outputPositive
-    actual.1.cache.sample = (⟨actual.2.2.1.whole, 0⟩ : Canonical) :=
+    actual.prepared.cache.sample = (⟨actual.moments.whole, 0⟩ : Canonical) :=
   prepared_sample_moments cell saved modelAccuracy modelPositive
 
 /-- The retained target curl's moment residuals use the same physical bank. -/
@@ -1910,7 +1926,7 @@ theorem reading_residuals (cell : Fin 2) (saved : State cell)
     (modelAccuracy outputAccuracy : Rational) (modelPositive : 0 < modelAccuracy)
     (outputPositive : 0 < outputAccuracy) :
     Area.Bank.MomentResiduals saved.val.bank
-      (reading cell saved modelAccuracy outputAccuracy modelPositive outputPositive).2.1 :=
+      (reading cell saved modelAccuracy outputAccuracy modelPositive outputPositive).curl :=
   moment_residuals cell saved modelAccuracy modelPositive
 
 /-- The retained target ball is paid against the negative signed total of the same target bank. -/
@@ -1918,8 +1934,8 @@ theorem reading_signed_error (cell : Fin 2) (saved : State cell)
     (modelAccuracy outputAccuracy : Rational) (modelPositive : 0 < modelAccuracy)
     (outputPositive : 0 < outputAccuracy) :
     let actual := reading cell saved modelAccuracy outputAccuracy modelPositive outputPositive
-    Norm.Basic.normSq (actual.2.2.2.2.center - ⟨-saved.val.bank.signed, 0⟩) ≤
-      8 * (actual.1.radiusSq + actual.2.2.2.2.radiusSq) + 2 * saved.val.bank.bound.width ^ 2 :=
+    Norm.Basic.normSq (actual.ball.center - ⟨-saved.val.bank.signed, 0⟩) ≤
+      8 * (actual.prepared.radiusSq + actual.ball.radiusSq) + 2 * saved.val.bank.bound.width ^ 2 :=
   output_signed_error cell saved modelAccuracy outputAccuracy modelPositive outputPositive
 
 /-- A target request retains its independent physical request and the reading on its returned bank. -/
@@ -2578,8 +2594,8 @@ theorem requested_output_rate (cell : Fin 2) (saved : Refined.State cell)
     let source := Refined.requested cell saved width sourceAccuracy outputAccuracy
       widthPositive sourcePositive outputPositive
     let target := (Target.requested cell targetWidth targetPositive).last
-    Norm.Basic.normSq (source.2.2.2.2.2.center - ⟨-target.val.bank.signed, 0⟩) ≤
-      16 * (source.2.1.2.2.val.radiusSq + source.2.2.2.2.2.radiusSq) +
+    Norm.Basic.normSq (source.2.ball.center - ⟨-target.val.bank.signed, 0⟩) ≤
+      16 * (source.2.selected.2.2.val.radiusSq + source.2.ball.radiusSq) +
         4 * source.1.last.val.bank.bound.width ^ 2 + 2 * rateBound cell source.1.last target := by
   let source := Refined.requested cell saved width sourceAccuracy outputAccuracy
     widthPositive sourcePositive outputPositive
@@ -2592,7 +2608,7 @@ theorem requested_output_rate (cell : Fin 2) (saved : Refined.State cell)
     change (-source.1.last.val.bank.signed - -target.val.bank.signed) ^ 2 + (0 - 0 : Rational) ^ 2 ≤ _
     exact (show _ = (source.1.last.val.bank.signed - target.val.bank.signed) ^ 2 by ring1).trans_le
       (requested_rate cell source.1.last targetWidth targetPositive)
-  have triangle := Norm.Bounds.normSq_sub_le_via source.2.2.2.2.2.center
+  have triangle := Norm.Bounds.normSq_sub_le_via source.2.ball.center
     (⟨-source.1.last.val.bank.signed, 0⟩ : Canonical) (⟨-target.val.bank.signed, 0⟩ : Canonical)
   exact triangle.trans ((Arithmetic.mul_le_mul_of_nonneg_left_direct
     (Arithmetic.add_le_add_direct sourceError physical) (by decide : (0 : Rational) ≤ 2)).trans_eq (by ring1))
@@ -2612,10 +2628,10 @@ theorem requested_outputs_rate (cell : Fin 2) (saved : Refined.State cell)
       widthPositive sourcePositive outputPositive
     let target := Target.requestedReading cell targetWidth targetModelAccuracy targetOutputAccuracy
       targetPositive targetModelPositive targetOutputPositive
-    Norm.Basic.normSq (source.2.2.2.2.2.center - target.2.2.2.2.2.center) ≤
-      2 * (16 * (source.2.1.2.2.val.radiusSq + source.2.2.2.2.2.radiusSq) +
+    Norm.Basic.normSq (source.2.ball.center - target.2.ball.center) ≤
+      2 * (16 * (source.2.selected.2.2.val.radiusSq + source.2.ball.radiusSq) +
         4 * source.1.last.val.bank.bound.width ^ 2 + 2 * rateBound cell source.1.last target.1.last +
-        (8 * (target.2.1.radiusSq + target.2.2.2.2.2.radiusSq) +
+        (8 * (target.2.prepared.radiusSq + target.2.ball.radiusSq) +
           2 * target.1.last.val.bank.bound.width ^ 2)) := by
   let source := Refined.requested cell saved width sourceAccuracy outputAccuracy
     widthPositive sourcePositive outputPositive
@@ -2626,8 +2642,8 @@ theorem requested_outputs_rate (cell : Fin 2) (saved : Refined.State cell)
     widthPositive sourcePositive outputPositive targetPositive
   have targetError := Target.reading_signed_error cell target.1.last targetModelAccuracy targetOutputAccuracy
     targetModelPositive targetOutputPositive
-  have reversed := (Norm.Bounds.normSq_sub_symm middle target.2.2.2.2.2.center).trans_le targetError
-  have triangle := Norm.Bounds.normSq_sub_le_via source.2.2.2.2.2.center middle target.2.2.2.2.2.center
+  have reversed := (Norm.Bounds.normSq_sub_symm middle target.2.ball.center).trans_le targetError
+  have triangle := Norm.Bounds.normSq_sub_le_via source.2.ball.center middle target.2.ball.center
   exact triangle.trans (Arithmetic.mul_le_mul_of_nonneg_left_direct
     (Arithmetic.add_le_add_direct sourceError reversed) (by decide : (0 : Rational) ≤ 2))
 
@@ -2664,7 +2680,7 @@ theorem selected_outputs_close (cell : Fin 2) (saved : Refined.State cell)
     (tolerance : Rational) (positive : 0 < tolerance) :
     let source := selectedSource cell saved tolerance positive
     let target := selectedTarget cell tolerance positive
-    Norm.Basic.normSq (source.2.2.2.2.2.center - target.2.2.2.2.2.center) < tolerance := by
+    Norm.Basic.normSq (source.2.ball.center - target.2.ball.center) < tolerance := by
   let allowance := selectionAllowance cell tolerance
   let width := selectionWidth cell tolerance
   have allowancePositive : 0 < allowance := selectionAllowance_positive cell tolerance positive
@@ -2681,21 +2697,21 @@ theorem selected_outputs_close (cell : Fin 2) (saved : Refined.State cell)
   have targetSquare : target.1.last.val.bank.bound.width ^ 2 ≤ allowance :=
     (Request.Square.square_lt_target_of_gap_lt
       target.1.last.val.bank.bound.width_nonneg allowancePositive targetWidth).le
-  have sourceModel : source.2.1.2.2.val.radiusSq ≤ allowance :=
+  have sourceModel : source.2.selected.2.2.val.radiusSq ≤ allowance :=
     (Refined.preparation_accurate cell source.1.last allowance allowancePositive).le
-  have sourceOutput : source.2.2.2.2.2.radiusSq ≤ allowance :=
+  have sourceOutput : source.2.ball.radiusSq ≤ allowance :=
     (Refined.outputBall_accurate cell allowance allowancePositive).le
-  have targetModel : target.2.1.radiusSq ≤ allowance :=
+  have targetModel : target.2.prepared.radiusSq ≤ allowance :=
     (Target.preparation_accurate cell target.1.last allowance allowancePositive).le
-  have targetOutput : target.2.2.2.2.2.radiusSq ≤ allowance :=
+  have targetOutput : target.2.ball.radiusSq ≤ allowance :=
     (Target.outputBall_accurate cell allowance allowancePositive).le
   have comparison := requested_outputs_rate cell saved width allowance allowance width allowance allowance
     widthPositive allowancePositive allowancePositive widthPositive allowancePositive allowancePositive
-  change Norm.Basic.normSq (source.2.2.2.2.2.center - target.2.2.2.2.2.center) ≤ _ at comparison
+  change Norm.Basic.normSq (source.2.ball.center - target.2.ball.center) ≤ _ at comparison
   rewrite (config := {transparency := .default}) [rateBound_coefficients] at comparison
   have payment := selection_weight_bound cell allowance
     (source.1.last.val.bank.bound.width ^ 2) (target.1.last.val.bank.bound.width ^ 2)
-    source.2.1.2.2.val.radiusSq source.2.2.2.2.2.radiusSq target.2.1.radiusSq target.2.2.2.2.2.radiusSq
+    source.2.selected.2.2.val.radiusSq source.2.ball.radiusSq target.2.prepared.radiusSq target.2.ball.radiusSq
     (Arithmetic.sq_nonneg_direct _) (Arithmetic.sq_nonneg_direct _) sourceSquare targetSquare
     sourceModel sourceOutput targetModel targetOutput
   exact (comparison.trans payment).trans_lt (selectionAllowance_paid cell tolerance positive)
@@ -2780,26 +2796,26 @@ def outputs_equivalent (cell : Fin 2) (saved : Refined.State cell) :
       (quarterRadius_antitone (by decide) rightOrder).trans
         (Search.firstQuarterBelow_accurate 1 (by decide) rightStart small smallPositive).le
     have allowance := selectionAllowance_le cell small smallPositive
-    have sourceRadius : source.2.2.2.2.2.radiusSq ≤ small :=
+    have sourceRadius : source.2.ball.radiusSq ≤ small :=
       (Refined.outputBall_accurate cell (selectionAllowance cell small)
         (selectionAllowance_positive cell small smallPositive)).le.trans allowance
-    have targetRadius : targetReading.2.2.2.2.2.radiusSq ≤ small :=
+    have targetRadius : targetReading.2.ball.radiusSq ≤ small :=
       (Target.outputBall_accurate cell (selectionAllowance cell small)
         (selectionAllowance_positive cell small smallPositive)).le.trans allowance
-    have leftClose := sample_center_bound (areaOutputs.get cell) source.2.2.2.2.1 small smallPositive
+    have leftClose := sample_center_bound (areaOutputs.get cell) source.2.state small smallPositive
       sourceRadius leftLater leftSmall
-    have rightClose := sample_center_bound (Target.output cell) targetReading.2.2.2.2.1 small smallPositive
+    have rightClose := sample_center_bound (Target.output cell) targetReading.2.state small smallPositive
       targetRadius rightLater rightSmall
     have centers := selected_outputs_close cell saved small smallPositive
-    change Norm.Basic.normSq (source.2.2.2.2.2.center - targetReading.2.2.2.2.2.center) < small at centers
+    change Norm.Basic.normSq (source.2.ball.center - targetReading.2.ball.center) < small at centers
     have rightReversed := (Norm.Bounds.normSq_sub_symm _ _).trans_le rightClose
-    have inner := (Norm.Bounds.normSq_sub_le_via source.2.2.2.2.2.center
-      targetReading.2.2.2.2.2.center ((Name.Sampling.approximation (Target.output cell).name).sample rightLater)).trans
+    have inner := (Norm.Bounds.normSq_sub_le_via source.2.ball.center
+      targetReading.2.ball.center ((Name.Sampling.approximation (Target.output cell).name).sample rightLater)).trans
       (Arithmetic.mul_le_mul_of_nonneg_left_direct
         (Arithmetic.add_le_add_direct centers.le rightReversed) (by decide))
     have outer := (Norm.Bounds.normSq_sub_le_via
       ((Name.Sampling.approximation (areaOutputs.get cell).name).sample leftLater)
-      source.2.2.2.2.2.center ((Name.Sampling.approximation (Target.output cell).name).sample rightLater)).trans
+      source.2.ball.center ((Name.Sampling.approximation (Target.output cell).name).sample rightLater)).trans
       (Arithmetic.mul_le_mul_of_nonneg_left_direct (Arithmetic.add_le_add_direct leftClose inner) (by decide))
     have bound : (2 : Rational) * (78 * small + 2 * (small + 78 * small)) < target := by
       have expanded : (2 : Rational) * (78 * small + 2 * (small + 78 * small)) = weight * small := by

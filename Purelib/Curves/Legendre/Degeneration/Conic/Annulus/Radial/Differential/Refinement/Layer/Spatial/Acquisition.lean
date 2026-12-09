@@ -110,7 +110,7 @@ def build : (remaining : List (Piece data actual accuracy)) → (first : Piece d
       Acquisition regular finishQuery remaining first queried sourceOwner agreement
   | [] => fun first _ sourceOwner agreement chain widths =>
       have incidence : finish.parameter = first.span.upper :=
-        (Interval.Chain.finish_eq chain 0
+        (Interval.Chain.last_finish chain 0
           (by change 0 < 1; exact of_decide_eq_true rfl) rfl).symm
       Block.build first finishQuery sourceOwner agreement incidence (widths first (List.Mem.head []))
   | next :: remaining => fun first queried sourceOwner agreement chain widths =>
@@ -310,8 +310,6 @@ variable (elimination : AxisEliminationCertificate (Paths.polynomial parameter) 
 variable (clearances : AxisClearances elimination)
 variable (grid : Grid.ClearGrid (Paths.polynomial parameter)
   (RootRadius.Box.largeSquareBox (Paths.polynomial parameter)))
-
-attribute [local irreducible] Parallel.Geometry
 
 /-- The same original target-occurrence product retains one Walk per actual fine piece.
 
@@ -848,7 +846,7 @@ this root-path view does not assert an integral or finite-reading equality.
           (elimination := elimination) (clearances := clearances) (regular := regular) terminalLines
         let target := Lines.Bank.head
           (elimination := elimination) (clearances := clearances) (regular := regular) suffix
-        ⟨⟨target.point, target.point_eq⟩, terminal.val.2.1.val.traced.finishOwner,
+        ⟨target.point, target.point_eq, terminal.val.2.1.val.traced.finishOwner,
           terminal.val.2.2.1.val.traced.finishOwner, terminal.val.2.2.1.val.traced.trace.get⟩)
       remaining first queried sourceOwner agreement paid lines onGrid cached supplied prepared
 
@@ -870,7 +868,7 @@ theorem lastReturn_finishOwner
     (prepared : DetourSpine elimination clearances grid reference remaining first queried sourceOwner agreement
       paid lines onGrid cached supplied) →
     (lastReturn elimination clearances grid reference remaining first queried sourceOwner agreement
-      paid lines onGrid cached supplied prepared).2.2.1 =
+      paid lines onGrid cached supplied prepared).returned =
       finishOwner elimination clearances grid reference remaining first queried sourceOwner agreement
         paid lines onGrid cached supplied prepared := by
   intro remaining
@@ -913,11 +911,11 @@ theorem lastReturn_winding
       (Parallel.box site parameter quarter finish.parameter regular)) →
     let returned := lastReturn elimination clearances grid reference remaining first queried sourceOwner agreement
       paid lines onGrid cached supplied prepared
-    chainRaw (Paths.polynomial parameter) returned.1.val returned.2.2.2.vertices =
+    chainRaw (Paths.polynomial parameter) returned.last returned.trace.vertices =
       windingPotential (Paths.polynomial parameter) (Parallel.box site parameter quarter finish.parameter regular)
         (Transport.Spatial.coordinate site parameter 2 quarter positive finish.parameter) -
       windingPotential (Paths.polynomial parameter) (Parallel.box site parameter quarter finish.parameter regular)
-        returned.1.val := by
+        returned.last := by
   intro remaining
   induction remaining with
   | nil =>

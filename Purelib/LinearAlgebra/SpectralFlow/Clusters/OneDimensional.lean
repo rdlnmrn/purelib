@@ -1,7 +1,7 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.TrackedEventZero
-import Purelib.LinearAlgebra.Matrix.Determinant.Rows
+import Purelib.LinearAlgebra.Matrix.Determinant.Laplace
 import Purelib.Approximation.Gaussian.Coherent.Additive
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
 import Purelib.Polynomial.Approximation.CoherentEvaluation
@@ -25,12 +25,11 @@ open Purelib.Polynomial.Approximation.Evaluation
 open Purelib.Polynomial.Approximation.CoherentEvaluation
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
-open Purelib.Riemann.RootContinuation.CoherentRoot (CertifiedName)
 open Purelib.RootIsolation
 
 /-- A one-dimensional determinant reads the only original matrix entry. -/
-theorem determinant_one (matrix : SquareMatrix Canonical 1) : scalarDeterminant 1 matrix = matrix 0 0 := by
-  rw [scalarDeterminant_clearFirstRow matrix (fun column => Fin.elim0 column), scalarDeterminant, mul_one]
+theorem determinant_one (matrix : SquareMatrix Canonical 1) : scalarDeterminant 1 matrix = matrix 0 0 :=
+  scalarDeterminant_one matrix
 
 /-- The actual one-dimensional characteristic determinant is the spectral value minus the original entry. -/
 theorem characteristic_one (piece : RawPiece 1) (spectral parameter : Canonical) :

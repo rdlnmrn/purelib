@@ -2,7 +2,7 @@ module
 
 public import Purelib.Polynomial.Dense.Roots.Word.Selection.Coordinates
 public import Purelib.Polynomial.Recurrence.Boundary.Hermite.Selected
-public import Purelib.Polynomial.Recurrence.Mode.Hermite.Solution
+import Purelib.Polynomial.Recurrence.Mode.Hermite.Solution
 
 /-!
 # The original selected boundary inside the complete source basis

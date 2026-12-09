@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Rational.Polygon.Vertical.Chart.Square.Green
-public import Purelib.Geometry.Rational.Polygon.Vertical.Chart.Square.Side.Occurrences
+import Purelib.Geometry.Rational.Polygon.Vertical.Chart.Square.Side.Occurrences
 public import Purelib.Geometry.Rational.Polygon.Vertical.Chart.Square.PeriodBoundary
 public import Purelib.Geometry.Plane.Metric.Curvature.Constant
 import Purelib.Geometry.Rational.Polygon.Vertical.Chart.Square.Side.Tagged
@@ -297,7 +297,7 @@ private def curvatureTagOfAdmission (surface : triangles.Surface) (cell : Square
         (values.curvature.gaussian, values.data.form.determinant)
     let normal := BarycentricSquare.normalizer source
     let determinant := signedArea (triangles.faces[cell.1.val]'cell.1.isLt) * (1 / (normal * normal * normal))
-    (weighted.1 * determinant) * grid.density weighted.2
+    (weighted.1 * determinant) * grid.densityFast weighted.2
   else curvatureTag surface cell original grid tag
 
 /-- The numeric differential gives the original Gaussian coefficient at the same original physical point. -/
@@ -318,7 +318,7 @@ private theorem curvatureTagOfAdmission_eq (surface : triangles.Surface) (cell :
     cases constant with
     | some known =>
       dsimp only [curvatureTag]
-      rw [known.property original physical admitted, ← connection.determinant_eq,
+      rw [grid.densityFast_eq, known.property original physical admitted, ← connection.determinant_eq,
         connection.determinant_eval physical admitted.1]
     | none =>
       let values := Curvature.Values.ofExpressions connection physical admitted
@@ -326,7 +326,7 @@ private theorem curvatureTagOfAdmission_eq (surface : triangles.Surface) (cell :
       have exactDeterminant : values.data.form.determinant = metric.determinant.eval (environment physical) := by
         rw [values.data.form_eq, ← connection.determinant_eq, connection.determinant_eval physical admitted.1]
       dsimp only [curvatureTag]
-      rw [exactGaussian, exactDeterminant]
+      rw [grid.densityFast_eq, exactGaussian, exactDeterminant]
   · rfl
 
 /-- Reading the identically zero source gives zero on any retained mesh. -/

@@ -48,6 +48,14 @@ abbrev EdgeVector := Data.Vector
 
 end PrimitiveEdgeRibbon
 
+section
+
+variable
+  {polynomial numerator leftCoefficient rightCoefficient : Polynomial}
+  {leftBox rightBox : Geometry.Rational.Box} {clearance : RegionClearance polynomial leftBox}
+  (bounds : PrimitiveOverlapBounds clearance numerator) {left : Model polynomial leftBox}
+  {right : Model polynomial rightBox}
+
 set_option genInjectivity false in
 open Purelib.Geometry.Rational in
 open Purelib.Integration.Path in
@@ -56,14 +64,11 @@ open Purelib.Integration.Path.Dyadic in
 
 The original edge control and unit partition index cached affine points and both trace rows, with exact readbacks to
 their mathematical values. -/
-structure PrimitiveEdgeRibbon {polynomial numerator leftCoefficient rightCoefficient : Polynomial}
-    {leftBox rightBox : Geometry.Rational.Box} {clearance : RegionClearance polynomial leftBox}
-    (bounds : PrimitiveOverlapBounds clearance numerator) {left : Model polynomial leftBox} {right : Model polynomial
-      rightBox}
+structure PrimitiveEdgeRibbon
     {start finish : Gaussian} (edge : EdgeTransition left right start finish)
     (leftPrimitive : DensePrimitive leftCoefficient leftBox) (rightPrimitive : DensePrimitive rightCoefficient rightBox)
-    (anchor : PrimitiveEdgeAnchor edge leftPrimitive.value rightPrimitive.value) {count : Nat} (partition :
-      UnitPartition count)
+    (anchor : PrimitiveEdgeAnchor edge leftPrimitive.value rightPrimitive.value) {count : Nat}
+    (partition : UnitPartition count)
     extends PrimitiveEdgeControl bounds edge leftPrimitive rightPrimitive anchor where
   /-- The cached affine sample points in original partition order. -/
   points : PrimitiveEdgeRibbon.EdgeVector Gaussian (count + 1)
@@ -74,6 +79,8 @@ structure PrimitiveEdgeRibbon {polynomial numerator leftCoefficient rightCoeffic
     anchor.alignedValue (points vertex)
   /-- The right trace reads the original primitive model at each cached point. -/ right_eq : ∀ vertex, trace.right
     vertex = leftPrimitive.value.eval (points vertex)
+
+end
 
 constructive_injectivity PrimitiveEdgeRibbon
 
@@ -171,6 +178,26 @@ end PrimitiveEdgeRibbon
 namespace PrimitiveEdgeRibbon
 
 set_option genInjectivity false in
+/-- Defining equations, sign bounds, and target payment laws for a primitive ribbon tolerance allocation. -/
+structure PrimitiveRibbonAccuracyLaws {polynomial numerator : Polynomial} {leftBox : Geometry.Rational.Box}
+    {clearance : RegionClearance polynomial leftBox} (bounds : PrimitiveOverlapBounds clearance numerator)
+    (start finish : Gaussian) (target slope denominator tolerance : Coordinate) : Prop where
+  /-- The slope is exactly twice the numerator/inverse bound product times endpoint distance squared. -/
+  slope_eq : slope = 2 * (bounds.numeratorUpper * bounds.inverseUpper) * normSq (finish - start)
+  /-- The retained slope is nonnegative. -/
+  slope_nonnegative : 0 ≤ slope
+  /-- The denominator is exactly eight times four slopes plus one. -/
+  denominator_eq : denominator = 8 * (4 * slope + 1)
+  /-- The retained allocation denominator is strictly positive. -/
+  denominator_positive : 0 < denominator
+  /-- The retained tolerance is strictly positive. -/
+  positive : 0 < tolerance
+  /-- The retained tolerance is at most one. -/
+  le_one : tolerance ≤ 1
+  /-- The denominator times tolerance is paid by the original target. -/
+  paid : denominator * tolerance ≤ target
+
+set_option genInjectivity false in
 /-- A positive tolerance paying the original edge-ribbon target.
 
 The retained slope, denominator and edge request keep the original primitive bounds and endpoints, with explicit
@@ -179,19 +206,16 @@ structure PrimitiveRibbonAccuracy {polynomial numerator : Polynomial} {leftBox r
     {clearance : RegionClearance polynomial leftBox} (bounds : PrimitiveOverlapBounds clearance numerator)
     (left : Model polynomial leftBox) (right : Model polynomial rightBox)
     (start finish : Gaussian) (target : Coordinate) where
-  /-- The retained original primitive increment slope. -/ slope : Coordinate
-  /-- The slope is exactly twice the numerator/inverse bound product times endpoint distance squared. -/ slope_eq :
-    slope = 2 * (bounds.numeratorUpper * bounds.inverseUpper) * normSq (finish - start)
-  /-- The retained slope is nonnegative. -/ slope_nonnegative : 0 ≤ slope
-  /-- The positive denominator used to allocate the original ribbon tolerance. -/ denominator : Coordinate
-  /-- The denominator is exactly eight times four slopes plus one. -/ denominator_eq : denominator = 8 * (4 * slope + 1)
-  /-- The retained allocation denominator is strictly positive. -/ denominator_positive : 0 < denominator
-  /-- The retained positive edge tolerance. -/ tolerance : Coordinate
-  /-- The retained tolerance is strictly positive. -/ positive : 0 < tolerance
-  /-- The retained tolerance is at most one. -/ le_one : tolerance ≤ 1
-  /-- The denominator times tolerance is paid by the original target. -/ paid : denominator * tolerance ≤ target
-  /-- The original endpoint-indexed edge accuracy request at this tolerance. -/ edgeRequest : PrimitiveEdgeAccuracy
-    bounds left right start finish tolerance
+  /-- The retained original primitive increment slope. -/
+  slope : Coordinate
+  /-- The positive denominator used to allocate the original ribbon tolerance. -/
+  denominator : Coordinate
+  /-- The retained positive edge tolerance. -/
+  tolerance : Coordinate
+  /-- The defining equations, positivity bounds, unit cap, and payment law for this allocation. -/
+  laws : PrimitiveRibbonAccuracyLaws bounds start finish target slope denominator tolerance
+  /-- The original endpoint-indexed edge accuracy request at this tolerance. -/
+  edgeRequest : PrimitiveEdgeAccuracy bounds left right start finish tolerance
 
 constructive_injectivity PrimitiveRibbonAccuracy
 
@@ -204,6 +228,41 @@ variable {polynomial numerator : Polynomial} {leftBox rightBox :
     {clearance : RegionClearance polynomial leftBox} {bounds : PrimitiveOverlapBounds clearance numerator}
     {left : Model polynomial leftBox} {right : Model polynomial rightBox} {start finish : Gaussian} {target :
       Coordinate}
+
+/-- The slope is exactly twice the numerator/inverse bound product times endpoint distance squared. -/
+theorem slope_eq (request : PrimitiveRibbonAccuracy bounds left right start finish target) :
+    request.slope = 2 * (bounds.numeratorUpper * bounds.inverseUpper) * normSq (finish - start) :=
+  request.laws.slope_eq
+
+/-- The retained slope is nonnegative. -/
+theorem slope_nonnegative (request : PrimitiveRibbonAccuracy bounds left right start finish target) :
+    0 ≤ request.slope :=
+  request.laws.slope_nonnegative
+
+/-- The denominator is exactly eight times four slopes plus one. -/
+theorem denominator_eq (request : PrimitiveRibbonAccuracy bounds left right start finish target) :
+    request.denominator = 8 * (4 * request.slope + 1) :=
+  request.laws.denominator_eq
+
+/-- The retained allocation denominator is strictly positive. -/
+theorem denominator_positive (request : PrimitiveRibbonAccuracy bounds left right start finish target) :
+    0 < request.denominator :=
+  request.laws.denominator_positive
+
+/-- The retained tolerance is strictly positive. -/
+theorem positive (request : PrimitiveRibbonAccuracy bounds left right start finish target) :
+    0 < request.tolerance :=
+  request.laws.positive
+
+/-- The retained tolerance is at most one. -/
+theorem le_one (request : PrimitiveRibbonAccuracy bounds left right start finish target) :
+    request.tolerance ≤ 1 :=
+  request.laws.le_one
+
+/-- The denominator times tolerance is paid by the original target. -/
+theorem paid (request : PrimitiveRibbonAccuracy bounds left right start finish target) :
+    request.denominator * request.tolerance ≤ target :=
+  request.laws.paid
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
@@ -232,18 +291,20 @@ def build (bounds : PrimitiveOverlapBounds clearance numerator)
     rw [Fraction.Field.mul_comm]
     exact Fraction.Field.div_mul_cancel_of_ne _ _ totalPositive.ne'
   { slope := slope
-    slope_eq := rfl
-    slope_nonnegative := slopeNonnegative
     denominator := denominator
-    denominator_eq := rfl
-    denominator_positive := denominatorPositive
     tolerance := tolerance
-    positive := positive
-    le_one := (Field.div_le_iff_pos totalPositive).2 (by
-      rw [Fraction.Field.one_mul]
-      exact le_add_of_nonneg_left denominatorPositive.le)
-    paid := (Arithmetic.mul_le_mul_of_nonneg_right_direct
-      (le_add_of_nonneg_right targetPositive.le) positive.le).trans_eq cancel
+    laws := by
+      exact
+        { slope_eq := rfl
+          slope_nonnegative := slopeNonnegative
+          denominator_eq := rfl
+          denominator_positive := denominatorPositive
+          positive := positive
+          le_one := (Field.div_le_iff_pos totalPositive).2 (by
+            rw [Fraction.Field.one_mul]
+            exact le_add_of_nonneg_left denominatorPositive.le)
+          paid := (Arithmetic.mul_le_mul_of_nonneg_right_direct
+            (le_add_of_nonneg_right targetPositive.le) positive.le).trans_eq cancel }
     edgeRequest := PrimitiveEdgeAccuracy.build bounds left right start finish tolerance positive }
 
 open Purelib.Data.Rat in

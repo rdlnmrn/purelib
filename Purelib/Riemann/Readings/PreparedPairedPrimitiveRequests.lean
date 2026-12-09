@@ -27,7 +27,6 @@ import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Integration.PreparedModelAccuracy
 import Mathlib.Order.Basic
@@ -106,16 +105,25 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {source :
   Differential genus}
 
 open Purelib.Curves.Hyperelliptic in
+set_option genInjectivity false in
 /-- A shared paired request with both original primitive error densities paid.
 
 The same model index indexes separate first and recast second comparisons, while the original parent, upper accuracy and
 target remain explicit. -/
-@[expose] def PaidPrimitivePair (parent : CenteredEdge curve source) (other : Differential genus)
-    (count : Nat) (upper target : Coordinate) :=
-  (shared : PairedRequest parent other upper) × (index : Nat) ×
-  (first : PrimitiveComparison shared.first count index) ×
-    { second : PrimitiveComparison shared.second count index //
-      first.errorDensity ≤ target ∧ second.errorDensity ≤ target }
+structure PaidPrimitivePair (parent : CenteredEdge curve source) (other : Differential genus)
+    (count : Nat) (upper target : Coordinate) where
+  /-- The shared paired request retaining both original differentials and upper accuracy. -/
+  shared : PairedRequest parent other upper
+  /-- The common polynomial model index shared by both primitive comparisons. -/
+  index : Nat
+  /-- The primitive comparison for the first differential at the shared index. -/
+  first : PrimitiveComparison shared.first count index
+  /-- The primitive comparison for the recast second differential at the shared index. -/
+  second : PrimitiveComparison shared.second count index
+  /-- The first primitive error density meets the target. -/
+  firstPaid : first.errorDensity ≤ target
+  /-- The second primitive error density meets the target. -/
+  secondPaid : second.errorDensity ≤ target
 
 open Purelib.Approximation.Rational in
 open Purelib.Curves.Hyperelliptic in

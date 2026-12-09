@@ -104,21 +104,22 @@ theorem get_distance_uniform_le
               ((dyadicEdges firstDepth firstLeft firstRight)[firstIndex.val]'firstIndex.isLt).left.parameter) +
               accuracy) := by
   have firstFloor : rootLower (cap := cap) ≤
-      (first.get firstIndex).1.1.prepared.apart.certificate.lowerSq := by
+      (first.get firstIndex).prepared.regular.prepared.apart.certificate.lowerSq := by
     rewrite [firstCanonical]
     exact get_lower_bound _ _ _ _ _ _ _ _ _ _ _ _ _
   have lastFloor : rootLower (cap := cap) ≤
-      (last.get lastIndex).1.1.prepared.apart.certificate.lowerSq := by
+      (last.get lastIndex).prepared.regular.prepared.apart.certificate.lowerSq := by
     rewrite [lastCanonical]
     exact get_lower_bound _ _ _ _ _ _ _ _ _ _ _ _ _
-  have samplerBound : (Name.Sampling.approximation (first.get firstIndex).1.1.certificate.value.name).centerBound ≤
-      rootCeiling bounds := by
+  have samplerBound :
+      (Name.Sampling.approximation (first.get firstIndex).prepared.regular.certificate.value.name).centerBound ≤
+        rootCeiling bounds := by
     rewrite [firstCanonical]
     have bounded := get_samplerBound differential cap base nonzero unitBound collarBound actual
       firstDepth firstLeft firstRight firstTarget firstPositive firstIndex
     exact bounded.trans_eq (by unfold rootCeiling; rewrite [bounds.numeratorUpper_eq]; rfl)
   have separation := cached.separation_le nonzero unitBound degreeBound bounds actual _ _
-    (first.get firstIndex).2.1 (last.get lastIndex).2.1 firstFloor lastFloor samplerBound accuracy positive.le
+    (first.get firstIndex).cached (last.get lastIndex).cached firstFloor lastFloor samplerBound accuracy positive.le
   have estimate := distance_le bounds nonzero pairs first last firstIndex lastIndex accuracy positive
   exact estimate.trans ((Arithmetic.add_le_add_direct
     (Fraction.Order.Basic.le_refl _) (Arithmetic.mul_le_mul_of_nonneg_left_direct

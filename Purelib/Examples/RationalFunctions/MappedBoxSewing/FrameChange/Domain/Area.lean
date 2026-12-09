@@ -197,16 +197,23 @@ private theorem sourceAdmission (cell : Fin 2) (point : Canonical) (inside : box
     (actual : RationalMap.Differential (expressions.get cell) ⟨point.re, point.im⟩
       (mapAdmission cell point inside)) : (pullbacks.get cell).source.Admitted ⟨point.re, point.im⟩ :=
   (pullbacks.get cell).source_admitted actual (targetAdmission cell point inside actual)
-/-- Exact numeric cache tuples retain the original map and both genuine metric/connection/curvature chains.
+set_option genInjectivity false in
+/-- Exact numeric cache structures retain the original map and both genuine metric/connection/curvature chains.
+
 The supplied original box membership and map admission fix the actual
 source point. Both complete curvature chains and the original third
 readings keep that same map cache and genuine metric admissions as indices.
 -/
-private def Values (cell : Fin 2) (point : Canonical) (inside : box.Contains point) :=
-  (actual : RationalMap.Differential (expressions.get cell) ⟨point.re, point.im⟩ (mapAdmission cell point inside)) ×
-    Metric.Curvature.Values connectionExpressions actual.image (targetAdmission cell point inside actual) ×
-    Metric.Curvature.Values (sourceConnections.get cell) ⟨point.re, point.im⟩
-      (sourceAdmission cell point inside actual) × (thirds.get cell).Values actual
+private structure Values (cell : Fin 2) (point : Canonical) (inside : box.Contains point) where
+  /-- The retained numeric chart differential at the source point. -/
+  actual : RationalMap.Differential (expressions.get cell) ⟨point.re, point.im⟩ (mapAdmission cell point inside)
+  /-- The retained target curvature chain at the mapped image point. -/
+  target : Metric.Curvature.Values connectionExpressions actual.image (targetAdmission cell point inside actual)
+  /-- The retained source curvature chain at the source point. -/
+  source : Metric.Curvature.Values (sourceConnections.get cell) ⟨point.re, point.im⟩
+    (sourceAdmission cell point inside actual)
+  /-- The retained ordered third-derivative values of the chart at the source point. -/
+  third : (thirds.get cell).Values actual
 /-- Construct each actual numeric stage once from its retained original symbolic bank and same map cache.
 The source/image point readings share the original numeric map object.
 Target/source curvature values and ordered third readings are constructed
@@ -233,25 +240,25 @@ private theorem sourceMeaning (cell : Fin 2) : Family.Integrates (boundaries cel
     (Family.reciprocalCurlScale MappedBoxSewing.data) (areaPrograms.get cell) :=
   Scaled.Sources.integrates_source curvatureSources (fun index => pullbacks.get index)
     (fun index => thirds.get index) mapAdmission
-    (fun index point inside => (values index point inside).1)
-    (fun index point inside => (values index point inside).2.2.2)
-    (fun index point inside => targetAdmission index point inside (values index point inside).1)
-    (fun index point inside => (values index point inside).2.1)
+    (fun index point inside => (values index point inside).actual)
+    (fun index point inside => (values index point inside).third)
+    (fun index point inside => targetAdmission index point inside (values index point inside).actual)
+    (fun index point inside => (values index point inside).target)
     (sourcePartials := fun index => sourcePartials.get index)
     (sourceConnections := fun index => sourceConnections.get index)
     (sourceCurvatures := fun index => sourceCurvatures.get index)
     (sourceFactors := fun index => (sourceFactors index).factorization)
     (fun index => sourceScaleds.get index)
-    (fun index point inside => sourceAdmission index point inside (values index point inside).1)
-    (fun index point inside => (values index point inside).2.2.1)
+    (fun index point inside => sourceAdmission index point inside (values index point inside).actual)
+    (fun index point inside => (values index point inside).source)
     (fun index point inside => metricFactor.density_defined _
-      (targetAdmission index point inside (values index point inside).1))
+      (targetAdmission index point inside (values index point inside).actual))
     source_density_defined
     (fun index point inside => metricFactor.density_positive _
-      (targetAdmission index point inside (values index point inside).1))
+      (targetAdmission index point inside (values index point inside).actual))
     source_density_positive (fun _ => 1) (fun _ => by decide)
     (fun index point inside => by
-      rewrite [Purelib.Data.Rat.Fraction.Field.one_mul, (values index point inside).1.factor_original]
+      rewrite [Purelib.Data.Rat.Fraction.Field.one_mul, (values index point inside).actual.factor_original]
       exact determinant_positive index point inside) cell
 /-- The same original closed box admits its actual common source origin. -/
 private theorem origin_inside : box.Contains (0 : Canonical) := by decide
@@ -263,7 +270,7 @@ private def originDensities : VectorData Rational 2 := vectorOfFn fun cell =>
   (sourceDensities.get cell).eval (Point.environment (⟨0, 0⟩ : Point Rational))
 /-- Read actual Gaussian curvature and its supplied retained area-density reading without constructing either cache. -/
 private def reading (cell : Fin 2) (actual : Values cell 0 origin_inside) (density : Rational) : Rational :=
-  actual.2.2.1.curvature.gaussian * density
+  actual.source.curvature.gaussian * density
 /-- Read each source curvature-area coefficient from those same original numeric and scalar caches. -/
 private def sourceReading (cell : Fin 2) : Rational :=
   reading cell (originValues.get cell) (originDensities.get cell)
@@ -273,29 +280,29 @@ private theorem source_reading_original (cell : Fin 2) : sourceReading cell =
   have densityOriginal : originDensities.get cell = (sourceDensities.get cell).eval
       (Point.environment (⟨0, 0⟩ : Point Rational)) := vectorOfFn_apply _ cell
   calc
-    _ = (originValues.get cell).2.2.1.curvature.gaussian * (sourceDensities.get cell).eval
+    _ = (originValues.get cell).source.curvature.gaussian * (sourceDensities.get cell).eval
         (Point.environment (⟨0, 0⟩ : Point Rational)) :=
-      congrArg (fun density => (originValues.get cell).2.2.1.curvature.gaussian * density) densityOriginal
-    _ = _ := ((sourceScaleds.get cell).curvature_eval (originValues.get cell).2.2.1.curvature).symm
+      congrArg (fun density => (originValues.get cell).source.curvature.gaussian * density) densityOriginal
+    _ = _ := ((sourceScaleds.get cell).curvature_eval (originValues.get cell).source.curvature).symm
 /-- The genuine source reading is the target curvature-area reading times the same original chart Jacobian. -/
 private theorem source_reading_pulled (cell : Fin 2) : sourceReading cell =
     (expressions.get cell).determinant.eval (Point.environment (⟨0, 0⟩ : Point Rational)) *
       scaled.curvatureCoefficient.eval (Point.environment ((maps.get cell).eval ⟨0, 0⟩)) := by
   rewrite [source_reading_original]
-  have orientation : 0 < (1 : Rational) * (originValues.get cell).1.factor := by
-    rewrite [Purelib.Data.Rat.Fraction.Field.one_mul, (originValues.get cell).1.factor_original]
+  have orientation : 0 < (1 : Rational) * (originValues.get cell).actual.factor := by
+    rewrite [Purelib.Data.Rat.Fraction.Field.one_mul, (originValues.get cell).actual.factor_original]
     exact determinant_positive cell 0 origin_inside
-  have actual := Scaled.curvature_pullback_of_positive (originValues.get cell).1 (pullbacks.get cell)
-    (thirds.get cell) (originValues.get cell).2.2.2
-    (originValues.get cell).2.1.differential (originValues.get cell).2.2.1.differential
+  have actual := Scaled.curvature_pullback_of_positive (originValues.get cell).actual (pullbacks.get cell)
+    (thirds.get cell) (originValues.get cell).third
+    (originValues.get cell).target.differential (originValues.get cell).source.differential
     scaled (sourceScaleds.get cell)
-    (metricFactor.density_defined _ (targetAdmission cell 0 origin_inside (originValues.get cell).1))
+    (metricFactor.density_defined _ (targetAdmission cell 0 origin_inside (originValues.get cell).actual))
     (source_density_defined cell 0 origin_inside)
-    (metricFactor.density_positive _ (targetAdmission cell 0 origin_inside (originValues.get cell).1))
+    (metricFactor.density_positive _ (targetAdmission cell 0 origin_inside (originValues.get cell).actual))
     (source_density_positive cell 0 origin_inside)
-    (originValues.get cell).2.1.curvature (originValues.get cell).2.2.1.curvature 1 (by decide) orientation
-  rewrite [Purelib.Data.Rat.Fraction.Field.one_mul, (originValues.get cell).1.factor_original,
-    (originValues.get cell).1.image_eq] at actual
+    (originValues.get cell).target.curvature (originValues.get cell).source.curvature 1 (by decide) orientation
+  rewrite [Purelib.Data.Rat.Fraction.Field.one_mul, (originValues.get cell).actual.factor_original,
+    (originValues.get cell).actual.image_eq] at actual
   exact actual
 /-- The original source origin has each actual chart's independently retained horizontal shift as its image. -/
 private theorem origin_image (cell : Fin 2) : ((maps.get cell).eval ⟨0, 0⟩).x = shift cell := by
@@ -330,23 +337,30 @@ private theorem boundaryMapAdmission (cell : Fin 2) (side : Fin 4) (time : Ratio
     (lower : 0 ≤ time) (upper : time ≤ 1) :
     (expressions.get cell).Admitted ((sourcePreparations.get side).chartPoint time) :=
   mapAdmission cell _ (boundaryInside side time lower upper)
+set_option genInjectivity false in
 /-- Exact light boundary caches retain the original map and both actual connection chains.
+
 The source and target metric points, connections and differentiated
 connections keep their original owners. The same target parameter map and
 frame are retained once; curvature and third derivatives are not computed
 for this boundary operation.
 -/
-private def BoundaryValues (cell : Fin 2) (side : Fin 4) (time : Rational)
-    (lower : 0 ≤ time) (upper : time ≤ 1) :=
-  (actual : RationalMap.Differential (expressions.get cell) ((sourcePreparations.get side).chartPoint time)
-    (boundaryMapAdmission cell side time lower upper)) ×
-  (target : Metric.Connection.Values connectionExpressions actual.image
-    (targetAdmission cell _ (boundaryInside side time lower upper) actual)) ×
-  Metric.Connection.Values (sourceConnections.get cell) ((sourcePreparations.get side).chartPoint time)
-    (sourceAdmission cell _ (boundaryInside side time lower upper) actual) ×
-  (parameterMap : { parameterMap : Pair.ParameterMap Rational target.data.form.determinant 1 //
-    parameterMap.factor = metricDensity.eval (Point.environment actual.image) }) ×
-  Metric.Gram.Frame target.data.form parameterMap.val (⟨1, 0⟩ : Point Rational)
+private structure BoundaryValues (cell : Fin 2) (side : Fin 4) (time : Rational)
+    (lower : 0 ≤ time) (upper : time ≤ 1) where
+  /-- The retained numeric chart differential at the boundary preparation point. -/
+  actual : RationalMap.Differential (expressions.get cell) ((sourcePreparations.get side).chartPoint time)
+    (boundaryMapAdmission cell side time lower upper)
+  /-- The retained target connection chain at the mapped image point. -/
+  target : Metric.Connection.Values connectionExpressions actual.image
+    (targetAdmission cell _ (boundaryInside side time lower upper) actual)
+  /-- The retained source connection chain at the boundary preparation point. -/
+  source : Metric.Connection.Values (sourceConnections.get cell) ((sourcePreparations.get side).chartPoint time)
+    (sourceAdmission cell _ (boundaryInside side time lower upper) actual)
+  /-- The retained target parameter map certified against the metric density. -/
+  parameterMap : { parameterMap : Pair.ParameterMap Rational target.data.form.determinant 1 //
+    parameterMap.factor = metricDensity.eval (Point.environment actual.image) }
+  /-- The retained Gram frame built from that target form and parameter map. -/
+  frame : Metric.Gram.Frame target.data.form parameterMap.val (⟨1, 0⟩ : Point Rational)
 /-- Construct each light boundary stage once while preserving the same nominal source and image owners. -/
 private def boundaryValues (cell : Fin 2) (side : Fin 4) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) : BoundaryValues cell side time lower upper :=
@@ -377,16 +391,16 @@ private theorem boundary_point (cell : Fin 2) (side : Fin 4) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
     (⟨(((curves.get cell).get side).point time).re,
       (((curves.get cell).get side).point time).im⟩ : Point Rational) =
-        (boundaryValues cell side time lower upper).1.image := by
+        (boundaryValues cell side time lower upper).actual.image := by
   rewrite [side_point cell side time lower upper,
-    (boundaryValues cell side time lower upper).1.image_eq, source_point]
+    (boundaryValues cell side time lower upper).actual.image_eq, source_point]
   rfl
 /-- The genuine quotient composition rule identifies the physical tangent through the same retained Jacobian. -/
 private theorem boundary_tangent (cell : Fin 2) (side : Fin 4) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
     (⟨(((differentials.get cell).get side).tangent time).re,
       (((differentials.get cell).get side).tangent time).im⟩ : Point Rational) =
-      Point.Vector.transform (boundaryValues cell side time lower upper).1.jacobian
+      Point.Vector.transform (boundaryValues cell side time lower upper).actual.jacobian
         ((sourcePreparations.get side).chartTangent time) := by
   have outerDomain : (maps.get cell).Defined ((parameterMaps.get side).eval ⟨time, 0⟩) := by
     rewrite [parameter_value]
@@ -397,7 +411,7 @@ private theorem boundary_tangent (cell : Fin 2) (side : Fin 4) (time : Rational)
     (expressions.get cell) (sourceExpressions.get side) ((sideExpressions.get cell).get side)
     time (parameter_defined side time) outerDomain
   rewrite [RationalCurve.Differential.cast_tangent, parameter_value] at actual
-  rewrite [(boundaryValues cell side time lower upper).1.jacobian_eq, source_point]
+  rewrite [(boundaryValues cell side time lower upper).actual.jacobian_eq, source_point]
   exact actual
 /-- The genuine chart-coordinate identities make the same original correction contraction zero. -/
 private theorem boundary_correction (cell : Fin 2) (side : Fin 4) (time : Rational)
@@ -408,9 +422,9 @@ private theorem boundary_correction (cell : Fin 2) (side : Fin 4) (time : Ration
   have forms (direction : Fin 2) : ((boundaryChanges.get cell).forms.get direction).eval
       (Point.environment ((sourcePreparations.get side).chartPoint time)) = 0 :=
     ((boundary_correction_identity cell direction).eval _ (RationalFunction.defined_constant _ _)
-      ((boundaryChanges.get cell).forms_defined_of_map actual.1
-        (metricFactor.density_defined _ (targetAdmission cell _ (boundaryInside side time lower upper) actual.1))
-        actual.2.2.2.1.val actual.2.2.2.1.property actual.2.2.2.2 direction)).symm.trans
+      ((boundaryChanges.get cell).forms_defined_of_map actual.actual
+        (metricFactor.density_defined _ (targetAdmission cell _ (boundaryInside side time lower upper) actual.actual))
+        actual.parameterMap.val actual.parameterMap.property actual.frame direction)).symm.trans
       (RationalFunction.eval_constant _ _)
   dsimp only [RationalForm.value]
   rewrite [forms 0, forms 1]
@@ -419,8 +433,8 @@ private theorem boundary_correction (cell : Fin 2) (side : Fin 4) (time : Ration
 private theorem boundary_target_coefficient (cell : Fin 2) (side : Fin 4) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
     RationalForm.coefficient scaled.forms ((curves.get cell).get side) ((differentials.get cell).get side) time =
-      ⟨1 * RationalForm.value scaled.forms (boundaryValues cell side time lower upper).1.image
-        (Point.Vector.transform (boundaryValues cell side time lower upper).1.jacobian
+      ⟨1 * RationalForm.value scaled.forms (boundaryValues cell side time lower upper).actual.image
+        (Point.Vector.transform (boundaryValues cell side time lower upper).actual.jacobian
           ((sourcePreparations.get side).chartTangent time)), 0⟩ := by
   dsimp only [RationalForm.coefficient]
   rewrite [boundary_point cell side time lower upper, boundary_tangent cell side time lower upper,
@@ -433,19 +447,19 @@ private theorem boundary_source_coefficient (cell : Fin 2) (side : Fin 4) (time 
       ⟨RationalForm.value (sourceScaleds.get cell).forms ((sourcePreparations.get side).chartPoint time)
         ((sourcePreparations.get side).chartTangent time), 0⟩ := by
   let actual := boundaryValues cell side time lower upper
-  have orientation : 0 < (1 : Rational) * actual.1.factor := by
-    rewrite [Fraction.Field.one_mul, actual.1.factor_original]
+  have orientation : 0 < (1 : Rational) * actual.actual.factor := by
+    rewrite [Fraction.Field.one_mul, actual.actual.factor_original]
     exact determinant_positive cell _ (boundaryInside side time lower upper)
   have law := Scaled.FrameChange.forms_pullback_value_of_maps
-    (mapData := actual.1) (pullback := pullbacks.get cell)
-    (targetDifferential := actual.2.1.differential) (sourceDifferential := actual.2.2.1.differential)
-    (parameterMap := actual.2.2.2.1.val) (mapFactor := actual.2.2.2.1.property) (frame := actual.2.2.2.2)
+    (mapData := actual.actual) (pullback := pullbacks.get cell)
+    (targetDifferential := actual.target.differential) (sourceDifferential := actual.source.differential)
+    (parameterMap := actual.parameterMap.val) (mapFactor := actual.parameterMap.property) (frame := actual.frame)
     (targetScaled := scaled) (sourceScaled := sourceScaleds.get cell) (change := boundaryChanges.get cell)
     (targetDefined := metricFactor.density_defined _
-      (targetAdmission cell _ (boundaryInside side time lower upper) actual.1))
+      (targetAdmission cell _ (boundaryInside side time lower upper) actual.actual))
     (sourceDefined := source_density_defined cell _ (boundaryInside side time lower upper))
     (targetPositive := metricFactor.density_positive _
-      (targetAdmission cell _ (boundaryInside side time lower upper) actual.1))
+      (targetAdmission cell _ (boundaryInside side time lower upper) actual.actual))
     (sourcePositive := source_density_positive cell _ (boundaryInside side time lower upper))
     1 (by decide) orientation ((sourcePreparations.get side).chartTangent time)
   rewrite [boundary_target_coefficient cell side time lower upper, law,
@@ -493,31 +507,31 @@ private def boundaryBanks : DependentVector BoundaryAddition := .ofFn fun cell =
     (localChanges := fun _ => boundaryChanges.get cell) (orientation := fun _ => 1)
     (orientationSquare := fun _ => by decide)
     source_defined (boundaryMapAdmission cell)
-    (fun side time lower upper => (boundaryValues cell side time lower upper).1)
+    (fun side time lower upper => (boundaryValues cell side time lower upper).actual)
     (fun side time lower upper => targetAdmission cell _ (boundaryInside side time lower upper)
-      (boundaryValues cell side time lower upper).1)
-    (fun side time lower upper => (boundaryValues cell side time lower upper).2.1.data)
-    (fun side time lower upper => (boundaryValues cell side time lower upper).2.1.retained)
-    (fun side time lower upper => (boundaryValues cell side time lower upper).2.1.connection)
-    (fun side time lower upper => (boundaryValues cell side time lower upper).2.1.differential)
+      (boundaryValues cell side time lower upper).actual)
+    (fun side time lower upper => (boundaryValues cell side time lower upper).target.data)
+    (fun side time lower upper => (boundaryValues cell side time lower upper).target.retained)
+    (fun side time lower upper => (boundaryValues cell side time lower upper).target.connection)
+    (fun side time lower upper => (boundaryValues cell side time lower upper).target.differential)
     (fun side time lower upper => sourceAdmission cell _ (boundaryInside side time lower upper)
-      (boundaryValues cell side time lower upper).1)
-    (fun side time lower upper => (boundaryValues cell side time lower upper).2.2.1.data)
-    (fun side time lower upper => (boundaryValues cell side time lower upper).2.2.1.retained)
-    (fun side time lower upper => (boundaryValues cell side time lower upper).2.2.1.connection)
-    (fun side time lower upper => (boundaryValues cell side time lower upper).2.2.1.differential)
-    (fun side time lower upper => (boundaryValues cell side time lower upper).2.2.2.1.val)
-    (fun side time lower upper => (boundaryValues cell side time lower upper).2.2.2.1.property)
-    (fun side time lower upper => (boundaryValues cell side time lower upper).2.2.2.2)
+      (boundaryValues cell side time lower upper).actual)
+    (fun side time lower upper => (boundaryValues cell side time lower upper).source.data)
+    (fun side time lower upper => (boundaryValues cell side time lower upper).source.retained)
+    (fun side time lower upper => (boundaryValues cell side time lower upper).source.connection)
+    (fun side time lower upper => (boundaryValues cell side time lower upper).source.differential)
+    (fun side time lower upper => (boundaryValues cell side time lower upper).parameterMap.val)
+    (fun side time lower upper => (boundaryValues cell side time lower upper).parameterMap.property)
+    (fun side time lower upper => (boundaryValues cell side time lower upper).frame)
     (fun side time lower upper => metricFactor.density_defined _ (targetAdmission cell _
-      (boundaryInside side time lower upper) (boundaryValues cell side time lower upper).1))
+      (boundaryInside side time lower upper) (boundaryValues cell side time lower upper).actual))
     (fun side time lower upper => source_density_defined cell _ (boundaryInside side time lower upper))
     (fun side time lower upper => metricFactor.density_positive _ (targetAdmission cell _
-      (boundaryInside side time lower upper) (boundaryValues cell side time lower upper).1))
+      (boundaryInside side time lower upper) (boundaryValues cell side time lower upper).actual))
     (fun side time lower upper => source_density_positive cell _ (boundaryInside side time lower upper))
     (fun side time lower upper => by
       rewrite [Fraction.Field.one_mul,
-        (boundaryValues cell side time lower upper).1.factor_original]
+        (boundaryValues cell side time lower upper).actual.factor_original]
       exact determinant_positive cell _ (boundaryInside side time lower upper))
     (fun side => RationalForm.coefficient scaled.forms ((curves.get cell).get side)
       ((differentials.get cell).get side)) (boundary_target_coefficient cell) [0, 1, 2, 3]

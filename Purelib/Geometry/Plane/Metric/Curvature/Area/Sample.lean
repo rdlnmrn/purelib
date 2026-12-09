@@ -33,6 +33,24 @@ variable {metric : Field} {partials : Field.Expressions metric}
     (expressions : Connection.Expressions metric partials)
 
 set_option genInjectivity false in
+/-- Physical box together with its retained lower-corner point, coordinate content weight and mesh span caches. -/
+structure BoxCorner where
+  /-- The same original physical box. -/
+  box : Box
+  /-- The actual retained original sample point. -/
+  point : Point Rational
+  /-- The retained point is the lower corner of the same original physical box. -/
+  point_eq : point.x = box.xLower ∧ point.y = box.yLower
+  /-- The retained coordinate-area weight of the same physical box. -/
+  weight : Rational
+  /-- The saved physical weight is the original box content. -/
+  weight_eq : weight = Box.Content.boxContent box
+  /-- The retained physical mesh span. -/
+  span : Rational
+  /-- The saved span is the sum of the same original box side lengths. -/
+  span_eq : span = box.widthX + box.widthY
+
+set_option genInjectivity false in
 /-- Original physical, numeric and scalar caches for one admitted lower-corner area observation.
 
 The structure keeps the actual box and point, the same admitted original metric
@@ -40,16 +58,12 @@ chain, its actual bracket stage and bracket, and three separately retained
 scalar readings. Every equation concerns those original supplied objects.
 -/
 structure Sample where
-  /-- The same original physical box. -/
-  box : Box
-  /-- The actual retained original sample point. -/
-  point : Point Rational
-  /-- The retained point is the lower corner of the same original physical box. -/
-  point_original : point.x = box.xLower ∧ point.y = box.yLower
+  /-- The original physical box, its lower corner, coordinate weight and mesh span caches. -/
+  corner : BoxCorner
   /-- The retained point has the genuine admission of its same original metric. -/
-  admitted : metric.Admitted point
+  admitted : metric.Admitted corner.point
   /-- The same complete original numeric curvature chain. -/
-  values : Values expressions point admitted
+  values : Values expressions corner.point admitted
   /-- The actual finite stage of the retained original root bracket. -/
   stage : Nat
   /-- The same original bracket indexed by its exact numeric metric and retained stage. -/
@@ -57,19 +71,59 @@ structure Sample where
   /-- The supplied signed curvature-area scalar cache. -/
   signed : Rational
   /-- The signed scalar cache comes from the exact original curvature and root bracket. -/
-  signed_original : signed = reading values bracket
-  /-- The retained coordinate-area weight of the same physical box. -/
-  weight : Rational
-  /-- The saved physical weight is the original box content. -/
-  weight_original : weight = Box.Content.boxContent box
-  /-- The retained physical mesh span. -/
-  span : Rational
-  /-- The saved span is the sum of the same original box side lengths. -/
-  span_original : span = box.widthX + box.widthY
+  signed_eq : signed = reading values bracket
+
+set_option genInjectivity false in
+/-- One retained child area sample paired with its exact cut-box identity. -/
+structure Sample.ChildEntry (box : Box) where
+  /-- The retained child area sample. -/
+  sample : Sample expressions
+  /-- The child sample's box matches its cut. -/
+  box_eq : sample.corner.box = box
+
+set_option genInjectivity false in
+/-- One horizontal pair of child area samples for a fixed vertical half of a box split. -/
+structure Sample.ChildRow (leftBox rightBox : Box) where
+  /-- Left child sample and cut-box identity. -/
+  left : Sample.ChildEntry expressions leftBox
+  /-- Right child sample and cut-box identity. -/
+  right : Sample.ChildEntry expressions rightBox
 
 namespace Sample
 
 variable {expressions}
+
+/-- The same original physical box. -/
+abbrev box (sample : Sample expressions) : Box := sample.corner.box
+
+/-- The actual retained original sample point. -/
+abbrev point (sample : Sample expressions) : Point Rational := sample.corner.point
+
+/-- The retained point is the lower corner of the same original physical box. -/
+theorem point_original (sample : Sample expressions) :
+    sample.point.x = sample.box.xLower ∧ sample.point.y = sample.box.yLower :=
+  sample.corner.point_eq
+
+/-- The signed scalar cache comes from the exact original curvature and root bracket. -/
+theorem signed_original (sample : Sample expressions) :
+    sample.signed = reading sample.values sample.bracket :=
+  sample.signed_eq
+
+/-- The retained coordinate-area weight of the same physical box. -/
+abbrev weight (sample : Sample expressions) : Rational := sample.corner.weight
+
+/-- The saved physical weight is the original box content. -/
+theorem weight_original (sample : Sample expressions) :
+    sample.weight = Box.Content.boxContent sample.box :=
+  sample.corner.weight_eq
+
+/-- The retained physical mesh span. -/
+abbrev span (sample : Sample expressions) : Rational := sample.corner.span
+
+/-- The saved span is the sum of the same original box side lengths. -/
+theorem span_original (sample : Sample expressions) :
+    sample.span = sample.box.widthX + sample.box.widthY :=
+  sample.corner.span_eq
 
 /-- The actual retained point belongs to the same original physical box. -/
 theorem point_contains (sample : Sample expressions) :
@@ -124,8 +178,8 @@ theorem vertical_displacement_sq_le (sample : Sample expressions) (point : Point
     (signed weight span : Rational) (signed_original : signed = reading values bracket)
     (weight_original : weight = Box.Content.boxContent box) (span_original : span = box.widthX + box.widthY) :
     Sample expressions :=
-  ⟨box, point, point_original, admitted, values, stage, bracket,
-    signed, signed_original, weight, weight_original, span, span_original⟩
+  ⟨⟨box, point, point_original, weight, weight_original, span, span_original⟩,
+    admitted, values, stage, bracket, signed, signed_original⟩
 
 /-- Every supplied physical, numeric and scalar cache is retained by the adopting constructor. -/
 theorem ofCaches_original (box : Box) (point : Point Rational)
@@ -227,22 +281,10 @@ provenance is an index; metric comparisons are derived separately.
 structure Children (parent : Sample expressions) where
   /-- The exact retained original physical cut and child-box cache. -/
   cuts : Rectangle.Partition.PreparedBoxPartitions.Children parent.box
-  /-- Bottom-left child sample. -/
-  lowerLeft : Sample expressions
-  /-- Bottom-right child sample. -/
-  lowerRight : Sample expressions
-  /-- Top-left child sample. -/
-  upperLeft : Sample expressions
-  /-- Top-right child sample. -/
-  upperRight : Sample expressions
-  /-- Bottom-left child box matches its cut. -/
-  lowerLeft_original : lowerLeft.box = cuts.get false false
-  /-- Bottom-right child box matches its cut. -/
-  lowerRight_original : lowerRight.box = cuts.get true false
-  /-- Top-left child box matches its cut. -/
-  upperLeft_original : upperLeft.box = cuts.get false true
-  /-- Top-right child box matches its cut. -/
-  upperRight_original : upperRight.box = cuts.get true true
+  /-- Bottom row (bottom-left and bottom-right) child samples. -/
+  bottom : ChildRow expressions (cuts.get false false) (cuts.get true false)
+  /-- Top row (top-left and top-right) child samples. -/
+  top : ChildRow expressions (cuts.get false true) (cuts.get true true)
 
 namespace Children
 
@@ -252,20 +294,20 @@ open Purelib.Geometry.Rectangle.Partition
 @[expose] def get {parent : Sample expressions} (saved : Children parent) (xHigh yHigh : Bool) :
     Sample expressions :=
   match yHigh, xHigh with
-  | false, false => saved.lowerLeft
-  | false, true => saved.lowerRight
-  | true, false => saved.upperLeft
-  | true, true => saved.upperRight
+  | false, false => saved.bottom.left.sample
+  | false, true => saved.bottom.right.sample
+  | true, false => saved.top.left.sample
+  | true, true => saved.top.right.sample
 
 /-- The actual selected child sample has the same original physical child box. -/
 theorem box_original {parent : Sample expressions} (saved : Children parent) (xHigh yHigh : Bool) :
     (saved.get xHigh yHigh).box = PreparedBoxPartitions.child parent.box xHigh yHigh := by
   have original : (saved.get xHigh yHigh).box = saved.cuts.get xHigh yHigh := by
     cases xHigh <;> cases yHigh
-    · exact saved.lowerLeft_original
-    · exact saved.upperLeft_original
-    · exact saved.lowerRight_original
-    · exact saved.upperRight_original
+    · exact saved.bottom.left.box_eq
+    · exact saved.top.left.box_eq
+    · exact saved.bottom.right.box_eq
+    · exact saved.top.right.box_eq
   exact original.trans (saved.cuts.get_original xHigh yHigh)
 
 /-- Adopt all four supplied child samples with their exact original physical child equations. -/
@@ -275,8 +317,8 @@ theorem box_original {parent : Sample expressions} (saved : Children parent) (xH
     (lowerRight_original : lowerRight.box = cuts.get true false)
     (upperLeft_original : upperLeft.box = cuts.get false true)
     (upperRight_original : upperRight.box = cuts.get true true) : Children parent :=
-  ⟨cuts, lowerLeft, lowerRight, upperLeft, upperRight, lowerLeft_original, lowerRight_original,
-    upperLeft_original, upperRight_original⟩
+  ⟨cuts, ⟨⟨lowerLeft, lowerLeft_original⟩, ⟨lowerRight, lowerRight_original⟩⟩,
+    ⟨⟨upperLeft, upperLeft_original⟩, ⟨upperRight, upperRight_original⟩⟩⟩
 
 /-- Construct the actual four child samples, retaining the parent's point and complete numeric chain in the first child.
 

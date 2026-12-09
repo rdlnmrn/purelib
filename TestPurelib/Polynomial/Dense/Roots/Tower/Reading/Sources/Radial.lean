@@ -52,8 +52,8 @@ private theorem fixed_values : fixed.coefficientInverse = 1 / 2 ∧ fixed.invers
       fixed.radial.cap = 1 / Cast.fromInt 224 := by decide +kernel
 
 /-- Source scheduling keeps the same actual cached inverse and norm. -/
-private theorem source_caches : fixed.sources.coefficientInverse = fixed.coefficientInverse ∧
-    fixed.sources.inverseNorm = fixed.inverseNorm := ⟨fixed.sources_inverse_eq, fixed.sources_norm_eq⟩
+private theorem source_caches : fixed.sources.scaling.coefficientInverse = fixed.coefficientInverse ∧
+    fixed.sources.scaling.inverseNorm = fixed.inverseNorm := ⟨fixed.sources_inverse_eq, fixed.sources_norm_eq⟩
 
 /-- The radial cap is the active original source demand and its scheduled initial tolerance. -/
 private theorem source_cap_active : fixed.sources.targets = [fixed.radial.cap] ∧
@@ -86,13 +86,13 @@ private def residual : Rational := Norm.Basic.normSq (source.eval candidate)
 
 /-- The same source payment certifies a nonzero displacement through its actual retained inverse norm. -/
 private theorem actual_correction : 0 < residual ∧ candidate ≠ readRoot ∧
-    Norm.Basic.normSq (candidate - readRoot) = residual * fixed.sources.inverseNorm := by decide +kernel
+    Norm.Basic.normSq (candidate - readRoot) = residual * fixed.sources.scaling.inverseNorm := by decide +kernel
 
 /-- The later candidate pays the same already prepared original source schedule. -/
 private theorem source_paid : residual ≤ fixed.sources.schedule.val.initial := by decide +kernel
 
 /-- The same exact-index radial request transfers the original inside collar through the nonzero correction. -/
-private theorem corrected_inside : Norm.Basic.normSq readRoot ≤ fixed.originalRadial.ceiling := by
+private theorem corrected_inside : Norm.Basic.normSq readRoot ≤ fixed.originalRadial.collar.ceiling := by
   have capPaid : residual ≤ fixed.radial.cap := by decide +kernel
   exact fixed.originalRadial.inside candidate readRoot (residual := residual)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)

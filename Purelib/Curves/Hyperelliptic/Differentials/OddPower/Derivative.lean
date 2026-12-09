@@ -2,9 +2,8 @@ module
 
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic
 import Purelib.Algebra.Quadratic.Pair.Polynomial
-public import Purelib.Approximation.Gaussian.Name.Coherent.Power.Square
 public import Purelib.Polynomial.Dense.Gaussian.GCD
-public import Purelib.Data.Rat.Fraction.Cast
+import Purelib.Data.Rat.Fraction.Cast
 public import Purelib.Data.Gaussian.Field
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Derivative
@@ -35,11 +34,6 @@ open Purelib
 open Purelib.Algebra.Quadratic (Pair)
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Expression)
 open Purelib.Polynomial
-open Purelib.Approximation.Gaussian
-open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Approximation.Gaussian.Name.Basic (Named)
-open Purelib.Approximation.Gaussian.Name.Coherent
-open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Gaussian
@@ -101,6 +95,32 @@ theorem exponentCoefficient_eq_intCast (primitive : OddPowerDifferential radican
     rfl
 
 set_option genInjectivity false in
+/-- Polynomial-derivative and Leibniz differential specification laws for an odd-power derivative. -/
+structure SpecificationLaws (polynomial : CoefficientPolynomial)
+    (primitive : OddPowerDifferential polynomial)
+    (numeratorDerivative polynomialDerivative numerator : CoefficientPolynomial)
+    (differential first last : OddPowerDifferential polynomial) : Prop where
+  /-- The cache is the complete original Gaussian dense derivative construction. -/
+  numeratorDerivative_eq : numeratorDerivative = GCD.derivative primitive.numerator
+  /-- The curve derivative cache retains its complete original construction. -/
+  polynomialDerivative_eq : polynomialDerivative = GCD.derivative polynomial
+  /-- The numerator uses those same retained caches and the original odd exponent coefficient. -/
+  numerator_eq : numerator = (numeratorDerivative * polynomial).scale 2 -
+    (primitive.numerator * polynomialDerivative).scale (exponentCoefficient primitive)
+  /-- The derivative specification retains the original scale divided by two and one additional denominator pair. -/
+  differential_eq : differential =
+    OddPowerDifferential.ofCoefficients polynomial numerator (primitive.denominatorPairs + 1)
+      (primitive.scale / 2)
+  /-- The first term consumes the identical cached numerator derivative. -/
+  first_eq : first =
+    OddPowerDifferential.ofCoefficients polynomial numeratorDerivative primitive.denominatorPairs
+      primitive.scale
+  /-- The second term retains the original primitive numerator, curve derivative cache and exponent coefficient. -/
+  last_eq : last =
+    OddPowerDifferential.ofCoefficients polynomial (primitive.numerator * polynomialDerivative)
+      (primitive.denominatorPairs + 1) (primitive.scale * exponentCoefficient primitive / 2)
+
+set_option genInjectivity false in
 /-- Cached spatial derivative data for one original odd-power function and its exact defining curve polynomial.
 
 The original primitive, scale, numerator and exponent remain indices.
@@ -110,39 +130,64 @@ caches, the cleared numerator and all three differential specifications.
 structure Specification (polynomial : CoefficientPolynomial) (primitive : OddPowerDifferential polynomial) where
   /-- The original numerator derivative, computed once. -/
   numeratorDerivative : CoefficientPolynomial
-  /-- The cache is the complete original Gaussian dense derivative construction. -/
-  numeratorDerivative_eq : numeratorDerivative = GCD.derivative primitive.numerator
   /-- The original curve polynomial derivative, computed once. -/
   polynomialDerivative : CoefficientPolynomial
-  /-- The curve derivative cache retains its complete original construction. -/
-  polynomialDerivative_eq : polynomialDerivative = GCD.derivative polynomial
   /-- The actual cleared numerator combining both original retained derivative caches. -/
   numerator : CoefficientPolynomial
-  /-- The numerator uses those same retained caches and the original odd exponent coefficient. -/
-  numerator_eq : numerator = (numeratorDerivative * polynomial).scale 2 -
-    (primitive.numerator * polynomialDerivative).scale (exponentCoefficient primitive)
   /-- The independent spatial-derivative odd-power differential specification. -/
   differential : OddPowerDifferential polynomial
-  /-- The derivative specification retains the original scale divided by two and one additional denominator pair. -/
-  differential_eq : differential =
-    OddPowerDifferential.ofCoefficients polynomial numerator (primitive.denominatorPairs + 1) (primitive.scale / 2)
   /-- The first original Leibniz term, with numerator derivative and the unchanged primitive exponent and scale. -/
   first : OddPowerDifferential polynomial
-  /-- The first term consumes the identical cached numerator derivative. -/
-  first_eq : first =
-    OddPowerDifferential.ofCoefficients polynomial numeratorDerivative primitive.denominatorPairs primitive.scale
   /-- The second original Leibniz term, subtracted from the first. -/
   last : OddPowerDifferential polynomial
-  /-- The second term retains the original primitive numerator, curve derivative cache and exponent coefficient. -/
-  last_eq : last =
-    OddPowerDifferential.ofCoefficients polynomial (primitive.numerator * polynomialDerivative)
-      (primitive.denominatorPairs + 1) (primitive.scale * exponentCoefficient primitive / 2)
+  /-- Polynomial-derivative and Leibniz differential specification laws. -/
+  laws : SpecificationLaws polynomial primitive numeratorDerivative polynomialDerivative numerator
+    differential first last
 
 constructive_injectivity Specification
 
 namespace Specification
 
 variable {polynomial : CoefficientPolynomial} {primitive : OddPowerDifferential polynomial}
+
+/-- The cache is the complete original Gaussian dense derivative construction. -/
+theorem numeratorDerivative_eq (specification : Specification polynomial primitive) :
+    specification.numeratorDerivative = GCD.derivative primitive.numerator :=
+  specification.laws.numeratorDerivative_eq
+
+/-- The curve derivative cache retains its complete original construction. -/
+theorem polynomialDerivative_eq (specification : Specification polynomial primitive) :
+    specification.polynomialDerivative = GCD.derivative polynomial :=
+  specification.laws.polynomialDerivative_eq
+
+/-- The numerator uses those same retained caches and the original odd exponent coefficient. -/
+theorem numerator_eq (specification : Specification polynomial primitive) :
+    specification.numerator = (specification.numeratorDerivative * polynomial).scale 2 -
+      (primitive.numerator * specification.polynomialDerivative).scale
+        (exponentCoefficient primitive) :=
+  specification.laws.numerator_eq
+
+/-- The derivative specification retains the original scale divided by two and one additional denominator pair. -/
+theorem differential_eq (specification : Specification polynomial primitive) :
+    specification.differential =
+      OddPowerDifferential.ofCoefficients polynomial specification.numerator
+        (primitive.denominatorPairs + 1) (primitive.scale / 2) :=
+  specification.laws.differential_eq
+
+/-- The first term consumes the identical cached numerator derivative. -/
+theorem first_eq (specification : Specification polynomial primitive) :
+    specification.first =
+      OddPowerDifferential.ofCoefficients polynomial specification.numeratorDerivative
+        primitive.denominatorPairs primitive.scale :=
+  specification.laws.first_eq
+
+/-- The second term retains the original primitive numerator, curve derivative cache and exponent coefficient. -/
+theorem last_eq (specification : Specification polynomial primitive) :
+    specification.last =
+      OddPowerDifferential.ofCoefficients polynomial
+        (primitive.numerator * specification.polynomialDerivative)
+        (primitive.denominatorPairs + 1) (primitive.scale * exponentCoefficient primitive / 2) :=
+  specification.laws.last_eq
 
 /-- Compute both original polynomial derivatives once and retain their complete cleared and Leibniz specifications. -/
 @[expose] def build (polynomial : CoefficientPolynomial) (primitive : OddPowerDifferential polynomial)
@@ -160,17 +205,18 @@ variable {polynomial : CoefficientPolynomial} {primitive : OddPowerDifferential 
     OddPowerDifferential.ofCoefficients polynomial (primitive.numerator * polynomialDerivative)
       (primitive.denominatorPairs + 1) (primitive.scale * exponentCoefficient primitive / 2)
   { numeratorDerivative := numeratorDerivative
-    numeratorDerivative_eq := rfl
     polynomialDerivative := polynomialDerivative
-    polynomialDerivative_eq := polynomialDerivative_eq
     numerator := numerator
-    numerator_eq := rfl
     differential := differential
-    differential_eq := rfl
     first := first
-    first_eq := rfl
     last := last
-    last_eq := rfl }
+    laws :=
+      { numeratorDerivative_eq := rfl
+        polynomialDerivative_eq := polynomialDerivative_eq
+        numerator_eq := rfl
+        differential_eq := rfl
+        first_eq := rfl
+        last_eq := rfl } }
 
 /-- A supplied original derivative cache yields the complete default derivative specification.
 
@@ -302,117 +348,8 @@ theorem coefficient_derivative_equal (specification : Specification polynomial p
     rewrite [denominator point, imaginary point] at comparison
     exact cancelDouble _ _ _ _ comparison
 
-/-- The independently constructed spatial-derivative evaluator agrees with the retained two Leibniz terms.
-
-The original point and complete sheet channel, apartness certificate and
-square comparison are retained. The existing source reciprocal and finite
-power comparisons derive this operational agreement from the internally
-computed coefficient identity.
--/
-def agrees (specification : Specification polynomial primitive) (point : Canonical)
-    (sheet : CoherentNamed) (apart : Named.Apart sheet.name)
-    (square : NamedEquivalent (sheet.mul sheet).name (Coherence.exact (polynomial.eval point)).name) :
-    NamedEquivalent (specification.differential.value point sheet apart).name
-      (CoherentNamed.add (specification.first.value point sheet apart)
-        (CoherentNamed.neg (specification.last.value point sheet apart))).name := by
-  let reciprocal := (Coherence.exact 1).div sheet apart
-  have result := Power.reciprocalPower_coefficient_difference sheet reciprocal apart rfl (polynomial.eval point)
-    (specification.first.scale * specification.first.numerator.eval point)
-    (specification.last.scale * specification.last.numerator.eval point) square primitive.denominatorExponent
-  unfold OddPowerDifferential.value
-  rewrite [specification.differential_exponent, specification.first_exponent, specification.last_exponent,
-    specification.coefficient_eq point]
-  exact result
-
-set_option genInjectivity false in
-/-- Materialized primitive, spatial derivative and Leibniz channels on the exact same original prepared sheet.
-
-The specification, original point, complete sheet and apartness remain
-indices. Every cache is the complete original evaluator construction;
-the retained comparison relates the two actual differential process trees.
--/
-structure Values (specification : Specification polynomial primitive) (point : Canonical)
-    (sheet : CoherentNamed) (apart : Named.Apart sheet.name) where
-  /-- The actual original primitive-function evaluator, retained once. -/
-  primitiveValue : CoherentNamed
-  /-- The primitive cache is its complete original numerator, scale, exponent and sheet evaluator. -/
-  primitiveValue_eq : primitiveValue = primitive.value point sheet apart
-  /-- The actual independent spatial-derivative evaluator. -/
-  derivative : CoherentNamed
-  /-- The derivative cache is the exact evaluator of the independently computed derivative specification. -/
-  derivative_eq : derivative = specification.differential.value point sheet apart
-  /-- The actual first original Leibniz evaluator on that identical sheet. -/
-  first : CoherentNamed
-  /-- The first cache is its complete original evaluator construction. -/
-  first_eq : first = specification.first.value point sheet apart
-  /-- The actual second original Leibniz evaluator, to be subtracted. -/
-  last : CoherentNamed
-  /-- The second cache preserves its complete original evaluator construction. -/
-  last_eq : last = specification.last.value point sheet apart
-  /-- The actual signed difference of those identical cached Leibniz terms. -/
-  difference : CoherentNamed
-  /-- The difference uses both retained actual term caches. -/
-  difference_eq : difference = CoherentNamed.add first (CoherentNamed.neg last)
-  /-- The retained operational comparison of the actual independent derivative with the actual Leibniz difference. -/
-  agreement : NamedEquivalent derivative.name difference.name
-
-constructive_injectivity Values
-
-namespace Values
-
-/-- Construct the original primitive, derivative and Leibniz channels from the same original square law.
-
-A supplied primitive evaluator and its exact original factory equality are
-retained literally. Without them the original primitive value is computed
-once; the derivative, both Leibniz terms, signed difference and operational
-agreement always use the same shared original construction.
--/
-@[expose] def build (specification : Specification polynomial primitive) (point : Canonical)
-    (sheet : CoherentNamed) (apart : Named.Apart sheet.name)
-    (square : NamedEquivalent (sheet.mul sheet).name (Coherence.exact (polynomial.eval point)).name)
-    (primitiveValue : CoherentNamed := primitive.value point sheet apart)
-    (primitiveValue_eq : primitiveValue = primitive.value point sheet apart := by rfl) :
-    Values specification point sheet apart :=
-  let derivative := specification.differential.value point sheet apart
-  let first := specification.first.value point sheet apart
-  let last := specification.last.value point sheet apart
-  let difference := CoherentNamed.add first (CoherentNamed.neg last)
-  { primitiveValue := primitiveValue
-    primitiveValue_eq := primitiveValue_eq
-    derivative := derivative
-    derivative_eq := rfl
-    first := first
-    first_eq := rfl
-    last := last
-    last_eq := rfl
-    difference := difference
-    difference_eq := rfl
-    agreement := specification.agrees point sheet apart square }
-
-/-- A supplied original evaluator cache preserves the complete default derivative-values record.
-
-Equality elimination retains every evaluator, its factory certificate and
-the actual derivative-to-Leibniz comparison, beyond their scalar readings.
--/
-theorem build_eq_default (specification : Specification polynomial primitive) (point : Canonical)
-    (sheet : CoherentNamed) (apart : Named.Apart sheet.name)
-    (square : NamedEquivalent (sheet.mul sheet).name (Coherence.exact (polynomial.eval point)).name)
-    (primitiveValue : CoherentNamed) (primitiveValue_eq : primitiveValue = primitive.value point sheet apart) :
-    build specification point sheet apart square primitiveValue primitiveValue_eq =
-      build specification point sheet apart square := by
-  cases primitiveValue_eq
-  rfl
-
-/-- The complete supplied original primitive evaluator is the identical stored primitive cache. -/
-theorem build_primitiveValue (specification : Specification polynomial primitive) (point : Canonical)
-    (sheet : CoherentNamed) (apart : Named.Apart sheet.name)
-    (square : NamedEquivalent (sheet.mul sheet).name (Coherence.exact (polynomial.eval point)).name)
-    (primitiveValue : CoherentNamed) (primitiveValue_eq : primitiveValue = primitive.value point sheet apart) :
-    (build specification point sheet apart square primitiveValue primitiveValue_eq).primitiveValue = primitiveValue :=
-  (rfl)
-
-end Values
-
 end Specification
 
 end Purelib.Curves.Hyperelliptic.Differentials.OddPower.Derivative
+
+end

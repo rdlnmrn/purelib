@@ -1,12 +1,13 @@
 module
 
 public import Purelib.Geometry.Triangles.ClippedTriangle.Planar.ContainedBoundaryArea
-public import Purelib.Geometry.Triangles.ClippedTriangle.Planar.ContainedFlux
+import Purelib.Geometry.Triangles.ClippedTriangle.Planar.ContainedFlux
 import Purelib.Algebra.Group.Basic
 import Purelib.Data.List.Filter
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Permutation
 import Purelib.Tactic.QuotientFreeOmega
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Side banks of a contained original triangle
 
@@ -25,7 +26,7 @@ open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.BoxRefinement.IncidenceBoundary
 open Purelib.Geometry.Triangles.Crossing (side)
 open Purelib.Geometry.Triangles.Crossing.Chain (point)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 /-- The original boundary and exposed occurrences, in their original combined order. -/

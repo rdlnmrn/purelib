@@ -53,10 +53,8 @@ abbrev State (program : Program operations) := (request : Request) × Prepared p
 /-- Two preparations of the same original request contain the same deterministic original cache and scalar readings. -/
 theorem Prepared.unique {program : Program operations} {request : Request}
     (first last : Prepared program request) : first = last := by
-  rcases first with ⟨index, selected, ordered, cache, cached, radius, radiusEq, nonnegative, accurate,
-    allowance, bounded⟩
-  rcases last with ⟨other, otherSelected, otherOrdered, otherCache, otherCached, otherRadius, otherRadiusEq,
-    otherNonnegative, otherAccurate, otherAllowance, otherBounded⟩
+  rcases first with ⟨index, cache, radius, ⟨selected, _, cached, radiusEq, _, _, _, _⟩⟩
+  rcases last with ⟨other, otherCache, otherRadius, ⟨otherSelected, _, otherCached, otherRadiusEq, _, _, _, _⟩⟩
   cases selected
   cases otherSelected
   cases cached
@@ -75,20 +73,22 @@ radius are adopted directly without running the stage producer.
     (prepared : Prepared program request) (target : Rational) (positive : 0 < target)
     (fine : prepared.radiusSq < target) : Prepared program ⟨prepared.index, target, positive⟩ where
   index := prepared.index
-  index_eq := (Rational.Geometric.Search.firstQuarterBelow_eq_current program.errorScale prepared.index target
-    (prepared.radiusSq_eq ▸ fine)).symm
-  index_ge := Nat.le_refl _
   cache := prepared.cache
-  cache_eq := prepared.cache_eq
   radiusSq := prepared.radiusSq
-  radiusSq_eq := prepared.radiusSq_eq
-  radiusSq_nonnegative := prepared.radiusSq_nonnegative
-  radiusSq_accurate := fine
-  allowance_accurate := by
-    have actual := program.modelAllowance_le prepared.index
-    rewrite [← prepared.cache_eq, ← prepared.radiusSq_eq] at actual
-    exact actual.trans_lt fine
-  center_bounded := prepared.center_bounded
+  laws := by
+    exact
+      { index_eq := (Rational.Geometric.Search.firstQuarterBelow_eq_current program.errorScale prepared.index target
+          (prepared.radiusSq_eq ▸ fine)).symm
+        index_ge := Nat.le_refl _
+        cache_eq := prepared.cache_eq
+        radiusSq_eq := prepared.radiusSq_eq
+        radiusSq_nonnegative := prepared.radiusSq_nonnegative
+        radiusSq_accurate := fine
+        allowance_accurate := by
+          have actual := program.modelAllowance_le prepared.index
+          rewrite [← prepared.cache_eq, ← prepared.radiusSq_eq] at actual
+          exact actual.trans_lt fine
+        center_bounded := prepared.center_bounded }
 
 /-- Retargeting adopts the complete original model/sample/allowance cache. -/
 theorem Prepared.retarget_cache {program : Program operations} {request : Request}
@@ -108,35 +108,37 @@ cached sample/allowance remain in every retained preparation.
   witness state := ⟨state.2.cache.sample, by
     rewrite [state.2.cache_eq]
     exact program.approximation.sample_possible state.2.index⟩
-  possible_inside := by
-    intro state value possible
-    rcases possible with ⟨later, order, same⟩
-    cases same
-    exact state.2.contains_later order
   refine state target positive :=
     let request : Request := ⟨state.2.index, target, positive⟩
     if fine : state.2.radiusSq < target then ⟨request, state.2.retarget target positive fine⟩
     else ⟨request, program.prepare request⟩
-  refine_persists := by
-    intro state target positive value possible
-    dsimp only at possible
-    by_cases fine : state.2.radiusSq < target
-    · rewrite [dite_eq_left fine] at possible
-      exact possible
-    · rewrite [dite_eq_right fine] at possible
-      exact program.approximation.possible_persists
-        (program.prepare ⟨state.2.index, target, positive⟩).index_ge possible
-  accurate := by
-    intro state target positive
-    dsimp only
-    by_cases fine : state.2.radiusSq < target
-    · rewrite [dite_eq_left fine]
-      exact fine
-    · rewrite [dite_eq_right fine]
-      exact (program.prepare ⟨state.2.index, target, positive⟩).radiusSq_accurate
   centerBound := program.centerBound
-  centerBound_nonneg := program.centerBound_nonneg
-  center_bounded state := state.2.center_bounded
+  laws := by
+    exact
+      { possible_inside := by
+          intro state value possible
+          rcases possible with ⟨later, order, same⟩
+          cases same
+          exact state.2.contains_later order
+        refine_persists := by
+          intro state target positive value possible
+          dsimp only at possible
+          by_cases fine : state.2.radiusSq < target
+          · rewrite [dite_eq_left fine] at possible
+            exact possible
+          · rewrite [dite_eq_right fine] at possible
+            exact program.approximation.possible_persists
+              (program.prepare ⟨state.2.index, target, positive⟩).index_ge possible
+        accurate := by
+          intro state target positive
+          dsimp only
+          by_cases fine : state.2.radiusSq < target
+          · rewrite [dite_eq_left fine]
+            exact fine
+          · rewrite [dite_eq_right fine]
+            exact (program.prepare ⟨state.2.index, target, positive⟩).radiusSq_accurate
+        centerBound_nonneg := program.centerBound_nonneg
+        center_bounded := fun state => state.2.center_bounded }
 
 /-- The process ball reads the same supplied original cached sample and radius. -/
 theorem process_ball (program : Program operations) (state : State program) :

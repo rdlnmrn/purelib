@@ -190,42 +190,61 @@ theorem correction_bound {firstRight lastRight firstError lastError : Gaussian}
     ((Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct (add_le_add pair changing) (by decide)).trans_eq (by
       ring1))
 
+set_option genInjectivity false in
+/-- Cached area sums, endpoint correction and corrected area difference for a boundary ribbon. -/
+structure RibbonAreas where
+  /-- The cached sum of the original left edge areas. -/
+  leftArea : Gaussian
+  /-- The cached sum of the original right edge areas. -/
+  rightArea : Gaussian
+  /-- The cached difference of the terminal and initial right-error areas. -/
+  endpointCorrection : Gaussian
+  /-- The cached area difference after subtracting the endpoint correction. -/
+  difference : Gaussian
+
 open Purelib in
 open Purelib.Algebra in
+set_option genInjectivity false in
+/-- Defining pointwise-error, edge-correction and area-total equations for `Ribbon`. -/
+structure RibbonLaws {count : Nat}
+    (left right errors : BoundaryRibbon.Vector Gaussian (count + 1))
+    (corrections : BoundaryRibbon.Vector Gaussian count)
+    (areas : RibbonAreas) : Prop where
+  /-- Each retained error equals its original left vertex minus its right vertex. -/
+  errors_eq : ∀ vertex, errors vertex = left vertex - right vertex
+  /-- Each retained correction equals the exact formula for its right edge and endpoint errors. -/
+  corrections_eq : ∀ edge, corrections edge =
+    correction (right edge.castSucc) (right edge.succ) (errors edge.castSucc) (errors edge.succ)
+  /-- The left area cache equals the original left edge sum. -/
+  leftArea_eq : areas.leftArea =
+    FiniteSum.Fin.sumFin (fun edge : Fin count => area (left edge.castSucc) (left edge.succ))
+  /-- The right area cache equals the original right edge sum. -/
+  rightArea_eq : areas.rightArea =
+    FiniteSum.Fin.sumFin (fun edge : Fin count => area (right edge.castSucc) (right edge.succ))
+  /-- The endpoint correction equals its exact original endpoint formula. -/
+  endpointCorrection_eq : areas.endpointCorrection =
+    area (right (Fin.last count)) (errors (Fin.last count)) - area (right 0) (errors 0)
+  /-- The difference equals left area minus right area minus endpoint correction. -/
+  difference_eq : areas.difference = areas.leftArea - areas.rightArea - areas.endpointCorrection
+
 set_option genInjectivity false in
 /-- Two retained Gaussian vertex vectors with cached pointwise errors, edge corrections and area difference.
 
 Every cache has an exact defining equality. The difference subtracts the retained endpoint correction from the two
 original area totals. -/
 structure Ribbon (count : Nat) where
-  /-- The original left vertex vector. -/ left : BoundaryRibbon.Vector
-    Gaussian (count + 1)
-  /-- The original right vertex vector. -/ right : BoundaryRibbon.Vector
-    Gaussian (count + 1)
-  /-- The retained pointwise left-minus-right error vector. -/ errors : BoundaryRibbon.Vector
-    Gaussian (count + 1)
-  /-- Each retained error equals its original left vertex minus its right vertex. -/ errors_eq : ∀ vertex, errors vertex
-    = left vertex - right vertex
-  /-- The retained edge correction vector. -/ corrections : BoundaryRibbon.Vector
-    Gaussian count
-  /-- Each retained correction equals the exact formula for its right edge and endpoint errors. -/ corrections_eq : ∀
-    edge, corrections edge = correction (right edge.castSucc) (right edge.succ)
-    (errors edge.castSucc) (errors edge.succ)
-  /-- The cached sum of the original left edge areas. -/ leftArea : Gaussian
-  /-- The left area cache equals the original left edge sum. -/ leftArea_eq : leftArea = FiniteSum.Fin.sumFin (fun edge
-    : Fin count => area (left edge.castSucc) (left edge.succ))
-  /-- The cached sum of the original right edge areas. -/ rightArea : Gaussian
-  /-- The right area cache equals the original right edge sum. -/ rightArea_eq : rightArea = FiniteSum.Fin.sumFin (fun
-    edge : Fin count => area (right edge.castSucc) (right edge.succ))
-  /-- The cached difference of the terminal and initial right-error areas. -/ endpointCorrection :
-    Gaussian
-  /-- The endpoint correction equals its exact original endpoint formula. -/ endpointCorrection_eq : endpointCorrection
-    = area (right (Fin.last count)) (errors (Fin.last count)) -
-    area (right 0) (errors 0)
-  /-- The cached area difference after subtracting the endpoint correction. -/ difference :
-    Gaussian
-  /-- The difference equals left area minus right area minus endpoint correction. -/ difference_eq : difference =
-    leftArea - rightArea - endpointCorrection
+  /-- The original left vertex vector. -/
+  left : BoundaryRibbon.Vector Gaussian (count + 1)
+  /-- The original right vertex vector. -/
+  right : BoundaryRibbon.Vector Gaussian (count + 1)
+  /-- The retained pointwise left-minus-right error vector. -/
+  errors : BoundaryRibbon.Vector Gaussian (count + 1)
+  /-- The retained edge correction vector. -/
+  corrections : BoundaryRibbon.Vector Gaussian count
+  /-- Cached left/right edge area sums, endpoint correction and corrected area difference. -/
+  areas : RibbonAreas
+  /-- Defining equations linking the retained errors, edge corrections and cached area totals. -/
+  laws : RibbonLaws left right errors corrections areas
 
 constructive_injectivity Ribbon
 
@@ -233,13 +252,69 @@ namespace Ribbon
 
 variable {count : Nat}
 
+/-- Each retained error equals its original left vertex minus its right vertex. -/
+theorem errors_eq (ribbon : Ribbon count) :
+    ∀ vertex, ribbon.errors vertex = ribbon.left vertex - ribbon.right vertex :=
+  ribbon.laws.errors_eq
+
+/-- Each retained correction equals the exact formula for its right edge and endpoint errors. -/
+theorem corrections_eq (ribbon : Ribbon count) :
+    ∀ edge, ribbon.corrections edge =
+      correction (ribbon.right edge.castSucc) (ribbon.right edge.succ)
+        (ribbon.errors edge.castSucc) (ribbon.errors edge.succ) :=
+  ribbon.laws.corrections_eq
+
+/-- The cached sum of the original left edge areas. -/
+abbrev leftArea (ribbon : Ribbon count) : Gaussian :=
+  ribbon.areas.leftArea
+
+open Purelib in
+open Purelib.Algebra in
+/-- The left area cache equals the original left edge sum. -/
+theorem leftArea_eq (ribbon : Ribbon count) :
+    ribbon.leftArea =
+      FiniteSum.Fin.sumFin (fun edge : Fin count => area (ribbon.left edge.castSucc) (ribbon.left edge.succ)) :=
+  ribbon.laws.leftArea_eq
+
+/-- The cached sum of the original right edge areas. -/
+abbrev rightArea (ribbon : Ribbon count) : Gaussian :=
+  ribbon.areas.rightArea
+
+open Purelib in
+open Purelib.Algebra in
+/-- The right area cache equals the original right edge sum. -/
+theorem rightArea_eq (ribbon : Ribbon count) :
+    ribbon.rightArea =
+      FiniteSum.Fin.sumFin (fun edge : Fin count => area (ribbon.right edge.castSucc) (ribbon.right edge.succ)) :=
+  ribbon.laws.rightArea_eq
+
+/-- The cached difference of the terminal and initial right-error areas. -/
+abbrev endpointCorrection (ribbon : Ribbon count) : Gaussian :=
+  ribbon.areas.endpointCorrection
+
+/-- The endpoint correction equals its exact original endpoint formula. -/
+theorem endpointCorrection_eq (ribbon : Ribbon count) :
+    ribbon.endpointCorrection =
+      area (ribbon.right (Fin.last count)) (ribbon.errors (Fin.last count)) -
+        area (ribbon.right 0) (ribbon.errors 0) :=
+  ribbon.laws.endpointCorrection_eq
+
+/-- The cached area difference after subtracting the endpoint correction. -/
+abbrev difference (ribbon : Ribbon count) : Gaussian :=
+  ribbon.areas.difference
+
+/-- The difference equals left area minus right area minus endpoint correction. -/
+theorem difference_eq (ribbon : Ribbon count) :
+    ribbon.difference = ribbon.leftArea - ribbon.rightArea - ribbon.endpointCorrection :=
+  ribbon.laws.difference_eq
+
 open Purelib in
 open Purelib.Algebra in
 open Purelib.Data in
 /-- Compute and retain a ribbon's pointwise errors, edge corrections and exact area totals from its two original
 vectors. -/
 def build (left right : BoundaryRibbon.Vector Gaussian (count + 1)) :
-  Ribbon count :=
+    Ribbon count :=
   let errors := Vector.Basic.vectorOfFn fun vertex => left vertex - right vertex
   let corrections := Vector.Basic.vectorOfFn fun edge : Fin count => correction (right
     edge.castSucc) (right edge.succ)
@@ -253,17 +328,19 @@ def build (left right : BoundaryRibbon.Vector Gaussian (count + 1)) :
   { left := left
     right := right
     errors := errors
-    errors_eq := fun vertex => Vector.Basic.vectorOfFn_apply _ vertex
     corrections := corrections
-    corrections_eq := fun edge => Vector.Basic.vectorOfFn_apply _ edge
-    leftArea := leftArea
-    leftArea_eq := rfl
-    rightArea := rightArea
-    rightArea_eq := rfl
-    endpointCorrection := endpointCorrection
-    endpointCorrection_eq := rfl
-    difference := leftArea - rightArea - endpointCorrection
-    difference_eq := rfl }
+    areas :=
+      { leftArea := leftArea
+        rightArea := rightArea
+        endpointCorrection := endpointCorrection
+        difference := leftArea - rightArea - endpointCorrection }
+    laws :=
+      { errors_eq := fun vertex => Vector.Basic.vectorOfFn_apply _ vertex
+        corrections_eq := fun edge => Vector.Basic.vectorOfFn_apply _ edge
+        leftArea_eq := rfl
+        rightArea_eq := rfl
+        endpointCorrection_eq := rfl
+        difference_eq := rfl } }
 
 open Purelib in
 open Purelib.Algebra in

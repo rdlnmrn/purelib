@@ -29,7 +29,6 @@ import Mathlib.Data.Nat.Cast.Defs
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellWinding
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
-import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.NewtonPathComparison
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic

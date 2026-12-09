@@ -50,6 +50,22 @@ open Purelib.Polynomial.Dense.Derivative (derivative)
 open Purelib.Polynomial in
 open Purelib.Polynomial.Dense.Gaussian in
 set_option genInjectivity false in
+/-- Exact pointwise derivative and box-majorant defining equations for cached primitive derivative bounds. -/
+structure PrimitiveDerivativeBoundsLaws {polynomial : Polynomial} {box : Box}
+    {clearance : RegionClearance polynomial box} {initial : Model polynomial box}
+    (root : DerivativeBounds clearance initial) (numerator numeratorDerivative : Polynomial)
+    (numeratorUpper derivativeUpper bound : Coordinate) : Prop where
+  /-- The retained polynomial agrees pointwise with the original numerator derivative. -/
+  numeratorDerivative_eq : ∀ point, numeratorDerivative.eval point = (derivative numerator).eval point
+  /-- The numerator majorant equals the exact dense box evaluation bound. -/
+  numeratorUpper_eq : numeratorUpper = Bounds.Box.denseEvalNormBound numerator box
+  /-- The derivative majorant equals the exact dense box evaluation bound of the retained derivative polynomial. -/
+  derivativeUpper_eq : derivativeUpper = Bounds.Box.denseEvalNormBound numeratorDerivative box
+  /-- The bound is twice the sum of derivative-majorant times inverse-majorant and numerator-majorant times
+    root-derivative bound. -/
+  bound_eq : bound = 2 * (derivativeUpper * root.inverseUpper + numeratorUpper * root.bound)
+
+set_option genInjectivity false in
 /-- Cached derivative bounds for the product of a fixed numerator and every refinement of an original inverse-root
 model.
 
@@ -58,18 +74,16 @@ bounds in the product-rule estimate. -/
 structure PrimitiveDerivativeBounds {polynomial : Polynomial} {box : Box}
     {clearance : RegionClearance polynomial box} {initial : Model polynomial box}
     (root : DerivativeBounds clearance initial) (numerator : Polynomial) where
-  /-- The retained derivative polynomial of the fixed original numerator. -/ numeratorDerivative : Polynomial
-  /-- The retained polynomial agrees pointwise with the original numerator derivative. -/ numeratorDerivative_eq : ∀
-    point, numeratorDerivative.eval point = (derivative numerator).eval point
-  /-- The cached squared-norm majorant of the original numerator on the box. -/ numeratorUpper : Coordinate
-  /-- The numerator majorant equals the exact dense box evaluation bound. -/ numeratorUpper_eq : numeratorUpper =
-    Bounds.Box.denseEvalNormBound numerator box
-  /-- The cached squared-norm majorant of the retained numerator derivative. -/ derivativeUpper : Coordinate
-  /-- The derivative majorant equals the exact dense box evaluation bound of the retained derivative polynomial. -/
-    derivativeUpper_eq : derivativeUpper = Bounds.Box.denseEvalNormBound numeratorDerivative box
-  /-- The cached product-rule squared-norm bound for all retained refinement coefficients. -/ bound : Coordinate
-  /-- The bound is twice the sum of derivative-majorant times inverse-majorant and numerator-majorant times
-    root-derivative bound. -/ bound_eq : bound = 2 * (derivativeUpper * root.inverseUpper + numeratorUpper * root.bound)
+  /-- The retained derivative polynomial of the fixed original numerator. -/
+  numeratorDerivative : Polynomial
+  /-- The cached squared-norm majorant of the original numerator on the box. -/
+  numeratorUpper : Coordinate
+  /-- The cached squared-norm majorant of the retained numerator derivative. -/
+  derivativeUpper : Coordinate
+  /-- The cached product-rule squared-norm bound for all retained refinement coefficients. -/
+  bound : Coordinate
+  /-- Exact pointwise derivative and box-majorant defining equations for the cached bounds. -/
+  laws : PrimitiveDerivativeBoundsLaws root numerator numeratorDerivative numeratorUpper derivativeUpper bound
 
 constructive_injectivity PrimitiveDerivativeBounds
 
@@ -82,13 +96,43 @@ open Purelib.Polynomial in
 open Purelib.Polynomial.Dense.Gaussian in
 /-- Cache the numerator derivative, its box majorant and the product-rule bound from the original root derivative
 bounds. -/
-def build (root : DerivativeBounds clearance initial) (numerator : Polynomial) : PrimitiveDerivativeBounds root
-  numerator :=
+def build (root : DerivativeBounds clearance initial) (numerator : Polynomial) :
+    PrimitiveDerivativeBounds root numerator :=
   let numeratorDerivative := derivative numerator
   let numeratorUpper := Bounds.Box.denseEvalNormBound numerator box
   let derivativeUpper := Bounds.Box.denseEvalNormBound numeratorDerivative box
-  ⟨numeratorDerivative, fun _ => rfl, numeratorUpper, rfl, derivativeUpper, rfl,
-    2 * (derivativeUpper * root.inverseUpper + numeratorUpper * root.bound), rfl⟩
+  { numeratorDerivative
+    numeratorUpper
+    derivativeUpper
+    bound := 2 * (derivativeUpper * root.inverseUpper + numeratorUpper * root.bound)
+    laws :=
+      { numeratorDerivative_eq := fun _ => rfl
+        numeratorUpper_eq := rfl
+        derivativeUpper_eq := rfl
+        bound_eq := rfl } }
+
+/-- The retained polynomial agrees pointwise with the original numerator derivative. -/
+theorem numeratorDerivative_eq (bounds : PrimitiveDerivativeBounds root numerator) :
+    ∀ point, bounds.numeratorDerivative.eval point = (derivative numerator).eval point :=
+  bounds.laws.numeratorDerivative_eq
+
+open Purelib.Polynomial.Dense.Gaussian in
+/-- The numerator majorant equals the exact dense box evaluation bound. -/
+theorem numeratorUpper_eq (bounds : PrimitiveDerivativeBounds root numerator) :
+    bounds.numeratorUpper = Bounds.Box.denseEvalNormBound numerator box :=
+  bounds.laws.numeratorUpper_eq
+
+open Purelib.Polynomial.Dense.Gaussian in
+/-- The derivative majorant equals the exact dense box evaluation bound of the retained derivative polynomial. -/
+theorem derivativeUpper_eq (bounds : PrimitiveDerivativeBounds root numerator) :
+    bounds.derivativeUpper = Bounds.Box.denseEvalNormBound bounds.numeratorDerivative box :=
+  bounds.laws.derivativeUpper_eq
+
+/-- The bound is twice the sum of derivative-majorant times inverse-majorant and numerator-majorant times
+root-derivative bound. -/
+theorem bound_eq (bounds : PrimitiveDerivativeBounds root numerator) :
+    bounds.bound = 2 * (bounds.derivativeUpper * root.inverseUpper + bounds.numeratorUpper * root.bound) :=
+  bounds.laws.bound_eq
 
 section
 open Purelib.Polynomial.Dense.Gaussian

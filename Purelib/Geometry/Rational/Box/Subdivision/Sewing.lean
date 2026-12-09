@@ -1,4 +1,5 @@
 module
+import Purelib.Data.List.Membership
 
 public import Purelib.Geometry.Rational.Box.Subdivision.Exterior
 public import Purelib.Topology.Chain.PathBoundary

@@ -28,6 +28,18 @@ open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 variable {leftColumns leftRows rightColumns rightRows count : Nat}
   {leftGeometry : Geometry leftColumns leftRows} {rightGeometry : Geometry rightColumns rightRows}
 
+open Purelib.Data in
+set_option genInjectivity false in
+/-- Retained endpoint owners and coordinate agreement for one side of a `PairedEndpointReadingsGeometry`. -/
+structure EndpointReadingsSide {columns rows length : Nat} {geometry : Geometry columns rows}
+    (projected : Fin length → OwnedVertex geometry) (points : Data.Vector Gaussian length) where
+  /-- The original endpoint owners in endpoint-polygon order. -/
+  owners : Data.Vector (OwnedVertex geometry) length
+  /-- Each owner is the paired polygon's original projection on this side. -/
+  owners_eq : ∀ vertex, owners vertex = projected vertex
+  /-- The retained owners project to the cached common coordinates. -/
+  owner_point : ∀ vertex, (owners vertex).point = points vertex
+
 open Purelib.Integration in
 open Purelib.Data in
 set_option genInjectivity false in
@@ -38,20 +50,12 @@ cached point vector. -/
 structure PairedEndpointReadingsGeometry
     (first : Fin (count + 1) → Path.JoinedTrace.VertexTrace (OwnedVertex leftGeometry))
     (last : Fin (count + 1) → Path.JoinedTrace.VertexTrace (OwnedVertex rightGeometry)) where
-  /-- The original left owners in endpoint-polygon order. -/ leftOwners : Data.Vector (OwnedVertex leftGeometry)
-    (Path.PairedEndpointPolygon.pairedEndpointPolygon first last).rest.length.succ
-  /-- The original right owners in endpoint-polygon order. -/ rightOwners : Data.Vector (OwnedVertex
-    rightGeometry) (Path.PairedEndpointPolygon.pairedEndpointPolygon first last).rest.length.succ
-  /-- Each left owner is the paired polygon's original first projection. -/ left_eq : ∀ vertex, leftOwners vertex =
-    ((Path.PairedEndpointPolygon.pairedEndpointPolygon first last).indexed vertex).1
-  /-- Each right owner is the paired polygon's original second projection. -/ right_eq : ∀ vertex, rightOwners vertex =
-    ((Path.PairedEndpointPolygon.pairedEndpointPolygon first last).indexed vertex).2
-  /-- The cached common polygon coordinates. -/ points : Data.Vector Gaussian
-    (Path.PairedEndpointPolygon.pairedEndpointPolygon first last).rest.length.succ
-  /-- The retained left owners project to the cached coordinates. -/ left_point : ∀ vertex, (leftOwners vertex).point =
-    points vertex
-  /-- The retained right owners project to the same cached coordinates. -/ right_point : ∀ vertex, (rightOwners
-    vertex).point = points vertex
+  /-- The cached common polygon coordinates. -/
+  points : Data.Vector Gaussian (pairedEndpointPolygon first last).rest.length.succ
+  /-- The retained left-side endpoint owners and coordinate laws. -/
+  leftSide : EndpointReadingsSide (fun vertex => ((pairedEndpointPolygon first last).indexed vertex).1) points
+  /-- The retained right-side endpoint owners and coordinate laws. -/
+  rightSide : EndpointReadingsSide (fun vertex => ((pairedEndpointPolygon first last).indexed vertex).2) points
 
 constructive_injectivity PairedEndpointReadingsGeometry
 
@@ -59,6 +63,41 @@ namespace PairedEndpointReadingsGeometry
 
 variable {first : Fin (count + 1) → Purelib.Integration.Path.JoinedTrace.VertexTrace (OwnedVertex leftGeometry)}
   {last : Fin (count + 1) → Purelib.Integration.Path.JoinedTrace.VertexTrace (OwnedVertex rightGeometry)}
+
+section
+open Purelib.Data
+
+/-- The original left owners in endpoint-polygon order. -/
+abbrev leftOwners (geometry : PairedEndpointReadingsGeometry first last) :
+    Data.Vector (OwnedVertex leftGeometry) (pairedEndpointPolygon first last).rest.length.succ :=
+  geometry.leftSide.owners
+
+/-- The original right owners in endpoint-polygon order. -/
+abbrev rightOwners (geometry : PairedEndpointReadingsGeometry first last) :
+    Data.Vector (OwnedVertex rightGeometry) (pairedEndpointPolygon first last).rest.length.succ :=
+  geometry.rightSide.owners
+
+/-- Each left owner is the paired polygon's original first projection. -/
+theorem left_eq (geometry : PairedEndpointReadingsGeometry first last) :
+    ∀ vertex, geometry.leftOwners vertex = ((pairedEndpointPolygon first last).indexed vertex).1 :=
+  geometry.leftSide.owners_eq
+
+/-- Each right owner is the paired polygon's original second projection. -/
+theorem right_eq (geometry : PairedEndpointReadingsGeometry first last) :
+    ∀ vertex, geometry.rightOwners vertex = ((pairedEndpointPolygon first last).indexed vertex).2 :=
+  geometry.rightSide.owners_eq
+
+/-- The retained left owners project to the cached coordinates. -/
+theorem left_point (geometry : PairedEndpointReadingsGeometry first last) :
+    ∀ vertex, (geometry.leftOwners vertex).point = geometry.points vertex :=
+  geometry.leftSide.owner_point
+
+/-- The retained right owners project to the same cached coordinates. -/
+theorem right_point (geometry : PairedEndpointReadingsGeometry first last) :
+    ∀ vertex, (geometry.rightOwners vertex).point = geometry.points vertex :=
+  geometry.rightSide.owner_point
+
+end
 
 open Purelib.Integration in
 open Purelib.Data in
@@ -76,7 +115,8 @@ def build (first : Fin (count + 1) → Path.JoinedTrace.VertexTrace (OwnedVertex
   let leftOwners := Vector.Basic.vectorOfFn (fun vertex => (trace.indexed vertex).1)
   let rightOwners := Vector.Basic.vectorOfFn (fun vertex => (trace.indexed vertex).2)
   let points := Vector.Basic.vectorOfFn (fun vertex => (trace.indexed vertex).1.point)
-  refine ⟨leftOwners, rightOwners, Vector.Basic.vectorOfFn_apply _, Vector.Basic.vectorOfFn_apply _, points, ?_, ?_⟩
+  refine ⟨points, ⟨leftOwners, Vector.Basic.vectorOfFn_apply _, ?_⟩,
+    ⟨rightOwners, Vector.Basic.vectorOfFn_apply _, ?_⟩⟩
   · intro vertex
     dsimp only [leftOwners, points]
     rw [Vector.Basic.vectorOfFn_apply, Vector.Basic.vectorOfFn_apply]

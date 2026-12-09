@@ -1,5 +1,5 @@
 module
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 public import Purelib.Algebra.Monoid.Int
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Ring.IntCast

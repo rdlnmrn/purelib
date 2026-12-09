@@ -6,7 +6,7 @@ import Purelib.Approximation.Gaussian.Vector.Operational.Basic
 public import Purelib.Approximation.Matrix.Operational.Integral.Word
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Integral.Word
-public import Purelib.Riemann.Integration.LegendreModularMonodromy
+public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Init.Prelude
 
 namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Homogeneous
@@ -31,9 +31,7 @@ each homology matrix, and proves that this finite fold is exactly the dual
 `periodMatrix` action.
 -/
 
-open Purelib.Riemann.Integration.LegendreGaussManin
-open Purelib.Riemann.Integration.LegendreModularMonodromy
-open Purelib.Riemann.Integration.LegendreFractionalAction
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 
 /-- Homogeneous fractional rows of a word agree with stepwise matrix action, without denominator evidence. -/
 @[expose] def fractionalRows_word (matrices : List LinearAlgebra.Matrix.Basic.IntegralMatrix)

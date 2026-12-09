@@ -79,7 +79,8 @@ variable (joined : ParentBank.ClosedJoins (banked := banked) (geometry := geomet
 theorem ClosedGaps.adjacentTotal_eq
     (gaps : ClosedGaps kept budgets bank views banked geometry roots joined) :
     gaps.adjacentTotal = sumFin (fun position : Fin ((parent :: remaining).length - 1) =>
-      (adjacentGap kept budgets bank views banked position geometry roots (joined.2.1.val.get position)).value) := by
+      (adjacentGap kept budgets bank views banked position geometry roots
+        (joined.adjacent.val.get position)).value) := by
   apply sumFin_congr
   intro position
   exact closedGaps_adjacent_value kept budgets bank views banked geometry roots joined gaps position
@@ -93,10 +94,10 @@ theorem closedGaps_closing_value
     (gaps : ClosedGaps kept budgets bank views banked geometry roots joined) :
     gaps.2.2.value =
       (closingGap kept budgets bank views banked ⟨0, Nat.zero_lt_succ _⟩
-        ⟨remaining.length, Nat.lt_succ_self _⟩ rfl rfl geometry roots joined.2.2).value := by
+        ⟨remaining.length, Nat.lt_succ_self _⟩ rfl rfl geometry roots joined.closing).value := by
   exact gaps.2.2.down.property |>.trans
     (closingGap_value kept budgets bank views banked ⟨0, Nat.zero_lt_succ _⟩
-      ⟨remaining.length, Nat.lt_succ_self _⟩ rfl rfl geometry roots joined.2.2).symm
+      ⟨remaining.length, Nat.lt_succ_self _⟩ rfl rfl geometry roots joined.closing).symm
 
 end FaceBank
 end Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents.Trace.Physical.Spine.Sources.RegularCrops

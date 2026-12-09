@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.ContactTube.FillBank
-public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.ContactTube.FillConnector
+import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.ContactTube.FillConnector
 public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar.Quadrature
 -- The area identity reads the actual terminal chart coordinates and stellar determinant.
 import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.ContactTube.FillChart

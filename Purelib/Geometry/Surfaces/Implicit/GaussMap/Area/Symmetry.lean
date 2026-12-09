@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Implicit.GaussMap.Area.Primitive
 -- Identify the existing positive-square reading with its actual nested low-tag folds.
-public import Purelib.Integration.Partition.Interval.Reading.Reversal
+import Purelib.Integration.Partition.Interval.Reading.Reversal
 import Purelib.Data.List.Rat.Linear
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Arithmetic

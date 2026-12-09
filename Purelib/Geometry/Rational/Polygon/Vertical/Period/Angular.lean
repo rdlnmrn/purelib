@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Rational.Polygon.Vertical.Period
 public import Purelib.Geometry.Rational.Polygon.Vertical.Chart.Square.PeriodBoundary.CalibratedWinding
-public import Purelib.Geometry.Rational.Polygon.Vertical.Chart.Square.Side.Coframe.Scan
+import Purelib.Geometry.Rational.Polygon.Vertical.Chart.Square.Side.Coframe.Scan
 public import Purelib.Geometry.Rational.Polygon.Vertical.Chart.Square.Side.Coframe.Error
 public import Purelib.Data.Vector.Dependent
 import Purelib.Geometry.Rational.Polygon.Vertical.Chart.Square.Enclosure

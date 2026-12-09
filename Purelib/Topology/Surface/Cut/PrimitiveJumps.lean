@@ -1,5 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
+public import Purelib.Data.Cached
 import Purelib.Data.Gaussian.Basic
 
 import Purelib.Topology.Polygon.Stokes
@@ -46,31 +47,23 @@ set_option genInjectivity false in
 The retained pair supplies both cut occurrences. Every jump, increment, defect and area contribution is cached with an
 equality to those same endpoint readings. -/
 structure Sample (primitive : Fin source → PrimitivePoint) where
-  /-- Original projected edge pair used by every cached quantity. -/ pair : ProjectedEdgePair labels
-  /-- Primitive difference from the first edge's start to the second edge's finish. -/ startJump : PrimitivePoint
-  /-- The retained start jump is the specified aligned endpoint difference. -/ startJump_eq : startJump =
-    PrimitivePoint.sub (primitive pair.second.finish) (primitive pair.first.start)
-  /-- Primitive difference from the first edge's finish to the second edge's start. -/ finishJump :
-    PrimitivePoint
-  /-- The retained finish jump is the specified aligned endpoint difference. -/ finishJump_eq : finishJump =
-    PrimitivePoint.sub (primitive pair.second.start) (primitive pair.first.finish)
-  /-- Cached primitive increment along the first edge. -/ increment : PrimitivePoint
-  /-- The increment is the first edge's primitive endpoint difference. -/ increment_eq : increment = PrimitivePoint.sub
-    (primitive pair.first.finish) (primitive pair.first.start)
-  /-- Cached difference between the two aligned endpoint jumps. -/ defect : PrimitivePoint
-  /-- The defect is the finish jump minus the start jump. -/ defect_eq : defect = PrimitivePoint.sub finishJump
-    startJump
-  /-- Cached sum of the two original oriented edge areas. -/ contribution : Canonical
-  /-- The contribution uses the primitive values at both original edge endpoints. -/ contribution_eq : contribution =
-    edgeArea (primitive pair.first.start) (primitive pair.first.finish) +
-    edgeArea (primitive pair.second.start) (primitive pair.second.finish)
-  /-- Cached area interaction of the start jump with the first-edge increment. -/ jumpTerm : Canonical
-  /-- The jump contribution is the negative area pairing of start jump and increment. -/ jumpTerm_eq : jumpTerm =
-    -edgeArea startJump increment
-  /-- Cached area interaction of the jump defect with the second edge's finish value. -/ defectTerm :
-    Canonical
-  /-- The defect contribution uses the retained defect and the original second finish value. -/ defectTerm_eq :
-    defectTerm = edgeArea defect (primitive pair.second.finish)
+  /-- Original projected edge pair used by every cached quantity. -/
+  pair : ProjectedEdgePair labels
+  /-- Cached primitive difference from the first edge's start to the second edge's finish. -/
+  startJumpCache : Cached (PrimitivePoint.sub (primitive pair.second.finish) (primitive pair.first.start))
+  /-- Cached primitive difference from the first edge's finish to the second edge's start. -/
+  finishJumpCache : Cached (PrimitivePoint.sub (primitive pair.second.start) (primitive pair.first.finish))
+  /-- Cached primitive increment along the first edge. -/
+  incrementCache : Cached (PrimitivePoint.sub (primitive pair.first.finish) (primitive pair.first.start))
+  /-- Cached difference between the two aligned endpoint jumps. -/
+  defectCache : Cached (PrimitivePoint.sub finishJumpCache.value startJumpCache.value)
+  /-- Cached sum of the two original oriented edge areas. -/
+  contributionCache : Cached (edgeArea (primitive pair.first.start) (primitive pair.first.finish) +
+    edgeArea (primitive pair.second.start) (primitive pair.second.finish))
+  /-- Cached area interaction of the start jump with the first-edge increment. -/
+  jumpTermCache : Cached (-edgeArea startJumpCache.value incrementCache.value)
+  /-- Cached area interaction of the jump defect with the second edge's finish value. -/
+  defectTermCache : Cached (edgeArea defectCache.value (primitive pair.second.finish))
 
 constructive_injectivity Sample
 
@@ -81,6 +74,75 @@ variable {primitive : Fin source → PrimitivePoint}
 section
 open Purelib.Topology.Polygon.Stokes
 open Purelib.Topology.Surface.Cut.PrimitiveJumps
+
+/-- Primitive difference from the first edge's start to the second edge's finish. -/
+abbrev startJump (sample : Sample (labels := labels) primitive) : PrimitivePoint :=
+  sample.startJumpCache.value
+
+/-- The retained start jump is the specified aligned endpoint difference. -/
+theorem startJump_eq (sample : Sample (labels := labels) primitive) :
+    sample.startJump =
+      PrimitivePoint.sub (primitive sample.pair.second.finish) (primitive sample.pair.first.start) :=
+  sample.startJumpCache.eq
+
+/-- Primitive difference from the first edge's finish to the second edge's start. -/
+abbrev finishJump (sample : Sample (labels := labels) primitive) : PrimitivePoint :=
+  sample.finishJumpCache.value
+
+/-- The retained finish jump is the specified aligned endpoint difference. -/
+theorem finishJump_eq (sample : Sample (labels := labels) primitive) :
+    sample.finishJump =
+      PrimitivePoint.sub (primitive sample.pair.second.start) (primitive sample.pair.first.finish) :=
+  sample.finishJumpCache.eq
+
+/-- Cached primitive increment along the first edge. -/
+abbrev increment (sample : Sample (labels := labels) primitive) : PrimitivePoint :=
+  sample.incrementCache.value
+
+/-- The increment is the first edge's primitive endpoint difference. -/
+theorem increment_eq (sample : Sample (labels := labels) primitive) :
+    sample.increment =
+      PrimitivePoint.sub (primitive sample.pair.first.finish) (primitive sample.pair.first.start) :=
+  sample.incrementCache.eq
+
+/-- Cached difference between the two aligned endpoint jumps. -/
+abbrev defect (sample : Sample (labels := labels) primitive) : PrimitivePoint :=
+  sample.defectCache.value
+
+/-- The defect is the finish jump minus the start jump. -/
+theorem defect_eq (sample : Sample (labels := labels) primitive) :
+    sample.defect = PrimitivePoint.sub sample.finishJump sample.startJump :=
+  sample.defectCache.eq
+
+/-- Cached sum of the two original oriented edge areas. -/
+abbrev contribution (sample : Sample (labels := labels) primitive) : Canonical :=
+  sample.contributionCache.value
+
+/-- The contribution uses the primitive values at both original edge endpoints. -/
+theorem contribution_eq (sample : Sample (labels := labels) primitive) :
+    sample.contribution =
+      edgeArea (primitive sample.pair.first.start) (primitive sample.pair.first.finish) +
+        edgeArea (primitive sample.pair.second.start) (primitive sample.pair.second.finish) :=
+  sample.contributionCache.eq
+
+/-- Cached area interaction of the start jump with the first-edge increment. -/
+abbrev jumpTerm (sample : Sample (labels := labels) primitive) : Canonical :=
+  sample.jumpTermCache.value
+
+/-- The jump contribution is the negative area pairing of start jump and increment. -/
+theorem jumpTerm_eq (sample : Sample (labels := labels) primitive) :
+    sample.jumpTerm = -edgeArea sample.startJump sample.increment :=
+  sample.jumpTermCache.eq
+
+/-- Cached area interaction of the jump defect with the second edge's finish value. -/
+abbrev defectTerm (sample : Sample (labels := labels) primitive) : Canonical :=
+  sample.defectTermCache.value
+
+/-- The defect contribution uses the retained defect and the original second finish value. -/
+theorem defectTerm_eq (sample : Sample (labels := labels) primitive) :
+    sample.defectTerm = edgeArea sample.defect (primitive sample.pair.second.finish) :=
+  sample.defectTermCache.eq
+
 /-- Cache both aligned endpoint jumps, their defect and the complete area decomposition for one cut pair.
 
 The supplied primitive values and retained pair determine every displayed cache field. The builder keeps those computed
@@ -92,21 +154,14 @@ values with their exact specification equalities. -/
   let increment := PrimitivePoint.sub (primitive pair.first.finish) (primitive pair.first.start)
   let defect := PrimitivePoint.sub finishJump startJump
   { pair := pair
-    startJump := startJump
-    startJump_eq := rfl
-    finishJump := finishJump
-    finishJump_eq := rfl
-    increment := increment
-    increment_eq := rfl
-    defect := defect
-    defect_eq := rfl
-    contribution := edgeArea (primitive pair.first.start) (primitive pair.first.finish) +
-      edgeArea (primitive pair.second.start) (primitive pair.second.finish)
-    contribution_eq := rfl
-    jumpTerm := -edgeArea startJump increment
-    jumpTerm_eq := rfl
-    defectTerm := edgeArea defect (primitive pair.second.finish)
-    defectTerm_eq := rfl }
+    startJumpCache := ⟨startJump, rfl⟩
+    finishJumpCache := ⟨finishJump, rfl⟩
+    incrementCache := ⟨increment, rfl⟩
+    defectCache := ⟨defect, rfl⟩
+    contributionCache := ⟨edgeArea (primitive pair.first.start) (primitive pair.first.finish) +
+      edgeArea (primitive pair.second.start) (primitive pair.second.finish), rfl⟩
+    jumpTermCache := ⟨-edgeArea startJump increment, rfl⟩
+    defectTermCache := ⟨edgeArea defect (primitive pair.second.finish), rfl⟩ }
 
 /-- Exact identity, including the nonconstant-jump error.
 

@@ -11,7 +11,6 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Integration.Energy.AffineTriangle
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
@@ -48,6 +47,9 @@ import Purelib.Riemann.Topology.PreparedSurfaceCoercivity
 import Purelib.Riemann.Topology.PreparedSurfacePartitions
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Mesh.CoordinateTriangulation
+import Purelib.Geometry.Triangles.SignedArea
+
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 open Purelib.Algebra
 
@@ -186,7 +188,7 @@ theorem lower (sample : RegularBasisSample refinement
     -(Readings.PreparedObservationCoercivity.coefficientNormSq coefficients * sample.budget.total) ≤
       (sample.budget.sample coefficients).boundaryArea.im / 4 := by
   have nonnegative : 0 ≤ (sample.budget.sample coefficients).affineEnergy := by
-    change 0 ≤ FiniteSum.Fin.sumFin (fun face => Energy.AffineTriangle.coordinateTriangleArea
+    change 0 ≤ FiniteSum.Fin.sumFin (fun face => coordinateTriangleArea
       (refinement.coordinates (parameters.mesh.mesh.triangulation.faces face).first)
       (refinement.coordinates (parameters.mesh.mesh.triangulation.faces face).second)
       (refinement.coordinates (parameters.mesh.mesh.triangulation.faces face).third) * _)

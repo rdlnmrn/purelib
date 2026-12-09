@@ -17,34 +17,19 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Evaluation
 
+/-! Residual bounds for progressive root continuation programs. -/
+
+public section
+
 open Purelib.Data
-
 open Purelib.Data.Rat
-
 open Purelib.Polynomial
-
 open Purelib.RootIsolation
 
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
 namespace Purelib.RootIsolation.Progressive.Continuation.Basic
-open Purelib.Data.Gaussian
 namespace RootContinuation
+
+open Purelib.Data.Gaussian
 
 /-- The displayed anchor of every owner is a coefficient-computed residual
 sample.  Nonzero winding, rather than an assumed root point, supplies the
@@ -68,32 +53,6 @@ theorem anchorResidual_le
   intro zero
   rw [continuation.rawWindingFour state index] at zero
   exact (show (4 : Int) ≠ 0 by decide) zero
-end RootContinuation
-
-end Purelib.RootIsolation.Progressive.Continuation.Basic
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Continuation.Basic
-open Purelib.Data.Gaussian
-namespace RootContinuation
 
 /-- After a request, every owner anchor has residual quadrance at most its
 finite Horner-Lipschitz coefficient times the requested squared radius. -/
@@ -117,8 +76,8 @@ theorem refinedAnchorResidual_le_requested
       (Dense.Gaussian.Bounds.Box.denseLipschitzBound_pos
         (continuation.table next).polynomial
         (continuation.box continuation.initial index)).le)
-end RootContinuation
 
+end RootContinuation
 end Purelib.RootIsolation.Progressive.Continuation.Basic
 
 end

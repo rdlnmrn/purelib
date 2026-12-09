@@ -3,7 +3,7 @@ module
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Graph.Location
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.NamedPoint
 import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Graph.Approximation
-public import Purelib.Approximation.Gaussian.Geometric.Cartesian
+import Purelib.Approximation.Gaussian.Geometric.Cartesian
 public import Purelib.Geometry.Space.Box.Clearance
 public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Neighborhood.Buffer
 import Purelib.Data.Gaussian.RationalEmbedding

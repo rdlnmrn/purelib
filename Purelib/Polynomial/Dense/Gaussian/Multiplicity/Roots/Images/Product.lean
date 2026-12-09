@@ -1,4 +1,5 @@
 module
+import Purelib.Polynomial.Dense.Roots.Bank.Evaluation
 
 public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Roots.Images.Factorization
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Decomposition

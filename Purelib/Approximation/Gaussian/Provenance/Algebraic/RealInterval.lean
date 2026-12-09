@@ -2,7 +2,7 @@ module
 
 public import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Interval
 public import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealComparisonOrder
-public import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
+import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 meta import Purelib.Elab.ConstructiveInjectivity
 
@@ -101,6 +101,23 @@ def upperWeak {bounds : Rat.Interval.Bounds} {input sample : CoherentNamed} {own
     False.elim (notAbove inside (outside.replaceSecond equivalent).2.val)
 
 set_option genInjectivity false in
+/-- One endpoint algebraic comparison and its readback weak interval bound. -/
+structure EndpointBound {left right : CoherentNamed} (leftOwner : Sidecar left) (rightOwner : Sidecar right)
+    (leftReal : NamedEquivalent left.name left.conj.name) (rightReal : NamedEquivalent right.name right.conj.name)
+    (readWeak : Sidecar.OrderResult leftOwner rightOwner leftReal rightReal →
+      Strict left right ⊕ NamedEquivalent left.name right.name) where
+  /-- The actual algebraic comparison with the original endpoint. -/
+  comparison : Sidecar.OrderResult leftOwner rightOwner leftReal rightReal
+  /-- The comparison is the original algebraic comparison computation. -/
+  comparison_eq : comparison = Sidecar.compareOrder leftOwner rightOwner leftReal rightReal
+  /-- The original weak comparison read from the retained comparison. -/
+  weak : Strict left right ⊕ NamedEquivalent left.name right.name
+  /-- The weak branch uses the same retained comparison and contained sampler. -/
+  weak_eq : weak = readWeak comparison
+
+constructive_injectivity EndpointBound
+
+set_option genInjectivity false in
 /-- The original two endpoint comparisons and their readback weak bounds.
 
 Both comparisons use the same original algebraic owner and realness witness.
@@ -110,24 +127,12 @@ branches excluded by the supplied paid equivalence to a contained sampler.
 structure Bounds (bounds : Rat.Interval.Bounds) (input sample : CoherentNamed) (owner : Sidecar input)
     (real : NamedEquivalent input.name input.conj.name) (equivalent : NamedEquivalent input.name sample.name)
     (inside : Name.RealInterval.Contains bounds sample.name) where
-  /-- The actual comparison of the original lower endpoint with the original input. -/
-  lowerComparison : Sidecar.OrderResult (endpointOwner bounds.lower) owner (endpointReal bounds.lower) real
-  /-- The lower comparison is the original algebraic comparison computation. -/
-  lowerComparison_eq : lowerComparison = Sidecar.compareOrder (endpointOwner bounds.lower) owner
-    (endpointReal bounds.lower) real
-  /-- The actual comparison of the original input with the original upper endpoint. -/
-  upperComparison : Sidecar.OrderResult owner (endpointOwner bounds.upper) real (endpointReal bounds.upper)
-  /-- The upper comparison is the original algebraic comparison computation. -/
-  upperComparison_eq : upperComparison = Sidecar.compareOrder owner (endpointOwner bounds.upper) real
-    (endpointReal bounds.upper)
-  /-- The original lower weak comparison read from the retained comparison. -/
-  lower : IntervalSampler.LowerWeak bounds input
-  /-- The lower weak branch uses the same retained comparison and contained sampler. -/
-  lower_eq : lower = lowerWeak lowerComparison equivalent inside
-  /-- The original upper weak comparison read from the retained comparison. -/
-  upper : IntervalSampler.UpperWeak bounds input
-  /-- The upper weak branch uses the same retained comparison and contained sampler. -/
-  upper_eq : upper = upperWeak upperComparison equivalent inside
+  /-- The lower endpoint algebraic comparison and its readback weak bound. -/
+  lower : EndpointBound (endpointOwner bounds.lower) owner (endpointReal bounds.lower) real
+    (fun compared => lowerWeak compared equivalent inside)
+  /-- The upper endpoint algebraic comparison and its readback weak bound. -/
+  upper : EndpointBound owner (endpointOwner bounds.upper) real (endpointReal bounds.upper)
+    (fun compared => upperWeak compared equivalent inside)
 
 constructive_injectivity Bounds
 
@@ -138,6 +143,7 @@ def bounds (interval : Rat.Interval.Bounds) (input sample : CoherentNamed) (owne
     Bounds interval input sample owner real equivalent inside :=
   let lower := Sidecar.compareOrder (endpointOwner interval.lower) owner (endpointReal interval.lower) real
   let upper := Sidecar.compareOrder owner (endpointOwner interval.upper) real (endpointReal interval.upper)
-  ⟨lower, rfl, upper, rfl, lowerWeak lower equivalent inside, rfl, upperWeak upper equivalent inside, rfl⟩
+  ⟨⟨lower, rfl, lowerWeak lower equivalent inside, rfl⟩,
+    ⟨upper, rfl, upperWeak upper equivalent inside, rfl⟩⟩
 
 end Purelib.Approximation.Gaussian.Provenance.Algebraic.Sidecar.RealInterval

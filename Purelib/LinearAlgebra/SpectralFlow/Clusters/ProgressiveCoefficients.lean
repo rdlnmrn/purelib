@@ -1,7 +1,7 @@
 module
 
 public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Coherent
-public import Purelib.LinearAlgebra.SpectralFlow.Clusters.MonicShape
+import Purelib.LinearAlgebra.SpectralFlow.Clusters.MonicShape
 public import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 import Purelib.Data.List.Map
 meta import Purelib.Elab.ConstructiveInjectivity

@@ -1,12 +1,12 @@
 module
 
 public import Purelib.Dynamics.Interval.EndpointCover
-public import Purelib.Dynamics.Interval.EndpointCover.Degree
+import Purelib.Dynamics.Interval.EndpointCover.Degree
 public import Purelib.Dynamics.Interval.Itinerary
-public import Purelib.Dynamics.Interval.PolyIVT
+import Purelib.Dynamics.Interval.PolyIVT
 public import Purelib.Dynamics.Interval.ReturnSite
 public import Purelib.Polynomial.Ascending.Rational.Iteration.Return.Sign
-public import Purelib.RootIsolation.Real.TotalBank
+import Purelib.RootIsolation.Real.TotalBank
 import Purelib.Approximation.Gaussian.Name.Coherent.RealProjection
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealOrderSort

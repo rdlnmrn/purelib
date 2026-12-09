@@ -82,16 +82,17 @@ structure Valid (code : Code) : Prop where
 /-- Project the same retained parser and chart caches into the actual interpreted cursor frame. -/
 def frame (code : Code) (valid : Valid code) : Cursor.Image.Machine.Frame (code.interpret valid) :=
   { parser := code.parser
-    parserEq := valid.parserEq
     normalization := code.normalization
-    normalizationEq := valid.normalizationEq
     matrix := code.matrix
-    factorsEq := valid.factorsEq
-    matrixEq := valid.factorsEq.trans
-      (congrArg₂ Matrix2.mul (congrArg Parser.State.matrix valid.parserEq) valid.normalizationEq)
     adjugate := code.adjugate
-    adjugateEq := valid.adjugateEq
-    determinantNonzero := valid.determinantNonzero }
+    laws :=
+      { parserEq := valid.parserEq
+        normalizationEq := valid.normalizationEq
+        factorsEq := valid.factorsEq
+        matrixEq := valid.factorsEq.trans
+          (congrArg₂ Matrix2.mul (congrArg Parser.State.matrix valid.parserEq) valid.normalizationEq)
+        adjugateEq := valid.adjugateEq
+        determinantNonzero := valid.determinantNonzero } }
 
 /-- Frame projection retains all four exact numerical caches from its finite code. -/
 private theorem frame_specification (code : Code) (valid : Valid code) :

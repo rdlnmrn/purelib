@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Winding.Interior
-public import Purelib.Geometry.Rational.Plane.Turn.Direction.Fan
+import Purelib.Geometry.Rational.Plane.Turn.Direction.Fan
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring

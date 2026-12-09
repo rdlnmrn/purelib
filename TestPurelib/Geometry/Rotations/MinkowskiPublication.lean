@@ -1,4 +1,5 @@
 module
+import Purelib.Geometry.Rotations.Ternary.Cayley.Spread
 
 import formalisations.MinkowskiRotations.MinkowskiRotations
 import Purelib.Tactic.Ring

@@ -9,7 +9,6 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Basic
-import Purelib.Integration.Energy.AffineTriangle
 import Purelib.Polynomial.Dense.Gaussian.Reciprocal.Bounds
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -40,6 +39,9 @@ import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
+import Purelib.Geometry.Triangles.SignedArea
+
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Integration.Path.Dyadic
@@ -117,7 +119,7 @@ structure Refinement (geometry :
       Dense.Gaussian.Reciprocal.Bounds.InDisk curve.polynomial (coordinates (parameters.mesh.mesh.triangulation.faces
         face).third)
   /-- Every mapped face has nonnegative coordinate area, including collapsed apex faces. -/ nonnegative : ∀ face,
-    0 ≤ Energy.AffineTriangle.coordinateTriangleArea (coordinates (parameters.mesh.mesh.triangulation.faces face).first)
+    0 ≤ coordinateTriangleArea (coordinates (parameters.mesh.mesh.triangulation.faces face).first)
       (coordinates (parameters.mesh.mesh.triangulation.faces face).second) (coordinates
         (parameters.mesh.mesh.triangulation.faces face).third)
 

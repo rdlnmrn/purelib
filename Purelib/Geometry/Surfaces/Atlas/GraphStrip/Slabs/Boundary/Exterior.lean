@@ -1,5 +1,7 @@
 module
 
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation
+
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Boundary
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary
 import Purelib.Data.Fin
@@ -8,7 +10,6 @@ import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.OfFn.Nodup
 import Purelib.Data.List.Permutation
 import Purelib.Data.Vector.Basic
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Tactic.QuotientFreeOmega
 

@@ -50,14 +50,40 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
 variable {curve : RationalCurve} {start stop : Rational}
 
+namespace CoverSources
+
+set_option genInjectivity false in
+/-- Exact cover-leaf, restriction and output-head provenance equations for retained cover sources. -/
+structure Laws (prepared : Prepared curve start stop) (interval : Interval.Bounds)
+    (cover : Path.Cover prepared.edge interval) (leaves : List (Path.Cover.Leaf prepared.edge))
+    (physical : Fin leaves.length → Partition.Interval) {raw : RationalPolynomial}
+    {floor upper numeratorFactor : Rational}
+    (pieces : DependentVector fun index => Prepared curve (physical index).start (physical index).finish)
+    (whole : RefinementProgram.AffineSource raw ⟨start, stop⟩ floor upper ((stop - start) ^ 2 * numeratorFactor))
+    (sources : DependentVector fun index => RefinementProgram.AffineSource raw (physical index) floor upper
+      (((physical index).finish - (physical index).start) ^ 2 * numeratorFactor))
+    (heads : VectorData CoherentNamed leaves.length) (output : CoherentNamed) : Prop where
+  /-- The retained physical leaf word belongs to the same original cover. -/
+  leaves_eq : leaves = cover.leaves
+  /-- Every retained interval reads its same original leaf's materialized endpoints. -/
+  physical_eq : ∀ index, physical index = (leaves[index.val]'index.isLt).interval
+  /-- Each preparation retains the original root's differential and restricted endpoints. -/
+  pieces_eq : ∀ index, pieces.get index = prepared.restrict (physical index).start (physical index).finish
+  /-- Each saved head is the output of its same actual affine-source program. -/
+  heads_eq : ∀ index, heads index = (sources.get index).program.output
+  /-- The saved whole output belongs to its same retained original affine-source program. -/
+  output_eq : output = whole.program.output
+
+end CoverSources
+
 set_option genInjectivity false in
 /-- Original preparations and affine sources retain one actual cover's ordered physical leaves.
 
 The structure stores restricted preparations, the whole source, leaf sources,
-saved output heads and the whole output. Its certificates retain the same
-cover, interval word and constructor readbacks. All sources keep the original
-raw expression, common denominator bounds and their own signed affine widths.
-No scanner, comparison or desired output relation is a field.
+saved output heads and the whole output, with its cover, interval-word and
+constructor readback certificates bundled in `laws`. All sources keep the
+original raw expression, common denominator bounds and their own signed affine
+widths. No scanner, comparison or desired output relation is a field.
 -/
 structure CoverSources (prepared : Prepared curve start stop) (interval : Interval.Bounds)
     (cover : Path.Cover prepared.edge interval) (leaves : List (Path.Cover.Leaf prepared.edge))
@@ -65,12 +91,6 @@ structure CoverSources (prepared : Prepared curve start stop) (interval : Interv
     (floor upper numeratorFactor : Rational) where
   /-- The same original restricted preparation bank without preparing its curves again. -/
   pieces : DependentVector fun index => Prepared curve (physical index).start (physical index).finish
-  /-- The retained physical leaf word belongs to the same original cover. -/
-  leaves_original : leaves = cover.leaves
-  /-- Every retained interval reads its same original leaf's materialized endpoints. -/
-  physical_original : ∀ index, physical index = (leaves[index.val]'index.isLt).interval
-  /-- Each preparation retains the original root's differential and restricted endpoints. -/
-  pieces_original : ∀ index, pieces.get index = prepared.restrict (physical index).start (physical index).finish
   /-- The actual whole affine source and its retained rational-program caches. -/
   whole : RefinementProgram.AffineSource raw ⟨start, stop⟩ floor upper ((stop - start) ^ 2 * numeratorFactor)
   /-- The ordered original leaf sources without constructing another affine source. -/
@@ -78,22 +98,42 @@ structure CoverSources (prepared : Prepared curve start stop) (interval : Interv
     (((physical index).finish - (physical index).start) ^ 2 * numeratorFactor)
   /-- The already completed output heads in their actual leaf order. -/
   heads : VectorData CoherentNamed leaves.length
-  /-- Each saved head is the output of its same actual affine-source program. -/
-  heads_original : ∀ index, heads index = (sources.get index).program.output
   /-- The original whole output without replaying its program's output controller. -/
   output : CoherentNamed
-  /-- The saved whole output belongs to its same retained original affine-source program. -/
-  output_original : output = whole.program.output
+  /-- Exact cover-leaf, restriction and output-head provenance equations for this cover source bank. -/
+  laws : CoverSources.Laws prepared interval cover leaves physical pieces whole sources heads output
 
 namespace CoverSources
 
-variable {prepared : Prepared curve start stop} {interval : Interval.Bounds}
-variable {cover : Path.Cover prepared.edge interval} {leaves : List (Path.Cover.Leaf prepared.edge)}
-variable {physical : Fin leaves.length → Partition.Interval} {raw : RationalPolynomial}
-variable {floor upper numeratorFactor : Rational}
-variable (actual : CoverSources prepared interval cover leaves physical raw floor upper numeratorFactor)
+variable
+  {prepared : Prepared curve start stop} {interval : Interval.Bounds}
+  {cover : Path.Cover prepared.edge interval} {leaves : List (Path.Cover.Leaf prepared.edge)}
+  {physical : Fin leaves.length → Partition.Interval} {raw : RationalPolynomial}
+  {floor upper numeratorFactor : Rational}
+  (actual : CoverSources prepared interval cover leaves physical raw floor upper numeratorFactor)
 
 include actual
+
+/-- The retained physical leaf word belongs to the same original cover. -/
+theorem leaves_original : leaves = cover.leaves :=
+  actual.laws.leaves_eq
+
+/-- Every retained interval reads its same original leaf's materialized endpoints. -/
+theorem physical_original : ∀ index, physical index = (leaves[index.val]'index.isLt).interval :=
+  actual.laws.physical_eq
+
+/-- Each preparation retains the original root's differential and restricted endpoints. -/
+theorem pieces_original : ∀ index,
+    actual.pieces.get index = prepared.restrict (physical index).start (physical index).finish :=
+  actual.laws.pieces_eq
+
+/-- Each saved head is the output of its same actual affine-source program. -/
+theorem heads_original : ∀ index, actual.heads index = (actual.sources.get index).program.output :=
+  actual.laws.heads_eq
+
+/-- The saved whole output belongs to its same retained original affine-source program. -/
+theorem output_original : actual.output = actual.whole.program.output :=
+  actual.laws.output_eq
 
 /-- Form the ordered word of the same retained source-program pointers. -/
 def word : List RefinementProgram := List.ofFn (fun index => (actual.sources.get index).program)
@@ -155,10 +195,10 @@ theorem position_nonzero (index : Fin leaves.length) (time : Rational)
     (actual.pieces.get index).position 1 time ≠ 0 :=
   (actual.pieces.get index).halfPlane_position_nonzero (actual.cell index) inside defined
 
-variable {parameter : Rational}
-
-variable (partials : VectorData CoordinatePolynomial 2) (partialsOriginal : partials = prepared.edge.derivatives)
-variable (rawOriginal : raw = prepared.turningExpression partials parameter)
+variable
+  {parameter : Rational}
+  (partials : VectorData CoordinatePolynomial 2) (partialsOriginal : partials = prepared.edge.derivatives)
+  (rawOriginal : raw = prepared.turningExpression partials parameter)
 
 include partialsOriginal rawOriginal
 
@@ -204,18 +244,19 @@ def output_equivalent_ofObservations
     (afterGeometricOriginal : afterGeometric = RefinementProgram.geometricSum word)
     (positive : 0 < parameter) :
     NamedEquivalent actual.output.name after.name :=
-  prepared.cover_affineSources_output_equivalent_ofObservations interval initial terminal proper cover
-    leaves actual.leaves_original physical actual.physical_original (fun index => actual.pieces.get index)
-    partials partialsOriginal raw rawOriginal floor upper ((stop - start) ^ 2 * numeratorFactor)
-    actual.whole defined (fun _ => floor) (fun _ => upper)
+  prepared.cover_affineSources_output_equivalent_ofObservations interval cover leaves physical
+    (fun index => actual.pieces.get index) partials raw floor upper ((stop - start) ^ 2 * numeratorFactor)
+    actual.whole (fun _ => floor) (fun _ => upper)
     (fun index => ((physical index).finish - (physical index).start) ^ 2 * numeratorFactor)
-    (fun index => actual.sources.get index) reciprocal reciprocalOriginal (List.ofFn (fun index => index)) rfl
-    normalized (fun index => Fin.cast countOriginal index)
-    (ofFn_cast countOriginal (fun index => index)).symm normalizedOriginal
-    word (wordOriginal.trans (map_ofFn (function := fun index : Fin leaves.length => index)
+    (fun index => actual.sources.get index) reciprocal (List.ofFn (fun index => index))
+    normalized (fun index => Fin.cast countOriginal index) word actual.heads
+    actual.output after beforeGeometric afterGeometric
+    initial terminal proper actual.leaves_original actual.physical_original partialsOriginal rawOriginal defined
+    reciprocalOriginal rfl (ofFn_cast countOriginal (fun index => index)).symm normalizedOriginal
+    (wordOriginal.trans (map_ofFn (function := fun index : Fin leaves.length => index)
       (transform := fun index => (actual.sources.get index).program)).symm)
-    actual.heads actual.heads_original actual.output after actual.output_original afterOriginal
-    beforeGeometric afterGeometric beforeGeometricOriginal afterGeometricOriginal (positive := positive)
+    actual.heads_original actual.output_original afterOriginal
+    beforeGeometricOriginal afterGeometricOriginal (positive := positive)
 
 /-- The retained whole-to-leaf controller is exactly its original genuine affine-source constructor.
 
@@ -242,18 +283,19 @@ theorem output_equivalent_ofObservations_original
       initial terminal proper defined reciprocal reciprocalOriginal normalized countOriginal normalizedOriginal
       word wordOriginal after afterOriginal beforeGeometric afterGeometric
       beforeGeometricOriginal afterGeometricOriginal (positive := positive) =
-  prepared.cover_affineSources_output_equivalent_ofObservations interval initial terminal proper cover
-    leaves actual.leaves_original physical actual.physical_original (fun index => actual.pieces.get index)
-    partials partialsOriginal raw rawOriginal floor upper ((stop - start) ^ 2 * numeratorFactor)
-    actual.whole defined (fun _ => floor) (fun _ => upper)
+  prepared.cover_affineSources_output_equivalent_ofObservations interval cover leaves physical
+    (fun index => actual.pieces.get index) partials raw floor upper ((stop - start) ^ 2 * numeratorFactor)
+    actual.whole (fun _ => floor) (fun _ => upper)
     (fun index => ((physical index).finish - (physical index).start) ^ 2 * numeratorFactor)
-    (fun index => actual.sources.get index) reciprocal reciprocalOriginal (List.ofFn (fun index => index)) rfl
-    normalized (fun index => Fin.cast countOriginal index)
-    (ofFn_cast countOriginal (fun index => index)).symm normalizedOriginal
-    word (wordOriginal.trans (actual.word_original.trans (map_ofFn (function := fun index : Fin leaves.length => index)
+    (fun index => actual.sources.get index) reciprocal (List.ofFn (fun index => index))
+    normalized (fun index => Fin.cast countOriginal index) word actual.heads
+    actual.output after beforeGeometric afterGeometric
+    initial terminal proper actual.leaves_original actual.physical_original partialsOriginal rawOriginal defined
+    reciprocalOriginal rfl (ofFn_cast countOriginal (fun index => index)).symm normalizedOriginal
+    (wordOriginal.trans (actual.word_original.trans (map_ofFn (function := fun index : Fin leaves.length => index)
       (transform := fun index => (actual.sources.get index).program)).symm))
-    actual.heads actual.heads_original actual.output after actual.output_original afterOriginal
-    beforeGeometric afterGeometric beforeGeometricOriginal afterGeometricOriginal (positive := positive) := by
+    actual.heads_original actual.output_original afterOriginal
+    beforeGeometricOriginal afterGeometricOriginal (positive := positive) := by
   dsimp only [output_equivalent_ofObservations]
 
 end CoverSources
@@ -262,23 +304,24 @@ namespace CoverSources
 
 section Adoption
 
-variable (prepared : Prepared curve start stop) (interval : Interval.Bounds)
-variable (cover : Path.Cover prepared.edge interval) (leaves : List (Path.Cover.Leaf prepared.edge))
-variable (physical : Fin leaves.length → Partition.Interval) (raw : RationalPolynomial)
-variable (floor upper numeratorFactor : Rational)
-variable (pieces : DependentVector fun index =>
-  Prepared curve (physical index).start (physical index).finish)
-variable (leavesOriginal : leaves = cover.leaves)
-variable (physicalOriginal : ∀ index, physical index = (leaves[index.val]'index.isLt).interval)
-variable (piecesOriginal : ∀ index,
-  pieces.get index = prepared.restrict (physical index).start (physical index).finish)
-variable (whole : RefinementProgram.AffineSource raw ⟨start, stop⟩ floor upper
-  ((stop - start) ^ 2 * numeratorFactor))
-variable (sources : DependentVector fun index => RefinementProgram.AffineSource raw (physical index) floor upper
-  (((physical index).finish - (physical index).start) ^ 2 * numeratorFactor))
-variable (heads : VectorData CoherentNamed leaves.length)
-variable (headsOriginal : ∀ index, heads index = (sources.get index).program.output)
-variable (output : CoherentNamed) (outputOriginal : output = whole.program.output)
+variable
+  (prepared : Prepared curve start stop) (interval : Interval.Bounds)
+  (cover : Path.Cover prepared.edge interval) (leaves : List (Path.Cover.Leaf prepared.edge))
+  (physical : Fin leaves.length → Partition.Interval) (raw : RationalPolynomial)
+  (floor upper numeratorFactor : Rational)
+  (pieces : DependentVector fun index =>
+    Prepared curve (physical index).start (physical index).finish)
+  (leavesOriginal : leaves = cover.leaves)
+  (physicalOriginal : ∀ index, physical index = (leaves[index.val]'index.isLt).interval)
+  (piecesOriginal : ∀ index,
+    pieces.get index = prepared.restrict (physical index).start (physical index).finish)
+  (whole : RefinementProgram.AffineSource raw ⟨start, stop⟩ floor upper
+    ((stop - start) ^ 2 * numeratorFactor))
+  (sources : DependentVector fun index => RefinementProgram.AffineSource raw (physical index) floor upper
+    (((physical index).finish - (physical index).start) ^ 2 * numeratorFactor))
+  (heads : VectorData CoherentNamed leaves.length)
+  (headsOriginal : ∀ index, heads index = (sources.get index).program.output)
+  (output : CoherentNamed) (outputOriginal : output = whole.program.output)
 
 /-- Adopt an original cover's completed preparation, source, head and whole-output banks directly.
 
@@ -289,8 +332,8 @@ objects in their original order; it computes no preparation, source,
 program, head or output again and assumes no source-reading relation.
 -/
 def ofCaches : CoverSources prepared interval cover leaves physical raw floor upper numeratorFactor :=
-  ⟨pieces, leavesOriginal, physicalOriginal, piecesOriginal,
-    whole, sources, heads, headsOriginal, output, outputOriginal⟩
+  ⟨pieces, whole, sources, heads, output,
+    ⟨leavesOriginal, physicalOriginal, piecesOriginal, headsOriginal, outputOriginal⟩⟩
 
 /-- Cache adoption retains the exact supplied restricted preparation bank. -/
 theorem ofCaches_pieces :
@@ -331,25 +374,26 @@ end Adoption
 
 section Construction
 
-variable (prepared : Prepared curve start stop) (interval : Interval.Bounds)
-variable (cover : Path.Cover prepared.edge interval) (leaves : List (Path.Cover.Leaf prepared.edge))
-variable (leavesOriginal : leaves = cover.leaves)
-variable (physical : Fin leaves.length → Partition.Interval)
-variable (physicalOriginal : ∀ index, physical index = (leaves[index.val]'index.isLt).interval)
-variable (partials : VectorData CoordinatePolynomial 2)
-variable (realBounds imaginaryBounds realDerivativeBounds imaginaryDerivativeBounds : Horner)
-variable (realOriginal : realBounds = Lipschitz.denseHornerSqBounds prepared.edge.realPart interval)
-variable (imaginaryOriginal : imaginaryBounds = Lipschitz.denseHornerSqBounds prepared.edge.imagPart interval)
-variable (realDerivativeOriginal : realDerivativeBounds = Lipschitz.denseHornerSqBounds (partials.get 0) interval)
-variable (imaginaryDerivativeOriginal :
-  imaginaryDerivativeBounds = Lipschitz.denseHornerSqBounds (partials.get 1) interval)
-variable (initial : interval.Contains start) (terminal : interval.Contains stop)
-variable (floors : List Rational)
-variable (floorsOriginal : floors = cover.leaves.map (fun leaf => leaf.2.pivotCertificate.squaredFloor))
-variable (floor : Rational) (floorOriginal : floor = Data.Rat.List.Minimum.positiveMinimum floors)
-variable (raw : RationalPolynomial) (rawOriginal : raw = prepared.turningExpression partials 1)
-variable (reciprocal : Rational) (reciprocalOriginal : reciprocal = (realBounds.value + imaginaryBounds.value)⁻¹)
-variable (block : Nat) (blockOriginal : block = Contraction.block floor (realBounds.value + imaginaryBounds.value))
+variable
+  (prepared : Prepared curve start stop) (interval : Interval.Bounds)
+  (cover : Path.Cover prepared.edge interval) (leaves : List (Path.Cover.Leaf prepared.edge))
+  (leavesOriginal : leaves = cover.leaves)
+  (physical : Fin leaves.length → Partition.Interval)
+  (physicalOriginal : ∀ index, physical index = (leaves[index.val]'index.isLt).interval)
+  (partials : VectorData CoordinatePolynomial 2)
+  (realBounds imaginaryBounds realDerivativeBounds imaginaryDerivativeBounds : Horner)
+  (realOriginal : realBounds = Lipschitz.denseHornerSqBounds prepared.edge.realPart interval)
+  (imaginaryOriginal : imaginaryBounds = Lipschitz.denseHornerSqBounds prepared.edge.imagPart interval)
+  (realDerivativeOriginal : realDerivativeBounds = Lipschitz.denseHornerSqBounds (partials.get 0) interval)
+  (imaginaryDerivativeOriginal :
+    imaginaryDerivativeBounds = Lipschitz.denseHornerSqBounds (partials.get 1) interval)
+  (initial : interval.Contains start) (terminal : interval.Contains stop)
+  (floors : List Rational)
+  (floorsOriginal : floors = cover.leaves.map (fun leaf => leaf.2.pivotCertificate.squaredFloor))
+  (floor : Rational) (floorOriginal : floor = Data.Rat.List.Minimum.positiveMinimum floors)
+  (raw : RationalPolynomial) (rawOriginal : raw = prepared.turningExpression partials 1)
+  (reciprocal : Rational) (reciprocalOriginal : reciprocal = (realBounds.value + imaginaryBounds.value)⁻¹)
+  (block : Nat) (blockOriginal : block = Contraction.block floor (realBounds.value + imaginaryBounds.value))
 
 include leavesOriginal physicalOriginal
 
@@ -411,29 +455,30 @@ end Construction
 
 section QuadraticConstruction
 
-variable (prepared : Prepared curve start stop) (interval : Interval.Bounds)
-variable (cover : Path.Cover prepared.edge interval) (leaves : List (Path.Cover.Leaf prepared.edge))
-variable (leavesOriginal : leaves = cover.leaves)
-variable (physical : Fin leaves.length → Partition.Interval)
-variable (physicalOriginal : ∀ index, physical index = (leaves[index.val]'index.isLt).interval)
-variable (partials : VectorData CoordinatePolynomial 2)
-variable (realBounds imaginaryBounds realDerivativeBounds imaginaryDerivativeBounds : Horner)
-variable (realOriginal : realBounds = Lipschitz.denseHornerSqBounds prepared.edge.realPart interval)
-variable (imaginaryOriginal : imaginaryBounds = Lipschitz.denseHornerSqBounds prepared.edge.imagPart interval)
-variable (realDerivativeOriginal : realDerivativeBounds = Lipschitz.denseHornerSqBounds (partials.get 0) interval)
-variable (imaginaryDerivativeOriginal :
-  imaginaryDerivativeBounds = Lipschitz.denseHornerSqBounds (partials.get 1) interval)
-variable (initial : interval.Contains start) (terminal : interval.Contains stop)
-variable (floors : List Rational)
-variable (floorsOriginal : floors = cover.leaves.map (fun leaf => leaf.2.pivotCertificate.squaredFloor))
-variable (floor : Rational) (floorOriginal : floor = Data.Rat.List.Minimum.positiveMinimum floors)
-variable (parameter : Rational) (positive : 0 < parameter)
-variable (raw : RationalPolynomial) (rawOriginal : raw = prepared.turningExpression partials parameter)
-variable (reciprocal : Rational)
-variable (reciprocalOriginal : reciprocal = (realBounds.value + parameter * imaginaryBounds.value)⁻¹)
-variable (block : Nat)
-variable (blockOriginal : block = Contraction.block (min 1 parameter * floor)
-  (realBounds.value + parameter * imaginaryBounds.value))
+variable
+  (prepared : Prepared curve start stop) (interval : Interval.Bounds)
+  (cover : Path.Cover prepared.edge interval) (leaves : List (Path.Cover.Leaf prepared.edge))
+  (leavesOriginal : leaves = cover.leaves)
+  (physical : Fin leaves.length → Partition.Interval)
+  (physicalOriginal : ∀ index, physical index = (leaves[index.val]'index.isLt).interval)
+  (partials : VectorData CoordinatePolynomial 2)
+  (realBounds imaginaryBounds realDerivativeBounds imaginaryDerivativeBounds : Horner)
+  (realOriginal : realBounds = Lipschitz.denseHornerSqBounds prepared.edge.realPart interval)
+  (imaginaryOriginal : imaginaryBounds = Lipschitz.denseHornerSqBounds prepared.edge.imagPart interval)
+  (realDerivativeOriginal : realDerivativeBounds = Lipschitz.denseHornerSqBounds (partials.get 0) interval)
+  (imaginaryDerivativeOriginal :
+    imaginaryDerivativeBounds = Lipschitz.denseHornerSqBounds (partials.get 1) interval)
+  (initial : interval.Contains start) (terminal : interval.Contains stop)
+  (floors : List Rational)
+  (floorsOriginal : floors = cover.leaves.map (fun leaf => leaf.2.pivotCertificate.squaredFloor))
+  (floor : Rational) (floorOriginal : floor = Data.Rat.List.Minimum.positiveMinimum floors)
+  (parameter : Rational) (positive : 0 < parameter)
+  (raw : RationalPolynomial) (rawOriginal : raw = prepared.turningExpression partials parameter)
+  (reciprocal : Rational)
+  (reciprocalOriginal : reciprocal = (realBounds.value + parameter * imaginaryBounds.value)⁻¹)
+  (block : Nat)
+  (blockOriginal : block = Contraction.block (min 1 parameter * floor)
+    (realBounds.value + parameter * imaginaryBounds.value))
 
 /-- Construct the same cover source bank in its actual positive quadratic parameter.
 
@@ -494,28 +539,29 @@ end QuadraticConstruction
 
 section WholeAdoption
 
-variable (prepared : Prepared curve start stop) (interval : Interval.Bounds)
-variable (cover : Path.Cover prepared.edge interval) (leaves : List (Path.Cover.Leaf prepared.edge))
-variable (leavesOriginal : leaves = cover.leaves)
-variable (physical : Fin leaves.length → Partition.Interval)
-variable (physicalOriginal : ∀ index, physical index = (leaves[index.val]'index.isLt).interval)
-variable (ambient : Interval.Bounds) (partials : VectorData CoordinatePolynomial 2)
-variable (real imaginary realDerivative imaginaryDerivative : Horner)
-variable (realOriginal : real = Lipschitz.denseHornerSqBounds prepared.edge.realPart ambient)
-variable (imaginaryOriginal : imaginary = Lipschitz.denseHornerSqBounds prepared.edge.imagPart ambient)
-variable (realDerivativeOriginal : realDerivative = Lipschitz.denseHornerSqBounds (partials.get 0) ambient)
-variable (imaginaryDerivativeOriginal :
-  imaginaryDerivative = Lipschitz.denseHornerSqBounds (partials.get 1) ambient)
-variable (physicalInitial : ∀ index, ambient.Contains (physical index).start)
-variable (physicalTerminal : ∀ index, ambient.Contains (physical index).finish)
-variable (floor : Rational) (positive : 0 < floor)
-variable (normLower : ∀ time, ambient.Contains time → floor ≤ (Path.value prepared.edge 1 time).norm)
-variable (raw : RationalPolynomial) (rawOriginal : raw = prepared.turningExpression partials 1)
-variable (reciprocal : Rational) (reciprocalOriginal : reciprocal = (real.value + imaginary.value)⁻¹)
-variable (block : Nat) (blockOriginal : block = Contraction.block floor (real.value + imaginary.value))
-variable (whole : RefinementProgram.AffineSource raw ⟨start, stop⟩ floor (real.value + imaginary.value)
-  ((stop - start) ^ 2 * ((real.value + imaginary.value) * (realDerivative.value + imaginaryDerivative.value))))
-variable (output : CoherentNamed) (outputOriginal : output = whole.program.output)
+variable
+  (prepared : Prepared curve start stop) (interval : Interval.Bounds)
+  (cover : Path.Cover prepared.edge interval) (leaves : List (Path.Cover.Leaf prepared.edge))
+  (leavesOriginal : leaves = cover.leaves)
+  (physical : Fin leaves.length → Partition.Interval)
+  (physicalOriginal : ∀ index, physical index = (leaves[index.val]'index.isLt).interval)
+  (ambient : Interval.Bounds) (partials : VectorData CoordinatePolynomial 2)
+  (real imaginary realDerivative imaginaryDerivative : Horner)
+  (realOriginal : real = Lipschitz.denseHornerSqBounds prepared.edge.realPart ambient)
+  (imaginaryOriginal : imaginary = Lipschitz.denseHornerSqBounds prepared.edge.imagPart ambient)
+  (realDerivativeOriginal : realDerivative = Lipschitz.denseHornerSqBounds (partials.get 0) ambient)
+  (imaginaryDerivativeOriginal :
+    imaginaryDerivative = Lipschitz.denseHornerSqBounds (partials.get 1) ambient)
+  (physicalInitial : ∀ index, ambient.Contains (physical index).start)
+  (physicalTerminal : ∀ index, ambient.Contains (physical index).finish)
+  (floor : Rational) (positive : 0 < floor)
+  (normLower : ∀ time, ambient.Contains time → floor ≤ (Path.value prepared.edge 1 time).norm)
+  (raw : RationalPolynomial) (rawOriginal : raw = prepared.turningExpression partials 1)
+  (reciprocal : Rational) (reciprocalOriginal : reciprocal = (real.value + imaginary.value)⁻¹)
+  (block : Nat) (blockOriginal : block = Contraction.block floor (real.value + imaginary.value))
+  (whole : RefinementProgram.AffineSource raw ⟨start, stop⟩ floor (real.value + imaginary.value)
+    ((stop - start) ^ 2 * ((real.value + imaginary.value) * (realDerivative.value + imaginaryDerivative.value))))
+  (output : CoherentNamed) (outputOriginal : output = whole.program.output)
 
 /-- Complete only missing cover-leaf data while adopting a retained whole source and its original head.
 
@@ -574,7 +620,6 @@ theorem prepareOfWhole_output :
 
 end WholeAdoption
 
-
 /-- The actual cover compares any admitted original whole observation with its same saved leaf fold.
 
 The original cover and physical interval readbacks derive the true ordered
@@ -591,25 +636,27 @@ keeps private interval-normalization code in its original provider module.
     {leaves : List (Path.Cover.Leaf prepared.edge)} {physical : Fin leaves.length → Partition.Interval}
     {raw : RationalPolynomial} {floor upper numeratorFactor : Rational}
     (actual : CoverSources prepared interval cover leaves physical raw floor upper numeratorFactor)
-    (partials : VectorData CoordinatePolynomial 2) (partialsOriginal : partials = prepared.edge.derivatives)
-    (rawOriginal : raw = prepared.turningExpression partials parameter)
-    (initial : interval.lower = start) (terminal : interval.upper = stop) (proper : start < stop)
-    (defined : ∀ index time, 0 ≤ time → time ≤ 1 → curve.denominatorAt
-      ((physical index).start + ((physical index).finish - (physical index).start) * time) ≠ 0)
-    (positive : 0 < parameter)
-    (source : RefinementProgram) (sourceAdmitted : source.Admits (prepared.turningCoefficient parameter))
+    (partials : VectorData CoordinatePolynomial 2) (source : RefinementProgram)
     (whole : source.Observation) (observations : ∀ index, (actual.sources.get index).program.Observation)
-    (items : List (Fin leaves.length)) (itemsOriginal : items = List.ofFn (fun index => index))
+    (items : List (Fin leaves.length))
     (fold : Sum.ObservedFold (fun index => (observations index).output)
       (fun index => (observations index).geometric) items)
-    (reciprocal : Rational) (reciprocalOriginal : reciprocal = (stop - start)⁻¹)
-    (normalized : List Partition.Interval) (occurrences : Fin normalized.length → Fin leaves.length)
-    (inventory : items = List.ofFn occurrences)
-    (normalizedOriginal : ∀ index : Fin normalized.length, normalized[index.val]'index.isLt =
-      Partition.Affine.normalize ⟨start, stop⟩ reciprocal reciprocalOriginal (physical (occurrences index)))
-    (word : List RefinementProgram)
-    (wordOriginal : word = items.map (fun index => (actual.sources.get index).program)) :
-    NamedEquivalent whole.output.name fold.1.name := by
+    (reciprocal : Rational) (normalized : List Partition.Interval)
+    (occurrences : Fin normalized.length → Fin leaves.length) (word : List RefinementProgram) :
+    partials = prepared.edge.derivatives → raw = prepared.turningExpression partials parameter →
+    interval.lower = start → interval.upper = stop → start < stop →
+    (∀ index time, 0 ≤ time → time ≤ 1 → curve.denominatorAt
+      ((physical index).start + ((physical index).finish - (physical index).start) * time) ≠ 0) →
+    0 < parameter → source.Admits (prepared.turningCoefficient parameter) →
+    items = List.ofFn (fun index => index) →
+    (reciprocalOriginal : reciprocal = (stop - start)⁻¹) →
+    items = List.ofFn occurrences →
+    (∀ index : Fin normalized.length, normalized[index.val]'index.isLt =
+      Partition.Affine.normalize ⟨start, stop⟩ reciprocal reciprocalOriginal (physical (occurrences index))) →
+    word = items.map (fun index => (actual.sources.get index).program) →
+    NamedEquivalent whole.output.name fold.value.name := by
+  intro partialsOriginal rawOriginal initial terminal proper defined positive sourceAdmitted
+    itemsOriginal reciprocalOriginal inventory normalizedOriginal wordOriginal
   have physicalWord : items.map physical = cover.leaves.map Path.Cover.Leaf.interval := by
     rewrite [itemsOriginal, map_ofFn]
     exact (ofFn_congr actual.physical_original).trans

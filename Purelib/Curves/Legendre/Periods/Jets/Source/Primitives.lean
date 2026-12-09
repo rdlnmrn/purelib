@@ -39,6 +39,32 @@ variable {parameter : Canonical} {count : Nat}
   {start finish : Canonical} {allowance : Rational}
 
 set_option genInjectivity false in
+/-- Defining norm, radius, bound and spatial-primitive equalities for one relation-cell primitive bundle. -/
+structure PrimitiveModelsLaws (models : CellModels request start finish allowance)
+    (displacementNorm radius bound : Rational)
+    (zero : Primitive.Comparison models.zero)
+    (one : Primitive.Comparison models.one)
+    (scalar : Primitive.Comparison models.scalar) : Prop where
+  /-- The cached norm belongs to the original displayed endpoints. -/
+  displacementNorm_eq : displacementNorm = Norm.Basic.normSq (finish - start)
+  /-- The radius is the allowance of the retained actual source selection. -/
+  radius_eq : radius = quarterRadius cache.scale request.selection.stage
+  /-- The common ceiling consumes the same retained displacement norm and selected source radius. -/
+  bound_eq : bound = displacementNorm * radius
+  /-- The first primitive compiles the original selected source primitive at the exact original row cell. -/
+  zero_value_eq : zero.value = Primitive.spatialPrimitive models.zero request.models.primitiveZero.value
+  /-- The first comparison retains the shared original local ceiling. -/
+  zero_bound_eq : zero.bound = bound
+  /-- The second primitive compiles the original selected source primitive at the exact original row cell. -/
+  one_value_eq : one.value = Primitive.spatialPrimitive models.one request.models.primitiveOne.value
+  /-- The second comparison retains the shared original local ceiling. -/
+  one_bound_eq : one.bound = bound
+  /-- The scalar primitive compiles its original selected cubic primitive on that exact original row cell. -/
+  scalar_value_eq : scalar.value = Primitive.spatialPrimitive models.scalar request.models.scalarPrimitive.value
+  /-- The scalar comparison retains the shared original local ceiling. -/
+  scalar_bound_eq : scalar.bound = bound
+
+set_option genInjectivity false in
 /-- The original three relation-cell primitive caches with source-derived local bounds.
 
 The input cell models remain indexed. The original selected source radius
@@ -48,34 +74,18 @@ residual; no integral equality or endpoint estimate is an input. -/
 structure PrimitiveModels (models : CellModels request start finish allowance) where
   /-- The cached quadrance of the same original segment displacement. -/
   displacementNorm : Rational
-  /-- The cached norm belongs to the original displayed endpoints. -/
-  displacementNorm_eq : displacementNorm = Norm.Basic.normSq (finish - start)
   /-- The cached original selected source radius. -/
   radius : Rational
-  /-- The radius is the allowance of the retained actual source selection. -/
-  radius_eq : radius = quarterRadius cache.scale request.selection.stage
   /-- The common original-cell derivative residual ceiling. -/
   bound : Rational
-  /-- The common ceiling consumes the same retained displacement norm and selected source radius. -/
-  bound_eq : bound = displacementNorm * radius
   /-- The original first relation-cell primitive and displaced residual caches. -/
   zero : Primitive.Comparison models.zero
-  /-- The first primitive compiles the original selected source primitive at the exact original row cell. -/
-  zero_value_eq : zero.value = Primitive.spatialPrimitive models.zero request.models.primitiveZero
-  /-- The first comparison retains the shared original local ceiling. -/
-  zero_bound_eq : zero.bound = bound
   /-- The original second relation-cell primitive and displaced residual caches. -/
   one : Primitive.Comparison models.one
-  /-- The second primitive compiles the original selected source primitive at the exact original row cell. -/
-  one_value_eq : one.value = Primitive.spatialPrimitive models.one request.models.primitiveOne
-  /-- The second comparison retains the shared original local ceiling. -/
-  one_bound_eq : one.bound = bound
   /-- The original scalar relation-cell primitive and displaced residual caches. -/
   scalar : Primitive.Comparison models.scalar
-  /-- The scalar primitive compiles its original selected cubic primitive on that exact original row cell. -/
-  scalar_value_eq : scalar.value = Primitive.spatialPrimitive models.scalar request.models.scalarPrimitive
-  /-- The scalar comparison retains the shared original local ceiling. -/
-  scalar_bound_eq : scalar.bound = bound
+  /-- Defining norm, radius, bound and spatial-primitive equalities. -/
+  laws : PrimitiveModelsLaws models displacementNorm radius bound zero one scalar
 
 constructive_injectivity PrimitiveModels
 
@@ -128,61 +138,109 @@ def build (models : CellModels request start finish allowance)
   have oneFinish : models.one.finish = finish := by rw [models.one_eq]; rfl
   have scalarStart : models.scalar.start = start := by rw [models.scalar_eq]; rfl
   have scalarFinish : models.scalar.finish = finish := by rw [models.scalar_eq]; rfl
-  let zero := Primitive.Comparison.ofSpatialBound models.zero request.models.primitiveZero bound
-    (displaced_source_bound patch.box models.zero request.rows.zero request.models.primitiveZero radius displacementNorm
+  let zero := Primitive.Comparison.ofSpatialBound models.zero request.models.primitiveZero.value bound
+    (displaced_source_bound patch.box models.zero request.rows.zero request.models.primitiveZero.value
+      radius displacementNorm
       zeroStart zeroFinish rfl models.zero_eval (fun _ inside => request.zero_error_le inside)
       startInside finishInside)
-  let one := Primitive.Comparison.ofSpatialBound models.one request.models.primitiveOne bound
-    (displaced_source_bound patch.box models.one request.rows.one request.models.primitiveOne radius displacementNorm
+  let one := Primitive.Comparison.ofSpatialBound models.one request.models.primitiveOne.value bound
+    (displaced_source_bound patch.box models.one request.rows.one request.models.primitiveOne.value
+      radius displacementNorm
       oneStart oneFinish rfl models.one_eval (fun _ inside => request.one_error_le inside)
       startInside finishInside)
-  let scalar := Primitive.Comparison.ofSpatialBound models.scalar request.models.scalarPrimitive bound
-    (displaced_source_bound patch.box models.scalar request.rows.scalar request.models.scalarPrimitive radius
+  let scalar := Primitive.Comparison.ofSpatialBound models.scalar request.models.scalarPrimitive.value bound
+    (displaced_source_bound patch.box models.scalar request.rows.scalar request.models.scalarPrimitive.value radius
       displacementNorm
       scalarStart scalarFinish rfl models.scalar_eval (fun _ inside => request.scalar_error_le inside)
       startInside finishInside)
-  exact ⟨displacementNorm, rfl, radius, rfl, bound, rfl, zero, rfl, rfl, one, rfl, rfl, scalar, rfl, rfl⟩
+  exact ⟨displacementNorm, radius, bound, zero, one, scalar, ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
+
+/-- The cached norm belongs to the original displayed endpoints. -/
+theorem displacementNorm_eq {models : CellModels request start finish allowance} (primitives : PrimitiveModels models) :
+    primitives.displacementNorm = Norm.Basic.normSq (finish - start) :=
+  primitives.laws.displacementNorm_eq
+
+/-- The radius is the allowance of the retained actual source selection. -/
+theorem radius_eq {models : CellModels request start finish allowance} (primitives : PrimitiveModels models) :
+    primitives.radius = quarterRadius cache.scale request.selection.stage :=
+  primitives.laws.radius_eq
+
+/-- The common ceiling consumes the same retained displacement norm and selected source radius. -/
+theorem bound_eq {models : CellModels request start finish allowance} (primitives : PrimitiveModels models) :
+    primitives.bound = primitives.displacementNorm * primitives.radius :=
+  primitives.laws.bound_eq
+
+/-- The first primitive compiles the original selected source primitive at the exact original row cell. -/
+theorem zero_value_eq {models : CellModels request start finish allowance} (primitives : PrimitiveModels models) :
+    primitives.zero.value = Primitive.spatialPrimitive models.zero request.models.primitiveZero.value :=
+  primitives.laws.zero_value_eq
+
+/-- The first comparison retains the shared original local ceiling. -/
+theorem zero_bound_eq {models : CellModels request start finish allowance} (primitives : PrimitiveModels models) :
+    primitives.zero.bound = primitives.bound :=
+  primitives.laws.zero_bound_eq
+
+/-- The second primitive compiles the original selected source primitive at the exact original row cell. -/
+theorem one_value_eq {models : CellModels request start finish allowance} (primitives : PrimitiveModels models) :
+    primitives.one.value = Primitive.spatialPrimitive models.one request.models.primitiveOne.value :=
+  primitives.laws.one_value_eq
+
+/-- The second comparison retains the shared original local ceiling. -/
+theorem one_bound_eq {models : CellModels request start finish allowance} (primitives : PrimitiveModels models) :
+    primitives.one.bound = primitives.bound :=
+  primitives.laws.one_bound_eq
+
+/-- The scalar primitive compiles its original selected cubic primitive on that exact original row cell. -/
+theorem scalar_value_eq {models : CellModels request start finish allowance} (primitives : PrimitiveModels models) :
+    primitives.scalar.value = Primitive.spatialPrimitive models.scalar request.models.scalarPrimitive.value :=
+  primitives.laws.scalar_value_eq
+
+/-- The scalar comparison retains the shared original local ceiling. -/
+theorem scalar_bound_eq {models : CellModels request start finish allowance} (primitives : PrimitiveModels models) :
+    primitives.scalar.bound = primitives.bound :=
+  primitives.laws.scalar_bound_eq
 
 /-- The first retained local primitive starts at the original spatial primitive reading. -/
 theorem zero_start {models : CellModels request start finish allowance} (primitives : PrimitiveModels models) :
-    primitives.zero.value.eval 0 = request.models.primitiveZero.eval start := by
+    primitives.zero.value.eval 0 = request.models.primitiveZero.value.eval start := by
   rw [primitives.zero_value_eq, Primitive.spatialPrimitive_start, models.zero_eq]
   rfl
 
 /-- The first retained local primitive finishes at the original spatial primitive reading. -/
 theorem zero_finish {models : CellModels request start finish allowance} (primitives : PrimitiveModels models) :
-    primitives.zero.value.eval 1 = request.models.primitiveZero.eval finish := by
+    primitives.zero.value.eval 1 = request.models.primitiveZero.value.eval finish := by
   rw [primitives.zero_value_eq, Primitive.spatialPrimitive_finish, models.zero_eq]
   rfl
 
 /-- The second retained local primitive starts at the original spatial primitive reading. -/
 theorem one_start {models : CellModels request start finish allowance} (primitives : PrimitiveModels models) :
-    primitives.one.value.eval 0 = request.models.primitiveOne.eval start := by
+    primitives.one.value.eval 0 = request.models.primitiveOne.value.eval start := by
   rw [primitives.one_value_eq, Primitive.spatialPrimitive_start, models.one_eq]
   rfl
 
 /-- The second retained local primitive finishes at the original spatial primitive reading. -/
 theorem one_finish {models : CellModels request start finish allowance} (primitives : PrimitiveModels models) :
-    primitives.one.value.eval 1 = request.models.primitiveOne.eval finish := by
+    primitives.one.value.eval 1 = request.models.primitiveOne.value.eval finish := by
   rw [primitives.one_value_eq, Primitive.spatialPrimitive_finish, models.one_eq]
   rfl
 
 /-- The retained cubic scalar primitive starts at its original spatial primitive reading. -/
 theorem scalar_start {models : CellModels request start finish allowance} (primitives : PrimitiveModels models) :
-    primitives.scalar.value.eval 0 = request.models.scalarPrimitive.eval start := by
+    primitives.scalar.value.eval 0 = request.models.scalarPrimitive.value.eval start := by
   rw [primitives.scalar_value_eq, Primitive.spatialPrimitive_start, models.scalar_eq]
   rfl
 
 /-- The retained cubic scalar primitive finishes at its original spatial primitive reading. -/
 theorem scalar_finish {models : CellModels request start finish allowance} (primitives : PrimitiveModels models) :
-    primitives.scalar.value.eval 1 = request.models.scalarPrimitive.eval finish := by
+    primitives.scalar.value.eval 1 = request.models.scalarPrimitive.value.eval finish := by
   rw [primitives.scalar_value_eq, Primitive.spatialPrimitive_finish, models.scalar_eq]
   rfl
 
 /-- The first original row integral is controlled by the increment of its actual cached spatial primitive. -/
 theorem zero_integral_error_le {models : CellModels request start finish allowance}
     (primitives : PrimitiveModels models) :
-    Norm.Basic.normSq (request.models.primitiveZero.eval finish - request.models.primitiveZero.eval start -
+    Norm.Basic.normSq (request.models.primitiveZero.value.eval finish -
+      request.models.primitiveZero.value.eval start -
       models.zero.integralSample) ≤ 2 * primitives.bound := by
   have estimate := primitives.zero.integral_error_le
   rw [primitives.zero_start, primitives.zero_finish, primitives.zero_bound_eq] at estimate
@@ -191,7 +249,8 @@ theorem zero_integral_error_le {models : CellModels request start finish allowan
 /-- The second original row integral is controlled by the increment of its actual cached spatial primitive. -/
 theorem one_integral_error_le {models : CellModels request start finish allowance}
     (primitives : PrimitiveModels models) :
-    Norm.Basic.normSq (request.models.primitiveOne.eval finish - request.models.primitiveOne.eval start -
+    Norm.Basic.normSq (request.models.primitiveOne.value.eval finish -
+      request.models.primitiveOne.value.eval start -
       models.one.integralSample) ≤ 2 * primitives.bound := by
   have estimate := primitives.one.integral_error_le
   rw [primitives.one_start, primitives.one_finish, primitives.one_bound_eq] at estimate
@@ -200,7 +259,8 @@ theorem one_integral_error_le {models : CellModels request start finish allowanc
 /-- The original scalar row integral is controlled by the increment of its actual cached cubic primitive. -/
 theorem scalar_integral_error_le {models : CellModels request start finish allowance}
     (primitives : PrimitiveModels models) :
-    Norm.Basic.normSq (request.models.scalarPrimitive.eval finish - request.models.scalarPrimitive.eval start -
+    Norm.Basic.normSq (request.models.scalarPrimitive.value.eval finish -
+      request.models.scalarPrimitive.value.eval start -
       models.scalar.integralSample) ≤ 2 * primitives.bound := by
   have estimate := primitives.scalar.integral_error_le
   rw [primitives.scalar_start, primitives.scalar_finish, primitives.scalar_bound_eq] at estimate

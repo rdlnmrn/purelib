@@ -27,6 +27,7 @@ public import Purelib.Geometry.Rational.Box.Content
 import Purelib.Geometry.Rational.Box.Square.Centered
 import Purelib.Integration.Energy.Cell
 import Purelib.LinearAlgebra.Gaussian.Energy
+public import Purelib.Riemann.Periods.NormalizedCoefficients
 import Purelib.LinearAlgebra.Matrix.Multiplication
 import Purelib.LinearAlgebra.Matrix.Rational.Budget
 import Purelib.Polynomial.Dense.Evaluation
@@ -3432,33 +3433,35 @@ derived from box properness and the checked density bound. -/
     (requestCells data inverseLower
     certificate.comparison.sampleIndex vector nonzero)
   positiveCell := 0
-  positiveCell_area :=
-    (canonicalPositiveCell data inverseLower
-      certificate.comparison.sampleIndex vector nonzero).cell.area_positive
-  positiveCell_density :=
-    (canonicalPositiveCell data inverseLower
-      certificate.comparison.sampleIndex vector nonzero).density_positive
-  energy_le_raw := certificate.boundaryReduction.surfaceEnergy_le_raw
   refinementRadius := requestOutputRadius data inverseLower
     certificate.comparison.sampleIndex vector nonzero target
       certificate.comparison.radius certificate.comparison.positive
-  refinementRadiusPositive :=
-    requestOutputRadius_positive positive
-      certificate.comparison.positive
-      certificate.comparisonBudget_lt_energy
-  refinementTarget_lt_target :=
-    requestOutputRadius_sq_lt_target positive
-      certificate.comparison.positive
-      certificate.comparisonBudget_lt_energy
   comparisonRadius := certificate.comparison.radius
-  comparisonRadiusPositive := certificate.comparison.positive
-  synchronized_close := requestCenter_close (positive := positive)
-    certificate.comparison certificate.comparisonBudget_lt_energy
-  margin := by
-    simpa only [comparisonBudget,
-      requestNormalizedEnergy] using
-      requestBudgets_lt_energy positive certificate.comparison.positive
-        certificate.comparisonBudget_lt_energy
+  cellLaws :=
+    { positiveCell_area :=
+        (canonicalPositiveCell data inverseLower
+          certificate.comparison.sampleIndex vector nonzero).cell.area_positive
+      positiveCell_density :=
+        (canonicalPositiveCell data inverseLower
+          certificate.comparison.sampleIndex vector nonzero).density_positive
+      energy_le_raw := certificate.boundaryReduction.surfaceEnergy_le_raw }
+  radiusLaws :=
+    { refinementRadiusPositive :=
+        requestOutputRadius_positive positive
+          certificate.comparison.positive
+          certificate.comparisonBudget_lt_energy
+      refinementTarget_lt_target :=
+        requestOutputRadius_sq_lt_target positive
+          certificate.comparison.positive
+          certificate.comparisonBudget_lt_energy
+      comparisonRadiusPositive := certificate.comparison.positive
+      synchronized_close := requestCenter_close (positive := positive)
+        certificate.comparison certificate.comparisonBudget_lt_energy
+      margin := by
+        simpa only [comparisonBudget,
+          requestNormalizedEnergy] using
+          requestBudgets_lt_energy positive certificate.comparison.positive
+            certificate.comparisonBudget_lt_energy }
 
 end RequestCertificate
 
@@ -3500,44 +3503,46 @@ energy, its uniform lower chooses the comparison radius, and the persistent samp
       cellCount := 1
       cells := energyCells cells
       positiveCell := 0
-      positiveCell_area := (cells 0).area_positive
-      positiveCell_density := by
-        exact genusOneUniformSurfaceCell_density_positive curve
-          (scaledNormalizedCoefficients data
-            sampleIndex vector)
-          (certificate.genusOneScaledCoefficientLower_positive nonzero)
-          (certificate.genusOneScaledCoefficientLower_le sampleIndex vector)
-      energy_le_raw := reduction.surfaceEnergy_le_raw
       refinementRadius := refinementRadius
-      refinementRadiusPositive := refinementPositive
-      refinementTarget_lt_target :=
-        outputRadiusFromEnergy_sq_lt_target positive
-          comparison.positive
-          comparison_lt_energy
       comparisonRadius := comparison.radius
-      comparisonRadiusPositive := comparison.positive
-      synchronized_close := by
-        intro row column
-        exact
-          SynchronizedNormalization.centerMatrix_close_synchronized_of_index_eq
-            data inverseLower comparison.radius comparison.positive
-              sampleIndex comparison.sampleIndex_eq
-              (Quadratic.Bounds.squaredRefinementTarget
-                refinementRadius)
-              (Quadratic.Bounds.squaredRefinementTarget_positive
-                refinementPositive)
-              (outputRadiusFromEnergy_sq_lt_comparisonTarget positive
-                comparison.positive comparison_lt_energy) row column
-      margin := by
-        rw [← certificate.genusOneUniformNormalizedEnergyAt_eq sampleIndex
-          vector nonzero]
-        simpa only [comparisonBudget,
-          show outputRadiusFromEnergy_positive positive
-            comparison.positive
-              comparison_lt_energy = refinementPositive from rfl] using
-          outputRadiusFromEnergy_budgets_lt_energy positive
-            comparison.positive
-            comparison_lt_energy }
+      cellLaws :=
+        { positiveCell_area := (cells 0).area_positive
+          positiveCell_density := by
+            exact genusOneUniformSurfaceCell_density_positive curve
+              (scaledNormalizedCoefficients data
+                sampleIndex vector)
+              (certificate.genusOneScaledCoefficientLower_positive nonzero)
+              (certificate.genusOneScaledCoefficientLower_le sampleIndex vector)
+          energy_le_raw := reduction.surfaceEnergy_le_raw }
+      radiusLaws :=
+        { refinementRadiusPositive := refinementPositive
+          refinementTarget_lt_target :=
+            outputRadiusFromEnergy_sq_lt_target positive
+              comparison.positive
+              comparison_lt_energy
+          comparisonRadiusPositive := comparison.positive
+          synchronized_close := by
+            intro row column
+            exact
+              SynchronizedNormalization.centerMatrix_close_synchronized_of_index_eq
+                data inverseLower comparison.radius comparison.positive
+                  sampleIndex comparison.sampleIndex_eq
+                  (Quadratic.Bounds.squaredRefinementTarget
+                    refinementRadius)
+                  (Quadratic.Bounds.squaredRefinementTarget_positive
+                    refinementPositive)
+                  (outputRadiusFromEnergy_sq_lt_comparisonTarget positive
+                    comparison.positive comparison_lt_energy) row column
+          margin := by
+            rw [← certificate.genusOneUniformNormalizedEnergyAt_eq sampleIndex
+              vector nonzero]
+            simpa only [comparisonBudget,
+              show outputRadiusFromEnergy_positive positive
+                comparison.positive
+                  comparison_lt_energy = refinementPositive from rfl] using
+              outputRadiusFromEnergy_budgets_lt_energy positive
+                comparison.positive
+                comparison_lt_energy } }
 
 /-- A raw genus-one cut-surface certificate therefore supplies the complete finite normalized positivity transport, with
 no separate radius schedule. -/
@@ -3594,46 +3599,48 @@ Genus-one homogeneity supplies the requested coefficient cells and the synchroni
       cellCount := 1
       cells := energyCells cells
       positiveCell := 0
-      positiveCell_area := (cells 0).area_positive
-      positiveCell_density := by
-        exact genusOneScaledReferenceSurfaceCell_density_positive curve
-          (scaledNormalizedCoefficients data
-            sampleIndex vector)
-          (certificate.genusOneScaledCoefficientLower_positive nonzero)
-          (certificate.genusOneScaledCoefficientLower_le sampleIndex vector)
-      energy_le_raw :=
-        (certificate.scaledReferenceBoundaryReduction sampleIndex vector
-          nonzero).surfaceEnergy_le_raw
       refinementRadius := refinementRadius
-      refinementRadiusPositive := refinementPositive
-      refinementTarget_lt_target :=
-        outputRadiusFromEnergy_sq_lt_target positive
-          comparison.positive
-          comparison_lt_energy
       comparisonRadius := comparison.radius
-      comparisonRadiusPositive := comparison.positive
-      synchronized_close := by
-        intro row column
-        exact
-          SynchronizedNormalization.centerMatrix_close_synchronized_of_index_eq
-            data inverseLower comparison.radius comparison.positive
-              sampleIndex comparison.sampleIndex_eq
-              (Quadratic.Bounds.squaredRefinementTarget
-                refinementRadius)
-              (Quadratic.Bounds.squaredRefinementTarget_positive
-                refinementPositive)
-              (outputRadiusFromEnergy_sq_lt_comparisonTarget positive
-                comparison.positive comparison_lt_energy) row column
-      margin := by
-        rw [← certificate.genusOneScaledReferenceNormalizedEnergyAt_eq
-          sampleIndex vector nonzero]
-        simpa only [comparisonBudget,
-          show outputRadiusFromEnergy_positive positive
-            comparison.positive
-              comparison_lt_energy = refinementPositive from rfl] using
-          outputRadiusFromEnergy_budgets_lt_energy positive
-            comparison.positive
-            comparison_lt_energy }
+      cellLaws :=
+        { positiveCell_area := (cells 0).area_positive
+          positiveCell_density := by
+            exact genusOneScaledReferenceSurfaceCell_density_positive curve
+              (scaledNormalizedCoefficients data
+                sampleIndex vector)
+              (certificate.genusOneScaledCoefficientLower_positive nonzero)
+              (certificate.genusOneScaledCoefficientLower_le sampleIndex vector)
+          energy_le_raw :=
+            (certificate.scaledReferenceBoundaryReduction sampleIndex vector
+              nonzero).surfaceEnergy_le_raw }
+      radiusLaws :=
+        { refinementRadiusPositive := refinementPositive
+          refinementTarget_lt_target :=
+            outputRadiusFromEnergy_sq_lt_target positive
+              comparison.positive
+              comparison_lt_energy
+          comparisonRadiusPositive := comparison.positive
+          synchronized_close := by
+            intro row column
+            exact
+              SynchronizedNormalization.centerMatrix_close_synchronized_of_index_eq
+                data inverseLower comparison.radius comparison.positive
+                  sampleIndex comparison.sampleIndex_eq
+                  (Quadratic.Bounds.squaredRefinementTarget
+                    refinementRadius)
+                  (Quadratic.Bounds.squaredRefinementTarget_positive
+                    refinementPositive)
+                  (outputRadiusFromEnergy_sq_lt_comparisonTarget positive
+                    comparison.positive comparison_lt_energy) row column
+          margin := by
+            rw [← certificate.genusOneScaledReferenceNormalizedEnergyAt_eq
+              sampleIndex vector nonzero]
+            simpa only [comparisonBudget,
+              show outputRadiusFromEnergy_positive positive
+                comparison.positive
+                  comparison_lt_energy = refinementPositive from rfl] using
+              outputRadiusFromEnergy_budgets_lt_energy positive
+                comparison.positive
+                comparison_lt_energy } }
 
 /-- A genus-one unit surface inequality supplies the entire finite normalized energy transport, so no arbitrary
 coefficient or box family remains in the public analytic input. -/
@@ -3812,34 +3819,36 @@ cell. -/
   cells := certificate.boundaryReduction.effectiveCells
     certificate.boundaryError_lt_surface
   positiveCell := 0
-  positiveCell_area :=
-    certificate.boundaryReduction.effectiveSurfaceEnergy_positive
-      certificate.boundaryError_lt_surface
-  positiveCell_density := by
-    change (0 : Fraction.Rational) < 1
-    decide
-  energy_le_raw := by
-    rw [ControlledBoundaryReduction.cellEnergy_effectiveCells]
-    exact certificate.boundaryReduction.effectiveSurfaceEnergy_le_raw
   refinementRadius := certificate.refinementRadius
-  refinementRadiusPositive := certificate.refinementRadiusPositive
-  refinementTarget_lt_target := certificate.refinementTarget_lt_target
   comparisonRadius := certificate.comparison.radius
-  comparisonRadiusPositive := certificate.comparison.positive
-  synchronized_close := by
-    intro row column
-    exact
-      SynchronizedNormalization.centerMatrix_close_synchronized_of_index_eq
-        data inverseLower certificate.comparison.radius
-          certificate.comparison.positive certificate.comparison.sampleIndex
-            certificate.comparison.sampleIndex_eq
-          (Quadratic.Bounds.squaredRefinementTarget
-            certificate.refinementRadius)
-          (Quadratic.Bounds.squaredRefinementTarget_positive
-            certificate.refinementRadiusPositive)
-          certificate.refinementTarget_lt_comparisonTarget row column
-  margin := by
-    simpa only [comparisonBudget] using certificate.margin
+  cellLaws :=
+    { positiveCell_area :=
+        certificate.boundaryReduction.effectiveSurfaceEnergy_positive
+          certificate.boundaryError_lt_surface
+      positiveCell_density := by
+        change (0 : Fraction.Rational) < 1
+        decide
+      energy_le_raw := by
+        rw [ControlledBoundaryReduction.cellEnergy_effectiveCells]
+        exact certificate.boundaryReduction.effectiveSurfaceEnergy_le_raw }
+  radiusLaws :=
+    { refinementRadiusPositive := certificate.refinementRadiusPositive
+      refinementTarget_lt_target := certificate.refinementTarget_lt_target
+      comparisonRadiusPositive := certificate.comparison.positive
+      synchronized_close := by
+        intro row column
+        exact
+          SynchronizedNormalization.centerMatrix_close_synchronized_of_index_eq
+            data inverseLower certificate.comparison.radius
+              certificate.comparison.positive certificate.comparison.sampleIndex
+                certificate.comparison.sampleIndex_eq
+              (Quadratic.Bounds.squaredRefinementTarget
+                certificate.refinementRadius)
+              (Quadratic.Bounds.squaredRefinementTarget_positive
+                certificate.refinementRadiusPositive)
+              certificate.refinementTarget_lt_comparisonTarget row column
+      margin := by
+        simpa only [comparisonBudget] using certificate.margin }
 
 end ControlledRequestCertificate
 
@@ -3901,55 +3910,40 @@ theorem tailSynchronizedScaledInverse_scalar_nonzero {genus : Nat}
   rw [scalarSample, scalarZero]
 
 set_option genInjectivity false in
-/-- One geometry-backed second-relation request for a tail-apartified inverse.
-
-The selected raw sample lies after the certified anchor. A finite boundary error is subtracted from the displayed
-surface cells before exact normalization and entrywise transport to the persistent centre. -/
-structure TailControlledRequestCertificate {genus : Nat}
+/-- Anchor, boundary-error, radius-positivity, synchronized-closeness and margin laws for a tail-controlled request. -/
+structure TailControlledRequestCertificateLaws {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
     (data : PeriodData curve)
     (inverseTail : ScalarTailSeparationCertificate data.aMatrix)
-    (vector : EvaluationLower.RationalVector genus) (nonzero : EvaluationLower.NonzeroVector vector)
-    (target : Fraction.Rational) (positive : 0 < target) where
-  /-- The retained synchronized raw sample chosen after the original inverse-separation anchor. -/ sampleIndex : Nat
-  /-- The original inverse-separation anchor is no later than the retained raw sample index. -/ anchor_le :
-    inverseTail.anchor <= sampleIndex
-  /-- The number of retained checked surface cells in this original finite request. -/ cellCount : Nat
-  /-- The checked surface cells indexed by the exact scaled coefficients at the retained raw sample. -/ cells : Fin
-    cellCount -> PreparedEnergy.SurfaceCell curve
-    (scaledNormalizedCoefficients data sampleIndex
-      vector)
-  /-- The controlled boundary decomposition for these exact cells, scaled coefficients and retained raw sample. -/
-    boundaryReduction : ControlledBoundaryReduction data vector
-    sampleIndex cells
+    (vector : EvaluationLower.RationalVector genus)
+    (target : Fraction.Rational)
+    (sampleIndex cellCount : Nat)
+    (cells : Fin cellCount -> PreparedEnergy.SurfaceCell curve
+      (scaledNormalizedCoefficients data sampleIndex vector))
+    (boundaryReduction : ControlledBoundaryReduction data vector sampleIndex cells)
+    (refinementRadius comparisonRadius : Fraction.Rational) : Prop where
+  /-- The original inverse-separation anchor is no later than the retained raw sample index. -/
+  anchor_le : inverseTail.anchor <= sampleIndex
   /-- The retained finite boundary error is strictly below the original checked surface lower sum. -/
-    boundaryError_lt_surface :
-    boundaryReduction.boundaryError < surfaceEnergy cells
-  /-- The retained positive radius for refining the persistent normalized matrix. -/ refinementRadius :
-    Fraction.Rational
-  /-- The retained persistent refinement radius is strictly positive. -/ refinementRadiusPositive : 0 < refinementRadius
-  /-- The squared refinement target is strictly below the original positive output target. -/ refinementTarget_lt_target
-    :
-    Quadratic.Bounds.squaredRefinementTarget refinementRadius <
-      target
-  /-- The retained positive entrywise radius comparing the persistent center with the original synchronized matrix. -/
-    comparisonRadius : Fraction.Rational
-  /-- The retained entrywise comparison radius is strictly positive. -/ comparisonRadiusPositive : 0 < comparisonRadius
-  /-- Every persistent center entry is within the retained comparison radius of its matching original synchronized
-    matrix entry. -/ synchronized_close : forall row column : Fin genus,
+  boundaryError_lt_surface : boundaryReduction.boundaryError < surfaceEnergy cells
+  /-- The retained persistent refinement radius is strictly positive. -/
+  refinementRadiusPositive : 0 < refinementRadius
+  /-- The squared refinement target is strictly below the original positive output target. -/
+  refinementTarget_lt_target : Quadratic.Bounds.squaredRefinementTarget refinementRadius < target
+  /-- The retained entrywise comparison radius is strictly positive. -/
+  comparisonRadiusPositive : 0 < comparisonRadius
+  /-- Every persistent center entry is within the retained comparison radius of its synchronized matrix entry. -/
+  synchronized_close : forall row column : Fin genus,
     Basic.normSq
         (Positivity.centerMatrix
             (PeriodMatrix.NormalizedPeriodData.ofScaledInverse data
               inverseTail.toScaledInverseCertificate)
-            (Quadratic.Bounds.squaredRefinementTarget
-              refinementRadius)
-            (Quadratic.Bounds.squaredRefinementTarget_positive
-              refinementRadiusPositive) row column -
-          Certificate.synchronizedNormalizedMatrix data
-            sampleIndex row column) <
+            (Quadratic.Bounds.squaredRefinementTarget refinementRadius)
+            (Quadratic.Bounds.squaredRefinementTarget_positive refinementRadiusPositive) row column -
+          Certificate.synchronizedNormalizedMatrix data sampleIndex row column) <
       comparisonRadius ^ 2
-  /-- The output and comparison perturbation budgets together fit strictly below the normalized energy remaining after
-    boundary error. -/ margin :
+  /-- The output and comparison perturbation budgets together fit strictly below the remaining normalized energy. -/
+  margin :
     Budget.totalBudget
           (Budget.automaticBudget vector
             (Positivity.automaticRadius
@@ -3962,13 +3956,125 @@ structure TailControlledRequestCertificate {genus : Nat}
               (PeriodMatrix.NormalizedPeriodData.ofScaledInverse data
                 inverseTail.toScaledInverseCertificate)
               comparisonRadius comparisonRadiusPositive)) <
-      Certificate.synchronizedNormalizedEnergyLower data
-        sampleIndex
+      Certificate.synchronizedNormalizedEnergyLower data sampleIndex
         (boundaryReduction.effectiveCells boundaryError_lt_surface)
+
+set_option genInjectivity false in
+/-- One geometry-backed second-relation request for a tail-apartified inverse.
+
+The selected raw sample lies after the certified anchor. A finite boundary error is subtracted from the displayed
+surface cells before exact normalization and entrywise transport to the persistent centre. -/
+structure TailControlledRequestCertificate {genus : Nat}
+    {curve : Basic.HyperellipticCurve genus}
+    (data : PeriodData curve)
+    (inverseTail : ScalarTailSeparationCertificate data.aMatrix)
+    (vector : EvaluationLower.RationalVector genus) (nonzero : EvaluationLower.NonzeroVector vector)
+    (target : Fraction.Rational) (positive : 0 < target) where
+  /-- The retained synchronized raw sample chosen after the original inverse-separation anchor. -/
+  sampleIndex : Nat
+  /-- The number of retained checked surface cells in this original finite request. -/
+  cellCount : Nat
+  /-- The checked surface cells indexed by the exact scaled coefficients at the retained raw sample. -/
+  cells : Fin cellCount -> PreparedEnergy.SurfaceCell curve
+    (scaledNormalizedCoefficients data sampleIndex vector)
+  /-- The controlled boundary decomposition for these exact cells, scaled coefficients and retained raw sample. -/
+  boundaryReduction : ControlledBoundaryReduction data vector sampleIndex cells
+  /-- The retained positive radius for refining the persistent normalized matrix. -/
+  refinementRadius : Fraction.Rational
+  /-- The retained positive entrywise radius comparing the persistent center with the original synchronized matrix. -/
+  comparisonRadius : Fraction.Rational
+  /-- Anchor, boundary-error, radius-positivity, synchronized-closeness and margin laws. -/
+  laws : TailControlledRequestCertificateLaws data inverseTail vector target sampleIndex cellCount
+    cells boundaryReduction refinementRadius comparisonRadius
 
 constructive_injectivity TailControlledRequestCertificate
 
 namespace TailControlledRequestCertificate
+
+/-- The original inverse-separation anchor is no later than the retained raw sample index. -/
+theorem anchor_le {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {data : PeriodData curve} {inverseTail : ScalarTailSeparationCertificate data.aMatrix}
+    {vector : EvaluationLower.RationalVector genus} {nonzero : EvaluationLower.NonzeroVector vector}
+    {target : Fraction.Rational} {positive : 0 < target}
+    (certificate : TailControlledRequestCertificate data inverseTail vector nonzero target positive) :
+    inverseTail.anchor <= certificate.sampleIndex :=
+  certificate.laws.anchor_le
+
+/-- The retained finite boundary error is strictly below the original checked surface lower sum. -/
+theorem boundaryError_lt_surface {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {data : PeriodData curve} {inverseTail : ScalarTailSeparationCertificate data.aMatrix}
+    {vector : EvaluationLower.RationalVector genus} {nonzero : EvaluationLower.NonzeroVector vector}
+    {target : Fraction.Rational} {positive : 0 < target}
+    (certificate : TailControlledRequestCertificate data inverseTail vector nonzero target positive) :
+    certificate.boundaryReduction.boundaryError < surfaceEnergy certificate.cells :=
+  certificate.laws.boundaryError_lt_surface
+
+/-- The retained persistent refinement radius is strictly positive. -/
+theorem refinementRadiusPositive {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {data : PeriodData curve} {inverseTail : ScalarTailSeparationCertificate data.aMatrix}
+    {vector : EvaluationLower.RationalVector genus} {nonzero : EvaluationLower.NonzeroVector vector}
+    {target : Fraction.Rational} {positive : 0 < target}
+    (certificate : TailControlledRequestCertificate data inverseTail vector nonzero target positive) :
+    0 < certificate.refinementRadius :=
+  certificate.laws.refinementRadiusPositive
+
+/-- The squared refinement target is strictly below the original positive output target. -/
+theorem refinementTarget_lt_target {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {data : PeriodData curve} {inverseTail : ScalarTailSeparationCertificate data.aMatrix}
+    {vector : EvaluationLower.RationalVector genus} {nonzero : EvaluationLower.NonzeroVector vector}
+    {target : Fraction.Rational} {positive : 0 < target}
+    (certificate : TailControlledRequestCertificate data inverseTail vector nonzero target positive) :
+    Quadratic.Bounds.squaredRefinementTarget certificate.refinementRadius < target :=
+  certificate.laws.refinementTarget_lt_target
+
+/-- The retained entrywise comparison radius is strictly positive. -/
+theorem comparisonRadiusPositive {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {data : PeriodData curve} {inverseTail : ScalarTailSeparationCertificate data.aMatrix}
+    {vector : EvaluationLower.RationalVector genus} {nonzero : EvaluationLower.NonzeroVector vector}
+    {target : Fraction.Rational} {positive : 0 < target}
+    (certificate : TailControlledRequestCertificate data inverseTail vector nonzero target positive) :
+    0 < certificate.comparisonRadius :=
+  certificate.laws.comparisonRadiusPositive
+
+/-- Every persistent center entry is within the retained comparison radius of its synchronized matrix entry. -/
+theorem synchronized_close {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {data : PeriodData curve} {inverseTail : ScalarTailSeparationCertificate data.aMatrix}
+    {vector : EvaluationLower.RationalVector genus} {nonzero : EvaluationLower.NonzeroVector vector}
+    {target : Fraction.Rational} {positive : 0 < target}
+    (certificate : TailControlledRequestCertificate data inverseTail vector nonzero target positive) :
+    forall row column : Fin genus,
+      Basic.normSq
+          (Positivity.centerMatrix
+              (PeriodMatrix.NormalizedPeriodData.ofScaledInverse data
+                inverseTail.toScaledInverseCertificate)
+              (Quadratic.Bounds.squaredRefinementTarget certificate.refinementRadius)
+              (Quadratic.Bounds.squaredRefinementTarget_positive certificate.refinementRadiusPositive)
+              row column -
+            Certificate.synchronizedNormalizedMatrix data certificate.sampleIndex row column) <
+        certificate.comparisonRadius ^ 2 :=
+  certificate.laws.synchronized_close
+
+/-- The output and comparison perturbation budgets together fit strictly below the remaining normalized energy. -/
+theorem margin {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {data : PeriodData curve} {inverseTail : ScalarTailSeparationCertificate data.aMatrix}
+    {vector : EvaluationLower.RationalVector genus} {nonzero : EvaluationLower.NonzeroVector vector}
+    {target : Fraction.Rational} {positive : 0 < target}
+    (certificate : TailControlledRequestCertificate data inverseTail vector nonzero target positive) :
+    Budget.totalBudget
+          (Budget.automaticBudget vector
+            (Positivity.automaticRadius
+              (PeriodMatrix.NormalizedPeriodData.ofScaledInverse data
+                inverseTail.toScaledInverseCertificate)
+              certificate.refinementRadius certificate.refinementRadiusPositive)) +
+        Budget.totalBudget
+          (Budget.automaticBudget vector
+            (Positivity.automaticRadius
+              (PeriodMatrix.NormalizedPeriodData.ofScaledInverse data
+                inverseTail.toScaledInverseCertificate)
+              certificate.comparisonRadius certificate.comparisonRadiusPositive)) <
+      Certificate.synchronizedNormalizedEnergyLower data certificate.sampleIndex
+        (certificate.boundaryReduction.effectiveCells certificate.boundaryError_lt_surface) :=
+  certificate.laws.margin
 
 /-- Convert the controlled cut-surface calculation into the generic presentation-independent raw-sample transport. -/
 @[expose] def toSampleTransportRequestCertificate {genus : Nat}
@@ -3985,29 +4091,31 @@ namespace TailControlledRequestCertificate
         inverseTail.toScaledInverseCertificate)
       vector nonzero target positive where
   sampleIndex := certificate.sampleIndex
-  scalarNonzero := tailSynchronizedScaledInverse_scalar_nonzero
-    inverseTail
-    certificate.sampleIndex certificate.anchor_le
   cellCount := 1
   cells := certificate.boundaryReduction.effectiveCells
     certificate.boundaryError_lt_surface
   positiveCell := 0
-  positiveCell_area :=
-    certificate.boundaryReduction.effectiveSurfaceEnergy_positive
-      certificate.boundaryError_lt_surface
-  positiveCell_density := by
-    change (0 : Fraction.Rational) < 1
-    decide
-  energy_le_raw := by
-    rw [ControlledBoundaryReduction.cellEnergy_effectiveCells]
-    exact certificate.boundaryReduction.effectiveSurfaceEnergy_le_raw
   refinementRadius := certificate.refinementRadius
-  refinementRadiusPositive := certificate.refinementRadiusPositive
-  refinementTarget_lt_target := certificate.refinementTarget_lt_target
   comparisonRadius := certificate.comparisonRadius
-  comparisonRadiusPositive := certificate.comparisonRadiusPositive
-  synchronized_close := certificate.synchronized_close
-  margin := certificate.margin
+  cellLaws :=
+    { scalarNonzero := tailSynchronizedScaledInverse_scalar_nonzero
+        inverseTail
+        certificate.sampleIndex certificate.anchor_le
+      positiveCell_area :=
+        certificate.boundaryReduction.effectiveSurfaceEnergy_positive
+          certificate.boundaryError_lt_surface
+      positiveCell_density := by
+        change (0 : Fraction.Rational) < 1
+        decide
+      energy_le_raw := by
+        rw [ControlledBoundaryReduction.cellEnergy_effectiveCells]
+        exact certificate.boundaryReduction.effectiveSurfaceEnergy_le_raw }
+  radiusLaws :=
+    { refinementRadiusPositive := certificate.refinementRadiusPositive
+      refinementTarget_lt_target := certificate.refinementTarget_lt_target
+      comparisonRadiusPositive := certificate.comparisonRadiusPositive
+      synchronized_close := certificate.synchronized_close
+      margin := certificate.margin }
 
 /-- Pay the retained boundary error and transport the same tail-separated sample into the normalized energy request. -/
 @[expose] def toRequestCertificate {genus : Nat}

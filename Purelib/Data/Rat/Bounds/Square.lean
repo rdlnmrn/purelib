@@ -8108,6 +8108,22 @@ public theorem right_sq_le_sub_sq_of_mul_nonpos
         _ = right ^ 2 + (left ^ 2 - 2 * (right * left)) := _root_.add_comm _ _
     _ = (left - right) ^ 2 := by ring1
 
+/-- A squared displacement smaller than the target square forces a positive original product.
+
+Expanding the displacement and translating the strict inequality puts the
+nonnegative source square below twice the same product. Positivity of
+that scalar product then follows without selecting either coordinate sign.
+-/
+public theorem mul_pos_of_sub_sq_lt_right_sq {left right : Fraction.Rational}
+    (closer : (left - right) ^ 2 < right ^ 2) : 0 < left * right := by
+  have shifted := Arithmetic.add_lt_add_right_direct closer (2 * (left * right) - right ^ 2)
+  have squareLess : left ^ 2 < 2 * (left * right) :=
+    (show left ^ 2 = (left - right) ^ 2 + (2 * (left * right) - right ^ 2) by ring1).trans_lt
+      (shifted.trans_eq (by ring1))
+  exact Arithmetic.pos_of_mul_pos_right_direct
+    ((Arithmetic.sq_nonneg_direct left).trans_lt squareLess)
+    (by decide : (0 : Fraction.Rational) ≤ 2)
+
 /-- Squaring preserves weak comparison between nonnegative rationals. -/
 public theorem sq_le_sq_of_nonneg
     {left right : Fraction.Rational} (order : left ≤ right)
@@ -8214,6 +8230,23 @@ public theorem radius_sq_lt_normSq_of_lt
       simpa only [pow_two] using first.trans second
     _ ≤ x ^ 2 + y ^ 2 :=
       le_add_of_nonneg_right (Arithmetic.sq_nonneg_direct y)
+/-- Either coordinate direction beyond a positive radius forces a strict quadrance lower bound.
+
+The negative direction is reflected before applying the original positive
+coordinate estimate. The two exact coordinate squares remain unchanged.
+-/
+public theorem radius_sq_lt_normSq_of_outside
+    {radius x y : Fraction.Rational} (radiusPositive : 0 < radius)
+    (outside : x < -radius ∨ radius < x) :
+    radius ^ 2 < x ^ 2 + y ^ 2 := by
+  rcases outside with negative | positive
+  · have reflected := Arithmetic.neg_lt_neg_direct negative
+    have double : -(-radius) = radius := by ring1
+    rewrite [double] at reflected
+    have bound := radius_sq_lt_normSq_of_lt (x := -x) (y := y) radiusPositive reflected
+    have reading : (-x) ^ 2 + y ^ 2 = x ^ 2 + y ^ 2 := by ring1
+    exact bound.trans_eq reading
+  · exact radius_sq_lt_normSq_of_lt radiusPositive positive
 
 section NormalizerComparison
 

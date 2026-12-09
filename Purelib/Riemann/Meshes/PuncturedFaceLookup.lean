@@ -162,7 +162,7 @@ cell identity. -/
 @[expose] def PuncturedFaces.locateCell (faces : PuncturedFaces bank) (cell : Cell
   curve.polynomial (Branches.Cuts.Ambient curve))
     (member : cell ∈ bank.grid.cells) : LocatedCell faces.regulars faces.holes cell :=
-  match faces.split.locateCell cell member member with
+  match FaceSplit.locateCell cell member faces.split member with
   | .regular found => .regular
       ⟨⟨found.index.val, by rw [faces.regulars_eq]; exact found.index.isLt⟩, found.face,
         by simpa only [faces.regulars_eq] using found.indexed, found.cell_eq⟩

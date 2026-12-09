@@ -160,13 +160,14 @@ public theorem resolved_abs_sub_le {firstSource lastSource : Canonical → Ratio
     (firstBank : Bank first firstCover firstMargin firstCeiling firstNonnegative)
     (lastBank : Bank last lastCover lastMargin lastCeiling lastNonnegative)
     {error : Rational} (paid : Fraction.abs (first.total - last.total) ≤ error) :
-    Fraction.abs (firstBank.resolved - lastBank.resolved) ≤
+    Fraction.abs (firstBank.resolved.value - lastBank.resolved.value) ≤
       error + firstBank.boundaryArea * firstCeiling + lastBank.boundaryArea * lastCeiling := by
   have firstOmitted := abs_le_of_signed firstBank.boundary_bound
   have lastOmitted := abs_le_of_signed lastBank.boundary_bound
-  have split : firstBank.resolved - lastBank.resolved =
-    (first.total - last.total) + (firstBank.resolved - first.total) + (last.total - lastBank.resolved) := by ring1
-  have firstPaid : Fraction.abs (firstBank.resolved - first.total) ≤ firstBank.boundaryArea * firstCeiling := by
+  have split : firstBank.resolved.value - lastBank.resolved.value =
+    (first.total - last.total) + (firstBank.resolved.value - first.total) +
+      (last.total - lastBank.resolved.value) := by ring1
+  have firstPaid : Fraction.abs (firstBank.resolved.value - first.total) ≤ firstBank.boundaryArea * firstCeiling := by
     rw [abs_sub_comm_direct]
     exact firstOmitted
   rw [split]

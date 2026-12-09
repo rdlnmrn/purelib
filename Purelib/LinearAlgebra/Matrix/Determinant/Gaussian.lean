@@ -1,9 +1,10 @@
 module
 
-public import Purelib.LinearAlgebra.Matrix.Determinant.Operations
+import Purelib.LinearAlgebra.Matrix.Determinant.Operations
 public import Purelib.LinearAlgebra.Matrix.Determinant.Rows
 public import Purelib.Data.Gaussian.Field
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Pivot
+import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Power
 import Purelib.Algebra.FiniteSum.Gaussian
 
@@ -104,5 +105,15 @@ theorem scalarDeterminant_congruence {n : Nat} (basis matrix : SquareMatrix Cano
     scalarDeterminant n (mul (mul (adjoint basis) matrix) basis) =
       conj (scalarDeterminant n basis) * scalarDeterminant n matrix * scalarDeterminant n basis := by
   rw [scalarDeterminant_mul, scalarDeterminant_mul, scalarDeterminant_adjoint]
+
+/-- A Gaussian congruence scales the determinant by the real quadrance of the basis determinant. -/
+theorem scalarDeterminant_congruence_normSq {n : Nat} (basis matrix : SquareMatrix Canonical n) :
+    scalarDeterminant n (mul (mul (adjoint basis) matrix) basis) =
+      (⟨Purelib.Data.Gaussian.Norm.Basic.normSq (scalarDeterminant n basis), 0⟩ : Canonical) *
+        scalarDeterminant n matrix := by
+  let b := scalarDeterminant n basis
+  rw [scalarDeterminant_congruence]
+  change b.conj * _ * b = _
+  rw [mul_right_comm, mul_comm b.conj b, Canonical.mul_conj, Purelib.Data.Gaussian.Norm.Basic.normSq_eq_canonical]
 
 end Purelib.LinearAlgebra.Matrix.Determinant.Laplace

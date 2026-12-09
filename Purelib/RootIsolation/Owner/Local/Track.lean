@@ -61,6 +61,34 @@ end Purelib.RootIsolation.Owner.Local.Basic
 
 end
 
+public section
+
+namespace Purelib.RootIsolation.State.WindingOne.Basic.WindingOneState
+
+open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients
+open Purelib.RootIsolation.Owner.Local.Basic
+
+/-- Read the original state's local winding owner with its exact box, clearance and winding certificate.
+
+The original polynomial and ambient box remain indices of the input state.
+This certified view retains its source box and evidence without constructing
+another isolation or changing the original root occurrence.
+-/
+@[expose] def localOwner {polynomial : CoefficientPolynomial} {ambient : Box}
+    (state : WindingOneState polynomial ambient) : LocalOwner polynomial where
+  box := state.box
+  proper := state.proper
+  clearance := state.clearance
+  rawWindingFour := state.rawWindingFour
+
+/-- The certified local view has the exact original winding-state box. -/
+theorem localOwner_box {polynomial : CoefficientPolynomial} {ambient : Box}
+    (state : WindingOneState polynomial ambient) : state.localOwner.box = state.box := rfl
+
+end Purelib.RootIsolation.State.WindingOne.Basic.WindingOneState
+
+end
+
 section
 public section
 

@@ -2,7 +2,7 @@ module
 public import Purelib.NumberTheory.Prime.Factor
 public import Purelib.Data.Int.Division
 
-public import Purelib.Data.Nat.Division
+import Purelib.Data.Nat.Division
 public import Purelib.Algebra.Semiring.Normalization
 import Purelib.Algebra.Semiring.Nat
 import Purelib.Data.Nat.Divisibility

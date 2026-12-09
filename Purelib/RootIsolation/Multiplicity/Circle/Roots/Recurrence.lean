@@ -35,10 +35,30 @@ open Purelib.Polynomial.Dense.Roots
 open Purelib.Polynomial.Clearance.Circle (Certificate)
 
 open Multiplicity.Roots.Stages.Reading renaming Request → StageRequest
+open Multiplicity.Roots renaming Recurrence → SourceRecurrence
 
 variable {source opposite : CoefficientPolynomial} {input : PositiveSideInput source opposite}
 variable {clearance : Certificate source} {family : PositiveFamily input}
 variable {inventory : PositiveInventory clearance input family}
+
+set_option genInjectivity false in
+/-- Defining preparation equalities for `Recurrence`. -/
+structure RecurrenceLaws (argument : PositiveArgument inventory) (rows : Nat)
+    (prepared : Multiplicity.Roots.Prepared input) (owners : Owners prepared inventory)
+    (bounds : Reading.Bounds.Family argument) (recurrence : SourceRecurrence prepared)
+    (boundary : Boundary owners rows) (parameters : Reading.Bank.Parameters prepared bounds) : Prop where
+  /-- The formal roots use the same original positive input exactly. -/
+  prepared_eq : prepared = Multiplicity.Roots.prepare input
+  /-- The owner vector is the original alignment of the same formal and geometric parents. -/
+  owners_eq : owners = Owners.prepare prepared inventory
+  /-- The physical caches are the original once-materialized argument bounds. -/
+  bounds_eq : bounds = Reading.Bounds.Family.prepare argument
+  /-- The complete source recurrence is the original full-bank preparation. -/
+  recurrence_eq : recurrence = SourceRecurrence.prepare prepared
+  /-- The actual boundary consumes that same retained owner selection. -/
+  boundary_eq : boundary = Boundary.prepare owners rows boundary.constantNonzero
+  /-- The parameter cache precedes observations and belongs to the same original stages. -/
+  parameters_eq : parameters = Reading.Bank.prepareParameters prepared bounds
 
 set_option genInjectivity false in
 /-- The actual original recurrence and startup normal form with fixed geometric model parameters.
@@ -50,47 +70,72 @@ once with complete defining equations before any finite observation request.
 structure Recurrence (argument : PositiveArgument inventory) (rows : Nat) where
   /-- The original automatic formal roots, factor towers and final scalar algebra. -/
   prepared : Multiplicity.Roots.Prepared input
-  /-- The formal roots use the same original positive input exactly. -/
-  prepared_eq : prepared = Multiplicity.Roots.prepare input
   /-- The original geometric occurrences and their retained selected word. -/
   owners : Owners prepared inventory
-  /-- The owner vector is the original alignment of the same formal and geometric parents. -/
-  owners_eq : owners = Owners.prepare prepared inventory
   /-- The original per-factor physical radii and radial ceilings. -/
   bounds : Reading.Bounds.Family argument
-  /-- The physical caches are the original once-materialized argument bounds. -/
-  bounds_eq : bounds = Reading.Bounds.Family.prepare argument
   /-- The same full source companion and genuine complete Hermite basis. -/
-  recurrence : Multiplicity.Roots.Recurrence prepared
-  /-- The complete source recurrence is the original full-bank preparation. -/
-  recurrence_eq : recurrence = Multiplicity.Roots.Recurrence.prepare prepared
+  recurrence : SourceRecurrence prepared
   /-- The actual selected startup boundary, including its computed normal form. -/
   boundary : Boundary owners rows
-  /-- The actual boundary consumes that same retained owner selection. -/
-  boundary_eq : boundary = Boundary.prepare owners rows boundary.constantNonzero
   /-- The fixed original stage parameters at the same physical radii. -/
   parameters : Reading.Bank.Parameters prepared bounds
-  /-- The parameter cache precedes observations and belongs to the same original stages. -/
-  parameters_eq : parameters = Reading.Bank.prepareParameters prepared bounds
+  /-- Defining preparation equalities for the six cached recurrence owners. -/
+  laws : RecurrenceLaws argument rows prepared owners bounds recurrence boundary parameters
 
 constructive_injectivity Recurrence
 
 namespace Recurrence
+
+/-- The formal roots use the same original positive input exactly. -/
+theorem prepared_eq {argument : PositiveArgument inventory} {rows : Nat} (retained : Recurrence argument rows) :
+    retained.prepared = Multiplicity.Roots.prepare input :=
+  retained.laws.prepared_eq
+
+/-- The owner vector is the original alignment of the same formal and geometric parents. -/
+theorem owners_eq {argument : PositiveArgument inventory} {rows : Nat} (retained : Recurrence argument rows) :
+    retained.owners = Owners.prepare retained.prepared inventory :=
+  retained.laws.owners_eq
+
+/-- The physical caches are the original once-materialized argument bounds. -/
+theorem bounds_eq {argument : PositiveArgument inventory} {rows : Nat} (retained : Recurrence argument rows) :
+    retained.bounds = Reading.Bounds.Family.prepare argument :=
+  retained.laws.bounds_eq
+
+/-- The complete source recurrence is the original full-bank preparation. -/
+theorem recurrence_eq {argument : PositiveArgument inventory} {rows : Nat} (retained : Recurrence argument rows) :
+    retained.recurrence = SourceRecurrence.prepare retained.prepared :=
+  retained.laws.recurrence_eq
+
+/-- The actual boundary consumes that same retained owner selection. -/
+theorem boundary_eq {argument : PositiveArgument inventory} {rows : Nat} (retained : Recurrence argument rows) :
+    retained.boundary = Boundary.prepare retained.owners rows retained.boundary.constantNonzero :=
+  retained.laws.boundary_eq
+
+/-- The parameter cache precedes observations and belongs to the same original stages. -/
+theorem parameters_eq {argument : PositiveArgument inventory} {rows : Nat} (retained : Recurrence argument rows) :
+    retained.parameters = Reading.Bank.prepareParameters retained.prepared retained.bounds :=
+  retained.laws.parameters_eq
 
 /-- Retain the same checked original roots, owners, geometry, recurrence, boundary and fixed parameters. -/
 @[expose] def ofCaches (argument : PositiveArgument inventory) (rows : Nat)
     (prepared : Multiplicity.Roots.Prepared input) (preparedEq : prepared = Multiplicity.Roots.prepare input)
     (owners : Owners prepared inventory) (ownersEq : owners = Owners.prepare prepared inventory)
     (bounds : Reading.Bounds.Family argument) (boundsEq : bounds = Reading.Bounds.Family.prepare argument)
-    (recurrence : Multiplicity.Roots.Recurrence prepared)
-    (recurrenceEq : recurrence = Multiplicity.Roots.Recurrence.prepare prepared)
+    (recurrence : SourceRecurrence prepared)
+    (recurrenceEq : recurrence = SourceRecurrence.prepare prepared)
     (boundary : Boundary owners rows)
     (boundaryEq : boundary = Boundary.prepare owners rows boundary.constantNonzero)
     (parameters : Reading.Bank.Parameters prepared bounds)
     (parametersEq : parameters = Reading.Bank.prepareParameters prepared bounds) : Recurrence argument rows :=
-  { prepared, prepared_eq := preparedEq, owners, owners_eq := ownersEq, bounds, bounds_eq := boundsEq
-    recurrence, recurrence_eq := recurrenceEq, boundary, boundary_eq := boundaryEq
-    parameters, parameters_eq := parametersEq }
+  { prepared, owners, bounds, recurrence, boundary, parameters
+    laws :=
+      { prepared_eq := preparedEq
+        owners_eq := ownersEq
+        bounds_eq := boundsEq
+        recurrence_eq := recurrenceEq
+        boundary_eq := boundaryEq
+        parameters_eq := parametersEq } }
 
 /-- Construct one original positive recurrence ledger before requesting a model observation.
 
@@ -103,12 +148,12 @@ selected normal form and fixed stage parameters are each prepared once.
   let prepared := Multiplicity.Roots.prepare input
   let owners := Owners.prepare prepared inventory
   let bounds := Reading.Bounds.Family.prepare argument
-  let recurrence := Multiplicity.Roots.Recurrence.ofWord prepared
+  let recurrence := SourceRecurrence.ofWord prepared
     owners.selection.fullWord owners.selection.fullWord_eq
   let boundary := Boundary.prepare owners rows nonzero
   let parameters := Reading.Bank.prepareParameters prepared bounds
   ofCaches argument rows prepared rfl owners rfl bounds rfl recurrence
-    (Multiplicity.Roots.Recurrence.ofWord_eq_prepare prepared owners.selection.fullWord owners.selection.fullWord_eq)
+    (SourceRecurrence.ofWord_eq_prepare prepared owners.selection.fullWord owners.selection.fullWord_eq)
     boundary rfl parameters rfl
 
 variable {argument : PositiveArgument inventory} {rows : Nat}
@@ -155,8 +200,8 @@ theorem ofCaches_eq_prepare (argument : PositiveArgument inventory) (rows : Nat)
     (prepared : Multiplicity.Roots.Prepared input) (preparedEq : prepared = Multiplicity.Roots.prepare input)
     (owners : Owners prepared inventory) (ownersEq : owners = Owners.prepare prepared inventory)
     (bounds : Reading.Bounds.Family argument) (boundsEq : bounds = Reading.Bounds.Family.prepare argument)
-    (recurrence : Multiplicity.Roots.Recurrence prepared)
-    (recurrenceEq : recurrence = Multiplicity.Roots.Recurrence.prepare prepared)
+    (recurrence : SourceRecurrence prepared)
+    (recurrenceEq : recurrence = SourceRecurrence.prepare prepared)
     (boundary : Boundary owners rows)
     (boundaryEq : boundary = Boundary.prepare owners rows boundary.constantNonzero)
     (parameters : Reading.Bank.Parameters prepared bounds)
@@ -178,10 +223,11 @@ theorem ofCaches_eq_prepare (argument : PositiveArgument inventory) (rows : Nat)
 theorem restore (retained : Recurrence argument rows) :
     retained = prepare argument rows retained.boundary.constantNonzero := by
   cases retained with
-  | mk prepared preparedEq owners ownersEq bounds boundsEq recurrence recurrenceEq
-      boundary boundaryEq parameters parametersEq =>
-      exact ofCaches_eq_prepare argument rows prepared preparedEq owners ownersEq bounds boundsEq
-        recurrence recurrenceEq boundary boundaryEq parameters parametersEq
+  | mk prepared owners bounds recurrence boundary parameters laws =>
+      cases laws with
+      | mk preparedEq ownersEq boundsEq recurrenceEq boundaryEq parametersEq =>
+          exact ofCaches_eq_prepare argument rows prepared preparedEq owners ownersEq bounds boundsEq
+            recurrence recurrenceEq boundary boundaryEq parameters parametersEq
 
 end Recurrence
 end Purelib.RootIsolation.Multiplicity.Circle.Roots

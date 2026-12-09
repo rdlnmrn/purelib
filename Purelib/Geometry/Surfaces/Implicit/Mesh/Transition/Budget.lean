@@ -27,24 +27,13 @@ private def secantMagnitude (saved : SecantRanges equation box) : Rational :=
   (saved 0).range.magnitude + (saved 1).range.magnitude + (saved 2).range.magnitude
 
 set_option genInjectivity false in
-/-- Common exact bounds for sampling and returning from every original source face.
-
-The first residual pays both mesh clearances and an allowance on the
-target clock. That allowance and the finite target width pay the same
-physical displacement on every target leaf.
--/
-public structure ReturnBudget (left : Prepared leftInput equation) (right : Prepared rightInput equation)
-    (saved : SecantRanges equation box) (requestedGap : Rational) where
-  /-- A common bound on each finite spatial displacement. -/
-  gap : Rational
+/-- Positivity and payment laws for `ReturnBudget`. -/
+public structure ReturnBudgetLaws (left : Prepared leftInput equation) (right : Prepared rightInput equation)
+    (saved : SecantRanges equation box) (requestedGap gap clockWidth residual : Rational) : Prop where
   /-- The common displacement pays the requested gap. -/
   gap_le : gap ≤ requestedGap
-  /-- A positive tolerance for the target bracket width. -/
-  clockWidth : Rational
   /-- The target width tolerance is positive. -/
   clockWidth_pos : 0 < clockWidth
-  /-- The residual tolerance of the original source observation. -/
-  residual : Rational
   /-- The source residual tolerance is positive. -/
   residual_pos : 0 < residual
   /-- The first sample spends at most a quarter of the source clearance. -/
@@ -59,10 +48,66 @@ public structure ReturnBudget (left : Prepared leftInput equation) (right : Prep
   segment_paid : gap * ((saved 0).range.magnitude + (saved 1).range.magnitude + (saved 2).range.magnitude) ≤
     left.clearance.margin / 4
 
+set_option genInjectivity false in
+/-- Common exact bounds for sampling and returning from every original source face.
+
+The first residual pays both mesh clearances and an allowance on the
+target clock. That allowance and the finite target width pay the same
+physical displacement on every target leaf.
+-/
+public structure ReturnBudget (left : Prepared leftInput equation) (right : Prepared rightInput equation)
+    (saved : SecantRanges equation box) (requestedGap : Rational) where
+  /-- A common bound on each finite spatial displacement. -/
+  gap : Rational
+  /-- A positive tolerance for the target bracket width. -/
+  clockWidth : Rational
+  /-- The residual tolerance of the original source observation. -/
+  residual : Rational
+  /-- Positivity and payment laws for the retained tolerances. -/
+  laws : ReturnBudgetLaws left right saved requestedGap gap clockWidth residual
+
 namespace ReturnBudget
 
 variable {left : Prepared leftInput equation} {right : Prepared rightInput equation}
   {saved : SecantRanges equation box} {requestedGap : Rational}
+
+/-- The common displacement pays the requested gap. -/
+public theorem gap_le (budget : ReturnBudget left right saved requestedGap) : budget.gap ≤ requestedGap :=
+  budget.laws.gap_le
+
+/-- The target width tolerance is positive. -/
+public theorem clockWidth_pos (budget : ReturnBudget left right saved requestedGap) : 0 < budget.clockWidth :=
+  budget.laws.clockWidth_pos
+
+/-- The source residual tolerance is positive. -/
+public theorem residual_pos (budget : ReturnBudget left right saved requestedGap) : 0 < budget.residual :=
+  budget.laws.residual_pos
+
+/-- The first sample spends at most a quarter of the source clearance. -/
+public theorem source_paid (budget : ReturnBudget left right saved requestedGap) :
+    budget.residual ≤ left.clearance.margin / 4 :=
+  budget.laws.source_paid
+
+/-- The first sample spends at most half of the target clearance. -/
+public theorem target_paid (budget : ReturnBudget left right saved requestedGap) :
+    budget.residual ≤ right.clearance.margin / 2 :=
+  budget.laws.target_paid
+
+/-- The source residual over any admitted target floor pays the target clock tolerance. -/
+public theorem clock_paid (budget : ReturnBudget left right saved requestedGap) :
+    budget.residual ≤ right.sections.clockFloor * budget.clockWidth :=
+  budget.laws.clock_paid
+
+/-- Two target clock tolerances pay the common displacement on the original box axes. -/
+public theorem spatial_paid (budget : ReturnBudget left right saved requestedGap) :
+    ∀ axis, (budget.clockWidth + budget.clockWidth) * (box.axis axis).width ≤ budget.gap :=
+  budget.laws.spatial_paid
+
+/-- The common displacement spends at most a quarter of the source clearance over the original segment. -/
+public theorem segment_paid (budget : ReturnBudget left right saved requestedGap) :
+    budget.gap * ((saved 0).range.magnitude + (saved 1).range.magnitude + (saved 2).range.magnitude) ≤
+      left.clearance.margin / 4 :=
+  budget.laws.segment_paid
 
 /-- Compute common depth allowances from the actual prepared clearances, target floor and original box. -/
 public def prepare (left : Prepared leftInput equation) (right : Prepared rightInput equation)
@@ -96,9 +141,9 @@ public def prepare (left : Prepared leftInput equation) (right : Prepared rightI
   let residual := min source (min target (floor * width))
   have residualPos : 0 < residual := Basic.lt_min sourcePos
     (Basic.lt_min targetPos (Arithmetic.mul_pos_direct floorPos widthPos))
-  refine ⟨gap, Basic.min_le_left _ _, width, widthPos, residual, residualPos, Basic.min_le_left _ _,
+  refine ⟨gap, width, residual, ⟨Basic.min_le_left _ _, widthPos, residualPos, Basic.min_le_left _ _,
     (Basic.min_le_right _ _).trans (Basic.min_le_left _ _),
-    (Basic.min_le_right _ _).trans (Basic.min_le_right _ _), ?_, ?_⟩
+    (Basic.min_le_right _ _).trans (Basic.min_le_right _ _), ?_, ?_⟩⟩
   · intro axis
     have toCap : (box.axis axis).width ≤ spanCap :=
       (le_nonnegativeMaximum_of_mem (values := List.ofFn axes) (mem_ofFn.mpr ⟨axis, rfl⟩)).trans

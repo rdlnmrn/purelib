@@ -9,6 +9,7 @@ import Purelib.Geometry.Triangles.ClippedTriangle.Planar.ContainedBoxArea
 import Purelib.Geometry.Triangles.ClippedTriangle.Planar.FaceCut
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! Exact signed clip weights on closed tagged boxes avoiding the three original edges. -/
 
@@ -26,7 +27,7 @@ open Purelib.Geometry.Rational.Box.Gaussian
 open Purelib.Geometry.Rational.Box.PolynomialBoundary (Tagged)
 open Purelib.Geometry.Triangles
 open Purelib.Geometry.Triangles.Crossing.Chain (point reading)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open Purelib.Geometry.Triangles.ClippedTriangle.Planar
 

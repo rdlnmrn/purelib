@@ -9,7 +9,6 @@ public import Purelib.Topology.Knot.Closure.Orbits
 public import Purelib.Topology.Knot.Invariants.Alexander
 import Purelib.Data.Fin.Bijection.Basic
 import Purelib.Data.Fin.Bijection.Iteration
-import Purelib.Data.List.Append
 import Purelib.Data.List.Map
 import Purelib.Tactic.QuotientFreeOmega
 

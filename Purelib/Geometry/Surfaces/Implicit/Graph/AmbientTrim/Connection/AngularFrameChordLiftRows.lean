@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.AngularFrameChordLiftCycle
 -- Reuse the original indexed lifted sum on exactly the same cached word bank.
-public import Purelib.Geometry.Rational.Plane.Turn.Differential.Chord.Curve.Scan
+import Purelib.Geometry.Rational.Plane.Turn.Differential.Chord.Curve.Scan
 public import Purelib.Topology.Chain.PathBoundary
 -- The row export reads the original structurally indexed word and exact endpoint direction owner.
 import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.AngularFrameChordLiftWord

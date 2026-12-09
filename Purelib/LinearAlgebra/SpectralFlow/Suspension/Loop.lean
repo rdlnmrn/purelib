@@ -680,18 +680,18 @@ theorem eval_unitAffinePolyMatrix_hermitian {n : Nat} {A B : SquareMatrix Canoni
       (scaledAffineLoop A1 B1 hA1 hB1 gA1 gB1 gA1Pos gB1Pos gapA1 gapB1 h1 h1Pos).chain
       (scaledAffineLoop A2 B2 hA2 hB2 gA2 gB2 gA2Pos gB2Pos gapA2 gapB2 h2 h2Pos).chain :=
   SyncChains.rect4
-    (detClearEdge_lower _ _ _ _ _ _ _ _ |>.trans (detClearEdge_lower _ _ _ _ _ _ _ _).symm)
-    (detClearEdge_upper _ _ _ _ _ _ _ _ |>.trans (detClearEdge_upper _ _ _ _ _ _ _ _).symm)
-    (detClearEdge_forward _ _ _ _ _ _ _ _ |>.trans (detClearEdge_forward _ _ _ _ _ _ _ _).symm)
-    (detClearEdge_lower _ _ _ _ _ _ _ _ |>.trans (detClearEdge_lower _ _ _ _ _ _ _ _).symm)
-    (detClearEdge_upper _ _ _ _ _ _ _ _ |>.trans (detClearEdge_upper _ _ _ _ _ _ _ _).symm)
-    (detClearEdge_forward _ _ _ _ _ _ _ _ |>.trans (detClearEdge_forward _ _ _ _ _ _ _ _).symm)
-    (detClearEdge_lower _ _ _ _ _ _ _ _ |>.trans (detClearEdge_lower _ _ _ _ _ _ _ _).symm)
-    (detClearEdge_upper _ _ _ _ _ _ _ _ |>.trans (detClearEdge_upper _ _ _ _ _ _ _ _).symm)
-    (detClearEdge_forward _ _ _ _ _ _ _ _ |>.trans (detClearEdge_forward _ _ _ _ _ _ _ _).symm)
-    (detClearEdge_lower _ _ _ _ _ _ _ _ |>.trans (detClearEdge_lower _ _ _ _ _ _ _ _).symm)
-    (detClearEdge_upper _ _ _ _ _ _ _ _ |>.trans (detClearEdge_upper _ _ _ _ _ _ _ _).symm)
-    (detClearEdge_forward _ _ _ _ _ _ _ _ |>.trans (detClearEdge_forward _ _ _ _ _ _ _ _).symm)
+    ⟨detClearEdge_lower _ _ _ _ _ _ _ _ |>.trans (detClearEdge_lower _ _ _ _ _ _ _ _).symm,
+      detClearEdge_upper _ _ _ _ _ _ _ _ |>.trans (detClearEdge_upper _ _ _ _ _ _ _ _).symm,
+      detClearEdge_forward _ _ _ _ _ _ _ _ |>.trans (detClearEdge_forward _ _ _ _ _ _ _ _).symm⟩
+    ⟨detClearEdge_lower _ _ _ _ _ _ _ _ |>.trans (detClearEdge_lower _ _ _ _ _ _ _ _).symm,
+      detClearEdge_upper _ _ _ _ _ _ _ _ |>.trans (detClearEdge_upper _ _ _ _ _ _ _ _).symm,
+      detClearEdge_forward _ _ _ _ _ _ _ _ |>.trans (detClearEdge_forward _ _ _ _ _ _ _ _).symm⟩
+    ⟨detClearEdge_lower _ _ _ _ _ _ _ _ |>.trans (detClearEdge_lower _ _ _ _ _ _ _ _).symm,
+      detClearEdge_upper _ _ _ _ _ _ _ _ |>.trans (detClearEdge_upper _ _ _ _ _ _ _ _).symm,
+      detClearEdge_forward _ _ _ _ _ _ _ _ |>.trans (detClearEdge_forward _ _ _ _ _ _ _ _).symm⟩
+    ⟨detClearEdge_lower _ _ _ _ _ _ _ _ |>.trans (detClearEdge_lower _ _ _ _ _ _ _ _).symm,
+      detClearEdge_upper _ _ _ _ _ _ _ _ |>.trans (detClearEdge_upper _ _ _ _ _ _ _ _).symm,
+      detClearEdge_forward _ _ _ _ _ _ _ _ |>.trans (detClearEdge_forward _ _ _ _ _ _ _ _).symm⟩
 
 /-- Clamp a rational parameter to `[0, 1]`. -/
 private def clampUnit (u : Rational) : Rational := max 0 (min 1 u)

@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.ContactSweep.Chord
-public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Contact.TurnDiagonal
-public import Purelib.Geometry.Rational.Box.Segment
+import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Contact.TurnDiagonal
+import Purelib.Geometry.Rational.Box.Segment
 -- Membership concerns the literal physical parameter read by the same refined port.
 import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Contact.PortsRefinement
 

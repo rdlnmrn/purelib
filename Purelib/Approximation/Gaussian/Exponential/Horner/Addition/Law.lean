@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Nat.Order
 import Purelib.Data.Rat.Fraction
-public import Purelib.Data.Rat.Bounds.Fraction
+import Purelib.Data.Rat.Bounds.Fraction
 import Purelib.Approximation.Gaussian.Sequence.Name
 import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.Equivalence.Sampling
@@ -14,7 +14,7 @@ import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
-public import Purelib.Data.Rat.Fraction.Cast.Order
+import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Field
 

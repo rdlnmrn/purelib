@@ -14,9 +14,9 @@ public section
 namespace Purelib.LinearAlgebra.Matrix.Hermitian
 
 open Purelib.Data
-open Gaussian.Basic (Canonical conj conj_mul conj_conj)
+open Gaussian.Basic (Canonical conj conj_mul conj_conj conj_add)
 open Rat.Fraction (Rational)
-open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr sumFin_swap map_sumFin sumFin_sub sumFin_mul_left)
+open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr sumFin_swap map_sumFin sumFin_sub sumFin_mul_left sumFin_add)
 open Purelib.Algebra.FiniteSum.Gaussian (conj_sumFin)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.LinearAlgebra renaming Matrix → SquareMatrix
@@ -70,6 +70,69 @@ theorem quadraticForm_im_zero {n : Nat} {matrix : SquareMatrix Canonical n}
     _ = -(quadraticForm matrix vector).im + (quadraticForm matrix vector).im :=
       congrArg (fun x => x + (quadraticForm matrix vector).im) imag
     _ = 0 * 2 := by ring1
+
+/-- Expand the real Hermitian quadratic form along a rational line through two vectors. -/
+theorem quadraticForm_linear_comb_re {n : Nat} {A : SquareMatrix Canonical n}
+    (hA : IsHermitian A) (x y : Data.Vector Canonical n) (t : Rational) :
+    (quadraticForm A (vectorOfFn fun i => x i - ⟨t, 0⟩ * y i)).re =
+      (quadraticForm A x).re -
+        2 * t * (dot (conjugateVector x) (matrixVector A y)).re +
+        t ^ 2 * (quadraticForm A y).re := by
+  have hmv : ∀ i, matrixVector A (vectorOfFn fun k => x k - ⟨t, 0⟩ * y k) i =
+      matrixVector A x i - ⟨t, 0⟩ * matrixVector A y i := by
+    intro i
+    rw [matrixVector_apply, matrixVector_apply, matrixVector_apply, ← sumFin_mul_left, ← sumFin_sub]
+    apply sumFin_congr
+    intro k
+    rw [vectorOfFn_apply]; ring0
+  have hCross : dot (conjugateVector y) (matrixVector A x) =
+      conj (dot (conjugateVector x) (matrixVector A y)) := by
+    unfold dot
+    rw [conj_sumFin]
+    calc
+      sumFin (fun i => conjugateVector y i * matrixVector A x i) =
+          sumFin (fun i => sumFin (fun j => conj (y i) * (A i j * x j))) := by
+        apply sumFin_congr
+        intro i
+        rw [conjugateVector_apply, matrixVector_apply, ← sumFin_mul_left]
+      _ = sumFin (fun j => sumFin (fun i => conj (y i) * (A i j * x j))) :=
+        sumFin_swap _
+      _ = sumFin (fun j => conj (conjugateVector x j * matrixVector A y j)) := by
+        apply sumFin_congr
+        intro j
+        rw [conj_mul, conjugateVector_apply, conj_conj, matrixVector_apply,
+          conj_sumFin, ← sumFin_mul_left]
+        apply sumFin_congr
+        intro i
+        rw [conj_mul, ← hA i j]; ring0
+  have hQuad : quadraticForm A (vectorOfFn fun i => x i - ⟨t, 0⟩ * y i) =
+      quadraticForm A x -
+        ⟨t, 0⟩ * dot (conjugateVector x) (matrixVector A y) -
+        ⟨t, 0⟩ * dot (conjugateVector y) (matrixVector A x) +
+        ⟨t, 0⟩ * ⟨t, 0⟩ * quadraticForm A y := by
+    unfold quadraticForm dot
+    rw [← sumFin_mul_left, ← sumFin_mul_left, ← sumFin_mul_left, ← sumFin_sub, ← sumFin_sub,
+      ← sumFin_add]
+    apply sumFin_congr
+    intro i
+    rw [conjugateVector_apply, vectorOfFn_apply, hmv i]
+    have hconjSub : conj (x i - ⟨t, 0⟩ * y i) = conj (x i) - ⟨t, 0⟩ * conj (y i) := by
+      have h1 : x i - ⟨t, 0⟩ * y i = x i + -(⟨t, 0⟩ * y i) := by ring0
+      rw [h1, conj_add]
+      have h2 : conj (-(⟨t, 0⟩ * y i)) = -conj (⟨t, 0⟩ * y i) := by
+        apply Gaussian.Basic.ext <;> rfl
+      rw [h2, conj_mul, show conj (⟨t, 0⟩ : Canonical) = ⟨t, 0⟩ from Gaussian.Basic.ext rfl neg_zero]; ring0
+    rw [hconjSub, conjugateVector_apply, conjugateVector_apply]; ring0
+  rw [hQuad, hCross]
+  set qx := quadraticForm A x
+  set qy := quadraticForm A y
+  set c := dot (conjugateVector x) (matrixVector A y)
+  change (qx - ⟨t, 0⟩ * c - ⟨t, 0⟩ * conj c + ⟨t, 0⟩ * ⟨t, 0⟩ * qy).re =
+    qx.re - 2 * t * c.re + t ^ 2 * qy.re
+  change qx.re - (t * c.re - 0 * c.im) - (t * c.re - 0 * (-c.im)) +
+      ((t * t - 0 * 0) * qy.re - (t * 0 + 0 * t) * qy.im) =
+    qx.re - 2 * t * c.re + t ^ 2 * qy.re
+  ring0
 
 /-- Read the imaginary part of the shifted Hermitian action against the original vector.
 

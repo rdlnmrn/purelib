@@ -9,7 +9,6 @@ import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Content
-import Purelib.Integration.Energy.AffineTriangle
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -18,7 +17,6 @@ import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 import Purelib.Topology.Mesh.EdgeCancellation
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 public import Purelib.Riemann.Meshes.GridLiftedFaces
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -32,6 +30,9 @@ import Purelib.Tactic.Ring
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Flatten
 import Purelib.Tactic.QuotientFreeOmega
+import Purelib.Geometry.Triangles.SignedArea
+
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 public section
 
@@ -149,7 +150,7 @@ open Purelib.RootIsolation in
 /-- The coordinate area of a retained indexed triangle using the original vertex bank. -/
 @[expose] def triangleArea (vertices : VertexBank bank.grid) (triangle : OrientedTriangle
   vertices.count) : Fraction.Rational :=
-  AffineTriangle.coordinateTriangleArea (vertices.coordinate triangle.first)
+  coordinateTriangleArea (vertices.coordinate triangle.first)
     (vertices.coordinate triangle.second) (vertices.coordinate triangle.third)
 
 open Purelib.Data.Rat in

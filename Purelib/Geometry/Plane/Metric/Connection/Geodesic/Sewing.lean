@@ -27,8 +27,6 @@ namespace Purelib.Geometry.Plane.Metric.Connection.Geodesic.Source
 
 open Purelib.Data renaming Vector → VectorData
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Geometry.Plane (Point)
-open Purelib.Geometry.Plane.Point.Vector (transform)
 open Purelib.RationalFunctions.Multivariate (RationalFunction)
 open Purelib.RationalFunctions.Curve (RationalCurve)
 open Purelib.Topology.Mesh.IndexedQuadrilaterals (IndexedQuadrilateral)
@@ -382,122 +380,6 @@ def assemble_frame_radial {vertexCount count : Nat}
 abbrev InternalPair {Item : Type} (pairs : List (Item × Item)) :=
   { pair : Item × Item // pair ∈ pairs }
 
-section Intrinsic
-
-variable {Item : Type} {parameter : Rational}
-variable (programs : Item → RefinementProgram) (curves : Item → RationalCurve)
-variable (differentials : ∀ item, (curves item).Differential)
-variable (accelerations : ∀ item, (differentials item).tangentCurve.Differential)
-variable (starts stops : Item → Rational) (pairs : List (Item × Item))
-variable (metrics nativeMetrics : InternalPair pairs → Field) (maps : InternalPair pairs → Point.RationalMap)
-variable (mapExpressions : ∀ seam, Point.RationalMap.Expressions (maps seam))
-variable (pullbacks : ∀ seam, Field.Pullback (metrics seam) (mapExpressions seam))
-variable (targetPartials : ∀ seam, Field.Expressions (metrics seam))
-variable (sourcePartials : ∀ seam, Field.Expressions (nativeMetrics seam))
-variable (pullbackPartials : ∀ seam, Field.Expressions (pullbacks seam).source)
-variable (targetExpressions : ∀ seam, Expressions (metrics seam) (targetPartials seam))
-variable (sourceExpressions : ∀ seam, Expressions (nativeMetrics seam) (sourcePartials seam))
-variable (pullbackExpressions : ∀ seam, Expressions (pullbacks seam).source (pullbackPartials seam))
-variable (targetDensities sourceDensities pullbackDensities : InternalPair pairs → RationalFunction 2)
-variable (targetFactors : ∀ seam,
-  Field.DeterminantFactor.Factorization (metrics seam) parameter (targetDensities seam))
-variable (sourceFactors : ∀ seam,
-  Field.DeterminantFactor.Factorization (nativeMetrics seam) parameter (sourceDensities seam))
-variable (pullbackFactors : ∀ seam,
-  Field.DeterminantFactor.Factorization (pullbacks seam).source parameter (pullbackDensities seam))
-variable (sourceTimes targetTimes : InternalPair pairs → Rational → Rational)
-variable (points : InternalPair pairs → Rational → Point Rational)
-variable (sourceTimeOriginal : ∀ seam unit,
-  starts seam.val.1 + (stops seam.val.1 - starts seam.val.1) * (1 - unit) = sourceTimes seam unit)
-variable (targetTimeOriginal : ∀ seam unit,
-  starts seam.val.2 + (stops seam.val.2 - starts seam.val.2) * unit = targetTimes seam unit)
-variable (mapDomains : ∀ seam unit, 0 ≤ unit → unit ≤ 1 → (mapExpressions seam).Admitted (points seam unit))
-variable (mapData : ∀ seam unit lower upper,
-  Point.RationalMap.Differential (mapExpressions seam) (points seam unit) (mapDomains seam unit lower upper))
-variable (targetDomains : ∀ seam unit lower upper, (metrics seam).Admitted (mapData seam unit lower upper).image)
-variable (sourceDomains : ∀ seam unit, 0 ≤ unit → unit ≤ 1 → (nativeMetrics seam).Admitted (points seam unit))
-variable (targetData : ∀ seam unit lower upper,
-  Field.Differential (metrics seam) (mapData seam unit lower upper).image (targetDomains seam unit lower upper))
-variable (sourceData : ∀ seam unit lower upper,
-  Field.Differential (nativeMetrics seam) (points seam unit) (sourceDomains seam unit lower upper))
-variable (pullbackDomains : ∀ seam unit, 0 ≤ unit → unit ≤ 1 →
-  (pullbacks seam).source.Admitted (points seam unit))
-variable (pullbackData : ∀ seam unit lower upper,
-  Field.Differential (pullbacks seam).source (points seam unit) (pullbackDomains seam unit lower upper))
-variable (pullbackConnections : ∀ seam unit lower upper, Connection (pullbackData seam unit lower upper))
-variable (pullbackRetained : ∀ seam unit lower upper,
-  (pullbackData seam unit lower upper).expressions = pullbackPartials seam)
-variable (sourceForms : ∀ seam unit lower upper,
-  (sourceData seam unit lower upper).form = (pullbackData seam unit lower upper).form)
-variable (sourceFirsts : ∀ seam unit lower upper direction,
-  (sourceData seam unit lower upper).first.get direction = (pullbackData seam unit lower upper).first.get direction)
-variable (pullbackDefined : ∀ seam unit, 0 ≤ unit → unit ≤ 1 →
-  (pullbackDensities seam).Defined (Point.environment (points seam unit)))
-variable (pullbackPositive : ∀ seam unit, 0 ≤ unit → unit ≤ 1 →
-  0 < (pullbackDensities seam).eval (Point.environment (points seam unit)))
-variable (targetConnections : ∀ seam unit lower upper, Connection (targetData seam unit lower upper))
-variable (sourceConnections : ∀ seam unit lower upper, Connection (sourceData seam unit lower upper))
-variable (targetRetained : ∀ seam unit lower upper,
-  (targetData seam unit lower upper).expressions = targetPartials seam)
-variable (sourceRetained : ∀ seam unit lower upper,
-  (sourceData seam unit lower upper).expressions = sourcePartials seam)
-variable (targetDefined : ∀ seam unit lower upper,
-  (targetDensities seam).Defined (Point.environment (mapData seam unit lower upper).image))
-variable (sourceDefined : ∀ seam unit, 0 ≤ unit → unit ≤ 1 →
-  (sourceDensities seam).Defined (Point.environment (points seam unit)))
-variable (targetPositive : ∀ seam unit lower upper,
-  0 < (targetDensities seam).eval (Point.environment (mapData seam unit lower upper).image))
-variable (sourcePositive : ∀ seam unit, 0 ≤ unit → unit ≤ 1 →
-  0 < (sourceDensities seam).eval (Point.environment (points seam unit)))
-variable (orientation : ∀ seam unit lower upper, 0 < (mapData seam unit lower upper).factor)
-variable (speeds speedDerivatives : InternalPair pairs → Rational → Rational)
-variable (speedNonzero : ∀ seam unit, 0 ≤ unit → unit ≤ 1 → speeds seam unit ≠ 0)
-variable (widths : ∀ seam unit, 0 ≤ unit → unit ≤ 1 →
-  speeds seam unit * (stops seam.val.2 - starts seam.val.2) = (-1) * (stops seam.val.1 - starts seam.val.1))
-variable (sourceDefinedCurve : ∀ seam unit, 0 ≤ unit → unit ≤ 1 →
-  (curves seam.val.1).denominatorAt (sourceTimes seam unit) ≠ 0)
-variable (targetDefinedCurve : ∀ seam unit, 0 ≤ unit → unit ≤ 1 →
-  (curves seam.val.2).denominatorAt (targetTimes seam unit) ≠ 0)
-variable (sourcePoint : ∀ seam unit, 0 ≤ unit → unit ≤ 1 →
-  (⟨((curves seam.val.1).point (sourceTimes seam unit)).re,
-    ((curves seam.val.1).point (sourceTimes seam unit)).im⟩ : Point Rational) = points seam unit)
-variable (targetPoint : ∀ seam unit lower upper,
-  (⟨((curves seam.val.2).point (targetTimes seam unit)).re,
-    ((curves seam.val.2).point (targetTimes seam unit)).im⟩ : Point Rational) = (mapData seam unit lower upper).image)
-variable (velocities : ∀ seam unit lower upper,
-  (⟨((differentials seam.val.2).tangent (targetTimes seam unit)).re,
-    ((differentials seam.val.2).tangent (targetTimes seam unit)).im⟩ : Point Rational) =
-    transform (mapData seam unit lower upper).jacobian
-      ⟨speeds seam unit * ((differentials seam.val.1).tangent (sourceTimes seam unit)).re,
-        speeds seam unit * ((differentials seam.val.1).tangent (sourceTimes seam unit)).im⟩)
-variable (jets : ∀ seam unit lower upper,
-  (⟨((accelerations seam.val.2).tangent (targetTimes seam unit)).re,
-    ((accelerations seam.val.2).tangent (targetTimes seam unit)).im⟩ : Point Rational) =
-    (mapData seam unit lower upper).pushforwardDerivative
-      ⟨speeds seam unit * ((differentials seam.val.1).tangent (sourceTimes seam unit)).re,
-        speeds seam unit * ((differentials seam.val.1).tangent (sourceTimes seam unit)).im⟩
-      ⟨speeds seam unit * ((differentials seam.val.1).tangent (sourceTimes seam unit)).re,
-        speeds seam unit * ((differentials seam.val.1).tangent (sourceTimes seam unit)).im⟩
-      ⟨speeds seam unit * speeds seam unit * ((accelerations seam.val.1).tangent (sourceTimes seam unit)).re +
-          speedDerivatives seam unit * ((differentials seam.val.1).tangent (sourceTimes seam unit)).re,
-        speeds seam unit * speeds seam unit * ((accelerations seam.val.1).tangent (sourceTimes seam unit)).im +
-          speedDerivatives seam unit * ((differentials seam.val.1).tangent (sourceTimes seam unit)).im⟩)
-variable (sourceAdmissions : ∀ seam, (programs seam.val.1).Admits
-  (Geodesic.curveExpression (sourceFactors seam) (sourceExpressions seam)
-    (differentials seam.val.1) (accelerations seam.val.1) (starts seam.val.1) (stops seam.val.1)))
-variable (targetAdmissions : ∀ seam, (programs seam.val.2).Admits
-  (Geodesic.curveExpression (targetFactors seam) (targetExpressions seam)
-    (differentials seam.val.2) (accelerations seam.val.2) (starts seam.val.2) (stops seam.val.2)))
-
-include maps mapExpressions pullbacks targetPartials sourcePartials targetExpressions sourceExpressions
-include targetDensities sourceDensities targetFactors sourceFactors sourceTimes targetTimes points
-include sourceTimeOriginal targetTimeOriginal mapDomains mapData targetDomains sourceDomains targetData sourceData
-include targetConnections sourceConnections targetRetained sourceRetained targetDefined sourceDefined
-include pullbackExpressions pullbackFactors pullbackDomains pullbackData pullbackConnections pullbackRetained
-include sourceForms sourceFirsts pullbackDefined pullbackPositive
-include targetPositive sourcePositive orientation speeds speedDerivatives speedNonzero widths
-include sourceDefinedCurve targetDefinedCurve sourcePoint targetPoint velocities jets sourceAdmissions targetAdmissions
-
 /-- Sew the original intrinsic face-side inventory to its retained outer word through genuine charted reverse jets.
 
 Each actual internal pair retains its two original curves, interval and
@@ -510,7 +392,34 @@ finite sewing operation retains the incidence permutation, outer order and
 multiplicities, and both supplied whole outputs. No programme, observation
 or whole output is reconstructed.
 -/
-def sewn (observations : ∀ item, (programs item).Observation) (inventory outer : List Item)
+def sewn {Item : Type} {parameter : Rational}
+    (programs : Item → RefinementProgram) (curves : Item → RationalCurve)
+    (differentials : ∀ item, (curves item).Differential)
+    (accelerations : ∀ item, (differentials item).tangentCurve.Differential)
+    (starts stops : Item → Rational) (pairs : List (Item × Item))
+    (metrics nativeMetrics : InternalPair pairs → Field)
+    (targetPartials : ∀ seam, Field.Expressions (metrics seam))
+    (sourcePartials : ∀ seam, Field.Expressions (nativeMetrics seam))
+    (targetExpressions : ∀ seam, Expressions (metrics seam) (targetPartials seam))
+    (sourceExpressions : ∀ seam, Expressions (nativeMetrics seam) (sourcePartials seam))
+    (targetDensities sourceDensities : InternalPair pairs → RationalFunction 2)
+    (targetFactors : ∀ seam,
+      Field.DeterminantFactor.Factorization (metrics seam) parameter (targetDensities seam))
+    (sourceFactors : ∀ seam,
+      Field.DeterminantFactor.Factorization (nativeMetrics seam) parameter (sourceDensities seam))
+    (transports : ∀ seam : InternalPair pairs,
+      ChartedTransport parameter (targetDensities seam) (sourceDensities seam)
+        (targetPartials seam) (sourcePartials seam)
+        (differentials seam.val.1) (differentials seam.val.2)
+        (accelerations seam.val.1) (accelerations seam.val.2)
+        (starts seam.val.1) (stops seam.val.1) (starts seam.val.2) (stops seam.val.2))
+    (sourceAdmissions : ∀ seam, (programs seam.val.1).Admits
+      (Geodesic.curveExpression (sourceFactors seam) (sourceExpressions seam)
+        (differentials seam.val.1) (accelerations seam.val.1) (starts seam.val.1) (stops seam.val.1)))
+    (targetAdmissions : ∀ seam, (programs seam.val.2).Admits
+      (Geodesic.curveExpression (targetFactors seam) (targetExpressions seam)
+        (differentials seam.val.2) (accelerations seam.val.2) (starts seam.val.2) (stops seam.val.2)))
+    (observations : ∀ item, (programs item).Observation) (inventory outer : List Item)
     (incidence : List.Perm inventory (outer ++ pairs.flatMap (fun pair => [pair.1, pair.2])))
     (sourceOutput outerOutput : CoherentNamed)
     (sourceOriginal : sourceOutput = RefinementProgram.outputSum (inventory.map programs))
@@ -520,26 +429,9 @@ def sewn (observations : ∀ item, (programs item).Observation) (inventory outer
     (fun item => (observations item).output) (fun item => (observations item).output_original)
     inventory outer pairs incidence (fun pair member =>
       let seam : InternalPair pairs := ⟨pair, member⟩
-      reverse_zero (pullbackExpressions := pullbackExpressions seam) (pullbackFactor := pullbackFactors seam)
-        (pullbackDomains := pullbackDomains seam) (pullbackData := pullbackData seam)
-        (pullbackConnections := pullbackConnections seam) (pullbackRetained := pullbackRetained seam)
-        (sourceForms := sourceForms seam) (sourceFirsts := sourceFirsts seam)
-        (pullbackDefined := pullbackDefined seam) (pullbackPositive := pullbackPositive seam)
-        (pullbacks seam) (targetExpressions seam) (sourceExpressions seam)
-        (targetFactors seam) (sourceFactors seam)
-        (differentials pair.1) (differentials pair.2) (accelerations pair.1) (accelerations pair.2)
-        (starts pair.1) (stops pair.1) (starts pair.2) (stops pair.2)
-        (sourceTimes seam) (targetTimes seam) (points seam) (sourceTimeOriginal seam) (targetTimeOriginal seam)
-        (mapDomains seam) (mapData seam) (targetDomains seam) (sourceDomains seam) (targetData seam) (sourceData seam)
-        (targetConnections seam) (sourceConnections seam) (targetRetained seam) (sourceRetained seam)
-        (targetDefined seam) (sourceDefined seam) (targetPositive seam) (sourcePositive seam) (orientation seam)
-        (speeds seam) (speedDerivatives seam) (speedNonzero seam) (widths seam)
-        (sourceDefinedCurve seam) (targetDefinedCurve seam) (sourcePoint seam) (targetPoint seam)
-        (velocities seam) (jets seam) (programs pair.1) (programs pair.2)
+      reverse_zero (transports seam) (programs pair.1) (programs pair.2)
         (sourceAdmissions seam) (targetAdmissions seam) (observations pair.1) (observations pair.2))
     sourceOutput outerOutput sourceOriginal outerOriginal
-
-end Intrinsic
 
 /-- Sew original intrinsic source observations from their actual retained charted-reversal data.
 

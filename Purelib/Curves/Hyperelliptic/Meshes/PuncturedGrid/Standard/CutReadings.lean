@@ -192,26 +192,80 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
   {extraPoints : List Gaussian}
 
 set_option genInjectivity false in
+/-- Exact chart-change, charge, total and expected-value laws for `CutReading`. -/
+structure CutReadingLaws (handle physical faces : Gaussian) (increments : List Gaussian)
+    (expected : Gaussian) (changes : List Gaussian) (correction : Gaussian)
+    (charge : Rational) (total : Gaussian) : Prop where
+  /-- The retained changes are exactly the supplied increments. -/
+  changes_eq : changes = increments
+  /-- The correction is the Gaussian sum of the retained changes. -/
+  correction_eq : correction = gaussianSum changes
+  /-- The charge is the occurrence count times the sum of squared increment norms. -/
+  charge_eq : charge = (changes.length : Rational) * gaussianNormSqSum changes
+  /-- The squared norm of the correction is at most its retained finite charge. -/
+  correction_bound : Basic.normSq correction ≤ charge
+  /-- The total retains handle, physical, signed-face and chart-change contributions separately. -/
+  total_eq : total = handle + physical + faces + correction
+  /-- The complete corrected value equals the original expected reading. -/
+  expected_eq : total = expected
+
+set_option genInjectivity false in
 /-- One corrected cut-coordinate reading. The full occurrence list and its finite Cauchy--Schwarz charge are retained
 for the subsequent seam budget. -/
 structure CutReading (handle physical faces : Gaussian) (increments : List Gaussian)
     (expected : Gaussian) where
-  /-- The retained chart-change increments in their original occurrence order. -/ changes : List Gaussian
-  /-- The retained changes are exactly the supplied increments. -/ changes_eq : changes = increments
-  /-- The cached total chart-change correction. -/ correction : Gaussian
-  /-- The correction is the Gaussian sum of the retained changes. -/ correction_eq : correction =
-    Sum.Basic.gaussianSum changes
-  /-- The cached finite squared-norm charge for the chart changes. -/ charge : Rational
-  /-- The charge is the occurrence count times the sum of squared increment norms. -/ charge_eq : charge =
-    (changes.length : Rational) * Sum.Basic.gaussianNormSqSum changes
-  /-- The squared norm of the correction is at most its retained finite charge. -/ correction_bound :
-    Basic.normSq correction ≤ charge
-  /-- The cached complete corrected cut-coordinate value. -/ total : Gaussian
-  /-- The total retains handle, physical, signed-face and chart-change contributions separately. -/ total_eq : total =
-    handle + physical + faces + correction
-  /-- The complete corrected value equals the original expected reading. -/ expected_eq : total = expected
+  /-- The retained chart-change increments in their original occurrence order. -/
+  changes : List Gaussian
+  /-- The cached total chart-change correction. -/
+  correction : Gaussian
+  /-- The cached finite squared-norm charge for the chart changes. -/
+  charge : Rational
+  /-- The cached complete corrected cut-coordinate value. -/
+  total : Gaussian
+  /-- Exact chart-change, charge, total and expected-value laws for this cut reading. -/
+  laws : CutReadingLaws handle physical faces increments expected changes correction charge total
 
 constructive_injectivity CutReading
+
+namespace CutReading
+
+/-- The retained changes are exactly the supplied increments. -/
+theorem changes_eq {handle physical faces expected : Gaussian} {increments : List Gaussian}
+    (reading : CutReading handle physical faces increments expected) :
+    reading.changes = increments :=
+  reading.laws.changes_eq
+
+/-- The correction is the Gaussian sum of the retained changes. -/
+theorem correction_eq {handle physical faces expected : Gaussian} {increments : List Gaussian}
+    (reading : CutReading handle physical faces increments expected) :
+    reading.correction = gaussianSum reading.changes :=
+  reading.laws.correction_eq
+
+/-- The charge is the occurrence count times the sum of squared increment norms. -/
+theorem charge_eq {handle physical faces expected : Gaussian} {increments : List Gaussian}
+    (reading : CutReading handle physical faces increments expected) :
+    reading.charge = (reading.changes.length : Rational) * gaussianNormSqSum reading.changes :=
+  reading.laws.charge_eq
+
+/-- The squared norm of the correction is at most its retained finite charge. -/
+theorem correction_bound {handle physical faces expected : Gaussian} {increments : List Gaussian}
+    (reading : CutReading handle physical faces increments expected) :
+    Basic.normSq reading.correction ≤ reading.charge :=
+  reading.laws.correction_bound
+
+/-- The total retains handle, physical, signed-face and chart-change contributions separately. -/
+theorem total_eq {handle physical faces expected : Gaussian} {increments : List Gaussian}
+    (reading : CutReading handle physical faces increments expected) :
+    reading.total = handle + physical + faces + reading.correction :=
+  reading.laws.total_eq
+
+/-- The complete corrected value equals the original expected reading. -/
+theorem expected_eq {handle physical faces expected : Gaussian} {increments : List Gaussian}
+    (reading : CutReading handle physical faces increments expected) :
+    reading.total = expected :=
+  reading.laws.expected_eq
+
+end CutReading
 
 /-- Removing the chart correction costs its retained finite charge. The physical and signed-face terms are still part of
 the cut expression. -/
@@ -263,11 +317,11 @@ primitive-chart changes. -/
   let changes := row.pair.aFaces.geometry.values fun edge route => route.sourceEdge.increment readings.triangles.values
     - value edge
   let correction := Sum.Basic.gaussianSum changes
-  refine ⟨changes, rfl, correction, rfl,
-    (changes.length : Rational) * Sum.Basic.gaussianNormSqSum changes, rfl,
-    (by
+  refine ⟨changes, correction,
+    (changes.length : Rational) * Sum.Basic.gaussianNormSqSum changes, _,
+    ⟨rfl, rfl, rfl, (by
         simpa only [Basic.normSq_eq_canonical]
-          using Sum.Basic.normSq_gaussianSum_le changes), _, rfl, ?_⟩
+          using Sum.Basic.normSq_gaussianSum_le changes), rfl, ?_⟩⟩
   rw [← row.span.a_value value anti]
   have equal := PathFaces.valuation_difference
     row.pair.aFaces.geometry
@@ -296,11 +350,11 @@ primitive-chart changes. -/
   let changes := row.pair.bFaces.geometry.values fun edge route => route.sourceEdge.increment readings.triangles.values
     - value edge
   let correction := Sum.Basic.gaussianSum changes
-  refine ⟨changes, rfl, correction, rfl,
-    (changes.length : Rational) * Sum.Basic.gaussianNormSqSum changes, rfl,
-    (by
+  refine ⟨changes, correction,
+    (changes.length : Rational) * Sum.Basic.gaussianNormSqSum changes, _,
+    ⟨rfl, rfl, rfl, (by
         simpa only [Basic.normSq_eq_canonical]
-          using Sum.Basic.normSq_gaussianSum_le changes), _, rfl, ?_⟩
+          using Sum.Basic.normSq_gaussianSum_le changes), rfl, ?_⟩⟩
   rw [← row.span.b_value value anti]
   have equal := PathFaces.valuation_difference
     row.pair.bFaces.geometry

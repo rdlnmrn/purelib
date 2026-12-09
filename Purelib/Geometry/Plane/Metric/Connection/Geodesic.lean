@@ -47,9 +47,9 @@ open Purelib.LinearAlgebra.Coordinates2 (Matrix)
 section Value
 
 variable {metric : Field} {partials : Field.Expressions metric}
-variable {parameter : Rational} {density : RationalFunction 2}
-variable {point : Point Rational} {admitted : metric.Admitted point}
-variable {data : Field.Differential metric point admitted}
+  {parameter : Rational} {density : RationalFunction 2}
+  {point : Point Rational} {admitted : metric.Admitted point}
+  {data : Field.Differential metric point admitted}
 
 /-- Read the original density-weighted covariant alternating product in the original metric quadrance.
 
@@ -97,11 +97,11 @@ end Value
 section Frame
 
 variable {metric : Field} {partials : Field.Expressions metric}
-variable {expressions : Expressions metric partials} {curvature : Curvature.Expressions expressions}
-variable {parameter : Rational} {density : RationalFunction 2}
-variable {point : Point Rational} {admitted : metric.Admitted point}
-variable {data : Field.Differential metric point admitted} {retained : data.expressions = partials}
-variable {connection : Connection data}
+  {expressions : Expressions metric partials} {curvature : Curvature.Expressions expressions}
+  {parameter : Rational} {density : RationalFunction 2}
+  {point : Point Rational} {admitted : metric.Admitted point}
+  {data : Field.Differential metric point admitted} {retained : data.expressions = partials}
+  {connection : Connection data}
 
 /-- Intrinsic geodesic turning is actual retained-frame turning plus the same scaled connection contraction.
 
@@ -169,12 +169,12 @@ end Frame
 section Conformal
 
 variable {coefficient : RationalFunction 2} {partials : Field.Expressions (Field.conformal coefficient)}
-variable {expressions : Expressions (Field.conformal coefficient) partials}
-variable {curvature : Curvature.Expressions expressions}
-variable {factor : Field.DeterminantFactor (Field.conformal coefficient) 1 coefficient}
-variable {point : Point Rational} {admitted : (Field.conformal coefficient).Admitted point}
-variable {data : Field.Differential (Field.conformal coefficient) point admitted}
-variable {retained : data.expressions = partials} {connection : Connection data}
+  {expressions : Expressions (Field.conformal coefficient) partials}
+  {curvature : Curvature.Expressions expressions}
+  {factor : Field.DeterminantFactor (Field.conformal coefficient) 1 coefficient}
+  {point : Point Rational} {admitted : (Field.conformal coefficient).Admitted point}
+  {data : Field.Differential (Field.conformal coefficient) point admitted}
+  {retained : data.expressions = partials} {connection : Connection data}
 
 /-- The same original conformal Gram cache has its actual density times the coordinate norm. -/
 theorem quadrance (field : Point Rational) : data.form.quadrance field =
@@ -229,8 +229,8 @@ end Conformal
 section Curve
 
 variable {metric : Field} {partials : Field.Expressions metric}
-variable {parameter : Rational} {density : RationalFunction 2}
-variable {curve tangentCurve : RationalCurve}
+  {parameter : Rational} {density : RationalFunction 2}
+  {curve tangentCurve : RationalCurve}
 
 /-- Read genuine intrinsic geodesic curvature along the same original curve and retained tangent preparation.
 
@@ -261,15 +261,15 @@ end Curve
 section CurveConformal
 
 variable {coefficient : RationalFunction 2} {partials : Field.Expressions (Field.conformal coefficient)}
-variable {expressions : Expressions (Field.conformal coefficient) partials}
-variable {curvature : Curvature.Expressions expressions}
-variable {factor : Field.DeterminantFactor (Field.conformal coefficient) 1 coefficient}
-variable {curve tangentCurve : RationalCurve} (source : curve.Differential)
-variable (tangent : RationalCurve.Turning.Prepared tangentCurve 0 1) (original : tangentCurve = source.tangentCurve)
-variable (time : Rational)
-variable {admitted : (Field.conformal coefficient).Admitted ⟨(curve.point time).re, (curve.point time).im⟩}
-variable {data : Field.Differential (Field.conformal coefficient) _ admitted}
-variable {retained : data.expressions = partials} {connection : Connection data}
+  {expressions : Expressions (Field.conformal coefficient) partials}
+  {curvature : Curvature.Expressions expressions}
+  {factor : Field.DeterminantFactor (Field.conformal coefficient) 1 coefficient}
+  {curve tangentCurve : RationalCurve} (source : curve.Differential)
+  (tangent : RationalCurve.Turning.Prepared tangentCurve 0 1) (original : tangentCurve = source.tangentCurve)
+  (time : Rational)
+  {admitted : (Field.conformal coefficient).Admitted ⟨(curve.point time).re, (curve.point time).im⟩}
+  {data : Field.Differential (Field.conformal coefficient) _ admitted}
+  {retained : data.expressions = partials} {connection : Connection data}
 
 include original in
 /-- The same unit tangent preparation retains its actual ordinary angular source coefficient. -/
@@ -319,19 +319,19 @@ open Purelib.Geometry.Plane.Point (RationalMap)
 open Purelib.Geometry.Plane.Point.Vector (transform)
 
 variable {metric : Field} {map : RationalMap} {mapExpressions : RationalMap.Expressions map}
-variable {point : Point Rational} {mapAdmitted : mapExpressions.Admitted point}
-variable {parameter : Rational} {targetDensity sourceDensity : RationalFunction 2}
-variable (pullback : Field.Pullback metric mapExpressions)
-variable (mapData : RationalMap.Differential mapExpressions point mapAdmitted)
-variable {targetAdmitted : metric.Admitted mapData.image}
-variable {targetData : Field.Differential metric mapData.image targetAdmitted}
-variable {sourceAdmitted : pullback.source.Admitted point}
-variable {sourceData : Field.Differential pullback.source point sourceAdmitted}
-variable (targetFactor : Field.DeterminantFactor metric parameter targetDensity)
-variable (sourceFactor : Field.DeterminantFactor pullback.source parameter sourceDensity)
-variable (target : Connection targetData) (source : Connection sourceData)
-variable (orientation : Rational) (orientationSquare : orientation * orientation = 1)
-variable (orientationPositive : 0 < orientation * mapData.factor)
+  {point : Point Rational} {mapAdmitted : mapExpressions.Admitted point}
+  {parameter : Rational} {targetDensity sourceDensity : RationalFunction 2}
+  (pullback : Field.Pullback metric mapExpressions)
+  (mapData : RationalMap.Differential mapExpressions point mapAdmitted)
+  {targetAdmitted : metric.Admitted mapData.image}
+  {targetData : Field.Differential metric mapData.image targetAdmitted}
+  {sourceAdmitted : pullback.source.Admitted point}
+  {sourceData : Field.Differential pullback.source point sourceAdmitted}
+  (targetFactor : Field.DeterminantFactor metric parameter targetDensity)
+  (sourceFactor : Field.DeterminantFactor pullback.source parameter sourceDensity)
+  (target : Connection targetData) (source : Connection sourceData)
+  (orientation : Rational) (orientationSquare : orientation * orientation = 1)
+  (orientationPositive : 0 < orientation * mapData.factor)
 
 include orientationSquare orientationPositive in
 /-- Actual local positive densities give the intrinsic coefficient its same signed chart transport.
@@ -395,11 +395,11 @@ theorem value_pullback (velocity field derivative : Point Rational) :
     velocity field derivative
 
 variable {targetPartials : Field.Expressions metric}
-variable {sourcePartials : Field.Expressions pullback.source}
-variable (targetExpressions : Expressions metric targetPartials)
-variable (sourceExpressions : Expressions pullback.source sourcePartials)
-variable (targetRetained : targetData.expressions = targetPartials)
-variable (sourceRetained : sourceData.expressions = sourcePartials)
+  {sourcePartials : Field.Expressions pullback.source}
+  (targetExpressions : Expressions metric targetPartials)
+  (sourceExpressions : Expressions pullback.source sourcePartials)
+  (targetRetained : targetData.expressions = targetPartials)
+  (sourceRetained : sourceData.expressions = sourcePartials)
 
 include target source targetRetained sourceRetained orientationSquare orientationPositive in
 /-- Retained rational connection readers inherit the same local positive-density chart law.
@@ -539,7 +539,7 @@ open Purelib.Geometry.Rational.Plane
 open Purelib.LinearAlgebra.Coordinates2 (Matrix)
 
 variable {metric : Field} {partials : Field.Expressions metric}
-variable {parameter : Rational} {density : RationalFunction 2}
+  {parameter : Rational} {density : RationalFunction 2}
 
 /-- Signed path reparameterization scales the original intrinsic geodesic quotient by its actual speed.
 

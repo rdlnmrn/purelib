@@ -6,7 +6,7 @@ public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transpor
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.DetourSpine.Faces
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Spatial.Acquisition.DetourSpine.Faces
 import Purelib.Curves.Legendre.Periods.Fibre
-import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Coordinates
 import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
@@ -474,7 +474,7 @@ are the original values of the existing face carrier.
 @[expose] def terminalSelection : NameSelection
     (fun index => ownerName ((lifted.frames.frameAt value.finishPoint.val value.finishPoint_inMesh).owners index))
     (ownerName (lastReturn elimination clearances grid reference input sourceOwner agreement
-      retained lines onGrid cached supplied prepared).2.1) := by
+      retained lines onGrid cached supplied prepared).middle) := by
   subst grid
   cases input with
   | inl original => exact StepFaces.terminalSelection (frame := frame) (base := base) value
@@ -523,15 +523,15 @@ theorem nextVertex_eq
   have pointEq := Transport.Seam.point_eq (site := site) (parameter := parameter)
     (leftQuarter := unitQuarter) (rightQuarter := nextQuarter)
     retained.finish_time next.source_time directions
-  have terminalAtReturn : value.finishPoint.val = returned.1.val :=
+  have terminalAtReturn : value.finishPoint.val = returned.last :=
     value.finishPoint.property.trans
-      ((congrArg (Geometry.move elimination leg.regular) pointEq).trans returned.1.property.symm)
-  have sourceAtReturn : following.sourcePoint = returned.1.val :=
-    following.sourcePoint_eq.trans returned.1.property.symm
-  have member : ContainsVertex base.bank.grid returned.1.val :=
+      ((congrArg (Geometry.move elimination leg.regular) pointEq).trans returned.last_eq.symm)
+  have sourceAtReturn : following.sourcePoint = returned.last :=
+    following.sourcePoint_eq.trans returned.last_eq.symm
+  have member : ContainsVertex base.bank.grid returned.last :=
     Eq.mp (congrArg (ContainsVertex base.bank.grid) terminalAtReturn) value.finishPoint_inMesh
-  let common := lifted.frames.frameAt returned.1.val member
-  let before : OwnerSelection common.owners returned.2.1 :=
+  let common := lifted.frames.frameAt returned.last member
+  let before : OwnerSelection common.owners returned.middle :=
     ⟨value.terminalSelection.index,
       NamedEquivalent.transport rfl
         (StandardTours.frameNames_eq (base := base) lifted.frames terminalAtReturn

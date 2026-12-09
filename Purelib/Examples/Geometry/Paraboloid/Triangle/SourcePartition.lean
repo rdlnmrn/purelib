@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Examples.Geometry.Paraboloid.Triangle.SourceArea
-public import Purelib.Geometry.Surfaces.Implicit.GaussMap.Census.Area.Location
+import Purelib.Geometry.Surfaces.Implicit.GaussMap.Census.Area.Location
 import Purelib.Tactic.Ring
 
 /-! # The retained physical half-cells and boundary strips of the original paraboloid -/

@@ -5,6 +5,7 @@ public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar.Period.Accur
 public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar.Period.Seams.Jacobian
 public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar.Period.Seams.Residual
 public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar.Chart.Period.Boundary.Admission
+import Purelib.Data.Vector.Dependent.Parallel
 import Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar.Chart.Metric
 
 /-! # Prepare the actual signed seam bounds of the original period mesh -/
@@ -35,10 +36,10 @@ public abbrev BoundaryAdmissions (prepared : mesh.FacePeriodPreparation depth) (
   DependentVector fun face : Fin faces =>
     (charts.observed (mesh.source face)).Admission (mesh.triangles face).boundaryDomain
 
-/-- Obtain the original boundary admissions from the same saved physical square banks. -/
+/-- Obtain the original boundary admissions in parallel from the same saved physical square banks. -/
 @[noinline] public def boundaryAdmissions (prepared : mesh.FacePeriodPreparation depth)
     (ready : ∀ face, prepared.ReadyAt face) : BoundaryAdmissions prepared ready :=
-  DependentVector.ofFn fun face =>
+  DependentVector.ofFnParallelWith 8 fun face =>
     let source := prepared.sources face (ready face)
     (mesh.triangles face).boundaryAdmission source.1 source.2
 

@@ -16,6 +16,8 @@ import Purelib.RootIsolation.State.Raw
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
 public import Purelib.RootIsolation.Track.Newton.Build
+public import Purelib.RootIsolation.Power.Track.Continuation
+public import Purelib.RootIsolation.Power.Isolation
 
 import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticAxisElimination
 public import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticLineClearance
@@ -34,6 +36,8 @@ a fresh globally supported target track without an equal-norm hypothesis.
 -/
 
 namespace Purelib.Riemann.RootContinuation.SquareRootContinuation
+
+open Purelib.RootIsolation.Power.Track
 
 open Purelib.Data.Rat
 
@@ -62,37 +66,6 @@ public abbrev WindingOneTrack := Track.Basic.WindingOneTrack
 
 end
 
-/-- The smallest coordinatewise rational box containing both supplied boxes.
-
-The four coordinate extrema retain both original input boxes. Their
-original validity inequalities certify the computed minima and maxima. -/
-@[expose] public def hull (left right : Box) : Box where
-  xLower := min left.xLower right.xLower
-  xUpper := max left.xUpper right.xUpper
-  yLower := min left.yLower right.yLower
-  yUpper := max left.yUpper right.yUpper
-  x_valid := (Fraction.Order.Basic.min_le_left _ _).trans
-    (left.x_valid.trans (Fraction.Order.Basic.le_max_left _ _))
-  y_valid := (Fraction.Order.Basic.min_le_left _ _).trans
-    (left.y_valid.trans (Fraction.Order.Basic.le_max_left _ _))
-
-/-- The left input box refines the retained coordinatewise hull.
-
-The original left coordinates lie between the retained minima and maxima
-that define the same common hull. No input box or coordinate is replaced. -/
-public theorem left_refines_hull (left right : Box) : left.Refines (hull left right) :=
-  ⟨Fraction.Order.Basic.min_le_left _ _, Fraction.Order.Basic.le_max_left _ _, Fraction.Order.Basic.min_le_left _ _,
-    Fraction.Order.Basic.le_max_left _ _⟩
-
-/-- The right input box refines the retained coordinatewise hull.
-
-The original right coordinates lie between the retained minima and maxima
-that define the same common hull, with both original validity bounds retained. -/
-public theorem right_refines_hull (left right : Box) :
-    right.Refines (hull left right) :=
-  ⟨Fraction.Order.Basic.min_le_right _ _, Fraction.Order.Basic.le_max_right _ _, Fraction.Order.Basic.min_le_right _ _,
-    Fraction.Order.Basic.le_max_right _ _⟩
-
 open Purelib.Riemann in
 open Purelib.Polynomial in
 /-- The finite hull of the source ambient box and the target polynomial's computed global square.
@@ -104,10 +77,7 @@ bounds for the same source state and target polynomial. -/
       (Power.Gaussian.rootPolynomial source
         SquareRootDegree.degreeTwo) ambient)
     (target : Gaussian) : Box :=
-  hull ambient
-    (Dense.Gaussian.Bounds.RootRadius.Box.largeSquareBox
-      (Power.Gaussian.rootPolynomial target
-        SquareRootDegree.degreeTwo))
+  Continuation.commonAmbient _sourceState target
 
 section
 
@@ -129,13 +99,7 @@ preserves the local root occurrence. -/
     Owner.Local.Basic.LocalOwner
       (Power.Gaussian.rootPolynomial target
         SquareRootDegree.degreeTwo) :=
-  Progressive.Power.Owner.Transport.transportedOwner
-    SquareRootDegree.degreeTwo
-    { box := sourceState.box
-      proper := sourceState.proper
-      clearance := sourceState.clearance
-      rawWindingFour := sourceState.rawWindingFour }
-    small
+  Continuation.transportedOwner sourceState small
 
 /-- Retain the transported target owner as a raw state in the common finite hull.
 
@@ -150,25 +114,8 @@ Its actual box is the source box, while the hull containment and retained windin
     State.Raw.RawWindingState
       (Power.Gaussian.rootPolynomial target
         SquareRootDegree.degreeTwo)
-      (commonAmbient sourceState target) := by
-  let owner := transportedOwner sourceState small
-  exact
-    { box := owner.box
-      refinesAmbient := by
-        change sourceState.box.Refines (hull ambient
-          (Dense.Gaussian.Bounds.RootRadius.Box.largeSquareBox
-            (Power.Gaussian.rootPolynomial target
-              SquareRootDegree.degreeTwo)))
-        exact sourceState.refinesAmbient.trans
-          (left_refines_hull ambient _)
-      proper := owner.proper
-      clearance := owner.clearance
-      rawWinding_ne := by
-        intro zero
-        have fourZero : (4 : Int) = 0 := by
-          rw [← owner.rawWindingFour]
-          exact zero
-        exact (by decide : (4 : Int) ≠ 0) fourZero }
+      (commonAmbient sourceState target) :=
+  Continuation.transportedRawState sourceState small
 
 end
 
@@ -198,16 +145,12 @@ finite extraction data and fallback. -/
         SquareRootDegree.degreeTwo) ambient)
     (small : Gaussian.Norm.Basic.normSq (source - target) <
       sourceState.clearance.bound) :=
-  Newton.Search.Extraction.extract
-    (by
-      rw [Power.Gaussian.rootPolynomial_degree]
-      exact SquareRootDegree.degreeTwo_atLeastTwo)
-    (Power.Gaussian.Squarefree.squarefree targetNonzero
-      SquareRootDegree.degreeTwo)
+  Continuation.extraction
+    (Power.Isolation.isolationInput targetNonzero SquareRootDegree.degreeTwo
+      SquareRootDegree.degreeTwo_atLeastTwo)
     (SquareRoot.Clearance.QuadraticAxisElimination.quadraticAxisElimination target)
-    (transportedRawState sourceState small) (epsilon := (1 : Coordinate))
-    (by decide)
     (SquareRoot.Clearance.QuadraticLineClearance.Owner.quadraticAxisClearances target)
+    sourceState small
 
 /-- Read the freshly extracted globally line-cleared target state in the common finite hull.
 
@@ -261,14 +204,12 @@ refinements. -/
         SquareRootDegree.degreeTwo)
       (commonAmbient sourceState target) :=
   SquareRoot.Clearance.QuadraticLineClearance.Owner.accelerateTrack target
-  (Track.Newton.Build.ofInitial
-    (by
-      rw [Power.Gaussian.rootPolynomial_degree]
-      exact SquareRootDegree.degreeTwo_atLeastTwo)
-    (Power.Gaussian.Squarefree.squarefree targetNonzero
-      SquareRootDegree.degreeTwo)
-    (SquareRoot.Clearance.QuadraticAxisElimination.quadraticAxisElimination target)
-    (continuedState targetNonzero sourceState small))
+    (Continuation.continuedTrack
+      (Power.Isolation.isolationInput targetNonzero SquareRootDegree.degreeTwo
+        SquareRootDegree.degreeTwo_atLeastTwo)
+      (SquareRoot.Clearance.QuadraticAxisElimination.quadraticAxisElimination target)
+      (SquareRoot.Clearance.QuadraticLineClearance.Owner.quadraticAxisClearances target)
+      sourceState small)
 
 end
 

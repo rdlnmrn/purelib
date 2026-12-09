@@ -88,8 +88,8 @@ theorem Refinement.splice_strictInteriorUnique {original parent : CoordinateTria
       apply unique_of_equal ?_ _ _ next
       simp only [-eq_self, -iff_self, List.append_assoc, List.cons_append]
       rfl
-  | flip front between back a b c d left right newLeft newRight first second newFirst newSecond
-      crossing previousLocal ih =>
+  | flip front between back left right newLeft newRight step previousLocal ih =>
+      rcases step with ⟨a, b, c, d, first, second, newFirst, newSecond, crossing⟩
       have retained : Refinement original
           ((before ++ front) ++ left :: (between ++ right :: (back ++ after))) := by
         simpa only [-eq_self, -iff_self, List.append_assoc, List.cons_append] using

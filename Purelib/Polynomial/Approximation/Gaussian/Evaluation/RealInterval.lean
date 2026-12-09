@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Interval
-public import Purelib.Polynomial.Approximation.CoherentEvaluation
+import Purelib.Polynomial.Approximation.CoherentEvaluation
 public import Purelib.Approximation.Gaussian.Name.RealInterval
 public import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner.AlgebraicInput.RealSign
 public import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealInterval
@@ -125,6 +125,34 @@ theorem sampledContains {source : Rat.Interval.Bounds} {input : CoherentNamed}
   Transport.outputContains selected (Map.Gaussian.gaussianPolynomial polynomial) target range
 
 set_option genInjectivity false in
+/-- Exact construction equalities for an algebraic Horner real-interval transport result. -/
+structure ResultLaws (source target : Rat.Interval.Bounds) (input : CoherentNamed) (owner : Sidecar input)
+    (real : NamedEquivalent input.name input.conj.name) (polynomial : Basic.CoordinatePolynomial)
+    (lower : IntervalSampler.LowerWeak source input) (upper : IntervalSampler.UpperWeak source input)
+    (range : Range source target polynomial)
+    (selection : IntervalSampler.WeakSelection source input real)
+    (evaluation : Horner.AlgebraicInput.Result owner (Map.Gaussian.gaussianPolynomial polynomial))
+    (outputReal : NamedEquivalent (Horner.polynomialEval (Map.Gaussian.gaussianPolynomial polynomial) input).name
+      (Horner.polynomialEval (Map.Gaussian.gaussianPolynomial polynomial) input).conj.name)
+    (comparison : NamedEquivalent (Horner.polynomialEval (Map.Gaussian.gaussianPolynomial polynomial) input).name
+      (sampled selection polynomial).name)
+    (outputBounds : Sidecar.RealInterval.Bounds target
+      (Horner.polynomialEval (Map.Gaussian.gaussianPolynomial polynomial) input) (sampled selection polynomial)
+      evaluation.output outputReal comparison (sampledContains selection polynomial target range)) : Prop where
+  /-- The selection is computed from the original weak endpoint comparisons. -/
+  selection_eq : selection = IntervalSampler.selectWeak source input real lower upper
+  /-- The cached evaluation is the original Horner sidecar construction. -/
+  evaluation_eq : evaluation = Horner.AlgebraicInput.evaluate owner (Map.Gaussian.gaussianPolynomial polynomial)
+  /-- Output realness comes from the same original input and polynomial. -/
+  outputReal_eq : outputReal = Horner.AlgebraicInput.RealSign.outputReal polynomial input real
+  /-- The comparison uses the original selected input source. -/
+  comparison_eq : comparison = sampledEquivalent selection polynomial
+  /-- The weak bounds are computed from the retained output owner and comparison. -/
+  outputBounds_eq : outputBounds = Sidecar.RealInterval.bounds target
+    (Horner.polynomialEval (Map.Gaussian.gaussianPolynomial polynomial) input) (sampled selection polynomial)
+    evaluation.output outputReal comparison (sampledContains selection polynomial target range)
+
+set_option genInjectivity false in
 /-- One original algebraic Horner output and its retained weak target-interval comparisons.
 
 The selected input branch retains both supplied weak endpoint comparisons.
@@ -138,32 +166,75 @@ structure Result (source target : Rat.Interval.Bounds) (input : CoherentNamed) (
     (range : Range source target polynomial) where
   /-- The original endpoint or paid strict-interior input-source selection. -/
   selection : IntervalSampler.WeakSelection source input real
-  /-- The selection is computed from the original weak endpoint comparisons. -/
-  selection_eq : selection = IntervalSampler.selectWeak source input real lower upper
   /-- The complete Horner trace and original algebraic output owner. -/
   evaluation : Horner.AlgebraicInput.Result owner (Map.Gaussian.gaussianPolynomial polynomial)
-  /-- The cached evaluation is the original Horner sidecar construction. -/
-  evaluation_eq : evaluation = Horner.AlgebraicInput.evaluate owner (Map.Gaussian.gaussianPolynomial polynomial)
   /-- The original Horner output is operationally real. -/
   outputReal : NamedEquivalent (Horner.polynomialEval (Map.Gaussian.gaussianPolynomial polynomial) input).name
     (Horner.polynomialEval (Map.Gaussian.gaussianPolynomial polynomial) input).conj.name
-  /-- Output realness comes from the same original input and polynomial. -/
-  outputReal_eq : outputReal = Horner.AlgebraicInput.RealSign.outputReal polynomial input real
   /-- The actual original output agrees with the selected sampled output. -/
   comparison : NamedEquivalent (Horner.polynomialEval (Map.Gaussian.gaussianPolynomial polynomial) input).name
     (sampled selection polynomial).name
-  /-- The comparison uses the original selected input source. -/
-  comparison_eq : comparison = sampledEquivalent selection polynomial
   /-- Both original algebraic output-endpoint comparisons and their weak readbacks. -/
   outputBounds : Sidecar.RealInterval.Bounds target
     (Horner.polynomialEval (Map.Gaussian.gaussianPolynomial polynomial) input) (sampled selection polynomial)
     evaluation.output outputReal comparison (sampledContains selection polynomial target range)
-  /-- The weak bounds are computed from the retained output owner and comparison. -/
-  outputBounds_eq : outputBounds = Sidecar.RealInterval.bounds target
-    (Horner.polynomialEval (Map.Gaussian.gaussianPolynomial polynomial) input) (sampled selection polynomial)
-    evaluation.output outputReal comparison (sampledContains selection polynomial target range)
+  /-- Exact construction equalities for every cached transport component. -/
+  laws : ResultLaws source target input owner real polynomial lower upper range
+    selection evaluation outputReal comparison outputBounds
 
 constructive_injectivity Result
+
+namespace Result
+
+/-- The selection is computed from the original weak endpoint comparisons. -/
+theorem selection_eq {source target : Rat.Interval.Bounds} {input : CoherentNamed} {owner : Sidecar input}
+    {real : NamedEquivalent input.name input.conj.name} {polynomial : Basic.CoordinatePolynomial}
+    {lower : IntervalSampler.LowerWeak source input} {upper : IntervalSampler.UpperWeak source input}
+    {range : Range source target polynomial}
+    (result : Result source target input owner real polynomial lower upper range) :
+    result.selection = IntervalSampler.selectWeak source input real lower upper :=
+  result.laws.selection_eq
+
+/-- The cached evaluation is the original Horner sidecar construction. -/
+theorem evaluation_eq {source target : Rat.Interval.Bounds} {input : CoherentNamed} {owner : Sidecar input}
+    {real : NamedEquivalent input.name input.conj.name} {polynomial : Basic.CoordinatePolynomial}
+    {lower : IntervalSampler.LowerWeak source input} {upper : IntervalSampler.UpperWeak source input}
+    {range : Range source target polynomial}
+    (result : Result source target input owner real polynomial lower upper range) :
+    result.evaluation = Horner.AlgebraicInput.evaluate owner (Map.Gaussian.gaussianPolynomial polynomial) :=
+  result.laws.evaluation_eq
+
+/-- Output realness comes from the same original input and polynomial. -/
+theorem outputReal_eq {source target : Rat.Interval.Bounds} {input : CoherentNamed} {owner : Sidecar input}
+    {real : NamedEquivalent input.name input.conj.name} {polynomial : Basic.CoordinatePolynomial}
+    {lower : IntervalSampler.LowerWeak source input} {upper : IntervalSampler.UpperWeak source input}
+    {range : Range source target polynomial}
+    (result : Result source target input owner real polynomial lower upper range) :
+    result.outputReal = Horner.AlgebraicInput.RealSign.outputReal polynomial input real :=
+  result.laws.outputReal_eq
+
+/-- The comparison uses the original selected input source. -/
+theorem comparison_eq {source target : Rat.Interval.Bounds} {input : CoherentNamed} {owner : Sidecar input}
+    {real : NamedEquivalent input.name input.conj.name} {polynomial : Basic.CoordinatePolynomial}
+    {lower : IntervalSampler.LowerWeak source input} {upper : IntervalSampler.UpperWeak source input}
+    {range : Range source target polynomial}
+    (result : Result source target input owner real polynomial lower upper range) :
+    result.comparison = sampledEquivalent result.selection polynomial :=
+  result.laws.comparison_eq
+
+/-- The weak bounds are computed from the retained output owner and comparison. -/
+theorem outputBounds_eq {source target : Rat.Interval.Bounds} {input : CoherentNamed} {owner : Sidecar input}
+    {real : NamedEquivalent input.name input.conj.name} {polynomial : Basic.CoordinatePolynomial}
+    {lower : IntervalSampler.LowerWeak source input} {upper : IntervalSampler.UpperWeak source input}
+    {range : Range source target polynomial}
+    (result : Result source target input owner real polynomial lower upper range) :
+    result.outputBounds = Sidecar.RealInterval.bounds target
+      (Horner.polynomialEval (Map.Gaussian.gaussianPolynomial polynomial) input)
+      (sampled result.selection polynomial) result.evaluation.output result.outputReal result.comparison
+      (sampledContains result.selection polynomial target range) :=
+  result.laws.outputBounds_eq
+
+end Result
 
 /-- Transport a whole rational range certificate to the actual original algebraic Horner output.
 
@@ -182,7 +253,16 @@ def build (source target : Rat.Interval.Bounds) (input : CoherentNamed) (owner :
   let outputBounds := Sidecar.RealInterval.bounds target
     (Horner.polynomialEval (Map.Gaussian.gaussianPolynomial polynomial) input) (sampled selection polynomial)
     evaluation.output outputReal comparison (sampledContains selection polynomial target range)
-  exact ⟨selection, rfl, evaluation, rfl, outputReal, rfl, comparison, rfl, outputBounds, rfl⟩
+  exact {
+    selection, evaluation, outputReal, comparison, outputBounds
+    laws := {
+      selection_eq := rfl
+      evaluation_eq := rfl
+      outputReal_eq := rfl
+      comparison_eq := rfl
+      outputBounds_eq := rfl
+    }
+  }
 
 end Purelib.Polynomial.Approximation.Gaussian.Evaluation.RealInterval.Algebraic
 

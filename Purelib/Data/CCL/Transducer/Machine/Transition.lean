@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Data.CCL.Progressive.Cursor.Image
-public import Purelib.Data.CCL.Transducer.Machine.Semantics.Step
+import Purelib.Data.CCL.Transducer.Machine.Semantics.Step
 import Purelib.Geometry.Projective.Line.Matrix.Gaussian
 import Purelib.Geometry.Projective.Line.Gaussian
 

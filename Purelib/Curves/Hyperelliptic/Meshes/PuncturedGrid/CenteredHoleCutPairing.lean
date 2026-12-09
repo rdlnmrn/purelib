@@ -111,19 +111,28 @@ theorem Readings.centered_holes_bound (readings : CutPairingRequest.Readings req
     (allocated.physical_accurate samples endpointsLater readings.normalized readings.neighbors readings.left
       readings.right)
 
+set_option genInjectivity false in
 /-- Retain the chosen endpoint request and the common numerical bank, so subsequent Newton comparisons consume these
 same roots, traces, and values. -/
-def CenteredHoleAcquisition (request : RequestedCutPairing.CutPairingRequest lifted domains i j target floor) (error :
-  Fraction.Rational) :=
-  (allocated : RequestedHoleCentering.HoleCenteringRequest lifted request.fixed i j error) ×
-  (cache : RegularMeshes.Numerics domains (max request.index allocated.endpoints.index)) ×
-  (readings : CutPairingRequest.Readings request cache) ×
-  (samples : RequestedHoleCentering.CenteredPerimeters request.exterior.prepared.energy cache i j) ×
-  { centered : Data.Gaussian.Basic.Canonical // centered = allocated.centeredTotal samples ∧
-    Data.Gaussian.Norm.Basic.normSq (readings.paired +
-      (PhysicalComponentCorrection.physicalComponentCorrection readings.normalized readings.neighbors readings.left
-        readings.right .exterior + centered)) <
-      2 * (target + error) }
+structure CenteredHoleAcquisition (request : RequestedCutPairing.CutPairingRequest lifted domains i j target floor)
+    (error : Fraction.Rational) where
+  /-- The allocated hole-centering endpoint request at the supplied tolerance. -/
+  allocated : RequestedHoleCentering.HoleCenteringRequest lifted request.fixed i j error
+  /-- The shared numerical primitive cache at the common maximum stage. -/
+  cache : RegularMeshes.Numerics domains (max request.index allocated.endpoints.index)
+  /-- The original cut-pairing readings evaluated on the shared numerical cache. -/
+  readings : CutPairingRequest.Readings request cache
+  /-- The centered hole-perimeter samples evaluated on the same shared numerical cache. -/
+  samples : RequestedHoleCentering.CenteredPerimeters request.exterior.prepared.energy cache i j
+  /-- The exact centered total computed from the retained request and perimeter samples. -/
+  centered : Data.Gaussian.Basic.Canonical
+  /-- The retained centered value equals the allocated request's centered total on these samples. -/
+  centered_eq : centered = allocated.centeredTotal samples
+  /-- The paired sum with the exterior physical correction and centered total satisfies the combined bound. -/
+  accurate : Data.Gaussian.Norm.Basic.normSq (readings.paired +
+    (PhysicalComponentCorrection.physicalComponentCorrection readings.normalized readings.neighbors readings.left
+      readings.right .exterior + centered)) <
+    2 * (target + error)
 
 /-- Acquire the original cut readings and centered hole traces once at a shared paid stage.
 

@@ -73,7 +73,7 @@ public theorem side_coefficient (saved : Bank metric density geometry sides corn
   have unit_eq : time = unit := by dsimp only [time]; ring1
   have baseDefined : native.curve.denominatorAt time ≠ 0 :=
     unit_eq.symm ▸ native.defined regular unit lower upper
-  have imageDefined : (saved.get (.inl side)).action.2.1.curve.denominatorAt time ≠ 0 :=
+  have imageDefined : (saved.get (.inl side)).action.horizontal.curve.denominatorAt time ≠ 0 :=
     unit_eq.symm ▸ saved.defined factor partials metricAdmitted regular proper expressions (.inl side) unit lower upper
   have nonzero : native.differential.tangent time ≠ 0 :=
     unit_eq.symm ▸ native.tangent_ne_zero regular proper expressions unit lower upper
@@ -95,9 +95,10 @@ private theorem angular_admitted (saved : Bank metric density geometry sides cor
     (canonical : Source parameter) (period : CoherentNamed × GeometricApproximation)
     (angular : WordInputs.Preparation (fun index => (saved.get (Frame.occurrence index)).direction)
       (fun index => scans (Frame.occurrence index)) canonical period)
-    (side : Index) : (angular.1 (angularSide side)).Admits (sideAngular (parameter := parameter) saved side) := by
-  have observed := angular.2.2.2.admitted (angularSide side)
-  change (angular.1 (angularSide side)).Admits
+    (side : Index) :
+    (angular.programs (angularSide side)).Admits (sideAngular (parameter := parameter) saved side) := by
+  have observed := (angular.input.segments (angularSide side)).readback.admitted
+  change (angular.programs (angularSide side)).Admits
     ((saved.get (Frame.occurrence (Frame.ordinal (.inl side)))).direction.turningCoefficient parameter) at observed
   rw [Frame.occurrence_ordinal] at observed
   exact observed
@@ -118,17 +119,17 @@ or Stokes preparations.
     (canonical : Source parameter) (period : CoherentNamed × GeometricApproximation)
     (angular : WordInputs.Preparation (fun index => (saved.get (Frame.occurrence index)).direction)
       (fun index => scans (Frame.occurrence index)) canonical period)
-    (full : NamedEquivalent angular.2.2.1.1.name period.1.name)
+    (full : NamedEquivalent angular.whole.value.name period.1.name)
     {area : CachedProgram} {connections : VectorData RefinementProgram 4}
     (stokes : Family.SourceComparison area connections)
     (observed : ∀ side, (connections.get side).Observation)
     (admitted : ∀ side, (connections.get side).Admits (RationalForm.coefficient scaled.forms
       (geometry.get side).curve (geometry.get side).differential))
     (alternative : Option ((head : CoherentNamed) × NamedEquivalent head.name stokes.area.name))
-    : EulerTerms angular.2.1 observed
+    : EulerTerms angular.observations observed
       (fun side => Geodesic.curveExpression factor.factorization connection (geometry.get side).differential
         (sides side).differential 0 1) (selectedArea stokes.area alternative) period.1 :=
-  prepareEulerTerms stokes angular.1 angular.2.1 observed angular.2.2.1 period.1 full
+  prepareEulerTerms stokes angular.programs angular.observations observed angular.whole period.1 full
     (angular_admitted saved scans canonical period angular) admitted
     (saved.side_coefficient factor metricAdmitted scaled regular proper expressions) alternative
 
@@ -151,7 +152,7 @@ that same original boundary computation.
     (canonical : Source parameter) (period : CoherentNamed × GeometricApproximation)
     (angular : WordInputs.Preparation (fun index => (saved.get (Frame.occurrence index)).direction)
       (fun index => scans (Frame.occurrence index)) canonical period)
-    (full : NamedEquivalent angular.2.2.1.1.name period.1.name)
+    (full : NamedEquivalent angular.whole.value.name period.1.name)
     (prepared : Division.Prepared period.1)
     {area : CachedProgram} {connections : VectorData RefinementProgram 4}
     (stokes : Family.SourceComparison area connections)
@@ -160,7 +161,7 @@ that same original boundary computation.
       (geometry.get side).curve (geometry.get side).differential))
     (alternative : Option ((head : CoherentNamed) × NamedEquivalent head.name stokes.area.name))
     (target : Rational) (positive : 0 < target) :
-    EulerSources angular.2.1 observed
+    EulerSources angular.observations observed
       (fun side => Geodesic.curveExpression factor.factorization connection (geometry.get side).differential
         (sides side).differential 0 1) period.1 target :=
   let terms := prepareMetricEulerTerms saved factor metricAdmitted scaled regular proper expressions scans
@@ -178,7 +179,7 @@ that same original boundary computation.
     (canonical : Source parameter) (period : CoherentNamed × GeometricApproximation)
     (angular : WordInputs.Preparation (fun index => (saved.get (Frame.occurrence index)).direction)
       (fun index => scans (Frame.occurrence index)) canonical period)
-    (full : NamedEquivalent angular.2.2.1.1.name period.1.name)
+    (full : NamedEquivalent angular.whole.value.name period.1.name)
     (prepared : Division.Prepared period.1)
     {area : CachedProgram} {connections : VectorData RefinementProgram 4}
     (stokes : Family.SourceComparison area connections)
@@ -186,7 +187,7 @@ that same original boundary computation.
     (admitted : ∀ side, (connections.get side).Admits (RationalForm.coefficient scaled.forms
       (geometry.get side).curve (geometry.get side).differential))
     (target : Rational) (positive : 0 < target) :
-    EulerSources angular.2.1 observed
+    EulerSources angular.observations observed
       (fun side => Geodesic.curveExpression factor.factorization connection (geometry.get side).differential
         (sides side).differential 0 1) period.1 target :=
   readMetricEulerOfArea saved factor metricAdmitted scaled regular proper expressions scans canonical period angular

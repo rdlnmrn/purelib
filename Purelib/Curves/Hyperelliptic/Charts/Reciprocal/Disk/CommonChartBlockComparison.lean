@@ -141,39 +141,96 @@ variable {genus count otherCount depth floor index : Nat} {curve : Hyperelliptic
 @[expose] def IncrementData (i : Fin common.intervals.length) := (evaluated.entries.get i).evaluated.chart.Increments
 
 set_option genInjectivity false in
+/-- Area, total-discrepancy and magnitude laws for `BlockComparison`. -/
+structure BlockComparisonLaws (i : Fin common.intervals.length)
+    (increments : (IncrementData evaluated) i)
+    (source : PairedIncrementArea.Summary ((SourceBlock evaluated) i))
+    (chart : PairedIncrementArea.Summary ((ChartBlock evaluated) i))
+    (error magnitude : Coordinate) : Prop where
+  /-- The actual source/chart area discrepancy satisfies the original interval tolerance. -/
+  area_bounded : normSq (source.areaValue - chart.areaValue) < (request.plans.get i).budget.tolerance
+  /-- The allowance is exactly twice the sum of the original source and retained chart increment errors. -/
+  error_eq : error = 2 * (incrementError (index := index) (request.plans.get i).request + increments.error)
+  /-- Both actual source-minus-chart total components satisfy the retained interval error. -/
+  total_bounded : PrimitivePoint.Bounded (source.totalValue.sub chart.totalValue) error
+  /-- The retained squared-norm total-error allowance is nonnegative. -/
+  error_nonnegative : 0 ≤ error
+  /-- The magnitude cache is exactly twice the original source-slope sum plus retained error. -/
+  magnitude_eq : magnitude = 2 * (data.sourceSlope + otherData.sourceSlope + error)
+  /-- The retained common squared-norm magnitude allowance is nonnegative. -/
+  magnitude_nonnegative : 0 ≤ magnitude
+  /-- Both components of the actual source total satisfy the retained common magnitude bound. -/
+  source_bounded : PrimitivePoint.Bounded source.totalValue magnitude
+  /-- Both components of the actual chart total satisfy that same common magnitude bound. -/
+  chart_bounded : PrimitivePoint.Bounded chart.totalValue magnitude
+
+set_option genInjectivity false in
 /-- A paired source/chart interval comparison with cached summaries, discrepancy and magnitude bounds.
 
 The actual paths retain their original increments and area values; both component totals satisfy the same retained error
 and magnitude bounds. -/
 structure BlockComparison (i : Fin common.intervals.length) where
-  /-- The actual retained chart increment comparison on this original interval. -/ increments :
-    (IncrementData evaluated) i
-  /-- The cached exact increment and area summary of this original source block. -/ source : PairedIncrementArea.Summary
-    ((SourceBlock evaluated) i)
-  /-- The cached exact increment and area summary of this original chart block. -/ chart : PairedIncrementArea.Summary
-    ((ChartBlock evaluated) i)
-  /-- The actual source/chart area discrepancy satisfies the original interval tolerance. -/ area_bounded :
-    normSq (source.areaValue - chart.areaValue) < (request.plans.get
-    i).budget.tolerance
-  /-- The cached total discrepancy allowance combining original source and chart increment errors. -/ error :
-    Coordinate
-  /-- The allowance is exactly twice the sum of the original source and retained chart increment errors. -/ error_eq :
-    error = 2 * (incrementError (index := index) (request.plans.get i).request +
-    increments.error)
-  /-- Both actual source-minus-chart total components satisfy the retained interval error. -/ total_bounded :
-    PrimitivePoint.Bounded (source.totalValue.sub chart.totalValue) error
-  /-- The retained squared-norm total-error allowance is nonnegative. -/ error_nonnegative : 0 ≤ error
-  /-- The cached common total magnitude allowance for this actual source/chart interval. -/ magnitude :
-    Coordinate
-  /-- The magnitude cache is exactly twice the original source-slope sum plus retained error. -/ magnitude_eq :
-    magnitude = 2 * (data.sourceSlope + otherData.sourceSlope + error)
-  /-- The retained common squared-norm magnitude allowance is nonnegative. -/ magnitude_nonnegative : 0 ≤ magnitude
-  /-- Both components of the actual source total satisfy the retained common magnitude bound. -/ source_bounded :
-    PrimitivePoint.Bounded source.totalValue magnitude
-  /-- Both components of the actual chart total satisfy that same common magnitude bound. -/ chart_bounded :
-    PrimitivePoint.Bounded chart.totalValue magnitude
+  /-- The actual retained chart increment comparison on this original interval. -/
+  increments : (IncrementData evaluated) i
+  /-- The cached exact increment and area summary of this original source block. -/
+  source : PairedIncrementArea.Summary ((SourceBlock evaluated) i)
+  /-- The cached exact increment and area summary of this original chart block. -/
+  chart : PairedIncrementArea.Summary ((ChartBlock evaluated) i)
+  /-- The cached total discrepancy allowance combining original source and chart increment errors. -/
+  error : Coordinate
+  /-- The cached common total magnitude allowance for this actual source/chart interval. -/
+  magnitude : Coordinate
+  /-- The area, total-discrepancy and magnitude laws. -/
+  laws : BlockComparisonLaws evaluated i increments source chart error magnitude
 
 constructive_injectivity BlockComparison
+
+namespace BlockComparison
+
+variable {evaluated}
+
+/-- The actual source/chart area discrepancy satisfies the original interval tolerance. -/
+theorem area_bounded {i : Fin common.intervals.length} (comparison : (BlockComparison evaluated) i) :
+    normSq (comparison.source.areaValue - comparison.chart.areaValue) < (request.plans.get i).budget.tolerance :=
+  comparison.laws.area_bounded
+
+/-- The allowance is exactly twice the sum of the original source and retained chart increment errors. -/
+theorem error_eq {i : Fin common.intervals.length} (comparison : (BlockComparison evaluated) i) :
+    comparison.error =
+      2 * (incrementError (index := index) (request.plans.get i).request + comparison.increments.error) :=
+  comparison.laws.error_eq
+
+/-- Both actual source-minus-chart total components satisfy the retained interval error. -/
+theorem total_bounded {i : Fin common.intervals.length} (comparison : (BlockComparison evaluated) i) :
+    PrimitivePoint.Bounded (comparison.source.totalValue.sub comparison.chart.totalValue) comparison.error :=
+  comparison.laws.total_bounded
+
+/-- The retained squared-norm total-error allowance is nonnegative. -/
+theorem error_nonnegative {i : Fin common.intervals.length} (comparison : (BlockComparison evaluated) i) :
+    0 ≤ comparison.error :=
+  comparison.laws.error_nonnegative
+
+/-- The magnitude cache is exactly twice the original source-slope sum plus retained error. -/
+theorem magnitude_eq {i : Fin common.intervals.length} (comparison : (BlockComparison evaluated) i) :
+    comparison.magnitude = 2 * (data.sourceSlope + otherData.sourceSlope + comparison.error) :=
+  comparison.laws.magnitude_eq
+
+/-- The retained common squared-norm magnitude allowance is nonnegative. -/
+theorem magnitude_nonnegative {i : Fin common.intervals.length} (comparison : (BlockComparison evaluated) i) :
+    0 ≤ comparison.magnitude :=
+  comparison.laws.magnitude_nonnegative
+
+/-- Both components of the actual source total satisfy the retained common magnitude bound. -/
+theorem source_bounded {i : Fin common.intervals.length} (comparison : (BlockComparison evaluated) i) :
+    PrimitivePoint.Bounded comparison.source.totalValue comparison.magnitude :=
+  comparison.laws.source_bounded
+
+/-- Both components of the actual chart total satisfy that same common magnitude bound. -/
+theorem chart_bounded {i : Fin common.intervals.length} (comparison : (BlockComparison evaluated) i) :
+    PrimitivePoint.Bounded comparison.chart.totalValue comparison.magnitude :=
+  comparison.laws.chart_bounded
+
+end BlockComparison
 
 /-- Cache the actual source and chart summaries and derive their retained interval area, total and magnitude bounds. -/
 @[expose] def blockComparison (i : Fin common.intervals.length) :
@@ -238,11 +295,12 @@ constructive_injectivity BlockComparison
     simp only [Basic.normSq_eq_canonical, -eq_self, -iff_self] at estimate
     exact estimate.trans (Arithmetic.mul_le_mul_of_nonneg_left_direct
       (Arithmetic.add_le_add_direct sourceBound difference) (by decide))
-  exact ⟨increments, source, capSummary, entry.centered_bounded, error, rfl, totalBound, nonnegative,
-    magnitude, rfl, Arithmetic.mul_nonneg_direct (by decide) (add_nonneg (add_nonneg
-      data.sourceSlope_nonnegative otherData.sourceSlope_nonnegative) nonnegative),
-    ⟨sourceFirst.trans larger, sourceSecond.trans larger⟩,
-    ⟨capBound _ _ sourceFirst totalBound.1, capBound _ _ sourceSecond totalBound.2⟩⟩
+  exact ⟨increments, source, capSummary, error, magnitude,
+    ⟨entry.centered_bounded, rfl, totalBound, nonnegative, rfl,
+      Arithmetic.mul_nonneg_direct (by decide) (add_nonneg (add_nonneg
+        data.sourceSlope_nonnegative otherData.sourceSlope_nonnegative) nonnegative),
+      ⟨sourceFirst.trans larger, sourceSecond.trans larger⟩,
+      ⟨capBound _ _ sourceFirst totalBound.1, capBound _ _ sourceSecond totalBound.2⟩⟩⟩
 
 /-- The retained interval total-error allowance is at most four times its original prepared tolerance. -/
 theorem BlockComparison.error_prepared {i : Fin common.intervals.length} (comparison :
@@ -310,37 +368,82 @@ open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
   (ChartBlock evaluated)
 
 set_option genInjectivity false in
+/-- Maximum-readback and cumulative area-discrepancy laws for `BlockBank`. -/
+structure BlockBankLaws (entries : BlockComparisons evaluated)
+    (source : PairedIncrementArea.Summary evaluated.sourceBlocks.flatten)
+    (chart : PairedIncrementArea.Summary (ChartBlocks evaluated).flatten)
+    (areaError totalError magnitude error : Coordinate) : Prop where
+  /-- The area-error cache is exactly the retained finite maximum of original interval tolerances. -/
+  areaError_eq :
+    areaError = FiniteSum.Fin.Rational.maximum (fun i => (request.plans.get i).budget.tolerance)
+  /-- The total-error cache is exactly the retained finite maximum of interval total errors. -/
+  totalError_eq : totalError = FiniteSum.Fin.Rational.maximum (fun i => (entries.get i).error)
+  /-- The common magnitude cache is exactly the retained finite maximum of interval magnitudes. -/
+  magnitude_eq : magnitude = FiniteSum.Fin.Rational.maximum (fun i => (entries.get i).magnitude)
+  /-- The error cache is exactly the prescribed count-weighted local-area and total-discrepancy expression. -/
+  error_eq :
+    error = 2 * ((common.intervals.length : Coordinate)^2 * areaError +
+      16 * (common.intervals.length : Coordinate)^4 * totalError * magnitude)
+  /-- The full actual source/chart area discrepancy is bounded by the cached whole-path error. -/
+  bounded : normSq (source.areaValue - chart.areaValue) ≤ error
+
+set_option genInjectivity false in
 /-- The complete retained source/chart block comparison and its full cumulative area bound.
 
 Both flattened path summaries and the actual maxima of local errors and magnitudes determine the cached whole-path
 discrepancy. -/
 structure BlockBank where
-  /-- The cached complete dependent bank of actual interval comparisons. -/ entries :
-    (BlockComparisons evaluated)
-  /-- The exact summary of the complete flattened original source path. -/ source : PairedIncrementArea.Summary
-    evaluated.sourceBlocks.flatten
-  /-- The exact summary of the complete flattened original chart path. -/ chart : PairedIncrementArea.Summary
-    (ChartBlocks evaluated).flatten
-  /-- The cached maximum of the original interval area tolerances and zero. -/ areaError :
-    Coordinate
-  /-- The area-error cache is exactly the retained finite maximum of original interval tolerances. -/ areaError_eq :
-    areaError = FiniteSum.Fin.Rational.maximum (fun i => (request.plans.get i).budget.tolerance)
-  /-- The cached maximum of all actual interval total-error allowances and zero. -/ totalError :
-    Coordinate
-  /-- The total-error cache is exactly the retained finite maximum of interval total errors. -/ totalError_eq :
-    totalError = FiniteSum.Fin.Rational.maximum (fun i => (entries.get i).error)
-  /-- The cached maximum of actual interval total magnitudes and zero. -/ magnitude : Coordinate
-  /-- The common magnitude cache is exactly the retained finite maximum of interval magnitudes. -/ magnitude_eq :
-    magnitude = FiniteSum.Fin.Rational.maximum (fun i => (entries.get i).magnitude)
-  /-- The cached complete area allowance including the full polygon of original interval totals. -/ error :
-    Coordinate
-  /-- The error cache is exactly the prescribed count-weighted local-area and total-discrepancy expression. -/ error_eq
-    : error = 2 * ((common.intervals.length : Coordinate)^2 * areaError +
-    16 * (common.intervals.length : Coordinate)^4 * totalError * magnitude)
-  /-- The full actual source/chart area discrepancy is bounded by the cached whole-path error. -/ bounded :
-    normSq (source.areaValue - chart.areaValue) ≤ error
+  /-- The cached complete dependent bank of actual interval comparisons. -/
+  entries : BlockComparisons evaluated
+  /-- The exact summary of the complete flattened original source path. -/
+  source : PairedIncrementArea.Summary evaluated.sourceBlocks.flatten
+  /-- The exact summary of the complete flattened original chart path. -/
+  chart : PairedIncrementArea.Summary (ChartBlocks evaluated).flatten
+  /-- The cached maximum of the original interval area tolerances and zero. -/
+  areaError : Coordinate
+  /-- The cached maximum of all actual interval total-error allowances and zero. -/
+  totalError : Coordinate
+  /-- The cached maximum of actual interval total magnitudes and zero. -/
+  magnitude : Coordinate
+  /-- The cached complete area allowance including the full polygon of original interval totals. -/
+  error : Coordinate
+  /-- Maximum-readback and cumulative area-discrepancy laws for the block bank. -/
+  laws : BlockBankLaws evaluated entries source chart areaError totalError magnitude error
 
 constructive_injectivity BlockBank
+
+namespace BlockBank
+
+variable {evaluated}
+
+/-- The area-error cache is exactly the retained finite maximum of original interval tolerances. -/
+theorem areaError_eq (bank : BlockBank evaluated) :
+    bank.areaError =
+      FiniteSum.Fin.Rational.maximum (fun i => (request.plans.get i).budget.tolerance) :=
+  bank.laws.areaError_eq
+
+/-- The total-error cache is exactly the retained finite maximum of interval total errors. -/
+theorem totalError_eq (bank : BlockBank evaluated) :
+    bank.totalError = FiniteSum.Fin.Rational.maximum (fun i => (bank.entries.get i).error) :=
+  bank.laws.totalError_eq
+
+/-- The common magnitude cache is exactly the retained finite maximum of interval magnitudes. -/
+theorem magnitude_eq (bank : BlockBank evaluated) :
+    bank.magnitude = FiniteSum.Fin.Rational.maximum (fun i => (bank.entries.get i).magnitude) :=
+  bank.laws.magnitude_eq
+
+/-- The error cache is exactly the prescribed count-weighted local-area and total-discrepancy expression. -/
+theorem error_eq (bank : BlockBank evaluated) :
+    bank.error = 2 * ((common.intervals.length : Coordinate)^2 * bank.areaError +
+      16 * (common.intervals.length : Coordinate)^4 * bank.totalError * bank.magnitude) :=
+  bank.laws.error_eq
+
+/-- The full actual source/chart area discrepancy is bounded by the cached whole-path error. -/
+theorem bounded (bank : BlockBank evaluated) :
+    normSq (bank.source.areaValue - bank.chart.areaValue) ≤ bank.error :=
+  bank.laws.bounded
+
+end BlockBank
 
 /-- The comparison pays the whole polygon of retained interval totals. Neither path is replaced by endpoint chords or by
 equal total increments. -/
@@ -398,9 +501,22 @@ equal total increments. -/
   rw [sourceEq, chartEq, ← source.area_eq, ← chart.area_eq] at bound
   have countEq : pairs.length = common.intervals.length := OfFn.Basic.length_ofFn
   rw [countEq] at bound
-  exact ⟨entries, source, chart, areaError, rfl, totalError, rfl, magnitude, rfl,
-    2 * ((common.intervals.length : Coordinate)^2 * areaError +
-      16 * (common.intervals.length : Coordinate)^4 * totalError * magnitude), rfl, bound⟩
+  exact
+    { entries
+      source
+      chart
+      areaError
+      totalError
+      magnitude
+      error := 2 * ((common.intervals.length : Coordinate)^2 * areaError +
+        16 * (common.intervals.length : Coordinate)^4 * totalError * magnitude)
+      laws := by
+        exact
+          { areaError_eq := rfl
+            totalError_eq := rfl
+            magnitude_eq := rfl
+            error_eq := rfl
+            bounded := bound } }
 
 /-- The retained complete source area is exactly the original full parent dyadic increment area. -/
 theorem BlockBank.source_readback (bank :

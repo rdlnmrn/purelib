@@ -158,34 +158,63 @@ def PiecePerimeterTraces.rightPieces (pieces :
     (PieceIndices.columns (partitions.get position))) column))
 
 set_option genInjectivity false in
+/-- Exact boundary-trace concatenation laws for `FacePerimeterTraces`. -/
+structure FacePerimeterTracesLaws (energy : SurfaceRequest partitions coarse fixed error)
+    (position : Fin grid.faces.regulars.length)
+    (pieces : PiecePerimeterTraces energy position)
+    (bottom top left right : VertexTrace (OwnedVertex ((domains.get position).domain sheet).geometry)) : Prop where
+  /-- The retained bottom trace is exactly the concatenation of the actual original piece traces. -/
+  bottom_eq : bottom = VertexTrace.concatenate pieces.bottomPieces
+  /-- The retained top trace is exactly the concatenation of the actual original piece traces. -/
+  top_eq : top = VertexTrace.concatenate pieces.topPieces
+  /-- The retained left trace is exactly the concatenation of the actual original piece traces. -/
+  left_eq : left = VertexTrace.concatenate pieces.leftPieces
+  /-- The retained right trace is exactly the concatenation of the actual original piece traces. -/
+  right_eq : right = VertexTrace.concatenate pieces.rightPieces
+
+set_option genInjectivity false in
 /-- The four complete boundary traces of the original regular face.
 
 Each trace concatenates the retained piece traces with their actual model vertex owners and every intervening joining
 edge. -/
 structure FacePerimeterTraces (energy : SurfaceRequest partitions coarse fixed error)
     (position : Fin grid.faces.regulars.length) where
-  /-- The original dependent bank of all retained piece perimeter traces. -/ pieces :
-    PiecePerimeterTraces energy position
-  /-- The cached complete bottom boundary trace with original vertex owners and joining edges. -/ bottom :
-    VertexTrace (OwnedVertex ((domains.get position).domain sheet).geometry)
-  /-- The retained bottom trace is exactly the concatenation of the actual original piece traces. -/ bottom_eq : bottom
-    = VertexTrace.concatenate pieces.bottomPieces
-  /-- The cached complete top boundary trace with original vertex owners and joining edges. -/ top :
-    VertexTrace (OwnedVertex ((domains.get position).domain sheet).geometry)
-  /-- The retained top trace is exactly the concatenation of the actual original piece traces. -/ top_eq : top =
-    VertexTrace.concatenate pieces.topPieces
-  /-- The cached complete left boundary trace with original vertex owners and joining edges. -/ left :
-    VertexTrace (OwnedVertex ((domains.get position).domain sheet).geometry)
-  /-- The retained left trace is exactly the concatenation of the actual original piece traces. -/ left_eq : left =
-    VertexTrace.concatenate pieces.leftPieces
-  /-- The cached complete right boundary trace with original vertex owners and joining edges. -/ right :
-    VertexTrace (OwnedVertex ((domains.get position).domain sheet).geometry)
-  /-- The retained right trace is exactly the concatenation of the actual original piece traces. -/ right_eq : right =
-    VertexTrace.concatenate pieces.rightPieces
+  /-- The original dependent bank of all retained piece perimeter traces. -/
+  pieces : PiecePerimeterTraces energy position
+  /-- The cached complete bottom boundary trace with original vertex owners and joining edges. -/
+  bottom : VertexTrace (OwnedVertex ((domains.get position).domain sheet).geometry)
+  /-- The cached complete top boundary trace with original vertex owners and joining edges. -/
+  top : VertexTrace (OwnedVertex ((domains.get position).domain sheet).geometry)
+  /-- The cached complete left boundary trace with original vertex owners and joining edges. -/
+  left : VertexTrace (OwnedVertex ((domains.get position).domain sheet).geometry)
+  /-- The cached complete right boundary trace with original vertex owners and joining edges. -/
+  right : VertexTrace (OwnedVertex ((domains.get position).domain sheet).geometry)
+  /-- Exact boundary-trace concatenation laws for the four retained traces. -/
+  laws : FacePerimeterTracesLaws energy position pieces bottom top left right
 
 constructive_injectivity FacePerimeterTraces
 
 namespace FacePerimeterTraces
+
+/-- The retained bottom trace is exactly the concatenation of the actual original piece traces. -/
+theorem bottom_eq (traces : FacePerimeterTraces energy position) :
+    traces.bottom = VertexTrace.concatenate traces.pieces.bottomPieces :=
+  traces.laws.bottom_eq
+
+/-- The retained top trace is exactly the concatenation of the actual original piece traces. -/
+theorem top_eq (traces : FacePerimeterTraces energy position) :
+    traces.top = VertexTrace.concatenate traces.pieces.topPieces :=
+  traces.laws.top_eq
+
+/-- The retained left trace is exactly the concatenation of the actual original piece traces. -/
+theorem left_eq (traces : FacePerimeterTraces energy position) :
+    traces.left = VertexTrace.concatenate traces.pieces.leftPieces :=
+  traces.laws.left_eq
+
+/-- The retained right trace is exactly the concatenation of the actual original piece traces. -/
+theorem right_eq (traces : FacePerimeterTraces energy position) :
+    traces.right = VertexTrace.concatenate traces.pieces.rightPieces :=
+  traces.laws.right_eq
 
 /-- Build each original piece perimeter once and concatenate the four actual boundary rows while retaining their exact
 readbacks. -/
@@ -195,8 +224,9 @@ def build (energy : SurfaceRequest partitions coarse fixed error) (position : Fi
   let pieces : PiecePerimeterTraces energy position :=
     DependentVector.ofFn fun piece =>
     PerimeterTraces.build ((energy.meshes.get position).entries.get piece)
-  ⟨pieces, VertexTrace.concatenate pieces.bottomPieces, rfl, VertexTrace.concatenate pieces.topPieces, rfl,
-    VertexTrace.concatenate pieces.leftPieces, rfl, VertexTrace.concatenate pieces.rightPieces, rfl⟩
+  ⟨pieces, VertexTrace.concatenate pieces.bottomPieces, VertexTrace.concatenate pieces.topPieces,
+    VertexTrace.concatenate pieces.leftPieces, VertexTrace.concatenate pieces.rightPieces,
+    ⟨rfl, rfl, rfl, rfl⟩⟩
 
 /-- The first owner of each original bottom piece trace reads its acquired lower-left corner. -/
 private theorem bottom_first (traces : FacePerimeterTraces

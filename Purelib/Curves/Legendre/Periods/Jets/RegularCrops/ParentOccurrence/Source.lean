@@ -68,7 +68,7 @@ def ofDirect (prepared : PreparedParent patch count floor covered targets)
   let roots := DependentVector.ofFn (fun channel : Fin 6 =>
     let actual := prepared.preparation.query.channel_root_name frame fraction inside.1 inside.2 observed rfl channel
     NamedEquivalent.transport direct.name_eq actual.symm common)
-  ⟨⟨observed, rfl⟩, direct, roots⟩
+  ⟨observed, rfl, direct, roots⟩
 
 /-- The attached observation retains the given complete direct Query. -/
 theorem ofDirect_direct (prepared : PreparedParent patch count floor covered targets)

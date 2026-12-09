@@ -3,6 +3,7 @@ module
 public import Purelib.Geometry.Triangles.ClippedTriangle.Planar.SideArea
 public import Purelib.Geometry.Triangles.ClippedTriangle.Planar.FaceCut
 import Purelib.Data.List.Map
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Clipped area with original boundary occurrences
 
@@ -24,7 +25,7 @@ open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.BoxRefinement.IncidenceBoundary
 open Purelib.Geometry.Triangles.Crossing
 open Purelib.Geometry.Polygons.SignedArea
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh (CoordinateTriangulation)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 

@@ -24,7 +24,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Integration.Path.IncrementArea
 import Purelib.Integration.Path.IncrementAreaComparison
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Paths.PathArea
@@ -407,36 +406,115 @@ theorem total_accurate (request : PolynomialRequest data totalTarget
       request.budget.total_paid)
 
 set_option genInjectivity false in
+/-- Specification equalities and paid total and area bounds for a polynomial evaluation. -/
+structure PolynomialEvaluationLaws (request : PolynomialRequest data totalTarget areaTarget floor)
+    {index : Nat} {box : Rational.Box}
+    (capSample : Primitives.Sample cap differential index box)
+    (samples : Samples request.requests capSample)
+    (pairs : List (List InverseRootPolynomial.Gaussian × List InverseRootPolynomial.Gaussian))
+    (blocks : DirectBlockRefinement data.cache.parents)
+    (left : Summary (pairs.map Prod.fst).flatten)
+    (right : Summary (pairs.map Prod.snd).flatten) : Prop where
+  /-- The paired paths are exactly the original retained sample bank's area blocks. -/
+  pairs_eq : pairs = Bank.areaBlocks samples
+  /-- There is one paired block for each original cached parent. -/
+  count_eq : pairs.length = data.parentCount
+  /-- The retained refinement is exactly the block bank extracted from these same samples. -/
+  blocks_eq : blocks = Samples.blocks samples
+  /-- The cached right path is exactly the increment path of the retained original refinement. -/
+  right_path :
+    (pairs.map Prod.snd).flatten =
+      PathArea.increments (PathModel.mk (blocks.children.map CenteredEdge.model))
+  /-- The cached right total equals the actual original integration sample. -/
+  right_total :
+    right.total = (PathModel.mk (blocks.children.map CenteredEdge.model)).integralSample
+  /-- The cached complete totals differ by less than the original integral target. -/
+  total_close : Basic.normSq (left.total - right.total) < totalTarget
+  /-- The cached complete areas differ by less than the original area target. -/
+  area_close : Basic.normSq (left.area - right.area) < areaTarget
+
+set_option genInjectivity false in
 /-- The two literal paths, their cached summaries and the complete actual refinement share the same sample bank. Open
 total errors remain explicit. -/
 structure PolynomialEvaluation (request : PolynomialRequest data
   totalTarget areaTarget floor) {index : Nat} {box : Rational.Box}
     (capSample : Primitives.Sample cap differential index box) where
-  /-- The retained parent evaluations on this exact shared cap polynomial. -/ samples : Samples request.requests
-    capSample
-  /-- The cached original paired cap polynomial and integration paths. -/ pairs : List (List
-    InverseRootPolynomial.Gaussian × List InverseRootPolynomial.Gaussian)
-  /-- The paired paths are exactly the original retained sample bank's area blocks. -/ pairs_eq : pairs =
-    Bank.areaBlocks samples
-  /-- There is one paired block for each original cached parent. -/ count_eq : pairs.length = data.parentCount
-  /-- The complete retained refinement on the original integration parent list. -/ blocks :
-    DirectBlockRefinement data.cache.parents
-  /-- The retained refinement is exactly the block bank extracted from these same samples. -/ blocks_eq : blocks =
-    Samples.blocks samples
-  /-- The cached finite total and area summary of the original cap polynomial path. -/ left : Summary
-    (pairs.map Prod.fst).flatten
-  /-- The cached finite total and area summary of the original integration path. -/ right : Summary
-    (pairs.map Prod.snd).flatten
-  /-- The cached right path is exactly the increment path of the retained original refinement. -/ right_path :
-    (pairs.map Prod.snd).flatten = PathArea.increments (PathModel.mk (blocks.children.map CenteredEdge.model))
-  /-- The cached right total equals the actual original integration sample. -/ right_total : right.total = (PathModel.mk
-    (blocks.children.map CenteredEdge.model)).integralSample
-  /-- The cached complete totals differ by less than the original integral target. -/ total_close :
-    Basic.normSq (left.total - right.total) < totalTarget
-  /-- The cached complete areas differ by less than the original area target. -/ area_close :
-    Basic.normSq (left.area - right.area) < areaTarget
+  /-- The retained parent evaluations on this exact shared cap polynomial. -/
+  samples : Samples request.requests capSample
+  /-- The cached original paired cap polynomial and integration paths. -/
+  pairs : List (List InverseRootPolynomial.Gaussian × List InverseRootPolynomial.Gaussian)
+  /-- The complete retained refinement on the original integration parent list. -/
+  blocks : DirectBlockRefinement data.cache.parents
+  /-- The cached finite total and area summary of the original cap polynomial path. -/
+  left : Summary (pairs.map Prod.fst).flatten
+  /-- The cached finite total and area summary of the original integration path. -/
+  right : Summary (pairs.map Prod.snd).flatten
+  /-- Specification equalities and paid total and area bounds for the evaluation. -/
+  laws : PolynomialEvaluationLaws request capSample samples pairs blocks left right
 
 constructive_injectivity PolynomialEvaluation
+
+namespace PolynomialEvaluation
+
+/-- The paired paths are exactly the original retained sample bank's area blocks. -/
+theorem pairs_eq {request : PolynomialRequest data totalTarget areaTarget floor}
+    {index : Nat} {box : Rational.Box}
+    {capSample : Primitives.Sample cap differential index box}
+    (evaluation : PolynomialEvaluation request capSample) :
+    evaluation.pairs = Bank.areaBlocks evaluation.samples :=
+  evaluation.laws.pairs_eq
+
+/-- There is one paired block for each original cached parent. -/
+theorem count_eq {request : PolynomialRequest data totalTarget areaTarget floor}
+    {index : Nat} {box : Rational.Box}
+    {capSample : Primitives.Sample cap differential index box}
+    (evaluation : PolynomialEvaluation request capSample) :
+    evaluation.pairs.length = data.parentCount :=
+  evaluation.laws.count_eq
+
+/-- The retained refinement is exactly the block bank extracted from these same samples. -/
+theorem blocks_eq {request : PolynomialRequest data totalTarget areaTarget floor}
+    {index : Nat} {box : Rational.Box}
+    {capSample : Primitives.Sample cap differential index box}
+    (evaluation : PolynomialEvaluation request capSample) :
+    evaluation.blocks = Samples.blocks evaluation.samples :=
+  evaluation.laws.blocks_eq
+
+/-- The cached right path is exactly the increment path of the retained original refinement. -/
+theorem right_path {request : PolynomialRequest data totalTarget areaTarget floor}
+    {index : Nat} {box : Rational.Box}
+    {capSample : Primitives.Sample cap differential index box}
+    (evaluation : PolynomialEvaluation request capSample) :
+    (evaluation.pairs.map Prod.snd).flatten =
+      PathArea.increments (PathModel.mk (evaluation.blocks.children.map CenteredEdge.model)) :=
+  evaluation.laws.right_path
+
+/-- The cached right total equals the actual original integration sample. -/
+theorem right_total {request : PolynomialRequest data totalTarget areaTarget floor}
+    {index : Nat} {box : Rational.Box}
+    {capSample : Primitives.Sample cap differential index box}
+    (evaluation : PolynomialEvaluation request capSample) :
+    evaluation.right.total =
+      (PathModel.mk (evaluation.blocks.children.map CenteredEdge.model)).integralSample :=
+  evaluation.laws.right_total
+
+/-- The cached complete totals differ by less than the original integral target. -/
+theorem total_close {request : PolynomialRequest data totalTarget areaTarget floor}
+    {index : Nat} {box : Rational.Box}
+    {capSample : Primitives.Sample cap differential index box}
+    (evaluation : PolynomialEvaluation request capSample) :
+    Basic.normSq (evaluation.left.total - evaluation.right.total) < totalTarget :=
+  evaluation.laws.total_close
+
+/-- The cached complete areas differ by less than the original area target. -/
+theorem area_close {request : PolynomialRequest data totalTarget areaTarget floor}
+    {index : Nat} {box : Rational.Box}
+    {capSample : Primitives.Sample cap differential index box}
+    (evaluation : PolynomialEvaluation request capSample) :
+    Basic.normSq (evaluation.left.area - evaluation.right.area) < areaTarget :=
+  evaluation.laws.area_close
+
+end PolynomialEvaluation
 
 /-- Evaluate the original request bank once and cache its exact integration blocks, paired paths and paid total and area
 summaries. -/
@@ -452,11 +530,20 @@ summaries. -/
   have rightTotal : right.total = (PathModel.mk (blocks.children.map CenteredEdge.model)).integralSample := by
     rw [right.total_eq, Bank.areaBlocks_integral,
       PathArea.increments_sum]
-  ⟨samples, pairs, rfl, (Bank.areaBlocks_length samples).trans
-    data.parents_length, blocks, rfl,
-    left, right, Bank.areaBlocks_integral samples, rightTotal,
-    (by rw [left.total_eq, right.total_eq]; exact request.total_accurate samples later),
-    (by rw [left.area_eq, right.area_eq]; exact request.area_accurate samples later)⟩
+  { samples
+    pairs
+    blocks
+    left
+    right
+    laws := by
+      exact
+        { pairs_eq := rfl
+          count_eq := (Bank.areaBlocks_length samples).trans data.parents_length
+          blocks_eq := rfl
+          right_path := Bank.areaBlocks_integral samples
+          right_total := rightTotal
+          total_close := by rw [left.total_eq, right.total_eq]; exact request.total_accurate samples later
+          area_close := by rw [left.area_eq, right.area_eq]; exact request.area_accurate samples later } }
 
 end PolynomialRequest
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.PathArea

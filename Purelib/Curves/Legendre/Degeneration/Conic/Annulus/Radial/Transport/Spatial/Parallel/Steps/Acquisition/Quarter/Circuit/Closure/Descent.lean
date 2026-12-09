@@ -81,25 +81,54 @@ variable (retained : Partitioned result expression defined request)
     retained.observed.observations.accuracy execution.closing.trace :=
   Primitive.Spine.castPath result.traced.fourth_eq retained.quarters.fourth
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+
+set_option genInjectivity false in
+/-- Factory equalities for the four retained quarter physical descents of a closed partition. -/
+structure DescentLaws
+    (first : Quarter.Observations execution.first (execution.second.seam.quarterSpine retained.firstInput))
+    (second : Quarter.Observations execution.second.paid (execution.third.seam.quarterSpine retained.secondInput))
+    (third : Quarter.Observations execution.third.paid (execution.fourth.seam.quarterSpine retained.thirdInput))
+    (fourth : Quarter.Observations execution.fourth.paid
+      (execution.closing.quarterSpine retained.fourthInput)) : Prop where
+  /-- The complete first descent is its actual cache-only factory on the identical old first seam spine. -/
+  first_eq : first = execution.second.seam.quarterViews retained.firstInput
+  /-- The complete second descent is its actual cache-only factory on the identical old second seam spine. -/
+  second_eq : second = execution.third.seam.quarterViews retained.secondInput
+  /-- The complete third descent is its actual cache-only factory on the identical old third seam spine. -/
+  third_eq : third = execution.fourth.seam.quarterViews retained.thirdInput
+  /-- The complete fourth descent is its actual cache-only factory on the identical old returned seam spine. -/
+  fourth_eq : fourth = execution.closing.quarterViews retained.fourthInput
+
+set_option genInjectivity false in
 /-- Retain all actual old quarter/Block/Segment descents with their complete original factory identities.
 
 The SAME original closed observation acquisition remains an index. These
 four factories only partition old caches and reverse exact endpoint casts;
 none runs a primitive observer, a paid acquisition or a source attachment.
 -/
-@[expose] def Descent :=
-  Σ _first : { old : Quarter.Observations execution.first
-        (execution.second.seam.quarterSpine retained.firstInput) //
-      old = execution.second.seam.quarterViews retained.firstInput },
-    Σ _second : { old : Quarter.Observations execution.second.paid
-          (execution.third.seam.quarterSpine retained.secondInput) //
-        old = execution.third.seam.quarterViews retained.secondInput },
-      Σ _third : { old : Quarter.Observations execution.third.paid
-            (execution.fourth.seam.quarterSpine retained.thirdInput) //
-          old = execution.fourth.seam.quarterViews retained.thirdInput },
-        { fourth : Quarter.Observations execution.fourth.paid
-              (execution.closing.quarterSpine retained.fourthInput) //
-            fourth = execution.closing.quarterViews retained.fourthInput }
+structure Descent where
+  /-- The complete actual first-quarter descent through its same retained paid Blocks and physical Segments. -/
+  first : Quarter.Observations execution.first
+    (execution.second.seam.quarterSpine retained.firstInput)
+  /-- The complete actual second-quarter descent, preserving every old stationary occurrence. -/
+  second : Quarter.Observations execution.second.paid
+    (execution.third.seam.quarterSpine retained.secondInput)
+  /-- The complete actual third-quarter descent, retaining its literal stored Segment acquisitions. -/
+  third : Quarter.Observations execution.third.paid
+    (execution.fourth.seam.quarterSpine retained.thirdInput)
+  /-- The complete actual returned-quarter descent, without altering the original closing cache. -/
+  fourth : Quarter.Observations execution.fourth.paid
+    (execution.closing.quarterSpine retained.fourthInput)
+  /-- Factory equalities certifying the four stored quarter descents. -/
+  laws : DescentLaws retained first second third fourth
+
+end
 
 namespace Descent
 
@@ -109,42 +138,31 @@ def build : Descent retained :=
   let second := execution.third.seam.quarterViews retained.secondInput
   let third := execution.fourth.seam.quarterViews retained.thirdInput
   let fourth := execution.closing.quarterViews retained.fourthInput
-  ⟨⟨first, rfl⟩, ⟨second, rfl⟩, ⟨third, rfl⟩, ⟨fourth, rfl⟩⟩
+  ⟨first, second, third, fourth, ⟨rfl, rfl, rfl, rfl⟩⟩
 
 variable {retained}
-variable (descended : Descent retained)
-
-/-- Read the complete actual first-quarter descent through its same retained paid Blocks and physical Segments. -/
-@[expose] def first : Quarter.Observations execution.first
-    (execution.second.seam.quarterSpine retained.firstInput) := descended.1.val
-
-/-- Read the complete actual second-quarter descent, preserving every old stationary occurrence. -/
-@[expose] def second : Quarter.Observations execution.second.paid
-    (execution.third.seam.quarterSpine retained.secondInput) := descended.2.1.val
-
-/-- Read the complete actual third-quarter descent, retaining its literal stored Segment acquisitions. -/
-@[expose] def third : Quarter.Observations execution.third.paid
-    (execution.fourth.seam.quarterSpine retained.thirdInput) := descended.2.2.1.val
-
-/-- Read the complete actual returned-quarter descent, without altering the original closing cache. -/
-@[expose] def fourth : Quarter.Observations execution.fourth.paid
-    (execution.closing.quarterSpine retained.fourthInput) := descended.2.2.2.val
 
 /-- The complete first descent is its actual cache-only factory on the identical old first seam spine. -/
-theorem first_eq : descended.first = execution.second.seam.quarterViews retained.firstInput :=
-  descended.1.property
+theorem first_eq (descended : Descent retained) :
+    descended.first = execution.second.seam.quarterViews retained.firstInput :=
+  descended.laws.first_eq
 
 /-- The complete second descent is its actual cache-only factory on the identical old second seam spine. -/
-theorem second_eq : descended.second = execution.third.seam.quarterViews retained.secondInput :=
-  descended.2.1.property
+theorem second_eq (descended : Descent retained) :
+    descended.second = execution.third.seam.quarterViews retained.secondInput :=
+  descended.laws.second_eq
 
 /-- The complete third descent is its actual cache-only factory on the identical old third seam spine. -/
-theorem third_eq : descended.third = execution.fourth.seam.quarterViews retained.thirdInput :=
-  descended.2.2.1.property
+theorem third_eq (descended : Descent retained) :
+    descended.third = execution.fourth.seam.quarterViews retained.thirdInput :=
+  descended.laws.third_eq
 
 /-- The complete fourth descent is its actual cache-only factory on the identical old returned seam spine. -/
-theorem fourth_eq : descended.fourth = execution.closing.quarterViews retained.fourthInput :=
-  descended.2.2.2.property
+theorem fourth_eq (descended : Descent retained) :
+    descended.fourth = execution.closing.quarterViews retained.fourthInput :=
+  descended.laws.fourth_eq
+
+variable (descended : Descent retained)
 
 /-- Every field of the old first spine survives the actual seam and full-quarter descent. -/
 theorem first_heq : HEq descended.first.original retained.quarters.first :=

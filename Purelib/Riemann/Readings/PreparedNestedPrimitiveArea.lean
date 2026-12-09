@@ -14,7 +14,6 @@ import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Primitive
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 
 public import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds

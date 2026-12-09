@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-public import Purelib.RootIsolation.SquareRoot.Newton.Search
+import Purelib.RootIsolation.SquareRoot.Newton.Search
 
 import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Algebra.Ring.Defs
@@ -16,7 +16,7 @@ open Purelib
 open Purelib.RootIsolation.SquareRoot.Newton
 
 section
-@[expose] public section
+section
 
 namespace TestPurelib.RootIsolation.SquareRoot.Newton
 

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Overlap.Boundary.Envelope
-public import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Overlap.Retag
+import Purelib.Geometry.Surfaces.Implicit.Graph.Patch.Overlap.Retag
 public import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Rat.Bounds.Abs

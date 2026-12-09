@@ -130,39 +130,98 @@ namespace PhysicalBasisRequest
 end PhysicalBasisRequest
 
 set_option genInjectivity false in
+/-- Synchronized physical-depth, numerical-stage, and cap-depth laws for `PhysicalBasisRequest`. -/
+structure PhysicalBasisRequestLaws {target : Fraction.Rational} (minimum depthFloor : Nat)
+    {preparations : BasisArcRequest.BasisArcPreparations regular domains}
+    {entries : PhysicalBasisRequest.PhysicalBasisRequests preparations target minimum depthFloor}
+    {pieceCounts : PhysicalBasisRequest.PhysicalBasisPieceCounts preparations}
+    (schedules : PhysicalBasisRequest.PhysicalBasisSchedules entries pieceCounts)
+    (physicalDepth index depth : Nat) : Prop where
+  /-- Every retained basis-pair schedule uses exactly the common physical depth. -/
+  physicalDepth_eq : ∀ first second, ((schedules.get first).get second).physicalDepth = physicalDepth
+  /-- The common numerical stage is exactly the maximum of the minimum and retained schedule indices. -/
+  index_eq : index = max minimum (schedules.maximum fun _ row => row.maximum fun _ schedule => schedule.index)
+  /-- The requested numerical minimum is paid at the common stage. -/
+  minimum_le : minimum ≤ index
+  /-- Every original basis-pair schedule is paid at the common numerical stage. -/
+  index_ge : ∀ first second, ((schedules.get first).get second).index ≤ index
+  /-- The common cap depth is exactly the maximum of the requested floor and retained schedule depths. -/
+  depth_eq : depth = max depthFloor (schedules.maximum fun _ row => row.maximum fun _ schedule => schedule.depth)
+  /-- The requested cap-depth floor is paid at the common depth. -/
+  depthFloor_le : depthFloor ≤ depth
+  /-- Every original basis-pair schedule is paid at the common cap depth. -/
+  depth_ge : ∀ first second, ((schedules.get first).get second).depth ≤ depth
+
+set_option genInjectivity false in
 /-- All basis pairs retain their query-refined source owners and use one physical depth, one cap depth and one numerical
 stage. -/
 structure PhysicalBasisRequest (regular : RegularBounds.Data cap)
     (domains : DomainBanks.FaceDomainBank lifted.frames base.faces.regulars) (target : Fraction.Rational) (minimum
       depthFloor : Nat) where
-  /-- The original complete exterior preparation for every basis differential. -/ preparations :
-    BasisArcRequest.BasisArcPreparations regular domains
-  /-- The cached original physical-source request for every basis pair. -/ entries :
-    Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalBasisRequest.PhysicalBasisRequests preparations target
-    minimum depthFloor
-  /-- The actual retained physical piece counts for every basis pair and occurrence. -/ pieceCounts :
-    Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalBasisRequest.PhysicalBasisPieceCounts preparations
-  /-- The cached original occurrence schedules synchronized to the common physical depth. -/ schedules :
-    Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PhysicalBasisRequest.PhysicalBasisSchedules entries pieceCounts
-  /-- The common physical trace depth retained by every original basis-pair schedule. -/ physicalDepth : Nat
-  /-- Every retained basis-pair schedule uses exactly the common physical depth. -/ physicalDepth_eq : ∀ first second,
-    ((schedules.get first).get second).physicalDepth = physicalDepth
-  /-- The common numerical stage paying all original basis-pair schedules and the requested minimum. -/ index : Nat
-  /-- The common numerical stage is exactly the maximum of the minimum and retained schedule indices. -/ index_eq :
-    index = max minimum (schedules.maximum fun _ row => row.maximum fun _ schedule => schedule.index)
-  /-- The requested numerical minimum is paid at the common stage. -/ minimum_le : minimum ≤ index
-  /-- Every original basis-pair schedule is paid at the common numerical stage. -/ index_ge : ∀ first second,
-    ((schedules.get first).get second).index ≤ index
-  /-- The common cap depth paying all original basis-pair spatial requirements. -/ depth : Nat
-  /-- The common cap depth is exactly the maximum of the requested floor and retained schedule depths. -/ depth_eq :
-    depth = max depthFloor (schedules.maximum fun _ row => row.maximum fun _ schedule => schedule.depth)
-  /-- The requested cap-depth floor is paid at the common depth. -/ depthFloor_le : depthFloor ≤ depth
-  /-- Every original basis-pair schedule is paid at the common cap depth. -/ depth_ge : ∀ first second, ((schedules.get
-    first).get second).depth ≤ depth
+  /-- The original complete exterior preparation for every basis differential. -/
+  preparations : BasisArcRequest.BasisArcPreparations regular domains
+  /-- The cached original physical-source request for every basis pair. -/
+  entries : PhysicalBasisRequest.PhysicalBasisRequests preparations target minimum depthFloor
+  /-- The actual retained physical piece counts for every basis pair and occurrence. -/
+  pieceCounts : PhysicalBasisRequest.PhysicalBasisPieceCounts preparations
+  /-- The cached original occurrence schedules synchronized to the common physical depth. -/
+  schedules : PhysicalBasisRequest.PhysicalBasisSchedules entries pieceCounts
+  /-- The common physical trace depth retained by every original basis-pair schedule. -/
+  physicalDepth : Nat
+  /-- The common numerical stage paying all original basis-pair schedules and the requested minimum. -/
+  index : Nat
+  /-- The common cap depth paying all original basis-pair spatial requirements. -/
+  depth : Nat
+  /-- Synchronized physical-depth, numerical-stage, and cap-depth laws for this basis request. -/
+  laws : PhysicalBasisRequestLaws minimum depthFloor schedules physicalDepth index depth
 
 constructive_injectivity PhysicalBasisRequest
 
 namespace PhysicalBasisRequest
+
+/-- Every retained basis-pair schedule uses exactly the common physical depth. -/
+theorem physicalDepth_eq {target : Fraction.Rational} {minimum depthFloor : Nat}
+    (request : PhysicalBasisRequest regular domains target minimum depthFloor) :
+    ∀ first second, ((request.schedules.get first).get second).physicalDepth = request.physicalDepth :=
+  request.laws.physicalDepth_eq
+
+/-- The common numerical stage is exactly the maximum of the minimum and retained schedule indices. -/
+theorem index_eq {target : Fraction.Rational} {minimum depthFloor : Nat}
+    (request : PhysicalBasisRequest regular domains target minimum depthFloor) :
+    request.index =
+      max minimum (request.schedules.maximum fun _ row => row.maximum fun _ schedule => schedule.index) :=
+  request.laws.index_eq
+
+/-- The requested numerical minimum is paid at the common stage. -/
+theorem minimum_le {target : Fraction.Rational} {minimum depthFloor : Nat}
+    (request : PhysicalBasisRequest regular domains target minimum depthFloor) :
+    minimum ≤ request.index :=
+  request.laws.minimum_le
+
+/-- Every original basis-pair schedule is paid at the common numerical stage. -/
+theorem index_ge {target : Fraction.Rational} {minimum depthFloor : Nat}
+    (request : PhysicalBasisRequest regular domains target minimum depthFloor) :
+    ∀ first second, ((request.schedules.get first).get second).index ≤ request.index :=
+  request.laws.index_ge
+
+/-- The common cap depth is exactly the maximum of the requested floor and retained schedule depths. -/
+theorem depth_eq {target : Fraction.Rational} {minimum depthFloor : Nat}
+    (request : PhysicalBasisRequest regular domains target minimum depthFloor) :
+    request.depth =
+      max depthFloor (request.schedules.maximum fun _ row => row.maximum fun _ schedule => schedule.depth) :=
+  request.laws.depth_eq
+
+/-- The requested cap-depth floor is paid at the common depth. -/
+theorem depthFloor_le {target : Fraction.Rational} {minimum depthFloor : Nat}
+    (request : PhysicalBasisRequest regular domains target minimum depthFloor) :
+    depthFloor ≤ request.depth :=
+  request.laws.depthFloor_le
+
+/-- Every original basis-pair schedule is paid at the common cap depth. -/
+theorem depth_ge {target : Fraction.Rational} {minimum depthFloor : Nat}
+    (request : PhysicalBasisRequest regular domains target minimum depthFloor) :
+    ∀ first second, ((request.schedules.get first).get second).depth ≤ request.depth :=
+  request.laws.depth_ge
 
 /-- The maxima depend only on the finite requests, before the common cap polynomials or any fine source paths are
 sampled. -/
@@ -193,8 +252,8 @@ sampled. -/
       ((initial.get first).get second).atPhysicalDepth physicalDepth (physicalLe first second)
   let index := max minimum (schedules.maximum fun _ row => row.maximum fun _ schedule => schedule.index)
   let depth := max depthFloor (schedules.maximum fun _ row => row.maximum fun _ schedule => schedule.depth)
-  refine ⟨preparations, entries, pieceCounts, schedules, physicalDepth, ?_, index, rfl,
-    Data.Nat.Order.le_max_left _ _, ?_, depth, rfl, Data.Nat.Order.le_max_left _ _, ?_⟩
+  refine ⟨preparations, entries, pieceCounts, schedules, physicalDepth, index, depth,
+    ⟨?_, rfl, Data.Nat.Order.le_max_left _ _, ?_, rfl, Data.Nat.Order.le_max_left _ _, ?_⟩⟩
   · intro first second
     have outer := DependentVector.ofFn_get (fun first =>
       DependentVector.ofFn fun second =>

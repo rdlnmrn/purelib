@@ -144,36 +144,55 @@ theorem supported {chord : Chord.CutBoundaryWord word index} (route : Route chor
 end Route
 
 set_option genInjectivity false in
+/-- Cached projected cut path, comparison steps, physical coefficients and evaluated primitive terms. -/
+structure SampleData (chord : Chord.CutBoundaryWord word index)
+    (primitive : Fin source → Stokes.PrimitivePoint) (values : Fin word.alphabet.count → Stokes.PrimitivePoint) where
+  /-- Retained exact cut path and projected surface path. -/
+  path : CutPath.Projected labels chord.pair.first.start chord.pair.second.finish
+  /-- Cached local primitive comparison steps along the original chord interval. -/
+  steps : List (CutWordArea.Step (labels := labels) (generators := word.alphabet.generators) primitive values)
+  /-- Retained physical-letter coefficient row of the original chord. -/
+  physicalCoefficients : Pairing.Coefficients word.alphabet.count
+  /-- Cached primitive value of the paired matrix row. -/
+  rowValue : Stokes.PrimitivePoint
+  /-- Cached primitive contribution of the retained physical coefficient row. -/
+  physicalValue : Stokes.PrimitivePoint
+  /-- Cached total local increment error along the chord interval. -/
+  error : Stokes.PrimitivePoint
+  /-- Cached primitive difference between the chord's original final and initial endpoints. -/
+  jump : Stokes.PrimitivePoint
+
+set_option genInjectivity false in
+/-- Semantic specification equations certifying all seven cached fields of a chord-jump sample. -/
+structure SampleLaws (chord : Chord.CutBoundaryWord word index) (pairing : IntegralPairing word)
+    (primitive : Fin source → Stokes.PrimitivePoint) (values : Fin word.alphabet.count → Stokes.PrimitivePoint)
+    (data : SampleData chord primitive values) : Prop where
+  /-- The sampled cut edges are the original chord interval edges. -/
+  path_eq : data.path.cutEdges = chord.interval.map CutWordEntry.edge
+  /-- The retained steps use the exact primitive values, generator values, and initial endpoint. -/
+  steps_eq : data.steps = CutWordArea.steps primitive values (primitive chord.pair.first.start) chord.interval
+  /-- Its entries are the exact totals of the selected physical letters. -/
+  physicalCoefficients_eq : ∀ column, data.physicalCoefficients column =
+    Pairing.totalAt ((physicalLetters chord).map SignedGenerator.coefficients) column
+  /-- The row value evaluates the original paired matrix row on the supplied generator values. -/
+  rowValue_eq : data.rowValue = Pairing.linear (fun column => pairing.paired index column) values
+  /-- The physical value is the linear evaluation of the retained physical coefficients. -/
+  physicalValue_eq : data.physicalValue = Pairing.linear data.physicalCoefficients values
+  /-- The error is the exact sum of the retained comparison-step errors. -/
+  error_eq : data.error = CutWordArea.errorTotal data.steps
+  /-- The retained jump is the exact final primitive value minus the initial value. -/
+  jump_eq : data.jump =
+    (PrimitivePoint.sub (primitive chord.pair.second.finish)) (primitive chord.pair.first.start)
+
+set_option genInjectivity false in
 /-- The path, local comparison steps, physical counts, and all evaluated contributions are cached. Generated data can
 fill the same semantic fields; no equality with an expensive canonical constructor is required. -/
 structure Sample (chord : Chord.CutBoundaryWord word index) (pairing : IntegralPairing word)
     (primitive : Fin source → Stokes.PrimitivePoint) (values : Fin word.alphabet.count → Stokes.PrimitivePoint) where
-  /-- Retained exact cut path and projected surface path. -/ path : CutPath.Projected labels chord.pair.first.start
-    chord.pair.second.finish
-  /-- The sampled cut edges are the original chord interval edges. -/ path_eq : path.cutEdges = chord.interval.map
-    CutWordEntry.edge
-  /-- Cached local primitive comparison steps along the original chord interval. -/ steps : List (CutWordArea.Step
-    (labels := labels) (generators := word.alphabet.generators) primitive values)
-  /-- The retained steps use the exact primitive values, generator values, and initial endpoint. -/ steps_eq : steps =
-    CutWordArea.steps primitive values (primitive chord.pair.first.start) chord.interval
-  /-- Retained physical-letter coefficient row of the original chord. -/ physicalCoefficients : Pairing.Coefficients
-    word.alphabet.count
-  /-- Its entries are the exact totals of the selected physical letters. -/ physicalCoefficients_eq : ∀ column,
-    physicalCoefficients column =
-    Pairing.totalAt ((physicalLetters chord).map SignedGenerator.coefficients) column
-  /-- Cached primitive value of the paired matrix row. -/ rowValue : Stokes.PrimitivePoint
-  /-- The row value evaluates the original paired matrix row on the supplied generator values. -/ rowValue_eq : rowValue
-    = Pairing.linear (fun column => pairing.paired index column) values
-  /-- Cached primitive contribution of the retained physical coefficient row. -/ physicalValue : Stokes.PrimitivePoint
-  /-- The physical value is the linear evaluation of the retained physical coefficients. -/ physicalValue_eq :
-    physicalValue = Pairing.linear physicalCoefficients values
-  /-- Cached total local increment error along the chord interval. -/ error : Stokes.PrimitivePoint
-  /-- The error is the exact sum of the retained comparison-step errors. -/ error_eq : error = CutWordArea.errorTotal
-    steps
-  /-- Cached primitive difference between the chord's original final and initial endpoints. -/ jump :
-    Stokes.PrimitivePoint
-  /-- The retained jump is the exact final primitive value minus the initial value. -/ jump_eq : jump =
-    (PrimitivePoint.sub (primitive chord.pair.second.finish)) (primitive chord.pair.first.start)
+  /-- The seven cached path, step, coefficient and evaluated primitive fields. -/
+  data : SampleData chord primitive values
+  /-- The seven semantic specification equations for the cached sample fields. -/
+  laws : SampleLaws chord pairing primitive values data
 
 constructive_injectivity Sample
 
@@ -181,6 +200,74 @@ namespace Sample
 
 variable {chord : Chord.CutBoundaryWord word index} {pairing : IntegralPairing word}
   {primitive : Fin source → Stokes.PrimitivePoint} {values : Fin word.alphabet.count → Stokes.PrimitivePoint}
+
+/-- Retained exact cut path and projected surface path. -/
+abbrev path (sample : Sample chord pairing primitive values) :
+    CutPath.Projected labels chord.pair.first.start chord.pair.second.finish :=
+  sample.data.path
+
+/-- Cached local primitive comparison steps along the original chord interval. -/
+abbrev steps (sample : Sample chord pairing primitive values) :
+    List (CutWordArea.Step (labels := labels) (generators := word.alphabet.generators) primitive values) :=
+  sample.data.steps
+
+/-- Retained physical-letter coefficient row of the original chord. -/
+abbrev physicalCoefficients (sample : Sample chord pairing primitive values) :
+    Pairing.Coefficients word.alphabet.count :=
+  sample.data.physicalCoefficients
+
+/-- Cached primitive value of the paired matrix row. -/
+abbrev rowValue (sample : Sample chord pairing primitive values) : Stokes.PrimitivePoint :=
+  sample.data.rowValue
+
+/-- Cached primitive contribution of the retained physical coefficient row. -/
+abbrev physicalValue (sample : Sample chord pairing primitive values) : Stokes.PrimitivePoint :=
+  sample.data.physicalValue
+
+/-- Cached total local increment error along the chord interval. -/
+abbrev error (sample : Sample chord pairing primitive values) : Stokes.PrimitivePoint :=
+  sample.data.error
+
+/-- Cached primitive difference between the chord's original final and initial endpoints. -/
+abbrev jump (sample : Sample chord pairing primitive values) : Stokes.PrimitivePoint :=
+  sample.data.jump
+
+/-- The sampled cut edges are the original chord interval edges. -/
+theorem path_eq (sample : Sample chord pairing primitive values) :
+    sample.path.cutEdges = chord.interval.map CutWordEntry.edge :=
+  sample.laws.path_eq
+
+/-- The retained steps use the exact primitive values, generator values, and initial endpoint. -/
+theorem steps_eq (sample : Sample chord pairing primitive values) :
+    sample.steps = CutWordArea.steps primitive values (primitive chord.pair.first.start) chord.interval :=
+  sample.laws.steps_eq
+
+/-- Its entries are the exact totals of the selected physical letters. -/
+theorem physicalCoefficients_eq (sample : Sample chord pairing primitive values) :
+    ∀ column, sample.physicalCoefficients column =
+      Pairing.totalAt ((physicalLetters chord).map SignedGenerator.coefficients) column :=
+  sample.laws.physicalCoefficients_eq
+
+/-- The row value evaluates the original paired matrix row on the supplied generator values. -/
+theorem rowValue_eq (sample : Sample chord pairing primitive values) :
+    sample.rowValue = Pairing.linear (fun column => pairing.paired index column) values :=
+  sample.laws.rowValue_eq
+
+/-- The physical value is the linear evaluation of the retained physical coefficients. -/
+theorem physicalValue_eq (sample : Sample chord pairing primitive values) :
+    sample.physicalValue = Pairing.linear sample.physicalCoefficients values :=
+  sample.laws.physicalValue_eq
+
+/-- The error is the exact sum of the retained comparison-step errors. -/
+theorem error_eq (sample : Sample chord pairing primitive values) :
+    sample.error = CutWordArea.errorTotal sample.steps :=
+  sample.laws.error_eq
+
+/-- The retained jump is the exact final primitive value minus the initial value. -/
+theorem jump_eq (sample : Sample chord pairing primitive values) :
+    sample.jump =
+      (PrimitivePoint.sub (primitive chord.pair.second.finish)) (primitive chord.pair.first.start) :=
+  sample.laws.jump_eq
 
 /-- Reuse a retained geometric chord route to cache its primitive comparison data.
 
@@ -191,13 +278,22 @@ are evaluated once. -/
       Sample chord pairing primitive values :=
   let interval := chord.interval
   let steps := CutWordArea.steps primitive values (primitive chord.pair.first.start) interval
-  { path := route.path, path_eq := route.path_eq, steps := steps, steps_eq := rfl
-    physicalCoefficients := route.physicalCoefficients, physicalCoefficients_eq := route.physicalCoefficients_eq
-    rowValue := Pairing.linear (fun column => pairing.paired index column) values, rowValue_eq := rfl
-    physicalValue := Pairing.linear route.physicalCoefficients values, physicalValue_eq := rfl
-    error := CutWordArea.errorTotal steps, error_eq := rfl
-    jump := (PrimitivePoint.sub (primitive chord.pair.second.finish)) (primitive chord.pair.first.start), jump_eq := rfl
-      }
+  { data :=
+      { path := route.path
+        steps := steps
+        physicalCoefficients := route.physicalCoefficients
+        rowValue := Pairing.linear (fun column => pairing.paired index column) values
+        physicalValue := Pairing.linear route.physicalCoefficients values
+        error := CutWordArea.errorTotal steps
+        jump := (PrimitivePoint.sub (primitive chord.pair.second.finish)) (primitive chord.pair.first.start) }
+    laws :=
+      { path_eq := route.path_eq
+        steps_eq := rfl
+        physicalCoefficients_eq := route.physicalCoefficients_eq
+        rowValue_eq := rfl
+        physicalValue_eq := rfl
+        error_eq := rfl
+        jump_eq := rfl } }
 
 /-- The cached cut-path increment is the retained endpoint jump. -/
 theorem path_jump (sample : Sample chord pairing primitive values) :

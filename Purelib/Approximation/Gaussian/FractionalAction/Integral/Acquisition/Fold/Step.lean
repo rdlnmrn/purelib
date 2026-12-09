@@ -1,6 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Cached
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.State
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Step
@@ -39,7 +39,7 @@ finite-word period theorem.
 -/
 
 namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.Step
-open Purelib.Riemann.Integration.LegendreModularMonodromy (fractionalDenominator fractionalLinear)
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic (fractionalDenominator fractionalLinear)
 open Purelib.Approximation.Gaussian.Division
 open Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Fold.Basic (FoldPreparations)
 open Purelib.LinearAlgebra.Matrix.Basic (IntegralMatrix)
@@ -185,19 +185,35 @@ def combinedNext (tau : Coherent.CoherentNamed) (matrix : IntegralMatrix) (remai
   | .ready preparation => .ready ⟨head, tail, Cached.cachedPreparation state preparation⟩
   | .progressed next _ => .combined ⟨head, tail, { state with search := next }⟩
 
+section
+
+attribute [local irreducible] fractionalDenominator fractionalLinear Word.matrixProduct
+  Acquisition.Step.step combinedNext
+
+set_option genInjectivity false in
 /-- One combined-search observation and its resulting original cursor.
 
 The search, its actual step result and the resulting cursor are retained with
 their defining equalities, so consumers can inspect the same raw preparation
 without repeating the denominator inspection. -/
-def CombinedTransition (tau : Coherent.CoherentNamed) (matrix : IntegralMatrix) (remaining : List IntegralMatrix)
-    (head : HeadPreparation tau matrix) (tail : FoldPreparations (tailInput tau matrix head) remaining)
-    (state : Cached.CachedSearch tau (Word.matrixProduct (matrix :: remaining))) : Type 1 :=
-  Σ actual : { value : Cached.CachedSearch tau (Word.matrixProduct (matrix :: remaining)) // value = state },
-    Σ result : { value : Acquisition.Step.StepResult actual.val.matrix tau actual.val.search //
-      value = Acquisition.Step.step actual.val.matrix tau actual.val.search },
-      { next : State.Cursor tau (matrix :: remaining) //
-        next = combinedNext tau matrix remaining head tail actual.val result.val }
+structure CombinedTransition (tau : Coherent.CoherentNamed) (matrix : IntegralMatrix)
+    (remaining : List IntegralMatrix) (head : HeadPreparation tau matrix)
+    (tail : FoldPreparations (tailInput tau matrix head) remaining)
+    (state : Cached.CachedSearch tau (Word.matrixProduct (matrix :: remaining))) : Type 1 where
+  /-- The retained combined-matrix search state. -/
+  actual : Cached.CachedSearch tau (Word.matrixProduct (matrix :: remaining))
+  /-- The retained search is the supplied search state. -/
+  actual_eq : actual = state
+  /-- The actual step result of inspecting this combined search. -/
+  result : Acquisition.Step.StepResult actual.matrix tau actual.search
+  /-- The retained step result is the actual step of the retained search. -/
+  result_eq : result = Acquisition.Step.step actual.matrix tau actual.search
+  /-- The resulting next original fold cursor. -/
+  next : State.Cursor tau (matrix :: remaining)
+  /-- The next cursor is computed from the retained search and step result. -/
+  next_eq : next = combinedNext tau matrix remaining head tail actual result
+
+end
 
 /-- Inspect the retained combined search once and retain its actual outcome and next cursor. -/
 @[noinline] def inspectCombined (tau : Coherent.CoherentNamed) (matrix : IntegralMatrix)
@@ -205,15 +221,9 @@ def CombinedTransition (tau : Coherent.CoherentNamed) (matrix : IntegralMatrix) 
     (head : HeadPreparation tau matrix) (tail : FoldPreparations (tailInput tau matrix head) remaining)
     (state : Cached.CachedSearch tau (Word.matrixProduct (matrix :: remaining))) :
     CombinedTransition tau matrix remaining head tail state :=
-  let actual : { value : Cached.CachedSearch tau (Word.matrixProduct (matrix :: remaining)) //
-      value = state } := ⟨state, rfl⟩
-  let result : { value : Acquisition.Step.StepResult actual.val.matrix tau actual.val.search //
-      value = Acquisition.Step.step actual.val.matrix tau actual.val.search } :=
-    ⟨Acquisition.Step.step actual.val.matrix tau actual.val.search, rfl⟩
-  let next : { value : State.Cursor tau (matrix :: remaining) //
-      value = combinedNext tau matrix remaining head tail actual.val result.val } :=
-    ⟨combinedNext tau matrix remaining head tail actual.val result.val, rfl⟩
-  ⟨actual, result, next⟩
+  let result := Acquisition.Step.step state.matrix tau state.search
+  let next := combinedNext tau matrix remaining head tail state result
+  ⟨state, rfl, result, rfl, next, rfl⟩
 
 /-- Execute the selected original branch and return its complete next cursor.
 
@@ -239,7 +249,7 @@ def execute {tau : Coherent.CoherentNamed} {matrices : List IntegralMatrix}
       let same : next.val = fractionalLinear matrix tau head := next.property
       .tail ⟨head, same ▸ execute selected⟩
   | @View.combined tau matrix remaining head tail state =>
-      (inspectCombined tau matrix remaining head tail state).2.2.val
+      (inspectCombined tau matrix remaining head tail state).next
 
 /-- One bounded work unit, possibly descending into the retained suffix.
 

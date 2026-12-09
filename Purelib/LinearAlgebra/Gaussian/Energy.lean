@@ -1,31 +1,25 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Fin
-import Purelib.Data.Rat.Fraction
-import Purelib.LinearAlgebra.Matrix.Inverse.PivotedScaledInverse
-import Purelib.Approximation.Matrix.PivotedScaledInverse
-public import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Algebra.FiniteSum.Fin
-import Purelib.Curves.Hyperelliptic.Basic
-import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Field
-import Purelib.Data.Gaussian.Norm.Basic
-import Purelib.Data.Rat.Fraction.Field
+public import Purelib.Data.Rat.Fraction
+public import Purelib.Algebra.FiniteSum.Fin
+public import Purelib.Data.Gaussian.Basic
+public import Purelib.Data.Gaussian.Field
+public import Purelib.Data.Gaussian.Norm.Basic
+public import Purelib.Data.Gaussian.Scale
+public import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Vector.Basic
-import Purelib.LinearAlgebra.Gaussian.QuadraticForm
-import Purelib.LinearAlgebra.Matrix.Basic
-import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Basic
-import Purelib.LinearAlgebra.Matrix.Multiplication
-import Mathlib.Algebra.Ring.Defs
-import Purelib.Approximation.Gaussian.Geometric
-import Purelib.Approximation.Matrix
-import Purelib.Data.Rat.Fraction.Arithmetic
-import Purelib.Data.Rat.Fraction.Order.Basic
+public import Purelib.Data.Vector.Basic
+public import Purelib.LinearAlgebra.Gaussian.QuadraticForm
+public import Purelib.LinearAlgebra.Matrix.Basic
+public import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Basic
+public import Purelib.LinearAlgebra.Matrix.Multiplication
+public import Mathlib.Algebra.Ring.Defs
+public import Purelib.Data.Rat.Fraction.Arithmetic
+public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Gaussian.Norm
-open Purelib.Riemann.Periods
 open Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Basic
 
 public section
@@ -143,6 +137,53 @@ private theorem crossPairing_scale (coefficient a b : Data.Gaussian.Basic.Canoni
     Data.Gaussian.Basic.sub_im,
     Basic.normSq]
   ring1
+
+/-- Rational rescaling multiplies the exact A/B energy by the square of the coefficient scale.
+
+Both period vectors use the same original matrices. The readback keeps
+the signed and conjugated pairing, so it also applies to finite named
+period samples before any inverse construction.
+-/
+theorem unnormalizedEnergyForm_scale {size : Nat} (factor : Fraction.Rational)
+    (coefficients : GaussianVector size) (aMatrix bMatrix : GaussianMatrix size) :
+    unnormalizedEnergyForm (Data.Vector.map (Data.Gaussian.Scale.scale factor) coefficients) aMatrix bMatrix =
+      factor ^ 2 * unnormalizedEnergyForm coefficients aMatrix bMatrix := by
+  let embedded := Data.Gaussian.RationalEmbedding.ComplexLog.scalar factor
+  let rescaled := Data.Vector.map (Data.Gaussian.Scale.scale factor) coefficients
+  have periodRead (matrix : GaussianMatrix size) (cycle : Fin size) :
+      periodCombination rescaled matrix cycle = embedded * periodCombination coefficients matrix cycle := by
+    unfold periodCombination
+    calc
+      _ = FiniteSum.Fin.sumFin (fun row => rescaled row * matrix row cycle) :=
+        SquareMatrix.Multiplication.vectorMatrix_apply _ _ _
+      _ = FiniteSum.Fin.sumFin (fun row => embedded * (coefficients row * matrix row cycle)) := by
+        apply FiniteSum.Fin.sumFin_congr
+        intro row
+        rw [Data.Vector.Basic.map_apply, ← Data.Gaussian.Scale.scalar_mul_eq_scale,
+          Data.Gaussian.Basic.mul_assoc]
+      _ = embedded * FiniteSum.Fin.sumFin (fun row => coefficients row * matrix row cycle) :=
+        FiniteSum.Fin.sumFin_mul_left _ _
+      _ = _ := congrArg (embedded * ·) (SquareMatrix.Multiplication.vectorMatrix_apply _ _ _).symm
+  have scalarNorm : Basic.normSq embedded = factor ^ 2 := by
+    change factor ^ 2 + (0 : Fraction.Rational) ^ 2 = factor ^ 2
+    rw [show (0 : Fraction.Rational) ^ 2 = 0 by decide, add_zero]
+  let first := periodCombination coefficients aMatrix
+  let last := periodCombination coefficients bMatrix
+  let pairing (cycle : Fin size) :=
+    (last cycle * Data.Gaussian.Basic.conj (first cycle) -
+      first cycle * Data.Gaussian.Basic.conj (last cycle)).im
+  unfold unnormalizedEnergyForm periodPairingEnergy
+  calc
+    _ = FiniteSum.Fin.sumFin (fun cycle => Basic.normSq embedded * pairing cycle) / 2 := by
+      apply congrArg (fun value : Fraction.Rational => value / 2)
+      apply FiniteSum.Fin.sumFin_congr
+      intro cycle
+      rw [periodRead aMatrix cycle, periodRead bMatrix cycle]
+      exact crossPairing_scale embedded (first cycle) (last cycle)
+    _ = factor ^ 2 * (FiniteSum.Fin.sumFin pairing / 2) := by
+      rw [FiniteSum.Fin.sumFin_mul_left, scalarNorm]
+      simp only [Fraction.Field.div_eq_mul_inv_direct]
+      ring1
 
 /-- In dimension one the square of the raw boundary pairing is bounded by
 the product of the displayed A- and B-period squared norms.  This is the
@@ -414,65 +455,6 @@ displayed nonzero real vector to an explicitly nonzero Gaussian vector. -/
         (scaledEntry.symm.trans productZero)).elim
   exact nonzeroGaussianVectorOfNotAllZero coefficients
     coefficientsNotAllZero
-
-/-- At one synchronized period-matrix sample, multiply a displayed real
-normalized coefficient vector by the complete fraction-free adjugate. -/
-@[expose] def scaledNormalizedCoefficients {genus : Nat}
-    {curve : Curves.Hyperelliptic.Basic.HyperellipticCurve genus}
-    (data : PeriodMatrix.PeriodData curve) (index : Nat) (vector :
-      QuadraticForm.RationalVector genus) :
-    GaussianVector genus :=
-  let sampled := PeriodMatrix.sampledMatrix data.aMatrix index
-  let inverse :=
-    SquareMatrix.Inverse.PivotedScaledInverse.completeScaledInverse sampled
-  SquareMatrix.Multiplication.vectorMatrix
-    (gaussianVectorOfRational vector) inverse.inverse
-
-/-- A selected finite scaled-inverse scalar is enough to prove that the
-adjugate-scaled raw coefficient vector is nonzero.  Unlike the uniform
-wrapper below, this theorem imposes no condition on other sample indices. -/
-@[expose] def scaledNormalizedCoefficients_nonzero_of_scalar {genus : Nat}
-    {curve : Curves.Hyperelliptic.Basic.HyperellipticCurve genus}
-    (data : PeriodMatrix.PeriodData curve) (index : Nat) (vector :
-      QuadraticForm.RationalVector genus)
-    (nonzero : QuadraticForm.NonzeroVector vector)
-    (scalarNonzero :
-      (SquareMatrix.Inverse.PivotedScaledInverse.completeScaledInverse
-        (PeriodMatrix.sampledMatrix data.aMatrix index)).scalar ≠ 0) :
-    NonzeroGaussianVector
-      (scaledNormalizedCoefficients data index vector) := by
-  exact scaledCoefficientsNonzero vector nonzero
-    (PeriodMatrix.sampledMatrix data.aMatrix index)
-    (SquareMatrix.Inverse.PivotedScaledInverse.completeScaledInverse
-      (PeriodMatrix.sampledMatrix data.aMatrix index)) scalarNonzero
-
-/-- The finite scalar lower certificate turns every sampled scaled normalized
-vector into an explicit nonzero raw differential combination. -/
-@[expose] def scaledNormalizedCoefficients_nonzero {genus : Nat}
-    {curve : Curves.Hyperelliptic.Basic.HyperellipticCurve genus}
-    (data : PeriodMatrix.PeriodData curve)
-    (inverseLower : PeriodMatrix.ScalarCandidateLowerCertificate data.aMatrix)
-    (index : Nat) (vector : QuadraticForm.RationalVector genus)
-    (nonzero : QuadraticForm.NonzeroVector vector) :
-    NonzeroGaussianVector
-      (scaledNormalizedCoefficients data index vector) := by
-  let sampled := PeriodMatrix.sampledMatrix data.aMatrix index
-  let inverse :=
-    SquareMatrix.Inverse.PivotedScaledInverse.completeScaledInverse sampled
-  have scalarSample :
-      (PeriodMatrix.canonicalScaledInverse data.aMatrix).scalar.sample index =
-        inverse.scalar := by
-    unfold PeriodMatrix.canonicalScaledInverse inverse sampled
-    have samples :=
-      Purelib.Approximation.Matrix.PivotedScaledInverse.completeApproximation_sample
-        (PeriodMatrix.geometricMatrixOfNamed data.aMatrix) index
-    rw [PeriodMatrix.sample_geometricMatrixOfNamed] at samples
-    exact samples.1
-  have scalarNonzero : inverse.scalar ≠ 0 := by
-    intro inverseZero
-    apply inverseLower.sample_scalar_nonzero index
-    rw [scalarSample, inverseZero]
-  exact scaledCoefficientsNonzero vector nonzero sampled inverse scalarNonzero
 
 /-! ## Exact finite energy transport algebra -/
 

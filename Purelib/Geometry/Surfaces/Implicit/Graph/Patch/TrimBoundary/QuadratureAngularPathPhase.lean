@@ -37,8 +37,8 @@ variable {first : Sample direction request solve start atStart}
     AngularPhase :=
   let chart := (direction.clockSlice start atStart).boundaryForward
   let ascending := if positiveChart then chart else !chart
-  if ascending then ((saved.firstFrame.1, saved.lastRay), true)
-  else ((-saved.lastRay, -saved.firstFrame.1), false)
+  if ascending then ((saved.endpoints.firstFrame.1, saved.endpoints.lastRay), true)
+  else ((-saved.endpoints.lastRay, -saved.endpoints.firstFrame.1), false)
 
 /-- The original stored term has exactly these cached phases after applying the selected orientation sign. -/
 public theorem chord_eq_phase (saved : AngularChord first last clock) (positiveChart : Bool := true) :
@@ -48,7 +48,7 @@ public theorem chord_eq_phase (saved : AngularChord first last clock) (positiveC
   dsimp only
   rw [saved.chord_eq]
   let factor := request.period.read 1 / request.period.fullTurnDenominator
-  let measured := chordReading saved.firstFrame.1 saved.lastRay clock
+  let measured := chordReading saved.endpoints.firstFrame.1 saved.endpoints.lastRay clock
   unfold phase Differential.directed
   cases positiveChart <;> cases (direction.clockSlice start atStart).boundaryForward
   · change -(-measured * factor) = factor * phasedChordReading _ _ true clock
@@ -56,12 +56,12 @@ public theorem chord_eq_phase (saved : AngularChord first last clock) (positiveC
     change -(-measured * factor) = factor * measured
     ring1
   · change -(measured * factor) =
-      factor * phasedChordReading (-saved.lastRay) (-saved.firstFrame.1) false clock
+      factor * phasedChordReading (-saved.endpoints.lastRay) (-saved.endpoints.firstFrame.1) false clock
     rw [phasedChordReading_false, neg_neg, neg_neg]
     change -(measured * factor) = factor * -measured
     ring1
   · change -measured * factor =
-      factor * phasedChordReading (-saved.lastRay) (-saved.firstFrame.1) false clock
+      factor * phasedChordReading (-saved.endpoints.lastRay) (-saved.endpoints.firstFrame.1) false clock
     rw [phasedChordReading_false, neg_neg, neg_neg]
     change -measured * factor = factor * -measured
     ring1

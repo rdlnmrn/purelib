@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Data.Int.Division
+import Purelib.Data.Int.Division
 import Purelib.Data.Int.Arithmetic
 import Purelib.Data.Int.Order
 import Purelib.Tactic.QuotientFreeOmega

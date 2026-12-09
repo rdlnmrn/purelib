@@ -37,6 +37,22 @@ open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Approximation.Rational.Geometric
 
 set_option genInjectivity false in
+/-- Ceiling and square-residual scale equalities for `RemainderBounds`. -/
+structure RemainderBoundsLaws {polynomial : Polynomial} {box : Box}
+    {clearance : RegionClearance polynomial box} {initial : Model polynomial box}
+    (root : DerivativeBounds clearance initial) (coefficient : Polynomial)
+    (coefficientUpper inverseCube linearScale cubicScale : Coordinate) : Prop where
+  /-- The coefficient ceiling is the original exact box calculation. -/
+  coefficientUpper_eq : coefficientUpper = Bounds.Box.denseEvalNormBound coefficient box
+  /-- The cube uses the original retained inverse-value ceiling. -/
+  inverseCube_eq : inverseCube = root.inverseUpper ^ 3
+  /-- The linear scale retains the original coefficient, inverse and residual ceilings. -/
+  linearScale_eq : linearScale = coefficientUpper * root.inverseUpper * initial.bound
+  /-- The cubic scale includes the original uniform one-sixteenth residual ceiling. -/
+  cubicScale_eq : cubicScale =
+    2 * (coefficientUpper * inverseCube + (2 * (4 + 1 / 16)) * root.inverseUpper) * initial.bound
+
+set_option genInjectivity false in
 /-- Retain weighted linear and cubic square-residual budgets at one original inverse model.
 
 The coefficient ceiling is computed once on the original box. Both scales
@@ -47,21 +63,14 @@ structure RemainderBounds {polynomial : Polynomial} {box : Box} {clearance : Reg
     {initial : Model polynomial box} (root : DerivativeBounds clearance initial) (coefficient : Polynomial) where
   /-- The retained coefficient squared-norm ceiling on the original box. -/
   coefficientUpper : Coordinate
-  /-- The coefficient ceiling is the original exact box calculation. -/
-  coefficientUpper_eq : coefficientUpper = Bounds.Box.denseEvalNormBound coefficient box
   /-- The cached cube of the original inverse-value norm ceiling. -/
   inverseCube : Coordinate
-  /-- The cube uses the original retained inverse-value ceiling. -/
-  inverseCube_eq : inverseCube = root.inverseUpper ^ 3
   /-- The cached geometric scale for the coefficient times inverse value times square residual. -/
   linearScale : Coordinate
-  /-- The linear scale retains the original coefficient, inverse and residual ceilings. -/
-  linearScale_eq : linearScale = coefficientUpper * root.inverseUpper * initial.bound
   /-- The cached geometric scale for the cubic square-residual discrepancy. -/
   cubicScale : Coordinate
-  /-- The cubic scale includes the original uniform one-sixteenth residual ceiling. -/
-  cubicScale_eq : cubicScale =
-    2 * (coefficientUpper * inverseCube + (2 * (4 + 1 / 16)) * root.inverseUpper) * initial.bound
+  /-- The defining equalities for the cached ceiling, inverse cube and square-residual scales. -/
+  laws : RemainderBoundsLaws root coefficient coefficientUpper inverseCube linearScale cubicScale
 
 constructive_injectivity RemainderBounds
 
@@ -70,13 +79,34 @@ namespace RemainderBounds
 variable {polynomial coefficient : Polynomial} {box : Box} {clearance : RegionClearance polynomial box}
   {initial : Model polynomial box} {root : DerivativeBounds clearance initial}
 
+/-- The coefficient ceiling is the original exact box calculation. -/
+theorem coefficientUpper_eq (bounds : RemainderBounds root coefficient) :
+    bounds.coefficientUpper = Bounds.Box.denseEvalNormBound coefficient box :=
+  bounds.laws.coefficientUpper_eq
+
+/-- The cube uses the original retained inverse-value ceiling. -/
+theorem inverseCube_eq (bounds : RemainderBounds root coefficient) :
+    bounds.inverseCube = root.inverseUpper ^ 3 :=
+  bounds.laws.inverseCube_eq
+
+/-- The linear scale retains the original coefficient, inverse and residual ceilings. -/
+theorem linearScale_eq (bounds : RemainderBounds root coefficient) :
+    bounds.linearScale = bounds.coefficientUpper * root.inverseUpper * initial.bound :=
+  bounds.laws.linearScale_eq
+
+/-- The cubic scale includes the original uniform one-sixteenth residual ceiling. -/
+theorem cubicScale_eq (bounds : RemainderBounds root coefficient) :
+    bounds.cubicScale =
+      2 * (bounds.coefficientUpper * bounds.inverseCube + (2 * (4 + 1 / 16)) * root.inverseUpper) * initial.bound :=
+  bounds.laws.cubicScale_eq
+
 /-- Compute the coefficient ceiling and both source-derived square-residual scales once. -/
 @[expose] def build (root : DerivativeBounds clearance initial) (coefficient : Polynomial) :
     RemainderBounds root coefficient :=
   let upper := Bounds.Box.denseEvalNormBound coefficient box
   let cube := root.inverseUpper ^ 3
-  ⟨upper, rfl, cube, rfl, upper * root.inverseUpper * initial.bound, rfl,
-    2 * (upper * cube + (2 * (4 + 1 / 16)) * root.inverseUpper) * initial.bound, rfl⟩
+  ⟨upper, cube, upper * root.inverseUpper * initial.bound,
+    2 * (upper * cube + (2 * (4 + 1 / 16)) * root.inverseUpper) * initial.bound, ⟨rfl, rfl, rfl, rfl⟩⟩
 
 /-- The retained coefficient ceiling is nonnegative. -/
 theorem coefficientUpper_nonnegative (bounds : RemainderBounds root coefficient) : 0 ≤ bounds.coefficientUpper := by
@@ -162,7 +192,7 @@ theorem cubic_bound (bounds : RemainderBounds root coefficient) (stage : Nat) {p
     rewrite [← model.residual_eq] at bound
     exact bound
   have residualSmall : normSq (model.residual.eval point) ≤ (1 / 16 : Coordinate) :=
-    (model.residualBound point inside).trans model.bound_small
+    (model.residualBound point inside).trans model.bound_sixteenth
   have factorLe := two_sub_norm_le (model.residual.eval point) residualSmall
   have cubeNorm : normSq (model.value.eval point ^ 3) = normSq (model.value.eval point) ^ 3 := by
     have equation := Power.normSq_pow (model.value.eval point) 3

@@ -5,6 +5,7 @@ public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.
 import Purelib.Data.List.Map
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.OfFn.Basic
+import Purelib.Data.List.Permutation
 
 /-! # Compare the original signed words in the exact subcollars of a hinge phase schedule -/
 

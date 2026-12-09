@@ -2,8 +2,7 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Trace.Physical.Spine
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Append
-public import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Parents.RootChain
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
+import Purelib.Riemann.Paths.PreparedPathPrimitiveCover.Acquisition.Parents.RootChain
 import Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain
@@ -56,35 +55,22 @@ variable {targets : CellEndpoints.Targets original stage}
 
 attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
 
+set_option genInjectivity false in
 /-- Existing centered data, its exact covered parent spine and the same original source-preparation product.
 
 This is only a dependent view of existing owners. The same original Targets
 remain indices; no new allocation, preparation, root or observation is
 introduced by the container.
 -/
-@[expose] def Assembled (start finish : Canonical) :=
-  (geometry : PreparedPathCenteredData (Fibre.frameCurve frame) basis sheet start finish) ×
-  (covered : CoveredParents count geometry.parents) × PreparedParents covered floor targets
+structure Assembled (start finish : Canonical) where
+  /-- The same complete original centered parent list and connected lifted path. -/
+  geometry : PreparedPathCenteredData (Fibre.frameCurve frame) basis sheet start finish
+  /-- The actual appended original covering patches and endpoint containments. -/
+  covered : CoveredParents count geometry.parents
+  /-- The complete appended original source preparations on their unchanged Targets. -/
+  prepared : PreparedParents covered floor targets
 
 namespace Assembled
-
-/-- Read the same complete original centered parent list and connected lifted path. -/
-@[expose] def geometry {start finish : Canonical}
-    (assembled : Assembled (frame := frame) (basis := basis) (count := count) (floor := floor)
-      (sheet := sheet) (targets := targets) start finish) :
-    PreparedPathCenteredData (Fibre.frameCurve frame) basis sheet start finish := assembled.1
-
-/-- Read the actual appended original covering patches and endpoint containments. -/
-@[expose] def covered {start finish : Canonical}
-    (assembled : Assembled (frame := frame) (basis := basis) (count := count) (floor := floor)
-      (sheet := sheet) (targets := targets) start finish) :
-    CoveredParents count assembled.geometry.parents := assembled.2.1
-
-/-- Read the complete appended original source preparations on their unchanged Targets. -/
-@[expose] def prepared {start finish : Canonical}
-    (assembled : Assembled (frame := frame) (basis := basis) (count := count) (floor := floor)
-      (sheet := sheet) (targets := targets) start finish) :
-    PreparedParents assembled.covered floor targets := assembled.2.2
 
 /-- Join the two retained geometry/cover/source products at their identical actual physical endpoint.
 
@@ -363,24 +349,47 @@ open Purelib.Data.List
 
 attribute [local irreducible] Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence.ownerRootName
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation
+open Purelib.Data.Rat
+
+attribute [local irreducible]
+  Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Fraction.square
+  CoherentRoot.StateCache.Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+  Fraction.mul Fraction.add Fraction.sub
+
+set_option genInjectivity false in
 /-- A complete existing physical Segment, its original Parents and its stored source preparation product.
 
-Only existing Sigma/Subtype containers package the original mathematical
-parents. The nominal segment, within witness, source Owner, acquired cache,
-canonical centers, covering patches and complete source product are retained.
-This is a dependent occurrence view, not another producer or root owner.
+This structure retains the nominal segment, within witness, source Owner,
+acquired cache, canonical centers, covering patches and complete source
+product. It is a dependent occurrence view, not another producer or root owner.
 -/
-@[expose] def SegmentSources
+structure SegmentSources
     (width : {start finish : Canonical} → ClearSegment (Paths.polynomial parameter) ambient start finish →
-      AccuracyRequest) :=
-  Σ endpoints : Canonical × Canonical,
-    Σ clear : { segment : ClearSegment (Paths.polynomial parameter) ambient endpoints.1 endpoints.2 //
-        segment.WithinAmbient },
-      Σ owner : Owner ((Paths.polynomial parameter).eval endpoints.1),
-        Σ acquired : Acquisition.Segment (segment := clear.val) (within := clear.property) (owner := owner)
-            (width clear.val),
-          Σ parents : Acquisition.Segment.Parents (curve := Fibre.frameCurve frame) basis sheet count acquired,
-            PreparedParents parents.coveredParents floor targets
+      AccuracyRequest) where
+  /-- The exact physical start and finish of the original selected Segment. -/
+  endpoints : Canonical × Canonical
+  /-- The same nominal original clear Segment, with no endpoint or orientation replacement. -/
+  segment : ClearSegment (Paths.polynomial parameter) ambient endpoints.1 endpoints.2
+  /-- The original selected segment's ambient admission witness. -/
+  within : segment.WithinAmbient
+  /-- The literal original source Owner of this stored acquired Segment. -/
+  owner : Owner ((Paths.polynomial parameter).eval endpoints.1)
+  /-- The whole original paid Segment cache, including subdivision, requests and finish-Owner handoffs. -/
+  acquired : Acquisition.Segment (segment := segment) (within := within) (owner := owner) (width segment)
+  /-- The complete original Parents cache, including actual canonical centers and whole covered factory. -/
+  parents : Acquisition.Segment.Parents (curve := Fibre.frameCurve frame) basis sheet count acquired
+  /-- The same entire original preparation product at the selected physical Segment. -/
+  prepared : PreparedParents parents.coveredParents floor targets
+
+end
 
 namespace SegmentSources
 
@@ -388,27 +397,6 @@ variable {width : {start finish : Canonical} → ClearSegment (Paths.polynomial 
   AccuracyRequest}
 variable (selected : SegmentSources (frame := frame) (basis := basis) (count := count) (floor := floor)
   (sheet := sheet) (targets := targets) width)
-
-/-- Read the exact physical start and finish of the original selected Segment. -/
-@[expose] def endpoints := selected.1
-
-/-- Read the same nominal original clear Segment, with no endpoint or orientation replacement. -/
-@[expose] def segment := selected.2.1.val
-
-/-- Read the original selected segment's ambient admission witness. -/
-theorem within : selected.segment.WithinAmbient := selected.2.1.property
-
-/-- Read the literal original source Owner of this stored acquired Segment. -/
-@[expose] def owner := selected.2.2.1
-
-/-- Read the whole original paid Segment cache, including subdivision, requests and finish-Owner handoffs. -/
-@[expose] def acquired := selected.2.2.2.1
-
-/-- Read the complete original Parents cache, including actual canonical centers and whole covered factory. -/
-@[expose] def parents := selected.2.2.2.2.1
-
-/-- Read the same entire original preparation product at the selected physical Segment. -/
-@[expose] def prepared := selected.2.2.2.2.2
 
 /-- Read one differential's original ordered cell list from the same retained Segment source caches. -/
 @[expose] def cells (channel : Fin 6) :=
@@ -446,7 +434,7 @@ previous finish Owner. No source factory or mathematical comparison runs.
     path
     (fun _point _within _owner _retained _kept index => Fin.elim0 index)
     (fun {start middle _finish} head tail within owner retained kept index =>
-      Fin.cases ⟨(start, middle), ⟨head, within.head⟩, owner, retained.1, kept.1, kept.2.1⟩
+      Fin.cases ⟨(start, middle), head, within.head, owner, retained.1, kept.1, kept.2.1⟩
         (fun next => segmentAt width tail within.tail retained.1.traced.finishOwner retained.2 kept.2.2 next) index)
 termination_by structural path
 
@@ -486,7 +474,7 @@ variable {kept : Sources (frame := frame) (basis := basis) (count := count) (flo
 
 /-- Head lookup preserves the SAME entire acquired Segment/Parents/source tuple. -/
 theorem segmentAt_zero : segmentAt width (.cons head tail) within owner retained kept ⟨0, Nat.zero_lt_succ _⟩ =
-    ⟨(start, middle), ⟨head, within.head⟩, owner, retained.1, kept.1, kept.2.1⟩ := rfl
+    ⟨(start, middle), head, within.head, owner, retained.1, kept.1, kept.2.1⟩ := rfl
 
 /-- Successor lookup follows the SAME original acquisition/source tail at the exact stored finish Owner. -/
 theorem segmentAt_succ

@@ -71,8 +71,68 @@ theorem signedLength (saved : Quadrature) {cell : Cell} (belongs : cell ∈ save
 @[expose] def read (saved : Quadrature) (parameter : Rational) : Rational :=
   Cell.taggedReading saved.cells (kernel parameter)
 
+/-- Pair adjacent rational entries into balanced binary sums. -/
+private def pairAdd : List Rational → List Rational
+  | [] => []
+  | [x] => [x]
+  | x :: y :: rest => (x + y) :: pairAdd rest
+
+/-- One pairwise reduction round preserves the exact rational list sum. -/
+private theorem pairAdd_sum : ∀ xs : List Rational, (pairAdd xs).sum = xs.sum
+  | [] => rfl
+  | [_] => rfl
+  | x :: y :: rest => by
+      change (x + y) + (pairAdd rest).sum = x + (y + rest.sum)
+      rw [pairAdd_sum rest]
+      ring1
+
+/-- Structurally fuel-bounded pairwise rational summation (logarithmic arithmetic depth). -/
+private def sumPairwiseFuel : Nat → List Rational → Rational
+  | 0, xs => xs.sum
+  | _ + 1, [] => 0
+  | _ + 1, [x] => x
+  | fuel + 1, a :: b :: rest => sumPairwiseFuel fuel (pairAdd (a :: b :: rest))
+
+/-- Pairwise summation agrees identically with `List.sum`. -/
+private theorem sumPairwiseFuel_eq : ∀ (fuel : Nat) (xs : List Rational),
+    sumPairwiseFuel fuel xs = xs.sum
+  | 0, _ => rfl
+  | _ + 1, [] => rfl
+  | _ + 1, [x] => by change x = x + 0; ring1
+  | fuel + 1, a :: b :: rest =>
+      (sumPairwiseFuel_eq fuel (pairAdd (a :: b :: rest))).trans (pairAdd_sum (a :: b :: rest))
+
+/-- Read the quarter period using factored dyadic width and balanced pairwise summation. -/
+def readFast (saved : Quadrature) (parameter : Rational) : Rational :=
+  let terms := saved.cells.map fun cell => kernel parameter cell.start
+  (1 / 2 : Rational) ^ saved.depth * sumPairwiseFuel (saved.depth + 1) terms
+
+/-- Factored pairwise reading agrees identically with `read`. -/
+theorem readFast_eq (saved : Quadrature) (parameter : Rational) :
+    saved.readFast parameter = saved.read parameter := by
+  unfold readFast read Cell.taggedReading
+  dsimp only
+  rw [sumPairwiseFuel_eq, Fraction.Field.mul_comm, ← sum_mul_right]
+  apply sum_congr
+  intro cell member
+  rw [saved.signedLength member, Fraction.Field.mul_comm]
+
 /-- Read the density numerator by multiplying the saved quarter sum by its parameter. -/
 @[expose] def density (saved : Quadrature) (parameter : Rational) : Rational := parameter * saved.read parameter
+
+/-- Read the density numerator using factored dyadic width and balanced pairwise summation. -/
+def densityFast (saved : Quadrature) (parameter : Rational) : Rational :=
+  let terms := saved.cells.map fun cell => kernel parameter cell.start
+  (parameter * (1 / 2 : Rational) ^ saved.depth) * sumPairwiseFuel (saved.depth + 1) terms
+
+/-- Fast density evaluation agrees identically with `density`. -/
+theorem densityFast_eq (saved : Quadrature) (parameter : Rational) :
+    saved.densityFast parameter = saved.density parameter := by
+  unfold densityFast density
+  rw [← saved.readFast_eq parameter]
+  unfold readFast
+  dsimp only
+  ring1
 
 /-- The same density observation reads the weighted kernel on the original tags. -/
 theorem density_eq_tagged (saved : Quadrature) (parameter : Rational) :

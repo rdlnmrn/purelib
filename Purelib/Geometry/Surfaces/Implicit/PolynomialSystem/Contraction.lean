@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.PolynomialSystem.Secants
-public import Purelib.Data.Fin.Check
+import Purelib.Data.Fin.Check
 import Purelib.Data.Fin.Cases
 import Purelib.Data.Rat.Interval.Arithmetic.Width
 import Purelib.Data.Rat.Fraction.Order.Arithmetic

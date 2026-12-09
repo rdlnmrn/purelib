@@ -10,7 +10,7 @@ import Purelib.Approximation.Rational.Request.Sixth
 public import Purelib.Curves.Legendre.Acquisition.Automatic.Basic
 import Purelib.Data.Rat.Fraction
 
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Init.Core
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -71,7 +71,7 @@ abbrev State := Automatic.Basic.State
 /-- The cached prepared fractional output for the retained braid word. -/
 abbrev Ready := Automatic.Basic.Ready
 
-open Purelib.Riemann.Integration.LegendreModularMonodromy
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 
 /-- Both branches retain the actual cached requested-target inspection. -/
 def Report (tau : CoherentNamed) (word : Word) (start

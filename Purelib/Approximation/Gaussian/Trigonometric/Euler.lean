@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Approximation.Gaussian.Equivalence
-public import Purelib.Approximation.Gaussian.Exponential.Progressive.Range.Coherent
+import Purelib.Approximation.Gaussian.Exponential.Progressive.Range.Coherent
 public import Purelib.Approximation.Gaussian.Name.Basic
 public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 public import Purelib.Approximation.Gaussian.Pi.Integral

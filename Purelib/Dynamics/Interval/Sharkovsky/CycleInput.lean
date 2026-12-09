@@ -14,6 +14,7 @@ import Purelib.Polynomial.Dense.Rational.Map.Gaussian.Degree
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner.AlgebraicInput.RealSign
 
 /-!
 # Arbitrary minimal `m`-cycle inputs, sorted Markov partitions, and minimal orbits
@@ -206,7 +207,7 @@ def ofPeriodicOrbit {input : Input} {n : Nat} {pos : 0 < n}
     have hRet := orb.returns
     rw [hRead, h0] at hRet
     exact hRet
-  distinctFromBase k kPos kLt := (orb.earlierSeparation k kPos kLt).distinct
+  distinctFromBase k kPos kLt := (orb.certificates.earlierSeparation k kPos kLt).distinct
 
 end MinimalOrbit
 
@@ -392,14 +393,14 @@ theorem ofStart_polynomial (polynomial : CoefficientPolynomial) (m : Nat) (pos :
 def ofThreeCycle (input : Input) : CycleInput 3 where
   pos := by decide
   polynomial := input.polynomial
-  points i := Sidecar.threeChannels input.first input.second input.third i
+  points i := Sidecar.threeChannels input.first.channel input.second.channel input.third.channel i
   owners i := input.ownerAt i
   firstReal := input.firstReal
   step i := by
     match i with
-    | ⟨0, _⟩ => exact input.firstStep
-    | ⟨1, _⟩ => exact input.secondStep
-    | ⟨2, _⟩ => exact input.thirdStep
+    | ⟨0, _⟩ => exact input.steps.firstToSecond
+    | ⟨1, _⟩ => exact input.steps.secondToThird
+    | ⟨2, _⟩ => exact input.steps.thirdToFirst
   distinctFromFirst i iPos := by
     match i with
     | ⟨0, _⟩ => exact False.elim (Nat.lt_irrefl 0 iPos)
@@ -634,6 +635,30 @@ private theorem strictlySorted_injective {m : Nat} (input : CycleInput m)
     · exact Fin.ext (by omega0)
 
 set_option genInjectivity false in
+/-- Bijection, vertex-correspondence, cyclic-order and Markov-adjacency laws for a sorted cycle. -/
+structure SortedCycleLaws {m : Nat} (hm : 2 ≤ m) (input : CycleInput m)
+    (partition : OrderedPartition (m - 1)) (sorted rankOf : Fin m → Fin m)
+    (perm : Fin ((m - 1) + 1) → Fin ((m - 1) + 1))
+    (graph : MarkovGraph input.polynomial partition) : Prop where
+  /-- Left inverse identity `rankOf (sorted r) = r`. -/
+  rankOf_sorted : (r : Fin m) → rankOf (sorted r) = r
+  /-- Right inverse identity `sorted (rankOf i) = i`. -/
+  sorted_rankOf : (i : Fin m) → sorted (rankOf i) = i
+  /-- Exact vertex correspondence between `partition.points` and `input.points ∘ sorted`. -/
+  points_eq : (r : Fin ((m - 1) + 1)) →
+    partition.points r = input.points (sorted ⟨r.val, by omega0⟩)
+  /-- `perm` has no fixed points or proper subcycles: `perm^[k] r ≠ r` for `0 < k < m`. -/
+  perm_iterate_ne : (r : Fin ((m - 1) + 1)) → (k : Nat) → 0 < k → k < m →
+    iterateMap perm k r ≠ r
+  /-- `perm^[m] r = r` for every rank `r`. -/
+  perm_iterate_m : (r : Fin ((m - 1) + 1)) → iterateMap perm m r = r
+  /-- Exact adjacency formula for `graph`. -/
+  graph_adj : (src dst : Fin (m - 1)) →
+    graph.adj src dst =
+      decide (((perm src.castSucc).val ≤ dst.val ∧ dst.val + 1 ≤ (perm src.succ).val) ∨
+              ((perm src.succ).val ≤ dst.val ∧ dst.val + 1 ≤ (perm src.castSucc).val))
+
+set_option genInjectivity false in
 /-- Sorted real partition, cyclic permutation `perm : Fin m → Fin m`, and canonical
 Markov covering graph induced by a minimal `m`-cycle (`m ≥ 2`). -/
 structure SortedCycle {m : Nat} (hm : 2 ≤ m) (input : CycleInput m) : Type 2 where
@@ -643,31 +668,16 @@ structure SortedCycle {m : Nat} (hm : 2 ≤ m) (input : CycleInput m) : Type 2 w
   sorted : Fin m → Fin m
   /-- Inverse bijection mapping original cycle index `i : Fin m` to sorted rank `rankOf i : Fin m`. -/
   rankOf : Fin m → Fin m
-  /-- Left inverse identity `rankOf (sorted r) = r`. -/
-  rankOf_sorted : (r : Fin m) → rankOf (sorted r) = r
-  /-- Right inverse identity `sorted (rankOf i) = i`. -/
-  sorted_rankOf : (i : Fin m) → sorted (rankOf i) = i
-  /-- Exact vertex correspondence between `partition.points` and `input.points ∘ sorted`. -/
-  points_eq : (r : Fin ((m - 1) + 1)) →
-    partition.points r = input.points (sorted ⟨r.val, by omega0⟩)
   /-- The cyclic permutation induced on sorted vertex ranks `Fin ((m - 1) + 1)`. -/
   perm : Fin ((m - 1) + 1) → Fin ((m - 1) + 1)
   /-- Exact vertex image equivalence `P(p_r) ≃ p_{perm r}`. -/
   perm_image : (r : Fin ((m - 1) + 1)) →
     NamedEquivalent (output input.polynomial (partition.points r)).name
       (partition.points (perm r)).name
-  /-- `perm` has no fixed points or proper subcycles: `perm^[k] r ≠ r` for `0 < k < m`. -/
-  perm_iterate_ne : (r : Fin ((m - 1) + 1)) → (k : Nat) → 0 < k → k < m →
-    iterateMap perm k r ≠ r
-  /-- `perm^[m] r = r` for every rank `r`. -/
-  perm_iterate_m : (r : Fin ((m - 1) + 1)) → iterateMap perm m r = r
   /-- Canonical Markov covering graph built from `perm_image`. -/
   graph : MarkovGraph input.polynomial partition
-  /-- Exact adjacency formula for `graph`. -/
-  graph_adj : (src dst : Fin (m - 1)) →
-    graph.adj src dst =
-      decide (((perm src.castSucc).val ≤ dst.val ∧ dst.val + 1 ≤ (perm src.succ).val) ∨
-              ((perm src.succ).val ≤ dst.val ∧ dst.val + 1 ≤ (perm src.castSucc).val))
+  /-- Bijection, vertex-correspondence, cyclic-order and Markov-adjacency laws for this sorted cycle. -/
+  laws : SortedCycleLaws hm input partition sorted rankOf perm graph
 
 constructive_injectivity SortedCycle
 
@@ -765,17 +775,54 @@ def sortCycle {m : Nat} (hm : 2 ≤ m) (input : CycleInput m) : SortedCycle hm i
     { partition := partition
       sorted := sorted
       rankOf := rankOf
-      rankOf_sorted := hRankOfSorted
-      sorted_rankOf := hSortedRankOf
-      points_eq := fun _ => rfl
       perm := perm
       perm_image := hPermImage
-      perm_iterate_ne := hPermNe
-      perm_iterate_m := hPermM
       graph := graph
-      graph_adj := fun src dst => MarkovGraph.ofVertexImages_adj input.polynomial partition perm hPermImage src dst }
+      laws :=
+        { rankOf_sorted := hRankOfSorted
+          sorted_rankOf := hSortedRankOf
+          points_eq := fun _ => rfl
+          perm_iterate_ne := hPermNe
+          perm_iterate_m := hPermM
+          graph_adj := fun src dst =>
+            MarkovGraph.ofVertexImages_adj input.polynomial partition perm hPermImage src dst } }
 
 namespace SortedCycle
+
+/-- Left inverse identity `rankOf (sorted r) = r`. -/
+theorem rankOf_sorted {m : Nat} {hm : 2 ≤ m} {input : CycleInput m} (sc : SortedCycle hm input)
+    (r : Fin m) : sc.rankOf (sc.sorted r) = r :=
+  sc.laws.rankOf_sorted r
+
+/-- Right inverse identity `sorted (rankOf i) = i`. -/
+theorem sorted_rankOf {m : Nat} {hm : 2 ≤ m} {input : CycleInput m} (sc : SortedCycle hm input)
+    (i : Fin m) : sc.sorted (sc.rankOf i) = i :=
+  sc.laws.sorted_rankOf i
+
+/-- Exact vertex correspondence between `partition.points` and `input.points ∘ sorted`. -/
+theorem points_eq {m : Nat} {hm : 2 ≤ m} {input : CycleInput m} (sc : SortedCycle hm input)
+    (r : Fin ((m - 1) + 1)) :
+    sc.partition.points r = input.points (sc.sorted ⟨r.val, by omega0⟩) :=
+  sc.laws.points_eq r
+
+/-- `perm` has no fixed points or proper subcycles: `perm^[k] r ≠ r` for `0 < k < m`. -/
+theorem perm_iterate_ne {m : Nat} {hm : 2 ≤ m} {input : CycleInput m} (sc : SortedCycle hm input)
+    (r : Fin ((m - 1) + 1)) (k : Nat) (kPos : 0 < k) (kLt : k < m) :
+    iterateMap sc.perm k r ≠ r :=
+  sc.laws.perm_iterate_ne r k kPos kLt
+
+/-- `perm^[m] r = r` for every rank `r`. -/
+theorem perm_iterate_m {m : Nat} {hm : 2 ≤ m} {input : CycleInput m} (sc : SortedCycle hm input)
+    (r : Fin ((m - 1) + 1)) : iterateMap sc.perm m r = r :=
+  sc.laws.perm_iterate_m r
+
+/-- Exact adjacency formula for `graph`. -/
+theorem graph_adj {m : Nat} {hm : 2 ≤ m} {input : CycleInput m} (sc : SortedCycle hm input)
+    (src dst : Fin (m - 1)) :
+    sc.graph.adj src dst =
+      decide (((sc.perm src.castSucc).val ≤ dst.val ∧ dst.val + 1 ≤ (sc.perm src.succ).val) ∨
+              ((sc.perm src.succ).val ≤ dst.val ∧ dst.val + 1 ≤ (sc.perm src.castSucc).val)) :=
+  sc.laws.graph_adj src dst
 
 /-- Helper for rewriting step count in `iterateMap` without dependent motive issues. -/
 private theorem iterateMap_step_eq {α : Type} (f : α → α) {a b : Nat} (h : a = b) (x : α) :
@@ -985,9 +1032,9 @@ private def strict_affine_pos {a : Rational} (ha : 0 < a) (b : Rational)
     (aSrc.mul srcY) bSrc mulY bEq
   have hStrict : Strict (CoherentNamed.ofApproximation affX.toApproximation)
       (CoherentNamed.ofApproximation affY.toApproximation) :=
-    { firstState := d.firstFloor
+    { firstState := d.firstSide.floor
       firstPersists := fun ⟨k, _, heq⟩ => ⟨k, Nat.zero_le k, heq⟩
-      secondState := d.secondFloor
+      secondState := d.secondSide.floor
       secondPersists := fun ⟨k, _, heq⟩ => ⟨k, Nat.zero_le k, heq⟩
       gap := a * (hOrd.gap / 2)
       positive := mul_pos_direct ha (div_pos_direct hOrd.positive (by decide))
@@ -1034,9 +1081,9 @@ private def strict_affine_neg {a : Rational} (hNegPos : 0 < -a) (b : Rational)
     (aSrc.mul srcY) bSrc mulY bEq
   have hStrict : Strict (CoherentNamed.ofApproximation affY.toApproximation)
       (CoherentNamed.ofApproximation affX.toApproximation) :=
-    { firstState := d.secondFloor
+    { firstState := d.secondSide.floor
       firstPersists := fun ⟨k, _, heq⟩ => ⟨k, Nat.zero_le k, heq⟩
-      secondState := d.firstFloor
+      secondState := d.firstSide.floor
       secondPersists := fun ⟨k, _, heq⟩ => ⟨k, Nat.zero_le k, heq⟩
       gap := (-a) * (hOrd.gap / 2)
       positive := mul_pos_direct hNegPos (div_pos_direct hOrd.positive (by decide))

@@ -7,7 +7,7 @@ import Purelib.Geometry.Triangles.Metric.Lifted
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Turning.Composition
 public import Purelib.Geometry.Triangles.Metric.Sector.Observation
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Parameter
-public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Turning.Parameter
+import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Turning.Parameter
 import Purelib.Geometry.Triangles.Metric.Sector
 import Purelib.Geometry.Rational.Plane.Turn.Lifted.Parameter
 import Purelib.RationalFunctions.Curve.Canonical.Line.Parameter
@@ -76,7 +76,6 @@ open Purelib.Algebra.Quadratic (Pair)
 open Purelib.Geometry.Plane.Point.Vector (transform opposite)
 open Purelib.Polynomial.Dense.Rational.Pair.Path.Basic (PolynomialEdge)
 open Purelib.Integration
-open Purelib.Approximation.Gaussian.Name.Coherent.Exact
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence (coherentAdd_respects)
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product
 open Purelib.Approximation.Gaussian.Arithmetic

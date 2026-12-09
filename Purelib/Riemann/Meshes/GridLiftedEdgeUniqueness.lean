@@ -70,8 +70,8 @@ theorem regulars_pairwise : ∀ {cells : List (Cell curve.polynomial
   | _, .nil, _ => .nil
   | _, .regular head tail, separated =>
       .cons (fun other member => (List.pairwise_cons.mp separated).1 other.cell (tail.regular_member member))
-        (tail.regulars_pairwise (List.pairwise_cons.mp separated).2)
-  | _, .hole _ tail, separated => tail.regulars_pairwise (List.pairwise_cons.mp separated).2
+        (regulars_pairwise tail (List.pairwise_cons.mp separated).2)
+  | _, .hole _ tail, separated => regulars_pairwise tail (List.pairwise_cons.mp separated).2
 
 end PuncturedGridFaces.FaceSplit
 
@@ -85,7 +85,7 @@ those exact regular-face occurrences. -/
 theorem regulars_pairwise (faces : PuncturedFaces bank) :
     faces.regulars.Pairwise (fun first second => first.cell.box.InteriorSeparated second.cell.box) := by
   rw [faces.regulars_eq]
-  exact faces.split.regulars_pairwise (Geometry.Grid.ClearGridCoverage.cells_pairwise bank.grid)
+  exact FaceSplit.regulars_pairwise faces.split (Polynomial.Geometry.Grid.ClearGridCoverage.cells_pairwise bank.grid)
 
 end PuncturedGridFaces.PuncturedFaces
 

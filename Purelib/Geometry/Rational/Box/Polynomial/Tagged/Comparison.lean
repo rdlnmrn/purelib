@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Uniform
-public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Program
+import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Program
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Integration.CertifiedProgram.Process
 

@@ -1,8 +1,7 @@
 module
 
-public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterCircuit.InputsMesh
-public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterPayment.Physical
-public import Purelib.Curves.Legendre.Paths.Frame
+public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterCircuit.Inputs
+import Purelib.Curves.Legendre.Paths.Frame
 import Purelib.Curves.Legendre.Paths.Owners
 import Purelib.RootIsolation.Track.Accelerated
 import Purelib.Data.Fin.Cases

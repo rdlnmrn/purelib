@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Plane.Metric.Connection.Scaled
 public import Purelib.Geometry.Plane.Metric.Curvature.Values
-public import Purelib.Geometry.Rational.Box.Polynomial.Rational.Pullback
+import Purelib.Geometry.Rational.Box.Polynomial.Rational.Pullback
 public import Purelib.Geometry.Rational.Box.Polynomial.Rational.Source.Curve
 import Purelib.RationalFunctions.Multivariate.Identity
 

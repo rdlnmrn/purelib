@@ -229,7 +229,7 @@ theorem accurate
     have sourceSmall : tail.sourceRadius ≤ query.radius := by
       rw [tail.source_eq, acquired.index_eq row]
       exact (PairedFragmentValues.source_radius_lt
-        (acquired.prepared.get row).localRequest.neighborhood.base.model.bound_small radiusPositive
+        (acquired.prepared.get row).localRequest.neighborhood.base.model.bound_sixteenth radiusPositive
         ((query.source_eq.symm.trans_le sourcePaid).trans (Nat.le_add_left index 2))).le
     exact (tail.accurate faceIndex faceLater).trans (tail.ceiling_le_uniform radiusPositive.le sourceSmall)
   have summed := Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct

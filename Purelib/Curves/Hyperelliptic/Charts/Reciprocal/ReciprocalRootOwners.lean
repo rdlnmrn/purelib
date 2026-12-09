@@ -20,7 +20,7 @@ import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Division.Equivalence
-import Purelib.Algebra.Ring.Multiplication
+public import Purelib.Algebra.Ring.Multiplication
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field

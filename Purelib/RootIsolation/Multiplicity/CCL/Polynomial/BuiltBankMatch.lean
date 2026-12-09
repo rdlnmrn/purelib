@@ -1,10 +1,12 @@
 module
 
-public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.ObservationCorrespondence
-public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.SelectedLinear
+public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Admission
+public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Index
+import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.ObservationCorrespondence
+import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.SelectedLinear
 public import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.SelectedHigher
-public import Purelib.RootIsolation.Multiplicity.Observation.CCL.Transport
-public import Purelib.RootIsolation.Multiplicity.Side.CCL.Transport
+import Purelib.RootIsolation.Multiplicity.Observation.CCL.Transport
+import Purelib.RootIsolation.Multiplicity.Side.CCL.Transport
 
 /-!
 # Matching a residual selection to a built positive root bank

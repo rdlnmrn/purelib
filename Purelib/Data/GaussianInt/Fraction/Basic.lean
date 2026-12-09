@@ -12,7 +12,7 @@ import Purelib.Data.GaussianInt.Basic
 public import Purelib.Data.GaussianInt.Embedding
 import Purelib.Data.Rat.Fraction.Basic
 import Purelib.Data.Rat.SignedFraction.Arithmetic
-public import Purelib.Data.Rat.SignedFraction.Normalization
+import Purelib.Data.Rat.SignedFraction.Normalization
 meta import Purelib.Elab.Deriving.Repr
 
 import Purelib.Data.GaussianInt.Norm.Basic

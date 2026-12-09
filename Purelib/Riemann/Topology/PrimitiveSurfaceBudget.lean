@@ -128,51 +128,59 @@ def build (coefficientScale diameter target : Fraction.Rational)
 
 end PrimitiveSurfaceBudget.SurfaceTolerance
 
-namespace PrimitiveSurfaceBudget.TriangleProductBudget
+section
 
-open Purelib.Data.Rat in
-open Purelib.Riemann.Readings in
-/-- Construct the two equal cross budgets and mixed budget from one original uniform tolerance and distance.
+open Purelib.Approximation.Rational
+open Purelib.Data.Rat
+open Purelib.Riemann.Readings
 
-Nonnegative coefficient and distance bounds and a tolerance between zero and one certify the exact two affine and two
-increment-error scales. -/
-def uniform (coefficient epsilon distance : Fraction.Rational) (coefficientNonnegative : 0 ≤ coefficient)
-    (epsilonNonnegative : 0 ≤ epsilon) (epsilonLe : epsilon ≤ 1) (distanceNonnegative : 0 ≤ distance) :
-    TriangleProductBudget (coefficient * distance) (coefficient * distance)
-      (2 * epsilon ^ 2 * distance) (2 * epsilon ^ 2 * distance) where
-  first := epsilon * distance * (coefficient + 1)
-  second := epsilon * distance * (coefficient + 1)
-  mixed := epsilon * distance
-  first_nonnegative := Arithmetic.mul_nonneg_direct
-    (Arithmetic.mul_nonneg_direct epsilonNonnegative distanceNonnegative) (add_nonneg
-      coefficientNonnegative (by decide))
-  second_nonnegative := Arithmetic.mul_nonneg_direct
-    (Arithmetic.mul_nonneg_direct epsilonNonnegative distanceNonnegative) (add_nonneg
-      coefficientNonnegative (by decide))
-  mixed_nonnegative := Arithmetic.mul_nonneg_direct epsilonNonnegative distanceNonnegative
-  first_bound := TriangleProductBudget.uniform_cross coefficientNonnegative
-  second_bound := by
-    rw [Fraction.Field.mul_comm (coefficient * distance)]
-    exact TriangleProductBudget.uniform_cross coefficientNonnegative
-  mixed_bound := by
-    have squareLe : epsilon ^ 2 ≤ 1 := by
-      simpa only [one_pow] using Arithmetic.pow_le_pow_direct epsilonNonnegative epsilonLe 2
-    have fourthLe : epsilon ^ 2 * epsilon ^ 2 ≤ epsilon ^ 2 := by
-      simpa only [Fraction.Field.mul_one_direct] using
-        Arithmetic.mul_le_mul_of_nonneg_left_direct squareLe (Arithmetic.sq_nonneg_direct
-          epsilon)
-    apply (Field.div_le_iff_pos (by decide)).mpr
-    calc
-      _ = (epsilon ^ 2 * epsilon ^ 2) * (4 * distance ^ 2) := by ring1
-      _ ≤ epsilon ^ 2 * (4 * distance ^ 2) := Arithmetic.mul_le_mul_of_nonneg_right_direct fourthLe
-        (Arithmetic.mul_nonneg_direct (by decide) (Arithmetic.sq_nonneg_direct distance))
-      _ = _ := by ring1
+set_option genInjectivity false in
+/-- Retained geometric subdivision depth, leaf diameter, triangle product budgets and face budget. -/
+structure PrimitiveSurfaceFaceData (coefficientScale epsilon : Fraction.Rational) where
+  /-- The retained geometric subdivision depth. -/
+  depth : Nat
+  /-- The cached original diameter after its geometric quarter refinement. -/
+  leafDiameter : Fraction.Rational
+  /-- The uniform product budgets indexed by the exact original coefficient, tolerance and leaf diameter. -/
+  products : TriangleProductBudget (coefficientScale * leafDiameter) (coefficientScale * leafDiameter)
+    (2 * epsilon ^ 2 * leafDiameter) (2 * epsilon ^ 2 * leafDiameter)
+  /-- The cached sum of the original uniform face product budgets. -/
+  faceBudget : Fraction.Rational
 
-end PrimitiveSurfaceBudget.TriangleProductBudget
+set_option genInjectivity false in
+/-- Positivity, preflight-scale retention and reading-accuracy laws for a primitive surface budget. -/
+structure PrimitiveSurfaceBasisLaws {polynomial : Polynomial} {siteCount count : Nat}
+    {patch : ContinuedNeighborhood polynomial siteCount} (preflight : PrimitiveBasisPreflight patch count)
+    (diameter target : Fraction.Rational)
+    (tolerance : _root_.Purelib.Riemann.Topology.PrimitiveSurfaceBudget.SurfaceTolerance
+      preflight.coefficientScale diameter target)
+    (index : Nat) (basis : PrimitiveBasis patch index count) : Prop where
+  /-- The original squared-diameter allowance is nonnegative. -/
+  diameter_nonnegative : 0 ≤ diameter
+  /-- The requested original surface target is strictly positive. -/
+  target_positive : 0 < target
+  /-- The basis retains the exact original preflight coefficient scale. -/
+  coefficientScale_eq : basis.coefficientScale = preflight.coefficientScale
+  /-- The basis retains the exact original preflight reading scale. -/
+  readingScale_eq : basis.readingScale = preflight.readingScale
+  /-- The basis retains the exact original preflight Taylor scale. -/
+  taylorScale_eq : basis.taylorScale = preflight.taylorScale
+  /-- The retained reading allowance is at most the exact tolerance squared. -/
+  reading_small : quarterRadius basis.readingScale index ≤ tolerance.epsilon ^ 2
 
-open Purelib.Approximation.Rational in
-open Purelib.Data.Rat in
-open Purelib.Riemann.Readings in
+set_option genInjectivity false in
+/-- Leaf-diameter, Taylor-accuracy and uniform face-budget payment laws for a primitive surface budget. -/
+structure PrimitiveSurfaceFaceLaws (coefficientScale taylorScale diameter epsilon : Fraction.Rational)
+    (face : PrimitiveSurfaceFaceData coefficientScale epsilon) : Prop where
+  /-- The leaf diameter is exactly the original diameter's quarter radius at the retained depth. -/
+  leafDiameter_eq : face.leafDiameter = quarterRadius diameter face.depth
+  /-- The retained Taylor scale times that exact leaf diameter is at most tolerance squared. -/
+  taylor_small : taylorScale * face.leafDiameter ≤ epsilon ^ 2
+  /-- The face budget is exactly its first, second and mixed retained product sum. -/
+  faceBudget_eq : face.faceBudget = face.products.first + face.products.second + face.products.mixed
+  /-- The original face budget is paid by the retained tolerance, leaf diameter and coefficient factor. -/
+  faceBudget_le : face.faceBudget ≤ epsilon * face.leafDiameter * (2 * coefficientScale + 3)
+
 set_option genInjectivity false in
 /-- A retained primitive basis with paid reading accuracy, subdivision depth and uniform face budgets.
 
@@ -181,43 +189,104 @@ diameter, with certificates paying both errors and the original total surface ta
 structure PrimitiveSurfaceBudget {polynomial : Polynomial} {siteCount count : Nat}
     {patch : ContinuedNeighborhood polynomial siteCount} (preflight : PrimitiveBasisPreflight patch count)
     (diameter target : Fraction.Rational) where
-  /-- The original squared-diameter allowance is nonnegative. -/ diameter_nonnegative : 0 ≤ diameter
-  /-- The requested original surface target is strictly positive. -/ target_positive : 0 < target
-  /-- The retained tolerance indexed by the original preflight coefficient scale, diameter and target. -/ tolerance :
+  /-- The retained tolerance indexed by the original preflight coefficient scale, diameter and target. -/
+  tolerance :
     _root_.Purelib.Riemann.Topology.PrimitiveSurfaceBudget.SurfaceTolerance preflight.coefficientScale diameter target
-  /-- The retained primitive reading refinement index. -/ index : Nat
-  /-- The exact primitive basis at this original patch and retained reading index. -/ basis : PrimitiveBasis patch index
-    count
-  /-- The basis retains the exact original preflight coefficient scale. -/ coefficientScale_eq : basis.coefficientScale
-    = preflight.coefficientScale
-  /-- The basis retains the exact original preflight reading scale. -/ readingScale_eq : basis.readingScale =
-    preflight.readingScale
-  /-- The basis retains the exact original preflight Taylor scale. -/ taylorScale_eq : basis.taylorScale =
-    preflight.taylorScale
-  /-- The retained reading allowance is at most the exact tolerance squared. -/ reading_small :
-    quarterRadius basis.readingScale index ≤ tolerance.epsilon ^ 2
-  /-- The retained geometric subdivision depth. -/ depth : Nat
-  /-- The cached original diameter after its geometric quarter refinement. -/ leafDiameter : Fraction.Rational
-  /-- The leaf diameter is exactly the original diameter's quarter radius at the retained depth. -/ leafDiameter_eq :
-    leafDiameter = quarterRadius diameter depth
-  /-- The retained Taylor scale times that exact leaf diameter is at most tolerance squared. -/ taylor_small :
-    basis.taylorScale * leafDiameter ≤ tolerance.epsilon ^ 2
-  /-- The uniform product budgets indexed by the exact original coefficient, tolerance and leaf diameter. -/ products :
-    TriangleProductBudget (preflight.coefficientScale * leafDiameter)
-    (preflight.coefficientScale * leafDiameter)
-    (2 * tolerance.epsilon ^ 2 * leafDiameter) (2 * tolerance.epsilon ^ 2 * leafDiameter)
-  /-- The cached sum of the original uniform face product budgets. -/ faceBudget : Fraction.Rational
-  /-- The face budget is exactly its first, second and mixed retained product sum. -/ faceBudget_eq : faceBudget =
-    products.first + products.second + products.mixed
-  /-- The original face budget is paid by the retained tolerance, leaf diameter and coefficient factor. -/ faceBudget_le
-    : faceBudget ≤ tolerance.epsilon * leafDiameter * (2 * preflight.coefficientScale + 3)
+  /-- The retained primitive reading refinement index. -/
+  index : Nat
+  /-- The exact primitive basis at this original patch and retained reading index. -/
+  basis : PrimitiveBasis patch index count
+  /-- Retained geometric subdivision depth, leaf diameter, triangle product budgets and face budget. -/
+  face : PrimitiveSurfaceFaceData preflight.coefficientScale tolerance.epsilon
+  /-- Positivity, preflight-scale retention and reading-accuracy laws. -/
+  basisLaws : PrimitiveSurfaceBasisLaws preflight diameter target tolerance index basis
+  /-- Leaf-diameter, Taylor-accuracy and uniform face-budget payment laws. -/
+  faceLaws : PrimitiveSurfaceFaceLaws preflight.coefficientScale basis.taylorScale diameter tolerance.epsilon face
 
 constructive_injectivity PrimitiveSurfaceBudget
+
+end
 
 namespace PrimitiveSurfaceBudget
 
 variable {polynomial : Polynomial} {siteCount count : Nat} {patch : ContinuedNeighborhood polynomial siteCount}
   {preflight : PrimitiveBasisPreflight patch count} {diameter target : Data.Rat.Fraction.Rational}
+
+section
+
+open Purelib.Approximation.Rational
+open Purelib.Data.Rat
+open Purelib.Riemann.Readings
+
+/-- The retained geometric subdivision depth. -/
+abbrev depth (budget : PrimitiveSurfaceBudget preflight diameter target) : Nat :=
+  budget.face.depth
+
+/-- The cached original diameter after its geometric quarter refinement. -/
+abbrev leafDiameter (budget : PrimitiveSurfaceBudget preflight diameter target) : Fraction.Rational :=
+  budget.face.leafDiameter
+
+/-- The uniform product budgets indexed by the exact original coefficient, tolerance and leaf diameter. -/
+abbrev products (budget : PrimitiveSurfaceBudget preflight diameter target) :
+    TriangleProductBudget (preflight.coefficientScale * budget.leafDiameter)
+      (preflight.coefficientScale * budget.leafDiameter)
+      (2 * budget.tolerance.epsilon ^ 2 * budget.leafDiameter)
+      (2 * budget.tolerance.epsilon ^ 2 * budget.leafDiameter) :=
+  budget.face.products
+
+/-- The cached sum of the original uniform face product budgets. -/
+abbrev faceBudget (budget : PrimitiveSurfaceBudget preflight diameter target) : Fraction.Rational :=
+  budget.face.faceBudget
+
+/-- The original squared-diameter allowance is nonnegative. -/
+theorem diameter_nonnegative (budget : PrimitiveSurfaceBudget preflight diameter target) : 0 ≤ diameter :=
+  budget.basisLaws.diameter_nonnegative
+
+/-- The requested original surface target is strictly positive. -/
+theorem target_positive (budget : PrimitiveSurfaceBudget preflight diameter target) : 0 < target :=
+  budget.basisLaws.target_positive
+
+/-- The basis retains the exact original preflight coefficient scale. -/
+theorem coefficientScale_eq (budget : PrimitiveSurfaceBudget preflight diameter target) :
+    budget.basis.coefficientScale = preflight.coefficientScale :=
+  budget.basisLaws.coefficientScale_eq
+
+/-- The basis retains the exact original preflight reading scale. -/
+theorem readingScale_eq (budget : PrimitiveSurfaceBudget preflight diameter target) :
+    budget.basis.readingScale = preflight.readingScale :=
+  budget.basisLaws.readingScale_eq
+
+/-- The basis retains the exact original preflight Taylor scale. -/
+theorem taylorScale_eq (budget : PrimitiveSurfaceBudget preflight diameter target) :
+    budget.basis.taylorScale = preflight.taylorScale :=
+  budget.basisLaws.taylorScale_eq
+
+/-- The retained reading allowance is at most the exact tolerance squared. -/
+theorem reading_small (budget : PrimitiveSurfaceBudget preflight diameter target) :
+    quarterRadius budget.basis.readingScale budget.index ≤ budget.tolerance.epsilon ^ 2 :=
+  budget.basisLaws.reading_small
+
+/-- The leaf diameter is exactly the original diameter's quarter radius at the retained depth. -/
+theorem leafDiameter_eq (budget : PrimitiveSurfaceBudget preflight diameter target) :
+    budget.leafDiameter = quarterRadius diameter budget.depth :=
+  budget.faceLaws.leafDiameter_eq
+
+/-- The retained Taylor scale times that exact leaf diameter is at most tolerance squared. -/
+theorem taylor_small (budget : PrimitiveSurfaceBudget preflight diameter target) :
+    budget.basis.taylorScale * budget.leafDiameter ≤ budget.tolerance.epsilon ^ 2 :=
+  budget.faceLaws.taylor_small
+
+/-- The face budget is exactly its first, second and mixed retained product sum. -/
+theorem faceBudget_eq (budget : PrimitiveSurfaceBudget preflight diameter target) :
+    budget.faceBudget = budget.products.first + budget.products.second + budget.products.mixed :=
+  budget.faceLaws.faceBudget_eq
+
+/-- The original face budget is paid by the retained tolerance, leaf diameter and coefficient factor. -/
+theorem faceBudget_le (budget : PrimitiveSurfaceBudget preflight diameter target) :
+    budget.faceBudget ≤ budget.tolerance.epsilon * budget.leafDiameter * (2 * preflight.coefficientScale + 3) :=
+  budget.faceLaws.faceBudget_le
+
+end
 
 open Purelib.Algebra in
 open Purelib.Approximation.Rational in
@@ -247,28 +316,31 @@ def acquire (preflight : PrimitiveBasisPreflight patch count) (diameter target :
   let products := TriangleProductBudget.uniform preflight.coefficientScale tolerance.epsilon leafDiameter
     preflight.coefficientScale_nonnegative tolerance.positive.le tolerance.le_one (quarterRadius_nonneg
       diameterNonnegative depth)
-  { diameter_nonnegative := diameterNonnegative
-    target_positive := targetPositive
-    tolerance := tolerance
+  { tolerance := tolerance
     index := index
     basis := basis
-    coefficientScale_eq := rfl
-    readingScale_eq := rfl
-    taylorScale_eq := rfl
-    reading_small := (Geometric.Search.firstQuarterBelow_accurate preflight.readingScale
-      preflight.readingScale_nonnegative 0 _ squaredPositive).le
-    depth := depth
-    leafDiameter := leafDiameter
-    leafDiameter_eq := rfl
-    taylor_small := by
-      rw [quarterRadius_mul]
-      exact (Geometric.Search.firstQuarterBelow_accurate _
-        (Arithmetic.mul_nonneg_direct basis.taylorScale_nonnegative diameterNonnegative) 0 _
-          squaredPositive).le
-    products := products
-    faceBudget := products.first + products.second + products.mixed
-    faceBudget_eq := rfl
-    faceBudget_le := by apply le_of_eq; dsimp only [products, TriangleProductBudget.uniform]; ring1 }
+    face :=
+      { depth := depth
+        leafDiameter := leafDiameter
+        products := products
+        faceBudget := products.first + products.second + products.mixed }
+    basisLaws :=
+      { diameter_nonnegative := diameterNonnegative
+        target_positive := targetPositive
+        coefficientScale_eq := rfl
+        readingScale_eq := rfl
+        taylorScale_eq := rfl
+        reading_small := (Geometric.Search.firstQuarterBelow_accurate preflight.readingScale
+          preflight.readingScale_nonnegative 0 _ squaredPositive).le }
+    faceLaws :=
+      { leafDiameter_eq := rfl
+        taylor_small := by
+          rw [quarterRadius_mul]
+          exact (Geometric.Search.firstQuarterBelow_accurate _
+            (Arithmetic.mul_nonneg_direct basis.taylorScale_nonnegative diameterNonnegative) 0 _
+              squaredPositive).le
+        faceBudget_eq := rfl
+        faceBudget_le := by apply le_of_eq; dsimp only [products, TriangleProductBudget.uniform]; ring1 } }
 
 section
 open Purelib.Approximation.Rational
@@ -278,28 +350,27 @@ A later index only decreases the reading allowance; the original preflight scale
 geometric subdivision and product data. -/
 def refineIndex (budget : PrimitiveSurfaceBudget preflight diameter target) (index : Nat)
     (later : budget.index ≤ index) : PrimitiveSurfaceBudget preflight diameter target where
-  diameter_nonnegative := budget.diameter_nonnegative
-  target_positive := budget.target_positive
   tolerance := budget.tolerance
   index := index
   basis := PrimitiveBasis.ofPreflight preflight index
-  coefficientScale_eq := rfl
-  readingScale_eq := rfl
-  taylorScale_eq := rfl
-  reading_small := by
-    rw [PrimitiveBasis.ofPreflight_readingScale, ← budget.readingScale_eq]
-    exact (quarterRadius_antitone budget.basis.readingScale_nonnegative later).trans
-      budget.reading_small
-  depth := budget.depth
-  leafDiameter := budget.leafDiameter
-  leafDiameter_eq := budget.leafDiameter_eq
-  taylor_small := by
-    rw [PrimitiveBasis.ofPreflight_taylorScale, ← budget.taylorScale_eq]
-    exact budget.taylor_small
-  products := budget.products
-  faceBudget := budget.faceBudget
-  faceBudget_eq := budget.faceBudget_eq
-  faceBudget_le := budget.faceBudget_le
+  face := budget.face
+  basisLaws :=
+    { diameter_nonnegative := budget.diameter_nonnegative
+      target_positive := budget.target_positive
+      coefficientScale_eq := rfl
+      readingScale_eq := rfl
+      taylorScale_eq := rfl
+      reading_small := by
+        rw [PrimitiveBasis.ofPreflight_readingScale, ← budget.readingScale_eq]
+        exact (quarterRadius_antitone budget.basis.readingScale_nonnegative later).trans
+          budget.reading_small }
+  faceLaws :=
+    { leafDiameter_eq := budget.leafDiameter_eq
+      taylor_small := by
+        rw [PrimitiveBasis.ofPreflight_taylorScale, ← budget.taylorScale_eq]
+        exact budget.taylor_small
+      faceBudget_eq := budget.faceBudget_eq
+      faceBudget_le := budget.faceBudget_le }
 
 /-- The retained geometric leaf diameter is nonnegative. -/
 theorem leafDiameter_nonnegative (budget : PrimitiveSurfaceBudget preflight diameter target) : 0 ≤ budget.leafDiameter

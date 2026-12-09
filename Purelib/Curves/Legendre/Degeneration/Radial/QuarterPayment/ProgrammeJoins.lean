@@ -50,21 +50,19 @@ variable {base : FramedPuncturedGrid (Fibre.frameCurve frame) branches higher}
 variable {original : LiftedPuncturedGrid base}
 variable (mesh : MeshWord execution sources original)
 
-
 /-- Index both endpoint readings of every original paid crop occurrence. -/
 def ValueZeroPaid.endpointBank (requested : Rational) (positive : 0 < requested)
     (sourceMinimum requestMinimum : Nat)
     (paid : ValueZeroPaid sources mesh requested positive sourceMinimum requestMinimum) :=
-  FaceBank.ValueZeroProgrammePreparation.endpointBank mesh.2.2.1.val.covered paid.2.1.val
+  FaceBank.ValueZeroProgrammePreparation.endpointBank mesh.assembled.val.covered paid.2.1.val
     requested positive sourceMinimum requestMinimum paid.2.2
 
 /-- Construct the original ordered joins on this circuit's retained paid crop requests. -/
 def ValueZeroPaid.closedJoins (requested : Rational) (positive : 0 < requested)
     (sourceMinimum requestMinimum : Nat)
     (paid : ValueZeroPaid sources mesh requested positive sourceMinimum requestMinimum) :=
-  FaceBank.ValueZeroProgrammePreparation.closedJoins mesh.2.2.1.val.covered paid.2.1.val
-    requested positive sourceMinimum requestMinimum paid.2.2 mesh.2.2.1.val.geometry.chain mesh.2.2.2.1.val
-
+  FaceBank.ValueZeroProgrammePreparation.closedJoins mesh.assembled.val.covered paid.2.1.val
+    requested positive sourceMinimum requestMinimum paid.2.2 mesh.assembled.val.geometry.chain mesh.roots.val
 
 end Steps.Acquisition.Quarter.Circuit.Execution.Cache.Sources.MeshWord
 

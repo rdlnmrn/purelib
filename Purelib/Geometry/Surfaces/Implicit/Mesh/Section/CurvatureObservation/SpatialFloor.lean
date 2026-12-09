@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.CurvatureObservation.SpatialRefinement
+public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Curvature
 import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift.TangentFrameBound
 import Purelib.Integration.Partition.Interval.Reading
 import Purelib.Data.Rat.Bounds.Abs

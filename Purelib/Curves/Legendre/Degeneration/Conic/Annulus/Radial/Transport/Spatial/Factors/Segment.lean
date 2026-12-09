@@ -153,19 +153,32 @@ theorem unitPath_point (budgets : Budgets anchor)
     (prepared : FixedRootBoxPath.Preparation.Result path) : Prop :=
   prepared = FixedRootBoxPath.Preparation.Result.build path
 
+set_option genInjectivity false in
 /-- Complete original path data and preparation caches for both factors on one unchanged physical spatial segment.
 
-The sigma and subtype retain both original PathData values and whole factory
+The nominal structure retains both original PathData values and whole factory
 identities. Each preparation belongs to that exact cached path data, including
 its original endpoint owners, accepted advances and internal handoffs.
 -/
-@[expose] def Segment (budgets : Budgets anchor)
+structure Segment (budgets : Budgets anchor)
     (segment : ClearSegment (Paths.polynomial parameter) (sourceBox anchor) start finish)
-    (within : segment.WithinAmbient) :=
-  Σ normal : { path : NormalPath budgets // NormalCache budgets segment within path },
-    Σ unit : { path : UnitPath budgets // UnitCache budgets segment within path },
-      { retained : FixedRootBoxPath.Preparation.Result normal.val × FixedRootBoxPath.Preparation.Result unit.val //
-          PreparationCache normal.val retained.1 ∧ PreparationCache unit.val retained.2 }
+    (within : segment.WithinAmbient) where
+  /-- The entire original normalized path-data cache without rebuilding its physical point function or budget. -/
+  normal : NormalPath budgets
+  /-- The normalized path cache retains its entire original factory on the identical physical segment. -/
+  normalCache : NormalCache budgets segment within normal
+  /-- The entire original cofactor path-data cache on the identical original reference owner and budget. -/
+  unit : UnitPath budgets
+  /-- The cofactor path cache retains its entire original factory on that same physical segment. -/
+  unitCache : UnitCache budgets segment within unit
+  /-- The complete original normalized preparation, including its endpoint caches and genuine accepted moves. -/
+  preparedNormal : FixedRootBoxPath.Preparation.Result normal
+  /-- The normalized preparation retains the whole original factory on its identical cached normalized path. -/
+  preparedNormalCache : PreparationCache normal preparedNormal
+  /-- The complete original cofactor preparation on its unchanged cached actual physical path. -/
+  preparedUnit : FixedRootBoxPath.Preparation.Result unit
+  /-- The cofactor preparation retains the whole original factory on its identical cached cofactor path. -/
+  preparedUnitCache : PreparationCache unit preparedUnit
 
 namespace Segment
 
@@ -179,7 +192,7 @@ namespace Segment
     (preparedNormal_eq : PreparationCache normal preparedNormal)
     (preparedUnit : FixedRootBoxPath.Preparation.Result unit)
     (preparedUnit_eq : PreparationCache unit preparedUnit) : Segment budgets segment within :=
-  ⟨⟨normal, normal_eq⟩, ⟨⟨unit, unit_eq⟩, ⟨⟨preparedNormal, preparedUnit⟩, preparedNormal_eq, preparedUnit_eq⟩⟩⟩
+  ⟨normal, normal_eq, unit, unit_eq, preparedNormal, preparedNormal_eq, preparedUnit, preparedUnit_eq⟩
 
 /-- Prepare both actual factor paths once on the identical retained spatial segment and cached original budgets. -/
 def build (budgets : Budgets anchor)
@@ -197,44 +210,30 @@ variable {budgets : Budgets anchor}
 variable {segment : ClearSegment (Paths.polynomial parameter) (sourceBox anchor) start finish}
 variable {within : segment.WithinAmbient}
 
-/-- Read the entire original normalized path-data cache without rebuilding its physical point function or budget. -/
-@[expose] def normal (completed : Segment budgets segment within) : NormalPath budgets := completed.1.val
-
-/-- Read the entire original cofactor path-data cache on the identical original reference owner and budget. -/
-@[expose] def unit (completed : Segment budgets segment within) : UnitPath budgets := completed.2.1.val
-
-/-- Read the complete original normalized preparation, including its endpoint caches and genuine accepted moves. -/
-@[expose] def preparedNormal (completed : Segment budgets segment within) :
-    FixedRootBoxPath.Preparation.Result completed.normal := completed.2.2.val.1
-
-/-- Read the complete original cofactor preparation on its unchanged cached actual physical path. -/
-@[expose] def preparedUnit (completed : Segment budgets segment within) :
-    FixedRootBoxPath.Preparation.Result completed.unit := completed.2.2.val.2
-
 /-- The normalized path is the completed original factory on the identical retained physical segment. -/
 theorem normal_eq (completed : Segment budgets segment within) :
     completed.normal = normalPath budgets segment within := by
-  have retained := completed.1.property
+  have retained := completed.normalCache
   unfold NormalCache at retained
   exact retained
 
 /-- The cofactor path is the completed original factory on the same retained physical segment. -/
 theorem unit_eq (completed : Segment budgets segment within) : completed.unit = unitPath budgets segment within := by
-  have retained := completed.2.1.property
+  have retained := completed.unitCache
   unfold UnitCache at retained
   exact retained
 
 /-- The normalized preparation retains the whole original factory on its identical cached normalized path. -/
 theorem preparedNormal_eq (completed : Segment budgets segment within) :
     completed.preparedNormal = FixedRootBoxPath.Preparation.Result.build completed.normal := by
-  have retained := completed.2.2.property.1
+  have retained := completed.preparedNormalCache
   unfold PreparationCache at retained
   exact retained
 
 /-- The cofactor preparation retains the whole original factory on its identical cached cofactor path. -/
 theorem preparedUnit_eq (completed : Segment budgets segment within) :
     completed.preparedUnit = FixedRootBoxPath.Preparation.Result.build completed.unit := by
-  have retained := completed.2.2.property.2
+  have retained := completed.preparedUnitCache
   unfold PreparationCache at retained
   exact retained
 

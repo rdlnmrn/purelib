@@ -129,10 +129,11 @@ theorem uniformParentTags_grid_reading (depth : Nat) (source : Canonical → Rat
       source ((uniformParentTags depth source).tag index.1.val index.2.val))).sum =
       (Mesh.uniform Box.unit depth).reading source := by
   let n := 2 ^ depth
+  have positive : 0 < n := Nat.pow_pos (by decide)
   let contribution : Grid.Index n → Rational := fun index =>
     Grid.area n * source ((uniformParentTags depth source).tag index.1.val index.2.val)
   let selected : Fin (n * n) → Rational := fun index =>
-    (Mesh.gridSample Box.unit depth (Code.left index) (Code.right index) source).weighted
+    (Mesh.gridSample Box.unit depth (Code.first positive index) (Code.second positive index) source).weighted
   have point (index : Grid.Index n) : contribution index =
       (Mesh.gridSample Box.unit depth index.1 index.2 source).weighted := by
     change Grid.area n * source (if hi : index.1.val < n then
@@ -154,15 +155,16 @@ theorem uniformParentTags_grid_reading (depth : Nat) (source : Canonical → Rat
     rw [OfFn.Basic.map_ofFn]
     apply OfFn.Basic.ofFn_congr
     intro j
-    have code : block i j = Code.encode (i, j) := Fin.ext rfl
+    have code : block i j = Code.encode i j :=
+      Fin.ext (congrArg (fun value => value + j.val) (Nat.mul_comm i.val n))
     change contribution (i, j) = (Mesh.gridSample Box.unit depth
-      (Code.left (block i j)) (Code.right (block i j)) source).weighted
-    rw [code, Code.left_encode, Code.right_encode]
+      (Code.first positive (block i j)) (Code.second positive (block i j)) source).weighted
+    rw [code, Code.first_encode, Code.second_encode]
     exact point (i, j)
   change ((Grid.squares n).map contribution).sum = _
   rw [table]
   have mapped := OfFn.Basic.map_ofFn (function := fun index : Fin (n * n) =>
-    Mesh.gridSample Box.unit depth (Code.left index) (Code.right index) source)
+    Mesh.gridSample Box.unit depth (Code.first positive index) (Code.second positive index) source)
     (transform := Mesh.Sample.weighted)
   change (Mesh.gridSamples depth source).map Mesh.Sample.weighted = List.ofFn selected at mapped
   rw [← mapped]

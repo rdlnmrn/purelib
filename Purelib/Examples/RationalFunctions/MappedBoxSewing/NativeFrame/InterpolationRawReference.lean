@@ -18,7 +18,6 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jac
 public import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jacobian.Boundary.SurfaceReference
 
 import Purelib.Polynomial.Dense.Gaussian.Path.Segment.Coordinate
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 public import Purelib.Geometry.Rational.Plane.Turn.Lifted.Sum
 import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Scale
@@ -30,7 +29,6 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange
 public import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
 public import Purelib.Data.Vector.Dependent
 import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Polynomial.Multivariate.Sparse
@@ -39,9 +37,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Segment
 import Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate
 import Purelib.RationalFunctions.Multivariate.Composition.Guarded
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
 import Purelib.Geometry.Rational.Affine
-import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Multivariate.Evaluation
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic

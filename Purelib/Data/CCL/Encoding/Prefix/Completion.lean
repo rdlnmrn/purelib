@@ -30,33 +30,121 @@ open Purelib.Geometry.Projective
 open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2
 
 set_option genInjectivity false in
-/-- Retain a canonical terminal word extending its exact original cursor and the original tail encoder's sector bits. -/
-structure Completion (cursor : Cursor) where
-  /-- The original cursor has its complete cached affine validity. -/ valid : cursor.Valid
-  /-- The final bit completing the retained two-bit sector fragment. -/ bit : Bool
-  /-- The original terminal sector selected for this same affine tail. -/ sector : Sector
-  /-- The exact original annulus encoding of that terminal sector, computed once. -/ encoding :
-    Encoder.Integral.TailEncoding (Encoder.Annulus.ofSector sector)
-  /-- The retained encoding is the original executable encoder output. -/ encodingEq :
-    encoding = Encoder.Integral.encodeTail (Encoder.Annulus.ofSector sector)
-  /-- The already exposed two sector bits retained from the original parser phase. -/ first : Bool
-  /-- The already exposed second sector bit. -/ second : Bool
-  /-- The old and returned bits are exactly the same original encoder's complete three-bit word. -/ sectorWord :
-    encoding.word = [first, second, bit]
-  /-- The exact extended raw word, retaining every previously exposed bit. -/ word : List Bool
-  /-- The returned word appends only that same original final sector bit. -/ wordEq : word = cursor.word ++ [bit]
-  /-- The actual parser state after consuming that same final bit. -/ state : Parser.State
-  /-- The completed state belongs to the original parser's same actual next transition. -/ stateEq :
-    state = Parser.State.step cursor.state bit
-  /-- The completed state parses this same exact extended word. -/ stateSpec : state = Parser.State.parse word
+/-- Retained terminal sector, cached annulus encoding and previously exposed two-bit sector fragment. -/
+structure CompletionSector where
+  /-- The original terminal sector selected for this same affine tail. -/
+  sector : Sector
+  /-- The exact original annulus encoding of that terminal sector, computed once. -/
+  encoding : Encoder.Integral.TailEncoding (Encoder.Annulus.ofSector sector)
+  /-- The already exposed first sector bit retained from the original parser phase. -/
+  first : Bool
+  /-- The already exposed second sector bit. -/
+  second : Bool
+
+set_option genInjectivity false in
+/-- Validity, encoder readback, word extension and parser transition laws for a terminal completion. -/
+structure CompletionEncodingLaws (cursor : Cursor) (bit : Bool)
+    (sectorData : CompletionSector) (word : List Bool) (state : Parser.State) : Prop where
+  /-- The original cursor has its complete cached affine validity. -/
+  valid : cursor.Valid
+  /-- The retained encoding is the original executable encoder output. -/
+  encodingEq : sectorData.encoding = Encoder.Integral.encodeTail (Encoder.Annulus.ofSector sectorData.sector)
+  /-- The old and returned bits are exactly the same original encoder's complete three-bit word. -/
+  sectorWord : sectorData.encoding.word = [sectorData.first, sectorData.second, bit]
+  /-- The returned word appends only that same original final sector bit. -/
+  wordEq : word = cursor.word ++ [bit]
+  /-- The completed state belongs to the original parser's same actual next transition. -/
+  stateEq : state = Parser.State.step cursor.state bit
+  /-- The completed state parses this same exact extended word. -/
+  stateSpec : state = Parser.State.parse word
+
+set_option genInjectivity false in
+/-- Projective reconstruction, terminal-word semantics and stop-condition laws for a terminal completion. -/
+structure CompletionTerminalLaws (cursor : Cursor) (word : List Bool) (state : Parser.State) : Prop where
   /-- The actual completed matrix reads the same original rational point at its final projective infinity tail. -/
   reconstruct : (Line.Matrix.act state.matrix Line.Proj.omega).Equivalent (Line.Proj.affine cursor.point)
-  /-- The complete word has the same original parser terminal-sector semantics. -/ terminalSpec :
-    Parser.Terminal.Word.Represents word cursor.point
-  /-- The original terminal excludes both further affine next bits at this same input. -/ stopped :
-    ∀ next, ¬ Parser.Semantics.Prefix.CanStep cursor.state cursor.point next
+  /-- The complete word has the same original parser terminal-sector semantics. -/
+  terminalSpec : Parser.Terminal.Word.Represents word cursor.point
+  /-- The original terminal excludes both further affine next bits at this same input. -/
+  stopped : ∀ next, ¬ Parser.Semantics.Prefix.CanStep cursor.state cursor.point next
+
+set_option genInjectivity false in
+/-- Retain a canonical terminal word extending its exact original cursor and the original tail encoder's sector bits. -/
+structure Completion (cursor : Cursor) where
+  /-- The final bit completing the retained two-bit sector fragment. -/
+  bit : Bool
+  /-- The exact extended raw word, retaining every previously exposed bit. -/
+  word : List Bool
+  /-- The actual parser state after consuming that same final bit. -/
+  state : Parser.State
+  /-- The retained terminal sector, cached annulus encoding and previously exposed sector bits. -/
+  sectorData : CompletionSector
+  /-- Validity, encoder readback, word extension and parser transition laws. -/
+  encodingLaws : CompletionEncodingLaws cursor bit sectorData word state
+  /-- Projective reconstruction, terminal-word semantics and stop-condition laws. -/
+  terminalLaws : CompletionTerminalLaws cursor word state
 
 namespace Completion
+
+/-- The original cursor has its complete cached affine validity. -/
+theorem valid {cursor : Cursor} (completion : Completion cursor) : cursor.Valid :=
+  completion.encodingLaws.valid
+
+/-- The original terminal sector selected for this same affine tail. -/
+abbrev sector {cursor : Cursor} (completion : Completion cursor) : Sector :=
+  completion.sectorData.sector
+
+/-- The exact original annulus encoding of that terminal sector, computed once. -/
+abbrev encoding {cursor : Cursor} (completion : Completion cursor) :
+    Encoder.Integral.TailEncoding (Encoder.Annulus.ofSector completion.sector) :=
+  completion.sectorData.encoding
+
+/-- The retained encoding is the original executable encoder output. -/
+theorem encodingEq {cursor : Cursor} (completion : Completion cursor) :
+    completion.encoding = Encoder.Integral.encodeTail (Encoder.Annulus.ofSector completion.sector) :=
+  completion.encodingLaws.encodingEq
+
+/-- The already exposed two sector bits retained from the original parser phase. -/
+abbrev first {cursor : Cursor} (completion : Completion cursor) : Bool :=
+  completion.sectorData.first
+
+/-- The already exposed second sector bit. -/
+abbrev second {cursor : Cursor} (completion : Completion cursor) : Bool :=
+  completion.sectorData.second
+
+/-- The old and returned bits are exactly the same original encoder's complete three-bit word. -/
+theorem sectorWord {cursor : Cursor} (completion : Completion cursor) :
+    completion.encoding.word = [completion.first, completion.second, completion.bit] :=
+  completion.encodingLaws.sectorWord
+
+/-- The returned word appends only that same original final sector bit. -/
+theorem wordEq {cursor : Cursor} (completion : Completion cursor) : completion.word = cursor.word ++ [completion.bit] :=
+  completion.encodingLaws.wordEq
+
+/-- The completed state belongs to the original parser's same actual next transition. -/
+theorem stateEq {cursor : Cursor} (completion : Completion cursor) :
+    completion.state = Parser.State.step cursor.state completion.bit :=
+  completion.encodingLaws.stateEq
+
+/-- The completed state parses this same exact extended word. -/
+theorem stateSpec {cursor : Cursor} (completion : Completion cursor) :
+    completion.state = Parser.State.parse completion.word :=
+  completion.encodingLaws.stateSpec
+
+/-- The actual completed matrix reads the same original rational point at its final projective infinity tail. -/
+theorem reconstruct {cursor : Cursor} (completion : Completion cursor) :
+    (Line.Matrix.act completion.state.matrix Line.Proj.omega).Equivalent (Line.Proj.affine cursor.point) :=
+  completion.terminalLaws.reconstruct
+
+/-- The complete word has the same original parser terminal-sector semantics. -/
+theorem terminalSpec {cursor : Cursor} (completion : Completion cursor) :
+    Parser.Terminal.Word.Represents completion.word cursor.point :=
+  completion.terminalLaws.terminalSpec
+
+/-- The original terminal excludes both further affine next bits at this same input. -/
+theorem stopped {cursor : Cursor} (completion : Completion cursor) :
+    ∀ next, ¬ Parser.Semantics.Prefix.CanStep cursor.state cursor.point next :=
+  completion.terminalLaws.stopped
 
 /-- The canonical terminal word retains the exact previously exposed raw prefix. -/
 theorem wordPrefix {cursor : Cursor} (completion : Completion cursor) : cursor.word.IsPrefix completion.word :=
@@ -136,24 +224,27 @@ private def completeSector (cursor : Cursor) (valid : cursor.Valid)
     rewrite [matrixEq, Line.Matrix.act_mul]
     exact Line.Gaussian.equivalent_trans_of_mid_q acted old middleDenominator
   exact
-    { valid := valid
-      bit := bit
-      sector := sector
-      encoding := encoding
-      encodingEq := rfl
-      first := first
-      second := second
-      sectorWord := (Encoder.Integral.encodeTail_sector_word sector).trans (Sector.Code.sectorOfBits_code _ _ _)
+    { bit := bit
       word := word
-      wordEq := rfl
       state := state
-      stateEq := rfl
-      stateSpec := stateSpec
-      reconstruct := reconstruct
-      terminalSpec := ⟨cursor.word, kind, exponent, first, second, bit, cursor.tail,
-        rfl, valid.stateSpec ▸ phase, valid.stateSpec ▸ valid.represents,
-        tailEq.symm ▸ Parser.Terminal.normalizedValue_terminalBefore kind exponent sector⟩
-      stopped := stopped }
+      sectorData :=
+        { sector := sector
+          encoding := encoding
+          first := first
+          second := second }
+      encodingLaws :=
+        { valid := valid
+          encodingEq := rfl
+          sectorWord := (Encoder.Integral.encodeTail_sector_word sector).trans (Sector.Code.sectorOfBits_code _ _ _)
+          wordEq := rfl
+          stateEq := rfl
+          stateSpec := stateSpec }
+      terminalLaws :=
+        { reconstruct := reconstruct
+          terminalSpec := ⟨cursor.word, kind, exponent, first, second, bit, cursor.tail,
+            rfl, valid.stateSpec ▸ phase, valid.stateSpec ▸ valid.represents,
+            tailEq.symm ▸ Parser.Terminal.normalizedValue_terminalBefore kind exponent sector⟩
+          stopped := stopped } }
 
 /-- Finish a terminal original cursor without changing any exposed bit or asserting affine infinity.
 
@@ -199,6 +290,28 @@ def complete (cursor : Cursor) (valid : cursor.Valid)
           nomatch impossible)
 
 set_option genInjectivity false in
+/-- Validity, caching, stopping and literal word-equality laws for a finished prefix encoding. -/
+structure FinishedEncodingLaws (cursor : Cursor) (fraction : GaussianInt.Fraction)
+    (numeratorNonzero : fraction.numerator ≠ 0) (encoding : Encoder.Integral.CompleteEncoding fraction)
+    (bound : Nat) (request : Result cursor bound) (completion : Completion request.next) : Prop where
+  /-- The same original cursor has its full affine validity. -/
+  valid : cursor.Valid
+  /-- The displayed fraction reads this exact original rational point. -/
+  fractionValue : fraction.value = cursor.point
+  /-- The retained encoding is the same original executable encoder output. -/
+  encodingEq : encoding = Encoder.Integral.encodeResult fraction numeratorNonzero
+  /-- The bound belongs to this exact cached encoder word and original exposed prefix. -/
+  boundEq : bound = encoding.word.length - cursor.word.length
+  /-- The retained request is the original executable cursor procedure on the same owner and validity. -/
+  requestEq : request = cursor.request valid bound
+  /-- The returned affine cursor has no admissible next bit. -/
+  stopped : ∀ bit, ¬Parser.Semantics.Prefix.CanStep request.next.state request.next.point bit
+  /-- The retained completion is the original executable terminal constructor. -/
+  completionEq : completion = request.next.complete request.valid stopped
+  /-- The complete terminal word is literally the same cached full encoder word. -/
+  wordEqual : completion.word = encoding.word
+
+set_option genInjectivity false in
 /-- Retain automatic completion of the same original cursor against one cached full integral encoding.
 
 The bound is the number of remaining canonical word bits. Canonical affine
@@ -208,25 +321,66 @@ appends that same final bit and agrees literally with the cached encoder word.
 -/
 structure FinishedEncoding (cursor : Cursor) (fraction : GaussianInt.Fraction)
     (numeratorNonzero : fraction.numerator ≠ 0) where
-  /-- The same original cursor has its full affine validity. -/ valid : cursor.Valid
-  /-- The displayed fraction reads this exact original rational point. -/ fractionValue : fraction.value = cursor.point
-  /-- The original full encoding computed once for this exact displayed fraction. -/ encoding :
-    Encoder.Integral.CompleteEncoding fraction
-  /-- The retained encoding is the same original executable encoder output. -/ encodingEq :
-    encoding = Encoder.Integral.encodeResult fraction numeratorNonzero
-  /-- The computed additional bit budget, including the stop-detection unit. -/ bound : Nat
-  /-- The bound belongs to this exact cached encoder word and original exposed prefix. -/ boundEq :
-    bound = encoding.word.length - cursor.word.length
-  /-- The actual original canonical request result within that computed bound. -/ request : Result cursor bound
-  /-- The retained request is the original executable cursor procedure on the same owner and validity. -/ requestEq :
-    request = cursor.request valid bound
-  /-- The returned affine cursor has no admissible next bit. -/ stopped :
-    ∀ bit, ¬Parser.Semantics.Prefix.CanStep request.next.state request.next.point bit
-  /-- The original terminal completion of that actual returned cursor. -/ completion : Completion request.next
-  /-- The retained completion is the original executable terminal constructor. -/ completionEq :
-    completion = request.next.complete request.valid stopped
-  /-- The complete terminal word is literally the same cached full encoder word. -/ wordEqual :
-    completion.word = encoding.word
+  /-- The original full encoding computed once for this exact displayed fraction. -/
+  encoding : Encoder.Integral.CompleteEncoding fraction
+  /-- The computed additional bit budget, including the stop-detection unit. -/
+  bound : Nat
+  /-- The actual original canonical request result within that computed bound. -/
+  request : Result cursor bound
+  /-- The original terminal completion of that actual returned cursor. -/
+  completion : Completion request.next
+  /-- Validity, caching, stopping and literal word-equality laws. -/
+  laws : FinishedEncodingLaws cursor fraction numeratorNonzero encoding bound request completion
+
+namespace FinishedEncoding
+
+/-- The same original cursor has its full affine validity. -/
+theorem valid {cursor : Cursor} {fraction : GaussianInt.Fraction} {numeratorNonzero : fraction.numerator ≠ 0}
+    (result : FinishedEncoding cursor fraction numeratorNonzero) : cursor.Valid :=
+  result.laws.valid
+
+/-- The displayed fraction reads this exact original rational point. -/
+theorem fractionValue {cursor : Cursor} {fraction : GaussianInt.Fraction} {numeratorNonzero : fraction.numerator ≠ 0}
+    (result : FinishedEncoding cursor fraction numeratorNonzero) : fraction.value = cursor.point :=
+  result.laws.fractionValue
+
+/-- The retained encoding is the same original executable encoder output. -/
+theorem encodingEq {cursor : Cursor} {fraction : GaussianInt.Fraction} {numeratorNonzero : fraction.numerator ≠ 0}
+    (result : FinishedEncoding cursor fraction numeratorNonzero) :
+    result.encoding = Encoder.Integral.encodeResult fraction numeratorNonzero :=
+  result.laws.encodingEq
+
+/-- The bound belongs to this exact cached encoder word and original exposed prefix. -/
+theorem boundEq {cursor : Cursor} {fraction : GaussianInt.Fraction} {numeratorNonzero : fraction.numerator ≠ 0}
+    (result : FinishedEncoding cursor fraction numeratorNonzero) :
+    result.bound = result.encoding.word.length - cursor.word.length :=
+  result.laws.boundEq
+
+/-- The retained request is the original executable cursor procedure on the same owner and validity. -/
+theorem requestEq {cursor : Cursor} {fraction : GaussianInt.Fraction} {numeratorNonzero : fraction.numerator ≠ 0}
+    (result : FinishedEncoding cursor fraction numeratorNonzero) :
+    result.request = cursor.request result.valid result.bound :=
+  result.laws.requestEq
+
+/-- The returned affine cursor has no admissible next bit. -/
+theorem stopped {cursor : Cursor} {fraction : GaussianInt.Fraction} {numeratorNonzero : fraction.numerator ≠ 0}
+    (result : FinishedEncoding cursor fraction numeratorNonzero) :
+    ∀ bit, ¬Parser.Semantics.Prefix.CanStep result.request.next.state result.request.next.point bit :=
+  result.laws.stopped
+
+/-- The retained completion is the original executable terminal constructor. -/
+theorem completionEq {cursor : Cursor} {fraction : GaussianInt.Fraction} {numeratorNonzero : fraction.numerator ≠ 0}
+    (result : FinishedEncoding cursor fraction numeratorNonzero) :
+    result.completion = result.request.next.complete result.request.valid result.stopped :=
+  result.laws.completionEq
+
+/-- The complete terminal word is literally the same cached full encoder word. -/
+theorem wordEqual {cursor : Cursor} {fraction : GaussianInt.Fraction} {numeratorNonzero : fraction.numerator ≠ 0}
+    (result : FinishedEncoding cursor fraction numeratorNonzero) :
+    result.completion.word = result.encoding.word :=
+  result.laws.wordEqual
+
+end FinishedEncoding
 
 /-- The cached canonical word length forces the actual affine request to reach its terminal precursor. -/
 private theorem request_encoding_stopped (cursor : Cursor) (valid : cursor.Valid) (word : List Bool)
@@ -269,18 +423,19 @@ def finishEncoding (cursor : Cursor) (valid : cursor.Valid) (fraction : Gaussian
   have returnedCanonical : Parser.Terminal.Word.Represents completion.word cursor.point :=
     requested.pointEq ▸ completion.terminalSpec
   exact
-    { valid := valid
-      fractionValue := fractionValue
-      encoding := encoding
-      encodingEq := rfl
+    { encoding := encoding
       bound := bound
-      boundEq := rfl
       request := requested
-      requestEq := rfl
-      stopped := stopped
       completion := completion
-      completionEq := rfl
-      wordEqual := Parser.Terminal.Word.unique returnedCanonical canonical }
+      laws :=
+        { valid := valid
+          fractionValue := fractionValue
+          encodingEq := rfl
+          boundEq := rfl
+          requestEq := rfl
+          stopped := stopped
+          completionEq := rfl
+          wordEqual := Parser.Terminal.Word.unique returnedCanonical canonical } }
 
 namespace FinishedEncoding
 

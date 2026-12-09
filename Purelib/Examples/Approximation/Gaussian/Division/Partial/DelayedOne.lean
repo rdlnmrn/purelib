@@ -57,22 +57,24 @@ def delayedOneProcess :
         radiusSq_nonneg := by decide }
   Possible _ candidate := candidate = 1
   witness _ := ⟨1, rfl⟩
-  possible_inside := by
-    intro state candidate equal
-    subst candidate
-    cases state <;> decide
   refine _ _ _ := true
-  refine_persists := by
-    intro state target positive candidate possible
-    exact possible
-  accurate := by
-    intro state target positive
-    exact positive
   centerBound := 1
-  centerBound_nonneg := by decide
-  center_bounded := by
-    intro state
-    cases state <;> decide
+  laws := by
+    exact
+      { possible_inside := by
+          intro state candidate equal
+          subst candidate
+          cases state <;> decide
+        refine_persists := by
+          intro state target positive candidate possible
+          exact possible
+        accurate := by
+          intro state target positive
+          exact positive
+        centerBound_nonneg := by decide
+        center_bounded := by
+          intro state
+          cases state <;> decide }
 
 /-- Coherence allowance one before refinement and zero afterwards. -/
 def delayedOneAllowance : Bool →

@@ -28,6 +28,18 @@ open Purelib.Data.Gaussian.Norm
 open Purelib.Approximation.Gaussian.Division.Obstruction
 
 set_option genInjectivity false in
+/-- Once-computed denominator inspection paired with its exact defining equation for one interior piece. -/
+structure ComputedInspection {start middle : ChamberFrame} {step : ChamberOverlap start middle}
+    {index : start.Index} {source : Root start index} {target : Root middle (step.matching.forward index)}
+    (piece : InteriorStep step index source target) (kind : Kind) where
+  /-- The cached denominator inspection for `piece`. -/
+  inspection : Inspection piece kind
+  /-- The cached inspection is the result of `inspectPiece piece kind`. -/
+  computed : inspection = InteriorStep.Denominator.inspectPiece piece kind
+
+constructive_injectivity ComputedInspection
+
+set_option genInjectivity false in
 /-- Once computed inspections along every piece of the exact original prepared family.
 
 Each cons retains the original trace, actual piece, complete remaining family,
@@ -46,8 +58,7 @@ inductive Pieces (kind : Kind) : {start finish : ChamberFrame} → {path : Chamb
       (original : Trace (.cons step remaining) index source)
       (original_eq : original = Trace.cons (source := source) target rest)
       (piece : InteriorStep step index source target) (tail : Interior rest)
-      (inspection : Inspection piece kind)
-      (computed : inspection = InteriorStep.Denominator.inspectPiece piece kind)
+      (cached : ComputedInspection piece kind)
       (remaining : Pieces kind tail) : Pieces kind (.cons original original_eq piece tail)
 
 constructive_injectivity Pieces
@@ -63,7 +74,7 @@ constructive_injectivity Pieces
       let inspection := InteriorStep.Denominator.inspectPiece piece kind
       let remaining := inspect tail kind
       @Pieces.cons kind start middle finish step path originalIndex source target rest
-        original same piece tail inspection rfl remaining
+        original same piece tail ⟨inspection, rfl⟩ remaining
 
 namespace Pieces
 
@@ -72,9 +83,9 @@ namespace Pieces
     {index : start.Index} → {source : Root start index} → {trace : Trace path index source} →
     {family : Interior trace} → Pieces kind family → Type
   | _, _, _, _, _, _, _, .nil _ => PUnit
-  | _, _, _, _, _, _, _, .cons _ _ piece _ inspection _ remaining =>
+  | _, _, _, _, _, _, _, .cons _ _ piece _ cached remaining =>
       { clearance : Box.OutsideSide.Prepared piece.bridge.val.box kind.pole //
-        inspection.result = .apart clearance } × Ready remaining
+        cached.inspection.result = .apart clearance } × Ready remaining
 
 /-- The structural original occurrence of an unresolved cached box condition.
 
@@ -86,8 +97,9 @@ No numeric occurrence identifier or newly selected branch is introduced.
     {index : start.Index} → {source : Root start index} → {trace : Trace path index source} →
     {family : Interior trace} → Pieces kind family → Type
   | _, _, _, _, _, _, _, .nil _ => Empty
-  | _, _, _, _, _, _, _, .cons _ _ piece _ inspection _ remaining =>
-      { contained : piece.bridge.val.box.Contains kind.pole // inspection.result = .inconclusive contained } ⊕
+  | _, _, _, _, _, _, _, .cons _ _ piece _ cached remaining =>
+      { contained : piece.bridge.val.box.Contains kind.pole //
+          cached.inspection.result = .inconclusive contained } ⊕
         Missing remaining
 
 /-- Enumerate every unresolved original occurrence from its cached result without re-inspecting any box. -/
@@ -95,9 +107,9 @@ No numeric occurrence identifier or newly selected branch is introduced.
     {index : start.Index} → {source : Root start index} → {trace : Trace path index source} →
     {family : Interior trace} → (pieces : Pieces kind family) → List pieces.Missing
   | _, _, _, _, _, _, _, .nil _ => []
-  | _, _, _, _, _, _, _, .cons _ _ _ _ inspection _ remaining =>
+  | _, _, _, _, _, _, _, .cons _ _ _ _ cached remaining =>
       let tail := (missing remaining).map Sum.inr
-      match same : inspection.result with
+      match same : cached.inspection.result with
       | .apart _ => tail
       | .inconclusive contained => Sum.inl ⟨contained, same⟩ :: tail
 
@@ -122,8 +134,8 @@ constructive_injectivity Decision
     {index : start.Index} → {source : Root start index} → {trace : Trace path index source} →
     {family : Interior trace} → (pieces : Pieces kind family) → pieces.Decision
   | _, _, _, _, _, _, _, .nil _ => .ready PUnit.unit
-  | _, _, _, _, _, _, _, .cons _ _ _ _ inspection _ remaining =>
-      match same : inspection.result with
+  | _, _, _, _, _, _, _, .cons _ _ _ _ cached remaining =>
+      match same : cached.inspection.result with
       | .inconclusive contained => .requested (.inl ⟨contained, same⟩)
       | .apart clearance =>
           match decide remaining with
@@ -145,7 +157,7 @@ variable {kind : Kind} {start middle finish : ChamberFrame} {step : ChamberOverl
 /-- An inconclusive original piece preserves itself and every unresolved actual tail occurrence in order. -/
 theorem missing_cons_inconclusive (contained : piece.bridge.val.box.Contains kind.pole)
     (inconclusive : inspection.result = .inconclusive contained) :
-    (Pieces.cons original same piece tail inspection computed restInspections).missing =
+    (Pieces.cons original same piece tail ⟨inspection, computed⟩ restInspections).missing =
       Sum.inl ⟨contained, inconclusive⟩ :: restInspections.missing.map Sum.inr := by
   cases inspection with
   | mk original originalEq result resultEq =>
@@ -155,7 +167,7 @@ theorem missing_cons_inconclusive (contained : piece.bridge.val.box.Contains kin
 /-- A successful original piece retains every unresolved tail occurrence without another coordinate test. -/
 theorem missing_cons_apart (clearance : Box.OutsideSide.Prepared piece.bridge.val.box kind.pole)
     (apart : inspection.result = .apart clearance) :
-    (Pieces.cons original same piece tail inspection computed restInspections).missing =
+    (Pieces.cons original same piece tail ⟨inspection, computed⟩ restInspections).missing =
       restInspections.missing.map Sum.inr := by
   cases inspection with
   | mk original originalEq result resultEq =>
@@ -163,16 +175,18 @@ theorem missing_cons_apart (clearance : Box.OutsideSide.Prepared piece.bridge.va
       rfl
 
 /-- Read the first original piece's genuine computed margin from complete trace clearance. -/
-@[expose] def Ready.first (ready : (Pieces.cons original same piece tail inspection computed restInspections).Ready) :
+@[expose] def Ready.first
+    (ready : (Pieces.cons original same piece tail ⟨inspection, computed⟩ restInspections).Ready) :
     Box.OutsideSide.Prepared piece.bridge.val.box kind.pole := ready.1.val
 
 /-- Read complete clearance for the actual retained remaining original family. -/
 @[expose] def Ready.remaining
-    (ready : (Pieces.cons original same piece tail inspection computed restInspections).Ready) :
+    (ready : (Pieces.cons original same piece tail ⟨inspection, computed⟩ restInspections).Ready) :
     restInspections.Ready := ready.2
 
 /-- The first positive margin is exactly the apart branch of the actual cached original inspection. -/
-theorem Ready.first_result (ready : (Pieces.cons original same piece tail inspection computed restInspections).Ready) :
+theorem Ready.first_result
+    (ready : (Pieces.cons original same piece tail ⟨inspection, computed⟩ restInspections).Ready) :
     inspection.result = .apart ready.first := ready.1.property
 
 /-- Prepare an actual requested parameter using the retained first-piece margin and original point cache.
@@ -182,20 +196,20 @@ bridge. Payment, the original denominator and residual reciprocal cache are
 constructed only for this actual retained requested point.
 -/
 @[expose] def Ready.prepareFirst
-    (ready : (Pieces.cons original same piece tail inspection computed restInspections).Ready)
+    (ready : (Pieces.cons original same piece tail ⟨inspection, computed⟩ restInspections).Ready)
     {time : Rational} {inside : Inside time} (point : Point piece time inside) :=
   point.prepare kind ready.first
 
 /-- Every actual original parameter's denominator has the retained positive first-piece lower quadrance. -/
 theorem Ready.lowerFirst
-    (ready : (Pieces.cons original same piece tail inspection computed restInspections).Ready)
+    (ready : (Pieces.cons original same piece tail ⟨inspection, computed⟩ restInspections).Ready)
     {time : Rational} {inside : Inside time} (point : Point piece time inside) (stage : Nat) :
     ready.first.margin ≤ Basic.normSq ((kind.samples point.root.geometric).sample stage) :=
   point.lower kind ready.first stage
 
 /-- An exact original pole at any actual parameter contradicts this complete first-piece clearance. -/
 theorem Ready.excludesPole
-    (ready : (Pieces.cons original same piece tail inspection computed restInspections).Ready)
+    (ready : (Pieces.cons original same piece tail ⟨inspection, computed⟩ restInspections).Ready)
     {time : Rational} {inside : Inside time} (point : Point piece time inside)
     (pole : InteriorStep.Denominator.Pole point kind) : False := by
   have sameChannel := congrArg Checked.Completed.channel pole.child_eq
@@ -204,7 +218,7 @@ theorem Ready.excludesPole
 
 /-- The positive parameter consumer agrees with consuming this exact retained cached inspection. -/
 theorem Ready.prepareFirst_result
-    (ready : (Pieces.cons original same piece tail inspection computed restInspections).Ready)
+    (ready : (Pieces.cons original same piece tail ⟨inspection, computed⟩ restInspections).Ready)
     {time : Rational} {inside : Inside time} (point : Point piece time inside) :
     inspection.prepare point = .prepared point rfl (ready.prepareFirst point) := by
   unfold InteriorStep.Denominator.Inspection.prepare
@@ -239,20 +253,38 @@ constructive_injectivity PointPole
     {index : start.Index} → {source : Root start index} → {trace : Trace path index source} →
     {family : Interior trace} → Pieces kind family → Type 2
   | _, _, _, _, _, _, _, .nil _ => PEmpty.{3}
-  | _, _, _, _, _, _, _, .cons _ _ piece _ _ _ remaining => PointPole piece kind ⊕ Obstruction remaining
+  | _, _, _, _, _, _, _, .cons _ _ piece _ _ remaining => PointPole piece kind ⊕ Obstruction remaining
 
 /-- Complete positive clearance refutes an exact original pole at any retained piece and parameter. -/
 theorem Ready.noPole {kind : Kind} : {start finish : ChamberFrame} → {path : ChamberPath start finish} →
     {index : start.Index} → {source : Root start index} → {trace : Trace path index source} →
     {family : Interior trace} → (pieces : Pieces kind family) → pieces.Ready → pieces.Obstruction → False
   | _, _, _, _, _, _, _, .nil _, _, obstruction => nomatch obstruction
-  | _, _, _, _, _, _, _, .cons _ _ piece _ _ _ remaining, ready, obstruction => by
+  | _, _, _, _, _, _, _, .cons _ _ piece _ ⟨_, _⟩ remaining, ready, obstruction => by
       change PointPole piece kind ⊕ Obstruction remaining at obstruction
       cases obstruction with
       | inl pole => exact ready.excludesPole pole.point pole.pole
       | inr pole => exact Ready.noPole remaining ready.remaining pole
 
 end Pieces
+
+set_option genInjectivity false in
+/-- Identity and factory readback equalities for `Assessment`. -/
+structure AssessmentLaws {start finish : ChamberFrame} {path : ChamberPath start finish}
+    {index : start.Index} {source : Root start index} {trace : Trace path index source}
+    (family : Interior trace) (kind : Kind)
+    (original : Trace path index source) (interior : Interior trace) (denominator : Kind)
+    (pieces : Pieces kind family) (decision : pieces.Decision) : Prop where
+  /-- The retained trace is the original supplied trace. -/
+  original_eq : original = trace
+  /-- The retained family is exactly this supplied family. -/
+  interior_eq : interior = family
+  /-- The retained kind is exactly the requested original denominator. -/
+  denominator_eq : denominator = kind
+  /-- The cache tree is exactly the original whole-family inspection. -/
+  pieces_eq : pieces = inspect family kind
+  /-- The cached decision is exactly the original finite read of this tree. -/
+  decision_eq : decision = pieces.decide
 
 set_option genInjectivity false in
 /-- An original complete prepared family and its once computed whole-trace denominator assessment.
@@ -266,26 +298,57 @@ structure Assessment {start finish : ChamberFrame} {path : ChamberPath start fin
     (family : Interior trace) (kind : Kind) where
   /-- The complete actual original trace, including all numerical occurrences. -/
   original : Trace path index source
-  /-- The retained trace is the original supplied trace. -/
-  original_eq : original = trace
   /-- The complete actual original prepared interior family and endpoint handoffs. -/
   interior : Interior trace
-  /-- The retained family is exactly this supplied family. -/
-  interior_eq : interior = family
   /-- The actual literal denominator syntax kind is retained. -/
   denominator : Kind
-  /-- The retained kind is exactly the requested original denominator. -/
-  denominator_eq : denominator = kind
   /-- Every actual original piece and its once computed inspection. -/
   pieces : Pieces kind family
-  /-- The cache tree is exactly the original whole-family inspection. -/
-  pieces_eq : pieces = inspect family kind
   /-- The once read whole-trace decision on these same cached inspections. -/
   decision : pieces.Decision
-  /-- The cached decision is exactly the original finite read of this tree. -/
-  decision_eq : decision = pieces.decide
+  /-- The identity and factory readback equalities for all five retained fields. -/
+  laws : AssessmentLaws family kind original interior denominator pieces decision
 
 constructive_injectivity Assessment
+
+namespace Assessment
+
+/-- The retained trace is the original supplied trace. -/
+theorem original_eq {start finish : ChamberFrame} {path : ChamberPath start finish}
+    {index : start.Index} {source : Root start index} {trace : Trace path index source}
+    {family : Interior trace} {kind : Kind} (assessment : Assessment family kind) :
+    assessment.original = trace :=
+  assessment.laws.original_eq
+
+/-- The retained family is exactly this supplied family. -/
+theorem interior_eq {start finish : ChamberFrame} {path : ChamberPath start finish}
+    {index : start.Index} {source : Root start index} {trace : Trace path index source}
+    {family : Interior trace} {kind : Kind} (assessment : Assessment family kind) :
+    assessment.interior = family :=
+  assessment.laws.interior_eq
+
+/-- The retained kind is exactly the requested original denominator. -/
+theorem denominator_eq {start finish : ChamberFrame} {path : ChamberPath start finish}
+    {index : start.Index} {source : Root start index} {trace : Trace path index source}
+    {family : Interior trace} {kind : Kind} (assessment : Assessment family kind) :
+    assessment.denominator = kind :=
+  assessment.laws.denominator_eq
+
+/-- The cache tree is exactly the original whole-family inspection. -/
+theorem pieces_eq {start finish : ChamberFrame} {path : ChamberPath start finish}
+    {index : start.Index} {source : Root start index} {trace : Trace path index source}
+    {family : Interior trace} {kind : Kind} (assessment : Assessment family kind) :
+    assessment.pieces = inspect family kind :=
+  assessment.laws.pieces_eq
+
+/-- The cached decision is exactly the original finite read of this tree. -/
+theorem decision_eq {start finish : ChamberFrame} {path : ChamberPath start finish}
+    {index : start.Index} {source : Root start index} {trace : Trace path index source}
+    {family : Interior trace} {kind : Kind} (assessment : Assessment family kind) :
+    assessment.decision = assessment.pieces.decide :=
+  assessment.laws.decision_eq
+
+end Assessment
 
 /-- Assess every original piece and retain its actual cached decision once. -/
 @[expose] def assess {start finish : ChamberFrame} {path : ChamberPath start finish}
@@ -293,7 +356,7 @@ constructive_injectivity Assessment
     (family : Interior trace) (kind : Kind) : Assessment family kind :=
   let pieces := inspect family kind
   let decision := pieces.decide
-  ⟨trace, rfl, family, rfl, kind, rfl, pieces, rfl, decision, rfl⟩
+  ⟨trace, family, kind, pieces, decision, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
 
 /-- Assessment retains the complete original input family rather than constructing another family. -/
 theorem assess_interior {start finish : ChamberFrame} {path : ChamberPath start finish}

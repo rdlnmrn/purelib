@@ -2,12 +2,10 @@ module
 
 import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic
+public import Purelib.Curves.Superelliptic.Basic
 import Init.Prelude
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Basic
-import Purelib.Polynomial.Dense.Gaussian.Coprime.Basic
-import Purelib.Polynomial.Dense.Gaussian.GCD
-meta import Purelib.Elab.ConstructiveInjectivity
 
 open Purelib
 
@@ -38,18 +36,10 @@ inductive HyperellipticDegreeShape
   /-- The defining polynomial has even degree twice the genus plus two. -/ | even (degree_eq : polynomial.natDegree = 2
     * genus + 2)
 
-set_option genInjectivity false in
 /-- Executable squarefree input data for a genus-`g` hyperelliptic curve. -/
-structure HyperellipticCurve (genus : Nat) where
-  /-- The executable Gaussian polynomial defining the equation y squared equals f(x). -/ polynomial :
-    Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial
-  /-- The defining polynomial is not the zero polynomial. -/ nonzero : polynomial.isZero = false
-  /-- The retained executable squarefree certificate for the defining polynomial. -/ squarefree :
-    Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic.SquarefreeCertificate polynomial
-  /-- The polynomial degree has one of the two displayed shapes for this genus. -/ degreeShape :
-    HyperellipticDegreeShape polynomial genus
-
-constructive_injectivity Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve
+abbrev HyperellipticCurve (genus : Nat) :=
+  Curves.Superelliptic.Curve 2 (fun polynomial =>
+    Curves.Hyperelliptic.Basic.HyperellipticDegreeShape polynomial genus)
 
 end Purelib.Curves.Hyperelliptic.Basic
 

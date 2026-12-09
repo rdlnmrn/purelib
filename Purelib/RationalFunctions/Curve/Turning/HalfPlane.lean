@@ -1,6 +1,6 @@
 module
 
-public import Purelib.RationalFunctions.Curve.Turning.Map.Differential
+import Purelib.RationalFunctions.Curve.Turning.Map.Differential
 public import Purelib.RationalFunctions.Curve.Turning.Expression
 public import Purelib.Integration.Partition.Affine.Normalization
 import Purelib.RationalFunctions.Curve.Turning.Program
@@ -14,7 +14,7 @@ public import Purelib.Integration.Program.Gaussian.Combination
 import Purelib.RationalFunctions.Curve.Turning.Restriction
 import Purelib.Data.List.Map
 import Purelib.Data.List.Reverse
-import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Bounds
 import Purelib.Data.Gaussian.Norm.Sum.Basic
@@ -28,7 +28,7 @@ import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
 public import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.HalfPlane
 public import Purelib.Polynomial.Dense.Rational.Bounds.Quotient
-public import Purelib.Integration.Program.Gaussian.Admission.Reparameterization
+import Purelib.Integration.Program.Gaussian.Admission.Reparameterization
 import Purelib.Data.Gaussian.Basic
 import Purelib.RationalFunctions.Curve.Canonical.Line.Segment
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Program
@@ -806,42 +806,167 @@ theorem segment_interval_norm_bounds (source : RationalCurve) (first last : Cano
     rewrite [ceiling_original]
     exact view.trans_le (Line.segment_norm_le_endpoints first last argument inside.1 inside.2)
 
-variable (source : RationalCurve) (first last : Canonical)
-variable (source_original : source = Line.segment first last) (whole : Prepared source 0 1)
-variable (imaginary : Bool) (pivot : CoordinatePolynomial)
-variable (pivot_original : pivot = if imaginary then whole.edge.imagPart else whole.edge.realPart)
-variable (minimum ceiling : Rational) (minimumPositive : 0 < minimum)
-variable (firstBound : minimum ≤ (if imaginary then first.im else first.re) ^ 2)
-variable (lastBound : minimum ≤ (if imaginary then last.im else last.re) ^ 2)
-variable (sameSign : 0 ≤ (if imaginary then first.im else first.re) * (if imaginary then last.im else last.re))
-variable (ceiling_original : ceiling = first.normSq + last.normSq)
-variable (lowerParameter upperParameter : Rational)
-variable (initial : 0 ≤ lowerParameter ∧ lowerParameter ≤ 1)
-variable (terminal : 0 ≤ upperParameter ∧ upperParameter ≤ 1)
-variable (prepared : Prepared source lowerParameter upperParameter)
-variable (expression : RationalPolynomial)
-variable (expression_original : expression = Line.turningExpression first last 1 lowerParameter upperParameter)
-variable (numeratorBound : Rational)
-variable (numeratorBound_original : numeratorBound =
-  ((upperParameter - lowerParameter) * (first.re * last.im - first.im * last.re)) ^ 2)
+set_option genInjectivity false in
+/-- Retained original segment curve, endpoints, whole preparation and pivot polynomial. -/
+structure SegmentIntervalAnchor where
+  /-- The retained segment curve. -/
+  source : RationalCurve
+  /-- The initial physical endpoint of the segment. -/
+  first : Canonical
+  /-- The terminal physical endpoint of the segment. -/
+  last : Canonical
+  /-- Exact provenance identifying the retained curve with the line segment between its endpoints. -/
+  source_original : source = Line.segment first last
+  /-- The retained unit-interval preparation of the segment curve. -/
+  whole : Prepared source 0 1
+  /-- Whether the imaginary coordinate is selected as the pivot axis. -/
+  imaginary : Bool
+  /-- The retained pivot coordinate polynomial on the selected axis. -/
+  pivot : CoordinatePolynomial
+  /-- Exact coordinate-axis readback for the retained pivot polynomial. -/
+  pivot_original : pivot = if imaginary then whole.edge.imagPart else whole.edge.realPart
 
-include source_original pivot_original minimumPositive firstBound lastBound sameSign ceiling_original
-  prepared initial terminal expression_original numeratorBound_original
+set_option genInjectivity false in
+/-- Retained endpoint pivot-square floor, same-sign evidence and endpoint norm ceiling for a segment. -/
+structure SegmentIntervalFloor (anchor : SegmentIntervalAnchor) where
+  /-- The retained positive lower bound on the squared pivot coordinate. -/
+  minimum : Rational
+  /-- The retained upper bound on the segment's physical squared norm. -/
+  ceiling : Rational
+  /-- Positivity of the retained pivot-square floor. -/
+  minimumPositive : 0 < minimum
+  /-- Lower bound on the initial endpoint's squared pivot coordinate. -/
+  firstBound : minimum ≤ (if anchor.imaginary then anchor.first.im else anchor.first.re) ^ 2
+  /-- Lower bound on the terminal endpoint's squared pivot coordinate. -/
+  lastBound : minimum ≤ (if anchor.imaginary then anchor.last.im else anchor.last.re) ^ 2
+  /-- Nonnegative product confirming both endpoints lie on the same side of the pivot axis. -/
+  sameSign : 0 ≤ (if anchor.imaginary then anchor.first.im else anchor.first.re) *
+    (if anchor.imaginary then anchor.last.im else anchor.last.re)
+  /-- Exact endpoint-quadrance readback for the retained norm ceiling. -/
+  ceiling_original : ceiling = anchor.first.normSq + anchor.last.normSq
+
+set_option genInjectivity false in
+/-- Retained subinterval endpoints, preparation, turning expression and numerator bound on a segment. -/
+structure SegmentIntervalSlice (anchor : SegmentIntervalAnchor) where
+  /-- The lower parameter of the retained segment subinterval. -/
+  lowerParameter : Rational
+  /-- The upper parameter of the retained segment subinterval. -/
+  upperParameter : Rational
+  /-- Unit-interval membership of the lower parameter. -/
+  initial : 0 ≤ lowerParameter ∧ lowerParameter ≤ 1
+  /-- Unit-interval membership of the upper parameter. -/
+  terminal : 0 ≤ upperParameter ∧ upperParameter ≤ 1
+  /-- The retained preparation of the segment curve on the subinterval. -/
+  prepared : Prepared anchor.source lowerParameter upperParameter
+  /-- The retained rational turning expression on the subinterval. -/
+  expression : RationalPolynomial
+  /-- Exact segment turning-expression provenance on the retained subinterval. -/
+  expression_original : expression = Line.turningExpression anchor.first anchor.last 1 lowerParameter upperParameter
+  /-- The retained squared numerator bound on the subinterval. -/
+  numeratorBound : Rational
+  /-- Exact determinant-square readback for the retained numerator bound. -/
+  numeratorBound_original : numeratorBound =
+    ((upperParameter - lowerParameter) * (anchor.first.re * anchor.last.im - anchor.first.im * anchor.last.re)) ^ 2
+
+set_option genInjectivity false in
+/-- Bundled segment anchor, endpoint floor bounds and subinterval turning expression context. -/
+structure SegmentIntervalContext where
+  /-- The retained segment curve, endpoints, whole preparation and pivot polynomial. -/
+  anchor : SegmentIntervalAnchor
+  /-- The retained positive pivot floor, same-sign evidence and endpoint norm ceiling. -/
+  floor : SegmentIntervalFloor anchor
+  /-- The retained subinterval preparation, turning expression and numerator bound. -/
+  slice : SegmentIntervalSlice anchor
+
+set_option genInjectivity false in
+/-- Retained executable reciprocal, scaled-numerator, residual and block caches for a segment subinterval. -/
+structure SegmentIntervalCachesData where
+  /-- The retained reciprocal of the endpoint norm ceiling. -/
+  reciprocal : Rational
+  /-- The retained ceiling-scaled turning-expression numerator polynomial. -/
+  scaledNumerator : ScalarPolynomial
+  /-- The retained reciprocal-series residual polynomial for the turning-expression denominator. -/
+  residual : ScalarPolynomial
+  /-- The retained contraction block count for the floor-to-ceiling ratio. -/
+  block : Nat
+
+set_option genInjectivity false in
+/-- Defining reciprocal, polynomial-cache and contraction-block readback laws for `SegmentIntervalCachesData`. -/
+structure SegmentIntervalCachesLaws (context : SegmentIntervalContext)
+    (data : SegmentIntervalCachesData) : Prop where
+  /-- Exact ceiling-reciprocal readback. -/
+  reciprocal_eq : data.reciprocal = context.floor.ceiling⁻¹
+  /-- Exact scaled-numerator readback. -/
+  scaled_eq : data.scaledNumerator = Basic.scale data.reciprocal context.slice.expression.numerator
+  /-- Exact denominator-residual readback. -/
+  residual_eq : data.residual = Reciprocal.residual context.slice.expression.denominator data.reciprocal
+  /-- Exact contraction-block readback. -/
+  block_eq : data.block = Contraction.block context.floor.minimum context.floor.ceiling
+
+set_option genInjectivity false in
+/-- Retained reciprocal, scaled-numerator, residual and contraction-block caches for a segment subinterval. -/
+structure SegmentIntervalCaches (context : SegmentIntervalContext) where
+  /-- The retained executable reciprocal, scaled-numerator, residual and contraction-block caches. -/
+  data : SegmentIntervalCachesData
+  /-- The defining readback laws for the retained subinterval caches. -/
+  laws : SegmentIntervalCachesLaws context data
+
+namespace SegmentIntervalCaches
+
+/-- Read the retained reciprocal of the endpoint norm ceiling. -/
+abbrev reciprocal {context : SegmentIntervalContext} (caches : SegmentIntervalCaches context) : Rational :=
+  caches.data.reciprocal
+
+/-- Exact ceiling-reciprocal readback. -/
+theorem reciprocal_original {context : SegmentIntervalContext} (caches : SegmentIntervalCaches context) :
+    caches.reciprocal = context.floor.ceiling⁻¹ := caches.laws.reciprocal_eq
+
+/-- Read the retained ceiling-scaled turning-expression numerator polynomial. -/
+abbrev scaledNumerator {context : SegmentIntervalContext}
+    (caches : SegmentIntervalCaches context) : ScalarPolynomial := caches.data.scaledNumerator
+
+/-- Read the retained reciprocal-series residual polynomial for the turning-expression denominator. -/
+abbrev residual {context : SegmentIntervalContext}
+    (caches : SegmentIntervalCaches context) : ScalarPolynomial := caches.data.residual
+
+/-- Exact scaled-numerator readback. -/
+theorem scaled_original {context : SegmentIntervalContext} (caches : SegmentIntervalCaches context) :
+    caches.scaledNumerator = Basic.scale caches.reciprocal context.slice.expression.numerator :=
+  caches.laws.scaled_eq
+
+/-- Exact denominator-residual readback. -/
+theorem residual_original {context : SegmentIntervalContext} (caches : SegmentIntervalCaches context) :
+    caches.residual = Reciprocal.residual context.slice.expression.denominator caches.reciprocal :=
+  caches.laws.residual_eq
+
+/-- Read the retained contraction block count for the floor-to-ceiling ratio. -/
+abbrev block {context : SegmentIntervalContext} (caches : SegmentIntervalCaches context) : Nat :=
+  caches.data.block
+
+/-- Exact contraction-block readback. -/
+theorem block_original {context : SegmentIntervalContext} (caches : SegmentIntervalCaches context) :
+    caches.block = Contraction.block context.floor.minimum context.floor.ceiling := caches.laws.block_eq
+
+end SegmentIntervalCaches
+
+variable (context : SegmentIntervalContext)
 
 /-- Endpoint geometry certifies the retained rational turning expression on its same original segment interval. -/
-theorem segment_interval_bounds : RefinementProgram.RationalBounds expression minimum ceiling numeratorBound := by
-  rewrite [numeratorBound_original]
-  exact Line.turningExpression_bounds source first last source_original prepared 1 expression expression_original
-    minimum ceiling minimumPositive
-    (segment_interval_norm_bounds source first last source_original whole imaginary pivot pivot_original
-      minimum ceiling minimumPositive.le firstBound lastBound sameSign ceiling_original
-      lowerParameter upperParameter initial terminal prepared)
+theorem segment_interval_bounds :
+    RefinementProgram.RationalBounds context.slice.expression context.floor.minimum
+      context.floor.ceiling context.slice.numeratorBound := by
+  rewrite [context.slice.numeratorBound_original]
+  exact Line.turningExpression_bounds context.anchor.source context.anchor.first context.anchor.last
+    context.anchor.source_original context.slice.prepared 1 context.slice.expression context.slice.expression_original
+    context.floor.minimum context.floor.ceiling context.floor.minimumPositive
+    (segment_interval_norm_bounds context.anchor.source context.anchor.first context.anchor.last
+      context.anchor.source_original context.anchor.whole context.anchor.imaginary context.anchor.pivot
+      context.anchor.pivot_original context.floor.minimum context.floor.ceiling context.floor.minimumPositive.le
+      context.floor.firstBound context.floor.lastBound context.floor.sameSign context.floor.ceiling_original
+      context.slice.lowerParameter context.slice.upperParameter context.slice.initial context.slice.terminal
+      context.slice.prepared)
 
-variable (reciprocal : Rational) (reciprocal_original : reciprocal = ceiling⁻¹)
-variable (scaledNumerator residual : ScalarPolynomial)
-variable (scaled_original : scaledNumerator = Basic.scale reciprocal expression.numerator)
-variable (residual_original : residual = Reciprocal.residual expression.denominator reciprocal)
-variable (block : Nat) (block_original : block = Contraction.block minimum ceiling)
+variable (caches : SegmentIntervalCaches context)
 
 /-- Adopt actual interval expression and reciprocal caches and construct its genuine original physical source program.
 
@@ -851,12 +976,10 @@ vary between occurrences. Genuine endpoint bounds derive the admission
 payment; no source output or period is selected by this constructor.
 -/
 def segment_interval_program : RefinementProgram :=
-  RefinementProgram.ofRationalCaches expression minimum ceiling numeratorBound reciprocal
-    (segment_interval_bounds source first last source_original whole imaginary pivot pivot_original
-      minimum ceiling minimumPositive firstBound lastBound sameSign ceiling_original
-      lowerParameter upperParameter initial terminal prepared expression expression_original
-      numeratorBound numeratorBound_original)
-    reciprocal_original scaledNumerator residual scaled_original residual_original block block_original
+  RefinementProgram.ofRationalCaches context.slice.expression context.floor.minimum context.floor.ceiling
+    context.slice.numeratorBound caches.reciprocal (segment_interval_bounds context)
+    caches.reciprocal_original caches.scaledNumerator caches.residual caches.scaled_original caches.residual_original
+    caches.block caches.block_original
 
 /-- The same adopted interval program admits the actual original prepared curve's turning coefficient.
 
@@ -865,23 +988,23 @@ quotient derivatives identify the physical coefficient, and the genuine
 endpoint norm floor excludes its denominator throughout the same interval.
 -/
 theorem segment_interval_program_admitted (program : RefinementProgram)
-    (program_original : program = segment_interval_program source first last source_original whole
-      imaginary pivot pivot_original minimum ceiling minimumPositive firstBound lastBound sameSign ceiling_original
-      lowerParameter upperParameter initial terminal prepared expression expression_original numeratorBound
-      numeratorBound_original reciprocal reciprocal_original scaledNumerator residual scaled_original residual_original
-      block block_original) : program.Admits (prepared.turningCoefficient 1) := by
+    (program_original : program = segment_interval_program context caches) :
+    program.Admits (context.slice.prepared.turningCoefficient 1) := by
   rewrite [program_original]
-  apply (RefinementProgram.ofRationalCaches_admits expression minimum ceiling numeratorBound reciprocal
-    (segment_interval_bounds source first last source_original whole imaginary pivot pivot_original
-      minimum ceiling minimumPositive firstBound lastBound sameSign ceiling_original lowerParameter upperParameter
-      initial terminal prepared expression expression_original numeratorBound numeratorBound_original)
-    reciprocal_original scaledNumerator residual scaled_original residual_original block block_original).congr
+  apply (RefinementProgram.ofRationalCaches_admits context.slice.expression context.floor.minimum context.floor.ceiling
+    context.slice.numeratorBound caches.reciprocal (segment_interval_bounds context)
+    caches.reciprocal_original caches.scaledNumerator caches.residual caches.scaled_original caches.residual_original
+    caches.block caches.block_original).congr
   intro time lower upper
-  have bounds := segment_interval_norm_bounds source first last source_original whole imaginary pivot pivot_original
-    minimum ceiling minimumPositive.le firstBound lastBound sameSign ceiling_original
-    lowerParameter upperParameter initial terminal prepared time lower upper
-  exact Line.turningExpression_coefficient source first last source_original prepared 1 expression expression_original
-    time (minimumPositive.trans_le bounds.1).ne'
+  have bounds := segment_interval_norm_bounds context.anchor.source context.anchor.first context.anchor.last
+    context.anchor.source_original context.anchor.whole context.anchor.imaginary context.anchor.pivot
+    context.anchor.pivot_original context.floor.minimum context.floor.ceiling context.floor.minimumPositive.le
+    context.floor.firstBound context.floor.lastBound context.floor.sameSign context.floor.ceiling_original
+    context.slice.lowerParameter context.slice.upperParameter context.slice.initial context.slice.terminal
+    context.slice.prepared time lower upper
+  exact Line.turningExpression_coefficient context.anchor.source context.anchor.first context.anchor.last
+    context.anchor.source_original context.slice.prepared 1 context.slice.expression context.slice.expression_original
+    time (context.floor.minimumPositive.trans_le bounds.1).ne'
 
 end SegmentIntervals
 
@@ -892,40 +1015,258 @@ open Purelib.RationalFunctions.Ascending.Rational.Basic (RationalPolynomial)
 open Purelib.Data.Rat.Geometric
 open Purelib.Polynomial.Ascending.Rational.Basic renaming CoefficientPolynomial → ScalarPolynomial
 
-variable {curve : RationalCurve} {interval : Interval.Bounds}
-variable (prepared : Prepared curve interval.lower interval.upper)
-variable (cell : Turn.Path.HalfPlane prepared.edge interval)
-variable (first last : Canonical)
-variable (firstOriginal : first = curve.point interval.lower) (lastOriginal : last = curve.point interval.upper)
-variable (domain : ∀ time, interval.Contains time → curve.denominatorAt time ≠ 0)
-variable (target : RationalCurve) (targetOriginal : target = Line.segment first last)
-variable (chord : Prepared target 0 1) (pivot : CoordinatePolynomial)
-variable (pivotOriginal : pivot = if cell.axis then chord.edge.imagPart else chord.edge.realPart)
-variable (minimum ceiling : Rational)
-variable (minimumOriginal : minimum =
-  min ((if cell.axis then first.im else first.re) ^ 2) ((if cell.axis then last.im else last.re) ^ 2))
-variable (ceilingOriginal : ceiling = first.normSq + last.normSq)
-variable (expression : RationalPolynomial) (expressionOriginal : expression = Line.turningExpression first last 1 0 1)
-variable (numeratorBound : Rational)
-variable (numeratorBoundOriginal : numeratorBound = ((1 - 0) * (first.re * last.im - first.im * last.re)) ^ 2)
-variable (reciprocal : Rational) (reciprocalOriginal : reciprocal = ceiling⁻¹)
-variable (scaledNumerator residual : ScalarPolynomial)
-variable (scaledOriginal : scaledNumerator = Basic.scale reciprocal expression.numerator)
-variable (residualOriginal : residual = Reciprocal.residual expression.denominator reciprocal)
-variable (block : Nat) (blockOriginal : block = Contraction.block minimum ceiling)
+set_option genInjectivity false in
+/-- Retained executable endpoints, chord curve, preparation, pivot polynomial and floor for a half-plane cell. -/
+structure HalfPlaneChordCoreData where
+  /-- The retained physical initial point of the source interval. -/
+  first : Canonical
+  /-- The retained physical terminal point of the source interval. -/
+  last : Canonical
+  /-- The retained endpoint-chord curve. -/
+  target : RationalCurve
+  /-- The retained unit-interval preparation of the endpoint chord. -/
+  chord : Prepared target 0 1
+  /-- The retained pivot coordinate polynomial of the endpoint chord on the source cell's axis. -/
+  pivot : CoordinatePolynomial
+  /-- The retained endpoint pivot-square minimum on the source cell's axis. -/
+  minimum : Rational
 
-include firstOriginal lastOriginal domain minimumOriginal
+set_option genInjectivity false in
+/-- Defining endpoint, domain, chord-segment, pivot and minimum laws for `HalfPlaneChordCoreData`. -/
+structure HalfPlaneChordCoreLaws {curve : RationalCurve} {interval : Interval.Bounds}
+    (prepared : Prepared curve interval.lower interval.upper) (cell : Turn.Path.HalfPlane prepared.edge interval)
+    (data : HalfPlaneChordCoreData) : Type where
+  /-- Exact initial-endpoint readback on the original curve. -/
+  first_eq : data.first = curve.point interval.lower
+  /-- Exact terminal-endpoint readback on the original curve. -/
+  last_eq : data.last = curve.point interval.upper
+  /-- Nonzero denominator evidence across the whole source parameter interval. -/
+  domain : ∀ time, interval.Contains time → curve.denominatorAt time ≠ 0
+  /-- Exact line-segment provenance for the retained chord curve. -/
+  target_eq : data.target = Line.segment data.first data.last
+  /-- Exact coordinate-axis readback for the retained chord pivot polynomial. -/
+  pivot_eq : data.pivot = if cell.axis then data.chord.edge.imagPart else data.chord.edge.realPart
+  /-- Exact endpoint-minimum readback on the source cell's selected coordinate axis. -/
+  minimum_eq : data.minimum =
+    min ((if cell.axis then data.first.im else data.first.re) ^ 2)
+      ((if cell.axis then data.last.im else data.last.re) ^ 2)
+
+set_option genInjectivity false in
+/-- Retained physical endpoints, denominator domain, chord preparation and axis-pivot floor for a half-plane cell. -/
+structure HalfPlaneChordCore {curve : RationalCurve} {interval : Interval.Bounds}
+    (prepared : Prepared curve interval.lower interval.upper) (cell : Turn.Path.HalfPlane prepared.edge interval) where
+  /-- The retained executable endpoints, chord curve, preparation, pivot polynomial and floor. -/
+  data : HalfPlaneChordCoreData
+  /-- The defining endpoint, domain, chord-segment, pivot and minimum laws. -/
+  laws : HalfPlaneChordCoreLaws prepared cell data
+
+namespace HalfPlaneChordCore
+
+/-- Read the retained physical initial point of the source interval. -/
+abbrev first {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    (core : HalfPlaneChordCore prepared cell) : Canonical := core.data.first
+
+/-- Read the retained physical terminal point of the source interval. -/
+abbrev last {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    (core : HalfPlaneChordCore prepared cell) : Canonical := core.data.last
+
+/-- Exact initial-endpoint readback on the original curve. -/
+theorem firstOriginal {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    (core : HalfPlaneChordCore prepared cell) : core.first = curve.point interval.lower := core.laws.first_eq
+
+/-- Exact terminal-endpoint readback on the original curve. -/
+theorem lastOriginal {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    (core : HalfPlaneChordCore prepared cell) : core.last = curve.point interval.upper := core.laws.last_eq
+
+/-- Nonzero denominator evidence across the whole source parameter interval. -/
+theorem domain {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    (core : HalfPlaneChordCore prepared cell) :
+    ∀ time, interval.Contains time → curve.denominatorAt time ≠ 0 := core.laws.domain
+
+/-- Read the retained endpoint-chord curve. -/
+abbrev target {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    (core : HalfPlaneChordCore prepared cell) : RationalCurve := core.data.target
+
+/-- Exact line-segment provenance for the retained chord curve. -/
+theorem targetOriginal {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    (core : HalfPlaneChordCore prepared cell) : core.target = Line.segment core.first core.last :=
+  core.laws.target_eq
+
+/-- Read the retained unit-interval preparation of the endpoint chord. -/
+abbrev chord {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    (core : HalfPlaneChordCore prepared cell) : Prepared core.target 0 1 := core.data.chord
+
+/-- Read the retained pivot coordinate polynomial of the endpoint chord on the source cell's axis. -/
+abbrev pivot {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    (core : HalfPlaneChordCore prepared cell) : CoordinatePolynomial := core.data.pivot
+
+/-- Exact coordinate-axis readback for the retained chord pivot polynomial. -/
+theorem pivotOriginal {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    (core : HalfPlaneChordCore prepared cell) :
+    core.pivot = if cell.axis then core.chord.edge.imagPart else core.chord.edge.realPart := core.laws.pivot_eq
+
+/-- Read the retained endpoint pivot-square minimum on the source cell's axis. -/
+abbrev minimum {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    (core : HalfPlaneChordCore prepared cell) : Rational := core.data.minimum
+
+/-- Exact endpoint-minimum readback on the source cell's selected coordinate axis. -/
+theorem minimumOriginal {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    (core : HalfPlaneChordCore prepared cell) :
+    core.minimum = min ((if cell.axis then core.first.im else core.first.re) ^ 2)
+      ((if cell.axis then core.last.im else core.last.re) ^ 2) := core.laws.minimum_eq
+
+end HalfPlaneChordCore
+
+set_option genInjectivity false in
+/-- Retained endpoint norm ceiling, unit-interval turning expression and numerator bound for a half-plane chord. -/
+structure HalfPlaneChordBounds {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    (core : HalfPlaneChordCore prepared cell) where
+  /-- The retained endpoint-quadrance norm ceiling for the chord. -/
+  ceiling : Rational
+  /-- Exact endpoint-quadrance readback for the retained norm ceiling. -/
+  ceilingOriginal : ceiling = core.first.normSq + core.last.normSq
+  /-- The retained unit-interval rational turning expression of the endpoint chord. -/
+  expression : RationalPolynomial
+  /-- Exact chord turning-expression provenance on the unit interval. -/
+  expressionOriginal : expression = Line.turningExpression core.first core.last 1 0 1
+  /-- The retained squared numerator bound for the endpoint chord. -/
+  numeratorBound : Rational
+  /-- Exact determinant-square readback for the retained numerator bound. -/
+  numeratorBoundOriginal : numeratorBound =
+    ((1 - 0) * (core.first.re * core.last.im - core.first.im * core.last.re)) ^ 2
+
+set_option genInjectivity false in
+/-- Retained executable reciprocal, scaled-numerator, residual and contraction-block caches for a half-plane chord. -/
+structure HalfPlaneChordReciprocalData where
+  /-- The retained reciprocal of the chord's norm ceiling. -/
+  reciprocal : Rational
+  /-- The retained ceiling-scaled numerator polynomial of the chord turning expression. -/
+  scaledNumerator : ScalarPolynomial
+  /-- The retained reciprocal-series residual polynomial of the chord turning expression. -/
+  residual : ScalarPolynomial
+  /-- The retained contraction block count for the chord's floor-to-ceiling ratio. -/
+  block : Nat
+
+set_option genInjectivity false in
+/-- Defining reciprocal, polynomial-cache and contraction-block readback laws for `HalfPlaneChordReciprocalData`. -/
+structure HalfPlaneChordReciprocalLaws {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    {core : HalfPlaneChordCore prepared cell} (bounds : HalfPlaneChordBounds core)
+    (data : HalfPlaneChordReciprocalData) : Type where
+  /-- Exact ceiling-reciprocal readback. -/
+  reciprocal_eq : data.reciprocal = bounds.ceiling⁻¹
+  /-- Exact scaled-numerator readback. -/
+  scaled_eq : data.scaledNumerator = Basic.scale data.reciprocal bounds.expression.numerator
+  /-- Exact denominator-residual readback. -/
+  residual_eq : data.residual = Reciprocal.residual bounds.expression.denominator data.reciprocal
+  /-- Exact contraction-block readback. -/
+  block_eq : data.block = Contraction.block core.minimum bounds.ceiling
+
+set_option genInjectivity false in
+/-- Retained reciprocal, scaled-numerator, residual and contraction-block caches for a half-plane chord. -/
+structure HalfPlaneChordReciprocal {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    {core : HalfPlaneChordCore prepared cell} (bounds : HalfPlaneChordBounds core) where
+  /-- The retained executable reciprocal, scaled-numerator, residual and contraction-block caches. -/
+  data : HalfPlaneChordReciprocalData
+  /-- The defining readback laws for the retained chord reciprocal caches. -/
+  laws : HalfPlaneChordReciprocalLaws bounds data
+
+namespace HalfPlaneChordReciprocal
+
+/-- Read the retained reciprocal of the chord's norm ceiling. -/
+abbrev reciprocal {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    {core : HalfPlaneChordCore prepared cell} {bounds : HalfPlaneChordBounds core}
+    (caches : HalfPlaneChordReciprocal bounds) : Rational := caches.data.reciprocal
+
+/-- Exact ceiling-reciprocal readback. -/
+theorem reciprocalOriginal {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    {core : HalfPlaneChordCore prepared cell} {bounds : HalfPlaneChordBounds core}
+    (caches : HalfPlaneChordReciprocal bounds) : caches.reciprocal = bounds.ceiling⁻¹ :=
+  caches.laws.reciprocal_eq
+
+/-- Read the retained ceiling-scaled numerator polynomial of the chord turning expression. -/
+abbrev scaledNumerator {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    {core : HalfPlaneChordCore prepared cell} {bounds : HalfPlaneChordBounds core}
+    (caches : HalfPlaneChordReciprocal bounds) : ScalarPolynomial := caches.data.scaledNumerator
+
+/-- Read the retained reciprocal-series residual polynomial of the chord turning expression. -/
+abbrev residual {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    {core : HalfPlaneChordCore prepared cell} {bounds : HalfPlaneChordBounds core}
+    (caches : HalfPlaneChordReciprocal bounds) : ScalarPolynomial := caches.data.residual
+
+/-- Exact scaled-numerator readback. -/
+theorem scaledOriginal {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    {core : HalfPlaneChordCore prepared cell} {bounds : HalfPlaneChordBounds core}
+    (caches : HalfPlaneChordReciprocal bounds) :
+    caches.scaledNumerator = Basic.scale caches.reciprocal bounds.expression.numerator :=
+  caches.laws.scaled_eq
+
+/-- Exact denominator-residual readback. -/
+theorem residualOriginal {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    {core : HalfPlaneChordCore prepared cell} {bounds : HalfPlaneChordBounds core}
+    (caches : HalfPlaneChordReciprocal bounds) :
+    caches.residual = Reciprocal.residual bounds.expression.denominator caches.reciprocal :=
+  caches.laws.residual_eq
+
+/-- Read the retained contraction block count for the chord's floor-to-ceiling ratio. -/
+abbrev block {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    {core : HalfPlaneChordCore prepared cell} {bounds : HalfPlaneChordBounds core}
+    (caches : HalfPlaneChordReciprocal bounds) : Nat := caches.data.block
+
+/-- Exact contraction-block readback. -/
+theorem blockOriginal {curve : RationalCurve} {interval : Interval.Bounds}
+    {prepared : Prepared curve interval.lower interval.upper} {cell : Turn.Path.HalfPlane prepared.edge interval}
+    {core : HalfPlaneChordCore prepared cell} {bounds : HalfPlaneChordBounds core}
+    (caches : HalfPlaneChordReciprocal bounds) :
+    caches.block = Contraction.block core.minimum bounds.ceiling := caches.laws.block_eq
+
+end HalfPlaneChordReciprocal
+
+variable {curve : RationalCurve} {interval : Interval.Bounds}
+variable (prepared : Prepared curve interval.lower interval.upper) (cell : Turn.Path.HalfPlane prepared.edge interval)
+variable (core : HalfPlaneChordCore prepared cell)
+variable (bounds : HalfPlaneChordBounds core) (caches : HalfPlaneChordReciprocal bounds)
 
 /-- The original strict leaf derives the actual endpoint-chord norm floor and same-sign coordinate evidence. -/
 private theorem segmentSourceBounds :
-    0 < minimum ∧ minimum ≤ (if cell.axis then first.im else first.re) ^ 2 ∧
-      minimum ≤ (if cell.axis then last.im else last.re) ^ 2 ∧
-        0 < (if cell.axis then first.im else first.re) * (if cell.axis then last.im else last.re) :=
+    0 < core.minimum ∧ core.minimum ≤ (if cell.axis then core.first.im else core.first.re) ^ 2 ∧
+      core.minimum ≤ (if cell.axis then core.last.im else core.last.re) ^ 2 ∧
+        0 < (if cell.axis then core.first.im else core.first.re) *
+          (if cell.axis then core.last.im else core.last.re) :=
   prepared.segment_endpoint_floor cell.axis cell.pivot cell.pivot_axis cell.pivotCertificate
-    first last firstOriginal lastOriginal
-    (domain interval.lower ⟨Purelib.Data.Rat.Fraction.Order.Basic.le_refl _, interval.valid⟩)
-    (domain interval.upper ⟨interval.valid, Purelib.Data.Rat.Fraction.Order.Basic.le_refl _⟩)
-    minimum minimumOriginal
+    core.first core.last core.firstOriginal core.lastOriginal
+    (core.domain interval.lower ⟨Purelib.Data.Rat.Fraction.Order.Basic.le_refl _, interval.valid⟩)
+    (core.domain interval.upper ⟨interval.valid, Purelib.Data.Rat.Fraction.Order.Basic.le_refl _⟩)
+    core.minimum core.minimumOriginal
+
+/-- View a half-plane chord core and bounds as a unit-interval `SegmentIntervalContext`. -/
+private abbrev chordIntervalContext : SegmentIntervalContext :=
+  have floor := segmentSourceBounds prepared cell core
+  ⟨⟨core.target, core.first, core.last, core.targetOriginal, core.chord, cell.axis, core.pivot, core.pivotOriginal⟩,
+    ⟨core.minimum, bounds.ceiling, floor.1, floor.2.1, floor.2.2.1, floor.2.2.2.le, bounds.ceilingOriginal⟩,
+    ⟨0, 1, by constructor <;> decide, by constructor <;> decide, core.chord, bounds.expression,
+      bounds.expressionOriginal, bounds.numeratorBound, bounds.numeratorBoundOriginal⟩⟩
 
 /-- Construct a genuine endpoint-chord source from the same original strict leaf and supplied rational caches.
 
@@ -935,12 +1276,9 @@ actual chord expression before the original cache-adopting program runs.
 No target checker, target admission or source-output relation is assumed.
 -/
 def halfPlane_segment_program : RefinementProgram :=
-  have floor := segmentSourceBounds prepared cell first last firstOriginal lastOriginal domain minimum minimumOriginal
-  segment_interval_program target first last targetOriginal chord cell.axis pivot pivotOriginal
-    minimum ceiling floor.1 floor.2.1 floor.2.2.1 floor.2.2.2.le ceilingOriginal
-    0 1 (by constructor <;> decide) (by constructor <;> decide) chord expression expressionOriginal
-    numeratorBound numeratorBoundOriginal reciprocal reciprocalOriginal scaledNumerator residual
-    scaledOriginal residualOriginal block blockOriginal
+  segment_interval_program (chordIntervalContext prepared cell core bounds)
+    ⟨⟨caches.reciprocal, caches.scaledNumerator, caches.residual, caches.block⟩,
+      ⟨caches.reciprocalOriginal, caches.scaledOriginal, caches.residualOriginal, caches.blockOriginal⟩⟩
 
 /-- The same retained endpoint-chord program admits its actual supplied original quotient differential.
 
@@ -949,18 +1287,12 @@ source leaf supplies all floor and sign evidence internally; the original
 segment law supplies the genuine affine tangent and coefficient.
 -/
 theorem halfPlane_segment_program_admitted (program : RefinementProgram)
-    (programOriginal : program = halfPlane_segment_program prepared cell first last firstOriginal lastOriginal domain
-      target targetOriginal chord pivot pivotOriginal minimum ceiling minimumOriginal ceilingOriginal
-      expression expressionOriginal numeratorBound numeratorBoundOriginal reciprocal reciprocalOriginal
-      scaledNumerator residual scaledOriginal residualOriginal block blockOriginal) :
-    program.Admits (chord.turningCoefficient 1) := by
-  have floor := segmentSourceBounds prepared cell first last firstOriginal lastOriginal domain minimum minimumOriginal
-  apply segment_interval_program_admitted target first last targetOriginal chord cell.axis pivot pivotOriginal
-    minimum ceiling floor.1 floor.2.1 floor.2.2.1 floor.2.2.2.le ceilingOriginal
-    0 1 (by constructor <;> decide) (by constructor <;> decide) chord expression expressionOriginal
-    numeratorBound numeratorBoundOriginal reciprocal reciprocalOriginal scaledNumerator residual
-    scaledOriginal residualOriginal block blockOriginal program
-  exact programOriginal
+    (programOriginal : program = halfPlane_segment_program prepared cell core bounds caches) :
+    program.Admits (core.chord.turningCoefficient 1) :=
+  segment_interval_program_admitted (chordIntervalContext prepared cell core bounds)
+    ⟨⟨caches.reciprocal, caches.scaledNumerator, caches.residual, caches.block⟩,
+      ⟨caches.reciprocalOriginal, caches.scaledOriginal, caches.residualOriginal, caches.blockOriginal⟩⟩
+    program programOriginal
 
 /-- Exact constructor provenance retains every supplied endpoint-chord source cache.
 
@@ -969,12 +1301,7 @@ strict cell, physical endpoints, target preparation, coefficient tables,
 reciprocal and block. It introduces no replacement program or admission.
 -/
 @[expose] def segmentProgramOriginal (program : RefinementProgram) : Prop :=
-  program = halfPlane_segment_program prepared cell first last firstOriginal lastOriginal domain
-    target targetOriginal chord pivot pivotOriginal minimum ceiling minimumOriginal ceilingOriginal
-    expression expressionOriginal numeratorBound numeratorBoundOriginal reciprocal reciprocalOriginal
-    scaledNumerator residual scaledOriginal residualOriginal block blockOriginal
-
-include targetOriginal chord pivotOriginal ceilingOriginal expressionOriginal numeratorBoundOriginal
+  program = halfPlane_segment_program prepared cell core bounds caches
 
 /-- Actual strict-leaf geometry bounds the supplied original endpoint-chord quotient on its whole unit cell.
 
@@ -984,12 +1311,8 @@ endpoint ceiling give genuine rational bounds, with no target admission or
 output relation as an input.
 -/
 theorem halfPlane_segment_bounds :
-    RefinementProgram.RationalBounds expression minimum ceiling numeratorBound := by
-  have floor := segmentSourceBounds prepared cell first last firstOriginal lastOriginal domain minimum minimumOriginal
-  exact segment_interval_bounds target first last targetOriginal chord cell.axis pivot pivotOriginal
-    minimum ceiling floor.1 floor.2.1 floor.2.2.1 floor.2.2.2.le ceilingOriginal
-    0 1 (by constructor <;> decide) (by constructor <;> decide) chord expression expressionOriginal
-    numeratorBound numeratorBoundOriginal
+    RefinementProgram.RationalBounds bounds.expression core.minimum bounds.ceiling bounds.numeratorBound :=
+  segment_interval_bounds (chordIntervalContext prepared cell core bounds)
 
 /-- The original half-plane factory is the cache constructor on any proof of the same bounds.
 
@@ -997,13 +1320,12 @@ The supplied expression and all executable caches are unchanged. The bounds
 proof may come from another construction of the same endpoint geometry.
 -/
 theorem halfPlane_segment_program_cached
-    (bounds : RefinementProgram.RationalBounds expression minimum ceiling numeratorBound) :
-    segmentProgramOriginal prepared cell first last firstOriginal lastOriginal domain
-      target targetOriginal chord pivot pivotOriginal minimum ceiling minimumOriginal ceilingOriginal
-      expression expressionOriginal numeratorBound numeratorBoundOriginal reciprocal reciprocalOriginal
-      scaledNumerator residual scaledOriginal residualOriginal block blockOriginal
-      (RefinementProgram.ofRationalCaches expression minimum ceiling numeratorBound reciprocal bounds
-        reciprocalOriginal scaledNumerator residual scaledOriginal residualOriginal block blockOriginal) := by
+    (rationalBounds : RefinementProgram.RationalBounds bounds.expression core.minimum bounds.ceiling
+      bounds.numeratorBound) :
+    segmentProgramOriginal prepared cell core bounds caches
+      (RefinementProgram.ofRationalCaches bounds.expression core.minimum bounds.ceiling bounds.numeratorBound
+        caches.reciprocal rationalBounds caches.reciprocalOriginal caches.scaledNumerator caches.residual
+        caches.scaledOriginal caches.residualOriginal caches.block caches.blockOriginal) := by
   rfl
 
 /-- Retain the original endpoint-chord quotient caches and already-built program as their exact source view.
@@ -1014,54 +1336,31 @@ reciprocal caches. Only the existing RationalSource tuple is formed; no
 program, polynomial, observation or preparation is reconstructed.
 -/
 def halfPlane_segment_source (program : RefinementProgram)
-    (programOriginal : segmentProgramOriginal prepared cell first last firstOriginal lastOriginal domain
-    target targetOriginal chord pivot pivotOriginal minimum ceiling minimumOriginal ceilingOriginal
-    expression expressionOriginal numeratorBound numeratorBoundOriginal reciprocal reciprocalOriginal
-    scaledNumerator residual scaledOriginal residualOriginal block blockOriginal program) :
-    RefinementProgram.RationalSource expression minimum ceiling numeratorBound
-      (halfPlane_segment_bounds prepared cell first last firstOriginal lastOriginal domain
-      target targetOriginal chord pivot pivotOriginal minimum ceiling minimumOriginal ceilingOriginal
-      expression expressionOriginal numeratorBound numeratorBoundOriginal) :=
-  RefinementProgram.RationalSource.ofCaches expression minimum ceiling numeratorBound
-    (halfPlane_segment_bounds prepared cell first last firstOriginal lastOriginal domain
-      target targetOriginal chord pivot pivotOriginal minimum ceiling minimumOriginal ceilingOriginal
-      expression expressionOriginal numeratorBound numeratorBoundOriginal) reciprocal reciprocalOriginal
-    scaledNumerator residual scaledOriginal residualOriginal block blockOriginal program programOriginal
+    (programOriginal : segmentProgramOriginal prepared cell core bounds caches program) :
+    RefinementProgram.RationalSource bounds.expression core.minimum bounds.ceiling bounds.numeratorBound
+      (halfPlane_segment_bounds prepared cell core bounds) :=
+  RefinementProgram.RationalSource.ofCaches bounds.expression core.minimum bounds.ceiling bounds.numeratorBound
+    (halfPlane_segment_bounds prepared cell core bounds) caches.reciprocal caches.reciprocalOriginal
+    caches.scaledNumerator caches.residual caches.scaledOriginal caches.residualOriginal
+    caches.block caches.blockOriginal program programOriginal
 
 /-- Endpoint-chord source adoption retains all five supplied original cache fields exactly. -/
 theorem halfPlane_segment_source_original (program : RefinementProgram)
-    (programOriginal : segmentProgramOriginal prepared cell first last firstOriginal lastOriginal domain
-    target targetOriginal chord pivot pivotOriginal minimum ceiling minimumOriginal ceilingOriginal
-    expression expressionOriginal numeratorBound numeratorBoundOriginal reciprocal reciprocalOriginal
-    scaledNumerator residual scaledOriginal residualOriginal block blockOriginal program) :
-    let actual := halfPlane_segment_source prepared cell first last firstOriginal lastOriginal domain
-      target targetOriginal chord pivot pivotOriginal minimum ceiling minimumOriginal ceilingOriginal
-      expression expressionOriginal numeratorBound numeratorBoundOriginal reciprocal reciprocalOriginal
-      scaledNumerator residual scaledOriginal residualOriginal block blockOriginal program programOriginal
-    actual.reciprocal = reciprocal ∧ actual.scaledNumerator = scaledNumerator ∧ actual.residual = residual ∧
-      actual.block = block ∧ actual.program = program := by
+    (programOriginal : segmentProgramOriginal prepared cell core bounds caches program) :
+    let actual := halfPlane_segment_source prepared cell core bounds caches program programOriginal
+    actual.reciprocal = caches.reciprocal ∧ actual.scaledNumerator = caches.scaledNumerator ∧
+      actual.residual = caches.residual ∧ actual.block = caches.block ∧ actual.program = program := by
   dsimp only [halfPlane_segment_source]
-  exact RefinementProgram.RationalSource.ofCaches_original expression minimum ceiling numeratorBound
-    (halfPlane_segment_bounds prepared cell first last firstOriginal lastOriginal domain
-      target targetOriginal chord pivot pivotOriginal minimum ceiling minimumOriginal ceilingOriginal
-      expression expressionOriginal numeratorBound numeratorBoundOriginal) reciprocal reciprocalOriginal
-    scaledNumerator residual scaledOriginal residualOriginal block blockOriginal program programOriginal
+  exact RefinementProgram.RationalSource.ofCaches_original bounds.expression core.minimum bounds.ceiling
+    bounds.numeratorBound (halfPlane_segment_bounds prepared cell core bounds) caches.reciprocal
+    caches.reciprocalOriginal caches.scaledNumerator caches.residual caches.scaledOriginal caches.residualOriginal
+    caches.block caches.blockOriginal program programOriginal
 
 /-- The adopted endpoint-chord source reads the same supplied actual program without constructing it again. -/
 theorem halfPlane_segment_source_program (program : RefinementProgram)
-    (programOriginal : segmentProgramOriginal prepared cell first last firstOriginal lastOriginal domain
-    target targetOriginal chord pivot pivotOriginal minimum ceiling minimumOriginal ceilingOriginal
-    expression expressionOriginal numeratorBound numeratorBoundOriginal reciprocal reciprocalOriginal
-    scaledNumerator residual scaledOriginal residualOriginal block blockOriginal program) :
-    (halfPlane_segment_source prepared cell first last firstOriginal lastOriginal domain
-    target targetOriginal chord pivot pivotOriginal minimum ceiling minimumOriginal ceilingOriginal
-    expression expressionOriginal numeratorBound numeratorBoundOriginal reciprocal reciprocalOriginal
-    scaledNumerator residual scaledOriginal residualOriginal block blockOriginal program programOriginal).program =
-      program :=
-  (halfPlane_segment_source_original prepared cell first last firstOriginal lastOriginal domain
-    target targetOriginal chord pivot pivotOriginal minimum ceiling minimumOriginal ceilingOriginal
-    expression expressionOriginal numeratorBound numeratorBoundOriginal reciprocal reciprocalOriginal
-    scaledNumerator residual scaledOriginal residualOriginal block blockOriginal program programOriginal).2.2.2.2
+    (programOriginal : segmentProgramOriginal prepared cell core bounds caches program) :
+    (halfPlane_segment_source prepared cell core bounds caches program programOriginal).program = program :=
+  (halfPlane_segment_source_original prepared cell core bounds caches program programOriginal).2.2.2.2
 
 /-- The genuine retained chord source admits its actual original prepared angular coefficient.
 
@@ -1071,110 +1370,253 @@ segment derivative identifies that quotient with the retained preparation's
 turning form. No target admission, output or winding equality is assumed.
 -/
 theorem halfPlane_segment_source_admitted
-    (source : RefinementProgram.RationalSource expression minimum ceiling numeratorBound
-      (halfPlane_segment_bounds prepared cell first last firstOriginal lastOriginal domain
-      target targetOriginal chord pivot pivotOriginal minimum ceiling minimumOriginal ceilingOriginal
-      expression expressionOriginal numeratorBound numeratorBoundOriginal)) :
-    source.program.Admits (chord.turningCoefficient 1) := by
-  have floor := segmentSourceBounds prepared cell first last firstOriginal lastOriginal domain minimum minimumOriginal
+    (source : RefinementProgram.RationalSource bounds.expression core.minimum bounds.ceiling bounds.numeratorBound
+      (halfPlane_segment_bounds prepared cell core bounds)) :
+    source.program.Admits (core.chord.turningCoefficient 1) := by
+  have floor := segmentSourceBounds prepared cell core
   apply source.admitted.congr
   intro time lower upper
-  have norm := segment_interval_norm_bounds target first last targetOriginal chord cell.axis pivot pivotOriginal
-    minimum ceiling floor.1.le floor.2.1 floor.2.2.1 floor.2.2.2.le ceilingOriginal
-    0 1 (by constructor <;> decide) (by constructor <;> decide) chord time lower upper
-  exact Line.turningExpression_coefficient target first last targetOriginal chord 1 expression expressionOriginal
-    time (floor.1.trans_le norm.1).ne'
+  have norm := segment_interval_norm_bounds core.target core.first core.last core.targetOriginal core.chord cell.axis
+    core.pivot core.pivotOriginal core.minimum bounds.ceiling floor.1.le floor.2.1 floor.2.2.1 floor.2.2.2.le
+    bounds.ceilingOriginal 0 1 (by constructor <;> decide) (by constructor <;> decide) core.chord time lower upper
+  exact Line.turningExpression_coefficient core.target core.first core.last core.targetOriginal core.chord 1
+    bounds.expression bounds.expressionOriginal time (floor.1.trans_le norm.1).ne'
 
 end HalfPlaneSegmentSources
 
 section
 
-variable (curves : Fin 2 → RationalCurve) (intervals : Fin 2 → Interval.Bounds)
-variable (preparations : ∀ index, Prepared (curves index) (intervals index).lower (intervals index).upper)
-variable (imaginary : Bool)
-variable (partials : Fin 2 → VectorData CoordinatePolynomial 2)
-variable (partials_original : ∀ index, partials index = (preparations index).edge.derivatives)
-variable (pivots transverses pivotDerivatives transverseDerivatives : Fin 2 → CoordinatePolynomial)
-variable (pivots_original : ∀ index,
-  pivots index = if imaginary then (preparations index).edge.imagPart else (preparations index).edge.realPart)
-variable (transverses_original : ∀ index,
-  transverses index = if imaginary then -(preparations index).edge.realPart else (preparations index).edge.imagPart)
-variable (pivotDerivatives_original : ∀ index, pivotDerivatives index = Dense.Derivative.derivative (pivots index))
-variable (transverseDerivatives_original : ∀ index,
-  transverseDerivatives index = Dense.Derivative.derivative (transverses index))
-variable (radius factor : Rational) (radiusPositive : 0 < radius) (factor_original : factor = 1 / (2 * radius))
-variable (defined : ∀ index time, (intervals index).Contains time → (curves index).denominatorAt time ≠ 0)
-variable (pivotNonzero : ∀ index time, (intervals index).Contains time → (pivots index).eval time ≠ 0)
-variable (ranges : ∀ index time, (intervals index).Contains time →
-  -radius ≤ (transverses index).eval time / (pivots index).eval time ∧
-    (transverses index).eval time / (pivots index).eval time ≤ radius)
-variable (initial : (preparations 0).position 1 (intervals 0).lower =
-  (preparations 1).position 1 (intervals 1).lower)
-variable (terminal : (preparations 0).position 1 (intervals 0).upper =
-  (preparations 1).position 1 (intervals 1).upper)
+set_option genInjectivity false in
+/-- Retained pair of prepared rational curves, coordinate axis and derivative tables for normalized comparison. -/
+structure NormalizedPairGeometry where
+  /-- The two retained rational curves. -/
+  curves : Fin 2 → RationalCurve
+  /-- The two retained parameter intervals. -/
+  intervals : Fin 2 → Interval.Bounds
+  /-- The two retained curve preparations on their intervals. -/
+  preparations : ∀ index, Prepared (curves index) (intervals index).lower (intervals index).upper
+  /-- Whether the imaginary coordinate is selected as the shared pivot axis. -/
+  imaginary : Bool
+  /-- The two retained derivative tables for the cleared polynomial edges. -/
+  partials : Fin 2 → VectorData CoordinatePolynomial 2
+  /-- Exact derivative-table readbacks for both preparations. -/
+  partials_original : ∀ index, partials index = (preparations index).edge.derivatives
 
-include preparations pivots_original transverses_original defined initial terminal in
+set_option genInjectivity false in
+/-- Retained executable pivot, transverse and formal-derivative coordinate polynomials for a normalized curve pair. -/
+structure NormalizedPairDerivativesData where
+  /-- The two retained pivot coordinate polynomials. -/
+  pivots : Fin 2 → CoordinatePolynomial
+  /-- The two retained transverse coordinate polynomials. -/
+  transverses : Fin 2 → CoordinatePolynomial
+  /-- The two retained formal derivatives of the pivot polynomials. -/
+  pivotDerivatives : Fin 2 → CoordinatePolynomial
+  /-- The two retained formal derivatives of the transverse polynomials. -/
+  transverseDerivatives : Fin 2 → CoordinatePolynomial
+
+set_option genInjectivity false in
+/-- Defining coordinate-axis and formal-derivative readback laws for `NormalizedPairDerivativesData`. -/
+structure NormalizedPairDerivativesLaws (geometry : NormalizedPairGeometry)
+    (data : NormalizedPairDerivativesData) : Prop where
+  /-- Exact pivot-polynomial readbacks on the selected coordinate axis. -/
+  pivots_eq : ∀ index, data.pivots index =
+    if geometry.imaginary then (geometry.preparations index).edge.imagPart
+    else (geometry.preparations index).edge.realPart
+  /-- Exact transverse-polynomial readbacks on the selected coordinate axis. -/
+  transverses_eq : ∀ index, data.transverses index =
+    if geometry.imaginary then -(geometry.preparations index).edge.realPart
+    else (geometry.preparations index).edge.imagPart
+  /-- Exact formal-derivative readbacks for both pivot polynomials. -/
+  pivotDerivatives_eq : ∀ index, data.pivotDerivatives index = Dense.Derivative.derivative (data.pivots index)
+  /-- Exact formal-derivative readbacks for both transverse polynomials. -/
+  transverseDerivatives_eq : ∀ index,
+    data.transverseDerivatives index = Dense.Derivative.derivative (data.transverses index)
+
+set_option genInjectivity false in
+/-- Retained pivot, transverse and formal-derivative coordinate polynomials for a normalized curve pair. -/
+structure NormalizedPairDerivatives (geometry : NormalizedPairGeometry) where
+  /-- The retained executable pivot, transverse and formal-derivative polynomials. -/
+  data : NormalizedPairDerivativesData
+  /-- The defining coordinate-axis and formal-derivative readback laws. -/
+  laws : NormalizedPairDerivativesLaws geometry data
+
+namespace NormalizedPairDerivatives
+
+/-- Read the two retained pivot coordinate polynomials. -/
+abbrev pivots {geometry : NormalizedPairGeometry}
+    (derivatives : NormalizedPairDerivatives geometry) : Fin 2 → CoordinatePolynomial :=
+  derivatives.data.pivots
+
+/-- Read the two retained transverse coordinate polynomials. -/
+abbrev transverses {geometry : NormalizedPairGeometry}
+    (derivatives : NormalizedPairDerivatives geometry) : Fin 2 → CoordinatePolynomial :=
+  derivatives.data.transverses
+
+/-- Read the two retained formal derivatives of the pivot polynomials. -/
+abbrev pivotDerivatives {geometry : NormalizedPairGeometry}
+    (derivatives : NormalizedPairDerivatives geometry) : Fin 2 → CoordinatePolynomial :=
+  derivatives.data.pivotDerivatives
+
+/-- Read the two retained formal derivatives of the transverse polynomials. -/
+abbrev transverseDerivatives {geometry : NormalizedPairGeometry}
+    (derivatives : NormalizedPairDerivatives geometry) : Fin 2 → CoordinatePolynomial :=
+  derivatives.data.transverseDerivatives
+
+/-- Exact pivot-polynomial readbacks on the selected coordinate axis. -/
+theorem pivots_original {geometry : NormalizedPairGeometry}
+    (derivatives : NormalizedPairDerivatives geometry) :
+    ∀ index, derivatives.pivots index =
+      if geometry.imaginary then (geometry.preparations index).edge.imagPart
+      else (geometry.preparations index).edge.realPart :=
+  derivatives.laws.pivots_eq
+
+/-- Exact transverse-polynomial readbacks on the selected coordinate axis. -/
+theorem transverses_original {geometry : NormalizedPairGeometry}
+    (derivatives : NormalizedPairDerivatives geometry) :
+    ∀ index, derivatives.transverses index =
+      if geometry.imaginary then -(geometry.preparations index).edge.realPart
+      else (geometry.preparations index).edge.imagPart :=
+  derivatives.laws.transverses_eq
+
+/-- Exact formal-derivative readbacks for both pivot polynomials. -/
+theorem pivotDerivatives_original {geometry : NormalizedPairGeometry}
+    (derivatives : NormalizedPairDerivatives geometry) :
+    ∀ index, derivatives.pivotDerivatives index = Dense.Derivative.derivative (derivatives.pivots index) :=
+  derivatives.laws.pivotDerivatives_eq
+
+/-- Exact formal-derivative readbacks for both transverse polynomials. -/
+theorem transverseDerivatives_original {geometry : NormalizedPairGeometry}
+    (derivatives : NormalizedPairDerivatives geometry) :
+    ∀ index, derivatives.transverseDerivatives index = Dense.Derivative.derivative (derivatives.transverses index) :=
+  derivatives.laws.transverseDerivatives_eq
+
+end NormalizedPairDerivatives
+
+set_option genInjectivity false in
+/-- Retained slope radius, normalization factor, quotient domains and endpoint agreements for a curve pair. -/
+structure NormalizedPairDomain (geometry : NormalizedPairGeometry) (derivatives : NormalizedPairDerivatives geometry)
+    where
+  /-- The retained symmetric slope radius bounding both normalized ratios. -/
+  radius : Rational
+  /-- The retained reciprocal normalization factor `1 / (2 * radius)`. -/
+  factor : Rational
+  /-- Positivity of the retained symmetric slope radius. -/
+  radiusPositive : 0 < radius
+  /-- Exact normalization-factor readback. -/
+  factor_original : factor = 1 / (2 * radius)
+  /-- Nonzero denominator evidence across both parameter intervals. -/
+  defined : ∀ index time, (geometry.intervals index).Contains time → (geometry.curves index).denominatorAt time ≠ 0
+  /-- Symmetric slope-range bounds across both parameter intervals. -/
+  ranges : ∀ index time, (geometry.intervals index).Contains time →
+    -radius ≤ (derivatives.transverses index).eval time / (derivatives.pivots index).eval time ∧
+      (derivatives.transverses index).eval time / (derivatives.pivots index).eval time ≤ radius
+  /-- Agreement of the two physical positions at their initial endpoints. -/
+  initial : (geometry.preparations 0).position 1 (geometry.intervals 0).lower =
+    (geometry.preparations 1).position 1 (geometry.intervals 1).lower
+  /-- Agreement of the two physical positions at their terminal endpoints. -/
+  terminal : (geometry.preparations 0).position 1 (geometry.intervals 0).upper =
+    (geometry.preparations 1).position 1 (geometry.intervals 1).upper
+
+set_option genInjectivity false in
+/-- Bundled geometry, coordinate derivatives and normalized slope domain for a pair of prepared curves. -/
+structure NormalizedPairContext where
+  /-- The two retained prepared curves, selected axis and derivative tables. -/
+  geometry : NormalizedPairGeometry
+  /-- The retained pivot, transverse and formal-derivative polynomials. -/
+  derivatives : NormalizedPairDerivatives geometry
+  /-- The retained slope radius, normalization factor, domains and endpoint agreements. -/
+  domain : NormalizedPairDomain geometry derivatives
+
+variable (context : NormalizedPairContext)
+
 /-- Actual equal physical endpoints give equal normalized slope-map endpoints on both original preparations. -/
 theorem normalized_endpoints :
-    Quotient.normalize (transverses 0) (pivots 0) (intervals 0) radius factor 0 =
-      Quotient.normalize (transverses 1) (pivots 1) (intervals 1) radius factor 0 ∧
-    Quotient.normalize (transverses 0) (pivots 0) (intervals 0) radius factor 1 =
-      Quotient.normalize (transverses 1) (pivots 1) (intervals 1) radius factor 1 := by
+    Quotient.normalize (context.derivatives.transverses 0) (context.derivatives.pivots 0)
+        (context.geometry.intervals 0) context.domain.radius context.domain.factor 0 =
+      Quotient.normalize (context.derivatives.transverses 1) (context.derivatives.pivots 1)
+        (context.geometry.intervals 1) context.domain.radius context.domain.factor 0 ∧
+    Quotient.normalize (context.derivatives.transverses 0) (context.derivatives.pivots 0)
+        (context.geometry.intervals 0) context.domain.radius context.domain.factor 1 =
+      Quotient.normalize (context.derivatives.transverses 1) (context.derivatives.pivots 1)
+        (context.geometry.intervals 1) context.domain.radius context.domain.factor 1 := by
   have ratio (firstTime lastTime : Rational)
-      (firstInside : (intervals 0).Contains firstTime) (lastInside : (intervals 1).Contains lastTime)
-      (same : (preparations 0).position 1 firstTime = (preparations 1).position 1 lastTime) :
-      (transverses 0).eval firstTime / (pivots 0).eval firstTime =
-        (transverses 1).eval lastTime / (pivots 1).eval lastTime := by
-    have original := (preparations 0).coordinate_ratio_eq_of_position_eq (preparations 1)
-      imaginary firstTime lastTime (defined 0 firstTime firstInside) (defined 1 lastTime lastInside) same
-    rewrite [transverses_original 0, pivots_original 0, transverses_original 1, pivots_original 1]
-    cases imaginary with
-    | false => simpa only [-eq_self, -iff_self, ite_eq_right (by decide : (false : Bool) ≠ true)] using original
+      (firstInside : (context.geometry.intervals 0).Contains firstTime)
+      (lastInside : (context.geometry.intervals 1).Contains lastTime)
+      (same : (context.geometry.preparations 0).position 1 firstTime =
+        (context.geometry.preparations 1).position 1 lastTime) :
+      (context.derivatives.transverses 0).eval firstTime / (context.derivatives.pivots 0).eval firstTime =
+        (context.derivatives.transverses 1).eval lastTime / (context.derivatives.pivots 1).eval lastTime := by
+    have original := (context.geometry.preparations 0).coordinate_ratio_eq_of_position_eq
+      (context.geometry.preparations 1) context.geometry.imaginary firstTime lastTime
+      (context.domain.defined 0 firstTime firstInside) (context.domain.defined 1 lastTime lastInside) same
+    rewrite [context.derivatives.transverses_original 0, context.derivatives.pivots_original 0,
+      context.derivatives.transverses_original 1, context.derivatives.pivots_original 1]
+    cases h : context.geometry.imaginary with
+    | false =>
+        simpa only [h, -eq_self, -iff_self, ite_eq_right (by decide : (false : Bool) ≠ true)] using original
     | true =>
-        simpa only [-eq_self, -iff_self, ite_eq_left (by decide : (true : Bool) = true),
+        simpa only [h, -eq_self, -iff_self, ite_eq_left (by decide : (true : Bool) = true),
           Dense.Basic.DensePolynomial.eval_neg] using original
   constructor
-  · have original := ratio _ _ ⟨Basic.le_refl _, (intervals 0).valid⟩
-      ⟨Basic.le_refl _, (intervals 1).valid⟩ initial
+  · have original := ratio _ _ ⟨Basic.le_refl _, (context.geometry.intervals 0).valid⟩
+      ⟨Basic.le_refl _, (context.geometry.intervals 1).valid⟩ context.domain.initial
     rewrite [Quotient.normalize_eq, Quotient.normalize_eq,
-      show (intervals 0).lower + ((intervals 0).upper - (intervals 0).lower) * 0 = (intervals 0).lower by ring1,
-      show (intervals 1).lower + ((intervals 1).upper - (intervals 1).lower) * 0 = (intervals 1).lower by ring1,
+      show (context.geometry.intervals 0).lower +
+        ((context.geometry.intervals 0).upper - (context.geometry.intervals 0).lower) * 0 =
+        (context.geometry.intervals 0).lower by ring1,
+      show (context.geometry.intervals 1).lower +
+        ((context.geometry.intervals 1).upper - (context.geometry.intervals 1).lower) * 0 =
+        (context.geometry.intervals 1).lower by ring1,
       original]
     rfl
-  · have original := ratio _ _ ⟨(intervals 0).valid, Basic.le_refl _⟩
-      ⟨(intervals 1).valid, Basic.le_refl _⟩ terminal
+  · have original := ratio _ _ ⟨(context.geometry.intervals 0).valid, Basic.le_refl _⟩
+      ⟨(context.geometry.intervals 1).valid, Basic.le_refl _⟩ context.domain.terminal
     rewrite [Quotient.normalize_eq, Quotient.normalize_eq,
-      show (intervals 0).lower + ((intervals 0).upper - (intervals 0).lower) * 1 = (intervals 0).upper by ring1,
-      show (intervals 1).lower + ((intervals 1).upper - (intervals 1).lower) * 1 = (intervals 1).upper by ring1,
+      show (context.geometry.intervals 0).lower +
+        ((context.geometry.intervals 0).upper - (context.geometry.intervals 0).lower) * 1 =
+        (context.geometry.intervals 0).upper by ring1,
+      show (context.geometry.intervals 1).lower +
+        ((context.geometry.intervals 1).upper - (context.geometry.intervals 1).lower) * 1 =
+        (context.geometry.intervals 1).upper by ring1,
       original]
     rfl
 
-include partials_original pivots_original transverses_original pivotDerivatives_original
-  transverseDerivatives_original radiusPositive factor_original defined pivotNonzero in
 /-- Derive the actual normalized kernel coefficient from both retained coordinate derivative banks. -/
-private theorem normalized_chain (index : Fin 2) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-      (preparations index).turningCoefficient 1 time =
-        (⟨2 * radius / (1 + (-radius + 2 * radius *
-          Quotient.normalize (transverses index) (pivots index) (intervals index) radius factor time) ^ 2),
+private theorem normalized_chain
+    (pivotNonzero : ∀ index time, (context.geometry.intervals index).Contains time →
+      (context.derivatives.pivots index).eval time ≠ 0)
+    (index : Fin 2) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
+      (context.geometry.preparations index).turningCoefficient 1 time =
+        (⟨2 * context.domain.radius / (1 + (-context.domain.radius + 2 * context.domain.radius *
+          Quotient.normalize (context.derivatives.transverses index) (context.derivatives.pivots index)
+            (context.geometry.intervals index) context.domain.radius context.domain.factor time) ^ 2),
           0⟩ : Canonical) *
-          ⟨Quotient.normalizeTangent (transverses index) (pivots index)
-          (transverseDerivatives index) (pivotDerivatives index) (intervals index) factor time, 0⟩ := by
-  have actualInside : (intervals index).Contains
-      ((intervals index).lower + ((intervals index).upper - (intervals index).lower) * time) := by
+          ⟨Quotient.normalizeTangent (context.derivatives.transverses index) (context.derivatives.pivots index)
+            (context.derivatives.transverseDerivatives index) (context.derivatives.pivotDerivatives index)
+            (context.geometry.intervals index) context.domain.factor time, 0⟩ := by
+  have actualInside : (context.geometry.intervals index).Contains
+      ((context.geometry.intervals index).lower +
+        ((context.geometry.intervals index).upper - (context.geometry.intervals index).lower) * time) := by
     have actual := Geometry.Rational.Box.coordinate_between
-      (lower := (intervals index).lower) (upper := (intervals index).upper)
-      (first := (intervals index).lower) (last := (intervals index).upper)
-      ⟨Basic.le_refl _, (intervals index).valid⟩
-      ⟨(intervals index).valid, Basic.le_refl _⟩ ⟨lower, upper⟩
-    rewrite [show (intervals index).lower + time * ((intervals index).upper - (intervals index).lower) =
-      (intervals index).lower + ((intervals index).upper - (intervals index).lower) * time by ring1] at actual
+      (lower := (context.geometry.intervals index).lower) (upper := (context.geometry.intervals index).upper)
+      (first := (context.geometry.intervals index).lower) (last := (context.geometry.intervals index).upper)
+      ⟨Basic.le_refl _, (context.geometry.intervals index).valid⟩
+      ⟨(context.geometry.intervals index).valid, Basic.le_refl _⟩ ⟨lower, upper⟩
+    rewrite [show (context.geometry.intervals index).lower +
+        time * ((context.geometry.intervals index).upper - (context.geometry.intervals index).lower) =
+      (context.geometry.intervals index).lower +
+        ((context.geometry.intervals index).upper - (context.geometry.intervals index).lower) * time by ring1] at actual
     exact actual
-  exact Prepared.coordinate_normalized_coefficient (curve := curves index) (interval := intervals index)
-    (preparations index) imaginary (partials index) (partials_original index)
-    (pivots index) (transverses index) (pivotDerivatives index) (transverseDerivatives index)
-    (pivots_original index) (transverses_original index)
-    (pivotDerivatives_original index) (transverseDerivatives_original index)
-    radius factor time radiusPositive factor_original (defined index _ actualInside) (pivotNonzero index _ actualInside)
+  exact Prepared.coordinate_normalized_coefficient (curve := context.geometry.curves index)
+    (interval := context.geometry.intervals index)
+    (context.geometry.preparations index) context.geometry.imaginary (context.geometry.partials index)
+    (context.geometry.partials_original index)
+    (context.derivatives.pivots index) (context.derivatives.transverses index)
+    (context.derivatives.pivotDerivatives index) (context.derivatives.transverseDerivatives index)
+    (context.derivatives.pivots_original index) (context.derivatives.transverses_original index)
+    (context.derivatives.pivotDerivatives_original index) (context.derivatives.transverseDerivatives_original index)
+    context.domain.radius context.domain.factor time context.domain.radiusPositive context.domain.factor_original
+    (context.domain.defined index _ actualInside) (pivotNonzero index _ actualInside)
 
 /-- Two actual half-plane curve sources compare through one retained finite circle-kernel primitive.
 
@@ -1186,26 +1628,35 @@ are supplied with exact cache provenance; no output or winding equality is
 an input, and no source or observation constructor runs in this comparison.
 -/
 def normalized_output_equivalent
+    (pivotNonzero : ∀ index time, (context.geometry.intervals index).Contains time →
+      (context.derivatives.pivots index).eval time ≠ 0)
     (programs : Fin 2 → RefinementProgram)
-    (admitted : ∀ index, (programs index).Admits ((preparations index).turningCoefficient 1))
+    (admitted : ∀ index, (programs index).Admits ((context.geometry.preparations index).turningCoefficient 1))
     (common : RefinementProgram)
     (commonAdmitted : common.Admits (fun time =>
-      (⟨2 * radius / (1 + (-radius + 2 * radius * time) ^ 2), 0⟩ : Canonical)))
+      (⟨2 * context.domain.radius / (1 + (-context.domain.radius + 2 * context.domain.radius * time) ^ 2),
+        0⟩ : Canonical)))
     (tangentBounds displacementBounds remainderBounds : Fin 2 → Rational)
     (tangentNonnegative : ∀ index, 0 ≤ tangentBounds index)
     (remainderNonnegative : ∀ index, 0 ≤ remainderBounds index)
     (tangent_le : ∀ index time, 0 ≤ time → time ≤ 1 →
-      Quotient.normalizeTangent (transverses index) (pivots index)
-        (transverseDerivatives index) (pivotDerivatives index) (intervals index) factor time ^ 2 ≤ tangentBounds index)
+      Quotient.normalizeTangent (context.derivatives.transverses index) (context.derivatives.pivots index)
+        (context.derivatives.transverseDerivatives index) (context.derivatives.pivotDerivatives index)
+        (context.geometry.intervals index) context.domain.factor time ^ 2 ≤ tangentBounds index)
     (displacement : ∀ index x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-      (Quotient.normalize (transverses index) (pivots index) (intervals index) radius factor x -
-        Quotient.normalize (transverses index) (pivots index) (intervals index) radius factor y) ^ 2 ≤
+      (Quotient.normalize (context.derivatives.transverses index) (context.derivatives.pivots index)
+          (context.geometry.intervals index) context.domain.radius context.domain.factor x -
+        Quotient.normalize (context.derivatives.transverses index) (context.derivatives.pivots index)
+          (context.geometry.intervals index) context.domain.radius context.domain.factor y) ^ 2 ≤
           displacementBounds index * (x - y) ^ 2)
     (remainder : ∀ index x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-      (Quotient.normalize (transverses index) (pivots index) (intervals index) radius factor x -
-        Quotient.normalize (transverses index) (pivots index) (intervals index) radius factor y -
-          Quotient.normalizeTangent (transverses index) (pivots index)
-            (transverseDerivatives index) (pivotDerivatives index) (intervals index) factor y * (x - y)) ^ 2 ≤
+      (Quotient.normalize (context.derivatives.transverses index) (context.derivatives.pivots index)
+          (context.geometry.intervals index) context.domain.radius context.domain.factor x -
+        Quotient.normalize (context.derivatives.transverses index) (context.derivatives.pivots index)
+          (context.geometry.intervals index) context.domain.radius context.domain.factor y -
+          Quotient.normalizeTangent (context.derivatives.transverses index) (context.derivatives.pivots index)
+            (context.derivatives.transverseDerivatives index) (context.derivatives.pivotDerivatives index)
+            (context.geometry.intervals index) context.domain.factor y * (x - y)) ^ 2 ≤
               remainderBounds index * (x - y) ^ 4)
     (firstOutput secondOutput : CoherentNamed)
     (firstGeometric secondGeometric : GeometricApproximation)
@@ -1215,25 +1666,26 @@ def normalized_output_equivalent
     (secondGeometric_original : secondGeometric = (programs 1).geometric) :
     NamedEquivalent firstOutput.name secondOutput.name := by
   let maps : Fin 2 → Rational → Rational := fun index =>
-    Quotient.normalize (transverses index) (pivots index) (intervals index) radius factor
+    Quotient.normalize (context.derivatives.transverses index) (context.derivatives.pivots index)
+      (context.geometry.intervals index) context.domain.radius context.domain.factor
   let tangents : Fin 2 → Rational → Rational := fun index =>
-    Quotient.normalizeTangent (transverses index) (pivots index)
-    (transverseDerivatives index) (pivotDerivatives index) (intervals index) factor
+    Quotient.normalizeTangent (context.derivatives.transverses index) (context.derivatives.pivots index)
+      (context.derivatives.transverseDerivatives index) (context.derivatives.pivotDerivatives index)
+      (context.geometry.intervals index) context.domain.factor
   have endpoints : maps 0 0 = maps 1 0 ∧ maps 0 1 = maps 1 1 :=
-    normalized_endpoints curves intervals preparations imaginary pivots transverses
-    pivots_original transverses_original radius factor defined initial terminal
+    normalized_endpoints context
   have inside (index : Fin 2) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
       0 ≤ maps index time ∧ maps index time ≤ 1 :=
-    Quotient.normalize_inside (transverses index) (pivots index) (intervals index) radius factor
-      radiusPositive factor_original (ranges index) time lower upper
-  have chain := normalized_chain curves intervals preparations imaginary partials partials_original
-    pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-    pivotDerivatives_original transverseDerivatives_original radius factor radiusPositive factor_original
-    defined pivotNonzero
+    Quotient.normalize_inside (context.derivatives.transverses index) (context.derivatives.pivots index)
+      (context.geometry.intervals index) context.domain.radius context.domain.factor
+      context.domain.radiusPositive context.domain.factor_original (context.domain.ranges index) time lower upper
+  have chain := normalized_chain context pivotNonzero
   exact RefinementProgram.Admits.reparameterization_pair_output_equivalent_ofObservations
     (common := common)
-    (first := fun time => (⟨2 * radius / (1 + (-radius + 2 * radius * time) ^ 2), 0⟩ : Canonical))
-    programs (fun index => (preparations index).turningCoefficient 1) admitted maps tangents
+    (first := fun time =>
+      (⟨2 * context.domain.radius / (1 + (-context.domain.radius + 2 * context.domain.radius * time) ^ 2),
+        0⟩ : Canonical))
+    programs (fun index => (context.geometry.preparations index).turningCoefficient 1) admitted maps tangents
     endpoints.1 endpoints.2 inside tangentBounds displacementBounds remainderBounds
     tangentNonnegative remainderNonnegative
     tangent_le displacement remainder chain commonAdmitted
@@ -1251,55 +1703,63 @@ positive pivot floors exclude zero on both original parameter intervals.
 def normalized_output_equivalent_ofBounds
     (numeratorBounds denominatorBounds numeratorDerivativeBounds denominatorDerivativeBounds : Fin 2 → Bounds.Horner)
     (numeratorBounds_original : ∀ index,
-      numeratorBounds index = Lipschitz.denseHornerSqBounds (transverses index) (intervals index))
+      numeratorBounds index =
+        Lipschitz.denseHornerSqBounds (context.derivatives.transverses index) (context.geometry.intervals index))
     (denominatorBounds_original : ∀ index,
-      denominatorBounds index = Lipschitz.denseHornerSqBounds (pivots index) (intervals index))
+      denominatorBounds index =
+        Lipschitz.denseHornerSqBounds (context.derivatives.pivots index) (context.geometry.intervals index))
     (numeratorDerivativeBounds_original : ∀ index,
-      numeratorDerivativeBounds index = Lipschitz.denseHornerSqBounds (transverseDerivatives index) (intervals index))
+      numeratorDerivativeBounds index =
+        Lipschitz.denseHornerSqBounds (context.derivatives.transverseDerivatives index)
+          (context.geometry.intervals index))
     (denominatorDerivativeBounds_original : ∀ index,
-      denominatorDerivativeBounds index = Lipschitz.denseHornerSqBounds (pivotDerivatives index) (intervals index))
+      denominatorDerivativeBounds index =
+        Lipschitz.denseHornerSqBounds (context.derivatives.pivotDerivatives index) (context.geometry.intervals index))
     (numeratorTaylor denominatorTaylor floors : Fin 2 → Rational)
     (numeratorTaylor_original : ∀ index,
-      numeratorTaylor index = Taylor.taylorRemainderBound (transverses index) (intervals index))
+      numeratorTaylor index =
+        Taylor.taylorRemainderBound (context.derivatives.transverses index) (context.geometry.intervals index))
     (denominatorTaylor_original : ∀ index,
-      denominatorTaylor index = Taylor.taylorRemainderBound (pivots index) (intervals index))
+      denominatorTaylor index =
+        Taylor.taylorRemainderBound (context.derivatives.pivots index) (context.geometry.intervals index))
     (floorPositive : ∀ index, 0 < floors index)
-    (floor_le : ∀ index time, (intervals index).Contains time → floors index ≤ (pivots index).eval time ^ 2)
+    (floor_le : ∀ index time, (context.geometry.intervals index).Contains time →
+      floors index ≤ (context.derivatives.pivots index).eval time ^ 2)
     (tangentBounds displacementBounds remainderBounds : Fin 2 → Rational)
     (tangentBounds_original : ∀ index, tangentBounds index = max
-      (factor ^ 2 * ((intervals index).upper - (intervals index).lower) ^ 2 *
+      (context.domain.factor ^ 2 *
+        ((context.geometry.intervals index).upper - (context.geometry.intervals index).lower) ^ 2 *
         Quotient.tangentBound (numeratorBounds index) (denominatorBounds index)
           (numeratorDerivativeBounds index) (denominatorDerivativeBounds index) (floors index)) 0)
     (displacementBounds_original : ∀ index, displacementBounds index =
-      factor ^ 2 * Quotient.differenceBound (numeratorBounds index) (denominatorBounds index) (floors index) *
-        ((intervals index).upper - (intervals index).lower) ^ 2)
+      context.domain.factor ^ 2 *
+        Quotient.differenceBound (numeratorBounds index) (denominatorBounds index) (floors index) *
+        ((context.geometry.intervals index).upper - (context.geometry.intervals index).lower) ^ 2)
     (remainderBounds_original : ∀ index, remainderBounds index = max
-      (factor ^ 2 * Quotient.remainderBound (numeratorBounds index) (denominatorBounds index)
+      (context.domain.factor ^ 2 * Quotient.remainderBound (numeratorBounds index) (denominatorBounds index)
         (numeratorDerivativeBounds index) (denominatorDerivativeBounds index)
         (numeratorTaylor index) (denominatorTaylor index) (floors index) *
-          ((intervals index).upper - (intervals index).lower) ^ 4) 0)
+          ((context.geometry.intervals index).upper - (context.geometry.intervals index).lower) ^ 4) 0)
     (programs : Fin 2 → RefinementProgram)
-    (admitted : ∀ index, (programs index).Admits ((preparations index).turningCoefficient 1))
+    (admitted : ∀ index, (programs index).Admits ((context.geometry.preparations index).turningCoefficient 1))
     (common : RefinementProgram)
     (commonAdmitted : common.Admits (fun time =>
-      (⟨2 * radius / (1 + (-radius + 2 * radius * time) ^ 2), 0⟩ : Canonical)))
+      (⟨2 * context.domain.radius / (1 + (-context.domain.radius + 2 * context.domain.radius * time) ^ 2),
+        0⟩ : Canonical)))
     (firstOutput secondOutput : CoherentNamed) (firstGeometric secondGeometric : GeometricApproximation)
     (firstOutput_original : firstOutput = (programs 0).output)
     (secondOutput_original : secondOutput = (programs 1).output)
     (firstGeometric_original : firstGeometric = (programs 0).geometric)
     (secondGeometric_original : secondGeometric = (programs 1).geometric) :
     NamedEquivalent firstOutput.name secondOutput.name := by
-  have nonzero (index : Fin 2) (time : Rational) (inside : (intervals index).Contains time) :
-      (pivots index).eval time ≠ 0 := by
+  have nonzero (index : Fin 2) (time : Rational) (inside : (context.geometry.intervals index).Contains time) :
+      (context.derivatives.pivots index).eval time ≠ 0 := by
     intro zero
     have bounded := floor_le index time inside
     rewrite [zero, show (0 : Rational) ^ 2 = 0 by decide] at bounded
     have impossible := (floorPositive index).trans_le bounded
     exact impossible.2 impossible.1
-  apply normalized_output_equivalent curves intervals preparations imaginary partials partials_original
-    pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-    pivotDerivatives_original transverseDerivatives_original radius factor radiusPositive factor_original
-    defined nonzero ranges initial terminal programs admitted common commonAdmitted
+  apply normalized_output_equivalent context nonzero programs admitted common commonAdmitted
     tangentBounds displacementBounds remainderBounds
   · intro index
     rewrite [tangentBounds_original index]
@@ -1309,29 +1769,31 @@ def normalized_output_equivalent_ofBounds
     exact Basic.le_max_right _ _
   · intro index time lower upper
     have actual := Quotient.normalizeTangent_sq_le _ _ _ _ _
-      (transverseDerivatives_original index) (pivotDerivatives_original index)
+      (context.derivatives.transverseDerivatives_original index) (context.derivatives.pivotDerivatives_original index)
       (numeratorBounds index) (denominatorBounds index)
       (numeratorDerivativeBounds index) (denominatorDerivativeBounds index)
       (numeratorBounds_original index) (denominatorBounds_original index)
       (numeratorDerivativeBounds_original index) (denominatorDerivativeBounds_original index)
-      (floors index) (floorPositive index) (floor_le index) factor time lower upper
+      (floors index) (floorPositive index) (floor_le index) context.domain.factor time lower upper
     rewrite [tangentBounds_original index]
     exact actual.trans (Basic.le_max_left _ _)
   · intro index x y xLower xUpper yLower yUpper
     rewrite [displacementBounds_original index]
     exact Quotient.normalize_sub_sq_le _ _ _ (numeratorBounds index) (denominatorBounds index)
       (numeratorBounds_original index) (denominatorBounds_original index)
-      (floors index) (floorPositive index) (floor_le index) radius factor x y xLower xUpper yLower yUpper
+      (floors index) (floorPositive index) (floor_le index) context.domain.radius context.domain.factor
+      x y xLower xUpper yLower yUpper
   · intro index x y xLower xUpper yLower yUpper
     have actual := Quotient.normalize_remainder_sq_le _ _ _ _ _
-      (transverseDerivatives_original index) (pivotDerivatives_original index)
+      (context.derivatives.transverseDerivatives_original index) (context.derivatives.pivotDerivatives_original index)
       (numeratorBounds index) (denominatorBounds index)
       (numeratorDerivativeBounds index) (denominatorDerivativeBounds index)
       (numeratorBounds_original index) (denominatorBounds_original index)
       (numeratorDerivativeBounds_original index) (denominatorDerivativeBounds_original index)
       (numeratorTaylor index) (denominatorTaylor index)
       (numeratorTaylor_original index) (denominatorTaylor_original index)
-      (floors index) (floorPositive index) (floor_le index) radius factor x y xLower xUpper yLower yUpper
+      (floors index) (floorPositive index) (floor_le index) context.domain.radius context.domain.factor
+      x y xLower xUpper yLower yUpper
     rewrite [remainderBounds_original index]
     exact actual.trans (Arithmetic.mul_le_mul_of_nonneg_right_direct (Basic.le_max_left _ _)
       ((Arithmetic.sq_nonneg_direct ((x - y) ^ 2)).trans_eq (by ring1)))
@@ -1344,113 +1806,125 @@ section NormalizedSamples
 
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius)
 
-include imaginary partials partials_original pivots_original transverses_original
-  pivotDerivatives_original transverseDerivatives_original radiusPositive factor_original
-  defined pivotNonzero ranges initial terminal in
 /-- The same genuine normalized maps bound the two retained program samples through one common primitive. -/
 private theorem normalized_sample_le
+    (pivotNonzero : ∀ index time, (context.geometry.intervals index).Contains time →
+      (context.derivatives.pivots index).eval time ≠ 0)
     (programs : Fin 2 → RefinementProgram)
-    (admitted : ∀ index, (programs index).Admits ((preparations index).turningCoefficient 1))
+    (admitted : ∀ index, (programs index).Admits ((context.geometry.preparations index).turningCoefficient 1))
     (common : RefinementProgram)
     (commonAdmitted : common.Admits (fun time =>
-      (⟨2 * radius / (1 + (-radius + 2 * radius * time) ^ 2), 0⟩ : Canonical)))
+      (⟨2 * context.domain.radius / (1 + (-context.domain.radius + 2 * context.domain.radius * time) ^ 2),
+        0⟩ : Canonical)))
     (tangentBounds displacementBounds remainderBounds : Fin 2 → Rational)
     (tangentNonnegative : ∀ index, 0 ≤ tangentBounds index)
     (remainderNonnegative : ∀ index, 0 ≤ remainderBounds index)
     (tangent_le : ∀ index time, 0 ≤ time → time ≤ 1 →
-      Quotient.normalizeTangent (transverses index) (pivots index)
-        (transverseDerivatives index) (pivotDerivatives index) (intervals index) factor time ^ 2 ≤ tangentBounds index)
+      Quotient.normalizeTangent (context.derivatives.transverses index) (context.derivatives.pivots index)
+        (context.derivatives.transverseDerivatives index) (context.derivatives.pivotDerivatives index)
+        (context.geometry.intervals index) context.domain.factor time ^ 2 ≤ tangentBounds index)
     (displacement : ∀ index x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-      (Quotient.normalize (transverses index) (pivots index) (intervals index) radius factor x -
-        Quotient.normalize (transverses index) (pivots index) (intervals index) radius factor y) ^ 2 ≤
+      (Quotient.normalize (context.derivatives.transverses index) (context.derivatives.pivots index)
+          (context.geometry.intervals index) context.domain.radius context.domain.factor x -
+        Quotient.normalize (context.derivatives.transverses index) (context.derivatives.pivots index)
+          (context.geometry.intervals index) context.domain.radius context.domain.factor y) ^ 2 ≤
           displacementBounds index * (x - y) ^ 2)
     (remainder : ∀ index x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-      (Quotient.normalize (transverses index) (pivots index) (intervals index) radius factor x -
-        Quotient.normalize (transverses index) (pivots index) (intervals index) radius factor y -
-          Quotient.normalizeTangent (transverses index) (pivots index)
-            (transverseDerivatives index) (pivotDerivatives index) (intervals index) factor y * (x - y)) ^ 2 ≤
+      (Quotient.normalize (context.derivatives.transverses index) (context.derivatives.pivots index)
+          (context.geometry.intervals index) context.domain.radius context.domain.factor x -
+        Quotient.normalize (context.derivatives.transverses index) (context.derivatives.pivots index)
+          (context.geometry.intervals index) context.domain.radius context.domain.factor y -
+          Quotient.normalizeTangent (context.derivatives.transverses index) (context.derivatives.pivots index)
+            (context.derivatives.transverseDerivatives index) (context.derivatives.pivotDerivatives index)
+            (context.geometry.intervals index) context.domain.factor y * (x - y)) ^ 2 ≤
               remainderBounds index * (x - y) ^ 4)
     (stage : Nat) : Norm.Basic.normSq (((programs 0).model stage).integralSample -
       ((programs 1).model stage).integralSample) ≤
         quarterRadius (8 * ((tangentBounds 0 + tangentBounds 1) * common.errorScale +
           (programs 0).errorScale + (programs 1).errorScale)) stage := by
   let maps : Fin 2 → Rational → Rational := fun index =>
-    Quotient.normalize (transverses index) (pivots index) (intervals index) radius factor
+    Quotient.normalize (context.derivatives.transverses index) (context.derivatives.pivots index)
+      (context.geometry.intervals index) context.domain.radius context.domain.factor
   let tangents : Fin 2 → Rational → Rational := fun index =>
-    Quotient.normalizeTangent (transverses index) (pivots index)
-    (transverseDerivatives index) (pivotDerivatives index) (intervals index) factor
+    Quotient.normalizeTangent (context.derivatives.transverses index) (context.derivatives.pivots index)
+      (context.derivatives.transverseDerivatives index) (context.derivatives.pivotDerivatives index)
+      (context.geometry.intervals index) context.domain.factor
   have endpoints : maps 0 0 = maps 1 0 ∧ maps 0 1 = maps 1 1 :=
-    normalized_endpoints curves intervals preparations imaginary pivots transverses
-    pivots_original transverses_original radius factor defined initial terminal
+    normalized_endpoints context
   have inside (index : Fin 2) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
       0 ≤ maps index time ∧ maps index time ≤ 1 :=
-    Quotient.normalize_inside (transverses index) (pivots index) (intervals index) radius factor
-      radiusPositive factor_original (ranges index) time lower upper
-  have chain := normalized_chain curves intervals preparations imaginary partials partials_original
-    pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-    pivotDerivatives_original transverseDerivatives_original radius factor radiusPositive factor_original
-    defined pivotNonzero
+    Quotient.normalize_inside (context.derivatives.transverses index) (context.derivatives.pivots index)
+      (context.geometry.intervals index) context.domain.radius context.domain.factor
+      context.domain.radiusPositive context.domain.factor_original (context.domain.ranges index) time lower upper
+  have chain := normalized_chain context pivotNonzero
   exact RefinementProgram.Admits.reparameterization_pair_sample_le
     (common := common)
-    (first := fun time => (⟨2 * radius / (1 + (-radius + 2 * radius * time) ^ 2), 0⟩ : Canonical))
-    programs (fun index => (preparations index).turningCoefficient 1) admitted maps tangents
+    (first := fun time =>
+      (⟨2 * context.domain.radius / (1 + (-context.domain.radius + 2 * context.domain.radius * time) ^ 2),
+        0⟩ : Canonical))
+    programs (fun index => (context.geometry.preparations index).turningCoefficient 1) admitted maps tangents
     endpoints.1 endpoints.2 inside tangentBounds displacementBounds remainderBounds
     tangentNonnegative remainderNonnegative tangent_le displacement remainder chain commonAdmitted stage
 
-include imaginary partials partials_original pivots_original transverses_original
-  pivotDerivatives_original transverseDerivatives_original radiusPositive factor_original
-  defined ranges initial terminal in
 /-- Actual quotient Horner, Taylor and pivot-floor caches derive the normalized sample payment. -/
 theorem normalized_sample_le_ofBounds
     (numeratorBounds denominatorBounds numeratorDerivativeBounds denominatorDerivativeBounds : Fin 2 → Bounds.Horner)
     (numeratorBounds_original : ∀ index,
-      numeratorBounds index = Lipschitz.denseHornerSqBounds (transverses index) (intervals index))
+      numeratorBounds index =
+        Lipschitz.denseHornerSqBounds (context.derivatives.transverses index) (context.geometry.intervals index))
     (denominatorBounds_original : ∀ index,
-      denominatorBounds index = Lipschitz.denseHornerSqBounds (pivots index) (intervals index))
+      denominatorBounds index =
+        Lipschitz.denseHornerSqBounds (context.derivatives.pivots index) (context.geometry.intervals index))
     (numeratorDerivativeBounds_original : ∀ index,
-      numeratorDerivativeBounds index = Lipschitz.denseHornerSqBounds (transverseDerivatives index) (intervals index))
+      numeratorDerivativeBounds index =
+        Lipschitz.denseHornerSqBounds (context.derivatives.transverseDerivatives index)
+          (context.geometry.intervals index))
     (denominatorDerivativeBounds_original : ∀ index,
-      denominatorDerivativeBounds index = Lipschitz.denseHornerSqBounds (pivotDerivatives index) (intervals index))
+      denominatorDerivativeBounds index =
+        Lipschitz.denseHornerSqBounds (context.derivatives.pivotDerivatives index) (context.geometry.intervals index))
     (numeratorTaylor denominatorTaylor floors : Fin 2 → Rational)
     (numeratorTaylor_original : ∀ index,
-      numeratorTaylor index = Taylor.taylorRemainderBound (transverses index) (intervals index))
+      numeratorTaylor index =
+        Taylor.taylorRemainderBound (context.derivatives.transverses index) (context.geometry.intervals index))
     (denominatorTaylor_original : ∀ index,
-      denominatorTaylor index = Taylor.taylorRemainderBound (pivots index) (intervals index))
+      denominatorTaylor index =
+        Taylor.taylorRemainderBound (context.derivatives.pivots index) (context.geometry.intervals index))
     (floorPositive : ∀ index, 0 < floors index)
-    (floor_le : ∀ index time, (intervals index).Contains time → floors index ≤ (pivots index).eval time ^ 2)
+    (floor_le : ∀ index time, (context.geometry.intervals index).Contains time →
+      floors index ≤ (context.derivatives.pivots index).eval time ^ 2)
     (tangentBounds displacementBounds remainderBounds : Fin 2 → Rational)
     (tangentBounds_original : ∀ index, tangentBounds index = max
-      (factor ^ 2 * ((intervals index).upper - (intervals index).lower) ^ 2 *
+      (context.domain.factor ^ 2 *
+        ((context.geometry.intervals index).upper - (context.geometry.intervals index).lower) ^ 2 *
         Quotient.tangentBound (numeratorBounds index) (denominatorBounds index)
           (numeratorDerivativeBounds index) (denominatorDerivativeBounds index) (floors index)) 0)
     (displacementBounds_original : ∀ index, displacementBounds index =
-      factor ^ 2 * Quotient.differenceBound (numeratorBounds index) (denominatorBounds index) (floors index) *
-        ((intervals index).upper - (intervals index).lower) ^ 2)
+      context.domain.factor ^ 2 *
+        Quotient.differenceBound (numeratorBounds index) (denominatorBounds index) (floors index) *
+        ((context.geometry.intervals index).upper - (context.geometry.intervals index).lower) ^ 2)
     (remainderBounds_original : ∀ index, remainderBounds index = max
-      (factor ^ 2 * Quotient.remainderBound (numeratorBounds index) (denominatorBounds index)
+      (context.domain.factor ^ 2 * Quotient.remainderBound (numeratorBounds index) (denominatorBounds index)
         (numeratorDerivativeBounds index) (denominatorDerivativeBounds index)
         (numeratorTaylor index) (denominatorTaylor index) (floors index) *
-          ((intervals index).upper - (intervals index).lower) ^ 4) 0)
+          ((context.geometry.intervals index).upper - (context.geometry.intervals index).lower) ^ 4) 0)
     (programs : Fin 2 → RefinementProgram)
-    (admitted : ∀ index, (programs index).Admits ((preparations index).turningCoefficient 1))
+    (admitted : ∀ index, (programs index).Admits ((context.geometry.preparations index).turningCoefficient 1))
     (common : RefinementProgram)
     (commonAdmitted : common.Admits (fun time =>
-      (⟨2 * radius / (1 + (-radius + 2 * radius * time) ^ 2), 0⟩ : Canonical)))
+      (⟨2 * context.domain.radius / (1 + (-context.domain.radius + 2 * context.domain.radius * time) ^ 2),
+        0⟩ : Canonical)))
     (stage : Nat) : Norm.Basic.normSq (((programs 0).model stage).integralSample -
       ((programs 1).model stage).integralSample) ≤
         quarterRadius (8 * ((tangentBounds 0 + tangentBounds 1) * common.errorScale +
           (programs 0).errorScale + (programs 1).errorScale)) stage := by
-  have nonzero (index : Fin 2) (time : Rational) (inside : (intervals index).Contains time) :
-      (pivots index).eval time ≠ 0 := by
+  have nonzero (index : Fin 2) (time : Rational) (inside : (context.geometry.intervals index).Contains time) :
+      (context.derivatives.pivots index).eval time ≠ 0 := by
     intro zero
     have bounded := floor_le index time inside
     rewrite [zero, show (0 : Rational) ^ 2 = 0 by decide] at bounded
     have impossible := (floorPositive index).trans_le bounded
     exact impossible.2 impossible.1
-  apply normalized_sample_le (stage := stage) curves intervals preparations imaginary partials partials_original
-    pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-    pivotDerivatives_original transverseDerivatives_original radius factor radiusPositive factor_original
-    defined nonzero ranges initial terminal programs admitted common commonAdmitted
+  apply normalized_sample_le (stage := stage) context nonzero programs admitted common commonAdmitted
     tangentBounds displacementBounds remainderBounds
   · intro index
     rewrite [tangentBounds_original index]
@@ -1460,29 +1934,31 @@ theorem normalized_sample_le_ofBounds
     exact Basic.le_max_right _ _
   · intro index time lower upper
     have actual := Quotient.normalizeTangent_sq_le _ _ _ _ _
-      (transverseDerivatives_original index) (pivotDerivatives_original index)
+      (context.derivatives.transverseDerivatives_original index) (context.derivatives.pivotDerivatives_original index)
       (numeratorBounds index) (denominatorBounds index)
       (numeratorDerivativeBounds index) (denominatorDerivativeBounds index)
       (numeratorBounds_original index) (denominatorBounds_original index)
       (numeratorDerivativeBounds_original index) (denominatorDerivativeBounds_original index)
-      (floors index) (floorPositive index) (floor_le index) factor time lower upper
+      (floors index) (floorPositive index) (floor_le index) context.domain.factor time lower upper
     rewrite [tangentBounds_original index]
     exact actual.trans (Basic.le_max_left _ _)
   · intro index x y xLower xUpper yLower yUpper
     rewrite [displacementBounds_original index]
     exact Quotient.normalize_sub_sq_le _ _ _ (numeratorBounds index) (denominatorBounds index)
       (numeratorBounds_original index) (denominatorBounds_original index)
-      (floors index) (floorPositive index) (floor_le index) radius factor x y xLower xUpper yLower yUpper
+      (floors index) (floorPositive index) (floor_le index) context.domain.radius context.domain.factor
+      x y xLower xUpper yLower yUpper
   · intro index x y xLower xUpper yLower yUpper
     have actual := Quotient.normalize_remainder_sq_le _ _ _ _ _
-      (transverseDerivatives_original index) (pivotDerivatives_original index)
+      (context.derivatives.transverseDerivatives_original index) (context.derivatives.pivotDerivatives_original index)
       (numeratorBounds index) (denominatorBounds index)
       (numeratorDerivativeBounds index) (denominatorDerivativeBounds index)
       (numeratorBounds_original index) (denominatorBounds_original index)
       (numeratorDerivativeBounds_original index) (denominatorDerivativeBounds_original index)
       (numeratorTaylor index) (denominatorTaylor index)
       (numeratorTaylor_original index) (denominatorTaylor_original index)
-      (floors index) (floorPositive index) (floor_le index) radius factor x y xLower xUpper yLower yUpper
+      (floors index) (floorPositive index) (floor_le index) context.domain.radius context.domain.factor
+      x y xLower xUpper yLower yUpper
     rewrite [remainderBounds_original index]
     exact actual.trans (Arithmetic.mul_le_mul_of_nonneg_right_direct (Basic.le_max_left _ _)
       ((Arithmetic.sq_nonneg_direct ((x - y) ^ 2)).trans_eq (by ring1)))
@@ -1597,7 +2073,31 @@ def segment_output_equivalent_ofBounds
     (sourceFloor_original : floors 0 = cell.pivotCertificate.squaredFloor)
     (chordFloor_original : floors 1 = min ((if imaginary then first.im else first.re) ^ 2)
       ((if imaginary then last.im else last.re) ^ 2))
-    (radiusBound : Turn.Path.HalfPlane.ratioRadius (numeratorBounds 0) (floors 0) ≤ radius) :=
+    (radiusBound : Turn.Path.HalfPlane.ratioRadius (numeratorBounds 0) (floors 0) ≤ radius)
+    (tangentBounds displacementBounds remainderBounds : Fin 2 → Rational)
+    (tangentBounds_original : ∀ index, tangentBounds index = max
+      (factor ^ 2 * ((intervals index).upper - (intervals index).lower) ^ 2 *
+        Quotient.tangentBound (numeratorBounds index) (denominatorBounds index)
+          (numeratorDerivativeBounds index) (denominatorDerivativeBounds index) (floors index)) 0)
+    (displacementBounds_original : ∀ index, displacementBounds index =
+      factor ^ 2 * Quotient.differenceBound (numeratorBounds index) (denominatorBounds index) (floors index) *
+        ((intervals index).upper - (intervals index).lower) ^ 2)
+    (remainderBounds_original : ∀ index, remainderBounds index = max
+      (factor ^ 2 * Quotient.remainderBound (numeratorBounds index) (denominatorBounds index)
+        (numeratorDerivativeBounds index) (denominatorDerivativeBounds index)
+        (numeratorTaylor index) (denominatorTaylor index) (floors index) *
+          ((intervals index).upper - (intervals index).lower) ^ 4) 0)
+    (programs : Fin 2 → RefinementProgram)
+    (admitted : ∀ index, (programs index).Admits ((preparations index).turningCoefficient 1))
+    (common : RefinementProgram)
+    (commonAdmitted : common.Admits (fun time =>
+      (⟨2 * radius / (1 + (-radius + 2 * radius * time) ^ 2), 0⟩ : Canonical)))
+    (firstOutput secondOutput : CoherentNamed) (firstGeometric secondGeometric : GeometricApproximation)
+    (firstOutput_original : firstOutput = (programs 0).output)
+    (secondOutput_original : secondOutput = (programs 1).output)
+    (firstGeometric_original : firstGeometric = (programs 0).geometric)
+    (secondGeometric_original : secondGeometric = (programs 1).geometric) :
+    NamedEquivalent firstOutput.name secondOutput.name :=
   let sourceAxis : cell.pivot =
       (if imaginary then (preparations 0).edge.imagPart else (preparations 0).edge.realPart) :=
     sourcePivot_original.symm.trans (pivots_original 0)
@@ -1681,14 +2181,21 @@ def segment_output_equivalent_ofBounds
       exact (Line.segment_endpoints first last).2
     exact congrArg (fun point : Canonical => (⟨point.re, point.im⟩ : Pair Rational 1))
       (last_original.symm.trans target.symm)
-  normalized_output_equivalent_ofBounds curves intervals preparations imaginary partials partials_original
-    pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-    pivotDerivatives_original transverseDerivatives_original radius factor chordRanges.1 factor_original
-    domain ranges initial terminal numeratorBounds denominatorBounds
+  normalized_output_equivalent_ofBounds
+    ⟨⟨curves, intervals, preparations, imaginary, partials, partials_original⟩,
+      ⟨⟨pivots, transverses, pivotDerivatives, transverseDerivatives⟩,
+        ⟨pivots_original, transverses_original, pivotDerivatives_original, transverseDerivatives_original⟩⟩,
+      ⟨radius, factor, chordRanges.1, factor_original, domain, ranges, initial, terminal⟩⟩
+    numeratorBounds denominatorBounds
     numeratorDerivativeBounds denominatorDerivativeBounds
     numeratorBounds_original denominatorBounds_original
     numeratorDerivativeBounds_original denominatorDerivativeBounds_original
     numeratorTaylor denominatorTaylor floors numeratorTaylor_original denominatorTaylor_original floorPositive floor_le
+    tangentBounds displacementBounds remainderBounds
+    tangentBounds_original displacementBounds_original remainderBounds_original
+    programs admitted common commonAdmitted
+    firstOutput secondOutput firstGeometric secondGeometric
+    firstOutput_original secondOutput_original firstGeometric_original secondGeometric_original
 
 /-- Original six-cache views compute the missing scalar budgets for a genuine physical leaf/chord source comparison.
 
@@ -1932,10 +2439,12 @@ private theorem segment_sample_le_ofBounds
       exact (Line.segment_endpoints first last).2
     exact congrArg (fun point : Canonical => (⟨point.re, point.im⟩ : Pair Rational 1))
       (last_original.symm.trans target.symm)
-  normalized_sample_le_ofBounds curves intervals preparations imaginary partials partials_original
-    pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-    pivotDerivatives_original transverseDerivatives_original radius factor chordRanges.1 factor_original
-    domain ranges initial terminal numeratorBounds denominatorBounds
+  normalized_sample_le_ofBounds
+    ⟨⟨curves, intervals, preparations, imaginary, partials, partials_original⟩,
+      ⟨⟨pivots, transverses, pivotDerivatives, transverseDerivatives⟩,
+        ⟨pivots_original, transverses_original, pivotDerivatives_original, transverseDerivatives_original⟩⟩,
+      ⟨radius, factor, chordRanges.1, factor_original, domain, ranges, initial, terminal⟩⟩
+    numeratorBounds denominatorBounds
     numeratorDerivativeBounds denominatorDerivativeBounds
     numeratorBounds_original denominatorBounds_original
     numeratorDerivativeBounds_original denominatorDerivativeBounds_original
@@ -2123,67 +2632,390 @@ private theorem onInterval_coefficient {curve target : RationalCurve} {first las
 section SegmentWords
 
 open Purelib.Data.Vector (DependentVector)
+open Purelib.Geometry.Rational
+open Purelib.Polynomial.Ascending.Rational
+open Purelib.Polynomial.Ascending.Rational.Basic renaming CoefficientPolynomial → ScalarPolynomial
+open Purelib.Data.Rat.Geometric
 
-variable {count : Nat}
-variable (curves : Fin count → Fin 2 → RationalCurve) (intervals : Fin count → Fin 2 → Interval.Bounds)
-variable (preparations : ∀ occurrence side,
-  Prepared (curves occurrence side) (intervals occurrence side).lower (intervals occurrence side).upper)
-variable (imaginary : Fin count → Bool)
-variable (partials : Fin count → Fin 2 → VectorData CoordinatePolynomial 2)
-variable (partials_original : ∀ occurrence side,
-  partials occurrence side = (preparations occurrence side).edge.derivatives)
-variable (pivots transverses pivotDerivatives transverseDerivatives : Fin count → Fin 2 → CoordinatePolynomial)
-variable (pivots_original : ∀ occurrence side, pivots occurrence side =
-  if imaginary occurrence then (preparations occurrence side).edge.imagPart else
-    (preparations occurrence side).edge.realPart)
-variable (transverses_original : ∀ occurrence side, transverses occurrence side =
-  if imaginary occurrence then -(preparations occurrence side).edge.realPart else
-    (preparations occurrence side).edge.imagPart)
-variable (pivotDerivatives_original : ∀ occurrence side,
-  pivotDerivatives occurrence side = Dense.Derivative.derivative (pivots occurrence side))
-variable (transverseDerivatives_original : ∀ occurrence side,
-  transverseDerivatives occurrence side = Dense.Derivative.derivative (transverses occurrence side))
-variable (radii factors : Fin count → Rational)
-variable (factors_original : ∀ occurrence, factors occurrence = 1 / (2 * radii occurrence))
-variable (cells : ∀ occurrence,
-  Turn.Path.HalfPlane (preparations occurrence 0).edge (intervals occurrence 0))
-variable (sourcePivots_original : ∀ occurrence, pivots occurrence 0 = (cells occurrence).pivot)
-variable (sourceTransverses_original : ∀ occurrence, transverses occurrence 0 = (cells occurrence).transverse)
-variable (firstPoints lastPoints : Fin count → Canonical)
-variable (firstPoints_original : ∀ occurrence,
-  firstPoints occurrence = (curves occurrence 0).point (intervals occurrence 0).lower)
-variable (lastPoints_original : ∀ occurrence,
-  lastPoints occurrence = (curves occurrence 0).point (intervals occurrence 0).upper)
-variable (defined : ∀ occurrence time,
-  (intervals occurrence 0).Contains time → (curves occurrence 0).denominatorAt time ≠ 0)
-variable (chords_original : ∀ occurrence, curves occurrence 1 =
-  Line.segment (firstPoints occurrence) (lastPoints occurrence))
-variable (chordIntervals_original : ∀ occurrence,
-  intervals occurrence 1 = (⟨0, 1, by decide⟩ : Interval.Bounds))
-variable (values : ∀ occurrence side, Quotient.Values (transverses occurrence side) (pivots occurrence side)
-  (transverseDerivatives occurrence side) (pivotDerivatives occurrence side) (intervals occurrence side))
-variable (floors : Fin count → Fin 2 → Rational)
-variable (sourceFloors_original : ∀ occurrence, floors occurrence 0 =
-  (cells occurrence).pivotCertificate.squaredFloor)
-variable (chordFloors_original : ∀ occurrence, floors occurrence 1 =
-  min ((if imaginary occurrence then (firstPoints occurrence).im else (firstPoints occurrence).re) ^ 2)
-    ((if imaginary occurrence then (lastPoints occurrence).im else (lastPoints occurrence).re) ^ 2))
-variable (radiusBounds : ∀ occurrence,
-  Turn.Path.HalfPlane.ratioRadius (values occurrence 0).numeratorBounds (floors occurrence 0) ≤ radii occurrence)
-variable (programs : Fin count → Fin 2 → RefinementProgram)
-variable (admitted : ∀ occurrence side,
-  (programs occurrence side).Admits ((preparations occurrence side).turningCoefficient 1))
-variable (common : Fin count → RefinementProgram)
-variable (commonAdmitted : ∀ occurrence, (common occurrence).Admits (fun time =>
-  (⟨2 * radii occurrence / (1 + (-radii occurrence + 2 * radii occurrence * time) ^ 2), 0⟩ : Canonical)))
-variable (sourceHeads targetHeads : Fin count → CoherentNamed)
-variable (sourceGeometric targetGeometric : Fin count → GeometricApproximation)
-variable (sourceHeads_original : ∀ occurrence, sourceHeads occurrence = (programs occurrence 0).output)
-variable (targetHeads_original : ∀ occurrence, targetHeads occurrence = (programs occurrence 1).output)
-variable (sourceGeometric_original : ∀ occurrence,
-  sourceGeometric occurrence = (programs occurrence 0).geometric)
-variable (targetGeometric_original : ∀ occurrence,
-  targetGeometric occurrence = (programs occurrence 1).geometric)
+set_option genInjectivity false in
+/-- Retained pair of prepared curves, coordinate axis and derivative polynomials for one word occurrence. -/
+structure SegmentOccurrenceCharts where
+  /-- The source (`0`) and chord (`1`) rational curves for this occurrence. -/
+  curves : Fin 2 → RationalCurve
+  /-- The source (`0`) and chord (`1`) parameter intervals for this occurrence. -/
+  intervals : Fin 2 → Interval.Bounds
+  /-- The retained preparations on both sides of this occurrence. -/
+  preparations : ∀ side, Prepared (curves side) (intervals side).lower (intervals side).upper
+  /-- Whether the imaginary coordinate is selected as the pivot axis for this occurrence. -/
+  imaginary : Bool
+  /-- The retained cleared-edge derivative tables on both sides. -/
+  partials : Fin 2 → VectorData CoordinatePolynomial 2
+  /-- Exact derivative-table readbacks on both sides. -/
+  partials_original : ∀ side, partials side = (preparations side).edge.derivatives
+  /-- The retained pivot coordinate polynomials on both sides. -/
+  pivots : Fin 2 → CoordinatePolynomial
+  /-- The retained transverse coordinate polynomials on both sides. -/
+  transverses : Fin 2 → CoordinatePolynomial
+  /-- The retained formal derivatives of the pivot polynomials on both sides. -/
+  pivotDerivatives : Fin 2 → CoordinatePolynomial
+  /-- The retained formal derivatives of the transverse polynomials on both sides. -/
+  transverseDerivatives : Fin 2 → CoordinatePolynomial
+
+set_option genInjectivity false in
+/-- Retained executable slope radius, normalization factor, quotient values and pivot floors for one occurrence. -/
+structure SegmentOccurrenceChartValues (charts : SegmentOccurrenceCharts) where
+  /-- The retained symmetric slope radius for this occurrence. -/
+  radius : Rational
+  /-- The retained reciprocal normalization factor `1 / (2 * radius)`. -/
+  factor : Rational
+  /-- The retained quotient Horner/Taylor value caches on both sides. -/
+  values : ∀ side, Quotient.Values (charts.transverses side) (charts.pivots side)
+    (charts.transverseDerivatives side) (charts.pivotDerivatives side) (charts.intervals side)
+  /-- The retained positive pivot-square floors on both sides. -/
+  floors : Fin 2 → Rational
+
+set_option genInjectivity false in
+/-- Defining coordinate readback, normalization-factor and radius-bound laws for `SegmentOccurrenceChartValues`. -/
+structure SegmentOccurrenceChartSpecs (charts : SegmentOccurrenceCharts)
+    (chartValues : SegmentOccurrenceChartValues charts) : Type where
+  /-- Exact pivot-polynomial readbacks on the occurrence's selected coordinate axis. -/
+  pivots_eq : ∀ side, charts.pivots side =
+    if charts.imaginary then (charts.preparations side).edge.imagPart
+    else (charts.preparations side).edge.realPart
+  /-- Exact transverse-polynomial readbacks on the occurrence's selected coordinate axis. -/
+  transverses_eq : ∀ side, charts.transverses side =
+    if charts.imaginary then -(charts.preparations side).edge.realPart
+    else (charts.preparations side).edge.imagPart
+  /-- Exact formal-derivative readbacks for both pivot polynomials. -/
+  pivotDerivatives_eq : ∀ side,
+    charts.pivotDerivatives side = Dense.Derivative.derivative (charts.pivots side)
+  /-- Exact formal-derivative readbacks for both transverse polynomials. -/
+  transverseDerivatives_eq : ∀ side,
+    charts.transverseDerivatives side = Dense.Derivative.derivative (charts.transverses side)
+  /-- Exact normalization-factor readback. -/
+  factor_eq : chartValues.factor = 1 / (2 * chartValues.radius)
+  /-- Bound certifying the retained slope radius dominates the source ratio radius. -/
+  radiusBound : Turn.Path.HalfPlane.ratioRadius (chartValues.values 0).numeratorBounds (chartValues.floors 0) ≤
+    chartValues.radius
+
+set_option genInjectivity false in
+/-- Retained coordinate readbacks, slope radius, quotient values and pivot floors for one word occurrence. -/
+structure SegmentOccurrenceChartLaws (charts : SegmentOccurrenceCharts) where
+  /-- The retained executable slope radius, factor, quotient values and pivot floors. -/
+  chartValues : SegmentOccurrenceChartValues charts
+  /-- The defining coordinate readback, factor and radius-bound laws. -/
+  specs : SegmentOccurrenceChartSpecs charts chartValues
+
+namespace SegmentOccurrenceChartLaws
+
+/-- Exact pivot-polynomial readbacks on the occurrence's selected coordinate axis. -/
+theorem pivots_original {charts : SegmentOccurrenceCharts} (laws : SegmentOccurrenceChartLaws charts) :
+    ∀ side, charts.pivots side =
+      if charts.imaginary then (charts.preparations side).edge.imagPart
+      else (charts.preparations side).edge.realPart := laws.specs.pivots_eq
+
+/-- Exact transverse-polynomial readbacks on the occurrence's selected coordinate axis. -/
+theorem transverses_original {charts : SegmentOccurrenceCharts} (laws : SegmentOccurrenceChartLaws charts) :
+    ∀ side, charts.transverses side =
+      if charts.imaginary then -(charts.preparations side).edge.realPart
+      else (charts.preparations side).edge.imagPart := laws.specs.transverses_eq
+
+/-- Exact formal-derivative readbacks for both pivot polynomials. -/
+theorem pivotDerivatives_original {charts : SegmentOccurrenceCharts} (laws : SegmentOccurrenceChartLaws charts) :
+    ∀ side, charts.pivotDerivatives side = Dense.Derivative.derivative (charts.pivots side) :=
+  laws.specs.pivotDerivatives_eq
+
+/-- Exact formal-derivative readbacks for both transverse polynomials. -/
+theorem transverseDerivatives_original {charts : SegmentOccurrenceCharts} (laws : SegmentOccurrenceChartLaws charts) :
+    ∀ side, charts.transverseDerivatives side = Dense.Derivative.derivative (charts.transverses side) :=
+  laws.specs.transverseDerivatives_eq
+
+/-- Read the retained symmetric slope radius for this occurrence. -/
+abbrev radius {charts : SegmentOccurrenceCharts} (laws : SegmentOccurrenceChartLaws charts) : Rational :=
+  laws.chartValues.radius
+
+/-- Read the retained reciprocal normalization factor `1 / (2 * radius)`. -/
+abbrev factor {charts : SegmentOccurrenceCharts} (laws : SegmentOccurrenceChartLaws charts) : Rational :=
+  laws.chartValues.factor
+
+/-- Exact normalization-factor readback. -/
+theorem factor_original {charts : SegmentOccurrenceCharts} (laws : SegmentOccurrenceChartLaws charts) :
+    laws.factor = 1 / (2 * laws.radius) := laws.specs.factor_eq
+
+/-- Read the retained quotient Horner/Taylor value caches on both sides. -/
+abbrev values {charts : SegmentOccurrenceCharts} (laws : SegmentOccurrenceChartLaws charts) :
+    ∀ side, Quotient.Values (charts.transverses side) (charts.pivots side)
+      (charts.transverseDerivatives side) (charts.pivotDerivatives side) (charts.intervals side) :=
+  laws.chartValues.values
+
+/-- Read the retained positive pivot-square floors on both sides. -/
+abbrev floors {charts : SegmentOccurrenceCharts} (laws : SegmentOccurrenceChartLaws charts) : Fin 2 → Rational :=
+  laws.chartValues.floors
+
+/-- Bound certifying the retained slope radius dominates the source ratio radius. -/
+theorem radiusBound {charts : SegmentOccurrenceCharts} (laws : SegmentOccurrenceChartLaws charts) :
+    Turn.Path.HalfPlane.ratioRadius (laws.values 0).numeratorBounds (laws.floors 0) ≤ laws.radius :=
+  laws.specs.radiusBound
+
+end SegmentOccurrenceChartLaws
+
+set_option genInjectivity false in
+/-- Retained executable strict source cell and physical endpoints for one occurrence. -/
+structure SegmentOccurrenceEndpointsData (charts : SegmentOccurrenceCharts) where
+  /-- The strict half-plane certificate for the source side of this occurrence. -/
+  cell : Turn.Path.HalfPlane (charts.preparations 0).edge (charts.intervals 0)
+  /-- The retained physical initial endpoint of the source interval. -/
+  firstPoint : Canonical
+  /-- The retained physical terminal endpoint of the source interval. -/
+  lastPoint : Canonical
+
+set_option genInjectivity false in
+/-- Defining endpoint, domain and chord provenance laws for `SegmentOccurrenceEndpointsData`. -/
+structure SegmentOccurrenceEndpointsLaws (charts : SegmentOccurrenceCharts)
+    (laws : SegmentOccurrenceChartLaws charts) (data : SegmentOccurrenceEndpointsData charts) : Type where
+  /-- Exact initial-endpoint readback on the source curve. -/
+  firstPoint_eq : data.firstPoint = (charts.curves 0).point (charts.intervals 0).lower
+  /-- Exact terminal-endpoint readback on the source curve. -/
+  lastPoint_eq : data.lastPoint = (charts.curves 0).point (charts.intervals 0).upper
+  /-- Nonzero denominator evidence across the source parameter interval. -/
+  defined : ∀ time, (charts.intervals 0).Contains time → (charts.curves 0).denominatorAt time ≠ 0
+  /-- Exact line-segment provenance identifying the chord curve with the endpoint segment. -/
+  chord_eq : charts.curves 1 = Line.segment data.firstPoint data.lastPoint
+  /-- Exact unit-interval readback for the chord parameter interval. -/
+  chordInterval_eq : charts.intervals 1 = (⟨0, 1, by decide⟩ : Interval.Bounds)
+  /-- Exact endpoint-minimum readback for the chord pivot-square floor. -/
+  chordFloor_eq : laws.floors 1 =
+    min ((if charts.imaginary then data.firstPoint.im else data.firstPoint.re) ^ 2)
+      ((if charts.imaginary then data.lastPoint.im else data.lastPoint.re) ^ 2)
+
+set_option genInjectivity false in
+/-- Retained strict source cell, physical endpoints, denominator domain and chord geometry for one occurrence. -/
+structure SegmentOccurrenceEndpoints (charts : SegmentOccurrenceCharts)
+    (laws : SegmentOccurrenceChartLaws charts) where
+  /-- The retained executable strict source cell and physical endpoints. -/
+  data : SegmentOccurrenceEndpointsData charts
+  /-- The defining endpoint, domain and chord provenance laws. -/
+  laws : SegmentOccurrenceEndpointsLaws charts laws data
+
+namespace SegmentOccurrenceEndpoints
+
+/-- Read the strict half-plane certificate for the source side of this occurrence. -/
+abbrev cell {charts : SegmentOccurrenceCharts} {laws : SegmentOccurrenceChartLaws charts}
+    (endpoints : SegmentOccurrenceEndpoints charts laws) :
+    Turn.Path.HalfPlane (charts.preparations 0).edge (charts.intervals 0) := endpoints.data.cell
+
+/-- Read the retained physical initial endpoint of the source interval. -/
+abbrev firstPoint {charts : SegmentOccurrenceCharts} {laws : SegmentOccurrenceChartLaws charts}
+    (endpoints : SegmentOccurrenceEndpoints charts laws) : Canonical := endpoints.data.firstPoint
+
+/-- Read the retained physical terminal endpoint of the source interval. -/
+abbrev lastPoint {charts : SegmentOccurrenceCharts} {laws : SegmentOccurrenceChartLaws charts}
+    (endpoints : SegmentOccurrenceEndpoints charts laws) : Canonical := endpoints.data.lastPoint
+
+/-- Exact initial-endpoint readback on the source curve. -/
+theorem firstPoint_original {charts : SegmentOccurrenceCharts} {laws : SegmentOccurrenceChartLaws charts}
+    (endpoints : SegmentOccurrenceEndpoints charts laws) :
+    endpoints.firstPoint = (charts.curves 0).point (charts.intervals 0).lower := endpoints.laws.firstPoint_eq
+
+/-- Exact terminal-endpoint readback on the source curve. -/
+theorem lastPoint_original {charts : SegmentOccurrenceCharts} {laws : SegmentOccurrenceChartLaws charts}
+    (endpoints : SegmentOccurrenceEndpoints charts laws) :
+    endpoints.lastPoint = (charts.curves 0).point (charts.intervals 0).upper := endpoints.laws.lastPoint_eq
+
+/-- Nonzero denominator evidence across the source parameter interval. -/
+theorem defined {charts : SegmentOccurrenceCharts} {laws : SegmentOccurrenceChartLaws charts}
+    (endpoints : SegmentOccurrenceEndpoints charts laws) :
+    ∀ time, (charts.intervals 0).Contains time → (charts.curves 0).denominatorAt time ≠ 0 := endpoints.laws.defined
+
+/-- Exact line-segment provenance identifying the chord curve with the endpoint segment. -/
+theorem chord_original {charts : SegmentOccurrenceCharts} {laws : SegmentOccurrenceChartLaws charts}
+    (endpoints : SegmentOccurrenceEndpoints charts laws) :
+    charts.curves 1 = Line.segment endpoints.firstPoint endpoints.lastPoint := endpoints.laws.chord_eq
+
+/-- Exact unit-interval readback for the chord parameter interval. -/
+theorem chordInterval_original {charts : SegmentOccurrenceCharts} {laws : SegmentOccurrenceChartLaws charts}
+    (endpoints : SegmentOccurrenceEndpoints charts laws) :
+    charts.intervals 1 = (⟨0, 1, by decide⟩ : Interval.Bounds) := endpoints.laws.chordInterval_eq
+
+/-- Exact endpoint-minimum readback for the chord pivot-square floor. -/
+theorem chordFloor_original {charts : SegmentOccurrenceCharts} {laws : SegmentOccurrenceChartLaws charts}
+    (endpoints : SegmentOccurrenceEndpoints charts laws) :
+    laws.floors 1 = min ((if charts.imaginary then endpoints.firstPoint.im else endpoints.firstPoint.re) ^ 2)
+      ((if charts.imaginary then endpoints.lastPoint.im else endpoints.lastPoint.re) ^ 2) :=
+  endpoints.laws.chordFloor_eq
+
+end SegmentOccurrenceEndpoints
+
+/-- View one occurrence's physical endpoints and supplied chord caches as a `HalfPlaneChordCore`. -/
+abbrev SegmentOccurrenceEndpoints.toChordCore {charts : SegmentOccurrenceCharts}
+    {laws : SegmentOccurrenceChartLaws charts} (endpoints : SegmentOccurrenceEndpoints charts laws)
+    (chord : Prepared (charts.curves 1) 0 1) (chordPivot : CoordinatePolynomial)
+    (chordPivotOriginal : chordPivot =
+      if endpoints.cell.axis then chord.edge.imagPart else chord.edge.realPart)
+    (chordMinimum : Rational)
+    (chordMinimumOriginal : chordMinimum =
+      min ((if endpoints.cell.axis then endpoints.firstPoint.im else endpoints.firstPoint.re) ^ 2)
+        ((if endpoints.cell.axis then endpoints.lastPoint.im else endpoints.lastPoint.re) ^ 2)) :
+    HalfPlaneChordCore (charts.preparations 0) endpoints.cell :=
+  ⟨⟨endpoints.firstPoint, endpoints.lastPoint, charts.curves 1, chord, chordPivot, chordMinimum⟩,
+    ⟨endpoints.firstPoint_original, endpoints.lastPoint_original, endpoints.defined, endpoints.chord_original,
+      chordPivotOriginal, chordMinimumOriginal⟩⟩
+
+set_option genInjectivity false in
+/-- Retained source-cell readbacks tying the source polynomials and floor to the strict half-plane cell. -/
+structure SegmentOccurrenceCellReadback (charts : SegmentOccurrenceCharts)
+    (laws : SegmentOccurrenceChartLaws charts) (endpoints : SegmentOccurrenceEndpoints charts laws) where
+  /-- Exact source-pivot readback from the strict half-plane cell. -/
+  sourcePivot_original : charts.pivots 0 = endpoints.cell.pivot
+  /-- Exact source-transverse readback from the strict half-plane cell. -/
+  sourceTransverse_original : charts.transverses 0 = endpoints.cell.transverse
+  /-- Exact source-floor readback from the strict half-plane cell's pivot certificate. -/
+  sourceFloor_original : laws.floors 0 = endpoints.cell.pivotCertificate.squaredFloor
+
+set_option genInjectivity false in
+/-- Retained source, chord and common-kernel refinement programs together with their output heads. -/
+structure SegmentOccurrencePrograms where
+  /-- The source (`0`) and chord (`1`) refinement programs for this occurrence. -/
+  programs : Fin 2 → RefinementProgram
+  /-- The shared common circle-kernel refinement program for this occurrence. -/
+  common : RefinementProgram
+  /-- The retained output head of the source program. -/
+  sourceHead : CoherentNamed
+  /-- The retained output head of the chord program. -/
+  targetHead : CoherentNamed
+  /-- Exact source-head readback. -/
+  sourceHead_original : sourceHead = (programs 0).output
+  /-- Exact chord-head readback. -/
+  targetHead_original : targetHead = (programs 1).output
+
+set_option genInjectivity false in
+/-- Retained per-occurrence geometric observations for the source and chord programs. -/
+structure SegmentOccurrenceGeometrics (programs : SegmentOccurrencePrograms) where
+  /-- The retained geometric approximation of the source program. -/
+  sourceGeometric : GeometricApproximation
+  /-- The retained geometric approximation of the chord program. -/
+  targetGeometric : GeometricApproximation
+  /-- Exact source-geometric readback. -/
+  sourceGeometric_original : sourceGeometric = (programs.programs 0).geometric
+  /-- Exact chord-geometric readback. -/
+  targetGeometric_original : targetGeometric = (programs.programs 1).geometric
+
+set_option genInjectivity false in
+/-- Retained turning-coefficient and common-kernel admissions for one occurrence's programs. -/
+structure SegmentOccurrenceAdmissions (charts : SegmentOccurrenceCharts)
+    (laws : SegmentOccurrenceChartLaws charts) (programs : SegmentOccurrencePrograms) where
+  /-- Admission of both source and chord programs for their prepared turning coefficients. -/
+  admitted : ∀ side, (programs.programs side).Admits ((charts.preparations side).turningCoefficient 1)
+  /-- Admission of the shared common program for the symmetric circle kernel. -/
+  commonAdmitted : programs.common.Admits (fun time =>
+    (⟨2 * laws.radius / (1 + (-laws.radius + 2 * laws.radius * time) ^ 2), 0⟩ : Canonical))
+
+set_option genInjectivity false in
+/-- Bundled per-occurrence charts, quotient laws, physical endpoints and refinement programs. -/
+structure SegmentOccurrence where
+  /-- The retained curve pair, intervals, preparations and derivative polynomials. -/
+  charts : SegmentOccurrenceCharts
+  /-- The retained coordinate readbacks, slope radius, quotient values and pivot floors. -/
+  laws : SegmentOccurrenceChartLaws charts
+  /-- The retained strict cell, physical endpoints, denominator domain and chord equations. -/
+  endpoints : SegmentOccurrenceEndpoints charts laws
+  /-- The retained source, chord and common programs together with their output heads. -/
+  programs : SegmentOccurrencePrograms
+
+set_option genInjectivity false in
+/-- Retained affine-source caches and provenance for one occurrence's physical source curve. -/
+structure SegmentOccurrenceCurveSource (charts : SegmentOccurrenceCharts)
+    (programs : SegmentOccurrencePrograms) where
+  /-- The retained rational turning expression for the source curve. -/
+  raw : RationalPolynomial
+  /-- Exact source turning-expression provenance. -/
+  rawOriginal : raw = (charts.preparations 0).turningExpression (charts.partials 0) 1
+  /-- The retained lower denominator bound for the affine source. -/
+  lower : Rational
+  /-- The retained upper denominator bound for the affine source. -/
+  upper : Rational
+  /-- The retained squared numerator bound for the affine source. -/
+  numeratorBound : Rational
+  /-- The retained affine source certifying the source turning expression on the source interval. -/
+  source : RefinementProgram.AffineSource raw ⟨(charts.intervals 0).lower, (charts.intervals 0).upper⟩
+    lower upper numeratorBound
+  /-- Exact provenance identifying the occurrence's source program with the affine source's program. -/
+  sourceProgramOriginal : programs.programs 0 = source.program
+
+set_option genInjectivity false in
+/-- Retained endpoint-chord factory caches and constructor provenance for one occurrence. -/
+structure SegmentOccurrenceChordSource (charts : SegmentOccurrenceCharts)
+    (laws : SegmentOccurrenceChartLaws charts)
+    (endpoints : SegmentOccurrenceEndpoints charts laws)
+    (programs : SegmentOccurrencePrograms) where
+  /-- The retained unit-interval preparation of the physical endpoint chord. -/
+  chord : Prepared (charts.curves 1) 0 1
+  /-- The retained pivot coordinate polynomial of the endpoint chord on the source cell's axis. -/
+  chordPivot : CoordinatePolynomial
+  /-- Exact coordinate-axis readback for the retained endpoint-chord pivot polynomial. -/
+  chordPivotOriginal : chordPivot =
+    if endpoints.cell.axis then chord.edge.imagPart else chord.edge.realPart
+  /-- The retained endpoint pivot-square minimum on the source cell's axis. -/
+  chordMinimum : Rational
+  /-- Exact endpoint-minimum readback on the source cell's selected coordinate axis. -/
+  chordMinimumOriginal : chordMinimum =
+    min ((if endpoints.cell.axis then endpoints.firstPoint.im else endpoints.firstPoint.re) ^ 2)
+      ((if endpoints.cell.axis then endpoints.lastPoint.im else endpoints.lastPoint.re) ^ 2)
+  /-- The retained endpoint-chord ceiling, turning expression and numerator-bound caches. -/
+  bounds : HalfPlaneChordBounds
+    (endpoints.toChordCore chord chordPivot chordPivotOriginal chordMinimum chordMinimumOriginal)
+  /-- The retained reciprocal, scaled-numerator, residual and contraction-block caches. -/
+  caches : HalfPlaneChordReciprocal bounds
+  /-- Exact original half-plane segment-program constructor provenance for the chord program. -/
+  programOriginal : segmentProgramOriginal (charts.preparations 0) endpoints.cell
+    (endpoints.toChordCore chord chordPivot chordPivotOriginal chordMinimum chordMinimumOriginal)
+    bounds caches (programs.programs 1)
+
+/-- The retained `HalfPlaneChordCore` view of one occurrence's endpoint-chord source. -/
+abbrev SegmentOccurrenceChordSource.core {charts : SegmentOccurrenceCharts}
+    {laws : SegmentOccurrenceChartLaws charts}
+    {endpoints : SegmentOccurrenceEndpoints charts laws}
+    {programs : SegmentOccurrencePrograms}
+    (actual : SegmentOccurrenceChordSource charts laws endpoints programs) :
+    HalfPlaneChordCore (charts.preparations 0) endpoints.cell :=
+  endpoints.toChordCore actual.chord actual.chordPivot actual.chordPivotOriginal
+    actual.chordMinimum actual.chordMinimumOriginal
+
+set_option genInjectivity false in
+/-- Retained symmetric circle-kernel affine source and scaling provenance for one occurrence. -/
+structure SegmentOccurrenceCommonSource (charts : SegmentOccurrenceCharts)
+    (laws : SegmentOccurrenceChartLaws charts) (programs : SegmentOccurrencePrograms) where
+  /-- The retained lower denominator bound for the symmetric circle-kernel source. -/
+  commonLower : Rational
+  /-- The retained upper denominator bound for the symmetric circle-kernel source. -/
+  commonUpper : Rational
+  /-- The retained squared numerator bound for the symmetric circle-kernel source. -/
+  commonBound : Rational
+  /-- The retained affine source for the circle kernel on `[-radius, radius]`. -/
+  commonSource : RefinementProgram.AffineSource Circle.kernel ⟨-laws.radius, laws.radius⟩
+    commonLower commonUpper commonBound
+  /-- Exact half-scaling provenance for the occurrence's common program. -/
+  commonOriginal : programs.common = commonSource.program.scale (⟨1 / 2, 0⟩ : Canonical)
+
+set_option genInjectivity false in
+/-- Bundled affine curve source, endpoint-chord factory and symmetric circle-kernel source for one occurrence. -/
+structure SegmentOccurrenceSourceBundle (charts : SegmentOccurrenceCharts)
+    (laws : SegmentOccurrenceChartLaws charts)
+    (endpoints : SegmentOccurrenceEndpoints charts laws)
+    (programs : SegmentOccurrencePrograms) where
+  /-- The retained affine source for the physical curve side. -/
+  curveSource : SegmentOccurrenceCurveSource charts programs
+  /-- The retained endpoint-chord factory caches and provenance. -/
+  chordSource : SegmentOccurrenceChordSource charts laws endpoints programs
+  /-- The retained symmetric circle-kernel affine source for the shared primitive. -/
+  commonSource : SegmentOccurrenceCommonSource charts laws programs
+
+variable {count : Nat} (entries : Fin count → SegmentOccurrence)
+variable (readbacks : ∀ index,
+  SegmentOccurrenceCellReadback (entries index).charts (entries index).laws (entries index).endpoints)
+variable (admissions : ∀ index,
+  SegmentOccurrenceAdmissions (entries index).charts (entries index).laws (entries index).programs)
+variable (geometrics : ∀ index, SegmentOccurrenceGeometrics (entries index).programs)
 
 /-- Materialize every genuine physical leaf/chord local comparison once from its original admitted cache banks.
 
@@ -2194,21 +3026,26 @@ vector is captured by the finite fold; stage requests never rerun this
 construction or rebuild its scalar budget vectors.
 -/
 private def segmentComparisons := DependentVector.ofFn (fun occurrence : Fin count =>
-  segment_output_equivalent_ofValues (curves occurrence) (intervals occurrence) (preparations occurrence)
-    (imaginary occurrence) (partials occurrence) (partials_original occurrence)
-    (pivots occurrence) (transverses occurrence) (pivotDerivatives occurrence) (transverseDerivatives occurrence)
-    (pivots_original occurrence) (transverses_original occurrence)
-    (pivotDerivatives_original occurrence) (transverseDerivatives_original occurrence)
-    (radii occurrence) (factors occurrence) (factors_original occurrence)
-    (cells occurrence) (sourcePivots_original occurrence) (sourceTransverses_original occurrence)
-    (firstPoints occurrence) (lastPoints occurrence) (firstPoints_original occurrence) (lastPoints_original occurrence)
-    (defined occurrence) (chords_original occurrence) (chordIntervals_original occurrence)
-    (values occurrence) (floors occurrence) (sourceFloors_original occurrence) (chordFloors_original occurrence)
-    (radiusBounds occurrence) (programs occurrence) (admitted occurrence)
-    (common occurrence) (commonAdmitted occurrence)
-    (sourceHeads occurrence) (targetHeads occurrence) (sourceGeometric occurrence) (targetGeometric occurrence)
-    (sourceHeads_original occurrence) (targetHeads_original occurrence)
-    (sourceGeometric_original occurrence) (targetGeometric_original occurrence))
+  let entry := entries occurrence
+  let readback := readbacks occurrence
+  let admission := admissions occurrence
+  let geometric := geometrics occurrence
+  segment_output_equivalent_ofValues entry.charts.curves entry.charts.intervals entry.charts.preparations
+    entry.charts.imaginary entry.charts.partials entry.charts.partials_original
+    entry.charts.pivots entry.charts.transverses entry.charts.pivotDerivatives entry.charts.transverseDerivatives
+    entry.laws.pivots_original entry.laws.transverses_original
+    entry.laws.pivotDerivatives_original entry.laws.transverseDerivatives_original
+    entry.laws.radius entry.laws.factor entry.laws.factor_original
+    entry.endpoints.cell readback.sourcePivot_original readback.sourceTransverse_original
+    entry.endpoints.firstPoint entry.endpoints.lastPoint
+    entry.endpoints.firstPoint_original entry.endpoints.lastPoint_original
+    entry.endpoints.defined entry.endpoints.chord_original entry.endpoints.chordInterval_original
+    entry.laws.values entry.laws.floors readback.sourceFloor_original entry.endpoints.chordFloor_original
+    entry.laws.radiusBound entry.programs.programs admission.admitted
+    entry.programs.common admission.commonAdmitted
+    entry.programs.sourceHead entry.programs.targetHead geometric.sourceGeometric geometric.targetGeometric
+    entry.programs.sourceHead_original entry.programs.targetHead_original
+    geometric.sourceGeometric_original geometric.targetGeometric_original)
 
 /-- Genuine physical half-plane leaf geometry derives the retained ordered source/chord output-fold comparison.
 
@@ -2221,63 +3058,52 @@ local comparison vector are computed once; the existing observed-head fold
 constructs its proper tails without rebuilding complete folds or programs.
 -/
 def segment_word_compare (word : List (Fin count)) (first last : CoherentNamed)
-    (first_original : first = RefinementProgram.outputSum (word.map (fun index => programs index 0)))
-    (last_original : last = RefinementProgram.outputSum (word.map (fun index => programs index 1))) :
-    RefinementProgram.OutputSumComparison (word.map (fun index => programs index 0))
-      (word.map (fun index => programs index 1)) :=
-  let comparisons := segmentComparisons curves intervals preparations imaginary partials partials_original
-    pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-    pivotDerivatives_original transverseDerivatives_original radii factors factors_original
-    cells sourcePivots_original sourceTransverses_original firstPoints lastPoints
-    firstPoints_original lastPoints_original defined chords_original chordIntervals_original
-    values floors sourceFloors_original chordFloors_original radiusBounds programs admitted common commonAdmitted
-    sourceHeads targetHeads sourceGeometric targetGeometric sourceHeads_original targetHeads_original
-    sourceGeometric_original targetGeometric_original
-  RefinementProgram.outputSum_map_compare_ofObservations (fun index => programs index 0)
-    (fun index => programs index 1) sourceHeads targetHeads sourceHeads_original targetHeads_original
+    (first_original : first = RefinementProgram.outputSum (word.map (fun index => (entries index).programs.programs 0)))
+    (last_original : last = RefinementProgram.outputSum (word.map (fun index => (entries index).programs.programs 1))) :
+    RefinementProgram.OutputSumComparison (word.map (fun index => (entries index).programs.programs 0))
+      (word.map (fun index => (entries index).programs.programs 1)) :=
+  let comparisons := segmentComparisons entries readbacks admissions geometrics
+  RefinementProgram.outputSum_map_compare_ofObservations (fun index => (entries index).programs.programs 0)
+    (fun index => (entries index).programs.programs 1)
+    (fun index => (entries index).programs.sourceHead) (fun index => (entries index).programs.targetHead)
+    (fun index => (entries index).programs.sourceHead_original)
+    (fun index => (entries index).programs.targetHead_original)
     (fun index => comparisons.get index) word first last first_original last_original
 
 /-- The derived physical-leaf word comparison retains both supplied original complete output folds. -/
 theorem segment_word_compare_original (word : List (Fin count)) (first last : CoherentNamed)
-    (first_original : first = RefinementProgram.outputSum (word.map (fun index => programs index 0)))
-    (last_original : last = RefinementProgram.outputSum (word.map (fun index => programs index 1))) :
-    let actual := segment_word_compare curves intervals preparations imaginary partials partials_original
-      pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-      pivotDerivatives_original transverseDerivatives_original radii factors factors_original
-      cells sourcePivots_original sourceTransverses_original firstPoints lastPoints
-      firstPoints_original lastPoints_original defined chords_original chordIntervals_original
-      values floors sourceFloors_original chordFloors_original radiusBounds programs admitted common commonAdmitted
-      sourceHeads targetHeads sourceGeometric targetGeometric sourceHeads_original targetHeads_original
-      sourceGeometric_original targetGeometric_original word first last first_original last_original
+    (first_original : first = RefinementProgram.outputSum (word.map (fun index => (entries index).programs.programs 0)))
+    (last_original : last = RefinementProgram.outputSum (word.map (fun index => (entries index).programs.programs 1))) :
+    let actual := segment_word_compare entries readbacks admissions geometrics word first last
+      first_original last_original
     actual.first = first ∧ actual.last = last := by
   dsimp only [segment_word_compare]
-  exact RefinementProgram.outputSum_map_compare_ofObservations_original (fun index => programs index 0)
-    (fun index => programs index 1) sourceHeads targetHeads sourceHeads_original targetHeads_original
-    (fun index => (segmentComparisons curves intervals preparations imaginary partials partials_original
-      pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-      pivotDerivatives_original transverseDerivatives_original radii factors factors_original
-      cells sourcePivots_original sourceTransverses_original firstPoints lastPoints
-      firstPoints_original lastPoints_original defined chords_original chordIntervals_original
-      values floors sourceFloors_original chordFloors_original radiusBounds programs admitted common commonAdmitted
-      sourceHeads targetHeads sourceGeometric targetGeometric sourceHeads_original targetHeads_original
-      sourceGeometric_original targetGeometric_original).get index)
+  exact RefinementProgram.outputSum_map_compare_ofObservations_original
+    (fun index => (entries index).programs.programs 0) (fun index => (entries index).programs.programs 1)
+    (fun index => (entries index).programs.sourceHead) (fun index => (entries index).programs.targetHead)
+    (fun index => (entries index).programs.sourceHead_original)
+    (fun index => (entries index).programs.targetHead_original)
+    (fun index => (segmentComparisons entries readbacks admissions geometrics).get index)
     word first last first_original last_original
 
 /-- Store each genuine physical leaf/chord sample rate once beside its internally derived estimate. -/
 private def segmentSampleBounds := DependentVector.ofFn (fun occurrence : Fin count =>
-  segment_sample_bound_ofValues (curves occurrence) (intervals occurrence) (preparations occurrence)
-    (imaginary occurrence) (partials occurrence) (partials_original occurrence)
-    (pivots occurrence) (transverses occurrence) (pivotDerivatives occurrence) (transverseDerivatives occurrence)
-    (pivots_original occurrence) (transverses_original occurrence)
-    (pivotDerivatives_original occurrence) (transverseDerivatives_original occurrence)
-    (radii occurrence) (factors occurrence) (factors_original occurrence)
-    (cells occurrence) (sourcePivots_original occurrence) (sourceTransverses_original occurrence)
-    (firstPoints occurrence) (lastPoints occurrence) (firstPoints_original occurrence) (lastPoints_original occurrence)
-    (defined occurrence) (chords_original occurrence) (chordIntervals_original occurrence)
-    (values occurrence) (floors occurrence) (sourceFloors_original occurrence) (chordFloors_original occurrence)
-    (radiusBounds occurrence) (programs occurrence) (admitted occurrence)
-    (common occurrence) (commonAdmitted occurrence)
-    )
+  let entry := entries occurrence
+  let readback := readbacks occurrence
+  let admission := admissions occurrence
+  segment_sample_bound_ofValues entry.charts.curves entry.charts.intervals entry.charts.preparations
+    entry.charts.imaginary entry.charts.partials entry.charts.partials_original
+    entry.charts.pivots entry.charts.transverses entry.charts.pivotDerivatives entry.charts.transverseDerivatives
+    entry.laws.pivots_original entry.laws.transverses_original
+    entry.laws.pivotDerivatives_original entry.laws.transverseDerivatives_original
+    entry.laws.radius entry.laws.factor entry.laws.factor_original
+    entry.endpoints.cell readback.sourcePivot_original readback.sourceTransverse_original
+    entry.endpoints.firstPoint entry.endpoints.lastPoint
+    entry.endpoints.firstPoint_original entry.endpoints.lastPoint_original
+    entry.endpoints.defined entry.endpoints.chord_original entry.endpoints.chordInterval_original
+    entry.laws.values entry.laws.floors readback.sourceFloor_original entry.endpoints.chordFloor_original
+    entry.laws.radiusBound entry.programs.programs admission.admitted
+    entry.programs.common admission.commonAdmitted)
 
 /-- Compare original source/chord folds using genuine local sample rates and both saved whole geometries.
 
@@ -2288,23 +3114,21 @@ is recovered from a whole fold or reconstructed, and no desired local or
 whole output relation is supplied.
 -/
 def segment_word_compare_ofWholeObservations (word : List (Fin count)) (first last : CoherentNamed)
-    (first_original : first = RefinementProgram.outputSum (word.map (fun index => programs index 0)))
-    (last_original : last = RefinementProgram.outputSum (word.map (fun index => programs index 1)))
+    (first_original : first = RefinementProgram.outputSum (word.map (fun index => (entries index).programs.programs 0)))
+    (last_original : last = RefinementProgram.outputSum (word.map (fun index => (entries index).programs.programs 1)))
     (firstGeometric lastGeometric : GeometricApproximation)
     (firstGeometric_original : firstGeometric =
-      RefinementProgram.geometricSum (word.map (fun index => programs index 0)))
+      RefinementProgram.geometricSum (word.map (fun index => (entries index).programs.programs 0)))
     (lastGeometric_original : lastGeometric =
-      RefinementProgram.geometricSum (word.map (fun index => programs index 1))) :
-    RefinementProgram.OutputSumComparison (word.map (fun index => programs index 0))
-      (word.map (fun index => programs index 1)) :=
-  let bounds := segmentSampleBounds curves intervals preparations imaginary partials partials_original
-    pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-    pivotDerivatives_original transverseDerivatives_original radii factors factors_original
-    cells sourcePivots_original sourceTransverses_original firstPoints lastPoints
-    firstPoints_original lastPoints_original defined chords_original chordIntervals_original
-    values floors sourceFloors_original chordFloors_original radiusBounds programs admitted common commonAdmitted
-  RefinementProgram.outputSum_map_close_ofObservations (fun index => programs index 0)
-    (fun index => programs index 1) sourceHeads targetHeads sourceHeads_original targetHeads_original
+      RefinementProgram.geometricSum (word.map (fun index => (entries index).programs.programs 1))) :
+    RefinementProgram.OutputSumComparison (word.map (fun index => (entries index).programs.programs 0))
+      (word.map (fun index => (entries index).programs.programs 1)) :=
+  let bounds := segmentSampleBounds entries readbacks admissions
+  RefinementProgram.outputSum_map_close_ofObservations (fun index => (entries index).programs.programs 0)
+    (fun index => (entries index).programs.programs 1)
+    (fun index => (entries index).programs.sourceHead) (fun index => (entries index).programs.targetHead)
+    (fun index => (entries index).programs.sourceHead_original)
+    (fun index => (entries index).programs.targetHead_original)
     (fun index => (bounds.get index).val) (fun index => (bounds.get index).property.1)
     (fun index stage => (bounds.get index).property.2 stage)
     word first last first_original last_original firstGeometric lastGeometric
@@ -2312,200 +3136,79 @@ def segment_word_compare_ofWholeObservations (word : List (Fin count)) (first la
 
 /-- The genuine whole-sample comparison returns both supplied output objects unchanged. -/
 theorem segment_word_compare_ofWholeObservations_original (word : List (Fin count)) (first last : CoherentNamed)
-    (first_original : first = RefinementProgram.outputSum (word.map (fun index => programs index 0)))
-    (last_original : last = RefinementProgram.outputSum (word.map (fun index => programs index 1)))
+    (first_original : first = RefinementProgram.outputSum (word.map (fun index => (entries index).programs.programs 0)))
+    (last_original : last = RefinementProgram.outputSum (word.map (fun index => (entries index).programs.programs 1)))
     (firstGeometric lastGeometric : GeometricApproximation)
     (firstGeometric_original : firstGeometric =
-      RefinementProgram.geometricSum (word.map (fun index => programs index 0)))
+      RefinementProgram.geometricSum (word.map (fun index => (entries index).programs.programs 0)))
     (lastGeometric_original : lastGeometric =
-      RefinementProgram.geometricSum (word.map (fun index => programs index 1))) :
-    let actual := segment_word_compare_ofWholeObservations curves intervals preparations imaginary
-      partials partials_original
-      pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-      pivotDerivatives_original transverseDerivatives_original radii factors factors_original
-      cells sourcePivots_original sourceTransverses_original firstPoints lastPoints
-      firstPoints_original lastPoints_original defined chords_original chordIntervals_original
-      values floors sourceFloors_original chordFloors_original radiusBounds programs admitted common commonAdmitted
-      sourceHeads targetHeads sourceHeads_original targetHeads_original
+      RefinementProgram.geometricSum (word.map (fun index => (entries index).programs.programs 1))) :
+    let actual := segment_word_compare_ofWholeObservations entries readbacks admissions
       word first last first_original last_original firstGeometric lastGeometric
       firstGeometric_original lastGeometric_original
     actual.first = first ∧ actual.last = last := by
   dsimp only [segment_word_compare_ofWholeObservations]
-  let bounds := segmentSampleBounds curves intervals preparations imaginary partials partials_original
-    pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-    pivotDerivatives_original transverseDerivatives_original radii factors factors_original
-    cells sourcePivots_original sourceTransverses_original firstPoints lastPoints
-    firstPoints_original lastPoints_original defined chords_original chordIntervals_original
-    values floors sourceFloors_original chordFloors_original radiusBounds programs admitted common commonAdmitted
-  exact RefinementProgram.outputSum_map_close_ofObservations_original (fun index => programs index 0)
-    (fun index => programs index 1) sourceHeads targetHeads sourceHeads_original targetHeads_original
+  let bounds := segmentSampleBounds entries readbacks admissions
+  exact RefinementProgram.outputSum_map_close_ofObservations_original
+    (fun index => (entries index).programs.programs 0) (fun index => (entries index).programs.programs 1)
+    (fun index => (entries index).programs.sourceHead) (fun index => (entries index).programs.targetHead)
+    (fun index => (entries index).programs.sourceHead_original)
+    (fun index => (entries index).programs.targetHead_original)
     (fun index => (bounds.get index).val) (fun index => (bounds.get index).property.1)
     (fun index stage => (bounds.get index).property.2 stage)
     word first last first_original last_original firstGeometric lastGeometric
     firstGeometric_original lastGeometric_original
 
-end SegmentWords
-
 section SegmentSourceWords
 
-open Purelib.Geometry.Rational
-open Purelib.Polynomial.Ascending.Rational
-open Purelib.Polynomial.Ascending.Rational.Basic renaming CoefficientPolynomial → ScalarPolynomial
-open Purelib.Data.Rat.Geometric
-
-variable {count : Nat}
-variable (curves : Fin count → Fin 2 → RationalCurve) (intervals : Fin count → Fin 2 → Interval.Bounds)
-variable (preparations : ∀ occurrence side,
-  Prepared (curves occurrence side) (intervals occurrence side).lower (intervals occurrence side).upper)
-variable (imaginary : Fin count → Bool)
-variable (partials : Fin count → Fin 2 → VectorData CoordinatePolynomial 2)
-variable (partials_original : ∀ occurrence side,
-  partials occurrence side = (preparations occurrence side).edge.derivatives)
-variable (pivots transverses pivotDerivatives transverseDerivatives : Fin count → Fin 2 → CoordinatePolynomial)
-variable (pivots_original : ∀ occurrence side, pivots occurrence side =
-  if imaginary occurrence then (preparations occurrence side).edge.imagPart else
-    (preparations occurrence side).edge.realPart)
-variable (transverses_original : ∀ occurrence side, transverses occurrence side =
-  if imaginary occurrence then -(preparations occurrence side).edge.realPart else
-    (preparations occurrence side).edge.imagPart)
-variable (pivotDerivatives_original : ∀ occurrence side,
-  pivotDerivatives occurrence side = Dense.Derivative.derivative (pivots occurrence side))
-variable (transverseDerivatives_original : ∀ occurrence side,
-  transverseDerivatives occurrence side = Dense.Derivative.derivative (transverses occurrence side))
-variable (radii factors : Fin count → Rational)
-variable (factors_original : ∀ occurrence, factors occurrence = 1 / (2 * radii occurrence))
-variable (cells : ∀ occurrence,
-  Turn.Path.HalfPlane (preparations occurrence 0).edge (intervals occurrence 0))
-variable (sourcePivots_original : ∀ occurrence, pivots occurrence 0 = (cells occurrence).pivot)
-variable (sourceTransverses_original : ∀ occurrence, transverses occurrence 0 = (cells occurrence).transverse)
-variable (firstPoints lastPoints : Fin count → Canonical)
-variable (firstPoints_original : ∀ occurrence,
-  firstPoints occurrence = (curves occurrence 0).point (intervals occurrence 0).lower)
-variable (lastPoints_original : ∀ occurrence,
-  lastPoints occurrence = (curves occurrence 0).point (intervals occurrence 0).upper)
-variable (defined : ∀ occurrence time,
-  (intervals occurrence 0).Contains time → (curves occurrence 0).denominatorAt time ≠ 0)
-variable (chords_original : ∀ occurrence, curves occurrence 1 =
-  Line.segment (firstPoints occurrence) (lastPoints occurrence))
-variable (chordIntervals_original : ∀ occurrence,
-  intervals occurrence 1 = (⟨0, 1, by decide⟩ : Interval.Bounds))
-variable (values : ∀ occurrence side, Quotient.Values (transverses occurrence side) (pivots occurrence side)
-  (transverseDerivatives occurrence side) (pivotDerivatives occurrence side) (intervals occurrence side))
-variable (floors : Fin count → Fin 2 → Rational)
-variable (sourceFloors_original : ∀ occurrence, floors occurrence 0 =
-  (cells occurrence).pivotCertificate.squaredFloor)
-variable (chordFloors_original : ∀ occurrence, floors occurrence 1 =
-  min ((if imaginary occurrence then (firstPoints occurrence).im else (firstPoints occurrence).re) ^ 2)
-    ((if imaginary occurrence then (lastPoints occurrence).im else (lastPoints occurrence).re) ^ 2))
-variable (radiusBounds : ∀ occurrence,
-  Turn.Path.HalfPlane.ratioRadius (values occurrence 0).numeratorBounds (floors occurrence 0) ≤ radii occurrence)
-variable (programs : Fin count → Fin 2 → RefinementProgram)
-variable (common : Fin count → RefinementProgram)
-variable (sourceHeads targetHeads : Fin count → CoherentNamed)
-variable (sourceGeometric targetGeometric : Fin count → GeometricApproximation)
-variable (sourceHeads_original : ∀ occurrence, sourceHeads occurrence = (programs occurrence 0).output)
-variable (targetHeads_original : ∀ occurrence, targetHeads occurrence = (programs occurrence 1).output)
-variable (sourceGeometric_original : ∀ occurrence,
-  sourceGeometric occurrence = (programs occurrence 0).geometric)
-variable (targetGeometric_original : ∀ occurrence,
-  targetGeometric occurrence = (programs occurrence 1).geometric)
-
-variable (raw : Fin count → RationalPolynomial)
-variable (rawOriginal : ∀ index, raw index = (preparations index 0).turningExpression (partials index 0) 1)
-variable (lower upper numeratorBound : Fin count → Rational)
-variable (sources : ∀ index, RefinementProgram.AffineSource (raw index)
-  ⟨(intervals index 0).lower, (intervals index 0).upper⟩ (lower index) (upper index) (numeratorBound index))
-variable (sourceProgramsOriginal : ∀ index, programs index 0 = (sources index).program)
-variable (chords : ∀ index, Prepared (curves index 1) 0 1)
-variable (chordPivots : Fin count → CoordinatePolynomial)
-variable (chordPivotsOriginal : ∀ index, chordPivots index =
-  if (cells index).axis then (chords index).edge.imagPart else (chords index).edge.realPart)
-variable (chordMinimum chordCeiling : Fin count → Rational)
-variable (chordMinimumOriginal : ∀ index, chordMinimum index =
-  min ((if (cells index).axis then (firstPoints index).im else (firstPoints index).re) ^ 2)
-    ((if (cells index).axis then (lastPoints index).im else (lastPoints index).re) ^ 2))
-variable (chordCeilingOriginal : ∀ index,
-  chordCeiling index = (firstPoints index).normSq + (lastPoints index).normSq)
-variable (chordExpressions : Fin count → RationalPolynomial)
-variable (chordExpressionsOriginal : ∀ index,
-  chordExpressions index = Line.turningExpression (firstPoints index) (lastPoints index) 1 0 1)
-variable (chordNumeratorBound : Fin count → Rational)
-variable (chordNumeratorBoundOriginal : ∀ index, chordNumeratorBound index =
-  ((1 - 0) * ((firstPoints index).re * (lastPoints index).im -
-    (firstPoints index).im * (lastPoints index).re)) ^ 2)
-variable (chordReciprocal : Fin count → Rational)
-variable (chordReciprocalOriginal : ∀ index, chordReciprocal index = (chordCeiling index)⁻¹)
-variable (chordScaled chordResidual : Fin count → ScalarPolynomial)
-variable (chordScaledOriginal : ∀ index,
-  chordScaled index = Basic.scale (chordReciprocal index) (chordExpressions index).numerator)
-variable (chordResidualOriginal : ∀ index, chordResidual index =
-  Reciprocal.residual (chordExpressions index).denominator (chordReciprocal index))
-variable (chordBlock : Fin count → Nat)
-variable (chordBlockOriginal : ∀ index, chordBlock index = Contraction.block (chordMinimum index) (chordCeiling index))
-variable (chordProgramsOriginal : ∀ index,
-  segmentProgramOriginal (preparations index 0) (cells index) (firstPoints index) (lastPoints index)
-    (firstPoints_original index) (lastPoints_original index) (defined index)
-    (curves index 1) (chords_original index) (chords index) (chordPivots index) (chordPivotsOriginal index)
-    (chordMinimum index) (chordCeiling index) (chordMinimumOriginal index) (chordCeilingOriginal index)
-    (chordExpressions index) (chordExpressionsOriginal index) (chordNumeratorBound index)
-    (chordNumeratorBoundOriginal index) (chordReciprocal index) (chordReciprocalOriginal index)
-    (chordScaled index) (chordResidual index) (chordScaledOriginal index) (chordResidualOriginal index)
-    (chordBlock index) (chordBlockOriginal index) (programs index 1))
-variable (commonLower commonUpper commonBound : Fin count → Rational)
-variable (commonSources : ∀ index, RefinementProgram.AffineSource Circle.kernel
-  ⟨-radii index, radii index⟩ (commonLower index) (commonUpper index) (commonBound index))
-variable (commonOriginal : ∀ index, common index = (commonSources index).program.scale (⟨1 / 2, 0⟩ : Canonical))
-
-section
-
-include sourceProgramsOriginal rawOriginal partials_original chordProgramsOriginal chordIntervals_original
+variable (sources : ∀ index, SegmentOccurrenceSourceBundle
+  (entries index).charts (entries index).laws (entries index).endpoints (entries index).programs)
+include sources
 
 /-- Original physical-source and endpoint-chord constructor equations derive both paired admissions. -/
 private theorem segmentSourceAdmissions (index : Fin count) (side : Fin 2) :
-    (programs index side).Admits ((preparations index side).turningCoefficient 1) := by
+    ((entries index).programs.programs side).Admits
+      (((entries index).charts.preparations side).turningCoefficient 1) := by
+  let entry := entries index
+  let bundle := sources index
   rcases (by decide : ∀ side : Fin 2, side = 0 ∨ side = 1) side with rfl | rfl
-  · rewrite [sourceProgramsOriginal index]
-    exact (preparations index 0).turningExpression_affineSource_admitted_of_domain
+  · rewrite [bundle.curveSource.sourceProgramOriginal]
+    exact (entry.charts.preparations 0).turningExpression_affineSource_admitted_of_domain
       (positive := Data.Rat.Fraction.Cast.Order.natCast_pos_direct (n := 1) (Nat.zero_lt_succ 0))
-      (partials index 0) (partials_original index 0) (raw index) (rawOriginal index)
-      (lower index) (upper index) (numeratorBound index) (sources index) (fun time timeLower timeUpper => by
+      (entry.charts.partials 0) (entry.charts.partials_original 0)
+      bundle.curveSource.raw bundle.curveSource.rawOriginal
+      bundle.curveSource.lower bundle.curveSource.upper bundle.curveSource.numeratorBound
+      bundle.curveSource.source (fun time timeLower timeUpper => by
         have inside := Box.coordinate_between
-          ⟨le_refl _, (intervals index 0).valid⟩
-          ⟨(intervals index 0).valid, le_refl _⟩
+          ⟨le_refl _, (entry.charts.intervals 0).valid⟩
+          ⟨(entry.charts.intervals 0).valid, le_refl _⟩
           ⟨timeLower, timeUpper⟩
-        have point : (intervals index 0).lower + ((intervals index 0).upper - (intervals index 0).lower) * time =
-            (intervals index 0).lower + time * ((intervals index 0).upper - (intervals index 0).lower) := by ring1
+        have point : (entry.charts.intervals 0).lower +
+            ((entry.charts.intervals 0).upper - (entry.charts.intervals 0).lower) * time =
+            (entry.charts.intervals 0).lower +
+            time * ((entry.charts.intervals 0).upper - (entry.charts.intervals 0).lower) := by ring1
         rewrite [← point] at inside
-        exact defined index _ inside)
-  · have actual := halfPlane_segment_program_admitted (preparations index 0) (cells index)
-      (firstPoints index) (lastPoints index) (firstPoints_original index) (lastPoints_original index) (defined index)
-      (curves index 1) (chords_original index) (chords index) (chordPivots index) (chordPivotsOriginal index)
-      (chordMinimum index) (chordCeiling index) (chordMinimumOriginal index) (chordCeilingOriginal index)
-      (chordExpressions index) (chordExpressionsOriginal index) (chordNumeratorBound index)
-      (chordNumeratorBoundOriginal index) (chordReciprocal index) (chordReciprocalOriginal index)
-      (chordScaled index) (chordResidual index) (chordScaledOriginal index) (chordResidualOriginal index)
-      (chordBlock index) (chordBlockOriginal index) (programs index 1) (chordProgramsOriginal index)
-    exact actual.congr (fun time _ _ => (chords index).turningCoefficient_congr (preparations index 1) rfl
-      (congrArg Interval.Bounds.lower (chordIntervals_original index)).symm
-      (congrArg Interval.Bounds.upper (chordIntervals_original index)).symm 1 time)
-
-end
-
-section
-
-include commonOriginal
+        exact entry.endpoints.defined _ inside)
+  · have actual := halfPlane_segment_program_admitted (entry.charts.preparations 0) entry.endpoints.cell
+      bundle.chordSource.core bundle.chordSource.bounds bundle.chordSource.caches
+      (entry.programs.programs 1) bundle.chordSource.programOriginal
+    exact actual.congr (fun time _ _ => bundle.chordSource.chord.turningCoefficient_congr
+      (entry.charts.preparations 1) rfl
+      (congrArg Interval.Bounds.lower entry.endpoints.chordInterval_original).symm
+      (congrArg Interval.Bounds.upper entry.endpoints.chordInterval_original).symm 1 time)
 
 /-- Genuine retained symmetric circle sources derive the actual shared kernel admission. -/
 private theorem segmentCommonAdmissions (index : Fin count) :
-    (common index).Admits (fun time =>
-      (⟨2 * radii index / (1 + (-radii index + 2 * radii index * time) ^ 2), 0⟩ : Canonical)) := by
-  apply (Circle.Source.interval_half_admits_ofSource (-radii index) (radii index) _ _ _
-    (commonSources index) (common index) (commonOriginal index)).congr
+    (entries index).programs.common.Admits (fun time =>
+      (⟨2 * (entries index).laws.radius /
+        (1 + (-(entries index).laws.radius + 2 * (entries index).laws.radius * time) ^ 2), 0⟩ : Canonical)) := by
+  let entry := entries index
+  let commonSrc := (sources index).commonSource
+  apply (Circle.Source.interval_half_admits_ofSource (-entry.laws.radius) entry.laws.radius _ _ _
+    commonSrc.commonSource entry.programs.common commonSrc.commonOriginal).congr
   intro time _ _
-  rewrite [show radii index - -radii index = 2 * radii index by ring1]
+  rewrite [show entry.laws.radius - -entry.laws.radius = 2 * entry.laws.radius by ring1]
   rfl
-
-end
 
 /-- Actual supplied source constructors derive the ordered physical leaf/chord output comparison.
 
@@ -2517,66 +3220,25 @@ common primitive admission. The original comparison consumes the supplied
 head banks and both whole folds, without constructing any source or output.
 -/
 def segment_word_compare_ofSources (word : List (Fin count)) (first last : CoherentNamed)
-    (first_original : first = RefinementProgram.outputSum (word.map (fun index => programs index 0)))
-    (last_original : last = RefinementProgram.outputSum (word.map (fun index => programs index 1))) :
-    RefinementProgram.OutputSumComparison (word.map (fun index => programs index 0))
-      (word.map (fun index => programs index 1)) :=
-  segment_word_compare curves intervals preparations imaginary partials partials_original
-    pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-    pivotDerivatives_original transverseDerivatives_original radii factors factors_original
-    cells sourcePivots_original sourceTransverses_original firstPoints lastPoints
-    firstPoints_original lastPoints_original defined chords_original chordIntervals_original
-    values floors sourceFloors_original chordFloors_original radiusBounds programs
-    (segmentSourceAdmissions curves intervals preparations partials partials_original cells
-      firstPoints lastPoints firstPoints_original lastPoints_original defined chords_original chordIntervals_original
-      programs raw rawOriginal lower upper numeratorBound sources sourceProgramsOriginal chords chordPivots
-      chordPivotsOriginal chordMinimum chordCeiling chordMinimumOriginal chordCeilingOriginal chordExpressions
-      chordExpressionsOriginal chordNumeratorBound chordNumeratorBoundOriginal chordReciprocal chordReciprocalOriginal
-      chordScaled chordResidual chordScaledOriginal chordResidualOriginal chordBlock chordBlockOriginal
-      chordProgramsOriginal) common
-    (segmentCommonAdmissions radii common commonLower commonUpper commonBound commonSources
-      commonOriginal)
-    sourceHeads targetHeads sourceGeometric targetGeometric sourceHeads_original targetHeads_original
-    sourceGeometric_original targetGeometric_original word first last first_original last_original
+    (first_original : first = RefinementProgram.outputSum (word.map (fun index => (entries index).programs.programs 0)))
+    (last_original : last = RefinementProgram.outputSum (word.map (fun index => (entries index).programs.programs 1))) :
+    RefinementProgram.OutputSumComparison (word.map (fun index => (entries index).programs.programs 0))
+      (word.map (fun index => (entries index).programs.programs 1)) :=
+  segment_word_compare entries readbacks
+    (fun index => ⟨segmentSourceAdmissions entries sources index, segmentCommonAdmissions entries sources index⟩)
+    geometrics word first last first_original last_original
 
 /-- Source-derived comparison retains the two supplied complete output folds exactly. -/
 theorem segment_word_compare_ofSources_original (word : List (Fin count)) (first last : CoherentNamed)
-    (first_original : first = RefinementProgram.outputSum (word.map (fun index => programs index 0)))
-    (last_original : last = RefinementProgram.outputSum (word.map (fun index => programs index 1))) :
-    let actual := segment_word_compare_ofSources curves intervals preparations imaginary partials partials_original
-      pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-      pivotDerivatives_original transverseDerivatives_original radii factors factors_original
-      cells sourcePivots_original sourceTransverses_original firstPoints lastPoints
-      firstPoints_original lastPoints_original defined chords_original chordIntervals_original
-      values floors sourceFloors_original chordFloors_original radiusBounds programs common
-        sourceHeads targetHeads sourceGeometric targetGeometric sourceHeads_original targetHeads_original
-      sourceGeometric_original targetGeometric_original
-        raw rawOriginal lower upper numeratorBound sources sourceProgramsOriginal chords chordPivots
-      chordPivotsOriginal chordMinimum chordCeiling chordMinimumOriginal chordCeilingOriginal chordExpressions
-      chordExpressionsOriginal chordNumeratorBound chordNumeratorBoundOriginal chordReciprocal chordReciprocalOriginal
-      chordScaled chordResidual chordScaledOriginal chordResidualOriginal chordBlock chordBlockOriginal
-        chordProgramsOriginal
-      commonLower commonUpper commonBound commonSources commonOriginal word first last
-        first_original last_original
+    (first_original : first = RefinementProgram.outputSum (word.map (fun index => (entries index).programs.programs 0)))
+    (last_original : last = RefinementProgram.outputSum (word.map (fun index => (entries index).programs.programs 1))) :
+    let actual := segment_word_compare_ofSources entries readbacks geometrics sources word first last
+      first_original last_original
     actual.first = first ∧ actual.last = last := by
   dsimp only [segment_word_compare_ofSources]
-  exact segment_word_compare_original curves intervals preparations imaginary partials partials_original
-    pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-    pivotDerivatives_original transverseDerivatives_original radii factors factors_original
-    cells sourcePivots_original sourceTransverses_original firstPoints lastPoints
-    firstPoints_original lastPoints_original defined chords_original chordIntervals_original
-    values floors sourceFloors_original chordFloors_original radiusBounds programs
-    (segmentSourceAdmissions curves intervals preparations partials partials_original cells
-      firstPoints lastPoints firstPoints_original lastPoints_original defined chords_original chordIntervals_original
-      programs raw rawOriginal lower upper numeratorBound sources sourceProgramsOriginal chords chordPivots
-      chordPivotsOriginal chordMinimum chordCeiling chordMinimumOriginal chordCeilingOriginal chordExpressions
-      chordExpressionsOriginal chordNumeratorBound chordNumeratorBoundOriginal chordReciprocal chordReciprocalOriginal
-      chordScaled chordResidual chordScaledOriginal chordResidualOriginal chordBlock chordBlockOriginal
-      chordProgramsOriginal) common
-    (segmentCommonAdmissions radii common commonLower commonUpper commonBound commonSources
-      commonOriginal)
-    sourceHeads targetHeads sourceGeometric targetGeometric sourceHeads_original targetHeads_original
-    sourceGeometric_original targetGeometric_original word first last first_original last_original
+  exact segment_word_compare_original entries readbacks
+    (fun index => ⟨segmentSourceAdmissions entries sources index, segmentCommonAdmissions entries sources index⟩)
+    geometrics word first last first_original last_original
 
 /-- Original affine, chord and common-kernel source caches derive the whole-sample comparison.
 
@@ -2588,138 +3250,43 @@ observation owners remain supplied; no per-head geometric factory or output
 balance premise is used.
 -/
 def segment_word_compare_ofSourcesAndWholeObservations (word : List (Fin count)) (first last : CoherentNamed)
-    (first_original : first = RefinementProgram.outputSum (word.map (fun index => programs index 0)))
-    (last_original : last = RefinementProgram.outputSum (word.map (fun index => programs index 1)))
+    (first_original : first = RefinementProgram.outputSum (word.map (fun index => (entries index).programs.programs 0)))
+    (last_original : last = RefinementProgram.outputSum (word.map (fun index => (entries index).programs.programs 1)))
     (firstGeometric lastGeometric : GeometricApproximation)
     (firstGeometric_original : firstGeometric =
-      RefinementProgram.geometricSum (word.map (fun index => programs index 0)))
+      RefinementProgram.geometricSum (word.map (fun index => (entries index).programs.programs 0)))
     (lastGeometric_original : lastGeometric =
-      RefinementProgram.geometricSum (word.map (fun index => programs index 1))) :
-    RefinementProgram.OutputSumComparison (word.map (fun index => programs index 0))
-      (word.map (fun index => programs index 1)) :=
-  segment_word_compare_ofWholeObservations curves intervals preparations imaginary partials partials_original
-    pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-    pivotDerivatives_original transverseDerivatives_original radii factors factors_original
-    cells sourcePivots_original sourceTransverses_original firstPoints lastPoints
-    firstPoints_original lastPoints_original defined chords_original chordIntervals_original
-    values floors sourceFloors_original chordFloors_original radiusBounds programs
-    (segmentSourceAdmissions curves intervals preparations partials partials_original cells
-      firstPoints lastPoints firstPoints_original lastPoints_original defined chords_original chordIntervals_original
-      programs raw rawOriginal lower upper numeratorBound sources sourceProgramsOriginal chords chordPivots
-      chordPivotsOriginal chordMinimum chordCeiling chordMinimumOriginal chordCeilingOriginal chordExpressions
-      chordExpressionsOriginal chordNumeratorBound chordNumeratorBoundOriginal chordReciprocal chordReciprocalOriginal
-      chordScaled chordResidual chordScaledOriginal chordResidualOriginal chordBlock chordBlockOriginal
-      chordProgramsOriginal) common
-    (segmentCommonAdmissions radii common commonLower commonUpper commonBound commonSources
-      commonOriginal)
-    sourceHeads targetHeads sourceHeads_original targetHeads_original word first last first_original last_original
-    firstGeometric lastGeometric firstGeometric_original lastGeometric_original
+      RefinementProgram.geometricSum (word.map (fun index => (entries index).programs.programs 1))) :
+    RefinementProgram.OutputSumComparison (word.map (fun index => (entries index).programs.programs 0))
+      (word.map (fun index => (entries index).programs.programs 1)) :=
+  segment_word_compare_ofWholeObservations entries readbacks
+    (fun index => ⟨segmentSourceAdmissions entries sources index, segmentCommonAdmissions entries sources index⟩)
+    word first last first_original last_original firstGeometric lastGeometric
+    firstGeometric_original lastGeometric_original
 
 /-- The source-derived whole-fold comparison retains both actual supplied outputs. -/
 theorem segment_word_compare_ofSourcesAndWholeObservations_original
     (word : List (Fin count)) (first last : CoherentNamed)
-    (first_original : first = RefinementProgram.outputSum (word.map (fun index => programs index 0)))
-    (last_original : last = RefinementProgram.outputSum (word.map (fun index => programs index 1)))
+    (first_original : first = RefinementProgram.outputSum (word.map (fun index => (entries index).programs.programs 0)))
+    (last_original : last = RefinementProgram.outputSum (word.map (fun index => (entries index).programs.programs 1)))
     (firstGeometric lastGeometric : GeometricApproximation)
     (firstGeometric_original : firstGeometric =
-      RefinementProgram.geometricSum (word.map (fun index => programs index 0)))
+      RefinementProgram.geometricSum (word.map (fun index => (entries index).programs.programs 0)))
     (lastGeometric_original : lastGeometric =
-      RefinementProgram.geometricSum (word.map (fun index => programs index 1))) :
-    let actual := segment_word_compare_ofSourcesAndWholeObservations curves intervals preparations imaginary
-      partials partials_original pivots transverses pivotDerivatives transverseDerivatives
-      pivots_original transverses_original pivotDerivatives_original transverseDerivatives_original
-      radii factors factors_original cells sourcePivots_original sourceTransverses_original
-      firstPoints lastPoints firstPoints_original lastPoints_original defined chords_original chordIntervals_original
-      values floors sourceFloors_original chordFloors_original radiusBounds programs common
-      sourceHeads targetHeads sourceHeads_original targetHeads_original
-      raw rawOriginal lower upper numeratorBound sources sourceProgramsOriginal chords chordPivots
-      chordPivotsOriginal chordMinimum chordCeiling chordMinimumOriginal chordCeilingOriginal chordExpressions
-      chordExpressionsOriginal chordNumeratorBound chordNumeratorBoundOriginal chordReciprocal chordReciprocalOriginal
-      chordScaled chordResidual chordScaledOriginal chordResidualOriginal chordBlock chordBlockOriginal
-      chordProgramsOriginal commonLower commonUpper commonBound commonSources commonOriginal
+      RefinementProgram.geometricSum (word.map (fun index => (entries index).programs.programs 1))) :
+    let actual := segment_word_compare_ofSourcesAndWholeObservations entries readbacks sources
       word first last first_original last_original firstGeometric lastGeometric
       firstGeometric_original lastGeometric_original
     actual.first = first ∧ actual.last = last := by
   dsimp only [segment_word_compare_ofSourcesAndWholeObservations]
-  exact segment_word_compare_ofWholeObservations_original curves intervals preparations imaginary
-      partials partials_original
-    pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-    pivotDerivatives_original transverseDerivatives_original radii factors factors_original
-    cells sourcePivots_original sourceTransverses_original firstPoints lastPoints
-    firstPoints_original lastPoints_original defined chords_original chordIntervals_original
-    values floors sourceFloors_original chordFloors_original radiusBounds programs
-    (segmentSourceAdmissions curves intervals preparations partials partials_original cells
-      firstPoints lastPoints firstPoints_original lastPoints_original defined chords_original chordIntervals_original
-      programs raw rawOriginal lower upper numeratorBound sources sourceProgramsOriginal chords chordPivots
-      chordPivotsOriginal chordMinimum chordCeiling chordMinimumOriginal chordCeilingOriginal chordExpressions
-      chordExpressionsOriginal chordNumeratorBound chordNumeratorBoundOriginal chordReciprocal chordReciprocalOriginal
-      chordScaled chordResidual chordScaledOriginal chordResidualOriginal chordBlock chordBlockOriginal
-      chordProgramsOriginal) common
-    (segmentCommonAdmissions radii common commonLower commonUpper commonBound commonSources
-      commonOriginal)
-    sourceHeads targetHeads sourceHeads_original targetHeads_original word first last first_original last_original
-    firstGeometric lastGeometric firstGeometric_original lastGeometric_original
+  exact segment_word_compare_ofWholeObservations_original entries readbacks
+    (fun index => ⟨segmentSourceAdmissions entries sources index, segmentCommonAdmissions entries sources index⟩)
+    word first last first_original last_original firstGeometric lastGeometric
+    firstGeometric_original lastGeometric_original
 
 end SegmentSourceWords
 
-section CoverSegmentWords
-
-variable {count : Nat}
-variable (curves : Fin count → Fin 2 → RationalCurve) (intervals : Fin count → Fin 2 → Interval.Bounds)
-variable (preparations : ∀ occurrence side,
-  Prepared (curves occurrence side) (intervals occurrence side).lower (intervals occurrence side).upper)
-variable (imaginary : Fin count → Bool)
-variable (partials : Fin count → Fin 2 → VectorData CoordinatePolynomial 2)
-variable (partials_original : ∀ occurrence side,
-  partials occurrence side = (preparations occurrence side).edge.derivatives)
-variable (pivots transverses pivotDerivatives transverseDerivatives : Fin count → Fin 2 → CoordinatePolynomial)
-variable (pivots_original : ∀ occurrence side, pivots occurrence side =
-  if imaginary occurrence then (preparations occurrence side).edge.imagPart else
-    (preparations occurrence side).edge.realPart)
-variable (transverses_original : ∀ occurrence side, transverses occurrence side =
-  if imaginary occurrence then -(preparations occurrence side).edge.realPart else
-    (preparations occurrence side).edge.imagPart)
-variable (pivotDerivatives_original : ∀ occurrence side,
-  pivotDerivatives occurrence side = Dense.Derivative.derivative (pivots occurrence side))
-variable (transverseDerivatives_original : ∀ occurrence side,
-  transverseDerivatives occurrence side = Dense.Derivative.derivative (transverses occurrence side))
-variable (radii factors : Fin count → Rational)
-variable (factors_original : ∀ occurrence, factors occurrence = 1 / (2 * radii occurrence))
-variable (cells : ∀ occurrence,
-  Turn.Path.HalfPlane (preparations occurrence 0).edge (intervals occurrence 0))
-variable (firstPoints lastPoints : Fin count → Canonical)
-variable (firstPoints_original : ∀ occurrence,
-  firstPoints occurrence = (curves occurrence 0).point (intervals occurrence 0).lower)
-variable (lastPoints_original : ∀ occurrence,
-  lastPoints occurrence = (curves occurrence 0).point (intervals occurrence 0).upper)
-variable (defined : ∀ occurrence time,
-  (intervals occurrence 0).Contains time → (curves occurrence 0).denominatorAt time ≠ 0)
-variable (chords_original : ∀ occurrence, curves occurrence 1 =
-  Line.segment (firstPoints occurrence) (lastPoints occurrence))
-variable (chordIntervals_original : ∀ occurrence,
-  intervals occurrence 1 = (⟨0, 1, by decide⟩ : Interval.Bounds))
-variable (values : ∀ occurrence side, Quotient.Values (transverses occurrence side) (pivots occurrence side)
-  (transverseDerivatives occurrence side) (pivotDerivatives occurrence side) (intervals occurrence side))
-variable (floors : Fin count → Fin 2 → Rational)
-variable (chordFloors_original : ∀ occurrence, floors occurrence 1 =
-  min ((if imaginary occurrence then (firstPoints occurrence).im else (firstPoints occurrence).re) ^ 2)
-    ((if imaginary occurrence then (lastPoints occurrence).im else (lastPoints occurrence).re) ^ 2))
-variable (radiusBounds : ∀ occurrence,
-  Turn.Path.HalfPlane.ratioRadius (values occurrence 0).numeratorBounds (floors occurrence 0) ≤ radii occurrence)
-variable (programs : Fin count → Fin 2 → RefinementProgram)
-variable (admitted : ∀ occurrence side,
-  (programs occurrence side).Admits ((preparations occurrence side).turningCoefficient 1))
-variable (common : Fin count → RefinementProgram)
-variable (commonAdmitted : ∀ occurrence, (common occurrence).Admits (fun time =>
-  (⟨2 * radii occurrence / (1 + (-radii occurrence + 2 * radii occurrence * time) ^ 2), 0⟩ : Canonical)))
-variable (sourceHeads targetHeads : Fin count → CoherentNamed)
-variable (sourceGeometric targetGeometric : Fin count → GeometricApproximation)
-variable (sourceHeads_original : ∀ occurrence, sourceHeads occurrence = (programs occurrence 0).output)
-variable (targetHeads_original : ∀ occurrence, targetHeads occurrence = (programs occurrence 1).output)
-variable (sourceGeometric_original : ∀ occurrence,
-  sourceGeometric occurrence = (programs occurrence 0).geometric)
-variable (targetGeometric_original : ∀ occurrence,
-  targetGeometric occurrence = (programs occurrence 1).geometric)
+end SegmentWords
 
 /-- The original scanner cover and genuine leaf geometry derive the whole source's physical chord-word meaning.
 
@@ -2731,7 +3298,11 @@ Both complete word outputs, all head and geometric observations, and the
 independent whole-source observations stay supplied caches. No local or
 whole output, winding or integral comparison is an input.
 -/
-def cover_segment_output_equivalent_ofObservations {curve : RationalCurve} (root : Prepared curve 0 1)
+def cover_segment_output_equivalent_ofObservations {count : Nat} (entries : Fin count → SegmentOccurrence)
+    (admissions : ∀ index,
+      SegmentOccurrenceAdmissions (entries index).charts (entries index).laws (entries index).programs)
+    (geometrics : ∀ index, SegmentOccurrenceGeometrics (entries index).programs)
+    {curve : RationalCurve} (root : Prepared curve 0 1)
     (cover : Turn.Path.Cover root.edge (⟨0, 1, by decide⟩ : Interval.Bounds))
     (leaves : List (Turn.Path.Cover.Leaf root.edge)) (leaves_original : leaves = cover.leaves)
     (leafAt : Fin count → Turn.Path.Cover.Leaf root.edge)
@@ -2739,23 +3310,26 @@ def cover_segment_output_equivalent_ofObservations {curve : RationalCurve} (root
     (integrationIntervals : List Purelib.Integration.Partition.Interval)
     (integrationIntervals_original : integrationIntervals = leaves.map Turn.Path.Cover.Leaf.interval)
     (length_original : integrationIntervals.length = count)
-    (sourceCurves_original : ∀ index, curves index 0 = curve)
-    (sourceIntervals_original : ∀ index, intervals index 0 = (leafAt index).1)
-    (cells_original : ∀ index, cells index = root.coverLeaf (leafAt index) (preparations index 0)
-      (sourceCurves_original index) (sourceIntervals_original index))
-    (axes_original : ∀ index, imaginary index = (leafAt index).2.axis)
-    (leafFloors_original : ∀ index, floors index 0 = (leafAt index).2.pivotCertificate.squaredFloor)
+    (sourceCurves_original : ∀ index, (entries index).charts.curves 0 = curve)
+    (sourceIntervals_original : ∀ index, (entries index).charts.intervals 0 = (leafAt index).1)
+    (cells_original : ∀ index, (entries index).endpoints.cell =
+      root.coverLeaf (leafAt index) ((entries index).charts.preparations 0)
+        (sourceCurves_original index) (sourceIntervals_original index))
+    (axes_original : ∀ index, (entries index).charts.imaginary = (leafAt index).2.axis)
+    (leafFloors_original : ∀ index, (entries index).laws.floors 0 = (leafAt index).2.pivotCertificate.squaredFloor)
     (source : RefinementProgram) (sourceAdmitted : source.Admits (root.turningCoefficient 1))
     (positions : List (Fin count)) (positions_original : positions = List.ofFn (fun index => index))
     (sourceWord : List RefinementProgram)
-    (sourceWord_original : sourceWord = positions.map (fun index => programs index 0))
+    (sourceWord_original : sourceWord = positions.map (fun index => (entries index).programs.programs 0))
     (whole first last : CoherentNamed) (whole_original : whole = source.output)
-    (first_original : first = RefinementProgram.outputSum (positions.map (fun index => programs index 0)))
-    (last_original : last = RefinementProgram.outputSum (positions.map (fun index => programs index 1)))
+    (first_original : first = RefinementProgram.outputSum
+      (positions.map (fun index => (entries index).programs.programs 0)))
+    (last_original : last = RefinementProgram.outputSum
+      (positions.map (fun index => (entries index).programs.programs 1)))
     (wholeGeometric firstGeometric : GeometricApproximation)
     (wholeGeometric_original : wholeGeometric = source.geometric)
     (firstGeometric_original : firstGeometric =
-      RefinementProgram.geometricSum (positions.map (fun index => programs index 0))) :
+      RefinementProgram.geometricSum (positions.map (fun index => (entries index).programs.programs 0))) :
     NamedEquivalent whole.name last.name := by
   have leafIntervals_original : ∀ index : Fin count,
       integrationIntervals[index.val]'(length_original.symm ▸ index.isLt) = (leafAt index).interval := by
@@ -2773,43 +3347,38 @@ def cover_segment_output_equivalent_ofObservations {curve : RationalCurve} (root
     exact (getElem_congr sameList (Eq.refl index.val) mappedBound).symm.trans
       (actual.trans (congrArg Turn.Path.Cover.Leaf.interval
         (Purelib.Data.List.OfFn.Basic.getElem_ofFn leafAt index leafBound)))
-  have sourcePivots : ∀ index, pivots index 0 = (cells index).pivot := by
+  have sourcePivots : ∀ index, (entries index).charts.pivots 0 = (entries index).endpoints.cell.pivot := by
     intro index
     have selected := (congrArg Turn.Path.HalfPlane.axis (cells_original index)).trans
-      (root.coverLeaf_axis (leafAt index) (preparations index 0)
+      (root.coverLeaf_axis (leafAt index) ((entries index).charts.preparations 0)
         (sourceCurves_original index) (sourceIntervals_original index))
-    exact (pivots_original index 0).trans ((congrArg (fun axis =>
-      if axis then (preparations index 0).edge.imagPart else (preparations index 0).edge.realPart)
-      ((axes_original index).trans selected.symm)).trans (cells index).pivot_axis.symm)
-  have sourceTransverses : ∀ index, transverses index 0 = (cells index).transverse := by
+    exact ((entries index).laws.pivots_original 0).trans ((congrArg (fun axis =>
+      if axis then ((entries index).charts.preparations 0).edge.imagPart else
+        ((entries index).charts.preparations 0).edge.realPart)
+      ((axes_original index).trans selected.symm)).trans (entries index).endpoints.cell.pivot_axis.symm)
+  have sourceTransverses : ∀ index,
+      (entries index).charts.transverses 0 = (entries index).endpoints.cell.transverse := by
     intro index
     have selected := (congrArg Turn.Path.HalfPlane.axis (cells_original index)).trans
-      (root.coverLeaf_axis (leafAt index) (preparations index 0)
+      (root.coverLeaf_axis (leafAt index) ((entries index).charts.preparations 0)
         (sourceCurves_original index) (sourceIntervals_original index))
-    exact (transverses_original index 0).trans ((congrArg (fun axis =>
-      if axis then -(preparations index 0).edge.realPart else (preparations index 0).edge.imagPart)
-      ((axes_original index).trans selected.symm)).trans (cells index).transverse_axis.symm)
-  have sourceFloors : ∀ index, floors index 0 = (cells index).pivotCertificate.squaredFloor := by
+    exact ((entries index).laws.transverses_original 0).trans ((congrArg (fun axis =>
+      if axis then -((entries index).charts.preparations 0).edge.realPart else
+        ((entries index).charts.preparations 0).edge.imagPart)
+      ((axes_original index).trans selected.symm)).trans (entries index).endpoints.cell.transverse_axis.symm)
+  have sourceFloors : ∀ index,
+      (entries index).laws.floors 0 = (entries index).endpoints.cell.pivotCertificate.squaredFloor := by
     intro index
     exact (leafFloors_original index).trans ((congrArg (fun cell => cell.pivotCertificate.squaredFloor)
-      (cells_original index)).trans (root.coverLeaf_squaredFloor (leafAt index) (preparations index 0)
+      (cells_original index)).trans (root.coverLeaf_squaredFloor (leafAt index) ((entries index).charts.preparations 0)
         (sourceCurves_original index) (sourceIntervals_original index))).symm
-  let compared := segment_word_compare curves intervals preparations imaginary partials partials_original
-    pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-    pivotDerivatives_original transverseDerivatives_original radii factors factors_original
-    cells sourcePivots sourceTransverses firstPoints lastPoints
-    firstPoints_original lastPoints_original defined chords_original chordIntervals_original
-    values floors sourceFloors chordFloors_original radiusBounds programs admitted common commonAdmitted
-    sourceHeads targetHeads sourceGeometric targetGeometric sourceHeads_original targetHeads_original
-    sourceGeometric_original targetGeometric_original positions first last first_original last_original
-  have retained := segment_word_compare_original curves intervals preparations imaginary partials partials_original
-    pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-    pivotDerivatives_original transverseDerivatives_original radii factors factors_original
-    cells sourcePivots sourceTransverses firstPoints lastPoints
-    firstPoints_original lastPoints_original defined chords_original chordIntervals_original
-    values floors sourceFloors chordFloors_original radiusBounds programs admitted common commonAdmitted
-    sourceHeads targetHeads sourceGeometric targetGeometric sourceHeads_original targetHeads_original
-    sourceGeometric_original targetGeometric_original positions first last first_original last_original
+  let derivedReadbacks : ∀ index,
+      SegmentOccurrenceCellReadback (entries index).charts (entries index).laws (entries index).endpoints :=
+    fun index => ⟨sourcePivots index, sourceTransverses index, sourceFloors index⟩
+  let compared := segment_word_compare entries derivedReadbacks admissions geometrics
+    positions first last first_original last_original
+  have retained := segment_word_compare_original entries derivedReadbacks admissions geometrics
+    positions first last first_original last_original
   have localReading : NamedEquivalent first.name last.name := by
     let before := Eq.ndrec (motive := fun name => NamedEquivalent name compared.last.name) compared.equivalent
       (congrArg (fun value : CoherentNamed => value.name) retained.1)
@@ -2817,28 +3386,30 @@ def cover_segment_output_equivalent_ofObservations {curve : RationalCurve} (root
       (congrArg (fun value : CoherentNamed => value.name) retained.2)
   apply NamedEquivalent.trans (middle := first.name) ?_ localReading
   cases length_original
-  have initial : ∀ index, (intervals index 0).lower = (integrationIntervals[index.val]'index.isLt).start := by
+  have initial : ∀ index, ((entries index).charts.intervals 0).lower =
+      (integrationIntervals[index.val]'index.isLt).start := by
     intro index
     exact (congrArg Interval.Bounds.lower (sourceIntervals_original index)).trans
       (congrArg Purelib.Integration.Partition.Interval.start (leafIntervals_original index)).symm
-  have terminal : ∀ index, (intervals index 0).upper = (integrationIntervals[index.val]'index.isLt).finish := by
+  have terminal : ∀ index, ((entries index).charts.intervals 0).upper =
+      (integrationIntervals[index.val]'index.isLt).finish := by
     intro index
     exact (congrArg Interval.Bounds.upper (sourceIntervals_original index)).trans
       (congrArg Purelib.Integration.Partition.Interval.finish (leafIntervals_original index)).symm
   exact root.cover_output_equivalent_ofObservations 1 cover leaves leaves_original
     integrationIntervals integrationIntervals_original
-    (fun index => onInterval (preparations index 0) (sourceCurves_original index) (initial index) (terminal index))
-    source sourceAdmitted (fun index => programs index 0)
-    (fun index => (admitted index 0).congr (fun time _ _ =>
-      (onInterval_coefficient (preparations index 0) (sourceCurves_original index)
+    (fun index => onInterval ((entries index).charts.preparations 0)
+      (sourceCurves_original index) (initial index) (terminal index))
+    source sourceAdmitted (fun index => (entries index).programs.programs 0)
+    (fun index => ((admissions index).admitted 0).congr (fun time _ _ =>
+      (onInterval_coefficient ((entries index).charts.preparations 0) (sourceCurves_original index)
         (initial index) (terminal index) 1 time).symm))
     positions positions_original sourceWord sourceWord_original
-    sourceHeads sourceHeads_original whole first whole_original
+    (fun index => (entries index).programs.sourceHead) (fun index => (entries index).programs.sourceHead_original)
+    whole first whole_original
     (first_original.trans (congrArg RefinementProgram.outputSum sourceWord_original).symm)
     wholeGeometric firstGeometric wholeGeometric_original
     (firstGeometric_original.trans (congrArg RefinementProgram.geometricSum sourceWord_original).symm)
-
-end CoverSegmentWords
 
 /-- Exact unit endpoint equations preserve the original nominal bounds record. -/
 private theorem segment_unit_interval (actual : Interval.Bounds)
@@ -2852,19 +3423,8 @@ private theorem segment_unit_interval (actual : Interval.Bounds)
 section HalfPlaneSegmentClearances
 
 variable {curve : RationalCurve} {interval : Interval.Bounds}
-variable (prepared : Prepared curve interval.lower interval.upper)
-variable (cell : Turn.Path.HalfPlane prepared.edge interval)
-variable (first last : Canonical)
-variable (firstOriginal : first = curve.point interval.lower) (lastOriginal : last = curve.point interval.upper)
-variable (domain : ∀ time, interval.Contains time → curve.denominatorAt time ≠ 0)
-variable (target : RationalCurve) (targetOriginal : target = Line.segment first last)
-variable (chord : Prepared target 0 1) (pivot : CoordinatePolynomial)
-variable (pivotOriginal : pivot = if cell.axis then chord.edge.imagPart else chord.edge.realPart)
-variable (minimum : Rational)
-variable (minimumOriginal : minimum =
-  min ((if cell.axis then first.im else first.re) ^ 2) ((if cell.axis then last.im else last.re) ^ 2))
-
-include firstOriginal lastOriginal domain minimumOriginal
+variable (prepared : Prepared curve interval.lower interval.upper) (cell : Turn.Path.HalfPlane prepared.edge interval)
+variable (core : HalfPlaneChordCore prepared cell)
 
 /-- Original source geometry supplies genuine whole-chord clearance on the retained physical endpoint segment.
 
@@ -2873,11 +3433,13 @@ minimum and common sign. The retained chord's true affine coordinate laws
 then bound its whole cleared norm. The supplied original minimum is stored
 unchanged, without a target strict-sign checker or replacement preparation.
 -/
-def halfPlane_segment_clearance : Clearance.Pair.Basic.Certificate chord.edge.realPart chord.edge.imagPart
+def halfPlane_segment_clearance : Clearance.Pair.Basic.Certificate core.chord.edge.realPart core.chord.edge.imagPart
     (⟨0, 1, by decide⟩ : Interval.Bounds) := by
-  have bounds := segmentSourceBounds prepared cell first last firstOriginal lastOriginal domain minimum minimumOriginal
-  refine ⟨minimum, bounds.1, ?_⟩
+  have bounds := segmentSourceBounds prepared cell core
+  refine ⟨core.minimum, bounds.1, ?_⟩
   intro time inside
+  rcases core with ⟨⟨first, last, target, chord, pivot, minimum⟩, ⟨_, _, _, targetOriginal, pivotOriginal, _⟩⟩
+  dsimp only at targetOriginal pivotOriginal
   cases targetOriginal
   have floor := chord.segment_pivot_squared_floor first last cell.axis pivot pivotOriginal minimum time
     bounds.1.le bounds.2.1 bounds.2.2.1 bounds.2.2.2.le inside.1 inside.2
@@ -2898,8 +3460,7 @@ def halfPlane_segment_clearance : Clearance.Pair.Basic.Certificate chord.edge.re
 
 /-- The genuine endpoint-chord clearance reads the same supplied original endpoint minimum. -/
 theorem halfPlane_segment_clearance_bound :
-    (halfPlane_segment_clearance prepared cell first last firstOriginal lastOriginal domain
-      target targetOriginal chord pivot pivotOriginal minimum minimumOriginal).bound = minimum :=
+    (halfPlane_segment_clearance prepared cell core).bound = core.minimum :=
   Eq.trans rfl rfl
 
 /-- Independently scan the actual retained endpoint chord from its genuine source half-plane clearance.
@@ -2910,25 +3471,23 @@ preparation are scanned once by the adaptive clearance-backed constructor. No
 sign-check success, target admission, scan count or source relation is
 assumed, and the source comparison is neither replaced nor rescanned.
 -/
-def halfPlane_segment_comparison : Comparison chord.edge 1 := by
-  let clearance := halfPlane_segment_clearance prepared cell first last firstOriginal lastOriginal domain
-    target targetOriginal chord pivot pivotOriginal minimum minimumOriginal
-  have proper : chord.edge.start < chord.edge.stop := by
-    rewrite [chord.edge_start, chord.edge_stop]
+def halfPlane_segment_comparison : Comparison core.chord.edge 1 := by
+  let clearance := halfPlane_segment_clearance prepared cell core
+  have proper : core.chord.edge.start < core.chord.edge.stop := by
+    rewrite [core.chord.edge_start, core.chord.edge_stop]
     decide
-  have original : (⟨chord.edge.start, chord.edge.stop, proper.le⟩ : Interval.Bounds) = ⟨0, 1, by decide⟩ :=
-    segment_unit_interval _ chord.edge_start chord.edge_stop
+  have original : (⟨core.chord.edge.start, core.chord.edge.stop, proper.le⟩ : Interval.Bounds) = ⟨0, 1, by decide⟩ :=
+    segment_unit_interval _ core.chord.edge_start core.chord.edge_stop
   let retained := Eq.ndrec (motive := fun span : Interval.Bounds =>
-    Clearance.Pair.Basic.Certificate chord.edge.realPart chord.edge.imagPart span) clearance original.symm
-  exact Comparison.scan chord.edge (by decide) proper retained
+    Clearance.Pair.Basic.Certificate core.chord.edge.realPart core.chord.edge.imagPart span) clearance original.symm
+  exact Comparison.scan core.chord.edge (by decide) proper retained
 
 /-- The derived chord comparison retains the same actual unit parameter endpoints. -/
 theorem halfPlane_segment_comparison_interval :
-    (halfPlane_segment_comparison prepared cell first last firstOriginal lastOriginal domain
-      target targetOriginal chord pivot pivotOriginal minimum minimumOriginal).interval = ⟨0, 1, by decide⟩ := by
-  have law (actual : Comparison chord.edge 1) : actual.interval = ⟨0, 1, by decide⟩ := by
-    exact segment_unit_interval actual.interval (actual.start_eq.trans chord.edge_start)
-      (actual.stop_eq.trans chord.edge_stop)
+    (halfPlane_segment_comparison prepared cell core).interval = ⟨0, 1, by decide⟩ := by
+  have law (actual : Comparison core.chord.edge 1) : actual.interval = ⟨0, 1, by decide⟩ := by
+    exact segment_unit_interval actual.interval (actual.start_eq.trans core.chord.edge_start)
+      (actual.stop_eq.trans core.chord.edge_stop)
   exact law _
 
 end HalfPlaneSegmentClearances
@@ -2957,34 +3516,39 @@ orientations have distinct original coefficient and reversal operations.
 -/
 def cover_affineSources_output_equivalent_ofObservations
     {curve : RationalCurve} {parameter : Rational} {first last : Rational} (prepared : Prepared curve first last)
-    (interval : Interval.Bounds) (initial : interval.lower = first) (terminal : interval.upper = last)
-    (proper : first < last) (cover : Turn.Path.Cover prepared.edge interval)
-    (leaves : List (Turn.Path.Cover.Leaf prepared.edge)) (leavesOriginal : leaves = cover.leaves)
+    (interval : Interval.Bounds) (cover : Turn.Path.Cover prepared.edge interval)
+    (leaves : List (Turn.Path.Cover.Leaf prepared.edge))
     (physical : Fin leaves.length → Partition.Interval)
-    (physicalOriginal : ∀ index, physical index = (leaves[index.val]'index.isLt).interval)
     (pieces : (index : Fin leaves.length) → Prepared curve (physical index).start (physical index).finish)
-    (partials : VectorData CoordinatePolynomial 2) (partialsOriginal : partials = prepared.edge.derivatives)
-    (raw : RationalPolynomial) (rawOriginal : raw = prepared.turningExpression partials parameter)
+    (partials : VectorData CoordinatePolynomial 2) (raw : RationalPolynomial)
     (sourceLower sourceUpper sourceBound : Rational)
     (source : RefinementProgram.AffineSource raw ⟨first, last⟩ sourceLower sourceUpper sourceBound)
-    (defined : ∀ time, 0 ≤ time → time ≤ 1 → curve.denominatorAt (first + (last - first) * time) ≠ 0)
     (lower upper numeratorBound : Fin leaves.length → Rational)
     (actual : (index : Fin leaves.length) → RefinementProgram.AffineSource raw (physical index)
       (lower index) (upper index) (numeratorBound index))
-    (reciprocal : Rational) (reciprocalOriginal : reciprocal = (last - first)⁻¹)
-    (items : List (Fin leaves.length)) (itemsOriginal : items = List.ofFn (fun index => index))
+    (reciprocal : Rational) (items : List (Fin leaves.length))
     (normalized : List Partition.Interval) (occurrences : Fin normalized.length → Fin leaves.length)
-    (inventory : items = List.ofFn occurrences)
-    (normalizedOriginal : ∀ index : Fin normalized.length, normalized[index.val]'index.isLt =
-      Partition.Affine.normalize ⟨first, last⟩ reciprocal reciprocalOriginal (physical (occurrences index)))
-    (word : List RefinementProgram) (wordOriginal : word = items.map (fun index => (actual index).program))
-    (heads : Fin leaves.length → CoherentNamed) (headsOriginal : ∀ index, heads index = (actual index).program.output)
-    (before after : CoherentNamed) (beforeOriginal : before = source.program.output)
-    (afterOriginal : after = RefinementProgram.outputSum word)
-    (beforeGeometric afterGeometric : GeometricApproximation) (beforeGeometricOriginal : beforeGeometric =
-      source.program.geometric) (afterGeometricOriginal : afterGeometric = RefinementProgram.geometricSum word)
-    (positive : 0 < parameter) :
+    (word : List RefinementProgram) (heads : Fin leaves.length → CoherentNamed)
+    (before after : CoherentNamed) (beforeGeometric afterGeometric : GeometricApproximation) :
+    interval.lower = first → interval.upper = last → first < last →
+    leaves = cover.leaves →
+    (∀ index, physical index = (leaves[index.val]'index.isLt).interval) →
+    partials = prepared.edge.derivatives →
+    raw = prepared.turningExpression partials parameter →
+    (∀ time, 0 ≤ time → time ≤ 1 → curve.denominatorAt (first + (last - first) * time) ≠ 0) →
+    (reciprocalOriginal : reciprocal = (last - first)⁻¹) →
+    items = List.ofFn (fun index => index) → items = List.ofFn occurrences →
+    (∀ index : Fin normalized.length, normalized[index.val]'index.isLt =
+      Partition.Affine.normalize ⟨first, last⟩ reciprocal reciprocalOriginal (physical (occurrences index))) →
+    word = items.map (fun index => (actual index).program) →
+    (∀ index, heads index = (actual index).program.output) →
+    before = source.program.output → after = RefinementProgram.outputSum word →
+    beforeGeometric = source.program.geometric → afterGeometric = RefinementProgram.geometricSum word →
+    (positive : 0 < parameter) →
     NamedEquivalent before.name after.name := by
+  intro initial terminal proper leavesOriginal physicalOriginal partialsOriginal rawOriginal defined
+    reciprocalOriginal itemsOriginal inventory normalizedOriginal wordOriginal headsOriginal
+    beforeOriginal afterOriginal beforeGeometricOriginal afterGeometricOriginal positive
   have within (index : Fin leaves.length) : (physical index).Within first last := by
     have retained : leaves[index.val]'index.isLt ∈ cover.leaves :=
       Eq.mp (congrArg (fun values => leaves[index.val]'index.isLt ∈ values) leavesOriginal)
@@ -3026,11 +3590,12 @@ def cover_affineSources_output_equivalent_ofObservations
       (lower index) (upper index) (numeratorBound index) (actual index) domain (positive := positive)
     exact original.congr (fun time _ _ => (prepared.restrict part.start part.finish).turningCoefficient_congr
       (pieces index) rfl rfl rfl parameter time)
-  exact prepared.interval_chain_output_equivalent_ofObservations parameter reciprocal reciprocalOriginal proper
-    physical pieces source.program sourceAdmitted (fun index => (actual index).program) admitted items chain
-    (fun index _ => within index) normalized occurrences inventory normalizedOriginal
-    word wordOriginal heads headsOriginal before after beforeOriginal afterOriginal
-    beforeGeometric afterGeometric beforeGeometricOriginal afterGeometricOriginal
+  exact prepared.interval_chain_output_equivalent_ofObservations parameter reciprocal
+    physical pieces source.program (fun index => (actual index).program) items normalized occurrences
+    word heads before after beforeGeometric afterGeometric
+    reciprocalOriginal proper sourceAdmitted admitted chain (fun index _ => within index)
+    inventory normalizedOriginal wordOriginal headsOriginal beforeOriginal afterOriginal
+    beforeGeometricOriginal afterGeometricOriginal
 
 /-- Genuine reversed original cover occurrences derive descending whole-source reassembly.
 
@@ -3044,36 +3609,41 @@ source factory, head fold or desired source/count relation.
 -/
 def descending_cover_affineSources_output_equivalent_ofObservations
     {curve : RationalCurve} {parameter : Rational} {first last : Rational} (prepared : Prepared curve first last)
-    (interval : Interval.Bounds) (initial : interval.lower = last) (terminal : interval.upper = first)
-    (proper : last < first) (cover : Turn.Path.Cover prepared.edge.reverse interval)
-    (leaves : List (Turn.Path.Cover.Leaf prepared.edge.reverse)) (leavesOriginal : leaves = cover.leaves)
+    (interval : Interval.Bounds) (cover : Turn.Path.Cover prepared.edge.reverse interval)
+    (leaves : List (Turn.Path.Cover.Leaf prepared.edge.reverse))
     (physical : Fin leaves.length → Partition.Interval)
-    (physicalOriginal : ∀ index, physical index =
-      (⟨(leaves[index.val]'index.isLt).interval.finish,
-        (leaves[index.val]'index.isLt).interval.start⟩ : Partition.Interval))
     (pieces : (index : Fin leaves.length) → Prepared curve (physical index).start (physical index).finish)
-    (partials : VectorData CoordinatePolynomial 2) (partialsOriginal : partials = prepared.edge.derivatives)
-    (raw : RationalPolynomial) (rawOriginal : raw = prepared.turningExpression partials parameter)
+    (partials : VectorData CoordinatePolynomial 2) (raw : RationalPolynomial)
     (sourceLower sourceUpper sourceBound : Rational)
     (source : RefinementProgram.AffineSource raw ⟨first, last⟩ sourceLower sourceUpper sourceBound)
-    (defined : ∀ time, 0 ≤ time → time ≤ 1 → curve.denominatorAt (first + (last - first) * time) ≠ 0)
     (lower upper numeratorBound : Fin leaves.length → Rational)
     (actual : (index : Fin leaves.length) → RefinementProgram.AffineSource raw (physical index)
       (lower index) (upper index) (numeratorBound index))
-    (reciprocal : Rational) (reciprocalOriginal : reciprocal = (last - first)⁻¹)
-    (items : List (Fin leaves.length)) (itemsOriginal : items = (List.ofFn (fun index => index)).reverse)
+    (reciprocal : Rational) (items : List (Fin leaves.length))
     (normalized : List Partition.Interval) (occurrences : Fin normalized.length → Fin leaves.length)
-    (inventory : items = List.ofFn occurrences)
-    (normalizedOriginal : ∀ index : Fin normalized.length, normalized[index.val]'index.isLt =
-      Partition.Affine.normalize ⟨first, last⟩ reciprocal reciprocalOriginal (physical (occurrences index)))
-    (word : List RefinementProgram) (wordOriginal : word = items.map (fun index => (actual index).program))
-    (heads : Fin leaves.length → CoherentNamed) (headsOriginal : ∀ index, heads index = (actual index).program.output)
-    (before after : CoherentNamed) (beforeOriginal : before = source.program.output)
-    (afterOriginal : after = RefinementProgram.outputSum word)
-    (beforeGeometric afterGeometric : GeometricApproximation) (beforeGeometricOriginal : beforeGeometric =
-      source.program.geometric) (afterGeometricOriginal : afterGeometric = RefinementProgram.geometricSum word)
-    (positive : 0 < parameter) :
+    (word : List RefinementProgram) (heads : Fin leaves.length → CoherentNamed)
+    (before after : CoherentNamed) (beforeGeometric afterGeometric : GeometricApproximation) :
+    interval.lower = last → interval.upper = first → last < first →
+    leaves = cover.leaves →
+    (∀ index, physical index =
+      (⟨(leaves[index.val]'index.isLt).interval.finish,
+        (leaves[index.val]'index.isLt).interval.start⟩ : Partition.Interval)) →
+    partials = prepared.edge.derivatives →
+    raw = prepared.turningExpression partials parameter →
+    (∀ time, 0 ≤ time → time ≤ 1 → curve.denominatorAt (first + (last - first) * time) ≠ 0) →
+    (reciprocalOriginal : reciprocal = (last - first)⁻¹) →
+    items = (List.ofFn (fun index => index)).reverse → items = List.ofFn occurrences →
+    (∀ index : Fin normalized.length, normalized[index.val]'index.isLt =
+      Partition.Affine.normalize ⟨first, last⟩ reciprocal reciprocalOriginal (physical (occurrences index))) →
+    word = items.map (fun index => (actual index).program) →
+    (∀ index, heads index = (actual index).program.output) →
+    before = source.program.output → after = RefinementProgram.outputSum word →
+    beforeGeometric = source.program.geometric → afterGeometric = RefinementProgram.geometricSum word →
+    (positive : 0 < parameter) →
     NamedEquivalent before.name after.name := by
+  intro initial terminal proper leavesOriginal physicalOriginal partialsOriginal rawOriginal defined
+    reciprocalOriginal itemsOriginal inventory normalizedOriginal wordOriginal headsOriginal
+    beforeOriginal afterOriginal beforeGeometricOriginal afterGeometricOriginal positive
   have within (index : Fin leaves.length) :
       (⟨(physical index).finish, (physical index).start⟩ : Partition.Interval).Within last first := by
     have retained : leaves[index.val]'index.isLt ∈ cover.leaves :=
@@ -3208,31 +3778,35 @@ program nor a unit normalization of the collapsed interval is constructed.
 -/
 def stationary_cover_affineSources_output_equivalent_ofObservations
     {curve : RationalCurve} {parameter : Rational} {endpoint : Rational} (prepared : Prepared curve endpoint endpoint)
-    (interval : Interval.Bounds) (initial : interval.lower = endpoint) (terminal : interval.upper = endpoint)
-    (cover : Turn.Path.Cover prepared.edge interval)
-    (leaves : List (Turn.Path.Cover.Leaf prepared.edge)) (leavesOriginal : leaves = cover.leaves)
+    (interval : Interval.Bounds) (cover : Turn.Path.Cover prepared.edge interval)
+    (leaves : List (Turn.Path.Cover.Leaf prepared.edge))
     (physical : Fin leaves.length → Partition.Interval)
-    (physicalOriginal : ∀ index, physical index = (leaves[index.val]'index.isLt).interval)
     (pieces : (index : Fin leaves.length) → Prepared curve (physical index).start (physical index).finish)
-    (partials : VectorData CoordinatePolynomial 2) (partialsOriginal : partials = prepared.edge.derivatives)
-    (raw : RationalPolynomial) (rawOriginal : raw = prepared.turningExpression partials parameter)
+    (partials : VectorData CoordinatePolynomial 2) (raw : RationalPolynomial)
     (sourceLower sourceUpper sourceBound : Rational)
     (source : RefinementProgram.AffineSource raw ⟨endpoint, endpoint⟩ sourceLower sourceUpper sourceBound)
-    (defined : curve.denominatorAt endpoint ≠ 0)
     (lower upper numeratorBound : Fin leaves.length → Rational)
     (sources : (index : Fin leaves.length) → RefinementProgram.AffineSource raw
       (physical index) (lower index) (upper index) (numeratorBound index))
-    (items : List (Fin leaves.length)) (itemsOriginal : items = List.ofFn (fun index => index))
-    (word : List RefinementProgram) (wordOriginal : word = items.map (fun index => (sources index).program))
-    (heads : Fin leaves.length → CoherentNamed)
-    (headsOriginal : ∀ index, heads index = (sources index).program.output)
-    (before after : CoherentNamed) (beforeOriginal : before = source.program.output)
-    (afterOriginal : after = RefinementProgram.outputSum word)
-    (beforeGeometric afterGeometric : GeometricApproximation)
-    (beforeGeometricOriginal : beforeGeometric = source.program.geometric)
-    (afterGeometricOriginal : afterGeometric = RefinementProgram.geometricSum word)
-    (positive : 0 < parameter) :
+    (items : List (Fin leaves.length)) (word : List RefinementProgram)
+    (heads : Fin leaves.length → CoherentNamed) (before after : CoherentNamed)
+    (beforeGeometric afterGeometric : GeometricApproximation) :
+    interval.lower = endpoint → interval.upper = endpoint →
+    leaves = cover.leaves →
+    (∀ index, physical index = (leaves[index.val]'index.isLt).interval) →
+    partials = prepared.edge.derivatives →
+    raw = prepared.turningExpression partials parameter →
+    curve.denominatorAt endpoint ≠ 0 →
+    items = List.ofFn (fun index => index) →
+    word = items.map (fun index => (sources index).program) →
+    (∀ index, heads index = (sources index).program.output) →
+    before = source.program.output → after = RefinementProgram.outputSum word →
+    beforeGeometric = source.program.geometric → afterGeometric = RefinementProgram.geometricSum word →
+    (positive : 0 < parameter) →
     NamedEquivalent before.name after.name := by
+  intro initial terminal leavesOriginal physicalOriginal partialsOriginal rawOriginal defined
+    itemsOriginal wordOriginal headsOriginal beforeOriginal afterOriginal
+    beforeGeometricOriginal afterGeometricOriginal positive
   have endpoints (index : Fin leaves.length) :
       (physical index).start = endpoint ∧ (physical index).finish = endpoint := by
     have retained : leaves[index.val]'index.isLt ∈ cover.leaves :=
@@ -3387,36 +3961,22 @@ theorem quadratic_coordinate_normalized_coefficient {curve : RationalCurve} {int
   · change 0 = _ * 0 + 0 * _
     ring1
 
-section QuadraticNormalizedSources
-
-variable (parameter : Rational) (positive : 0 < parameter)
-variable (curves : Fin 2 → RationalCurve) (intervals : Fin 2 → Interval.Bounds)
-variable (preparations : ∀ index, Prepared (curves index) (intervals index).lower (intervals index).upper)
-variable (partials : Fin 2 → VectorData CoordinatePolynomial 2)
-variable (partials_original : ∀ index, partials index = (preparations index).edge.derivatives)
-variable (pivots transverses pivotDerivatives transverseDerivatives : Fin 2 → CoordinatePolynomial)
-variable (pivots_original : ∀ index,
-  pivots index = (preparations index).edge.realPart)
-variable (transverses_original : ∀ index,
-  transverses index = (preparations index).edge.imagPart)
-variable (pivotDerivatives_original : ∀ index, pivotDerivatives index = Dense.Derivative.derivative (pivots index))
-variable (transverseDerivatives_original : ∀ index,
-  transverseDerivatives index = Dense.Derivative.derivative (transverses index))
-variable (radius factor : Rational) (radiusPositive : 0 < radius) (factor_original : factor = 1 / (2 * radius))
-variable (defined : ∀ index time, (intervals index).Contains time → (curves index).denominatorAt time ≠ 0)
-variable (pivotNonzero : ∀ index time, (intervals index).Contains time → (pivots index).eval time ≠ 0)
-variable (ranges : ∀ index time, (intervals index).Contains time →
-  -radius ≤ (transverses index).eval time / (pivots index).eval time ∧
-    (transverses index).eval time / (pivots index).eval time ≤ radius)
-variable (initial : (preparations 0).position parameter (intervals 0).lower =
-  (preparations 1).position parameter (intervals 1).lower)
-variable (terminal : (preparations 0).position parameter (intervals 0).upper =
-  (preparations 1).position parameter (intervals 1).upper)
-
-include positive partials_original pivots_original transverses_original pivotDerivatives_original
-  transverseDerivatives_original radiusPositive factor_original defined pivotNonzero in
 /-- Genuine original coefficient jets identify the quadratic kernel on each normalized real-pivot chart. -/
-private theorem quadratic_normalized_chain (index : Fin 2) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
+private theorem quadratic_normalized_chain (parameter : Rational) (positive : 0 < parameter)
+    (curves : Fin 2 → RationalCurve) (intervals : Fin 2 → Interval.Bounds)
+    (preparations : ∀ index, Prepared (curves index) (intervals index).lower (intervals index).upper)
+    (partials : Fin 2 → VectorData CoordinatePolynomial 2)
+    (partials_original : ∀ index, partials index = (preparations index).edge.derivatives)
+    (pivots transverses pivotDerivatives transverseDerivatives : Fin 2 → CoordinatePolynomial)
+    (pivots_original : ∀ index, pivots index = (preparations index).edge.realPart)
+    (transverses_original : ∀ index, transverses index = (preparations index).edge.imagPart)
+    (pivotDerivatives_original : ∀ index, pivotDerivatives index = Dense.Derivative.derivative (pivots index))
+    (transverseDerivatives_original : ∀ index,
+      transverseDerivatives index = Dense.Derivative.derivative (transverses index))
+    (radius factor : Rational) (radiusPositive : 0 < radius) (factor_original : factor = 1 / (2 * radius))
+    (defined : ∀ index time, (intervals index).Contains time → (curves index).denominatorAt time ≠ 0)
+    (pivotNonzero : ∀ index time, (intervals index).Contains time → (pivots index).eval time ≠ 0)
+    (index : Fin 2) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
       (preparations index).turningCoefficient parameter time =
         (⟨2 * radius / (1 + parameter * (-radius + 2 * radius *
           Quotient.normalize (transverses index) (pivots index) (intervals index) radius factor time) ^ 2),
@@ -3439,8 +3999,6 @@ private theorem quadratic_normalized_chain (index : Fin 2) (time : Rational) (lo
     (pivots_original index) (transverses_original index)
     (pivotDerivatives_original index) (transverseDerivatives_original index)
     radius factor time radiusPositive factor_original (defined index _ actualInside) (pivotNonzero index _ actualInside)
-
-end QuadraticNormalizedSources
 
 /-- Actual curve containment in a closed quadrant gives the SAME cleared polynomial containment.
 
@@ -3631,36 +4189,20 @@ theorem quadratic_imaginary_normalized_coefficient {curve : RationalCurve} {inte
   · change 0 = _ * 0 + 0 * _
     ring1
 
-section QuadraticImaginarySources
-
-variable (parameter : Rational) (positive : 0 < parameter)
-variable (curves : Fin 2 → RationalCurve) (intervals : Fin 2 → Interval.Bounds)
-variable (preparations : ∀ index, Prepared (curves index) (intervals index).lower (intervals index).upper)
-variable (partials : Fin 2 → VectorData CoordinatePolynomial 2)
-variable (partials_original : ∀ index, partials index = (preparations index).edge.derivatives)
-variable (pivots transverses pivotDerivatives transverseDerivatives : Fin 2 → CoordinatePolynomial)
-variable (pivots_original : ∀ index,
-  pivots index = (preparations index).edge.imagPart)
-variable (transverses_original : ∀ index,
-  transverses index =
-    DensePolynomial.scale (-1 / parameter) (preparations index).edge.realPart)
-variable (pivotDerivatives_original : ∀ index, pivotDerivatives index = Dense.Derivative.derivative (pivots index))
-variable (transverseDerivatives_original : ∀ index,
-  transverseDerivatives index = Dense.Derivative.derivative (transverses index))
-variable (radius factor : Rational) (radiusPositive : 0 < radius) (factor_original : factor = 1 / (2 * radius))
-variable (defined : ∀ index time, (intervals index).Contains time → (curves index).denominatorAt time ≠ 0)
-variable (pivotNonzero : ∀ index time, (intervals index).Contains time → (pivots index).eval time ≠ 0)
-variable (ranges : ∀ index time, (intervals index).Contains time →
-  -radius ≤ (transverses index).eval time / (pivots index).eval time ∧
-    (transverses index).eval time / (pivots index).eval time ≤ radius)
-variable (initial : (preparations 0).position parameter (intervals 0).lower =
-  (preparations 1).position parameter (intervals 1).lower)
-variable (terminal : (preparations 0).position parameter (intervals 0).upper =
-  (preparations 1).position parameter (intervals 1).upper)
-
-include preparations pivots_original transverses_original defined initial terminal in
 /-- Actual equal endpoints preserve the weighted imaginary slopes on both original preparations. -/
-private theorem quadratic_imaginary_normalized_endpoints :
+private theorem quadratic_imaginary_normalized_endpoints (parameter : Rational)
+    (curves : Fin 2 → RationalCurve) (intervals : Fin 2 → Interval.Bounds)
+    (preparations : ∀ index, Prepared (curves index) (intervals index).lower (intervals index).upper)
+    (pivots transverses : Fin 2 → CoordinatePolynomial)
+    (pivots_original : ∀ index, pivots index = (preparations index).edge.imagPart)
+    (transverses_original : ∀ index,
+      transverses index = DensePolynomial.scale (-1 / parameter) (preparations index).edge.realPart)
+    (radius factor : Rational)
+    (defined : ∀ index time, (intervals index).Contains time → (curves index).denominatorAt time ≠ 0)
+    (initial : (preparations 0).position parameter (intervals 0).lower =
+      (preparations 1).position parameter (intervals 1).lower)
+    (terminal : (preparations 0).position parameter (intervals 0).upper =
+      (preparations 1).position parameter (intervals 1).upper) :
     Quotient.normalize (transverses 0) (pivots 0) (intervals 0) radius factor 0 =
       Quotient.normalize (transverses 1) (pivots 1) (intervals 1) radius factor 0 ∧
     Quotient.normalize (transverses 0) (pivots 0) (intervals 0) radius factor 1 =
@@ -3686,7 +4228,6 @@ private theorem quadratic_imaginary_normalized_endpoints :
           (preparations 1).edge.imagPart.eval lastTime) :=
         congrArg (fun value => (1 / parameter) * value) original
       _ = _ := by simp only [Data.Rat.Fraction.Field.div_eq_mul_inv_direct]; ring1
-
   constructor
   · have original := ratio _ _ ⟨Basic.le_refl _, (intervals 0).valid⟩
       ⟨Basic.le_refl _, (intervals 1).valid⟩ initial
@@ -3703,10 +4244,22 @@ private theorem quadratic_imaginary_normalized_endpoints :
       original]
     rfl
 
-include positive partials_original pivots_original transverses_original pivotDerivatives_original
-  transverseDerivatives_original radiusPositive factor_original defined pivotNonzero in
 /-- Genuine original coefficient jets identify the quadratic kernel on each normalized imaginary-pivot chart. -/
-private theorem quadratic_imaginary_normalized_chain
+private theorem quadratic_imaginary_normalized_chain (parameter : Rational) (positive : 0 < parameter)
+    (curves : Fin 2 → RationalCurve) (intervals : Fin 2 → Interval.Bounds)
+    (preparations : ∀ index, Prepared (curves index) (intervals index).lower (intervals index).upper)
+    (partials : Fin 2 → VectorData CoordinatePolynomial 2)
+    (partials_original : ∀ index, partials index = (preparations index).edge.derivatives)
+    (pivots transverses pivotDerivatives transverseDerivatives : Fin 2 → CoordinatePolynomial)
+    (pivots_original : ∀ index, pivots index = (preparations index).edge.imagPart)
+    (transverses_original : ∀ index,
+      transverses index = DensePolynomial.scale (-1 / parameter) (preparations index).edge.realPart)
+    (pivotDerivatives_original : ∀ index, pivotDerivatives index = Dense.Derivative.derivative (pivots index))
+    (transverseDerivatives_original : ∀ index,
+      transverseDerivatives index = Dense.Derivative.derivative (transverses index))
+    (radius factor : Rational) (radiusPositive : 0 < radius) (factor_original : factor = 1 / (2 * radius))
+    (defined : ∀ index time, (intervals index).Contains time → (curves index).denominatorAt time ≠ 0)
+    (pivotNonzero : ∀ index time, (intervals index).Contains time → (pivots index).eval time ≠ 0)
     (index : Fin 2) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
       (preparations index).turningCoefficient parameter time =
         (⟨2 * radius / (1 + parameter * (-radius + 2 * radius *
@@ -3731,35 +4284,6 @@ private theorem quadratic_imaginary_normalized_chain
     (pivotDerivatives_original index) (transverseDerivatives_original index)
     radius factor time radiusPositive factor_original (defined index _ actualInside) (pivotNonzero index _ actualInside)
 
-end QuadraticImaginarySources
-
-section QuadraticObservedSources
-
-variable (parameter : Rational) (positive : 0 < parameter)
-variable (curves : Fin 2 → RationalCurve) (intervals : Fin 2 → Interval.Bounds)
-variable (preparations : ∀ index, Prepared (curves index) (intervals index).lower (intervals index).upper)
-variable (partials : Fin 2 → VectorData CoordinatePolynomial 2)
-variable (partials_original : ∀ index, partials index = (preparations index).edge.derivatives)
-variable (pivots transverses pivotDerivatives transverseDerivatives : Fin 2 → CoordinatePolynomial)
-variable (pivots_original : ∀ index,
-  pivots index = (preparations index).edge.realPart)
-variable (transverses_original : ∀ index,
-  transverses index = (preparations index).edge.imagPart)
-variable (pivotDerivatives_original : ∀ index, pivotDerivatives index = Dense.Derivative.derivative (pivots index))
-variable (transverseDerivatives_original : ∀ index,
-  transverseDerivatives index = Dense.Derivative.derivative (transverses index))
-variable (radius factor : Rational) (radiusPositive : 0 < radius) (factor_original : factor = 1 / (2 * radius))
-variable (defined : ∀ index time, (intervals index).Contains time → (curves index).denominatorAt time ≠ 0)
-variable (pivotNonzero : ∀ index time, (intervals index).Contains time → (pivots index).eval time ≠ 0)
-variable (ranges : ∀ index time, (intervals index).Contains time →
-  -radius ≤ (transverses index).eval time / (pivots index).eval time ∧
-    (transverses index).eval time / (pivots index).eval time ≤ radius)
-variable (initial : (preparations 0).position parameter (intervals 0).lower =
-  (preparations 1).position parameter (intervals 1).lower)
-variable (terminal : (preparations 0).position parameter (intervals 0).upper =
-  (preparations 1).position parameter (intervals 1).upper)
-
-include radiusPositive factor_original ranges in
 /-- Actual quotient-chart endpoints and jets compare the two supplied complete observations.
 
 The same common source admits the normalized kernel. The two genuine maps
@@ -3767,7 +4291,14 @@ share their actual endpoints and retain their finite derivative, displacement
 and remainder payments. The two supplied observation controllers remain
 the exact outer factors of the resulting paid comparison.
 -/
-private def quadratic_chart_observed
+private def quadratic_chart_observed (parameter : Rational)
+    (curves : Fin 2 → RationalCurve) (intervals : Fin 2 → Interval.Bounds)
+    (preparations : ∀ index, Prepared (curves index) (intervals index).lower (intervals index).upper)
+    (pivots transverses pivotDerivatives transverseDerivatives : Fin 2 → CoordinatePolynomial)
+    (radius factor : Rational) (radiusPositive : 0 < radius) (factor_original : factor = 1 / (2 * radius))
+    (ranges : ∀ index time, (intervals index).Contains time →
+      -radius ≤ (transverses index).eval time / (pivots index).eval time ∧
+        (transverses index).eval time / (pivots index).eval time ≤ radius)
     (endpoints :
       Quotient.normalize (transverses 0) (pivots 0) (intervals 0) radius factor 0 =
         Quotient.normalize (transverses 1) (pivots 1) (intervals 1) radius factor 0 ∧
@@ -3820,8 +4351,6 @@ private def quadratic_chart_observed
     tangentNonnegative remainderNonnegative
     tangent_le displacement remainder chain commonAdmitted
     firstObservation secondObservation
-
-end QuadraticObservedSources
 
 /-- Retained real- or imaginary-pivot quotient bounds derive a comparison of two original observations.
 
@@ -3912,8 +4441,11 @@ private def quadratic_axis_output_equivalent_ofObservationCaches
             (preparations 1).position 1 (intervals 1).upper :=
           Pair.ext (congrArg (fun value : Pair Rational parameter => value.re) terminal)
             (congrArg (fun value : Pair Rational parameter => value.im) terminal)
-        exact normalized_endpoints curves intervals preparations false pivots transverses
-          pivots_original transverses_original radius factor defined initialOne terminalOne
+        exact normalized_endpoints
+          ⟨⟨curves, intervals, preparations, false, partials, partials_original⟩,
+            ⟨⟨pivots, transverses, pivotDerivatives, transverseDerivatives⟩,
+              ⟨pivots_original, transverses_original, pivotDerivatives_original, transverseDerivatives_original⟩⟩,
+            ⟨radius, factor, radiusPositive, factor_original, defined, ranges, initialOne, terminalOne⟩⟩
     | true =>
         exact quadratic_imaginary_normalized_endpoints parameter curves intervals preparations
           pivots transverses pivots_original transverses_original radius factor defined initial terminal
@@ -4179,18 +4711,8 @@ section QuadraticSegmentBounds
 
 variable {curve : RationalCurve} {interval : Interval.Bounds}
 variable (prepared : Prepared curve interval.lower interval.upper) (cell : Turn.Path.HalfPlane prepared.edge interval)
-variable (first last : Canonical) (firstOriginal : first = curve.point interval.lower)
-variable (lastOriginal : last = curve.point interval.upper)
-variable (domain : ∀ time, interval.Contains time → curve.denominatorAt time ≠ 0)
-variable (target : RationalCurve) (targetOriginal : target = Line.segment first last)
-variable (chord : Prepared target 0 1) (pivot : CoordinatePolynomial)
-variable (pivotOriginal : pivot = if cell.axis then chord.edge.imagPart else chord.edge.realPart)
-variable (minimum : Rational)
-variable (minimumOriginal : minimum = min
-  ((if cell.axis then first.im else first.re) ^ 2) ((if cell.axis then last.im else last.re) ^ 2))
-variable (parameter : Rational) (positive : 0 < parameter)
-
-include firstOriginal lastOriginal domain targetOriginal pivotOriginal minimumOriginal positive
+variable (core : HalfPlaneChordCore prepared cell) (parameter : Rational) (positive : 0 < parameter)
+include positive
 
 /-- The original strict source geometry bounds its same chord's genuine positive-parameter norm.
 
@@ -4200,32 +4722,34 @@ chord and derivative caches remain unchanged; no target sign checker,
 new preparation or source admission is assumed.
 -/
 theorem quadratic_halfPlane_segment_norm (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    min 1 parameter * minimum ≤ (chord.position parameter time).norm ∧
-    (chord.position parameter time).norm ≤
-      (⟨first.re, first.im⟩ : Pair Rational parameter).norm + (⟨last.re, last.im⟩ : Pair Rational parameter).norm := by
+    min 1 parameter * core.minimum ≤ (core.chord.position parameter time).norm ∧
+    (core.chord.position parameter time).norm ≤
+      (⟨core.first.re, core.first.im⟩ : Pair Rational parameter).norm +
+        (⟨core.last.re, core.last.im⟩ : Pair Rational parameter).norm := by
   have endpoint := prepared.segment_endpoint_floor cell.axis cell.pivot cell.pivot_axis cell.pivotCertificate
-    first last firstOriginal lastOriginal
-    (domain interval.lower ⟨Basic.le_refl _, interval.valid⟩)
-    (domain interval.upper ⟨interval.valid, Basic.le_refl _⟩) minimum minimumOriginal
-  have original := segment_interval_norm_bounds target first last targetOriginal chord cell.axis pivot pivotOriginal
-    minimum (first.normSq + last.normSq) endpoint.1.le endpoint.2.1 endpoint.2.2.1 endpoint.2.2.2.le rfl
-    0 1 (by constructor <;> decide) (by constructor <;> decide) chord time lower upper
+    core.first core.last core.firstOriginal core.lastOriginal
+    (core.domain interval.lower ⟨Basic.le_refl _, interval.valid⟩)
+    (core.domain interval.upper ⟨interval.valid, Basic.le_refl _⟩) core.minimum core.minimumOriginal
+  have original := segment_interval_norm_bounds core.target core.first core.last core.targetOriginal core.chord
+    cell.axis core.pivot core.pivotOriginal core.minimum (core.first.normSq + core.last.normSq)
+    endpoint.1.le endpoint.2.1 endpoint.2.2.1 endpoint.2.2.2.le rfl
+    0 1 (by constructor <;> decide) (by constructor <;> decide) core.chord time lower upper
   rewrite [show (0 : Rational) + (1 - 0) * time = time by ring1] at original
-  have coordinate : (chord.position 1 time).norm =
-      (chord.position parameter time).re ^ 2 + (chord.position parameter time).im ^ 2 := by
-    change (target.point time).re * (target.point time).re +
-      1 * (target.point time).im * (target.point time).im =
-        (target.point time).re ^ 2 + (target.point time).im ^ 2
+  have coordinate : (core.chord.position 1 time).norm =
+      (core.chord.position parameter time).re ^ 2 + (core.chord.position parameter time).im ^ 2 := by
+    change (core.target.point time).re * (core.target.point time).re +
+      1 * (core.target.point time).im * (core.target.point time).im =
+        (core.target.point time).re ^ 2 + (core.target.point time).im ^ 2
     ring1
   have weightPositive : 0 < min 1 parameter := Basic.lt_min (by decide) positive
   have floor := Arithmetic.mul_le_mul_of_nonneg_left_direct original.1 weightPositive.le
   rewrite [coordinate] at floor
-  refine ⟨floor.trans (Pair.scaled_square_sum_le_norm (chord.position parameter time)), ?_⟩
-  have actual : chord.position parameter time =
-      Pair.scale (1 - time) (⟨first.re, first.im⟩ : Pair Rational parameter) +
-        Pair.scale time ⟨last.re, last.im⟩ := by
+  refine ⟨floor.trans (Pair.scaled_square_sum_le_norm (core.chord.position parameter time)), ?_⟩
+  have actual : core.chord.position parameter time =
+      Pair.scale (1 - time) (⟨core.first.re, core.first.im⟩ : Pair Rational parameter) +
+        Pair.scale time ⟨core.last.re, core.last.im⟩ := by
     dsimp only [Prepared.position]
-    rewrite [targetOriginal, Line.segment_point]
+    rewrite [core.targetOriginal, Line.segment_point]
     apply Pair.ext <;> dsimp only [Pair.scale] <;> change _ = (1 - time) * _ + time * _ <;> ring1
   rewrite [actual]
   exact Pair.norm_affine_le_endpoints positive.le _ _ time lower upper
@@ -4238,25 +4762,26 @@ original signed endpoint determinant supplies the unchanged numerator
 square. All tables and the supplied chord preparation stay original.
 -/
 theorem quadratic_halfPlane_segment_bounds (expression : RationalPolynomial)
-    (expressionOriginal : expression = Line.turningExpression first last parameter 0 1)
+    (expressionOriginal : expression = Line.turningExpression core.first core.last parameter 0 1)
     (ceiling : Rational)
     (ceilingOriginal : ceiling =
-      (⟨first.re, first.im⟩ : Pair Rational parameter).norm + (⟨last.re, last.im⟩ : Pair Rational parameter).norm)
+      (⟨core.first.re, core.first.im⟩ : Pair Rational parameter).norm +
+        (⟨core.last.re, core.last.im⟩ : Pair Rational parameter).norm)
     (numeratorBound : Rational)
-    (numeratorOriginal : numeratorBound = ((1 - 0) * (first.re * last.im - first.im * last.re)) ^ 2) :
-    RefinementProgram.RationalBounds expression (min 1 parameter * minimum) ceiling numeratorBound := by
+    (numeratorOriginal : numeratorBound =
+      ((1 - 0) * (core.first.re * core.last.im - core.first.im * core.last.re)) ^ 2) :
+    RefinementProgram.RationalBounds expression (min 1 parameter * core.minimum) ceiling numeratorBound := by
   have endpoint := prepared.segment_endpoint_floor cell.axis cell.pivot cell.pivot_axis cell.pivotCertificate
-    first last firstOriginal lastOriginal
-    (domain interval.lower ⟨Basic.le_refl _, interval.valid⟩)
-    (domain interval.upper ⟨interval.valid, Basic.le_refl _⟩) minimum minimumOriginal
+    core.first core.last core.firstOriginal core.lastOriginal
+    (core.domain interval.lower ⟨Basic.le_refl _, interval.valid⟩)
+    (core.domain interval.upper ⟨interval.valid, Basic.le_refl _⟩) core.minimum core.minimumOriginal
   have floorPositive := Arithmetic.mul_pos_direct (Basic.lt_min (by decide : (0 : Rational) < 1) positive) endpoint.1
   rewrite [numeratorOriginal]
-  apply Line.turningExpression_bounds target first last targetOriginal chord parameter expression expressionOriginal
-    (min 1 parameter * minimum) ceiling floorPositive
+  apply Line.turningExpression_bounds core.target core.first core.last core.targetOriginal core.chord parameter
+    expression expressionOriginal (min 1 parameter * core.minimum) ceiling floorPositive
   intro time lower upper
   rewrite [show (0 : Rational) + (1 - 0) * time = time by ring1, ceilingOriginal]
-  exact quadratic_halfPlane_segment_norm prepared cell first last firstOriginal lastOriginal domain
-    target targetOriginal chord pivot pivotOriginal minimum minimumOriginal parameter positive time lower upper
+  exact quadratic_halfPlane_segment_norm prepared cell core parameter positive time lower upper
 
 /-- The retained genuine weighted chord source admits its same original prepared turning coefficient.
 
@@ -4266,32 +4791,31 @@ denominator, and the original segment jet identifies that exact quotient.
 No target admission, output comparison or period reading is assumed.
 -/
 theorem quadratic_halfPlane_segment_admitted (expression : RationalPolynomial)
-    (expressionOriginal : expression = Line.turningExpression first last parameter 0 1)
+    (expressionOriginal : expression = Line.turningExpression core.first core.last parameter 0 1)
     (ceiling : Rational)
     (ceilingOriginal : ceiling =
-      (⟨first.re, first.im⟩ : Pair Rational parameter).norm + (⟨last.re, last.im⟩ : Pair Rational parameter).norm)
+      (⟨core.first.re, core.first.im⟩ : Pair Rational parameter).norm +
+        (⟨core.last.re, core.last.im⟩ : Pair Rational parameter).norm)
     (numeratorBound : Rational)
-    (numeratorOriginal : numeratorBound = ((1 - 0) * (first.re * last.im - first.im * last.re)) ^ 2)
-    (source : RefinementProgram.RationalSource expression (min 1 parameter * minimum) ceiling numeratorBound
-      (quadratic_halfPlane_segment_bounds prepared cell first last firstOriginal lastOriginal domain
-        target targetOriginal chord pivot pivotOriginal minimum minimumOriginal parameter positive
+    (numeratorOriginal : numeratorBound =
+      ((1 - 0) * (core.first.re * core.last.im - core.first.im * core.last.re)) ^ 2)
+    (source : RefinementProgram.RationalSource expression (min 1 parameter * core.minimum) ceiling numeratorBound
+      (quadratic_halfPlane_segment_bounds prepared cell core parameter positive
         expression expressionOriginal ceiling ceilingOriginal numeratorBound numeratorOriginal)) :
-    source.program.Admits (chord.turningCoefficient parameter) := by
+    source.program.Admits (core.chord.turningCoefficient parameter) := by
   have endpoint := prepared.segment_endpoint_floor cell.axis cell.pivot cell.pivot_axis cell.pivotCertificate
-    first last firstOriginal lastOriginal
-    (domain interval.lower ⟨Basic.le_refl _, interval.valid⟩)
-    (domain interval.upper ⟨interval.valid, Basic.le_refl _⟩) minimum minimumOriginal
+    core.first core.last core.firstOriginal core.lastOriginal
+    (core.domain interval.lower ⟨Basic.le_refl _, interval.valid⟩)
+    (core.domain interval.upper ⟨interval.valid, Basic.le_refl _⟩) core.minimum core.minimumOriginal
   have floorPositive := Arithmetic.mul_pos_direct (Basic.lt_min (by decide : (0 : Rational) < 1) positive) endpoint.1
   apply source.admitted.congr
   intro time lower upper
-  have norm := quadratic_halfPlane_segment_norm prepared cell first last firstOriginal lastOriginal domain
-    target targetOriginal chord pivot pivotOriginal minimum minimumOriginal parameter positive time lower upper
-  have nonzero : (chord.position parameter (0 + (1 - 0) * time)).norm ≠ 0 := by
+  have norm := quadratic_halfPlane_segment_norm prepared cell core parameter positive time lower upper
+  have nonzero : (core.chord.position parameter (0 + (1 - 0) * time)).norm ≠ 0 := by
     rewrite [show (0 : Rational) + (1 - 0) * time = time by ring1]
     exact (floorPositive.trans_le norm.1).ne'
-  exact Line.turningExpression_coefficient target first last targetOriginal chord parameter expression
-    expressionOriginal
-    time nonzero
+  exact Line.turningExpression_coefficient core.target core.first core.last core.targetOriginal core.chord parameter
+    expression expressionOriginal time nonzero
 
 end QuadraticSegmentBounds
 

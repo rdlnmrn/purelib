@@ -83,10 +83,10 @@ theorem chart_residual (faces : (face : Fin faceCount) → FaceInputs (parameter
     let horizontal := (faces face).horizontal cell
     let vertical := (faces face).vertical cell
     let scale := (faces face).areaScales cell
-    let source : Canonical → Rational := fun p => -((views face).orientation cell) *
-      ((views face).physicalScaled cell).curvatureCoefficient.eval
-        (Point.environment (((views face).composites cell).eval ⟨p.re, p.im⟩)) *
-      ((views face).compositeExpressions cell).determinant.eval
+    let source : Canonical → Rational := fun p => -((views face).cells cell).orientation.sign *
+      ((views face).cells cell).physical.scaled.curvatureCoefficient.eval
+        (Point.environment (((views face).cells cell).composite.map.eval ⟨p.re, p.im⟩)) *
+      ((views face).cells cell).composite.expressions.determinant.eval
         (fun component => if component.val = 0 then p.re else p.im)
     (source point - (Box.Bernstein.stageData box horizontal vertical scale source depth).2.eval
       (fun index => if index.val = 0 then point.re else point.im)) ^ 2 ≤

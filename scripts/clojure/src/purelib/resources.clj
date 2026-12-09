@@ -71,7 +71,7 @@
 (defn axiom-jobs
   "Admit independent axiom groups within the shared CPU and memory budgets."
   [cpus available]
-  (min cpus (if available (max 1 (quot available (* 12 gib))) 1)))
+  (min cpus (if available (max 1 (quot available (* 4 gib))) 1)))
 
 (defn lint-jobs
   ([environment] (lint-jobs environment (cpus) (available-memory) (.maxMemory (Runtime/getRuntime))))

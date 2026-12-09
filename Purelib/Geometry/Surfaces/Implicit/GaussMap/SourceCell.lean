@@ -173,33 +173,25 @@ public theorem ambientGap_le (patch : Patch equation ambient normal) {source : B
     exact paid.trans ((Basic.le_max_right _ _).trans (Basic.le_max_right _ _))
 
 set_option genInjectivity false in
-/-- The exact lift, normal and finite motion data from one original source cell.
-
-The original patch and original cell index the observation. The
-submitted query residual and selected bracket depth are retained.
--/
-public structure Attempt (patch : Patch equation ambient normal) (first : DerivativeRanges equation ambient)
-    (source : Box) where
+/-- The retained anchor lift and equation residual sampled from one original source cell. -/
+public structure AnchorSample (patch : Patch equation ambient normal) (source : Box) where
   /-- The original source cell lies over the same patch used to produce the lift. -/
   sourceIn : source.Refines patch.parameterBox
   /-- The chosen depth of the original bracket. -/
   depth : Nat
   /-- The original point at the lower clock of that bracket. -/
-  anchor : Fin 3 → Rational
+  point : Fin 3 → Rational
   /-- The retained point really uses the same cell's original bracket. -/
-  anchor_eq : anchor = patch.liftAt (tag source) (tag_inside patch sourceIn) depth
+  point_eq : point = patch.liftAt (tag source) (tag_inside patch sourceIn) depth
   /-- The absolute original equation residual at that sampled point. -/
-  anchorResidual : Rational
-  /-- The cached residual is the original equation evaluation. -/
-  anchorResidual_eq : anchorResidual = ratAbs (equation.eval anchor)
-  /-- The requested allowance on the original equation at query points. -/
   residual : Rational
-  /-- The retained original gradient components at the sample. -/
-  derivative : Fin 3 → Rational
-  /-- The original gradient agrees coordinatewise with the cached readings. -/
-  derivative_eq : ∀ axis, derivative axis = originalNormal first anchor axis
-  /-- The chart chosen by comparing the actual three gradient entries at the same sample. -/
-  chart : DominantChart derivative
+  /-- The cached residual is the original equation evaluation. -/
+  residual_eq : residual = ratAbs (equation.eval point)
+
+set_option genInjectivity false in
+/-- The ambient and normal entry displacement bounds over one original source cell. -/
+public structure NormalMotion (patch : Patch equation ambient normal) (first : DerivativeRanges equation ambient)
+    (source : Box) (anchorResidual residual : Rational) (derivative : Fin 3 → Rational) where
   /-- The original ambient coordinate displacement paid for every matching query. -/
   ambientMotion : Rational
   /-- The displacement bound uses the original cell widths and both original residuals. -/
@@ -213,6 +205,27 @@ public structure Attempt (patch : Patch equation ambient normal) (first : Deriva
     ∀ axis, ratAbs (originalNormal first point axis - derivative axis) ≤ normalMotion
   /-- The computed normal error is nonnegative even if no query is submitted. -/
   normalMotion_nonneg : 0 ≤ normalMotion
+
+set_option genInjectivity false in
+/-- The exact lift, normal and finite motion data from one original source cell.
+
+The original patch and original cell index the observation. The
+submitted query residual and selected bracket depth are retained.
+-/
+public structure Attempt (patch : Patch equation ambient normal) (first : DerivativeRanges equation ambient)
+    (source : Box) where
+  /-- The retained anchor lift and equation residual from the original source cell. -/
+  sample : AnchorSample patch source
+  /-- The requested allowance on the original equation at query points. -/
+  residual : Rational
+  /-- The retained original gradient components at the sample. -/
+  derivative : Fin 3 → Rational
+  /-- The original gradient agrees coordinatewise with the cached readings. -/
+  derivative_eq : ∀ axis, derivative axis = originalNormal first sample.point axis
+  /-- The chart chosen by comparing the actual three gradient entries at the same sample. -/
+  chart : DominantChart derivative
+  /-- The retained ambient and normal motion bounds across the original source cell. -/
+  motion : NormalMotion patch first source sample.residual residual derivative
 
 namespace Attempt
 
@@ -240,8 +253,8 @@ public def measure (patch : Patch equation ambient normal) {first : DerivativeRa
     exact equation.derivative_mem_encloseSecant ambient.axis normal anchor anchorIn
   let chart := DominantChart.ofNormal derivative ⟨normal, noZero⟩
   let motion := diameter * secants.rate
-  refine ⟨inside, depth, anchor, rfl, anchorResidual, rfl, residual, derivative, derivative_eq, chart,
-    diameter, rfl, motion, ?_, ?_⟩
+  refine ⟨⟨inside, depth, anchor, rfl, anchorResidual, rfl⟩, residual, derivative, derivative_eq, chart,
+    ⟨diameter, rfl, motion, ?_, ?_⟩⟩
   · intro point pointIn projected small axis
     rw [derivative_eq]
     exact secants.normalGap_le anchorIn pointIn
@@ -253,34 +266,34 @@ public theorem measure_normalMotion {first : DerivativeRanges equation ambient}
     (patch : Patch equation ambient normal) (secants : NormalSecants first) (source : Box)
     (inside : source.Refines patch.parameterBox) (depth : Nat) (residual : Rational) :
     let saved := measure patch secants source inside depth residual
-    saved.normalMotion = saved.ambientMotion * secants.rate := (rfl)
+    saved.motion.normalMotion = saved.motion.ambientMotion * secants.rate := (rfl)
 
 /-- The retained source anchor is the exact lower-left tagged lift used by the curvature reader. -/
 public theorem anchor_eq_taggedLift (saved : Attempt patch first source) :
-    saved.anchor = patch.taggedLift saved.depth source.anchor :=
-  saved.anchor_eq.trans (patch.taggedLift_eq saved.depth source.anchor
-    (saved.sourceIn.contains source.contains_anchor)).symm
+    saved.sample.point = patch.taggedLift saved.sample.depth source.anchor :=
+  saved.sample.point_eq.trans (patch.taggedLift_eq saved.sample.depth source.anchor
+    (saved.sample.sourceIn.contains source.contains_anchor)).symm
 
 /-- The anchor error decreases at the selected original bracket's exact dyadic width. -/
 public theorem anchorResidual_le (saved : Attempt patch first source) :
-    saved.anchorResidual ≤ (patch.tests.secants normal).range.magnitude *
-      ((1 / 2 : Rational) ^ saved.depth * (ambient.axis normal).width) := by
-  rw [saved.anchorResidual_eq, saved.anchor_eq, ← patch.selectedBracket_width]
+    saved.sample.residual ≤ (patch.tests.secants normal).range.magnitude *
+      ((1 / 2 : Rational) ^ saved.sample.depth * (ambient.axis normal).width) := by
+  rw [saved.sample.residual_eq, saved.sample.point_eq, ← patch.selectedBracket_width]
   exact patch.liftAt_residual _ _ _
 
 /-- The lower magnitude floor of the actual projective pivot throughout the original cell. -/
 @[expose] public def pivotFloor (saved : Attempt patch first source) : Rational :=
-  ratAbs (saved.derivative saved.chart.axis) - saved.normalMotion
+  ratAbs (saved.derivative saved.chart.axis) - saved.motion.normalMotion
 
 /-- The explicit projective displacement budget in both original target coordinates. -/
 @[expose] public def radius (saved : Attempt patch first source) : Rational :=
-  (2 * saved.normalMotion) / saved.pivotFloor
+  (2 * saved.motion.normalMotion) / saved.pivotFloor
 
 /-- The radius is nonnegative when the actual retained pivot passes its strict test. -/
 public theorem radius_nonneg (saved : Attempt patch first source) (positive : 0 < saved.pivotFloor) :
     0 ≤ saved.radius :=
   Field.div_nonneg_direct
-    (Arithmetic.mul_nonneg_direct (by decide : (0 : Rational) ≤ 2) saved.normalMotion_nonneg) positive.le
+    (Arithmetic.mul_nonneg_direct (by decide : (0 : Rational) ≤ 2) saved.motion.normalMotion_nonneg) positive.le
 
 /-- The actual normal remains in the retained signed chart at every matching original query. -/
 public theorem chart_valid (saved : Attempt patch first source) (positive : 0 < saved.pivotFloor)
@@ -289,7 +302,7 @@ public theorem chart_valid (saved : Attempt patch first source) (positive : 0 < 
     (small : ratAbs (equation.eval point) ≤ saved.residual) :
     saved.pivotFloor ≤ ratAbs (originalNormal first point saved.chart.axis) ∧
       (0 < originalNormal first point saved.chart.axis ↔ 0 < saved.derivative saved.chart.axis) :=
-  let gap := saved.normalGap point pointIn projected small saved.chart.axis
+  let gap := saved.motion.normalGap point pointIn projected small saved.chart.axis
   ⟨DominantChart.floor_le_next gap, DominantChart.samePivotSign gap positive⟩
 
 /-- Read the unchanged project's two original signed-chart coordinates at the original ambient query. -/
@@ -303,7 +316,7 @@ public theorem project_gap_le (saved : Attempt patch first source) (positive : 0
     (small : ratAbs (equation.eval point) ≤ saved.residual) :
     ratAbs ((saved.project point).x - saved.chart.point.x) ≤ saved.radius ∧
       ratAbs ((saved.project point).y - saved.chart.point.y) ≤ saved.radius :=
-  saved.chart.read_shift_le (saved.normalGap point pointIn projected small) positive
+  saved.chart.read_shift_le (saved.motion.normalGap point pointIn projected small) positive
 
 /-- The actual rational square retaining both projective displacement bounds. -/
 @[expose] public def image (saved : Attempt patch first source) (positive : 0 < saved.pivotFloor) : Box :=
@@ -341,7 +354,7 @@ public theorem image_contains_taggedLift (saved : Attempt patch first source) (p
       ((1 / 2 : Rational) ^ depth * (ambient.axis normal).width) ≤ saved.residual) :
     let ray := saved.project (patch.taggedLift depth tag)
     (saved.image positive).Contains ⟨ray.x, ray.y⟩ := by
-  have parameter := saved.sourceIn.contains inside
+  have parameter := saved.sample.sourceIn.contains inside
   let original := (patch.parameterBox_contains tag).mp parameter
   let point := patch.liftAt ⟨tag.re, tag.im⟩ original depth
   rw [patch.taggedLift_eq depth tag parameter]

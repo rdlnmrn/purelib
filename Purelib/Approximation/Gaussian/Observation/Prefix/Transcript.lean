@@ -2,7 +2,6 @@ module
 
 public import Purelib.Approximation.Gaussian.Observation.Cursor.Transcript
 public import Purelib.Data.CCL.Encoding.Prefix.Cursor
-public import Purelib.Geometry.Rational.Box.Enclosure
 import Purelib.Computation.Query.History
 import Purelib.Data.List.Append
 import Purelib.Data.List.Membership
@@ -231,37 +230,104 @@ structure Realization (entry : Basic.Exchange Cursor.Question Reply) (point : Ba
     ∀ target positive, entry.query.request = .enclosure target positive → entry.reply.ball.radiusSq < target
 
 set_option genInjectivity false in
-/-- One canonical transcript retains a proper uniform realization box and its actual rational survivor. -/
-structure Admitted (trace : Basic.Trace Cursor.Question Reply) where
-  /-- The exact final proper prefix enclosure, retaining its original parser and inverse chart. -/ enclosure :
-    Encoding.Prefix.Enclosure
-  /-- The one explicit rational survivor of that same original proper enclosure. -/ realization : enclosure.Realization
-  /-- Every original recorded exchange has its same cached candidate at the shared survivor. -/ exchanges :
-    List ((entry : Basic.Exchange Cursor.Question Reply) × Realization entry realization.point)
-  /-- All original exchanges and repeated occurrences are retained in order. -/ traceEq :
-    exchanges.map Sigma.fst = trace
-  /-- Every point in the final proper box satisfies every original numerical ball and canonical prefix. -/ uniform :
-    ∀ point, enclosure.box.Contains point → ∀ entry ∈ trace,
-      entry.reply.ball.Contains point ∧ Parser.Semantics.Prefix.Represented entry.reply.word point
-  /-- Every original positive enclosure request pays its own strict target. -/ accurate :
-    ∀ entry ∈ trace, ∀ target positive, entry.query.request = .enclosure target positive →
-      entry.reply.ball.radiusSq < target
-  /-- Every repeated full path question has an identical complete original numerical reply. -/ consistent :
-    ∀ left ∈ trace, ∀ right ∈ trace, left.query = right.query → left.reply = right.reply
-  /-- The exact original starting code and chronological saved canonical request chain. -/ history :
-    Continuation.History
-  /-- The same complete finite canonical history has its affine and numerical validity. -/ historyValid : history.Valid
-  /-- The finite history retains this same actual proper-box rational survivor. -/ historyPoint :
-    history.initial.point = realization.point
-  /-- The exact final finite code retained from the original chronological saved chain. -/ endpoint :
-    Continuation.Code
-  /-- The endpoint consumes the original final saved cache. -/ endpointEq : endpoint = history.endpoint
+/-- Trace readback, uniform box realization, accuracy and consistency laws for an admitted canonical transcript. -/
+structure AdmittedTraceLaws (trace : Basic.Trace Cursor.Question Reply)
+    (enclosure : Encoding.Prefix.Enclosure) (realization : enclosure.Realization)
+    (exchanges : List ((entry : Basic.Exchange Cursor.Question Reply) × Realization entry realization.point)) :
+    Prop where
+  /-- All original exchanges and repeated occurrences are retained in order. -/
+  traceEq : exchanges.map Sigma.fst = trace
+  /-- Every point in the final proper box satisfies every original numerical ball and canonical prefix. -/
+  uniform : ∀ point, enclosure.box.Contains point → ∀ entry ∈ trace,
+    entry.reply.ball.Contains point ∧ Parser.Semantics.Prefix.Represented entry.reply.word point
+  /-- Every original positive enclosure request pays its own strict target. -/
+  accurate : ∀ entry ∈ trace, ∀ target positive, entry.query.request = .enclosure target positive →
+    entry.reply.ball.radiusSq < target
+  /-- Every repeated full path question has an identical complete original numerical reply. -/
+  consistent : ∀ left ∈ trace, ∀ right ∈ trace, left.query = right.query → left.reply = right.reply
+
+set_option genInjectivity false in
+/-- History validity, endpoint readback, cursor agreement and trace coverage laws for an admitted transcript. -/
+structure AdmittedHistoryLaws (trace : Basic.Trace Cursor.Question Reply)
+    (enclosure : Encoding.Prefix.Enclosure) (realization : enclosure.Realization)
+    (history : Continuation.History) (endpoint : Continuation.Code) : Prop where
+  /-- The same complete finite canonical history has its affine and numerical validity. -/
+  historyValid : history.Valid
+  /-- The finite history retains this same actual proper-box rational survivor. -/
+  historyPoint : history.initial.point = realization.point
+  /-- The endpoint consumes the original final saved cache. -/
+  endpointEq : endpoint = history.endpoint
   /-- The final cached cursor keeps the same original realization's word, parser, inverse chart and tail. -/
   endpointCursor : endpoint.cursor = (Encoding.Prefix.Cursor.ofRealization realization).val
-  /-- Every recorded or recalled exchange belongs to that same chronological saved request chain. -/ covered :
-    ∀ entry ∈ trace, entry ∈ history.trace
+  /-- Every recorded or recalled exchange belongs to that same chronological saved request chain. -/
+  covered : ∀ entry ∈ trace, entry ∈ history.trace
+
+set_option genInjectivity false in
+/-- One canonical transcript retains a proper uniform realization box and its actual rational survivor. -/
+structure Admitted (trace : Basic.Trace Cursor.Question Reply) where
+  /-- The exact final proper prefix enclosure, retaining its original parser and inverse chart. -/
+  enclosure : Encoding.Prefix.Enclosure
+  /-- The one explicit rational survivor of that same original proper enclosure. -/
+  realization : enclosure.Realization
+  /-- Every original recorded exchange has its same cached candidate at the shared survivor. -/
+  exchanges : List ((entry : Basic.Exchange Cursor.Question Reply) × Realization entry realization.point)
+  /-- The exact original starting code and chronological saved canonical request chain. -/
+  history : Continuation.History
+  /-- The exact final finite code retained from the original chronological saved chain. -/
+  endpoint : Continuation.Code
+  /-- Trace readback, uniform box realization, accuracy and consistency laws. -/
+  traceLaws : AdmittedTraceLaws trace enclosure realization exchanges
+  /-- History validity, endpoint readback, cursor agreement and trace coverage laws. -/
+  historyLaws : AdmittedHistoryLaws trace enclosure realization history endpoint
 
 namespace Admitted
+
+/-- All original exchanges and repeated occurrences are retained in order. -/
+theorem traceEq {trace : Basic.Trace Cursor.Question Reply} (admitted : Admitted trace) :
+    admitted.exchanges.map Sigma.fst = trace :=
+  admitted.traceLaws.traceEq
+
+/-- Every point in the final proper box satisfies every original numerical ball and canonical prefix. -/
+theorem uniform {trace : Basic.Trace Cursor.Question Reply} (admitted : Admitted trace) :
+    ∀ point, admitted.enclosure.box.Contains point → ∀ entry ∈ trace,
+      entry.reply.ball.Contains point ∧ Parser.Semantics.Prefix.Represented entry.reply.word point :=
+  admitted.traceLaws.uniform
+
+/-- Every original positive enclosure request pays its own strict target. -/
+theorem accurate {trace : Basic.Trace Cursor.Question Reply} (admitted : Admitted trace) :
+    ∀ entry ∈ trace, ∀ target positive, entry.query.request = .enclosure target positive →
+      entry.reply.ball.radiusSq < target :=
+  admitted.traceLaws.accurate
+
+/-- Every repeated full path question has an identical complete original numerical reply. -/
+theorem consistent {trace : Basic.Trace Cursor.Question Reply} (admitted : Admitted trace) :
+    ∀ left ∈ trace, ∀ right ∈ trace, left.query = right.query → left.reply = right.reply :=
+  admitted.traceLaws.consistent
+
+/-- The same complete finite canonical history has its affine and numerical validity. -/
+theorem historyValid {trace : Basic.Trace Cursor.Question Reply} (admitted : Admitted trace) :
+    admitted.history.Valid :=
+  admitted.historyLaws.historyValid
+
+/-- The finite history retains this same actual proper-box rational survivor. -/
+theorem historyPoint {trace : Basic.Trace Cursor.Question Reply} (admitted : Admitted trace) :
+    admitted.history.initial.point = admitted.realization.point :=
+  admitted.historyLaws.historyPoint
+
+/-- The endpoint consumes the original final saved cache. -/
+theorem endpointEq {trace : Basic.Trace Cursor.Question Reply} (admitted : Admitted trace) :
+    admitted.endpoint = admitted.history.endpoint :=
+  admitted.historyLaws.endpointEq
+
+/-- The final cached cursor keeps the same original realization's word, parser, inverse chart and tail. -/
+theorem endpointCursor {trace : Basic.Trace Cursor.Question Reply} (admitted : Admitted trace) :
+    admitted.endpoint.cursor = (Encoding.Prefix.Cursor.ofRealization admitted.realization).val :=
+  admitted.historyLaws.endpointCursor
+
+/-- Every recorded or recalled exchange belongs to that same chronological saved request chain. -/
+theorem covered {trace : Basic.Trace Cursor.Question Reply} (admitted : Admitted trace) :
+    ∀ entry ∈ trace, entry ∈ admitted.history.trace :=
+  admitted.historyLaws.covered
 
 /-- The retained final code has the exact intrinsic validity of its original saved chain. -/
 theorem endpointValid {trace : Basic.Trace Cursor.Question Reply} (admitted : Admitted trace) :

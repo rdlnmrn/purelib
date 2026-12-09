@@ -161,51 +161,52 @@ private def forwardModels : PrimitiveEdge.PolynomialModels (bank 0).point (bank 
     (sampling 0).source (sampling 1).source forwardProgram where
   value := fun _ => coordinate
   lifted := fun _ => forwardLift
-  follows := fun _ => .cons rfl rfl (.nil _)
   cellComparison := fun _ cell member => by
     change cell ∈ [forwardCell] at member
     have equal : cell = forwardCell := (Membership.mem_singleton.mp member)
     cases equal
     exact forwardComparison
-  localStart := by
-    intro index cell member
-    change cell ∈ [forwardCell] at member
-    have equal : cell = forwardCell := Membership.mem_singleton.mp member
-    cases equal
-    rfl
-  localFinish := by
-    intro index cell member
-    change cell ∈ [forwardCell] at member
-    have equal : cell = forwardCell := Membership.mem_singleton.mp member
-    cases equal
-    rfl
   endpointBound := fun _ => 0
-  startError := by
-    intro index
-    unfold sampling
-    rewrite [Endpoint.sampleScalar_source, Approximation.Gaussian.Geometric.GeometricApproximation.exact_sample,
-      Data.Gaussian.Basic.sub_self, Data.Gaussian.Norm.Basic.normSq_zero]
-    exact Order.Basic.le_refl _
-  finishError := by
-    intro index
-    unfold sampling
-    rewrite [Endpoint.sampleScalar_source, Approximation.Gaussian.Geometric.GeometricApproximation.exact_sample,
-      Data.Gaussian.Basic.sub_self, Data.Gaussian.Norm.Basic.normSq_zero]
-    exact Order.Basic.le_refl _
   localBound := fun _ => 0
-  localBound_le := by
-    intro index cell member
-    change cell ∈ [forwardCell] at member
-    have equal : cell = forwardCell := Membership.mem_singleton.mp member
-    cases equal
-    change forwardComparison.bound ≤ (0 : Data.Rat.Fraction.Rational)
-    decide +kernel
   scale := 0
-  scale_nonnegative := Order.Basic.le_refl _
-  budget_le := by
-    intro index
-    simp only [Data.Rat.Fraction.Field.mul_zero_direct, Data.Rat.Fraction.Field.zero_add]
-    exact quarterRadius_nonneg (Order.Basic.le_refl _) index
+  laws :=
+    { follows := fun _ => .cons rfl rfl (.nil _)
+      localStart := by
+        intro index cell member
+        change cell ∈ [forwardCell] at member
+        have equal : cell = forwardCell := Membership.mem_singleton.mp member
+        cases equal
+        rfl
+      localFinish := by
+        intro index cell member
+        change cell ∈ [forwardCell] at member
+        have equal : cell = forwardCell := Membership.mem_singleton.mp member
+        cases equal
+        rfl
+      startError := by
+        intro index
+        unfold sampling
+        rewrite [Endpoint.sampleScalar_source, Approximation.Gaussian.Geometric.GeometricApproximation.exact_sample,
+          Data.Gaussian.Basic.sub_self, Data.Gaussian.Norm.Basic.normSq_zero]
+        exact Order.Basic.le_refl _
+      finishError := by
+        intro index
+        unfold sampling
+        rewrite [Endpoint.sampleScalar_source, Approximation.Gaussian.Geometric.GeometricApproximation.exact_sample,
+          Data.Gaussian.Basic.sub_self, Data.Gaussian.Norm.Basic.normSq_zero]
+        exact Order.Basic.le_refl _
+      localBound_le := by
+        intro index cell member
+        change cell ∈ [forwardCell] at member
+        have equal : cell = forwardCell := Membership.mem_singleton.mp member
+        cases equal
+        change forwardComparison.bound ≤ (0 : Data.Rat.Fraction.Rational)
+        decide +kernel
+      scale_nonnegative := Order.Basic.le_refl _
+      budget_le := by
+        intro index
+        simp only [Data.Rat.Fraction.Field.mul_zero_direct, Data.Rat.Fraction.Field.zero_add]
+        exact quarterRadius_nonneg (Order.Basic.le_refl _) index }
 
 /-- The original forward edge admission caches its formal check and actual numerical source construction. -/
 private def admittedForward : EdgeAdmission bank forward :=
@@ -326,53 +327,54 @@ private def backwardModels : PrimitiveEdge.PolynomialModels (bank 1).point (bank
     (sampling 1).source (sampling 0).source backwardProgram where
   value := fun _ => coordinate
   lifted := fun _ => backwardLift
-  follows := fun _ => .cons rfl rfl (.nil _)
   cellComparison := fun _ cell member => by
     change cell ∈ [backwardCell] at member
     have equal : cell = backwardCell := (Membership.mem_singleton.mp member)
     cases equal
     exact backwardComparison
-  localStart := by
-    intro index cell member
-    change cell ∈ [backwardCell] at member
-    have equal : cell = backwardCell := Membership.mem_singleton.mp member
-    cases equal
-    change backwardComparison.value.eval 0 = coordinate.eval backwardCell.start
-    decide +kernel
-  localFinish := by
-    intro index cell member
-    change cell ∈ [backwardCell] at member
-    have equal : cell = backwardCell := Membership.mem_singleton.mp member
-    cases equal
-    change backwardComparison.value.eval 1 = coordinate.eval backwardCell.finish
-    decide +kernel
   endpointBound := fun _ => 0
-  startError := by
-    intro index
-    unfold sampling
-    rewrite [Endpoint.sampleScalar_source, Approximation.Gaussian.Geometric.GeometricApproximation.exact_sample,
-      Data.Gaussian.Basic.sub_self, Data.Gaussian.Norm.Basic.normSq_zero]
-    exact Order.Basic.le_refl _
-  finishError := by
-    intro index
-    unfold sampling
-    rewrite [Endpoint.sampleScalar_source, Approximation.Gaussian.Geometric.GeometricApproximation.exact_sample,
-      Data.Gaussian.Basic.sub_self, Data.Gaussian.Norm.Basic.normSq_zero]
-    exact Order.Basic.le_refl _
   localBound := fun _ => 0
-  localBound_le := by
-    intro index cell member
-    change cell ∈ [backwardCell] at member
-    have equal : cell = backwardCell := Membership.mem_singleton.mp member
-    cases equal
-    change backwardComparison.bound ≤ (0 : Data.Rat.Fraction.Rational)
-    decide +kernel
   scale := 0
-  scale_nonnegative := Order.Basic.le_refl _
-  budget_le := by
-    intro index
-    simp only [Data.Rat.Fraction.Field.mul_zero_direct, Data.Rat.Fraction.Field.zero_add]
-    exact quarterRadius_nonneg (Order.Basic.le_refl _) index
+  laws :=
+    { follows := fun _ => .cons rfl rfl (.nil _)
+      localStart := by
+        intro index cell member
+        change cell ∈ [backwardCell] at member
+        have equal : cell = backwardCell := Membership.mem_singleton.mp member
+        cases equal
+        change backwardComparison.value.eval 0 = coordinate.eval backwardCell.start
+        decide +kernel
+      localFinish := by
+        intro index cell member
+        change cell ∈ [backwardCell] at member
+        have equal : cell = backwardCell := Membership.mem_singleton.mp member
+        cases equal
+        change backwardComparison.value.eval 1 = coordinate.eval backwardCell.finish
+        decide +kernel
+      startError := by
+        intro index
+        unfold sampling
+        rewrite [Endpoint.sampleScalar_source, Approximation.Gaussian.Geometric.GeometricApproximation.exact_sample,
+          Data.Gaussian.Basic.sub_self, Data.Gaussian.Norm.Basic.normSq_zero]
+        exact Order.Basic.le_refl _
+      finishError := by
+        intro index
+        unfold sampling
+        rewrite [Endpoint.sampleScalar_source, Approximation.Gaussian.Geometric.GeometricApproximation.exact_sample,
+          Data.Gaussian.Basic.sub_self, Data.Gaussian.Norm.Basic.normSq_zero]
+        exact Order.Basic.le_refl _
+      localBound_le := by
+        intro index cell member
+        change cell ∈ [backwardCell] at member
+        have equal : cell = backwardCell := Membership.mem_singleton.mp member
+        cases equal
+        change backwardComparison.bound ≤ (0 : Data.Rat.Fraction.Rational)
+        decide +kernel
+      scale_nonnegative := Order.Basic.le_refl _
+      budget_le := by
+        intro index
+        simp only [Data.Rat.Fraction.Field.mul_zero_direct, Data.Rat.Fraction.Field.zero_add]
+        exact quarterRadius_nonneg (Order.Basic.le_refl _) index }
 
 /-- The reverse admission retains the same formal primitive and its own actual source integration program. -/
 private def admittedBackward : EdgeAdmission bank backward :=

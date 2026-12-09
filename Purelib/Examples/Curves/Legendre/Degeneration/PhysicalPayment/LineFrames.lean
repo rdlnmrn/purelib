@@ -17,8 +17,7 @@ public import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Riemann.RootContinuation.CheckedSquareRootPreparation
 import Purelib.Riemann.RootContinuation.UniformSquareRootPreparation
 public import Purelib.Geometry.Path.Gaussian.Lifted.Basic
-
-import Purelib.Examples.Curves.Legendre.Degeneration.PhysicalPayment.Fixture
+import Purelib.Geometry.Rational.Box.Refinement
 
 /-! # Checked line-intersection root frames and observed attempt helpers -/
 
@@ -27,14 +26,9 @@ namespace Purelib.Examples.Curves.Legendre.Degeneration.PhysicalPayment
 open Purelib
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
-open Purelib.Curves.Legendre
-open Purelib.Curves.Legendre.Degeneration.Conic.Annulus
-open Purelib.Curves.Legendre.Periods.Jets
-open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel
-open Steps.Acquisition.Quarter.Circuit
-open Steps.Acquisition.Quarter
-open Radial.Clearance.Envelope
-open Purelib.Riemann.Meshes
+
+local instance (inner outer : Purelib.Geometry.Rational.Box) : Decidable (inner.Refines outer) :=
+  Purelib.Geometry.Rational.Box.refinesDecidable inner outer
 
 
 open Purelib.Polynomial in

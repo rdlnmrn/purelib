@@ -7,6 +7,7 @@ import Purelib.Geometry.Triangles.Containment.ExteriorStability
 import Purelib.Tactic.Ring
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.List.Map
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Finite exterior clearance for original cut faces -/
 
@@ -28,7 +29,7 @@ open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.Gaussian
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-- A positive clearance for one original face, excluding its exterior near the query.
 
@@ -627,7 +628,7 @@ theorem LineSequence.locate_cornerSide_strict (box : Box) (proper : box.Proper)
   obtain ⟨a, b, c, ha, hb, hc, sum, reading⟩ := facts.2.2
   let weights : LiesOnTriangle.Weights (point (cornerSidePoint box index work.leaves))
       (point selected.parent.first) (point selected.parent.second) (point selected.parent.third) :=
-    ⟨a, b, c, ha, hb, hc, sum, reading⟩
+    ⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩, sum, reading⟩
   have different (vertex : Canonical) (atFace : VertexAt selected.parent vertex) :
       point (cornerSidePoint box index work.leaves) ≠ point vertex := by
     intro same

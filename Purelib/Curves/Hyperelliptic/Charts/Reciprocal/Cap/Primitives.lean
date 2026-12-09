@@ -224,43 +224,51 @@ variable {curve : HyperellipticCurve genus} {collar :
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives in
 set_option genInjectivity false in
+/-- Refinement, substitution, coefficient, factor and derivative laws for a cap primitive sample. -/
+structure SampleLaws (data : ReciprocalInnerInverse.Data curve collar) (differential : Differential genus)
+    (index : Nat) (box : Box)
+    (inverse : InverseRootPolynomial.Model data.polynomial collar.box)
+    (pulledInverse coefficient : Polynomial)
+    (primitive : Certificate.DensePrimitive coefficient box)
+    (factor : Polynomial) : Prop where
+  /-- The cached inverse model is exactly the original model refined at the retained index. -/
+  inverse_eq : inverse = data.model.refine index
+  /-- The cached pulled polynomial evaluates to the retained inverse model at the original cap coordinate. -/
+  pulledInverse_eq : ∀ parameter, pulledInverse.eval parameter = inverse.value.eval (point curve parameter)
+  /-- The cached coefficient evaluates to the original pulled differential expression. -/
+  coefficient_eq : ∀ parameter, coefficient.eval parameter =
+    Primitives.coefficient curve differential parameter (pulledInverse.eval parameter)
+  /-- The retained primitive is the original cap parameter times its cached regular-coordinate factor. -/
+  primitive_factor : ∀ parameter, primitive.value.eval parameter = parameter * factor.eval (point curve parameter)
+  /-- The retained primitive coefficient list is exactly the parity expansion of its cached factor. -/
+  primitive_coeffs : primitive.value.coeffs =
+    Parity.valueCoefficients factor (decide (HyperellipticReciprocal.originOrder curve = 1))
+  /-- The cached factor satisfies the exact derivative identity for the retained regular inverse polynomial. -/
+  factor_derivative : ∀ coordinate, factor.eval coordinate + (degree curve : Gaussian) * coordinate *
+    (GCD.derivative factor).eval coordinate =
+    -(degree curve : Gaussian) * coordinate ^
+      (HyperellipticReciprocal.reversedDifferential differential).exponent * inverse.value.eval coordinate
+
+open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives in
+set_option genInjectivity false in
 /-- Cached finite polynomial differential and primitive data at one retained cap-model refinement.
 
 The original inverse-root model, power substitution, primitive factor and derivative identities remain attached to the
 same curve and differential. -/
-structure Sample (data : ReciprocalInnerInverse.Data curve collar) (differential : Differential
-  genus)
+structure Sample (data : ReciprocalInnerInverse.Data curve collar) (differential : Differential genus)
     (index : Nat) (box : Box) where
-  /-- The cached refinement of the original regular inverse-root model. -/ inverse : InverseRootPolynomial.Model
-    data.polynomial collar.box
-  /-- The cached inverse model is exactly the original model refined at the retained index. -/ inverse_eq : inverse =
-    data.model.refine index
-  /-- The cached inverse polynomial after the original cap power substitution. -/ pulledInverse :
-    Polynomial
-  /-- The cached pulled polynomial evaluates to the retained inverse model at the original cap coordinate. -/
-    pulledInverse_eq : ∀ parameter, pulledInverse.eval parameter = inverse.value.eval
-    (point curve parameter)
-  /-- The cached finite polynomial coefficient of the pulled differential. -/ coefficient :
-    Polynomial
-  /-- The cached coefficient evaluates to the original pulled differential expression. -/ coefficient_eq : ∀ parameter,
-    coefficient.eval parameter =
-    Primitives.coefficient curve differential parameter (pulledInverse.eval
-      parameter)
+  /-- The cached refinement of the original regular inverse-root model. -/
+  inverse : InverseRootPolynomial.Model data.polynomial collar.box
+  /-- The cached inverse polynomial after the original cap power substitution. -/
+  pulledInverse : Polynomial
+  /-- The cached finite polynomial coefficient of the pulled differential. -/
+  coefficient : Polynomial
   /-- The retained finite polynomial primitive of the cached coefficient with its original box remainder certificate. -/
-    primitive : Certificate.DensePrimitive coefficient box
-  /-- The cached regular-coordinate factor of the retained cap primitive. -/ factor : Polynomial
-  /-- The retained primitive is the original cap parameter times its cached regular-coordinate factor. -/
-    primitive_factor : ∀ parameter, primitive.value.eval parameter =
-    parameter * factor.eval (point curve parameter)
-  /-- The retained primitive coefficient list is exactly the parity expansion of its cached factor. -/ primitive_coeffs
-    : primitive.value.coeffs = Parity.valueCoefficients factor
-    (decide (HyperellipticReciprocal.originOrder curve = 1))
-  /-- The cached factor satisfies the exact derivative identity for the retained regular inverse polynomial. -/
-    factor_derivative : ∀ coordinate, factor.eval coordinate + (degree curve : Gaussian) *
-    coordinate *
-    (GCD.derivative factor).eval coordinate =
-      -(degree curve : Gaussian) * coordinate ^
-        (HyperellipticReciprocal.reversedDifferential differential).exponent * inverse.value.eval coordinate
+  primitive : Certificate.DensePrimitive coefficient box
+  /-- The cached regular-coordinate factor of the retained cap primitive. -/
+  factor : Polynomial
+  /-- Refinement, substitution, coefficient, factor and derivative laws for this sample. -/
+  laws : SampleLaws data differential index box inverse pulledInverse coefficient primitive factor
 
 constructive_injectivity Sample
 
@@ -303,11 +311,11 @@ def build (data : ReciprocalInnerInverse.Data curve collar) (differential : Diff
           integrated.value finishInside startInside
         rw [derivative_eq] at bound
         exact bound }
-  refine ⟨inverse, rfl, pulled, Power.eval_substitute inverse.value (degree curve), coefficient,
-    (fun parameter => by
-        rw [eval_mul, numerator_eval];
-        rfl), primitive, integrated.factor, ?_,
-      integrated.value_coeffs, ?_⟩
+  refine ⟨inverse, pulled, coefficient, primitive, integrated.factor,
+    ⟨rfl, Power.eval_substitute inverse.value (degree curve),
+      (fun parameter => by
+        rw [eval_mul, numerator_eval]
+        rfl), ?_, integrated.value_coeffs, ?_⟩⟩
   · intro parameter
     change integrated.value.eval parameter = parameter * integrated.factor.eval
       (point curve parameter)
@@ -326,6 +334,42 @@ def build (data : ReciprocalInnerInverse.Data curve collar) (differential : Diff
 variable {data : ReciprocalInnerInverse.Data curve collar} {differential
   : Differential genus} {index : Nat} {box :
   Box}
+
+/-- The cached inverse model is exactly the original model refined at the retained index. -/
+theorem inverse_eq (sample : Sample data differential index box) :
+    sample.inverse = data.model.refine index :=
+  sample.laws.inverse_eq
+
+/-- The cached pulled polynomial evaluates to the retained inverse model at the original cap coordinate. -/
+theorem pulledInverse_eq (sample : Sample data differential index box) (parameter : Gaussian) :
+    sample.pulledInverse.eval parameter = sample.inverse.value.eval (point curve parameter) :=
+  sample.laws.pulledInverse_eq parameter
+
+/-- The cached coefficient evaluates to the original pulled differential expression. -/
+theorem coefficient_eq (sample : Sample data differential index box) (parameter : Gaussian) :
+    sample.coefficient.eval parameter =
+      Primitives.coefficient curve differential parameter (sample.pulledInverse.eval parameter) :=
+  sample.laws.coefficient_eq parameter
+
+/-- The retained primitive is the original cap parameter times its cached regular-coordinate factor. -/
+theorem primitive_factor (sample : Sample data differential index box) (parameter : Gaussian) :
+    sample.primitive.value.eval parameter = parameter * sample.factor.eval (point curve parameter) :=
+  sample.laws.primitive_factor parameter
+
+/-- The retained primitive coefficient list is exactly the parity expansion of its cached factor. -/
+theorem primitive_coeffs (sample : Sample data differential index box) :
+    sample.primitive.value.coeffs =
+      Parity.valueCoefficients sample.factor (decide (HyperellipticReciprocal.originOrder curve = 1)) :=
+  sample.laws.primitive_coeffs
+
+/-- The cached factor satisfies the exact derivative identity for the retained regular inverse polynomial. -/
+theorem factor_derivative (sample : Sample data differential index box) (coordinate : Gaussian) :
+    sample.factor.eval coordinate + (degree curve : Gaussian) * coordinate *
+      (GCD.derivative sample.factor).eval coordinate =
+      -(degree curve : Gaussian) * coordinate ^
+        (HyperellipticReciprocal.reversedDifferential differential).exponent *
+        sample.inverse.value.eval coordinate :=
+  sample.laws.factor_derivative coordinate
 
 /-- The primitive is an actual finite polynomial at the cap origin for both parities, with no coordinate denominator in
 its derivative. -/

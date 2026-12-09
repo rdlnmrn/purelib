@@ -20,7 +20,7 @@ converts these normal allowances to a signed geodesic error.
 
 namespace Purelib.Geometry.Surfaces.Implicit.SectionInput.Prepared.BernsteinFace
 
-open Purelib.Approximation.Rational.Bernstein
+open Purelib.Geometry.Surfaces.Bernstein
 open Triangle.Quadratic (edgeNormal edgePeriodNormal_eq_read)
 open Purelib.Data.Rat
 open Fraction (Rational)

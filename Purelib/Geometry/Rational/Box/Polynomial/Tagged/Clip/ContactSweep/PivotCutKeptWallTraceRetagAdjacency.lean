@@ -276,7 +276,7 @@ public def checkClosedBoundary (separation : moved.BoundaryCertificate) : moved.
     | .invalid index failure => .pairUnresolved (Code.left index) (Code.right index) failure
     | .valid allPairs => by
       have pairwise (first last : Sides) : chord.PairReady first last := by
-        have checked := allPairs (Code.encode (first, last))
+        have checked := allPairs (Code.encodePair (first, last))
         change chord.PairReady _ _ at checked
         rwa [Code.left_encode (first, last), Code.right_encode (first, last)] at checked
       exact .ready ⟨exactWords.permutation, pairwise, separation⟩

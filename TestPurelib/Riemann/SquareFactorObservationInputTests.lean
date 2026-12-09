@@ -2,7 +2,7 @@ module
 
 import Purelib.Curves.Hyperelliptic.Differentials.SquareFactor
 import Purelib.Integration.Algebraic.SquareFactor.PathInput
-public import Purelib.Integration.Algebraic.SquareFactor.ObservationInput
+import Purelib.Integration.Algebraic.SquareFactor.ObservationInput
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -18,7 +18,7 @@ import Purelib.Polynomial.Geometry.PolynomialPathDiagnostics
 
 open Purelib.Curves.Hyperelliptic.Differentials
 
-@[expose] public section
+section
 
 /-!
 Kernel regressions of the coefficient-first observation input boundary.
@@ -34,7 +34,7 @@ open Purelib.Integration.Algebraic.SquareFactor.ObservationInput (Domain)
 open Purelib.Integration.Algebraic.SquareFactor
 
 /-- Encode each preparation outcome by its distinct regression tag. -/
-public def tag (polynomial : SquareFactor.GaussianPolynomial) (request : SquareFactor.Request) (segment :
+private def tag (polynomial : SquareFactor.GaussianPolynomial) (request : SquareFactor.Request) (segment :
   PathInput.Segment) (domain : ObservationInput.Domain) : Nat :=
   match ObservationInput.prepare polynomial request segment 0 domain with
   | .ok _ => 0

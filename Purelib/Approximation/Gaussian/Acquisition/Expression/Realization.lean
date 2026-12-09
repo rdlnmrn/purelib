@@ -217,38 +217,107 @@ inductive RealizationResult (normalized : Normalized environment expression)
 constructive_injectivity RealizationResult
 
 set_option genInjectivity false in
+/-- Retained original normalization, realization owner, basis occurrence and basis certificate. -/
+structure RealizationCheckInputs (realization : Realization Rational) (originalBasis : Binding environment) where
+  /-- The entire actual original expression normalization. -/
+  source : Normalized environment expression
+  /-- The entire supplied admitted realization retained as executable data. -/
+  owner : Realization Rational
+  /-- The original annotated basis occurrence. -/
+  basis : Binding environment
+  /-- The original supplied basis certificate used by automatic key inspection. -/
+  basisEvidence : Realization.Sidecar realization originalBasis.channel
+
+set_option genInjectivity false in
+/-- Original-owner and binding-evaluation laws for one realization check. -/
+structure RealizationCheckLaws (normalized : Normalized environment expression)
+    (realization : Realization Rational)
+    (coefficient_eq : ∀ value, realization.coefficient value = Cast.CoordinateTaylor.ofCoordinate value)
+    (originalBasis : Binding environment)
+    (inputs : RealizationCheckInputs realization originalBasis)
+    (links : Binding.RealizationLinks realization normalized.bindings)
+    (bindings : Binding.RealizationChecks realization originalBasis normalized.bindings normalized.inspections) :
+    Prop where
+  /-- The source is the original retained input normalization. -/
+  source_eq : inputs.source = normalized
+  /-- The retained realization is the original mathematical owner. -/
+  owner_eq : inputs.owner = realization
+  /-- The retained occurrence is the same supplied original basis. -/
+  basis_eq : inputs.basis = originalBasis
+  /-- The outcomes consume these exact supplied links and original inspection caches. -/
+  bindings_eq : bindings = Binding.realizeBindingsWith realization coefficient_eq originalBasis inputs.basisEvidence
+    normalized.bindings normalized.inspections links
+
+set_option genInjectivity false in
 /-- A complete original-form interpretation attempt with its actual owners, inspections and cached outcome. -/
 structure RealizationCheck (normalized : Normalized environment expression)
     (realization : Realization Rational)
     (coefficient_eq : ∀ value, realization.coefficient value = Cast.CoordinateTaylor.ofCoordinate value)
     (originalBasis : Binding environment) where
-  /-- The entire actual original expression normalization. -/
-  source : Normalized environment expression
-  /-- The source is the original retained input normalization. -/
-  source_eq : source = normalized
-  /-- The entire supplied admitted realization retained as executable data. -/
-  owner : Realization Rational
-  /-- The retained realization is the original mathematical owner. -/
-  owner_eq : owner = realization
-  /-- The original annotated basis occurrence. -/
-  basis : Binding environment
-  /-- The retained occurrence is the same supplied original basis. -/
-  basis_eq : basis = originalBasis
-  /-- The original supplied basis certificate used by automatic key inspection. -/
-  basisEvidence : Realization.Sidecar realization originalBasis.channel
+  /-- Retained original normalization, realization owner, basis occurrence and basis certificate. -/
+  inputs : RealizationCheckInputs realization originalBasis
   /-- The actual optional coordinate certificates supplied at the original table occurrences. -/
   links : Binding.RealizationLinks realization normalized.bindings
   /-- Every original variable occurrence's actual coordinate-link outcome. -/
   bindings : Binding.RealizationChecks realization originalBasis normalized.bindings normalized.inspections
-  /-- The outcomes consume these exact supplied links and original inspection caches. -/
-  bindings_eq : bindings = Binding.realizeBindingsWith realization coefficient_eq originalBasis basisEvidence
-    normalized.bindings normalized.inspections links
   /-- Every actual coefficient's retained exact real-axis inspection. -/
   coefficients : Cast.RealListView (Terms.coefficientEntries normalized.polynomial.form.terms)
   /-- The exact source evidence or outstanding conditions at these same stored inspections. -/
   outcome : RealizationResult normalized realization coefficient_eq originalBasis bindings coefficients
+  /-- Original-owner and binding-evaluation laws for this realization check. -/
+  laws : RealizationCheckLaws normalized realization coefficient_eq originalBasis inputs links bindings
 
 constructive_injectivity RealizationCheck
+
+namespace RealizationCheck
+
+variable {normalized : Normalized environment expression}
+  {realization : Realization Rational}
+  {coefficient_eq : ∀ value, realization.coefficient value = Cast.CoordinateTaylor.ofCoordinate value}
+  {originalBasis : Binding environment}
+
+/-- The entire actual original expression normalization. -/
+abbrev source (check : RealizationCheck normalized realization coefficient_eq originalBasis) :
+    Normalized environment expression :=
+  check.inputs.source
+
+/-- The entire supplied admitted realization retained as executable data. -/
+abbrev owner (check : RealizationCheck normalized realization coefficient_eq originalBasis) :
+    Realization Rational :=
+  check.inputs.owner
+
+/-- The original annotated basis occurrence. -/
+abbrev basis (check : RealizationCheck normalized realization coefficient_eq originalBasis) :
+    Binding environment :=
+  check.inputs.basis
+
+/-- The original supplied basis certificate used by automatic key inspection. -/
+abbrev basisEvidence (check : RealizationCheck normalized realization coefficient_eq originalBasis) :
+    Realization.Sidecar realization originalBasis.channel :=
+  check.inputs.basisEvidence
+
+/-- The source is the original retained input normalization. -/
+theorem source_eq (check : RealizationCheck normalized realization coefficient_eq originalBasis) :
+    check.source = normalized :=
+  check.laws.source_eq
+
+/-- The retained realization is the original mathematical owner. -/
+theorem owner_eq (check : RealizationCheck normalized realization coefficient_eq originalBasis) :
+    check.owner = realization :=
+  check.laws.owner_eq
+
+/-- The retained occurrence is the same supplied original basis. -/
+theorem basis_eq (check : RealizationCheck normalized realization coefficient_eq originalBasis) :
+    check.basis = originalBasis :=
+  check.laws.basis_eq
+
+/-- The outcomes consume these exact supplied links and original inspection caches. -/
+theorem bindings_eq (check : RealizationCheck normalized realization coefficient_eq originalBasis) :
+    check.bindings = Binding.realizeBindingsWith realization coefficient_eq originalBasis check.basisEvidence
+      normalized.bindings normalized.inspections check.links :=
+  check.laws.bindings_eq
+
+end RealizationCheck
 
 /-- Inspect an original cached form at its supplied basis, retaining its conditions and resulting source evidence. -/
 @[noinline, nospecialize] def inspectRealizationWith (normalized : Normalized environment expression)
@@ -269,7 +338,20 @@ constructive_injectivity RealizationCheck
         .ready complete supported evidence rfl
       else .unresolved (fun ready => supported ready.2)
     else .unresolved (fun ready => complete ready.1)
-  ⟨normalized, rfl, realization, rfl, basis, rfl, basisEvidence, links, bindings, rfl, coefficients, outcome⟩
+  { inputs :=
+      { source := normalized
+        owner := realization
+        basis := basis
+        basisEvidence := basisEvidence }
+    links := links
+    bindings := bindings
+    coefficients := coefficients
+    outcome := outcome
+    laws :=
+      { source_eq := rfl
+        owner_eq := rfl
+        basis_eq := rfl
+        bindings_eq := rfl } }
 
 /-- A supplied-link attempt retains those exact original indexed certificates as its actual cache. -/
 theorem inspectRealizationWith_links (normalized : Normalized environment expression)

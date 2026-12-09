@@ -4,7 +4,6 @@ public import Purelib.Data.List.Nat.Order
 public import Purelib.Polynomial.Laurent.BivariateInt
 public import Purelib.Topology.Knot.Braid.Artin
 public import Purelib.Topology.Knot.Braid.Basic
-import Purelib.Data.List.Append
 import Purelib.Tactic.QuotientFreeOmega
 
 /-!

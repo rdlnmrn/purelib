@@ -1303,16 +1303,11 @@ theorem MonicQuot.gen_is_root {R : Type*} [CommRing R] {m : Nat} (c : Fin (m + 1
 /-! ## Section 3: Universal monic splitting ring and Bézout distinct-root units -/
 
 set_option genInjectivity false in
-/-- Universal splitting ring over `[CommRing R]` for a monic degree-`n` polynomial `X^n + ∑ c_i X^i`. -/
-structure SplitWitness.{u} (R : Type u) [CommRing R] (n : Nat) (c : Fin n → R) where
-  /-- Extension commutative ring carrier. -/
-  Carrier : Type u
-  /-- `CommRing` structure on `Carrier`. -/
-  commRing : CommRing Carrier
+/-- Non-degeneracy, ring-homomorphism and monic splitting laws for a universal splitting witness. -/
+structure SplitWitnessLaws.{u} (R : Type u) [CommRing R] (n : Nat) (c : Fin n → R)
+    (Carrier : Type u) [CommRing Carrier] (hom : R → Carrier) (roots : Fin n → Carrier) : Prop where
   /-- Non-degeneracy `1 ≠ 0` in `Carrier`. -/
-  one_ne_zero : let := commRing; (1 : Carrier) ≠ 0
-  /-- Ring homomorphism `R → Carrier`. -/
-  hom : R → Carrier
+  one_ne_zero : (1 : Carrier) ≠ 0
   /-- `hom` preserves `0`. -/
   hom_zero : hom 0 = 0
   /-- `hom` preserves `1`. -/
@@ -1323,10 +1318,61 @@ structure SplitWitness.{u} (R : Type u) [CommRing R] (n : Nat) (c : Fin n → R)
   hom_neg : ∀ a, hom (-a) = -hom a
   /-- `hom` preserves `*`. -/
   hom_mul : ∀ a b, hom (a * b) = hom a * hom b
+  /-- Exact monic factorization: `hom (c i)` matches `newtonCoeff roots n _ i`. -/
+  splits : ∀ i : Fin n, hom (c i) = newtonCoeff roots n (Nat.le_refl n) i.val
+
+set_option genInjectivity false in
+/-- Universal splitting ring over `[CommRing R]` for a monic degree-`n` polynomial `X^n + ∑ c_i X^i`. -/
+structure SplitWitness.{u} (R : Type u) [CommRing R] (n : Nat) (c : Fin n → R) where
+  /-- Extension commutative ring carrier. -/
+  Carrier : Type u
+  /-- `CommRing` structure on `Carrier`. -/
+  commRing : CommRing Carrier
+  /-- Ring homomorphism `R → Carrier`. -/
+  hom : R → Carrier
   /-- The `n` universal roots in `Carrier`. -/
   roots : Fin n → Carrier
-  /-- Exact monic factorization: `hom (c i)` matches `newtonCoeff roots n _ i`. -/
-  splits : ∀ i : Fin n, hom (c i) = @newtonCoeff Carrier commRing n roots n (Nat.le_refl n) i.val
+  /-- Non-degeneracy, ring-homomorphism and monic splitting laws for the witness. -/
+  laws : @SplitWitnessLaws R _ n c Carrier commRing hom roots
+
+namespace SplitWitness
+
+/-- Non-degeneracy `1 ≠ 0` in `Carrier`. -/
+theorem one_ne_zero {R : Type*} [CommRing R] {n : Nat} {c : Fin n → R} (W : SplitWitness R n c) :
+    let := W.commRing; (1 : W.Carrier) ≠ 0 :=
+  let := W.commRing; W.laws.one_ne_zero
+
+/-- `hom` preserves `0`. -/
+theorem hom_zero {R : Type*} [CommRing R] {n : Nat} {c : Fin n → R} (W : SplitWitness R n c) :
+    let := W.commRing; W.hom 0 = 0 :=
+  let := W.commRing; W.laws.hom_zero
+
+/-- `hom` preserves `1`. -/
+theorem hom_one {R : Type*} [CommRing R] {n : Nat} {c : Fin n → R} (W : SplitWitness R n c) :
+    let := W.commRing; W.hom 1 = 1 :=
+  let := W.commRing; W.laws.hom_one
+
+/-- `hom` preserves `+`. -/
+theorem hom_add {R : Type*} [CommRing R] {n : Nat} {c : Fin n → R} (W : SplitWitness R n c) :
+    let := W.commRing; ∀ a b, W.hom (a + b) = W.hom a + W.hom b :=
+  let := W.commRing; W.laws.hom_add
+
+/-- `hom` preserves `-`. -/
+theorem hom_neg {R : Type*} [CommRing R] {n : Nat} {c : Fin n → R} (W : SplitWitness R n c) :
+    let := W.commRing; ∀ a, W.hom (-a) = -W.hom a :=
+  let := W.commRing; W.laws.hom_neg
+
+/-- `hom` preserves `*`. -/
+theorem hom_mul {R : Type*} [CommRing R] {n : Nat} {c : Fin n → R} (W : SplitWitness R n c) :
+    let := W.commRing; ∀ a b, W.hom (a * b) = W.hom a * W.hom b :=
+  let := W.commRing; W.laws.hom_mul
+
+/-- Exact monic factorization: `hom (c i)` matches `newtonCoeff roots n _ i`. -/
+theorem splits {R : Type*} [CommRing R] {n : Nat} {c : Fin n → R} (W : SplitWitness R n c) :
+    ∀ i : Fin n, W.hom (c i) = @newtonCoeff W.Carrier W.commRing n W.roots n (Nat.le_refl n) i.val :=
+  let := W.commRing; W.laws.splits
+
+end SplitWitness
 
 /-- Downward Horner helper for synthetic division of a monic polynomial. -/
 private def syntheticQuotDown {S : Type*} [CommRing S] {m : Nat} (c : Fin (m + 1) → S) (t : S) :
@@ -1546,15 +1592,16 @@ def buildUniversalSplit.{u} :
   | 0, R, instR, h1, _ =>
       { Carrier := R
         commRing := instR
-        one_ne_zero := h1
         hom := id
-        hom_zero := rfl
-        hom_one := rfl
-        hom_add := fun _ _ => rfl
-        hom_neg := fun _ => rfl
-        hom_mul := fun _ _ => rfl
         roots := fun i => Fin.elim0 i
-        splits := fun i => Fin.elim0 i }
+        laws :=
+          { one_ne_zero := h1
+            hom_zero := rfl
+            hom_one := rfl
+            hom_add := fun _ _ => rfl
+            hom_neg := fun _ => rfl
+            hom_mul := fun _ _ => rfl
+            splits := fun i => Fin.elim0 i } }
   | m + 1, R, _, h1, c =>
       let S := MonicQuot R m c
       let t : S := MonicQuot.gen (c := c)
@@ -1567,21 +1614,22 @@ def buildUniversalSplit.{u} :
         if hi : i.val < m then recW.roots ⟨i.val, hi⟩ else recW.hom t
       { Carrier := recW.Carrier
         commRing := recW.commRing
-        one_ne_zero := recW.one_ne_zero
         hom := fullHom
-        hom_zero := by change recW.hom (MonicQuot.ofBase (0 : R)) = 0; rw [MonicQuot.ofBase_zero, recW.hom_zero]
-        hom_one := by change recW.hom (MonicQuot.ofBase (1 : R)) = 1; rw [MonicQuot.ofBase_one, recW.hom_one]
-        hom_add := fun a b => by
-          change recW.hom (MonicQuot.ofBase (a + b)) = _
-          rw [MonicQuot.ofBase_add, recW.hom_add]
-        hom_neg := fun a => by
-          change recW.hom (MonicQuot.ofBase (-a)) = _
-          rw [MonicQuot.ofBase_neg, recW.hom_neg]
-        hom_mul := fun a b => by
-          change recW.hom (MonicQuot.ofBase (a * b)) = _
-          rw [MonicQuot.ofBase_mul, recW.hom_mul]
         roots := allRoots
-        splits := buildUniversalSplit_step_splits c recW }
+        laws :=
+          { one_ne_zero := recW.one_ne_zero
+            hom_zero := by change recW.hom (MonicQuot.ofBase (0 : R)) = 0; rw [MonicQuot.ofBase_zero, recW.hom_zero]
+            hom_one := by change recW.hom (MonicQuot.ofBase (1 : R)) = 1; rw [MonicQuot.ofBase_one, recW.hom_one]
+            hom_add := fun a b => by
+              change recW.hom (MonicQuot.ofBase (a + b)) = _
+              rw [MonicQuot.ofBase_add, recW.hom_add]
+            hom_neg := fun a => by
+              change recW.hom (MonicQuot.ofBase (-a)) = _
+              rw [MonicQuot.ofBase_neg, recW.hom_neg]
+            hom_mul := fun a b => by
+              change recW.hom (MonicQuot.ofBase (a * b)) = _
+              rw [MonicQuot.ofBase_mul, recW.hom_mul]
+            splits := buildUniversalSplit_step_splits c recW } }
 
 /-- **Bézout unit theorem**: if a monic polynomial `P(X) = ∏ (X - r_i)` over `[CommRing W]`
 satisfies `U(r_a) * P(r_a) + V(r_a) * P'(r_a) = 1` at `r_a` (with `P'(r_a) = ∏_{b ≠ a} (r_a - r_b)`),

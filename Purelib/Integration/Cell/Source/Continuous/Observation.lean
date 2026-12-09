@@ -1,4 +1,5 @@
 module
+import Purelib.Data.List.Append
 public import Purelib.Integration.Cell.Source.Continuous
 public import Purelib.Computation.Query.Boundary
 import Purelib.Data.List.Map

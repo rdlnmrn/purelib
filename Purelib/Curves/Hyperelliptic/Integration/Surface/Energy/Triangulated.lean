@@ -33,6 +33,9 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
 
 public import Purelib.Curves.Hyperelliptic.Integration.Surface.Energy.Boundary
+import Purelib.Geometry.Triangles.SignedArea
+
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -115,7 +118,6 @@ namespace Purelib.Curves.Hyperelliptic.Integration.Surface.Energy
 
 open Purelib.Data.Gaussian.Norm.Basic (normSq_eq_canonical)
 open Purelib.Riemann.Periods.PeriodMatrix (PeriodData sampledMatrix sampledMatrix_apply)
-
 
 set_option genInjectivity false in
 /-- One completely finite cut-surface energy sample. Faces and surface cells share an index, so every checked local
@@ -257,6 +259,49 @@ def toRawBoundaryReduction
 end TriangulatedRawEnergySample
 
 set_option genInjectivity false in
+/-- Boundary-matching, affine-vertex and cell-domination laws for an affine triangulated raw-energy sample. -/
+structure AffineTriangulatedRawEnergySampleLaws {genus cellCount : Nat}
+    {curve : Basic.HyperellipticCurve genus}
+    (data : PeriodData curve) (coefficients : PreparedEnergySurface.GaussianVector genus)
+    (sampleIndex : Nat)
+    (cells : Fin cellCount -> PreparedEnergySurface.SurfaceCell curve coefficients)
+    (vertexCount : Nat) (triangulation : Triangulation vertexCount cellCount)
+    (coordinate : Fin vertexCount -> Basic.Canonical)
+    (primitive : Fin vertexCount -> PrimitivePoint)
+    (faceCoefficient : Fin cellCount -> Basic.Canonical) : Prop where
+  /-- The original oriented boundary area is exactly the period-combination boundary area at this sample. -/
+  boundary_matches :
+    edgeListArea primitive triangulation.boundary =
+      Polygon.energyBoundaryArea
+        (periodCombination coefficients (sampledMatrix data.aMatrix sampleIndex))
+        (periodCombination coefficients (sampledMatrix data.bMatrix sampleIndex))
+  /-- The first primitive vertex equals this face coefficient applied to its original coordinate. -/
+  primitive_first : forall face : Fin cellCount,
+    primitive (triangulation.faces face).first =
+      AffineTriangle.affineEnergyPrimitive (faceCoefficient face)
+        (coordinate (triangulation.faces face).first)
+  /-- The second primitive vertex equals this face coefficient applied to its original coordinate. -/
+  primitive_second : forall face : Fin cellCount,
+    primitive (triangulation.faces face).second =
+      AffineTriangle.affineEnergyPrimitive (faceCoefficient face)
+        (coordinate (triangulation.faces face).second)
+  /-- The third primitive vertex equals this face coefficient applied to its original coordinate. -/
+  primitive_third : forall face : Fin cellCount,
+    primitive (triangulation.faces face).third =
+      AffineTriangle.affineEnergyPrimitive (faceCoefficient face)
+        (coordinate (triangulation.faces face).third)
+  /-- Each original cell area is bounded by its assigned oriented coordinate triangle area. -/
+  cell_area_le_triangle : forall face : Fin cellCount,
+    Content.boxContent (cells face).box <=
+      coordinateTriangleArea
+        (coordinate (triangulation.faces face).first)
+        (coordinate (triangulation.faces face).second)
+        (coordinate (triangulation.faces face).third)
+  /-- Each original cell density floor is bounded by its assigned affine coefficient squared norm. -/
+  cell_density_le_coefficient : forall face : Fin cellCount,
+    (cells face).densityLower <= Norm.Basic.normSq (faceCoefficient face)
+
+set_option genInjectivity false in
 /-- A stronger local-analytic presentation of a triangulated raw-energy sample. Each face carries an affine coefficient
 and rational coordinate triangle. Its three global primitive values are checked against that one affine primitive, while
 the triangle's coordinate area and coefficient norm dominate the assigned surface cell. The face-energy inequality is
@@ -267,54 +312,95 @@ structure AffineTriangulatedRawEnergySample {genus
     (data : PeriodData curve) (coefficients : PreparedEnergySurface.GaussianVector genus)
     (sampleIndex : Nat)
     (cells : Fin cellCount -> PreparedEnergySurface.SurfaceCell curve coefficients) where
-  /-- The retained finite number of triangulation vertices. -/ vertexCount : Nat
-  /-- The original finite oriented triangle incidence with its exact boundary cancellation. -/ triangulation :
-    Triangulation vertexCount cellCount
-  /-- The retained Gaussian rational coordinate of each original triangulation vertex. -/ coordinate : Fin vertexCount
-    -> Basic.Canonical
-  /-- The retained primitive pair at each original triangulation vertex. -/ primitive : Fin vertexCount ->
-    PrimitivePoint
-  /-- The original oriented boundary area is exactly the period-combination boundary area at this sample. -/
-    boundary_matches :
-    edgeListArea primitive
-        triangulation.boundary =
-      Polygon.energyBoundaryArea
-        (periodCombination coefficients
-          (sampledMatrix data.aMatrix sampleIndex))
-        (periodCombination coefficients
-          (sampledMatrix data.bMatrix sampleIndex))
-  /-- The retained constant Gaussian differential coefficient for each original face. -/ faceCoefficient : Fin cellCount
-    -> Basic.Canonical
-  /-- The first primitive vertex equals this face coefficient applied to its original coordinate. -/ primitive_first :
-    forall face : Fin cellCount,
-    primitive (triangulation.faces face).first =
-      AffineTriangle.affineEnergyPrimitive (faceCoefficient face)
-        (coordinate (triangulation.faces face).first)
-  /-- The second primitive vertex equals this face coefficient applied to its original coordinate. -/ primitive_second :
-    forall face : Fin cellCount,
-    primitive (triangulation.faces face).second =
-      AffineTriangle.affineEnergyPrimitive (faceCoefficient face)
-        (coordinate (triangulation.faces face).second)
-  /-- The third primitive vertex equals this face coefficient applied to its original coordinate. -/ primitive_third :
-    forall face : Fin cellCount,
-    primitive (triangulation.faces face).third =
-      AffineTriangle.affineEnergyPrimitive (faceCoefficient face)
-        (coordinate (triangulation.faces face).third)
-  /-- Each original cell area is bounded by its assigned oriented coordinate triangle area. -/ cell_area_le_triangle :
-    forall face : Fin cellCount,
-    Content.boxContent (cells face).box <=
-      AffineTriangle.coordinateTriangleArea
-        (coordinate (triangulation.faces face).first)
-        (coordinate (triangulation.faces face).second)
-        (coordinate (triangulation.faces face).third)
-  /-- Each original cell density floor is bounded by its assigned affine coefficient squared norm. -/
-    cell_density_le_coefficient : forall face : Fin cellCount,
-    (cells face).densityLower <=
-      Norm.Basic.normSq (faceCoefficient face)
+  /-- The retained finite number of triangulation vertices. -/
+  vertexCount : Nat
+  /-- The original finite oriented triangle incidence with its exact boundary cancellation. -/
+  triangulation : Triangulation vertexCount cellCount
+  /-- The retained Gaussian rational coordinate of each original triangulation vertex. -/
+  coordinate : Fin vertexCount -> Basic.Canonical
+  /-- The retained primitive pair at each original triangulation vertex. -/
+  primitive : Fin vertexCount -> PrimitivePoint
+  /-- The retained constant Gaussian differential coefficient for each original face. -/
+  faceCoefficient : Fin cellCount -> Basic.Canonical
+  /-- Boundary-matching, affine-vertex and cell-domination laws for the affine triangulated sample. -/
+  laws : AffineTriangulatedRawEnergySampleLaws data coefficients sampleIndex cells vertexCount
+    triangulation coordinate primitive faceCoefficient
 
 constructive_injectivity AffineTriangulatedRawEnergySample
 
 namespace AffineTriangulatedRawEnergySample
+
+/-- The original oriented boundary area is exactly the period-combination boundary area at this sample. -/
+theorem boundary_matches {genus cellCount : Nat} {curve : Basic.HyperellipticCurve genus}
+    {data : PeriodData curve} {coefficients : PreparedEnergySurface.GaussianVector genus}
+    {sampleIndex : Nat}
+    {cells : Fin cellCount -> PreparedEnergySurface.SurfaceCell curve coefficients}
+    (sample : AffineTriangulatedRawEnergySample data coefficients sampleIndex cells) :
+    edgeListArea sample.primitive sample.triangulation.boundary =
+      Polygon.energyBoundaryArea
+        (periodCombination coefficients (sampledMatrix data.aMatrix sampleIndex))
+        (periodCombination coefficients (sampledMatrix data.bMatrix sampleIndex)) :=
+  sample.laws.boundary_matches
+
+/-- The first primitive vertex equals this face coefficient applied to its original coordinate. -/
+theorem primitive_first {genus cellCount : Nat} {curve : Basic.HyperellipticCurve genus}
+    {data : PeriodData curve} {coefficients : PreparedEnergySurface.GaussianVector genus}
+    {sampleIndex : Nat}
+    {cells : Fin cellCount -> PreparedEnergySurface.SurfaceCell curve coefficients}
+    (sample : AffineTriangulatedRawEnergySample data coefficients sampleIndex cells) :
+    forall face : Fin cellCount,
+      sample.primitive (sample.triangulation.faces face).first =
+        AffineTriangle.affineEnergyPrimitive (sample.faceCoefficient face)
+          (sample.coordinate (sample.triangulation.faces face).first) :=
+  sample.laws.primitive_first
+
+/-- The second primitive vertex equals this face coefficient applied to its original coordinate. -/
+theorem primitive_second {genus cellCount : Nat} {curve : Basic.HyperellipticCurve genus}
+    {data : PeriodData curve} {coefficients : PreparedEnergySurface.GaussianVector genus}
+    {sampleIndex : Nat}
+    {cells : Fin cellCount -> PreparedEnergySurface.SurfaceCell curve coefficients}
+    (sample : AffineTriangulatedRawEnergySample data coefficients sampleIndex cells) :
+    forall face : Fin cellCount,
+      sample.primitive (sample.triangulation.faces face).second =
+        AffineTriangle.affineEnergyPrimitive (sample.faceCoefficient face)
+          (sample.coordinate (sample.triangulation.faces face).second) :=
+  sample.laws.primitive_second
+
+/-- The third primitive vertex equals this face coefficient applied to its original coordinate. -/
+theorem primitive_third {genus cellCount : Nat} {curve : Basic.HyperellipticCurve genus}
+    {data : PeriodData curve} {coefficients : PreparedEnergySurface.GaussianVector genus}
+    {sampleIndex : Nat}
+    {cells : Fin cellCount -> PreparedEnergySurface.SurfaceCell curve coefficients}
+    (sample : AffineTriangulatedRawEnergySample data coefficients sampleIndex cells) :
+    forall face : Fin cellCount,
+      sample.primitive (sample.triangulation.faces face).third =
+        AffineTriangle.affineEnergyPrimitive (sample.faceCoefficient face)
+          (sample.coordinate (sample.triangulation.faces face).third) :=
+  sample.laws.primitive_third
+
+/-- Each original cell area is bounded by its assigned oriented coordinate triangle area. -/
+theorem cell_area_le_triangle {genus cellCount : Nat} {curve : Basic.HyperellipticCurve genus}
+    {data : PeriodData curve} {coefficients : PreparedEnergySurface.GaussianVector genus}
+    {sampleIndex : Nat}
+    {cells : Fin cellCount -> PreparedEnergySurface.SurfaceCell curve coefficients}
+    (sample : AffineTriangulatedRawEnergySample data coefficients sampleIndex cells) :
+    forall face : Fin cellCount,
+      Content.boxContent (cells face).box <=
+        coordinateTriangleArea
+          (sample.coordinate (sample.triangulation.faces face).first)
+          (sample.coordinate (sample.triangulation.faces face).second)
+          (sample.coordinate (sample.triangulation.faces face).third) :=
+  sample.laws.cell_area_le_triangle
+
+/-- Each original cell density floor is bounded by its assigned affine coefficient squared norm. -/
+theorem cell_density_le_coefficient {genus cellCount : Nat} {curve : Basic.HyperellipticCurve genus}
+    {data : PeriodData curve} {coefficients : PreparedEnergySurface.GaussianVector genus}
+    {sampleIndex : Nat}
+    {cells : Fin cellCount -> PreparedEnergySurface.SurfaceCell curve coefficients}
+    (sample : AffineTriangulatedRawEnergySample data coefficients sampleIndex cells) :
+    forall face : Fin cellCount,
+      (cells face).densityLower <= Norm.Basic.normSq (sample.faceCoefficient face) :=
+  sample.laws.cell_density_le_coefficient
 
 /-- Exact affine local algebra derives, rather than assumes, the energy lower bound on every oriented face. -/
 theorem
@@ -337,7 +423,7 @@ theorem
   let third := sample.coordinate triangle.third
   let coefficient := sample.faceCoefficient face
   have areaNonnegative :
-      0 <= AffineTriangle.coordinateTriangleArea first second third :=
+      0 <= coordinateTriangleArea first second third :=
     (Content.boxContent_nonneg (cells face).box).trans
       (sample.cell_area_le_triangle face)
   calc
@@ -345,7 +431,7 @@ theorem
         ((cells face).toEnergyCell) =
         Content.boxContent (cells face).box *
           (cells face).densityLower := rfl
-    _ <= AffineTriangle.coordinateTriangleArea first second third *
+    _ <= coordinateTriangleArea first second third *
           Norm.Basic.normSq coefficient :=
       Arithmetic.mul_le_mul_direct
         (sample.cell_area_le_triangle face)
@@ -446,7 +532,7 @@ structure
   cell_energy_add_error_le_affine : forall face : Fin cellCount,
     Cell.contribution ((cells face).toEnergyCell) +
         (faceError face).totalBudget <=
-      AffineTriangle.coordinateTriangleArea
+      coordinateTriangleArea
           (coordinate (triangulation.faces face).first)
           (coordinate (triangulation.faces face).second)
           (coordinate (triangulation.faces face).third) *
@@ -492,10 +578,10 @@ theorem
         (contribution + error.totalBudget) + -error.totalBudget := by
       unfold contribution
       ring1
-    _ <= AffineTriangle.coordinateTriangleArea first second third *
+    _ <= coordinateTriangleArea first second third *
           Norm.Basic.normSq coefficient +
             -error.totalBudget := shifted
-    _ = AffineTriangle.coordinateTriangleArea first second third *
+    _ = coordinateTriangleArea first second third *
           Norm.Basic.normSq coefficient -
             error.totalBudget := by ring1
     _ <= AffineTriangle.primitiveTriangleEnergy

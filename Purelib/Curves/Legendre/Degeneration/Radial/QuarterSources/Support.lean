@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Realization.Sources
-public import Purelib.Curves.Legendre.Degeneration.Radial.ObservationSources.Support
-public import Purelib.Curves.Legendre.Degeneration.Radial.DifferentialSources.Support
+import Purelib.Curves.Legendre.Degeneration.Radial.ObservationSources.Support
+import Purelib.Curves.Legendre.Degeneration.Radial.DifferentialSources.Support
 
 /-! # Intrinsic support for both actual original and finer quarter realizations -/
 

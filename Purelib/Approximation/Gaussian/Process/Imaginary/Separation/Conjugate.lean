@@ -5,7 +5,7 @@ public import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 public import Purelib.Approximation.Gaussian.Equivalence.Observation
 public import Purelib.Approximation.Gaussian.Name.Coherent.Conjugation
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
-import Purelib.Data.Rat.Bounds.AccuracyRadius
+public import Purelib.Data.Rat.Bounds.AccuracyRadius
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring

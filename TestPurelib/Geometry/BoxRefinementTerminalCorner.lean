@@ -3,6 +3,7 @@ module
 import Purelib.Geometry.Triangles.BoxRefinement.CornerClosure
 import Purelib.Geometry.Triangles.BoxRefinement.RecoveryIncidence.BankSequence
 meta import Purelib.Geometry.Triangles.BoxRefinement.RecoveryIncidence.BankSequence
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! Ordinary-import side locations on the original faces of a terminal bank sequence. -/
 
@@ -15,7 +16,7 @@ open Purelib.Geometry.Rational.Box.Gaussian
 open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.Crossing.Chain (point)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-- An arbitrary retained terminal sequence supplies the actual indexed face at the side point. -/
 example {lines : List (Canonical × Canonical)} {triangle : CoordinateTriangle}

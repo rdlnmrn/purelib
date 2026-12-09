@@ -36,7 +36,6 @@ public import Purelib.Riemann.RootContinuation.PreparedNewtonPrimitiveTotals
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Riemann.RootContinuation.PreparedNewtonPrimitiveAreaReadback
-import Purelib.Riemann.Periods.CenteredBilinearPath
 import Purelib.Riemann.Integration.PreparedPairedModelAccuracy
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
@@ -44,13 +43,11 @@ import Purelib.Riemann.RootContinuation.PreparedNewtonPairedParent
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Rat.Fraction.Order.Basic
-import Purelib.Riemann.RootContinuation.PreparedNewtonPairedVertices
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.RootContinuation.PreparedNewtonPairedPrimitives
 import Purelib.Riemann.Integration.PreparedModelAccuracy
 import Mathlib.Order.Basic
@@ -92,8 +89,8 @@ open Purelib.Riemann.RootContinuation in
 @[expose] def prependEndpointPairs {parent : CenteredEdge curve differential}
     (head : RequestedPrimitiveParent request parent other count areaTarget)
     (tail : List (PrimitivePoint × PrimitivePoint)) : List (PrimitivePoint × PrimitivePoint) :=
-  (⟨head.2.2.1.2.2.increment, head.2.2.2.val.2.2.increment⟩,
-    PairedIncrementArea.total (PreparedNewtonPairedIncrements.PairedBoundaryParent.increments head.1)) :: tail
+  (⟨head.first.comparison.increment, head.second.comparison.increment⟩,
+    PairedIncrementArea.total (PreparedNewtonPairedIncrements.PairedBoundaryParent.increments head.paired)) :: tail
 
 /-- Read the original primitive/numerical endpoint pairs in retained parent order. -/
 @[expose] def endpointPairs : {parents : List (CenteredEdge curve differential)} →
@@ -237,7 +234,7 @@ theorem firstBound_le {parents : List (CenteredEdge curve differential)}
     prepared.primitives.firstBound ≤ areaTarget := by
   induction prepared with
   | nil => exact nonnegative
-  | cons head charge tail ih => exact Basic.max_le head.2.2.2.property.2.1 ih
+  | cons head charge tail ih => exact Basic.max_le head.first_bound_le ih
 
 /-- The left projection of original primitive totals is exactly the retained first reading list. -/
 theorem primitiveTotals_left {parents : List (CenteredEdge curve differential)}
@@ -253,7 +250,7 @@ theorem secondBound_le {parents : List (CenteredEdge curve differential)}
     prepared.primitives.secondBound ≤ areaTarget := by
   induction prepared with
   | nil => exact nonnegative
-  | cons head charge tail ih => exact Basic.max_le head.2.2.2.property.2.2 ih
+  | cons head charge tail ih => exact Basic.max_le head.second_bound_le ih
 
 /-- The right projection of original primitive totals is exactly the retained second reading list. -/
 theorem primitiveTotals_right {parents : List (CenteredEdge curve differential)}

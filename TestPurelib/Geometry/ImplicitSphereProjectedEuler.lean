@@ -189,18 +189,22 @@ public def checkIndependent (first : SectionInput.Prepared input equation) {prop
   let request := Request.ofPositive 1 (by decide +kernel)
   let firstObserved := first.readCurvatureParallel firstReading.mesh 0 1 quarter
   let lastObserved := last.readCurvatureParallel lastReading.mesh 0 1 quarter
-  let curvature := Overlay.checkCurvature (images := images) (admitted := admitted) (candidate := candidate)
-    (incidence := incidence) firstCover.covers lastCover.covers firstCover.covered lastCover.covered
-    firstObserved lastObserved request
+  let firstBank := TargetBank.inspectRadialMasses firstCover.covers firstCover.covered firstObserved
+  let .valid firstPaid := firstBank.verify
+    | throw (IO.userError "The first sphere radial mass bank did not conserve all native cells.")
+  let lastBank := TargetBank.inspectRadialMasses lastCover.covers lastCover.covered lastObserved
+  let .valid lastPaid := lastBank.verify
+    | throw (IO.userError "The second sphere radial mass bank did not conserve all native cells.")
+  let curvature := Overlay.checkCurvatureWithBanks (images := images) (admitted := admitted)
+    (candidate := candidate) (incidence := incidence) firstBank firstPaid lastBank lastPaid request
   let some paid := Overlay.CurvaturePayment.paidBound (images := images) (admitted := admitted)
       (candidate := candidate) (incidence := incidence) curvature
     | throw (IO.userError "The original sphere meshes did not pay the observed whole-curvature comparison.")
   unless paid.val.val < 1 do
     throw (IO.userError "The common sphere's original signed contributions exceeded the one-turn allowance.")
   println "The original sphere meshes pay the whole-curvature request through their common triangle charges."
-  let geometric := Overlay.checkCurvature (images := images) (admitted := admitted) (candidate := candidate)
-    (incidence := incidence) firstCover.covers lastCover.covers firstCover.covered lastCover.covered
-    firstObserved lastObserved request .geometric
+  let geometric := Overlay.checkCurvatureWithBanks (images := images) (admitted := admitted)
+    (candidate := candidate) (incidence := incidence) firstBank firstPaid lastBank lastPaid request .geometric
   let some paidGeometric := Overlay.CurvaturePayment.paidBound (images := images) (admitted := admitted)
       (candidate := candidate) (incidence := incidence) geometric
     | throw (IO.userError "The common sphere did not pay the original unit squared-error request geometrically.")

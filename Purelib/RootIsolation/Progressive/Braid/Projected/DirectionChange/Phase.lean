@@ -1,7 +1,7 @@
 module
 
 public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange
-public import Purelib.Geometry.Rational.Box.Rotation.Algebraic
+public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.AlgebraicReading
 public import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Geometric.Inverse
 import Purelib.Data.Gaussian.Field

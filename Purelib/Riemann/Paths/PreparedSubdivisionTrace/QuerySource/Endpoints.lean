@@ -99,7 +99,7 @@ bounds. Its endpoints are the two stored suffixes, so the actual reset
 Owner is not replaced by the transported moving Owner.
 -/
 def retentionEquivalent : NamedEquivalent (ownerName view.moving.owner) (ownerName view.tail.owner) :=
-  view.moving.path.stationaryHeadEquivalent view.tail view.2.2.property
+  view.moving.path.stationaryHeadEquivalent view.tail view.tail_drop
     (view.tail_point.trans view.moving_point.symm)
 
 /-- Compare the same upper Query with the literal post-retention Owner through the same stored reset link. -/

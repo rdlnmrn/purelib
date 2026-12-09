@@ -4,7 +4,7 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.SurfaceTriangle.Image
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.SurfaceTriangle.CurvatureArea
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.SurfaceTriangle.Intrinsic
 
-public import Purelib.Examples.RationalFunctions.MappedBoxSewing.CoframeTriangle.RawRadialCanonicalAdoption
+import Purelib.Examples.RationalFunctions.MappedBoxSewing.CoframeTriangle.RawRadialCanonicalAdoption
 
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.CoframeTriangle.AngularPhysical
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.CoframeTriangle.AngularPhysicalComparison
@@ -22,7 +22,6 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.PhysicalSources.Core
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.PhysicalSources.Side
 
 import Purelib.Approximation.Gaussian.Coherent.Additive
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint.Observation
 import Purelib.Data.Rat.Interval.Basic
@@ -34,12 +33,9 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Data.Vector.Basic
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
-import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Polynomial.Multivariate.Sparse
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
-import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 import Purelib.Algebra.Quadratic.Pair.Basic

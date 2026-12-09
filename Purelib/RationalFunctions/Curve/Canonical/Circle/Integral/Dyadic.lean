@@ -25,6 +25,7 @@ import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Polynomial.Ascending.Gaussian.Antiderivative.Taylor
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation
+import Purelib.Integration.Polynomial.Gaussian.Path.Concatenation
 
 /-!
 # Paid dyadic integration of retained circle primitives

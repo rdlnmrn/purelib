@@ -7,7 +7,7 @@ public import Purelib.Integration.Cell.Source.Comparison.Split
 public import Purelib.Integration.Partition.Unit.Presentation
 import Purelib.Integration.Partition.Unit.Check
 public import Purelib.Data.Rat.AccuracyRequest.Presentation
-import Purelib.Data.List.Map
+public import Purelib.Data.List.Map
 
 namespace Purelib.Approximation.Rational.Pi.Source.Presentation
 
@@ -1329,24 +1329,30 @@ public theorem eq_of_code_eq {left right : SourceFrontier value}
     (congrArg Code.rightIndex equal)
   have tagEqual : first.tag = second.tag := congrArg Code.tag equal
   cases first with
-  | mk firstEntry firstValid firstTag firstInside firstLeft firstRight firstLeftReading firstRightReading
-      firstLeftEq firstRightEq firstLeftInside firstRightInside =>
+  | mk firstEntry firstValid firstTag firstInside firstLeft firstRight =>
     cases second with
-    | mk secondEntry secondValid secondTag secondInside secondLeft secondRight secondLeftReading secondRightReading
-        secondLeftEq secondRightEq secondLeftInside secondRightInside =>
+    | mk secondEntry secondValid secondTag secondInside secondLeft secondRight =>
       cases entryEqual
       cases tagEqual
-      have leftCell : firstLeft = secondLeft := Subtype.ext
-        (Option.some.inj (firstLeft.property.1.symm.trans secondLeft.property.1))
-      have rightCell : firstRight = secondRight := Subtype.ext
-        (Option.some.inj (firstRight.property.1.symm.trans secondRight.property.1))
-      cases leftCell
-      cases rightCell
-      cases firstLeftEq
-      cases secondLeftEq
-      cases firstRightEq
-      cases secondRightEq
-      rfl
+      cases firstLeft with
+      | mk firstLeftCell firstLeftReading firstLeftEq firstLeftInside =>
+        cases secondLeft with
+        | mk secondLeftCell secondLeftReading secondLeftEq secondLeftInside =>
+          cases firstRight with
+          | mk firstRightCell firstRightReading firstRightEq firstRightInside =>
+            cases secondRight with
+            | mk secondRightCell secondRightReading secondRightEq secondRightInside =>
+              have leftCell : firstLeftCell = secondLeftCell := Subtype.ext
+                (Option.some.inj (firstLeftCell.property.1.symm.trans secondLeftCell.property.1))
+              have rightCell : firstRightCell = secondRightCell := Subtype.ext
+                (Option.some.inj (firstRightCell.property.1.symm.trans secondRightCell.property.1))
+              cases leftCell
+              cases rightCell
+              cases firstLeftEq
+              cases secondLeftEq
+              cases firstRightEq
+              cases secondRightEq
+              rfl
 
 /-- Decide exact common-reading identity by its finite original child, parents and tag. -/
 @[expose] public def compare {left right : SourceFrontier value}
@@ -1355,17 +1361,43 @@ public theorem eq_of_code_eq {left right : SourceFrontier value}
   else .isFalse (fun same => equal (congrArg code same))
 
 set_option genInjectivity false in
+/-- Proposed parent occurrence, interval and supplied reading for one side of a common reading. -/
+public structure SideInput where
+  /-- The original parent occurrence. -/ index : Nat
+  /-- The proposed parent interval at that occurrence. -/ parent : Partition.Interval
+  /-- The supplied reading. -/ reading : Fraction.Rational
+deriving DecidableEq
+
+set_option genInjectivity false in
 /-- Proposed common-child data and both supplied original-source readings. -/
 public structure Input where
   /-- The proposed positive unit child interval. -/ child : Partition.Interval
-  /-- The original left parent occurrence. -/ leftIndex : Nat
-  /-- The proposed left parent interval at that occurrence. -/ leftParent : Partition.Interval
-  /-- The original right parent occurrence. -/ rightIndex : Nat
-  /-- The proposed right parent interval at that occurrence. -/ rightParent : Partition.Interval
   /-- The common tag retained for both readings. -/ tag : Fraction.Rational
-  /-- The supplied left reading. -/ leftReading : Fraction.Rational
-  /-- The supplied right reading. -/ rightReading : Fraction.Rational
+  /-- The proposed left parent occurrence, interval and reading. -/ left : SideInput
+  /-- The proposed right parent occurrence, interval and reading. -/ right : SideInput
 deriving DecidableEq
+
+namespace Input
+
+/-- The original left parent occurrence. -/
+public abbrev leftIndex (input : Input) : Nat := input.left.index
+
+/-- The proposed left parent interval at that occurrence. -/
+public abbrev leftParent (input : Input) : Partition.Interval := input.left.parent
+
+/-- The supplied left reading. -/
+public abbrev leftReading (input : Input) : Fraction.Rational := input.left.reading
+
+/-- The original right parent occurrence. -/
+public abbrev rightIndex (input : Input) : Nat := input.right.index
+
+/-- The proposed right parent interval at that occurrence. -/
+public abbrev rightParent (input : Input) : Partition.Interval := input.right.parent
+
+/-- The supplied right reading. -/
+public abbrev rightReading (input : Input) : Fraction.Rational := input.right.reading
+
+end Input
 
 /-- A supplied reading matches the actual cell selected at the original occurrence. -/
 @[expose] public def CellValid (frontier : SourceFrontier value) (index : Nat)
@@ -1382,24 +1414,79 @@ deriving DecidableEq
   split <;> infer_instance
 
 set_option genInjectivity false in
+/-- Finite index, parent interval, containment and cell-reading checks for one side of a common reading. -/
+public structure SideValid (frontier : SourceFrontier value) (child : Partition.Interval)
+    (index : Nat) (parent : Partition.Interval) (tag reading : Fraction.Rational) : Prop where
+  /-- The parent occurrence is in range. -/
+  indexValid : index < frontier.partition.intervals.length
+  /-- The occurrence contains the supplied original parent. -/
+  parentValid : Purelib.Data.List.getElem? frontier.partition.intervals index = some parent
+  /-- The parent contains the entire child. -/
+  contains : parent.start ≤ child.start ∧ child.finish ≤ parent.finish
+  /-- The original cell and supplied reading match. -/
+  cell : CellValid frontier index parent tag reading
+
+set_option genInjectivity false in
 /-- The finite checks required to reconstruct an original common reading. -/
 public structure Valid (left right : SourceFrontier value) (input : Input) : Prop where
-  /-- The child is a positive unit interval. -/ child : input.child.Valid
-  /-- The left occurrence is in range. -/ leftIndex : input.leftIndex < left.partition.intervals.length
-  /-- The left occurrence contains the supplied original parent. -/
-  leftParent : Purelib.Data.List.getElem? left.partition.intervals input.leftIndex = some input.leftParent
-  /-- The left parent contains the entire child. -/
-  leftContains : input.leftParent.start ≤ input.child.start ∧ input.child.finish ≤ input.leftParent.finish
-  /-- The right occurrence is in range. -/ rightIndex : input.rightIndex < right.partition.intervals.length
-  /-- The right occurrence contains the supplied original parent. -/
-  rightParent : Purelib.Data.List.getElem? right.partition.intervals input.rightIndex = some input.rightParent
-  /-- The right parent contains the entire child. -/
-  rightContains : input.rightParent.start ≤ input.child.start ∧ input.child.finish ≤ input.rightParent.finish
-  /-- The common tag lies in the child. -/ tag : input.child.start ≤ input.tag ∧ input.tag ≤ input.child.finish
-  /-- The left original cell and supplied reading match. -/
-  leftCell : CellValid left input.leftIndex input.leftParent input.tag input.leftReading
-  /-- The right original cell and supplied reading match. -/
-  rightCell : CellValid right input.rightIndex input.rightParent input.tag input.rightReading
+  /-- The child is a positive unit interval. -/
+  child : input.child.Valid
+  /-- The common tag lies in the child. -/
+  tag : input.child.start ≤ input.tag ∧ input.tag ≤ input.child.finish
+  /-- The left parent occurrence, containment and cell reading match. -/
+  leftSide : SideValid left input.child input.leftIndex input.leftParent input.tag input.leftReading
+  /-- The right parent occurrence, containment and cell reading match. -/
+  rightSide : SideValid right input.child input.rightIndex input.rightParent input.tag input.rightReading
+
+namespace Valid
+
+/-- The left occurrence is in range. -/
+public theorem leftIndex {left right : SourceFrontier value} {input : Input}
+    (valid : Valid left right input) : input.leftIndex < left.partition.intervals.length :=
+  valid.leftSide.indexValid
+
+/-- The left occurrence contains the supplied original parent. -/
+public theorem leftParent {left right : SourceFrontier value} {input : Input}
+    (valid : Valid left right input) :
+    Purelib.Data.List.getElem? left.partition.intervals input.leftIndex = some input.leftParent :=
+  valid.leftSide.parentValid
+
+/-- The left parent contains the entire child. -/
+public theorem leftContains {left right : SourceFrontier value} {input : Input}
+    (valid : Valid left right input) :
+    input.leftParent.start ≤ input.child.start ∧ input.child.finish ≤ input.leftParent.finish :=
+  valid.leftSide.contains
+
+/-- The right occurrence is in range. -/
+public theorem rightIndex {left right : SourceFrontier value} {input : Input}
+    (valid : Valid left right input) : input.rightIndex < right.partition.intervals.length :=
+  valid.rightSide.indexValid
+
+/-- The right occurrence contains the supplied original parent. -/
+public theorem rightParent {left right : SourceFrontier value} {input : Input}
+    (valid : Valid left right input) :
+    Purelib.Data.List.getElem? right.partition.intervals input.rightIndex = some input.rightParent :=
+  valid.rightSide.parentValid
+
+/-- The right parent contains the entire child. -/
+public theorem rightContains {left right : SourceFrontier value} {input : Input}
+    (valid : Valid left right input) :
+    input.rightParent.start ≤ input.child.start ∧ input.child.finish ≤ input.rightParent.finish :=
+  valid.rightSide.contains
+
+/-- The left original cell and supplied reading match. -/
+public theorem leftCell {left right : SourceFrontier value} {input : Input}
+    (valid : Valid left right input) :
+    CellValid left input.leftIndex input.leftParent input.tag input.leftReading :=
+  valid.leftSide.cell
+
+/-- The right original cell and supplied reading match. -/
+public theorem rightCell {left right : SourceFrontier value} {input : Input}
+    (valid : Valid left right input) :
+    CellValid right input.rightIndex input.rightParent input.tag input.rightReading :=
+  valid.rightSide.cell
+
+end Valid
 
 set_option genInjectivity false in
 /-- A finite common-reading check identifies and proves its first failed condition. -/
@@ -1451,8 +1538,11 @@ public def Check.compare {left right : SourceFrontier value} {input : Input}
                 if tag : input.child.start ≤ input.tag ∧ input.tag ≤ input.child.finish then
                   if leftCell : CellValid left input.leftIndex input.leftParent input.tag input.leftReading then
                     if rightCell : CellValid right input.rightIndex input.rightParent input.tag input.rightReading then
-                      .valid ⟨child, leftIndex, leftParent, leftContains, rightIndex, rightParent, rightContains,
-                        tag, leftCell, rightCell⟩
+                      .valid
+                        { child := child
+                          tag := tag
+                          leftSide := ⟨leftIndex, leftParent, leftContains, leftCell⟩
+                          rightSide := ⟨rightIndex, rightParent, rightContains, rightCell⟩ }
                     else .rightCell rightCell
                   else .leftCell leftCell
                 else .invalidTag tag
@@ -1517,19 +1607,24 @@ public abbrev Display (left right : SourceFrontier value) := {input : Input // V
 /-- Project all finite data and supplied readings from the original common reading. -/
 @[expose] public def input {left right : SourceFrontier value}
     (reading : SourceFrontier.CommonReading left right) : Input :=
-  ⟨reading.entry.child, reading.entry.leftOwner.index, reading.entry.leftOwner.parent,
-    reading.entry.rightOwner.index, reading.entry.rightOwner.parent, reading.tag, reading.leftReading,
-    reading.rightReading⟩
+  ⟨reading.entry.child, reading.tag,
+    ⟨reading.entry.leftOwner.index, reading.entry.leftOwner.parent, reading.leftReading⟩,
+    ⟨reading.entry.rightOwner.index, reading.entry.rightOwner.parent, reading.rightReading⟩⟩
 
 /-- An original common reading satisfies every finite check on its projected input. -/
 public theorem valid_input {left right : SourceFrontier value} (reading : SourceFrontier.CommonReading left right) :
     Valid left right (input reading) := by
-  refine ⟨reading.valid, ?_, reading.entry.leftOwner.at_index,
-    ⟨reading.entry.leftOwner.start_le, reading.entry.leftOwner.finish_le⟩, ?_,
-    reading.entry.rightOwner.at_index, ⟨reading.entry.rightOwner.start_le, reading.entry.rightOwner.finish_le⟩,
-    reading.tag_inside, ?_, ?_⟩
-  · exact Purelib.Data.List.index_lt_length_of_getElem? _ _ _ reading.entry.leftOwner.at_index
-  · exact Purelib.Data.List.index_lt_length_of_getElem? _ _ _ reading.entry.rightOwner.at_index
+  refine
+    { child := reading.valid
+      tag := reading.tag_inside
+      leftSide :=
+        ⟨Purelib.Data.List.index_lt_length_of_getElem? _ _ _ reading.entry.leftOwner.at_index,
+          reading.entry.leftOwner.at_index,
+          ⟨reading.entry.leftOwner.start_le, reading.entry.leftOwner.finish_le⟩, ?_⟩
+      rightSide :=
+        ⟨Purelib.Data.List.index_lt_length_of_getElem? _ _ _ reading.entry.rightOwner.at_index,
+          reading.entry.rightOwner.at_index,
+          ⟨reading.entry.rightOwner.start_le, reading.entry.rightOwner.finish_le⟩, ?_⟩ }
   · change CellValid left reading.entry.leftOwner.index reading.entry.leftOwner.parent reading.tag reading.leftReading
     unfold CellValid
     rw [reading.leftCell.property.1]
@@ -1555,7 +1650,12 @@ public theorem quote_read {left right : SourceFrontier value} (display : Display
     quote (read display) = display := by
   apply Subtype.ext
   cases display with
-  | mk input valid => cases input; rfl
+  | mk input valid =>
+      cases input with
+      | mk child tag left right =>
+          cases left
+          cases right
+          rfl
 
 /-- Presentations agree exactly when their supplied finite fields agree. -/
 @[expose] public def Same {left right : SourceFrontier value} (first second : Display left right) : Prop :=

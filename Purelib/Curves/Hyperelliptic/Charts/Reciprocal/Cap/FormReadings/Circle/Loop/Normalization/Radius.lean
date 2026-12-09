@@ -39,7 +39,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus}
   {jet : InfinityCoefficients.Jet curve} {origin : Owners.Point cap 0}
   {differential : OddPowerDifferential curve.polynomial} {data : Polynomials differential}
   {base : Canonical} {nonzero : base ≠ 0}
-  {retained : jet.Principal data.1.val differential.scale}
+  {retained : jet.Principal data.padded.val differential.scale}
 
 /-- The quotient sensitivity computed from the same origin floor, finite pivot and actual logarithmic guard.
 
@@ -155,7 +155,7 @@ subtype retains those exact payments and the original error-bound owner.
 def chooseBase (origin : Owners.Point cap 0)
     (table : { value : CoefficientPolynomial // value = parameterPolynomial retained })
     (setupRadius : { value : Fraction.Rational // 0 < value })
-    (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1)
+    (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.padded)
     (target : Fraction.Rational) (positive : 0 < target) :
     { value : Canonical // value ≠ 0 ∧ Norm.Basic.normSq value ≤ 1 ∧
       Norm.Basic.normSq value ≤ ReciprocalExteriorCollar.innerRadius curve ^ 2 ∧
@@ -222,7 +222,7 @@ caller supplies neither a small-radius premise nor a new coefficient.
 theorem chooseBase_paid (origin : Owners.Point cap 0)
     (table : { value : CoefficientPolynomial // value = parameterPolynomial retained })
     (setupRadius : { value : Fraction.Rational // 0 < value })
-    (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1)
+    (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.padded)
     (target : Fraction.Rational) (positive : 0 < target) :
     let chosen := chooseBase origin table setupRadius errorBounds target positive
     (circuit : Integral.Circuit chosen.val chosen.property.1) →

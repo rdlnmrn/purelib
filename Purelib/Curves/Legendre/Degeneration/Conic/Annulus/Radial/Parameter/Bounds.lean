@@ -138,7 +138,7 @@ theorem target_inside (anchor : Anchor source) (increment : Canonical)
     (admitted : IncrementBound site parameter increment) : (parameterBox site).Contains (parameter + increment) := by
   have movement : Norm.Basic.normSq increment ≤ (1 / Fraction.Cast.fromInt 65536 : Fraction.Rational) :=
     admitted.trans ((Arithmetic.mul_le_mul_of_nonneg_left_direct
-      (halfGap_bound site parameter anchor.bound) (by decide +kernel)).trans_eq
+      (halfGap_normSq_le site parameter anchor.bound) (by decide +kernel)).trans_eq
         (by decide +kernel : ((1 / 256) * (1 / 256) : Fraction.Rational) = 1 / Fraction.Cast.fromInt 65536))
   apply Waist.parameter_inside site (parameter + increment)
   have shifted : parameter + increment - criticalValue site = (parameter - criticalValue site) + increment := by

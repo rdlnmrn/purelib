@@ -98,6 +98,8 @@ public def ModuleVerification.quotientClient : Nat := ModuleVerification.seed
           (let [{:keys [result rows path]} (check!)]
             (is (false? (:ok result)))
             (is (= ["propext"] (get-in (roots rows) [name "axioms"])))
+            (is (str/includes? (:message result)
+                               "path: SummaryFixture.witness -> SummaryFixture.bridge -> propext"))
             (is (= ["SummaryFixture.bridge"]
                    (some #(when (= "dirty" (get % "kind")) (get % "external")) rows)))
             (is (not (Files/exists path b/no-links))))

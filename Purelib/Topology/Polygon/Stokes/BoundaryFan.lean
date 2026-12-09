@@ -124,7 +124,7 @@ def ofBoundaryFan (center : Fin vertexCount) (boundary : List (OrientedEdge vert
   incidence := by
     let radial := boundary.map (fun edge => ray center edge.start)
     rewrite [fan_occurrences]
-    apply EdgeReordering.ofPermutation
+    apply EdgeReordering.ofPerm
     exact (separate_fan center boundary).trans
       ((Permutation.append_left boundary (Permutation.append_left radial
         (returning_rays center boundary nonempty joined))).trans
@@ -228,6 +228,33 @@ theorem ofClosedPath_endpoints {Label : Type} {start finish : Label → Fin vert
     PathEndpoints OrientedEdge.start OrientedEdge.finish (ofClosedPath path nonempty center).boundary base base := by
   rw [ofClosedPath_boundary]
   exact path.map (fun label => (⟨start label, finish label⟩ : OrientedEdge vertexCount)) (fun _ => rfl) (fun _ => rfl)
+
+/-- Transporting only the face count preserves the original face at its corresponding index. -/
+private theorem faces_cast {first last : Nat} (equal : first = last) (owner : Triangulation vertexCount first)
+    (index : Fin last) :
+    (show Triangulation vertexCount last from equal ▸ owner).faces index =
+      owner.faces (Fin.cast equal.symm index) := by
+  cases equal
+  rfl
+
+/-- Each closed-path fan face uses the center and the two original labels at its supplied word index. -/
+theorem ofClosedPath_face {Label : Type} {start finish : Label → Fin vertexCount} {word : List Label}
+    {base : Fin vertexCount}
+    (path : PathEndpoints start finish word base base) (nonempty : 0 < word.length) (center : Fin vertexCount)
+    (index : Fin word.length) :
+    (ofClosedPath path nonempty center).faces index =
+      ⟨center, start (word.get index), finish (word.get index)⟩ := by
+  unfold ofClosedPath
+  dsimp only
+  rewrite [faces_cast, ofBoundaryFan_face]
+  let map (label : Label) : OrientedEdge vertexCount := ⟨start label, finish label⟩
+  let mapped := word.map map
+  let mappedIndex := Fin.cast (Map.length_map map word).symm index
+  have edgeRead : mapped.get mappedIndex = map (word.get index) :=
+    Map.getElem_map map word index.val index.isLt mappedIndex.isLt
+  let triangle (edge : OrientedEdge vertexCount) : OrientedTriangle vertexCount :=
+    ⟨center, edge.start, edge.finish⟩
+  exact congrArg triangle edgeRead
 
 end Triangulation
 

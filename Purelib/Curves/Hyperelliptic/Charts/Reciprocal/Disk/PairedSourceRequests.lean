@@ -37,7 +37,6 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Execution
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 import Purelib.Topology.Polygon.Stokes
 
@@ -194,26 +193,29 @@ The exact parent list, movement mass and minimum stage are retained, with separa
     localTarget_eq := rfl
     localTarget_positive := Aggregate.perTerm_positive targetPositive _
     requests := requests
-    blocks := blocks
-    blocks_eq := rfl
-    increments := increments
-    increments_eq := ((retained.weaken_increments localPaid).trans
-      (locals_increments parent get increment readback
-        values)).symm
-    primitiveSum := Data.Gaussian.Norm.Sum.Basic.gaussianSum increments
-    primitiveSum_eq := rfl
-    integralSample := path.tailIntegralSample
-    integralSample_eq := path.integralSample_eq_tailIntegralSample.symm
+    caches :=
+      { blocks := blocks
+        increments := increments
+        primitiveSum := Data.Gaussian.Norm.Sum.Basic.gaussianSum increments
+        integralSample := path.tailIntegralSample
+        laws :=
+          { blocks_eq := rfl
+            increments_eq := ((retained.weaken_increments localPaid).trans
+              (locals_increments parent get increment readback
+                values)).symm
+            primitiveSum_eq := rfl
+            integralSample_eq := path.integralSample_eq_tailIntegralSample.symm } }
     mass := mass
-    mass_eq := massEq
     coefficientTarget := (target / 2) / (mass + 1)
-    coefficientTarget_eq := rfl
-    coefficient_accurate := (retained.weaken_coefficientMaximum localPaid).trans_lt
-      ((locals_coefficient parent get positive
-        values).trans_le coefficientPaid)
     minimumIndex := minimum
-    indices_ge := retained.weaken_indices localPaid
-      (locals_indices parent get values) }, rfl, rfl⟩
+    laws :=
+      { mass_eq := massEq
+        coefficientTarget_eq := rfl
+        coefficient_accurate := (retained.weaken_coefficientMaximum localPaid).trans_lt
+          ((locals_coefficient parent get positive
+            values).trans_le coefficientPaid)
+        indices_ge := retained.weaken_indices localPaid
+          (locals_indices parent get values) } }, rfl, rfl⟩
 
 variable {genus : Nat} {curve : HyperellipticCurve genus} {differential other :
   Differential genus}

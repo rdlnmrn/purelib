@@ -39,9 +39,9 @@ across arbitrary genus and both degree parities (`2g + 1` and `2g + 2`):
   (cleared rows, frame-free increment-ball ceilings and cleared matrix-vector
   action, and automatic `ConnectionCertificate.ofJet` /
   `PicardFuchsCertificate.ofJet` builders), and unified Stage-5 agreement in
-  [`pathAgreement` / `nodalMonodromy_agreement`](../Purelib/Curves/Hyperelliptic/GaussManin/Agreement.lean)
+  [`pathAgreement` / `nodalMonodromy_agreement`](../Purelib/Curves/Hyperelliptic/GaussManin/Connection.lean)
   (requiring no endpoint region hypotheses) and
-  [`safePathAgreement` / `safePathAgreementOfCons` / `rectangularHomotopy_agreement`](../Purelib/Curves/Legendre/GaussManin/Agreement.lean).
+  [`safePathAgreement` / `safePathAgreementOfCons` / `rectangularHomotopy_agreement`](../Purelib/Curves/Legendre/GaussManin/Connection.lean).
 - **Legendre based-loop classification and regular connectors:**
   [`BasedLoop`](../Purelib/Curves/Legendre/Classification.lean) at
   `λ* = 1/4 + 2i` with decidable checked polygonal constructor
@@ -128,8 +128,8 @@ squarefree condition. The result shares the same fibre, reciprocal jet and
 reduction preparation across the bank. `row_eq` and the parity-specific
 readbacks identify each literal stored row. `row_coefficient_eq` uses its
 computed coordinates and the two exact primitive derivatives, and
-`observePrimitives` uses those same retained primitive owners on a supplied
-path.
+[observePrimitives](../Purelib/Curves/Hyperelliptic/Differentials/Basis/Parameter/Connection/Observation.lean)
+uses those same retained primitive owners on a supplied path.
 
 ## Binding the original sheet
 
@@ -170,7 +170,7 @@ compares the actual reciprocal of the same apart generator to its cached
 | Owner and constructor | Retained meaning |
 | --- | --- |
 | [DifferentialResidualBounds.build](../Purelib/Riemann/Normalization/InverseModelDifferentialResidual.lean) | The actual Newton–Schulz model, polynomial residual `J=2Pq'+P'q`, exact error `q-Q`, its cached formal derivative and their coefficient error equation. |
-| [OddPowerDifferential.ofCoefficients / interpret](../Purelib/Curves/Hyperelliptic/Differentials/OddPower/Basic.lean) | The exact numerator, scale and odd power at the original sheet channel. `reciprocal_power_equivalent` compares to the actual reciprocal-power program. |
+| [OddPowerDifferential.ofCoefficients](../Purelib/Curves/Hyperelliptic/Differentials/OddPower/Basic.lean) / [interpret](../Purelib/Curves/Hyperelliptic/Differentials/OddPower/Evaluation.lean) | The exact numerator, scale and odd power at the original sheet channel. `reciprocal_power_equivalent` (in [OddPower/Evaluation.lean](../Purelib/Curves/Hyperelliptic/Differentials/OddPower/Evaluation.lean)) compares to the actual reciprocal-power program. |
 | [SquareFactor.prepare](../Purelib/Curves/Hyperelliptic/Differentials/SquareFactor.lean) and [NamedTransport.interpretation](../Purelib/Integration/Algebraic/SquareFactor/NamedTransport.lean) | The actual decomposition and cancelled weight, its cached `Weight.algebraic`, the original root power identity and reduced denominator guard. `coefficient_transport` and [SourceTransport.source_original](../Purelib/Integration/Algebraic/SquareFactor/SourceTransport.lean) retain the original-coordinate guard. |
 | [ReciprocalRootNames.ofOwner / ofPreparedEdge](../Purelib/Curves/Hyperelliptic/Charts/Reciprocal/ReciprocalRootNames.lean) | The original scaled root, actual chart polynomial and coordinate, cached radicand value, exact inverse coefficients and actual reciprocal. |
 | `ScaledRoot.Coefficients.build`, then [ReciprocalRootOwners.Coefficient.build](../Purelib/Curves/Hyperelliptic/Charts/Reciprocal/ReciprocalRootOwners.lean) | The guarded affine-pullback table, derived finite equality, same cached pair/channel, and transport to the operationally attached owner. |

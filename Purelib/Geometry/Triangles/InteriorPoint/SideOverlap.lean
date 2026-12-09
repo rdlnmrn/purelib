@@ -22,12 +22,9 @@ attribute [local instance high] Purelib.Algebra.Group.Negation.subNegZeroMonoid
 /-- Reverse the last two vertices of a strict witness, retaining its point. -/
 private def swapLast {a b c : Point Rational} (inside : InteriorPoint a b c) :
     InteriorPoint a c b where
-  firstWeight := inside.firstWeight
-  secondWeight := inside.thirdWeight
-  thirdWeight := inside.secondWeight
-  firstPositive := inside.firstPositive
-  secondPositive := inside.thirdPositive
-  thirdPositive := inside.secondPositive
+  firstEntry := inside.firstEntry
+  secondEntry := inside.thirdEntry
+  thirdEntry := inside.secondEntry
   normalized := by
     calc
       _ = inside.firstWeight + inside.secondWeight + inside.thirdWeight := by ring1
@@ -223,12 +220,9 @@ private def unquarter (point : Point Rational) : Point Rational := ⟨-point.y, 
 /-- A strict point of the rotated triangle yields one of the original triangle. -/
 private def unquarterInterior {a b c : Point Rational}
     (inside : InteriorPoint (quarter a) (quarter b) (quarter c)) : InteriorPoint a b c where
-  firstWeight := inside.firstWeight
-  secondWeight := inside.secondWeight
-  thirdWeight := inside.thirdWeight
-  firstPositive := inside.firstPositive
-  secondPositive := inside.secondPositive
-  thirdPositive := inside.thirdPositive
+  firstEntry := inside.firstEntry
+  secondEntry := inside.secondEntry
+  thirdEntry := inside.thirdEntry
   normalized := inside.normalized
   point := unquarter inside.point
   point_eq := (congrArg unquarter inside.point_eq).trans (by

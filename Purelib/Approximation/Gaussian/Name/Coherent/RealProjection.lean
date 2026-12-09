@@ -2,7 +2,7 @@ module
 
 public import Purelib.Approximation.Gaussian.Name.Coherent.Conjugation
 public import Purelib.Approximation.Gaussian.Geometric
-public import Purelib.Approximation.Gaussian.Equivalence.Sampling
+import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Gaussian.Sequence.Equivalence
 public import Purelib.Data.Gaussian.Components.Projection
 import Purelib.Data.Gaussian.Norm.Bounds

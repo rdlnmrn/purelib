@@ -32,6 +32,9 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Rational
 
 open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian.Bounds.Box (denseLipschitzBound)
+open Purelib.Polynomial.Dense.Gaussian.Bounds.Box.Taylor (denseTaylorRemainderBound)
+open Purelib.Polynomial.Dense.Gaussian.Derivative.Separation.Squarefree (derivativeThreshold derivativeMargin)
 
 section
 public section
@@ -53,6 +56,44 @@ anchor of `source`.
 namespace Purelib.RootIsolation.Newton.Restart.Anchored.Basic
 
 set_option genInjectivity false in
+/-- Strict radius positivity and four box-margin inequalities for `AnchoredInput`. -/
+structure AnchoredInputMargins
+    {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
+    (current : Clearance.Box.Region.ProtectedAmbient p ambient)
+    (point : Gaussian.Basic.Canonical) (radius : Fraction.Rational) : Prop where
+  /-- The retained radius is strictly positive. -/
+  radiusPositive : 0 < radius
+  /-- Three retained radii fit strictly between the sample and the left boundary. -/
+  leftMargin : current.box.xLower + 3 * radius < point.re
+  /-- Three retained radii fit strictly between the sample and the right boundary. -/
+  rightMargin : point.re + 3 * radius < current.box.xUpper
+  /-- Three retained radii fit strictly between the sample and the bottom boundary. -/
+  bottomMargin : current.box.yLower + 3 * radius < point.im
+  /-- Three retained radii fit strictly between the sample and the top boundary. -/
+  topMargin : point.im + 3 * radius < current.box.yUpper
+
+set_option genInjectivity false in
+/-- Coefficient-computed residual, derivative-threshold, displacement and Taylor budgets for `AnchoredInput`. -/
+structure AnchoredInputBudgets
+    {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
+    (squarefree : Dense.Gaussian.Squarefree.Basic.SquarefreeCertificate p)
+    (current : Clearance.Box.Region.ProtectedAmbient p ambient)
+    (point : Gaussian.Basic.Canonical) (radius : Fraction.Rational) : Prop where
+  /-- The sample's squared residual norm is bounded by the anchored-square variation budget. -/
+  residual : Gaussian.Norm.Basic.normSq (p.eval point) ≤
+    denseLipschitzBound p current.box * (2 * radius ^ 2)
+  /-- The anchored-square variation budget is below the squarefree derivative threshold. -/
+  threshold : denseLipschitzBound p current.box * (2 * radius ^ 2) ≤
+    derivativeThreshold squarefree current.box
+  /-- Dividing the actual squared residual by the derivative margin gives at most the squared radius. -/
+  displacementBudget : Gaussian.Norm.Basic.normSq (p.eval point) /
+    derivativeMargin squarefree current.box ≤ radius ^ 2
+  /-- The retained radius makes the coefficient-computed Taylor remainder fit the derivative margin. -/
+  taylorSmall : 2 * (Dense.Gaussian.Newton.Box.Band.Parameters.extractionBandTaylorCoefficient *
+    denseTaylorRemainderBound p current.box * radius ^ 2) ≤
+      derivativeMargin squarefree current.box
+
+set_option genInjectivity false in
 /-- Direct finite input for building a seed at a displayed rational point.
 The four margin inequalities leave three radii for the selected Newton band;
 the remaining hypotheses are coefficient-computed scalar budgets. -/
@@ -60,31 +101,14 @@ structure AnchoredInput
     {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
     (squarefree : Dense.Gaussian.Squarefree.Basic.SquarefreeCertificate p)
     (current : Clearance.Box.Region.ProtectedAmbient p ambient) where
-  /-- The displayed Gaussian rational sample used as the source anchor. -/ point : Gaussian.Basic.Canonical
-  /-- The retained rational radius for the restart construction. -/ radius : Fraction.Rational
-  /-- The retained radius is strictly positive. -/ radiusPositive : 0 < radius
-  /-- Three retained radii fit strictly between the sample and the left boundary. -/ leftMargin : current.box.xLower + 3
-    * radius < point.re
-  /-- Three retained radii fit strictly between the sample and the right boundary. -/ rightMargin : point.re + 3 *
-    radius < current.box.xUpper
-  /-- Three retained radii fit strictly between the sample and the bottom boundary. -/ bottomMargin : current.box.yLower
-    + 3 * radius < point.im
-  /-- Three retained radii fit strictly between the sample and the top boundary. -/ topMargin : point.im + 3 * radius <
-    current.box.yUpper
-  /-- The sample's squared residual norm is bounded by the anchored-square variation budget. -/ residual :
-    Gaussian.Norm.Basic.normSq (p.eval point) ≤
-    Dense.Gaussian.Bounds.Box.denseLipschitzBound p current.box * (2 * radius ^ 2)
-  /-- The anchored-square variation budget is below the squarefree derivative threshold. -/ threshold :
-    Dense.Gaussian.Bounds.Box.denseLipschitzBound p current.box * (2 * radius ^ 2) ≤
-    Dense.Gaussian.Derivative.Separation.Squarefree.derivativeThreshold squarefree current.box
-  /-- Dividing the actual squared residual by the derivative margin gives at most the squared radius. -/
-    displacementBudget :
-    Gaussian.Norm.Basic.normSq (p.eval point) /
-        Dense.Gaussian.Derivative.Separation.Squarefree.derivativeMargin squarefree current.box ≤ radius ^ 2
-  /-- The retained radius makes the coefficient-computed Taylor remainder fit the derivative margin. -/ taylorSmall :
-    2 * (Dense.Gaussian.Newton.Box.Band.Parameters.extractionBandTaylorCoefficient *
-      Dense.Gaussian.Bounds.Box.Taylor.denseTaylorRemainderBound p current.box * radius ^ 2) ≤
-        Dense.Gaussian.Derivative.Separation.Squarefree.derivativeMargin squarefree current.box
+  /-- The displayed Gaussian rational sample used as the source anchor. -/
+  point : Gaussian.Basic.Canonical
+  /-- The retained rational radius for the restart construction. -/
+  radius : Fraction.Rational
+  /-- Positivity and four three-radius containment margins inside the current box. -/
+  margins : AnchoredInputMargins current point radius
+  /-- Coefficient-computed residual, threshold, displacement and Taylor budgets. -/
+  budgets : AnchoredInputBudgets squarefree current point radius
 
 constructive_injectivity AnchoredInput
 
@@ -94,6 +118,55 @@ variable {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} 
   : Nat}
 variable {squarefree : Dense.Gaussian.Squarefree.Basic.SquarefreeCertificate p}
 variable {current : Clearance.Box.Region.ProtectedAmbient p ambient}
+
+/-- The retained radius is strictly positive. -/
+theorem radiusPositive (input : AnchoredInput squarefree current) : 0 < input.radius :=
+  input.margins.radiusPositive
+
+/-- Three retained radii fit strictly between the sample and the left boundary. -/
+theorem leftMargin (input : AnchoredInput squarefree current) :
+    current.box.xLower + 3 * input.radius < input.point.re :=
+  input.margins.leftMargin
+
+/-- Three retained radii fit strictly between the sample and the right boundary. -/
+theorem rightMargin (input : AnchoredInput squarefree current) :
+    input.point.re + 3 * input.radius < current.box.xUpper :=
+  input.margins.rightMargin
+
+/-- Three retained radii fit strictly between the sample and the bottom boundary. -/
+theorem bottomMargin (input : AnchoredInput squarefree current) :
+    current.box.yLower + 3 * input.radius < input.point.im :=
+  input.margins.bottomMargin
+
+/-- Three retained radii fit strictly between the sample and the top boundary. -/
+theorem topMargin (input : AnchoredInput squarefree current) :
+    input.point.im + 3 * input.radius < current.box.yUpper :=
+  input.margins.topMargin
+
+/-- The sample's squared residual norm is bounded by the anchored-square variation budget. -/
+theorem residual (input : AnchoredInput squarefree current) :
+    Gaussian.Norm.Basic.normSq (p.eval input.point) ≤
+      denseLipschitzBound p current.box * (2 * input.radius ^ 2) :=
+  input.budgets.residual
+
+/-- The anchored-square variation budget is below the squarefree derivative threshold. -/
+theorem threshold (input : AnchoredInput squarefree current) :
+    denseLipschitzBound p current.box * (2 * input.radius ^ 2) ≤
+      derivativeThreshold squarefree current.box :=
+  input.budgets.threshold
+
+/-- Dividing the actual squared residual by the derivative margin gives at most the squared radius. -/
+theorem displacementBudget (input : AnchoredInput squarefree current) :
+    Gaussian.Norm.Basic.normSq (p.eval input.point) /
+      derivativeMargin squarefree current.box ≤ input.radius ^ 2 :=
+  input.budgets.displacementBudget
+
+/-- The retained radius makes the coefficient-computed Taylor remainder fit the derivative margin. -/
+theorem taylorSmall (input : AnchoredInput squarefree current) :
+    2 * (Dense.Gaussian.Newton.Box.Band.Parameters.extractionBandTaylorCoefficient *
+      denseTaylorRemainderBound p current.box * input.radius ^ 2) ≤
+        derivativeMargin squarefree current.box :=
+  input.budgets.taylorSmall
 
 open Purelib.RootIsolation in
 /-- The displayed point's anchored source square lies inside the current

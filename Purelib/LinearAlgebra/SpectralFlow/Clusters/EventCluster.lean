@@ -20,6 +20,7 @@ import Purelib.Data.Gaussian.Field
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.LinearAlgebra.SpectralFlow.Clusters.MonicShape
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! Initial finite winding regions for the retained event residual. -/

@@ -66,8 +66,7 @@ public theorem cornerAtInTurns_eq_affine (observed : PeriodObservation sources p
     observed.cornerAtInTurns slot =
       (metric.formAt (sources.jets.cornerPoint slot)).affineCornerReading observed.grid observed.clock
         (sources.jets.incomingRay slot) (sources.jets.outgoingRay slot) := by
-  unfold cornerAtInTurns
-  rw [sources.jets.cornerAt_eq_tagged, observed.period_eq]
+  rw [observed.cornerAtInTurns_eq slot, sources.jets.cornerAt_eq_tagged, observed.period_eq]
   rfl
 
 end PeriodObservation

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Calculus.Jet.Quadratic.SquareRoot
-public import Purelib.Data.Gaussian.Norm.Reciprocal
+import Purelib.Data.Gaussian.Norm.Reciprocal
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring

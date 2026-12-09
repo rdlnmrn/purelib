@@ -1,4 +1,6 @@
 module
+public import Purelib.Polynomial.Dense.Division.Synthetic
+public import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
 import Purelib.Data.Gaussian.Basic
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Derivative
@@ -114,6 +116,17 @@ public theorem eval_factorization
       congrArg (fun value => value + (left * right).eval point) differenceZero
     _ = (left * right).eval point := zero_add _
     _ = left.eval point * right.eval point := DensePolynomial.eval_mul left right point
+
+/-- Synthetic division at an exact Gaussian root gives a coefficient-level factorization
+by its translated coordinate and the original division quotient. -/
+public theorem of_root {p : Basic.CanonicalCoefficients.CoefficientPolynomial} {z : Canonical} (root : p.eval z = 0) :
+    ProductIdentity p (Linear.Translated.translatedCoordinate z) (Dense.Division.Synthetic.divide p z).quotient := by
+  let d := Dense.Division.Synthetic.divide p z
+  apply factorizationOfCandidateEvals
+  intro t _
+  rw [Linear.Translated.translatedCoordinate_eval]
+  have h := d.eval_eq t
+  rwa [d.remainder_eval, root, add_zero] at h
 
 /-- A nonzero original source forces its retained right factor to be nonzero without a source-normalization premise.
 

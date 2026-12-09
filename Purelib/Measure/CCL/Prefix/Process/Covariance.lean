@@ -8,7 +8,6 @@ import Purelib.Measure.Distribution.Basic
 
 import Purelib.Approximation.Bound.Observation
 import Purelib.Approximation.Bound.Process
-import Purelib.CCL.Measure.Basic
 import Purelib.Data.CCL.Encoding.Cylinder.Process
 public import Purelib.Data.Function.Rat.Algebra
 import Purelib.Data.Rat.Distance.Basic

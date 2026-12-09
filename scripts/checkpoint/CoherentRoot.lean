@@ -9,7 +9,7 @@ import scripts.checkpoint.RawRefinement
 import Purelib.RootIsolation.Power.Isolation
 import Purelib.RootIsolation.Power.Isolation.Track
 import Purelib.RootIsolation.Power.Unit.Source.Preparation
-import Purelib.Polynomial.Power.Gaussian.Progressive.Coefficients
+public import Purelib.Polynomial.Power.Gaussian.Reference
 import Purelib.Data.Gaussian.Norm.Nonzero
 import Purelib.RootIsolation.FTA.Squarefree.Prepare
 import Purelib.Tactic.QuotientFreeOmega
@@ -379,7 +379,7 @@ open Purelib.RootIsolation.Power.Unit.Move.Budget (UnitMoveSmall)
 open Purelib.RootIsolation.Progressive.Power
 open Purelib.RootIsolation.Progressive.Power.Unit.Rebase
 open Purelib.Polynomial.Power
-open Purelib.Polynomial.Power.Gaussian.Progressive
+open Purelib.Polynomial.Power.Gaussian (reference)
 open Purelib.Polynomial.Dense.Gaussian.Bounds
 
 /-- Restore the original robust unit-power source at its unchanged coefficient-selected occurrence.
@@ -448,7 +448,7 @@ def assignment {source target : Canonical}
     (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
     (degree : RootDegree) (degreeTwo : 2 ≤ degree.value)
     (small : UnitMoveSmall sourceUnit targetUnit degree degreeTwo)
-    (index : Fin (Coefficients.coefficientTable target degree).degree)
+    (index : Fin (reference target degree).degree)
     (targetFrame : Frame.Preparation.Prepared (nonzero_of_normSq_eq_one targetUnit) degree degreeTwo)
     (prepared : Owner.Local.Preparation.Prepared
       ((Unit.Move.Frame.unitTransportedFrame sourceUnit targetUnit degree degreeTwo small).owner index))

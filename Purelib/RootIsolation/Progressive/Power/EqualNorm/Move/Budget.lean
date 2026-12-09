@@ -15,32 +15,15 @@ import Purelib.RootIsolation.Progressive.Chamber.Frame
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
 
+/-! Move budgets for small equal-norm power-family chamber moves. -/
+
+public section
+
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Nat.Positive (RootDegree)
-
 open Purelib.Data
-
 open Purelib
-
 open Purelib.RootIsolation
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
 
 namespace Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Budget
 
@@ -58,34 +41,9 @@ structure GlobalMoveSmall
     Data.Gaussian.Norm.Basic.normSq (source - target) <
       (Power.Isolation.Track.isolatedTrack sourceNonzero degree degreeAtLeastTwo
         index).initial.clearance.bound
-end Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Budget
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Budget
-
-open Purelib.Data.Gaussian
 
 /-- A finite move is small on every currently displayed owner boundary. -/
-def MoveSmall
+@[expose] def MoveSmall
     {source : Canonical} (sourceNonzero : source ≠ 0)
     (target : Canonical) (degree : RootDegree)
     (degreeAtLeastTwo : 2 ≤ degree.value) : Prop :=
@@ -93,27 +51,8 @@ def MoveSmall
     Data.Gaussian.Norm.Basic.normSq (source - target) <
       ((Progressive.Power.Frame.Basic.chamberFrame sourceNonzero degree degreeAtLeastTwo).owner
         index).clearance.bound
+
 end Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Budget
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
 
 namespace Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Budget.GlobalMoveSmall
 
@@ -132,6 +71,7 @@ theorem toMoveSmall
       (Progressive.Power.Frame.Basic.chamberFrame_degree sourceNonzero degree degreeAtLeastTwo) index)
   rw [Power.Isolation.Track.isolatedTrack_initial_clearance_bound_eq_chamber_owner] at bound
   exact bound
+
 end Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Budget.GlobalMoveSmall
 
 end

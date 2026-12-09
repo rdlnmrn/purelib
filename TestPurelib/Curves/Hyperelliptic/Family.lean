@@ -1,8 +1,8 @@
 module
 
 import Purelib.Curves.Hyperelliptic.Conventions
-public import Purelib.Curves.Hyperelliptic.Family
-import Purelib.Curves.Hyperelliptic.Preparation.PreparedPath
+import Purelib.Curves.Hyperelliptic.Family
+public import Purelib.Curves.Hyperelliptic.Family.Regular
 public import Purelib.Curves.Legendre.Paths.Polygonal
 public import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -193,8 +193,8 @@ example :
     let inside : legendreRegularFamily.region ⟨1 / 4, 2⟩ :=
       (legendreRegularFamily_region _).mpr ⟨by decide +kernel, by decide +kernel⟩
     let degGeTwo : 2 ≤ legendreRegularFamily.degree :=
-      legendreRegularFamily.degree_ge_two_of_genus_pos
-        (legendreRegularFamily_genus.symm ▸ (by decide +kernel : 0 < 1))
+      Nat.le_of_succ_le (legendreRegularFamily.degree_ge_two_of_genus_pos
+        (legendreRegularFamily_genus.symm ▸ (by decide +kernel : 0 < 1)))
     (preparePath legendreRegularFamily degGeTwo (.nil ⟨1 / 4, 2⟩ inside)).words?.isSome = true := by
   dsimp only
   rw [PreparedPath.words?_stationary]

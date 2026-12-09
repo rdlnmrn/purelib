@@ -65,6 +65,7 @@ import Purelib.Geometry.Space.Sphere.Stereographic.Transition
 import Purelib.RationalFunctions.Multivariate.Bounds
 
 public import Purelib.Examples.Geometry.Sphere.Reference.Curved.Boundary
+import Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Transport
 
 /-!
 # Reference Curved Phi on the original stereographic sphere
@@ -92,20 +93,30 @@ open Purelib.Topology.Surface.Triangulation
 open Purelib.LinearAlgebra.Coordinates2 (Matrix)
 open Purelib.RationalFunctions.Multivariate (RationalFunction)
 
+set_option genInjectivity false in
 /-- One retained quadrant keeps the same map, expression bank, varying pullback and genuine determinant density.
 
 The coframe matrix consumes this same source field and signed density.
 The original map and pullback remain parents; neither the reference input
 nor its static form is replaced by this varying coefficient owner.
 -/
-public abbrev Row (quarter : Quadrant) : Type :=
-  (map : { value : RationalMap // value = Sector.Triangle.toSector quarter }) ×
-    (expressions : RationalMap.Expressions map.val) ×
-      (pullback : Field.Pullback Stereographic.metric expressions) ×
-        (density : { value : RationalFunction 2 //
-          value = RationalFunction.mul expressions.determinant pullback.composed.xx }) ×
-          { matrix : Matrix (RationalFunction 2) //
-            matrix = DeterminantFactor.frameExpressions pullback.source density.val }
+public structure Row (quarter : Quadrant) where
+  /-- The original quadrant chart map. -/
+  map : RationalMap
+  /-- The retained chart map equals the original sector triangle map. -/
+  map_eq : map = Sector.Triangle.toSector quarter
+  /-- The retained expression bank of the quadrant chart map. -/
+  expressions : RationalMap.Expressions map
+  /-- The pullback of the stereographic metric along the retained chart expressions. -/
+  pullback : Field.Pullback Stereographic.metric expressions
+  /-- The determinant density expression of the pullback. -/
+  density : RationalFunction 2
+  /-- The retained density equals the chart determinant times the composed stereographic factor. -/
+  density_eq : density = RationalFunction.mul expressions.determinant pullback.composed.xx
+  /-- The coframe matrix expressions consuming the source field and signed density. -/
+  coframe : Matrix (RationalFunction 2)
+  /-- The retained coframe equals the determinant-factor frame expressions. -/
+  coframe_eq : coframe = DeterminantFactor.frameExpressions pullback.source density
 
 /-- A supplied whole row is adopted before constructing only its missing original coupled caches. -/
 private def prepareRow (quarter : Quadrant) (cached : Option (Row quarter)) : Row quarter :=
@@ -117,7 +128,7 @@ private def prepareRow (quarter : Quadrant) (cached : Option (Row quarter)) : Ro
     let pullback := Field.Pullback.ofMap Stereographic.metric expressions
     let density := RationalFunction.mul expressions.determinant pullback.composed.xx
     let coframe := DeterminantFactor.frameExpressions pullback.source density
-    ⟨⟨map, rfl⟩, expressions, pullback, ⟨density, rfl⟩, ⟨coframe, rfl⟩⟩
+    ⟨map, rfl, expressions, pullback, density, rfl, coframe, rfl⟩
 
 /-- Whole-row adoption retains every original map, partial table, composed coefficient and density operand. -/
 private theorem prepareRow_saved (quarter : Quadrant) (retained : Row quarter) :
@@ -130,7 +141,7 @@ private theorem prepareRow_original (quarter : Quadrant) : prepareRow quarter no
     let pullback := Field.Pullback.ofMap Stereographic.metric expressions
     let density := RationalFunction.mul expressions.determinant pullback.composed.xx
     let coframe := DeterminantFactor.frameExpressions pullback.source density
-    (⟨⟨map, rfl⟩, expressions, pullback, ⟨density, rfl⟩, ⟨coframe, rfl⟩⟩ : Row quarter) := by rfl
+    (⟨map, rfl, expressions, pullback, density, rfl, coframe, rfl⟩ : Row quarter) := by rfl
 
 /-- The same bounded original quarter index owns each retained coupled row. -/
 public abbrev Rows := DependentVector Row
@@ -196,8 +207,8 @@ private theorem complete_saved (target : Option TargetCoframe) (rows : Option Ro
 
 /-- Each actual saved map's own expression/pullback/density yields the regional positive factor. -/
 public theorem density_on (quarter : Quadrant) (row : Row quarter) :
-    DeterminantFactor.On row.2.2.1.source 1 row.2.2.2.1.val (Sector.Triangle.Contains quarter) := by
-  rcases row with ⟨⟨map, original⟩, expressions, pullback, ⟨density, densityOriginal⟩, coframe⟩
+    DeterminantFactor.On row.pullback.source 1 row.density (Sector.Triangle.Contains quarter) := by
+  rcases row with ⟨map, original, expressions, pullback, density, densityOriginal, coframe, coframeOriginal⟩
   cases original
   exact Sector.Triangle.density_on quarter expressions pullback density densityOriginal
 
@@ -223,11 +234,11 @@ The identities use the row's original chart expressions and pullback rather
 than constructing another geometric parent.
 -/
 public theorem compact_identities (quarter : Quadrant) (row : Row quarter) :
-    row.2.2.1.source.xx.Identity (compactMetrics.get quarter).xx ∧
-      row.2.2.1.source.xy.Identity (compactMetrics.get quarter).xy ∧
-      row.2.2.1.source.yy.Identity (compactMetrics.get quarter).yy := by
+    row.pullback.source.xx.Identity (compactMetrics.get quarter).xx ∧
+      row.pullback.source.xy.Identity (compactMetrics.get quarter).xy ∧
+      row.pullback.source.yy.Identity (compactMetrics.get quarter).yy := by
   rewrite [compactMetrics_get]
-  rcases row with ⟨⟨map, original⟩, expressions, pullback, density, coframe⟩
+  rcases row with ⟨map, original, expressions, pullback, density, densityOriginal, coframe, coframeOriginal⟩
   cases original
   exact Sector.Triangle.source_compact_identities quarter expressions pullback
 
@@ -236,7 +247,7 @@ public theorem compact_admitted (quarter : Quadrant) (row : Row quarter)
     (point : Point Rational) (inside : Sector.Triangle.Contains quarter point) :
     (compactMetrics.get quarter).Admitted point := by
   rewrite [compactMetrics_get]
-  rcases row with ⟨⟨map, original⟩, expressions, pullback, density, coframe⟩
+  rcases row with ⟨map, original, expressions, pullback, density, densityOriginal, coframe, coframeOriginal⟩
   cases original
   exact Sector.Triangle.compactMetric_admitted_on quarter expressions pullback point inside
 
@@ -247,15 +258,15 @@ public theorem compact_admitted (quarter : Quadrant) (row : Row quarter)
 private theorem caches_original : caches = complete none none none (.ofFn fun _ => none) := by rfl
 
 /-- Materialize only a bounded lookup spine of the same saved map values for the original vertex-image API. -/
-@[expose] public def maps : VectorData RationalMap 4 := vectorOfFn fun quarter => (caches.2.get quarter).1.val
+@[expose] public def maps : VectorData RationalMap 4 := vectorOfFn fun quarter => (caches.2.get quarter).map
 
 /-- Each map lookup retains the same original coupled row's actual map value. -/
-public theorem maps_original (quarter : Quadrant) : maps.get quarter = (caches.2.get quarter).1.val :=
+public theorem maps_original (quarter : Quadrant) : maps.get quarter = (caches.2.get quarter).map :=
   vectorOfFn_apply _ quarter
 
 /-- The supplied original four map values retain their actual canonical reference-map equations. -/
 public theorem maps_reference (quarter : Quadrant) : maps.get quarter = Sector.Triangle.toSector quarter :=
-  (maps_original quarter).trans (caches.2.get quarter).1.property
+  (maps_original quarter).trans (caches.2.get quarter).map_eq
 
 /-- The actual cached maps preserve the original mesh input coordinates and physical vertex labels. -/
 public theorem vertex_images :
@@ -793,17 +804,17 @@ private theorem prepareCoordinates_saved (quarter : Quadrant) (retained : Depend
 /-- The compact source-frame inverse action is retained once per quadrant, independently of the ray and base paths. -/
 public def prepareSourceAction (quarter : Quadrant) (cached : Option
     { value : Matrix (RationalFunction 2) // value =
-      Sector.Triangle.compactFrameAction (caches.2.get quarter).2.2.1 }) :
+      Sector.Triangle.compactFrameAction (caches.2.get quarter).pullback }) :
     { value : Matrix (RationalFunction 2) // value =
-      Sector.Triangle.compactFrameAction (caches.2.get quarter).2.2.1 } :=
+      Sector.Triangle.compactFrameAction (caches.2.get quarter).pullback } :=
   match cached with
   | some retained => retained
-  | none => ⟨Sector.Triangle.compactFrameAction (caches.2.get quarter).2.2.1, rfl⟩
+  | none => ⟨Sector.Triangle.compactFrameAction (caches.2.get quarter).pullback, rfl⟩
 
 /-- A supplied complete source action is adopted before multiplying either original matrix field. -/
 private theorem prepareSourceAction_saved (quarter : Quadrant) (retained :
     { value : Matrix (RationalFunction 2) // value =
-      Sector.Triangle.compactFrameAction (caches.2.get quarter).2.2.1 }) :
+      Sector.Triangle.compactFrameAction (caches.2.get quarter).pullback }) :
     prepareSourceAction quarter (some retained) = retained := by rfl
 
 /-- Construct the selected source coframe/inverse-Jacobian product. -/
@@ -812,8 +823,8 @@ private theorem prepareSourceAction_saved (quarter : Quadrant) (retained :
 /-- A supplied complete image is adopted before constructing only its missing Horizontal, first bank and preparation. -/
 private def prepareImage {curve : RationalCurve} (ray : Prepared curve 0 1)
     (matrix : Matrix (RationalFunction 2)) (coordinates : { value : RationalMap // value = ray.rationalMap 0 })
-    (cached : Option ((image : Prepared.MatrixImage ray matrix) × Prepared image.2.1.curve 0 1)) :
-    (image : Prepared.MatrixImage ray matrix) × Prepared image.2.1.curve 0 1 :=
+    (cached : Option ((image : Prepared.MatrixImage ray matrix) × Prepared image.horizontal.curve 0 1)) :
+    (image : Prepared.MatrixImage ray matrix) × Prepared image.horizontal.curve 0 1 :=
   match cached with
   | some retained => retained
   | none =>
@@ -824,7 +835,7 @@ private def prepareImage {curve : RationalCurve} (ray : Prepared curve 0 1)
 /-- Whole-image adoption retains all original map, clearing, derivative and preparation operands. -/
 private theorem prepareImage_saved {curve : RationalCurve} (ray : Prepared curve 0 1)
     (matrix : Matrix (RationalFunction 2)) (coordinates : { value : RationalMap // value = ray.rationalMap 0 })
-    (retained : (image : Prepared.MatrixImage ray matrix) × Prepared image.2.1.curve 0 1) :
+    (retained : (image : Prepared.MatrixImage ray matrix) × Prepared image.horizontal.curve 0 1) :
     prepareImage ray matrix coordinates (some retained) = retained := by rfl
 
 /-- The absent branch constructs the same original guarded action and adopts its one actual Differential. -/
@@ -988,11 +999,11 @@ public def prepareImages (quarter : Quadrant) (target : Bool) (rows : MatrixRows
     (cached : Option (DependentVector (fun index : Fin 6 =>
       (image : Prepared.MatrixImage ((rays quarter).get index).2
         ((if target then (matrices quarter).2 else (matrices quarter).1).get index)) ×
-        Prepared image.2.1.curve 0 1))) :
+        Prepared image.horizontal.curve 0 1))) :
     DependentVector (fun index : Fin 6 =>
       (image : Prepared.MatrixImage ((rays quarter).get index).2
         ((if target then (matrices quarter).2 else (matrices quarter).1).get index)) ×
-        Prepared image.2.1.curve 0 1) :=
+        Prepared image.horizontal.curve 0 1) :=
   match cached with
   | some retained => retained
   | none =>
@@ -1004,7 +1015,7 @@ public def prepareImages (quarter : Quadrant) (target : Bool) (rows : MatrixRows
         (MatrixRows.original quarter rows)
       Eq.mp (congrArg (fun matrix =>
         (image : Prepared.MatrixImage (selectedRays.get index).2 matrix) ×
-          Prepared image.2.1.curve 0 1) original)
+          Prepared image.horizontal.curve 0 1) original)
         (prepareImage (selectedRays.get index).2 (selectedRows.get index)
           (selectedCoordinates.get index) none)
 
@@ -1013,7 +1024,7 @@ private theorem prepareImages_saved (quarter : Quadrant) (target : Bool) (rows :
     (retained : DependentVector (fun index : Fin 6 =>
       (image : Prepared.MatrixImage ((rays quarter).get index).2
         ((if target then (matrices quarter).2 else (matrices quarter).1).get index)) ×
-        Prepared image.2.1.curve 0 1)) : prepareImages quarter target rows (some retained) = retained := by rfl
+        Prepared image.horizontal.curve 0 1)) : prepareImages quarter target rows (some retained) = retained := by rfl
 
 /-- The absent image spine uses each same saved ray, coordinate map and already composed matrix exactly once. -/
 private theorem prepareImages_original (quarter : Quadrant) (target : Bool) (rows : MatrixRows quarter) :
@@ -1026,7 +1037,7 @@ private theorem prepareImages_original (quarter : Quadrant) (target : Bool) (row
           (MatrixRows.original quarter rows)
         Eq.mp (congrArg (fun matrix =>
           (image : Prepared.MatrixImage (selectedRays.get index).2 matrix) ×
-            Prepared image.2.1.curve 0 1) original)
+            Prepared image.horizontal.curve 0 1) original)
           (prepareImage (selectedRays.get index).2 (selectedRows.get index)
             (selectedCoordinates.get index) none)) := by rfl
 
@@ -1089,9 +1100,9 @@ open Purelib.RationalFunctions.Curve.RationalCurve.Turning (Prepared)
 
 /-- The retained phi row has its actual positive Jacobian factor at every original reference-triangle point. -/
 public theorem map_positive (quarter : Quadrant) (row : Row quarter) (point : Point Rational)
-    (inside : Sector.Triangle.Contains quarter point) {admitted : row.2.1.Admitted point}
-    (data : RationalMap.Differential row.2.1 point admitted) : 0 < data.factor := by
-  rcases row with ⟨⟨map, original⟩, expressions, pullback, density, coframe⟩
+    (inside : Sector.Triangle.Contains quarter point) {admitted : row.expressions.Admitted point}
+    (data : RationalMap.Differential row.expressions point admitted) : 0 < data.factor := by
+  rcases row with ⟨map, original, expressions, pullback, density, densityOriginal, coframe, coframeOriginal⟩
   cases original
   exact (Sector.Triangle.toSector_determinant_positive quarter expressions point inside).trans_eq
     data.factor_original.symm
@@ -1105,42 +1116,42 @@ zero or stationary base positions are permitted.
 public theorem source_image_position {curve : RationalCurve} (quarter : Quadrant) (row : Row quarter)
     (ray : Prepared curve 0 1) (position : RationalMap)
     (action : { value : Matrix (RationalFunction 2) //
-      value = Sector.Triangle.compactFrameAction row.2.2.1 })
+      value = Sector.Triangle.compactFrameAction row.pullback })
     (along : Matrix (RationalFunction 2))
     (original : along = Matrix.map
       (fun coefficient => coefficient.compose (Point.environment position)) action.val)
-    (image : Prepared.MatrixImage ray along) (second : Prepared image.2.1.curve 0 1)
+    (image : Prepared.MatrixImage ray along) (second : Prepared image.horizontal.curve 0 1)
     (time : Rational) (rayDefined : curve.denominatorAt time ≠ 0)
     (positionDefined : position.Defined (⟨time, 0⟩ : Point Rational))
     (inside : Sector.Triangle.Contains quarter (position.eval (⟨time, 0⟩ : Point Rational)))
-    {mapAdmitted : row.2.1.Admitted (position.eval (⟨time, 0⟩ : Point Rational))}
-    (mapData : RationalMap.Differential row.2.1 (position.eval (⟨time, 0⟩ : Point Rational)) mapAdmitted)
-    {sourceAdmitted : row.2.2.1.source.Admitted (position.eval (⟨time, 0⟩ : Point Rational))}
-    (sourceData : Field.Differential row.2.2.1.source (position.eval (⟨time, 0⟩ : Point Rational)) sourceAdmitted)
+    {mapAdmitted : row.expressions.Admitted (position.eval (⟨time, 0⟩ : Point Rational))}
+    (mapData : RationalMap.Differential row.expressions (position.eval (⟨time, 0⟩ : Point Rational)) mapAdmitted)
+    {sourceAdmitted : row.pullback.source.Admitted (position.eval (⟨time, 0⟩ : Point Rational))}
+    (sourceData : Field.Differential row.pullback.source (position.eval (⟨time, 0⟩ : Point Rational)) sourceAdmitted)
     (frame : Gram.Frame sourceData.form ((density_on quarter row).parameterMap sourceData inside)
       (⟨1, 0⟩ : Point Rational)) :
-    image.2.1.curve.denominatorAt time ≠ 0 ∧
+    image.horizontal.curve.denominatorAt time ≠ 0 ∧
       second.position 1 time =
         (let vector := transform frame.map.matrix (transform mapData.inverse (ray.chartPoint time))
          (⟨vector.x, vector.y⟩ : Pair Rational 1)) := by
   let point : Point Rational := ⟨time, 0⟩
   let base := position.eval point
-  have coframeDefined : Matrix.RationalFunctions.Defined row.2.2.2.2.val (Point.environment base) := by
-    rewrite [row.2.2.2.2.property]
+  have coframeDefined : Matrix.RationalFunctions.Defined row.coframe (Point.environment base) := by
+    rewrite [row.coframe_eq]
     exact (density_on quarter row).frameExpressions_defined base sourceAdmitted inside
-  have inverseDefined := row.2.1.inverse_defined base mapAdmitted.1 mapAdmitted.2
+  have inverseDefined := row.expressions.inverse_defined base mapAdmitted.1 mapAdmitted.2
   have actionDefined : Matrix.RationalFunctions.Defined action.val (Point.environment base) := by
     rewrite [action.property]
-    exact Sector.Triangle.compactFrameAction_defined row.2.2.1 base mapAdmitted.1
+    exact Sector.Triangle.compactFrameAction_defined row.pullback base mapAdmitted.1
       (Stereographic.metric_admitted _).1
   have alongDefined : Matrix.RationalFunctions.Defined along (Point.environment point) := by
     rewrite [original]
     exact Matrix.RationalFunctions.defined_compose action.val (Point.environment position) _ _
       (position.coordinate_defined point positionDefined) (fun axis => (position.coordinate_eval point axis).symm)
       actionDefined
-  have coframeValue : Matrix.RationalFunctions.eval (Point.environment base) row.2.2.2.2.val =
+  have coframeValue : Matrix.RationalFunctions.eval (Point.environment base) row.coframe =
       frame.map.matrix := by
-    rewrite [row.2.2.2.2.property]
+    rewrite [row.coframe_eq]
     rewrite [frame.first_axis_matrix]
     apply Matrix.ext
     · exact (congrArg (fun form : Gram Rational => form.matrix.a) sourceData.form_eq).symm
@@ -1150,12 +1161,12 @@ public theorem source_image_position {curve : RationalCurve} (quarter : Quadrant
   have actionValue : Matrix.RationalFunctions.eval (Point.environment base) action.val =
       Matrix.mul frame.map.matrix mapData.inverse := by
     have oldDefined := Matrix.RationalFunctions.defined_mul (Point.environment base)
-      row.2.2.2.2.val row.2.1.inverse coframeDefined inverseDefined
-    have identities := Sector.Triangle.compactFrameAction_identities row.2.2.1
-    rewrite [← row.2.2.2.1.property, ← row.2.2.2.2.property, ← action.property] at identities
+      row.coframe row.expressions.inverse coframeDefined inverseDefined
+    have identities := Sector.Triangle.compactFrameAction_identities row.pullback
+    rewrite [← row.density_eq, ← row.coframe_eq, ← action.property] at identities
     have same : Matrix.RationalFunctions.eval (Point.environment base) action.val =
         Matrix.RationalFunctions.eval (Point.environment base)
-          (Matrix.mul row.2.2.2.2.val row.2.1.inverse) := by
+          (Matrix.mul row.coframe row.expressions.inverse) := by
       apply Matrix.ext
       · exact (identities.1.eval _ oldDefined.1 actionDefined.1).symm
       · exact (identities.2.1.eval _ oldDefined.2.1 actionDefined.2.1).symm
@@ -1178,29 +1189,29 @@ public theorem source_image_position {curve : RationalCurve} (quarter : Quadrant
 public theorem source_image_norm {curve : RationalCurve} (quarter : Quadrant) (row : Row quarter)
     (ray : Prepared curve 0 1) (position : RationalMap)
     (action : { value : Matrix (RationalFunction 2) //
-      value = Sector.Triangle.compactFrameAction row.2.2.1 })
+      value = Sector.Triangle.compactFrameAction row.pullback })
     (along : Matrix (RationalFunction 2))
     (original : along = Matrix.map
       (fun coefficient => coefficient.compose (Point.environment position)) action.val)
-    (image : Prepared.MatrixImage ray along) (second : Prepared image.2.1.curve 0 1)
+    (image : Prepared.MatrixImage ray along) (second : Prepared image.horizontal.curve 0 1)
     (time : Rational) (rayDefined : curve.denominatorAt time ≠ 0)
     (positionDefined : position.Defined (⟨time, 0⟩ : Point Rational))
     (inside : Sector.Triangle.Contains quarter (position.eval (⟨time, 0⟩ : Point Rational)))
-    {mapAdmitted : row.2.1.Admitted (position.eval (⟨time, 0⟩ : Point Rational))}
-    (mapData : RationalMap.Differential row.2.1 (position.eval (⟨time, 0⟩ : Point Rational)) mapAdmitted)
+    {mapAdmitted : row.expressions.Admitted (position.eval (⟨time, 0⟩ : Point Rational))}
+    (mapData : RationalMap.Differential row.expressions (position.eval (⟨time, 0⟩ : Point Rational)) mapAdmitted)
     {targetAdmitted : Stereographic.metric.Admitted mapData.image}
     (targetData : Field.Differential Stereographic.metric mapData.image targetAdmitted)
-    {sourceAdmitted : row.2.2.1.source.Admitted (position.eval (⟨time, 0⟩ : Point Rational))}
-    (sourceData : Field.Differential row.2.2.1.source (position.eval (⟨time, 0⟩ : Point Rational)) sourceAdmitted)
+    {sourceAdmitted : row.pullback.source.Admitted (position.eval (⟨time, 0⟩ : Point Rational))}
+    (sourceData : Field.Differential row.pullback.source (position.eval (⟨time, 0⟩ : Point Rational)) sourceAdmitted)
     (frame : Gram.Frame sourceData.form ((density_on quarter row).parameterMap sourceData inside)
       (⟨1, 0⟩ : Point Rational)) :
-    (image.2.1.curve.point time).normSq = sourceData.form.matrix.a *
+    (image.horizontal.curve.point time).normSq = sourceData.form.matrix.a *
       Stereographic.density.eval (Point.environment mapData.image) * (curve.point time).normSq := by
   have reading := (source_image_position quarter row ray position action along original image second time
     rayDefined positionDefined inside mapData sourceData frame).2
   have isometry : Gram.Isometry sourceData.form targetData.form mapData.invertible :=
     Gram.Isometry.ofPullback mapData.factor mapData.factor_eq (map_positive quarter row _ inside mapData)
-      sourceData.form (row.2.2.1.source_cache mapData targetData sourceData) rfl
+      sourceData.form (row.pullback.source_cache mapData targetData sourceData) rfl
   have conformal : targetData.form.matrix = Matrix.scalarScale
       (Stereographic.density.eval (Point.environment mapData.image)) Matrix.identity := by
     have actual := targetData.form_eq.trans (Field.Conformal.formAt Stereographic.density mapData.image)
@@ -1210,10 +1221,10 @@ public theorem source_image_norm {curve : RationalCurve} (quarter : Quadrant) (r
   rewrite [← mapData.inverse_original] at norm
   have real := congrArg Pair.re reading
   have imaginary := congrArg Pair.im reading
-  change (image.2.1.curve.point time).re = _ at real
-  change (image.2.1.curve.point time).im = _ at imaginary
-  change (image.2.1.curve.point time).re * (image.2.1.curve.point time).re +
-    (image.2.1.curve.point time).im * (image.2.1.curve.point time).im = _
+  change (image.horizontal.curve.point time).re = _ at real
+  change (image.horizontal.curve.point time).im = _ at imaginary
+  change (image.horizontal.curve.point time).re * (image.horizontal.curve.point time).re +
+    (image.horizontal.curve.point time).im * (image.horizontal.curve.point time).im = _
   rewrite [real, imaginary]
   have pointNorm : (ray.chartPoint time).x ^ 2 + (ray.chartPoint time).y ^ 2 =
       (curve.point time).normSq := by
@@ -1331,11 +1342,11 @@ public theorem position_maps (quarter : Quadrant) (index : Fin 6) (time : Ration
 
 /-- The actual retained phi sends every native chronological base to the same original physical base. -/
 public theorem mapped_positions (quarter : Quadrant) (index : Fin 6) (time : Rational) :
-    (caches.2.get quarter).1.val.eval (((positionMaps quarter).1.get index).eval
+    (caches.2.get quarter).map.eval (((positionMaps quarter).1.get index).eval
       (⟨time, 0⟩ : Point Rational)) =
         ((positionMaps quarter).2.get index).eval (⟨time, 0⟩ : Point Rational) := by
   have saved := position_maps quarter index time
-  rewrite [(caches.2.get quarter).1.property, saved.2.2.1, saved.2.2.2]
+  rewrite [(caches.2.get quarter).map_eq, saved.2.2.1, saved.2.2.2]
   have cases : ∀ index : Fin 6, index = 0 ∨ index = 1 ∨ index = 2 ∨ index = 3 ∨ index = 4 ∨ index = 5 := by decide
   rcases cases index with rfl | rfl | rfl | rfl | rfl | rfl
   · exact Sector.Triangle.toSector_radial_out boundaries quarter time
@@ -1662,8 +1673,8 @@ private theorem composed_denominators (quarter : Quadrant)
 
 /-- The retained curvature density has a unit denominator floor at every original reference point. -/
 public theorem row_density_denominator (quarter : Quadrant) (row : Row quarter) (point : Point Rational) :
-    1 ≤ row.2.2.2.1.val.denominator.eval (Point.environment point) := by
-  rcases row with ⟨⟨map, original⟩, expressions, pullback, ⟨density, densityOriginal⟩, coframe⟩
+    1 ≤ row.density.denominator.eval (Point.environment point) := by
+  rcases row with ⟨map, original, expressions, pullback, density, densityOriginal, coframe, coframeOriginal⟩
   cases original
   let jacobian := expressions.jacobian
   let environment := Point.environment point
@@ -1681,10 +1692,10 @@ public theorem row_density_denominator (quarter : Quadrant) (row : Row quarter) 
 
 /-- At every original reference point the retained density reads the spherical coefficient times the true Jacobian. -/
 public theorem row_density_eval (quarter : Quadrant) (row : Row quarter) (point : Point Rational) :
-    row.2.2.2.1.val.eval (Point.environment point) =
-      row.2.1.determinant.eval (Point.environment point) *
-        Stereographic.density.eval (Point.environment (row.1.val.eval point)) := by
-  rcases row with ⟨⟨map, original⟩, expressions, pullback, ⟨density, densityOriginal⟩, coframe⟩
+    row.density.eval (Point.environment point) =
+      row.expressions.determinant.eval (Point.environment point) *
+        Stereographic.density.eval (Point.environment (row.map.eval point)) := by
+  rcases row with ⟨map, original, expressions, pullback, density, densityOriginal, coframe, coframeOriginal⟩
   cases original
   change density.eval (Point.environment point) = expressions.determinant.eval (Point.environment point) *
     Stereographic.density.eval (Point.environment ((Sector.Triangle.toSector quarter).eval point))
@@ -1707,8 +1718,8 @@ public theorem source_action_denominators (quarter : Quadrant) (point : Point Ra
     MatrixDenominators (sourceAction quarter).val point (1 / 4) := by
   rewrite [(sourceAction quarter).property]
   let row := caches.2.get quarter
-  change MatrixDenominators (Sector.Triangle.compactFrameAction row.2.2.1) point (1 / 4)
-  rcases row with ⟨⟨map, original⟩, expressions, pullback, density, coframe⟩
+  change MatrixDenominators (Sector.Triangle.compactFrameAction row.pullback) point (1 / 4)
+  rcases row with ⟨map, original, expressions, pullback, density, densityOriginal, coframe, coframeOriginal⟩
   cases original
   have jacobian := jacobian_denominators quarter expressions point
   have coefficient := (composed_denominators quarter expressions pullback point).1
@@ -1718,7 +1729,6 @@ public theorem source_action_denominators (quarter : Quadrant) (point : Point Ra
   exact ⟨smaller.trans first, smaller.trans second, smaller.trans second, smaller.trans first⟩
 
 end Purelib.Examples.Geometry.Sphere.Reference.Curved.Phi
-
 
 namespace Purelib.Examples.Geometry.Sphere.Reference.Curved.Phi
 
@@ -1849,37 +1859,39 @@ private theorem action_denominators (matrix : Matrix (RationalFunction 2)) (coor
 public theorem source_image_denominator (quarter : Quadrant) (index : Fin 6)
     (image : Prepared.MatrixImage ((rays quarter).get index).2 ((matrices quarter).1.get index))
     (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    (1 / 16) ^ 2 * (1 / 16) ^ 2 ≤ (image.2.1.curve.denominatorAt time).normSq := by
-  have coordinates := cached_coordinate_denominator ((rays quarter).get index).2 image.1 time
+    (1 / 16) ^ 2 * (1 / 16) ^ 2 ≤ (image.horizontal.curve.denominatorAt time).normSq := by
+  have coordinates := cached_coordinate_denominator ((rays quarter).get index).2 image.coordinates time
     (ray_denominator_lower quarter index time)
-  have actual := action_denominators _ image.1.val (⟨time, 0⟩ : Point Rational) (1 / 4) (by decide)
+  have actual := action_denominators _ image.coordinates.val (⟨time, 0⟩ : Point Rational) (1 / 4) (by decide)
     (source_matrix_denominators quarter index time lower upper) coordinates
   have scalar : (1 / 16 : Rational) = (1 / 4) * (1 / 4) := by decide
-  have first : 1 / 16 ≤ (RationalMap.matrixAction ((matrices quarter).1.get index) image.1.val).x.denominator.eval
+  have first : 1 / 16 ≤
+      (RationalMap.matrixAction ((matrices quarter).1.get index) image.coordinates.val).x.denominator.eval
       (Point.environment (⟨time, 0⟩ : Point Rational)) := scalar.trans_le actual.1
-  have last : 1 / 16 ≤ (RationalMap.matrixAction ((matrices quarter).1.get index) image.1.val).y.denominator.eval
+  have last : 1 / 16 ≤
+      (RationalMap.matrixAction ((matrices quarter).1.get index) image.coordinates.val).y.denominator.eval
       (Point.environment (⟨time, 0⟩ : Point Rational)) := scalar.trans_le actual.2
   have firstSquare := Arithmetic.pow_le_pow_direct (by decide : (0 : Rational) ≤ 1 / 16) first 2
   have lastSquare := Arithmetic.pow_le_pow_direct (by decide : (0 : Rational) ≤ 1 / 16) last 2
-  exact image.2.1.denominator_sq_lower time ((1 / 16) ^ 2) ((1 / 16) ^ 2)
+  exact image.horizontal.denominator_sq_lower time ((1 / 16) ^ 2) ((1 / 16) ^ 2)
     (Arithmetic.sq_nonneg_direct _) (Arithmetic.sq_nonneg_direct _) firstSquare lastSquare
 
 /-- Every actual target-image Horizontal has its genuine uniform unit denominator quadrance floor. -/
 public theorem target_image_denominator (quarter : Quadrant) (index : Fin 6)
     (image : Prepared.MatrixImage ((rays quarter).get index).2 ((matrices quarter).2.get index))
-    (time : Rational) : 1 ≤ (image.2.1.curve.denominatorAt time).normSq := by
-  have coordinates := cached_coordinate_denominator ((rays quarter).get index).2 image.1 time
+    (time : Rational) : 1 ≤ (image.horizontal.curve.denominatorAt time).normSq := by
+  have coordinates := cached_coordinate_denominator ((rays quarter).get index).2 image.coordinates time
     (ray_denominator_lower quarter index time)
-  have actual := action_denominators _ image.1.val (⟨time, 0⟩ : Point Rational) 1 (by decide)
+  have actual := action_denominators _ image.coordinates.val (⟨time, 0⟩ : Point Rational) 1 (by decide)
     (target_matrix_denominators quarter index time) coordinates
-  have first : 1 ≤ (RationalMap.matrixAction ((matrices quarter).2.get index) image.1.val).x.denominator.eval
+  have first : 1 ≤ (RationalMap.matrixAction ((matrices quarter).2.get index) image.coordinates.val).x.denominator.eval
       (Point.environment (⟨time, 0⟩ : Point Rational)) := (by decide : (1 : Rational) = 1 * 1).trans_le actual.1
-  have last : 1 ≤ (RationalMap.matrixAction ((matrices quarter).2.get index) image.1.val).y.denominator.eval
+  have last : 1 ≤ (RationalMap.matrixAction ((matrices quarter).2.get index) image.coordinates.val).y.denominator.eval
       (Point.environment (⟨time, 0⟩ : Point Rational)) := (by decide : (1 : Rational) = 1 * 1).trans_le actual.2
   have firstSquare := Arithmetic.pow_le_pow_direct (by decide : (0 : Rational) ≤ 1) first 2
   have lastSquare := Arithmetic.pow_le_pow_direct (by decide : (0 : Rational) ≤ 1) last 2
   exact (by decide : (1 : Rational) = 1 ^ 2 * 1 ^ 2).trans_le
-    (image.2.1.denominator_sq_lower time (1 ^ 2) (1 ^ 2)
+    (image.horizontal.denominator_sq_lower time (1 ^ 2) (1 ^ 2)
       (Arithmetic.sq_nonneg_direct _) (Arithmetic.sq_nonneg_direct _) firstSquare lastSquare)
 
 end Purelib.Examples.Geometry.Sphere.Reference.Curved.Phi

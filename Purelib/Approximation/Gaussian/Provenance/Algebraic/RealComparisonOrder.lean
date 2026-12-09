@@ -881,21 +881,31 @@ private theorem mul_sym_bounds {m n x y : Rational} (mNn : 0 ≤ m) (nNn : 0 ≤
     Basic.max_le (Basic.max_le (le_refl _) negLe) (Basic.max_le negLe (le_refl _))
   exact ⟨loEq.trans h.1, h.2.trans hiEq⟩
 
+set_option genInjectivity false in
 /-- Stage-backed box enclosure for an arithmetic provenance tree with zero `stateAt` evaluations. -/
-abbrev BoxState (channel : CoherentNamed) :=
-  (state : channel.name.process.State) ×
-  (reLo : Rational) × (reHi : Rational) × (imBound : Rational) ×
-  PLift (0 ≤ imBound ∧
-    (∀ {v : Data.Gaussian.Basic.Canonical},
-      channel.name.process.Possible state v → channel.name.process.Possible channel.name.state v) ∧
-    (∀ {v : Data.Gaussian.Basic.Canonical},
-      channel.name.process.Possible state v →
-        reLo ≤ v.re ∧ v.re ≤ reHi ∧ -imBound ≤ v.im ∧ v.im ≤ imBound))
+structure BoxState (channel : CoherentNamed) where
+  /-- The retained process state backing this box enclosure. -/
+  state : channel.name.process.State
+  /-- Lower bound on the real part of every possible value at `state`. -/
+  reLo : Rational
+  /-- Upper bound on the real part of every possible value at `state`. -/
+  reHi : Rational
+  /-- Nonnegative symmetric bound on the imaginary part of every possible value at `state`. -/
+  imBound : Rational
+  /-- The imaginary bound is nonnegative. -/
+  imBound_nonneg : 0 ≤ imBound
+  /-- Every value possible at `state` remains possible at the initial channel state. -/
+  persists : ∀ {v : Data.Gaussian.Basic.Canonical},
+    channel.name.process.Possible state v → channel.name.process.Possible channel.name.state v
+  /-- Every value possible at `state` lies in `[reLo, reHi] × [-imBound, imBound]`. -/
+  bounds : ∀ {v : Data.Gaussian.Basic.Canonical},
+    channel.name.process.Possible state v →
+      reLo ≤ v.re ∧ v.re ≤ reHi ∧ -imBound ≤ v.im ∧ v.im ≤ imBound
 
 /-- Exact zero-radius stage-backed box enclosure for a real exact Gaussian scalar. -/
 def BoxState.exactReal (c : Data.Gaussian.Basic.Canonical) (imZero : c.im = 0) :
     BoxState (CoherentNamed.Coherence.exact c) :=
-  ⟨(CoherentNamed.Coherence.exact c).name.state, c.re, c.re, 0, ⟨le_refl 0, fun p => p, by
+  ⟨(CoherentNamed.Coherence.exact c).name.state, c.re, c.re, 0, le_refl 0, fun p => p, by
     intro v possible
     have inBall := (CoherentNamed.Coherence.exact c).name.process.possible_inside possible
     have nSq : normSq (v - c) ≤ 0 := inBall
@@ -932,18 +942,18 @@ def BoxState.exactReal (c : Data.Gaussian.Basic.Canonical) (imZero : c.im = 0) :
         _ = 0 + 0 := by rw [h0]
         _ = 0 := by ring1
     rw [vReEq, vImEq]
-    exact ⟨le_rfl, le_rfl, by decide, le_rfl⟩⟩⟩
+    exact ⟨le_rfl, le_rfl, by decide, le_rfl⟩⟩
 
 /-- Add two stage-backed rectangular box enclosures on coherent sum channels. -/
 def BoxState.add {first second : CoherentNamed} (left : BoxState first) (right : BoxState second) :
     BoxState (first.add second) :=
-  let ⟨s1, lo1, hi1, im1, ⟨im1Nn, pers1, b1⟩⟩ := left
-  let ⟨s2, lo2, hi2, im2, ⟨im2Nn, pers2, b2⟩⟩ := right
+  let ⟨s1, lo1, hi1, im1, im1Nn, pers1, b1⟩ := left
+  let ⟨s2, lo2, hi2, im2, im2Nn, pers2, b2⟩ := right
   have imSumNn : 0 ≤ im1 + im2 := by
     have h := add_le_add_direct im1Nn im2Nn
     have eq0 : (0 : Rational) + 0 = 0 := by ring1
     rwa [eq0] at h
-  ⟨(s1, s2), lo1 + lo2, hi1 + hi2, im1 + im2, ⟨imSumNn, by
+  ⟨(s1, s2), lo1 + lo2, hi1 + hi2, im1 + im2, imSumNn, by
     intro v poss
     obtain ⟨u, w, uPoss, wPoss, rfl⟩ := poss
     exact ⟨u, w, pers1 uPoss, pers2 wPoss, rfl⟩, by
@@ -955,13 +965,13 @@ def BoxState.add {first second : CoherentNamed} (left : BoxState first) (right :
     have eqNeg : -im1 + -im2 = -(im1 + im2) := by ring1
     rw [eqNeg] at hImLo
     exact ⟨add_le_add_direct bu.1 bw.1, add_le_add_direct bu.2.1 bw.2.1,
-      hImLo, add_le_add_direct bu.2.2.2 bw.2.2.2⟩⟩⟩
+      hImLo, add_le_add_direct bu.2.2.2 bw.2.2.2⟩⟩
 
 /-- Multiply two stage-backed rectangular box enclosures on coherent product channels. -/
 def BoxState.mul {first second : CoherentNamed} (left : BoxState first) (right : BoxState second) :
     BoxState (first.mul second) :=
-  let ⟨s1, lo1, hi1, im1, ⟨im1Nn, pers1, b1⟩⟩ := left
-  let ⟨s2, lo2, hi2, im2, ⟨im2Nn, pers2, b2⟩⟩ := right
+  let ⟨s1, lo1, hi1, im1, im1Nn, pers1, b1⟩ := left
+  let ⟨s2, lo2, hi2, im2, im2Nn, pers2, b2⟩ := right
   let pMin := min (min (lo1 * lo2) (lo1 * hi2)) (min (hi1 * lo2) (hi1 * hi2))
   let pMax := max (max (lo1 * lo2) (lo1 * hi2)) (max (hi1 * lo2) (hi1 * hi2))
   let imProd := im1 * im2
@@ -974,7 +984,7 @@ def BoxState.mul {first second : CoherentNamed} (left : BoxState first) (right :
     have h := add_le_add_direct (mul_nonneg_direct lMaxNn im2Nn) (mul_nonneg_direct im1Nn rMaxNn)
     have eq0 : (0 : Rational) + 0 = 0 := by ring1
     rwa [eq0] at h
-  ⟨(s1, s2), pMin - imProd, pMax + imProd, imOut, ⟨imOutNn, by
+  ⟨(s1, s2), pMin - imProd, pMax + imProd, imOut, imOutNn, by
     intro v poss
     obtain ⟨u, w, uPoss, wPoss, rfl⟩ := poss
     exact ⟨u, w, pers1 uPoss, pers2 wPoss, rfl⟩, by
@@ -1011,14 +1021,13 @@ def BoxState.mul {first second : CoherentNamed} (left : BoxState first) (right :
     have eqImNeg : -(lMax * im2) + -(im1 * rMax) = -imOut := by
       dsimp only [imOut]; ring1
     rw [eqImNeg] at imLoB
-    exact ⟨reLoB, reHiB, imLoB, add_le_add_direct hCross1.2 hCross2.2⟩⟩⟩
+    exact ⟨reLoB, reHiB, imLoB, add_le_add_direct hCross1.2 hCross2.2⟩⟩
 
 /-- Build a strict real-order certificate directly from two separated stage-backed boxes. -/
 def BoxState.strict {first second : CoherentNamed} (left : BoxState first) (right : BoxState second)
-    (separated : left.2.2.1 < right.2.1) : RealOrder.Strict first second :=
-  let ⟨s1, _, _, _, ⟨_, pers1, b1⟩⟩ := left
-  let ⟨s2, _, _, _, ⟨_, pers2, b2⟩⟩ := right
-  strictOfStageBounds s1 pers1 s2 pers2 separated (fun p => (b1 p).2.1) (fun p => (b2 p).1)
+    (separated : left.reHi < right.reLo) : RealOrder.Strict first second :=
+  strictOfStageBounds left.state left.persists right.state right.persists separated
+    (fun p => (left.bounds p).2.1) (fun p => (right.bounds p).1)
 
 /-- Evaluate a stage-backed rectangular box enclosure over an algebraic provenance tree without `stateAt`. -/
 def BoxState.ofOrigin (steps : Nat) (margin : Rational) (marginPos : 0 < margin) :
@@ -1027,7 +1036,7 @@ def BoxState.ofOrigin (steps : Nat) (margin : Rational) (marginPos : 0 < margin)
     let b := channel.name.process.ball channel.name.state
     if rZero : b.radiusSq = 0 then
       if imZero : b.center.im = 0 then
-        some ⟨channel.name.state, b.center.re, b.center.re, 0, ⟨le_refl 0, fun p => p, by
+        some ⟨channel.name.state, b.center.re, b.center.re, 0, le_refl 0, fun p => p, by
           intro v possible
           have inBall := channel.name.process.possible_inside possible
           have nSq : normSq (v - b.center) ≤ 0 := rZero ▸ inBall
@@ -1065,7 +1074,7 @@ def BoxState.ofOrigin (steps : Nat) (margin : Rational) (marginPos : 0 < margin)
               _ = 0 + 0 := by rw [h0]
               _ = 0 := by ring1
           rw [vReEq, vImEq]
-          exact ⟨le_rfl, le_rfl, by decide, le_rfl⟩⟩⟩
+          exact ⟨le_rfl, le_rfl, by decide, le_rfl⟩⟩
       else none
     else none
   | _, .root sidecar =>
@@ -1081,13 +1090,13 @@ def BoxState.ofOrigin (steps : Nat) (margin : Rational) (marginPos : 0 < margin)
           let refined := data.iterateBisect steps
           let t := refined.tailStage eq margin marginPos
           some ⟨t.1, refined.interval.lower - margin, refined.interval.upper + margin, margin,
-            ⟨marginPos.le, t.2.down.1, t.2.down.2⟩⟩
+            marginPos.le, t.2.down.1, t.2.down.2⟩
   | _, .powZero _ => some (BoxState.exactReal 1 rfl)
   | _, .neg sub =>
     match BoxState.ofOrigin steps margin marginPos sub with
     | none => none
-    | some ⟨s, lo, hi, imB, ⟨imNn, pers, bounds⟩⟩ =>
-      some ⟨s, -hi, -lo, imB, ⟨imNn, by
+    | some ⟨s, lo, hi, imB, imNn, pers, bounds⟩ =>
+      some ⟨s, -hi, -lo, imB, imNn, by
         intro v poss
         obtain ⟨u, uPoss, rfl⟩ := poss
         exact ⟨u, pers uPoss, rfl⟩, by
@@ -1098,12 +1107,12 @@ def BoxState.ofOrigin (steps : Nat) (margin : Rational) (marginPos : 0 < margin)
         have hIm2 := neg_le_neg_direct bu.2.2.1
         have eqNeg : -(-imB) = imB := by ring1
         rw [eqNeg] at hIm2
-        exact ⟨neg_le_neg_direct bu.2.1, neg_le_neg_direct bu.1, hIm1, hIm2⟩⟩⟩
+        exact ⟨neg_le_neg_direct bu.2.1, neg_le_neg_direct bu.1, hIm1, hIm2⟩⟩
   | _, .conj sub =>
     match BoxState.ofOrigin steps margin marginPos sub with
     | none => none
-    | some ⟨s, lo, hi, imB, ⟨imNn, pers, bounds⟩⟩ =>
-      some ⟨s, lo, hi, imB, ⟨imNn, by
+    | some ⟨s, lo, hi, imB, imNn, pers, bounds⟩ =>
+      some ⟨s, lo, hi, imB, imNn, by
         intro v poss
         obtain ⟨u, uPoss, rfl⟩ := poss
         exact ⟨u, pers uPoss, rfl⟩, by
@@ -1114,7 +1123,7 @@ def BoxState.ofOrigin (steps : Nat) (margin : Rational) (marginPos : 0 < margin)
         have hIm2 := neg_le_neg_direct bu.2.2.1
         have eqNeg : -(-imB) = imB := by ring1
         rw [eqNeg] at hIm2
-        exact ⟨bu.1, bu.2.1, hIm1, hIm2⟩⟩⟩
+        exact ⟨bu.1, bu.2.1, hIm1, hIm2⟩⟩
   | _, .arithmetic op lOrig rOrig =>
     match BoxState.ofOrigin steps margin marginPos lOrig, BoxState.ofOrigin steps margin marginPos rOrig with
     | some bLeft, some bRight =>
@@ -1152,10 +1161,10 @@ private def tryIntervalArithmeticOrder {first second : CoherentNamed}
     match BoxState.ofOrigin steps margin marginPos orig1,
         BoxState.ofOrigin steps margin marginPos orig2 with
     | some b1, some b2 =>
-      if lt12 : b1.2.2.1 < b2.2.1 then
+      if lt12 : b1.reHi < b2.reLo then
         some (orderOfStrict left right firstReal secondReal
           (.inl (transportStrict eq1 eq2 (BoxState.strict b1 b2 lt12))))
-      else if lt21 : b2.2.2.1 < b1.2.1 then
+      else if lt21 : b2.reHi < b1.reLo then
         some (orderOfStrict left right firstReal secondReal
           (.inr (transportStrict eq2 eq1 (BoxState.strict b2 b1 lt21))))
       else none

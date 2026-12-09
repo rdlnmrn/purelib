@@ -91,15 +91,15 @@ public theorem periodCurvature_cell_original
     (samples : Sewing.PeriodSamples (saved.sewnDiskRegion proper) (polynomialMetric height) grid clock spatial)
     (bank : Fin 2) (cell : ((saved.sewnDiskLayout proper).banks bank).Cell) :
     let strip := ((saved.sewnDiskLayout proper).banks bank).stripAt cell
-    ((samples.areas.get bank).get cell).total / samples.divisor =
+    ((samples.areas.get bank).get cell).total / samples.divisorCache.value =
       (Mesh.uniform strip.box spatial).reading (densityPullback strip
         (samples.toPeriodSources.cellChart bank cell) (curvatureSource grid)) := by
   let strip := ((saved.sewnDiskLayout proper).banks bank).stripAt cell
   let chart := samples.toPeriodSources.cellChart bank cell
   let mesh := Mesh.uniform strip.box spatial
   let actual := (samples.areas.get bank).get cell
-  change actual.total / samples.divisor = mesh.reading _
-  rw [actual.total_reading, samples.divisor_eq, meshReading_div]
+  change actual.total / samples.divisorCache.value = mesh.reading _
+  rw [actual.total_reading, samples.divisorCache.eq, meshReading_div]
   exact mesh.reading_congr _ _ (fun tag _ => chartPeriodCurvature_eq grid strip chart tag samples.curvatureExpressions)
 
 /-- Compare the actual normalized sewn cell and a Cartesian mask of the same original physical cell.
@@ -116,7 +116,7 @@ public theorem periodCurvature_cell_mask
     let source := curvatureSource grid
     let physical := (Mesh.uniform strip.box spatial).observe source
     let bounds := curvatureSpatialBounds grid
-    Fraction.abs (((samples.areas.get bank).get cell).total / samples.divisor -
+    Fraction.abs (((samples.areas.get bank).get cell).total / samples.divisorCache.value -
       (physical.mask fun tag => strip.Contains ⟨tag.re, tag.im⟩).total) ≤
       strip.horizontal.width * fibreError strip.box bounds.val.slope bounds.val.value spatial := by
   let layout := saved.sewnDiskLayout proper

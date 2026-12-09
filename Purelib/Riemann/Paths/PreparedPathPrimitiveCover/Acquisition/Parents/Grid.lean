@@ -84,6 +84,7 @@ variable (parents : Parents basis sheet count retained)
 variable (first : (Cuts.Ambient curve).Contains start)
 variable (last : (Cuts.Ambient curve).Contains finish)
 
+set_option genInjectivity false in
 /-- Exact original grid partitions, locations and classifications of the same complete stored paid parents.
 
 The nearest SplitPrimitiveRequest also stores newly evaluated primitive
@@ -91,13 +92,19 @@ increments. This geometric cache only retains the original two splitting
 spines and their original face-bank outcomes; it neither evaluates a
 primitive nor replaces an existing source request or trace.
 -/
-@[expose] def GridFragments :=
-  Σ splits : { cached : PrimitiveSplits axes parents.covered.parents //
-      cached = PrimitiveSplits.build axes parents.covered.parents },
-    Σ located : { cached : LocatedPrimitiveSplits axes splits.val //
-        cached = LocatedPrimitiveSplits.build base.bank axes splits.val (endpoints_inside parents first last) },
-      { classified : LocatedPrimitiveSplits.Classifications base.faces located.val //
-        classified = LocatedPrimitiveSplits.classify base.faces located.val }
+structure GridFragments where
+  /-- The same stored original grid-crossing partitions without another split. -/
+  splits : PrimitiveSplits axes parents.covered.parents
+  /-- The stored partitions are the original factory on the identical actual paid parent list. -/
+  splits_eq : splits = PrimitiveSplits.build axes parents.covered.parents
+  /-- The same complete original cell-location spine on those retained partitions. -/
+  locations : LocatedPrimitiveSplits axes splits
+  /-- The stored locations are the original factory on the same cached partitions and derived endpoint containment. -/
+  locations_eq : locations = LocatedPrimitiveSplits.build base.bank axes splits (endpoints_inside parents first last)
+  /-- Every original regular-face or branch-hole payload at its retained finite position. -/
+  classifications : LocatedPrimitiveSplits.Classifications base.faces locations
+  /-- The classification keeps the complete original lookup outcomes on the same retained location spine. -/
+  classifications_eq : classifications = LocatedPrimitiveSplits.classify base.faces locations
 
 namespace GridFragments
 
@@ -106,30 +113,7 @@ def build : GridFragments base axes parents first last :=
   let splits := PrimitiveSplits.build axes parents.covered.parents
   let located := LocatedPrimitiveSplits.build base.bank axes splits (endpoints_inside parents first last)
   let classified := LocatedPrimitiveSplits.classify base.faces located
-  ⟨⟨splits, rfl⟩, ⟨located, rfl⟩, ⟨classified, rfl⟩⟩
-
-variable (cached : GridFragments base axes parents first last)
-
-/-- Read the same stored original grid-crossing partitions without another split. -/
-@[expose] def splits : PrimitiveSplits axes parents.covered.parents := cached.1.val
-
-/-- Read the same complete original cell-location spine on those retained partitions. -/
-@[expose] def locations : LocatedPrimitiveSplits axes cached.splits := cached.2.1.val
-
-/-- Read every original regular-face or branch-hole payload at its retained finite position. -/
-@[expose] def classifications : LocatedPrimitiveSplits.Classifications base.faces cached.locations :=
-  cached.2.2.val
-
-/-- The stored partitions are the original factory on the identical actual paid parent list. -/
-theorem splits_eq : cached.splits = PrimitiveSplits.build axes parents.covered.parents := cached.1.property
-
-/-- The stored locations are the original factory on the same cached partitions and derived endpoint containment. -/
-theorem locations_eq : cached.locations = LocatedPrimitiveSplits.build base.bank axes cached.splits
-    (endpoints_inside parents first last) := cached.2.1.property
-
-/-- The classification keeps the complete original lookup outcomes on the same retained location spine. -/
-theorem classifications_eq : cached.classifications = LocatedPrimitiveSplits.classify base.faces cached.locations :=
-  cached.2.2.property
+  ⟨splits, rfl, located, rfl, classified, rfl⟩
 
 end GridFragments
 

@@ -32,11 +32,18 @@ variable {bounds : UniformBounds patch} {uniformFloor : Nat}
 variable {requests : IntegrandRequests bounds uniformFloor (allowance / 4)} {fraction : Rational}
 variable (row : Row) (readings : CellModels.Readings models requests fraction)
 
+set_option genInjectivity false in
 /-- One row factor, same-root denotation and original source-polynomial value on the actual query reading. -/
-@[expose] def QueryValue :=
-  Σ _factor : {scalar : Canonical // scalar = (row.numerator parameter).eval (models.coordinate.point fraction)},
-  Σ denotation : PrimitiveDenotation readings.sample row.pairs (row.numerator parameter),
-    PrimitiveValue readings.reading row.pairs (row.numerator parameter) denotation (row.spatial request.models)
+structure QueryValue where
+  /-- The once-evaluated original row numerator factor at the query point. -/
+  factor : Canonical
+  /-- The retained factor equals the row numerator evaluated at the model coordinate point. -/
+  factor_eq : factor = (row.numerator parameter).eval (models.coordinate.point fraction)
+  /-- The primitive denotation at the actual retained source query's original sheet generator. -/
+  denotation : PrimitiveDenotation readings.sample row.pairs (row.numerator parameter)
+  /-- The actual source-model primitive value, same shared root reading and finite source residual. -/
+  value : PrimitiveValue readings.reading.value row.pairs (row.numerator parameter)
+    denotation (row.spatial request.models)
 
 namespace QueryValue
 
@@ -52,7 +59,7 @@ def build : QueryValue row readings :=
   let multiplier : {scalar : Canonical // scalar = readings.bounds.parameterInverse ^ (row.pairs.val + 1)} :=
     match row with
     | .inl _ => ⟨readings.bounds.parameterInverse, (pow_one _).symm⟩
-    | .inr _ => ⟨readings.inverseSquare, readings.inverseSquare_eq⟩
+    | .inr _ => ⟨readings.inverseSquare.value, readings.inverseSquare.eq⟩
   let denotation := retainPrimitiveDenotation readings.sample readings.bounds row.pairs (row.numerator parameter)
     ⟨factor, rfl⟩ multiplier
   have compiled : (row.spatial request.models).eval (models.coordinate.point fraction) =
@@ -60,21 +67,9 @@ def build : QueryValue row readings :=
         (primitivePolynomial request.models.powers row.pairs).eval (models.coordinate.point fraction) := by
     rewrite [row.spatial_eq request.models, DensePolynomial.eval_mul]
     rfl
-  let value := retainPrimitiveValue readings.reading row.pairs (row.numerator parameter) denotation
+  let value := retainPrimitiveValue readings.reading.value row.pairs (row.numerator parameter) denotation
     (row.spatial request.models) compiled ⟨factor, rfl⟩
-  ⟨⟨factor, rfl⟩, denotation, value⟩
-
-variable {row readings}
-variable (queried : QueryValue row readings)
-
-/-- Read the same once-evaluated original row numerator factor. -/
-abbrev factor := queried.1.val
-
-/-- Read the primitive denotation at the actual retained source query's original sheet generator. -/
-abbrev denotation := queried.2.1
-
-/-- Read the actual source-model primitive value, same shared root reading and finite source residual. -/
-abbrev value := queried.2.2
+  ⟨factor, rfl, denotation, value⟩
 
 end QueryValue
 

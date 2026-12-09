@@ -304,21 +304,21 @@ public def select (original : List (wall.PairedHit (owner := owner) points)) :
 
 end WallSpan
 
-set_option genInjectivity false in
-/-- A checked traversal of one actual kept wall through any number of original paired edges.
+namespace WallTrace
 
-The old and new wall endpoints can differ inside the terminal face. The
-retained finite banks certify that this difference passes no additional
-original crossing and that the complete ordered face traversal uses the
-actual original directed incidences.
--/
-public structure WallTrace (entry exit : Fin owner.boundary.length) where
-  /-- Exact old supporting-wall endpoints and actual new representative. -/
-  span : wall.WallSpan points entry exit
+set_option genInjectivity false in
+/-- Non-incidence clearance of vertices and non-endpoint boundary occurrences along the retained wall span. -/
+public structure Clearance {entry exit : Fin owner.boundary.length}
+    (span : wall.WallSpan points entry exit) : Prop where
   /-- The original vertex bank is clear of both supported wall spans. -/
   verticesClear : ∀ index, span.vertexClear index
   /-- The other original boundary occurrences have no hits on either wall span. -/
   boundariesClear : ∀ index, span.boundaryClear index
+
+set_option genInjectivity false in
+/-- Retained paired-edge crossings, wall selection and sorted physical-order cache for one wall span. -/
+public structure Hits {entry exit : Fin owner.boundary.length}
+    (span : wall.WallSpan points entry exit) where
   /-- All original paired crossings, computed once by their original affine edge clocks. -/
   original : List (wall.PairedHit (owner := owner) points)
   /-- The bank uses exactly the original paired affine intersections. -/
@@ -335,8 +335,26 @@ public structure WallTrace (entry exit : Fin owner.boundary.length) where
   ordered_eq : ordered = sort (wall.hitClock points) selected
   /-- Every occurrence is retained, including the original multiplicity. -/
   count_eq : ordered.length = selected.length
+
+end WallTrace
+
+set_option genInjectivity false in
+/-- A checked traversal of one actual kept wall through any number of original paired edges.
+
+The old and new wall endpoints can differ inside the terminal face. The
+retained finite banks certify that this difference passes no additional
+original crossing and that the complete ordered face traversal uses the
+actual original directed incidences.
+-/
+public structure WallTrace (entry exit : Fin owner.boundary.length) where
+  /-- Exact old supporting-wall endpoints and actual new representative. -/
+  span : wall.WallSpan points entry exit
+  /-- Non-incidence clearance of original vertices and other boundary occurrences. -/
+  clearance : WallTrace.Clearance wall points span
+  /-- Retained paired crossings, wall-span selection and sorted physical-order cache. -/
+  hits : WallTrace.Hits wall points span
   /-- The exact original face traversal of every paired occurrence. -/
-  walked : wall.WallWalk checked points ordered (checked.corner (.boundary entry)).face
+  walked : wall.WallWalk checked points hits.ordered (checked.corner (.boundary entry)).face
     (checked.corner (.boundary exit)).face
   /-- The traversal reaches the requested original terminal face. -/
   complete : walked.Complete
@@ -345,6 +363,47 @@ namespace WallTrace
 
 variable {wall checked points} {entry exit : Fin owner.boundary.length}
   (trace : wall.WallTrace checked points entry exit)
+
+/-- The original vertex bank is clear of both supported wall spans. -/
+public theorem verticesClear (index : Fin vertices) : trace.span.vertexClear index :=
+  trace.clearance.verticesClear index
+
+/-- The other original boundary occurrences have no hits on either wall span. -/
+public theorem boundariesClear (index : Fin owner.boundary.length) : trace.span.boundaryClear index :=
+  trace.clearance.boundariesClear index
+
+/-- All original paired crossings, computed once by their original affine edge clocks. -/
+public abbrev original : List (wall.PairedHit (owner := owner) points) :=
+  trace.hits.original
+
+/-- The bank uses exactly the original paired affine intersections. -/
+public theorem original_eq : trace.original = wall.pairedHits points :=
+  trace.hits.original_eq
+
+/-- No original crossed pair is lost or gained when the old endpoint is moved to its new representative. -/
+public theorem terminalsClear (index : Fin trace.original.length) :
+    trace.span.terminalClear (trace.original.get index) :=
+  trace.hits.terminalsClear index
+
+/-- The original paired crossings on the old supported wall segment. -/
+public abbrev selected : List (wall.PairedHit (owner := owner) points) :=
+  trace.hits.selected
+
+/-- The retained selection uses the same original bank. -/
+public theorem selected_eq : trace.selected = trace.span.select trace.original :=
+  trace.hits.selected_eq
+
+/-- The selected original edges in exact physical wall order. -/
+public abbrev ordered : List (wall.PairedHit (owner := owner) points) :=
+  trace.hits.ordered
+
+/-- The exact cached result of rational sorting by wall coordinate. -/
+public theorem ordered_eq : trace.ordered = sort (wall.hitClock points) trace.selected :=
+  trace.hits.ordered_eq
+
+/-- Every occurrence is retained, including the original multiplicity. -/
+public theorem count_eq : trace.ordered.length = trace.selected.length :=
+  trace.hits.count_eq
 
 /-- The actual ordered original paired indices strictly increase in physical wall position. -/
 public theorem increasing :
@@ -468,8 +527,9 @@ public def checkWallTrace (entry exit : Fin owner.boundary.length) : wall.WallTr
                     (checked.corner (.boundary entry)).face
                   letI := walked.completeDecision
                   if complete : walked.Complete then
-                    .checked ⟨span, verticesClear, boundariesClear, original, rfl, terminalsClear,
-                      selected, rfl, ordered, rfl, sameCount, walked, complete⟩
+                    .checked ⟨span, ⟨verticesClear, boundariesClear⟩,
+                      ⟨original, rfl, terminalsClear, selected, rfl, ordered, rfl, sameCount⟩,
+                      walked, complete⟩
                   else .incidenceUnresolved span ordered walked complete
                 else .tied span original rfl sameCount
         else .unsupported first last support

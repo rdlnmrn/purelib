@@ -49,8 +49,8 @@ def withNumerator (bounds : PrimitiveResidualBounds root residual primitive 0)
   let value := numerator * retained.inverse.value
   let density := bounds.coefficient.scale half * retained.powers.cube
   let pulled := Spatial.Pullback.build coordinate density allowance nonnegative
-  ⟨⟨retained.inverse, retained.inverse_eq⟩, ⟨retained.powers, retained.powers_eq⟩,
-    ⟨value, rfl⟩, ⟨density, rfl⟩, ⟨pulled, rfl⟩⟩
+  ⟨retained.inverse, retained.powers, value, density, pulled,
+    ⟨retained.inverse_eq, retained.powers_eq, rfl, rfl, rfl⟩⟩
 
 /-- Retain the two original caches and exactly three new numerator-dependent values in the whole returned cell. -/
 private theorem packaged_withNumerator_factory (bounds : PrimitiveResidualBounds root residual primitive 0)
@@ -59,8 +59,9 @@ private theorem packaged_withNumerator_factory (bounds : PrimitiveResidualBounds
       (let value := numerator * retained.inverse.value
        let density := bounds.coefficient.scale half * retained.powers.cube
        let pulled := Spatial.Pullback.build coordinate density allowance nonnegative
-       ⟨⟨retained.inverse, retained.inverse_eq⟩, ⟨retained.powers, retained.powers_eq⟩,
-         ⟨value, rfl⟩, ⟨density, rfl⟩, ⟨pulled, rfl⟩⟩ : Cell bounds coordinate stage allowance nonnegative) := by rfl
+       ⟨retained.inverse, retained.powers, value, density, pulled,
+         ⟨retained.inverse_eq, retained.powers_eq, rfl, rfl, rfl⟩⟩ :
+        Cell bounds coordinate stage allowance nonnegative) := by rfl
 
 /-- Retain the two original caches and exactly three new numerator-dependent values in the whole returned cell. -/
 theorem withNumerator_factory (bounds : PrimitiveResidualBounds root residual primitive 0)
@@ -69,8 +70,9 @@ theorem withNumerator_factory (bounds : PrimitiveResidualBounds root residual pr
       (let value := numerator * retained.inverse.value
        let density := bounds.coefficient.scale half * retained.powers.cube
        let pulled := Spatial.Pullback.build coordinate density allowance nonnegative
-       ⟨⟨retained.inverse, retained.inverse_eq⟩, ⟨retained.powers, retained.powers_eq⟩,
-         ⟨value, rfl⟩, ⟨density, rfl⟩, ⟨pulled, rfl⟩⟩ : Cell bounds coordinate stage allowance nonnegative) :=
+       ⟨retained.inverse, retained.powers, value, density, pulled,
+         ⟨retained.inverse_eq, retained.powers_eq, rfl, rfl, rfl⟩⟩ :
+        Cell bounds coordinate stage allowance nonnegative) :=
   packaged_withNumerator_factory bounds retained
 
 /-- The numerator change retains the complete original finite inverse model at the same actual refinement index. -/

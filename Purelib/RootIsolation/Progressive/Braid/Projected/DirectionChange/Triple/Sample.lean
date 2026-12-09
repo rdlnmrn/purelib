@@ -2,7 +2,7 @@ module
 
 public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Phase.Sort
 public import Purelib.RootIsolation.Progressive.Braid.Projected.DirectionChange.Triple
-public import Purelib.Approximation.Gaussian.Equivalence.Sampling
+import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Field

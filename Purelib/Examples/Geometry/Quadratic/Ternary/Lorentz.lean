@@ -1,4 +1,5 @@
 module
+import Purelib.Geometry.Rotations.Ternary.Cayley.Spread
 
 import Purelib.Geometry.Quadratic.Ternary.Lorentz
 public import Purelib.Geometry.Quadratic.Ternary.Lorentz.Reflection

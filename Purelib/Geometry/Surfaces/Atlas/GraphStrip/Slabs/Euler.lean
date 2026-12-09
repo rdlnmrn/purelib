@@ -1,5 +1,8 @@
 module
 
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation.Cell
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Observation
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Curvature
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Euler.Metric
 import Purelib.Geometry.Plane.PolynomialForm.Pullback
@@ -71,12 +74,12 @@ same samples and angular admissions.
     (canonical : Source parameter) (period : CoherentNamed × GeometricApproximation)
     (angular : WordInputs.Preparation (fun index => (frame.get (Frame.occurrence index)).direction)
       (fun index => scans (Frame.occurrence index)) canonical period)
-    (full : NamedEquivalent angular.2.2.1.1.name period.1.name)
+    (full : NamedEquivalent angular.whole.value.name period.1.name)
     (alternative : Option ((head : CoherentNamed) ×
       NamedEquivalent head.name (checked.slabs.curvaturePrograms expressions original cell).output.name)) :
     (stokes : type_of% (checked.slabs.curvatureSources expressions original cell)) ×
       (observed : DependentVector fun side : Index => (stokes.1.get side).Observation) ×
-      EulerTerms angular.2.1 observed.get (fun side =>
+      EulerTerms angular.observations observed.get (fun side =>
         Connection.Geodesic.curveExpression factor.factorization connection
           ((ofSlab checked cell).get side).differential (sides side).differential 0 1)
         (selectedArea (checked.slabs.curvaturePrograms expressions original cell).output alternative) period.1 := by
@@ -135,7 +138,7 @@ head is used directly by the original normalization.
     (canonical : Source parameter) (period : CoherentNamed × GeometricApproximation)
     (angular : WordInputs.Preparation (fun index => (frame.get (Frame.occurrence index)).direction)
       (fun index => scans (Frame.occurrence index)) canonical period)
-    (full : NamedEquivalent angular.2.2.1.1.name period.1.name) (paidPeriod : Division.Prepared period.1)
+    (full : NamedEquivalent angular.whole.value.name period.1.name) (paidPeriod : Division.Prepared period.1)
     (alternative : Option ((head : CoherentNamed) ×
       NamedEquivalent head.name (checked.slabs.curvaturePrograms expressions original cell).output.name))
     (target : Rational) (positive : 0 < target) := by
@@ -181,7 +184,7 @@ head is used directly by the original normalization.
     (canonical : Source parameter) (period : CoherentNamed × GeometricApproximation)
     (angular : WordInputs.Preparation (fun index => (frame.get (Frame.occurrence index)).direction)
       (fun index => scans (Frame.occurrence index)) canonical period)
-    (full : NamedEquivalent angular.2.2.1.1.name period.1.name) (paidPeriod : Division.Prepared period.1)
+    (full : NamedEquivalent angular.whole.value.name period.1.name) (paidPeriod : Division.Prepared period.1)
     (target : Rational) (positive : 0 < target) :=
   readPolynomialEulerOfArea checked cell expressions unit original factor scaled identities metricAdmitted
     frame scans canonical period angular full paidPeriod none target positive

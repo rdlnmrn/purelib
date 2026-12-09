@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Geometry.Surfaces.Triangulation.Turning.Winding.Affine.Face
+import Purelib.Geometry.Surfaces.Triangulation.Turning.Winding.Affine.Face
 public import Purelib.Geometry.Surfaces.Triangulation.Turning.Winding.Affine.Links
 import Purelib.Data.List.Filter
 

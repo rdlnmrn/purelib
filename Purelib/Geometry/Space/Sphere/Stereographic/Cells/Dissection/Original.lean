@@ -6,7 +6,7 @@ import Purelib.Geometry.Space.Sphere.Stereographic.Curvature
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Boundaries.Turning
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Triangle.Radial.Map
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Map
-public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Boundary.Polynomial
+import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Boundary.Polynomial
 import Purelib.Geometry.Plane.Metric.Field
 public import Purelib.Geometry.Plane.Metric.Connection.Expressions
 import Purelib.Geometry.Plane.Metric.Curvature.Values

@@ -1,14 +1,15 @@
 module
 
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation.Cell
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Metric
 public import Purelib.Geometry.Plane.Metric.Field.Denominator
 import Purelib.Geometry.Plane.Metric.Field.Angular
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Geodesic
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Side.Floor
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Frame.SideBounds
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Side.Floor
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Frame.SideBounds
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Jet
-import Purelib.RationalFunctions.Curve.Turning.Map
+public import Purelib.RationalFunctions.Curve.Turning.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 

@@ -51,17 +51,17 @@ def groupedRequest (blocks : Blocks curve.polynomial start source finish target)
     (differential : Differential genus) (sheet : Fin 2) (accuracy : Fraction.Rational) (positive : 0 < accuracy) :
     {request : Blocks.PrimitiveRequest blocks differential sheet accuracy //
       normSq (gaussianSum (Blocks.ParentCaches.mapRequests (fun _ _ row => gaussianSum row.increments)
-        request.2.1 request.2.2.requests) -
+        request.caches request.sumRequest.requests) -
           gaussianSum (Blocks.ParentCaches.mapRequests (fun _ _ row =>
             (PathModel.mk (row.blocks.children.map CenteredEdge.model)).integralSample)
-              request.2.1 request.2.2.requests)) < accuracy} := by
+              request.caches request.sumRequest.requests)) < accuracy} := by
   let request := blocks.primitiveRequest differential sheet accuracy positive
   have left := Blocks.PrimitiveRequest.primitiveSum_eq_rows request
   have right := Blocks.PrimitiveRequest.integralSample_eq_rows request
-  have quantity := (congrArg (fun value => normSq (value - request.2.2.integralSample)) left).trans
+  have quantity := (congrArg (fun value => normSq (value - request.sumRequest.integralSample)) left).trans
     (congrArg (fun value => normSq (gaussianSum (Blocks.ParentCaches.mapRequests
-      (fun _ _ row => gaussianSum row.increments) request.2.1 request.2.2.requests) - value)) right)
-  exact ⟨request, Eq.mp (congrArg (fun value => value < accuracy) quantity) request.2.2.accurate⟩
+      (fun _ _ row => gaussianSum row.increments) request.caches request.sumRequest.requests) - value)) right)
+  exact ⟨request, Eq.mp (congrArg (fun value => value < accuracy) quantity) request.sumRequest.accurate⟩
 
 /-- The grouped producer returns the exact complete original request, not a reconstructed aggregate or cache view. -/
 example (blocks : Blocks curve.polynomial start source finish target) (differential : Differential genus)
@@ -73,21 +73,21 @@ example (blocks : Blocks curve.polynomial start source finish target) (different
 example {blocks : Blocks curve.polynomial start source finish target} {differential : Differential genus}
     {sheet : Fin 2} {accuracy : Fraction.Rational}
     (request : Blocks.PrimitiveRequest blocks differential sheet accuracy) :
-    request.2.2.refine request.2.1.proper 0 = request.2.2 :=
-  request.2.2.refine_zero request.2.1.proper
+    request.sumRequest.refine request.caches.proper 0 = request.sumRequest :=
+  request.sumRequest.refine_zero request.caches.proper
 
 /-- Reading actual refined model indices uses the one supplied global floor at every retained parent occurrence. -/
 example {blocks : Blocks curve.polynomial start source finish target} {differential : Differential genus}
     {sheet : Fin 2} {accuracy : Fraction.Rational}
     (request : Blocks.PrimitiveRequest blocks differential sheet accuracy) (minimum : Nat) :
     Blocks.ParentCaches.mapRequests (fun _ cache row =>
-      (List.ofFn (fun index : Fin cache.parents.length => (row.get index).request.index))) request.2.1
-        (request.2.2.requests.refine request.2.2.localTarget_positive request.2.1.proper minimum) =
+      (List.ofFn (fun index : Fin cache.parents.length => (row.get index).request.index))) request.caches
+        (request.sumRequest.requests.refine request.sumRequest.localTarget_positive request.caches.proper minimum) =
       Blocks.ParentCaches.mapRequests (fun _ cache row =>
         List.ofFn (fun index : Fin cache.parents.length =>
-          ((row.refine request.2.2.localTarget_positive cache.proper minimum).get index).request.index))
-            request.2.1 request.2.2.requests :=
-  Blocks.ParentCaches.mapRequests_refine _ request.2.1 request.2.2.requests
-    request.2.2.localTarget_positive minimum
+          ((row.refine request.sumRequest.localTarget_positive cache.proper minimum).get index).request.index))
+            request.caches request.sumRequest.requests :=
+  Blocks.ParentCaches.mapRequests_refine _ request.caches request.sumRequest.requests
+    request.sumRequest.localTarget_positive minimum
 
 end TestPurelib.Riemann.Prepared.ParentRequests

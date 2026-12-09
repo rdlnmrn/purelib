@@ -63,7 +63,7 @@ variable (vector : Vector3 Rational)
 
 /-- The opposite chart's representative of the original equatorial transported field. -/
 @[expose] def oppositeField (index : Quadrant) : RationalCurve :=
-  (traces.get index).outputCurve.mul (fieldCurve boundaries vector index)
+  (traces.get index).output.outputCurve.mul (fieldCurve boundaries vector index)
 
 /-- Retain the target derivative and cleared edge of the original transformed field. -/
 @[expose] def oppositePrepared (index : Quadrant) : Prepared (oppositeField vector index) 0 1 :=
@@ -79,7 +79,7 @@ private theorem native_defined (index : Quadrant) (time : Rational) :
 
 /-- The retained phase curve is defined on the entire original rational parameter line. -/
 private theorem phase_defined (index : Quadrant) (time : Rational) :
-    (traces.get index).outputCurve.denominatorAt time ≠ 0 := by
+    (traces.get index).output.outputCurve.denominatorAt time ≠ 0 := by
   intro zero
   have floor := output_denominator_one_le index time
   rewrite [zero, (show (0 : Canonical).normSq = 0 by decide)] at floor
@@ -99,7 +99,7 @@ theorem oppositeField_jacobian (index : Quadrant) (time : Rational) :
   let datum := data index time
   let trace := traces.get index
   let targetFrame := frames index time
-  let first := trace.outputPrepared
+  let first := trace.output.outputPrepared
   let second := (Equator.TransportWinding.preparations boundaries vector).get index
   let product := oppositePrepared vector index
   let sourceVector := Equator.chartPoint (fieldCurve boundaries vector index) time
@@ -183,7 +183,7 @@ def oppositeScan (native : Comparisons primary) (index : Quadrant)
   let nativeClearance : Certificate _ _ phase.interval :=
     native_interval vector native index ▸ source.retained_clearance
   let sourcePrepared := primary.get index
-  let clearance := Prepared.productClearance (traces.get index).outputPrepared sourcePrepared
+  let clearance := Prepared.productClearance (traces.get index).output.outputPrepared sourcePrepared
     product phase.retained_clearance nativeClearance
     (phase_defined index) (native_defined vector index)
   let targetClearance : Certificate product.edge.realPart product.edge.imagPart interval := same ▸ clearance
@@ -208,7 +208,7 @@ def transportAcross (native : Comparisons primary)
   let phase := quotientComparisons.get next
   let source := native.get next
   have interval := scan_interval next target product.edge_start product.edge_stop
-  have directions := Prepared.product_directions (traces.get next).outputPrepared
+  have directions := Prepared.product_directions (traces.get next).output.outputPrepared
     (primary.get next) product phase source target
     (native_interval vector native next) interval
     (fun time _ => phase_defined next time) (fun time _ => native_defined vector next time)
@@ -245,7 +245,7 @@ theorem oppositeScan_turn (native : Comparisons primary) (index : Quadrant)
     (scan_interval index target product.edge_start product.edge_stop) proper (fun _ => 1)
     (fun _ _ => by decide) ?_).symm
   intro time _
-  have productValue := Prepared.product_value (traces.get index).outputPrepared
+  have productValue := Prepared.product_value (traces.get index).output.outputPrepared
     (primary.get index) product time
     (phase_defined index time) (native_defined vector index time)
   exact productValue.trans (Pair.scale_one _).symm
@@ -283,10 +283,10 @@ theorem oppositeTurning (index : Quadrant)
     (nonzero : vector ≠ Vector3.zero) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
     (oppositePrepared vector index).turningCoefficient 1 time = Windows.coefficient index time +
       ((Equator.TransportWinding.preparations boundaries vector).get index).turningCoefficient 1 time := by
-  let phase := (traces.get index).outputPrepared
+  let phase := (traces.get index).output.outputPrepared
   let primary := (Equator.TransportWinding.preparations boundaries vector).get index
   let target := oppositePrepared vector index
-  have phaseNonzero : (traces.get index).outputCurve.point time ≠ 0 := by
+  have phaseNonzero : (traces.get index).output.outputCurve.point time ≠ 0 := by
     intro zero
     apply Windows.position_nonzero index time lower upper
     apply Pair.ext

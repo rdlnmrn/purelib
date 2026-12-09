@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter.Circuit.Sources.Assembly
 public import Purelib.Riemann.Meshes.LiftedPuncturedGrid.Refinement.CoveredRoutes
-public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterSources.Support
+import Purelib.Curves.Legendre.Degeneration.Radial.QuarterSources.Support
 import Purelib.Curves.Legendre.Periods.Fibre
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
@@ -72,24 +72,24 @@ theorem assemble_endpoints_inside : ∀ parent ∈ (assemble sources).geometry.p
       (Cuts.Ambient (Fibre.frameCurve frame)).Contains (parent.edge.point 1) := by
   have parents := assemble_parents sources
   change (assemble sources).geometry.parents =
-    (Realization.Sources.parentWords execution.first sources.1).flatten ++
-      ((Realization.Sources.parentWords execution.second.paid sources.2.1).flatten ++
-        ((Realization.Sources.parentWords execution.third.paid sources.2.2.1).flatten ++
-          ((Realization.Sources.parentWords execution.fourth.paid sources.2.2.2).flatten ++ []))) at parents
-  rewrite [← Realization.Sources.assemble_parents execution.first sources.1,
-    ← Realization.Sources.assemble_parents execution.second.paid sources.2.1,
-    ← Realization.Sources.assemble_parents execution.third.paid sources.2.2.1,
-    ← Realization.Sources.assemble_parents execution.fourth.paid sources.2.2.2] at parents
+    (Realization.Sources.parentWords execution.first sources.first).flatten ++
+      ((Realization.Sources.parentWords execution.second.paid sources.second).flatten ++
+        ((Realization.Sources.parentWords execution.third.paid sources.third).flatten ++
+          ((Realization.Sources.parentWords execution.fourth.paid sources.fourth).flatten ++ []))) at parents
+  rewrite [← Realization.Sources.assemble_parents execution.first sources.first,
+    ← Realization.Sources.assemble_parents execution.second.paid sources.second,
+    ← Realization.Sources.assemble_parents execution.third.paid sources.third,
+    ← Realization.Sources.assemble_parents execution.fourth.paid sources.fourth] at parents
   intro parent member
   have actual := Eq.mp (congrArg (fun parents => parent ∈ parents) parents) member
   rcases Data.List.Membership.mem_append.mp actual with first | afterFirst
-  · exact Realization.Sources.assemble_endpoints_inside execution.first sources.1 parent first
+  · exact Realization.Sources.assemble_endpoints_inside execution.first sources.first parent first
   · rcases Data.List.Membership.mem_append.mp afterFirst with second | afterSecond
-    · exact Realization.Sources.assemble_endpoints_inside execution.second.paid sources.2.1 parent second
+    · exact Realization.Sources.assemble_endpoints_inside execution.second.paid sources.second parent second
     · rcases Data.List.Membership.mem_append.mp afterSecond with third | afterThird
-      · exact Realization.Sources.assemble_endpoints_inside execution.third.paid sources.2.2.1 parent third
+      · exact Realization.Sources.assemble_endpoints_inside execution.third.paid sources.third parent third
       · rcases Data.List.Membership.mem_append.mp afterThird with fourth | empty
-        · exact Realization.Sources.assemble_endpoints_inside execution.fourth.paid sources.2.2.2 parent fourth
+        · exact Realization.Sources.assemble_endpoints_inside execution.fourth.paid sources.fourth parent fourth
         · exact (List.not_mem_nil empty).elim
 
 /-- The same complete original closed source assembly and its whole original factory. -/
@@ -114,6 +114,20 @@ theorem MeshAssembly.parents_inside (assembled : MeshAssembly execution sources)
   exact assemble_endpoints_inside execution sources parent
     (Eq.mp (congrArg (fun parents => parent ∈ parents) parents) member)
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
+open Purelib.Riemann.RootContinuation
+
+attribute [local irreducible]
+  Purelib.Curves.Legendre.Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+
+set_option genInjectivity false in
 /-- The given execution and source caches, original signed roots and actual newly constructed same-grid base word.
 
 The root chain retains its original incoming and return comparisons,
@@ -121,12 +135,16 @@ including empty stationary blocks. It is not replaced by the geometric
 base-word closure. All new grid/cell work is the original CoveredRoute
 producer on those exact covered parents.
 -/
-@[expose] def MeshWord : Type _ :=
-  {stored : Cache initial secondInput thirdInput fourthInput // stored = execution} ×
-  {stored : Sources (frame := frame) (basis := basis) (modelCount := modelCount) (floor := floor)
-      (sheet := sheet) (sourceTargets := sourceTargets) execution // stored = sources} ×
-  (assembled : MeshAssembly execution sources) ×
-  (_roots : {value : RootChain assembled.val.geometry.parents
+structure MeshWord where
+  /-- The retained four-quarter execution cache with its whole identity receipt. -/
+  storedExecution : {stored : Cache initial secondInput thirdInput fourthInput // stored = execution}
+  /-- The retained four-quarter source-family cache with its whole identity receipt. -/
+  storedSources : {stored : Sources (frame := frame) (basis := basis) (modelCount := modelCount)
+    (floor := floor) (sheet := sheet) (sourceTargets := sourceTargets) execution // stored = sources}
+  /-- The retained closed four-quarter source assembly and its whole factory receipt. -/
+  assembled : MeshAssembly execution sources
+  /-- The retained signed root chain transported to the assembled parent list. -/
+  roots : {value : RootChain assembled.val.geometry.parents
       (ownerRootName sourceOwner.parameterNonzero sourceOwner)
       (ownerRootName sourceOwner.parameterNonzero sourceOwner) //
     value = PreparedBankRootChains.RootChain.castChildren
@@ -134,11 +152,14 @@ producer on those exact covered parents.
         (floor := floor) (sheet := sheet) (targets := sourceTargets)
         (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter)
         (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter) =>
-          value.geometry.parents) assembled.property).symm (rootChain sources)}) ×
-  {word : CoveredRoute original assembled.val.covered assembled.val.geometry.chain
+          value.geometry.parents) assembled.property).symm (rootChain sources)}
+  /-- The retained covered route on the original lifted punctured grid for the assembled parents. -/
+  route : {word : CoveredRoute original assembled.val.covered assembled.val.geometry.chain
       assembled.parents_inside //
     word = LiftedPuncturedGrid.coveredRoute original assembled.val.covered assembled.val.geometry.chain
       assembled.parents_inside}
+
+end
 
 /-- Consume the actual given quarter/source caches, then build one related grid and one genuine closed anchor word.
 

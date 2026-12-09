@@ -17,14 +17,13 @@ import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.Polynomial.Geometry.Grid.FromStates
 
-import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
+public import Purelib.Polynomial.Geometry.Grid.Axis.Span
 public import Purelib.Polynomial.Geometry.Grid.Walks
 public import Purelib.Riemann.Paths.PreparedPathWinding
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Sample
-import Purelib.Polynomial.Clearance.Box.Line.Basic
 import Purelib.Tactic.Ring
 
 open Purelib.Polynomial.Geometry.Grid.ClearGrid (Cell Interval)
@@ -51,7 +50,7 @@ open Purelib.Data.Rat
 open Purelib.Geometry.Rational
 open Purelib.Polynomial
 
-universe u
+universe u v
 
 namespace Purelib.Polynomial.Geometry.Grid.CellBoundary
 
@@ -192,7 +191,7 @@ theorem sumValues_congr {Alpha : Type u} (first second : Alpha → Gaussian.Basi
         (fun entry member => equal entry (List.mem_cons_of_mem _ member))]
 
 /-- Summing over a mapped list equals summing the composite value function. -/
-theorem sumValues_map {Alpha : Type u} {Beta : Type u} (value : Beta → Gaussian.Basic.Canonical) (transform : Alpha →
+theorem sumValues_map {Alpha : Type u} {Beta : Type v} (value : Beta → Gaussian.Basic.Canonical) (transform : Alpha →
   Beta) (entries : List Alpha) :
     sumValues value (entries.map transform) = sumValues (fun entry
       => value (transform entry)) entries := by
@@ -216,7 +215,8 @@ theorem sumValues_append {Alpha : Type u} (value : Alpha → Gaussian.Basic.Cano
 
 The original flatMap order concatenates the head's retained list with the
 remaining lists. Scalar addition transports the tail equality directly. -/
-theorem sumValues_flatMap {Alpha Beta : Type u} (value : Beta → Gaussian.Basic.Canonical) (transform : Alpha → List
+theorem sumValues_flatMap {Alpha : Type u} {Beta : Type v}
+    (value : Beta → Gaussian.Basic.Canonical) (transform : Alpha → List
   Beta) (entries : List Alpha) :
     sumValues value (entries.flatMap transform) = sumValues (fun
       entry => sumValues value (transform entry)) entries := by
@@ -386,13 +386,6 @@ section
 variable {Alpha : Type u} {key : Alpha → Fraction.Rational}
 
 namespace Purelib.Polynomial.Geometry.Grid.CellBoundary.Interval
-
-/-- Read the last entry of a list with a supplied first entry.
-
-The first entry is returned when the remaining list is empty. -/
-@[expose] def lastFrom (first : Alpha) : List Alpha → Alpha
-  | [] => first
-  | next :: rest => lastFrom next rest
 
 /-- Differences across adjacent ordered intervals telescope to the first and last values. -/
 theorem sum_differences (value : Alpha → Gaussian.Basic.Canonical) (first : Alpha) (rest : List Alpha)
@@ -609,6 +602,19 @@ end Purelib.Polynomial.Geometry.Grid.CellBoundary.Cell
 
 namespace Purelib.Polynomial.Geometry.Grid.ClearGrid.Cell
 
+/-- Every corner of a listed original cell belongs to the same retained grid vertex banks. -/
+theorem corner_mem (cell : ClearGrid.Cell polynomial ambient) (member : cell ∈ grid.cells) (right top : Bool) :
+    FromStates.ContainsVertex grid
+      ⟨if right then cell.box.xUpper else cell.box.xLower, if top then cell.box.yUpper else cell.box.yLower⟩ := by
+  let intervals := CellBoundary.Cell.intervals_mem cell member
+  have horizontal := Interval.endpoints_mem _ grid.vertical_ordered intervals.1
+  have vertical := Interval.endpoints_mem _ grid.horizontal_ordered intervals.2
+  cases right <;> cases top
+  · exact ⟨Data.List.Map.mem_map_of_mem horizontal.1, Data.List.Map.mem_map_of_mem vertical.1⟩
+  · exact ⟨Data.List.Map.mem_map_of_mem horizontal.1, Data.List.Map.mem_map_of_mem vertical.2⟩
+  · exact ⟨Data.List.Map.mem_map_of_mem horizontal.2, Data.List.Map.mem_map_of_mem vertical.1⟩
+  · exact ⟨Data.List.Map.mem_map_of_mem horizontal.2, Data.List.Map.mem_map_of_mem vertical.2⟩
+
 /-- The lower-left anchor of a listed grid cell is a vertex of the same grid. -/
 theorem anchor_mem (cell : ClearGrid.Cell
   polynomial ambient) (member : cell ∈ grid.cells) : FromStates.ContainsVertex grid cell.box.anchor
@@ -622,18 +628,35 @@ end Purelib.Polynomial.Geometry.Grid.ClearGrid.Cell
 
 namespace Purelib.Polynomial.Geometry.Grid.CellBoundary.Cell
 
+/-- The same retained positive horizontal side of an original listed cell. -/
+@[expose] def horizontalEdge (cell : ClearGrid.Cell polynomial ambient) (member : cell ∈ grid.cells) (top : Bool) :
+    Walks.Edge grid ⟨cell.box.xLower, if top then cell.box.yUpper else cell.box.yLower⟩
+      ⟨cell.box.xUpper, if top then cell.box.yUpper else cell.box.yLower⟩ := by
+  let intervals := intervals_mem cell member
+  let endpoints := Interval.endpoints_mem _ grid.horizontal_ordered intervals.2
+  cases top with
+  | false => exact .horizontal cell.horizontal intervals.1 cell.vertical.lower endpoints.1
+  | true => exact .horizontal cell.horizontal intervals.1 cell.vertical.upper endpoints.2
+
+/-- The same retained positive vertical side of an original listed cell. -/
+@[expose] def verticalEdge (cell : ClearGrid.Cell polynomial ambient) (member : cell ∈ grid.cells) (right : Bool) :
+    Walks.Edge grid ⟨if right then cell.box.xUpper else cell.box.xLower, cell.box.yLower⟩
+      ⟨if right then cell.box.xUpper else cell.box.xLower, cell.box.yUpper⟩ := by
+  let intervals := intervals_mem cell member
+  let endpoints := Interval.endpoints_mem _ grid.vertical_ordered intervals.1
+  cases right with
+  | false => exact .vertical cell.vertical intervals.2 cell.horizontal.lower endpoints.1
+  | true => exact .vertical cell.vertical intervals.2 cell.horizontal.upper endpoints.2
+
 /-- Four actual adjacent edges, counterclockwise and closed at the cell's
 lower-left corner.  No splitter, owner acquisition or winding calculation
 is executed to construct this geometric boundary. -/
 @[expose] def boundaryWalk (cell : ClearGrid.Cell polynomial ambient) (member : cell ∈ grid.cells) :
     Walks.Walk grid cell.box.anchor cell.box.anchor :=
-  let intervals := intervals_mem cell member
-  let xEnds := Interval.endpoints_mem _ grid.vertical_ordered intervals.1
-  let yEnds := Interval.endpoints_mem _ grid.horizontal_ordered intervals.2
-  .cons (.horizontal cell.horizontal intervals.1 cell.vertical.lower yEnds.1)
-    (.cons (.vertical cell.vertical intervals.2 cell.horizontal.upper xEnds.2)
-      (.cons (.reverse (.horizontal cell.horizontal intervals.1 cell.vertical.upper yEnds.2))
-        (.cons (.reverse (.vertical cell.vertical intervals.2 cell.horizontal.lower xEnds.1)) (.nil _))))
+  .cons (horizontalEdge cell member false)
+    (.cons (verticalEdge cell member true)
+      (.cons (.reverse (horizontalEdge cell member true))
+        (.cons (.reverse (verticalEdge cell member false)) (.nil _))))
 
 /-- The displayed cell boundary walk has exactly four edges. -/
 theorem boundaryWalk_edgeCount (cell : ClearGrid.Cell polynomial ambient) (member : cell ∈ grid.cells) :
@@ -643,7 +666,7 @@ theorem boundaryWalk_edgeCount (cell : ClearGrid.Cell polynomial ambient) (membe
 theorem boundaryWalk_value (cell : ClearGrid.Cell polynomial ambient) (member : cell ∈ grid.cells) (values
   : EdgeValues) :
     values.walk (boundaryWalk cell member) = values.cellBoundary cell := by
-  simp only [boundaryWalk, EdgeValues.walk,
+  simp only [boundaryWalk, horizontalEdge, verticalEdge, EdgeValues.walk,
     EdgeValues.edge, EdgeValues.cellBoundary,
     Cell.box, -eq_self, -iff_self]
   ring1
@@ -654,19 +677,93 @@ theorem boundaryWalk_winding (cell : ClearGrid.Cell polynomial ambient) (member 
     ClearPath.rawWinding (boundaryWalk cell
       member).path =
       Winding.Box.Basic.quadrupledBoxWinding polynomial cell.box := by
-  simp only [boundaryWalk, Walks.Walk.path,
-    Walks.Edge.segment, Curves.Hyperelliptic.Branches.BranchCutLifts.ClearSegment.reverse,
-    ClearPath.rawWinding,
-      ClearSegment.rawWinding_eq_coordinateWinding,
-      ClearSegment.coordinateWinding, -eq_self, -iff_self]
-  rw (config := {transparency := .default})
-    [ClearSegment.rawWinding_eq_coordinateWinding]
-  dsimp only [ClearSegment.coordinateWinding]
-  rw [Winding.Box.Basic.quadrupledBoxWinding_eq]
-  dsimp only [Cell.box]
-  ring1
+  let bottom := (horizontalEdge cell member false).segment
+  let right := (verticalEdge cell member true).segment
+  let top := (Walks.Edge.reverse (horizontalEdge cell member true)).segment
+  let left := (Walks.Edge.reverse (verticalEdge cell member false)).segment
+  let a := ClearSegment.coordinateWinding bottom
+  let b := ClearSegment.coordinateWinding right
+  let c := ClearSegment.coordinateWinding top
+  let d := ClearSegment.coordinateWinding left
+  have readings : ClearPath.rawWinding (boundaryWalk cell member).path =
+      a + (b + (c + (d + 0))) :=
+    congrArg₂ (· + ·) (ClearSegment.rawWinding_eq_coordinateWinding bottom)
+      (congrArg₂ (· + ·) (ClearSegment.rawWinding_eq_coordinateWinding right)
+        (congrArg₂ (· + ·) (ClearSegment.rawWinding_eq_coordinateWinding top)
+          (congrArg (· + 0) (ClearSegment.rawWinding_eq_coordinateWinding left))))
+  calc
+    _ = a + (b + (c + (d + 0))) := readings
+    _ = a + (b + (c + d)) := congrArg (fun value => a + (b + (c + value))) (Int.add_zero d)
+    _ = (a + b) + (c + d) := (Int.Arithmetic.add_assoc a b (c + d)).symm
+    _ = (a + b + c) + d := (Int.Arithmetic.add_assoc (a + b) c d).symm
+    _ = _ := (Winding.Box.Basic.quadrupledBoxWinding_eq polynomial cell.box).symm
 
 end Purelib.Polynomial.Geometry.Grid.CellBoundary.Cell
+
+namespace Purelib.Polynomial.Geometry.Grid.ClearGrid.Cell
+
+variable {polynomial : ClearPath.GaussianPolynomial} {ambient :
+  Geometry.Rational.Box} {grid : ClearGrid polynomial
+  ambient}
+
+section
+open Purelib.Data.Gaussian
+open Purelib.Polynomial
+/-- The original cell's bottom grid edge, directed from lower left to lower right.
+
+The retained horizontal interval and lower vertical endpoint determine this directed edge. Their original
+grid-membership witnesses certify both original lower corners. -/
+@[expose] def bottomSide (cell : Cell polynomial ambient) (member : cell ∈ grid.cells) :
+    Walks.Edge grid cell.box.anchor (Components.Basic.point cell.box.xUpper cell.box.yLower) :=
+  let intervals := CellBoundary.Cell.intervals_mem cell member
+  .horizontal cell.horizontal intervals.1 cell.vertical.lower (Interval.endpoints_mem _
+    grid.horizontal_ordered intervals.2).1
+
+/-- The original cell's right grid edge, directed from lower right to upper right.
+
+The retained vertical interval and upper horizontal endpoint determine this directed edge. Their original
+grid-membership witnesses certify the original right-hand corners. -/
+@[expose] def rightSide (cell : Cell polynomial ambient) (member : cell ∈ grid.cells) :
+    Walks.Edge grid (Components.Basic.point cell.box.xUpper cell.box.yLower) (Components.Basic.point
+      cell.box.xUpper cell.box.yUpper) :=
+  let intervals := CellBoundary.Cell.intervals_mem cell member
+  .vertical cell.vertical intervals.2 cell.horizontal.upper (Interval.endpoints_mem _
+    grid.vertical_ordered intervals.1).2
+
+/-- The original cell's top grid edge, directed from upper right to upper left.
+
+The original horizontal edge at the upper vertical endpoint is reversed. Its retained interval and endpoint witnesses
+preserve the two upper corners and their orientation. -/
+@[expose] def topSide (cell : Cell polynomial ambient) (member : cell ∈ grid.cells) :
+    Walks.Edge grid (Components.Basic.point cell.box.xUpper cell.box.yUpper) (Components.Basic.point
+      cell.box.xLower cell.box.yUpper) :=
+  let intervals := CellBoundary.Cell.intervals_mem cell member
+  .reverse (.horizontal cell.horizontal intervals.1 cell.vertical.upper (Interval.endpoints_mem
+    _ grid.horizontal_ordered intervals.2).2)
+
+/-- The original cell's left grid edge, directed from upper left to lower left.
+
+The original vertical edge at the lower horizontal endpoint is reversed. Its retained interval and endpoint witnesses
+preserve the two left-hand corners and their orientation. -/
+@[expose] def leftSide (cell : Cell polynomial ambient) (member : cell ∈ grid.cells) :
+    Walks.Edge grid (Components.Basic.point cell.box.xLower cell.box.yUpper) cell.box.anchor :=
+  let intervals := CellBoundary.Cell.intervals_mem cell member
+  .reverse (.vertical cell.vertical intervals.2 cell.horizontal.lower (Interval.endpoints_mem _
+    grid.vertical_ordered intervals.1).1)
+
+end
+
+open Purelib.Polynomial in
+/-- The original cell boundary walk is exactly its bottom, right, top and left sides in order.
+
+The same retained cell supplies all four directed sides. Their original endpoint witnesses compose in
+bottom-right-top-left order and return to its exact anchor. -/
+theorem boundaryWalk_sides (cell : Cell polynomial ambient) (member : cell ∈ grid.cells) :
+    CellBoundary.Cell.boundaryWalk cell member = .cons (cell.bottomSide member) (.cons (cell.rightSide
+      member)
+      (.cons (cell.topSide member) (.cons (cell.leftSide member) (.nil cell.box.anchor)))) := rfl
+
+end Purelib.Polynomial.Geometry.Grid.ClearGrid.Cell
 
 end
 
@@ -745,63 +842,6 @@ variable {polynomial : ClearPath.GaussianPolynomial} {ambient :
   Geometry.Rational.Box} {grid : ClearGrid polynomial
   ambient}
 
-section
-open Purelib.Data.Gaussian
-open Purelib.Polynomial
-/-- The original cell's bottom grid edge, directed from lower left to lower right.
-
-The retained horizontal interval and lower vertical endpoint determine this directed edge. Their original
-grid-membership witnesses certify both original lower corners. -/
-@[expose] def bottomSide (cell : Cell polynomial ambient) (member : cell ∈ grid.cells) :
-    Walks.Edge grid cell.box.anchor (Components.Basic.point cell.box.xUpper cell.box.yLower) :=
-  let intervals := CellBoundary.Cell.intervals_mem cell member
-  .horizontal cell.horizontal intervals.1 cell.vertical.lower (Interval.endpoints_mem _
-    grid.horizontal_ordered intervals.2).1
-
-/-- The original cell's right grid edge, directed from lower right to upper right.
-
-The retained vertical interval and upper horizontal endpoint determine this directed edge. Their original
-grid-membership witnesses certify the original right-hand corners. -/
-@[expose] def rightSide (cell : Cell polynomial ambient) (member : cell ∈ grid.cells) :
-    Walks.Edge grid (Components.Basic.point cell.box.xUpper cell.box.yLower) (Components.Basic.point
-      cell.box.xUpper cell.box.yUpper) :=
-  let intervals := CellBoundary.Cell.intervals_mem cell member
-  .vertical cell.vertical intervals.2 cell.horizontal.upper (Interval.endpoints_mem _
-    grid.vertical_ordered intervals.1).2
-
-/-- The original cell's top grid edge, directed from upper right to upper left.
-
-The original horizontal edge at the upper vertical endpoint is reversed. Its retained interval and endpoint witnesses
-preserve the two upper corners and their orientation. -/
-@[expose] def topSide (cell : Cell polynomial ambient) (member : cell ∈ grid.cells) :
-    Walks.Edge grid (Components.Basic.point cell.box.xUpper cell.box.yUpper) (Components.Basic.point
-      cell.box.xLower cell.box.yUpper) :=
-  let intervals := CellBoundary.Cell.intervals_mem cell member
-  .reverse (.horizontal cell.horizontal intervals.1 cell.vertical.upper (Interval.endpoints_mem
-    _ grid.horizontal_ordered intervals.2).2)
-
-/-- The original cell's left grid edge, directed from upper left to lower left.
-
-The original vertical edge at the lower horizontal endpoint is reversed. Its retained interval and endpoint witnesses
-preserve the two left-hand corners and their orientation. -/
-@[expose] def leftSide (cell : Cell polynomial ambient) (member : cell ∈ grid.cells) :
-    Walks.Edge grid (Components.Basic.point cell.box.xLower cell.box.yUpper) cell.box.anchor :=
-  let intervals := CellBoundary.Cell.intervals_mem cell member
-  .reverse (.vertical cell.vertical intervals.2 cell.horizontal.lower (Interval.endpoints_mem _
-    grid.vertical_ordered intervals.1).1)
-
-end
-
-open Purelib.Polynomial in
-/-- The original cell boundary walk is exactly its bottom, right, top and left sides in order.
-
-The same retained cell supplies all four directed sides. Their original endpoint witnesses compose in
-bottom-right-top-left order and return to its exact anchor. -/
-theorem boundaryWalk_sides (cell : Cell polynomial ambient) (member : cell ∈ grid.cells) :
-    CellBoundary.Cell.boundaryWalk cell member = .cons (cell.bottomSide member) (.cons (cell.rightSide
-      member)
-      (.cons (cell.topSide member) (.cons (cell.leftSide member) (.nil cell.box.anchor)))) := rfl
-
 open Purelib.Data
 open Purelib.Data.Gaussian
 open Purelib.Data.List
@@ -857,18 +897,13 @@ theorem cornerPrefix_point (cell : ClearGrid.Cell polynomial ambient) (member : 
           (by rfl)
           (fun index => Fin.elim0 index))))
 
-/-- Every original corner occurrence is an actual vertex of the SAME listed cell's grid. -/
-theorem corner_mem (cell : ClearGrid.Cell polynomial ambient) (member : cell ∈ grid.cells) :
-    ∀ corner, FromStates.ContainsVertex grid (cell.cornerPoint corner) := by
-  let intervals := CellBoundary.Cell.intervals_mem cell member
-  have horizontal := ClearGrid.Interval.endpoints_mem _ grid.vertical_ordered intervals.1
-  have vertical := ClearGrid.Interval.endpoints_mem _ grid.horizontal_ordered intervals.2
-  exact Fin.cases
-    ⟨Map.mem_map_of_mem horizontal.1, Map.mem_map_of_mem vertical.1⟩
-    (Fin.cases ⟨Map.mem_map_of_mem horizontal.2, Map.mem_map_of_mem vertical.1⟩
-      (Fin.cases ⟨Map.mem_map_of_mem horizontal.2, Map.mem_map_of_mem vertical.2⟩
-        (Fin.cases ⟨Map.mem_map_of_mem horizontal.1, Map.mem_map_of_mem vertical.2⟩
-          (fun index => Fin.elim0 index))))
+/-- Every bounded corner coordinate is a vertex of the same listed cell's original grid. -/
+theorem cornerPoint_mem (cell : ClearGrid.Cell polynomial ambient) (member : cell ∈ grid.cells) :
+    ∀ corner, FromStates.ContainsVertex grid (cell.cornerPoint corner) :=
+  Fin.cases (cell.corner_mem member false false)
+    (Fin.cases (cell.corner_mem member true false)
+      (Fin.cases (cell.corner_mem member true true)
+        (Fin.cases (cell.corner_mem member false true) (fun index => Fin.elim0 index))))
 
 end Purelib.Polynomial.Geometry.Grid.ClearGrid.Cell
 

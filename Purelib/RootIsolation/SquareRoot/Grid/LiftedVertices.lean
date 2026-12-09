@@ -2,6 +2,8 @@ module
 
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
+public import Purelib.Data.Fin.Product.Code
+public import Purelib.Data.Nat.Positive
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Map
 import Purelib.Geometry.Rational.Box.Basic
@@ -16,19 +18,21 @@ import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.RootIsolation.SquareRoot
 
 open Purelib.Polynomial.Geometry
 
 public section
 
 /-!
-# Shared vertex indices for the two-sheeted grid
+# Shared vertex indices over retained grid coordinates
 
-A base coordinate uses its first retained occurrence.  Its two root owners
-have indices `2 * baseIndex + sheet`, so equal base coordinates are shared
-without identifying the two sheets.  The coordinate bank is pure finite
-geometry: constructing it never runs root isolation or path preparation.
+A base coordinate uses its first retained occurrence. A positive sheet
+count gives the product index `sheets * baseIndex + sheet`, preserving both
+original bounded coordinates. The coordinate bank is pure finite geometry:
+constructing it never runs root isolation or path preparation. The original
+two-owner operations specialize the same finite product construction.
 -/
 
 namespace Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
@@ -41,6 +45,7 @@ open Purelib.Polynomial
 open Purelib
 
 open Purelib.RootIsolation
+open Purelib.Data.Fin.Product
 
 open Purelib.Data.Gaussian.Basic (point)
 
@@ -51,41 +56,32 @@ namespace SheetIndex
 The supplied base and sheet bounds prove that the result lies in twice the
 retained coordinate count, preserving both finite indices. -/
 @[expose] def encode {count : Nat} (base : Fin count) (sheet : Fin 2) : Fin (2 * count) :=
-  ⟨2 * base.val + sheet.val, by have := base.isLt; have := sheet.isLt; omega⟩
+  Code.encode base sheet
 
 /-- Decode the retained base vertex index by division by two. -/
 @[expose] def base {count : Nat} (index : Fin (2 * count)) : Fin count :=
-  ⟨index.val / 2, by have := index.isLt; omega⟩
+  Code.first (by decide) index
 
 /-- Decode the retained sheet index by remainder modulo two. -/
 @[expose] def sheet {count : Nat} (index : Fin (2 * count)) : Fin 2 :=
-  ⟨index.val % 2, by omega⟩
+  Code.second (by decide) index
 
 /-- Decoding an encoded lifted index recovers its original base vertex. -/
 theorem base_encode {count : Nat} (index : Fin count) (sheet : Fin 2) : base
-  (encode index sheet) = index := by
-  apply Fin.ext
-  change (2 * index.val + sheet.val) / 2 = index.val
-  have := sheet.isLt
-  omega
+  (SheetIndex.encode index sheet) = index :=
+  Code.first_encode (by decide) index sheet
 
 /-- Decoding an encoded lifted index recovers its original sheet. -/
 theorem sheet_encode {count : Nat} (index : Fin count) (sheet : Fin 2) : SheetIndex.sheet
-  (encode index sheet) = sheet := by
-  apply Fin.ext
-  change (2 * index.val + sheet.val) % 2 = sheet.val
-  have := sheet.isLt
-  omega
+  (SheetIndex.encode index sheet) = sheet :=
+  Code.second_encode (by decide) index sheet
 
 /-- Re-encoding the base and sheet of a lifted index recovers that exact index.
 
 The quotient and remainder by two retain the supplied index's scalar value;
 the original finite bound remains attached to the reconstructed index. -/
-theorem encode_decode {count : Nat} (index : Fin (2 * count)) : encode (base
-  index) (sheet index) = index := by
-  apply Fin.ext
-  change 2 * (index.val / 2) + index.val % 2 = index.val
-  omega
+theorem encode_decode {count : Nat} (index : Fin (2 * count)) : SheetIndex.encode (base
+  index) (sheet index) = index := Code.encode_decode (by decide) index
 
 end SheetIndex
 
@@ -95,7 +91,7 @@ set_option genInjectivity false in
 /-- A finite coordinate bank with exact two-way grid coverage.
 
 The retained coordinate list contains every grid vertex and only grid vertices.
-Its order determines the first-occurrence index shared by the two sheets. -/
+Its order determines the first-occurrence base index shared by every sheet. -/
 structure VertexBank (grid : Grid.ClearGrid polynomial ambient) where
   /-- The retained finite list of Gaussian base coordinates. -/ coordinates : List Gaussian.Basic.Canonical
   /-- Every actual grid vertex occurs in the retained coordinate list. -/ covers : ∀ point,
@@ -129,18 +125,90 @@ The two coverage proofs retain this exact list; constructing the bank performs n
     cases equal
     exact ⟨Data.List.Map.mem_map_of_mem verticalMember, Data.List.Map.mem_map_of_mem horizontalMember⟩
 
+/-- The positive sheet count times the same original retained coordinate-list length. -/
+@[expose] def liftedCount (vertices : Grid.LiftedVertices.VertexBank grid)
+    (degree : Nat.Positive.RootDegree) : Nat := degree.value * vertices.coordinates.length
+
+/-- Read the same original base coordinate from a positive-count lifted product index. -/
+@[expose] def liftedCoordinate (vertices : Grid.LiftedVertices.VertexBank grid)
+    (degree : Nat.Positive.RootDegree) (index : Fin (vertices.liftedCount degree)) : Gaussian.Basic.Canonical :=
+  Topology.Mesh.CoordinateTriangulation.vertexAt vertices.coordinates (Code.first degree.positive index)
+
+/-- Read the original bounded sheet coordinate from the same lifted product index. -/
+@[expose] def liftedSheet (vertices : Grid.LiftedVertices.VertexBank grid)
+    (degree : Nat.Positive.RootDegree) (index : Fin (vertices.liftedCount degree)) : Fin degree.value :=
+  Code.second degree.positive index
+
+/-- Pair an original grid point's first retained occurrence with its supplied positive-count sheet index. -/
+@[expose] def liftedIndex (vertices : Grid.LiftedVertices.VertexBank grid)
+    (degree : Nat.Positive.RootDegree) (point : Gaussian.Basic.Canonical)
+    (member : Grid.FromStates.ContainsVertex grid point) (sheet : Fin degree.value) :
+    Fin (vertices.liftedCount degree) :=
+  Code.encode (Topology.Mesh.CoordinateTriangulation.lookupVertex point
+    vertices.coordinates (vertices.covers point member)).index sheet
+
+/-- Equal original points and sheet labels have the same bounded lifted index.
+
+Both membership witnesses belong to the same retained grid and coordinate
+bank. Transporting their point identity preserves the original lookup.
+-/
+theorem liftedIndex_congr (vertices : Grid.LiftedVertices.VertexBank grid)
+    (degree : Nat.Positive.RootDegree) {first last : Gaussian.Basic.Canonical} (samePoint : first = last)
+    (firstMember : Grid.FromStates.ContainsVertex grid first)
+    (lastMember : Grid.FromStates.ContainsVertex grid last)
+    {firstSheet lastSheet : Fin degree.value} (sameSheet : firstSheet = lastSheet) :
+    vertices.liftedIndex degree first firstMember firstSheet =
+      vertices.liftedIndex degree last lastMember lastSheet := by
+  cases samePoint
+  cases sameSheet
+  rfl
+
+/-- A lifted product index reads back its same original base point. -/
+theorem liftedCoordinate_index (vertices : Grid.LiftedVertices.VertexBank grid)
+    (degree : Nat.Positive.RootDegree) (point : Gaussian.Basic.Canonical)
+    (member : Grid.FromStates.ContainsVertex grid point) (sheet : Fin degree.value) :
+    vertices.liftedCoordinate degree (vertices.liftedIndex degree point member sheet) = point := by
+  rewrite [liftedCoordinate, liftedIndex, Code.first_encode]
+  exact (Topology.Mesh.CoordinateTriangulation.lookupVertex point vertices.coordinates
+    (vertices.covers point member)).coordinate_eq
+
+/-- A lifted product index retains its same original bounded sheet label. -/
+theorem liftedSheet_index (vertices : Grid.LiftedVertices.VertexBank grid)
+    (degree : Nat.Positive.RootDegree) (point : Gaussian.Basic.Canonical)
+    (member : Grid.FromStates.ContainsVertex grid point) (sheet : Fin degree.value) :
+    vertices.liftedSheet degree (vertices.liftedIndex degree point member sheet) = sheet :=
+  Code.second_encode degree.positive _ _
+
+/-- Every lifted product index reads an actual vertex of the same original grid. -/
+theorem liftedCoordinate_onGrid (vertices : Grid.LiftedVertices.VertexBank grid)
+    (degree : Nat.Positive.RootDegree) (index : Fin (vertices.liftedCount degree)) :
+    Grid.FromStates.ContainsVertex grid (vertices.liftedCoordinate degree index) :=
+  vertices.onGrid _ (by
+    change vertices.coordinates[(Code.first degree.positive index).val]'(Code.first degree.positive index).isLt ∈
+      vertices.coordinates
+    exact List.getElem_mem (Code.first degree.positive index).isLt)
+
+/-- Distinct original sheet labels remain distinct lifted indices above the same base point. -/
+theorem liftedIndex_same_sheet (vertices : Grid.LiftedVertices.VertexBank grid)
+    (degree : Nat.Positive.RootDegree) (point : Gaussian.Basic.Canonical)
+    (member : Grid.FromStates.ContainsVertex grid point) (first last : Fin degree.value)
+    (same : vertices.liftedIndex degree point member first = vertices.liftedIndex degree point member last) :
+    first = last :=
+  (vertices.liftedSheet_index degree point member first).symm.trans
+    ((congrArg (vertices.liftedSheet degree) same).trans (vertices.liftedSheet_index degree point member last))
+
 /-- Twice the retained coordinate-list length, accounting for both sheets at every base entry. -/
-@[expose] def count (vertices : VertexBank grid) : Nat := 2 * vertices.coordinates.length
+@[expose] def count (vertices : VertexBank grid) : Nat :=
+  vertices.liftedCount ⟨2, by decide⟩
 
 /-- Read the base coordinate stored at a lifted index. -/
 @[expose] def coordinate (vertices : VertexBank grid) (index : Fin vertices.count) :
   Gaussian.Basic.Canonical :=
-  Topology.Mesh.CoordinateTriangulation.vertexAt vertices.coordinates (SheetIndex.base
-    index)
+  vertices.liftedCoordinate ⟨2, by decide⟩ index
 
 /-- Read the sheet retained by a lifted index. -/
 @[expose] def sheet (vertices : VertexBank grid) (index : Fin vertices.count) : Fin 2 :=
-  SheetIndex.sheet index
+  vertices.liftedSheet ⟨2, by decide⟩ index
 
 /-- Find the first retained occurrence of a grid point and pair it with its sheet.
 
@@ -148,8 +216,7 @@ The lookup consumes the cached coordinate list and its coverage witness.
 Encoding its retained position preserves the separately supplied sheet. -/
 @[expose] def index (vertices : VertexBank grid) (point : Gaussian.Basic.Canonical)
   (member : Grid.FromStates.ContainsVertex grid point) (sheet : Fin 2) : Fin vertices.count :=
-  SheetIndex.encode (Topology.Mesh.CoordinateTriangulation.lookupVertex point
-    vertices.coordinates (vertices.covers point member)).index sheet
+  vertices.liftedIndex ⟨2, by decide⟩ point member sheet
 
 /-- The lifted index computed for a grid point reads back that exact point.
 
@@ -157,17 +224,14 @@ Decoding recovers the first retained base position, whose cached coordinate
 is identified by the original lookup certificate. -/
 theorem coordinate_index (vertices : VertexBank grid) (point : Gaussian.Basic.Canonical)
   (member : Grid.FromStates.ContainsVertex grid point) (sheet : Fin 2) :
-    vertices.coordinate (vertices.index point member sheet) = point := by
-  rw [coordinate, VertexBank.index,
-    SheetIndex.base_encode]
-  exact (Topology.Mesh.CoordinateTriangulation.lookupVertex point vertices.coordinates (vertices.covers point
-    member)).coordinate_eq
+    vertices.coordinate (vertices.index point member sheet) = point :=
+  vertices.liftedCoordinate_index ⟨2, by decide⟩ point member sheet
 
 /-- The lifted index computed for a grid point retains the supplied sheet. -/
 theorem sheet_index (vertices : VertexBank grid) (point : Gaussian.Basic.Canonical)
   (member : Grid.FromStates.ContainsVertex grid point) (sheet : Fin 2) :
     vertices.sheet (vertices.index point member sheet) = sheet :=
-  SheetIndex.sheet_encode _ _
+  vertices.liftedSheet_index ⟨2, by decide⟩ point member sheet
 
 /-- Distinct sheets remain distinct indices above the same rational base point.
 
@@ -183,10 +247,7 @@ theorem index_same_sheet (vertices : VertexBank grid) (point : Gaussian.Basic.Ca
 /-- The coordinate read at every lifted index is an actual original-grid vertex. -/
 theorem coordinate_onGrid (vertices : VertexBank grid) (index : Fin vertices.count) :
   Grid.FromStates.ContainsVertex grid (vertices.coordinate index) :=
-  vertices.onGrid _ (by
-    change vertices.coordinates[(SheetIndex.base
-      index).val]'((SheetIndex.base index).isLt) ∈ vertices.coordinates
-    exact List.getElem_mem (SheetIndex.base index).isLt)
+  vertices.liftedCoordinate_onGrid ⟨2, by decide⟩ index
 
 /-- Every lifted index names its actual cached root occurrence.
 

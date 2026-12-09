@@ -8,7 +8,7 @@ import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Gaussian.Request.Basic
 import Purelib.Approximation.Gaussian.Request.Multiplication
-public import Purelib.Approximation.Gaussian.Sampling.Dyadic
+import Purelib.Approximation.Gaussian.Sampling.Dyadic
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic

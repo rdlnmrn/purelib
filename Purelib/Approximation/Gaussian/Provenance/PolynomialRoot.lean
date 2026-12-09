@@ -405,58 +405,70 @@ def stateFromView {m : Type → Type} {channel : CoherentNamed} (sidecar : Sidec
   | none => none
   | some reading => some ⟨reading.value, sidecar.equivalent.trans reading.equivalent⟩
 
+set_option genInjectivity false in
+/-- View-projection, budget, candidate-bank and inspection-result laws for `ExactInspection`. -/
+structure ExactInspectionLaws {channel : CoherentNamed} (sidecar : Sidecar channel) (start : Nat)
+    (view : CertifiedName.View channel)
+    (elimination : AxisEliminationCertificate view.polynomial
+      (Separated.separatedEliminationDegree view.polynomial))
+    (budget : Nat) (candidates : List (ExactRoot view.polynomial))
+    (result : CertifiedName.View.CandidateResult view start) : Prop where
+  /-- The retained `View` is exactly the original `Sidecar` projection. -/
+  view_eq : sidecar.view? = some view
+  /-- The retained numeric budget is the original search bound on the same cached eliminants. -/
+  budget_eq : budget = Candidates.searchSize elimination
+  /-- The retained candidate list is constructed from the same original cached coordinate certificate. -/
+  candidates_eq : candidates = Candidates.exactRoots elimination
+  /-- The retained result is the actual candidate inspection of the retained candidate bank. -/
+  result_eq : result = view.inspectCandidates start candidates
+
+set_option genInjectivity false in
 /-- The original selected root view, one actual coordinate certificate/bank and its complete candidate inspection.
 
-This exact dependent tuple stores original owners rather than a second root
+This nominal structure stores original owners rather than a second root
 or comparison family. Candidate construction and every demanded point attempt
-retain their defining equations; the original View identifies the supplied
-Sidecar's unchanged root projection.
+retain their defining equations; the original `View` identifies the supplied
+`Sidecar`'s unchanged root projection.
 -/
-@[expose] def ExactInspection {channel : CoherentNamed} (sidecar : Sidecar channel) (start : Nat) : Type 1 :=
-  Σ view : { view : CertifiedName.View channel // sidecar.view? = some view },
-  Σ elimination : AxisEliminationCertificate view.val.polynomial
-      (Separated.separatedEliminationDegree view.val.polynomial),
-    { size : Nat // size = Candidates.searchSize elimination } ×
-    (Σ candidates : { values : List (ExactRoot view.val.polynomial) // values = Candidates.exactRoots elimination },
-      { result : CertifiedName.View.CandidateResult view.val start //
-        result = view.val.inspectCandidates start candidates.val })
+structure ExactInspection {channel : CoherentNamed} (sidecar : Sidecar channel) (start : Nat) : Type 1 where
+  /-- The same complete root `View` retained by the original `Sidecar` inspection. -/
+  view : CertifiedName.View channel
+  /-- The same original retained axis certificate without rebuilding either coordinate eliminant. -/
+  elimination : AxisEliminationCertificate view.polynomial
+    (Separated.separatedEliminationDegree view.polynomial)
+  /-- The stored finite search budget of the same two actual coordinate eliminants. -/
+  budget : Nat
+  /-- The complete stored coefficient-produced candidate bank, preserving duplicate order. -/
+  candidates : List (ExactRoot view.polynomial)
+  /-- The complete candidate-inspection result on the retained view and candidate bank. -/
+  result : CertifiedName.View.CandidateResult view start
+  /-- View-projection, budget, candidate-bank and inspection-result laws. -/
+  laws : ExactInspectionLaws sidecar start view elimination budget candidates result
 
 namespace ExactInspection
 
-/-- Read the same complete root View retained by the original Sidecar inspection. -/
-@[expose] def view {channel : CoherentNamed} {sidecar : Sidecar channel} {start : Nat}
-    (inspection : ExactInspection sidecar start) : CertifiedName.View channel := inspection.1.val
-
-/-- The retained View is exactly the original Sidecar projection. -/
+/-- The retained `View` is exactly the original `Sidecar` projection. -/
 theorem view_eq {channel : CoherentNamed} {sidecar : Sidecar channel} {start : Nat}
-    (inspection : ExactInspection sidecar start) : sidecar.view? = some inspection.view := inspection.1.property
-
-/-- Read the same original retained axis certificate without rebuilding either coordinate eliminant. -/
-@[expose] def elimination {channel : CoherentNamed} {sidecar : Sidecar channel} {start : Nat}
-    (inspection : ExactInspection sidecar start) :
-    AxisEliminationCertificate inspection.view.polynomial
-      (Separated.separatedEliminationDegree inspection.view.polynomial) :=
-  inspection.2.1
-
-/-- Read the stored finite search budget of the same two actual coordinate eliminants. -/
-@[expose] def budget {channel : CoherentNamed} {sidecar : Sidecar channel} {start : Nat}
-    (inspection : ExactInspection sidecar start) : Nat := inspection.2.2.1.val
+    (inspection : ExactInspection sidecar start) : sidecar.view? = some inspection.view :=
+  inspection.laws.view_eq
 
 /-- The retained numeric budget is the original search bound on the same cached eliminants. -/
 theorem budget_eq {channel : CoherentNamed} {sidecar : Sidecar channel} {start : Nat}
-    (inspection : ExactInspection sidecar start) : inspection.budget = Candidates.searchSize inspection.elimination :=
-  inspection.2.2.1.property
-
-/-- Read the complete stored coefficient-produced candidate bank, preserving duplicate order. -/
-@[expose] def candidates {channel : CoherentNamed} {sidecar : Sidecar channel} {start : Nat}
-    (inspection : ExactInspection sidecar start) : List (ExactRoot inspection.view.polynomial) :=
-  inspection.2.2.2.1.val
+    (inspection : ExactInspection sidecar start) :
+    inspection.budget = Candidates.searchSize inspection.elimination :=
+  inspection.laws.budget_eq
 
 /-- The retained candidate list is constructed from the same original cached coordinate certificate. -/
 theorem candidates_eq {channel : CoherentNamed} {sidecar : Sidecar channel} {start : Nat}
     (inspection : ExactInspection sidecar start) :
     inspection.candidates = Candidates.exactRoots inspection.elimination :=
-  inspection.2.2.2.1.property
+  inspection.laws.candidates_eq
+
+/-- The retained result is the actual candidate inspection of the retained candidate bank. -/
+theorem result_eq {channel : CoherentNamed} {sidecar : Sidecar channel} {start : Nat}
+    (inspection : ExactInspection sidecar start) :
+    inspection.result = inspection.view.inspectCandidates start inspection.candidates :=
+  inspection.laws.result_eq
 
 /-- Exact filtering retains the stored original coordinate-search budget. -/
 theorem candidates_length_le {channel : CoherentNamed} {sidecar : Sidecar channel} {start : Nat}
@@ -468,23 +480,23 @@ theorem candidates_length_le {channel : CoherentNamed} {sidecar : Sidecar channe
 @[expose] def attempts {channel : CoherentNamed} {sidecar : Sidecar channel} {start : Nat}
     (inspection : ExactInspection sidecar start) :
     List (Σ candidate : ExactRoot inspection.view.polynomial,
-      CoherentRoot.PointComparison inspection.view.root candidate.point start) := inspection.2.2.2.2.val.1
+      CoherentRoot.PointComparison inspection.view.root candidate.point start) := inspection.result.1
 
 /-- Read the original candidate suffix left unvisited after a checked equality. -/
 @[expose] def remaining {channel : CoherentNamed} {sidecar : Sidecar channel} {start : Nat}
     (inspection : ExactInspection sidecar start) : List (ExactRoot inspection.view.polynomial) :=
-  inspection.2.2.2.2.val.2.1
+  inspection.result.2.1
 
 /-- Consume the same stored original-channel exact reading, with no repeated point comparison or elimination. -/
 @[expose] def reading {channel : CoherentNamed} {sidecar : Sidecar channel} {start : Nat}
-    (inspection : ExactInspection sidecar start) : Option (RationalSidecar channel) := inspection.2.2.2.2.val.2.2
+    (inspection : ExactInspection sidecar start) : Option (RationalSidecar channel) := inspection.result.2.2
 
 /-- Stored attempts and the unvisited suffix recover the exact complete candidate bank and its multiplicities. -/
 theorem partition {channel : CoherentNamed} {sidecar : Sidecar channel} {start : Nat}
     (inspection : ExactInspection sidecar start) :
     (inspection.attempts.map fun entry => entry.1) ++ inspection.remaining = inspection.candidates := by
-  have actual := inspection.2.2.2.2.property
-  change (inspection.2.2.2.2.val.1.map fun entry => entry.1) ++ inspection.2.2.2.2.val.2.1 = _
+  have actual := inspection.result_eq
+  change (inspection.result.1.map fun entry => entry.1) ++ inspection.result.2.1 = _
   rewrite [actual]
   exact CertifiedName.View.inspectCandidates_partition inspection.view start inspection.candidates
 
@@ -507,7 +519,7 @@ def inspectExact {channel : CoherentNamed} (sidecar : Sidecar channel) (start : 
       let budget := Candidates.searchSize elimination
       let candidates := Candidates.exactRoots elimination
       let result := view.inspectCandidates start candidates
-      some ⟨⟨view, found⟩, elimination, ⟨budget, rfl⟩, ⟨candidates, rfl⟩, ⟨result, rfl⟩⟩
+      some ⟨view, elimination, budget, candidates, result, ⟨found, rfl, rfl, rfl⟩⟩
 
 /-- A missing actual root View preserves the absence of exact candidate recognition. -/
 theorem inspectExact_no_view {channel : CoherentNamed} (sidecar : Sidecar channel) (start : Nat)

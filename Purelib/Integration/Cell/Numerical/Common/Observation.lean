@@ -1,7 +1,8 @@
 module
+public import Purelib.Data.List.Attach
 public import Purelib.Integration.Cell.Numerical.Common
 public import Purelib.Computation.Query.Boundary
-import Purelib.Data.List.Map
+public import Purelib.Data.List.Map
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!

@@ -265,41 +265,104 @@ theorem planWeight_slope_le {depth : Nat} {allowance : Coordinate} {floor : Nat}
       junction.index
 
 set_option genInjectivity false in
+/-- Allowance, comparison-ownership and stage-maximum laws for a common-cover chart request. -/
+structure ChartRequestLaws (depth : Nat) (target : Coordinate) (floor : Nat)
+    (preparation : ChartPreparation regular common)
+    (joinBudget : JoinBudget common.intervals.length target)
+    (allowance : Coordinate)
+    (plans : DependentVector (ChartPlan regular common depth allowance floor))
+    (junctions : DependentVector (ChartJunctionAt regular common plans))
+    (readingFloor stage : Nat) : Prop where
+  /-- The interval allowance is exactly that retained by the original join budget. -/
+  allowance_eq : allowance = joinBudget.allowance
+  /-- The retained tolerance or interval allowance is strictly positive. -/
+  positive : 0 < allowance
+  /-- The actual common interval count squared times the retained allowance is strictly below the original target. -/
+  paid :
+    (common.intervals.length : Coordinate) *
+      ((common.intervals.length : Coordinate) * allowance) < target
+  /-- Both comparison owners in every actual interval plan are exactly the original prepared entries. -/
+  comparisons_eq :
+    ∀ i, (plans.get i).request.first = (preparation.entries.get i).first ∧
+      (plans.get i).request.second = (preparation.entries.get i).second
+  /-- The reading floor is exactly the maximum of the original caller floor and all retained junction stages. -/
+  readingFloor_eq :
+    readingFloor = max floor (junctions.maximum (junctionWeight regular common plans))
+  /-- The model stage is exactly the maximum of the caller floor and all retained interval weights. -/
+  index_eq : stage = max floor (plans.maximum (planWeight regular common))
+
+set_option genInjectivity false in
 /-- The complete original common-cover chart request bank with paid interval and join allowances.
 
 The retained preparation, interval plans and actual adjacent junctions determine model and reading maxima before
 numerical acquisition. -/
 structure ChartRequest (depth : Nat) (target : Coordinate) (floor : Nat) where
-  /-- The original complete retained chart preparation on this common cover. -/ preparation :
-    ChartPreparation regular common
-  /-- The cached path-replacement join budget for the actual common interval count. -/ joinBudget :
-    JoinBudget common.intervals.length target
-  /-- The cached positive per-interval allowance. -/ allowance : Coordinate
-  /-- The interval allowance is exactly that retained by the original join budget. -/ allowance_eq : allowance =
-    joinBudget.allowance
-  /-- The retained tolerance or interval allowance is strictly positive. -/ positive : 0 < allowance
-  /-- The actual common interval count squared times the retained allowance is strictly below the original target. -/
-    paid : (common.intervals.length : Coordinate) * ((common.intervals.length :
-    Coordinate) * allowance) < target
-  /-- The dependent vector of plans on every actual original common interval. -/ plans : DependentVector
-    (ChartPlan regular common depth allowance floor)
-  /-- Both comparison owners in every actual interval plan are exactly the original prepared entries. -/ comparisons_eq
-    : ∀ i, (plans.get i).request.first = (preparation.entries.get i).first ∧
-    (plans.get i).request.second = (preparation.entries.get i).second
-  /-- The dependent vector of requests on every actual adjacent interval junction. -/ junctions :
-    DependentVector (ChartJunctionAt regular
-    common plans)
-  /-- The cached common reading-stage floor paying every original junction request. -/ readingFloor : Nat
-  /-- The reading floor is exactly the maximum of the original caller floor and all retained junction stages. -/
-    readingFloor_eq : readingFloor = max floor (junctions.maximum
-    (junctionWeight regular common plans))
-  /-- The cached sufficient common model stage. -/ index : Nat
-  /-- The model stage is exactly the maximum of the caller floor and all retained interval weights. -/ index_eq : index
-    = max floor (plans.maximum (planWeight regular common))
+  /-- The original complete retained chart preparation on this common cover. -/
+  preparation : ChartPreparation regular common
+  /-- The cached path-replacement join budget for the actual common interval count. -/
+  joinBudget : JoinBudget common.intervals.length target
+  /-- The cached positive per-interval allowance. -/
+  allowance : Coordinate
+  /-- The dependent vector of plans on every actual original common interval. -/
+  plans : DependentVector (ChartPlan regular common depth allowance floor)
+  /-- The dependent vector of requests on every actual adjacent interval junction. -/
+  junctions : DependentVector (ChartJunctionAt regular common plans)
+  /-- The cached common reading-stage floor paying every original junction request. -/
+  readingFloor : Nat
+  /-- The cached sufficient common model stage. -/
+  index : Nat
+  /-- Allowance, comparison-ownership and stage-maximum laws for the chart request. -/
+  laws : ChartRequestLaws regular common depth target floor preparation joinBudget allowance plans
+    junctions readingFloor index
 
 constructive_injectivity ChartRequest
 
 namespace ChartRequest
+
+/-- The interval allowance is exactly that retained by the original join budget. -/
+theorem allowance_eq {regular : RegularBounds.Data cap} {common : CommonCover cover otherCover}
+    {depth : Nat} {target : Coordinate} {floor : Nat}
+    (request : ChartRequest regular common depth target floor) :
+    request.allowance = request.joinBudget.allowance :=
+  request.laws.allowance_eq
+
+/-- The retained tolerance or interval allowance is strictly positive. -/
+theorem positive {regular : RegularBounds.Data cap} {common : CommonCover cover otherCover}
+    {depth : Nat} {target : Coordinate} {floor : Nat}
+    (request : ChartRequest regular common depth target floor) :
+    0 < request.allowance :=
+  request.laws.positive
+
+/-- The actual common interval count squared times the retained allowance is strictly below the original target. -/
+theorem paid {regular : RegularBounds.Data cap} {common : CommonCover cover otherCover}
+    {depth : Nat} {target : Coordinate} {floor : Nat}
+    (request : ChartRequest regular common depth target floor) :
+    (common.intervals.length : Coordinate) *
+      ((common.intervals.length : Coordinate) * request.allowance) < target :=
+  request.laws.paid
+
+/-- Both comparison owners in every actual interval plan are exactly the original prepared entries. -/
+theorem comparisons_eq {regular : RegularBounds.Data cap} {common : CommonCover cover otherCover}
+    {depth : Nat} {target : Coordinate} {floor : Nat}
+    (request : ChartRequest regular common depth target floor) :
+    ∀ i, (request.plans.get i).request.first = (request.preparation.entries.get i).first ∧
+      (request.plans.get i).request.second = (request.preparation.entries.get i).second :=
+  request.laws.comparisons_eq
+
+/-- The reading floor is exactly the maximum of the original caller floor and all retained junction stages. -/
+theorem readingFloor_eq {regular : RegularBounds.Data cap} {common : CommonCover cover otherCover}
+    {depth : Nat} {target : Coordinate} {floor : Nat}
+    (request : ChartRequest regular common depth target floor) :
+    request.readingFloor =
+      max floor (request.junctions.maximum (junctionWeight regular common request.plans)) :=
+  request.laws.readingFloor_eq
+
+/-- The model stage is exactly the maximum of the caller floor and all retained interval weights. -/
+theorem index_eq {regular : RegularBounds.Data cap} {common : CommonCover cover otherCover}
+    {depth : Nat} {target : Coordinate} {floor : Nat}
+    (request : ChartRequest regular common depth target floor) :
+    request.index = max floor (request.plans.maximum (planWeight regular common)) :=
+  request.laws.index_eq
 
 /-- Cache all original interval geometries, comparison plans and adjacent junction requests before selecting their exact
 common stages. -/
@@ -330,11 +393,21 @@ common stages. -/
       (common.adjacent i.val (junctionRight common i).isLt)
         (allowance / 16)
       (Fraction.Order.Field.div_pos_direct allowancePositive (by decide +kernel)) floor)
-  ⟨preparation, joinBudget, allowance, rfl, allowancePositive, joinBudget.count_paid,
-    plans, comparisons, junctions, max floor (junctions.maximum
-      (junctionWeight regular common plans)), rfl,
-    max floor (plans.maximum (planWeight regular common)),
-      rfl⟩
+  { preparation
+    joinBudget
+    allowance
+    plans
+    junctions
+    readingFloor := max floor (junctions.maximum (junctionWeight regular common plans))
+    index := max floor (plans.maximum (planWeight regular common))
+    laws := by
+      exact
+        { allowance_eq := rfl
+          positive := allowancePositive
+          paid := joinBudget.count_paid
+          comparisons_eq := comparisons
+          readingFloor_eq := rfl
+          index_eq := rfl } }
 
 end ChartRequest
 
@@ -452,43 +525,149 @@ theorem acquireEntries_later (samples : SampleBank (cap :=
     (max request.readingFloor externalFloor)).readingLater
 
 set_option genInjectivity false in
+/-- Cached uncentered, correction and locally centered finite area sums for `Evaluation`. -/
+structure EvaluationAreas where
+  /-- The cached sum of the actual original interval source areas. -/
+  sourceArea : Gaussian
+  /-- The cached sum of actual original interval chart areas. -/
+  chartArea : Gaussian
+  /-- The cached sum of all actual interval restoration corrections. -/
+  correction : Gaussian
+  /-- The cached sum of actual locally centered source areas. -/
+  sourceCenteredArea : Gaussian
+  /-- The cached sum of actual locally centered chart areas. -/
+  chartCenteredArea : Gaussian
+
+set_option genInjectivity false in
+/-- Stage-readiness and uncentered finite-sum readback laws for `Evaluation`. -/
+structure EvaluationAreaLaws (index : Nat)
+    (samples : SampleBank (cap := cap) (cover := cover) (otherCover := otherCover) index)
+    (entries : request.Entries samples) (externalFloor : Nat)
+    (areas : EvaluationAreas) : Prop where
+  /-- The actual common model stage meets the original complete chart request. -/
+  later : request.index ≤ index
+  /-- Every actual cached interval reading meets the retained external floor. -/
+  readingsLater : request.ReadingsLater samples entries externalFloor
+  /-- The source-area cache equals the complete finite sum of retained interval source areas. -/
+  sourceArea_eq : areas.sourceArea = sumFin (fun i => (entries.get i).evaluated.sourceArea)
+  /-- The chart-area cache equals the complete finite sum of retained uncentered chart areas. -/
+  chartArea_eq :
+    areas.chartArea = sumFin (fun i => (entries.get i).evaluated.chart.retained.area.evaluated.chart.originalArea)
+  /-- The correction cache equals the complete finite sum of original retained corrections. -/
+  correction_eq : areas.correction = sumFin (fun i => (entries.get i).evaluated.correction)
+
+set_option genInjectivity false in
+/-- Paid uncentered and centered discrepancy laws and centered sum readbacks for `Evaluation`. -/
+structure EvaluationBoundLaws (index : Nat)
+    (samples : SampleBank (cap := cap) (cover := cover) (otherCover := otherCover) index)
+    (entries : request.Entries samples) (areas : EvaluationAreas) : Prop where
+  /-- The complete original source area minus chart area and retained correction satisfies the requested squared-norm
+    target. -/
+  bounded : normSq (areas.sourceArea - areas.chartArea - areas.correction) < target
+  /-- The centered-source cache equals the complete finite sum of original interval centered areas. -/
+  sourceCenteredArea_eq :
+    areas.sourceCenteredArea = sumFin (fun i => (entries.get i).evaluated.sourceCenteredArea)
+  /-- The centered-chart cache equals the complete finite sum of original interval centered areas. -/
+  chartCenteredArea_eq :
+    areas.chartCenteredArea =
+      sumFin (fun i => (entries.get i).evaluated.chart.retained.area.evaluated.chart.centeredArea)
+  /-- The actual centered source and chart sums satisfy the original complete target. -/
+  centered_bounded : normSq (areas.sourceCenteredArea - areas.chartCenteredArea) < target
+
+set_option genInjectivity false in
 /-- The complete paired common-chart evaluation with cached finite area sums and paid discrepancies.
 
 The same original source and cap samples feed every retained interval; both centered and uncentered sums retain their
 exact correction readbacks. -/
 structure Evaluation (index : Nat) where
-  /-- The actual common model stage meets the original complete chart request. -/ later : request.index ≤ index
-  /-- The exact shared original source and cap sample bank consumed by every interval. -/ samples :
-    SampleBank (cap := cap) (cover := cover) (otherCover :=
-    otherCover) index
-  /-- The cached actual interval comparisons on this retained sample bank. -/ entries : request.Entries samples
-  /-- The retained caller-supplied lower reading stage. -/ externalFloor : Nat
-  /-- Every actual cached interval reading meets the retained external floor. -/ readingsLater : request.ReadingsLater
-    samples entries externalFloor
-  /-- The cached sum of the actual original interval source areas. -/ sourceArea : Gaussian
-  /-- The source-area cache equals the complete finite sum of retained interval source areas. -/ sourceArea_eq :
-    sourceArea = sumFin (fun i => (entries.get i).evaluated.sourceArea)
-  /-- The cached sum of actual original interval chart areas. -/ chartArea : Gaussian
-  /-- The chart-area cache equals the complete finite sum of retained uncentered chart areas. -/ chartArea_eq :
-    chartArea = sumFin (fun i => (entries.get
-    i).evaluated.chart.retained.area.evaluated.chart.originalArea)
-  /-- The cached sum of all actual interval restoration corrections. -/ correction : Gaussian
-  /-- The correction cache equals the complete finite sum of original retained corrections. -/ correction_eq :
-    correction = sumFin (fun i => (entries.get i).evaluated.correction)
-  /-- The complete original source area minus chart area and retained correction satisfies the requested squared-norm
-    target. -/ bounded : normSq (sourceArea - chartArea - correction) < target
-  /-- The cached sum of actual locally centered source areas. -/ sourceCenteredArea : Gaussian
-  /-- The centered-source cache equals the complete finite sum of original interval centered areas. -/
-    sourceCenteredArea_eq : sourceCenteredArea = sumFin (fun i => (entries.get
-    i).evaluated.sourceCenteredArea)
-  /-- The cached sum of actual locally centered chart areas. -/ chartCenteredArea : Gaussian
-  /-- The centered-chart cache equals the complete finite sum of original interval centered areas. -/
-    chartCenteredArea_eq : chartCenteredArea = sumFin (fun i => (entries.get
-    i).evaluated.chart.retained.area.evaluated.chart.centeredArea)
-  /-- The actual centered source and chart sums satisfy the original complete target. -/ centered_bounded :
-    normSq (sourceCenteredArea - chartCenteredArea) < target
+  /-- The exact shared original source and cap sample bank consumed by every interval. -/
+  samples : SampleBank (cap := cap) (cover := cover) (otherCover := otherCover) index
+  /-- The cached actual interval comparisons on this retained sample bank. -/
+  entries : request.Entries samples
+  /-- The retained caller-supplied lower reading stage. -/
+  externalFloor : Nat
+  /-- The cached uncentered, correction and locally centered finite area sums. -/
+  areas : EvaluationAreas
+  /-- The stage-readiness and uncentered finite-sum readback laws. -/
+  areaLaws : EvaluationAreaLaws request index samples entries externalFloor areas
+  /-- The paid uncentered and centered discrepancy laws and centered sum readbacks. -/
+  boundLaws : EvaluationBoundLaws request index samples entries areas
 
 constructive_injectivity Evaluation
+
+namespace Evaluation
+
+variable {request : ChartRequest regular common depth target floor}
+
+/-- The cached sum of the actual original interval source areas. -/
+abbrev sourceArea (evaluated : Evaluation request index) : Gaussian :=
+  evaluated.areas.sourceArea
+
+/-- The cached sum of actual original interval chart areas. -/
+abbrev chartArea (evaluated : Evaluation request index) : Gaussian :=
+  evaluated.areas.chartArea
+
+/-- The cached sum of all actual interval restoration corrections. -/
+abbrev correction (evaluated : Evaluation request index) : Gaussian :=
+  evaluated.areas.correction
+
+/-- The cached sum of actual locally centered source areas. -/
+abbrev sourceCenteredArea (evaluated : Evaluation request index) : Gaussian :=
+  evaluated.areas.sourceCenteredArea
+
+/-- The cached sum of actual locally centered chart areas. -/
+abbrev chartCenteredArea (evaluated : Evaluation request index) : Gaussian :=
+  evaluated.areas.chartCenteredArea
+
+/-- The actual common model stage meets the original complete chart request. -/
+theorem later (evaluated : Evaluation request index) : request.index ≤ index :=
+  evaluated.areaLaws.later
+
+/-- Every actual cached interval reading meets the retained external floor. -/
+theorem readingsLater (evaluated : Evaluation request index) :
+    request.ReadingsLater evaluated.samples evaluated.entries evaluated.externalFloor :=
+  evaluated.areaLaws.readingsLater
+
+/-- The source-area cache equals the complete finite sum of retained interval source areas. -/
+theorem sourceArea_eq (evaluated : Evaluation request index) :
+    evaluated.sourceArea = sumFin (fun i => (evaluated.entries.get i).evaluated.sourceArea) :=
+  evaluated.areaLaws.sourceArea_eq
+
+/-- The chart-area cache equals the complete finite sum of retained uncentered chart areas. -/
+theorem chartArea_eq (evaluated : Evaluation request index) :
+    evaluated.chartArea =
+      sumFin (fun i => (evaluated.entries.get i).evaluated.chart.retained.area.evaluated.chart.originalArea) :=
+  evaluated.areaLaws.chartArea_eq
+
+/-- The correction cache equals the complete finite sum of original retained corrections. -/
+theorem correction_eq (evaluated : Evaluation request index) :
+    evaluated.correction = sumFin (fun i => (evaluated.entries.get i).evaluated.correction) :=
+  evaluated.areaLaws.correction_eq
+
+/-- The complete original source area minus chart area and retained correction satisfies the requested squared-norm
+  target. -/
+theorem bounded (evaluated : Evaluation request index) :
+    normSq (evaluated.sourceArea - evaluated.chartArea - evaluated.correction) < target :=
+  evaluated.boundLaws.bounded
+
+/-- The centered-source cache equals the complete finite sum of original interval centered areas. -/
+theorem sourceCenteredArea_eq (evaluated : Evaluation request index) :
+    evaluated.sourceCenteredArea =
+      sumFin (fun i => (evaluated.entries.get i).evaluated.sourceCenteredArea) :=
+  evaluated.boundLaws.sourceCenteredArea_eq
+
+/-- The centered-chart cache equals the complete finite sum of original interval centered areas. -/
+theorem chartCenteredArea_eq (evaluated : Evaluation request index) :
+    evaluated.chartCenteredArea =
+      sumFin (fun i => (evaluated.entries.get i).evaluated.chart.retained.area.evaluated.chart.centeredArea) :=
+  evaluated.boundLaws.chartCenteredArea_eq
+
+/-- The actual centered source and chart sums satisfy the original complete target. -/
+theorem centered_bounded (evaluated : Evaluation request index) :
+    normSq (evaluated.sourceCenteredArea - evaluated.chartCenteredArea) < target :=
+  evaluated.boundLaws.centered_bounded
+
+end Evaluation
 
 /-- A parent comparison consumes the already selected shared sample bank at any certified later stage, without
 rebuilding its cap polynomials. -/
@@ -519,9 +698,10 @@ rebuilding its cap polynomials. -/
     request.allowance (fun i => ((entries.get i).evaluated.centered_bounded.trans_le (request.plans.get
       i).budget.bounded).le)
   rw [sumFin_sub] at centered
-  exact ⟨later, samples, entries, externalFloor, request.acquireEntries_later samples later externalFloor,
-    sourceArea, rfl, chartArea, rfl, correction, rfl, estimate.trans_lt paid,
-    sourceCenteredArea, rfl, chartCenteredArea, rfl, centered.trans_lt paid⟩
+  exact ⟨samples, entries, externalFloor,
+    ⟨sourceArea, chartArea, correction, sourceCenteredArea, chartCenteredArea⟩,
+    ⟨later, request.acquireEntries_later samples later externalFloor, rfl, rfl, rfl⟩,
+    ⟨estimate.trans_lt paid, rfl, rfl, centered.trans_lt paid⟩⟩
 
 /-- Evaluation retains exactly the supplied original shared sample bank. -/
 theorem evaluate_samples (samples : SampleBank (cap := cap)

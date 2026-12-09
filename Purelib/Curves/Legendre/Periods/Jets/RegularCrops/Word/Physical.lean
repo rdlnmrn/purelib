@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Word.Total
-public import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Word.Readings
+import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Word.Readings
 
 /-! # Readback of retained closed crop gaps -/
 

@@ -10,10 +10,12 @@ import Purelib.Data.List.Fold
 
 namespace Purelib.Data.List.CountWhere
 
+universe u v
+
 open Purelib.Data.List
 
 /-- Count accepted occurrences by taking the length of a finite Boolean filter. -/
-@[expose] public def listCountWhere {Alpha : Type*}
+@[expose] public def listCountWhere {Alpha : Type u}
     (values : List Alpha) (predicate : Alpha → Bool) : Nat :=
   (values.filter predicate).length
 
@@ -21,7 +23,7 @@ open Purelib.Data.List
 
 The original two spines retain their order and multiplicity. Filtering each
 spine separately therefore gives the same accepted occurrence count. -/
-public theorem listCountWhere_append {Alpha : Type*}
+public theorem listCountWhere_append {Alpha : Type u}
     (left right : List Alpha) (predicate : Alpha → Bool) :
     listCountWhere (left ++ right) predicate =
       listCountWhere left predicate + listCountWhere right predicate := by
@@ -33,7 +35,7 @@ predicate.
 
 Each retained source occurrence contributes exactly when its mapped value is
 accepted. Repeated values contribute once for each source occurrence. -/
-public theorem listCountWhere_map {Alpha Beta : Type*}
+public theorem listCountWhere_map {Alpha : Type u} {Beta : Type v}
     (values : List Alpha) (function : Alpha → Beta)
     (predicate : Beta → Bool) :
     listCountWhere (values.map function) predicate =
@@ -59,7 +61,7 @@ public theorem listCountWhere_map {Alpha Beta : Type*}
 
 Only members of the retained list require equality of the Boolean tests. Their
 accepted occurrence counts agree by comparing each head and the unchanged tail. -/
-public theorem listCountWhere_congr {Alpha : Type*}
+public theorem listCountWhere_congr {Alpha : Type u}
     (values : List Alpha) (left right : Alpha → Bool)
     (pointwise : ∀ value ∈ values, left value = right value) :
     listCountWhere values left = listCountWhere values right := by
@@ -82,7 +84,7 @@ public theorem listCountWhere_congr {Alpha : Type*}
 
 The rejection certificate covers every retained source occurrence, so neither
 the head nor any remaining entry contributes to the filtered length. -/
-public theorem listCountWhere_eq_zero_of_reject {Alpha : Type*}
+public theorem listCountWhere_eq_zero_of_reject {Alpha : Type u}
     (values : List Alpha) (predicate : Alpha → Bool)
     (reject : ∀ value ∈ values, predicate value = false) :
     listCountWhere values predicate = 0 := by
@@ -98,7 +100,7 @@ public theorem listCountWhere_eq_zero_of_reject {Alpha : Type*}
 
 A Boolean test and its negation select exactly one side for each displayed
 occurrence. Their counts therefore partition the original retained length. -/
-public theorem listCountWhere_add_complement {Alpha : Type*}
+public theorem listCountWhere_add_complement {Alpha : Type u}
     (values : List Alpha) (predicate : Alpha → Bool) :
     listCountWhere values predicate +
       listCountWhere values (fun value => !predicate value) = values.length := by
@@ -125,7 +127,7 @@ public theorem listCountWhere_add_complement {Alpha : Type*}
 
 The supplied pointwise equality identifies the second test with the Boolean
 negation of the first on every retained entry, including repeated occurrences. -/
-public theorem listCountWhere_add_complementary {Alpha : Type*}
+public theorem listCountWhere_add_complementary {Alpha : Type u}
     (values : List Alpha) (accepted rejected : Alpha → Bool)
     (complementary : ∀ value ∈ values, (!accepted value) = rejected value) :
     listCountWhere values accepted + listCountWhere values rejected =
@@ -139,7 +141,7 @@ public theorem listCountWhere_add_complementary {Alpha : Type*}
 
 The ordered finite fold contributes one for an accepted occurrence and zero
 for a rejected occurrence. Its natural sum equals the filtered list length. -/
-public theorem listCountWhere_eq_foldr_indicators {Alpha : Type*}
+public theorem listCountWhere_eq_foldr_indicators {Alpha : Type u}
     (values : List Alpha) (predicate : Alpha → Bool) :
     listCountWhere values predicate =
       (values.map fun value => if predicate value then 1 else 0).foldr
@@ -169,7 +171,7 @@ public theorem listCountWhere_eq_foldr_indicators {Alpha : Type*}
 
 The retained head contributes one exactly when its test is true. The tail
 uses the original predicate without changing its occurrence order. -/
-private theorem listCountWhere_cons {Alpha : Type*}
+private theorem listCountWhere_cons {Alpha : Type u}
     (head : Alpha) (tail : List Alpha) (predicate : Alpha → Bool) :
     listCountWhere (head :: tail) predicate =
       (if predicate head then 1 else 0) + listCountWhere tail predicate := by
@@ -189,7 +191,7 @@ list.
 For two displayed lists, summing accepted right entries for each left entry equals
 summing accepted left entries for each right entry, including multiplicities on both
 sides. -/
-public theorem listCountWhere_sum_swap {Alpha Beta : Type*}
+public theorem listCountWhere_sum_swap {Alpha : Type u} {Beta : Type v}
     (left : List Alpha) (right : List Beta)
     (predicate : Alpha → Beta → Bool) :
     (left.map fun leftValue =>
@@ -236,7 +238,7 @@ public theorem listCountWhere_sum_swap {Alpha Beta : Type*}
 
 The explicit decidable-equality argument drives the Boolean predicate; retained
 membership supplies existence and Nodup excludes every second occurrence. -/
-public theorem listCountWhere_eq_one_of_eq_target {Alpha : Type*}
+public theorem listCountWhere_eq_one_of_eq_target {Alpha : Type u}
     (eqDecidable : DecidableEq Alpha) (values : List Alpha)
     (valuesNodup : values.Nodup) (target : Alpha) (targetMember : target ∈ values) :
     (letI : DecidableEq Alpha := eqDecidable
@@ -274,7 +276,7 @@ fiber.
 
 Each displayed source occurrence contributes its original list-valued fiber.
 The natural fold adds the accepted counts of those fibers in their source order. -/
-public theorem listCountWhere_flatMap {Alpha Beta : Type*}
+public theorem listCountWhere_flatMap {Alpha : Type u} {Beta : Type v}
     (values : List Alpha) (fiber : Alpha → List Beta)
     (predicate : Beta → Bool) :
     listCountWhere (values.flatMap fiber) predicate =
@@ -292,7 +294,7 @@ public theorem listCountWhere_flatMap {Alpha Beta : Type*}
 The original option-valued operation contributes one output for each successful
 source occurrence and no output for a none result, including repeated outputs. -/
 public theorem length_filterMap_eq_count_isSome
-    {Alpha Beta : Type*} (values : List Alpha) (function : Alpha → Option Beta) :
+    {Alpha : Type u} {Beta : Type v} (values : List Alpha) (function : Alpha → Option Beta) :
     (values.filterMap function).length =
       listCountWhere values (fun value => (function value).isSome) := by
   induction values with

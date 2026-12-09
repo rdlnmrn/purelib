@@ -6,7 +6,7 @@ import Purelib.Data.List.DropWhile.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Data.Rat.Fraction
 import Purelib.Algebra.Field.ExplicitField
-import Purelib.Curves.Hyperelliptic.Basic
+public import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds

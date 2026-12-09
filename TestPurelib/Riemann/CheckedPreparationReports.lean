@@ -6,7 +6,7 @@ import Purelib.RootIsolation.Refinement.Basic
 import Purelib.Riemann.RootContinuation.CheckedSquareRootPreparation.Uniqueness
 import Purelib.RootIsolation.Newton.Search.Execution.Uniqueness
 import Purelib.Polynomial.Dense.Gaussian.Derivative.Evaluation
-import Purelib.Approximation.Gaussian.Grid.Box
+import Purelib.Geometry.Rational.Box.Grid
 import Purelib.RootIsolation.Newton.Search.Center.Basic
 import Purelib.Polynomial.Elimination.Axis.Certificate
 import Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider
@@ -114,6 +114,8 @@ example (unavailable : (attempt segment parameter owner diameter).value = none) 
 section SearchTermination
 
 open Purelib.Polynomial
+open Purelib.Geometry
+
 open Purelib.Approximation.Gaussian
 open Purelib.Data
 
@@ -127,11 +129,11 @@ variable {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} 
 /-- The actual six-search driver stops after its first rejected center has a zero derivative. -/
 example
     (rejected : Newton.Search.Center.Basic.checkCenter elimination current radius
-      (Grid.Box.roundedCenter current.box radius 0 proposal) clearances = none)
+      (Rational.Box.Grid.roundedCenter current.box radius 0 proposal) clearances = none)
     (zero : Gaussian.Basic.value (Dense.Gaussian.Derivative.Evaluation.derivativeEval p
-      (Grid.Box.roundedCenter current.box radius 0 proposal)) = 0) :
+      (Rational.Box.Grid.roundedCenter current.box radius 0 proposal)) = 0) :
     (Newton.Search.Trace.run elimination current radius clearances proposal).steps =
-      [.stationary 0 proposal (Grid.Box.roundedCenter current.box radius 0 proposal) 0] := by
+      [.stationary 0 proposal (Rational.Box.Grid.roundedCenter current.box radius 0 proposal) 0] := by
   exact (Newton.Search.Trace.run elimination current radius clearances proposal).execution.steps_unique
     (.stationary rfl rejected zero.symm rfl)
 
@@ -141,14 +143,14 @@ example (initial : Gaussian) (bits : Nat)
     (equation : Newton.Search.Iteration.search elimination current radius 6 0 initial clearances =
       Newton.Search.Iteration.search elimination current radius 1 bits proposal clearances)
     (rejected : Newton.Search.Center.Basic.checkCenter elimination current radius
-      (Grid.Box.roundedCenter current.box radius bits proposal) clearances = none)
+      (Rational.Box.Grid.roundedCenter current.box radius bits proposal) clearances = none)
     (nonzero : Gaussian.Basic.value (Dense.Gaussian.Derivative.Evaluation.derivativeEval p
-      (Grid.Box.roundedCenter current.box radius bits proposal)) ≠ 0) :
+      (Rational.Box.Grid.roundedCenter current.box radius bits proposal)) ≠ 0) :
     (Newton.Search.Trace.runFrom elimination current radius clearances initial 1 bits proposal 5 history rfl
       equation).steps =
-      [.exhausted bits proposal (Grid.Box.roundedCenter current.box radius bits proposal)
+      [.exhausted bits proposal (Rational.Box.Grid.roundedCenter current.box radius bits proposal)
         (Gaussian.Basic.value (Dense.Gaussian.Derivative.Evaluation.derivativeEval p
-          (Grid.Box.roundedCenter current.box radius bits proposal)))] := by
+          (Rational.Box.Grid.roundedCenter current.box radius bits proposal)))] := by
   exact (Newton.Search.Trace.runFrom elimination current radius clearances initial 1 bits proposal 5 history rfl
     equation).execution.steps_unique (.exhaustedAfter rfl rejected rfl nonzero)
 

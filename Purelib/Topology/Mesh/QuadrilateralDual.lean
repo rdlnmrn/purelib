@@ -2,7 +2,6 @@ module
 
 meta import Purelib.Elab.ConstructiveInjectivity
 
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 public import Purelib.Topology.Mesh.DualWalks

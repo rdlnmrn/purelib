@@ -5,7 +5,7 @@ public import Purelib.Approximation.Rational.Pi.Endpoint
 public import Purelib.Approximation.Rational.Pi.Source
 public import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Constants
-public import Purelib.Data.Rat.Bounds.Abs
+import Purelib.Data.Rat.Bounds.Abs
 public import Purelib.Data.Rat.Fraction
 public import Purelib.Data.Rat.Fraction.Order.Basic
 public import Purelib.Topology.Chern.DiscreteChern
@@ -22,6 +22,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
+import Purelib.Data.Rat.Grid.Uniform
 
 /-!
 # Charted-logarithm bridge and FHS Berry-curvature agreement
@@ -51,7 +52,7 @@ open Purelib.Data.Rat
 open Purelib.Data.Rat.Bounds.Abs
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
-open Purelib.Integration.Partition.Uniform.Grid (point)
+open Purelib.Data.Rat.Grid.Uniform (point)
 open Purelib.Topology.Chern.DiscreteChern
 open Purelib.Topology.Chern.RayCocycle
 open Purelib.Topology.Chern.TorusGrid

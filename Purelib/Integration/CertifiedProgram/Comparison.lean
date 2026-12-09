@@ -4,7 +4,7 @@ public import Purelib.Integration.CCL.Program
 public import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.Geometric
 public import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
-public import Purelib.Approximation.Gaussian.Sequence.Equivalence
+import Purelib.Approximation.Gaussian.Sequence.Equivalence
 import Purelib.Approximation.Gaussian.Arithmetic.Sampling
 public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Sequence.Name

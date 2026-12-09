@@ -14,7 +14,7 @@ import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Riemann.Meshes.GridLiftedFaces
 import Purelib.Riemann.Meshes.PuncturedGridFaces
 import Purelib.Riemann.Normalization.TransportedFaceInverseModels
-import Purelib.Riemann.Paths.ClearBoxPathWinding
+public import Purelib.Riemann.Paths.ClearBoxPathWinding
 import Purelib.Riemann.Paths.OwnerLoopMonodromy
 import Purelib.Riemann.Paths.OwnerTracePath
 import Purelib.Riemann.Paths.OwnerTraceReadings
@@ -47,7 +47,6 @@ import Purelib.Riemann.Normalization.OwnerSeededInverseRoot
 import Purelib.Riemann.Normalization.RectangularInverseModels
 import Purelib.Riemann.Paths.ClearBoxPaths
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 
 open Purelib
 

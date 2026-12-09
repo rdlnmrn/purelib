@@ -41,8 +41,54 @@ open Purelib.Riemann.Normalization.InverseRootPolynomial
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
-open Purelib.Integration in
+open Purelib.LinearAlgebra in
+set_option genInjectivity false in
+/-- Agreement of retained corner caches with the aligned primitive at all four rectangle vertices. -/
+structure CornerValueLaws {polynomial numerator : Polynomial} {columns rows : Nat} {geometry : Geometry columns rows}
+    {models : Bank polynomial geometry} {primitives : Primitives models numerator}
+    (anchors : PrimitiveAnchors primitives) (offsets : Grid.Offsets anchors.edges)
+    (values : Corners.Values columns rows) : Prop where
+  /-- The lower-left cache equals the aligned primitive at that geometric vertex. -/
+  lowerLeft_eq : ∀ column row,
+    (values column row).lowerLeft = anchors.alignedValue offsets column row (geometry.vertex column.castSucc
+      row.castSucc)
+  /-- The lower-right cache equals the aligned primitive at that geometric vertex. -/
+  lowerRight_eq : ∀ column row,
+    (values column row).lowerRight = anchors.alignedValue offsets column row (geometry.vertex column.succ row.castSucc)
+  /-- The upper-left cache equals the aligned primitive at that geometric vertex. -/
+  upperLeft_eq : ∀ column row,
+    (values column row).upperLeft = anchors.alignedValue offsets column row (geometry.vertex column.castSucc row.succ)
+  /-- The upper-right cache equals the aligned primitive at that geometric vertex. -/
+  upperRight_eq : ∀ column row,
+    (values column row).upperRight = anchors.alignedValue offsets column row (geometry.vertex column.succ row.succ)
+
 open Purelib.Data in
+set_option genInjectivity false in
+/-- Cached interior corner corrections and aggregate boundary totals for a primitive grid. -/
+structure CornerCorrections (columns rows : Nat) where
+  /-- The structural grid of cached interior corner corrections. -/
+  cornerAreas : Data.Vector (Data.Vector Gaussian rows) columns
+  /-- The cached exterior joining correction. -/
+  exteriorJoins : Gaussian
+  /-- The cached total endpoint correction. -/
+  endpointTotal : Gaussian
+  /-- The cached sum of all interior corner corrections. -/
+  cornerTotal : Gaussian
+
+set_option genInjectivity false in
+/-- Exact evaluation laws tying cached corner corrections and totals to retained corner values. -/
+structure CornerCorrectionLaws {columns rows : Nat} (values : Corners.Values columns rows)
+    (corrections : CornerCorrections columns rows) : Prop where
+  /-- Each cached correction equals the corner polygon area of the retained values. -/
+  cornerAreas_eq : ∀ column row,
+    corrections.cornerAreas column row = Corners.interiorCorner values column row
+  /-- The joining cache equals the exterior correction of the retained values. -/
+  exteriorJoins_eq : corrections.exteriorJoins = Corners.exteriorJoins values
+  /-- The endpoint cache equals the endpoint sum of the retained values. -/
+  endpointTotal_eq : corrections.endpointTotal = Corners.endpointSum values
+  /-- The corner cache equals the corner sum of the retained values. -/
+  cornerTotal_eq : corrections.cornerTotal = Corners.cornerSum values
+
 open Purelib.LinearAlgebra in
 set_option genInjectivity false in
 /-- Translated primitive corner values with cached junction and endpoint corrections.
@@ -52,30 +98,14 @@ corner areas and their exact aggregate identities. -/
 structure AlignedCorners {polynomial numerator : Polynomial} {columns rows : Nat} {geometry : Geometry columns rows}
     {models : Bank polynomial geometry} {primitives : Primitives models numerator}
     (anchors : PrimitiveAnchors primitives) (offsets : Grid.Offsets anchors.edges) where
-  /-- The retained translated values at each rectangle's four corners. -/ values :
-    Corners.Values columns rows
-  /-- The lower-left cache equals the aligned primitive at that geometric vertex. -/ lowerLeft_eq : ∀ column row,
-    (values column row).lowerLeft = anchors.alignedValue offsets column row (geometry.vertex column.castSucc
-    row.castSucc)
-  /-- The lower-right cache equals the aligned primitive at that geometric vertex. -/ lowerRight_eq : ∀ column row,
-    (values column row).lowerRight = anchors.alignedValue offsets column row (geometry.vertex column.succ row.castSucc)
-  /-- The upper-left cache equals the aligned primitive at that geometric vertex. -/ upperLeft_eq : ∀ column row,
-    (values column row).upperLeft = anchors.alignedValue offsets column row (geometry.vertex column.castSucc row.succ)
-  /-- The upper-right cache equals the aligned primitive at that geometric vertex. -/ upperRight_eq : ∀ column row,
-    (values column row).upperRight = anchors.alignedValue offsets column row (geometry.vertex column.succ row.succ)
-  /-- The structural grid of cached interior corner corrections. -/ cornerAreas : Data.Vector
-    (Data.Vector Gaussian rows) columns
-  /-- Each cached correction equals the corner polygon area of the retained values. -/ cornerAreas_eq : ∀ column row,
-    cornerAreas column row = Corners.interiorCorner values column row
-  /-- The cached exterior joining correction. -/ exteriorJoins : Gaussian
-  /-- The joining cache equals the exterior correction of the retained values. -/ exteriorJoins_eq : exteriorJoins =
-    Corners.exteriorJoins values
-  /-- The cached total endpoint correction. -/ endpointTotal : Gaussian
-  /-- The endpoint cache equals the endpoint sum of the retained values. -/ endpointTotal_eq : endpointTotal =
-    Corners.endpointSum values
-  /-- The cached sum of all interior corner corrections. -/ cornerTotal : Gaussian
-  /-- The corner cache equals the corner sum of the retained values. -/ cornerTotal_eq : cornerTotal =
-    Corners.cornerSum values
+  /-- The retained translated values at each rectangle's four corners. -/
+  values : Corners.Values columns rows
+  /-- Agreement of the retained corner values with the aligned primitive at every vertex. -/
+  valueLaws : CornerValueLaws anchors offsets values
+  /-- Cached interior corner corrections and aggregate boundary totals. -/
+  corrections : CornerCorrections columns rows
+  /-- Defining equations for the cached corner corrections and aggregate totals. -/
+  correctionLaws : CornerCorrectionLaws values corrections
 
 constructive_injectivity AlignedCorners
 
@@ -85,9 +115,68 @@ variable {polynomial numerator : Polynomial} {columns rows : Nat} {geometry : Ge
     {models : Bank polynomial geometry} {primitives : Primitives models numerator}
     {anchors : PrimitiveAnchors primitives} {offsets : LinearAlgebra.Grid.Offsets anchors.edges}
 
-open Purelib.Algebra in
-open Purelib.Integration in
+/-- The lower-left cache equals the aligned primitive at that geometric vertex. -/
+theorem lowerLeft_eq (corners : AlignedCorners anchors offsets) :
+    ∀ column row, (corners.values column row).lowerLeft =
+      anchors.alignedValue offsets column row (geometry.vertex column.castSucc row.castSucc) :=
+  corners.valueLaws.lowerLeft_eq
+
+/-- The lower-right cache equals the aligned primitive at that geometric vertex. -/
+theorem lowerRight_eq (corners : AlignedCorners anchors offsets) :
+    ∀ column row, (corners.values column row).lowerRight =
+      anchors.alignedValue offsets column row (geometry.vertex column.succ row.castSucc) :=
+  corners.valueLaws.lowerRight_eq
+
+/-- The upper-left cache equals the aligned primitive at that geometric vertex. -/
+theorem upperLeft_eq (corners : AlignedCorners anchors offsets) :
+    ∀ column row, (corners.values column row).upperLeft =
+      anchors.alignedValue offsets column row (geometry.vertex column.castSucc row.succ) :=
+  corners.valueLaws.upperLeft_eq
+
+/-- The upper-right cache equals the aligned primitive at that geometric vertex. -/
+theorem upperRight_eq (corners : AlignedCorners anchors offsets) :
+    ∀ column row, (corners.values column row).upperRight =
+      anchors.alignedValue offsets column row (geometry.vertex column.succ row.succ) :=
+  corners.valueLaws.upperRight_eq
+
 open Purelib.Data in
+/-- The structural grid of cached interior corner corrections. -/
+abbrev cornerAreas (corners : AlignedCorners anchors offsets) : Data.Vector (Data.Vector Gaussian rows) columns :=
+  corners.corrections.cornerAreas
+
+/-- Each cached correction equals the corner polygon area of the retained values. -/
+theorem cornerAreas_eq (corners : AlignedCorners anchors offsets) :
+    ∀ column row, corners.cornerAreas column row = Corners.interiorCorner corners.values column row :=
+  corners.correctionLaws.cornerAreas_eq
+
+/-- The cached exterior joining correction. -/
+abbrev exteriorJoins (corners : AlignedCorners anchors offsets) : Gaussian :=
+  corners.corrections.exteriorJoins
+
+/-- The joining cache equals the exterior correction of the retained values. -/
+theorem exteriorJoins_eq (corners : AlignedCorners anchors offsets) :
+    corners.exteriorJoins = Corners.exteriorJoins corners.values :=
+  corners.correctionLaws.exteriorJoins_eq
+
+/-- The cached total endpoint correction. -/
+abbrev endpointTotal (corners : AlignedCorners anchors offsets) : Gaussian :=
+  corners.corrections.endpointTotal
+
+/-- The endpoint cache equals the endpoint sum of the retained values. -/
+theorem endpointTotal_eq (corners : AlignedCorners anchors offsets) :
+    corners.endpointTotal = Corners.endpointSum corners.values :=
+  corners.correctionLaws.endpointTotal_eq
+
+/-- The cached sum of all interior corner corrections. -/
+abbrev cornerTotal (corners : AlignedCorners anchors offsets) : Gaussian :=
+  corners.corrections.cornerTotal
+
+/-- The corner cache equals the corner sum of the retained values. -/
+theorem cornerTotal_eq (corners : AlignedCorners anchors offsets) :
+    corners.cornerTotal = Corners.cornerSum corners.values :=
+  corners.correctionLaws.cornerTotal_eq
+
+open Purelib.Algebra in
 open Purelib.LinearAlgebra in
 /-- Translate cached primitive corner readings and retain all corner corrections.
 
@@ -102,37 +191,39 @@ def build (anchors : PrimitiveAnchors primitives) (offsets : Grid.Offsets anchor
   let cornerAreas := vectorOfFn fun column => vectorOfFn fun row =>
     Corners.interiorCorner values column row
   { values := values
-    lowerLeft_eq := fun column row => by
-      dsimp only [values]
-      rw [vectorOfFn_apply, vectorOfFn_apply]
-      exact congrArg (offsets.values column row + ·) (anchors.corners.lowerLeft_eq column row)
-    lowerRight_eq := fun column row => by
-      dsimp only [values]
-      rw [vectorOfFn_apply, vectorOfFn_apply]
-      exact congrArg (offsets.values column row + ·) (anchors.corners.lowerRight_eq column row)
-    upperLeft_eq := fun column row => by
-      dsimp only [values]
-      rw [vectorOfFn_apply, vectorOfFn_apply]
-      exact congrArg (offsets.values column row + ·) (anchors.corners.upperLeft_eq column row)
-    upperRight_eq := fun column row => by
-      dsimp only [values]
-      rw [vectorOfFn_apply, vectorOfFn_apply]
-      exact congrArg (offsets.values column row + ·) (anchors.corners.upperRight_eq column row)
-    cornerAreas := cornerAreas
-    cornerAreas_eq := fun column row => by dsimp only [cornerAreas]; rw [vectorOfFn_apply,
-      vectorOfFn_apply]
-    exteriorJoins := Corners.exteriorJoins values
-    exteriorJoins_eq := rfl
-    endpointTotal := Corners.endpointSum values
-    endpointTotal_eq := rfl
-    cornerTotal := FiniteSum.Fin.sumFin fun column => FiniteSum.Fin.sumFin fun row => cornerAreas column row
-    cornerTotal_eq := by
-      apply FiniteSum.Fin.sumFin_congr
-      intro column
-      apply FiniteSum.Fin.sumFin_congr
-      intro row
-      dsimp only [cornerAreas]
-      rw [vectorOfFn_apply, vectorOfFn_apply] }
+    valueLaws :=
+      { lowerLeft_eq := fun column row => by
+          dsimp only [values]
+          rw [vectorOfFn_apply, vectorOfFn_apply]
+          exact congrArg (offsets.values column row + ·) (anchors.corners.lowerLeft_eq column row)
+        lowerRight_eq := fun column row => by
+          dsimp only [values]
+          rw [vectorOfFn_apply, vectorOfFn_apply]
+          exact congrArg (offsets.values column row + ·) (anchors.corners.lowerRight_eq column row)
+        upperLeft_eq := fun column row => by
+          dsimp only [values]
+          rw [vectorOfFn_apply, vectorOfFn_apply]
+          exact congrArg (offsets.values column row + ·) (anchors.corners.upperLeft_eq column row)
+        upperRight_eq := fun column row => by
+          dsimp only [values]
+          rw [vectorOfFn_apply, vectorOfFn_apply]
+          exact congrArg (offsets.values column row + ·) (anchors.corners.upperRight_eq column row) }
+    corrections :=
+      { cornerAreas := cornerAreas
+        exteriorJoins := Corners.exteriorJoins values
+        endpointTotal := Corners.endpointSum values
+        cornerTotal := FiniteSum.Fin.sumFin fun column => FiniteSum.Fin.sumFin fun row => cornerAreas column row }
+    correctionLaws :=
+      { cornerAreas_eq := fun column row => by dsimp only [cornerAreas]; rw [vectorOfFn_apply, vectorOfFn_apply]
+        exteriorJoins_eq := rfl
+        endpointTotal_eq := rfl
+        cornerTotal_eq := by
+          apply FiniteSum.Fin.sumFin_congr
+          intro column
+          apply FiniteSum.Fin.sumFin_congr
+          intro row
+          dsimp only [cornerAreas]
+          rw [vectorOfFn_apply, vectorOfFn_apply] } }
 
 open Purelib.Integration in
 /-- The endpoint correction splits into exterior joins and interior corner corrections. -/

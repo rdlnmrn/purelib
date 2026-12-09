@@ -109,6 +109,36 @@ def preparePositiveScaledInverse {d : Nat} (D : PolyMatrix d) (lower upper : Rat
   tryList candidates
 
 set_option genInjectivity false in
+/-- Block permutation `(k, d)`, certified complementary scaled inverse `(δ, M)`,
+constant-inertia clearance of `D`, and exact Schur quotient `N = q * R` on `[lower, upper]`. -/
+structure SchurReduction {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
+    (lower upper : Rational) (ordered : lower ≤ upper) (factor : Poly) where
+  /-- Vanishing Schur block dimension `k`. -/
+  multiplicity : Nat
+  /-- Complementary invertible block dimension `d`. -/
+  complement : Nat
+  /-- Positive multiplicity witness. -/
+  multiplicity_pos : 0 < multiplicity
+  /-- Partition dimension equality `k + d = n`. -/
+  dim_eq : multiplicity + complement = n
+  /-- Explicit index bijection placing the vanishing block first. -/
+  bijection : Bijection (multiplicity + complement) n
+  /-- Certified polynomial scaled inverse of the complementary block `D`. -/
+  invData : Basic.ScaledInverseData Canonical complement
+  /-- Coefficientwise proof that `invData` is a two-sided scaled inverse of `D`. -/
+  invProducts : Coefficients.Products (blockBB (polyPermute bijection piece.entries)) invData
+  /-- Reduced polynomial matrix `R` satisfying `N = q * R`. -/
+  reduced : PolyMatrix multiplicity
+  /-- Coefficientwise proof of exact division `N = q * R`. -/
+  exactDiv : ExactPolyMatrixDiv (polySchurNumerator (polyPermute bijection piece.entries) invData) factor reduced
+  /-- Constant-inertia clearance of the complementary block `D` on `[lower, upper]`. -/
+  complementClear : IntervalClearance
+    ⟨piece.start, piece.stop, blockBB (polyPermute bijection piece.entries)⟩
+    (blockBB_hermitian (polyPermute_hermitian bijection hermitian)) lower upper ordered
+
+constructive_injectivity SchurReduction
+
+set_option genInjectivity false in
 /-- Proved nontransverse crossing obstruction on `[lower, upper]` for a Hermitian piece and real factor `q`.
 
 Retains the original piece, factor `q`, block permutation `(k, d)`, certified complementary inverse `(δ, M)`,
@@ -119,35 +149,19 @@ inductive NontransverseObstruction {n : Nat} (piece : RawPiece n) (hermitian : C
   /-- Algebraic obstruction: `q` divides `det(R)` while `D` is clear on `[lower, upper]`, so `det(R(z)) = 0`
   at every root `z` of `q`, making the crossing form `K*(z) H_π'(z) K(z) = δ(z) q'(z) R(z)` singular. -/
   | factorDividesReducedDet
-      (multiplicity complement : Nat) (multiplicity_pos : 0 < multiplicity) (dim_eq : multiplicity + complement = n)
-      (bijection : Bijection (multiplicity + complement) n)
-      (invData : Basic.ScaledInverseData Canonical complement)
-      (invProducts : Coefficients.Products (blockBB (polyPermute bijection piece.entries)) invData)
-      (reduced : PolyMatrix multiplicity)
-      (exactDiv : ExactPolyMatrixDiv (polySchurNumerator (polyPermute bijection piece.entries) invData) factor reduced)
-      (complementClear : IntervalClearance
-        ⟨piece.start, piece.stop, blockBB (polyPermute bijection piece.entries)⟩
-        (blockBB_hermitian (polyPermute_hermitian bijection hermitian)) lower upper ordered)
+      (reduction : SchurReduction piece hermitian lower upper ordered factor)
       (detQuot : Poly)
-      (detDiv : (Determinant.determinant multiplicity reduced - factor * detQuot).isZero = true)
+      (detDiv : (Determinant.determinant reduction.multiplicity reduction.reduced - factor * detQuot).isZero = true)
   /-- Rational-root obstruction: `q(point) = 0` at a rational point inside `[lower, upper]` where `R(point)` has
   a proved singular diagonalization coordinate. -/
   | rationalSingularReduced
-      (multiplicity complement : Nat) (multiplicity_pos : 0 < multiplicity) (dim_eq : multiplicity + complement = n)
-      (bijection : Bijection (multiplicity + complement) n)
-      (invData : Basic.ScaledInverseData Canonical complement)
-      (invProducts : Coefficients.Products (blockBB (polyPermute bijection piece.entries)) invData)
-      (reduced : PolyMatrix multiplicity)
-      (exactDiv : ExactPolyMatrixDiv (polySchurNumerator (polyPermute bijection piece.entries) invData) factor reduced)
-      (reducedHermitian : CoefficientHermitian ⟨piece.start, piece.stop, reduced⟩)
-      (complementClear : IntervalClearance
-        ⟨piece.start, piece.stop, blockBB (polyPermute bijection piece.entries)⟩
-        (blockBB_hermitian (polyPermute_hermitian bijection hermitian)) lower upper ordered)
+      (reduction : SchurReduction piece hermitian lower upper ordered factor)
+      (reducedHermitian : CoefficientHermitian ⟨piece.start, piece.stop, reduction.reduced⟩)
       (point : Rational) (inside : lower ≤ point ∧ point ≤ upper) (isRoot : factor.eval ⟨point, 0⟩ = 0)
       (endpoint : Diagonalization.EndpointPreparation
-        (RawPiece.eval ⟨piece.start, piece.stop, reduced⟩ point)
-        (RawPiece.eval_hermitian ⟨piece.start, piece.stop, reduced⟩ reducedHermitian point))
-      (index : Fin multiplicity) (zero : endpoint.diagonalization.diagonal index index = 0)
+        (RawPiece.eval ⟨piece.start, piece.stop, reduction.reduced⟩ point)
+        (RawPiece.eval_hermitian ⟨piece.start, piece.stop, reduction.reduced⟩ reducedHermitian point))
+      (index : Fin reduction.multiplicity) (zero : endpoint.diagonalization.diagonal index index = 0)
       (outcome_eq : endpoint.outcome = .singular index zero)
 
 constructive_injectivity NontransverseObstruction
@@ -180,7 +194,8 @@ set_option genInjectivity false in
 inductive LocalModelOutcome {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
     (lower upper : Rational) (ordered : lower ≤ upper) (factor : Poly) where
   /-- A certified transverse principal-block model on `[lower, upper]`. -/
-  | transverse (model : TransverseModel piece hermitian lower upper ordered) (factor_eq : model.factor = factor)
+  | transverse (model : TransverseModel piece hermitian lower upper ordered)
+      (factor_eq : model.crossing.factor = factor)
   /-- A proved nontransverse obstruction on `[lower, upper]`. -/
   | obstructed (obstruction : NontransverseObstruction piece hermitian lower upper ordered factor)
   /-- Finite search stopped without certifying either a transverse model or an obstruction. -/
@@ -220,11 +235,12 @@ def tryMask {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian pie
               | .singular _ _ _ _ _ _ => .inconclusive [(lower, upper)] budget .noPrincipalBlockResolved
               | .inconclusive unres _ => .inconclusive unres budget .clearanceBudgetExhausted
               | .certified dClear =>
+                  let reduction : SchurReduction piece hermitian lower upper ordered factor :=
+                    ⟨k, d, hk, dimEq, bijection, invData, invProds, reduced, exactDiv, dClear⟩
                   let rDet := Determinant.determinant k reduced
                   let detDivRes := rDet.divMod factor
                   if hDetDiv : (rDet - factor * detDivRes.quotient).isZero = true then
-                    .obstructed (.factorDividesReducedDet k d hk dimEq bijection invData invProds
-                      reduced exactDiv dClear detDivRes.quotient hDetDiv)
+                    .obstructed (.factorDividesReducedDet reduction detDivRes.quotient hDetDiv)
                   else
                     match checkPolyMatrixHermitian reduced with
                     | none => .inconclusive [(lower, upper)] budget .noPrincipalBlockResolved
@@ -233,30 +249,33 @@ def tryMask {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian pie
                             budget lower upper ordered with
                         | .certified rClear =>
                             .transverse
-                              { multiplicity := k
-                                multiplicity_pos := hk
-                                complement := d
-                                dim_eq := dimEq
-                                bijection := bijection
-                                invData := invData
-                                invProducts := invProds
-                                scalarReal := scalarReal
-                                scalarPosLower := scalarPosL
-                                scalarPosUpper := scalarPosU
-                                factor := factor
-                                factorReal := factorReal
-                                factorRising := factorRising
-                                factorSigns := factorSigns
+                              { schur :=
+                                  { multiplicity := k
+                                    complement := d
+                                    bijection := bijection
+                                    invData := invData
+                                    invProducts := invProds
+                                    complementClear := dClear
+                                    laws :=
+                                      { multiplicity_pos := hk
+                                        dim_eq := dimEq
+                                        scalarReal := scalarReal
+                                        scalarPosLower := scalarPosL
+                                        scalarPosUpper := scalarPosU } }
+                                crossing :=
+                                  { factor := factor
+                                    factorReal := factorReal
+                                    factorRising := factorRising
+                                    factorSigns := factorSigns }
                                 reduced := reduced
                                 exactDiv := exactDiv
                                 reducedHermitian := rHerm
-                                complementClear := dClear
                                 reducedClear := rClear }
                               rfl
                         | .singular point inside ep idx zero outEq =>
                             if hRoot : factor.eval ⟨point, 0⟩ = 0 then
-                              .obstructed (.rationalSingularReduced k d hk dimEq bijection invData invProds
-                                reduced exactDiv rHerm dClear point inside hRoot ep idx zero outEq)
+                              .obstructed (.rationalSingularReduced reduction rHerm
+                                point inside hRoot ep idx zero outEq)
                             else
                               .inconclusive [(lower, upper)] budget .clearanceBudgetExhausted
                         | .inconclusive unres _ =>

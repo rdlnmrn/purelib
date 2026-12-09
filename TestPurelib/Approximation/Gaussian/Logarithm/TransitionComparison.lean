@@ -240,9 +240,11 @@ public def check : IO Unit := do
     (BitLaw.ofEquivalent
       (preparedLeft.outputsEquivalentFromSameAnchor preparedRight (NamedEquivalent.refl _)))
     [⟨1 / 4, by decide, 2⟩] [⟨1 / 16, by decide, 3⟩]
-  unless result.sourceLeft.cursor.machine.emitted.length = 1 && result.sourceRight.cursor.machine.emitted.length = 2 do
+  unless result.leftExecution.source.cursor.machine.emitted.length = 1 &&
+      result.rightExecution.source.cursor.machine.emitted.length = 2 do
     throw (IO.userError "Prepared chart comparison discarded an original nonempty prefix")
-  unless result.outputLeft.cursor.machine.emitted.length = 3 && result.outputRight.cursor.machine.emitted.length = 5 do
+  unless result.leftExecution.output.cursor.machine.emitted.length = 3 &&
+      result.rightExecution.output.cursor.machine.emitted.length = 5 do
     throw (IO.userError "Prepared chart comparison discarded its independently requested bit counts")
   let observed := result.observe 2 4 (1 / 16) (by decide)
   unless observed.comparison.leftIndex ≥ 2 && observed.comparison.rightIndex ≥ 4 && observed.residual < (1 / 16) do

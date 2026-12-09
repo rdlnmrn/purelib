@@ -51,46 +51,68 @@ open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
 open Purelib.Riemann.RootContinuation
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
-variable {site : Fin 2} {parameter : Canonical} {unitQuarter : UnitCircuitQuarter}
-variable {radiusPositive : (0 : Rational) < 2}
-variable {actual : Transport.Quarter site parameter 2 unitQuarter radiusPositive}
-variable {regular : parameter ≠ criticalValue site} {current target : Endpoint}
-variable {reading : ReadingAt actual current}
-variable {queried : {retained : ReadingAt actual target // QueryCache actual target retained}}
-variable {payment : (target.parameter - current.parameter) ^ 2 ≤
-  quarterRadius 1 7}
-variable {geometry : Geometry reading queried.val regular payment}
-variable {root : OwnerAt site parameter unitQuarter radiusPositive current}
-variable {agreed : InitialAgreement current reading root}
-variable (block : Block queried geometry root agreed)
-variable {frame : Paths.Frame parameter}
-variable {branches : BranchIsolation.Data (Fibre.frameCurve frame)}
-variable {higher : 1 < (Fibre.frameCurve frame).polynomial.natDegree}
-variable {base : FramedPuncturedGrid (Fibre.frameCurve frame) branches higher}
-variable (lifted : LiftedPuncturedGrid base)
-variable {degreeBound : Nat}
-variable {elimination : AxisEliminationCertificate (Paths.polynomial parameter) degreeBound}
-variable {clearances : AxisClearances elimination}
-variable {firstAmbient : (Geometry.neighborhood site parameter regular
-  (coordinate site parameter 2 unitQuarter radiusPositive current.parameter)).Refines
-    (Cuts.Ambient (Fibre.frameCurve frame))}
-variable {lastAmbient : (Geometry.neighborhood site parameter regular
-  (coordinate site parameter 2 unitQuarter radiusPositive target.parameter)).Refines
-    (Cuts.Ambient (Fibre.frameCurve frame))}
-variable {source : Geometry.Lines elimination clearances regular
-  (coordinate site parameter 2 unitQuarter radiusPositive current.parameter) firstAmbient}
-variable {targetLines : Geometry.Lines elimination clearances regular
-  (coordinate site parameter 2 unitQuarter radiusPositive target.parameter) lastAmbient}
-variable {sourceOn : FromStates.ContainsVertex base.bank.grid source.point}
-variable {targetOn : FromStates.ContainsVertex base.bank.grid targetLines.point}
-variable {reference : WindingOneLoop (Paths.polynomial parameter)
-    (coordinate site parameter 2 unitQuarter radiusPositive current.parameter) ⊕
-  WindingOneLoop (Paths.polynomial parameter) source.point}
-variable {walk : {value : Walks.Walk base.bank.grid
-    (Geometry.move elimination regular (coordinate site parameter 2 unitQuarter radiusPositive current.parameter))
-    (Geometry.move elimination regular (coordinate site parameter 2 unitQuarter radiusPositive target.parameter)) //
-  value = geometry.detourWalk elimination clearances source targetLines base.bank.grid sourceOn targetOn}}
-variable {supplied : Option (Block.Start root)}
+set_option genInjectivity false in
+/-- The actual consecutive signed heads retain their three selections, two face assignments, and laws. -/
+private structure ConsecutiveWordsBundle {P₁ P₂ P₃ F₁ F₂ : Type}
+    (L₁ : F₁ → P₁ → Prop) (L₂ : F₂ → P₃ → Prop) (L₃ : F₁ → F₂ → P₁ → Prop) where
+  /-- Frame selection for the first head's cached entry owner. -/
+  firstSelection : P₁
+  /-- Frame selection for the first head's cached return owner. -/
+  finishSelection : P₂
+  /-- Frame selection for the following head's cached entry owner. -/
+  followingSelection : P₃
+  /-- Ordered face assignment for the first retained numerical walk. -/
+  left : F₁
+  /-- Ordered face assignment for the following retained numerical walk. -/
+  right : F₂
+  /-- Identification of the left face assignment with the first retained selection. -/
+  left_eq : L₁ left firstSelection
+  /-- Identification of the right face assignment with the following retained selection. -/
+  right_eq : L₂ right followingSelection
+  /-- Concatenation law matching the appended lifted indexed edges. -/
+  indexed_append : L₃ left right firstSelection
+
+variable
+  {site : Fin 2} {parameter : Canonical} {unitQuarter : UnitCircuitQuarter}
+  {radiusPositive : (0 : Rational) < 2}
+  {actual : Transport.Quarter site parameter 2 unitQuarter radiusPositive}
+  {regular : parameter ≠ criticalValue site} {current target : Endpoint}
+  {reading : ReadingAt actual current}
+  {queried : {retained : ReadingAt actual target // QueryCache actual target retained}}
+  {payment : (target.parameter - current.parameter) ^ 2 ≤
+    quarterRadius 1 7}
+  {geometry : Geometry reading queried.val regular payment}
+  {root : OwnerAt site parameter unitQuarter radiusPositive current}
+  {agreed : InitialAgreement current reading root}
+  (block : Block queried geometry root agreed)
+  {frame : Paths.Frame parameter}
+  {branches : BranchIsolation.Data (Fibre.frameCurve frame)}
+  {higher : 1 < (Fibre.frameCurve frame).polynomial.natDegree}
+  {base : FramedPuncturedGrid (Fibre.frameCurve frame) branches higher}
+  (lifted : LiftedPuncturedGrid base)
+  {degreeBound : Nat}
+  {elimination : AxisEliminationCertificate (Paths.polynomial parameter) degreeBound}
+  {clearances : AxisClearances elimination}
+  {firstAmbient : (Geometry.neighborhood site parameter regular
+    (coordinate site parameter 2 unitQuarter radiusPositive current.parameter)).Refines
+      (Cuts.Ambient (Fibre.frameCurve frame))}
+  {lastAmbient : (Geometry.neighborhood site parameter regular
+    (coordinate site parameter 2 unitQuarter radiusPositive target.parameter)).Refines
+      (Cuts.Ambient (Fibre.frameCurve frame))}
+  {source : Geometry.Lines elimination clearances regular
+    (coordinate site parameter 2 unitQuarter radiusPositive current.parameter) firstAmbient}
+  {targetLines : Geometry.Lines elimination clearances regular
+    (coordinate site parameter 2 unitQuarter radiusPositive target.parameter) lastAmbient}
+  {sourceOn : FromStates.ContainsVertex base.bank.grid source.point}
+  {targetOn : FromStates.ContainsVertex base.bank.grid targetLines.point}
+  {reference : WindingOneLoop (Paths.polynomial parameter)
+      (coordinate site parameter 2 unitQuarter radiusPositive current.parameter) ⊕
+    WindingOneLoop (Paths.polynomial parameter) source.point}
+  {walk : {value : Walks.Walk base.bank.grid
+      (Geometry.move elimination regular (coordinate site parameter 2 unitQuarter radiusPositive current.parameter))
+      (Geometry.move elimination regular (coordinate site parameter 2 unitQuarter radiusPositive target.parameter)) //
+    value = geometry.detourWalk elimination clearances source targetLines base.bank.grid sourceOn targetOn}}
+  {supplied : Option (Block.Start root)}
 
 /-- The literal cached middle word joins the next retained numerical word on the computed common sheet.
 
@@ -132,45 +154,52 @@ private theorem retainedMiddle_words_append
 
 section Consecutive
 
-variable (cached : Block.DetourCache block source targetLines reference walk supplied)
-variable {nextTarget : Endpoint}
-variable {nextQueried : {retained : ReadingAt actual nextTarget // QueryCache actual nextTarget retained}}
-variable {nextPayment : (nextTarget.parameter - target.parameter) ^ 2 ≤
-  quarterRadius 1 7}
-variable {nextGeometry : Geometry queried.val nextQueried.val regular nextPayment}
-variable (nextBlock : Block nextQueried nextGeometry block.finishOwner block.nextAgreement)
-variable {nextAmbient : (Geometry.neighborhood site parameter regular
-  (coordinate site parameter 2 unitQuarter radiusPositive nextTarget.parameter)).Refines
-    (Cuts.Ambient (Fibre.frameCurve frame))}
-variable {nextLines : Geometry.Lines elimination clearances regular
-  (coordinate site parameter 2 unitQuarter radiusPositive nextTarget.parameter) nextAmbient}
-variable {nextOn : FromStates.ContainsVertex base.bank.grid nextLines.point}
-variable {nextReference : WindingOneLoop (Paths.polynomial parameter)
-    (coordinate site parameter 2 unitQuarter radiusPositive target.parameter) ⊕
-  WindingOneLoop (Paths.polynomial parameter) targetLines.point}
-variable {nextWalk : {value : Walks.Walk base.bank.grid
-    (Geometry.move elimination regular (coordinate site parameter 2 unitQuarter radiusPositive target.parameter))
-    (Geometry.move elimination regular (coordinate site parameter 2 unitQuarter radiusPositive nextTarget.parameter)) //
-  value = nextGeometry.detourWalk elimination clearances targetLines nextLines base.bank.grid targetOn nextOn}}
-variable (following : Block.DetourCache nextBlock targetLines nextLines nextReference nextWalk
-  (some ⟨cached.finishOwner, cached.equivalent⟩))
+variable
+  (cached : Block.DetourCache block source targetLines reference walk supplied)
+  {nextTarget : Endpoint}
+  {nextQueried : {retained : ReadingAt actual nextTarget // QueryCache actual nextTarget retained}}
+  {nextPayment : (nextTarget.parameter - target.parameter) ^ 2 ≤
+    quarterRadius 1 7}
+  {nextGeometry : Geometry queried.val nextQueried.val regular nextPayment}
+  (nextBlock : Block nextQueried nextGeometry block.finishOwner block.nextAgreement)
+  {nextAmbient : (Geometry.neighborhood site parameter regular
+    (coordinate site parameter 2 unitQuarter radiusPositive nextTarget.parameter)).Refines
+      (Cuts.Ambient (Fibre.frameCurve frame))}
+  {nextLines : Geometry.Lines elimination clearances regular
+    (coordinate site parameter 2 unitQuarter radiusPositive nextTarget.parameter) nextAmbient}
+  {nextOn : FromStates.ContainsVertex base.bank.grid nextLines.point}
+  {nextReference : WindingOneLoop (Paths.polynomial parameter)
+      (coordinate site parameter 2 unitQuarter radiusPositive target.parameter) ⊕
+    WindingOneLoop (Paths.polynomial parameter) targetLines.point}
+  {nextWalk : {value : Walks.Walk base.bank.grid
+      (Geometry.move elimination regular (coordinate site parameter 2 unitQuarter radiusPositive target.parameter))
+      (Geometry.move elimination regular
+        (coordinate site parameter 2 unitQuarter radiusPositive nextTarget.parameter)) //
+    value = nextGeometry.detourWalk elimination clearances targetLines nextLines base.bank.grid targetOn nextOn}}
+  (following : Block.DetourCache nextBlock targetLines nextLines nextReference nextWalk
+    (some ⟨cached.finishOwner, cached.equivalent⟩))
 
 /-- The actual consecutive signed heads retain their three selections and two ordered face words. -/
 private abbrev ConsecutiveWords :=
-  let firstWalk := walk.val.castEndpoints source.point_eq.symm targetLines.point_eq.symm
-  let followingWalk := nextWalk.val.castEndpoints targetLines.point_eq.symm nextLines.point_eq.symm
-  Σ firstSelection : RootOwnerFrames.OwnerSelection (lifted.frames.frameAt source.point sourceOn).owners
-    cached.entryOwner,
-  Σ _finishSelection : RootOwnerFrames.OwnerSelection (lifted.frames.frameAt targetLines.point targetOn).owners
-    cached.val.2.1.val.traced.finishOwner,
-  Σ followingSelection : RootOwnerFrames.OwnerSelection (lifted.frames.frameAt targetLines.point targetOn).owners
-    following.entryOwner,
-  Σ left : OwnerWalkFaces lifted.mesh firstWalk cached.entryOwner,
-    { right : OwnerWalkFaces lifted.mesh followingWalk following.entryOwner //
-      left = OwnerWalkFaces.ofSelection lifted.mesh firstWalk sourceOn firstSelection ∧
-      right = OwnerWalkFaces.ofSelection lifted.mesh followingWalk targetOn followingSelection ∧
-      left.geometry.indexed ++ right.geometry.indexed =
-        lifted.edges.indexedEdges lifted.vertices (firstWalk.append followingWalk) firstSelection.index }
+  ConsecutiveWordsBundle
+    (P₁ := RootOwnerFrames.OwnerSelection (lifted.frames.frameAt source.point sourceOn).owners cached.entryOwner)
+    (P₂ := RootOwnerFrames.OwnerSelection (lifted.frames.frameAt targetLines.point targetOn).owners
+      cached.val.2.1.val.traced.finishOwner)
+    (P₃ := RootOwnerFrames.OwnerSelection (lifted.frames.frameAt targetLines.point targetOn).owners
+      following.entryOwner)
+    (F₁ := OwnerWalkFaces lifted.mesh
+      (walk.val.castEndpoints source.point_eq.symm targetLines.point_eq.symm) cached.entryOwner)
+    (F₂ := OwnerWalkFaces lifted.mesh
+      (nextWalk.val.castEndpoints targetLines.point_eq.symm nextLines.point_eq.symm) following.entryOwner)
+    (fun left firstSelection => left = OwnerWalkFaces.ofSelection lifted.mesh
+      (walk.val.castEndpoints source.point_eq.symm targetLines.point_eq.symm) sourceOn firstSelection)
+    (fun right followingSelection => right = OwnerWalkFaces.ofSelection lifted.mesh
+      (nextWalk.val.castEndpoints targetLines.point_eq.symm nextLines.point_eq.symm) targetOn followingSelection)
+    (fun left right firstSelection => left.geometry.indexed ++ right.geometry.indexed =
+      lifted.edges.indexedEdges lifted.vertices
+        ((walk.val.castEndpoints source.point_eq.symm targetLines.point_eq.symm).append
+          (nextWalk.val.castEndpoints targetLines.point_eq.symm nextLines.point_eq.symm))
+        firstSelection.index)
 
 /-- Construct the actual signed cons-pair words from their literal inherited start and cached comparisons.
 
@@ -191,7 +220,15 @@ private def retainedConsecutive_words : ConsecutiveWords block lifted cached nex
   let followingWalk := nextWalk.val.castEndpoints targetLines.point_eq.symm nextLines.point_eq.symm
   let left := OwnerWalkFaces.ofSelection lifted.mesh firstWalk sourceOn firstSelection
   let right := OwnerWalkFaces.ofSelection lifted.mesh followingWalk targetOn followingSelection
-  refine ⟨firstSelection, finishSelection, followingSelection, left, ⟨right, rfl, rfl, ?_⟩⟩
+  refine
+    { firstSelection := firstSelection
+      finishSelection := finishSelection
+      followingSelection := followingSelection
+      left := left
+      right := right
+      left_eq := rfl
+      right_eq := rfl
+      indexed_append := ?_ }
   exact retainedMiddle_words_append block lifted cached nextGeometry.clearance cached.finishOwner
     (NamedEquivalent.refl (ownerName cached.finishOwner)) following.val.1.val followingWalk
     firstSelection finishSelection followingSelection
@@ -208,17 +245,18 @@ private def retainedConsecutive_faces :
     let followingWalk := nextWalk.val.castEndpoints targetLines.point_eq.symm nextLines.point_eq.symm
     Σ words : ConsecutiveWords block lifted cached nextBlock following,
       { joined : OwnerWalkFaces lifted.mesh (firstWalk.append followingWalk) cached.entryOwner //
-        joined.geometry.indexed = words.2.2.2.1.geometry.indexed ++ words.2.2.2.2.val.geometry.indexed ∧
-        joined.sheet = words.2.2.2.1.sheet } := by
+        joined.geometry.indexed = words.left.geometry.indexed ++ words.right.geometry.indexed ∧
+        joined.sheet = words.left.sheet } := by
   let words := retainedConsecutive_words block lifted cached nextBlock following
-  let left := words.2.2.2.1
-  let right := words.2.2.2.2.val
+  let left := words.left
+  let right := words.right
   let targetReference :=
     (LoopMonodromy.BranchCellBank.referenceAt
       base.bank.toBranchCellBank targetLines.point targetOn).toLoop
   let related := cached.returnEntryEquivalent nextGeometry.clearance targetReference cached.finishOwner
     (NamedEquivalent.refl (ownerName cached.finishOwner)) following.val.1.val
-      (lifted.frames.frameAt targetLines.point targetOn) words.2.1 words.2.2.1
+      (lifted.frames.frameAt targetLines.point targetOn) words.finishSelection
+      words.followingSelection
   refine ⟨words, ⟨left.append right cached.val.2.1.val ⟨related.symm⟩, ?_, ?_⟩⟩
   · exact left.append_geometry_indexed right cached.val.2.1.val ⟨related.symm⟩
   · exact left.append_sheet right cached.val.2.1.val ⟨related.symm⟩
@@ -227,20 +265,21 @@ end Consecutive
 
 section PaidSpine
 
-variable {followingTarget : Endpoint} {remaining : List Endpoint}
-variable {originalOwner : OwnerAt site parameter unitQuarter radiusPositive current}
-variable {original : Steps actual regular current reading originalOwner (target :: followingTarget :: remaining)}
-variable (paid : Acquisition original root agreed)
-variable (lines : Lines paid elimination clearances)
-variable (onGrid : ∀ point ∈ Geometry.Lines.Bank.points
-  (elimination := elimination) (clearances := clearances) (regular := regular) lines,
-  FromStates.ContainsVertex base.bank.grid point)
-variable (heads : DetourWalkCache elimination clearances base.bank.grid paid lines onGrid)
-variable (pointReferences : ∀ point, FromStates.ContainsVertex base.bank.grid point →
-  WindingOneLoop (Paths.polynomial parameter) point)
-variable (prepared : DetourSpine elimination clearances base.bank.grid pointReferences
-  (target :: followingTarget :: remaining) current reading originalOwner original root agreed
-    paid lines onGrid heads supplied)
+variable
+  {followingTarget : Endpoint} {remaining : List Endpoint}
+  {originalOwner : OwnerAt site parameter unitQuarter radiusPositive current}
+  {original : Steps actual regular current reading originalOwner (target :: followingTarget :: remaining)}
+  (paid : Acquisition original root agreed)
+  (lines : Lines paid elimination clearances)
+  (onGrid : ∀ point ∈ Geometry.Lines.Bank.points
+    (elimination := elimination) (clearances := clearances) (regular := regular) lines,
+    FromStates.ContainsVertex base.bank.grid point)
+  (heads : DetourWalkCache elimination clearances base.bank.grid paid lines onGrid)
+  (pointReferences : ∀ point, FromStates.ContainsVertex base.bank.grid point →
+    WindingOneLoop (Paths.polynomial parameter) point)
+  (prepared : DetourSpine elimination clearances base.bank.grid pointReferences
+    (target :: followingTarget :: remaining) current reading originalOwner original root agreed
+      paid lines onGrid heads supplied)
 
 /-- The actual original signed spine's first two retained heads satisfy the derived ordered face-word law.
 
@@ -258,7 +297,7 @@ end PaidSpine
 
 section WholeSpine
 
-attribute [local irreducible] DetourSpine.Faces Steps.Acquisition Block Geometry coordinate
+attribute [local irreducible] Steps.Acquisition coordinate
   Block.DetourCache DetourWalkCache
 
 /-- Retain the complete original signed spine beside its derived whole numerical-middle face assignment.
@@ -310,7 +349,7 @@ variable (grid : Polynomial.Geometry.Grid.ClearGrid (Paths.polynomial parameter)
 
 section FormerOriginal
 
-attribute [local irreducible] Block Geometry coordinate
+attribute [local irreducible] coordinate
 attribute [local irreducible] Block.DetourCache DetourWalkCache
 
 attribute [local irreducible] Paths.polynomial in
@@ -411,7 +450,7 @@ private def formerLastReturn
           (elimination := elimination) (clearances := clearances) (regular := regular) terminalLines
         let targetLines := Geometry.Lines.Bank.head
           (elimination := elimination) (clearances := clearances) (regular := regular) suffix
-        ⟨⟨targetLines.point, targetLines.point_eq⟩, terminal.1.val.2.1.val.traced.finishOwner,
+        ⟨targetLines.point, targetLines.point_eq, terminal.1.val.2.1.val.traced.finishOwner,
           terminal.1.val.2.2.1.val.traced.finishOwner, terminal.1.val.2.2.1.val.traced.trace.get⟩)
       targets target current reading originalOwner original sourceOwner agreement
       paid lines onGrid cached supplied prepared
@@ -464,9 +503,9 @@ private def retainedOriginal_returnCache
         original sourceOwner agreement paid lines onGrid cached supplied,
       Σ returned : { value : LastReturn (site := site) (parameter := parameter) (unitQuarter := unitQuarter)
           (positive := radiusPositive) (regular := regular) (finish := finalTarget target targets) elimination //
-        value.2.2.1 = finishOwner elimination clearances grid reference (target :: targets) current reading
+        value.returned = finishOwner elimination clearances grid reference (target :: targets) current reading
           originalOwner original sourceOwner agreement paid lines onGrid cached supplied retained },
-        NamedEquivalent (ownerName returned.val.2.2.1) (ownerName paid.finishOwner) := by
+        NamedEquivalent (ownerName returned.val.returned) (ownerName paid.finishOwner) := by
   intro targets target current reading originalOwner original sourceOwner agreement paid lines onGrid cached supplied
     prepared
   let returned := lastReturn elimination clearances grid reference (target :: targets) current reading
@@ -514,25 +553,25 @@ open Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider (AxisClearances)
 open Purelib.Polynomial.Dense.Gaussian.Bounds
 open Purelib.Polynomial.Geometry
 
-variable {radicand : CoefficientPolynomial}
-variable {site : Fin 2} {parameter : Canonical} {differential : OddPowerDifferential radicand}
-variable {data : Waist.Differential.Bounds.Data site parameter differential}
-variable {quarter : UnitCircuitQuarter} {positive : (0 : Fraction.Rational) < 2}
-variable {actual : Transport.Quarter site parameter 2 quarter positive} {accuracy : AccuracyRequest}
-
-variable {regular : parameter ≠ criticalValue site} {finish : Endpoint}
-variable (finishQuery : { reading : ReadingAt actual finish // QueryCache actual finish reading })
-variable {degreeBound : Nat}
-variable (elimination : AxisEliminationCertificate (Paths.polynomial parameter) degreeBound)
-variable (clearances : AxisClearances elimination)
-variable (grid : Polynomial.Geometry.Grid.ClearGrid (Paths.polynomial parameter)
-  (Polynomial.Dense.Gaussian.Bounds.RootRadius.Box.largeSquareBox (Paths.polynomial parameter)))
+variable
+  {radicand : CoefficientPolynomial}
+  {site : Fin 2} {parameter : Canonical} {differential : OddPowerDifferential radicand}
+  {data : Waist.Differential.Bounds.Data site parameter differential}
+  {quarter : UnitCircuitQuarter} {positive : (0 : Fraction.Rational) < 2}
+  {actual : Transport.Quarter site parameter 2 quarter positive} {accuracy : AccuracyRequest}
+  {regular : parameter ≠ criticalValue site} {finish : Endpoint}
+  (finishQuery : { reading : ReadingAt actual finish // QueryCache actual finish reading })
+  {degreeBound : Nat}
+  (elimination : AxisEliminationCertificate (Paths.polynomial parameter) degreeBound)
+  (clearances : AxisClearances elimination)
+  (grid : Polynomial.Geometry.Grid.ClearGrid (Paths.polynomial parameter)
+    (Polynomial.Dense.Gaussian.Bounds.RootRadius.Box.largeSquareBox (Paths.polynomial parameter)))
 
 variable {finishQuery}
 
 section FormerValue
 
-attribute [local irreducible] Acquisition Block Parallel.Geometry Transport.Spatial.coordinate
+attribute [local irreducible] Acquisition Transport.Spatial.coordinate
 attribute [local irreducible] StepBlock.DetourCache DetourWalkCache
 
 attribute [local irreducible] Paths.polynomial in
@@ -597,7 +636,7 @@ end FormerValue
 
 section FormerFinish
 
-attribute [local irreducible] Block Parallel.Geometry Transport.Spatial.coordinate
+attribute [local irreducible] Transport.Spatial.coordinate
 attribute [local irreducible] StepBlock.DetourCache DetourWalkCache
 
 attribute [local irreducible] Paths.polynomial in
@@ -677,12 +716,13 @@ open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
 open Purelib.Riemann.RootContinuation
 
 variable {elimination clearances grid}
-variable {frame : Paths.Frame parameter} {branches : BranchIsolation.Data (Fibre.frameCurve frame)}
-variable {higher : 1 < (Fibre.frameCurve frame).polynomial.natDegree}
-variable {base : FramedPuncturedGrid (Fibre.frameCurve frame) branches higher}
-variable (lifted : LiftedPuncturedGrid base)
+variable
+  {frame : Paths.Frame parameter} {branches : BranchIsolation.Data (Fibre.frameCurve frame)}
+  {higher : 1 < (Fibre.frameCurve frame).polynomial.natDegree}
+  {base : FramedPuncturedGrid (Fibre.frameCurve frame) branches higher}
+  (lifted : LiftedPuncturedGrid base)
 
-attribute [local irreducible] Faces Block Parallel.Geometry Transport.Spatial.coordinate
+attribute [local irreducible] Transport.Spatial.coordinate
 attribute [local irreducible] StepBlock.DetourCache DetourWalkCache
 
 /-- Retain the complete original fine signed spine beside its derived numerical-middle word.
@@ -742,9 +782,9 @@ private def retainedFine_returnCache
         sourceOwner agreement paid lines onGrid cached supplied,
       Σ returned : { value : LastReturn (site := site) (parameter := parameter) (unitQuarter := quarter)
           (positive := positive) (regular := regular) (finish := finish) elimination //
-        value.2.2.1 = finishOwner elimination clearances grid reference remaining first queried
+        value.returned = finishOwner elimination clearances grid reference remaining first queried
           sourceOwner agreement paid lines onGrid cached supplied retained },
-        NamedEquivalent (ownerName returned.val.2.2.1) (ownerName paid.finishOwner) := by
+        NamedEquivalent (ownerName returned.val.returned) (ownerName paid.finishOwner) := by
   intro remaining first queried sourceOwner agreement paid lines onGrid cached supplied prepared
   let returned := lastReturn elimination clearances grid reference remaining first queried
     sourceOwner agreement paid lines onGrid cached supplied prepared
@@ -778,15 +818,16 @@ open Purelib.Riemann.Paths.OwnerLoopMonodromy (WindingOneLoop)
 open Purelib.Riemann.Paths.OwnerTraceReadings (ownerName)
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 
-variable {site : Fin 2} {parameter : Data.Gaussian.Basic.Canonical} {unitQuarter : UnitCircuitQuarter}
-variable {leg : Transport.Leg site parameter unitQuarter} {input : Input leg}
-variable {sourceOwner : OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint}
-variable {agreement : InitialAgreement input.sourceEndpoint input.sourceReading sourceOwner}
-variable {degreeBound : Nat}
-variable (elimination : AxisEliminationCertificate (Paths.polynomial parameter) degreeBound)
-variable (clearances : AxisClearances elimination)
-variable (grid : ClearGrid (Paths.polynomial parameter)
-  (RootRadius.Box.largeSquareBox (Paths.polynomial parameter)))
+variable
+  {site : Fin 2} {parameter : Data.Gaussian.Basic.Canonical} {unitQuarter : UnitCircuitQuarter}
+  {leg : Transport.Leg site parameter unitQuarter} {input : Input leg}
+  {sourceOwner : OwnerAt site parameter unitQuarter (of_decide_eq_true rfl) input.sourceEndpoint}
+  {agreement : InitialAgreement input.sourceEndpoint input.sourceReading sourceOwner}
+  {degreeBound : Nat}
+  (elimination : AxisEliminationCertificate (Paths.polynomial parameter) degreeBound)
+  (clearances : AxisClearances elimination)
+  (grid : ClearGrid (Paths.polynomial parameter)
+    (RootRadius.Box.largeSquareBox (Paths.polynomial parameter)))
 
 /-- Retain the complete actual mixed quarter beside its exact cached terminal return and saved old-owner comparison.
 
@@ -916,7 +957,7 @@ private def retainedQuarter_seamCache
     (⟨following, same⟩ : {value : Block.Start seam.owner // value.1 =
       Transport.Seam.castOwner (site := site) (parameter := parameter)
         (leftQuarter := unitQuarter) (rightQuarter := nextQuarter)
-        retained.finish_time next.source_time directions terminal.2.2.1}))
+        retained.finish_time next.source_time directions terminal.returned}))
 
 end Steps.Acquisition.Quarter.Input.Realization.DetourSpine
 end Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel

@@ -2,10 +2,11 @@ module
 
 public import Mathlib.Algebra.Group.Nat.Defs
 
-import Mathlib.Tactic.Ring.Basic
+import Purelib.Tactic.Ring
 -- The exposed reversal certificate retains its scalar integer commutativity proof.
-public import Purelib.Data.Int.Arithmetic
+import Purelib.Data.Int.Arithmetic
 import Purelib.Data.Int.Divisibility
+import Purelib.Data.Int.ToNat
 import Purelib.Data.Nat.Divisibility
 import Purelib.Data.Nat.Multiplication
 -- The public power statement retains ordinary natural powers with clean laws.
@@ -43,6 +44,32 @@ structure CoprimeCertificate (leftInput rightInput : Nat) where
     right * (rightInput : Int) = 1
 
 constructive_injectivity CoprimeCertificate
+
+/-- The retained signed Bézout coefficients give a balance of nonnegative multiples with a unit difference.
+
+Each coefficient keeps its original positive and negative natural parts.
+The same integer identity equates the positive weighted sum to the
+negative weighted sum plus one, without selecting different coefficients.
+-/
+theorem CoprimeCertificate.balance {leftInput rightInput : Nat}
+    (certificate : CoprimeCertificate leftInput rightInput) :
+    leftInput * certificate.left.toNat + rightInput * certificate.right.toNat =
+      (leftInput * (-certificate.left).toNat + rightInput * (-certificate.right).toNat) + 1 := by
+  apply Int.ofNat.inj
+  change ((leftInput * certificate.left.toNat + rightInput * certificate.right.toNat : Nat) : Int) =
+    (((leftInput * (-certificate.left).toNat + rightInput * (-certificate.right).toNat) + 1 : Nat) : Int)
+  rw [Int.natCast_add, Int.natCast_add, Int.natCast_add, Int.natCast_mul, Int.natCast_mul,
+    Int.natCast_mul, Int.natCast_mul]
+  have leftSplit : (certificate.left.toNat : Int) = certificate.left + ((-certificate.left).toNat : Int) := by
+    exact Int.ToNat.balance certificate.left
+  have rightSplit : (certificate.right.toNat : Int) = certificate.right + ((-certificate.right).toNat : Int) := by
+    exact Int.ToNat.balance certificate.right
+  rw [leftSplit, rightSplit]
+  calc
+    _ = (certificate.left * (leftInput : Int) + certificate.right * (rightInput : Int)) +
+        ((leftInput : Int) * ((-certificate.left).toNat : Int) +
+          (rightInput : Int) * ((-certificate.right).toNat : Int)) := by ring1
+    _ = _ := by rw [certificate.identity]; ring1
 
 /-- A Bézout certificate cancels its right input from a divisible product.
 

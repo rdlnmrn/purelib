@@ -2,7 +2,7 @@ module
 import Purelib.Data.Fin
 import Purelib.Data.List.Membership
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Data.List.Map
+public import Purelib.Data.List.Map
 
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryWord
@@ -125,6 +125,29 @@ theorem oneSided_generator_mem (pairing : ProjectedEdgePairs.ProjectedEdgePairin
       (ProjectedEdgePairing.boundaryWord pairing).alphabet.oneSided index = true) :
     (ProjectedEdgePairing.boundaryWord pairing).alphabet.generators index ∈ pairing.boundary :=
   physical_generator_mem pairing.boundary pairing.pairs index physical
+
+/-- An empty actual physical boundary leaves no one-sided generator in the same retained word.
+
+Only the scalar all-generators proposition is transported through the word
+identity. Each canonical one-sided generator would be a member of the
+same saved empty physical boundary.
+-/
+theorem oneSided_false_of_boundary_nil (pairing : ProjectedEdgePairs.ProjectedEdgePairing labels edges)
+    (closed : pairing.boundary = []) (word : BoundaryWord.CutBoundaryWord labels edges)
+    (same : word = ProjectedEdgePairing.boundaryWord pairing) (index : Fin word.alphabet.count) :
+    word.alphabet.oneSided index = false := by
+  have canonical : ∀ slot : Fin (ProjectedEdgePairing.boundaryWord pairing).alphabet.count,
+      (ProjectedEdgePairing.boundaryWord pairing).alphabet.oneSided slot = false := by
+    intro slot
+    cases side : (ProjectedEdgePairing.boundaryWord pairing).alphabet.oneSided slot with
+    | false => rfl
+    | true =>
+        have member := oneSided_generator_mem pairing slot side
+        have absent := (congrArg (fun boundary =>
+          (ProjectedEdgePairing.boundaryWord pairing).alphabet.generators slot ∈ boundary) closed).mp member
+        exact (List.not_mem_nil absent).elim
+  exact ((congrArg (fun input : BoundaryWord.CutBoundaryWord labels edges =>
+    ∀ slot : Fin input.alphabet.count, input.alphabet.oneSided slot = false) same).mpr canonical) index
 
 /-- Both edges of each retained pair belong to the original input edge list. -/
 theorem pair_edges_mem (pairing : ProjectedEdgePairs.ProjectedEdgePairing labels edges) {pair :

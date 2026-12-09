@@ -4275,36 +4275,37 @@ def cyclotomicAutoGroup (p : Nat) (hp : NumberTheory.Prime p) :
         apply Fin.ext; dsimp only [mulC, invC, idC]
         rw [mod_add_right, Nat.add_comm, Nat.sub_add_cancel (Nat.le_of_lt a.isLt), Nat.mod_self]
       aut := autK
-      aut_id := fun x => hHomEq (autK idC) (AlgHom.id _) (by
-        rw [hAutGen idC]
-        change (cyclotomicGen p hp) ^ (g ^ 0 % p) = cyclotomicGen p hp
-        rw [pow_zero, Remainder.mod_eq_of_lt hp.one_lt, pow_one]) x
-      aut_mul := fun a b x => hHomEq (autK (mulC a b)) ((autK a).comp (autK b)) (by
-        change (autK (mulC a b)).toFun (cyclotomicGen p hp) = (autK a).toFun ((autK b).toFun (cyclotomicGen p hp))
-        rw [hAutGen b, (autK a).map_pow, hAutGen a, hAutGen (mulC a b), ← pow_mul]
-        conv_rhs => rw [cyclotomicGen_pow_mod p hp]
-        rw [mod_mul_left, mod_mul_right, ← pow_add, hGPowMod (a.val + b.val)]) x
-      faithful := fun a b hEq => by
-        have hGen : (cyclotomicGen p hp) ^ ((g ^ a.val) % p) = (cyclotomicGen p hp) ^ ((g ^ b.val) % p) := by
-          rw [← hAutGen a, ← hAutGen b]; exact hEq (cyclotomicGen p hp)
-        have hModEq : (g ^ a.val) % p = (g ^ b.val) % p :=
-          hGenPowInj (hGPowNz a.val) (Nat.mod_lt _ hp.pos) (hGPowNz b.val) (Nat.mod_lt _ hp.pos) hGen
-        have hDiff : ∀ u v : Nat, u < v → v < p - 1 → (g ^ u) % p = (g ^ v) % p → False := by
-          intro u v huv hvLt hUV
-          have hSub : u + (v - u) = v := Nat.add_sub_of_le (Nat.le_of_lt huv)
-          have hPow : g ^ v = g ^ u * g ^ (v - u) := by rw [← pow_add, hSub]
-          have hInv := primeModInv hp ((g ^ u) % p) (hGPowNz u) (Nat.mod_lt _ hp.pos)
-          have h1 : ((g ^ u) % p * hInv.val.val) % p = 1 := hInv.property
-          have h2 : ((g ^ v) % p * hInv.val.val) % p = (g ^ (v - u)) % p := by
-            rw [mod_mul_left, hPow, Nat.mul_assoc, Nat.mul_comm (g ^ (v - u)), ← Nat.mul_assoc,
-              ← mod_mul_left, ← mod_mul_left p (g ^ u), h1, Nat.one_mul]
-          rw [← hUV] at h2
-          exact hgMin (v - u) (by omega0) (by omega0) (h2.symm.trans h1)
-        by_cases hLt : a.val < b.val
-        · exact False.elim (hDiff a.val b.val hLt b.isLt hModEq)
-        · by_cases hGt : b.val < a.val
-          · exact False.elim (hDiff b.val a.val hGt a.isLt hModEq.symm)
-          · exact Fin.ext (by omega0) }
+      laws :=
+        { aut_id := fun x => hHomEq (autK idC) (AlgHom.id _) (by
+            rw [hAutGen idC]
+            change (cyclotomicGen p hp) ^ (g ^ 0 % p) = cyclotomicGen p hp
+            rw [pow_zero, Remainder.mod_eq_of_lt hp.one_lt, pow_one]) x
+          aut_mul := fun a b x => hHomEq (autK (mulC a b)) ((autK a).comp (autK b)) (by
+            change (autK (mulC a b)).toFun (cyclotomicGen p hp) = (autK a).toFun ((autK b).toFun (cyclotomicGen p hp))
+            rw [hAutGen b, (autK a).map_pow, hAutGen a, hAutGen (mulC a b), ← pow_mul]
+            conv_rhs => rw [cyclotomicGen_pow_mod p hp]
+            rw [mod_mul_left, mod_mul_right, ← pow_add, hGPowMod (a.val + b.val)]) x
+          faithful := fun a b hEq => by
+            have hGen : (cyclotomicGen p hp) ^ ((g ^ a.val) % p) = (cyclotomicGen p hp) ^ ((g ^ b.val) % p) := by
+              rw [← hAutGen a, ← hAutGen b]; exact hEq (cyclotomicGen p hp)
+            have hModEq : (g ^ a.val) % p = (g ^ b.val) % p :=
+              hGenPowInj (hGPowNz a.val) (Nat.mod_lt _ hp.pos) (hGPowNz b.val) (Nat.mod_lt _ hp.pos) hGen
+            have hDiff : ∀ u v : Nat, u < v → v < p - 1 → (g ^ u) % p = (g ^ v) % p → False := by
+              intro u v huv hvLt hUV
+              have hSub : u + (v - u) = v := Nat.add_sub_of_le (Nat.le_of_lt huv)
+              have hPow : g ^ v = g ^ u * g ^ (v - u) := by rw [← pow_add, hSub]
+              have hInv := primeModInv hp ((g ^ u) % p) (hGPowNz u) (Nat.mod_lt _ hp.pos)
+              have h1 : ((g ^ u) % p * hInv.val.val) % p = 1 := hInv.property
+              have h2 : ((g ^ v) % p * hInv.val.val) % p = (g ^ (v - u)) % p := by
+                rw [mod_mul_left, hPow, Nat.mul_assoc, Nat.mul_comm (g ^ (v - u)), ← Nat.mul_assoc,
+                  ← mod_mul_left, ← mod_mul_left p (g ^ u), h1, Nat.one_mul]
+              rw [← hUV] at h2
+              exact hgMin (v - u) (by omega0) (by omega0) (h2.symm.trans h1)
+            by_cases hLt : a.val < b.val
+            · exact False.elim (hDiff a.val b.val hLt b.isLt hModEq)
+            · by_cases hGt : b.val < a.val
+              · exact False.elim (hDiff b.val a.val hGt a.isLt hModEq.symm)
+              · exact Fin.ext (by omega0) } }
 
 theorem cyclotomicAutoGroup_solvable (p : Nat) (hp : NumberTheory.Prime p) :
     Action.Trivial (derivedAt (cyclotomicAutoGroup p hp).toFinGroup.regularAction 1) := by

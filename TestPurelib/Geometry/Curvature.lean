@@ -1,9 +1,12 @@
 module
 
+import Purelib.Geometry.Plane.Metric.UpperHalfPlane.Mobius
+import Purelib.Geometry.Plane.Metric.UpperHalfPlane.Geodesic
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Metric.Curvature
 import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Geometry.Plane.Metric.Curvature.Expressions
+import Purelib.Geometry.Plane.Metric.UpperHalfPlane
 import Purelib.Geometry.Plane.Metric.Connection.Expressions
 import Purelib.Geometry.Plane.Metric.Connection.Differential
 import Purelib.Polynomial.Multivariate.Sparse
@@ -192,4 +195,42 @@ example : curvature.gaussian * data.form.determinant =
 example (first second : Fin 2) : (data.second.get first).get second = (data.second.get second).get first :=
   data.second_commute first second
 
+/-- The same metric has curvature minus one at a point of negative height. -/
+example :
+    (Curvature.Expressions.ofConnection (.ofPartials (.ofMetric
+      Purelib.Geometry.Plane.Metric.UpperHalfPlane.metric))).gaussian.eval
+        (Point.environment ⟨0, -2⟩) = -1 :=
+  Purelib.Geometry.Plane.Metric.UpperHalfPlane.gaussian ⟨0, -2⟩ (by decide +kernel)
+
 end TestPurelib.Geometry.Curvature
+
+namespace TestPurelib.Geometry.UpperHalfPlane
+
+open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Geometry.Plane.Metric.UpperHalfPlane
+
+/-- The inversion with determinant one acts on a non-unit vertical point exactly. -/
+example : (Mobius.mk 0 (-1) 1 0 (by decide +kernel)).apply ⟨0, 2⟩ =
+    (⟨0, 1 / 2⟩ : Canonical) := by
+  decide +kernel
+
+/-- Möbius transformations preserve two-point separation, tangent quadrance, and group laws. -/
+example (map : Mobius) (z w direction : Canonical) (hz : 0 < z.im) (hw : 0 < w.im) :
+    Mobius.separation (map.apply z) (map.apply w) = Mobius.separation z w ∧
+    (metric.formAt ⟨(map.apply z).re, (map.apply z).im⟩).quadrance
+      ⟨(map.tangent z direction).re, (map.tangent z direction).im⟩ =
+      (metric.formAt ⟨z.re, z.im⟩).quadrance ⟨direction.re, direction.im⟩ ∧
+    map.inv.apply (map.apply z) = z :=
+  ⟨map.separation_eq hz hw, map.tangent_quadrance_eq hz direction, map.apply_inv hz⟩
+
+/-- Points with different abscissae determine a unique symmetric boundary-centred circle. -/
+example :
+    let first : Canonical := ⟨0, 1⟩
+    let second : Canonical := ⟨1, 1⟩
+    (Geodesic.through first second (by decide +kernel)).Contains second ∧
+    Geodesic.through first second (by decide +kernel) =
+      Geodesic.through second first (by decide +kernel) :=
+  ⟨Geodesic.through_second _ _ (by decide +kernel) (by decide +kernel),
+   Geodesic.through_symm (by decide +kernel) (by decide +kernel)⟩
+
+end TestPurelib.Geometry.UpperHalfPlane

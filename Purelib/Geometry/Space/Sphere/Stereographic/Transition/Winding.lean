@@ -1,4 +1,5 @@
 module
+public import Purelib.RationalFunctions.Curve.Turning.Quadratic
 
 public import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Path
 public import Purelib.Geometry.Space.Sphere.Stereographic.Cells

@@ -7,7 +7,7 @@ import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 public import Purelib.Curves.Legendre.FactorGeometry
-import Purelib.Curves.Legendre.Paths
+import Purelib.Curves.Legendre.Paths.Polynomial
 public import Purelib.Curves.Legendre.Squarefree
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Components.Basic

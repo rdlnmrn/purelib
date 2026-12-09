@@ -14,7 +14,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Transport
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Riemann.RootContinuation.SquareRootTrace
 public import Purelib.Geometry.Rational.Affine.Segment
-public import Purelib.Data.Gaussian.Norm.SquareResidual
+import Purelib.Data.Gaussian.Norm.SquareResidual
 import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Product
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Gaussian.Name.Sampling

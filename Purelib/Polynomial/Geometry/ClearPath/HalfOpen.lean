@@ -70,14 +70,6 @@ namespace ClearSegment
 variable {polynomial : GaussianPolynomial} {ambient : Box} {start finish : Canonical}
 variable (segment : ClearSegment polynomial ambient start finish)
 
-/-- The original affine segment's real reading retains its exact two indexed endpoints. -/
-theorem pointAt_re (time : Fraction.Rational) :
-    (segment.pointAt time).re = start.re + time * (finish.re - start.re) := rfl
-
-/-- The original affine segment's imaginary reading retains its exact two indexed endpoints. -/
-theorem pointAt_im (time : Fraction.Rational) :
-    (segment.pointAt time).im = start.im + time * (finish.im - start.im) := rfl
-
 /-- Equal endpoint real coordinates remain unchanged at every original affine parameter. -/
 theorem pointAt_re_of_eq (same : start.re = finish.re) (time : Fraction.Rational) :
     (segment.pointAt time).re = start.re := by

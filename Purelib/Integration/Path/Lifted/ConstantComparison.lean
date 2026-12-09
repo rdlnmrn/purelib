@@ -1,9 +1,9 @@
 module
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Basic
-import Purelib.Geometry.Path.Gaussian.Lifted.Basic
+public import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 public import Purelib.Integration.Energy.AffineTriangle
-import Purelib.Integration.Path.Lifted.Model
+public import Purelib.Integration.Path.Lifted.Model
 public import Purelib.Integration.Polynomial.ConstantComparison
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic

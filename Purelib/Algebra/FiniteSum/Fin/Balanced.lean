@@ -46,6 +46,15 @@ private theorem balance_eq : ∀ rounds (terms : List K), balance rounds terms =
       (balance_eq rounds (adjacentSums (first :: second :: remaining))).trans
         (adjacentSums_foldl (first :: second :: remaining) 0)
 
+/-- Sum a finite list of terms by balanced adjacent pairs. -/
+public def sumListBalanced (terms : List K) : K :=
+  balance terms.length terms
+
+/-- The balanced list sum equals the original left-to-right fold. -/
+public theorem sumListBalanced_eq (terms : List K) :
+    sumListBalanced terms = terms.foldl (· + ·) 0 :=
+  balance_eq terms.length terms
+
 variable {R : Type v} [CommRing R]
 
 /-- Sum the original finite table by balanced adjacent pairs.

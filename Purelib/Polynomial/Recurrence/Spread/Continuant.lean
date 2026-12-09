@@ -1,7 +1,7 @@
 module
 public import Purelib.LinearAlgebra.Coordinates2.Determinant
 import Purelib.Algebra.Field.ExplicitField
-public import Purelib.Algebra.Ring.Affine
+import Purelib.Algebra.Ring.Affine
 import Purelib.Data.Nat.Order
 import Purelib.LinearAlgebra.Coordinates3.Matrix
 public import Purelib.LinearAlgebra.Coordinates4.Determinant

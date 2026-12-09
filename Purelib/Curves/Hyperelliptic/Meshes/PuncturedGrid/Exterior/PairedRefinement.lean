@@ -273,40 +273,75 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {source other :
   {index otherIndex : Nat} {box otherBox : Rational.Box}
 
 set_option genInjectivity false in
+/-- Retained polynomial energy bounds, parent count, error scale, baseline depth, and geometric error for
+`PairedRefinementRequest`. -/
+structure PairedRefinementSchedule (sample : Cap.Primitives.Sample cap source index box)
+    (otherSample : Cap.Primitives.Sample cap other otherIndex otherBox) where
+  /-- The first cap sample's retained polynomial energy bound. -/
+  left : Cap.EnergyBounds sample
+  /-- The second cap sample's retained polynomial energy bound. -/
+  right : Cap.EnergyBounds otherSample
+  /-- The cached number of original parents. -/
+  count : Nat
+  /-- The cached complete parent-count and paired-slope error scale. -/
+  scale : InverseRootPolynomial.Coordinate
+  /-- The cached baseline dyadic depth. -/
+  depth : Nat
+  /-- The cached geometric error at the baseline depth. -/
+  error : InverseRootPolynomial.Coordinate
+
+set_option genInjectivity false in
+/-- Cached paired parent blocks, flattened complete path, and paired-increment summary for
+`PairedRefinementRequest`. -/
+structure PairedRefinementCache where
+  /-- The cached paired increment path for each original parent. -/
+  blocks : List (List PrimitivePoint)
+  /-- The cached complete paired increment path. -/
+  path : List PrimitivePoint
+  /-- The retained total and area summary of this exact cached complete path. -/
+  summary : Path.PairedIncrementArea.Summary path
+
+set_option genInjectivity false in
+/-- Defining count, scale, depth, error, accuracy, and path-readback laws for `PairedRefinementRequest`. -/
+structure PairedRefinementLaws (bank : Disk.ParentJoins.SideBank regular covers)
+    {sample : Cap.Primitives.Sample cap source index box}
+    {otherSample : Cap.Primitives.Sample cap other otherIndex otherBox}
+    (target : InverseRootPolynomial.Coordinate) (minimum : Nat)
+    (schedule : PairedRefinementSchedule sample otherSample)
+    (cache : PairedRefinementCache) : Prop where
+  /-- The cached count is exactly the original parent-list length. -/
+  count_eq : schedule.count = parents.length
+  /-- The error scale is the squared parent count times the common paired cap-slope factor. -/
+  scale_eq : schedule.scale = (schedule.count : InverseRootPolynomial.Coordinate)^2 * (4 * (max
+    (Cap.RefinementArea.arcSlope schedule.left)
+    (Cap.RefinementArea.arcSlope schedule.right))^2)
+  /-- The baseline depth is the first paid quarter-radius stage above the supplied minimum. -/
+  depth_eq : schedule.depth = Search.firstQuarterBelow schedule.scale minimum target
+  /-- The baseline depth respects the requested minimum. -/
+  minimum_le : minimum ≤ schedule.depth
+  /-- The cached error is the quarter-radius value of the retained scale and depth. -/
+  error_eq : schedule.error = quarterRadius schedule.scale schedule.depth
+  /-- The cached baseline error is strictly below the requested tolerance. -/
+  accurate : schedule.error < target
+  /-- The cached blocks are exactly the paired uniform paths at the chosen baseline depth. -/
+  blocks_eq : cache.blocks =
+    bank.pairedUniformPaths sample.primitive.value otherSample.primitive.value schedule.depth
+  /-- The cached complete path is the flattening of its retained parent blocks. -/
+  path_eq : cache.path = cache.blocks.flatten
+
+set_option genInjectivity false in
 /-- The requested baseline caches the entire paired path and its area.
 Later refinements consume the retained polynomial bounds and count. -/
 structure PairedRefinementRequest (bank : Disk.ParentJoins.SideBank regular covers)
     (sample : Cap.Primitives.Sample cap source index box)
     (otherSample : Cap.Primitives.Sample cap other otherIndex otherBox)
     (target : InverseRootPolynomial.Coordinate) (minimum : Nat) where
-  /-- The first cap sample's retained polynomial energy bound. -/ left :
-    Cap.EnergyBounds sample
-  /-- The second cap sample's retained polynomial energy bound. -/ right :
-    Cap.EnergyBounds otherSample
-  /-- The cached number of original parents. -/ count : Nat
-  /-- The cached count is exactly the original parent-list length. -/ count_eq : count = parents.length
-  /-- The cached complete parent-count and paired-slope error scale. -/ scale :
-    InverseRootPolynomial.Coordinate
-  /-- The error scale is the squared parent count times the common paired cap-slope factor. -/ scale_eq : scale = (count
-    : InverseRootPolynomial.Coordinate)^2 * (4 * (max
-    (Cap.RefinementArea.arcSlope left)
-    (Cap.RefinementArea.arcSlope right))^2)
-  /-- The cached baseline dyadic depth. -/ depth : Nat
-  /-- The baseline depth is the first paid quarter-radius stage above the supplied minimum. -/ depth_eq : depth =
-    Search.firstQuarterBelow scale minimum target
-  /-- The baseline depth respects the requested minimum. -/ minimum_le : minimum ≤ depth
-  /-- The cached geometric error at the baseline depth. -/ error : InverseRootPolynomial.Coordinate
-  /-- The cached error is the quarter-radius value of the retained scale and depth. -/ error_eq : error =
-    quarterRadius scale depth
-  /-- The cached baseline error is strictly below the requested tolerance. -/ accurate : error < target
-  /-- The cached paired increment path for each original parent. -/ blocks : List (List
-    PrimitivePoint)
-  /-- The cached blocks are exactly the paired uniform paths at the chosen baseline depth. -/ blocks_eq : blocks =
-    bank.pairedUniformPaths sample.primitive.value otherSample.primitive.value depth
-  /-- The cached complete paired increment path. -/ path : List PrimitivePoint
-  /-- The cached complete path is the flattening of its retained parent blocks. -/ path_eq : path = blocks.flatten
-  /-- The retained total and area summary of this exact cached complete path. -/ summary :
-    Path.PairedIncrementArea.Summary path
+  /-- Retained polynomial bounds, parent count, error scale, baseline depth, and geometric error. -/
+  schedule : PairedRefinementSchedule sample otherSample
+  /-- Cached paired parent blocks, flattened complete path, and area summary. -/
+  cache : PairedRefinementCache
+  /-- Defining count, scale, depth, accuracy, and path-readback laws for this baseline. -/
+  laws : PairedRefinementLaws bank target minimum schedule cache
 
 constructive_injectivity PairedRefinementRequest
 
@@ -315,6 +350,92 @@ variable {bank : Disk.ParentJoins.SideBank regular covers}
   {sample : Cap.Primitives.Sample cap source index box}
   {otherSample : Cap.Primitives.Sample cap other otherIndex otherBox}
   {target : InverseRootPolynomial.Coordinate} {minimum : Nat}
+
+/-- The first cap sample's retained polynomial energy bound. -/
+abbrev left (request : PairedRefinementRequest bank sample otherSample target minimum) :
+    Cap.EnergyBounds sample :=
+  request.schedule.left
+
+/-- The second cap sample's retained polynomial energy bound. -/
+abbrev right (request : PairedRefinementRequest bank sample otherSample target minimum) :
+    Cap.EnergyBounds otherSample :=
+  request.schedule.right
+
+/-- The cached number of original parents. -/
+abbrev count (request : PairedRefinementRequest bank sample otherSample target minimum) : Nat :=
+  request.schedule.count
+
+/-- The cached count is exactly the original parent-list length. -/
+theorem count_eq (request : PairedRefinementRequest bank sample otherSample target minimum) :
+    request.count = parents.length :=
+  request.laws.count_eq
+
+/-- The cached complete parent-count and paired-slope error scale. -/
+abbrev scale (request : PairedRefinementRequest bank sample otherSample target minimum) :
+    InverseRootPolynomial.Coordinate :=
+  request.schedule.scale
+
+/-- The error scale is the squared parent count times the common paired cap-slope factor. -/
+theorem scale_eq (request : PairedRefinementRequest bank sample otherSample target minimum) :
+    request.scale = (request.count : InverseRootPolynomial.Coordinate)^2 * (4 * (max
+      (Cap.RefinementArea.arcSlope request.left)
+      (Cap.RefinementArea.arcSlope request.right))^2) :=
+  request.laws.scale_eq
+
+/-- The cached baseline dyadic depth. -/
+abbrev depth (request : PairedRefinementRequest bank sample otherSample target minimum) : Nat :=
+  request.schedule.depth
+
+/-- The baseline depth is the first paid quarter-radius stage above the supplied minimum. -/
+theorem depth_eq (request : PairedRefinementRequest bank sample otherSample target minimum) :
+    request.depth = Search.firstQuarterBelow request.scale minimum target :=
+  request.laws.depth_eq
+
+/-- The baseline depth respects the requested minimum. -/
+theorem minimum_le (request : PairedRefinementRequest bank sample otherSample target minimum) :
+    minimum ≤ request.depth :=
+  request.laws.minimum_le
+
+/-- The cached geometric error at the baseline depth. -/
+abbrev error (request : PairedRefinementRequest bank sample otherSample target minimum) :
+    InverseRootPolynomial.Coordinate :=
+  request.schedule.error
+
+/-- The cached error is the quarter-radius value of the retained scale and depth. -/
+theorem error_eq (request : PairedRefinementRequest bank sample otherSample target minimum) :
+    request.error = quarterRadius request.scale request.depth :=
+  request.laws.error_eq
+
+/-- The cached baseline error is strictly below the requested tolerance. -/
+theorem accurate (request : PairedRefinementRequest bank sample otherSample target minimum) :
+    request.error < target :=
+  request.laws.accurate
+
+/-- The cached paired increment path for each original parent. -/
+abbrev blocks (request : PairedRefinementRequest bank sample otherSample target minimum) :
+    List (List PrimitivePoint) :=
+  request.cache.blocks
+
+/-- The cached blocks are exactly the paired uniform paths at the chosen baseline depth. -/
+theorem blocks_eq (request : PairedRefinementRequest bank sample otherSample target minimum) :
+    request.blocks =
+      bank.pairedUniformPaths sample.primitive.value otherSample.primitive.value request.depth :=
+  request.laws.blocks_eq
+
+/-- The cached complete paired increment path. -/
+abbrev path (request : PairedRefinementRequest bank sample otherSample target minimum) :
+    List PrimitivePoint :=
+  request.cache.path
+
+/-- The cached complete path is the flattening of its retained parent blocks. -/
+theorem path_eq (request : PairedRefinementRequest bank sample otherSample target minimum) :
+    request.path = request.blocks.flatten :=
+  request.laws.path_eq
+
+/-- The retained total and area summary of this exact cached complete path. -/
+abbrev summary (request : PairedRefinementRequest bank sample otherSample target minimum) :
+    Path.PairedIncrementArea.Summary request.path :=
+  request.cache.summary
 
 /-- Choose a paid baseline depth and cache the complete paired parent paths and their area summary.
 
@@ -337,11 +458,10 @@ tolerance pays every later refinement. -/
   let depth := Search.firstQuarterBelow scale minimum target
   let blocks := bank.pairedUniformPaths sample.primitive.value otherSample.primitive.value depth
   let path := blocks.flatten
-  exact ⟨left, right, count, rfl, scale, rfl, depth, rfl,
-    Search.firstQuarterBelow_ge scale minimum target,
-    quarterRadius scale depth, rfl, Search.firstQuarterBelow_accurate scale
-      nonnegative minimum target positive,
-    blocks, rfl, path, rfl, Path.PairedIncrementArea.Summary.build path⟩
+  exact ⟨⟨left, right, count, scale, depth, quarterRadius scale depth⟩,
+    ⟨blocks, path, Path.PairedIncrementArea.Summary.build path⟩,
+    ⟨rfl, rfl, rfl, Search.firstQuarterBelow_ge scale minimum target, rfl,
+      Search.firstQuarterBelow_accurate scale nonnegative minimum target positive, rfl, rfl⟩⟩
 
 /-- Every later finite subdivision is compared with the cached baseline.
 This certifies a finite refinement error, not disappearance of the exterior. -/

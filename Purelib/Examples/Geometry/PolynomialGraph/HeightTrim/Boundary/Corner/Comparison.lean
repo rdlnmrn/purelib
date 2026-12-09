@@ -1,13 +1,13 @@
 module
 
 public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Corner.Rays
-public import Purelib.Geometry.Plane.Metric.Turning.ProjectiveClock.Bounds
+import Purelib.Geometry.Plane.Metric.Turning.ProjectiveClock.Bounds
 public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Comparison
 -- The signed total follows the existing exact slot numbering and exterior word.
 import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Corner.Sewn
 import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Topology.Sewing
 -- The original signed corner sum reduces the legacy clock readings.
-import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Cap.Payment
+public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Cap.Payment
 import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Cap.Clock
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Rat.Sum
@@ -72,27 +72,27 @@ public theorem periodCornerAt_eq
     let last := saved.sewnDiskReferenceRay (sewnDiskNext index) 0
     let initial := saved.sewnDiskRayScale index 1
     let terminal := saved.sewnDiskRayScale (sewnDiskNext index) 0
-    samples.exterior.corners.get (saved.sewnDiskSlot proper index) / samples.divisor =
+    samples.exterior.corners.get (saved.sewnDiskSlot proper index) / samples.divisorCache.value =
       (saved.sewnDiskCornerForm index).affineCornerReading grid clock
         ⟨initial * first.x, initial * first.y⟩ ⟨terminal * last.x, terminal * last.y⟩ := by
   dsimp only
   let slot := saved.sewnDiskSlot proper index
-  have corner := saved.sewnDiskSlot_cornerPoint proper samples.jets index
-  have rays := saved.sewnDiskCornerRays_eq proper samples.jets index
+  have corner := saved.sewnDiskSlot_cornerPoint proper samples.jetsCache.value index
+  have rays := saved.sewnDiskCornerRays_eq proper samples.jetsCache.value index
   dsimp only at rays
-  rw [samples.exterior.corners_eq slot, samples.divisor_eq]
+  rw [samples.exterior.corners_eq slot, samples.divisorCache.eq]
   unfold Gram.affineCornerReading
   apply congrArg (fun raw : Rational => raw / grid.fullTurnDenominator)
   apply Clock.taggedReading_congr
   intro cell _
-  rw [samples.jets.cornerCoefficient_original, rays.1, rays.2, corner]
+  rw [samples.jetsCache.value.cornerCoefficient_original, rays.1, rays.2, corner]
   rfl
 
 /-- The normalized original native corner and its fixed old ray reading pay their separate physical tag sizes. -/
 public theorem periodCornerAt_sub_le
     (samples : Sewing.PeriodSamples (saved.sewnDiskRegion proper) (polynomialMetric height) grid clock spatial)
     (rationalClock lowerClock upperClock : Quadrature) (index : Fin 6) :
-    Fraction.abs (samples.exterior.corners.get (saved.sewnDiskSlot proper index) / samples.divisor -
+    Fraction.abs (samples.exterior.corners.get (saved.sewnDiskSlot proper index) / samples.divisorCache.value -
       saved.sewnDiskReferenceCorner grid rationalClock lowerClock upperClock index) ≤
         saved.sewnDiskCornerAllowance grid clock rationalClock lowerClock upperClock index := by
   rw [saved.periodCornerAt_eq proper samples index]
@@ -107,7 +107,7 @@ private theorem periodCorners_eq_word
     (samples : Sewing.PeriodSamples (saved.sewnDiskRegion proper) (polynomialMetric height) grid clock spatial) :
     samples.corners =
       ((List.ofFn fun index : Fin 6 => index).map (fun index =>
-        samples.exterior.corners.get (saved.sewnDiskSlot proper index) / samples.divisor)).sum := by
+        samples.exterior.corners.get (saved.sewnDiskSlot proper index) / samples.divisorCache.value)).sum := by
   let observed := samples.exterior.corners.get
   let labels : List (Fin 6) := List.ofFn fun index => index
   let val (index : Fin 6) := observed (saved.sewnDiskSlot proper index)

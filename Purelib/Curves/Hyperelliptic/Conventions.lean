@@ -1,13 +1,12 @@
 module
 
-public import Purelib.Curves.Legendre.Conventions
-public import Purelib.Curves.Legendre.Monodromy
+public import Purelib.Curves.Legendre.Monodromy.Matrices
+public import Purelib.Data.Gaussian.Basic
 public import Purelib.LinearAlgebra.Matrix.Integral.Transpose
 public import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Dual
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.Ring.IntCast
 import Purelib.Data.Fin.Two
-import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Multiplication

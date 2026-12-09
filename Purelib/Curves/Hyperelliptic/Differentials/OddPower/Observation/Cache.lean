@@ -1,8 +1,9 @@
 module
 
+import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Observation
 import Purelib.Algebra.Quadratic.Pair.Polynomial
-public import Purelib.Data.Gaussian.Norm.Reciprocal
+import Purelib.Data.Gaussian.Norm.Reciprocal
 public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling.Bounds
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Data.Rat.Fraction.Order.Field

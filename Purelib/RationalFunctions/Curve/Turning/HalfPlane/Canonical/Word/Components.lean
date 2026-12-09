@@ -92,7 +92,7 @@ the raw signed reading of their concatenation on every later tagged grid.
     (entry : ∀ component,
       (actual : Preparation (fun index => roots ((word component).get index))
         (fun index => scans ((word component).get index)) canonical period) ×
-      NamedEquivalent actual.whole.1.name (Additive.Multiple.intMultiple (charge component) period.1).name)
+      NamedEquivalent actual.whole.value.name (Additive.Multiple.intMultiple (charge component) period.1).name)
     (grid : QuarterPeriod.Quadrature) (radius : Rational) (positive : 0 < radius)
     (periodFiner : componentsPeriodDepth components canonical charge radius ≤ grid.depth) :
     {depth : Nat // ∀ clock : QuarterPeriod.Quadrature, depth ≤ clock.depth →

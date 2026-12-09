@@ -1,4 +1,5 @@
 module
+import Purelib.Polynomial.Geometry.Grid.CellBoundary
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Riemann.Meshes.GridLiftedFaces
 import Purelib.Riemann.Meshes.GridLiftedMesh
@@ -93,6 +94,30 @@ open Purelib.Geometry.Rectangle.Partition
 /-- The original oriented finish coordinate of the selected box side. -/
 @[expose] def finish (side : GridSide) (box : Box) : Basic.Canonical :=
   (RectangularEdgeUniqueness.RectangleEdge.coordinates box side.kind).2
+
+/-- The original directed face side and neighboring box share exactly their transverse extents and boundary coordinate.
+-/
+@[expose] def Matches : GridSide →
+  Box → Box → Prop
+  | .bottom, first, next => first.xLower = next.xLower ∧ first.xUpper = next.xUpper ∧ first.yLower = next.yUpper
+  | .top, first, next => first.xLower = next.xLower ∧ first.xUpper = next.xUpper ∧ first.yUpper = next.yLower
+  | .left, first, next => first.yLower = next.yLower ∧ first.yUpper = next.yUpper ∧ first.xLower = next.xUpper
+  | .right, first, next => first.yLower = next.yLower ∧ first.yUpper = next.yUpper ∧ first.xUpper = next.xLower
+
+/-- The original directed face side lies exactly on the corresponding ambient boundary. -/
+@[expose] def Exterior : GridSide →
+  Box → Box → Prop
+  | .bottom, face, ambient => face.yLower = ambient.yLower
+  | .top, face, ambient => face.yUpper = ambient.yUpper
+  | .left, face, ambient => face.xLower = ambient.xLower
+  | .right, face, ambient => face.xUpper = ambient.xUpper
+
+/-- Reverse the original directed rectangle side. -/
+@[expose] def opposite : GridSide → GridSide
+  | .bottom => .top
+  | .top => .bottom
+  | .left => .right
+  | .right => .left
 
 end Purelib.Riemann.Meshes.GridLiftedDualSteps.GridSide
 

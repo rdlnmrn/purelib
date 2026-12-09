@@ -116,14 +116,14 @@ the single shared producer is the actual implementation used by build.
 theorem build_eq_original :
     build (frame := frame) (basis := basis) (modelCount := modelCount) (floor := floor) (sheet := sheet)
       (sourceTargets := sourceTargets) execution =
-      (Quarter.Sources.build (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
+      ⟨Quarter.Sources.build (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
           (sheet := sheet) (sourceTargets := sourceTargets) execution.first,
-        (Quarter.Sources.build (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
-            (sheet := sheet) (sourceTargets := sourceTargets) execution.second.paid,
-          (Quarter.Sources.build (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
-              (sheet := sheet) (sourceTargets := sourceTargets) execution.third.paid,
-            Quarter.Sources.build (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
-              (sheet := sheet) (sourceTargets := sourceTargets) execution.fourth.paid))) := by
+        Quarter.Sources.build (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
+          (sheet := sheet) (sourceTargets := sourceTargets) execution.second.paid,
+        Quarter.Sources.build (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
+          (sheet := sheet) (sourceTargets := sourceTargets) execution.third.paid,
+        Quarter.Sources.build (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
+          (sheet := sheet) (sourceTargets := sourceTargets) execution.fourth.paid⟩ := by
   unfold build
   apply (Cache.Sources.build_eq (frame := frame) (basis := basis) (modelCount := modelCount)
     (floor := floor) (sheet := sheet) (sourceTargets := sourceTargets) execution).trans
@@ -135,9 +135,7 @@ theorem build_eq_original :
     (floor := floor) (sheet := sheet) (sourceTargets := sourceTargets) rfl execution.third.paid
   have fourth := Input.Realization.Sources.build_ofSteps (frame := frame) (basis := basis) (count := modelCount)
     (floor := floor) (sheet := sheet) (sourceTargets := sourceTargets) rfl execution.fourth.paid
-  exact congrArg₂ (fun first rest => (first, rest)) first
-    (congrArg₂ (fun second rest => (second, rest)) second
-      (congrArg₂ (fun third fourth => (third, fourth)) third fourth))
+  exact congr (congr (congr (congrArg Cache.Sources.mk first) second) third) fourth
 
 end Sources
 
@@ -167,31 +165,31 @@ structure Compared where
   /-- The actual complete first-quarter comparison retains its identical old view/source inputs and factory. -/
   cachedFirst : { value : Quarter.Compared (frame := frame) (basis := basis) (count := modelCount)
         (floor := floor) (sheet := sheet) (sourceTargets := allocated.targets) row execution.first
-        allocated.descended.first cachedSources.val.1 allocated.allocation //
+        allocated.descended.first cachedSources.val.first allocated.allocation //
       value = Quarter.compare (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
         (sheet := sheet) (sourceTargets := allocated.targets) row execution.first
-        allocated.descended.first cachedSources.val.1 allocated.allocation }
+        allocated.descended.first cachedSources.val.first allocated.allocation }
   /-- The actual complete second-quarter comparison retains its identical old view/source inputs and factory. -/
   cachedSecond : { value : Quarter.Compared (frame := frame) (basis := basis) (count := modelCount)
         (floor := floor) (sheet := sheet) (sourceTargets := allocated.targets) row execution.second.paid
-        allocated.descended.second cachedSources.val.2.1 allocated.allocation //
+        allocated.descended.second cachedSources.val.second allocated.allocation //
       value = Quarter.compare (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
         (sheet := sheet) (sourceTargets := allocated.targets) row execution.second.paid
-        allocated.descended.second cachedSources.val.2.1 allocated.allocation }
+        allocated.descended.second cachedSources.val.second allocated.allocation }
   /-- The actual complete third-quarter comparison retains its identical old view/source inputs and factory. -/
   cachedThird : { value : Quarter.Compared (frame := frame) (basis := basis) (count := modelCount)
         (floor := floor) (sheet := sheet) (sourceTargets := allocated.targets) row execution.third.paid
-        allocated.descended.third cachedSources.val.2.2.1 allocated.allocation //
+        allocated.descended.third cachedSources.val.third allocated.allocation //
       value = Quarter.compare (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
         (sheet := sheet) (sourceTargets := allocated.targets) row execution.third.paid
-        allocated.descended.third cachedSources.val.2.2.1 allocated.allocation }
+        allocated.descended.third cachedSources.val.third allocated.allocation }
   /-- The actual complete fourth-quarter comparison retains its identical old view/source inputs and factory. -/
   cachedFourth : { value : Quarter.Compared (frame := frame) (basis := basis) (count := modelCount)
         (floor := floor) (sheet := sheet) (sourceTargets := allocated.targets) row execution.fourth.paid
-        allocated.descended.fourth cachedSources.val.2.2.2 allocated.allocation //
+        allocated.descended.fourth cachedSources.val.fourth allocated.allocation //
       value = Quarter.compare (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
         (sheet := sheet) (sourceTargets := allocated.targets) row execution.fourth.paid
-        allocated.descended.fourth cachedSources.val.2.2.2 allocated.allocation }
+        allocated.descended.fourth cachedSources.val.fourth allocated.allocation }
 
 constructive_injectivity Compared
 
@@ -199,16 +197,16 @@ constructive_injectivity Compared
 def compare : Compared allocated sources :=
   let first := Quarter.compare (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
     (sheet := sheet) (sourceTargets := allocated.targets) row execution.first
-    allocated.descended.first sources.1 allocated.allocation
+    allocated.descended.first sources.first allocated.allocation
   let second := Quarter.compare (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
     (sheet := sheet) (sourceTargets := allocated.targets) row execution.second.paid
-    allocated.descended.second sources.2.1 allocated.allocation
+    allocated.descended.second sources.second allocated.allocation
   let third := Quarter.compare (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
     (sheet := sheet) (sourceTargets := allocated.targets) row execution.third.paid
-    allocated.descended.third sources.2.2.1 allocated.allocation
+    allocated.descended.third sources.third allocated.allocation
   let fourth := Quarter.compare (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
     (sheet := sheet) (sourceTargets := allocated.targets) row execution.fourth.paid
-    allocated.descended.fourth sources.2.2.2 allocated.allocation
+    allocated.descended.fourth sources.fourth allocated.allocation
   { cachedSources := ⟨sources, rfl⟩
     cachedFirst := ⟨first, rfl⟩
     cachedSecond := ⟨second, rfl⟩
@@ -227,22 +225,22 @@ variable (compared : Compared allocated sources)
 /-- Read the complete actual old first-quarter source comparison and its original per-Route caches. -/
 @[expose] def first : Quarter.Compared (frame := frame) (basis := basis) (count := modelCount)
     (floor := floor) (sheet := sheet) (sourceTargets := allocated.targets) row execution.first
-    allocated.descended.first compared.prepared.1 allocated.allocation := compared.cachedFirst.val
+    allocated.descended.first compared.prepared.first allocated.allocation := compared.cachedFirst.val
 
 /-- Read the complete actual old second-quarter source comparison and its original per-Route caches. -/
 @[expose] def second : Quarter.Compared (frame := frame) (basis := basis) (count := modelCount)
     (floor := floor) (sheet := sheet) (sourceTargets := allocated.targets) row execution.second.paid
-    allocated.descended.second compared.prepared.2.1 allocated.allocation := compared.cachedSecond.val
+    allocated.descended.second compared.prepared.second allocated.allocation := compared.cachedSecond.val
 
 /-- Read the complete actual old third-quarter source comparison and its original per-Route caches. -/
 @[expose] def third : Quarter.Compared (frame := frame) (basis := basis) (count := modelCount)
     (floor := floor) (sheet := sheet) (sourceTargets := allocated.targets) row execution.third.paid
-    allocated.descended.third compared.prepared.2.2.1 allocated.allocation := compared.cachedThird.val
+    allocated.descended.third compared.prepared.third allocated.allocation := compared.cachedThird.val
 
 /-- Read the complete actual old fourth-quarter source comparison and its original per-Route caches. -/
 @[expose] def fourth : Quarter.Compared (frame := frame) (basis := basis) (count := modelCount)
     (floor := floor) (sheet := sheet) (sourceTargets := allocated.targets) row execution.fourth.paid
-    allocated.descended.fourth compared.prepared.2.2.2 allocated.allocation := compared.cachedFourth.val
+    allocated.descended.fourth compared.prepared.fourth allocated.allocation := compared.cachedFourth.val
 
 /-- The whole prepared source family remains the supplied original input with no per-row source preparation. -/
 theorem prepared_eq : compared.prepared = sources := compared.cachedSources.property
@@ -251,25 +249,25 @@ theorem prepared_eq : compared.prepared = sources := compared.cachedSources.prop
 theorem first_eq : compared.first =
     Quarter.compare (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
       (sheet := sheet) (sourceTargets := allocated.targets) row execution.first
-      allocated.descended.first compared.prepared.1 allocated.allocation := compared.cachedFirst.property
+      allocated.descended.first compared.prepared.first allocated.allocation := compared.cachedFirst.property
 
 /-- The complete second comparison is the original factory on these identical old views and source inputs. -/
 theorem second_eq : compared.second =
     Quarter.compare (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
       (sheet := sheet) (sourceTargets := allocated.targets) row execution.second.paid
-      allocated.descended.second compared.prepared.2.1 allocated.allocation := compared.cachedSecond.property
+      allocated.descended.second compared.prepared.second allocated.allocation := compared.cachedSecond.property
 
 /-- The complete third comparison is the original factory on these identical old views and source inputs. -/
 theorem third_eq : compared.third =
     Quarter.compare (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
       (sheet := sheet) (sourceTargets := allocated.targets) row execution.third.paid
-      allocated.descended.third compared.prepared.2.2.1 allocated.allocation := compared.cachedThird.property
+      allocated.descended.third compared.prepared.third allocated.allocation := compared.cachedThird.property
 
 /-- The complete fourth comparison is the original factory on these identical old views and source inputs. -/
 theorem fourth_eq : compared.fourth =
     Quarter.compare (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
       (sheet := sheet) (sourceTargets := allocated.targets) row execution.fourth.paid
-      allocated.descended.fourth compared.prepared.2.2.2 allocated.allocation := compared.cachedFourth.property
+      allocated.descended.fourth compared.prepared.fourth allocated.allocation := compared.cachedFourth.property
 
 /-- Read the SAME original source integrals in literal first, second, third and fourth-quarter order. -/
 @[expose] def integrals : List Canonical := compared.first.integrals ++

@@ -134,7 +134,7 @@ namespace Cell
 
 /-- A stationary original cell pays all cells of its retained program against zero. -/
 theorem admitsZero {curve : RationalCurve} {differential : Differential curve} {source target : BranchAt curve}
-    (cell : Cell differential source target) (same : source.1 = target.1) :
+    (cell : Cell differential source target) (same : source.time = target.time) :
     (primitive cell).program.AdmitsZero :=
   (admission cell).admitsZero ((parameterization cell).derivativeEval_eq_zero same)
 
@@ -146,7 +146,7 @@ For a reversed occurrence the retained reversal law supplies the negative
 derivative of the same stationary parent at the complementary parameter.
 -/
 theorem admitsZero {curve : RationalCurve} {differential : Differential curve} {source target : BranchAt curve}
-    (cell : Oriented differential source target) (same : source.1 = target.1) :
+    (cell : Oriented differential source target) (same : source.time = target.time) :
     (primitive cell).program.AdmitsZero := by
   apply (admission cell).admitsZero
   intro time lower upper
@@ -171,7 +171,7 @@ namespace Word.Oriented
 theorem step_admitsZero {curve : RationalCurve} {differential : Differential curve}
     {source : BranchAt curve} {targets : List (BranchAt curve)}
     (word : Oriented differential source targets) (index : Fin targets.length)
-    (same : (word.sourceIndex index).1 = (word.targetIndex index).1) :
+    (same : (word.sourceIndex index).time = (word.targetIndex index).time) :
     (Cell.Oriented.primitive (word.step index)).program.AdmitsZero :=
   (word.step index).admitsZero same
 
@@ -207,7 +207,7 @@ actual step admission and coincident physical parameters.
 def output_zero {curve : RationalCurve} {differential : Differential curve}
     {source : BranchAt curve} {targets : List (BranchAt curve)}
     (word : Oriented differential source targets)
-    (same : ∀ index, (word.sourceIndex index).1 = (word.targetIndex index).1)
+    (same : ∀ index, (word.sourceIndex index).time = (word.targetIndex index).time)
     (actual : Integration.Path.Primitive.PrimitivePath.Integral word.primitive)
     (geometric : Fin targets.length → Geometric.GeometricApproximation)
     (geometricOriginal : ∀ index, geometric index = (Cell.Oriented.primitive (word.step index)).program.geometric) :
@@ -244,7 +244,7 @@ other summand is the original empty tail.
 -/
 def singleton_output_zero {curve : RationalCurve} {differential : Differential curve}
     {source target : BranchAt curve} (cell : Cell.Oriented differential source target)
-    (included : curve.point target.1 ≠ 0) (same : source.1 = target.1)
+    (included : curve.point target.time ≠ 0) (same : source.time = target.time)
     (actual : Integration.Path.Primitive.PrimitivePath.Integral
       (primitive (.cons cell (.nil target included))))
     (geometric : Approximation.Gaussian.Geometric.GeometricApproximation)

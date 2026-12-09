@@ -3,7 +3,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Riemann.RootContinuation.SquareRootReconditioning
 import Purelib.Polynomial.Dense.Gaussian.Derivative.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Newton.Basic
-import Purelib.Approximation.Gaussian.Grid.Box
+import Purelib.Geometry.Rational.Box.Grid
 import Purelib.Approximation.Rational.SquareRoot.Radius.Dyadic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
@@ -49,6 +49,7 @@ variable {mode : Purelib.Polynomial.Geometry.ClearPath.ClearSegment.Mode}
 
 namespace Purelib.Riemann.RootContinuation.CheckedSquareRootPreparation
 
+open Purelib.Geometry
 open Purelib.Riemann.RootContinuation
 open Purelib.Riemann.Integration Purelib.Riemann.Topology
 
@@ -108,7 +109,7 @@ public def centeredProposal (polynomial : GaussianPolynomial) (box : Box)
           (Derivative.Evaluation.derivativeEval polynomial center) = 0 then
         center
       else centeredProposal polynomial box epsilon steps
-        (Grid.Box.roundedCenter box epsilon 0
+        (Rational.Box.Grid.roundedCenter box epsilon 0
           (Basic.value
             (Newton.Basic.newtonCenter polynomial center)))
 
@@ -140,7 +141,7 @@ inductive ProposalExecution (polynomial : GaussianPolynomial) (box : Box) (radiu
       (derivative_eq : derivative = Basic.value (Derivative.Evaluation.derivativeEval polynomial center))
       (nonzero : derivative ≠ 0)
       (newton_eq : newton = Basic.value (Newton.Basic.newtonCenter polynomial center))
-      (rounded_eq : rounded = Grid.Box.roundedCenter box radius 0 newton)
+      (rounded_eq : rounded = Rational.Box.Grid.roundedCenter box radius 0 newton)
       (tail : ProposalExecution polynomial box radius remaining rounded steps seed) :
       ProposalExecution polynomial box radius (remaining + 1) center
         (.updated center derivative newton rounded :: steps) seed
@@ -164,7 +165,7 @@ theorem centeredProposal_succ (polynomial : GaussianPolynomial) (box : Box) (rad
     centeredProposal polynomial box radius (remaining + 1) center =
       if Basic.value (Derivative.Evaluation.derivativeEval polynomial center) = 0 then center
       else centeredProposal polynomial box radius remaining
-        (Grid.Box.roundedCenter box radius 0 (Basic.value (Newton.Basic.newtonCenter polynomial center))) :=
+        (Rational.Box.Grid.roundedCenter box radius 0 (Basic.value (Newton.Basic.newtonCenter polynomial center))) :=
   (rfl)
 
 /-- Execute the original bounded initial proposals once, retaining their actual numerical data. -/
@@ -179,7 +180,7 @@ def proposalTrace (polynomial : GaussianPolynomial) (box : Box) (radius : Coordi
           (proposal.trans (ite_eq_left zero)).symm⟩
       else
         let newton := Basic.value (Newton.Basic.newtonCenter polynomial center)
-        let rounded := Grid.Box.roundedCenter box radius 0 newton
+        let rounded := Rational.Box.Grid.roundedCenter box radius 0 newton
         let tail := proposalTrace polynomial box radius remaining rounded
         exact ⟨tail.seed, .updated center derivative newton rounded :: tail.steps,
           .updated rfl zero rfl rfl tail.execution,

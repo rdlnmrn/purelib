@@ -4,8 +4,8 @@ public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Derivative
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Algebra.Quadratic.Pair.Polynomial
 public import Purelib.Calculus.Jet.Quadratic.SquareRoot.Radicand
-public import Purelib.Calculus.Jet.Quadratic.Polynomial
-public import Purelib.Calculus.Jet.Quadratic.Product
+import Purelib.Calculus.Jet.Quadratic.Polynomial
+import Purelib.Calculus.Jet.Quadratic.Product
 import Purelib.Calculus.Jet.Quadratic.Arithmetic
 public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling
 public import Purelib.Geometry.Rational.Box.Outside.Sum
@@ -14,6 +14,7 @@ import Purelib.Polynomial.Dense.Gaussian.Power.Coordinate.Derivative
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Data.Gaussian.Norm.Reciprocal
 
 /-! # Spatial Taylor bounds on two original paid sheet observations
 

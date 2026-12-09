@@ -6,7 +6,8 @@ public import Purelib.Curves.Hyperelliptic.Integration.Energy.Prepared
 import Purelib.Curves.Hyperelliptic.Periods.Matrix.Positivity
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Quadratic.Bounds
-import Purelib.LinearAlgebra.Gaussian.Energy
+public import Purelib.Riemann.Periods.NormalizedCoefficients
+import Purelib.Riemann.Periods.PeriodMatrix
 import Purelib.LinearAlgebra.Gaussian.QuadraticForm
 import Purelib.LinearAlgebra.Matrix.Rational.Budget
 
@@ -111,27 +112,29 @@ closeness is derived from the same inverse-tail certificate and exact sample ind
   sampleIndex := inverseTail.anchor +
     tailSynchronizedSampleIndex data
     inverseTail comparisonRadius comparisonRadiusPositive
-  anchor_le := Nat.le_add_right inverseTail.anchor _
   cellCount := cellCount
   cells := cells
   boundaryReduction := boundaryReduction
-  boundaryError_lt_surface := boundaryError_lt_surface
   refinementRadius := refinementRadius
-  refinementRadiusPositive := refinementRadiusPositive
-  refinementTarget_lt_target := refinementTarget_lt_target
   comparisonRadius := comparisonRadius
-  comparisonRadiusPositive := comparisonRadiusPositive
-  synchronized_close := fun row column =>
-    tailCenterMatrix_close_synchronized_of_index_eq data
-      inverseTail
-      comparisonRadius comparisonRadiusPositive
-      (inverseTail.anchor + tailSynchronizedSampleIndex
-        data inverseTail
-        comparisonRadius comparisonRadiusPositive) rfl
-      (Rat.Quadratic.Bounds.squaredRefinementTarget refinementRadius)
-      (Rat.Quadratic.Bounds.squaredRefinementTarget_positive refinementRadiusPositive)
-      centerSmall row column
-  margin := margin
+  laws := by
+    exact
+      { anchor_le := Nat.le_add_right inverseTail.anchor _
+        boundaryError_lt_surface := boundaryError_lt_surface
+        refinementRadiusPositive := refinementRadiusPositive
+        refinementTarget_lt_target := refinementTarget_lt_target
+        comparisonRadiusPositive := comparisonRadiusPositive
+        synchronized_close := fun row column =>
+          tailCenterMatrix_close_synchronized_of_index_eq data
+            inverseTail
+            comparisonRadius comparisonRadiusPositive
+            (inverseTail.anchor + tailSynchronizedSampleIndex
+              data inverseTail
+              comparisonRadius comparisonRadiusPositive) rfl
+            (Rat.Quadratic.Bounds.squaredRefinementTarget refinementRadius)
+            (Rat.Quadratic.Bounds.squaredRefinementTarget_positive refinementRadiusPositive)
+            centerSmall row column
+        margin := margin }
 
 /-- Assemble a tail-controlled energy request from a retained comparison schedule.
 
@@ -175,28 +178,30 @@ tail certificate discharges synchronized closeness at that exact index. -/
     Prepared.TailControlledRequestCertificate data inverseTail vector nonzero target
       positive where
   sampleIndex := comparison.sampleIndex
-  anchor_le := comparison.sampleIndex_eq ▸
-    Nat.le_add_right inverseTail.anchor
-      (tailSynchronizedSampleIndex data inverseTail
-        comparison.radius comparison.positive)
   cellCount := cellCount
   cells := cells
   boundaryReduction := boundaryReduction
-  boundaryError_lt_surface := boundaryError_lt_surface
   refinementRadius := refinementRadius
-  refinementRadiusPositive := refinementRadiusPositive
-  refinementTarget_lt_target := refinementTarget_lt_target
   comparisonRadius := comparison.radius
-  comparisonRadiusPositive := comparison.positive
-  synchronized_close := fun row column =>
-    tailCenterMatrix_close_synchronized_of_index_eq data
-      inverseTail
-      comparison.radius comparison.positive comparison.sampleIndex
-      comparison.sampleIndex_eq
-      (Rat.Quadratic.Bounds.squaredRefinementTarget refinementRadius)
-      (Rat.Quadratic.Bounds.squaredRefinementTarget_positive refinementRadiusPositive)
-      centerSmall row column
-  margin := margin
+  laws := by
+    exact
+      { anchor_le := comparison.sampleIndex_eq ▸
+          Nat.le_add_right inverseTail.anchor
+            (tailSynchronizedSampleIndex data inverseTail
+              comparison.radius comparison.positive)
+        boundaryError_lt_surface := boundaryError_lt_surface
+        refinementRadiusPositive := refinementRadiusPositive
+        refinementTarget_lt_target := refinementTarget_lt_target
+        comparisonRadiusPositive := comparison.positive
+        synchronized_close := fun row column =>
+          tailCenterMatrix_close_synchronized_of_index_eq data
+            inverseTail
+            comparison.radius comparison.positive comparison.sampleIndex
+            comparison.sampleIndex_eq
+            (Rat.Quadratic.Bounds.squaredRefinementTarget refinementRadius)
+            (Rat.Quadratic.Bounds.squaredRefinementTarget_positive refinementRadiusPositive)
+            centerSmall row column
+        margin := margin }
 
 end TailControlledRequestCertificate
 

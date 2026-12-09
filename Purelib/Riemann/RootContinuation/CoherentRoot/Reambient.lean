@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Riemann.RootContinuation.CoherentRoot.FactorRegion
+import Purelib.Riemann.RootContinuation.CoherentRoot.FactorRegion
 public import Purelib.Riemann.RootContinuation.CoherentRoot.Identification
 public import Purelib.RootIsolation.Newton.Band.Reambient
 public import Purelib.RootIsolation.Track.Newton.Build

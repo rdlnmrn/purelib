@@ -7,6 +7,7 @@ public import Purelib.Algebra.Galois.OrderedExtension
 public import Purelib.Data.Rat.Fraction
 public import Purelib.Polynomial.Dense.Basic
 import Purelib.Algebra.Galois.PolyNorm
+import Purelib.Algebra.Galois.RealRadical
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Arithmetic
@@ -200,22 +201,6 @@ private theorem mul_scalar_div_nat {d : Nat} {A : FinAlgebra Rational d}
       (ord_pos_ofNat ArchimedeanOrderedField.rationalArchimedeanOrderedField b)
   rw [ofNat_eq_scalar b, ← AlgElem.scalar_mul, mul_comm, ExplicitField.div_mul_cancel a hbNz]
 
-private theorem pos_of_pos_mul_right {K : Type*} [ExplicitField K] [DecidableEq K]
-    (ord : ArchimedeanOrderedField K) {u v : K} (hv : ord.Pos v) (huv : ord.Pos (u * v)) :
-    ord.Pos u := by
-  have hCancel := ExplicitField.mul_inv_cancel v (ord.pos_ne_zero hv)
-  have hM := ord.pos_mul huv (ord.pos_inv hv)
-  have hEq : (u * v) * v⁻¹ = u := by
-    calc (u * v) * v⁻¹ = u * (v * v⁻¹) := by ring1
-      _ = u * 1 := by rw [hCancel]
-      _ = u := by ring1
-  rwa [hEq] at hM
-
-private theorem pos_of_pos_mul_left_qw {K : Type*} [ExplicitField K] [DecidableEq K]
-    (ord : ArchimedeanOrderedField K) {u v : K} (hu : ord.Pos u) (huv : ord.Pos (u * v)) :
-    ord.Pos v :=
-  pos_of_pos_mul_right ord hu (by rwa [mul_comm])
-
 private theorem pos_of_pos_add_nonneg {K : Type*} [ExplicitField K] [DecidableEq K]
     (ord : ArchimedeanOrderedField K) {a b c : K}
     (hab : ord.Pos (b - a)) (hbc : ord.Nonneg (c - b)) : ord.Pos (c - a) := by
@@ -357,8 +342,8 @@ theorem sqrt2Q2_bounds :
   constructor
   · have hSumPos : ordQSqrt2.Pos (sqrt2Q2 + AlgElem.scalar (7 / 5)) :=
       ordQSqrt2.pos_add hS2Pos (pos_scalar_Q2 (by decide +kernel : (0 : Rational) < 7 / 5))
-    apply pos_of_pos_mul_right ordQSqrt2 hSumPos
-    apply pos_of_pos_mul_left_qw ordQSqrt2 (ord_pos_ofNat ordQSqrt2 25)
+    apply ordQSqrt2.pos_of_pos_mul_right hSumPos
+    apply ordQSqrt2.pos_of_pos_mul_left (ord_pos_ofNat ordQSqrt2 25)
     have h5 : (5 : AlgElem fieldQSqrt2.toFinAlgebra) * AlgElem.scalar (7 / 5) = 7 := by
       rw [mul_scalar_div_nat (7 : Rational) 5, ← ofNat_eq_scalar 7]
     have hEq : 25 * ((sqrt2Q2 - AlgElem.scalar (7 / 5)) * (sqrt2Q2 + AlgElem.scalar (7 / 5))) = 1 := by
@@ -369,8 +354,8 @@ theorem sqrt2Q2_bounds :
     rw [hEq]; exact ordQSqrt2.pos_one
   · have hSumPos : ordQSqrt2.Pos (AlgElem.scalar (17 / 12) + sqrt2Q2) :=
       ordQSqrt2.pos_add (pos_scalar_Q2 (by decide +kernel : (0 : Rational) < 17 / 12)) hS2Pos
-    apply pos_of_pos_mul_right ordQSqrt2 hSumPos
-    apply pos_of_pos_mul_left_qw ordQSqrt2 (ord_pos_ofNat ordQSqrt2 144)
+    apply ordQSqrt2.pos_of_pos_mul_right hSumPos
+    apply ordQSqrt2.pos_of_pos_mul_left (ord_pos_ofNat ordQSqrt2 144)
     have h12 : (12 : AlgElem fieldQSqrt2.toFinAlgebra) * AlgElem.scalar (17 / 12) = 17 := by
       rw [mul_scalar_div_nat (17 : Rational) 12, ← ofNat_eq_scalar 17]
     have hEq : 144 * ((AlgElem.scalar (17 / 12) - sqrt2Q2) * (AlgElem.scalar (17 / 12) + sqrt2Q2)) = 1 := by
@@ -391,15 +376,10 @@ private theorem windowCubicPolyQ2_eval (x : AlgElem fieldQSqrt2.toFinAlgebra) :
   unfold windowCubicScaled; ring1
 
 set_option genInjectivity false in
-/-- Packaged exact algebraic period-3 saddle-node orbit of `f_r(x) = r x (1 - x)` at
-`r = 1 + 2√2` inside a finite-dimensional Archimedean ordered field extension `E / ℚ`. -/
-structure WindowPeriodThreeData where
-  /-- Degree of the ordered splitting field `E` over `ℚ`. -/
-  dim : Nat
-  /-- Explicit finite-dimensional field `E / ℚ`. -/
-  field : FinFieldExt Rational dim
-  /-- Computable Archimedean order on `E`. -/
-  ord : ArchimedeanOrderedField (AlgElem field.toFinAlgebra)
+/-- Order-preserving embedding of `ℚ(√2)` and positive `√2` defining `r = 1 + 2√2` in `field`. -/
+structure WindowFieldEmbedding {dim : Nat} (field : FinFieldExt Rational dim)
+    (ord : ArchimedeanOrderedField (AlgElem field.toFinAlgebra))
+    (r : AlgElem field.toFinAlgebra) where
   /-- Order-preserving inclusion `ℚ(√2) ↪ E`. -/
   inclQ2 : AlgHom fieldQSqrt2.toFinAlgebra field.toFinAlgebra
   /-- Positivity preservation of `inclQ2`. -/
@@ -410,16 +390,14 @@ structure WindowPeriodThreeData where
   sqrt2_sq : sqrt2 * sqrt2 = 2
   /-- Positivity `0 < √2` in `E`. -/
   sqrt2_pos : ord.Pos sqrt2
-  /-- Parameter `r = 1 + 2√2 ∈ E`. -/
-  r : AlgElem field.toFinAlgebra
   /-- Defining equation `r = 1 + 2√2`. -/
   r_eq : r = 1 + 2 * sqrt2
-  /-- Leftmost orbit point `x0 ∈ (5/32, 11/64)`. -/
-  x0 : AlgElem field.toFinAlgebra
-  /-- Middle orbit point `x1 = f_r(x0) ∈ (1/2, 5/8)`. -/
-  x1 : AlgElem field.toFinAlgebra
-  /-- Rightmost orbit point `x2 = f_r(x1) ∈ (7/8, 1)`. -/
-  x2 : AlgElem field.toFinAlgebra
+
+set_option genInjectivity false in
+/-- Rational brackets and strict ordering `x0 < x1 < x2` of the saddle-node period-3 orbit. -/
+structure WindowOrbitBounds {dim : Nat} {field : FinFieldExt Rational dim}
+    (ord : ArchimedeanOrderedField (AlgElem field.toFinAlgebra))
+    (x0 x1 x2 : AlgElem field.toFinAlgebra) : Prop where
   /-- Exact bracket `5/32 < x0 < 11/64`. -/
   x0_bounds : ord.Pos (x0 - AlgElem.scalar (5 / 32)) ∧ ord.Pos (AlgElem.scalar (11 / 64) - x0)
   /-- Exact bracket `1/2 < x1 < 5/8`. -/
@@ -430,6 +408,11 @@ structure WindowPeriodThreeData where
   lt01 : ord.Pos (x1 - x0)
   /-- Strict orbit ordering `x1 < x2`. -/
   lt12 : ord.Pos (x2 - x1)
+
+set_option genInjectivity false in
+/-- Algebraic period-3 cycle, window-cubic vanishing, and unit-multiplier laws. -/
+structure WindowOrbitLaws {dim : Nat} {field : FinFieldExt Rational dim}
+    (r sqrt2 x0 x1 x2 : AlgElem field.toFinAlgebra) : Prop where
   /-- First orbit step `f_r(x0) = x1`. -/
   map01 : logisticMap r x0 = x1
   /-- Second orbit step `f_r(x1) = x2`. -/
@@ -441,6 +424,31 @@ structure WindowPeriodThreeData where
   /-- Exact saddle-node tangent-bifurcation multiplier identity `f_r'(x0) · f_r'(x1) · f_r'(x2) = 1`. -/
   multiplier_eq_one : logisticDeriv r x0 * logisticDeriv r x1 * logisticDeriv r x2 = 1
 
+set_option genInjectivity false in
+/-- Packaged exact algebraic period-3 saddle-node orbit of `f_r(x) = r x (1 - x)` at
+`r = 1 + 2√2` inside a finite-dimensional Archimedean ordered field extension `E / ℚ`. -/
+structure WindowPeriodThreeData where
+  /-- Degree of the ordered splitting field `E` over `ℚ`. -/
+  dim : Nat
+  /-- Explicit finite-dimensional field `E / ℚ`. -/
+  field : FinFieldExt Rational dim
+  /-- Computable Archimedean order on `E`. -/
+  ord : ArchimedeanOrderedField (AlgElem field.toFinAlgebra)
+  /-- Parameter `r = 1 + 2√2 ∈ E`. -/
+  r : AlgElem field.toFinAlgebra
+  /-- Leftmost orbit point `x0 ∈ (5/32, 11/64)`. -/
+  x0 : AlgElem field.toFinAlgebra
+  /-- Middle orbit point `x1 = f_r(x0) ∈ (1/2, 5/8)`. -/
+  x1 : AlgElem field.toFinAlgebra
+  /-- Rightmost orbit point `x2 = f_r(x1) ∈ (7/8, 1)`. -/
+  x2 : AlgElem field.toFinAlgebra
+  /-- Order-preserving inclusion of `ℚ(√2)`, positive `√2`, and `r = 1 + 2√2`. -/
+  embedding : WindowFieldEmbedding field ord r
+  /-- Rational isolating brackets and strict ordering `x0 < x1 < x2`. -/
+  bounds : WindowOrbitBounds ord x0 x1 x2
+  /-- Exact period-3 cycle, window-cubic root, and unit-multiplier laws. -/
+  laws : WindowOrbitLaws r embedding.sqrt2 x0 x1 x2
+
 /-- Construct the exact algebraic period-3 saddle-node orbit at `r = 1 + 2√2` in a finite-dimensional
 Archimedean ordered extension `E / ℚ`. -/
 def windowPeriodThree : WindowPeriodThreeData := by
@@ -448,7 +456,7 @@ def windowPeriodThree : WindowPeriodThreeData := by
   -- Verify `windowCubicPolyQ2(5/32) < 0 < windowCubicPolyQ2(11/64)` by cleared-denominator integer algebra:
   have hValLo : ordQSqrt2.Pos (-(windowCubicPolyQ2.eval (AlgElem.scalar (5 / 32)))) := by
     rw [windowCubicPolyQ2_eval]
-    apply pos_of_pos_mul_left_qw ordQSqrt2 (ord_pos_ofNat ordQSqrt2 163840)
+    apply ordQSqrt2.pos_of_pos_mul_left (ord_pos_ofNat ordQSqrt2 163840)
     have h32 : (32 : AlgElem fieldQSqrt2.toFinAlgebra) * AlgElem.scalar (5 / 32) = 5 := by
       rw [mul_scalar_div_nat (5 : Rational) 32, ← ofNat_eq_scalar 5]
     have h5 : (5 : AlgElem fieldQSqrt2.toFinAlgebra) * AlgElem.scalar (7 / 5) = 7 := by
@@ -473,7 +481,7 @@ def windowPeriodThree : WindowPeriodThreeData := by
       (ord_pos_ofNat ordQSqrt2 1721)
   have hValHi : ordQSqrt2.Pos (windowCubicPolyQ2.eval (AlgElem.scalar (11 / 64))) := by
     rw [windowCubicPolyQ2_eval]
-    apply pos_of_pos_mul_left_qw ordQSqrt2 (ord_pos_ofNat ordQSqrt2 3145728)
+    apply ordQSqrt2.pos_of_pos_mul_left (ord_pos_ofNat ordQSqrt2 3145728)
     have h64 : (64 : AlgElem fieldQSqrt2.toFinAlgebra) * AlgElem.scalar (11 / 64) = 11 := by
       rw [mul_scalar_div_nat (11 : Rational) 64, ← ofNat_eq_scalar 11]
     have h12 : (12 : AlgElem fieldQSqrt2.toFinAlgebra) * AlgElem.scalar (17 / 12) = 17 := by
@@ -523,7 +531,7 @@ def windowPeriodThree : WindowPeriodThreeData := by
     · rw [← algHom_scalar_qw ι (7 / 5), algHom_sub_qw]; exact ext.incl_pos hS2B.1
     · rw [← algHom_scalar_qw ι (17 / 12), algHom_sub_qw]; exact ext.incl_pos hS2B.2
   have hs2Pos : ordE.Pos s2 := by
-    apply pos_of_pos_mul_left_qw ordE (ord_pos_ofNat ordE 5)
+    apply ordE.pos_of_pos_mul_left (ord_pos_ofNat ordE 5)
     have h5 : (5 : AlgElem E.toFinAlgebra) * AlgElem.scalar (7 / 5) = 7 := by
       rw [mul_scalar_div_nat (7 : Rational) 5, ← ofNat_eq_scalar 7]
     have hEq : 5 * s2 = 5 * (s2 - AlgElem.scalar (7 / 5)) + 7 := by
@@ -549,7 +557,7 @@ def windowPeriodThree : WindowPeriodThreeData := by
           _ = 12 * (AlgElem.scalar (17 / 12) - s2) := by ring1
       rw [hEq]; exact ordE.pos_mul (ord_pos_ofNat ordE 12) hs2Bounds.2
   have hrPos : ordE.Pos r := by
-    apply pos_of_pos_mul_left_qw ordE (ord_pos_ofNat ordE 5)
+    apply ordE.pos_of_pos_mul_left (ord_pos_ofNat ordE 5)
     have hEq : 5 * r = (5 * r - 19) + 19 := by ring1
     rw [hEq]; exact ordE.pos_add hrBounds.1 (ord_pos_ofNat ordE 19)
   have hx0Bounds : ordE.Pos (x0 - AlgElem.scalar (5 / 32)) ∧ ordE.Pos (AlgElem.scalar (11 / 64) - x0) := by
@@ -602,7 +610,7 @@ def windowPeriodThree : WindowPeriodThreeData := by
       have hProd := ordE.pos_mul hx0LoInt hSum
       have hEq : (32 * x0 - 5) * (54 - 64 * x0) = 2 * (1024 * (x0 * (1 - x0)) - 135) := by ring1
       rw [hEq] at hProd
-      exact pos_of_pos_mul_left_qw ordE (ord_pos_ofNat ordE 2) hProd
+      exact ordE.pos_of_pos_mul_left (ord_pos_ofNat ordE 2) hProd
     have hx0Q2 : ordE.Pos (583 - 4096 * (x0 * (1 - x0))) := by
       have hSum : ordE.Pos (53 - 64 * x0) := by
         have hEq : 53 - 64 * x0 = (11 - 64 * x0) + 42 := by ring1
@@ -611,7 +619,7 @@ def windowPeriodThree : WindowPeriodThreeData := by
       have hEq : (11 - 64 * x0) * (53 - 64 * x0) = 583 - 4096 * (x0 * (1 - x0)) := by ring1
       rwa [hEq] at hProd
     constructor
-    · apply pos_of_pos_mul_left_qw ordE (ord_pos_ofNat ordE 5120)
+    · apply ordE.pos_of_pos_mul_left (ord_pos_ofNat ordE 5120)
       have h1 := ordE.pos_mul (ordE.pos_mul (ord_pos_ofNat ordE 5) hrPos) hx0Q1
       have h2 := ordE.pos_mul hrBounds.1 (ord_pos_ofNat ordE 135)
       have h3 := ordE.pos_add (ordE.pos_add h1 h2) (ord_pos_ofNat ordE 5)
@@ -623,7 +631,7 @@ def windowPeriodThree : WindowPeriodThreeData := by
           _ = 5120 * (r * x0 * (1 - x0)) - 2560 * (2 * AlgElem.scalar (1 / 2)) := by rw [h2_half]
           _ = 5120 * (r * x0 * (1 - x0) - AlgElem.scalar (1 / 2)) := by ring1
       rwa [hEq] at h3
-    · apply pos_of_pos_mul_left_qw ordE (ord_pos_ofNat ordE 24576)
+    · apply ordE.pos_of_pos_mul_left (ord_pos_ofNat ordE 24576)
       have h1 := ordE.pos_mul (ordE.pos_mul (ord_pos_ofNat ordE 6) hrPos) hx0Q2
       have h2 := ordE.pos_mul hrBounds.2 (ord_pos_ofNat ordE 583)
       have h3 := ordE.pos_add (ordE.pos_add h1 h2) (ord_pos_ofNat ordE 1951)
@@ -659,7 +667,7 @@ def windowPeriodThree : WindowPeriodThreeData := by
       have hEq : 1 - 4 * (x1 * (1 - x1)) = (2 * x1 - 1) * (2 * x1 - 1) := by ring1
       rw [hEq]; exact ordE.pos_mul hx1LoInt hx1LoInt
     constructor
-    · apply pos_of_pos_mul_left_qw ordE (ord_pos_ofNat ordE 320)
+    · apply ordE.pos_of_pos_mul_left (ord_pos_ofNat ordE 320)
       have h1 := ordE.pos_mul (ordE.pos_mul (ord_pos_ofNat ordE 5) hrPos) hx1Q1
       have h2 := ordE.pos_mul hrBounds.1 (ord_pos_ofNat ordE 15)
       have h3 := ordE.pos_add (ordE.pos_add h1 h2) (ord_pos_ofNat ordE 5)
@@ -671,7 +679,7 @@ def windowPeriodThree : WindowPeriodThreeData := by
           _ = 320 * (r * x1 * (1 - x1)) - 40 * (8 * AlgElem.scalar (7 / 8)) := by rw [h8_78]
           _ = 320 * (r * x1 * (1 - x1) - AlgElem.scalar (7 / 8)) := by ring1
       rwa [hEq] at h3
-    · apply pos_of_pos_mul_left_qw ordE (ord_pos_ofNat ordE 24)
+    · apply ordE.pos_of_pos_mul_left (ord_pos_ofNat ordE 24)
       have h1 := ordE.pos_mul (ordE.pos_mul (ord_pos_ofNat ordE 6) hrPos) hx1Q2
       have h2 := ordE.pos_mul hrBounds.2 ordE.pos_one
       have h3 := ordE.pos_add (ordE.pos_add h1 h2) ordE.pos_one
@@ -692,7 +700,7 @@ def windowPeriodThree : WindowPeriodThreeData := by
       have hProd := ordE.pos_mul hx2LoInt hSum
       have hEq : (8 * x2 - 7) * (8 * x2 - 1) = 7 - 64 * (x2 * (1 - x2)) := by ring1
       rwa [hEq] at hProd
-    apply pos_of_pos_mul_left_qw ordE (ord_pos_ofNat ordE 384)
+    apply ordE.pos_of_pos_mul_left (ord_pos_ofNat ordE 384)
     have h1 := ordE.pos_mul (ordE.pos_mul (ord_pos_ofNat ordE 6) hrPos) hx2Q
     have h2 := ordE.pos_mul hrBounds.2 (ord_pos_ofNat ordE 7)
     have h3 := ordE.pos_add (ordE.pos_add h1 h2) (ord_pos_ofNat ordE 31)
@@ -830,26 +838,29 @@ def windowPeriodThree : WindowPeriodThreeData := by
     { dim := ext.dim
       field := E
       ord := ordE
-      inclQ2 := ι
-      inclQ2_pos := ext.incl_pos
-      sqrt2 := s2
-      sqrt2_sq := hs2Sq
-      sqrt2_pos := hs2Pos
       r := r
-      r_eq := rfl
       x0 := x0
       x1 := x1
       x2 := x2
-      x0_bounds := hx0Bounds
-      x1_bounds := hx1Bounds
-      x2_bounds := hx2Bounds
-      lt01 := hlt01
-      lt12 := hlt12
-      map01 := rfl
-      map12 := rfl
-      map20 := hMap20
-      cubic_roots := ⟨hx0Root, hx1Root, hx2Root⟩
-      multiplier_eq_one := hMult1 }
+      embedding :=
+        { inclQ2 := ι
+          inclQ2_pos := ext.incl_pos
+          sqrt2 := s2
+          sqrt2_sq := hs2Sq
+          sqrt2_pos := hs2Pos
+          r_eq := rfl }
+      bounds :=
+        { x0_bounds := hx0Bounds
+          x1_bounds := hx1Bounds
+          x2_bounds := hx2Bounds
+          lt01 := hlt01
+          lt12 := hlt12 }
+      laws :=
+        { map01 := rfl
+          map12 := rfl
+          map20 := hMap20
+          cubic_roots := ⟨hx0Root, hx1Root, hx2Root⟩
+          multiplier_eq_one := hMult1 } }
 
 /-! ### Exact minimal period-`n` algebraic orbits for every `n ≥ 1` -/
 
@@ -877,17 +888,18 @@ structure WindowPeriodicOrbit (n : Nat) where
   minimal : ∀ k : Nat, 0 < k → k < n → iterLogistic (1 + 2 * sqrt2) k point ≠ point
 
 private theorem windowPeriodThree_r_pos : windowPeriodThree.ord.Pos windowPeriodThree.r := by
-  have h2s : 2 * windowPeriodThree.sqrt2 = windowPeriodThree.sqrt2 + windowPeriodThree.sqrt2 := by ring1
-  rw [windowPeriodThree.r_eq, h2s]
+  have h2s : 2 * windowPeriodThree.embedding.sqrt2 =
+      windowPeriodThree.embedding.sqrt2 + windowPeriodThree.embedding.sqrt2 := by ring1
+  rw [windowPeriodThree.embedding.r_eq, h2s]
   exact windowPeriodThree.ord.pos_add windowPeriodThree.ord.pos_one
-    (windowPeriodThree.ord.pos_add windowPeriodThree.sqrt2_pos windowPeriodThree.sqrt2_pos)
+    (windowPeriodThree.ord.pos_add windowPeriodThree.embedding.sqrt2_pos windowPeriodThree.embedding.sqrt2_pos)
 
 private theorem map_one_half_lt_x1 {d : Nat} {F : FinFieldExt Rational d}
     {ord : ArchimedeanOrderedField (AlgElem F.toFinAlgebra)}
     {ι : AlgHom windowPeriodThree.field.toFinAlgebra F.toFinAlgebra}
     (hPos : ∀ {x}, windowPeriodThree.ord.Pos x → ord.Pos (ι.toFun x)) :
     ord.Pos (ι.toFun windowPeriodThree.x1 - AlgElem.scalar (1 / 2)) := by
-  have h := hPos windowPeriodThree.x1_bounds.1
+  have h := hPos windowPeriodThree.bounds.x1_bounds.1
   rwa [← algHom_sub_qw, algHom_scalar_qw] at h
 
 private theorem map_r_pos {d : Nat} {F : FinFieldExt Rational d}
@@ -930,24 +942,24 @@ private def preimageOnB {d : Nat} (F : FinFieldExt Rational d)
       ge_x1 := Or.inl (by change x1F - x1F = 0; ring1)
       le_x2 := Or.inr (by
         change ord.Pos (x2F - x1F)
-        have h := hιPos windowPeriodThree.lt12
+        have h := hιPos windowPeriodThree.bounds.lt12
         rwa [← algHom_sub_qw] at h)
       maps_to := by
         change logisticMap rF x1F = y
         rw [hEq2]; dsimp only [rF, x1F, x2F]
-        rw [← algHom_logisticMap, windowPeriodThree.map12] }
+        rw [← algHom_logisticMap, windowPeriodThree.laws.map12] }
   else if hEq0 : y = x0F then
     { dim := d, field := F, ord' := ord, step := AlgHom.id F.toFinAlgebra, step_pos := id
       pre := x2F
       ge_x1 := Or.inr (by
         change ord.Pos (x2F - x1F)
-        have h := hιPos windowPeriodThree.lt12
+        have h := hιPos windowPeriodThree.bounds.lt12
         rwa [← algHom_sub_qw] at h)
       le_x2 := Or.inl (by change x2F - x2F = 0; ring1)
       maps_to := by
         change logisticMap rF x2F = y
         rw [hEq0]; dsimp only [rF, x0F, x2F]
-        rw [← algHom_logisticMap, windowPeriodThree.map20] }
+        rw [← algHom_logisticMap, windowPeriodThree.laws.map20] }
   else
     let g : DensePolynomial (AlgElem F.toFinAlgebra) := ⟨[-rF, rF, -y]⟩
     have hgEval : ∀ t : AlgElem F.toFinAlgebra, g.eval t = logisticMap rF t - y := fun t => by
@@ -966,15 +978,15 @@ private def preimageOnB {d : Nat} (F : FinFieldExt Rational d)
       | Or.inr hp => hp
     have hgX1 : ord.Pos (g.eval x1F) := by
       rw [hgEval x1F]; dsimp only [rF, x1F, x2F]
-      rw [← algHom_logisticMap, windowPeriodThree.map12]; exact hLt2
+      rw [← algHom_logisticMap, windowPeriodThree.laws.map12]; exact hLt2
     have hgX2 : ord.Pos (-(g.eval x2F)) := by
       rw [hgEval x2F]; dsimp only [rF, x2F]
-      rw [← algHom_logisticMap, windowPeriodThree.map20]
+      rw [← algHom_logisticMap, windowPeriodThree.laws.map20]
       have hEq : -(x0F - y) = y - x0F := by ring1
       rw [hEq]; exact hGt0
     have hgNz : g.isZero = false := poly_isZero_false_of_eval_ne_zero (ord.pos_ne_zero hgX1)
     have h12 : ord.Pos (x2F - x1F) := by
-      have h := hιPos windowPeriodThree.lt12; rwa [← algHom_sub_qw] at h
+      have h := hιPos windowPeriodThree.bounds.lt12; rwa [← algHom_sub_qw] at h
     have hSign : ord.Pos (-(g.eval x1F * g.eval x2F)) := by
       have hEq : -(g.eval x1F * g.eval x2F) = g.eval x1F * (-(g.eval x2F)) := by ring1
       rw [hEq]; exact ord.pos_mul hgX1 hgX2
@@ -1029,12 +1041,12 @@ private def preimageOnA {d : Nat} (F : FinFieldExt Rational d)
     change ((0 * t + (-rF)) * t + rF) * t + (-y) = rF * t * (1 - t) - y; ring1
   have hgX0 : ord.Pos (-(g.eval x0F)) := by
     rw [hgEval x0F]; dsimp only [rF, x0F]
-    rw [← algHom_logisticMap, windowPeriodThree.map01]
+    rw [← algHom_logisticMap, windowPeriodThree.laws.map01]
     have hEq : -(x1F - y) = y - x1F := by ring1
     rw [hEq]; exact hyLo
   have hHalfGtX2 : ord.Pos (logisticMap rF halfF - x2F) := by
     have h1 : x2F = logisticMap rF x1F := by
-      dsimp only [rF, x1F, x2F]; rw [← algHom_logisticMap, windowPeriodThree.map12]
+      dsimp only [rF, x1F, x2F]; rw [← algHom_logisticMap, windowPeriodThree.laws.map12]
     rw [h1]
     have hEq : logisticMap rF halfF - logisticMap rF x1F = rF * ((x1F - halfF) * (x1F - halfF)) := by
       unfold logisticMap
@@ -1057,9 +1069,9 @@ private def preimageOnA {d : Nat} (F : FinFieldExt Rational d)
     have hGap : windowPeriodThree.ord.Pos (AlgElem.scalar (1 / 2) - windowPeriodThree.x0) := by
       have hG : windowPeriodThree.ord.Pos
           (AlgElem.scalar (A := windowPeriodThree.field.toFinAlgebra) (1 / 2) - AlgElem.scalar (11 / 64)) := by
-        rw [scalar_sub_eq, ← algHom_scalar_qw windowPeriodThree.inclQ2]
-        exact windowPeriodThree.inclQ2_pos (pos_scalar_Q2 (by decide +kernel))
-      exact windowPeriodThree.ord.lt_trans windowPeriodThree.x0_bounds.2 hG
+        rw [scalar_sub_eq, ← algHom_scalar_qw windowPeriodThree.embedding.inclQ2]
+        exact windowPeriodThree.embedding.inclQ2_pos (pos_scalar_Q2 (by decide +kernel))
+      exact windowPeriodThree.ord.lt_trans windowPeriodThree.bounds.x0_bounds.2 hG
     have h := hιPos hGap; rwa [← algHom_sub_qw, algHom_scalar_qw] at h
   have hSign : ord.Pos (-(g.eval x0F * g.eval halfF)) := by
     have hEq : -(g.eval x0F * g.eval halfF) = (-(g.eval x0F)) * g.eval halfF := by ring1
@@ -1083,16 +1095,11 @@ private def preimageOnA {d : Nat} (F : FinFieldExt Rational d)
         _ = ext.incl.toFun y := by ring1 }
 
 set_option genInjectivity false in
-/-- Inductive pullback state `[u, v] ⊆ [x1, x2]` whose `(s + 1)`-st iterate covers `[x0, x2]`
-while keeping all intermediate iterates `0 ≤ k ≤ s` strictly inside `(x1, x2)`. -/
-private structure PullbackBState (s : Nat) where
-  dim : Nat
-  field : FinFieldExt Rational dim
-  ord : ArchimedeanOrderedField (AlgElem field.toFinAlgebra)
-  incl : AlgHom windowPeriodThree.field.toFinAlgebra field.toFinAlgebra
-  incl_pos : ∀ {x}, windowPeriodThree.ord.Pos x → ord.Pos (incl.toFun x)
-  u : AlgElem field.toFinAlgebra
-  v : AlgElem field.toFinAlgebra
+/-- Endpoint ordering, covering, and interior-iterate invariants for `PullbackBState`. -/
+private structure PullbackBLaws (s : Nat) {dim : Nat} {field : FinFieldExt Rational dim}
+    (ord : ArchimedeanOrderedField (AlgElem field.toFinAlgebra))
+    (incl : AlgHom windowPeriodThree.field.toFinAlgebra field.toFinAlgebra)
+    (u v : AlgElem field.toFinAlgebra) : Prop where
   x1_le_u : ord.Nonneg (u - incl.toFun windowPeriodThree.x1)
   u_lt_v : ord.Pos (v - u)
   v_le_x2 : ord.Nonneg (incl.toFun windowPeriodThree.x2 - v)
@@ -1115,6 +1122,19 @@ private structure PullbackBState (s : Nat) where
           ord2.Pos (ψ.toFun (incl.toFun windowPeriodThree.x2) -
             iterLogistic (ψ.toFun (incl.toFun windowPeriodThree.r)) k t)
 
+set_option genInjectivity false in
+/-- Inductive pullback state `[u, v] ⊆ [x1, x2]` whose `(s + 1)`-st iterate covers `[x0, x2]`
+while keeping all intermediate iterates `0 ≤ k ≤ s` strictly inside `(x1, x2)`. -/
+private structure PullbackBState (s : Nat) where
+  dim : Nat
+  field : FinFieldExt Rational dim
+  ord : ArchimedeanOrderedField (AlgElem field.toFinAlgebra)
+  incl : AlgHom windowPeriodThree.field.toFinAlgebra field.toFinAlgebra
+  incl_pos : ∀ {x}, windowPeriodThree.ord.Pos x → ord.Pos (incl.toFun x)
+  u : AlgElem field.toFinAlgebra
+  v : AlgElem field.toFinAlgebra
+  laws : PullbackBLaws s ord incl u v
+
 private def buildPullbackB : (s : Nat) → PullbackBState s
   | 0 =>
       { dim := windowPeriodThree.dim
@@ -1124,33 +1144,34 @@ private def buildPullbackB : (s : Nat) → PullbackBState s
         incl_pos := id
         u := windowPeriodThree.x1
         v := windowPeriodThree.x2
-        x1_le_u := Or.inl (by change windowPeriodThree.x1 - windowPeriodThree.x1 = 0; ring1)
-        u_lt_v := windowPeriodThree.lt12
-        v_le_x2 := Or.inl (by change windowPeriodThree.x2 - windowPeriodThree.x2 = 0; ring1)
-        v_lt_x2_of_pos := fun h => False.elim (Nat.lt_irrefl 0 h)
-        x1_lt_u_of_two := fun h => False.elim (by omega0)
-        endpoints := Or.inl ⟨windowPeriodThree.map12, windowPeriodThree.map20⟩
-        interior := fun ord2 ψ _ t htU htV k hk => by
-          have hk0 : k = 0 := Nat.eq_zero_of_le_zero hk
-          subst hk0; exact ⟨htU, htV⟩ }
+        laws :=
+          { x1_le_u := Or.inl (by change windowPeriodThree.x1 - windowPeriodThree.x1 = 0; ring1)
+            u_lt_v := windowPeriodThree.bounds.lt12
+            v_le_x2 := Or.inl (by change windowPeriodThree.x2 - windowPeriodThree.x2 = 0; ring1)
+            v_lt_x2_of_pos := fun h => False.elim (Nat.lt_irrefl 0 h)
+            x1_lt_u_of_two := fun h => False.elim (by omega0)
+            endpoints := Or.inl ⟨windowPeriodThree.laws.map12, windowPeriodThree.laws.map20⟩
+            interior := fun ord2 ψ _ t htU htV k hk => by
+              have hk0 : k = 0 := Nat.eq_zero_of_le_zero hk
+              subst hk0; exact ⟨htU, htV⟩ } }
   | s + 1 =>
       let prev := buildPullbackB s
       have hX0X1 : prev.ord.Pos (prev.incl.toFun windowPeriodThree.x1 - prev.incl.toFun windowPeriodThree.x0) := by
-        have h := prev.incl_pos windowPeriodThree.lt01; rwa [← algHom_sub_qw] at h
+        have h := prev.incl_pos windowPeriodThree.bounds.lt01; rwa [← algHom_sub_qw] at h
       have huGe0 : prev.ord.Nonneg (prev.u - prev.incl.toFun windowPeriodThree.x0) :=
-        Or.inr (pos_of_pos_add_nonneg prev.ord hX0X1 prev.x1_le_u)
+        Or.inr (pos_of_pos_add_nonneg prev.ord hX0X1 prev.laws.x1_le_u)
       have huLe2 : prev.ord.Nonneg (prev.incl.toFun windowPeriodThree.x2 - prev.u) :=
-        Or.inr (pos_of_pos_add_nonneg prev.ord prev.u_lt_v prev.v_le_x2)
+        Or.inr (pos_of_pos_add_nonneg prev.ord prev.laws.u_lt_v prev.laws.v_le_x2)
       let pU := preimageOnB prev.field prev.ord prev.incl prev.incl_pos prev.u huGe0 huLe2
       let ι1 := pU.step.comp prev.incl
       have hι1Pos : ∀ {x}, windowPeriodThree.ord.Pos x → pU.ord'.Pos (ι1.toFun x) := fun hx =>
         pU.step_pos (prev.incl_pos hx)
       have hvGe0 : pU.ord'.Nonneg (pU.step.toFun prev.v - ι1.toFun windowPeriodThree.x0) := by
         have h1 : prev.ord.Pos (prev.v - prev.incl.toFun windowPeriodThree.x0) :=
-          pos_of_nonneg_add_pos prev.ord huGe0 prev.u_lt_v
+          pos_of_nonneg_add_pos prev.ord huGe0 prev.laws.u_lt_v
         have h2 := pU.step_pos h1; rw [← algHom_sub_qw] at h2; exact Or.inr h2
       have hvLe2 : pU.ord'.Nonneg (ι1.toFun windowPeriodThree.x2 - pU.step.toFun prev.v) := by
-        have h := incl_nonneg_qw pU.step_pos prev.v_le_x2; rwa [← algHom_sub_qw] at h
+        have h := incl_nonneg_qw pU.step_pos prev.laws.v_le_x2; rwa [← algHom_sub_qw] at h
       let pV := preimageOnB pU.field pU.ord' ι1 hι1Pos (pU.step.toFun prev.v) hvGe0 hvLe2
       let stepAll := pV.step.comp pU.step
       let ι2 := stepAll.comp prev.incl
@@ -1174,7 +1195,7 @@ private def buildPullbackB : (s : Nat) → PullbackBState s
       have hU'LtV' : pV.ord'.Pos (v' - u') := by
         have hImgPos : pV.ord'.Pos (logisticMap (ι2.toFun windowPeriodThree.r) u' -
             logisticMap (ι2.toFun windowPeriodThree.r) v') := by
-          rw [hFU', hFV', algHom_sub_qw]; exact hStepPos prev.u_lt_v
+          rw [hFU', hFV', algHom_sub_qw]; exact hStepPos prev.laws.u_lt_v
         have hRPos := map_r_pos (ord := pV.ord') (ι := ι2) hι2Pos
         have hSumGt1 : pV.ord'.Pos ((u' + v') - 1) := by
           have h1 := map_one_half_lt_x1 (ord := pV.ord') (ι := ι2) hι2Pos
@@ -1191,7 +1212,7 @@ private def buildPullbackB : (s : Nat) → PullbackBState s
             (v' - u') * (ι2.toFun windowPeriodThree.r * ((u' + v') - 1)) := by
           unfold logisticMap; ring1
         rw [hFac] at hImgPos
-        exact pos_of_pos_mul_right pV.ord' (pV.ord'.pos_mul hRPos hSumGt1) hImgPos
+        exact pV.ord'.pos_of_pos_mul_right (pV.ord'.pos_mul hRPos hSumGt1) hImgPos
       { dim := pV.dim
         field := pV.field
         ord := pV.ord'
@@ -1199,110 +1220,114 @@ private def buildPullbackB : (s : Nat) → PullbackBState s
         incl_pos := hι2Pos
         u := u'
         v := v'
-        x1_le_u := hU'GeX1
-        u_lt_v := hU'LtV'
-        v_le_x2 := hV'LeX2
-        v_lt_x2_of_pos := fun _ => by
-          cases hV'LeX2 with
-          | inr hp => exact hp
-          | inl h0 =>
-              exfalso
-              have hvEq : v' = ι2.toFun windowPeriodThree.x2 := by
-                calc v' = ι2.toFun windowPeriodThree.x2 - (ι2.toFun windowPeriodThree.x2 - v') := by ring1
-                  _ = ι2.toFun windowPeriodThree.x2 - 0 := by rw [h0]
-                  _ = ι2.toFun windowPeriodThree.x2 := by ring1
-              have hImg0 : stepAll.toFun prev.u = ι2.toFun windowPeriodThree.x0 := by
-                rw [← hFV', hvEq, ← algHom_logisticMap, windowPeriodThree.map20]
-              have hGt0 : pV.ord'.Pos (stepAll.toFun prev.u - ι2.toFun windowPeriodThree.x0) := by
-                have h := hStepPos (pos_of_pos_add_nonneg prev.ord hX0X1 prev.x1_le_u)
-                rwa [← algHom_sub_qw] at h
-              rw [hImg0] at hGt0
-              have hZ : ι2.toFun windowPeriodThree.x0 - ι2.toFun windowPeriodThree.x0 = 0 := by ring1
-              rw [hZ] at hGt0; exact pV.ord'.not_pos_zero hGt0
-        x1_lt_u_of_two := fun h2 => by
-          cases hU'GeX1 with
-          | inr hp => exact hp
-          | inl h0 =>
-              exfalso
-              have huEq : u' = ι2.toFun windowPeriodThree.x1 := by
-                calc u' = (u' - ι2.toFun windowPeriodThree.x1) + ι2.toFun windowPeriodThree.x1 := by ring1
-                  _ = 0 + ι2.toFun windowPeriodThree.x1 := by rw [h0]
-                  _ = ι2.toFun windowPeriodThree.x1 := by ring1
-              have hImg2 : stepAll.toFun prev.v = ι2.toFun windowPeriodThree.x2 := by
-                rw [← hFU', huEq, ← algHom_logisticMap, windowPeriodThree.map12]
-              have hLt2 : pV.ord'.Pos (ι2.toFun windowPeriodThree.x2 - stepAll.toFun prev.v) := by
-                have h := hStepPos (prev.v_lt_x2_of_pos (by omega0))
-                rwa [← algHom_sub_qw] at h
-              rw [hImg2] at hLt2
-              have hZ : ι2.toFun windowPeriodThree.x2 - ι2.toFun windowPeriodThree.x2 = 0 := by ring1
-              rw [hZ] at hLt2; exact pV.ord'.not_pos_zero hLt2
-        endpoints := by
-          have hStepIter : ∀ x, iterLogistic (ι2.toFun windowPeriodThree.r) (s + 1) (stepAll.toFun x) =
-              stepAll.toFun (iterLogistic (prev.incl.toFun windowPeriodThree.r) (s + 1) x) := fun x =>
-            (algHom_iterLogistic stepAll (prev.incl.toFun windowPeriodThree.r) x (s + 1)).symm
-          have hU : iterLogistic (ι2.toFun windowPeriodThree.r) (s + 2) u' =
-              stepAll.toFun (iterLogistic (prev.incl.toFun windowPeriodThree.r) (s + 1) prev.v) := by
-            rw [iterLogistic_succ_right, hFU', hStepIter prev.v]
-          have hV : iterLogistic (ι2.toFun windowPeriodThree.r) (s + 2) v' =
-              stepAll.toFun (iterLogistic (prev.incl.toFun windowPeriodThree.r) (s + 1) prev.u) := by
-            rw [iterLogistic_succ_right, hFV', hStepIter prev.u]
-          rw [hU, hV]
-          cases prev.endpoints with
-          | inl h => exact Or.inr ⟨congrArg stepAll.toFun h.2, congrArg stepAll.toFun h.1⟩
-          | inr h => exact Or.inl ⟨congrArg stepAll.toFun h.2, congrArg stepAll.toFun h.1⟩
-        interior := fun {d2} {F2} ord2 ψ hψPos t htU htV k hk => by
-          cases k with
-          | zero =>
-              have hU1 := incl_nonneg_qw hψPos hU'GeX1; rw [← algHom_sub_qw] at hU1
-              have hV2 := incl_nonneg_qw hψPos hV'LeX2; rw [← algHom_sub_qw] at hV2
-              exact ⟨pos_of_nonneg_add_pos ord2 hU1 htU, pos_of_pos_add_nonneg ord2 htV hV2⟩
-          | succ m =>
-              rw [iterLogistic_succ_right]
-              let ψAll := ψ.comp stepAll
-              have hψAllPos : ∀ {x}, prev.ord.Pos x → ord2.Pos (ψAll.toFun x) := fun hx =>
-                hψPos (hStepPos hx)
-              have hι3Pos : ∀ {x}, windowPeriodThree.ord.Pos x → ord2.Pos ((ψ.comp ι2).toFun x) := fun hx =>
-                hψPos (hι2Pos hx)
-              have hRPos := map_r_pos (ord := ord2) (ι := ψ.comp ι2) hι3Pos
-              have hHalfLtX1 := map_one_half_lt_x1 (ord := ord2) (ι := ψ.comp ι2) hι3Pos
-              have hU1 := incl_nonneg_qw hψPos hU'GeX1; rw [← algHom_sub_qw] at hU1
-              have hV1 := incl_nonneg_qw hψPos hV'GeX1; rw [← algHom_sub_qw] at hV1
-              have hUGtHalf : ord2.Pos (ψ.toFun u' - AlgElem.scalar (1 / 2)) :=
-                pos_of_pos_add_nonneg ord2 hHalfLtX1 hU1
-              have hTGtHalf : ord2.Pos (t - AlgElem.scalar (1 / 2)) := ord2.lt_trans hUGtHalf htU
-              have hVGtHalf : ord2.Pos (ψ.toFun v' - AlgElem.scalar (1 / 2)) :=
-                pos_of_pos_add_nonneg ord2 hHalfLtX1 hV1
-              have h2H : AlgElem.scalar (A := F2.toFinAlgebra) (1 / 2) + AlgElem.scalar (1 / 2) = 1 := by
-                rw [← AlgElem.scalar_add, ← AlgElem.scalar_one]; exact congrArg AlgElem.scalar (by decide +kernel)
-              have hSum1 : ord2.Pos ((ψ.toFun u' + t) - 1) := by
-                have h := ord2.pos_add hUGtHalf hTGtHalf
-                have hEq : (ψ.toFun u' - AlgElem.scalar (1 / 2)) + (t - AlgElem.scalar (1 / 2)) =
-                    (ψ.toFun u' + t) - 1 := by rw [← h2H]; ring1
-                rwa [hEq] at h
-              have hSum2 : ord2.Pos ((t + ψ.toFun v') - 1) := by
-                have h := ord2.pos_add hTGtHalf hVGtHalf
-                have hEq : (t - AlgElem.scalar (1 / 2)) + (ψ.toFun v' - AlgElem.scalar (1 / 2)) =
-                    (t + ψ.toFun v') - 1 := by rw [← h2H]; ring1
-                rwa [hEq] at h
-              have hFtLtV : ord2.Pos (ψAll.toFun prev.v - logisticMap (ψ.toFun (ι2.toFun windowPeriodThree.r)) t) := by
-                have h := logisticMap_strict_dec_right ord2 hRPos htU hSum1
-                change ord2.Pos (logisticMap (ψ.toFun (ι2.toFun windowPeriodThree.r)) (ψ.toFun u') -
-                  logisticMap (ψ.toFun (ι2.toFun windowPeriodThree.r)) t) at h
-                have hEq : logisticMap (ψ.toFun (ι2.toFun windowPeriodThree.r)) (ψ.toFun u') =
-                    ψAll.toFun prev.v := by
-                  rw [← algHom_logisticMap, hFU']; rfl
-                rwa [hEq] at h
-              have hFtGtU : ord2.Pos (logisticMap (ψ.toFun (ι2.toFun windowPeriodThree.r)) t - ψAll.toFun prev.u) := by
-                have h := logisticMap_strict_dec_right ord2 hRPos htV hSum2
-                change ord2.Pos (logisticMap (ψ.toFun (ι2.toFun windowPeriodThree.r)) t -
-                  logisticMap (ψ.toFun (ι2.toFun windowPeriodThree.r)) (ψ.toFun v')) at h
-                have hEq : logisticMap (ψ.toFun (ι2.toFun windowPeriodThree.r)) (ψ.toFun v') =
-                    ψAll.toFun prev.u := by
-                  rw [← algHom_logisticMap, hFV']; rfl
-                rwa [hEq] at h
-              exact prev.interior ord2 ψAll hψAllPos
-                (logisticMap (ψ.toFun (ι2.toFun windowPeriodThree.r)) t)
-                hFtGtU hFtLtV m (Nat.le_of_succ_le_succ hk) }
+        laws :=
+          { x1_le_u := hU'GeX1
+            u_lt_v := hU'LtV'
+            v_le_x2 := hV'LeX2
+            v_lt_x2_of_pos := fun _ => by
+              cases hV'LeX2 with
+              | inr hp => exact hp
+              | inl h0 =>
+                  exfalso
+                  have hvEq : v' = ι2.toFun windowPeriodThree.x2 := by
+                    calc v' = ι2.toFun windowPeriodThree.x2 - (ι2.toFun windowPeriodThree.x2 - v') := by ring1
+                      _ = ι2.toFun windowPeriodThree.x2 - 0 := by rw [h0]
+                      _ = ι2.toFun windowPeriodThree.x2 := by ring1
+                  have hImg0 : stepAll.toFun prev.u = ι2.toFun windowPeriodThree.x0 := by
+                    rw [← hFV', hvEq, ← algHom_logisticMap, windowPeriodThree.laws.map20]
+                  have hGt0 : pV.ord'.Pos (stepAll.toFun prev.u - ι2.toFun windowPeriodThree.x0) := by
+                    have h := hStepPos (pos_of_pos_add_nonneg prev.ord hX0X1 prev.laws.x1_le_u)
+                    rwa [← algHom_sub_qw] at h
+                  rw [hImg0] at hGt0
+                  have hZ : ι2.toFun windowPeriodThree.x0 - ι2.toFun windowPeriodThree.x0 = 0 := by ring1
+                  rw [hZ] at hGt0; exact pV.ord'.not_pos_zero hGt0
+            x1_lt_u_of_two := fun h2 => by
+              cases hU'GeX1 with
+              | inr hp => exact hp
+              | inl h0 =>
+                  exfalso
+                  have huEq : u' = ι2.toFun windowPeriodThree.x1 := by
+                    calc u' = (u' - ι2.toFun windowPeriodThree.x1) + ι2.toFun windowPeriodThree.x1 := by ring1
+                      _ = 0 + ι2.toFun windowPeriodThree.x1 := by rw [h0]
+                      _ = ι2.toFun windowPeriodThree.x1 := by ring1
+                  have hImg2 : stepAll.toFun prev.v = ι2.toFun windowPeriodThree.x2 := by
+                    rw [← hFU', huEq, ← algHom_logisticMap, windowPeriodThree.laws.map12]
+                  have hLt2 : pV.ord'.Pos (ι2.toFun windowPeriodThree.x2 - stepAll.toFun prev.v) := by
+                    have h := hStepPos (prev.laws.v_lt_x2_of_pos (by omega0))
+                    rwa [← algHom_sub_qw] at h
+                  rw [hImg2] at hLt2
+                  have hZ : ι2.toFun windowPeriodThree.x2 - ι2.toFun windowPeriodThree.x2 = 0 := by ring1
+                  rw [hZ] at hLt2; exact pV.ord'.not_pos_zero hLt2
+            endpoints := by
+              have hStepIter : ∀ x, iterLogistic (ι2.toFun windowPeriodThree.r) (s + 1) (stepAll.toFun x) =
+                  stepAll.toFun (iterLogistic (prev.incl.toFun windowPeriodThree.r) (s + 1) x) := fun x =>
+                (algHom_iterLogistic stepAll (prev.incl.toFun windowPeriodThree.r) x (s + 1)).symm
+              have hU : iterLogistic (ι2.toFun windowPeriodThree.r) (s + 2) u' =
+                  stepAll.toFun (iterLogistic (prev.incl.toFun windowPeriodThree.r) (s + 1) prev.v) := by
+                rw [iterLogistic_succ_right, hFU', hStepIter prev.v]
+              have hV : iterLogistic (ι2.toFun windowPeriodThree.r) (s + 2) v' =
+                  stepAll.toFun (iterLogistic (prev.incl.toFun windowPeriodThree.r) (s + 1) prev.u) := by
+                rw [iterLogistic_succ_right, hFV', hStepIter prev.u]
+              rw [hU, hV]
+              cases prev.laws.endpoints with
+              | inl h => exact Or.inr ⟨congrArg stepAll.toFun h.2, congrArg stepAll.toFun h.1⟩
+              | inr h => exact Or.inl ⟨congrArg stepAll.toFun h.2, congrArg stepAll.toFun h.1⟩
+            interior := fun {d2} {F2} ord2 ψ hψPos t htU htV k hk => by
+              cases k with
+              | zero =>
+                  have hU1 := incl_nonneg_qw hψPos hU'GeX1; rw [← algHom_sub_qw] at hU1
+                  have hV2 := incl_nonneg_qw hψPos hV'LeX2; rw [← algHom_sub_qw] at hV2
+                  exact ⟨pos_of_nonneg_add_pos ord2 hU1 htU, pos_of_pos_add_nonneg ord2 htV hV2⟩
+              | succ m =>
+                  rw [iterLogistic_succ_right]
+                  let ψAll := ψ.comp stepAll
+                  have hψAllPos : ∀ {x}, prev.ord.Pos x → ord2.Pos (ψAll.toFun x) := fun hx =>
+                    hψPos (hStepPos hx)
+                  have hι3Pos : ∀ {x}, windowPeriodThree.ord.Pos x → ord2.Pos ((ψ.comp ι2).toFun x) := fun hx =>
+                    hψPos (hι2Pos hx)
+                  have hRPos := map_r_pos (ord := ord2) (ι := ψ.comp ι2) hι3Pos
+                  have hHalfLtX1 := map_one_half_lt_x1 (ord := ord2) (ι := ψ.comp ι2) hι3Pos
+                  have hU1 := incl_nonneg_qw hψPos hU'GeX1; rw [← algHom_sub_qw] at hU1
+                  have hV1 := incl_nonneg_qw hψPos hV'GeX1; rw [← algHom_sub_qw] at hV1
+                  have hUGtHalf : ord2.Pos (ψ.toFun u' - AlgElem.scalar (1 / 2)) :=
+                    pos_of_pos_add_nonneg ord2 hHalfLtX1 hU1
+                  have hTGtHalf : ord2.Pos (t - AlgElem.scalar (1 / 2)) := ord2.lt_trans hUGtHalf htU
+                  have hVGtHalf : ord2.Pos (ψ.toFun v' - AlgElem.scalar (1 / 2)) :=
+                    pos_of_pos_add_nonneg ord2 hHalfLtX1 hV1
+                  have h2H : AlgElem.scalar (A := F2.toFinAlgebra) (1 / 2) + AlgElem.scalar (1 / 2) = 1 := by
+                    rw [← AlgElem.scalar_add, ← AlgElem.scalar_one]
+                    exact congrArg AlgElem.scalar (by decide +kernel)
+                  have hSum1 : ord2.Pos ((ψ.toFun u' + t) - 1) := by
+                    have h := ord2.pos_add hUGtHalf hTGtHalf
+                    have hEq : (ψ.toFun u' - AlgElem.scalar (1 / 2)) + (t - AlgElem.scalar (1 / 2)) =
+                        (ψ.toFun u' + t) - 1 := by rw [← h2H]; ring1
+                    rwa [hEq] at h
+                  have hSum2 : ord2.Pos ((t + ψ.toFun v') - 1) := by
+                    have h := ord2.pos_add hTGtHalf hVGtHalf
+                    have hEq : (t - AlgElem.scalar (1 / 2)) + (ψ.toFun v' - AlgElem.scalar (1 / 2)) =
+                        (t + ψ.toFun v') - 1 := by rw [← h2H]; ring1
+                    rwa [hEq] at h
+                  have hFtLtV :
+                      ord2.Pos (ψAll.toFun prev.v - logisticMap (ψ.toFun (ι2.toFun windowPeriodThree.r)) t) := by
+                    have h := logisticMap_strict_dec_right ord2 hRPos htU hSum1
+                    change ord2.Pos (logisticMap (ψ.toFun (ι2.toFun windowPeriodThree.r)) (ψ.toFun u') -
+                      logisticMap (ψ.toFun (ι2.toFun windowPeriodThree.r)) t) at h
+                    have hEq : logisticMap (ψ.toFun (ι2.toFun windowPeriodThree.r)) (ψ.toFun u') =
+                        ψAll.toFun prev.v := by
+                      rw [← algHom_logisticMap, hFU']; rfl
+                    rwa [hEq] at h
+                  have hFtGtU :
+                      ord2.Pos (logisticMap (ψ.toFun (ι2.toFun windowPeriodThree.r)) t - ψAll.toFun prev.u) := by
+                    have h := logisticMap_strict_dec_right ord2 hRPos htV hSum2
+                    change ord2.Pos (logisticMap (ψ.toFun (ι2.toFun windowPeriodThree.r)) t -
+                      logisticMap (ψ.toFun (ι2.toFun windowPeriodThree.r)) (ψ.toFun v')) at h
+                    have hEq : logisticMap (ψ.toFun (ι2.toFun windowPeriodThree.r)) (ψ.toFun v') =
+                        ψAll.toFun prev.u := by
+                      rw [← algHom_logisticMap, hFV']; rfl
+                    rwa [hEq] at h
+                  exact prev.laws.interior ord2 ψAll hψAllPos
+                    (logisticMap (ψ.toFun (ι2.toFun windowPeriodThree.r)) t)
+                    hFtGtU hFtLtV m (Nat.le_of_succ_le_succ hk) } }
 
 /-- Construct an exact minimal period-`n` algebraic orbit of `f_r(x) = (1 + 2√2) x (1 - x)` inside
 a finite-dimensional Archimedean ordered extension of `ℚ`, for every `n ≥ 1`. -/
@@ -1313,10 +1338,10 @@ def windowPeriodicOrbit (n : Nat) (hn : 0 < n) : WindowPeriodicOrbit n :=
       have hrPos : w.ord.Pos w.r := windowPeriodThree_r_pos
       let p1 : AlgElem w.field.toFinAlgebra := 1 - w.r⁻¹
       { dim := w.dim, field := w.field, ord := w.ord
-        sqrt2 := w.sqrt2, sqrt2_sq := w.sqrt2_sq, sqrt2_pos := w.sqrt2_pos
+        sqrt2 := w.embedding.sqrt2, sqrt2_sq := w.embedding.sqrt2_sq, sqrt2_pos := w.embedding.sqrt2_pos
         point := p1
         periodic := by
-          dsimp only [p1]; rw [← w.r_eq]; unfold iterLogistic logisticMap
+          dsimp only [p1]; rw [← w.embedding.r_eq]; unfold iterLogistic logisticMap
           have hInv := ExplicitField.mul_inv_cancel w.r (w.ord.pos_ne_zero hrPos)
           calc w.r * (1 - w.r⁻¹) * (1 - (1 - w.r⁻¹))
               = (w.r * w.r⁻¹) * (1 - w.r⁻¹) := by ring1
@@ -1331,21 +1356,22 @@ def windowPeriodicOrbit (n : Nat) (hn : 0 < n) : WindowPeriodicOrbit n :=
         change ((0 * t + w.r * w.r) * t + (-(w.r * (w.r + 1)))) * t + (w.r + 1) = _; ring1
       have hScPos : ∀ {q : Rational}, (0 : Rational) < q →
           w.ord.Pos (AlgElem.scalar (A := w.field.toFinAlgebra) q) := fun {q} hq => by
-        rw [← algHom_scalar_qw w.inclQ2 q]; exact w.inclQ2_pos (pos_scalar_Q2 hq)
+        rw [← algHom_scalar_qw w.embedding.inclQ2 q]; exact w.embedding.inclQ2_pos (pos_scalar_Q2 hq)
       have hrPos : w.ord.Pos w.r := windowPeriodThree_r_pos
       have hrGt195 : w.ord.Pos (5 * w.r - 19) := by
-        have hS2 := w.inclQ2_pos sqrt2Q2_bounds.1
+        have hS2 := w.embedding.inclQ2_pos sqrt2Q2_bounds.1
         rw [← algHom_sub_qw, algHom_scalar_qw] at hS2
         have h5 : (5 : AlgElem w.field.toFinAlgebra) * AlgElem.scalar (7 / 5) = 7 := by
           rw [mul_scalar_div_nat (7 : Rational) 5, ← ofNat_eq_scalar 7]
-        have hEq : 5 * w.r - 19 = 10 * (w.sqrt2 - AlgElem.scalar (7 / 5)) := by
-          rw [w.r_eq]
-          calc 5 * (1 + 2 * w.sqrt2) - 19 = 10 * w.sqrt2 - 2 * 7 := by ring1
-            _ = 10 * w.sqrt2 - 2 * (5 * AlgElem.scalar (7 / 5)) := by rw [h5]
-            _ = 10 * (w.sqrt2 - AlgElem.scalar (7 / 5)) := by ring1
+        have hEq : 5 * w.r - 19 = 10 * (w.embedding.sqrt2 - AlgElem.scalar (7 / 5)) := by
+          calc 5 * w.r - 19 = 5 * (1 + 2 * w.embedding.sqrt2) - 19 :=
+                congrArg (fun x => 5 * x - 19) w.embedding.r_eq
+            _ = 10 * w.embedding.sqrt2 - 2 * 7 := by ring1
+            _ = 10 * w.embedding.sqrt2 - 2 * (5 * AlgElem.scalar (7 / 5)) := by rw [h5]
+            _ = 10 * (w.embedding.sqrt2 - AlgElem.scalar (7 / 5)) := by ring1
         rw [hEq]; exact w.ord.pos_mul (ord_pos_ofNat w.ord 10) hS2
       have hrGt3 : w.ord.Pos (w.r - 3) := by
-        apply pos_of_pos_mul_left_qw w.ord (ord_pos_ofNat w.ord 5)
+        apply w.ord.pos_of_pos_mul_left (ord_pos_ofNat w.ord 5)
         have hEq : 5 * (w.r - 3) = (5 * w.r - 19) + 4 := by ring1
         rw [hEq]; exact w.ord.pos_add hrGt195 (ord_pos_ofNat w.ord 4)
       have hg0 : w.ord.Pos (g.eval 0) := by
@@ -1353,7 +1379,7 @@ def windowPeriodicOrbit (n : Nat) (hn : 0 < n) : WindowPeriodicOrbit n :=
         rw [hEq]; exact w.ord.pos_add hrPos w.ord.pos_one
       have hgHalf : w.ord.Pos (-(g.eval (AlgElem.scalar (1 / 2)))) := by
         rw [hgEval]
-        apply pos_of_pos_mul_left_qw w.ord (ord_pos_ofNat w.ord 100)
+        apply w.ord.pos_of_pos_mul_left (ord_pos_ofNat w.ord 100)
         have h2H : (2 : AlgElem w.field.toFinAlgebra) * AlgElem.scalar (1 / 2) = 1 := by
           rw [mul_scalar_div_nat (1 : Rational) 2, AlgElem.scalar_one]
         have h4H : (4 : AlgElem w.field.toFinAlgebra) * (AlgElem.scalar (1 / 2)) ^ 2 = 1 := by
@@ -1382,10 +1408,10 @@ def windowPeriodicOrbit (n : Nat) (hn : 0 < n) : WindowPeriodicOrbit n :=
             g.eval 0 * (-(g.eval (AlgElem.scalar (1 / 2)))) := by ring1
         rw [hEq]; exact w.ord.pos_mul hg0 hgHalf
       let ext := adjoinOrderedRoot w.field w.ord g hgNz 0 (AlgElem.scalar (1 / 2)) hInt hSign
-      let s2' := ext.incl.toFun w.sqrt2
+      let s2' := ext.incl.toFun w.embedding.sqrt2
       let r' := 1 + 2 * s2'
       have hr'Eq : r' = ext.incl.toFun w.r := by
-        have h := congrArg ext.incl.toFun w.r_eq
+        have h := congrArg ext.incl.toFun w.embedding.r_eq
         rw [ext.incl.map_add, ext.incl.map_one, ext.incl.map_mul, algHom_ofNat_qw ext.incl 2] at h
         exact h.symm
       have hRootEq : r' * r' * ext.root ^ 2 - r' * (r' + 1) * ext.root + (r' + 1) = 0 := by
@@ -1400,8 +1426,8 @@ def windowPeriodicOrbit (n : Nat) (hn : 0 < n) : WindowPeriodicOrbit n :=
       { dim := ext.dim, field := ext.field, ord := ext.ord
         sqrt2 := s2'
         sqrt2_sq := by
-          dsimp only [s2']; rw [← ext.incl.map_mul, w.sqrt2_sq, algHom_ofNat_qw ext.incl 2]
-        sqrt2_pos := ext.incl_pos w.sqrt2_pos
+          dsimp only [s2']; rw [← ext.incl.map_mul, w.embedding.sqrt2_sq, algHom_ofNat_qw ext.incl 2]
+        sqrt2_pos := ext.incl_pos w.embedding.sqrt2_pos
         point := ext.root
         periodic := by
           have hId : iterLogistic r' 2 ext.root - ext.root =
@@ -1437,7 +1463,7 @@ def windowPeriodicOrbit (n : Nat) (hn : 0 < n) : WindowPeriodicOrbit n :=
             have h2H : (2 : AlgElem ext.field.toFinAlgebra) * AlgElem.scalar (1 / 2) = 1 := by
               rw [mul_scalar_div_nat (1 : Rational) 2, AlgElem.scalar_one]
             have hHalfPos : ext.ord.Pos (AlgElem.scalar (A := ext.field.toFinAlgebra) (1 / 2)) := by
-              apply pos_of_pos_mul_left_qw ext.ord (ord_pos_ofNat ext.ord 2)
+              apply ext.ord.pos_of_pos_mul_left (ord_pos_ofNat ext.ord 2)
               rw [h2H]; exact ext.ord.pos_one
             have hEq : iterLogistic r' 1 ext.root - ext.root =
                 ext.root * (r' * (AlgElem.scalar (1 / 2) - ext.root) + (r' - 2) * AlgElem.scalar (1 / 2)) := by
@@ -1457,39 +1483,41 @@ def windowPeriodicOrbit (n : Nat) (hn : 0 < n) : WindowPeriodicOrbit n :=
   | 3, _ =>
       let w := windowPeriodThree
       { dim := w.dim, field := w.field, ord := w.ord
-        sqrt2 := w.sqrt2, sqrt2_sq := w.sqrt2_sq, sqrt2_pos := w.sqrt2_pos
+        sqrt2 := w.embedding.sqrt2, sqrt2_sq := w.embedding.sqrt2_sq, sqrt2_pos := w.embedding.sqrt2_pos
         point := w.x0
         periodic := by
-          change logisticMap (1 + 2 * w.sqrt2) (logisticMap (1 + 2 * w.sqrt2) (logisticMap (1 + 2 * w.sqrt2) w.x0)) =
-            w.x0
-          rw [← w.r_eq, w.map01, w.map12, w.map20]
+          change logisticMap (1 + 2 * w.embedding.sqrt2)
+            (logisticMap (1 + 2 * w.embedding.sqrt2)
+              (logisticMap (1 + 2 * w.embedding.sqrt2) w.x0)) = w.x0
+          rw [← w.embedding.r_eq, w.laws.map01, w.laws.map12, w.laws.map20]
         minimal := fun k hk1 hk2 => by
           have h12 : k = 1 ∨ k = 2 := by omega0
           cases h12 with
           | inl h1 =>
               subst h1
-              change logisticMap (1 + 2 * w.sqrt2) w.x0 ≠ w.x0
-              rw [← w.r_eq, w.map01]
+              change logisticMap (1 + 2 * w.embedding.sqrt2) w.x0 ≠ w.x0
+              rw [← w.embedding.r_eq, w.laws.map01]
               intro hEq
-              have h0 : w.ord.Pos (w.x1 - w.x0) := w.lt01
+              have h0 : w.ord.Pos (w.x1 - w.x0) := w.bounds.lt01
               rw [hEq] at h0
               have hZ : w.x0 - w.x0 = 0 := by ring1
               rw [hZ] at h0; exact w.ord.not_pos_zero h0
           | inr h2 =>
               subst h2
-              change logisticMap (1 + 2 * w.sqrt2) (logisticMap (1 + 2 * w.sqrt2) w.x0) ≠ w.x0
-              rw [← w.r_eq, w.map01, w.map12]
+              change logisticMap (1 + 2 * w.embedding.sqrt2)
+                (logisticMap (1 + 2 * w.embedding.sqrt2) w.x0) ≠ w.x0
+              rw [← w.embedding.r_eq, w.laws.map01, w.laws.map12]
               intro hEq
-              have h0 : w.ord.Pos (w.x2 - w.x0) := w.ord.lt_trans w.lt01 w.lt12
+              have h0 : w.ord.Pos (w.x2 - w.x0) := w.ord.lt_trans w.bounds.lt01 w.bounds.lt12
               rw [hEq] at h0
               have hZ : w.x0 - w.x0 = 0 := by ring1
               rw [hZ] at h0; exact w.ord.not_pos_zero h0 }
   | m + 4, _ =>
       let st := buildPullbackB (m + 2)
-      have huGtX1 : st.ord.Pos (st.u - st.incl.toFun windowPeriodThree.x1) := st.x1_lt_u_of_two (by omega0)
-      have hvLtX2 : st.ord.Pos (st.incl.toFun windowPeriodThree.x2 - st.v) := st.v_lt_x2_of_pos (by omega0)
-      have huLtX2 : st.ord.Pos (st.incl.toFun windowPeriodThree.x2 - st.u) := st.ord.lt_trans st.u_lt_v hvLtX2
-      have hvGtX1 : st.ord.Pos (st.v - st.incl.toFun windowPeriodThree.x1) := st.ord.lt_trans huGtX1 st.u_lt_v
+      have huGtX1 : st.ord.Pos (st.u - st.incl.toFun windowPeriodThree.x1) := st.laws.x1_lt_u_of_two (by omega0)
+      have hvLtX2 : st.ord.Pos (st.incl.toFun windowPeriodThree.x2 - st.v) := st.laws.v_lt_x2_of_pos (by omega0)
+      have huLtX2 : st.ord.Pos (st.incl.toFun windowPeriodThree.x2 - st.u) := st.ord.lt_trans st.laws.u_lt_v hvLtX2
+      have hvGtX1 : st.ord.Pos (st.v - st.incl.toFun windowPeriodThree.x1) := st.ord.lt_trans huGtX1 st.laws.u_lt_v
       let pA := preimageOnA st.field st.ord st.incl st.incl_pos st.u huGtX1 huLtX2
       let ιA := pA.step.comp st.incl
       have hιAPos : ∀ {x}, windowPeriodThree.ord.Pos x → pA.ord'.Pos (ιA.toFun x) := fun hx =>
@@ -1521,7 +1549,7 @@ def windowPeriodicOrbit (n : Nat) (hn : 0 < n) : WindowPeriodicOrbit n :=
       have hbLtHalf : pB.ord'.Pos (AlgElem.scalar (1 / 2) - b) := pB.lt_half
       have haLtB : pB.ord'.Pos (b - a) := by
         have hImg : pB.ord'.Pos (logisticMap rAB b - logisticMap rAB a) := by
-          rw [hFB, hFA, algHom_sub_qw]; exact hStepABPos st.u_lt_v
+          rw [hFB, hFA, algHom_sub_qw]; exact hStepABPos st.laws.u_lt_v
         have h2H : AlgElem.scalar (A := pB.field.toFinAlgebra) (1 / 2) + AlgElem.scalar (1 / 2) = 1 := by
           rw [← AlgElem.scalar_add, ← AlgElem.scalar_one]; exact congrArg AlgElem.scalar (by decide +kernel)
         have hSumLt1 : pB.ord'.Pos (1 - (a + b)) := by
@@ -1532,12 +1560,12 @@ def windowPeriodicOrbit (n : Nat) (hn : 0 < n) : WindowPeriodicOrbit n :=
         have hFac : logisticMap rAB b - logisticMap rAB a = (b - a) * (rAB * (1 - (a + b))) := by
           unfold logisticMap; ring1
         rw [hFac] at hImg
-        exact pos_of_pos_mul_right pB.ord'
+        exact pB.ord'.pos_of_pos_mul_right
           (pB.ord'.pos_mul (map_r_pos (ord := pB.ord') (ι := ιAB) hιABPos) hSumLt1) hImg
       have hbGtX0 : pB.ord'.Pos (b - ιAB.toFun windowPeriodThree.x0) := pB.ord'.lt_trans haGtX0 haLtB
       have hHalfLtX2 : pB.ord'.Pos (ιAB.toFun windowPeriodThree.x2 - AlgElem.scalar (1 / 2)) := by
         have h1 := map_one_half_lt_x1 (ord := pB.ord') (ι := ιAB) hιABPos
-        have h2 := hιABPos windowPeriodThree.lt12; rw [← algHom_sub_qw] at h2
+        have h2 := hιABPos windowPeriodThree.bounds.lt12; rw [← algHom_sub_qw] at h2
         exact pB.ord'.lt_trans h1 h2
       have haLtX2 : pB.ord'.Pos (ιAB.toFun windowPeriodThree.x2 - a) := pB.ord'.lt_trans haLtHalf hHalfLtX2
       have hbLtX2 : pB.ord'.Pos (ιAB.toFun windowPeriodThree.x2 - b) := pB.ord'.lt_trans hbLtHalf hHalfLtX2
@@ -1558,7 +1586,7 @@ def windowPeriodicOrbit (n : Nat) (hn : 0 < n) : WindowPeriodicOrbit n :=
         exact (algHom_iterLogistic stepAB (st.incl.toFun windowPeriodThree.r) st.v (m + 3)).symm
       have hPSign : pB.ord'.Pos (-(P.eval a * P.eval b)) := by
         rw [hPEval a, hPEval b, hIterA, hIterB]
-        cases st.endpoints with
+        cases st.laws.endpoints with
         | inl h =>
             rw [h.1, h.2]
             change pB.ord'.Pos (-((ιAB.toFun windowPeriodThree.x2 - a) * (ιAB.toFun windowPeriodThree.x0 - b)))
@@ -1584,17 +1612,17 @@ def windowPeriodicOrbit (n : Nat) (hn : 0 < n) : WindowPeriodicOrbit n :=
         ext.incl_pos (hStepABPos hx)
       have hιAllPos : ∀ {x}, windowPeriodThree.ord.Pos x → ext.ord.Pos (ιAll.toFun x) := fun hx =>
         ext.incl_pos (hιABPos hx)
-      let s2F := ιAll.toFun windowPeriodThree.sqrt2
+      let s2F := ιAll.toFun windowPeriodThree.embedding.sqrt2
       let rF := 1 + 2 * s2F
       have hrFEq : rF = ext.incl.toFun rAB := by
-        have h := congrArg ιAll.toFun windowPeriodThree.r_eq
+        have h := congrArg ιAll.toFun windowPeriodThree.embedding.r_eq
         rw [ιAll.map_add, ιAll.map_one, ιAll.map_mul, algHom_ofNat_qw ιAll 2] at h
         exact h.symm
       { dim := ext.dim, field := ext.field, ord := ext.ord
         sqrt2 := s2F
         sqrt2_sq := by
-          dsimp only [s2F]; rw [← ιAll.map_mul, windowPeriodThree.sqrt2_sq, algHom_ofNat_qw ιAll 2]
-        sqrt2_pos := hιAllPos windowPeriodThree.sqrt2_pos
+          dsimp only [s2F]; rw [← ιAll.map_mul, windowPeriodThree.embedding.sqrt2_sq, algHom_ofNat_qw ιAll 2]
+        sqrt2_pos := hιAllPos windowPeriodThree.embedding.sqrt2_pos
         point := ext.root
         periodic := by
           have hR := ext.is_root
@@ -1668,7 +1696,7 @@ def windowPeriodicOrbit (n : Nat) (hn : 0 < n) : WindowPeriodicOrbit n :=
                 have hEq : logisticMap rF (ext.incl.toFun b) = ψAB.toFun st.v := by
                   rw [hrFEq, ← algHom_logisticMap, hFB]; rfl
                 rwa [hEq] at h
-              have hInt := (st.interior ext.ord ψAB hψABPos (logisticMap rF ext.root) hFpGtU hFpLtV j hjLe).1
+              have hInt := (st.laws.interior ext.ord ψAB hψABPos (logisticMap rF ext.root) hFpGtU hFpLtV j hjLe).1
               have hIterGtX1 : ext.ord.Pos (iterLogistic rF (j + 1) ext.root - ιAll.toFun windowPeriodThree.x1) := by
                 rw [iterLogistic_succ_right]
                 change ext.ord.Pos (iterLogistic (ext.incl.toFun rAB) j (logisticMap rF ext.root) -

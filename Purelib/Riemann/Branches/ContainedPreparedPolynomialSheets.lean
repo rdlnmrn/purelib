@@ -13,7 +13,6 @@ import Purelib.Data.Fin
 import Purelib.Riemann.Branches.PreparedPrimitiveSheets
 import Purelib.Riemann.Branches.PreparedSheetContinuation
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 public import Purelib.Riemann.Normalization.InverseModelEdgeTransition

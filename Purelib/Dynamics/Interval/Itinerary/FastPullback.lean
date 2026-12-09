@@ -1,12 +1,14 @@
 module
 
 public import Purelib.Dynamics.Interval.EndpointCover
-public import Purelib.RootIsolation.Real.Bank
+import Purelib.RootIsolation.Real.Bank
 import Purelib.Polynomial.Dense.Gaussian.Conjugation.NormPolynomial
 import Purelib.Polynomial.Dense.Rational.Composition
 import Purelib.Polynomial.Dense.Rational.Map.Gaussian
 import Purelib.Data.Rat.Fraction.Order.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.RootIsolation.Real.SlopeHorner
+import Purelib.Approximation.Gaussian.Provenance.Algebraic.RealComparisonOrder
 
 /-!
 # Fast 1D real-axis pullback chains for interval itinerary words

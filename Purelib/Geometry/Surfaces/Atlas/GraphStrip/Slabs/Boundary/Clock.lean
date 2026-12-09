@@ -1,5 +1,6 @@
 module
 
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation.Cell
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Boundary.Exterior
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Gaussian.Corners
@@ -185,7 +186,6 @@ private theorem parameter_clock (strip : GraphStrip) (proper : strip.box.Proper)
   rw [Boundary.parameter_eq, Corners.sideParameter_line, Corners.sideParameter_start,
     Corners.sideParameter_finish strip.box proper]
   ring1
-
 
 end ExteriorPiece
 

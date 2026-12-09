@@ -40,18 +40,19 @@ open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 
 private theorem bv_ringEval_add_zero {V : Type*} (R : RingEval V) (x : V) :
     R.eqv (R.add x (R.ofGaussian 0)) x :=
-  R.eqv_trans (R.add_comm x _) (R.zero_add x)
+  R.equivalence.eqv_trans (R.arithmetic.add_comm x _) (R.arithmetic.zero_add x)
 
 private theorem bv_ringEval_mul_zero {V : Type*} (R : RingEval V) (x : V) :
     R.eqv (R.mul x (R.ofGaussian 0)) (R.ofGaussian 0) := by
   let z := R.mul x (R.ofGaussian 0)
-  have h1 := R.left_distrib x (R.ofGaussian 0) (R.ofGaussian 0)
-  have h2 := R.mul_congr (R.eqv_refl x) (R.zero_add (R.ofGaussian 0))
-  have h3 : R.eqv (R.add z z) z := R.eqv_trans (R.eqv_symm h1) h2
-  have h4 := R.add_congr (R.eqv_refl (R.neg z)) h3
-  have h5 := R.eqv_trans (R.add_assoc (R.neg z) z z) h4
-  have h6 := R.eqv_trans (R.add_congr (R.neg_add_cancel z) (R.eqv_refl z)) (R.zero_add z)
-  exact R.eqv_trans (R.eqv_trans (R.eqv_symm h6) h5) (R.neg_add_cancel z)
+  have h1 := R.arithmetic.left_distrib x (R.ofGaussian 0) (R.ofGaussian 0)
+  have h2 := R.equivalence.mul_congr (R.equivalence.eqv_refl x) (R.arithmetic.zero_add (R.ofGaussian 0))
+  have h3 : R.eqv (R.add z z) z := R.equivalence.eqv_trans (R.equivalence.eqv_symm h1) h2
+  have h4 := R.equivalence.add_congr (R.equivalence.eqv_refl (R.neg z)) h3
+  have h5 := R.equivalence.eqv_trans (R.arithmetic.add_assoc (R.neg z) z z) h4
+  have h6 := R.equivalence.eqv_trans
+    (R.equivalence.add_congr (R.arithmetic.neg_add_cancel z) (R.equivalence.eqv_refl z)) (R.arithmetic.zero_add z)
+  exact R.equivalence.eqv_trans (R.equivalence.eqv_trans (R.equivalence.eqv_symm h6) h5) (R.arithmetic.neg_add_cancel z)
 
 /-- Constructive complex `BallValue` instance of `RadicalEvalDomain`, proved using
 `BallValue.decideZeroOrGap` and the Drazin lower bound `BallValue.normSqGe_of_mul_eqv_ofGaussian`. -/
@@ -75,18 +76,18 @@ def RadicalEvalDomain.ballValue : RadicalEvalDomain BallValue where
       have hb0 : BallValue.IsZero b := BallValue.zero_of_mul_zero_of_ne_zero haNz hMul
       have hTb0 : BallValue.ApproxEq (BallValue.mul t b) BallValue.zero :=
         BallValue.approxEq_trans
-          (BallValue.ringEval.mul_congr (BallValue.approxEq_refl t) hb0)
+          (BallValue.ringEval.equivalence.mul_congr (BallValue.approxEq_refl t) hb0)
           (bv_ringEval_mul_zero BallValue.ringEval t)
       have hSaOne : BallValue.ApproxEq (BallValue.mul a s) (BallValue.ofGaussian 1) := by
         have h1 : BallValue.ApproxEq (BallValue.add (BallValue.mul s a) (BallValue.mul t b))
             (BallValue.add (BallValue.mul s a) BallValue.zero) :=
-          BallValue.ringEval.add_congr (BallValue.approxEq_refl (BallValue.mul s a)) hTb0
+          BallValue.ringEval.equivalence.add_congr (BallValue.approxEq_refl (BallValue.mul s a)) hTb0
         have h2 : BallValue.ApproxEq (BallValue.add (BallValue.mul s a) BallValue.zero)
             (BallValue.mul s a) :=
           bv_ringEval_add_zero BallValue.ringEval (BallValue.mul s a)
         have h3 := BallValue.approxEq_trans (BallValue.approxEq_symm h2)
           (BallValue.approxEq_trans (BallValue.approxEq_symm h1) hBez)
-        exact BallValue.approxEq_trans (BallValue.ringEval.mul_comm a s) h3
+        exact BallValue.approxEq_trans (BallValue.ringEval.arithmetic.mul_comm a s) h3
       exact BallValue.normSqGe_of_mul_eqv_ofGaussian hSaOne hSBound hBoundPos
     match BallValue.decideZeroOrGap hGapPos hDich with
     | PSum.inl ha0 => exact PSum.inl ha0

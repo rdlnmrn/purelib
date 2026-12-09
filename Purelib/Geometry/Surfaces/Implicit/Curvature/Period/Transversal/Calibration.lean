@@ -185,7 +185,7 @@ public def evaluatedNormalQuarterDefect (grid : QuarterPeriod.Quadrature)
   let area := frameAreaScale gradient transversal first second
   let scale := area * normalScale gradient
   let gaussianScale := gaussian gradient ambient * scale * normal
-  let residual := scale * grid.read source - grid.read normal
+  let residual := scale * grid.readFast source - grid.readFast normal
   refine ⟨gaussianScale * residual, ?_⟩
   rw [frameQuarter_eq _ _ _ _ _ _ frame]
   have scaling : source = scale ^ 2 * normal := gram_eq_scaled_normal gradient transversal first second regular
@@ -195,6 +195,7 @@ public def evaluatedNormalQuarterDefect (grid : QuarterPeriod.Quadrature)
         area * (gaussian gradient ambient * normalScale gradient * (normal * grid.read normal)) = _
     conv => lhs; lhs; rhs; lhs; rw [scaling]
     dsimp only [gaussianScale, residual, scale]
+    rw [grid.readFast_eq source, grid.readFast_eq normal]
     ring1
   exact difference
 

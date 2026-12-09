@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.AngularFrameChordLiftOccurrence
-public import Purelib.Geometry.Rational.Plane.Turn.Differential.Chord.Bounds
+import Purelib.Geometry.Rational.Plane.Turn.Differential.Chord.Bounds
 -- The port estimate bounds the literal two endpoint kernels of the original occurrence readback.
 import Purelib.Data.Rat.Bounds.Abs
 -- Use the same indexed absolute-error fold as the original angular schedule.

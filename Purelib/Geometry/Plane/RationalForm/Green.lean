@@ -217,7 +217,7 @@ theorem polynomial_error_le
       ((source - modelCurl.eval (Point.environment ⟨x, y⟩)) +
         -(source - polynomial.eval (Point.environment ⟨x, y⟩))) ^ 2 by ring1).trans_le
       (pair.trans (paid.trans_eq (by ring1)))
-  have interior := Sparse.rectangleIntegral_sq_le box (Sparse.sub polynomial modelCurl)
+  have interior := Sparse.rectangleIntegral_sq_le_four box (Sparse.sub polynomial modelCurl)
     (2 * (curlError + quarterRadius curlScale stage)) (by
       intro x y xLower xUpper yLower yUpper
       rewrite [Sparse.eval_sub]

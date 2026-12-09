@@ -76,13 +76,19 @@ theorem pathWithWindows_stepCount {source target : Gaussian}
     (first.pathWithWindows last before between after).stepCount =
       before.path.stepCount + between.path.stepCount + after.path.stepCount + 6 := by
   unfold pathWithWindows
-  rewrite [Paths.Path.append_stepCount]
-  change before.path.stepCount + ((between.path.append
-    (.cons (last.joinSource between) (.cons last.toSegment (.cons (last.joinTarget after) after.path)))).stepCount +
-      1 + 1 + 1) = _
-  rewrite [Paths.Path.append_stepCount]
-  change before.path.stepCount + ((between.path.stepCount + (after.path.stepCount + 1 + 1 + 1)) + 1 + 1 + 1) = _
-  omega0
+  have outer := Paths.Path.append_stepCount before.path
+    (.cons (first.joinSource before) (.cons first.toSegment (.cons (first.joinTarget between)
+      (between.path.append (.cons (last.joinSource between)
+        (.cons last.toSegment (.cons (last.joinTarget after) after.path)))))))
+  have inner := Paths.Path.append_stepCount between.path
+    (.cons (last.joinSource between) (.cons last.toSegment (.cons (last.joinTarget after) after.path)))
+  exact outer.trans (by
+    change before.path.stepCount + ((between.path.append
+      (.cons (last.joinSource between) (.cons last.toSegment (.cons (last.joinTarget after) after.path)))).stepCount +
+        1 + 1 + 1) = _
+    rewrite [inner]
+    change before.path.stepCount + ((between.path.stepCount + (after.path.stepCount + 1 + 1 + 1)) + 1 + 1 + 1) = _
+    omega0)
 
 /-- The complete original two-window fold retains exactly the two window words in their supplied traversal order.
 
@@ -104,13 +110,20 @@ theorem pathWithWindows_word {source target : Gaussian}
     (after : afterSeparation.PreparedSubdivision afterWindows) :
     (first.pathWithWindows last before between after).word = first.toSegment.crossings ++ last.toSegment.crossings := by
   unfold pathWithWindows
-  rewrite [Paths.Path.word_append, before.path_word_nil]
-  change first.toSegment.crossings ++ (between.path.append
-    (.cons (last.joinSource between) (.cons last.toSegment (.cons (last.joinTarget after) after.path)))).word = _
-  rewrite [Paths.Path.word_append, between.path_word_nil]
-  change first.toSegment.crossings ++ (last.toSegment.crossings ++ after.path.word) = _
-  rewrite [after.path_word_nil]
-  exact congrArg (fun word => first.toSegment.crossings ++ word) (List.Append.append_nil last.toSegment.crossings)
+  have outer := Paths.Path.word_append before.path
+    (.cons (first.joinSource before) (.cons first.toSegment (.cons (first.joinTarget between)
+      (between.path.append (.cons (last.joinSource between)
+        (.cons last.toSegment (.cons (last.joinTarget after) after.path)))))))
+  have inner := Paths.Path.word_append between.path
+    (.cons (last.joinSource between) (.cons last.toSegment (.cons (last.joinTarget after) after.path)))
+  exact outer.trans (by
+    rewrite [before.path_word_nil]
+    change first.toSegment.crossings ++ (between.path.append
+      (.cons (last.joinSource between) (.cons last.toSegment (.cons (last.joinTarget after) after.path)))).word = _
+    rewrite [inner, between.path_word_nil]
+    change first.toSegment.crossings ++ (last.toSegment.crossings ++ after.path.word) = _
+    rewrite [after.path_word_nil]
+    exact congrArg (fun word => first.toSegment.crossings ++ word) (List.Append.append_nil last.toSegment.crossings))
 
 /-- The two-window fold preserves the original parent-axis refinement of all three actual complementary paths. -/
 theorem pathWithWindows_refinesAxis {source target : Gaussian}

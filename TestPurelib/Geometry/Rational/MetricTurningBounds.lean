@@ -1,5 +1,7 @@
 module
 
+import Purelib.Data.List.Flatten
+
 import Purelib.Approximation.Gaussian.Observation.Transcript
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence

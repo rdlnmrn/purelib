@@ -635,23 +635,34 @@ Point evaluation consumes the stored scale; it does not reconstruct a
 coefficient radius or squarefree certificate for each rational sample. -/
 
 set_option genInjectivity false in
+/-- Exact defining equations tying the cached scale, inner square and clearance bounds of `Data` to `curve`. -/
+structure DataLaws (coefficientScale : Rational) (box : Rational.Box)
+    (coordinateBound radicandBound : Rational) : Prop where
+  /-- The cached scale equals the original coefficient-derived reciprocal square scale. -/
+  coefficientScale_eq : coefficientScale = squareScale curve
+  /-- The cached square is exactly the original inner square. -/
+  box_eq : box = innerBox curve
+  /-- The cached coordinate bound is exactly the original collar coordinate floor. -/
+  coordinateBound_eq : coordinateBound = coordinateLower curve
+  /-- The cached radicand bound is exactly the original collar radicand floor. -/
+  radicandBound_eq : radicandBound = radicandLower curve
+
+set_option genInjectivity false in
 /-- Cached geometry and quantitative clearance for the original reciprocal exterior collar.
 
 Exact equations bind the stored scale, inner box and coordinate and radicand bounds to this curve; point queries reuse
 those stored values. -/
 structure Data where
-  /-- The cached curve-dependent reciprocal square scale. -/ coefficientScale : Rational
-  /-- The cached scale equals the original coefficient-derived reciprocal square scale. -/ coefficientScale_eq :
-    coefficientScale = squareScale curve
-  /-- The cached reciprocal inner square. -/ box : Rational.Box
-  /-- The cached square is exactly the original inner square. -/ box_eq : box =
-    innerBox curve
-  /-- The cached uniform coordinate squared-norm lower bound. -/ coordinateBound : Rational
-  /-- The cached coordinate bound is exactly the original collar coordinate floor. -/ coordinateBound_eq :
-    coordinateBound = coordinateLower curve
-  /-- The cached uniform reciprocal-radicand squared-norm lower bound. -/ radicandBound : Rational
-  /-- The cached radicand bound is exactly the original collar radicand floor. -/ radicandBound_eq : radicandBound =
-    radicandLower curve
+  /-- The cached curve-dependent reciprocal square scale. -/
+  coefficientScale : Rational
+  /-- The cached reciprocal inner square. -/
+  box : Rational.Box
+  /-- The cached uniform coordinate squared-norm lower bound. -/
+  coordinateBound : Rational
+  /-- The cached uniform reciprocal-radicand squared-norm lower bound. -/
+  radicandBound : Rational
+  /-- Exact defining equations binding the cached collar geometry and bounds to `curve`. -/
+  laws : DataLaws curve coefficientScale box coordinateBound radicandBound
 
 constructive_injectivity Data
 
@@ -661,15 +672,32 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar in
   let outerRadius := radius curve
   let coefficientScale := (2 * outerRadius ^ 2)⁻¹
   let coordinateBound := (1 / 4 : Rational) * coefficientScale
-  ⟨coefficientScale, rfl,
+  ⟨coefficientScale,
     symmetric (coefficientScale * outerRadius)
-      (innerRadius_positive curve).le, rfl,
-    coordinateBound, rfl, (Norm.Basic.normSq curve.polynomial.leadingCoeff / 4) *
-      coordinateBound, rfl⟩
+      (innerRadius_positive curve).le,
+    coordinateBound,
+    (Norm.Basic.normSq curve.polynomial.leadingCoeff / 4) * coordinateBound,
+    ⟨rfl, rfl, rfl, rfl⟩⟩
 
 namespace Data
 
 variable {curve}
+
+/-- The cached scale equals the original coefficient-derived reciprocal square scale. -/
+theorem coefficientScale_eq (data : Data curve) : data.coefficientScale = squareScale curve :=
+  data.laws.coefficientScale_eq
+
+/-- The cached square is exactly the original inner square. -/
+theorem box_eq (data : Data curve) : data.box = innerBox curve :=
+  data.laws.box_eq
+
+/-- The cached coordinate bound is exactly the original collar coordinate floor. -/
+theorem coordinateBound_eq (data : Data curve) : data.coordinateBound = coordinateLower curve :=
+  data.laws.coordinateBound_eq
+
+/-- The cached radicand bound is exactly the original collar radicand floor. -/
+theorem radicandBound_eq (data : Data curve) : data.radicandBound = radicandLower curve :=
+  data.laws.radicandBound_eq
 
 /-- Evaluate the collar deformation using the original cached coefficient scale. -/
 @[expose] def point (data : Data curve) (source :

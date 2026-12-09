@@ -6,7 +6,7 @@ public import Purelib.Curves.Plane.Cubic.Basic
 import Purelib.Geometry.Plane.Point.Basic
 import Init.Prelude
 import Mathlib.Algebra.GroupWithZero.Defs
-import Mathlib.Algebra.NeZero
+public import Mathlib.Algebra.NeZero
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
@@ -49,12 +49,7 @@ def curve [Nontrivial K] : Cubic.Basic.CubicCurve K where
   h := 0
   i := 0
   j := 1
-  d := 0
-  e := 3
-  f := 0
-  a := 0
-  b := 0
-  c := 0
+  lower := { d := 0, e := 3, f := 0, a := 0, b := 0, c := 0 }
   cubic_nonzero := Or.inl one_ne_zero
 
 /-- The displayed cubic equation is recovered exactly.

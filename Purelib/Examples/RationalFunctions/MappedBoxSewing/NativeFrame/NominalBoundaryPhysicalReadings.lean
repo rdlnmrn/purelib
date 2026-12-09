@@ -20,23 +20,19 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jac
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jacobian.Boundary.Core
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jacobian.Boundary.SurfaceReference
 
-import Purelib.Topology.Surface.Triangulation.Link.Path
 import Purelib.Topology.Surface.Triangulation.Boundary.Components
 import Purelib.Geometry.Rational.Polygon.Turning.Realization
 import Purelib.Topology.Surface.Triangulation.Boundary
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Holonomy
 public import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Angular
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 import Purelib.Geometry.Rational.Plane.Turn.Lifted.Sum
 import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
 import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Data.Vector.Dependent
 import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate
 import Purelib.Data.List.Path
 public import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
 import Purelib.Geometry.Surfaces.Triangulation.Face

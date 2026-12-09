@@ -38,14 +38,16 @@ def boxRepresentation :
   Observation := Box
   Possible box value := box.Contains value
   witness box := box.anchor
-  witness_possible box := box.contains_anchor
   Refines inner outer := inner.Refines outer
-  refines_refl := Rational.Box.refines_refl
-  refines_trans innerMiddle middleOuter := innerMiddle.trans middleOuter
-  possible_persists refines possible := refines.contains possible
   precisionSq box := box.diagonalSq
-  precisionSq_nonneg box := box.diagonalSq_nonneg
   boundary := .closed
+  laws := by
+    exact
+      { witness_possible := fun box => box.contains_anchor
+        refines_refl := Rational.Box.refines_refl
+        refines_trans := fun innerMiddle middleOuter => innerMiddle.trans middleOuter
+        possible_persists := fun refines possible => refines.contains possible
+        precisionSq_nonneg := fun box => box.diagonalSq_nonneg }
 end Purelib.Approximation.Gaussian.Representation.Box
 
 end

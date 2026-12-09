@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Data.CCL.Encoding.Parser.Semantics.Prefix
-public import Purelib.Data.CCL.Encoding.Parser.Inverse
+import Purelib.Data.CCL.Encoding.Parser.Inverse
 public import Purelib.Data.GaussianInt.Fraction.Basic
 public import Purelib.Geometry.Rational.Box.Neighborhood
 import Purelib.Geometry.Rational.Box.Refinement

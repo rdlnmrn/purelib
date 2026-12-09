@@ -223,11 +223,11 @@ structure StrictRatFibonacciCover (P : CoordinatePolynomial) where
   /-- Underlying disjoint Fibonacci cover. -/
   toFib : RatFibonacciCover P
   /-- Strict covering `A → B`. -/
-  strictAB : StrictRatCover P toFib.oAB toFib.regA toFib.regB
+  strictAB : StrictRatCover P toFib.edges.oAB toFib.regA toFib.regB
   /-- Strict covering `B → A`. -/
-  strictBA : StrictRatCover P toFib.oBA toFib.regB toFib.regA
+  strictBA : StrictRatCover P toFib.edges.oBA toFib.regB toFib.regA
   /-- Strict covering `B → B`. -/
-  strictBB : StrictRatCover P toFib.oBB toFib.regB toFib.regB
+  strictBB : StrictRatCover P toFib.edges.oBB toFib.regB toFib.regB
 
 constructive_injectivity StrictRatFibonacciCover
 
@@ -884,22 +884,22 @@ def stepBBox {P : CoordinatePolynomial} (fc : StrictRatFibonacciCover P) :
   let B := fc.toFib.regB
   let L := linearLipschitz P B
   have hLpos : 0 < L := lt_of_lt_of_le (by decide : (0 : Rational) < 1) (one_le_linearLipschitz P B)
-  let clearLo : Rational := match fc.toFib.oBB with
+  let clearLo : Rational := match fc.toFib.edges.oBB with
     | .inc => B.lower - P.eval B.lower
     | .dec => B.lower - P.eval B.upper
-  let clearHi : Rational := match fc.toFib.oBB with
+  let clearHi : Rational := match fc.toFib.edges.oBB with
     | .inc => P.eval B.upper - B.upper
     | .dec => P.eval B.lower - B.upper
   have hCLo : 0 < clearLo := by
     dsimp only [clearLo]
-    cases h : fc.toFib.oBB with
+    cases h : fc.toFib.edges.oBB with
     | inc =>
         have hc := fc.strictBB; rw [h] at hc; exact Arithmetic.sub_pos_direct hc.1
     | dec =>
         have hc := fc.strictBB; rw [h] at hc; exact Arithmetic.sub_pos_direct hc.1
   have hCHi : 0 < clearHi := by
     dsimp only [clearHi]
-    cases h : fc.toFib.oBB with
+    cases h : fc.toFib.edges.oBB with
     | inc =>
         have hc := fc.strictBB; rw [h] at hc; exact Arithmetic.sub_pos_direct hc.2
     | dec =>
@@ -910,10 +910,10 @@ def stepBBox {P : CoordinatePolynomial} (fc : StrictRatFibonacciCover P) :
   have h2Lpos : 0 < 2 * L := Arithmetic.mul_pos_direct (by decide) hLpos
   let eta := min (B.width / 4) (clr / (2 * L))
   have hEtaPos : 0 < eta := Basic.lt_min
-    (Field.div_pos_direct fc.toFib.widthB_pos h4pos) (Field.div_pos_direct hClrPos h2Lpos)
+    (Field.div_pos_direct fc.toFib.geometry.widthB_pos h4pos) (Field.div_pos_direct hClrPos h2Lpos)
   have h2Eta : eta + eta < B.width := by
     have h1 : eta ≤ B.width / 4 := Basic.min_le_left _ _
-    exact lt_of_le_of_lt (Arithmetic.add_le_add_direct h1 h1) (div_four_add_div_four_lt fc.toFib.widthB_pos)
+    exact lt_of_le_of_lt (Arithmetic.add_le_add_direct h1 h1) (div_four_add_div_four_lt fc.toFib.geometry.widthB_pos)
   let sub := shrinkInterval B eta hEtaPos h2Eta
   have hSubInt : InteriorSub B sub := shrinkInterval_interior B eta hEtaPos h2Eta
   have hLEtaLt : L * eta < clr := absDiff_lt_half_of_le_div hLpos hClrPos (Basic.min_le_right _ _)
@@ -935,7 +935,7 @@ def stepBBox {P : CoordinatePolynomial} (fc : StrictRatFibonacciCover P) :
     exact lt_of_le_of_lt hlip hLEtaLt
   have hP1 : ∀ x : Rational, (iterPoly P 1).eval x = P.eval x := fun x => by
     rw [eval_iterPoly]; rfl
-  have hCov : StrictRatCover (iterPoly P 1) fc.toFib.oBB sub B := by
+  have hCov : StrictRatCover (iterPoly P 1) fc.toFib.edges.oBB sub B := by
     have hLt : ∀ {y c0 : Rational}, absDiff y c0 < B.lower - c0 → y < B.lower := fun {y c0} h => by
       have h1 := lt_of_le_of_lt (sub_le_absDiff y c0) h
       have h2 := Arithmetic.add_lt_add_right_direct h1 c0
@@ -949,7 +949,7 @@ def stepBBox {P : CoordinatePolynomial} (fc : StrictRatFibonacciCover P) :
       have hl : c0 - y + (y + B.upper - c0) = B.upper := by ring1
       have hr : c0 - B.upper + (y + B.upper - c0) = y := by ring1
       rw [hl, hr] at h2; exact h2
-    cases h : fc.toFib.oBB with
+    cases h : fc.toFib.edges.oBB with
     | inc =>
         refine ⟨?_, ?_⟩
         · rw [hP1]
@@ -971,7 +971,7 @@ def stepBBox {P : CoordinatePolynomial} (fc : StrictRatFibonacciCover P) :
       interior := hSubInt
       bracket := B
       inBracket := hSubInt.refines
-      orient := fc.toFib.oBB
+      orient := fc.toFib.edges.oBB
       cover := hCov }
 
 /-- Length-2 `StrictBox` visiting `int(regA)` at time `1` (`B → A → B`). -/
@@ -980,20 +980,20 @@ def blockABox {P : CoordinatePolynomial} (fc : StrictRatFibonacciCover P) :
         b.bracket = fc.toFib.regB ∧
         ∀ x : Rational, b.sub.Contains x →
           fc.toFib.regA.lower < P.eval x ∧ P.eval x < fc.toFib.regA.upper } := by
-  let st := composeStrictStep P P fc.toFib.oBA fc.toFib.oAB
+  let st := composeStrictStep P P fc.toFib.edges.oBA fc.toFib.edges.oAB
     fc.toFib.regB fc.toFib.regA fc.toFib.regB
-    fc.toFib.widthB_pos fc.toFib.widthA_pos
+    fc.toFib.geometry.widthB_pos fc.toFib.geometry.widthA_pos
     fc.strictBA.toRatCover fc.strictAB
   have hP2 : ∀ x : Rational, (iterPoly P 2).eval x = P.eval (P.eval x) := fun x => by
     rw [eval_iterPoly]; rfl
-  have hCov : StrictRatCover (iterPoly P 2) (fc.toFib.oBA.mul fc.toFib.oAB) st.1 fc.toFib.regB :=
+  have hCov : StrictRatCover (iterPoly P 2) (fc.toFib.edges.oBA.mul fc.toFib.edges.oAB) st.1 fc.toFib.regB :=
     strictRatCover_of_comp hP2 st.2.2.2
   exact
     ⟨{ sub := st.1
        interior := st.2.1
        bracket := fc.toFib.regB
        inBracket := st.2.1.refines
-       orient := fc.toFib.oBA.mul fc.toFib.oAB
+       orient := fc.toFib.edges.oBA.mul fc.toFib.edges.oAB
        cover := hCov },
      rfl, st.2.2.1⟩
 
@@ -1003,20 +1003,20 @@ def blockBBox {P : CoordinatePolynomial} (fc : StrictRatFibonacciCover P) :
         b.bracket = fc.toFib.regB ∧
         ∀ x : Rational, b.sub.Contains x →
           fc.toFib.regB.lower < P.eval x ∧ P.eval x < fc.toFib.regB.upper } := by
-  let st := composeStrictStep P P fc.toFib.oBB fc.toFib.oBB
+  let st := composeStrictStep P P fc.toFib.edges.oBB fc.toFib.edges.oBB
     fc.toFib.regB fc.toFib.regB fc.toFib.regB
-    fc.toFib.widthB_pos fc.toFib.widthB_pos
+    fc.toFib.geometry.widthB_pos fc.toFib.geometry.widthB_pos
     fc.strictBB.toRatCover fc.strictBB
   have hP2 : ∀ x : Rational, (iterPoly P 2).eval x = P.eval (P.eval x) := fun x => by
     rw [eval_iterPoly]; rfl
-  have hCov : StrictRatCover (iterPoly P 2) (fc.toFib.oBB.mul fc.toFib.oBB) st.1 fc.toFib.regB :=
+  have hCov : StrictRatCover (iterPoly P 2) (fc.toFib.edges.oBB.mul fc.toFib.edges.oBB) st.1 fc.toFib.regB :=
     strictRatCover_of_comp hP2 st.2.2.2
   exact
     ⟨{ sub := st.1
        interior := st.2.1
        bracket := fc.toFib.regB
        inBracket := st.2.1.refines
-       orient := fc.toFib.oBB.mul fc.toFib.oBB
+       orient := fc.toFib.edges.oBB.mul fc.toFib.edges.oBB
        cover := hCov },
      rfl, st.2.2.1⟩
 
@@ -1355,6 +1355,27 @@ theorem chaosStream_visits {P : CoordinatePolynomial} (fc : StrictRatFibonacciCo
 /-! ### Rational cylinder-stream chaos theorem -/
 
 set_option genInjectivity false in
+/-- Single nested contracting rational cylinder stream inside `hull` with outer brackets halving
+from width `w0`. -/
+structure RatCylinderStream (hull : Interval.Bounds) (w0 : Rational) where
+  /-- Stream of nested rational intervals `I_k`. -/
+  stream : Nat → Interval.Bounds
+  /-- Tracked outer brackets `B_k ⊇ I_k` of width `w0 / 2 ^ k`. -/
+  bracket : Nat → Interval.Bounds
+  /-- Stream refines `hull`. -/
+  inHull : ∀ k, (stream k).Refines hull
+  /-- Stream refines its outer bracket. -/
+  inBracket : ∀ k, (stream k).Refines (bracket k)
+  /-- Stream nests at every step. -/
+  nested : ∀ k, (stream (k + 1)).Refines (stream k)
+  /-- Outer bracket nests at every step. -/
+  nestedBracket : ∀ k, (bracket (k + 1)).Refines (bracket k)
+  /-- Exact geometric width halving for `bracket`. -/
+  width : ∀ k, (bracket k).width = w0 / (2 : Rational) ^ k
+
+constructive_injectivity RatCylinderStream
+
+set_option genInjectivity false in
 /-- Computable pair of nested contracting rational cylinder streams exhibiting infinite
 alternation of rational proximity and uniform separation (no real completion required). -/
 structure RatChaosStream (P : CoordinatePolynomial) (hull : Interval.Bounds) (delta : Rational) where
@@ -1362,47 +1383,23 @@ structure RatChaosStream (P : CoordinatePolynomial) (hull : Interval.Bounds) (de
   deltaPos : 0 < delta
   /-- Initial width `w0 > 0`. -/
   w0 : Rational
-  /-- Stream of nested rational intervals `I_k` for the first trajectory. -/
-  streamX : Nat → Interval.Bounds
-  /-- Stream of nested rational intervals `J_k` for the second trajectory. -/
-  streamY : Nat → Interval.Bounds
-  /-- Tracked outer brackets `BX_k ⊇ I_k` of width `w0 / 2 ^ k`. -/
-  bracketX : Nat → Interval.Bounds
-  /-- Tracked outer brackets `BY_k ⊇ J_k` of width `w0 / 2 ^ k`. -/
-  bracketY : Nat → Interval.Bounds
-  /-- First stream refines `hull`. -/
-  inHullX : ∀ k, (streamX k).Refines hull
-  /-- Second stream refines `hull`. -/
-  inHullY : ∀ k, (streamY k).Refines hull
-  /-- First stream refines its outer bracket. -/
-  inBracketX : ∀ k, (streamX k).Refines (bracketX k)
-  /-- Second stream refines its outer bracket. -/
-  inBracketY : ∀ k, (streamY k).Refines (bracketY k)
-  /-- First stream nests at every step. -/
-  nestedX : ∀ k, (streamX (k + 1)).Refines (streamX k)
-  /-- Second stream nests at every step. -/
-  nestedY : ∀ k, (streamY (k + 1)).Refines (streamY k)
-  /-- First outer bracket nests at every step. -/
-  nestedBracketX : ∀ k, (bracketX (k + 1)).Refines (bracketX k)
-  /-- Second outer bracket nests at every step. -/
-  nestedBracketY : ∀ k, (bracketY (k + 1)).Refines (bracketY k)
-  /-- Exact geometric width halving for `bracketX`. -/
-  widthX : ∀ k, (bracketX k).width = w0 / (2 : Rational) ^ k
-  /-- Exact geometric width halving for `bracketY`. -/
-  widthY : ∀ k, (bracketY k).width = w0 / (2 : Rational) ^ k
+  /-- First nested contracting rational cylinder stream. -/
+  first : RatCylinderStream hull w0
+  /-- Second nested contracting rational cylinder stream. -/
+  second : RatCylinderStream hull w0
   /-- Proximity at `approachTime k` for every pair in stage `k + 1`. -/
   proximal : ∀ k (x y : Rational),
-    (streamX (k + 1)).Contains x → (streamY (k + 1)).Contains y →
+    (first.stream (k + 1)).Contains x → (second.stream (k + 1)).Contains y →
     absDiff ((iterPoly P (approachTime k)).eval x) ((iterPoly P (approachTime k)).eval y) ≤
       w0 / (2 : Rational) ^ (k + 1)
   /-- Uniform separation `≥ delta` at `divergeTime k` for every pair in stage `k + 1`. -/
   distal : ∀ k (x y : Rational),
-    (streamX (k + 1)).Contains x → (streamY (k + 1)).Contains y →
+    (first.stream (k + 1)).Contains x → (second.stream (k + 1)).Contains y →
     delta ≤ absDiff ((iterPoly P (divergeTime k)).eval x) ((iterPoly P (divergeTime k)).eval y)
   /-- Scheduled periodic-orbit avoidance for every period `p = k + 1 ≥ 1`: both streams jump
   by at least `delta` between `avoidTime k` and `avoidTime k + (k + 1)`. -/
   avoidJump : ∀ k (x y : Rational),
-    (streamX (k + 1)).Contains x → (streamY (k + 1)).Contains y →
+    (first.stream (k + 1)).Contains x → (second.stream (k + 1)).Contains y →
     delta ≤ absDiff ((iterPoly P (avoidTime k)).eval x)
       ((iterPoly P (avoidTime k + (k + 1))).eval x) ∧
     delta ≤ absDiff ((iterPoly P (avoidTime k)).eval y)
@@ -1418,22 +1415,26 @@ def rationalChaosStream {P : CoordinatePolynomial} (fc : StrictRatFibonacciCover
   let sy := chaosStream fc (fun _ => true)
   { deltaPos := fc.toFib.gapPos
     w0 := fc.toFib.regB.width
-    streamX := fun k => (sx k).sub
-    streamY := fun k => (sy k).sub
-    bracketX := fun k => (sx k).bracket
-    bracketY := fun k => (sy k).bracket
-    inHullX := fun k =>
-      ⟨fc.toFib.refB.1.trans (sx k).interior.1.le, (sx k).interior.2.2.le.trans fc.toFib.refB.2⟩
-    inHullY := fun k =>
-      ⟨fc.toFib.refB.1.trans (sy k).interior.1.le, (sy k).interior.2.2.le.trans fc.toFib.refB.2⟩
-    inBracketX := fun k => (sx k).inBracket
-    inBracketY := fun k => (sy k).inBracket
-    nestedX := fun k => (chaosStream_step_nested fc (fun _ => false) k).1.refines
-    nestedY := fun k => (chaosStream_step_nested fc (fun _ => true) k).1.refines
-    nestedBracketX := fun k => (chaosStream_step_nested fc (fun _ => false) k).2.1
-    nestedBracketY := fun k => (chaosStream_step_nested fc (fun _ => true) k).2.1
-    widthX := chaosStream_width fc (fun _ => false)
-    widthY := chaosStream_width fc (fun _ => true)
+    first :=
+      { stream := fun k => (sx k).sub
+        bracket := fun k => (sx k).bracket
+        inHull := fun k =>
+          ⟨fc.toFib.geometry.refB.1.trans (sx k).interior.1.le,
+           (sx k).interior.2.2.le.trans fc.toFib.geometry.refB.2⟩
+        inBracket := fun k => (sx k).inBracket
+        nested := fun k => (chaosStream_step_nested fc (fun _ => false) k).1.refines
+        nestedBracket := fun k => (chaosStream_step_nested fc (fun _ => false) k).2.1
+        width := chaosStream_width fc (fun _ => false) }
+    second :=
+      { stream := fun k => (sy k).sub
+        bracket := fun k => (sy k).bracket
+        inHull := fun k =>
+          ⟨fc.toFib.geometry.refB.1.trans (sy k).interior.1.le,
+           (sy k).interior.2.2.le.trans fc.toFib.geometry.refB.2⟩
+        inBracket := fun k => (sy k).inBracket
+        nested := fun k => (chaosStream_step_nested fc (fun _ => true) k).1.refines
+        nestedBracket := fun k => (chaosStream_step_nested fc (fun _ => true) k).2.1
+        width := chaosStream_width fc (fun _ => true) }
     proximal := fun k x y hx hy => by
       have vx := (chaosStream_visits fc (fun _ => false) k hx).1
       have vy := (chaosStream_visits fc (fun _ => true) k hy).1
@@ -1741,21 +1742,13 @@ private def refineAvoidedBracket {P : CoordinatePolynomial}
     (hLipT.trans (Arithmetic.mul_le_mul_of_nonneg_left_direct hRetBound hLtPos.le)) hBound
 
 set_option genInjectivity false in
-/-- Certified finite-horizon literal-rational Li–Yorke witness pair `(x, y)` in `hull ∩ ℚ`. -/
-structure FiniteHorizonLiYorke (P : CoordinatePolynomial) (hull : Interval.Bounds)
-    (delta eps : Rational) (M : Nat) (avoided : List (AvoidedPeriodicBracket P)) where
-  /-- First literal rational witness `x ∈ hull ∩ ℚ`. -/
-  x : Rational
-  /-- Second literal rational witness `y ∈ hull ∩ ℚ`. -/
-  y : Rational
+/-- Hull containment, interleaving, proximity, and separation laws for a finite-horizon Li–Yorke pair. -/
+structure FiniteHorizonLiYorkeLaws (P : CoordinatePolynomial) (hull : Interval.Bounds)
+    (delta eps : Rational) (M : Nat) (x y : Rational) (proxTime sepTime : Fin M → Nat) : Prop where
   /-- `x` lies in `hull`. -/
   xInHull : hull.Contains x
   /-- `y` lies in `hull`. -/
   yInHull : hull.Contains y
-  /-- Strictly increasing proximity times `n_0, …, n_{M-1}`. -/
-  proxTime : Fin M → Nat
-  /-- Strictly increasing separation times `m_0, …, m_{M-1}`. -/
-  sepTime : Fin M → Nat
   /-- Interleaving `n_r < m_r`. -/
   prox_lt_sep : ∀ r : Fin M, proxTime r < sepTime r
   /-- Interleaving `m_r < n_{r+1}`. -/
@@ -1767,24 +1760,46 @@ structure FiniteHorizonLiYorke (P : CoordinatePolynomial) (hull : Interval.Bound
   /-- `≥ delta` separation at every `m_r`. -/
   distal : ∀ r : Fin M,
     delta ≤ absDiff ((iterPoly P (sepTime r)).eval x) ((iterPoly P (sepTime r)).eval y)
+
+set_option genInjectivity false in
+/-- Computable periodic-bracket avoidance schedule and refinement certificates for a Li–Yorke pair. -/
+structure FiniteHorizonAvoidance (P : CoordinatePolynomial) (delta : Rational)
+    (avoided : List (AvoidedPeriodicBracket P)) (x y : Rational) where
   /-- Computable avoidance time for each avoided periodic bracket. -/
-  avoidTimeAt : (i : Nat) → (hi : i < avoided.length) → Nat
+  timeAt : (i : Nat) → (hi : i < avoided.length) → Nat
   /-- Computable refined sub-bracket for each avoided periodic bracket. -/
-  avoidRefined : (i : Nat) → (hi : i < avoided.length) →
+  refined : (i : Nat) → (hi : i < avoided.length) →
     RatPeriodicBracket P (avoided[i]'hi).period
-  /-- Each `avoidRefined i hi` refines `(avoided[i]'hi).orb.bracket`. -/
-  avoidRefined_refines : ∀ (i : Nat) (hi : i < avoided.length),
-    (avoidRefined i hi).bracket.Refines (avoided[i]'hi).orb.bracket
-  /-- Certified separation `≥ delta / 4` from every point `z` in `avoidRefined i hi`
-  at either `avoidTimeAt i hi` or `avoidTimeAt i hi + p`, for BOTH `x` and `y`. -/
+  /-- Each `refined i hi` refines `(avoided[i]'hi).orb.bracket`. -/
+  refined_refines : ∀ (i : Nat) (hi : i < avoided.length),
+    (refined i hi).bracket.Refines (avoided[i]'hi).orb.bracket
+  /-- Certified separation `≥ delta / 4` from every point `z` in `refined i hi`
+  at either `timeAt i hi` or `timeAt i hi + p`, for BOTH `x` and `y`. -/
   avoids : ∀ (i : Nat) (hi : i < avoided.length),
     let a := avoided[i]'hi
-    let t := avoidTimeAt i hi
-    ∀ z : Rational, (avoidRefined i hi).bracket.Contains z →
+    let t := timeAt i hi
+    ∀ z : Rational, (refined i hi).bracket.Contains z →
       (delta / 4 ≤ absDiff ((iterPoly P t).eval x) ((iterPoly P t).eval z) ∨
        delta / 4 ≤ absDiff ((iterPoly P (t + a.period)).eval x) ((iterPoly P (t + a.period)).eval z)) ∧
       (delta / 4 ≤ absDiff ((iterPoly P t).eval y) ((iterPoly P t).eval z) ∨
        delta / 4 ≤ absDiff ((iterPoly P (t + a.period)).eval y) ((iterPoly P (t + a.period)).eval z))
+
+set_option genInjectivity false in
+/-- Certified finite-horizon literal-rational Li–Yorke witness pair `(x, y)` in `hull ∩ ℚ`. -/
+structure FiniteHorizonLiYorke (P : CoordinatePolynomial) (hull : Interval.Bounds)
+    (delta eps : Rational) (M : Nat) (avoided : List (AvoidedPeriodicBracket P)) where
+  /-- First literal rational witness `x ∈ hull ∩ ℚ`. -/
+  x : Rational
+  /-- Second literal rational witness `y ∈ hull ∩ ℚ`. -/
+  y : Rational
+  /-- Strictly increasing proximity times `n_0, …, n_{M-1}`. -/
+  proxTime : Fin M → Nat
+  /-- Strictly increasing separation times `m_0, …, m_{M-1}`. -/
+  sepTime : Fin M → Nat
+  /-- Hull containment, interleaving, proximity, and separation laws. -/
+  laws : FiniteHorizonLiYorkeLaws P hull delta eps M x y proxTime sepTime
+  /-- Certified avoidance of every supplied periodic bracket. -/
+  avoidance : FiniteHorizonAvoidance P delta avoided x y
 
 constructive_injectivity FiniteHorizonLiYorke
 
@@ -1853,76 +1868,78 @@ private def finiteHorizonLiYorkeOfDepth {P : CoordinatePolynomial} (fc : StrictR
   have hySub : (chaosStream fc (fun _ => true) n).sub.Contains y :=
     intervalMidpoint_contains _
   have hxHull : fc.toFib.hull.Contains x :=
-    ⟨fc.toFib.refB.1.trans ((chaosStream fc (fun _ => false) n).interior.1.le.trans hxSub.1),
-     (hxSub.2.trans (chaosStream fc (fun _ => false) n).interior.2.2.le).trans fc.toFib.refB.2⟩
+    ⟨fc.toFib.geometry.refB.1.trans ((chaosStream fc (fun _ => false) n).interior.1.le.trans hxSub.1),
+     (hxSub.2.trans (chaosStream fc (fun _ => false) n).interior.2.2.le).trans fc.toFib.geometry.refB.2⟩
   have hyHull : fc.toFib.hull.Contains y :=
-    ⟨fc.toFib.refB.1.trans ((chaosStream fc (fun _ => true) n).interior.1.le.trans hySub.1),
-     (hySub.2.trans (chaosStream fc (fun _ => true) n).interior.2.2.le).trans fc.toFib.refB.2⟩
+    ⟨fc.toFib.geometry.refB.1.trans ((chaosStream fc (fun _ => true) n).interior.1.le.trans hySub.1),
+     (hySub.2.trans (chaosStream fc (fun _ => true) n).interior.2.2.le).trans fc.toFib.geometry.refB.2⟩
   exact
     { x := x
       y := y
-      xInHull := hxHull
-      yInHull := hyHull
       proxTime := fun r => approachTime (k0 + r.val)
       sepTime := fun r => divergeTime (k0 + r.val)
-      prox_lt_sep := fun r => approachTime_lt_divergeTime (k0 + r.val)
-      sep_lt_next_prox := fun r _ _ => by
-        have h := divergeTime_lt_next_approachTime (k0 + r)
-        have heq : k0 + r + 1 = k0 + (r + 1) := by omega0
-        rw [heq] at h; exact h
-      proximal := fun r => by
-        have hLe : k0 + r.val + 1 ≤ n := by have := r.isLt; omega0
-        have hrx := chaosStream_sub_nested fc (fun _ => false) hLe
-        have hry := chaosStream_sub_nested fc (fun _ => true) hLe
-        have vx := (chaosStream_visits fc (fun _ => false) (k0 + r.val)
-          ⟨hrx.1.trans hxSub.1, hxSub.2.trans hrx.2⟩).1
-        have vy := (chaosStream_visits fc (fun _ => true) (k0 + r.val)
-          ⟨hry.1.trans hySub.1, hySub.2.trans hry.2⟩).1
-        have hle := absDiff_le_width vx vy
-        rw [sharedApproachBox_width fc (k0 + r.val + 1)] at hle
-        exact lt_of_le_of_lt
-          (hle.trans (div_two_pow_antitone fc.toFib.widthB_pos.le (by omega0))) hk0Lt
-      distal := fun r => by
-        have hLe : k0 + r.val + 1 ≤ n := by have := r.isLt; omega0
-        have hrx := chaosStream_sub_nested fc (fun _ => false) hLe
-        have hry := chaosStream_sub_nested fc (fun _ => true) hLe
-        have vx := (chaosStream_visits fc (fun _ => false) (k0 + r.val)
-          ⟨hrx.1.trans hxSub.1, hxSub.2.trans hrx.2⟩).2.1
-        have vy := (chaosStream_visits fc (fun _ => true) (k0 + r.val)
-          ⟨hry.1.trans hySub.1, hySub.2.trans hry.2⟩).2.1
-        exact fc.toFib.disjoint vx vy
-      avoidTimeAt := fun i hi => avoidTime ((avoided[i]'hi).period - 1)
-      avoidRefined := fun i hi =>
-        (refineAvoidedBracket (avoided[i]'hi).orb (avoidTime ((avoided[i]'hi).period - 1))
-          fc.toFib.gap fc.toFib.gapPos).1
-      avoidRefined_refines := fun i hi =>
-        (refineAvoidedBracket (avoided[i]'hi).orb (avoidTime ((avoided[i]'hi).period - 1))
-          fc.toFib.gap fc.toFib.gapPos).2.1
-      avoids := fun i hi z hz => by
-        let a := avoided[i]'hi
-        have hpPos : 0 < a.period := a.orb.nPos
-        let k := a.period - 1
-        have hkSucc : k + 1 = a.period := Nat.sub_add_cancel hpPos
-        have hkLe : k + 1 ≤ n := by
-          have hm : a.period ≤ maxAvoidedPeriod avoided := le_maxAvoidedPeriod avoided i hi
-          omega0
-        let t := avoidTime k
-        let refPair := refineAvoidedBracket a.orb t fc.toFib.gap fc.toFib.gapPos
-        have hrx := chaosStream_sub_nested fc (fun _ => false) hkLe
-        have hry := chaosStream_sub_nested fc (fun _ => true) hkLe
-        have vx := (chaosStream_visits fc (fun _ => false) k
-          ⟨hrx.1.trans hxSub.1, hxSub.2.trans hrx.2⟩).2.2
-        have vy := (chaosStream_visits fc (fun _ => true) k
-          ⟨hry.1.trans hySub.1, hySub.2.trans hry.2⟩).2.2
-        rw [hkSucc] at vx vy
-        have hGapX : fc.toFib.gap ≤
-            absDiff ((iterPoly P t).eval x) ((iterPoly P (t + a.period)).eval x) :=
-          fc.toFib.disjoint vx.1 vx.2
-        have hGapY : fc.toFib.gap ≤
-            absDiff ((iterPoly P t).eval y) ((iterPoly P (t + a.period)).eval y) :=
-          fc.toFib.disjoint vy.1 vy.2
-        have hZ := refPair.2.2 z hz
-        exact ⟨avoid_or_quarter hGapX hZ, avoid_or_quarter hGapY hZ⟩ }
+      laws :=
+        { xInHull := hxHull
+          yInHull := hyHull
+          prox_lt_sep := fun r => approachTime_lt_divergeTime (k0 + r.val)
+          sep_lt_next_prox := fun r _ _ => by
+            have h := divergeTime_lt_next_approachTime (k0 + r)
+            have heq : k0 + r + 1 = k0 + (r + 1) := by omega0
+            rw [heq] at h; exact h
+          proximal := fun r => by
+            have hLe : k0 + r.val + 1 ≤ n := by have := r.isLt; omega0
+            have hrx := chaosStream_sub_nested fc (fun _ => false) hLe
+            have hry := chaosStream_sub_nested fc (fun _ => true) hLe
+            have vx := (chaosStream_visits fc (fun _ => false) (k0 + r.val)
+              ⟨hrx.1.trans hxSub.1, hxSub.2.trans hrx.2⟩).1
+            have vy := (chaosStream_visits fc (fun _ => true) (k0 + r.val)
+              ⟨hry.1.trans hySub.1, hySub.2.trans hry.2⟩).1
+            have hle := absDiff_le_width vx vy
+            rw [sharedApproachBox_width fc (k0 + r.val + 1)] at hle
+            exact lt_of_le_of_lt
+              (hle.trans (div_two_pow_antitone fc.toFib.geometry.widthB_pos.le (by omega0))) hk0Lt
+          distal := fun r => by
+            have hLe : k0 + r.val + 1 ≤ n := by have := r.isLt; omega0
+            have hrx := chaosStream_sub_nested fc (fun _ => false) hLe
+            have hry := chaosStream_sub_nested fc (fun _ => true) hLe
+            have vx := (chaosStream_visits fc (fun _ => false) (k0 + r.val)
+              ⟨hrx.1.trans hxSub.1, hxSub.2.trans hrx.2⟩).2.1
+            have vy := (chaosStream_visits fc (fun _ => true) (k0 + r.val)
+              ⟨hry.1.trans hySub.1, hySub.2.trans hry.2⟩).2.1
+            exact fc.toFib.disjoint vx vy }
+      avoidance :=
+        { timeAt := fun i hi => avoidTime ((avoided[i]'hi).period - 1)
+          refined := fun i hi =>
+            (refineAvoidedBracket (avoided[i]'hi).orb (avoidTime ((avoided[i]'hi).period - 1))
+              fc.toFib.gap fc.toFib.gapPos).1
+          refined_refines := fun i hi =>
+            (refineAvoidedBracket (avoided[i]'hi).orb (avoidTime ((avoided[i]'hi).period - 1))
+              fc.toFib.gap fc.toFib.gapPos).2.1
+          avoids := fun i hi z hz => by
+            let a := avoided[i]'hi
+            have hpPos : 0 < a.period := a.orb.nPos
+            let k := a.period - 1
+            have hkSucc : k + 1 = a.period := Nat.sub_add_cancel hpPos
+            have hkLe : k + 1 ≤ n := by
+              have hm : a.period ≤ maxAvoidedPeriod avoided := le_maxAvoidedPeriod avoided i hi
+              omega0
+            let t := avoidTime k
+            let refPair := refineAvoidedBracket a.orb t fc.toFib.gap fc.toFib.gapPos
+            have hrx := chaosStream_sub_nested fc (fun _ => false) hkLe
+            have hry := chaosStream_sub_nested fc (fun _ => true) hkLe
+            have vx := (chaosStream_visits fc (fun _ => false) k
+              ⟨hrx.1.trans hxSub.1, hxSub.2.trans hrx.2⟩).2.2
+            have vy := (chaosStream_visits fc (fun _ => true) k
+              ⟨hry.1.trans hySub.1, hySub.2.trans hry.2⟩).2.2
+            rw [hkSucc] at vx vy
+            have hGapX : fc.toFib.gap ≤
+                absDiff ((iterPoly P t).eval x) ((iterPoly P (t + a.period)).eval x) :=
+              fc.toFib.disjoint vx.1 vx.2
+            have hGapY : fc.toFib.gap ≤
+                absDiff ((iterPoly P t).eval y) ((iterPoly P (t + a.period)).eval y) :=
+              fc.toFib.disjoint vy.1 vy.2
+            have hZ := refPair.2.2 z hz
+            exact ⟨avoid_or_quarter hGapX hZ, avoid_or_quarter hGapY hZ⟩ } }
 
 /-- **Finite-Horizon Literal-`ℚ` Li–Yorke Theorem:**
 Given any `StrictRatFibonacciCover P`, tolerance `eps > 0`, alternation count `M : Nat`,

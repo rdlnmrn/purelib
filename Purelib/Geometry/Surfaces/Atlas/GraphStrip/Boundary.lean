@@ -1,18 +1,17 @@
 module
 
 public import Purelib.Data.Vector.Dependent
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip
 public import Purelib.Geometry.Plane.Point.RationalMap.Curve
 public import Purelib.Geometry.Plane.PolynomialForm.Pullback
 public import Purelib.Geometry.Plane.RationalForm.Curve
 public import Purelib.Geometry.Rational.Affine
 public import Purelib.Geometry.Rational.Box.Gaussian.Corners
-public import Purelib.Geometry.Rational.Box.Polynomial.Rational.Source.Curve
-public import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Segment
+public import Purelib.Geometry.Rational.Box.Polynomial.Rational.SideCoefficient
+import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Segment
 public import Purelib.Polynomial.Clearance.Pair.Basic
 public import Purelib.Polynomial.Clearance.Pair.Cover.Leaves
 public import Purelib.Polynomial.Clearance.Pair.Cover.Retained
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation
-public import Purelib.Integration.Program.Gaussian.Basic
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Segment
 public import Purelib.RationalFunctions.Curve.Turning
 public import Purelib.RationalFunctions.Multivariate.Basic
@@ -50,7 +49,6 @@ open Purelib.RationalFunctions.Multivariate (RationalFunction)
 open Purelib.RationalFunctions.Curve (RationalCurve)
 open Purelib.RationalFunctions.Curve.Canonical
 open Purelib.RationalFunctions.Curve.RationalCurve.Turning (Prepared)
-open Purelib.Integration.Program.Gaussian.Basic (RefinementProgram)
 open Purelib.Polynomial.Clearance
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.Polynomial.Dense.Rational.Pair.Path.Basic (PolynomialEdge)
@@ -334,28 +332,6 @@ public theorem tangent_ne_zero (saved : Side strip side) (regular : strip.Regula
     rw [neg_zero] at negative
     exact negative.ne (components.2.symm.trans (congrArg Canonical.im zero))
 
-/-- A signed source-box programme admits the true physical-side form on this original directed boundary curve. -/
-public theorem admits (saved : Side strip side) (regular : strip.Regular)
-    (expressions : RationalMap.Expressions strip.forward)
-    (forms composed pulled : VectorData (RationalFunction 2) 2)
-    (composedOriginal : RationalMap.ComposedForm strip.forward forms composed)
-    (pulledOriginal : pulled = RationalMap.pullbackForm expressions composed)
-    (formDefined : ∀ physical, strip.Contains physical →
-      ∀ component, (forms.get component).Defined (environment physical))
-    (programme : RefinementProgram)
-    (source : programme.Admits (Box.sideCoefficient strip.box pulled side)) :
-    programme.Admits (RationalForm.coefficient forms saved.curve saved.differential) := by
-  apply source.congr
-  intro time lower upper
-  let native := parameter strip side time
-  have nativeInside := parameter_mem strip side time lower upper
-  have inside := (GraphStrip.chart regular).image_mem native nativeInside
-  exact (Box.sideCoefficient_pullback strip.box side expressions forms composed pulled composedOriginal
-    pulledOriginal saved.curve saved.differential time native (velocity strip side)
-    (map_defined (side := side) regular time lower upper) (formDefined _ inside)
-    (parameter_eq strip side time) (velocity_eq strip side) (saved.eval regular time lower upper)
-    (saved.tangent regular expressions time lower upper)).symm
-
 /-- The native polynomial pullback coefficient reads the true physical form on this original side.
 
 The original polynomial identities are evaluated at the actual physical
@@ -414,26 +390,6 @@ public theorem polynomialCoefficient (saved : Side strip side) (regular : strip.
     ring1
   · rfl
 
-/-- Adopt an exact signed polynomial side program as the same original physical form program.
-
-The map identity allows the retained parent expression bank to belong
-to the same child chart without rebuilding its polynomial pullback.
--/
-public theorem admitsPolynomial (saved : Side strip side) (regular : strip.Regular)
-    {map : RationalMap} (mapOriginal : map = strip.forward) (unit : map.UnitDenominators)
-    (expressions : RationalMap.Expressions map)
-    (original : VectorData (Sparse Rational 2) 2) (forms pulled : VectorData (RationalFunction 2) 2)
-    (identity : ∀ direction, (RationalFunction.ofPolynomial (original direction)).Identity (forms.get direction))
-    (pullback : ∀ direction, pulled.get direction =
-      RationalFunction.ofPolynomial (PolynomialForm.Pullback.coefficients expressions original direction))
-    (formDefined : ∀ physical, strip.Contains physical →
-      ∀ direction, (forms.get direction).Defined (environment physical))
-    (program : RefinementProgram) (admitted : program.Admits (Box.sideCoefficient strip.box pulled side)) :
-    program.Admits (RationalForm.coefficient forms saved.curve saved.differential) := by
-  cases mapOriginal
-  exact admitted.congr
-    (saved.polynomialCoefficient regular unit expressions original forms pulled identity pullback formDefined)
-
 end Side
 
 /-- The saved four original directed sides of the same strip. -/
@@ -442,12 +398,6 @@ public abbrev Bank (strip : GraphStrip) := VectorData.DependentVector fun side :
 /-- Materialize all four original sides, retaining the same cut box and curve derivative data. -/
 @[expose] public def ofStrip (strip : GraphStrip) : Bank strip :=
   VectorData.DependentVector.ofFn (Side.ofStrip strip)
-
-/-- The checked geometry yields all physical directed sides at its original slab index. -/
-public def ofSlab {strip : GraphStrip} {cuts : List Rational} {depth : Nat}
-    (prepared : Slabs.Prepared strip cuts depth) (cell : prepared.slabs.Cell) :
-    Bank (prepared.slabs.stripAt cell) :=
-  ofStrip (prepared.slabs.stripAt cell)
 
 /-- The adjacent side in the original cyclic boundary order. -/
 public def next (side : Index) : Index := ⟨(side.val + 1) % 4, Nat.mod_lt _ (by decide)⟩

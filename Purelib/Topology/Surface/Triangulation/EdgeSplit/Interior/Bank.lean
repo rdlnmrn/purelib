@@ -165,6 +165,40 @@ public theorem split_euler (bank : Bank Point) (sample : Point) :
   | sample :: later => (start, sample) :: pointPairs sample finish later
 
 set_option genInjectivity false in
+/-- Distinctness, endpoint, ancestry and Euler preservation laws for `Refinement`. -/
+public structure RefinementLaws (bank : Bank Point) (samples : List Point) (target : Bank Point)
+    (pieces : List (Fin target.owner.internalEdges.length))
+    (old : (index : Fin bank.owner.internalEdges.length) → index ≠ bank.selected →
+      Fin target.owner.internalEdges.length)
+    (faceParent : Fin (target.otherFaces + 1) → Fin (bank.otherFaces + 1)) : Prop where
+  /-- All selected piece positions are distinct occurrences. -/
+  pieces_distinct : pieces.Nodup
+  /-- The actual ordered piece endpoint observations. -/
+  pieces_points :
+    pieces.map target.edgePoints =
+      pointPairs (bank.edgePoints bank.selected).1 (bank.edgePoints bank.selected).2 samples
+  /-- Distinct unchanged old slots remain distinct final occurrences. -/
+  old_injective :
+    ∀ first last firstDifferent lastDifferent, old first firstDifferent = old last lastDifferent → first = last
+  /-- Every unchanged old slot is separate from every resulting piece of the selected edge. -/
+  old_not_piece :
+    ∀ index different, old index different ∉ pieces
+  /-- Every retained old slot reads the same original ordered endpoint observations. -/
+  old_points :
+    ∀ index different, target.edgePoints (old index different) = bank.edgePoints index
+  /-- The two orientations of every resulting piece keep the two exact original face parents. -/
+  pieces_parent :
+    ∀ piece ∈ pieces, ∀ reversed,
+      faceParent (target.cellFace piece reversed) = bank.cellFace bank.selected reversed
+  /-- The two orientations of each retained unsplit edge keep their exact original face parents. -/
+  old_parent :
+    ∀ index different reversed,
+      faceParent (target.cellFace (old index different) reversed) = bank.cellFace index reversed
+  /-- Exact Euler preservation of the actual repeated split. -/
+  euler :
+    target.owner.eulerCharacteristic = bank.owner.eulerCharacteristic
+
+set_option genInjectivity false in
 /-- A repeated split retains the actual resulting incidence and both ordered and unchanged edge observations.
 
 The selected directed slot is replaced by one chronological row. Every
@@ -172,31 +206,72 @@ other original slot has a bounded target index. The finite incidence
 construction derives the Euler equality and exact vertex observations.
 -/
 public structure Refinement (bank : Bank Point) (samples : List Point) where
-  /-- The actual final triangulation and retained current slot. -/ target : Bank Point
-  /-- The resulting directed original edge pieces in chronological order. -/ pieces :
-    List (Fin target.owner.internalEdges.length)
-  /-- All selected piece positions are distinct occurrences. -/ pieces_distinct : pieces.Nodup
-  /-- The actual ordered piece endpoint observations. -/ pieces_points :
-    pieces.map target.edgePoints =
-      pointPairs (bank.edgePoints bank.selected).1 (bank.edgePoints bank.selected).2 samples
-  /-- The target occurrence of every unchanged original internal edge. -/ old :
-    (index : Fin bank.owner.internalEdges.length) → index ≠ bank.selected → Fin target.owner.internalEdges.length
-  /-- Distinct unchanged old slots remain distinct final occurrences. -/ old_injective :
-    ∀ first last firstDifferent lastDifferent, old first firstDifferent = old last lastDifferent → first = last
-  /-- Every unchanged old slot is separate from every resulting piece of the selected edge. -/ old_not_piece :
-    ∀ index different, old index different ∉ pieces
-  /-- Every retained old slot reads the same original ordered endpoint observations. -/ old_points :
-    ∀ index different, target.edgePoints (old index different) = bank.edgePoints index
-  /-- The original source face of every final retained face. -/ faceParent :
-    Fin (target.otherFaces + 1) → Fin (bank.otherFaces + 1)
-  /-- The two orientations of every resulting piece keep the two exact original face parents. -/ pieces_parent :
-    ∀ piece ∈ pieces, ∀ reversed,
-      faceParent (target.cellFace piece reversed) = bank.cellFace bank.selected reversed
-  /-- The two orientations of each retained unsplit edge keep their exact original face parents. -/ old_parent :
+  /-- The actual final triangulation and retained current slot. -/
+  target : Bank Point
+  /-- The resulting directed original edge pieces in chronological order. -/
+  pieces : List (Fin target.owner.internalEdges.length)
+  /-- The target occurrence of every unchanged original internal edge. -/
+  old : (index : Fin bank.owner.internalEdges.length) → index ≠ bank.selected → Fin target.owner.internalEdges.length
+  /-- The original source face of every final retained face. -/
+  faceParent : Fin (target.otherFaces + 1) → Fin (bank.otherFaces + 1)
+  /-- Distinctness, endpoint, ancestry and Euler preservation laws for the repeated split. -/
+  laws : RefinementLaws bank samples target pieces old faceParent
+
+namespace Refinement
+
+/-- All selected piece positions are distinct occurrences. -/
+public theorem pieces_distinct {bank : Bank Point} {samples : List Point}
+    (refinement : Refinement bank samples) : refinement.pieces.Nodup :=
+  refinement.laws.pieces_distinct
+
+/-- The actual ordered piece endpoint observations. -/
+public theorem pieces_points {bank : Bank Point} {samples : List Point}
+    (refinement : Refinement bank samples) :
+    refinement.pieces.map refinement.target.edgePoints =
+      pointPairs (bank.edgePoints bank.selected).1 (bank.edgePoints bank.selected).2 samples :=
+  refinement.laws.pieces_points
+
+/-- Distinct unchanged old slots remain distinct final occurrences. -/
+public theorem old_injective {bank : Bank Point} {samples : List Point}
+    (refinement : Refinement bank samples) :
+    ∀ first last firstDifferent lastDifferent,
+      refinement.old first firstDifferent = refinement.old last lastDifferent → first = last :=
+  refinement.laws.old_injective
+
+/-- Every unchanged old slot is separate from every resulting piece of the selected edge. -/
+public theorem old_not_piece {bank : Bank Point} {samples : List Point}
+    (refinement : Refinement bank samples) :
+    ∀ index different, refinement.old index different ∉ refinement.pieces :=
+  refinement.laws.old_not_piece
+
+/-- Every retained old slot reads the same original ordered endpoint observations. -/
+public theorem old_points {bank : Bank Point} {samples : List Point}
+    (refinement : Refinement bank samples) :
+    ∀ index different, refinement.target.edgePoints (refinement.old index different) = bank.edgePoints index :=
+  refinement.laws.old_points
+
+/-- The two orientations of every resulting piece keep the two exact original face parents. -/
+public theorem pieces_parent {bank : Bank Point} {samples : List Point}
+    (refinement : Refinement bank samples) :
+    ∀ piece ∈ refinement.pieces, ∀ reversed,
+      refinement.faceParent (refinement.target.cellFace piece reversed) = bank.cellFace bank.selected reversed :=
+  refinement.laws.pieces_parent
+
+/-- The two orientations of each retained unsplit edge keep their exact original face parents. -/
+public theorem old_parent {bank : Bank Point} {samples : List Point}
+    (refinement : Refinement bank samples) :
     ∀ index different reversed,
-      faceParent (target.cellFace (old index different) reversed) = bank.cellFace index reversed
-  /-- Exact Euler preservation of the actual repeated split. -/ euler :
-    target.owner.eulerCharacteristic = bank.owner.eulerCharacteristic
+      refinement.faceParent (refinement.target.cellFace (refinement.old index different) reversed) =
+        bank.cellFace index reversed :=
+  refinement.laws.old_parent
+
+/-- Exact Euler preservation of the actual repeated split. -/
+public theorem euler {bank : Bank Point} {samples : List Point}
+    (refinement : Refinement bank samples) :
+    refinement.target.owner.eulerCharacteristic = bank.owner.eulerCharacteristic :=
+  refinement.laws.euler
+
+end Refinement
 
 /-- Perform the actual forward edge subdivisions in the supplied order.
 
@@ -206,13 +281,14 @@ last half is the actual selected slot for the remaining recursion.
 -/
 public def refine (bank : Bank Point) : (samples : List Point) → Refinement bank samples
   | [] =>
-    ⟨bank, [bank.selected], .cons (fun _ impossible => nomatch impossible) .nil, rfl, fun index _ => index,
-      fun _ _ _ _ same => same,
-      fun _ different present => different (Data.List.Membership.mem_singleton.mp present),
-      fun _ _ => rfl, id,
-      fun _ member reversed => congrArg (fun slot => bank.cellFace slot reversed)
-        (Data.List.Membership.mem_singleton.mp member),
-      fun _ _ _ => rfl, rfl⟩
+    ⟨bank, [bank.selected], fun index _ => index, id,
+      ⟨.cons (fun _ impossible => nomatch impossible) .nil, rfl,
+        fun _ _ _ _ same => same,
+        fun _ different present => different (Data.List.Membership.mem_singleton.mp present),
+        fun _ _ => rfl,
+        fun _ member reversed => congrArg (fun slot => bank.cellFace slot reversed)
+          (Data.List.Membership.mem_singleton.mp member),
+        fun _ _ _ => rfl, rfl⟩⟩
   | sample :: later => by
     let next := bank.split sample
     let tail := next.refine later
@@ -222,8 +298,8 @@ public def refine (bank : Bank Point) : (samples : List Point) → Refinement ba
       tail.old (bank.oldIndex sample index different) (bank.oldIndex_ne_last sample index different)
     have halves := bank.split_half_points sample
     let parent := fun face => parentFace bank.checked bank.selected (tail.faceParent face)
-    refine ⟨tail.target, tail.old first firstDifferent :: tail.pieces, ?_, ?_, unchanged, ?_, ?_, ?_, parent,
-      ?_, ?_, tail.euler.trans (bank.split_euler sample)⟩
+    refine ⟨tail.target, tail.old first firstDifferent :: tail.pieces, unchanged, parent,
+      ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, tail.euler.trans (bank.split_euler sample)⟩⟩
     · exact .cons (fun slot member different => tail.old_not_piece first firstDifferent (different ▸ member))
         tail.pieces_distinct
     · change tail.target.edgePoints (tail.old first firstDifferent) :: tail.pieces.map tail.target.edgePoints = _
@@ -254,7 +330,6 @@ public def refine (bank : Bank Point) : (samples : List Point) → Refinement ba
       change parentFace bank.checked bank.selected (tail.faceParent _) = _
       rw [tail.old_parent]
       exact bank.split_old_parent sample index different reversed
-
 
 end Bank
 end Purelib.Topology.Surface.Triangulation.EdgeSplit.Interior

@@ -3,7 +3,7 @@ module
 public import Purelib.Polynomial.Elimination.Separated.Sylvester
 public import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Coefficients
 public import Purelib.Polynomial.Dense.Gaussian.Components.Selection
-public import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Adjugate
+import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Adjugate
 import Purelib.LinearAlgebra.PolynomialMatrix.Inverse.Scaled.Evaluation
 import Purelib.Data.Gaussian.Cast
 meta import Purelib.Elab.ConstructiveInjectivity

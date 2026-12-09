@@ -1828,6 +1828,16 @@ theorem one_ne_zero : (1 : Canonical) ≠ 0 := by
   exact Field.zero_ne_one realOneZero.symm
 
 end Purelib.Data.Gaussian.BoundaryCanonical
+
+namespace Purelib.Data.Gaussian.Basic
+
+/-- The Gaussian rational `2` differs from zero. -/
+theorem two_ne_zero : (2 : Canonical) ≠ 0 := by
+  intro twoZero
+  have realTwoZero := congrArg Canonical.re twoZero
+  exact (by decide +kernel : (2 : Rat.Fraction.Rational) ≠ 0) realTwoZero
+
+end Purelib.Data.Gaussian.Basic
 end
 
 section

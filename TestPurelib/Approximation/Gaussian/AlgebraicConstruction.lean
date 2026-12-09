@@ -80,7 +80,8 @@ private meta def retainedInputs {channel : CoherentNamed} {origin : Algebraic.Or
     Option (Canonical × Canonical) :=
   match cache with
   | .arithmetic _ _ _ result => some (result.first.source.sample 6, result.second.source.sample 7)
-  | .quadraticSum _ _ _ _ _ _ result => some (result.first.source.sample 6, result.second.source.sample 7)
+  | .quadraticSum _ _ _ _ _ _ result =>
+      some (result.first.residual.source.sample 6, result.second.residual.source.sample 7)
   | _ => none
 
 /-- Read a retained rational child through its actual direct unary cache constructor. -/

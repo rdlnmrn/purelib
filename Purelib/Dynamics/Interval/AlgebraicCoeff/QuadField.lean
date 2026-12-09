@@ -7,7 +7,7 @@ public import Purelib.Data.Rat.Fraction
 public import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Dense.Rational.Basic
 public import Purelib.Dynamics.Interval.RationalMap.Iterate
-public import Purelib.Dynamics.Interval.RationalMap.IVT
+import Purelib.Dynamics.Interval.RationalMap.IVT
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Law.Arithmetic
@@ -33,6 +33,7 @@ import Purelib.RootIsolation.Real.TotalBank
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Dynamics.Interval.PolyIVT
 
 /-!
 # Real quadratic fields `ℚ(√d)` and polynomials over `ℚ(√d)`

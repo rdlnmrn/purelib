@@ -96,6 +96,7 @@ open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.PairedSourceRequests (C
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonRibbonFamily (CommonRibbonRequest)
 open Purelib.Riemann.Integration.PreparedDyadicRefinements (AllParentsProper)
 open Purelib.Riemann.Integration.PreparedRefinementMovement (movementMass_recast)
+open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 variable {genus : Nat} {curve : HyperellipticCurve genus} {differential other :
   Differential genus}
   {collar : Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar.Data curve} {cap :
@@ -123,31 +124,83 @@ theorem proper_member {parents : List (PreparedSubdivisionModelCore.CenteredEdge
     · exact ih proper.2 member
 
 set_option genInjectivity false in
+/-- One differential's controlled request, primitive polynomial readback, and cached endpoint increment. -/
+structure ControlledSide {diff : Differential genus} (edgeParent : CenteredEdge curve diff)
+    (allowance : Coordinate) (minStage : Nat) (expectedPrimitive : CoefficientPolynomial) where
+  /-- The controlled differential request on this retained chart parent. -/
+  sourceRequest : SourceRequest edgeParent allowance minStage
+  /-- The request uses exactly the acquired primitive polynomial. -/
+  primitive_eq : sourceRequest.localRequest.request.model.primitive.value = expectedPrimitive
+  /-- The cached endpoint increment of this differential request. -/
+  increment : Gaussian
+  /-- The increment cache equals the actual retained local request increment. -/
+  increment_eq : increment = LocalRequest.increment sourceRequest.localRequest
+
+set_option genInjectivity false in
 /-- Both original controlled differential requests on one retained chart parent.
 
 The exact acquired primitive polynomials are reused and both endpoint increments are cached with readback equalities. -/
 structure ControlledEntry (i : Fin original.plans.length) where
-  /-- The first controlled differential request on the actual retained original chart parent. -/ first :
-    PairedParentRequest.Request.SourceRequest (PairedParentCharts.ChartParent original i).parent original.allowance
-    minimum
-  /-- The second controlled differential request on that same parent recast to the original second differential. -/
-    second : PairedParentRequest.Request.SourceRequest (PreparedEdgeRecasting.recastCenteredEdge other
-    (PairedParentCharts.ChartParent original i).parent) original.allowance minimum
-  /-- The first request uses exactly the primitive polynomial of the original acquired source sample. -/ first_eq :
-    first.localRequest.request.model.primitive.value = (evaluated.entries.get i).samples.source.primitive.value
-  /-- The second request uses exactly the primitive polynomial of the original acquired recast source sample. -/
-    second_eq : second.localRequest.request.model.primitive.value = (evaluated.entries.get
-    i).samples.otherSource.primitive.value
-  /-- The cached endpoint increment of the original first differential request. -/ firstIncrement :
-    InverseRootPolynomial.Gaussian
-  /-- The first increment cache equals the actual retained local request increment. -/ firstIncrement_eq :
-    firstIncrement = (LocalRequest.increment first.localRequest)
-  /-- The cached endpoint increment of the original second differential request. -/ secondIncrement :
-    InverseRootPolynomial.Gaussian
-  /-- The second increment cache equals the actual retained local request increment. -/ secondIncrement_eq :
-    secondIncrement = (LocalRequest.increment second.localRequest)
+  /-- The first controlled differential request, primitive readback, and cached endpoint increment. -/
+  firstSide : ControlledSide (ChartParent original i).parent original.allowance minimum
+    (evaluated.entries.get i).samples.source.primitive.value
+  /-- The second controlled differential request, primitive readback, and cached endpoint increment. -/
+  secondSide : ControlledSide (recastCenteredEdge other (ChartParent original i).parent)
+    original.allowance minimum (evaluated.entries.get i).samples.otherSource.primitive.value
 
 constructive_injectivity ControlledEntry
+
+namespace ControlledEntry
+
+/-- The first controlled differential request on the actual retained original chart parent. -/
+abbrev first {evaluated : Evaluation request} {i : Fin original.plans.length}
+    (entry : ControlledEntry evaluated i) :
+    SourceRequest (ChartParent original i).parent original.allowance minimum :=
+  entry.firstSide.sourceRequest
+
+/-- The second controlled differential request on that same parent recast to the original second differential. -/
+abbrev second {evaluated : Evaluation request} {i : Fin original.plans.length}
+    (entry : ControlledEntry evaluated i) :
+    SourceRequest (recastCenteredEdge other (ChartParent original i).parent) original.allowance minimum :=
+  entry.secondSide.sourceRequest
+
+/-- The first request uses exactly the primitive polynomial of the original acquired source sample. -/
+theorem first_eq {evaluated : Evaluation request} {i : Fin original.plans.length}
+    (entry : ControlledEntry evaluated i) :
+    entry.first.localRequest.request.model.primitive.value =
+      (evaluated.entries.get i).samples.source.primitive.value :=
+  entry.firstSide.primitive_eq
+
+/-- The second request uses exactly the primitive polynomial of the original acquired recast source sample. -/
+theorem second_eq {evaluated : Evaluation request} {i : Fin original.plans.length}
+    (entry : ControlledEntry evaluated i) :
+    entry.second.localRequest.request.model.primitive.value =
+      (evaluated.entries.get i).samples.otherSource.primitive.value :=
+  entry.secondSide.primitive_eq
+
+/-- The cached endpoint increment of the original first differential request. -/
+abbrev firstIncrement {evaluated : Evaluation request} {i : Fin original.plans.length}
+    (entry : ControlledEntry evaluated i) : Gaussian :=
+  entry.firstSide.increment
+
+/-- The first increment cache equals the actual retained local request increment. -/
+theorem firstIncrement_eq {evaluated : Evaluation request} {i : Fin original.plans.length}
+    (entry : ControlledEntry evaluated i) :
+    entry.firstIncrement = LocalRequest.increment entry.first.localRequest :=
+  entry.firstSide.increment_eq
+
+/-- The cached endpoint increment of the original second differential request. -/
+abbrev secondIncrement {evaluated : Evaluation request} {i : Fin original.plans.length}
+    (entry : ControlledEntry evaluated i) : Gaussian :=
+  entry.secondSide.increment
+
+/-- The second increment cache equals the actual retained local request increment. -/
+theorem secondIncrement_eq {evaluated : Evaluation request} {i : Fin original.plans.length}
+    (entry : ControlledEntry evaluated i) :
+    entry.secondIncrement = LocalRequest.increment entry.second.localRequest :=
+  entry.secondSide.increment_eq
+
+end ControlledEntry
 
 /-- Reuse both acquired original primitive samples to build their controlled requests and cache the two exact endpoint
 increments. -/
@@ -165,10 +218,10 @@ increments. -/
   have secondLater := ((Data.Nat.Order.le_max_right _ _).trans (Data.Nat.Order.le_max_right _ _)).trans after
   let first := plan.source.sourceRequest proper (evaluated.entries.get i).samples.source firstLater
   let second := plan.otherSource.sourceRequest proper (evaluated.entries.get i).samples.otherSource secondLater
-  exact ⟨first, second,
-    plan.source.sourceRequest_primitive proper _ firstLater,
-    plan.otherSource.sourceRequest_primitive proper _ secondLater,
-    (LocalRequest.increment first.localRequest), rfl, (LocalRequest.increment second.localRequest), rfl⟩
+  exact ⟨⟨first, plan.source.sourceRequest_primitive proper _ firstLater,
+      LocalRequest.increment first.localRequest, rfl⟩,
+    ⟨second, plan.otherSource.sourceRequest_primitive proper _ secondLater,
+      LocalRequest.increment second.localRequest, rfl⟩⟩
 
 /-- The dependent complete controlled request bank on the original chart parent indices. -/
 @[expose] def ControlledEntries := Data.Vector.DependentVector

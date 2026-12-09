@@ -82,7 +82,7 @@ open Jacobian.Boundary.PhysicalSources
 /-- Retain both unchanged original radial row outputs and the two genuinely new shifted radial whole outputs. -/
 @[expose] public def outputs : VectorData CoherentNamed 4 :=
   .cons (Normalized.Output.rowOutputs zeroRow) (.cons (Normalized.Output.rowOutputs oneRow)
-    (.cons (Programme.Cells.observed 0).folds.1 (.cons (Programme.Cells.observed 1).folds.1 .nil)))
+    (.cons (Programme.Cells.observed 0).summary.folds.1 (.cons (Programme.Cells.observed 1).summary.folds.1 .nil)))
 
 /-- The exact complete comparison family retains each original physical observation and its same radial output. -/
 @[expose] public def Comparison (side : Fin 4) := NamedEquivalent

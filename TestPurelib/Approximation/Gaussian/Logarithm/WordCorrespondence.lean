@@ -38,7 +38,7 @@ private def source : BranchAt curve :=
   BranchAt.ofChart 0 (Chart.Anchor.Unit.exactOneAnchor.castExact curve_point.symm)
 
 /-- The actual source point is nonzero. -/
-private theorem nonzero : curve.point source.1 ≠ 0 := by
+private theorem nonzero : curve.point source.time ≠ 0 := by
   change curve.point 0 ≠ 0
   rw [curve_point]
   decide
@@ -109,11 +109,11 @@ theorem continued_winding
     {first : BranchAt curve} {vertices : List (BranchAt curve)}
     (initialPath : Data.List.Path Step Included first vertices)
     (step : Step initialPath.terminal initialPath.terminal) (included : Included initialPath.terminal)
-    (excluded : curve.point initialPath.terminal.1 ≠ 0)
+    (excluded : curve.point initialPath.terminal.time ≠ 0)
     (same : pathSource step = Word.primitive (.nil initialPath.terminal excluded : Word differential _ []))
     (potential period : CoherentNamed) {start stop : Rational} (preparation : Turning.Prepared curve start stop)
     (comparison : Path.Winding.Comparison preparation.edge (1 : Rational))
-    (first_eq : initialPath.terminal.1 = start) (last_eq : initialPath.terminal.1 = stop)
+    (first_eq : initialPath.terminal.time = start) (last_eq : initialPath.terminal.time = stop)
     (differential_eq : preparation.differential = differential)
     (lift : Lifted (1 : Rational)) (lift_eq : lift.direction = comparison.traversal.initial.direction)
     (finished : SourceReading.Finished BranchAt.output pathSource observed initialPath potential period lift.winding) :

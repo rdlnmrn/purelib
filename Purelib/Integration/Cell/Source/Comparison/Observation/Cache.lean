@@ -1,4 +1,5 @@
 module
+import Purelib.Data.List.Append
 
 public import Purelib.Integration.Cell.Source.Comparison.Observation
 import Purelib.Data.List.Flatten

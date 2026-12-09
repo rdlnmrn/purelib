@@ -46,29 +46,44 @@ namespace Model
 /-- The exact nonnegative uniform allowance scale of the same-mesh signed observation comparison. -/
 abbrev evenNegativeBudget : { value : Fraction.Rational // 0 ≤ value } := ⟨272, by decide +kernel⟩
 
+section
+
+attribute [local irreducible]
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.normalize
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.natDegree
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.div
+  operations Stage.ofReadings
+
+set_option genInjectivity false in
 /-- A retained source model, actual signed bank comparisons and original target stage, with its whole constructor law.
 
-This existing Sigma view preserves both original model owners and the
-actual coefficient comparisons. The target stage uses the same retained
-edge cache; its supplied bank is the projection of those saved comparisons.
+This nominal record preserves both original model owners and the actual
+coefficient comparisons. The target stage uses the same retained edge cache;
+its supplied bank is the projection of those saved comparisons.
 -/
-abbrev EvenNegative (differential reference : OddPowerDifferential curve.polynomial)
+structure EvenNegative (differential reference : OddPowerDifferential curve.polynomial)
     (cap : ReciprocalInnerInverse.Data curve collar) (base : Canonical)
     (unitBound : Norm.Basic.normSq base ≤ 1)
     (collarBound : Norm.Basic.normSq base ≤ ReciprocalExteriorCollar.innerRadius curve ^ 2)
     (actual : { value : RationalCurve // value = circle base }) (left right : Endpoint)
-    (referenceBudget : { value : Fraction.Rational // 0 ≤ value }) :=
-  (source : CertifiedProgram.CachedModel
+    (referenceBudget : { value : Fraction.Rational // 0 ≤ value }) where
+  /-- The retained cached source model on the reference differential. -/
+  source : CertifiedProgram.CachedModel
     (operations (differential := reference) (cap := cap) (base := base) (unitBound := unitBound)
-      (collarBound := collarBound) (actual := actual) left right referenceBudget)) ×
-  (bank : Readings.EvenNegative differential reference cap base unitBound collarBound actual
-    source.model.1 left right (quarterRadius 1 source.model.1) source.model.2.1) ×
-    { target : Model differential cap base unitBound collarBound actual left right evenNegativeBudget
-        source.model.1 (fun _ => -1) //
-      target = Stage.ofReadings (Readings.EvenNegative.readings bank)
-        (some ⟨evenNegativeBudget.val * quarterRadius 1 source.model.1,
-          Arithmetic.mul_nonneg_direct evenNegativeBudget.property
-            (quarterRadius_nonneg (by decide) source.model.1)⟩) source.model.2.2.1 }
+      (collarBound := collarBound) (actual := actual) left right referenceBudget)
+  /-- The retained negative-sheet reading bank paired with its source comparisons. -/
+  bank : Readings.EvenNegative differential reference cap base unitBound collarBound actual
+    source.model.1 left right (quarterRadius 1 source.model.1) source.model.2.stored
+  /-- The constructed negative-sheet target stage over the projected negative readings. -/
+  target : Model differential cap base unitBound collarBound actual left right evenNegativeBudget
+    source.model.1 (fun _ => -1)
+  /-- The target stage equals `Stage.ofReadings` applied to the projected negative readings and source edge cache. -/
+  target_eq : target = Stage.ofReadings (Readings.EvenNegative.readings bank)
+    (some ⟨evenNegativeBudget.val * quarterRadius 1 source.model.1,
+      Arithmetic.mul_nonneg_direct evenNegativeBudget.property
+        (quarterRadius_nonneg (by decide) source.model.1)⟩) source.model.2.cachedEdges
+
+end
 
 namespace EvenNegative
 
@@ -79,19 +94,19 @@ def operations : CertifiedProgram.ModelOperations
     (EvenNegative differential reference cap base unitBound collarBound actual left right referenceBudget) where
   sample retained :=
     (Circle.operations left right evenNegativeBudget (fun _ => -1)).sample
-      ⟨retained.1.model.1, retained.2.2.val⟩
+      ⟨retained.source.model.1, retained.target⟩
   allowance retained :=
     (Circle.operations left right evenNegativeBudget (fun _ => -1)).allowance
-      ⟨retained.1.model.1, retained.2.2.val⟩
+      ⟨retained.source.model.1, retained.target⟩
 
 /-- The signed operation reads the identical original target path's retained integral sample. -/
 theorem sample_path
     (retained : EvenNegative differential reference cap base unitBound collarBound actual left right referenceBudget) :
     (operations (differential := differential) (reference := reference)).sample retained =
-      retained.2.2.val.2.2.val.integralSample := by
+      retained.target.path.integralSample := by
   unfold operations
   exact Circle.operations_sample left right evenNegativeBudget
-    ⟨retained.1.model.1, retained.2.2.val⟩
+    ⟨retained.source.model.1, retained.target⟩
 
 /-- Construct and retain one actual negative stage from the supplied whole source model cache.
 
@@ -110,13 +125,13 @@ def build (nonzero : base ≠ 0)
     EvenNegative differential reference cap base unitBound collarBound actual left right referenceBudget :=
   let bank := Readings.evenNegative differential reference cap pairs referencePairs sameNumerator oppositeScale
     base nonzero unitBound collarBound actual parity source.model.1 left right
-    (quarterRadius 1 source.model.1) (quarterRadius_pos (by decide) source.model.1) source.model.2.1
+    (quarterRadius 1 source.model.1) (quarterRadius_pos (by decide) source.model.1) source.model.2.stored
   let readings := Readings.EvenNegative.readings bank
   let target := Stage.ofReadings readings
     (some ⟨evenNegativeBudget.val * quarterRadius 1 source.model.1,
       Arithmetic.mul_nonneg_direct evenNegativeBudget.property
-        (quarterRadius_nonneg (by decide) source.model.1)⟩) source.model.2.2.1
-  ⟨source, bank, ⟨target, rfl⟩⟩
+        (quarterRadius_nonneg (by decide) source.model.1)⟩) source.model.2.cachedEdges
+  ⟨source, bank, target, rfl⟩
 
 /-- The signed model retains the complete supplied source model cache without reconstruction. -/
 theorem build_source (nonzero : base ≠ 0)
@@ -127,36 +142,36 @@ theorem build_source (nonzero : base ≠ 0)
     (source : CertifiedProgram.CachedModel
       (Circle.operations (differential := reference) (cap := cap) (base := base) (unitBound := unitBound)
         (collarBound := collarBound) (actual := actual) left right referenceBudget)) :
-    (build nonzero pairs referencePairs sameNumerator oppositeScale parity source).1 = source := (rfl)
+    (build nonzero pairs referencePairs sameNumerator oppositeScale parity source).source = source := (rfl)
 
 /-- The actual target path allowance is bounded at the source model's unchanged dyadic index. -/
 theorem allowance_le
     (retained : EvenNegative differential reference cap base unitBound collarBound actual left right referenceBudget) :
-    operations.allowance retained ≤ evenNegativeBudget.val * quarterRadius 1 retained.1.model.1 := by
+    operations.allowance retained ≤ evenNegativeBudget.val * quarterRadius 1 retained.source.model.1 := by
   exact (Circle.operations_allowance left right evenNegativeBudget
-    ⟨retained.1.model.1, retained.2.2.val⟩).trans_le
-    (model_allowance_le left right evenNegativeBudget retained.1.model.1 retained.2.2.val)
+    ⟨retained.source.model.1, retained.target⟩).trans_le
+    (model_allowance_le left right evenNegativeBudget retained.source.model.1 retained.target)
 
 /-- The actual saved target and source samples obey the finite same-mesh signed observation comparison. -/
 theorem distance_le
     (retained : EvenNegative differential reference cap base unitBound collarBound actual left right referenceBudget) :
-    Norm.Basic.normSq (operations.sample retained - retained.1.sample) ≤
-      272 * quarterRadius 1 retained.1.model.1 := by
+    Norm.Basic.normSq (operations.sample retained - retained.source.sample) ≤
+      272 * quarterRadius 1 retained.source.model.1 := by
   let sourceAllowance : { value : Fraction.Rational // 0 ≤ value } :=
-    ⟨referenceBudget.val * quarterRadius 1 retained.1.model.1,
+    ⟨referenceBudget.val * quarterRadius 1 retained.source.model.1,
       Arithmetic.mul_nonneg_direct referenceBudget.property
-        (quarterRadius_nonneg (by decide) retained.1.model.1)⟩
-  have first := retained.1.sample_eq.trans
-    (operations_sample left right referenceBudget retained.1.model)
-  have source := first.trans (Stage.sample retained.1.model.2)
+        (quarterRadius_nonneg (by decide) retained.source.model.1)⟩
+  have first := retained.source.sample_eq.trans
+    (operations_sample left right referenceBudget retained.source.model)
+  have source := first.trans (Stage.sample retained.source.model.2)
   have target := congrArg (fun value : Model differential cap base unitBound collarBound actual
-      left right evenNegativeBudget retained.1.model.1 (fun _ => -1) => value.1)
-    retained.2.2.property
-  change retained.2.2.val.1 = Readings.EvenNegative.readings retained.2.1 at target
+      left right evenNegativeBudget retained.source.model.1 (fun _ => -1) => value.stored)
+    retained.target_eq
+  change retained.target.stored = Readings.EvenNegative.readings retained.bank at target
   have observed := sample_path retained
-  rewrite [observed, source, Stage.sample retained.2.2.val, target]
-  exact Readings.EvenNegative.integralSample_distance_le retained.2.1 (some sourceAllowance)
-    (quarterRadius_pos (by decide) retained.1.model.1)
+  rewrite [observed, source, Stage.sample retained.target, target]
+  exact Readings.EvenNegative.integralSample_distance_le retained.bank (some sourceAllowance)
+    (quarterRadius_pos (by decide) retained.source.model.1)
 
 end EvenNegative
 

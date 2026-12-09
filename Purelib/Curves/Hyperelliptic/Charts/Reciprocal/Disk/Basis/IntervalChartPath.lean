@@ -9,7 +9,6 @@ import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.ArcSamples
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartSources
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartTree
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonCover
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonPrimitiveSamples
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.IntervalChartRequest
@@ -190,21 +189,20 @@ theorem source_path (evaluated : Plan.Evaluation plan sample bank stage)
       evaluated coefficients).pairs.map Prod.fst = DyadicPrimitivePaths.dyadicIncrements
       ((BasisCommonInterval.primitiveSample interval regular polynomials originals bank).pullbackValue coefficients)
       depth interval.edge.left.parameter interval.edge.right.parameter := by
-  cases request with
-  | mk positive first last tree firstSources firstEq lastSources lastEq treeSources treeEq numerical numericalEq =>
-      subst firstSources
-      subst lastSources
-      subst treeSources
-      exact Plans.onInterval_path interval positive bank originals coefficients tree le_rfl le_rfl interval.ordered
-        plan.treeSources evaluated.readings evaluated.treeSources evaluated.first evaluated.last
-
-          (firstValue
-          evaluated coefficients)
-          (lastValue
-          evaluated coefficients)
-        (EndpointSources.onInterval_value evaluated.firstSources originals coefficients)
-        (EndpointSources.onInterval_value evaluated.lastSources originals coefficients)
-        (evaluated.firstSources.evaluated.accurate coefficients) (evaluated.lastSources.evaluated.accurate coefficients)
+  rcases request with ⟨first, last, tree, firstSources, lastSources, treeSources, numerical, laws⟩
+  rcases laws with ⟨positive, firstEq, lastEq, treeEq, numericalEq⟩
+  subst firstSources
+  subst lastSources
+  subst treeSources
+  exact Plans.onInterval_path interval positive bank originals coefficients tree le_rfl le_rfl interval.ordered
+    plan.treeSources evaluated.readings evaluated.treeSources evaluated.first evaluated.last
+      (firstValue
+      evaluated coefficients)
+      (lastValue
+      evaluated coefficients)
+    (EndpointSources.onInterval_value evaluated.firstSources originals coefficients)
+    (EndpointSources.onInterval_value evaluated.lastSources originals coefficients)
+    (evaluated.firstSources.evaluated.accurate coefficients) (evaluated.lastSources.evaluated.accurate coefficients)
 
 open
   Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.IntervalChartPath.BasisIntervalChartRequest.Plan.Evaluation

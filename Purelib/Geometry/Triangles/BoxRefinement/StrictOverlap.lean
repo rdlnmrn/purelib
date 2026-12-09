@@ -1,4 +1,5 @@
 module
+import Purelib.Data.Rat.Fraction.Order.Field
 
 public import Purelib.Geometry.Triangles.InteriorPoint
 public import Purelib.Geometry.Triangles.Containment.Decision
@@ -53,18 +54,18 @@ member and the supplied interior point.
 def interpolate {point a b c : Point Rational} (weights : LiesOnTriangle.Weights point a b c)
     (interior : InteriorPoint a b c) (time : Rational) (positive : 0 < time)
     (upper : time ≤ 1) : InteriorPoint a b c where
-  firstWeight := (1 - time) * weights.firstWeight + time * interior.firstWeight
-  secondWeight := (1 - time) * weights.secondWeight + time * interior.secondWeight
-  thirdWeight := (1 - time) * weights.thirdWeight + time * interior.thirdWeight
-  firstPositive := Arithmetic.add_pos_of_nonneg_of_pos_direct
-    (Arithmetic.mul_nonneg_direct (Arithmetic.sub_nonneg_direct upper) weights.firstNonnegative)
-    (Arithmetic.mul_pos_direct positive interior.firstPositive)
-  secondPositive := Arithmetic.add_pos_of_nonneg_of_pos_direct
-    (Arithmetic.mul_nonneg_direct (Arithmetic.sub_nonneg_direct upper) weights.secondNonnegative)
-    (Arithmetic.mul_pos_direct positive interior.secondPositive)
-  thirdPositive := Arithmetic.add_pos_of_nonneg_of_pos_direct
-    (Arithmetic.mul_nonneg_direct (Arithmetic.sub_nonneg_direct upper) weights.thirdNonnegative)
-    (Arithmetic.mul_pos_direct positive interior.thirdPositive)
+  firstEntry := ⟨(1 - time) * weights.firstWeight + time * interior.firstWeight,
+    Arithmetic.add_pos_of_nonneg_of_pos_direct
+      (Arithmetic.mul_nonneg_direct (Arithmetic.sub_nonneg_direct upper) weights.firstNonnegative)
+      (Arithmetic.mul_pos_direct positive interior.firstPositive)⟩
+  secondEntry := ⟨(1 - time) * weights.secondWeight + time * interior.secondWeight,
+    Arithmetic.add_pos_of_nonneg_of_pos_direct
+      (Arithmetic.mul_nonneg_direct (Arithmetic.sub_nonneg_direct upper) weights.secondNonnegative)
+      (Arithmetic.mul_pos_direct positive interior.secondPositive)⟩
+  thirdEntry := ⟨(1 - time) * weights.thirdWeight + time * interior.thirdWeight,
+    Arithmetic.add_pos_of_nonneg_of_pos_direct
+      (Arithmetic.mul_nonneg_direct (Arithmetic.sub_nonneg_direct upper) weights.thirdNonnegative)
+      (Arithmetic.mul_pos_direct positive interior.thirdPositive)⟩
   normalized := by
     calc
       _ = (1 - time) * (weights.firstWeight + weights.secondWeight + weights.thirdWeight) +

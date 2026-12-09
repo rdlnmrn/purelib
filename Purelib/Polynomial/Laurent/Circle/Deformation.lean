@@ -307,6 +307,26 @@ public def normalizedMargin {path : Path} (uniform : Uniform path)
 end Uniform
 
 set_option genInjectivity false in
+/-- Exact construction equalities for one cached parameter-symbol deformation evaluation. -/
+public structure EvaluationLaws {path : Path} (uniform : Uniform path) (parameter : Rational)
+    (inside : Parameter parameter)
+    (normalized : Normalization.Normalized (path.symbol parameter))
+    (paths : Boundary.Substitutions normalized.polynomial)
+    (margin : Certificate normalized.polynomial)
+    (clearance : Boundary.Clearance paths)
+    (result : Circle.Comparison normalized paths clearance) : Prop where
+  /-- The cache comes from the original typed preparation procedure on this same symbol. -/
+  preparation_eq : (path.symbol parameter).prepare = .normalized normalized
+  /-- The paths are the original complete-boundary substitution result. -/
+  paths_eq : paths = Boundary.Substitutions.prepare normalized.polynomial
+  /-- The payment uses the same original uniform certificate and normalized cache. -/
+  margin_eq : margin = uniform.normalizedMargin parameter inside normalized
+  /-- The original clearance constructor reads these same stored parents. -/
+  clearance_eq : clearance = margin.onBoundary paths
+  /-- The comparison is the original automatic builder on the same retained parents. -/
+  result_eq : result = Circle.Comparison.prepare normalized paths clearance
+
+set_option genInjectivity false in
 /-- One original parameter symbol with its actual cached normalization and independent circle comparison.
 
 The whole-boundary margin excludes the zero preparation obstruction. The
@@ -318,28 +338,56 @@ public structure Evaluation {path : Path} (uniform : Uniform path) (parameter : 
     (inside : Parameter parameter) where
   /-- The original symbol's once-computed minimal polynomialization. -/
   normalized : Normalization.Normalized (path.symbol parameter)
-  /-- The cache comes from the original typed preparation procedure on this same symbol. -/
-  preparation_eq : (path.symbol parameter).prepare = .normalized normalized
   /-- The actual original numerator chart substitutions, materialized once. -/
   paths : Boundary.Substitutions normalized.polynomial
-  /-- The paths are the original complete-boundary substitution result. -/
-  paths_eq : paths = Boundary.Substitutions.prepare normalized.polynomial
   /-- The original common-symbol margin transported to the same cached normalized polynomial. -/
   margin : Certificate normalized.polynomial
-  /-- The payment uses the same original uniform certificate and normalized cache. -/
-  margin_eq : margin = uniform.normalizedMargin parameter inside normalized
   /-- The original complete chart clearances from the same retained paths and margin. -/
   clearance : Boundary.Clearance paths
-  /-- The original clearance constructor reads these same stored parents. -/
-  clearance_eq : clearance = margin.onBoundary paths
   /-- The independently computed original Laurent winding and complete polynomial root inventory. -/
   result : Circle.Comparison normalized paths clearance
-  /-- The comparison is the original automatic builder on the same retained parents. -/
-  result_eq : result = Circle.Comparison.prepare normalized paths clearance
+  /-- Exact construction equalities for the cached parameter-symbol evaluation stages. -/
+  laws : EvaluationLaws uniform parameter inside normalized paths margin clearance result
 
 constructive_injectivity Evaluation
 
 namespace Evaluation
+
+/-- The cache comes from the original typed preparation procedure on this same symbol. -/
+public theorem preparation_eq {path : Path} {uniform : Uniform path}
+    {parameter : Rational} {inside : Parameter parameter}
+    (evaluation : Evaluation uniform parameter inside) :
+    (path.symbol parameter).prepare = .normalized evaluation.normalized :=
+  evaluation.laws.preparation_eq
+
+/-- The paths are the original complete-boundary substitution result. -/
+public theorem paths_eq {path : Path} {uniform : Uniform path}
+    {parameter : Rational} {inside : Parameter parameter}
+    (evaluation : Evaluation uniform parameter inside) :
+    evaluation.paths = Boundary.Substitutions.prepare evaluation.normalized.polynomial :=
+  evaluation.laws.paths_eq
+
+/-- The payment uses the same original uniform certificate and normalized cache. -/
+public theorem margin_eq {path : Path} {uniform : Uniform path}
+    {parameter : Rational} {inside : Parameter parameter}
+    (evaluation : Evaluation uniform parameter inside) :
+    evaluation.margin = uniform.normalizedMargin parameter inside evaluation.normalized :=
+  evaluation.laws.margin_eq
+
+/-- The original clearance constructor reads these same stored parents. -/
+public theorem clearance_eq {path : Path} {uniform : Uniform path}
+    {parameter : Rational} {inside : Parameter parameter}
+    (evaluation : Evaluation uniform parameter inside) :
+    evaluation.clearance = evaluation.margin.onBoundary evaluation.paths :=
+  evaluation.laws.clearance_eq
+
+/-- The comparison is the original automatic builder on the same retained parents. -/
+public theorem result_eq {path : Path} {uniform : Uniform path}
+    {parameter : Rational} {inside : Parameter parameter}
+    (evaluation : Evaluation uniform parameter inside) :
+    evaluation.result =
+      Circle.Comparison.prepare evaluation.normalized evaluation.paths evaluation.clearance :=
+  evaluation.laws.result_eq
 
 /-- Prepare the actual original parameter symbol once and construct its independent comparison automatically. -/
 @[expose] public def prepare {path : Path} (uniform : Uniform path)
@@ -354,9 +402,17 @@ namespace Evaluation
       let margin := uniform.normalizedMargin parameter inside normalized
       let clearance := margin.onBoundary paths
       let result := Circle.Comparison.prepare normalized paths clearance
-      exact
-        { normalized, preparation_eq := equation, paths, paths_eq := rfl
-          margin, margin_eq := rfl, clearance, clearance_eq := rfl, result, result_eq := rfl }
+      exact {
+        normalized, paths, margin, clearance, result
+        laws := by
+          exact {
+            preparation_eq := equation
+            paths_eq := rfl
+            margin_eq := rfl
+            clearance_eq := rfl
+            result_eq := rfl
+          }
+      }
 
 /-- The actual common numerator's independent winding accounts for the original symbol winding plus the common shift. -/
 public theorem common_raw {path : Path} {uniform : Uniform path}

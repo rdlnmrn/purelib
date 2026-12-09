@@ -109,7 +109,7 @@ public def sideRow (position : Fin 3) :
     Sum.OutputComparison [head (Sides.codes.get position)] [] :=
   ⟨CoherentNamed.add (head (Sides.codes.get position)) (CoherentNamed.Coherence.exact 0),
     CoherentNamed.Coherence.exact 0,
-      ⟨(Add.coherentAdd_zero_right (head (Sides.codes.get position))).trans (sideZero position), rfl, rfl⟩⟩
+      (Add.coherentAdd_zero_right (head (Sides.codes.get position))).trans (sideZero position), rfl, rfl⟩
 
 /-- The paid original root-to-cell controller retains its exact old source head by incidence transport alone. -/
 private def cornerMeaning (root : Fin 3) : NamedEquivalent (head (Corners.codes.get root)).name
@@ -121,8 +121,8 @@ private def cornerMeaning (root : Fin 3) : NamedEquivalent (head (Corners.codes.
 public def cornerRow (root : Fin 3) :
     Sum.OutputComparison [head (Corners.codes.get root)] ((rowCells root).map Radial.Canonical.head) :=
   ⟨CoherentNamed.add (head (Corners.codes.get root)) (CoherentNamed.Coherence.exact 0), (Radial.folds.get root).1,
-    ⟨(Add.coherentAdd_zero_right (head (Corners.codes.get root))).trans (cornerMeaning root),
-      rfl, target_fold root⟩⟩
+    (Add.coherentAdd_zero_right (head (Corners.codes.get root))).trans (cornerMeaning root),
+      rfl, target_fold root⟩
 
 /-- Retain every actual side/corner row factor once in the original six-occurrence order. -/
 @[expose] public def rows : DependentVector Row :=
@@ -178,13 +178,13 @@ public def flattened := Sum.flatMap_ofObservations sourceRows targetRows head Ra
   JacobianTriangle.word output Radial.Canonical.folds.1 source_original target_original
 
 /-- The full flattening tuple retains both exact supplied whole folded objects. -/
-public theorem flattened_original : flattened.1 = output ∧ flattened.2.1 = Radial.Canonical.folds.1 :=
+public theorem flattened_original : flattened.first = output ∧ flattened.last = Radial.Canonical.folds.1 :=
   Sum.flatMap_ofObservations_original ..
 
 /-- The true six-source-to-cell comparison adopts the exact supplied source and target folds. -/
 @[expose] public def cellsCompared : NamedEquivalent output.name Radial.Canonical.folds.1.name :=
   Eq.mp (congrArg₂ (fun first last : CoherentNamed => NamedEquivalent first.name last.name)
-    flattened_original.1 flattened_original.2) flattened.2.2.val
+    flattened_original.1 flattened_original.2) flattened.comparison
 
 /-- Actual analytic payment gives one signed period only after the independently computed count is read back. -/
 public def cell_period : NamedEquivalent Radial.Canonical.folds.1.name Radial.Canonical.period.1.name := by

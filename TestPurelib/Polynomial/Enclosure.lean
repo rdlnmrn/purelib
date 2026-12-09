@@ -2,8 +2,8 @@ module
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Rat.Interval.Arithmetic
-public import Purelib.Data.Rat.Interval.Gap
-public import Purelib.Polynomial.Dense.Rational.Enclosure.Basic
+import Purelib.Data.Rat.Interval.Gap
+import Purelib.Polynomial.Dense.Rational.Enclosure.Basic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
@@ -20,7 +20,7 @@ open Purelib.Data.Rat.Interval
 open Purelib.Polynomial.Dense.Rational
 
 section
-@[expose] public section
+section
 
 /-!
 # Finite interval Horner enclosures

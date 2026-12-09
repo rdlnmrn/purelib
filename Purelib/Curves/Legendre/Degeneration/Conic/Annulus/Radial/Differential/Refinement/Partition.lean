@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Program
-public import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Data.List.Map
 import Purelib.Integration.Path.Dyadic.DyadicTrace
 public import Purelib.Integration.Path.Dyadic.DyadicSteps
@@ -93,14 +93,14 @@ theorem next_chain (layer : Layer initial depth) (steps : Steps layer.pieces)
 
 /-- An original retained interval Chain gives the same cached layer's first chart endpoint. -/
 theorem start_eq (layer : Layer initial depth) {start finish : Fraction.Rational}
-    (chain : Partition.Interval.Chain start finish (Piece.chartIntervals layer.pieces))
-    (bound : 0 < layer.pieces.length) : (layer.pieces[0]'bound).span.lower = start := by
+    (chain : Partition.Interval.Chain start finish (Piece.chartIntervals layer.pieces)) :
+    (layer.pieces[0]'layer.nonempty).span.lower = start := by
   have mappedBound : 0 < (Piece.chartIntervals layer.pieces).length := by
     rewrite [Piece.chartIntervals, Data.List.Map.length_map]
-    exact bound
-  have endpoint := Partition.Interval.Chain.start_eq chain mappedBound
+    exact layer.nonempty
+  have endpoint := Partition.Interval.Chain.first_start chain mappedBound
   dsimp only [Piece.chartIntervals] at endpoint
-  rewrite [Data.List.Map.getElem_map Piece.chartInterval _ 0 bound mappedBound] at endpoint
+  rewrite [Data.List.Map.getElem_map Piece.chartInterval _ 0 layer.nonempty mappedBound] at endpoint
   exact endpoint
 
 /-- An original retained interval Chain gives each exact neighboring endpoint of the same cached layer. -/
@@ -131,7 +131,7 @@ theorem finish_eq (layer : Layer initial depth) {start finish : Fraction.Rationa
   have mappedLast : index + 1 = (Piece.chartIntervals layer.pieces).length := by
     rewrite [Piece.chartIntervals, Data.List.Map.length_map]
     exact last
-  have endpoint := Partition.Interval.Chain.finish_eq chain index mappedBound mappedLast
+  have endpoint := Partition.Interval.Chain.last_finish chain index mappedBound mappedLast
   dsimp only [Piece.chartIntervals] at endpoint
   rewrite [Data.List.Map.getElem_map Piece.chartInterval _ index bound mappedBound] at endpoint
   exact endpoint
@@ -154,10 +154,9 @@ theorem layerAt_chain (initial : Piece data actual accuracy) : (depth : Nat) →
         (layerAt_chain initial depth)
 
 /-- The first actual piece of the constructed layer starts at the original source chart endpoint. -/
-theorem layerAt_start (initial : Piece data actual accuracy) (depth : Nat)
-    (bound : 0 < (initial.layerAt depth).pieces.length) :
-    ((initial.layerAt depth).pieces[0]'bound).span.lower = initial.span.lower := by
-  exact (initial.layerAt depth).start_eq (initial.layerAt_chain depth) bound
+theorem layerAt_start (initial : Piece data actual accuracy) (depth : Nat) :
+    ((initial.layerAt depth).pieces[0]'(initial.layerAt depth).nonempty).span.lower = initial.span.lower := by
+  exact (initial.layerAt depth).start_eq (initial.layerAt_chain depth)
 
 /-- Consecutive actual pieces of the constructed layer share their exact original closed-span endpoint. -/
 theorem layerAt_seam (initial : Piece data actual accuracy) (depth index : Nat)
@@ -223,7 +222,7 @@ theorem layerAt_endpoints (initial : Piece data actual accuracy) (depth : Nat) :
         cases index with
         | zero =>
             change initial.span.lower = _
-            exact (initial.layerAt_start depth (same.symm ▸ bound)).symm
+            exact (initial.layerAt_start depth).symm
         | succ index =>
             have previous : index < times.length := (Nat.lt_succ_self index).trans bound
             have firstBound : index < layer.pieces.length := same.symm ▸ previous

@@ -74,62 +74,46 @@ open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence (coherentAdd_respects)
 
+set_option genInjectivity false in
 /-- Three original cached quotients share one actual paid denominator and one retained affine reading.
 
-This reducible view contains only existing preparations, quotient owners,
+This nominal structure contains only existing preparations, quotient owners,
 coherent names and their operational comparison. The original factor is an
 index; the construction neither creates a replacement producer nor infers
 an integer from any numerical observation.
 -/
-abbrev Normalized (numerator firstNumerator lastNumerator channel : CoherentNamed) (factor : Canonical) :=
-  (denominator : Division.Prepared channel) ×
-  (value : PreparedQuotient numerator channel) ×
-  (first : PreparedQuotient firstNumerator channel) ×
-  (last : PreparedQuotient lastNumerator channel) ×
-  (reading : CoherentNamed) ×
-    { _comparison : NamedEquivalent value.output.name reading.name //
-      value.prepared = denominator ∧ first.prepared = denominator ∧ last.prepared = denominator ∧
-        reading = CoherentNamed.add (Coherent.Additive.subtractName last.output first.output)
-          (CoherentNamed.Coherence.exact factor) }
+structure Normalized (numerator firstNumerator lastNumerator channel : CoherentNamed) (factor : Canonical) where
+  /-- The same original paid period preparation shared by all three actual quotients. -/
+  denominator : Division.Prepared channel
+  /-- The retained original physical-source quotient. -/
+  source : PreparedQuotient numerator channel
+  /-- The retained original initial-endpoint quotient. -/
+  initial : PreparedQuotient firstNumerator channel
+  /-- The retained original terminal-endpoint quotient. -/
+  terminal : PreparedQuotient lastNumerator channel
+  /-- The same actual endpoint residual and exact original factor channel. -/
+  reading : CoherentNamed
+  /-- The actual retained source quotient realizes its same retained affine residual. -/
+  equivalent : NamedEquivalent source.output.name reading.name
+  /-- The retained source quotient uses the same stored paid period preparation. -/
+  source_prepared : source.prepared = denominator
+  /-- The retained initial quotient uses the same stored paid period preparation. -/
+  initial_prepared : initial.prepared = denominator
+  /-- The retained terminal quotient uses the same stored paid period preparation. -/
+  terminal_prepared : terminal.prepared = denominator
+  /-- The exact original factor is the retained scalar term in the actual normalized residual. -/
+  reading_eq : reading = CoherentNamed.add (Coherent.Additive.subtractName terminal.output initial.output)
+    (CoherentNamed.Coherence.exact factor)
 
 namespace Normalized
 
 variable {numerator firstNumerator lastNumerator channel : CoherentNamed} {factor : Canonical}
 
-/-- Read the same original paid period preparation shared by all three actual quotients. -/
-@[expose] def denominator (actual : Normalized numerator firstNumerator lastNumerator channel factor) :
-    Division.Prepared channel := actual.1
-
-/-- Read the retained original physical-source quotient. -/
-@[expose] def source (actual : Normalized numerator firstNumerator lastNumerator channel factor) :
-    PreparedQuotient numerator channel := actual.2.1
-
-/-- Read the retained original initial-endpoint quotient. -/
-@[expose] def initial (actual : Normalized numerator firstNumerator lastNumerator channel factor) :
-    PreparedQuotient firstNumerator channel := actual.2.2.1
-
-/-- Read the retained original terminal-endpoint quotient. -/
-@[expose] def terminal (actual : Normalized numerator firstNumerator lastNumerator channel factor) :
-    PreparedQuotient lastNumerator channel := actual.2.2.2.1
-
-/-- Read the same actual endpoint residual and exact original factor channel. -/
-@[expose] def reading (actual : Normalized numerator firstNumerator lastNumerator channel factor) :
-    CoherentNamed := actual.2.2.2.2.1
-
-/-- The actual retained source quotient realizes its same retained affine residual. -/
-def equivalent (actual : Normalized numerator firstNumerator lastNumerator channel factor) :
-    NamedEquivalent actual.source.output.name actual.reading.name := actual.2.2.2.2.2.val
-
 /-- Every original quotient retains the same stored paid period preparation. -/
 theorem shared (actual : Normalized numerator firstNumerator lastNumerator channel factor) :
     actual.source.prepared = actual.denominator ∧ actual.initial.prepared = actual.denominator ∧
       actual.terminal.prepared = actual.denominator :=
-  ⟨actual.2.2.2.2.2.property.1, actual.2.2.2.2.2.property.2.1, actual.2.2.2.2.2.property.2.2.1⟩
-
-/-- The exact original factor is the retained scalar term in the actual normalized residual. -/
-theorem reading_eq (actual : Normalized numerator firstNumerator lastNumerator channel factor) :
-    actual.reading = CoherentNamed.add (Coherent.Additive.subtractName actual.terminal.output actual.initial.output)
-      (CoherentNamed.Coherence.exact factor) := actual.2.2.2.2.2.property.2.2.2
+  ⟨actual.source_prepared, actual.initial_prepared, actual.terminal_prepared⟩
 
 /-- Adopt three original quotient caches and derive their normalized open endpoint reading.
 
@@ -152,7 +136,7 @@ def ofQuotients (denominator : Division.Prepared channel)
   let compared := PreparedQuotient.affine value first last (count : Canonical)
     numerators reading readingOriginal
   ⟨denominator, value, first, last, reading,
-    ⟨compared, sourceOriginal, initialOriginal, terminalOriginal, readingOriginal⟩⟩
+    compared, sourceOriginal, initialOriginal, terminalOriginal, readingOriginal⟩
 
 /-- The adopter preserves its complete original constructor branch and actual affine comparison value. -/
 private theorem ofQuotients_original_proof (denominator : Division.Prepared channel)
@@ -167,8 +151,8 @@ private theorem ofQuotients_original_proof (denominator : Division.Prepared chan
     ofQuotients denominator value first last sourceOriginal initialOriginal terminalOriginal
       count numerators reading readingOriginal =
       ⟨denominator, value, first, last, reading,
-        ⟨PreparedQuotient.affine value first last (count : Canonical) numerators reading readingOriginal,
-          sourceOriginal, initialOriginal, terminalOriginal, readingOriginal⟩⟩ := rfl
+        PreparedQuotient.affine value first last (count : Canonical) numerators reading readingOriginal,
+        sourceOriginal, initialOriginal, terminalOriginal, readingOriginal⟩ := rfl
 
 /-- The complete adopted normalization retains its original caches, proofs and derived affine controller. -/
 theorem ofQuotients_original (denominator : Division.Prepared channel)
@@ -183,8 +167,8 @@ theorem ofQuotients_original (denominator : Division.Prepared channel)
     ofQuotients denominator value first last sourceOriginal initialOriginal terminalOriginal
       count numerators reading readingOriginal =
       ⟨denominator, value, first, last, reading,
-        ⟨PreparedQuotient.affine value first last (count : Canonical) numerators reading readingOriginal,
-          sourceOriginal, initialOriginal, terminalOriginal, readingOriginal⟩⟩ :=
+        PreparedQuotient.affine value first last (count : Canonical) numerators reading readingOriginal,
+        sourceOriginal, initialOriginal, terminalOriginal, readingOriginal⟩ :=
   ofQuotients_original_proof denominator value first last sourceOriginal initialOriginal terminalOriginal
     count numerators reading readingOriginal
 

@@ -86,8 +86,8 @@ public theorem source_meets (side : Fin 4) :
 
 /-- The complete retained physical frame curves meet at their same original side vertices. -/
 private theorem trace_meets (side : Fin 4) :
-    (retained.get side).outputCurve.point 1 =
-      (retained.get (following side)).outputCurve.point 0 := by
+    (retained.get side).output.outputCurve.point 1 =
+      (retained.get (following side)).output.outputCurve.point 0 := by
   rewrite [output_curve_original side, output_curve_original (following side),
     point_value side 1 (by decide) (by decide),
     point_value (following side) 0 (by decide) (by decide), source_meets side]
@@ -101,16 +101,16 @@ public theorem scan_meets (side : Fin 4) :
     congrArg Purelib.Data.Rat.Interval.Bounds.upper (scan_interval side)
   have firstParameter : (scans.get (following side)).interval.lower = 0 :=
     congrArg Purelib.Data.Rat.Interval.Bounds.lower (scan_interval (following side))
-  exact (retained.get side).outputPrepared.sample_direction_eq_of_point_eq
-    (retained.get (following side)).outputPrepared 1
+  exact (retained.get side).output.outputPrepared.sample_direction_eq_of_point_eq
+    (retained.get (following side)).output.outputPrepared 1
     (scans.get side).interval.upper
     (scans.get (following side)).interval.lower
     (scans.get side).traversal.terminal
     (scans.get (following side)).traversal.initial
     (domain side _) (domain (following side) _)
-    ((congrArg (retained.get side).outputCurve.point lastParameter).trans
+    ((congrArg (retained.get side).output.outputCurve.point lastParameter).trans
       ((trace_meets side).trans
-        (congrArg (retained.get (following side)).outputCurve.point firstParameter).symm))
+        (congrArg (retained.get (following side)).output.outputCurve.point firstParameter).symm))
 
 /-- The independent canonical phase arrays retain the same actual adjacent scanner directions. -/
 public theorem phase_meets (side : Fin 4) :

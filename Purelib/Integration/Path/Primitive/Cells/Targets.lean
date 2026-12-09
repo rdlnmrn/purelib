@@ -31,6 +31,26 @@ open Purelib.Integration.Polynomial.Gaussian.Cell.Basic (CellModel)
 open Purelib.Data.Gaussian
 
 set_option genInjectivity false in
+/-- Defining count, cost, budget and local-allocation equations for `Targets`. -/
+structure TargetsLaws {sheets : Nat} {start finish : LiftedPoint sheets}
+    (original : LiftedPath sheets start finish) (stage count : Nat)
+    (countSquare cost budget denominator localBound endpoint : Rational) : Prop where
+  /-- The count belongs to the original lifted path. -/
+  count_eq : count = original.cellCount
+  /-- Both count factors belong to the same original finite count. -/
+  countSquare_eq : countSquare = (count : Rational) * (count : Rational)
+  /-- The increment retains the same original squared count. -/
+  cost_eq : cost = countSquare + 1
+  /-- The budget is the actual unit-scale quarter-radius request. -/
+  budget_eq : budget = quarterRadius 1 stage
+  /-- The denominator pays the actual finite primitive Cauchy factors. -/
+  denominator_eq : denominator = 16 * cost
+  /-- The derivative allocation consumes the retained original budget and denominator. -/
+  localBound_eq : localBound = budget / denominator
+  /-- The endpoint allocation reuses the same computed scalar allocation. -/
+  endpoint_eq : endpoint = localBound
+
+set_option genInjectivity false in
 /-- Cached source allocations for one original finite lifted path and actual geometric request.
 
 The original cell count is retained once. Its exact rational square and a
@@ -41,32 +61,20 @@ structure Targets {sheets : Nat} {start finish : LiftedPoint sheets}
     (original : LiftedPath sheets start finish) (stage : Nat) where
   /-- The actual original finite path's retained cell count. -/
   count : Nat
-  /-- The count belongs to the original lifted path. -/
-  count_eq : count = original.cellCount
   /-- The cached exact rational square of that original count. -/
   countSquare : Rational
-  /-- Both count factors belong to the same original finite count. -/
-  countSquare_eq : countSquare = (count : Rational) * (count : Rational)
   /-- The positive increment of the actual original count cost. -/
   cost : Rational
-  /-- The increment retains the same original squared count. -/
-  cost_eq : cost = countSquare + 1
   /-- The retained original geometric target budget. -/
   budget : Rational
-  /-- The budget is the actual unit-scale quarter-radius request. -/
-  budget_eq : budget = quarterRadius 1 stage
   /-- The cached positive denominator for both local allocations. -/
   denominator : Rational
-  /-- The denominator pays the actual finite primitive Cauchy factors. -/
-  denominator_eq : denominator = 16 * cost
   /-- The derivative-residual allocation for every original cell. -/
   localBound : Rational
-  /-- The derivative allocation consumes the retained original budget and denominator. -/
-  localBound_eq : localBound = budget / denominator
   /-- The endpoint-reading allocation for every original vertex occurrence. -/
   endpoint : Rational
-  /-- The endpoint allocation reuses the same computed scalar allocation. -/
-  endpoint_eq : endpoint = localBound
+  /-- Defining count, cost, budget and local-allocation equations for this request. -/
+  laws : TargetsLaws original stage count countSquare cost budget denominator localBound endpoint
 
 constructive_injectivity Targets
 
@@ -74,6 +82,36 @@ namespace Targets
 
 variable {sheets : Nat} {start finish : LiftedPoint sheets}
   {original : LiftedPath sheets start finish} {stage : Nat}
+
+/-- The count belongs to the original lifted path. -/
+theorem count_eq (targets : Targets original stage) : targets.count = original.cellCount :=
+  targets.laws.count_eq
+
+/-- Both count factors belong to the same original finite count. -/
+theorem countSquare_eq (targets : Targets original stage) :
+    targets.countSquare = (targets.count : Rational) * (targets.count : Rational) :=
+  targets.laws.countSquare_eq
+
+/-- The increment retains the same original squared count. -/
+theorem cost_eq (targets : Targets original stage) : targets.cost = targets.countSquare + 1 :=
+  targets.laws.cost_eq
+
+/-- The budget is the actual unit-scale quarter-radius request. -/
+theorem budget_eq (targets : Targets original stage) : targets.budget = quarterRadius 1 stage :=
+  targets.laws.budget_eq
+
+/-- The denominator pays the actual finite primitive Cauchy factors. -/
+theorem denominator_eq (targets : Targets original stage) : targets.denominator = 16 * targets.cost :=
+  targets.laws.denominator_eq
+
+/-- The derivative allocation consumes the retained original budget and denominator. -/
+theorem localBound_eq (targets : Targets original stage) :
+    targets.localBound = targets.budget / targets.denominator :=
+  targets.laws.localBound_eq
+
+/-- The endpoint allocation reuses the same computed scalar allocation. -/
+theorem endpoint_eq (targets : Targets original stage) : targets.endpoint = targets.localBound :=
+  targets.laws.endpoint_eq
 
 /-- Compute source and endpoint allocations from the original actual cell count and geometric request. -/
 @[expose] def build (original : LiftedPath sheets start finish) (stage : Nat) : Targets original stage :=
@@ -83,7 +121,8 @@ variable {sheets : Nat} {start finish : LiftedPoint sheets}
   let budget := quarterRadius 1 stage
   let denominator := 16 * cost
   let localBound := budget / denominator
-  ⟨count, rfl, countSquare, rfl, cost, rfl, budget, rfl, denominator, rfl, localBound, rfl, localBound, rfl⟩
+  ⟨count, countSquare, cost, budget, denominator, localBound, localBound,
+    ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
 
 /-- Reuse the same computed scalar allocations on another original path with the same retained cell count.
 
@@ -93,9 +132,10 @@ agreement between path endpoints, root owners or primitive readings. -/
 @[expose] def onPath (targets : Targets original stage)
     {nextStart nextFinish : LiftedPoint sheets} (next : LiftedPath sheets nextStart nextFinish)
     (sameCount : next.cellCount = original.cellCount) : Targets next stage :=
-  ⟨targets.count, targets.count_eq.trans sameCount.symm, targets.countSquare, targets.countSquare_eq,
-    targets.cost, targets.cost_eq, targets.budget, targets.budget_eq, targets.denominator, targets.denominator_eq,
-    targets.localBound, targets.localBound_eq, targets.endpoint, targets.endpoint_eq⟩
+  ⟨targets.count, targets.countSquare, targets.cost, targets.budget, targets.denominator,
+    targets.localBound, targets.endpoint,
+    ⟨targets.count_eq.trans sameCount.symm, targets.countSquare_eq, targets.cost_eq,
+      targets.budget_eq, targets.denominator_eq, targets.localBound_eq, targets.endpoint_eq⟩⟩
 
 /-- Transporting an original computed request to an equal-count path gives that path's computed request. -/
 theorem onPath_computed (targets : Targets original stage)

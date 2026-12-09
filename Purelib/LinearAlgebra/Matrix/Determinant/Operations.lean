@@ -1,5 +1,7 @@
 module
 
+import Purelib.Data.Fin.Check
+
 public import Purelib.LinearAlgebra.Matrix.Determinant.Laplace
 public import Purelib.Algebra.FiniteSum.Fin
 public import Purelib.LinearAlgebra.Matrix.Multiplication
@@ -256,19 +258,19 @@ theorem column_add : ∀ {n : Nat} (left right result : SquareMatrix K n) (colum
 
 omit [ExplicitField K] [DecidableEq K] in
 /-- Replace one retained column by the supplied entry family. -/
-private def replaceColumn {n : Nat} (matrix : SquareMatrix K n) (column : Fin n)
+def replaceColumn {n : Nat} (matrix : SquareMatrix K n) (column : Fin n)
     (entries : Fin n → K) : SquareMatrix K n :=
   matrixOfFn fun row other => if other = column then entries row else matrix row other
 
 omit [ExplicitField K] [DecidableEq K] in
 /-- Read the replaced column at its original index. -/
-private theorem replaceColumn_same {n : Nat} (matrix : SquareMatrix K n) (column : Fin n)
+theorem replaceColumn_same {n : Nat} (matrix : SquareMatrix K n) (column : Fin n)
     (entries : Fin n → K) (row : Fin n) : replaceColumn matrix column entries row column = entries row := by
   rw [replaceColumn, matrixOfFn_apply, ite_eq_left rfl]
 
 omit [ExplicitField K] [DecidableEq K] in
 /-- Read an unchanged column at an index distinct from the replaced column. -/
-private theorem replaceColumn_other {n : Nat} (matrix : SquareMatrix K n) (column : Fin n)
+theorem replaceColumn_other {n : Nat} (matrix : SquareMatrix K n) (column : Fin n)
     (entries : Fin n → K) (row other : Fin n) (different : other ≠ column) :
     replaceColumn matrix column entries row other = matrix row other := by
   rw [replaceColumn, matrixOfFn_apply, ite_eq_right different]
@@ -1077,24 +1079,6 @@ theorem scalarDeterminant_identity : ∀ n : Nat,
         (Minor.scalarFirstColumnMinor (Multiplication.identity : SquareMatrix K (n + 1)) 0) = 1
       rw [pow_zero, one_mul, one_mul, minorIdentity, scalarDeterminant_identity n]
 
-/-- Decide an existential by structural enumeration of the original finite indices. -/
-private def finExistsDecision : (n : Nat) → (P : Fin n → Prop) →
-    (∀ index, Decidable (P index)) → Decidable (∃ index, P index)
-  | 0, _, _ => isFalse (fun ⟨index, _⟩ => Fin.elim0 index)
-  | n + 1, P, decision =>
-      match decision 0 with
-      | isTrue first => isTrue ⟨0, first⟩
-      | isFalse notFirst =>
-        match finExistsDecision n (fun index => P index.succ) (fun index => decision index.succ) with
-        | isTrue witness => isTrue (by
-            obtain ⟨index, proof⟩ := witness
-            exact ⟨index.succ, proof⟩)
-        | isFalse noTail => isFalse (by
-            intro ⟨index, proof⟩
-            cases index using Purelib.Data.Fin.cases_induction with
-            | first => exact notFirst proof
-            | following tail => exact noTail ⟨tail, proof⟩)
-
 omit [DecidableEq K] in
 /-- Substituting a finite column map factors the original determinant.
 
@@ -1105,8 +1089,10 @@ theorem scalarDeterminant_columnMap {n : Nat} (matrix : SquareMatrix K n)
     scalarDeterminant n (matrixOfFn fun row column => matrix row (map column)) =
       scalarDeterminant n (matrixOfFn fun row column =>
         (Multiplication.identity : SquareMatrix K n) row (map column)) * scalarDeterminant n matrix := by
+  let decideCollision (a : Fin n) : Decidable (∃ b : Fin n, a ≠ b ∧ map a = map b) :=
+    Purelib.Data.Fin.Check.decideExists _
   let : Decidable (∃ a b : Fin n, a ≠ b ∧ map a = map b) :=
-    finExistsDecision n _ (fun _ => finExistsDecision n _ (fun _ => inferInstance))
+    @Purelib.Data.Fin.Check.decideExists _ _ decideCollision
   by_cases collision : ∃ a b : Fin n, a ≠ b ∧ map a = map b
   · obtain ⟨a, b, different, equal⟩ := collision
     have zeroMatrix : scalarDeterminant n (matrixOfFn fun row column => matrix row (map column)) = 0 := by

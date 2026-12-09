@@ -4,7 +4,7 @@ public import Mathlib.Algebra.Ring.Defs
 public import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Algebra.FiniteSum.Fin
 public import Purelib.Algebra.Galois.Constructible
-public import Purelib.Algebra.Galois.Correspondence
+import Purelib.Algebra.Galois.Correspondence
 public import Purelib.Algebra.Galois.CyclotomicRadical
 public import Purelib.Algebra.Galois.ExplicitAlgebra
 public import Purelib.Data.Rat.Fraction
@@ -107,6 +107,12 @@ theorem pos_natCast_succ (ord : OrderedExplicitField K) : (n : Nat) → ord.Pos 
       have hS : ((n + 2 : Nat) : K) = ((n + 1 : Nat) : K) + 1 := Nat.cast_succ (n + 1)
       rw [hS]; exact ord.pos_add (ord.pos_natCast_succ n) ord.pos_one
 
+/-- Every positive natural number embeds as a positive field element. -/
+theorem pos_natCast (ord : OrderedExplicitField K) {n : Nat} (hn : 0 < n) : ord.Pos (n : K) := by
+  cases n with
+  | zero => exact (Nat.lt_irrefl 0 hn).elim
+  | succ m => exact ord.pos_natCast_succ m
+
 theorem charZero (ord : OrderedExplicitField K) : CharZeroField K := fun n hn => by
   cases n with
   | zero => exact False.elim (Nat.lt_irrefl 0 hn)
@@ -126,12 +132,31 @@ theorem pos_inv (ord : OrderedExplicitField K) {a : K} (ha : ord.Pos a) : ord.Po
       rw [hEq, h1] at hM; exact hM
     exact ord.not_pos_neg_of_pos ord.pos_one hNeg1
 
-/-- In any ordered field, `x^2 + α * x + α^2 ≠ 0` whenever `α ≠ 0`. -/
+/-- Cancelling a positive right factor from a positive product leaves a positive factor. -/
+theorem pos_of_pos_mul_right (ord : OrderedExplicitField K) {a b : K}
+    (positive : ord.Pos b) (product : ord.Pos (a * b)) : ord.Pos a := by
+  have cancel := ExplicitField.mul_inv_cancel b (ord.pos_ne_zero positive)
+  have scaled := ord.pos_mul product (ord.pos_inv positive)
+  have identity : (a * b) * b⁻¹ = a := by
+    calc (a * b) * b⁻¹ = a * (b * b⁻¹) := by ring1
+      _ = a * 1 := by rw [cancel]
+      _ = a := by ring1
+  rwa [identity] at scaled
+
+/-- Cancelling a positive left factor from a positive product leaves a positive factor. -/
+theorem pos_of_pos_mul_left (ord : OrderedExplicitField K) {a b : K}
+    (positive : ord.Pos a) (product : ord.Pos (a * b)) : ord.Pos b :=
+  ord.pos_of_pos_mul_right positive (by rwa [mul_comm])
+
+/-- A positive product with a negative right factor has a negative left factor. -/
+theorem neg_of_pos_mul_right (ord : OrderedExplicitField K) {a b : K}
+    (negative : ord.Pos (-b)) (product : ord.Pos (a * b)) : ord.Pos (-a) :=
+  ord.pos_of_pos_mul_right negative (by rw [show (-a) * (-b) = a * b by ring1]; exact product)
+
+/-- In any ordered field, `x^2 + α * x + α^2` is strictly positive whenever `α ≠ 0`. -/
 theorem no_primitive_cube_root (ord : OrderedExplicitField K) {α : K} (hα : α ≠ 0) (x : K) :
-    x ^ 2 + α * x + α ^ 2 ≠ 0 := by
-  intro h0
+    ord.Pos (x ^ 2 + α * x + α ^ 2) := by
   have h4 : (4 : K) * (x ^ 2 + α * x + α ^ 2) = (2 * x + α) * (2 * x + α) + 3 * (α * α) := by ring1
-  rw [h0, mul_zero] at h4
   have h3a : ord.Pos (3 * (α * α)) := by
     have h3 : ord.Pos (3 : K) := ord.pos_natCast_succ 2
     exact ord.pos_mul h3 (ord.pos_sq hα)
@@ -141,7 +166,7 @@ theorem no_primitive_cube_root (ord : OrderedExplicitField K) {α : K} (hα : α
     · exact ord.pos_add (ord.pos_mul hp hp) h3a
     · have hEq : (- (2 * x + α)) * (- (2 * x + α)) = (2 * x + α) * (2 * x + α) := by ring1
       rw [← hEq]; exact ord.pos_add (ord.pos_mul hn hn) h3a
-  exact ord.not_pos_zero (h4 ▸ hSumPos)
+  exact ord.pos_of_pos_mul_left (ord.pos_natCast_succ 3) (h4 ▸ hSumPos)
 
 /-- Strict monotonicity of `x ↦ x^(2k+1)` on positive differences in an ordered field. -/
 private theorem odd_pow_strict_mono (ord : OrderedExplicitField K) (k : Nat) {a b : K}
@@ -1563,6 +1588,31 @@ def baseRationalOrderedField :
       rw [vecNeg_apply]; exact hN
 
 set_option genInjectivity false in
+/-- Radical generator and order-extension data for a single ordered prime-degree radical step `E / F`. -/
+structure RealRadicalStep {d e : Nat} (F : FinFieldExt Rational d)
+    (ordF : OrderedExplicitField (AlgElem F.toFinAlgebra))
+    (E : FinFieldExt (AlgElem F.toFinAlgebra) e)
+    (ordE : OrderedExplicitField (AlgElem (towerFieldExt F E).toFinAlgebra)) where
+  /-- Prime radical exponent `p`. -/
+  prime : Nat
+  /-- Proof that `prime` is prime. -/
+  primeProof : NumberTheory.Prime prime
+  /-- Base radicand `r ∈ F` whose `prime`-th root is adjoined. -/
+  radicand : AlgElem F.toFinAlgebra
+  /-- Order on `E` extends the order on `F`. -/
+  ordExt : ∀ x : AlgElem F.toFinAlgebra, ordF.Pos x → ordE.Pos ((towerIncl F E).toFun x)
+  /-- Radical generator `gen ∈ E` satisfying `gen ^ prime = r`. -/
+  gen : AlgElem (towerFieldExt F E).toFinAlgebra
+  /-- Defining radical equation `gen ^ prime = r`. -/
+  genPow : gen ^ prime = (towerIncl F E).toFun radicand
+  /-- Powers `1, gen, …, gen^(e-1)` span `E` over `F`. -/
+  genSpan : ∀ y : AlgElem (towerFieldExt F E).toFinAlgebra,
+    ∃ coeffs : Fin e → AlgElem F.toFinAlgebra,
+      y = sumFin fun i : Fin e => (towerIncl F E).toFun (coeffs i) * gen ^ i.val
+  /-- Extension degree is at most `prime`. -/
+  degLe : e ≤ prime
+
+set_option genInjectivity false in
 /-- An ordered finite real radical tower over `ℚ`: each step adjoins a real `p`-th root
 (`p` prime, `gen ^ p = r`) inside an ordered extension `E / F` of degree `e ≤ p` whose
 order extends the previous stage's order. -/
@@ -1574,17 +1624,9 @@ inductive RealRadicalTower : (h d : Nat) → (F : FinFieldExt Rational d) →
   /-- Adjoin one real `p`-th radical `gen ^ p = r` (`p` prime) in an ordered extension `E / F`. -/
   | step {h d : Nat} {F : FinFieldExt Rational d} {ordF : OrderedExplicitField (AlgElem F.toFinAlgebra)}
       (base : RealRadicalTower h d F ordF)
-      (p : Nat) (hp : NumberTheory.Prime p)
-      (r : AlgElem F.toFinAlgebra)
       {e : Nat} (E : FinFieldExt (AlgElem F.toFinAlgebra) e)
       (ordE : OrderedExplicitField (AlgElem (towerFieldExt F E).toFinAlgebra))
-      (hOrdExt : ∀ x : AlgElem F.toFinAlgebra, ordF.Pos x → ordE.Pos ((towerIncl F E).toFun x))
-      (gen : AlgElem (towerFieldExt F E).toFinAlgebra)
-      (hPow : gen ^ p = (towerIncl F E).toFun r)
-      (hGen : ∀ y : AlgElem (towerFieldExt F E).toFinAlgebra,
-        ∃ coeffs : Fin e → AlgElem F.toFinAlgebra,
-          y = sumFin fun i : Fin e => (towerIncl F E).toFun (coeffs i) * gen ^ i.val)
-      (hDegLe : e ≤ p) :
+      (stepData : RealRadicalStep F ordF E ordE) :
       RealRadicalTower (h + 1) (e * d) (towerFieldExt F E) ordE
 
 /-- Every strictly positive rational `0 < q` stays strictly positive at every level of a `RealRadicalTower`. -/
@@ -1598,9 +1640,9 @@ theorem RealRadicalTower.pos_scalar : {h d : Nat} → {F : FinFieldExt Rational 
       change rationalOrderedField.Pos (q * (vectorOfFn fun _ : Fin 1 => (1 : Rational)) 0)
       rw [vectorOfFn_apply, mul_one]
       exact hq
-  | _ + 1, _, _, _, .step base _ _ _ E _ hOrdExt _ _ _ _, q, hq => by
+  | _ + 1, _, _, _, .step base E _ stepData, q, hq => by
       have hPrev := base.pos_scalar q hq
-      have hExt := hOrdExt (AlgElem.scalar q) hPrev
+      have hExt := stepData.ordExt (AlgElem.scalar q) hPrev
       rwa [(towerIncl _ E).map_scalar q] at hExt
 
 -- Pure commutative-ring identities for the Wantzel–Hölder depressed-cubic argument
@@ -2065,11 +2107,12 @@ theorem casus_irreducibilis_no_real_radical_tower (p q : Rational)
           AlgElem.zero_val, vecZero_apply] at hAt
         exact hAt
       exact hNoRatRoot (β.val 0) hEv
-  | _ + 1, _, _, _, .step (ordF := ordF) base p' hp' r E ordE hOrdExt gen hPow hGen hDegLe, β, hRoot => by
+  | _ + 1, _, _, _, .step (ordF := ordF) base E ordE stepData, β, hRoot => by
       have hIH := casus_irreducibilis_no_real_radical_tower p q hNoRatRoot hDiscPos base
-      have hDeltaPos := (RealRadicalTower.step base p' hp' r E ordE hOrdExt gen hPow hGen hDegLe).pos_scalar
+      have hDeltaPos := (RealRadicalTower.step base E ordE stepData).pos_scalar
         (-4 * p ^ 3 - 27 * q ^ 2) hDiscPos
-      exact depressed_cubic_no_root_in_step (ordF := ordF) hp' hDegLe E ordE r gen hPow hGen p q hDeltaPos hIH β hRoot
+      exact depressed_cubic_no_root_in_step (ordF := ordF) stepData.primeProof stepData.degLe E ordE
+        stepData.radicand stepData.gen stepData.genPow stepData.genSpan p q hDeltaPos hIH β hRoot
 
 /-- **Flagship *Casus Irreducibilis* Corollary (`X^3 - 3X + 1`)**:
 Even though `X^3 - 3X + 1` has three distinct real roots (and is solved over `ℚ` by adjoining `ζ_3`

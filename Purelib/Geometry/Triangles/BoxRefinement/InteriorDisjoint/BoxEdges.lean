@@ -7,6 +7,7 @@ import Purelib.Geometry.Triangles.BoxRefinement.FlipBoundary
 public import Purelib.Geometry.Triangles.BoxRefinement.InteriorDisjoint.Boundary
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Shared interior points at refinement corners -/
 
@@ -28,7 +29,7 @@ open Purelib.Geometry.Rational.Box.Gaussian
 open Purelib.Geometry.Triangles
 open Purelib.Geometry.Triangles.Crossing.Chain (point)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 attribute [local instance high] Purelib.Algebra.Group.Negation.subNegZeroMonoid
 
@@ -1936,7 +1937,6 @@ private theorem Refinement.reversed_upper_top_outside_impossible {original : Coo
     change box.xUpper = box.xLower at equality
     exact proper.1.ne equality.symm
 
-
 /-- A reversed diagonal apex without a strict interior vertex is its box corner. -/
 private theorem Refinement.reversed_upper_diagonal_apex {original : CoordinateTriangle}
     {faces : List CoordinateTriangle} (work : Refinement original faces)
@@ -2058,7 +2058,6 @@ private theorem Refinement.reversed_cyclic_positive_of_positive {original : Coor
         positionDeterminant (displacement (point d) (point f)) (displacement (point d) (point e)) := by
           dsimp only [positionDeterminant]; ring1
     _ < 0 := targetNegative
-
 
 /-- Reversed incidences identify the indicated original half. -/
 private theorem Refinement.reversed_upper_half_of_incidences {original : CoordinateTriangle}

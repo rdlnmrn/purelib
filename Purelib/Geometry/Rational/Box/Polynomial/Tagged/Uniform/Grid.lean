@@ -472,22 +472,21 @@ theorem gridSample_unit_injective (depth : Nat) (source : Canonical → Rational
 Each entry is selected from the original midpoint tree, preserving its box,
 tag, content and cached source value. -/
 @[expose] def gridSamples (depth : Nat) (source : Canonical → Rational) : List (Sample source) :=
+  have positive : 0 < 2 ^ depth := Nat.pow_pos (by decide)
   List.ofFn fun index : Fin ((2 ^ depth) * (2 ^ depth)) =>
-    gridSample Box.unit depth (Product.Code.left index)
-      (Product.Code.right index) source
+    gridSample Box.unit depth (Product.Code.first positive index)
+      (Product.Code.second positive index) source
 
 /-- The row-major sample table has one distinct entry for each bounded pair. -/
 theorem gridSamples_nodup (depth : Nat) (source : Canonical → Rational) :
     (gridSamples depth source).Nodup := by
   apply OfFn.Nodup.nodup_ofFn_of_injective
   intro first second equal
+  have positive : 0 < 2 ^ depth := Nat.pow_pos (by decide)
   have indices := gridSample_unit_injective depth source _ _ _ _ equal
-  have pairs : (Product.Code.left first, Product.Code.right first) =
-      (Product.Code.left second, Product.Code.right second) :=
-    Prod.ext indices.1 indices.2
-  exact (Product.Code.encode_decode first).symm.trans
-    ((congrArg Product.Code.encode pairs).trans
-      (Product.Code.encode_decode second))
+  exact (Product.Code.encode_decode positive first).symm.trans
+    ((congrArg₂ Product.Code.encode indices.1 indices.2).trans
+      (Product.Code.encode_decode positive second))
 
 /-- Every row-major entry is an actual retained sample from the uniform tree. -/
 theorem gridSamples_mem (depth : Nat) (source : Canonical → Rational) (sample : Sample source)
@@ -565,7 +564,8 @@ theorem samples_unit_indices (depth : Nat) (source : Canonical → Rational)
       ∀ k l : Fin (2 ^ depth), gridSample Box.unit depth k l source = sample → k = i ∧ l = j := by
   have inGrid := (Permutation.mem_iff (gridSamples_perm depth source) sample).mpr member
   obtain ⟨index, equal⟩ := OfFn.Basic.mem_ofFn.mp inGrid
-  refine ⟨Product.Code.left index, Product.Code.right index, equal, ?_⟩
+  have positive : 0 < 2 ^ depth := Nat.pow_pos (by decide)
+  refine ⟨Product.Code.first positive index, Product.Code.second positive index, equal, ?_⟩
   intro k l same
   exact gridSample_unit_injective depth source k l _ _ (same.trans equal.symm)
 

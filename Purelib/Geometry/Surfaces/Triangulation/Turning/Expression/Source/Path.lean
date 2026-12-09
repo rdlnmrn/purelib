@@ -93,13 +93,17 @@ theorem closedPath_crossings (actual : Reference common) (enumeration : CornerEn
     (actual.closedPath enumeration).crossings = owner.eulerCharacteristic :=
   (closedPath_crossings_proof actual enumeration).trans (actual.crossings enumeration)
 
+set_option genInjectivity false in
 /-- Actual source data retain one complete endpoint anchor and both original source-tree and observation payloads. -/
-abbrev Observation (actual : Reference common) (enumeration : CornerEnumeration surface)
-    (canonical : Diamond.Source parameter) (period : CoherentNamed × GeometricApproximation) :=
-  (anchor : Diamond.Source.Endpoint.Observation canonical period Direction.one) ×
-    (sources : RefinementSources canonical period false (actual.closedPath enumeration) anchor anchor) ×
-      RefinementSources.Observation (canonical := canonical) (period := period) (negative := false)
-        (actual.closedPath enumeration) sources
+structure Observation (actual : Reference common) (enumeration : CornerEnumeration surface)
+    (canonical : Diamond.Source parameter) (period : CoherentNamed × GeometricApproximation) where
+  /-- The complete endpoint observation anchored at the included positive-real ray. -/
+  anchor : Diamond.Source.Endpoint.Observation canonical period Direction.one
+  /-- The materialized source tree over the closed original reference path. -/
+  sources : RefinementSources canonical period false (actual.closedPath enumeration) anchor anchor
+  /-- The prepared source observation over that same closed reference path and source tree. -/
+  observation : RefinementSources.Observation (canonical := canonical) (period := period) (negative := false)
+    (actual.closedPath enumeration) sources
 
 /-- Produce sources on the same original closed reference with a supplied complete endpoint observation.
 
@@ -169,8 +173,8 @@ theorem observeOfAnchor_anchor (actual : Reference common) (enumeration : Corner
     (quartersOriginal : ∀ entry, quarterHeads entry = (canonical.programs entry).output)
     (anchor : Diamond.Source.Endpoint.Observation canonical period Direction.one) :
     (observeOfAnchor actual enumeration canonical period periodOutput periodGeometric
-      quarterHeads quartersOriginal anchor).1 = anchor :=
-  congrArg (fun value : Observation actual enumeration canonical period => value.1)
+      quarterHeads quartersOriginal anchor).anchor = anchor :=
+  congrArg (fun value : Observation actual enumeration canonical period => value.anchor)
     (observeOfAnchor_original actual enumeration canonical period periodOutput periodGeometric
       quarterHeads quartersOriginal anchor)
 
@@ -229,12 +233,12 @@ variable {actual : Reference common} {enumeration : CornerEnumeration surface}
   {canonical : Diamond.Source parameter} {period : CoherentNamed × GeometricApproximation}
 
 /-- Read the same complete original source output fold without producing another source or observation. -/
-abbrev output (observed : Observation actual enumeration canonical period) := observed.2.2.output
+abbrev output (observed : Observation actual enumeration canonical period) := observed.observation.output
 
 /-- The cached source coefficient is the independent original Euler integer. -/
 theorem crossings (observed : Observation actual enumeration canonical period) :
-    observed.2.2.crossings = owner.eulerCharacteristic :=
-  observed.2.2.crossings_original.trans (actual.closedPath_crossings enumeration)
+    observed.observation.crossings = owner.eulerCharacteristic :=
+  observed.observation.crossings_original.trans (actual.closedPath_crossings enumeration)
 
 /-- The total-reference source output is its independently proved Euler multiple of the same canonical period. -/
 def reading (observed : Observation actual enumeration canonical period) :
@@ -242,7 +246,7 @@ def reading (observed : Observation actual enumeration canonical period) :
       (CoherentNamed.mul (CoherentNamed.Coherence.exact (owner.eulerCharacteristic : Canonical)) period.1).name :=
   Eq.ndrec (motive := fun count : Int => NamedEquivalent observed.output.name
     (CoherentNamed.mul (CoherentNamed.Coherence.exact (count : Canonical)) period.1).name)
-    observed.2.2.closed observed.crossings
+    observed.observation.closed observed.crossings
 
 end Observation
 

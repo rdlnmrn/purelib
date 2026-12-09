@@ -31,7 +31,7 @@ import Purelib.Topology.Surface.Word.ProjectedEdgePairs
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryPrimitiveReferences
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ContactPeriodRequests
 public import Purelib.Topology.Surface.Sewing.CenteredSewnSamples
-import Purelib.Approximation.Budget.WeightedDefectBudget
+import Purelib.Riemann.Readings.WeightedDefectBudget
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -74,7 +74,7 @@ open Purelib.Algebra
 
 open Purelib.Data.Nat
 
-open Purelib.Approximation.Budget.WeightedDefectBudget.ProjectedEdgePairing
+open Purelib.Riemann.Readings.WeightedDefectBudget.ProjectedEdgePairing
 
 open Purelib.Approximation.Rational.Budget
 

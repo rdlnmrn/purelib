@@ -23,6 +23,7 @@ namespace Purelib.Dynamics.Interval
 open Purelib.Data
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Rational
+open Purelib.Polynomial.Ascending.Rational.Basic (CoefficientPolynomial)
 open Purelib.Polynomial.Ascending.Rational.Iteration
 open Purelib.Polynomial.Approximation.Gaussian.Evaluation
 open Purelib.Approximation.Gaussian.Name.Coherent
@@ -75,6 +76,38 @@ open Purelib.Dynamics.Interval.ThreeCycleCover
       secondData (fun _ => thirdData))
 
 set_option genInjectivity false in
+/-- Cached period-three return table, operational `Q_3`-zero, return equivalence, and Horner orbit. -/
+structure DirectThreeReturn (polynomial : CoefficientPolynomial)
+    (base : CoherentNamed) where
+  /-- The cached return polynomial table `Q_3 = P^[3] - X`. -/
+  table : ReturnTable polynomial 3
+  /-- The return table is computed once from the original polynomial. -/
+  table_eq : table = returnTable polynomial 3
+  /-- Operational `Q_3`-zero certificate derived directly from the three-cycle return. -/
+  equation : NamedEquivalent (Horner.polynomialEval table.gaussian base).name (Coherence.exact 0).name
+  /-- Operational return identity `P^[3](x_0) ≃ x_0`. -/
+  returns : NamedEquivalent (iterateChannel polynomial 3 base).name base.name
+  /-- The actual three-step Horner evaluation orbit `[x_0, x_1, x_2, x_3]`. -/
+  orbit : Horner.Orbit (gaussianTable polynomial) base 3
+  /-- The orbit is built directly from the original polynomial and base channel. -/
+  orbit_eq : orbit = Horner.orbit (gaussianTable polynomial) base 3
+
+set_option genInjectivity false in
+/-- Visit equivalences and positive separations for the first two iterates of a direct three-cycle. -/
+structure DirectThreeTracking (polynomial : CoefficientPolynomial)
+    {first second third : CoherentNamed} (base : CoherentNamed) (middle outer : Fin 3) where
+  /-- Operational agreement of `x_1` with the middle sorted cycle channel. -/
+  firstVisit : NamedEquivalent (iterateChannel polynomial 1 base).name
+    (Sidecar.threeChannels first second third middle).name
+  /-- Operational agreement of `x_2` with the opposite outer sorted cycle channel. -/
+  secondVisit : NamedEquivalent (iterateChannel polynomial 2 base).name
+    (Sidecar.threeChannels first second third outer).name
+  /-- Positive rational separation between `x_0` and `x_1`. -/
+  separationOne : OrbitSeparation base (iterateChannel polynomial 1 base)
+  /-- Positive rational separation between `x_0` and `x_2`. -/
+  separationTwo : OrbitSeparation base (iterateChannel polynomial 2 base)
+
+set_option genInjectivity false in
 /-- Direct period-three orbit constructed by reusing the sorted original three-cycle.
 
 The base channel is the outer endpoint belonging exclusively to `A` (`lower`
@@ -82,7 +115,7 @@ in the forward orientation, `upper` in the reverse orientation). Its original
 algebraic sidecar is retained directly; `Q_3`-zero is derived from the three
 cycle steps and `ReturnTable.zeroOfIterateEquivalent`.
 -/
-structure DirectThree (polynomial : Ascending.Rational.Basic.CoefficientPolynomial)
+structure DirectThree (polynomial : CoefficientPolynomial)
     {first second third : CoherentNamed}
     (firstSidecar : Sidecar first) (secondSidecar : Sidecar second) (thirdSidecar : Sidecar third)
     (firstReal : NamedEquivalent first.name first.conj.name)
@@ -104,36 +137,18 @@ structure DirectThree (polynomial : Ascending.Rational.Basic.CoefficientPolynomi
   baseOwner : Sidecar base
   /-- Operational realness of the retained base channel. -/
   baseReal : NamedEquivalent base.name base.conj.name
-  /-- The cached return polynomial table `Q_3 = P^[3] - X`. -/
-  table : ReturnTable polynomial 3
-  /-- The return table is computed once from the original polynomial. -/
-  table_eq : table = returnTable polynomial 3
-  /-- Operational `Q_3`-zero certificate derived directly from the three-cycle return. -/
-  equation : NamedEquivalent (Horner.polynomialEval table.gaussian base).name (Coherence.exact 0).name
-  /-- Operational return identity `P^[3](x_0) ≃ x_0`. -/
-  returns : NamedEquivalent (iterateChannel polynomial 3 base).name base.name
-  /-- The actual three-step Horner evaluation orbit `[x_0, x_1, x_2, x_3]`. -/
-  orbit : Horner.Orbit (gaussianTable polynomial) base 3
-  /-- The orbit is built directly from the original polynomial and base channel. -/
-  orbit_eq : orbit = Horner.orbit (gaussianTable polynomial) base 3
-  /-- Operational agreement of `x_1` with the middle sorted cycle channel. -/
-  firstVisit : NamedEquivalent (iterateChannel polynomial 1 base).name
-    (Sidecar.threeChannels first second third cover.sorted.middle).name
-  /-- Operational agreement of `x_2` with the opposite outer sorted cycle channel. -/
-  secondVisit : NamedEquivalent (iterateChannel polynomial 2 base).name
-    (Sidecar.threeChannels first second third
-      (match cover.graph with | .inl _ => cover.sorted.upper | .inr _ => cover.sorted.lower)).name
-  /-- Positive rational separation between `x_0` and `x_1`. -/
-  separationOne : OrbitSeparation base (iterateChannel polynomial 1 base)
-  /-- Positive rational separation between `x_0` and `x_2`. -/
-  separationTwo : OrbitSeparation base (iterateChannel polynomial 2 base)
+  /-- Cached return table, `Q_3`-zero, return identity, and three-step Horner orbit. -/
+  ret : DirectThreeReturn polynomial base
+  /-- Intermediate visit equivalences and positive separations for `x_1` and `x_2`. -/
+  tracking : DirectThreeTracking polynomial (first := first) (second := second) (third := third) base
+    cover.sorted.middle (match cover.graph with | .inl _ => cover.sorted.upper | .inr _ => cover.sorted.lower)
 
 constructive_injectivity DirectThree
 
 namespace DirectThree
 
 /-- Construct the direct period-three orbit from the sorted three-cycle cover result. -/
-def build (polynomial : Ascending.Rational.Basic.CoefficientPolynomial)
+def build (polynomial : CoefficientPolynomial)
     {first second third : CoherentNamed}
     (firstSidecar : Sidecar first) (secondSidecar : Sidecar second) (thirdSidecar : Sidecar third)
     (firstReal : NamedEquivalent first.name first.conj.name)
@@ -178,8 +193,9 @@ def build (polynomial : Ascending.Rational.Basic.CoefficientPolynomial)
           (match cover.graph with | .inl _ => cover.sorted.upper | .inr _ => cover.sorted.lower)).name := by
       rw [h]
       exact step2
-    exact ⟨cover.sorted.lower, base, rfl, baseOwner, baseReal, table, rfl, equation, step3, orbit, rfl,
-      step1, secondVisit, sep1, sep2⟩
+    exact ⟨cover.sorted.lower, base, rfl, baseOwner, baseReal,
+      ⟨table, rfl, equation, step3, orbit, rfl⟩,
+      ⟨step1, secondVisit, sep1, sep2⟩⟩
   | inr rev =>
     let low := Sidecar.threeChannels first second third cover.sorted.lower
     let mid := Sidecar.threeChannels first second third cover.sorted.middle
@@ -209,11 +225,12 @@ def build (polynomial : Ascending.Rational.Basic.CoefficientPolynomial)
           (match cover.graph with | .inl _ => cover.sorted.upper | .inr _ => cover.sorted.lower)).name := by
       rw [h]
       exact step2
-    exact ⟨cover.sorted.upper, base, rfl, baseOwner, baseReal, table, rfl, equation, step3, orbit, rfl,
-      step1, secondVisit, sep1, sep2⟩
+    exact ⟨cover.sorted.upper, base, rfl, baseOwner, baseReal,
+      ⟨table, rfl, equation, step3, orbit, rfl⟩,
+      ⟨step1, secondVisit, sep1, sep2⟩⟩
 
 /-- In the forward orientation, `DirectThree.build` selects the sorted lower cycle channel as its base. -/
-theorem build_base_forward (polynomial : Ascending.Rational.Basic.CoefficientPolynomial)
+theorem build_base_forward (polynomial : CoefficientPolynomial)
     {first second third : CoherentNamed}
     (firstSidecar : Sidecar first) (secondSidecar : Sidecar second) (thirdSidecar : Sidecar third)
     (firstReal : NamedEquivalent first.name first.conj.name)
@@ -238,7 +255,7 @@ theorem build_base_forward (polynomial : Ascending.Rational.Basic.CoefficientPol
     | inr _ => intro _ h; cases h
 
 /-- In the reverse orientation, `DirectThree.build` selects the sorted upper cycle channel as its base. -/
-theorem build_base_reverse (polynomial : Ascending.Rational.Basic.CoefficientPolynomial)
+theorem build_base_reverse (polynomial : CoefficientPolynomial)
     {first second third : CoherentNamed}
     (firstSidecar : Sidecar first) (secondSidecar : Sidecar second) (thirdSidecar : Sidecar third)
     (firstReal : NamedEquivalent first.name first.conj.name)
@@ -281,8 +298,8 @@ def separation {polynomial : Ascending.Rational.Basic.CoefficientPolynomial}
     OrbitSeparation result.base (iterateChannel polynomial index result.base) := by
   match index with
   | 0 => exact False.elim (Nat.not_succ_le_zero 0 positive)
-  | 1 => exact result.separationOne
-  | 2 => exact result.separationTwo
+  | 1 => exact result.tracking.separationOne
+  | 2 => exact result.tracking.separationTwo
   | k + 3 => exact False.elim (Nat.not_lt_of_ge (Nat.le_add_left 3 k) earlier)
 
 end DirectThree

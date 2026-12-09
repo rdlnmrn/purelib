@@ -88,6 +88,24 @@
         (is (= 1 (:rescanned (build/run! opts))))
         (is (= ["Purelib/Library.lean:1: forbidden project-internal import all: Purelib.Leaf"]
                (get-in (manifest output) ["modules" "Purelib.Library" "violations"])))
+        (source! root "Purelib.Library"
+                 (str "module\nimport Purelib.Leaf\nstructure Wide where\n"
+                      (apply str (for [n ["a" "b" "c" "d" "e" "f" "g" "h" "i"]]
+                                   (str "  " n " : Nat\n")))))
+        (is (= 1 (:rescanned (build/run! opts))))
+        (is (= ["Purelib/Library.lean:3: structure Wide has 9 fields (limit 8); decompose into compact named sub-records"]
+               (get-in (manifest output) ["modules" "Purelib.Library" "violations"])))
+        (source! root "Purelib.Library"
+                 (str "module\nimport Purelib.Leaf\ninductive WideInd where\n  | mk "
+                      (apply str (for [i (range 16)] (str "(a" i " : Nat) ")))
+                      ": WideInd\n"))
+        (is (= 1 (:rescanned (build/run! opts))))
+        (is (= ["Purelib/Library.lean:4: inductive constructor WideInd.mk has 16 binders (limit 15); bundle arguments into a compact payload structure"]
+               (get-in (manifest output) ["modules" "Purelib.Library" "violations"])))
+        (source! root "Purelib.Library" "module\nimport Purelib.Leaf\nabbrev Bad := Nat × Nat × Nat × Nat\n")
+        (is (= 1 (:rescanned (build/run! opts))))
+        (is (= ["Purelib/Library.lean:3: type alias Bad has 4 `Prod` (`×`) factors (limit 3); replace with a nominal `structure`"]
+               (get-in (manifest output) ["modules" "Purelib.Library" "violations"])))
         (source! root "Purelib.Library" "module\nimport Purelib.Leaf\n")
         (is (= 1 (:rescanned (build/run! opts))))
         (is (= [] (get-in (manifest output) ["modules" "Purelib.Library" "violations"])))))))

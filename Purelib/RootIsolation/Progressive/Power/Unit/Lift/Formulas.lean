@@ -1,5 +1,7 @@
 module
 
+import Purelib.Polynomial.Dense.Gaussian.Constants
+
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Nonzero
@@ -30,7 +32,10 @@ import Purelib.Polynomial.Power.Gaussian
 import Purelib.RootIsolation.Progressive.Chamber.Frame
 import Purelib.RootIsolation.State.WindingOne.Basic
 
+open Purelib.RootIsolation.Power.Unit
+
 open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Polynomial.Dense.Gaussian.Constants (gaussianConstant)
 
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Nat.Positive (RootDegree)
@@ -101,21 +106,21 @@ theorem unitMoveLiftHomotopy
     (Vertices.unitMoveLiftBase sourceUnit targetUnit degree degreeAtLeastTwo index)
     [bridgeAnchor, overlap, targetAnchor] source [target, target, target]
   exact .cons
-    (Power.Unit.Segment.Homotopy.unitRobustSegmentHomotopy sourceUnit targetUnit degree degreeAtLeastTwo
+    (Segment.Homotopy.unitRobustSegmentHomotopy sourceUnit targetUnit degree degreeAtLeastTwo
       small sourceIndex
       (Vertices.unitMoveLiftBase_inside_sourceRobustBox sourceUnit targetUnit degree
         degreeAtLeastTwo index)
       (Vertices.unitMoveBridgeAnchor_inside_sourceRobustBox sourceUnit targetUnit degree
         degreeAtLeastTwo small index))
     (.cons
-      (Power.Unit.Segment.Homotopy.unitRobustSegmentConstantTargetHomotopy sourceUnit targetUnit degree
+      (Segment.Homotopy.unitRobustSegmentConstantTargetHomotopy sourceUnit targetUnit degree
         degreeAtLeastTwo small sourceIndex
         (Vertices.unitMoveBridgeAnchor_inside_sourceRobustBox sourceUnit targetUnit degree
           degreeAtLeastTwo small index)
         (Vertices.unitMoveOverlapPoint_inside_sourceRobustBox sourceUnit targetUnit degree
           degreeAtLeastTwo small index))
       (.cons
-        (Power.Unit.Segment.Homotopy.unitRobustSegmentConstantTargetHomotopy targetUnit targetUnit degree
+        (Segment.Homotopy.unitRobustSegmentConstantTargetHomotopy targetUnit targetUnit degree
           degreeAtLeastTwo (UnitMoveSmall.reflexive targetUnit degree
             degreeAtLeastTwo) targetIndex
           (Rebase.Geometry.unitMoveOverlapPoint_inside_targetRobustBox sourceUnit targetUnit
@@ -123,6 +128,66 @@ theorem unitMoveLiftHomotopy
           (Vertices.unitMoveTargetAnchor_inside_targetRobustBox sourceUnit targetUnit
             degree degreeAtLeastTwo small index))
         (.nil targetAnchor target)))
+
+/-- The same three retained move edges compare polynomial images with a common nonzero factor.
+
+The genuine parameter occurrence and its two stationary target occurrences
+retain their original robust-box indices and exact edge order. All three
+segment proofs use the original residual margins after the same factor.
+-/
+theorem unitMoveLiftHomotopy_mul
+    {source target : Canonical}
+    (sourceUnit : normSq source = 1) (targetUnit : normSq target = 1)
+    (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
+    (small : UnitMoveSmall sourceUnit targetUnit degree degreeAtLeastTwo)
+    (index : (Frame.robustChamberFrame (Norm.Nonzero.nonzero_of_normSq_eq_one
+      sourceUnit)
+      sourceUnit degree degreeAtLeastTwo).Index)
+    (factor : Canonical) (nonzero : factor ≠ 0) :
+    Winding.Polygon.Comparison.ChainHomotopyFormula
+      (gaussianConstant factor * Power.Coordinate.coordinatePositivePower (degree.value - 1))
+      (gaussianConstant factor * Monomial.Coordinate.coordinatePolynomial)
+      (Vertices.unitMoveLiftBase sourceUnit targetUnit degree degreeAtLeastTwo index)
+      (Vertices.unitMoveLiftVertices sourceUnit targetUnit degree degreeAtLeastTwo small
+        index)
+      source (Vertices.unitMoveParameterVertices target) := by
+  let sourceIndex := Rebase.Geometry.unitMoveSourceDegreeIndexFromFrame sourceUnit targetUnit
+    degree degreeAtLeastTwo index
+  let targetIndex := Rebase.Geometry.unitMoveTargetDegreeIndexFromSource sourceUnit targetUnit
+    degree degreeAtLeastTwo small index
+  let bridgeAnchor := (Rebase.Geometry.unitMoveBridgeState sourceUnit targetUnit degree
+    degreeAtLeastTwo small index).box.anchor
+  let overlap := Rebase.Geometry.unitMoveOverlapPoint sourceUnit targetUnit degree
+    degreeAtLeastTwo small index
+  let targetAnchor := (Power.Unit.Box.unitRobustBox (Norm.Nonzero.nonzero_of_normSq_eq_one targetUnit)
+    targetUnit degree degreeAtLeastTwo targetIndex).anchor
+  change Winding.Polygon.Comparison.ChainHomotopyFormula _ _
+    (Vertices.unitMoveLiftBase sourceUnit targetUnit degree degreeAtLeastTwo index)
+    [bridgeAnchor, overlap, targetAnchor] source [target, target, target]
+  exact .cons
+    (Segment.Homotopy.unitRobustSegmentHomotopy_mul sourceUnit targetUnit degree degreeAtLeastTwo
+      small sourceIndex
+      (Vertices.unitMoveLiftBase_inside_sourceRobustBox sourceUnit targetUnit degree
+        degreeAtLeastTwo index)
+      (Vertices.unitMoveBridgeAnchor_inside_sourceRobustBox sourceUnit targetUnit degree
+        degreeAtLeastTwo small index) factor nonzero)
+    (.cons
+      (Segment.Homotopy.unitRobustSegmentConstantTargetHomotopy_mul sourceUnit targetUnit degree
+        degreeAtLeastTwo small sourceIndex
+        (Vertices.unitMoveBridgeAnchor_inside_sourceRobustBox sourceUnit targetUnit degree
+          degreeAtLeastTwo small index)
+        (Vertices.unitMoveOverlapPoint_inside_sourceRobustBox sourceUnit targetUnit degree
+          degreeAtLeastTwo small index) factor nonzero)
+      (.cons
+        (Segment.Homotopy.unitRobustSegmentConstantTargetHomotopy_mul targetUnit targetUnit degree
+          degreeAtLeastTwo (UnitMoveSmall.reflexive targetUnit degree
+            degreeAtLeastTwo) targetIndex
+          (Rebase.Geometry.unitMoveOverlapPoint_inside_targetRobustBox sourceUnit targetUnit
+            degree degreeAtLeastTwo small index)
+          (Vertices.unitMoveTargetAnchor_inside_targetRobustBox sourceUnit targetUnit
+            degree degreeAtLeastTwo small index) factor nonzero)
+        (.nil targetAnchor target)))
+
 end Purelib.RootIsolation.Progressive.Power.Unit.Lift.Formulas
 
 end

@@ -8,6 +8,9 @@ public import Purelib.Data.List.GetD
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Flatten
 import Purelib.Tactic.QuotientFreeOmega
+import Purelib.Data.Rat.Grid.Uniform
+
+open Purelib.Data
 
 /-!
 # Original sector grids as Cartesian partitions
@@ -52,11 +55,11 @@ open Purelib.CCL.Progressive
 private theorem consecutive_read (denominator : Nat) : ∀ (count start index : Nat),
     index ≤ count →
     Purelib.Data.List.getElem?
-      (Interval.intervalsBetween (Uniform.Grid.point denominator start)
-        (Uniform.Grid.point denominator (start + count + 1))
-        (Uniform.Grid.nodes denominator start count)) index =
-      some ⟨Uniform.Grid.point denominator (start + index),
-        Uniform.Grid.point denominator (start + index + 1)⟩
+      (Interval.intervalsBetween (Rat.Grid.Uniform.point denominator start)
+        (Rat.Grid.Uniform.point denominator (start + count + 1))
+        (Rat.Grid.Uniform.nodes denominator start count)) index =
+      some ⟨Rat.Grid.Uniform.point denominator (start + index),
+        Rat.Grid.Uniform.point denominator (start + index + 1)⟩
   | 0, start, 0, _ => by rw [Nat.add_zero]; rfl
   | 0, _, index + 1, bounded => (Nat.not_succ_le_zero index bounded).elim
   | count + 1, start, 0, _ => by rw [Nat.add_zero]; rfl
@@ -66,9 +69,9 @@ private theorem consecutive_read (denominator : Nat) : ∀ (count start index : 
       have endpoint : start + (count + 1) + 1 = (start + 1) + count + 1 := by omega0
       have first : start + (index + 1) = (start + 1) + index := by omega0
       change Purelib.Data.List.getElem?
-        (Interval.intervalsBetween (Uniform.Grid.point denominator (start + 1))
-          (Uniform.Grid.point denominator (start + (count + 1) + 1))
-          (Uniform.Grid.nodes denominator (start + 1) count)) index = _
+        (Interval.intervalsBetween (Rat.Grid.Uniform.point denominator (start + 1))
+          (Rat.Grid.Uniform.point denominator (start + (count + 1) + 1))
+          (Rat.Grid.Uniform.nodes denominator (start + 1) count)) index = _
       rw [endpoint, first]
       exact tail
 
@@ -87,7 +90,7 @@ theorem coordinatePartition_read {n : Nat} (positive : 0 < n) (index : Fin n) :
       change Purelib.Data.List.getElem? _ index.val = some
         (⟨lower index, upper index⟩ : Interval)
       convert result using 1
-      unfold lower upper Approximation.Rational.Grid.Unit.node Uniform.Grid.point
+      unfold lower upper Approximation.Rational.Grid.Unit.node Rat.Grid.Uniform.point
       rw [Data.Rat.Fraction.Arithmetic.normalizedDiv_eq,
         Data.Rat.Fraction.Arithmetic.normalizedDiv_eq]
       rfl
@@ -99,7 +102,7 @@ theorem coordinatePartition_length {n : Nat} (positive : 0 < n) :
   | zero => exact (Nat.not_lt_zero 0 positive).elim
   | succ extra =>
       change (Normalized.ofRequest (IntegrationPrograms.uniformCuts extra)).intervals.length = extra + 1
-      rw [Uniform.Grid.uniform_intervals, Interval.intervalsBetween_length, Uniform.Grid.nodes_length]
+      rw [Uniform.Grid.uniform_intervals, Interval.intervalsBetween_length, Rat.Grid.Uniform.nodes_length]
 
 /-- The retained coordinate partition is the ordered table of all original coordinate intervals. -/
 theorem coordinatePartition_intervals {n : Nat} (positive : 0 < n) :

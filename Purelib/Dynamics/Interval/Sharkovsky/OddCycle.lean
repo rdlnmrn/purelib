@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Dynamics.Interval.Sharkovsky.Order
-public import Purelib.Dynamics.Interval.Sharkovsky.PermGraph
+import Purelib.Dynamics.Interval.Sharkovsky.PermGraph
 public import Purelib.Dynamics.Interval.Sharkovsky.CycleInput
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
 import Purelib.Data.Nat.Division

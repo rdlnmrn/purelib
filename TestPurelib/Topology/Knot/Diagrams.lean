@@ -101,16 +101,17 @@ private def r3LeftConfig : R3Config r3LeftDiagram where
   a := ⟨0, by decide⟩
   b := ⟨1, by decide⟩
   c := ⟨2, by decide⟩
-  hab := by decide
-  hac := by decide
-  hbc := by decide
   sign := .positive
-  signA := by decide
-  signB := by decide
-  signC := by decide
-  edgeAB := by decide
-  edgeAC := by decide
-  edgeBC := by decide
+  laws :=
+    { hab := by decide
+      hac := by decide
+      hbc := by decide
+      signA := by decide
+      signB := by decide
+      signC := by decide
+      edgeAB := by decide
+      edgeAC := by decide
+      edgeBC := by decide }
 
 /-- Reidemeister III slides the 3-strand half-twist `σ₀ σ₁ σ₀` preserving writhe `3` and component count `2`. -/
 private theorem r3_slide_equiv :

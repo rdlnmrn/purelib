@@ -6,7 +6,7 @@ import Purelib.Data.Rat.Bounds.Square
 import Purelib.Data.Nat.Order
 import Purelib.Algebra.Group.Negation
 import Purelib.Data.Rat.Fraction.Field
-public import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Interval.Bounds
 import Purelib.Geometry.Rational.Box.Basic
@@ -20,10 +20,15 @@ import Mathlib.Data.Nat.Cast.Defs
 import Mathlib.Order.Basic
 import Mathlib.Order.Defs.PartialOrder
 import Purelib.Data.Gaussian.Norm.Basic
+import Purelib.Data.Gaussian.Norm.Bounds
+import Purelib.Data.Gaussian.Power
+import Purelib.Data.Rat.Fraction.Power.Order
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Tactic.Ring
+
+open Purelib.Data.Gaussian
 
 open Purelib.Algebra.Field (ExplicitField)
 open Purelib.Geometry.Rational (Box)
@@ -76,6 +81,21 @@ end Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport
 
 namespace Purelib.Geometry.Rational.Box.Square.Centered
 
+/-- A positive centered square contains its own original center strictly on all four sides. -/
+public theorem centeredBox_strict_center (center : Data.Gaussian.Basic.Canonical)
+    {radius : Fraction.Rational} (positive : 0 < radius) :
+    (BoxTransport.centeredBox center radius positive.le).StrictContains center := by
+  have lower (coordinate : Fraction.Rational) : coordinate - radius < coordinate := by
+    calc
+      coordinate - radius < coordinate - 0 :=
+        Fraction.Order.Arithmetic.sub_lt_sub_left_direct positive coordinate
+      _ = coordinate := by ring1
+  have upper (coordinate : Fraction.Rational) : coordinate < coordinate + radius := by
+    calc
+      coordinate = coordinate + 0 := by ring1
+      _ < coordinate + radius := Fraction.Order.Arithmetic.add_lt_add_left_direct positive coordinate
+  exact ⟨lower center.re, upper center.re, lower center.im, upper center.im⟩
+
 /-- A squared Euclidean error bounded by the half-width squared places the value in the explicit centred rational box.
 
 The original Gaussian squared displacement is at most the supplied
@@ -84,7 +104,7 @@ displacements from the same centre and hence closed box containment. -/
 public theorem centeredBox_contains_of_normSq_sub_le
     {center value : Data.Gaussian.Basic.Canonical} {radius : Fraction.Rational}
     (radiusNonnegative : 0 ≤ radius)
-    (distanceBound : Data.Gaussian.Norm.Basic.normSq (value - center) ≤ radius ^ 2) :
+    (distanceBound : Norm.Basic.normSq (value - center) ≤ radius ^ 2) :
     (BoxTransport.centeredBox center radius radiusNonnegative).Contains value :=
       by
   have realSquare : (value.re - center.re) ^ 2 ≤ radius ^ 2 :=
@@ -93,7 +113,7 @@ public theorem centeredBox_contains_of_normSq_sub_le
           (value.re - center.re) ^ 2 + (value.im - center.im) ^ 2 :=
         le_add_of_nonneg_right
           (Arithmetic.sq_nonneg_direct _)
-      _ = Data.Gaussian.Norm.Basic.normSq (value - center) := rfl
+      _ = Norm.Basic.normSq (value - center) := rfl
       _ ≤ radius ^ 2 := distanceBound
   have imaginarySquare : (value.im - center.im) ^ 2 ≤ radius ^ 2 :=
     calc
@@ -101,7 +121,7 @@ public theorem centeredBox_contains_of_normSq_sub_le
           (value.re - center.re) ^ 2 + (value.im - center.im) ^ 2 :=
         le_add_of_nonneg_left
           (Arithmetic.sq_nonneg_direct _)
-      _ = Data.Gaussian.Norm.Basic.normSq (value - center) := rfl
+      _ = Norm.Basic.normSq (value - center) := rfl
       _ ≤ radius ^ 2 := distanceBound
   have realBounds := Bounds.Square.signed_bounds_of_sq_le_sq radiusNonnegative realSquare
   have imaginaryBounds :=
@@ -130,6 +150,42 @@ public theorem centeredBox_contains_of_normSq_sub_le
           _ ≤ radius + center.im :=
             add_le_add_left imaginaryBounds.2 center.im
           _ = center.im + radius := by ring1⟩
+
+/-- A positive finite power's quadrance bound places its original parameter in the same zero-centered square.
+
+The original exponent is positive. Comparing nonnegative rational powers
+recovers the parameter quadrance without selecting a power root.
+-/
+public theorem centeredBox_contains_of_power_normSq_le {sheets : Nat} (positive : 0 < sheets)
+    {radius : Fraction.Rational} (nonnegative : 0 ≤ radius) {parameter : Data.Gaussian.Basic.Canonical}
+    (bounded : Norm.Basic.normSq (parameter ^ sheets) ≤ (radius ^ 2) ^ sheets) :
+    (BoxTransport.centeredBox 0 radius nonnegative).Contains parameter := by
+  apply centeredBox_contains_of_normSq_sub_le nonnegative
+  rw [Data.Gaussian.Basic.sub_zero]
+  rw [Data.Gaussian.Power.normSq_pow] at bounded
+  exact Fraction.Power.Order.le_of_pow_le_pow (Arithmetic.sq_nonneg_direct _) positive bounded
+
+/-- A target and power residual paying the same quarter budget place the parameter in the zero-centered square.
+
+Both displayed bounds use the same original radius and positive exponent.
+The squared triangle estimate bounds the actual power, then positive-power
+comparison recovers containment of the parameter itself.
+-/
+public theorem centeredBox_contains_of_power_residual_le {sheets : Nat} (positive : 0 < sheets)
+    {radius : Fraction.Rational} (nonnegative : 0 ≤ radius) {parameter target : Data.Gaussian.Basic.Canonical}
+    (targetBound : Norm.Basic.normSq target ≤ (radius ^ 2) ^ sheets / 4)
+    (residual : Norm.Basic.normSq (parameter ^ sheets - target) ≤ (radius ^ 2) ^ sheets / 4) :
+    (BoxTransport.centeredBox 0 radius nonnegative).Contains parameter := by
+  apply centeredBox_contains_of_power_normSq_le positive nonnegative
+  have scalar : parameter ^ sheets = (parameter ^ sheets - target) + target := by ring1
+  have triangle := Data.Gaussian.Norm.Bounds.normSq_add_le_two (parameter ^ sheets - target) target
+  rw [← scalar] at triangle
+  have paid : 2 * ((radius ^ 2) ^ sheets / 4 + (radius ^ 2) ^ sheets / 4) = (radius ^ 2) ^ sheets := by
+    calc
+      _ = ((radius ^ 2) ^ sheets / 4) * 4 := by ring1
+      _ = _ := Fraction.Field.div_mul_cancel_of_ne _ 4 (by decide)
+  exact (triangle.trans (Arithmetic.mul_le_mul_of_nonneg_left_direct
+    (Arithmetic.add_le_add_direct residual targetBound) (by decide))).trans_eq paid
 
 end Purelib.Geometry.Rational.Box.Square.Centered
 
@@ -568,7 +624,7 @@ public theorem centeredSquare_normSq_sub_center_le
     (c : Data.Gaussian.Basic.Canonical) {r : Fraction.Rational} (nonnegative : 0 ≤ r)
     {z : Data.Gaussian.Basic.Canonical} (inside : (Affine.centeredSquare c r
       nonnegative).Contains z) :
-    Data.Gaussian.Norm.Basic.normSq (z - c) ≤ 2 * r ^ 2 := by
+    Norm.Basic.normSq (z - c) ≤ 2 * r ^ 2 := by
   have xLower : -r ≤ z.re - c.re := by
     have shifted := Arithmetic.sub_le_sub_right_direct inside.1 c.re
     calc
@@ -596,7 +652,7 @@ public theorem centeredSquare_normSq_sub_center_le
   have negSquare : (-r) ^ 2 = r ^ 2 := by ring1
   rw [negSquare, Basic.max_self] at xSquare ySquare
   calc
-    Data.Gaussian.Norm.Basic.normSq (z - c) = (z.re - c.re) ^ 2 + (z.im - c.im) ^ 2 := rfl
+    Norm.Basic.normSq (z - c) = (z.re - c.re) ^ 2 + (z.im - c.im) ^ 2 := rfl
     _ ≤ r ^ 2 + r ^ 2 := add_le_add xSquare ySquare
     _ = 2 * r ^ 2 := by ring1
 

@@ -516,7 +516,7 @@ end OtherPoint
 /-- The standard anti-diagonal conic matrix `J = [[0, 0, -1], [0, 2, 0], [-1, 0, 0]]`, whose zero
 locus is parametrized by `[u₀² : u₀ u₁ : u₁²]`. -/
 @[expose] def stdConicJ (K : Type*) [ExplicitField K] : Sym3 K :=
-  ⟨0, 0, -1, 2, 0, 0⟩
+  ⟨⟨0, 2, 0⟩, ⟨0, -1, 0⟩⟩
 
 /-- `det(J) = -2`. -/
 theorem stdConicJ_det {K : Type*} [ExplicitField K] : (stdConicJ K).det = -2 := by

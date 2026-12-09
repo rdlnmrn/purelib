@@ -241,6 +241,8 @@ theorem margin_mul_radius_sq_le {z : Basic.Canonical}
     profile.margin * sample.output.radius ^ 2 ≤ 12 * normSq (p.eval z) := by
   have linearLower := Newton.Box.Band.Bounds.newtonLinearization_band_boundary_lower sample.output.newton
     sample.output.band sample.output.radiusPositive.le boundary
+  change Derivative.Separation.Squarefree.derivativeMargin squarefree current.box * sample.output.radius ^ 2 ≤
+    Norm.Basic.normSq ((Newton.Box.Linearization.newtonLinearization p sample.output.source.box).eval z) at linearLower
   rw [← profile.margin_eq] at linearLower
   rw [Norm.Basic.normSq_eq_canonical] at linearLower
   have errorBound := Newton.Box.Band.Bounds.newtonError_le_bandBudget sample.output.newton

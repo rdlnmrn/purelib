@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Preparation.Path.RootTransport.Family
-import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Geometry.Rational.Affine
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.RootIsolation.Exact.LargeSquare
@@ -159,6 +159,22 @@ public theorem terminal_cons {start middle finish : Rational} {parts : List Part
 end RootFamilyTrace
 
 set_option genInjectivity false in
+/-- Starting-fibre admission, cached fibre, degree-indexed isolation and initial root seed for `RootContinuation`. -/
+public structure RootContinuationInitial {bounds : data.RootBounds} (budget : RootStepBudget bounds) where
+  /-- The original starting parameter belongs to its own closed interval. -/
+  startInside : interval.Contains interval.lower
+  /-- The original starting fibre and its retained axis elimination cache. -/
+  initialFibre : RootFibre data interval.lower
+  /-- The complete original degree-indexed isolation at the starting fibre. -/
+  initialIsolation : Exact.Basic.Output (data.polynomialAt interval.lower)
+    (largeSquareBox (data.polynomialAt interval.lower)) (data.polynomialAt interval.lower).natDegree
+  /-- The initialization consumes the exact retained starting fibre and its original elimination. -/
+  initialIsolation_eq : initialIsolation = Exact.LargeSquare.isolateLargeSquare initialFibre.input.degreeAtLeastTwo
+    initialFibre.input.squarefree initialFibre.elimination
+  /-- One retained initial restart for each original isolated root track. -/
+  seed : RootSeed budget startInside initialIsolation
+
+set_option genInjectivity false in
 /-- Original root continuation on a regular affine leg of degree at least two.
 
 The root enclosure and exact dyadic route share one boundary budget. The
@@ -176,22 +192,40 @@ public structure RootContinuation (data : Prepared family origin direction inter
   schedule : RootSchedule bounds budget.movement budget.floor
   /-- The whole original schedule with every target fibre acquired once. -/
   route : RootFibreRoute budget interval.lower interval.upper schedule.parts
-  /-- The original starting parameter belongs to its own closed interval. -/
-  startInside : interval.Contains interval.lower
-  /-- The original starting fibre and its retained axis elimination cache. -/
-  initialFibre : RootFibre data interval.lower
-  /-- The complete original degree-indexed isolation at the starting fibre. -/
-  initialIsolation : Exact.Basic.Output (data.polynomialAt interval.lower)
-    (largeSquareBox (data.polynomialAt interval.lower)) (data.polynomialAt interval.lower).natDegree
-  /-- The initialization consumes the exact retained starting fibre and its original elimination. -/
-  initialIsolation_eq : initialIsolation = Exact.LargeSquare.isolateLargeSquare initialFibre.input.degreeAtLeastTwo
-    initialFibre.input.squarefree initialFibre.elimination
-  /-- One retained initial restart for each original isolated root track. -/
-  seed : RootSeed budget startInside initialIsolation
+  /-- The starting-fibre admission, cached fibre, isolation and initial root seed. -/
+  initial : RootContinuationInitial budget
   /-- The exact trace of that same full root family through every retained part. -/
-  trace : RootFamilyTrace budget (data.polynomialAt interval.lower).natDegree route seed.owners
+  trace : RootFamilyTrace budget (data.polynomialAt interval.lower).natDegree route initial.seed.owners
 
 constructive_injectivity RootContinuation
+
+/-- The original starting parameter belongs to its own closed interval. -/
+public theorem RootContinuation.startInside (continuation : data.RootContinuation) :
+    interval.Contains interval.lower :=
+  continuation.initial.startInside
+
+/-- The original starting fibre and its retained axis elimination cache. -/
+public abbrev RootContinuation.initialFibre (continuation : data.RootContinuation) :
+    RootFibre data interval.lower :=
+  continuation.initial.initialFibre
+
+/-- The complete original degree-indexed isolation at the starting fibre. -/
+public abbrev RootContinuation.initialIsolation (continuation : data.RootContinuation) :
+    Exact.Basic.Output (data.polynomialAt interval.lower)
+      (largeSquareBox (data.polynomialAt interval.lower)) (data.polynomialAt interval.lower).natDegree :=
+  continuation.initial.initialIsolation
+
+/-- The initialization consumes the exact retained starting fibre and its original elimination. -/
+public theorem RootContinuation.initialIsolation_eq (continuation : data.RootContinuation) :
+    continuation.initialIsolation =
+      Exact.LargeSquare.isolateLargeSquare continuation.initialFibre.input.degreeAtLeastTwo
+        continuation.initialFibre.input.squarefree continuation.initialFibre.elimination :=
+  continuation.initial.initialIsolation_eq
+
+/-- One retained initial restart for each original isolated root track. -/
+public abbrev RootContinuation.seed (continuation : data.RootContinuation) :
+    RootSeed continuation.budget continuation.startInside continuation.initialIsolation :=
+  continuation.initial.seed
 
 /-- Isolate and continue the exact root family with a specified common radius and boundary budget.
 
@@ -211,7 +245,7 @@ is available for dependent consumers of the resulting original trace.
     fibre.input.squarefree fibre.elimination
   let seed := RootSeed.build budget startInside output fibre.input.degreeAtLeastTwo
   let trace := RootFamilyTrace.build regular route seed.owners
-  ⟨regular, bounds, budget, schedule, route, startInside, fibre, output, rfl, seed, trace⟩
+  ⟨regular, bounds, budget, schedule, route, ⟨startInside, fibre, output, rfl, seed⟩, trace⟩
 
 /-- Isolate and continue the exact degree-indexed root family along an original regular affine leg. -/
 public def Regular.continueRoots (regular : data.Regular) (degreeAtLeastTwo : 2 ≤ family.coeffs.length - 1) :

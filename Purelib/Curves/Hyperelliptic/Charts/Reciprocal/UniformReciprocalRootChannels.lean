@@ -131,7 +131,7 @@ namespace RootModel
   RootModel cell :=
   ⟨cell.model.refine 2, rfl, by
     rw [Model.refine_bound, quarterRadius_eq_mul_pow]
-    exact (Arithmetic.mul_le_mul_of_nonneg_right_direct cell.model.bound_small
+    exact (Arithmetic.mul_le_mul_of_nonneg_right_direct cell.model.bound_sixteenth
       (by decide +kernel : (0 : Coordinate) ≤ (1 / 4) ^ 2)).trans_eq (by decide +kernel)⟩
 
 /-- Refining an original inverse model by a sum equals the corresponding successive refinements. -/

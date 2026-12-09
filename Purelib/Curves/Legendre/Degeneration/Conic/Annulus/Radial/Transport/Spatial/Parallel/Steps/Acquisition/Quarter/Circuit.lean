@@ -71,6 +71,52 @@ end ClosingType
 
 end Cache
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+
+set_option genInjectivity false in
+/-- Factory and composition laws for the four paid circuit realizations and closing seam. -/
+structure CacheLaws
+    (first : Input.Realization firstInput sourceOwner agreement)
+    (second : Result.Cache (left := circuit.first) (right := circuit.second)
+      (leftInput := firstInput) (sourceOwner := sourceOwner) (agreement := agreement)
+      first secondInput Waist.directions_join.1 circuit.first_second)
+    (third : Result.Cache (left := circuit.second) (right := circuit.third)
+      (leftInput := secondInput) (sourceOwner := second.seam.owner) (agreement := second.seam.nextAgreement)
+      second.paid thirdInput Waist.directions_join.2.1 circuit.second_third)
+    (fourth : Result.Cache (left := circuit.third) (right := circuit.fourth)
+      (leftInput := thirdInput) (sourceOwner := third.seam.owner) (agreement := third.seam.nextAgreement)
+      third.paid fourthInput Waist.directions_join.2.2.1 circuit.third_fourth)
+    (closing : Cache.Closing
+      (circuit := circuit) (firstInput := firstInput) (fourthInput := fourthInput) fourth.paid)
+    (returnEquivalent : NamedEquivalent
+      (ownerRootName fourth.paid.finishOwner.parameterNonzero fourth.paid.finishOwner)
+      (ownerRootName sourceOwner.parameterNonzero sourceOwner)) : Prop where
+  /-- The retained first realization is literally the supplied value, without another paid execution. -/
+  first_eq : first = initial
+  /-- The stored second continuation is the exact original shared continuation factory on its actual inputs. -/
+  second_eq : second = Result.Cache.build (left := circuit.first) (right := circuit.second)
+    (leftInput := firstInput) (sourceOwner := sourceOwner) (agreement := agreement)
+    first secondInput Waist.directions_join.1 circuit.first_second
+  /-- The stored third continuation is the exact original shared continuation factory on its actual inputs. -/
+  third_eq : third = Result.Cache.build (left := circuit.second) (right := circuit.third)
+    (leftInput := secondInput) (sourceOwner := second.seam.owner) (agreement := second.seam.nextAgreement)
+    second.paid thirdInput Waist.directions_join.2.1 circuit.second_third
+  /-- The stored fourth continuation is the exact original shared continuation factory on its actual inputs. -/
+  fourth_eq : fourth = Result.Cache.build (left := circuit.third) (right := circuit.fourth)
+    (leftInput := thirdInput) (sourceOwner := third.seam.owner) (agreement := third.seam.nextAgreement)
+    third.paid fourthInput Waist.directions_join.2.2.1 circuit.third_fourth
+  /-- The closing receipt is exactly the original signed seam factory on these SAME retained endpoints. -/
+  closing_eq : Cache.ClosingFactory
+    (circuit := circuit) (firstInput := firstInput) (fourthInput := fourthInput) fourth.paid closing
+  /-- The final comparison composes the SAME original closing witness and original initial source agreement. -/
+  returnEquivalent_eq : returnEquivalent = closing.joined.trans agreement
+
+set_option genInjectivity false in
 /-- Four actual paid realizations retain the same original ordered continuation and closing factories.
 
 Each Input retains its whole original Steps quarter or actual numerical
@@ -79,77 +125,32 @@ continuations pass the literal stored finish Owner and operational witness
 forward; the last original signed seam derives closure without rebuilding
 the first quarter. No desired return relation is an input.
 -/
-@[expose] def Cache :=
-  Σ first : { retained : Input.Realization firstInput sourceOwner agreement // retained = initial },
-    Σ second : { retained : Result.Cache (left := circuit.first) (right := circuit.second)
-          (leftInput := firstInput) (sourceOwner := sourceOwner) (agreement := agreement)
-          first.val secondInput Waist.directions_join.1 circuit.first_second //
-        retained = Result.Cache.build (left := circuit.first) (right := circuit.second)
-          (leftInput := firstInput) (sourceOwner := sourceOwner) (agreement := agreement)
-          first.val secondInput Waist.directions_join.1 circuit.first_second },
-      Σ third : { retained : Result.Cache (left := circuit.second) (right := circuit.third)
-            (leftInput := secondInput) (sourceOwner := second.val.seam.owner)
-            (agreement := second.val.seam.nextAgreement)
-            second.val.paid thirdInput Waist.directions_join.2.1 circuit.second_third //
-          retained = Result.Cache.build (left := circuit.second) (right := circuit.third)
-            (leftInput := secondInput) (sourceOwner := second.val.seam.owner)
-            (agreement := second.val.seam.nextAgreement)
-            second.val.paid thirdInput Waist.directions_join.2.1 circuit.second_third },
-        Σ fourth : { retained : Result.Cache (left := circuit.third) (right := circuit.fourth)
-              (leftInput := thirdInput) (sourceOwner := third.val.seam.owner)
-              (agreement := third.val.seam.nextAgreement)
-              third.val.paid fourthInput Waist.directions_join.2.2.1 circuit.third_fourth //
-            retained = Result.Cache.build (left := circuit.third) (right := circuit.fourth)
-              (leftInput := thirdInput) (sourceOwner := third.val.seam.owner)
-              (agreement := third.val.seam.nextAgreement)
-              third.val.paid fourthInput Waist.directions_join.2.2.1 circuit.third_fourth },
-          Σ closing : { retained : Cache.Closing
-                (circuit := circuit) (firstInput := firstInput) (fourthInput := fourthInput) fourth.val.paid //
-              Cache.ClosingFactory (circuit := circuit) (firstInput := firstInput) (fourthInput := fourthInput)
-                fourth.val.paid retained },
-            { returned : NamedEquivalent
-                  (ownerRootName fourth.val.paid.finishOwner.parameterNonzero fourth.val.paid.finishOwner)
-                  (ownerRootName sourceOwner.parameterNonzero sourceOwner) //
-                returned = closing.val.joined.trans agreement }
+structure Cache where
+  /-- The SAME supplied complete first paid realization. -/
+  first : Input.Realization firstInput sourceOwner agreement
+  /-- The complete actual first-to-second continuation on the SAME initial Owner and witness. -/
+  second : Result.Cache (left := circuit.first) (right := circuit.second)
+    (leftInput := firstInput) (sourceOwner := sourceOwner) (agreement := agreement)
+    first secondInput Waist.directions_join.1 circuit.first_second
+  /-- The complete actual second-to-third continuation on the SAME preceding stored Owner and witness. -/
+  third : Result.Cache (left := circuit.second) (right := circuit.third)
+    (leftInput := secondInput) (sourceOwner := second.seam.owner) (agreement := second.seam.nextAgreement)
+    second.paid thirdInput Waist.directions_join.2.1 circuit.second_third
+  /-- The complete actual third-to-fourth continuation on the SAME preceding stored Owner and witness. -/
+  fourth : Result.Cache (left := circuit.third) (right := circuit.fourth)
+    (leftInput := thirdInput) (sourceOwner := third.seam.owner) (agreement := third.seam.nextAgreement)
+    third.paid fourthInput Waist.directions_join.2.2.1 circuit.third_fourth
+  /-- The original signed fourth-to-first handoff on the SAME actual paid terminal Owner. -/
+  closing : Cache.Closing
+    (circuit := circuit) (firstInput := firstInput) (fourthInput := fourthInput) fourth.paid
+  /-- The derived actual terminal-to-initial full-cubic comparison. -/
+  returnEquivalent : NamedEquivalent
+    (ownerRootName fourth.paid.finishOwner.parameterNonzero fourth.paid.finishOwner)
+    (ownerRootName sourceOwner.parameterNonzero sourceOwner)
+  /-- Factory and composition laws for the retained quarters and closing seam. -/
+  laws : CacheLaws initial secondInput thirdInput fourthInput first second third fourth closing returnEquivalent
 
-/-- Naming the closing carrier preserves the complete original dependent tuple type for every input. -/
-private theorem cache_type_eq_original :
-    Cache initial secondInput thirdInput fourthInput =
-  Σ first : { retained : Input.Realization firstInput sourceOwner agreement // retained = initial },
-    Σ second : { retained : Result.Cache (left := circuit.first) (right := circuit.second)
-          (leftInput := firstInput) (sourceOwner := sourceOwner) (agreement := agreement)
-          first.val secondInput Waist.directions_join.1 circuit.first_second //
-        retained = Result.Cache.build (left := circuit.first) (right := circuit.second)
-          (leftInput := firstInput) (sourceOwner := sourceOwner) (agreement := agreement)
-          first.val secondInput Waist.directions_join.1 circuit.first_second },
-      Σ third : { retained : Result.Cache (left := circuit.second) (right := circuit.third)
-            (leftInput := secondInput) (sourceOwner := second.val.seam.owner)
-            (agreement := second.val.seam.nextAgreement)
-            second.val.paid thirdInput Waist.directions_join.2.1 circuit.second_third //
-          retained = Result.Cache.build (left := circuit.second) (right := circuit.third)
-            (leftInput := secondInput) (sourceOwner := second.val.seam.owner)
-            (agreement := second.val.seam.nextAgreement)
-            second.val.paid thirdInput Waist.directions_join.2.1 circuit.second_third },
-        Σ fourth : { retained : Result.Cache (left := circuit.third) (right := circuit.fourth)
-              (leftInput := thirdInput) (sourceOwner := third.val.seam.owner)
-              (agreement := third.val.seam.nextAgreement)
-              third.val.paid fourthInput Waist.directions_join.2.2.1 circuit.third_fourth //
-            retained = Result.Cache.build (left := circuit.third) (right := circuit.fourth)
-              (leftInput := thirdInput) (sourceOwner := third.val.seam.owner)
-              (agreement := third.val.seam.nextAgreement)
-              third.val.paid fourthInput Waist.directions_join.2.2.1 circuit.third_fourth },
-          Σ closing : { retained : Transport.Seam.Receipt (left := circuit.fourth) (right := circuit.first)
-                fourth.val.paid.finishReading firstInput.sourceReading
-                fourth.val.paid.finishOwner fourth.val.paid.finishEquivalent
-                fourth.val.paid.finish_time firstInput.source_time
-                Waist.directions_join.2.2.2 circuit.fourth_first //
-              retained = fourth.val.paid.seam firstInput Waist.directions_join.2.2.2 circuit.fourth_first },
-            { returned : NamedEquivalent
-                  (ownerRootName fourth.val.paid.finishOwner.parameterNonzero fourth.val.paid.finishOwner)
-                  (ownerRootName sourceOwner.parameterNonzero sourceOwner) //
-                returned = closing.val.joined.trans agreement } := by
-  unfold Cache Cache.Closing Cache.ClosingFactory
-  rfl
+end
 
 namespace Cache
 
@@ -166,93 +167,48 @@ def build : Cache initial secondInput thirdInput fourthInput :=
     third.paid fourthInput Waist.directions_join.2.2.1 circuit.third_fourth
   let closing := fourth.paid.seam firstInput Waist.directions_join.2.2.2 circuit.fourth_first
   let returned := closing.joined.trans agreement
-  ⟨⟨initial, rfl⟩, ⟨second, rfl⟩, ⟨third, rfl⟩, ⟨fourth, rfl⟩, ⟨closing, rfl⟩, ⟨returned, rfl⟩⟩
+  ⟨initial, second, third, fourth, closing, returned, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
 
+section LawProjections
+
+variable {initial secondInput thirdInput fourthInput}
 variable (cache : Cache initial secondInput thirdInput fourthInput)
 
-/-- Read the SAME supplied complete first paid realization. -/
-@[expose] def first : Input.Realization firstInput sourceOwner agreement := cache.1.val
-
 /-- The retained first realization is literally the supplied value, without another paid execution. -/
-theorem first_eq : cache.first = initial := cache.1.property
+theorem first_eq : cache.first = initial := cache.laws.first_eq
 
-/-- Read the complete actual first-to-second continuation on the SAME initial Owner and witness. -/
-@[expose] def second : Result.Cache
-    (site := site) (parameter := parameter) (leftQuarter := .first) (rightQuarter := .second)
-    (left := circuit.first) (right := circuit.second) (leftInput := firstInput)
-    (sourceOwner := sourceOwner) (agreement := agreement)
-    (first (site := site) (parameter := parameter) (circuit := circuit)
-      (firstInput := firstInput) (sourceOwner := sourceOwner)
-      (agreement := agreement) (initial := initial)
-      (secondInput := secondInput) (thirdInput := thirdInput)
-      (fourthInput := fourthInput) cache)
-    secondInput Waist.directions_join.1 circuit.first_second :=
-  cache.2.1.val
+/-- The stored second continuation is the exact original shared continuation factory on its actual inputs. -/
+theorem second_eq : cache.second = Result.Cache.build (left := circuit.first) (right := circuit.second)
+    (leftInput := firstInput) (sourceOwner := sourceOwner) (agreement := agreement)
+    cache.first secondInput Waist.directions_join.1 circuit.first_second :=
+  cache.laws.second_eq
 
-/-- Read the complete actual second-to-third continuation on the SAME preceding stored Owner and witness. -/
-@[expose] def third : Result.Cache
-    (site := site) (parameter := parameter) (leftQuarter := .second) (rightQuarter := .third)
-    (left := circuit.second) (right := circuit.third) (leftInput := secondInput)
-    (sourceOwner := (second (site := site) (parameter := parameter) (circuit := circuit)
-      (firstInput := firstInput) (sourceOwner := sourceOwner)
-      (agreement := agreement) (initial := initial)
-      (secondInput := secondInput) (thirdInput := thirdInput)
-      (fourthInput := fourthInput) cache).seam.owner)
-    (agreement := (second (site := site) (parameter := parameter) (circuit := circuit)
-      (firstInput := firstInput) (sourceOwner := sourceOwner)
-      (agreement := agreement) (initial := initial)
-      (secondInput := secondInput) (thirdInput := thirdInput)
-      (fourthInput := fourthInput) cache).seam.nextAgreement)
-    (second (site := site) (parameter := parameter) (circuit := circuit)
-      (firstInput := firstInput) (sourceOwner := sourceOwner)
-      (agreement := agreement) (initial := initial)
-      (secondInput := secondInput) (thirdInput := thirdInput)
-      (fourthInput := fourthInput) cache).paid
-    thirdInput Waist.directions_join.2.1 circuit.second_third :=
-  Data.Sigma.thirdSubtypeValue cache
+/-- The stored third continuation is the exact original shared continuation factory on its actual inputs. -/
+theorem third_eq : cache.third = Result.Cache.build (left := circuit.second) (right := circuit.third)
+    (leftInput := secondInput) (sourceOwner := cache.second.seam.owner)
+    (agreement := cache.second.seam.nextAgreement)
+    cache.second.paid thirdInput Waist.directions_join.2.1 circuit.second_third :=
+  cache.laws.third_eq
 
-/-- Read the complete actual third-to-fourth continuation on the SAME preceding stored Owner and witness. -/
-@[expose] def fourth : Result.Cache
-    (site := site) (parameter := parameter) (leftQuarter := .third) (rightQuarter := .fourth)
-    (left := circuit.third) (right := circuit.fourth) (leftInput := thirdInput)
-    (sourceOwner := (third (site := site) (parameter := parameter) (circuit := circuit)
-      (firstInput := firstInput) (sourceOwner := sourceOwner)
-      (agreement := agreement) (initial := initial)
-      (secondInput := secondInput) (thirdInput := thirdInput)
-      (fourthInput := fourthInput) cache).seam.owner)
-    (agreement := (third (site := site) (parameter := parameter) (circuit := circuit)
-      (firstInput := firstInput) (sourceOwner := sourceOwner)
-      (agreement := agreement) (initial := initial)
-      (secondInput := secondInput) (thirdInput := thirdInput)
-      (fourthInput := fourthInput) cache).seam.nextAgreement)
-    (third (site := site) (parameter := parameter) (circuit := circuit)
-      (firstInput := firstInput) (sourceOwner := sourceOwner)
-      (agreement := agreement) (initial := initial)
-      (secondInput := secondInput) (thirdInput := thirdInput)
-      (fourthInput := fourthInput) cache).paid
-    fourthInput Waist.directions_join.2.2.1 circuit.third_fourth :=
-  Data.Sigma.fourthSubtypeValue cache
+/-- The stored fourth continuation is the exact original shared continuation factory on its actual inputs. -/
+theorem fourth_eq : cache.fourth = Result.Cache.build (left := circuit.third) (right := circuit.fourth)
+    (leftInput := thirdInput) (sourceOwner := cache.third.seam.owner)
+    (agreement := cache.third.seam.nextAgreement)
+    cache.third.paid fourthInput Waist.directions_join.2.2.1 circuit.third_fourth :=
+  cache.laws.fourth_eq
 
-/-- Read the original signed fourth-to-first handoff on the SAME actual paid terminal Owner. -/
-@[expose] def closing : Closing
-    (site := site) (parameter := parameter) (circuit := circuit) (firstInput := firstInput)
-    (fourthInput := fourthInput)
-    (fourthSourceOwner := (fourth (site := site) (parameter := parameter) (circuit := circuit)
-      (firstInput := firstInput) (sourceOwner := sourceOwner)
-      (agreement := agreement) (initial := initial)
-      (secondInput := secondInput) (thirdInput := thirdInput)
-      (fourthInput := fourthInput) cache).seam.owner)
-    (fourthAgreement := (fourth (site := site) (parameter := parameter) (circuit := circuit)
-      (firstInput := firstInput) (sourceOwner := sourceOwner)
-      (agreement := agreement) (initial := initial)
-      (secondInput := secondInput) (thirdInput := thirdInput)
-      (fourthInput := fourthInput) cache).seam.nextAgreement)
-    (fourth (site := site) (parameter := parameter) (circuit := circuit)
-      (firstInput := firstInput) (sourceOwner := sourceOwner)
-      (agreement := agreement) (initial := initial)
-      (secondInput := secondInput) (thirdInput := thirdInput)
-      (fourthInput := fourthInput) cache).paid :=
-  Data.Sigma.fifthSubtypeValue cache
+/-- The closing receipt is exactly the original signed seam factory on these SAME retained endpoints. -/
+theorem closing_eq : Cache.ClosingFactory
+    (circuit := circuit) (firstInput := firstInput) (fourthInput := fourthInput) cache.fourth.paid cache.closing :=
+  cache.laws.closing_eq
+
+/-- The final comparison composes the SAME original closing witness and original initial source agreement. -/
+theorem returnEquivalent_eq : cache.returnEquivalent = cache.closing.joined.trans agreement :=
+  cache.laws.returnEquivalent_eq
+
+end LawProjections
+
+variable (cache : Cache initial secondInput thirdInput fourthInput)
 
 /-- Read the literal actual terminal full-cubic Owner of the fourth paid realization. -/
 @[expose] def finishOwner : OwnerAt site parameter .fourth (of_decide_eq_true rfl)
@@ -268,38 +224,6 @@ theorem first_eq : cache.first = initial := cache.1.property
 
 /-- The returned Owner retains the whole actual terminal Owner with only the proved geometric index changed. -/
 theorem returnOwner_heq : HEq cache.returnOwner cache.finishOwner := cache.closing.owner_heq
-
-/-- Read the derived actual terminal-to-initial full-cubic comparison. -/
-@[expose] def returnEquivalent : NamedEquivalent
-    (ownerRootName cache.finishOwner.parameterNonzero cache.finishOwner)
-    (ownerRootName sourceOwner.parameterNonzero sourceOwner) := Data.Sigma.sixthSubtypeValue cache
-
-/-- The stored second continuation is the exact original shared continuation factory on its actual inputs. -/
-theorem second_eq : cache.second = Result.Cache.build
-    (left := circuit.first) (right := circuit.second) (leftInput := firstInput)
-    (sourceOwner := sourceOwner) (agreement := agreement)
-    cache.first secondInput Waist.directions_join.1 circuit.first_second := cache.2.1.property
-
-/-- The stored third continuation is the exact original shared continuation factory on its actual inputs. -/
-theorem third_eq : cache.third = Result.Cache.build
-    (left := circuit.second) (right := circuit.third) (leftInput := secondInput)
-    (sourceOwner := cache.second.seam.owner) (agreement := cache.second.seam.nextAgreement)
-    cache.second.paid thirdInput Waist.directions_join.2.1 circuit.second_third := cache.2.2.1.property
-
-/-- The stored fourth continuation is the exact original shared continuation factory on its actual inputs. -/
-theorem fourth_eq : cache.fourth = Result.Cache.build
-    (left := circuit.third) (right := circuit.fourth) (leftInput := thirdInput)
-    (sourceOwner := cache.third.seam.owner) (agreement := cache.third.seam.nextAgreement)
-    cache.third.paid fourthInput Waist.directions_join.2.2.1 circuit.third_fourth := cache.2.2.2.1.property
-
-/-- The closing receipt is exactly the original signed seam factory on these SAME retained endpoints. -/
-theorem closing_eq : cache.closing =
-    cache.fourth.paid.seam firstInput Waist.directions_join.2.2.2 circuit.fourth_first :=
-  Data.Sigma.fifthSubtypeValue_property cache
-
-/-- The final comparison composes the SAME original closing witness and original initial source agreement. -/
-theorem returnEquivalent_eq : cache.returnEquivalent = cache.closing.joined.trans agreement :=
-  Data.Sigma.sixthSubtypeValue_property cache
 
 /-- Exact geometric Owner-name transport retains the SAME derived full-cubic return comparison schedule. -/
 def returnEquivalentAt : NamedEquivalent
@@ -369,14 +293,14 @@ theorem build_eq : build initial secondOriginal thirdOriginal fourthOriginal =
 variable (execution : Execution initial secondOriginal thirdOriginal fourthOriginal)
 
 /-- Read the identical already completed first paid quarter without calling its factory again. -/
-@[expose] def first : Quarter firstOriginal sourceOwner agreement := execution.1.val
+@[expose] def first : Quarter firstOriginal sourceOwner agreement := Cache.first execution
 
 /-- The first whole paid execution is literally the supplied cache. -/
-theorem first_eq : execution.first = initial := execution.1.property
+theorem first_eq : execution.first = initial := Cache.first_eq execution
 
 /-- Read the complete stored first-to-second handoff and second paid quarter, preserving all input caches. -/
 @[expose] def second : Continuation.Result (left := circuit.first) (right := circuit.second)
-    execution.first rfl secondOriginal rfl Waist.directions_join.1 circuit.first_second := execution.2.1.val
+    execution.first rfl secondOriginal rfl Waist.directions_join.1 circuit.first_second := Cache.second execution
 
 /-- Read the stored second-to-third handoff and third paid quarter on the identical actual second finishOwner. -/
 @[expose] def third : Continuation.Result (left := circuit.second) (right := circuit.third)
@@ -393,11 +317,6 @@ theorem first_eq : execution.first = initial := execution.1.property
     (sourceOwner := sourceOwner) (agreement := agreement) (initial := initial)
     (secondInput := Input.ofSteps secondOriginal rfl) (thirdInput := Input.ofSteps thirdOriginal rfl)
     (fourthInput := Input.ofSteps fourthOriginal rfl) execution
-
-/-- The shared readback is the identical literal old fourth cached value. -/
-private theorem fourth_eq_projection : execution.fourth = execution.2.2.2.1.val := by
-  unfold fourth Cache.fourth
-  exact Data.Sigma.fourthSubtypeValue_eq execution
 
 /-- Read the complete fourth-to-first full-cubic endpoint comparison without executing the first quarter again. -/
 @[expose] def closing : Seam.Receipt (left := circuit.fourth) (right := circuit.first)
@@ -431,34 +350,34 @@ theorem returnOwner_heq : HEq execution.returnOwner execution.finishOwner := exe
 /-- The second whole paid quarter and seam are the exact stored factory on the unchanged actual first quarter. -/
 theorem second_eq : execution.second = Continuation.Result.build (left := circuit.first) (right := circuit.second)
     execution.first rfl secondOriginal rfl Waist.directions_join.1 circuit.first_second :=
-  execution.2.1.property.trans
+  (Cache.second_eq execution).trans
     (Continuation.Result.build_eq (left := circuit.first) (right := circuit.second)
       execution.first rfl secondOriginal rfl Waist.directions_join.1 circuit.first_second).symm
 
 /-- The third whole paid quarter and seam are the exact stored factory on the unchanged actual second quarter. -/
 theorem third_eq : execution.third = Continuation.Result.build (left := circuit.second) (right := circuit.third)
     execution.second.paid rfl thirdOriginal rfl Waist.directions_join.2.1 circuit.second_third :=
-  execution.2.2.1.property.trans
+  (Cache.third_eq execution).trans
     (Continuation.Result.build_eq (left := circuit.second) (right := circuit.third)
       execution.second.paid rfl thirdOriginal rfl Waist.directions_join.2.1 circuit.second_third).symm
 
 /-- The fourth whole paid quarter and seam are the exact stored factory on the unchanged actual third quarter. -/
 theorem fourth_eq : execution.fourth = Continuation.Result.build (left := circuit.third) (right := circuit.fourth)
     execution.third.paid rfl fourthOriginal rfl Waist.directions_join.2.2.1 circuit.third_fourth :=
-  execution.2.2.2.1.property.trans
+  (Cache.fourth_eq execution).trans
     (Continuation.Result.build_eq (left := circuit.third) (right := circuit.fourth)
       execution.third.paid rfl fourthOriginal rfl Waist.directions_join.2.2.1 circuit.third_fourth).symm
 
 /-- The closing receipt is the exact original fourth-to-first seam on the SAME stored actual final quarter. -/
 theorem closing_eq : execution.closing = Seam.Receipt.build (left := circuit.fourth) (right := circuit.first)
     execution.fourth.paid rfl firstReading rfl Waist.directions_join.2.2.2 circuit.fourth_first :=
-  execution.2.2.2.2.1.property.trans
+  (Cache.closing_eq execution).trans
     (Continuation.seamFactory_eq (left := circuit.fourth) (right := circuit.first)
       execution.fourth.paid rfl firstOriginal rfl Waist.directions_join.2.2.2 circuit.fourth_first)
 
 /-- The retained return witness is derived from the stored closing endpoint and exact original initial agreement. -/
 theorem returnEquivalent_eq : execution.returnEquivalent = execution.closing.joined.trans agreement :=
-  execution.2.2.2.2.2.property
+  Cache.returnEquivalent_eq execution
 
 /-- Exact physical endpoint transport preserves the same derived final-to-initial full-cubic return relation. -/
 def returnEquivalentAt : NamedEquivalent

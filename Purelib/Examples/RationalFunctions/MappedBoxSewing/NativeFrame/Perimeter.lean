@@ -34,7 +34,6 @@ import Purelib.Approximation.Gaussian.Arithmetic.Neg
 public import Purelib.Geometry.Rational.Polygon.Turning.Realization
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Holonomy
 public import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Angular
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 import Purelib.Geometry.Rational.Polygon.Turning.Realization.Source.Observation
 public import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement.Source
@@ -55,12 +54,10 @@ public import Purelib.Data.Vector.Dependent
 public import Purelib.Data.Vector.Basic
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
-import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Dense.Gaussian.Monomial.Coordinate
 public import Purelib.Data.List.Path
 public import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
-import Purelib.Geometry.Surfaces.Triangulation.Face
 public import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Data.Gaussian.Basic
 public import Purelib.Approximation.Gaussian.Equivalence
@@ -193,9 +190,9 @@ public abbrev SideOriginal (entry : Fin 2) := Realization (by decide : (0 : Rati
   (fun _ : Unit => (Sides.Radial.scans.get entry).traversal.turn)
     (Sides.Radial.scans.get entry).traversal.initial.direction [()]
 
-/-- Read that same complete retained side realization pointer from its existing source/observation tuple. -/
+/-- Read that same complete retained side realization pointer from its existing source/observation cache. -/
 public abbrev sideOriginal (entry : Fin 2) : SideOriginal entry :=
-  (Sides.Radial.Programme.Cells.inputs.get entry).1
+  (Sides.Radial.Programme.Cells.inputs.get entry).original
 
 /-- Compute only the missing displayed side point spines from their same retained original realizations. -/
 @[expose] public def sidePoints : VectorData (List Canonical) 2 := vectorOfFn fun entry => (sideOriginal entry).points
@@ -242,9 +239,9 @@ public abbrev CornerOriginal (entry : Fin 2) := Realization (by decide : (0 : Ra
   (fun _ : Unit => Corners.Radial.turn (Programme.shifted.get entry))
     (Corners.Radial.initial (Programme.shifted.get entry)) [()]
 
-/-- Read the complete original corner realization from its retained path/source/observation tuple. -/
+/-- Read the complete original corner realization from its retained path/source/observation cache. -/
 public abbrev cornerOriginal (entry : Fin 2) : CornerOriginal entry :=
-  (Corners.Radial.Period.inputs.get entry).1
+  (Corners.Radial.Period.inputs.get entry).original
 
 /-- Compute only the missing displayed corner spines from the same retained original geometric parents. -/
 @[expose]

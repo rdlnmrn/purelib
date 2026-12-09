@@ -8,6 +8,7 @@ import Purelib.Geometry.Triangles.BoxRefinement
 import Purelib.Geometry.Triangles.BoxRefinement.CornerClosure
 import Purelib.Data.List.Filter
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Original inside-cell side crossings
 
@@ -29,7 +30,7 @@ open Purelib.Geometry.Rational.Box.Gaussian
 open Purelib.Geometry.Triangles
 open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.Crossing
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 private theorem split_face_cuts {faces : List CoordinateTriangle} (box : Box) (boundary : Fin 4)

@@ -2,7 +2,7 @@ module
 
 public import Purelib.RationalFunctions.Curve.Logarithm
 import Purelib.RationalFunctions.Ascending.Rational.Bounds.Interval
-import Purelib.Approximation.Rational.Segment.Increment
+import Purelib.Data.Rat.Interval.Increment
 import Purelib.Data.Rat.Interval.Bounds
 import Purelib.Tactic.Ring
 
@@ -129,8 +129,8 @@ theorem monotone {map : RationalPolynomial} {start stop : Rational}
         numerator.eval x / denominator.eval x - numerator.eval y / denominator.eval y := by ring1
     rw [leftIdentity, rightIdentity] at add
     exact add
-  have conclusion := Approximation.Rational.Segment.Increment.remove_quadratic
-    (fun t => (map.eval (Gaussian.Cast.Path.ofCoordinate t)).re) interval 0 coefficient coefficientNonnegative
+  have conclusion := Purelib.Data.Rat.Interval.Increment.remove_quadratic
+    (fun t => (map.eval (Gaussian.Cast.Path.ofCoordinate t)).re) interval 0 coefficient
     localBound ⟨lastLower, lastUpper⟩ ⟨firstLower, firstUpper⟩ ordered
   apply Arithmetic.le_of_sub_nonneg_direct
   simpa only [Fraction.Field.zero_mul_direct] using conclusion

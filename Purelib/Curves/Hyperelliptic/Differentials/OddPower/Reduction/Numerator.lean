@@ -21,7 +21,6 @@ import Purelib.Data.Rat.Fraction.Cast
 import Purelib.Data.Nat.Order
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.NatCast
-import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
@@ -35,9 +34,9 @@ has at most `deg(F)-1` coefficients. A nonzero constant curve produces zero
 remainder by the same run; the original squarefree preparation excludes zero.
 
 This coefficient reduction supplies an original derivative specification and
-operational agreement on the same admitted sheet. It supplies no compact
-cohomology independence, residue condition, infinity parity or geometric
-period transport.
+exact algebraic coefficient equality; operational sheet agreement lives in
+`OddPower.Reduction.Evaluation`. It supplies no compact cohomology independence,
+residue condition, infinity parity or geometric period transport.
 -/
 
 public section
@@ -56,12 +55,6 @@ open Dense.Gaussian.Squarefree.Basic (SquarefreeCertificate)
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferential)
 open Purelib.Algebra.Quadratic (Pair)
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Expression)
-open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
-open Purelib.Approximation.Gaussian.Name.Basic (Named)
-open Purelib.Approximation.Gaussian.Name.Coherent
-open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
-open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
-open Purelib.Approximation.Gaussian.Provenance.Power (PowerIdentity)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 
@@ -551,46 +544,37 @@ theorem run_small {polynomial polynomialDerivative : CoefficientPolynomial} {deg
         (GCD.derivative data.1).eval point * polynomial.eval point +
           (1 / 2 : Canonical) * data.1.eval point * preparation.polynomialDerivative.eval point
 
+set_option genInjectivity false in
 /-- Retained original sheet primitive, derivative specification and strictly reduced polynomial numerator.
 
 The leading coefficient and degree are cached once, while the original
 preparation supplies its already computed curve derivative. The distinct
 invariant is polynomial degree lowering at denominator `Y`; the existing
 successor-pair Step and its denominator-lowering identity are unchanged. -/
-@[expose] def Reduced {polynomial : CoefficientPolynomial} {certificate : SquarefreeCertificate polynomial}
-    (preparation : Preparation polynomial certificate) (input : OddPowerDifferential polynomial) : Type :=
-  (degree : Nat) × (leading : Canonical) × (data : CoefficientPolynomial × Nat) ×
-    (primitive : OddPowerDifferential polynomial) ×
-      (specification : Derivative.Specification polynomial primitive) ×
-        {remainder : OddPowerDifferential polynomial //
-          ReducedIdentity preparation input degree leading data primitive specification remainder}
+structure Reduced {polynomial : CoefficientPolynomial} {certificate : SquarefreeCertificate polynomial}
+    (preparation : Preparation polynomial certificate) (input : OddPowerDifferential polynomial) : Type where
+  /-- The original curve's retained natural degree. -/
+  degree : Nat
+  /-- The original curve's retained leading coefficient. -/
+  leading : Canonical
+  /-- The actual polynomial multiplying the original selected sheet in the exact primitive. -/
+  polynomialPrimitive : CoefficientPolynomial
+  /-- The actual number of leading cancellations performed. -/
+  steps : Nat
+  /-- The original odd representation `BF/Y` of the retained exact sheet primitive. -/
+  primitive : OddPowerDifferential polynomial
+  /-- The complete original derivative specification of that exact primitive. -/
+  specification : Derivative.Specification polynomial primitive
+  /-- The original zero-pair differential retaining the final numerator. -/
+  remainder : OddPowerDifferential polynomial
+  /-- The complete retained numerator-reduction invariants. -/
+  identity : ReducedIdentity preparation input degree leading (polynomialPrimitive, steps)
+    primitive specification remainder
 
 namespace Reduced
 
 variable {polynomial : CoefficientPolynomial} {certificate : SquarefreeCertificate polynomial}
   {preparation : Preparation polynomial certificate} {input : OddPowerDifferential polynomial}
-
-/-- The original curve's retained natural degree. -/
-@[expose] def degree (reduced : Reduced preparation input) : Nat := reduced.1
-/-- The original curve's retained leading coefficient. -/
-@[expose] def leading (reduced : Reduced preparation input) : Canonical := reduced.2.1
-/-- The actual polynomial multiplying the original selected sheet in the exact primitive. -/
-@[expose] def polynomialPrimitive (reduced : Reduced preparation input) : CoefficientPolynomial := reduced.2.2.1.1
-/-- The actual number of leading cancellations performed. -/
-@[expose] def steps (reduced : Reduced preparation input) : Nat := reduced.2.2.1.2
-/-- The original odd representation `BF/Y` of the retained exact sheet primitive. -/
-@[expose] def primitive (reduced : Reduced preparation input) : OddPowerDifferential polynomial := reduced.2.2.2.1
-/-- The complete original derivative specification of that exact primitive. -/
-@[expose] def specification (reduced : Reduced preparation input) :
-    Derivative.Specification polynomial reduced.primitive := reduced.2.2.2.2.1
-/-- The original zero-pair differential retaining the final numerator. -/
-@[expose] def remainder (reduced : Reduced preparation input) : OddPowerDifferential polynomial :=
-  reduced.2.2.2.2.2.val
-
-/-- The complete retained numerator-reduction invariants. -/
-theorem identity (reduced : Reduced preparation input) :
-    ReducedIdentity preparation input reduced.degree reduced.leading ⟨reduced.polynomialPrimitive, reduced.steps⟩
-      reduced.primitive reduced.specification reduced.remainder := reduced.2.2.2.2.2.property
 
 /-- The original input already has denominator `Y`. -/
 theorem input_pairs (reduced : Reduced preparation input) : input.denominatorPairs = 0 := reduced.identity.1
@@ -819,46 +803,6 @@ theorem primitive_coefficient_equal (reduced : Reduced preparation input) :
       Dense.Power.eval_power, -eq_self, -iff_self]
     ring1
 
-/-- The actual retained `BF/Y` primitive agrees with `B*Y` at the same original coordinate and admitted sheet. -/
-def primitive_agrees (reduced : Reduced preparation input) (point : Canonical) (sheet : CoherentNamed)
-    (apart : Named.Apart sheet.name)
-    (square : NamedEquivalent (sheet.mul sheet).name (Coherence.exact (polynomial.eval point)).name) :
-    NamedEquivalent (reduced.primitive.value point sheet apart).name
-      (CoherentNamed.mul (Coherence.exact (input.scale * reduced.polynomialPrimitive.eval point)) sheet).name := by
-  let identity := PowerIdentity.ofSquare square
-  let source := reduced.primitive.interpret point sheet identity apart
-  let scalar : Expression polynomial := Expression.scalar (reduced.polynomialPrimitive.scale input.scale)
-  let generator : Expression polynomial := Expression.generator
-  have scalarDefined := Expression.defined_scalar (radicand := polynomial)
-    (reduced.polynomialPrimitive.scale input.scale) point
-  have generatorDefined := Expression.defined_generator (radicand := polynomial) point
-  have targetDefined := Expression.defined_mul scalar generator point scalarDefined generatorDefined
-  have equal := reduced.primitive_coefficient_equal.denote_equivalent point sheet source.defined targetDefined
-  have multiplication := Expression.denote_mul scalar generator point sheet identity scalarDefined generatorDefined
-  have scalarComparison := Expression.denote_scalar (radicand := polynomial)
-    (reduced.polynomialPrimitive.scale input.scale) point sheet
-  rewrite [eval_scale] at scalarComparison
-  have generatorComparison := Expression.denote_generator (radicand := polynomial) point sheet
-  have arithmetic := Product.Congruence.coherentMul_respects (scalar.denote point sheet)
-    (Coherence.exact (input.scale * reduced.polynomialPrimitive.eval point)) (generator.denote point sheet) sheet
-    scalarComparison generatorComparison
-  have interpreted : NamedEquivalent source.channel.name
-      (CoherentNamed.mul (scalar.denote point sheet) (generator.denote point sheet)).name := by
-    rewrite [source.channel_readback]
-    exact equal.trans multiplication.symm
-  exact (reduced.primitive.reciprocal_power_equivalent point sheet identity apart).trans
-    (interpreted.trans arithmetic)
-
-/-- The original input agrees with the reduced channel plus the retained exact derivative on the same admitted sheet. -/
-def agrees (reduced : Reduced preparation input) (point : Canonical) (sheet : CoherentNamed)
-    (apart : Named.Apart sheet.name)
-    (square : NamedEquivalent (sheet.mul sheet).name (Coherence.exact (polynomial.eval point)).name) :
-    NamedEquivalent (input.value point sheet apart).name
-      (CoherentNamed.add (reduced.remainder.value point sheet apart)
-        (reduced.specification.differential.value point sheet apart)).name :=
-  OddPowerDifferential.agrees_add input reduced.remainder reduced.specification.differential
-    reduced.coefficient_equal point sheet apart square
-
 end Reduced
 
 /-- Reduce the original zero-pair numerator with coefficient-count-sized natural fuel.
@@ -896,8 +840,8 @@ are retained under their original curve index. -/
     (by rewrite [degreeCount_normalize]; exact Nat.le_refl _)
   have stepBound := run_steps_le curve preparation.polynomialDerivative degree leading
     budget numerator 0
-  refine ⟨degree, leading, ⟨result.1, result.2.2⟩, primitive, specification,
-    ⟨remainder, inputPairs, rfl, rfl, rfl, rfl, rfl, rfl, remainderNormalized, ?_, stepBound, ?_⟩⟩
+  refine ⟨degree, leading, result.1, result.2.2, primitive, specification, remainder,
+    ⟨inputPairs, rfl, rfl, rfl, rfl, rfl, rfl, remainderNormalized, ?_, stepBound, ?_⟩⟩
   · change result.2.1.coeffs.length ≤ degree - 1
     have countEq : result.2.1.degreeCount = result.2.1.coeffs.length := by
       rewrite [degreeCount, remainderNormalized]

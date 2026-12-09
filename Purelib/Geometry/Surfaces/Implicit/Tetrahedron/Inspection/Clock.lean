@@ -1,7 +1,6 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Inspection
-public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Clock
 import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Rat.Bounds.Abs
@@ -44,7 +43,7 @@ public theorem crossingResidual (certificate : Admitted attempt) (point : Baryce
       (Bracket.latest (initial.refine depth)).interval.lower) ^ 2 ≤
       attempt.slope.magnitude ^ 2 * quarterRadius (initial.interval.width ^ 2) depth := by
   let signs := certificate.faceSigns
-  exact signs.clockApproximation_residual point mixed (attempt.slope.magnitude ^ 2)
+  exact signs.clock_residual point mixed (attempt.slope.magnitude ^ 2)
     (fun first last firstInside lastInside =>
       attempt.restrict_modulus (point.fiber readings.label mixed)
         ((signs.crossing_interval point mixed first).mp firstInside)
@@ -54,7 +53,7 @@ public theorem crossingResidual (certificate : Admitted attempt) (point : Baryce
 /-- An original clock with small polynomial residual is close to each retained bracket. -/
 public theorem crossingNear (certificate : Admitted attempt) (point : Barycentric)
     (mixed : point.Mixed readings.label) (time : Rational) (inside : 0 ≤ time ∧ time ≤ 1)
-    (residual : Rational) (nonnegative : 0 ≤ residual)
+    (residual : Rational)
     (small : -(residual) ≤
         (point.fiber readings.label mixed).restrict (box.tetrahedronVertices index) (spatialEval equation) time ∧
       (point.fiber readings.label mixed).restrict (box.tetrahedronVertices index) (spatialEval equation) time ≤
@@ -80,7 +79,7 @@ public theorem crossingNear (certificate : Admitted attempt) (point : Barycentri
       (fun first last firstInside lastInside ordered =>
         attempt.restrict_floor fiber ((signs.crossing_interval point mixed first).mp firstInside)
           ((signs.crossing_interval point mixed last).mp lastInside) ordered.le)
-      time ((signs.crossing_interval point mixed time).mpr inside) residual nonnegative error depth
+      time ((signs.crossing_interval point mixed time).mpr inside) residual error depth
   | some regularity =>
     rw [attempt.clockFloor_of_some mode]
     let saved := Bracket.latest (initial.refine depth)
@@ -104,7 +103,6 @@ public theorem crossingNear_point (certificate : Admitted attempt) (point : Bary
     saved.lower - residual / attempt.clockFloor ≤ point.mass readings.label true ∧
       point.mass readings.label true ≤ saved.upper + residual / attempt.clockFloor := by
   let reading := spatialEval equation (point.position (box.tetrahedronVertices index))
-  have nonnegative := (Arithmetic.abs_nonneg_direct reading).trans small
   have lower : -residual ≤ reading := by
     have bounded : -reading ≤ residual := (Basic.le_max_right reading (-reading)).trans small
     have flipped := Arithmetic.neg_le_neg_direct bounded
@@ -112,7 +110,7 @@ public theorem crossingNear_point (certificate : Admitted attempt) (point : Bary
     exact flipped
   have upper : reading ≤ residual := (Basic.le_max_left reading (-reading)).trans small
   apply certificate.crossingNear point mixed (point.mass readings.label true)
-    ⟨mixed.2.le, mixed.clock_lt_one.le⟩ residual nonnegative _ depth
+    ⟨mixed.2.le, mixed.clock_lt_one.le⟩ residual _ depth
   rw [(point.fiber readings.label mixed).restrict_atTime _ _ _ mixed.2.le mixed.clock_lt_one.le,
     FaceSigns.original_position point mixed]
   exact ⟨lower, upper⟩

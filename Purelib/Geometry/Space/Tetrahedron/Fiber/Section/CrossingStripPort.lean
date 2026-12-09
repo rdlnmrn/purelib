@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Space.Tetrahedron.Fiber.Section.CrossingStrip
-public import Purelib.Geometry.Space.Tetrahedron.Fiber.Section.Coordinates
+import Purelib.Geometry.Space.Tetrahedron.Fiber.Section.Coordinates
 import Purelib.Data.Rat.Interval.ConvexCombination
 
 /-! # Original tetrahedral realizations of the exact section strip ports -/

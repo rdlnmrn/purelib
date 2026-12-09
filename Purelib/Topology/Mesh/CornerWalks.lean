@@ -3,7 +3,6 @@ module
 import Purelib.Data.List.Membership
 import Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 import Purelib.Topology.Mesh.DualWalks
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Topology.Surface.Sewing.VertexSewing
 public import Purelib.Topology.Mesh.QuadrilateralDual
@@ -33,10 +32,11 @@ open Purelib.Data.List
 
 open Purelib.Topology.Mesh.QuadrilateralDual
 open Purelib.Topology.Mesh.DualWalks (DualWalk)
+open Purelib.Topology.Mesh.DualWalks.DualWalk (Around)
 open Purelib.Topology.Mesh.IndexedQuadrilaterals (IndexedQuadrilateral)
 open Purelib.Geometry.Rectangle.Partition.RectangularEdgeUniqueness
 
-open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle)
+open Purelib.Topology.Polygon.Stokes (OrientedEdge OrientedTriangle Triangulation triangleEdgeOccurrences)
 
 variable {vertexCount faceCount : Nat} {faces : Fin faceCount → Stokes.OrientedTriangle vertexCount}
 
@@ -140,6 +140,107 @@ abbrev VertexConnection (faces : Fin faceCount → Stokes.OrientedTriangle verte
   (vertex : Fin vertexCount) → (first last : Fin faceCount) →
     OrientedTriangle.ContainsVertex (faces first) vertex → OrientedTriangle.ContainsVertex (faces last) vertex →
       { path : DualWalks.DualWalk faces first last // DualWalk.AtVertex vertex path }
+
+/-- An exhaustive ordered boundary link in the original triangulation.
+
+Two actual bounded face-side occurrences retain its outgoing and incoming
+exposed edges. The original dual walk visits each incident nondegenerate
+face once in corner order. Unique original directed occurrences exclude
+extra seams, and neither endpoint has a reverse occurrence.
+-/
+abbrev BoundaryLink {vertexCount faceCount : Nat} (mesh : Triangulation vertexCount faceCount)
+    (vertex : Fin vertexCount) :=
+  (first : Fin faceCount × Fin 3) × (last : Fin faceCount × Fin 3) ×
+    {walk : DualWalks.DualWalk mesh.faces first.1 last.1 //
+      (((mesh.faces first.1).edge first.2).start = vertex ∧
+        (mesh.faces first.1).edge first.2 ∈ mesh.boundary ∧
+        ((mesh.faces first.1).edge first.2).reverse ∉ triangleEdgeOccurrences mesh.faces) ∧
+      (((mesh.faces last.1).edge last.2).finish = vertex ∧
+        (mesh.faces last.1).edge last.2 ∈ mesh.boundary ∧
+        ((mesh.faces last.1).edge last.2).reverse ∉ triangleEdgeOccurrences mesh.faces) ∧
+      Around vertex walk ∧ walk.faceIndices.Nodup ∧
+      (∀ face, face ∈ walk.faceIndices ↔ OrientedTriangle.ContainsVertex (mesh.faces face) vertex) ∧
+      (triangleEdgeOccurrences mesh.faces).Nodup ∧
+      (∀ face ∈ walk.faceIndices, ∀ side : Fin 3,
+        ((mesh.faces face).edge side).start ≠ ((mesh.faces face).edge side).finish)}
+
+namespace BoundaryLink
+
+variable {vertexCount faceCount : Nat} {mesh : Triangulation vertexCount faceCount} {vertex : Fin vertexCount}
+
+/-- Read the original outgoing boundary face and its bounded side. -/
+abbrev first (link : BoundaryLink mesh vertex) : Fin faceCount × Fin 3 := link.1
+
+/-- Read the original incoming boundary face and its bounded side. -/
+abbrev last (link : BoundaryLink mesh vertex) : Fin faceCount × Fin 3 := link.2.1
+
+/-- Read the same retained dual walk between the original endpoint faces. -/
+abbrev walk (link : BoundaryLink mesh vertex) : DualWalks.DualWalk mesh.faces link.first.1 link.last.1 :=
+  link.2.2.val
+
+/-- The retained outgoing side starts at the original requested vertex. -/
+theorem first_start (link : BoundaryLink mesh vertex) :
+    ((mesh.faces link.first.1).edge link.first.2).start = vertex := link.2.2.property.1.1
+
+/-- The retained outgoing side belongs to the original physical boundary. -/
+theorem first_boundary (link : BoundaryLink mesh vertex) :
+    (mesh.faces link.first.1).edge link.first.2 ∈ mesh.boundary := link.2.2.property.1.2.1
+
+/-- The retained outgoing side has no reverse anywhere in the original face bank. -/
+theorem first_exposed (link : BoundaryLink mesh vertex) :
+    ((mesh.faces link.first.1).edge link.first.2).reverse ∉ triangleEdgeOccurrences mesh.faces :=
+  link.2.2.property.1.2.2
+
+/-- The retained incoming side finishes at the original requested vertex. -/
+theorem last_finish (link : BoundaryLink mesh vertex) :
+    ((mesh.faces link.last.1).edge link.last.2).finish = vertex := link.2.2.property.2.1.1
+
+/-- The retained incoming side belongs to the original physical boundary. -/
+theorem last_boundary (link : BoundaryLink mesh vertex) :
+    (mesh.faces link.last.1).edge link.last.2 ∈ mesh.boundary := link.2.2.property.2.1.2.1
+
+/-- The retained incoming side has no reverse anywhere in the original face bank. -/
+theorem last_exposed (link : BoundaryLink mesh vertex) :
+    ((mesh.faces link.last.1).edge link.last.2).reverse ∉ triangleEdgeOccurrences mesh.faces :=
+  link.2.2.property.2.1.2.2
+
+/-- The retained walk follows the original oriented corner order at every seam. -/
+theorem around (link : BoundaryLink mesh vertex) : Around vertex link.walk := link.2.2.property.2.2.1
+
+/-- Every incident face occurs at most once in the original retained walk. -/
+theorem simple (link : BoundaryLink mesh vertex) : link.walk.faceIndices.Nodup := link.2.2.property.2.2.2.1
+
+/-- The retained face word contains exactly the original faces incident to the requested vertex. -/
+theorem covers (link : BoundaryLink mesh vertex) (face : Fin faceCount) :
+    face ∈ link.walk.faceIndices ↔ OrientedTriangle.ContainsVertex (mesh.faces face) vertex :=
+  link.2.2.property.2.2.2.2.1 face
+
+/-- No original directed face-edge occurrence is repeated anywhere in the same mesh. -/
+theorem edges_unique (link : BoundaryLink mesh vertex) : (triangleEdgeOccurrences mesh.faces).Nodup :=
+  link.2.2.property.2.2.2.2.2.1
+
+/-- Every retained face has three distinct consecutive original vertex labels. -/
+theorem nonloop (link : BoundaryLink mesh vertex) {face : Fin faceCount} (member : face ∈ link.walk.faceIndices)
+    (side : Fin 3) : ((mesh.faces face).edge side).start ≠ ((mesh.faces face).edge side).finish :=
+  link.2.2.property.2.2.2.2.2.2 face member side
+
+/-- Ordered corner steps preserve incidence to the original vertex throughout the same dual walk.
+
+Each crossed edge finishes at that vertex. The resulting endpoint
+incidence applies to the original walk without changing any step.
+-/
+theorem atVertex (link : BoundaryLink mesh vertex) : DualWalk.AtVertex vertex link.walk := by
+  have retained : ∀ {first last}, (path : DualWalks.DualWalk mesh.faces first last) →
+      Around vertex path → DualWalk.AtVertex vertex path := by
+    intro first last path
+    induction path with
+    | nil => intro _; trivial
+    | cons edge firstMember nextMember tail previous =>
+        intro around
+        exact ⟨Or.inr around.1.symm, previous around.2⟩
+  exact retained link.walk link.around
+
+end BoundaryLink
 
 namespace QuadOccurrence
 

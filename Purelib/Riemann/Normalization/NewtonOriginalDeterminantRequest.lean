@@ -146,8 +146,32 @@ open Purelib.Data.Rat in
   ∀ stage, threshold ≤ stage → normSq
     (BilinearRequest.determinant prepared first second stage) < error
 
-open Purelib.Curves.Hyperelliptic in
-open Purelib.Data.Rat in
+set_option genInjectivity false in
+/-- The numerical cache, cut readings, and annular comparisons at a refined boundary threshold. -/
+structure OriginalDeterminantReadings
+    (refined : OriginalRequestedBoundary preparation first second error radius minimum)
+    (threshold : Nat) where
+  /-- The actual original numerical cache at the retained threshold. -/
+  cache : OriginalRequestedNumerics refined threshold
+  /-- The cut readings built from that exact retained numerical cache. -/
+  readings : OriginalRequestedReadings refined cache
+  /-- The actual annular comparisons for those original readings. -/
+  annuli : OriginalRequestedAnnuli refined readings
+
+set_option genInjectivity false in
+/-- Refinement identity, threshold floor, and determinant-accuracy laws for an original determinant request. -/
+structure OriginalDeterminantLaws (prepared : Prepared paired)
+    (boundary : OriginalRequestedBoundary preparation first second error radius minimum)
+    (exterior : ResplitExteriorPreparation paired boundary)
+    (refined : OriginalRequestedBoundary preparation first second error radius minimum)
+    (threshold : Nat) : Prop where
+  /-- The refined cache is exactly the original exterior-depth refinement. -/
+  refined_eq : OriginalRefinementEq boundary exterior refined
+  /-- The threshold respects the original requested minimum. -/
+  minimum_le : minimum ≤ threshold
+  /-- Every later original period stage satisfies the requested determinant error. -/
+  accurate : OriginalDeterminantSmall prepared first second error threshold
+
 set_option genInjectivity false in
 /-- A complete original determinant request with retained geometric and numerical preparations.
 
@@ -156,29 +180,60 @@ certify the later-stage determinant bound. -/
 structure OriginalDeterminantRequest (prepared : Prepared paired)
     (preparation : NewtonPreparation base.bank.toBranchCellBank) (first second : Fin genus)
     (error radius : Rational) (minimum : Nat) where
-  /-- The original boundary prepared at the divided determinant error. -/ boundary : OriginalRequestedBoundary
-    preparation first second error radius minimum
-  /-- The retained original resplit-exterior preparation for that boundary. -/ exterior : ResplitExteriorPreparation
-    paired boundary
-  /-- The cached boundary at the original exterior's required depth. -/ refined : OriginalRequestedBoundary preparation
-    first second error radius minimum
-  /-- The refined cache is exactly the original exterior-depth refinement. -/ refined_eq : OriginalRefinementEq boundary
-    exterior refined
-  /-- The retained canonical determinant request for the exact refined boundary. -/ comparison :
-    OriginalRequestedComparison prepared refined
-  /-- The selected common determinant comparison threshold. -/ threshold : Nat
-  /-- The threshold respects the original requested minimum. -/ minimum_le : minimum ≤ threshold
-  /-- The actual original numerical cache at the retained threshold. -/ cache : OriginalRequestedNumerics refined
-    threshold
-  /-- The cut readings built from that exact retained numerical cache. -/ readings : OriginalRequestedReadings refined
-    cache
-  /-- The actual annular comparisons for those original readings. -/ annuli : OriginalRequestedAnnuli refined readings
-  /-- Every later original period stage satisfies the requested determinant error. -/ accurate :
-    OriginalDeterminantSmall prepared first second error threshold
+  /-- The original boundary prepared at the divided determinant error. -/
+  boundary : OriginalRequestedBoundary preparation first second error radius minimum
+  /-- The retained original resplit-exterior preparation for that boundary. -/
+  exterior : ResplitExteriorPreparation paired boundary
+  /-- The cached boundary at the original exterior's required depth. -/
+  refined : OriginalRequestedBoundary preparation first second error radius minimum
+  /-- The retained canonical determinant request for the exact refined boundary. -/
+  comparison : OriginalRequestedComparison prepared refined
+  /-- The selected common determinant comparison threshold. -/
+  threshold : Nat
+  /-- The retained numerical cache, cut readings, and annular comparisons at this threshold. -/
+  numerics : OriginalDeterminantReadings refined threshold
+  /-- The refinement identity, threshold floor, and determinant accuracy laws. -/
+  laws : OriginalDeterminantLaws prepared boundary exterior refined threshold
 
 constructive_injectivity OriginalDeterminantRequest
 
 namespace OriginalDeterminantRequest
+
+/-- The refined cache is exactly the original exterior-depth refinement. -/
+theorem refined_eq {prepared : Prepared paired}
+    (request : OriginalDeterminantRequest prepared preparation first second error radius minimum) :
+    OriginalRefinementEq request.boundary request.exterior request.refined :=
+  request.laws.refined_eq
+
+/-- The threshold respects the original requested minimum. -/
+theorem minimum_le {prepared : Prepared paired}
+    (request : OriginalDeterminantRequest prepared preparation first second error radius minimum) :
+    minimum ≤ request.threshold :=
+  request.laws.minimum_le
+
+/-- The actual original numerical cache at the retained threshold. -/
+abbrev cache {prepared : Prepared paired}
+    (request : OriginalDeterminantRequest prepared preparation first second error radius minimum) :
+    OriginalRequestedNumerics request.refined request.threshold :=
+  request.numerics.cache
+
+/-- The cut readings built from that exact retained numerical cache. -/
+abbrev readings {prepared : Prepared paired}
+    (request : OriginalDeterminantRequest prepared preparation first second error radius minimum) :
+    OriginalRequestedReadings request.refined request.cache :=
+  request.numerics.readings
+
+/-- The actual annular comparisons for those original readings. -/
+abbrev annuli {prepared : Prepared paired}
+    (request : OriginalDeterminantRequest prepared preparation first second error radius minimum) :
+    OriginalRequestedAnnuli request.refined request.readings :=
+  request.numerics.annuli
+
+/-- Every later original period stage satisfies the requested determinant error. -/
+theorem accurate {prepared : Prepared paired}
+    (request : OriginalDeterminantRequest prepared preparation first second error radius minimum) :
+    OriginalDeterminantSmall prepared first second error request.threshold :=
+  request.laws.accurate
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data in
@@ -203,8 +258,8 @@ readings and annular comparisons, preserving the factor-1634 payment. -/
       request.2.val refined.domains)
   let readings := CutPairingRequest.Readings.build refined.paid.cut cache
   let annuli := NewtonRequestedCutComparison.CutAnnularReadings.build refined.comparison readings
-  refine ⟨boundary, exterior, refined, rfl, request.1, request.2.val, request.2.property.1,
-    cache, readings, annuli, ?_⟩
+  refine ⟨boundary, exterior, refined, request.1, request.2.val, ⟨cache, readings, annuli⟩,
+    ⟨rfl, request.2.property.1, ?_⟩⟩
   intro stage later
   have accurate := request.2.property.2 request.2.val cache readings annuli le_rfl stage later
   have divisorPositive : (0 : Rational) < 1634 := Fraction.Cast.Order.natCast_pos_direct (n := 1634) (by

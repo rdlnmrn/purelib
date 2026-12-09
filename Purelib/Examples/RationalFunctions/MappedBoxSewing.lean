@@ -4,7 +4,7 @@ public import Purelib.Examples.RationalFunctions.MappedBoxSewing.Base
 -- The retained sewing implementation reduces the original private source caches.
 
 public import Purelib.Geometry.Rational.Box.Polynomial.Rational.Sewing
-public import Purelib.Geometry.Plane.Metric.Connection.Scaled.Conformal
+import Purelib.Geometry.Plane.Metric.Connection.Scaled.Conformal
 public import Purelib.Geometry.Plane.Metric.Curvature.Values
 public import Purelib.Geometry.Plane.Metric.Connection.Scaled.Integral.Sewing
 public import Purelib.Geometry.Plane.Metric.Connection.Transport.Boundary
@@ -33,6 +33,7 @@ public import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 public import Purelib.Approximation.Gaussian.Coherent.Additive.Multiple
 import Purelib.Examples.RationalFunctions.CircleQuarterTurning
 import Purelib.Tactic.Ring
+import Purelib.Data.Gaussian.Norm.Sum.Bounds
 
 /-!
 # Two varying mapped boxes with a genuine nonzero common source
@@ -604,9 +605,17 @@ private theorem geodesic_admitted (cell : Fin 2) (side : Fin 4) :
     Metric.Connection.Differential.ofConnection connectionExpressions (data time lower upper) rfl
       (connections time lower upper)
   exact Metric.Connection.Geodesic.Source.admitted_of_ordinary_zero
+    (expressions := connectionExpressions)
     ((differentials.get cell).get side) ((tangentPreparations.get cell).get side)
-    (tangentCurves_original cell side) admitted data (fun _ _ _ => rfl) connections derivatives
-    (curve_defined cell side) (side_tangent_nonzero cell side) scaled ((programs.get cell).get side)
+    (tangentCurves_original cell side)
+    { metricAdmitted := admitted
+      data := data
+      retained := fun _ _ _ => rfl
+      connections := connections
+      differentials := derivatives
+      defined := curve_defined cell side
+      nonzero := side_tangent_nonzero cell side }
+    scaled ((programs.get cell).get side)
     (scaled_admitted cell side) (fun time _ _ => tangent_ordinary_coefficient cell side time)
 
 /-- Retain one exact original ordinary-turn program for the independently proved axis-tangent zero coefficient. -/

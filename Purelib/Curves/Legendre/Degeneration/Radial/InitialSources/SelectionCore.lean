@@ -79,7 +79,7 @@ additional Reading is constructed for this ordinary first-edge case.
 -/
 @[expose] def SourceAt :=
   Entry.Cache.SourceAt (frame := frame) (basis := basis) (sheet := sheet) (completed := headFactors)
-    retained.1.val parents.acquiredCenters (parents.acquiredIndex index)
+    retained.first parents.acquiredCenters (parents.acquiredIndex index)
 
 /-- Read the actual first-edge origin with its complete unchanged Samples and existing signed query witness. -/
 def sourceAt : SourceAt retained parents index := by
@@ -92,7 +92,7 @@ def sourceAt : SourceAt retained parents index := by
 
 /-- The actual first-edge origin retains the literal original moving child's physical point. -/
 theorem sourceAt_point_eq :
-    Entry.Cache.SourceAt.point retained.1.val (sourceAt retained parents index) =
+    Entry.Cache.SourceAt.point retained.first (sourceAt retained parents index) =
       (parents.covered.parents[index.val]'index.isLt).edge.point 0 := by
   unfold sourceAt
   exact sourcePoint_eq parents index
@@ -199,7 +199,6 @@ Reading as an index. No dummy current-segment Reading is introduced. -/
           | cons _third _tail =>
               intro _within _factors _paid retained _kept _outer
               exact nomatch retained
-
 
 end Cache
 

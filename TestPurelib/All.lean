@@ -41,6 +41,7 @@ import TestPurelib.LinearAlgebra.SpectralFlow
 import TestPurelib.Geometry.RationalBoxQuarterRotation
 import TestPurelib.Geometry.RationalBoxRotatedCover
 import TestPurelib.Geometry.SphereHolonomyImportIsolation
+import TestPurelib.Geometry.ImplicitGaussDegree
 import TestPurelib.Geometry.ImplicitGraphPatch
 import TestPurelib.Geometry.ImplicitPolynomialTrim
 import TestPurelib.Geometry.ImplicitTrimSharedCycle
@@ -79,7 +80,7 @@ import TestPurelib.Integration.Exponential.Real
 import TestPurelib.Integration.Cell.Source.Exceptional.Piecewise
 import TestPurelib.Integration.Polynomial.Rational.Continuous.Model
 import TestPurelib.Integration.MultivariateCoordinatePrimitive
-import TestPurelib.Approximation.Rational.Segment.Increment
+import TestPurelib.Data.Rat.Interval.Increment
 import TestPurelib.Approximation.Rational.Pi.Source
 import TestPurelib.Integration.Exponential.Program.Source
 import TestPurelib.Integration.Exponential.Program.Source.Numerical
@@ -111,6 +112,7 @@ import TestPurelib.Approximation.Rational.SquareRoot.Radius.Scaled
 import TestPurelib.Geometry.Rotations.MinkowskiPublication
 import TestPurelib.Geometry.Rotations.EuclideanPublication
 import TestPurelib.Data.ByteArray.UTF8
+import TestPurelib.Data.Cached
 meta import TestPurelib.Elab.FunInfo
 import TestPurelib.Data.Json
 public import TestPurelib.Elab.ConstructiveInjectivity
@@ -131,6 +133,7 @@ public import TestPurelib.RootIsolation.SquareRoot.Preparation.Bank.Adaptive
 public import TestPurelib.Curves.Hyperelliptic.Integration.Preparation.Reports
 public import Purelib.Topology.Surface.Sewing.AreaChainTests
 public import TestPurelib.Topology.Cut.BoundaryContraction
+public import TestPurelib.Riemann.FastPeriods
 public import TestPurelib.Riemann.JoinedCenteredAreaTests
 public import TestPurelib.Integration.Path.RamifiedJoining
 public import TestPurelib.Topology.Surface.Sewing.Diagnostics
@@ -245,6 +248,7 @@ import TestPurelib.Curves.Hyperelliptic.NormalizedCapLoop.EvenNegative
 import TestPurelib.Curves.Hyperelliptic.ReadingInterfaces
 import TestPurelib.Curves.Hyperelliptic.Family
 import TestPurelib.Curves.Hyperelliptic.PicardLefschetz
+import TestPurelib.Curves.Hyperelliptic.LocalMonodromyImports
 import TestPurelib.Curves.Hyperelliptic.Nodal
 import TestPurelib.Curves.Hyperelliptic.OddPower
 import TestPurelib.Curves.Hyperelliptic.DifferentialReduction
@@ -730,6 +734,7 @@ import TestPurelib.RationalFunctions.MappedBoxSewing.FrameChange.Domain
 import TestPurelib.RationalFunctions.MappedBoxStokes
 import TestPurelib.RationalFunctions.MappedBoxStokes.Area
 import TestPurelib.RationalFunctions.MultivariateCalculus
+import TestPurelib.RationalFunctions.Monotonicity
 import TestPurelib.RationalFunctions.MultivariateComposition
 import TestPurelib.RationalFunctions.MultivariateIdentity
 import TestPurelib.RationalFunctions.MultivariateReciprocal
@@ -774,6 +779,17 @@ import TestPurelib.Topology.Surface.Occurrence
 import TestPurelib.Geometry.LoopTorus.Occurrence
 import TestPurelib.Geometry.ClippedTriangle.PlanarClients
 import TestPurelib.Geometry.TriangleRecovery.Clients
+import TestPurelib.Geometry.Rational.Reciprocal
+import TestPurelib.Geometry.Rational.Triangle
+import TestPurelib.Approximation.Gaussian.Geometric
+import TestPurelib.Curves.Legendre.PeriodJets
+import TestPurelib.Data.Fin.Orbit
+import TestPurelib.Data.List.Search
+import TestPurelib.RootIsolation.Grid.FrameBank
+import TestPurelib.RootIsolation.PolynomialFibres
+import TestPurelib.RootIsolation.Residual.Localization
+import TestPurelib.Topology.Polygon.EdgeReordering
+import TestPurelib.Curves.Superelliptic.All
 import TestPurelib.Curves.Hyperelliptic.GaussManinTransport
 import TestPurelib.Curves.Hyperelliptic.GaussManinConnection
 import TestPurelib.Curves.Hyperelliptic.GaussManinAgreement
@@ -790,6 +806,7 @@ import TestPurelib.Geometry.ImplicitGraphPatch.TrimIncidence
 import TestPurelib.Geometry.TriangleBoxRefinement.IndexedTransport
 import TestPurelib.RootIsolation.Multiplicity.Circle.Roots.Reading.Bounds.Family
 import TestPurelib.RootIsolation.Subdivision.Lines
+import TestPurelib.RootIsolation.SturmCutImportIsolation
 import TestPurelib.Polynomial.Laurent.RationalAndProgressive
 import TestPurelib.Polynomial.Symmetric
 import TestPurelib.LinearAlgebra.SpectralFlow.Approximation
@@ -814,6 +831,7 @@ import TestPurelib.NumberTheory.Transcendence.LindemannPi
 import TestPurelib.NumberTheory.Transcendence.LindemannWeierstrass
 import TestPurelib.NumberTheory.Transcendence.TranscendenceE
 import TestPurelib.Topology.Chern.DiscreteChern
+import TestPurelib.Topology.Chern.ImportIsolation
 import TestPurelib.Topology.Chern.SignAndPrepare
 import TestPurelib.Topology.Chern.WorkedModels
 import TestPurelib.Topology.Chern.MultiBandChargeTwo
@@ -851,5 +869,13 @@ import TestPurelib.Geometry.Poncelet.EllipticGroupLaw
 import TestPurelib.Geometry.Poncelet.PorismAndCayley
 import TestPurelib.Geometry.Poncelet.BicentricAndBilliards
 import TestPurelib.Geometry.Poncelet.FiniteFieldPoncelet
+import TestPurelib.Topology.BranchedCover.RiemannHurwitz
+import TestPurelib.Calculus.Analytic.RationalTier
+import TestPurelib.Calculus.Analytic.ComplexValAndElement
+import TestPurelib.Calculus.Analytic.IdentityAndMeromorphic
+import TestPurelib.Calculus.Analytic.ContinuationAndMonodromy
+import TestPurelib.Algebra.Box
+import TestPurelib.NumberTheory.Dirichlet.RationalTier
+import TestPurelib.NumberTheory.Dirichlet.Zeta
 
 /-! # Purelib regression tests -/

@@ -1,7 +1,13 @@
 module
 
+public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
+public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint
+public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint.Prefix
+public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Period
+public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Primitive.Path
+public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Primitive.Path.Sample
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Program
-public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Primitive.Path.Output
+import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Primitive.Path.Output
 import Purelib.Data.Vector.Dependent
 import Purelib.RationalFunctions.Curve.Turning
 import Purelib.Integration.Program.Gaussian.Admission.Reversal

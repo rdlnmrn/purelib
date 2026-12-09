@@ -81,25 +81,49 @@ theorem regular_endpoints (fragment : PrimitiveFragmentCell axes parent partitio
   rewrite [location.cell_eq]
   exact ⟨fragment.first_inside, fragment.last_inside⟩
 
+set_option genInjectivity false in
+/-- Exact bank-lookup, entry-acquisition, domain and segment-split laws for `RegularComparison`. -/
+structure RegularComparisonLaws (domains : FaceDomainBank frames faces.regulars)
+    (request : LocalRequest parent count target) (fragment : PrimitiveFragmentCell axes parent partition interval)
+    (location : RegularLocation faces.regulars fragment.cell)
+    (sample : ContinuedNeighborhood.Point request.neighborhood fragment.first)
+    (shared : FaceDomains frames location.face)
+    (acquired : Entry.Acquisition shared.models (fragment.regular_endpoints location).1 sample.owner)
+    (domain : PeriodDomain shared.models acquired.entry.sheet)
+    (split : SegmentSplit domain.cuts fragment.first fragment.last) : Prop where
+  /-- The entire cached face entry comes from the original bank at this retained location. -/
+  shared_eq : shared = domains.atLocation location
+  /-- The whole interior-entry acquisition belongs to the actual original point sample and retained face cache. -/
+  acquired_eq : acquired =
+    Entry.Acquisition.build shared.models (fragment.regular_endpoints location).1 sample.owner
+  /-- The retained domain is the exact shared bank domain on the selected sheet. -/
+  domain_eq : domain = shared.domain acquired.entry.sheet
+  /-- The complete split is the original factory at the same actual endpoints and selected shared domain. -/
+  split_eq : split = SegmentSplit.build domain.cuts fragment.first fragment.last
+    (domain.covers (fragment.regular_endpoints location).1)
+    (domain.covers (fragment.regular_endpoints location).2)
+
+set_option genInjectivity false in
 /-- An actual old point sample, shared face-cache lookup, signed entry acquisition, domain and analytic split.
 
 The same PrimitiveFragmentCell and RegularLocation retain the original
 parent, interval, face index and both endpoint orders. No complete indexed
 grid edge is fabricated. Existing containers retain every new factory once.
 -/
-@[expose] def RegularComparison (domains : FaceDomainBank frames faces.regulars)
+structure RegularComparison (domains : FaceDomainBank frames faces.regulars)
     (request : LocalRequest parent count target) (fragment : PrimitiveFragmentCell axes parent partition interval)
     (location : RegularLocation faces.regulars fragment.cell)
-    (sample : ContinuedNeighborhood.Point request.neighborhood fragment.first) :=
-  Σ shared : {value : FaceDomains frames location.face // value = domains.atLocation location},
-  Σ acquired : {value : Entry.Acquisition shared.val.models (fragment.regular_endpoints location).1 sample.owner //
-    value = Entry.Acquisition.build shared.val.models (fragment.regular_endpoints location).1 sample.owner},
-  Σ domain : {value : PeriodDomain shared.val.models acquired.val.entry.sheet //
-    value = shared.val.domain acquired.val.entry.sheet},
-  {value : SegmentSplit domain.val.cuts fragment.first fragment.last //
-    value = SegmentSplit.build domain.val.cuts fragment.first fragment.last
-      (domain.val.covers (fragment.regular_endpoints location).1)
-      (domain.val.covers (fragment.regular_endpoints location).2)}
+    (sample : ContinuedNeighborhood.Point request.neighborhood fragment.first) where
+  /-- The complete original face-cache lookup result retained on this exact regular location. -/
+  shared : FaceDomains frames location.face
+  /-- Both complete retained transport banks and the exact original selected sample Owner. -/
+  acquired : Entry.Acquisition shared.models (fragment.regular_endpoints location).1 sample.owner
+  /-- The same shared face domain on the genuinely selected full-sheet occurrence. -/
+  domain : PeriodDomain shared.models acquired.entry.sheet
+  /-- The original analytic segment split of these same oriented leaf endpoints. -/
+  split : SegmentSplit domain.cuts fragment.first fragment.last
+  /-- Exact bank-lookup, entry-acquisition, domain and segment-split laws for this comparison. -/
+  laws : RegularComparisonLaws domains request fragment location sample shared acquired domain split
 
 namespace RegularComparison
 
@@ -119,39 +143,32 @@ def ofSample (domains : FaceDomainBank frames faces.regulars) (request : LocalRe
   let domain := shared.domain acquired.entry.sheet
   let split := SegmentSplit.build domain.cuts fragment.first fragment.last
     (domain.covers (fragment.regular_endpoints location).1) (domain.covers (fragment.regular_endpoints location).2)
-  ⟨⟨shared, rfl⟩, ⟨acquired, rfl⟩, ⟨domain, rfl⟩, ⟨split, rfl⟩⟩
-
-variable (compared : RegularComparison domains request fragment location sample)
-
-/-- Read the complete original face-cache lookup result retained on this exact regular location. -/
-@[expose] def shared : FaceDomains frames location.face := compared.1.val
-
-/-- Read both complete retained transport banks and the exact original selected sample Owner. -/
-@[expose] def acquired :
-    Entry.Acquisition compared.shared.models (fragment.regular_endpoints location).1 sample.owner :=
-  compared.2.1.val
-
-/-- Read the same shared face domain on the genuinely selected full-sheet occurrence. -/
-@[expose] def domain : PeriodDomain compared.shared.models compared.acquired.entry.sheet := compared.2.2.1.val
-
-/-- Read the original analytic segment split of these same oriented leaf endpoints. -/
-@[expose] def split : SegmentSplit compared.domain.cuts fragment.first fragment.last := compared.2.2.2.val
+  ⟨shared, acquired, domain, split, ⟨rfl, rfl, rfl, rfl⟩⟩
 
 /-- The entire cached face entry comes from the original bank at this retained location. -/
-theorem shared_eq : compared.shared = domains.atLocation location := compared.1.property
+theorem shared_eq (compared : RegularComparison domains request fragment location sample) :
+    compared.shared = domains.atLocation location :=
+  compared.laws.shared_eq
 
 /-- The whole interior-entry acquisition belongs to the actual original point sample and retained face cache. -/
-theorem acquired_eq : compared.acquired =
-    Entry.Acquisition.build compared.shared.models (fragment.regular_endpoints location).1 sample.owner :=
-  compared.2.1.property
+theorem acquired_eq (compared : RegularComparison domains request fragment location sample) :
+    compared.acquired =
+      Entry.Acquisition.build compared.shared.models (fragment.regular_endpoints location).1 sample.owner :=
+  compared.laws.acquired_eq
 
 /-- The retained domain is the exact shared bank domain on the selected sheet. -/
-theorem domain_eq : compared.domain = compared.shared.domain compared.acquired.entry.sheet := compared.2.2.1.property
+theorem domain_eq (compared : RegularComparison domains request fragment location sample) :
+    compared.domain = compared.shared.domain compared.acquired.entry.sheet :=
+  compared.laws.domain_eq
 
 /-- The complete split is the original factory at the same actual endpoints and selected shared domain. -/
-theorem split_eq : compared.split = SegmentSplit.build compared.domain.cuts fragment.first fragment.last
-    (compared.domain.covers (fragment.regular_endpoints location).1)
-    (compared.domain.covers (fragment.regular_endpoints location).2) := compared.2.2.2.property
+theorem split_eq (compared : RegularComparison domains request fragment location sample) :
+    compared.split = SegmentSplit.build compared.domain.cuts fragment.first fragment.last
+      (compared.domain.covers (fragment.regular_endpoints location).1)
+      (compared.domain.covers (fragment.regular_endpoints location).2) :=
+  compared.laws.split_eq
+
+variable (compared : RegularComparison domains request fragment location sample)
 
 /-- Read the same whole existing shared numerical cache, preserving its primitive polynomials, anchors and offsets. -/
 def data {index : Nat} (numerics : PrimitiveData.FacePrimitiveBank differential index domains) :

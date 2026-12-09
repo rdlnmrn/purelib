@@ -344,7 +344,7 @@ namespace ClosedLinkCache
 /-- A saved closed-link filling indexes its own actual canonical-minus-filled source observation. -/
 abbrev SourceObservation (cached : ClosedLinkCache bank vertex) (arcs : bank.Arcs)
     (canonical : Diamond.Source parameter) (period : CoherentNamed × GeometricApproximation) :=
-  Realizer.SourceObservation cached.2.2.1 arcs canonical period
+  Realizer.SourceObservation cached.realizer arcs canonical period
     (linkVector (realization := realization) vertex) (linkVector_nonzero vertex)
 
 /-- Adopt the same completed original link coordinates and construct only their missing canonical and source caches. -/
@@ -355,10 +355,10 @@ def sourceObservation (cached : ClosedLinkCache bank vertex) (arcs : bank.Arcs)
     (quarterHeads : VectorData CoherentNamed 4)
     (quartersOriginal : ∀ entry, quarterHeads entry = (canonical.programs entry).output) :
     SourceObservation cached arcs canonical period :=
-  cached.2.2.1.sourceObservationOfFilledAtWord cached.canonicalWord arcs canonical period
+  cached.realizer.sourceObservationOfFilledAtWord cached.canonicalWord arcs canonical period
     periodOutput periodGeometric quarterHeads
     quartersOriginal (linkVector (realization := realization) vertex) (linkVector_nonzero vertex)
-    cached.2.2.2.1 cached.2.2.2.2.1
+    cached.actual cached.actual_eq
 
 /-- Complete closed-link source production keeps its original already scanned filled coordinate result. -/
 theorem sourceObservation_actual (cached : ClosedLinkCache bank vertex) (arcs : bank.Arcs)
@@ -368,11 +368,11 @@ theorem sourceObservation_actual (cached : ClosedLinkCache bank vertex) (arcs : 
     (quarterHeads : VectorData CoherentNamed 4)
     (quartersOriginal : ∀ entry, quarterHeads entry = (canonical.programs entry).output) :
     (cached.sourceObservation arcs canonical period periodOutput periodGeometric quarterHeads
-      quartersOriginal).1.val.1 = cached.2.2.2.1 :=
-  cached.2.2.1.sourceObservationOfFilledAtWord_actual cached.canonicalWord arcs canonical period
+      quartersOriginal).1.val.1 = cached.actual :=
+  cached.realizer.sourceObservationOfFilledAtWord_actual cached.canonicalWord arcs canonical period
     periodOutput periodGeometric quarterHeads
     quartersOriginal (linkVector (realization := realization) vertex) (linkVector_nonzero vertex)
-    cached.2.2.2.1 cached.2.2.2.2.1
+    cached.actual cached.actual_eq
 
 /-- Both genuine original source readings derive the same retained full canonical-minus-filled period correction. -/
 def reading (cached : ClosedLinkCache bank vertex) {arcs : bank.Arcs}
@@ -380,21 +380,26 @@ def reading (cached : ClosedLinkCache bank vertex) {arcs : bank.Arcs}
     (observed : SourceObservation cached arcs canonical period) :
     NamedEquivalent observed.2.output.name
       (CoherentNamed.mul (CoherentNamed.Coherence.exact (observed.1.val.2.2 : Canonical)) period.1).name :=
-  cached.2.2.1.sourceObservation_reading arcs canonical period
+  cached.realizer.sourceObservation_reading arcs canonical period
     (linkVector (realization := realization) vertex) (linkVector_nonzero vertex) observed
 
 end ClosedLinkCache
 
 namespace OpenLinkCache
 
+set_option genInjectivity false in
 /-- A saved open-link path retains both complete endpoint anchors and its genuine source tree and observation. -/
-abbrev SourceObservation (cached : OpenLinkCache bank vertex)
-    (canonical : Diamond.Source parameter) (period : CoherentNamed × GeometricApproximation) :=
-  (first : Diamond.Source.Endpoint.Observation canonical period cached.2.1.corners.terminal) ×
-    (last : Diamond.Source.Endpoint.Observation canonical period cached.2.1.half.terminal) ×
-      (sources : RefinementSources canonical period false cached.2.2.1 first last) ×
-        RefinementSources.Observation (canonical := canonical) (period := period) (negative := false)
-          cached.2.2.1 sources
+structure SourceObservation (cached : OpenLinkCache bank vertex)
+    (canonical : Diamond.Source parameter) (period : CoherentNamed × GeometricApproximation) where
+  /-- The retained initial endpoint observation at the open link's corner terminal ray. -/
+  first : Diamond.Source.Endpoint.Observation canonical period cached.cached.corners.terminal
+  /-- The retained final endpoint observation at the open link's half-period terminal ray. -/
+  last : Diamond.Source.Endpoint.Observation canonical period cached.cached.half.terminal
+  /-- The genuine signed source tree materialized between the two retained endpoint anchors. -/
+  sources : RefinementSources canonical period false cached.actual first last
+  /-- The complete source observation of the retained open-link refinement and source tree. -/
+  observation : RefinementSources.Observation (canonical := canonical) (period := period) (negative := false)
+    cached.actual sources
 
 /-- Construct missing endpoint and source observations on the same original already scanned open-link refinement. -/
 def sourceObservation (cached : OpenLinkCache bank vertex)
@@ -405,21 +410,21 @@ def sourceObservation (cached : OpenLinkCache bank vertex)
     (quartersOriginal : ∀ entry, quarterHeads entry = (canonical.programs entry).output) :
     SourceObservation cached canonical period :=
   let first := Diamond.Source.Endpoint.Observation.prepare canonical period quarterHeads quartersOriginal
-    cached.2.1.corners.terminal
+    cached.cached.corners.terminal
   let last := Diamond.Source.Endpoint.Observation.prepare canonical period quarterHeads quartersOriginal
-    cached.2.1.half.terminal
+    cached.cached.half.terminal
   let sources := RefinementSources.materialize canonical period quarterHeads quartersOriginal
-    (negative := false) cached.2.2.1 first last
+    (negative := false) cached.actual first last
   let observed := RefinementSources.prepare canonical period periodOutput periodGeometric quarterHeads quartersOriginal
-    (negative := false) (firstAnchor := first) (lastAnchor := last) cached.2.2.1 sources
+    (negative := false) (firstAnchor := first) (lastAnchor := last) cached.actual sources
   ⟨first, last, sources, observed⟩
 
 /-- The genuine source reading keeps both actual open-link anchors and the same independent scanner coefficient. -/
 def reading (cached : OpenLinkCache bank vertex) {canonical : Diamond.Source parameter}
     {period : CoherentNamed × GeometricApproximation} (observed : SourceObservation cached canonical period) :
-    Diamond.Source.Endpoint.Reading observed.2.2.2.output observed.1.fold.1 observed.2.1.fold.1 period.1
-      cached.2.2.1.crossings :=
-  observed.2.2.2.reading
+    Diamond.Source.Endpoint.Reading observed.observation.output observed.first.fold.1 observed.last.fold.1 period.1
+      cached.actual.crossings :=
+  observed.observation.reading
 
 end OpenLinkCache
 
@@ -461,7 +466,7 @@ def interiorSourceObservation (cached : LinkCache bank vertex) (closed : (orders
       exact Eq.ndrec (motive := fun original : ClosedLinkCache bank vertex =>
         ClosedLinkCache.SourceObservation original arcs canonical period) observed
           (LinkCache.interior_inl actual closed).symm
-  | inr actual => exact False.elim (Bool.noConfusion (actual.1.symm.trans closed))
+  | inr actual => exact False.elim (Bool.noConfusion (actual.openLink.symm.trans closed))
 
 end LinkCache
 
@@ -499,16 +504,21 @@ namespace BoundaryCache
 open Purelib.Data.Fin.Bijection (Component)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
 
+set_option genInjectivity false in
 /-- A supplied complete physical component indexes genuine source observations with one true common endpoint anchor. -/
-abbrev ComponentSourceObservation (positive : 0 < parameter)
+structure ComponentSourceObservation (positive : 0 < parameter)
     {rays : VectorData (Direction parameter) owner.boundary.length}
     {boundary : Surface.Triangulation.BoundaryComponents surface}
     (original : Purelib.Data.Fin.Bijection.Component boundary.traversal) (cut : Fin original.orbit.length)
     (cached : ComponentCache positive rays boundary original cut)
-    (canonical : Diamond.Source parameter) (period : CoherentNamed × GeometricApproximation) :=
-  (anchor : Diamond.Source.Endpoint.Observation canonical period (rays (original.orbit.node cut))) ×
-    (sources : RefinementSources canonical period false cached.2.2 anchor anchor) ×
-      RefinementSources.Observation (canonical := canonical) (period := period) (negative := false) cached.2.2 sources
+    (canonical : Diamond.Source parameter) (period : CoherentNamed × GeometricApproximation) where
+  /-- The shared endpoint observation anchoring both ends of the closed physical component. -/
+  anchor : Diamond.Source.Endpoint.Observation canonical period (rays (original.orbit.node cut))
+  /-- The genuine signed source tree materialized on the retained component refinement. -/
+  sources : RefinementSources canonical period false cached.2.2 anchor anchor
+  /-- The complete source observation of the retained component refinement and source tree. -/
+  observation : RefinementSources.Observation (canonical := canonical) (period := period) (negative := false)
+    cached.2.2 sources
 
 /-- Materialize missing sources on the same closed component around one supplied complete endpoint anchor.
 
@@ -591,8 +601,8 @@ theorem componentSourceObservationOfAnchor_anchor (positive : 0 < parameter)
     (quartersOriginal : ∀ entry, quarterHeads entry = (canonical.programs entry).output)
     (anchor : Diamond.Source.Endpoint.Observation canonical period (rays (original.orbit.node cut))) :
     (componentSourceObservationOfAnchor positive original cut cached canonical period periodOutput
-      periodGeometric quarterHeads quartersOriginal anchor).1 = anchor :=
-  congrArg (fun actual : ComponentSourceObservation positive original cut cached canonical period => actual.1)
+      periodGeometric quarterHeads quartersOriginal anchor).anchor = anchor :=
+  congrArg (fun actual : ComponentSourceObservation positive original cut cached canonical period => actual.anchor)
     (componentSourceObservationOfAnchor_original positive original cut cached canonical period periodOutput
     periodGeometric quarterHeads quartersOriginal anchor)
 
@@ -683,11 +693,11 @@ def componentSourceReading (positive : 0 < parameter)
     (cached : ComponentCache positive rays boundary original cut)
     {canonical : Diamond.Source parameter} {period : CoherentNamed × GeometricApproximation}
     (observed : ComponentSourceObservation positive original cut cached canonical period) :
-    NamedEquivalent observed.2.2.output.name
+    NamedEquivalent observed.observation.output.name
       (CoherentNamed.mul (CoherentNamed.Coherence.exact (cached.2.2.crossings : Canonical)) period.1).name :=
-  Eq.ndrec (motive := fun count : Int => NamedEquivalent observed.2.2.output.name
+  Eq.ndrec (motive := fun count : Int => NamedEquivalent observed.observation.output.name
     (CoherentNamed.mul (CoherentNamed.Coherence.exact (count : Canonical)) period.1).name)
-      observed.2.2.closed observed.2.2.crossings_original
+      observed.observation.closed observed.observation.crossings_original
 
 /-- A bounded source-bank read belongs to the same retained physical component and original cut. -/
 theorem componentSourceObservations_get (positive : 0 < parameter)
@@ -775,7 +785,7 @@ theorem sourceCorrection_interior (cached : LinkCache bank vertex)
   cases cached with
   | inl actual =>
       exact (transported actual _ (interior_inl actual closed).symm observed).symm
-  | inr actual => exact False.elim (Bool.noConfusion (actual.1.symm.trans closed))
+  | inr actual => exact False.elim (Bool.noConfusion (actual.openLink.symm.trans closed))
 
 /-- The same source observation's independent scans derive its complete corrected lifted turn.
 
@@ -791,14 +801,14 @@ private theorem correctedTurn_eq_proof (cached : LinkCache bank vertex)
   | inl actual =>
       let vector := linkVector (realization := realization) vertex
       let nonzero := linkVector_nonzero (realization := realization) vertex
-      let value := actual.2.2.1
+      let value := actual.realizer
       have original := observed.1.property.trans (value.readings_eq arcs vector nonzero)
       have filled := congrArg (fun data : Realizer.Readings value vector nonzero => data.1) original
       have count := congrArg (fun data : Realizer.Readings value vector nonzero => data.2.2) original
-      have current := actual.2.2.2.2.1
+      have current := actual.actual_eq
       have sameFilled := filled.trans current.symm
       have sameTurn := (congrArg (fun result : value.transport.Coordinates vector nonzero => result.2.turn)
-        sameFilled).trans actual.2.2.2.2.2.2.1.symm
+        sameFilled).trans actual.liftedTurn_eq.symm
       have compared := observed.1.val.2.1.2.turn_difference observed.1.val.1.2
       have cachedCount := value.canonicalCorrection_eq vector nonzero (value.build vector nonzero)
         (value.transport.coordinates arcs vector nonzero)
@@ -1003,11 +1013,11 @@ theorem componentSource_displacement (positive : 0 < parameter)
     (original : Component boundary.traversal) (cut : Fin original.orbit.length)
     (cached : ComponentCache positive rays boundary original cut)
     (observed : ComponentSourceObservation positive original cut cached canonical period) :
-    cached.2.2.turn = Lifted.integerTurns positive observed.2.2.crossings := by
+    cached.2.2.turn = Lifted.integerTurns positive observed.observation.crossings := by
   have closed : cached.2.2.turn = Lifted.integerTurns positive cached.2.2.crossings :=
     Lifted.compose_left_cancel (Lifted.positiveTurn positive (rays (original.orbit.node cut))) _ _
       cached.2.2.branch_eq
-  exact closed.trans (congrArg (Lifted.integerTurns positive) observed.2.2.crossings_original.symm)
+  exact closed.trans (congrArg (Lifted.integerTurns positive) observed.observation.crossings_original.symm)
 
 end BoundaryCache
 
@@ -1023,7 +1033,8 @@ def physicalSourceResidual (links : DependentVector (LinkCache bank))
     (physical : BoundaryCache.Components common.positive rays boundary)
     (physicalObserved : BoundaryCache.ComponentSources common.positive physical canonical period) : Int :=
   (((List.ofFn (fun index : Fin boundary.decomposition.components.length => index)).map
-    (fun index => (physicalObserved.get index).2.2.crossings)).foldl Int.add 0) - owner.eulerCharacteristic -
+    (fun index => (physicalObserved.get index).observation.crossings)).foldl Int.add 0) -
+      owner.eulerCharacteristic -
       ((surface.interiorVertices.map
         (fun vertex => (links.get vertex).sourceCorrection (observed.get vertex))).foldl Int.add 0)
 
@@ -1035,7 +1046,8 @@ private theorem physicalSourceResidual_eq_proof (links : DependentVector (LinkCa
     (physicalObserved : BoundaryCache.ComponentSources common.positive physical canonical period) :
     physicalSourceResidual links observed physical physicalObserved =
       (((List.ofFn (fun index : Fin boundary.decomposition.components.length => index)).map
-        (fun index => (physicalObserved.get index).2.2.crossings)).foldl Int.add 0) - owner.eulerCharacteristic -
+        (fun index => (physicalObserved.get index).observation.crossings)).foldl Int.add 0) -
+          owner.eulerCharacteristic -
         ((surface.interiorVertices.map
           (fun vertex => (links.get vertex).sourceCorrection (observed.get vertex))).foldl Int.add 0) := rfl
 
@@ -1047,7 +1059,8 @@ theorem physicalSourceResidual_eq (links : DependentVector (LinkCache bank))
     (physicalObserved : BoundaryCache.ComponentSources common.positive physical canonical period) :
     physicalSourceResidual links observed physical physicalObserved =
       (((List.ofFn (fun index : Fin boundary.decomposition.components.length => index)).map
-        (fun index => (physicalObserved.get index).2.2.crossings)).foldl Int.add 0) - owner.eulerCharacteristic -
+        (fun index => (physicalObserved.get index).observation.crossings)).foldl Int.add 0) -
+          owner.eulerCharacteristic -
         ((surface.interiorVertices.map
           (fun vertex => (links.get vertex).sourceCorrection (observed.get vertex))).foldl Int.add 0) :=
   physicalSourceResidual_eq_proof links observed physical physicalObserved
@@ -1086,17 +1099,19 @@ private theorem physicalSourceResidual_turn_proof (links : DependentVector (Link
   let seams := Lifted.sum common.positive (fun original : Component boundary.traversal =>
     (Transport.boundaryComponent bank boundary original ⟨0, original.orbit.positive⟩ seamRows).2.1.displacement arcs)
       boundary.decomposition.components
-  let boundaryCount := ((vertices.map (fun index => (physicalObserved.get index).2.2.crossings)).foldl Int.add 0)
+  let boundaryCount :=
+    ((vertices.map (fun index => (physicalObserved.get index).observation.crossings)).foldl Int.add 0)
   let correction := ((surface.interiorVertices.map
     (fun vertex => (links.get vertex).sourceCorrection (observed.get vertex))).foldl Int.add 0)
   let euler := Lifted.integerTurns common.positive owner.eulerCharacteristic
   let periodCorrection := Lifted.integerTurns common.positive correction
   have each := (Lifted.sum_congr common.positive vertices
     (fun index => (physical.get index).2.2.turn)
-    (fun index => Lifted.integerTurns common.positive (physicalObserved.get index).2.2.crossings)
+    (fun index => Lifted.integerTurns common.positive (physicalObserved.get index).observation.crossings)
     (fun index _member => BoundaryCache.componentSource_displacement common.positive (boundary.component index)
       ⟨0, (boundary.component index).orbit.positive⟩ (physical.get index) (physicalObserved.get index))).trans
-        (Lifted.sum_integerTurns common.positive (fun index => (physicalObserved.get index).2.2.crossings) vertices)
+        (Lifted.sum_integerTurns common.positive
+          (fun index => (physicalObserved.get index).observation.crossings) vertices)
   have stored := congrArg (fun actual : BoundaryCache.Components common.positive rays boundary =>
     Lifted.sum common.positive (fun index => (actual.get index).2.2.turn) vertices) physicalOriginal
   have originalBalance := physical_source_euler links observed cached rays rays_eq corners seamRows seamRows_eq
@@ -1168,7 +1183,7 @@ abbrev SourceFolds (links : DependentVector (LinkCache bank))
   (outer : CoherentNamed) × {interior : CoherentNamed //
     (outer = Additive.Sum.sumList
       ((List.ofFn (fun index : Fin boundary.decomposition.components.length => index)).map
-        (fun index => (physicalObserved.get index).2.2.output))) ∧
+        (fun index => (physicalObserved.get index).observation.output))) ∧
     (interior = Additive.Sum.sumList
       (surface.interiorVertices.map (fun vertex =>
         (links.get vertex).correctionOutput (observed.get vertex))))}
@@ -1183,12 +1198,12 @@ private def sourceFoldsAtWords (links : DependentVector (LinkCache bank))
     (outerOriginal : outerWord = List.ofFn (fun index : Fin boundary.decomposition.components.length => index))
     (interiorWord : List (Fin vertexCount)) (interiorOriginal : interiorWord = surface.interiorVertices) :
     SourceFolds links observed physical physicalObserved :=
-  let outer := Additive.Sum.sumList (outerWord.map (fun index => (physicalObserved.get index).2.2.output))
+  let outer := Additive.Sum.sumList (outerWord.map (fun index => (physicalObserved.get index).observation.output))
   let interior := Additive.Sum.sumList
     (interiorWord.map (fun vertex => (links.get vertex).correctionOutput (observed.get vertex)))
   ⟨outer, interior,
     congrArg (fun word => Additive.Sum.sumList (word.map (fun index =>
-      (physicalObserved.get index).2.2.output))) outerOriginal,
+      (physicalObserved.get index).observation.output))) outerOriginal,
     congrArg (fun word => Additive.Sum.sumList (word.map (fun vertex =>
       (links.get vertex).correctionOutput (observed.get vertex)))) interiorOriginal⟩
 
@@ -1212,12 +1227,12 @@ def sourceFolds_outer_reading (links : DependentVector (LinkCache bank))
     NamedEquivalent folds.1.name
       (CoherentNamed.mul (CoherentNamed.Coherence.exact
         ((((List.ofFn (fun index : Fin boundary.decomposition.components.length => index)).map
-          (fun index => (physicalObserved.get index).2.2.crossings)).foldl Int.add 0 : Int) : Canonical))
+          (fun index => (physicalObserved.get index).observation.crossings)).foldl Int.add 0 : Int) : Canonical))
         period.1).name :=
   Additive.Sum.periods_ofObservations
-    (fun index => (physicalObserved.get index).2.2.output)
-    (fun index => (physicalObserved.get index).2.2.crossings) period.1
-    (fun index => (physicalObserved.get index).2.2.closed)
+    (fun index => (physicalObserved.get index).observation.output)
+    (fun index => (physicalObserved.get index).observation.crossings) period.1
+    (fun index => (physicalObserved.get index).observation.closed)
     (List.ofFn (fun index : Fin boundary.decomposition.components.length => index)) folds.1 folds.2.2.1
 
 /-- The same interior difference-source fold reads exactly its retained canonical-minus-filled integer sum. -/
@@ -1238,30 +1253,42 @@ def sourceFolds_interior_reading (links : DependentVector (LinkCache bank))
     (fun vertex => (links.get vertex).correctionReading (observed.get vertex))
     surface.interiorVertices folds.2.1 folds.2.2.2
 
+set_option genInjectivity false in
 /-- One retained whole source head carries its actual signed coefficient and genuine period comparison. -/
-private abbrev PeriodHead (period : CoherentNamed) :=
-  (head : CoherentNamed) × (count : Int) × NamedEquivalent head.name
+private structure PeriodHead (period : CoherentNamed) where
+  /-- The retained whole coherent source output head. -/
+  head : CoherentNamed
+  /-- The signed integer period coefficient attached to the retained head. -/
+  count : Int
+  /-- The operational equivalence identifying the head with its signed period multiple. -/
+  reading : NamedEquivalent head.name
     (CoherentNamed.mul (CoherentNamed.Coherence.exact (count : Canonical)) period).name
 
+set_option genInjectivity false in
 /-- A productive residual retains both original-bank folds, the independent Euler source and its actual signed output.
 
-The exact tuple stores only newly missing whole folds and their signed sum.
-All original program, source-observation, path and scanner owners remain
+The nominal structure stores only newly missing whole folds and their signed
+sum. All original program, source-observation, path and scanner owners remain
 indices. Its comparison is derived from those observations after production.
 -/
-abbrev SourceBalance (links : DependentVector (LinkCache bank))
+structure SourceBalance (links : DependentVector (LinkCache bank))
     (observed : LinkSources links arcs canonical period)
     {rays : VectorData (Direction parameter) owner.boundary.length} {boundary : BoundaryComponents surface}
     (physical : BoundaryCache.Components common.positive rays boundary)
     (physicalObserved : BoundaryCache.ComponentSources common.positive physical canonical period)
     (reference : Expression.Source.Reference common) (enumeration : CornerEnumeration surface)
-    (euler : Expression.Source.Reference.Observation reference enumeration canonical period) :=
-  (folds : SourceFolds links observed physical physicalObserved) × (output : CoherentNamed) ×
-    {_reading : NamedEquivalent output.name
-      (CoherentNamed.mul (CoherentNamed.Coherence.exact
-        (physicalSourceResidual links observed physical physicalObserved : Canonical)) period.1).name //
-      output = Additive.Sum.sumList
-        [folds.1, CoherentNamed.neg euler.output, CoherentNamed.neg folds.2.1]}
+    (euler : Expression.Source.Reference.Observation reference enumeration canonical period) where
+  /-- The retained outer physical-component and interior-correction source folds. -/
+  folds : SourceFolds links observed physical physicalObserved
+  /-- Read the same productive residual output from its retained finite source balance. -/
+  output : CoherentNamed
+  /-- Original source observations derive the residual period coefficient of the same retained productive output. -/
+  reading : NamedEquivalent output.name
+    (CoherentNamed.mul (CoherentNamed.Coherence.exact
+      (physicalSourceResidual links observed physical physicalObserved : Canonical)) period.1).name
+  /-- The retained productive output is the ordered sum of outer, negated Euler and negated interior folds. -/
+  output_eq : output = Additive.Sum.sumList
+    [folds.1, CoherentNamed.neg euler.output, CoherentNamed.neg folds.2.1]
 
 /-- Construct the missing finite source residual from the same physical, interior and independent Euler observations.
 
@@ -1281,7 +1308,8 @@ def sourceBalance (links : DependentVector (LinkCache bank))
   let outerWord := List.ofFn (fun index : Fin boundary.decomposition.components.length => index)
   let interiorWord := surface.interiorVertices
   let folds := sourceFoldsAtWords links observed physical physicalObserved outerWord rfl interiorWord rfl
-  let boundaryCount := ((outerWord.map (fun index => (physicalObserved.get index).2.2.crossings)).foldl Int.add 0)
+  let boundaryCount :=
+    ((outerWord.map (fun index => (physicalObserved.get index).observation.crossings)).foldl Int.add 0)
   let interiorCount := ((interiorWord.map (fun vertex =>
     (links.get vertex).sourceCorrection (observed.get vertex))).foldl Int.add 0)
   let negativeReading := fun (head : CoherentNamed) (count : Int)
@@ -1297,9 +1325,9 @@ def sourceBalance (links : DependentVector (LinkCache bank))
         (Product.Congruence.coherentMul_respects _ _ period.1 period.1 exactNegative (NamedEquivalent.refl _)))
   let first : PeriodHead period.1 :=
     ⟨folds.1, boundaryCount, Additive.Sum.periods_ofObservations
-      (fun index => (physicalObserved.get index).2.2.output)
-      (fun index => (physicalObserved.get index).2.2.crossings) period.1
-      (fun index => (physicalObserved.get index).2.2.closed) outerWord folds.1 folds.2.2.1⟩
+      (fun index => (physicalObserved.get index).observation.output)
+      (fun index => (physicalObserved.get index).observation.crossings) period.1
+      (fun index => (physicalObserved.get index).observation.closed) outerWord folds.1 folds.2.2.1⟩
   let second : PeriodHead period.1 :=
     ⟨CoherentNamed.neg euler.output, -owner.eulerCharacteristic,
       negativeReading euler.output owner.eulerCharacteristic euler.reading⟩
@@ -1315,30 +1343,18 @@ def sourceBalance (links : DependentVector (LinkCache bank))
     if index.val = 0 then first else if index.val = 1 then second else third
   let word : List (Fin 3) := [0, 1, 2]
   let output := Additive.Sum.sumList
-    (word.map (fun index => (rows index).1))
+    (word.map (fun index => (rows index).head))
   let reading := Additive.Sum.periods_ofObservations
-    (fun index : Fin 3 => (rows index).1) (fun index : Fin 3 => (rows index).2.1) period.1
-    (fun index : Fin 3 => (rows index).2.2) word output rfl
-  have coefficient : (word.map (fun index => (rows index).2.1)).foldl Int.add 0 =
+    (fun index : Fin 3 => (rows index).head) (fun index : Fin 3 => (rows index).count) period.1
+    (fun index : Fin 3 => (rows index).reading) word output rfl
+  have coefficient : (word.map (fun index => (rows index).count)).foldl Int.add 0 =
       physicalSourceResidual links observed physical physicalObserved := by
     change ((0 + boundaryCount) + -owner.eulerCharacteristic) + -interiorCount =
       boundaryCount - owner.eulerCharacteristic - interiorCount
     omega0
   let interpreted := Eq.ndrec (motive := fun count : Int => NamedEquivalent output.name
     (CoherentNamed.mul (CoherentNamed.Coherence.exact (count : Canonical)) period.1).name) reading coefficient
-  exact ⟨folds, output, ⟨interpreted, rfl⟩⟩
-
-/-- Read the same productive residual output from its retained finite source balance. -/
-abbrev SourceBalance.output (actual : SourceBalance (arcs := arcs) (canonical := canonical) (period := period)
-    links observed physical physicalObserved reference enumeration euler) : CoherentNamed := actual.2.1
-
-/-- Original source observations derive the residual period coefficient of the same retained productive output. -/
-def SourceBalance.reading (actual : SourceBalance (arcs := arcs) (canonical := canonical) (period := period)
-    links observed physical physicalObserved reference enumeration euler) :
-    NamedEquivalent actual.output.name
-      (CoherentNamed.mul (CoherentNamed.Coherence.exact
-        (physicalSourceResidual links observed physical physicalObserved : Canonical)) period.1).name :=
-  actual.2.2.val
+  exact ⟨folds, output, interpreted, rfl⟩
 
 end Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Filling
 
@@ -1376,14 +1392,14 @@ def canonicalOutput {vertex : Fin vertexCount} (cached : LinkCache bank vertex)
     (observed : SourceObservation cached arcs canonical period) : CoherentNamed :=
   match cached with
   | .inl _actual => observed.2.left.output
-  | .inr _actual => observed.2.2.2.output
+  | .inr _actual => observed.observation.output
 
 /-- Read the same filled source output; an open link retains that same original complete source observation. -/
 def filledOutput {vertex : Fin vertexCount} (cached : LinkCache bank vertex)
     (observed : SourceObservation cached arcs canonical period) : CoherentNamed :=
   match cached with
   | .inl _actual => observed.2.right.output
-  | .inr _actual => observed.2.2.2.output
+  | .inr _actual => observed.observation.output
 
 /-- A checked closed link retains the same whole filled output through its original source-observation projection. -/
 theorem filledOutput_interior {vertex : Fin vertexCount} (cached : LinkCache bank vertex)
@@ -1399,7 +1415,7 @@ theorem filledOutput_interior {vertex : Fin vertexCount} (cached : LinkCache ban
   cases cached with
   | inl actual =>
       exact (transported actual _ (interior_inl actual closed).symm observed).symm
-  | inr actual => exact False.elim (Bool.noConfusion (actual.1.symm.trans closed))
+  | inr actual => exact False.elim (Bool.noConfusion (actual.openLink.symm.trans closed))
 
 /-- The original correction head is the genuine difference of its two retained complete source outputs.
 
@@ -1542,23 +1558,35 @@ variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount
   {common : CommonParameter realization.bank parameter} {bank : Bank common}
   {first last : Fin faceCount} {word : Word common first last}
 
+section
+
+attribute [local irreducible] Purelib.Geometry.Plane.Metric.Gram.turn
+  Purelib.Geometry.Plane.Metric.Gram.pairing Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add
+
+set_option genInjectivity false in
 /-- Genuine source observations retain the supplied transport coordinates and both actual endpoint anchors.
 
 The source tree and observation are indexed by that same independently
 scanned refinement. A closed face word need not have a closed coordinate
 path; both complete endpoint observations remain distinct operands.
 -/
-abbrev SourceObservation (retained : Transport bank word) (vector : Point Rational)
+structure SourceObservation (retained : Transport bank word) (vector : Point Rational)
     (nonzero : vector ≠ ⟨0, 0⟩) (coordinates : retained.Coordinates vector nonzero)
-    (canonical : Diamond.Source parameter) (period : CoherentNamed × GeometricApproximation) :=
-  (firstAnchor : Diamond.Source.Endpoint.Observation canonical period
-    (common.ray (referenceCorner (owner := owner) first) vector nonzero)) ×
-  (lastAnchor : Diamond.Source.Endpoint.Observation canonical period
+    (canonical : Diamond.Source parameter) (period : CoherentNamed × GeometricApproximation) where
+  /-- The retained initial endpoint observation at the word's starting face ray. -/
+  firstAnchor : Diamond.Source.Endpoint.Observation canonical period
+    (common.ray (referenceCorner (owner := owner) first) vector nonzero)
+  /-- The retained final endpoint observation at the transported terminal face ray. -/
+  lastAnchor : Diamond.Source.Endpoint.Observation canonical period
     (common.ray (referenceCorner (owner := owner) last) (transform retained.map.matrix vector)
-      (transform_nonzero retained.map vector nonzero))) ×
-  (sources : RefinementSources canonical period false coordinates.2 firstAnchor lastAnchor) ×
-  RefinementSources.Observation (canonical := canonical) (period := period) (negative := false)
+      (transform_nonzero retained.map vector nonzero))
+  /-- The genuine signed source tree materialized between the two retained endpoint anchors. -/
+  sources : RefinementSources canonical period false coordinates.2 firstAnchor lastAnchor
+  /-- The complete source observation of the retained transport coordinates and source tree. -/
+  observation : RefinementSources.Observation (canonical := canonical) (period := period) (negative := false)
     coordinates.2 sources
+
+end
 
 /-- Adopt all original endpoint, source-tree and completed observation payloads at their same coordinate path.
 
@@ -1662,13 +1690,14 @@ variable {retained : Transport bank word} {vector : Point Rational} {nonzero : v
 
 /-- The same independently scanned developed path supplies both endpoint residuals and its full signed period count. -/
 def reading (observed : SourceObservation retained vector nonzero coordinates canonical period) :
-    Diamond.Source.Endpoint.Reading observed.2.2.2.output observed.1.fold.1 observed.2.1.fold.1 period.1
-      observed.2.2.2.crossings := by
-  let original := observed.2.2.2.reading
-  change Diamond.Source.Endpoint.Reading observed.2.2.2.output observed.1.fold.1
-    observed.2.1.fold.1 period.1 coordinates.2.crossings at original
-  exact Eq.ndrec (motive := fun count : Int => Diamond.Source.Endpoint.Reading observed.2.2.2.output
-    observed.1.fold.1 observed.2.1.fold.1 period.1 count) original observed.2.2.2.crossings_original.symm
+    Diamond.Source.Endpoint.Reading observed.observation.output observed.firstAnchor.fold.1
+      observed.lastAnchor.fold.1 period.1 observed.observation.crossings := by
+  let original := observed.observation.reading
+  change Diamond.Source.Endpoint.Reading observed.observation.output observed.firstAnchor.fold.1
+    observed.lastAnchor.fold.1 period.1 coordinates.2.crossings at original
+  exact Eq.ndrec (motive := fun count : Int => Diamond.Source.Endpoint.Reading observed.observation.output
+    observed.firstAnchor.fold.1 observed.lastAnchor.fold.1 period.1 count)
+    original observed.observation.crossings_original.symm
 
 /-- The developed source count and endpoint branches read the full displacement of the same original seam word.
 
@@ -1686,7 +1715,7 @@ theorem displacement (arcs : bank.Arcs)
       (Lifted.positiveTurn common.positive
         (common.ray (referenceCorner (owner := owner) last) (transform retained.map.matrix vector)
           (transform_nonzero retained.map vector nonzero)))
-      (Lifted.integerTurns common.positive observed.2.2.2.crossings) := by
+      (Lifted.integerTurns common.positive observed.observation.crossings) := by
   have sameTurn := (congrArg (fun value : retained.Coordinates vector nonzero => value.2.turn) original).trans
     (retained.coordinates_turn arcs vector nonzero)
   exact (congrArg (Lifted.compose (Lifted.positiveTurn common.positive
@@ -1694,7 +1723,7 @@ theorem displacement (arcs : bank.Arcs)
       (coordinates.2.branch_eq.trans (congrArg (Lifted.compose (Lifted.positiveTurn common.positive
         (common.ray (referenceCorner (owner := owner) last) (transform retained.map.matrix vector)
           (transform_nonzero retained.map vector nonzero))))
-        (congrArg (Lifted.integerTurns common.positive) observed.2.2.2.crossings_original.symm)))
+        (congrArg (Lifted.integerTurns common.positive) observed.observation.crossings_original.symm)))
 
 /-- Original endpoint quarter phases and the same source count retain the complete developed raw-four cut reading. -/
 theorem raw (observed : SourceObservation retained vector nonzero coordinates canonical period) :
@@ -1705,14 +1734,14 @@ theorem raw (observed : SourceObservation retained vector nonzero coordinates ca
         (transform_nonzero retained.map vector nonzero))) -
       vertexQuarterPhase coordinatePolynomial
         (point (common.ray (referenceCorner (owner := owner) first) vector nonzero)) +
-          4 * observed.2.2.2.crossings :=
+          4 * observed.observation.crossings :=
   coordinates.2.raw_eq.trans (congrArg (fun count : Int =>
     vertexQuarterPhase coordinatePolynomial
       (point (common.ray (referenceCorner (owner := owner) last) (transform retained.map.matrix vector)
         (transform_nonzero retained.map vector nonzero))) -
       vertexQuarterPhase coordinatePolynomial
         (point (common.ray (referenceCorner (owner := owner) first) vector nonzero)) + 4 * count)
-      observed.2.2.2.crossings_original.symm)
+      observed.observation.crossings_original.symm)
 
 end SourceObservation
 
@@ -1810,7 +1839,7 @@ private theorem cast_output_proof {positive : 0 < parameter}
     {boundary : BoundaryComponents surface} {original : Component boundary.traversal}
     {cut : Fin original.orbit.length} {first last : ComponentCache positive rays boundary original cut}
     (same : first = last) (actual : ComponentSourceObservation positive original cut first canonical period) :
-    (cast same actual).2.2.output = actual.2.2.output := by
+    (cast same actual).observation.output = actual.observation.output := by
   cases same
   rfl
 
@@ -1820,6 +1849,6 @@ theorem cast_output {positive : 0 < parameter}
     {boundary : BoundaryComponents surface} {original : Component boundary.traversal}
     {cut : Fin original.orbit.length} {first last : ComponentCache positive rays boundary original cut}
     (same : first = last) (actual : ComponentSourceObservation positive original cut first canonical period) :
-    (cast same actual).2.2.output = actual.2.2.output := cast_output_proof same actual
+    (cast same actual).observation.output = actual.observation.output := cast_output_proof same actual
 
 end Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Filling.BoundaryCache.ComponentSourceObservation

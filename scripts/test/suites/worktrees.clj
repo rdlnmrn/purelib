@@ -70,7 +70,7 @@
 (deftest live-cwd-open-files-and-executables-block-retirement
   (t/with-temp [root "worktree-processes-"]
     (repository! root)
-    (let [target (worktrees/create! root "subject" "master") executable (.resolve target "sleep.cache")]
+    (let [target (worktrees/create! root "subject" "master") executable (.resolve target ".lake/sleep")]
       (cache! target)
       (Files/copy (b/path "/bin/sleep") executable (into-array java.nio.file.CopyOption [StandardCopyOption/COPY_ATTRIBUTES]))
       (doseq [[command cwd] [[["/bin/sleep" "60"] target]

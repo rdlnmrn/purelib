@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Integration.Program.Gaussian.Concatenation
-public import Purelib.Integration.Polynomial.Gaussian.Path.Concatenation
+import Purelib.Integration.Polynomial.Gaussian.Path.Concatenation
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 

@@ -1,8 +1,9 @@
 module
+import Purelib.Geometry.Rational.Box.Polynomial.Rational.Pullback
 
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Curvature
-public import Purelib.Geometry.Plane.Metric.Connection.Scaled.Integral
-public import Purelib.Geometry.Rational.Box.Polynomial.Rational.Source.Curve
+import Purelib.Geometry.Plane.Metric.Connection.Scaled.Integral
+import Purelib.Geometry.Rational.Box.Polynomial.Rational.Source.Curve
 public import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Interval.ConvexCombination

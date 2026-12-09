@@ -137,8 +137,8 @@ private theorem phases_physical (path : AngularPath last grid reading first)
           ih tailRead
         have headPhase : saved.phase positive = phase (node.directedRay ascending, after.directedRay ascending) := by
           unfold Sample.AngularChord.phase
-          rw [direction.clockSlice_forward, saved.first_eq.trans node.frame_eq.symm,
-            saved.last_eq.trans (congrArg Prod.fst after.frame_eq).symm]
+          rw [direction.clockSlice_forward, saved.endpoints.first_eq.trans node.frame_eq.symm,
+            saved.endpoints.last_eq.trans (congrArg Prod.fst after.frame_eq).symm]
           dsimp only
           have order : (if positive then Differential.boundaryForward firstClock direction.signed
               else !(Differential.boundaryForward firstClock direction.signed)) = ascending :=

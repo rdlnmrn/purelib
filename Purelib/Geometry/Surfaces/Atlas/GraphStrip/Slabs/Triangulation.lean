@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs
-public import Purelib.Topology.Surface.Triangulation.Incidence.Permutation
+import Purelib.Topology.Surface.Triangulation.Incidence.Permutation
 public import Purelib.Topology.Surface.Triangulation.Preparation
 import Purelib.Topology.Surface.Triangulation.Link.Endpoints
 import Purelib.Topology.Surface.Triangulation.Link.SuccessorOrder

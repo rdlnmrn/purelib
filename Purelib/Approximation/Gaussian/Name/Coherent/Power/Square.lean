@@ -1,7 +1,7 @@
 module
 
-public import Purelib.Approximation.Gaussian.Name.Coherent.Power.Composition
-public import Purelib.Approximation.Gaussian.Division.Cancellation
+import Purelib.Approximation.Gaussian.Name.Coherent.Power.Composition
+import Purelib.Approximation.Gaussian.Division.Cancellation
 public import Purelib.Polynomial.Multivariate.Gaussian.Normalization
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
@@ -108,7 +108,7 @@ def reciprocalOdd_inverse (sheet reciprocal : CoherentNamed) (apart : Named.Apar
     NamedEquivalent (namedPower reciprocal (2 * pairs + 1)).name
       ((Coherence.exact (parameter⁻¹ ^ pairs)).mul reciprocal).name := by
   have identity := reciprocalSquare_inverse sheet reciprocal apart cached parameter square nonzero
-  have grouped := (namedPower_mul reciprocal 2 pairs).trans
+  have grouped := (namedPower_mul_exponent reciprocal 2 pairs).trans
     ((namedPower_respects (namedPower reciprocal 2) (Coherence.exact parameter⁻¹) identity pairs).trans
       (namedPower_exact parameter⁻¹ pairs))
   exact (namedPower_add reciprocal (2 * pairs) 1).trans

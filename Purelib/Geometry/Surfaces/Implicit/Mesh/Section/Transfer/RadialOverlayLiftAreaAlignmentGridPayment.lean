@@ -6,6 +6,7 @@ public import Purelib.Geometry.Surfaces.Implicit.Mesh.Transition.TargetFace.Orie
 public import Purelib.Data.Fin.Check
 import Purelib.Geometry.Plane.Point.RationalMap
 import Purelib.Algebra.FiniteSum.Fin
+import Purelib.Algebra.FiniteSum.Fin.Balanced
 import Purelib.Data.Fin
 import Purelib.Data.Rat.Fraction.Order.Basic
 
@@ -13,7 +14,7 @@ import Purelib.Data.Rat.Fraction.Order.Basic
 
 namespace Purelib.Geometry.Surfaces.Implicit.SectionInput.Prepared.CommonCut.Overlay.PairedCellGrid.Inspection
 
-open Purelib.Algebra.FiniteSum.Fin (sumFin)
+open Purelib.Algebra.FiniteSum.Fin (sumFin sumFinBalanced sumFinBalanced_eq sumFin_congr)
 open Purelib.Data.Fin (Check divNat modNat)
 open Purelib.Data.Rat
 open Fraction (Rational)
@@ -93,9 +94,21 @@ public def payQuarterGap (saved : Inspection firstMass lastMass firstChild lastC
       rw [firstTerm, lastTerm]
       decide
   let allowance := fun left right leaf => (paid left right leaf).val
-  exact ⟨sumFin (fun left : RadialSlot firstFace.2 => sumFin (fun right : RadialSlot lastFace.2 =>
-      sumFin (allowance left right))),
-    saved.abs_quarterGap_le firstMatched lastMatched allowance (fun left right leaf => (paid left right leaf).property)⟩
+  exact ⟨sumFinBalanced (fun left : RadialSlot firstFace.2 =>
+      sumFinBalanced (fun right : RadialSlot lastFace.2 =>
+        sumFinBalanced (allowance left right))), by
+    rw [sumFinBalanced_eq]
+    have same : sumFin (fun left : RadialSlot firstFace.2 =>
+        sumFinBalanced (fun right : RadialSlot lastFace.2 =>
+          sumFinBalanced (allowance left right))) =
+        sumFin (fun left : RadialSlot firstFace.2 => sumFin (fun right : RadialSlot lastFace.2 =>
+          sumFin (allowance left right))) :=
+      sumFin_congr fun left => by
+        rw [sumFinBalanced_eq]
+        exact sumFin_congr fun right => sumFinBalanced_eq (allowance left right)
+    rw [same]
+    exact saved.abs_quarterGap_le firstMatched lastMatched allowance
+      (fun left right leaf => (paid left right leaf).property)⟩
 
 set_option genInjectivity false in
 /-- The comparison of the original native contributions to one common child.

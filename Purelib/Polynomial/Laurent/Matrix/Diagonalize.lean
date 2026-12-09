@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Polynomial.Laurent.Matrix.Basic
-public import Purelib.Polynomial.Dense.Division.Basic
+import Purelib.Polynomial.Dense.Division.Basic
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Gaussian.Field
 import Purelib.LinearAlgebra.Matrix.Determinant.Block
@@ -109,7 +109,7 @@ theorem scalarDeterminant_scalarDiag : {n : Nat} → (f : Fin n → Canonical) �
                 have := congrArg Fin.val heq; change r'.val + 1 = c'.val + 1 at this; omega0))
               rw [ite_eq_right hNe, ite_eq_right h]
       have hDet1 : scalarDeterminant 1 (matrixOfFn fun _ _ => f 0) = f 0 := by
-        unfold scalarDeterminant; change (0 + 1 * f 0 * 1) = f 0; ring1
+        rw [scalarDeterminant_one, matrixOfFn_apply]
       have hUpper := scalarDeterminant_blockUpper 1 m
         (matrixOfFn fun _ _ => f 0)
         (Rectangular.ofFn fun _ _ => 0)
@@ -155,20 +155,68 @@ theorem eval_polyMatMul {n : Nat} (A B : PolyMatrix n) (z : Canonical) :
 /-! ## Elementary unimodular row/column operations on `StepState` -/
 
 set_option genInjectivity false in
-/-- Retained unimodular reduction state for a target polynomial matrix `P : PolyMatrix n`. -/
-private structure StepState {n : Nat} (P : PolyMatrix n) where
-  cur : PolyMatrix n
-  u : PolyMatrix n
-  uInv : PolyMatrix n
-  v : PolyMatrix n
-  vInv : PolyMatrix n
+/-- Normalization, unimodularity, and invariant laws for a `StepState`. -/
+private structure StepStateLaws {n : Nat} (P cur u uInv v vInv : PolyMatrix n) : Prop where
+  /-- Every entry of `cur` is normalized. -/
   cur_norm : ∀ r c, (cur r c).normalize = cur r c
+  /-- Pointwise right inverse `U(z) U(z)⁻¹ = I_n`. -/
   u_mul_uInv : ∀ z, mul (Evaluation.evalMatrix z u) (Evaluation.evalMatrix z uInv) = identity
+  /-- Pointwise left inverse `U(z)⁻¹ U(z) = I_n`. -/
   uInv_mul_u : ∀ z, mul (Evaluation.evalMatrix z uInv) (Evaluation.evalMatrix z u) = identity
+  /-- Pointwise right inverse `V(z) V(z)⁻¹ = I_n`. -/
   v_mul_vInv : ∀ z, mul (Evaluation.evalMatrix z v) (Evaluation.evalMatrix z vInv) = identity
+  /-- Pointwise left inverse `V(z)⁻¹ V(z) = I_n`. -/
   vInv_mul_v : ∀ z, mul (Evaluation.evalMatrix z vInv) (Evaluation.evalMatrix z v) = identity
+  /-- Pointwise reduction invariant `U(z) P(z) V(z) = cur(z)`. -/
   inv_eq : ∀ z, mul (mul (Evaluation.evalMatrix z u) (Evaluation.evalMatrix z P)) (Evaluation.evalMatrix z v) =
     Evaluation.evalMatrix z cur
+
+set_option genInjectivity false in
+/-- Retained unimodular reduction state for a target polynomial matrix `P : PolyMatrix n`. -/
+private structure StepState {n : Nat} (P : PolyMatrix n) where
+  /-- Current reduced polynomial matrix. -/
+  cur : PolyMatrix n
+  /-- Left unimodular polynomial matrix `U(z)`. -/
+  u : PolyMatrix n
+  /-- Exact polynomial inverse `U(z)⁻¹`. -/
+  uInv : PolyMatrix n
+  /-- Right unimodular polynomial matrix `V(z)`. -/
+  v : PolyMatrix n
+  /-- Exact polynomial inverse `V(z)⁻¹`. -/
+  vInv : PolyMatrix n
+  /-- Normalization, unimodularity, and reduction invariant laws. -/
+  laws : StepStateLaws P cur u uInv v vInv
+
+/-- Every entry of `st.cur` is normalized. -/
+private theorem StepState.cur_norm {n : Nat} {P : PolyMatrix n} (st : StepState P) (r c : Fin n) :
+    (st.cur r c).normalize = st.cur r c :=
+  st.laws.cur_norm r c
+
+/-- Pointwise right inverse `U(z) U(z)⁻¹ = I_n`. -/
+private theorem StepState.u_mul_uInv {n : Nat} {P : PolyMatrix n} (st : StepState P) (z : Canonical) :
+    mul (Evaluation.evalMatrix z st.u) (Evaluation.evalMatrix z st.uInv) = identity :=
+  st.laws.u_mul_uInv z
+
+/-- Pointwise left inverse `U(z)⁻¹ U(z) = I_n`. -/
+private theorem StepState.uInv_mul_u {n : Nat} {P : PolyMatrix n} (st : StepState P) (z : Canonical) :
+    mul (Evaluation.evalMatrix z st.uInv) (Evaluation.evalMatrix z st.u) = identity :=
+  st.laws.uInv_mul_u z
+
+/-- Pointwise right inverse `V(z) V(z)⁻¹ = I_n`. -/
+private theorem StepState.v_mul_vInv {n : Nat} {P : PolyMatrix n} (st : StepState P) (z : Canonical) :
+    mul (Evaluation.evalMatrix z st.v) (Evaluation.evalMatrix z st.vInv) = identity :=
+  st.laws.v_mul_vInv z
+
+/-- Pointwise left inverse `V(z)⁻¹ V(z) = I_n`. -/
+private theorem StepState.vInv_mul_v {n : Nat} {P : PolyMatrix n} (st : StepState P) (z : Canonical) :
+    mul (Evaluation.evalMatrix z st.vInv) (Evaluation.evalMatrix z st.v) = identity :=
+  st.laws.vInv_mul_v z
+
+/-- Pointwise reduction invariant `U(z) P(z) V(z) = cur(z)`. -/
+private theorem StepState.inv_eq {n : Nat} {P : PolyMatrix n} (st : StepState P) (z : Canonical) :
+    mul (mul (Evaluation.evalMatrix z st.u) (Evaluation.evalMatrix z P)) (Evaluation.evalMatrix z st.v) =
+      Evaluation.evalMatrix z st.cur :=
+  st.laws.inv_eq z
 
 /-- Initial reduction state `I * P * I = P.normalize`. -/
 private def StepState.init {n : Nat} (P : PolyMatrix n) : StepState P where
@@ -177,16 +225,17 @@ private def StepState.init {n : Nat} (P : PolyMatrix n) : StepState P where
   uInv := polyIdentity n
   v := polyIdentity n
   vInv := polyIdentity n
-  cur_norm := fun r c => by rw [matrixOfFn_apply]; exact DensePolynomial.normalize_normalize _
-  u_mul_uInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-  uInv_mul_u := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-  v_mul_vInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-  vInv_mul_v := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-  inv_eq := fun z => by
-    rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul, MatrixLaurent.scalar_mul_identity]
-    apply SquareMatrix.matrix_ext; intro r c
-    rw [Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply, matrixOfFn_apply,
-      DensePolynomial.eval_normalize]
+  laws :=
+    { cur_norm := fun r c => by rw [matrixOfFn_apply]; exact DensePolynomial.normalize_normalize _
+      u_mul_uInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+      uInv_mul_u := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+      v_mul_vInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+      vInv_mul_v := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+      inv_eq := fun z => by
+        rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul, MatrixLaurent.scalar_mul_identity]
+        apply SquareMatrix.matrix_ext; intro r c
+        rw [Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply, matrixOfFn_apply,
+          DensePolynomial.eval_normalize] }
 
 /-- Swap index map `i ↔ j` on `Fin n`. -/
 @[expose] def swapIdx {n : Nat} (i j k : Fin n) : Fin n :=
@@ -256,43 +305,44 @@ private def StepState.swapRows {n : Nat} {P : PolyMatrix n} (i j : Fin n) (st : 
   uInv := matrixOfFn fun r c => st.uInv r (swapIdx i j c)
   v := st.v
   vInv := st.vInv
-  cur_norm := fun r c => by rw [matrixOfFn_apply]; exact st.cur_norm (swapIdx i j r) c
-  u_mul_uInv := fun z => by
-    have hU : Evaluation.evalMatrix z (matrixOfFn fun r c => st.u (swapIdx i j r) c) =
-        mul (swapScalar i j) (Evaluation.evalMatrix z st.u) := by
-      rw [mul_swapScalar_left]; apply SquareMatrix.matrix_ext; intro r c
-      rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
-    have hUI : Evaluation.evalMatrix z (matrixOfFn fun r c => st.uInv r (swapIdx i j c)) =
-        mul (Evaluation.evalMatrix z st.uInv) (swapScalar i j) := by
-      rw [mul_swapScalar_right]; apply SquareMatrix.matrix_ext; intro r c
-      rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
-    rw [hU, hUI, SquareMatrix.Multiplication.mul_assoc,
-      ← SquareMatrix.Multiplication.mul_assoc (Evaluation.evalMatrix z st.u),
-      st.u_mul_uInv z, MatrixLaurent.scalar_identity_mul, swapScalar_mul_self]
-  uInv_mul_u := fun z => by
-    have hU : Evaluation.evalMatrix z (matrixOfFn fun r c => st.u (swapIdx i j r) c) =
-        mul (swapScalar i j) (Evaluation.evalMatrix z st.u) := by
-      rw [mul_swapScalar_left]; apply SquareMatrix.matrix_ext; intro r c
-      rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
-    have hUI : Evaluation.evalMatrix z (matrixOfFn fun r c => st.uInv r (swapIdx i j c)) =
-        mul (Evaluation.evalMatrix z st.uInv) (swapScalar i j) := by
-      rw [mul_swapScalar_right]; apply SquareMatrix.matrix_ext; intro r c
-      rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
-    rw [hU, hUI, SquareMatrix.Multiplication.mul_assoc, ← SquareMatrix.Multiplication.mul_assoc (swapScalar i j),
-      swapScalar_mul_self, MatrixLaurent.scalar_identity_mul, st.uInv_mul_u z]
-  v_mul_vInv := st.v_mul_vInv
-  vInv_mul_v := st.vInv_mul_v
-  inv_eq := fun z => by
-    have hU : Evaluation.evalMatrix z (matrixOfFn fun r c => st.u (swapIdx i j r) c) =
-        mul (swapScalar i j) (Evaluation.evalMatrix z st.u) := by
-      rw [mul_swapScalar_left]; apply SquareMatrix.matrix_ext; intro r c
-      rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
-    have hC : Evaluation.evalMatrix z (matrixOfFn fun r c => st.cur (swapIdx i j r) c) =
-        mul (swapScalar i j) (Evaluation.evalMatrix z st.cur) := by
-      rw [mul_swapScalar_left]; apply SquareMatrix.matrix_ext; intro r c
-      rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
-    rw [hU, hC, SquareMatrix.Multiplication.mul_assoc, SquareMatrix.Multiplication.mul_assoc,
-      ← SquareMatrix.Multiplication.mul_assoc (Evaluation.evalMatrix z st.u), st.inv_eq z]
+  laws :=
+    { cur_norm := fun r c => by rw [matrixOfFn_apply]; exact st.cur_norm (swapIdx i j r) c
+      u_mul_uInv := fun z => by
+        have hU : Evaluation.evalMatrix z (matrixOfFn fun r c => st.u (swapIdx i j r) c) =
+            mul (swapScalar i j) (Evaluation.evalMatrix z st.u) := by
+          rw [mul_swapScalar_left]; apply SquareMatrix.matrix_ext; intro r c
+          rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
+        have hUI : Evaluation.evalMatrix z (matrixOfFn fun r c => st.uInv r (swapIdx i j c)) =
+            mul (Evaluation.evalMatrix z st.uInv) (swapScalar i j) := by
+          rw [mul_swapScalar_right]; apply SquareMatrix.matrix_ext; intro r c
+          rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
+        rw [hU, hUI, SquareMatrix.Multiplication.mul_assoc,
+          ← SquareMatrix.Multiplication.mul_assoc (Evaluation.evalMatrix z st.u),
+          st.u_mul_uInv z, MatrixLaurent.scalar_identity_mul, swapScalar_mul_self]
+      uInv_mul_u := fun z => by
+        have hU : Evaluation.evalMatrix z (matrixOfFn fun r c => st.u (swapIdx i j r) c) =
+            mul (swapScalar i j) (Evaluation.evalMatrix z st.u) := by
+          rw [mul_swapScalar_left]; apply SquareMatrix.matrix_ext; intro r c
+          rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
+        have hUI : Evaluation.evalMatrix z (matrixOfFn fun r c => st.uInv r (swapIdx i j c)) =
+            mul (Evaluation.evalMatrix z st.uInv) (swapScalar i j) := by
+          rw [mul_swapScalar_right]; apply SquareMatrix.matrix_ext; intro r c
+          rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
+        rw [hU, hUI, SquareMatrix.Multiplication.mul_assoc, ← SquareMatrix.Multiplication.mul_assoc (swapScalar i j),
+          swapScalar_mul_self, MatrixLaurent.scalar_identity_mul, st.uInv_mul_u z]
+      v_mul_vInv := st.v_mul_vInv
+      vInv_mul_v := st.vInv_mul_v
+      inv_eq := fun z => by
+        have hU : Evaluation.evalMatrix z (matrixOfFn fun r c => st.u (swapIdx i j r) c) =
+            mul (swapScalar i j) (Evaluation.evalMatrix z st.u) := by
+          rw [mul_swapScalar_left]; apply SquareMatrix.matrix_ext; intro r c
+          rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
+        have hC : Evaluation.evalMatrix z (matrixOfFn fun r c => st.cur (swapIdx i j r) c) =
+            mul (swapScalar i j) (Evaluation.evalMatrix z st.cur) := by
+          rw [mul_swapScalar_left]; apply SquareMatrix.matrix_ext; intro r c
+          rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
+        rw [hU, hC, SquareMatrix.Multiplication.mul_assoc, SquareMatrix.Multiplication.mul_assoc,
+          ← SquareMatrix.Multiplication.mul_assoc (Evaluation.evalMatrix z st.u), st.inv_eq z] }
 
 /-- Unimodular column swap `i ↔ j` on a `StepState P`. -/
 private def StepState.swapCols {n : Nat} {P : PolyMatrix n} (i j : Fin n) (st : StepState P) : StepState P where
@@ -301,42 +351,43 @@ private def StepState.swapCols {n : Nat} {P : PolyMatrix n} (i j : Fin n) (st : 
   uInv := st.uInv
   v := matrixOfFn fun r c => st.v r (swapIdx i j c)
   vInv := matrixOfFn fun r c => st.vInv (swapIdx i j r) c
-  cur_norm := fun r c => by rw [matrixOfFn_apply]; exact st.cur_norm r (swapIdx i j c)
-  u_mul_uInv := st.u_mul_uInv
-  uInv_mul_u := st.uInv_mul_u
-  v_mul_vInv := fun z => by
-    have hV : Evaluation.evalMatrix z (matrixOfFn fun r c => st.v r (swapIdx i j c)) =
-        mul (Evaluation.evalMatrix z st.v) (swapScalar i j) := by
-      rw [mul_swapScalar_right]; apply SquareMatrix.matrix_ext; intro r c
-      rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
-    have hVI : Evaluation.evalMatrix z (matrixOfFn fun r c => st.vInv (swapIdx i j r) c) =
-        mul (swapScalar i j) (Evaluation.evalMatrix z st.vInv) := by
-      rw [mul_swapScalar_left]; apply SquareMatrix.matrix_ext; intro r c
-      rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
-    rw [hV, hVI, SquareMatrix.Multiplication.mul_assoc, ← SquareMatrix.Multiplication.mul_assoc (swapScalar i j),
-      swapScalar_mul_self, MatrixLaurent.scalar_identity_mul, st.v_mul_vInv z]
-  vInv_mul_v := fun z => by
-    have hV : Evaluation.evalMatrix z (matrixOfFn fun r c => st.v r (swapIdx i j c)) =
-        mul (Evaluation.evalMatrix z st.v) (swapScalar i j) := by
-      rw [mul_swapScalar_right]; apply SquareMatrix.matrix_ext; intro r c
-      rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
-    have hVI : Evaluation.evalMatrix z (matrixOfFn fun r c => st.vInv (swapIdx i j r) c) =
-        mul (swapScalar i j) (Evaluation.evalMatrix z st.vInv) := by
-      rw [mul_swapScalar_left]; apply SquareMatrix.matrix_ext; intro r c
-      rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
-    rw [hV, hVI, SquareMatrix.Multiplication.mul_assoc,
-      ← SquareMatrix.Multiplication.mul_assoc (Evaluation.evalMatrix z st.vInv),
-      st.vInv_mul_v z, MatrixLaurent.scalar_identity_mul, swapScalar_mul_self]
-  inv_eq := fun z => by
-    have hV : Evaluation.evalMatrix z (matrixOfFn fun r c => st.v r (swapIdx i j c)) =
-        mul (Evaluation.evalMatrix z st.v) (swapScalar i j) := by
-      rw [mul_swapScalar_right]; apply SquareMatrix.matrix_ext; intro r c
-      rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
-    have hC : Evaluation.evalMatrix z (matrixOfFn fun r c => st.cur r (swapIdx i j c)) =
-        mul (Evaluation.evalMatrix z st.cur) (swapScalar i j) := by
-      rw [mul_swapScalar_right]; apply SquareMatrix.matrix_ext; intro r c
-      rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
-    rw [hV, hC, ← SquareMatrix.Multiplication.mul_assoc, st.inv_eq z]
+  laws :=
+    { cur_norm := fun r c => by rw [matrixOfFn_apply]; exact st.cur_norm r (swapIdx i j c)
+      u_mul_uInv := st.u_mul_uInv
+      uInv_mul_u := st.uInv_mul_u
+      v_mul_vInv := fun z => by
+        have hV : Evaluation.evalMatrix z (matrixOfFn fun r c => st.v r (swapIdx i j c)) =
+            mul (Evaluation.evalMatrix z st.v) (swapScalar i j) := by
+          rw [mul_swapScalar_right]; apply SquareMatrix.matrix_ext; intro r c
+          rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
+        have hVI : Evaluation.evalMatrix z (matrixOfFn fun r c => st.vInv (swapIdx i j r) c) =
+            mul (swapScalar i j) (Evaluation.evalMatrix z st.vInv) := by
+          rw [mul_swapScalar_left]; apply SquareMatrix.matrix_ext; intro r c
+          rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
+        rw [hV, hVI, SquareMatrix.Multiplication.mul_assoc, ← SquareMatrix.Multiplication.mul_assoc (swapScalar i j),
+          swapScalar_mul_self, MatrixLaurent.scalar_identity_mul, st.v_mul_vInv z]
+      vInv_mul_v := fun z => by
+        have hV : Evaluation.evalMatrix z (matrixOfFn fun r c => st.v r (swapIdx i j c)) =
+            mul (Evaluation.evalMatrix z st.v) (swapScalar i j) := by
+          rw [mul_swapScalar_right]; apply SquareMatrix.matrix_ext; intro r c
+          rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
+        have hVI : Evaluation.evalMatrix z (matrixOfFn fun r c => st.vInv (swapIdx i j r) c) =
+            mul (swapScalar i j) (Evaluation.evalMatrix z st.vInv) := by
+          rw [mul_swapScalar_left]; apply SquareMatrix.matrix_ext; intro r c
+          rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
+        rw [hV, hVI, SquareMatrix.Multiplication.mul_assoc,
+          ← SquareMatrix.Multiplication.mul_assoc (Evaluation.evalMatrix z st.vInv),
+          st.vInv_mul_v z, MatrixLaurent.scalar_identity_mul, swapScalar_mul_self]
+      inv_eq := fun z => by
+        have hV : Evaluation.evalMatrix z (matrixOfFn fun r c => st.v r (swapIdx i j c)) =
+            mul (Evaluation.evalMatrix z st.v) (swapScalar i j) := by
+          rw [mul_swapScalar_right]; apply SquareMatrix.matrix_ext; intro r c
+          rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
+        have hC : Evaluation.evalMatrix z (matrixOfFn fun r c => st.cur r (swapIdx i j c)) =
+            mul (Evaluation.evalMatrix z st.cur) (swapScalar i j) := by
+          rw [mul_swapScalar_right]; apply SquareMatrix.matrix_ext; intro r c
+          rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply, Evaluation.evalMatrix_apply]
+        rw [hV, hC, ← SquareMatrix.Multiplication.mul_assoc, st.inv_eq z] }
 
 /-- Elementary shear scalar matrix `E_{i, j}(a) = I + a * e_{i, j}` (`i ≠ j`). -/
 private def shearScalar {n : Nat} (i j : Fin n) (a : Canonical) : SquareMatrix Canonical n :=
@@ -438,105 +489,108 @@ private def StepState.elimRow0 {m : Nat} {P : PolyMatrix (m + 1)} (i : Fin m)
       if c = 0 then (st.uInv r 0 + q * st.uInv r i.succ).normalize else st.uInv r c
     v := st.v
     vInv := st.vInv
-    cur_norm := fun r c => by
-      rw [matrixOfFn_apply]
-      by_cases hr : r = i.succ
-      · rw [ite_eq_left hr]
-        by_cases hc : c = 0
-        · rw [ite_eq_left hc]; exact DensePolynomial.normalize_normalize _
-        · rw [ite_eq_right hc]; exact DensePolynomial.normalize_normalize _
-      · rw [ite_eq_right hr]; exact st.cur_norm r c
-    u_mul_uInv := fun z => by
-      have hU : Evaluation.evalMatrix z
-            (matrixOfFn fun r c => if r = i.succ then (st.u i.succ c - q * st.u 0 c).normalize else st.u r c) =
-          mul (shearScalar i.succ 0 (-(q.eval z))) (Evaluation.evalMatrix z st.u) := by
-        rw [mul_shearScalar_left]; apply SquareMatrix.matrix_ext; intro r c
-        rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
-        by_cases hr : r = i.succ
-        · subst hr
-          rw [ite_eq_left rfl, ite_eq_left rfl, DensePolynomial.eval_normalize, DensePolynomial.eval_sub,
-            DensePolynomial.eval_mul, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
-          ring1
-        · rw [ite_eq_right hr, ite_eq_right hr, Evaluation.evalMatrix_apply]
-      have hUI : Evaluation.evalMatrix z
-            (matrixOfFn fun r c => if c = 0 then (st.uInv r 0 + q * st.uInv r i.succ).normalize else st.uInv r c) =
-          mul (Evaluation.evalMatrix z st.uInv) (shearScalar i.succ 0 (q.eval z)) := by
-        rw [mul_shearScalar_right]; apply SquareMatrix.matrix_ext; intro r c
-        rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
-        by_cases hc : c = 0
-        · subst hc
-          rw [ite_eq_left rfl, ite_eq_left rfl, DensePolynomial.eval_normalize, DensePolynomial.eval_add,
-            DensePolynomial.eval_mul, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
-        · rw [ite_eq_right hc, ite_eq_right hc, Evaluation.evalMatrix_apply]
-      rw [hU, hUI, SquareMatrix.Multiplication.mul_assoc,
-        ← SquareMatrix.Multiplication.mul_assoc (Evaluation.evalMatrix z st.u),
-        st.u_mul_uInv z, MatrixLaurent.scalar_identity_mul, shearScalar_mul_neg hNe (q.eval z)]
-    uInv_mul_u := fun z => by
-      have hU : Evaluation.evalMatrix z
-            (matrixOfFn fun r c => if r = i.succ then (st.u i.succ c - q * st.u 0 c).normalize else st.u r c) =
-          mul (shearScalar i.succ 0 (-(q.eval z))) (Evaluation.evalMatrix z st.u) := by
-        rw [mul_shearScalar_left]; apply SquareMatrix.matrix_ext; intro r c
-        rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
-        by_cases hr : r = i.succ
-        · subst hr
-          rw [ite_eq_left rfl, ite_eq_left rfl, DensePolynomial.eval_normalize, DensePolynomial.eval_sub,
-            DensePolynomial.eval_mul, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
-          ring1
-        · rw [ite_eq_right hr, ite_eq_right hr, Evaluation.evalMatrix_apply]
-      have hUI : Evaluation.evalMatrix z
-            (matrixOfFn fun r c => if c = 0 then (st.uInv r 0 + q * st.uInv r i.succ).normalize else st.uInv r c) =
-          mul (Evaluation.evalMatrix z st.uInv) (shearScalar i.succ 0 (q.eval z)) := by
-        rw [mul_shearScalar_right]; apply SquareMatrix.matrix_ext; intro r c
-        rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
-        by_cases hc : c = 0
-        · subst hc
-          rw [ite_eq_left rfl, ite_eq_left rfl, DensePolynomial.eval_normalize, DensePolynomial.eval_add,
-            DensePolynomial.eval_mul, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
-        · rw [ite_eq_right hc, ite_eq_right hc, Evaluation.evalMatrix_apply]
-      have hInv := shearScalar_mul_neg hNe (-(q.eval z))
-      have hNegNeg : -(-(q.eval z)) = q.eval z := by ring1
-      rw [hNegNeg] at hInv
-      rw [hU, hUI, SquareMatrix.Multiplication.mul_assoc,
-        ← SquareMatrix.Multiplication.mul_assoc (shearScalar i.succ 0 (q.eval z)),
-        hInv, MatrixLaurent.scalar_identity_mul, st.uInv_mul_u z]
-    v_mul_vInv := st.v_mul_vInv
-    vInv_mul_v := st.vInv_mul_v
-    inv_eq := fun z => by
-      have hU : Evaluation.evalMatrix z
-            (matrixOfFn fun r c => if r = i.succ then (st.u i.succ c - q * st.u 0 c).normalize else st.u r c) =
-          mul (shearScalar i.succ 0 (-(q.eval z))) (Evaluation.evalMatrix z st.u) := by
-        rw [mul_shearScalar_left]; apply SquareMatrix.matrix_ext; intro r c
-        rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
-        by_cases hr : r = i.succ
-        · subst hr
-          rw [ite_eq_left rfl, ite_eq_left rfl, DensePolynomial.eval_normalize, DensePolynomial.eval_sub,
-            DensePolynomial.eval_mul, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
-          ring1
-        · rw [ite_eq_right hr, ite_eq_right hr, Evaluation.evalMatrix_apply]
-      have hC : Evaluation.evalMatrix z
-            (matrixOfFn fun r c =>
-              if r = i.succ then
-                if c = 0 then rem else (st.cur i.succ c - q * st.cur 0 c).normalize
-              else st.cur r c) =
-          mul (shearScalar i.succ 0 (-(q.eval z))) (Evaluation.evalMatrix z st.cur) := by
-        rw [mul_shearScalar_left]; apply SquareMatrix.matrix_ext; intro r c
-        rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
-        by_cases hr : r = i.succ
-        · subst hr
-          rw [ite_eq_left rfl, ite_eq_left rfl, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
-          by_cases hc : c = 0
-          · subst hc
-            rw [ite_eq_left rfl]
-            dsimp only [rem, q, divRes]
-            rw [DensePolynomial.eval_normalize]
-            have hDiv := DensePolynomial.divMod_eval_equation (st.cur i.succ 0) (st.cur 0 0) z
-            rw [← hDiv]; ring1
-          · rw [ite_eq_right hc, DensePolynomial.eval_normalize, DensePolynomial.eval_sub,
-              DensePolynomial.eval_mul]
-            ring1
-        · rw [ite_eq_right hr, ite_eq_right hr, Evaluation.evalMatrix_apply]
-      rw [hU, hC, SquareMatrix.Multiplication.mul_assoc, SquareMatrix.Multiplication.mul_assoc,
-        ← SquareMatrix.Multiplication.mul_assoc (Evaluation.evalMatrix z st.u), st.inv_eq z] }
+    laws :=
+      { cur_norm := fun r c => by
+          rw [matrixOfFn_apply]
+          by_cases hr : r = i.succ
+          · rw [ite_eq_left hr]
+            by_cases hc : c = 0
+            · rw [ite_eq_left hc]; exact DensePolynomial.normalize_normalize _
+            · rw [ite_eq_right hc]; exact DensePolynomial.normalize_normalize _
+          · rw [ite_eq_right hr]; exact st.cur_norm r c
+        u_mul_uInv := fun z => by
+          have hU : Evaluation.evalMatrix z
+                (matrixOfFn fun r c => if r = i.succ then (st.u i.succ c - q * st.u 0 c).normalize else st.u r c) =
+              mul (shearScalar i.succ 0 (-(q.eval z))) (Evaluation.evalMatrix z st.u) := by
+            rw [mul_shearScalar_left]; apply SquareMatrix.matrix_ext; intro r c
+            rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
+            by_cases hr : r = i.succ
+            · subst hr
+              rw [ite_eq_left rfl, ite_eq_left rfl, DensePolynomial.eval_normalize, DensePolynomial.eval_sub,
+                DensePolynomial.eval_mul, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
+              ring1
+            · rw [ite_eq_right hr, ite_eq_right hr, Evaluation.evalMatrix_apply]
+          have hUI : Evaluation.evalMatrix z
+                (matrixOfFn fun r c =>
+                  if c = 0 then (st.uInv r 0 + q * st.uInv r i.succ).normalize else st.uInv r c) =
+              mul (Evaluation.evalMatrix z st.uInv) (shearScalar i.succ 0 (q.eval z)) := by
+            rw [mul_shearScalar_right]; apply SquareMatrix.matrix_ext; intro r c
+            rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
+            by_cases hc : c = 0
+            · subst hc
+              rw [ite_eq_left rfl, ite_eq_left rfl, DensePolynomial.eval_normalize, DensePolynomial.eval_add,
+                DensePolynomial.eval_mul, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
+            · rw [ite_eq_right hc, ite_eq_right hc, Evaluation.evalMatrix_apply]
+          rw [hU, hUI, SquareMatrix.Multiplication.mul_assoc,
+            ← SquareMatrix.Multiplication.mul_assoc (Evaluation.evalMatrix z st.u),
+            st.u_mul_uInv z, MatrixLaurent.scalar_identity_mul, shearScalar_mul_neg hNe (q.eval z)]
+        uInv_mul_u := fun z => by
+          have hU : Evaluation.evalMatrix z
+                (matrixOfFn fun r c => if r = i.succ then (st.u i.succ c - q * st.u 0 c).normalize else st.u r c) =
+              mul (shearScalar i.succ 0 (-(q.eval z))) (Evaluation.evalMatrix z st.u) := by
+            rw [mul_shearScalar_left]; apply SquareMatrix.matrix_ext; intro r c
+            rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
+            by_cases hr : r = i.succ
+            · subst hr
+              rw [ite_eq_left rfl, ite_eq_left rfl, DensePolynomial.eval_normalize, DensePolynomial.eval_sub,
+                DensePolynomial.eval_mul, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
+              ring1
+            · rw [ite_eq_right hr, ite_eq_right hr, Evaluation.evalMatrix_apply]
+          have hUI : Evaluation.evalMatrix z
+                (matrixOfFn fun r c =>
+                  if c = 0 then (st.uInv r 0 + q * st.uInv r i.succ).normalize else st.uInv r c) =
+              mul (Evaluation.evalMatrix z st.uInv) (shearScalar i.succ 0 (q.eval z)) := by
+            rw [mul_shearScalar_right]; apply SquareMatrix.matrix_ext; intro r c
+            rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
+            by_cases hc : c = 0
+            · subst hc
+              rw [ite_eq_left rfl, ite_eq_left rfl, DensePolynomial.eval_normalize, DensePolynomial.eval_add,
+                DensePolynomial.eval_mul, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
+            · rw [ite_eq_right hc, ite_eq_right hc, Evaluation.evalMatrix_apply]
+          have hInv := shearScalar_mul_neg hNe (-(q.eval z))
+          have hNegNeg : -(-(q.eval z)) = q.eval z := by ring1
+          rw [hNegNeg] at hInv
+          rw [hU, hUI, SquareMatrix.Multiplication.mul_assoc,
+            ← SquareMatrix.Multiplication.mul_assoc (shearScalar i.succ 0 (q.eval z)),
+            hInv, MatrixLaurent.scalar_identity_mul, st.uInv_mul_u z]
+        v_mul_vInv := st.v_mul_vInv
+        vInv_mul_v := st.vInv_mul_v
+        inv_eq := fun z => by
+          have hU : Evaluation.evalMatrix z
+                (matrixOfFn fun r c => if r = i.succ then (st.u i.succ c - q * st.u 0 c).normalize else st.u r c) =
+              mul (shearScalar i.succ 0 (-(q.eval z))) (Evaluation.evalMatrix z st.u) := by
+            rw [mul_shearScalar_left]; apply SquareMatrix.matrix_ext; intro r c
+            rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
+            by_cases hr : r = i.succ
+            · subst hr
+              rw [ite_eq_left rfl, ite_eq_left rfl, DensePolynomial.eval_normalize, DensePolynomial.eval_sub,
+                DensePolynomial.eval_mul, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
+              ring1
+            · rw [ite_eq_right hr, ite_eq_right hr, Evaluation.evalMatrix_apply]
+          have hC : Evaluation.evalMatrix z
+                (matrixOfFn fun r c =>
+                  if r = i.succ then
+                    if c = 0 then rem else (st.cur i.succ c - q * st.cur 0 c).normalize
+                  else st.cur r c) =
+              mul (shearScalar i.succ 0 (-(q.eval z))) (Evaluation.evalMatrix z st.cur) := by
+            rw [mul_shearScalar_left]; apply SquareMatrix.matrix_ext; intro r c
+            rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
+            by_cases hr : r = i.succ
+            · subst hr
+              rw [ite_eq_left rfl, ite_eq_left rfl, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
+              by_cases hc : c = 0
+              · subst hc
+                rw [ite_eq_left rfl]
+                dsimp only [rem, q, divRes]
+                rw [DensePolynomial.eval_normalize]
+                have hDiv := DensePolynomial.divMod_eval_equation (st.cur i.succ 0) (st.cur 0 0) z
+                rw [← hDiv]; ring1
+              · rw [ite_eq_right hc, DensePolynomial.eval_normalize, DensePolynomial.eval_sub,
+                  DensePolynomial.eval_mul]
+                ring1
+            · rw [ite_eq_right hr, ite_eq_right hr, Evaluation.evalMatrix_apply]
+          rw [hU, hC, SquareMatrix.Multiplication.mul_assoc, SquareMatrix.Multiplication.mul_assoc,
+            ← SquareMatrix.Multiplication.mul_assoc (Evaluation.evalMatrix z st.u), st.inv_eq z] } }
 
 /-- Elementary column shear on `StepState P` using `divMod` at pivot `(0, 0)` on col `j` (`j ≠ 0`):
 replaces `(0, j)` by the exact remainder `rem.normalize` and col `j` by `col j - q * col 0`. -/
@@ -558,105 +612,108 @@ private def StepState.elimCol0 {m : Nat} {P : PolyMatrix (m + 1)} (j : Fin m)
       if c = j.succ then (st.v r j.succ - q * st.v r 0).normalize else st.v r c
     vInv := matrixOfFn fun r c =>
       if r = 0 then (st.vInv 0 c + q * st.vInv j.succ c).normalize else st.vInv r c
-    cur_norm := fun r c => by
-      rw [matrixOfFn_apply]
-      by_cases hc : c = j.succ
-      · rw [ite_eq_left hc]
-        by_cases hr : r = 0
-        · rw [ite_eq_left hr]; exact DensePolynomial.normalize_normalize _
-        · rw [ite_eq_right hr]; exact DensePolynomial.normalize_normalize _
-      · rw [ite_eq_right hc]; exact st.cur_norm r c
-    u_mul_uInv := st.u_mul_uInv
-    uInv_mul_u := st.uInv_mul_u
-    v_mul_vInv := fun z => by
-      have hV : Evaluation.evalMatrix z
-            (matrixOfFn fun r c => if c = j.succ then (st.v r j.succ - q * st.v r 0).normalize else st.v r c) =
-          mul (Evaluation.evalMatrix z st.v) (shearScalar 0 j.succ (-(q.eval z))) := by
-        rw [mul_shearScalar_right]; apply SquareMatrix.matrix_ext; intro r c
-        rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
-        by_cases hc : c = j.succ
-        · subst hc
-          rw [ite_eq_left rfl, ite_eq_left rfl, DensePolynomial.eval_normalize, DensePolynomial.eval_sub,
-            DensePolynomial.eval_mul, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
-          ring1
-        · rw [ite_eq_right hc, ite_eq_right hc, Evaluation.evalMatrix_apply]
-      have hVI : Evaluation.evalMatrix z
-            (matrixOfFn fun r c => if r = 0 then (st.vInv 0 c + q * st.vInv j.succ c).normalize else st.vInv r c) =
-          mul (shearScalar 0 j.succ (q.eval z)) (Evaluation.evalMatrix z st.vInv) := by
-        rw [mul_shearScalar_left]; apply SquareMatrix.matrix_ext; intro r c
-        rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
-        by_cases hr : r = 0
-        · subst hr
-          rw [ite_eq_left rfl, ite_eq_left rfl, DensePolynomial.eval_normalize, DensePolynomial.eval_add,
-            DensePolynomial.eval_mul, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
-        · rw [ite_eq_right hr, ite_eq_right hr, Evaluation.evalMatrix_apply]
-      have hInv := shearScalar_mul_neg hNe (q.eval z)
-      rw [hV, hVI, SquareMatrix.Multiplication.mul_assoc,
-        ← SquareMatrix.Multiplication.mul_assoc (shearScalar 0 j.succ (-(q.eval z))),
-        hInv, MatrixLaurent.scalar_identity_mul, st.v_mul_vInv z]
-    vInv_mul_v := fun z => by
-      have hV : Evaluation.evalMatrix z
-            (matrixOfFn fun r c => if c = j.succ then (st.v r j.succ - q * st.v r 0).normalize else st.v r c) =
-          mul (Evaluation.evalMatrix z st.v) (shearScalar 0 j.succ (-(q.eval z))) := by
-        rw [mul_shearScalar_right]; apply SquareMatrix.matrix_ext; intro r c
-        rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
-        by_cases hc : c = j.succ
-        · subst hc
-          rw [ite_eq_left rfl, ite_eq_left rfl, DensePolynomial.eval_normalize, DensePolynomial.eval_sub,
-            DensePolynomial.eval_mul, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
-          ring1
-        · rw [ite_eq_right hc, ite_eq_right hc, Evaluation.evalMatrix_apply]
-      have hVI : Evaluation.evalMatrix z
-            (matrixOfFn fun r c => if r = 0 then (st.vInv 0 c + q * st.vInv j.succ c).normalize else st.vInv r c) =
-          mul (shearScalar 0 j.succ (q.eval z)) (Evaluation.evalMatrix z st.vInv) := by
-        rw [mul_shearScalar_left]; apply SquareMatrix.matrix_ext; intro r c
-        rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
-        by_cases hr : r = 0
-        · subst hr
-          rw [ite_eq_left rfl, ite_eq_left rfl, DensePolynomial.eval_normalize, DensePolynomial.eval_add,
-            DensePolynomial.eval_mul, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
-        · rw [ite_eq_right hr, ite_eq_right hr, Evaluation.evalMatrix_apply]
-      have hInv := shearScalar_mul_neg hNe (-(q.eval z))
-      have hNegNeg : -(-(q.eval z)) = q.eval z := by ring1
-      rw [hNegNeg] at hInv
-      rw [hV, hVI, SquareMatrix.Multiplication.mul_assoc,
-        ← SquareMatrix.Multiplication.mul_assoc (Evaluation.evalMatrix z st.vInv),
-        st.vInv_mul_v z, MatrixLaurent.scalar_identity_mul, hInv]
-    inv_eq := fun z => by
-      have hV : Evaluation.evalMatrix z
-            (matrixOfFn fun r c => if c = j.succ then (st.v r j.succ - q * st.v r 0).normalize else st.v r c) =
-          mul (Evaluation.evalMatrix z st.v) (shearScalar 0 j.succ (-(q.eval z))) := by
-        rw [mul_shearScalar_right]; apply SquareMatrix.matrix_ext; intro r c
-        rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
-        by_cases hc : c = j.succ
-        · subst hc
-          rw [ite_eq_left rfl, ite_eq_left rfl, DensePolynomial.eval_normalize, DensePolynomial.eval_sub,
-            DensePolynomial.eval_mul, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
-          ring1
-        · rw [ite_eq_right hc, ite_eq_right hc, Evaluation.evalMatrix_apply]
-      have hC : Evaluation.evalMatrix z
-            (matrixOfFn fun r c =>
-              if c = j.succ then
-                if r = 0 then rem else (st.cur r j.succ - q * st.cur r 0).normalize
-              else st.cur r c) =
-          mul (Evaluation.evalMatrix z st.cur) (shearScalar 0 j.succ (-(q.eval z))) := by
-        rw [mul_shearScalar_right]; apply SquareMatrix.matrix_ext; intro r c
-        rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
-        by_cases hc : c = j.succ
-        · subst hc
-          rw [ite_eq_left rfl, ite_eq_left rfl, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
-          by_cases hr : r = 0
-          · subst hr
-            rw [ite_eq_left rfl]
-            dsimp only [rem, q, divRes]
-            rw [DensePolynomial.eval_normalize]
-            have hDiv := DensePolynomial.divMod_eval_equation (st.cur 0 j.succ) (st.cur 0 0) z
-            rw [← hDiv]; ring1
-          · rw [ite_eq_right hr, DensePolynomial.eval_normalize, DensePolynomial.eval_sub,
-              DensePolynomial.eval_mul]
-            ring1
-        · rw [ite_eq_right hc, ite_eq_right hc, Evaluation.evalMatrix_apply]
-      rw [hV, hC, ← SquareMatrix.Multiplication.mul_assoc, st.inv_eq z] }
+    laws :=
+      { cur_norm := fun r c => by
+          rw [matrixOfFn_apply]
+          by_cases hc : c = j.succ
+          · rw [ite_eq_left hc]
+            by_cases hr : r = 0
+            · rw [ite_eq_left hr]; exact DensePolynomial.normalize_normalize _
+            · rw [ite_eq_right hr]; exact DensePolynomial.normalize_normalize _
+          · rw [ite_eq_right hc]; exact st.cur_norm r c
+        u_mul_uInv := st.u_mul_uInv
+        uInv_mul_u := st.uInv_mul_u
+        v_mul_vInv := fun z => by
+          have hV : Evaluation.evalMatrix z
+                (matrixOfFn fun r c => if c = j.succ then (st.v r j.succ - q * st.v r 0).normalize else st.v r c) =
+              mul (Evaluation.evalMatrix z st.v) (shearScalar 0 j.succ (-(q.eval z))) := by
+            rw [mul_shearScalar_right]; apply SquareMatrix.matrix_ext; intro r c
+            rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
+            by_cases hc : c = j.succ
+            · subst hc
+              rw [ite_eq_left rfl, ite_eq_left rfl, DensePolynomial.eval_normalize, DensePolynomial.eval_sub,
+                DensePolynomial.eval_mul, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
+              ring1
+            · rw [ite_eq_right hc, ite_eq_right hc, Evaluation.evalMatrix_apply]
+          have hVI : Evaluation.evalMatrix z
+                (matrixOfFn fun r c =>
+                  if r = 0 then (st.vInv 0 c + q * st.vInv j.succ c).normalize else st.vInv r c) =
+              mul (shearScalar 0 j.succ (q.eval z)) (Evaluation.evalMatrix z st.vInv) := by
+            rw [mul_shearScalar_left]; apply SquareMatrix.matrix_ext; intro r c
+            rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
+            by_cases hr : r = 0
+            · subst hr
+              rw [ite_eq_left rfl, ite_eq_left rfl, DensePolynomial.eval_normalize, DensePolynomial.eval_add,
+                DensePolynomial.eval_mul, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
+            · rw [ite_eq_right hr, ite_eq_right hr, Evaluation.evalMatrix_apply]
+          have hInv := shearScalar_mul_neg hNe (q.eval z)
+          rw [hV, hVI, SquareMatrix.Multiplication.mul_assoc,
+            ← SquareMatrix.Multiplication.mul_assoc (shearScalar 0 j.succ (-(q.eval z))),
+            hInv, MatrixLaurent.scalar_identity_mul, st.v_mul_vInv z]
+        vInv_mul_v := fun z => by
+          have hV : Evaluation.evalMatrix z
+                (matrixOfFn fun r c => if c = j.succ then (st.v r j.succ - q * st.v r 0).normalize else st.v r c) =
+              mul (Evaluation.evalMatrix z st.v) (shearScalar 0 j.succ (-(q.eval z))) := by
+            rw [mul_shearScalar_right]; apply SquareMatrix.matrix_ext; intro r c
+            rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
+            by_cases hc : c = j.succ
+            · subst hc
+              rw [ite_eq_left rfl, ite_eq_left rfl, DensePolynomial.eval_normalize, DensePolynomial.eval_sub,
+                DensePolynomial.eval_mul, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
+              ring1
+            · rw [ite_eq_right hc, ite_eq_right hc, Evaluation.evalMatrix_apply]
+          have hVI : Evaluation.evalMatrix z
+                (matrixOfFn fun r c =>
+                  if r = 0 then (st.vInv 0 c + q * st.vInv j.succ c).normalize else st.vInv r c) =
+              mul (shearScalar 0 j.succ (q.eval z)) (Evaluation.evalMatrix z st.vInv) := by
+            rw [mul_shearScalar_left]; apply SquareMatrix.matrix_ext; intro r c
+            rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
+            by_cases hr : r = 0
+            · subst hr
+              rw [ite_eq_left rfl, ite_eq_left rfl, DensePolynomial.eval_normalize, DensePolynomial.eval_add,
+                DensePolynomial.eval_mul, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
+            · rw [ite_eq_right hr, ite_eq_right hr, Evaluation.evalMatrix_apply]
+          have hInv := shearScalar_mul_neg hNe (-(q.eval z))
+          have hNegNeg : -(-(q.eval z)) = q.eval z := by ring1
+          rw [hNegNeg] at hInv
+          rw [hV, hVI, SquareMatrix.Multiplication.mul_assoc,
+            ← SquareMatrix.Multiplication.mul_assoc (Evaluation.evalMatrix z st.vInv),
+            st.vInv_mul_v z, MatrixLaurent.scalar_identity_mul, hInv]
+        inv_eq := fun z => by
+          have hV : Evaluation.evalMatrix z
+                (matrixOfFn fun r c => if c = j.succ then (st.v r j.succ - q * st.v r 0).normalize else st.v r c) =
+              mul (Evaluation.evalMatrix z st.v) (shearScalar 0 j.succ (-(q.eval z))) := by
+            rw [mul_shearScalar_right]; apply SquareMatrix.matrix_ext; intro r c
+            rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
+            by_cases hc : c = j.succ
+            · subst hc
+              rw [ite_eq_left rfl, ite_eq_left rfl, DensePolynomial.eval_normalize, DensePolynomial.eval_sub,
+                DensePolynomial.eval_mul, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
+              ring1
+            · rw [ite_eq_right hc, ite_eq_right hc, Evaluation.evalMatrix_apply]
+          have hC : Evaluation.evalMatrix z
+                (matrixOfFn fun r c =>
+                  if c = j.succ then
+                    if r = 0 then rem else (st.cur r j.succ - q * st.cur r 0).normalize
+                  else st.cur r c) =
+              mul (Evaluation.evalMatrix z st.cur) (shearScalar 0 j.succ (-(q.eval z))) := by
+            rw [mul_shearScalar_right]; apply SquareMatrix.matrix_ext; intro r c
+            rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, matrixOfFn_apply]
+            by_cases hc : c = j.succ
+            · subst hc
+              rw [ite_eq_left rfl, ite_eq_left rfl, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
+              by_cases hr : r = 0
+              · subst hr
+                rw [ite_eq_left rfl]
+                dsimp only [rem, q, divRes]
+                rw [DensePolynomial.eval_normalize]
+                have hDiv := DensePolynomial.divMod_eval_equation (st.cur 0 j.succ) (st.cur 0 0) z
+                rw [← hDiv]; ring1
+              · rw [ite_eq_right hr, DensePolynomial.eval_normalize, DensePolynomial.eval_sub,
+                  DensePolynomial.eval_mul]
+                ring1
+            · rw [ite_eq_right hc, ite_eq_right hc, Evaluation.evalMatrix_apply]
+          rw [hV, hC, ← SquareMatrix.Multiplication.mul_assoc, st.inv_eq z] } }
 
 /-! ## Structural pivot clearing with exact measure decrease -/
 
@@ -1078,19 +1135,9 @@ private theorem liftDiagScalar_identity (m : Nat) :
 /-! ## Public constructive unimodular polynomial diagonalization `PolyDiag` -/
 
 set_option genInjectivity false in
-/-- Complete constructive unimodular diagonalization `U(z) P(z) V(z) = diag(d₀(z), …, d_{n-1}(z))`
-of an `n × n` polynomial matrix `P` over `DensePolynomial Canonical`. -/
-structure PolyDiag {n : Nat} (P : PolyMatrix n) where
-  /-- Left unimodular polynomial matrix `U(z)`. -/
-  u : PolyMatrix n
-  /-- Exact polynomial inverse `U(z)⁻¹`. -/
-  uInv : PolyMatrix n
-  /-- Right unimodular polynomial matrix `V(z)`. -/
-  v : PolyMatrix n
-  /-- Exact polynomial inverse `V(z)⁻¹`. -/
-  vInv : PolyMatrix n
-  /-- Normalized diagonal polynomial entries `d₀(z), …, d_{n-1}(z)`. -/
-  diag : Fin n → DensePolynomial Canonical
+/-- Normalization, unimodularity, and pointwise factorization laws for a `PolyDiag`. -/
+structure PolyDiagLaws {n : Nat} (P u uInv v vInv : PolyMatrix n)
+    (diag : Fin n → DensePolynomial Canonical) : Prop where
   /-- Every diagonal polynomial entry is normalized. -/
   diag_norm : ∀ i, (diag i).normalize = diag i
   /-- Pointwise right inverse `U(z) U(z)⁻¹ = I_n`. -/
@@ -1106,9 +1153,57 @@ structure PolyDiag {n : Nat} (P : PolyMatrix n) where
     mul (mul (Evaluation.evalMatrix z u) (Evaluation.evalMatrix z P)) (Evaluation.evalMatrix z v) =
       scalarDiag fun i => (diag i).eval z
 
+set_option genInjectivity false in
+/-- Complete constructive unimodular diagonalization `U(z) P(z) V(z) = diag(d₀(z), …, d_{n-1}(z))`
+of an `n × n` polynomial matrix `P` over `DensePolynomial Canonical`. -/
+structure PolyDiag {n : Nat} (P : PolyMatrix n) where
+  /-- Left unimodular polynomial matrix `U(z)`. -/
+  u : PolyMatrix n
+  /-- Exact polynomial inverse `U(z)⁻¹`. -/
+  uInv : PolyMatrix n
+  /-- Right unimodular polynomial matrix `V(z)`. -/
+  v : PolyMatrix n
+  /-- Exact polynomial inverse `V(z)⁻¹`. -/
+  vInv : PolyMatrix n
+  /-- Normalized diagonal polynomial entries `d₀(z), …, d_{n-1}(z)`. -/
+  diag : Fin n → DensePolynomial Canonical
+  /-- Normalization, unimodularity, and pointwise factorization laws. -/
+  laws : PolyDiagLaws P u uInv v vInv diag
+
 constructive_injectivity PolyDiag
 
 namespace PolyDiag
+
+/-- Every diagonal polynomial entry is normalized. -/
+theorem diag_norm {n : Nat} {P : PolyMatrix n} (d : PolyDiag P) (i : Fin n) :
+    (d.diag i).normalize = d.diag i :=
+  d.laws.diag_norm i
+
+/-- Pointwise right inverse `U(z) U(z)⁻¹ = I_n`. -/
+theorem u_mul_uInv {n : Nat} {P : PolyMatrix n} (d : PolyDiag P) (z : Canonical) :
+    mul (Evaluation.evalMatrix z d.u) (Evaluation.evalMatrix z d.uInv) = identity :=
+  d.laws.u_mul_uInv z
+
+/-- Pointwise left inverse `U(z)⁻¹ U(z) = I_n`. -/
+theorem uInv_mul_u {n : Nat} {P : PolyMatrix n} (d : PolyDiag P) (z : Canonical) :
+    mul (Evaluation.evalMatrix z d.uInv) (Evaluation.evalMatrix z d.u) = identity :=
+  d.laws.uInv_mul_u z
+
+/-- Pointwise right inverse `V(z) V(z)⁻¹ = I_n`. -/
+theorem v_mul_vInv {n : Nat} {P : PolyMatrix n} (d : PolyDiag P) (z : Canonical) :
+    mul (Evaluation.evalMatrix z d.v) (Evaluation.evalMatrix z d.vInv) = identity :=
+  d.laws.v_mul_vInv z
+
+/-- Pointwise left inverse `V(z)⁻¹ V(z) = I_n`. -/
+theorem vInv_mul_v {n : Nat} {P : PolyMatrix n} (d : PolyDiag P) (z : Canonical) :
+    mul (Evaluation.evalMatrix z d.vInv) (Evaluation.evalMatrix z d.v) = identity :=
+  d.laws.vInv_mul_v z
+
+/-- Pointwise diagonalization identity `U(z) P(z) V(z) = diag(d₀(z), …, d_{n-1}(z))`. -/
+theorem factor_eq {n : Nat} {P : PolyMatrix n} (d : PolyDiag P) (z : Canonical) :
+    mul (mul (Evaluation.evalMatrix z d.u) (Evaluation.evalMatrix z P)) (Evaluation.evalMatrix z d.v) =
+      scalarDiag fun i => (d.diag i).eval z :=
+  d.laws.factor_eq z
 
 /-- Constructive Euclidean diagonalization of any `n × n` polynomial matrix `P : PolyMatrix n`. -/
 def compute : {n : Nat} → (P : PolyMatrix n) → PolyDiag P
@@ -1118,12 +1213,13 @@ def compute : {n : Nat} → (P : PolyMatrix n) → PolyDiag P
         v := polyIdentity 0
         vInv := polyIdentity 0
         diag := fun i => Fin.elim0 i
-        diag_norm := fun i => Fin.elim0 i
-        u_mul_uInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-        uInv_mul_u := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-        v_mul_vInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-        vInv_mul_v := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-        factor_eq := fun _ => SquareMatrix.matrix_ext fun r => Fin.elim0 r }
+        laws :=
+          { diag_norm := fun i => Fin.elim0 i
+            u_mul_uInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+            uInv_mul_u := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+            v_mul_vInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+            vInv_mul_v := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+            factor_eq := fun _ => SquareMatrix.matrix_ext fun r => Fin.elim0 r } }
   | m + 1, P =>
       let st0 := StepState.init P
       match hAny : findAnyNonzero st0.cur with
@@ -1133,25 +1229,26 @@ def compute : {n : Nat} → (P : PolyMatrix n) → PolyDiag P
             v := polyIdentity (m + 1)
             vInv := polyIdentity (m + 1)
             diag := fun _ => 0
-            diag_norm := fun _ => DensePolynomial.normalize_zero
-            u_mul_uInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-            uInv_mul_u := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-            v_mul_vInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-            vInv_mul_v := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-            factor_eq := fun z => by
-              rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul, MatrixLaurent.scalar_mul_identity]
-              apply SquareMatrix.matrix_ext; intro r c
-              rw [Evaluation.evalMatrix_apply]; unfold scalarDiag; rw [matrixOfFn_apply]
-              have hZ := findAnyNonzero_none hAny r c
-              have hEv : (P r c).eval z = 0 := by
-                have hNorm : ((P r c).normalize).isZero = true := by
-                  unfold st0 StepState.init at hZ; dsimp only at hZ; rw [matrixOfFn_apply] at hZ; exact hZ
-                rw [← DensePolynomial.eval_normalize]
-                exact DensePolynomial.eval_eq_zero_of_isZero hNorm z
-              rw [hEv]
-              by_cases h : r = c
-              · rw [ite_eq_left h, DensePolynomial.eval_zero]
-              · rw [ite_eq_right h] }
+            laws :=
+              { diag_norm := fun _ => DensePolynomial.normalize_zero
+                u_mul_uInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+                uInv_mul_u := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+                v_mul_vInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+                vInv_mul_v := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+                factor_eq := fun z => by
+                  rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul, MatrixLaurent.scalar_mul_identity]
+                  apply SquareMatrix.matrix_ext; intro r c
+                  rw [Evaluation.evalMatrix_apply]; unfold scalarDiag; rw [matrixOfFn_apply]
+                  have hZ := findAnyNonzero_none hAny r c
+                  have hEv : (P r c).eval z = 0 := by
+                    have hNorm : ((P r c).normalize).isZero = true := by
+                      unfold st0 StepState.init at hZ; dsimp only at hZ; rw [matrixOfFn_apply] at hZ; exact hZ
+                    rw [← DensePolynomial.eval_normalize]
+                    exact DensePolynomial.eval_eq_zero_of_isZero hNorm z
+                  rw [hEv]
+                  by_cases h : r = c
+                  · rw [ite_eq_left h, DensePolynomial.eval_zero]
+                  · rw [ite_eq_right h] } }
       | some (r0, c0) =>
           let stSwapped := (st0.swapRows 0 r0).swapCols 0 c0
           have hPivNz : (stSwapped.cur 0 0).isZero = false := by
@@ -1174,75 +1271,79 @@ def compute : {n : Nat} → (P : PolyMatrix n) → PolyDiag P
             v := polyMatMul stCross.v vLift
             vInv := polyMatMul vLiftInv stCross.vInv
             diag := Fin.cases (stCross.cur 0 0) subD.diag
-            diag_norm := fun i => by
-              refine Fin.cases_induction ?_ (fun j => ?_) i
-              · exact stCross.cur_norm 0 0
-              · exact subD.diag_norm j
-            u_mul_uInv := fun z => by
-              rw [eval_polyMatMul, eval_polyMatMul, SquareMatrix.Multiplication.mul_assoc,
-                ← SquareMatrix.Multiplication.mul_assoc (Evaluation.evalMatrix z stCross.u),
-                stCross.u_mul_uInv z, MatrixLaurent.scalar_identity_mul,
-                eval_liftOnePlus, eval_liftOnePlus, mul_liftDiagScalar, one_mul,
-                subD.u_mul_uInv z, liftDiagScalar_identity]
-            uInv_mul_u := fun z => by
-              rw [eval_polyMatMul, eval_polyMatMul, SquareMatrix.Multiplication.mul_assoc,
-                ← SquareMatrix.Multiplication.mul_assoc (Evaluation.evalMatrix z uLiftInv),
-                eval_liftOnePlus, eval_liftOnePlus, mul_liftDiagScalar, one_mul,
-                subD.uInv_mul_u z, liftDiagScalar_identity,
-                MatrixLaurent.scalar_identity_mul, stCross.uInv_mul_u z]
-            v_mul_vInv := fun z => by
-              rw [eval_polyMatMul, eval_polyMatMul, SquareMatrix.Multiplication.mul_assoc,
-                ← SquareMatrix.Multiplication.mul_assoc (Evaluation.evalMatrix z vLift),
-                eval_liftOnePlus, eval_liftOnePlus, mul_liftDiagScalar, one_mul,
-                subD.v_mul_vInv z, liftDiagScalar_identity,
-                MatrixLaurent.scalar_identity_mul, stCross.v_mul_vInv z]
-            vInv_mul_v := fun z => by
-              rw [eval_polyMatMul, eval_polyMatMul, SquareMatrix.Multiplication.mul_assoc,
-                ← SquareMatrix.Multiplication.mul_assoc (Evaluation.evalMatrix z stCross.vInv),
-                stCross.vInv_mul_v z, MatrixLaurent.scalar_identity_mul,
-                eval_liftOnePlus, eval_liftOnePlus, mul_liftDiagScalar, one_mul,
-                subD.vInv_mul_v z, liftDiagScalar_identity]
-            factor_eq := fun z => by
-              have hCrossEv : Evaluation.evalMatrix z stCross.cur =
-                  liftDiagScalar ((stCross.cur 0 0).eval z) (Evaluation.evalMatrix z subP) := by
-                apply SquareMatrix.matrix_ext; intro r c
-                rw [Evaluation.evalMatrix_apply]
-                refine Fin.cases_induction ?_ (fun r' => ?_) r
-                · refine Fin.cases_induction ?_ (fun c' => ?_) c
-                  · exact (liftDiagScalar_zero_zero _ _).symm
-                  · exact (DensePolynomial.eval_eq_zero_of_isZero (hCleared.2 c') z).trans
-                      (liftDiagScalar_zero_succ _ _ c').symm
-                · refine Fin.cases_induction ?_ (fun c' => ?_) c
-                  · exact (DensePolynomial.eval_eq_zero_of_isZero (hCleared.1 r') z).trans
-                      (liftDiagScalar_succ_zero _ _ r').symm
-                  · rw [liftDiagScalar_succ_succ, Evaluation.evalMatrix_apply]; unfold subP; rw [matrixOfFn_apply]
-              rw [eval_polyMatMul, eval_polyMatMul]
-              have hAssoc : mul (mul (mul (Evaluation.evalMatrix z uLift) (Evaluation.evalMatrix z stCross.u))
-                    (Evaluation.evalMatrix z P))
-                  (mul (Evaluation.evalMatrix z stCross.v) (Evaluation.evalMatrix z vLift)) =
-                  mul (mul (Evaluation.evalMatrix z uLift) (Evaluation.evalMatrix z stCross.cur))
-                    (Evaluation.evalMatrix z vLift) := by
-                rw [← stCross.inv_eq z]
-                rw [SquareMatrix.Multiplication.mul_assoc, SquareMatrix.Multiplication.mul_assoc,
-                  SquareMatrix.Multiplication.mul_assoc, SquareMatrix.Multiplication.mul_assoc,
-                  SquareMatrix.Multiplication.mul_assoc]
-              rw [hAssoc, eval_liftOnePlus, eval_liftOnePlus, hCrossEv,
-                mul_liftDiagScalar, mul_liftDiagScalar, one_mul, mul_one, subD.factor_eq z]
-              apply SquareMatrix.matrix_ext; intro r c
-              unfold scalarDiag; rw [matrixOfFn_apply]
-              refine Fin.cases_induction ?_ (fun r' => ?_) r
-              · refine Fin.cases_induction ?_ (fun c' => ?_) c
-                · rw [ite_eq_left rfl]; exact liftDiagScalar_zero_zero _ _
-                · rw [ite_eq_right (fun h => by have := congrArg Fin.val h; change 0 = c'.val + 1 at this; omega0)]
-                  exact liftDiagScalar_zero_succ _ _ c'
-              · refine Fin.cases_induction ?_ (fun c' => ?_) c
-                · rw [ite_eq_right (fun h => by have := congrArg Fin.val h; change r'.val + 1 = 0 at this; omega0)]
-                  exact liftDiagScalar_succ_zero _ _ r'
-                · rw [liftDiagScalar_succ_succ, matrixOfFn_apply]
-                  by_cases h : r' = c'
-                  · subst h; rw [ite_eq_left rfl, ite_eq_left rfl]; rfl
-                  · rw [ite_eq_right h, ite_eq_right (fun heq => h (Fin.ext (by
-                      have := congrArg Fin.val heq; change r'.val + 1 = c'.val + 1 at this; omega0)))] }
+            laws :=
+              { diag_norm := fun i => by
+                  refine Fin.cases_induction ?_ (fun j => ?_) i
+                  · exact stCross.cur_norm 0 0
+                  · exact subD.diag_norm j
+                u_mul_uInv := fun z => by
+                  rw [eval_polyMatMul, eval_polyMatMul, SquareMatrix.Multiplication.mul_assoc,
+                    ← SquareMatrix.Multiplication.mul_assoc (Evaluation.evalMatrix z stCross.u),
+                    stCross.u_mul_uInv z, MatrixLaurent.scalar_identity_mul,
+                    eval_liftOnePlus, eval_liftOnePlus, mul_liftDiagScalar, one_mul,
+                    subD.u_mul_uInv z, liftDiagScalar_identity]
+                uInv_mul_u := fun z => by
+                  rw [eval_polyMatMul, eval_polyMatMul, SquareMatrix.Multiplication.mul_assoc,
+                    ← SquareMatrix.Multiplication.mul_assoc (Evaluation.evalMatrix z uLiftInv),
+                    eval_liftOnePlus, eval_liftOnePlus, mul_liftDiagScalar, one_mul,
+                    subD.uInv_mul_u z, liftDiagScalar_identity,
+                    MatrixLaurent.scalar_identity_mul, stCross.uInv_mul_u z]
+                v_mul_vInv := fun z => by
+                  rw [eval_polyMatMul, eval_polyMatMul, SquareMatrix.Multiplication.mul_assoc,
+                    ← SquareMatrix.Multiplication.mul_assoc (Evaluation.evalMatrix z vLift),
+                    eval_liftOnePlus, eval_liftOnePlus, mul_liftDiagScalar, one_mul,
+                    subD.v_mul_vInv z, liftDiagScalar_identity,
+                    MatrixLaurent.scalar_identity_mul, stCross.v_mul_vInv z]
+                vInv_mul_v := fun z => by
+                  rw [eval_polyMatMul, eval_polyMatMul, SquareMatrix.Multiplication.mul_assoc,
+                    ← SquareMatrix.Multiplication.mul_assoc (Evaluation.evalMatrix z stCross.vInv),
+                    stCross.vInv_mul_v z, MatrixLaurent.scalar_identity_mul,
+                    eval_liftOnePlus, eval_liftOnePlus, mul_liftDiagScalar, one_mul,
+                    subD.vInv_mul_v z, liftDiagScalar_identity]
+                factor_eq := fun z => by
+                  have hCrossEv : Evaluation.evalMatrix z stCross.cur =
+                      liftDiagScalar ((stCross.cur 0 0).eval z) (Evaluation.evalMatrix z subP) := by
+                    apply SquareMatrix.matrix_ext; intro r c
+                    rw [Evaluation.evalMatrix_apply]
+                    refine Fin.cases_induction ?_ (fun r' => ?_) r
+                    · refine Fin.cases_induction ?_ (fun c' => ?_) c
+                      · exact (liftDiagScalar_zero_zero _ _).symm
+                      · exact (DensePolynomial.eval_eq_zero_of_isZero (hCleared.2 c') z).trans
+                          (liftDiagScalar_zero_succ _ _ c').symm
+                    · refine Fin.cases_induction ?_ (fun c' => ?_) c
+                      · exact (DensePolynomial.eval_eq_zero_of_isZero (hCleared.1 r') z).trans
+                          (liftDiagScalar_succ_zero _ _ r').symm
+                      · rw [liftDiagScalar_succ_succ, Evaluation.evalMatrix_apply]
+                        unfold subP; rw [matrixOfFn_apply]
+                  rw [eval_polyMatMul, eval_polyMatMul]
+                  have hAssoc : mul (mul (mul (Evaluation.evalMatrix z uLift) (Evaluation.evalMatrix z stCross.u))
+                        (Evaluation.evalMatrix z P))
+                      (mul (Evaluation.evalMatrix z stCross.v) (Evaluation.evalMatrix z vLift)) =
+                      mul (mul (Evaluation.evalMatrix z uLift) (Evaluation.evalMatrix z stCross.cur))
+                        (Evaluation.evalMatrix z vLift) := by
+                    rw [← stCross.inv_eq z]
+                    rw [SquareMatrix.Multiplication.mul_assoc, SquareMatrix.Multiplication.mul_assoc,
+                      SquareMatrix.Multiplication.mul_assoc, SquareMatrix.Multiplication.mul_assoc,
+                      SquareMatrix.Multiplication.mul_assoc]
+                  rw [hAssoc, eval_liftOnePlus, eval_liftOnePlus, hCrossEv,
+                    mul_liftDiagScalar, mul_liftDiagScalar, one_mul, mul_one, subD.factor_eq z]
+                  apply SquareMatrix.matrix_ext; intro r c
+                  unfold scalarDiag; rw [matrixOfFn_apply]
+                  refine Fin.cases_induction ?_ (fun r' => ?_) r
+                  · refine Fin.cases_induction ?_ (fun c' => ?_) c
+                    · rw [ite_eq_left rfl]; exact liftDiagScalar_zero_zero _ _
+                    · rw [ite_eq_right (fun h => by
+                        have := congrArg Fin.val h; change 0 = c'.val + 1 at this; omega0)]
+                      exact liftDiagScalar_zero_succ _ _ c'
+                  · refine Fin.cases_induction ?_ (fun c' => ?_) c
+                    · rw [ite_eq_right (fun h => by
+                        have := congrArg Fin.val h; change r'.val + 1 = 0 at this; omega0)]
+                      exact liftDiagScalar_succ_zero _ _ r'
+                    · rw [liftDiagScalar_succ_succ, matrixOfFn_apply]
+                      by_cases h : r' = c'
+                      · subst h; rw [ite_eq_left rfl, ite_eq_left rfl]; rfl
+                      · rw [ite_eq_right h, ite_eq_right (fun heq => h (Fin.ext (by
+                          have := congrArg Fin.val heq; change r'.val + 1 = c'.val + 1 at this; omega0)))] } }
 
 /-- Determinant product identity for any `PolyDiag P`:
 `det(U(z)) * det(P(z)) * det(V(z)) = ∏_i d_i(z)`. -/

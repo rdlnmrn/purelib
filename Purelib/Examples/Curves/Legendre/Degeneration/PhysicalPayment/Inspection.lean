@@ -3,7 +3,7 @@ module
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Map
 import Purelib.Data.Gaussian.Components.Basic
-public import Purelib.Data.Rat.Fraction.Order.Basic
+import Purelib.Data.Rat.Fraction.Order.Basic
 public import Purelib.RootIsolation.SquareRoot.Grid.RootFrames
 public import Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 import Purelib.Riemann.RootContinuation.RootPathTransport

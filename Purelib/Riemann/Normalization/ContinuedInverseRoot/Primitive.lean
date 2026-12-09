@@ -53,6 +53,29 @@ attribute [local irreducible] Riemann.RootContinuation.CertifiedSquareRoot.rawRo
   sample.certificate.value.name.process.Possible state root
 
 set_option genInjectivity false in
+/-- Owner, stage, root-possibility and cached-evaluation equalities for one original primitive reading. -/
+structure PrimitiveReadingLaws (sample : Point patch point) (depth : Nat)
+    (model : Model polynomial patch.base.box) (powers : OddPowers model.value)
+    (owner : Point patch point) (state : RootState sample)
+    (root inverse cube fifth residual : Canonical) : Prop where
+  /-- The retained point is the original owner. -/
+  owner_eq : owner = sample
+  /-- This actual cached model is the original selected refinement stage. -/
+  model_eq : model = patch.base.refine depth
+  /-- The shared witness is possible at that exact retained root state. -/
+  possible : RootPossible sample state root
+  /-- The same shared witness persists at the original scheduled residual-reading state. -/
+  atReading : RootPossible sample (sample.readingState depth) root
+  /-- The scalar inverse reading belongs to this same actual cached model. -/
+  inverse_eq : inverse = model.value.eval point
+  /-- The scalar cube belongs to this same actual retained polynomial power cache. -/
+  cube_eq : cube = powers.cube.eval point
+  /-- The scalar fifth power belongs to that original retained power cache. -/
+  fifth_eq : fifth = powers.fifth.eval point
+  /-- The residual reading belongs to the same actual cached model. -/
+  residual_eq : residual = model.residual.eval point
+
+set_option genInjectivity false in
 /-- A shared original root witness with cached scalar readings of one actual inverse-model stage.
 
 The model, its odd-power cache and the original point owner are retained. Both
@@ -62,34 +85,20 @@ structure PrimitiveReading (sample : Point patch point) (depth : Nat)
     (model : Model polynomial patch.base.box) (powers : OddPowers model.value) where
   /-- The actual original point owner retained with its selected sheet. -/
   owner : Point patch point
-  /-- The retained point is the original owner. -/
-  owner_eq : owner = sample
-  /-- This actual cached model is the original selected refinement stage. -/
-  model_eq : model = patch.base.refine depth
   /-- The actual root process state from which the shared witness was read. -/
   state : RootState sample
   /-- The retained scalar root witness. -/
   root : Canonical
-  /-- The shared witness is possible at that exact retained root state. -/
-  possible : RootPossible sample state root
-  /-- The same shared witness persists at the original scheduled residual-reading state. -/
-  atReading : RootPossible sample (sample.readingState depth) root
   /-- The cached scalar inverse-model evaluation. -/
   inverse : Canonical
-  /-- The scalar inverse reading belongs to this same actual cached model. -/
-  inverse_eq : inverse = model.value.eval point
   /-- The cached scalar cube reads the original shared odd-power cache. -/
   cube : Canonical
-  /-- The scalar cube belongs to this same actual retained polynomial power cache. -/
-  cube_eq : cube = powers.cube.eval point
   /-- The cached scalar fifth power reads the same original shared odd-power cache. -/
   fifth : Canonical
-  /-- The scalar fifth power belongs to that original retained power cache. -/
-  fifth_eq : fifth = powers.fifth.eval point
   /-- The cached scalar residual of the same inverse model. -/
   residual : Canonical
-  /-- The residual reading belongs to the same actual cached model. -/
-  residual_eq : residual = model.residual.eval point
+  /-- Owner, stage, root-possibility and cached-evaluation equalities. -/
+  laws : PrimitiveReadingLaws sample depth model powers owner state root inverse cube fifth residual
 
 constructive_injectivity PrimitiveReading
 
@@ -107,12 +116,51 @@ states. No independent root or primitive endpoint comparison is supplied. -/
   let cube := powers.cube.eval point
   let fifth := powers.fifth.eval point
   let residual := model.residual.eval point
-  ⟨sample, rfl, sameModel, state, root, possible, atReading, inverse, rfl, cube, rfl, fifth, rfl, residual, rfl⟩
+  ⟨sample, state, root, inverse, cube, fifth, residual,
+    ⟨rfl, sameModel, possible, atReading, rfl, rfl, rfl, rfl⟩⟩
 
 namespace PrimitiveReading
 
 variable {sample : Point patch point} {depth : Nat} {model : Model polynomial patch.base.box}
     {powers : OddPowers model.value}
+
+/-- The retained point is the original owner. -/
+theorem owner_eq (reading : PrimitiveReading sample depth model powers) : reading.owner = sample :=
+  reading.laws.owner_eq
+
+/-- This actual cached model is the original selected refinement stage. -/
+theorem model_eq (reading : PrimitiveReading sample depth model powers) : model = patch.base.refine depth :=
+  reading.laws.model_eq
+
+/-- The shared witness is possible at that exact retained root state. -/
+theorem possible (reading : PrimitiveReading sample depth model powers) :
+    RootPossible sample reading.state reading.root :=
+  reading.laws.possible
+
+/-- The same shared witness persists at the original scheduled residual-reading state. -/
+theorem atReading (reading : PrimitiveReading sample depth model powers) :
+    RootPossible sample (sample.readingState depth) reading.root :=
+  reading.laws.atReading
+
+/-- The scalar inverse reading belongs to this same actual cached model. -/
+theorem inverse_eq (reading : PrimitiveReading sample depth model powers) :
+    reading.inverse = model.value.eval point :=
+  reading.laws.inverse_eq
+
+/-- The scalar cube belongs to this same actual retained polynomial power cache. -/
+theorem cube_eq (reading : PrimitiveReading sample depth model powers) :
+    reading.cube = powers.cube.eval point :=
+  reading.laws.cube_eq
+
+/-- The scalar fifth power belongs to that original retained power cache. -/
+theorem fifth_eq (reading : PrimitiveReading sample depth model powers) :
+    reading.fifth = powers.fifth.eval point :=
+  reading.laws.fifth_eq
+
+/-- The residual reading belongs to the same actual cached model. -/
+theorem residual_eq (reading : PrimitiveReading sample depth model powers) :
+    reading.residual = model.residual.eval point :=
+  reading.laws.residual_eq
 
 /-- View the same actual primitive-root state and witness as an original finite root observation.
 

@@ -10,6 +10,7 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Integration.Energy.AffineTriangle
+import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Purelib.Integration.Energy.Polygon
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Polynomial.Geometry.EvaluationLower
@@ -28,6 +29,9 @@ import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Polynomial.Dense.Evaluation
 import Mathlib.Order.Basic
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
+
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -112,6 +116,43 @@ theorem uniform_cross {coefficient epsilon distance : Fraction.Rational} (coeffi
       (Arithmetic.mul_nonneg_direct (by decide) (Arithmetic.sq_nonneg_direct _))
       (Arithmetic.mul_nonneg_direct (by decide) coefficientNonnegative)) (by decide))
 
+open Purelib.Data.Rat in
+/-- Construct the two equal cross budgets and mixed budget from one original uniform tolerance and distance.
+
+Nonnegative coefficient and distance bounds and a tolerance between zero and one certify the exact two affine and two
+increment-error scales. -/
+def uniform (coefficient epsilon distance : Fraction.Rational) (coefficientNonnegative : 0 ≤ coefficient)
+    (epsilonNonnegative : 0 ≤ epsilon) (epsilonLe : epsilon ≤ 1) (distanceNonnegative : 0 ≤ distance) :
+    TriangleProductBudget (coefficient * distance) (coefficient * distance)
+      (2 * epsilon ^ 2 * distance) (2 * epsilon ^ 2 * distance) where
+  first := epsilon * distance * (coefficient + 1)
+  second := epsilon * distance * (coefficient + 1)
+  mixed := epsilon * distance
+  first_nonnegative := Arithmetic.mul_nonneg_direct
+    (Arithmetic.mul_nonneg_direct epsilonNonnegative distanceNonnegative) (add_nonneg
+      coefficientNonnegative (by decide))
+  second_nonnegative := Arithmetic.mul_nonneg_direct
+    (Arithmetic.mul_nonneg_direct epsilonNonnegative distanceNonnegative) (add_nonneg
+      coefficientNonnegative (by decide))
+  mixed_nonnegative := Arithmetic.mul_nonneg_direct epsilonNonnegative distanceNonnegative
+  first_bound := TriangleProductBudget.uniform_cross coefficientNonnegative
+  second_bound := by
+    rw [Fraction.Field.mul_comm (coefficient * distance)]
+    exact TriangleProductBudget.uniform_cross coefficientNonnegative
+  mixed_bound := by
+    have squareLe : epsilon ^ 2 ≤ 1 := by
+      simpa only [one_pow] using Arithmetic.pow_le_pow_direct epsilonNonnegative epsilonLe 2
+    have fourthLe : epsilon ^ 2 * epsilon ^ 2 ≤ epsilon ^ 2 := by
+      simpa only [Fraction.Field.mul_one_direct] using
+        Arithmetic.mul_le_mul_of_nonneg_left_direct squareLe (Arithmetic.sq_nonneg_direct
+          epsilon)
+    apply (Field.div_le_iff_pos (by decide)).mpr
+    calc
+      _ = (epsilon ^ 2 * epsilon ^ 2) * (4 * distance ^ 2) := by ring1
+      _ ≤ epsilon ^ 2 * (4 * distance ^ 2) := Arithmetic.mul_le_mul_of_nonneg_right_direct fourthLe
+        (Arithmetic.mul_nonneg_direct (by decide) (Arithmetic.sq_nonneg_direct distance))
+      _ = _ := by ring1
+
 /-- Construct the three original product budgets with an explicit positive rational radius.
 
 Nonnegative affine and increment-error allowances feed the exact square-error budget operation; the returned record
@@ -188,23 +229,288 @@ def certificate {firstAffine secondAffine firstError secondError : Fraction.Rati
       thirdValue) ≤ scale * secondError) :
     AffineTriangle.AffineTriangleErrorCertificate coefficient firstPoint secondPoint thirdPoint firstValue secondValue
       thirdValue where
-  firstBudget := scale * budget.first
-  secondBudget := scale * budget.second
-  mixedBudget := scale * budget.mixed
-  firstBudget_nonnegative := Arithmetic.mul_nonneg_direct nonnegative budget.first_nonnegative
-  secondBudget_nonnegative := Arithmetic.mul_nonneg_direct nonnegative budget.second_nonnegative
-  mixedBudget_nonnegative := Arithmetic.mul_nonneg_direct nonnegative budget.mixed_nonnegative
-  firstProductBound := by
-    simpa only [Norm.Basic.normSq_eq_canonical] using scaled_product firstErrorLe secondAffineLe
-      budget.first_bound
-  secondProductBound := by
-    simpa only [Norm.Basic.normSq_eq_canonical] using scaled_product firstAffineLe secondErrorLe
-      budget.second_bound
-  mixedProductBound := by
-    simpa only [Norm.Basic.normSq_eq_canonical] using scaled_product firstErrorLe secondErrorLe
-      budget.mixed_bound
+  first :=
+    { budget := scale * budget.first
+      nonnegative := Arithmetic.mul_nonneg_direct nonnegative budget.first_nonnegative
+      productBound := by
+        simpa only [Norm.Basic.normSq_eq_canonical] using scaled_product firstErrorLe secondAffineLe
+          budget.first_bound }
+  second :=
+    { budget := scale * budget.second
+      nonnegative := Arithmetic.mul_nonneg_direct nonnegative budget.second_nonnegative
+      productBound := by
+        simpa only [Norm.Basic.normSq_eq_canonical] using scaled_product firstAffineLe secondErrorLe
+          budget.second_bound }
+  mixed :=
+    { budget := scale * budget.mixed
+      nonnegative := Arithmetic.mul_nonneg_direct nonnegative budget.mixed_nonnegative
+      productBound := by
+        simpa only [Norm.Basic.normSq_eq_canonical] using scaled_product firstErrorLe secondErrorLe
+          budget.mixed_bound }
+
+open Purelib.Data.Gaussian in
+open Purelib.Data.Rat in
+open Purelib.Integration.Energy in
+open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate in
+/-- Pay all three affine-triangle errors from one retained polynomial primitive and one coefficient-reading error.
+
+The primitive and its three supplied cached vertex values stay unchanged.
+The exact vertex readbacks and the coefficient error determine both edge
+allowances. The original product-budget constructor retains separate
+first, second and mixed payments at the supplied positive radius.
+-/
+def ofPrimitive {polynomial : Polynomial} {box : Box}
+    (primitive : DensePrimitive polynomial box)
+    (coefficient firstPoint secondPoint thirdPoint firstValue secondValue thirdValue : Basic.Canonical)
+    (firstInside : box.Contains firstPoint) (secondInside : box.Contains secondPoint)
+    (thirdInside : box.Contains thirdPoint)
+    (firstValue_eq : firstValue = primitive.value.eval firstPoint)
+    (secondValue_eq : secondValue = primitive.value.eval secondPoint)
+    (thirdValue_eq : thirdValue = primitive.value.eval thirdPoint)
+    (error : Fraction.Rational) (approximation : normSq (polynomial.eval firstPoint - coefficient) ≤ error)
+    (radius : Fraction.Rational) (positive : 0 < radius) :
+    AffineTriangle.AffineTriangleErrorCertificate coefficient firstPoint secondPoint thirdPoint
+      firstValue secondValue thirdValue := by
+  let firstDistance := normSq (secondPoint - firstPoint)
+  let secondDistance := normSq (thirdPoint - firstPoint)
+  let firstAffine := normSq coefficient * firstDistance
+  let secondAffine := normSq coefficient * secondDistance
+  let firstError := 2 * (primitive.remainderBound * firstDistance ^ 2 + error * firstDistance)
+  let secondError := 2 * (primitive.remainderBound * secondDistance ^ 2 + error * secondDistance)
+  have errorNonnegative : 0 ≤ error := (Basic.Canonical.normSq_nonneg _).trans approximation
+  have affineNonnegative (point : Basic.Canonical) : 0 ≤ normSq coefficient * normSq (point - firstPoint) :=
+    Arithmetic.mul_nonneg_direct (Basic.Canonical.normSq_nonneg _) (Basic.Canonical.normSq_nonneg _)
+  have remainderNonnegative (point : Basic.Canonical) :
+      0 ≤ 2 * (primitive.remainderBound * normSq (point - firstPoint) ^ 2 +
+        error * normSq (point - firstPoint)) :=
+    Arithmetic.mul_nonneg_direct (by decide)
+      ((Fraction.Field.zero_add 0).symm.trans_le
+        (Arithmetic.add_le_add_direct
+          (Arithmetic.mul_nonneg_direct primitive.remainderBound_nonnegative (Arithmetic.sq_nonneg_direct _))
+          (Arithmetic.mul_nonneg_direct errorNonnegative (Basic.Canonical.normSq_nonneg _))))
+  let products : TriangleProductBudget firstAffine secondAffine firstError secondError :=
+    build (firstAffine := firstAffine) (secondAffine := secondAffine)
+      (firstError := firstError) (secondError := secondError)
+      (affineNonnegative secondPoint) (affineNonnegative thirdPoint)
+      (remainderNonnegative secondPoint) (remainderNonnegative thirdPoint) radius positive
+  have affineLe (point : Basic.Canonical) :
+      normSq (AffineTriangle.affinePrimitiveIncrement coefficient firstPoint point) ≤
+        1 * (normSq coefficient * normSq (point - firstPoint)) := by
+    have same : AffineTriangle.affinePrimitiveIncrement coefficient firstPoint point =
+        coefficient * (point - firstPoint) := by
+      unfold AffineTriangle.affinePrimitiveIncrement
+      ring1
+    exact ((congrArg normSq same).trans (Basic.Canonical.normSq_mul _ _)).trans_le
+      (Fraction.one_mul (normSq coefficient * normSq (point - firstPoint))).symm.le
+  have errorLe (point value : Basic.Canonical) (inside : box.Contains point)
+      (value_eq : value = primitive.value.eval point) :
+      normSq (AffineTriangle.affinePrimitiveIncrementError coefficient firstPoint point firstValue value) ≤
+        1 * (2 * (primitive.remainderBound * normSq (point - firstPoint) ^ 2 +
+          error * normSq (point - firstPoint))) := by
+    have same : AffineTriangle.affinePrimitiveIncrementError coefficient firstPoint point firstValue value =
+        primitive.value.eval point - primitive.value.eval firstPoint - coefficient * (point - firstPoint) := by
+      unfold AffineTriangle.affinePrimitiveIncrementError AffineTriangle.affinePrimitiveIncrement
+      rw [firstValue_eq, value_eq]
+      ring1
+    have estimate := primitive.increment_bound_of_coefficient_error
+      (coefficient := coefficient) (error := error) firstInside inside
+      (by simpa only [Norm.Basic.normSq_eq_canonical] using approximation)
+    have scalar : normSq
+        (primitive.value.eval point - primitive.value.eval firstPoint - coefficient * (point - firstPoint)) ≤
+        2 * (primitive.remainderBound * normSq (point - firstPoint) ^ 2 +
+          error * normSq (point - firstPoint)) := by
+      simpa only [Norm.Basic.normSq_eq_canonical] using estimate
+    exact ((congrArg normSq same).trans_le scalar).trans_eq
+      (Fraction.one_mul (2 * (primitive.remainderBound * normSq (point - firstPoint) ^ 2 +
+        error * normSq (point - firstPoint)))).symm
+  exact products.certificate 1 (by decide) coefficient firstPoint secondPoint thirdPoint
+    firstValue secondValue thirdValue (affineLe secondPoint) (affineLe thirdPoint)
+    (errorLe secondPoint secondValue secondInside secondValue_eq)
+    (errorLe thirdPoint thirdValue thirdInside thirdValue_eq)
+
+section
+open Purelib.Data.Gaussian
+open Purelib.Data.Rat
+open Purelib.Integration.Energy
+open Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
+
+variable {polynomial : Polynomial} {box : Box}
+  (primitive : DensePrimitive polynomial box)
+  (coefficient firstPoint secondPoint thirdPoint firstValue secondValue thirdValue : Basic.Canonical)
+  (firstInside : box.Contains firstPoint) (secondInside : box.Contains secondPoint)
+  (thirdInside : box.Contains thirdPoint)
+  (firstValue_eq : firstValue = primitive.value.eval firstPoint)
+  (secondValue_eq : secondValue = primitive.value.eval secondPoint)
+  (thirdValue_eq : thirdValue = primitive.value.eval thirdPoint)
+  (error : Fraction.Rational) (approximation : normSq (polynomial.eval firstPoint - coefficient) ≤ error)
+  (epsilon distance : Fraction.Rational) (epsilonNonnegative : 0 ≤ epsilon) (epsilonLe : epsilon ≤ 1)
+  (distanceNonnegative : 0 ≤ distance)
+  (firstDistance : normSq (secondPoint - firstPoint) ≤ distance)
+  (secondDistance : normSq (thirdPoint - firstPoint) ≤ distance)
+  (taylor : primitive.remainderBound * distance ≤ epsilon ^ 2 / 2)
+  (errorLe : error ≤ epsilon ^ 2 / 2)
+
+/-- Certify the same primitive triangle with budgets proportional to its retained squared diameter.
+
+The coefficient-reading error and the primitive's own Taylor ceiling each
+pay half the squared tolerance. Both original edge lengths are bounded by
+the same diameter; the three cached vertex values are consumed unchanged.
+-/
+def ofPrimitiveUniform :
+    AffineTriangle.AffineTriangleErrorCertificate coefficient firstPoint secondPoint thirdPoint
+      firstValue secondValue thirdValue := by
+  let coefficientSq := normSq coefficient
+  let products := uniform coefficientSq epsilon distance (Basic.Canonical.normSq_nonneg coefficient)
+    epsilonNonnegative epsilonLe distanceNonnegative
+  have affineLe (point : Basic.Canonical) (bounded : normSq (point - firstPoint) ≤ distance) :
+      normSq (AffineTriangle.affinePrimitiveIncrement coefficient firstPoint point) ≤
+        1 * (coefficientSq * distance) := by
+    have same : AffineTriangle.affinePrimitiveIncrement coefficient firstPoint point =
+        coefficient * (point - firstPoint) := by
+      unfold AffineTriangle.affinePrimitiveIncrement
+      ring1
+    exact ((congrArg normSq same).trans (Basic.Canonical.normSq_mul _ _)).trans_le
+      ((Arithmetic.mul_le_mul_of_nonneg_left_direct bounded (Basic.Canonical.normSq_nonneg coefficient)).trans_eq
+        (Fraction.one_mul (coefficientSq * distance)).symm)
+  have errorBound (point value : Basic.Canonical) (inside : box.Contains point)
+      (value_eq : value = primitive.value.eval point) (bounded : normSq (point - firstPoint) ≤ distance) :
+      normSq (AffineTriangle.affinePrimitiveIncrementError coefficient firstPoint point firstValue value) ≤
+        1 * (2 * epsilon ^ 2 * distance) := by
+    have same : AffineTriangle.affinePrimitiveIncrementError coefficient firstPoint point firstValue value =
+        primitive.value.eval point - primitive.value.eval firstPoint - coefficient * (point - firstPoint) := by
+      unfold AffineTriangle.affinePrimitiveIncrementError AffineTriangle.affinePrimitiveIncrement
+      rw [firstValue_eq, value_eq]
+      ring1
+    have halves : epsilon ^ 2 / 2 + epsilon ^ 2 / 2 = epsilon ^ 2 := by
+      calc
+        _ = epsilon ^ 2 * ((2 : Fraction.Rational)⁻¹ + 2⁻¹) := by
+          simp only [Fraction.Field.div_eq_mul_inv_direct]
+          ring1
+        _ = epsilon ^ 2 * 1 := congrArg (fun factor => epsilon ^ 2 * factor) (by decide)
+        _ = _ := Fraction.Field.mul_one_direct _
+    have paid : primitive.remainderBound * normSq (point - firstPoint) + error ≤ epsilon ^ 2 :=
+      (Arithmetic.add_le_add_direct
+        ((Arithmetic.mul_le_mul_of_nonneg_left_direct bounded primitive.remainderBound_nonnegative).trans taylor)
+        errorLe).trans_eq halves
+    have localBound := Arithmetic.mul_le_mul_of_nonneg_right_direct paid
+      (Basic.Canonical.normSq_nonneg (point - firstPoint))
+    have estimate := primitive.increment_bound_of_coefficient_error
+      (coefficient := coefficient) (error := error) firstInside inside
+      (by simpa only [Norm.Basic.normSq_eq_canonical] using approximation)
+    have original : normSq
+        (primitive.value.eval point - primitive.value.eval firstPoint - coefficient * (point - firstPoint)) ≤
+        2 * (primitive.remainderBound * normSq (point - firstPoint) ^ 2 +
+          error * normSq (point - firstPoint)) := by
+      simpa only [Norm.Basic.normSq_eq_canonical] using estimate
+    calc
+      _ = normSq
+          (primitive.value.eval point - primitive.value.eval firstPoint - coefficient * (point - firstPoint)) :=
+        congrArg normSq same
+      _ ≤ 2 * (primitive.remainderBound * normSq (point - firstPoint) ^ 2 +
+          error * normSq (point - firstPoint)) := original
+      _ = 2 * ((primitive.remainderBound * normSq (point - firstPoint) + error) *
+          normSq (point - firstPoint)) := by ring1
+      _ ≤ 2 * (epsilon ^ 2 * normSq (point - firstPoint)) :=
+        Arithmetic.mul_le_mul_of_nonneg_left_direct localBound (by decide)
+      _ ≤ 2 * (epsilon ^ 2 * distance) :=
+        Arithmetic.mul_le_mul_of_nonneg_left_direct
+          (Arithmetic.mul_le_mul_of_nonneg_left_direct bounded (Arithmetic.sq_nonneg_direct epsilon)) (by decide)
+      _ = 1 * (2 * epsilon ^ 2 * distance) := by ring1
+  exact products.certificate 1 (by decide) coefficient firstPoint secondPoint thirdPoint
+    firstValue secondValue thirdValue (affineLe secondPoint firstDistance) (affineLe thirdPoint secondDistance)
+    (errorBound secondPoint secondValue secondInside secondValue_eq firstDistance)
+    (errorBound thirdPoint thirdValue thirdInside thirdValue_eq secondDistance)
+
+/-- The uniform primitive certificate retains the exact diameter-proportional total error.
+
+The first and second budgets retain their separate affine-error products;
+the third retains their mixed product. Their sum has no positive floor
+independent of the squared diameter.
+-/
+theorem ofPrimitiveUniform_totalBudget :
+    (ofPrimitiveUniform primitive coefficient firstPoint secondPoint thirdPoint firstValue secondValue thirdValue
+      firstInside secondInside thirdInside firstValue_eq secondValue_eq thirdValue_eq error approximation
+      epsilon distance epsilonNonnegative epsilonLe distanceNonnegative firstDistance secondDistance taylor
+      errorLe).totalBudget = epsilon * distance * (2 * normSq coefficient + 3) := by
+  change 1 * (epsilon * distance * (normSq coefficient + 1)) +
+      1 * (epsilon * distance * (normSq coefficient + 1)) + 1 * (epsilon * distance) = _
+  ring1
+
+include primitive firstInside secondInside thirdInside firstValue_eq secondValue_eq thirdValue_eq
+  error approximation epsilonNonnegative epsilonLe distanceNonnegative firstDistance secondDistance taylor errorLe
+
+/-- Uniform coefficient and Taylor payments bound the actual cached primitive triangle's energy.
+
+The affine contribution uses the original triangle's signed area and the
+same coefficient reading. The error is the exact sum of all three retained
+product budgets, proportional to the supplied squared diameter.
+-/
+theorem uniform_primitive_energy_lower :
+    coordinateTriangleArea firstPoint secondPoint thirdPoint * normSq coefficient -
+        epsilon * distance * (2 * normSq coefficient + 3) ≤
+      AffineTriangle.primitiveTriangleEnergy (Polygon.energyPrimitivePoint firstValue)
+        (Polygon.energyPrimitivePoint secondValue) (Polygon.energyPrimitivePoint thirdValue) := by
+  have bound := (ofPrimitiveUniform primitive coefficient firstPoint secondPoint thirdPoint
+    firstValue secondValue thirdValue firstInside secondInside thirdInside firstValue_eq secondValue_eq
+    thirdValue_eq error approximation epsilon distance epsilonNonnegative epsilonLe distanceNonnegative
+    firstDistance secondDistance taylor errorLe).affineEnergy_sub_totalBudget_le
+  rewrite [ofPrimitiveUniform_totalBudget] at bound
+  simpa only [Norm.Basic.normSq_eq_canonical] using bound
+
+/-- A paid coefficient lower bound makes the same retained primitive triangle energy strictly positive.
+
+The original triangle has positive area, and its squared-diameter allowance
+is at most four times that area. A tolerance paying one quarter of the
+coefficient lower bound controls both cross terms and the mixed error.
+-/
+theorem uniform_primitive_energy_positive {lower : Fraction.Rational}
+    (areaPositive : 0 < coordinateTriangleArea firstPoint secondPoint thirdPoint)
+    (distanceLe : distance ≤ 4 * coordinateTriangleArea firstPoint secondPoint thirdPoint)
+    (coefficientLower : lower ≤ normSq coefficient)
+    (paid : epsilon * (2 * normSq coefficient + 3) < lower / 4) :
+    0 < AffineTriangle.primitiveTriangleEnergy (Polygon.energyPrimitivePoint firstValue)
+      (Polygon.energyPrimitivePoint secondValue) (Polygon.energyPrimitivePoint thirdValue) := by
+  let area := coordinateTriangleArea firstPoint secondPoint thirdPoint
+  have factorNonnegative : 0 ≤ 2 * normSq coefficient + 3 := add_nonneg
+    (Arithmetic.mul_nonneg_direct (by decide) (Basic.Canonical.normSq_nonneg coefficient)) (by decide)
+  have scaled : epsilon * (2 * normSq coefficient + 3) * 4 < lower :=
+    (Field.lt_div_iff_pos (by decide)).mp paid
+  have totalLess : epsilon * distance * (2 * normSq coefficient + 3) < area * normSq coefficient := by
+    calc
+      _ = (epsilon * (2 * normSq coefficient + 3)) * distance := by ring1
+      _ ≤ (epsilon * (2 * normSq coefficient + 3)) * (4 * area) :=
+        Arithmetic.mul_le_mul_of_nonneg_left_direct distanceLe
+          (Arithmetic.mul_nonneg_direct epsilonNonnegative factorNonnegative)
+      _ = area * (epsilon * (2 * normSq coefficient + 3) * 4) := by ring1
+      _ < area * lower := Arithmetic.mul_lt_mul_of_pos_left_direct areaPositive scaled
+      _ ≤ area * normSq coefficient :=
+        Arithmetic.mul_le_mul_of_nonneg_left_direct coefficientLower areaPositive.le
+  exact (Arithmetic.sub_pos_direct totalLess).trans_le
+    (uniform_primitive_energy_lower primitive coefficient firstPoint secondPoint thirdPoint
+      firstValue secondValue thirdValue firstInside secondInside thirdInside firstValue_eq secondValue_eq
+      thirdValue_eq error approximation epsilon distance epsilonNonnegative epsilonLe distanceNonnegative
+      firstDistance secondDistance taylor errorLe)
+
+end
 
 end TriangleProductBudget
+
+open Purelib.Data.Gaussian in
+open Purelib.Data.Rat in
+open Purelib.Polynomial.Dense.Gaussian in
+set_option genInjectivity false in
+/-- Cached affine and increment-error scales along one edge of a `PrimitiveTriangleBudget`. -/
+structure PrimitiveEdgeBudget {polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial}
+    {siteCount index count : Nat} {patch : ContinuedNeighborhood polynomial siteCount}
+    (basis : PrimitiveBasis patch index count) (origin target : Basic.Canonical) where
+  /-- The cached affine magnitude scale along the original edge. -/
+  affine : Fraction.Rational
+  /-- The affine scale equals the original coefficient scale times its exact edge norm squared. -/
+  affine_eq : affine = basis.coefficientScale * normSq (target - origin)
+  /-- The cached original increment-error scale along the edge. -/
+  error : Fraction.Rational
+  /-- The error scale equals the exact original basis increment bound. -/
+  error_eq : error = basis.incrementScale origin target
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
@@ -218,23 +524,16 @@ structure PrimitiveTriangleBudget {polynomial :
   Basic.CanonicalCoefficients.CoefficientPolynomial} {siteCount index count : Nat}
     {patch : ContinuedNeighborhood polynomial siteCount} (basis : PrimitiveBasis patch index count)
     (first second third : Basic.Canonical) where
-  /-- The cached affine magnitude scale along the original first-to-second edge. -/ firstAffine : Fraction.Rational
-  /-- The first affine scale equals the original coefficient scale times its exact edge norm squared. -/ firstAffine_eq
-    : firstAffine = basis.coefficientScale * normSq (second - first)
-  /-- The cached affine magnitude scale along the original first-to-third edge. -/ secondAffine : Fraction.Rational
-  /-- The second affine scale equals the original coefficient scale times its exact edge norm squared. -/
-    secondAffine_eq : secondAffine = basis.coefficientScale * normSq (third - first)
-  /-- The cached original first-to-second increment-error scale. -/ firstError : Fraction.Rational
-  /-- The first error scale equals the exact original basis increment bound. -/ firstError_eq : firstError =
-    basis.incrementScale first second
-  /-- The cached original first-to-third increment-error scale. -/ secondError : Fraction.Rational
-  /-- The second error scale equals the exact original basis increment bound. -/ secondError_eq : secondError =
-    basis.incrementScale first third
-  /-- The three certified product budgets indexed by these exact retained edge scales. -/ products :
-    TriangleProductBudget firstAffine secondAffine firstError secondError
-  /-- The cached sum of the retained three product budgets. -/ total : Fraction.Rational
-  /-- The total is exactly the first, second and mixed budget sum. -/ total_eq : total = products.first +
-    products.second + products.mixed
+  /-- The cached affine and increment-error scales along the original first-to-second edge. -/
+  firstEdge : PrimitiveEdgeBudget basis first second
+  /-- The cached affine and increment-error scales along the original first-to-third edge. -/
+  secondEdge : PrimitiveEdgeBudget basis first third
+  /-- The three certified product budgets indexed by these exact retained edge scales. -/
+  products : TriangleProductBudget firstEdge.affine secondEdge.affine firstEdge.error secondEdge.error
+  /-- The cached sum of the retained three product budgets. -/
+  total : Fraction.Rational
+  /-- The total is exactly the first, second and mixed budget sum. -/
+  total_eq : total = products.first + products.second + products.mixed
 
 constructive_injectivity PrimitiveTriangleBudget
 
@@ -244,6 +543,47 @@ variable {polynomial : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.Coe
   count : Nat}
   {patch : ContinuedNeighborhood polynomial siteCount} {basis : PrimitiveBasis patch index count}
   {first second third : Data.Gaussian.Basic.Canonical}
+
+section
+open Purelib.Data.Rat
+
+/-- The cached affine magnitude scale along the original first-to-second edge. -/
+abbrev firstAffine (budget : PrimitiveTriangleBudget basis first second third) : Fraction.Rational :=
+  budget.firstEdge.affine
+
+/-- The first affine scale equals the original coefficient scale times its exact edge norm squared. -/
+theorem firstAffine_eq (budget : PrimitiveTriangleBudget basis first second third) :
+    budget.firstAffine = basis.coefficientScale * normSq (second - first) :=
+  budget.firstEdge.affine_eq
+
+/-- The cached affine magnitude scale along the original first-to-third edge. -/
+abbrev secondAffine (budget : PrimitiveTriangleBudget basis first second third) : Fraction.Rational :=
+  budget.secondEdge.affine
+
+/-- The second affine scale equals the original coefficient scale times its exact edge norm squared. -/
+theorem secondAffine_eq (budget : PrimitiveTriangleBudget basis first second third) :
+    budget.secondAffine = basis.coefficientScale * normSq (third - first) :=
+  budget.secondEdge.affine_eq
+
+/-- The cached original first-to-second increment-error scale. -/
+abbrev firstError (budget : PrimitiveTriangleBudget basis first second third) : Fraction.Rational :=
+  budget.firstEdge.error
+
+/-- The first error scale equals the exact original basis increment bound. -/
+theorem firstError_eq (budget : PrimitiveTriangleBudget basis first second third) :
+    budget.firstError = basis.incrementScale first second :=
+  budget.firstEdge.error_eq
+
+/-- The cached original first-to-third increment-error scale. -/
+abbrev secondError (budget : PrimitiveTriangleBudget basis first second third) : Fraction.Rational :=
+  budget.secondEdge.error
+
+/-- The second error scale equals the exact original basis increment bound. -/
+theorem secondError_eq (budget : PrimitiveTriangleBudget basis first second third) :
+    budget.secondError = basis.incrementScale first third :=
+  budget.secondEdge.error_eq
+
+end
 
 open Purelib.Data.Gaussian in
 open Purelib.Integration.Energy in
@@ -270,14 +610,8 @@ def build (basis : PrimitiveBasis patch index count) (first second third : Basic
     (Arithmetic.mul_nonneg_direct basis.coefficientScale_nonnegative (normSq_nonneg _))
     (Arithmetic.mul_nonneg_direct basis.coefficientScale_nonnegative (normSq_nonneg _))
     (basis.incrementScale_nonnegative first second) (basis.incrementScale_nonnegative first third) radius positive
-  { firstAffine := firstAffine
-    firstAffine_eq := rfl
-    secondAffine := secondAffine
-    secondAffine_eq := rfl
-    firstError := firstError
-    firstError_eq := rfl
-    secondError := secondError
-    secondError_eq := rfl
+  { firstEdge := ⟨firstAffine, rfl, firstError, rfl⟩
+    secondEdge := ⟨secondAffine, rfl, secondError, rfl⟩
     products := products
     total := products.first + products.second + products.mixed
     total_eq := rfl }
@@ -312,11 +646,11 @@ def certificate (budget : PrimitiveTriangleBudget basis first second third) (coe
   refine budget.products.certificate (coefficientNormSq coefficients) (PrimitiveBasis.coefficientNorm_nonnegative
     coefficients)
     _ first second third _ _ _ ?_ ?_ ?_ ?_
-  · rw [budget.firstAffine_eq]; exact affineLe second
-  · rw [budget.secondAffine_eq]; exact affineLe third
-  · rw [budget.firstError_eq, affine_error_eq]
+  · rw [budget.firstEdge.affine_eq]; exact affineLe second
+  · rw [budget.secondEdge.affine_eq]; exact affineLe third
+  · rw [budget.firstEdge.error_eq, affine_error_eq]
     exact basis.operational_increment_bound coefficients firstInside secondInside sample possible
-  · rw [budget.secondError_eq, affine_error_eq]
+  · rw [budget.secondEdge.error_eq, affine_error_eq]
     exact basis.operational_increment_bound coefficients firstInside thirdInside sample possible
 
 open Purelib.Data.Gaussian in
@@ -347,7 +681,7 @@ theorem energy_lower (budget : PrimitiveTriangleBudget basis first second third)
       patch.box.Contains third)
     (sample : ContinuedNeighborhood.Point patch first) {root : Basic.Canonical}
     (possible : sample.certificate.value.name.process.Possible (sample.readingState index) root) :
-    AffineTriangle.coordinateTriangleArea first second third *
+    coordinateTriangleArea first second third *
       normSq ((Geometry.EvaluationLower.coefficientPolynomial coefficients).eval first / root) -
         coefficientNormSq coefficients * budget.total ≤
       AffineTriangle.primitiveTriangleEnergy (Polygon.energyPrimitivePoint (basis.value coefficients first))

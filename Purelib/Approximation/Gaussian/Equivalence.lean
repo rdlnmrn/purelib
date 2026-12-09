@@ -6,7 +6,7 @@ public import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Sequence
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
-public import Purelib.Data.Gaussian.Norm.Bounds
+import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
@@ -95,6 +95,16 @@ public theorem Comparison.target_positive {left right : ApproximationData} {left
   left_ge := comparison.left_ge
   right_ge := comparison.right_ge
   close := fun leftOrder rightOrder => (comparison.close leftOrder rightOrder).trans_le ordered
+
+/-- Enlarging a comparison tolerance keeps its same original left index. -/
+public theorem Comparison.weaken_leftIndex {left right : ApproximationData} {leftStart rightStart : Nat}
+    {target larger : Fraction.Rational} (comparison : Comparison left right leftStart rightStart target)
+    (bound : target ≤ larger) : (comparison.weaken larger bound).leftIndex = comparison.leftIndex := rfl
+
+/-- Enlarging a comparison tolerance keeps its same original right index. -/
+public theorem Comparison.weaken_rightIndex {left right : ApproximationData} {leftStart rightStart : Nat}
+    {target larger : Fraction.Rational} (comparison : Comparison left right leftStart rightStart target)
+    (bound : target ≤ larger) : (comparison.weaken larger bound).rightIndex = comparison.rightIndex := rfl
 
 /-- Reverse a finite comparison with the same original paid indices and squared tolerance. -/
 @[expose] public def Comparison.symm {left right : ApproximationData} {leftStart rightStart : Nat}

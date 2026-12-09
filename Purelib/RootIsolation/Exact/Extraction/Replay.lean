@@ -13,7 +13,7 @@ import Purelib.RootIsolation.Refinement.Basic
 import Purelib.RootIsolation.Track.Newton.Build
 
 import Purelib.RootIsolation.Newton.Extraction.Initial.Build
-public import Purelib.Data.Int.Order
+import Purelib.Data.Int.Order
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic

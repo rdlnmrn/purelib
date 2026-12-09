@@ -121,9 +121,9 @@ public theorem coefficient_pullback (side : Fin 4) (time : Rational) (lower : 0 
     let actual := unitMapData side time lower upper
     let velocity := prepared.chartTangent time
     let acceleration : Point Rational :=
-      ⟨((((Traces.retained.get side).sourcePartials.get 0).get 0).derivative 0).eval
+      ⟨((((Traces.retained.get side).coordinate.sourcePartials.get 0).get 0).derivative 0).eval
           (Point.environment (⟨time, 0⟩ : Point Rational)),
-        ((((Traces.retained.get side).sourcePartials.get 0).get 1).derivative 0).eval
+        ((((Traces.retained.get side).coordinate.sourcePartials.get 0).get 1).derivative 0).eval
           (Point.environment (⟨time, 0⟩ : Point Rational))⟩
     coefficient side time =
       (⟨Connection.Geodesic.expressionValue flatFactor.factorization flatConnection actual.image
@@ -131,9 +131,9 @@ public theorem coefficient_pullback (side : Fin 4) (time : Rational) (lower : 0 
         (actual.pushforwardDerivative velocity velocity acceleration), 0⟩ : Canonical) := by
   let velocity := (sourcePreparations.get side).chartTangent time
   let acceleration : Point Rational :=
-    ⟨((((Traces.retained.get side).sourcePartials.get 0).get 0).derivative 0).eval
+    ⟨((((Traces.retained.get side).coordinate.sourcePartials.get 0).get 0).derivative 0).eval
         (Point.environment (⟨time, 0⟩ : Point Rational)),
-      ((((Traces.retained.get side).sourcePartials.get 0).get 1).derivative 0).eval
+      ((((Traces.retained.get side).coordinate.sourcePartials.get 0).get 1).derivative 0).eval
         (Point.environment (⟨time, 0⟩ : Point Rational))⟩
   have actual := Connection.Geodesic.expressionValue_pullback_of_positive
     (pullback := physicalPullback) (mapData := unitMapData side time lower upper)
@@ -227,9 +227,9 @@ private theorem radial_acceleration (jacobian : Matrix Rational) (point velocity
 public theorem physical_acceleration (side : Fin 4) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
     let velocity := (sourcePreparations.get side).chartTangent time
     let acceleration : Point Rational :=
-      ⟨((((Traces.retained.get side).sourcePartials.get 0).get 0).derivative 0).eval
+      ⟨((((Traces.retained.get side).coordinate.sourcePartials.get 0).get 0).derivative 0).eval
           (Point.environment (⟨time, 0⟩ : Point Rational)),
-        ((((Traces.retained.get side).sourcePartials.get 0).get 1).derivative 0).eval
+        ((((Traces.retained.get side).coordinate.sourcePartials.get 0).get 1).derivative 0).eval
           (Point.environment (⟨time, 0⟩ : Point Rational))⟩
     (Side.prepared side).tangent 1 time =
       (⟨((unitMapData side time lower upper).pushforwardDerivative velocity velocity acceleration).x,
@@ -239,9 +239,9 @@ public theorem physical_acceleration (side : Fin 4) (time : Rational) (lower : 0
   let point := (sourcePoints time).get side
   let velocity := (sourcePreparations.get side).chartTangent time
   let acceleration : Point Rational :=
-    ⟨((((Traces.retained.get side).sourcePartials.get 0).get 0).derivative 0).eval
+    ⟨((((Traces.retained.get side).coordinate.sourcePartials.get 0).get 0).derivative 0).eval
         (Point.environment (⟨time, 0⟩ : Point Rational)),
-      ((((Traces.retained.get side).sourcePartials.get 0).get 1).derivative 0).eval
+      ((((Traces.retained.get side).coordinate.sourcePartials.get 0).get 1).derivative 0).eval
         (Point.environment (⟨time, 0⟩ : Point Rational))⟩
   have accelerationZero : acceleration = ⟨0, 0⟩ :=
     Point.ext (source_second_zero side 0 time lower upper) (source_second_zero side 1 time lower upper)

@@ -36,22 +36,32 @@ variable {polynomial : CoefficientPolynomial} {ambient : Box}
     {start finish : Canonical} {segment : ClearSegment polynomial ambient start finish}
     {left right : Endpoint}
 
+set_option genInjectivity false in
 /-- The actual transported and retained owners and the whole original target handoff. -/
-@[expose] def TargetHandoff {parameter : Canonical} (owner : Owner parameter) (reserve : Rational) : Type :=
-  (moved : {value : Owner parameter // value = owner}) ×
-  (retained : {value : Owner parameter // value = PreparedSheetContinuation.retainedAtReserve owner reserve}) ×
-  {join : OwnerJoin moved.val retained.val // HEq join (Handoff.Trace.retainedTraceJoin owner reserve)}
+structure TargetHandoff {parameter : Canonical} (owner : Owner parameter) (reserve : Rational) : Type where
+  /-- The transported owner matching the supplied owner. -/
+  moved : Owner parameter
+  /-- The transported owner equals the supplied owner. -/
+  moved_eq : moved = owner
+  /-- The reserve-retained owner matching the canonical retention factory. -/
+  retained : Owner parameter
+  /-- The retained owner equals the canonical reserve-retained owner. -/
+  retained_eq : retained = PreparedSheetContinuation.retainedAtReserve owner reserve
+  /-- The stationary join connecting the transported and retained owners. -/
+  join : OwnerJoin moved retained
+  /-- The join equals the canonical retained-trace join heterogeneously. -/
+  join_heq : HEq join (Handoff.Trace.retainedTraceJoin owner reserve)
 
 /-- The canonical target handoff, used to certify the entire forward path. -/
 private def TargetHandoff.original {parameter : Canonical} (owner : Owner parameter) (reserve : Rational) :
     TargetHandoff owner reserve :=
-  ⟨⟨owner, rfl⟩, ⟨PreparedSheetContinuation.retainedAtReserve owner reserve, rfl⟩,
-    ⟨Handoff.Trace.retainedTraceJoin owner reserve, HEq.rfl⟩⟩
+  ⟨owner, rfl, PreparedSheetContinuation.retainedAtReserve owner reserve, rfl,
+    Handoff.Trace.retainedTraceJoin owner reserve, HEq.rfl⟩
 
 /-- The cached target data retains the original owners and the original complete join. -/
 private theorem TargetHandoff.eq_original {parameter : Canonical} {owner : Owner parameter} {reserve : Rational}
     (target : TargetHandoff owner reserve) : target = TargetHandoff.original owner reserve := by
-  rcases target with ⟨⟨moved, movedEq⟩, ⟨retained, retainedEq⟩, ⟨join, joinEq⟩⟩
+  rcases target with ⟨moved, movedEq, retained, retainedEq, join, joinEq⟩
   subst moved
   subst retained
   cases eq_of_heq joinEq
@@ -60,7 +70,7 @@ private theorem TargetHandoff.eq_original {parameter : Canonical} {owner : Owner
 /-- The actual target handoff has the common lower target of the original stationary join. -/
 private theorem TargetHandoff.lower_eq {parameter : Canonical} {owner : Owner parameter} {reserve : Rational}
     (target : TargetHandoff owner reserve) :
-    target.2.2.val.leftTail.lower = target.2.2.val.rightTail.lower := by
+    target.join.leftTail.lower = target.join.rightTail.lower := by
   rw [target.eq_original]
   exact Handoff.Trace.retainedTraceJoin_lower_eq owner reserve
 
@@ -103,7 +113,7 @@ def TargetHandoff.ofOwners {parameter : Canonical} {owner : Owner parameter} (re
     (congrArg (fun value => PreparedSheetContinuation.retainedAtReserve value reserve) moved.property).trans
       retained.property.symm
   let join := joinRetained moved.val retained.val reserve retainedEq
-  refine ⟨moved, retained, ⟨join, ?_⟩⟩
+  refine ⟨moved.val, moved.property, retained.val, retained.property, join, ?_⟩
   exact (joinRetained_heq moved.val retained.val reserve retainedEq).trans
     (by
       have same := moved.property
@@ -177,12 +187,8 @@ private def prependStep (budget : PreparedTraceBudget segment left right)
   let finishOwner := remaining.terminalOwner
   let movingLink (movingTail : OwnerTail targetOwner) :
       OwnerLink polynomial startPoint middlePoint cached.preparedOwner targetOwner :=
-    { leftTail := sourceJoin.rightTail
-      rightTail := movingTail
-      leftIndex := sourceJoin.rightTail.first
-      rightIndex := movingTail.first
-      left_ge := Nat.le_refl _
-      right_ge := Nat.le_refl _
+    { leftSide := ⟨sourceJoin.rightTail, sourceJoin.rightTail.first, Nat.le_refl _⟩
+      rightSide := ⟨movingTail, movingTail.first, Nat.le_refl _⟩
       realize := fun first last _ _ =>
         PreparedTraceEdges.PreparedTraceBudget.edge
           budget within current owner request cached ordered safe diameter variation first last }
@@ -190,20 +196,18 @@ private def prependStep (budget : PreparedTraceBudget segment left right)
       (tail : (path : OwnerPath polynomial middlePoint advancedOwner finishPoint finishOwner) ×
         OwnerPath.Reversals path) :
       (path : OwnerPath polynomial startPoint owner finishPoint finishOwner) × OwnerPath.Reversals path := by
-    let moved := target.1
-    let retained := target.2.1
-    let join := target.2.2.val
-    let movingTail := cast (congrArg OwnerTail moved.property) join.leftTail
+    let join := target.join
+    let movingTail := cast (congrArg OwnerTail target.moved_eq) join.leftTail
     let originalMoving := movingLink movingTail
     let originalReverse : OwnerLink.ReverseData originalMoving := fun first last _ _ forward =>
       PreparedTraceEdges.PreparedTraceBudget.reverseEdge budget within current owner request cached
         ordered safe diameter variation first last forward
     let moving := cast (congrArg (fun moved =>
       (link : OwnerLink polynomial startPoint middlePoint cached.preparedOwner moved) ×
-        OwnerLink.ReverseData link) moved.property.symm) ⟨originalMoving, originalReverse⟩
+        OwnerLink.ReverseData link) target.moved_eq.symm) ⟨originalMoving, originalReverse⟩
     let after := cast (congrArg (fun retained =>
       (path : OwnerPath polynomial middlePoint retained finishPoint finishOwner) ×
-        OwnerPath.Reversals path) retained.property.symm) tail
+        OwnerPath.Reversals path) target.retained_eq.symm) tail
     have sourceLower : sourceJoin.leftTail.lower = sourceJoin.rightTail.lower :=
       Handoff.Trace.CachedSource.traceJoin_lower_eq cached
     have targetLower : join.leftTail.lower = join.rightTail.lower := target.lower_eq

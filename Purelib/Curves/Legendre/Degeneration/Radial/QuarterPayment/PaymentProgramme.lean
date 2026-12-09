@@ -71,8 +71,8 @@ theorem ValueZeroPaid.gap_programme_lt (requested : Rational) (positive : 0 < re
           sourceMinimum requestMinimum)).integralSample) <
           requested := by
   have result := FaceBank.ValueZeroProgrammePreparation.gap_programme_total_lt
-    mesh.2.2.1.val.covered paid.2.1.val requested positive sourceMinimum requestMinimum paid.2.2 zero row
-    mesh.2.2.1.val.geometry.chain mesh.2.2.2.1.val
+    mesh.assembled.val.covered paid.2.1.val requested positive sourceMinimum requestMinimum paid.2.2 zero row
+    mesh.assembled.val.geometry.chain mesh.roots.val
   exact result
 
 attribute [local irreducible] FaceBank.ValueZeroProgrammePreparation.gapValue
@@ -86,10 +86,10 @@ theorem ValueZeroGapData.programme_lt (requested : Rational) (positive : 0 < req
       ((valueZeroProgramme sources mesh).model (data.1.selectedStage sources mesh (requested / 4)
         (FaceBank.ValueZeroProgrammePreparation.sharePositive requested positive)
         sourceMinimum requestMinimum)).integralSample) < requested := by
-  have eq := data.2.total_eq_gaps mesh.2.2.1.val.covered data.1.2.1.val requested positive
-    sourceMinimum requestMinimum data.1.2.2 mesh.2.2.1.val.geometry.chain mesh.2.2.2.1.val
-  have result := data.2.programme_lt mesh.2.2.1.val.covered data.1.2.1.val requested positive
-    sourceMinimum requestMinimum data.1.2.2 mesh.2.2.1.val.geometry.chain mesh.2.2.2.1.val
+  have eq := data.2.total_eq_gaps mesh.assembled.val.covered data.1.2.1.val requested positive
+    sourceMinimum requestMinimum data.1.2.2 mesh.assembled.val.geometry.chain mesh.roots.val
+  have result := data.2.programme_lt mesh.assembled.val.covered data.1.2.1.val requested positive
+    sourceMinimum requestMinimum data.1.2.2 mesh.assembled.val.geometry.chain mesh.roots.val
   exact (congrArg (fun total : Canonical =>
     Norm.Basic.normSq (total - ((valueZeroProgramme sources mesh).model (data.1.selectedStage sources mesh
       (requested / 4) (FaceBank.ValueZeroProgrammePreparation.sharePositive requested positive)

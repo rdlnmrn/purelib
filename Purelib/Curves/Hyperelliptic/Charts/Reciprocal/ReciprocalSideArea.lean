@@ -397,41 +397,107 @@ theorem whole_area_error {parents : List (CenteredEdge curve differential)} {cov
 end CoupledAreaParents
 
 set_option genInjectivity false in
+/-- Positivity, comparison-readback, total-readback and area-closeness laws for a coupled area request. -/
+structure CoupledAreaRequestLaws {parents : List (CenteredEdge curve differential)}
+    (covers : ParentCovers parents) (sourceTarget reciprocalTarget areaTarget : Coordinate)
+    (minimum depth : Nat)
+    (budget : SideAreaBudget (ParentCovers.sourceSlopeMaximum covers) parents.length areaTarget)
+    (requests : CoupledAreaParents (perTerm sourceTarget parents.length)
+      (perTerm reciprocalTarget parents.length)
+      ((sourceTarget / 2) / (PreparedRefinementMovement.movementMass parents + 1))
+      budget.areaTarget budget.totalTarget minimum depth covers)
+    (compared : CoupledRequest covers sourceTarget reciprocalTarget minimum)
+    (left : Summary (requests.pairs.map Prod.fst).flatten)
+    (right : Summary (requests.pairs.map Prod.snd).flatten) : Prop where
+  /-- The original source integration target is strictly positive. -/
+  source_positive : 0 < sourceTarget
+  /-- The original reciprocal comparison target is strictly positive. -/
+  reciprocal_positive : 0 < reciprocalTarget
+  /-- The cached controlled comparison is built from these same retained parent requests. -/
+  compared_eq : compared = CoupledRequest.ofRequests covers sourceTarget reciprocalTarget
+    source_positive reciprocal_positive minimum requests.compared
+  /-- The cached source total is the original controlled request's retained primitive sum. -/
+  left_total_eq : left.total = compared.source.primitiveSum
+  /-- The cached reciprocal total is the original controlled request's retained reciprocal integral. -/
+  right_total_eq : right.total = compared.reciprocal.reciprocalIntegral
+  /-- The cached full side areas differ by less than the original requested area target. -/
+  close : Basic.normSq (left.area - right.area) < areaTarget
+
+set_option genInjectivity false in
 /-- A full side area trace and an actual controlled prepared request built from precisely the same local banks. Cached
 summaries retain their literal paths and exact integral readbacks. -/
 structure CoupledAreaRequest {parents : List (CenteredEdge curve differential)} (covers :
   ParentCovers parents)
     (sourceTarget reciprocalTarget areaTarget : Coordinate) (minimum depth : Nat) where
-  /-- The original source integration target is strictly positive. -/ source_positive : 0 < sourceTarget
-  /-- The original reciprocal comparison target is strictly positive. -/ reciprocal_positive : 0 < reciprocalTarget
-  /-- The retained side-area budget accounts for the exact original parent count and maximum slope. -/ budget :
-    SideAreaBudget
-    (ParentCovers.sourceSlopeMaximum covers) parents.length
-    areaTarget
-  /-- The coupled requests on the original parent cover bank with their exact paid local tolerances. -/ requests :
-    CoupledAreaParents (perTerm sourceTarget
-    parents.length) (perTerm reciprocalTarget parents.length)
-    ((sourceTarget / 2) / (PreparedRefinementMovement.movementMass parents + 1)) budget.areaTarget budget.totalTarget
-      minimum depth covers
-  /-- The cached controlled primitive comparison sharing these exact original parent requests. -/ compared :
-    CoupledRequest covers sourceTarget reciprocalTarget minimum
-  /-- The cached controlled comparison is built from these same retained parent requests. -/ compared_eq : compared =
-    CoupledRequest.ofRequests covers sourceTarget reciprocalTarget source_positive reciprocal_positive minimum
-    requests.compared
-  /-- The cached area and total summary of the concatenated original source paths. -/ left : Summary
-    (requests.pairs.map Prod.fst).flatten
-  /-- The cached area and total summary of the concatenated original reciprocal paths. -/ right : Summary
-    (requests.pairs.map Prod.snd).flatten
-  /-- The cached source total is the original controlled request's retained primitive sum. -/ left_total_eq : left.total
-    = compared.source.primitiveSum
-  /-- The cached reciprocal total is the original controlled request's retained reciprocal integral. -/ right_total_eq :
-    right.total = compared.reciprocal.reciprocalIntegral
-  /-- The cached full side areas differ by less than the original requested area target. -/ close :
-    Basic.normSq (left.area - right.area) < areaTarget
+  /-- The retained side-area budget accounts for the exact original parent count and maximum slope. -/
+  budget : SideAreaBudget (ParentCovers.sourceSlopeMaximum covers) parents.length areaTarget
+  /-- The coupled requests on the original parent cover bank with their exact paid local tolerances. -/
+  requests : CoupledAreaParents (perTerm sourceTarget parents.length)
+    (perTerm reciprocalTarget parents.length)
+    ((sourceTarget / 2) / (PreparedRefinementMovement.movementMass parents + 1))
+    budget.areaTarget budget.totalTarget minimum depth covers
+  /-- The cached controlled primitive comparison sharing these exact original parent requests. -/
+  compared : CoupledRequest covers sourceTarget reciprocalTarget minimum
+  /-- The cached area and total summary of the concatenated original source paths. -/
+  left : Summary (requests.pairs.map Prod.fst).flatten
+  /-- The cached area and total summary of the concatenated original reciprocal paths. -/
+  right : Summary (requests.pairs.map Prod.snd).flatten
+  /-- Positivity, comparison-readback, total-readback and area-closeness laws. -/
+  laws : CoupledAreaRequestLaws covers sourceTarget reciprocalTarget areaTarget minimum depth
+    budget requests compared left right
 
 constructive_injectivity CoupledAreaRequest
 
 namespace CoupledAreaRequest
+
+/-- The original source integration target is strictly positive. -/
+theorem source_positive {parents : List (CenteredEdge curve differential)}
+    {covers : ParentCovers parents} {sourceTarget reciprocalTarget areaTarget : Coordinate}
+    {minimum depth : Nat}
+    (request : CoupledAreaRequest covers sourceTarget reciprocalTarget areaTarget minimum depth) :
+    0 < sourceTarget :=
+  request.laws.source_positive
+
+/-- The original reciprocal comparison target is strictly positive. -/
+theorem reciprocal_positive {parents : List (CenteredEdge curve differential)}
+    {covers : ParentCovers parents} {sourceTarget reciprocalTarget areaTarget : Coordinate}
+    {minimum depth : Nat}
+    (request : CoupledAreaRequest covers sourceTarget reciprocalTarget areaTarget minimum depth) :
+    0 < reciprocalTarget :=
+  request.laws.reciprocal_positive
+
+/-- The cached controlled comparison is built from these same retained parent requests. -/
+theorem compared_eq {parents : List (CenteredEdge curve differential)}
+    {covers : ParentCovers parents} {sourceTarget reciprocalTarget areaTarget : Coordinate}
+    {minimum depth : Nat}
+    (request : CoupledAreaRequest covers sourceTarget reciprocalTarget areaTarget minimum depth) :
+    request.compared = CoupledRequest.ofRequests covers sourceTarget reciprocalTarget
+      request.source_positive request.reciprocal_positive minimum request.requests.compared :=
+  request.laws.compared_eq
+
+/-- The cached source total is the original controlled request's retained primitive sum. -/
+theorem left_total_eq {parents : List (CenteredEdge curve differential)}
+    {covers : ParentCovers parents} {sourceTarget reciprocalTarget areaTarget : Coordinate}
+    {minimum depth : Nat}
+    (request : CoupledAreaRequest covers sourceTarget reciprocalTarget areaTarget minimum depth) :
+    request.left.total = request.compared.source.primitiveSum :=
+  request.laws.left_total_eq
+
+/-- The cached reciprocal total is the original controlled request's retained reciprocal integral. -/
+theorem right_total_eq {parents : List (CenteredEdge curve differential)}
+    {covers : ParentCovers parents} {sourceTarget reciprocalTarget areaTarget : Coordinate}
+    {minimum depth : Nat}
+    (request : CoupledAreaRequest covers sourceTarget reciprocalTarget areaTarget minimum depth) :
+    request.right.total = request.compared.reciprocal.reciprocalIntegral :=
+  request.laws.right_total_eq
+
+/-- The cached full side areas differ by less than the original requested area target. -/
+theorem close {parents : List (CenteredEdge curve differential)}
+    {covers : ParentCovers parents} {sourceTarget reciprocalTarget areaTarget : Coordinate}
+    {minimum depth : Nat}
+    (request : CoupledAreaRequest covers sourceTarget reciprocalTarget areaTarget minimum depth) :
+    Basic.normSq (request.left.area - request.right.area) < areaTarget :=
+  request.laws.close
 
 /-- Prepare the full original side once, retaining its coupled comparisons, literal paths and paid area summaries. -/
 @[expose] def build {parents : List (CenteredEdge curve differential)} (covers :
@@ -455,8 +521,9 @@ namespace CoupledAreaRequest
     budget.area_positive budget.total_positive minimum depth covers proper
   let compared := CoupledRequest.ofRequests covers sourceTarget reciprocalTarget sourcePositive reciprocalPositive
     minimum requests.compared
-  refine ⟨sourcePositive, reciprocalPositive, budget, requests, compared, rfl,
-    requests.leftSummary, requests.rightSummary, ?_, requests.right_total, requests.whole_area_error budget⟩
+  refine ⟨budget, requests, compared, requests.leftSummary, requests.rightSummary,
+    ⟨sourcePositive, reciprocalPositive, rfl, ?_, requests.right_total,
+      requests.whole_area_error budget⟩⟩
   exact requests.left_total
 
 variable {parents : List (CenteredEdge curve differential)}

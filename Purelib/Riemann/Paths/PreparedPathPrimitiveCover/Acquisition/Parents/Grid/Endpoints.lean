@@ -62,27 +62,40 @@ theorem endpoint_member (high : Bool) :
   | false => exact (cached.splits.partitionAt index).lower_mem
   | true => exact (cached.splits.partitionAt index).upper_mem
 
+set_option genInjectivity false in
 /-- The original endpoint scan and the same whole located/classified fragment at its bounded occurrence.
 
 The endpoint bit concerns parameter zero or one, even for a physically
-stationary parent. The payload subtype retains the original complete cell
+stationary parent. The payload fields retain the original complete cell
 and its regular or hole outcome together, with one whole reader equation.
 -/
-@[expose] def Endpoint (high : Bool) :=
-  let partition := cached.splits.partitionAt index
-  let fragments := cached.locations.fragmentsAt index
-  let classifications := cached.locations.classificationsAt base.faces cached.classifications index
-  Σ selected : {value : AxisPartition.Endpoint partition (if high then 1 else 0) //
-      value = partition.endpoint (if high then 1 else 0) (cached.endpoint_member index high)},
-  Σ found : {value : {position : Fin partition.intervals.length //
-      partition.intervals[position.val]'position.isLt = selected.val.interval} //
-      value = PreparedAxisPartitions.Interval.position selected.val.interval
-        partition.intervals selected.val.member},
-    {value : (Σ fragment : PrimitiveFragmentCell axes (parents.covered.parents[index.val]'index.isLt)
-        partition (partition.intervals[found.val.val.val]'found.val.val.isLt),
-      LocatedCell base.faces.regulars base.faces.holes fragment.cell) //
-      value = ⟨fragments.fragmentAt found.val.val,
-        fragments.classificationAt base.faces classifications found.val.val⟩}
+structure Endpoint (high : Bool) where
+  /-- The complete original partition endpoint, including its retained lower/upper role. -/
+  selected : AxisPartition.Endpoint (cached.splits.partitionAt index) (if high then 1 else 0)
+  /-- The selected endpoint is the original finite neighbor operation on the same partition. -/
+  selected_eq : selected = (cached.splits.partitionAt index).endpoint
+    (if high then 1 else 0) (cached.endpoint_member index high)
+  /-- The whole original first-occurrence result on the unchanged interval list. -/
+  position : {idx : Fin (cached.splits.partitionAt index).intervals.length //
+    (cached.splits.partitionAt index).intervals[idx.val]'idx.isLt = selected.interval}
+  /-- The retained metadata position is the whole original first-occurrence reader result. -/
+  position_eq : position = PreparedAxisPartitions.Interval.position selected.interval
+    (cached.splits.partitionAt index).intervals selected.member
+  /-- The identical old fragment, retaining its actual cell, endpoints and original interval index. -/
+  fragment : PrimitiveFragmentCell axes (parents.covered.parents[index.val]'index.isLt)
+    (cached.splits.partitionAt index)
+    ((cached.splits.partitionAt index).intervals[position.val.val]'position.val.isLt)
+  /-- The identical old regular-face or branch-hole payload for this same fragment. -/
+  classification : LocatedCell base.faces.regulars base.faces.holes fragment.cell
+  /-- The bounded interval reader retains the complete original fragment/classification pair. -/
+  payload_eq : (⟨fragment, classification⟩ :
+    Σ item : PrimitiveFragmentCell axes (parents.covered.parents[index.val]'index.isLt)
+      (cached.splits.partitionAt index)
+      ((cached.splits.partitionAt index).intervals[position.val.val]'position.val.isLt),
+      LocatedCell base.faces.regulars base.faces.holes item.cell) =
+    ⟨(cached.locations.fragmentsAt index).fragmentAt position.val,
+      (cached.locations.fragmentsAt index).classificationAt base.faces
+        (cached.locations.classificationsAt base.faces cached.classifications index) position.val⟩
 
 /-- Select one endpoint occurrence and read its old fragment and outcome once.
 
@@ -97,7 +110,7 @@ def endpoint (high : Bool) : cached.Endpoint index high :=
   let classifications := cached.locations.classificationsAt base.faces cached.classifications index
   let fragment := fragments.fragmentAt found.val
   let classification := fragments.classificationAt base.faces classifications found.val
-  ⟨⟨selected, rfl⟩, ⟨found, rfl⟩, ⟨⟨fragment, classification⟩, rfl⟩⟩
+  ⟨selected, rfl, found, rfl, fragment, classification, rfl⟩
 
 /-- The complete original endpoint factory equation, proved inside its owner module. -/
 private theorem packaged_endpoint_eq (high : Bool) : cached.endpoint index high =
@@ -109,7 +122,7 @@ private theorem packaged_endpoint_eq (high : Bool) : cached.endpoint index high 
       let classifications := cached.locations.classificationsAt base.faces cached.classifications index
       let fragment := fragments.fragmentAt found.val
       let classification := fragments.classificationAt base.faces classifications found.val
-      ⟨⟨selected, rfl⟩, ⟨found, rfl⟩, ⟨⟨fragment, classification⟩, rfl⟩⟩) := by
+      ⟨selected, rfl, found, rfl, fragment, classification, rfl⟩) := by
   rfl
 
 /-- The complete endpoint factory reads the same cached parent and interval payloads. -/
@@ -122,50 +135,12 @@ theorem endpoint_eq (high : Bool) : cached.endpoint index high =
       let classifications := cached.locations.classificationsAt base.faces cached.classifications index
       let fragment := fragments.fragmentAt found.val
       let classification := fragments.classificationAt base.faces classifications found.val
-      ⟨⟨selected, rfl⟩, ⟨found, rfl⟩, ⟨⟨fragment, classification⟩, rfl⟩⟩) :=
+      ⟨selected, rfl, found, rfl, fragment, classification, rfl⟩) :=
   packaged_endpoint_eq cached index high
 
 namespace Endpoint
 
 variable {cached index} {high : Bool} (located : cached.Endpoint index high)
-
-/-- Read the complete original partition endpoint, including its retained lower/upper role. -/
-abbrev selected : AxisPartition.Endpoint (cached.splits.partitionAt index)
-    (if high then 1 else 0) := located.1.val
-
-/-- Read the whole original first-occurrence result on the unchanged interval list. -/
-abbrev position : {position : Fin (cached.splits.partitionAt index).intervals.length //
-    (cached.splits.partitionAt index).intervals[position.val]'position.isLt = located.selected.interval} :=
-  located.2.1.val
-
-/-- Read the identical old fragment, retaining its actual cell, endpoints and original interval index. -/
-abbrev fragment : PrimitiveFragmentCell axes (parents.covered.parents[index.val]'index.isLt)
-    (cached.splits.partitionAt index)
-    ((cached.splits.partitionAt index).intervals[located.position.val.val]'located.position.val.isLt) :=
-  located.2.2.val.1
-
-/-- Read the identical old regular-face or branch-hole payload for this same fragment. -/
-abbrev classification : LocatedCell base.faces.regulars base.faces.holes located.fragment.cell :=
-  located.2.2.val.2
-
-/-- The selected endpoint is the original finite neighbor operation on the same partition. -/
-theorem selected_eq : located.selected = (cached.splits.partitionAt index).endpoint
-    (if high then 1 else 0) (cached.endpoint_member index high) := located.1.property
-
-/-- The bounded interval reader retains the complete original fragment/classification pair. -/
-theorem payload_eq : (⟨located.fragment, located.classification⟩ :
-    Σ fragment : PrimitiveFragmentCell axes (parents.covered.parents[index.val]'index.isLt)
-      (cached.splits.partitionAt index)
-      ((cached.splits.partitionAt index).intervals[located.position.val.val]'located.position.val.isLt),
-      LocatedCell base.faces.regulars base.faces.holes fragment.cell) =
-    ⟨(cached.locations.fragmentsAt index).fragmentAt located.position.val,
-      (cached.locations.fragmentsAt index).classificationAt base.faces
-        (cached.locations.classificationsAt base.faces cached.classifications index) located.position.val⟩ :=
-  located.2.2.property
-
-/-- The retained metadata position is the whole original first-occurrence reader result. -/
-theorem position_eq : located.position = PreparedAxisPartitions.Interval.position located.selected.interval
-    (cached.splits.partitionAt index).intervals located.selected.member := located.2.1.property
 
 /-- The selected bounded interval is the complete original endpoint interval. -/
 theorem interval_eq :

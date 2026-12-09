@@ -59,31 +59,67 @@ open Purelib.Riemann.Periods
 
 variable {parameter : Rational}
 
+namespace TurnObservation
+
+set_option genInjectivity false in
+/-- Exact provenance equations linking a retained signed-turn observation to its original source and period caches. -/
+structure Laws (source : Source parameter) (turn : Lifted parameter)
+    {originalWord : List RefinementProgram}
+    (comparison : RefinementProgram.OutputSumComparison originalWord source.word)
+    (outputs : VectorData CoherentNamed 4) (period : CoherentNamed × GeometricApproximation)
+    (denominator : Division.Prepared comparison.first)
+    (arc : Endpoint.Prefix source turn.direction) (prefixOutput : CoherentNamed)
+    (raw endpoint : CoherentNamed × GeometricApproximation)
+    (quotient : Division.Prepared.Quotient endpoint.1 comparison.first) (reading : CoherentNamed) : Prop where
+  /-- Original quarter head observations are retained without any output factory replacement. -/
+  outputs_eq : ∀ entry : Quadrant, outputs entry = (source.programs entry).output
+  /-- The actual retained arc head is that same original admitted program's output. -/
+  prefixOutput_eq : prefixOutput = arc.program.output
+  /-- The retained actual raw folds come from the same exhaustive original preceding quarters and arc. -/
+  raw_eq : raw = Endpoint.folds source arc.quadrant arc.program outputs prefixOutput
+  /-- The included-cut source correction reads the same actual endpoint and period folds. -/
+  endpoint_eq : endpoint = Endpoint.ofFolds arc.quadrant arc.time raw period
+  /-- The phase quotient adopts the same supplied actual paid denominator literally. -/
+  preparation_eq : quotient.prepared = denominator
+  /-- The original winding is added as an exact scalar after actual phase normalization. -/
+  reading_eq : reading = CoherentNamed.add quotient.output
+    (CoherentNamed.Coherence.exact (turn.winding : Canonical))
+  /-- The actual period output is the same retained canonical target of the original full-loop comparison. -/
+  period_output_eq : period.1 = comparison.last
+  /-- The actual geometric period fold reads the same original four admitted source occurrences. -/
+  period_geometric_eq : period.2 = RefinementProgram.geometricSum source.word
+
+end TurnObservation
+
+set_option genInjectivity false in
 /-- Existing original phase/source/quotient owners retain the actual signed-turn reading and its construction equations.
 
 The source, original lifted turn, full-period comparison and already paid
 denominator remain indices. Actual arc geometry, head observation,
-ordered folds, quotient and output remain data. No desired source, turn or
+ordered folds, quotient and output remain data, with their literal
+construction equations bundled in `laws`. No desired source, turn or
 normalized-output equality is a condition of this view.
 -/
-abbrev TurnObservation (source : Source parameter) (turn : Lifted parameter)
+structure TurnObservation (source : Source parameter) (turn : Lifted parameter)
     {originalWord : List RefinementProgram}
     (comparison : RefinementProgram.OutputSumComparison originalWord source.word)
     (outputs : VectorData CoherentNamed 4) (period : CoherentNamed × GeometricApproximation)
-    (denominator : Division.Prepared comparison.first) :=
-  (arc : Endpoint.Prefix source turn.direction) ×
-  (prefixOutput : CoherentNamed) ×
-  (raw : CoherentNamed × GeometricApproximation) ×
-  (endpoint : CoherentNamed × GeometricApproximation) ×
-  (quotient : Division.Prepared.Quotient endpoint.1 comparison.first) ×
-  { reading : CoherentNamed //
-    (∀ entry, outputs entry = (source.programs entry).output) ∧
-    prefixOutput = arc.program.output ∧
-    raw = Endpoint.folds source arc.quadrant arc.program outputs prefixOutput ∧
-    endpoint = Endpoint.ofFolds arc.quadrant arc.time raw period ∧
-    quotient.prepared = denominator ∧
-    reading = CoherentNamed.add quotient.output (CoherentNamed.Coherence.exact (turn.winding : Canonical)) ∧
-    period.1 = comparison.last ∧ period.2 = RefinementProgram.geometricSum source.word }
+    (denominator : Division.Prepared comparison.first) where
+  /-- The retained actual canonical arc of the same original signed turn's direction. -/
+  arc : Endpoint.Prefix source turn.direction
+  /-- The same original arc program's retained actual output. -/
+  prefixOutput : CoherentNamed
+  /-- The same actual ordered preceding-quarter and arc folds. -/
+  raw : CoherentNamed × GeometricApproximation
+  /-- The retained actual included-cut endpoint source folds. -/
+  endpoint : CoherentNamed × GeometricApproximation
+  /-- The original quotient consuming the supplied actual paid denominator. -/
+  quotient : Division.Prepared.Quotient endpoint.1 comparison.first
+  /-- The same actual phase quotient plus the original exact signed winding. -/
+  reading : CoherentNamed
+  /-- Exact provenance equations linking the retained observation data to its original source and period caches. -/
+  laws : TurnObservation.Laws source turn comparison outputs period denominator
+    arc prefixOutput raw endpoint quotient reading
 
 namespace TurnObservation
 
@@ -92,42 +128,46 @@ variable {source : Source parameter} {turn : Lifted parameter} {originalWord : L
   {outputs : VectorData CoherentNamed 4} {period : CoherentNamed × GeometricApproximation}
   {denominator : Division.Prepared comparison.first}
 
-/-- Read the retained actual canonical arc of the same original signed turn's direction. -/
-@[expose] def arc (actual : TurnObservation source turn comparison outputs period denominator) := actual.1
-
-/-- Read the same original arc program's retained actual output. -/
-@[expose] def prefixOutput (actual : TurnObservation source turn comparison outputs period denominator) := actual.2.1
-
-/-- Read the same actual ordered preceding-quarter and arc folds. -/
-@[expose] def raw (actual : TurnObservation source turn comparison outputs period denominator) := actual.2.2.1
-
-/-- Read the retained actual included-cut endpoint source folds. -/
-@[expose] def endpoint (actual : TurnObservation source turn comparison outputs period denominator) := actual.2.2.2.1
-
-/-- Read the original quotient consuming the supplied actual paid denominator. -/
-@[expose] def quotient (actual : TurnObservation source turn comparison outputs period denominator) := actual.2.2.2.2.1
-
-/-- Read the same actual phase quotient plus the original exact signed winding. -/
-@[expose] def reading (actual : TurnObservation source turn comparison outputs period denominator) :=
-  actual.2.2.2.2.2.val
-
 /-- Original quarter head observations are retained without any output factory replacement. -/
-theorem outputs_eq (actual : TurnObservation source turn comparison outputs period denominator) (entry : Quadrant) :
-    outputs entry = (source.programs entry).output := actual.2.2.2.2.2.property.1 entry
+theorem outputs_eq (actual : TurnObservation source turn comparison outputs period denominator)
+    (entry : Quadrant) : outputs entry = (source.programs entry).output :=
+  actual.laws.outputs_eq entry
 
 /-- The actual retained arc head is that same original admitted program's output. -/
 theorem prefixOutput_eq (actual : TurnObservation source turn comparison outputs period denominator) :
-    actual.prefixOutput = actual.arc.program.output := actual.2.2.2.2.2.property.2.1
+    actual.prefixOutput = actual.arc.program.output :=
+  actual.laws.prefixOutput_eq
 
 /-- The retained actual raw folds come from the same exhaustive original preceding quarters and arc. -/
 theorem raw_eq (actual : TurnObservation source turn comparison outputs period denominator) :
     actual.raw = Endpoint.folds source actual.arc.quadrant actual.arc.program outputs actual.prefixOutput :=
-  actual.2.2.2.2.2.property.2.2.1
+  actual.laws.raw_eq
 
 /-- The included-cut source correction reads the same actual endpoint and period folds. -/
 theorem endpoint_eq (actual : TurnObservation source turn comparison outputs period denominator) :
     actual.endpoint = Endpoint.ofFolds actual.arc.quadrant actual.arc.time actual.raw period :=
-  actual.2.2.2.2.2.property.2.2.2.1
+  actual.laws.endpoint_eq
+
+/-- The phase quotient adopts the same supplied actual paid denominator literally. -/
+theorem preparation_eq (actual : TurnObservation source turn comparison outputs period denominator) :
+    actual.quotient.prepared = denominator :=
+  actual.laws.preparation_eq
+
+/-- The original winding is added as an exact scalar after actual phase normalization. -/
+theorem reading_eq (actual : TurnObservation source turn comparison outputs period denominator) :
+    actual.reading = CoherentNamed.add actual.quotient.output
+      (CoherentNamed.Coherence.exact (turn.winding : Canonical)) :=
+  actual.laws.reading_eq
+
+/-- The actual period output is the same retained canonical target of the original full-loop comparison. -/
+theorem period_output_eq (actual : TurnObservation source turn comparison outputs period denominator) :
+    period.1 = comparison.last :=
+  actual.laws.period_output_eq
+
+/-- The actual geometric period fold reads the same original four admitted source occurrences. -/
+theorem period_geometric_eq (actual : TurnObservation source turn comparison outputs period denominator) :
+    period.2 = RefinementProgram.geometricSum source.word :=
+  actual.laws.period_geometric_eq
 
 /-- The same actual selected phase observation retains its raw endpoint pair literally.
 
@@ -139,23 +179,6 @@ fold or quotient again.
 theorem endpoint_eq_raw (actual : TurnObservation source turn comparison outputs period denominator) :
     actual.endpoint = actual.raw :=
   actual.endpoint_eq.trans (Endpoint.ofFolds_prefix source turn.direction actual.arc actual.raw period)
-
-/-- The phase quotient adopts the same supplied actual paid denominator literally. -/
-theorem preparation_eq (actual : TurnObservation source turn comparison outputs period denominator) :
-    actual.quotient.prepared = denominator := actual.2.2.2.2.2.property.2.2.2.2.1
-
-/-- The original winding is added as an exact scalar after actual phase normalization. -/
-theorem reading_eq (actual : TurnObservation source turn comparison outputs period denominator) :
-    actual.reading = CoherentNamed.add actual.quotient.output
-      (CoherentNamed.Coherence.exact (turn.winding : Canonical)) := actual.2.2.2.2.2.property.2.2.2.2.2.1
-
-/-- The actual period output is the same retained canonical target of the original full-loop comparison. -/
-theorem period_output_eq (actual : TurnObservation source turn comparison outputs period denominator) :
-    period.1 = comparison.last := actual.2.2.2.2.2.property.2.2.2.2.2.2.1
-
-/-- The actual geometric period fold reads the same original four admitted source occurrences. -/
-theorem period_geometric_eq (actual : TurnObservation source turn comparison outputs period denominator) :
-    period.2 = RefinementProgram.geometricSum source.word := actual.2.2.2.2.2.property.2.2.2.2.2.2.2
 
 /-- The actual original prefix head and original quarter heads identify the same exhaustive raw output fold. -/
 theorem raw_output_eq (actual : TurnObservation source turn comparison outputs period denominator) :
@@ -248,8 +271,8 @@ def observeTurnOfPrefix (source : Source parameter) (turn : Lifted parameter)
   let endpoint := Endpoint.ofFolds arc.quadrant arc.time raw period
   let quotient := Division.Prepared.Quotient.quotient endpoint.1 denominator
   let reading := CoherentNamed.add quotient.output (CoherentNamed.Coherence.exact (turn.winding : Canonical))
-  ⟨arc, prefixOutput, raw, endpoint, quotient,
-    ⟨reading, outputs_original, prefix_original, rfl, rfl, rfl, rfl, period_output, period_geometric⟩⟩
+  ⟨arc, prefixOutput, raw, endpoint, quotient, reading,
+    ⟨outputs_original, prefix_original, rfl, rfl, rfl, rfl, period_output, period_geometric⟩⟩
 
 /-- Projection proof for the same supplied phase-prefix, head observation and paid denominator. -/
 private theorem observeTurnOfPrefix_readback_proof (source : Source parameter) (turn : Lifted parameter)
@@ -326,8 +349,8 @@ program, fold, quotient or observation factory.
     (period_output : period.1 = comparison.last)
     (period_geometric : period.2 = RefinementProgram.geometricSum source.word) :
     TurnObservation source turn comparison outputs period denominator :=
-  ⟨arc, prefixOutput, raw, endpoint, quotient,
-    ⟨reading, outputs_original, prefix_original, raw_original, endpoint_original,
+  ⟨arc, prefixOutput, raw, endpoint, quotient, reading,
+    ⟨outputs_original, prefix_original, raw_original, endpoint_original,
       preparation_original, reading_original, period_output, period_geometric⟩⟩
 
 /-- The individual cache adopter retains every supplied owner and the indexed quotient's complete original data.

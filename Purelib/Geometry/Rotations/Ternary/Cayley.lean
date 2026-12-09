@@ -959,37 +959,104 @@ theorem TernaryForm.capRotation_injective [DecidableEq K]
 /-! ## A cached canonical axis and spread witness for every rotation -/
 
 set_option genInjectivity false in
+/-- Preimage, axis, perpendicularity and geometric spread laws for a rotation axis-spread witness. -/
+structure TernaryForm.RotationAxisSpreadWitnessLaws (form : TernaryForm K)
+    (rotation : form.SpecialOrthogonal) (factorization : TwoHalfTurnFactorization form rotation)
+    (representative : form.NonNullEvenClifford) (axis perpendicular : Coordinates3.Vector K) : Prop where
+  /-- The representative is exactly the preimage computed from the cached factorization. -/
+  representative_eq : representative = (TwoHalfTurnFactorization.cliffordPreimage factorization)
+  /-- The cached Clifford representative acts as the original rotation. -/
+  represents : (NonNullEvenClifford.actionRotation representative) = rotation
+  /-- The axis is the vector coordinate of the cached Clifford representative. -/
+  axis_eq : axis = representative.toEvenClifford.vector
+  /-- The retained test direction has nonzero form quadrance. -/
+  perpendicularNonNull : form.quadrance perpendicular ≠ 0
+  /-- The retained test direction is perpendicular to the cached axis. -/
+  perpendicularToAxis : form.Perpendicular perpendicular axis
+  /-- The rotation half spread equals the determinant-weighted cached axis quadrance divided by the representative norm.
+  -/
+  halfSpread_eq :
+    (TernaryForm.rotationHalfSpread form) rotation =
+      form.determinant * form.quadrance axis /
+        (EvenClifford.norm representative.toEvenClifford)
+  /-- The retained perpendicular test direction realizes the rotation spread. -/
+  spread_eq :
+    (TernaryForm.rotationSpreadAt form) rotation perpendicular perpendicularNonNull =
+      (TernaryForm.rotationSpread form) rotation
+
+set_option genInjectivity false in
 /-- Cached representative, chart, factorization, axis, and geometric spread data for an arbitrary displayed form
 rotation. The first half-turn axis from the constructive factorization is automatically a non-null perpendicular test
 direction for the product representative's vector coordinate. -/
 structure TernaryForm.RotationAxisSpreadWitness (form : TernaryForm K)
     (rotation : form.SpecialOrthogonal) where
-  /-- The cached two-half-turn factorization of the input rotation. -/ factorization :
-    TwoHalfTurnFactorization form rotation
-  /-- The cached non-null Clifford representative. -/ representative : form.NonNullEvenClifford
-  /-- The representative is exactly the preimage computed from the cached factorization. -/ representative_eq :
-    representative = (TwoHalfTurnFactorization.cliffordPreimage factorization)
-  /-- The cached Clifford representative acts as the original rotation. -/ represents :
-    (NonNullEvenClifford.actionRotation representative) = rotation
-  /-- The retained axis vector. -/ axis : Coordinates3.Vector K
-  /-- The axis is the vector coordinate of the cached Clifford representative. -/ axis_eq : axis =
-    representative.toEvenClifford.vector
-  /-- The retained direction used to measure the geometric spread. -/ perpendicular : Coordinates3.Vector K
-  /-- The retained test direction has nonzero form quadrance. -/ perpendicularNonNull : form.quadrance perpendicular ≠ 0
-  /-- The retained test direction is perpendicular to the cached axis. -/ perpendicularToAxis : form.Perpendicular
-    perpendicular axis
-  /-- The retained affine normalization or half-turn boundary classification. -/ chart :
-    TernaryForm.CliffordChart form representative
-  /-- The rotation half spread equals the determinant-weighted cached axis quadrance divided by the representative norm.
-  -/ halfSpread_eq :
-    (TernaryForm.rotationHalfSpread form) rotation =
-      form.determinant * form.quadrance axis /
-        (EvenClifford.norm representative.toEvenClifford)
-  /-- The retained perpendicular test direction realizes the rotation spread. -/ spread_eq :
-    (TernaryForm.rotationSpreadAt form) rotation perpendicular perpendicularNonNull =
-      (TernaryForm.rotationSpread form) rotation
+  /-- The cached two-half-turn factorization of the input rotation. -/
+  factorization : TwoHalfTurnFactorization form rotation
+  /-- The cached non-null Clifford representative. -/
+  representative : form.NonNullEvenClifford
+  /-- The retained axis vector. -/
+  axis : Coordinates3.Vector K
+  /-- The retained direction used to measure the geometric spread. -/
+  perpendicular : Coordinates3.Vector K
+  /-- The retained affine normalization or half-turn boundary classification. -/
+  chart : TernaryForm.CliffordChart form representative
+  /-- Preimage, axis, perpendicularity and geometric spread laws. -/
+  laws : TernaryForm.RotationAxisSpreadWitnessLaws form rotation factorization representative axis perpendicular
 
 constructive_injectivity TernaryForm.RotationAxisSpreadWitness
+
+/-- The representative is exactly the preimage computed from the cached factorization. -/
+theorem TernaryForm.RotationAxisSpreadWitness.representative_eq
+    {form : TernaryForm K} {rotation : form.SpecialOrthogonal}
+    (witness : TernaryForm.RotationAxisSpreadWitness form rotation) :
+    witness.representative = TwoHalfTurnFactorization.cliffordPreimage witness.factorization :=
+  witness.laws.representative_eq
+
+/-- The cached Clifford representative acts as the original rotation. -/
+theorem TernaryForm.RotationAxisSpreadWitness.represents
+    {form : TernaryForm K} {rotation : form.SpecialOrthogonal}
+    (witness : TernaryForm.RotationAxisSpreadWitness form rotation) :
+    NonNullEvenClifford.actionRotation witness.representative = rotation :=
+  witness.laws.represents
+
+/-- The axis is the vector coordinate of the cached Clifford representative. -/
+theorem TernaryForm.RotationAxisSpreadWitness.axis_eq
+    {form : TernaryForm K} {rotation : form.SpecialOrthogonal}
+    (witness : TernaryForm.RotationAxisSpreadWitness form rotation) :
+    witness.axis = witness.representative.toEvenClifford.vector :=
+  witness.laws.axis_eq
+
+/-- The retained test direction has nonzero form quadrance. -/
+theorem TernaryForm.RotationAxisSpreadWitness.perpendicularNonNull
+    {form : TernaryForm K} {rotation : form.SpecialOrthogonal}
+    (witness : TernaryForm.RotationAxisSpreadWitness form rotation) :
+    form.quadrance witness.perpendicular ≠ 0 :=
+  witness.laws.perpendicularNonNull
+
+/-- The retained test direction is perpendicular to the cached axis. -/
+theorem TernaryForm.RotationAxisSpreadWitness.perpendicularToAxis
+    {form : TernaryForm K} {rotation : form.SpecialOrthogonal}
+    (witness : TernaryForm.RotationAxisSpreadWitness form rotation) :
+    form.Perpendicular witness.perpendicular witness.axis :=
+  witness.laws.perpendicularToAxis
+
+/-- The rotation half spread equals the determinant-weighted cached axis quadrance divided by the representative norm.
+-/
+theorem TernaryForm.RotationAxisSpreadWitness.halfSpread_eq
+    {form : TernaryForm K} {rotation : form.SpecialOrthogonal}
+    (witness : TernaryForm.RotationAxisSpreadWitness form rotation) :
+    TernaryForm.rotationHalfSpread form rotation =
+      form.determinant * form.quadrance witness.axis /
+        EvenClifford.norm witness.representative.toEvenClifford :=
+  witness.laws.halfSpread_eq
+
+/-- The retained perpendicular test direction realizes the rotation spread. -/
+theorem TernaryForm.RotationAxisSpreadWitness.spread_eq
+    {form : TernaryForm K} {rotation : form.SpecialOrthogonal}
+    (witness : TernaryForm.RotationAxisSpreadWitness form rotation) :
+    TernaryForm.rotationSpreadAt form rotation witness.perpendicular witness.perpendicularNonNull =
+      TernaryForm.rotationSpread form rotation :=
+  witness.laws.spread_eq
 
 /-- The cached two-half-turn data are simultaneously the paper's two-reflection factorization: negating both reflection
 matrices leaves their product unchanged. -/
@@ -1039,16 +1106,18 @@ def TernaryForm.rotationAxisSpreadWitness [DecidableEq K]
   exact
     { factorization := factorization
       representative := representative
-      representative_eq := rfl
-      represents := represents
       axis := representative.toEvenClifford.vector
-      axis_eq := rfl
       perpendicular := factorization.firstAxis
-      perpendicularNonNull := factorization.firstNonNull
-      perpendicularToAxis := perpendicularToAxis
       chart := (TernaryForm.cliffordChart form) representative
-      halfSpread_eq := halfSpreadFormula
-      spread_eq := spreadFormula }
+      laws := by
+        exact
+          { representative_eq := rfl
+            represents := represents
+            axis_eq := rfl
+            perpendicularNonNull := factorization.firstNonNull
+            perpendicularToAxis := perpendicularToAxis
+            halfSpread_eq := halfSpreadFormula
+            spread_eq := spreadFormula } }
 
 /-- Uniform geometric-spread theorem for any other non-null direction perpendicular to the cached canonical axis. -/
 theorem TernaryForm.RotationAxisSpreadWitness.spread_independent

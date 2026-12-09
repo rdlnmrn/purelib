@@ -1,8 +1,8 @@
 module
 
 -- The exposed membership-preserving loop retains these original proof owners.
-public import Purelib.Data.List.Membership
-public import Purelib.Data.List.Append
+import Purelib.Data.List.Membership
+import Purelib.Data.List.Append
 public import Init.Data.List.Control
 
 /-!

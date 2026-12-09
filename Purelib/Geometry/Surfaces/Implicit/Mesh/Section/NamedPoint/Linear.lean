@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.NamedPoint.Projection
-public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift.Continuity
+import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift.Continuity
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift.Stability
 import Purelib.Algebra.FiniteSum.Fin.Rational
 import Purelib.Data.Rat.Geometric.QuarterRadius

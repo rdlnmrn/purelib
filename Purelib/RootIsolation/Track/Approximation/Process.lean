@@ -8,7 +8,6 @@ import Purelib.RootIsolation.State.WindingOne.Basic
 public import Purelib.RootIsolation.Track.Basic
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -51,31 +50,33 @@ def toProcess {p :
   ball state := Enclosure.Ball.ofBox state.box
   Possible state value := state.box.Contains value
   witness state := ⟨state.box.anchor, state.box.contains_anchor⟩
-  possible_inside := by
-    intro state value inside
-    exact Enclosure.Ball.contains_ofBox inside
   refine state target positive :=
     track.refine state
       (AccuracyRadius.accuracyRadius target)
       (AccuracyRadius.accuracyRadius_pos positive)
-  refine_persists := by
-    intro state target positive value inside
-    exact (track.nested state
-      (AccuracyRadius.accuracyRadius target)
-      (AccuracyRadius.accuracyRadius_pos positive)).contains
-        inside
-  accurate := by
-    intro state target positive
-    exact (track.accurate state
-      (AccuracyRadius.accuracyRadius target)
-      (AccuracyRadius.accuracyRadius_pos positive)).trans_lt
-        (AccuracyRadius.accuracyRadius_sq_lt positive)
   centerBound := ambient.normSqBound
-  centerBound_nonneg := ambient.normSqBound_nonneg
-  center_bounded := by
-    intro state
-    exact ambient.normSq_le_normSqBound
-      (state.refinesAmbient.contains state.box.contains_anchor)
+  laws := by
+    exact
+      { possible_inside := by
+          intro state value inside
+          exact Enclosure.Ball.contains_ofBox inside
+        refine_persists := by
+          intro state target positive value inside
+          exact (track.nested state
+            (AccuracyRadius.accuracyRadius target)
+            (AccuracyRadius.accuracyRadius_pos positive)).contains
+              inside
+        accurate := by
+          intro state target positive
+          exact (track.accurate state
+            (AccuracyRadius.accuracyRadius target)
+            (AccuracyRadius.accuracyRadius_pos positive)).trans_lt
+              (AccuracyRadius.accuracyRadius_sq_lt positive)
+        centerBound_nonneg := ambient.normSqBound_nonneg
+        center_bounded := by
+          intro state
+          exact ambient.normSq_le_normSqBound
+            (state.refinesAmbient.contains state.box.contains_anchor) }
 
 /-- The process enclosure of a retained state is exactly the ball obtained from its original box. -/
 @[simp] theorem toProcess_ball

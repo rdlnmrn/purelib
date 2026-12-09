@@ -54,6 +54,28 @@ public abbrev InverseCover (samples : AtlasVertices original vertexDepth) :=
       original.mesh.orders (fun vertex => chartPoint axis (samples.val vertex)) projectiveSquare
 
 set_option genInjectivity false in
+/-- Exact readback and depth coverage laws for `AdaptiveTransport`. -/
+public structure AdaptiveTransportLaws (source : ProjectionAttempts original cornerDepth)
+    (samples : AtlasVertices original vertexDepth) (covers : InverseCover samples)
+    (root : DependentVector fun i : Fin source.rows.length => OverlapEntry (source.rows.get i).fan projectiveSquare)
+    (projected omitted counted : Rational) : Prop where
+  /-- The retained root entries are the actual original row clips. -/
+  root_eq : ∀ i, root.get i = (source.rows.get i).clipRoot projectiveSquare
+  /-- The cached projected total reads the retained exact clips. -/
+  projected_eq : projected = AtlasClipping.rootFullTurnValue root.get
+  /-- The omitted total folds the same original charted row clips and actual absent cover leaves. -/
+  omitted_eq : omitted =
+    (sumFin fun i : Fin source.rows.length =>
+      (source.rows.get i).coverClipTerm samples (covers.get (source.rows.get i).axis) false) /
+        quarter.fullTurnDenominator
+  /-- The inverse total uses the original signed leaf counts on each retained chart. -/
+  counted_eq : counted = sumFin (fun axis => (covers.get axis).countSource quarter)
+  /-- The curvature sample depth covers the original spatial grid. -/
+  early : spatialDepth + spatialDepth ≤ extraDepth
+  /-- The original projected corner depth covers the same spatial grid. -/
+  late : spatialDepth + spatialDepth ≤ cornerDepth
+
+set_option genInjectivity false in
 /-- The original clipped source and exact signed inverse counts on the retained mixed-depth cover.
 
 The source keeps the same ordered charted rows and caches their original
@@ -66,31 +88,51 @@ public structure AdaptiveTransport (source : ProjectionAttempts original cornerD
   covers : InverseCover samples
   /-- The same original row root clips as used by the fixed-depth transport. -/
   root : DependentVector fun i : Fin source.rows.length => OverlapEntry (source.rows.get i).fan projectiveSquare
-  /-- The retained root entries are the actual original row clips. -/
-  root_eq : ∀ i, root.get i = (source.rows.get i).clipRoot projectiveSquare
   /-- The cached normalized signed total of those root clips. -/
   projected : Rational
-  /-- The cached projected total reads the retained exact clips. -/
-  projected_eq : projected = AtlasClipping.rootFullTurnValue root.get
   /-- The signed actual source contribution on omitted inverse rectangles. -/
   omitted : Rational
-  /-- The omitted total folds the same original charted row clips and actual absent cover leaves. -/
-  omitted_eq : omitted =
-    (sumFin fun i : Fin source.rows.length =>
-      (source.rows.get i).coverClipTerm samples (covers.get (source.rows.get i).axis) false) /
-        quarter.fullTurnDenominator
   /-- The exact signed original inverse counts times the accepted rectangles' retained weights. -/
   counted : Rational
-  /-- The inverse total uses the original signed leaf counts on each retained chart. -/
-  counted_eq : counted = sumFin (fun axis => (covers.get axis).countSource quarter)
-  /-- The curvature sample depth covers the original spatial grid. -/
-  early : spatialDepth + spatialDepth ≤ extraDepth
-  /-- The original projected corner depth covers the same spatial grid. -/
-  late : spatialDepth + spatialDepth ≤ cornerDepth
+  /-- Exact readback and depth coverage laws for the retained caches. -/
+  laws : AdaptiveTransportLaws source samples covers root projected omitted counted
 
 namespace AdaptiveTransport
 
 variable {source : ProjectionAttempts original cornerDepth} {samples : AtlasVertices original vertexDepth}
+
+/-- The retained root entries are the actual original row clips. -/
+public theorem root_eq (saved : AdaptiveTransport source samples) :
+    ∀ i, saved.root.get i = (source.rows.get i).clipRoot projectiveSquare :=
+  saved.laws.root_eq
+
+/-- The cached projected total reads the retained exact clips. -/
+public theorem projected_eq (saved : AdaptiveTransport source samples) :
+    saved.projected = AtlasClipping.rootFullTurnValue saved.root.get :=
+  saved.laws.projected_eq
+
+/-- The omitted total folds the same original charted row clips and actual absent cover leaves. -/
+public theorem omitted_eq (saved : AdaptiveTransport source samples) :
+    saved.omitted =
+      (sumFin fun i : Fin source.rows.length =>
+        (source.rows.get i).coverClipTerm samples (saved.covers.get (source.rows.get i).axis) false) /
+          quarter.fullTurnDenominator :=
+  saved.laws.omitted_eq
+
+/-- The inverse total uses the original signed leaf counts on each retained chart. -/
+public theorem counted_eq (saved : AdaptiveTransport source samples) :
+    saved.counted = sumFin (fun axis => (saved.covers.get axis).countSource quarter) :=
+  saved.laws.counted_eq
+
+/-- The curvature sample depth covers the original spatial grid. -/
+public theorem early (saved : AdaptiveTransport source samples) :
+    spatialDepth + spatialDepth ≤ extraDepth :=
+  saved.laws.early
+
+/-- The original projected corner depth covers the same spatial grid. -/
+public theorem late (saved : AdaptiveTransport source samples) :
+    spatialDepth + spatialDepth ≤ cornerDepth :=
+  saved.laws.late
 
 /-- Clip the original projected rows and evaluate the same accepted inverse entries once. -/
 public def build (source : ProjectionAttempts original cornerDepth) (samples : AtlasVertices original vertexDepth)
@@ -104,7 +146,8 @@ public def build (source : ProjectionAttempts original cornerDepth) (samples : A
     let row := rows.get i
     row.coverClipTerm samples (covers.get row.axis) false) / quarter.fullTurnDenominator
   let counted := sumFin (fun axis => (covers.get axis).countSource quarter)
-  ⟨covers, root, DependentVector.ofFn_get clips, projected, rfl, omitted, rfl, counted, rfl, early, late⟩
+  ⟨covers, root, projected, omitted, counted,
+    ⟨DependentVector.ofFn_get clips, rfl, rfl, rfl, early, late⟩⟩
 
 /-- The built transport reads the submitted cover on the same original chart. -/
 public theorem build_cover (source : ProjectionAttempts original cornerDepth)

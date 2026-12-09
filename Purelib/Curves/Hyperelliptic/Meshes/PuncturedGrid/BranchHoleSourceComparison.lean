@@ -34,7 +34,7 @@ import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
+public import Purelib.Riemann.Meshes.GridLiftedBoundaryLoops
 import Purelib.Riemann.Meshes.GridLiftedMesh
 import Purelib.Riemann.Meshes.PuncturedGridBoundary
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices

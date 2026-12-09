@@ -1,4 +1,5 @@
 module
+import Purelib.Data.Int.Arithmetic
 import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Dense.Rational.Basic
 public import Purelib.Polynomial.Dense.Rational.CauchyIndex.Basic
@@ -34,6 +35,11 @@ def reducedCauchyIndex2
   Dense.Rational.CauchyIndex.Basic.Sturm.cauchyIndex2 (Dense.Rational.Pair.Reduction.reducedNumerator numerator
     denominator)
     (Dense.Rational.Pair.Reduction.reducedDenominator numerator denominator) lower upper
+
+/-- The gcd-reduced doubled Cauchy index on a repeated endpoint is zero. -/
+theorem reducedCauchyIndex2_refl (numerator denominator : CoordinatePolynomial)
+    (endpoint : Fraction.Rational) : reducedCauchyIndex2 numerator denominator endpoint endpoint = 0 :=
+  Purelib.Data.Int.Arithmetic.sub_eq_zero_of_eq rfl
 
 /-- The gcd-reduced doubled Cauchy index splits additively at any displayed intermediate endpoint. -/
 theorem reducedCauchyIndex2_add

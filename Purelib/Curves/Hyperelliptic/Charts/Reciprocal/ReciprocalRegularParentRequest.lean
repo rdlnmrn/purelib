@@ -31,7 +31,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRegularPolynomia
 import Purelib.Data.Vector.Dependent
 public import Purelib.Integration.Path.Dyadic.DyadicSteps
 import Purelib.Integration.Path.PairedIncrementArea
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PrimitiveAreaBounds
@@ -169,35 +168,90 @@ theorem positiveMinimum_le (values : List Coordinate) (value : Coordinate)
       · exact (Basic.min_le_right _ _).trans (ih member)
 
 set_option genInjectivity false in
+/-- Positivity, area-scale, resampling and interval-budget laws for a regular parent request. -/
+structure RegularParentRequestLaws (original : Request regular other parents target minimum)
+    (error : Coordinate) (depth : Nat) (requested : Coordinate)
+    (request : ChartBankRequest original depth requested) (referenceError : Coordinate) : Prop where
+  /-- The numerical chart target is strictly positive. -/
+  positive : 0 < requested
+  /-- The chart target fits the aggregate requested error. -/
+  requested_le : requested ≤ error
+  /-- The complete source-to-chart area scale fits the aggregate error at the actual chart allowance. -/
+  source_area_paid : sourceParentAreaScale original * request.allowance ≤ error
+  /-- The source resampling allowance is strictly positive. -/
+  reference_positive : 0 < referenceError
+  /-- The squared parent-count aggregate of the resampling allowance is below the requested error. -/
+  reference_paid : (original.plans.length : Coordinate)^2 * referenceError < error
+  /-- The actual common source depth pays the retained resampling rate. -/
+  reference_depth_paid : quarterRadius (16 * original.slope^2) (original.depth + depth) < referenceError
+  /-- Every retained parent interval's chart-versus-arc budget fits its nested aggregate share. -/
+  interval_paid : ∀ (p : Fin original.plans.length)
+      (i : Fin (ChartParent original p).common.intervals.length),
+    ReciprocalRegularChartFans.chartArcBudget ((request.plans.get p).plans.get i) <
+      Aggregate.perTerm (Aggregate.perTerm error original.plans.length)
+        (ChartParent original p).common.intervals.length
+
+set_option genInjectivity false in
 /-- The existing parent bank with all regular interval budgets paid. The shared depth and sample index remain those of
 `ChartBankRequest`. -/
 structure RegularParentRequest (original : Request regular other parents target minimum) (error :
   Coordinate) where
-  /-- The selected common geometric refinement depth. -/ depth : Nat
-  /-- The retained numerical chart target. -/ requested : Coordinate
-  /-- The numerical chart target is strictly positive. -/ positive : 0 < requested
-  /-- The chart target fits the aggregate requested error. -/ requested_le : requested ≤ error
-  /-- The actual chart bank at the retained common depth and numerical target. -/ request :
-    ChartBankRequest original depth requested
-  /-- The complete source-to-chart area scale fits the aggregate error at the actual chart allowance. -/
-    source_area_paid : sourceParentAreaScale original * request.allowance ≤ error
-  /-- The independently retained source resampling allowance. -/ referenceError : Coordinate
-  /-- The source resampling allowance is strictly positive. -/ reference_positive : 0 < referenceError
-  /-- The squared parent-count aggregate of the resampling allowance is below the requested error. -/ reference_paid :
-    (original.plans.length : Coordinate)^2 * referenceError < error
-  /-- The actual common source depth pays the retained resampling rate. -/ reference_depth_paid :
-    quarterRadius (16 * original.slope^2) (original.depth + depth) < referenceError
-  /-- Every retained parent interval's chart-versus-arc budget fits its nested aggregate share. -/ interval_paid : ∀ (p
-    : Fin original.plans.length)
-      (i : Fin (ChartParent original p).common.intervals.length),
-    ReciprocalRegularChartFans.chartArcBudget
-      ((request.plans.get p).plans.get i) <
-      Aggregate.perTerm (Aggregate.perTerm error original.plans.length)
-        (ChartParent original p).common.intervals.length
+  /-- The selected common geometric refinement depth. -/
+  depth : Nat
+  /-- The retained numerical chart target. -/
+  requested : Coordinate
+  /-- The actual chart bank at the retained common depth and numerical target. -/
+  request : ChartBankRequest original depth requested
+  /-- The independently retained source resampling allowance. -/
+  referenceError : Coordinate
+  /-- Positivity, area-scale, resampling and interval-budget laws for the regular parent request. -/
+  laws : RegularParentRequestLaws original error depth requested request referenceError
 
 constructive_injectivity RegularParentRequest
 
 namespace RegularParentRequest
+
+/-- The numerical chart target is strictly positive. -/
+theorem positive {original : Request regular other parents target minimum} {error : Coordinate}
+    (planned : RegularParentRequest original error) : 0 < planned.requested :=
+  planned.laws.positive
+
+/-- The chart target fits the aggregate requested error. -/
+theorem requested_le {original : Request regular other parents target minimum} {error : Coordinate}
+    (planned : RegularParentRequest original error) : planned.requested ≤ error :=
+  planned.laws.requested_le
+
+/-- The complete source-to-chart area scale fits the aggregate error at the actual chart allowance. -/
+theorem source_area_paid {original : Request regular other parents target minimum} {error : Coordinate}
+    (planned : RegularParentRequest original error) :
+    sourceParentAreaScale original * planned.request.allowance ≤ error :=
+  planned.laws.source_area_paid
+
+/-- The source resampling allowance is strictly positive. -/
+theorem reference_positive {original : Request regular other parents target minimum} {error : Coordinate}
+    (planned : RegularParentRequest original error) : 0 < planned.referenceError :=
+  planned.laws.reference_positive
+
+/-- The squared parent-count aggregate of the resampling allowance is below the requested error. -/
+theorem reference_paid {original : Request regular other parents target minimum} {error : Coordinate}
+    (planned : RegularParentRequest original error) :
+    (original.plans.length : Coordinate)^2 * planned.referenceError < error :=
+  planned.laws.reference_paid
+
+/-- The actual common source depth pays the retained resampling rate. -/
+theorem reference_depth_paid {original : Request regular other parents target minimum} {error : Coordinate}
+    (planned : RegularParentRequest original error) :
+    quarterRadius (16 * original.slope^2) (original.depth + planned.depth) < planned.referenceError :=
+  planned.laws.reference_depth_paid
+
+/-- Every retained parent interval's chart-versus-arc budget fits its nested aggregate share. -/
+theorem interval_paid {original : Request regular other parents target minimum} {error : Coordinate}
+    (planned : RegularParentRequest original error) :
+    ∀ (p : Fin original.plans.length) (i : Fin (ChartParent original p).common.intervals.length),
+      ReciprocalRegularChartFans.chartArcBudget ((planned.request.plans.get p).plans.get i) <
+        Aggregate.perTerm (Aggregate.perTerm error original.plans.length)
+          (ChartParent original p).common.intervals.length :=
+  planned.laws.interval_paid
 
 /-- The nested parent-and-interval share of the aggregate error. -/
 @[expose] def intervalShare (original : Request regular other parents target minimum) (error :
@@ -287,8 +341,9 @@ are paid explicitly. -/
       (sourceParentAreaScale_nonnegative original)).trans
         (Weighted.mul_allowance_le positive.le
           (sourceParentAreaScale_nonnegative original))
-  refine ⟨depth, requested, requestedPositive, Basic.min_le_left _ _, request, areaPaid,
-    referenceError, referencePositive, referencePaid, referenceDepthPaid, ?_⟩
+  refine ⟨depth, requested, request, referenceError,
+    ⟨requestedPositive, Basic.min_le_left _ _, areaPaid,
+      referencePositive, referencePaid, referenceDepthPaid, ?_⟩⟩
   intro p i
   let parentRequest := request.plans.get p
   let plan := parentRequest.plans.get i

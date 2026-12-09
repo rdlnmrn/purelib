@@ -1,4 +1,5 @@
 module
+public import Purelib.LinearAlgebra.Coordinates2.Matrix
 import Purelib.Data.Gaussian.Basic
 import Purelib.Calculus.Jet.Multivariable.First.Basic
 import Purelib.Data.List.Gaussian.Arithmetic
@@ -92,3 +93,28 @@ end MultivariableFirstJet
 end Purelib.Calculus.Jet.Multivariable.First.Basic
 
 end
+
+public section
+
+namespace Purelib.Calculus.Jet.Multivariable.First.Basic.MultivariableFirstJet
+
+open Purelib.Data
+open Purelib.LinearAlgebra.Coordinates2 renaming Matrix -> Matrix2
+
+/-- Read the real two-by-two coefficient matrix of the first two original coordinate directions.
+
+Both columns consume the supplied jet value through its original finite
+directional operation. This reads coefficients only and makes no rank or
+differentiability assertion about an arbitrary displayed jet.
+-/
+@[expose] def jacobian (jet : MultivariableFirstJet) : Matrix2 Rat.Fraction.Rational :=
+  let first := jet.directional [1, 0]
+  let second := jet.directional [0, 1]
+  ⟨first.re, second.re, first.im, second.im⟩
+
+/-- The actual coefficient matrix determinant retains the two original directional readings. -/
+theorem jacobian_determinant (jet : MultivariableFirstJet) :
+    jet.jacobian.determinant = (jet.directional [1, 0]).re * (jet.directional [0, 1]).im -
+      (jet.directional [0, 1]).re * (jet.directional [1, 0]).im := by rfl
+
+end Purelib.Calculus.Jet.Multivariable.First.Basic.MultivariableFirstJet

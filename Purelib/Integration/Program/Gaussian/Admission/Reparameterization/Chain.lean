@@ -3,7 +3,7 @@ import Purelib.Approximation.Gaussian.Coherent.Additive.Sum.Observation
 
 public import Purelib.Integration.Program.Gaussian.Admission.Reparameterization
 public import Purelib.Integration.Program.Gaussian.Combination
-public import Purelib.Integration.Partition.Interval
+public import Purelib.Data.Rat.Interval.Partition
 import Purelib.Data.List.Map
 import Purelib.Integration.Program.Comparison
 import Purelib.Approximation.Gaussian.Geometric.Coherent.Comparison
@@ -181,8 +181,9 @@ def chain_reparameterization_output_equivalent_ofObservations {Item : Type} {sou
     (word : List RefinementProgram) (word_eq : word = items.map programs)
     (heads : Item → CoherentNamed) (heads_eq : ∀ item, heads item = (programs item).output)
     (first last : CoherentNamed) (first_eq : first = source.output) (last_eq : last = outputSum word)
-    (before after : Geometric.GeometricApproximation) (before_eq : before = source.geometric)
-    (after_eq : after = geometricSum word) : Equivalence.NamedEquivalent first.name last.name :=
+    (before after : Geometric.GeometricApproximation) (before_eq : before = source.geometric) :
+    (after_eq : after = geometricSum word) → Equivalence.NamedEquivalent first.name last.name :=
+  fun after_eq =>
   (Comparison.output_equivalent_geometric_ofObservations source first before first_eq before_eq).trans
     ((Comparison.geometricNamed_equivalent_of_samples_close before after
       (reparameterizationScale source.errorScale programs tangentBound items)
@@ -505,7 +506,7 @@ theorem chain_reparameterization_observed_sample_le_of_error
       8 * (tangentBound item * source.errorScale + (programs item).errorScale))))
     (errorOriginal : totalError = 8 * (items.length : Rational) * Squares.coordinateSum (items.map error))
     (stage : Nat) :
-    Norm.Basic.normSq (whole.geometric.sample stage - fold.2.1.sample stage) ≤
+    Norm.Basic.normSq (whole.geometric.sample stage - fold.geometric.sample stage) ≤
       quarterRadius scale stage + totalError := by
   have sourceSample : whole.geometric.sample stage = (source.model stage).integralSample :=
     congrArg (fun view : GeometricApproximation => view.sample stage) whole.geometric_original
@@ -552,14 +553,14 @@ def chain_reparameterization_comparison_ofObservedFold
     (epsilon : Rational) (positive : 0 < epsilon) (paid : totalError ≤ epsilon / 512)
     (sourceStart leftStart rightStart : Nat) :
     Equivalence.Comparison (Name.Sampling.approximation sourceOutput.name)
-      (Name.Sampling.approximation fold.1.name) leftStart rightStart epsilon :=
+      (Name.Sampling.approximation fold.value.name) leftStart rightStart epsilon :=
   let sourceHead : whole.output = sourceOutput := whole.output_original.trans sourceOutputOriginal.symm
   let sourceCompared : Equivalence.NamedEquivalent sourceOutput.name
       whole.geometric.toApproximation.toNamed :=
     Eq.mp (congrArg (fun head : CoherentNamed => Equivalence.NamedEquivalent head.name
       whole.geometric.toApproximation.toNamed) sourceHead) whole.comparison
-  Program.Comparison.outputs_comparison_of_sample_bound sourceOutput fold.1 whole.geometric fold.2.1
-    sourceCompared fold.2.2.val scale scaleNonnegative totalError
+  Program.Comparison.outputs_comparison_of_sample_bound sourceOutput fold.value whole.geometric fold.geometric
+    sourceCompared fold.relation scale scaleNonnegative totalError
     (chain_reparameterization_observed_sample_le_of_error sourceAdmitted programs items map tangent chain
       tangentBound displacementBound remainderBound second admitted error coefficientError inside
       tangentNonnegative remainderNonnegative tangent_le displacement remainder whole observations fold
@@ -603,8 +604,8 @@ theorem chain_reparameterization_comparison_ofObservedFold_original
       whole.geometric.toApproximation.toNamed :=
     Eq.mp (congrArg (fun head : CoherentNamed => Equivalence.NamedEquivalent head.name
       whole.geometric.toApproximation.toNamed) sourceHead) whole.comparison
-  Program.Comparison.outputs_comparison_of_sample_bound sourceOutput fold.1 whole.geometric fold.2.1
-    sourceCompared fold.2.2.val scale scaleNonnegative totalError
+  Program.Comparison.outputs_comparison_of_sample_bound sourceOutput fold.value whole.geometric fold.geometric
+    sourceCompared fold.relation scale scaleNonnegative totalError
     (chain_reparameterization_observed_sample_le_of_error sourceAdmitted programs items map tangent chain
       tangentBound displacementBound remainderBound second admitted error coefficientError inside
       tangentNonnegative remainderNonnegative tangent_le displacement remainder whole observations fold
@@ -660,20 +661,20 @@ def closed_chain_reparameterization_output_zero_ofObservedFold
     (observations : ∀ item, (programs item).Observation)
     (fold : Sum.ObservedFold (fun item => (observations item).output)
       (fun item => (observations item).geometric) items) :
-    Equivalence.NamedEquivalent fold.1.name (CoherentNamed.Coherence.exact 0).name := by
+    Equivalence.NamedEquivalent fold.value.name (CoherentNamed.Coherence.exact 0).name := by
   let scale := reparameterizationScale source.errorScale programs tangentBound items
   have nonnegative : 0 ≤ scale := reparameterizationScale_nonneg source.errorScale source.errorScale_nonneg
     programs tangentBound tangentNonnegative items
   have paid (stage : Nat) : Norm.Basic.normSq
-      (fold.2.1.sample stage - (GeometricApproximation.exact 0).sample stage) ≤ quarterRadius scale stage := by
+      (fold.geometric.sample stage - (GeometricApproximation.exact 0).sample stage) ≤ quarterRadius scale stage := by
     rewrite [GeometricApproximation.exact_sample, Basic.sub_zero,
       observedFold_geometric programs observations items fold]
     exact closed_chain_reparameterization_sample_le sourceAdmitted programs items map tangent chain
       tangentBound displacementBound remainderBound admitted inside tangentNonnegative remainderNonnegative
       tangent_le displacement remainder stage
-  let compared := Program.Comparison.geometricNamed_equivalent_of_samples_close fold.2.1
+  let compared := Program.Comparison.geometricNamed_equivalent_of_samples_close fold.geometric
     (GeometricApproximation.exact 0) scale nonnegative paid
-  exact fold.2.2.val.trans (compared.trans (geometricExact_equivalent_exact 0))
+  exact fold.relation.trans (compared.trans (geometricExact_equivalent_exact 0))
 
 end ClosedChains
 

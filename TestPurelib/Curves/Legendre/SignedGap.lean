@@ -5,10 +5,10 @@ import Purelib.Topology.Knot.Braid.ThreeStrand.Word
 import Purelib.Data.Gaussian.Basic
 import Purelib.Approximation.Gaussian.Acquisition.Positive.Search
 import Purelib.Approximation.Gaussian.Acquisition.State
-public import Purelib.Approximation.Gaussian.Acquisition.Signed.Gap.Canonical
-public import Purelib.Approximation.Gaussian.Acquisition.Signed.Gap.Requested
+import Purelib.Approximation.Gaussian.Acquisition.Signed.Gap.Canonical
+import Purelib.Approximation.Gaussian.Acquisition.Signed.Gap.Requested
 import Purelib.Approximation.Gaussian.Acquisition.Signed.Gap.PositiveRunner
-public import Purelib.Curves.Legendre.Acquisition.Signed.Gap
+import Purelib.Curves.Legendre.Acquisition.Signed.Gap
 
 import Purelib.Approximation.Gaussian.Acquisition.Signed.Certificate
 import Purelib.Approximation.Gaussian.Acquisition.Signed.Gap.Decision

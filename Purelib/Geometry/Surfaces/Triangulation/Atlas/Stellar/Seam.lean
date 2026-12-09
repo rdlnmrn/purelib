@@ -467,7 +467,7 @@ private def seamLocate (face : Fin rootFaces) (point : Point Rational)
       exact saved.property.2
 
 /-- The new half and radial occurrences reverse local unit time. Untouched occurrences keep their old clock. -/
-private def seamClock (corner : Corner (ofEdge mesh.surface.incidence selected)) (time : Rational) : Rational :=
+private def splitClock (corner : Corner (ofEdge mesh.surface.incidence selected)) (time : Rational) : Rational :=
   let checked := mesh.surface.incidence
   match slotOfCorner checked selected corner with
   | .boundary index => mesh.clock (checked.corner (.boundary (originalBoundary checked selected index))) time
@@ -479,10 +479,10 @@ private def seamClock (corner : Corner (ofEdge mesh.surface.incidence selected))
 /-- An untouched outgoing occurrence uses its original full clock. -/
 private theorem seamClock_old (source : Corner mesh.owner)
     (different : ∀ parent, source ≠ seamCorner mesh selected parent) (time : Rational) :
-    seamClock mesh selected (edgeCorner mesh.surface.incidence selected source) time = mesh.clock source time := by
+    splitClock mesh selected (edgeCorner mesh.surface.incidence selected source) time = mesh.clock source time := by
   let checked := mesh.surface.incidence
   have original := checked.corner_slot source
-  unfold seamClock
+  unfold splitClock
   dsimp only
   rw [slotOfCorner_edgeCorner]
   cases slot : checked.slot source with
@@ -500,16 +500,16 @@ private theorem seamClock_old (source : Corner mesh.owner)
 
 /-- Both radial orientations use the exact opposite normalized time. -/
 private theorem seamClock_radial (parent reversed : Bool) (time : Rational) :
-    seamClock mesh selected (radialCorner mesh.surface.incidence selected parent reversed) time = 1 - time := by
-  unfold seamClock
+    splitClock mesh selected (radialCorner mesh.surface.incidence selected parent reversed) time = 1 - time := by
+  unfold splitClock
   dsimp only
   rw [slotOfCorner_radialCorner]
   cases parent <;> rfl
 
 /-- Both selected midpoint halves use the exact opposite normalized time. -/
 private theorem seamClock_half (half : Fin 2) (reversed : Bool) (time : Rational) :
-    seamClock mesh selected (halfCorner mesh.surface.incidence selected half reversed) time = 1 - time := by
-  unfold seamClock
+    splitClock mesh selected (halfCorner mesh.surface.incidence selected half reversed) time = 1 - time := by
+  unfold splitClock
   dsimp only
   rw [slotOfCorner_half]
   rcases (by decide +kernel : ∀ half : Fin 2, half = 0 ∨ half = 1) half with rfl | rfl <;> rfl
@@ -546,7 +546,7 @@ private theorem reversedTime_bounds (time : Rational) (lower : 0 ≤ time) (uppe
 private theorem seamClock_bounds (first last : Corner (ofEdge mesh.surface.incidence selected))
     (paired : (incidence mesh.surface.incidence selected).mate first = some last)
     (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    0 ≤ seamClock mesh selected first time ∧ seamClock mesh selected first time ≤ 1 := by
+    0 ≤ splitClock mesh selected first time ∧ splitClock mesh selected first time ≤ 1 := by
   rcases seamCorner_cases mesh selected first with ⟨source, different, rfl⟩ | ⟨p, r, rfl⟩ | ⟨h, r, rfl⟩
   · rw [seamClock_old mesh selected source different]
     rw [mate_edgeCorner_of_ne _ _ _ different] at paired
@@ -561,7 +561,7 @@ private theorem seamClock_bounds (first last : Corner (ofEdge mesh.surface.incid
 /-- The inherited and newly normalized clocks exchange their actual paired endpoints. -/
 private theorem seamClock_endpoints (first last : Corner (ofEdge mesh.surface.incidence selected))
     (paired : (incidence mesh.surface.incidence selected).mate first = some last) :
-    seamClock mesh selected first 0 = 1 ∧ seamClock mesh selected first 1 = 0 := by
+    splitClock mesh selected first 0 = 1 ∧ splitClock mesh selected first 1 = 0 := by
   rcases seamCorner_cases mesh selected first with ⟨source, different, rfl⟩ | ⟨p, r, rfl⟩ | ⟨h, r, rfl⟩
   · rw [seamClock_old mesh selected source different, seamClock_old mesh selected source different]
     rw [mate_edgeCorner_of_ne _ _ _ different] at paired
@@ -671,7 +671,7 @@ private theorem seamClock_agrees
     charts.position (mesh.source (parentFace mesh.surface.incidence selected first.face))
       ((seamTriangles mesh selected first.face).edge first.position time) =
     charts.position (mesh.source (parentFace mesh.surface.incidence selected last.face))
-      ((seamTriangles mesh selected last.face).edge last.position (seamClock mesh selected first time)) := by
+      ((seamTriangles mesh selected last.face).edge last.position (splitClock mesh selected first time)) := by
   let checked := mesh.surface.incidence
   rcases seamCorner_cases mesh selected first with ⟨source, different, rfl⟩ | ⟨p, r, rfl⟩ | ⟨h, r, rfl⟩
   · rw [mate_edgeCorner_of_ne _ _ _ different] at paired
@@ -731,13 +731,10 @@ public def splitInteriorMidpoint
   subdivision := .splitInterior mesh.subdivision mesh.surface.incidence selected
   source := fun cell => mesh.source (parentFace mesh.surface.incidence selected cell)
   triangles := seamTriangles mesh selected
-  clock := seamClock mesh selected
-  clock_bounds := seamClock_bounds mesh selected
-  clock_endpoints := seamClock_endpoints mesh selected
-  clock_agrees := seamClock_agrees mesh selected reversal
-  contained := fun cell point inside => mesh.contained _ point (seam_contained mesh selected cell point inside)
-  strict_unique := seam_unique mesh selected
-  locate := seamLocate mesh selected
+  seamClock := ⟨splitClock mesh selected, seamClock_bounds mesh selected,
+    seamClock_endpoints mesh selected, seamClock_agrees mesh selected reversal⟩
+  coverage := ⟨fun cell point inside => mesh.contained _ point (seam_contained mesh selected cell point inside),
+    seam_unique mesh selected, seamLocate mesh selected⟩
 
 variable (reversal : ∀ parent time, 0 ≤ time → time ≤ 1 →
   mesh.clock (mesh.surface.incidence.corner (.interior selected parent)) time = 1 - time)
@@ -818,7 +815,7 @@ public theorem splitInteriorMidpoint_clock_of_mate
     (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
     (mesh.splitInteriorMidpoint selected reversal).clock first time = 1 - time := by
   change (incidence mesh.surface.incidence selected).mate first = some last at paired
-  change seamClock mesh selected first time = 1 - time
+  change splitClock mesh selected first time = 1 - time
   rcases seamCorner_cases mesh selected first with ⟨source, different, rfl⟩ | ⟨p, r, rfl⟩ | ⟨h, r, rfl⟩
   · rw [seamClock_old mesh selected source different]
     rw [mate_edgeCorner_of_ne _ _ _ different] at paired

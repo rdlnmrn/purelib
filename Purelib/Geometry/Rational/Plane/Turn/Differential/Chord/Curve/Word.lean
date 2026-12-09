@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Geometry.Rational.Plane.Turn.Differential.Chord.Curve.Clock
+public import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Canonical.Word.Closed
 public import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Canonical.Word.Period
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.List.Fold

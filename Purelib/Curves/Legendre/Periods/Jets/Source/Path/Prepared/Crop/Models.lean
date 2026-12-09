@@ -2,9 +2,8 @@ module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared.Query.Rooted
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Row.Queries
-public import Purelib.Integration.Polynomial.Gaussian.Cell.Primitive.Restriction
-public import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Uniform.Restriction
-import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
+import Purelib.Integration.Polynomial.Gaussian.Cell.Primitive.Restriction
+import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Uniform.Restriction
 
 /-! # Actual restricted source models on the original affine parent
 

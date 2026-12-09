@@ -1,9 +1,13 @@
 module
+import Purelib.Approximation.Gaussian.Name.Coherent.Power.Square
 
-public import Purelib.Curves.Legendre.Periods.Jets.PicardFuchs
+public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
+public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Derivative.Evaluation
+public import Purelib.Curves.Legendre.Paths
+public import Purelib.Curves.Legendre.Periods.Jets.Specification
 public import Purelib.Curves.Legendre.PicardFuchs.Residual
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Derivative
-public import Purelib.Approximation.Gaussian.Name.Coherent.Power.Linear
+import Purelib.Approximation.Gaussian.Name.Coherent.Power.Linear
 import Purelib.Polynomial.Dense.Gaussian.Evaluation
 import Purelib.Data.Gaussian.Cast
 import Purelib.Tactic.Ring

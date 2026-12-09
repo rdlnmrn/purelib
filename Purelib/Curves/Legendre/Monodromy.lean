@@ -1,18 +1,15 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Data.Fin.Two
+public import Purelib.Curves.Legendre.Monodromy.Matrices
 import Purelib.Topology.Knot.Braid.Word.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Integral.Transpose
-import Purelib.LinearAlgebra.Matrix.Integral.Two
 import Purelib.LinearAlgebra.Matrix.Multiplication
 import Purelib.Topology.Knot.Braid.Artin
-public import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Dual
-import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Generators
+import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Dual
 public import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Homology
 import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Words
 
-public import Purelib.Curves.Legendre.Conventions
 import Purelib.Topology.Surface.CellularHomology
 public import Purelib.Curves.Legendre.Paths
 import Purelib.Data.Fin.Bijection.Basic
@@ -21,19 +18,12 @@ import Purelib.Topology.Knot.Braid.Basic
 import Purelib.Topology.Surface.CellularHomology.GenusOne.Basic
 
 open Purelib
-
 open Purelib.Curves.Legendre
-
 open Purelib.Curves.Legendre.Paths
-
 open Purelib.LinearAlgebra.Matrix
-
 open Purelib.LinearAlgebra.Matrix.Integral
-
 open Purelib.Topology.Knot
-
 open Purelib.Topology.Knot.Braid.ThreeStrand.Integral
-
 open Purelib.Topology.Surface
 
 public section
@@ -60,185 +50,6 @@ abbrev Frame (parameter : Gaussian) :=
 abbrev Path {start finish : Gaussian}
     (left : Frame start) (right : Frame finish) :=
   Paths.Path left right
-/-- The integral two-by-two matrix representation of homology transport. -/
-abbrev IntegralMatrix := Basic.IntegralMatrix
-
-/-- The pure braid consisting of two positive lower adjacent half twists. -/
-@[expose] def zeroBraid : Word 3 :=
-  [Conventions.lowerPositive,
-    Conventions.lowerPositive]
-
-/-- The pure braid consisting of two positive upper adjacent half twists. -/
-@[expose] def oneBraid : Word 3 :=
-  [Conventions.upperPositive,
-    Conventions.upperPositive]
-
-/-- The inverse braid of traversal around zero followed by one. -/
-@[expose] def infinityBraid : Word 3 := (zeroBraid ++
-  oneBraid).inverse
-
-/-- The standard zero loop fixes every finite branch label. -/
-theorem zeroBraid_permutation (label : Fin 3) :
-    Curves.Legendre.Monodromy.zeroBraid.permutation.forward label = label := by
-  change Conventions.lowerPositive.permutation.forward
-      (Conventions.lowerPositive.permutation.forward label) =
-    label
-  exact Conventions.lowerPositive.permutation_involutive
-    label
-
-/-- The standard one loop fixes every finite branch label. -/
-theorem oneBraid_permutation (label : Fin 3) :
-    Curves.Legendre.Monodromy.oneBraid.permutation.forward label = label := by
-  change Conventions.upperPositive.permutation.forward
-      (Conventions.upperPositive.permutation.forward label) =
-    label
-  exact Conventions.upperPositive.permutation_involutive
-    label
-
-/-- The explicit integral homology action of the standard zero loop. -/
-@[expose] def zeroMatrix : IntegralMatrix := Two.matrix₂ 1 (-2) 0 1
-/-- The explicit integral homology action of the standard one loop. -/
-@[expose] def oneMatrix : IntegralMatrix := Two.matrix₂ 1 0 2 1
-/-- The explicit integral homology action of the inverse combined loop. -/
-@[expose] def infinityMatrix : IntegralMatrix := Two.matrix₂ (-3) 2 (-2) 1
-
-/-- Dual matrices acting on columns of periods evaluated on the transported homology basis.
-
-They are transposes of the direct homology actions above. -/
-@[expose] def zeroPeriodMatrix : IntegralMatrix := Transpose.transpose zeroMatrix
-/-- Transpose the standard one-loop homology matrix to act on period columns. -/
-@[expose] def onePeriodMatrix : IntegralMatrix := Transpose.transpose oneMatrix
-/-- Transpose the standard infinity-loop homology matrix to act on period columns. -/
-@[expose] def infinityPeriodMatrix : IntegralMatrix := Transpose.transpose infinityMatrix
-
-/-- The standard zero-loop dual period action has the displayed integral entries. -/
-theorem zeroPeriodMatrix_explicit :
-    zeroPeriodMatrix = Two.matrix₂ 1 0 (-2) 1 := by
-  unfold zeroPeriodMatrix zeroMatrix
-  rw [Transpose.transpose_matrix₂]
-
-/-- The standard one-loop dual period action has the displayed integral entries. -/
-theorem onePeriodMatrix_explicit :
-    onePeriodMatrix = Two.matrix₂ 1 2 0 1 := by
-  unfold onePeriodMatrix oneMatrix
-  rw [Transpose.transpose_matrix₂]
-
-/-- The standard infinity-loop dual period action has the displayed integral entries. -/
-theorem infinityPeriodMatrix_explicit :
-    infinityPeriodMatrix = Two.matrix₂ (-3) (-2) 2 1 := by
-  unfold infinityPeriodMatrix infinityMatrix
-  rw [Transpose.transpose_matrix₂]
-
-/-- Folding the zero-loop braid gives its explicit homology matrix. -/
-theorem zeroBraid_matrix : Words.wordMatrix zeroBraid = zeroMatrix := by
-  change Multiplication.mul (Multiplication.mul Multiplication.identity Generators.lowerPositiveMatrix)
-    Generators.lowerPositiveMatrix =
-    Two.matrix₂ 1 (-2) 0 1
-  rw [Multiplication.identity_mul_int]
-  unfold Generators.lowerPositiveMatrix
-  rw [Two.mul_matrix₂]
-  rfl
-
-/-- Folding the one-loop braid gives its explicit homology matrix. -/
-theorem oneBraid_matrix : Words.wordMatrix oneBraid = oneMatrix := by
-  change Multiplication.mul (Multiplication.mul Multiplication.identity Generators.upperPositiveMatrix)
-    Generators.upperPositiveMatrix =
-    Two.matrix₂ 1 0 2 1
-  rw [Multiplication.identity_mul_int]
-  unfold Generators.upperPositiveMatrix
-  rw [Two.mul_matrix₂]
-  rfl
-
-/-- Folding the inverse combined braid gives the explicit infinity homology matrix. -/
-theorem infinityBraid_matrix : Words.wordMatrix infinityBraid = infinityMatrix := by
-  change
-    Multiplication.mul
-      (Multiplication.mul
-        (Multiplication.mul
-          (Multiplication.mul Multiplication.identity Generators.lowerNegativeMatrix) Generators.lowerNegativeMatrix)
-          Generators.upperNegativeMatrix)
-        Generators.upperNegativeMatrix = Two.matrix₂ (-3) 2 (-2) 1
-  rw [Multiplication.identity_mul_int]
-  unfold Generators.lowerNegativeMatrix Generators.upperNegativeMatrix
-  rw [Two.mul_matrix₂, Two.mul_matrix₂, Two.mul_matrix₂]
-  rfl
-
-/-- The zero-loop braid has the retained dual period matrix. -/
-theorem zeroBraid_periodMatrix :
-    Dual.periodMatrix zeroBraid =
-      zeroPeriodMatrix := by
-  unfold Dual.periodMatrix zeroPeriodMatrix
-  rw [zeroBraid_matrix]
-
-/-- The one-loop braid has the retained dual period matrix. -/
-theorem oneBraid_periodMatrix :
-    Dual.periodMatrix oneBraid =
-      onePeriodMatrix := by
-  unfold Dual.periodMatrix onePeriodMatrix
-  rw [oneBraid_matrix]
-
-/-- The infinity-loop braid has the retained dual period matrix. -/
-theorem infinityBraid_periodMatrix :
-    Dual.periodMatrix infinityBraid =
-      infinityPeriodMatrix := by
-  unfold Dual.periodMatrix infinityPeriodMatrix
-  rw [infinityBraid_matrix]
-
-/-- The infinity homology matrix is a left inverse of the zero-then-one homology action. -/
-theorem explicit_loop_product_left :
-    Multiplication.mul infinityMatrix (Multiplication.mul
-      oneMatrix zeroMatrix) =
-      Multiplication.identity := by
-  unfold infinityMatrix oneMatrix
-    zeroMatrix
-  rw [Two.mul_matrix₂, Two.mul_matrix₂]
-  apply matrix_ext
-  intro row column
-  rcases Data.Fin.Two.finTwo_cases row with rowZero | rowOne <;>
-    rcases Data.Fin.Two.finTwo_cases column with columnZero | columnOne <;>
-    subst row <;> subst column <;> rfl
-
-/-- The infinity homology matrix is a right inverse of the zero-then-one homology action. -/
-theorem explicit_loop_product_right :
-    Multiplication.mul (Multiplication.mul oneMatrix
-      zeroMatrix) infinityMatrix =
-      Multiplication.identity := by
-  unfold infinityMatrix oneMatrix
-    zeroMatrix
-  rw [Two.mul_matrix₂, Two.mul_matrix₂]
-  apply matrix_ext
-  intro row column
-  rcases Data.Fin.Two.finTwo_cases row with rowZero | rowOne <;>
-    rcases Data.Fin.Two.finTwo_cases column with columnZero | columnOne <;>
-    subst row <;> subst column <;> rfl
-
-/-- In the dual period convention, traversal around zero, then one, then infinity composes as `zeroPeriodMatrix *
-onePeriodMatrix * infinityPeriodMatrix`. -/
-theorem explicit_period_product_left :
-    Multiplication.mul (Multiplication.mul zeroPeriodMatrix
-      onePeriodMatrix) infinityPeriodMatrix =
-      Multiplication.identity := by
-  rw [zeroPeriodMatrix_explicit, onePeriodMatrix_explicit,
-    infinityPeriodMatrix_explicit, Two.mul_matrix₂, Two.mul_matrix₂]
-  apply matrix_ext
-  intro row column
-  rcases Data.Fin.Two.finTwo_cases row with rowZero | rowOne <;>
-    rcases Data.Fin.Two.finTwo_cases column with columnZero | columnOne <;>
-    subst row <;> subst column <;> rfl
-
-/-- The infinity dual period matrix is also the left inverse of the combined zero-then-one dual action. -/
-theorem explicit_period_product_right :
-    Multiplication.mul infinityPeriodMatrix (Multiplication.mul
-      zeroPeriodMatrix onePeriodMatrix) =
-      Multiplication.identity := by
-  rw [zeroPeriodMatrix_explicit, onePeriodMatrix_explicit,
-    infinityPeriodMatrix_explicit, Two.mul_matrix₂, Two.mul_matrix₂]
-  apply matrix_ext
-  intro row column
-  rcases Data.Fin.Two.finTwo_cases row with rowZero | rowOne <;>
-    rcases Data.Fin.Two.finTwo_cases column with columnZero | columnOne <;>
-    subst row <;> subst column <;> rfl
-
 set_option genInjectivity false in
 /-- Two certified loops based at the same Legendre chamber, together with finite Artin certificates identifying their
 extracted words as the standard pure loops around zero and one. -/
@@ -370,87 +181,194 @@ theorem productPath_periodMatrix
   unfold Dual.periodMatrix
   rw [loops.productPath_matrix, Transpose.transpose_identity]
 
-/-- The certified zero loop returns every original root owner to itself. -/
-theorem zero_root_transport
-    {parameter : Gaussian}
-    {frame : Frame parameter} (loops : StandardLoops frame) (label :
-      Fin 3) :
-    loops.zeroPath.ownerTransport.forward (frame.labels.forward label) =
-      frame.labels.forward label := by
-  let position := frame.projected.orderToOwner.backward
-    (frame.labels.forward label)
-  have ownerEq : frame.projected.ownerIndex position =
-      frame.labels.forward label :=
+/-- Any pure-braid path matching a label-fixing braid returns every original root owner to itself. -/
+private theorem pure_root_transport {parameter : Gaussian} {frame : Frame parameter}
+    (path : Path frame frame) {reference : Word 3}
+    (sameWord : Artin.Equivalent path.word reference)
+    (fixed : ∀ position : Fin 3, reference.permutation.forward position = position) (label : Fin 3) :
+    path.ownerTransport.forward (frame.labels.forward label) = frame.labels.forward label := by
+  let position := frame.projected.orderToOwner.backward (frame.labels.forward label)
+  have ownerEq : frame.projected.ownerIndex position = frame.labels.forward label :=
     frame.projected.orderToOwner.forward_backward (frame.labels.forward label)
-  have wordFixed : loops.zeroPath.word.permutation.forward position =
-      position :=
-    (loops.zeroWord.permutationSame position).trans
-      (zeroBraid_permutation position)
+  have wordFixed : path.word.permutation.forward position = position :=
+    (sameWord.permutationSame position).trans (fixed position)
   rw [← ownerEq]
-  exact (loops.zeroPath.ownerTransport_agrees position).trans
-    (congrArg frame.projected.ownerIndex wordFixed)
+  exact (path.ownerTransport_agrees position).trans (congrArg frame.projected.ownerIndex wordFixed)
+
+/-- The certified zero loop returns every original root owner to itself. -/
+theorem zero_root_transport {parameter : Gaussian} {frame : Frame parameter}
+    (loops : StandardLoops frame) (label : Fin 3) :
+    loops.zeroPath.ownerTransport.forward (frame.labels.forward label) = frame.labels.forward label :=
+  pure_root_transport loops.zeroPath loops.zeroWord zeroBraid_permutation label
 
 /-- The certified one loop returns every original root owner to itself. -/
-theorem one_root_transport
-    {parameter : Gaussian}
-    {frame : Frame parameter} (loops : StandardLoops frame) (label :
-      Fin 3) :
-    loops.onePath.ownerTransport.forward (frame.labels.forward label) =
-      frame.labels.forward label := by
-  let position := frame.projected.orderToOwner.backward
-    (frame.labels.forward label)
-  have ownerEq : frame.projected.ownerIndex position =
-      frame.labels.forward label :=
-    frame.projected.orderToOwner.forward_backward (frame.labels.forward label)
-  have wordFixed : loops.onePath.word.permutation.forward position =
-      position :=
-    (loops.oneWord.permutationSame position).trans
-      (oneBraid_permutation position)
-  rw [← ownerEq]
-  exact (loops.onePath.ownerTransport_agrees position).trans
-    (congrArg frame.projected.ownerIndex wordFixed)
+theorem one_root_transport {parameter : Gaussian} {frame : Frame parameter}
+    (loops : StandardLoops frame) (label : Fin 3) :
+    loops.onePath.ownerTransport.forward (frame.labels.forward label) = frame.labels.forward label :=
+  pure_root_transport loops.onePath loops.oneWord oneBraid_permutation label
 
-/-- The first finite headline package: root transport, integral symplectic Picard--Lefschetz matrices, reversal, and the
-loop-product relation all come from the same certified paths. -/
-structure Certificate {parameter : Gaussian}
-    {frame : Frame parameter} (loops : StandardLoops frame) : Prop
-      where
-  /-- The retained zero loop fixes each original labelled root owner. -/ zeroRoots : forall label,
-    loops.zeroPath.ownerTransport.forward
-    (frame.labels.forward label) = frame.labels.forward label
-  /-- The retained one loop fixes each original labelled root owner. -/ oneRoots : forall label,
-    loops.onePath.ownerTransport.forward
-    (frame.labels.forward label) = frame.labels.forward label
-  /-- The zero path realizes the displayed zero homology matrix. -/ zeroAction : Words.wordMatrix loops.zeroPath.word =
-    zeroMatrix
-  /-- The one path realizes the displayed one homology matrix. -/ oneAction : Words.wordMatrix loops.onePath.word =
-    oneMatrix
-  /-- The derived infinity path realizes the displayed infinity homology matrix. -/ infinityAction : Words.wordMatrix
-    loops.infinityPath.word = infinityMatrix
-  /-- The concatenated loop product realizes the identity homology matrix. -/ productAction : Words.wordMatrix
-    loops.productPath.word = Multiplication.identity
-  /-- The zero path realizes the displayed zero dual period matrix. -/ zeroPeriodAction : Dual.periodMatrix
-    loops.zeroPath.word = zeroPeriodMatrix
-  /-- The one path realizes the displayed one dual period matrix. -/ onePeriodAction : Dual.periodMatrix
-    loops.onePath.word = onePeriodMatrix
-  /-- The derived infinity path realizes the displayed infinity dual period matrix. -/ infinityPeriodAction :
-    Dual.periodMatrix loops.infinityPath.word = infinityPeriodMatrix
-  /-- The concatenated loop product realizes the identity dual period matrix. -/ productPeriodAction : Dual.periodMatrix
-    loops.productPath.word = Multiplication.identity
-  /-- Transport around zero preserves the integral homology intersection pairing. -/ zeroSymplectic : forall left right,
+set_option genInjectivity false in
+/-- Root-owner transport guarantees for the zero and one loops of `Certificate`. -/
+structure CertificateRoots {parameter : Gaussian}
+    {frame : Frame parameter} (loops : StandardLoops frame) : Prop where
+  /-- The retained zero loop fixes each original labelled root owner. -/
+  zeroRoots : forall label,
+    loops.zeroPath.ownerTransport.forward (frame.labels.forward label) = frame.labels.forward label
+  /-- The retained one loop fixes each original labelled root owner. -/
+  oneRoots : forall label,
+    loops.onePath.ownerTransport.forward (frame.labels.forward label) = frame.labels.forward label
+
+set_option genInjectivity false in
+/-- Integral homology matrix guarantees for the standard loops and product path of `Certificate`. -/
+structure CertificateHomology {parameter : Gaussian}
+    {frame : Frame parameter} (loops : StandardLoops frame) : Prop where
+  /-- The zero path realizes the displayed zero homology matrix. -/
+  zeroAction : Words.wordMatrix loops.zeroPath.word = zeroMatrix
+  /-- The one path realizes the displayed one homology matrix. -/
+  oneAction : Words.wordMatrix loops.onePath.word = oneMatrix
+  /-- The derived infinity path realizes the displayed infinity homology matrix. -/
+  infinityAction : Words.wordMatrix loops.infinityPath.word = infinityMatrix
+  /-- The concatenated loop product realizes the identity homology matrix. -/
+  productAction : Words.wordMatrix loops.productPath.word = Multiplication.identity
+
+set_option genInjectivity false in
+/-- Dual period matrix guarantees for the standard loops and product path of `Certificate`. -/
+structure CertificatePeriods {parameter : Gaussian}
+    {frame : Frame parameter} (loops : StandardLoops frame) : Prop where
+  /-- The zero path realizes the displayed zero dual period matrix. -/
+  zeroPeriodAction : Dual.periodMatrix loops.zeroPath.word = zeroPeriodMatrix
+  /-- The one path realizes the displayed one dual period matrix. -/
+  onePeriodAction : Dual.periodMatrix loops.onePath.word = onePeriodMatrix
+  /-- The derived infinity path realizes the displayed infinity dual period matrix. -/
+  infinityPeriodAction : Dual.periodMatrix loops.infinityPath.word = infinityPeriodMatrix
+  /-- The concatenated loop product realizes the identity dual period matrix. -/
+  productPeriodAction : Dual.periodMatrix loops.productPath.word = Multiplication.identity
+
+set_option genInjectivity false in
+/-- Symplectic intersection-preservation guarantees for the standard loops of `Certificate`. -/
+structure CertificateSymplectic {parameter : Gaussian}
+    {frame : Frame parameter} (loops : StandardLoops frame) : Prop where
+  /-- Transport around zero preserves the integral homology intersection pairing. -/
+  zeroSymplectic : forall left right,
     CellularHomology.intersection
         (Homology.actWord loops.zeroPath.word left) (Homology.actWord loops.zeroPath.word right) =
       CellularHomology.intersection left right
-  /-- Transport around one preserves the integral homology intersection pairing. -/ oneSymplectic : forall left right,
+  /-- Transport around one preserves the integral homology intersection pairing. -/
+  oneSymplectic : forall left right,
     CellularHomology.intersection
         (Homology.actWord loops.onePath.word left) (Homology.actWord loops.onePath.word right) =
       CellularHomology.intersection left right
-  /-- Transport around infinity preserves the integral homology intersection pairing. -/ infinitySymplectic : forall
-    left right,
+  /-- Transport around infinity preserves the integral homology intersection pairing. -/
+  infinitySymplectic : forall left right,
     CellularHomology.intersection
         (Homology.actWord loops.infinityPath.word left)
         (Homology.actWord loops.infinityPath.word right) =
       CellularHomology.intersection left right
+
+/-- The first finite headline package: root transport, integral symplectic Picard--Lefschetz matrices, reversal, and the
+loop-product relation all come from the same certified paths. -/
+structure Certificate {parameter : Gaussian}
+    {frame : Frame parameter} (loops : StandardLoops frame) : Prop where
+  /-- Root-owner transport guarantees for the zero and one loops. -/
+  roots : CertificateRoots loops
+  /-- Integral homology matrix guarantees for the standard loops and product path. -/
+  homology : CertificateHomology loops
+  /-- Dual period matrix guarantees for the standard loops and product path. -/
+  periods : CertificatePeriods loops
+  /-- Symplectic intersection-preservation guarantees for the standard loops. -/
+  symplectic : CertificateSymplectic loops
+
+namespace Certificate
+
+/-- The retained zero loop fixes each original labelled root owner. -/
+theorem zeroRoots {parameter : Gaussian} {frame : Frame parameter} {loops : StandardLoops frame}
+    (certificate : Certificate loops) :
+    forall label, loops.zeroPath.ownerTransport.forward (frame.labels.forward label) = frame.labels.forward label :=
+  certificate.roots.zeroRoots
+
+/-- The retained one loop fixes each original labelled root owner. -/
+theorem oneRoots {parameter : Gaussian} {frame : Frame parameter} {loops : StandardLoops frame}
+    (certificate : Certificate loops) :
+    forall label, loops.onePath.ownerTransport.forward (frame.labels.forward label) = frame.labels.forward label :=
+  certificate.roots.oneRoots
+
+/-- The zero path realizes the displayed zero homology matrix. -/
+theorem zeroAction {parameter : Gaussian} {frame : Frame parameter} {loops : StandardLoops frame}
+    (certificate : Certificate loops) :
+    Words.wordMatrix loops.zeroPath.word = zeroMatrix :=
+  certificate.homology.zeroAction
+
+/-- The one path realizes the displayed one homology matrix. -/
+theorem oneAction {parameter : Gaussian} {frame : Frame parameter} {loops : StandardLoops frame}
+    (certificate : Certificate loops) :
+    Words.wordMatrix loops.onePath.word = oneMatrix :=
+  certificate.homology.oneAction
+
+/-- The derived infinity path realizes the displayed infinity homology matrix. -/
+theorem infinityAction {parameter : Gaussian} {frame : Frame parameter} {loops : StandardLoops frame}
+    (certificate : Certificate loops) :
+    Words.wordMatrix loops.infinityPath.word = infinityMatrix :=
+  certificate.homology.infinityAction
+
+/-- The concatenated loop product realizes the identity homology matrix. -/
+theorem productAction {parameter : Gaussian} {frame : Frame parameter} {loops : StandardLoops frame}
+    (certificate : Certificate loops) :
+    Words.wordMatrix loops.productPath.word = Multiplication.identity :=
+  certificate.homology.productAction
+
+/-- The zero path realizes the displayed zero dual period matrix. -/
+theorem zeroPeriodAction {parameter : Gaussian} {frame : Frame parameter} {loops : StandardLoops frame}
+    (certificate : Certificate loops) :
+    Dual.periodMatrix loops.zeroPath.word = zeroPeriodMatrix :=
+  certificate.periods.zeroPeriodAction
+
+/-- The one path realizes the displayed one dual period matrix. -/
+theorem onePeriodAction {parameter : Gaussian} {frame : Frame parameter} {loops : StandardLoops frame}
+    (certificate : Certificate loops) :
+    Dual.periodMatrix loops.onePath.word = onePeriodMatrix :=
+  certificate.periods.onePeriodAction
+
+/-- The derived infinity path realizes the displayed infinity dual period matrix. -/
+theorem infinityPeriodAction {parameter : Gaussian} {frame : Frame parameter} {loops : StandardLoops frame}
+    (certificate : Certificate loops) :
+    Dual.periodMatrix loops.infinityPath.word = infinityPeriodMatrix :=
+  certificate.periods.infinityPeriodAction
+
+/-- The concatenated loop product realizes the identity dual period matrix. -/
+theorem productPeriodAction {parameter : Gaussian} {frame : Frame parameter} {loops : StandardLoops frame}
+    (certificate : Certificate loops) :
+    Dual.periodMatrix loops.productPath.word = Multiplication.identity :=
+  certificate.periods.productPeriodAction
+
+/-- Transport around zero preserves the integral homology intersection pairing. -/
+theorem zeroSymplectic {parameter : Gaussian} {frame : Frame parameter} {loops : StandardLoops frame}
+    (certificate : Certificate loops) :
+    forall left right,
+      CellularHomology.intersection
+          (Homology.actWord loops.zeroPath.word left) (Homology.actWord loops.zeroPath.word right) =
+        CellularHomology.intersection left right :=
+  certificate.symplectic.zeroSymplectic
+
+/-- Transport around one preserves the integral homology intersection pairing. -/
+theorem oneSymplectic {parameter : Gaussian} {frame : Frame parameter} {loops : StandardLoops frame}
+    (certificate : Certificate loops) :
+    forall left right,
+      CellularHomology.intersection
+          (Homology.actWord loops.onePath.word left) (Homology.actWord loops.onePath.word right) =
+        CellularHomology.intersection left right :=
+  certificate.symplectic.oneSymplectic
+
+/-- Transport around infinity preserves the integral homology intersection pairing. -/
+theorem infinitySymplectic {parameter : Gaussian} {frame : Frame parameter} {loops : StandardLoops frame}
+    (certificate : Certificate loops) :
+    forall left right,
+      CellularHomology.intersection
+          (Homology.actWord loops.infinityPath.word left)
+          (Homology.actWord loops.infinityPath.word right) =
+        CellularHomology.intersection left right :=
+  certificate.symplectic.infinitySymplectic
+
+end Certificate
 
 /-- Assemble the root, homology, period and intersection guarantees of the same retained standard paths.
 
@@ -459,20 +377,26 @@ the zero and one actions. -/
 theorem certificate {parameter : Gaussian}
     {frame : Frame parameter} (loops : StandardLoops frame) :
     Certificate loops where
-  zeroRoots := loops.zero_root_transport
-  oneRoots := loops.one_root_transport
-  zeroAction := loops.zeroPath_matrix
-  oneAction := loops.onePath_matrix
-  infinityAction := loops.infinityPath_matrix
-  productAction := loops.productPath_matrix
-  zeroPeriodAction := loops.zeroPath_periodMatrix
-  onePeriodAction := loops.onePath_periodMatrix
-  infinityPeriodAction := loops.infinityPath_periodMatrix
-  productPeriodAction := loops.productPath_periodMatrix
-  zeroSymplectic := Homology.word_preserves_intersection loops.zeroPath.word
-  oneSymplectic := Homology.word_preserves_intersection loops.onePath.word
-  infinitySymplectic := Homology.word_preserves_intersection loops.infinityPath.word
+  roots :=
+    { zeroRoots := loops.zero_root_transport
+      oneRoots := loops.one_root_transport }
+  homology :=
+    { zeroAction := loops.zeroPath_matrix
+      oneAction := loops.onePath_matrix
+      infinityAction := loops.infinityPath_matrix
+      productAction := loops.productPath_matrix }
+  periods :=
+    { zeroPeriodAction := loops.zeroPath_periodMatrix
+      onePeriodAction := loops.onePath_periodMatrix
+      infinityPeriodAction := loops.infinityPath_periodMatrix
+      productPeriodAction := loops.productPath_periodMatrix }
+  symplectic :=
+    { zeroSymplectic := Homology.word_preserves_intersection loops.zeroPath.word
+      oneSymplectic := Homology.word_preserves_intersection loops.onePath.word
+      infinitySymplectic := Homology.word_preserves_intersection loops.infinityPath.word }
 
 end StandardLoops
 
 end Purelib.Curves.Legendre.Monodromy
+
+end

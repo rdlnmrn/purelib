@@ -7,7 +7,7 @@ public import Purelib.Geometry.Plane.Metric.Connection.Transport
 public import Purelib.Geometry.Plane.Metric.Connection.Transport.Word.Path.Angular.Source
 public import Purelib.Integration.Program.Gaussian.Rational.Affine
 import Purelib.Data.Vector.Dependent
-public import Purelib.Integration.Program.Gaussian.Admission.Sum
+import Purelib.Integration.Program.Gaussian.Admission.Sum
 public import Purelib.Integration.Program.Gaussian.Admission.Restriction
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -97,6 +97,20 @@ abbrev Factory : Type :=
 end AngularSource
 
 set_option genInjectivity false in
+/-- The specification equalities retained by an `AngularSource`. -/
+structure AngularSourceLaws (entry : Entry scale path differential coefficient rotationFactory normalizerFamily)
+    (factory : AngularSource.Factory) (frozen width : Rational) (expression : RationalPolynomial)
+    (program : RefinementProgram) : Prop where
+  /-- The stored scalar is the same original physical step's frozen coefficient. -/
+  frozen_eq : frozen = entry.values.frozenCoefficient
+  /-- The stored signed span is read from the original occurrence endpoints. -/
+  width_eq : width = entry.interval.finish - entry.interval.start
+  /-- The retained expression has the actual original frozen coefficient and signed interval span. -/
+  expression_eq : expression = factory.1 frozen width
+  /-- The actual source program has its original constructor provenance from those same retained coefficient tables. -/
+  program_eq : program = factory.2 frozen width expression expression_eq
+
+set_option genInjectivity false in
 /-- Original frozen, span, expression and program caches indexed by the same actual physical step occurrence.
 
 The four original values have distinct runtime construction boundaries.
@@ -107,24 +121,38 @@ structure AngularSource (entry : Entry scale path differential coefficient rotat
     (factory : AngularSource.Factory := ⟨Step.Angular.expression, Step.Angular.ofExpression⟩) : Type where
   /-- The original frozen scalar stored by this source occurrence. -/
   frozen : Rational
-  /-- The stored scalar is the same original physical step's frozen coefficient. -/
-  frozen_eq : frozen = entry.values.frozenCoefficient
   /-- The same original signed span stored before expression and source construction. -/
   width : Rational
-  /-- The stored signed span is read from the original occurrence endpoints. -/
-  width_eq : width = entry.interval.finish - entry.interval.start
   /-- The actual once-retained original Cayley coefficient tables. -/
   expression : RationalPolynomial
-  /-- The retained expression has the actual original frozen coefficient and signed interval span. -/
-  expression_eq : expression = factory.1 frozen width
   /-- The original reciprocal source program without rebuilding its expressions or stages. -/
   program : RefinementProgram
-  /-- The actual source program has its original constructor provenance from those same retained coefficient tables. -/
-  program_eq : program = factory.2 frozen width expression expression_eq
+  /-- The retained specification equalities for the angular source caches. -/
+  laws : AngularSourceLaws entry factory frozen width expression program
 
 namespace AngularSource
 
 variable {entry : Entry scale path differential coefficient rotationFactory normalizerFamily} {factory : Factory}
+
+/-- The stored scalar is the same original physical step's frozen coefficient. -/
+theorem frozen_eq (source : AngularSource entry factory) :
+    source.frozen = entry.values.frozenCoefficient :=
+  source.laws.frozen_eq
+
+/-- The stored signed span is read from the original occurrence endpoints. -/
+theorem width_eq (source : AngularSource entry factory) :
+    source.width = entry.interval.finish - entry.interval.start :=
+  source.laws.width_eq
+
+/-- The retained expression has the actual original frozen coefficient and signed interval span. -/
+theorem expression_eq (source : AngularSource entry factory) :
+    source.expression = factory.1 source.frozen source.width :=
+  source.laws.expression_eq
+
+/-- The actual source program has its original constructor provenance from those same retained coefficient tables. -/
+theorem program_eq (source : AngularSource entry factory) :
+    source.program = factory.2 source.frozen source.width source.expression source.expression_eq :=
+  source.laws.program_eq
 
 /-- Adopt all actual source caches through their exact original constructor equations. -/
 def ofProgram (entry : Entry scale path differential coefficient rotationFactory normalizerFamily) (factory : Factory)
@@ -133,7 +161,7 @@ def ofProgram (entry : Entry scale path differential coefficient rotationFactory
     (width_eq : width = entry.interval.finish - entry.interval.start) (expression : RationalPolynomial)
     (expression_eq : expression = factory.1 frozen width) (program : RefinementProgram)
     (program_eq : program = factory.2 frozen width expression expression_eq) : AngularSource entry factory :=
-  ⟨frozen, frozen_eq, width, width_eq, expression, expression_eq, program, program_eq⟩
+  ⟨frozen, width, expression, program, ⟨frozen_eq, width_eq, expression_eq, program_eq⟩⟩
 
 /-- Compute each source cache once from the same retained original physical entry. -/
 def ofEntry (entry : Entry scale path differential coefficient rotationFactory normalizerFamily)
@@ -153,8 +181,8 @@ private theorem ofProgram_original_value (entry : Entry scale path differential 
     (expression_eq : expression = factory.1 frozen width) (program : RefinementProgram)
     (program_eq : program = factory.2 frozen width expression expression_eq) :
     ofProgram entry factory frozen width frozen_eq width_eq expression expression_eq program program_eq =
-      (⟨frozen, frozen_eq, width, width_eq, expression, expression_eq,
-        program, program_eq⟩ : AngularSource entry factory) := rfl
+      (⟨frozen, width, expression, program,
+        ⟨frozen_eq, width_eq, expression_eq, program_eq⟩⟩ : AngularSource entry factory) := rfl
 
 /-- The opaque equality law retains the same complete original cached value. -/
 theorem ofProgram_original (entry : Entry scale path differential coefficient rotationFactory normalizerFamily)
@@ -164,8 +192,8 @@ theorem ofProgram_original (entry : Entry scale path differential coefficient ro
     (expression_eq : expression = factory.1 frozen width) (program : RefinementProgram)
     (program_eq : program = factory.2 frozen width expression expression_eq) :
     ofProgram entry factory frozen width frozen_eq width_eq expression expression_eq program program_eq =
-      (⟨frozen, frozen_eq, width, width_eq, expression, expression_eq,
-        program, program_eq⟩ : AngularSource entry factory) := by
+      (⟨frozen, width, expression, program,
+        ⟨frozen_eq, width_eq, expression_eq, program_eq⟩⟩ : AngularSource entry factory) := by
   exact ofProgram_original_value entry factory frozen width frozen_eq width_eq expression expression_eq
     program program_eq
 
@@ -177,7 +205,7 @@ private theorem ofEntry_default_original_value (entry : Entry scale path differe
       let width := entry.interval.finish - entry.interval.start
       let expression := Step.Angular.expression frozen width
       let program := Step.Angular.ofExpression frozen width expression rfl
-      (⟨frozen, rfl, width, rfl, expression, rfl, program, rfl⟩ : AngularSource entry) := rfl
+      (⟨frozen, width, expression, program, ⟨rfl, rfl, rfl, rfl⟩⟩ : AngularSource entry) := rfl
 
 /-- The opaque equality law retains the same complete original cached value. -/
 theorem ofEntry_default_original (entry : Entry scale path differential coefficient rotationFactory normalizerFamily) :
@@ -186,7 +214,7 @@ theorem ofEntry_default_original (entry : Entry scale path differential coeffici
       let width := entry.interval.finish - entry.interval.start
       let expression := Step.Angular.expression frozen width
       let program := Step.Angular.ofExpression frozen width expression rfl
-      (⟨frozen, rfl, width, rfl, expression, rfl, program, rfl⟩ : AngularSource entry) := by
+      (⟨frozen, width, expression, program, ⟨rfl, rfl, rfl, rfl⟩⟩ : AngularSource entry) := by
   exact ofEntry_default_original_value entry
 
 variable {entry : Entry scale path differential}
@@ -359,6 +387,30 @@ namespace Traversal
 variable (source : AngularSource entry factory)
 
 set_option genInjectivity false in
+/-- Retained affine unit-parameter polynomial, composed curve, differential and turning preparation data. -/
+structure PreparationData where
+  /-- The SAME retained affine unit-parameter polynomial. -/
+  parameter : DensePolynomial Canonical
+  /-- The SAME actual composed quotient curve. -/
+  curve : RationalCurve
+  /-- Its same retained quotient Differential, independently of the original rotation Differential. -/
+  data : curve.Differential
+  /-- Its same original turning preparation without another cleared-edge construction. -/
+  prepared : Prepared curve 0 1
+
+set_option genInjectivity false in
+/-- Exact factory equations certifying all four retained unit-traversal caches. -/
+structure PreparationLaws (values : PreparationData) : Prop where
+  /-- Every supplied cache retains the true original affine parameter equation. -/
+  parameter_eq : values.parameter = source.unitParameter
+  /-- Every supplied composed curve retains the actual original rotation and the SAME retained affine map. -/
+  curve_eq : values.curve = entry.values.rotation.precompose values.parameter
+  /-- The saved quotient Differential retains its complete original constructor equation. -/
+  data_eq : values.data = RationalCurve.Differential.ofCurve values.curve
+  /-- The saved preparation retains the SAME supplied Differential in its original constructor equation. -/
+  prepared_eq : values.prepared = Prepared.ofDifferential values.data 0 1
+
+set_option genInjectivity false in
 /-- Retain the missing affine map, composed curve, quotient Differential and preparation exactly once.
 
 These four dependent original objects have distinct construction boundaries.
@@ -366,22 +418,49 @@ The parent Entry and AngularSource remain indices, so no rotation, source
 programme, original Differential or interval is copied into another owner.
 -/
 structure Preparation where
-  /-- The SAME retained affine unit-parameter polynomial. -/
-  parameter : DensePolynomial Canonical
-  /-- Every supplied cache retains the true original affine parameter equation. -/
-  parameter_original : parameter = source.unitParameter
-  /-- The SAME actual composed quotient curve. -/
-  curve : RationalCurve
-  /-- Every supplied composed curve retains the actual original rotation and the SAME retained affine map. -/
-  curve_original : curve = entry.values.rotation.precompose parameter
-  /-- Its same retained quotient Differential, independently of the original rotation Differential. -/
-  data : curve.Differential
-  /-- The saved quotient Differential retains its complete original constructor equation. -/
-  data_original : data = RationalCurve.Differential.ofCurve curve
-  /-- Its same original turning preparation without another cleared-edge construction. -/
-  prepared : Prepared curve 0 1
-  /-- The saved preparation retains the SAME supplied Differential in its original constructor equation. -/
-  prepared_original : prepared = Prepared.ofDifferential data 0 1
+  /-- The four retained unit-traversal cache values. -/
+  values : PreparationData
+  /-- The exact original factory equations for the retained values. -/
+  laws : PreparationLaws source values
+
+namespace Preparation
+
+/-- Read the SAME retained affine unit-parameter polynomial. -/
+abbrev parameter {source : AngularSource entry factory} (saved : Preparation source) :
+    DensePolynomial Canonical :=
+  saved.values.parameter
+
+/-- Read the SAME actual composed quotient curve. -/
+abbrev curve {source : AngularSource entry factory} (saved : Preparation source) : RationalCurve :=
+  saved.values.curve
+
+/-- Read its same retained quotient Differential, independently of the original rotation Differential. -/
+abbrev data {source : AngularSource entry factory} (saved : Preparation source) :
+    saved.curve.Differential :=
+  saved.values.data
+
+/-- Read its same original turning preparation without another cleared-edge construction. -/
+abbrev prepared {source : AngularSource entry factory} (saved : Preparation source) :
+    Prepared saved.curve 0 1 :=
+  saved.values.prepared
+
+/-- Every supplied cache retains the true original affine parameter equation. -/
+theorem parameter_original {source : AngularSource entry factory} (saved : Preparation source) :
+    saved.parameter = source.unitParameter := saved.laws.parameter_eq
+
+/-- Every supplied composed curve retains the actual original rotation and the SAME retained affine map. -/
+theorem curve_original {source : AngularSource entry factory} (saved : Preparation source) :
+    saved.curve = entry.values.rotation.precompose saved.parameter := saved.laws.curve_eq
+
+/-- The saved quotient Differential retains its complete original constructor equation. -/
+theorem data_original {source : AngularSource entry factory} (saved : Preparation source) :
+    saved.data = RationalCurve.Differential.ofCurve saved.curve := saved.laws.data_eq
+
+/-- The saved preparation retains the SAME supplied Differential in its original constructor equation. -/
+theorem prepared_original {source : AngularSource entry factory} (saved : Preparation source) :
+    saved.prepared = Prepared.ofDifferential saved.data 0 1 := saved.laws.prepared_eq
+
+end Preparation
 
 /-- Construct only the actual signed unit reparameterization and its missing original caches. -/
 def prepare (source : AngularSource entry factory) : Preparation source :=
@@ -389,7 +468,7 @@ def prepare (source : AngularSource entry factory) : Preparation source :=
   let curve := entry.values.rotation.precompose parameter
   let data := RationalCurve.Differential.ofCurve curve
   let prepared := Prepared.ofDifferential data 0 1
-  ⟨parameter, rfl, curve, rfl, data, rfl, prepared, rfl⟩
+  ⟨⟨parameter, curve, data, prepared⟩, ⟨rfl, rfl, rfl, rfl⟩⟩
 
 /-- Read the SAME retained affine unit-parameter polynomial. -/
 @[expose] def parameter (saved : Preparation source) : DensePolynomial Canonical := saved.parameter
@@ -430,7 +509,7 @@ private theorem prepare_original_proof : prepare source =
     let curve := entry.values.rotation.precompose parameter
     let data := RationalCurve.Differential.ofCurve curve
     let prepared := Prepared.ofDifferential data 0 1
-    (⟨parameter, rfl, curve, rfl, data, rfl, prepared, rfl⟩ : Preparation source) := rfl
+    (⟨⟨parameter, curve, data, prepared⟩, ⟨rfl, rfl, rfl, rfl⟩⟩ : Preparation source) := rfl
 
 /-- The complete original unit preparation retains every supplied construction stage on every input. -/
 theorem prepare_original : prepare source =
@@ -438,7 +517,7 @@ theorem prepare_original : prepare source =
     let curve := entry.values.rotation.precompose parameter
     let data := RationalCurve.Differential.ofCurve curve
     let prepared := Prepared.ofDifferential data 0 1
-    (⟨parameter, rfl, curve, rfl, data, rfl, prepared, rfl⟩ : Preparation source) :=
+    (⟨⟨parameter, curve, data, prepared⟩, ⟨rfl, rfl, rfl, rfl⟩⟩ : Preparation source) :=
   prepare_original_proof source
 
 /-- The actual retained unit curve reads the SAME original rotation at the true signed affine time. -/
@@ -833,6 +912,36 @@ theorem midpointPivot_squared_lower (positive : 0 < determinant) (time : Rationa
       (midpointPivot_lower source saved positive time lower upper) 2)
 
 set_option genInjectivity false in
+/-- Retained midpoint pivot, transverse, derivative polynomials and quotient bounds. -/
+structure MidpointCacheData where
+  /-- The SAME retained midpoint pivot array. -/
+  pivot : DensePolynomial Rational
+  /-- The SAME retained midpoint transverse array. -/
+  transverse : DensePolynomial Rational
+  /-- The same actual formal pivot derivative array. -/
+  pivotDerivative : DensePolynomial Rational
+  /-- The same actual formal transverse derivative array. -/
+  transverseDerivative : DensePolynomial Rational
+  /-- The SAME completed original quotient-bound tuple, without refolding the retained polynomial arrays. -/
+  values : Quotient.Values transverse pivot transverseDerivative pivotDerivative
+    (⟨0, 1, by decide⟩ : Interval.Bounds)
+
+set_option genInjectivity false in
+/-- Exact factory equations certifying retained midpoint coordinate and bound caches. -/
+structure MidpointCacheLaws (data : MidpointCacheData) : Prop where
+  /-- The supplied pivot retains its exact same original midpoint factory. -/
+  pivot_eq : data.pivot = midpointPivot source saved
+  /-- The supplied transverse table retains its exact same original midpoint factory. -/
+  transverse_eq : data.transverse = midpointTransverse source saved
+  /-- The retained pivot derivative has its original polynomial derivative equation. -/
+  pivotDerivative_eq : data.pivotDerivative = Derivative.derivative data.pivot
+  /-- The retained transverse derivative has its original polynomial derivative equation. -/
+  transverseDerivative_eq : data.transverseDerivative = Derivative.derivative data.transverse
+  /-- The retained quotient tuple has its complete original factory on the SAME four retained arrays. -/
+  values_eq : data.values = Quotient.Values.ofPolynomials
+    data.transverse data.pivot data.transverseDerivative data.pivotDerivative ⟨0, 1, by decide⟩
+
+set_option genInjectivity false in
 /-- Retain the two new midpoint tables, their actual formal derivatives and six original quotient bounds once.
 
 The SAME original source and traversal preparation remain indices. The
@@ -841,28 +950,10 @@ this exact cache record also retains those four genuinely missing arrays
 with their original constructor equations; it copies no source or scan.
 -/
 structure MidpointCache where
-  /-- The SAME retained midpoint pivot array. -/
-  pivot : DensePolynomial Rational
-  /-- The supplied pivot retains its exact same original midpoint factory. -/
-  pivot_original : pivot = midpointPivot source saved
-  /-- The SAME retained midpoint transverse array. -/
-  transverse : DensePolynomial Rational
-  /-- The supplied transverse table retains its exact same original midpoint factory. -/
-  transverse_original : transverse = midpointTransverse source saved
-  /-- The same actual formal pivot derivative array. -/
-  pivotDerivative : DensePolynomial Rational
-  /-- The retained pivot derivative has its original polynomial derivative equation. -/
-  pivotDerivative_original : pivotDerivative = Derivative.derivative pivot
-  /-- The same actual formal transverse derivative array. -/
-  transverseDerivative : DensePolynomial Rational
-  /-- The retained transverse derivative has its original polynomial derivative equation. -/
-  transverseDerivative_original : transverseDerivative = Derivative.derivative transverse
-  /-- The SAME completed original quotient-bound tuple, without refolding the retained polynomial arrays. -/
-  values : Quotient.Values transverse pivot transverseDerivative pivotDerivative
-    (⟨0, 1, by decide⟩ : Interval.Bounds)
-  /-- The retained quotient tuple has its complete original factory on the SAME four retained arrays. -/
-  values_original : values = Quotient.Values.ofPolynomials
-    transverse pivot transverseDerivative pivotDerivative ⟨0, 1, by decide⟩
+  /-- The five retained midpoint coordinate polynomials and quotient bounds. -/
+  data : MidpointCacheData
+  /-- The exact constructor equations for the retained midpoint caches. -/
+  laws : MidpointCacheLaws source saved data
 
 /-- Construct only the missing midpoint coordinate and bound caches on the supplied original traversal. -/
 def prepareMidpoint : MidpointCache source saved :=
@@ -871,11 +962,54 @@ def prepareMidpoint : MidpointCache source saved :=
   let pivotDerivative := Derivative.derivative pivot
   let transverseDerivative := Derivative.derivative transverse
   let values := Quotient.Values.ofPolynomials transverse pivot transverseDerivative pivotDerivative ⟨0, 1, by decide⟩
-  ⟨pivot, rfl, transverse, rfl, pivotDerivative, rfl, transverseDerivative, rfl, values, rfl⟩
+  ⟨⟨pivot, transverse, pivotDerivative, transverseDerivative, values⟩, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
 
 namespace MidpointCache
 
 variable {source : AngularSource entry factory} {saved : Preparation source}
+
+/-- The SAME retained midpoint pivot array. -/
+abbrev pivot (actual : MidpointCache source saved) : DensePolynomial Rational := actual.data.pivot
+
+/-- The SAME retained midpoint transverse array. -/
+abbrev transverse (actual : MidpointCache source saved) : DensePolynomial Rational := actual.data.transverse
+
+/-- The same actual formal pivot derivative array. -/
+abbrev pivotDerivative (actual : MidpointCache source saved) : DensePolynomial Rational :=
+  actual.data.pivotDerivative
+
+/-- The same actual formal transverse derivative array. -/
+abbrev transverseDerivative (actual : MidpointCache source saved) : DensePolynomial Rational :=
+  actual.data.transverseDerivative
+
+/-- The SAME completed original quotient-bound tuple, without refolding the retained polynomial arrays. -/
+abbrev values (actual : MidpointCache source saved) :
+    Quotient.Values actual.transverse actual.pivot actual.transverseDerivative actual.pivotDerivative
+      (⟨0, 1, by decide⟩ : Interval.Bounds) :=
+  actual.data.values
+
+/-- The supplied pivot retains its exact same original midpoint factory. -/
+theorem pivot_original (actual : MidpointCache source saved) :
+    actual.pivot = midpointPivot source saved := actual.laws.pivot_eq
+
+/-- The supplied transverse table retains its exact same original midpoint factory. -/
+theorem transverse_original (actual : MidpointCache source saved) :
+    actual.transverse = midpointTransverse source saved := actual.laws.transverse_eq
+
+/-- The retained pivot derivative has its original polynomial derivative equation. -/
+theorem pivotDerivative_original (actual : MidpointCache source saved) :
+    actual.pivotDerivative = Derivative.derivative actual.pivot := actual.laws.pivotDerivative_eq
+
+/-- The retained transverse derivative has its original polynomial derivative equation. -/
+theorem transverseDerivative_original (actual : MidpointCache source saved) :
+    actual.transverseDerivative = Derivative.derivative actual.transverse :=
+  actual.laws.transverseDerivative_eq
+
+/-- The retained quotient tuple has its complete original factory on the SAME four retained arrays. -/
+theorem values_original (actual : MidpointCache source saved) :
+    actual.values = Quotient.Values.ofPolynomials actual.transverse actual.pivot
+      actual.transverseDerivative actual.pivotDerivative ⟨0, 1, by decide⟩ :=
+  actual.laws.values_eq
 
 /-- The exact source-derived floor applies to the same retained cache array at every actual unit time. -/
 theorem pivot_lower (actual : MidpointCache source saved) (positive : 0 < determinant)
@@ -962,7 +1096,7 @@ theorem prepareMidpoint_original : prepareMidpoint source saved =
     let pivotDerivative := Derivative.derivative pivot
     let transverseDerivative := Derivative.derivative transverse
     let values := Quotient.Values.ofPolynomials transverse pivot transverseDerivative pivotDerivative ⟨0, 1, by decide⟩
-    (⟨pivot, rfl, transverse, rfl, pivotDerivative, rfl, transverseDerivative, rfl, values, rfl⟩ :
+    (⟨⟨pivot, transverse, pivotDerivative, transverseDerivative, values⟩, ⟨rfl, rfl, rfl, rfl, rfl⟩⟩ :
       MidpointCache source saved) := by
   exact Eq.trans rfl rfl
 
@@ -1407,12 +1541,14 @@ theorem source_later_sample_le {currentBank : Bank scale path differential} {cur
     (connectionAdmitted : reading.ConnectionAdmission connection) (angularAdmitted : reading.AngularAdmission angular)
     (circleDifferential : (Circle.circle 1).Differential)
     (partials : Field.Expressions (Field.conformal (RationalFunction.mul scale scale)))
-    (connectionGeometric angularGeometric : GeometricApproximation)
-    (connection_eq : connectionGeometric = RefinementProgram.geometricSum (indices.map connection))
-    (angular_eq : angularGeometric = RefinementProgram.geometricSum (indices.map angular)) (stage : Nat) :
+    (connectionGeometric angularGeometric : GeometricApproximation) :
+    connectionGeometric = RefinementProgram.geometricSum (indices.map connection) →
+    angularGeometric = RefinementProgram.geometricSum (indices.map angular) →
+    ∀ (stage : Nat),
     initial ^ 2 * Gaussian.Norm.Basic.normSq (connectionGeometric.sample stage - angularGeometric.sample stage) <
       initial ^ 2 * quarterRadius ((indices.length : Rational) * Squares.coordinateSum (indices.map (fun index =>
         4 * ((connection index).errorScale + 2 * (angular index).errorScale)))) stage + target / 2 := by
+  intro connection_eq angular_eq stage
   have actualBank : bank = (Bank.ofUnit values).advance (paid.index + later) :=
     continued.trans ((congrArg (fun retained => retained.advance later) (paid.seed_eq current_original)).trans
       (Bank.advance_add _ paid.index later))
@@ -1458,30 +1594,36 @@ def source_output_comparison_ofObservations
     (connection angular : Path.Index bank → RefinementProgram)
     (connectionAdmitted : reading.ConnectionAdmission connection) (angularAdmitted : reading.AngularAdmission angular)
     (circleDifferential : (Circle.circle 1).Differential)
-    (partials : Field.Expressions (Field.conformal (RationalFunction.mul scale scale)))
-    (connectionHeads angularHeads : Path.Index bank → CoherentNamed)
-    (connectionHeadsOriginal : ∀ index, connectionHeads index = (connection index).output)
-    (angularHeadsOriginal : ∀ index, angularHeads index = (angular index).output)
-    (connectionOutput angularOutput : CoherentNamed)
-    (connectionOutputOriginal : connectionOutput = RefinementProgram.outputSum (indices.map connection))
-    (angularOutputOriginal : angularOutput = RefinementProgram.outputSum (indices.map angular))
-    (connectionGeometric angularGeometric : GeometricApproximation)
-    (connectionGeometricOriginal : connectionGeometric = RefinementProgram.geometricSum (indices.map connection))
-    (angularGeometricOriginal : angularGeometric = RefinementProgram.geometricSum (indices.map angular))
-    (connectionMeaning : Equivalence.NamedEquivalent connectionOutput.name
-      (PeriodMatrix.geometricNamed connectionGeometric).name)
-    (angularMeaning : Equivalence.NamedEquivalent angularOutput.name
-      (PeriodMatrix.geometricNamed angularGeometric).name)
-    (_connectionMeaningOriginal : connectionMeaning =
+    (partials : Field.Expressions (Field.conformal (RationalFunction.mul scale scale))) :
+    ∀ (connectionHeads angularHeads : Path.Index bank → CoherentNamed)
+      (connectionHeadsOriginal : ∀ index, connectionHeads index = (connection index).output)
+      (angularHeadsOriginal : ∀ index, angularHeads index = (angular index).output)
+      (connectionOutput angularOutput : CoherentNamed)
+      (connectionOutputOriginal : connectionOutput = RefinementProgram.outputSum (indices.map connection))
+      (angularOutputOriginal : angularOutput = RefinementProgram.outputSum (indices.map angular))
+      (connectionGeometric angularGeometric : GeometricApproximation)
+      (connectionGeometricOriginal : connectionGeometric = RefinementProgram.geometricSum (indices.map connection))
+      (angularGeometricOriginal : angularGeometric = RefinementProgram.geometricSum (indices.map angular))
+      (connectionMeaning : Equivalence.NamedEquivalent connectionOutput.name
+        (PeriodMatrix.geometricNamed connectionGeometric).name)
+      (angularMeaning : Equivalence.NamedEquivalent angularOutput.name
+        (PeriodMatrix.geometricNamed angularGeometric).name),
+    connectionMeaning =
       RefinementProgram.outputSum_equivalent_geometricSum_ofObservations connection connectionHeads
         connectionHeadsOriginal indices connectionOutput connectionGeometric
-          connectionOutputOriginal connectionGeometricOriginal)
-    (_angularMeaningOriginal : angularMeaning =
+          connectionOutputOriginal connectionGeometricOriginal →
+    angularMeaning =
       RefinementProgram.outputSum_equivalent_geometricSum_ofObservations angular angularHeads
-        angularHeadsOriginal indices angularOutput angularGeometric angularOutputOriginal angularGeometricOriginal)
-    (sourceStart leftStart rightStart : Nat) :
+        angularHeadsOriginal indices angularOutput angularGeometric
+          angularOutputOriginal angularGeometricOriginal →
+    Nat → ∀ (leftStart rightStart : Nat),
     Equivalence.Comparison (Name.Sampling.approximation connectionOutput.name)
       (Name.Sampling.approximation angularOutput.name) leftStart rightStart epsilon := by
+  intro _connectionHeads _angularHeads _connectionHeadsOriginal _angularHeadsOriginal
+    connectionOutput angularOutput _connectionOutputOriginal _angularOutputOriginal
+    connectionGeometric angularGeometric connectionGeometricOriginal angularGeometricOriginal
+    connectionMeaning angularMeaning _connectionMeaningOriginal _angularMeaningOriginal
+    sourceStart leftStart rightStart
   let portion := epsilon / 512
   have divisorPositive : (0 : Rational) < 512 := Fraction.Cast.Order.natCast_pos_direct (n := 512) (by decide)
   have portionPositive : 0 < portion := Fraction.Order.Field.div_pos_direct positive divisorPositive
@@ -1580,28 +1722,97 @@ variable {coefficient : Rational → Rational} {rotationFactory : Rational → R
   {product : Multiplication}
 
 set_option genInjectivity false in
+/-- Retained productive heads, whole output fold, geometric fold and their equivalence controller. -/
+structure ObservationsData (count : Nat) : Type 1 where
+  /-- The same retained original productive head vector. -/
+  heads : Data.Vector CoherentNamed count
+  /-- The same retained original whole productive output. -/
+  output : CoherentNamed
+  /-- The same independently retained programme-geometric whole fold. -/
+  geometric : GeometricApproximation
+  /-- The same completed original comparison of its own productive and geometric observations. -/
+  meaning : Equivalence.NamedEquivalent output.name (PeriodMatrix.geometricNamed geometric).name
+
+set_option genInjectivity false in
+/-- Exact factory equations certifying retained whole-word observation caches. -/
+structure ObservationsLaws {bank : Bank scale path source coefficient rotationFactory product normalizerFamily}
+    (program : Path.Index bank → RefinementProgram) (word : List (Path.Index bank))
+    (data : ObservationsData bank.entries.length) : Prop where
+  /-- Every retained head is the original output of that same programme. -/
+  heads_eq : ∀ index : Path.Index bank, data.heads index = (program index).output
+  /-- The retained output has the original ordered programme-fold identity. -/
+  output_eq : data.output = RefinementProgram.outputSum (word.map program)
+  /-- The retained geometric fold has the original programme-stage factory identity. -/
+  geometric_eq : data.geometric = RefinementProgram.geometricSum (word.map program)
+  /-- The saved controller is the actual original supplied-observation factory on these same caches. -/
+  meaning_eq : data.meaning = RefinementProgram.outputSum_equivalent_geometricSum_ofObservations program
+    data.heads heads_eq word data.output data.geometric output_eq geometric_eq
+
+set_option genInjectivity false in
 /-- Exact original heads, whole folds and completed same-program controller for one retained source word. -/
 structure Observations {bank : Bank scale path source coefficient rotationFactory product normalizerFamily}
     (program : Path.Index bank → RefinementProgram) (word : List (Path.Index bank)) : Type 1 where
-  /-- The same retained original productive head vector. -/
-  heads : Data.Vector CoherentNamed bank.entries.length
-  /-- Every retained head is the original output of that same programme. -/
-  heads_original : ∀ index : Path.Index bank, heads index = (program index).output
-  /-- The same retained original whole productive output. -/
-  output : CoherentNamed
-  /-- The retained output has the original ordered programme-fold identity. -/
-  output_original : output = RefinementProgram.outputSum (word.map program)
-  /-- The same independently retained programme-geometric whole fold. -/
-  geometric : GeometricApproximation
-  /-- The retained geometric fold has the original programme-stage factory identity. -/
-  geometric_original : geometric = RefinementProgram.geometricSum (word.map program)
-  /-- The same completed original comparison of its own productive and geometric observations. -/
-  meaning : Equivalence.NamedEquivalent output.name (PeriodMatrix.geometricNamed geometric).name
-  /-- The saved controller is the actual original supplied-observation factory on these same caches. -/
-  meaning_original : meaning = RefinementProgram.outputSum_equivalent_geometricSum_ofObservations program
-    heads heads_original word output geometric output_original geometric_original
+  /-- The four retained productive, geometric and controller observation values. -/
+  data : ObservationsData bank.entries.length
+  /-- The exact constructor equations for the retained observation caches. -/
+  laws : ObservationsLaws program word data
 
 namespace Observations
+
+/-- The same retained original productive head vector. -/
+abbrev heads {bank : Bank scale path source coefficient rotationFactory product normalizerFamily}
+    {program : Path.Index bank → RefinementProgram} {word : List (Path.Index bank)}
+    (actual : Observations program word) : Data.Vector CoherentNamed bank.entries.length :=
+  actual.data.heads
+
+/-- The same retained original whole productive output. -/
+abbrev output {bank : Bank scale path source coefficient rotationFactory product normalizerFamily}
+    {program : Path.Index bank → RefinementProgram} {word : List (Path.Index bank)}
+    (actual : Observations program word) : CoherentNamed :=
+  actual.data.output
+
+/-- The same independently retained programme-geometric whole fold. -/
+abbrev geometric {bank : Bank scale path source coefficient rotationFactory product normalizerFamily}
+    {program : Path.Index bank → RefinementProgram} {word : List (Path.Index bank)}
+    (actual : Observations program word) : GeometricApproximation :=
+  actual.data.geometric
+
+/-- The same completed original comparison of its own productive and geometric observations. -/
+abbrev meaning {bank : Bank scale path source coefficient rotationFactory product normalizerFamily}
+    {program : Path.Index bank → RefinementProgram} {word : List (Path.Index bank)}
+    (actual : Observations program word) :
+    Equivalence.NamedEquivalent actual.output.name (PeriodMatrix.geometricNamed actual.geometric).name :=
+  actual.data.meaning
+
+/-- Every retained head is the original output of that same programme. -/
+theorem heads_original {bank : Bank scale path source coefficient rotationFactory product normalizerFamily}
+    {program : Path.Index bank → RefinementProgram} {word : List (Path.Index bank)}
+    (actual : Observations program word) :
+    ∀ index : Path.Index bank, actual.heads index = (program index).output :=
+  actual.laws.heads_eq
+
+/-- The retained output has the original ordered programme-fold identity. -/
+theorem output_original {bank : Bank scale path source coefficient rotationFactory product normalizerFamily}
+    {program : Path.Index bank → RefinementProgram} {word : List (Path.Index bank)}
+    (actual : Observations program word) :
+    actual.output = RefinementProgram.outputSum (word.map program) :=
+  actual.laws.output_eq
+
+/-- The retained geometric fold has the original programme-stage factory identity. -/
+theorem geometric_original {bank : Bank scale path source coefficient rotationFactory product normalizerFamily}
+    {program : Path.Index bank → RefinementProgram} {word : List (Path.Index bank)}
+    (actual : Observations program word) :
+    actual.geometric = RefinementProgram.geometricSum (word.map program) :=
+  actual.laws.geometric_eq
+
+/-- The saved controller is the actual original supplied-observation factory on these same caches. -/
+theorem meaning_original {bank : Bank scale path source coefficient rotationFactory product normalizerFamily}
+    {program : Path.Index bank → RefinementProgram} {word : List (Path.Index bank)}
+    (actual : Observations program word) :
+    actual.meaning = RefinementProgram.outputSum_equivalent_geometricSum_ofObservations program
+      actual.heads actual.heads_original word actual.output actual.geometric
+      actual.output_original actual.geometric_original :=
+  actual.laws.meaning_eq
 
 /-- Adopt the same original complete source observations and their actual retained controller. -/
 def ofCaches {bank : Bank scale path source coefficient rotationFactory product normalizerFamily}
@@ -1616,7 +1827,7 @@ def ofCaches {bank : Bank scale path source coefficient rotationFactory product 
     (meaningOriginal : meaning = RefinementProgram.outputSum_equivalent_geometricSum_ofObservations program
       (fun index => heads index) headsOriginal word output geometric outputOriginal geometricOriginal) :
     Observations program word :=
-  ⟨heads, headsOriginal, output, outputOriginal, geometric, geometricOriginal, meaning, meaningOriginal⟩
+  ⟨⟨heads, output, geometric, meaning⟩, ⟨headsOriginal, outputOriginal, geometricOriginal, meaningOriginal⟩⟩
 
 /-- The original cache adopter retains its complete supplied record, including all original proof fields.
 
@@ -1638,8 +1849,9 @@ private theorem ofCaches_original_proof {bank : Bank scale path source coefficie
       (fun index => heads index) headsOriginal word output geometric outputOriginal geometricOriginal) :
     ofCaches program word heads headsOriginal output outputOriginal geometric geometricOriginal
       meaning meaningOriginal =
-      (⟨heads, headsOriginal, output, outputOriginal, geometric, geometricOriginal,
-        meaning, meaningOriginal⟩ : Observations program word) := rfl
+      (⟨⟨heads, output, geometric, meaning⟩,
+        ⟨headsOriginal, outputOriginal, geometricOriginal, meaningOriginal⟩⟩ :
+          Observations program word) := rfl
 
 /-- The original cache adopter retains its complete supplied record, including all original proof fields.
 
@@ -1660,8 +1872,9 @@ theorem ofCaches_original {bank : Bank scale path source coefficient rotationFac
       (fun index => heads index) headsOriginal word output geometric outputOriginal geometricOriginal) :
     ofCaches program word heads headsOriginal output outputOriginal geometric geometricOriginal
       meaning meaningOriginal =
-      (⟨heads, headsOriginal, output, outputOriginal, geometric, geometricOriginal,
-        meaning, meaningOriginal⟩ : Observations program word) :=
+      (⟨⟨heads, output, geometric, meaning⟩,
+        ⟨headsOriginal, outputOriginal, geometricOriginal, meaningOriginal⟩⟩ :
+          Observations program word) :=
   ofCaches_original_proof program word heads headsOriginal output outputOriginal geometric geometricOriginal
     meaning meaningOriginal
 
@@ -1703,7 +1916,7 @@ private theorem prepare_original_proof {bank : Bank scale path source coefficien
   let geometric := RefinementProgram.geometricSum (word.map program)
   let meaning := RefinementProgram.outputSum_equivalent_geometricSum_ofObservations program
     (fun index => heads index) original word output geometric outputOriginal rfl
-  ⟨heads, original, output, outputOriginal, geometric, rfl, meaning, rfl⟩ := rfl
+  ⟨⟨heads, output, geometric, meaning⟩, ⟨original, outputOriginal, rfl, rfl⟩⟩ := rfl
 
 /-- The shared preparation branch agrees on every input with the original complete retained-cache construction.
 
@@ -1725,7 +1938,8 @@ theorem prepare_original {bank : Bank scale path source coefficient rotationFact
   let geometric := RefinementProgram.geometricSum (word.map program)
   let meaning := RefinementProgram.outputSum_equivalent_geometricSum_ofObservations program
     (fun index => heads index) original word output geometric outputOriginal rfl
-  ⟨heads, original, output, outputOriginal, geometric, rfl, meaning, rfl⟩ := prepare_original_proof program word
+  ⟨⟨heads, output, geometric, meaning⟩, ⟨original, outputOriginal, rfl, rfl⟩⟩ :=
+  prepare_original_proof program word
 
 /-- The exact cache adopter returns the supplied productive output. -/
 private theorem ofCaches_output_proof {bank : Bank scale path source coefficient rotationFactory product

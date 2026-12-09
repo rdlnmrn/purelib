@@ -3,7 +3,7 @@ module
 public import Mathlib.Algebra.Ring.Defs
 public import Purelib.Algebra.Field.Embedding
 public import Purelib.Algebra.Field.ExplicitField
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 public import Purelib.Curves.Plane.Conic.Basic
 public import Purelib.Geometry.Projective.Plane.Basic
 public import Purelib.LinearAlgebra.Coordinates3.Vector
@@ -35,35 +35,62 @@ public section
 /-! ## Symmetric `3 × 3` matrices and quadratic forms -/
 
 set_option genInjectivity false in
-/-- An explicit symmetric `3 × 3` matrix over `K`. -/
-@[ext]
+/-- An explicit symmetric `3 × 3` matrix over `K`, stored by its diagonal and upper off-diagonal entries. -/
 structure Sym3 (K : Type*) where
-  /-- Diagonal entry `(0, 0)`. -/ a00 : K
-  /-- Off-diagonal entry `(0, 1) = (1, 0)`. -/ a01 : K
-  /-- Off-diagonal entry `(0, 2) = (2, 0)`. -/ a02 : K
-  /-- Diagonal entry `(1, 1)`. -/ a11 : K
-  /-- Off-diagonal entry `(1, 2) = (2, 1)`. -/ a12 : K
-  /-- Diagonal entry `(2, 2)`. -/ a22 : K
+  /-- Diagonal entries `(a00, a11, a22)`. -/
+  diag : Vec3 K
+  /-- Upper off-diagonal entries `(a01, a02, a12)`. -/
+  off : Vec3 K
 deriving DecidableEq
 
 constructive_injectivity Sym3
 
 namespace Sym3
 
+/-- Diagonal entry `(0, 0)`. -/
+abbrev a00 {K : Type*} (A : Sym3 K) : K := A.diag.t
+
+/-- Off-diagonal entry `(0, 1) = (1, 0)`. -/
+abbrev a01 {K : Type*} (A : Sym3 K) : K := A.off.t
+
+/-- Off-diagonal entry `(0, 2) = (2, 0)`. -/
+abbrev a02 {K : Type*} (A : Sym3 K) : K := A.off.r
+
+/-- Diagonal entry `(1, 1)`. -/
+abbrev a11 {K : Type*} (A : Sym3 K) : K := A.diag.r
+
+/-- Off-diagonal entry `(1, 2) = (2, 1)`. -/
+abbrev a12 {K : Type*} (A : Sym3 K) : K := A.off.s
+
+/-- Diagonal entry `(2, 2)`. -/
+abbrev a22 {K : Type*} (A : Sym3 K) : K := A.diag.s
+
+/-- Extensionality for symmetric `3 × 3` matrices from all six upper-triangular entries. -/
+@[ext] theorem ext {K : Type*} {A B : Sym3 K}
+    (h00 : A.a00 = B.a00) (h01 : A.a01 = B.a01) (h02 : A.a02 = B.a02)
+    (h11 : A.a11 = B.a11) (h12 : A.a12 = B.a12) (h22 : A.a22 = B.a22) : A = B := by
+  cases A with
+  | mk dA oA =>
+    cases B with
+    | mk dB oB =>
+      cases dA; cases dB; cases oA; cases oB
+      cases h00; cases h01; cases h02; cases h11; cases h12; cases h22
+      rfl
+
 variable {K : Type*} [ExplicitField K]
 
 /-- View a symmetric `3 × 3` matrix as a general `Mat3 K`. -/
 @[expose] def toMat3 (A : Sym3 K) : Mat3 K :=
-  ⟨A.a00, A.a01, A.a02, A.a01, A.a11, A.a12, A.a02, A.a12, A.a22⟩
+  ⟨⟨A.a00, A.a01, A.a02⟩, ⟨A.a01, A.a11, A.a12⟩, ⟨A.a02, A.a12, A.a22⟩⟩
 
 /-- Symmetric scalar multiplication `c · A`. -/
 @[expose] def scale (c : K) (A : Sym3 K) : Sym3 K :=
-  ⟨c * A.a00, c * A.a01, c * A.a02, c * A.a11, c * A.a12, c * A.a22⟩
+  ⟨⟨c * A.a00, c * A.a11, c * A.a22⟩, ⟨c * A.a01, c * A.a02, c * A.a12⟩⟩
 
 /-- Symmetric linear combination `t · A + B` (pencil of conics). -/
 @[expose] def pencil (t : K) (A B : Sym3 K) : Sym3 K :=
-  ⟨t * A.a00 + B.a00, t * A.a01 + B.a01, t * A.a02 + B.a02,
-   t * A.a11 + B.a11, t * A.a12 + B.a12, t * A.a22 + B.a22⟩
+  ⟨⟨t * A.a00 + B.a00, t * A.a11 + B.a11, t * A.a22 + B.a22⟩,
+   ⟨t * A.a01 + B.a01, t * A.a02 + B.a02, t * A.a12 + B.a12⟩⟩
 
 /-- Matrix–vector product `A v`. -/
 @[expose] def mulVec (A : Sym3 K) (v : Vec3 K) : Vec3 K :=
@@ -87,20 +114,20 @@ variable {K : Type*} [ExplicitField K]
 
 /-- Symmetric classical adjugate matrix `adj(A)`. -/
 @[expose] def adj (A : Sym3 K) : Sym3 K :=
-  ⟨A.a11 * A.a22 - A.a12 * A.a12,
-   A.a02 * A.a12 - A.a01 * A.a22,
-   A.a01 * A.a12 - A.a02 * A.a11,
-   A.a00 * A.a22 - A.a02 * A.a02,
-   A.a02 * A.a01 - A.a00 * A.a12,
-   A.a00 * A.a11 - A.a01 * A.a01⟩
+  ⟨⟨A.a11 * A.a22 - A.a12 * A.a12,
+    A.a00 * A.a22 - A.a02 * A.a02,
+    A.a00 * A.a11 - A.a01 * A.a01⟩,
+   ⟨A.a02 * A.a12 - A.a01 * A.a22,
+    A.a01 * A.a12 - A.a02 * A.a11,
+    A.a02 * A.a01 - A.a00 * A.a12⟩⟩
 
 /-- Symmetric congruence pullback `Mᵀ A M` of a symmetric matrix `A` along `M : Mat3 K`. -/
 @[expose] def congruence (M : Mat3 K) (A : Sym3 K) : Sym3 K :=
-  let c0 : Vec3 K := ⟨M.a00, M.a10, M.a20⟩
-  let c1 : Vec3 K := ⟨M.a01, M.a11, M.a21⟩
-  let c2 : Vec3 K := ⟨M.a02, M.a12, M.a22⟩
-  ⟨A.bform c0 c0, A.bform c0 c1, A.bform c0 c2,
-   A.bform c1 c1, A.bform c1 c2, A.bform c2 c2⟩
+  let c0 : Vec3 K := ⟨M.row0.t, M.row1.t, M.row2.t⟩
+  let c1 : Vec3 K := ⟨M.row0.r, M.row1.r, M.row2.r⟩
+  let c2 : Vec3 K := ⟨M.row0.s, M.row1.s, M.row2.s⟩
+  ⟨⟨A.bform c0 c0, A.bform c1 c1, A.bform c2 c2⟩,
+   ⟨A.bform c0 c1, A.bform c0 c2, A.bform c1 c2⟩⟩
 
 /-- `A.toMat3.det = A.det`. -/
 theorem toMat3_det (A : Sym3 K) : A.toMat3.det = A.det := by
@@ -109,8 +136,10 @@ theorem toMat3_det (A : Sym3 K) : A.toMat3.det = A.det := by
 /-- `A.toMat3.adj = A.adj.toMat3`. -/
 theorem toMat3_adj (A : Sym3 K) : A.toMat3.adj = A.adj.toMat3 := by
   unfold toMat3 Mat3.adj adj
-  exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-    (by ring1) (by ring1) (by ring1) (by ring1)
+  exact Mat3.ext
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
 
 /-- `A.toMat3.mulVec v = A.mulVec v`. -/
 theorem toMat3_mulVec (A : Sym3 K) (v : Vec3 K) : A.toMat3.mulVec v = A.mulVec v := rfl
@@ -224,8 +253,10 @@ theorem qform_adj_cross (A : Sym3 K) (u v : Vec3 K) :
 theorem congruence_toMat3 (M : Mat3 K) (A : Sym3 K) :
     (congruence M A).toMat3 = M.transpose.mul (A.toMat3.mul M) := by
   unfold congruence toMat3 bform Vec3.dot mulVec Mat3.transpose Mat3.mul
-  exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-    (by ring1) (by ring1) (by ring1) (by ring1)
+  exact Mat3.ext
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
 
 /-- Action of a congruence matrix on a vector: `(Mᵀ A M) v = Mᵀ (A (M v))`. -/
 theorem congruence_mulVec (M : Mat3 K) (A : Sym3 K) (v : Vec3 K) :
@@ -258,11 +289,13 @@ theorem adj_congruence (M : Mat3 K) (A : Sym3 K) :
     rw [← toMat3_adj, congruence_toMat3, Mat3.adj_mul_rev, Mat3.adj_mul_rev,
       Mat3.adj_transpose, toMat3_adj, congruence_toMat3]
     have hTT : M.adj.transpose.transpose = M.adj := by
-      unfold Mat3.transpose; exact Mat3.ext rfl rfl rfl rfl rfl rfl rfl rfl rfl
+      unfold Mat3.transpose; exact Mat3.ext rfl rfl rfl
     rw [hTT]
     unfold Mat3.mul
-    exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-      (by ring1) (by ring1) (by ring1) (by ring1)
+    exact Mat3.ext
+      (Vec3.ext (by ring1) (by ring1) (by ring1))
+      (Vec3.ext (by ring1) (by ring1) (by ring1))
+      (Vec3.ext (by ring1) (by ring1) (by ring1))
   exact Sym3.ext
     (congrArg Mat3.a00 hM) (congrArg Mat3.a01 hM) (congrArg Mat3.a02 hM)
     (congrArg Mat3.a11 hM) (congrArg Mat3.a12 hM) (congrArg Mat3.a22 hM)
@@ -276,15 +309,15 @@ theorem mulVec_ne_zero {A : Sym3 K} (hDet : A.det ≠ 0) {v : Vec3 K} (hv : v �
 /-- Map a symmetric `3 × 3` matrix along a field embedding `φ : Embedding K L`. -/
 @[expose] def map {L : Type*} [DecidableEq K] [ExplicitField L] [DecidableEq L]
     (φ : Embedding K L) (A : Sym3 K) : Sym3 L :=
-  ⟨φ.toFun A.a00, φ.toFun A.a01, φ.toFun A.a02,
-   φ.toFun A.a11, φ.toFun A.a12, φ.toFun A.a22⟩
+  ⟨⟨φ.toFun A.a00, φ.toFun A.a11, φ.toFun A.a22⟩,
+   ⟨φ.toFun A.a01, φ.toFun A.a02, φ.toFun A.a12⟩⟩
 
 /-- `Sym3.map` preserves `det`. -/
 theorem map_det {L : Type*} [DecidableEq K] [ExplicitField L] [DecidableEq L]
     (φ : Embedding K L) (A : Sym3 K) :
     (A.map φ).det = φ.toFun A.det := by
   unfold map det
-  dsimp only
+  dsimp only [a00, a11, a22, a01, a02, a12]
   rw [φ.map_add, φ.map_sub, φ.map_mul, φ.map_mul, φ.map_mul,
     φ.map_sub, φ.map_sub, φ.map_sub,
     φ.map_mul, φ.map_mul, φ.map_mul, φ.map_mul, φ.map_mul, φ.map_mul]
@@ -295,12 +328,12 @@ theorem map_adj {L : Type*} [DecidableEq K] [ExplicitField L] [DecidableEq L]
     (A.map φ).adj = A.adj.map φ := by
   unfold map adj
   exact Sym3.ext
-    (by dsimp only; rw [φ.map_sub, φ.map_mul, φ.map_mul])
-    (by dsimp only; rw [φ.map_sub, φ.map_mul, φ.map_mul])
-    (by dsimp only; rw [φ.map_sub, φ.map_mul, φ.map_mul])
-    (by dsimp only; rw [φ.map_sub, φ.map_mul, φ.map_mul])
-    (by dsimp only; rw [φ.map_sub, φ.map_mul, φ.map_mul])
-    (by dsimp only; rw [φ.map_sub, φ.map_mul, φ.map_mul])
+    (by dsimp only [a00, a11, a22, a01, a02, a12]; rw [φ.map_sub, φ.map_mul, φ.map_mul])
+    (by dsimp only [a00, a11, a22, a01, a02, a12]; rw [φ.map_sub, φ.map_mul, φ.map_mul])
+    (by dsimp only [a00, a11, a22, a01, a02, a12]; rw [φ.map_sub, φ.map_mul, φ.map_mul])
+    (by dsimp only [a00, a11, a22, a01, a02, a12]; rw [φ.map_sub, φ.map_mul, φ.map_mul])
+    (by dsimp only [a00, a11, a22, a01, a02, a12]; rw [φ.map_sub, φ.map_mul, φ.map_mul])
+    (by dsimp only [a00, a11, a22, a01, a02, a12]; rw [φ.map_sub, φ.map_mul, φ.map_mul])
 
 /-- `Sym3.map` preserves `mulVec`. -/
 theorem map_mulVec {L : Type*} [DecidableEq K] [ExplicitField L] [DecidableEq L]
@@ -450,17 +483,21 @@ theorem isTangent_act_iff (g : PGL3 K) (C : SmoothConic K) (ℓ : P2Line K) :
     rw [Mat3.adj_adj]
     have hT : (Mat3.scale g.mat.det g.mat).transpose = Mat3.scale g.mat.det g.mat.transpose := by
       unfold Mat3.scale Mat3.transpose
-      exact Mat3.ext rfl rfl rfl rfl rfl rfl rfl rfl rfl
+      exact Mat3.ext rfl rfl rfl
     rw [hT]
     have hMul : (Mat3.scale g.mat.det g.mat.transpose).mul g.mat.adj.transpose =
         Mat3.scale g.mat.det (g.mat.adj.mul g.mat).transpose := by
       unfold Mat3.scale Mat3.mul Mat3.transpose
-      exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-        (by ring1) (by ring1) (by ring1) (by ring1)
+      exact Mat3.ext
+        (Vec3.ext (by ring1) (by ring1) (by ring1))
+        (Vec3.ext (by ring1) (by ring1) (by ring1))
+        (Vec3.ext (by ring1) (by ring1) (by ring1))
     rw [hMul, Mat3.adj_mul]
     unfold Mat3.scale Mat3.one Mat3.transpose
-    exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-      (by ring1) (by ring1) (by ring1) (by ring1)
+    exact Mat3.ext
+      (Vec3.ext (by ring1) (by ring1) (by ring1))
+      (Vec3.ext (by ring1) (by ring1) (by ring1))
+      (Vec3.ext (by ring1) (by ring1) (by ring1))
   rw [hProd, Mat3.mulVec_scale_one, Sym3.qform_scale]
   have hPow : (g.mat.det ^ 2) ^ 2 ≠ 0 :=
     ExplicitField.square_nonzero_of_nonzero (ExplicitField.square_nonzero_of_nonzero g.det_ne_zero)
@@ -508,8 +545,8 @@ theorem isTangent_map_iff {L : Type*} [DecidableEq K] [ExplicitField L] [Decidab
 
 /-- Build a diagonal smooth conic `a x² + b y² + c z² = 0` (covering ellipses and hyperbolas). -/
 @[expose] def ofDiagonal (a b c : K) (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0) : SmoothConic K :=
-  ⟨⟨a, 0, 0, b, 0, c⟩, by
-    have hDet : (⟨a, 0, 0, b, 0, c⟩ : Sym3 K).det = a * b * c := by
+  ⟨⟨⟨a, b, c⟩, ⟨0, 0, 0⟩⟩, by
+    have hDet : (⟨⟨a, b, c⟩, ⟨0, 0, 0⟩⟩ : Sym3 K).det = a * b * c := by
       unfold Sym3.det; ring1
     rw [hDet]
     exact ExplicitField.mul_ne_zero (ExplicitField.mul_ne_zero ha hb) hc⟩
@@ -517,8 +554,8 @@ theorem isTangent_map_iff {L : Type*} [DecidableEq K] [ExplicitField L] [Decidab
 /-- Build a smooth projective circle `(x - cx z)² + (y - cy z)² = Qr z²` from its center and
 rational radius quadrance `Qr ≠ 0` (works even when `Qr` is a non-square in `K`). -/
 @[expose] def ofCircleQuadrance (cx cy Qr : K) (hQr : Qr ≠ 0) : SmoothConic K :=
-  ⟨⟨1, 0, -cx, 1, -cy, cx ^ 2 + cy ^ 2 - Qr⟩, by
-    have hDet : (⟨1, 0, -cx, 1, -cy, cx ^ 2 + cy ^ 2 - Qr⟩ : Sym3 K).det = -Qr := by
+  ⟨⟨⟨1, 1, cx ^ 2 + cy ^ 2 - Qr⟩, ⟨0, -cx, -cy⟩⟩, by
+    have hDet : (⟨⟨1, 1, cx ^ 2 + cy ^ 2 - Qr⟩, ⟨0, -cx, -cy⟩⟩ : Sym3 K).det = -Qr := by
       unfold Sym3.det; ring1
     rw [hDet]
     exact ExplicitField.neg_ne_zero_of_ne_zero hQr⟩
@@ -526,18 +563,18 @@ rational radius quadrance `Qr ≠ 0` (works even when `Qr` is a non-square in `K
 /-- Homogenize a displayed affine conic `Curves.Plane.Conic K` (`d x² + e x y + f y² + a x + b y + c = 0`)
 into a smooth projective conic (multiplying by `2` to avoid division by `2`). -/
 @[expose] def ofAffineConic (C : Curves.Plane.Conic K)
-    (hDet : (⟨2 * C.d, C.e, C.a, 2 * C.f, C.b, 2 * C.c⟩ : Sym3 K).det ≠ 0) : SmoothConic K :=
-  ⟨⟨2 * C.d, C.e, C.a, 2 * C.f, C.b, 2 * C.c⟩, hDet⟩
+    (hDet : (⟨⟨2 * C.d, 2 * C.f, 2 * C.c⟩, ⟨C.e, C.a, C.b⟩⟩ : Sym3 K).det ≠ 0) : SmoothConic K :=
+  ⟨⟨⟨2 * C.d, 2 * C.f, 2 * C.c⟩, ⟨C.e, C.a, C.b⟩⟩, hDet⟩
 
 /-- Affine incidence `[x : y : 1] ∈ ofAffineConic C` agrees with `C.Contains ⟨x, y⟩` when `2 ≠ 0`. -/
 theorem ofAffineConic_contains_iff (hTwo : (2 : K) ≠ 0) (C : Curves.Plane.Conic K)
-    (hDet : (⟨2 * C.d, C.e, C.a, 2 * C.f, C.b, 2 * C.c⟩ : Sym3 K).det ≠ 0)
+    (hDet : (⟨⟨2 * C.d, 2 * C.f, 2 * C.c⟩, ⟨C.e, C.a, C.b⟩⟩ : Sym3 K).det ≠ 0)
     (x y : K) (hOne : (1 : K) ≠ 0) :
     (ofAffineConic C hDet).contains ⟨⟨x, y, 1⟩, fun h => hOne (congrArg Vec3.s h)⟩ ↔
       C.Contains ⟨x, y⟩ := by
   unfold contains ofAffineConic Curves.Plane.Conic.Contains Curves.Plane.Conic.evaluate
   dsimp only
-  have hQ : (⟨2 * C.d, C.e, C.a, 2 * C.f, C.b, 2 * C.c⟩ : Sym3 K).qform ⟨x, y, 1⟩ =
+  have hQ : (⟨⟨2 * C.d, 2 * C.f, 2 * C.c⟩, ⟨C.e, C.a, C.b⟩⟩ : Sym3 K).qform ⟨x, y, 1⟩ =
       2 * (C.d * x ^ 2 + C.e * x * y + C.f * y ^ 2 + C.a * x + C.b * y + C.c) := by
     unfold Sym3.qform Sym3.bform Vec3.dot Sym3.mulVec; ring1
   rw [hQ]

@@ -99,7 +99,7 @@ example (model : Cells.Model data source accuracy) (channel : Fin 6)
       (Specification.Table.forms parameter channel).denominatorPairs)
     (contained : patch.box.Contains
       (Radial.point site parameter 2 (Waist.direction quarter span.lower) positive).base) :
-    (requested (powers := powers) model channel related sameModel common contained).1.val =
+    (requested (powers := powers) model channel related sameModel common contained).root =
       point.selectPrimitiveRoot depth accuracy.tolerance accuracy.positive := rfl
 
 /-- The complete former zero-pair acquisition, retaining its three actual caches and original full result type. -/
@@ -114,11 +114,11 @@ private def former (model : Cells.Model data source accuracy)
   let root := point.selectPrimitiveRoot depth accuracy.tolerance accuracy.positive
   let shared := root.readModel inverse sameModel powers
   let comparison := model.comparePrimitive related shared accuracy.tolerance accuracy.positive
-  have paid := (model.coefficientRequest (powers := powers) related pairs
+  let actual := model.coefficientRequest (powers := powers) related pairs
     (fun location => ((congrArg (fun factor : Canonical =>
       factor * differential.numerator.eval location) scale).trans (Basic.one_mul _)).symm)
-    sameModel common contained).2.2.property
-  ⟨⟨root, rfl⟩, ⟨shared, rfl⟩, ⟨comparison, paid⟩⟩
+    sameModel common contained
+  ⟨root, rfl, shared, rfl, comparison, actual.bound_le, actual.residual_le⟩
 
 /-- Every complete former zero-pair request agrees with the generalized original procedure for all original inputs. -/
 example (model : Cells.Model data source accuracy)
@@ -147,9 +147,9 @@ example (model : Cells.Model data source accuracy) {numerator : Pair.Polynomial.
       let root := point.selectPrimitiveRoot depth accuracy.tolerance accuracy.positive
       let shared := root.readModel inverse sameModel powers
       let comparison := model.comparePrimitive related shared accuracy.tolerance accuracy.positive
-      have paid := (model.coefficientRequest (powers := powers) related pairs scale
-        sameModel common contained).2.2.property
-      exact ⟨⟨root, rfl⟩, ⟨shared, rfl⟩, ⟨comparison, paid⟩⟩) := rfl
+      let actual := model.coefficientRequest (powers := powers) related pairs scale
+        sameModel common contained
+      exact ⟨root, rfl, shared, rfl, comparison, actual.bound_le, actual.residual_le⟩) := rfl
 
 /-- Reweighting retains the complete original root, model reading and comparison objects.
 
@@ -171,13 +171,13 @@ example (model : Cells.Model data source accuracy) {numerator : Pair.Polynomial.
       (Radial.point site parameter 2 (Waist.direction quarter span.lower) positive).base) :
     let next := Cells.Model.CoefficientRequest.reweight model sameModel common request nextData
       pairs scale nextCommon contained
-    (next.1.val, next.2.1.val) = (request.1.val, request.2.1.val) ∧
-      HEq next.2.2.val request.2.2.val := by
+    (next.root, next.shared) = (request.root, request.shared) ∧
+      HEq next.comparison request.comparison := by
   dsimp only
   refine ⟨rfl, ?_⟩
-  let equal := congrArg (fun retained => Equivalence.Observation.Comparison retained request.2.1.val.rootReading
+  let equal := congrArg (fun retained => Equivalence.Observation.Comparison retained request.shared.rootReading
     accuracy.tolerance) (model.rootReading_reweight nextData)
-  change HEq (Eq.mpr equal request.2.2.val) request.2.2.val
+  change HEq (Eq.mpr equal request.comparison) request.comparison
   exact cast_heq _ _
 
 end TestPurelib.Curves.Legendre.ParallelCoefficientRequests

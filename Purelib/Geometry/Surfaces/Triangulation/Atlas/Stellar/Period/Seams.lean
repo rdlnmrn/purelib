@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar.Chart.Metric.Transition
-public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar.Chart.Edge
+import Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar.Chart.Edge
 public import Purelib.RationalFunctions.Ascending.Rational.Bounds.FirstOrder
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.RationalFunctions.Multivariate.Composition

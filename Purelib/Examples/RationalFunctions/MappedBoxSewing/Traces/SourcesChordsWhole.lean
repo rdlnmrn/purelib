@@ -95,8 +95,8 @@ public def coverMeanings : DependentVector (fun root : Fin 4 => Equivalence.Name
     Partition.Affine.normalize ⟨0, 1⟩ reciprocal rfl ((physical.get root) index)
   (banks.get root).output_equivalent_ofObservations
     (positive := natCast_pos_direct (n := 1) (Nat.zero_lt_succ 0))
-    (retained.get root).edgePartials
-    (retained.get root).edgePartials_eq (vectorOfFn_apply _ root) rfl rfl (by decide)
+    (retained.get root).output.edgePartials
+    (retained.get root).output.edgePartials_eq (vectorOfFn_apply _ root) rfl rfl (by decide)
     (fun time _ _ => domain root _) reciprocal rfl normalized length_ofFn
     (fun index => getElem_ofFn _ (Fin.cast (show normalized.length = (leaves.get root).length from
       length_ofFn) index) index.isLt)

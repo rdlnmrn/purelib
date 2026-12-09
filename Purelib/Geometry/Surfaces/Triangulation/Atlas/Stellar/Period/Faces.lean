@@ -6,6 +6,7 @@ public import Purelib.Data.Fin.Check
 public import Purelib.Data.Vector.Dependent
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Filter
+import Purelib.Data.Vector.Dependent.Parallel
 
 /-! # Original metric and geometry checks and period observations on every mesh face -/
 
@@ -46,10 +47,10 @@ public structure FacePeriodPreparation (depth : Nat) where
   /-- Each retained row is the actual output of the selected producer at that original face. -/
   original : ∀ face, entries.get face = producer face
 
-/-- Materialize the selected producer once at each original mesh face. -/
+/-- Materialize the selected producer once at each original mesh face in parallel. -/
 @[noinline] public def prepareFacePeriodsUsing (depth : Nat)
     (producer : (face : Fin faces) → mesh.FacePeriodResult depth face) : mesh.FacePeriodPreparation depth :=
-  ⟨producer, DependentVector.ofFn producer, DependentVector.ofFn_get producer⟩
+  ⟨producer, DependentVector.ofFnParallelWith 8 producer, DependentVector.ofFnParallelWith_get 8 producer⟩
 
 /-- Check and retain every original face using the default polygon preparation. -/
 @[noinline] public def prepareFacePeriods (depth : Nat) : mesh.FacePeriodPreparation depth :=
@@ -107,18 +108,42 @@ public abbrev Observations (saved : mesh.FacePeriodPreparation depth) (ready : �
     (grid clock : Quadrature) :=
   DependentVector fun face => PeriodObservation (saved.sources face (ready face)).2 grid.depth clock.depth
 
-/-- Read every original accepted face once with the same actual period and native grids. -/
+/-- Read every original accepted face once in parallel with the same actual period and native grids. -/
 @[noinline] public def observe (saved : mesh.FacePeriodPreparation depth) (ready : ∀ face, saved.ReadyAt face)
     (grid clock : Quadrature) : saved.Observations ready grid clock :=
-  DependentVector.ofFn fun face =>
+  DependentVector.ofFnParallelWith 8 fun face =>
     PeriodObservation.observeFrom (saved.sources face (ready face)).2 grid clock grid.depth clock.depth rfl rfl
+
+/-- Read every original accepted face in parallel reusing certified precomputed face areas. -/
+@[noinline] public def observeWithAreas (saved : mesh.FacePeriodPreparation depth) (ready : ∀ face, saved.ReadyAt face)
+    (grid clock : Quadrature) (areas : Fin faces → Purelib.Data.Rat.Fraction.Rational)
+    (areasEq : ∀ face,
+      let pair := saved.sources face (ready face)
+      areas face = pair.1.surface.readSquareCurvatureOfAdmissions pair.2.curvature pair.2.admission
+        pair.2.constantGaussian grid clock) : saved.Observations ready grid clock :=
+  DependentVector.ofFnParallelWith 8 fun face =>
+    PeriodObservation.observeFromWithArea (saved.sources face (ready face)).2 grid clock grid.depth clock.depth
+      rfl rfl (areas face) (areasEq face)
+
+/-- Reusing certified face areas produces the exact same observation bank as `observe`. -/
+public theorem observeWithAreas_eq (saved : mesh.FacePeriodPreparation depth) (ready : ∀ face, saved.ReadyAt face)
+    (grid clock : Quadrature) (areas : Fin faces → Purelib.Data.Rat.Fraction.Rational)
+    (areasEq : ∀ face,
+      let pair := saved.sources face (ready face)
+      areas face = pair.1.surface.readSquareCurvatureOfAdmissions pair.2.curvature pair.2.admission
+        pair.2.constantGaussian grid clock) :
+    saved.observeWithAreas ready grid clock areas areasEq = saved.observe ready grid clock := by
+  unfold observeWithAreas observe
+  rw [DependentVector.ofFnParallelWith_eq, DependentVector.ofFnParallelWith_eq]
+  exact DependentVector.ofFn_congr _ _ fun face =>
+    PeriodObservation.observeFromWithArea_eq _ grid clock grid.depth clock.depth rfl rfl (areas face) (areasEq face)
 
 /-- A stored face observation is the original signed polygon reading of the same saved source bank and grids. -/
 public theorem observe_original (saved : mesh.FacePeriodPreparation depth) (ready : ∀ face, saved.ReadyAt face)
     (grid clock : Quadrature) (face : Fin faces) :
     (saved.observe ready grid clock).get face =
       PeriodObservation.observeFrom (saved.sources face (ready face)).2 grid clock grid.depth clock.depth rfl rfl :=
-  DependentVector.ofFn_get _ face
+  DependentVector.ofFnParallelWith_get 8 _ face
 
 end FacePeriodPreparation
 

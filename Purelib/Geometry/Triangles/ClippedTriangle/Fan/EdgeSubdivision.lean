@@ -7,6 +7,7 @@ import Purelib.Geometry.Triangles.AffineCut
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Edge subdivision under actual grid cuts
 
@@ -26,7 +27,7 @@ open Purelib.Geometry.Triangles
 open Purelib.Geometry.Plane (Point)
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Polygons.SignedArea
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 /-- The continued reading of a triangle vanishes when its signed area vanishes. -/

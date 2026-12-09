@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Frame.Clearance
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Frame.Clearance
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Edge.Angular
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Edge.Frame
 public import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison

@@ -8,6 +8,7 @@ import Purelib.Geometry.Triangles.BoxRefinement.ProgressDecision
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Face areas at a bounded recovery flip
 
@@ -25,7 +26,7 @@ open Purelib.Data.List
 open Purelib.Data.Rat.Fraction
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-- Both replacement faces have nonzero signed area exactly when their factors do.
 

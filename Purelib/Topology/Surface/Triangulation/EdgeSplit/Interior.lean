@@ -1,7 +1,8 @@
 module
+import Purelib.Data.List.Map
 
 public import Purelib.Topology.Surface.Triangulation.EdgeSplit.Incidence
-public import Purelib.Topology.Surface.Triangulation.Link
+import Purelib.Topology.Surface.Triangulation.Link
 import Purelib.Data.Fin.Bijection.Transposition
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.List.OfFn.Basic
@@ -305,7 +306,7 @@ theorem remaining_incidence (checked : Incidence sourceGluing) (selected : Fin o
     second.previous.edge.map Insertion.oldVertex]
   have old := (Stokes.triangleEdgeOccurrences_reindex
     (fun position => (owner.faces position).map Insertion.oldVertex) (faceOrder checked selected)).trans
-      ((owner.map Insertion.oldVertex).incidence)
+      ((owner.mapVertices Insertion.oldVertex).incidence)
   rewrite [source_occurrences] at old
   have firstOrder : Stokes.EdgeReordering firstWord
       ((owner.faces first.face).map Insertion.oldVertex).boundary := by
@@ -347,7 +348,7 @@ theorem remaining_incidence (checked : Incidence sourceGluing) (selected : Fin o
         edge.reverse :: second.next.edge.map Insertion.oldVertex ::
         second.previous.edge.map Insertion.oldVertex :: tail)
       ((boundary ++ before) ++ edge :: edge.reverse :: after) := by
-    dsimp only [Stokes.Triangulation.map] at reordered
+    dsimp only [Stokes.Triangulation.mapVertices] at reordered
     rewrite [pairedSplit] at reordered
     dsimp only [firstWord, secondWord] at reordered
     rewrite [secondEdge, Stokes.OrientedEdge.map_reverse] at reordered

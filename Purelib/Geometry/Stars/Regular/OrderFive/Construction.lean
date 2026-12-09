@@ -1,5 +1,5 @@
 module
-public import Purelib.Algebra.Group.Basic
+import Purelib.Algebra.Group.Basic
 public import Purelib.Data.Nat.Order
 public import Purelib.Algebra.Group.Negation
 import Purelib.Algebra.Field.ExplicitField
@@ -191,295 +191,300 @@ variable {K : Type*} [ExplicitField K]
       (2 : K) * (5 - root) = spreadRoot ^ 2 := spreadSquare.symm
       _ = 0 := by rw [zero]; ring1
   exact
-    { line₀ := Line.Basic.xAxis
-      line₁ := orderFiveLine₁ root spreadRoot spreadRootNonzero
-      line₂ := orderFiveLine₂ root spreadRoot spreadRootNonzero
-        rootNeThree
-      line₃ := orderFiveLine₃ root spreadRoot spreadRootNonzero
-        rootMinusThreeNonzero
-      line₄ := orderFiveLine₄ root spreadRoot spreadRootNonzero
-      line₀NonNull := by
-        intro nullNorm
-        apply (one_ne_zero : (1 : K) ≠ 0)
-        calc
-          (1 : K) = 0 ^ 2 + 1 ^ 2 := by ring1
-          _ = 0 := nullNorm
-      line₁NonNull := by
-        intro nullNorm
-        apply (ExplicitField.mul_ne_zero eightNonzero rootNeThree)
-        calc
-          (8 : K) * (3 - root) =
-              spreadRoot ^ 2 + (3 - root) ^ 2 -
-                (root ^ 2 - 5) := by
-                  rw [spreadSquare]
-                  ring1
-          _ = spreadRoot ^ 2 + (3 - root) ^ 2 := by
-                rw [rootSquare]
-                ring1
-          _ = 0 := nullNorm
-      line₂NonNull := by
-        intro nullNorm
-        apply (ExplicitField.mul_ne_zero
-          (show (32 : K) ≠ 0 by
-            have thirtyTwoAsProduct : (32 : K) = 2 * 2 * 2 * 2 * 2 := by ring1
-            rw [thirtyTwoAsProduct]
-            exact ExplicitField.mul_ne_zero
+    { lines :=
+        { first := Line.Basic.xAxis
+          second := orderFiveLine₁ root spreadRoot spreadRootNonzero
+          third := orderFiveLine₂ root spreadRoot spreadRootNonzero
+            rootNeThree
+          fourth := orderFiveLine₃ root spreadRoot spreadRootNonzero
+            rootMinusThreeNonzero
+          fifth := orderFiveLine₄ root spreadRoot spreadRootNonzero }
+      nonNull :=
+        { line₀NonNull := by
+            intro nullNorm
+            apply (one_ne_zero : (1 : K) ≠ 0)
+            calc
+              (1 : K) = 0 ^ 2 + 1 ^ 2 := by ring1
+              _ = 0 := nullNorm
+          line₁NonNull := by
+            intro nullNorm
+            apply (ExplicitField.mul_ne_zero eightNonzero rootNeThree)
+            calc
+              (8 : K) * (3 - root) =
+                  spreadRoot ^ 2 + (3 - root) ^ 2 -
+                    (root ^ 2 - 5) := by
+                      rw [spreadSquare]
+                      ring1
+              _ = spreadRoot ^ 2 + (3 - root) ^ 2 := by
+                    rw [rootSquare]
+                    ring1
+              _ = 0 := nullNorm
+          line₂NonNull := by
+            intro nullNorm
+            apply (ExplicitField.mul_ne_zero
+              (show (32 : K) ≠ 0 by
+                have thirtyTwoAsProduct : (32 : K) = 2 * 2 * 2 * 2 * 2 := by ring1
+                rw [thirtyTwoAsProduct]
+                exact ExplicitField.mul_ne_zero
+                  (ExplicitField.mul_ne_zero
+                    (ExplicitField.mul_ne_zero
+                      (ExplicitField.mul_ne_zero twoNonzero twoNonzero)
+                      twoNonzero) twoNonzero) twoNonzero)
+              sevenMinusThreeRootNonzero)
+            calc
+              (32 : K) * (7 - 3 * root) =
+                  spreadRoot ^ 2 * (3 - root) ^ 2 +
+                    (2 - 2 * root) ^ 2 -
+                    (root ^ 2 - 5) * (26 - 2 * root) := by
+                      rw [spreadSquare]
+                      ring1
+              _ = spreadRoot ^ 2 * (3 - root) ^ 2 +
+                    (2 - 2 * root) ^ 2 := by
+                      rw [rootSquare]
+                      ring1
+              _ = (spreadRoot * (3 - root)) ^ 2 +
+                    (2 - 2 * root) ^ 2 := by ring1
+              _ = 0 := nullNorm
+          line₃NonNull := by
+            intro nullNorm
+            apply (ExplicitField.mul_ne_zero
+              (show (32 : K) ≠ 0 by
+                have thirtyTwoAsProduct : (32 : K) = 2 * 2 * 2 * 2 * 2 := by ring1
+                rw [thirtyTwoAsProduct]
+                exact ExplicitField.mul_ne_zero
+                  (ExplicitField.mul_ne_zero
+                    (ExplicitField.mul_ne_zero
+                      (ExplicitField.mul_ne_zero twoNonzero twoNonzero)
+                      twoNonzero) twoNonzero) twoNonzero)
+              sevenMinusThreeRootNonzero)
+            calc
+              (32 : K) * (7 - 3 * root) =
+                  spreadRoot ^ 2 * (root - 3) ^ 2 +
+                    (2 - 2 * root) ^ 2 -
+                    (root ^ 2 - 5) * (26 - 2 * root) := by
+                      rw [spreadSquare]
+                      ring1
+              _ = spreadRoot ^ 2 * (root - 3) ^ 2 +
+                    (2 - 2 * root) ^ 2 := by
+                      rw [rootSquare]
+                      ring1
+              _ = (spreadRoot * (root - 3)) ^ 2 +
+                    (2 - 2 * root) ^ 2 := by ring1
+              _ = 0 := nullNorm
+          line₄NonNull := by
+            intro nullNorm
+            apply (ExplicitField.mul_ne_zero eightNonzero rootNeThree)
+            calc
+              (8 : K) * (3 - root) =
+                  spreadRoot ^ 2 + (3 - root) ^ 2 -
+                    (root ^ 2 - 5) := by
+                      rw [spreadSquare]
+                      ring1
+              _ = (-spreadRoot) ^ 2 + (3 - root) ^ 2 := by
+                    rw [rootSquare]
+                    ring1
+              _ = 0 := nullNorm }
+      nonparallelBase :=
+        { line₀Line₁Nonparallel := by
+            intro parallel
+            apply spreadRootNonzero
+            unfold Line.Parallel Line.Basic.xAxis
+              orderFiveLine₁ at parallel
+            calc
+              spreadRoot = -(0 * (3 - root) - spreadRoot * 1) := by ring1
+              _ = 0 := by rw [parallel]; ring1
+          line₀Line₂Nonparallel := by
+            intro parallel
+            apply (ExplicitField.mul_ne_zero spreadRootNonzero rootNeThree)
+            unfold Line.Parallel Line.Basic.xAxis
+              orderFiveLine₂ at parallel
+            calc
+              spreadRoot * (3 - root) =
+                  -(0 * (2 - 2 * root) - spreadRoot * (3 - root) * 1) := by ring1
+              _ = 0 := by rw [parallel]; ring1
+          line₀Line₃Nonparallel := by
+            intro parallel
+            apply (ExplicitField.mul_ne_zero spreadRootNonzero
+              rootMinusThreeNonzero)
+            unfold Line.Parallel Line.Basic.xAxis
+              orderFiveLine₃ at parallel
+            calc
+              spreadRoot * (root - 3) =
+                  -(0 * (2 - 2 * root) - spreadRoot * (root - 3) * 1) := by ring1
+              _ = 0 := by rw [parallel]; ring1
+          line₀Line₄Nonparallel := by
+            intro parallel
+            apply spreadRootNonzero
+            unfold Line.Parallel Line.Basic.xAxis
+              orderFiveLine₄ at parallel
+            calc
+              spreadRoot = 0 * (3 - root) - (-spreadRoot) * 1 := by ring1
+              _ = 0 := parallel }
+      nonparallelTail :=
+        { line₁Line₂Nonparallel := by
+            intro parallel
+            have productNonzero := ExplicitField.mul_ne_zero
               (ExplicitField.mul_ne_zero
-                (ExplicitField.mul_ne_zero
-                  (ExplicitField.mul_ne_zero twoNonzero twoNonzero)
-                  twoNonzero) twoNonzero) twoNonzero)
-          sevenMinusThreeRootNonzero)
-        calc
-          (32 : K) * (7 - 3 * root) =
-              spreadRoot ^ 2 * (3 - root) ^ 2 +
-                (2 - 2 * root) ^ 2 -
-                (root ^ 2 - 5) * (26 - 2 * root) := by
-                  rw [spreadSquare]
-                  ring1
-          _ = spreadRoot ^ 2 * (3 - root) ^ 2 +
-                (2 - 2 * root) ^ 2 := by
-                  rw [rootSquare]
-                  ring1
-          _ = (spreadRoot * (3 - root)) ^ 2 +
-                (2 - 2 * root) ^ 2 := by ring1
-          _ = 0 := nullNorm
-      line₃NonNull := by
-        intro nullNorm
-        apply (ExplicitField.mul_ne_zero
-          (show (32 : K) ≠ 0 by
-            have thirtyTwoAsProduct : (32 : K) = 2 * 2 * 2 * 2 * 2 := by ring1
-            rw [thirtyTwoAsProduct]
-            exact ExplicitField.mul_ne_zero
+                (show (4 : K) ≠ 0 from fourNonzero) spreadRootNonzero)
+              rootMinusThreeNonzero
+            apply productNonzero
+            unfold Line.Parallel
+              orderFiveLine₁
+              orderFiveLine₂ at parallel
+            calc
+              (4 : K) * spreadRoot * (root - 3) =
+                  spreadRoot * (2 - 2 * root) -
+                    spreadRoot * (3 - root) * (3 - root) +
+                    spreadRoot * (root ^ 2 - 5) := by ring1
+              _ = 0 := by rw [parallel, rootSquare]; ring1
+          line₁Line₃Nonparallel := by
+            intro parallel
+            apply (ExplicitField.mul_ne_zero
+              (ExplicitField.mul_ne_zero eightNonzero spreadRootNonzero)
+              rootNeTwo)
+            unfold Line.Parallel
+              orderFiveLine₁
+              orderFiveLine₃ at parallel
+            calc
+              (8 : K) * spreadRoot * (2 - root) =
+                  spreadRoot * (2 - 2 * root) -
+                    spreadRoot * (root - 3) * (3 - root) -
+                    spreadRoot * (root ^ 2 - 5) := by ring1
+              _ = 0 := by rw [parallel, rootSquare]; ring1
+          line₁Line₄Nonparallel := by
+            intro parallel
+            apply (ExplicitField.mul_ne_zero
+              (ExplicitField.mul_ne_zero twoNonzero spreadRootNonzero)
+              rootNeThree)
+            unfold Line.Parallel
+              orderFiveLine₁
+              orderFiveLine₄ at parallel
+            calc
+              (2 : K) * spreadRoot * (3 - root) =
+                  spreadRoot * (3 - root) - (-spreadRoot) * (3 - root) := by ring1
+              _ = 0 := parallel
+          line₂Line₃Nonparallel := by
+            intro parallel
+            apply (ExplicitField.mul_ne_zero
               (ExplicitField.mul_ne_zero
-                (ExplicitField.mul_ne_zero
-                  (ExplicitField.mul_ne_zero twoNonzero twoNonzero)
-                  twoNonzero) twoNonzero) twoNonzero)
-          sevenMinusThreeRootNonzero)
-        calc
-          (32 : K) * (7 - 3 * root) =
-              spreadRoot ^ 2 * (root - 3) ^ 2 +
-                (2 - 2 * root) ^ 2 -
-                (root ^ 2 - 5) * (26 - 2 * root) := by
-                  rw [spreadSquare]
-                  ring1
-          _ = spreadRoot ^ 2 * (root - 3) ^ 2 +
-                (2 - 2 * root) ^ 2 := by
-                  rw [rootSquare]
-                  ring1
-          _ = (spreadRoot * (root - 3)) ^ 2 +
-                (2 - 2 * root) ^ 2 := by ring1
-          _ = 0 := nullNorm
-      line₄NonNull := by
-        intro nullNorm
-        apply (ExplicitField.mul_ne_zero eightNonzero rootNeThree)
-        calc
-          (8 : K) * (3 - root) =
-              spreadRoot ^ 2 + (3 - root) ^ 2 -
-                (root ^ 2 - 5) := by
-                  rw [spreadSquare]
-                  ring1
-          _ = (-spreadRoot) ^ 2 + (3 - root) ^ 2 := by
-                rw [rootSquare]
-                ring1
-          _ = 0 := nullNorm
-      line₀Line₁Nonparallel := by
-        intro parallel
-        apply spreadRootNonzero
-        unfold Line.Parallel Line.Basic.xAxis
-          orderFiveLine₁ at parallel
-        calc
-          spreadRoot = -(0 * (3 - root) - spreadRoot * 1) := by ring1
-          _ = 0 := by rw [parallel]; ring1
-      line₀Line₂Nonparallel := by
-        intro parallel
-        apply (ExplicitField.mul_ne_zero spreadRootNonzero rootNeThree)
-        unfold Line.Parallel Line.Basic.xAxis
-          orderFiveLine₂ at parallel
-        calc
-          spreadRoot * (3 - root) =
-              -(0 * (2 - 2 * root) - spreadRoot * (3 - root) * 1) := by ring1
-          _ = 0 := by rw [parallel]; ring1
-      line₀Line₃Nonparallel := by
-        intro parallel
-        apply (ExplicitField.mul_ne_zero spreadRootNonzero
-          rootMinusThreeNonzero)
-        unfold Line.Parallel Line.Basic.xAxis
-          orderFiveLine₃ at parallel
-        calc
-          spreadRoot * (root - 3) =
-              -(0 * (2 - 2 * root) - spreadRoot * (root - 3) * 1) := by ring1
-          _ = 0 := by rw [parallel]; ring1
-      line₀Line₄Nonparallel := by
-        intro parallel
-        apply spreadRootNonzero
-        unfold Line.Parallel Line.Basic.xAxis
-          orderFiveLine₄ at parallel
-        calc
-          spreadRoot = 0 * (3 - root) - (-spreadRoot) * 1 := by ring1
-          _ = 0 := parallel
-      line₁Line₂Nonparallel := by
-        intro parallel
-        have productNonzero := ExplicitField.mul_ne_zero
-          (ExplicitField.mul_ne_zero
-            (show (4 : K) ≠ 0 from fourNonzero) spreadRootNonzero)
-          rootMinusThreeNonzero
-        apply productNonzero
-        unfold Line.Parallel
-          orderFiveLine₁
-          orderFiveLine₂ at parallel
-        calc
-          (4 : K) * spreadRoot * (root - 3) =
-              spreadRoot * (2 - 2 * root) -
-                spreadRoot * (3 - root) * (3 - root) +
-                spreadRoot * (root ^ 2 - 5) := by ring1
-          _ = 0 := by rw [parallel, rootSquare]; ring1
-      line₁Line₃Nonparallel := by
-        intro parallel
-        apply (ExplicitField.mul_ne_zero
-          (ExplicitField.mul_ne_zero eightNonzero spreadRootNonzero)
-          rootNeTwo)
-        unfold Line.Parallel
-          orderFiveLine₁
-          orderFiveLine₃ at parallel
-        calc
-          (8 : K) * spreadRoot * (2 - root) =
-              spreadRoot * (2 - 2 * root) -
-                spreadRoot * (root - 3) * (3 - root) -
-                spreadRoot * (root ^ 2 - 5) := by ring1
-          _ = 0 := by rw [parallel, rootSquare]; ring1
-      line₁Line₄Nonparallel := by
-        intro parallel
-        apply (ExplicitField.mul_ne_zero
-          (ExplicitField.mul_ne_zero twoNonzero spreadRootNonzero)
-          rootNeThree)
-        unfold Line.Parallel
-          orderFiveLine₁
-          orderFiveLine₄ at parallel
-        calc
-          (2 : K) * spreadRoot * (3 - root) =
-              spreadRoot * (3 - root) - (-spreadRoot) * (3 - root) := by ring1
-          _ = 0 := parallel
-      line₂Line₃Nonparallel := by
-        intro parallel
-        apply (ExplicitField.mul_ne_zero
-          (ExplicitField.mul_ne_zero
-            (ExplicitField.mul_ne_zero fourNonzero spreadRootNonzero)
-            rootNeThree) rootNeOne)
-        unfold Line.Parallel
-          orderFiveLine₂
-          orderFiveLine₃ at parallel
-        calc
-          (4 : K) * spreadRoot * (3 - root) * (1 - root) =
-              spreadRoot * (3 - root) * (2 - 2 * root) -
-                spreadRoot * (root - 3) * (2 - 2 * root) := by ring1
-          _ = 0 := parallel
-      line₂Line₄Nonparallel := by
-        intro parallel
-        apply (ExplicitField.mul_ne_zero
-          (ExplicitField.mul_ne_zero eightNonzero spreadRootNonzero)
-          rootNeTwo)
-        unfold Line.Parallel
-          orderFiveLine₂
-          orderFiveLine₄ at parallel
-        calc
-          (8 : K) * spreadRoot * (2 - root) =
-              spreadRoot * (3 - root) * (3 - root) -
-                (-spreadRoot) * (2 - 2 * root) -
-                spreadRoot * (root ^ 2 - 5) := by ring1
-          _ = 0 := by rw [parallel, rootSquare]; ring1
-      line₃Line₄Nonparallel := by
-        intro parallel
-        apply (ExplicitField.mul_ne_zero
-          (ExplicitField.mul_ne_zero fourNonzero spreadRootNonzero)
-          rootMinusThreeNonzero)
-        unfold Line.Parallel
-          orderFiveLine₃
-          orderFiveLine₄ at parallel
-        calc
-          (4 : K) * spreadRoot * (root - 3) =
-              spreadRoot * (root - 3) * (3 - root) -
-                (-spreadRoot) * (2 - 2 * root) -
-                (-spreadRoot * (root ^ 2 - 5)) := by ring1
-          _ = 0 := by rw [parallel, rootSquare]; ring1
-      reflectAround₀ := by
-        unfold Line.Equivalent
-        simp only [Line.reflectLine, Line.reflectedLineA, Line.reflectedLineB, Line.reflectedLineC,
-          Line.Basic.lineNorm, Line.Basic.xAxis,
-            orderFiveLine₁,
-            orderFiveLine₄]
-        constructor
-        · ring1
-        constructor <;> ring1
-      reflectAround₁ := by
-        unfold Line.Equivalent
-        simp only [Line.reflectLine, Line.reflectedLineA, Line.reflectedLineB, Line.reflectedLineC,
-          Line.Basic.lineNorm, Line.Basic.xAxis,
-            orderFiveLine₁,
-            orderFiveLine₂]
-        constructor
-        · apply Group.eq_of_sub_eq_zero
-          calc
-            _ = (root * spreadRoot - 3 * spreadRoot) *
-                  (root ^ 2 - 5) +
-                (-root * spreadRoot + 3 * spreadRoot) *
-                  (spreadRoot ^ 2 - 2 * (5 - root)) := by ring1
-            _ = 0 := by rw [rootSquare, spreadSquare]; ring1
-        constructor <;> ring1
-      reflectAround₂ := by
-        unfold Line.Equivalent
-        simp only [Line.reflectLine, Line.reflectedLineA, Line.reflectedLineB, Line.reflectedLineC,
-          Line.Basic.lineNorm, orderFiveLine₁,
-            orderFiveLine₂,
-            orderFiveLine₃]
-        constructor
-        · apply Group.eq_of_sub_eq_zero
-          calc
-            _ = (2 * root ^ 3 * spreadRoot -
-                  10 * root ^ 2 * spreadRoot +
-                  6 * root * spreadRoot + 34 * spreadRoot) *
-                  (root ^ 2 - 5) +
-                (-root ^ 4 * spreadRoot +
-                  6 * root ^ 3 * spreadRoot -
-                  12 * root ^ 2 * spreadRoot +
-                  18 * root * spreadRoot - 27 * spreadRoot) *
-                  (spreadRoot ^ 2 - 2 * (5 - root)) := by ring1
-            _ = 0 := by rw [rootSquare, spreadSquare]; ring1
-        constructor <;> ring1
-      reflectAround₃ := by
-        unfold Line.Equivalent
-        simp only [Line.reflectLine, Line.reflectedLineA, Line.reflectedLineB, Line.reflectedLineC,
-          Line.Basic.lineNorm, orderFiveLine₂,
-            orderFiveLine₃,
-            orderFiveLine₄]
-        constructor
-        · apply Group.eq_of_sub_eq_zero
-          calc
-            _ = -(2 * root ^ 3 * spreadRoot -
-                  10 * root ^ 2 * spreadRoot +
-                  6 * root * spreadRoot + 34 * spreadRoot) *
-                  (root ^ 2 - 5) -
-                (-root ^ 4 * spreadRoot +
-                  6 * root ^ 3 * spreadRoot -
-                  12 * root ^ 2 * spreadRoot +
-                  18 * root * spreadRoot - 27 * spreadRoot) *
-                  (spreadRoot ^ 2 - 2 * (5 - root)) := by ring1
-            _ = 0 := by rw [rootSquare, spreadSquare]; ring1
-        constructor <;> ring1
-      reflectAround₄ := by
-        unfold Line.Equivalent
-        simp only [Line.reflectLine, Line.reflectedLineA, Line.reflectedLineB, Line.reflectedLineC,
-          Line.Basic.lineNorm, Line.Basic.xAxis,
-            orderFiveLine₃,
-            orderFiveLine₄]
-        constructor
-        · apply Group.eq_of_sub_eq_zero
-          calc
-            _ = -(root * spreadRoot - 3 * spreadRoot) *
-                  (root ^ 2 - 5) -
-                (-root * spreadRoot + 3 * spreadRoot) *
-                  (spreadRoot ^ 2 - 2 * (5 - root)) := by ring1
-            _ = 0 := by rw [rootSquare, spreadSquare]; ring1
-        constructor <;> ring1 }
+                (ExplicitField.mul_ne_zero fourNonzero spreadRootNonzero)
+                rootNeThree) rootNeOne)
+            unfold Line.Parallel
+              orderFiveLine₂
+              orderFiveLine₃ at parallel
+            calc
+              (4 : K) * spreadRoot * (3 - root) * (1 - root) =
+                  spreadRoot * (3 - root) * (2 - 2 * root) -
+                    spreadRoot * (root - 3) * (2 - 2 * root) := by ring1
+              _ = 0 := parallel
+          line₂Line₄Nonparallel := by
+            intro parallel
+            apply (ExplicitField.mul_ne_zero
+              (ExplicitField.mul_ne_zero eightNonzero spreadRootNonzero)
+              rootNeTwo)
+            unfold Line.Parallel
+              orderFiveLine₂
+              orderFiveLine₄ at parallel
+            calc
+              (8 : K) * spreadRoot * (2 - root) =
+                  spreadRoot * (3 - root) * (3 - root) -
+                    (-spreadRoot) * (2 - 2 * root) -
+                    spreadRoot * (root ^ 2 - 5) := by ring1
+              _ = 0 := by rw [parallel, rootSquare]; ring1
+          line₃Line₄Nonparallel := by
+            intro parallel
+            apply (ExplicitField.mul_ne_zero
+              (ExplicitField.mul_ne_zero fourNonzero spreadRootNonzero)
+              rootMinusThreeNonzero)
+            unfold Line.Parallel
+              orderFiveLine₃
+              orderFiveLine₄ at parallel
+            calc
+              (4 : K) * spreadRoot * (root - 3) =
+                  spreadRoot * (root - 3) * (3 - root) -
+                    (-spreadRoot) * (2 - 2 * root) -
+                    (-spreadRoot * (root ^ 2 - 5)) := by ring1
+              _ = 0 := by rw [parallel, rootSquare]; ring1 }
+      reflections :=
+        { aroundFirst := by
+            unfold Line.Equivalent
+            simp only [Line.reflectLine, Line.reflectedLineA, Line.reflectedLineB, Line.reflectedLineC,
+              Line.Basic.lineNorm, Line.Basic.xAxis,
+                orderFiveLine₁,
+                orderFiveLine₄]
+            constructor
+            · ring1
+            constructor <;> ring1
+          aroundSecond := by
+            unfold Line.Equivalent
+            simp only [Line.reflectLine, Line.reflectedLineA, Line.reflectedLineB, Line.reflectedLineC,
+              Line.Basic.lineNorm, Line.Basic.xAxis,
+                orderFiveLine₁,
+                orderFiveLine₂]
+            constructor
+            · apply Group.eq_of_sub_eq_zero
+              calc
+                _ = (root * spreadRoot - 3 * spreadRoot) *
+                      (root ^ 2 - 5) +
+                    (-root * spreadRoot + 3 * spreadRoot) *
+                      (spreadRoot ^ 2 - 2 * (5 - root)) := by ring1
+                _ = 0 := by rw [rootSquare, spreadSquare]; ring1
+            constructor <;> ring1
+          aroundThird := by
+            unfold Line.Equivalent
+            simp only [Line.reflectLine, Line.reflectedLineA, Line.reflectedLineB, Line.reflectedLineC,
+              Line.Basic.lineNorm, orderFiveLine₁,
+                orderFiveLine₂,
+                orderFiveLine₃]
+            constructor
+            · apply Group.eq_of_sub_eq_zero
+              calc
+                _ = (2 * root ^ 3 * spreadRoot -
+                      10 * root ^ 2 * spreadRoot +
+                      6 * root * spreadRoot + 34 * spreadRoot) *
+                      (root ^ 2 - 5) +
+                    (-root ^ 4 * spreadRoot +
+                      6 * root ^ 3 * spreadRoot -
+                      12 * root ^ 2 * spreadRoot +
+                      18 * root * spreadRoot - 27 * spreadRoot) *
+                      (spreadRoot ^ 2 - 2 * (5 - root)) := by ring1
+                _ = 0 := by rw [rootSquare, spreadSquare]; ring1
+            constructor <;> ring1
+          aroundFourth := by
+            unfold Line.Equivalent
+            simp only [Line.reflectLine, Line.reflectedLineA, Line.reflectedLineB, Line.reflectedLineC,
+              Line.Basic.lineNorm, orderFiveLine₂,
+                orderFiveLine₃,
+                orderFiveLine₄]
+            constructor
+            · apply Group.eq_of_sub_eq_zero
+              calc
+                _ = -(2 * root ^ 3 * spreadRoot -
+                      10 * root ^ 2 * spreadRoot +
+                      6 * root * spreadRoot + 34 * spreadRoot) *
+                      (root ^ 2 - 5) -
+                    (-root ^ 4 * spreadRoot +
+                      6 * root ^ 3 * spreadRoot -
+                      12 * root ^ 2 * spreadRoot +
+                      18 * root * spreadRoot - 27 * spreadRoot) *
+                      (spreadRoot ^ 2 - 2 * (5 - root)) := by ring1
+                _ = 0 := by rw [rootSquare, spreadSquare]; ring1
+            constructor <;> ring1
+          aroundFifth := by
+            unfold Line.Equivalent
+            simp only [Line.reflectLine, Line.reflectedLineA, Line.reflectedLineB, Line.reflectedLineC,
+              Line.Basic.lineNorm, Line.Basic.xAxis,
+                orderFiveLine₃,
+                orderFiveLine₄]
+            constructor
+            · apply Group.eq_of_sub_eq_zero
+              calc
+                _ = -(root * spreadRoot - 3 * spreadRoot) *
+                      (root ^ 2 - 5) -
+                    (-root * spreadRoot + 3 * spreadRoot) *
+                      (spreadRoot ^ 2 - 2 * (5 - root)) := by ring1
+                _ = 0 := by rw [rootSquare, spreadSquare]; ring1
+            constructor <;> ring1 } }
 end Purelib.Geometry.Stars.Regular.OrderFive.Construction
 
 end

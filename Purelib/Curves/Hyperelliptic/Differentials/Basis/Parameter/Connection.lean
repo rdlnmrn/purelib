@@ -1,12 +1,12 @@
 module
 
+public import Purelib.Curves.Hyperelliptic.Differentials.Basis.Parameter.EvenColumn
+import Purelib.Curves.Hyperelliptic.Differentials.Basis.Parameter.Exact
 public import Purelib.Curves.Hyperelliptic.Differentials.Basis.Parameter.OddColumn
-public import Purelib.Curves.Hyperelliptic.Differentials.Basis.Parameter.PrimitivePath
 public import Purelib.Curves.Hyperelliptic.Preparation.Fibre
 public import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Basic
 
-open Purelib.Data.Rat (AccuracyRequest)
 /-! # The complete finite parameter connection on a retained hyperelliptic fibre
 
 Each row is the derivative of the original column with that index. The
@@ -29,8 +29,6 @@ open Purelib.Data.Vector (DependentVector)
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Basic.DensePolynomial
 open Purelib.Polynomial.Dense.Bivariate.Basic (GaussianBivariate)
-open Purelib.Riemann.Paths
-open Purelib.Riemann.Paths.OwnerTraceReadings (Owner OwnerJoin)
 
 variable {genus : Nat} (family : GaussianBivariate) (parameter : Canonical)
     (fibre : Parameter.Fibre (genus := genus) family parameter) (jet : Jet fibre.val)
@@ -185,15 +183,15 @@ def coefficient (rowIndex columnIndex : Fin (2 * genus)) : Canonical :=
 def primitives (index : Fin (2 * genus)) :
     OddPowerDifferential fibre.val.polynomial × OddPowerDifferential fibre.val.polynomial :=
   let retained := (bank.row index).1
-  ⟨retained.1.1.primitive, retained.2.1.val.primitive⟩
+  ⟨retained.chain.1.primitive, retained.degree.primitive⟩
 
 /-- Both stored primitives retain the exact formal derivatives of that same connection row. -/
 theorem primitives_exact (index : Fin (2 * genus)) :
     let original := bank.primitives index
     let retained := (bank.row index).1
     original.1.denominatorPairs = 0 ∧ original.2.denominatorPairs = 0 ∧
-      original.1.coefficient.derivative.Equal retained.1.1.specification.differential.coefficient ∧
-      original.2.coefficient.derivative.Equal retained.2.1.val.specification.differential.coefficient :=
+      original.1.coefficient.derivative.Equal retained.chain.1.specification.differential.coefficient ∧
+      original.2.coefficient.derivative.Equal retained.degree.specification.differential.coefficient :=
   Reduced.exactPrimitive_certificates (bank.row index).1
 
 /-- The actual connection row has the existing finite coefficient identity on this same fibre. -/
@@ -203,31 +201,11 @@ theorem row_coefficient_eq (index : Fin (2 * genus)) (point : Canonical) :
     let value := fibre.val.polynomial.eval point
     (input.scale * input.numerator.eval point) * value =
       (combination fibre.val jet (bank.coordinates index)).eval point * value ^ (input.denominatorPairs + 1) +
-        (retained.2.1.val.specification.differential.scale *
-          retained.2.1.val.specification.differential.numerator.eval point) * value ^ input.denominatorPairs +
-        retained.1.exactCoefficient point * value :=
+        (retained.degree.specification.differential.scale *
+          retained.degree.specification.differential.numerator.eval point) * value ^ input.denominatorPairs +
+        retained.chain.exactCoefficient point * value :=
   Parameter.coefficient_eq fibre.val jet preparation (columnDifferential family parameter fibre jet index)
     (bank.row index).1 (bank.row index).2.val point
-
-variable {base : Canonical} {start finish : Owner (fibre.val.polynomial.eval base)}
-    (path : OwnerTracePath.OwnerPath fibre.val.polynomial base start base finish)
-    (join : OwnerJoin finish start) (request : Fin (2 * genus) → AccuracyRequest)
-
-/-- Observe both exact primitives of every original row on the same retained returning owner path.
-
-Each row consumes its stored algebraic reduction and its own request.
-The original closing join belongs to the path, independently of the row.
--/
-def observePrimitives :
-    DependentVector (fun index : Fin (2 * genus) =>
-      Reduced.PrimitiveObservations (bank.row index).1 path join (request index)) :=
-  DependentVector.ofFn (fun index => Reduced.observePrimitives (bank.row index).1 path join (request index))
-
-/-- Read the original exact observation at every original bounded row index. -/
-theorem observePrimitives_get (index : Fin (2 * genus)) :
-    (bank.observePrimitives path join request).get index =
-      Reduced.observePrimitives (bank.row index).1 path join (request index) :=
-  DependentVector.ofFn_get _ index
 
 end ConnectionBank
 

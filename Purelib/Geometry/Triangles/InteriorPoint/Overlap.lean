@@ -1,4 +1,5 @@
 module
+import Purelib.Data.Rat.Fraction.Order.Field
 
 public import Purelib.Geometry.Triangles.InteriorPoint
 public import Purelib.Geometry.Triangles.Containment.Decision
@@ -35,11 +36,9 @@ def towardCentroid {p a b c : Point Rational} (closed : LiesOnTriangle.Weights p
   have weightPositive (weight : Rational) (h : 0 ≤ weight) :
       0 < complement * weight + step * (1 / 3 : Rational) :=
     Arithmetic.add_pos_of_nonneg_of_pos_direct (Arithmetic.mul_nonneg_direct nonnegative h) partPositive
-  refine ⟨complement * closed.firstWeight + step * (1 / 3),
-    complement * closed.secondWeight + step * (1 / 3),
-    complement * closed.thirdWeight + step * (1 / 3),
-    weightPositive _ closed.firstNonnegative, weightPositive _ closed.secondNonnegative,
-    weightPositive _ closed.thirdNonnegative, ?_,
+  refine ⟨⟨complement * closed.firstWeight + step * (1 / 3), weightPositive _ closed.firstNonnegative⟩,
+    ⟨complement * closed.secondWeight + step * (1 / 3), weightPositive _ closed.secondNonnegative⟩,
+    ⟨complement * closed.thirdWeight + step * (1 / 3), weightPositive _ closed.thirdNonnegative⟩, ?_,
     Affine.affineCombination complement p step
       (Affine.affineCombinationThree (1 / 3) a (1 / 3) b (1 / 3) c), ?_⟩
   · have thirds : (1 / 3 : Rational) + 1 / 3 + 1 / 3 = 1 := by decide
@@ -234,12 +233,12 @@ def sharedPoint {p a b c d e f : Point Rational} (closed : LiesOnTriangle.Weight
     (Basic.min_le_right _ _).trans ((Basic.min_le_right _ _).trans (Basic.min_le_right _ _))
   let first := towardCentroid closed step positive upper
   let second : InteriorPoint d e f := ⟨
-    (1 - step) * inside.firstWeight + step * coordinates.x,
-    (1 - step) * inside.secondWeight + step * coordinates.y,
-    (1 - step) * inside.thirdWeight + step * third,
-    weightBudget_preserves inside.firstPositive positive.le firstBound,
-    weightBudget_preserves inside.secondPositive positive.le secondBound,
-    weightBudget_preserves inside.thirdPositive positive.le thirdBound,
+    ⟨(1 - step) * inside.firstWeight + step * coordinates.x,
+      weightBudget_preserves inside.firstPositive positive.le firstBound⟩,
+    ⟨(1 - step) * inside.secondWeight + step * coordinates.y,
+      weightBudget_preserves inside.secondPositive positive.le secondBound⟩,
+    ⟨(1 - step) * inside.thirdWeight + step * third,
+      weightBudget_preserves inside.thirdPositive positive.le thirdBound⟩,
     by
       calc
         _ = (1 - step) * (inside.firstWeight + inside.secondWeight + inside.thirdWeight) +

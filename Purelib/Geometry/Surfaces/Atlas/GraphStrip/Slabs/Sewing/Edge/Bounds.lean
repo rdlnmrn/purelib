@@ -1,7 +1,8 @@
 module
 
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Edge
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Curvature.Denominator
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Curvature.Denominator
 import Purelib.Geometry.Rational.Box.Polynomial.Variation
 import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.LinearAlgebra.Coordinates2.Matrix.RationalFunctions

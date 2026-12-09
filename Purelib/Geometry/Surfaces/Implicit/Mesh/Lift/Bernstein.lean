@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Approximation.Rational.Bernstein.Triangle
+public import Purelib.Geometry.Surfaces.Bernstein.Triangle
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Lift
 public import Purelib.Topology.Surface.Triangulation.Link
@@ -16,7 +16,7 @@ polynomial on their common edge with opposite directed clocks.
 
 namespace Purelib.Geometry.Surfaces.Implicit.SectionInput.Prepared
 
-open Purelib.Approximation.Rational.Bernstein
+open Purelib.Geometry.Surfaces.Bernstein
 open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)

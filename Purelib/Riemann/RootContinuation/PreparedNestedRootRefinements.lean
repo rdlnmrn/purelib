@@ -1,5 +1,4 @@
 module
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Paths.PreparedPrimitivePaths
 import Purelib.Curves.Hyperelliptic.Basic

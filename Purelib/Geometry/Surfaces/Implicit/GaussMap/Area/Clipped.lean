@@ -14,6 +14,7 @@ import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Geometry.Rational.Box.Dimensions
 import Purelib.Geometry.Space.Tetrahedron.Fiber.Stability
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Rational quarter readings of actual clipped projective fans -/
 
@@ -32,7 +33,7 @@ open Purelib.Geometry.Space.Tetrahedron (abs_sumFin_le)
 open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.ClippedTriangle.Fan (cellArea)
 open Purelib.Geometry.Triangles.Crossing.Chain (point)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 

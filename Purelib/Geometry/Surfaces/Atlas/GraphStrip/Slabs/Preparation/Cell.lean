@@ -1,5 +1,6 @@
 module
 
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation
 
 /-! # Restrict original graph-strip preparation to its generated slab cells -/
@@ -9,6 +10,16 @@ namespace Purelib.Geometry.Surfaces.Atlas.GraphStrip
 open Purelib.Data.Rat
 open Fraction (Rational)
 open Fraction.Order
+
+namespace Boundary
+
+/-- The checked geometry yields all physical directed sides at its original slab index. -/
+public def ofSlab {strip : GraphStrip} {cuts : List Rational} {depth : Nat}
+    (prepared : Slabs.Prepared strip cuts depth) (cell : prepared.slabs.Cell) :
+    Bank (prepared.slabs.stripAt cell) :=
+  ofStrip (prepared.slabs.stripAt cell)
+
+end Boundary
 
 namespace Preparation
 
@@ -37,9 +48,8 @@ public def Attempt.uniformBounds {depth : Nat} (attempt : Attempt strip depth)
 /-- The original restricted ordinate tables serve the same curves on a smaller horizontal domain. -/
 private def Tables.restrict {child : GraphStrip} (tables : Tables strip)
     (sameLower : child.lower = strip.lower) (sameUpper : child.upper = strip.upper) : Tables child :=
-  ⟨tables.lowerNum, tables.lowerDen, tables.upperNum, tables.upperDen,
-    sameLower.symm ▸ tables.lowerNum_eq, sameLower.symm ▸ tables.lowerDen_eq,
-    sameUpper.symm ▸ tables.upperNum_eq, sameUpper.symm ▸ tables.upperDen_eq,
+  ⟨⟨tables.lowerNum, tables.lowerDen, sameLower.symm ▸ tables.lowerNum_eq, sameLower.symm ▸ tables.lowerDen_eq⟩,
+    ⟨tables.upperNum, tables.upperDen, sameUpper.symm ▸ tables.upperNum_eq, sameUpper.symm ▸ tables.upperDen_eq⟩,
     tables.height, tables.height_eq⟩
 
 /-- A horizontal restriction retains exactly the original designated polynomial. -/

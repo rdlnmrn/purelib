@@ -108,6 +108,16 @@ theorem fromReadbacks_eq (cachedOutput : Exact.Basic.Output p ambient count) (sa
   cases sameTrack
   exact restore_eq degreeAtLeastTwo squarefree elimination output track supported saved
 
+/-- Restoring exact partition and track readbacks retains the supplied complete refined state. -/
+theorem fromReadbacks_refined (cachedOutput : Exact.Basic.Output p ambient count) (sameOutput : cachedOutput = output)
+    (cachedTrack : Track.Basic.WindingOneTrack p ambient) (sameTrack : cachedTrack = track)
+    (saved : Refined cachedOutput cachedTrack) :
+    (fromReadbacks degreeAtLeastTwo squarefree elimination output track supported cachedOutput sameOutput
+      cachedTrack sameTrack saved).refined = saved.val := by
+  cases sameOutput
+  cases sameTrack
+  rfl
+
 end Purelib.RootIsolation.Exact.Ownership.Replay
 
 end

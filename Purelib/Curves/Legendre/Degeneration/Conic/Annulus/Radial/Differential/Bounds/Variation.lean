@@ -2,13 +2,14 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Bounds
 import Purelib.Algebra.Quadratic.Pair.Polynomial
-public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Ordinate
+import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Ordinate
 public import Purelib.Data.Gaussian.Norm.Reciprocal.Variation
 import Purelib.Data.Gaussian.Norm.SquareResidual
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order
 import Purelib.Tactic.Ring
+import Purelib.Data.Gaussian.Norm.Product
 
 /-! # Paid time variation of original odd-power parallel coefficients
 
@@ -53,11 +54,12 @@ theorem scaledPolynomial_normSq_le (data : WaistBounds site parameter differenti
     (quarter : UnitCircuitQuarter)
     (bound : normSq (parameter - criticalValue site) ≤ (1 / 64 : Fraction.Rational))
     (time : Fraction.Rational) : normSq (scaledPolynomial data quarter time) ≤
-      data.scaleNorm * data.polynomial.value := by
+      data.scaleNorm.value * data.polynomial.value.value := by
   unfold scaledPolynomial
-  rewrite [Norm.Basic.normSq_mul, ← data.scaleNorm_eq]
-  exact Arithmetic.mul_le_mul_of_nonneg_left_direct (polynomial_value_le data quarter bound time)
-    data.scaleNorm_nonnegative
+  rewrite [Norm.Basic.normSq_mul]
+  exact Eq.mp (congrArg (fun s => s * _ ≤ _) data.scaleNorm.eq)
+    (Arithmetic.mul_le_mul_of_nonneg_left_direct (polynomial_value_le data quarter bound time)
+      data.scaleNorm_nonnegative)
 
 /-- The original scaled numerator pays the actual curved base movement with its retained polynomial slope cache. -/
 theorem scaledPolynomial_distance_le (data : WaistBounds site parameter differential)
@@ -65,17 +67,17 @@ theorem scaledPolynomial_distance_le (data : WaistBounds site parameter differen
     (bound : normSq (parameter - criticalValue site) ≤ (1 / 64 : Fraction.Rational))
     (first last : Fraction.Rational) :
     normSq (scaledPolynomial data quarter first - scaledPolynomial data quarter last) ≤
-      data.scaleNorm * (data.polynomial.slope * ((25 / 4) * data.gapNorm * (first - last) ^ 2)) := by
+      data.scaleNorm.value * (data.polynomial.value.slope * ((25 / 4) * data.gapNorm.value * (first - last) ^ 2)) := by
   have polynomialBound := Box.normSq_eval_sub_eval_le differential.numerator
     (point_inside site parameter 2 (Waist.direction quarter first)
       (by decide +kernel) (by decide +kernel) (by decide +kernel) bound)
     (point_inside site parameter 2 (Waist.direction quarter last)
       (by decide +kernel) (by decide +kernel) (by decide +kernel) bound)
   change _ ≤ (Box.denseHornerNormBounds differential.numerator (spatialBox site)).slope * _ at polynomialBound
-  rewrite [← data.polynomial_eq] at polynomialBound
+  rewrite [← data.polynomial.eq] at polynomialBound
   have pointBound := quarter_base_distance_le site parameter 2 quarter
     (by decide +kernel) (by decide +kernel) (by decide +kernel) first last
-  rewrite [← data.gapNorm_eq] at pointBound
+  rewrite [← data.gapNorm.eq] at pointBound
   have difference : scaledPolynomial data quarter first - scaledPolynomial data quarter last =
       differential.scale * (differential.numerator.eval
         (point site parameter 2 (Waist.direction quarter first) (by decide +kernel)).base -
@@ -83,14 +85,16 @@ theorem scaledPolynomial_distance_le (data : WaistBounds site parameter differen
             (point site parameter 2 (Waist.direction quarter last) (by decide +kernel)).base) := by
     unfold scaledPolynomial
     ring1
-  rewrite [difference, Norm.Basic.normSq_mul, ← data.scaleNorm_eq]
-  exact Arithmetic.mul_le_mul_of_nonneg_left_direct
-    (polynomialBound.trans (Arithmetic.mul_le_mul_of_nonneg_left_direct pointBound data.polynomial_nonnegative.2))
-    data.scaleNorm_nonnegative
+  rewrite [difference, Norm.Basic.normSq_mul]
+  exact Eq.mp (congrArg (fun s => s * _ ≤ _) data.scaleNorm.eq)
+    (Arithmetic.mul_le_mul_of_nonneg_left_direct
+      (polynomialBound.trans (Arithmetic.mul_le_mul_of_nonneg_left_direct pointBound data.polynomial_nonnegative.2))
+      data.scaleNorm_nonnegative)
 
 /-- The computed parallel numerator slope uses the original fold and the actual twenty-five-quarter chart budget. -/
 @[expose] def numeratorSlope (data : WaistBounds site parameter differential) : Fraction.Rational :=
-  8 * data.scaleNorm * ((25 / 4) * data.polynomial.slope * data.gapNorm + data.polynomial.value)
+  8 * data.scaleNorm.value * ((25 / 4) * data.polynomial.value.slope * data.gapNorm.value +
+    data.polynomial.value.value)
 
 /-- The computed original parallel numerator slope is nonnegative. -/
 theorem numeratorSlope_nonnegative (data : WaistBounds site parameter differential) :
@@ -120,12 +124,13 @@ theorem numerator_distance_le (data : WaistBounds site parameter differential)
 /-- The computed chart contribution before paying the actual signed cofactor movement. -/
 @[expose] def chartSlope (data : WaistBounds site parameter differential) : Fraction.Rational :=
   4 * (numeratorSlope data * (ordinateFloor data)⁻¹ ^ (2 * differential.denominatorPairs) +
-    data.numeratorBound * Norm.Reciprocal.powerSensitivity (ordinateFloor data) (2 * differential.denominatorPairs) *
-      ((25 / 4) * data.gapNorm)) * 16 ^ differential.denominatorExponent
+    data.numeratorBound.value * Norm.Reciprocal.powerSensitivity (ordinateFloor data)
+      (2 * differential.denominatorPairs) *
+      ((25 / 4) * data.gapNorm.value)) * 16 ^ differential.denominatorExponent
 
 /-- The computed actual cofactor-reading contribution with its original inverse-power sensitivity. -/
 @[expose] def rootSlope (data : WaistBounds site parameter differential) : Fraction.Rational :=
-  2 * (data.numeratorBound * (ordinateFloor data)⁻¹ ^ (2 * differential.denominatorPairs)) *
+  2 * (data.numeratorBound.value * (ordinateFloor data)⁻¹ ^ (2 * differential.denominatorPairs)) *
     Norm.Reciprocal.powerSensitivity (1 / 16) differential.denominatorExponent
 
 /-- Both original parallel coefficient variation contributions are nonnegative on a regular fibre. -/
@@ -180,7 +185,7 @@ theorem reading_distance_le (data : WaistBounds site parameter differential)
         chartSlope data * (first - last) ^ 2 + rootSlope data * rootMovement := by
   have ordinateMovement := quarter_ordinate_distance_le site parameter 2 quarter
     (by decide +kernel) (by decide +kernel) (by decide +kernel) first last
-  rewrite [← data.gapNorm_eq] at ordinateMovement
+  rewrite [← data.gapNorm.eq] at ordinateMovement
   have result := Norm.Reciprocal.coefficient_two_powers_difference_le
     (numerator_distance_le data quarter bound first last) (numerator_normSq_le data quarter bound last)
     (ordinateFloor_positive data regular) (by decide +kernel : (0 : Fraction.Rational) < 1 / 16)
@@ -194,7 +199,7 @@ theorem reading_distance_le (data : WaistBounds site parameter differential)
 /-- The original chart-width contribution after paying the signed cofactor's actual radicand movement. -/
 @[expose] def signedChartSlope (data : WaistBounds site parameter differential) :
     Fraction.Rational :=
-  chartSlope data + 2 * rootSlope data * ((25 / 4) * data.gapNorm)
+  chartSlope data + 2 * rootSlope data * ((25 / 4) * data.gapNorm.value)
 
 /-- The original two-residual contribution after paying the same signed cofactor sum floor. -/
 @[expose] def residualSlope (data : WaistBounds site parameter differential) : Fraction.Rational :=
@@ -234,7 +239,7 @@ theorem signed_reading_distance_le (data : WaistBounds site parameter differenti
         signedChartSlope data * (first - last) ^ 2 + residualSlope data * (firstAccuracy + lastAccuracy) := by
   have parameterMovement := cofactor_distance_le site parameter 2 quarter
     (by decide +kernel) (by decide +kernel) (by decide +kernel) first last
-  rewrite [← data.gapNorm_eq] at parameterMovement
+  rewrite [← data.gapNorm.eq] at parameterMovement
   have movement := Norm.SquareResidual.distance_le (UnitRoot.box_sum_lower site firstInside lastInside)
     firstAccurate lastAccurate parameterMovement
   have result := reading_distance_le data quarter regular bound first last firstResidual lastResidual movement

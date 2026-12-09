@@ -1,6 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
+public import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Integration.RectangularPrimitiveGluing
 import Purelib.Riemann.Integration.RectangularPrimitiveModels
 import Purelib.Riemann.Normalization.InverseRootPolynomial

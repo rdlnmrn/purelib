@@ -27,7 +27,6 @@ open Gaussian.Basic (Canonical)
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr sumFin_succ sumFin_ite_eq)
 open Purelib.LinearAlgebra renaming Matrix → SquareMatrix
 open Purelib.LinearAlgebra.Matrix
-open Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Basic (ScaledInverse)
 open Purelib.LinearAlgebra.Matrix.Hermitian
 open Purelib.LinearAlgebra.Matrix.Hermitian.Diagonalization
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path
@@ -48,7 +47,6 @@ open Purelib.LinearAlgebra.Symplectic hiding PolyMatrix
 open Purelib.LinearAlgebra.SpectralFlow.Maslov
 open Purelib.Polynomial.Laurent.Basic (LaurentPolynomial)
 open Purelib.Polynomial.Laurent.Matrix hiding PolyMatrix
-open Purelib.Polynomial.Clearance.Circle (Certificate)
 
 /-! ## Compact exact polynomial and Hermitian matrix builders -/
 
@@ -154,20 +152,6 @@ theorem diagLinearPiece_hermitian (n : Nat) : CoefficientHermitian (diagLinearPi
 @[expose] def diagLinearChain (n : Nat) : Chain [diagLinearPiece n] :=
   .single (by decide : (-1 : Rational) < 1) (diagLinearPiece_hermitian n)
 
-/-- Trivial diagonalization of a real scalar multiple `c * I_n` for arbitrary `n : Nat`. -/
-private def scalarDiagonalization (n : Nat) (c : Rational)
-    (source : Diagonalization (Multiplication.scaleIdentity (n := n) (⟨c, 0⟩ : Canonical))) :
-    Diagonalization (Multiplication.scaleIdentity (n := n) (⟨c, 0⟩ : Canonical)) where
-  history := source.history
-  basis := Multiplication.scaleIdentity 1
-  basisInverse := ScaledInverse.identity n
-  basisInverse_scalar := rfl
-  diagonal := Multiplication.scaleIdentity ⟨c, 0⟩
-  diagonal_valid := fun r cIdx hNe => by
-    rw [Multiplication.scaleIdentity_apply, ite_eq_right hNe]
-  congruence := by
-    rw [adjoint_unit, Multiplication.unit_mul, Multiplication.mul_unit]
-
 /-- Sign counts of a constant family `Fin n → Rational`. -/
 private theorem ofFamily_const (n : Nat) (c : Rational) :
     SignCounts.ofFamily (fun _ : Fin n => c) =
@@ -230,7 +214,9 @@ private theorem signCounts_eq_of_scaleIdentity {n : Nat} {A : SquareMatrix Canon
     (hA : IsHermitian A) (dA : Diagonalization A) :
     dA.signCounts = SignCounts.ofFamily (fun _ : Fin n => c) := by
   subst hEq
-  have hSame := Diagonalization.signCounts_eq hA dA (scalarDiagonalization n c dA)
+  have diagonal : IsDiagonal (Multiplication.scaleIdentity (n := n) (⟨c, 0⟩ : Canonical)) := fun _ _ ne => by
+    rw [Multiplication.scaleIdentity_apply, ite_eq_right ne]
+  have hSame := Diagonalization.signCounts_eq hA dA (Diagonalization.ofDiagonal dA.history diagonal)
   rw [hSame]
   apply SignCounts.ofFamily_congr
   intro i
@@ -903,32 +889,33 @@ def diagZInvPolyDiag : PolyDiag diagZInvSymbol.polyMatrix where
   v := polyIdentity 2
   vInv := polyIdentity 2
   diag := fun i => match i with | ⟨0, _⟩ => ⟨[1, 0, 0]⟩ | ⟨1, _⟩ => ⟨[1]⟩
-  diag_norm := fun i => by match i with | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl
-  u_mul_uInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-  uInv_mul_u := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-  v_mul_vInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-  vInv_mul_v := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-  factor_eq := fun z => by
-    rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul, MatrixLaurent.scalar_mul_identity]
-    apply SquareMatrix.matrix_ext; intro r c
-    rw [Evaluation.evalMatrix_apply]; unfold scalarDiag; rw [matrixOfFn_apply]
-    match r, c with
-    | ⟨0, _⟩, ⟨0, _⟩ =>
-        have hEq : diagZInvSymbol.polyMatrix 0 0 = ⟨[1, 0, 0]⟩ := by decide +kernel
-        change (diagZInvSymbol.polyMatrix 0 0).eval z = _
-        rw [hEq, ite_eq_left rfl]
-    | ⟨0, _⟩, ⟨1, _⟩ =>
-        have hEq : diagZInvSymbol.polyMatrix 0 1 = ⟨[]⟩ := by decide +kernel
-        change (diagZInvSymbol.polyMatrix 0 1).eval z = _
-        rw [hEq, ite_eq_right (fun h => Nat.noConfusion (congrArg Fin.val h))]; rfl
-    | ⟨1, _⟩, ⟨0, _⟩ =>
-        have hEq : diagZInvSymbol.polyMatrix 1 0 = ⟨[]⟩ := by decide +kernel
-        change (diagZInvSymbol.polyMatrix 1 0).eval z = _
-        rw [hEq, ite_eq_right (fun h => Nat.noConfusion (congrArg Fin.val h))]; rfl
-    | ⟨1, _⟩, ⟨1, _⟩ =>
-        have hEq : diagZInvSymbol.polyMatrix 1 1 = ⟨[1]⟩ := by decide +kernel
-        change (diagZInvSymbol.polyMatrix 1 1).eval z = _
-        rw [hEq, ite_eq_left rfl]
+  laws :=
+    { diag_norm := fun i => by match i with | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl
+      u_mul_uInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+      uInv_mul_u := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+      v_mul_vInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+      vInv_mul_v := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+      factor_eq := fun z => by
+        rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul, MatrixLaurent.scalar_mul_identity]
+        apply SquareMatrix.matrix_ext; intro r c
+        rw [Evaluation.evalMatrix_apply]; unfold scalarDiag; rw [matrixOfFn_apply]
+        match r, c with
+        | ⟨0, _⟩, ⟨0, _⟩ =>
+            have hEq : diagZInvSymbol.polyMatrix 0 0 = ⟨[1, 0, 0]⟩ := by decide +kernel
+            change (diagZInvSymbol.polyMatrix 0 0).eval z = _
+            rw [hEq, ite_eq_left rfl]
+        | ⟨0, _⟩, ⟨1, _⟩ =>
+            have hEq : diagZInvSymbol.polyMatrix 0 1 = ⟨[]⟩ := by decide +kernel
+            change (diagZInvSymbol.polyMatrix 0 1).eval z = _
+            rw [hEq, ite_eq_right (fun h => Nat.noConfusion (congrArg Fin.val h))]; rfl
+        | ⟨1, _⟩, ⟨0, _⟩ =>
+            have hEq : diagZInvSymbol.polyMatrix 1 0 = ⟨[]⟩ := by decide +kernel
+            change (diagZInvSymbol.polyMatrix 1 0).eval z = _
+            rw [hEq, ite_eq_right (fun h => Nat.noConfusion (congrArg Fin.val h))]; rfl
+        | ⟨1, _⟩, ⟨1, _⟩ =>
+            have hEq : diagZInvSymbol.polyMatrix 1 1 = ⟨[1]⟩ := by decide +kernel
+            change (diagZInvSymbol.polyMatrix 1 1).eval z = _
+            rw [hEq, ite_eq_left rfl] }
 
 /-- Coupled `BlockRecurrence` for `diagZInvSymbol` (`kernelDim = 1`, `cokerDim = 1`, `index = 0`). -/
 def diagZInvRecurrence : BlockRecurrence diagZInvSymbol :=
@@ -950,84 +937,85 @@ def coupledSingularEndPolyDiag : PolyDiag coupledSingularEndSymbol.polyMatrix wh
   diag := fun i => match i with
     | ⟨0, _⟩ => ⟨[⟨(1 : Rational) / 2, 0⟩, 0, 0]⟩
     | ⟨1, _⟩ => ⟨[2]⟩
-  diag_norm := fun i => by match i with | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl
-  u_mul_uInv := upperShear2_mul (-(1 : Rational) / 2) ((1 : Rational) / 2) (by decide)
-  uInv_mul_u := upperShear2_mul ((1 : Rational) / 2) (-(1 : Rational) / 2) (by decide)
-  v_mul_vInv := lowerShear2_mul (-(1 : Rational) / 2) ((1 : Rational) / 2) (by decide)
-  vInv_mul_v := lowerShear2_mul ((1 : Rational) / 2) (-(1 : Rational) / 2) (by decide)
-  factor_eq := fun z => by
-    have hP00 : coupledSingularEndSymbol.polyMatrix 0 0 = ⟨[1, 0, 0]⟩ := by decide +kernel
-    have hP01 : coupledSingularEndSymbol.polyMatrix 0 1 = ⟨[1, 0]⟩ := by decide +kernel
-    have hP10 : coupledSingularEndSymbol.polyMatrix 1 0 = ⟨[1, 0]⟩ := by decide +kernel
-    have hP11 : coupledSingularEndSymbol.polyMatrix 1 1 = ⟨[2]⟩ := by decide +kernel
-    have hE00 : (coupledSingularEndSymbol.polyMatrix 0 0).eval z = z ^ 2 := by
-      rw [hP00]; change ((0 * z + 1) * z + 0) * z + 0 = z ^ 2; ring1
-    have hE01 : (coupledSingularEndSymbol.polyMatrix 0 1).eval z = z := by
-      rw [hP01]; change (0 * z + 1) * z + 0 = z; ring1
-    have hE10 : (coupledSingularEndSymbol.polyMatrix 1 0).eval z = z := by
-      rw [hP10]; change (0 * z + 1) * z + 0 = z; ring1
-    have hE11 : (coupledSingularEndSymbol.polyMatrix 1 1).eval z = 2 := by
-      rw [hP11]; change (0 : Canonical) * z + 2 = 2; ring1
-    have h1 : (polyConst 1).eval z = 1 := eval_polyConst 1 z
-    have h0 : (polyConst 0).eval z = 0 := eval_polyConst 0 z
-    have hNegH : (polyLinear (-(1 : Rational) / 2) 0).eval z = -⟨(1 : Rational) / 2, 0⟩ * z := by
-      have hn : (⟨-(1 : Rational) / 2, 0⟩ : Canonical) = -⟨(1 : Rational) / 2, 0⟩ := by decide +kernel
-      rw [eval_polyLinear_zero, hn]
-    have hHalf2 : (⟨(1 : Rational) / 2, 0⟩ : Canonical) * (2 : Canonical) = 1 := by decide +kernel
-    have h1mH : (1 : Canonical) - ⟨(1 : Rational) / 2, 0⟩ = ⟨(1 : Rational) / 2, 0⟩ := by decide +kernel
-    apply SquareMatrix.matrix_ext; intro r c
-    rw [Multiplication.mul_apply, sumFin2, Multiplication.mul_apply, Multiplication.mul_apply, sumFin2, sumFin2]
-    unfold scalarDiag; rw [matrixOfFn_apply]
-    match r, c with
-    | ⟨0, _⟩, ⟨0, _⟩ =>
-        rw [ite_eq_left rfl]
-        change ((polyConst 1).eval z * (coupledSingularEndSymbol.polyMatrix 0 0).eval z +
-            (polyLinear (-(1 : Rational) / 2) 0).eval z * (coupledSingularEndSymbol.polyMatrix 1 0).eval z) *
-            (polyConst 1).eval z +
-          ((polyConst 1).eval z * (coupledSingularEndSymbol.polyMatrix 0 1).eval z +
-            (polyLinear (-(1 : Rational) / 2) 0).eval z * (coupledSingularEndSymbol.polyMatrix 1 1).eval z) *
-            (polyLinear (-(1 : Rational) / 2) 0).eval z =
-          ((0 * z + ⟨(1 : Rational) / 2, 0⟩) * z + 0) * z + 0
-        rw [h1, hNegH, hE00, hE01, hE10, hE11]
-        calc
-          _ = ((1 : Canonical) - ⟨(1 : Rational) / 2, 0⟩) * z ^ 2 -
-                (1 - ⟨(1 : Rational) / 2, 0⟩ * 2) * (⟨(1 : Rational) / 2, 0⟩ * z ^ 2) := by ring1
-          _ = ⟨(1 : Rational) / 2, 0⟩ * z ^ 2 - (1 - 1) * (⟨(1 : Rational) / 2, 0⟩ * z ^ 2) := by
-                rw [h1mH, hHalf2]
-          _ = _ := by ring1
-    | ⟨0, _⟩, ⟨1, _⟩ =>
-        rw [ite_eq_right (fun h => Nat.noConfusion (congrArg Fin.val h))]
-        change ((polyConst 1).eval z * (coupledSingularEndSymbol.polyMatrix 0 0).eval z +
-            (polyLinear (-(1 : Rational) / 2) 0).eval z * (coupledSingularEndSymbol.polyMatrix 1 0).eval z) *
-            (polyConst 0).eval z +
-          ((polyConst 1).eval z * (coupledSingularEndSymbol.polyMatrix 0 1).eval z +
-            (polyLinear (-(1 : Rational) / 2) 0).eval z * (coupledSingularEndSymbol.polyMatrix 1 1).eval z) *
-            (polyConst 1).eval z = 0
-        rw [h1, h0, hNegH, hE00, hE01, hE10, hE11]
-        calc _ = (1 - ⟨(1 : Rational) / 2, 0⟩ * 2) * z := by ring1
-          _ = (1 - 1) * z := by rw [hHalf2]
-          _ = 0 := by ring1
-    | ⟨1, _⟩, ⟨0, _⟩ =>
-        rw [ite_eq_right (fun h => Nat.noConfusion (congrArg Fin.val h))]
-        change ((polyConst 0).eval z * (coupledSingularEndSymbol.polyMatrix 0 0).eval z +
-            (polyConst 1).eval z * (coupledSingularEndSymbol.polyMatrix 1 0).eval z) *
-            (polyConst 1).eval z +
-          ((polyConst 0).eval z * (coupledSingularEndSymbol.polyMatrix 0 1).eval z +
-            (polyConst 1).eval z * (coupledSingularEndSymbol.polyMatrix 1 1).eval z) *
-            (polyLinear (-(1 : Rational) / 2) 0).eval z = 0
-        rw [h1, h0, hNegH, hE00, hE01, hE10, hE11]
-        calc _ = (1 - ⟨(1 : Rational) / 2, 0⟩ * 2) * z := by ring1
-          _ = (1 - 1) * z := by rw [hHalf2]
-          _ = 0 := by ring1
-    | ⟨1, _⟩, ⟨1, _⟩ =>
-        rw [ite_eq_left rfl]
-        change ((polyConst 0).eval z * (coupledSingularEndSymbol.polyMatrix 0 0).eval z +
-            (polyConst 1).eval z * (coupledSingularEndSymbol.polyMatrix 1 0).eval z) *
-            (polyConst 0).eval z +
-          ((polyConst 0).eval z * (coupledSingularEndSymbol.polyMatrix 0 1).eval z +
-            (polyConst 1).eval z * (coupledSingularEndSymbol.polyMatrix 1 1).eval z) *
-            (polyConst 1).eval z = 0 * z + 2
-        rw [h1, h0, hE00, hE01, hE10, hE11]; ring1
+  laws :=
+    { diag_norm := fun i => by match i with | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl
+      u_mul_uInv := upperShear2_mul (-(1 : Rational) / 2) ((1 : Rational) / 2) (by decide)
+      uInv_mul_u := upperShear2_mul ((1 : Rational) / 2) (-(1 : Rational) / 2) (by decide)
+      v_mul_vInv := lowerShear2_mul (-(1 : Rational) / 2) ((1 : Rational) / 2) (by decide)
+      vInv_mul_v := lowerShear2_mul ((1 : Rational) / 2) (-(1 : Rational) / 2) (by decide)
+      factor_eq := fun z => by
+        have hP00 : coupledSingularEndSymbol.polyMatrix 0 0 = ⟨[1, 0, 0]⟩ := by decide +kernel
+        have hP01 : coupledSingularEndSymbol.polyMatrix 0 1 = ⟨[1, 0]⟩ := by decide +kernel
+        have hP10 : coupledSingularEndSymbol.polyMatrix 1 0 = ⟨[1, 0]⟩ := by decide +kernel
+        have hP11 : coupledSingularEndSymbol.polyMatrix 1 1 = ⟨[2]⟩ := by decide +kernel
+        have hE00 : (coupledSingularEndSymbol.polyMatrix 0 0).eval z = z ^ 2 := by
+          rw [hP00]; change ((0 * z + 1) * z + 0) * z + 0 = z ^ 2; ring1
+        have hE01 : (coupledSingularEndSymbol.polyMatrix 0 1).eval z = z := by
+          rw [hP01]; change (0 * z + 1) * z + 0 = z; ring1
+        have hE10 : (coupledSingularEndSymbol.polyMatrix 1 0).eval z = z := by
+          rw [hP10]; change (0 * z + 1) * z + 0 = z; ring1
+        have hE11 : (coupledSingularEndSymbol.polyMatrix 1 1).eval z = 2 := by
+          rw [hP11]; change (0 : Canonical) * z + 2 = 2; ring1
+        have h1 : (polyConst 1).eval z = 1 := eval_polyConst 1 z
+        have h0 : (polyConst 0).eval z = 0 := eval_polyConst 0 z
+        have hNegH : (polyLinear (-(1 : Rational) / 2) 0).eval z = -⟨(1 : Rational) / 2, 0⟩ * z := by
+          have hn : (⟨-(1 : Rational) / 2, 0⟩ : Canonical) = -⟨(1 : Rational) / 2, 0⟩ := by decide +kernel
+          rw [eval_polyLinear_zero, hn]
+        have hHalf2 : (⟨(1 : Rational) / 2, 0⟩ : Canonical) * (2 : Canonical) = 1 := by decide +kernel
+        have h1mH : (1 : Canonical) - ⟨(1 : Rational) / 2, 0⟩ = ⟨(1 : Rational) / 2, 0⟩ := by decide +kernel
+        apply SquareMatrix.matrix_ext; intro r c
+        rw [Multiplication.mul_apply, sumFin2, Multiplication.mul_apply, Multiplication.mul_apply, sumFin2, sumFin2]
+        unfold scalarDiag; rw [matrixOfFn_apply]
+        match r, c with
+        | ⟨0, _⟩, ⟨0, _⟩ =>
+            rw [ite_eq_left rfl]
+            change ((polyConst 1).eval z * (coupledSingularEndSymbol.polyMatrix 0 0).eval z +
+                (polyLinear (-(1 : Rational) / 2) 0).eval z * (coupledSingularEndSymbol.polyMatrix 1 0).eval z) *
+                (polyConst 1).eval z +
+              ((polyConst 1).eval z * (coupledSingularEndSymbol.polyMatrix 0 1).eval z +
+                (polyLinear (-(1 : Rational) / 2) 0).eval z * (coupledSingularEndSymbol.polyMatrix 1 1).eval z) *
+                (polyLinear (-(1 : Rational) / 2) 0).eval z =
+              ((0 * z + ⟨(1 : Rational) / 2, 0⟩) * z + 0) * z + 0
+            rw [h1, hNegH, hE00, hE01, hE10, hE11]
+            calc
+              _ = ((1 : Canonical) - ⟨(1 : Rational) / 2, 0⟩) * z ^ 2 -
+                    (1 - ⟨(1 : Rational) / 2, 0⟩ * 2) * (⟨(1 : Rational) / 2, 0⟩ * z ^ 2) := by ring1
+              _ = ⟨(1 : Rational) / 2, 0⟩ * z ^ 2 - (1 - 1) * (⟨(1 : Rational) / 2, 0⟩ * z ^ 2) := by
+                    rw [h1mH, hHalf2]
+              _ = _ := by ring1
+        | ⟨0, _⟩, ⟨1, _⟩ =>
+            rw [ite_eq_right (fun h => Nat.noConfusion (congrArg Fin.val h))]
+            change ((polyConst 1).eval z * (coupledSingularEndSymbol.polyMatrix 0 0).eval z +
+                (polyLinear (-(1 : Rational) / 2) 0).eval z * (coupledSingularEndSymbol.polyMatrix 1 0).eval z) *
+                (polyConst 0).eval z +
+              ((polyConst 1).eval z * (coupledSingularEndSymbol.polyMatrix 0 1).eval z +
+                (polyLinear (-(1 : Rational) / 2) 0).eval z * (coupledSingularEndSymbol.polyMatrix 1 1).eval z) *
+                (polyConst 1).eval z = 0
+            rw [h1, h0, hNegH, hE00, hE01, hE10, hE11]
+            calc _ = (1 - ⟨(1 : Rational) / 2, 0⟩ * 2) * z := by ring1
+              _ = (1 - 1) * z := by rw [hHalf2]
+              _ = 0 := by ring1
+        | ⟨1, _⟩, ⟨0, _⟩ =>
+            rw [ite_eq_right (fun h => Nat.noConfusion (congrArg Fin.val h))]
+            change ((polyConst 0).eval z * (coupledSingularEndSymbol.polyMatrix 0 0).eval z +
+                (polyConst 1).eval z * (coupledSingularEndSymbol.polyMatrix 1 0).eval z) *
+                (polyConst 1).eval z +
+              ((polyConst 0).eval z * (coupledSingularEndSymbol.polyMatrix 0 1).eval z +
+                (polyConst 1).eval z * (coupledSingularEndSymbol.polyMatrix 1 1).eval z) *
+                (polyLinear (-(1 : Rational) / 2) 0).eval z = 0
+            rw [h1, h0, hNegH, hE00, hE01, hE10, hE11]
+            calc _ = (1 - ⟨(1 : Rational) / 2, 0⟩ * 2) * z := by ring1
+              _ = (1 - 1) * z := by rw [hHalf2]
+              _ = 0 := by ring1
+        | ⟨1, _⟩, ⟨1, _⟩ =>
+            rw [ite_eq_left rfl]
+            change ((polyConst 0).eval z * (coupledSingularEndSymbol.polyMatrix 0 0).eval z +
+                (polyConst 1).eval z * (coupledSingularEndSymbol.polyMatrix 1 0).eval z) *
+                (polyConst 0).eval z +
+              ((polyConst 0).eval z * (coupledSingularEndSymbol.polyMatrix 0 1).eval z +
+                (polyConst 1).eval z * (coupledSingularEndSymbol.polyMatrix 1 1).eval z) *
+                (polyConst 1).eval z = 0 * z + 2
+            rw [h1, h0, hE00, hE01, hE10, hE11]; ring1 }
 
 /-- Coupled `BlockRecurrence` for `coupledSingularEndSymbol` (`kernelDim = 0`, `cokerDim = 0`, `index = 0`). -/
 def coupledSingularEndRecurrence : BlockRecurrence coupledSingularEndSymbol :=
@@ -1049,52 +1037,53 @@ def coupledRepeatedRootPolyDiag : PolyDiag coupledRepeatedRootSymbol.polyMatrix 
   diag := fun i => match i with
     | ⟨0, _⟩ => ⟨[1, -1, ⟨(1 : Rational) / 4, 0⟩, 0]⟩
     | ⟨1, _⟩ => ⟨[1]⟩
-  diag_norm := fun i => by match i with | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl
-  u_mul_uInv := upperShear2_mul (-1) 1 (by decide)
-  uInv_mul_u := upperShear2_mul 1 (-1) (by decide)
-  v_mul_vInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-  vInv_mul_v := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-  factor_eq := fun z => by
-    rw [eval_polyIdentity, MatrixLaurent.scalar_mul_identity]
-    have hP00 : coupledRepeatedRootSymbol.polyMatrix 0 0 = ⟨[1, -1, ⟨(1 : Rational) / 4, 0⟩, 0]⟩ := by
-      decide +kernel
-    have hP01 : coupledRepeatedRootSymbol.polyMatrix 0 1 = ⟨[1, 0]⟩ := by decide +kernel
-    have hP10 : coupledRepeatedRootSymbol.polyMatrix 1 0 = ⟨[]⟩ := by decide +kernel
-    have hP11 : coupledRepeatedRootSymbol.polyMatrix 1 1 = ⟨[1]⟩ := by decide +kernel
-    have hE01 : (coupledRepeatedRootSymbol.polyMatrix 0 1).eval z = z := by
-      rw [hP01]; change (0 * z + 1) * z + 0 = z; ring1
-    have hE10 : (coupledRepeatedRootSymbol.polyMatrix 1 0).eval z = 0 := by rw [hP10]; rfl
-    have hE11 : (coupledRepeatedRootSymbol.polyMatrix 1 1).eval z = 1 := by
-      rw [hP11]; change (0 : Canonical) * z + 1 = 1; ring1
-    have h1 : (polyConst 1).eval z = 1 := eval_polyConst 1 z
-    have h0 : (polyConst 0).eval z = 0 := eval_polyConst 0 z
-    have hNZ : (polyLinear (-1) 0).eval z = -z := by
-      have hn : (⟨-(1 : Rational), 0⟩ : Canonical) = -1 := by decide +kernel
-      rw [eval_polyLinear_zero, hn]; ring1
-    apply SquareMatrix.matrix_ext; intro r c
-    rw [Multiplication.mul_apply, sumFin2]; unfold scalarDiag; rw [matrixOfFn_apply]
-    match r, c with
-    | ⟨0, _⟩, ⟨0, _⟩ =>
-        rw [ite_eq_left rfl]
-        change (polyConst 1).eval z * (coupledRepeatedRootSymbol.polyMatrix 0 0).eval z +
-          (polyLinear (-1) 0).eval z * (coupledRepeatedRootSymbol.polyMatrix 1 0).eval z = _
-        rw [h1, hP00, hE10]; ring1
-    | ⟨0, _⟩, ⟨1, _⟩ =>
-        rw [ite_eq_right (fun h => Nat.noConfusion (congrArg Fin.val h))]
-        change (polyConst 1).eval z * (coupledRepeatedRootSymbol.polyMatrix 0 1).eval z +
-          (polyLinear (-1) 0).eval z * (coupledRepeatedRootSymbol.polyMatrix 1 1).eval z = 0
-        rw [h1, hNZ, hE01, hE11]; ring1
-    | ⟨1, _⟩, ⟨0, _⟩ =>
-        rw [ite_eq_right (fun h => Nat.noConfusion (congrArg Fin.val h))]
-        change (polyConst 0).eval z * (coupledRepeatedRootSymbol.polyMatrix 0 0).eval z +
-          (polyConst 1).eval z * (coupledRepeatedRootSymbol.polyMatrix 1 0).eval z = 0
-        rw [h0, h1, hE10]; ring1
-    | ⟨1, _⟩, ⟨1, _⟩ =>
-        rw [ite_eq_left rfl]
-        change (polyConst 0).eval z * (coupledRepeatedRootSymbol.polyMatrix 0 1).eval z +
-          (polyConst 1).eval z * (coupledRepeatedRootSymbol.polyMatrix 1 1).eval z =
-            (⟨[1]⟩ : DensePolynomial Canonical).eval z
-        rw [h0, h1, hE11]; change 0 * _ + 1 * 1 = 0 * z + 1; ring1
+  laws :=
+    { diag_norm := fun i => by match i with | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl
+      u_mul_uInv := upperShear2_mul (-1) 1 (by decide)
+      uInv_mul_u := upperShear2_mul 1 (-1) (by decide)
+      v_mul_vInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+      vInv_mul_v := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+      factor_eq := fun z => by
+        rw [eval_polyIdentity, MatrixLaurent.scalar_mul_identity]
+        have hP00 : coupledRepeatedRootSymbol.polyMatrix 0 0 = ⟨[1, -1, ⟨(1 : Rational) / 4, 0⟩, 0]⟩ := by
+          decide +kernel
+        have hP01 : coupledRepeatedRootSymbol.polyMatrix 0 1 = ⟨[1, 0]⟩ := by decide +kernel
+        have hP10 : coupledRepeatedRootSymbol.polyMatrix 1 0 = ⟨[]⟩ := by decide +kernel
+        have hP11 : coupledRepeatedRootSymbol.polyMatrix 1 1 = ⟨[1]⟩ := by decide +kernel
+        have hE01 : (coupledRepeatedRootSymbol.polyMatrix 0 1).eval z = z := by
+          rw [hP01]; change (0 * z + 1) * z + 0 = z; ring1
+        have hE10 : (coupledRepeatedRootSymbol.polyMatrix 1 0).eval z = 0 := by rw [hP10]; rfl
+        have hE11 : (coupledRepeatedRootSymbol.polyMatrix 1 1).eval z = 1 := by
+          rw [hP11]; change (0 : Canonical) * z + 1 = 1; ring1
+        have h1 : (polyConst 1).eval z = 1 := eval_polyConst 1 z
+        have h0 : (polyConst 0).eval z = 0 := eval_polyConst 0 z
+        have hNZ : (polyLinear (-1) 0).eval z = -z := by
+          have hn : (⟨-(1 : Rational), 0⟩ : Canonical) = -1 := by decide +kernel
+          rw [eval_polyLinear_zero, hn]; ring1
+        apply SquareMatrix.matrix_ext; intro r c
+        rw [Multiplication.mul_apply, sumFin2]; unfold scalarDiag; rw [matrixOfFn_apply]
+        match r, c with
+        | ⟨0, _⟩, ⟨0, _⟩ =>
+            rw [ite_eq_left rfl]
+            change (polyConst 1).eval z * (coupledRepeatedRootSymbol.polyMatrix 0 0).eval z +
+              (polyLinear (-1) 0).eval z * (coupledRepeatedRootSymbol.polyMatrix 1 0).eval z = _
+            rw [h1, hP00, hE10]; ring1
+        | ⟨0, _⟩, ⟨1, _⟩ =>
+            rw [ite_eq_right (fun h => Nat.noConfusion (congrArg Fin.val h))]
+            change (polyConst 1).eval z * (coupledRepeatedRootSymbol.polyMatrix 0 1).eval z +
+              (polyLinear (-1) 0).eval z * (coupledRepeatedRootSymbol.polyMatrix 1 1).eval z = 0
+            rw [h1, hNZ, hE01, hE11]; ring1
+        | ⟨1, _⟩, ⟨0, _⟩ =>
+            rw [ite_eq_right (fun h => Nat.noConfusion (congrArg Fin.val h))]
+            change (polyConst 0).eval z * (coupledRepeatedRootSymbol.polyMatrix 0 0).eval z +
+              (polyConst 1).eval z * (coupledRepeatedRootSymbol.polyMatrix 1 0).eval z = 0
+            rw [h0, h1, hE10]; ring1
+        | ⟨1, _⟩, ⟨1, _⟩ =>
+            rw [ite_eq_left rfl]
+            change (polyConst 0).eval z * (coupledRepeatedRootSymbol.polyMatrix 0 1).eval z +
+              (polyConst 1).eval z * (coupledRepeatedRootSymbol.polyMatrix 1 1).eval z =
+                (⟨[1]⟩ : DensePolynomial Canonical).eval z
+            rw [h0, h1, hE11]; change 0 * _ + 1 * 1 = 0 * z + 1; ring1 }
 
 /-- Coupled `BlockRecurrence` for `coupledRepeatedRootSymbol` (`kernelDim = 0`, `cokerDim = 1`, `index = -1`). -/
 def coupledRepeatedRootRecurrence : BlockRecurrence coupledRepeatedRootSymbol :=
@@ -1169,20 +1158,21 @@ def sshTrivialPolyDiag : PolyDiag (sshSymbol 2 1).polyMatrix where
   v := polyIdentity 1
   vInv := polyIdentity 1
   diag := fun _ => ⟨[2, 1]⟩
-  diag_norm := fun _ => rfl
-  u_mul_uInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-  uInv_mul_u := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-  v_mul_vInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-  vInv_mul_v := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-  factor_eq := fun z => by
-    rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul, MatrixLaurent.scalar_mul_identity]
-    apply SquareMatrix.matrix_ext; intro r c
-    match r, c with
-    | ⟨0, _⟩, ⟨0, _⟩ =>
-        rw [Evaluation.evalMatrix_apply]; unfold scalarDiag; rw [matrixOfFn_apply, ite_eq_left rfl]
-        have hEq : (sshSymbol 2 1).polyMatrix 0 0 = ⟨[2, 1]⟩ := by decide +kernel
-        change ((sshSymbol 2 1).polyMatrix 0 0).eval z = _
-        rw [hEq]
+  laws :=
+    { diag_norm := fun _ => rfl
+      u_mul_uInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+      uInv_mul_u := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+      v_mul_vInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+      vInv_mul_v := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+      factor_eq := fun z => by
+        rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul, MatrixLaurent.scalar_mul_identity]
+        apply SquareMatrix.matrix_ext; intro r c
+        match r, c with
+        | ⟨0, _⟩, ⟨0, _⟩ =>
+            rw [Evaluation.evalMatrix_apply]; unfold scalarDiag; rw [matrixOfFn_apply, ite_eq_left rfl]
+            have hEq : (sshSymbol 2 1).polyMatrix 0 0 = ⟨[2, 1]⟩ := by decide +kernel
+            change ((sshSymbol 2 1).polyMatrix 0 0).eval z = _
+            rw [hEq] }
 
 /-- Complete half-line chiral edge-mode recurrence for the trivial SSH chain (`v = 2, w = 1`). -/
 def sshTrivialRecurrence : ChiralBlochRecurrence (sshSymbol 2 1) :=
@@ -1206,21 +1196,22 @@ def sshTopologicalPolyDiag : PolyDiag (sshSymbol ((1 : Rational) / 2) 1).polyMat
   v := polyIdentity 1
   vInv := polyIdentity 1
   diag := fun _ => ⟨[⟨(1 : Rational) / 2, 0⟩, 1]⟩
-  diag_norm := fun _ => rfl
-  u_mul_uInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-  uInv_mul_u := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-  v_mul_vInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-  vInv_mul_v := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
-  factor_eq := fun z => by
-    rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul, MatrixLaurent.scalar_mul_identity]
-    apply SquareMatrix.matrix_ext; intro r c
-    match r, c with
-    | ⟨0, _⟩, ⟨0, _⟩ =>
-        rw [Evaluation.evalMatrix_apply]; unfold scalarDiag; rw [matrixOfFn_apply, ite_eq_left rfl]
-        have hEq : (sshSymbol ((1 : Rational) / 2) 1).polyMatrix 0 0 =
-            ⟨[⟨(1 : Rational) / 2, 0⟩, 1]⟩ := by decide +kernel
-        change ((sshSymbol ((1 : Rational) / 2) 1).polyMatrix 0 0).eval z = _
-        rw [hEq]
+  laws :=
+    { diag_norm := fun _ => rfl
+      u_mul_uInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+      uInv_mul_u := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+      v_mul_vInv := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+      vInv_mul_v := fun z => by rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul]
+      factor_eq := fun z => by
+        rw [eval_polyIdentity, MatrixLaurent.scalar_identity_mul, MatrixLaurent.scalar_mul_identity]
+        apply SquareMatrix.matrix_ext; intro r c
+        match r, c with
+        | ⟨0, _⟩, ⟨0, _⟩ =>
+            rw [Evaluation.evalMatrix_apply]; unfold scalarDiag; rw [matrixOfFn_apply, ite_eq_left rfl]
+            have hEq : (sshSymbol ((1 : Rational) / 2) 1).polyMatrix 0 0 =
+                ⟨[⟨(1 : Rational) / 2, 0⟩, 1]⟩ := by decide +kernel
+            change ((sshSymbol ((1 : Rational) / 2) 1).polyMatrix 0 0).eval z = _
+            rw [hEq] }
 
 /-- Complete half-line chiral edge-mode recurrence for the topological SSH chain (`v = 1/2, w = 1`). -/
 def sshTopologicalRecurrence : ChiralBlochRecurrence (sshSymbol ((1 : Rational) / 2) 1) :=
@@ -1254,119 +1245,122 @@ def coupledNnnPolyDiag : PolyDiag coupledNnnSymbol.polyMatrix where
   diag := fun i => match i with
     | ⟨0, _⟩ => ⟨[⟨(1 : Rational) / 2, 0⟩]⟩
     | ⟨1, _⟩ => ⟨[⟨-(3 : Rational) / 2, 0⟩, 0, 0]⟩
-  diag_norm := fun i => by match i with | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl
-  u_mul_uInv := fun z => by
-    have h1 : (polyConst 1).eval z = 1 := eval_polyConst 1 z
-    have h0 : (polyConst 0).eval z = 0 := eval_polyConst 0 z
-    have hP2 : (polyLinear 2 0).eval z = 2 * z := eval_polyLinear_zero 2 z
-    have hN2 : (polyLinear (-2) 0).eval z = -2 * z := by
-      have hn : (⟨-(2 : Rational), 0⟩ : Canonical) = -2 := by decide +kernel
-      rw [eval_polyLinear_zero, hn]
-    apply SquareMatrix.matrix_ext; intro r c
-    rw [Multiplication.mul_apply, sumFin2]
-    match r, c with
-    | ⟨0, _⟩, ⟨0, _⟩ =>
-        change (polyConst 0).eval z * (polyLinear 2 0).eval z + (polyConst 1).eval z * (polyConst 1).eval z = 1
-        rw [h0, h1, hP2]; ring1
-    | ⟨0, _⟩, ⟨1, _⟩ =>
-        change (polyConst 0).eval z * (polyConst 1).eval z + (polyConst 1).eval z * (polyConst 0).eval z = 0
-        rw [h0, h1]; ring1
-    | ⟨1, _⟩, ⟨0, _⟩ =>
-        change (polyConst 1).eval z * (polyLinear 2 0).eval z + (polyLinear (-2) 0).eval z * (polyConst 1).eval z = 0
-        rw [h1, hP2, hN2]; ring1
-    | ⟨1, _⟩, ⟨1, _⟩ =>
-        change (polyConst 1).eval z * (polyConst 1).eval z + (polyLinear (-2) 0).eval z * (polyConst 0).eval z = 1
-        rw [h0, h1, hN2]; ring1
-  uInv_mul_u := fun z => by
-    have h1 : (polyConst 1).eval z = 1 := eval_polyConst 1 z
-    have h0 : (polyConst 0).eval z = 0 := eval_polyConst 0 z
-    have hP2 : (polyLinear 2 0).eval z = 2 * z := eval_polyLinear_zero 2 z
-    have hN2 : (polyLinear (-2) 0).eval z = -2 * z := by
-      have hn : (⟨-(2 : Rational), 0⟩ : Canonical) = -2 := by decide +kernel
-      rw [eval_polyLinear_zero, hn]
-    apply SquareMatrix.matrix_ext; intro r c
-    rw [Multiplication.mul_apply, sumFin2]
-    match r, c with
-    | ⟨0, _⟩, ⟨0, _⟩ =>
-        change (polyLinear 2 0).eval z * (polyConst 0).eval z + (polyConst 1).eval z * (polyConst 1).eval z = 1
-        rw [h0, h1, hP2]; ring1
-    | ⟨0, _⟩, ⟨1, _⟩ =>
-        change (polyLinear 2 0).eval z * (polyConst 1).eval z + (polyConst 1).eval z * (polyLinear (-2) 0).eval z = 0
-        rw [h1, hP2, hN2]; ring1
-    | ⟨1, _⟩, ⟨0, _⟩ =>
-        change (polyConst 1).eval z * (polyConst 0).eval z + (polyConst 0).eval z * (polyConst 1).eval z = 0
-        rw [h0, h1]; ring1
-    | ⟨1, _⟩, ⟨1, _⟩ =>
-        change (polyConst 1).eval z * (polyConst 1).eval z + (polyConst 0).eval z * (polyLinear (-2) 0).eval z = 1
-        rw [h0, h1, hN2]; ring1
-  v_mul_vInv := upperShear2_mul (-2) 2 (by decide)
-  vInv_mul_v := upperShear2_mul 2 (-2) (by decide)
-  factor_eq := fun z => by
-    have hP00 : coupledNnnSymbol.polyMatrix 0 0 = ⟨[1, 0]⟩ := by decide +kernel
-    have hP01 : coupledNnnSymbol.polyMatrix 0 1 = ⟨[⟨(1 : Rational) / 2, 0⟩, 0, 0]⟩ := by decide +kernel
-    have hP10 : coupledNnnSymbol.polyMatrix 1 0 = ⟨[⟨(1 : Rational) / 2, 0⟩]⟩ := by decide +kernel
-    have hP11 : coupledNnnSymbol.polyMatrix 1 1 = ⟨[1, 0]⟩ := by decide +kernel
-    have hE00 : (coupledNnnSymbol.polyMatrix 0 0).eval z = z := by
-      rw [hP00]; change (0 * z + 1) * z + 0 = z; ring1
-    have hE01 : (coupledNnnSymbol.polyMatrix 0 1).eval z = ⟨(1 : Rational) / 2, 0⟩ * z ^ 2 := by
-      rw [hP01]; change ((0 * z + ⟨(1 : Rational) / 2, 0⟩) * z + 0) * z + 0 = ⟨(1 : Rational) / 2, 0⟩ * z ^ 2; ring1
-    have hE10 : (coupledNnnSymbol.polyMatrix 1 0).eval z = ⟨(1 : Rational) / 2, 0⟩ := by
-      rw [hP10]; change 0 * z + ⟨(1 : Rational) / 2, 0⟩ = ⟨(1 : Rational) / 2, 0⟩; ring1
-    have hE11 : (coupledNnnSymbol.polyMatrix 1 1).eval z = z := by
-      rw [hP11]; change (0 * z + 1) * z + 0 = z; ring1
-    have h1 : (polyConst 1).eval z = 1 := eval_polyConst 1 z
-    have h0 : (polyConst 0).eval z = 0 := eval_polyConst 0 z
-    have hN2 : (polyLinear (-2) 0).eval z = -2 * z := by
-      have hn : (⟨-(2 : Rational), 0⟩ : Canonical) = -2 := by decide +kernel
-      rw [eval_polyLinear_zero, hn]
-    have h2H : (2 : Canonical) * ⟨(1 : Rational) / 2, 0⟩ = 1 := by decide +kernel
-    have hSub : (⟨(1 : Rational) / 2, 0⟩ : Canonical) - 2 = ⟨-(3 : Rational) / 2, 0⟩ := by decide +kernel
-    apply SquareMatrix.matrix_ext; intro r c
-    rw [Multiplication.mul_apply, sumFin2, Multiplication.mul_apply, Multiplication.mul_apply, sumFin2, sumFin2]
-    unfold scalarDiag; rw [matrixOfFn_apply]
-    match r, c with
-    | ⟨0, _⟩, ⟨0, _⟩ =>
-        rw [ite_eq_left rfl]
-        change ((polyConst 0).eval z * (coupledNnnSymbol.polyMatrix 0 0).eval z +
-            (polyConst 1).eval z * (coupledNnnSymbol.polyMatrix 1 0).eval z) * (polyConst 1).eval z +
-          ((polyConst 0).eval z * (coupledNnnSymbol.polyMatrix 0 1).eval z +
-            (polyConst 1).eval z * (coupledNnnSymbol.polyMatrix 1 1).eval z) * (polyConst 0).eval z =
-          0 * z + ⟨(1 : Rational) / 2, 0⟩
-        rw [h1, h0, hE00, hE01, hE10, hE11]; ring1
-    | ⟨0, _⟩, ⟨1, _⟩ =>
-        rw [ite_eq_right (fun h => Nat.noConfusion (congrArg Fin.val h))]
-        change ((polyConst 0).eval z * (coupledNnnSymbol.polyMatrix 0 0).eval z +
-            (polyConst 1).eval z * (coupledNnnSymbol.polyMatrix 1 0).eval z) * (polyLinear (-2) 0).eval z +
-          ((polyConst 0).eval z * (coupledNnnSymbol.polyMatrix 0 1).eval z +
-            (polyConst 1).eval z * (coupledNnnSymbol.polyMatrix 1 1).eval z) * (polyConst 1).eval z = 0
-        rw [h1, h0, hN2, hE00, hE01, hE10, hE11]
-        calc
-          _ = -(2 * ⟨(1 : Rational) / 2, 0⟩) * z + z := by ring1
-          _ = -1 * z + z := by rw [h2H]
-          _ = 0 := by ring1
-    | ⟨1, _⟩, ⟨0, _⟩ =>
-        rw [ite_eq_right (fun h => Nat.noConfusion (congrArg Fin.val h))]
-        change ((polyConst 1).eval z * (coupledNnnSymbol.polyMatrix 0 0).eval z +
-            (polyLinear (-2) 0).eval z * (coupledNnnSymbol.polyMatrix 1 0).eval z) * (polyConst 1).eval z +
-          ((polyConst 1).eval z * (coupledNnnSymbol.polyMatrix 0 1).eval z +
-            (polyLinear (-2) 0).eval z * (coupledNnnSymbol.polyMatrix 1 1).eval z) * (polyConst 0).eval z = 0
-        rw [h1, h0, hN2, hE00, hE01, hE10, hE11]
-        calc
-          _ = z - (2 * ⟨(1 : Rational) / 2, 0⟩) * z := by ring1
-          _ = z - 1 * z := by rw [h2H]
-          _ = 0 := by ring1
-    | ⟨1, _⟩, ⟨1, _⟩ =>
-        rw [ite_eq_left rfl]
-        change ((polyConst 1).eval z * (coupledNnnSymbol.polyMatrix 0 0).eval z +
-            (polyLinear (-2) 0).eval z * (coupledNnnSymbol.polyMatrix 1 0).eval z) * (polyLinear (-2) 0).eval z +
-          ((polyConst 1).eval z * (coupledNnnSymbol.polyMatrix 0 1).eval z +
-            (polyLinear (-2) 0).eval z * (coupledNnnSymbol.polyMatrix 1 1).eval z) * (polyConst 1).eval z =
-          ((0 * z + ⟨-(3 : Rational) / 2, 0⟩) * z + 0) * z + 0
-        rw [h1, hN2, hE00, hE01, hE10, hE11]
-        calc
-          _ = (z - (2 * ⟨(1 : Rational) / 2, 0⟩) * z) * (-2 * z) + (⟨(1 : Rational) / 2, 0⟩ - 2) * z ^ 2 := by ring1
-          _ = (z - 1 * z) * (-2 * z) + ⟨-(3 : Rational) / 2, 0⟩ * z ^ 2 := by rw [h2H, hSub]
-          _ = _ := by ring1
+  laws :=
+    { diag_norm := fun i => by match i with | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl
+      u_mul_uInv := fun z => by
+        have h1 : (polyConst 1).eval z = 1 := eval_polyConst 1 z
+        have h0 : (polyConst 0).eval z = 0 := eval_polyConst 0 z
+        have hP2 : (polyLinear 2 0).eval z = 2 * z := eval_polyLinear_zero 2 z
+        have hN2 : (polyLinear (-2) 0).eval z = -2 * z := by
+          have hn : (⟨-(2 : Rational), 0⟩ : Canonical) = -2 := by decide +kernel
+          rw [eval_polyLinear_zero, hn]
+        apply SquareMatrix.matrix_ext; intro r c
+        rw [Multiplication.mul_apply, sumFin2]
+        match r, c with
+        | ⟨0, _⟩, ⟨0, _⟩ =>
+            change (polyConst 0).eval z * (polyLinear 2 0).eval z + (polyConst 1).eval z * (polyConst 1).eval z = 1
+            rw [h0, h1, hP2]; ring1
+        | ⟨0, _⟩, ⟨1, _⟩ =>
+            change (polyConst 0).eval z * (polyConst 1).eval z + (polyConst 1).eval z * (polyConst 0).eval z = 0
+            rw [h0, h1]; ring1
+        | ⟨1, _⟩, ⟨0, _⟩ =>
+            change (polyConst 1).eval z * (polyLinear 2 0).eval z +
+              (polyLinear (-2) 0).eval z * (polyConst 1).eval z = 0
+            rw [h1, hP2, hN2]; ring1
+        | ⟨1, _⟩, ⟨1, _⟩ =>
+            change (polyConst 1).eval z * (polyConst 1).eval z + (polyLinear (-2) 0).eval z * (polyConst 0).eval z = 1
+            rw [h0, h1, hN2]; ring1
+      uInv_mul_u := fun z => by
+        have h1 : (polyConst 1).eval z = 1 := eval_polyConst 1 z
+        have h0 : (polyConst 0).eval z = 0 := eval_polyConst 0 z
+        have hP2 : (polyLinear 2 0).eval z = 2 * z := eval_polyLinear_zero 2 z
+        have hN2 : (polyLinear (-2) 0).eval z = -2 * z := by
+          have hn : (⟨-(2 : Rational), 0⟩ : Canonical) = -2 := by decide +kernel
+          rw [eval_polyLinear_zero, hn]
+        apply SquareMatrix.matrix_ext; intro r c
+        rw [Multiplication.mul_apply, sumFin2]
+        match r, c with
+        | ⟨0, _⟩, ⟨0, _⟩ =>
+            change (polyLinear 2 0).eval z * (polyConst 0).eval z + (polyConst 1).eval z * (polyConst 1).eval z = 1
+            rw [h0, h1, hP2]; ring1
+        | ⟨0, _⟩, ⟨1, _⟩ =>
+            change (polyLinear 2 0).eval z * (polyConst 1).eval z +
+              (polyConst 1).eval z * (polyLinear (-2) 0).eval z = 0
+            rw [h1, hP2, hN2]; ring1
+        | ⟨1, _⟩, ⟨0, _⟩ =>
+            change (polyConst 1).eval z * (polyConst 0).eval z + (polyConst 0).eval z * (polyConst 1).eval z = 0
+            rw [h0, h1]; ring1
+        | ⟨1, _⟩, ⟨1, _⟩ =>
+            change (polyConst 1).eval z * (polyConst 1).eval z + (polyConst 0).eval z * (polyLinear (-2) 0).eval z = 1
+            rw [h0, h1, hN2]; ring1
+      v_mul_vInv := upperShear2_mul (-2) 2 (by decide)
+      vInv_mul_v := upperShear2_mul 2 (-2) (by decide)
+      factor_eq := fun z => by
+        have hP00 : coupledNnnSymbol.polyMatrix 0 0 = ⟨[1, 0]⟩ := by decide +kernel
+        have hP01 : coupledNnnSymbol.polyMatrix 0 1 = ⟨[⟨(1 : Rational) / 2, 0⟩, 0, 0]⟩ := by decide +kernel
+        have hP10 : coupledNnnSymbol.polyMatrix 1 0 = ⟨[⟨(1 : Rational) / 2, 0⟩]⟩ := by decide +kernel
+        have hP11 : coupledNnnSymbol.polyMatrix 1 1 = ⟨[1, 0]⟩ := by decide +kernel
+        have hE00 : (coupledNnnSymbol.polyMatrix 0 0).eval z = z := by
+          rw [hP00]; change (0 * z + 1) * z + 0 = z; ring1
+        have hE01 : (coupledNnnSymbol.polyMatrix 0 1).eval z = ⟨(1 : Rational) / 2, 0⟩ * z ^ 2 := by
+          rw [hP01]; change ((0 * z + ⟨(1 : Rational) / 2, 0⟩) * z + 0) * z + 0 = ⟨(1 : Rational) / 2, 0⟩ * z ^ 2; ring1
+        have hE10 : (coupledNnnSymbol.polyMatrix 1 0).eval z = ⟨(1 : Rational) / 2, 0⟩ := by
+          rw [hP10]; change 0 * z + ⟨(1 : Rational) / 2, 0⟩ = ⟨(1 : Rational) / 2, 0⟩; ring1
+        have hE11 : (coupledNnnSymbol.polyMatrix 1 1).eval z = z := by
+          rw [hP11]; change (0 * z + 1) * z + 0 = z; ring1
+        have h1 : (polyConst 1).eval z = 1 := eval_polyConst 1 z
+        have h0 : (polyConst 0).eval z = 0 := eval_polyConst 0 z
+        have hN2 : (polyLinear (-2) 0).eval z = -2 * z := by
+          have hn : (⟨-(2 : Rational), 0⟩ : Canonical) = -2 := by decide +kernel
+          rw [eval_polyLinear_zero, hn]
+        have h2H : (2 : Canonical) * ⟨(1 : Rational) / 2, 0⟩ = 1 := by decide +kernel
+        have hSub : (⟨(1 : Rational) / 2, 0⟩ : Canonical) - 2 = ⟨-(3 : Rational) / 2, 0⟩ := by decide +kernel
+        apply SquareMatrix.matrix_ext; intro r c
+        rw [Multiplication.mul_apply, sumFin2, Multiplication.mul_apply, Multiplication.mul_apply, sumFin2, sumFin2]
+        unfold scalarDiag; rw [matrixOfFn_apply]
+        match r, c with
+        | ⟨0, _⟩, ⟨0, _⟩ =>
+            rw [ite_eq_left rfl]
+            change ((polyConst 0).eval z * (coupledNnnSymbol.polyMatrix 0 0).eval z +
+                (polyConst 1).eval z * (coupledNnnSymbol.polyMatrix 1 0).eval z) * (polyConst 1).eval z +
+              ((polyConst 0).eval z * (coupledNnnSymbol.polyMatrix 0 1).eval z +
+                (polyConst 1).eval z * (coupledNnnSymbol.polyMatrix 1 1).eval z) * (polyConst 0).eval z =
+              0 * z + ⟨(1 : Rational) / 2, 0⟩
+            rw [h1, h0, hE00, hE01, hE10, hE11]; ring1
+        | ⟨0, _⟩, ⟨1, _⟩ =>
+            rw [ite_eq_right (fun h => Nat.noConfusion (congrArg Fin.val h))]
+            change ((polyConst 0).eval z * (coupledNnnSymbol.polyMatrix 0 0).eval z +
+                (polyConst 1).eval z * (coupledNnnSymbol.polyMatrix 1 0).eval z) * (polyLinear (-2) 0).eval z +
+              ((polyConst 0).eval z * (coupledNnnSymbol.polyMatrix 0 1).eval z +
+                (polyConst 1).eval z * (coupledNnnSymbol.polyMatrix 1 1).eval z) * (polyConst 1).eval z = 0
+            rw [h1, h0, hN2, hE00, hE01, hE10, hE11]
+            calc
+              _ = -(2 * ⟨(1 : Rational) / 2, 0⟩) * z + z := by ring1
+              _ = -1 * z + z := by rw [h2H]
+              _ = 0 := by ring1
+        | ⟨1, _⟩, ⟨0, _⟩ =>
+            rw [ite_eq_right (fun h => Nat.noConfusion (congrArg Fin.val h))]
+            change ((polyConst 1).eval z * (coupledNnnSymbol.polyMatrix 0 0).eval z +
+                (polyLinear (-2) 0).eval z * (coupledNnnSymbol.polyMatrix 1 0).eval z) * (polyConst 1).eval z +
+              ((polyConst 1).eval z * (coupledNnnSymbol.polyMatrix 0 1).eval z +
+                (polyLinear (-2) 0).eval z * (coupledNnnSymbol.polyMatrix 1 1).eval z) * (polyConst 0).eval z = 0
+            rw [h1, h0, hN2, hE00, hE01, hE10, hE11]
+            calc
+              _ = z - (2 * ⟨(1 : Rational) / 2, 0⟩) * z := by ring1
+              _ = z - 1 * z := by rw [h2H]
+              _ = 0 := by ring1
+        | ⟨1, _⟩, ⟨1, _⟩ =>
+            rw [ite_eq_left rfl]
+            change ((polyConst 1).eval z * (coupledNnnSymbol.polyMatrix 0 0).eval z +
+                (polyLinear (-2) 0).eval z * (coupledNnnSymbol.polyMatrix 1 0).eval z) * (polyLinear (-2) 0).eval z +
+              ((polyConst 1).eval z * (coupledNnnSymbol.polyMatrix 0 1).eval z +
+                (polyLinear (-2) 0).eval z * (coupledNnnSymbol.polyMatrix 1 1).eval z) * (polyConst 1).eval z =
+              ((0 * z + ⟨-(3 : Rational) / 2, 0⟩) * z + 0) * z + 0
+            rw [h1, hN2, hE00, hE01, hE10, hE11]
+            calc
+              _ = (z - (2 * ⟨(1 : Rational) / 2, 0⟩) * z) * (-2 * z) + (⟨(1 : Rational) / 2, 0⟩ - 2) * z ^ 2 := by ring1
+              _ = (z - 1 * z) * (-2 * z) + ⟨-(3 : Rational) / 2, 0⟩ * z ^ 2 := by rw [h2H, hSub]
+              _ = _ := by ring1 }
 
 /-- Complete half-line chiral edge-mode recurrence for the coupled `2 × 2` NNN chain
 (`sublatticeAEdgeDim = 2`, `sublatticeBEdgeDim = 0`, `bulkWinding = -2`, `chiralEdgeIndex = 2`). -/

@@ -399,6 +399,19 @@ theorem generator_square :
     ring1
 
 set_option genInjectivity false in
+/-- Input-retention and cleared-difference laws for `Comparison`. -/
+structure ComparisonLaws (left right leftSource rightSource : Expression radicand)
+    (real imaginary : Coefficients) : Prop where
+  /-- The first retained source is the original first input. -/
+  leftSource_eq : leftSource = left
+  /-- The second retained source is the original second input. -/
+  rightSource_eq : rightSource = right
+  /-- The real difference belongs to these original inputs. -/
+  real_eq : real = left.realDifference right
+  /-- The imaginary difference belongs to these original inputs. -/
+  imaginary_eq : imaginary = left.imaginaryDifference right
+
+set_option genInjectivity false in
 /-- The cached cleared coefficient differences of two original expressions.
 
 Both input expressions remain indexed. The differences are computed once and
@@ -406,26 +419,40 @@ retained independently of any selected coordinate or sheet. -/
 structure Comparison (left right : Expression radicand) where
   /-- The actual first input expression retained as executable data. -/
   leftSource : Expression radicand
-  /-- The first retained source is the original first input. -/
-  leftSource_eq : leftSource = left
   /-- The actual second input expression retained as executable data. -/
   rightSource : Expression radicand
-  /-- The second retained source is the original second input. -/
-  rightSource_eq : rightSource = right
   /-- The retained real-coordinate cleared difference. -/
   real : Coefficients
-  /-- The real difference belongs to these original inputs. -/
-  real_eq : real = left.realDifference right
   /-- The retained imaginary-coordinate cleared difference. -/
   imaginary : Coefficients
-  /-- The imaginary difference belongs to these original inputs. -/
-  imaginary_eq : imaginary = left.imaginaryDifference right
+  /-- Input-retention and cleared-difference laws. -/
+  laws : ComparisonLaws left right leftSource rightSource real imaginary
 
 constructive_injectivity Comparison
 
+/-- The first retained source is the original first input. -/
+theorem Comparison.leftSource_eq {left right : Expression radicand} (attempt : Comparison left right) :
+    attempt.leftSource = left :=
+  attempt.laws.leftSource_eq
+
+/-- The second retained source is the original second input. -/
+theorem Comparison.rightSource_eq {left right : Expression radicand} (attempt : Comparison left right) :
+    attempt.rightSource = right :=
+  attempt.laws.rightSource_eq
+
+/-- The real difference belongs to these original inputs. -/
+theorem Comparison.real_eq {left right : Expression radicand} (attempt : Comparison left right) :
+    attempt.real = left.realDifference right :=
+  attempt.laws.real_eq
+
+/-- The imaginary difference belongs to these original inputs. -/
+theorem Comparison.imaginary_eq {left right : Expression radicand} (attempt : Comparison left right) :
+    attempt.imaginary = left.imaginaryDifference right :=
+  attempt.laws.imaginary_eq
+
 /-- Compute and retain both cleared coefficient differences exactly once. -/
 @[expose] def compare (left right : Expression radicand) : Comparison left right :=
-  ⟨left, rfl, right, rfl, left.realDifference right, rfl, left.imaginaryDifference right, rfl⟩
+  ⟨left, right, left.realDifference right, left.imaginaryDifference right, ⟨rfl, rfl, rfl, rfl⟩⟩
 
 set_option genInjectivity false in
 /-- Exact coefficient equality or the identified obstruction to its finite check.

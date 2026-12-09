@@ -80,6 +80,17 @@ theorem iterateForward_add {count : Nat}
   | succ second inductionHypothesis =>
       rw [Nat.add_succ, Bijection.iterateForward_succ, Bijection.iterateForward_succ,
         inductionHypothesis]
+
+/-- Every iterate of a transported action retains the same original matching and source iterate. -/
+theorem iterateForward_conjugate {sourceCount targetCount : Nat}
+    (matching : Bijection sourceCount targetCount) (action : Bijection sourceCount sourceCount)
+    (steps : Nat) (index : Fin sourceCount) :
+    iterateForward (matching.conjugate action) steps (matching.forward index) =
+      matching.forward (iterateForward action steps index) := by
+  induction steps with
+  | zero => rfl
+  | succ steps ih =>
+    rw [iterateForward_succ, ih, conjugate_forward, iterateForward_succ]
 end Bijection
 
 end Purelib.Data.Fin.Bijection

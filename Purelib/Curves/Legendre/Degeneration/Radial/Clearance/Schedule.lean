@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Radial.Clearance.Numerators
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer.Spatial
-public import Purelib.Approximation.Rational.Geometric.Search
+import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Nat.Order

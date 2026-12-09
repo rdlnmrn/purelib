@@ -1,4 +1,5 @@
 module
+public import Purelib.Data.Nat.Remainder
 
 public import Purelib.NumberTheory.FourSquares.Basic
 public import Purelib.NumberTheory.Prime.Basic
@@ -17,7 +18,7 @@ import Purelib.Data.Nat.GCD.Extended
 import Purelib.Data.Nat.Multiplication
 public import Purelib.Data.Nat.Order
 import Purelib.Data.Nat.Parity
-public import Purelib.Data.Nat.Remainder.Arithmetic
+import Purelib.Data.Nat.Remainder.Arithmetic
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity

@@ -1,8 +1,11 @@
 module
 
+public import Purelib.LinearAlgebra.Symplectic.CrossingForm
 public import Purelib.LinearAlgebra.SpectralFlow.Maslov.Basic
-public import Purelib.LinearAlgebra.SpectralFlow.Maslov.Equivalence
-public import Purelib.LinearAlgebra.SpectralFlow.Maslov.Homotopy
+public import Purelib.LinearAlgebra.SpectralFlow.Cayley
+public import Purelib.LinearAlgebra.SpectralFlow.Crossings.HigherOrder
+import Purelib.LinearAlgebra.SpectralFlow.Maslov.Equivalence
+import Purelib.LinearAlgebra.SpectralFlow.Maslov.Homotopy
 import Purelib.Algebra.FiniteSum.Gaussian
 import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Gaussian.Field
@@ -12,9 +15,6 @@ import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Rounding.Floor
 import Purelib.LinearAlgebra.SpectralFlow.Crossings.Clearance
-import Purelib.Polynomial.Dense.Derivative
-import Purelib.Polynomial.Dense.Gaussian.Conjugate
-import Purelib.Polynomial.Dense.Gaussian.Extensionality
 import Purelib.Tactic.Ring
 
 /-! Constructive Robbin–Salamon crossing theorem linking the finite Maslov index of a
@@ -53,160 +53,7 @@ open Purelib.LinearAlgebra.SpectralFlow.Suspension hiding PolyMatrix
 open Purelib.LinearAlgebra.SpectralFlow.Cayley
 open Purelib.LinearAlgebra.SpectralFlow.Algebra
 open Purelib.Polynomial.Dense.Basic (DensePolynomial)
-open Purelib.Polynomial.Dense.Derivative (derivative eval_derivative_add eval_derivative_mul)
-open Purelib.Polynomial.Dense.Gaussian.Conjugate renaming polynomial → conjPoly, eval → conjPoly_eval
-open Purelib.Polynomial.Dense.Gaussian.Extensionality (gaussian_normalized_eq_of_real_eval_eq)
 open Purelib.Polynomial.Winding.Path
-
-/-! ## Exact polynomial Hermitian crossing-form chain and local derivative identity -/
-
-/-- Exact polynomial Hermitian crossing-form piece `Q(t) = Y(t)^* X(t)` for a `LagrangianPiece n`. -/
-@[expose] def crossingFormPiece {n : Nat} (p : LagrangianPiece n) : RawPiece n where
-  start := p.start
-  stop := p.stop
-  entries := polyMatMul (polyAdjoint p.yEntries) p.xEntries
-
-/-- Pointwise evaluation of `crossingFormPiece p` at real `t` equals `Y(t)^* X(t)`. -/
-theorem crossingFormPiece_eval {n : Nat} (p : LagrangianPiece n) (t : Rational) :
-    (crossingFormPiece p).eval t = mul (adjoint (p.evalY t)) (p.evalX t) := by
-  unfold crossingFormPiece RawPiece.eval LagrangianPiece.evalX LagrangianPiece.evalY
-  rw [eval_polyMatMul, eval_polyAdjoint]
-
-/-- Every `crossingFormPiece p` is coefficientwise Hermitian (`Q(t)^* = Q(t)` from isotropy `X^* Y = Y^* X`). -/
-theorem crossingFormPiece_hermitian {n : Nat} (p : LagrangianPiece n) :
-    CoefficientHermitian (crossingFormPiece p) := by
-  intro r c
-  apply gaussian_normalized_eq_of_real_eval_eq
-    (DensePolynomial.normalize_normalize _) (DensePolynomial.normalize_normalize _)
-  intro t
-  rw [DensePolynomial.eval_normalize, DensePolynomial.eval_normalize]
-  have hL : ((crossingFormPiece p).entries r c).eval ⟨t, 0⟩ = (crossingFormPiece p).eval t r c :=
-    (Evaluation.evalMatrix_apply ⟨t, 0⟩ (crossingFormPiece p).entries r c).symm
-  have hR : (conjPoly ((crossingFormPiece p).entries c r)).eval ⟨t, 0⟩ =
-      conj ((crossingFormPiece p).eval t c r) := by
-    rw [conjPoly_eval]
-    have hReal : (⟨t, 0⟩ : Canonical).conj = ⟨t, 0⟩ :=
-      Gaussian.Basic.ext rfl (by change -(0 : Rational) = 0; ring1)
-    rw [hReal]
-    exact congrArg conj (Evaluation.evalMatrix_apply ⟨t, 0⟩ (crossingFormPiece p).entries c r).symm
-  rw [hL, hR, crossingFormPiece_eval]
-  have hAdj : adjoint (mul (adjoint (p.evalY t)) (p.evalX t)) = mul (adjoint (p.evalY t)) (p.evalX t) := by
-    rw [adjoint_mul, adjoint_adjoint]; exact p.isotropic t
-  have hEntry := congrArg (fun M : SquareMatrix Canonical n => M r c) hAdj
-  rw [adjoint_apply] at hEntry
-  exact hEntry.symm
-
-/-- Lift any `LagrangianPath` to its validated polynomial Hermitian crossing-form `Chain`. -/
-@[expose] def crossingFormChain {n : Nat} : {pieces : List (LagrangianPiece n)} →
-    LagrangianPath pieces → Chain (pieces.map crossingFormPiece)
-  | _, .single p => .single p.ordered (crossingFormPiece_hermitian p)
-  | _, .cons p next hB hX hY rest =>
-      .cons p.ordered (crossingFormPiece_hermitian p) hB
-        (fun r c => by
-          change ((crossingFormPiece p).eval p.stop) r c = ((crossingFormPiece next).eval next.start) r c
-          rw [crossingFormPiece_eval, crossingFormPiece_eval, hX, hY])
-        (crossingFormChain rest)
-
-/-- Last piece of `crossingFormChain path` equals `crossingFormPiece path.lastPiece`. -/
-theorem crossingFormChain_lastPiece {n : Nat} : {pieces : List (LagrangianPiece n)} →
-    (path : LagrangianPath pieces) →
-    (crossingFormChain path).lastPiece = crossingFormPiece path.lastPiece
-  | _, .single _ => rfl
-  | _, .cons _ _ _ _ _ rest => crossingFormChain_lastPiece rest
-
-/-- Local Robbin–Salamon crossing-form derivative identity:
-for any `u, v ∈ ker X(t₀)`, the derivative `Q'(t₀)` of `Q(t) = Y(t)^* X(t)` satisfies
-`⟨u, Q'(t₀) v⟩ = ⟨Y(t₀) u, X'(t₀) v⟩ = ω((0, Y(t₀) u), (X'(t₀) v, Y'(t₀) v))`. -/
-theorem crossingForm_deriv_on_kernel {n : Nat} (p : LagrangianPiece n) (t₀ : Rational)
-    (u v : Data.Vector Canonical n)
-    (hKerV : ∀ r : Fin n, matrixVector (p.evalX t₀) v r = 0) :
-    Vector.Dot.dot (conjugateVector u)
-      (matrixVector (Evaluation.evalMatrix ⟨t₀, 0⟩
-        (matrixOfFn fun r c => derivative ((crossingFormPiece p).entries r c))) v) =
-    Vector.Dot.dot (conjugateVector (matrixVector (p.evalY t₀) u))
-      (matrixVector (Evaluation.evalMatrix ⟨t₀, 0⟩
-        (matrixOfFn fun r c => derivative (p.xEntries r c))) v) := by
-  have hDerivSum : ∀ {k : Nat} (f : Fin k → DensePolynomial Canonical),
-      (derivative (Algebra.polySumFin f)).eval ⟨t₀, 0⟩ =
-        sumFin (fun i => (derivative (f i)).eval ⟨t₀, 0⟩) := by
-    intro k f
-    induction k with
-    | zero => rfl
-    | succ m ih =>
-        change (derivative (f 0 + Algebra.polySumFin (fun i => f i.succ))).eval ⟨t₀, 0⟩ = _
-        rw [eval_derivative_add, ih, sumFin_succ]
-  have hDerivEntry (r c : Fin n) :
-      (derivative ((crossingFormPiece p).entries r c)).eval ⟨t₀, 0⟩ =
-        sumFin (fun k : Fin n =>
-          (derivative (polyAdjoint p.yEntries r k)).eval ⟨t₀, 0⟩ * (p.xEntries k c).eval ⟨t₀, 0⟩ +
-          (polyAdjoint p.yEntries r k).eval ⟨t₀, 0⟩ * (derivative (p.xEntries k c)).eval ⟨t₀, 0⟩) := by
-    unfold crossingFormPiece polyMatMul
-    rw [matrixOfFn_apply, hDerivSum]
-    apply sumFin_congr; intro k
-    exact eval_derivative_mul _ _ (⟨t₀, 0⟩ : Canonical)
-  have hAdjEval (r k : Fin n) : (polyAdjoint p.yEntries r k).eval ⟨t₀, 0⟩ = adjoint (p.evalY t₀) r k := by
-    have h := congrArg (fun M : SquareMatrix Canonical n => M r k) (eval_polyAdjoint p.yEntries t₀)
-    rw [Evaluation.evalMatrix_apply] at h
-    exact h
-  have hVecDeriv (r : Fin n) :
-      matrixVector (Evaluation.evalMatrix ⟨t₀, 0⟩
-        (matrixOfFn fun i j => derivative ((crossingFormPiece p).entries i j))) v r =
-      matrixVector (mul (adjoint (p.evalY t₀))
-        (Evaluation.evalMatrix ⟨t₀, 0⟩ (matrixOfFn fun i j => derivative (p.xEntries i j)))) v r := by
-    rw [matrixVector_apply, matrixVector_apply]
-    have hSplit : sumFin (fun c : Fin n =>
-        Evaluation.evalMatrix ⟨t₀, 0⟩
-          (matrixOfFn fun i j => derivative ((crossingFormPiece p).entries i j)) r c * v c) =
-        sumFin (fun c : Fin n =>
-          (sumFin fun k : Fin n =>
-            (derivative (polyAdjoint p.yEntries r k)).eval ⟨t₀, 0⟩ * (p.evalX t₀ k c)) * v c) +
-        sumFin (fun c : Fin n =>
-          (sumFin fun k : Fin n =>
-            adjoint (p.evalY t₀) r k * (derivative (p.xEntries k c)).eval ⟨t₀, 0⟩) * v c) := by
-      rw [← sumFin_add]
-      apply sumFin_congr; intro c
-      rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, hDerivEntry, sumFin_add, add_mul]
-      congr 1
-      · congr 1
-        apply sumFin_congr; intro k
-        congr 1
-        exact (Evaluation.evalMatrix_apply ⟨t₀, 0⟩ p.xEntries k c).symm
-      · congr 1
-        apply sumFin_congr; intro k; rw [hAdjEval]
-    rw [hSplit]
-    have hFirstZero : sumFin (fun c : Fin n =>
-        (sumFin fun k : Fin n =>
-          (derivative (polyAdjoint p.yEntries r k)).eval ⟨t₀, 0⟩ * (p.evalX t₀ k c)) * v c) = 0 := by
-      have h1 : sumFin (fun c : Fin n =>
-          (sumFin fun k : Fin n =>
-            (derivative (polyAdjoint p.yEntries r k)).eval ⟨t₀, 0⟩ * (p.evalX t₀ k c)) * v c) =
-          sumFin (fun c : Fin n => sumFin fun k : Fin n =>
-            (derivative (polyAdjoint p.yEntries r k)).eval ⟨t₀, 0⟩ * (p.evalX t₀ k c * v c)) := by
-        apply sumFin_congr; intro c
-        rw [← sumFin_mul_right]
-        apply sumFin_congr; intro k; ring1
-      have hSwap : sumFin (fun c : Fin n =>
-          (sumFin fun k : Fin n =>
-            (derivative (polyAdjoint p.yEntries r k)).eval ⟨t₀, 0⟩ * (p.evalX t₀ k c)) * v c) =
-          sumFin (fun k : Fin n =>
-            (derivative (polyAdjoint p.yEntries r k)).eval ⟨t₀, 0⟩ * matrixVector (p.evalX t₀) v k) := by
-        rw [h1, sumFin_swap]
-        apply sumFin_congr; intro k
-        rw [matrixVector_apply, ← sumFin_mul_left]
-      rw [hSwap]
-      exact (sumFin_congr (fun k => by rw [hKerV k, mul_zero])).trans sumFin_zero
-    rw [hFirstZero, zero_add]
-    apply sumFin_congr; intro c
-    congr 1
-    rw [SquareMatrix.Multiplication.mul_apply]
-    apply sumFin_congr; intro k
-    rw [Evaluation.evalMatrix_apply, matrixOfFn_apply]
-  have hVecEq : matrixVector (Evaluation.evalMatrix ⟨t₀, 0⟩
-      (matrixOfFn fun i j => derivative ((crossingFormPiece p).entries i j))) v =
-      matrixVector (mul (adjoint (p.evalY t₀))
-        (Evaluation.evalMatrix ⟨t₀, 0⟩ (matrixOfFn fun i j => derivative (p.xEntries i j)))) v :=
-    Data.Vector.Basic.vector_ext hVecDeriv
-  rw [hVecEq, matrixVector_mul, ← dot_vectorMatrix_matrixVector, ← conjugateVector_matrixVector]
 
 /-! ## Constructive Cauchy–Schwarz and uniform positive-definite complexification gaps -/
 
@@ -2039,7 +1886,7 @@ theorem isolatedStartZero {n : Nat} :
       (piece.eval_hermitian chain.headHermitian startPoint)).signCounts.zero = 0
   | _, _, _, _, _, _, .single _ _ seg => seg.start_zero_eq_zero
   | _, _, _, _, _, _, .clearJoin _ _ headSeg _ => headSeg.start_zero_eq_zero
-  | _, _, _, _, _, _, .singularJoin _ _ _ _ _ headSeg _ => headSeg.start_zero_eq_zero
+  | _, _, _, _, _, _, .singularJoin _ _ _ _ headSeg _ => headSeg.start_zero_eq_zero
 
 /-- Extract zero stop-endpoint nullity from an `IsolatedPathInventoryFrom`. -/
 theorem isolatedStopZero {n : Nat}
@@ -2051,7 +1898,7 @@ theorem isolatedStopZero {n : Nat}
   induction inv with
   | single _ _ seg => exact seg.stop_zero_eq_zero
   | clearJoin _ _ _ _ ih => exact ih
-  | singularJoin _ _ _ _ _ _ _ ih => exact ih
+  | singularJoin _ _ _ _ _ _ ih => exact ih
 
 /-- Constructive Robbin–Salamon crossing theorem for any certified higher-order isolated crossing inventory
 `inv : IsolatedPathInventory (crossingFormChain path)` of the crossing form `Q(t) = Y(t)^* X(t)`. -/

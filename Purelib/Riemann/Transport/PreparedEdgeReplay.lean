@@ -49,8 +49,13 @@ The original segment, incoming owner, request and sheet are retained. The cached
 the original smallness certificate. -/
 def ofAccepted (result : PreparedSourceReplay.Accepted segment current source request) : PreparedEdge curve differential
   :=
-    { ambient := ambient, start := start, finish := finish, segment := segment,
-      within := within, left := current, owner := source, request := request,
+    { base :=
+        { ambient := ambient
+          start := start
+          finish := finish
+          segment := segment
+          within := within }
+      left := current, owner := source, request := request,
       cached := result.cached, ordered := ordered, sheet := sheet,
       small := by
         rw [← result.cached.preparedOwner_eq, ← result.movement_eq, ← result.clearance_eq]

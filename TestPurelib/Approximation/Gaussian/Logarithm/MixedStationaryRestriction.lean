@@ -20,13 +20,13 @@ open Path.Branch.Mixed
 open Purelib.Integration.Partition renaming Interval → EndpointInterval
 
 variable {curve : RationalCurve} {source target : BranchAt curve} {parameter : Rational}
-variable (prepared : Turning.Prepared curve source.1 target.1)
+variable (prepared : Turning.Prepared curve source.time target.time)
 variable (whole : Path.Winding.Comparison prepared.edge parameter)
 variable (stationary : Cell prepared.differential source source)
 variable (cell : Cell prepared.differential source target) (reverse : Cell.Reversal cell)
-variable (targetNonzero : curve.point target.1 ≠ 0)
-variable (strict : source.1 < target.1)
-variable (sourceInside : whole.interval.Contains source.1) (targetInside : whole.interval.Contains target.1)
+variable (targetNonzero : curve.point target.time ≠ 0)
+variable (strict : source.time < target.time)
+variable (sourceInside : whole.interval.Contains source.time) (targetInside : whole.interval.Contains target.time)
 
 /-- Keep the stationary and moving original occurrences in their actual order. -/
 def word : Word.Oriented prepared.differential source [source, target, source, target] :=
@@ -36,9 +36,9 @@ def word : Word.Oriented prepared.differential source [source, target, source, t
         (.cons (Cell.Oriented.forward cell) (.nil target targetNonzero))))
 
 /-- All moving occurrences have their original strict orientation. -/
-theorem orientations (strict : source.1 < target.1) : ∀ index,
-    ((word prepared stationary cell reverse targetNonzero).sourceIndex index).1 ≠
-    ((word prepared stationary cell reverse targetNonzero).targetIndex index).1 →
+theorem orientations (strict : source.time < target.time) : ∀ index,
+    ((word prepared stationary cell reverse targetNonzero).sourceIndex index).time ≠
+    ((word prepared stationary cell reverse targetNonzero).targetIndex index).time →
       Cell.Oriented.Strict ((word prepared stationary cell reverse targetNonzero).step index) := by
   intro index
   refine Fin.cases ?_ (fun index => ?_) index
@@ -52,9 +52,9 @@ theorem orientations (strict : source.1 < target.1) : ∀ index,
         intro _; exact strict
 
 /-- Each occurrence source is covered by the same independent whole comparison. -/
-theorem sources (sourceInside : whole.interval.Contains source.1)
-    (targetInside : whole.interval.Contains target.1) : ∀ index, whole.interval.Contains
-    ((word prepared stationary cell reverse targetNonzero).sourceIndex index).1 := by
+theorem sources (sourceInside : whole.interval.Contains source.time)
+    (targetInside : whole.interval.Contains target.time) : ∀ index, whole.interval.Contains
+    ((word prepared stationary cell reverse targetNonzero).sourceIndex index).time := by
   intro index
   refine Fin.cases ?_ (fun index => ?_) index
   · exact sourceInside
@@ -65,9 +65,9 @@ theorem sources (sourceInside : whole.interval.Contains source.1)
       · exact Fin.cases sourceInside (fun index => Fin.elim0 index) index
 
 /-- Each occurrence target is covered by that same independent comparison. -/
-theorem targets (sourceInside : whole.interval.Contains source.1)
-    (targetInside : whole.interval.Contains target.1) : ∀ index, whole.interval.Contains
-    ((word prepared stationary cell reverse targetNonzero).targetIndex index).1 := by
+theorem targets (sourceInside : whole.interval.Contains source.time)
+    (targetInside : whole.interval.Contains target.time) : ∀ index, whole.interval.Contains
+    ((word prepared stationary cell reverse targetNonzero).targetIndex index).time := by
   intro index
   refine Fin.cases ?_ (fun index => ?_) index
   · exact sourceInside
@@ -81,7 +81,7 @@ theorem targets (sourceInside : whole.interval.Contains source.1)
 theorem stationary_value (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
     (Cell.Oriented.map ((word prepared stationary cell reverse targetNonzero).step
       ⟨0, by change 0 < 4; decide⟩)).eval (Purelib.Data.Gaussian.Cast.Path.ofCoordinate time) =
-        Purelib.Data.Gaussian.Cast.Path.ofCoordinate source.1 :=
+        Purelib.Data.Gaussian.Cast.Path.ofCoordinate source.time :=
   Cell.Oriented.stationary_map _ rfl time lower upper
 
 /-- The stationary occurrence contributes the actual singleton entry's zero crossings. -/
@@ -105,8 +105,8 @@ theorem chain : EndpointInterval.Chain prepared.edge.start prepared.edge.stop
   exact Word.Oriented.restrictionInterval_chain (word prepared stationary cell reverse targetNonzero)
 
 /-- Retain the actual mixed word, whole scan, clearance and indexed entry cache. -/
-def bank (strict : source.1 < target.1) (sourceInside : whole.interval.Contains source.1)
-    (targetInside : whole.interval.Contains target.1) :=
+def bank (strict : source.time < target.time) (sourceInside : whole.interval.Contains source.time)
+    (targetInside : whole.interval.Contains target.time) :=
   Word.Oriented.restrictionBank prepared whole (word prepared stationary cell reverse targetNonzero)
     (orientations prepared stationary cell reverse targetNonzero strict)
     (sources prepared whole stationary cell reverse targetNonzero sourceInside targetInside)

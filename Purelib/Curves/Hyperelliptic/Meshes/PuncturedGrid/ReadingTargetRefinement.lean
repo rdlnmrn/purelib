@@ -86,12 +86,18 @@ common numerical stage are tightened. -/
     readingTarget readingPositive
   { request with
     readingTarget := readingTarget
-    reading_positive := readingPositive
-    reading_small := (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct (Fraction.Order.Basic.min_le_left _ _)
-      (Fraction.Order.Arithmetic.mul_nonneg_direct (by decide +kernel)
-        (Fraction.Order.Arithmetic.sq_nonneg_direct _))).trans request.reading_small
     modelRequest := initial.refineIndex (max request.modelRequest.index initial.index) (Data.Nat.Order.le_max_right _ _)
-      }
+    laws :=
+      { target_positive := request.target_positive
+        diameter_eq := request.diameter_eq
+        distance_eq := request.distance_eq
+        taylor_small := request.taylor_small
+        reading_positive := readingPositive
+        reading_small := (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
+          (Fraction.Order.Basic.min_le_left _ _)
+          (Fraction.Order.Arithmetic.mul_nonneg_direct (by decide +kernel)
+            (Fraction.Order.Arithmetic.sq_nonneg_direct _))).trans request.reading_small
+        mesh_eq := request.mesh_eq } }
 
 /-- The tightened reading tolerance fits the supplied cap. -/
 theorem DomainEnergyRequest.EnergyRequest.limitReadings_target_le

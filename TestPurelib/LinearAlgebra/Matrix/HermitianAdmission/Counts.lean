@@ -1,22 +1,17 @@
 module
 
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Inventory
-public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Coherent
-public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Spectrum
-public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Rectangle
+import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Spectrum
+import Purelib.LinearAlgebra.SpectralFlow.Clusters.Rectangle
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.Classification
-import Purelib.LinearAlgebra.SpectralFlow.Clusters.HigherInventory
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.HigherAttempt
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.SourceCount
-public import Purelib.LinearAlgebra.SpectralFlow.Clusters.CellCount
-public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Fibre
-public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Fibre.Weight
+import Purelib.LinearAlgebra.SpectralFlow.Clusters.CellCount
+import Purelib.LinearAlgebra.SpectralFlow.Clusters.Fibre
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.IndexedSite
+import Purelib.LinearAlgebra.SpectralFlow.Clusters.LocalContinuation
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.LinearWinding
 import Purelib.RootIsolation.Exact.Divisibility
 import Purelib.RootIsolation.Exact.LargeSquare.Region
-import Purelib.Riemann.RootContinuation.CoherentRoot.Reambient.Family
-import Purelib.Riemann.RootContinuation.CoherentRoot.Reambient.OwnerMap
 
 import TestPurelib.LinearAlgebra.Matrix.HermitianAdmission.Harness
 
@@ -37,16 +32,12 @@ open Purelib.LinearAlgebra.SpectralFlow.Clusters
 open Purelib.Riemann.RootContinuation.CoherentRoot
 open TestPurelib.LinearAlgebra.Matrix
 
-universe u
-open TestPurelib.LinearAlgebra.Matrix.HermitianAdmission
-
 namespace TestPurelib.LinearAlgebra.Matrix.HermitianAdmission
 
-/-- Build protected-site inputs from both original nondiagonal spectral-root indices. -/
-public def checkIndexedSite : IO Unit := do
-  let piece : RawPiece 2 :=
-    ⟨0, 1, matrixOfFn fun row column => if row = column then ⟨[1, 0]⟩ else ⟨[1]⟩⟩
-  let spectrum := RationalSpectrum.prepare piece 0
+/-- Build protected sites while retaining the supplied original box spectrum. -/
+private def checkIndexedSpectrum {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fraction.Rational}
+    (spectrum : BoxSpectrum piece t) : IO Unit := do
+  let readbacks : ResultReadbacks piece t spectrum.result := spectrum.readbacks
   match observed : spectrum.result with
   | .positive preprocessing factors nonempty pairwise =>
     for factor in List.ofFn (fun index : Fin factors.length => index) do
@@ -54,19 +45,45 @@ public def checkIndexedSite : IO Unit := do
       | .linear _ _ => throw (IO.userError "indexed site fixture unexpectedly has a linear factor")
       | .higher boxes degree =>
         for index in List.ofFn (fun root : Fin (factors.get factor).entry.part.polynomial.natDegree => root) do
-          let site := indexedHigherSite spectrum preprocessing factors nonempty pairwise observed factor boxes
+          let site := indexedHigherSite spectrum readbacks preprocessing factors nonempty pairwise observed factor boxes
             degree branch index
-          let readback := higherReadback spectrum preprocessing factors nonempty pairwise observed factor
+          let readback := (readbacks.positiveFactors preprocessing factors nonempty pairwise observed).get factor
           let original := readback.higherRoot boxes degree branch index
           unless site.1.context.focus.multiplicity == (factors.get factor).entry.multiplicity &&
               site.2.root.approximation.sample 0 == original.approximation.sample 0 do
             throw (IO.userError "indexed site lost its original multiplicity or root cache")
+          let parameterBox : Geometry.Rational.Box := ⟨t, t, 0, 0, le_rfl, le_rfl⟩
+          have inside : parameterBox.Contains (⟨t, 0⟩ : Canonical) := ⟨le_rfl, le_rfl, le_rfl, le_rfl⟩
+          have pos : (0 : Data.Rat.Fraction.Rational) < 1 := by decide +kernel
+          let continued : SiteContinuationAttempt parameterBox inside inside site.1 pos 2 :=
+            prepareSiteContinuation parameterBox inside inside site.1 pos 2
+          match continued with
+          | .unpaid _ => throw (IO.userError "zero-displacement site continuation was unexpectedly unpaid")
+          | .paid payment _ clearanceEq targetSpectrum _ attempt _ =>
+            let attempt' := clearanceEq ▸ attempt
+            match resolved : attempt'.count with
+            | none => throw (IO.userError "zero-displacement site continuation remained unresolved")
+            | some count =>
+              have same := siteTargetCount_eq_multiplicity parameterBox inside inside site.1 pos 2 payment
+                targetSpectrum attempt' count resolved
+              have owner := siteTarget_owner parameterBox inside inside site.1 pos 2 payment
+                targetSpectrum attempt' count resolved
+              let _ := same
+              let _ := owner
+              unless count == site.1.context.focus.multiplicity do
+                throw (IO.userError "site continuation changed its multiplicity")
     report "stage: indexed higher sites retain original root samples and multiplicities"
   | _ => throw (IO.userError "indexed site fixture lost positive isolation")
 
+/-- Build protected-site inputs from both original nondiagonal spectral-root indices. -/
+public def checkIndexedSite : IO Unit :=
+  let piece : RawPiece 2 :=
+    ⟨0, 1, matrixOfFn fun row column => if row = column then ⟨[1, 0]⟩ else ⟨[1]⟩⟩
+  checkIndexedSpectrum (BoxSpectrum.prepare piece 0)
+
 /-- Count a characteristic factor on its original isolated contour. -/
 private def checkSourceCountSpectrum {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fraction.Rational}
-    (spectrum : RationalSpectrum piece t) : IO Unit := do
+    (spectrum : BoxSpectrum piece t) : IO Unit := do
   match observed : spectrum.result with
   | .positive preprocessing factors nonempty pairwise =>
     for factor in List.ofFn (fun index : Fin factors.length => index) do
@@ -107,11 +124,11 @@ private def checkSourceCountSpectrum {n : Nat} {piece : RawPiece n} {t : Data.Ra
 public def checkSourceCount : IO Unit := do
   let piece : RawPiece 2 :=
     ⟨0, 1, matrixOfFn fun row column => if row = column then ⟨[1, 0]⟩ else ⟨[1]⟩⟩
-  checkSourceCountSpectrum (RationalSpectrum.prepare piece 0)
+  checkSourceCountSpectrum (BoxSpectrum.prepare piece 0)
 
 /-- Inspect the actual forward factor assignment on a larger clear contour. -/
 private def checkSourceMapSpectrum {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fraction.Rational}
-    (spectrum : RationalSpectrum piece t) : IO Unit := do
+    (spectrum : BoxSpectrum piece t) : IO Unit := do
   match observed : spectrum.result with
   | .positive preprocessing factors nonempty pairwise =>
     for factor in List.ofFn (fun index : Fin factors.length => index) do
@@ -132,7 +149,7 @@ private def checkSourceMapSpectrum {n : Nat} {piece : RawPiece n} {t : Data.Rat.
             region.proper clearance (epsilon := 1) (by decide) 0 scans rfl factor
           match source with
           | .linear _ _ _ _ _ => throw (IO.userError "higher source produced a linear attempt")
-          | .higher _ _ _ _ _ _ _ _ _ _ _ _ _ higher =>
+          | .higher _ _ _ _ _ _ _ _ _ _ _ higher =>
             match higher.outcome with
             | .mapUnresolved _ _ => throw (IO.userError "forward assignment unexpectedly remained unresolved")
             | .complete _ _ _ => throw (IO.userError "zero-budget scans unexpectedly completed")
@@ -148,7 +165,7 @@ private def checkSourceMapSpectrum {n : Nat} {piece : RawPiece n} {t : Data.Rat.
 public def checkSourceMap : IO Unit := do
   let piece : RawPiece 2 :=
     ⟨0, 1, matrixOfFn fun row column => if row = column then ⟨[1, 0]⟩ else ⟨[1]⟩⟩
-  checkSourceMapSpectrum (RationalSpectrum.prepare piece 0)
+  checkSourceMapSpectrum (BoxSpectrum.prepare piece 0)
 
 /-- A one-dimensional zero matrix with a zero characteristic root. -/
 private def zeroRootPiece : RawPiece 1 :=
@@ -221,10 +238,6 @@ private theorem clusterHermitian : CoefficientHermitian clusterPiece := by
 /-- The fixed small cell used for the computed spectral-boundary payment. -/
 private def clusterCell : ParameterCell clusterPiece :=
   ⟨0, 1 / 16, by decide +kernel, by decide +kernel, by decide +kernel⟩
-
-/-- The full piece is retained for the insufficient-payment regression. -/
-private def wideClusterCell : ParameterCell clusterPiece :=
-  ⟨0, 1, by decide +kernel, by decide +kernel, by decide +kernel⟩
 
 /-- Read both weighted source counts from one computed cell preparation. -/
 private def checkCellCounts {n : Nat} {piece : RawPiece n} (hermitian : CoefficientHermitian piece)

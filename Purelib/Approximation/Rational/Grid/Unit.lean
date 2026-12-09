@@ -3,6 +3,7 @@ module
 public import Purelib.Approximation.Rational.Grid.Basic
 public import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic
+import Purelib.Data.Rat.Grid.Uniform
 import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -34,19 +35,16 @@ open Fraction.Order
 @[expose] def node (denominator : Nat) (index : Fin (denominator + 1)) : Fraction.Rational :=
   Fraction.Arithmetic.normalizedDiv (index.val : Fraction.Rational) (denominator : Fraction.Rational)
 
+/-- The normalized unit node reads the same coordinate as the rational uniform grid. -/
+private theorem node_eq_point (denominator : Nat) (index : Fin (denominator + 1)) :
+    node denominator index = Grid.Uniform.point denominator index.val :=
+  Fraction.Arithmetic.normalizedDiv_eq _ _
+
 /-- Every node of a positive unit grid lies in the closed unit interval. -/
 theorem node_bounds {denominator : Nat} (positive : 0 < denominator) (index : Fin (denominator + 1)) :
     0 ≤ node denominator index ∧ node denominator index ≤ 1 := by
-  have denominatorPositive := Fraction.Cast.Order.natCast_pos_direct positive
-  have indexNonnegative : (0 : Fraction.Rational) ≤ (index.val : Fraction.Rational) :=
-    Fraction.Cast.Order.natCast_le_direct (Nat.zero_le index.val)
-  have indexUpper := Fraction.Cast.Order.natCast_le_direct (Nat.le_of_lt_succ index.isLt)
-  rewrite [node, Fraction.Arithmetic.normalizedDiv_eq]
-  constructor
-  · exact Field.div_nonneg_direct indexNonnegative denominatorPositive.le
-  · apply (Field.div_le_iff_pos denominatorPositive).mpr
-    rewrite [Fraction.Field.one_mul]
-    exact indexUpper
+  rw [node_eq_point]
+  exact Grid.Uniform.point_bounds positive (Nat.le_of_lt_succ index.isLt)
 
 /-- Nearest rounding of a unit parameter selects an integer between zero and the grid denominator.
 
@@ -197,29 +195,24 @@ theorem node_dyadicRefined (depth extra : Nat) (index : Fin (2 ^ depth + 1)) :
 /-- The exact closed unit-grid step is the half-power at its depth. -/
 theorem node_dyadicStep (depth : Nat) (part : Fin (2 ^ depth)) :
     node (2 ^ depth) part.succ - node (2 ^ depth) part.castSucc = (1 / 2 : Fraction.Rational) ^ depth := by
-  rw [node, node, Fraction.Arithmetic.normalizedDiv_eq, Fraction.Arithmetic.normalizedDiv_eq]
-  change (((part.val + 1 : Nat) : Fraction.Rational) / ((2 ^ depth : Nat) : Fraction.Rational)) -
-    (part.val : Fraction.Rational) / ((2 ^ depth : Nat) : Fraction.Rational) = _
-  rw [Purelib.Algebra.NatCast.add, Purelib.Algebra.NatCast.pow,
-    show ((1 : Nat) : Fraction.Rational) = 1 by decide +kernel,
+  rw [node_eq_point, node_eq_point]
+  change Grid.Uniform.point (2 ^ depth) (part.val + 1) - Grid.Uniform.point (2 ^ depth) part.val = _
+  rw [Grid.Uniform.point_step, Purelib.Algebra.NatCast.pow,
     show ((2 : Nat) : Fraction.Rational) = 2 by decide +kernel]
-  rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.div_eq_mul_inv_direct]
-  have reciprocal : (((2 : Fraction.Rational) ^ depth)⁻¹) = (1 / 2 : Fraction.Rational) ^ depth := by
-    rw [Fraction.Field.inv_pow_direct, show (2 : Fraction.Rational)⁻¹ = 1 / 2 by decide +kernel]
-  rw [← reciprocal]
-  ring1
+  rw [Fraction.Field.div_eq_mul_inv_direct, Fraction.Field.one_mul, Fraction.Field.inv_pow_direct,
+    show (2 : Fraction.Rational)⁻¹ = 1 / 2 by decide +kernel]
 
 /-- The first bounded unit-grid node is exactly zero. -/
 theorem node_zero {denominator : Nat} (index : Fin (denominator + 1)) (first : index.val = 0) :
     node denominator index = 0 := by
-  rewrite [node, Fraction.Arithmetic.normalizedDiv_eq, first]
-  exact Fraction.Field.zero_div_direct _
+  rw [node_eq_point, first]
+  exact Grid.Uniform.point_zero denominator
 
 /-- The last bounded node of a positive unit grid is exactly one. -/
 theorem node_one {denominator : Nat} (positive : 0 < denominator) (index : Fin (denominator + 1))
     (last : index.val = denominator) : node denominator index = 1 := by
-  rewrite [node, Fraction.Arithmetic.normalizedDiv_eq, last]
-  exact Fraction.Field.mul_inv_cancel _ (Fraction.Cast.Order.natCast_pos_direct positive).ne'
+  rw [node_eq_point, last]
+  exact Grid.Uniform.point_self positive
 
 /-- The grid half-mesh is paid by both endpoint half-distance caps at every original bounded node.
 

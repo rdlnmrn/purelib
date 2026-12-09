@@ -1,9 +1,11 @@
 module
 
+import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
+import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Derivative.Evaluation
 import TestPurelib.Curves.Legendre.PeriodVariation.Sampling
 import Purelib.Curves.Legendre.Periods.Jets.Connection.Operational
 import Purelib.Curves.Legendre.Periods.Jets.PicardFuchs.Operational
-import Purelib.Curves.Legendre.Paths
+import Purelib.Curves.Legendre.Paths.Polynomial
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
 

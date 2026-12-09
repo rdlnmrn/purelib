@@ -2209,9 +2209,9 @@ private def headRows {count : Nat} {SourceCell TargetCell : Type}
       ((source index).map sourceHeads) ((target index).map targetHeads)) :=
   DependentVector.ofFn fun index =>
     let kept := rows.get index
-    ⟨kept.first, kept.last, ⟨kept.equivalent,
+    ⟨kept.first, kept.last, kept.equivalent,
       kept.source_eq.trans (headWord_original sourceProgram sourceHeads sourceOriginal (source index)).symm,
-      kept.target_eq.trans (headWord_original targetProgram targetHeads targetOriginal (target index)).symm⟩⟩
+      kept.target_eq.trans (headWord_original targetProgram targetHeads targetOriginal (target index)).symm⟩
 
 /-- Flatten original compared rows while adopting both supplied whole outputs and every saved entry head.
 
@@ -2240,9 +2240,9 @@ def flatMap_ofObservations {count : Nat} {SourceCell TargetCell : Type}
     word first last
     (firstOriginal.trans (headWord_original sourceProgram sourceHeads sourceOriginal _).symm)
     (lastOriginal.trans (headWord_original targetProgram targetHeads targetOriginal _).symm)
-  ofOutputs compared.1 compared.2.1
+  ofOutputs compared.first compared.last
     (compared.source_eq.trans (headWord_original sourceProgram sourceHeads sourceOriginal _))
-    (compared.target_eq.trans (headWord_original targetProgram targetHeads targetOriginal _)) compared.2.2.val
+    (compared.target_eq.trans (headWord_original targetProgram targetHeads targetOriginal _)) compared.comparison
 
 /-- The flattening constructor retains both supplied complete original whole-output operands literally. -/
 theorem flatMap_ofObservations_original {count : Nat} {SourceCell TargetCell : Type}
@@ -2281,7 +2281,7 @@ theorem observedFold_sample {Index : Type}
     (observations : ∀ index, (sourcePrograms index).Observation)
     (fold : Sum.ObservedFold (fun index => (observations index).output)
       (fun index => (observations index).geometric) positions) (depth : Nat) :
-    fold.2.1.sample depth = gaussianSum (word.map fun actual => (actual.model depth).integralSample) := by
+    fold.geometric.sample depth = gaussianSum (word.map fun actual => (actual.model depth).integralSample) := by
   have folded := Sum.geometricList_sample (positions.map fun index => (observations index).geometric) depth
   have composed := Map.map_map (fun actual : GeometricApproximation => actual.sample depth)
     (fun index => (observations index).geometric) positions
@@ -2294,7 +2294,7 @@ theorem observedFold_sample {Index : Type}
     (fun actual : RefinementProgram => (actual.model depth).integralSample) sourcePrograms positions
   have order := congrArg (fun values : List RefinementProgram =>
     values.map fun actual => (actual.model depth).integralSample) wordOriginal
-  exact (congrArg (fun actual : GeometricApproximation => actual.sample depth) fold.2.2.property.2).trans
+  exact (congrArg (fun actual : GeometricApproximation => actual.sample depth) fold.geometric_eq).trans
     (folded.trans (congrArg gaussianSum (composed.trans (rows.trans (composedPrograms.symm.trans order)))))
 
 /-- Actual programme sample bounds transport to the same supplied whole observation and retained ordered fold.
@@ -2312,7 +2312,7 @@ theorem whole_word_observedFold_sample_le (wholeProgram : RefinementProgram) {In
     (payment : Rational)
     (samples : ∀ depth, normSq ((wholeProgram.model depth).integralSample -
       gaussianSum (word.map fun actual => (actual.model depth).integralSample)) ≤ quarterRadius payment depth) :
-    ∀ depth, normSq (whole.geometric.sample depth - fold.2.1.sample depth) ≤ quarterRadius payment depth := by
+    ∀ depth, normSq (whole.geometric.sample depth - fold.geometric.sample depth) ≤ quarterRadius payment depth := by
   have wholeSample (depth : Nat) :
       whole.geometric.sample depth = (wholeProgram.model depth).integralSample :=
     congrArg (fun actual : GeometricApproximation => actual.sample depth) whole.geometric_original
@@ -2337,11 +2337,11 @@ def whole_word_output_equivalent_ofObservedFold (wholeProgram : RefinementProgra
     (nonnegative : 0 ≤ payment)
     (samples : ∀ depth, normSq ((wholeProgram.model depth).integralSample -
       gaussianSum (word.map fun actual => (actual.model depth).integralSample)) ≤ quarterRadius payment depth) :
-    NamedEquivalent whole.output.name fold.1.name :=
+    NamedEquivalent whole.output.name fold.value.name :=
   whole.comparison.trans
-    ((Comparison.geometricNamed_equivalent_of_samples_close whole.geometric fold.2.1 payment nonnegative
+    ((Comparison.geometricNamed_equivalent_of_samples_close whole.geometric fold.geometric payment nonnegative
       (whole_word_observedFold_sample_le wholeProgram sourcePrograms positions word wordOriginal
-        whole observations fold payment samples)).trans fold.2.2.val.symm)
+        whole observations fold payment samples)).trans fold.relation.symm)
 
 /-- The supplied-cache completion preserves its exact three-factor controller and both retained outer values. -/
 theorem whole_word_output_equivalent_ofObservedFold_original (wholeProgram : RefinementProgram) {Index : Type}
@@ -2357,9 +2357,9 @@ theorem whole_word_output_equivalent_ofObservedFold_original (wholeProgram : Ref
     whole_word_output_equivalent_ofObservedFold wholeProgram sourcePrograms positions word wordOriginal
       whole observations fold payment nonnegative samples =
       whole.comparison.trans
-        ((Comparison.geometricNamed_equivalent_of_samples_close whole.geometric fold.2.1 payment nonnegative
+        ((Comparison.geometricNamed_equivalent_of_samples_close whole.geometric fold.geometric payment nonnegative
           (whole_word_observedFold_sample_le wholeProgram sourcePrograms positions word wordOriginal
-            whole observations fold payment samples)).trans fold.2.2.val.symm) := by rfl
+            whole observations fold payment samples)).trans fold.relation.symm) := by rfl
 
 end ObservedWholeWords
 
@@ -2379,12 +2379,12 @@ theorem observedFold_output {Index : Type} (programs : Index → RefinementProgr
     (observations : ∀ index, (programs index).Observation) (word : List Index)
     (fold : Sum.ObservedFold (fun index => (observations index).output)
       (fun index => (observations index).geometric) word) :
-    fold.1 = outputSum (word.map programs) := by
+    fold.value = outputSum (word.map programs) := by
   have heads := Map.map_congr_left
     (function := fun index => (observations index).output) (other := fun index => (programs index).output)
     (values := word) (fun index _member => (observations index).output_original)
   have mapped := Map.map_map (fun program : RefinementProgram => program.output) programs word
-  exact fold.2.2.property.1.trans
+  exact fold.value_eq.trans
     ((congrArg Sum.sumList (heads.trans mapped.symm)).trans (outputSum_eq_sumList _).symm)
 
 /-- The same saved observation fold keeps the complete geometric sum of its original programme word. -/
@@ -2392,7 +2392,7 @@ theorem observedFold_geometric {Index : Type} (programs : Index → RefinementPr
     (observations : ∀ index, (programs index).Observation) (word : List Index)
     (fold : Sum.ObservedFold (fun index => (observations index).output)
       (fun index => (observations index).geometric) word) :
-    fold.2.1 = geometricSum (word.map programs) := by
+    fold.geometric = geometricSum (word.map programs) := by
   have fields : ∀ items : List Index,
       Sum.geometricList (items.map fun index => (observations index).geometric) =
         geometricSum (items.map programs) := by
@@ -2405,7 +2405,7 @@ theorem observedFold_geometric {Index : Type} (programs : Index → RefinementPr
             (programs index).geometric.add (geometricSum (remaining.map programs))
         exact (Sum.geometricList_cons _ _).trans
           (congrArg₂ GeometricApproximation.add (observations index).geometric_original induction)
-  exact fold.2.2.property.2.trans (fields word)
+  exact fold.geometric_eq.trans (fields word)
 
 end ObservedWordReadbacks
 

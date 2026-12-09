@@ -151,29 +151,30 @@ variable (receipt : Receipt (left := left) (right := right)
   previous previousInitial nextReading nextInitial directions stored)
 
 /-- Read the identical physical reindexing of the actual previous paid finishOwner. -/
-@[expose] def owner : OwnerAt site parameter rightQuarter (of_decide_eq_true rfl) nextCurrent := receipt.1.val
+@[expose] def owner : OwnerAt site parameter rightQuarter (of_decide_eq_true rfl) nextCurrent :=
+  Transport.Seam.Receipt.owner receipt
 
 /-- Read the same retained full-cubic paid endpoint comparison without replaying its factory. -/
 @[expose] def preceding : NamedEquivalent
     (ownerRootName previous.finishOwner.parameterNonzero previous.finishOwner)
-    previous.finishReading.lift.value.name := receipt.2.1.val
+    previous.finishReading.lift.value.name := Transport.Seam.Receipt.preceding receipt
 
 /-- Read the same retained original-budget comparison at the previous quarter's final physical point. -/
 @[expose] def finish : NamedEquivalent previous.finishReading.lift.value.name left.target.lift.value.name :=
-  receipt.2.2.1.val
+  Transport.Seam.Receipt.finish receipt
 
 /-- Read the same retained original-budget comparison at the next quarter's initial physical point. -/
 @[expose] def source : NamedEquivalent right.source.lift.value.name nextReading.lift.value.name :=
-  receipt.2.2.2.1.val
+  Transport.Seam.Receipt.source receipt
 
 /-- Read the actual composed full-cubic endpoint witness using the identical stored original seam. -/
 @[expose] def joined : NamedEquivalent
     (ownerRootName previous.finishOwner.parameterNonzero previous.finishOwner) nextReading.lift.value.name :=
-  receipt.2.2.2.2.1.val
+  Transport.Seam.Receipt.joined receipt
 
 /-- Read the retained next-source agreement on the exact stored physical Owner and unchanged next Reading. -/
 @[expose] def nextAgreement : InitialAgreement nextCurrent nextReading receipt.owner :=
-  receipt.2.2.2.2.2.val
+  Transport.Seam.Receipt.nextAgreement receipt
 
 /-- The retained handoff Owner is precisely the original geometric endpoint-index transport. -/
 theorem owner_eq : receipt.owner = reindexOwner (left := left) previous previousInitial nextInitial directions := by

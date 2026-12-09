@@ -2,7 +2,7 @@ module
 
 public import Purelib.Algebra.Quadratic.Pair.Basic
 public import Purelib.Approximation.Gaussian.Provenance.Power
-import Purelib.Approximation.Gaussian.Name.Coherent.Power.Composition
+import Purelib.Approximation.Gaussian.Name.Coherent.Power
 import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence

@@ -2,7 +2,7 @@ module
 import Purelib.Polynomial.Dense.Gaussian.Derivative.Evaluation
 public import Purelib.Polynomial.Dense.Gaussian.Newton.Basic
 import Purelib.Data.Rat.Fraction
-public import Purelib.Approximation.Gaussian.Grid.Box
+public import Purelib.Geometry.Rational.Box.Grid
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider
@@ -62,7 +62,7 @@ def search {p :
   match attempts with
   | 0 => none
   | attempts + 1 =>
-      let center := Grid.Box.roundedCenter current.box epsilon extraBits proposal
+      let center := Box.Grid.roundedCenter current.box epsilon extraBits proposal
       match Center.Basic.checkCenter elimination current epsilon center clearances with
       | some accepted => some accepted
       | none =>
@@ -75,7 +75,7 @@ termination_by structural attempts
 
 -- Equation proofs compare the shared checks, without executing their
 -- polynomial and winding implementations on symbolic arguments.
-attribute [local irreducible] Center.Basic.checkCenter Grid.Box.roundedCenter
+attribute [local irreducible] Center.Basic.checkCenter Box.Grid.roundedCenter
   Gaussian.Basic.value Dense.Gaussian.Derivative.Evaluation.derivativeEval
   Dense.Gaussian.Newton.Basic.newtonCenter
 
@@ -98,7 +98,7 @@ theorem search_succ {p :
     (attempts extraBits : Nat) (proposal : Canonical) (clearances :
       AxisClearances elimination) :
     search elimination current epsilon (attempts + 1) extraBits proposal clearances =
-      (let center := Grid.Box.roundedCenter current.box epsilon extraBits proposal
+      (let center := Box.Grid.roundedCenter current.box epsilon extraBits proposal
        match Center.Basic.checkCenter elimination current epsilon center clearances with
        | some accepted => some accepted
        | none => if Gaussian.Basic.value
@@ -127,7 +127,7 @@ theorem search_box_eq {p :
   induction attempts generalizing extraBits proposal with
   | zero => rw [search_zero, search_zero]
   | succ attempts ih =>
-      let center := Grid.Box.roundedCenter current.box epsilon extraBits proposal
+      let center := Box.Grid.roundedCenter current.box epsilon extraBits proposal
       have agree := Center.Basic.checkCenter_box_eq elimination current epsilon center left right
       rw [search_succ, search_succ]
       change (match Center.Basic.checkCenter elimination current epsilon center left with

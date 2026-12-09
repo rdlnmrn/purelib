@@ -5,6 +5,7 @@ import Purelib.Geometry.Triangles.ClippedTriangle.Fan.EdgeSubdivision
 import Purelib.Geometry.Rational.Affine
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Orientation of continued axis cuts
 
@@ -23,7 +24,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Rational
 open Purelib.Geometry.Triangles
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-- The two triangulations of a triangle truncated at two edges agree through any suffix.
 

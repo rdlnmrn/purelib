@@ -143,6 +143,32 @@ end
 namespace Purelib.Approximation.Gaussian.Name.Coherent.CCL.Request
 
 set_option genInjectivity false in
+/-- Prefix, bit-count, exact-parser and squared-chordal cylinder laws for one scheduled cursor request. -/
+structure ScheduledRequestLaws (cursor : ChannelCursor)
+    (schedule : List ChannelCursor.RequestStep)
+    (target : Fraction.Rational) (positive : 0 < target) (count : Nat) : Prop where
+  /-- The scheduled request extends its original raw prefix. -/
+  wordExtends : cursor.cursor.machine.emitted.IsPrefix
+    (ChannelCursor.scheduledRequest cursor schedule target positive count).cursor.machine.emitted
+  /-- The cursor retains the exact sum of its original, scheduled and final bit counts. -/
+  wordLength :
+    (ChannelCursor.scheduledRequest cursor schedule target positive count).cursor.machine.emitted.length =
+      cursor.cursor.machine.emitted.length + ChannelCursor.scheduledBitCount schedule + count
+  /-- The final cursor has exact parser semantics for its original process and root state. -/
+  exact : ExactCursor cursor.channel.name.process cursor.rootState
+    (ChannelCursor.scheduledRequest cursor schedule target positive count).cursor.machine
+  /-- All pairs of readings admitted by the final cursor satisfy the requested squared-chordal bound. -/
+  cylinder : ∀ {first second : Canonical},
+    SemanticMode.possible
+        (ChannelCursor.scheduledRequest cursor schedule target positive count).cursor.machine.mode first →
+      SemanticMode.possible
+        (ChannelCursor.scheduledRequest cursor schedule target positive count).cursor.machine.mode second →
+      Chordal.Basic.chordalSq
+          (Machine.image (ChannelCursor.scheduledRequest cursor schedule target positive count).cursor.machine first)
+          (Machine.image (ChannelCursor.scheduledRequest cursor schedule target positive count).cursor.machine second)
+        ≤ target
+
+set_option genInjectivity false in
 /-- Compatibility of persistent computations rooted in two operationally equivalent channels.
 
 Redundant output words need not be textually equal; the exact-parser fields say what each finite word denotes, while
@@ -150,74 +176,110 @@ Redundant output words need not be textually equal; the exact-parser fields say 
 structure CompatibleRequests (left right : ChannelCursor)
     (leftSchedule rightSchedule : List ChannelCursor.RequestStep)
     (target : Fraction.Rational) (positive : 0 < target) (count : Nat) : Type where
-  /-- The left scheduled request extends its original raw prefix. -/ left_extends : left.cursor.machine.emitted.IsPrefix
-    (ChannelCursor.scheduledRequest left leftSchedule target positive
-      count).cursor.machine.emitted
-  /-- The right scheduled request extends its original raw prefix. -/ right_extends :
-    right.cursor.machine.emitted.IsPrefix
-    (ChannelCursor.scheduledRequest right rightSchedule target positive
-      count).cursor.machine.emitted
-  /-- The left cursor retains the exact sum of its original, scheduled and final bit counts. -/ left_length :
-    (ChannelCursor.scheduledRequest left leftSchedule target positive
-      count).cursor.machine.emitted.length =
-      left.cursor.machine.emitted.length +
-        ChannelCursor.scheduledBitCount
-          leftSchedule + count
-  /-- The right cursor retains the exact sum of its original, scheduled and final bit counts. -/ right_length :
-    (ChannelCursor.scheduledRequest right rightSchedule target positive
-      count).cursor.machine.emitted.length =
-      right.cursor.machine.emitted.length +
-        ChannelCursor.scheduledBitCount
-          rightSchedule + count
-  /-- The left final cursor has exact parser semantics for its original process and root state. -/ left_exact :
-    ExactCursor left.channel.name.process left.rootState
-    (ChannelCursor.scheduledRequest left leftSchedule target positive
-      count).cursor.machine
-  /-- The right final cursor has exact parser semantics for its original process and root state. -/ right_exact :
-    ExactCursor right.channel.name.process right.rootState
-    (ChannelCursor.scheduledRequest right rightSchedule target positive
-      count).cursor.machine
-  /-- All pairs of readings admitted by the left final cursor satisfy the requested squared-chordal bound. -/
-    left_cylinder : ∀ {first second : Canonical},
-    SemanticMode.possible
-        (ChannelCursor.scheduledRequest left leftSchedule target
-          positive count).cursor.machine.mode
-          first →
-      SemanticMode.possible
-        (ChannelCursor.scheduledRequest left leftSchedule target
-          positive count).cursor.machine.mode
-          second →
-      Chordal.Basic.chordalSq
-          (Machine.image (ChannelCursor.scheduledRequest left
-            leftSchedule target positive count).cursor.machine first)
-          (Machine.image (ChannelCursor.scheduledRequest left
-            leftSchedule target positive count).cursor.machine second) ≤ target
-  /-- All pairs of readings admitted by the right final cursor satisfy the requested squared-chordal bound. -/
-    right_cylinder : ∀ {first second : Canonical},
-    SemanticMode.possible
-        (ChannelCursor.scheduledRequest right rightSchedule target
-          positive count).cursor.machine.mode
-          first →
-      SemanticMode.possible
-        (ChannelCursor.scheduledRequest right rightSchedule target
-          positive count).cursor.machine.mode
-          second →
-      Chordal.Basic.chordalSq
-          (Machine.image (ChannelCursor.scheduledRequest right
-            rightSchedule target positive count).cursor.machine first)
-          (Machine.image (ChannelCursor.scheduledRequest right
-            rightSchedule target positive count).cursor.machine second) ≤ target
+  /-- Prefix, length, exact-parser and cylinder laws for the left scheduled request. -/
+  leftLaws : ScheduledRequestLaws left leftSchedule target positive count
+  /-- Prefix, length, exact-parser and cylinder laws for the right scheduled request. -/
+  rightLaws : ScheduledRequestLaws right rightSchedule target positive count
   /-- A finite operational comparison of the two original sampled channels beyond their schedule-index floors and below
-    the common target. -/ comparison : Gaussian.Equivalence.Comparison
+    the common target. -/
+  comparison : Gaussian.Equivalence.Comparison
     (Sampling.approximation left.channel.name)
     (Sampling.approximation right.channel.name)
-    (ChannelCursor.scheduledBitCount
-      leftSchedule)
-    (ChannelCursor.scheduledBitCount
-      rightSchedule)
+    (ChannelCursor.scheduledBitCount leftSchedule)
+    (ChannelCursor.scheduledBitCount rightSchedule)
     target
 
 constructive_injectivity CompatibleRequests
+
+namespace CompatibleRequests
+
+/-- The left scheduled request extends its original raw prefix. -/
+theorem left_extends {left right : ChannelCursor}
+    {leftSchedule rightSchedule : List ChannelCursor.RequestStep}
+    {target : Fraction.Rational} {positive : 0 < target} {count : Nat}
+    (data : CompatibleRequests left right leftSchedule rightSchedule target positive count) :
+    left.cursor.machine.emitted.IsPrefix
+      (ChannelCursor.scheduledRequest left leftSchedule target positive count).cursor.machine.emitted :=
+  data.leftLaws.wordExtends
+
+/-- The right scheduled request extends its original raw prefix. -/
+theorem right_extends {left right : ChannelCursor}
+    {leftSchedule rightSchedule : List ChannelCursor.RequestStep}
+    {target : Fraction.Rational} {positive : 0 < target} {count : Nat}
+    (data : CompatibleRequests left right leftSchedule rightSchedule target positive count) :
+    right.cursor.machine.emitted.IsPrefix
+      (ChannelCursor.scheduledRequest right rightSchedule target positive count).cursor.machine.emitted :=
+  data.rightLaws.wordExtends
+
+/-- The left cursor retains the exact sum of its original, scheduled and final bit counts. -/
+theorem left_length {left right : ChannelCursor}
+    {leftSchedule rightSchedule : List ChannelCursor.RequestStep}
+    {target : Fraction.Rational} {positive : 0 < target} {count : Nat}
+    (data : CompatibleRequests left right leftSchedule rightSchedule target positive count) :
+    (ChannelCursor.scheduledRequest left leftSchedule target positive count).cursor.machine.emitted.length =
+      left.cursor.machine.emitted.length + ChannelCursor.scheduledBitCount leftSchedule + count :=
+  data.leftLaws.wordLength
+
+/-- The right cursor retains the exact sum of its original, scheduled and final bit counts. -/
+theorem right_length {left right : ChannelCursor}
+    {leftSchedule rightSchedule : List ChannelCursor.RequestStep}
+    {target : Fraction.Rational} {positive : 0 < target} {count : Nat}
+    (data : CompatibleRequests left right leftSchedule rightSchedule target positive count) :
+    (ChannelCursor.scheduledRequest right rightSchedule target positive count).cursor.machine.emitted.length =
+      right.cursor.machine.emitted.length + ChannelCursor.scheduledBitCount rightSchedule + count :=
+  data.rightLaws.wordLength
+
+/-- The left final cursor has exact parser semantics for its original process and root state. -/
+theorem left_exact {left right : ChannelCursor}
+    {leftSchedule rightSchedule : List ChannelCursor.RequestStep}
+    {target : Fraction.Rational} {positive : 0 < target} {count : Nat}
+    (data : CompatibleRequests left right leftSchedule rightSchedule target positive count) :
+    ExactCursor left.channel.name.process left.rootState
+      (ChannelCursor.scheduledRequest left leftSchedule target positive count).cursor.machine :=
+  data.leftLaws.exact
+
+/-- The right final cursor has exact parser semantics for its original process and root state. -/
+theorem right_exact {left right : ChannelCursor}
+    {leftSchedule rightSchedule : List ChannelCursor.RequestStep}
+    {target : Fraction.Rational} {positive : 0 < target} {count : Nat}
+    (data : CompatibleRequests left right leftSchedule rightSchedule target positive count) :
+    ExactCursor right.channel.name.process right.rootState
+      (ChannelCursor.scheduledRequest right rightSchedule target positive count).cursor.machine :=
+  data.rightLaws.exact
+
+/-- All pairs of readings admitted by the left final cursor satisfy the requested squared-chordal bound. -/
+theorem left_cylinder {left right : ChannelCursor}
+    {leftSchedule rightSchedule : List ChannelCursor.RequestStep}
+    {target : Fraction.Rational} {positive : 0 < target} {count : Nat}
+    (data : CompatibleRequests left right leftSchedule rightSchedule target positive count)
+    {first second : Canonical}
+    (firstPossible : SemanticMode.possible
+      (ChannelCursor.scheduledRequest left leftSchedule target positive count).cursor.machine.mode first)
+    (secondPossible : SemanticMode.possible
+      (ChannelCursor.scheduledRequest left leftSchedule target positive count).cursor.machine.mode second) :
+    Chordal.Basic.chordalSq
+        (Machine.image (ChannelCursor.scheduledRequest left leftSchedule target positive count).cursor.machine first)
+        (Machine.image (ChannelCursor.scheduledRequest left leftSchedule target positive count).cursor.machine second)
+      ≤ target :=
+  data.leftLaws.cylinder firstPossible secondPossible
+
+/-- All pairs of readings admitted by the right final cursor satisfy the requested squared-chordal bound. -/
+theorem right_cylinder {left right : ChannelCursor}
+    {leftSchedule rightSchedule : List ChannelCursor.RequestStep}
+    {target : Fraction.Rational} {positive : 0 < target} {count : Nat}
+    (data : CompatibleRequests left right leftSchedule rightSchedule target positive count)
+    {first second : Canonical}
+    (firstPossible : SemanticMode.possible
+      (ChannelCursor.scheduledRequest right rightSchedule target positive count).cursor.machine.mode first)
+    (secondPossible : SemanticMode.possible
+      (ChannelCursor.scheduledRequest right rightSchedule target positive count).cursor.machine.mode second) :
+    Chordal.Basic.chordalSq
+        (Machine.image (ChannelCursor.scheduledRequest right rightSchedule target positive count).cursor.machine first)
+        (Machine.image (ChannelCursor.scheduledRequest right rightSchedule target positive count).cursor.machine second)
+      ≤ target :=
+  data.rightLaws.cylinder firstPossible secondPossible
+
+end CompatibleRequests
 
 /-- Operationally equivalent origins remain compatible after independently chosen finite schedules and one common final
 request. -/
@@ -225,36 +287,24 @@ request. -/
     (equivalent : Gaussian.Equivalence.NamedEquivalent left.channel.name right.channel.name)
     (leftSchedule rightSchedule : List ChannelCursor.RequestStep)
     (target : Fraction.Rational) (positive : 0 < target) (count : Nat) :
-    CompatibleRequests left right leftSchedule rightSchedule target
-      positive
-      count :=
-  { left_extends := ChannelCursor.scheduledRequest_extends left
-      leftSchedule target positive count
-    right_extends := ChannelCursor.scheduledRequest_extends right
-      rightSchedule target positive count
-    left_length := ChannelCursor.scheduledRequest_length left
-      leftSchedule target positive count
-    right_length := ChannelCursor.scheduledRequest_length right
-      rightSchedule target positive count
-    left_exact := ChannelCursor.scheduledRequest_exact left
-      leftSchedule target positive count
-    right_exact := ChannelCursor.scheduledRequest_exact right
-      rightSchedule target positive count
-    left_cylinder := by
-      intro first second firstPossible secondPossible
-      exact ChannelCursor.scheduledRequest_pair_chordalSq_le left
-        leftSchedule target positive
-        count firstPossible secondPossible
-    right_cylinder := by
-      intro first second firstPossible secondPossible
-      exact ChannelCursor.scheduledRequest_pair_chordalSq_le right
-        rightSchedule target positive
-        count firstPossible secondPossible
+    CompatibleRequests left right leftSchedule rightSchedule target positive count :=
+  { leftLaws :=
+      { wordExtends := ChannelCursor.scheduledRequest_extends left leftSchedule target positive count
+        wordLength := ChannelCursor.scheduledRequest_length left leftSchedule target positive count
+        exact := ChannelCursor.scheduledRequest_exact left leftSchedule target positive count
+        cylinder := fun firstPossible secondPossible =>
+          ChannelCursor.scheduledRequest_pair_chordalSq_le left leftSchedule target positive count
+            firstPossible secondPossible }
+    rightLaws :=
+      { wordExtends := ChannelCursor.scheduledRequest_extends right rightSchedule target positive count
+        wordLength := ChannelCursor.scheduledRequest_length right rightSchedule target positive count
+        exact := ChannelCursor.scheduledRequest_exact right rightSchedule target positive count
+        cylinder := fun firstPossible secondPossible =>
+          ChannelCursor.scheduledRequest_pair_chordalSq_le right rightSchedule target positive count
+            firstPossible secondPossible }
     comparison := equivalent.compare
-      (ChannelCursor.scheduledBitCount
-        leftSchedule)
-      (ChannelCursor.scheduledBitCount
-        rightSchedule)
+      (ChannelCursor.scheduledBitCount leftSchedule)
+      (ChannelCursor.scheduledBitCount rightSchedule)
       target positive }
 
 end Purelib.Approximation.Gaussian.Name.Coherent.CCL.Request

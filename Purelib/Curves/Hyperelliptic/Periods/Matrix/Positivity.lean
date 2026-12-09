@@ -120,6 +120,36 @@ theorem omegaRadiusSq_lt_automaticRadius_sq {genus : Nat}
     (Quadratic.Bounds.squaredRefinementTarget_positive positive) row column
 
 set_option genInjectivity false in
+/-- Positivity, radius, budget and center-margin laws for `RequestCertificate`. -/
+structure RequestCertificateLaws {genus : Nat}
+    {curve : Basic.HyperellipticCurve genus}
+    (data : PeriodMatrix.NormalizedPeriodData curve)
+    (vector : RationalVector genus)
+    (target : Fraction.Rational)
+    (refinementTarget epsilon : Fraction.Rational)
+    (radius budget : Budget.RationalMatrix genus) : Prop where
+  /-- The retained refinement target is strictly positive. -/
+  refinementPositive : 0 < refinementTarget
+  /-- The retained refinement target is strictly below the requested target. -/
+  refinement_lt_target : refinementTarget < target
+  /-- The retained quadratic-form margin is strictly positive. -/
+  epsilon_positive : 0 < epsilon
+  /-- Every retained matrix-entry perturbation radius is strictly positive. -/
+  radius_positive : ∀ row column, 0 < radius row column
+  /-- Each sampled entry squared radius lies strictly below the square of its retained perturbation radius. -/
+  radiusSq_lt_sq : ∀ row column,
+    data.omegaRadiusSq refinementTarget refinementPositive row column < (radius row column) ^ 2
+  /-- Every retained weighted error budget is nonnegative. -/
+  budget_nonnegative : ∀ row column, 0 ≤ budget row column
+  /-- Each weighted entry perturbation is bounded below by the negative retained entry budget. -/
+  weighted_lower : ∀ row column (delta : Fraction.Rational),
+    -(radius row column) < delta → delta < radius row column →
+      -(budget row column) ≤ vector row * delta * vector column
+  /-- The center quadratic form exceeds the retained positive margin plus the total error budget. -/
+  center_margin : epsilon + Budget.totalBudget budget <
+    imaginaryQuadraticForm vector (centerMatrix data refinementTarget refinementPositive)
+
+set_option genInjectivity false in
 /-- A finite rational certificate sufficient to answer one pointwise positivity request. `weighted_lower` is only an
 entrywise scalar inequality; the universal matrix-box conclusion is derived below by finite summation. -/
 structure RequestCertificate {genus : Nat}
@@ -127,34 +157,90 @@ structure RequestCertificate {genus : Nat}
     (data : PeriodMatrix.NormalizedPeriodData curve)
     (vector : RationalVector genus) (_nonzero : NonzeroVector vector)
     (target : Fraction.Rational) (_positive : 0 < target) where
-  /-- The smaller positive target retained for this finite refinement. -/ refinementTarget : Fraction.Rational
-  /-- The retained refinement target is strictly positive. -/ refinementPositive : 0 < refinementTarget
-  /-- The retained refinement target is strictly below the requested target. -/ refinement_lt_target : refinementTarget
-    < target
-  /-- The retained strictly positive lower margin for the imaginary quadratic form. -/ epsilon : Fraction.Rational
-  /-- The retained quadratic-form margin is strictly positive. -/ epsilon_positive : 0 < epsilon
-  /-- The positive entrywise perturbation radii for the sampled period matrix. -/ radius : Budget.RationalMatrix genus
-  /-- Every retained matrix-entry perturbation radius is strictly positive. -/ radius_positive : forall row column, 0 <
-    radius row column
-  /-- Each sampled entry squared radius lies strictly below the square of its retained perturbation radius. -/
-    radiusSq_lt_sq : forall row column,
-    data.omegaRadiusSq refinementTarget refinementPositive row column <
-      (radius row column) ^ 2
-  /-- The retained entrywise rational error budget for this test vector. -/ budget : Budget.RationalMatrix genus
-  /-- Every retained weighted error budget is nonnegative. -/ budget_nonnegative : forall row column, 0 <= budget row
-    column
-  /-- Each weighted entry perturbation is bounded below by the negative retained entry budget. -/ weighted_lower :
-    forall row column (delta : Fraction.Rational),
-    -(radius row column) < delta -> delta < radius row column ->
-      -(budget row column) <= vector row * delta * vector column
-  /-- The center quadratic form exceeds the retained positive margin plus the total error budget. -/ center_margin :
-    epsilon + Budget.totalBudget budget <
-      imaginaryQuadraticForm vector
-        (centerMatrix data refinementTarget refinementPositive)
+  /-- The smaller positive target retained for this finite refinement. -/
+  refinementTarget : Fraction.Rational
+  /-- The retained strictly positive lower margin for the imaginary quadratic form. -/
+  epsilon : Fraction.Rational
+  /-- The positive entrywise perturbation radii for the sampled period matrix. -/
+  radius : Budget.RationalMatrix genus
+  /-- The retained entrywise rational error budget for this test vector. -/
+  budget : Budget.RationalMatrix genus
+  /-- Positivity, radius, budget and center-margin laws for this positivity request certificate. -/
+  laws : RequestCertificateLaws data vector target refinementTarget epsilon radius budget
 
 constructive_injectivity Positivity.RequestCertificate
 
 namespace RequestCertificate
+
+/-- The retained refinement target is strictly positive. -/
+theorem refinementPositive {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {data : PeriodMatrix.NormalizedPeriodData curve} {vector : RationalVector genus}
+    {nonzero : NonzeroVector vector} {target : Fraction.Rational} {positive : 0 < target}
+    (certificate : RequestCertificate data vector nonzero target positive) :
+    0 < certificate.refinementTarget :=
+  certificate.laws.refinementPositive
+
+/-- The retained refinement target is strictly below the requested target. -/
+theorem refinement_lt_target {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {data : PeriodMatrix.NormalizedPeriodData curve} {vector : RationalVector genus}
+    {nonzero : NonzeroVector vector} {target : Fraction.Rational} {positive : 0 < target}
+    (certificate : RequestCertificate data vector nonzero target positive) :
+    certificate.refinementTarget < target :=
+  certificate.laws.refinement_lt_target
+
+/-- The retained quadratic-form margin is strictly positive. -/
+theorem epsilon_positive {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {data : PeriodMatrix.NormalizedPeriodData curve} {vector : RationalVector genus}
+    {nonzero : NonzeroVector vector} {target : Fraction.Rational} {positive : 0 < target}
+    (certificate : RequestCertificate data vector nonzero target positive) :
+    0 < certificate.epsilon :=
+  certificate.laws.epsilon_positive
+
+/-- Every retained matrix-entry perturbation radius is strictly positive. -/
+theorem radius_positive {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {data : PeriodMatrix.NormalizedPeriodData curve} {vector : RationalVector genus}
+    {nonzero : NonzeroVector vector} {target : Fraction.Rational} {positive : 0 < target}
+    (certificate : RequestCertificate data vector nonzero target positive) :
+    ∀ row column, 0 < certificate.radius row column :=
+  certificate.laws.radius_positive
+
+/-- Each sampled entry squared radius lies strictly below the square of its retained perturbation radius. -/
+theorem radiusSq_lt_sq {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {data : PeriodMatrix.NormalizedPeriodData curve} {vector : RationalVector genus}
+    {nonzero : NonzeroVector vector} {target : Fraction.Rational} {positive : 0 < target}
+    (certificate : RequestCertificate data vector nonzero target positive) :
+    ∀ row column,
+      data.omegaRadiusSq certificate.refinementTarget certificate.refinementPositive row column <
+        (certificate.radius row column) ^ 2 :=
+  certificate.laws.radiusSq_lt_sq
+
+/-- Every retained weighted error budget is nonnegative. -/
+theorem budget_nonnegative {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {data : PeriodMatrix.NormalizedPeriodData curve} {vector : RationalVector genus}
+    {nonzero : NonzeroVector vector} {target : Fraction.Rational} {positive : 0 < target}
+    (certificate : RequestCertificate data vector nonzero target positive) :
+    ∀ row column, 0 ≤ certificate.budget row column :=
+  certificate.laws.budget_nonnegative
+
+/-- Each weighted entry perturbation is bounded below by the negative retained entry budget. -/
+theorem weighted_lower {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {data : PeriodMatrix.NormalizedPeriodData curve} {vector : RationalVector genus}
+    {nonzero : NonzeroVector vector} {target : Fraction.Rational} {positive : 0 < target}
+    (certificate : RequestCertificate data vector nonzero target positive) :
+    ∀ row column (delta : Fraction.Rational),
+      -(certificate.radius row column) < delta → delta < certificate.radius row column →
+        -(certificate.budget row column) ≤ vector row * delta * vector column :=
+  certificate.laws.weighted_lower
+
+/-- The center quadratic form exceeds the retained positive margin plus the total error budget. -/
+theorem center_margin {genus : Nat} {curve : Basic.HyperellipticCurve genus}
+    {data : PeriodMatrix.NormalizedPeriodData curve} {vector : RationalVector genus}
+    {nonzero : NonzeroVector vector} {target : Fraction.Rational} {positive : 0 < target}
+    (certificate : RequestCertificate data vector nonzero target positive) :
+    certificate.epsilon + Budget.totalBudget certificate.budget <
+      imaginaryQuadraticForm vector
+        (centerMatrix data certificate.refinementTarget certificate.refinementPositive) :=
+  certificate.laws.center_margin
 
 /-- The finite radius and budget checks imply the original universal box positivity contract. -/
 theorem compatible_positive {genus :
@@ -290,19 +376,20 @@ namespace RadiusCertificate
       :
     RequestCertificate data vector nonzero target positive where
   refinementTarget := certificate.refinementTarget
-  refinementPositive := certificate.refinementPositive
-  refinement_lt_target := certificate.refinement_lt_target
   epsilon := certificate.epsilon
-  epsilon_positive := certificate.epsilon_positive
   radius := certificate.radius
-  radius_positive := certificate.radius_positive
-  radiusSq_lt_sq := certificate.radiusSq_lt_sq
   budget := Budget.automaticBudget vector certificate.radius
-  budget_nonnegative := Budget.automaticBudget_nonnegative vector certificate.radius
-    (fun row column => (certificate.radius_positive row column).le)
-  weighted_lower := Budget.automaticBudget_weighted_lower vector certificate.radius
-    certificate.radius_positive
-  center_margin := certificate.center_margin
+  laws :=
+    { refinementPositive := certificate.refinementPositive
+      refinement_lt_target := certificate.refinement_lt_target
+      epsilon_positive := certificate.epsilon_positive
+      radius_positive := certificate.radius_positive
+      radiusSq_lt_sq := certificate.radiusSq_lt_sq
+      budget_nonnegative := Budget.automaticBudget_nonnegative vector certificate.radius
+        (fun row column => (certificate.radius_positive row column).le)
+      weighted_lower := Budget.automaticBudget_weighted_lower vector certificate.radius
+        certificate.radius_positive
+      center_margin := certificate.center_margin }
 
 end RadiusCertificate
 

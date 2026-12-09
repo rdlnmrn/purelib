@@ -1,7 +1,8 @@
 module
 
+import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings.Comparison
-public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.DifferentialTransport
+import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.DifferentialTransport
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootJoins
 public import Purelib.Riemann.Branches.PreparedPolynomialSheetPropagation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRootNames.Transport
@@ -65,18 +66,18 @@ def ofScaled (parameter : Canonical) (nonzero : parameter ≠ 0)
     (regular : Owners.Point cap (Primitives.point curve parameter)) {factor : Canonical}
     (retained : RootCoordinates.Overlap.Scaled regular factor) :
     Preparation cap parameter regular.channel.inside factor :=
-  prepare cap parameter nonzero regular.channel.inside regular.channel.preparation (some ⟨factor, retained.1⟩)
+  prepare cap parameter nonzero regular.channel.inside regular.channel.preparation (some ⟨factor, retained.root⟩)
 
 /-- The complete signed numerical preparation retains both supplied original caches and its actual affine scale. -/
 theorem ofScaled_eq (parameter : Canonical) (nonzero : parameter ≠ 0)
     (regular : Owners.Point cap (Primitives.point curve parameter)) {factor : Canonical}
     (retained : RootCoordinates.Overlap.Scaled regular factor) :
     ofScaled parameter nonzero regular retained =
-      ⟨regular.channel.preparation, retained.1, ReciprocalRootNames.ScaledRoot.affine retained.1.certificate
+      ⟨regular.channel.preparation, retained.root, ReciprocalRootNames.ScaledRoot.affine retained.root.certificate
         (ExplicitField.pow_ne_zero_of_ne_zero nonzero _)⟩ := by
   unfold ofScaled
   exact prepare_supplied cap parameter nonzero regular.channel.inside regular.channel.preparation
-    ⟨factor, retained.1⟩
+    ⟨factor, retained.root⟩
 
 end Preparation
 
@@ -143,7 +144,7 @@ def evenNegative_pullback (differential : OddPowerDifferential curve.polynomial)
   let jacobian := -((point⁻¹) ^ 2)
   let power := point ^ (genus + 1)
   let inversePower := (point⁻¹) ^ (genus + 1)
-  let numerator := power * (jacobian * cached.1.val)
+  let numerator := power * (jacobian * cached.reading.val)
   have tangent (actual : Canonical) : Primitives.tangent curve actual = 1 := by
     unfold Primitives.tangent Primitives.degree
     rewrite [parity, pow_zero]
@@ -155,26 +156,26 @@ def evenNegative_pullback (differential : OddPowerDifferential curve.polynomial)
       Canonical.inv_mul_cancel point pointNonzero, one_pow]
     rfl
   have cleared : inversePower * ((-1 : Canonical) * ((-1 : Canonical) * numerator)) =
-      Primitives.tangent curve parameter * (jacobian * cached.1.val) := by
+      Primitives.tangent curve parameter * (jacobian * cached.reading.val) := by
     calc
-      _ = (inversePower * power) * (jacobian * cached.1.val) := by
+      _ = (inversePower * power) * (jacobian * cached.reading.val) := by
         dsimp only [numerator]
         ring1
-      _ = 1 * (jacobian * cached.1.val) :=
-        congrArg (fun scalar : Canonical => scalar * (jacobian * cached.1.val)) inverseCancel
-      _ = _ := congrArg (fun scalar : Canonical => scalar * (jacobian * cached.1.val))
+      _ = 1 * (jacobian * cached.reading.val) :=
+        congrArg (fun scalar : Canonical => scalar * (jacobian * cached.reading.val)) inverseCancel
+      _ = _ := congrArg (fun scalar : Canonical => scalar * (jacobian * cached.reading.val))
         (tangent parameter).symm
   have numerical := cached.quotient_equivalent pairs ((-1 : Canonical) * numerator) cleared
-  have regularEq : prepared.1 = regular.channel.preparation :=
-    (congrArg (fun value : Preparation cap parameter regular.channel.inside (-1) => value.1) same).trans
-      (congrArg (fun value : Preparation cap parameter regular.channel.inside (-1) => value.1)
+  have regularEq : prepared.regular = regular.channel.preparation :=
+    (congrArg (fun value : Preparation cap parameter regular.channel.inside (-1) => value.regular) same).trans
+      (congrArg (fun value : Preparation cap parameter regular.channel.inside (-1) => value.regular)
         (Preparation.ofScaled_eq parameter nonzero regular retained))
-  have denominatorEq : prepared.1.certificate = regular.certificate :=
+  have denominatorEq : prepared.regular.certificate = regular.certificate :=
     congrArg RootChannel.Preparation.certificate regularEq
   have chartRootEq : retained.overlap.regularRoot = regular.certificate :=
     retained.overlap.regularRoot_eq.trans
       (congrArg Owners.Point.certificate (RootCoordinates.Overlap.Scaled.regular retained))
-  have geometric := retained.even_pullback pointNonzero parity differential pairs affine cached.1
+  have geometric := retained.even_pullback pointNonzero parity differential pairs affine cached.reading
   rewrite [tangent point, chartRootEq] at geometric
   have constant := ReciprocalRootNames.constant_mul_quotient (-1) numerator
     regular.certificate.value regular.certificate.apart
@@ -221,15 +222,15 @@ def evenNegative_pullback (differential : OddPowerDifferential curve.polynomial)
       ((Coherence.exact (Primitives.tangent curve parameter)).mul
         ((Coherence.exact (-(((Primitives.point curve parameter)⁻¹) ^ 2))).mul
           (differential.value (Primitives.point curve parameter)⁻¹
-            affine.certificate.value affine.certificate.apart))).name actual.val.2.1.channel.name := by
+            affine.certificate.value affine.certificate.apart))).name actual.val.cached.channel.name := by
   have supplied := congrArg
-    (fun value : Reading differential cap parameter regular.channel.inside target (-1) => value.1)
+    (fun value : Reading differential cap parameter regular.channel.inside target (-1) => value.prepared)
     actual.property
   have built := congrArg
-    (fun value : Reading differential cap parameter regular.channel.inside target (-1) => value.1)
+    (fun value : Reading differential cap parameter regular.channel.inside target (-1) => value.prepared)
     (ofScaled_eq differential parameter nonzero regular retained target positive)
   exact Coefficient.evenNegative_pullback differential pairs parameter nonzero regular retained parity
-    actual.val.1 (supplied.trans built) actual.val.2.1 affine
+    actual.val.prepared (supplied.trans built) actual.val.cached affine
 
 end Reading
 
@@ -249,7 +250,7 @@ def evenNegative (parameter : Canonical) (nonzero : parameter ≠ 0)
   have power : parameter ^ HyperellipticReciprocal.originOrder curve = 1 := by
     rewrite [parity, pow_zero]
     rfl
-  have identity := original.2.1.targetValue_eq.symm.trans original.2.1.radicand_eq
+  have identity := original.reciprocal.targetValue_eq.symm.trans original.reciprocal.radicand_eq
   change parameter ^ HyperellipticReciprocal.originOrder curve *
     parameter ^ HyperellipticReciprocal.originOrder curve *
       cap.polynomial.eval (Primitives.point curve parameter) =
@@ -261,19 +262,19 @@ def evenNegative (parameter : Canonical) (nonzero : parameter ≠ 0)
     calc
       _ = cap.polynomial.eval (Primitives.point curve parameter) := by ring1
       _ = _ := identity
-  let reciprocal := ReciprocalRootNames.ScaledRoot.build original.1.certificate (-1) negative
+  let reciprocal := ReciprocalRootNames.ScaledRoot.build original.regular.certificate (-1) negative
     (HyperellipticReciprocal.polynomial curve) (Primitives.point curve parameter) scaled
-  exact prepare cap parameter nonzero inside original.1 (some ⟨-1, reciprocal⟩)
+  exact prepare cap parameter nonzero inside original.regular (some ⟨-1, reciprocal⟩)
 
 /-- The negative-sheet preparation retains the complete supplied original regular numerical cache. -/
 theorem evenNegative_regular (parameter : Canonical) (nonzero : parameter ≠ 0)
     (inside : collar.box.Contains (Primitives.point curve parameter))
     (original : Preparation cap parameter inside)
     (parity : HyperellipticReciprocal.originOrder curve = 0) :
-    (evenNegative parameter nonzero inside original parity).1 = original.1 := by
+    (evenNegative parameter nonzero inside original parity).regular = original.regular := by
   unfold evenNegative
-  exact congrArg (fun actual : Preparation cap parameter inside (-1) => actual.1)
-    (prepare_supplied cap parameter nonzero inside original.1 ⟨-1, _⟩)
+  exact congrArg (fun actual : Preparation cap parameter inside (-1) => actual.regular)
+    (prepare_supplied cap parameter nonzero inside original.regular ⟨-1, _⟩)
 
 end Preparation
 
@@ -292,10 +293,10 @@ def evenNegative_equivalent
     (inside : collar.box.Contains (Primitives.point curve parameter))
     (originalPrepared : Preparation cap parameter inside)
     (negativePrepared : Preparation cap parameter inside (-1))
-    (sameRegular : negativePrepared.1 = originalPrepared.1)
+    (sameRegular : negativePrepared.regular = originalPrepared.regular)
     (original : Coefficient reference originalPrepared)
     (negative : Coefficient differential negativePrepared)
-    (opposite : negative.1.val = -original.1.val)
+    (opposite : negative.reading.val = -original.reading.val)
     (parity : HyperellipticReciprocal.originOrder curve = 0) :
     NamedEquivalent negative.channel.name original.channel.name := by
   let numerator := original.numerator
@@ -305,7 +306,7 @@ def evenNegative_equivalent
   have originalCleared := original.numerator_cleared nonzero
   have cleared : (((Primitives.point curve parameter)⁻¹) ^ (genus + 1)) * numerator =
       Primitives.tangent curve parameter *
-        (-(((Primitives.point curve parameter)⁻¹) ^ 2) * original.1.val) := by
+        (-(((Primitives.point curve parameter)⁻¹) ^ 2) * original.reading.val) := by
     calc
       _ = (((Primitives.point curve parameter)⁻¹) ^ (genus + 1)) * (1 * numerator) :=
         congrArg (fun value : Canonical => (((Primitives.point curve parameter)⁻¹) ^ (genus + 1)) * value)
@@ -318,11 +319,11 @@ def evenNegative_equivalent
   have negativeCleared :
       (((Primitives.point curve parameter)⁻¹) ^ (genus + 1)) * ((-1 : Canonical) * numerator) =
         Primitives.tangent curve parameter *
-          (-(((Primitives.point curve parameter)⁻¹) ^ 2) * negative.1.val) := by
+          (-(((Primitives.point curve parameter)⁻¹) ^ 2) * negative.reading.val) := by
     calc
       _ = -((((Primitives.point curve parameter)⁻¹) ^ (genus + 1)) * numerator) := by ring1
       _ = -(Primitives.tangent curve parameter *
-          (-(((Primitives.point curve parameter)⁻¹) ^ 2) * original.1.val)) :=
+          (-(((Primitives.point curve parameter)⁻¹) ^ 2) * original.reading.val)) :=
         congrArg (fun value : Canonical => -value) cleared
       _ = _ := by
         rewrite [opposite]
@@ -355,20 +356,20 @@ def evenNegative (differential reference : OddPowerDifferential curve.polynomial
     (target : Rational) (positive : 0 < target)
     (original : Reading reference cap parameter inside target) :
     (actual : Reading differential cap parameter inside target (-1)) ×
-      NamedEquivalent actual.2.1.channel.name original.2.1.channel.name := by
-  let prepared := Preparation.evenNegative parameter nonzero inside original.1 parity
-  have scalar : -original.2.1.1.val =
+      NamedEquivalent actual.cached.channel.name original.cached.channel.name := by
+  let prepared := Preparation.evenNegative parameter nonzero inside original.prepared parity
+  have scalar : -original.cached.reading.val =
       differential.scale * differential.numerator.eval (Primitives.point curve parameter)⁻¹ := by
-    rewrite [original.2.1.1.property, sameNumerator, oppositeScale]
+    rewrite [original.cached.reading.property, sameNumerator, oppositeScale]
     ring1
-  let cached := coefficient differential prepared ⟨-original.2.1.1.val, scalar⟩
+  let cached := coefficient differential prepared ⟨-original.cached.reading.val, scalar⟩
   let actual := observe differential cap parameter inside target positive prepared cached
   have compared := Coefficient.evenNegative_equivalent differential reference pairs referencePairs
-    parameter nonzero inside original.1 prepared
-    (Preparation.evenNegative_regular parameter nonzero inside original.1 parity)
-    original.2.1 cached rfl parity
+    parameter nonzero inside original.prepared prepared
+    (Preparation.evenNegative_regular parameter nonzero inside original.prepared parity)
+    original.cached cached rfl parity
   have cache := congrArg
-    (fun value : Reading differential cap parameter inside target (-1) => value.2.1.channel.name)
+    (fun value : Reading differential cap parameter inside target (-1) => value.cached.channel.name)
     (observe_eq differential cap parameter inside target positive prepared cached)
   exact ⟨actual, NamedEquivalent.transport cache.symm rfl compared⟩
 
@@ -381,20 +382,28 @@ variable {parameter : Canonical} {inside : collar.box.Contains (Primitives.point
 
 namespace Preparation
 
+set_option genInjectivity false in
 /-- The original point, signed overlap and affine root retained from one actual numerical preparation.
 
 The complete regular preparation and reciprocal root remain tied to the
 supplied caches. The affine root has the overlap's actual reciprocal
 owner as parent and retains the same complete numerical certificate.
 -/
-abbrev Attached (prepared : Preparation cap parameter inside factor) :=
-  (regular : { value : Owners.Point cap (Primitives.point curve parameter) //
-    value.channel.preparation = prepared.1 }) ×
-  (retained : RootCoordinates.Overlap.Scaled regular.val factor) ×
-    { affine : ReciprocalRootNames.ScaledRoot retained.overlap.reciprocal
-        (((Primitives.point curve parameter)⁻¹) ^ (genus + 1))
-        curve.polynomial (Primitives.point curve parameter)⁻¹ //
-      HEq retained.1 prepared.2.1 ∧ affine.certificate = prepared.certificate }
+structure Attached (prepared : Preparation cap parameter inside factor) where
+  /-- The retained original cap-model point at the supplied cap parameter. -/
+  regular : Owners.Point cap (Primitives.point curve parameter)
+  /-- The retained point consumes the exact supplied regular numerical preparation. -/
+  regular_eq : regular.channel.preparation = prepared.regular
+  /-- The retained signed reciprocal overlap built on the same cap-model point. -/
+  retained : RootCoordinates.Overlap.Scaled regular factor
+  /-- The affine root scaled from the overlap's actual reciprocal owner. -/
+  affine : ReciprocalRootNames.ScaledRoot retained.overlap.reciprocal
+    (((Primitives.point curve parameter)⁻¹) ^ (genus + 1))
+    curve.polynomial (Primitives.point curve parameter)⁻¹
+  /-- The retained scaled root agrees heterogeneously with the preparation's reciprocal root. -/
+  reciprocal_heq : HEq retained.root prepared.reciprocal
+  /-- The transported affine root retains the exact certificate of the supplied numerical preparation. -/
+  affine_certificate : affine.certificate = prepared.certificate
 
 /-- The actual retained cap model aligns with the winding owner attached to its same numerical preparation.
 
@@ -407,9 +416,9 @@ continued representative of that same owner.
 theorem Attached.aligned {prepared : Preparation cap parameter inside factor}
     (retained : Attached prepared) (index : Nat) :
     RootAligned (Model.overlapRefine cap.model index) (Primitives.point curve parameter)
-      (retained.1.val.channel.attachment.owner.certificate
-        retained.1.val.channel.attachment.owner.parameterNonzero).value.name := by
-  let channel := retained.1.val.channel
+      (retained.regular.channel.attachment.owner.certificate
+        retained.regular.channel.attachment.owner.parameterNonzero).value.name := by
+  let channel := retained.regular.channel
   have numerical : RootAligned (Model.overlapRefine cap.model index) (Primitives.point curve parameter)
       channel.certificate.value.name :=
     RootAligned.ofSamples
@@ -432,7 +441,7 @@ def Attached.completeSegment_equivalent {prepared : Preparation cap parameter in
     (segment : ClearSegment cap.polynomial ambient
       (Primitives.point curve parameter) (Primitives.point curve finishParameter))
     (within : segment.WithinAmbient) (enclosure : ambient.Refines collar.box)
-    (continued : CompleteSegment segment within retained.1.val.channel.attachment.owner)
+    (continued : CompleteSegment segment within retained.regular.channel.attachment.owner)
     (bounds : Bounds segment) (mesh : Mesh bounds)
     (meshEq : continued.subdivision.parameterEdges = mesh.edges)
     {count : Nat} (patch : ContinuedNeighborhood cap.polynomial count)
@@ -465,20 +474,19 @@ runs again. The existing inverse channel is retained; the exact coordinate
 scale is still read at this attachment boundary.
 -/
 def attach (prepared : Preparation cap parameter inside factor) : Attached prepared := by
-  let regular : { value : Owners.Point cap (Primitives.point curve parameter) //
-      value.channel.preparation = prepared.1 } :=
-    ⟨Owners.Point.build cap (Primitives.point curve parameter) inside prepared.1,
-      RootChannel.build_preparation cap.model cap.model_small (Primitives.point curve parameter) inside prepared.1⟩
-  let reciprocal : ReciprocalRootNames.ScaledRoot regular.val.certificate factor
-      (HyperellipticReciprocal.polynomial curve) (Primitives.point curve parameter) := prepared.2.1
+  let regular := Owners.Point.build cap (Primitives.point curve parameter) inside prepared.regular
+  have regularEq : regular.channel.preparation = prepared.regular :=
+    RootChannel.build_preparation cap.model cap.model_small (Primitives.point curve parameter) inside prepared.regular
+  let reciprocal : ReciprocalRootNames.ScaledRoot regular.certificate factor
+      (HyperellipticReciprocal.polynomial curve) (Primitives.point curve parameter) := prepared.reciprocal
   let attached := ReciprocalRootOwners.attach reciprocal
-  let overlap := RootCoordinates.Overlap.ofScaled regular.val reciprocal attached
-  let retained : RootCoordinates.Overlap.Scaled regular.val factor :=
-    ⟨reciprocal, attached, ⟨overlap, rfl⟩⟩
-  have equivalent : NamedEquivalent prepared.2.1.certificate.value.name retained.overlap.reciprocal.value.name :=
+  let overlap := RootCoordinates.Overlap.ofScaled regular reciprocal attached
+  let retained : RootCoordinates.Overlap.Scaled regular factor :=
+    ⟨reciprocal, attached, overlap, rfl⟩
+  have equivalent : NamedEquivalent prepared.reciprocal.certificate.value.name retained.overlap.reciprocal.value.name :=
     attached.equivalent
-  let affine := prepared.2.2.transport equivalent
-  exact ⟨regular, retained, ⟨affine, ⟨HEq.rfl, prepared.2.2.transport_certificate equivalent⟩⟩⟩
+  let affine := prepared.affine.transport equivalent
+  exact ⟨regular, regularEq, retained, affine, HEq.rfl, prepared.affine.transport_certificate equivalent⟩
 
 /-- Equal actual cap parameters join two retained signed chart coordinates from the same original factor function.
 
@@ -492,9 +500,9 @@ def Attached.join {factors : Canonical → Canonical} {firstParameter lastParame
     {firstPrepared : Preparation cap firstParameter firstInside (factors firstParameter)}
     {lastPrepared : Preparation cap lastParameter lastInside (factors lastParameter)}
     (first : Attached firstPrepared) (last : Attached lastPrepared) (equal : firstParameter = lastParameter) :
-    RootCoordinates.Overlap.Join first.2.1.overlap last.2.1.overlap := by
+    RootCoordinates.Overlap.Join first.retained.overlap last.retained.overlap := by
   cases equal
-  exact ⟨rfl, first.2.1.factor_agrees.trans last.2.1.factor_agrees.symm⟩
+  exact ⟨rfl, first.retained.factor_agrees.trans last.retained.factor_agrees.symm⟩
 
 /-- Transport the same complete numerical preparation and attached chart cache to an equal actual parameter.
 
@@ -532,7 +540,7 @@ abbrev Attached.pullback {prepared : Preparation cap parameter inside factor}
   (Coherence.exact (Primitives.tangent curve parameter)).mul
     ((Coherence.exact (-(((Primitives.point curve parameter)⁻¹) ^ 2))).mul
       (differential.value (Primitives.point curve parameter)⁻¹
-        retained.2.2.val.certificate.value retained.2.2.val.certificate.apart))
+        retained.affine.certificate.value retained.affine.certificate.apart))
 
 end Preparation
 
@@ -553,7 +561,7 @@ theorem attached_channel {differential : OddPowerDifferential curve.polynomial}
       (Coherence.exact (Primitives.tangent curve parameter)).mul
         ((Coherence.exact (-(((Primitives.point curve parameter)⁻¹) ^ 2))).mul
           (differential.value (Primitives.point curve parameter)⁻¹ certificate.value certificate.apart)))
-    retained.2.2.property.2.symm)
+    retained.affine_certificate.symm)
 
 end Coefficient
 
@@ -567,26 +575,26 @@ remain the supplied actual request; no refinement or observation runs.
 -/
 abbrev Attached {differential : OddPowerDifferential curve.polynomial} {target : Rational}
     (actual : Reading differential cap parameter inside target factor) :=
-  (retained : Preparation.Attached actual.1) ×
+  (retained : Preparation.Attached actual.prepared) ×
     { request : Request (retained.pullback differential) target //
-      HEq request actual.2.2 ∧ request.reading.value = actual.2.2.reading.value }
+      HEq request actual.request ∧ request.reading.value = actual.request.reading.value }
 
 /-- Attach an actual form reading and retain its complete paid request on that same affine-chart pullback. -/
 def attach {differential : OddPowerDifferential curve.polynomial} {target : Rational}
     (actual : Reading differential cap parameter inside target factor) : Attached actual := by
-  let retained := Preparation.attach actual.1
-  have same := Coefficient.attached_channel actual.2.1 retained
-  let request := Eq.mp (congrArg (fun channel : CoherentNamed => Request channel target) same) actual.2.2
-  have value : request.reading.value = actual.2.2.reading.value :=
-    Eq.recOn (motive := fun channel (same : actual.2.1.channel = channel) =>
+  let retained := Preparation.attach actual.prepared
+  have same := Coefficient.attached_channel actual.cached retained
+  let request := Eq.mp (congrArg (fun channel : CoherentNamed => Request channel target) same) actual.request
+  have value : request.reading.value = actual.request.reading.value :=
+    Eq.recOn (motive := fun channel (same : actual.cached.channel = channel) =>
       (Eq.mp (congrArg (fun value : CoherentNamed => Request value target) same)
-        actual.2.2).reading.value = actual.2.2.reading.value) same rfl
+        actual.request).reading.value = actual.request.reading.value) same rfl
   exact ⟨retained, ⟨request, ⟨cast_heq _ _, value⟩⟩⟩
 
 /-- The attached chart request reads the identical actual Gaussian value of its original complete paid request. -/
 theorem Attached.value_eq {differential : OddPowerDifferential curve.polynomial} {target : Rational}
     {actual : Reading differential cap parameter inside target factor} (retained : Attached actual) :
-    retained.2.val.reading.value = actual.2.2.reading.value := retained.2.property.2
+    retained.2.val.reading.value = actual.request.reading.value := retained.2.property.2
 
 end Reading
 

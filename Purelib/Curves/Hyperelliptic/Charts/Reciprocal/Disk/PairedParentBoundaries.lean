@@ -107,35 +107,43 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {differential other :
       Nat := plan.request.index
 
 set_option genInjectivity false in
+/-- Budget, allowance and stage-maximum laws for an open-boundary request bank. -/
+structure BoundaryBankRequestLaws (requested blockScale allowance : Coordinate)
+    (plans : DependentVector (BoundaryPlanAt original allowance)) (index : Nat) : Prop where
+  /-- The block scale is the exact retained quadratic and quartic parent-count expression. -/
+  blockScale_eq : blockScale = 2 * ((original.plans.length : Coordinate)^2 +
+    16 * (original.plans.length : Coordinate)^4 * (4 * (original.slope + 1)))
+  /-- The common allowance is the minimum of the unit ceiling, parent-count budget and weighted block budget. -/
+  allowance_eq : allowance = min 1 (min (Aggregate.perTerm requested original.plans.length)
+    (Weighted.allowance (requested / 2) blockScale))
+  /-- The actual retained common parent allowance is strictly positive. -/
+  positive : 0 < allowance
+  /-- The retained common allowance is at most one. -/
+  small : allowance ≤ 1
+  /-- The original cached block scale times the retained allowance is below the requested whole target. -/
+  block_paid : blockScale * allowance < requested
+  /-- The original parent count squared times the retained allowance is below the requested whole target. -/
+  paid : (original.plans.length : Coordinate) * ((original.plans.length : Coordinate) * allowance) <
+    requested
+  /-- The model stage is the exact maximum of the original request stage and retained plan stages. -/
+  index_eq : index = max original.index (plans.maximum (boundaryIndexWeight original))
+
+set_option genInjectivity false in
 /-- One positive open-boundary request for the exact original parent family.
 
 The cached block scale and parent-count allowances pay all retained parent boundaries before common cap samples or
 radial fans are acquired. -/
 structure BoundaryBankRequest (requested : Coordinate) where
-  /-- The cached complete block-comparison scale from the original parent count and source slope. -/ blockScale :
-    Coordinate
-  /-- The block scale is the exact retained quadratic and quartic parent-count expression. -/ blockScale_eq : blockScale
-    = 2 * ((original.plans.length : Coordinate)^2 +
-    16 * (original.plans.length : Coordinate)^4 * (4 * (original.slope + 1)))
-  /-- The cached common positive boundary allowance for every original parent. -/ allowance :
-    Coordinate
-  /-- The common allowance is the minimum of the unit ceiling, parent-count budget and weighted block budget. -/
-    allowance_eq : allowance = min 1 (min (Aggregate.perTerm requested original.plans.length)
-    (Weighted.allowance (requested / 2) blockScale))
-  /-- The actual retained common parent allowance is strictly positive. -/ positive : 0 < allowance
-  /-- The retained common allowance is at most one. -/ small : allowance ≤ 1
-  /-- The original cached block scale times the retained allowance is below the requested whole target. -/ block_paid :
-    blockScale * allowance < requested
-  /-- The original parent count squared times the retained allowance is below the requested whole target. -/ paid :
-    (original.plans.length : Coordinate) * ((original.plans.length :
-    Coordinate) * allowance) < requested
-  /-- The dependent vector of actual boundary plans on the original parent family. -/ plans :
-    DependentVector (BoundaryPlanAt
-    original allowance)
-  /-- The cached common model stage paying the original family and every boundary plan. -/ index : Nat
-  /-- The model stage is the exact maximum of the original request stage and retained plan stages. -/ index_eq : index =
-    max original.index (plans.maximum
-    (boundaryIndexWeight original))
+  /-- The cached complete block-comparison scale from the original parent count and source slope. -/
+  blockScale : Coordinate
+  /-- The cached common positive boundary allowance for every original parent. -/
+  allowance : Coordinate
+  /-- The dependent vector of actual boundary plans on the original parent family. -/
+  plans : DependentVector (BoundaryPlanAt original allowance)
+  /-- The cached common model stage paying the original family and every boundary plan. -/
+  index : Nat
+  /-- Budget, allowance and stage-maximum laws for the retained boundary bank request. -/
+  laws : BoundaryBankRequestLaws original requested blockScale allowance plans index
 
 constructive_injectivity BoundaryBankRequest
 
@@ -180,12 +188,44 @@ open Purelib.Data.Rat.Fraction.Compatibility
     i).common
     (ChartPreparation.build regular (ChartParent original i).common)
     allowance allowancePositive minimum)
-  ⟨blockScale, rfl, allowance, rfl, allowancePositive, Basic.min_le_left _ _, blockPaid, paid,
-    plans, max original.index (plans.maximum
-      (boundaryIndexWeight original)), rfl⟩
+  ⟨blockScale, allowance, plans,
+    max original.index (plans.maximum (boundaryIndexWeight original)),
+    ⟨rfl, rfl, allowancePositive, Basic.min_le_left _ _, blockPaid, paid, rfl⟩⟩
 
 variable {original} {requested : Coordinate} (request :
   BoundaryBankRequest original requested)
+
+/-- The block scale is the exact retained quadratic and quartic parent-count expression. -/
+theorem blockScale_eq : request.blockScale = 2 * ((original.plans.length : Coordinate)^2 +
+    16 * (original.plans.length : Coordinate)^4 * (4 * (original.slope + 1))) :=
+  request.laws.blockScale_eq
+
+/-- The common allowance is the minimum of the unit ceiling, parent-count budget and weighted block budget. -/
+theorem allowance_eq : request.allowance = min 1 (min (Aggregate.perTerm requested original.plans.length)
+    (Weighted.allowance (requested / 2) request.blockScale)) :=
+  request.laws.allowance_eq
+
+/-- The actual retained common parent allowance is strictly positive. -/
+theorem positive : 0 < request.allowance :=
+  request.laws.positive
+
+/-- The retained common allowance is at most one. -/
+theorem small : request.allowance ≤ 1 :=
+  request.laws.small
+
+/-- The original cached block scale times the retained allowance is below the requested whole target. -/
+theorem block_paid : request.blockScale * request.allowance < requested :=
+  request.laws.block_paid
+
+/-- The original parent count squared times the retained allowance is below the requested whole target. -/
+theorem paid : (original.plans.length : Coordinate) *
+    ((original.plans.length : Coordinate) * request.allowance) < requested :=
+  request.laws.paid
+
+/-- The model stage is the exact maximum of the original request stage and retained plan stages. -/
+theorem index_eq : request.index =
+    max original.index (request.plans.maximum (boundaryIndexWeight original)) :=
+  request.laws.index_eq
 
 /-- The common retained boundary stage also pays the original parent request. -/
 theorem original_le : original.index ≤ request.index := (Data.Nat.Order.le_max_left _ _).trans_eq request.index_eq.symm
@@ -251,44 +291,154 @@ theorem shared (externalFloor : Nat) (firstCap : Primitives.Sample cap different
     FanBankRequest.OuterRadialBoundary (evaluated := entries.get i) (certificates.get i).fanRequest.fan.depth)
 
 set_option genInjectivity false in
+/-- The shared cap sample pair acquired once for the retained parent boundary family. -/
+structure EvaluationCaps where
+  /-- The first original cap sample shared by every retained parent. -/
+  firstCap : Primitives.Sample cap differential request.index collar.box
+  /-- The second original cap sample shared by every retained parent. -/
+  otherCap : Primitives.Sample cap other request.index collar.box
+
+set_option genInjectivity false in
+/-- Cached open-boundary area, source area, restoration correction and open-end totals. -/
+structure EvaluationTotals where
+  /-- The cached sum of all original certified open-boundary areas. -/
+  area : Gaussian
+  /-- The cached total of the original parent source areas. -/
+  sourceArea : Gaussian
+  /-- The cached total of the original parent restoration corrections. -/
+  correction : Gaussian
+  /-- The cached complete original connector and radial-end correction. -/
+  openEnds : Gaussian
+
+set_option genInjectivity false in
+/-- Shared-cap, external-reading-floor and common-radial-depth laws for an open-boundary evaluation. -/
+structure EvaluationSharingLaws (caps : EvaluationCaps request) (entries : request.Entries)
+    (externalFloor : Nat) (certificates : request.Certificates entries) (radialDepth : Nat) : Prop where
+  /-- Every actual retained parent evaluation reuses the two exact cached original cap samples. -/
+  shared : request.SharedCaps entries caps.firstCap caps.otherCap
+  /-- Every original evaluation retains that same external reading floor. -/
+  readingFloors : request.ReadingFloors entries externalFloor
+  /-- All actual parent certificates use exactly the retained common radial depth. -/
+  commonDepth : request.CommonRadialDepth entries certificates radialDepth
+
+set_option genInjectivity false in
+/-- Total readback, bound and decomposition laws for an open-boundary evaluation. -/
+structure EvaluationTotalLaws (entries : request.Entries) (certificates : request.Certificates entries)
+    (totals : EvaluationTotals) : Prop where
+  /-- The area cache is exactly the finite sum of the retained original certificate areas. -/
+  area_eq : totals.area = sumFin (fun i => (certificates.get i).area)
+  /-- The complete actual open-boundary area satisfies the original whole target. -/
+  bounded : normSq totals.area < requested
+  /-- The source-area cache is exactly the sum of the retained parent source areas. -/
+  sourceArea_eq : totals.sourceArea = sumFin (fun i => (entries.get i).sourceArea)
+  /-- The correction cache is exactly the sum of the retained original restoration terms. -/
+  correction_eq : totals.correction = sumFin (fun i => (entries.get i).correction)
+  /-- The open-end cache equals the actual original connector and radial boundary sum. -/
+  openEnds_eq : totals.openEnds = request.OpenEnds entries certificates
+  /-- The certified area is the original source area minus restoration correction plus all retained open ends. -/
+  decomposition : totals.area = totals.sourceArea - totals.correction + totals.openEnds
+
+set_option genInjectivity false in
 /-- The acquired original parent boundary family with shared caps and a common radial mesh.
 
 Cached source, correction and open-end sums retain their exact decomposition, with no assumption that different parents
 close their roots. -/
 structure Evaluation where
-  /-- The first original cap sample shared by every retained parent. -/ firstCap : Primitives.Sample cap differential
-    request.index collar.box
-  /-- The second original cap sample shared by every retained parent. -/ otherCap : Primitives.Sample cap other
-    request.index collar.box
-  /-- The actual parent evaluations on the retained common model stage. -/ entries : request.Entries
-  /-- Every actual retained parent evaluation reuses the two exact cached original cap samples. -/ shared :
-    request.SharedCaps entries firstCap otherCap
-  /-- The retained external root-reading stage floor. -/ externalFloor : Nat
-  /-- Every original evaluation retains that same external reading floor. -/ readingFloors : request.ReadingFloors
-    entries externalFloor
-  /-- The actual retained open-boundary certificate for each original parent. -/ certificates : request.Certificates
-    entries
-  /-- The cached common radial depth of every original parent certificate. -/ radialDepth : Nat
-  /-- All actual parent certificates use exactly the retained common radial depth. -/ commonDepth :
-    request.CommonRadialDepth entries certificates radialDepth
-  /-- The cached sum of all original certified open-boundary areas. -/ area : Gaussian
-  /-- The area cache is exactly the finite sum of the retained original certificate areas. -/ area_eq : area =
-    sumFin (fun i => (certificates.get i).area)
-  /-- The complete actual open-boundary area satisfies the original whole target. -/ bounded :
-    normSq area < requested
-  /-- The cached total of the original parent source areas. -/ sourceArea : Gaussian
-  /-- The source-area cache is exactly the sum of the retained parent source areas. -/ sourceArea_eq : sourceArea =
-    sumFin (fun i => (entries.get i).sourceArea)
-  /-- The cached total of the original parent restoration corrections. -/ correction : Gaussian
-  /-- The correction cache is exactly the sum of the retained original restoration terms. -/ correction_eq : correction
-    = sumFin (fun i => (entries.get i).correction)
-  /-- The cached complete original connector and radial-end correction. -/ openEnds : Gaussian
-  /-- The open-end cache equals the actual original connector and radial boundary sum. -/ openEnds_eq : openEnds =
-    request.OpenEnds entries certificates
-  /-- The certified area is the original source area minus restoration correction plus all retained open ends. -/
-    decomposition : area = sourceArea - correction + openEnds
+  /-- The pair of original cap samples shared by every retained parent. -/
+  caps : EvaluationCaps request
+  /-- The actual parent evaluations on the retained common model stage. -/
+  entries : request.Entries
+  /-- The retained external root-reading stage floor. -/
+  externalFloor : Nat
+  /-- The actual retained open-boundary certificate for each original parent. -/
+  certificates : request.Certificates entries
+  /-- The cached common radial depth of every original parent certificate. -/
+  radialDepth : Nat
+  /-- The cached open-boundary, source, correction and open-end Gaussian totals. -/
+  totals : EvaluationTotals
+  /-- Shared-cap, external-reading-floor and common-radial-depth laws. -/
+  sharing : EvaluationSharingLaws request caps entries externalFloor certificates radialDepth
+  /-- Total readback, bound and decomposition laws. -/
+  totalLaws : EvaluationTotalLaws request entries certificates totals
 
 constructive_injectivity Evaluation
+
+namespace Evaluation
+
+variable {request}
+
+/-- The first original cap sample shared by every retained parent. -/
+abbrev firstCap (evaluated : request.Evaluation) :
+    Primitives.Sample cap differential request.index collar.box :=
+  evaluated.caps.firstCap
+
+/-- The second original cap sample shared by every retained parent. -/
+abbrev otherCap (evaluated : request.Evaluation) :
+    Primitives.Sample cap other request.index collar.box :=
+  evaluated.caps.otherCap
+
+/-- The cached sum of all original certified open-boundary areas. -/
+abbrev area (evaluated : request.Evaluation) : Gaussian :=
+  evaluated.totals.area
+
+/-- The cached total of the original parent source areas. -/
+abbrev sourceArea (evaluated : request.Evaluation) : Gaussian :=
+  evaluated.totals.sourceArea
+
+/-- The cached total of the original parent restoration corrections. -/
+abbrev correction (evaluated : request.Evaluation) : Gaussian :=
+  evaluated.totals.correction
+
+/-- The cached complete original connector and radial-end correction. -/
+abbrev openEnds (evaluated : request.Evaluation) : Gaussian :=
+  evaluated.totals.openEnds
+
+/-- Every actual retained parent evaluation reuses the two exact cached original cap samples. -/
+theorem shared (evaluated : request.Evaluation) :
+    request.SharedCaps evaluated.entries evaluated.firstCap evaluated.otherCap :=
+  evaluated.sharing.shared
+
+/-- Every original evaluation retains that same external reading floor. -/
+theorem readingFloors (evaluated : request.Evaluation) :
+    request.ReadingFloors evaluated.entries evaluated.externalFloor :=
+  evaluated.sharing.readingFloors
+
+/-- All actual parent certificates use exactly the retained common radial depth. -/
+theorem commonDepth (evaluated : request.Evaluation) :
+    request.CommonRadialDepth evaluated.entries evaluated.certificates evaluated.radialDepth :=
+  evaluated.sharing.commonDepth
+
+/-- The area cache is exactly the finite sum of the retained original certificate areas. -/
+theorem area_eq (evaluated : request.Evaluation) :
+    evaluated.area = sumFin (fun i => (evaluated.certificates.get i).area) :=
+  evaluated.totalLaws.area_eq
+
+/-- The complete actual open-boundary area satisfies the original whole target. -/
+theorem bounded (evaluated : request.Evaluation) :
+    normSq evaluated.area < requested :=
+  evaluated.totalLaws.bounded
+
+/-- The source-area cache is exactly the sum of the retained parent source areas. -/
+theorem sourceArea_eq (evaluated : request.Evaluation) :
+    evaluated.sourceArea = sumFin (fun i => (evaluated.entries.get i).sourceArea) :=
+  evaluated.totalLaws.sourceArea_eq
+
+/-- The correction cache is exactly the sum of the retained original restoration terms. -/
+theorem correction_eq (evaluated : request.Evaluation) :
+    evaluated.correction = sumFin (fun i => (evaluated.entries.get i).correction) :=
+  evaluated.totalLaws.correction_eq
+
+/-- The open-end cache equals the actual original connector and radial boundary sum. -/
+theorem openEnds_eq (evaluated : request.Evaluation) :
+    evaluated.openEnds = request.OpenEnds evaluated.entries evaluated.certificates :=
+  evaluated.totalLaws.openEnds_eq
+
+/-- The certified area is the original source area minus restoration correction plus all retained open ends. -/
+theorem decomposition (evaluated : request.Evaluation) :
+    evaluated.area = evaluated.sourceArea - evaluated.correction + evaluated.openEnds :=
+  evaluated.totalLaws.decomposition
+
+end Evaluation
 
 /-- Sampling is shared across the family; every subsequent total reads the retained parent certificates. No cross-parent
 root closure is assumed. -/
@@ -337,11 +487,12 @@ root closure is assumed. -/
     rw [sumFin_add, sumFin_add, sumFin_sub, sumFin_add]
     dsimp only [sourceArea, correction, -eq_self, -iff_self]
     ring1
-  exact ⟨firstCap, otherCap, entries, request.shared externalFloor firstCap otherCap, externalFloor, readingFloors,
-    certificates, radialDepth, commonDepth, area, rfl,
-    estimate.trans_lt paid, sourceArea, rfl, correction, rfl, openEnds, boundary, by
-      dsimp only [openEnds, -eq_self, -iff_self];
-      ring1⟩
+  exact ⟨⟨firstCap, otherCap⟩, entries, externalFloor, certificates, radialDepth,
+    ⟨area, sourceArea, correction, openEnds⟩,
+    ⟨request.shared externalFloor firstCap otherCap, readingFloors, commonDepth⟩,
+    ⟨rfl, estimate.trans_lt paid, rfl, rfl, boundary, by
+      dsimp only [openEnds, -eq_self, -iff_self]
+      ring1⟩⟩
 
 /-- The original source area with its full retained correction and open ends satisfies the requested target. -/
 theorem Evaluation.corrected_bounded (evaluated : request.Evaluation) :

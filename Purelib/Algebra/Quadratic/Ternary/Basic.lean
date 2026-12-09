@@ -38,39 +38,101 @@ namespace Purelib.Algebra.Quadratic.Ternary.Basic
 variable {K : Type*} [ExplicitField K]
 
 set_option genInjectivity false in
+/-- Symmetry, determinant nondegeneracy and adjugate identities for a displayed ternary form. -/
+structure TernaryFormAdjugateLaws (K : Type*) [ExplicitField K]
+    (matrix : Matrix3 K) (determinant : K) (adjugate : Matrix3 K) : Prop where
+  /-- Transposing the retained form matrix leaves it unchanged. -/
+  symmetric : Matrix3.transpose matrix = matrix
+  /-- The cached determinant equals the coordinate determinant computation. -/
+  determinant_spec : determinant = Matrix3.determinant matrix
+  /-- The retained determinant is nonzero, certifying nondegeneracy. -/
+  determinantNonzero : determinant ≠ 0
+  /-- The cached adjugate equals the coordinate adjugate computation. -/
+  adjugate_spec : adjugate = Matrix3.adjugate matrix
+  /-- The matrix times its cached adjugate is the determinant-scaled identity. -/
+  matrix_mul_adjugate : Matrix3.mul matrix adjugate = Matrix3.scale determinant Matrix3.identity
+  /-- The cached adjugate times the matrix is the determinant-scaled identity. -/
+  adjugate_mul_matrix : Matrix3.mul adjugate matrix = Matrix3.scale determinant Matrix3.identity
+
+set_option genInjectivity false in
+/-- Specification and two-sided inverse identities for the cached inverse of a ternary form. -/
+structure TernaryFormInverseLaws (K : Type*) [ExplicitField K]
+    (matrix : Matrix3 K) (determinant : K) (inverse : Matrix3 K)
+    (determinant_spec : determinant = Matrix3.determinant matrix)
+    (determinantNonzero : determinant ≠ 0) : Prop where
+  /-- The cached inverse equals the certified coordinate inverse computation. -/
+  inverse_spec : inverse = Matrix3.inverse matrix (by
+    rw [← determinant_spec]
+    exact determinantNonzero)
+  /-- The cached inverse is a right inverse of the retained matrix. -/
+  matrix_mul_inverse : Matrix3.mul matrix inverse = Matrix3.identity
+  /-- The cached inverse is a left inverse of the retained matrix. -/
+  inverse_mul_matrix : Matrix3.mul inverse matrix = Matrix3.identity
+
+set_option genInjectivity false in
 /-- A symmetric nondegenerate ternary form with retained matrix computations.
 
 The displayed matrix, determinant, adjugate and inverse are executable data. Specification equalities and both
 multiplication orders certify those exact cached values, so subsequent constructions can reuse them. -/
 structure TernaryForm (K : Type*) [ExplicitField K] where
-  /-- The retained displayed three-by-three form matrix. -/ matrix : Matrix3 K
-  /-- Transposing the retained form matrix leaves it unchanged. -/ symmetric : Matrix3.transpose matrix = matrix
-  /-- The cached scalar determinant of the retained matrix. -/ determinant : K
-  /-- The cached determinant equals the coordinate determinant computation. -/ determinant_spec : determinant =
-    Matrix3.determinant matrix
-  /-- The retained determinant is nonzero, certifying nondegeneracy. -/ determinantNonzero : determinant ≠ 0
-  /-- The cached adjugate of the retained matrix. -/ adjugate : Matrix3 K
-  /-- The cached adjugate equals the coordinate adjugate computation. -/ adjugate_spec : adjugate = Matrix3.adjugate
-    matrix
-  /-- The matrix times its cached adjugate is the determinant-scaled identity. -/ matrix_mul_adjugate :
-    Matrix3.mul matrix adjugate =
-      Matrix3.scale determinant Matrix3.identity
-  /-- The cached adjugate times the matrix is the determinant-scaled identity. -/ adjugate_mul_matrix :
-    Matrix3.mul adjugate matrix =
-      Matrix3.scale determinant Matrix3.identity
-  /-- The cached inverse of the retained matrix. -/ inverse : Matrix3 K
-  /-- The cached inverse equals the certified coordinate inverse computation. -/ inverse_spec : inverse =
-    Matrix3.inverse matrix (by
-    rw [← determinant_spec]
-    exact determinantNonzero)
-  /-- The cached inverse is a right inverse of the retained matrix. -/ matrix_mul_inverse : Matrix3.mul matrix inverse =
-    Matrix3.identity
-  /-- The cached inverse is a left inverse of the retained matrix. -/ inverse_mul_matrix : Matrix3.mul inverse matrix =
-    Matrix3.identity
+  /-- The retained displayed three-by-three form matrix. -/
+  matrix : Matrix3 K
+  /-- The cached scalar determinant of the retained matrix. -/
+  determinant : K
+  /-- The cached adjugate of the retained matrix. -/
+  adjugate : Matrix3 K
+  /-- The cached inverse of the retained matrix. -/
+  inverse : Matrix3 K
+  /-- Symmetry, nondegeneracy and adjugate identities for the retained matrix. -/
+  adjugateLaws : TernaryFormAdjugateLaws K matrix determinant adjugate
+  /-- Inverse specification and two-sided inverse identities for the retained matrix. -/
+  inverseLaws : TernaryFormInverseLaws K matrix determinant inverse
+    adjugateLaws.determinant_spec adjugateLaws.determinantNonzero
 
 constructive_injectivity TernaryForm
 
 namespace TernaryForm
+
+/-- Transposing the retained form matrix leaves it unchanged. -/
+theorem symmetric (form : TernaryForm K) : Matrix3.transpose form.matrix = form.matrix :=
+  form.adjugateLaws.symmetric
+
+/-- The cached determinant equals the coordinate determinant computation. -/
+theorem determinant_spec (form : TernaryForm K) : form.determinant = Matrix3.determinant form.matrix :=
+  form.adjugateLaws.determinant_spec
+
+/-- The retained determinant is nonzero, certifying nondegeneracy. -/
+theorem determinantNonzero (form : TernaryForm K) : form.determinant ≠ 0 :=
+  form.adjugateLaws.determinantNonzero
+
+/-- The cached adjugate equals the coordinate adjugate computation. -/
+theorem adjugate_spec (form : TernaryForm K) : form.adjugate = Matrix3.adjugate form.matrix :=
+  form.adjugateLaws.adjugate_spec
+
+/-- The matrix times its cached adjugate is the determinant-scaled identity. -/
+theorem matrix_mul_adjugate (form : TernaryForm K) :
+    Matrix3.mul form.matrix form.adjugate = Matrix3.scale form.determinant Matrix3.identity :=
+  form.adjugateLaws.matrix_mul_adjugate
+
+/-- The cached adjugate times the matrix is the determinant-scaled identity. -/
+theorem adjugate_mul_matrix (form : TernaryForm K) :
+    Matrix3.mul form.adjugate form.matrix = Matrix3.scale form.determinant Matrix3.identity :=
+  form.adjugateLaws.adjugate_mul_matrix
+
+/-- The cached inverse equals the certified coordinate inverse computation. -/
+theorem inverse_spec (form : TernaryForm K) :
+    form.inverse = Matrix3.inverse form.matrix (by
+      rw [← form.determinant_spec]
+      exact form.determinantNonzero) :=
+  form.inverseLaws.inverse_spec
+
+/-- The cached inverse is a right inverse of the retained matrix. -/
+theorem matrix_mul_inverse (form : TernaryForm K) : Matrix3.mul form.matrix form.inverse = Matrix3.identity :=
+  form.inverseLaws.matrix_mul_inverse
+
+/-- The cached inverse is a left inverse of the retained matrix. -/
+theorem inverse_mul_matrix (form : TernaryForm K) : Matrix3.mul form.inverse form.matrix = Matrix3.identity :=
+  form.inverseLaws.inverse_mul_matrix
 
 /-- A zero product with a supplied nonzero scalar factor forces its other factor to be zero. -/
 theorem cancel_scalar_of_nonzero_mul_zero
@@ -93,18 +155,20 @@ def ofMatrix (matrix : Matrix3 K)
     (determinantNonzero : Matrix3.determinant matrix ≠ 0) :
     Form K where
   matrix := matrix
-  symmetric := symmetric
   determinant := Matrix3.determinant matrix
-  determinant_spec := rfl
-  determinantNonzero := determinantNonzero
   adjugate := Matrix3.adjugate matrix
-  adjugate_spec := rfl
-  matrix_mul_adjugate := Matrix3.mul_adjugate matrix
-  adjugate_mul_matrix := Matrix3.adjugate_mul matrix
   inverse := Matrix3.inverse matrix determinantNonzero
-  inverse_spec := rfl
-  matrix_mul_inverse := Matrix3.mul_inverse matrix determinantNonzero
-  inverse_mul_matrix := Matrix3.inverse_mul matrix determinantNonzero
+  adjugateLaws :=
+    { symmetric := symmetric
+      determinant_spec := rfl
+      determinantNonzero := determinantNonzero
+      adjugate_spec := rfl
+      matrix_mul_adjugate := Matrix3.mul_adjugate matrix
+      adjugate_mul_matrix := Matrix3.adjugate_mul matrix }
+  inverseLaws :=
+    { inverse_spec := rfl
+      matrix_mul_inverse := Matrix3.mul_inverse matrix determinantNonzero
+      inverse_mul_matrix := Matrix3.inverse_mul matrix determinantNonzero }
 
 /-- The cached determinant certifies nondegeneracy of the displayed matrix. -/
 theorem matrix_determinant_nonzero (form : Form K) :

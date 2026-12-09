@@ -1,7 +1,6 @@
 module
 import Purelib.Algebra.Group.Negation
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Curves.Hyperelliptic.Basic

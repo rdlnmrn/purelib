@@ -91,7 +91,7 @@ private theorem
     normSq_mul, show normSq half = (1 / 4 : Fraction.Rational) by decide]
   exact (Arithmetic.mul_le_mul_of_nonneg_left_direct
     (Arithmetic.mul_le_mul_of_nonneg_left_direct
-      ((model.residualBound point inside).trans model.bound_small) (by decide : (0 : Fraction.Rational) ≤ 1 / 4))
+      ((model.residualBound point inside).trans model.bound_sixteenth) (by decide : (0 : Fraction.Rational) ≤ 1 / 4))
     (normSq_nonneg _)).trans_eq (by
       rw [show (1 / 4 : Fraction.Rational) * (1 / 16) = 1 / 64 by decide +kernel]
       ring1)
@@ -119,11 +119,11 @@ theorem
   have distance := alignment.distance_le (parameter := polynomial.eval point)
     (leftError := model.step.bound) (rightError := other.model.bound)
     (by rw [← model.step.residual_eq]; exact model.step.residualBound point inside)
-    (by rw [← other.model.residual_eq]; exact other.model.residualBound point otherInside) model.step.bound_small
+    (by rw [← other.model.residual_eq]; exact other.model.residualBound point otherInside) model.step.bound_sixteenth
   have stepSmall : model.step.bound ≤ (1 / 64 : Fraction.Rational) := by
     change model.bound / 4 ≤ 1 / 64
     apply (Field.div_le_iff_pos (by decide : (0 : Fraction.Rational) < 4)).mpr
-    exact model.bound_small.trans_eq (by decide +kernel : (1 / 16 : Fraction.Rational) = (1 / 64) * 4)
+    exact model.bound_sixteenth.trans_eq (by decide +kernel : (1 / 16 : Fraction.Rational) = (1 / 64) * 4)
   have secondDistance : normSq (middle - candidate) ≤ (15 / 128 : Fraction.Rational) * normSq middle :=
     distance.trans (Arithmetic.mul_le_mul_of_nonneg_right_direct
       ((Arithmetic.mul_le_mul_of_nonneg_left_direct (add_le_add stepSmall other.small) (by

@@ -381,12 +381,13 @@ def toAcquisition (prepared : RequestedPreparation row differential minimum targ
     rcases cached with ⟨value, factory⟩
     cases factory
     rfl
-  exact ⟨⟨(base.bank.toBranchCellBank, lifted.frames, base.faces.regulars, domains,
+  exact ⟨⟨base.bank.toBranchCellBank, lifted.frames, base.faces.regulars, domains,
       PeriodMatrix.standardDifferential differential, cached.val.shared.points,
       Aggregate.perTerm (target / 4) cached.val.pieces / 64,
       PreparedPrimitiveSamples.differentialNumerator (PeriodMatrix.standardDifferential differential),
-      cached.val.shared.numericalIndex), rfl⟩,
-    ⟨cached.val.shared.budgets, rfl⟩, ⟨cached.val.shared.numerics, rfl⟩, ⟨cached.val.shared.meshes, whole⟩⟩
+      cached.val.shared.numericalIndex⟩,
+    cached.val.shared.budgets, cached.val.shared.numerics, cached.val.shared.meshes,
+    ⟨rfl, rfl, rfl, whole⟩⟩
 
 /-- The numerical view forwards the literal given old shared observation cache. -/
 theorem toAcquisition_shared (prepared : RequestedPreparation row differential minimum target domains)

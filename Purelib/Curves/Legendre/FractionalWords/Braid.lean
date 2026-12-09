@@ -1,11 +1,11 @@
 module
-import Purelib.Topology.Knot.Braid.Word.Basic
+public import Purelib.Topology.Knot.Braid.Word.Basic
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Composition.Basic
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Homogeneous
 import Purelib.Approximation.Matrix.Operational.Integral.Action
 import Purelib.LinearAlgebra.Matrix.Multiplication
 import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Generators
-import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Words
+public import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Words
 
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Fold.Basic
@@ -15,7 +15,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Vector.Operational.Basic
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Integral.Word
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Init.Prelude
 import Purelib.Topology.Knot.Braid.Basic
 
@@ -50,9 +50,7 @@ each homology matrix, and proves that this finite fold is exactly the dual
 
 open Purelib.Approximation
 
-open Purelib.Riemann.Integration.LegendreGaussManin
-open Purelib.Riemann.Integration.LegendreModularMonodromy
-open Purelib.Riemann.Integration.LegendreFractionalAction
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 
 /-! ## Matrix-equivalent words and reversal -/
 

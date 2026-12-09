@@ -27,7 +27,8 @@ public import Purelib.Curves.Legendre.FractionalWords.Periods
 
 import Purelib.Curves.Legendre.Monodromy
 import Purelib.Curves.Legendre.Paths
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+public import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Purelib.Riemann.Periods.PeriodMatrix
 import Init.Data.Fin.Basic
 import Init.Prelude
@@ -107,6 +108,8 @@ namespace Purelib.Curves.Legendre.PeriodMonodromy
 
 open Purelib.Riemann.Integration.LegendreGaussManin
 open Purelib.Riemann.Integration.LegendreModularMonodromy
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
+  hiding IntegralMatrix RawPeriodVector VectorEquivalent
 open Purelib.Riemann.Integration.LegendreFractionalAction
 open Purelib.Riemann.Integration.LegendreFractionalWords
 

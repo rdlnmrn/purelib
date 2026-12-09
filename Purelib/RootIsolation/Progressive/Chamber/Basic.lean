@@ -1,6 +1,6 @@
 module
-meta import Purelib.Elab.ConstructiveInjectivity
 
+meta import Purelib.Elab.ConstructiveInjectivity
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Relation
 import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
@@ -20,32 +20,17 @@ import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.RootIsolation.Owner.Local.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 
-open Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table (CoefficientTable)
+/-! Certified simple-root chambers for progressive coefficient tables. -/
 
-open Purelib.Data.Rat
-
-open Purelib.Polynomial
-
-open Purelib.RootIsolation
-
-section
 public section
 
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
+open Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table (CoefficientTable)
+open Purelib.Data.Rat
+open Purelib.Polynomial
+open Purelib.RootIsolation
 
 namespace Purelib.RootIsolation.Progressive.Chamber.Basic
+
 open Purelib.Data.Gaussian
 
 set_option genInjectivity false in
@@ -76,91 +61,21 @@ constructive_injectivity SimpleRootChamber
 
 end Purelib.RootIsolation.Progressive.Chamber.Basic
 
-end
-
-section
-public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
 namespace Purelib.RootIsolation.Progressive.Chamber.Basic
-open Purelib.Data.Gaussian
 namespace SimpleRootChamber
+
+open Purelib.Data.Gaussian
 
 /-- A degree-bounded index into the original chamber's retained owners. -/
 abbrev Index {reference :
   CoefficientTable}
     (_chamber : Progressive.Chamber.Basic.SimpleRootChamber reference) := Fin reference.degree
-end SimpleRootChamber
-
-end Purelib.RootIsolation.Progressive.Chamber.Basic
-
-end
-
-section
-public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Chamber.Basic
-open Purelib.Data.Gaussian
-namespace SimpleRootChamber
 
 /-- Read the single coefficient-stability target of the original simple-root chamber. -/
 @[expose] def target {reference :
   CoefficientTable}
     (chamber : Progressive.Chamber.Basic.SimpleRootChamber reference) : Fraction.Rational :=
   Progressive.Chamber.Target.simpleRootChamberTarget reference chamber.squarefree chamber.owners
-end SimpleRootChamber
-
-end Purelib.RootIsolation.Progressive.Chamber.Basic
-
-end
-
-section
-public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Chamber.Basic
-open Purelib.Data.Gaussian
-namespace SimpleRootChamber
 
 /-- The chamber target fits the Bézout stability budget of every retained owner box. -/
 theorem target_le_bezout {reference :
@@ -170,32 +85,6 @@ theorem target_le_bezout {reference :
       (chamber.owners.owner index).box :=
   Progressive.Chamber.Target.simpleRootChamberTarget_le_bezout reference chamber.squarefree
     chamber.owners index
-end SimpleRootChamber
-
-end Purelib.RootIsolation.Progressive.Chamber.Basic
-
-end
-
-section
-public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Chamber.Basic
-open Purelib.Data.Gaussian
-namespace SimpleRootChamber
 
 /-- The chamber target fits the coefficient-stability budget of every retained owner clearance. -/
 theorem target_le_stability {reference :
@@ -206,67 +95,14 @@ theorem target_le_stability {reference :
       (chamber.owners.owner index).clearance :=
   Progressive.Chamber.Target.simpleRootChamberTarget_le_stability reference chamber.squarefree
     chamber.owners index
-end SimpleRootChamber
-
-end Purelib.RootIsolation.Progressive.Chamber.Basic
-
-end
-
-section
-public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Chamber.Basic
-open Purelib.Data.Gaussian
-namespace SimpleRootChamber
 
 /-- The original simple-root chamber target is strictly positive. -/
 theorem target_pos {reference :
   CoefficientTable}
     (chamber : Progressive.Chamber.Basic.SimpleRootChamber reference) : 0 < chamber.target :=
   Progressive.Chamber.Target.simpleRootChamberTarget_pos reference chamber.squarefree chamber.owners
+
 end SimpleRootChamber
-
 end Purelib.RootIsolation.Progressive.Chamber.Basic
-
-end
-
-section
-section
-public section
-
-/-!
-# Finite monodromy of persistent root owners
-
-This file turns the local owner identity supplied by progressive polynomial
-root continuation into a pathwise construction.  A path is an inductive
-finite chain of certified chamber overlaps.  Each overlap carries rational
-boxes on which the two displayed polynomials are connected by an explicit
-finite Rouché certificate, together with the two-sided owner matching proved
-by those boxes.  Folding the matchings returns a finite bijection; for a
-closed chain this is the monodromy permutation.
-
-There is no completed coefficient path, root, loop, or root space here.  All
-objects are finite coefficient tables, rational boxes, finite winding
-certificates, and functions between displayed finite index types.
--/
-
-namespace Purelib.CCL.Progressive.Monodromy
-end Purelib.CCL.Progressive.Monodromy
-
-end
 
 end

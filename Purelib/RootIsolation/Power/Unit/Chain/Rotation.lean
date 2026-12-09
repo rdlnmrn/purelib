@@ -23,38 +23,21 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.QuotientFreeOmega
 
+/-! Rotation formulas along unit-circle parameter chains for `Z^d - w`. -/
+
+public section
+
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.Geometry.Gaussian.UnitCircle.Basic (UnitVertex)
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
-
 open Purelib
-
 open Purelib.Polynomial
-
 open Purelib.RootIsolation
 
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
 namespace Purelib.RootIsolation.Power.Unit.Chain.Basic
+namespace UnitChain
 
 open Purelib.Data.Gaussian
-namespace UnitChain
 
 /-- The two finite edgewise formulas used to compare one subdivided unit
 quarter with its fixed right-half-plane rotation. -/
@@ -71,33 +54,13 @@ structure RotationFormulas
     Dense.Gaussian.Monomial.Coordinate.coordinatePolynomial
     (Dense.Gaussian.Constants.gaussianConstant (Geometry.Gaussian.UnitCircle.Quarter.unitCircuitRotation quarter))
     start.value chain.vertices
+
 end UnitChain
 end Purelib.RootIsolation.Power.Unit.Chain.Basic
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
 
 namespace Purelib.RootIsolation.Power.Unit.Chain.Rotation.UnitChain.RotationFormulas
 
 open Purelib.Data.Gaussian
-section UnitChain
 
 /-- Transport the retained half-plane and product formulas along equality of the chain's finish vertex. -/
 theorem castFinish
@@ -110,33 +73,6 @@ theorem castFinish
       := by
   subst right
   exact formulas
-end UnitChain
-end Purelib.RootIsolation.Power.Unit.Chain.Rotation.UnitChain.RotationFormulas
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Chain.Rotation.UnitChain.RotationFormulas
-
-open Purelib.Data.Gaussian
-section UnitChain
 
 /-- Prepend the supplied edge formulas to the retained tail's half-plane and product formulas. -/
 theorem cons
@@ -158,33 +94,6 @@ theorem cons
     Basic.UnitChain.RotationFormulas quarter (Basic.UnitChain.cons small remaining) :=
   { halfPlane := .cons edgeHalfPlane tail.halfPlane
     product := .cons edgeProduct tail.product }
-end UnitChain
-end Purelib.RootIsolation.Power.Unit.Chain.Rotation.UnitChain.RotationFormulas
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Chain.Rotation.UnitChain.RotationFormulas
-
-open Purelib.Data.Gaussian
-section UnitChain
 
 /-- The open raw winding of one rotated quarter chain is reduced entirely
 to its two displayed endpoints. -/
@@ -214,33 +123,6 @@ theorem coordinateRaw_eq_endpoint
   rw [halfPlane, constantZero] at product
   rw [chain.vertices_terminal] at product
   omega
-end UnitChain
-end Purelib.RootIsolation.Power.Unit.Chain.Rotation.UnitChain.RotationFormulas
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Chain.Rotation.UnitChain.RotationFormulas
-
-open Purelib.Data.Gaussian
-section UnitChain
 
 /-- The empty retained chain has the original empty half-plane and product formulas. -/
 theorem nil
@@ -252,7 +134,7 @@ theorem nil
       (Basic.UnitChain.nil vertex) :=
   { halfPlane := Winding.Polygon.HalfPlane.ChainHalfPlaneFormula.nil vertex.value
     product := Winding.Polygon.Product.ChainProductFormula.nil vertex.value }
-end UnitChain
+
 end Purelib.RootIsolation.Power.Unit.Chain.Rotation.UnitChain.RotationFormulas
 
 end

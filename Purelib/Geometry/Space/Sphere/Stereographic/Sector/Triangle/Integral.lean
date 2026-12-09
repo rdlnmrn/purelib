@@ -218,7 +218,7 @@ theorem coefficient_difference (same : map = Radial.Map.ofQuadrant index)
 theorem moment_later (same : map = Radial.Map.ofQuadrant index)
     (expressions : RationalMap.Expressions map) {earlier later : Nat} (ordered : earlier ≤ later) :
     (moment expressions later - moment expressions earlier) ^ 2 ≤ quarterRadius 1024 earlier := by
-  have paid := Sparse.rectangleIntegral_sq_le Box.unit
+  have paid := Sparse.rectangleIntegral_sq_le_four Box.unit
     (Sparse.sub (PolynomialForm.exterior (coefficients expressions later))
       (PolynomialForm.exterior (coefficients expressions earlier)))
     (quarterRadius 256 earlier) (by

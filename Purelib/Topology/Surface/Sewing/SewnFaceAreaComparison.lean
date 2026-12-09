@@ -111,6 +111,11 @@ def localTriangleArea (values : PrimitiveValues 3) : Canonical :=
   triangleWedgeArea (energyPrimitivePoint (values 0)) (energyPrimitivePoint (values 1))
     (energyPrimitivePoint (values 2))
 
+/-- The local-area value is the wedge of the three original ordered primitive corners. -/
+theorem localTriangleArea_eq (values : PrimitiveValues 3) :
+    localTriangleArea values = triangleWedgeArea (energyPrimitivePoint (values 0)) (energyPrimitivePoint (values 1))
+      (energyPrimitivePoint (values 2)) := (rfl)
+
 /-- The original triangle boundary area is the pairing of its two first-corner increments. -/
 private theorem triangle_area_increments {count : Nat} (values : Fin count → PrimitivePoint)
     (triangle : OrientedTriangle count) :
@@ -325,19 +330,16 @@ def build (assembly : CutPatch.Assembly faces cut) (magnitude target : Coordinat
     (Weighted.allowance_positive positive weightNonnegative) _)
   ⟨nonnegative, positive, error, rfl, Request.build assembly error errorPositive⟩
 
-/-- The retained sewing accuracy pays the complete selected original face-area discrepancy. -/
-theorem accurate {patch : SewnPatch faces} (request : FaceAreaRequest patch.assembly
+/-- A paid total squared corner error bounds the complete selected face-area discrepancy. -/
+theorem accurate_of_totalErrors {patch : SewnPatch faces} (request : FaceAreaRequest patch.assembly
   magnitude target)
     (sample : CachedSample patch localValues) {keep : Fin faceCount → Bool}
     (selected : CachedSample.FaceSelection sample keep)
     (area : selected.LocalArea)
     (bounded : ∀ source index, Gaussian.Norm.Basic.normSq (localValues source index - localValues source 0) ≤
       magnitude)
-    (locallyAccurate : LocalAccuracy request.sewing.tolerance sample.sewn.readings) :
+    (total : sample.faces.squaredErrors < request.error) :
     Gaussian.Norm.Basic.normSq (selected.area - area.value) < target := by
-  have total : sample.faces.squaredErrors < request.error := by
-    rw [sample.faces_eq]
-    exact request.sewing.accurate sample.sewn.readings locallyAccurate
   have small : request.error ≤ 1 := request.error_eq ▸ Fraction.Order.Basic.min_le_left _ _
   have paid : request.error ≤ Aggregate.perTerm
       (Weighted.allowance target (32 * (magnitude + 1))) patch.faceIndices.length :=
@@ -360,6 +362,21 @@ theorem accurate {patch : SewnPatch faces} (request : FaceAreaRequest patch.asse
         (WeightedAggregateBudget.weighted_perTerm_le request.positive weightNonnegative _))
   · rw [Gaussian.Norm.Basic.normSq_zero]
     exact (Aggregate.perTerm_positive request.positive _).le
+
+/-- The retained sewing accuracy pays the complete selected original face-area discrepancy. -/
+theorem accurate {patch : SewnPatch faces} (request : FaceAreaRequest patch.assembly
+  magnitude target)
+    (sample : CachedSample patch localValues) {keep : Fin faceCount → Bool}
+    (selected : CachedSample.FaceSelection sample keep)
+    (area : selected.LocalArea)
+    (bounded : ∀ source index, Gaussian.Norm.Basic.normSq (localValues source index - localValues source 0) ≤
+      magnitude)
+    (locallyAccurate : LocalAccuracy request.sewing.tolerance sample.sewn.readings) :
+    Gaussian.Norm.Basic.normSq (selected.area - area.value) < target := by
+  have total : sample.faces.squaredErrors < request.error := by
+    rw [sample.faces_eq]
+    exact request.sewing.accurate sample.sewn.readings locallyAccurate
+  exact request.accurate_of_totalErrors sample selected area bounded total
 
 end FaceAreaRequest
 end Purelib.Topology.Surface.Sewing.SewnFaceAreaComparison

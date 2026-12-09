@@ -21,7 +21,7 @@ open Purelib.RationalFunctions.Curve.RationalCurve.Logarithm
 variable {curve : RationalCurve} {start stop parameter : Rational}
 variable (prepared : Turning.Prepared curve start stop) {source target : BranchAt curve}
 variable (moving : Cell prepared.differential source target) (reverse : Cell.Reversal moving)
-variable (stationary : Cell prepared.differential source source) (targetNonzero : curve.point target.1 ≠ 0)
+variable (stationary : Cell prepared.differential source source) (targetNonzero : curve.point target.time ≠ 0)
 
 /-- Two visits to the same moving cell surround its reverse and a stationary cell. -/
 def mixedWord : Word.Oriented prepared.differential source [target, source, source, target] :=
@@ -34,13 +34,13 @@ def mixedWord : Word.Oriented prepared.differential source [target, source, sour
 example : (mixedWord prepared moving reverse stationary targetNonzero).orientations = [false, true, false, false] := rfl
 
 variable (whole : Winding.Comparison prepared.edge parameter)
-variable (strict : ∀ index, ((mixedWord prepared moving reverse stationary targetNonzero).sourceIndex index).1 ≠
-  ((mixedWord prepared moving reverse stationary targetNonzero).targetIndex index).1 →
+variable (strict : ∀ index, ((mixedWord prepared moving reverse stationary targetNonzero).sourceIndex index).time ≠
+  ((mixedWord prepared moving reverse stationary targetNonzero).targetIndex index).time →
   Cell.Oriented.Strict ((mixedWord prepared moving reverse stationary targetNonzero).step index))
 variable (sourceInside : ∀ index, whole.interval.Contains
-  ((mixedWord prepared moving reverse stationary targetNonzero).sourceIndex index).1)
+  ((mixedWord prepared moving reverse stationary targetNonzero).sourceIndex index).time)
 variable (targetInside : ∀ index, whole.interval.Contains
-  ((mixedWord prepared moving reverse stationary targetNonzero).targetIndex index).1)
+  ((mixedWord prepared moving reverse stationary targetNonzero).targetIndex index).time)
 
 /-- The supplied original scans are materialized once at all four positions. -/
 def bank := Word.Oriented.restrictionBank prepared whole (mixedWord prepared moving reverse stationary targetNonzero)
@@ -72,14 +72,14 @@ example :
   (retainedBank).mappedWord.crossings_eq_bank
 
 /-- The real source and target meetings identify the ordered mapped fold with the independent whole scan. -/
-example (first : source.1 = prepared.edge.start) (last : target.1 = prepared.edge.stop) :
+example (first : source.time = prepared.edge.start) (last : target.time = prepared.edge.stop) :
     (retainedBank).mappedWord.crossings = whole.traversal.crossings :=
   (retainedBank).mappedWord.crossings_eq_whole first last
 
 /-- Sequential branches use the same mapped fold for their final winding. -/
 example {initial : Turn.Lifted parameter}
     (branches : Branch.Mixed.Sequential (retainedBank).entries.get (actualWord).positions initial)
-    (first : source.1 = prepared.edge.start) (last : target.1 = prepared.edge.stop) :
+    (first : source.time = prepared.edge.start) (last : target.time = prepared.edge.stop) :
     branches.final.winding = initial.winding + (retainedBank).mappedWord.crossings :=
   (retainedBank).mappedWord.final_winding branches first last
 

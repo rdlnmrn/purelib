@@ -1,5 +1,7 @@
 module
 
+public import Purelib.Algebra.Monoid.Int
+public import Purelib.Data.Rat.Sign.Basic
 public import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Bounds.Square
@@ -267,5 +269,12 @@ public theorem mul_pos_of_sub_sq_lt_sq {x sample : Fraction.Rational}
     exact ((not_lt_of_ge
       (Arithmetic.sq_nonneg_direct x)) close).elim
   · exact Arithmetic.mul_pos_direct xPositive samplePositive
+
+open Basic (sign sign_mul sign_of_pos) in
+/-- The rational sign commutes with finite natural powers. -/
+public theorem sign_power (x : Fraction.Rational) (n : Nat) : sign (x ^ n) = (sign x) ^ n := by
+  induction n with
+  | zero => rw [pow_zero, pow_zero]; exact sign_of_pos (by decide)
+  | succ n ih => rw [pow_succ, pow_succ, sign_mul, ih]
 
 end Purelib.Data.Rat.Sign.Products

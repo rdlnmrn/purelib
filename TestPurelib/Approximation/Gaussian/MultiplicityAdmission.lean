@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Approximation.Gaussian.Acquisition.Expression.Checked.Acquisition
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Reality
+import Purelib.Riemann.RootContinuation.CoherentRoot.Reality
 import Purelib.RootIsolation.Track.Newton.Build
 import Purelib.RootIsolation.Multiplicity.Site.Realization
 import Purelib.RootIsolation.Multiplicity.CCL.Polynomial.Basic
@@ -19,6 +19,7 @@ import Purelib.Riemann.RootContinuation.CoherentRoot.CommonSource
 import Purelib.Riemann.RootContinuation.CoherentRoot.PairSeparation
 import Purelib.Approximation.Gaussian.Name.Coherent.Difference
 import Purelib.Approximation.Gaussian.Name.Sampling
+import TestPurelib.Approximation.Gaussian.NameAgreement
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Gaussian.Sequence.Constant
 import Purelib.Polynomial.Dense.Gaussian.GCD
@@ -37,7 +38,7 @@ import Purelib.RootIsolation.Track.Newton.Refinement
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Cast.Order
-public import Purelib.Approximation.Gaussian.Sequence.SamplePrefix
+import Purelib.Approximation.Gaussian.Sequence.SamplePrefix
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Geometry.Rational.Box.Sample
@@ -332,33 +333,7 @@ public def check : IO Unit := do
       | _, _ => throw (IO.userError "the independent intrinsic multiplicity admissions failed checked completion")
   | _, _ => throw (IO.userError "an independent original multiplicity branch has a finite reality obligation")
 
-/-- Pay an actual original-channel equality request at independently supplied stage floors.
-
-Optional finite observations retain both original names and exact sampling
-indices. The saved comparison is the original complete request, and absent
-observations preserve direct sampling of both original channels.
--/
-public def checkAgreement {first second : Name.Basic.Named}
-    (equivalent : Equivalence.NamedEquivalent first second)
-    (leftStart rightStart : Nat) (target : {value : Rational // 0 < value} := ⟨1, by decide⟩)
-    (leftSamples : Option (Sequence.SamplePrefix (Name.Sampling.approximation first)) := none)
-    (rightSamples : Option (Sequence.SamplePrefix (Name.Sampling.approximation second)) := none)
-    (prepared : {request : Equivalence.Comparison
-      (Name.Sampling.approximation first) (Name.Sampling.approximation second) leftStart rightStart target.val //
-        request = equivalent.compare leftStart rightStart target.val target.property} :=
-      ⟨equivalent.compare leftStart rightStart target.val target.property, rfl⟩) : IO Unit := do
-  let request := prepared.val
-  let left := Name.Sampling.approximation first
-  let right := Name.Sampling.approximation second
-  let leftValue := match leftSamples with
-    | none => left.sample request.leftIndex
-    | some retained => retained.sample request.leftIndex
-  let rightValue := match rightSamples with
-    | none => right.sample request.rightIndex
-    | some retained => retained.sample request.rightIndex
-  unless request.leftIndex ≥ leftStart ∧ request.rightIndex ≥ rightStart ∧
-      Norm.Basic.normSq (leftValue - rightValue) < target.val do
-    throw (IO.userError "the actual higher-admission equality did not pay its original-channel request")
+open TestPurelib.Approximation.Gaussian.NameAgreement (checkAgreement)
 
 /-- Read an equality classification without unfolding the indexed original input owners in an IO match. -/
 private def comparisonEqual {first second : CoherentNamed} : Algebraic.Comparison first second → Bool
@@ -1101,8 +1076,8 @@ private def checkIndependentWith (allocate : StateReaderAllocation)
       throw (IO.userError "the separated root-three request was incorrectly identified by a local cofactor")
   | .separated separated =>
       let starts := if coarse then
-        separated.leftIndex ≥ distinctLeftFloor ∧ separated.rightIndex ≥ distinctRightFloor
-      else separated.leftIndex = distinctLeftFloor ∧ separated.rightIndex = distinctRightFloor
+        separated.left.index ≥ distinctLeftFloor ∧ separated.right.index ≥ distinctRightFloor
+      else separated.left.index = distinctLeftFloor ∧ separated.right.index = distinctRightFloor
       unless starts ∧ separated.separation.gap > 0 do
         throw (IO.userError "direct cached separation lost either original paid floor or its actual positive gap")
       progress "multiplicity: actual original floor caches supplied the same retained positive coordinate gap"
@@ -1118,13 +1093,14 @@ private def checkIndependentWith (allocate : StateReaderAllocation)
   | .distinct separation =>
       let gap := separation.separation.gap
       let prepared := separation.prepareDifference
-      let left := first.root.approximation.sample separation.leftIndex
-      let right := distinctRoot.root.approximation.sample separation.rightIndex
-      unless separation.leftRequestStart ≥ distinctLeftFloor ∧ separation.rightRequestStart ≥ distinctRightFloor ∧
-          separation.leftIndex ≥ separation.leftRequestStart ∧
-          separation.rightIndex ≥ separation.rightRequestStart ∧
-          separation.leftState.box.diagonalSq < separation.leftTargetSq ∧
-          separation.rightState.box.diagonalSq < separation.rightTargetSq ∧ gap > 0 ∧
+      let left := first.root.approximation.sample separation.left.index
+      let right := distinctRoot.root.approximation.sample separation.right.index
+      unless separation.left.requestStart ≥ distinctLeftFloor ∧
+          separation.right.requestStart ≥ distinctRightFloor ∧
+          separation.left.index ≥ separation.left.requestStart ∧
+          separation.right.index ≥ separation.right.requestStart ∧
+          separation.left.state.box.diagonalSq < separation.left.targetSq ∧
+          separation.right.state.box.diagonalSq < separation.right.targetSq ∧ gap > 0 ∧
           gap ^ 2 ≤ Norm.Basic.normSq (left - right) ∧
           prepared.apart.certificate.lowerSq = gap ^ 2 / 8 do
         throw (IO.userError "actual distinct-root gap, original cache reads or difference preparation were lost")
@@ -1137,34 +1113,26 @@ public unsafe def checkIndependent (restore : Option StateRestorer := none)
     (coarse : Bool := false) : IO Unit :=
   checkIndependentWith @stateReader restore controls coarse
 
+set_option genInjectivity false in
 /-- One original dependent root index, its admission, shared state readers and actual stored algebraic Sidecar.
 
 The complete Sidecar equation binds the original result, attachment and site
 index; no independently supplied root owner is substituted for that parent.
 -/
-private abbrev AdmissionEntry {source : CoefficientPolynomial}
-    (result : NonzeroResult source) :=
-  (index : RootIndex result) ×
-    (admission : Admission result index) ×
-      Admission.StateReaders IO admission ×
-      {sidecar : Algebraic.Sidecar admission.channel //
-        sidecar = Algebraic.Sidecar.ofRoot (PolynomialRoot.Sidecar.ofAdmission admission)}
+private structure AdmissionEntry {source : CoefficientPolynomial}
+    (result : NonzeroResult source) where
+  /-- The original dependent root index within the produced result. -/
+  index : RootIndex result
+  /-- The original indexed admission retained by this fixture entry. -/
+  admission : Admission result index
+  /-- The retained view accessors for this admission's shared state bank. -/
+  states : Admission.StateReaders IO admission
+  /-- The stored original algebraic Sidecar for this admission. -/
+  sidecar : Algebraic.Sidecar admission.channel
+  /-- Exact identity linking the stored Sidecar to the canonical constructor. -/
+  sidecar_eq : sidecar = Algebraic.Sidecar.ofRoot (PolynomialRoot.Sidecar.ofAdmission admission)
 
 namespace AdmissionEntry
-
-/-- Read the same original indexed admission retained by this fixture entry. -/
-private def admission {source : CoefficientPolynomial}
-    {result : NonzeroResult source} (entry : AdmissionEntry result) :
-    Admission result entry.1 := entry.2.1
-
-/-- Read the actual stored original Sidecar without another attachment or realization. -/
-private def sidecar {source : CoefficientPolynomial}
-    {result : NonzeroResult source} (entry : AdmissionEntry result) :
-    Algebraic.Sidecar entry.admission.channel := entry.2.2.2.val
-
-/-- Read the same admission's retained view accessors without constructing another state bank. -/
-private def states {source : CoefficientPolynomial} {result : NonzeroResult source}
-    (entry : AdmissionEntry result) : Admission.StateReaders IO entry.admission := entry.2.2.1
 
 /-- Read the same stored admitted root through its actual original algebraic input view.
 
@@ -1177,7 +1145,7 @@ private def stateFromInput {source : CoefficientPolynomial} {result : NonzeroRes
     IO (State original.view.root stage) := by
   let expected := PolynomialRoot.Sidecar.ofAdmission entry.admission
   have found : entry.sidecar.cached.root? = some expected := by
-    have same : entry.sidecar = Algebraic.Sidecar.ofRoot expected := entry.2.2.2.property
+    have same : entry.sidecar = Algebraic.Sidecar.ofRoot expected := entry.sidecar_eq
     rewrite [same]
     rfl
   exact original.stateFromRoot expected found (fun actual same view viewFound stage => by
@@ -1241,7 +1209,8 @@ private def admissionEntries {source : CoefficientPolynomial}
     | index :: remaining, occurrence, complete =>
         admissions index occurrence count fun admission _same states => do
           let sidecar := Algebraic.Sidecar.ofRoot (PolynomialRoot.Sidecar.ofAdmission admission)
-          let entry : AdmissionEntry result := ⟨index, admission, states, ⟨sidecar, rfl⟩⟩
+          let entry : AdmissionEntry result :=
+            { index := index, admission := admission, states := states, sidecar := sidecar, sidecar_eq := rfl }
           retain remaining (occurrence + 1) fun tail => complete (entry :: tail)
   retain (rootIndices result) 0 consume
 
@@ -1301,30 +1270,30 @@ those actual returned values while the original admission remains retained.
 private def checkPersistent {source : CoefficientPolynomial} {result : NonzeroResult source}
     (entry : AdmissionEntry result) (occurrence : Nat) (execute : PersistentBuilder result)
     (multiplicity : Nat := 1) (higher : Bool := true) (label : String := "p") : IO Unit := do
-  let initial := rootInitial result entry.1
-  let machine := rootMachine result entry.1 initial
+  let initial := rootInitial result entry.index
+  let machine := rootMachine result entry.index initial
   let snapshot := Machine.Snapshot.ofFrame (Cursor.Image.Machine.Frame.ofMachine machine)
-    (rootState_exact result entry.1 initial).grammar
+    (rootState_exact result entry.index initial).grammar
   let history := Machine.History.start snapshot
   have cursorEq : history.current.machine = machine :=
     congrArg Machine.Snapshot.machine (Machine.History.start_current snapshot)
   have sourceEq : history.current.source = machine.mode.process :=
     congrArg Machine.Snapshot.source (Machine.History.start_current snapshot)
   progress s!"persistent {label}: BEGIN occurrence {occurrence}, first request epsilon one and three bits"
-  execute entry.1 occurrence 0 initial history cursorEq sourceEq 1 (by decide) 3
+  execute entry.index occurrence 0 initial history cursorEq sourceEq 1 (by decide) 3
     fun first _firstEq firstHistory firstMachineEq firstSourceEq => do
-      let firstWord := rootWord result entry.1 first
+      let firstWord := rootWord result entry.index first
       unless firstWord.length = 3 do
         throw (IO.userError "the first original persistent-root request lost its exact additional bit count")
       progress s!"persistent {label}: occurrence {occurrence}, first complete cursor and numerical state retained"
-      execute entry.1 occurrence 1 first firstHistory firstMachineEq firstSourceEq (1 / 2) (by decide) 4
+      execute entry.index occurrence 1 first firstHistory firstMachineEq firstSourceEq (1 / 2) (by decide) 4
         fun second _secondEq secondHistory _secondMachineEq _secondSourceEq => do
-          let secondWord := rootWord result entry.1 second
+          let secondWord := rootWord result entry.index second
           unless secondWord.length = 7 ∧ secondWord.take firstWord.length = firstWord ∧
               entry.admission.multiplicity = multiplicity ∧
               secondHistory.snapshots.length > firstHistory.snapshots.length do
             throw (IO.userError "the continued persistent-root request lost its prefix, history or multiplicity")
-          match rootBox? result entry.1 first, rootBox? result entry.1 second with
+          match rootBox? result entry.index first, rootBox? result entry.index second with
           | some firstBox, some secondBox =>
               unless higher ∧ firstBox.diagonalSq ≤ 1 ∧ secondBox.Refines firstBox ∧
                   secondBox.diagonalSq ≤ (1 / 2 : Rational) ^ 2 do
@@ -1354,7 +1323,8 @@ public def checkExactPersistentAdmissions (prepare : BankPreparation none) : IO 
           unless admission.view?.isNone do
             throw (IO.userError "the original linear factor was replaced by a higher-degree root view")
           let sidecar := Algebraic.Sidecar.ofRoot (PolynomialRoot.Sidecar.ofAdmission admission)
-          let entry : AdmissionEntry result := ⟨index, admission, states, ⟨sidecar, rfl⟩⟩
+          let entry : AdmissionEntry result :=
+            { index := index, admission := admission, states := states, sidecar := sidecar, sidecar_eq := rfl }
           checkPersistent entry 0 execute multiplicity false label
 
 /-- Check short exact prefixes of the same coefficient-produced quadratic admission bank.
@@ -1386,7 +1356,8 @@ public def checkRetainedPAdmissions (prepare : BankPreparation (some (1 / 256)))
             reader index occurrence 1 fun initial initialEq _initialStates => do
               reader index occurrence 3 fun retained retainedEq states => do
                 let sidecar := Algebraic.Sidecar.ofRoot (PolynomialRoot.Sidecar.ofAdmission retained)
-                let entry : AdmissionEntry result := ⟨index, retained, states, ⟨sidecar, rfl⟩⟩
+                let entry : AdmissionEntry result :=
+                  { index := index, admission := retained, states := states, sidecar := sidecar, sidecar_eq := rfl }
                 checkHigherEntry entry 1
                 if persistent then checkPersistent entry occurrence execute
                 let some emptyView := empty.view? |
@@ -1513,18 +1484,18 @@ private def checkDistinctComparison {first second : CoherentNamed} {left : Algeb
       | .distinct separation =>
           let gap := separation.separation.gap
           let read : IO (Data.Gaussian.Basic.Canonical × Data.Gaussian.Basic.Canonical) := match readers with
-            | none => pure (intrinsic.left.view.root.approximation.sample separation.leftIndex,
-                intrinsic.right.view.root.approximation.sample separation.rightIndex)
+            | none => pure (intrinsic.left.view.root.approximation.sample separation.left.index,
+                intrinsic.right.view.root.approximation.sample separation.right.index)
             | some (left, right) => do
-                let first ← left intrinsic.left separation.leftIndex
-                let second ← right intrinsic.right separation.rightIndex
+                let first ← left intrinsic.left separation.left.index
+                let second ← right intrinsic.right separation.right.index
                 return (first.val.box.anchor, second.val.box.anchor)
           let samples ← read
           let firstSample := samples.1
           let secondSample := samples.2
-          unless separation.leftRequestStart ≥ firstStart ∧ separation.rightRequestStart ≥ secondStart ∧
-              separation.leftIndex ≥ separation.leftRequestStart ∧
-              separation.rightIndex ≥ separation.rightRequestStart ∧ gap > 0 ∧
+          unless separation.left.requestStart ≥ firstStart ∧ separation.right.requestStart ≥ secondStart ∧
+              separation.left.index ≥ separation.left.requestStart ∧
+              separation.right.index ≥ separation.right.requestStart ∧ gap > 0 ∧
               gap ^ 2 ≤ Norm.Basic.normSq (firstSample - secondSample) do
             throw (IO.userError "the actual distinct admitted roots lost their paid cache reads or positive gap")
           match compared.decision with

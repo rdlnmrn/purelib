@@ -1,6 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source
+public import Purelib.Data.Cached
 public import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Uniform
 import Purelib.Polynomial.Dense.Gaussian.Evaluation
 import Purelib.Tactic.Ring
@@ -21,6 +22,7 @@ public section
 namespace Purelib.Curves.Legendre.Periods.Jets.Source
 
 open Purelib
+open Purelib.Data (Cached)
 open Purelib.Algebra.Quadratic.Pair.Polynomial (Coefficients)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
@@ -37,6 +39,20 @@ variable {parameter : Canonical} {count : Nat}
     {patch : ContinuedNeighborhood (Paths.polynomial parameter) count}
 
 set_option genInjectivity false in
+/-- The four cached scaled differentiated numerators for the first and second Legendre derivative channels. -/
+structure DifferentiatedNumerators where
+  /-- The actual first unweighted differentiated numerator. -/
+  firstZero : Cached (Polynomials.basePolynomial.scale half)
+  /-- The actual first coordinate-weighted differentiated numerator. -/
+  firstOne : Cached (Polynomials.weightedBasePolynomial.scale half)
+  /-- The actual second unweighted differentiated numerator. -/
+  secondZero : Cached (Polynomials.squaredBasePolynomial.scale (⟨3 / 4, 0⟩ : Canonical))
+  /-- The actual second coordinate-weighted differentiated numerator. -/
+  secondOne : Cached (Polynomials.weightedSquaredBasePolynomial.scale (⟨3 / 4, 0⟩ : Canonical))
+
+constructive_injectivity DifferentiatedNumerators
+
+set_option genInjectivity false in
 /-- The six original integrand requests and shared source caches selected before constructing a later Newton model.
 
 The uniform bound owner remains indexed. The four original differentiated
@@ -44,35 +60,20 @@ numerators retain their actual scalar factors before box-bound evaluation.
 Each request retains its individual paid stage, and their cached maximum
 supplies a common model-depth floor for all later source observations. -/
 structure IntegrandRequests (bounds : UniformBounds patch) (floor : Nat) (target : Rational) where
-  /-- The actual first unweighted differentiated numerator. -/
-  firstNumeratorZero : Coefficients
-  /-- The numerator retains the original half factor and base polynomial. -/
-  firstNumeratorZero_eq : firstNumeratorZero = Polynomials.basePolynomial.scale half
-  /-- The actual first coordinate-weighted differentiated numerator. -/
-  firstNumeratorOne : Coefficients
-  /-- The numerator retains the original half factor and weighted base polynomial. -/
-  firstNumeratorOne_eq : firstNumeratorOne = Polynomials.weightedBasePolynomial.scale half
-  /-- The actual second unweighted differentiated numerator. -/
-  secondNumeratorZero : Coefficients
-  /-- The numerator retains the original three-quarter factor and squared base polynomial. -/
-  secondNumeratorZero_eq : secondNumeratorZero = Polynomials.squaredBasePolynomial.scale (⟨3 / 4, 0⟩ : Canonical)
-  /-- The actual second coordinate-weighted differentiated numerator. -/
-  secondNumeratorOne : Coefficients
-  /-- The numerator retains the original three-quarter factor and weighted squared base polynomial. -/
-  secondNumeratorOne_eq : secondNumeratorOne =
-    Polynomials.weightedSquaredBasePolynomial.scale (⟨3 / 4, 0⟩ : Canonical)
+  /-- The four cached scaled differentiated numerators for the derivative channels. -/
+  numerators : DifferentiatedNumerators
   /-- The first original value-channel request. -/
   valueZero : UniformRequest bounds 0 Basic.constantOnePolynomial floor target
   /-- The second original value-channel request. -/
   valueOne : UniformRequest bounds 0 Basic.coordinatePolynomial floor target
   /-- The first original differentiated-channel request. -/
-  firstZero : UniformRequest bounds 1 firstNumeratorZero floor target
+  firstZero : UniformRequest bounds 1 numerators.firstZero.value floor target
   /-- The second original differentiated-channel request. -/
-  firstOne : UniformRequest bounds 1 firstNumeratorOne floor target
+  firstOne : UniformRequest bounds 1 numerators.firstOne.value floor target
   /-- The first original second-differentiated-channel request. -/
-  secondZero : UniformRequest bounds 2 secondNumeratorZero floor target
+  secondZero : UniformRequest bounds 2 numerators.secondZero.value floor target
   /-- The second original second-differentiated-channel request. -/
-  secondOne : UniformRequest bounds 2 secondNumeratorOne floor target
+  secondOne : UniformRequest bounds 2 numerators.secondOne.value floor target
   /-- The cached maximum of the six actual individual selected depths. -/
   stage : Nat
   /-- This floor is the actual maximum of the retained original request stages. -/
@@ -87,61 +88,62 @@ namespace IntegrandRequests
 /-- Cache all six fixed original source requests before refining a Newton model or querying a segment point. -/
 @[expose] def build (bounds : UniformBounds patch) (floor : Nat) (target : Rational) (positive : 0 < target) :
     IntegrandRequests bounds floor target :=
-  let firstNumeratorZero := Polynomials.basePolynomial.scale half
-  let firstNumeratorOne := Polynomials.weightedBasePolynomial.scale half
-  let secondNumeratorZero := Polynomials.squaredBasePolynomial.scale (⟨3 / 4, 0⟩ : Canonical)
-  let secondNumeratorOne := Polynomials.weightedSquaredBasePolynomial.scale (⟨3 / 4, 0⟩ : Canonical)
+  let firstNumeratorZero := Cached.of (Polynomials.basePolynomial.scale half)
+  let firstNumeratorOne := Cached.of (Polynomials.weightedBasePolynomial.scale half)
+  let secondNumeratorZero := Cached.of (Polynomials.squaredBasePolynomial.scale (⟨3 / 4, 0⟩ : Canonical))
+  let secondNumeratorOne := Cached.of (Polynomials.weightedSquaredBasePolynomial.scale (⟨3 / 4, 0⟩ : Canonical))
+  let numerators : DifferentiatedNumerators :=
+    ⟨firstNumeratorZero, firstNumeratorOne, secondNumeratorZero, secondNumeratorOne⟩
   let valueZero := bounds.request 0 Basic.constantOnePolynomial floor target positive
   let valueOne := bounds.request 0 Basic.coordinatePolynomial floor target positive
-  let firstZero := bounds.request 1 firstNumeratorZero floor target positive
-  let firstOne := bounds.request 1 firstNumeratorOne floor target positive
-  let secondZero := bounds.request 2 secondNumeratorZero floor target positive
-  let secondOne := bounds.request 2 secondNumeratorOne floor target positive
+  let firstZero := bounds.request 1 numerators.firstZero.value floor target positive
+  let firstOne := bounds.request 1 numerators.firstOne.value floor target positive
+  let secondZero := bounds.request 2 numerators.secondZero.value floor target positive
+  let secondOne := bounds.request 2 numerators.secondOne.value floor target positive
   let stage := max valueZero.selection.stage (max valueOne.selection.stage
     (max firstZero.selection.stage (max firstOne.selection.stage
       (max secondZero.selection.stage secondOne.selection.stage))))
-  ⟨firstNumeratorZero, rfl, firstNumeratorOne, rfl, secondNumeratorZero, rfl, secondNumeratorOne, rfl,
-    valueZero, valueOne, firstZero, firstOne, secondZero, secondOne, stage, rfl⟩
+  ⟨numerators, valueZero, valueOne, firstZero, firstOne, secondZero, secondOne, stage, rfl⟩
 
 variable {bounds : UniformBounds patch} {floor : Nat} {target : Rational}
   {box : InverseRootPolynomial.Box} {model : InverseRootPolynomial.Model (Paths.polynomial parameter) box}
 
 /-- The original unweighted value table reads the same cached unit numerator and inverse model. -/
 theorem valueZero_readback (models : Models.Shared model) (point : Canonical) :
-    models.valueZero.eval point = Basic.constantOnePolynomial.eval point * model.value.eval point := by
+    models.valueZero.value.eval point = Basic.constantOnePolynomial.eval point * model.value.eval point := by
   rw [models.valueZero_eval, Evaluation.constantOnePolynomial_eval, Data.Gaussian.Basic.one_mul]
 
 /-- The original weighted value table reads the same coordinate numerator and inverse model. -/
 theorem valueOne_readback (models : Models.Shared model) (point : Canonical) :
-    models.valueOne.eval point = Basic.coordinatePolynomial.eval point * model.value.eval point := by
+    models.valueOne.value.eval point = Basic.coordinatePolynomial.eval point * model.value.eval point := by
   rw [models.valueOne_eval, Evaluation.coordinatePolynomial_eval]
 
 /-- The literal first original differentiated table reads its cached scaled numerator and retained cube. -/
 theorem firstZero_readback (requests : IntegrandRequests bounds floor target) (models : Models.Shared model)
-    (point : Canonical) : models.firstZero.eval point =
-      requests.firstNumeratorZero.eval point * models.powers.cube.eval point := by
-  rw [models.firstZero_eval, requests.firstNumeratorZero_eq, eval_scale, models.powers.cube_eval]
+    (point : Canonical) : models.firstZero.value.eval point =
+      requests.numerators.firstZero.value.eval point * models.powers.cube.eval point := by
+  rw [models.firstZero_eval, requests.numerators.firstZero.eq, eval_scale, models.powers.cube_eval]
   ring1
 
 /-- The literal weighted first differentiated table reads its cached scaled numerator and that same cube. -/
 theorem firstOne_readback (requests : IntegrandRequests bounds floor target) (models : Models.Shared model)
-    (point : Canonical) : models.firstOne.eval point =
-      requests.firstNumeratorOne.eval point * models.powers.cube.eval point := by
-  rw [models.firstOne_eval, requests.firstNumeratorOne_eq, eval_scale, models.powers.cube_eval]
+    (point : Canonical) : models.firstOne.value.eval point =
+      requests.numerators.firstOne.value.eval point * models.powers.cube.eval point := by
+  rw [models.firstOne_eval, requests.numerators.firstOne.eq, eval_scale, models.powers.cube_eval]
   ring1
 
 /-- The literal second original differentiated table reads its cached scaled numerator and retained fifth power. -/
 theorem secondZero_readback (requests : IntegrandRequests bounds floor target) (models : Models.Shared model)
-    (point : Canonical) : models.secondZero.eval point =
-      requests.secondNumeratorZero.eval point * models.powers.fifth.eval point := by
-  rw [models.secondZero_eval, requests.secondNumeratorZero_eq, eval_scale, models.powers.fifth_eval]
+    (point : Canonical) : models.secondZero.value.eval point =
+      requests.numerators.secondZero.value.eval point * models.powers.fifth.eval point := by
+  rw [models.secondZero_eval, requests.numerators.secondZero.eq, eval_scale, models.powers.fifth_eval]
   ring1
 
 /-- The literal weighted second differentiated table reads its cached scaled numerator and that same fifth power. -/
 theorem secondOne_readback (requests : IntegrandRequests bounds floor target) (models : Models.Shared model)
-    (point : Canonical) : models.secondOne.eval point =
-      requests.secondNumeratorOne.eval point * models.powers.fifth.eval point := by
-  rw [models.secondOne_eval, requests.secondNumeratorOne_eq, eval_scale, models.powers.fifth_eval]
+    (point : Canonical) : models.secondOne.value.eval point =
+      requests.numerators.secondOne.value.eval point * models.powers.fifth.eval point := by
+  rw [models.secondOne_eval, requests.numerators.secondOne.eq, eval_scale, models.powers.fifth_eval]
   ring1
 
 /-- The first value request is paid above the actual common integrand floor. -/

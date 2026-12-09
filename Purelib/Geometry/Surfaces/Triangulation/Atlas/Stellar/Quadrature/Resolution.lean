@@ -518,17 +518,16 @@ public theorem quadrature_sub_anchor_le (triangle : Triangle) (depth : Nat)
   have anchorTotal : observed.total = a * (w * sumFin (fun i => sumFin (anchorRead i))) := by
     rw [observed.total_reading, ← Mesh.gridSamples_weighted_sum depth source, Mesh.gridSamples,
       Basic.map_ofFn, sum_ofFn_eq, sumFin_product]
+    have positive : 0 < size := Nat.pow_pos (by decide)
     have entry (i j : Fin size) :
-        (Mesh.gridSample Box.unit depth (Product.Code.left (Fin.mkDivMod i j))
-          (Product.Code.right (Fin.mkDivMod i j)) source).weighted = a * (w * anchorRead i j) := by
-      have code : Fin.mkDivMod i j = Product.Code.encode (i, j) := by
-        apply Fin.ext
-        exact congrArg (fun value => value + j.val) (Nat.mul_comm _ _)
-      rw [code, Product.Code.left_encode, Product.Code.right_encode]
+        (Mesh.gridSample Box.unit depth (Product.Code.first positive (Fin.mkDivMod i j))
+          (Product.Code.second positive (Fin.mkDivMod i j)) source).weighted = a * (w * anchorRead i j) := by
+      have code : Fin.mkDivMod i j = Product.Code.encode i j := Fin.ext rfl
+      rw [code, Product.Code.first_encode, Product.Code.second_encode]
       exact readSample i j
     change sumFin (fun i : Fin size => sumFin (fun j : Fin size =>
-        (Mesh.gridSample Box.unit depth (Product.Code.left (Fin.mkDivMod i j))
-          (Product.Code.right (Fin.mkDivMod i j)) source).weighted)) = _
+        (Mesh.gridSample Box.unit depth (Product.Code.first positive (Fin.mkDivMod i j))
+          (Product.Code.second positive (Fin.mkDivMod i j)) source).weighted)) = _
     calc
       _ = sumFin (fun i : Fin size => sumFin (fun j : Fin size => a * (w * anchorRead i j))) :=
         sumFin_congr fun i => sumFin_congr fun j => entry i j

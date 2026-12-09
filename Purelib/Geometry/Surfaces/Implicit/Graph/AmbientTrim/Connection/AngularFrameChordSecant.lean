@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.AngularFrameChord
-public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.AngularFrameExpression
+import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.AngularFrameExpression
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.ContactTube.Chord
 import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Clip.Fiber.LinearizationQuotient
 -- Read the same original unit clock tangent in both physical coordinates.

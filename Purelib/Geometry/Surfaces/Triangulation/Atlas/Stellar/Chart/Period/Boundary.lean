@@ -174,9 +174,9 @@ public structure BoundaryReading (observed : PeriodObservation sources periodDep
   /-- Original signed corner contributions grouped at the corresponding original vertex. -/
   corner : Fin 3 → Rational
   /-- All three original edge groups reproduce the original normalized smooth term. -/
-  side_sum : side 0 + side 1 + side 2 = observed.smooth / observed.period
+  side_sum : side 0 + side 1 + side 2 = observed.totals.smooth / observed.period
   /-- All three original vertex groups reproduce the original normalized corner term. -/
-  corner_sum : corner 0 + corner 1 + corner 2 = observed.corners / observed.period
+  corner_sum : corner 0 + corner 1 + corner 2 = observed.totals.corners / observed.period
 
 /-- Group the cached original normalized slot and turn observations by the three input positions. -/
 public def readBoundary (observed : PeriodObservation sources periodDepth nativeDepth) :

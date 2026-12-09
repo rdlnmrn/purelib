@@ -5,6 +5,7 @@ public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar.Chart.Period
 public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Source.Faces.Period.Samples
 import Purelib.Topology.Surface.Triangulation.Corners
 import Purelib.Data.Rat.Fraction.Field
+import Purelib.Data.Vector.Dependent.Parallel
 import Purelib.Tactic.Ring
 
 /-! # Assembling the original rational samples of a prepared chart mesh -/
@@ -47,13 +48,26 @@ public structure Reading (prepared : mesh.FacePeriodPreparation depth)
   /-- Each cached boundary group uses the same original observation. -/
   boundaryOriginal : ∀ face, boundary.get face = Triangle.readBoundary (observations.get face)
 
-/-- Read the original area and boundary of every mesh face once at the given shared grids. -/
+/-- Read the original area and boundary of every mesh face once in parallel at the given shared grids. -/
 @[noinline] public def read (prepared : mesh.FacePeriodPreparation depth) (ready : ∀ face, prepared.ReadyAt face)
     (grid clock : Quadrature) : Reading prepared ready grid clock :=
   let observations := prepared.observe ready grid clock
   let group (face : Fin faces) : Triangle.BoundaryReading (observations.get face) :=
     Triangle.readBoundary (observations.get face)
-  ⟨observations, rfl, DependentVector.ofFn group, DependentVector.ofFn_get group⟩
+  ⟨observations, rfl, DependentVector.ofFnParallelWith 8 group, DependentVector.ofFnParallelWith_get 8 group⟩
+
+/-- Read every mesh face in parallel reusing certified precomputed face areas without recomputing area quadrature. -/
+@[noinline] public def readWithAreas (prepared : mesh.FacePeriodPreparation depth)
+    (ready : ∀ face, prepared.ReadyAt face) (grid clock : Quadrature) (areas : Fin faces → Rational)
+    (areasEq : ∀ face,
+      let pair := prepared.sources face (ready face)
+      areas face = pair.1.surface.readSquareCurvatureOfAdmissions pair.2.curvature pair.2.admission
+        pair.2.constantGaussian grid clock) : Reading prepared ready grid clock :=
+  let observations := prepared.observeWithAreas ready grid clock areas areasEq
+  let group (face : Fin faces) : Triangle.BoundaryReading (observations.get face) :=
+    Triangle.readBoundary (observations.get face)
+  ⟨observations, prepared.observeWithAreas_eq ready grid clock areas areasEq,
+    DependentVector.ofFnParallelWith 8 group, DependentVector.ofFnParallelWith_get 8 group⟩
 
 namespace Reading
 
@@ -66,7 +80,7 @@ its measured exterior turn. The actual ordered link assembles these into
 the physical exterior turns, including reentrant vertices.
 -/
 @[expose] public def samples (saved : Reading prepared ready grid clock) : PeriodSamples mesh.surface where
-  curvature face := let observed := saved.observations.get face; observed.area / observed.period
+  curvature face := let observed := saved.observations.get face; observed.totals.area / observed.period
   geodesic corner := (saved.boundary.get corner.face).side corner.position
   sector corner := 1 / 2 - (saved.boundary.get corner.face).corner corner.position
 
@@ -83,11 +97,12 @@ public theorem faceResidual_eq (saved : Reading prepared ready grid clock) (face
   have smooth := boundary.side_sum
   have corners := boundary.corner_sum
   unfold PeriodSamples.faceResidual
-  change observed.area / observed.period + (boundary.side 0 + (boundary.side 1 + (boundary.side 2 + 0))) + 1 / 2 -
+  change observed.totals.area / observed.period + (boundary.side 0 + (boundary.side 1 + (boundary.side 2 + 0))) +
+      1 / 2 -
     ((1 / 2 - boundary.corner 0) + ((1 / 2 - boundary.corner 1) + ((1 / 2 - boundary.corner 2) + 0))) =
       observed.total - 1
   calc
-    _ = observed.area / observed.period + (boundary.side 0 + boundary.side 1 + boundary.side 2) +
+    _ = observed.totals.area / observed.period + (boundary.side 0 + boundary.side 1 + boundary.side 2) +
         (boundary.corner 0 + boundary.corner 1 + boundary.corner 2) - 2 * (1 / 2) := by ring1
     _ = _ := by
       rw [show (2 : Rational) * (1 / 2) = 1 by decide +kernel, smooth, corners, PeriodObservation.total]

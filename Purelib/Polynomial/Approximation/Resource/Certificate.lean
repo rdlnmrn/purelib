@@ -181,76 +181,174 @@ namespace Purelib.Polynomial.Approximation.Resource.Certificate
 open Purelib.Data.Gaussian
 open Purelib.Data.GaussianInt
 
+set_option genInjectivity false in
+/-- Bit-width bounds for the normalized Newton and grid working records in stage two. -/
+structure StageTwoRationalWidthsWithin (input : StageTwoInput) (bits : Nat) : Prop where
+  /-- Every original polynomial Horner trace entry fits the retained bit budget. -/
+  sourceTrace : ∀ {candidate : Basic.Number},
+    candidate ∈ Dense.Gaussian.Evaluation.Trace.trace input.anchor input.polynomial.coeffs →
+      Resource.workingGaussianWidth candidate ≤ bits
+  /-- Every derivative Horner trace entry fits the retained bit budget. -/
+  derivativeTrace : ∀ {candidate : Basic.Number},
+    candidate ∈ Dense.Gaussian.Evaluation.Trace.trace input.anchor
+      (Dense.Derivative.derivative input.polynomial).coeffs →
+      Resource.workingGaussianWidth candidate ≤ bits
+  /-- The normalized Newton center record fits the retained bit budget. -/
+  newtonCenter : Resource.workingGaussianWidth (Basic.newtonCenter input.polynomial input.anchor) ≤ bits
+  /-- The normalized Newton quotient record fits the retained bit budget. -/
+  newtonQuotient :
+    Resource.workingGaussianWidth (Resource.normalizedNewtonQuotient input.polynomial input.anchor) ≤ bits
+  /-- The grid's normalized half-to-radius quotient fits the retained bit budget. -/
+  gridDivision : Fraction.Resource.Width.rationalRecordWidth
+    (Fraction.Arithmetic.normalizedDiv (1 / 2 : Fraction.Rational) input.radius) ≤ bits
+  /-- The normalized grid-denominator times real-center product fits the retained bit budget. -/
+  gridRealProduct : Fraction.Resource.Width.rationalRecordWidth
+    (Fraction.Arithmetic.normalizedMul
+      (Approximation.Rational.Grid.Basic.gridDenominator input.radius : Fraction.Rational) input.center.re) ≤ bits
+  /-- The normalized grid-denominator times imaginary-center product fits the retained bit budget. -/
+  gridImaginaryProduct : Fraction.Resource.Width.rationalRecordWidth
+    (Fraction.Arithmetic.normalizedMul
+      (Approximation.Rational.Grid.Basic.gridDenominator input.radius : Fraction.Rational) input.center.im) ≤ bits
+  /-- The returned common-denominator Gaussian grid record fits the retained bit budget. -/
+  gridRecord : Fraction.NaturalDenominator.Resource.commonFractionWidth
+    (Grid.Basic.gridFraction input.center input.radius) ≤ bits
+
+set_option genInjectivity false in
+/-- Bit-width bounds for the integral homogeneous, Hurwitz and target-denominator records in stage two. -/
+structure StageTwoIntegralWidthsWithin (input : StageTwoInput) (bits : Nat) : Prop where
+  /-- Every retained homogeneous suffix evaluation fits the bit budget. -/
+  homogeneousTrace : ∀ {candidate : GaussianInt},
+    candidate ∈ Resource.homogeneousTrace
+      input.homogeneousNumerator input.homogeneousDenominator input.homogeneousCoefficients →
+      Resource.gaussianIntWidth candidate ≤ bits
+  /-- Every emitted Gaussian-integer Hurwitz digit fits the bit budget. -/
+  hurwitzDigit : ∀ {candidate : GaussianInt},
+    candidate ∈ Encoding.encode input.hurwitzSource → Resource.gaussianIntWidth candidate ≤ bits
+  /-- Both components of every retained continuant trace pair fit the bit budget. -/
+  continuantTrace : ∀ {pair : Pair.Basic.ConvergentPair},
+    pair ∈ Resource.continuantTrace (Encoding.encode input.hurwitzSource) →
+      Resource.gaussianIntWidth pair.numerator ≤ bits ∧ Resource.gaussianIntWidth pair.denominator ≤ bits
+  /-- The final Hurwitz continuant numerator fits the retained bit budget. -/
+  continuantNumerator :
+    Resource.gaussianIntWidth (Continuant.continuant (Encoding.encode input.hurwitzSource)).numerator ≤ bits
+  /-- The final Hurwitz continuant denominator fits the retained bit budget. -/
+  continuantDenominator :
+    Resource.gaussianIntWidth (Continuant.continuant (Encoding.encode input.hurwitzSource)).denominator ≤ bits
+  /-- The returned quadratic-target denominator fits the retained bit budget. -/
+  targetDenominator : Data.Nat.BitWidth.natWidth (Basic.targetDenominator input.targetCoefficient input.target) ≤ bits
+
+set_option genInjectivity false in
 /-- The explicit `T`/`B` claim for the fully instrumented RFAP-II
 post-processing family.  Each field names an actual trace or returned record;
 the budgets themselves are computed only from the displayed input. -/
-structure StageTwoResourcesWithin (input :
-  StageTwoInput)
-    (steps bits : Nat) : Prop where
-  /-- The exact combined accounted clause count is at most the retained step budget. -/ accountedSteps :
-    stageTwoAccountedSteps input ≤ steps
-  /-- Every original polynomial Horner trace entry fits the retained bit budget. -/ sourceTrace : ∀ {candidate :
-    Basic.Number},
-    candidate ∈ Dense.Gaussian.Evaluation.Trace.trace input.anchor
-        input.polynomial.coeffs →
-      Resource.workingGaussianWidth candidate ≤ bits
-  /-- Every derivative Horner trace entry fits the retained bit budget. -/ derivativeTrace : ∀ {candidate :
-    Basic.Number},
-    candidate ∈ Dense.Gaussian.Evaluation.Trace.trace input.anchor
-        (Dense.Derivative.derivative input.polynomial).coeffs →
-      Resource.workingGaussianWidth candidate ≤ bits
-  /-- The normalized Newton center record fits the retained bit budget. -/ newtonCenter :
-    Resource.workingGaussianWidth
-      (Basic.newtonCenter input.polynomial input.anchor) ≤
-    bits
-  /-- The normalized Newton quotient record fits the retained bit budget. -/ newtonQuotient :
-    Resource.workingGaussianWidth
-      (Resource.normalizedNewtonQuotient input.polynomial input.anchor) ≤ bits
-  /-- The grid's normalized half-to-radius quotient fits the retained bit budget. -/ gridDivision :
+structure StageTwoResourcesWithin (input : StageTwoInput) (steps bits : Nat) : Prop where
+  /-- The exact combined accounted clause count is at most the retained step budget. -/
+  accountedSteps : stageTwoAccountedSteps input ≤ steps
+  /-- Bit-width bounds for the normalized Newton and grid working records. -/
+  rationalWidths : StageTwoRationalWidthsWithin input bits
+  /-- Bit-width bounds for the integral homogeneous, Hurwitz and target-denominator records. -/
+  integralWidths : StageTwoIntegralWidthsWithin input bits
+
+namespace StageTwoResourcesWithin
+
+/-- Every original polynomial Horner trace entry fits the retained bit budget. -/
+theorem sourceTrace {input : StageTwoInput} {steps bits : Nat}
+    (within : StageTwoResourcesWithin input steps bits) {candidate : Basic.Number}
+    (member : candidate ∈ Dense.Gaussian.Evaluation.Trace.trace input.anchor input.polynomial.coeffs) :
+    Resource.workingGaussianWidth candidate ≤ bits :=
+  within.rationalWidths.sourceTrace member
+
+/-- Every derivative Horner trace entry fits the retained bit budget. -/
+theorem derivativeTrace {input : StageTwoInput} {steps bits : Nat}
+    (within : StageTwoResourcesWithin input steps bits) {candidate : Basic.Number}
+    (member : candidate ∈ Dense.Gaussian.Evaluation.Trace.trace input.anchor
+      (Dense.Derivative.derivative input.polynomial).coeffs) :
+    Resource.workingGaussianWidth candidate ≤ bits :=
+  within.rationalWidths.derivativeTrace member
+
+/-- The normalized Newton center record fits the retained bit budget. -/
+theorem newtonCenter {input : StageTwoInput} {steps bits : Nat}
+    (within : StageTwoResourcesWithin input steps bits) :
+    Resource.workingGaussianWidth (Basic.newtonCenter input.polynomial input.anchor) ≤ bits :=
+  within.rationalWidths.newtonCenter
+
+/-- The normalized Newton quotient record fits the retained bit budget. -/
+theorem newtonQuotient {input : StageTwoInput} {steps bits : Nat}
+    (within : StageTwoResourcesWithin input steps bits) :
+    Resource.workingGaussianWidth (Resource.normalizedNewtonQuotient input.polynomial input.anchor) ≤ bits :=
+  within.rationalWidths.newtonQuotient
+
+/-- The grid's normalized half-to-radius quotient fits the retained bit budget. -/
+theorem gridDivision {input : StageTwoInput} {steps bits : Nat}
+    (within : StageTwoResourcesWithin input steps bits) :
     Fraction.Resource.Width.rationalRecordWidth
-      (Fraction.Arithmetic.normalizedDiv (1 / 2 : Fraction.Rational)
-        input.radius) ≤ bits
-  /-- The normalized grid-denominator times real-center product fits the retained bit budget. -/ gridRealProduct :
+      (Fraction.Arithmetic.normalizedDiv (1 / 2 : Fraction.Rational) input.radius) ≤ bits :=
+  within.rationalWidths.gridDivision
+
+/-- The normalized grid-denominator times real-center product fits the retained bit budget. -/
+theorem gridRealProduct {input : StageTwoInput} {steps bits : Nat}
+    (within : StageTwoResourcesWithin input steps bits) :
     Fraction.Resource.Width.rationalRecordWidth
       (Fraction.Arithmetic.normalizedMul
-        (Approximation.Rational.Grid.Basic.gridDenominator input.radius : Fraction.Rational)
-        input.center.re) ≤ bits
-  /-- The normalized grid-denominator times imaginary-center product fits the retained bit budget. -/
-    gridImaginaryProduct : Fraction.Resource.Width.rationalRecordWidth
+        (Approximation.Rational.Grid.Basic.gridDenominator input.radius : Fraction.Rational) input.center.re) ≤ bits :=
+  within.rationalWidths.gridRealProduct
+
+/-- The normalized grid-denominator times imaginary-center product fits the retained bit budget. -/
+theorem gridImaginaryProduct {input : StageTwoInput} {steps bits : Nat}
+    (within : StageTwoResourcesWithin input steps bits) :
+    Fraction.Resource.Width.rationalRecordWidth
       (Fraction.Arithmetic.normalizedMul
-        (Approximation.Rational.Grid.Basic.gridDenominator input.radius : Fraction.Rational)
-        input.center.im) ≤ bits
-  /-- The returned common-denominator Gaussian grid record fits the retained bit budget. -/ gridRecord :
+        (Approximation.Rational.Grid.Basic.gridDenominator input.radius : Fraction.Rational) input.center.im) ≤ bits :=
+  within.rationalWidths.gridImaginaryProduct
+
+/-- The returned common-denominator Gaussian grid record fits the retained bit budget. -/
+theorem gridRecord {input : StageTwoInput} {steps bits : Nat}
+    (within : StageTwoResourcesWithin input steps bits) :
     Fraction.NaturalDenominator.Resource.commonFractionWidth
-      (Grid.Basic.gridFraction input.center input.radius) ≤ bits
-  /-- Every retained homogeneous suffix evaluation fits the bit budget. -/ homogeneousTrace : ∀ {candidate :
-    GaussianInt},
-    candidate ∈ Resource.homogeneousTrace
-      input.homogeneousNumerator
-        input.homogeneousDenominator input.homogeneousCoefficients →
-      Resource.gaussianIntWidth candidate ≤ bits
-  /-- Every emitted Gaussian-integer Hurwitz digit fits the bit budget. -/ hurwitzDigit : ∀ {candidate : GaussianInt},
-    candidate ∈ Encoding.encode input.hurwitzSource →
-      Resource.gaussianIntWidth candidate ≤ bits
-  /-- Both components of every retained continuant trace pair fit the bit budget. -/ continuantTrace : ∀ {pair :
-    Pair.Basic.ConvergentPair},
-    pair ∈ Resource.continuantTrace
-      (Encoding.encode
-        input.hurwitzSource) →
-      Resource.gaussianIntWidth pair.numerator ≤ bits ∧
-        Resource.gaussianIntWidth pair.denominator ≤ bits
-  /-- The final Hurwitz continuant numerator fits the retained bit budget. -/ continuantNumerator :
-    Resource.gaussianIntWidth
-      (Continuant.continuant
-        (Encoding.encode input.hurwitzSource)).numerator ≤ bits
-  /-- The final Hurwitz continuant denominator fits the retained bit budget. -/ continuantDenominator :
-    Resource.gaussianIntWidth
-      (Continuant.continuant
-        (Encoding.encode input.hurwitzSource)).denominator ≤ bits
-  /-- The returned quadratic-target denominator fits the retained bit budget. -/ targetDenominator :
-    Data.Nat.BitWidth.natWidth
-      (Basic.targetDenominator input.targetCoefficient
-        input.target) ≤ bits
+      (Grid.Basic.gridFraction input.center input.radius) ≤ bits :=
+  within.rationalWidths.gridRecord
+
+/-- Every retained homogeneous suffix evaluation fits the bit budget. -/
+theorem homogeneousTrace {input : StageTwoInput} {steps bits : Nat}
+    (within : StageTwoResourcesWithin input steps bits) {candidate : GaussianInt}
+    (member : candidate ∈ Resource.homogeneousTrace
+      input.homogeneousNumerator input.homogeneousDenominator input.homogeneousCoefficients) :
+    Resource.gaussianIntWidth candidate ≤ bits :=
+  within.integralWidths.homogeneousTrace member
+
+/-- Every emitted Gaussian-integer Hurwitz digit fits the bit budget. -/
+theorem hurwitzDigit {input : StageTwoInput} {steps bits : Nat}
+    (within : StageTwoResourcesWithin input steps bits) {candidate : GaussianInt}
+    (member : candidate ∈ Encoding.encode input.hurwitzSource) :
+    Resource.gaussianIntWidth candidate ≤ bits :=
+  within.integralWidths.hurwitzDigit member
+
+/-- Both components of every retained continuant trace pair fit the bit budget. -/
+theorem continuantTrace {input : StageTwoInput} {steps bits : Nat}
+    (within : StageTwoResourcesWithin input steps bits) {pair : Pair.Basic.ConvergentPair}
+    (member : pair ∈ Resource.continuantTrace (Encoding.encode input.hurwitzSource)) :
+    Resource.gaussianIntWidth pair.numerator ≤ bits ∧ Resource.gaussianIntWidth pair.denominator ≤ bits :=
+  within.integralWidths.continuantTrace member
+
+/-- The final Hurwitz continuant numerator fits the retained bit budget. -/
+theorem continuantNumerator {input : StageTwoInput} {steps bits : Nat}
+    (within : StageTwoResourcesWithin input steps bits) :
+    Resource.gaussianIntWidth (Continuant.continuant (Encoding.encode input.hurwitzSource)).numerator ≤ bits :=
+  within.integralWidths.continuantNumerator
+
+/-- The final Hurwitz continuant denominator fits the retained bit budget. -/
+theorem continuantDenominator {input : StageTwoInput} {steps bits : Nat}
+    (within : StageTwoResourcesWithin input steps bits) :
+    Resource.gaussianIntWidth (Continuant.continuant (Encoding.encode input.hurwitzSource)).denominator ≤ bits :=
+  within.integralWidths.continuantDenominator
+
+/-- The returned quadratic-target denominator fits the retained bit budget. -/
+theorem targetDenominator {input : StageTwoInput} {steps bits : Nat}
+    (within : StageTwoResourcesWithin input steps bits) :
+    Data.Nat.BitWidth.natWidth (Basic.targetDenominator input.targetCoefficient input.target) ≤ bits :=
+  within.integralWidths.targetDenominator
+
+end StageTwoResourcesWithin
 end Purelib.Polynomial.Approximation.Resource.Certificate
 
 end
@@ -464,20 +562,22 @@ theorem stageTwo_resource_certificate (input :
     exact (Data.Nat.Order.le_max_right _ _).trans (Data.Nat.Order.le_max_right _ _)
   refine
     { accountedSteps := stageTwoAccountedSteps_le_budget input
-      sourceTrace := ?_
-      derivativeTrace := ?_
-      newtonCenter := ?_
-      newtonQuotient := ?_
-      gridDivision := ?_
-      gridRealProduct := ?_
-      gridImaginaryProduct := ?_
-      gridRecord := ?_
-      homogeneousTrace := ?_
-      hurwitzDigit := ?_
-      continuantTrace := ?_
-      continuantNumerator := ?_
-      continuantDenominator := ?_
-      targetDenominator := ?_ }
+      rationalWidths :=
+        { sourceTrace := ?_
+          derivativeTrace := ?_
+          newtonCenter := ?_
+          newtonQuotient := ?_
+          gridDivision := ?_
+          gridRealProduct := ?_
+          gridImaginaryProduct := ?_
+          gridRecord := ?_ }
+      integralWidths :=
+        { homogeneousTrace := ?_
+          hurwitzDigit := ?_
+          continuantTrace := ?_
+          continuantNumerator := ?_
+          continuantDenominator := ?_
+          targetDenominator := ?_ } }
   · intro candidate member
     exact (Resource.normalizedNewton_sourceTrace_width_le_budget
       input.polynomial input.anchor member).trans

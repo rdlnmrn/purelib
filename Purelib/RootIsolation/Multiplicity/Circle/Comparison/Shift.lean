@@ -1,7 +1,7 @@
 module
 
 public import Purelib.RootIsolation.Multiplicity.Circle.Comparison
-public import Purelib.Polynomial.Winding.Circle.Operations
+import Purelib.Polynomial.Winding.Circle.Operations
 import Purelib.Tactic.QuotientFreeOmega
 
 /-!

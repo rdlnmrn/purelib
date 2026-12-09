@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.PolygonSharedWinding
-public import Purelib.Geometry.Rational.Polygon.Vertical.Winding.Source
+import Purelib.Geometry.Rational.Polygon.Vertical.Winding.Source
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.PolygonSharedWindingRectangle
 -- The exact input polygon word uses the shared entry points and optionally the original rectangle.
 import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.PolygonSharedSeams

@@ -1,9 +1,10 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Data.List.Append
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Membership
 -- The exposed split map retains this owner's exact mapped-concatenation certificate.
-public import Purelib.Data.List.Map
+import Purelib.Data.List.Map
 import Purelib.Topology.Chain.PathBoundary
 
 import Purelib.Topology.Polygon.Stokes
@@ -296,3 +297,68 @@ theorem Lift.rest_eq {source target : Nat} {vertex : Fin source → Fin target}
 end BoundarySplit
 
 end Purelib.Topology.Surface.Sewing.SewingProjection
+
+namespace Purelib.Topology.Surface.Sewing.PolygonSewing.PolygonStokes.BoundarySplit
+
+open Purelib.Data.List
+open Purelib.Topology.Polygon.Stokes (OrientedEdge)
+open Purelib.Topology.Surface.Sewing
+
+/-- Equal-length prefixes of one selected list occurrence determine all three pieces. -/
+private theorem pieces_at {Alpha : Type} (before : List Alpha) (edge : Alpha) (after : List Alpha)
+    (otherBefore : List Alpha) (otherEdge : Alpha) (otherAfter : List Alpha)
+    (lengths : before.length = otherBefore.length)
+    (equation : before ++ edge :: after = otherBefore ++ otherEdge :: otherAfter) :
+    before = otherBefore ∧ edge = otherEdge ∧ after = otherAfter := by
+  induction before generalizing otherBefore with
+  | nil =>
+      cases otherBefore with
+      | nil => exact ⟨rfl, (List.cons.inj equation).1, (List.cons.inj equation).2⟩
+      | cons head tail => exact Nat.noConfusion lengths
+  | cons head tail retained =>
+      cases otherBefore with
+      | nil => exact Nat.noConfusion lengths
+      | cons otherHead otherTail =>
+          have heads := (List.cons.inj equation).1
+          have tails := retained otherTail (congrArg Nat.pred lengths) (List.cons.inj equation).2
+          exact ⟨congrArg₂ List.cons heads tails.1, tails.2⟩
+
+/-- The prefix length determines the original selected edge and both retained pieces. -/
+private theorem fields_at {count : Nat} {boundary : List (OrientedEdge count)}
+    (first second : BoundarySplit boundary) (position : first.before.length = second.before.length) :
+    first.before = second.before ∧ first.edge = second.edge ∧ first.after = second.after :=
+  pieces_at first.before first.edge first.after second.before second.edge second.after position
+    (first.equation.symm.trans second.equation)
+
+/-- Select a projected occurrence from the same cached boundary at its original position.
+
+The original prefix length drives the existing positional scanner. The supplied
+projection equation certifies the cached prefix, edge and suffix without
+recomputing their labels or replacing the retained projected boundary.
+-/
+def mapCached {source target : Nat} {boundary : List (OrientedEdge source)}
+    (labels : Fin source → Fin target) (original : BoundarySplit boundary)
+    (projected : List (OrientedEdge target))
+    (projection : projected = boundary.map (VertexSewing.OrientedEdge.map labels)) :
+    {mapped : BoundarySplit projected //
+      mapped.before = original.before.map (VertexSewing.OrientedEdge.map labels) ∧
+      mapped.edge = VertexSewing.OrientedEdge.map labels original.edge ∧
+      mapped.after = original.after.map (VertexSewing.OrientedEdge.map labels)} := by
+  have bound : original.before.length < projected.length := by
+    have originalLength := congrArg List.length original.equation
+    rewrite [Append.length_append, List.length_cons] at originalLength
+    have projectedLength := congrArg List.length projection
+    rewrite [Map.length_map] at projectedLength
+    have inside : original.before.length < original.before.length + (original.after.length + 1) :=
+      Nat.lt_of_lt_of_le (Nat.lt_succ_self _)
+        (Nat.add_le_add_left (Nat.succ_le_succ (Nat.zero_le _)) _)
+    exact (projectedLength.trans originalLength).symm ▸ inside
+  match checkAt projected original.before.length with
+  | .error invalid => exact (Nat.not_le_of_lt bound invalid.outOfBounds).elim
+  | .ok found =>
+      refine ⟨found.split, ?_⟩
+      cases projection
+      exact fields_at found.split (SewingProjection.BoundarySplit.map labels original)
+        (found.position_eq.trans (Map.length_map _ original.before).symm)
+
+end Purelib.Topology.Surface.Sewing.PolygonSewing.PolygonStokes.BoundarySplit

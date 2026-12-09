@@ -4,7 +4,7 @@ import Purelib.Data.Fin.Bijection.Enumeration
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Nodup
 public import Purelib.Topology.Surface.Triangulation.Link.Preparation
-public import Purelib.Data.List.Chain
+import Purelib.Data.List.Chain
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Data.List.GetD
 import Purelib.Data.List.Membership

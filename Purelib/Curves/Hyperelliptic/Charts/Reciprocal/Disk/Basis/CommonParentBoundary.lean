@@ -1,4 +1,5 @@
 module
+import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonChartInside
 import Purelib.Data.Gaussian.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Curves.Hyperelliptic.Basic
@@ -135,8 +136,6 @@ variable {originals :
   CommonPrimitiveSamples.BasisSourceLocations.PrimitiveBank
   covers index}
   {coefficients : LinearAlgebra.Gaussian.Energy.GaussianVector genus}
-
-open Purelib.Integration.Path.HomogeneousTraceConnection (HomogeneousTrace)
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonCover (BasisCommonCover)
 

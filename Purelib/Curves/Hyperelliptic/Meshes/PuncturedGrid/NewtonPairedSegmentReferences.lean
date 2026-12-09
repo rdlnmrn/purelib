@@ -94,29 +94,32 @@ variable {genus : Nat} {curve : Basic.HyperellipticCurve genus} {branches :
   {sheet : Fin 2} {ambient : Rational.Box} {start finish : Gaussian.Basic.Canonical}
   {segment : Geometry.ClearPath.ClearSegment curve.polynomial ambient start finish}
 
+open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
+
+set_option genInjectivity false in
+/-- Retained parent cache, primitive reference and readiness law for one differential side of a paired reference. -/
+structure PairedReferenceSide (prepared : Face.SegmentPreparation models sheet segment)
+    (domain : Face.Periods.PeriodDomain models sheet) (differential : Differentials.Basic.Differential genus)
+    (tolerance : Fraction.Rational) (index : Nat) where
+  /-- The original covered-segment parent cache for the differential. -/ parents :
+    ParentCache prepared.piece.path differential sheet
+  /-- The differential's original reference on the retained entered domain. -/ reference :
+    Face.PrimitiveReferences.Reference (prepared.entered domain differential parents) tolerance
+  /-- The original reference is ready by the retained common stage. -/ later :
+    reference.budget.grid.index ≤ index
+
 set_option genInjectivity false in
 /-- Two original differential references sharing one covered segment and retained face domain.
 
 Keep each differential's parent cache and reference request with one stage sufficient for both. -/
-structure PairedReference (prepared : Face.SegmentPreparation
-  models sheet segment)
-    (domain : Face.Periods.PeriodDomain models sheet) (left right :
-      Differentials.Basic.Differential genus) (tolerance : Fraction.Rational) where
-  /-- The original covered-segment parent cache for the first differential. -/ leftParents :
-    Paths.PreparedPathParentCaches.PreparedClearPathModels.ParentCache prepared.piece.path left sheet
-  /-- The original covered-segment parent cache for the second differential. -/ rightParents :
-    Paths.PreparedPathParentCaches.PreparedClearPathModels.ParentCache prepared.piece.path right sheet
-  /-- The first differential's original reference on the retained entered domain. -/ leftReference :
-    Face.PrimitiveReferences.Reference (prepared.entered domain left leftParents)
-    tolerance
-  /-- The second differential's original reference on the same retained entered domain. -/ rightReference :
-    Face.PrimitiveReferences.Reference (prepared.entered domain right rightParents)
-    tolerance
+structure PairedReference (prepared : Face.SegmentPreparation models sheet segment)
+    (domain : Face.Periods.PeriodDomain models sheet) (left right : Differentials.Basic.Differential genus)
+    (tolerance : Fraction.Rational) where
   /-- The common sufficient grid stage of both original reference requests. -/ index : Nat
-  /-- The first original reference is ready by the retained common stage. -/ left_later :
-    leftReference.budget.grid.index ≤ index
-  /-- The second original reference is ready by the retained common stage. -/ right_later :
-    rightReference.budget.grid.index ≤ index
+  /-- The first differential's retained parent cache, reference and stage-readiness law. -/ leftSide :
+    PairedReferenceSide prepared domain left tolerance index
+  /-- The second differential's retained parent cache, reference and stage-readiness law. -/ rightSide :
+    PairedReferenceSide prepared domain right tolerance index
 
 constructive_injectivity PairedReference
 
@@ -125,6 +128,36 @@ namespace PairedReference
 variable {prepared : Face.SegmentPreparation models sheet segment}
   {domain : Face.Periods.PeriodDomain models sheet}
   {left right : Differentials.Basic.Differential genus} {tolerance : Fraction.Rational}
+
+/-- The original covered-segment parent cache for the first differential. -/
+abbrev leftParents (reference : PairedReference prepared domain left right tolerance) :
+    ParentCache prepared.piece.path left sheet :=
+  reference.leftSide.parents
+
+/-- The original covered-segment parent cache for the second differential. -/
+abbrev rightParents (reference : PairedReference prepared domain left right tolerance) :
+    ParentCache prepared.piece.path right sheet :=
+  reference.rightSide.parents
+
+/-- The first differential's original reference on the retained entered domain. -/
+abbrev leftReference (reference : PairedReference prepared domain left right tolerance) :
+    Face.PrimitiveReferences.Reference (prepared.entered domain left reference.leftParents) tolerance :=
+  reference.leftSide.reference
+
+/-- The second differential's original reference on the same retained entered domain. -/
+abbrev rightReference (reference : PairedReference prepared domain left right tolerance) :
+    Face.PrimitiveReferences.Reference (prepared.entered domain right reference.rightParents) tolerance :=
+  reference.rightSide.reference
+
+/-- The first original reference is ready by the retained common stage. -/
+theorem left_later (reference : PairedReference prepared domain left right tolerance) :
+    reference.leftReference.budget.grid.index ≤ reference.index :=
+  reference.leftSide.later
+
+/-- The second original reference is ready by the retained common stage. -/
+theorem right_later (reference : PairedReference prepared domain left right tolerance) :
+    reference.rightReference.budget.grid.index ≤ reference.index :=
+  reference.rightSide.later
 
 /-- Prepare both differential parent caches and retain their common sufficient stage.
 
@@ -142,9 +175,9 @@ Their exact grid stages select the same maximum, sufficient for either reading. 
     lp) tolerance positive
   let rr := Face.PrimitiveReferences.Reference.build (prepared.entered domain right
     rp) tolerance positive
-  ⟨lp, rp, lr, rr, max lr.budget.grid.index rr.budget.grid.index,
-    (by rw [Order.max_eq_natMax]; exact Order.le_max_left _ _),
-    (by rw [Order.max_eq_natMax]; exact Order.le_max_right _ _)⟩
+  ⟨max lr.budget.grid.index rr.budget.grid.index,
+    ⟨lp, lr, by rw [Order.max_eq_natMax]; exact Order.le_max_left _ _⟩,
+    ⟨rp, rr, by rw [Order.max_eq_natMax]; exact Order.le_max_right _ _⟩⟩
 
 /-- The density is a common upper bound for the two supplied Newton bands.
 The readings may retain different local owners at coincident coordinates. -/

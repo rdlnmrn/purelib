@@ -2,6 +2,7 @@ module
 
 import Purelib.Geometry.Triangles.BoxRefinement.InteriorDisjoint.BoxEdges
 import Purelib.Geometry.Triangles.BoxRefinement.InteriorDisjoint.Edge
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! Ordinary-import regression for shared strict corner rays. -/
 
@@ -17,7 +18,7 @@ open Purelib.Geometry.Triangles
 open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.Crossing.Chain (point)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-- The common corner. -/
 private def origin : Point Rational := ⟨0, 0⟩

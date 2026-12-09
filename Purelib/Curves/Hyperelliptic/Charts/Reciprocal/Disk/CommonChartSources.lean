@@ -191,6 +191,16 @@ variable {regular geometry} {target : Coordinate} {floor index :
   DyadicTrace.indexed interval.edge.left.parameter geometry.tail i
 
 set_option genInjectivity false in
+/-- One side's cached original pullback polynomial evaluation and endpoint comparison witness. -/
+structure PullbackSide (expected endpoint : Gaussian) (tolerance : Coordinate) where
+  /-- The cached original pullback polynomial value at this actual chart parameter. -/
+  value : Gaussian
+  /-- The cached value equals the exact expected pullback evaluation. -/
+  value_eq : value = expected
+  /-- The actual pullback value satisfies its retained endpoint accuracy target. -/
+  close : normSq (value - endpoint) < tolerance
+
+set_option genInjectivity false in
 /-- Both exact original pullback values compared with the same retained paired chart reading.
 
 Each original endpoint reading remains unchanged; the paired bound includes both source and chart tolerances. -/
@@ -201,28 +211,91 @@ structure PullbackReading (first : ArcSamples.Sample firstComparison sample)
     (i : Fin (geometry.tail.length + 1))
     (reading : PairedChartRequest.Evaluation (request.entries.get i) stage) (target : Coordinate)
       where
-  /-- The cached first original pullback polynomial value at this actual chart parameter. -/ firstValue :
-    Gaussian
-  /-- The first cache is exactly the original first pullback evaluated at the inverse source point. -/ first_eq :
-    firstValue = first.pullback.value.eval (parent.edge.point
-    (Parameter (geometry := geometry)
-    i))⁻¹
-  /-- The cached second original pullback polynomial value at this actual chart parameter. -/ secondValue :
-    Gaussian
-  /-- The second cache is exactly the original second pullback evaluated at the same inverse source point. -/ second_eq
-    : secondValue = second.pullback.value.eval (parent.edge.point
-    (Parameter (geometry := geometry)
-    i))⁻¹
-  /-- The actual first pullback value satisfies its original retained endpoint target. -/ first_close :
-    normSq (firstValue - reading.first.value) < target
-  /-- The actual second pullback value satisfies its original retained endpoint target. -/ second_close :
-    normSq (secondValue - reading.originalOther.value) < target
-  /-- Both exact pullback-to-chart differences satisfy the combined retained source and chart budget. -/ chart_bound :
+  /-- The cached first original pullback value and endpoint comparison witness. -/
+  firstSide : PullbackSide
+    (first.pullback.value.eval (parent.edge.point (Parameter (geometry := geometry) i))⁻¹)
+    reading.first.value target
+  /-- The cached second original pullback value and endpoint comparison witness. -/
+  secondSide : PullbackSide
+    (second.pullback.value.eval (parent.edge.point (Parameter (geometry := geometry) i))⁻¹)
+    reading.originalOther.value target
+  /-- Both exact pullback-to-chart differences satisfy the combined retained source and chart budget. -/
+  chart_bound :
     PrimitivePoint.Bounded
-    (PrimitivePoint.sub ⟨firstValue, secondValue⟩ reading.chartPoint)
+    (PrimitivePoint.sub ⟨firstSide.value, secondSide.value⟩ reading.chartPoint)
     (2 * (target + 4 * chartTarget))
 
 constructive_injectivity PullbackReading
+
+namespace PullbackReading
+
+/-- The cached first original pullback polynomial value at this actual chart parameter. -/
+abbrev firstValue {first : ArcSamples.Sample firstComparison sample}
+    {second : ArcSamples.Sample secondComparison otherSample}
+    {chartTarget : Coordinate} {chartFloor stage : Nat}
+    {request : ChartRequest interval sample otherSample geometry chartTarget chartFloor}
+    {i : Fin (geometry.tail.length + 1)}
+    {reading : PairedChartRequest.Evaluation (request.entries.get i) stage}
+    (pullback : PullbackReading (request := request) first second i reading target) : Gaussian :=
+  pullback.firstSide.value
+
+/-- The first cache is exactly the original first pullback evaluated at the inverse source point. -/
+theorem first_eq {first : ArcSamples.Sample firstComparison sample}
+    {second : ArcSamples.Sample secondComparison otherSample}
+    {chartTarget : Coordinate} {chartFloor stage : Nat}
+    {request : ChartRequest interval sample otherSample geometry chartTarget chartFloor}
+    {i : Fin (geometry.tail.length + 1)}
+    {reading : PairedChartRequest.Evaluation (request.entries.get i) stage}
+    (pullback : PullbackReading (request := request) first second i reading target) :
+    pullback.firstValue =
+      first.pullback.value.eval (parent.edge.point (Parameter (geometry := geometry) i))⁻¹ :=
+  pullback.firstSide.value_eq
+
+/-- The cached second original pullback polynomial value at this actual chart parameter. -/
+abbrev secondValue {first : ArcSamples.Sample firstComparison sample}
+    {second : ArcSamples.Sample secondComparison otherSample}
+    {chartTarget : Coordinate} {chartFloor stage : Nat}
+    {request : ChartRequest interval sample otherSample geometry chartTarget chartFloor}
+    {i : Fin (geometry.tail.length + 1)}
+    {reading : PairedChartRequest.Evaluation (request.entries.get i) stage}
+    (pullback : PullbackReading (request := request) first second i reading target) : Gaussian :=
+  pullback.secondSide.value
+
+/-- The second cache is exactly the original second pullback evaluated at the same inverse source point. -/
+theorem second_eq {first : ArcSamples.Sample firstComparison sample}
+    {second : ArcSamples.Sample secondComparison otherSample}
+    {chartTarget : Coordinate} {chartFloor stage : Nat}
+    {request : ChartRequest interval sample otherSample geometry chartTarget chartFloor}
+    {i : Fin (geometry.tail.length + 1)}
+    {reading : PairedChartRequest.Evaluation (request.entries.get i) stage}
+    (pullback : PullbackReading (request := request) first second i reading target) :
+    pullback.secondValue =
+      second.pullback.value.eval (parent.edge.point (Parameter (geometry := geometry) i))⁻¹ :=
+  pullback.secondSide.value_eq
+
+/-- The actual first pullback value satisfies its original retained endpoint target. -/
+theorem first_close {first : ArcSamples.Sample firstComparison sample}
+    {second : ArcSamples.Sample secondComparison otherSample}
+    {chartTarget : Coordinate} {chartFloor stage : Nat}
+    {request : ChartRequest interval sample otherSample geometry chartTarget chartFloor}
+    {i : Fin (geometry.tail.length + 1)}
+    {reading : PairedChartRequest.Evaluation (request.entries.get i) stage}
+    (pullback : PullbackReading (request := request) first second i reading target) :
+    normSq (pullback.firstValue - reading.first.value) < target :=
+  pullback.firstSide.close
+
+/-- The actual second pullback value satisfies its original retained endpoint target. -/
+theorem second_close {first : ArcSamples.Sample firstComparison sample}
+    {second : ArcSamples.Sample secondComparison otherSample}
+    {chartTarget : Coordinate} {chartFloor stage : Nat}
+    {request : ChartRequest interval sample otherSample geometry chartTarget chartFloor}
+    {i : Fin (geometry.tail.length + 1)}
+    {reading : PairedChartRequest.Evaluation (request.entries.get i) stage}
+    (pullback : PullbackReading (request := request) first second i reading target) :
+    normSq (pullback.secondValue - reading.originalOther.value) < target :=
+  pullback.secondSide.close
+
+end PullbackReading
 
 /-- Certify the actual pullback polynomials at every retained parameter. The chart values and both original root
 readings are consumed unchanged. -/
@@ -269,7 +342,7 @@ readings are consumed unchanged. -/
   change Data.Gaussian.Basic.Canonical.normSq (reading.originalOther.value - reading.chartPoint.right) ≤
     4 * chartTarget at secondError
   rw [← Data.Gaussian.Norm.Basic.normSq_eq_canonical] at firstError secondError
-  refine ⟨firstValue, rfl, secondValue, rfl, firstClose, secondClose, ?_, ?_⟩
+  refine ⟨⟨firstValue, rfl, firstClose⟩, ⟨secondValue, rfl, secondClose⟩, ?_, ?_⟩
   · change Data.Gaussian.Basic.Canonical.normSq (firstValue - reading.chartPoint.left) ≤ _
     rw [← Data.Gaussian.Norm.Basic.normSq_eq_canonical]
     exact (Data.Gaussian.Norm.Bounds.normSq_sub_le_via firstValue reading.first.value

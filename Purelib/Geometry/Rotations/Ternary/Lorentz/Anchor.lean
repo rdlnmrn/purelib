@@ -2,6 +2,7 @@ module
 
 public import Purelib.Geometry.Rotations.Ternary.Cayley.Anchor
 public import Purelib.Geometry.Rotations.Ternary.Lorentz.Cayley
+import Purelib.Geometry.Rotations.Ternary.Characteristic
 import Purelib.Geometry.Quadratic.Ternary.Lorentz
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Quadratic.Ternary.Lorentz

@@ -89,12 +89,20 @@ constructive_injectivity Refinement
 
 namespace Refinement
 
+set_option genInjectivity false in
 /-- Two complete original paid refinements, each retaining its own requested floor and root owner. -/
-abbrev Pair {firstPolynomial secondPolynomial : GaussianPolynomial} {firstAmbient secondAmbient : Box}
+structure Pair {firstPolynomial secondPolynomial : GaussianPolynomial} {firstAmbient secondAmbient : Box}
     {firstTrack : WindingOneTrack firstPolynomial firstAmbient}
     {secondTrack : WindingOneTrack secondPolynomial secondAmbient}
-    (first : CertifiedName firstTrack) (second : CertifiedName secondTrack) :=
-  ((start : Nat) × Refinement first start) × ((start : Nat) × Refinement second start)
+    (first : CertifiedName firstTrack) (second : CertifiedName secondTrack) where
+  /-- The requested starting floor of the first original paid refinement. -/
+  firstStart : Nat
+  /-- The first complete original paid refinement. -/
+  firstRefinement : Refinement first firstStart
+  /-- The requested starting floor of the second original paid refinement. -/
+  secondStart : Nat
+  /-- The second complete original paid refinement. -/
+  secondRefinement : Refinement second secondStart
 
 /-- Read original cached states until the same squared request is met, within its retained sufficient upper stage.
 

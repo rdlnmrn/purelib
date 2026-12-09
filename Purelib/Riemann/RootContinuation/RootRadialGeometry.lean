@@ -18,6 +18,7 @@ import Purelib.Topology.Mesh.CoordinateTriangulation
 public import Purelib.Integration.Path.Dyadic.RadialTriangles
 import Purelib.Tactic.Ring
 import Purelib.Data.List.Membership
+import Purelib.Geometry.Triangles.SignedArea
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -40,7 +41,8 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Data.Gaussian.Basic.Canonical
 open Purelib.Data.Gaussian.Scale (scale normSq_scale)
-open Purelib.Integration.Energy.AffineTriangle (crossEnergy coordinateTriangleArea)
+open Purelib.Integration.Energy.AffineTriangle (crossEnergy)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Geometry.Rational.Box.Gaussian.Corners (lowerLeft lowerRight upperRight upperLeft)
 open Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation (lowerTriangle upperTriangle boxTriangles)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)

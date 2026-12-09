@@ -25,33 +25,109 @@ open Purelib.Integration.SourceFrontier
 open Purelib.Integration.SourceFrontier.Continuous
 
 set_option genInjectivity false in
+/-- Retained stage anchor, source frontier, containment law and point bank for one side of a saved comparison. -/
+structure SavedSide (policy : Geometry.Policy) (schedule : PositiveStride) (extraDepth : Nat)
+    (index : Nat) (request : AccuracyRequest) (stage : Cached.Basic.CachedModel)
+    (source : Fraction.Rational → Fraction.Rational) where
+  /-- The returned source-linked result for the original stage. -/
+  anchor : Source.Result policy schedule extraDepth index request
+  /-- That anchor retains the same original model. -/
+  model : anchor.stage = stage
+  /-- The actual current frontier at the original source owner. -/
+  frontier : SourceFrontier source
+  /-- The retained frontier admits the same original model sample. -/
+  inside : (integralBound frontier.cells).Contains stage.sample.re
+  /-- Actual saved point observations at the source owner. -/
+  bank : List (SourcePoint source)
+
+set_option genInjectivity false in
 /-- The original stage owners, current source frontiers and their actual common observations. -/
 structure Saved {policy rightPolicy : Geometry.Policy} {schedule rightSchedule : PositiveStride}
     {extraDepth rightExtra : Nat} (retained : Program.Retained policy schedule extraDepth)
     (right : StageComparison.Request rightPolicy rightSchedule rightExtra) where
-  /-- The actual receipt of the left original model request. -/ receipt : Model.Receipt retained
-  /-- The original accuracy request for the left source anchor. -/ leftRequest : AccuracyRequest
-  /-- The returned source-linked result for the left original stage. -/ leftAnchor :
-    Source.Result policy schedule extraDepth receipt.index leftRequest
-  /-- That anchor retains the same original model. -/ leftModel : leftAnchor.stage = receipt.model
-  /-- The actual current left frontier at the receipt's own selected Taylor depth. -/ left :
-    SourceFrontier (Horner.Real.finiteSource receipt.selection.depth)
-  /-- The retained left frontier admits the same original model sample. -/ leftInside :
-    (integralBound left.cells).Contains receipt.model.sample.re
-  /-- Actual saved point observations at the left source owner. -/ leftBank :
-    List (SourcePoint (Horner.Real.finiteSource receipt.selection.depth))
-  /-- The returned source-linked result for the right original stage. -/ rightAnchor :
-    Source.Result rightPolicy rightSchedule rightExtra right.index right.accuracy
-  /-- That anchor retains the same original right model. -/ rightModel : rightAnchor.stage = right.stage
-  /-- The actual current right frontier at the same original right source owner. -/ rightFrontier :
-    SourceFrontier right.source
-  /-- The retained right frontier admits the same original right model sample. -/ rightInside :
-    (integralBound rightFrontier.cells).Contains right.stage.sample.re
-  /-- Actual saved point observations at the right source owner. -/ rightBank : List (SourcePoint right.source)
-  /-- The actual common readings of these two current frontiers. -/ common :
-    Comparison.Observation.Certified left rightFrontier
+  /-- The actual receipt of the left original model request. -/
+  receipt : Model.Receipt retained
+  /-- The original accuracy request for the left source anchor. -/
+  leftRequest : AccuracyRequest
+  /-- The left stage anchor, current source frontier, sample containment and point bank. -/
+  leftSide : SavedSide policy schedule extraDepth receipt.index leftRequest receipt.model
+    (Horner.Real.finiteSource receipt.selection.depth)
+  /-- The right stage anchor, current source frontier, sample containment and point bank. -/
+  rightSide : SavedSide rightPolicy rightSchedule rightExtra right.index right.accuracy right.stage right.source
+  /-- The actual common readings of these two current frontiers. -/
+  common : Comparison.Observation.Certified leftSide.frontier rightSide.frontier
 
 namespace Saved
+
+/-- The returned source-linked result for the left original stage. -/
+abbrev leftAnchor {policy rightPolicy : Geometry.Policy} {schedule rightSchedule : PositiveStride}
+    {extraDepth rightExtra : Nat} {retained : Program.Retained policy schedule extraDepth}
+    {right : StageComparison.Request rightPolicy rightSchedule rightExtra} (saved : Saved retained right) :
+    Source.Result policy schedule extraDepth saved.receipt.index saved.leftRequest :=
+  saved.leftSide.anchor
+
+/-- That anchor retains the same original model. -/
+theorem leftModel {policy rightPolicy : Geometry.Policy} {schedule rightSchedule : PositiveStride}
+    {extraDepth rightExtra : Nat} {retained : Program.Retained policy schedule extraDepth}
+    {right : StageComparison.Request rightPolicy rightSchedule rightExtra} (saved : Saved retained right) :
+    saved.leftAnchor.stage = saved.receipt.model :=
+  saved.leftSide.model
+
+/-- The actual current left frontier at the receipt's own selected Taylor depth. -/
+abbrev left {policy rightPolicy : Geometry.Policy} {schedule rightSchedule : PositiveStride}
+    {extraDepth rightExtra : Nat} {retained : Program.Retained policy schedule extraDepth}
+    {right : StageComparison.Request rightPolicy rightSchedule rightExtra} (saved : Saved retained right) :
+    SourceFrontier (Horner.Real.finiteSource saved.receipt.selection.depth) :=
+  saved.leftSide.frontier
+
+/-- The retained left frontier admits the same original model sample. -/
+theorem leftInside {policy rightPolicy : Geometry.Policy} {schedule rightSchedule : PositiveStride}
+    {extraDepth rightExtra : Nat} {retained : Program.Retained policy schedule extraDepth}
+    {right : StageComparison.Request rightPolicy rightSchedule rightExtra} (saved : Saved retained right) :
+    (integralBound saved.left.cells).Contains saved.receipt.model.sample.re :=
+  saved.leftSide.inside
+
+/-- Actual saved point observations at the left source owner. -/
+abbrev leftBank {policy rightPolicy : Geometry.Policy} {schedule rightSchedule : PositiveStride}
+    {extraDepth rightExtra : Nat} {retained : Program.Retained policy schedule extraDepth}
+    {right : StageComparison.Request rightPolicy rightSchedule rightExtra} (saved : Saved retained right) :
+    List (SourcePoint (Horner.Real.finiteSource saved.receipt.selection.depth)) :=
+  saved.leftSide.bank
+
+/-- The returned source-linked result for the right original stage. -/
+abbrev rightAnchor {policy rightPolicy : Geometry.Policy} {schedule rightSchedule : PositiveStride}
+    {extraDepth rightExtra : Nat} {retained : Program.Retained policy schedule extraDepth}
+    {right : StageComparison.Request rightPolicy rightSchedule rightExtra} (saved : Saved retained right) :
+    Source.Result rightPolicy rightSchedule rightExtra right.index right.accuracy :=
+  saved.rightSide.anchor
+
+/-- That anchor retains the same original right model. -/
+theorem rightModel {policy rightPolicy : Geometry.Policy} {schedule rightSchedule : PositiveStride}
+    {extraDepth rightExtra : Nat} {retained : Program.Retained policy schedule extraDepth}
+    {right : StageComparison.Request rightPolicy rightSchedule rightExtra} (saved : Saved retained right) :
+    saved.rightAnchor.stage = right.stage :=
+  saved.rightSide.model
+
+/-- The actual current right frontier at the same original right source owner. -/
+abbrev rightFrontier {policy rightPolicy : Geometry.Policy} {schedule rightSchedule : PositiveStride}
+    {extraDepth rightExtra : Nat} {retained : Program.Retained policy schedule extraDepth}
+    {right : StageComparison.Request rightPolicy rightSchedule rightExtra} (saved : Saved retained right) :
+    SourceFrontier right.source :=
+  saved.rightSide.frontier
+
+/-- The retained right frontier admits the same original right model sample. -/
+theorem rightInside {policy rightPolicy : Geometry.Policy} {schedule rightSchedule : PositiveStride}
+    {extraDepth rightExtra : Nat} {retained : Program.Retained policy schedule extraDepth}
+    {right : StageComparison.Request rightPolicy rightSchedule rightExtra} (saved : Saved retained right) :
+    (integralBound saved.rightFrontier.cells).Contains right.stage.sample.re :=
+  saved.rightSide.inside
+
+/-- Actual saved point observations at the right source owner. -/
+abbrev rightBank {policy rightPolicy : Geometry.Policy} {schedule rightSchedule : PositiveStride}
+    {extraDepth rightExtra : Nat} {retained : Program.Retained policy schedule extraDepth}
+    {right : StageComparison.Request rightPolicy rightSchedule rightExtra} (saved : Saved retained right) :
+    List (SourcePoint right.source) :=
+  saved.rightSide.bank
 
 /-- Extend the supplied receipt bank with original saved-stage receipts absent by stage index.
 
@@ -211,23 +287,25 @@ theorem samples_difference_le {policy rightPolicy : Geometry.Policy} {schedule r
   let rightFrontier := StageComparison.retainedFrontier right compared.rightStage
   { receipt := receipt
     leftRequest := request
-    leftAnchor := compared.leftStage
-    leftModel := StageComparison.Compared.left_stage leftRequest right compared
-    left := left
-    leftInside := by
-      have inside := StageComparison.retainedFrontier_contains leftRequest compared.leftStage
-      rw [StageComparison.Compared.left_stage leftRequest right compared] at inside
-      exact inside
-    leftBank := compared.common.val.readings.map CommonReading.leftPoint ++ left.cells.map (fun cell => cell.item)
-    rightAnchor := compared.rightStage
-    rightModel := StageComparison.Compared.right_stage leftRequest right compared
-    rightFrontier := rightFrontier
-    rightInside := by
-      have inside := StageComparison.retainedFrontier_contains right compared.rightStage
-      rw [StageComparison.Compared.right_stage leftRequest right compared] at inside
-      exact inside
-    rightBank := compared.common.val.readings.map CommonReading.rightPoint ++
-      rightFrontier.cells.map (fun cell => cell.item)
+    leftSide :=
+      { anchor := compared.leftStage
+        model := StageComparison.Compared.left_stage leftRequest right compared
+        frontier := left
+        inside := by
+          have inside := StageComparison.retainedFrontier_contains leftRequest compared.leftStage
+          rw [StageComparison.Compared.left_stage leftRequest right compared] at inside
+          exact inside
+        bank := compared.common.val.readings.map CommonReading.leftPoint ++ left.cells.map (fun cell => cell.item) }
+    rightSide :=
+      { anchor := compared.rightStage
+        model := StageComparison.Compared.right_stage leftRequest right compared
+        frontier := rightFrontier
+        inside := by
+          have inside := StageComparison.retainedFrontier_contains right compared.rightStage
+          rw [StageComparison.Compared.right_stage leftRequest right compared] at inside
+          exact inside
+        bank := compared.common.val.readings.map CommonReading.rightPoint ++
+          rightFrontier.cells.map (fun cell => cell.item) }
     common := compared.common }
 
 /-- Transporting a frontier between equal source owners preserves its integral width. -/
@@ -297,16 +375,15 @@ theorem frontierFor_inside {policy : Geometry.Policy} {schedule : PositiveStride
   let left := frontierFor retained receipt request stage
   { receipt := receipt
     leftRequest := request
-    leftAnchor := stage
-    leftModel := stage_model retained receipt request stage
-    left := left
-    leftInside := frontierFor_inside retained receipt request stage
-    leftBank := left.cells.map (fun cell => cell.item) ++ common.val.readings.map CommonReading.leftPoint
-    rightAnchor := saved.rightAnchor
-    rightModel := saved.rightModel
-    rightFrontier := saved.rightFrontier
-    rightInside := saved.rightInside
-    rightBank := saved.rightBank ++ common.val.readings.map CommonReading.rightPoint
+    leftSide :=
+      { anchor := stage
+        model := stage_model retained receipt request stage
+        frontier := left
+        inside := frontierFor_inside retained receipt request stage
+        bank := left.cells.map (fun cell => cell.item) ++ common.val.readings.map CommonReading.leftPoint }
+    rightSide :=
+      { saved.rightSide with
+        bank := saved.rightBank ++ common.val.readings.map CommonReading.rightPoint }
     common := common }
 
 /-- A newly selected left stage's actual frontier meets its original request. -/
@@ -365,12 +442,15 @@ theorem leftInside_any {policy rightPolicy : Geometry.Policy} {schedule rightSch
       (SourceFrontier.Continuous.producer (Horner.Real.finiteModulus saved.receipt.selection.depth)) saved.left)
     (common : Comparison.Observation.Certified step.frontier saved.rightFrontier) : Saved retained right :=
   { saved with
-    left := step.frontier
-    leftInside := saved.leftInside_any step.frontier
-    leftBank := saved.continuationBank step ++ common.val.readings.map CommonReading.leftPoint
-    rightBank := saved.rightBank ++ common.val.readings.map CommonReading.rightPoint
+    leftSide :=
+      { saved.leftSide with
+        frontier := step.frontier
+        inside := saved.leftInside_any step.frontier
+        bank := saved.continuationBank step ++ common.val.readings.map CommonReading.leftPoint }
+    rightSide :=
+      { saved.rightSide with
+        bank := saved.rightBank ++ common.val.readings.map CommonReading.rightPoint }
     common := common }
-
 
 end Saved
 

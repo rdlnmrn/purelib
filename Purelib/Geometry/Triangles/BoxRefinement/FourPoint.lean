@@ -74,7 +74,7 @@ def DiagonalCrossing.ofBalancedWeights (a b c d : Canonical)
       _ = wb := by rw [scaled]; dsimp only [mass]; rw [balance]; ring1
   let crossing := CoordinateFan.coordinate
     (Affine.affineCombination (1 - first) (point a) first (point c))
-  refine ⟨crossing, first, second, firstLower, firstUpper, secondLower, secondUpper, ?_, ?_⟩
+  refine ⟨crossing, ⟨first, firstLower, firstUpper, ?_⟩, ⟨second, secondLower, secondUpper, ?_⟩⟩
   · apply Point.ext <;> rfl
   · have scalar (projection : Point Rational → Rational)
         (linear : ∀ (x y : Rational) (p q : Point Rational),
@@ -92,8 +92,8 @@ def DiagonalCrossing.ofBalancedWeights (a b c d : Canonical)
           congrArg (fun x : Rational => x * mass⁻¹) projected
         _ = _ := by ring1
     apply Point.ext
-    · exact scalar Point.x (by intros; rfl)
-    · exact scalar Point.y (by intros; rfl)
+    · exact (scalar Point.x (by intros; rfl)).symm
+    · exact (scalar Point.y (by intros; rfl)).symm
 
 /-- A negative first barycentric coefficient and two nonnegative coefficients
 construct the crossing of the first-to-query and second-to-third segments. -/
@@ -163,8 +163,7 @@ private theorem memberOfTwoNonpositive (a b c d : Canonical) (u v w : Rational)
 /-- Exchanging the two original diagonal pairs retains the same crossing. -/
 private def swapDiagonals {a b c d : Canonical} (value : DiagonalCrossing a b c d) :
     DiagonalCrossing b a d c :=
-  ⟨value.crossing, value.secondTime, value.firstTime, value.secondLower, value.secondUpper,
-    value.firstLower, value.firstUpper, value.second_eq, value.first_eq⟩
+  ⟨value.crossing, value.second, value.first⟩
 
 /-- The remaining coefficient in a normalized triple is positive when the
 other two are nonpositive. -/

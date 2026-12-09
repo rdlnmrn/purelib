@@ -111,30 +111,73 @@ variable {i j : Fin genus} {firstParent secondParent : Fin 2} {tolerance : Ratio
 open Purelib.Algebra.FiniteSum.Fin (sumFin)
 
 set_option genInjectivity false in
+/-- Tolerance positivity, target payment, and common-stage bounds for a corner request. -/
+structure CornerRequestLaws (fixed : (sheet : Fin 2) → Preflights domains sheet) (i j : Fin genus)
+    (target : Rational)
+    (firstMagnitude : FaceMagnitudeBank domains (PeriodMatrix.standardDifferential i))
+    (secondMagnitude : FaceMagnitudeBank domains (PeriodMatrix.standardDifferential j))
+    (cornerTolerance : Rational) (grids : CornerGrids fixed cornerTolerance) (index : Nat) : Prop where
+  /-- The retained corner tolerance is strictly positive. -/
+  positive : 0 < cornerTolerance
+  /-- Sixteen times the shared tolerance is at most one. -/
+  small : 16 * cornerTolerance ≤ 1
+  /-- The complete count and magnitude weight times the tolerance fits the requested target. -/
+  paid : 8192 * (faces.regulars.length : Rational)^4 *
+    (4 * (firstMagnitude.bound + secondMagnitude.bound) + 1) * cornerTolerance ≤ target
+  /-- The first magnitude threshold is at most the retained common stage. -/
+  first_le : firstMagnitude.index ≤ index
+  /-- The second magnitude threshold is at most the retained common stage. -/
+  second_le : secondMagnitude.index ≤ index
+  /-- The corner-grid threshold is at most the retained common stage. -/
+  grids_le : grids.index ≤ index
+
+set_option genInjectivity false in
 /-- All corner replacement requests share these retained magnitude references, scalar grids, and one certified
 numerical-stage threshold. -/
 structure CornerRequest (fixed : (sheet : Fin 2) → Preflights domains sheet) (i j : Fin genus) (target :
   Rational) where
-  /-- The retained magnitude bank for the first standard differential. -/ firstMagnitude :
-    FaceMagnitudeBank domains (PeriodMatrix.standardDifferential i)
-  /-- The retained magnitude bank for the second standard differential. -/ secondMagnitude :
-    FaceMagnitudeBank domains (PeriodMatrix.standardDifferential j)
-  /-- The shared scalar tolerance for all actual corner replacements. -/ tolerance : Rational
-  /-- The retained corner tolerance is strictly positive. -/ positive : 0 < tolerance
-  /-- Sixteen times the shared tolerance is at most one. -/ small : 16 * tolerance ≤ 1
-  /-- The complete count and magnitude weight times the tolerance fits the requested target. -/ paid : 8192 *
-    (faces.regulars.length : Rational)^4 *
-    (4 * (firstMagnitude.bound + secondMagnitude.bound) + 1) * tolerance ≤ target
-  /-- The retained scalar corner grids sharing the original face preflights. -/ grids :
-    CornerGrids fixed tolerance
-  /-- The common numerical stage paying both magnitude banks and every corner grid. -/ index : Nat
-  /-- The first magnitude threshold is at most the retained common stage. -/ first_le : firstMagnitude.index ≤ index
-  /-- The second magnitude threshold is at most the retained common stage. -/ second_le : secondMagnitude.index ≤ index
-  /-- The corner-grid threshold is at most the retained common stage. -/ grids_le : grids.index ≤ index
+  /-- The retained magnitude bank for the first standard differential. -/
+  firstMagnitude : FaceMagnitudeBank domains (PeriodMatrix.standardDifferential i)
+  /-- The retained magnitude bank for the second standard differential. -/
+  secondMagnitude : FaceMagnitudeBank domains (PeriodMatrix.standardDifferential j)
+  /-- The shared scalar tolerance for all actual corner replacements. -/
+  tolerance : Rational
+  /-- The retained scalar corner grids sharing the original face preflights. -/
+  grids : CornerGrids fixed tolerance
+  /-- The common numerical stage paying both magnitude banks and every corner grid. -/
+  index : Nat
+  /-- Tolerance positivity, target payment, and common-stage bounds. -/
+  laws : CornerRequestLaws fixed i j target firstMagnitude secondMagnitude tolerance grids index
 
 constructive_injectivity CornerRequest
 
 namespace CornerRequest
+
+/-- The retained corner tolerance is strictly positive. -/
+theorem positive (corner : CornerRequest fixed i j target) : 0 < corner.tolerance :=
+  corner.laws.positive
+
+/-- Sixteen times the shared tolerance is at most one. -/
+theorem small (corner : CornerRequest fixed i j target) : 16 * corner.tolerance ≤ 1 :=
+  corner.laws.small
+
+/-- The complete count and magnitude weight times the tolerance fits the requested target. -/
+theorem paid (corner : CornerRequest fixed i j target) :
+    8192 * (faces.regulars.length : Rational)^4 *
+      (4 * (corner.firstMagnitude.bound + corner.secondMagnitude.bound) + 1) * corner.tolerance ≤ target :=
+  corner.laws.paid
+
+/-- The first magnitude threshold is at most the retained common stage. -/
+theorem first_le (corner : CornerRequest fixed i j target) : corner.firstMagnitude.index ≤ corner.index :=
+  corner.laws.first_le
+
+/-- The second magnitude threshold is at most the retained common stage. -/
+theorem second_le (corner : CornerRequest fixed i j target) : corner.secondMagnitude.index ≤ corner.index :=
+  corner.laws.second_le
+
+/-- The corner-grid threshold is at most the retained common stage. -/
+theorem grids_le (corner : CornerRequest fixed i j target) : corner.grids.index ≤ corner.index :=
+  corner.laws.grids_le
 
 /-- Choose a positive shared corner tolerance and cache all grids at one paid numerical stage. -/
 @[expose] def build (fixed : (sheet : Fin 2) → Preflights domains sheet) (i j : Fin genus)
@@ -166,10 +209,20 @@ namespace CornerRequest
       nonnegative).trans
       (Weighted.mul_allowance_le positive.le nonnegative)
   let grids := CornerGrids.build fixed tolerance tolerancePositive
-  exact ⟨first, second, tolerance, tolerancePositive, small, paid, grids,
-    max (max first.index second.index) grids.index,
-    (Data.Nat.Order.le_max_left _ _).trans (Data.Nat.Order.le_max_left _ _),
-    (Data.Nat.Order.le_max_right _ _).trans (Data.Nat.Order.le_max_left _ _), Data.Nat.Order.le_max_right _ _⟩
+  exact
+    { firstMagnitude := first
+      secondMagnitude := second
+      tolerance := tolerance
+      grids := grids
+      index := max (max first.index second.index) grids.index
+      laws := by
+        exact
+          { positive := tolerancePositive
+            small := small
+            paid := paid
+            first_le := (Data.Nat.Order.le_max_left _ _).trans (Data.Nat.Order.le_max_left _ _)
+            second_le := (Data.Nat.Order.le_max_right _ _).trans (Data.Nat.Order.le_max_left _ _)
+            grids_le := Data.Nat.Order.le_max_right _ _ } }
 
 /-- The complete actual endpoint-jump replacement fits the retained corner target at every paid stage. -/
 theorem bound {retained : CrossingBank request mesh}

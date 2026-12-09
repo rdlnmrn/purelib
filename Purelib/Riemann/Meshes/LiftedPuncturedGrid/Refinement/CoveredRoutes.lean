@@ -3,6 +3,7 @@ module
 public import Purelib.Riemann.Meshes.LiftedPuncturedGrid.Refinement
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Routes.Winding
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Regular
+public import Purelib.Data.Cached
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank.Clearance
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank.Clearance.Refinement
 import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh.Entries
@@ -34,6 +35,7 @@ open Purelib.Curves.Hyperelliptic.Branches.BranchIsolation (Data)
 open Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh (CoveredParents)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedPrimitiveSplits (PrimitiveAxes PrimitiveSplits)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells (LocatedPrimitiveSplits)
+open Purelib.Data (Cached)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Path.Gaussian.Lifted.Basic (LiftedPoint)
 open Purelib.Riemann.Integration.PreparedSubdivisionModelCore (CenteredEdge)
@@ -67,13 +69,41 @@ variable (retained : ClearanceRefinement original chosen.val.2)
 theorem covered_separated (index : Data.Index branches)
     (patch : ContinuedNeighborhood curve.polynomial count) (member : patch ∈ chosen.val.1.val) :
     (retained.fineBase.bank.toBranchCellBank.cell index).box.Separated patch.box := by
-  have fineBank : retained.fineBase.bank = retained.1.val.fine :=
-    congrArg (fun value : FramedPuncturedGrid curve branches higher => value.bank) retained.2.1.property
+  have fineBank : retained.fineBase.bank = retained.related.fine :=
+    congrArg (fun value : FramedPuncturedGrid curve branches higher => value.bank) retained.fineBase_eq
   exact Eq.mpr (congrArg (fun bank => (bank.toBranchCellBank.cell index).box.Separated patch.box) fineBank)
-    (retained.1.val.separated index member)
+    (retained.related.separated index member)
 
 end ClearanceRefinement
 
+set_option genInjectivity false in
+/-- The retained original grid, covered parents, and closed centered chain inputs of a covered route. -/
+structure CoveredRouteInputs : Type _ where
+  /-- The retained original lifted punctured grid input. -/
+  storedOriginal : Cached original
+  /-- The retained original covered parent list. -/
+  storedCovered : Cached covered
+  /-- The retained original closed centered path chain. -/
+  storedChain : Cached chain
+
+set_option genInjectivity false in
+/-- The primitive-axis partition, located splits, cell classifications, and regularity witnesses of a covered route. -/
+structure CoveredRoutePartition (chosen : CoveredClearance (base := base) covered)
+    (retained : Cached (original.refineClearance chosen.val.2)) : Type _ where
+  /-- The primitive axis grid extracted from the refined framed bank. -/
+  axes : Cached (PrimitiveAxes.build retained.value.fineBase.bank.grid)
+  /-- The parent splits partitioned along the retained primitive axes. -/
+  splits : Cached (PrimitiveSplits.build axes.value parents)
+  /-- The located primitive splits in the refined framed bank. -/
+  located : Cached (LocatedPrimitiveSplits.build retained.value.fineBase.bank axes.value splits.value inside)
+  /-- The cell classifications for every located split fragment. -/
+  classified : Cached (located.value.classify retained.value.fineBase.faces)
+  /-- The regularity witnesses showing no located split fragment hits a branch hole. -/
+  regular : Cached (LocatedPrimitiveSplits.regularLocations covered chosen.val.1 located.value
+    retained.value.fineBase.faces classified.value
+    (retained.value.covered_separated (chosen := chosen)))
+
+set_option genInjectivity false in
 /-- The retained original grid/source/chain inputs and every actual new finite geometry cache.
 
 All caches are existing mathematical owners with whole original factories.
@@ -81,28 +111,58 @@ The resulting same-grid base walk preserves the literal closed geometry
 and exact winding of every original parent in order. It does not by itself
 assert root-sheet return or canonical cycle identity.
 -/
-@[expose] def CoveredRoute : Type _ :=
-  {stored : LiftedPuncturedGrid base // stored = original} ×
-  {stored : CoveredParents count parents // stored = covered} ×
-  {stored : CenteredPathChain parents (start := point) (finish := point) // stored = chain} ×
-  (chosen : CoveredClearance (base := base) covered) ×
-  (retained : {value : ClearanceRefinement original chosen.val.2 //
-    value = original.refineClearance chosen.val.2}) ×
-  (axes : {value : PrimitiveAxes retained.val.fineBase.bank.grid //
-    value = PrimitiveAxes.build retained.val.fineBase.bank.grid}) ×
-  (splits : {value : PrimitiveSplits axes.val parents // value = PrimitiveSplits.build axes.val parents}) ×
-  (located : {value : LocatedPrimitiveSplits axes.val splits.val //
-    value = LocatedPrimitiveSplits.build retained.val.fineBase.bank axes.val splits.val inside}) ×
-  (classified : {value : LocatedPrimitiveSplits.Classifications retained.val.fineBase.faces located.val //
-    value = located.val.classify retained.val.fineBase.faces}) ×
-  (_regular : {value : LocatedPrimitiveSplits.RegularLocations located.val retained.val.fineBase.faces classified.val //
-    value = LocatedPrimitiveSplits.regularLocations covered chosen.val.1 located.val
-      retained.val.fineBase.faces classified.val (retained.val.covered_separated)}) ×
-  {walked : PUnit.{1} ⊕ ((first : {cell : Cell curve.polynomial (Cuts.Ambient curve) //
-      cell ∈ retained.val.fineBase.bank.grid.cells ∧ cell.box.Contains point.coordinate}) ×
-      Walks.Walk retained.val.fineBase.bank.grid first.val.box.anchor first.val.box.anchor) //
-    walked = located.val.closedAnchorWalk chain ∧
-      LocatedPrimitiveSplits.closedAnchorWinding walked = LocatedPrimitiveSplits.sourceWinding parents}
+structure CoveredRoute : Type _ where
+  /-- The retained original grid, covered parent list, and closed centered chain caches. -/
+  inputs : CoveredRouteInputs original covered chain
+  /-- The selected covered-clearance preparation and its factory certificate. -/
+  chosen : CoveredClearance (base := base) covered
+  /-- The clearance refinement retaining the original root-frame and edge prefixes. -/
+  retained : Cached (original.refineClearance chosen.val.2)
+  /-- The primitive-axis partition, located splits, cell classifications, and regularity witnesses. -/
+  partition : CoveredRoutePartition original covered inside chosen retained
+  /-- The resulting closed anchor walk on the refined base grid, or unit for an empty chain. -/
+  walked : Cached (partition.located.value.closedAnchorWalk chain)
+  /-- The closed anchor walk preserves the exact raw source winding of the parents. -/
+  winding_eq : LocatedPrimitiveSplits.closedAnchorWinding walked.value =
+    LocatedPrimitiveSplits.sourceWinding parents
+
+namespace CoveredRoute
+
+variable {original covered chain inside} (route : CoveredRoute original covered chain inside)
+
+/-- The retained original lifted punctured grid input. -/
+abbrev storedOriginal : Cached original := route.inputs.storedOriginal
+
+/-- The retained original covered parent list. -/
+abbrev storedCovered : Cached covered := route.inputs.storedCovered
+
+/-- The retained original closed centered path chain. -/
+abbrev storedChain : Cached chain := route.inputs.storedChain
+
+/-- The primitive axis grid extracted from the refined framed bank. -/
+abbrev axes : Cached (PrimitiveAxes.build route.retained.value.fineBase.bank.grid) :=
+  route.partition.axes
+
+/-- The parent splits partitioned along the retained primitive axes. -/
+abbrev splits : Cached (PrimitiveSplits.build route.axes.value parents) :=
+  route.partition.splits
+
+/-- The located primitive splits in the refined framed bank. -/
+abbrev located : Cached (LocatedPrimitiveSplits.build route.retained.value.fineBase.bank
+    route.axes.value route.splits.value inside) :=
+  route.partition.located
+
+/-- The cell classifications for every located split fragment. -/
+abbrev classified : Cached (route.located.value.classify route.retained.value.fineBase.faces) :=
+  route.partition.classified
+
+/-- The regularity witnesses showing no located split fragment hits a branch hole. -/
+abbrev regular : Cached (LocatedPrimitiveSplits.regularLocations covered route.chosen.val.1
+    route.located.value route.retained.value.fineBase.faces route.classified.value
+    (route.retained.value.covered_separated (chosen := route.chosen))) :=
+  route.partition.regular
+
+end CoveredRoute
 
 /-- Build one related clear grid, one literal source partition and its actual closed anchor word.
 
@@ -124,8 +184,8 @@ def coveredRoute : CoveredRoute original covered chain inside :=
   let walked := located.closedAnchorWalk chain
   have winding := LocatedPrimitiveSplits.closedAnchorWalk_winding chain located
     (located.clearancesOfRegular retained.fineBase.faces classified regular)
-  ⟨⟨original, rfl⟩, ⟨covered, rfl⟩, ⟨chain, rfl⟩, certified,
-    ⟨retained, rfl⟩, ⟨axes, rfl⟩, ⟨splits, rfl⟩, ⟨located, rfl⟩, ⟨classified, rfl⟩,
-    ⟨regular, rfl⟩, ⟨walked, rfl, winding⟩⟩
+  ⟨⟨⟨original, rfl⟩, ⟨covered, rfl⟩, ⟨chain, rfl⟩⟩, certified,
+    ⟨retained, rfl⟩, ⟨⟨axes, rfl⟩, ⟨splits, rfl⟩, ⟨located, rfl⟩, ⟨classified, rfl⟩,
+    ⟨regular, rfl⟩⟩, ⟨walked, rfl⟩, winding⟩
 
 end Purelib.Riemann.Meshes.LiftedPuncturedGrid

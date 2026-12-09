@@ -3,7 +3,7 @@ import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Field.Squares
 public import Purelib.Geometry.Circles.Unit.Parametrization
 import Purelib.Geometry.Plane.Point.Determinant
-public import Purelib.Geometry.Polygons.SignedArea.Basic
+import Purelib.Geometry.Polygons.SignedArea.Basic
 import Purelib.Geometry.Quadrilaterals.Cyclic.SignedArea
 public import Purelib.Geometry.Triangles.SignedArea
 import Mathlib.Algebra.Group.Defs

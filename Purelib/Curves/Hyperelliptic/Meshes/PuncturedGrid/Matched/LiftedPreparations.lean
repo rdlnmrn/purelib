@@ -51,7 +51,6 @@ import Purelib.Riemann.Paths.RectangularMatchedVerticalSideTrace
 import Purelib.Riemann.Readings.RectangularObservationAssembly
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 import Purelib.Topology.Polygon.Stokes
 
 open Purelib

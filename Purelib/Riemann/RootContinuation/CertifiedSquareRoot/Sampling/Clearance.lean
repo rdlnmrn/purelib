@@ -30,28 +30,64 @@ variable {firstRoot : Certificate firstParameter} {lastRoot : Certificate lastPa
 variable {firstAccuracy lastAccuracy : AccuracyRequest}
 
 set_option genInjectivity false in
+/-- Positivity and candidate lower-bound laws for the source and target floors of `Clearance`. -/
+structure ClearanceLaws (first : ResidualObservation firstRoot firstAccuracy)
+    (last : ResidualObservation lastRoot lastAccuracy)
+    (sourceFloor targetFloor : Fraction.Rational) : Prop where
+  /-- The retained source floor is strictly positive. -/
+  sourcePositive : 0 < sourceFloor
+  /-- Every candidate of the same source observation pays its retained norm floor. -/
+  sourceLower : ∀ {candidate : Canonical}, first.observation.Possible candidate →
+    sourceFloor ≤ Norm.Basic.normSq candidate
+  /-- The retained target floor is strictly positive. -/
+  targetPositive : 0 < targetFloor
+  /-- Every candidate of the distinct target observation pays its retained norm floor. -/
+  targetLower : ∀ {candidate : Canonical}, last.observation.Possible candidate →
+    targetFloor ≤ Norm.Basic.normSq candidate
+
+set_option genInjectivity false in
 /-- Positive candidate and sum margins on the exact two retained original root observations. -/
 structure Clearance (first : ResidualObservation firstRoot firstAccuracy)
     (last : ResidualObservation lastRoot lastAccuracy) where
-  /-- The quantitative source-candidate norm floor. -/ sourceFloor : Fraction.Rational
-  /-- The retained source floor is strictly positive. -/ sourcePositive : 0 < sourceFloor
-  /-- Every candidate of the same source observation pays its retained norm floor. -/ sourceLower :
-    ∀ {candidate : Canonical}, first.observation.Possible candidate → sourceFloor ≤ Norm.Basic.normSq candidate
-  /-- The quantitative target-candidate norm floor. -/ targetFloor : Fraction.Rational
-  /-- The retained target floor is strictly positive. -/ targetPositive : 0 < targetFloor
-  /-- Every candidate of the distinct target observation pays its retained norm floor. -/ targetLower :
-    ∀ {candidate : Canonical}, last.observation.Possible candidate → targetFloor ≤ Norm.Basic.normSq candidate
-  /-- The quantitative norm floor of paired source and target candidate sums. -/ sumFloor : Fraction.Rational
-  /-- The retained sum floor is strictly positive. -/ sumPositive : 0 < sumFloor
-  /-- Every pair of candidates of these identical two observations pays the retained sum margin. -/ sumLower :
-    ∀ {source target : Canonical}, first.observation.Possible source → last.observation.Possible target →
-      sumFloor ≤ Norm.Basic.normSq (source + target)
+  /-- The quantitative source-candidate norm floor. -/
+  sourceFloor : Fraction.Rational
+  /-- The quantitative target-candidate norm floor. -/
+  targetFloor : Fraction.Rational
+  /-- The quantitative norm floor of paired source and target candidate sums. -/
+  sumFloor : Fraction.Rational
+  /-- The retained sum floor is strictly positive. -/
+  sumPositive : 0 < sumFloor
+  /-- Every pair of candidates of these identical two observations pays the retained sum margin. -/
+  sumLower : ∀ {source target : Canonical}, first.observation.Possible source → last.observation.Possible target →
+    sumFloor ≤ Norm.Basic.normSq (source + target)
+  /-- Positivity and candidate lower-bound laws for the source and target floors. -/
+  laws : ClearanceLaws first last sourceFloor targetFloor
 
 constructive_injectivity Clearance
 
 namespace Clearance
 
 variable {first : ResidualObservation firstRoot firstAccuracy} {last : ResidualObservation lastRoot lastAccuracy}
+
+/-- The retained source floor is strictly positive. -/
+theorem sourcePositive (clearance : Clearance first last) : 0 < clearance.sourceFloor :=
+  clearance.laws.sourcePositive
+
+/-- Every candidate of the same source observation pays its retained norm floor. -/
+theorem sourceLower (clearance : Clearance first last) :
+    ∀ {candidate : Canonical}, first.observation.Possible candidate →
+      clearance.sourceFloor ≤ Norm.Basic.normSq candidate :=
+  clearance.laws.sourceLower
+
+/-- The retained target floor is strictly positive. -/
+theorem targetPositive (clearance : Clearance first last) : 0 < clearance.targetFloor :=
+  clearance.laws.targetPositive
+
+/-- Every candidate of the distinct target observation pays its retained norm floor. -/
+theorem targetLower (clearance : Clearance first last) :
+    ∀ {candidate : Canonical}, last.observation.Possible candidate →
+      clearance.targetFloor ≤ Norm.Basic.normSq candidate :=
+  clearance.laws.targetLower
 
 /-- The actual retained source witness pays the same source-candidate margin. -/
 theorem source_normSq_lower (clearance : Clearance first last) :
@@ -96,21 +132,22 @@ def ofWindow (first : ResidualObservation firstRoot firstAccuracy) (last : Resid
     (targetWindow : ∀ {candidate : Canonical}, last.observation.Possible candidate → window.Contains candidate) :
     Clearance first last :=
   { sourceFloor := side.margin
-    sourcePositive := side.margin_pos
-    sourceLower := fun possible => by
-      have lower := side.margin_le_normSq_sub (sourceWindow possible)
-      rewrite [Basic.sub_zero] at lower
-      exact lower
     targetFloor := side.margin
-    targetPositive := side.margin_pos
-    targetLower := fun possible => by
-      have lower := side.margin_le_normSq_sub (targetWindow possible)
-      rewrite [Basic.sub_zero] at lower
-      exact lower
     sumFloor := 4 * side.margin
     sumPositive := Fraction.Order.Arithmetic.mul_pos_direct (by decide +kernel) side.margin_pos
     sumLower := fun firstPossible lastPossible => side.sum_normSq_lower
-      (sourceWindow firstPossible) (targetWindow lastPossible) }
+      (sourceWindow firstPossible) (targetWindow lastPossible)
+    laws :=
+      { sourcePositive := side.margin_pos
+        sourceLower := fun possible => by
+          have lower := side.margin_le_normSq_sub (sourceWindow possible)
+          rewrite [Basic.sub_zero] at lower
+          exact lower
+        targetPositive := side.margin_pos
+        targetLower := fun possible => by
+          have lower := side.margin_le_normSq_sub (targetWindow possible)
+          rewrite [Basic.sub_zero] at lower
+          exact lower } }
 
 /-- The window construction retains the original side margin as the source floor. -/
 theorem ofWindow_sourceFloor (first : ResidualObservation firstRoot firstAccuracy)

@@ -71,7 +71,7 @@ actual tag with the equation's curvature at the same ambient point.
 -/
 public theorem equationFaceArea_eq (reading : FacePeriodPreparation.Reading prepared ready grid clock)
     (face : Fin faces) :
-    equationFaceArea prepared ready grid clock face = (reading.observations.get face).area := by
+    equationFaceArea prepared ready grid clock face = (reading.observations.get face).totals.area := by
   let saved := prepared.sources face (ready face)
   let region := saved.1
   let sources := saved.2
@@ -80,8 +80,8 @@ public theorem equationFaceArea_eq (reading : FacePeriodPreparation.Reading prep
     reading.observationsOriginal).trans (prepared.observe_original ready grid clock face)
   rw [original]
   let observed := PeriodObservation.observeFrom sources grid clock grid.depth clock.depth rfl rfl
-  change equationFaceArea prepared ready grid clock face = observed.area
-  rw [observed.area_eq]
+  change equationFaceArea prepared ready grid clock face = observed.totals.area
+  rw [observed.totals.area_eq]
   change equationFaceArea prepared ready grid clock face =
     region.surface.readSquareCurvature sources.curvature grid clock
   rw [region.surface.readSquareCurvature_eq maps sources.curvature grid clock]

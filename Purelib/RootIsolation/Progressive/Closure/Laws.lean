@@ -49,39 +49,23 @@ import Purelib.RootIsolation.Progressive.Continuation.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.Tactic.QuotientFreeOmega
 
+/-! Algebraic and coherence laws for progressive chamber closure outputs. -/
+
+public section
+
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table (CoefficientTable)
 open Purelib.RootIsolation.Progressive.Chamber.Basic (SimpleRootChamber)
-
 open Purelib.Data
-
 open Purelib.Data.Rat
-
 open Purelib.Polynomial
-
 open Purelib.RootIsolation
 
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
 namespace Purelib.RootIsolation.Progressive.Closure.Basic
-open Purelib.Data.Gaussian
 namespace EffectiveAlgebraicClosure
+
+open Purelib.Data.Gaussian
 
 /-- A pairwise-separated reference-polynomial family cannot contain one more track than the reference degree. -/
 theorem no_degree_succ_reference_family
@@ -95,33 +79,6 @@ theorem no_degree_succ_reference_family
       (family left).initial.box.Separated (family right).initial.box) : False := by
   have impossible := closure.referenceMaximality family pairwise
   omega
-
-end EffectiveAlgebraicClosure
-
-end Purelib.RootIsolation.Progressive.Closure.Basic
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Closure.Basic
-open Purelib.Data.Gaussian
-namespace EffectiveAlgebraicClosure
 
 /-- The refined owner's anchor residual is bounded by its original-box Lipschitz coefficient times the requested
 tolerance squared. -/
@@ -141,32 +98,6 @@ theorem refined_anchor_residual_le
         epsilon ^ 2 :=
   closure.continuation.refinedAnchorResidual_le_requested history index epsilon
     positive
-end EffectiveAlgebraicClosure
-
-end Purelib.RootIsolation.Progressive.Closure.Basic
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Closure.Basic
-open Purelib.Data.Gaussian
-namespace EffectiveAlgebraicClosure
 
 /-- Every refined owner box has squared diagonal at most the requested tolerance squared. -/
 theorem refined_boxes_accurate
@@ -179,32 +110,6 @@ theorem refined_boxes_accurate
       (closure.continuation.refine history epsilon positive) index).diagonalSq ≤
         epsilon ^ 2 :=
   closure.continuation.accurate history epsilon positive index
-end EffectiveAlgebraicClosure
-
-end Purelib.RootIsolation.Progressive.Closure.Basic
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Closure.Basic
-open Purelib.Data.Gaussian
-namespace EffectiveAlgebraicClosure
 
 /-- Distinct original owner indices retain pairwise-separated boxes after refinement. -/
 theorem refined_boxes_pairwiseSeparated
@@ -220,32 +125,6 @@ theorem refined_boxes_pairwiseSeparated
         (closure.continuation.refine history epsilon positive) right) :=
   closure.continuation.pairwiseSeparated
     (closure.continuation.refine history epsilon positive) left right different
-end EffectiveAlgebraicClosure
-
-end Purelib.RootIsolation.Progressive.Closure.Basic
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Progressive-coefficient polynomial roots
-
-This file starts the effective algebraic-closure layer for coherent CCL
-coefficients.  The first step is deliberately independent of root existence:
-it packages finite simultaneous coefficient readings and proves the uniform
-Horner estimate which turns coefficient accuracy into a constructive Rouché
-certificate on a displayed rational box.
-
-Every coefficient observation is an explicitly possible Gaussian-rational
-reading of one finite process state.  No completed coefficient, completed
-polynomial, root collection, or infinite stream is introduced.
--/
-
-namespace Purelib.RootIsolation.Progressive.Closure.Basic
-open Purelib.Data.Gaussian
-namespace EffectiveAlgebraicClosure
 
 /-- Each refined owner box lies strictly inside its own preceding box. -/
 theorem refined_boxes_strict
@@ -258,19 +137,6 @@ theorem refined_boxes_strict
         (closure.continuation.refine history epsilon positive) index).StrictInterior
       (closure.continuation.box history index) :=
   closure.continuation.strict history epsilon positive index
-
-end EffectiveAlgebraicClosure
-
-end Purelib.RootIsolation.Progressive.Closure.Basic
-
-end
-
-section
-public section
-
-namespace Purelib.RootIsolation.Progressive.Closure.Basic
-open Purelib.Data.Gaussian
-namespace EffectiveAlgebraicClosure
 
 section OperationalRootVanishing
 
@@ -681,7 +547,6 @@ def eval_coherentRoot_equivalent_zero
 end OperationalRootVanishing
 
 end EffectiveAlgebraicClosure
-
 end Purelib.RootIsolation.Progressive.Closure.Basic
 
 end

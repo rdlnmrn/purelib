@@ -260,7 +260,7 @@ public def induce : Induced saved checked := by
     exact congrArg (List.append boundary) (saved.pairWord checked interior (fun _ included => included))
   have perm : List.Perm (triangleEdgeOccurrences saved.proposal.triangles) (boundary ++ pairedEdgeOccurrences edges) :=
     first ▸ after ▸ projected.trans exterior
-  refine ⟨⟨saved.proposal.triangles, boundary, edges, EdgeReordering.ofPermutation perm⟩, fun _ => rfl, ?_, ?_⟩
+  refine ⟨⟨saved.proposal.triangles, boundary, edges, EdgeReordering.ofPerm perm⟩, fun _ => rfl, ?_, ?_⟩
   · exact saved.project_slots checked perimeter (fun slot found =>
       ((checked.mem_selectedBoundary member slot).mp found).1)
   · let forward := fun pair : Fin owner.internalEdges.length => (Slot.interior pair false : Slot owner)

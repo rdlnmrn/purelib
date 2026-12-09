@@ -294,32 +294,53 @@ realization. -/
   bound = 2 * (outward.areaBound + 2 * (opposite.areaBound + other.areaBound))
 
 set_option genInjectivity false in
+/-- Owner-identity, residual, bound and target-payment laws for `Realization`. -/
+structure RealizationLaws
+    (request : ValueStemAreaRequest (owner := owner) bank leftFixed rightFixed coefficient branch sheet target)
+    (sample : StemSample (owner := owner) domains leftDifferential rightDifferential coefficient)
+    (later : request.index ≤ sample.stage)
+    (selection : ValueStemAreaRequest (owner := owner) bank leftFixed rightFixed coefficient branch sheet target)
+    (readings : StemSample (owner := owner) domains leftDifferential rightDifferential coefficient)
+    (opposite : OppositeComparison request sample later)
+    (outward : OutwardComparison request sample opposite)
+    (other : OtherComparison request sample opposite)
+    (residual : Data.Gaussian.Basic.Canonical) (areaBound : Fraction.Rational) : Prop where
+  /-- The retained selection is the supplied request. -/
+  selection_eq : selection = request
+  /-- The retained readings are the supplied sample. -/
+  readings_eq : readings = sample
+  /-- The residual cache reads the retained chart-area difference. -/
+  residual_eq : ResidualIdentity outward other residual
+  /-- The cached bound is the exact weighted child-bound sum. -/
+  areaBound_eq : BoundIdentity opposite outward other areaBound
+  /-- The actual cached residual obeys its retained squared-norm bound. -/
+  bounded : normSq residual ≤ areaBound
+  /-- The retained composition bound fits the requested stem-area target. -/
+  budget : areaBound ≤ target
+
+set_option genInjectivity false in
 /-- The actual stem composition retains all three child realizations. Their middle owners are the exact source
 observations from one opposite realization, not arbitrary scalar observations with matching estimates. -/
-structure Realization (request : ValueStemAreaRequest (owner := owner) bank leftFixed rightFixed coefficient branch
-  sheet target)
+structure Realization
+    (request : ValueStemAreaRequest (owner := owner) bank leftFixed rightFixed coefficient branch sheet target)
     (sample : StemSample (owner := owner) domains leftDifferential rightDifferential coefficient)
     (later : request.index ≤ sample.stage) where
-  /-- The retained original stem-area request. -/ selection : ValueStemAreaRequest (owner := owner) bank leftFixed
-    rightFixed coefficient branch sheet target
-  /-- The retained selection is the supplied request. -/ selection_eq : selection = request
-  /-- The retained mixed readings on the original owner and differential pair. -/ readings : StemSample (owner := owner)
-    domains leftDifferential rightDifferential coefficient
-  /-- The retained readings are the supplied sample. -/ readings_eq : readings = sample
-  /-- The actual retained opposite-sheet realization, owning both source observation banks. -/ opposite :
-    OppositeComparison request sample later
-  /-- The outward chart realization consuming the exact left source bank from the opposite realization. -/ outward :
-    OutwardComparison request sample opposite
-  /-- The opposite-sheet chart realization consuming the exact right source bank from the opposite realization. -/ other
-    : OtherComparison request sample opposite
-  /-- The cached signed difference of the two actual chart areas. -/ residual : Data.Gaussian.Basic.Canonical
-  /-- The residual cache reads the retained chart-area difference. -/ residual_eq : ResidualIdentity outward other
-    residual
-  /-- The cached composition bound from the three child realizations. -/ areaBound : Fraction.Rational
-  /-- The cached bound is the exact weighted child-bound sum. -/ areaBound_eq : BoundIdentity opposite outward other
-    areaBound
-  /-- The actual cached residual obeys its retained squared-norm bound. -/ bounded : normSq residual ≤ areaBound
-  /-- The retained composition bound fits the requested stem-area target. -/ budget : areaBound ≤ target
+  /-- The retained original stem-area request. -/
+  selection : ValueStemAreaRequest (owner := owner) bank leftFixed rightFixed coefficient branch sheet target
+  /-- The retained mixed readings on the original owner and differential pair. -/
+  readings : StemSample (owner := owner) domains leftDifferential rightDifferential coefficient
+  /-- The actual retained opposite-sheet realization, owning both source observation banks. -/
+  opposite : OppositeComparison request sample later
+  /-- The outward chart realization consuming the exact left source bank from the opposite realization. -/
+  outward : OutwardComparison request sample opposite
+  /-- The opposite-sheet chart realization consuming the exact right source bank from the opposite realization. -/
+  other : OtherComparison request sample opposite
+  /-- The cached signed difference of the two actual chart areas. -/
+  residual : Data.Gaussian.Basic.Canonical
+  /-- The cached composition bound from the three child realizations. -/
+  areaBound : Fraction.Rational
+  /-- Owner-identity, residual, bound and target-payment laws for this realization. -/
+  laws : RealizationLaws request sample later selection readings opposite outward other residual areaBound
 
 constructive_injectivity Realization
 
@@ -361,13 +382,44 @@ both chart transfers. -/
     refine scaled.trans_eq ?_
     rw [request.partTarget_eq]
     exact AreaComparison.stem_tenth_payment target
-  ⟨request, rfl, sample, rfl, opposite, outward, other, residual, rfl, areaBound, rfl, bounded, budget⟩
+  ⟨request, sample, opposite, outward, other, residual, areaBound,
+    ⟨rfl, rfl, rfl, rfl, bounded, budget⟩⟩
 
 namespace Realization
 
 variable {request : ValueStemAreaRequest (owner := owner) bank leftFixed rightFixed coefficient branch sheet target}
   {sample : StemSample (owner := owner) domains leftDifferential rightDifferential coefficient}
   {later : request.index ≤ sample.stage}
+
+/-- The retained selection is the supplied request. -/
+theorem selection_eq (realization : Realization request sample later) :
+    realization.selection = request :=
+  realization.laws.selection_eq
+
+/-- The retained readings are the supplied sample. -/
+theorem readings_eq (realization : Realization request sample later) :
+    realization.readings = sample :=
+  realization.laws.readings_eq
+
+/-- The residual cache reads the retained chart-area difference. -/
+theorem residual_eq (realization : Realization request sample later) :
+    ResidualIdentity realization.outward realization.other realization.residual :=
+  realization.laws.residual_eq
+
+/-- The cached bound is the exact weighted child-bound sum. -/
+theorem areaBound_eq (realization : Realization request sample later) :
+    BoundIdentity realization.opposite realization.outward realization.other realization.areaBound :=
+  realization.laws.areaBound_eq
+
+/-- The actual cached residual obeys its retained squared-norm bound. -/
+theorem bounded (realization : Realization request sample later) :
+    normSq realization.residual ≤ realization.areaBound :=
+  realization.laws.bounded
+
+/-- The retained composition bound fits the requested stem-area target. -/
+theorem budget (realization : Realization request sample later) :
+    realization.areaBound ≤ target :=
+  realization.laws.budget
 
 /-- The cached mixed residual reads the actual difference of the two retained stem-word areas. -/
 theorem residual_readback (realization : Realization request sample later) :

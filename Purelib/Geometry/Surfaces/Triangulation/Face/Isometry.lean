@@ -3,7 +3,7 @@ module
 public import Purelib.Geometry.Surfaces.Triangulation.Face
 public import Purelib.Geometry.Triangles.Metric.Isometry
 public import Purelib.Geometry.Triangles.Metric.Similarity
-public import Purelib.Polynomial.Dense.Gaussian.Path.Segment.Coordinate
+import Purelib.Polynomial.Dense.Gaussian.Path.Segment.Coordinate
 import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Geometry.Plane.Point.Affine
 import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
@@ -172,52 +172,37 @@ theorem rightVector {original : Face owner index source}
 
 end Isometry
 
+set_option genInjectivity false in
 /-- Exact retained endpoint, edge and independent comparison data for one original mapped face corner.
 
 The original face, corner position, invertible matrix and target parameter
-remain indices. The ordinary dependent tuple keeps both computed endpoint
-values, one actual affine edge and its same independent scan, with genuine
-coordinate and edge provenance; it contains no proposed turn or count.
+remain indices. The nominal record keeps both computed endpoint values, one
+actual affine edge and its same independent scan, with genuine coordinate and
+edge provenance; it contains no proposed turn or count.
 -/
-abbrev MappedSegment (original : Face owner index source) (map : Matrix2.Invertible Rational)
-    (parameter : Rational) (position : Fin 3) : Type :=
-  (first : Canonical) × (last : Canonical) × (edge : PolynomialEdge) ×
-    { _comparison : Comparison edge parameter //
-      edge = Gaussian.Path.Segment.segment coordinatePolynomial first last ∧
-      (⟨first.re, first.im⟩ : Point Rational) = transform map.matrix (original.triangle.edgeVectorAt position) ∧
-      (⟨last.re, last.im⟩ : Point Rational) = transform map.matrix (original.triangle.rightVectorAt position) }
+structure MappedSegment (original : Face owner index source) (map : Matrix2.Invertible Rational)
+    (parameter : Rational) (position : Fin 3) : Type where
+  /-- The same retained first mapped ray. -/
+  first : Canonical
+  /-- The same retained terminal mapped ray. -/
+  last : Canonical
+  /-- The same retained polynomial edge without constructing another segment. -/
+  edge : PolynomialEdge
+  /-- The same independent comparison of the retained edge. -/
+  comparison : Comparison edge parameter
+  /-- The retained polynomial edge is constructed from those same retained endpoint values. -/
+  edge_original : edge = Gaussian.Path.Segment.segment coordinatePolynomial first last
+  /-- The retained first endpoint is the original matrix image of that same original outgoing vector. -/
+  first_original :
+    (⟨first.re, first.im⟩ : Point Rational) = transform map.matrix (original.triangle.edgeVectorAt position)
+  /-- The retained terminal endpoint is the original matrix image of that same original incoming ray. -/
+  last_original :
+    (⟨last.re, last.im⟩ : Point Rational) = transform map.matrix (original.triangle.rightVectorAt position)
 
 namespace MappedSegment
 
 variable {original : Face owner index source} {map : Matrix2.Invertible Rational}
   {parameter : Rational} {position : Fin 3}
-
-/-- Read the same retained first mapped ray. -/
-@[expose] def first (value : MappedSegment original map parameter position) : Canonical := value.1
-
-/-- Read the same retained terminal mapped ray. -/
-@[expose] def last (value : MappedSegment original map parameter position) : Canonical := value.2.1
-
-/-- Read the same retained polynomial edge without constructing another segment. -/
-@[expose] def edge (value : MappedSegment original map parameter position) : PolynomialEdge := value.2.2.1
-
-/-- Read the same independent comparison of the retained edge. -/
-@[expose] def comparison (value : MappedSegment original map parameter position) : Comparison value.edge parameter :=
-  value.2.2.2.val
-
-/-- The retained polynomial edge is constructed from those same retained endpoint values. -/
-theorem edge_original (value : MappedSegment original map parameter position) :
-    value.edge = Gaussian.Path.Segment.segment coordinatePolynomial value.first value.last := value.2.2.2.property.1
-
-/-- The retained first endpoint is the original matrix image of that same original outgoing vector. -/
-theorem first_original (value : MappedSegment original map parameter position) :
-    (⟨value.first.re, value.first.im⟩ : Point Rational) =
-      transform map.matrix (original.triangle.edgeVectorAt position) := value.2.2.2.property.2.1
-
-/-- The retained terminal endpoint is the original matrix image of that same original incoming ray. -/
-theorem last_original (value : MappedSegment original map parameter position) :
-    (⟨value.last.re, value.last.im⟩ : Point Rational) =
-      transform map.matrix (original.triangle.rightVectorAt position) := value.2.2.2.property.2.2
 
 section Samples
 
@@ -318,7 +303,7 @@ def mappedSegment (original : Face owner index source) (position : Fin 3) (map :
     exact ExplicitField.mul_ne_zero map.determinantNonzero
       (original.triangle.edge_orientation position).ne' (actual.symm.trans zero)
   let comparison := Comparison.ofSegmentEdge positive edge first last rfl noncollinear
-  ⟨first, last, edge, ⟨comparison, rfl, rfl, rfl⟩⟩
+  ⟨first, last, edge, comparison, rfl, rfl, rfl⟩
 
 /-- An actual face corner's mapped affine scan retains its signed transported complete turn.
 

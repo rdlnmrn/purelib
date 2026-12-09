@@ -95,8 +95,8 @@ private def retained := Exact.ofNorm request.budget leading parentReading rfl ro
   (by decide +kernel) observed_source pointNorm rfl (by decide +kernel)
 
 /-- The retained point quadrance and source-leading inverse cache have their independent expected values. -/
-private theorem caches : retained.pointNorm = 1/16 ∧ retained.sources.coefficientInverse = 1/2 ∧
-    retained.sources.inverseNorm = 1/4 := by decide +kernel
+private theorem caches : retained.pointNorm = 1/16 ∧ retained.sources.scaling.coefficientInverse = 1/2 ∧
+    retained.sources.scaling.inverseNorm = 1/4 := by decide +kernel
 
 /-- The general exact association reads the same original formal tower root as the original exact observed point. -/
 private theorem exact_reading :

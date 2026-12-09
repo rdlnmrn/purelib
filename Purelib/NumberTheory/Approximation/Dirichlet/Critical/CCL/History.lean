@@ -107,6 +107,28 @@ structure Request where
   /-- The exact number of additional raw bits requested beyond the exposed word. -/ additionalBits : Nat
 
 set_option genInjectivity false in
+/-- Box-refinement, construction-specification and target-owner laws for a joint history extension. -/
+structure ExtensionLaws (previous : History threshold certificate) (request : Request)
+    (windowGrowth : Robust.WindowHistory.Extension previous.robust request.requestedScale request.additionalWindows)
+    (prefixStart : Enclosure) (prefixPath : Geometry.CCL.Prefix.Path prefixStart request.additionalBits)
+    (refinement : Robust.WindowHistory.Refinement windowGrowth.next prefixPath.result.box)
+    (next : History threshold certificate) : Prop where
+  /-- The new robust window box refines the original prefix enclosure. -/
+  windowsRefinePrefix : windowGrowth.next.box.Refines previous.enclosure.box
+  /-- The refinement consumes the exact old word, parser, inverse cache and new window box. -/
+  prefixStartSpec :
+    prefixStart = previous.enclosure.refine windowGrowth.next.box windowGrowth.next.proper windowsRefinePrefix
+  /-- The actual final prefix box refines the same newly placed robust window box. -/
+  pathRefinesWindows : prefixPath.result.box.Refines windowGrowth.next.box
+  /-- The window refinement consumes that same actual final prefix box and containment proof. -/
+  refinementSpec :
+    refinement = windowGrowth.next.refine prefixPath.result.box prefixPath.result.proper pathRefinesWindows
+  /-- The resulting state retains the actual final window-refinement owner. -/
+  nextRobust : next.robust = refinement.next
+  /-- The resulting state retains the actual final prefix enclosure from the finite bit path. -/
+  nextPrefix : next.enclosure = prefixPath.result
+
+set_option genInjectivity false in
 /-- Retain the actual joint construction extending one original state beyond its earlier window and bit reserves.
 
 The new homographic window placement, refined original prefix, finite bit
@@ -115,26 +137,18 @@ owners. The final rational witness uses the same joint box; all original
 windows and the exact exposed word remain prefixes of the returned data.
 -/
 structure Extension (previous : History threshold certificate) (request : Request) where
-  /-- The actual new homographic window segment and its retained numerical caches. -/ windowGrowth :
-    Robust.WindowHistory.Extension previous.robust request.requestedScale request.additionalWindows
-  /-- The new robust window box refines the original prefix enclosure. -/ windowsRefinePrefix :
-    windowGrowth.next.box.Refines previous.enclosure.box
-  /-- The actual earlier prefix refined into the new robust window box. -/ prefixStart : Enclosure
-  /-- The refinement consumes the exact old word, parser, inverse cache and new window box. -/ prefixStartSpec :
-    prefixStart = previous.enclosure.refine windowGrowth.next.box windowGrowth.next.proper windowsRefinePrefix
-  /-- The actual finite geometric continuation for the additional-bit request. -/ prefixPath :
-    Geometry.CCL.Prefix.Path prefixStart request.additionalBits
-  /-- The actual final prefix box refines the same newly placed robust window box. -/ pathRefinesWindows :
-    prefixPath.result.box.Refines windowGrowth.next.box
-  /-- The actual final refinement retains every new and earlier window record and complete certificate. -/ refinement :
-    Robust.WindowHistory.Refinement windowGrowth.next prefixPath.result.box
-  /-- The window refinement consumes that same actual final prefix box and containment proof. -/ refinementSpec :
-    refinement = windowGrowth.next.refine prefixPath.result.box prefixPath.result.proper pathRefinesWindows
-  /-- The complete resulting joint state and its cached rational realization. -/ next : History threshold certificate
-  /-- The resulting state retains the actual final window-refinement owner. -/ nextRobust :
-    next.robust = refinement.next
-  /-- The resulting state retains the actual final prefix enclosure from the finite bit path. -/ nextPrefix :
-    next.enclosure = prefixPath.result
+  /-- The actual new homographic window segment and its retained numerical caches. -/
+  windowGrowth : Robust.WindowHistory.Extension previous.robust request.requestedScale request.additionalWindows
+  /-- The actual earlier prefix refined into the new robust window box. -/
+  prefixStart : Enclosure
+  /-- The actual finite geometric continuation for the additional-bit request. -/
+  prefixPath : Geometry.CCL.Prefix.Path prefixStart request.additionalBits
+  /-- The actual final refinement retains every new and earlier window record and complete certificate. -/
+  refinement : Robust.WindowHistory.Refinement windowGrowth.next prefixPath.result.box
+  /-- The complete resulting joint state and its cached rational realization. -/
+  next : History threshold certificate
+  /-- Box-refinement, construction-specification and target-owner laws for this extension. -/
+  laws : ExtensionLaws previous request windowGrowth prefixStart prefixPath refinement next
 
 /-- Extend the exact retained windows and exposed word by every requested finite increment.
 
@@ -160,18 +174,57 @@ def extend (previous : History threshold certificate) (request : Request) : Exte
       witness := enclosure.realize }
   exact
     { windowGrowth := windowGrowth
-      windowsRefinePrefix := windowsRefinePrefix
       prefixStart := prefixStart
-      prefixStartSpec := rfl
       prefixPath := prefixPath
-      pathRefinesWindows := pathRefinesWindows
       refinement := refinement
-      refinementSpec := rfl
       next := next
-      nextRobust := rfl
-      nextPrefix := rfl }
+      laws :=
+        { windowsRefinePrefix := windowsRefinePrefix
+          prefixStartSpec := rfl
+          pathRefinesWindows := pathRefinesWindows
+          refinementSpec := rfl
+          nextRobust := rfl
+          nextPrefix := rfl } }
 
 namespace Extension
+
+/-- The new robust window box refines the original prefix enclosure. -/
+theorem windowsRefinePrefix {previous : History threshold certificate} {request : Request}
+    (extension : Extension previous request) :
+    extension.windowGrowth.next.box.Refines previous.enclosure.box :=
+  extension.laws.windowsRefinePrefix
+
+/-- The refinement consumes the exact old word, parser, inverse cache and new window box. -/
+theorem prefixStartSpec {previous : History threshold certificate} {request : Request}
+    (extension : Extension previous request) :
+    extension.prefixStart =
+      previous.enclosure.refine extension.windowGrowth.next.box extension.windowGrowth.next.proper
+        extension.windowsRefinePrefix :=
+  extension.laws.prefixStartSpec
+
+/-- The actual final prefix box refines the same newly placed robust window box. -/
+theorem pathRefinesWindows {previous : History threshold certificate} {request : Request}
+    (extension : Extension previous request) :
+    extension.prefixPath.result.box.Refines extension.windowGrowth.next.box :=
+  extension.laws.pathRefinesWindows
+
+/-- The window refinement consumes that same actual final prefix box and containment proof. -/
+theorem refinementSpec {previous : History threshold certificate} {request : Request}
+    (extension : Extension previous request) :
+    extension.refinement =
+      extension.windowGrowth.next.refine extension.prefixPath.result.box extension.prefixPath.result.proper
+        extension.pathRefinesWindows :=
+  extension.laws.refinementSpec
+
+/-- The resulting state retains the actual final window-refinement owner. -/
+theorem nextRobust {previous : History threshold certificate} {request : Request}
+    (extension : Extension previous request) : extension.next.robust = extension.refinement.next :=
+  extension.laws.nextRobust
+
+/-- The resulting state retains the actual final prefix enclosure from the finite bit path. -/
+theorem nextPrefix {previous : History threshold certificate} {request : Request}
+    (extension : Extension previous request) : extension.next.enclosure = extension.prefixPath.result :=
+  extension.laws.nextPrefix
 
 /-- The intermediate prefix refinement retains the exact previously exposed word. -/
 theorem prefixStart_word {previous : History threshold certificate} {request : Request}

@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Implicit.GaussMap.Census
 public import Purelib.Geometry.Surfaces.Implicit.GaussMap.Contraction.Residual
-public import Purelib.Geometry.Space.Box.Partition.Interior
+import Purelib.Geometry.Space.Box.Partition.Interior
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic

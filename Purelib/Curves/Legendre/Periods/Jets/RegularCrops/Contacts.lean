@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Joins
-public import Purelib.RootIsolation.SquareRoot.Grid.Walk.OwnerPath
+import Purelib.RootIsolation.SquareRoot.Grid.Walk.OwnerPath
 public import Purelib.Polynomial.Geometry.Grid.CellContacts.Routes.Winding
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries.Interior
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy

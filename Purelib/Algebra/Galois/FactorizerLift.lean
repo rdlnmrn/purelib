@@ -10,7 +10,7 @@ public import Purelib.Algebra.Galois.SolvableSeries
 public import Purelib.Algebra.Galois.TragerNorm
 public import Purelib.Polynomial.Dense.Basic
 import Purelib.Algebra.FiniteSum.Fin
-import Purelib.Algebra.Galois.Correspondence
+public import Purelib.Algebra.Galois.Correspondence -- shake: keep
 import Purelib.Algebra.Galois.NormalBasis
 import Purelib.Algebra.Galois.RealRadical
 import Purelib.Algebra.NatCast

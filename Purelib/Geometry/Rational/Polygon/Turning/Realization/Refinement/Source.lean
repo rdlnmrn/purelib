@@ -105,16 +105,16 @@ def backward (sources : OriginalSources original) (count : {value : Nat // value
 @[expose] def Index (actual : Original negative original) :=
   CellOccurrence (point := point)
     (starts := OriginalSources.initial original actual.sources)
-    (finishes := OriginalSources.terminal original actual.sources) actual.observation.partitions
+    (finishes := OriginalSources.terminal original actual.sources) actual.observation.chords.partitions
 
 /-- Read the same retained source producer at its original bounded occurrence and actual orientation. -/
 @[expose] def program : {negative : Bool} → (actual : Original negative original) → actual.Index → RefinementProgram
-  | false, actual, index => (actual.observation.programs.get index.1) index.2
+  | false, actual, index => (actual.observation.programRows.programs.get index.1) index.2
   | true, actual, index => (actual.backwards.programs.get index.1) index.2
 
 /-- Read the same completed producer head at the same original bounded occurrence and orientation. -/
 @[expose] def head : {negative : Bool} → (actual : Original negative original) → actual.Index → CoherentNamed
-  | false, actual, index => (actual.observation.heads.get index.1) index.2
+  | false, actual, index => (actual.observation.programRows.heads.get index.1) index.2
   | true, actual, index => (actual.backwards.heads.get index.1) index.2
 
 /-- Every selected saved head belongs to the same selected original program pointer. -/
@@ -126,26 +126,26 @@ theorem head_original (actual : Original negative original) (index : actual.Inde
 
 /-- Read the already retained complete occurrence word, including its actual backward order. -/
 @[expose] def word : {negative : Bool} → (actual : Original negative original) → List actual.Index
-  | false, actual => actual.observation.occurrences
+  | false, actual => actual.observation.summary.occurrences
   | true, actual => actual.backwards.occurrences
 
 /-- Read both already retained complete source observations for the same selected oriented word. -/
 @[expose] def folds : {negative : Bool} → Original negative original → CoherentNamed × GeometricApproximation
-  | false, actual => actual.observation.folds
+  | false, actual => actual.observation.summary.folds
   | true, actual => actual.backwards.folds
 
 /-- The selected saved output is the exact original output fold of its same ordered program occurrences. -/
 theorem folds_output (actual : Original negative original) :
     actual.folds.1 = RefinementProgram.outputSum (actual.word.map actual.program) := by
   cases negative with
-  | false => exact actual.observation.folds_output
+  | false => exact actual.observation.summary.folds_output
   | true => exact actual.backwards.folds_output
 
 /-- The selected saved geometric observation is the original fold of those same ordered program occurrences. -/
 theorem folds_geometric (actual : Original negative original) :
     actual.folds.2 = RefinementProgram.geometricSum (actual.word.map actual.program) := by
   cases negative with
-  | false => exact actual.observation.folds_geometric
+  | false => exact actual.observation.summary.folds_geometric
   | true => exact actual.backwards.folds_geometric
 
 /-- Genuine signed leaf sources derive their complete anchored reading from the same independent original scans.
@@ -183,7 +183,7 @@ def reading (actual : Original negative original) (canonical : Diamond.Source pa
 
 /-- Read the complete signed cut fold of the same retained original comparison bank. -/
 @[expose] def crossings (actual : Original negative original) : Int :=
-  Primitive.wordCrossings actual.observation.comparisons original.positions
+  Primitive.wordCrossings actual.observation.chords.comparisons original.positions
 
 /-- The retained source-table scanner fold belongs to that same original geometric realization. -/
 theorem crossings_original (actual : Original negative original) :

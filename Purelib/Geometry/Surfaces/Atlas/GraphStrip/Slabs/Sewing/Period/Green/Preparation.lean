@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period.Green
-public import Purelib.Geometry.Plane.Metric.Turning.Period.Budget
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation.Cell
+import Purelib.Geometry.Plane.Metric.Turning.Period.Budget
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation.Cell
 import Purelib.Topology.Surface.Triangulation.Euler
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Rat.Linear
@@ -182,7 +182,7 @@ supply a clock threshold depending on the selected period grid.
       (samples : PeriodSamples region metric grid clock clock.depth) (enough : periodFloor ≤ grid.depth),
       samples.toPeriodSources = sources → clockFloor grid enough ≤ clock.depth →
       Fraction.abs (samples.rawAngular + samples.rawCorners -
-        (layout.triangulation.eulerCharacteristic : Rational) * samples.divisor) ≤
+        (layout.triangulation.eulerCharacteristic : Rational) * samples.divisorCache.value) ≤
         Square.pairTarget 4 1 request.targetSq) :
     PaidPeriodReading region metric request := by
   let radius := Square.pairTarget 4 1 request.targetSq

@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Winding
 public import Purelib.Geometry.Rational.Plane.Turn.Path.Differential
-public import Purelib.RationalFunctions.Curve.Turning.Map.Differential
+import Purelib.RationalFunctions.Curve.Turning.Map.Differential
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Radial
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring

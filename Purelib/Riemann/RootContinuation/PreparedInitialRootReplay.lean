@@ -2,7 +2,6 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Riemann.Branches.PreparedSheetContinuation
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionAutomaticModels
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Paths.OwnerTraceReadings
@@ -524,6 +523,26 @@ public theorem split_drop {first last : List (CenteredEdge curve source)}
 
 open Purelib.Riemann.Readings in
 set_option genInjectivity false in
+/-- Dyadic-bank and concatenation equalities for `JoinedInputs`. -/
+structure JoinedInputsLaws (tour : PreparedBoundaryGluing.JoinedBoundaryDoublePath curve)
+    (parents forward right backward left : List (CenteredEdge curve source)) : Prop where
+  /-- The forward block is exactly the original sheet-zero bank parents. -/
+  forward_eq : forward =
+    (CenteredPathChain.ofDyadicBank curve source 0 tour.data.forwardChecked).parents
+  /-- The right block is exactly the original sheet-zero boundary bank parents. -/
+  right_eq : right =
+    (CenteredPathChain.ofDyadicBank curve source 0 tour.data.rightBoundaryChecked).parents
+  /-- The backward block is exactly the original sheet-one bank parents. -/
+  backward_eq : backward =
+    (CenteredPathChain.ofDyadicBank curve source 1 tour.data.backwardChecked).parents
+  /-- The left block is exactly the original sheet-one boundary bank parents. -/
+  left_eq : left =
+    (CenteredPathChain.ofDyadicBank curve source 1 tour.data.leftBoundaryChecked).parents
+  /-- The four blocks concatenate in tour order to the actual parent list. -/
+  combined_eq : forward ++ (right ++ (backward ++ left)) = parents
+
+open Purelib.Riemann.Readings in
+set_option genInjectivity false in
 /-- Four retained parent blocks of a joined boundary tour.
 
 Keeps forward, right, backward and left lists with their original dyadic-bank identities and their exact ordered
@@ -534,18 +553,54 @@ structure JoinedInputs (tour : PreparedBoundaryGluing.JoinedBoundaryDoublePath c
   /-- Retained right-boundary parent block. -/ right : List (CenteredEdge curve source)
   /-- Retained backward parent block. -/ backward : List (CenteredEdge curve source)
   /-- Retained left-boundary parent block. -/ left : List (CenteredEdge curve source)
-  /-- The forward block is exactly the original sheet-zero bank parents. -/ forward_eq : forward =
-    (CenteredPathChain.ofDyadicBank curve source 0 tour.data.forwardChecked).parents
-  /-- The right block is exactly the original sheet-zero boundary bank parents. -/ right_eq : right =
-    (CenteredPathChain.ofDyadicBank curve source 0 tour.data.rightBoundaryChecked).parents
-  /-- The backward block is exactly the original sheet-one bank parents. -/ backward_eq : backward =
-    (CenteredPathChain.ofDyadicBank curve source 1 tour.data.backwardChecked).parents
-  /-- The left block is exactly the original sheet-one boundary bank parents. -/ left_eq : left =
-    (CenteredPathChain.ofDyadicBank curve source 1 tour.data.leftBoundaryChecked).parents
-  /-- The four blocks concatenate in tour order to the actual parent list. -/ combined_eq : forward ++ (right ++
-    (backward ++ left)) = parents
+  /-- The dyadic-bank and concatenation equalities for all four retained blocks. -/
+  laws : JoinedInputsLaws curve source tour parents forward right backward left
 
 constructive_injectivity JoinedInputs
+
+namespace JoinedInputs
+
+open Purelib.Riemann.Readings in
+/-- The forward block is exactly the original sheet-zero bank parents. -/
+theorem forward_eq {curve : HyperellipticCurve genus} {source : Differential genus}
+    {tour : PreparedBoundaryGluing.JoinedBoundaryDoublePath curve}
+    {parents : List (CenteredEdge curve source)} (parts : JoinedInputs curve source tour parents) :
+    parts.forward = (CenteredPathChain.ofDyadicBank curve source 0 tour.data.forwardChecked).parents :=
+  parts.laws.forward_eq
+
+open Purelib.Riemann.Readings in
+/-- The right block is exactly the original sheet-zero boundary bank parents. -/
+theorem right_eq {curve : HyperellipticCurve genus} {source : Differential genus}
+    {tour : PreparedBoundaryGluing.JoinedBoundaryDoublePath curve}
+    {parents : List (CenteredEdge curve source)} (parts : JoinedInputs curve source tour parents) :
+    parts.right = (CenteredPathChain.ofDyadicBank curve source 0 tour.data.rightBoundaryChecked).parents :=
+  parts.laws.right_eq
+
+open Purelib.Riemann.Readings in
+/-- The backward block is exactly the original sheet-one bank parents. -/
+theorem backward_eq {curve : HyperellipticCurve genus} {source : Differential genus}
+    {tour : PreparedBoundaryGluing.JoinedBoundaryDoublePath curve}
+    {parents : List (CenteredEdge curve source)} (parts : JoinedInputs curve source tour parents) :
+    parts.backward = (CenteredPathChain.ofDyadicBank curve source 1 tour.data.backwardChecked).parents :=
+  parts.laws.backward_eq
+
+open Purelib.Riemann.Readings in
+/-- The left block is exactly the original sheet-one boundary bank parents. -/
+theorem left_eq {curve : HyperellipticCurve genus} {source : Differential genus}
+    {tour : PreparedBoundaryGluing.JoinedBoundaryDoublePath curve}
+    {parents : List (CenteredEdge curve source)} (parts : JoinedInputs curve source tour parents) :
+    parts.left = (CenteredPathChain.ofDyadicBank curve source 1 tour.data.leftBoundaryChecked).parents :=
+  parts.laws.left_eq
+
+open Purelib.Riemann.Readings in
+/-- The four blocks concatenate in tour order to the actual parent list. -/
+theorem combined_eq {curve : HyperellipticCurve genus} {source : Differential genus}
+    {tour : PreparedBoundaryGluing.JoinedBoundaryDoublePath curve}
+    {parents : List (CenteredEdge curve source)} (parts : JoinedInputs curve source tour parents) :
+    parts.forward ++ (parts.right ++ (parts.backward ++ parts.left)) = parents :=
+  parts.laws.combined_eq
+
+end JoinedInputs
 
 open Purelib.Riemann.Integration in
 open Purelib.Riemann.Readings in
@@ -579,11 +634,12 @@ def joinedInputs (tour : PreparedBoundaryGluing.JoinedBoundaryDoublePath curve)
     (bank_length curve source 1 tour.data.backwardChecked) afterRightEqual
   have leftEqual := split_drop curve source afterRight backCount
     (bank_length curve source 1 tour.data.backwardChecked) afterRightEqual
-  ⟨forward, right, backward, left, forwardEqual, rightEqual, backwardEqual, leftEqual, by
-    change parents.take firstCount ++ ((parents.drop firstCount).take rightCount ++
-      (((parents.drop firstCount).drop rightCount).take backCount ++
-        ((parents.drop firstCount).drop rightCount).drop backCount)) = parents
-    rw [List.take_append_drop, List.take_append_drop, List.take_append_drop]⟩
+  ⟨forward, right, backward, left,
+    ⟨forwardEqual, rightEqual, backwardEqual, leftEqual, by
+      change parents.take firstCount ++ ((parents.drop firstCount).take rightCount ++
+        (((parents.drop firstCount).drop rightCount).take backCount ++
+          ((parents.drop firstCount).drop rightCount).drop backCount)) = parents
+      rw [List.take_append_drop, List.take_append_drop, List.take_append_drop]⟩⟩
 
 open Purelib.Riemann.Readings in
 open Purelib.Riemann.Topology in

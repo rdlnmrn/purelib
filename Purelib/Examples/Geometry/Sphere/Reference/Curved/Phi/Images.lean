@@ -199,58 +199,58 @@ public theorem rawFloor_lower (quarter : Quadrant) (index : Fin 6) (time : Ratio
 
 /-- The original phi map cache is admitted on its same reference triangle. -/
 public theorem row_admitted (quarter : Quadrant) (row : Row quarter) (point : Point Rational)
-    (inside : Sector.Triangle.Contains quarter point) : row.2.1.Admitted point := by
-  rcases row with ⟨⟨map, original⟩, expressions, pullback, density, frame⟩
+    (inside : Sector.Triangle.Contains quarter point) : row.expressions.Admitted point := by
+  rcases row with ⟨map, original, expressions, pullback, density, _, frame, _⟩
   cases original
   exact Sector.Triangle.toSector_admitted quarter expressions point inside
 
 /-- The existing regional metric bound applies to these same retained row and pointwise Differential operands. -/
 private theorem row_first_lower (quarter : Quadrant) (row : Row quarter) (point : Point Rational)
-    (inside : Sector.Triangle.Contains quarter point) {mapAdmitted : row.2.1.Admitted point}
-    (mapData : RationalMap.Differential row.2.1 point mapAdmitted)
+    (inside : Sector.Triangle.Contains quarter point) {mapAdmitted : row.expressions.Admitted point}
+    (mapData : RationalMap.Differential row.expressions point mapAdmitted)
     {targetAdmitted : Stereographic.metric.Admitted mapData.image}
     (targetData : Field.Differential Stereographic.metric mapData.image targetAdmitted)
-    {sourceAdmitted : row.2.2.1.source.Admitted point}
-    (sourceData : Field.Differential row.2.2.1.source point sourceAdmitted) :
+    {sourceAdmitted : row.pullback.source.Admitted point}
+    (sourceData : Field.Differential row.pullback.source point sourceAdmitted) :
     1 / 4 ≤ sourceData.form.matrix.a := by
-  rcases row with ⟨⟨map, original⟩, expressions, pullback, ⟨density, densityOriginal⟩, frame⟩
+  rcases row with ⟨map, original, expressions, pullback, density, densityOriginal, frame, _⟩
   cases original
   exact (Sector.Triangle.regional_bounds pullback density densityOriginal inside mapData targetData sourceData).1
 
 /-- The same regional data bounds the original source frame's density factor. -/
 private theorem row_density_lower (quarter : Quadrant) (row : Row quarter) (point : Point Rational)
-    (inside : Sector.Triangle.Contains quarter point) {mapAdmitted : row.2.1.Admitted point}
-    (mapData : RationalMap.Differential row.2.1 point mapAdmitted)
+    (inside : Sector.Triangle.Contains quarter point) {mapAdmitted : row.expressions.Admitted point}
+    (mapData : RationalMap.Differential row.expressions point mapAdmitted)
     {targetAdmitted : Stereographic.metric.Admitted mapData.image}
     (targetData : Field.Differential Stereographic.metric mapData.image targetAdmitted)
-    {sourceAdmitted : row.2.2.1.source.Admitted point}
-    (sourceData : Field.Differential row.2.2.1.source point sourceAdmitted) :
+    {sourceAdmitted : row.pullback.source.Admitted point}
+    (sourceData : Field.Differential row.pullback.source point sourceAdmitted) :
     1 / 2 ≤ ((density_on quarter row).parameterMap sourceData inside).factor := by
   rewrite [(density_on quarter row).parameterMap_factor sourceData inside]
-  rcases row with ⟨⟨map, original⟩, expressions, pullback, ⟨density, densityOriginal⟩, frame⟩
+  rcases row with ⟨map, original, expressions, pullback, density, densityOriginal, frame, _⟩
   cases original
   exact (Sector.Triangle.regional_bounds pullback density densityOriginal inside mapData targetData sourceData).2.1
 
 /-- The genuine original phi image lies in the same physical sector disk. -/
 private theorem row_image_inside (quarter : Quadrant) (row : Row quarter) (point : Point Rational)
-    (inside : Sector.Triangle.Contains quarter point) : Sector.Contains quarter (row.1.val.eval point) := by
-  rewrite [row.1.property]
+    (inside : Sector.Triangle.Contains quarter point) : Sector.Contains quarter (row.map.eval point) := by
+  rewrite [row.map_eq]
   exact Sector.Triangle.toSector_contains quarter point inside
 
 /-- The original composed sphere coefficient is at least one on the retained reference triangle. -/
 private theorem row_coefficient_lower (quarter : Quadrant) (row : Row quarter) (point : Point Rational)
-    (inside : Sector.Triangle.Contains quarter point) {mapAdmitted : row.2.1.Admitted point}
-    (mapData : RationalMap.Differential row.2.1 point mapAdmitted)
+    (inside : Sector.Triangle.Contains quarter point) {mapAdmitted : row.expressions.Admitted point}
+    (mapData : RationalMap.Differential row.expressions point mapAdmitted)
     {targetAdmitted : Stereographic.metric.Admitted mapData.image}
     (targetData : Field.Differential Stereographic.metric mapData.image targetAdmitted) :
-    1 ≤ row.2.2.1.composed.xx.eval (Point.environment point) := by
+    1 ≤ row.pullback.composed.xx.eval (Point.environment point) := by
   have physical : Sector.Contains quarter mapData.image :=
     mapData.image_eq.symm ▸ row_image_inside quarter row point inside
   have disk : mapData.image.x * mapData.image.x + mapData.image.y * mapData.image.y ≤ 1 :=
     (Stereographic.radiusSquared_eval mapData.image).symm.trans_le physical.1
   have coefficient := congrArg (fun form : Gram Rational => form.matrix.a)
-    (row.2.2.1.composed_cache mapData targetData)
-  change row.2.2.1.composed.xx.eval (Point.environment point) = targetData.form.matrix.a at coefficient
+    (row.pullback.composed_cache mapData targetData)
+  change row.pullback.composed.xx.eval (Point.environment point) = targetData.form.matrix.a at coefficient
   have target : targetData.form.matrix.a = Stereographic.density.eval (Point.environment mapData.image) :=
     (congrArg (fun form : Gram Rational => form.matrix.a) targetData.form_eq).trans
       (show (Stereographic.metric.formAt mapData.image).matrix.a =
@@ -260,17 +260,17 @@ private theorem row_coefficient_lower (quarter : Quadrant) (row : Row quarter) (
 /-- The actual retained source image has the old ray floor divided by four on the same unit interval. -/
 public theorem source_image_point_lower (quarter : Quadrant) (index : Fin 6)
     (image : Prepared.MatrixImage ((rays quarter).get index).2 ((matrices quarter).1.get index))
-    (second : Prepared image.2.1.curve 0 1) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    (rawFloors quarter).get index / 4 ≤ (image.2.1.curve.point time).normSq := by
+    (second : Prepared image.horizontal.curve 0 1) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
+    (rawFloors quarter).get index / 4 ≤ (image.horizontal.curve.point time).normSq := by
   let row := caches.2.get quarter
   let position := (positionMaps quarter).1.get index
   let point := position.eval (⟨time, 0⟩ : Point Rational)
   have inside := native_inside quarter index time lower upper
-  let mapData := RationalMap.Differential.ofPoint row.2.1 point (row_admitted quarter row point inside)
+  let mapData := RationalMap.Differential.ofPoint row.expressions point (row_admitted quarter row point inside)
   let targetAdmitted := Stereographic.metric_admitted mapData.image
   let targetData := Field.Differential.ofPoint metricPartials mapData.image targetAdmitted
-  let sourceAdmitted := row.2.2.1.source_admitted mapData targetAdmitted
-  let sourceData := Field.Differential.ofPoint (Field.Expressions.ofMetric row.2.2.1.source) point sourceAdmitted
+  let sourceAdmitted := row.pullback.source_admitted mapData targetAdmitted
+  let sourceData := Field.Differential.ofPoint (Field.Expressions.ofMetric row.pullback.source) point sourceAdmitted
   let frame := (density_on quarter row).frame sourceData inside
   have actual := source_image_norm quarter row ((rays quarter).get index).2 position (sourceAction quarter)
     _ (source_matrix quarter index) image second time (ray_defined quarter index time)
@@ -299,7 +299,7 @@ open Purelib.RationalFunctions.Multivariate (RationalFunction)
 private theorem target_image_norm (quarter : Quadrant) (index : Fin 6)
     (image : Prepared.MatrixImage ((rays quarter).get index).2 ((matrices quarter).2.get index))
     (time : Rational) :
-    (image.2.1.curve.point time).normSq =
+    (image.horizontal.curve.point time).normSq =
       (Stereographic.density.eval (Point.environment
         (((positionMaps quarter).2.get index).eval (⟨time, 0⟩ : Point Rational)))) ^ 2 *
           (((rays quarter).get index).1.point time).normSq := by
@@ -341,10 +341,10 @@ private theorem target_image_norm (quarter : Quadrant) (index : Fin 6)
   rewrite [matrixValue] at actual
   have first := congrArg Point.x actual
   have last := congrArg Point.y actual
-  change (image.2.1.curve.point time).re = _ at first
-  change (image.2.1.curve.point time).im = _ at last
-  change (image.2.1.curve.point time).re * (image.2.1.curve.point time).re +
-    (image.2.1.curve.point time).im * (image.2.1.curve.point time).im = _
+  change (image.horizontal.curve.point time).re = _ at first
+  change (image.horizontal.curve.point time).im = _ at last
+  change (image.horizontal.curve.point time).re * (image.horizontal.curve.point time).re +
+    (image.horizontal.curve.point time).im * (image.horizontal.curve.point time).im = _
   rewrite [first, last]
   change _ = value ^ 2 * ((((rays quarter).get index).1.point time).re *
     (((rays quarter).get index).1.point time).re + (((rays quarter).get index).1.point time).im *
@@ -356,7 +356,7 @@ private theorem target_image_norm (quarter : Quadrant) (index : Fin 6)
 private theorem target_image_point_lower (quarter : Quadrant) (index : Fin 6)
     (image : Prepared.MatrixImage ((rays quarter).get index).2 ((matrices quarter).2.get index))
     (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    (rawFloors quarter).get index ≤ (image.2.1.curve.point time).normSq := by
+    (rawFloors quarter).get index ≤ (image.horizontal.curve.point time).normSq := by
   let point := ((positionMaps quarter).2.get index).eval (⟨time, 0⟩ : Point Rational)
   have sector : Sector.Contains quarter point := by
     change Sector.Contains quarter (((positionMaps quarter).2.get index).eval (⟨time, 0⟩ : Point Rational))
@@ -396,7 +396,7 @@ public theorem floor_positive (quarter : Quadrant) (index : Fin 6) : 0 < (floors
 public abbrev Image (quarter : Quadrant) (index : Fin 6) (target : Bool) :=
   (image : Prepared.MatrixImage ((rays quarter).get index).2
     ((if target then (matrices quarter).2 else (matrices quarter).1).get index)) ×
-    Prepared image.2.1.curve 0 1
+    Prepared image.horizontal.curve 0 1
 
 /-- Every actual image preparation has its original proper unit endpoints. -/
 public theorem image_proper {curve : RationalCurve} (prepared : Prepared curve 0 1) :
@@ -419,11 +419,11 @@ private theorem source_coordinate_value (quarter : Quadrant) (index : Fin 6)
     (actual : Image quarter index false) (imaginary : Bool) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
     (coordinate actual.2.edge imaginary).eval time =
-      (actual.1.2.1.curve.denominatorAt time).normSq *
+      (actual.1.horizontal.curve.denominatorAt time).normSq *
         (if imaginary then (actual.2.position 1 time).im else (actual.2.position 1 time).re) := by
   have denominator := source_image_denominator quarter index actual.1 time lower upper
   have positive : (0 : Rational) < (1 / 16 : Rational) ^ 2 * (1 / 16) ^ 2 := by decide
-  have defined : actual.1.2.1.curve.denominatorAt time ≠ 0 := by
+  have defined : actual.1.horizontal.curve.denominatorAt time ≠ 0 := by
     intro zero
     rewrite [zero, Canonical.normSq_zero] at denominator
     exact positive.2 denominator
@@ -475,18 +475,18 @@ private def source_coordinate_upper (quarter : Quadrant) (index : Fin 6)
 private theorem source_native_position {curve : RationalCurve} (quarter : Quadrant) (row : Row quarter)
     (ray : Prepared curve 0 1) (position : RationalMap)
     (action : { value : Matrix (RationalFunction 2) //
-      value = Sector.Triangle.compactFrameAction row.2.2.1 })
+      value = Sector.Triangle.compactFrameAction row.pullback })
     (along : Matrix (RationalFunction 2))
     (original : along = Matrix.map
       (fun coefficient => coefficient.compose (Point.environment position)) action.val)
-    (image : Prepared.MatrixImage ray along) (second : Prepared image.2.1.curve 0 1)
+    (image : Prepared.MatrixImage ray along) (second : Prepared image.horizontal.curve 0 1)
     (time : Rational) (rayDefined : curve.denominatorAt time ≠ 0)
     (positionDefined : position.Defined (⟨time, 0⟩ : Point Rational))
     (inside : Sector.Triangle.Contains quarter (position.eval (⟨time, 0⟩ : Point Rational)))
-    {mapAdmitted : row.2.1.Admitted (position.eval (⟨time, 0⟩ : Point Rational))}
-    (mapData : RationalMap.Differential row.2.1 (position.eval (⟨time, 0⟩ : Point Rational)) mapAdmitted)
-    {sourceAdmitted : row.2.2.1.source.Admitted (position.eval (⟨time, 0⟩ : Point Rational))}
-    (sourceData : Field.Differential row.2.2.1.source (position.eval (⟨time, 0⟩ : Point Rational)) sourceAdmitted)
+    {mapAdmitted : row.expressions.Admitted (position.eval (⟨time, 0⟩ : Point Rational))}
+    (mapData : RationalMap.Differential row.expressions (position.eval (⟨time, 0⟩ : Point Rational)) mapAdmitted)
+    {sourceAdmitted : row.pullback.source.Admitted (position.eval (⟨time, 0⟩ : Point Rational))}
+    (sourceData : Field.Differential row.pullback.source (position.eval (⟨time, 0⟩ : Point Rational)) sourceAdmitted)
     (frame : Gram.Frame sourceData.form ((density_on quarter row).parameterMap sourceData inside)
       (⟨1, 0⟩ : Point Rational)) (vector : Point Rational)
     (pushed : ray.chartPoint time = transform mapData.jacobian vector) :
@@ -505,30 +505,30 @@ private theorem source_native_position {curve : RationalCurve} (quarter : Quadra
 private theorem source_column_position {curve : RationalCurve} (quarter : Quadrant) (row : Row quarter)
     (ray : Prepared curve 0 1) (position : RationalMap)
     (action : { value : Matrix (RationalFunction 2) //
-      value = Sector.Triangle.compactFrameAction row.2.2.1 })
+      value = Sector.Triangle.compactFrameAction row.pullback })
     (along : Matrix (RationalFunction 2))
     (original : along = Matrix.map
       (fun coefficient => coefficient.compose (Point.environment position)) action.val)
-    (image : Prepared.MatrixImage ray along) (second : Prepared image.2.1.curve 0 1)
+    (image : Prepared.MatrixImage ray along) (second : Prepared image.horizontal.curve 0 1)
     (time : Rational) (rayDefined : curve.denominatorAt time ≠ 0)
     (positionDefined : position.Defined (⟨time, 0⟩ : Point Rational))
     (inside : Sector.Triangle.Contains quarter (position.eval (⟨time, 0⟩ : Point Rational)))
-    {mapAdmitted : row.2.1.Admitted (position.eval (⟨time, 0⟩ : Point Rational))}
-    (mapData : RationalMap.Differential row.2.1 (position.eval (⟨time, 0⟩ : Point Rational)) mapAdmitted)
+    {mapAdmitted : row.expressions.Admitted (position.eval (⟨time, 0⟩ : Point Rational))}
+    (mapData : RationalMap.Differential row.expressions (position.eval (⟨time, 0⟩ : Point Rational)) mapAdmitted)
     {targetAdmitted : Stereographic.metric.Admitted mapData.image}
     (targetData : Field.Differential Stereographic.metric mapData.image targetAdmitted)
-    {sourceAdmitted : row.2.2.1.source.Admitted (position.eval (⟨time, 0⟩ : Point Rational))}
-    (sourceData : Field.Differential row.2.2.1.source (position.eval (⟨time, 0⟩ : Point Rational)) sourceAdmitted)
+    {sourceAdmitted : row.pullback.source.Admitted (position.eval (⟨time, 0⟩ : Point Rational))}
+    (sourceData : Field.Differential row.pullback.source (position.eval (⟨time, 0⟩ : Point Rational)) sourceAdmitted)
     (frame : Gram.Frame sourceData.form ((density_on quarter row).parameterMap sourceData inside)
       (⟨1, 0⟩ : Point Rational)) :
-    let coefficient := row.2.2.1.composed.xx.eval (Point.environment (position.eval (⟨time, 0⟩ : Point Rational)))
+    let coefficient := row.pullback.composed.xx.eval (Point.environment (position.eval (⟨time, 0⟩ : Point Rational)))
     let matrix : Matrix Rational := Matrix.scalarScale coefficient
       ⟨mapData.jacobian.a, mapData.jacobian.c, -mapData.jacobian.c, mapData.jacobian.a⟩
     let result := transform matrix (ray.chartPoint time)
     second.position 1 time = (⟨result.x, result.y⟩ : Pair Rational 1) := by
   have reading := (source_image_position quarter row ray position action along original image second time
     rayDefined positionDefined inside mapData sourceData frame).2
-  rcases row with ⟨⟨map, mapOriginal⟩, expressions, pullback, ⟨density, densityOriginal⟩, coframe⟩
+  rcases row with ⟨map, mapOriginal, expressions, pullback, density, densityOriginal, coframe, _⟩
   cases mapOriginal
   have actionFrame := Sector.Triangle.compactFrameAction_frame pullback density densityOriginal
     inside mapData targetData sourceData frame
@@ -606,7 +606,7 @@ private theorem second_exterior_ray (quarter : Quadrant) (time : Rational) :
 private theorem first_exterior_position (quarter : Quadrant) (actual : Image quarter 1 false)
     (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
     let point := ((positionMaps quarter).1.get 1).eval (⟨time, 0⟩ : Point Rational)
-    let coefficient := (caches.2.get quarter).2.2.1.composed.xx.eval (Point.environment point)
+    let coefficient := (caches.2.get quarter).pullback.composed.xx.eval (Point.environment point)
     let column : Matrix Rational := if quarter.val = 0 ∨ quarter.val = 2 then ⟨1, 0, 0, 1⟩ else ⟨2, -1, 1, 2⟩
     let vector := transform column (Quadrant.rotate quarter ⟨1 - time, 2 * time⟩)
     1 ≤ coefficient ∧ (actual.2.position 1 time).re = coefficient * vector.x ∧
@@ -615,11 +615,11 @@ private theorem first_exterior_position (quarter : Quadrant) (actual : Image qua
   let position := (positionMaps quarter).1.get 1
   let point := position.eval (⟨time, 0⟩ : Point Rational)
   have inside := native_inside quarter 1 time lower upper
-  let mapData := RationalMap.Differential.ofPoint row.2.1 point (row_admitted quarter row point inside)
+  let mapData := RationalMap.Differential.ofPoint row.expressions point (row_admitted quarter row point inside)
   let targetAdmitted := Stereographic.metric_admitted mapData.image
   let targetData := Field.Differential.ofPoint metricPartials mapData.image targetAdmitted
-  let sourceAdmitted := row.2.2.1.source_admitted mapData targetAdmitted
-  let sourceData := Field.Differential.ofPoint (Field.Expressions.ofMetric row.2.2.1.source) point sourceAdmitted
+  let sourceAdmitted := row.pullback.source_admitted mapData targetAdmitted
+  let sourceData := Field.Differential.ofPoint (Field.Expressions.ofMetric row.pullback.source) point sourceAdmitted
   let frame := (density_on quarter row).frame sourceData inside
   have reading := source_column_position quarter row ((rays quarter).get 1).2 position
     (sourceAction quarter) _ (source_matrix quarter 1) actual.1 actual.2 time
@@ -628,7 +628,7 @@ private theorem first_exterior_position (quarter : Quadrant) (actual : Image qua
   change point = Quadrant.axis quarter at base
   have jacobian : mapData.jacobian =
       (if quarter.val = 0 ∨ quarter.val = 2 then (⟨1, 1, 0, 2⟩ : Matrix Rational) else ⟨2, 0, -1, 1⟩) := by
-    rcases row with ⟨⟨map, original⟩, expressions, pullback, density, frame⟩
+    rcases row with ⟨map, original, expressions, pullback, density, _, frame, _⟩
     cases original
     rewrite [mapData.jacobian_eq, base]
     exact (Sector.Triangle.toSector_vertex_jacobians quarter expressions).2.1
@@ -647,7 +647,7 @@ private theorem first_exterior_position (quarter : Quadrant) (actual : Image qua
 private theorem second_exterior_position (quarter : Quadrant) (actual : Image quarter 3 false)
     (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
     let point := ((positionMaps quarter).1.get 3).eval (⟨time, 0⟩ : Point Rational)
-    let coefficient := (caches.2.get quarter).2.2.1.composed.xx.eval (Point.environment point)
+    let coefficient := (caches.2.get quarter).pullback.composed.xx.eval (Point.environment point)
     let column : Matrix Rational := if quarter.val = 0 ∨ quarter.val = 2 then ⟨1, 1, -1, 1⟩ else ⟨1, 0, 0, 1⟩
     let vector := transform column (Quadrant.rotate quarter ⟨time - 1, -time⟩)
     1 ≤ coefficient ∧ (actual.2.position 1 time).re = coefficient * vector.x ∧
@@ -656,11 +656,11 @@ private theorem second_exterior_position (quarter : Quadrant) (actual : Image qu
   let position := (positionMaps quarter).1.get 3
   let point := position.eval (⟨time, 0⟩ : Point Rational)
   have inside := native_inside quarter 3 time lower upper
-  let mapData := RationalMap.Differential.ofPoint row.2.1 point (row_admitted quarter row point inside)
+  let mapData := RationalMap.Differential.ofPoint row.expressions point (row_admitted quarter row point inside)
   let targetAdmitted := Stereographic.metric_admitted mapData.image
   let targetData := Field.Differential.ofPoint metricPartials mapData.image targetAdmitted
-  let sourceAdmitted := row.2.2.1.source_admitted mapData targetAdmitted
-  let sourceData := Field.Differential.ofPoint (Field.Expressions.ofMetric row.2.2.1.source) point sourceAdmitted
+  let sourceAdmitted := row.pullback.source_admitted mapData targetAdmitted
+  let sourceData := Field.Differential.ofPoint (Field.Expressions.ofMetric row.pullback.source) point sourceAdmitted
   let frame := (density_on quarter row).frame sourceData inside
   have reading := source_column_position quarter row ((rays quarter).get 3).2 position
     (sourceAction quarter) _ (source_matrix quarter 3) actual.1 actual.2 time
@@ -669,7 +669,7 @@ private theorem second_exterior_position (quarter : Quadrant) (actual : Image qu
   change point = Quadrant.axis (Quadrant.next quarter) at base
   have jacobian : mapData.jacobian =
       (if quarter.val = 0 ∨ quarter.val = 2 then (⟨1, 0, 1, 1⟩ : Matrix Rational) else ⟨1, -1, 0, 1⟩) := by
-    rcases row with ⟨⟨map, original⟩, expressions, pullback, density, frame⟩
+    rcases row with ⟨map, original, expressions, pullback, density, _, frame, _⟩
     cases original
     rewrite [mapData.jacobian_eq, base]
     exact (Sector.Triangle.toSector_vertex_jacobians quarter expressions).2.2
@@ -730,7 +730,7 @@ private theorem first_exterior_bounds (quarter : Quadrant) (actual : Image quart
       (quarter = 2 → (actual.2.position 1 time).im ≤ -(1 / 2)) ∧
       (quarter = 3 → 1 / 2 ≤ (actual.2.position 1 time).re)) := by
   let point := ((positionMaps quarter).1.get 1).eval (⟨time, 0⟩ : Point Rational)
-  let coefficient := (caches.2.get quarter).2.2.1.composed.xx.eval (Point.environment point)
+  let coefficient := (caches.2.get quarter).pullback.composed.xx.eval (Point.environment point)
   have reading := first_exterior_position quarter actual time lower upper
   change 1 ≤ coefficient ∧ _ at reading
   constructor
@@ -789,7 +789,7 @@ private theorem second_exterior_bounds (quarter : Quadrant) (actual : Image quar
       (quarter = 2 → 1 / 2 ≤ (actual.2.position 1 time).re) ∧
       (quarter = 3 → (actual.2.position 1 time).re ≤ -(1 / 2))) := by
   let point := ((positionMaps quarter).1.get 3).eval (⟨time, 0⟩ : Point Rational)
-  let coefficient := (caches.2.get quarter).2.2.1.composed.xx.eval (Point.environment point)
+  let coefficient := (caches.2.get quarter).pullback.composed.xx.eval (Point.environment point)
   have reading := second_exterior_position quarter actual time lower upper
   change 1 ≤ coefficient ∧ _ at reading
   constructor
@@ -838,7 +838,7 @@ private theorem second_exterior_bounds (quarter : Quadrant) (actual : Image quar
 private theorem origin_exterior_position (quarter : Quadrant) (actual : Image quarter 5 false)
     (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
     let point := ((positionMaps quarter).1.get 5).eval (⟨time, 0⟩ : Point Rational)
-    let coefficient := (caches.2.get quarter).2.2.1.composed.xx.eval (Point.environment point)
+    let coefficient := (caches.2.get quarter).pullback.composed.xx.eval (Point.environment point)
     let vector := Quadrant.rotate quarter ⟨time, time - 1⟩
     1 ≤ coefficient ∧ (actual.2.position 1 time).re = coefficient * vector.x ∧
       (actual.2.position 1 time).im = coefficient * vector.y := by
@@ -846,11 +846,11 @@ private theorem origin_exterior_position (quarter : Quadrant) (actual : Image qu
   let position := (positionMaps quarter).1.get 5
   let point := position.eval (⟨time, 0⟩ : Point Rational)
   have inside := native_inside quarter 5 time lower upper
-  let mapData := RationalMap.Differential.ofPoint row.2.1 point (row_admitted quarter row point inside)
+  let mapData := RationalMap.Differential.ofPoint row.expressions point (row_admitted quarter row point inside)
   let targetAdmitted := Stereographic.metric_admitted mapData.image
   let targetData := Field.Differential.ofPoint metricPartials mapData.image targetAdmitted
-  let sourceAdmitted := row.2.2.1.source_admitted mapData targetAdmitted
-  let sourceData := Field.Differential.ofPoint (Field.Expressions.ofMetric row.2.2.1.source) point sourceAdmitted
+  let sourceAdmitted := row.pullback.source_admitted mapData targetAdmitted
+  let sourceData := Field.Differential.ofPoint (Field.Expressions.ofMetric row.pullback.source) point sourceAdmitted
   let frame := (density_on quarter row).frame sourceData inside
   have reading := source_column_position quarter row ((rays quarter).get 5).2 position
     (sourceAction quarter) _ (source_matrix quarter 5) actual.1 actual.2 time
@@ -858,7 +858,7 @@ private theorem origin_exterior_position (quarter : Quadrant) (actual : Image qu
   have base := (position_maps quarter 5 time).2.2.1
   change point = (⟨0, 0⟩ : Point Rational) at base
   have jacobian : mapData.jacobian = Matrix.identity := by
-    rcases row with ⟨⟨map, original⟩, expressions, pullback, density, frame⟩
+    rcases row with ⟨map, original, expressions, pullback, density, _, frame, _⟩
     cases original
     rewrite [mapData.jacobian_eq, base]
     exact (Sector.Triangle.toSector_vertex_jacobians quarter expressions).1
@@ -885,7 +885,7 @@ private theorem origin_exterior_bounds (quarter : Quadrant) (actual : Image quar
       (quarter = 0 → 1 / 2 ≤ x) ∧ (quarter = 1 → 1 / 2 ≤ y) ∧
       (quarter = 2 → x ≤ -(1 / 2)) ∧ (quarter = 3 → y ≤ -(1 / 2))) := by
   let point := ((positionMaps quarter).1.get 5).eval (⟨time, 0⟩ : Point Rational)
-  let coefficient := (caches.2.get quarter).2.2.1.composed.xx.eval (Point.environment point)
+  let coefficient := (caches.2.get quarter).pullback.composed.xx.eval (Point.environment point)
   have reading := origin_exterior_position quarter actual time lower upper
   change 1 ≤ coefficient ∧ _ at reading
   have nonnegative : (0 : Rational) ≤ coefficient := (by decide : (0 : Rational) ≤ 1).trans reading.1
@@ -1186,12 +1186,12 @@ private def second_exterior_cover (quarter : Quadrant) (actual : Image quarter 3
 
 /-- The original outgoing ray is the chart pushforward of its retained native radial direction. -/
 private theorem outgoing_ray_pushforward (quarter : Quadrant) (row : Row quarter) (time : Rational)
-    {admitted : row.2.1.Admitted (((positionMaps quarter).1.get 0).eval (⟨time, 0⟩ : Point Rational))}
-    (data : RationalMap.Differential row.2.1
+    {admitted : row.expressions.Admitted (((positionMaps quarter).1.get 0).eval (⟨time, 0⟩ : Point Rational))}
+    (data : RationalMap.Differential row.expressions
       (((positionMaps quarter).1.get 0).eval (⟨time, 0⟩ : Point Rational)) admitted) :
     ((rays quarter).get 0).2.chartPoint time =
       transform data.jacobian (Quadrant.rotate quarter ⟨1, 0⟩) := by
-  rcases row with ⟨⟨map, original⟩, expressions, pullback, density, frame⟩
+  rcases row with ⟨map, original, expressions, pullback, density, _, frame, _⟩
   cases original
   have base := (position_maps quarter 0 time).2.2.1
   change ((positionMaps quarter).1.get 0).eval (⟨time, 0⟩ : Point Rational) =
@@ -1214,11 +1214,11 @@ private theorem outgoing_position_bounds (quarter : Quadrant) (actual : Image qu
   let position := (positionMaps quarter).1.get 0
   let point := position.eval (⟨time, 0⟩ : Point Rational)
   have inside := native_inside quarter 0 time lower upper
-  let mapData := RationalMap.Differential.ofPoint row.2.1 point (row_admitted quarter row point inside)
+  let mapData := RationalMap.Differential.ofPoint row.expressions point (row_admitted quarter row point inside)
   let targetAdmitted := Stereographic.metric_admitted mapData.image
   let targetData := Field.Differential.ofPoint metricPartials mapData.image targetAdmitted
-  let sourceAdmitted := row.2.2.1.source_admitted mapData targetAdmitted
-  let sourceData := Field.Differential.ofPoint (Field.Expressions.ofMetric row.2.2.1.source) point sourceAdmitted
+  let sourceAdmitted := row.pullback.source_admitted mapData targetAdmitted
+  let sourceData := Field.Differential.ofPoint (Field.Expressions.ofMetric row.pullback.source) point sourceAdmitted
   let frame := (density_on quarter row).frame sourceData inside
   have reading := source_native_position quarter row ((rays quarter).get 0).2 position
     (sourceAction quarter) _ (source_matrix quarter 0) actual.1 actual.2 time
@@ -1296,12 +1296,12 @@ private def outgoing_source_cover (quarter : Quadrant) (actual : Image quarter 0
 
 /-- The original returning ray is the chart pushforward of its retained native radial direction. -/
 private theorem returning_ray_pushforward (quarter : Quadrant) (row : Row quarter) (time : Rational)
-    {admitted : row.2.1.Admitted (((positionMaps quarter).1.get 4).eval (⟨time, 0⟩ : Point Rational))}
-    (data : RationalMap.Differential row.2.1
+    {admitted : row.expressions.Admitted (((positionMaps quarter).1.get 4).eval (⟨time, 0⟩ : Point Rational))}
+    (data : RationalMap.Differential row.expressions
       (((positionMaps quarter).1.get 4).eval (⟨time, 0⟩ : Point Rational)) admitted) :
     ((rays quarter).get 4).2.chartPoint time =
       transform data.jacobian (Quadrant.rotate quarter ⟨0, -1⟩) := by
-  rcases row with ⟨⟨map, original⟩, expressions, pullback, density, frame⟩
+  rcases row with ⟨map, original, expressions, pullback, density, _, frame, _⟩
   cases original
   have base := (position_maps quarter 4 time).2.2.1
   change ((positionMaps quarter).1.get 4).eval (⟨time, 0⟩ : Point Rational) =
@@ -1336,11 +1336,11 @@ private theorem returning_position_bounds (quarter : Quadrant) (actual : Image q
   let position := (positionMaps quarter).1.get 4
   let point := position.eval (⟨time, 0⟩ : Point Rational)
   have inside := native_inside quarter 4 time lower upper
-  let mapData := RationalMap.Differential.ofPoint row.2.1 point (row_admitted quarter row point inside)
+  let mapData := RationalMap.Differential.ofPoint row.expressions point (row_admitted quarter row point inside)
   let targetAdmitted := Stereographic.metric_admitted mapData.image
   let targetData := Field.Differential.ofPoint metricPartials mapData.image targetAdmitted
-  let sourceAdmitted := row.2.2.1.source_admitted mapData targetAdmitted
-  let sourceData := Field.Differential.ofPoint (Field.Expressions.ofMetric row.2.2.1.source) point sourceAdmitted
+  let sourceAdmitted := row.pullback.source_admitted mapData targetAdmitted
+  let sourceData := Field.Differential.ofPoint (Field.Expressions.ofMetric row.pullback.source) point sourceAdmitted
   let frame := (density_on quarter row).frame sourceData inside
   have reading := source_native_position quarter row ((rays quarter).get 4).2 position
     (sourceAction quarter) _ (source_matrix quarter 4) actual.1 actual.2 time
@@ -1418,12 +1418,12 @@ private def returning_source_cover (quarter : Quadrant) (actual : Image quarter 
 
 /-- The original arc ray is the chart pushforward of the retained native chord direction. -/
 private theorem arc_ray_pushforward (quarter : Quadrant) (row : Row quarter) (time : Rational)
-    {admitted : row.2.1.Admitted (((positionMaps quarter).1.get 2).eval (⟨time, 0⟩ : Point Rational))}
-    (data : RationalMap.Differential row.2.1
+    {admitted : row.expressions.Admitted (((positionMaps quarter).1.get 2).eval (⟨time, 0⟩ : Point Rational))}
+    (data : RationalMap.Differential row.expressions
       (((positionMaps quarter).1.get 2).eval (⟨time, 0⟩ : Point Rational)) admitted) :
     ((rays quarter).get 2).2.chartPoint time =
       transform data.jacobian (Quadrant.rotate quarter ⟨-1, 1⟩) := by
-  rcases row with ⟨⟨map, original⟩, expressions, pullback, density, frame⟩
+  rcases row with ⟨map, original, expressions, pullback, density, _, frame, _⟩
   cases original
   have base := (position_maps quarter 2 time).2.2.1
   change ((positionMaps quarter).1.get 2).eval (⟨time, 0⟩ : Point Rational) =
@@ -1446,11 +1446,11 @@ private theorem arc_position_bounds (quarter : Quadrant) (actual : Image quarter
   let position := (positionMaps quarter).1.get 2
   let point := position.eval (⟨time, 0⟩ : Point Rational)
   have inside := native_inside quarter 2 time lower upper
-  let mapData := RationalMap.Differential.ofPoint row.2.1 point (row_admitted quarter row point inside)
+  let mapData := RationalMap.Differential.ofPoint row.expressions point (row_admitted quarter row point inside)
   let targetAdmitted := Stereographic.metric_admitted mapData.image
   let targetData := Field.Differential.ofPoint metricPartials mapData.image targetAdmitted
-  let sourceAdmitted := row.2.2.1.source_admitted mapData targetAdmitted
-  let sourceData := Field.Differential.ofPoint (Field.Expressions.ofMetric row.2.2.1.source) point sourceAdmitted
+  let sourceAdmitted := row.pullback.source_admitted mapData targetAdmitted
+  let sourceData := Field.Differential.ofPoint (Field.Expressions.ofMetric row.pullback.source) point sourceAdmitted
   let frame := (density_on quarter row).frame sourceData inside
   have reading := source_native_position quarter row ((rays quarter).get 2).2 position
     (sourceAction quarter) _ (source_matrix quarter 2) actual.1 actual.2 time
@@ -1533,19 +1533,19 @@ private def arc_source_cover (quarter : Quadrant) (actual : Image quarter 2 fals
     (Arithmetic.exact_rational_sq_pos (by decide : (1 / 16 : Rational) ≠ 0))
   let pointPositive : (0 : Rational) < point := Fraction.Order.Field.div_pos_direct
     (floor_positive quarter index) (by decide)
-  let defined : ∀ time, (imageInterval actual.2).Contains time → actual.1.2.1.curve.denominatorAt time ≠ 0 := by
+  let defined : ∀ time, (imageInterval actual.2).Contains time → actual.1.horizontal.curve.denominatorAt time ≠ 0 := by
     intro time inside zero
     have unit := imageInterval_unit actual.2 time inside
     have bound := source_image_denominator quarter index actual.1 time unit.1 unit.2
     rewrite [zero, Canonical.normSq_zero] at bound
     exact denominatorPositive.2 bound
   let denominatorBound : ∀ time, (imageInterval actual.2).Contains time →
-      denominator ≤ (actual.1.2.1.curve.denominatorAt time).normSq := by
+      denominator ≤ (actual.1.horizontal.curve.denominatorAt time).normSq := by
     intro time inside
     have unit := imageInterval_unit actual.2 time inside
     exact source_image_denominator quarter index actual.1 time unit.1 unit.2
   let pointBound : ∀ time, (imageInterval actual.2).Contains time →
-      point ≤ (actual.1.2.1.curve.point time).normSq := by
+      point ≤ (actual.1.horizontal.curve.point time).normSq := by
     intro time inside
     have unit := imageInterval_unit actual.2 time inside
     exact (congrArg (fun value : Rational => value / 4) (floor_original quarter index)).trans_le
@@ -1557,17 +1557,17 @@ private def arc_source_cover (quarter : Quadrant) (actual : Image quarter 2 fals
 private def targetClearance (quarter : Quadrant) (index : Fin 6) (actual : Image quarter index true) :
     Certificate actual.2.edge.realPart actual.2.edge.imagPart (imageInterval actual.2) :=
   let point : Rational := (floors.get quarter).get index
-  let defined : ∀ time, (imageInterval actual.2).Contains time → actual.1.2.1.curve.denominatorAt time ≠ 0 := by
+  let defined : ∀ time, (imageInterval actual.2).Contains time → actual.1.horizontal.curve.denominatorAt time ≠ 0 := by
     intro time _inside zero
     have bound := target_image_denominator quarter index actual.1 time
     rewrite [zero, Canonical.normSq_zero] at bound
     exact (by decide : ¬ (1 : Rational) ≤ 0) bound
   let denominatorBound : ∀ time, (imageInterval actual.2).Contains time →
-      1 ≤ (actual.1.2.1.curve.denominatorAt time).normSq := by
+      1 ≤ (actual.1.horizontal.curve.denominatorAt time).normSq := by
     intro time _inside
     exact target_image_denominator quarter index actual.1 time
   let pointBound : ∀ time, (imageInterval actual.2).Contains time →
-      point ≤ (actual.1.2.1.curve.point time).normSq := by
+      point ≤ (actual.1.horizontal.curve.point time).normSq := by
     intro time inside
     have unit := imageInterval_unit actual.2 time inside
     exact (floor_original quarter index).trans_le
@@ -1677,13 +1677,13 @@ open Purelib.RationalFunctions.Multivariate.RationalFunction.Composition (Source
 /-- The actual first-column norm has a uniform floor from the same regional metric and target coefficient bounds. -/
 public theorem column_norm_lower (quarter : Quadrant) (row : Row quarter) (point : Point Rational)
     (inside : Sector.Triangle.Contains quarter point) :
-    1 / 16 ≤ (((row.2.1.first.get 0).get 0).eval (Point.environment point)) ^ 2 +
-      (((row.2.1.first.get 0).get 1).eval (Point.environment point)) ^ 2 := by
-  let mapData := RationalMap.Differential.ofPoint row.2.1 point (row_admitted quarter row point inside)
+    1 / 16 ≤ (((row.expressions.first.get 0).get 0).eval (Point.environment point)) ^ 2 +
+      (((row.expressions.first.get 0).get 1).eval (Point.environment point)) ^ 2 := by
+  let mapData := RationalMap.Differential.ofPoint row.expressions point (row_admitted quarter row point inside)
   let targetAdmitted := Stereographic.metric_admitted mapData.image
   let targetData := Field.Differential.ofPoint metricPartials mapData.image targetAdmitted
-  let sourceAdmitted := row.2.2.1.source_admitted mapData targetAdmitted
-  let sourceData := Field.Differential.ofPoint (Field.Expressions.ofMetric row.2.2.1.source) point sourceAdmitted
+  let sourceAdmitted := row.pullback.source_admitted mapData targetAdmitted
+  let sourceData := Field.Differential.ofPoint (Field.Expressions.ofMetric row.pullback.source) point sourceAdmitted
   have firstLower := row_first_lower quarter row point inside mapData targetData sourceData
   have physical : Sector.Contains quarter mapData.image :=
     mapData.image_eq.symm ▸ row_image_inside quarter row point inside
@@ -1693,7 +1693,7 @@ public theorem column_norm_lower (quarter : Quadrant) (row : Row quarter) (point
   have target := targetData.form_eq.trans (Field.Conformal.formAt Stereographic.density mapData.image)
   have metric : sourceData.form.matrix.a = Stereographic.density.eval (Point.environment mapData.image) *
       (mapData.jacobian.a ^ 2 + mapData.jacobian.c ^ 2) := by
-    rewrite [row.2.2.1.source_cache mapData targetData sourceData, target]
+    rewrite [row.pullback.source_cache mapData targetData sourceData, target]
     dsimp only [Gram.pullback, Gram.ofCoefficients, Gram.ofMatrix, Matrix.mul, Matrix.transpose]
     ring1
   have normNonnegative : 0 ≤ mapData.jacobian.a ^ 2 + mapData.jacobian.c ^ 2 :=
@@ -1706,13 +1706,13 @@ public theorem column_norm_lower (quarter : Quadrant) (row : Row quarter) (point
     exact (by decide : (1 / 16 : Rational) * 4 = 1 / 4).trans_le (paid.trans_eq (by ring1))
   have first := congrArg Matrix.a mapData.jacobian_eq
   have last := congrArg Matrix.c mapData.jacobian_eq
-  rewrite [row.2.1.jacobian_eq] at first last
+  rewrite [row.expressions.jacobian_eq] at first last
   exact lower.trans_eq (by rewrite [first, last]; rfl)
 
 /-- The same retained first-column quotient denominators have unit floors before any phase clearing is built. -/
 private theorem column_denominator_lower (quarter : Quadrant) (row : Row quarter) (point : Point Rational)
-    (axis : Fin 2) : 1 ≤ ((row.2.1.first.get 0).get axis).denominator.eval (Point.environment point) := by
-  rcases row with ⟨⟨map, original⟩, expressions, pullback, density, frame⟩
+    (axis : Fin 2) : 1 ≤ ((row.expressions.first.get 0).get axis).denominator.eval (Point.environment point) := by
+  rcases row with ⟨map, original, expressions, pullback, density, _, frame, _⟩
   cases original
   rewrite [expressions.first_eq]
   exact Purelib.RationalFunctions.Multivariate.RationalFunction.derivative_denominator_one_le _ _ _
@@ -1720,16 +1720,16 @@ private theorem column_denominator_lower (quarter : Quadrant) (row : Row quarter
 
 /-- One supplied original first-column Source reads its own defined original map coefficients. -/
 public theorem column_source_defined (quarter : Quadrant) (row : Row quarter)
-    (source : Source (fun axis => (row.2.1.first.get 0).get axis)) (point : Point Rational) :
+    (source : Source (fun axis => (row.expressions.first.get 0).get axis)) (point : Point Rational) :
     source.Defined (Point.environment point) := by
-  have defined : row.1.val.Defined point := by
-    rewrite [row.1.property]
+  have defined : row.map.Defined point := by
+    rewrite [row.map_eq]
     exact Sector.Triangle.toSector_defined quarter point
-  exact ⟨row.2.1.first_defined point defined 0 0, row.2.1.first_defined point defined 0 1⟩
+  exact ⟨row.expressions.first_defined point defined 0 0, row.expressions.first_defined point defined 0 1⟩
 
 /-- The actual shared phase denominator is a product of the two retained unit-floor quotient denominators. -/
 public theorem column_source_denominator (quarter : Quadrant) (row : Row quarter)
-    (source : Source (fun axis => (row.2.1.first.get 0).get axis)) (point : Point Rational) :
+    (source : Source (fun axis => (row.expressions.first.get 0).get axis)) (point : Point Rational) :
     1 ≤ source.denominator.eval (Point.environment point) := by
   rewrite [source.denominator_eq, Sparse.eval_mul]
   have first := column_denominator_lower quarter row point 0
@@ -1739,7 +1739,7 @@ public theorem column_source_denominator (quarter : Quadrant) (row : Row quarter
 
 /-- The same retained square clearing has a genuine uniform polynomial-pair floor on its reference triangle. -/
 public theorem column_polynomial_lower (quarter : Quadrant) (row : Row quarter)
-    (source : Source (fun axis => (row.2.1.first.get 0).get axis))
+    (source : Source (fun axis => (row.expressions.first.get 0).get axis))
     (columns : VectorData (Sparse Rational 2) 2) (original : columns = source.squareCoordinates)
     (point : Point Rational) (inside : Sector.Triangle.Contains quarter point) :
     1 / 16 ≤ (columns.get 0).eval (Point.environment point) ^ 2 +
@@ -1756,7 +1756,7 @@ public theorem column_polynomial_lower (quarter : Quadrant) (row : Row quarter)
 
 /-- The first coordinate of the retained square clearing has a unit floor on the original triangle. -/
 private theorem column_real_lower (quarter : Quadrant) (row : Row quarter)
-    (source : Source (fun axis => (row.2.1.first.get 0).get axis))
+    (source : Source (fun axis => (row.expressions.first.get 0).get axis))
     (columns : VectorData (Sparse Rational 2) 2) (original : columns = source.squareCoordinates)
     (point : Point Rational) (inside : Sector.Triangle.Contains quarter point) :
     1 ≤ (columns.get 0).eval (Point.environment point) := by
@@ -1764,8 +1764,8 @@ private theorem column_real_lower (quarter : Quadrant) (row : Row quarter)
   have square := Arithmetic.pow_le_pow_direct (by decide : (0 : Rational) ≤ 1) denominator 2
   have squareLower : 1 ≤ source.denominator.eval (Point.environment point) ^ 2 :=
     (by decide : (1 : Rational) = 1 ^ 2).trans_le square
-  have firstLower : 1 ≤ ((row.2.1.first.get 0).get 0).eval (Point.environment point) := by
-    rcases row with ⟨⟨map, map_eq⟩, expressions, pullback, density, frame⟩
+  have firstLower : 1 ≤ ((row.expressions.first.get 0).get 0).eval (Point.environment point) := by
+    rcases row with ⟨map, map_eq, expressions, pullback, density, _, frame, _⟩
     cases map_eq
     have bound := Sector.Triangle.toSector_firstColumn_one_le quarter expressions point inside
     rewrite [expressions.jacobian_eq] at bound
@@ -1898,7 +1898,7 @@ public theorem phase_proper (quarter : Quadrant) (columns : VectorData (Sparse R
 
 /-- The same retained first bank and square clearing give actual clearance on each original reference edge. -/
 @[expose] public def phaseClearance (quarter : Quadrant)
-    (source : Source (fun axis => ((caches.2.get quarter).2.1.first.get 0).get axis))
+    (source : Source (fun axis => ((caches.2.get quarter).expressions.first.get 0).get axis))
     (columns : { value : VectorData (Sparse Rational 2) 2 // value = source.squareCoordinates })
     (edges : { value : VectorData PolynomialEdge 3 // value = phaseEdges quarter columns.val }) (side : Fin 3) :
     Certificate (edges.val.get side).realPart (edges.val.get side).imagPart
@@ -1929,7 +1929,7 @@ public theorem phase_proper (quarter : Quadrant) (columns : VectorData (Sparse R
 
 /-- The original phase edge has a unit real-coordinate floor throughout its interval. -/
 private def phaseRealBound (quarter : Quadrant)
-    (source : Source (fun axis => ((caches.2.get quarter).2.1.first.get 0).get axis))
+    (source : Source (fun axis => ((caches.2.get quarter).expressions.first.get 0).get axis))
     (columns : { value : VectorData (Sparse Rational 2) 2 // value = source.squareCoordinates })
     (edges : { value : VectorData PolynomialEdge 3 // value = phaseEdges quarter columns.val }) (side : Fin 3) :
     CoordinateBound (edges.val.get side)
@@ -1954,19 +1954,24 @@ private def phaseRealBound (quarter : Quadrant)
     rewrite [phase_edge]
     exact floor.trans_eq real.symm)
 
+set_option genInjectivity false in
 /-- One actual phase row retains the original Source, clearing, reference edges and three independent comparisons. -/
-public abbrev PhaseRow (quarter : Quadrant) :=
-  (source : Source (fun axis => ((caches.2.get quarter).2.1.first.get 0).get axis)) ×
-    (columns : { value : VectorData (Sparse Rational 2) 2 // value = source.squareCoordinates }) ×
-      (edges : { value : VectorData PolynomialEdge 3 // value = phaseEdges quarter columns.val }) ×
-        DependentVector (fun side : Fin 3 => Comparison (edges.val.get side) 1)
+public structure PhaseRow (quarter : Quadrant) where
+  /-- The cleared coordinate source for the first Jacobian column of the quadrant chart. -/
+  source : Source (fun axis => ((caches.2.get quarter).expressions.first.get 0).get axis)
+  /-- The squared polynomial column coordinates of the retained source. -/
+  columns : { value : VectorData (Sparse Rational 2) 2 // value = source.squareCoordinates }
+  /-- The three boundary polynomial phase edges built from the retained column coordinates. -/
+  edges : { value : VectorData PolynomialEdge 3 // value = phaseEdges quarter columns.val }
+  /-- The three independent winding comparisons along the retained phase edges. -/
+  scans : DependentVector (fun side : Fin 3 => Comparison (edges.val.get side) 1)
 
 /-- Adopt a whole raw phase row before constructing only the absent Source, clearing, edges and scans once. -/
 public def preparePhaseRow (quarter : Quadrant) (cached : Option (PhaseRow quarter)) : PhaseRow quarter :=
   match cached with
   | some retained => retained
   | none =>
-    let source := Source.ofCoordinates (fun axis => ((caches.2.get quarter).2.1.first.get 0).get axis)
+    let source := Source.ofCoordinates (fun axis => ((caches.2.get quarter).expressions.first.get 0).get axis)
     let columns := source.squareCoordinates
     let edges := phaseEdges quarter columns
     let scans := DependentVector.ofFn fun side =>
@@ -1981,7 +1986,7 @@ private theorem preparePhaseRow_saved (quarter : Quadrant) (retained : PhaseRow 
 
 /-- The missing row uses the original clearing and a geometric cover on the same retained first-bank coordinates. -/
 private theorem preparePhaseRow_original (quarter : Quadrant) : preparePhaseRow quarter none =
-    let source := Source.ofCoordinates (fun axis => ((caches.2.get quarter).2.1.first.get 0).get axis)
+    let source := Source.ofCoordinates (fun axis => ((caches.2.get quarter).expressions.first.get 0).get axis)
     let columns := source.squareCoordinates
     let edges := phaseEdges quarter columns
     let scans := DependentVector.ofFn fun side =>
@@ -1999,7 +2004,7 @@ private theorem phaseRows_original (quarter : Quadrant) : phaseRows.get quarter 
 
 /-- Actual reference vertex/edge transports attach the three original scans to the independent phi phase theorem. -/
 private theorem phase_readings (quarter : Quadrant) (row : Row quarter)
-    (source : Source (fun axis => (row.2.1.first.get 0).get axis))
+    (source : Source (fun axis => (row.expressions.first.get 0).get axis))
     (columns : { value : VectorData (Sparse Rational 2) 2 // value = source.squareCoordinates })
     (edges : { value : VectorData PolynomialEdge 3 // value = phaseEdges quarter columns.val })
     (scans : DependentVector (fun side : Fin 3 => Comparison (edges.val.get side) 1)) :
@@ -2035,7 +2040,7 @@ private theorem phase_readings (quarter : Quadrant) (row : Row quarter)
       ((phaseVertices.get quarter).get 0) at original
     rewrite [vertices.2.2, vertices.1] at original
     exact original
-  rcases row with ⟨⟨map, original⟩, expressions, pullback, density, frame⟩
+  rcases row with ⟨map, original, expressions, pullback, density, _, frame, _⟩
   cases original
   have actual := Sector.Triangle.firstColumn_readings quarter expressions source columns.val columns.property
     (first.cast firstEdge) (middle.cast middleEdge) (last.cast lastEdge)
@@ -2054,17 +2059,17 @@ private theorem phase_readings (quarter : Quadrant) (row : Row quarter)
 /-- The shared raw phase family has zero complete phase while preserving every individual cut and endpoint. -/
 private theorem phaseRows_readings (quarter : Quadrant) :
     let actual := phaseRows.get quarter
-    let first := actual.2.2.2.get 0
-    let middle := actual.2.2.2.get 1
-    let last := actual.2.2.2.get 2
+    let first := actual.scans.get 0
+    let middle := actual.scans.get 1
+    let last := actual.scans.get 2
     first.traversal.crossings + middle.traversal.crossings + last.traversal.crossings = 0 ∧
       Lifted.compose first.traversal.turn (Lifted.compose middle.traversal.turn last.traversal.turn) =
         Lifted.zero (by decide) ∧
       (Lifted.compose first.traversal.turn (Lifted.compose middle.traversal.turn last.traversal.turn)).winding = 0 ∧
-      (actual.2.2.1.val.get 0).doubledWinding + (actual.2.2.1.val.get 1).doubledWinding +
-        (actual.2.2.1.val.get 2).doubledWinding = 0 := by
+      (actual.edges.val.get 0).doubledWinding + (actual.edges.val.get 1).doubledWinding +
+        (actual.edges.val.get 2).doubledWinding = 0 := by
   intro actual first middle last
-  exact phase_readings quarter (caches.2.get quarter) actual.1 actual.2.1 actual.2.2.1 actual.2.2.2
+  exact phase_readings quarter (caches.2.get quarter) actual.source actual.columns actual.edges actual.scans
 
 end Purelib.Examples.Geometry.Sphere.Reference.Curved.Phi
 
@@ -2093,7 +2098,7 @@ open Purelib.Examples.Geometry.Sphere.Reference.Seams.RadialStrips.Chords.Pairs
 
 /-- The original pullback banks remain available for proofs comparing the two source fields. -/
 public abbrev OriginalSourceExpressions (quarter : Quadrant) (row : Row quarter) : Type :=
-  (partials : Field.Expressions row.2.2.1.source) × Connection.Expressions row.2.2.1.source partials
+  (partials : Field.Expressions row.pullback.source) × Connection.Expressions row.pullback.source partials
 
 /-- Adopt the complete source banks before computing only missing partials and their original connection.
 
@@ -2219,7 +2224,7 @@ private theorem native_program_admitted_original (quarter : Quadrant) (row : Row
       ⟨(source.tangent time).re, (source.tangent time).im⟩
       ⟨(source.tangent time).re, (source.tangent time).im⟩
       ⟨(sourceAcceleration.tangent time).re, (sourceAcceleration.tangent time).im⟩, 0⟩ : Canonical)) := by
-  rcases row with ⟨⟨map, mapOriginal⟩, expressions, pullback, ⟨density, densityOriginal⟩, frame⟩
+  rcases row with ⟨map, mapOriginal, expressions, pullback, density, densityOriginal, frame, _⟩
   cases mapOriginal
   let mapDomains (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :=
     Sector.Triangle.toSector_admitted quarter expressions _ (inside time lower upper)
@@ -2245,8 +2250,8 @@ public theorem compact_intrinsic_reading (quarter : Quadrant) (row : Row quarter
       Geodesic.expressionValue (compact_density_on quarter).factorization compact.2
         point velocity field derivative := by
   let mapDomain := row_admitted quarter row point inside
-  let mapData := RationalMap.Differential.ofPoint row.2.1 point mapDomain
-  let originalAdmitted := row.2.2.1.source_admitted mapData (metric_admitted mapData.image)
+  let mapData := RationalMap.Differential.ofPoint row.expressions point mapDomain
+  let originalAdmitted := row.pullback.source_admitted mapData (metric_admitted mapData.image)
   let compactAdmitted := compact_admitted quarter row point inside
   let originalValues := Connection.Values.ofExpressions original.2 point originalAdmitted
   let compactValues := Connection.Values.ofExpressions compact.2 point compactAdmitted
@@ -2278,7 +2283,7 @@ private theorem native_program_admitted (quarter : Quadrant) (row : Row quarter)
       ⟨(source.tangent time).re, (source.tangent time).im⟩
       ⟨(source.tangent time).re, (source.tangent time).im⟩
       ⟨(sourceAcceleration.tangent time).re, (sourceAcceleration.tangent time).im⟩, 0⟩ : Canonical)) := by
-  let originalPartials := Field.Expressions.ofMetric row.2.2.1.source
+  let originalPartials := Field.Expressions.ofMetric row.pullback.source
   let originalBanks : OriginalSourceExpressions quarter row :=
     ⟨originalPartials, Connection.Expressions.ofPartials originalPartials⟩
   have admitted := native_program_admitted_original quarter row originalBanks side original
@@ -2387,7 +2392,7 @@ open Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Signed
 public def SourceForms (quarter : Quadrant) (row : Row quarter) (banks : SourceExpressions quarter row) : Type :=
   (curvature : Curvature.Expressions banks.2) ×
     Connection.Scaled curvature (compact_density_on quarter).factorization ×
-      Connection.Scaled.FrameChange scaled row.2.2.1
+      Connection.Scaled.FrameChange scaled row.pullback
 
 /-- Adopt the complete source forms before constructing only missing curvature, scaled and frame-change caches.
 
@@ -2402,7 +2407,7 @@ public def prepareSourceForms (quarter : Quadrant) (row : Row quarter) (banks : 
   | none =>
     let curvature := Curvature.Expressions.ofConnection banks.2
     let forms := Connection.Scaled.ofCurvature curvature (compact_density_on quarter).factorization
-    let correction := Connection.Scaled.FrameChange.ofPullback scaled row.2.2.1
+    let correction := Connection.Scaled.FrameChange.ofPullback scaled row.pullback
     ⟨curvature, forms, correction⟩
 
 /-- Whole source-form adoption preserves each original curvature, scaled and correction tuple. -/
@@ -2415,7 +2420,7 @@ private theorem prepareSourceForms_original (quarter : Quadrant) (row : Row quar
     (banks : SourceExpressions quarter row) : prepareSourceForms quarter row banks none =
       let curvature := Curvature.Expressions.ofConnection banks.2
       let forms := Connection.Scaled.ofCurvature curvature (compact_density_on quarter).factorization
-      let correction := Connection.Scaled.FrameChange.ofPullback scaled row.2.2.1
+      let correction := Connection.Scaled.FrameChange.ofPullback scaled row.pullback
       (⟨curvature, forms, correction⟩ : SourceForms quarter row banks) := by rfl
 
 set_option genInjectivity false in
@@ -2458,11 +2463,11 @@ private theorem native_chart_joins (quarter : Quadrant) (row : Row quarter) (sid
     (source : Prepared curve 0 1) (sourceAcceleration : Differential source.differential.tangentCurve)
     (target : Prepared (boundaries.curve quarter side) 0 1)
     (targetSecond : Differential target.differential.tangentCurve) (time : Rational)
-    {admitted : row.2.1.Admitted (source.chartPoint time)}
-    (mapData : RationalMap.Differential row.2.1 _ admitted) :
+    {admitted : row.expressions.Admitted (source.chartPoint time)}
+    (mapData : RationalMap.Differential row.expressions _ admitted) :
     target.chartPoint time = mapData.image ∧
       target.chartTangent time = Point.Vector.transform mapData.jacobian (source.chartTangent time) := by
-  rcases row with ⟨⟨map, mapOriginal⟩, expressions, pullback, density, frame⟩
+  rcases row with ⟨map, mapOriginal, expressions, pullback, density, _, frame, _⟩
   cases mapOriginal
   have choices : side = 0 ∨ side = 1 ∨ side = 2 :=
     (by decide : ∀ side : Fin 3, side = 0 ∨ side = 1 ∨ side = 2) side
@@ -2492,14 +2497,14 @@ public theorem correction_column (quarter : Quadrant) (row : Row quarter)
     forms.2.2.alongCurve prepared time =
       let point := prepared.chartPoint time
       let velocity := prepared.chartTangent time
-      let jacobian := Matrix.RationalFunctions.eval (Point.environment point) row.2.1.jacobian
+      let jacobian := Matrix.RationalFunctions.eval (Point.environment point) row.expressions.jacobian
       let variation := Matrix.add
         (Matrix.scalarScale velocity.x (Matrix.RationalFunctions.eval (Point.environment point)
-          (row.2.1.jacobianDerivatives.get 0)))
+          (row.expressions.jacobianDerivatives.get 0)))
         (Matrix.scalarScale velocity.y (Matrix.RationalFunctions.eval (Point.environment point)
-          (row.2.1.jacobianDerivatives.get 1)))
+          (row.expressions.jacobianDerivatives.get 1)))
       Turn.Differential.eta (⟨jacobian.a, jacobian.c⟩ : Pair Rational 1) ⟨variation.a, variation.c⟩ := by
-  let mapData := RationalMap.Differential.ofPoint row.2.1 _ (row_admitted quarter row _ inside)
+  let mapData := RationalMap.Differential.ofPoint row.expressions _ (row_admitted quarter row _ inside)
   let targetValues := Curvature.values mapData.image
   exact Connection.Scaled.FrameChange.along_conformal_column (factor := densityFactor)
     mapData (densityFactor.frame targetValues.data) forms.2.2 (prepared.chartTangent time)
@@ -2526,11 +2531,11 @@ public theorem native_connection_coefficients (quarter : Quadrant) (row : Row qu
       RationalForm.coefficient scaled.forms (boundaries.curve quarter side) target.differential time +
         (⟨forms.2.2.alongCurve source time, 0⟩ : Canonical) := by
   have mapDomain := row_admitted quarter row _ (inside time lower upper)
-  let mapData := RationalMap.Differential.ofPoint row.2.1 _ mapDomain
+  let mapData := RationalMap.Differential.ofPoint row.expressions _ mapDomain
   let targetValues : Connection.Values connectionExpressions mapData.image (metric_admitted mapData.image) :=
     Connection.Values.ofDifferential (Curvature.values mapData.image).differential
-  have sourceDomain := row.2.2.1.source_admitted mapData (metric_admitted mapData.image)
-  let originalPartials := Field.Expressions.ofMetric row.2.2.1.source
+  have sourceDomain := row.pullback.source_admitted mapData (metric_admitted mapData.image)
+  let originalPartials := Field.Expressions.ofMetric row.pullback.source
   let originalConnection := Connection.Expressions.ofPartials originalPartials
   let originalCurvature := Curvature.Expressions.ofConnection originalConnection
   let sourceFactor := density_on quarter row
@@ -2545,7 +2550,7 @@ public theorem native_connection_coefficients (quarter : Quadrant) (row : Row qu
     (map_positive quarter row _ (inside time lower upper) mapData).trans_eq
       (Fraction.Field.one_mul _).symm
   have actual := Connection.Scaled.FrameChange.forms_pullback_value_of_source_identities
-    (mapData := mapData) (pullback := row.2.2.1)
+    (mapData := mapData) (pullback := row.pullback)
     (targetDifferential := targetValues.differential) (sourceDifferential := sourceValues.differential)
     (nominalDifferential := compactValues.differential)
     (targetCurvatureExpressions := curvatureExpressions) (sourceCurvatureExpressions := originalCurvature)
@@ -2745,20 +2750,20 @@ The positive original first metric coefficient remains the scaling factor.
 private theorem source_image_product {curve : RationalCurve} (quarter : Quadrant) (row : Row quarter)
     (ray : Prepared curve 0 1) (position : RationalMap)
     (action : { value : Matrix (RationalFunction 2) //
-      value = Sector.Triangle.compactFrameAction row.2.2.1 })
+      value = Sector.Triangle.compactFrameAction row.pullback })
     (along : Matrix (RationalFunction 2))
     (original : along = Matrix.map
       (fun coefficient => coefficient.compose (Point.environment position)) action.val)
-    (image : Prepared.MatrixImage ray along) (second : Prepared image.2.1.curve 0 1)
+    (image : Prepared.MatrixImage ray along) (second : Prepared image.horizontal.curve 0 1)
     (time : Rational) (rayDefined : curve.denominatorAt time ≠ 0)
     (positionDefined : position.Defined (⟨time, 0⟩ : Point Rational))
     (inside : Sector.Triangle.Contains quarter (position.eval (⟨time, 0⟩ : Point Rational)))
-    {mapAdmitted : row.2.1.Admitted (position.eval (⟨time, 0⟩ : Point Rational))}
-    (mapData : RationalMap.Differential row.2.1 (position.eval (⟨time, 0⟩ : Point Rational)) mapAdmitted)
+    {mapAdmitted : row.expressions.Admitted (position.eval (⟨time, 0⟩ : Point Rational))}
+    (mapData : RationalMap.Differential row.expressions (position.eval (⟨time, 0⟩ : Point Rational)) mapAdmitted)
     {targetAdmitted : Stereographic.metric.Admitted mapData.image}
     (targetData : Field.Differential Stereographic.metric mapData.image targetAdmitted)
-    {sourceAdmitted : row.2.2.1.source.Admitted (position.eval (⟨time, 0⟩ : Point Rational))}
-    (sourceData : Field.Differential row.2.2.1.source (position.eval (⟨time, 0⟩ : Point Rational)) sourceAdmitted)
+    {sourceAdmitted : row.pullback.source.Admitted (position.eval (⟨time, 0⟩ : Point Rational))}
+    (sourceData : Field.Differential row.pullback.source (position.eval (⟨time, 0⟩ : Point Rational)) sourceAdmitted)
     (frame : Gram.Frame sourceData.form ((density_on quarter row).parameterMap sourceData inside)
       (⟨1, 0⟩ : Point Rational)) :
     (⟨mapData.jacobian.a, mapData.jacobian.c⟩ : Pair Rational 1) * second.position 1 time =
@@ -2767,8 +2772,8 @@ private theorem source_image_product {curve : RationalCurve} (quarter : Quadrant
     rayDefined positionDefined inside mapData sourceData frame).2
   have isometry : Gram.Isometry sourceData.form targetData.form mapData.invertible :=
     Gram.Isometry.ofPullback mapData.factor mapData.factor_eq (map_positive quarter row _ inside mapData)
-      sourceData.form (row.2.2.1.source_cache mapData targetData sourceData) rfl
-  have signed := DeterminantFactor.On.density_pullback mapData row.2.2.1
+      sourceData.form (row.pullback.source_cache mapData targetData sourceData) rfl
+  have signed := DeterminantFactor.On.density_pullback mapData row.pullback
     (DeterminantFactor.On.ofFactor Stereographic.densityFactor (fun _ => True))
     (density_on quarter row) targetAdmitted sourceAdmitted True.intro inside 1 (by decide)
     (by rewrite [Fraction.one_mul]; exact map_positive quarter row _ inside mapData)
@@ -2812,28 +2817,28 @@ public theorem image_product (quarter : Quadrant) (index : Fin 6) (actual : Imag
     (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
     let row := caches.2.get quarter
     let point := ((positionMaps quarter).1.get index).eval (⟨time, 0⟩ : Point Rational)
-    let amount := row.2.2.1.source.xx.eval (Point.environment point)
+    let amount := row.pullback.source.xx.eval (Point.environment point)
     0 < amount ∧
-      (⟨((row.2.1.first.get 0).get 0).eval (Point.environment point),
-        ((row.2.1.first.get 0).get 1).eval (Point.environment point)⟩ : Pair Rational 1) *
+      (⟨((row.expressions.first.get 0).get 0).eval (Point.environment point),
+        ((row.expressions.first.get 0).get 1).eval (Point.environment point)⟩ : Pair Rational 1) *
           actual.2.position 1 time = Pair.scale amount (((rays quarter).get index).2.position 1 time) := by
   intro row point amount
   let position := (positionMaps quarter).1.get index
   have inside := native_inside quarter index time lower upper
-  let mapData := RationalMap.Differential.ofPoint row.2.1 point (row_admitted quarter row point inside)
+  let mapData := RationalMap.Differential.ofPoint row.expressions point (row_admitted quarter row point inside)
   let targetAdmitted := Stereographic.metric_admitted mapData.image
   let targetData := Field.Differential.ofPoint metricPartials mapData.image targetAdmitted
-  let sourceAdmitted := row.2.2.1.source_admitted mapData targetAdmitted
-  let sourceData := Field.Differential.ofPoint (Field.Expressions.ofMetric row.2.2.1.source) point sourceAdmitted
+  let sourceAdmitted := row.pullback.source_admitted mapData targetAdmitted
+  let sourceData := Field.Differential.ofPoint (Field.Expressions.ofMetric row.pullback.source) point sourceAdmitted
   let frame := (density_on quarter row).frame sourceData inside
   have product := source_image_product quarter row ((rays quarter).get index).2 position
     (sourceAction quarter) _ (source_matrix quarter index) actual.1 actual.2 time
     (ray_defined quarter index time) (position_maps quarter index time).1 inside mapData targetData sourceData frame
   have real := congrArg Matrix.a mapData.jacobian_eq
   have imaginary := congrArg Matrix.c mapData.jacobian_eq
-  rewrite [row.2.1.jacobian_eq] at real imaginary
-  have first : mapData.jacobian.a = ((row.2.1.first.get 0).get 0).eval (Point.environment point) := real
-  have second : mapData.jacobian.c = ((row.2.1.first.get 0).get 1).eval (Point.environment point) := imaginary
+  rewrite [row.expressions.jacobian_eq] at real imaginary
+  have first : mapData.jacobian.a = ((row.expressions.first.get 0).get 0).eval (Point.environment point) := real
+  have second : mapData.jacobian.c = ((row.expressions.first.get 0).get 1).eval (Point.environment point) := imaginary
   have coefficient : sourceData.form.matrix.a = amount :=
     congrArg (fun form : Gram Rational => form.matrix.a) sourceData.form_eq
   exact ⟨sourceData.positive.1.trans_eq coefficient,
@@ -2890,15 +2895,16 @@ private theorem phase_segment_position (quarter : Quadrant) (side : Fin 3) (time
 
 /-- Each retained phase polynomial edge has the genuine positive-square clearing of the same raw Jacobian column. -/
 private theorem phase_side_value (quarter : Quadrant)
-    (source : Source (fun axis => ((caches.2.get quarter).2.1.first.get 0).get axis))
+    (source : Source (fun axis => ((caches.2.get quarter).expressions.first.get 0).get axis))
     (columns : { value : VectorData (Sparse Rational 2) 2 // value = source.squareCoordinates })
     (edges : { value : VectorData PolynomialEdge 3 // value = phaseEdges quarter columns.val })
     (side : Fin 3) (time : Rational) :
     let point := ((positionMaps quarter).1.get (sideSlot side)).eval (⟨time, 0⟩ : Point Rational)
     Path.value (edges.val.get side) 1 time =
       Pair.scale (source.denominator.eval (Point.environment point) ^ 2)
-        (⟨(((caches.2.get quarter).2.1.first.get 0).get 0).eval (Point.environment point),
-          (((caches.2.get quarter).2.1.first.get 0).get 1).eval (Point.environment point)⟩ : Pair Rational 1) := by
+        (⟨(((caches.2.get quarter).expressions.first.get 0).get 0).eval (Point.environment point),
+          (((caches.2.get quarter).expressions.first.get 0).get 1).eval
+            (Point.environment point)⟩ : Pair Rational 1) := by
   intro point
   have actual := Grid.segment_value (columns.val.get 0) (columns.val.get 1)
     ((phaseVertices.get quarter).get side) ((phaseVertices.get quarter).get (Corner.nextPosition side)) time
@@ -2948,7 +2954,7 @@ private theorem unit_scan_interval {edge : PolynomialEdge} (scan : Comparison ed
 
 /-- The paid raw denominator floor keeps the actual source image defined throughout its original unit interval. -/
 public theorem source_image_defined (quarter : Quadrant) (index : Fin 6) (actual : Image quarter index false)
-    (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) : actual.1.2.1.curve.denominatorAt time ≠ 0 := by
+    (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) : actual.1.horizontal.curve.denominatorAt time ≠ 0 := by
   intro zero
   have bound := source_image_denominator quarter index actual.1 time lower upper
   rewrite [zero, Canonical.normSq_zero] at bound
@@ -2958,7 +2964,7 @@ public theorem source_image_defined (quarter : Quadrant) (index : Fin 6) (actual
 /-- The two retained side images and original phase scan obey the complete product reading with both open carries. -/
 private theorem side_readings (quarter : Quadrant) (phase : PhaseRow quarter) (side : Fin 3)
     (actual : Image quarter (sideSlot side) false) (scan : Comparison actual.2.edge 1) :
-    let first := phase.2.2.2.get side
+    let first := phase.scans.get side
     let last := rayScan quarter (sideSlot side)
     Lifted.compose first.traversal.turn scan.traversal.turn = last.traversal.turn ∧
       last.traversal.crossings = first.traversal.crossings + scan.traversal.crossings +
@@ -2971,18 +2977,18 @@ private theorem side_readings (quarter : Quadrant) (phase : PhaseRow quarter) (s
   let ray := ((rays quarter).get index).2
   let position := (positionMaps quarter).1.get index
   let point := fun time : Rational => position.eval (⟨time, 0⟩ : Point Rational)
-  let phaseScale := fun time : Rational => phase.1.denominator.eval (Point.environment (point time)) ^ 2
-  let sourceScale := fun time : Rational => (actual.1.2.1.curve.denominatorAt time).normSq
+  let phaseScale := fun time : Rational => phase.source.denominator.eval (Point.environment (point time)) ^ 2
+  let sourceScale := fun time : Rational => (actual.1.horizontal.curve.denominatorAt time).normSq
   let amount := fun time : Rational =>
-    (caches.2.get quarter).2.2.1.source.xx.eval (Point.environment (point time))
+    (caches.2.get quarter).pullback.source.xx.eval (Point.environment (point time))
   let denominator := fun time : Rational => phaseScale time * sourceScale time * amount time
   let factor := fun time : Rational => (((rays quarter).get index).1.denominatorAt time).normSq *
     (denominator time)⁻¹
   have firstUnit : first.interval = (⟨0, 1, by decide⟩ : Interval.Bounds) :=
     unit_scan_interval first
-      ((congrArg PolynomialEdge.start (phase_edge quarter phase.2.1.val phase.2.2.1 side)).trans
+      ((congrArg PolynomialEdge.start (phase_edge quarter phase.columns.val phase.edges side)).trans
         (Path.Filling.Grid.segment_unit _ _ _ _).1)
-      ((congrArg PolynomialEdge.stop (phase_edge quarter phase.2.1.val phase.2.2.1 side)).trans
+      ((congrArg PolynomialEdge.stop (phase_edge quarter phase.columns.val phase.edges side)).trans
         (Path.Filling.Grid.segment_unit _ _ _ _).2)
   have scanUnit := unit_scan_interval scan actual.2.edge_start actual.2.edge_stop
   have lastUnit := unit_scan_interval last ray.edge_start ray.edge_stop
@@ -2996,8 +3002,8 @@ private theorem side_readings (quarter : Quadrant) (phase : PhaseRow quarter) (s
     decide
   have denominatorPositive (time : Rational) (inside : first.interval.Contains time) : 0 < denominator time := by
     have bounds := unit time inside
-    have phaseNonzero := (phase.1.defined_iff _).mp
-      (column_source_defined quarter (caches.2.get quarter) phase.1 (point time))
+    have phaseNonzero := (phase.source.defined_iff _).mp
+      (column_source_defined quarter (caches.2.get quarter) phase.source (point time))
     exact Arithmetic.mul_pos_direct
       (Arithmetic.mul_pos_direct (Arithmetic.exact_rational_sq_pos phaseNonzero)
         (actual.2.scale_positive time (source_image_defined quarter index actual time bounds.1 bounds.2)))
@@ -3007,14 +3013,14 @@ private theorem side_readings (quarter : Quadrant) (phase : PhaseRow quarter) (s
       (Fraction.Order.Field.inv_pos_direct (denominatorPositive time inside))
   have values (time : Rational) (inside : first.interval.Contains time) :
       Path.value ray.edge 1 time = Pair.scale (factor time)
-        (Path.value (phase.2.2.1.val.get side) 1 time * Path.value actual.2.edge 1 time) := by
+        (Path.value (phase.edges.val.get side) 1 time * Path.value actual.2.edge 1 time) := by
     have bounds := unit time inside
-    have phaseValue := phase_side_value quarter phase.1 phase.2.1 phase.2.2.1 side time
+    have phaseValue := phase_side_value quarter phase.source phase.columns phase.edges side time
     have sourceValue := actual.2.value_eq 1 time
       (source_image_defined quarter index actual time bounds.1 bounds.2)
     have rawValue := ray.value_eq 1 time (ray_defined quarter index time)
     have product := (image_product quarter index actual time bounds.1 bounds.2).2
-    have cleared : Path.value (phase.2.2.1.val.get side) 1 time * Path.value actual.2.edge 1 time =
+    have cleared : Path.value (phase.edges.val.get side) 1 time * Path.value actual.2.edge 1 time =
         Pair.scale (denominator time) (ray.position 1 time) := by
       rewrite [phaseValue, sourceValue, Pair.scale_mul_scale, product, Pair.scale_scale]
       rfl
@@ -3045,13 +3051,13 @@ public theorem exterior_position (quarter : Quadrant) (side : Fin 3) (time : Rat
 public theorem exterior_phase_nonzero (quarter : Quadrant) (side : Fin 3) :
     let row := caches.2.get quarter
     let point := ((positionMaps quarter).1.get (exteriorSlot side)).eval (⟨0, 0⟩ : Point Rational)
-    (⟨((row.2.1.first.get 0).get 0).eval (Point.environment point),
-      ((row.2.1.first.get 0).get 1).eval (Point.environment point)⟩ : Pair Rational 1) ≠ 0 := by
+    (⟨((row.expressions.first.get 0).get 0).eval (Point.environment point),
+      ((row.expressions.first.get 0).get 1).eval (Point.environment point)⟩ : Pair Rational 1) ≠ 0 := by
   intro row point zero
   have bound := column_norm_lower quarter row point
     (native_inside quarter (exteriorSlot side) 0 (by decide) (by decide))
-  have real : ((row.2.1.first.get 0).get 0).eval (Point.environment point) = 0 := congrArg Pair.re zero
-  have imaginary : ((row.2.1.first.get 0).get 1).eval (Point.environment point) = 0 := congrArg Pair.im zero
+  have real : ((row.expressions.first.get 0).get 0).eval (Point.environment point) = 0 := congrArg Pair.re zero
+  have imaginary : ((row.expressions.first.get 0).get 1).eval (Point.environment point) = 0 := congrArg Pair.im zero
   rewrite [real, imaginary, show (0 : Rational) ^ 2 + 0 ^ 2 = 0 by ring1] at bound
   exact (by decide : ¬ (1 / 16 : Rational) ≤ 0) bound
 
@@ -3068,10 +3074,10 @@ public theorem exterior_readings (quarter : Quadrant) (side : Fin 3)
   let row := caches.2.get quarter
   let ray := ((rays quarter).get index).2
   let point := ((positionMaps quarter).1.get index).eval (⟨0, 0⟩ : Point Rational)
-  let phase : Pair Rational 1 := ⟨((row.2.1.first.get 0).get 0).eval (Point.environment point),
-    ((row.2.1.first.get 0).get 1).eval (Point.environment point)⟩
-  let amount := row.2.2.1.source.xx.eval (Point.environment point)
-  let denominator := fun time : Rational => (actual.1.2.1.curve.denominatorAt time).normSq * amount
+  let phase : Pair Rational 1 := ⟨((row.expressions.first.get 0).get 0).eval (Point.environment point),
+    ((row.expressions.first.get 0).get 1).eval (Point.environment point)⟩
+  let amount := row.pullback.source.xx.eval (Point.environment point)
+  let denominator := fun time : Rational => (actual.1.horizontal.curve.denominatorAt time).normSq * amount
   let factor := fun time : Rational => (((rays quarter).get index).1.denominatorAt time).normSq *
     (denominator time)⁻¹
   have scanUnit := unit_scan_interval scan actual.2.edge_start actual.2.edge_stop
@@ -3084,7 +3090,7 @@ public theorem exterior_readings (quarter : Quadrant) (side : Fin 3)
   have products (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
       0 < amount ∧ phase * actual.2.position 1 time = Pair.scale amount (ray.position 1 time) := by
     have actual := image_product quarter index actual time lower upper
-    change 0 < row.2.2.1.source.xx.eval
+    change 0 < row.pullback.source.xx.eval
         (Point.environment (((positionMaps quarter).1.get index).eval (⟨time, 0⟩ : Point Rational))) ∧ _ at actual
     rewrite [exterior_position quarter side time] at actual
     exact actual
@@ -3139,9 +3145,9 @@ public theorem source_full_turn (quarter : Quadrant) (phase : PhaseRow quarter)
     Lifted.sum (by decide) (fun index => (scans.get index).traversal.turn) TangentWord.order =
       Lifted.fullTurn (by decide) := by
   let positive := (by decide : (0 : Fraction.Rational) < 1)
-  let phaseTurns : VectorData (Lifted 1) 6 := .cons (phase.2.2.2.get 0).traversal.turn
-    (.cons (Lifted.zero positive) (.cons (phase.2.2.2.get 1).traversal.turn
-      (.cons (Lifted.zero positive) (.cons (phase.2.2.2.get 2).traversal.turn
+  let phaseTurns : VectorData (Lifted 1) 6 := .cons (phase.scans.get 0).traversal.turn
+    (.cons (Lifted.zero positive) (.cons (phase.scans.get 1).traversal.turn
+      (.cons (Lifted.zero positive) (.cons (phase.scans.get 2).traversal.turn
         (.cons (Lifted.zero positive) .nil)))))
   have localTurns (index : Fin 6) :
       Lifted.compose (phaseTurns.get index) (scans.get index).traversal.turn =
@@ -3168,9 +3174,9 @@ public theorem source_full_turn (quarter : Quadrant) (phase : PhaseRow quarter)
     rewrite [Lifted.zero_compose, Lifted.zero_compose, Lifted.zero_compose, Lifted.compose_zero]
     rfl
   have phaseZero : Lifted.sum positive phaseTurns.get TangentWord.order = Lifted.zero positive :=
-    (interleaved (phase.2.2.2.get 0).traversal.turn (phase.2.2.2.get 1).traversal.turn
-      (phase.2.2.2.get 2).traversal.turn).trans
-        (phase_readings quarter (caches.2.get quarter) phase.1 phase.2.1 phase.2.2.1 phase.2.2.2).2.1
+    (interleaved (phase.scans.get 0).traversal.turn (phase.scans.get 1).traversal.turn
+      (phase.scans.get 2).traversal.turn).trans
+        (phase_readings quarter (caches.2.get quarter) phase.source phase.columns phase.edges phase.scans).2.1
   calc
     _ = Lifted.compose (Lifted.zero positive)
         (Lifted.sum positive (fun index => (scans.get index).traversal.turn) TangentWord.order) :=
@@ -3193,17 +3199,17 @@ open Purelib.Geometry.Rational.Plane.Turn.Path (Sample)
 /-- Read the first column of the same retained quadrant expression bank at its actual native base point. -/
 private def columnAt (quarter : Quadrant) (point : Point Rational) : Pair Rational 1 :=
   let row := caches.2.get quarter
-  ⟨((row.2.1.first.get 0).get 0).eval (Point.environment point),
-    ((row.2.1.first.get 0).get 1).eval (Point.environment point)⟩
+  ⟨((row.expressions.first.get 0).get 0).eval (Point.environment point),
+    ((row.expressions.first.get 0).get 1).eval (Point.environment point)⟩
 
 /-- The retained Jacobian column is nonzero at every admitted point of its actual reference triangle. -/
 private theorem columnAt_nonzero (quarter : Quadrant) (point : Point Rational)
     (inside : Sector.Triangle.Contains quarter point) : columnAt quarter point ≠ 0 := by
   intro zero
   have bound := column_norm_lower quarter (caches.2.get quarter) point inside
-  have real : (((caches.2.get quarter).2.1.first.get 0).get 0).eval (Point.environment point) = 0 :=
+  have real : (((caches.2.get quarter).expressions.first.get 0).get 0).eval (Point.environment point) = 0 :=
     congrArg Pair.re zero
-  have imaginary : (((caches.2.get quarter).2.1.first.get 0).get 1).eval (Point.environment point) = 0 :=
+  have imaginary : (((caches.2.get quarter).expressions.first.get 0).get 1).eval (Point.environment point) = 0 :=
     congrArg Pair.im zero
   rewrite [real, imaginary, show (0 : Rational) ^ 2 + 0 ^ 2 = 0 by ring1] at bound
   exact (by decide : ¬ (1 / 16 : Rational) ≤ 0) bound
@@ -3225,8 +3231,8 @@ private theorem sample_product (quarter : Quadrant) (index : Fin 6) (actual : Im
   let ray := ((rays quarter).get index).2
   let point := ((positionMaps quarter).1.get index).eval (⟨sourceTime, 0⟩ : Point Rational)
   let phase := columnAt quarter point
-  let amount := (caches.2.get quarter).2.2.1.source.xx.eval (Point.environment point)
-  let sourceScale := (actual.1.2.1.curve.denominatorAt sourceTime).normSq
+  let amount := (caches.2.get quarter).pullback.source.xx.eval (Point.environment point)
+  let sourceScale := (actual.1.horizontal.curve.denominatorAt sourceTime).normSq
   let rawScale := (((rays quarter).get index).1.denominatorAt sourceTime).normSq
   have product := image_product quarter index actual sourceTime lower upper
   change 0 < amount ∧ phase * actual.2.position 1 sourceTime = Pair.scale amount (ray.position 1 sourceTime) at product
@@ -3442,7 +3448,7 @@ open Purelib.Data.List
 private theorem target_image_position (quarter : Quadrant) (index : Fin 6) (actual : Image quarter index true)
     (time : Rational) :
     let point := ((positionMaps quarter).2.get index).eval (⟨time, 0⟩ : Point Rational)
-    actual.1.2.1.curve.denominatorAt time ≠ 0 ∧
+    actual.1.horizontal.curve.denominatorAt time ≠ 0 ∧
       actual.2.position 1 time = Pair.scale (Stereographic.density.eval (Point.environment point))
         (((rays quarter).get index).2.position 1 time) := by
   intro point
@@ -3480,7 +3486,7 @@ private theorem target_readings (quarter : Quadrant) (index : Fin 6) (actual : I
   let ray := ((rays quarter).get index).2
   let point := fun time : Rational => ((positionMaps quarter).2.get index).eval (⟨time, 0⟩ : Point Rational)
   let density := fun time => Stereographic.density.eval (Point.environment (point time))
-  let factor := fun time => (actual.1.2.1.curve.denominatorAt time).normSq * density time *
+  let factor := fun time => (actual.1.horizontal.curve.denominatorAt time).normSq * density time *
     ((((rays quarter).get index).1.denominatorAt time).normSq)⁻¹
   have rawUnit := unit_scan_interval raw ray.edge_start ray.edge_stop
   have scanUnit := unit_scan_interval scan actual.2.edge_start actual.2.edge_stop
@@ -3497,7 +3503,7 @@ private theorem target_readings (quarter : Quadrant) (index : Fin 6) (actual : I
     rewrite [imageValue, (target_image_position quarter index actual time).2, rayValue,
       Pair.scale_scale, Pair.scale_scale]
     apply congrArg (fun amount : Rational => Pair.scale amount (ray.position 1 time))
-    change _ = (actual.1.2.1.curve.denominatorAt time).normSq * density time *
+    change _ = (actual.1.horizontal.curve.denominatorAt time).normSq * density time *
       ((((rays quarter).get index).1.denominatorAt time).normSq)⁻¹ *
         (((rays quarter).get index).1.denominatorAt time).normSq
     rewrite [Fraction.mul_assoc,

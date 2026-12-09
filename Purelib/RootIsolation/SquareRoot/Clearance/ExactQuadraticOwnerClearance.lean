@@ -2275,40 +2275,108 @@ private def shiftedUpperRight (box : QuadraticBox) (proper : box.Proper) : Quadr
   y_valid := (rightShift_proper proper.2).le
 
 set_option genInjectivity false in
+/-- Deferred-constructor, box-identity and ambient-dominance laws for `DirectBoxOwner`. -/
+structure DirectBoxOwnerLaws (parameter : Gaussian) (box : QuadraticBox) (owner : Owner parameter) : Prop where
+  /-- The retained owner equals the original deferred constructor on its own initial state. -/
+  deferred : owner = ownerOfState owner.parameterNonzero owner.track.initial
+  /-- The retained owner's initial box equals the supplied box exactly. -/
+  initialBox : owner.track.initial.box = box
+  /-- The retained owner's ambient equals the supplied box exactly. -/
+  ambientBox : owner.ambient = box
+  /-- The retained owner's boundary bound controls every ambient-line bound. -/
+  dominance : AmbientClearanceDominance owner
+
+set_option genInjectivity false in
+/-- Four-side resultant nonvanishing and direct boundary-clearance readback laws for `DirectBoxOwner`. -/
+structure DirectBoxOwnerClearance (parameter : Gaussian) (box : QuadraticBox) (owner : Owner parameter) : Prop where
+  /-- The exact left side resultant of the retained quadratic box is nonzero. -/
+  leftNonzero : QuadraticAxisElimination.verticalDeterminant parameter box.xLower ≠ 0
+  /-- The exact right side resultant of the retained quadratic box is nonzero. -/
+  rightNonzero : QuadraticAxisElimination.verticalDeterminant parameter box.xUpper ≠ 0
+  /-- The exact bottom side resultant of the retained quadratic box is nonzero. -/
+  bottomNonzero : QuadraticAxisElimination.horizontalDeterminant parameter box.yLower ≠ 0
+  /-- The exact top side resultant of the retained quadratic box is nonzero. -/
+  topNonzero : QuadraticAxisElimination.horizontalDeterminant parameter box.yUpper ≠ 0
+  /-- The retained initial boundary bound equals the exact four-resultant minimum. -/
+  initialClearanceBound : owner.track.initial.clearance.bound =
+    (directBoundaryClearance parameter box leftNonzero rightNonzero bottomNonzero topNonzero).bound
+  /-- The retained left ambient bound equals that same four-resultant minimum. -/
+  ambientLeftClearanceBound : owner.track.initial.ambientLeftClearance.bound =
+    (directBoundaryClearance parameter box leftNonzero rightNonzero bottomNonzero topNonzero).bound
+
+set_option genInjectivity false in
 /-- A directly certified quadratic owner on the exact supplied rational box.
 
 The record retains the deferred constructor identity, four nonzero resultants, box equalities and actual cached boundary
 and ambient clearance values. -/
 structure DirectBoxOwner (parameter : Gaussian) (box : QuadraticBox) where
-  /-- The actual directly certified quadratic owner. -/ owner : Owner parameter
-  /-- The retained owner equals the original deferred constructor on its own initial state. -/ deferred : owner =
-    ownerOfState owner.parameterNonzero owner.track.initial
-  /-- The retained owner's initial box equals the supplied box exactly. -/ initialBox : owner.track.initial.box = box
-  /-- The retained owner's ambient equals the supplied box exactly. -/ ambientBox : owner.ambient = box
-  /-- The retained owner's boundary bound controls every ambient-line bound. -/ dominance :
-    AmbientClearanceDominance owner
-  /-- The exact left side resultant of the retained quadratic box is nonzero. -/ leftNonzero :
-    QuadraticAxisElimination.verticalDeterminant
-      parameter box.xLower ≠ 0
-  /-- The exact right side resultant of the retained quadratic box is nonzero. -/ rightNonzero :
-    QuadraticAxisElimination.verticalDeterminant
-      parameter box.xUpper ≠ 0
-  /-- The exact bottom side resultant of the retained quadratic box is nonzero. -/ bottomNonzero :
-    QuadraticAxisElimination.horizontalDeterminant
-      parameter box.yLower ≠ 0
-  /-- The exact top side resultant of the retained quadratic box is nonzero. -/ topNonzero :
-    QuadraticAxisElimination.horizontalDeterminant
-      parameter box.yUpper ≠ 0
-  /-- The retained initial boundary bound equals the exact four-resultant minimum. -/ initialClearanceBound :
-    owner.track.initial.clearance.bound =
-    (directBoundaryClearance parameter box leftNonzero rightNonzero
-      bottomNonzero topNonzero).bound
-  /-- The retained left ambient bound equals that same four-resultant minimum. -/ ambientLeftClearanceBound :
-    owner.track.initial.ambientLeftClearance.bound =
-      (directBoundaryClearance parameter box leftNonzero rightNonzero
-        bottomNonzero topNonzero).bound
+  /-- The actual directly certified quadratic owner. -/
+  owner : Owner parameter
+  /-- Deferred-constructor, box-identity and ambient-dominance laws. -/
+  ownerLaws : DirectBoxOwnerLaws parameter box owner
+  /-- Four-side resultant nonvanishing and direct boundary-clearance readback laws. -/
+  clearanceLaws : DirectBoxOwnerClearance parameter box owner
 
 constructive_injectivity DirectBoxOwner
+
+namespace DirectBoxOwner
+
+/-- The retained owner equals the original deferred constructor on its own initial state. -/
+theorem deferred {parameter : Gaussian} {box : QuadraticBox} (direct : DirectBoxOwner parameter box) :
+    direct.owner = ownerOfState direct.owner.parameterNonzero direct.owner.track.initial :=
+  direct.ownerLaws.deferred
+
+/-- The retained owner's initial box equals the supplied box exactly. -/
+theorem initialBox {parameter : Gaussian} {box : QuadraticBox} (direct : DirectBoxOwner parameter box) :
+    direct.owner.track.initial.box = box :=
+  direct.ownerLaws.initialBox
+
+/-- The retained owner's ambient equals the supplied box exactly. -/
+theorem ambientBox {parameter : Gaussian} {box : QuadraticBox} (direct : DirectBoxOwner parameter box) :
+    direct.owner.ambient = box :=
+  direct.ownerLaws.ambientBox
+
+/-- The retained owner's boundary bound controls every ambient-line bound. -/
+theorem dominance {parameter : Gaussian} {box : QuadraticBox} (direct : DirectBoxOwner parameter box) :
+    AmbientClearanceDominance direct.owner :=
+  direct.ownerLaws.dominance
+
+/-- The exact left side resultant of the retained quadratic box is nonzero. -/
+theorem leftNonzero {parameter : Gaussian} {box : QuadraticBox} (direct : DirectBoxOwner parameter box) :
+    QuadraticAxisElimination.verticalDeterminant parameter box.xLower ≠ 0 :=
+  direct.clearanceLaws.leftNonzero
+
+/-- The exact right side resultant of the retained quadratic box is nonzero. -/
+theorem rightNonzero {parameter : Gaussian} {box : QuadraticBox} (direct : DirectBoxOwner parameter box) :
+    QuadraticAxisElimination.verticalDeterminant parameter box.xUpper ≠ 0 :=
+  direct.clearanceLaws.rightNonzero
+
+/-- The exact bottom side resultant of the retained quadratic box is nonzero. -/
+theorem bottomNonzero {parameter : Gaussian} {box : QuadraticBox} (direct : DirectBoxOwner parameter box) :
+    QuadraticAxisElimination.horizontalDeterminant parameter box.yLower ≠ 0 :=
+  direct.clearanceLaws.bottomNonzero
+
+/-- The exact top side resultant of the retained quadratic box is nonzero. -/
+theorem topNonzero {parameter : Gaussian} {box : QuadraticBox} (direct : DirectBoxOwner parameter box) :
+    QuadraticAxisElimination.horizontalDeterminant parameter box.yUpper ≠ 0 :=
+  direct.clearanceLaws.topNonzero
+
+/-- The retained initial boundary bound equals the exact four-resultant minimum. -/
+theorem initialClearanceBound {parameter : Gaussian} {box : QuadraticBox} (direct : DirectBoxOwner parameter box) :
+    direct.owner.track.initial.clearance.bound =
+      (directBoundaryClearance parameter box direct.leftNonzero direct.rightNonzero
+        direct.bottomNonzero direct.topNonzero).bound :=
+  direct.clearanceLaws.initialClearanceBound
+
+/-- The retained left ambient bound equals that same four-resultant minimum. -/
+theorem ambientLeftClearanceBound {parameter : Gaussian} {box : QuadraticBox}
+    (direct : DirectBoxOwner parameter box) :
+    direct.owner.track.initial.ambientLeftClearance.bound =
+      (directBoundaryClearance parameter box direct.leftNonzero direct.rightNonzero
+        direct.bottomNonzero direct.topNonzero).bound :=
+  direct.clearanceLaws.ambientLeftClearanceBound
+
+end DirectBoxOwner
 
 /-- Check all four side resultants and winding four on the supplied proper quadratic box.
 
@@ -2334,25 +2402,27 @@ owner. -/
             some
               { owner := directOwnerOfBox parameter parameterNonzero box proper
                   leftNonzero rightNonzero bottomNonzero topNonzero windingFour
-                deferred := rfl
-                initialBox := directOwnerOfBox_initial_box parameter
-                  parameterNonzero box proper leftNonzero rightNonzero
-                    bottomNonzero topNonzero windingFour
-                ambientBox := directOwnerOfBox_ambient parameter parameterNonzero
-                  box proper leftNonzero rightNonzero bottomNonzero topNonzero
-                    windingFour
-                dominance := directOwnerOfBox_ambientClearanceDominance parameter
-                  parameterNonzero box proper leftNonzero rightNonzero
-                    bottomNonzero topNonzero windingFour
-                leftNonzero := leftNonzero
-                rightNonzero := rightNonzero
-                bottomNonzero := bottomNonzero
-                topNonzero := topNonzero
-                initialClearanceBound :=
-                  directOwnerOfBox_initial_clearance_bound parameter
-                    parameterNonzero box proper leftNonzero rightNonzero
-                      bottomNonzero topNonzero windingFour
-                ambientLeftClearanceBound := rfl }
+                ownerLaws :=
+                  { deferred := rfl
+                    initialBox := directOwnerOfBox_initial_box parameter
+                      parameterNonzero box proper leftNonzero rightNonzero
+                        bottomNonzero topNonzero windingFour
+                    ambientBox := directOwnerOfBox_ambient parameter parameterNonzero
+                      box proper leftNonzero rightNonzero bottomNonzero topNonzero
+                        windingFour
+                    dominance := directOwnerOfBox_ambientClearanceDominance parameter
+                      parameterNonzero box proper leftNonzero rightNonzero
+                        bottomNonzero topNonzero windingFour }
+                clearanceLaws :=
+                  { leftNonzero := leftNonzero
+                    rightNonzero := rightNonzero
+                    bottomNonzero := bottomNonzero
+                    topNonzero := topNonzero
+                    initialClearanceBound :=
+                      directOwnerOfBox_initial_clearance_bound parameter
+                        parameterNonzero box proper leftNonzero rightNonzero
+                          bottomNonzero topNonzero windingFour
+                    ambientLeftClearanceBound := rfl } }
           else none
         else none
       else none
@@ -2515,6 +2585,46 @@ choice and elaborate the candidate check independently. -/
     (movingCandidateData? parameter parameterNonzero sourceBox sourceProper child)
 
 set_option genInjectivity false in
+/-- Owner-box identity, ambient dominance and bridge containment laws for a moving quadratic recenter. -/
+structure MovingRecenterOwnerLaws (parameter : Gaussian) (source owner bridgeOwner : Owner parameter)
+    (ownerBox : QuadraticBox) : Prop where
+  /-- The replacement retains its original deferred constructor identity. -/
+  deferred : owner = ownerOfState owner.parameterNonzero owner.track.initial
+  /-- The replacement initial box equals the retained owner box exactly. -/
+  ownerInitialBox : owner.track.initial.box = ownerBox
+  /-- The replacement ambient equals the retained owner box exactly. -/
+  ownerAmbientBox : owner.ambient = ownerBox
+  /-- The replacement boundary bound controls its four ambient-line bounds. -/
+  ownerDominance : AmbientClearanceDominance owner
+  /-- The retained bridge's initial box refines the original source box. -/
+  bridgeRefinesSource : bridgeOwner.track.initial.box.Refines source.track.initial.box
+  /-- The retained bridge's initial box lies strictly inside the replacement box. -/
+  bridgeStrictOwner : bridgeOwner.track.initial.box.StrictInterior owner.track.initial.box
+
+set_option genInjectivity false in
+/-- Four-side resultant nonvanishing and direct boundary-clearance readback laws for a moving recenter. -/
+structure MovingRecenterClearanceLaws (parameter : Gaussian) (owner : Owner parameter)
+    (ownerBox : QuadraticBox) : Prop where
+  /-- The exact left side resultant on the retained replacement box is nonzero. -/
+  ownerLeftNonzero : QuadraticAxisElimination.verticalDeterminant parameter ownerBox.xLower ≠ 0
+  /-- The exact right side resultant on the retained replacement box is nonzero. -/
+  ownerRightNonzero : QuadraticAxisElimination.verticalDeterminant parameter ownerBox.xUpper ≠ 0
+  /-- The exact bottom side resultant on the retained replacement box is nonzero. -/
+  ownerBottomNonzero : QuadraticAxisElimination.horizontalDeterminant parameter ownerBox.yLower ≠ 0
+  /-- The exact top side resultant on the retained replacement box is nonzero. -/
+  ownerTopNonzero : QuadraticAxisElimination.horizontalDeterminant parameter ownerBox.yUpper ≠ 0
+  /-- The replacement boundary bound equals its exact retained four-resultant clearance. -/
+  ownerDirectClearanceBound :
+    owner.track.initial.clearance.bound =
+      (directBoundaryClearance parameter ownerBox
+        ownerLeftNonzero ownerRightNonzero ownerBottomNonzero ownerTopNonzero).bound
+  /-- The replacement left ambient bound equals its exact retained four-resultant clearance. -/
+  ownerAmbientLeftClearanceBound :
+    owner.track.initial.ambientLeftClearance.bound =
+      (directBoundaryClearance parameter ownerBox
+        ownerLeftNonzero ownerRightNonzero ownerBottomNonzero ownerTopNonzero).bound
+
+set_option genInjectivity false in
 /-- A quadratic owner whose box may move instead of remaining nested.  The
 displayed bridge owner refines the source and is strictly inside the moved
 owner; refining that bridge once supplies the common strict tail used by the
@@ -2524,51 +2634,91 @@ refiner eagerly.
 The selected moving recenter retains the same source owner and target parameter, with its cached box and exact
 owner-construction readbacks. -/
 structure MovingRecenter (parameter : Gaussian) (source : Owner parameter) where
-  /-- The actual directly certified replacement owner. -/ owner : Owner parameter
-  /-- The replacement retains its original deferred constructor identity. -/ deferred : owner =
-    ownerOfState owner.parameterNonzero owner.track.initial
+  /-- The actual directly certified replacement owner. -/
+  owner : Owner parameter
   /-- The directly certified box used to construct `owner`.  Retaining this
   value avoids transporting dependent boundary-clearance data merely to
   inspect its four executable side bounds. -/
   ownerBox : QuadraticBox
-  /-- The replacement initial box equals the retained owner box exactly. -/ ownerInitialBox : owner.track.initial.box =
-    ownerBox
-  /-- The replacement ambient equals the retained owner box exactly. -/ ownerAmbientBox : owner.ambient = ownerBox
-  /-- The replacement boundary bound controls its four ambient-line bounds. -/ ownerDominance :
-    AmbientClearanceDominance owner
-  /-- The original certified bridge owner connecting source and replacement. -/ bridgeOwner :
-    Owner parameter
-  /-- The retained bridge's initial box refines the original source box. -/ bridgeRefinesSource :
-    bridgeOwner.track.initial.box.Refines
-    source.track.initial.box
-  /-- The retained bridge's initial box lies strictly inside the replacement box. -/ bridgeStrictOwner :
-    bridgeOwner.track.initial.box.StrictInterior
-    owner.track.initial.box
-  /-- The exact left side resultant on the retained replacement box is nonzero. -/ ownerLeftNonzero :
-    QuadraticAxisElimination.verticalDeterminant
-      parameter ownerBox.xLower ≠ 0
-  /-- The exact right side resultant on the retained replacement box is nonzero. -/ ownerRightNonzero :
-    QuadraticAxisElimination.verticalDeterminant
-      parameter ownerBox.xUpper ≠ 0
-  /-- The exact bottom side resultant on the retained replacement box is nonzero. -/ ownerBottomNonzero :
-    QuadraticAxisElimination.horizontalDeterminant
-      parameter ownerBox.yLower ≠ 0
-  /-- The exact top side resultant on the retained replacement box is nonzero. -/ ownerTopNonzero :
-    QuadraticAxisElimination.horizontalDeterminant
-      parameter ownerBox.yUpper ≠ 0
-  /-- The replacement boundary bound equals its exact retained four-resultant clearance. -/ ownerDirectClearanceBound :
-    owner.track.initial.clearance.bound =
-    (directBoundaryClearance parameter ownerBox
-      ownerLeftNonzero ownerRightNonzero ownerBottomNonzero
-        ownerTopNonzero).bound
-  /-- The replacement left ambient bound equals its exact retained four-resultant clearance. -/
-    ownerAmbientLeftClearanceBound :
-    owner.track.initial.ambientLeftClearance.bound =
-      (directBoundaryClearance parameter ownerBox
-        ownerLeftNonzero ownerRightNonzero ownerBottomNonzero
-          ownerTopNonzero).bound
+  /-- The original certified bridge owner connecting source and replacement. -/
+  bridgeOwner : Owner parameter
+  /-- Owner-box identity, ambient dominance and bridge containment laws. -/
+  ownerLaws : MovingRecenterOwnerLaws parameter source owner bridgeOwner ownerBox
+  /-- Four-side resultant nonvanishing and direct boundary-clearance readback laws. -/
+  clearanceLaws : MovingRecenterClearanceLaws parameter owner ownerBox
 
 constructive_injectivity MovingRecenter
+
+namespace MovingRecenter
+
+/-- The replacement retains its original deferred constructor identity. -/
+theorem deferred {parameter : Gaussian} {source : Owner parameter} (reset : MovingRecenter parameter source) :
+    reset.owner = ownerOfState reset.owner.parameterNonzero reset.owner.track.initial :=
+  reset.ownerLaws.deferred
+
+/-- The replacement initial box equals the retained owner box exactly. -/
+theorem ownerInitialBox {parameter : Gaussian} {source : Owner parameter} (reset : MovingRecenter parameter source) :
+    reset.owner.track.initial.box = reset.ownerBox :=
+  reset.ownerLaws.ownerInitialBox
+
+/-- The replacement ambient equals the retained owner box exactly. -/
+theorem ownerAmbientBox {parameter : Gaussian} {source : Owner parameter} (reset : MovingRecenter parameter source) :
+    reset.owner.ambient = reset.ownerBox :=
+  reset.ownerLaws.ownerAmbientBox
+
+/-- The replacement boundary bound controls its four ambient-line bounds. -/
+theorem ownerDominance {parameter : Gaussian} {source : Owner parameter} (reset : MovingRecenter parameter source) :
+    AmbientClearanceDominance reset.owner :=
+  reset.ownerLaws.ownerDominance
+
+/-- The retained bridge's initial box refines the original source box. -/
+theorem bridgeRefinesSource {parameter : Gaussian} {source : Owner parameter}
+    (reset : MovingRecenter parameter source) :
+    reset.bridgeOwner.track.initial.box.Refines source.track.initial.box :=
+  reset.ownerLaws.bridgeRefinesSource
+
+/-- The retained bridge's initial box lies strictly inside the replacement box. -/
+theorem bridgeStrictOwner {parameter : Gaussian} {source : Owner parameter} (reset : MovingRecenter parameter source) :
+    reset.bridgeOwner.track.initial.box.StrictInterior reset.owner.track.initial.box :=
+  reset.ownerLaws.bridgeStrictOwner
+
+/-- The exact left side resultant on the retained replacement box is nonzero. -/
+theorem ownerLeftNonzero {parameter : Gaussian} {source : Owner parameter} (reset : MovingRecenter parameter source) :
+    QuadraticAxisElimination.verticalDeterminant parameter reset.ownerBox.xLower ≠ 0 :=
+  reset.clearanceLaws.ownerLeftNonzero
+
+/-- The exact right side resultant on the retained replacement box is nonzero. -/
+theorem ownerRightNonzero {parameter : Gaussian} {source : Owner parameter} (reset : MovingRecenter parameter source) :
+    QuadraticAxisElimination.verticalDeterminant parameter reset.ownerBox.xUpper ≠ 0 :=
+  reset.clearanceLaws.ownerRightNonzero
+
+/-- The exact bottom side resultant on the retained replacement box is nonzero. -/
+theorem ownerBottomNonzero {parameter : Gaussian} {source : Owner parameter} (reset : MovingRecenter parameter source) :
+    QuadraticAxisElimination.horizontalDeterminant parameter reset.ownerBox.yLower ≠ 0 :=
+  reset.clearanceLaws.ownerBottomNonzero
+
+/-- The exact top side resultant on the retained replacement box is nonzero. -/
+theorem ownerTopNonzero {parameter : Gaussian} {source : Owner parameter} (reset : MovingRecenter parameter source) :
+    QuadraticAxisElimination.horizontalDeterminant parameter reset.ownerBox.yUpper ≠ 0 :=
+  reset.clearanceLaws.ownerTopNonzero
+
+/-- The replacement boundary bound equals its exact retained four-resultant clearance. -/
+theorem ownerDirectClearanceBound {parameter : Gaussian} {source : Owner parameter}
+    (reset : MovingRecenter parameter source) :
+    reset.owner.track.initial.clearance.bound =
+      (directBoundaryClearance parameter reset.ownerBox
+        reset.ownerLeftNonzero reset.ownerRightNonzero reset.ownerBottomNonzero reset.ownerTopNonzero).bound :=
+  reset.clearanceLaws.ownerDirectClearanceBound
+
+/-- The replacement left ambient bound equals its exact retained four-resultant clearance. -/
+theorem ownerAmbientLeftClearanceBound {parameter : Gaussian} {source : Owner parameter}
+    (reset : MovingRecenter parameter source) :
+    reset.owner.track.initial.ambientLeftClearance.bound =
+      (directBoundaryClearance parameter reset.ownerBox
+        reset.ownerLeftNonzero reset.ownerRightNonzero reset.ownerBottomNonzero reset.ownerTopNonzero).bound :=
+  reset.clearanceLaws.ownerAmbientLeftClearanceBound
+
+end MovingRecenter
 
 /-- Attach the supplied bridge owner to the actual checked moving candidate.
 
@@ -2585,25 +2735,26 @@ input owners. -/
     | some data =>
         exact some
           { owner := data.moved.owner
-            deferred := data.moved.deferred
             ownerBox := data.candidate
-            ownerInitialBox := data.moved.initialBox
-            ownerAmbientBox := data.moved.ambientBox
-            ownerDominance := data.moved.dominance
             bridgeOwner := bridgeOwner
-            bridgeRefinesSource := by
-              rw [bridgeBox]
-              exact childRefines
-            bridgeStrictOwner := by
-              rw [bridgeBox, data.moved.initialBox]
-              exact data.childStrict
-            ownerLeftNonzero := data.moved.leftNonzero
-            ownerRightNonzero := data.moved.rightNonzero
-            ownerBottomNonzero := data.moved.bottomNonzero
-            ownerTopNonzero := data.moved.topNonzero
-            ownerDirectClearanceBound := data.moved.initialClearanceBound
-            ownerAmbientLeftClearanceBound :=
-              data.moved.ambientLeftClearanceBound }
+            ownerLaws :=
+              { deferred := data.moved.deferred
+                ownerInitialBox := data.moved.initialBox
+                ownerAmbientBox := data.moved.ambientBox
+                ownerDominance := data.moved.dominance
+                bridgeRefinesSource := by
+                  rw [bridgeBox]
+                  exact childRefines
+                bridgeStrictOwner := by
+                  rw [bridgeBox, data.moved.initialBox]
+                  exact data.childStrict }
+            clearanceLaws :=
+              { ownerLeftNonzero := data.moved.leftNonzero
+                ownerRightNonzero := data.moved.rightNonzero
+                ownerBottomNonzero := data.moved.bottomNonzero
+                ownerTopNonzero := data.moved.topNonzero
+                ownerDirectClearanceBound := data.moved.initialClearanceBound
+                ownerAmbientLeftClearanceBound := data.moved.ambientLeftClearanceBound } }
 
 /-- Move a quadratic continuation window gently toward an overlapping
 midpoint child.  The replacement keeps the source width, is independently
@@ -3418,6 +3569,96 @@ theorem reservedTransport_congr_owner
   subst right
   rfl
 
+set_option genInjectivity false in
+/-- Box-identity and four ambient-line bound equalities for `AmbientReservedTransportCache`. -/
+structure AmbientReservedTransportBounds {source target : Gaussian}
+    (owner : Owner source) (targetNonzero : target ≠ 0)
+    (small : Gaussian.Norm.Basic.normSq (source - target) <
+      owner.track.initial.clearance.bound) (reserve : Coordinate)
+    (leftSmall : Gaussian.Norm.Basic.normSq (source - target) <
+      owner.track.initial.ambientLeftClearance.bound)
+    (rightSmall : Gaussian.Norm.Basic.normSq (source - target) <
+      owner.track.initial.ambientRightClearance.bound)
+    (bottomSmall : Gaussian.Norm.Basic.normSq (source - target) <
+      owner.track.initial.ambientBottomClearance.bound)
+    (topSmall : Gaussian.Norm.Basic.normSq (source - target) <
+      owner.track.initial.ambientTopClearance.bound) : Prop where
+  /-- The selected original transport keeps the source initial box exactly. -/
+  initialBox :
+    (reservedTransport owner targetNonzero small reserve).track.initial.box =
+      owner.track.initial.box
+  /-- The selected original transport keeps the source ambient exactly. -/
+  ambientBox :
+    (reservedTransport owner targetNonzero small reserve).ambient = owner.ambient
+  /-- The selected transport retains the exact computed left ambient-line bound. -/
+  ambientLeftBound :
+    (reservedTransport owner targetNonzero small
+        reserve).track.initial.ambientLeftClearance.bound =
+      (ambientLeftAfterMove owner leftSmall).bound
+  /-- The selected transport retains the exact computed right ambient-line bound. -/
+  ambientRightBound :
+    (reservedTransport owner targetNonzero small
+        reserve).track.initial.ambientRightClearance.bound =
+      (ambientRightAfterMove owner rightSmall).bound
+  /-- The selected transport retains the exact computed bottom ambient-line bound. -/
+  ambientBottomBound :
+    (reservedTransport owner targetNonzero small
+        reserve).track.initial.ambientBottomClearance.bound =
+      (ambientBottomAfterMove owner bottomSmall).bound
+  /-- The selected transport retains the exact computed top ambient-line bound. -/
+  ambientTopBound :
+    (reservedTransport owner targetNonzero small
+        reserve).track.initial.ambientTopClearance.bound =
+      (ambientTopAfterMove owner topSmall).bound
+
+set_option genInjectivity false in
+/-- Boundary-minimum equality and four ambient-line dominance inequalities for `AmbientReservedTransportCache`. -/
+structure AmbientReservedTransportClearance {source target : Gaussian}
+    (owner : Owner source) (targetNonzero : target ≠ 0)
+    (small : Gaussian.Norm.Basic.normSq (source - target) <
+      owner.track.initial.clearance.bound) (reserve : Coordinate)
+    (leftSmall : Gaussian.Norm.Basic.normSq (source - target) <
+      owner.track.initial.ambientLeftClearance.bound)
+    (rightSmall : Gaussian.Norm.Basic.normSq (source - target) <
+      owner.track.initial.ambientRightClearance.bound)
+    (bottomSmall : Gaussian.Norm.Basic.normSq (source - target) <
+      owner.track.initial.ambientBottomClearance.bound)
+    (topSmall : Gaussian.Norm.Basic.normSq (source - target) <
+      owner.track.initial.ambientTopClearance.bound) : Prop where
+  /-- The selected transport's boundary bound equals the minimum of its four actual transported line bounds. -/
+  clearanceBound :
+    (reservedTransport owner targetNonzero small
+        reserve).track.initial.clearance.bound =
+      min (ambientLeftAfterMove owner leftSmall).bound
+        (min (ambientRightAfterMove owner rightSmall).bound
+          (min (ambientBottomAfterMove owner bottomSmall).bound
+            (ambientTopAfterMove owner topSmall).bound))
+  /-- The selected transport's boundary minimum is no larger than its retained left ambient bound. -/
+  clearanceLeAmbientLeft :
+    (reservedTransport owner targetNonzero small
+        reserve).track.initial.clearance.bound <=
+      (reservedTransport owner targetNonzero small
+        reserve).track.initial.ambientLeftClearance.bound
+  /-- The selected transport's boundary minimum is no larger than its retained right ambient bound. -/
+  clearanceLeAmbientRight :
+    (reservedTransport owner targetNonzero small
+        reserve).track.initial.clearance.bound <=
+      (reservedTransport owner targetNonzero small
+        reserve).track.initial.ambientRightClearance.bound
+  /-- The selected transport's boundary minimum is no larger than its retained bottom ambient bound. -/
+  clearanceLeAmbientBottom :
+    (reservedTransport owner targetNonzero small
+        reserve).track.initial.clearance.bound <=
+      (reservedTransport owner targetNonzero small
+        reserve).track.initial.ambientBottomClearance.bound
+  /-- The selected transport's boundary minimum is no larger than its retained top ambient bound. -/
+  clearanceLeAmbientTop :
+    (reservedTransport owner targetNonzero small
+        reserve).track.initial.clearance.bound <=
+      (reservedTransport owner targetNonzero small
+        reserve).track.initial.ambientTopClearance.bound
+
+set_option genInjectivity false in
 /-- Public structural cache for the inexpensive ambient-Rouché branch of
 `reservedTransport`.  Downstream continuation proofs can use the retained box
 and the fact that its boundary clearance controls every ambient line without
@@ -3433,60 +3674,121 @@ structure AmbientReservedTransportCache {source target : Gaussian}
     (bottomSmall : Gaussian.Norm.Basic.normSq (source - target) <
       owner.track.initial.ambientBottomClearance.bound)
     (topSmall : Gaussian.Norm.Basic.normSq (source - target) <
-      owner.track.initial.ambientTopClearance.bound) where
-  /-- The selected original transport keeps the source initial box exactly. -/ initialBox :
+      owner.track.initial.ambientTopClearance.bound) : Prop where
+  /-- Box-identity and four ambient-line bound equalities. -/
+  bounds : AmbientReservedTransportBounds owner targetNonzero small reserve
+    leftSmall rightSmall bottomSmall topSmall
+  /-- Boundary-minimum equality and four ambient-line dominance inequalities. -/
+  clearance : AmbientReservedTransportClearance owner targetNonzero small reserve
+    leftSmall rightSmall bottomSmall topSmall
+
+namespace AmbientReservedTransportCache
+
+variable {source target : Gaussian} {owner : Owner source} {targetNonzero : target ≠ 0}
+  {small : Gaussian.Norm.Basic.normSq (source - target) < owner.track.initial.clearance.bound}
+  {reserve : Coordinate}
+  {leftSmall : Gaussian.Norm.Basic.normSq (source - target) <
+    owner.track.initial.ambientLeftClearance.bound}
+  {rightSmall : Gaussian.Norm.Basic.normSq (source - target) <
+    owner.track.initial.ambientRightClearance.bound}
+  {bottomSmall : Gaussian.Norm.Basic.normSq (source - target) <
+    owner.track.initial.ambientBottomClearance.bound}
+  {topSmall : Gaussian.Norm.Basic.normSq (source - target) <
+    owner.track.initial.ambientTopClearance.bound}
+
+/-- The selected original transport keeps the source initial box exactly. -/
+theorem initialBox (cache : AmbientReservedTransportCache owner targetNonzero small reserve
+      leftSmall rightSmall bottomSmall topSmall) :
     (reservedTransport owner targetNonzero small reserve).track.initial.box =
-      owner.track.initial.box
-  /-- The selected original transport keeps the source ambient exactly. -/ ambientBox :
-    (reservedTransport owner targetNonzero small reserve).ambient = owner.ambient
-  /-- The selected transport retains the exact computed left ambient-line bound. -/ ambientLeftBound :
+      owner.track.initial.box :=
+  cache.bounds.initialBox
+
+/-- The selected original transport keeps the source ambient exactly. -/
+theorem ambientBox (cache : AmbientReservedTransportCache owner targetNonzero small reserve
+      leftSmall rightSmall bottomSmall topSmall) :
+    (reservedTransport owner targetNonzero small reserve).ambient = owner.ambient :=
+  cache.bounds.ambientBox
+
+/-- The selected transport retains the exact computed left ambient-line bound. -/
+theorem ambientLeftBound (cache : AmbientReservedTransportCache owner targetNonzero small reserve
+      leftSmall rightSmall bottomSmall topSmall) :
     (reservedTransport owner targetNonzero small
         reserve).track.initial.ambientLeftClearance.bound =
-      (ambientLeftAfterMove owner leftSmall).bound
-  /-- The selected transport retains the exact computed right ambient-line bound. -/ ambientRightBound :
+      (ambientLeftAfterMove owner leftSmall).bound :=
+  cache.bounds.ambientLeftBound
+
+/-- The selected transport retains the exact computed right ambient-line bound. -/
+theorem ambientRightBound (cache : AmbientReservedTransportCache owner targetNonzero small reserve
+      leftSmall rightSmall bottomSmall topSmall) :
     (reservedTransport owner targetNonzero small
         reserve).track.initial.ambientRightClearance.bound =
-      (ambientRightAfterMove owner rightSmall).bound
-  /-- The selected transport retains the exact computed bottom ambient-line bound. -/ ambientBottomBound :
+      (ambientRightAfterMove owner rightSmall).bound :=
+  cache.bounds.ambientRightBound
+
+/-- The selected transport retains the exact computed bottom ambient-line bound. -/
+theorem ambientBottomBound (cache : AmbientReservedTransportCache owner targetNonzero small reserve
+      leftSmall rightSmall bottomSmall topSmall) :
     (reservedTransport owner targetNonzero small
         reserve).track.initial.ambientBottomClearance.bound =
-      (ambientBottomAfterMove owner bottomSmall).bound
-  /-- The selected transport retains the exact computed top ambient-line bound. -/ ambientTopBound :
+      (ambientBottomAfterMove owner bottomSmall).bound :=
+  cache.bounds.ambientBottomBound
+
+/-- The selected transport retains the exact computed top ambient-line bound. -/
+theorem ambientTopBound (cache : AmbientReservedTransportCache owner targetNonzero small reserve
+      leftSmall rightSmall bottomSmall topSmall) :
     (reservedTransport owner targetNonzero small
         reserve).track.initial.ambientTopClearance.bound =
-      (ambientTopAfterMove owner topSmall).bound
-  /-- The selected transport's boundary bound equals the minimum of its four actual transported line bounds. -/
-    clearanceBound :
+      (ambientTopAfterMove owner topSmall).bound :=
+  cache.bounds.ambientTopBound
+
+/-- The selected transport's boundary bound equals the minimum of its four actual transported line bounds. -/
+theorem clearanceBound (cache : AmbientReservedTransportCache owner targetNonzero small reserve
+      leftSmall rightSmall bottomSmall topSmall) :
     (reservedTransport owner targetNonzero small
         reserve).track.initial.clearance.bound =
       min (ambientLeftAfterMove owner leftSmall).bound
         (min (ambientRightAfterMove owner rightSmall).bound
           (min (ambientBottomAfterMove owner bottomSmall).bound
-            (ambientTopAfterMove owner topSmall).bound))
-  /-- The selected transport's boundary minimum is no larger than its retained left ambient bound. -/
-    clearanceLeAmbientLeft :
+            (ambientTopAfterMove owner topSmall).bound)) :=
+  cache.clearance.clearanceBound
+
+/-- The selected transport's boundary minimum is no larger than its retained left ambient bound. -/
+theorem clearanceLeAmbientLeft (cache : AmbientReservedTransportCache owner targetNonzero small reserve
+      leftSmall rightSmall bottomSmall topSmall) :
     (reservedTransport owner targetNonzero small
         reserve).track.initial.clearance.bound <=
       (reservedTransport owner targetNonzero small
-        reserve).track.initial.ambientLeftClearance.bound
-  /-- The selected transport's boundary minimum is no larger than its retained right ambient bound. -/
-    clearanceLeAmbientRight :
+        reserve).track.initial.ambientLeftClearance.bound :=
+  cache.clearance.clearanceLeAmbientLeft
+
+/-- The selected transport's boundary minimum is no larger than its retained right ambient bound. -/
+theorem clearanceLeAmbientRight (cache : AmbientReservedTransportCache owner targetNonzero small reserve
+      leftSmall rightSmall bottomSmall topSmall) :
     (reservedTransport owner targetNonzero small
         reserve).track.initial.clearance.bound <=
       (reservedTransport owner targetNonzero small
-        reserve).track.initial.ambientRightClearance.bound
-  /-- The selected transport's boundary minimum is no larger than its retained bottom ambient bound. -/
-    clearanceLeAmbientBottom :
+        reserve).track.initial.ambientRightClearance.bound :=
+  cache.clearance.clearanceLeAmbientRight
+
+/-- The selected transport's boundary minimum is no larger than its retained bottom ambient bound. -/
+theorem clearanceLeAmbientBottom (cache : AmbientReservedTransportCache owner targetNonzero small reserve
+      leftSmall rightSmall bottomSmall topSmall) :
     (reservedTransport owner targetNonzero small
         reserve).track.initial.clearance.bound <=
       (reservedTransport owner targetNonzero small
-        reserve).track.initial.ambientBottomClearance.bound
-  /-- The selected transport's boundary minimum is no larger than its retained top ambient bound. -/
-    clearanceLeAmbientTop :
+        reserve).track.initial.ambientBottomClearance.bound :=
+  cache.clearance.clearanceLeAmbientBottom
+
+/-- The selected transport's boundary minimum is no larger than its retained top ambient bound. -/
+theorem clearanceLeAmbientTop (cache : AmbientReservedTransportCache owner targetNonzero small reserve
+      leftSmall rightSmall bottomSmall topSmall) :
     (reservedTransport owner targetNonzero small
         reserve).track.initial.clearance.bound <=
       (reservedTransport owner targetNonzero small
-        reserve).track.initial.ambientTopClearance.bound
+        reserve).track.initial.ambientTopClearance.bound :=
+  cache.clearance.clearanceLeAmbientTop
+
+end AmbientReservedTransportCache
 
 /-- Cache the selected ambient-Rouché transport branch from its exact rational
 comparisons. -/
@@ -3517,56 +3819,58 @@ theorem reservedTransportAmbientCache {source target : Gaussian}
     rw [dite_eq_left leftSmall, dite_eq_left rightSmall, dite_eq_left bottomSmall,
       dite_eq_left topSmall, dite_eq_left reserveSmall]
   refine
-    { initialBox := by
-        rw [selected]
-        exact ambientRoucheTransport_initial_box owner targetNonzero small
-          leftSmall rightSmall bottomSmall topSmall
-      ambientBox := by
-        rw [selected]
-        exact ambientRoucheTransport_ambient owner targetNonzero small
-          leftSmall rightSmall bottomSmall topSmall
-      ambientLeftBound := by
-        rw [selected]
-        rfl
-      ambientRightBound := by
-        rw [selected]
-        rfl
-      ambientBottomBound := by
-        rw [selected]
-        rfl
-      ambientTopBound := by
-        rw [selected]
-        rfl
-      clearanceBound := by
-        rw [selected]
-        change (ambientAfterMoveClearance owner leftSmall rightSmall bottomSmall
-          topSmall).bound = _
-        exact ambientAfterMoveClearance_bound owner leftSmall rightSmall
-          bottomSmall topSmall
-      clearanceLeAmbientLeft := by
-        rw [selected]
-        change (ambientAfterMoveClearance owner leftSmall rightSmall bottomSmall
-          topSmall).bound <= (ambientLeftAfterMove owner leftSmall).bound
-        exact ambientAfterMoveClearance_le_left owner leftSmall rightSmall
-          bottomSmall topSmall
-      clearanceLeAmbientRight := by
-        rw [selected]
-        change (ambientAfterMoveClearance owner leftSmall rightSmall bottomSmall
-          topSmall).bound <= (ambientRightAfterMove owner rightSmall).bound
-        exact ambientAfterMoveClearance_le_right owner leftSmall rightSmall
-          bottomSmall topSmall
-      clearanceLeAmbientBottom := by
-        rw [selected]
-        change (ambientAfterMoveClearance owner leftSmall rightSmall bottomSmall
-          topSmall).bound <= (ambientBottomAfterMove owner bottomSmall).bound
-        exact ambientAfterMoveClearance_le_bottom owner leftSmall rightSmall
-          bottomSmall topSmall
-      clearanceLeAmbientTop := by
-        rw [selected]
-        change (ambientAfterMoveClearance owner leftSmall rightSmall bottomSmall
-          topSmall).bound <= (ambientTopAfterMove owner topSmall).bound
-        exact ambientAfterMoveClearance_le_top owner leftSmall rightSmall
-          bottomSmall topSmall }
+    { bounds :=
+        { initialBox := by
+            rw [selected]
+            exact ambientRoucheTransport_initial_box owner targetNonzero small
+              leftSmall rightSmall bottomSmall topSmall
+          ambientBox := by
+            rw [selected]
+            exact ambientRoucheTransport_ambient owner targetNonzero small
+              leftSmall rightSmall bottomSmall topSmall
+          ambientLeftBound := by
+            rw [selected]
+            rfl
+          ambientRightBound := by
+            rw [selected]
+            rfl
+          ambientBottomBound := by
+            rw [selected]
+            rfl
+          ambientTopBound := by
+            rw [selected]
+            rfl }
+      clearance :=
+        { clearanceBound := by
+            rw [selected]
+            change (ambientAfterMoveClearance owner leftSmall rightSmall bottomSmall
+              topSmall).bound = _
+            exact ambientAfterMoveClearance_bound owner leftSmall rightSmall
+              bottomSmall topSmall
+          clearanceLeAmbientLeft := by
+            rw [selected]
+            change (ambientAfterMoveClearance owner leftSmall rightSmall bottomSmall
+              topSmall).bound <= (ambientLeftAfterMove owner leftSmall).bound
+            exact ambientAfterMoveClearance_le_left owner leftSmall rightSmall
+              bottomSmall topSmall
+          clearanceLeAmbientRight := by
+            rw [selected]
+            change (ambientAfterMoveClearance owner leftSmall rightSmall bottomSmall
+              topSmall).bound <= (ambientRightAfterMove owner rightSmall).bound
+            exact ambientAfterMoveClearance_le_right owner leftSmall rightSmall
+              bottomSmall topSmall
+          clearanceLeAmbientBottom := by
+            rw [selected]
+            change (ambientAfterMoveClearance owner leftSmall rightSmall bottomSmall
+              topSmall).bound <= (ambientBottomAfterMove owner bottomSmall).bound
+            exact ambientAfterMoveClearance_le_bottom owner leftSmall rightSmall
+              bottomSmall topSmall
+          clearanceLeAmbientTop := by
+            rw [selected]
+            change (ambientAfterMoveClearance owner leftSmall rightSmall bottomSmall
+              topSmall).bound <= (ambientTopAfterMove owner topSmall).bound
+            exact ambientAfterMoveClearance_le_top owner leftSmall rightSmall
+              bottomSmall topSmall } }
 
 /-- The ambient branch cache packages the transported owner with the same
 boundary-to-ambient dominance invariant. -/

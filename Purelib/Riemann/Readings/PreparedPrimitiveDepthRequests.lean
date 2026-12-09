@@ -11,7 +11,6 @@ import Purelib.Riemann.Paths.PreparedCheckedPrimitivePaths
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
 import Purelib.Riemann.Readings.UniformPreparedRequests
 public import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 
 open Purelib.Data.Rat.Geometric.QuarterRadius (quarterRadius_antitone)
 

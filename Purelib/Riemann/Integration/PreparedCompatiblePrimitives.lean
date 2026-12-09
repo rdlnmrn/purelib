@@ -29,7 +29,6 @@ import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 import Mathlib.Order.Basic

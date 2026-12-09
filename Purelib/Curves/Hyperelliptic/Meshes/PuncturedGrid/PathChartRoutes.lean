@@ -1,6 +1,6 @@
 module
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.MeshEdgeContainment
-import Purelib.Riemann.Meshes.FramedPuncturedGrid
+public import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.GridLiftedMesh
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Curves.Hyperelliptic.Basic

@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Mesh
+public import Purelib.Geometry.Rational.Box.Polynomial.Tagged
 public import Purelib.Polynomial.Multivariate.Rational.Bounds
 import Purelib.Data.Rat.Bounds.Square
 import Purelib.Tactic.Ring

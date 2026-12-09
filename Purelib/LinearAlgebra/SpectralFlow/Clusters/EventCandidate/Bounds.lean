@@ -2,7 +2,7 @@ module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventCandidate.Source
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Horner
-public import Purelib.Algebra.FiniteSum.Rational.Order
+import Purelib.Algebra.FiniteSum.Rational.Order
 public import Purelib.Polynomial.Approximation.Gaussian.Residual
 public import Purelib.LinearAlgebra.Matrix.Determinant.Coherent
 import Purelib.Data.Vector.Basic
@@ -28,7 +28,7 @@ open Purelib.Data.Rat.Fraction.Order.Arithmetic
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.Algebra.FiniteSum
 open Purelib.Data.Rat
-open Purelib.Data.Fin.Product
+open Purelib.Data.Fin (divNat modNat divNat_mkDivMod modNat_mkDivMod mkDivMod_divNat_modNat)
 open Purelib.LinearAlgebra renaming Matrix → SquareMatrix
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path (RawPiece)
 open Purelib.LinearAlgebra.PolynomialMatrix
@@ -101,7 +101,7 @@ structure CandidateErrorBounds {n : Nat} {piece : RawPiece n} {cache : Coefficie
   /-- The original coefficient and companion-row indexed disk bounds. -/
   entries : Purelib.Data.Vector Purelib.Polynomial.Bounds.Horner (n * q.natDegree)
   /-- Every entry reads the same original characteristic coefficient and companion row. -/
-  entries_eq : ∀ column row, entries (Code.encode (column, row)) = Gaussian.Bounds.Horner.onDisk
+  entries_eq : ∀ column row, entries (Fin.mkDivMod column row) = Gaussian.Bounds.Horner.onDisk
     (companionErrorPolynomial source.companion.matrix
       (vectorOfFn fun index => if index.val + 1 = q.natDegree then source.companion.leadingInverse else 0)
       (Purelib.Data.List.getD view.table.coeffs.tail.reverse column.val 0).coeffs row) radius
@@ -121,9 +121,9 @@ def CandidateErrorBounds.prepare {n : Nat} {piece : RawPiece n} {cache : Coeffic
   let entries := vectorOfFn fun index => Gaussian.Bounds.Horner.onDisk
     (companionErrorPolynomial source.companion.matrix
       (vectorOfFn fun i => if i.val + 1 = q.natDegree then source.companion.leadingInverse else 0)
-      (Purelib.Data.List.getD view.table.coeffs.tail.reverse (Code.left index).val 0).coeffs (Code.right index)) radius
+      (Purelib.Data.List.getD view.table.coeffs.tail.reverse (divNat index).val 0).coeffs (modNat index)) radius
   ⟨nonnegative, entries, fun column row => by
-    rw [vectorOfFn_apply, Code.left_encode, Code.right_encode],
+    rw [vectorOfFn_apply, divNat_mkDivMod, modNat_mkDivMod],
     1 + Fin.sumFin (fun i => (entries i).value), rfl⟩
 
 /-- Every retained coefficient-error bound is nonnegative. -/
@@ -133,7 +133,7 @@ theorem CandidateErrorBounds.entries_nonnegative {n : Nat} {piece : RawPiece n} 
     {source : EventCandidateSource root view input} {radius : Rational}
     (bounds : CandidateErrorBounds source radius) (index : Fin (n * q.natDegree)) :
     0 ≤ (bounds.entries index).value := by
-  rw [← Code.encode_decode index, bounds.entries_eq]
+  rw [← mkDivMod_divNat_modNat index, bounds.entries_eq]
   exact (Gaussian.Bounds.Horner.onDisk_nonnegative _ radius bounds.radius_nonnegative).1
 
 /-- The common coefficient-error ceiling is nonnegative. -/
@@ -154,11 +154,11 @@ theorem CandidateErrorBounds.normSq_entry_le {n : Nat} {piece : RawPiece n} {cac
     (column : Fin n) (row : Fin q.natDegree) :
     normSq (source.coefficientError parameter column row) ≤ bounds.ceiling := by
   have reading : normSq (source.coefficientError parameter column row) ≤
-      (bounds.entries (Code.encode (column, row))).value := by
+      (bounds.entries (Fin.mkDivMod column row)).value := by
     rw [bounds.entries_eq]
     exact source.normSq_coefficientError_le radius bounds.radius_nonnegative parameter inside column row
   have retained := Rational.Order.entry_le_sumFin (fun index => (bounds.entries index).value)
-    bounds.entries_nonnegative (Code.encode (column, row))
+    bounds.entries_nonnegative (Fin.mkDivMod column row)
   have floor : Fin.sumFin (fun index => (bounds.entries index).value) ≤ bounds.ceiling := by
     rw [bounds.ceiling_eq]
     have ordered := add_le_add_direct
@@ -181,7 +181,7 @@ structure CandidateInverseBounds {n : Nat} {piece : RawPiece n} {cache : Coeffic
   entries : Purelib.Data.Vector Purelib.Polynomial.Bounds.Horner (n * q.natDegree)
   /-- Each bound uses the actual inverse coefficient and original unit row. -/
   entries_eq : ∀ column, entries column = Gaussian.Bounds.Horner.onDisk
-    (source.pencil.data.inverse (Code.encode (⟨0, positive⟩, ⟨0, input.degreePositive⟩)) column) radius
+    (source.pencil.data.inverse (Fin.mkDivMod ⟨0, positive⟩ ⟨0, input.degreePositive⟩) column) radius
   /-- A common ceiling of the cached bounds. -/
   ceiling : Rational
   /-- The ceiling retains the actual cached entries. -/
@@ -196,7 +196,7 @@ def CandidateInverseBounds.prepare {n : Nat} {piece : RawPiece n} {cache : Coeff
     (source : EventCandidateSource root view input) (positive : 0 < n) (radius : Rational)
     (nonnegative : 0 ≤ radius) : CandidateInverseBounds source positive radius :=
   let entries := vectorOfFn fun column => Gaussian.Bounds.Horner.onDisk
-    (source.pencil.data.inverse (Code.encode (⟨0, positive⟩, ⟨0, input.degreePositive⟩)) column) radius
+    (source.pencil.data.inverse (Fin.mkDivMod ⟨0, positive⟩ ⟨0, input.degreePositive⟩) column) radius
   ⟨nonnegative, entries, fun column => vectorOfFn_apply _ column, 1 + Fin.sumFin (fun i => (entries i).value), rfl⟩
 
 /-- Every cached inverse-row entry bound is nonnegative. -/
@@ -225,10 +225,10 @@ theorem CandidateInverseBounds.normSq_entry_le {n : Nat} {piece : RawPiece n} {c
     {source : EventCandidateSource root view input} {positive : 0 < n} {radius : Rational}
     (bounds : CandidateInverseBounds source positive radius) (spectral : Canonical) (inside : normSq spectral ≤ radius)
     (column : Fin (n * q.natDegree)) :
-    normSq ((source.pencil.data.inverse (Code.encode (⟨0, positive⟩, ⟨0, input.degreePositive⟩)) column).eval
+    normSq ((source.pencil.data.inverse (Fin.mkDivMod ⟨0, positive⟩ ⟨0, input.degreePositive⟩) column).eval
       spectral) ≤ bounds.ceiling := by
   have reading : normSq ((source.pencil.data.inverse
-      (Code.encode (⟨0, positive⟩, ⟨0, input.degreePositive⟩)) column).eval spectral) ≤
+      (Fin.mkDivMod ⟨0, positive⟩ ⟨0, input.degreePositive⟩) column).eval spectral) ≤
       (bounds.entries column).value := by
     rw [bounds.entries_eq]
     exact Gaussian.Bounds.Horner.normSq_eval_le_onDisk _ radius bounds.radius_nonnegative spectral inside
@@ -300,12 +300,12 @@ theorem CandidateErrorBounds.normSq_blockResidual_le {n : Nat} {piece : RawPiece
     rw [Fraction.zero_add] at ordered
     exact ordered
   have spectralPowersNonnegative : 0 ≤ spectralPowers := candidatePowerCeiling_nonnegative _ _ spectralNonnegative
-  let i := Code.left row
-  let j := Code.right row
-  have rowEq : Code.encode (i, j) = row := Code.encode_decode row
+  let i := divNat row
+  let j := modNat row
+  have rowEq : Fin.mkDivMod i j = row := mkDivMod_divNat_modNat row
   rw [source.factoredBlockResidual_apply, source.blockResidual_apply, ← rowEq]
   by_cases next : i.val + 1 < n
-  · rw [source.matrix_eq, eventBlockCompanion_shift _ _ _ _ _ next, sub_self, Norm.Basic.normSq_zero]
+  · rw [source.matrixLaws.matrix_eq, eventBlockCompanion_shift _ _ _ _ _ next, sub_self, Norm.Basic.normSq_zero]
     exact mul_nonneg_direct errorsNonnegative
       (bounds.residualFactor_nonnegative spectralRadius spectralNonnegative)
   · rw [source.terminal_residual_factored spectral parameter i j next]
@@ -351,7 +351,7 @@ theorem CandidateInverseBounds.normSq_polynomial_le {n : Nat} {piece : RawPiece 
     normSq (source.pencil.polynomial.eval spectral) ≤
       source.sampleErrors spectral parameter *
         (((n * q.natDegree : Nat) : Rational) ^ 2 * inverse.ceiling * errors.residualFactor spectralRadius) := by
-  let index := Code.encode (⟨0, positive⟩, ⟨0, input.degreePositive⟩)
+  let index := Fin.mkDivMod ⟨0, positive⟩ ⟨0, input.degreePositive⟩
   let residual := source.factoredBlockResidual spectral parameter
   let budget := source.sampleErrors spectral parameter * errors.residualFactor spectralRadius
   have terms : ∀ row : Fin (n * q.natDegree), normSq

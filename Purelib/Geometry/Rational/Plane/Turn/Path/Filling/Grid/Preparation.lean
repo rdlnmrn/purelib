@@ -15,7 +15,7 @@ import Purelib.Geometry.Plane.Point.Vector.Pivot
 public import Purelib.Polynomial.Multivariate.Rational.Bounds
 import Purelib.Polynomial.Multivariate.Rational.Dense
 import Purelib.Data.Vector.Basic
-import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 public import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 public import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
 public import Purelib.Data.List.Deduplicate
@@ -34,7 +34,6 @@ import Purelib.Data.List.Pairwise
 import Purelib.Data.Fin.Cardinality
 import Purelib.Topology.Surface.Triangulation.Link
 public import Purelib.Topology.Surface.Triangulation.Link.Orbit
-import Purelib.Integration.Energy.AffineTriangle
 public import Purelib.Topology.Surface.Triangulation.Quadrilateral
 public import Purelib.Geometry.Rational.Affine
 import Purelib.Polynomial.Dense.Rational.Substitution.Affine
@@ -53,6 +52,11 @@ import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Sign.Typed.Compatibility
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
+import Purelib.Geometry.Triangles.SignedArea
+
+open Purelib.Geometry.Triangles.SignedArea
+  (coordinateTriangleArea coordinateTriangleArea_cyclic left_edge_downward
+    lower_edge_rightward right_edge_upward upper_edge_leftward)
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
@@ -80,7 +84,6 @@ open Purelib.Geometry.Rational.Box.Gaussian
 open Purelib.Geometry.Rectangle.Partition
 open Purelib.Topology.Mesh (CoordinateTriangulation)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
-open Purelib.Integration.Energy
 open Purelib.Integration.Partition renaming Interval → EndpointInterval
 open Purelib.Data.List
 open Purelib.Data.Fin (block Bijection)
@@ -1360,7 +1363,7 @@ private theorem triangle_distinct (triangle : CoordinateTriangle)
   have first : triangle.first ≠ triangle.second := by
     intro same
     have zero : PreparedBoxTriangulation.coordinateArea triangle = 0 := by
-      dsimp only [PreparedBoxTriangulation.coordinateArea, AffineTriangle.coordinateTriangleArea]
+      dsimp only [PreparedBoxTriangulation.coordinateArea, coordinateTriangleArea]
       have numerator : (triangle.second.re - triangle.first.re) * (triangle.third.im - triangle.first.im) -
           (triangle.second.im - triangle.first.im) * (triangle.third.re - triangle.first.re) = 0 := by
         rewrite [same]
@@ -1371,7 +1374,7 @@ private theorem triangle_distinct (triangle : CoordinateTriangle)
   have second : triangle.second ≠ triangle.third := by
     intro same
     have zero : PreparedBoxTriangulation.coordinateArea triangle = 0 := by
-      dsimp only [PreparedBoxTriangulation.coordinateArea, AffineTriangle.coordinateTriangleArea]
+      dsimp only [PreparedBoxTriangulation.coordinateArea, coordinateTriangleArea]
       have numerator : (triangle.second.re - triangle.first.re) * (triangle.third.im - triangle.first.im) -
           (triangle.second.im - triangle.first.im) * (triangle.third.re - triangle.first.re) = 0 := by
         rewrite [same]
@@ -1382,7 +1385,7 @@ private theorem triangle_distinct (triangle : CoordinateTriangle)
   have third : triangle.third ≠ triangle.first := by
     intro same
     have zero : PreparedBoxTriangulation.coordinateArea triangle = 0 := by
-      dsimp only [PreparedBoxTriangulation.coordinateArea, AffineTriangle.coordinateTriangleArea]
+      dsimp only [PreparedBoxTriangulation.coordinateArea, coordinateTriangleArea]
       have numerator : (triangle.second.re - triangle.first.re) * (triangle.third.im - triangle.first.im) -
           (triangle.second.im - triangle.first.im) * (triangle.third.re - triangle.first.re) = 0 := by
         rewrite [same]
@@ -3029,7 +3032,7 @@ theorem corner_inside (canonical : CanonicalVertices prepared) (corner : Corner 
 
 /-- The actual retained cyclic parameter vertices of every same-mesh corner have strictly positive signed area. -/
 theorem corner_area_pos (proper : box.Proper) (corner : Corner mesh.triangulation) :
-    0 < AffineTriangle.coordinateTriangleArea (mesh.coordinate corner.vertex)
+    0 < coordinateTriangleArea (mesh.coordinate corner.vertex)
       (mesh.coordinate corner.next.vertex) (mesh.coordinate corner.previous.vertex) := by
   have leafProper : ∀ leaf ∈ prepared.leaves, leaf.Proper := by
     intro leaf member
@@ -3042,16 +3045,16 @@ theorem corner_area_pos (proper : box.Proper) (corner : Corner mesh.triangulatio
   let first := mesh.coordinate (mesh.triangulation.faces face).first
   let second := mesh.coordinate (mesh.triangulation.faces face).second
   let third := mesh.coordinate (mesh.triangulation.faces face).third
-  have baseArea : 0 < AffineTriangle.coordinateTriangleArea first second third := by
+  have baseArea : 0 < coordinateTriangleArea first second third := by
     dsimp only [first, second, third]
     rewrite [coordinates.1, coordinates.2.1, coordinates.2.2]
     exact positive
   refine Fin.cases ?_ (fun position => Fin.cases ?_ (fun position =>
     Fin.cases ?_ (fun empty => Fin.elim0 empty) position) position) position
   · exact baseArea
-  · exact (AffineTriangle.coordinateTriangleArea_cyclic first second third).symm ▸ baseArea
-  · have same := (AffineTriangle.coordinateTriangleArea_cyclic second third first).trans
-      (AffineTriangle.coordinateTriangleArea_cyclic first second third)
+  · exact (coordinateTriangleArea_cyclic first second third).symm ▸ baseArea
+  · have same := (coordinateTriangleArea_cyclic second third first).trans
+      (coordinateTriangleArea_cyclic first second third)
     exact same.symm ▸ baseArea
 
 /-- A genuinely selected parent-side corner has no reversed face-edge occurrence in the same original mesh.
@@ -3076,7 +3079,7 @@ theorem boundaryCorner_no_opposite (proper : box.Proper) (canonical : CanonicalV
     mesh.coordinate edge.finish) same).trans vertices.1
   have thirdInside := corner_inside prepared mesh canonical other.previous
   have positive := corner_area_pos prepared mesh proper other
-  change 0 < AffineTriangle.coordinateTriangleArea (mesh.coordinate other.edge.start)
+  change 0 < coordinateTriangleArea (mesh.coordinate other.edge.start)
     (mesh.coordinate other.edge.finish) (mesh.coordinate other.previous.vertex) at positive
   rewrite [first, last] at positive
   rcases Membership.getElem_of_mem member with ⟨position, bound, selected⟩
@@ -3091,14 +3094,14 @@ theorem boundaryCorner_no_opposite (proper : box.Proper) (canonical : CanonicalV
   · rewrite [ite_eq_left bottom] at parentSide
     dsimp only [Corners.sideFinish, Corners.sideStart] at positive
     rewrite [ite_eq_left bottom, ite_eq_left bottom] at positive
-    have reversed := AffineTriangle.lower_edge_rightward (Corners.lowerRight leaf) (Corners.lowerLeft leaf)
+    have reversed := lower_edge_rightward (Corners.lowerRight leaf) (Corners.lowerLeft leaf)
       (mesh.coordinate other.previous.vertex) box.yLower positive parentSide parentSide thirdInside.2.2.1
     exact lt_asymm leafProper.1 reversed
   · by_cases right : side.val = 1
     · rewrite [ite_eq_right bottom, ite_eq_left right] at parentSide
       dsimp only [Corners.sideFinish, Corners.sideStart] at positive
       rewrite [ite_eq_right bottom, ite_eq_right bottom, ite_eq_left right, ite_eq_left right] at positive
-      have reversed := AffineTriangle.right_edge_upward (Corners.upperRight leaf) (Corners.lowerRight leaf)
+      have reversed := right_edge_upward (Corners.upperRight leaf) (Corners.lowerRight leaf)
         (mesh.coordinate other.previous.vertex) box.xUpper positive parentSide parentSide thirdInside.2.1
       exact lt_asymm leafProper.2 reversed
     · by_cases top : side.val = 2
@@ -3106,14 +3109,14 @@ theorem boundaryCorner_no_opposite (proper : box.Proper) (canonical : CanonicalV
         dsimp only [Corners.sideFinish, Corners.sideStart] at positive
         rewrite [ite_eq_right bottom, ite_eq_right bottom, ite_eq_right right, ite_eq_right right,
           ite_eq_left top, ite_eq_left top] at positive
-        have reversed := AffineTriangle.upper_edge_leftward (Corners.upperLeft leaf) (Corners.upperRight leaf)
+        have reversed := upper_edge_leftward (Corners.upperLeft leaf) (Corners.upperRight leaf)
           (mesh.coordinate other.previous.vertex) box.yUpper positive parentSide parentSide thirdInside.2.2.2
         exact lt_asymm leafProper.1 reversed
       · rewrite [ite_eq_right bottom, ite_eq_right right, ite_eq_right top] at parentSide
         dsimp only [Corners.sideFinish, Corners.sideStart] at positive
         rewrite [ite_eq_right bottom, ite_eq_right bottom, ite_eq_right right, ite_eq_right right,
           ite_eq_right top, ite_eq_right top] at positive
-        have reversed := AffineTriangle.left_edge_downward (Corners.lowerLeft leaf) (Corners.upperLeft leaf)
+        have reversed := left_edge_downward (Corners.lowerLeft leaf) (Corners.upperLeft leaf)
           (mesh.coordinate other.previous.vertex) box.xLower positive parentSide parentSide thirdInside.1
         exact lt_asymm leafProper.2 reversed
 

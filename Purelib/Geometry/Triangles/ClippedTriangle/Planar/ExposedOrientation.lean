@@ -4,6 +4,7 @@ public import Purelib.Geometry.Triangles.ClippedTriangle.Planar.ExposedSupport
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Direction of exposed original occurrences
 
@@ -21,7 +22,7 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Triangles.BoxRefinement
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 attribute [local instance high] Purelib.Algebra.Group.Negation.subNegZeroMonoid

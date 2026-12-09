@@ -1,11 +1,12 @@
 module
 
+import Purelib.Geometry.Surfaces.Implicit.GaussMap.Degree
+import Purelib.Geometry.Surfaces.Implicit.PolynomialSystem.Contraction.Center
 import Purelib.Geometry.Surfaces.Implicit.GaussMap.Contraction.Continuation
 import Purelib.Geometry.Surfaces.Implicit.GaussMap.Census.Height.Approximation
 import Purelib.Geometry.Surfaces.Implicit.GaussMap.Census.AreaGridFocusedCover
 import Purelib.Geometry.Rational.Box.Content
 import Purelib.Geometry.Rational.Box.Refinement
-import Purelib.Geometry.Rational.Box.Neighborhood
 import Purelib.Data.Fin.Check
 import Purelib.Topology.Surface.Triangulation.Octahedron
 import Purelib.Topology.Polygon.Stokes
@@ -316,7 +317,6 @@ private def scan := Census.NamedScan.inspect normal partition fun index =>
   let cell := partition.leaves.get index
   (proposePole normal.rows cell 1).orElse (fun _ => proposePole normal.rows cell (-1))
 
-
 /-- The actual rational spherical poles and four cyclic, strictly separated near-equatorial points. -/
 private def physical (vertex : Fin 6) : Vector3 Rational :=
   if vertex.val = 0 then ⟨0, 0, 1⟩
@@ -379,8 +379,8 @@ private def checkArea (census : Named normal partition)
     let missing := Named.DyadicGrid.inspect Sphere.equation partition Octahedron.orders physical 1 cell
       (fun _ => ⟨0, 0⟩) (fun _ => request) (fun _ _ => none)
     let omitted := missing.grid
-    let first : Fin (cells 1 cell).length := ⟨0, (cells_length 1 cell).symm ▸ (by decide)⟩
-    let last : Fin (cells 1 cell).length := ⟨3, (cells_length 1 cell).symm ▸ (by decide)⟩
+    let first : Fin (cells 1 cell).length := ⟨0, (cells_length 1 cell).symm ▸ Nat.zero_lt_succ 3⟩
+    let last : Fin (cells 1 cell).length := ⟨3, (cells_length 1 cell).symm ▸ Nat.lt_succ_self 3⟩
     match (missing.get first).outcome with
     | .census observed index _ =>
       match observed.get index with
@@ -420,8 +420,15 @@ private def checkCounts : IO Unit := do
   match scan.inspectHeight Octahedron.orders physical with
   | .inspected resolved (.checked saved) =>
     let census : Named normal partition := ⟨scan, resolved⟩
-    have euler := (saved.euler Octahedron.surface).trans Octahedron.euler
+    have euler := (saved.projectiveDegree_eq_euler Octahedron.surface).trans Octahedron.euler
     let count : {result : Int // result = 2} := ⟨_, euler⟩
+    if balance : census.signedCount true = census.signedCount false then
+      have twice := (saved.twice_orientedDegree_eq_euler Octahedron.surface balance).trans Octahedron.euler
+      let oriented : {result : Int // result = 2} := ⟨_, twice⟩
+      unless oriented.val = 2 do
+        throw (IO.userError "the unit sphere's oriented Gauss degree was not one")
+    else
+      throw (IO.userError "the unit sphere's two oriented Gauss counts differed")
     unless census.signedCount true = 1 ∧ census.signedCount false = 1 ∧ count.val = 2 do
       throw (IO.userError "the two axial sphere names changed the original physical mesh Euler count")
     checkArea census saved
@@ -490,7 +497,7 @@ private def checkIndexMatch : IO Unit := do
     | _ => throw (IO.userError "the axial sphere census must reject an unrelated mesh's count")
     let atlas := Named.AtlasGrid.inspectMidpoint Sphere.equation partition Octahedron.orders physical 0 cell
       (1 / 32) true
-    let first : Fin (cells 1 cell).length := ⟨0, (cells_length 1 cell).symm ▸ (by decide)⟩
+    let first : Fin (cells 1 cell).length := ⟨0, (cells_length 1 cell).symm ▸ Nat.zero_lt_succ 3⟩
     unless ((atlas.inspected.get 2).get first).entry.isSome do
       throw (IO.userError "the automatic sphere atlas lost its local axial index match")
     let probe := Named.AtlasGrid.inspectFocused Sphere.equation partition Octahedron.orders physical
@@ -511,6 +518,51 @@ private def checkIndexMatch : IO Unit := do
 
 end Axial
 
+/-- A physical direction with chart pivots of opposite signs. -/
+private def transitionDirection : Vector3 Rational := ⟨-3 / 5, 0, 4 / 5⟩
+
+/-- A strict rational neighbourhood of the exact positive sphere preimage. -/
+private def transitionBox : Box :=
+  Box.between (fun axis => spatialCoordinate transitionDirection axis - 1 / 64)
+    (fun axis => spatialCoordinate transitionDirection axis + 1 / 64)
+
+/-- Certify the same original singleton in either selected cyclic chart. -/
+private def transitionCensus (axis : Fin 3) :
+    Option (Census.Named (NormalEquations.buildOn axis Sphere.equation
+      (Census.Named.Chart.project axis transitionDirection))
+      (chartPartition axis (.leaf transitionBox)).partition) := do
+  let partition := (chartPartition axis (.leaf transitionBox)).partition
+  let system := NormalEquations.buildOn axis Sphere.equation (Census.Named.Chart.project axis transitionDirection)
+  let scan := Census.NamedScan.inspect system partition fun index =>
+    (Contraction.CenterProposal.build system.rows (partition.leaves.get index)).attempt?
+  match scan.verify with
+  | .valid complete => return ⟨scan, complete⟩
+  | .invalid _ _ => none
+
+/-- Read the same positive degree after a cyclic pivot change that reverses the pivot sign. -/
+private def checkChartTransition : IO Unit := do
+  let some source := transitionCensus 2
+    | throw (IO.userError "the sphere preimage did not contract in the third-axis chart")
+  let some target := transitionCensus 0
+    | throw (IO.userError "the sphere preimage did not contract in the first-axis chart")
+  let first := Census.Named.Chart.prepare 2 (Census.Named.Chart.project 2 transitionDirection) true source
+  let last := Census.Named.Chart.prepare 0 (Census.Named.Chart.project 0 transitionDirection) false target
+  let overlap : Census.Named.Chart.Overlap first last :=
+    ⟨transitionDirection, by change (chartPoint 2 transitionDirection).s ≠ 0; decide +kernel,
+      by change (chartPoint 0 transitionDirection).s ≠ 0; decide +kernel,
+      by change decide (0 < (chartPoint 2 transitionDirection).s) = true; decide +kernel,
+      by change decide (0 < (chartPoint 0 transitionDirection).s) = false; decide +kernel,
+      first.continued.center_inside, last.continued.center_inside⟩
+  let leafChecks := overlap.inspect (1 / 128)
+  match overlap.verify leafChecks with
+  | .invalid _ _ => throw (IO.userError "the actual cyclic chart comparison was unresolved")
+  | .valid checked =>
+    let path : Census.Named.Chart.Path first last := .step .nil overlap leafChecks checked
+    let after : {count : Int // first.degree = count} := ⟨last.degree, path.degree_eq⟩
+    match after.val with
+    | .ofNat 1 => pure ()
+    | _ => throw (IO.userError "changing the chart pivot changed the signed sphere count")
+
 /-- Run the exact signed contraction at the original diagonal sphere direction. -/
 public def check : IO Unit := do
   match NamedCheck.check (system := normal) attempt with
@@ -528,6 +580,7 @@ public def check : IO Unit := do
       | _ => throw (IO.userError "The paid diagonal near-center changed its named positive height index.")
     | none => throw (IO.userError "The actual rational fan did not pay the nonrational diagonal sphere preimage.")
     Axial.checkCounts
+    checkChartTransition
     Axial.checkIndexMatch
     unless Axial.reportsMissing && Axial.reportsUnresolved do
       throw (IO.userError "The sphere height inspection changed its original leaf diagnostics.")

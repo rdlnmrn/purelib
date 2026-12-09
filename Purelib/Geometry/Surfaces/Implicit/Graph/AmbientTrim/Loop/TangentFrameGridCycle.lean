@@ -107,9 +107,9 @@ public theorem contactFrameGrid_seam_turn (first : ContactPiece cell depth) (las
     have sameImage := contactFrameGrid_ports_eq first last true false same height grid (1 - time)
     dsimp only at sameImage
     exact firstRead.trans ((congrArg (fun point : Point Rational => (⟨point.x, point.y⟩ : Pair Rational 1))
-      (show Grid.image before.1.val.2.1 before.1.val.2.2 ⟨1 - time, 1⟩ =
-        Grid.image after.1.val.2.1 after.1.val.2.2 ⟨1 - time, 0⟩ by
-          rw [before.1.property, after.1.property]
+      (show Grid.image before.tables.val.2.1 before.tables.val.2.2 ⟨1 - time, 1⟩ =
+        Grid.image after.tables.val.2.1 after.tables.val.2.2 ⟨1 - time, 0⟩ by
+          rw [before.tables.property, after.tables.property]
           exact sameImage)).trans lastRead.symm)
 
 /-- Read both actual endpoints of the original raw tangent edge. -/

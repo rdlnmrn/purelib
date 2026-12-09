@@ -197,10 +197,10 @@ theorem source_query_radii_lt (entry : SourceEntry
       quarterRadius entry.otherSource.localRequest.neighborhood.base.model.bound
         entry.otherSource.localRequest.request.index < radius := by
   have floor : minimum ≤ plan.floor := by rw [plan.floor_eq]; exact Nat.Order.le_max_left ..
-  exact ⟨source_radius_lt entry.source.localRequest.neighborhood.base.model.bound_small positive
+  exact ⟨source_radius_lt entry.source.localRequest.neighborhood.base.model.bound_sixteenth positive
       (minimumPaid.trans (floor.trans entry.source.index_ge)),
     PairedFragmentValues.source_radius_lt
-      entry.otherSource.localRequest.neighborhood.base.model.bound_small positive
+      entry.otherSource.localRequest.neighborhood.base.model.bound_sixteenth positive
       (minimumPaid.trans (floor.trans entry.otherSource.index_ge))⟩
 
 /-- The first original fragment query's retained refinement tail at the specified radius. -/

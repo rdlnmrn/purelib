@@ -353,18 +353,37 @@ variable (sources : Sources (frame := frame) (basis := basis) (count := count) (
   (sourceTargets := sourceTargets) quarter)
 variable (allocation : sourceTargets.endpoint = 4 * accuracy.tolerance)
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+
+set_option genInjectivity false in
 /-- The SAME old whole quarter views and shared source family retain every actual original per-Route comparison
 cache. -/
-@[expose] def Compared :=
-  Σ keptViews : { value : Observations quarter observed // value = views },
-    Σ keptSources : { value : Sources (frame := frame) (basis := basis) (count := count) (floor := floor)
-          (sheet := sheet) (sourceTargets := sourceTargets) quarter // value = sources },
-      { cache : Blocks.Cache (frame := frame) (basis := basis) row allocation
-          quarter.originalQuarter.cache.val current reading originalOwner quarter.originalQuarter.steps sourceOwner
-          agreement quarter.receipt keptSources.val keptViews.val.original keptViews.val.blocks //
-        cache = Blocks.Cache.build (frame := frame) (basis := basis) row allocation
-          quarter.originalQuarter.cache.val current reading originalOwner quarter.originalQuarter.steps sourceOwner
-          agreement quarter.receipt keptSources.val keptViews.val.original keptViews.val.blocks }
+structure Compared where
+  /-- The SAME complete old quarter/Block/physical Segment views without another split or observer. -/
+  observations : Observations quarter observed
+  /-- The complete old observation views are the supplied original cache, with no comparison or observation replay. -/
+  observations_eq : observations = views
+  /-- The unchanged shared original source family, independent of the selected primitive row. -/
+  prepared : Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
+    (sourceTargets := sourceTargets) quarter
+  /-- The complete original source family is the identical supplied shared input. -/
+  prepared_eq : prepared = sources
+  /-- All actual retained original per-Route source comparisons in the same paid target-list order. -/
+  cache : Blocks.Cache (frame := frame) (basis := basis) row allocation
+    quarter.originalQuarter.cache.val current reading originalOwner quarter.originalQuarter.steps sourceOwner
+    agreement quarter.receipt prepared observations.original observations.blocks
+  /-- Every stored per-Route comparison is the factory on these SAME actual source families and complete old
+  observations. -/
+  cache_eq : cache = Blocks.Cache.build (frame := frame) (basis := basis) row allocation
+    quarter.originalQuarter.cache.val current reading originalOwner quarter.originalQuarter.steps sourceOwner
+    agreement quarter.receipt prepared observations.original observations.blocks
+
+end
 
 /-- Compare the actual original source families with their SAME complete old quarter observations once, without
 preparing rows. -/
@@ -372,38 +391,12 @@ def compare : Compared row quarter views sources allocation :=
   let cache := Blocks.Cache.build (frame := frame) (basis := basis) row allocation
     quarter.originalQuarter.cache.val current reading originalOwner quarter.originalQuarter.steps sourceOwner
     agreement quarter.receipt sources views.original views.blocks
-  ⟨⟨views, rfl⟩, ⟨sources, rfl⟩, ⟨cache, rfl⟩⟩
+  ⟨views, rfl, sources, rfl, cache, rfl⟩
 
 namespace Compared
 
 variable {row quarter views sources allocation}
 variable (compared : Compared row quarter views sources allocation)
-
-/-- Read the SAME complete old quarter/Block/physical Segment views without another split or observer. -/
-@[expose] def observations : Observations quarter observed := compared.1.val
-
-/-- Read the unchanged shared original source family, independent of the selected primitive row. -/
-@[expose] def prepared : Sources (frame := frame) (basis := basis) (count := count) (floor := floor) (sheet := sheet)
-    (sourceTargets := sourceTargets) quarter := compared.2.1.val
-
-/-- Read all actual retained original per-Route source comparisons in the same paid target-list order. -/
-@[expose] def cache : Blocks.Cache (frame := frame) (basis := basis) row allocation
-    quarter.originalQuarter.cache.val current reading originalOwner quarter.originalQuarter.steps sourceOwner
-    agreement quarter.receipt compared.prepared compared.observations.original
-    compared.observations.blocks := compared.2.2.val
-
-/-- The complete old observation views are the supplied original cache, with no comparison or observation replay. -/
-theorem observations_eq : compared.observations = views := compared.1.property
-
-/-- The complete original source family is the identical supplied shared input. -/
-theorem prepared_eq : compared.prepared = sources := compared.2.1.property
-
-/-- Every stored per-Route comparison is the factory on these SAME actual source families and complete old
-observations. -/
-theorem cache_eq : compared.cache = Blocks.Cache.build (frame := frame) (basis := basis) row allocation
-    quarter.originalQuarter.cache.val current reading originalOwner quarter.originalQuarter.steps sourceOwner
-    agreement quarter.receipt compared.prepared compared.observations.original
-    compared.observations.blocks := compared.2.2.property
 
 /-- Read the exact original source-model integrals in paid Block, physical Segment and child order. -/
 @[expose] def integrals : List Canonical :=

@@ -7,7 +7,7 @@ import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Vector.Basic
 
 import Purelib.Riemann.Periods.WeightedPeriods
-public import Purelib.Approximation.Budget.WeightedRowBudgets
+public import Purelib.Riemann.Readings.WeightedRowBudgets
 import Purelib.Data.Vector.Dependent
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
@@ -19,7 +19,7 @@ import Purelib.Tactic.Ring
 
 open Purelib
 
-open Purelib.Approximation.Budget
+open Purelib.Riemann.Readings
 
 open Purelib.Approximation.Rational.Budget
 
@@ -39,7 +39,7 @@ the full word-area request without multiplying two independent count costs.
 
 namespace Purelib.Topology.Surface.Word.NormalFormBudgets
 
-open Purelib.Approximation.Budget.WeightedRowBudgets (CoefficientRows)
+open Purelib.Riemann.Readings.WeightedRowBudgets (CoefficientRows)
 open Purelib.Riemann.Periods.WeightedPeriods (Coordinate)
 
 variable {count rows : Nat} {weights : Data.Vector (Data.Vector Int count) rows}

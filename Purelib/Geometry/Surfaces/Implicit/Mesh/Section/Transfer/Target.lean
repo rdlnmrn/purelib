@@ -13,7 +13,7 @@ import Purelib.Data.List.OfFn.Nodup
 namespace Purelib.Geometry.Surfaces.Implicit.SectionInput.Prepared.CommonCut
 
 open Purelib.Data.Fin (Check)
-open Purelib.Data.List.Filter (mem_filter)
+open Purelib.Data.List.Filter (filter_cons mem_filter)
 open Purelib.Data.List.Membership (indexOf indexOf_getElem)
 open Purelib.Data.List.OfFn.Basic (mem_ofFn)
 open Purelib.Data.Rat.Fraction (Rational)
@@ -93,10 +93,56 @@ public theorem mem_children (bank : TargetBank images) (face : Fin next.flat.fac
 public abbrev FaceChildren (bank : TargetBank images) (face : Fin next.flat.faceCount) :=
   { actual : List (Fin stage.faceCount) // actual = bank.children face }
 
+/-- Filter original indices by walking the dependent vector spine once in linear time. -/
+private def filterIndices.{u} : {n : Nat} → {family : Fin n → Type u} →
+    ((i : Fin n) → family i → Bool) → DependentVector family → List (Fin n)
+  | 0, _, _, .nil => []
+  | _ + 1, _, pred, .cons head tail =>
+      let rest := (filterIndices (fun i => pred i.succ) tail).map Fin.succ
+      if pred 0 head then 0 :: rest else rest
+
+/-- Mapping a filtered list commutes with filtering through the mapped function. -/
+private theorem map_filter_direct {α β : Type} (g : α → β) (p : β → Bool) :
+    (xs : List α) → (xs.filter (fun a => p (g a))).map g = (xs.map g).filter p
+  | [] => rfl
+  | x :: xs => by
+      rw [filter_cons, List.map_cons, filter_cons]
+      cases p (g x)
+      · exact map_filter_direct g p xs
+      · exact congrArg (g x :: ·) (map_filter_direct g p xs)
+
+/-- Mapping over `List.ofFn` directly preserves the pointwise generator without function extensionality. -/
+private theorem map_ofFn_direct {α β : Type} (g : α → β) :
+    {k : Nat} → (f : Fin k → α) → (List.ofFn f).map g = List.ofFn (fun i => g (f i))
+  | 0, _ => by rw [List.ofFn_zero, List.ofFn_zero]; rfl
+  | _ + 1, f => by
+      rw [Purelib.Data.List.OfFn.Basic.ofFn_succ, Purelib.Data.List.OfFn.Basic.ofFn_succ]
+      exact congrArg (g (f 0) :: ·) (map_ofFn_direct g (fun i => f i.succ))
+
+/-- Linear spine filtering agrees with filtering `List.ofFn id` via `DependentVector.get`. -/
+private theorem filterIndices_eq.{u} : {n : Nat} → {family : Fin n → Type u} →
+    (pred : (i : Fin n) → family i → Bool) → (vec : DependentVector family) →
+    filterIndices pred vec = (List.ofFn fun i : Fin n => i).filter (fun i => pred i (vec.get i))
+  | 0, _, _, .nil => by rw [List.ofFn_zero]; rfl
+  | k + 1, _, pred, .cons head tail => by
+      rw [Purelib.Data.List.OfFn.Basic.ofFn_succ, filter_cons]
+      have tailEq : ((List.ofFn fun i : Fin k => i).filter (fun i => pred i.succ (tail.get i))).map Fin.succ =
+          (List.ofFn fun i : Fin k => i.succ).filter (fun i => pred i ((DependentVector.cons head tail).get i)) := by
+        rw [← map_ofFn_direct Fin.succ (fun i : Fin k => i),
+          ← map_filter_direct Fin.succ (fun i => pred i ((DependentVector.cons head tail).get i))]
+        rfl
+      change (if pred 0 head then 0 :: (filterIndices (fun i => pred i.succ) tail).map Fin.succ
+          else (filterIndices (fun i => pred i.succ) tail).map Fin.succ) =
+        if pred 0 head then
+          0 :: (List.ofFn fun i : Fin k => i.succ).filter (fun i => pred i ((DependentVector.cons head tail).get i))
+        else (List.ofFn fun i : Fin k => i.succ).filter (fun i => pred i ((DependentVector.cons head tail).get i))
+      rw [filterIndices_eq (fun i => pred i.succ) tail, tailEq]
+
 /-- Materialize the original child index list once before reading its individual rows. -/
 public def selectChildren (bank : TargetBank images) (face : Fin next.flat.faceCount) :
     bank.FaceChildren face :=
-  ⟨bank.children face, rfl⟩
+  ⟨filterIndices (fun _ entry => decide (entry.1.index = face)) bank,
+    filterIndices_eq (fun _ entry => decide (entry.1.index = face)) bank⟩
 
 namespace FaceChildren
 

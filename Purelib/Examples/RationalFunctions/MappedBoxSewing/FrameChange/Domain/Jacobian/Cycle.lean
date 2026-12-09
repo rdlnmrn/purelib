@@ -119,12 +119,13 @@ public theorem proper : Box.unit.Proper := ⟨by decide, by decide⟩
 
 /-- Retain each actual original grid's complete side decomposition once. -/
 @[expose]
-public def decompositions : DependentVector (fun side => PreparedBoxPartitions.SideDecomposition (grid side).1) :=
-  .ofFn fun side => PreparedBoxPartitions.decomposeSides (grid side).1
+public def decompositions :
+    DependentVector (fun side => PreparedBoxPartitions.SideDecomposition (grid side).actualDepth) :=
+  .ofFn fun side => PreparedBoxPartitions.decomposeSides (grid side).actualDepth
 
 /-- The side decomposition is the same original parent's actual constructor. -/
 public theorem decomposition_original (side : Fin 4) :
-    decompositions.get side = PreparedBoxPartitions.decomposeSides (grid side).1 :=
+    decompositions.get side = PreparedBoxPartitions.decomposeSides (grid side).actualDepth :=
   DependentVector.ofFn_get _ side
 
 /-- Adopt each same retained decomposition's four true original boundary-code words once. -/

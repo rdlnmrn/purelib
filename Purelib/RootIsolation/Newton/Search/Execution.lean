@@ -3,7 +3,7 @@ module
 public import Purelib.RootIsolation.Newton.Search.Trace
 import Purelib.Polynomial.Dense.Gaussian.Derivative.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Newton.Basic
-import Purelib.Approximation.Gaussian.Grid.Box
+import Purelib.Geometry.Rational.Box.Grid
 import Purelib.Data.Gaussian.Basic
 import Purelib.RootIsolation.Newton.Search.Center.Basic
 import Purelib.Tactic.QuotientFreeOmega
@@ -54,12 +54,12 @@ inductive DataExecution : Nat → Nat → Gaussian.Basic.Canonical →
   | exhausted {bits proposal} : DataExecution 0 bits proposal [] none
   /-- The first accepted original rounded center is the final retained step. -/
   | accepted {remaining bits proposal center value}
-      (rounded : center = Grid.Box.roundedCenter current.box epsilon bits proposal)
+      (rounded : center = Box.Grid.roundedCenter current.box epsilon bits proposal)
       (checked : Center.Basic.checkCenter elimination current epsilon center clearances = some value) :
       DataExecution (remaining + 1) bits proposal [.accepted bits proposal center value] (some value)
   /-- The original zero derivative follows the rejected rounded-center check and stops immediately. -/
   | stationary {remaining bits proposal center derivative}
-      (rounded : center = Grid.Box.roundedCenter current.box epsilon bits proposal)
+      (rounded : center = Box.Grid.roundedCenter current.box epsilon bits proposal)
       (checked : Center.Basic.checkCenter elimination current epsilon center clearances = none)
       (derivative_eq : derivative = Gaussian.Basic.value
         (Evaluation.derivativeEval p center))
@@ -67,7 +67,7 @@ inductive DataExecution : Nat → Nat → Gaussian.Basic.Canonical →
       DataExecution (remaining + 1) bits proposal [.stationary bits proposal center derivative] none
   /-- The final rejected nonstationary center stops without an unused Newton update. -/
   | exhaustedAfter {bits proposal center derivative}
-      (rounded : center = Grid.Box.roundedCenter current.box epsilon bits proposal)
+      (rounded : center = Box.Grid.roundedCenter current.box epsilon bits proposal)
       (checked : Center.Basic.checkCenter elimination current epsilon center clearances = none)
       (derivative_eq : derivative = Gaussian.Basic.value
         (Evaluation.derivativeEval p center))
@@ -76,7 +76,7 @@ inductive DataExecution : Nat → Nat → Gaussian.Basic.Canonical →
   /-- The original nonzero derivative and Newton update lead to exactly the retained remaining steps. -/
   | rejected {remaining bits proposal center derivative next steps result}
       (remaining_pos : 0 < remaining)
-      (rounded : center = Grid.Box.roundedCenter current.box epsilon bits proposal)
+      (rounded : center = Box.Grid.roundedCenter current.box epsilon bits proposal)
       (checked : Center.Basic.checkCenter elimination current epsilon center clearances = none)
       (derivative_eq : derivative = Gaussian.Basic.value
         (Evaluation.derivativeEval p center))
@@ -98,7 +98,7 @@ structure Retained (remaining bits : Nat) (proposal : Gaussian.Basic.Canonical) 
   /-- Every retained step is linked to the original check, derivative and Newton update. -/
   execution : DataExecution elimination current epsilon clearances remaining bits proposal steps finished.value
 
-attribute [local irreducible] Center.Basic.checkCenter Grid.Box.roundedCenter
+attribute [local irreducible] Center.Basic.checkCenter Box.Grid.roundedCenter
   Iteration.search Gaussian.Basic.value
   Evaluation.derivativeEval Dense.Gaussian.Newton.Basic.newtonCenter
 
@@ -114,7 +114,7 @@ attribute [local irreducible] Center.Basic.checkCenter Grid.Box.roundedCenter
       ⟨.exhausted inspected (by omega0)
         (equation.trans (Iteration.search_zero ..)) (.exhausted history) ⟨_, _, history⟩, [], .exhausted⟩
   | remaining + 1, bits, proposal, inspected, history, budget, equation => by
-      let center := Grid.Box.roundedCenter current.box epsilon bits proposal
+      let center := Box.Grid.roundedCenter current.box epsilon bits proposal
       have unfoldSearch := equation.trans
         (Iteration.search_succ elimination current epsilon remaining bits proposal clearances)
       match checked : Center.Basic.checkCenter elimination current epsilon center clearances with

@@ -4,6 +4,7 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Bounds.Square
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Geometry.Rational.Box.Bounds
 public import Purelib.Geometry.Rational.Box.Boundary
 public import Purelib.Geometry.Rational.Box.Subdivision
 
@@ -37,6 +38,21 @@ later layers transfer that value to a general positive-degree polynomial.
 -/
 
 namespace Purelib.Geometry.Rational.Box.Square.Symmetric.Norm
+
+/-- The original symmetric square's coordinate-based norm bound is exactly twice its squared radius.
+
+All four endpoint squares are the same radius square. The existing
+coordinate maximum and norm-bound construction therefore retain this
+exact scalar value for any nonnegative radius.
+-/
+theorem symmetric_normSqBound (radius : Fraction.Rational) (nonnegative : 0 ≤ radius) :
+    (Rational.Box.symmetric radius nonnegative).normSqBound = 2 * radius ^ 2 := by
+  change 2 * (Rational.Box.symmetric radius nonnegative).coordinateSqBound = 2 * radius ^ 2
+  rewrite [Rational.Box.coordinateSqBound_eq_original]
+  change 2 * max (max ((-radius) ^ 2) (radius ^ 2)) (max ((-radius) ^ 2) (radius ^ 2)) = 2 * radius ^ 2
+  have negSquare : (-radius) ^ 2 = radius ^ 2 := by ring1
+  simp only [-eq_self, -iff_self, negSquare, Fraction.Order.Basic.max_self]
+  rfl
 
 /-- Boundary norm bounds for an arbitrary positive symmetric rational square. -/
 theorem symmetric_boundary_norm_bounds

@@ -52,6 +52,11 @@ namespace Purelib.Curves.Hyperelliptic.Periods.Normalization.CurveOrderedDetermi
 
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Riemann.Meshes (FramedPuncturedGrid LiftedPuncturedGrid)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid (BasedBranchBank)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BasedBranchTours.LiftedPuncturedGrid.BasedBranchBank (Ordered)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.OrderedBranchPairs.Ordered (Paired)
+open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodPrograms (Prepared)
 open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks (FaceDomainBank)
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank (PairedPeriodBank)
@@ -59,17 +64,28 @@ open Purelib.Riemann.Normalization.NewtonOrderedDeterminantRequest (OrderedDeter
 
 variable {genus : Nat} {curve : Purelib.Curves.Hyperelliptic.Basic.HyperellipticCurve genus}
 
+set_option genInjectivity false in
+/-- Retained Newton preparation, face domain bank and ordered-determinant request for a non-empty period bank. -/
+structure RetainedOrderedRequest {branches : Hyperelliptic.Branches.BranchIsolation.Data curve}
+    {higher : 1 < curve.polynomial.natDegree} {base : FramedPuncturedGrid curve branches higher}
+    {lifted : LiftedPuncturedGrid base} {branchBank : BasedBranchBank lifted} {sheet : Fin 2}
+    {ordered : Ordered branchBank sheet} {paired : Paired ordered}
+    (prepared : Prepared paired) (first second : Fin genus) (error : Fraction.Rational) (minimum : Nat) where
+  /-- The automatically constructed Newton preparation on the retained branch cell bank. -/
+  preparation : BranchCellBank.NewtonPreparation base.bank.toBranchCellBank
+  /-- The automatically constructed face domain bank on the lifted frames and regular faces. -/
+  domains : DomainBanks.FaceDomainBank lifted.frames base.faces.regulars
+  /-- The actual ordered-determinant request built on those retained preparations. -/
+  request : NewtonOrderedDeterminantRequest.OrderedDeterminantRequest prepared preparation domains
+    first second error 1 minimum
+
 /-- Retain both automatically constructed preparations and the actual ordered-residual request. An empty bank has no
 differential indices. -/
 def OrderedRequest (bank : PeriodBank.PairedPeriodBank curve) (first second : Fin genus)
     (error : Fraction.Rational) (minimum : Nat) : Type _ :=
   match bank with
   | .empty _ => PEmpty
-  | .retained (base := base) (lifted := lifted) prepared =>
-      (preparation : BranchCellBank.NewtonPreparation base.bank.toBranchCellBank) ×
-        (domains : DomainBanks.FaceDomainBank lifted.frames base.faces.regulars) ×
-          NewtonOrderedDeterminantRequest.OrderedDeterminantRequest prepared preparation domains first second error 1
-            minimum
+  | .retained prepared => RetainedOrderedRequest prepared first second error minimum
 
 /-- Every geometric and analytic input is constructed from the retained corrected bank. The radius one is only the
 initial finite hole-radius request. -/

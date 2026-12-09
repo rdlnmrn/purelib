@@ -4,7 +4,7 @@ public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Location
 public import Purelib.Riemann.RootContinuation.CoherentRoot
 public import Purelib.Approximation.Gaussian.Geometric
 public import Purelib.Approximation.Gaussian.Equivalence
-public import Purelib.Approximation.Gaussian.Geometric.Comparison
+import Purelib.Approximation.Gaussian.Geometric.Comparison
 public import Purelib.Polynomial.Dense.Gaussian.Roots.Certificate
 public import Purelib.Riemann.RootContinuation.CoherentRoot.PointComparison
 public import Purelib.Data.Rat.Geometric.QuarterRadius
@@ -1075,42 +1075,91 @@ constructive_injectivity RootLocation.InteriorScan
     (start budget : Nat) : RootLocation.InteriorScan root chain start budget :=
   ⟨source, RootLocation.attempt root chain source.source source.agreement source.real source.sameReal start budget, rfl⟩
 
+section
+variable {n : Nat} {piece : RawPiece n} {tail : List (RawPiece n)}
+  {polynomial : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack polynomial ambient}
+
+set_option genInjectivity false in
+/-- Construction-equation laws for `RootLocation.ClassificationCache`. -/
+structure RootLocation.ClassificationCacheLaws
+    (root : CertifiedName track) (input : Input.PositiveInput polynomial) (chain : Chain (piece :: tail))
+    (source : Option (RootLocation.RealSource root)) (start budget : Nat)
+    (endpoints : TrackEndpointComparisons root input chain start)
+    (joins : TrackJoinScan root start chain)
+    (domain : RootLocation.DomainCheck root chain start)
+    (interior : Option (RootLocation.InteriorScan root chain start budget)) : Prop where
+  /-- The endpoint pair is the original computed pair. -/
+  endpoints_eq : endpoints = chain.compareTrackEndpoints root input start
+  /-- The join scan is the original computed scan. -/
+  joins_eq : joins = chain.scanTrackJoins root input start
+  /-- The domain check is the original computed check. -/
+  domain_eq : domain = RootLocation.checkDomain root chain start
+  /-- The optional scan consumes exactly the supplied real source. -/
+  interior_eq : interior = source.map (fun value => value.scan chain start budget)
+
 set_option genInjectivity false in
 /-- Same-owner cached evidence for classifying one tracked root against a checked path.
 
 The optional interior scan is present only when a real sample program was
 supplied. Absence does not certify that the root is nonreal. -/
-structure RootLocation.ClassificationCache {n : Nat} {piece : RawPiece n} {tail : List (RawPiece n)}
-    {polynomial : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack polynomial ambient}
+structure RootLocation.ClassificationCache
     (root : CertifiedName track) (input : Input.PositiveInput polynomial) (chain : Chain (piece :: tail))
     (source : Option (RootLocation.RealSource root)) (start budget : Nat) where
   /-- The two actual endpoint comparisons. -/
   endpoints : TrackEndpointComparisons root input chain start
-  /-- The endpoint pair is the original computed pair. -/
-  endpoints_eq : endpoints = chain.compareTrackEndpoints root input start
   /-- Every original join comparison. -/
   joins : TrackJoinScan root start chain
-  /-- The join scan is the original computed scan. -/
-  joins_eq : joins = chain.scanTrackJoins root input start
   /-- The actual outside-domain check at the original start stage. -/
   domain : RootLocation.DomainCheck root chain start
-  /-- The domain check is the original computed check. -/
-  domain_eq : domain = RootLocation.checkDomain root chain start
   /-- The actual bounded interior scan, if a real source was supplied. -/
   interior : Option (RootLocation.InteriorScan root chain start budget)
-  /-- The optional scan consumes exactly the supplied real source. -/
-  interior_eq : interior = source.map (fun value => value.scan chain start budget)
+  /-- Construction-equation laws. -/
+  laws : RootLocation.ClassificationCacheLaws root input chain source start budget endpoints joins domain interior
 
 constructive_injectivity RootLocation.ClassificationCache
 
+/-- The endpoint pair is the original computed pair. -/
+theorem RootLocation.ClassificationCache.endpoints_eq
+    {root : CertifiedName track} {input : Input.PositiveInput polynomial} {chain : Chain (piece :: tail)}
+    {source : Option (RootLocation.RealSource root)} {start budget : Nat}
+    (cache : RootLocation.ClassificationCache root input chain source start budget) :
+    cache.endpoints = chain.compareTrackEndpoints root input start :=
+  cache.laws.endpoints_eq
+
+/-- The join scan is the original computed scan. -/
+theorem RootLocation.ClassificationCache.joins_eq
+    {root : CertifiedName track} {input : Input.PositiveInput polynomial} {chain : Chain (piece :: tail)}
+    {source : Option (RootLocation.RealSource root)} {start budget : Nat}
+    (cache : RootLocation.ClassificationCache root input chain source start budget) :
+    cache.joins = chain.scanTrackJoins root input start :=
+  cache.laws.joins_eq
+
+/-- The domain check is the original computed check. -/
+theorem RootLocation.ClassificationCache.domain_eq
+    {root : CertifiedName track} {input : Input.PositiveInput polynomial} {chain : Chain (piece :: tail)}
+    {source : Option (RootLocation.RealSource root)} {start budget : Nat}
+    (cache : RootLocation.ClassificationCache root input chain source start budget) :
+    cache.domain = RootLocation.checkDomain root chain start :=
+  cache.laws.domain_eq
+
+/-- The optional scan consumes exactly the supplied real source. -/
+theorem RootLocation.ClassificationCache.interior_eq
+    {root : CertifiedName track} {input : Input.PositiveInput polynomial} {chain : Chain (piece :: tail)}
+    {source : Option (RootLocation.RealSource root)} {start budget : Nat}
+    (cache : RootLocation.ClassificationCache root input chain source start budget) :
+    cache.interior = source.map (fun value => value.scan chain start budget) :=
+  cache.laws.interior_eq
+
 /-- Compute each original classification input once, retaining its exact construction equation. -/
-@[expose] def RootLocation.prepareClassification {n : Nat} {piece : RawPiece n} {tail : List (RawPiece n)}
-    {polynomial : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack polynomial ambient}
+@[expose] def RootLocation.prepareClassification
     (root : CertifiedName track) (input : Input.PositiveInput polynomial) (chain : Chain (piece :: tail))
     (source : Option (RootLocation.RealSource root)) (start budget : Nat) :
     RootLocation.ClassificationCache root input chain source start budget :=
-  ⟨chain.compareTrackEndpoints root input start, rfl, chain.scanTrackJoins root input start, rfl,
-    RootLocation.checkDomain root chain start, rfl, source.map (fun value => value.scan chain start budget), rfl⟩
+  ⟨chain.compareTrackEndpoints root input start, chain.scanTrackJoins root input start,
+    RootLocation.checkDomain root chain start, source.map (fun value => value.scan chain start budget),
+    ⟨rfl, rfl, rfl, rfl⟩⟩
+
+end
 
 /-- Read the original cached state retained by any domain-check branch. -/
 @[expose] def RootLocation.DomainCheck.current {n : Nat} {piece : RawPiece n} {tail : List (RawPiece n)}

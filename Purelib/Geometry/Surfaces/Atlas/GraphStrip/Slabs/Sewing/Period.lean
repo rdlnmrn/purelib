@@ -7,6 +7,7 @@ public import Purelib.Approximation.Gaussian.Observation.Transcript
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Tagged.Period
 public import Purelib.Topology.Surface.Triangulation.Euler
 public import Purelib.Approximation.Rational.Request.Square
+public import Purelib.Data.Cached
 import Purelib.Geometry.Plane.Metric.Turning.Period.Budget
 import Purelib.Data.Rat.Bounds.Square
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -21,6 +22,7 @@ namespace Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing
 
 open Purelib.Approximation.Gaussian
 open Purelib.Approximation.Rational.Request
+open Purelib.Data (Cached)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction (Rational)
@@ -112,6 +114,15 @@ def cellAdmission (sources : PeriodSources layout metric)
 end PeriodSources
 
 set_option genInjectivity false in
+/-- Paired geodesic and connection observations on the retained directed occurrence jets. -/
+structure OccurrenceSamples (occurrences : EdgeJetBank layout) {partials : Field.Expressions metric}
+    (connection : Connection.Expressions metric partials) (grid clock : QuarterPeriod.Quadrature) where
+  /-- The observed intrinsic geodesic coefficient on those same occurrence jets. -/
+  geodesic : GeodesicSamples occurrences connection grid clock
+  /-- The observed first-axis connection on those same occurrence jets. -/
+  connections : ConnectionSamples occurrences connection grid clock
+
+set_option genInjectivity false in
 /-- Signed rational observations of the original cell areas, exterior sides, and exterior corners.
 
 Each area sample uses the metric of the same original region. The boundary
@@ -125,22 +136,17 @@ structure PeriodSamples (region : Region prepared inside) (metric : Field)
       let child := (layout.banks bank).stripAt cell
       Mesh.Observation (Mesh.uniform child.box spatial)
         (chartPeriodCurvature curvatureExpressions grid child (toPeriodSources.cellChart bank cell))))
-  /-- The observed intrinsic geodesic coefficient on those same occurrence jets. -/
-  occurrenceGeodesic : GeodesicSamples occurrences connection grid clock
-  /-- The observed first-axis connection on those same occurrence jets. -/
-  occurrenceConnections : ConnectionSamples occurrences connection grid clock
-  /-- The retained actual exterior order and its original jets. -/
-  jets : BoundaryJets prepared region.accepted
-  /-- The retained exterior jets are selected from the original occurrence bank. -/
-  jets_eq : jets = occurrences.exterior prepared region.accepted
+  /-- The paired geodesic and first-axis connection observations on the original occurrence jets. -/
+  occurrenceSamples : OccurrenceSamples occurrences connection grid clock
+  /-- The retained actual exterior order and its original jets, linked to the occurrence bank. -/
+  jetsCache : Cached (occurrences.exterior prepared region.accepted)
   /-- The actual smooth and corner observations of that exterior. -/
-  exterior : jets.Samples connection grid clock
+  exterior : jetsCache.value.Samples connection grid clock
   /-- The exterior selects the already measured occurrence values and their directed corners. -/
-  exterior_eq : exterior = occurrenceGeodesic.exteriorSamples occurrenceConnections jets jets_eq
-  /-- The shared positive normalization from the original Euclidean quarter. -/
-  divisor : Rational
-  /-- The divisor reads the same original period grid. -/
-  divisor_eq : divisor = grid.fullTurnDenominator
+  exterior_eq : exterior = occurrenceSamples.geodesic.exteriorSamples
+    occurrenceSamples.connections jetsCache.value jetsCache.eq
+  /-- The shared positive normalization from the original Euclidean quarter and its grid identity. -/
+  divisorCache : Cached grid.fullTurnDenominator
 
 namespace PeriodSamples
 
@@ -156,7 +162,13 @@ namespace PeriodSamples
   let connections := ConnectionSamples.observe sources.occurrences sources.connection grid clock
   let jets := sources.occurrences.exterior prepared region.accepted
   let exterior := smooth.exteriorSamples connections jets rfl
-  ⟨⟨sources, areas, smooth, connections, jets, rfl, exterior, rfl, grid.fullTurnDenominator, rfl⟩, rfl⟩
+  ⟨{ toPeriodSources := sources
+     areas := areas
+     occurrenceSamples := ⟨smooth, connections⟩
+     jetsCache := ⟨jets, rfl⟩
+     exterior := exterior
+     exterior_eq := rfl
+     divisorCache := ⟨grid.fullTurnDenominator, rfl⟩ }, rfl⟩
 
 /-- Observe the actual sewn cells and the accepted directed exterior on the supplied finite grids. -/
 @[noinline] def observe (region : Region prepared inside) (metric : Field)
@@ -190,25 +202,25 @@ theorem rawConnection_eq (samples : PeriodSamples region metric grid clock spati
 
 /-- The directed exterior geodesic sum selects the same stored original occurrence values. -/
 theorem rawGeodesic_eq_exterior (samples : PeriodSamples region metric grid clock spatial) :
-    samples.rawGeodesic = EdgeSamples.exterior samples.occurrenceGeodesic := by
+    samples.rawGeodesic = EdgeSamples.exterior samples.occurrenceSamples.geodesic := by
   unfold rawGeodesic
   rw [samples.exterior_eq, GeodesicSamples.exteriorSamples_smooth]
-  exact EdgeSamples.boundaryValues_sum samples.occurrenceGeodesic
+  exact EdgeSamples.boundaryValues_sum samples.occurrenceSamples.geodesic
 
 /-- The directed exterior connection sum selects the same stored original occurrence values. -/
 theorem rawConnection_eq_exterior (samples : PeriodSamples region metric grid clock spatial) :
-    samples.rawConnection = EdgeSamples.exterior samples.occurrenceConnections := by
+    samples.rawConnection = EdgeSamples.exterior samples.occurrenceSamples.connections := by
   unfold rawConnection
   rw [samples.exterior_eq, GeodesicSamples.exteriorSamples_connections]
-  exact EdgeSamples.boundaryValues_sum samples.occurrenceConnections
+  exact EdgeSamples.boundaryValues_sum samples.occurrenceSamples.connections
 
 /-- The signed connection seam correction is computed from the same original occurrence jets. -/
 theorem connection_seam_residual (samples : PeriodSamples region metric grid clock spatial) :
-    EdgeSamples.whole samples.occurrenceConnections - samples.rawConnection =
+    EdgeSamples.whole samples.occurrenceSamples.connections - samples.rawConnection =
       (1 / 2 : Rational) ^ clock.depth * EdgeSamples.seamEndpointTotal samples.occurrences
         (fun _ jet => jet.connectionCoefficient samples.connection grid) := by
   rw [samples.rawConnection_eq_exterior]
-  exact samples.occurrenceConnections.whole_sub_exterior_eq prepared region.accepted
+  exact samples.occurrenceSamples.connections.whole_sub_exterior_eq prepared region.accepted
 
 /-- The exterior angular part of the same original geodesic sum. -/
 def rawAngular (samples : PeriodSamples region metric grid clock spatial) : Rational :=
@@ -226,41 +238,42 @@ def rawCorners (samples : PeriodSamples region metric grid clock spatial) : Rati
 
 /-- The sum of the original area samples in full-turn units. -/
 @[expose] def curvature (samples : PeriodSamples region metric grid clock spatial) : Rational :=
-  samples.rawCurvature / samples.divisor
+  samples.rawCurvature / samples.divisorCache.value
 
 /-- The directed smooth boundary contribution in full-turn units. -/
 @[expose] def geodesic (samples : PeriodSamples region metric grid clock spatial) : Rational :=
-  samples.rawGeodesic / samples.divisor
+  samples.rawGeodesic / samples.divisorCache.value
 
 /-- The actual signed exterior corners in full-turn units. -/
 @[expose] def corners (samples : PeriodSamples region metric grid clock spatial) : Rational :=
-  samples.rawCorners / samples.divisor
+  samples.rawCorners / samples.divisorCache.value
 
 /-- The normalized corner sum includes each original retained occurrence exactly once. -/
 theorem corners_eq (samples : PeriodSamples region metric grid clock spatial) :
-    samples.corners = (List.ofFn samples.exterior.corners.get).sum / samples.divisor := by
+    samples.corners = (List.ofFn samples.exterior.corners.get).sum / samples.divisorCache.value := by
   unfold corners rawCorners
   rfl
 
 /-- Multiplying the normalized corner reading by its own positive period recovers the raw sum. -/
 theorem rawCorners_eq (samples : PeriodSamples region metric grid clock spatial) :
-    samples.rawCorners = samples.corners * samples.divisor := by
-  have positive : 0 < samples.divisor :=
+    samples.rawCorners = samples.corners * samples.divisorCache.value := by
+  have positive : 0 < samples.divisorCache.value :=
     (by decide +kernel : (0 : Rational) < 4).trans_le
-      (samples.divisor_eq.symm ▸ grid.four_le_fullTurnDenominator)
+      (samples.divisorCache.eq.symm ▸ grid.four_le_fullTurnDenominator)
   unfold corners
   exact (Fraction.Field.div_mul_cancel_of_ne _ _ positive.ne').symm
 
 /-- The actual signed corner contribution of one original exterior cycle in full-turn units. -/
 def cornerComponent (samples : PeriodSamples region metric grid clock spatial)
-    (index : Fin samples.jets.boundary.decomposition.components.length) : Rational :=
-  samples.exterior.cornerComponent index / samples.divisor
+    (index : Fin samples.jetsCache.value.boundary.decomposition.components.length) : Rational :=
+  samples.exterior.cornerComponent index / samples.divisorCache.value
 
 /-- The normalized corner component divides the same original cycle's retained signed entries. -/
 theorem cornerComponent_eq (samples : PeriodSamples region metric grid clock spatial)
-    (index : Fin samples.jets.boundary.decomposition.components.length) :
+    (index : Fin samples.jetsCache.value.boundary.decomposition.components.length) :
     samples.cornerComponent index =
-      (((samples.jets.boundary.component index).nodes).map samples.exterior.corners.get).sum / samples.divisor := by
+      (((samples.jetsCache.value.boundary.component index).nodes).map samples.exterior.corners.get).sum /
+        samples.divisorCache.value := by
   unfold cornerComponent
   rw [samples.exterior.cornerComponent_eq]
 
@@ -297,20 +310,21 @@ theorem metricTotals_sub_sq_lt {otherMetric : Field} {otherGrid otherClock : Qua
 theorem paid (samples : PeriodSamples region metric grid clock spatial) (request : Observation.Request)
     (green : Fraction.abs (samples.rawCurvature + samples.rawConnection) ≤ Square.pairTarget 4 1 request.targetSq)
     (winding : Fraction.abs (samples.rawAngular + samples.rawCorners -
-      (layout.triangulation.eulerCharacteristic : Rational) * samples.divisor) ≤
+      (layout.triangulation.eulerCharacteristic : Rational) * samples.divisorCache.value) ≤
       Square.pairTarget 4 1 request.targetSq) :
     samples.residualSq < request.targetSq := by
   have positive : (0 : Rational) < 4 := by decide +kernel
-  have periodFloor : 4 ≤ samples.divisor := samples.divisor_eq.symm ▸ grid.four_le_fullTurnDenominator
+  have periodFloor : 4 ≤ samples.divisorCache.value :=
+    samples.divisorCache.eq.symm ▸ grid.four_le_fullTurnDenominator
   have smooth : samples.rawGeodesic = samples.rawAngular + samples.rawConnection := by
     unfold rawAngular
     ring1
   have normalized := Plane.Metric.Turning.Period.Budget.paidPeriodEuler samples.rawCurvature
     samples.rawGeodesic samples.rawCorners
-    samples.rawAngular samples.rawConnection samples.divisor layout.triangulation.eulerCharacteristic
+    samples.rawAngular samples.rawConnection samples.divisorCache.value layout.triangulation.eulerCharacteristic
     4 request.targetSq positive periodFloor request.positive smooth green winding
   have sum_eq : samples.curvature + samples.geodesic + samples.corners =
-      (samples.rawCurvature + samples.rawGeodesic + samples.rawCorners) / samples.divisor := by
+      (samples.rawCurvature + samples.rawGeodesic + samples.rawCorners) / samples.divisorCache.value := by
     unfold curvature geodesic corners
     simp only [Fraction.Field.div_eq_mul_inv_direct]
     ring1
@@ -320,10 +334,17 @@ theorem paid (samples : PeriodSamples region metric grid clock spatial) (request
 
 end PeriodSamples
 
+set_option genInjectivity false in
 /-- A paid reading keeps both of its selected grids and the original signed observations. -/
-abbrev PaidPeriodReading (region : Region prepared inside) (metric : Field) (request : Observation.Request) :=
-  (grid : QuarterPeriod.Quadrature) × (clock : QuarterPeriod.Quadrature) ×
-    {samples : PeriodSamples region metric grid clock clock.depth // samples.residualSq < request.targetSq}
+structure PaidPeriodReading (region : Region prepared inside) (metric : Field) (request : Observation.Request) where
+  /-- The selected quarter-period quadrature grid. -/
+  grid : QuarterPeriod.Quadrature
+  /-- The selected boundary clock quadrature grid. -/
+  clock : QuarterPeriod.Quadrature
+  /-- The retained signed period samples on those grids. -/
+  samples : PeriodSamples region metric grid clock clock.depth
+  /-- The retained samples satisfy the requested squared error bound. -/
+  within : samples.residualSq < request.targetSq
 
 namespace PeriodSources
 
@@ -337,7 +358,7 @@ private def firstPaid (sources : PeriodSources layout metric) (region : Region p
     let allowance := Square.pairTarget 4 1 request.targetSq
     if paid : Fraction.abs (samples.rawCurvature + samples.rawConnection) ≤ allowance ∧
         Fraction.abs (samples.rawAngular + samples.rawCorners -
-          (layout.triangulation.eulerCharacteristic : Rational) * samples.divisor) ≤ allowance then
+          (layout.triangulation.eulerCharacteristic : Rational) * samples.divisorCache.value) ≤ allowance then
       some ⟨grid, grid, samples, samples.paid request paid.1 paid.2⟩
     else firstPaid sources region request remaining
 

@@ -25,9 +25,9 @@ import Purelib.Polynomial.Multivariate.Rational.Bounds
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Algebra.Quadratic.Pair.Scale
-public import TestPurelib.Topology.Surface.Tetrahedron
-public import Purelib.Geometry.Surfaces.Triangulation.Spatial
-public import Purelib.Geometry.Surfaces.Triangulation.Turning.Evaluation
+import TestPurelib.Topology.Surface.Tetrahedron
+import Purelib.Geometry.Surfaces.Triangulation.Spatial
+import Purelib.Geometry.Surfaces.Triangulation.Turning.Evaluation
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Path
 import Purelib.LinearAlgebra.Coordinates2.Matrix
@@ -85,26 +85,26 @@ open Purelib.Algebra.Quadratic
 namespace Mixed
 
 /-- The same original tetrahedron vertices are the displayed rational points O, A, B and C. -/
-@[expose] public def positions : VectorData (Vector3 Rational) 4 := vectorOfFn fun vertex =>
+private def positions : VectorData (Vector3 Rational) 4 := vectorOfFn fun vertex =>
   if vertex.val = 0 then ⟨0, 0, 0⟩ else if vertex.val = 1 then ⟨1, 0, 0⟩
   else if vertex.val = 2 then ⟨1, 1, 1⟩ else ⟨1, 1, 2⟩
 
 /-- Every original face's actual spatial edge pair has a nonzero cross product. -/
-public theorem noncollinear : ∀ index : Fin 4,
+private theorem noncollinear : ∀ index : Fin 4,
     Vector3.cross (Spatial.firstEdge Tetrahedron.owner positions index)
       (Spatial.secondEdge Tetrahedron.owner positions index) ≠ ⟨0, 0, 0⟩ := by decide
 
 /-- Store the original four intrinsic charts at their same actual bounded face indices once. -/
-public def charts : Spatial.Charts Tetrahedron.owner positions := DependentVector.ofFn fun index =>
+private def charts : Spatial.Charts Tetrahedron.owner positions := DependentVector.ofFn fun index =>
   Chart.ofEdges (Spatial.firstEdge Tetrahedron.owner positions index)
     (Spatial.secondEdge Tetrahedron.owner positions index) (noncollinear index)
 
 /-- The actual original mixed tetrahedron retains all four face caches and its derived original seam equalities. -/
-public def realization : Realization Tetrahedron.surface (Spatial.inputs charts) :=
+private def realization : Realization Tetrahedron.surface (Spatial.inputs charts) :=
   Realization.ofSpatial Tetrahedron.surface positions charts
 
 /-- The original realization uses its retained topology, positions and chart bank. -/
-public theorem realization_eq : realization = Realization.ofSpatial Tetrahedron.surface positions charts := (rfl)
+private theorem realization_eq : realization = Realization.ofSpatial Tetrahedron.surface positions charts := (rfl)
 
 /-- The original whole-metric procedure accepts the same actual spatial realization. -/
 private theorem prepared : (Realization.prepare Tetrahedron.surface (Spatial.inputs charts)).Accepted := by
@@ -112,7 +112,7 @@ private theorem prepared : (Realization.prepare Tetrahedron.surface (Spatial.inp
   exact True.intro
 
 /-- The original four faces preserve their actual determinant classes two, five, two and one. -/
-public theorem parameters : ∀ index : Fin 4, (Spatial.inputs charts index).form.determinant =
+private theorem parameters : ∀ index : Fin 4, (Spatial.inputs charts index).form.determinant =
     if index.val = 0 then 2 else if index.val = 1 then 5 else if index.val = 2 then 2 else 1 := by decide
 
 /-- Every retained original mixed face edge reads its same actual global spatial displacement quadrance. -/
@@ -122,7 +122,7 @@ private theorem quadrance_readback (index : Fin 4) (position : Fin 3) :
   Realization.ofSpatial_quadrance Tetrahedron.surface positions charts index position
 
 /-- The mixed tetrahedron receives its actual geometric two-full-turn balance while keeping unlike parameters. -/
-public def geometric_balance : Balance realization.bank
+private def geometric_balance : Balance realization.bank
     (Expression.totalContribution (realization := realization.bank) (orders := Tetrahedron.orders))
     (Expression.fullTurns 2) := by
   have original := Balance.gaussBonnet (realization := realization)
@@ -136,7 +136,7 @@ private theorem two_nonsquare : ∀ candidate : Rational, candidate * candidate 
   (Fraction.Square.inspect (2 : Rational)).not_square_of_missing (by decide +kernel)
 
 /-- The admitted mixed tetrahedron has no common-parameter evaluator for any rational target parameter. -/
-public theorem common_parameter_obstruction (parameter : Rational) :
+private theorem common_parameter_obstruction (parameter : Rational) :
     CommonParameter realization.bank parameter → False := by
   have unit := parameters (3 : Fin 4)
   change (Spatial.inputs charts 3).form.determinant = 1 at unit
@@ -152,29 +152,29 @@ end Mixed
 namespace Regular
 
 /-- The four original vertices are the rational sign-coordinate realization of a regular tetrahedron. -/
-@[expose] public def positions : VectorData (Vector3 Rational) 4 := vectorOfFn fun vertex =>
+private def positions : VectorData (Vector3 Rational) 4 := vectorOfFn fun vertex =>
   if vertex.val = 0 then ⟨1, 1, 1⟩ else if vertex.val = 1 then ⟨1, -1, -1⟩
   else if vertex.val = 2 then ⟨-1, 1, -1⟩ else ⟨-1, -1, 1⟩
 
 /-- Every original regular tetrahedron face has its actual nonzero spatial cross product. -/
-public theorem noncollinear : ∀ index : Fin 4,
+private theorem noncollinear : ∀ index : Fin 4,
     Vector3.cross (Spatial.firstEdge Tetrahedron.owner positions index)
       (Spatial.secondEdge Tetrahedron.owner positions index) ≠ ⟨0, 0, 0⟩ := by decide
 
 /-- Retain the four original regular face charts in their actual original dependent family. -/
-public def charts : Spatial.Charts Tetrahedron.owner positions := DependentVector.ofFn fun index =>
+private def charts : Spatial.Charts Tetrahedron.owner positions := DependentVector.ofFn fun index =>
   Chart.ofEdges (Spatial.firstEdge Tetrahedron.owner positions index)
     (Spatial.secondEdge Tetrahedron.owner positions index) (noncollinear index)
 
 /-- The same original regular tetrahedron retains its actual prepared faces and all derived seam matches. -/
-public def realization : Realization Tetrahedron.surface (Spatial.inputs charts) :=
+private def realization : Realization Tetrahedron.surface (Spatial.inputs charts) :=
   Realization.ofSpatial Tetrahedron.surface positions charts
 
 /-- The original realization uses its retained topology, spatial positions and chart bank. -/
-public theorem realization_eq : realization = Realization.ofSpatial Tetrahedron.surface positions charts := (rfl)
+private theorem realization_eq : realization = Realization.ofSpatial Tetrahedron.surface positions charts := (rfl)
 
 /-- Each original regular face parameter has the actual factor-four square relation to parameter three. -/
-public theorem parameters : ∀ index : Fin 4, (Spatial.inputs charts index).form.determinant = 4 * 4 * 3 := by decide
+private theorem parameters : ∀ index : Fin 4, (Spatial.inputs charts index).form.determinant = 4 * 4 * 3 := by decide
 
 /-- Each original face's retained parameter map uses its actual determinant and the displayed factor four. -/
 private def mapEntry (index : Fin 4) : Pair.ParameterMap Rational (Spatial.inputs charts index).form.determinant 3 :=
@@ -192,10 +192,10 @@ private theorem factor_positive (index : Fin 4) : 0 < (maps.get index).factor :=
   decide
 
 /-- Adopt the same retained factor-four map bank in exact common parameter three. -/
-public def common : CommonParameter realization.bank 3 := CommonParameter.ofMaps (by decide) maps factor_positive
+private def common : CommonParameter realization.bank 3 := CommonParameter.ofMaps (by decide) maps factor_positive
 
 /-- Every original geometric edge of the regular tetrahedron has actual spatial quadrance eight. -/
-public theorem scalar_quadrances : ∀ index : Fin 4, ∀ position : Fin 3,
+private theorem scalar_quadrances : ∀ index : Fin 4, ∀ position : Fin 3,
     (Spatial.edge positions (⟨index, position⟩ : Corner Tetrahedron.owner)).quadrance = 8 := by decide
 
 /-- The actual retained regular-face edge caches read quadrance eight at every original occurrence. -/
@@ -276,7 +276,7 @@ private theorem vertex_roundtrip :
   vertexTransport.map.inverse_mul_matrix
 
 /-- The original regular tetrahedron defect total evaluates to two signed full turns in parameter three. -/
-public theorem total_turning : (Expression.totalContribution (realization := realization.bank)
+private theorem total_turning : (Expression.totalContribution (realization := realization.bank)
   (orders := Tetrahedron.orders)).evaluate common =
     Lifted.multiple (Lifted.fullTurn common.positive) 2 := by
   have original := common.gaussBonnet (CornerEnumeration.ofManifold Tetrahedron.surface)
@@ -285,7 +285,7 @@ public theorem total_turning : (Expression.totalContribution (realization := rea
   exact original
 
 /-- The regular tetrahedron's actual evaluated total retains winding two. -/
-public theorem total_winding :
+private theorem total_winding :
     ((Expression.totalContribution (realization := realization.bank)
       (orders := Tetrahedron.orders)).evaluate common).winding = 2 :=
   (congrArg Lifted.winding total_turning).trans (by

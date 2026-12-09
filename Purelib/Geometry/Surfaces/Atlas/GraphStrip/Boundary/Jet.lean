@@ -1,10 +1,11 @@
 module
 
+public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation.Cell
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Curvature.Denominator
 import Purelib.Geometry.Rational.Box.Polynomial.Variation
-import Purelib.RationalFunctions.Curve.Turning.Map
+public import Purelib.RationalFunctions.Curve.Turning.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Polynomial.Multivariate.Evaluation

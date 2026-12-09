@@ -74,7 +74,7 @@ public def calibratedComponent_period_multiple (connection : Connection.Expressi
     (winding : Int)
     (charge : Lifted.sum (by decide +kernel : (0 : Rational) < 1) (fun item => (scans item).traversal.turn)
        (saved.calibratedComponentWord component) = Lifted.integerTurns (by decide +kernel) winding) :
-    NamedEquivalent whole.1.name (Additive.Multiple.intMultiple winding periodView.1).name := by
+    NamedEquivalent whole.value.name (Additive.Multiple.intMultiple winding periodView.1).name := by
   exact WordInputs.period_multiple_of_list (saved.calibratedComponentWord component)
     (calibratedComponent_nonempty component) (fun item => (saved.calibratedSource metric grid item).2)
     scans (calibratedComponent_path connection admitted scans component) input winding charge
@@ -99,7 +99,7 @@ period cache, including its original four quarter observations.
     (actual : WordInputs.Preparation
       (fun index => (saved.calibratedSource metric grid (word.get index)).2)
       (fun index => scans (word.get index)) canonical period) ×
-    NamedEquivalent actual.whole.1.name (Additive.Multiple.intMultiple
+    NamedEquivalent actual.whole.value.name (Additive.Multiple.intMultiple
       ((word.map fun item => (scans item).traversal.crossings).foldl Int.add 0) period.1).name := by
   let source (item) := (saved.calibratedSource metric grid item).2
   have defined (item) (time : Rational) (inside : (scans item).interval.Contains time) := by

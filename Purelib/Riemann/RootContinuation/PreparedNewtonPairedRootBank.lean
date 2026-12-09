@@ -25,7 +25,6 @@ import Purelib.Riemann.RootContinuation.PreparedNewtonPairedParent
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Approximation.Gaussian.Equivalence
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedModelAccuracy
 
 public section

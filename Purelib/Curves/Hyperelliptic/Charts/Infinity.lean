@@ -13,7 +13,6 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Gaussian.Basic
 
-public import Purelib.Riemann.Branches.SquareRootSheets
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Purelib.Tactic.Ring
@@ -33,8 +32,6 @@ open Purelib.Polynomial.Ascending.Gaussian
 
 open Purelib.Polynomial.Dense.Basic
 open _root_.Purelib.Polynomial.Dense.Basic renaming CoefficientPolynomial -> Dense
-
-open Purelib.Riemann.Branches
 
 @[expose] public section
 
@@ -57,8 +54,6 @@ list; no completed projective curve or limiting point is used.
 -/
 
 namespace Purelib.Curves.Hyperelliptic.Charts.Infinity
-
-open Purelib.Riemann.Curves.AlgebraicDifferentials
 
 /-- Exact Gaussian rational chart coordinates. -/
 abbrev Gaussian := Data.Gaussian.Basic.Canonical
@@ -200,14 +195,6 @@ theorem curveRadicand_origin_ne {genus : Nat}
     (curve : Hyperelliptic.Basic.HyperellipticCurve genus) :
     Evaluation.eval (curveRadicand curve) 0 ≠ 0 :=
   chartPolynomial_eval_zero_ne curve.nonzero
-
-/-- Either square-root sheet of the transformed nonzero radicand at the chart origin is immediately available to the
-finite root machinery. -/
-def originSquareRoot {genus : Nat} (curve : Hyperelliptic.Basic.HyperellipticCurve genus)
-    (sheet : Fin 2) : SquareRootSheets.Sheet
-      (Evaluation.eval (curveRadicand curve) 0) :=
-  SquareRootSheets.sheet
-    (curveRadicand_origin_ne curve) sheet
 
 /-- Homogenized finite-list identity. The hypothesis `affine * chart = 1` is the only reciprocal fact needed by the
 induction. Keeping it explicit also makes the theorem useful independently of the particular substitution `affine =

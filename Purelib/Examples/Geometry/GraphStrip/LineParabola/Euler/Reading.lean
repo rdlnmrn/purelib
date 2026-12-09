@@ -24,6 +24,46 @@ open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod
 open Purelib.Examples.Geometry.GraphStrip.UpperEnvelope.Euclidean (slopeKernel)
 open Purelib.Integration.Partition renaming Interval → Clock
 
+namespace Reading
+
+set_option genInjectivity false in
+/-- Retained dyadic wing clocks for the original line and parabola arcs. -/
+public structure Clocks (candidate : Cut crossing) (depth : Nat) where
+  /-- The actual physical and geodesic clocks of the original line wing. -/
+  left : List Clock
+  /-- The retained line clock is the original selected dyadic partition. -/
+  left_eq : left = Clock.dyadic (leftSpan candidate) depth
+  /-- The actual physical, geodesic and angular clocks of the original parabolic wing. -/
+  right : List Clock
+  /-- The retained parabola clock is the original selected dyadic partition. -/
+  right_eq : right = Clock.dyadic (rightSpan candidate) depth
+
+set_option genInjectivity false in
+/-- Physical Gaussian curvature observations split across the three original vertical-fibre zones. -/
+public structure Curvature where
+  /-- The physical curvature before the original uncertainty interval. -/
+  left : Rational
+  /-- The physical curvature inside the original uncertainty interval. -/
+  middle : Rational
+  /-- The physical curvature after the original uncertainty interval. -/
+  right : Rational
+
+set_option genInjectivity false in
+/-- Original smooth boundary geodesic readings across the three walls and two genuine graph arcs. -/
+public structure Geodesic where
+  /-- The original positively directed bottom geodesic coefficient. -/
+  bottom : Rational
+  /-- The original upward wall geodesic coefficient. -/
+  right : Rational
+  /-- The retained original parabolic arc geodesic coefficient. -/
+  parabola : Rational
+  /-- The retained original line arc geodesic coefficient. -/
+  line : Rational
+  /-- The original downward wall geodesic coefficient. -/
+  left : Rational
+
+end Reading
+
 set_option genInjectivity false in
 /-- The three original signed observations, retaining the two genuine original graph arcs separately.
 
@@ -37,43 +77,76 @@ public structure Reading (candidate : Cut crossing) (depth : Nat) where
   cut : Cut crossing
   /-- The stored original cut has the same nominated geometric owner as this reading. -/
   cut_eq : cut = candidate
-  /-- The actual physical and geodesic clocks of the original line wing. -/
-  leftClock : List Clock
-  /-- The retained line clock is the original selected dyadic partition. -/
-  leftClock_eq : leftClock = Clock.dyadic (leftSpan candidate) depth
-  /-- The actual physical, geodesic and angular clocks of the original parabolic wing. -/
-  rightClock : List Clock
-  /-- The retained parabola clock is the original selected dyadic partition. -/
-  rightClock_eq : rightClock = Clock.dyadic (rightSpan candidate) depth
-  /-- The physical curvature before the original uncertainty interval. -/
-  curvatureLeft : Rational
-  /-- The physical curvature inside the original uncertainty interval. -/
-  curvatureMiddle : Rational
-  /-- The physical curvature after the original uncertainty interval. -/
-  curvatureRight : Rational
-  /-- The original positively directed bottom geodesic coefficient. -/
-  geodesicBottom : Rational
-  /-- The original upward wall geodesic coefficient. -/
-  geodesicRight : Rational
-  /-- The retained original parabolic arc geodesic coefficient. -/
-  geodesicParabola : Rational
-  /-- The retained original line arc geodesic coefficient. -/
-  geodesicLine : Rational
-  /-- The original downward wall geodesic coefficient. -/
-  geodesicLeft : Rational
+  /-- Retained dyadic wing clocks for the original line and parabola arcs. -/
+  clocks : Reading.Clocks candidate depth
+  /-- Retained physical curvature samples across the three original zones. -/
+  curvatureParts : Reading.Curvature
+  /-- Retained smooth boundary geodesic coefficients across the five exterior segments. -/
+  geodesicParts : Reading.Geodesic
   /-- The signed five original corner samples and their retained quarter clock. -/
   corners : Corners candidate
 
 namespace Reading
 
+/-- The actual physical and geodesic clocks of the original line wing. -/
+public abbrev leftClock {candidate : Cut crossing} {depth : Nat} (saved : Reading candidate depth) : List Clock :=
+  saved.clocks.left
+
+/-- The retained line clock is the original selected dyadic partition. -/
+public theorem leftClock_eq {candidate : Cut crossing} {depth : Nat} (saved : Reading candidate depth) :
+    saved.leftClock = Clock.dyadic (leftSpan candidate) depth :=
+  saved.clocks.left_eq
+
+/-- The actual physical, geodesic and angular clocks of the original parabolic wing. -/
+public abbrev rightClock {candidate : Cut crossing} {depth : Nat} (saved : Reading candidate depth) : List Clock :=
+  saved.clocks.right
+
+/-- The retained parabola clock is the original selected dyadic partition. -/
+public theorem rightClock_eq {candidate : Cut crossing} {depth : Nat} (saved : Reading candidate depth) :
+    saved.rightClock = Clock.dyadic (rightSpan candidate) depth :=
+  saved.clocks.right_eq
+
+/-- The physical curvature before the original uncertainty interval. -/
+public abbrev curvatureLeft {candidate : Cut crossing} {depth : Nat} (saved : Reading candidate depth) : Rational :=
+  saved.curvatureParts.left
+
+/-- The physical curvature inside the original uncertainty interval. -/
+public abbrev curvatureMiddle {candidate : Cut crossing} {depth : Nat} (saved : Reading candidate depth) : Rational :=
+  saved.curvatureParts.middle
+
+/-- The physical curvature after the original uncertainty interval. -/
+public abbrev curvatureRight {candidate : Cut crossing} {depth : Nat} (saved : Reading candidate depth) : Rational :=
+  saved.curvatureParts.right
+
+/-- The original positively directed bottom geodesic coefficient. -/
+public abbrev geodesicBottom {candidate : Cut crossing} {depth : Nat} (saved : Reading candidate depth) : Rational :=
+  saved.geodesicParts.bottom
+
+/-- The original upward wall geodesic coefficient. -/
+public abbrev geodesicRight {candidate : Cut crossing} {depth : Nat} (saved : Reading candidate depth) : Rational :=
+  saved.geodesicParts.right
+
+/-- The retained original parabolic arc geodesic coefficient. -/
+public abbrev geodesicParabola {candidate : Cut crossing} {depth : Nat} (saved : Reading candidate depth) : Rational :=
+  saved.geodesicParts.parabola
+
+/-- The retained original line arc geodesic coefficient. -/
+public abbrev geodesicLine {candidate : Cut crossing} {depth : Nat} (saved : Reading candidate depth) : Rational :=
+  saved.geodesicParts.line
+
+/-- The original downward wall geodesic coefficient. -/
+public abbrev geodesicLeft {candidate : Cut crossing} {depth : Nat} (saved : Reading candidate depth) : Rational :=
+  saved.geodesicParts.left
+
 /-- Independently observe the three original banks on their retained physical and angular clocks. -/
 public def read (candidate : Cut crossing) (depth : Nat) (grid : Quadrature) : Reading candidate depth :=
   let left := Clock.dyadic (leftSpan candidate) depth
   let right := Clock.dyadic (rightSpan candidate) depth
-  ⟨candidate, rfl, left, rfl, right, rfl, Clock.taggedReading left physicalFibre, areaRead (middleSpan candidate) depth,
-    Clock.taggedReading right physicalFibre, bottomWall depth, rightWall depth,
-    Clock.taggedReading right (LineParabola.geodesic parabola),
-    Clock.taggedReading left (LineParabola.geodesic line), leftWall depth,
+  ⟨candidate, rfl, ⟨left, rfl, right, rfl⟩,
+    ⟨Clock.taggedReading left physicalFibre, areaRead (middleSpan candidate) depth,
+      Clock.taggedReading right physicalFibre⟩,
+    ⟨bottomWall depth, rightWall depth, Clock.taggedReading right (LineParabola.geodesic parabola),
+      Clock.taggedReading left (LineParabola.geodesic line), leftWall depth⟩,
     Corners.readOn candidate depth grid right rfl⟩
 
 /-- Every actual retained original line tag lies on its checked exterior occurrence. -/

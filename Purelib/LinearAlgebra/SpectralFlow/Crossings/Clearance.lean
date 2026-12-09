@@ -1,10 +1,13 @@
 module
+import Purelib.LinearAlgebra.Matrix.Hermitian.Inertia.Negative
 
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Variation
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Inertia.Stability
 public import Purelib.LinearAlgebra.Matrix.Determinant.Gaussian
 import Purelib.LinearAlgebra.Matrix.Determinant.Schur
 import Purelib.Data.Gaussian.Norm.Sum.Indexed
+import Purelib.Data.Gaussian.Norm.Coordinates
+import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -25,6 +28,7 @@ open Rat.Fraction.Order
 open Rat.Fraction.Order.Arithmetic
 open Rat.Fraction.Order.Field
 open Gaussian.Basic (Canonical)
+open Gaussian.Norm.Coordinates (re_sq_le_normSq)
 open Purelib.LinearAlgebra renaming Matrix → SquareMatrix
 open Purelib.LinearAlgebra.Matrix.Hermitian
 open Purelib.LinearAlgebra.Matrix.Hermitian.Path
@@ -87,26 +91,7 @@ theorem scalarDeterminant_ne_zero_of_zero_eq_zero {n : Nat} {matrix : SquareMatr
 theorem clearInverse_signCounts_zero_eq_zero {n : Nat} {matrix : SquareMatrix Canonical n}
     {result : Diagonalization matrix} (hermitian : IsHermitian matrix)
     (clear : Diagonalization.ClearInverse result) :
-    result.signCounts.zero = 0 := by
-  have aux : ∀ {k : Nat} (f : Fin k → Rational),
-      (∀ i, f i ≠ 0) → (SignCounts.ofFamily f).zero = 0 := by
-    intro k f nz
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-        change (if f 0 < 0 then _ else if 0 < f 0 then _ else _ : SignCounts).zero = 0
-        by_cases neg0 : f 0 < 0
-        · rw [ite_eq_left neg0]; exact ih (fun i => f i.succ) (fun i => nz i.succ)
-        · rw [ite_eq_right neg0]
-          by_cases pos0 : 0 < f 0
-          · rw [ite_eq_left pos0]; exact ih (fun i => f i.succ) (fun i => nz i.succ)
-          · exact (nz 0 (SignCounts.eq_zero_of_neither _ neg0 pos0)).elim
-  apply aux
-  intro i reZero
-  apply clear.nonzero i
-  apply Gaussian.Basic.ext
-  · exact reZero
-  · exact result.diagonal_entry_im_zero hermitian i
+    result.signCounts.zero = 0 := clear.signCounts_zero hermitian
 
 /-- Construct an `EndpointClear` certificate directly from zero Hermitian nullity. -/
 def endpointClearOfZeroNullity {n : Nat} {matrix : SquareMatrix Canonical n}
@@ -208,30 +193,8 @@ private theorem variationMatrix_le_any {n : Nat} (piece : RawPiece n)
     ⟨anchorIn.1, anchorIn.2, Basic.le_refl _, Basic.le_refl _⟩
   have valueBox : box.Contains (⟨value, 0⟩ : Canonical) :=
     ⟨valueIn.1, valueIn.2, Basic.le_refl _, Basic.le_refl _⟩
-  have distance := any_displacement_le anchorIn valueIn
-  unfold Gaussian.Norm.matrix Gaussian.Norm.vector RawPiece.variationMatrix RawPiece.variationSlope
-  calc
-    _ ≤ sumFin (fun row : Fin n => sumFin fun column : Fin n =>
-          denseLipschitzBound (piece.entries row column) box * (upper - lower) ^ 2) := by
-      apply sumFin_le
-      intro row
-      apply sumFin_le
-      intro column
-      rw [SquareMatrix.matrixOfFn, Data.Vector.Basic.vectorOfFn_apply,
-        Data.Vector.Basic.vectorOfFn_apply]
-      change Gaussian.Norm.Basic.normSq
-        (Evaluation.evalMatrix ⟨anchor, 0⟩ piece.entries row column -
-         Evaluation.evalMatrix ⟨value, 0⟩ piece.entries row column) ≤ _
-      rw [Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply]
-      exact (normSq_eval_sub_eval_le_denseLipschitzBound _ anchorBox valueBox).trans
-        (mul_le_mul_of_nonneg_left_direct distance (denseLipschitzBound_pos _ _).le)
-    _ = sumFin (fun row : Fin n =>
-        (sumFin fun column : Fin n => denseLipschitzBound (piece.entries row column) box) *
-          (upper - lower) ^ 2) := by
-      apply sumFin_congr
-      intro row
-      exact sumFin_mul_right _ _
-    _ = _ := sumFin_mul_right _ _
+  exact (piece.variationMatrix_le_displacement anchorBox valueBox).trans
+    (mul_le_mul_of_nonneg_left_direct (any_displacement_le anchorIn valueIn) (piece.variationSlope_nonneg box))
 
 set_option genInjectivity false in
 /-- A finite recursive tree certifying that a Hermitian polynomial piece is clear throughout `[lower, upper]`. -/
@@ -341,15 +304,6 @@ theorem determinant_ne_zero_at {n : Nat} {piece : RawPiece n} {hermitian : Coeff
 private def sesquiDot {n : Nat} (a b : Data.Vector Canonical n) : Canonical :=
   sumFin fun i => Gaussian.Basic.conj (a i) * b i
 
-/-- Real part squared is bounded by Gaussian quadrance: `q.re ^ 2 ≤ normSq q`. -/
-private theorem re_sq_le_normSq (q : Canonical) : q.re ^ 2 ≤ Gaussian.Norm.Basic.normSq q := by
-  rw [Gaussian.Norm.Basic.normSq_eq_canonical]
-  change q.re ^ 2 ≤ q.re * q.re + q.im * q.im
-  have hNN : 0 ≤ q.im * q.im := by have h := sq_nonneg_direct q.im; rwa [pow_two] at h
-  have hAdd := add_le_add_direct (Basic.le_refl (q.re * q.re)) hNN
-  rw [add_zero] at hAdd
-  exact (pow_two q.re).trans_le hAdd
-
 /-- Cauchy-Schwarz bound for the sesquilinear inner product: `normSq (sesquiDot a b) ≤ n * ‖a‖² * ‖b‖²`. -/
 private theorem normSq_sesquiDot_le {n : Nat} (a b : Data.Vector Canonical n) :
     Gaussian.Norm.Basic.normSq (sesquiDot a b) ≤
@@ -396,17 +350,6 @@ private theorem sumFin_re {n : Nat} (f : Fin n → Canonical) :
       rw [sumFin_succ, sumFin_succ]
       change (f 0).re + (sumFin (fun i : Fin k => f i.succ)).re = _
       rw [ih]
-
-/-- Nonnegativity of `(n : Rational)` for any `n : Nat`. -/
-private theorem nat_cast_nonneg_rat : ∀ n : Nat, (0 : Rational) ≤ (n : Rational)
-  | 0 => Basic.le_refl 0
-  | k + 1 => by
-      have ih := nat_cast_nonneg_rat k
-      have h1 : (0 : Rational) ≤ 1 := by decide
-      have hAdd := add_le_add_direct ih h1
-      rw [add_zero] at hAdd
-      have hEq : ((k + 1 : Nat) : Rational) = (k : Rational) + 1 := Nat.cast_succ k
-      rwa [← hEq] at hAdd
 
 /-- Pure rational elimination step turning lower/upper inner-product bounds into an explicit action gap. -/
 private theorem rational_gap_combine
@@ -653,7 +596,8 @@ private theorem actionGap_of_perturbation {n : Nat} {A : SquareMatrix Canonical 
     have hReSub : (sesquiDot w (Matrix.Multiplication.matrixVector B u)).re =
         (sesquiDot w (Matrix.Multiplication.matrixVector A u)).re -
           (sesquiDot w (Matrix.Multiplication.matrixVector E u)).re := by rw [hDotSplit]; rfl
-    exact rational_gap_combine (nat_cast_nonneg_rat n) (Gaussian.Norm.matrix_nonnegative P)
+    exact rational_gap_combine (Rat.Fraction.Cast.Order.natCast_le_direct (Nat.zero_le n))
+      (Gaussian.Norm.matrix_nonnegative P)
       (clear.minAbsDiagonal_pos hA) rNonneg (Gaussian.Norm.matrix_nonnegative E) hELe rLt
       hVPos (Gaussian.Norm.vector_nonnegative _) (Gaussian.Norm.vector_nonnegative _)
       hULe hWLe (Gaussian.Norm.matrixVector_le E u) hDotA
@@ -708,7 +652,7 @@ theorem uniformActionGap {n : Nat} {piece : RawPiece n} {hermitian : Coefficient
       have rNN : 0 ≤ piece.variationSlope (parameterBox l u ord) * (u - l) ^ 2 :=
         (Gaussian.Norm.matrix_nonnegative (piece.variationMatrix anchor anchor)).trans
           (variationMatrix_le_any piece ord anchorIn anchorIn)
-      refine ⟨_, rational_gap_const_pos (nat_cast_nonneg_rat n)
+      refine ⟨_, rational_gap_const_pos (Rat.Fraction.Cast.Order.natCast_le_direct (Nat.zero_le n))
           (Gaussian.Norm.matrix_nonnegative endpoint.diagonalization.basis)
           (clear.inverse.minAbsDiagonal_pos hA) bound_lt, fun t hLt hUt v => ?_⟩
       exact actionGap_of_perturbation hA clear.inverse rNN bound_lt

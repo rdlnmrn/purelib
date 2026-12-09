@@ -414,45 +414,102 @@ structure RegularOccurrence (faces : PuncturedFaces bank) (vertices : LiftedVert
 constructive_injectivity RegularOccurrence
 
 set_option genInjectivity false in
-
-/-- The finite reduction keeps every regular correction and both actual terminal-sheet equations. No regular boundary is
-assigned value zero. -/
-structure Compiled {tree : CellCircuits bank.grid base} (partition :
-  CircuitPartition faces tree)
-    (edges : RootEdgeBank frames) (vertices : LiftedVertices.VertexBank bank.grid) (sheet : Fin 2) where
-  /-- The cached final root sheet of the original circuit product. -/ finish : Fin 2
-  /-- The original full circuit product reaches exactly the retained final sheet. -/ target_eq : RootEdgeBank.target
-    edges tree.product sheet = finish
-  /-- The retained hole-only circuit product reaches that same original final sheet. -/ kept_target_eq :
-    RootEdgeBank.target edges partition.kept.product sheet = finish
-  /-- The cached indexed word of the original retained hole-only circuit product. -/ word : List (OrientedEdge
-    vertices.count)
+/-- Terminal-sheet, indexed-word, value and area laws for `Compiled`. -/
+structure CompiledLaws {tree : CellCircuits bank.grid base} (partition : CircuitPartition faces tree)
+    (edges : RootEdgeBank frames) (vertices : LiftedVertices.VertexBank bank.grid) (sheet : Fin 2)
+    (finish : Fin 2) (word : List (OrientedEdge vertices.count))
+    (regulars : List (RegularOccurrence faces vertices edges))
+    (regularWord : List (OrientedEdge vertices.count))
+    (areaTerms : List (AreaTerm vertices.count)) : Prop where
+  /-- The original full circuit product reaches exactly the retained final sheet. -/
+  target_eq : RootEdgeBank.target edges tree.product sheet = finish
+  /-- The retained hole-only circuit product reaches that same original final sheet. -/
+  kept_target_eq : RootEdgeBank.target edges partition.kept.product sheet = finish
   /-- The cached retained word is exactly the classified hole-only product lifted from the original starting sheet. -/
-    word_eq : word = edges.indexedEdges vertices partition.kept.product sheet
-  /-- The retained original regular-face correction occurrences in circuit order. -/ regulars : List
-    (RegularOccurrence
-    faces vertices edges)
-  /-- The cached concatenation of the exact original regular correction boundary words. -/ regularWord : List
-    (OrientedEdge vertices.count)
+  word_eq : word = edges.indexedEdges vertices partition.kept.product sheet
   /-- The cached correction word is exactly the retained regular occurrence words concatenated in order. -/
-    regularWord_eq : regularWord = regulars.flatMap
-    RegularOccurrence.word
-  /-- The retained signed local polygon and connector cross terms of the original circuit reduction. -/ areaTerms : List
-    (AreaTerm vertices.count)
+  regularWord_eq : regularWord = regulars.flatMap RegularOccurrence.word
   /-- The original full circuit value equals the retained branch word plus the exact regular boundary correction values.
   -/
-  values : ∀ (value : OrientedEdge vertices.count → Basic.Canonical), (∀ edge, value
-    edge.reverse = -value edge) →
+  values : ∀ (value : OrientedEdge vertices.count → Basic.Canonical),
+    (∀ edge, value edge.reverse = -value edge) →
     edges.chainValue vertices value tree.product sheet =
-      SewingRetraction.wordValue value word + CellBoundary.sumValues (fun occurrence => SewingRetraction.wordValue value
-        occurrence.word) regulars
+      SewingRetraction.wordValue value word +
+        CellBoundary.sumValues (fun occurrence => SewingRetraction.wordValue value occurrence.word) regulars
   /-- The original full circuit area equals the retained branch word area plus all cached signed correction terms. -/
-    areas : ∀ (value : OrientedEdge vertices.count → Basic.Canonical), (∀ edge, value edge.reverse
-    = -value edge) →
-    edges.chainArea vertices value tree.product sheet = RetracingWords.wordArea value word + AreaTerm.total value
-      areaTerms
+  areas : ∀ (value : OrientedEdge vertices.count → Basic.Canonical),
+    (∀ edge, value edge.reverse = -value edge) →
+    edges.chainArea vertices value tree.product sheet =
+      RetracingWords.wordArea value word + AreaTerm.total value areaTerms
+
+set_option genInjectivity false in
+/-- The finite reduction keeps every regular correction and both actual terminal-sheet equations. No regular boundary is
+assigned value zero. -/
+structure Compiled {tree : CellCircuits bank.grid base} (partition : CircuitPartition faces tree)
+    (edges : RootEdgeBank frames) (vertices : LiftedVertices.VertexBank bank.grid) (sheet : Fin 2) where
+  /-- The cached final root sheet of the original circuit product. -/
+  finish : Fin 2
+  /-- The cached indexed word of the original retained hole-only circuit product. -/
+  word : List (OrientedEdge vertices.count)
+  /-- The retained original regular-face correction occurrences in circuit order. -/
+  regulars : List (RegularOccurrence faces vertices edges)
+  /-- The cached concatenation of the exact original regular correction boundary words. -/
+  regularWord : List (OrientedEdge vertices.count)
+  /-- The retained signed local polygon and connector cross terms of the original circuit reduction. -/
+  areaTerms : List (AreaTerm vertices.count)
+  /-- Terminal-sheet, indexed-word, value and area laws for this circuit compilation. -/
+  laws : CompiledLaws partition edges vertices sheet finish word regulars regularWord areaTerms
 
 constructive_injectivity Compiled
+
+namespace Compiled
+
+/-- The original full circuit product reaches exactly the retained final sheet. -/
+theorem target_eq {tree : CellCircuits bank.grid base} {partition : CircuitPartition faces tree}
+    {sheet : Fin 2} (compiled : Compiled partition edges vertices sheet) :
+    RootEdgeBank.target edges tree.product sheet = compiled.finish :=
+  compiled.laws.target_eq
+
+/-- The retained hole-only circuit product reaches that same original final sheet. -/
+theorem kept_target_eq {tree : CellCircuits bank.grid base} {partition : CircuitPartition faces tree}
+    {sheet : Fin 2} (compiled : Compiled partition edges vertices sheet) :
+    RootEdgeBank.target edges partition.kept.product sheet = compiled.finish :=
+  compiled.laws.kept_target_eq
+
+/-- The cached retained word is exactly the classified hole-only product lifted from the original starting sheet. -/
+theorem word_eq {tree : CellCircuits bank.grid base} {partition : CircuitPartition faces tree}
+    {sheet : Fin 2} (compiled : Compiled partition edges vertices sheet) :
+    compiled.word = edges.indexedEdges vertices partition.kept.product sheet :=
+  compiled.laws.word_eq
+
+/-- The cached correction word is exactly the retained regular occurrence words concatenated in order. -/
+theorem regularWord_eq {tree : CellCircuits bank.grid base} {partition : CircuitPartition faces tree}
+    {sheet : Fin 2} (compiled : Compiled partition edges vertices sheet) :
+    compiled.regularWord = compiled.regulars.flatMap RegularOccurrence.word :=
+  compiled.laws.regularWord_eq
+
+/-- The original full circuit value equals the retained branch word plus the exact regular boundary correction values.
+-/
+theorem values {tree : CellCircuits bank.grid base} {partition : CircuitPartition faces tree}
+    {sheet : Fin 2} (compiled : Compiled partition edges vertices sheet)
+    (value : OrientedEdge vertices.count → Basic.Canonical)
+    (anti : ∀ edge, value edge.reverse = -value edge) :
+    edges.chainValue vertices value tree.product sheet =
+      SewingRetraction.wordValue value compiled.word +
+        CellBoundary.sumValues (fun occurrence => SewingRetraction.wordValue value occurrence.word)
+          compiled.regulars :=
+  compiled.laws.values value anti
+
+/-- The original full circuit area equals the retained branch word area plus all cached signed correction terms. -/
+theorem areas {tree : CellCircuits bank.grid base} {partition : CircuitPartition faces tree}
+    {sheet : Fin 2} (compiled : Compiled partition edges vertices sheet)
+    (value : OrientedEdge vertices.count → Basic.Canonical)
+    (anti : ∀ edge, value edge.reverse = -value edge) :
+    edges.chainArea vertices value tree.product sheet =
+      RetracingWords.wordArea value compiled.word + AreaTerm.total value compiled.areaTerms :=
+  compiled.laws.areas value anti
+
+end Compiled
 
 /-- The cached regular correction word value equals the original finite sum of its retained occurrence values. -/
 theorem Compiled.regularWord_values {tree : CellCircuits bank.grid base} {partition :
@@ -480,8 +537,8 @@ attached to the same root edge bank. -/
       (sheet : Fin 2) →
       Compiled partition
         edges vertices sheet
-  | _, .nil, sheet => ⟨sheet, rfl, rfl, [], rfl, [], [], rfl, [],
-      fun _ _ => (add_zero _).symm, fun _ _ => (add_zero _).symm⟩
+  | _, .nil, sheet => ⟨sheet, [], [], [], [],
+      ⟨rfl, rfl, rfl, rfl, fun _ _ => (add_zero _).symm, fun _ _ => (add_zero _).symm⟩⟩
   | .cell cell member stem, .regular location, sheet =>
       let localSheet := RootEdgeBank.target edges stem sheet
       let word := edges.indexedEdges vertices (Cell.boundaryWalk cell member) localSheet
@@ -489,29 +546,27 @@ attached to the same root edge bank. -/
       let occurrence :
         RegularOccurrence
         faces vertices edges := ⟨cell, member, location, localSheet, word, rfl⟩
-      ⟨sheet,
-        regular_based_target
-        member location stem sheet, rfl, [], rfl, [occurrence], word,
-        (Append.append_nil word).symm, [.polygon word, .cross 2 stemWord word], by
-        intro value anti
-        change edges.chainValue vertices value (stem.based (Cell.boundaryWalk cell member)) sheet =
-          0 + (edges.chainValue vertices value (Cell.boundaryWalk cell member) localSheet + 0)
-        rw [zero_add, add_zero]
+      ⟨sheet, [], [occurrence], word, [.polygon word, .cross 2 stemWord word], by
         exact
-          regular_based_value
-          member location stem value anti sheet, by
-        intro value anti
-        change edges.chainArea vertices value (stem.based (Cell.boundaryWalk cell member)) sheet =
-          0 + (RetracingWords.wordArea value word + (2 * BoundaryRibbon.area (SewingRetraction.wordValue value stemWord)
-            (SewingRetraction.wordValue value word) + 0))
-        rw [zero_add, add_zero]
-        exact
-          regular_based_area
-          member location stem value anti sheet⟩
+          { target_eq := regular_based_target member location stem sheet
+            kept_target_eq := rfl
+            word_eq := rfl
+            regularWord_eq := (Append.append_nil word).symm
+            values := fun value anti => by
+              change edges.chainValue vertices value (stem.based (Cell.boundaryWalk cell member)) sheet =
+                0 + (edges.chainValue vertices value (Cell.boundaryWalk cell member) localSheet + 0)
+              rw [zero_add, add_zero]
+              exact regular_based_value member location stem value anti sheet
+            areas := fun value anti => by
+              change edges.chainArea vertices value (stem.based (Cell.boundaryWalk cell member)) sheet =
+                0 + (RetracingWords.wordArea value word + (2 * BoundaryRibbon.area
+                  (SewingRetraction.wordValue value stemWord) (SewingRetraction.wordValue value word) + 0))
+              rw [zero_add, add_zero]
+              exact regular_based_area member location stem value anti sheet }⟩
   | .cell cell member stem, .hole _, sheet =>
       let walk := stem.based (Cell.boundaryWalk cell member)
-      ⟨RootEdgeBank.target edges walk sheet, rfl, rfl, edges.indexedEdges vertices walk sheet, rfl, [], [], rfl, [],
-        fun _ _ => (add_zero _).symm, fun _ _ => (add_zero _).symm⟩
+      ⟨RootEdgeBank.target edges walk sheet, edges.indexedEdges vertices walk sheet, [], [], [],
+        ⟨rfl, rfl, rfl, rfl, fun _ _ => (add_zero _).symm, fun _ _ => (add_zero _).symm⟩⟩
   | _, .append first last, sheet => by
       let initial :=
         compile
@@ -519,10 +574,10 @@ attached to the same root edge bank. -/
       let final :=
         compile
         edges vertices last initial.finish
-      refine ⟨final.finish, ?_, ?_, initial.word ++ final.word, ?_, initial.regulars ++ final.regulars,
-        initial.regularWord ++ final.regularWord, ?_, initial.areaTerms ++ final.areaTerms ++
+      refine ⟨final.finish, initial.word ++ final.word, initial.regulars ++ final.regulars,
+        initial.regularWord ++ final.regularWord, initial.areaTerms ++ final.areaTerms ++
           [.cross 1 initial.word final.regularWord, .cross 1 initial.regularWord final.word,
-            .cross 1 initial.regularWord final.regularWord], ?_, ?_⟩
+            .cross 1 initial.regularWord final.regularWord], ⟨?_, ?_, ?_, ?_, ?_, ?_⟩⟩
       · rw [CellCircuits.product, RootEdgeBank.target_append edges, initial.target_eq, final.target_eq]
       · rw [kept,
           CellCircuits.product, RootEdgeBank.target_append edges, initial.kept_target_eq, final.kept_target_eq]

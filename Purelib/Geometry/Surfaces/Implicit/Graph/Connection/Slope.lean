@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Implicit.Curvature.Area
 public import Purelib.Geometry.Plane.RationalForm.Green.Tagged
-public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod.Observation
+import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod.Observation
 import Purelib.RationalFunctions.Multivariate.Differential
 import Purelib.Data.List.Rat.Linear
 import Purelib.Data.Rat.Bounds.Abs

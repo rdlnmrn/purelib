@@ -59,11 +59,11 @@ example (whole : CoherentNamed) (first last : whole.name.process.State)
     let lastBall := whole.name.process.ball last
     let payment := Sum.centerPayment whole first last firstBall lastBall rfl rfl target positive
     payment.residual = firstBall.center - lastBall.center ∧
-      whole.coherent.allowance payment.firstRefined < target ∧
-      whole.coherent.allowance payment.lastRefined < target := by
+      whole.coherent.allowance payment.firstSide.refined < target ∧
+      whole.coherent.allowance payment.lastSide.refined < target := by
   let payment := Sum.centerPayment whole first last (whole.name.process.ball first)
     (whole.name.process.ball last) rfl rfl target positive
-  exact ⟨payment.residual_eq, payment.firstPaid, payment.lastPaid⟩
+  exact ⟨payment.residual_eq, payment.firstSide.paid, payment.lastSide.paid⟩
 
 /-- Three cached balls keep both occurrences of the first process and their separate states. -/
 example (first last : CoherentNamed)

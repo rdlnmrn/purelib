@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Plane.Metric.Connection.Transport.Word.Bounds
 import Purelib.Geometry.Plane.Metric.Connection.Transport.Step.Refinement
-public import Purelib.Approximation.Gaussian.Geometric.Refinement
+import Purelib.Approximation.Gaussian.Geometric.Refinement
 public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Approximation.Rational.Geometric.DyadicCount
 public import Purelib.Integration.Partition.Uniform.Grid

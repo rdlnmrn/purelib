@@ -4,7 +4,7 @@ public import Purelib.Geometry.Plane.PolynomialForm.Pullback
 public import Purelib.Geometry.Plane.Point.RationalMap.Polynomial.Seam
 public import Purelib.Geometry.Rational.Box.Polynomial.Source
 public import Purelib.Integration.Program.Gaussian.Cached.Basic
-public import Purelib.Integration.CertifiedProgram.Comparison
+import Purelib.Integration.CertifiedProgram.Comparison
 import Purelib.Integration.Polynomial.Gaussian.Cell.Bounds
 import Purelib.Polynomial.Ascending.Gaussian.Restriction.Basic
 import Purelib.Data.Gaussian.Basic

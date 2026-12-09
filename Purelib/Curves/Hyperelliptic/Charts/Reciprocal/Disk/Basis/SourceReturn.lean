@@ -156,7 +156,7 @@ theorem source_total_bound
     SourceRestorationTrace.Samples.SourceRestoration.total_error samples
     comparisons joins branch later
   dsimp only at sourceError
-  rw [SourceRestorationPairs.Samples.SourceRestoration.left] at sourceError
+  rw [SourceRestorationTrace.Samples.SourceRestoration.left] at sourceError
   have chartError := CommonPreparedConcatenation.Samples.restored_total_error
     samples comparisons joins branch later
   dsimp only at chartError

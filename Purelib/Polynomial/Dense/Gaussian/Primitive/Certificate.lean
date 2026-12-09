@@ -25,6 +25,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 
 open Purelib.Data
+open Purelib.Data.Gaussian
 
 open Purelib.Data.Rat
 
@@ -62,9 +63,9 @@ structure DensePrimitive (polynomial :
   /-- The primitive increment minus its first-order term is bounded in quadrance by the retained ceiling times the
     squared displacement quadrance. -/ increment_bound : ∀ {start finish : Gaussian.Basic.Canonical}, box.Contains start
     → box.Contains finish →
-    Data.Gaussian.Norm.Basic.normSq (value.eval finish - value.eval start - polynomial.eval start * (finish -
+    Norm.Basic.normSq (value.eval finish - value.eval start - polynomial.eval start * (finish -
       start)) ≤
-      remainderBound * Data.Gaussian.Norm.Basic.normSq (finish - start) ^ 2
+      remainderBound * Norm.Basic.normSq (finish - start) ^ 2
 
 constructive_injectivity DensePrimitive
 
@@ -109,6 +110,36 @@ def quadraticCertificate {polynomial : CoefficientPolynomial} {box : Box}
         Gaussian.Basic.mul_comm (finish - start)]
       exact primitive.increment_bound startInside finishInside }
 
+/-- A retained coefficient-reading error adds to the same primitive's original quadratic remainder.
+
+Both endpoints belong to the original box. The displayed coefficient and
+its error allowance are actual supplied scalar values; the estimate uses
+the same retained primitive polynomial and its original remainder bound.
+-/
+theorem increment_bound_of_coefficient_error {polynomial : CoefficientPolynomial} {box : Box}
+    (primitive : DensePrimitive polynomial box) {start finish coefficient : Gaussian.Basic.Canonical}
+    (startInside : box.Contains start) (finishInside : box.Contains finish)
+    {error : Fraction.Rational}
+    (approximation : Norm.Basic.normSq (polynomial.eval start - coefficient) ≤ error) :
+    Norm.Basic.normSq
+        (primitive.value.eval finish - primitive.value.eval start - coefficient * (finish - start)) ≤
+      2 * (primitive.remainderBound * Norm.Basic.normSq (finish - start) ^ 2 +
+        error * Norm.Basic.normSq (finish - start)) := by
+  have identity : primitive.value.eval finish - primitive.value.eval start - coefficient * (finish - start) =
+      (primitive.value.eval finish - primitive.value.eval start - polynomial.eval start * (finish - start)) +
+        (polynomial.eval start - coefficient) * (finish - start) := by ring1
+  have term : Norm.Basic.normSq
+      ((polynomial.eval start - coefficient) * (finish - start)) ≤
+      error * Norm.Basic.normSq (finish - start) :=
+    (Norm.Basic.normSq_mul _ _).trans_le
+      (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct approximation
+        (Norm.Basic.normSq_nonneg _))
+  exact ((congrArg Norm.Basic.normSq identity).trans_le
+    (Data.Gaussian.Norm.Bounds.normSq_add_le_two _ _)).trans
+      (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
+        (Fraction.Order.Arithmetic.add_le_add_direct (primitive.increment_bound startInside finishInside) term)
+        (by decide : (0 : Fraction.Rational) ≤ 2))
+
 end DensePrimitive
 
 end Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
@@ -147,7 +178,6 @@ public section
 
 namespace Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate.DensePrimitive
 
-open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 open Purelib.Data.Rat.Fraction.Order
 

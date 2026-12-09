@@ -28,12 +28,12 @@ open Purelib.Data.Rat
 /-- The actual sampled approximation owner of the retained left output channel. -/
 @[expose] def leftApproximation {left right : ChannelCursor} {leftSchedule rightSchedule : List RequestStep}
     (result : ScheduleComparison left right leftSchedule rightSchedule) :=
-  Sampling.approximation result.outputLeft.channel.name
+  Sampling.approximation result.leftExecution.output.channel.name
 
 /-- The actual sampled approximation owner of the retained right output channel. -/
 @[expose] def rightApproximation {left right : ChannelCursor} {leftSchedule rightSchedule : List RequestStep}
     (result : ScheduleComparison left right leftSchedule rightSchedule) :=
-  Sampling.approximation result.outputRight.channel.name
+  Sampling.approximation result.rightExecution.output.channel.name
 
 set_option genInjectivity false in
 /-- Actual cached samples of one finite comparison between the two retained original output channels. -/

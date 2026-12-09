@@ -324,17 +324,17 @@ public theorem terminal_relative (time : Rational) (lower : 0 ≤ time) (beforeO
 
 /-- The actual physical boundary correspondence retains its original varying frame phase and positive metric factor. -/
 public theorem physical_boundary (time : Rational) (lower : 0 ≤ time) (beforeOne : time ≤ 1) :
-    (Traces.retained.get 1).outputPrepared.position 1 time * terminal time =
+    (Traces.retained.get 1).output.outputPrepared.position 1 time * terminal time =
       Pair.scale
         (Coframe.retained.1.eval (Point.environment ((sourcePoints time).get 1)) ^ 2 *
           ((1 + ((sourcePoints time).get 1).y ^ 2) ^ 2))
         ((Side.prepared 1).position 1 time) := by
   have changed := congrArg (fun value : Pair Rational 1 =>
-    (Traces.retained.get 1).outputPrepared.position 1 time * value)
+    (Traces.retained.get 1).output.outputPrepared.position 1 time * value)
     (terminal_relative time lower beforeOne)
   have scale := Pair.mul_scale
     (Coframe.retained.1.eval (Point.environment ((sourcePoints time).get 1)) ^ 2)
-    ((Traces.retained.get 1).outputPrepared.position 1 time)
+    ((Traces.retained.get 1).output.outputPrepared.position 1 time)
     ((Relative.retained.get 1).preparation.position 1 time)
   have physical := congrArg (Pair.scale
     (Coframe.retained.1.eval (Point.environment ((sourcePoints time).get 1)) ^ 2))

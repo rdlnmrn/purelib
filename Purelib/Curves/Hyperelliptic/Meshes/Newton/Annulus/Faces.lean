@@ -97,7 +97,7 @@ open Purelib.Riemann.Paths.PreparedPathWinding.ClearPath (rawWinding)
 open _root_.Purelib.Polynomial.Geometry.Grid.WindowBoundary (Window)
 open Purelib.Polynomial.Geometry.Grid.Incidence.Interval (coordinate_side)
 open _root_.Purelib.Polynomial.Geometry.Grid.FromStates (spanned_of_keys)
-open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace BranchHole)
+open Purelib.Riemann.Meshes.PuncturedGridFaces (RegularFace BranchHole FaceSplit)
 open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank (NewtonPreparation NewtonGrid)
 open Purelib.Riemann.RootContinuation.NewtonPuncturedGrid.BranchCellBank.NewtonGrid (punctured)
 
@@ -336,8 +336,8 @@ theorem sum_balance (annulus : AnnularFaces grid index) (value :
       CellBoundary.sumValues value annulus.cells := by
   simp only [NewtonGrid.punctured]
   rw [annulus.faces_eq, annulus.cells_eq, WindowBoundary.sumValues_filter, WindowBoundary.sumValues_filter]
-  have balance := grid.faces.split.sum_eq (fun cell => if cell.box.Refines (grid.bands.box index) then value cell else
-    0)
+  have balance := FaceSplit.sum_eq (fun cell => if cell.box.Refines (grid.bands.box index) then value cell else
+    0) grid.faces.split
   rw [← grid.faces.regulars_eq, ← grid.faces.holes_eq,
     hole_sum] at balance
   exact balance

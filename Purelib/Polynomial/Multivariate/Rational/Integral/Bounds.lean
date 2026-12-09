@@ -3,7 +3,6 @@ module
 public import Purelib.Polynomial.Multivariate.Rational.Integral.Iteration
 import Purelib.Polynomial.Ascending.Rational.Integral.Bounds
 import Purelib.Polynomial.Ascending.Rational.GaussianEvaluation
-import Purelib.Polynomial.Multivariate.Rational.Integral
 import Purelib.Polynomial.Multivariate.Evaluation
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Data.Gaussian.Basic
@@ -36,29 +35,64 @@ theorem rectangleIntegral_sq_le (box : Box) (polynomial : Sparse Rational 2) (bo
       box.xLower ≤ abscissa → abscissa ≤ box.xUpper → box.yLower ≤ ordinate → ordinate ≤ box.yUpper →
       (polynomial.eval (fun component => if component.val = 0 then abscissa else ordinate)) ^ 2 ≤ bound) :
     (rectangleIntegral box polynomial) ^ 2 ≤
-      4 * bound * ((box.xUpper - box.xLower) * (box.yUpper - box.yLower)) ^ 2 := by
-  have estimate := Integral.normSq_definiteIntegral_le
-    (integrateHorizontal box.xLower box.xUpper polynomial) box.yLower box.yUpper box.y_valid
-    (2 * ((box.xUpper - box.xLower) ^ 2 * bound)) (by
+      bound * ((box.xUpper - box.xLower) * (box.yUpper - box.yLower)) ^ 2 := by
+  have estimate := Integral.definiteIntegral_sq_le
+    (integrateHorizontal box.xLower box.xUpper polynomial) box.yLower box.yUpper
+    ((box.xUpper - box.xLower) ^ 2 * bound) box.y_valid (by
       intro ordinate lower upper
-      rewrite [integrateHorizontal_eval_integral]
-      apply Integral.normSq_definiteIntegral_le (horizontal ordinate polynomial)
-        box.xLower box.xUpper box.x_valid bound
+      have horizontalReading := integrateHorizontal_eval_integral box.xLower box.xUpper ordinate polynomial
+      change GaussianEvaluation.eval _ (Gaussian.RationalEmbedding.ComplexLog.scalar ordinate) = _ at horizontalReading
+      rw [GaussianEvaluation.eval_scalar ordinate] at horizontalReading
+      have reading := congrArg Canonical.re horizontalReading
+      change Evaluation.scalarEval ordinate (integrateHorizontal box.xLower box.xUpper polynomial) =
+        (Integral.definiteIntegral (horizontal ordinate polynomial) ⟨box.xLower, 0⟩ ⟨box.xUpper, 0⟩).re at reading
+      rw [reading]
+      apply Integral.definiteIntegral_sq_le _ _ _ bound box.x_valid
       intro abscissa left right
-      rewrite [horizontal_eval]
-      change (polynomial.eval (fun component => if component.val = 0 then abscissa else ordinate)) *
-        (polynomial.eval (fun component => if component.val = 0 then abscissa else ordinate)) +
-          (0 : Rational) * 0 ≤ bound
-      calc
-        _ = (polynomial.eval (fun component => if component.val = 0 then abscissa else ordinate)) ^ 2 := by ring1
-        _ ≤ _ := uniform abscissa ordinate left right lower upper)
-  rewrite [integrateHorizontal_integral] at estimate
-  change (rectangleIntegral box polynomial) * (rectangleIntegral box polynomial) + (0 : Rational) * 0 ≤
-    2 * ((box.yUpper - box.yLower) ^ 2 * (2 * ((box.xUpper - box.xLower) ^ 2 * bound))) at estimate
+      have gaussianReading := horizontal_eval ordinate abscissa polynomial
+      change GaussianEvaluation.eval _ (Gaussian.RationalEmbedding.ComplexLog.scalar abscissa) = _ at gaussianReading
+      rw [GaussianEvaluation.eval_scalar abscissa] at gaussianReading
+      have atPoint := congrArg Canonical.re gaussianReading
+      change Evaluation.scalarEval abscissa (horizontal ordinate polynomial) =
+        polynomial.eval (fun component => if component.val = 0 then abscissa else ordinate) at atPoint
+      rw [atPoint]
+      exact uniform abscissa ordinate left right lower upper)
+  rw [integrateHorizontal_integral] at estimate
+  exact estimate.trans_eq (by ring1)
+
+/-- A squared moment bound also pays four times the same allowance. -/
+private theorem square_le_four_mul {moment bound area : Rational} (paid : moment ^ 2 ≤ bound * area ^ 2) :
+    moment ^ 2 ≤ 4 * bound * area ^ 2 := by
+  have nonnegative := (Arithmetic.sq_nonneg_direct moment).trans paid
+  have relaxed := Arithmetic.mul_le_mul_of_nonneg_right_direct (by decide : (1 : Rational) ≤ 4) nonnegative
   calc
-    _ = (rectangleIntegral box polynomial) * (rectangleIntegral box polynomial) + (0 : Rational) * 0 := by ring1
-    _ ≤ _ := estimate
+    moment ^ 2 ≤ bound * area ^ 2 := paid
+    _ = 1 * (bound * area ^ 2) := by ring1
+    _ ≤ 4 * (bound * area ^ 2) := relaxed
     _ = _ := by ring1
+
+/-- Fourfold allowance for clients whose enclosing estimates use that normalization. -/
+theorem rectangleIntegral_sq_le_four (box : Box) (polynomial : Sparse Rational 2) (bound : Rational)
+    (uniform : ∀ abscissa ordinate : Rational,
+      box.xLower ≤ abscissa → abscissa ≤ box.xUpper → box.yLower ≤ ordinate → ordinate ≤ box.yUpper →
+      (polynomial.eval (fun component => if component.val = 0 then abscissa else ordinate)) ^ 2 ≤ bound) :
+    (rectangleIntegral box polynomial) ^ 2 ≤
+      4 * bound * ((box.xUpper - box.xLower) * (box.yUpper - box.yLower)) ^ 2 :=
+  square_le_four_mul (rectangleIntegral_sq_le box polynomial bound uniform)
+
+/-- A pointwise square bound on the difference of two tables controls the difference of their rectangle moments. -/
+theorem rectangleIntegral_sub_sq_le (box : Box) (first last : Sparse Rational 2) (bound : Rational)
+    (uniform : ∀ abscissa ordinate : Rational,
+      box.xLower ≤ abscissa → abscissa ≤ box.xUpper → box.yLower ≤ ordinate → ordinate ≤ box.yUpper →
+      (first.eval (fun index => if index.val = 0 then abscissa else ordinate) -
+        last.eval (fun index => if index.val = 0 then abscissa else ordinate)) ^ 2 ≤ bound) :
+    (rectangleIntegral box first - rectangleIntegral box last) ^ 2 ≤
+      bound * ((box.xUpper - box.xLower) * (box.yUpper - box.yLower)) ^ 2 := by
+  have estimate := rectangleIntegral_sq_le box (sub first last) bound (by
+    intro abscissa ordinate left right lower upper
+    rw [eval_sub]
+    exact uniform abscissa ordinate left right lower upper)
+  rwa [rectangleIntegral_sub] at estimate
 
 /-- Equal readings throughout the original closed box give equal rectangle moments.
 
@@ -71,11 +105,10 @@ theorem rectangleIntegral_eq_of_eval_eq (box : Box) (first last : Sparse Rationa
       first.eval (fun index => if index.val = 0 then abscissa else ordinate) =
         last.eval (fun index => if index.val = 0 then abscissa else ordinate)) :
     rectangleIntegral box first = rectangleIntegral box last := by
-  have paid := rectangleIntegral_sq_le box (sub first last) 0 (by
+  have paid := rectangleIntegral_sub_sq_le box first last 0 (by
     intro abscissa ordinate left right lower upper
-    rewrite [eval_sub, same abscissa ordinate left right lower upper]
+    rewrite [same abscissa ordinate left right lower upper]
     exact (show (_ - _) ^ 2 = (0 : Rational) by ring1).trans_le (Basic.le_refl 0))
-  rewrite [rectangleIntegral_sub] at paid
   have nonpositive : (rectangleIntegral box first - rectangleIntegral box last) ^ 2 ≤ 0 :=
     paid.trans_eq (by ring1)
   have zero := (Arithmetic.sq_eq_zero_direct
@@ -98,11 +131,11 @@ theorem rectangleIntegral_sub_constant_sq_le (box : Box) (polynomial : Sparse Ra
       (polynomial.eval (fun component => if component.val = 0 then abscissa else ordinate) - saved) ^ 2 ≤ bound) :
     (rectangleIntegral box polynomial - saved * ((box.xUpper - box.xLower) * (box.yUpper - box.yLower))) ^ 2 ≤
       4 * bound * ((box.xUpper - box.xLower) * (box.yUpper - box.yLower)) ^ 2 := by
-  have estimate := rectangleIntegral_sq_le box (sub polynomial (constant saved)) bound (by
+  have estimate := rectangleIntegral_sub_sq_le box polynomial (constant saved) bound (by
     intro abscissa ordinate left right lower upper
-    rewrite [eval_sub, eval_constant]
+    rewrite [eval_constant]
     exact uniform abscissa ordinate left right lower upper)
-  rewrite [rectangleIntegral_sub, rectangleIntegral_constant] at estimate
-  exact estimate
+  rewrite [rectangleIntegral_constant] at estimate
+  exact square_le_four_mul estimate
 
 end Purelib.Polynomial.Multivariate.Sparse

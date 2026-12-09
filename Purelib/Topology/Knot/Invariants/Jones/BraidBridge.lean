@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Polynomial.Laurent.Integer
-public import Purelib.Topology.Knot.Braid.Basic
+import Purelib.Topology.Knot.Braid.Basic
 public import Purelib.Topology.Knot.Braid.Markov
 public import Purelib.Topology.Knot.Braid.TemperleyLieb
 public import Purelib.Topology.Knot.Closure.Basic
@@ -10,7 +10,6 @@ public import Purelib.Topology.Knot.Invariants.Jones
 public import Purelib.Topology.Knot.Invariants.KauffmanBracket.Basic
 import Purelib.Data.Fin.Bijection.Basic
 import Purelib.Data.Fin.Bijection.Iteration
-import Purelib.Data.List.Append
 import Purelib.Data.Nat.Division
 import Purelib.Data.Nat.Remainder
 import Purelib.Tactic.QuotientFreeOmega
@@ -3388,30 +3387,16 @@ private theorem fullCircles_eq_totalCircles {n : Nat} (w : Word n) (hPos : 0 < w
         match exitPortAt w t j with
         | some p => Sum.inl (outHalf p)
         | none =>
-            match hScan : scanForwardAux w hPos t.val j 1 L with
+            match scanForwardAux w hPos t.val j 1 L with
             | some q => Sum.inl (smoothInvFwd D s (inHalf q))
-            | none =>
-                False.elim (by
-                  have hF : isUntouchedStrand w j = false := by
-                    cases hB : isUntouchedStrand w j with
-                    | true => exact False.elim (hU hB)
-                    | false => rfl
-                  rcases scanForwardAux_some_of_touched w hPos t j hF with ⟨q, hq⟩
-                  rw [hScan] at hq; cases hq)
+            | none => Sum.inl ⟨0, by omega0⟩
       else
         match entryPortAt w t j with
         | some q => Sum.inl (inHalf q)
         | none =>
-            match hScan : scanBackwardAux w hPos t.val j 1 L with
+            match scanBackwardAux w hPos t.val j 1 L with
             | some p => Sum.inl (smoothInvFwd D s (outHalf p))
-            | none =>
-                False.elim (by
-                  have hF : isUntouchedStrand w j = false := by
-                    cases hB : isUntouchedStrand w j with
-                    | true => exact False.elim (hU hB)
-                    | false => rfl
-                  rcases scanBackwardAux_some_of_touched w hPos t j hF with ⟨p, hp⟩
-                  rw [hScan] at hp; cases hp))
+            | none => Sum.inl ⟨0, by omega0⟩)
   have hToTwo_untouched : ∀ (t : Fin L) (j : Fin n) (side : Bool) (hU : isUntouchedStrand w j = true),
       toTwo (fNode t j side) =
         Sum.inr ⟨2 * untouchedStrandCount.go c j.val + boolBit side,
@@ -3434,15 +3419,7 @@ private theorem fullCircles_eq_totalCircles {n : Nat} (w : Word n) (hPos : 0 < w
       toTwo (fNode t j true) = Sum.inl (smoothInvFwd D s (inHalf q)) := by
     intro t j q hF hEx hScan
     have hNotU : ¬ (isUntouchedStrand w j = true) := by rw [hF]; decide
-    unfold toTwo; rw [fullElim_fNode, dite_eq_right hNotU, ite_eq_left rfl, hEx]
-    dsimp only
-    split
-    · rename_i q' hq'
-      have hEq : some q' = some q := hq'.symm.trans hScan
-      exact congrArg (fun z => Sum.inl (smoothInvFwd D s (inHalf z))) (Option.some.inj hEq)
-    · rename_i hN
-      have hContra : none = some q := hN.symm.trans hScan
-      cases hContra
+    unfold toTwo; rw [fullElim_fNode, dite_eq_right hNotU, ite_eq_left rfl, hEx, hScan]; rfl
   have hToTwo_false_some : ∀ (t : Fin L) (j : Fin n) (q : Fin (2 * L)),
       entryPortAt w t j = some q → toTwo (fNode t j false) = Sum.inl (inHalf q) := by
     intro t j q hEn
@@ -3462,15 +3439,7 @@ private theorem fullCircles_eq_totalCircles {n : Nat} (w : Word n) (hPos : 0 < w
     intro t j p hF hEn hScan
     have hNotU : ¬ (isUntouchedStrand w j = true) := by rw [hF]; decide
     unfold toTwo
-    rw [fullElim_fNode, dite_eq_right hNotU, ite_eq_right (by decide : false ≠ true), hEn]
-    dsimp only
-    split
-    · rename_i p' hp'
-      have hEq : some p' = some p := hp'.symm.trans hScan
-      exact congrArg (fun z => Sum.inl (smoothInvFwd D s (outHalf z))) (Option.some.inj hEq)
-    · rename_i hN
-      have hContra : none = some p := hN.symm.trans hScan
-      cases hContra
+    rw [fullElim_fNode, dite_eq_right hNotU, ite_eq_right (by decide : false ≠ true), hEn, hScan]; rfl
   have hToTwo_halfToFull : ∀ h : Fin (4 * D.crossings), toTwo (halfToFull w h) = Sum.inl h := by
     intro h
     let p : Fin (2 * L) := ⟨h.val / 2, by have hLt : h.val < 4 * L := h.isLt; omega0⟩

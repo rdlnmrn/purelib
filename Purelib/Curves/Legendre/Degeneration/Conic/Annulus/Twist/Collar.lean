@@ -179,10 +179,15 @@ theorem phase_sample {height : GeometricApproximation}
   rewrite [same, Interval.Unit.clamp_eq scaledInside]
   rfl
 
+set_option genInjectivity false in
 /-- Two actual named phase channels retain their original operational unit-product comparison. -/
-@[expose] def UnitPair : Type _ :=
-  (forward : CoherentNamed) × (backward : CoherentNamed) ×
-    NamedEquivalent (forward.mul backward).name (Named.exact 1)
+structure UnitPair where
+  /-- The forward named unit phase channel. -/
+  forward : CoherentNamed
+  /-- The conjugate backward named unit phase channel. -/
+  backward : CoherentNamed
+  /-- Operational comparison showing the two phase channels multiply to one. -/
+  unit : NamedEquivalent (forward.mul backward).name (Named.exact 1)
 
 /-- A phase cache and its two actual arithmetic names retain the complete original factories. -/
 @[expose] def PhaseNames {height : GeometricApproximation}
@@ -190,8 +195,8 @@ theorem phase_sample {height : GeometricApproximation}
     (time : Fraction.Rational) : Type _ :=
   (cached : { value : GeometricApproximation // value = phase (height := height) clipped time }) ×
   { pair : UnitPair //
-    pair.1 = CoherentNamed.ofApproximation cached.val.toApproximation ∧
-    pair.2.1 = CoherentNamed.ofApproximation cached.val.conj.toApproximation }
+    pair.forward = CoherentNamed.ofApproximation cached.val.toApproximation ∧
+    pair.backward = CoherentNamed.ofApproximation cached.val.conj.toApproximation }
 
 /-- Construct one actual unit phase and its inverse names from the SAME retained height before numerical requests. -/
 def phaseNames {height : GeometricApproximation}
@@ -241,13 +246,25 @@ def profile : Profile channels bound :=
   let clipped := raw.clipReal
   ⟨⟨raw, rfl⟩, ⟨clipped, rfl⟩⟩
 
+section
+
+attribute [local irreducible] Collar.phaseNames CoherentNamed.mul smoothing
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
 /-- The actual rotated plus/minus programs retain one phase cache and the original smoothing-product relation. -/
-@[expose] def Sweep (profile : Profile channels bound) (time : Fraction.Rational) : Type _ :=
-  (phases : { value : Collar.PhaseNames (height := profile.1.val) profile.2 time //
-    value = Collar.phaseNames (height := profile.1.val) profile.2 time }) ×
-  (plus : { value : CoherentNamed // value = channels.plus.mul phases.val.2.val.1 }) ×
-  (minus : { value : CoherentNamed // value = channels.minus.mul phases.val.2.val.2.1 }) ×
-    NamedEquivalent (plus.val.mul minus.val).name (Named.exact (smoothing site parameter))
+structure Sweep (profile : Profile channels bound) (time : Fraction.Rational) where
+  /-- The retained paired phase cache at this sweep time on the original collar profile. -/
+  phases : { value : Collar.PhaseNames (height := profile.1.val) profile.2 time //
+    value = Collar.phaseNames (height := profile.1.val) profile.2 time }
+  /-- The forward rotated plus channel built from the cached forward phase. -/
+  plus : { value : CoherentNamed // value = channels.plus.mul phases.val.2.val.forward }
+  /-- The backward rotated minus channel built from the cached backward phase. -/
+  minus : { value : CoherentNamed // value = channels.minus.mul phases.val.2.val.backward }
+  /-- Operational smoothing-product comparison for the rotated plus and minus channels. -/
+  product : NamedEquivalent (plus.val.mul minus.val).name (Named.exact (smoothing site parameter))
+
+end
 
 /-- Rotate the GIVEN actual named conic channels on the SAME intrinsic collar profile.
 
@@ -258,11 +275,11 @@ assert a rooted mesh incidence, cubic re-lift or signed cut correction.
 -/
 def sweep (profile : Profile channels bound) (time : Fraction.Rational) : Sweep channels bound profile time := by
   let phases := Collar.phaseNames (height := profile.1.val) profile.2 time
-  let forward := phases.2.val.1
-  let backward := phases.2.val.2.1
+  let forward := phases.2.val.forward
+  let backward := phases.2.val.backward
   let plus := channels.plus.mul forward
   let minus := channels.minus.mul backward
-  have cancel : NamedEquivalent (forward.mul backward).name (Named.exact 1) := phases.2.val.2.2
+  have cancel : NamedEquivalent (forward.mul backward).name (Named.exact 1) := phases.2.val.unit
   have product : NamedEquivalent (plus.mul minus).name (Named.exact (smoothing site parameter)) :=
     (Name.Coherent.Arithmetic.Product.Laws.coherentMul_interchange
       channels.plus forward channels.minus backward).trans

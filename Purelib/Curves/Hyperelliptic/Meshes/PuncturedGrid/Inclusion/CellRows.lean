@@ -63,36 +63,65 @@ theorem boundary_vertices {fine : ClearGrid curve.polynomial face.cell.box}
   exact ⟨⟨bounds.1, bounds.2.2.1⟩, ⟨bounds.2.1, bounds.2.2.1⟩,
     ⟨bounds.2.1, bounds.2.2.2⟩, ⟨bounds.1, bounds.2.2.2⟩, ⟨bounds.1, bounds.2.2.1⟩⟩
 
+set_option genInjectivity false in
+/-- Defining factory equalities for the retained local cut-grid bank, window and original boundary walk. -/
+structure CellRowsLaws
+    (originals : RootEdgeBank frames × frames.CellRestriction face.cell face.member ×
+      CutPartition face.cell.box points)
+    (grid : ClearGrid curve.polynomial face.cell.box)
+    (localFrames : RootFrames grid)
+    (edges : RootEdgeBank localFrames)
+    (window : WindowBoundary.Window grid face.cell.box)
+    (boundary : Walks.Walk bank.grid face.cell.box.anchor face.cell.box.anchor) : Prop where
+  /-- The whole original inputs remain cached unchanged. -/
+  originals_eq : originals = (old, coarse, cuts)
+  /-- The retained local grid is the exact original cut-grid factory. -/
+  grid_eq : grid = ClearGrid.ofPartition cuts face.clearance
+  /-- The actual local frame bank is the whole original missing-vertex extension. -/
+  localFrames_eq : localFrames = frames.extend grid
+  /-- The actual local edge bank is the whole original directed-row materializer. -/
+  edges_eq : edges = RootEdgeBank.build localFrames
+  /-- The retained window is the exact original same-grid window builder. -/
+  window_eq : window = WindowBoundary.Window.build grid face.cell.box
+    (ClearGrid.ofPartition_bounds_of_eq cuts face.clearance grid_eq).1
+    (ClearGrid.ofPartition_bounds_of_eq cuts face.clearance grid_eq).2.1
+    (ClearGrid.ofPartition_bounds_of_eq cuts face.clearance grid_eq).2.2.1
+    (ClearGrid.ofPartition_bounds_of_eq cuts face.clearance grid_eq).2.2.2
+  /-- The retained old boundary is the whole original four-side factory. -/
+  boundary_eq : boundary = CellBoundary.Cell.boundaryWalk face.cell face.member
+
+set_option genInjectivity false in
 /-- One materialized local fine bank retains the old inputs, every whole factory, window and four old side occurrences.
 
 The original boundary walk is retained once. Each of its literal finite
 positions stores one old connection, one actual local segment split and
 two new signed joined paths; no function bank reexecutes those factories.
 -/
-abbrev CellRows :=
-  {value : RootEdgeBank frames × frames.CellRestriction face.cell face.member × CutPartition face.cell.box points //
-    value = (old, coarse, cuts)} ×
-  (Σ fine : {value : ClearGrid curve.polynomial face.cell.box //
-      value = ClearGrid.ofPartition cuts face.clearance},
-  Σ fineFrames : {value : RootFrames fine.val // value = frames.extend fine.val},
-  Σ edges : {value : RootEdgeBank fineFrames.val // value = RootEdgeBank.build fineFrames.val},
-  Σ _window : {value : WindowBoundary.Window fine.val face.cell.box //
-      value = WindowBoundary.Window.build fine.val face.cell.box
-        (ClearGrid.ofPartition_bounds_of_eq cuts face.clearance fine.property).1
-        (ClearGrid.ofPartition_bounds_of_eq cuts face.clearance fine.property).2.1
-        (ClearGrid.ofPartition_bounds_of_eq cuts face.clearance fine.property).2.2.1
-        (ClearGrid.ofPartition_bounds_of_eq cuts face.clearance fine.property).2.2.2},
-  Σ boundary : {value : Walks.Walk bank.grid face.cell.box.anchor face.cell.box.anchor //
-      value = CellBoundary.Cell.boundaryWalk face.cell face.member},
-  DependentVector (fun index : Fin boundary.val.edgeCount =>
-    let selected := boundary.val.edgeAt index
-    let onFine := boundary.val.edgeAt_vertices fine.val
+structure CellRows where
+  /-- The original complete edge bank, cached coarse restriction and cut partition retained together. -/
+  originals : RootEdgeBank frames × frames.CellRestriction face.cell face.member × CutPartition face.cell.box points
+  /-- The actual once-certified local coordinate grid. -/
+  grid : ClearGrid curve.polynomial face.cell.box
+  /-- The same original frame entries followed by the genuinely new local frames. -/
+  localFrames : RootFrames grid
+  /-- Both retained directed root-transport rows for every actual local positive edge. -/
+  edges : RootEdgeBank localFrames
+  /-- The original same-grid window axes, line lookups and selected local cells. -/
+  window : WindowBoundary.Window grid face.cell.box
+  /-- The literal original counterclockwise four-side walk, including its reversed top and left edges. -/
+  boundary : Walks.Walk bank.grid face.cell.box.anchor face.cell.box.anchor
+  /-- Defining factory equalities for the retained local bank, window and boundary walk. -/
+  laws : CellRowsLaws old face coarse cuts originals grid localFrames edges window boundary
+  /-- The retained side comparisons indexed by the literal original boundary positions. -/
+  sides : DependentVector (fun index : Fin boundary.edgeCount =>
+    let selected := boundary.edgeAt index
+    let onFine := boundary.edgeAt_vertices grid
       (Eq.mpr (congrArg (fun value : Walks.Walk bank.grid face.cell.box.anchor face.cell.box.anchor =>
-        FromStates.ContainsPathVertices fine.val value.path) boundary.property)
-        (boundary_vertices face cuts fine.property)) index
+        FromStates.ContainsPathVertices grid value.path) laws.boundary_eq)
+        (boundary_vertices face cuts laws.grid_eq)) index
     let reference := (LoopMonodromy.BranchCellBank.referenceAt bank selected.1 selected.2.2.vertices.1).toLoop
-    {value : old.EdgeComparison selected.2.2 onFine.1 onFine.2 edges.val fineFrames.property reference //
-      value = old.compareEdge selected.2.2 onFine.1 onFine.2 edges.val fineFrames.property reference}))
+    {value : old.EdgeComparison selected.2.2 onFine.1 onFine.2 edges laws.localFrames_eq reference //
+      value = old.compareEdge selected.2.2 onFine.1 onFine.2 edges laws.localFrames_eq reference})
 
 /-- Build the actual same-face local bank, window and all four retained old-side comparisons once.
 
@@ -115,48 +144,36 @@ def buildCellRows : CellRows old face coarse cuts :=
     let onFine := boundary.edgeAt_vertices fine vertices index
     let reference := (LoopMonodromy.BranchCellBank.referenceAt bank selected.1 selected.2.2.vertices.1).toLoop
     old.compareEdge selected.2.2 onFine.1 onFine.2 edges rfl reference
-  (⟨(old, coarse, cuts), rfl⟩,
-    ⟨⟨fine, rfl⟩, ⟨fineFrames, rfl⟩, ⟨edges, rfl⟩, ⟨window, rfl⟩, ⟨boundary, rfl⟩, entries⟩)
+  ⟨(old, coarse, cuts), fine, fineFrames, edges, window, boundary,
+    ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, entries⟩
 
 namespace CellRows
 
 variable {old face coarse cuts} (retained : CellRows old face coarse cuts)
 
-/-- Read the original complete edge bank, same cached coarse restriction and same cut partition together. -/
-def originals :
-    RootEdgeBank frames × frames.CellRestriction face.cell face.member × CutPartition face.cell.box points :=
-  retained.1.val
-
-/-- Read the actual once-certified local coordinate grid. -/
-def grid : ClearGrid curve.polynomial face.cell.box := retained.2.1.val
-
-/-- Read the SAME original frame entries followed by the genuinely new local frames. -/
-def localFrames : RootFrames retained.grid := retained.2.2.1.val
-
-/-- Read both retained directed root-transport rows for every actual local positive edge. -/
-def edges : RootEdgeBank retained.localFrames := retained.2.2.2.1.val
-
-/-- Read the original same-grid window axes, line lookups and selected local cells. -/
-def window : WindowBoundary.Window retained.grid face.cell.box := retained.2.2.2.2.1.val
-
-/-- Read the literal original counterclockwise four-side walk, including its reversed top and left edges. -/
-def boundary : Walks.Walk bank.grid face.cell.box.anchor face.cell.box.anchor := retained.2.2.2.2.2.1.val
-
 /-- The whole original inputs remain cached unchanged. -/
-theorem originals_eq : retained.originals = (old, coarse, cuts) := retained.1.property
+theorem originals_eq : retained.originals = (old, coarse, cuts) := retained.laws.originals_eq
 
 /-- The retained local grid is the exact original cut-grid factory. -/
-theorem grid_eq : retained.grid = ClearGrid.ofPartition cuts face.clearance := retained.2.1.property
+theorem grid_eq : retained.grid = ClearGrid.ofPartition cuts face.clearance := retained.laws.grid_eq
 
 /-- The actual local frame bank is the whole original missing-vertex extension. -/
-theorem localFrames_eq : retained.localFrames = frames.extend retained.grid := retained.2.2.1.property
+theorem localFrames_eq : retained.localFrames = frames.extend retained.grid := retained.laws.localFrames_eq
 
 /-- The actual local edge bank is the whole original directed-row materializer. -/
-theorem edges_eq : retained.edges = RootEdgeBank.build retained.localFrames := retained.2.2.2.1.property
+theorem edges_eq : retained.edges = RootEdgeBank.build retained.localFrames := retained.laws.edges_eq
+
+/-- The retained window is the exact original same-grid window builder. -/
+theorem window_eq : retained.window = WindowBoundary.Window.build retained.grid face.cell.box
+    (ClearGrid.ofPartition_bounds_of_eq cuts face.clearance retained.grid_eq).1
+    (ClearGrid.ofPartition_bounds_of_eq cuts face.clearance retained.grid_eq).2.1
+    (ClearGrid.ofPartition_bounds_of_eq cuts face.clearance retained.grid_eq).2.2.1
+    (ClearGrid.ofPartition_bounds_of_eq cuts face.clearance retained.grid_eq).2.2.2 :=
+  retained.laws.window_eq
 
 /-- The retained old boundary is the whole original four-side factory. -/
 theorem boundary_eq : retained.boundary = CellBoundary.Cell.boundaryWalk face.cell face.member :=
-  retained.2.2.2.2.2.1.property
+  retained.laws.boundary_eq
 
 /-- The original four ordered boundary positions survive unchanged in this cache. -/
 theorem boundary_count : retained.boundary.edgeCount = 4 :=
@@ -186,7 +203,7 @@ def side (index : Fin retained.boundary.edgeCount) :
     let onFine := retained.boundary.edgeAt_vertices retained.grid retained.boundary_onGrid index
     let reference := (LoopMonodromy.BranchCellBank.referenceAt bank selected.1 selected.2.2.vertices.1).toLoop
     old.EdgeComparison selected.2.2 onFine.1 onFine.2 retained.edges retained.localFrames_eq reference :=
-  Data.Vector.DependentVector.getSubtypeValue retained.2.2.2.2.2.2 index
+  Data.Vector.DependentVector.getSubtypeValue retained.sides index
 
 /-- An even loop reached by the SAME retained stem fixes both actual local-frame indices.
 

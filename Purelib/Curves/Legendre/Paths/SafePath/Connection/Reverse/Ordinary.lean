@@ -62,13 +62,13 @@ theorem ordinary_forward_le {start finish : Canonical} {path : SafePath start fi
     let nextBound := first.amplification * bound
     let nextCharge := refinementCharge first.coarse first.amplification
       safe.connectionRefinementDefectFactor nextBound charge
-    have atJunction := first.value_difference_le_atFloor matched.1 floorPositive ordinaryFloor headFloor
+    have atJunction := first.value_difference_le_atFloor matched.forward floorPositive ordinaryFloor headFloor
       bound charge bounded incoming
     have nextNorm := first.prefix_norm_le positive first.count (Nat.le_refl _)
     rw [← first.value_eq] at nextNorm
     have nextBounded := nextNorm.trans (mul_le_mul_of_nonneg_left_direct bounded first.amplification_nonnegative)
     rw [ConnectionPreparation.cons_value ordinary, ConnectionPreparation.refinementScale_cons]
-    exact prior ordinary.tail matched.2.2.1 nextBound nextCharge nextBounded atJunction
+    exact prior ordinary.tail matched.inner nextBound nextCharge nextBounded atJunction
 
 /-- An ordinary reverse cache compares to the actual count-matched return in literal reversed order.
 
@@ -99,10 +99,10 @@ theorem ordinary_backward_le {start finish : Canonical} {path : SafePath start f
     let original := ordinary.split remaining.reverse lastPath
     let entered := original.1
     let finalAxis := original.2.head
-    let lastMatched := matched.2.2.2.val
+    let lastMatched := matched.backward
     let leadingBound := remaining.reverse.connectionAmplification * bound
     let leadingCharge := remaining.reverse.connectionRefinementScale bound charge
-    have atJunction := prior entered matched.2.2.1 bound charge bounded incoming
+    have atJunction := prior entered matched.inner bound charge bounded incoming
     have norm := entered.value_norm_le
     rw [entered.amplification_eq] at norm
     have atJunctionNorm : Norm.vector entered.value ≤ leadingBound :=
@@ -124,7 +124,7 @@ theorem ordinary_backward_le {start finish : Canonical} {path : SafePath start f
     have value : ordinary.value = finalAxis.value :=
       (ordinary.split_value remaining.reverse lastPath).trans
         ((ConnectionPreparation.cons_value original.2).trans (ConnectionPreparation.nil_value original.2.tail))
-    have reverseEnd : lastMatched.value = returned := matched.2.2.2.property
+    have reverseEnd : lastMatched.value = returned := matched.backward_value
     change Norm.vector (zipWith (· - ·) finalAxis.value lastMatched.value) ≤
       4 * charged finalAxis.coarse / (floor : Rational) at paid
     exact (congrArg₂ (fun first last => Norm.vector (zipWith (· - ·) first last)) value reverseEnd.symm).trans_le

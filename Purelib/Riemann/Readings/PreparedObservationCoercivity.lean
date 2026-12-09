@@ -119,6 +119,21 @@ def observationNormSq {polynomial : GaussianPolynomial} {count : Nat}
 
 open Purelib.Algebra in
 set_option genInjectivity false in
+/-- Inverse-norm, scalar-norm, comparison-scale and lower-factor equalities for `ObservationCoercivity`. -/
+structure ObservationCoercivityLaws (polynomial : GaussianPolynomial) (count : Nat)
+    (interpolation : ObservationInterpolation polynomial count)
+    (inverseNorm scalarNorm comparisonScale lower : Coordinate) : Prop where
+  /-- The cached inverse norm equals the exact double finite sum of original entry norms. -/
+  inverseNorm_eq : inverseNorm = FiniteSum.Fin.sumFin (fun column => FiniteSum.Fin.sumFin (fun row =>
+    normSq (interpolation.inverse.inverse column row)))
+  /-- The cached scalar norm equals the original inverse scalar's squared norm. -/
+  scalarNorm_eq : scalarNorm = normSq interpolation.inverse.scalar
+  /-- The comparison scale equals count squared times the retained inverse norm plus one. -/
+  comparisonScale_eq : comparisonScale = (count : Coordinate) ^ 2 * inverseNorm + 1
+  /-- The lower factor equals the retained scalar norm divided by the comparison scale. -/
+  lower_eq : lower = scalarNorm / comparisonScale
+
+set_option genInjectivity false in
 /-- Cached positive-coercivity data from an original scaled interpolation inverse.
 
 The record retains the interpolation, sum of inverse-entry squared norms, scalar squared norm, comparison scale and
@@ -127,24 +142,39 @@ structure ObservationCoercivity (polynomial : GaussianPolynomial) (count : Nat) 
   /-- The original observation bank and its retained scaled inverse interpolation certificate. -/ interpolation :
     ObservationInterpolation polynomial count
   /-- The cached sum of squared norms of every entry in the original inverse matrix. -/ inverseNorm : Coordinate
-  /-- The cached inverse norm equals the exact double finite sum of original entry norms. -/ inverseNorm_eq :
-    inverseNorm = FiniteSum.Fin.sumFin (fun column => FiniteSum.Fin.sumFin (fun row =>
-    normSq (interpolation.inverse.inverse column row)))
   /-- The cached squared norm of the original nonzero inverse scalar. -/ scalarNorm : Coordinate
-  /-- The cached scalar norm equals the original inverse scalar's squared norm. -/ scalarNorm_eq : scalarNorm = normSq
-    interpolation.inverse.scalar
   /-- The cached coefficient comparison scale, including its positive unit offset. -/ comparisonScale : Coordinate
-  /-- The comparison scale equals count squared times the retained inverse norm plus one. -/ comparisonScale_eq :
-    comparisonScale = (count : Coordinate) ^ 2 * inverseNorm + 1
   /-- The cached rational coercivity lower factor. -/ lower : Coordinate
-  /-- The lower factor equals the retained scalar norm divided by the comparison scale. -/ lower_eq : lower = scalarNorm
-    / comparisonScale
+  /-- The defining equalities for all four cached coercivity scalars. -/
+  laws : ObservationCoercivityLaws polynomial count interpolation inverseNorm scalarNorm comparisonScale lower
 
 constructive_injectivity ObservationCoercivity
 
 namespace ObservationCoercivity
 
 variable {polynomial : GaussianPolynomial} {count : Nat}
+
+open Purelib.Algebra in
+/-- The cached inverse norm equals the exact double finite sum of original entry norms. -/
+theorem inverseNorm_eq (certificate : ObservationCoercivity polynomial count) :
+    certificate.inverseNorm = FiniteSum.Fin.sumFin (fun column => FiniteSum.Fin.sumFin (fun row =>
+      normSq (certificate.interpolation.inverse.inverse column row))) :=
+  certificate.laws.inverseNorm_eq
+
+/-- The cached scalar norm equals the original inverse scalar's squared norm. -/
+theorem scalarNorm_eq (certificate : ObservationCoercivity polynomial count) :
+    certificate.scalarNorm = normSq certificate.interpolation.inverse.scalar :=
+  certificate.laws.scalarNorm_eq
+
+/-- The comparison scale equals count squared times the retained inverse norm plus one. -/
+theorem comparisonScale_eq (certificate : ObservationCoercivity polynomial count) :
+    certificate.comparisonScale = (count : Coordinate) ^ 2 * certificate.inverseNorm + 1 :=
+  certificate.laws.comparisonScale_eq
+
+/-- The lower factor equals the retained scalar norm divided by the comparison scale. -/
+theorem lower_eq (certificate : ObservationCoercivity polynomial count) :
+    certificate.lower = certificate.scalarNorm / certificate.comparisonScale :=
+  certificate.laws.lower_eq
 
 open Purelib.Algebra in
 /-- Compute and retain coercivity scalars from the original observation interpolation.
@@ -159,13 +189,10 @@ def ofInterpolation (interpolation : ObservationInterpolation polynomial count) 
   let comparisonScale := (count : Coordinate) ^ 2 * inverseNorm + 1
   { interpolation := interpolation
     inverseNorm := inverseNorm
-    inverseNorm_eq := rfl
     scalarNorm := scalarNorm
-    scalarNorm_eq := rfl
     comparisonScale := comparisonScale
-    comparisonScale_eq := rfl
     lower := scalarNorm / comparisonScale
-    lower_eq := rfl }
+    laws := ⟨rfl, rfl, rfl, rfl⟩ }
 
 open Purelib.Data.Gaussian in
 /-- The retained sum of squared inverse-entry norms is nonnegative. -/

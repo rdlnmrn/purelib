@@ -1,15 +1,16 @@
 module
 import Purelib.Data.Rat.Fraction
-import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Data.Rat.Geometric.Depth
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Interval.Proper
+import Purelib.Data.Rat.Interval.Radius
 import Purelib.Polynomial.Clearance.Pair.Basic
 public import Purelib.Polynomial.Clearance.Pair.Bezout
 import Purelib.Polynomial.Dense.Rational.Basic
 public import Purelib.Polynomial.Dense.Rational.CauchyIndex.EventPartition.Subdivision
+public import Purelib.Polynomial.Dense.Rational.CauchyIndex.Events.Resolution
+public import Purelib.Polynomial.Dense.Rational.CauchyIndex.Events.Resolution.Basic
 import Purelib.Polynomial.Dense.Rational.Pair.Reduction
 public import Purelib.Polynomial.Dense.Rational.SignedRemainder.Signs.Radius
 import Purelib.Data.Rat.Interval.Width
@@ -84,6 +85,16 @@ public theorem eventLeafWidth_pos
     0 < eventLeafWidth numerator denominator root :=
   Fraction.Order.Basic.lt_min (by decide) (resolutionRadiusSq_pos numerator denominator root)
 
+/-- Resolve the actual reduced pair on a refined cell below its event width. -/
+@[expose] public def resolveLeaf
+    {numerator denominator : CoordinatePolynomial} {root leaf : Interval.Proper.Cell}
+    (refines : leaf.interval.Refines root.interval)
+    (width : Bounds.width leaf.interval < eventLeafWidth numerator denominator root) :
+    Events.Resolution.Basic.CauchyEventResolution (Pair.Reduction.reducedNumerator numerator denominator)
+      (Pair.Reduction.reducedDenominator numerator denominator) leaf.interval :=
+  Events.Resolution.cauchyEventResolutionOfRefinedRadiusSq (reducedClearance numerator denominator root)
+    refines (Interval.Radius.EventPartition.sampleRadiusSq_lt_of_width_lt leaf.proper width)
+
 /-- Compute enough central-third subdivision rounds to fall below half the event leaf width.
 
 The natural depth is obtained from the original interval width and the coefficient-derived positive threshold. -/
@@ -118,44 +129,45 @@ public theorem eventSubdivision_leaf_refines
   exact Subdivision.build_leaf_refines numerator denominator
     denominatorNonzero (eventDepth numerator denominator root) root member
 
-/-- Every computed event leaf is strictly narrower than the coefficient-derived event-resolution threshold.
+/-- At every depth meeting the geometric bound, all original leaves are narrower than the target. -/
+public theorem build_leaf_width_lt_of_depth_le
+    (guardNumerator guardDenominator : CoordinatePolynomial)
+    (guardNonzero : guardDenominator.isZero = false)
+    (root : Interval.Proper.Cell) {leaf : Interval.Proper.Cell}
+    {targetWidth : Fraction.Rational} (targetPositive : 0 < targetWidth) {depth : Nat}
+    (later : Geometric.Depth.geometricDepth (Bounds.width root.interval) (targetWidth / 2) ≤ depth)
+    (member : leaf ∈ (Subdivision.build guardNumerator guardDenominator guardNonzero depth root).leaves) :
+    Bounds.width leaf.interval < targetWidth := by
+  have widthNonnegative := Bounds.width_nonneg root.interval
+  have geometric := Geometric.Depth.geometricDepth_sufficient widthNonnegative
+    (Fraction.Order.Field.div_pos_direct targetPositive (by decide : (0 : Fraction.Rational) < 2))
+  have tail := Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
+    (Geometric.Depth.power_antitone (by decide : (0 : Fraction.Rational) ≤ 2 / 3)
+      (by decide : (2 / 3 : Fraction.Rational) ≤ 1) later) widthNonnegative
+  exact (Subdivision.build_leaf_width_le _ _ guardNonzero depth root member).trans_lt
+    ((tail.trans geometric).trans_lt (Fraction.Order.Field.half_lt_self targetPositive))
 
-The retained geometric depth bounds the original safe-cut leaf width
-by half the same positive event threshold. That half is strictly smaller
-than the threshold, giving the displayed leaf comparison. -/
+/-- The coefficient-computed depth for a positive width bounds each leaf of
+any guarded subdivision of the original root cell. -/
+public theorem build_leaf_width_lt
+    (guardNumerator guardDenominator : CoordinatePolynomial)
+    (guardNonzero : guardDenominator.isZero = false)
+    (root : Interval.Proper.Cell) {leaf : Interval.Proper.Cell}
+    {targetWidth : Fraction.Rational} (targetPositive : 0 < targetWidth)
+    (member : leaf ∈ (Subdivision.build guardNumerator guardDenominator guardNonzero
+      (Geometric.Depth.geometricDepth (Bounds.width root.interval) (targetWidth / 2)) root).leaves) :
+    Bounds.width leaf.interval < targetWidth :=
+  build_leaf_width_lt_of_depth_le _ _ guardNonzero root targetPositive (Nat.le_refl _) member
+
+/-- Every computed event leaf is strictly narrower than the coefficient-derived event-resolution threshold. -/
 public theorem eventSubdivision_leaf_width_lt
     (numerator denominator : CoordinatePolynomial)
     (denominatorNonzero : denominator.isZero = false)
     (root leaf : Interval.Proper.Cell)
     (member : leaf ∈
       (eventSubdivision numerator denominator denominatorNonzero root).leaves) :
-    (Bounds.width leaf.interval) < eventLeafWidth numerator denominator root := open
-      Purelib.Algebra.Field in by
-  let leafWidth := eventLeafWidth numerator denominator root
-  have leafWidthPositive : 0 < leafWidth := by
-    simpa only [leafWidth] using
-      eventLeafWidth_pos numerator denominator root
-  have geometric :=
-    Data.Rat.Geometric.Depth.geometricDepth_sufficient
-      (width := (Bounds.width root.interval)) (epsilon := leafWidth / 2)
-      (Bounds.width_nonneg root.interval)
-      (Fraction.Order.Field.div_pos_direct leafWidthPositive
-        (show (0 : Fraction.Rational) < 2 by decide))
-  have geometric' :
-      (2 / 3 : Fraction.Rational) ^ eventDepth numerator denominator root *
-          (Bounds.width root.interval) ≤ leafWidth / 2 := by
-    simpa only [eventDepth] using geometric
-  have halfBelow : leafWidth / 2 < leafWidth := by
-    have scaled := Fraction.Order.Arithmetic.mul_lt_mul_of_pos_right_direct
-      (show (1 / 2 : Fraction.Rational) < 1 by decide) leafWidthPositive
-    rw [ExplicitField.div_eq_mul_inv]
-    have halfInverse : (2 : Fraction.Rational)⁻¹ = 1 / 2 := by
-      rw [ExplicitField.div_eq_mul_inv]
-      exact (_root_.one_mul _).symm
-    rw [halfInverse]
-    simpa only [Fraction.Field.mul_comm, one_mul] using scaled
-  exact (Subdivision.build_leaf_width_le numerator denominator
-    denominatorNonzero (eventDepth numerator denominator root) root member).trans_lt
-      (geometric'.trans_lt halfBelow)
+    Bounds.width leaf.interval < eventLeafWidth numerator denominator root :=
+  build_leaf_width_lt numerator denominator denominatorNonzero root (eventLeafWidth_pos numerator denominator root)
+    member
 
 end Purelib.Polynomial.Dense.Rational.CauchyIndex.EventPartition.Resolution

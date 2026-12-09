@@ -71,6 +71,23 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
 
 open Purelib.Data.Rat in
 set_option genInjectivity false in
+/-- Mass, remainder, coefficient, floor and spatial-scale equalities for `DecayBudget`. -/
+structure DecayBudgetLaws {parents : List (CenteredEdge curve differential)}
+    (requests : RequestedParents count target parents) (base : Fraction.Rational)
+    (mass remainder coefficient polynomialFloor spatialScale : Fraction.Rational) : Prop where
+  /-- Exact equality with the original request family's parent movement mass. -/
+  mass_eq : mass = movementMass parents
+  /-- Exact equality with this retained request family's remainder maximum. -/
+  remainder_eq : remainder = remainderMaximum requests
+  /-- Exact equality with this retained request family's coefficient maximum. -/
+  coefficient_eq : coefficient = coefficientMaximum requests
+  /-- The original floor is exactly the retained coefficient times mass. -/
+  polynomialFloor_eq : polynomialFloor = coefficient * mass
+  /-- The exact remainder-mass and five-halves allowance formula for the spatial scale. -/
+  spatialScale_eq : spatialScale = (remainder * mass + 5 / 2) * base
+
+open Purelib.Data.Rat in
+set_option genInjectivity false in
 /-- Cached primitive-error coefficients tied to the exact original request family and movement mass.
 
 The polynomial floor is coefficient times mass, while the spatial scale combines remainder times mass and the
@@ -78,19 +95,12 @@ five-halves allowance factor at the retained schedule base. -/
 structure DecayBudget {parents : List (CenteredEdge curve differential)}
     (requests : RequestedParents count target parents) (base : Fraction.Rational) where
   /-- The cached original parent movement mass. -/ mass : Fraction.Rational
-  /-- Exact equality with the original request family's parent movement mass. -/ mass_eq : mass = movementMass parents
   /-- The cached original primitive remainder maximum. -/ remainder : Fraction.Rational
-  /-- Exact equality with this retained request family's remainder maximum. -/ remainder_eq : remainder =
-    remainderMaximum requests
   /-- The cached original local inverse-error coefficient maximum. -/ coefficient : Fraction.Rational
-  /-- Exact equality with this retained request family's coefficient maximum. -/ coefficient_eq : coefficient =
-    coefficientMaximum requests
   /-- The retained coefficient-times-mass error floor. -/ polynomialFloor : Fraction.Rational
-  /-- The original floor is exactly the retained coefficient times mass. -/ polynomialFloor_eq : polynomialFloor =
-    coefficient * mass
   /-- The retained spatial decay scale at this schedule base. -/ spatialScale : Fraction.Rational
-  /-- The exact remainder-mass and five-halves allowance formula for the spatial scale. -/ spatialScale_eq :
-    spatialScale = (remainder * mass + 5 / 2) * base
+  /-- The defining equalities for all five cached budget scalars. -/
+  laws : DecayBudgetLaws requests base mass remainder coefficient polynomialFloor spatialScale
 
 constructive_injectivity DecayBudget
 
@@ -99,6 +109,31 @@ namespace DecayBudget
 variable {parents : List (CenteredEdge curve differential)} {requests : RequestedParents count target parents} {base :
   Data.Rat.Fraction.Rational}
 
+/-- Exact equality with the original request family's parent movement mass. -/
+theorem mass_eq (budget : DecayBudget requests base) :
+    budget.mass = movementMass parents :=
+  budget.laws.mass_eq
+
+/-- Exact equality with this retained request family's remainder maximum. -/
+theorem remainder_eq (budget : DecayBudget requests base) :
+    budget.remainder = remainderMaximum requests :=
+  budget.laws.remainder_eq
+
+/-- Exact equality with this retained request family's coefficient maximum. -/
+theorem coefficient_eq (budget : DecayBudget requests base) :
+    budget.coefficient = coefficientMaximum requests :=
+  budget.laws.coefficient_eq
+
+/-- The original floor is exactly the retained coefficient times mass. -/
+theorem polynomialFloor_eq (budget : DecayBudget requests base) :
+    budget.polynomialFloor = budget.coefficient * budget.mass :=
+  budget.laws.polynomialFloor_eq
+
+/-- The exact remainder-mass and five-halves allowance formula for the spatial scale. -/
+theorem spatialScale_eq (budget : DecayBudget requests base) :
+    budget.spatialScale = (budget.remainder * budget.mass + 5 / 2) * base :=
+  budget.laws.spatialScale_eq
+
 open Purelib.Data.Rat in
 /-- Construct the decay budget from a supplied exact original movement-mass cache. -/
 def ofMass (requests : RequestedParents count target parents) (base mass : Fraction.Rational)
@@ -106,15 +141,11 @@ def ofMass (requests : RequestedParents count target parents) (base mass : Fract
   let remainder := remainderMaximum requests
   let coefficient := coefficientMaximum requests
   { mass := mass
-    mass_eq := massEq
     remainder := remainder
-    remainder_eq := rfl
     coefficient := coefficient
-    coefficient_eq := rfl
     polynomialFloor := coefficient * mass
-    polynomialFloor_eq := rfl
     spatialScale := (remainder * mass + 5 / 2) * base
-    spatialScale_eq := rfl }
+    laws := ⟨massEq, rfl, rfl, rfl, rfl⟩ }
 
 /-- The retained original movement mass is nonnegative. -/
 theorem mass_nonnegative (budget : DecayBudget requests base) : 0 ≤ budget.mass := by

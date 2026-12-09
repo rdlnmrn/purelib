@@ -3,8 +3,8 @@ module
 import Purelib.Geometry.Rational.Plane.Turn.Path
 public import Purelib.Geometry.Rational.Plane.Turn.Path.HalfPlane
 public import Purelib.Data.Rat.List.Minimum
-public import Purelib.Integration.Partition.Interval
-import Purelib.Integration.Partition.Interval.Chain
+public import Purelib.Data.Rat.Interval.Partition
+import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Append
 import Purelib.Data.List.Map

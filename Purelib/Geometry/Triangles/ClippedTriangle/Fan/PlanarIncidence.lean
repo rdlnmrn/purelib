@@ -3,13 +3,14 @@ module
 public import Purelib.Geometry.Triangles.ClippedTriangle.Planar.ZeroFaceBoundary
 import Purelib.Geometry.Triangles.ClippedTriangle.Planar.ExposedSupport
 public import Purelib.Geometry.Triangles.BoxRefinement.IncidenceBoundary
-public import Purelib.Geometry.Triangles.BoxRefinement.RecoveryBoundaryExclusion
+import Purelib.Geometry.Triangles.BoxRefinement.RecoveryBoundaryExclusion
 import Purelib.Data.List.Filter
 import Purelib.Data.List.Flatten
 import Purelib.Data.List.Fold
 import Purelib.Data.List.Map
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! Signed readbacks of the selected leaves of an original planar incidence bank. -/
 
@@ -25,7 +26,7 @@ open Purelib.Geometry.Triangles.BoxRefinement.IncidenceBoundary
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Topology.Mesh
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-- Read the original endpoints of each indexed side in order. -/
 @[expose] public def occurrencePairs {faces : List CoordinateTriangle} (sides : List (IndexedSide faces)) :

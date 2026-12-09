@@ -7,7 +7,7 @@ import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Resource
 
 import Purelib.Data.Gaussian.Field
-public import Mathlib.Order.Basic
+import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 
 open Purelib.Data Purelib.Data.Gaussian Purelib.Algebra.Field.Resource

@@ -107,7 +107,7 @@ unframed winding gives the topological count.
 /-- Read the displayed original signed total in common full-turn units. -/
 @[expose] def Reading.total {metric : Field} {request : Observation.Request} (reading : Reading region metric request) :
     Rational :=
-  let samples := reading.2.2.val
+  let samples := reading.samples
   samples.curvature + samples.geodesic + samples.corners
 
 /-- Reserve one quarter of the squared comparison error for an original metric reading. -/
@@ -129,7 +129,7 @@ characteristic, using quarter-size requests and the retained enclosure.
   let localRequest := metricComparisonRequest request
   let left := readIn native banks ambient first firstAdmission localRequest
   let right := readIn native banks ambient last lastAdmission localRequest
-  ⟨left, right, left.2.2.val.metricTotals_sub_sq_lt right.2.2.val request.targetSq left.2.2.property right.2.2.property⟩
+  ⟨left, right, left.samples.metricTotals_sub_sq_lt right.samples request.targetSq left.within right.within⟩
 
 /-- An admitted outcome contributes a paid reading, while the retained check describes either obstruction. -/
 abbrev MetricReading {metric : Field} {depth : Nat} {saved : MetricInspection region metric depth}
@@ -139,6 +139,17 @@ abbrev MetricReading {metric : Field} {depth : Nat} {saved : MetricInspection re
   | .invalid .. => PUnit.{3}
   | .inconclusive .. => PUnit.{3}
 
+set_option genInjectivity false in
+/-- A bounded metric inspection, its outcome, and its paid reading when certified. -/
+structure ReadyMetricAttempt (region : Region prepared inside) (metric : Field) (depth : Nat)
+    (request : Observation.Request) : Type 2 where
+  /-- The retained finite metric inspection of every original bank at the requested depth. -/
+  saved : MetricInspection region metric depth
+  /-- The verified admission, exclusion, or inconclusive outcome of that inspection. -/
+  outcome : saved.Outcome
+  /-- The paid period reading when the metric inspection is certified. -/
+  reading : MetricReading outcome request
+
 /-- Inspect the selected metric at the supplied finite depth and read from its exact successful floors.
 
 Every outcome keeps the original stored bank inspections. A violated
@@ -147,7 +158,7 @@ keeps the same ordered unresolved obligations.
 -/
 @[noinline] def tryRead (native : NativeWinding region) (banks : CheckedBanks layout) (metric : Field)
     (depth : Nat) (request : Observation.Request) :
-    (saved : MetricInspection region metric depth) × (outcome : saved.Outcome) × MetricReading outcome request :=
+    ReadyMetricAttempt region metric depth request :=
   let checked := region.prepareMetric metric depth
   match checked.2 with
   | .certified paid => ⟨checked.1, .certified paid, native.read banks metric (checked.1.admission paid) request⟩
@@ -216,8 +227,7 @@ namespace WindingPreparation
 abbrev MetricAttempt {chartDepth : Nat} (geometry : WindingPreparation region chartDepth)
     (metric : Field) (metricDepth : Nat) (request : Observation.Request) : Type 2 :=
   match geometry with
-  | .ready .. => (saved : MetricInspection region metric metricDepth) × (outcome : saved.Outcome) ×
-      NativeWinding.MetricReading outcome request
+  | .ready .. => NativeWinding.ReadyMetricAttempt region metric metricDepth request
   | .chartsUnresolved .. => PUnit.{3}
   | .antipodal .. => PUnit.{3}
 

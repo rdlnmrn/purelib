@@ -695,7 +695,7 @@ private theorem odd_return_witness {P : CoordinatePolynomial} {m : Nat}
   have hSame := odd_has_sameSide hm2 hOddM bc.perm bc.perm_inj c
   have hRet := sameSide_implies_returnEdge hm2 bc.perm c
     bc.centerIndex.property.1 bc.centerIndex.property.2 hSame
-  have hReach := all_reachable_from_center hm2 bc.perm bc.perm_trans c
+  have hReach := all_reachable_from_center hm2 bc.perm bc.laws.perm_trans c
     bc.centerIndex.property.1 bc.centerIndex.property.2
   exact hRet.elim (fun v hv => ⟨v, hv.1, hReach v, hv.2⟩)
 
@@ -710,7 +710,7 @@ private theorem sameSide_return_witness {P : CoordinatePolynomial} {m : Nat}
   let c := bc.centerIndex.val
   have hRet := sameSide_implies_returnEdge hm2 bc.perm c
     bc.centerIndex.property.1 bc.centerIndex.property.2 ⟨z, hz⟩
-  have hReach := all_reachable_from_center hm2 bc.perm bc.perm_trans c
+  have hReach := all_reachable_from_center hm2 bc.perm bc.laws.perm_trans c
     bc.centerIndex.property.1 bc.centerIndex.property.2
   exact hRet.elim (fun v hv => ⟨v, hv.1, hReach v, hv.2⟩)
 

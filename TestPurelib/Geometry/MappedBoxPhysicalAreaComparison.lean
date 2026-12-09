@@ -99,8 +99,8 @@ example (saved : Refined.State 0) (width sourceAccuracy outputAccuracy targetWid
     let source := Refined.requested 0 saved width sourceAccuracy outputAccuracy
       widthPositive sourcePositive outputPositive
     let target := (Target.requested 0 targetWidth targetPositive).last
-    Norm.Basic.normSq (source.2.2.2.2.2.center - ⟨-target.val.bank.signed, 0⟩) ≤
-      16 * (source.2.1.2.2.val.radiusSq + source.2.2.2.2.2.radiusSq) +
+    Norm.Basic.normSq (source.2.ball.center - ⟨-target.val.bank.signed, 0⟩) ≤
+      16 * (source.2.selected.2.2.val.radiusSq + source.2.ball.radiusSq) +
         4 * source.1.last.val.bank.bound.width ^ 2 +
           2 * MappedOccurrences.rateBound 0 source.1.last target :=
   MappedOccurrences.requested_output_rate 0 saved width sourceAccuracy outputAccuracy targetWidth
@@ -113,8 +113,8 @@ example (saved : Refined.State 1) (width sourceAccuracy outputAccuracy targetWid
     let source := Refined.requested 1 saved width sourceAccuracy outputAccuracy
       widthPositive sourcePositive outputPositive
     let target := (Target.requested 1 targetWidth targetPositive).last
-    Norm.Basic.normSq (source.2.2.2.2.2.center - ⟨-target.val.bank.signed, 0⟩) ≤
-      16 * (source.2.1.2.2.val.radiusSq + source.2.2.2.2.2.radiusSq) +
+    Norm.Basic.normSq (source.2.ball.center - ⟨-target.val.bank.signed, 0⟩) ≤
+      16 * (source.2.selected.2.2.val.radiusSq + source.2.ball.radiusSq) +
         4 * source.1.last.val.bank.bound.width ^ 2 +
           2 * MappedOccurrences.rateBound 1 source.1.last target :=
   MappedOccurrences.requested_output_rate 1 saved width sourceAccuracy outputAccuracy targetWidth
@@ -130,11 +130,11 @@ example (saved : Refined.State 0)
       widthPositive sourcePositive outputPositive
     let target := Target.requestedReading 0 targetWidth targetModelAccuracy targetOutputAccuracy
       targetPositive targetModelPositive targetOutputPositive
-    Norm.Basic.normSq (source.2.2.2.2.2.center - target.2.2.2.2.2.center) ≤
-      2 * (16 * (source.2.1.2.2.val.radiusSq + source.2.2.2.2.2.radiusSq) +
+    Norm.Basic.normSq (source.2.ball.center - target.2.ball.center) ≤
+      2 * (16 * (source.2.selected.2.2.val.radiusSq + source.2.ball.radiusSq) +
         4 * source.1.last.val.bank.bound.width ^ 2 +
         2 * MappedOccurrences.rateBound 0 source.1.last target.1.last +
-        (8 * (target.2.1.radiusSq + target.2.2.2.2.2.radiusSq) + 2 * target.1.last.val.bank.bound.width ^ 2)) :=
+        (8 * (target.2.prepared.radiusSq + target.2.ball.radiusSq) + 2 * target.1.last.val.bank.bound.width ^ 2)) :=
   MappedOccurrences.requested_outputs_rate 0 saved width sourceAccuracy outputAccuracy targetWidth
     targetModelAccuracy targetOutputAccuracy widthPositive sourcePositive outputPositive targetPositive
     targetModelPositive targetOutputPositive
@@ -149,11 +149,11 @@ example (saved : Refined.State 1)
       widthPositive sourcePositive outputPositive
     let target := Target.requestedReading 1 targetWidth targetModelAccuracy targetOutputAccuracy
       targetPositive targetModelPositive targetOutputPositive
-    Norm.Basic.normSq (source.2.2.2.2.2.center - target.2.2.2.2.2.center) ≤
-      2 * (16 * (source.2.1.2.2.val.radiusSq + source.2.2.2.2.2.radiusSq) +
+    Norm.Basic.normSq (source.2.ball.center - target.2.ball.center) ≤
+      2 * (16 * (source.2.selected.2.2.val.radiusSq + source.2.ball.radiusSq) +
         4 * source.1.last.val.bank.bound.width ^ 2 +
         2 * MappedOccurrences.rateBound 1 source.1.last target.1.last +
-        (8 * (target.2.1.radiusSq + target.2.2.2.2.2.radiusSq) + 2 * target.1.last.val.bank.bound.width ^ 2)) :=
+        (8 * (target.2.prepared.radiusSq + target.2.ball.radiusSq) + 2 * target.1.last.val.bank.bound.width ^ 2)) :=
   MappedOccurrences.requested_outputs_rate 1 saved width sourceAccuracy outputAccuracy targetWidth
     targetModelAccuracy targetOutputAccuracy widthPositive sourcePositive outputPositive targetPositive
     targetModelPositive targetOutputPositive
@@ -162,16 +162,15 @@ example (saved : Refined.State 1)
 example (saved : Refined.State 0) (tolerance : Rational) (positive : 0 < tolerance) :
     let source := MappedOccurrences.selectedSource 0 saved tolerance positive
     let target := MappedOccurrences.selectedTarget 0 tolerance positive
-    Norm.Basic.normSq (source.2.2.2.2.2.center - target.2.2.2.2.2.center) < tolerance :=
+    Norm.Basic.normSq (source.2.ball.center - target.2.ball.center) < tolerance :=
   MappedOccurrences.selected_outputs_close 0 saved tolerance positive
 
 /-- A positive tolerance selects the original cell 1 source and independent target outputs. -/
 example (saved : Refined.State 1) (tolerance : Rational) (positive : 0 < tolerance) :
     let source := MappedOccurrences.selectedSource 1 saved tolerance positive
     let target := MappedOccurrences.selectedTarget 1 tolerance positive
-    Norm.Basic.normSq (source.2.2.2.2.2.center - target.2.2.2.2.2.center) < tolerance :=
+    Norm.Basic.normSq (source.2.ball.center - target.2.ball.center) < tolerance :=
   MappedOccurrences.selected_outputs_close 1 saved tolerance positive
-
 
 /-- Cell 0 compares the original area programme with its independent image-box programme. -/
 example : Purelib.Approximation.Gaussian.Equivalence.NamedEquivalent

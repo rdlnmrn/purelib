@@ -1,37 +1,27 @@
 module
 
+public import Purelib.Topology.BranchedCover.Attachment
+public import Purelib.Data.Fin.Bijection.Basic
 import Purelib.Data.Fin
-import Purelib.Data.List.OfFn.Basic
 import Purelib.Tactic.QuotientFreeOmega
-meta import Purelib.Elab.ConstructiveInjectivity
-
-public section
 
 /-!
-# Explicit hyperelliptic double-cover attaching data
+# Two-sheet labels and cover attachments
 
-The count-only model is refined here to an actual finite combinatorial
-attaching model.  The base sphere is cut along an equatorial polygon.  Every
-base edge has two labelled lifts.  Upper-hemisphere boundaries retain the
-sheet label; lower-hemisphere boundaries use an explicit alternating sheet
-trivialization.  At a ramified vertex the two labels have one common fibre
-vertex, while at the unramified even-degree point at infinity they remain
-separate.
-
-Each face boundary is represented by a finite cyclic edge family with a
-proof that the target of every displayed edge is the source of its successor.
-Thus the model carries attaching incidence, not only Euler counts.
+The sheet flip exchanges the two labels. Lift selection retains their
+involutive addition law. Edges, hemisphere faces and cyclic boundary walks
+are the two-sheet instances of the common finite-cover attachment records.
 -/
+
+public section
 
 namespace Purelib.Topology.BranchedCover.Double.Attachment
 
 open Purelib
+open Purelib.Topology
 
-/-- Advance one position in a nonempty cyclic range.
-
-Increment a nonterminal index; wrap the final index to zero using the retained positivity proof. -/
-@[expose] def cyclicSucc {count : Nat} (positive : 0 < count)
-    (index : Fin count) : Fin count :=
+/-- Cyclic successor on a positive finite index type. -/
+@[expose] def cyclicSucc {count : Nat} (positive : 0 < count) (index : Fin count) : Fin count :=
   if below : index.val + 1 < count then
     ⟨index.val + 1, below⟩
   else
@@ -46,7 +36,7 @@ abbrev Sheet := Fin 2
 @[expose] def sheetOne : Sheet := ⟨1, by decide⟩
 
 /-- Exchange the two sheet labels. -/
-@[expose] def toggleSheet (sheet : Sheet) : Sheet :=
+@[expose] def toggleSheet (sheet : Attachment.Sheet) : Sheet :=
   if sheet.val = 0 then Attachment.sheetOne else Attachment.sheetZero
 
 /-- Exchanging sheet zero gives sheet one. -/
@@ -60,7 +50,7 @@ theorem toggleSheet_one : Attachment.toggleSheet
   rfl
 
 /-- Every sheet label equals zero or one. -/
-theorem sheet_eq_zero_or_one (sheet : Sheet) :
+theorem sheet_eq_zero_or_one (sheet : Attachment.Sheet) :
     sheet = Attachment.sheetZero \/ sheet = sheetOne := by
   refine Data.Fin.cases_induction (Or.inl rfl) (fun tail => ?_) sheet
   exact Data.Fin.cases_induction (Or.inr rfl) (fun impossible => Fin.elim0 impossible) tail
@@ -83,12 +73,12 @@ theorem toggleSheet_injective : Function.Injective toggleSheet
   · exact leftOne.trans rightOne.symm
 
 /-- Select the base sheet or its complement according to the lift label. -/
-@[expose] def selectLift (base lift : Sheet) : Sheet
+@[expose] def selectLift (base lift : Attachment.Sheet) : Sheet
   :=
   if lift.val = 0 then base else Attachment.toggleSheet base
 
 /-- Equal base sheets give equal selected lifts. -/
-theorem selectLift_congr {left right : Sheet} (equal
+theorem selectLift_congr {left right : Attachment.Sheet} (equal
   : left = right)
     (lift : Sheet) : selectLift left lift = selectLift right lift := by
   subst right
@@ -97,75 +87,30 @@ theorem selectLift_congr {left right : Sheet} (equal
 /-- Selecting twice with a fixed base sheet recovers the lift label.
 
 For base sheet zero selection is the identity; for base sheet one it exchanges the two labels. -/
-theorem selectLift_involutive (base lift : Sheet) :
-    selectLift base (selectLift base lift) = lift := by
+theorem selectLift_involutive (base lift : Attachment.Sheet) :
+    Attachment.selectLift base (Attachment.selectLift base lift) = lift := by
   rcases sheet_eq_zero_or_one base with rfl | rfl <;>
     rcases sheet_eq_zero_or_one lift with rfl | rfl <;> rfl
 
-set_option genInjectivity false in
-/-- A lifted equatorial edge with its base index and sheet label.
+/-- Retain the two-sheet lift selection with its explicit inverse map. -/
+@[expose] def selectLiftBijection (base : Sheet) : Data.Fin.Bijection 2 2 where
+  forward := selectLift base
+  backward := selectLift base
+  backward_forward := selectLift_involutive base
+  forward_backward := selectLift_involutive base
 
-The base index lies in the displayed finite range; the sheet distinguishes its two lifts. -/
-structure Edge (baseCount : Nat) where
-  /-- The bounded index of the underlying base edge. -/ base : Fin baseCount
-  /-- The sheet label of this lifted edge. -/ sheet : Sheet
+/-- A base edge with one of the two retained sheet labels. -/
+abbrev Edge (baseCount : Nat) := BranchedCover.Attachment.Edge 2 baseCount
 
-constructive_injectivity Edge
-
-set_option genInjectivity false in
 /-- The upper or lower hemisphere of the base sphere. -/
-inductive Hemisphere : Type
-  /-- The upper hemisphere of the base sphere. -/ | upper
-  /-- The lower hemisphere of the base sphere. -/ | lower
+abbrev Hemisphere := BranchedCover.Attachment.Hemisphere
 
-constructive_injectivity Hemisphere
+/-- A base hemisphere with one of its two retained lift labels. -/
+abbrev Face := BranchedCover.Attachment.Face 2
 
-set_option genInjectivity false in
-/-- A lifted face specified by its hemisphere and lift label.
+/-- A two-sheet cyclic edge walk with its original endpoint incidence. -/
+abbrev CyclicAttachment (baseCount : Nat) (Vertex : Type)
+    (edgeStart edgeFinish : Edge baseCount → Vertex) :=
+  BranchedCover.Attachment.CyclicAttachment 2 baseCount Vertex edgeStart edgeFinish
 
-The two hemisphere choices and two sheet labels distinguish the four lifted faces. -/
-structure Face where
-  /-- The base hemisphere of this lifted face. -/ hemisphere : Hemisphere
-  /-- The sheet label distinguishing the two face lifts. -/ lift : Sheet
-
-constructive_injectivity Face
-
-set_option genInjectivity false in
-/-- A finite cyclic edge walk with checked incidence.
-
-A positive base count supplies cyclic succession. The retained edge family projects to each base index, and every edge
-finishes where its successor starts. -/
-structure CyclicAttachment (baseCount : Nat) (Vertex : Type)
-    (edgeStart edgeFinish : Edge baseCount -> Vertex) where
-  /-- The base range is nonempty, allowing cyclic succession. -/ basePositive : 0 < baseCount
-  /-- The retained lifted edge at each base index. -/ edgeAt : Fin baseCount -> Edge baseCount
-  /-- Each retained edge projects to its own index in the base polygon. -/ followsBase : forall index, (edgeAt
-    index).base = index
-  /-- The finish of each edge equals the start of its cyclic successor. -/ continuous : forall index,
-    edgeFinish (edgeAt index) =
-      edgeStart (edgeAt (cyclicSucc basePositive index))
-
-constructive_injectivity CyclicAttachment
-
-namespace CyclicAttachment
-
-/-- Materialize the retained cyclic edge family as a finite list. -/
-@[expose] def edges {baseCount : Nat} {Vertex :
-  Type}
-    {edgeStart edgeFinish : Edge baseCount -> Vertex}
-    (attachment : CyclicAttachment baseCount Vertex edgeStart edgeFinish) :
-    List (Edge baseCount) :=
-  List.ofFn attachment.edgeAt
-
-/-- The attaching word contains exactly one edge per base index. -/
-@[simp] theorem edges_length {baseCount : Nat}
-  {Vertex : Type}
-    {edgeStart edgeFinish : Edge baseCount -> Vertex}
-    (attachment : CyclicAttachment baseCount Vertex edgeStart edgeFinish) :
-    attachment.edges.length = baseCount := by
-  exact Data.List.OfFn.Basic.length_ofFn
-
-end CyclicAttachment
 end Purelib.Topology.BranchedCover.Double.Attachment
-
-end

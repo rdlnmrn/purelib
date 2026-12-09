@@ -15,7 +15,7 @@ public import Purelib.NumberTheory.Transcendence.TranscendenceE
 public import Purelib.NumberTheory.Transcendence.TruncatedExpBounds
 public import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner
 public import Purelib.Polynomial.Ascending.Integer.Basic
-public import Purelib.Polynomial.Dense.Gaussian.Basic
+import Purelib.Polynomial.Dense.Gaussian.Basic
 public import Purelib.Polynomial.Symmetric.OrbitPolynomial
 import Purelib.Algebra.FiniteSum.Prefix
 import Purelib.Algebra.NatCast

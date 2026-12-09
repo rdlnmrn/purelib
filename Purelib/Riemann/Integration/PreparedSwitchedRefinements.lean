@@ -34,7 +34,9 @@ import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Integration.Program.Gaussian.Sequential
 import Purelib.Polynomial.Ascending.Gaussian.Basic
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
+import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.Blocks
+import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.Selection
+import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPaths
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Paths.PreparedClearPathModels
 import Purelib.Riemann.Topology.SquareRootContinuationChain

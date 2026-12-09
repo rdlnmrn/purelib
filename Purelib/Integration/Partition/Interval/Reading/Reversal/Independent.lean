@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Integration.Partition.Interval.Reading
-import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Data.List.Map
 import Purelib.Data.List.Permutation
 import Purelib.Data.List.Reverse

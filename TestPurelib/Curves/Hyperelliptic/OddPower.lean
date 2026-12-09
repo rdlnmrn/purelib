@@ -1,4 +1,6 @@
 module
+import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
+import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Reduction.Evaluation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.FormReadings
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.RootCoordinates
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -295,7 +297,7 @@ private def even_fixed_coordinate {genus : Nat} {curve : HyperellipticCurve genu
     {point : Canonical} (regular : Owners.Point cap point)
     (parity : HyperellipticReciprocal.originOrder curve = 0) :
     let retained := Overlap.Scaled.even regular parity
-    NamedEquivalent retained.2.2.val.coordinate.prepared.denominator.name (Coherence.exact 1).name :=
+    NamedEquivalent retained.overlap.coordinate.prepared.denominator.name (Coherence.exact 1).name :=
   Overlap.Scaled.factor_agrees (Overlap.Scaled.even regular parity)
 
 /-- The other even coordinate retains the negative of that same actual regular-root occurrence. -/
@@ -304,7 +306,7 @@ private def even_negative_fixed_coordinate {genus : Nat} {curve : HyperellipticC
     {point : Canonical} (regular : Owners.Point cap point)
     (parity : HyperellipticReciprocal.originOrder curve = 0) :
     let retained := Overlap.Scaled.evenNegative regular parity
-    NamedEquivalent retained.2.2.val.coordinate.prepared.denominator.name (Coherence.exact (-1)).name :=
+    NamedEquivalent retained.overlap.coordinate.prepared.denominator.name (Coherence.exact (-1)).name :=
   Overlap.Scaled.factor_agrees (Overlap.Scaled.evenNegative regular parity)
 
 /-- The original ramified coordinate agrees with the same supplied uniformizer at its actual squared point. -/
@@ -313,7 +315,7 @@ private def odd_fixed_coordinate {genus : Nat} {curve : HyperellipticCurve genus
     (uniformizer : Canonical) (nonzero : uniformizer ≠ 0) (regular : Owners.Point cap (uniformizer ^ 2))
     (parity : HyperellipticReciprocal.originOrder curve = 1) :
     let retained := Overlap.Scaled.odd uniformizer nonzero regular parity
-    NamedEquivalent retained.2.2.val.coordinate.prepared.denominator.name (Coherence.exact uniformizer).name :=
+    NamedEquivalent retained.overlap.coordinate.prepared.denominator.name (Coherence.exact uniformizer).name :=
   Overlap.Scaled.factor_agrees (Overlap.Scaled.odd uniformizer nonzero regular parity)
 
 /-- Both even sheets retain the complete same supplied original regular-model point. -/
@@ -321,15 +323,15 @@ private theorem even_retained_point {genus : Nat} {curve : HyperellipticCurve ge
     {collar : ReciprocalExteriorCollar.Data curve} {cap : ReciprocalInnerInverse.Data curve collar}
     {point : Canonical} (regular : Owners.Point cap point)
     (parity : HyperellipticReciprocal.originOrder curve = 0) :
-    (Overlap.Scaled.even regular parity).2.2.val.regular = regular ∧
-      (Overlap.Scaled.evenNegative regular parity).2.2.val.regular = regular := ⟨rfl, rfl⟩
+    (Overlap.Scaled.even regular parity).overlap.regular = regular ∧
+      (Overlap.Scaled.evenNegative regular parity).overlap.regular = regular := ⟨rfl, rfl⟩
 
 /-- The ramified construction retains the complete original regular-model point at the actual squared uniformizer. -/
 private theorem odd_retained_point {genus : Nat} {curve : HyperellipticCurve genus}
     {collar : ReciprocalExteriorCollar.Data curve} {cap : ReciprocalInnerInverse.Data curve collar}
     (uniformizer : Canonical) (nonzero : uniformizer ≠ 0) (regular : Owners.Point cap (uniformizer ^ 2))
     (parity : HyperellipticReciprocal.originOrder curve = 1) :
-    (Overlap.Scaled.odd uniformizer nonzero regular parity).2.2.val.regular = regular := rfl
+    (Overlap.Scaled.odd uniformizer nonzero regular parity).overlap.regular = regular := rfl
 
 /-- The positive even source passes its actual chart tangent and supplied affine caches through the form comparison. -/
 private def even_fixed_pullback {genus : Nat} {curve : HyperellipticCurve genus}
@@ -402,5 +404,29 @@ private theorem wholeFormReading_paid {genus : Nat} {curve : HyperellipticCurve 
   FormReadings.Reading.radius_lt _
 
 end WholeFormObservation
+
+section ReductionEvaluation
+
+open Purelib.Curves.Hyperelliptic.Differentials.OddPower
+open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
+open Purelib.Approximation.Gaussian.Name.Basic (Named)
+open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
+open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
+open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
+open Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic (SquarefreeCertificate)
+
+/-- Operational evaluation contracts for Bézout and numerator reduction on an admitted sheet. -/
+example {polynomial : CoefficientPolynomial} {input : OddPowerDifferential polynomial} {pairs : Nat}
+    (step : Reduction.Step polynomial input pairs) (chain : Reduction.Chain polynomial input pairs)
+    {certificate : SquarefreeCertificate polynomial} {preparation : Reduction.Preparation polynomial certificate}
+    (reduced : Reduction.Numerator.Reduced preparation input) (point : Canonical)
+    (sheet : CoherentNamed) (apart : Named.Apart sheet.name)
+    (square : NamedEquivalent (sheet.mul sheet).name (Coherence.exact (polynomial.eval point)).name) :=
+  (step.agrees point sheet apart square,
+   chain.agrees point sheet apart square,
+   reduced.primitive_agrees point sheet apart square,
+   reduced.agrees point sheet apart square)
+
+end ReductionEvaluation
 
 end TestPurelib.Curves.Hyperelliptic.OddPower

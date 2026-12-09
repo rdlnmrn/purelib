@@ -1,9 +1,9 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.GreenFillingRead
-public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.Terminal
+import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.Terminal
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.AngularFrameSchedule
-public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.ChordConnector
+import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.ChordConnector
 -- Expand the same original measured terms and the original schedule's connection readback.
 import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.GreenFillingArc
 import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Turning.Connection

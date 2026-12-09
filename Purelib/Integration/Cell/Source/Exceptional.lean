@@ -32,6 +32,25 @@ open Purelib.Integration.Partition
 open Purelib.Data.List.Rat.Linear
 
 set_option genInjectivity false in
+/-- Defining budget, scale, mesh and grid equations for an exceptional-source preparation. -/
+structure PreparationLaws {source : Fraction.Rational → Fraction.Rational}
+    (modulus : Rational.Exceptional.Modulus source) (request : AccuracyRequest)
+    (variation count scale exceptionRadius mesh : Fraction.Rational)
+    (partition : Unit.Normalized) : Prop where
+  /-- The regular variation is one quarter of the original request. -/
+  variation_eq : variation = request.tolerance / 4
+  /-- The count is the actual length of the retained exception list. -/
+  count_eq : count = modulus.points.length
+  /-- The scale is computed from the original magnitude and retained count. -/
+  scale_eq : scale = (modulus.magnitude + 1) * (count + 1)
+  /-- The limit uses the retained quarter budget and scale. -/
+  exceptionRadius_eq : exceptionRadius = variation / (4 * scale)
+  /-- The mesh retains both original computed limits. -/
+  mesh_eq : mesh = min (modulus.radius variation) exceptionRadius
+  /-- The retained partition is the original computed grid for that mesh. -/
+  partition_eq : partition = Uniform.Grid.forWidth mesh
+
+set_option genInjectivity false in
 /-- A positive request with its computed regular and exceptional mesh budgets.
 
 The original source modulus remains the indexed owner. The finite exception
@@ -39,28 +58,62 @@ count, magnitude-dependent scale, local variation and actual uniform
 partition retain the exact computations used by the constructor. -/
 structure Preparation {source : Fraction.Rational → Fraction.Rational}
     (modulus : Rational.Exceptional.Modulus source) where
-  /-- The original positive rational accuracy request. -/ request : AccuracyRequest
-  /-- The regular-piece local variation budget. -/ variation : Fraction.Rational
-  /-- The regular variation is one quarter of the original request. -/ variation_eq :
-    variation = request.tolerance / 4
-  /-- The rational readback of the original finite exception count. -/ count : Fraction.Rational
-  /-- The count is the actual length of the retained exception list. -/ count_eq : count = modulus.points.length
-  /-- The positive magnitude-and-count scale. -/ scale : Fraction.Rational
-  /-- The scale is computed from the original magnitude and retained count. -/ scale_eq :
-    scale = (modulus.magnitude + 1) * (count + 1)
-  /-- The allocated exceptional-neighborhood mesh limit. -/ exceptionRadius : Fraction.Rational
-  /-- The limit uses the retained quarter budget and scale. -/ exceptionRadius_eq :
-    exceptionRadius = variation / (4 * scale)
-  /-- The chosen mesh is the minimum of the regular and exceptional limits. -/ mesh : Fraction.Rational
-  /-- The mesh retains both original computed limits. -/ mesh_eq :
-    mesh = min (modulus.radius variation) exceptionRadius
-  /-- The actual normalized uniform partition selected for the mesh. -/ partition : Unit.Normalized
-  /-- The retained partition is the original computed grid for that mesh. -/ partition_eq :
-    partition = Uniform.Grid.forWidth mesh
+  /-- The original positive rational accuracy request. -/
+  request : AccuracyRequest
+  /-- The regular-piece local variation budget. -/
+  variation : Fraction.Rational
+  /-- The rational readback of the original finite exception count. -/
+  count : Fraction.Rational
+  /-- The positive magnitude-and-count scale. -/
+  scale : Fraction.Rational
+  /-- The allocated exceptional-neighborhood mesh limit. -/
+  exceptionRadius : Fraction.Rational
+  /-- The chosen mesh is the minimum of the regular and exceptional limits. -/
+  mesh : Fraction.Rational
+  /-- The actual normalized uniform partition selected for the mesh. -/
+  partition : Unit.Normalized
+  /-- Defining equations for the variation, count, scale, exceptional radius, mesh and partition. -/
+  laws : PreparationLaws modulus request variation count scale exceptionRadius mesh partition
 
 constructive_injectivity Preparation
 
 namespace Preparation
+
+/-- The regular variation is one quarter of the original request. -/
+theorem variation_eq {source : Fraction.Rational → Fraction.Rational}
+    {modulus : Rational.Exceptional.Modulus source} (prepared : Preparation modulus) :
+    prepared.variation = prepared.request.tolerance / 4 :=
+  prepared.laws.variation_eq
+
+/-- The count is the actual length of the retained exception list. -/
+theorem count_eq {source : Fraction.Rational → Fraction.Rational}
+    {modulus : Rational.Exceptional.Modulus source} (prepared : Preparation modulus) :
+    prepared.count = modulus.points.length :=
+  prepared.laws.count_eq
+
+/-- The scale is computed from the original magnitude and retained count. -/
+theorem scale_eq {source : Fraction.Rational → Fraction.Rational}
+    {modulus : Rational.Exceptional.Modulus source} (prepared : Preparation modulus) :
+    prepared.scale = (modulus.magnitude + 1) * (prepared.count + 1) :=
+  prepared.laws.scale_eq
+
+/-- The limit uses the retained quarter budget and scale. -/
+theorem exceptionRadius_eq {source : Fraction.Rational → Fraction.Rational}
+    {modulus : Rational.Exceptional.Modulus source} (prepared : Preparation modulus) :
+    prepared.exceptionRadius = prepared.variation / (4 * prepared.scale) :=
+  prepared.laws.exceptionRadius_eq
+
+/-- The mesh retains both original computed limits. -/
+theorem mesh_eq {source : Fraction.Rational → Fraction.Rational}
+    {modulus : Rational.Exceptional.Modulus source} (prepared : Preparation modulus) :
+    prepared.mesh = min (modulus.radius prepared.variation) prepared.exceptionRadius :=
+  prepared.laws.mesh_eq
+
+/-- The retained partition is the original computed grid for that mesh. -/
+theorem partition_eq {source : Fraction.Rational → Fraction.Rational}
+    {modulus : Rational.Exceptional.Modulus source} (prepared : Preparation modulus) :
+    prepared.partition = Uniform.Grid.forWidth prepared.mesh :=
+  prepared.laws.partition_eq
 
 /-- Compute the finite exception budget, regular mesh and actual normalized partition. -/
 @[expose] def prepare {source : Fraction.Rational → Fraction.Rational}
@@ -73,17 +126,18 @@ namespace Preparation
   let partition := Uniform.Grid.forWidth mesh
   { request := request
     variation := variation
-    variation_eq := rfl
     count := count
-    count_eq := rfl
     scale := scale
-    scale_eq := rfl
     exceptionRadius := exceptionRadius
-    exceptionRadius_eq := rfl
     mesh := mesh
-    mesh_eq := rfl
     partition := partition
-    partition_eq := rfl }
+    laws :=
+      { variation_eq := rfl
+        count_eq := rfl
+        scale_eq := rfl
+        exceptionRadius_eq := rfl
+        mesh_eq := rfl
+        partition_eq := rfl } }
 
 /-- The retained regular variation budget is positive. -/
 theorem variationPositive {source : Fraction.Rational → Fraction.Rational}

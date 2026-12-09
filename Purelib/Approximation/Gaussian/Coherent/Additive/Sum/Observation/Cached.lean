@@ -52,10 +52,10 @@ def ObservedFold.observe {Index : Type} {heads : Index → CoherentNamed}
     (fold : ObservedFold heads views word)
     (entries : (index : Index) → (state : (heads index).name.process.State) ×
       Process.Observation (heads index).name.process state) :
-    (state : fold.1.name.process.State) ×
-      {saved : Process.Observation fold.1.name.process state //
+    (state : fold.value.name.process.State) ×
+      {saved : Process.Observation fold.value.name.process state //
         saved.witness.val = Basic.gaussianSum (word.map fun index => (entries index).2.witness.val)} :=
-  fold.2.2.property.1.symm ▸ observeSum heads entries word
+  fold.value_eq.symm ▸ observeSum heads entries word
 
 section ObservationRadius
 
@@ -111,7 +111,7 @@ theorem ObservedFold.observe_radius_lt {Index : Type} {heads : Index → Coheren
     cases same
     rfl
   unfold ObservedFold.observe
-  exact (radius_transport fold.2.2.property.1.symm (observeSum heads entries word)).trans_lt
+  exact (radius_transport fold.value_eq.symm (observeSum heads entries word)).trans_lt
     (observeSum_radius_lt heads entries word positive paid)
 
 end ObservationRadius

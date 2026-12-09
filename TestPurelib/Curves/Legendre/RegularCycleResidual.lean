@@ -72,7 +72,7 @@ private theorem inverse_nonzero (sheet : Fin 2) :
   have inside := (patch sheet).box_refines.contains (center_inside sheet)
   have bounded := (patch sheet).base.model.residualBound (center sheet) inside
   rewrite [residualOne, normSq_one] at bounded
-  have impossible : (1 : Rational) ≤ 1 / 16 := bounded.trans (patch sheet).base.model.bound_small
+  have impossible : (1 : Rational) ≤ 1 / 16 := bounded.trans (patch sheet).base.model.bound_sixteenth
   exact (by decide +kernel : ¬ ((1 : Rational) ≤ 1 / 16)) impossible
 
 /-- The derivative of the original displayed cubic equals eleven at its admitted center. -/

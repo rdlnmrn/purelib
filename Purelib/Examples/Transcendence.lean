@@ -4,10 +4,10 @@ public import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 public import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.Exponential.E
 public import Purelib.Approximation.Gaussian.Exponential.Progressive.Range.Coherent
-public import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchor.Unit
+import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchor.Unit
 public import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored
 public import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored.Output
-public import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored.Reanchor
+import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchored.Reanchor
 public import Purelib.Approximation.Gaussian.Name.Basic
 public import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic

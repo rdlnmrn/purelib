@@ -1,7 +1,7 @@
 module
 
-public import Purelib.Geometry.Projective.GaussianInt.Embedding
-public import Purelib.LinearAlgebra.Coordinates3.Vector
+import Purelib.Geometry.Projective.GaussianInt.Embedding
+import Purelib.LinearAlgebra.Coordinates3.Vector
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -24,18 +24,18 @@ open Purelib.Geometry.Projective.GaussianInt
 
 open Purelib.LinearAlgebra
 
-public section
+section
 namespace TestPurelib.Geometry.CoordinateFormulas
 
 /-- Embed both retained Gaussian-integer projective coordinates into the canonical Gaussian-rational carrier. -/
-@[expose] public def referenceMapProj
+private def referenceMapProj
     (point : Line.Proj Data.GaussianInt) :
     Line.Proj Data.Gaussian.Basic.Canonical :=
   ⟨GaussianInt.toGaussian point.p,
     GaussianInt.toGaussian point.q⟩
 
 /-- Embed all four reference Gaussian-integer matrix entries into the canonical Gaussian-rational carrier. -/
-@[expose] public def referenceMapMat
+private def referenceMapMat
     (matrix : Coordinates2.Matrix Data.GaussianInt) :
     Coordinates2.Matrix Data.Gaussian.Basic.Canonical :=
   ⟨GaussianInt.toGaussian matrix.a,
@@ -58,7 +58,7 @@ theorem mapMat_readback
 variable {K : Type*} [Purelib.Algebra.Field.ExplicitField K]
 
 /-- The reference three-coordinate spread formula with retained non-null quadrance hypotheses. -/
-@[expose] public def referenceSpread
+private def referenceSpread
     (first second : Coordinates3.Vector K)
     (_firstNonNull : Coordinates3.Vector.quadrance first ≠ 0)
     (_secondNonNull : Coordinates3.Vector.quadrance second ≠ 0) : K :=

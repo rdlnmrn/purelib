@@ -16,7 +16,7 @@ import Purelib.Riemann.Paths.PreparedPathWinding
 import Purelib.Polynomial.Clearance.Box.Region
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchCutLifts
-public import Purelib.Riemann.Paths.ClearBoxPathWinding
+import Purelib.Riemann.Paths.ClearBoxPathWinding
 import Purelib.Riemann.RootContinuation.RootPathTransport
 import Purelib.Riemann.RootContinuation.RootPathTransport.RoundTrip
 import Purelib.Data.Int.Arithmetic

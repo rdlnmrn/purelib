@@ -149,12 +149,12 @@ public theorem source_output : BranchAt.output source = Chart.Anchor.Unit.exactO
 public def target : BranchAt curve := BranchAt.ofChart 1 terminal
 
 /-- The supplied original nonlinear source branch retains its actual initial parameter. -/
-public theorem source_time : source.1 = 0 := by
+public theorem source_time : source.time = 0 := by
   rw [source]
   rfl
 
 /-- The supplied original nonlinear terminal branch retains its actual final parameter. -/
-public theorem target_time : target.1 = 1 := by
+public theorem target_time : target.time = 1 := by
   rw [target]
   rfl
 
@@ -291,7 +291,7 @@ public theorem map_derivative (time : Rational) :
   rw [Gaussian.Basic.mul_zero, Gaussian.Basic.sub_zero, Algebra.Field.ExplicitField.div_one]
 
 /-- The same original physical map covers the actual unit interval with its genuine Jacobian. -/
-private theorem parameterization : Parameterization map source.1 target.1 := by
+private theorem parameterization : Parameterization map source.time target.time := by
   refine ⟨by decide, ?_, ?_, map_eval 0, map_eval 1, ?_, ?_, ?_⟩
   · intro time _ _
     change Gaussian.Scale.scale 1 (1 : Canonical) + Gaussian.Cast.Path.ofCoordinate time * 0 ≠ 0

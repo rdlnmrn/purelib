@@ -1,11 +1,11 @@
 module
 
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Homogeneous
-public import Purelib.Approximation.Gaussian.Provenance.Rational.Division
+import Purelib.Approximation.Gaussian.Provenance.Rational.Division
 public import Purelib.Approximation.Gaussian.Division.Prepared.Rational
 import Purelib.Approximation.Gaussian.Provenance.Rational.Basic
 import Purelib.Data.Gaussian.Cast
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!
@@ -27,7 +27,7 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Approximation.Gaussian.Division
 open Purelib.Data.Gaussian
 open Purelib.LinearAlgebra.Matrix.Basic (IntegralMatrix)
-open Purelib.Riemann.Integration.LegendreModularMonodromy
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
   (fractionalRow fractionalDenominator fractionalNumerator fractionalLinear)
 
 variable {tau : CoherentNamed}
@@ -47,36 +47,64 @@ theorem row_value (input : RationalSidecar tau) (matrix : IntegralMatrix) (index
   (Eq.refl _).trans (Eq.refl _)
 
 set_option genInjectivity false in
+/-- Input-retention and row-channel laws for `Rows`. -/
+structure RowsLaws (input : RationalSidecar tau) (matrix : IntegralMatrix)
+    (source : RationalSidecar tau) (request : IntegralMatrix)
+    (denominator numerator : CoherentNamed) : Prop where
+  /-- The retained source is the original input. -/
+  source_eq : source = input
+  /-- The retained request is the original matrix. -/
+  request_eq : request = matrix
+  /-- The cache is the original matrix's first row. -/
+  denominator_eq : denominator = fractionalDenominator matrix tau
+  /-- The cache is the original matrix's second row. -/
+  numerator_eq : numerator = fractionalNumerator matrix tau
+
+set_option genInjectivity false in
 /-- Both original matrix rows and exact readings, retaining the complete original input and request. -/
 structure Rows (input : RationalSidecar tau) (matrix : IntegralMatrix) where
   /-- The exact original input sidecar. -/
   source : RationalSidecar tau
-  /-- The retained source is the original input. -/
-  source_eq : source = input
   /-- The entire original requested matrix. -/
   request : IntegralMatrix
-  /-- The retained request is the original matrix. -/
-  request_eq : request = matrix
   /-- The actual original denominator channel. -/
   denominator : CoherentNamed
-  /-- The cache is the original matrix's first row. -/
-  denominator_eq : denominator = fractionalDenominator matrix tau
   /-- The exact reading at this same actual denominator. -/
   denominatorReading : RationalSidecar denominator
   /-- The actual original numerator channel. -/
   numerator : CoherentNamed
-  /-- The cache is the original matrix's second row. -/
-  numerator_eq : numerator = fractionalNumerator matrix tau
   /-- The exact reading at this same actual numerator. -/
   numeratorReading : RationalSidecar numerator
+  /-- Input-retention and row-channel laws. -/
+  laws : RowsLaws input matrix source request denominator numerator
 
 constructive_injectivity Rows
+
+/-- The retained source is the original input. -/
+theorem Rows.source_eq {input : RationalSidecar tau} {matrix : IntegralMatrix} (rows : Rows input matrix) :
+    rows.source = input :=
+  rows.laws.source_eq
+
+/-- The retained request is the original matrix. -/
+theorem Rows.request_eq {input : RationalSidecar tau} {matrix : IntegralMatrix} (rows : Rows input matrix) :
+    rows.request = matrix :=
+  rows.laws.request_eq
+
+/-- The cache is the original matrix's first row. -/
+theorem Rows.denominator_eq {input : RationalSidecar tau} {matrix : IntegralMatrix} (rows : Rows input matrix) :
+    rows.denominator = fractionalDenominator matrix tau :=
+  rows.laws.denominator_eq
+
+/-- The cache is the original matrix's second row. -/
+theorem Rows.numerator_eq {input : RationalSidecar tau} {matrix : IntegralMatrix} (rows : Rows input matrix) :
+    rows.numerator = fractionalNumerator matrix tau :=
+  rows.laws.numerator_eq
 
 /-- Cache both actual matrix rows and their exact readings once, without performing any division. -/
 @[noinline, nospecialize] def readRows (input : RationalSidecar tau) (matrix : IntegralMatrix) : Rows input matrix :=
   let denominator := fractionalDenominator matrix tau
   let numerator := fractionalNumerator matrix tau
-  ⟨input, rfl, matrix, rfl, denominator, rfl, row input matrix 0, numerator, rfl, row input matrix 1⟩
+  ⟨input, matrix, denominator, row input matrix 0, numerator, row input matrix 1, ⟨rfl, rfl, rfl, rfl⟩⟩
 
 set_option genInjectivity false in
 /-- An actual prepared fractional step with its exact original rows, productive output and retained rational reading. -/
@@ -123,8 +151,8 @@ constructive_injectivity Ready
 theorem Ready.output_spec {input : RationalSidecar tau} {matrix : IntegralMatrix}
     {rows : Rows input matrix} (ready : Ready rows) :
     ready.output = fractionalLinear matrix tau ready.toPreparation := by
-  rcases rows with ⟨source, source_eq, request, request_eq, denominator, denominator_eq,
-    denominatorReading, numerator, numerator_eq, numeratorReading⟩
+  rcases rows with ⟨source, request, denominator, denominatorReading, numerator, numeratorReading,
+    ⟨source_eq, request_eq, denominator_eq, numerator_eq⟩⟩
   cases denominator_eq
   cases numerator_eq
   rcases ready with ⟨sourceRows, sourceRows_eq, nonzero, preparation, preparation_eq,

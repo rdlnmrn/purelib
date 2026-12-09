@@ -204,6 +204,32 @@ theorem polygon_paid (request : Request prepared target areaTarget floor) :
       request.area_paid
 
 set_option genInjectivity false in
+/-- Pair-projection, count, integral, internal-area and accuracy laws for `Evaluation`. -/
+structure EvaluationLaws (request : Request prepared target areaTarget floor)
+    (samples : Samples request.entries sample shared depth readingIndex)
+    (pairs : List (List InverseRootPolynomial.Gaussian × List InverseRootPolynomial.Gaussian))
+    (source : Summary (pairs.map Prod.fst).flatten)
+    (capSummary : Summary (pairs.map Prod.snd).flatten)
+    (integral : InverseRootPolynomial.Gaussian)
+    (surface : Summary (samples.values.map SampledEntry.increment))
+    (internalArea : InverseRootPolynomial.Gaussian) : Prop where
+  /-- The paired paths are exactly those of the cached original occurrence samples. -/
+  pairs_eq : pairs = samples.values.map SampledEntry.pair
+  /-- The actual pair count equals the original request's retained count. -/
+  count_eq : pairs.length = request.count
+  /-- The integral cache equals the sum of the retained samples' actual increments. -/
+  integral_eq : integral = Sum.Basic.gaussianSum (samples.values.map SampledEntry.increment)
+  /-- The actual source integral and cap total satisfy the original total target. -/
+  integral_close : Basic.normSq (integral - capSummary.total) < target
+  /-- The actual complete source and cap areas satisfy the original area target. -/
+  area_close : Basic.normSq (source.area - capSummary.area) < areaTarget
+  /-- The internal-area cache is exactly the sum of the retained original cap component areas. -/
+  internalArea_eq :
+    internalArea = Sum.Basic.gaussianSum (samples.values.map (fun value => value.evaluated.right.area))
+  /-- The source-increment polygon plus the retained internal-area correction approximates the complete cap area. -/
+  surface_area_close : Basic.normSq (surface.area + internalArea - capSummary.area) < areaTarget
+
+set_option genInjectivity false in
 /-- The complete exterior surface/cap comparison on the same original polynomial banks.
 
 Cached local summaries assemble the actual paths, totals and areas, retaining the internal-area correction separately
@@ -212,35 +238,71 @@ structure Evaluation (request : Request prepared target areaTarget floor)
     (sample : Primitives.Sample cap differential index box) (shared : FacePrimitiveBank differential index
       domains)
     (depth readingIndex : Nat) where
-  /-- The actual original occurrence samples sharing the supplied cap and face primitive banks. -/ samples :
-    Samples request.entries sample shared depth readingIndex
-  /-- The retained ordered list of complete original source and cap increment paths. -/ pairs : List (List
-    InverseRootPolynomial.Gaussian × List InverseRootPolynomial.Gaussian)
-  /-- The paired paths are exactly those of the cached original occurrence samples. -/ pairs_eq : pairs =
-    samples.values.map SampledEntry.pair
-  /-- The actual pair count equals the original request's retained count. -/ count_eq : pairs.length = request.count
-  /-- The complete cached source-path summary including all cross-component area terms. -/ source :
-    Summary (pairs.map Prod.fst).flatten
-  /-- The complete cached cap-path summary including all cross-component area terms. -/ cap : Summary
-    (pairs.map Prod.snd).flatten
-  /-- The cached sum of the original actual source increments. -/ integral : InverseRootPolynomial.Gaussian
-  /-- The integral cache equals the sum of the retained samples' actual increments. -/ integral_eq : integral =
-    Sum.Basic.gaussianSum (samples.values.map SampledEntry.increment)
-  /-- The actual source integral and cap total satisfy the original total target. -/ integral_close :
-    Basic.normSq (integral - cap.total) < target
-  /-- The actual complete source and cap areas satisfy the original area target. -/ area_close :
-    Basic.normSq (source.area - cap.area) < areaTarget
-  /-- The cached polygon summary of the original source increments. -/ surface : Summary
-    (samples.values.map SampledEntry.increment)
-  /-- The cached sum of internal areas of the original cap component paths. -/ internalArea :
-    InverseRootPolynomial.Gaussian
-  /-- The internal-area cache is exactly the sum of the retained original cap component areas. -/ internalArea_eq :
-    internalArea = Sum.Basic.gaussianSum (samples.values.map (fun value =>
-    value.evaluated.right.area))
-  /-- The source-increment polygon plus the retained internal-area correction approximates the complete cap area. -/
-    surface_area_close : Basic.normSq (surface.area + internalArea - cap.area) < areaTarget
+  /-- The actual original occurrence samples sharing the supplied cap and face primitive banks. -/
+  samples : Samples request.entries sample shared depth readingIndex
+  /-- The retained ordered list of complete original source and cap increment paths. -/
+  pairs : List (List InverseRootPolynomial.Gaussian × List InverseRootPolynomial.Gaussian)
+  /-- The complete cached source-path summary including all cross-component area terms. -/
+  source : Summary (pairs.map Prod.fst).flatten
+  /-- The complete cached cap-path summary including all cross-component area terms. -/
+  cap : Summary (pairs.map Prod.snd).flatten
+  /-- The cached sum of the original actual source increments. -/
+  integral : InverseRootPolynomial.Gaussian
+  /-- The cached polygon summary of the original source increments. -/
+  surface : Summary (samples.values.map SampledEntry.increment)
+  /-- The cached sum of internal areas of the original cap component paths. -/
+  internalArea : InverseRootPolynomial.Gaussian
+  /-- Pair-projection, count, integral, internal-area and accuracy laws for this evaluation. -/
+  laws : EvaluationLaws request samples pairs source cap integral surface internalArea
 
 constructive_injectivity Evaluation
+
+namespace Evaluation
+
+/-- The paired paths are exactly those of the cached original occurrence samples. -/
+theorem pairs_eq {request : Request prepared target areaTarget floor}
+    (evaluated : Evaluation request sample shared depth readingIndex) :
+    evaluated.pairs = evaluated.samples.values.map SampledEntry.pair :=
+  evaluated.laws.pairs_eq
+
+/-- The actual pair count equals the original request's retained count. -/
+theorem count_eq {request : Request prepared target areaTarget floor}
+    (evaluated : Evaluation request sample shared depth readingIndex) :
+    evaluated.pairs.length = request.count :=
+  evaluated.laws.count_eq
+
+/-- The integral cache equals the sum of the retained samples' actual increments. -/
+theorem integral_eq {request : Request prepared target areaTarget floor}
+    (evaluated : Evaluation request sample shared depth readingIndex) :
+    evaluated.integral = Sum.Basic.gaussianSum (evaluated.samples.values.map SampledEntry.increment) :=
+  evaluated.laws.integral_eq
+
+/-- The actual source integral and cap total satisfy the original total target. -/
+theorem integral_close {request : Request prepared target areaTarget floor}
+    (evaluated : Evaluation request sample shared depth readingIndex) :
+    Basic.normSq (evaluated.integral - evaluated.cap.total) < target :=
+  evaluated.laws.integral_close
+
+/-- The actual complete source and cap areas satisfy the original area target. -/
+theorem area_close {request : Request prepared target areaTarget floor}
+    (evaluated : Evaluation request sample shared depth readingIndex) :
+    Basic.normSq (evaluated.source.area - evaluated.cap.area) < areaTarget :=
+  evaluated.laws.area_close
+
+/-- The internal-area cache is exactly the sum of the retained original cap component areas. -/
+theorem internalArea_eq {request : Request prepared target areaTarget floor}
+    (evaluated : Evaluation request sample shared depth readingIndex) :
+    evaluated.internalArea =
+      Sum.Basic.gaussianSum (evaluated.samples.values.map (fun value => value.evaluated.right.area)) :=
+  evaluated.laws.internalArea_eq
+
+/-- The source-increment polygon plus the retained internal-area correction approximates the complete cap area. -/
+theorem surface_area_close {request : Request prepared target areaTarget floor}
+    (evaluated : Evaluation request sample shared depth readingIndex) :
+    Basic.normSq (evaluated.surface.area + evaluated.internalArea - evaluated.cap.area) < areaTarget :=
+  evaluated.laws.surface_area_close
+
+end Evaluation
 
 /-- Every local request uses these exact shared polynomial banks. The complete path areas are assembled from the already
 cached local summaries. -/
@@ -332,8 +394,8 @@ cached local summaries. -/
       ring1
     rw [equal]
     exact estimate.trans_lt request.polygon_paid
-  exact ⟨samples, pairs, rfl, pairCount, source, cap, integral, rfl, integralClose, areaClose,
-    surface, internalArea, rfl, surfaceClose⟩
+  exact ⟨samples, pairs, source, cap, integral, surface, internalArea,
+    ⟨rfl, pairCount, rfl, integralClose, areaClose, rfl, surfaceClose⟩⟩
 
 /-- Ordinary acquisition delegates to the retained-samples constructor. -/
 @[expose] def evaluate (request : Request prepared target areaTarget floor)

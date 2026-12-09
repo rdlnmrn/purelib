@@ -122,15 +122,8 @@ constructive_injectivity RatSeparatedFamily
 /-! ### Disjoint rational Fibonacci covers and strict three-cycle covers -/
 
 set_option genInjectivity false in
-/-- Two strictly disjoint closed rational intervals `regA`, `regB` inside `hull` forming
-a rational Fibonacci transition graph `A → B`, `B → A`, `B → B`. -/
-structure RatFibonacciCover (P : CoordinatePolynomial) where
-  /-- Region `A` (`false`). -/
-  regA : Interval.Bounds
-  /-- Region `B` (`true`). -/
-  regB : Interval.Bounds
-  /-- Ambient bounding interval containing both `regA` and `regB`. -/
-  hull : Interval.Bounds
+/-- Non-degeneracy and ambient-hull refinement laws for disjoint regions `regA` and `regB`. -/
+structure RatRegionGeometry (regA regB hull : Interval.Bounds) : Prop where
   /-- `regA` has strictly positive width. -/
   widthA_pos : 0 < regA.width
   /-- `regB` has strictly positive width. -/
@@ -139,12 +132,10 @@ structure RatFibonacciCover (P : CoordinatePolynomial) where
   refA : regA.Refines hull
   /-- `regB` refines `hull`. -/
   refB : regB.Refines hull
-  /-- Explicit positive separation gap between `regA` and `regB`. -/
-  gap : Rational
-  /-- Strict positivity of `gap`. -/
-  gapPos : 0 < gap
-  /-- Any point of `regA` and any point of `regB` are at least `gap` apart. -/
-  disjoint : ∀ {x y : Rational}, regA.Contains x → regB.Contains y → gap ≤ absDiff x y
+
+set_option genInjectivity false in
+/-- Oriented rational covering edges for the Fibonacci graph `A → B`, `B → A`, `B → B`. -/
+structure RatFibonacciEdges (P : CoordinatePolynomial) (regA regB : Interval.Bounds) where
   /-- Covering orientation for `A → B`. -/
   oAB : Orientation
   /-- Covering orientation for `B → A`. -/
@@ -157,6 +148,29 @@ structure RatFibonacciCover (P : CoordinatePolynomial) where
   coverBA : RatCover P oBA regB regA
   /-- `regB` covers `regB`. -/
   coverBB : RatCover P oBB regB regB
+
+constructive_injectivity RatFibonacciEdges
+
+set_option genInjectivity false in
+/-- Two strictly disjoint closed rational intervals `regA`, `regB` inside `hull` forming
+a rational Fibonacci transition graph `A → B`, `B → A`, `B → B`. -/
+structure RatFibonacciCover (P : CoordinatePolynomial) where
+  /-- Region `A` (`false`). -/
+  regA : Interval.Bounds
+  /-- Region `B` (`true`). -/
+  regB : Interval.Bounds
+  /-- Ambient bounding interval containing both `regA` and `regB`. -/
+  hull : Interval.Bounds
+  /-- Positivity of widths and containment of `regA` and `regB` inside `hull`. -/
+  geometry : RatRegionGeometry regA regB hull
+  /-- Explicit positive separation gap between `regA` and `regB`. -/
+  gap : Rational
+  /-- Strict positivity of `gap`. -/
+  gapPos : 0 < gap
+  /-- Any point of `regA` and any point of `regB` are at least `gap` apart. -/
+  disjoint : ∀ {x y : Rational}, regA.Contains x → regB.Contains y → gap ≤ absDiff x y
+  /-- Oriented Fibonacci covering edges `A → B`, `B → A`, and `B → B`. -/
+  edges : RatFibonacciEdges P regA regB
 
 constructive_injectivity RatFibonacciCover
 
@@ -172,22 +186,24 @@ constructive_injectivity RatFibonacciCover
   { regA := regA
     regB := regB
     hull := ⟨regA.lower, regB.upper, hHullValid⟩
-    widthA_pos := hwA
-    widthB_pos := hwB
-    refA := ⟨le_rfl, hAB.le.trans regB.valid⟩
-    refB := ⟨regA.valid.trans hAB.le, le_rfl⟩
+    geometry :=
+      { widthA_pos := hwA
+        widthB_pos := hwB
+        refA := ⟨le_rfl, hAB.le.trans regB.valid⟩
+        refB := ⟨regA.valid.trans hAB.le, le_rfl⟩ }
     gap := regB.lower - regA.upper
     gapPos := Arithmetic.sub_pos_direct hAB
     disjoint := fun hx hy =>
       gap_le_absDiff_of_left_right (by
         have h : regA.upper + (regB.lower - regA.upper) = regB.lower := by ring1
         rw [h]) hx hy
-    oAB := oAB
-    oBA := oBA
-    oBB := oBB
-    coverAB := cAB
-    coverBA := cBA
-    coverBB := cBB }
+    edges :=
+      { oAB := oAB
+        oBA := oBA
+        oBB := oBB
+        coverAB := cAB
+        coverBA := cBA
+        coverBB := cBB } }
 
 /-- Build a `RatFibonacciCover P` when `regB` lies strictly to the left of `regA`. -/
 @[expose] def RatFibonacciCover.ofRightLeft {P : CoordinatePolynomial}
@@ -201,10 +217,11 @@ constructive_injectivity RatFibonacciCover
   { regA := regA
     regB := regB
     hull := ⟨regB.lower, regA.upper, hHullValid⟩
-    widthA_pos := hwA
-    widthB_pos := hwB
-    refA := ⟨regB.valid.trans hBA.le, le_rfl⟩
-    refB := ⟨le_rfl, hBA.le.trans regA.valid⟩
+    geometry :=
+      { widthA_pos := hwA
+        widthB_pos := hwB
+        refA := ⟨regB.valid.trans hBA.le, le_rfl⟩
+        refB := ⟨le_rfl, hBA.le.trans regA.valid⟩ }
     gap := regA.lower - regB.upper
     gapPos := Arithmetic.sub_pos_direct hBA
     disjoint := fun hx hy => by
@@ -212,12 +229,13 @@ constructive_injectivity RatFibonacciCover
       exact gap_le_absDiff_of_left_right (by
         have h : regB.upper + (regA.lower - regB.upper) = regA.lower := by ring1
         rw [h]) hy hx
-    oAB := oAB
-    oBA := oBA
-    oBB := oBB
-    coverAB := cAB
-    coverBA := cBA
-    coverBB := cBB }
+    edges :=
+      { oAB := oAB
+        oBA := oBA
+        oBB := oBB
+        coverAB := cAB
+        coverBA := cBA
+        coverBB := cBB } }
 
 set_option genInjectivity false in
 /-- Strict rational three-cycle covering: `a < b < c` in `ℚ` with
@@ -399,18 +417,18 @@ private def chainOfWord {P : CoordinatePolynomial} (fc : RatFibonacciCover P) :
     (w : List Bool) → (hne : w ≠ []) → noAdjA w = true →
     Σ o : Orientation, CoverChain P w.length (fc.regionOf (w.head hne)) fc.regB o
   | [], hne, _ => (hne rfl).elim
-  | [false], _, _ => ⟨fc.oAB, .single fc.widthA_pos fc.coverAB⟩
-  | [true], _, _ => ⟨fc.oBB, .single fc.widthB_pos fc.coverBB⟩
+  | [false], _, _ => ⟨fc.edges.oAB, .single fc.geometry.widthA_pos fc.edges.coverAB⟩
+  | [true], _, _ => ⟨fc.edges.oBB, .single fc.geometry.widthB_pos fc.edges.coverBB⟩
   | false :: false :: _, _, hAdj => by nomatch hAdj
   | false :: true :: rest, _, hAdj =>
       let ⟨oTail, chTail⟩ := chainOfWord fc (true :: rest) (by intro h; nomatch h) hAdj
-      ⟨fc.oAB.mul oTail, .cons fc.widthA_pos fc.coverAB chTail⟩
+      ⟨fc.edges.oAB.mul oTail, .cons fc.geometry.widthA_pos fc.edges.coverAB chTail⟩
   | true :: false :: rest, _, hAdj =>
       let ⟨oTail, chTail⟩ := chainOfWord fc (false :: rest) (by intro h; nomatch h) hAdj
-      ⟨fc.oBA.mul oTail, .cons fc.widthB_pos fc.coverBA chTail⟩
+      ⟨fc.edges.oBA.mul oTail, .cons fc.geometry.widthB_pos fc.edges.coverBA chTail⟩
   | true :: true :: rest, _, hAdj =>
       let ⟨oTail, chTail⟩ := chainOfWord fc (true :: rest) (by intro h; nomatch h) hAdj
-      ⟨fc.oBB.mul oTail, .cons fc.widthB_pos fc.coverBB chTail⟩
+      ⟨fc.edges.oBB.mul oTail, .cons fc.geometry.widthB_pos fc.edges.coverBB chTail⟩
 
 /-- The `t`-th region of `chainOfWord fc w` equals `fc.regionOf (w[t])` for all `t < w.length`. -/
 private theorem chainOfWord_region {P : CoordinatePolynomial} (fc : RatFibonacciCover P) :
@@ -439,8 +457,8 @@ def pointOfWord {P : CoordinatePolynomial} (fc : RatFibonacciCover P)
     { q : Rational // fc.hull.Contains q ∧
         ∀ (t : Nat) (ht : t < w.length), (fc.regionOf (w[t]'ht)).Contains ((iterPoly P t).eval q) } :=
   let ch := chainOfWord fc w hne hAdj
-  let K := middleHalf fc.regB fc.widthB_pos
-  let pb := pullbackWalk ch.2 K (middleHalf_interior fc.regB fc.widthB_pos)
+  let K := middleHalf fc.regB fc.geometry.widthB_pos
+  let pb := pullbackWalk ch.2 K (middleHalf_interior fc.regB fc.geometry.widthB_pos)
   let q := intervalMidpoint pb.sub
   have hqSub : pb.sub.Contains q := intervalMidpoint_contains pb.sub
   have hqStart : (fc.regionOf (w.head hne)).Contains q :=
@@ -449,10 +467,10 @@ def pointOfWord {P : CoordinatePolynomial} (fc : RatFibonacciCover P)
     cases h : w.head hne with
     | false =>
         rw [h] at hqStart
-        exact ⟨fc.refA.1.trans hqStart.1, hqStart.2.trans fc.refA.2⟩
+        exact ⟨fc.geometry.refA.1.trans hqStart.1, hqStart.2.trans fc.geometry.refA.2⟩
     | true =>
         rw [h] at hqStart
-        exact ⟨fc.refB.1.trans hqStart.1, hqStart.2.trans fc.refB.2⟩
+        exact ⟨fc.geometry.refB.1.trans hqStart.1, hqStart.2.trans fc.geometry.refB.2⟩
   ⟨q, hqHull, fun t ht => by
     have hm := pb.mapsInto q hqSub t ht.le
     rw [chainOfWord_region fc w hne hAdj t ht] at hm
@@ -515,7 +533,7 @@ def fibonacciSeparatedFamily {P : CoordinatePolynomial}
   | 0 =>
       let q := intervalMidpoint fc.regB
       have hqB : fc.regB.Contains q := intervalMidpoint_contains fc.regB
-      have hqH : fc.hull.Contains q := ⟨fc.refB.1.trans hqB.1, hqB.2.trans fc.refB.2⟩
+      have hqH : fc.hull.Contains q := ⟨fc.geometry.refB.1.trans hqB.1, hqB.2.trans fc.geometry.refB.2⟩
       { deltaPos := fc.gapPos
         points := [q]
         inHull := fun i hi => by
@@ -722,20 +740,20 @@ private def chainOfHorseshoeWord {P : CoordinatePolynomial} (hc : RatHorseshoeCo
     (w : List Bool) → (hne : w ≠ []) →
     Σ o : Orientation, CoverChain P w.length (hc.toFib.regionOf (w.head hne)) hc.toFib.regB o
   | [], hne => (hne rfl).elim
-  | [false], _ => ⟨hc.toFib.oAB, .single hc.toFib.widthA_pos hc.toFib.coverAB⟩
-  | [true], _ => ⟨hc.toFib.oBB, .single hc.toFib.widthB_pos hc.toFib.coverBB⟩
+  | [false], _ => ⟨hc.toFib.edges.oAB, .single hc.toFib.geometry.widthA_pos hc.toFib.edges.coverAB⟩
+  | [true], _ => ⟨hc.toFib.edges.oBB, .single hc.toFib.geometry.widthB_pos hc.toFib.edges.coverBB⟩
   | false :: false :: rest, _ =>
       let ⟨oTail, chTail⟩ := chainOfHorseshoeWord hc (false :: rest) (by intro h; nomatch h)
-      ⟨hc.oAA.mul oTail, .cons hc.toFib.widthA_pos hc.coverAA chTail⟩
+      ⟨hc.oAA.mul oTail, .cons hc.toFib.geometry.widthA_pos hc.coverAA chTail⟩
   | false :: true :: rest, _ =>
       let ⟨oTail, chTail⟩ := chainOfHorseshoeWord hc (true :: rest) (by intro h; nomatch h)
-      ⟨hc.toFib.oAB.mul oTail, .cons hc.toFib.widthA_pos hc.toFib.coverAB chTail⟩
+      ⟨hc.toFib.edges.oAB.mul oTail, .cons hc.toFib.geometry.widthA_pos hc.toFib.edges.coverAB chTail⟩
   | true :: false :: rest, _ =>
       let ⟨oTail, chTail⟩ := chainOfHorseshoeWord hc (false :: rest) (by intro h; nomatch h)
-      ⟨hc.toFib.oBA.mul oTail, .cons hc.toFib.widthB_pos hc.toFib.coverBA chTail⟩
+      ⟨hc.toFib.edges.oBA.mul oTail, .cons hc.toFib.geometry.widthB_pos hc.toFib.edges.coverBA chTail⟩
   | true :: true :: rest, _ =>
       let ⟨oTail, chTail⟩ := chainOfHorseshoeWord hc (true :: rest) (by intro h; nomatch h)
-      ⟨hc.toFib.oBB.mul oTail, .cons hc.toFib.widthB_pos hc.toFib.coverBB chTail⟩
+      ⟨hc.toFib.edges.oBB.mul oTail, .cons hc.toFib.geometry.widthB_pos hc.toFib.edges.coverBB chTail⟩
 
 private theorem chainOfHorseshoeWord_region {P : CoordinatePolynomial} (hc : RatHorseshoeCover P) :
     ∀ (w : List Bool) (hne : w ≠ []) (t : Nat) (ht : t < w.length),
@@ -765,8 +783,8 @@ def pointOfHorseshoeWord {P : CoordinatePolynomial} (hc : RatHorseshoeCover P)
     { q : Rational // hc.toFib.hull.Contains q ∧
         ∀ (t : Nat) (ht : t < w.length), (hc.toFib.regionOf (w[t]'ht)).Contains ((iterPoly P t).eval q) } :=
   let ch := chainOfHorseshoeWord hc w hne
-  let K := middleHalf hc.toFib.regB hc.toFib.widthB_pos
-  let pb := pullbackWalk ch.2 K (middleHalf_interior hc.toFib.regB hc.toFib.widthB_pos)
+  let K := middleHalf hc.toFib.regB hc.toFib.geometry.widthB_pos
+  let pb := pullbackWalk ch.2 K (middleHalf_interior hc.toFib.regB hc.toFib.geometry.widthB_pos)
   let q := intervalMidpoint pb.sub
   have hqSub : pb.sub.Contains q := intervalMidpoint_contains pb.sub
   have hqStart : (hc.toFib.regionOf (w.head hne)).Contains q :=
@@ -775,10 +793,10 @@ def pointOfHorseshoeWord {P : CoordinatePolynomial} (hc : RatHorseshoeCover P)
     cases h : w.head hne with
     | false =>
         rw [h] at hqStart
-        exact ⟨hc.toFib.refA.1.trans hqStart.1, hqStart.2.trans hc.toFib.refA.2⟩
+        exact ⟨hc.toFib.geometry.refA.1.trans hqStart.1, hqStart.2.trans hc.toFib.geometry.refA.2⟩
     | true =>
         rw [h] at hqStart
-        exact ⟨hc.toFib.refB.1.trans hqStart.1, hqStart.2.trans hc.toFib.refB.2⟩
+        exact ⟨hc.toFib.geometry.refB.1.trans hqStart.1, hqStart.2.trans hc.toFib.geometry.refB.2⟩
   ⟨q, hqHull, fun t ht => by
     have hm := pb.mapsInto q hqSub t ht.le
     rw [chainOfHorseshoeWord_region hc w hne t ht] at hm

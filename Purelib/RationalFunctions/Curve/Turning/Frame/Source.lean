@@ -53,13 +53,13 @@ def isometry_output_equivalent_ofObservations
     (sourcePositive : 0 < sourceChange.factor) (targetPositive : 0 < targetChange.factor)
     {sourceMatrix targetMatrix : Matrix2 (RationalFunction 2)}
     (sourceImage : MatrixImage first sourceMatrix) (targetImage : MatrixImage last targetMatrix)
-    (sourceResult : Prepared sourceImage.2.1.curve start stop)
-    (targetResult : Prepared targetImage.2.1.curve start stop)
+    (sourceResult : Prepared sourceImage.horizontal.curve start stop)
+    (targetResult : Prepared targetImage.horizontal.curve start stop)
     (sourcePartials targetPartials : RationalMap.FirstDerivatives)
     (sourceEquations : RationalMap.FirstDerivatives.Equations
-      (RationalMap.matrixAction sourceMatrix sourceImage.1.val) sourcePartials)
+      (RationalMap.matrixAction sourceMatrix sourceImage.coordinates.val) sourcePartials)
     (targetEquations : RationalMap.FirstDerivatives.Equations
-      (RationalMap.matrixAction targetMatrix targetImage.1.val) targetPartials)
+      (RationalMap.matrixAction targetMatrix targetImage.coordinates.val) targetPartials)
     (geometry : ∀ time, 0 ≤ time → time ≤ 1 →
       let original := start + (stop - start) * time
       sourceCurve.denominatorAt original ≠ 0 ∧ targetCurve.denominatorAt original ≠ 0 ∧
@@ -96,13 +96,13 @@ theorem isometry_output_equivalent_ofObservations_original
     (sourcePositive : 0 < sourceChange.factor) (targetPositive : 0 < targetChange.factor)
     {sourceMatrix targetMatrix : Matrix2 (RationalFunction 2)}
     (sourceImage : MatrixImage first sourceMatrix) (targetImage : MatrixImage last targetMatrix)
-    (sourceResult : Prepared sourceImage.2.1.curve start stop)
-    (targetResult : Prepared targetImage.2.1.curve start stop)
+    (sourceResult : Prepared sourceImage.horizontal.curve start stop)
+    (targetResult : Prepared targetImage.horizontal.curve start stop)
     (sourcePartials targetPartials : RationalMap.FirstDerivatives)
     (sourceEquations : RationalMap.FirstDerivatives.Equations
-      (RationalMap.matrixAction sourceMatrix sourceImage.1.val) sourcePartials)
+      (RationalMap.matrixAction sourceMatrix sourceImage.coordinates.val) sourcePartials)
     (targetEquations : RationalMap.FirstDerivatives.Equations
-      (RationalMap.matrixAction targetMatrix targetImage.1.val) targetPartials)
+      (RationalMap.matrixAction targetMatrix targetImage.coordinates.val) targetPartials)
     (geometry : ∀ time, 0 ≤ time → time ≤ 1 →
       let original := start + (stop - start) * time
       sourceCurve.denominatorAt original ≠ 0 ∧ targetCurve.denominatorAt original ≠ 0 ∧

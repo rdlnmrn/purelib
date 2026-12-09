@@ -29,7 +29,7 @@ open Purelib.LinearAlgebra.Matrix.Basic (IntegralMatrix)
 @[expose] def SelectedZero {tau : CoherentNamed} {input : Provenance.Algebraic.Sidecar tau}
     {matrix : IntegralMatrix} {remaining : List IntegralMatrix}
     {request : PendingHead input matrix remaining} (observed : HeadDecision request) : Type 1 :=
-  { obstruction : Integral.Algebraic.Obstruction observed.1.val.rows // observed.2.val = .error obstruction }
+  { obstruction : Integral.Algebraic.Obstruction observed.retained.rows // observed.result = .error obstruction }
 
 /-- Read the actual resumed request from a retained progressed preflight. -/
 @[expose] def progressedRequest {tau : CoherentNamed} {input : Provenance.Algebraic.Sidecar tau}
@@ -37,13 +37,13 @@ open Purelib.LinearAlgebra.Matrix.Basic (IntegralMatrix)
     {observed : PendingObservation request} (progressed : Progressed observed) :
     PendingHead input matrix remaining := by
   match selected : progressed.val with
-  | .inl _ =>
+  | .ready .. =>
       have impossible : False := by
         have retained := progressed.property
         rw [selected] at retained
         exact retained
       exact False.elim impossible
-  | .inr ⟨_, _, resumed⟩ => exact resumed.val
+  | .progressed _ _ resumed _ _ => exact resumed
 
 /-- The work state containing this exact progressed preflight. -/
 @[expose] def headWork {tau : CoherentNamed} {input : Provenance.Algebraic.Sidecar tau}
@@ -71,7 +71,6 @@ open Purelib.LinearAlgebra.Matrix.Basic (IntegralMatrix)
     (childSource_eq : childSource = actionEvidence action) (child : Work childSource remaining) :
     Work input (matrix :: remaining) :=
   .tailPrepared source source_eq rows action action_eq childSource childSource_eq child
-
 
 section
 

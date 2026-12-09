@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Arc.Variation
-public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Arc.Enclosure
+import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Arc.Enclosure
 -- The split uses the actual original negative-clock extension, without moving any tag.
 import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Arc.Reading
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Crossing.Reading

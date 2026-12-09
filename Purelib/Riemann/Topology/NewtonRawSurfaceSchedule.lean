@@ -94,7 +94,7 @@ open Purelib.Curves.Hyperelliptic
 /-- Initial whole-surface request using the shared source cuts.
 
 Keeps the exact sheet preflight bank and raw-energy allowance at mesh depth zero. -/
-@[expose] def InitialWhole {preparations : Meshes.PuncturedGrid.Exterior.BasisArcRequest.BasisArcPreparations regular
+@[expose] def InitialWhole {preparations : BasisArcPreparations regular
   gridData.domains}
     (shared : SharedExteriorCuts gridData.partitions preparations) (fixed : SurfacePreflights gridData) :=
   Meshes.PuncturedGrid.TwoSheetBilinearRequest.TwoSheetRequest
@@ -105,7 +105,7 @@ Keeps the exact sheet preflight bank and raw-energy allowance at mesh depth zero
 /-- Initial synchronized piece request using the shared surface cuts.
 
 Keeps the same original partitions, sheet preflights and raw-energy allowance at depth zero. -/
-@[expose] def InitialPieces {preparations : Meshes.PuncturedGrid.Exterior.BasisArcRequest.BasisArcPreparations regular
+@[expose] def InitialPieces {preparations : BasisArcPreparations regular
   gridData.domains}
     (shared : SharedExteriorCuts gridData.partitions preparations) (fixed : SurfacePreflights gridData) :=
   SynchronizedSurfaceRequests
@@ -117,36 +117,98 @@ end
 
 open Purelib.Curves.Hyperelliptic in
 set_option genInjectivity false in
+/-- The initial whole-surface and synchronized piece requests built on shared exterior cuts and sheet preflights. -/
+structure SurfaceScheduleInitial
+    {preparations : BasisArcPreparations regular gridData.domains}
+    (shared : SharedExteriorCuts gridData.partitions preparations) (fixed : SurfacePreflights gridData) where
+  /-- Whole-surface request over the retained shared source cuts. -/
+  whole : InitialWhole gridData regular shared fixed
+  /-- Piece request over the retained shared surface cuts. -/
+  pieces : InitialPieces gridData regular shared fixed
+
+open Purelib.Curves.Hyperelliptic in
+set_option genInjectivity false in
+/-- Canonical preparation identity and common-index dominance laws for a raw surface schedule. -/
+structure SurfaceScheduleLaws
+    (preparations : BasisArcPreparations regular gridData.domains)
+    (scheduleIndex energyIndex index : Nat) : Prop where
+  /-- The retained preparation bank equals its canonical construction. -/
+  preparations_eq : preparations =
+    BasisArcPreparations.build regular gridData.domains
+  /-- The common index equals the maximum of the two retained indices. -/
+  index_eq : index = max scheduleIndex energyIndex
+  /-- The physical schedule index lies below the common index. -/
+  schedule_le : scheduleIndex ≤ index
+  /-- The global energy request index lies below the common index. -/
+  energy_le : energyIndex ≤ index
+
+open Purelib.Curves.Hyperelliptic in
+set_option genInjectivity false in
 /-- Shared surface and energy requests for a raw-energy grid.
 
 Retains canonical exterior preparations, shared cuts and preflights, actual whole and piece requests, their physical
 schedule and global energy request with a common index. -/
 structure SurfaceSchedule (minimum floor : Nat) where
-  /-- Actual canonical exterior basis preparations. -/ preparations :
-    Meshes.PuncturedGrid.Exterior.BasisArcRequest.BasisArcPreparations regular gridData.domains
-  /-- The retained preparation bank equals its canonical construction. -/ preparations_eq : preparations =
-    Meshes.PuncturedGrid.Exterior.BasisArcRequest.BasisArcPreparations.build regular gridData.domains
-  /-- Shared source and surface cuts for the retained partitions and preparations. -/ shared : SharedExteriorCuts
-    gridData.partitions preparations
-  /-- Actual sheet preflight bank. -/ fixed : SurfacePreflights gridData
-  /-- Whole-surface request over the retained shared source cuts. -/ whole : InitialWhole gridData regular shared fixed
-  /-- Piece request over the retained shared surface cuts. -/ pieces : InitialPieces gridData regular shared fixed
-  /-- Physical surface schedule keeping the actual whole and piece requests. -/ schedule : PhysicalSurfaceSchedule
-    preparations whole pieces
+  /-- Actual canonical exterior basis preparations. -/
+  preparations : BasisArcPreparations regular gridData.domains
+  /-- Shared source and surface cuts for the retained partitions and preparations. -/
+  shared : SharedExteriorCuts gridData.partitions preparations
+  /-- Actual sheet preflight bank. -/
+  fixed : SurfacePreflights gridData
+  /-- Initial whole-surface and synchronized piece requests built from the retained cuts and preflights. -/
+  initial : SurfaceScheduleInitial gridData regular shared fixed
+  /-- Physical surface schedule keeping the actual whole and piece requests. -/
+  schedule : PhysicalSurfaceSchedule preparations initial.whole initial.pieces
     (Meshes.Newton.Surface.LocalEnergy.ConjugateRequest.energyAllowanceTarget genus (rawEnergyAllowance observations))
-      minimum floor
-  /-- Global energy request with the original raw allowance for all three deductions. -/ energy : GlobalEnergyRequest
-    schedule.surface (rawEnergyAllowance observations)
+    minimum floor
+  /-- Global energy request with the original raw allowance for all three deductions. -/
+  energy : GlobalEnergyRequest schedule.surface (rawEnergyAllowance observations)
     (rawEnergyAllowance observations) (rawEnergyAllowance observations)
-  /-- Common numerical index for physical and energy requests. -/ index : Nat
-  /-- The common index equals the maximum of the two retained indices. -/ index_eq : index = max schedule.index
-    energy.index
-  /-- The physical schedule index lies below the common index. -/ schedule_le : schedule.index ≤ index
-  /-- The global energy request index lies below the common index. -/ energy_le : energy.index ≤ index
+  /-- Common numerical index for physical and energy requests. -/
+  index : Nat
+  /-- The canonical preparation identity and common-index dominance laws. -/
+  laws : SurfaceScheduleLaws gridData regular preparations schedule.index energy.index index
 
 constructive_injectivity SurfaceSchedule
 
 namespace SurfaceSchedule
+
+section
+variable {gridData regular}
+
+open Purelib.Curves.Hyperelliptic in
+/-- The retained preparation bank equals its canonical construction. -/
+theorem preparations_eq {minimum floor : Nat} (surface : SurfaceSchedule gridData regular minimum floor) :
+    surface.preparations =
+      BasisArcPreparations.build regular gridData.domains :=
+  surface.laws.preparations_eq
+
+/-- Whole-surface request over the retained shared source cuts. -/
+abbrev whole {minimum floor : Nat} (surface : SurfaceSchedule gridData regular minimum floor) :
+    InitialWhole gridData regular surface.shared surface.fixed :=
+  surface.initial.whole
+
+/-- Piece request over the retained shared surface cuts. -/
+abbrev pieces {minimum floor : Nat} (surface : SurfaceSchedule gridData regular minimum floor) :
+    InitialPieces gridData regular surface.shared surface.fixed :=
+  surface.initial.pieces
+
+/-- The common index equals the maximum of the two retained indices. -/
+theorem index_eq {minimum floor : Nat} (surface : SurfaceSchedule gridData regular minimum floor) :
+    surface.index = max surface.schedule.index surface.energy.index :=
+  surface.laws.index_eq
+
+/-- The physical schedule index lies below the common index. -/
+theorem schedule_le {minimum floor : Nat} (surface : SurfaceSchedule gridData regular minimum floor) :
+    surface.schedule.index ≤ surface.index :=
+  surface.laws.schedule_le
+
+/-- The global energy request index lies below the common index. -/
+theorem energy_le {minimum floor : Nat} (surface : SurfaceSchedule gridData regular minimum floor) :
+    surface.energy.index ≤ surface.index :=
+  surface.laws.energy_le
+
+end
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data in
@@ -155,7 +217,7 @@ open Purelib.Data in
 Constructs the common geometry once, reuses it for whole and piece requests, and retains their physical and energy
 schedule indices under the exact maximum. -/
 @[expose] def build (minimum floor : Nat) : SurfaceSchedule gridData regular minimum floor :=
-  let preparations := Meshes.PuncturedGrid.Exterior.BasisArcRequest.BasisArcPreparations.build regular gridData.domains
+  let preparations := BasisArcPreparations.build regular gridData.domains
   let shared := SharedExteriorCuts.build gridData.partitions preparations
     (Meshes.PuncturedGrid.RegularDomainMeshes.RegularMeshes.CommonCuts.build gridData.domains)
       (Meshes.Newton.Surface.MeshCompatibility.SurfaceCuts.build gridData.partitions gridData.domains)
@@ -176,8 +238,8 @@ schedule indices under the exact maximum. -/
   let energy := GlobalEnergyRequest.build schedule.surface (rawEnergyAllowance observations)
     (rawEnergyAllowance observations) (rawEnergyAllowance observations) (rawEnergyAllowance_positive observations)
     (rawEnergyAllowance_positive observations) (rawEnergyAllowance_positive observations)
-  ⟨preparations, rfl, shared, fixed, whole, pieces, schedule, energy,
-    max schedule.index energy.index, rfl, Data.Nat.Order.le_max_left _ _, Data.Nat.Order.le_max_right _ _⟩
+  ⟨preparations, shared, fixed, ⟨whole, pieces⟩, schedule, energy,
+    max schedule.index energy.index, ⟨rfl, rfl, Data.Nat.Order.le_max_left _ _, Data.Nat.Order.le_max_right _ _⟩⟩
 
 end SurfaceSchedule
 end Purelib.Riemann.Topology.NewtonRawSurfaceSchedule

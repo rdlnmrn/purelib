@@ -7,7 +7,6 @@ import Purelib.Data.Rat.Interval.Basic
 import Purelib.Geometry.Projective.Line.Basic
 import Purelib.Measure.Distribution.Basic
 
-import Purelib.CCL.Measure.Basic
 import Purelib.Data.Function.Rat.Algebra
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Geometry.Projective.Chordal.Probe.Variance

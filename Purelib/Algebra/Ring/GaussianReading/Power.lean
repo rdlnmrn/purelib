@@ -52,6 +52,22 @@ namespace Power
   (multiplier * state.1 * rootWeight, 2 * (state.1 * rootWeight + radius * state.2))
 
 set_option genInjectivity false in
+/-- Nonnegativity and scan-definition laws for `Parameters`. -/
+structure ParametersLaws (weight : Weight K) (root : K) (gain : Rational) (count : Nat)
+    (rootWeight unitWeight radius : Rational) (table : Vec (Rational × Rational) (count + 1)) : Prop where
+  /-- The fixed original gain is nonnegative. -/
+  gainNonnegative : 0 ≤ gain
+  /-- The retained root weight belongs to the same original scalar. -/
+  rootWeight_eq : rootWeight = weight.value root
+  /-- The retained unit weight belongs to the original coefficient ring. -/
+  unitWeight_eq : unitWeight = weight.value 1
+  /-- The radius consumes the same source-fixed gain and retained root weight. -/
+  radius_eq : radius = gain * rootWeight
+  /-- The table is the original structural scan of the same source-fixed rational step. -/
+  table_eq : table = scan (step rootWeight weight.multiplier radius) (unitWeight, 0)
+    (vectorOfFn (fun _ : Fin count => Unit.unit))
+
+set_option genInjectivity false in
 /-- Source-fixed rational coefficients for all original powers through one finite horizon.
 
 The original scalar weight, root, gain and horizon remain indices. A single
@@ -59,29 +75,47 @@ retained original scan starts at the original unit weight and zero error;
 every state stores its weight bound and linear multiplication-error factor.
 -/
 structure Parameters (weight : Weight K) (root : K) (gain : Rational) (count : Nat) where
-  /-- The fixed original gain is nonnegative. -/
-  gainNonnegative : 0 ≤ gain
   /-- The once-computed original source-root weight. -/
   rootWeight : Rational
-  /-- The retained root weight belongs to the same original scalar. -/
-  rootWeight_eq : rootWeight = weight.value root
   /-- The once-computed original unit weight. -/
   unitWeight : Rational
-  /-- The retained unit weight belongs to the original coefficient ring. -/
-  unitWeight_eq : unitWeight = weight.value 1
   /-- The fixed squared radius for every future root reading. -/
   radius : Rational
-  /-- The radius consumes the same source-fixed gain and retained root weight. -/
-  radius_eq : radius = gain * rootWeight
   /-- The one materialized rational bound/error table, including the original initial state. -/
   table : Vec (Rational × Rational) (count + 1)
-  /-- The table is the original structural scan of the same source-fixed rational step. -/
-  table_eq : table = scan (step rootWeight weight.multiplier radius) (unitWeight, 0)
-    (vectorOfFn (fun _ : Fin count => Unit.unit))
+  /-- Nonnegativity and scan-definition laws. -/
+  laws : ParametersLaws weight root gain count rootWeight unitWeight radius table
 
 constructive_injectivity Parameters
 
 namespace Parameters
+
+/-- The fixed original gain is nonnegative. -/
+theorem gainNonnegative {weight : Weight K} {root : K} {gain : Rational} {count : Nat}
+    (parameters : Parameters weight root gain count) : 0 ≤ gain :=
+  parameters.laws.gainNonnegative
+
+/-- The retained root weight belongs to the same original scalar. -/
+theorem rootWeight_eq {weight : Weight K} {root : K} {gain : Rational} {count : Nat}
+    (parameters : Parameters weight root gain count) : parameters.rootWeight = weight.value root :=
+  parameters.laws.rootWeight_eq
+
+/-- The retained unit weight belongs to the original coefficient ring. -/
+theorem unitWeight_eq {weight : Weight K} {root : K} {gain : Rational} {count : Nat}
+    (parameters : Parameters weight root gain count) : parameters.unitWeight = weight.value 1 :=
+  parameters.laws.unitWeight_eq
+
+/-- The radius consumes the same source-fixed gain and retained root weight. -/
+theorem radius_eq {weight : Weight K} {root : K} {gain : Rational} {count : Nat}
+    (parameters : Parameters weight root gain count) : parameters.radius = gain * parameters.rootWeight :=
+  parameters.laws.radius_eq
+
+/-- The table is the original structural scan of the same source-fixed rational step. -/
+theorem table_eq {weight : Weight K} {root : K} {gain : Rational} {count : Nat}
+    (parameters : Parameters weight root gain count) :
+    parameters.table = scan (step parameters.rootWeight weight.multiplier parameters.radius)
+      (parameters.unitWeight, 0) (vectorOfFn (fun _ : Fin count => Unit.unit)) :=
+  parameters.laws.table_eq
 
 /-- Prepare all original finite power coefficients before a Gaussian reading is observed. -/
 @[expose] def prepare (weight : Weight K) (root : K) (gain : Rational) (gainNonnegative : 0 ≤ gain)
@@ -91,8 +125,8 @@ namespace Parameters
   let radius := gain * rootWeight
   let edges := vectorOfFn (fun _ : Fin count => Unit.unit)
   let table := scan (step rootWeight weight.multiplier radius) (unitWeight, 0) edges
-  { gainNonnegative, rootWeight, rootWeight_eq := rfl, unitWeight, unitWeight_eq := rfl
-    radius, radius_eq := rfl, table, table_eq := rfl }
+  { rootWeight, unitWeight, radius, table
+    laws := { gainNonnegative, rootWeight_eq := rfl, unitWeight_eq := rfl, radius_eq := rfl, table_eq := rfl } }
 
 variable {root : K} {gain : Rational} {count : Nat} (parameters : Parameters weight root gain count)
 

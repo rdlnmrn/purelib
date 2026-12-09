@@ -21,6 +21,100 @@ open RootFamilyTrace.Projected.PhaseTransport (WordTransport)
 namespace RootHinge.Following
 
 set_option genInjectivity false in
+/-- Exact junction, phase-transport, word-transport and terminal-chart laws for `LegCharts`. -/
+public structure LegChartsLaws {family : DenseBivariate Canonical} {count : Nat}
+    (frame : IncomingFrame family count) {nextOrigin nextDirection : Canonical}
+    {nextInterval : Interval.Bounds}
+    {meeting : Affine.line frame.origin frame.direction frame.interval.upper =
+      Affine.line nextOrigin nextDirection nextInterval.lower}
+    {next : Prepared family nextOrigin nextDirection nextInterval}
+    (leg : RootHinge.Leg frame.fibre frame.owners meeting next) (incoming : OwnerChart frame.owners)
+    (junction : leg.SeamedChange)
+    (inside : PhaseTransport (leg.baseline.forProjection count) count leg.charts)
+    (signed : WordTransport (leg.baseline.forProjection count) count inside)
+    (terminal : OwnerChart leg.terminalOwners) : Prop where
+  /-- The stored junction is produced from the exact incoming chart. -/
+  junction_eq : junction = leg.junction incoming
+  /-- The stored phases are those of this leg's original projected trace. -/
+  inside_eq : inside = leg.charts.preparePhases
+  /-- The stored words are prepared from `inside`. -/
+  signed_eq : signed = inside.prepareWords
+  /-- The terminal chart is this leg's actual last chart. -/
+  terminal_eq : terminal = leg.terminalChart
+
+set_option genInjectivity false in
+/-- Retained junction, cell phases, signed words, and terminal chart for one continued hinge leg. -/
+public structure LegCharts {family : DenseBivariate Canonical} {count : Nat}
+    (frame : IncomingFrame family count) {nextOrigin nextDirection : Canonical}
+    {nextInterval : Interval.Bounds}
+    {meeting : Affine.line frame.origin frame.direction frame.interval.upper =
+      Affine.line nextOrigin nextDirection nextInterval.lower}
+    {next : Prepared family nextOrigin nextDirection nextInterval}
+    (leg : RootHinge.Leg frame.fibre frame.owners meeting next) (incoming : OwnerChart frame.owners) where
+  /-- Seam-normalized junction between the incoming chart and this leg's first chart. -/
+  junction : leg.SeamedChange
+  /-- Ordered cell switches along this leg's paid projection charts. -/
+  inside : PhaseTransport (leg.baseline.forProjection count) count leg.charts
+  /-- Signed word comparisons at every cell of `inside`. -/
+  signed : WordTransport (leg.baseline.forProjection count) count inside
+  /-- Terminal chart handed off to the remaining affine path. -/
+  terminal : OwnerChart leg.terminalOwners
+  /-- Exact junction, phase-transport, word-transport and terminal-chart laws for this leg. -/
+  laws : LegChartsLaws frame leg incoming junction inside signed terminal
+
+namespace LegCharts
+
+/-- The stored junction is produced from the exact incoming chart. -/
+public theorem junction_eq {family : DenseBivariate Canonical} {count : Nat}
+    {frame : IncomingFrame family count} {nextOrigin nextDirection : Canonical}
+    {nextInterval : Interval.Bounds}
+    {meeting : Affine.line frame.origin frame.direction frame.interval.upper =
+      Affine.line nextOrigin nextDirection nextInterval.lower}
+    {next : Prepared family nextOrigin nextDirection nextInterval}
+    {leg : RootHinge.Leg frame.fibre frame.owners meeting next} {incoming : OwnerChart frame.owners}
+    (charts : LegCharts frame leg incoming) :
+    charts.junction = leg.junction incoming :=
+  charts.laws.junction_eq
+
+/-- The stored phases are those of this leg's original projected trace. -/
+public theorem inside_eq {family : DenseBivariate Canonical} {count : Nat}
+    {frame : IncomingFrame family count} {nextOrigin nextDirection : Canonical}
+    {nextInterval : Interval.Bounds}
+    {meeting : Affine.line frame.origin frame.direction frame.interval.upper =
+      Affine.line nextOrigin nextDirection nextInterval.lower}
+    {next : Prepared family nextOrigin nextDirection nextInterval}
+    {leg : RootHinge.Leg frame.fibre frame.owners meeting next} {incoming : OwnerChart frame.owners}
+    (charts : LegCharts frame leg incoming) :
+    charts.inside = leg.charts.preparePhases :=
+  charts.laws.inside_eq
+
+/-- The stored words are prepared from `inside`. -/
+public theorem signed_eq {family : DenseBivariate Canonical} {count : Nat}
+    {frame : IncomingFrame family count} {nextOrigin nextDirection : Canonical}
+    {nextInterval : Interval.Bounds}
+    {meeting : Affine.line frame.origin frame.direction frame.interval.upper =
+      Affine.line nextOrigin nextDirection nextInterval.lower}
+    {next : Prepared family nextOrigin nextDirection nextInterval}
+    {leg : RootHinge.Leg frame.fibre frame.owners meeting next} {incoming : OwnerChart frame.owners}
+    (charts : LegCharts frame leg incoming) :
+    charts.signed = charts.inside.prepareWords :=
+  charts.laws.signed_eq
+
+/-- The terminal chart is this leg's actual last chart. -/
+public theorem terminal_eq {family : DenseBivariate Canonical} {count : Nat}
+    {frame : IncomingFrame family count} {nextOrigin nextDirection : Canonical}
+    {nextInterval : Interval.Bounds}
+    {meeting : Affine.line frame.origin frame.direction frame.interval.upper =
+      Affine.line nextOrigin nextDirection nextInterval.lower}
+    {next : Prepared family nextOrigin nextDirection nextInterval}
+    {leg : RootHinge.Leg frame.fibre frame.owners meeting next} {incoming : OwnerChart frame.owners}
+    (charts : LegCharts frame leg incoming) :
+    charts.terminal = leg.terminalChart :=
+  charts.laws.terminal_eq
+
+end LegCharts
+
+set_option genInjectivity false in
 /-- Exact original cell switches and paid junctions on one finite retained affine path.
 
 Within each successful leg its phase transport follows the literal
@@ -45,43 +139,21 @@ public inductive ChartTransport (family : DenseBivariate Canonical) (count : Nat
       (incoming : OwnerChart owners) :
       ChartTransport family count (.nil fibre owners arrival) incoming
   /-- A rejected original affine occurrence retains its original scalar obstruction and preceding chart. -/
-  | blocked {origin direction nextOrigin nextDirection start finish : Canonical}
-      {interval nextInterval : Interval.Bounds} {previous : Prepared family origin direction interval}
-      {fibre : RootFibre previous interval.upper}
-      {owners : OwnerFamily (previous.polynomialAt interval.upper) count}
-      {data : Prepared family nextOrigin nextDirection nextInterval}
-      {meeting : start = Affine.line nextOrigin nextDirection nextInterval.lower}
-      {arrival : Affine.line origin direction interval.upper = start}
-      {tail : AffineChain family (Affine.line nextOrigin nextDirection nextInterval.upper) finish}
-      (incoming : OwnerChart owners) (obstruction : data.ExactObstruction) :
-      ChartTransport family count
-        (Following.blocked (previous := previous) (fibre := fibre) (owners := owners) (data := data)
-          (meeting := meeting) (arrival := arrival) (tail := tail) obstruction)
-        incoming
+  | blocked {frame : IncomingFrame family count} {step : PathStep family}
+      {arrival : Affine.line frame.origin frame.direction frame.interval.upper = step.start}
+      (incoming : OwnerChart frame.owners) (obstruction : step.data.ExactObstruction) :
+      ChartTransport family count (Following.blocked frame step arrival obstruction) incoming
   /-- Retain the exact junction, all switches of this original leg, and the ordered original following comparisons. -/
-  | continued {origin direction nextOrigin nextDirection start finish : Canonical}
-      {interval nextInterval : Interval.Bounds}
-      {previous : Prepared family origin direction interval}
-      {fibre : RootFibre previous interval.upper}
-      {owners : OwnerFamily (previous.polynomialAt interval.upper) count}
-      {data : Prepared family nextOrigin nextDirection nextInterval}
-      {meeting : start = Affine.line nextOrigin nextDirection nextInterval.lower}
-      {arrival : Affine.line origin direction interval.upper = start}
-      {tail : AffineChain family (Affine.line nextOrigin nextDirection nextInterval.upper) finish}
-      {retained : {next : Prepared family nextOrigin nextDirection nextInterval // next.Regular}}
-      {leg : RootHinge.Leg fibre owners (arrival.trans meeting) retained.val}
-      {following : Following family count leg.terminalFibre leg.terminalOwners tail rfl}
-      (incoming : OwnerChart owners)
-      (junction : leg.SeamedChange) (junction_eq : junction = leg.junction incoming)
-      (inside : PhaseTransport (leg.baseline.forProjection count) count leg.charts)
-      (inside_eq : inside = leg.charts.preparePhases)
-      (signed : WordTransport (leg.baseline.forProjection count) count inside)
-      (signed_eq : signed = inside.prepareWords)
-      (terminal : OwnerChart leg.terminalOwners) (terminal_eq : terminal = leg.terminalChart)
-      (rest : ChartTransport family count following terminal) :
+  | continued {frame : IncomingFrame family count} {step : PathStep family}
+      {arrival : Affine.line frame.origin frame.direction frame.interval.upper = step.start}
+      {retained : {next : Prepared family step.origin step.direction step.interval // next.Regular}}
+      {leg : RootHinge.Leg frame.fibre frame.owners (arrival.trans step.meeting) retained.val}
+      {following : Following family count leg.terminalFibre leg.terminalOwners step.tail rfl}
+      (incoming : OwnerChart frame.owners)
+      (charts : LegCharts frame leg incoming)
+      (rest : ChartTransport family count following charts.terminal) :
       ChartTransport family count
-        (Following.continued (fibre := fibre) (owners := owners) (data := data) (meeting := meeting)
-          (arrival := arrival) retained leg following) incoming
+        (Following.continued frame step arrival retained leg following) incoming
 
 variable {family : DenseBivariate Canonical} {count : Nat}
 
@@ -92,17 +164,17 @@ public def prepareCharts {origin direction : Canonical} {interval : Interval.Bou
     {owners : OwnerFamily (previous.polynomialAt interval.upper) count}
     {start finish : Canonical} {path : AffineChain family start finish}
     {arrival : Affine.line origin direction interval.upper = start}
-    (attempt : Following family count fibre owners path arrival) (incoming : OwnerChart owners) :
-    ChartTransport family count attempt incoming :=
+    (attempt : Following family count fibre owners path arrival) :
+    (incoming : OwnerChart owners) → ChartTransport family count attempt incoming :=
   match attempt with
-  | .nil _ _ _ => .nil incoming
-  | .blocked obstruction => .blocked incoming obstruction
-  | .continued _ leg tail =>
+  | .nil _ _ _ => fun incoming => .nil incoming
+  | .blocked _ _ _ obstruction => fun incoming => .blocked incoming obstruction
+  | .continued _ _ _ _ leg tail => fun incoming =>
     let junction := leg.junction incoming
     let inside := leg.charts.preparePhases
     let signed := inside.prepareWords
     let terminal := leg.terminalChart
-    .continued incoming junction rfl inside rfl signed rfl terminal rfl (prepareCharts tail terminal)
+    .continued incoming ⟨junction, inside, signed, terminal, ⟨rfl, rfl, rfl, rfl⟩⟩ (prepareCharts tail terminal)
 
 end RootHinge.Following
 

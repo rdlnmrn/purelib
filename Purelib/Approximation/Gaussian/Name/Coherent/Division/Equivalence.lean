@@ -11,8 +11,8 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Division.Sample
 public import Purelib.Approximation.Gaussian.Name.Coherent.Division.SampleEquivalence
 import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Process.Coherence.Division
-public import Purelib.Approximation.Gaussian.Process.Coherence.Sampling
-public import Purelib.Approximation.Gaussian.Process.Coherent.Division.Sampling
+import Purelib.Approximation.Gaussian.Process.Coherence.Sampling
+import Purelib.Approximation.Gaussian.Process.Coherent.Division.Sampling
 import Purelib.Approximation.Gaussian.Process.Sampling
 import Purelib.Approximation.Rational.Budget.Quotient
 import Purelib.Approximation.Rational.Geometric.Search
@@ -25,7 +25,7 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
-public import Purelib.Approximation.Gaussian.Sampling.Dyadic
+import Purelib.Approximation.Gaussian.Sampling.Dyadic
 import Init.Prelude
 import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 import Mathlib.Algebra.Ring.Defs

@@ -2,7 +2,7 @@ module
 import Purelib.Data.List.GetD
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Integration.Partition.Interval
+import Purelib.Data.Rat.Interval.Partition
 public import Purelib.Integration.Partition.Ownership
 public import Purelib.Integration.Partition.Unit.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic

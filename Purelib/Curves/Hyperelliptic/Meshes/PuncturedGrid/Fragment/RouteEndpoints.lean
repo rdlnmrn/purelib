@@ -3,7 +3,7 @@ import Purelib.Riemann.Integration.RectangularSharedPrimitives
 
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Algebra.Group.Basic
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Basic

@@ -255,7 +255,7 @@ public def selectSeparatingSlope {count : Nat} (points : Fin count → Canonical
         | none => rfl
         | some pair => exact (succeeded (fun impossible => Option.some_ne_none pair (found.symm.trans impossible))).elim
       refine ⟨candidate, fun left right different => ?_⟩
-      have checked := failingPair_allClear points distance candidate clear (Code.encode (left, right))
+      have checked := failingPair_allClear points distance candidate clear (Code.encodePair (left, right))
       unfold pairClear at checked
       rw [Code.left_encode, Code.right_encode] at checked
       exact checked.elim (fun equal => (different equal).elim) id

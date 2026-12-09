@@ -2,7 +2,7 @@ module
 
 public import Purelib.Polynomial.Dense.Rational.CauchyIndex.Comparison.Basic
 public import Purelib.Polynomial.Dense.Rational.CauchyIndex.Phase.Resolution
-public import Purelib.Polynomial.Dense.Rational.CauchyIndex.Product.Assembly
+import Purelib.Polynomial.Dense.Rational.CauchyIndex.Product.Assembly
 public import Purelib.Polynomial.Dense.Rational.Pair.Product
 public import Purelib.Polynomial.Clearance.Pair.Product
 public import Purelib.Data.Gaussian.Norm.Basic
@@ -653,6 +653,16 @@ theorem ClosedLoop.rect4_rawWinding (base : Canonical) (e1 e2 e3 e4 : ClearEdge)
   change e1.rawIndex + (e2.rawIndex + (e3.rawIndex + (e4.rawIndex + 0))) = _
   ring1
 
+set_option genInjectivity false in
+/-- Synchronization witness certifying that two `ClearEdge`s share their parameter interval and orientation. -/
+structure EdgeSync (a c : ClearEdge) : Prop where
+  /-- Lower parameter endpoints agree. -/
+  lower : a.lower = c.lower
+  /-- Upper parameter endpoints agree. -/
+  upper : a.upper = c.upper
+  /-- Traversal orientations agree. -/
+  forward : a.forward = c.forward
+
 /-- Synchronize two 4-edge rectangular loops whose four pairs of edges share intervals and orientations. -/
 @[expose] def SyncChains.rect4 {bA bB : Canonical}
     {a1 a2 a3 a4 c1 c2 c3 c4 : ClearEdge}
@@ -660,15 +670,13 @@ theorem ClosedLoop.rect4_rawWinding (base : Canonical) (e1 e2 e3 e4 : ClearEdge)
     {ha3 : a3.startVal = a2.stopVal} {ha4 : a4.startVal = a3.stopVal} {ha5 : a4.stopVal = bA}
     {hc1 : c1.startVal = bB} {hc2 : c2.startVal = c1.stopVal}
     {hc3 : c3.startVal = c2.stopVal} {hc4 : c4.startVal = c3.stopVal} {hc5 : c4.stopVal = bB}
-    (l1 : a1.lower = c1.lower) (u1 : a1.upper = c1.upper) (d1 : a1.forward = c1.forward)
-    (l2 : a2.lower = c2.lower) (u2 : a2.upper = c2.upper) (d2 : a2.forward = c2.forward)
-    (l3 : a3.lower = c3.lower) (u3 : a3.upper = c3.upper) (d3 : a3.forward = c3.forward)
-    (l4 : a4.lower = c4.lower) (u4 : a4.upper = c4.upper) (d4 : a4.forward = c4.forward) :
+    (s1 : EdgeSync a1 c1) (s2 : EdgeSync a2 c2) (s3 : EdgeSync a3 c3) (s4 : EdgeSync a4 c4) :
     SyncChains
       (ClosedLoop.rect4 bA a1 a2 a3 a4 ha1 ha2 ha3 ha4 ha5).chain
       (ClosedLoop.rect4 bB c1 c2 c3 c4 hc1 hc2 hc3 hc4 hc5).chain :=
-  .cons l1 u1 d1 (.cons l2 u2 d2 (.cons l3 u3 d3
-    (.cons l4 u4 d4 (SyncChains.castStop ha5 hc5 (.nil a4.stopVal c4.stopVal)))))
+  .cons s1.lower s1.upper s1.forward (.cons s2.lower s2.upper s2.forward
+    (.cons s3.lower s3.upper s3.forward
+      (.cons s4.lower s4.upper s4.forward (SyncChains.castStop ha5 hc5 (.nil a4.stopVal c4.stopVal)))))
 
 /-- `NormDom` on a synchronized pair of 4-edge loops reduces to the four edge conditions. -/
 theorem SyncChains.normDom_rect4 {bA bB : Canonical}
@@ -677,17 +685,14 @@ theorem SyncChains.normDom_rect4 {bA bB : Canonical}
     {ha3 : a3.startVal = a2.stopVal} {ha4 : a4.startVal = a3.stopVal} {ha5 : a4.stopVal = bA}
     {hc1 : c1.startVal = bB} {hc2 : c2.startVal = c1.stopVal}
     {hc3 : c3.startVal = c2.stopVal} {hc4 : c4.startVal = c3.stopVal} {hc5 : c4.stopVal = bB}
-    (l1 : a1.lower = c1.lower) (u1 : a1.upper = c1.upper) (d1 : a1.forward = c1.forward)
-    (l2 : a2.lower = c2.lower) (u2 : a2.upper = c2.upper) (d2 : a2.forward = c2.forward)
-    (l3 : a3.lower = c3.lower) (u3 : a3.upper = c3.upper) (d3 : a3.forward = c3.forward)
-    (l4 : a4.lower = c4.lower) (u4 : a4.upper = c4.upper) (d4 : a4.forward = c4.forward)
+    (s1 : EdgeSync a1 c1) (s2 : EdgeSync a2 c2) (s3 : EdgeSync a3 c3) (s4 : EdgeSync a4 c4)
     (h1 : ∀ t, a1.lower ≤ t ∧ t ≤ a1.upper → normSq (c1.evalAt t - a1.evalAt t) < normSq (a1.evalAt t))
     (h2 : ∀ t, a2.lower ≤ t ∧ t ≤ a2.upper → normSq (c2.evalAt t - a2.evalAt t) < normSq (a2.evalAt t))
     (h3 : ∀ t, a3.lower ≤ t ∧ t ≤ a3.upper → normSq (c3.evalAt t - a3.evalAt t) < normSq (a3.evalAt t))
     (h4 : ∀ t, a4.lower ≤ t ∧ t ≤ a4.upper → normSq (c4.evalAt t - a4.evalAt t) < normSq (a4.evalAt t)) :
     (SyncChains.rect4 (ha1 := ha1) (ha2 := ha2) (ha3 := ha3) (ha4 := ha4) (ha5 := ha5)
       (hc1 := hc1) (hc2 := hc2) (hc3 := hc3) (hc4 := hc4) (hc5 := hc5)
-      l1 u1 d1 l2 u2 d2 l3 u3 d3 l4 u4 d4).NormDom :=
+      s1 s2 s3 s4).NormDom :=
   ⟨h1, h2, h3, h4, SyncChains.normDom_castStop ha5 hc5 (.nil a4.stopVal c4.stopVal) True.intro⟩
 
 /-- `EvalEq` on a synchronized pair of 4-edge loops reduces to the four edge equalities. -/
@@ -697,17 +702,14 @@ theorem SyncChains.evalEq_rect4 {bA bB : Canonical}
     {ha3 : a3.startVal = a2.stopVal} {ha4 : a4.startVal = a3.stopVal} {ha5 : a4.stopVal = bA}
     {hc1 : c1.startVal = bB} {hc2 : c2.startVal = c1.stopVal}
     {hc3 : c3.startVal = c2.stopVal} {hc4 : c4.startVal = c3.stopVal} {hc5 : c4.stopVal = bB}
-    (l1 : a1.lower = c1.lower) (u1 : a1.upper = c1.upper) (d1 : a1.forward = c1.forward)
-    (l2 : a2.lower = c2.lower) (u2 : a2.upper = c2.upper) (d2 : a2.forward = c2.forward)
-    (l3 : a3.lower = c3.lower) (u3 : a3.upper = c3.upper) (d3 : a3.forward = c3.forward)
-    (l4 : a4.lower = c4.lower) (u4 : a4.upper = c4.upper) (d4 : a4.forward = c4.forward)
+    (s1 : EdgeSync a1 c1) (s2 : EdgeSync a2 c2) (s3 : EdgeSync a3 c3) (s4 : EdgeSync a4 c4)
     (h1 : ∀ t, a1.realPart.eval t = c1.realPart.eval t ∧ a1.imagPart.eval t = c1.imagPart.eval t)
     (h2 : ∀ t, a2.realPart.eval t = c2.realPart.eval t ∧ a2.imagPart.eval t = c2.imagPart.eval t)
     (h3 : ∀ t, a3.realPart.eval t = c3.realPart.eval t ∧ a3.imagPart.eval t = c3.imagPart.eval t)
     (h4 : ∀ t, a4.realPart.eval t = c4.realPart.eval t ∧ a4.imagPart.eval t = c4.imagPart.eval t) :
     (SyncChains.rect4 (ha1 := ha1) (ha2 := ha2) (ha3 := ha3) (ha4 := ha4) (ha5 := ha5)
       (hc1 := hc1) (hc2 := hc2) (hc3 := hc3) (hc4 := hc4) (hc5 := hc5)
-      l1 u1 d1 l2 u2 d2 l3 u3 d3 l4 u4 d4).EvalEq := by
+      s1 s2 s3 s4).EvalEq := by
   have castNil : ∀ {x1 y1 x2 y2 : Canonical} (eq1 : x1 = y1) (eq2 : x2 = y2),
       (SyncChains.castStop eq1 eq2 (SyncChains.nil x1 x2)).EvalEq := by
     intro _ _ _ _ eq1 eq2; cases eq1; cases eq2; exact True.intro

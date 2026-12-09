@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Calculus.Linear.Euler.Intervals
-public import Purelib.Algebra.FiniteSum.Prefix.Blocks
+import Purelib.Algebra.FiniteSum.Prefix.Blocks
 import Purelib.Algebra.NatCast
 import Purelib.Algebra.Recurrence.Affine.Constant
 import Purelib.Data.Rat.Fraction.Field

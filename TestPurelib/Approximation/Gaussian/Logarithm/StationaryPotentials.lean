@@ -7,6 +7,7 @@ import Purelib.RationalFunctions.Curve.Logarithm.Reversal
 import Purelib.RationalFunctions.Curve.Canonical.Line.Logarithm
 import Purelib.Approximation.Gaussian.Logarithm.Chart.Anchor.Unit
 import Purelib.Approximation.Gaussian.Logarithm.Local.Primitive
+import Purelib.RationalFunctions.Curve.Logarithm.Parameterization.Stationary
 
 /-!
 # A stationary original logarithm cell
@@ -115,7 +116,7 @@ private def cell : Cell differential source target :=
 private def word : Word differential source [target] := .cons cell (.nil target nonzero)
 
 /-- The two actual branch parameters coincide. -/
-private theorem same_time : source.1 = target.1 := by
+private theorem same_time : source.time = target.time := by
   change (1 : Rational) = 1
   rfl
 
@@ -136,17 +137,17 @@ theorem signed_orientations : signedWord.orientations = [false, true, false] := 
 /-- A forward, backward, forward word retains coincident physical parameters at each position. -/
 private theorem three_stationary {c : RationalCurve} {d : Differential c}
     {first last : BranchAt c} (forward : Cell.Oriented d first last)
-    (backward : Cell.Oriented d last first) (included : c.point last.1 ≠ 0)
-    (same : first.1 = last.1) (index : Fin 3) :
+    (backward : Cell.Oriented d last first) (included : c.point last.time ≠ 0)
+    (same : first.time = last.time) (index : Fin 3) :
     let path : Word.Oriented d first [last, first, last] :=
       .cons forward (.cons backward (.cons forward (.nil last included)))
-    (path.sourceIndex index).1 = (path.targetIndex index).1 := by
+    (path.sourceIndex index).time = (path.targetIndex index).time := by
   refine Fin.cases same (fun next => Fin.cases same.symm
     (fun last => Fin.cases same (fun impossible => Fin.elim0 impossible) last) next) index
 
 /-- Every actual occurrence has the same physical endpoint parameter. -/
 private theorem signed_stationary (index : Fin 3) :
-    (signedWord.sourceIndex index).1 = (signedWord.targetIndex index).1 :=
+    (signedWord.sourceIndex index).time = (signedWord.targetIndex index).time :=
   three_stationary (Cell.Oriented.forward cell) (Cell.Oriented.backward cell reversed) nonzero same_time index
 
 /-- The completed original integral keeps its ordered outputs. -/
@@ -160,7 +161,6 @@ private def signedGeometric (index : Fin 3) : Geometric.GeometricApproximation :
 def signed_integral_output_zero :
     Equivalence.NamedEquivalent signedIntegral.output.name (CoherentNamed.Coherence.exact 0).name :=
   signedWord.output_zero signed_stationary signedIntegral signedGeometric (fun _ => rfl)
-
 
 open Purelib.Data.Vector (DependentVector)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
@@ -227,13 +227,14 @@ open Purelib.Approximation.Gaussian.Name.Basic
 open Purelib.Approximation.Gaussian.Logarithm.Real.Progressive
 
 /-- The first actual squared norm is strictly positive. -/
-private theorem firstPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point source.1) := by
+private theorem firstPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point source.time) := by
   change 0 < Gaussian.Norm.Basic.normSq (curve.point 1)
   rw [point]
   decide
 
 /-- The last actual squared norm is strictly positive. -/
-private theorem lastPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point (Word.Oriented.terminal signedWord).1) := by
+private theorem lastPositive :
+    0 < Gaussian.Norm.Basic.normSq (curve.point (Word.Oriented.terminal signedWord).time) := by
   change 0 < Gaussian.Norm.Basic.normSq (curve.point 1)
   rw [point]
   decide
@@ -241,7 +242,7 @@ private theorem lastPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point (Word
 /-- The first actual positive-norm logarithm and original canonical endpoint fold. -/
 private def firstPotential := CoherentNamed.add
   (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.half)
-    (Positive.Coherent.positiveLog (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point source.1))))
+    (Positive.Coherent.positiveLog (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point source.time))))
       (PositiveReal.exact _ firstPositive)))
   (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.imaginaryUnit) firstObservation.fold.1)
 
@@ -249,7 +250,7 @@ private def firstPotential := CoherentNamed.add
 private def lastPotential := CoherentNamed.add
   (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.half)
     (Positive.Coherent.positiveLog
-      (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point (Word.Oriented.terminal signedWord).1))))
+      (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point (Word.Oriented.terminal signedWord).time))))
       (PositiveReal.exact _ lastPositive)))
   (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.imaginaryUnit) lastObservation.fold.1)
 

@@ -56,8 +56,8 @@ def ValueZeroPaid.retainGapData (requested : Rational) (positive : 0 < requested
       (FaceBank.ValueZeroProgrammePreparation.sharePositive requested positive) sourceMinimum requestMinimum)
     (zero : basis.exponent = 0) (row : Jets.Source.Row) :
     ValueZeroGapData sources mesh requested positive sourceMinimum requestMinimum :=
-  ⟨paid, paid.2.2.pathGaps mesh.2.2.1.val.covered paid.2.1.val requested positive
-    sourceMinimum requestMinimum zero row mesh.2.2.1.val.geometry.chain mesh.2.2.2.1.val⟩
+  ⟨paid, paid.2.2.pathGaps mesh.assembled.val.covered paid.2.1.val requested positive
+    sourceMinimum requestMinimum zero row mesh.assembled.val.geometry.chain mesh.roots.val⟩
 
 /-- Prepare a paid circuit bank and retain its genuine closed-gap cache.
 

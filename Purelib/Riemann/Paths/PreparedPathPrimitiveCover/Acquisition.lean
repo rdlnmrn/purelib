@@ -96,12 +96,21 @@ end Prepared
     retained.acquired.requests retained.acquired.requests_eq
     retained.acquired.finishOwner retained.acquired.finishOwner_eq
 
+set_option genInjectivity false in
 /-- One actual segment retains its complete automatic preparation, mesh and original trace factory result. -/
-@[expose] def Segment (request : AccuracyRequest) :=
-  Σ prepared : { retained : Prepared (segment := segment) (within := within) (owner := owner) request //
-      PreparedCache request retained },
-    Σ _mesh : { retained : Mesh prepared.val.budget.bounds // MeshCache prepared.val retained },
-      { traced : TracedSegment segment within owner // TraceCache prepared.val traced }
+structure Segment (request : AccuracyRequest) where
+  /-- The same complete original budget/acquisition result retained for this physical edge. -/
+  prepared : Prepared (segment := segment) (within := within) (owner := owner) request
+  /-- The automatic-preparation cache certificate for this segment. -/
+  preparedCache : PreparedCache request prepared
+  /-- The identical original primitive mesh at that same acquired depth. -/
+  mesh : Mesh prepared.budget.bounds
+  /-- The mesh cache certificate for this segment. -/
+  meshCache : MeshCache prepared mesh
+  /-- The complete original TracedSegment passed to the actual covered-path construction. -/
+  traced : TracedSegment segment within owner
+  /-- The trace cache certificate for this segment. -/
+  traceCache : TraceCache prepared traced
 
 namespace Segment
 
@@ -114,7 +123,7 @@ variable {request : AccuracyRequest}
     (mesh : Mesh prepared.budget.bounds) (mesh_eq : MeshCache prepared mesh)
     (traced : TracedSegment segment within owner) (traced_eq : TraceCache prepared traced) :
     Segment (segment := segment) (within := within) (owner := owner) request :=
-  ⟨⟨prepared, prepared_eq⟩, ⟨⟨mesh, mesh_eq⟩, ⟨traced, traced_eq⟩⟩⟩
+  ⟨prepared, prepared_eq, mesh, mesh_eq, traced, traced_eq⟩
 
 /-- Acquire one width-paid original segment and retain its actual original mesh and trace factories once. -/
 def build (request : AccuracyRequest) : Segment (segment := segment) (within := within) (owner := owner) request :=
@@ -128,24 +137,15 @@ def build (request : AccuracyRequest) : Segment (segment := segment) (within := 
 
 variable (retained : Segment (segment := segment) (within := within) (owner := owner) request)
 
-/-- Read the same complete original budget/acquisition result retained for this physical edge. -/
-@[expose] def prepared := retained.1.val
-
-/-- Read the identical original primitive mesh at that same acquired depth. -/
-@[expose] def mesh : Mesh retained.prepared.budget.bounds := retained.2.1.val
-
-/-- Read the complete original TracedSegment passed to the actual covered-path construction. -/
-@[expose] def traced : TracedSegment segment within owner := retained.2.2.val
-
 /-- The stored complete preparation has the exact original automatic-factory identity. -/
 theorem prepared_eq : retained.prepared = WidthAcquisition.prepare segment within owner request := by
-  have cache := retained.1.property
+  have cache := retained.preparedCache
   unfold PreparedCache at cache
   exact cache
 
 /-- The stored mesh is the original view of the same retained acquisition. -/
 theorem mesh_eq : retained.mesh = retained.prepared.paid.mesh := by
-  have cache := retained.2.1.property
+  have cache := retained.meshCache
   unfold MeshCache at cache
   exact cache
 
@@ -154,7 +154,7 @@ theorem traced_eq : retained.traced =
     TracedSegment.ofPrepared retained.prepared.budget.trace retained.prepared.acquired.prepared
       retained.prepared.fits retained.prepared.acquired.requests retained.prepared.acquired.requests_eq
       retained.prepared.acquired.finishOwner retained.prepared.acquired.finishOwner_eq := by
-  have cache := retained.2.2.property
+  have cache := retained.traceCache
   unfold TraceCache at cache
   exact cache
 

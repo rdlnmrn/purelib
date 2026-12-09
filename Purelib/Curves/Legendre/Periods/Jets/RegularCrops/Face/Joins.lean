@@ -67,7 +67,7 @@ namespace FaceBank
     (bank : FaceBank kept budgets tolerance positive) (index : Fin parents.length)
     (position : Fin (splits.partitionAt index).intervals.length) :=
   let face := bank.entry kept budgets tolerance positive index position
-  face.1.endpointReadings face.2.2.1.numerics face.2.2.1.shared
+  face.prepared.endpointReadings face.observed.numerics face.observed.shared
 
 variable (domains : FaceDomainBank frames faces.regulars)
 variable (requested requestTarget coefficientTarget : Rational)
@@ -79,7 +79,7 @@ variable (readings : ValueZeroReadings (localCount := localCount) (located := lo
 def ValueZeroReadings.endpointBank :=
   DependentProduct.ofFn parents (fun index =>
     DependentProduct.ofFn (splits.partitionAt index).intervals (fun position =>
-      endpointReadings readings.1.2 readings.1.1.1 readings.2 index position))
+      endpointReadings readings.crops readings.budgets readings.faceBank index position))
 
 variable {point : LiftedPoint 2} {root : Named}
 variable (geometry : CenteredPathChain parents (start := point) (finish := point))
@@ -92,14 +92,14 @@ original occurrence and domain owners. An empty parent word retains its
 original empty-root outcome.
 -/
 @[expose] def ValueZeroReadings.ClosedJoins : Type _ :=
-  (banked : ParentBank (kept := readings.1.2)) ×
-    ParentBank.ClosedJoins (kept := readings.1.2) (banked := banked) (geometry := geometry) (roots := roots)
+  (banked : ParentBank (kept := readings.crops)) ×
+    ParentBank.ClosedJoins (kept := readings.crops) (banked := banked) (geometry := geometry) (roots := roots)
 
 /-- Construct the original ordered join caches once on the given controlled crop readings. -/
 def ValueZeroReadings.closedJoins : readings.ClosedJoins domains requested requestTarget coefficientTarget
     requestedPositive minimum geometry roots :=
-  let banked := parentBank (kept := readings.1.2)
-  ⟨banked, ParentBank.closedJoins (kept := readings.1.2) (banked := banked) (geometry := geometry) (roots := roots)⟩
+  let banked := parentBank (kept := readings.crops)
+  ⟨banked, ParentBank.closedJoins (kept := readings.crops) (banked := banked) (geometry := geometry) (roots := roots)⟩
 
 /-- One quarter of a positive requested tolerance is positive. -/
 theorem ValueZeroProgrammePreparation.sharePositive (requested : Rational) (positive : 0 < requested) :

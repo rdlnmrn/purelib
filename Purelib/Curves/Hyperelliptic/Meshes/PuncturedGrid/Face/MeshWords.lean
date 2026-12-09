@@ -274,40 +274,103 @@ theorem errors_bounded (shared : CommonMeshes.FaceSharedMeshes budgets numerics)
       exact (Fraction.Order.Arithmetic.add_le_add_direct firstScalar tailScalar).trans_eq (by ring1)
 
 set_option genInjectivity false in
+/-- Value-readback, count, allowance and comparison-bound laws for `MeshWordReadings`. -/
+structure MeshWordReadingsLaws (shared : CommonMeshes.FaceSharedMeshes budgets numerics)
+    (assigned : GridLiftedMesh.LiftedMesh.PathFaces mesh path)
+    (values corners : List Gaussian.Basic.Canonical)
+    (value cornerValue : Gaussian.Basic.Canonical) (count : Nat) (bound : Fraction.Rational) : Prop where
+  /-- The retained mesh values are exactly the original assigned route readings. -/
+  values_eq : values = assigned.values fun _ route => FaceSharedMeshes.edgeIncrement shared route
+  /-- The retained corner values are exactly the original assigned route readings. -/
+  corners_eq : corners =
+    assigned.values fun _ route => PrimitiveData.FacePrimitiveBank.edgeIncrement numerics route
+  /-- The stored mesh total equals the sum of its exact retained values. -/
+  value_eq : value = Gaussian.Norm.Sum.Basic.gaussianSum values
+  /-- The stored corner total equals the sum of its exact retained corner values. -/
+  cornerValue_eq : cornerValue = Gaussian.Norm.Sum.Basic.gaussianSum corners
+  /-- The stored count equals the length of the original assigned indexed path. -/
+  count_eq : count = assigned.indexed.length
+  /-- The allowance retains both original word-count factors and the sixteen-fold mesh tolerance. -/
+  bound_eq : bound = Aggregate.countCoordinate count * (Aggregate.countCoordinate count * (16 * tolerance))
+  /-- The original corner and shared-mesh totals satisfy the retained complete-word bound. -/
+  accurate : Gaussian.Norm.Basic.normSq (cornerValue - value) ≤ bound
+
+set_option genInjectivity false in
 /-- Paired cached word readings on the retained face occurrences.
 
 Both lists retain reversed edges and repeated sheets in the original order.
 The comparison bound retains both word-count factors and its mesh tolerance. -/
-structure MeshWordReadings (shared : CommonMeshes.FaceSharedMeshes budgets
-  numerics) (assigned : GridLiftedMesh.LiftedMesh.PathFaces mesh path) where
-  /-- The original ordered shared-mesh increments, including repeated and reversed occurrences. -/ values : List
-    Gaussian.Basic.Canonical
-  /-- The retained mesh values are exactly the original assigned route readings. -/ values_eq : values = assigned.values
-    fun _ route => FaceSharedMeshes.edgeIncrement shared route
-  /-- The original ordered fixed-corner increments of those same route occurrences. -/ corners : List
-    Gaussian.Basic.Canonical
-  /-- The retained corner values are exactly the original assigned route readings. -/ corners_eq : corners =
-    assigned.values fun _ route => PrimitiveData.FacePrimitiveBank.edgeIncrement
-    numerics route
-  /-- The retained finite sum of the original shared-mesh increments. -/ value : Gaussian.Basic.Canonical
-  /-- The stored mesh total equals the sum of its exact retained values. -/ value_eq : value =
-    Gaussian.Norm.Sum.Basic.gaussianSum values
-  /-- The retained finite sum of the original fixed-corner increments. -/ cornerValue : Gaussian.Basic.Canonical
-  /-- The stored corner total equals the sum of its exact retained corner values. -/ cornerValue_eq : cornerValue =
-    Gaussian.Norm.Sum.Basic.gaussianSum corners
-  /-- The original indexed word-occurrence count. -/ count : Nat
-  /-- The stored count equals the length of the original assigned indexed path. -/ count_eq : count =
-    assigned.indexed.length
-  /-- The retained squared-norm allowance for the complete original word comparison. -/ bound : Fraction.Rational
-  /-- The allowance retains both original word-count factors and the sixteen-fold mesh tolerance. -/ bound_eq : bound =
-    Aggregate.countCoordinate count * (Aggregate.countCoordinate count * (16 *
-    tolerance))
-  /-- The original corner and shared-mesh totals satisfy the retained complete-word bound. -/ accurate :
-    Gaussian.Norm.Basic.normSq (cornerValue - value) ≤ bound
+structure MeshWordReadings (shared : CommonMeshes.FaceSharedMeshes budgets numerics)
+    (assigned : GridLiftedMesh.LiftedMesh.PathFaces mesh path) where
+  /-- The original ordered shared-mesh increments, including repeated and reversed occurrences. -/
+  values : List Gaussian.Basic.Canonical
+  /-- The original ordered fixed-corner increments of those same route occurrences. -/
+  corners : List Gaussian.Basic.Canonical
+  /-- The retained finite sum of the original shared-mesh increments. -/
+  value : Gaussian.Basic.Canonical
+  /-- The retained finite sum of the original fixed-corner increments. -/
+  cornerValue : Gaussian.Basic.Canonical
+  /-- The original indexed word-occurrence count. -/
+  count : Nat
+  /-- The retained squared-norm allowance for the complete original word comparison. -/
+  bound : Fraction.Rational
+  /-- Value-readback, count, allowance and comparison-bound laws for these word readings. -/
+  laws : MeshWordReadingsLaws shared assigned values corners value cornerValue count bound
 
 constructive_injectivity MeshWordReadings
 
 namespace MeshWordReadings
+
+/-- The retained mesh values are exactly the original assigned route readings. -/
+theorem values_eq {shared : CommonMeshes.FaceSharedMeshes budgets numerics}
+    {assigned : GridLiftedMesh.LiftedMesh.PathFaces mesh path}
+    (readings : MeshWordReadings shared assigned) :
+    readings.values = assigned.values fun _ route => FaceSharedMeshes.edgeIncrement shared route :=
+  readings.laws.values_eq
+
+/-- The retained corner values are exactly the original assigned route readings. -/
+theorem corners_eq {shared : CommonMeshes.FaceSharedMeshes budgets numerics}
+    {assigned : GridLiftedMesh.LiftedMesh.PathFaces mesh path}
+    (readings : MeshWordReadings shared assigned) :
+    readings.corners =
+      assigned.values fun _ route => PrimitiveData.FacePrimitiveBank.edgeIncrement numerics route :=
+  readings.laws.corners_eq
+
+/-- The stored mesh total equals the sum of its exact retained values. -/
+theorem value_eq {shared : CommonMeshes.FaceSharedMeshes budgets numerics}
+    {assigned : GridLiftedMesh.LiftedMesh.PathFaces mesh path}
+    (readings : MeshWordReadings shared assigned) :
+    readings.value = Gaussian.Norm.Sum.Basic.gaussianSum readings.values :=
+  readings.laws.value_eq
+
+/-- The stored corner total equals the sum of its exact retained corner values. -/
+theorem cornerValue_eq {shared : CommonMeshes.FaceSharedMeshes budgets numerics}
+    {assigned : GridLiftedMesh.LiftedMesh.PathFaces mesh path}
+    (readings : MeshWordReadings shared assigned) :
+    readings.cornerValue = Gaussian.Norm.Sum.Basic.gaussianSum readings.corners :=
+  readings.laws.cornerValue_eq
+
+/-- The stored count equals the length of the original assigned indexed path. -/
+theorem count_eq {shared : CommonMeshes.FaceSharedMeshes budgets numerics}
+    {assigned : GridLiftedMesh.LiftedMesh.PathFaces mesh path}
+    (readings : MeshWordReadings shared assigned) :
+    readings.count = assigned.indexed.length :=
+  readings.laws.count_eq
+
+/-- The allowance retains both original word-count factors and the sixteen-fold mesh tolerance. -/
+theorem bound_eq {shared : CommonMeshes.FaceSharedMeshes budgets numerics}
+    {assigned : GridLiftedMesh.LiftedMesh.PathFaces mesh path}
+    (readings : MeshWordReadings shared assigned) :
+    readings.bound =
+      Aggregate.countCoordinate readings.count * (Aggregate.countCoordinate readings.count * (16 * tolerance)) :=
+  readings.laws.bound_eq
+
+/-- The original corner and shared-mesh totals satisfy the retained complete-word bound. -/
+theorem accurate {shared : CommonMeshes.FaceSharedMeshes budgets numerics}
+    {assigned : GridLiftedMesh.LiftedMesh.PathFaces mesh path}
+    (readings : MeshWordReadings shared assigned) :
+    Gaussian.Norm.Basic.normSq (readings.cornerValue - readings.value) ≤ readings.bound :=
+  readings.laws.accurate
 
 /-- Cache both original word readings and their exact count-squared comparison bound using the shared mesh bank. -/
 @[expose] def build (shared : CommonMeshes.FaceSharedMeshes budgets numerics)
@@ -326,10 +389,10 @@ namespace MeshWordReadings
   have paid := estimate.trans (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
     (PathFaces.errors_bounded shared included assigned)
       (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le _)))
-  refine ⟨values, rfl, corners, rfl, Gaussian.Norm.Sum.Basic.gaussianSum values, rfl,
-    Gaussian.Norm.Sum.Basic.gaussianSum corners, rfl, count, rfl,
-    Aggregate.countCoordinate count * (Aggregate.countCoordinate count * (16 *
-      tolerance)), rfl, ?_⟩
+  refine ⟨values, corners, Gaussian.Norm.Sum.Basic.gaussianSum values,
+    Gaussian.Norm.Sum.Basic.gaussianSum corners, count,
+    Aggregate.countCoordinate count * (Aggregate.countCoordinate count * (16 * tolerance)),
+    ⟨rfl, rfl, rfl, rfl, rfl, rfl, ?_⟩⟩
   rw [Gaussian.Norm.Basic.normSq_eq_canonical]
   simpa only [Aggregate.countCoordinate_eq] using paid
 

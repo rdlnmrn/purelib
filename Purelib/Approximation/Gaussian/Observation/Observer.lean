@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Approximation.Gaussian.Observation.Continuation
-public import Purelib.Computation.Machine.Numerical
+public import Purelib.Approximation.Gaussian.Observation.Machine.Numerical
 import Purelib.Computation.Query.Computation
 import Purelib.Data.Rat.Fraction.Arithmetic
 

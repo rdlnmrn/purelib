@@ -45,6 +45,46 @@ open Purelib.Data in
 private abbrev Coordinate := Fraction.Rational
 
 set_option genInjectivity false in
+/-- Cached boundary slope, coarse seam/corner factors and combined payment denominator. -/
+structure BoundaryPaymentFactors where
+  /-- The cached original primitive boundary slope bound. -/
+  slope : Coordinate
+  /-- The cached sum of squared horizontal and vertical coarse seam counts. -/
+  seamFactor : Coordinate
+  /-- The cached squared number of coarse corner junctions. -/
+  cornerFactor : Coordinate
+  /-- The retained coefficient paying seam and corner losses. -/
+  denominator : Coordinate
+
+set_option genInjectivity false in
+/-- Exact equations and positivity law for the cached boundary payment factors. -/
+structure BoundaryPaymentFactorLaws {polynomial numerator : Polynomial} {ambient : Box}
+    {clearance : RegionClearance polynomial ambient} (bounds : PrimitiveOverlapBounds clearance numerator)
+    (columns rows : Nat) (factors : BoundaryPaymentFactors) : Prop where
+  /-- The retained slope is the boundary slope from the original overlap bounds. -/
+  slope_eq : factors.slope = boundarySlope bounds
+  /-- The seam factor equals the two explicit coarse-grid count squares. -/
+  seamFactor_eq : factors.seamFactor = ((columns : Coordinate) * ((rows : Coordinate) + 1)) ^ 2 +
+    (((columns : Coordinate) + 1) * (rows : Coordinate)) ^ 2
+  /-- The corner factor is the coarse row-column product squared. -/
+  cornerFactor_eq : factors.cornerFactor = ((columns : Coordinate) * (rows : Coordinate)) ^ 2
+  /-- The payment coefficient is one plus the slope-weighted seam factor and corner factor. -/
+  denominator_eq : factors.denominator = 1 + 32 * factors.seamFactor * (4 * factors.slope + 1) +
+    128 * factors.cornerFactor
+  /-- The payment coefficient is strictly positive. -/
+  denominator_positive : 0 < factors.denominator
+
+set_option genInjectivity false in
+/-- Positivity, unit cap and target payment laws for a boundary model tolerance. -/
+structure BoundaryToleranceLaws (target denominator tolerance : Coordinate) : Prop where
+  /-- The selected model tolerance is strictly positive. -/
+  positive : 0 < tolerance
+  /-- The selected model tolerance is at most one. -/
+  le_one : tolerance ≤ 1
+  /-- The payment coefficient times the model tolerance fits the requested target. -/
+  paid : denominator * tolerance ≤ target
+
+set_option genInjectivity false in
 /-- Retain a computed accuracy request for the complete regular-grid boundary.
 
 The coarse seam and corner counts determine a paid tolerance before spatial refinement. One original grid-model request
@@ -52,26 +92,16 @@ then controls every later dyadic boundary assembly. -/
 structure GridBoundaryAccuracy {polynomial numerator : Polynomial} {ambient : Box}
     {clearance : RegionClearance polynomial ambient} (bounds : PrimitiveOverlapBounds clearance numerator)
     (columns rows : Nat) (target : Coordinate) where
-  /-- The cached original primitive boundary slope bound. -/ slope : Coordinate
-  /-- The retained slope is the boundary slope from the original overlap bounds. -/ slope_eq : slope = boundarySlope
-    bounds
-  /-- The cached sum of squared horizontal and vertical coarse seam counts. -/ seamFactor : Coordinate
-  /-- The seam factor equals the two explicit coarse-grid count squares. -/ seamFactor_eq : seamFactor = ((columns :
-    Coordinate) * ((rows : Coordinate) + 1)) ^ 2 + (((columns : Coordinate) + 1) * (rows : Coordinate)) ^ 2
-  /-- The cached squared number of coarse corner junctions. -/ cornerFactor : Coordinate
-  /-- The corner factor is the coarse row-column product squared. -/ cornerFactor_eq : cornerFactor = ((columns :
-    Coordinate) * (rows : Coordinate)) ^ 2
-  /-- The retained coefficient paying seam and corner losses. -/ denominator : Coordinate
-  /-- The payment coefficient is one plus the slope-weighted seam factor and corner factor. -/ denominator_eq :
-    denominator = 1 + 32 * seamFactor * (4 * slope + 1) + 128 * cornerFactor
-  /-- The payment coefficient is strictly positive. -/ denominator_positive : 0 < denominator
-  /-- The computed model tolerance for the complete boundary. -/ tolerance : Coordinate
-  /-- The selected model tolerance is strictly positive. -/ positive : 0 < tolerance
-  /-- The selected model tolerance is at most one. -/ le_one : tolerance ≤ 1
-  /-- The payment coefficient times the model tolerance fits the requested target. -/ paid : denominator * tolerance ≤
-    target
-  /-- The original grid primitive request at the selected tolerance. -/ gridRequest : GridPrimitiveAccuracy bounds
-    columns tolerance
+  /-- Cached boundary slope, coarse seam/corner factors and combined payment denominator. -/
+  factors : BoundaryPaymentFactors
+  /-- Exact equations and positivity law for the cached payment factors. -/
+  factorLaws : BoundaryPaymentFactorLaws bounds columns rows factors
+  /-- The computed model tolerance for the complete boundary. -/
+  tolerance : Coordinate
+  /-- Positivity, unit cap and target payment laws for the selected model tolerance. -/
+  toleranceLaws : BoundaryToleranceLaws target factors.denominator tolerance
+  /-- The original grid primitive request at the selected tolerance. -/
+  gridRequest : GridPrimitiveAccuracy bounds columns tolerance
 
 constructive_injectivity GridBoundaryAccuracy
 
@@ -79,6 +109,61 @@ namespace GridBoundaryAccuracy
 
 variable {polynomial numerator : Polynomial} {ambient : Box} {clearance : RegionClearance polynomial ambient}
     {bounds : PrimitiveOverlapBounds clearance numerator} {columns rows : Nat} {target : Coordinate}
+
+/-- The cached original primitive boundary slope bound. -/
+abbrev slope (request : GridBoundaryAccuracy bounds columns rows target) : Coordinate :=
+  request.factors.slope
+
+/-- The retained slope is the boundary slope from the original overlap bounds. -/
+theorem slope_eq (request : GridBoundaryAccuracy bounds columns rows target) :
+    request.slope = boundarySlope bounds :=
+  request.factorLaws.slope_eq
+
+/-- The cached sum of squared horizontal and vertical coarse seam counts. -/
+abbrev seamFactor (request : GridBoundaryAccuracy bounds columns rows target) : Coordinate :=
+  request.factors.seamFactor
+
+/-- The seam factor equals the two explicit coarse-grid count squares. -/
+theorem seamFactor_eq (request : GridBoundaryAccuracy bounds columns rows target) :
+    request.seamFactor = ((columns : Coordinate) * ((rows : Coordinate) + 1)) ^ 2 +
+      (((columns : Coordinate) + 1) * (rows : Coordinate)) ^ 2 :=
+  request.factorLaws.seamFactor_eq
+
+/-- The cached squared number of coarse corner junctions. -/
+abbrev cornerFactor (request : GridBoundaryAccuracy bounds columns rows target) : Coordinate :=
+  request.factors.cornerFactor
+
+/-- The corner factor is the coarse row-column product squared. -/
+theorem cornerFactor_eq (request : GridBoundaryAccuracy bounds columns rows target) :
+    request.cornerFactor = ((columns : Coordinate) * (rows : Coordinate)) ^ 2 :=
+  request.factorLaws.cornerFactor_eq
+
+/-- The retained coefficient paying seam and corner losses. -/
+abbrev denominator (request : GridBoundaryAccuracy bounds columns rows target) : Coordinate :=
+  request.factors.denominator
+
+/-- The payment coefficient is one plus the slope-weighted seam factor and corner factor. -/
+theorem denominator_eq (request : GridBoundaryAccuracy bounds columns rows target) :
+    request.denominator = 1 + 32 * request.seamFactor * (4 * request.slope + 1) + 128 * request.cornerFactor :=
+  request.factorLaws.denominator_eq
+
+/-- The payment coefficient is strictly positive. -/
+theorem denominator_positive (request : GridBoundaryAccuracy bounds columns rows target) :
+    0 < request.denominator :=
+  request.factorLaws.denominator_positive
+
+/-- The selected model tolerance is strictly positive. -/
+theorem positive (request : GridBoundaryAccuracy bounds columns rows target) : 0 < request.tolerance :=
+  request.toleranceLaws.positive
+
+/-- The selected model tolerance is at most one. -/
+theorem le_one (request : GridBoundaryAccuracy bounds columns rows target) : request.tolerance ≤ 1 :=
+  request.toleranceLaws.le_one
+
+/-- The payment coefficient times the model tolerance fits the requested target. -/
+theorem paid (request : GridBoundaryAccuracy bounds columns rows target) :
+    request.denominator * request.tolerance ≤ target :=
+  request.toleranceLaws.paid
 
 open Purelib.Approximation in
 open Purelib.Data in
@@ -113,24 +198,27 @@ def build (bounds : PrimitiveOverlapBounds clearance numerator) (columns rows : 
   have cancel : (denominator + target) * tolerance = target := by
     rw [Fraction.Field.mul_comm]
     exact Fraction.Field.div_mul_cancel_of_ne _ _ totalPositive.ne'
-  { slope := slope
-    slope_eq := rfl
-    seamFactor := seamFactor
-    seamFactor_eq := by dsimp only [seamFactor, columnCount, rowCount]; rw
-      [Aggregate.countCoordinate_eq, Aggregate.countCoordinate_eq]
-    cornerFactor := cornerFactor
-    cornerFactor_eq := by dsimp only [cornerFactor, columnCount, rowCount]; rw
-      [Aggregate.countCoordinate_eq, Aggregate.countCoordinate_eq]
-    denominator := denominator
-    denominator_eq := rfl
-    denominator_positive := denominatorPositive
+  { factors :=
+      { slope := slope
+        seamFactor := seamFactor
+        cornerFactor := cornerFactor
+        denominator := denominator }
+    factorLaws :=
+      { slope_eq := rfl
+        seamFactor_eq := by dsimp only [seamFactor, columnCount, rowCount]; rw
+          [Aggregate.countCoordinate_eq, Aggregate.countCoordinate_eq]
+        cornerFactor_eq := by dsimp only [cornerFactor, columnCount, rowCount]; rw
+          [Aggregate.countCoordinate_eq, Aggregate.countCoordinate_eq]
+        denominator_eq := rfl
+        denominator_positive := denominatorPositive }
     tolerance := tolerance
-    positive := positive
-    le_one := (Field.div_le_iff_pos totalPositive).2 (by
-      rw [Fraction.Field.one_mul]
-      exact le_add_of_nonneg_left denominatorPositive.le)
-    paid := (Arithmetic.mul_le_mul_of_nonneg_right_direct
-      (le_add_of_nonneg_right targetPositive.le) positive.le).trans_eq cancel
+    toleranceLaws :=
+      { positive := positive
+        le_one := (Field.div_le_iff_pos totalPositive).2 (by
+          rw [Fraction.Field.one_mul]
+          exact le_add_of_nonneg_left denominatorPositive.le)
+        paid := (Arithmetic.mul_le_mul_of_nonneg_right_direct
+          (le_add_of_nonneg_right targetPositive.le) positive.le).trans_eq cancel }
     gridRequest := GridPrimitiveAccuracy.build bounds columns tolerance positive }
 
 open Purelib.Riemann in

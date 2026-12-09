@@ -1,4 +1,5 @@
 module
+public import Purelib.Curves.Superelliptic.Charts.PowerScaling
 import Purelib.Algebra.Semiring.Normalization
 import Purelib.Algebra.Ring.Multiplication
 import Purelib.Data.Nat.Subtraction
@@ -55,6 +56,8 @@ not a declaration of a completed surface or an integration equality.
 
 namespace Purelib.Curves.Hyperelliptic.Charts.Reciprocal.HyperellipticReciprocal
 
+open Purelib.Curves.Superelliptic.Charts
+
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Data.Gaussian.Basic.Canonical
@@ -93,8 +96,8 @@ theorem degree_balance {genus : Nat} (curve : Hyperelliptic.Basic.HyperellipticC
 /-- A dense finite polynomial, usable by the existing finite root machinery. Reversal keeps zero affine constant terms;
 no degree-preservation shortcut is used to discard them. -/
 def polynomial {genus : Nat} (curve : Hyperelliptic.Basic.HyperellipticCurve genus) : GaussianPolynomial :=
-  DensePolynomial.shift (originOrder curve)
-    (reversed curve.polynomial)
+  PowerScaling.radicand curve.polynomial
+    (Reciprocal.HyperellipticReciprocal.originOrder curve)
 
 /-- The reciprocal chart polynomial evaluates to the reversed polynomial times its retained origin power. -/
 theorem polynomial_eval {genus : Nat} (curve : Hyperelliptic.Basic.HyperellipticCurve genus) (point :
@@ -110,10 +113,12 @@ theorem polynomial_identity {genus : Nat} (curve : Hyperelliptic.Basic.Hyperelli
     (point : Gaussian) (pointNonzero : point ≠ 0) :
     (polynomial curve).eval point = point ^ (2 * genus +
       2) * curve.polynomial.eval point⁻¹ := by
-  rw [polynomial_eval, Reciprocal.reversed_identity
-    curve.polynomial point pointNonzero,
-    ← degree_balance curve, pow_add]
-  ring1
+  have clearing : 2 * (genus + 1) = 2 * genus + 2 := by omega0
+  rw [← clearing]
+  exact PowerScaling.radicand_identity curve.polynomial 2 (genus + 1)
+    (Reciprocal.HyperellipticReciprocal.originOrder curve)
+    ((Reciprocal.HyperellipticReciprocal.degree_balance curve).trans clearing.symm)
+    point pointNonzero
 
 /-- At the missing affine endpoint the chart is regular (even degree), or has a single displayed factor `w` with nonzero
 remaining value (odd degree). -/
@@ -129,8 +134,8 @@ theorem origin_factor {genus : Nat} (curve : Hyperelliptic.Basic.HyperellipticCu
     | even => exact Or.inl (by rw [originOrder, shape])
 
 /-- Scale the original sheet coordinate by the reciprocal parameter to the genus-plus-one power. -/
-def rootCoordinate (genus : Nat) (point root : Gaussian)
-  : Gaussian := point ^ (genus + 1) * root
+def rootCoordinate (genus : Nat) (point root : Reciprocal.HyperellipticReciprocal.Gaussian)
+  : Gaussian := PowerScaling.rootCoordinate (genus + 1) point root
 
 /-- Reciprocal coordinate scaling preserves negation of the original sheet value. -/
 theorem rootCoordinate_neg (genus : Nat) (point root :
@@ -148,10 +153,12 @@ theorem residual_identity {genus : Nat} (curve : Hyperelliptic.Basic.Hyperellipt
     rootCoordinate genus point root ^ 2 -
       (polynomial curve).eval point =
       point ^ (2 * genus + 2) * (root ^ 2 - curve.polynomial.eval point⁻¹) := by
-  rw [rootCoordinate,
-    Algebra.Semiring.Normalization.product_pow, ← pow_mul, show (genus + 1) * 2 = 2 * genus + 2 by omega,
-    polynomial_identity curve point pointNonzero]
-  ring1
+  have clearing : 2 * (genus + 1) = 2 * genus + 2 := by omega0
+  rw [← clearing]
+  exact PowerScaling.residual_identity curve.polynomial 2 (genus + 1)
+    (Reciprocal.HyperellipticReciprocal.originOrder curve)
+    ((Reciprocal.HyperellipticReciprocal.degree_balance curve).trans clearing.symm)
+    point root pointNonzero
 
 /-- An exact affine sheet equation transports to the reciprocal chart equation away from parameter zero.
 

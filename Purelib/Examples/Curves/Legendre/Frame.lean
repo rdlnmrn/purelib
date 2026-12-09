@@ -1,6 +1,5 @@
 module
 import Purelib.Geometry.Rational.Box.Rotation
-import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Relation
 import Purelib.Data.Fin.Cases
 import Purelib.Data.Fin
 import Purelib.Geometry.Rational.Box.Basic
@@ -8,9 +7,6 @@ import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.RootIsolation.Owner.Family.Basic
 import Purelib.RootIsolation.Owner.Local.Basic
-import Purelib.RootIsolation.Progressive.Chamber.Target
-public import Purelib.Approximation.Gaussian.Name.Coherent.State.Exact
-import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
 import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Legendre.Paths
@@ -28,14 +24,12 @@ import Purelib.RootIsolation.FTA.Squarefree.Input
 public import Purelib.RootIsolation.Owner.Local.Transport
 import Purelib.RootIsolation.Progressive.Chamber.Frame
 import Mathlib.Algebra.Ring.Defs
-import Purelib.Approximation.Gaussian.Name.Coherent.State
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Separation
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
-import Purelib.RootIsolation.Progressive.Chamber.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 import Purelib.RootIsolation.Track.Basic
 
@@ -60,7 +54,6 @@ open Purelib.Data.Fin
 
 open Purelib.Examples
 
-open Purelib.Approximation
 open Purelib.Curves
 open Purelib
 open Purelib.Data
@@ -305,59 +298,24 @@ theorem owner_pairwise : forall left right : Fin 3, left ≠ right ->
   owner := owner
   pairwiseSeparated := owner_pairwise
 
-/-- The descending nonleading coefficients [-3,2,0] of the monic Legendre cubic at two. -/
-@[expose] def coefficientValues : List Gaussian.Basic.Canonical :=
-  [-(1 + parameter), parameter, 0]
-
-/-- The exact progressive coefficient table retaining the displayed cubic coefficients. -/
-@[expose] def coefficientTable :
-  Dense.Gaussian.Coefficient.Progressive.Table.ExplicitLegendreFrame.CoefficientTable where
-  entries := coefficientValues.map
-    Gaussian.Name.Coherent.State.Exact.ExplicitLegendreFrame.exactCoefficientState
-
-/-- The retained coefficient table has degree three. -/
-@[simp] theorem coefficientTable_degree :
-  coefficientTable.degree = 3 := rfl
-
-/-- The retained coefficient table reads back the original Legendre cubic at two. -/
-@[simp] theorem coefficientTable_polynomial :
-    coefficientTable.polynomial = Legendre.Paths.polynomial parameter := rfl
-
-/-- Every exact coefficient allowance lies below any positive target. -/
-theorem coefficientTable_allowances_lt {target : Fraction.Rational}
-    (positive : 0 < target) :
-    Dense.Gaussian.Coefficient.Progressive.Table.CoefficientTable.AllowancesLt
-      coefficientTable.entries target := by
-  simp only [coefficientTable, coefficientValues, List.map_cons,
-    List.map_nil,
-    Dense.Gaussian.Coefficient.Progressive.Table.CoefficientTable.AllowancesLt,
-    Gaussian.Name.Coherent.State.Exact.ExplicitLegendreFrame.exactCoefficientState_allowance]
-  exact ⟨positive, positive, positive, trivial⟩
-
 /-- The finite squarefreeness calculation for the displayed cubic. -/
 @[expose] def squarefree :
-    Dense.Gaussian.Squarefree.Basic.SquarefreeCertificate coefficientTable.polynomial
-      := by
-  rw [coefficientTable_polynomial]
-  exact Legendre.Squarefree.squarefreeAt parameter (by decide)
+    Dense.Gaussian.Squarefree.Basic.SquarefreeCertificate (Legendre.Paths.polynomial parameter) :=
+  Legendre.Squarefree.squarefreeAt parameter (by decide)
 
-/-- The displayed cubic with its retained squarefreeness and degree bound for finite root isolation. -/
-@[expose] def isolationInput : FTA.Squarefree.Input
-  coefficientTable.polynomial where
+/-- The displayed cubic with its squarefreeness and degree bound for finite root isolation. -/
+@[expose] def isolationInput : FTA.Squarefree.Input (Legendre.Paths.polynomial parameter) where
   squarefree := squarefree
   degreeAtLeastTwo := by decide
 
 /-- The exact root chamber.  The three local owners are the displayed boxes;
 the independent finite RFAP supplies only the degree-sharp maximality law. -/
 @[expose] def chamberFrame : Progressive.Chamber.Frame.ChamberFrame where
-  reference := coefficientTable
+  reference := Legendre.Paths.reference parameter
   chamber :=
     { degreeAtLeastTwo := by decide
       squarefree := squarefree
       owners := ownerFamily
-      referenceSmall := coefficientTable_allowances_lt
-        (Progressive.Chamber.Target.simpleRootChamberTarget_pos
-          coefficientTable squarefree ownerFamily)
       referenceMaximality :=
         (FTA.Squarefree.Build.Box.prove isolationInput).boxes.maximality }
 
@@ -414,6 +372,7 @@ the independent finite RFAP supplies only the degree-sharp maximality law. -/
     rcases Cases.three label with labelZero | labelOne | labelTwo <;>
       subst label <;> decide
   projectionOrder := projectionOrder
+  projectionSlope := 0
   projectionOwner := fun position =>
     Owner.Local.Transport.castOwner chamberFrame_polynomial.symm
       (projectionOwner position)

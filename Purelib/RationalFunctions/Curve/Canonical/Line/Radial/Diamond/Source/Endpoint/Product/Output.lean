@@ -93,35 +93,72 @@ abbrev Rows {entry : Quadrant} {pointData : VectorData Canonical 5}
     (0 + (originalWidth arc edge - 0) * (cellAt (partitions.get edge) cell).lower)
     (0 + (originalWidth arc edge - 0) * (cellAt (partitions.get edge) cell).upper)
 
-end Cells
-
-/-- Retained original source-cell programmes, observations and ordered whole folds of a product-image word.
-
-The exact tuple keeps each original preparation, coefficient expression,
-programme and head, together with its actual constructor equation. The
-cell inventory preserves signed word order. Only one whole geometric
-fold and one fold of the saved heads are retained; no per-head geometric
-observation or source/count relation is added.
--/
-abbrev Cells {parameter : Rational} {entry : Quadrant} {pointData : VectorData Canonical 5}
+set_option genInjectivity false in
+/-- Exact original provenance and fold equations for retained product-image cell caches. -/
+structure Laws {parameter : Rational} {entry : Quadrant} {pointData : VectorData Canonical 5}
     (partitions : DependentVector fun edge : Fin 5 =>
       AxisPartition 0 1 (cuts (pointData (start entry edge)) (pointData (finish edge))))
-    (source : Source parameter) (phase : Direction parameter) (arc : Prefix source phase) :=
-  (original : Cells.Preparations partitions source phase arc) ×
-  (expressions : {values : Cells.Rows partitions RationalPolynomial //
-    Cells.ExpressionsOriginal partitions source phase arc values}) ×
-  (programs : {values : Cells.Rows partitions RefinementProgram // values =
-    sourcePrograms partitions source phase arc original expressions.val expressions.property}) ×
-  (_heads : {values : Cells.Rows partitions CoherentNamed //
-    ∀ edge cell, (values.get edge) cell = ((programs.val.get edge) cell).output}) ×
-  (_pieceWords : {values : VectorData (List RefinementProgram) 5 //
-    ∀ edge, values edge = List.ofFn (fun cell => (programs.val.get edge) cell)}) ×
-  (occurrences : {values : List (Primitive.CellOccurrence partitions) //
-    values = Primitive.wordCells partitions (Endpoint.word arc.quadrant)}) ×
-  (_geometric : {value : GeometricApproximation // value = RefinementProgram.geometricSum
-    (occurrences.val.map fun occurrence => (programs.val.get occurrence.1) occurrence.2)}) ×
-  {output : CoherentNamed // output = RefinementProgram.outputSum
-    (occurrences.val.map fun occurrence => (programs.val.get occurrence.1) occurrence.2)}
+    (source : Source parameter) (phase : Direction parameter) (arc : Prefix source phase)
+    (preparations : Preparations partitions source phase arc)
+    (expressions : Rows partitions RationalPolynomial)
+    (programs : Rows partitions RefinementProgram)
+    (heads : Rows partitions CoherentNamed)
+    (pieceWords : VectorData (List RefinementProgram) 5)
+    (occurrences : List (Primitive.CellOccurrence partitions))
+    (geometric : GeometricApproximation) (output : CoherentNamed) : Prop where
+  /-- The retained expression bank uses the original source-quarter interval constructor. -/
+  expressions_eq : ExpressionsOriginal partitions source phase arc expressions
+  /-- The retained programmes are exactly the original factory on the same supplied source preparations and tables. -/
+  programs_eq : programs =
+    sourcePrograms partitions source phase arc preparations expressions expressions_eq
+  /-- Every saved bounded output head belongs to its same retained programme. -/
+  heads_eq : ∀ (edge : Fin 5) (cell : Fin (partitions.get edge).count),
+    (heads.get edge) cell = ((programs.get edge) cell).output
+  /-- Every saved programme row preserves the original bounded index order. -/
+  pieceWords_eq : ∀ edge : Fin 5, pieceWords edge = List.ofFn (fun cell => (programs.get edge) cell)
+  /-- The saved occurrence inventory is the exhaustive original cell word, including its order. -/
+  occurrences_eq : occurrences = Primitive.wordCells partitions (Endpoint.word arc.quadrant)
+  /-- The whole geometric fold retains precisely the saved programme occurrences. -/
+  geometric_eq : geometric = RefinementProgram.geometricSum
+    (occurrences.map fun occurrence => (programs.get occurrence.1) occurrence.2)
+  /-- The whole output fold retains precisely the saved programme occurrences. -/
+  output_eq : output = RefinementProgram.outputSum
+    (occurrences.map fun occurrence => (programs.get occurrence.1) occurrence.2)
+
+end Cells
+
+set_option genInjectivity false in
+/-- Retained original source-cell programmes, observations and ordered whole folds of a product-image word.
+
+The nominal structure keeps each original preparation, coefficient expression,
+programme and head, together with its actual constructor equations in `laws`.
+The cell inventory preserves signed word order. Only one whole geometric fold
+and one fold of the saved heads are retained; no per-head geometric
+observation or source/count relation is added.
+-/
+structure Cells {parameter : Rational} {entry : Quadrant} {pointData : VectorData Canonical 5}
+    (partitions : DependentVector fun edge : Fin 5 =>
+      AxisPartition 0 1 (cuts (pointData (start entry edge)) (pointData (finish edge))))
+    (source : Source parameter) (phase : Direction parameter) (arc : Prefix source phase) where
+  /-- The same retained source-parent preparation bank. -/
+  preparations : Cells.Preparations partitions source phase arc
+  /-- The same retained coefficient-expression bank. -/
+  expressions : Cells.Rows partitions RationalPolynomial
+  /-- The same original bounded programme bank. -/
+  programs : Cells.Rows partitions RefinementProgram
+  /-- The same saved output heads, without observing a programme again. -/
+  heads : Cells.Rows partitions CoherentNamed
+  /-- Each same retained bounded programme row. -/
+  pieceWords : VectorData (List RefinementProgram) 5
+  /-- The unchanged original word's ordered bounded occurrences. -/
+  occurrences : List (Primitive.CellOccurrence partitions)
+  /-- The single saved whole-cell geometric fold. -/
+  geometric : GeometricApproximation
+  /-- The single saved fold of the retained bounded output heads. -/
+  output : CoherentNamed
+  /-- Exact original constructor and fold provenance for every retained cell cache. -/
+  laws : Cells.Laws partitions source phase arc preparations expressions programs heads
+    pieceWords occurrences geometric output
 
 namespace Cells
 
@@ -130,74 +167,44 @@ variable {parameter : Rational} {entry : Quadrant} {pointData : VectorData Canon
     AxisPartition 0 1 (cuts (pointData (start entry edge)) (pointData (finish edge)))}
   {source : Source parameter} {phase : Direction parameter} {arc : Prefix source phase}
 
-/-- Read the same retained source-parent preparation bank. -/
-@[expose] def preparations (actual : Cells partitions source phase arc) :
-    Preparations partitions source phase arc := actual.1
-
-/-- Read the same retained coefficient-expression bank. -/
-@[expose] def expressions (actual : Cells partitions source phase arc) : Rows partitions RationalPolynomial :=
-  actual.2.1.val
-
-/-- Read the same original bounded programme bank. -/
-@[expose] def programs (actual : Cells partitions source phase arc) : Rows partitions RefinementProgram :=
-  actual.2.2.1.val
-
-/-- Read the same saved output heads, without observing a programme again. -/
-@[expose] def heads (actual : Cells partitions source phase arc) : Rows partitions CoherentNamed :=
-  actual.2.2.2.1.val
-
-/-- Read each same retained bounded programme row. -/
-@[expose] def pieceWords (actual : Cells partitions source phase arc) : VectorData (List RefinementProgram) 5 :=
-  actual.2.2.2.2.1.val
-
-/-- Read the unchanged original word's ordered bounded occurrences. -/
-@[expose] def occurrences (actual : Cells partitions source phase arc) : List (Primitive.CellOccurrence partitions) :=
-  actual.2.2.2.2.2.1.val
-
-/-- Read the single saved whole-cell geometric fold. -/
-@[expose] def geometric (actual : Cells partitions source phase arc) : GeometricApproximation :=
-  actual.2.2.2.2.2.2.1.val
-
-/-- Read the single saved fold of the retained bounded output heads. -/
-@[expose] def output (actual : Cells partitions source phase arc) : CoherentNamed :=
-  actual.2.2.2.2.2.2.2.val
-
 /-- The retained expression bank uses the original source-quarter interval constructor. -/
 theorem expressions_original (actual : Cells partitions source phase arc) :
-    ExpressionsOriginal partitions source phase arc actual.expressions := actual.2.1.property
+    ExpressionsOriginal partitions source phase arc actual.expressions :=
+  actual.laws.expressions_eq
 
 /-- The retained programmes are exactly the original factory on the same supplied source preparations and tables. -/
-theorem programs_original (actual : Cells partitions source phase arc) : actual.programs =
-    sourcePrograms partitions source phase arc actual.preparations actual.expressions actual.expressions_original :=
-  actual.2.2.1.property
+theorem programs_original (actual : Cells partitions source phase arc) :
+    actual.programs =
+      sourcePrograms partitions source phase arc actual.preparations actual.expressions actual.expressions_original :=
+  actual.laws.programs_eq
 
 /-- Every saved bounded output head belongs to its same retained programme. -/
-theorem heads_original (actual : Cells partitions source phase arc) (edge : Fin 5)
-    (cell : Fin (partitions.get edge).count) :
+theorem heads_original (actual : Cells partitions source phase arc)
+    (edge : Fin 5) (cell : Fin (partitions.get edge).count) :
     (actual.heads.get edge) cell = ((actual.programs.get edge) cell).output :=
-  actual.2.2.2.1.property edge cell
+  actual.laws.heads_eq edge cell
 
 /-- Every saved programme row preserves the original bounded index order. -/
 theorem pieceWords_original (actual : Cells partitions source phase arc) (edge : Fin 5) :
     actual.pieceWords edge = List.ofFn (fun cell => (actual.programs.get edge) cell) :=
-  actual.2.2.2.2.1.property edge
+  actual.laws.pieceWords_eq edge
 
 /-- The saved occurrence inventory is the exhaustive original cell word, including its order. -/
 theorem occurrences_original (actual : Cells partitions source phase arc) :
     actual.occurrences = Primitive.wordCells partitions (Endpoint.word arc.quadrant) :=
-  actual.2.2.2.2.2.1.property
+  actual.laws.occurrences_eq
 
 /-- The whole geometric fold retains precisely the saved programme occurrences. -/
-theorem geometric_original (actual : Cells partitions source phase arc) : actual.geometric =
-    RefinementProgram.geometricSum
+theorem geometric_original (actual : Cells partitions source phase arc) :
+    actual.geometric = RefinementProgram.geometricSum
       (actual.occurrences.map fun occurrence => (actual.programs.get occurrence.1) occurrence.2) :=
-  actual.2.2.2.2.2.2.1.property
+  actual.laws.geometric_eq
 
 /-- The whole output fold retains precisely the saved programme occurrences. -/
-theorem output_original (actual : Cells partitions source phase arc) : actual.output =
-    RefinementProgram.outputSum
+theorem output_original (actual : Cells partitions source phase arc) :
+    actual.output = RefinementProgram.outputSum
       (actual.occurrences.map fun occurrence => (actual.programs.get occurrence.1) occurrence.2) :=
-  actual.2.2.2.2.2.2.2.property
+  actual.laws.output_eq
 
 /-- Original factory provenance derives admission on the same retained source-parent preparation. -/
 theorem admitted (actual : Cells partitions source phase arc) (edge : Fin 5)
@@ -264,9 +271,9 @@ source reading, carry or admission on a different curve.
     (outputOriginal : output = RefinementProgram.outputSum
       (occurrences.map fun occurrence => (programs.get occurrence.1) occurrence.2)) :
     Cells partitions source phase arc :=
-  ⟨original, ⟨expressions, expressionsOriginal⟩, ⟨programs, programsOriginal⟩, ⟨heads, headsOriginal⟩,
-    ⟨pieceWords, pieceWordsOriginal⟩, ⟨occurrences, inventory⟩, ⟨geometric, geometricOriginal⟩,
-    ⟨output, outputOriginal⟩⟩
+  ⟨original, expressions, programs, heads, pieceWords, occurrences, geometric, output,
+    ⟨expressionsOriginal, programsOriginal, headsOriginal, pieceWordsOriginal,
+      inventory, geometricOriginal, outputOriginal⟩⟩
 
 /-- Folding the saved heads preserves the same programme word without another head observation. -/
 private theorem sum_heads (programs : Rows partitions RefinementProgram)

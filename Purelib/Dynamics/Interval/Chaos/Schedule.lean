@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
+import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
 public import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Data.Rat.Interval.Basic
 public import Purelib.Dynamics.Interval.EndpointCover
@@ -54,16 +54,26 @@ open Purelib.Dynamics.Interval.EndpointCover (Weak)
 /-! ### Constructive approximate order bounds (`ApproxLe`) for productive CCL channels -/
 
 set_option genInjectivity false in
+/-- Persistent-state witness for an `ApproxLe` slack bound `x.re ≤ y.re + eps`. -/
+structure ApproxLeWitness (a b : CoherentNamed) (eps : Rational) : Type 1 where
+  /-- Persistent state of the left coherent channel. -/
+  s1 : a.name.process.State
+  /-- Persistent state of the right coherent channel. -/
+  s2 : b.name.process.State
+  /-- Persistence of both states and the real-part slack inequality. -/
+  laws : PLift ((∀ {v : Canonical}, a.name.process.Possible s1 v → a.name.process.Possible a.name.state v) ∧
+           (∀ {v : Canonical}, b.name.process.Possible s2 v → b.name.process.Possible b.name.state v) ∧
+           ∀ {x y : Canonical}, a.name.process.Possible s1 x → b.name.process.Possible s2 y →
+             x.re ≤ y.re + eps)
+
+constructive_injectivity ApproxLeWitness
+
+set_option genInjectivity false in
 /-- Constructive non-strict order `a ≤ b` on arbitrary coherent channels without deciding `a < b ∨ a = b`:
 for every positive rational slack `eps > 0`, persistent states guarantee `x.re ≤ y.re + eps`. -/
 structure ApproxLe (a b : CoherentNamed) : Type 1 where
   /-- Given any slack `eps > 0`, produce persistent states bounding `x.re ≤ y.re + eps`. -/
-  bound : (eps : Rational) → 0 < eps →
-    (s1 : a.name.process.State) × (s2 : b.name.process.State) ×
-    PLift ((∀ {v : Canonical}, a.name.process.Possible s1 v → a.name.process.Possible a.name.state v) ∧
-           (∀ {v : Canonical}, b.name.process.Possible s2 v → b.name.process.Possible b.name.state v) ∧
-           ∀ {x y : Canonical}, a.name.process.Possible s1 x → b.name.process.Possible s2 y →
-             x.re ≤ y.re + eps)
+  bound : (eps : Rational) → 0 < eps → ApproxLeWitness a b eps
 
 constructive_injectivity ApproxLe
 
@@ -424,22 +434,8 @@ def cotransitiveStrict {a b : CoherentNamed} (hAB : Strict a b) (z : CoherentNam
 /-! ### Public `ScrambledPair` certificate -/
 
 set_option genInjectivity false in
-/-- Constructive Li–Yorke scrambled pair of productive operationally real CCL channels
-`(first, second)` for a rational polynomial `polynomial`, certifying:
-1. Uniform limsup separation (`gap ≥ sepGap > 0` at unbounded `divergeIndex k ≥ k`),
-2. Effective liminf approach (both `P^[approachIndex k](first)` and `P^[approachIndex k](second)`
-   lie inside a shared shrinking rational box `approachBox k` of width `< eps` for `k ≥ K(eps)`),
-3. Uniform asymptotic separation of both `first` and `second` from EVERY periodic orbit `z`
-   of ANY positive period `p > 0` (real or complex). -/
-structure ScrambledPair (polynomial : CoefficientPolynomial) : Type 2 where
-  /-- First productive operationally real CCL channel of the scrambled pair. -/
-  first : CoherentNamed
-  /-- Second productive operationally real CCL channel of the scrambled pair. -/
-  second : CoherentNamed
-  /-- Operational realness of `first`. -/
-  firstReal : NamedEquivalent first.name first.conj.name
-  /-- Operational realness of `second`. -/
-  secondReal : NamedEquivalent second.name second.conj.name
+/-- Convex-hull containment certificate for both channels of a scrambled pair. -/
+structure ScrambledPairHull (first second : CoherentNamed) : Type 2 where
   /-- Lower convex-hull bound containing the pair. -/
   hullLower : CoherentNamed
   /-- Upper convex-hull bound containing the pair. -/
@@ -448,6 +444,13 @@ structure ScrambledPair (polynomial : CoefficientPolynomial) : Type 2 where
   firstInHull : ApproxLe hullLower first × ApproxLe first hullUpper
   /-- `second` lies inside `[hullLower, hullUpper]`. -/
   secondInHull : ApproxLe hullLower second × ApproxLe second hullUpper
+
+constructive_injectivity ScrambledPairHull
+
+set_option genInjectivity false in
+/-- Uniform limsup separation certificate along an unbounded diverging iterate schedule. -/
+structure LimsupSeparation (polynomial : CoefficientPolynomial)
+    (first second : CoherentNamed) : Type 2 where
   /-- Uniform positive rational limsup separation threshold `δ > 0`. -/
   sepGap : Rational
   /-- Positivity of `sepGap`. -/
@@ -460,6 +463,13 @@ structure ScrambledPair (polynomial : CoefficientPolynomial) : Type 2 where
   limsupSeparated : (k : Nat) →
     { sep : OrbitSeparation (iterateChannel polynomial (divergeIndex k) first)
         (iterateChannel polynomial (divergeIndex k) second) // sepGap ≤ sep.gap }
+
+constructive_injectivity LimsupSeparation
+
+set_option genInjectivity false in
+/-- Effective liminf approach certificate via shared shrinking rational boxes. -/
+structure LiminfApproach (polynomial : CoefficientPolynomial)
+    (first second : CoherentNamed) : Type 2 where
   /-- Unbounded schedule of approaching iterate times. -/
   approachIndex : Nat → Nat
   /-- `approachIndex k ≥ k` for every stage `k`. -/
@@ -483,6 +493,13 @@ structure ScrambledPair (polynomial : CoefficientPolynomial) : Type 2 where
   such that for all `k ≥ K`, `approachBox k` has width `< eps`. -/
   liminfApproach : (eps : Rational) → 0 < eps →
     { K : Nat // ∀ k, K ≤ k → (approachBox k).upper - (approachBox k).lower < eps }
+
+constructive_injectivity LiminfApproach
+
+set_option genInjectivity false in
+/-- Uniform asymptotic separation of both channels from every periodic orbit of any positive period. -/
+structure PeriodicAvoidance (polynomial : CoefficientPolynomial)
+    (first second : CoherentNamed) : Type 2 where
   /-- Uniform positive rational separation threshold from every periodic orbit. -/
   periodicSepGap : Rational
   /-- Positivity of `periodicSepGap`. -/
@@ -504,6 +521,33 @@ structure ScrambledPair (polynomial : CoefficientPolynomial) : Type 2 where
     (r : { t : Nat // m ≤ t }) ×
     { sep : OrbitSeparation (iterateChannel polynomial r.val second)
         (iterateChannel polynomial r.val z) // periodicSepGap ≤ sep.gap }
+
+constructive_injectivity PeriodicAvoidance
+
+set_option genInjectivity false in
+/-- Constructive Li–Yorke scrambled pair of productive operationally real CCL channels
+`(first, second)` for a rational polynomial `polynomial`, certifying:
+1. Uniform limsup separation (`limsup`),
+2. Effective liminf approach (`liminf`),
+3. Uniform asymptotic separation of both `first` and `second` from EVERY periodic orbit `z`
+   of ANY positive period `p > 0` (real or complex) (`periodic`). -/
+structure ScrambledPair (polynomial : CoefficientPolynomial) : Type 2 where
+  /-- First productive operationally real CCL channel of the scrambled pair. -/
+  first : CoherentNamed
+  /-- Second productive operationally real CCL channel of the scrambled pair. -/
+  second : CoherentNamed
+  /-- Operational realness of `first`. -/
+  firstReal : NamedEquivalent first.name first.conj.name
+  /-- Operational realness of `second`. -/
+  secondReal : NamedEquivalent second.name second.conj.name
+  /-- Convex-hull bounds containing both channels. -/
+  hull : ScrambledPairHull first second
+  /-- Uniform limsup separation along an unbounded diverging schedule. -/
+  limsup : LimsupSeparation polynomial first second
+  /-- Effective liminf approach via shared shrinking rational boxes. -/
+  liminf : LiminfApproach polynomial first second
+  /-- Uniform asymptotic separation of both channels from every periodic orbit. -/
+  periodic : PeriodicAvoidance polynomial first second
 
 constructive_injectivity ScrambledPair
 

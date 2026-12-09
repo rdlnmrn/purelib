@@ -2,7 +2,7 @@ module
 
 public import Purelib.RootIsolation.Progressive.Power.Unit.Move.Frame
 public import Purelib.RootIsolation.Owner.Local.Preparation
-import Purelib.Polynomial.Power.Gaussian.Progressive.Coefficients
+import Purelib.Polynomial.Power.Gaussian.Reference
 import Purelib.RootIsolation.Owner.Local.Transport
 import Purelib.RootIsolation.Progressive.Power.Owner.Transport
 import Purelib.RootIsolation.Progressive.Power.Unit.Move.Budget
@@ -21,7 +21,7 @@ open Purelib.Data.Gaussian.Norm.Nonzero (nonzero_of_normSq_eq_one)
 open Purelib.Data.Nat.Positive (RootDegree)
 open Purelib.RootIsolation
 open Purelib.RootIsolation.Power.Unit.Move.Budget (UnitMoveSmall)
-open Purelib.Polynomial.Power.Gaussian.Progressive
+open Purelib.Polynomial.Power.Gaussian
 
 /-- Transport an exact cached source owner to its original matched target occurrence.
 
@@ -51,7 +51,7 @@ The complete target-owner equality identifies the original transported frame.
       (nonzero_of_normSq_eq_one sourceUnit) sourceUnit degree degreeTwo) index)
   let moved := Owner.Transport.transportedOwner degree cached movedSmall
   let retained := Owner.Local.Transport.castOwner
-    (Coefficients.coefficientTable_polynomial target degree).symm moved
+    (reference_polynomial target degree).symm moved
   { owner := retained
     owner_eq := by
       rcases prepared with ⟨owner, same⟩

@@ -12,7 +12,7 @@ import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Path
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
-import Purelib.Curves.Legendre.Paths
+import Purelib.Curves.Legendre.Paths.Polynomial
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction
@@ -27,7 +27,6 @@ import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Polynomial.Winding.Box.Basic
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedRefinementProgramCore
 import Purelib.Riemann.Integration.PreparedRefinementPrograms
 import Purelib.Riemann.Integration.PreparedSwitchedRefinements
@@ -655,28 +654,35 @@ opaque bBackwardAttempt (depth : Nat) :
       leftBoundaryInnerDepth workingLeftBoundary
       (branchSquareRootOwner 0 1)) :
     PreparedBoundaryDoublePath LoopBaseBranches.baseCurve :=
-  { leftAmbient := Cuts.Ambient LoopBaseBranches.baseCurve
-    rightAmbient := Cuts.Ambient LoopBaseBranches.baseCurve
-    connectorAmbient := Cuts.Ambient LoopBaseBranches.baseCurve
-    leftState := branchState 0
-    rightState := branchState 1
-    connector := workingAConnector
-    rightBoundaryPath := workingRightBoundary
-    leftBoundaryPath := workingLeftBoundary
-    forwardDepth := connectorInnerDepth
-    rightBoundaryDepth := rightBoundaryInnerDepth
-    backwardDepth := connectorInnerDepth
-    leftBoundaryDepth := leftBoundaryInnerDepth
+  { geometry :=
+      { left :=
+          { ambient := Cuts.Ambient LoopBaseBranches.baseCurve
+            state := branchState 0
+            boundaryPath := workingLeftBoundary }
+        right :=
+          { ambient := Cuts.Ambient LoopBaseBranches.baseCurve
+            state := branchState 1
+            boundaryPath := workingRightBoundary }
+        connectorAmbient := Cuts.Ambient LoopBaseBranches.baseCurve
+        connector := workingAConnector }
     rootDiameter := workingRootDiameter
     rootDiameterPositive := workingRootDiameter_positive
-    forwardOwner := branchSquareRootOwner 0 0
-    forwardChecked := forward
-    rightBoundaryOwner := branchSquareRootOwner 1 0
-    rightBoundaryChecked := rightBoundary
-    backwardOwner := branchSquareRootOwner 1 1
-    backwardChecked := backward
-    leftBoundaryOwner := branchSquareRootOwner 0 1
-    leftBoundaryChecked := leftBoundary }
+    forwardBank :=
+      { depth := connectorInnerDepth
+        owner := branchSquareRootOwner 0 0
+        checked := forward }
+    rightBoundaryBank :=
+      { depth := rightBoundaryInnerDepth
+        owner := branchSquareRootOwner 1 0
+        checked := rightBoundary }
+    backwardBank :=
+      { depth := connectorInnerDepth
+        owner := branchSquareRootOwner 1 1
+        checked := backward }
+    leftBoundaryBank :=
+      { depth := leftBoundaryInnerDepth
+        owner := branchSquareRootOwner 0 1
+        checked := leftBoundary } }
 
 /-- The unsubdivided owner-boundary cycle represented by the prepared
 loop-base A-cycle data. -/
@@ -882,10 +888,11 @@ total by the general finite preparation theorem. -/
       workingBBackwardConnector
         (branchSquareRootOwner 2 1)) :
     PreparedDoublePath LoopBaseBranches.baseCurve :=
-  { ambient := Cuts.Ambient LoopBaseBranches.baseCurve
-    start := (branchState 0).box.anchor
-    finish := (branchState 2).box.anchor
-    basePath := workingBConnector
+  { geometry :=
+      { ambient := Cuts.Ambient LoopBaseBranches.baseCurve
+        start := (branchState 0).box.anchor
+        finish := (branchState 2).box.anchor
+        basePath := workingBConnector }
     depth := bConnectorInnerDepth
     rootDiameter := workingRootDiameter
     rootDiameterPositive := workingRootDiameter_positive

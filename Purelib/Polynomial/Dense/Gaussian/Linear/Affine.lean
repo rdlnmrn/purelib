@@ -5,7 +5,7 @@ import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Gaussian.Constants
 public import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
-public import Purelib.Polynomial.Dense.Multiplication
+import Purelib.Polynomial.Dense.Multiplication
 
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.Ring

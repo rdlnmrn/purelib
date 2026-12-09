@@ -60,25 +60,17 @@ section SeparatedRestartInput
 variable {p : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : Box}
 variable {separation : Dense.Gaussian.Derivative.Separation.Basic.Certificate p ambient}
 
-/-- Restart directly on the predictable centered square, retaining an
-explicit upper bound for the Newton linearization so that the resulting
-boundary-clearance formula is known before any later owner is read. -/
-def centeredStateWithMajorant
+/-- Retain a supplied boundary clearance on the same predictable Newton square.
+
+The separated restart certifies winding four on that exact square. Its
+four ambient line certificates consume the supplied same clearance, allowing
+several original owner preparations to reuse a common cached bound.
+-/
+def centeredStateWithClearance
     (degreeAtLeastTwo : 2 <= p.natDegree)
     (input : Newton.Restart.Separated.Basic.SeparatedRestartInput separation)
-    (linearizationMajorant : Fraction.Rational)
-    (linearizationMajorantPositive : 0 < linearizationMajorant)
-    (linearizationUpper : forall z : Gaussian.Basic.Canonical,
-      Box.Boundary.OnBoxBoundary input.centeredBox z ->
-        Data.Gaussian.Norm.Basic.normSq
-          ((Dense.Gaussian.Newton.Box.Linearization.newtonLinearization p input.source).eval z) <=
-            linearizationMajorant) :
+    (clearance : Clearance.Box.Boundary.Basic.BoundaryClearance p input.centeredBox) :
     State.WindingOne.Basic.WindingOneState p input.centeredBox := by
-  let clearance :=
-    Clearance.Box.Boundary.Newton.Square.Separated.separatedNewtonSquareBoundaryClearanceWithMajorant
-      degreeAtLeastTwo input.newton input.sourceRefines input.radiusPositive
-      input.centeredBox_refines input.displacementSmall input.taylorSmall
-      linearizationMajorant linearizationMajorantPositive linearizationUpper
   have windingFour :
       Winding.Box.Basic.quadrupledBoxWinding p input.centeredBox = 4 :=
     Winding.Box.Newton.Square.Separated.quadrupledBoxWinding_eq_four_of_separatedNewtonSquare
@@ -95,6 +87,29 @@ def centeredStateWithMajorant
       ambientRightClearance := Clearance.Box.Boundary.Lines.rightOfBoundary clearance
       ambientBottomClearance := Clearance.Box.Boundary.Lines.bottomOfBoundary clearance
       ambientTopClearance := Clearance.Box.Boundary.Lines.topOfBoundary clearance }
+
+/-- Restart on the predictable centered square with a retained positive linearization majorant.
+
+The exact majorant gives the boundary-clearance quotient before any later
+owner is read. The same clearance supplies all four ambient line certificates.
+-/
+def centeredStateWithMajorant
+    (degreeAtLeastTwo : 2 <= p.natDegree)
+    (input : Newton.Restart.Separated.Basic.SeparatedRestartInput separation)
+    (linearizationMajorant : Fraction.Rational)
+    (linearizationMajorantPositive : 0 < linearizationMajorant)
+    (linearizationUpper : forall z : Gaussian.Basic.Canonical,
+      Box.Boundary.OnBoxBoundary input.centeredBox z ->
+        Data.Gaussian.Norm.Basic.normSq
+          ((Dense.Gaussian.Newton.Box.Linearization.newtonLinearization p input.source).eval z) <=
+            linearizationMajorant) :
+    State.WindingOne.Basic.WindingOneState p input.centeredBox :=
+  let clearance :=
+    Clearance.Box.Boundary.Newton.Square.Separated.separatedNewtonSquareBoundaryClearanceWithMajorant
+      degreeAtLeastTwo input.newton input.sourceRefines input.radiusPositive
+      input.centeredBox_refines input.displacementSmall input.taylorSmall
+      linearizationMajorant linearizationMajorantPositive linearizationUpper
+  input.centeredStateWithClearance degreeAtLeastTwo clearance
 
 /-- The restarted centered state retains the exact clearance quotient from the supplied linearization majorant.
 

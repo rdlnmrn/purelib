@@ -2,8 +2,7 @@ module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.SourceCount
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Variation
-import Purelib.Data.Int.Arithmetic
-import Purelib.Polynomial.Winding.Box.Constant
+meta import Purelib.Elab.ConstructiveInjectivity
 
 /-! Count original characteristic owners on a paid parameter cell. -/
 
@@ -23,8 +22,24 @@ open Purelib.Polynomial
 open Dense.Gaussian.Squarefree.Decomposition
 open Clearance.Box.Boundary.Basic (BoundaryClearance)
 
+set_option genInjectivity false in
+/-- The original boundary and its retained left endpoint spectrum. -/
+structure BoundaryPreparation {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
+    (cell : ParameterCell piece) (boundary : Rational) extends BoundaryWitness piece hermitian cell boundary where
+  /-- The original exact characteristic spectrum at the retained anchor. -/
+  spectrum : BoxSpectrum piece cell.lower
+  /-- The retained spectrum is the computation at the displayed cell endpoint. -/
+  spectrum_eq : spectrum = BoxSpectrum.prepare piece cell.lower
+
+constructive_injectivity BoundaryPreparation
+
+/-- Prepare the exact boundary guard and its original left spectrum once. -/
+@[expose] def prepareBoundary {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
+    (cell : ParameterCell piece) (boundary : Rational) : BoundaryPreparation piece hermitian cell boundary :=
+  ⟨prepareBoundaryWitness piece hermitian cell boundary, BoxSpectrum.prepare piece cell.lower, rfl⟩
+
 variable {n : Nat} {piece : RawPiece n} {t : Rational}
-variable (spectrum : RationalSpectrum piece t) (target : Box) (proper : target.Proper)
+variable (spectrum : BoxSpectrum piece t) (target : Box) (proper : target.Proper)
 variable (clearance : BoundaryClearance (atParameter piece.entries ⟨t, 0⟩) target)
 variable {epsilon : Rational} (positive : 0 < epsilon) (budget : Nat)
 
@@ -89,18 +104,7 @@ theorem SliceCountAttempt.winding (attempt : SliceCountAttempt spectrum target p
     change some 0 = some total at resolved
     have totalZero : total = 0 := (Option.some.inj resolved).symm
     subst total
-    let p := atParameter piece.entries ⟨t, 0⟩
-    have normalized : p.normalize = Dense.Gaussian.Constants.gaussianConstant p.leadingCoeff :=
-      Dense.Basic.DensePolynomial.normalize_eq_constant_leadingCoeff_of_degree_zero nonzero degree
-    calc
-      Winding.Box.Basic.quadrupledBoxWinding p target =
-          Winding.Box.Basic.quadrupledBoxWinding p.normalize target :=
-        (Winding.Box.Basic.quadrupledBoxWinding_normalize p target).symm
-      _ = Winding.Box.Basic.quadrupledBoxWinding
-          (Dense.Gaussian.Constants.gaussianConstant p.leadingCoeff) target := by rw [normalized]
-      _ = 0 := Winding.Box.Constant.quadrupledBoxWinding_gaussianConstant
-        (Dense.Basic.DensePolynomial.leadingCoeff_ne_zero nonzero) target
-      _ = 4 * ((0 : Nat) : Int) := by rfl
+    exact (quadrupledBoxWinding_of_degree_zero nonzero degree target).trans (by rfl)
   | positive preprocessing factors nonempty pairwise observed dimension scans actual row rowEq =>
     change sourceFactorRowCount spectrum preprocessing factors nonempty pairwise observed target proper clearance
       positive budget scans actual row = some total at resolved
@@ -122,31 +126,37 @@ The proof compares independently computed source windings through the retained
 boundary preparations; equality does not identify or transport root owners.
 -/
 theorem sliceCounts_eq_on_cell
-    (leftClear : EndpointClear leftPrepared.anchor.diagonalization)
-    (leftPaid : 4 * ((n : Rational) * leftPrepared.variation) ≤ leftClear.inverse.actionGap)
-    (rightClear : EndpointClear rightPrepared.anchor.diagonalization)
-    (rightPaid : 4 * ((n : Rational) * rightPrepared.variation) ≤ rightClear.inverse.actionGap)
-    (firstSpectrum : RationalSpectrum piece first) (secondSpectrum : RationalSpectrum piece second)
+    (leftWitness : BoundaryWitness piece hermitian cell left)
+    (rightWitness : BoundaryWitness piece hermitian cell right)
+    (leftClear : EndpointClear leftWitness.anchor.diagonalization)
+    (leftPaid : 4 * ((n : Rational) * leftWitness.variation) ≤ leftClear.inverse.actionGap)
+    (rightClear : EndpointClear rightWitness.anchor.diagonalization)
+    (rightPaid : 4 * ((n : Rational) * rightWitness.variation) ≤ rightClear.inverse.actionGap)
+    (firstSpectrum : BoxSpectrum piece first) (secondSpectrum : BoxSpectrum piece second)
     (firstAttempt : SliceCountAttempt firstSpectrum (spectralRectangle left right height ordered heightPositive)
-      properRectangle (rectangleClearance ordered height heightPositive leftPrepared leftClear leftPaid rightPrepared
-        rightClear rightPaid first firstInside) positive budget)
+      properRectangle (rectangleClearance ordered height heightPositive
+        leftWitness leftClear leftPaid
+        rightWitness rightClear rightPaid first firstInside) positive budget)
     (secondAttempt : SliceCountAttempt secondSpectrum (spectralRectangle left right height ordered heightPositive)
-      properRectangle (rectangleClearance ordered height heightPositive leftPrepared leftClear leftPaid rightPrepared
-        rightClear rightPaid second secondInside) positive budget)
+      properRectangle (rectangleClearance ordered height heightPositive
+        leftWitness leftClear leftPaid
+        rightWitness rightClear rightPaid second secondInside) positive budget)
     (firstCount secondCount : Nat) (firstResolved : firstAttempt.count = some firstCount)
     (secondResolved : secondAttempt.count = some secondCount) : firstCount = secondCount := by
   have firstWinding := SliceCountAttempt.winding firstSpectrum _ properRectangle
-    (rectangleClearance ordered height heightPositive leftPrepared leftClear leftPaid rightPrepared rightClear
-      rightPaid first firstInside) positive budget firstAttempt firstCount firstResolved
+    (rectangleClearance ordered height heightPositive
+      leftWitness leftClear leftPaid
+      rightWitness rightClear rightPaid first firstInside)
+    positive budget firstAttempt firstCount firstResolved
   have secondWinding := SliceCountAttempt.winding secondSpectrum _ properRectangle
-    (rectangleClearance ordered height heightPositive leftPrepared leftClear leftPaid rightPrepared rightClear
-      rightPaid second secondInside) positive budget secondAttempt secondCount secondResolved
+    (rectangleClearance ordered height heightPositive
+      leftWitness leftClear leftPaid
+      rightWitness rightClear rightPaid second secondInside)
+    positive budget secondAttempt secondCount secondResolved
   have along := characteristicWinding_eq_on_cell ordered height heightPositive properRectangle
-    leftPrepared leftClear leftPaid rightPrepared rightClear rightPaid firstInside secondInside
-  have equal : (4 : Int) * (firstCount : Int) = 4 * (secondCount : Int) :=
-    firstWinding.symm.trans (along.trans secondWinding)
-  apply Int.ofNat.inj
-  exact Data.Int.Arithmetic.eq_of_mul_eq_mul_left (by decide : (4 : Int) ≠ 0) equal
+    leftWitness leftClear leftPaid
+    rightWitness rightClear rightPaid firstInside secondInside
+  exact nat_eq_of_four_mul_eq (firstWinding.symm.trans (along.trans secondWinding))
 
 set_option genInjectivity false in
 /-- A cell attempt retains unpaid boundaries or both original slice attempts.
@@ -174,21 +184,25 @@ inductive CellCountOutcome where
       (rightObserved : rightPrepared.outcome = .clear rightClear rightAnchor rightPaid)
       (firstAttempt : SliceCountAttempt leftPrepared.spectrum
         (spectralRectangle left right height ordered heightPositive) properRectangle
-        (rectangleClearance ordered height heightPositive leftPrepared leftClear leftPaid rightPrepared rightClear
-          rightPaid cell.lower ⟨le_rfl, cell.ordered⟩) positive budget)
+        (rectangleClearance ordered height heightPositive
+          leftPrepared.toBoundaryWitness leftClear leftPaid
+          rightPrepared.toBoundaryWitness rightClear rightPaid cell.lower ⟨le_rfl, cell.ordered⟩) positive budget)
       (firstEq : firstAttempt = prepareSliceCount leftPrepared.spectrum
         (spectralRectangle left right height ordered heightPositive) properRectangle
-        (rectangleClearance ordered height heightPositive leftPrepared leftClear leftPaid rightPrepared rightClear
-          rightPaid cell.lower ⟨le_rfl, cell.ordered⟩) positive budget)
-      (secondSpectrum : RationalSpectrum piece second)
-      (secondSpectrumEq : secondSpectrum = RationalSpectrum.prepare piece second)
+        (rectangleClearance ordered height heightPositive
+          leftPrepared.toBoundaryWitness leftClear leftPaid
+          rightPrepared.toBoundaryWitness rightClear rightPaid cell.lower ⟨le_rfl, cell.ordered⟩) positive budget)
+      (secondSpectrum : BoxSpectrum piece second)
+      (secondSpectrumEq : secondSpectrum = BoxSpectrum.prepare piece second)
       (secondAttempt : SliceCountAttempt secondSpectrum (spectralRectangle left right height ordered heightPositive)
-        properRectangle (rectangleClearance ordered height heightPositive leftPrepared leftClear leftPaid rightPrepared
-          rightClear rightPaid second secondInside) positive budget)
+        properRectangle (rectangleClearance ordered height heightPositive
+          leftPrepared.toBoundaryWitness leftClear leftPaid
+          rightPrepared.toBoundaryWitness rightClear rightPaid second secondInside) positive budget)
       (secondEq : secondAttempt = prepareSliceCount secondSpectrum
         (spectralRectangle left right height ordered heightPositive) properRectangle
-        (rectangleClearance ordered height heightPositive leftPrepared leftClear leftPaid rightPrepared rightClear
-          rightPaid second secondInside) positive budget)
+        (rectangleClearance ordered height heightPositive
+          leftPrepared.toBoundaryWitness leftClear leftPaid
+          rightPrepared.toBoundaryWitness rightClear rightPaid second secondInside) positive budget)
 
 /-- Compute both cell-slice attempts when the retained boundary scans pay. -/
 @[expose] def prepareCellCountOutcome : CellCountOutcome positive budget ordered height heightPositive
@@ -205,12 +219,14 @@ inductive CellCountOutcome where
     | unresolved clear anchor unpaid =>
       exact .rightUnpaid (by rw [rightObserved]; trivial)
     | clear rightClear rightAnchor rightPaid =>
-      let firstClearance := rectangleClearance ordered height heightPositive leftPrepared leftClear leftPaid
-        rightPrepared rightClear rightPaid cell.lower ⟨le_rfl, cell.ordered⟩
-      let secondClearance := rectangleClearance ordered height heightPositive leftPrepared leftClear leftPaid
-        rightPrepared rightClear rightPaid second secondInside
+      let firstClearance := rectangleClearance ordered height heightPositive
+        leftPrepared.toBoundaryWitness leftClear leftPaid
+        rightPrepared.toBoundaryWitness rightClear rightPaid cell.lower ⟨le_rfl, cell.ordered⟩
+      let secondClearance := rectangleClearance ordered height heightPositive
+        leftPrepared.toBoundaryWitness leftClear leftPaid
+        rightPrepared.toBoundaryWitness rightClear rightPaid second secondInside
       let firstAttempt := prepareSliceCount leftPrepared.spectrum _ properRectangle firstClearance positive budget
-      let secondSpectrum := RationalSpectrum.prepare piece second
+      let secondSpectrum := BoxSpectrum.prepare piece second
       let secondAttempt := prepareSliceCount secondSpectrum _ properRectangle secondClearance positive budget
       exact .paid leftClear leftAnchor leftPaid leftObserved rightClear rightAnchor rightPaid rightObserved
         firstAttempt rfl secondSpectrum rfl secondAttempt rfl
@@ -237,11 +253,8 @@ structure CellCountPreparation where
 @[expose] def prepareCellCount : CellCountPreparation positive budget ordered height heightPositive properRectangle
     (hermitian := hermitian) (cell := cell) second secondInside :=
   let leftBoundary := prepareBoundary piece hermitian cell left
-  let rightAnchor := prepareEndpoint (shifted (piece.eval cell.lower) ⟨right, 0⟩)
-    (shifted_real_hermitian (piece.eval_hermitian hermitian cell.lower) right)
   let rightBoundary : BoundaryPreparation piece hermitian cell right :=
-    ⟨leftBoundary.spectrum, leftBoundary.spectrum_eq, cell.variation, rfl, rightAnchor, rfl,
-      prepareBoundaryOutcome rightAnchor cell.variation, rfl⟩
+    ⟨prepareBoundaryWitness piece hermitian cell right, leftBoundary.spectrum, leftBoundary.spectrum_eq⟩
   ⟨leftBoundary, rfl, rightBoundary, rfl, prepareCellCountOutcome positive budget ordered height heightPositive
     properRectangle leftBoundary rightBoundary second secondInside, rfl⟩
 
@@ -278,8 +291,11 @@ theorem CellCountOutcome.counts_eq
         rw [firstReading, secondReading] at resolved
         cases resolved
         exact sliceCounts_eq_on_cell positive budget ordered height heightPositive properRectangle
-          leftPrepared rightPrepared cell.lower second ⟨le_rfl, cell.ordered⟩ secondInside
+          cell.lower second ⟨le_rfl, cell.ordered⟩ secondInside
+          leftPrepared.toBoundaryWitness rightPrepared.toBoundaryWitness
           leftClear leftPaid rightClear rightPaid leftPrepared.spectrum secondSpectrum firstAttempt secondAttempt
           firstCount secondCount firstReading secondReading
 
 end Purelib.LinearAlgebra.SpectralFlow.Clusters
+
+end

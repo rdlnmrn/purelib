@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Examples.Geometry.GraphStrip.UpperEnvelope.Euclidean.Turning
-public import Purelib.RationalFunctions.Multivariate.Differential
+import Purelib.RationalFunctions.Multivariate.Differential
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 

@@ -41,7 +41,6 @@ import Purelib.Integration.Path.IncrementArea
 import Purelib.Riemann.Integration.PreparedRefinementMovement
 import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Tactic.Ring
 
 open Purelib.Data.Gaussian.Norm

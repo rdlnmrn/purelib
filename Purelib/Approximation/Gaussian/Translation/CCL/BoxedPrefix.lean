@@ -60,15 +60,17 @@ def boxedPrefixRepresentation :
   Observation := Certificate
   Possible certificate value := certificate.Possible value
   witness certificate := certificate.witness
-  witness_possible certificate :=
-    ⟨certificate.witness_nonzero, certificate.witness_represented⟩
   Refines inner outer := Refinement.Refines inner outer
-  refines_refl := Refines.refl
-  refines_trans innerMiddle middleOuter := innerMiddle.trans middleOuter
-  possible_persists refines possible := refines.possible_persists possible
   precisionSq certificate := certificate.box.diagonalSq
-  precisionSq_nonneg certificate := certificate.box.diagonalSq_nonneg
   boundary := .projective
+  laws := by
+    exact
+      { witness_possible := fun certificate =>
+          ⟨certificate.witness_nonzero, certificate.witness_represented⟩
+        refines_refl := Refines.refl
+        refines_trans := fun innerMiddle middleOuter => innerMiddle.trans middleOuter
+        possible_persists := fun refines possible => refines.possible_persists possible
+        precisionSq_nonneg := fun certificate => certificate.box.diagonalSq_nonneg }
 
 open Purelib.Data.Rat in
 /-- The direct boxed-prefix-to-ball observation map. It does not claim a reverse conversion of an arbitrary isolated

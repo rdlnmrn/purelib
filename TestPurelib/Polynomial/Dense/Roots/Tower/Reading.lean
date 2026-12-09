@@ -45,8 +45,9 @@ private def sourceRequests : Sources request.budget leading 1 request.tolerance 
   Sources.prepare request.budget leading 1 request.tolerance (by decide) request.positive
 
 /-- The cached inverse, scale, complete target count and active terminal cap have their expected values. -/
-private theorem source_requests_compute : sourceRequests.coefficientInverse = 1 ∧
-    sourceRequests.inverseNorm = 1 ∧ sourceRequests.scale = 1 / 2 ∧ sourceRequests.targets.length = 2 ∧
+private theorem source_requests_compute : sourceRequests.scaling.coefficientInverse = 1 ∧
+    sourceRequests.scaling.inverseNorm = 1 ∧ sourceRequests.scaling.scale = 1 / 2 ∧
+      sourceRequests.targets.length = 2 ∧
       sourceRequests.targets[1]'(by decide +kernel) = request.tolerance := by decide +kernel
 
 /-- A strictly interior rational candidate with a small, nonzero original source residual. -/
@@ -90,13 +91,13 @@ private theorem sourcePayments : expansion.Pays sourceRequests.targets :=
 /-- The actual first source payment supplies its same original generator request. -/
 private theorem first_generator_paid : residual ≤ request.tolerance := by
   have bounded := sourceRequests.scaled_residual_le request.positive.le sourcePayments.head_eval
-  have unit : sourceRequests.inverseNorm = 1 := source_requests_compute.right.left
+  have unit : sourceRequests.scaling.inverseNorm = 1 := source_requests_compute.right.left
   rewrite [unit, mul_one] at bounded
   exact bounded
 
 /-- The actual original source expansion automatically constructs every paid original stage and correspondence. -/
 private def sampled : Sampled request.budget GaussianReading.identity rfl [candidate, -candidate]
-    (request.tolerance * sourceRequests.inverseNorm) :=
+    (request.tolerance * sourceRequests.scaling.inverseNorm) :=
   sourceRequests.realize GaussianReading.identity rfl source
     (Purelib.Polynomial.Dense.Map.map_id source).symm
     [candidate, -candidate] expansion

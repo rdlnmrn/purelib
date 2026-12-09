@@ -41,36 +41,93 @@ open Purelib.RootIsolation.SquareRoot.Preparation.Bank.Adaptive (Task Selected)
 variable {genus : Nat} {curve : Curves.Hyperelliptic.Basic.HyperellipticCurve genus}
 
 open Purelib.Curves.Hyperelliptic in
-open Purelib.Polynomial in
 open Purelib.RootIsolation in
+set_option genInjectivity false in
+/-- One endpoint ambient box paired with its winding-one state for boundary replay. -/
+structure BoundaryEndpointState (curve : Basic.HyperellipticCurve genus) where
+  /-- Original ambient box of the winding-one state. -/
+  ambient : Box
+  /-- Actual winding-one state on the retained ambient box. -/
+  state : State.WindingOne.Basic.WindingOneState curve.polynomial ambient
+
+open Purelib.Curves.Hyperelliptic in
+set_option genInjectivity false in
+/-- The four endpoint root owners retained for a four-part boundary replay. -/
+structure BoundaryOwners (curve : Basic.HyperellipticCurve genus) (leftAnchor rightAnchor : Gaussian) where
+  /-- Original root owner at the forward path's start. -/
+  forward : Owner (curve.polynomial.eval leftAnchor)
+  /-- Original root owner for the right-state boundary. -/
+  right : Owner (curve.polynomial.eval rightAnchor)
+  /-- Original root owner at the backward path's start. -/
+  backward : Owner (curve.polynomial.eval rightAnchor)
+  /-- Original root owner for the left-state boundary. -/
+  left : Owner (curve.polynomial.eval leftAnchor)
+
+open Purelib.Curves.Hyperelliptic in
+open Purelib.Polynomial in
 set_option genInjectivity false in
 /-- Original owners and paths for a four-part boundary replay.
 
 Retains both winding-one states, the clear connector and its containment, four distinct root owners and a positive
 target root diameter. -/
 structure BoundaryInput (curve : Basic.HyperellipticCurve genus) where
-  /-- Original ambient box of the left winding-one state. -/ leftAmbient : Box
-  /-- Original ambient box of the right winding-one state. -/ rightAmbient : Box
-  /-- Ambient box for the retained clear connector. -/ connectorAmbient : Box
-  /-- Actual left winding-one state. -/ leftState : State.WindingOne.Basic.WindingOneState curve.polynomial leftAmbient
-  /-- Actual right winding-one state. -/ rightState : State.WindingOne.Basic.WindingOneState curve.polynomial
-    rightAmbient
-  /-- Original clear connector between the retained state anchors. -/ connector : ClearPath
-    curve.polynomial connectorAmbient leftState.box.anchor rightState.box.anchor
-  /-- Containment certificate for the actual retained path. -/ within : connector.WithinAmbient
-  /-- Original root owner at the forward path's start. -/ forwardOwner : Owner (curve.polynomial.eval
-    leftState.box.anchor)
-  /-- Original root owner for the right-state boundary. -/ rightOwner : Owner (curve.polynomial.eval
-    rightState.box.anchor)
-  /-- Original root owner at the backward path's start. -/ backwardOwner : Owner (curve.polynomial.eval
-    rightState.box.anchor)
-  /-- Original root owner for the left-state boundary. -/ leftOwner : Owner (curve.polynomial.eval leftState.box.anchor)
-  /-- Requested positive root diameter. -/ diameter : Coordinate
-  /-- Strict positivity of the retained diameter. -/ positive : 0 < diameter
+  /-- Original ambient box and winding-one state on the left endpoint. -/
+  leftEndpoint : BoundaryEndpointState curve
+  /-- Original ambient box and winding-one state on the right endpoint. -/
+  rightEndpoint : BoundaryEndpointState curve
+  /-- Ambient box for the retained clear connector. -/
+  connectorAmbient : Box
+  /-- Original clear connector between the retained state anchors. -/
+  connector : ClearPath curve.polynomial connectorAmbient
+    leftEndpoint.state.box.anchor rightEndpoint.state.box.anchor
+  /-- Containment certificate for the actual retained path. -/
+  within : connector.WithinAmbient
+  /-- Four endpoint root owners for the forward, right, backward and left parts. -/
+  owners : BoundaryOwners curve leftEndpoint.state.box.anchor rightEndpoint.state.box.anchor
+  /-- Requested positive root diameter. -/
+  diameter : Coordinate
+  /-- Strict positivity of the retained diameter. -/
+  positive : 0 < diameter
 
 constructive_injectivity BoundaryInput
 
 namespace BoundaryInput
+
+/-- Original ambient box of the left winding-one state. -/
+abbrev leftAmbient (input : BoundaryInput curve) : Box :=
+  input.leftEndpoint.ambient
+
+/-- Original ambient box of the right winding-one state. -/
+abbrev rightAmbient (input : BoundaryInput curve) : Box :=
+  input.rightEndpoint.ambient
+
+open Purelib.RootIsolation in
+/-- Actual left winding-one state. -/
+abbrev leftState (input : BoundaryInput curve) :
+    State.WindingOne.Basic.WindingOneState curve.polynomial input.leftAmbient :=
+  input.leftEndpoint.state
+
+open Purelib.RootIsolation in
+/-- Actual right winding-one state. -/
+abbrev rightState (input : BoundaryInput curve) :
+    State.WindingOne.Basic.WindingOneState curve.polynomial input.rightAmbient :=
+  input.rightEndpoint.state
+
+/-- Original root owner at the forward path's start. -/
+abbrev forwardOwner (input : BoundaryInput curve) : Owner (curve.polynomial.eval input.leftState.box.anchor) :=
+  input.owners.forward
+
+/-- Original root owner for the right-state boundary. -/
+abbrev rightOwner (input : BoundaryInput curve) : Owner (curve.polynomial.eval input.rightState.box.anchor) :=
+  input.owners.right
+
+/-- Original root owner at the backward path's start. -/
+abbrev backwardOwner (input : BoundaryInput curve) : Owner (curve.polynomial.eval input.rightState.box.anchor) :=
+  input.owners.backward
+
+/-- Original root owner for the left-state boundary. -/
+abbrev leftOwner (input : BoundaryInput curve) : Owner (curve.polynomial.eval input.leftState.box.anchor) :=
+  input.owners.left
 
 open Purelib.RootIsolation in
 /-- Singleton adaptive task for the original forward connector and owner. -/
@@ -114,28 +171,35 @@ def restore (input : BoundaryInput curve)
     (backward : Selected input.backward input.diameter input.positive)
     (left : Selected input.left input.diameter input.positive) :
       PreparedBoundaryDoublePath curve where
-  leftAmbient := input.leftAmbient
-  rightAmbient := input.rightAmbient
-  connectorAmbient := input.connectorAmbient
-  leftState := input.leftState
-  rightState := input.rightState
-  connector := input.connector
-  rightBoundaryPath := ownerBoundaryPath input.rightState
-  leftBoundaryPath := ownerBoundaryPath input.leftState
-  forwardDepth := forward.depth
-  rightBoundaryDepth := right.depth
-  backwardDepth := backward.depth
-  leftBoundaryDepth := left.depth
+  geometry :=
+    { left :=
+        { ambient := input.leftAmbient
+          state := input.leftState
+          boundaryPath := ownerBoundaryPath input.leftState }
+      right :=
+        { ambient := input.rightAmbient
+          state := input.rightState
+          boundaryPath := ownerBoundaryPath input.rightState }
+      connectorAmbient := input.connectorAmbient
+      connector := input.connector }
   rootDiameter := input.diameter
   rootDiameterPositive := input.positive
-  forwardOwner := input.forwardOwner
-  forwardChecked := forward.banks.head
-  rightBoundaryOwner := input.rightOwner
-  rightBoundaryChecked := right.banks.head
-  backwardOwner := input.backwardOwner
-  backwardChecked := backward.banks.head
-  leftBoundaryOwner := input.leftOwner
-  leftBoundaryChecked := left.banks.head
+  forwardBank :=
+    { depth := forward.depth
+      owner := input.forwardOwner
+      checked := forward.banks.head }
+  rightBoundaryBank :=
+    { depth := right.depth
+      owner := input.rightOwner
+      checked := right.banks.head }
+  backwardBank :=
+    { depth := backward.depth
+      owner := input.backwardOwner
+      checked := backward.banks.head }
+  leftBoundaryBank :=
+    { depth := left.depth
+      owner := input.leftOwner
+      checked := left.banks.head }
 
 open Purelib.RootIsolation in
 /-- The restored four-part boundary equals its original construction.
@@ -182,13 +246,22 @@ def ofOwners (branches : BranchIsolation.Data curve) (higher : 1 < curve.polynom
       refinement)))
     (leftOwner : Owner (curve.polynomial.eval (refinedTrackAnchor branches higher left refinement))) :
       BoundaryInput curve :=
-  { leftAmbient := _, rightAmbient := _, connectorAmbient := _
-    leftState := refinedState branches higher left refinement
-    rightState := refinedState branches higher right refinement
+  { leftEndpoint :=
+      { ambient := _
+        state := refinedState branches higher left refinement }
+    rightEndpoint :=
+      { ambient := _
+        state := refinedState branches higher right refinement }
+    connectorAmbient := _
     connector := connectorAt branches higher left right refinement
     within := connectorAt_withinAmbient branches higher left right refinement
-    forwardOwner := forwardOwner, rightOwner := rightOwner, backwardOwner := backwardOwner, leftOwner := leftOwner
-    diameter := 1, positive := by decide }
+    owners :=
+      { forward := forwardOwner
+        right := rightOwner
+        backward := backwardOwner
+        left := leftOwner }
+    diameter := 1
+    positive := by decide }
 
 end BoundaryInput
 
@@ -240,10 +313,11 @@ owners and selected executable banks. -/
 def restore (input : BridgeInput curve) (selected : Selected input.tasks
   input.diameter input.positive) :
     PreparedDoublePath curve where
-  ambient := input.ambient
-  start := input.start
-  finish := input.finish
-  basePath := input.path
+  geometry :=
+    { ambient := input.ambient
+      start := input.start
+      finish := input.finish
+      basePath := input.path }
   depth := selected.depth
   rootDiameter := input.diameter
   rootDiameterPositive := input.positive

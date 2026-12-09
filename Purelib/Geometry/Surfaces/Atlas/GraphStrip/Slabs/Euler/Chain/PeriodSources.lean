@@ -1,10 +1,11 @@
 module
 
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Preparation.Cell
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Euler.Chain.PeriodFrame
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Curvature.Period
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Euler.Chain.PeriodBounds
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Geodesic
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Frame.Corner
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Frame.Corner
 import Purelib.Geometry.Plane.Metric.Connection.Expressions
 import Purelib.Data.List.Rat.Linear
 import Purelib.Data.Rat.Fraction.Field

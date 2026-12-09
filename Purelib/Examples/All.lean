@@ -8,6 +8,7 @@ public import formalisations.DivineProportions.Examples
 public import formalisations.RationalRotations.Examples
 
 public import Purelib.Examples.Topology.Surface.Sewing.ComposedArea
+public import Purelib.Examples.Curves.Hyperelliptic.Periods.Computational
 public import Purelib.Examples.Curves.Hyperelliptic.Periods.Normalized
 public import Purelib.Examples.Riemann.Periods.PolynomialObservations
 public import Purelib.Examples.Integration.Algebraic.SquareFactor.PolynomialObservations
@@ -19,6 +20,7 @@ public import Purelib.Examples.Transcendence
 public import Purelib.Examples.Topology.Chern.QiWuZhang
 public import Purelib.Examples.Topology.Chern.MultiBand
 public import Purelib.Examples.Geometry.Poncelet.WorkedExamples
+public import Purelib.Examples.Calculus.Analytic.WorkedExamples
 
 public section
 

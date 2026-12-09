@@ -1,6 +1,7 @@
 module
 
 import Purelib.Data.List.Append
+import Purelib.Data.List.Map
 import Purelib.Data.List.Reverse
 
 /-!
@@ -50,5 +51,18 @@ public theorem append_parts {Alpha : Type u} (entries : List Alpha) (count : Nat
     (entries.splitAt count).1 ++ (entries.splitAt count).2 = entries :=
   (congrArg (fun pair : List Alpha × List Alpha => pair.1 ++ pair.2)
     (at_eq (entries := entries) (count := count))).trans (List.take_append_drop count entries)
+
+/-- Read both original split parts through the same map and aligned prefix length.
+
+The complete mapped word certifies the two boundaries of the split. The
+actual prefix and remainder are the original list split outputs.
+-/
+public theorem map_parts {Item : Type u} {Reading : Type v} (read : Item → Reading)
+    (actual : List Item) (count : Nat) (first remaining : List Reading)
+    (countRead : count = first.length) (word : actual.map read = first ++ remaining) :
+    (actual.splitAt count).1.map read = first ∧ (actual.splitAt count).2.map read = remaining := by
+  rewrite [at_eq, Map.map_take, Map.map_drop, word, countRead,
+    Append.take_length_append, Append.drop_length_append]
+  exact ⟨rfl, rfl⟩
 
 end Purelib.Data.List.Split

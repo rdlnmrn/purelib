@@ -2,6 +2,7 @@ module
 
 import Purelib.Geometry.Triangles.ClippedTriangle.Fan.Continuation
 import Purelib.Geometry.Rational.Affine
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! Ordinary-import use of actual successive cuts on retained fan occurrences. -/
 
@@ -13,7 +14,7 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Triangles
 open Purelib.Geometry.Rational
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 /-- The two translated input triangles used to test a later actual cut. -/

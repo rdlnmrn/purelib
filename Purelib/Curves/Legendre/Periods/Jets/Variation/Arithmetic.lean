@@ -1,11 +1,12 @@
 module
 
+import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
 public import Purelib.Curves.Legendre.Periods.Jets.Variation.Sampling
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Observation.Cache
 public import Purelib.Riemann.RootContinuation.CertifiedSquareRoot.Sampling.Bounds
 public import Purelib.Calculus.Jet.Quadratic.Perturbation
 public import Purelib.Data.Fin
-import Purelib.Curves.Legendre.Paths
+import Purelib.Curves.Legendre.Paths.Polynomial
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-! # Actual arithmetic observations of the two retained Legendre coefficient banks

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Reconditioning
+import Purelib.Riemann.RootContinuation.CoherentRoot.Reconditioning
 public import Purelib.RootIsolation.Progressive.Chamber.Path.Transport
 public import Purelib.RootIsolation.Owner.Local.Track
 public import Purelib.RootIsolation.Owner.Local.Preparation

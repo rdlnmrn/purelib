@@ -1,7 +1,7 @@
 module
 
 public import Purelib.RationalFunctions.Ascending.Rational.Bounds.Coordinates
-public import Purelib.Polynomial.Ascending.Rational.Secant.Interval
+import Purelib.Polynomial.Ascending.Rational.Secant.Interval
 public import Purelib.Polynomial.Dense.Rational.Sign.Interval.Basic
 public import Purelib.Polynomial.Dense.GCD
 public import Purelib.Polynomial.Clearance.Pair.Bezout

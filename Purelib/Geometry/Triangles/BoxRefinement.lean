@@ -19,6 +19,7 @@ import Purelib.Data.List.Membership
 import Purelib.Data.List.Map
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Finite rectangle insertion in an ordered triangle
 
@@ -48,8 +49,7 @@ open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open Purelib.Topology.Mesh
 open Purelib.Topology.Polygon.Stokes (EdgeReordering OrientedEdge OrientedTriangle pairedEdgeOccurrences)
 open Purelib.Topology.Surface.Sewing
-open Purelib.Integration.Energy
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Projective.Hermitian (HermitianForm distanceSqForm)
 
@@ -905,8 +905,7 @@ theorem faceBarrier_zero_of_area_zero {query : Canonical} (face : CoordinateTria
         Purelib.Data.Gaussian.Basic.sub_self, Purelib.Data.Gaussian.Norm.Basic.normSq_zero]
     · have swapped : LiesOnTriangle.Weights (point query) (point face.first)
           (point face.third) (point face.second) :=
-        ⟨weights.firstWeight, weights.thirdWeight, weights.secondWeight,
-          weights.firstNonnegative, weights.thirdNonnegative, weights.secondNonnegative,
+        ⟨weights.firstEntry, weights.thirdEntry, weights.secondEntry,
           (show weights.firstWeight + weights.thirdWeight + weights.secondWeight =
             weights.firstWeight + weights.secondWeight + weights.thirdWeight by ring1).trans weights.normalized,
           (show Affine.affineCombinationThree weights.firstWeight (point face.first)

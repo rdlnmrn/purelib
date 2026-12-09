@@ -12,27 +12,15 @@ open Purelib.Data.Rat
 
 open Purelib.Polynomial
 
-section
-@[expose] public section
+/-! Finite rational witnesses for nonzero dense polynomials. -/
 
-/-!
-# Gcd-reduced constructive Sturm root counts
-
-A univariate curve event is represented by the signed remainder chain of a
-polynomial and its derivative after their executable common gcd has been
-divided out.  This module packages that reduction using only the finite dense
-Euclidean program.  It also constructs one bounded-search cut avoiding every
-member of the reduced chain.
-
-The doubled count is an integer endpoint-variation difference.  No roots,
-ordered closure, or set of parameter values is formed.
--/
+public section
 
 namespace Purelib.Polynomial.Dense.Rational.Nonzero.Witness
 
 /-- A finite coefficient-count search supplies one displayed nonzero value
 of every represented nonzero coordinate polynomial. -/
-def nonzeroParameter (p :
+@[expose] def nonzeroParameter (p :
   Dense.Rational.Basic.CoordinatePolynomial) (nonzero : p.isZero = false) :
     Fraction.Rational :=
   Dense.Rational.Nonzero.Search.Central.centralSearchValue p p.natDegree
@@ -44,6 +32,16 @@ theorem eval_nonzeroParameter
     p.eval (nonzeroParameter p nonzero) ≠ 0 :=
   (Dense.Rational.Nonzero.Search.Central.centralSearchValue_spec p p.natDegree
     (a := 0) (b := 1) (by decide) nonzero (Nat.le_refl _)).1
+
+/-- Vanishing at every rational input forces the dense polynomial to pass its zero test.
+
+For a nonzero coefficient table the finite search produces a contradicting input. -/
+theorem isZero_of_all_zero (p : Dense.Rational.Basic.CoordinatePolynomial) (zeros : ∀ x, p.eval x = 0) :
+    p.isZero = true := by
+  cases zero : p.isZero with
+  | true => rfl
+  | false => exact (eval_nonzeroParameter p zero (zeros (nonzeroParameter p zero))).elim
+
 end Purelib.Polynomial.Dense.Rational.Nonzero.Witness
 
 end

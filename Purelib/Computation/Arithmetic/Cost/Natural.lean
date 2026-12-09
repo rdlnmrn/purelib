@@ -1,7 +1,5 @@
 module
-
 public import Purelib.Data.Nat.BitWidth
-public import Purelib.Algebra.Semiring.Nat
 
 /-!
 # Natural multiplication width charges

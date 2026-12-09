@@ -118,9 +118,28 @@ theorem get_diagSignConj {k : Nat} (s : Fin k → Int) (A : IntMat k) (i j : Fin
 
 /-- Symmetric swap of index `0` and index `p` in an `(m + 1) × (m + 1)` matrix. -/
 @[expose] def swap0 {m : Nat} (p : Fin (m + 1)) (A : IntMat (m + 1)) : IntMat (m + 1) :=
+  if p.val = 0 then A else
   let idx (x : Fin (m + 1)) : Fin (m + 1) :=
     if x.val = 0 then p else if x.val = p.val then ⟨0, Nat.zero_lt_succ m⟩ else x
   ofFn (fun i j => A.get (idx i) (idx j))
+
+/-- Pointwise evaluation of `IntMat.swap0`. -/
+theorem get_swap0 {m : Nat} (p : Fin (m + 1)) (A : IntMat (m + 1)) (i j : Fin (m + 1)) :
+    (A.swap0 p).get i j =
+      A.get (if i.val = 0 then p else if i.val = p.val then ⟨0, Nat.zero_lt_succ m⟩ else i)
+            (if j.val = 0 then p else if j.val = p.val then ⟨0, Nat.zero_lt_succ m⟩ else j) := by
+  unfold swap0
+  by_cases hp : p.val = 0
+  · rw [ite_eq_left hp]
+    have hp0 : p = ⟨0, Nat.zero_lt_succ m⟩ := Fin.ext hp
+    have hId : ∀ x : Fin (m + 1),
+        (if x.val = 0 then p else if x.val = p.val then ⟨0, Nat.zero_lt_succ m⟩ else x) = x := by
+      intro x
+      by_cases hx : x.val = 0
+      · rw [ite_eq_left hx, hp0]; exact Fin.ext hx.symm
+      · rw [ite_eq_right hx, ite_eq_right (by omega0)]
+    rw [hId i, hId j]
+  · rw [ite_eq_right hp, get_ofFn]
 
 /-- Symmetric congruence adding row/col `q` to row/col `p` (`e_p ↦ e_p + e_q`). -/
 @[expose] def addBasis {k : Nat} (p q : Fin k) (A : IntMat k) : IntMat k :=
@@ -146,11 +165,191 @@ theorem get_diagSignConj {k : Nat} (s : Fin k → Int) (A : IntMat k) (i j : Fin
   let g := gcdRows A.rows
   if g = 0 then 1 else g
 
+private theorem list_map_length {α β : Type} (f : α → β) :
+    ∀ (xs : List α), (xs.map f).length = xs.length
+  | [] => rfl
+  | _ :: rest => congrArg Nat.succ (list_map_length f rest)
+
+private theorem list_map_getElem {α β : Type} (f : α → β) :
+    ∀ (xs : List α) (i : Nat) (hi : i < xs.length),
+      (xs.map f)[i]'(by rw [list_map_length]; exact hi) = f (xs[i]'hi)
+  | [], _, hi => False.elim (Nat.not_lt_zero _ hi)
+  | _ :: _, 0, _ => rfl
+  | _ :: rest, i + 1, hi => list_map_getElem f rest i (Nat.lt_of_succ_lt_succ hi)
+
 /-- Divide every entry of `A` by `A.content` using exact truncated division `truncDivNat`,
 keeping matrix entries small while preserving exact congruence up to a positive scalar. -/
 @[expose] def primitive {k : Nat} (A : IntMat k) : IntMat k :=
   let g := A.content
-  ofFn (fun i j => truncDivNat (A.get i j) g)
+  if g = 1 then A else
+  { rows := A.rows.map (fun row => row.map (fun x => truncDivNat x g))
+    rowLen := by rw [list_map_length, A.rowLen]
+    colLen := fun i hi => by
+      have hi' : i < A.rows.length := by rw [list_map_length] at hi; exact hi
+      rw [list_map_getElem _ A.rows i hi', list_map_length, A.colLen i hi'] }
+
+private theorem get_primitive {k : Nat} (A : IntMat k) (i j : Fin k) :
+    A.primitive.get i j = truncDivNat (A.get i j) A.content := by
+  unfold primitive
+  by_cases hg : A.content = 1
+  · rw [ite_eq_left hg, hg, Kernel.truncDivNat_one]
+  · rw [ite_eq_right hg]
+    unfold get
+    have hi' : i.val < A.rows.length := by rw [A.rowLen]; exact i.isLt
+    have hj' : j.val < (A.rows[i.val]'hi').length := by rw [A.colLen i.val hi']; exact j.isLt
+    have hRow := list_map_getElem (fun row => row.map (fun x => truncDivNat x A.content)) A.rows i.val hi'
+    exact (list_getElem_congr hRow j.val _ (by rw [list_map_length]; exact hj')).trans
+      (list_map_getElem (fun x => truncDivNat x A.content) (A.rows[i.val]'hi') j.val hj')
+
+/-- Compute one unnormalized Schur complement row directly from row tail `bRow` and pivot row tail `vRow`. -/
+@[expose] def schurRow (absD sgnD vi : Int) : List Int → List Int → List Int
+  | bij :: bRest, vj :: vRest => (absD * bij - sgnD * (vi * vj)) :: schurRow absD sgnD vi bRest vRest
+  | _, _ => []
+
+private theorem schurRow_length (absD sgnD vi : Int) :
+    ∀ {bRow vRow : List Int}, bRow.length = vRow.length →
+      (schurRow absD sgnD vi bRow vRow).length = bRow.length
+  | [], [], _ => rfl
+  | _ :: _, [], h => by cases h
+  | [], _ :: _, h => by cases h
+  | _ :: bRest, _ :: vRest, h =>
+      congrArg Nat.succ (schurRow_length absD sgnD vi (Nat.succ.inj h))
+
+private theorem schurRow_getElem (absD sgnD vi : Int) :
+    ∀ {bRow vRow : List Int} (hLen : bRow.length = vRow.length)
+      (j : Nat) (hj : j < bRow.length),
+      (schurRow absD sgnD vi bRow vRow)[j]'(by rw [schurRow_length absD sgnD vi hLen]; exact hj) =
+        absD * bRow[j]'hj - sgnD * (vi * vRow[j]'(hLen ▸ hj))
+  | [], _, _, _, hj => False.elim (Nat.not_lt_zero _ hj)
+  | _ :: _, [], h, _, _ => by cases h
+  | _ :: _, _ :: _, _, 0, _ => rfl
+  | _ :: bRest, _ :: vRest, hLen, j + 1, hj =>
+      schurRow_getElem absD sgnD vi (Nat.succ.inj hLen) j (Nat.lt_of_succ_lt_succ hj)
+
+/-- Compute all rows of the unnormalized Schur complement directly from `A.rows.tail` and `vRow`. -/
+@[expose] def schurRawRows (absD sgnD : Int) (vRow : List Int) : List (List Int) → List (List Int)
+  | [] => []
+  | (vi :: bRow) :: rest => schurRow absD sgnD vi bRow vRow :: schurRawRows absD sgnD vRow rest
+  | [] :: rest => [] :: schurRawRows absD sgnD vRow rest
+
+private theorem schurRawRows_length (absD sgnD : Int) (vRow : List Int) :
+    ∀ rows : List (List Int), (schurRawRows absD sgnD vRow rows).length = rows.length
+  | [] => rfl
+  | [] :: rest => congrArg Nat.succ (schurRawRows_length absD sgnD vRow rest)
+  | (_ :: _) :: rest => congrArg Nat.succ (schurRawRows_length absD sgnD vRow rest)
+
+private theorem schurRawRows_getElem (absD sgnD : Int) (vRow : List Int) :
+    ∀ (rows : List (List Int)) (i : Nat) (hi : i < rows.length) (vi : Int) (bRow : List Int),
+      rows[i]'hi = vi :: bRow →
+      (schurRawRows absD sgnD vRow rows)[i]'(by rw [schurRawRows_length]; exact hi) =
+        schurRow absD sgnD vi bRow vRow
+  | [], _, hi, _, _, _ => False.elim (Nat.not_lt_zero _ hi)
+  | [] :: _, 0, _, _, _, h => by cases h
+  | (vi' :: bRow') :: _, 0, _, _, _, h => by
+      injection h with h1 h2; subst h1; subst h2; rfl
+  | [] :: rest, i + 1, hi, vi, bRow, h =>
+      schurRawRows_getElem absD sgnD vRow rest i (Nat.lt_of_succ_lt_succ hi) vi bRow h
+  | (_ :: _) :: rest, i + 1, hi, vi, bRow, h =>
+      schurRawRows_getElem absD sgnD vRow rest i (Nat.lt_of_succ_lt_succ hi) vi bRow h
+
+/-- Unnormalized fraction-free symmetric Schur complement computed directly over `A.rows`. -/
+@[expose] def schurRaw {m : Nat} (A : IntMat (m + 1)) : IntMat m :=
+  match hRows : A.rows with
+  | [] => False.elim (by have h := A.rowLen; rw [hRows] at h; cases h)
+  | row0 :: restRows =>
+      match hRow0 : row0 with
+      | [] =>
+          False.elim (by
+            have h0 : 0 < A.rows.length := by rw [A.rowLen]; exact Nat.zero_lt_succ m
+            have h := A.colLen 0 h0
+            have hGet : A.rows[0]'h0 = [] :=
+              list_getElem_congr hRows 0 h0 (Nat.zero_lt_succ _)
+            rw [hGet] at h; cases h)
+      | d :: vRow =>
+          let absD : Int := (d.natAbs : Int)
+          let sgnD : Int := if 0 < d then 1 else -1
+          { rows := schurRawRows absD sgnD vRow restRows
+            rowLen := by
+              rw [schurRawRows_length]
+              have h := A.rowLen; rw [hRows] at h
+              exact Nat.succ.inj h
+            colLen := fun i hi => by
+              have hi' : i < restRows.length := by rw [schurRawRows_length] at hi; exact hi
+              have hSucc : i + 1 < A.rows.length := by
+                rw [hRows]; exact Nat.succ_lt_succ hi'
+              have hRowLen : (restRows[i]'hi').length = m + 1 := by
+                have h := A.colLen (i + 1) hSucc
+                have hGet : A.rows[i + 1]'hSucc = restRows[i]'hi' :=
+                  list_getElem_congr hRows (i + 1) hSucc (Nat.succ_lt_succ hi')
+                rw [hGet] at h; exact h
+              have hvLen : vRow.length = m := by
+                have h0 : 0 < A.rows.length := by rw [A.rowLen]; exact Nat.zero_lt_succ m
+                have h := A.colLen 0 h0
+                have hGet : A.rows[0]'h0 = d :: vRow :=
+                  list_getElem_congr hRows 0 h0 (Nat.zero_lt_succ _)
+                rw [hGet] at h; exact Nat.succ.inj h
+              cases hRi : restRows[i]'hi' with
+              | nil => rw [hRi] at hRowLen; cases hRowLen
+              | cons vi bRow =>
+                  have hbLen : bRow.length = m := by
+                    rw [hRi] at hRowLen; exact Nat.succ.inj hRowLen
+                  rw [schurRawRows_getElem absD sgnD vRow restRows i hi' vi bRow hRi,
+                      schurRow_length absD sgnD vi (hbLen.trans hvLen.symm), hbLen] }
+
+private theorem schurRaw_eq_ofFn {m : Nat} (A : IntMat (m + 1)) :
+    A.schurRaw =
+      let d := A.get ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩
+      let absD : Int := (d.natAbs : Int)
+      let sgnD : Int := if 0 < d then 1 else -1
+      ofFn (fun i j =>
+        let bij := A.get i.succ j.succ
+        let vi := A.get i.succ ⟨0, Nat.zero_lt_succ m⟩
+        let vj := A.get ⟨0, Nat.zero_lt_succ m⟩ j.succ
+        absD * bij - sgnD * (vi * vj)) := by
+  refine ext (fun i j => ?_)
+  rw [get_ofFn]
+  rcases A with ⟨rows, rowLen, colLen⟩
+  cases rows with
+  | nil => cases rowLen
+  | cons row0 restRows =>
+      cases row0 with
+      | nil =>
+          have h := colLen 0 (Nat.zero_lt_succ _)
+          cases h
+      | cons d vRow =>
+          have hiRest : i.val < restRows.length := by
+            have := Nat.succ.inj rowLen; rw [this]; exact i.isLt
+          have hRowLen : (restRows[i.val]'hiRest).length = m + 1 :=
+            colLen (i.val + 1) (Nat.succ_lt_succ hiRest)
+          have hvLen : vRow.length = m := Nat.succ.inj (colLen 0 (Nat.zero_lt_succ _))
+          cases hRi : restRows[i.val]'hiRest with
+          | nil => rw [hRi] at hRowLen; cases hRowLen
+          | cons vi bRow =>
+              have hbLen : bRow.length = m := by
+                rw [hRi] at hRowLen; exact Nat.succ.inj hRowLen
+              have hRowEq : (schurRawRows (d.natAbs : Int) (if 0 < d then 1 else -1) vRow restRows)[i.val]'(by
+                  rw [schurRawRows_length]; exact hiRest) =
+                  schurRow (d.natAbs : Int) (if 0 < d then 1 else -1) vi bRow vRow :=
+                schurRawRows_getElem _ _ vRow restRows i.val hiRest vi bRow hRi
+              have hLeft : (schurRaw ⟨(d :: vRow) :: restRows, rowLen, colLen⟩).get i j =
+                  (d.natAbs : Int) * bRow[j.val]'(hbLen ▸ j.isLt) -
+                    (if 0 < d then (1 : Int) else -1) * (vi * vRow[j.val]'(hvLen ▸ j.isLt)) := by
+                unfold get schurRaw
+                dsimp only
+                exact (list_getElem_congr hRowEq j.val _ (by
+                    rw [schurRow_length _ _ _ (hbLen.trans hvLen.symm), hbLen]; exact j.isLt)).trans
+                  (schurRow_getElem _ _ vi (hbLen.trans hvLen.symm) j.val (hbLen ▸ j.isLt))
+              have hBij : (IntMat.mk ((d :: vRow) :: restRows) rowLen colLen).get i.succ j.succ =
+                  bRow[j.val]'(hbLen ▸ j.isLt) := by
+                unfold get
+                exact list_getElem_congr hRi (j.val + 1) _
+                  (by rw [hRi] at hRowLen; rw [hRowLen]; exact j.succ.isLt)
+              have hVi : (IntMat.mk ((d :: vRow) :: restRows) rowLen colLen).get i.succ
+                  ⟨0, Nat.zero_lt_succ m⟩ = vi := by
+                unfold get
+                exact list_getElem_congr hRi 0 _ (Nat.zero_lt_succ _)
+              rw [hLeft, hBij, hVi]
+              rfl
 
 /-- Fraction-free symmetric Schur complement of an `(m + 1) × (m + 1)` matrix with nonzero
 top-left pivot `d = A.get 0 0 ≠ 0`:
@@ -159,15 +358,7 @@ normalized by dividing out its positive content GCD.
 Since `S' = |d| · (B - (1/d) v vᵀ)` with `|d| > 0`, `S'` has the exact same Sylvester inertia
 as the rational Schur complement. -/
 @[expose] def schurElim {m : Nat} (A : IntMat (m + 1)) : IntMat m :=
-  let d := A.get ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩
-  let absD : Int := (d.natAbs : Int)
-  let sgnD : Int := if 0 < d then 1 else -1
-  let raw : IntMat m := ofFn (fun i j =>
-    let bij := A.get i.succ j.succ
-    let vi := A.get i.succ ⟨0, Nat.zero_lt_succ m⟩
-    let vj := A.get ⟨0, Nat.zero_lt_succ m⟩ j.succ
-    absD * bij - sgnD * (vi * vj))
-  raw.primitive
+  A.schurRaw.primitive
 
 end IntMat
 
@@ -342,9 +533,7 @@ private theorem findOffDiagPivot_neg {m : Nat} (A : IntMat (m + 1)) :
 private theorem swap0_neg {m : Nat} (p : Fin (m + 1)) (A : IntMat (m + 1)) :
     A.neg.swap0 p = (A.swap0 p).neg := by
   refine IntMat.ext (fun i j => ?_)
-  rw [IntMat.get_neg]
-  unfold IntMat.swap0
-  rw [IntMat.get_ofFn, IntMat.get_ofFn, IntMat.get_neg]
+  rw [IntMat.get_neg, IntMat.get_swap0, IntMat.get_swap0, IntMat.get_neg]
 
 private theorem addBasis_neg {k : Nat} (p q : Fin k) (A : IntMat k) :
     A.neg.addBasis p q = (A.addBasis p q).neg := by
@@ -416,15 +605,14 @@ private theorem content_neg {k : Nat} (A : IntMat k) : A.neg.content = A.content
 
 private theorem primitive_neg {k : Nat} (A : IntMat k) : A.neg.primitive = A.primitive.neg := by
   refine IntMat.ext (fun i j => ?_)
-  rw [IntMat.get_neg]
-  unfold IntMat.primitive
-  rw [IntMat.get_ofFn, IntMat.get_ofFn, IntMat.get_neg, content_neg]
+  rw [IntMat.get_neg, IntMat.get_primitive, IntMat.get_primitive, IntMat.get_neg, content_neg]
   exact Kernel.truncDivNat_neg_left (A.get i j) A.content
 
 private theorem schurElim_neg {m : Nat} (A : IntMat (m + 1))
     (hNe : A.get ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩ ≠ 0) :
     A.neg.schurElim = A.schurElim.neg := by
   unfold IntMat.schurElim
+  rw [IntMat.schurRaw_eq_ofFn, IntMat.schurRaw_eq_ofFn]
   dsimp only
   have hRaw :
       (IntMat.ofFn (fun (i j : Fin m) =>
@@ -587,8 +775,7 @@ theorem findOffDiagPivot_some_spec {m : Nat} (A : IntMat (m + 1)) (p q : Fin (m 
 
 private theorem isSymmetric_swap0 {m : Nat} (p : Fin (m + 1)) {A : IntMat (m + 1)}
     (hSym : IsSymmetric A) : IsSymmetric (A.swap0 p) := fun i j => by
-  unfold IntMat.swap0
-  rw [IntMat.get_ofFn, IntMat.get_ofFn]
+  rw [IntMat.get_swap0, IntMat.get_swap0]
   exact hSym _ _
 
 /-- Elementary symmetric basis addition `addBasis p q` preserves matrix symmetry. -/
@@ -612,9 +799,10 @@ theorem isSymmetric_addBasis {k : Nat} (p q : Fin k) {A : IntMat k}
 
 private theorem isSymmetric_schurElim {m : Nat} {A : IntMat (m + 1)}
     (hSym : IsSymmetric A) : IsSymmetric A.schurElim := fun i j => by
-  unfold IntMat.schurElim IntMat.primitive
-  rw [IntMat.get_ofFn, IntMat.get_ofFn, IntMat.get_ofFn, IntMat.get_ofFn]
+  unfold IntMat.schurElim
+  rw [IntMat.get_primitive, IntMat.get_primitive, IntMat.schurRaw_eq_ofFn]
   dsimp only
+  rw [IntMat.get_ofFn, IntMat.get_ofFn]
   rw [hSym i.succ j.succ, hSym i.succ ⟨0, Nat.zero_lt_succ m⟩,
       hSym ⟨0, Nat.zero_lt_succ m⟩ j.succ,
       Arithmetic.mul_comm (A.get ⟨0, Nat.zero_lt_succ m⟩ i.succ)]
@@ -647,7 +835,7 @@ theorem sylvesterInertia_neg :
       | some p =>
           have hPNe : A.get p p ≠ 0 := findDiagPivotAux_ne_zero A (m + 1) (Nat.le_refl _) p hDiag
           have hB00 : (A.swap0 p).get ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩ = A.get p p := by
-            unfold IntMat.swap0; rw [IntMat.get_ofFn]; exact congrArg (fun x => A.get x x) rfl
+            rw [IntMat.get_swap0]; rfl
           have hBNe : (A.swap0 p).get ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩ ≠ 0 := by
             rw [hB00]; exact hPNe
           have hRhs : sylvesterInertia A =
@@ -691,7 +879,7 @@ theorem sylvesterInertia_neg :
                 omega0
               have hB00 : ((A.addBasis p q).swap0 p).get ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩ =
                   (A.addBasis p q).get p p := by
-                unfold IntMat.swap0; rw [IntMat.get_ofFn]; rfl
+                rw [IntMat.get_swap0]; rfl
               have hBNe : ((A.addBasis p q).swap0 p).get ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩ ≠ 0 := by
                 rw [hB00]; exact hA'Ne
               have hRhs : sylvesterInertia A =
@@ -1259,8 +1447,7 @@ private theorem content_dvd_entry {k : Nat} (A : IntMat k) (i j : Fin k) :
 
 private theorem content_mul_primitive {k : Nat} (A : IntMat k) (i j : Fin k) :
     (A.content : Int) * A.primitive.get i j = A.get i j := by
-  unfold IntMat.primitive
-  rw [IntMat.get_ofFn]
+  rw [IntMat.get_primitive]
   exact Kernel.mul_truncDivNat_of_dvd (content_dvd_entry A i j)
 
 private theorem diagInertia_scale_pos : ∀ {k : Nat} (c : Int), 0 < c →
@@ -1394,7 +1581,8 @@ private theorem quadForm_schur_identity {m : Nat} (B : IntMat (m + 1)) (hSym : I
       (absD * (raw.content : Int)) * B.schurElim.get i j =
         (d0 * d0) * B.get i.succ j.succ - d0 * (v0 i * v0 j) := by
     intro i j
-    have hSchur : B.schurElim.get i j = raw.primitive.get i j := rfl
+    have hSchur : B.schurElim.get i j = raw.primitive.get i j := by
+      unfold IntMat.schurElim; rw [IntMat.schurRaw_eq_ofFn]
     rw [hSchur, Arithmetic.mul_assoc, content_mul_primitive raw i j]
     change absD * (IntMat.ofFn (fun r c =>
       absD * B.get r.succ c.succ -
@@ -1665,7 +1853,7 @@ private def liftSwap0Basis {m : Nat} (p : Fin (m + 1)) (A : IntMat (m + 1))
       rw [← sumFinInt_swapIdx p]
       refine sumFinInt_congr (fun j => ?_)
       have hGet : (A.swap0 p).get i j = A.get (swapIdx p i) (swapIdx p j) := by
-        unfold IntMat.swap0 swapIdx; exact IntMat.get_ofFn _ i j
+        rw [IntMat.get_swap0]; rfl
       rw [hGet]
       have hVi : colVec (fun c r => B.cols c (swapIdx p r)) x (swapIdx p i) = colVec B.cols x i :=
         sumFinInt_congr (fun c => by dsimp only; rw [swapIdx_invol])
@@ -1960,7 +2148,7 @@ private def sylvesterInertia_witness :
       | some p =>
           have hPNe : A.get p p ≠ 0 := findDiagPivotAux_ne_zero A (m + 1) (Nat.le_refl _) p hDiag
           have hB00 : (A.swap0 p).get ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩ = A.get p p := by
-            unfold IntMat.swap0; rw [IntMat.get_ofFn]; rfl
+            rw [IntMat.get_swap0]; rfl
           have hBNe : (A.swap0 p).get ⟨0, Nat.zero_lt_succ m⟩ ⟨0, Nat.zero_lt_succ m⟩ ≠ 0 := by
             rw [hB00]; exact hPNe
           have hBSym : IsSymmetric (A.swap0 p) := isSymmetric_swap0 p hSym
@@ -2037,7 +2225,7 @@ private def sylvesterInertia_witness :
                 have h2 := hSpec.2; omega0
               have hB00 : ((A.addBasis p q).swap0 p).get ⟨0, Nat.zero_lt_succ m⟩
                   ⟨0, Nat.zero_lt_succ m⟩ = (A.addBasis p q).get p p := by
-                unfold IntMat.swap0; rw [IntMat.get_ofFn]; rfl
+                rw [IntMat.get_swap0]; rfl
               have hBNe : ((A.addBasis p q).swap0 p).get ⟨0, Nat.zero_lt_succ m⟩
                   ⟨0, Nat.zero_lt_succ m⟩ ≠ 0 := by
                 rw [hB00]; exact hA'Ne
@@ -2237,13 +2425,22 @@ theorem isSymmetric_zero (k : Nat) : IsSymmetric (IntMat.zero k) := fun i j => b
   rw [IntMat.get_zero, IntMat.get_zero]
 
 /-- Entrywise integer scalar multiple `c • A`. -/
-@[expose] def IntMat.scale {k : Nat} (c : Int) (A : IntMat k) : IntMat k :=
-  IntMat.ofFn (fun i j => c * A.get i j)
+@[expose] def IntMat.scale {k : Nat} (c : Int) (A : IntMat k) : IntMat k where
+  rows := A.rows.map (fun row => row.map (fun x => c * x))
+  rowLen := by rw [IntMat.list_map_length, A.rowLen]
+  colLen := fun i hi => by
+    have hi' : i < A.rows.length := by rw [IntMat.list_map_length] at hi; exact hi
+    rw [IntMat.list_map_getElem _ A.rows i hi', IntMat.list_map_length, A.colLen i hi']
 
 /-- Pointwise evaluation of `IntMat.scale`. -/
 theorem IntMat.get_scale {k : Nat} (c : Int) (A : IntMat k) (i j : Fin k) :
-    (A.scale c).get i j = c * A.get i j :=
-  IntMat.get_ofFn _ i j
+    (A.scale c).get i j = c * A.get i j := by
+  unfold IntMat.get IntMat.scale
+  have hi' : i.val < A.rows.length := by rw [A.rowLen]; exact i.isLt
+  have hj' : j.val < (A.rows[i.val]'hi').length := by rw [A.colLen i.val hi']; exact j.isLt
+  have hRow := IntMat.list_map_getElem (fun row => row.map (fun x => c * x)) A.rows i.val hi'
+  exact (list_getElem_congr hRow j.val _ (by rw [IntMat.list_map_length]; exact hj')).trans
+    (IntMat.list_map_getElem (fun x => c * x) (A.rows[i.val]'hi') j.val hj')
 
 /-- Scalar multiplication preserves symmetry. -/
 theorem isSymmetric_scale {k : Nat} (c : Int) {A : IntMat k}
@@ -2628,7 +2825,7 @@ theorem sylvesterInertia_singleton (c : Int) :
     rw [hPiv]
     dsimp only
     have hSwap : ((IntMat.singleton c).swap0 z0).get z0 z0 = c := by
-      unfold IntMat.swap0; rw [IntMat.get_ofFn]; exact hGet
+      rw [IntMat.get_swap0]; exact hGet
     rw [hSwap, ite_eq_left hPos]; rfl
   · by_cases hNeg : c < 0
     · have hNe : c ≠ 0 := by omega0
@@ -2640,7 +2837,7 @@ theorem sylvesterInertia_singleton (c : Int) :
       rw [hPiv]
       dsimp only
       have hSwap : ((IntMat.singleton c).swap0 z0).get z0 z0 = c := by
-        unfold IntMat.swap0; rw [IntMat.get_ofFn]; exact hGet
+        rw [IntMat.get_swap0]; exact hGet
       rw [hSwap, ite_eq_right hPos]; rfl
     · have hZero : c = 0 := by omega0
       rw [ite_eq_right hPos, ite_eq_right hNeg, hZero]

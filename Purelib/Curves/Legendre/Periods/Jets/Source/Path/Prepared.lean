@@ -77,35 +77,44 @@ theorem finish_inside (patch : PreparedPatch parent) (count : Nat)
 theorem cost_nonnegative (parent : CenteredEdge (Fibre.frameCurve frame) basis) : 0 ≤ cost parent :=
   Norm.Basic.normSq_nonneg _
 
+set_option genInjectivity false in
 /-- The complete original parent-source cache on one GIVEN continued neighborhood.
 
 The original physical parent and both exact endpoint containments index
 all retained caches, points, vertices, plans and six-channel preparation.
-This is the original dependent tuple, with the neighborhood argument
-made explicit; it introduces no replacement owner or record.
+This nominal structure retains the original caches with the neighborhood
+argument made explicit; it introduces no replacement owner or record.
 -/
-@[expose] def OnNeighborhood (parent : CenteredEdge (Fibre.frameCurve frame) basis)
+structure OnNeighborhood (parent : CenteredEdge (Fibre.frameCurve frame) basis)
     {count : Nat} (neighborhood : ContinuedNeighborhood (Paths.polynomial parameter) count) (floor : Nat)
     (startInside : neighborhood.box.Contains (startPoint parent).coordinate)
     (finishInside : neighborhood.box.Contains (finishPoint parent).coordinate)
-    (targets : CellEndpoints.Targets original stage) :=
-  (cache : Cache neighborhood) ×
-  (bounds : UniformBounds neighborhood) ×
-  (firstSample : ContinuedNeighborhood.Point neighborhood
-    (PreparedParent.startPoint parent).coordinate) ×
-  (lastSample : ContinuedNeighborhood.Point neighborhood
-    (PreparedParent.finishPoint parent).coordinate) ×
-  (firstVertex : { vertex : Vertex parameter (PreparedParent.startPoint parent) //
-    vertex = Vertex.ofPoint firstSample }) ×
-  (lastVertex : { vertex : Vertex parameter (PreparedParent.finishPoint parent) //
-    vertex = Vertex.ofPoint lastSample }) ×
-  (firstPlan : { plan : EndpointPlan firstSample floor targets.endpoint //
-    plan = EndpointPlan.ofVertexCache firstSample firstVertex floor targets.endpoint targets.endpoint_positive }) ×
-  (lastPlan : { plan : EndpointPlan lastSample floor targets.endpoint //
-    plan = EndpointPlan.ofVertexCache lastSample lastVertex floor targets.endpoint targets.endpoint_positive }) ×
-  (requests : IntegrandRequests bounds floor (targets.localBound / 4)) ×
-  Preparation (lifted := PreparedParent.liftedCell parent) (cache := cache) requests firstPlan.val lastPlan.val
-    startInside finishInside
+    (targets : CellEndpoints.Targets original stage) where
+  /-- The one retained source relation/primitive budget cache on the exact original neighborhood. -/
+  cache : Cache neighborhood
+  /-- The retained uniform six-integrand bounds sharing that same original neighborhood. -/
+  bounds : UniformBounds neighborhood
+  /-- The actual original source-point continuation owner without querying it again. -/
+  firstSample : ContinuedNeighborhood.Point neighborhood (PreparedParent.startPoint parent).coordinate
+  /-- The independent exact finishing-point owner of this original spatial parent. -/
+  lastSample : ContinuedNeighborhood.Point neighborhood (PreparedParent.finishPoint parent).coordinate
+  /-- The complete original source vertex and its point-factory equality. -/
+  firstVertex : { vertex : Vertex parameter (PreparedParent.startPoint parent) //
+    vertex = Vertex.ofPoint firstSample }
+  /-- The complete retained finishing vertex with its independent original point and factors. -/
+  lastVertex : { vertex : Vertex parameter (PreparedParent.finishPoint parent) //
+    vertex = Vertex.ofPoint lastSample }
+  /-- The original source endpoint plan consuming its exact retained vertex cache. -/
+  firstPlan : { plan : EndpointPlan firstSample floor targets.endpoint //
+    plan = EndpointPlan.ofVertexCache firstSample firstVertex floor targets.endpoint targets.endpoint_positive }
+  /-- The original finishing plan with its own vertex factors, precision and requests. -/
+  lastPlan : { plan : EndpointPlan lastSample floor targets.endpoint //
+    plan = EndpointPlan.ofVertexCache lastSample lastVertex floor targets.endpoint targets.endpoint_positive }
+  /-- The six actual uniform requests selected before the common original source model. -/
+  requests : IntegrandRequests bounds floor (targets.localBound / 4)
+  /-- The original physical source preparation, both actual attachments and same-cell six-channel query. -/
+  preparation : Preparation (lifted := PreparedParent.liftedCell parent) (cache := cache) requests
+    firstPlan.val lastPlan.val startInside finishInside
     (targets.sourceTarget (PreparedParent.cost parent))
     (targets.sourceTarget_positive (PreparedParent.cost parent) (PreparedParent.cost_nonnegative parent))
 
@@ -132,52 +141,54 @@ variable {targets : CellEndpoints.Targets original stage}
 
 /-- Read the one retained source relation/primitive budget cache on the exact original neighborhood. -/
 @[expose] def cache (prepared : PreparedParent patch count floor covered targets) :
-    Cache (patch.neighborhood count) := prepared.1
+    Cache (patch.neighborhood count) := OnNeighborhood.cache prepared
 
 /-- Read the retained uniform six-integrand bounds sharing that same original neighborhood. -/
 @[expose] def bounds (prepared : PreparedParent patch count floor covered targets) :
-    UniformBounds (patch.neighborhood count) := prepared.2.1
+    UniformBounds (patch.neighborhood count) := OnNeighborhood.bounds prepared
 
 /-- Read the actual original source-point continuation owner without querying it again. -/
 @[expose] def firstSample (prepared : PreparedParent patch count floor covered targets) :
-    ContinuedNeighborhood.Point (patch.neighborhood count) (startPoint parent).coordinate := prepared.2.2.1
+    ContinuedNeighborhood.Point (patch.neighborhood count) (startPoint parent).coordinate :=
+  OnNeighborhood.firstSample prepared
 
 /-- Read the independent exact finishing-point owner of this original spatial parent. -/
 @[expose] def lastSample (prepared : PreparedParent patch count floor covered targets) :
-    ContinuedNeighborhood.Point (patch.neighborhood count) (finishPoint parent).coordinate := prepared.2.2.2.1
+    ContinuedNeighborhood.Point (patch.neighborhood count) (finishPoint parent).coordinate :=
+  OnNeighborhood.lastSample prepared
 
 /-- Read the complete original source vertex and its point-factory equality. -/
 @[expose] def firstVertex (prepared : PreparedParent patch count floor covered targets) :
     { vertex : Vertex parameter (startPoint parent) // vertex = Vertex.ofPoint prepared.firstSample } :=
-  prepared.2.2.2.2.1
+  OnNeighborhood.firstVertex prepared
 
 /-- Read the complete retained finishing vertex with its independent original point and factors. -/
 @[expose] def lastVertex (prepared : PreparedParent patch count floor covered targets) :
     { vertex : Vertex parameter (finishPoint parent) // vertex = Vertex.ofPoint prepared.lastSample } :=
-  prepared.2.2.2.2.2.1
+  OnNeighborhood.lastVertex prepared
 
 /-- Read the original source endpoint plan consuming its exact retained vertex cache. -/
 @[expose] def firstPlan (prepared : PreparedParent patch count floor covered targets) :
     { plan : EndpointPlan prepared.firstSample floor targets.endpoint //
       plan = EndpointPlan.ofVertexCache prepared.firstSample prepared.firstVertex floor targets.endpoint
-        targets.endpoint_positive } := prepared.2.2.2.2.2.2.1
+        targets.endpoint_positive } := OnNeighborhood.firstPlan prepared
 
 /-- Read the original finishing plan with its own vertex factors, precision and requests. -/
 @[expose] def lastPlan (prepared : PreparedParent patch count floor covered targets) :
     { plan : EndpointPlan prepared.lastSample floor targets.endpoint //
       plan = EndpointPlan.ofVertexCache prepared.lastSample prepared.lastVertex floor targets.endpoint
-        targets.endpoint_positive } := prepared.2.2.2.2.2.2.2.1
+        targets.endpoint_positive } := OnNeighborhood.lastPlan prepared
 
 /-- Read the six actual uniform requests selected before the common original source model. -/
 @[expose] def requests (prepared : PreparedParent patch count floor covered targets) :
-    IntegrandRequests prepared.bounds floor (targets.localBound / 4) := prepared.2.2.2.2.2.2.2.2.1
+    IntegrandRequests prepared.bounds floor (targets.localBound / 4) := OnNeighborhood.requests prepared
 
 /-- Read the original physical source preparation, both actual attachments and same-cell six-channel query. -/
 @[expose] def preparation (prepared : PreparedParent patch count floor covered targets) :
     Preparation (lifted := liftedCell parent) (cache := prepared.cache) prepared.requests
       prepared.firstPlan.val prepared.lastPlan.val (start_inside patch count) (finish_inside patch count covered)
       (targets.sourceTarget (cost parent)) (targets.sourceTarget_positive (cost parent) (cost_nonnegative parent)) :=
-  prepared.2.2.2.2.2.2.2.2.2
+  OnNeighborhood.preparation prepared
 
 /-- Transport the identical retained six-channel query to its actual stored model-cell index.
 

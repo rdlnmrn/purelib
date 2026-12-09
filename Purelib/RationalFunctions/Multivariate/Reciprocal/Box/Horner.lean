@@ -30,6 +30,22 @@ open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 open Purelib.Data renaming Vector → VectorData
 
 set_option genInjectivity false in
+/-- Exact coefficient-fold equalities for retained multivariate reciprocal Horner bounds. -/
+structure HornersLaws (input : RationalFunction 2) (box : Box)
+    (numerator denominator : Horner)
+    (numeratorPartials denominatorPartials : VectorData Horner 2) : Prop where
+  /-- The retained numerator bound equals the original sparse Horner fold. -/
+  numerator_eq : numerator = Sparse.Bounds.bounds input.numerator box.coordinateSqBound
+  /-- The retained denominator bound equals the original sparse Horner fold. -/
+  denominator_eq : denominator = Sparse.Bounds.bounds input.denominator box.coordinateSqBound
+  /-- Each retained numerator partial equals the original sparse derivative Horner fold. -/
+  numeratorPartials_eq : ∀ direction, numeratorPartials.get direction =
+    Sparse.Bounds.bounds (input.numerator.derivative direction) box.coordinateSqBound
+  /-- Each retained denominator partial equals the original sparse derivative Horner fold. -/
+  denominatorPartials_eq : ∀ direction, denominatorPartials.get direction =
+    Sparse.Bounds.bounds (input.denominator.derivative direction) box.coordinateSqBound
+
+set_option genInjectivity false in
 /-- Six retained original Horner folds and their exact coefficient/box provenance.
 
 The numerator, denominator and two pairs of partials remain the supplied
@@ -39,26 +55,40 @@ replacement coefficient, box or checking outcome.
 structure Horners (input : RationalFunction 2) (box : Box) : Type where
   /-- The retained numerator Horner bound on the box coordinate-square ceiling. -/
   numerator : Horner
-  /-- The retained numerator bound equals the original sparse Horner fold. -/
-  numerator_eq : numerator = Sparse.Bounds.bounds input.numerator box.coordinateSqBound
   /-- The retained denominator Horner bound on the box coordinate-square ceiling. -/
   denominator : Horner
-  /-- The retained denominator bound equals the original sparse Horner fold. -/
-  denominator_eq : denominator = Sparse.Bounds.bounds input.denominator box.coordinateSqBound
   /-- The retained pair of numerator coordinate-partial Horner bounds. -/
   numeratorPartials : VectorData Horner 2
-  /-- Each retained numerator partial equals the original sparse derivative Horner fold. -/
-  numeratorPartials_eq : ∀ direction, numeratorPartials.get direction =
-    Sparse.Bounds.bounds (input.numerator.derivative direction) box.coordinateSqBound
   /-- The retained pair of denominator coordinate-partial Horner bounds. -/
   denominatorPartials : VectorData Horner 2
-  /-- Each retained denominator partial equals the original sparse derivative Horner fold. -/
-  denominatorPartials_eq : ∀ direction, denominatorPartials.get direction =
-    Sparse.Bounds.bounds (input.denominator.derivative direction) box.coordinateSqBound
+  /-- Exact sparse Horner fold equalities for all six retained bounds. -/
+  laws : HornersLaws input box numerator denominator numeratorPartials denominatorPartials
 
 namespace Horners
 
 variable {input : RationalFunction 2} {box : Box}
+
+/-- The retained numerator bound equals the original sparse Horner fold. -/
+theorem numerator_eq (saved : Horners input box) :
+    saved.numerator = Sparse.Bounds.bounds input.numerator box.coordinateSqBound :=
+  saved.laws.numerator_eq
+
+/-- The retained denominator bound equals the original sparse Horner fold. -/
+theorem denominator_eq (saved : Horners input box) :
+    saved.denominator = Sparse.Bounds.bounds input.denominator box.coordinateSqBound :=
+  saved.laws.denominator_eq
+
+/-- Each retained numerator partial equals the original sparse derivative Horner fold. -/
+theorem numeratorPartials_eq (saved : Horners input box) (direction : Fin 2) :
+    saved.numeratorPartials.get direction =
+      Sparse.Bounds.bounds (input.numerator.derivative direction) box.coordinateSqBound :=
+  saved.laws.numeratorPartials_eq direction
+
+/-- Each retained denominator partial equals the original sparse derivative Horner fold. -/
+theorem denominatorPartials_eq (saved : Horners input box) (direction : Fin 2) :
+    saved.denominatorPartials.get direction =
+      Sparse.Bounds.bounds (input.denominator.derivative direction) box.coordinateSqBound :=
+  saved.laws.denominatorPartials_eq direction
 
 /-- Compute each original numerator, denominator and partial fold once for the supplied box. -/
 def ofInput (input : RationalFunction 2) (box : Box) : Horners input box :=
@@ -68,8 +98,12 @@ def ofInput (input : RationalFunction 2) (box : Box) : Horners input box :=
     Sparse.Bounds.bounds (input.numerator.derivative direction) box.coordinateSqBound)
   let denominatorPartials := vectorOfFn (fun direction : Fin 2 =>
     Sparse.Bounds.bounds (input.denominator.derivative direction) box.coordinateSqBound)
-  ⟨numerator, rfl, denominator, rfl, numeratorPartials, vectorOfFn_apply _,
-    denominatorPartials, vectorOfFn_apply _⟩
+  { numerator, denominator, numeratorPartials, denominatorPartials
+    laws :=
+      { numerator_eq := rfl
+        denominator_eq := rfl
+        numeratorPartials_eq := vectorOfFn_apply _
+        denominatorPartials_eq := vectorOfFn_apply _ } }
 
 /-- Read the shared original five-entry bank, with both partial ceilings added in fixed coordinate order. -/
 @[expose] def data (saved : Horners input box) (lower : Rational) : VectorData Rational 5 :=

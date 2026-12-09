@@ -237,26 +237,29 @@ private def mkFullCollisionModel {piece : RawPiece 2} {h : CoefficientHermitian 
       (polySchurNumerator (polyPermute bijectionId2 piece.entries) zeroDimInvData)
       (polyLinear 1 0) order reduced) :
     HigherOrderModel piece h (-collEps) collEps (by decide +kernel) where
-  multiplicity := 2
-  multiplicity_pos := Nat.zero_lt_succ 1
-  complement := 0
-  dim_eq := rfl
-  bijection := bijectionId2
-  invData := zeroDimInvData
-  invProducts := zeroDimInvProducts _
-  scalarReal := by decide +kernel
-  scalarPosLower := by decide +kernel
-  scalarPosUpper := by decide +kernel
-  factor := polyLinear 1 0
-  factorReal := by decide +kernel
-  factorRising := true
-  factorSigns := ⟨by decide +kernel, by decide +kernel⟩
+  schur :=
+    { multiplicity := 2
+      complement := 0
+      bijection := bijectionId2
+      invData := zeroDimInvData
+      invProducts := zeroDimInvProducts _
+      complementClear := hCompClear
+      laws :=
+        { multiplicity_pos := Nat.zero_lt_succ 1
+          dim_eq := rfl
+          scalarReal := by decide +kernel
+          scalarPosLower := by decide +kernel
+          scalarPosUpper := by decide +kernel } }
+  crossing :=
+    { factor := polyLinear 1 0
+      factorReal := by decide +kernel
+      factorRising := true
+      factorSigns := ⟨by decide +kernel, by decide +kernel⟩ }
   order := order
   order_pos := hOrdPos
   reduced := reduced
   exactDiv := hDiv
   reducedHermitian := hRedHerm
-  complementClear := hCompClear
   reducedClear := hRedClear
 
 /-- Build a 1-window `SpectralPartition` for a `2 × 2` Hermitian matrix whose two eigenvalues both
@@ -455,9 +458,7 @@ def separatedLoopChain :
       (separatedGrid2.partitionAt 3 ⟨by decide +kernel, _root_.le_refl 3⟩) :=
   ContinuationChain.trans
     (ContinuationChain.step separatedGrid1)
-    separatedLoop_join_eq
-    separatedLoop_join_len
-    separatedLoop_join_mult
+    ⟨separatedLoop_join_eq, separatedLoop_join_len, separatedLoop_join_mult⟩
     (ContinuationChain.step separatedGrid2)
 
 /-- `Relation.Loop.CollisionFreeLoop` certificate for the closed separated `2 × 2` Hermitian loop. -/
@@ -538,18 +539,19 @@ theorem transverseDiagPiece_hermitian : CoefficientHermitian transverseDiagPiece
 /-- Isolated collision cluster `(-2, 2)` around `λ = 0` for `diag(t, -t)` on `[-collEps, collEps]`. -/
 def transverseDiagCluster :
     CollisionCluster transverseDiagPiece transverseDiagPiece_hermitian (-collEps) 0 collEps where
-  left_le_coll := by decide +kernel
-  coll_le_right := by decide +kernel
   lamLo := -2
   lam := 0
   lamHi := 2
-  lo_lt_lam := by decide +kernel
-  lam_lt_hi := by decide +kernel
+  clusterMult := 2
+  laws :=
+    { left_le_coll := by decide +kernel
+      coll_le_right := by decide +kernel
+      lo_lt_lam := by decide +kernel
+      lam_lt_hi := by decide +kernel
+      clusterMult_pos := Nat.zero_lt_succ 1
+      clusterMult_eq := by decide +kernel }
   lowerClear := clearanceOfCertified 0 (by decide +kernel)
   upperClear := clearanceOfCertified 0 (by decide +kernel)
-  clusterMult := 2
-  clusterMult_pos := Nat.zero_lt_succ 1
-  clusterMult_eq := by decide +kernel
 
 /-- Order-1 `HigherOrderModel` for `diag(t, -t)` with reduced constant matrix `diag(1, -1)`. -/
 def transverseDiagModel :
@@ -586,34 +588,34 @@ def transverseDiagSplitPartitions :
   rightPart := mkTwoBandPartition (-2) 0 2 (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  leftOuter := 0
-  rightOuter := 0
-  leftClusterCount := 2
-  leftClusterCount_pos := Nat.zero_lt_succ 1
-  rightClusterCount := 2
-  rightClusterCount_pos := Nat.zero_lt_succ 1
-  leftLen := rfl
-  midLen := rfl
-  rightLen := rfl
-  lowerOuter_left_mid _ hi := False.elim (Nat.not_lt_zero _ hi)
-  lowerOuter_mid_right _ hi := False.elim (Nat.not_lt_zero _ hi)
-  upperOuter_left_mid _ hj := False.elim (Nat.not_lt_zero _ hj)
-  upperOuter_mid_right _ hj := False.elim (Nat.not_lt_zero _ hj)
-  midCluster_eq := rfl
-  leftCluster_inside k hk := by
-    cases k with
-    | zero => exact ⟨Basic.le_refl _, show (0 : Rational) ≤ 2 by decide +kernel⟩
-    | succ k' =>
-        cases k' with
-        | zero => exact ⟨show (-2 : Rational) ≤ 0 by decide +kernel, Basic.le_refl _⟩
-        | succ _ => omega0
-  rightCluster_inside k hk := by
-    cases k with
-    | zero => exact ⟨Basic.le_refl _, show (0 : Rational) ≤ 2 by decide +kernel⟩
-    | succ k' =>
-        cases k' with
-        | zero => exact ⟨show (-2 : Rational) ≤ 0 by decide +kernel, Basic.le_refl _⟩
-        | succ _ => omega0
+  counts :=
+    { belowOuter := 0
+      aboveOuter := 0
+      incoming := ⟨2, Nat.zero_lt_succ 1⟩
+      outgoing := ⟨2, Nat.zero_lt_succ 1⟩ }
+  agreement :=
+    { leftLen := rfl
+      midLen := rfl
+      rightLen := rfl
+      lowerOuter_left_mid _ hi := False.elim (Nat.not_lt_zero _ hi)
+      lowerOuter_mid_right _ hi := False.elim (Nat.not_lt_zero _ hi)
+      upperOuter_left_mid _ hj := False.elim (Nat.not_lt_zero _ hj)
+      upperOuter_mid_right _ hj := False.elim (Nat.not_lt_zero _ hj)
+      midCluster_eq := rfl
+      leftCluster_inside k hk := by
+        cases k with
+        | zero => exact ⟨Basic.le_refl _, show (0 : Rational) ≤ 2 by decide +kernel⟩
+        | succ k' =>
+            cases k' with
+            | zero => exact ⟨show (-2 : Rational) ≤ 0 by decide +kernel, Basic.le_refl _⟩
+            | succ _ => dsimp only at hk; omega0
+      rightCluster_inside k hk := by
+        cases k with
+        | zero => exact ⟨Basic.le_refl _, show (0 : Rational) ≤ 2 by decide +kernel⟩
+        | succ k' =>
+            cases k' with
+            | zero => exact ⟨show (-2 : Rational) ≤ 0 by decide +kernel, Basic.le_refl _⟩
+            | succ _ => dsimp only at hk; omega0 }
 
 /-- Diagonal transverse collision `diag(t, -t)` swaps ordered labels `0 ↔ 1`, has zero net jump,
 and exhibits genuine multivalued branching of length `2` through the collision cluster. -/
@@ -640,7 +642,7 @@ theorem transverseDiag_swaps_and_branches :
       (transverseDiagSplitPartitions.composedRefinement.continues i).length = 2 := by
     intro i
     have hL : transverseDiagSplitPartitions.leftPart.toPathFibre.count = 2 :=
-      transverseDiagSplitPartitions.leftLen
+      transverseDiagSplitPartitions.agreement.leftLen
     have hC := transverseDiagSplitPartitions.composedRefinement_cluster_branch i
       (Nat.zero_le _) (by change i.val < 0 + 2; omega0)
     rw [hC, finRangeSlice_len]
@@ -658,18 +660,19 @@ theorem transverseCoupledPiece_hermitian : CoefficientHermitian transverseCouple
 /-- Isolated collision cluster `(-2, 2)` around `λ = 0` for `[[0, t], [t, 0]]` on `[-collEps, collEps]`. -/
 def transverseCoupledCluster :
     CollisionCluster transverseCoupledPiece transverseCoupledPiece_hermitian (-collEps) 0 collEps where
-  left_le_coll := by decide +kernel
-  coll_le_right := by decide +kernel
   lamLo := -2
   lam := 0
   lamHi := 2
-  lo_lt_lam := by decide +kernel
-  lam_lt_hi := by decide +kernel
+  clusterMult := 2
+  laws :=
+    { left_le_coll := by decide +kernel
+      coll_le_right := by decide +kernel
+      lo_lt_lam := by decide +kernel
+      lam_lt_hi := by decide +kernel
+      clusterMult_pos := Nat.zero_lt_succ 1
+      clusterMult_eq := by decide +kernel }
   lowerClear := clearanceOfCertified 0 (by decide +kernel)
   upperClear := clearanceOfCertified 0 (by decide +kernel)
-  clusterMult := 2
-  clusterMult_pos := Nat.zero_lt_succ 1
-  clusterMult_eq := by decide +kernel
 
 /-- Order-1 `HigherOrderModel` for `[[0, t], [t, 0]]` with reduced constant matrix `[[0, 1], [1, 0]]`. -/
 def transverseCoupledModel :
@@ -706,34 +709,34 @@ def transverseCoupledSplitPartitions :
   rightPart := mkTwoBandPartition (-2) 0 2 (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  leftOuter := 0
-  rightOuter := 0
-  leftClusterCount := 2
-  leftClusterCount_pos := Nat.zero_lt_succ 1
-  rightClusterCount := 2
-  rightClusterCount_pos := Nat.zero_lt_succ 1
-  leftLen := rfl
-  midLen := rfl
-  rightLen := rfl
-  lowerOuter_left_mid _ hi := False.elim (Nat.not_lt_zero _ hi)
-  lowerOuter_mid_right _ hi := False.elim (Nat.not_lt_zero _ hi)
-  upperOuter_left_mid _ hj := False.elim (Nat.not_lt_zero _ hj)
-  upperOuter_mid_right _ hj := False.elim (Nat.not_lt_zero _ hj)
-  midCluster_eq := rfl
-  leftCluster_inside k hk := by
-    cases k with
-    | zero => exact ⟨Basic.le_refl _, show (0 : Rational) ≤ 2 by decide +kernel⟩
-    | succ k' =>
-        cases k' with
-        | zero => exact ⟨show (-2 : Rational) ≤ 0 by decide +kernel, Basic.le_refl _⟩
-        | succ _ => omega0
-  rightCluster_inside k hk := by
-    cases k with
-    | zero => exact ⟨Basic.le_refl _, show (0 : Rational) ≤ 2 by decide +kernel⟩
-    | succ k' =>
-        cases k' with
-        | zero => exact ⟨show (-2 : Rational) ≤ 0 by decide +kernel, Basic.le_refl _⟩
-        | succ _ => omega0
+  counts :=
+    { belowOuter := 0
+      aboveOuter := 0
+      incoming := ⟨2, Nat.zero_lt_succ 1⟩
+      outgoing := ⟨2, Nat.zero_lt_succ 1⟩ }
+  agreement :=
+    { leftLen := rfl
+      midLen := rfl
+      rightLen := rfl
+      lowerOuter_left_mid _ hi := False.elim (Nat.not_lt_zero _ hi)
+      lowerOuter_mid_right _ hi := False.elim (Nat.not_lt_zero _ hi)
+      upperOuter_left_mid _ hj := False.elim (Nat.not_lt_zero _ hj)
+      upperOuter_mid_right _ hj := False.elim (Nat.not_lt_zero _ hj)
+      midCluster_eq := rfl
+      leftCluster_inside k hk := by
+        cases k with
+        | zero => exact ⟨Basic.le_refl _, show (0 : Rational) ≤ 2 by decide +kernel⟩
+        | succ k' =>
+            cases k' with
+            | zero => exact ⟨show (-2 : Rational) ≤ 0 by decide +kernel, Basic.le_refl _⟩
+            | succ _ => dsimp only at hk; omega0
+      rightCluster_inside k hk := by
+        cases k with
+        | zero => exact ⟨Basic.le_refl _, show (0 : Rational) ≤ 2 by decide +kernel⟩
+        | succ k' =>
+            cases k' with
+            | zero => exact ⟨show (-2 : Rational) ≤ 0 by decide +kernel, Basic.le_refl _⟩
+            | succ _ => dsimp only at hk; omega0 }
 
 /-- Coupled non-diagonal crossing `[[0, t], [t, 0]]` swaps ordered labels `0 ↔ 1`, has zero net jump,
 and exhibits genuine multivalued branching of length `2` through the collision cluster. -/
@@ -760,7 +763,7 @@ theorem transverseCoupled_swaps_and_branches :
       (transverseCoupledSplitPartitions.composedRefinement.continues i).length = 2 := by
     intro i
     have hL : transverseCoupledSplitPartitions.leftPart.toPathFibre.count = 2 :=
-      transverseCoupledSplitPartitions.leftLen
+      transverseCoupledSplitPartitions.agreement.leftLen
     have hC := transverseCoupledSplitPartitions.composedRefinement_cluster_branch i
       (Nat.zero_le _) (by change i.val < 0 + 2; omega0)
     rw [hC, finRangeSlice_len]
@@ -903,18 +906,19 @@ theorem tangencyDiagPiece_hermitian : CoefficientHermitian tangencyDiagPiece :=
 /-- Isolated collision cluster `(-2, 2)` around `λ = 0` for `diag(t^2, -t^2)` on `[-collEps, collEps]`. -/
 def tangencyCluster :
     CollisionCluster tangencyDiagPiece tangencyDiagPiece_hermitian (-collEps) 0 collEps where
-  left_le_coll := by decide +kernel
-  coll_le_right := by decide +kernel
   lamLo := -2
   lam := 0
   lamHi := 2
-  lo_lt_lam := by decide +kernel
-  lam_lt_hi := by decide +kernel
+  clusterMult := 2
+  laws :=
+    { left_le_coll := by decide +kernel
+      coll_le_right := by decide +kernel
+      lo_lt_lam := by decide +kernel
+      lam_lt_hi := by decide +kernel
+      clusterMult_pos := Nat.zero_lt_succ 1
+      clusterMult_eq := by decide +kernel }
   lowerClear := clearanceOfCertified 0 (by decide +kernel)
   upperClear := clearanceOfCertified 0 (by decide +kernel)
-  clusterMult := 2
-  clusterMult_pos := Nat.zero_lt_succ 1
-  clusterMult_eq := by decide +kernel
 
 /-- Order-2 `HigherOrderModel` for `diag(t^2, -t^2)` with reduced constant matrix `diag(1, -1)`. -/
 def tangencyModel :
@@ -944,34 +948,34 @@ def tangencySplitPartitions :
   rightPart := mkTwoBandPartition (-2) 0 2 (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
-  leftOuter := 0
-  rightOuter := 0
-  leftClusterCount := 2
-  leftClusterCount_pos := Nat.zero_lt_succ 1
-  rightClusterCount := 2
-  rightClusterCount_pos := Nat.zero_lt_succ 1
-  leftLen := rfl
-  midLen := rfl
-  rightLen := rfl
-  lowerOuter_left_mid _ hi := False.elim (Nat.not_lt_zero _ hi)
-  lowerOuter_mid_right _ hi := False.elim (Nat.not_lt_zero _ hi)
-  upperOuter_left_mid _ hj := False.elim (Nat.not_lt_zero _ hj)
-  upperOuter_mid_right _ hj := False.elim (Nat.not_lt_zero _ hj)
-  midCluster_eq := rfl
-  leftCluster_inside k hk := by
-    cases k with
-    | zero => exact ⟨Basic.le_refl _, show (0 : Rational) ≤ 2 by decide +kernel⟩
-    | succ k' =>
-        cases k' with
-        | zero => exact ⟨show (-2 : Rational) ≤ 0 by decide +kernel, Basic.le_refl _⟩
-        | succ _ => omega0
-  rightCluster_inside k hk := by
-    cases k with
-    | zero => exact ⟨Basic.le_refl _, show (0 : Rational) ≤ 2 by decide +kernel⟩
-    | succ k' =>
-        cases k' with
-        | zero => exact ⟨show (-2 : Rational) ≤ 0 by decide +kernel, Basic.le_refl _⟩
-        | succ _ => omega0
+  counts :=
+    { belowOuter := 0
+      aboveOuter := 0
+      incoming := ⟨2, Nat.zero_lt_succ 1⟩
+      outgoing := ⟨2, Nat.zero_lt_succ 1⟩ }
+  agreement :=
+    { leftLen := rfl
+      midLen := rfl
+      rightLen := rfl
+      lowerOuter_left_mid _ hi := False.elim (Nat.not_lt_zero _ hi)
+      lowerOuter_mid_right _ hi := False.elim (Nat.not_lt_zero _ hi)
+      upperOuter_left_mid _ hj := False.elim (Nat.not_lt_zero _ hj)
+      upperOuter_mid_right _ hj := False.elim (Nat.not_lt_zero _ hj)
+      midCluster_eq := rfl
+      leftCluster_inside k hk := by
+        cases k with
+        | zero => exact ⟨Basic.le_refl _, show (0 : Rational) ≤ 2 by decide +kernel⟩
+        | succ k' =>
+            cases k' with
+            | zero => exact ⟨show (-2 : Rational) ≤ 0 by decide +kernel, Basic.le_refl _⟩
+            | succ _ => dsimp only at hk; omega0
+      rightCluster_inside k hk := by
+        cases k with
+        | zero => exact ⟨Basic.le_refl _, show (0 : Rational) ≤ 2 by decide +kernel⟩
+        | succ k' =>
+            cases k' with
+            | zero => exact ⟨show (-2 : Rational) ≤ 0 by decide +kernel, Basic.le_refl _⟩
+            | succ _ => dsimp only at hk; omega0 }
 
 /-- Order-2 tangency `diag(t^2, -t^2)` preserves ordered branch labels (`exchangePermutation = id`),
 has zero net crossing jump, and merges/splits explicitly through the collision cluster. -/
@@ -986,7 +990,7 @@ theorem tangency_preserves_order_and_zero_jump :
       (tangencySplitPartitions.composedRefinement.continues i).length = 2 := by
     intro i
     have hL : tangencySplitPartitions.leftPart.toPathFibre.count = 2 :=
-      tangencySplitPartitions.leftLen
+      tangencySplitPartitions.agreement.leftLen
     have hC := tangencySplitPartitions.composedRefinement_cluster_branch i
       (Nat.zero_le _) (by change i.val < 0 + 2; omega0)
     rw [hC, finRangeSlice_len]

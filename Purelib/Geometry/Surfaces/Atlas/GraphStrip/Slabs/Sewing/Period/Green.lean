@@ -56,7 +56,7 @@ point and tangent at every retained tag.
 theorem cellSideConnection_eq (samples : PeriodSamples region metric grid clock spatial) (bank : Fin bankCount)
     (cell : (layout.banks bank).Cell) (side : Boundary.Index)
     (native : Boundary.Side ((layout.banks bank).stripAt cell) side) :
-    EdgeSamples.atCorner samples.occurrenceConnections (layout.cellSide bank cell side) =
+    EdgeSamples.atCorner samples.occurrenceSamples.connections (layout.cellSide bank cell side) =
       SideCell.taggedReading clock.cells (native.connectionCoefficient samples.connection grid.density) := by
   rw [EdgeSamples.atCorner_eq]
   apply SideCell.taggedReading_congr
@@ -71,7 +71,8 @@ theorem cellSideConnection_eq (samples : PeriodSamples region metric grid clock 
 /-- Sum the four already cached original directed connections of the given generated cell. -/
 @[expose] def cellConnection (samples : PeriodSamples region metric grid clock spatial)
     (bank : Fin bankCount) (cell : (layout.banks bank).Cell) : Rational :=
-  (List.ofFn fun side => EdgeSamples.atCorner samples.occurrenceConnections (layout.cellSide bank cell side)).sum
+  (List.ofFn fun side =>
+    EdgeSamples.atCorner samples.occurrenceSamples.connections (layout.cellSide bank cell side)).sum
 
 /-- Green's estimate uses this generated cell's observed signed area and four original directed edges.
 
@@ -139,7 +140,7 @@ theorem green_le (samples : PeriodSamples region metric grid clock spatial)
   let clearance (bank : Fin bankCount) := (List.ofFn (payment bank)).sum
   have bounded := ofFn_abs_sum_le bankTotal clearance
     (fun bank => ofFn_abs_sum_le (cellTotal bank) (payment bank) (localGreen bank))
-  let allSides := ConnectionSamples.cellSides samples.occurrenceConnections
+  let allSides := ConnectionSamples.cellSides samples.occurrenceSamples.connections
   have identity : (List.ofFn bankTotal).sum = samples.rawCurvature + allSides := by
     unfold bankTotal
     calc
@@ -150,12 +151,12 @@ theorem green_le (samples : PeriodSamples region metric grid clock spatial)
         exact ofFn_congr (fun bank => ofFn_sum_add _ _)
       _ = _ := ofFn_sum_add _ _
   rw [identity] at bounded
-  have correction := samples.occurrenceConnections.cellSides_sub_exterior_eq prepared region.accepted
+  have correction := samples.occurrenceSamples.connections.cellSides_sub_exterior_eq prepared region.accepted
   rw [← samples.rawConnection_eq_exterior] at correction
   have error : Fraction.abs (samples.rawConnection - allSides) =
       (1 / 2 : Rational) ^ clock.depth * samples.toPeriodSources.cellSeamMagnitude grid := by
     rw [abs_sub_comm_direct]
-    change Fraction.abs (ConnectionSamples.cellSides samples.occurrenceConnections - samples.rawConnection) = _
+    change Fraction.abs (ConnectionSamples.cellSides samples.occurrenceSamples.connections - samples.rawConnection) = _
     rw [correction, abs_mul_direct, abs_of_nonnegative
       (Fraction.Order.Arithmetic.pow_nonneg_direct (by decide +kernel) clock.depth)]
     rfl

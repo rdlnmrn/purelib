@@ -2,8 +2,9 @@ module
 
 public import Purelib.Geometry.Triangles.BoxRefinement.Halfspaces
 import Purelib.Algebra.FiniteSum.Fin
+import Purelib.Data.List.OfFn.Basic
 import Purelib.Geometry.Polygons.SignedArea.CoordinateBoundary
-import Purelib.Integration.Energy.AffineTriangle
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Signed area of the retained pieces of an original closed clip -/
 
@@ -12,9 +13,10 @@ namespace Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data.Rat.Fraction (Rational)
+open Purelib.Data.Vector (DependentVector)
 open Purelib.Geometry.Plane (Point)
 open Purelib.Geometry.Polygons.SignedArea
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 variable {lines : List (Canonical × Canonical)} {original : CoordinateTriangle}
@@ -89,13 +91,53 @@ public theorem selectedLeafArea_eq (clip : HalfspaceClip lines original) (leaf :
       if (clip.cells.get leaf).whole then coordinateTriangleArea triangle.first triangle.second triangle.third else 0 :=
   (rfl)
 
+/-- Fold selected leaf areas in one linear pass over the retained leaves and cell spine. -/
+private def sumSelectedCells {lines : List (Canonical × Canonical)} :
+    (leaves : List CoordinateTriangle) →
+    DependentVector (fun child : Fin leaves.length => HalfspaceCell lines (leaves.get child)) →
+    Rational → Rational
+  | [], _, acc => acc
+  | triangle :: rest, .cons cell tail, acc =>
+      let term : Rational :=
+        if cell.whole then coordinateTriangleArea triangle.first triangle.second triangle.third else 0
+      sumSelectedCells rest tail (acc + term)
+
+/-- The linear spine fold matches `List.foldl` over `List.ofFn` of the per-leaf area readings. -/
+private theorem sumSelectedCells_eq_foldl {lines : List (Canonical × Canonical)} :
+    (leaves : List CoordinateTriangle) →
+    (cells : DependentVector (fun child : Fin leaves.length => HalfspaceCell lines (leaves.get child))) →
+    (acc : Rational) →
+    sumSelectedCells leaves cells acc =
+      (List.ofFn fun leaf : Fin leaves.length =>
+        let triangle := leaves.get leaf
+        if (cells.get leaf).whole then
+          coordinateTriangleArea triangle.first triangle.second triangle.third
+        else (0 : Rational)).foldl (fun a b => a + b) acc
+  | [], .nil, _ => by rw [List.ofFn_zero]; rfl
+  | triangle :: rest, .cons cell tail, acc => by
+      rw [Purelib.Data.List.OfFn.Basic.ofFn_succ]
+      let term : Rational :=
+        if cell.whole then coordinateTriangleArea triangle.first triangle.second triangle.third else 0
+      exact sumSelectedCells_eq_foldl rest tail (acc + term)
+
+/-- Transporting the leaf list equality preserves the linear cell area sum. -/
+private theorem sumSelectedCells_transport {lines : List (Canonical × Canonical)}
+    {fast orig : List CoordinateTriangle} (h : fast = orig)
+    (cells : DependentVector (fun child : Fin orig.length => HalfspaceCell lines (orig.get child))) :
+    sumSelectedCells fast (h.symm ▸ cells) 0 = sumSelectedCells orig cells 0 := by
+  cases h
+  rfl
+
 /-- Sum the selected signed leaf areas in their actual original clip order. -/
 public def selectedArea (clip : HalfspaceClip lines original) : Rational :=
-  sumFin clip.selectedLeafArea
+  sumSelectedCells clip.work.leavesFast (clip.work.leavesFast_eq.symm ▸ clip.cells) 0
 
 /-- The selected area retains the original signed contribution at each original clip index. -/
 public theorem selectedArea_eq (clip : HalfspaceClip lines original) :
-    clip.selectedArea = sumFin clip.selectedLeafArea := (rfl)
+    clip.selectedArea = sumFin clip.selectedLeafArea := by
+  unfold selectedArea
+  rw [sumSelectedCells_transport clip.work.leavesFast_eq clip.cells]
+  exact sumSelectedCells_eq_foldl clip.work.leaves clip.cells 0
 
 /-- A fully selected clip keeps the exact signed area of the submitted original triangle. -/
 public theorem selectedArea_eq_parent_of_whole (clip : HalfspaceClip lines original)

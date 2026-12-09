@@ -104,7 +104,7 @@ private theorem packaged_occurrenceEndpoint_refinement_heq
     (equivalent : NamedEquivalent sample.certificate.value.name found.original.sample.certificate.value.name)
     (refinement : RootBranch.Refinement sample found.original.sample equivalent) :
     HEq (prepared.occurrenceEndpoint found plan attached equivalent refinement).refinement refinement := by
-  rcases prepared with ⟨retained, models, ⟨cell, equal⟩, query⟩
+  rcases prepared with ⟨retained, models, cell, equal, query⟩
   cases equal
   rfl
 

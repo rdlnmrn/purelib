@@ -1,5 +1,5 @@
 module
-public import Purelib.Data.List.Filter
+import Purelib.Data.List.Filter
 public import Purelib.Data.List.Membership
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Curves.Hyperelliptic.Basic
@@ -9,14 +9,14 @@ import Purelib.Topology.Chain.PathBoundary
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.ActiveVertices
-public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.VertexGluing
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.VertexGluing
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.LiftedPuncturedGrid
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Boundary.BoundaryContraction
 import Purelib.Topology.Surface.Boundary.BoundaryContractionIndices
-public import Purelib.Topology.Surface.Cut.AlphabetWitnesses
-public import Purelib.Topology.Surface.Cut.BoundaryVertices
+import Purelib.Topology.Surface.Cut.AlphabetWitnesses
+import Purelib.Topology.Surface.Cut.BoundaryVertices
 import Purelib.Topology.Surface.Cut.BoundaryWord
 import Purelib.Topology.Surface.Sewing.SimpleBoundaryCycles
 import Purelib.Topology.Surface.Sewing.VertexSewing

@@ -2,7 +2,7 @@ module
 
 public import Purelib.Algebra.Monogenic.Algebra
 public import Purelib.Polynomial.Dense.Map.Basic
-public import Purelib.Data.List.OfFn.Basic
+import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Reverse
 import Purelib.Tactic.Ring
 

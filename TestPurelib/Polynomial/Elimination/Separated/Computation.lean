@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Polynomial.Elimination.Separated.Replay.Computation
-public import Purelib.System.IO
-public import Purelib.System.FilePath
+import Purelib.System.IO
+import Purelib.System.FilePath
 import scripts.checkpoint.RootRefinement
 import scripts.checkpoint.RawSubdivision
 import Purelib.Polynomial.Clearance.Box.Line.Elimination.Band

@@ -6,24 +6,14 @@ public import Purelib.Geometry.Rational.Box.Subdivision
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Tactic.Ring
-public import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
 
-/-! # An exact finite ball enclosing a rational box -/
+/-! Endpoint radii for rational boxes and finite box families. -/
 
 public section
 
 namespace Purelib.Geometry.Rational.Box
 
-open Purelib.Approximation.Gaussian
 open Purelib.Data.Rat
-
-/-- Enclose the original box by the ball at its lower corner with its exact squared diagonal. -/
-@[expose] def enclosure (box : Box) : Enclosure.Ball :=
-  ⟨box.anchor, box.diagonalSq, box.diagonalSq_nonneg⟩
-
-/-- Every point in the original box belongs to that same finite enclosing ball. -/
-theorem inside_enclosure {box : Box} {point : Purelib.Data.Gaussian.Basic.Canonical} (inside : box.Contains point) :
-    box.enclosure.Contains point := box.normSq_sub_anchor_le inside
 
 /-- The nonnegative endpoint radius of a centered square enclosing the original box. -/
 @[expose] def enclosingRadius (box : Box) : Fraction.Rational :=

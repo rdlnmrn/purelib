@@ -7,7 +7,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 import Purelib.Control.FiniteRunner.Progress
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 
 open Purelib.LinearAlgebra.Matrix.Basic (IntegralMatrix)
 

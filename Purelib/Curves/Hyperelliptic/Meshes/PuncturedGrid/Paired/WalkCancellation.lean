@@ -190,31 +190,52 @@ end Requests
 end PairedWalk
 
 set_option genInjectivity false in
+/-- Positivity, source, count, allowance and stage-readback laws for `PairedWalkRequest`. -/
+structure PairedWalkRequestLaws (domains : Face.DomainBanks.FaceDomainBank frames base.faces.regulars)
+    (differential : Differentials.Basic.Differential genus)
+    {start finish : Gaussian.Basic.Canonical} (walk : Geometry.Grid.Walks.Walk base.bank.grid start finish)
+    (target : Normalization.InverseRootPolynomial.Coordinate)
+    (numerator : CoefficientPolynomial)
+    (paired : WalkOccurrences.PairedWalk mesh walk)
+    (sources : List (Topology.Surface.Sewing.SewnPrimitiveContacts.SourceEdge mesh.triangles.length))
+    (count : Nat) (perEdge : Normalization.InverseRootPolynomial.Coordinate)
+    (requests : PairedWalk.Requests domains differential perEdge paired numerator)
+    (index : Nat) : Prop where
+  /-- The original aggregate cancellation target is positive. -/
+  positive : 0 < target
+  /-- The cached source list equals the exact two original paired-walk projections. -/
+  sources_eq : sources = paired.sources 0 ++ paired.sources 1
+  /-- The cached count equals the retained paired walk's actual edge count. -/
+  count_eq : count = walk.edgeCount
+  /-- The local allowance equals the original per-term allocation of the aggregate target. -/
+  perEdge_eq : perEdge = Rational.Budget.Aggregate.perTerm target count
+  /-- The cached stage equals the maximum of the original edge-request stages. -/
+  index_eq : index = requests.index
+
+set_option genInjectivity false in
 /-- A paid cancellation request for an original paired walk.
 
 Retain both ordered source lists, their exact edge count, each local request and the common sufficient stage. -/
-structure PairedWalkRequest (domains : Face.DomainBanks.FaceDomainBank frames
-  base.faces.regulars) (differential : Differentials.Basic.Differential genus)
-    {start finish : Gaussian.Basic.Canonical} (walk : Geometry.Grid.Walks.Walk base.bank.grid start finish) (target :
-      Normalization.InverseRootPolynomial.Coordinate)
+structure PairedWalkRequest (domains : Face.DomainBanks.FaceDomainBank frames base.faces.regulars)
+    (differential : Differentials.Basic.Differential genus)
+    {start finish : Gaussian.Basic.Canonical} (walk : Geometry.Grid.Walks.Walk base.bank.grid start finish)
+    (target : Normalization.InverseRootPolynomial.Coordinate)
     (numerator : CoefficientPolynomial := differentialNumerator differential) where
-  /-- The original aggregate cancellation target is positive. -/ positive : 0 < target
-  /-- The actual retained paired walk and its geometry. -/ paired :
-    WalkOccurrences.PairedWalk mesh walk
-  /-- The concatenated original source lists from both retained sheets. -/ sources : List
-    (Topology.Surface.Sewing.SewnPrimitiveContacts.SourceEdge mesh.triangles.length)
-  /-- The cached source list equals the exact two original paired-walk projections. -/ sources_eq : sources =
-    paired.sources 0 ++ paired.sources 1
-  /-- The cached original paired edge count. -/ count : Nat
-  /-- The cached count equals the retained paired walk's actual edge count. -/ count_eq : count = walk.edgeCount
-  /-- The retained local allowance for one original paired edge. -/ perEdge :
-    Normalization.InverseRootPolynomial.Coordinate
-  /-- The local allowance equals the original per-term allocation of the aggregate target. -/ perEdge_eq : perEdge =
-    Rational.Budget.Aggregate.perTerm target count
-  /-- The actual dependent requests for the retained original paired edges. -/ requests :
-    PairedWalk.Requests domains differential perEdge paired numerator
-  /-- The cached common sufficient cancellation stage. -/ index : Nat
-  /-- The cached stage equals the maximum of the original edge-request stages. -/ index_eq : index = requests.index
+  /-- The actual retained paired walk and its geometry. -/
+  paired : WalkOccurrences.PairedWalk mesh walk
+  /-- The concatenated original source lists from both retained sheets. -/
+  sources : List (Topology.Surface.Sewing.SewnPrimitiveContacts.SourceEdge mesh.triangles.length)
+  /-- The cached original paired edge count. -/
+  count : Nat
+  /-- The retained local allowance for one original paired edge. -/
+  perEdge : Normalization.InverseRootPolynomial.Coordinate
+  /-- The actual dependent requests for the retained original paired edges. -/
+  requests : PairedWalk.Requests domains differential perEdge paired numerator
+  /-- The cached common sufficient cancellation stage. -/
+  index : Nat
+  /-- Positivity, source, count, allowance and stage-readback laws for this paired walk request. -/
+  laws : PairedWalkRequestLaws (mesh := mesh) domains differential walk target numerator paired sources count
+    perEdge requests index
 
 constructive_injectivity PairedWalkRequest
 
@@ -224,6 +245,31 @@ variable {domains : Face.DomainBanks.FaceDomainBank frames base.faces.regulars}
   {differential : Differentials.Basic.Differential genus}
   {start finish : Gaussian.Basic.Canonical} {walk : Geometry.Grid.Walks.Walk base.bank.grid start finish} {target :
     Normalization.InverseRootPolynomial.Coordinate} {numerator : CoefficientPolynomial}
+
+/-- The original aggregate cancellation target is positive. -/
+theorem positive (request : PairedWalkRequest (mesh := mesh) domains differential walk target numerator) :
+    0 < target :=
+  request.laws.positive
+
+/-- The cached source list equals the exact two original paired-walk projections. -/
+theorem sources_eq (request : PairedWalkRequest (mesh := mesh) domains differential walk target numerator) :
+    request.sources = request.paired.sources 0 ++ request.paired.sources 1 :=
+  request.laws.sources_eq
+
+/-- The cached count equals the retained paired walk's actual edge count. -/
+theorem count_eq (request : PairedWalkRequest (mesh := mesh) domains differential walk target numerator) :
+    request.count = walk.edgeCount :=
+  request.laws.count_eq
+
+/-- The local allowance equals the original per-term allocation of the aggregate target. -/
+theorem perEdge_eq (request : PairedWalkRequest (mesh := mesh) domains differential walk target numerator) :
+    request.perEdge = Rational.Budget.Aggregate.perTerm target request.count :=
+  request.laws.perEdge_eq
+
+/-- The cached stage equals the maximum of the original edge-request stages. -/
+theorem index_eq (request : PairedWalkRequest (mesh := mesh) domains differential walk target numerator) :
+    request.index = request.requests.index :=
+  request.laws.index_eq
 
 /-- A new accuracy may reuse the same paired geometry and source choices.
 Only scalar/model budgets depend on the new differential and tolerance. -/
@@ -240,7 +286,8 @@ Only scalar/model budgets depend on the new differential and tolerance. -/
   let requests := PairedWalk.Requests.build domains
     differential perEdge
     (Rational.Budget.Aggregate.perTerm_positive positive count) paired numerator
-  ⟨positive, paired, sources, rfl, count, rfl, perEdge, rfl, requests, requests.index, rfl⟩
+  ⟨paired, sources, count, perEdge, requests, requests.index,
+    ⟨positive, rfl, rfl, rfl, rfl⟩⟩
 
 /-- Build the original paired geometry once, then allocate and prepare its scalar cancellation requests. -/
 @[expose] def build (mesh : Meshes.GridLiftedMesh.LiftedMesh vertices edges base.faces) (domains :

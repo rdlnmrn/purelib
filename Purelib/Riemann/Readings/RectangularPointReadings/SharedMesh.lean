@@ -185,19 +185,38 @@ def triangleBank (mesh : Mesh split) (readings : SharedPrimitiveValues anchors o
         (split.pieces[position.val]'position.isLt).lastPoint)
       (fun slot => ((lookups.get position).get slot).coordinate_eq)
 
+set_option genInjectivity false in
+/-- Factory equalities for the cached mesh, shared readings, lookups and triangle views of `MeshReadings`. -/
+structure MeshReadingsLaws (anchors : PrimitiveAnchors primitives) (offsets : Offsets anchors.edges)
+    (mesh : Mesh split) (shared : SharedPrimitiveValues anchors offsets mesh.surface)
+    (lookups : Lookups split mesh) (triangles : Triangles split anchors offsets) : Prop where
+  /-- The retained mesh has the original whole common-mesh factory, without a new preparation. -/
+  mesh_eq : mesh = CommonMesh.build geometry (RectangularExteriorBoundary.Geometry.allCells geometry) (slots split)
+  /-- The shared readings were built on that same retained mesh with the actual primitive, anchor and offset owners. -/
+  shared_eq : shared = SharedPrimitiveValues.build anchors offsets mesh.surface
+  /-- The lookup bank is built directly from the retained common mesh. -/
+  lookups_eq : lookups = lookupBank split mesh
+  /-- The triangle bank is indexed directly from the retained mesh, shared readings and lookups. -/
+  triangles_eq : triangles = triangleBank split mesh shared lookups
+
+set_option genInjectivity false in
 /-- One actual common mesh, shared value cache, materialized lookups and indexed triangle views.
 
-Every component carries its original whole factory equation. The tuple
+Every component carries its original whole factory equation. This record
 adds no geometry or primitive owner and does not copy an Entry, domain,
 root comparison, source model or physical child preparation.
 -/
-abbrev MeshReadings (anchors : PrimitiveAnchors primitives) (offsets : Offsets anchors.edges) :=
-  (mesh : {value : Mesh split // value = CommonMesh.build geometry
-    (RectangularExteriorBoundary.Geometry.allCells geometry) (slots split)}) ×
-  (shared : {value : SharedPrimitiveValues anchors offsets mesh.val.surface //
-    value = SharedPrimitiveValues.build anchors offsets mesh.val.surface}) ×
-  (lookups : {value : Lookups split mesh.val // value = lookupBank split mesh.val}) ×
-  {value : Triangles split anchors offsets // value = triangleBank split mesh.val shared.val lookups.val}
+structure MeshReadings (anchors : PrimitiveAnchors primitives) (offsets : Offsets anchors.edges) where
+  /-- The retained common mesh. -/
+  mesh : Mesh split
+  /-- The complete primitive-reading cache on the retained mesh. -/
+  shared : SharedPrimitiveValues anchors offsets mesh.surface
+  /-- The materialized original lookup bank. -/
+  lookups : Lookups split mesh
+  /-- The materialized original triangle views. -/
+  triangles : Triangles split anchors offsets
+  /-- The factory equalities identifying the cached mesh, shared readings, lookups and triangles. -/
+  laws : MeshReadingsLaws split anchors offsets mesh shared lookups triangles
 
 namespace MeshReadings
 
@@ -209,59 +228,64 @@ def build : MeshReadings split anchors offsets :=
   let readings := SharedPrimitiveValues.build anchors offsets mesh.surface
   let lookups := lookupBank split mesh
   let triangles := triangleBank split mesh readings lookups
-  ⟨⟨mesh, rfl⟩, ⟨readings, rfl⟩, ⟨lookups, rfl⟩, ⟨triangles, rfl⟩⟩
+  ⟨mesh, readings, lookups, triangles, ⟨rfl, rfl, rfl, rfl⟩⟩
+
+section
+
+variable {split anchors offsets}
+
+/-- The retained mesh has the original whole common-mesh factory, without a new preparation. -/
+theorem mesh_eq (cached : MeshReadings split anchors offsets) :
+    cached.mesh = CommonMesh.build geometry (RectangularExteriorBoundary.Geometry.allCells geometry) (slots split) :=
+  cached.laws.mesh_eq
+
+/-- The shared readings were built on that same retained mesh with the actual primitive, anchor and offset owners. -/
+theorem shared_eq (cached : MeshReadings split anchors offsets) :
+    cached.shared = SharedPrimitiveValues.build anchors offsets cached.mesh.surface :=
+  cached.laws.shared_eq
+
+/-- The lookup bank is built directly from the retained common mesh. -/
+theorem lookups_eq (cached : MeshReadings split anchors offsets) :
+    cached.lookups = lookupBank split cached.mesh :=
+  cached.laws.lookups_eq
+
+/-- The triangle bank is indexed directly from the retained mesh, shared readings and lookups. -/
+theorem triangles_eq (cached : MeshReadings split anchors offsets) :
+    cached.triangles = triangleBank split cached.mesh cached.shared cached.lookups :=
+  cached.laws.triangles_eq
+
+end
 
 variable {anchors offsets} (cached : MeshReadings split anchors offsets)
 
-/-- Read the same retained common mesh. -/
-@[expose] def mesh : Mesh split := cached.1.val
-
-/-- Read the same complete primitive-reading cache on the retained mesh. -/
-@[expose] def shared : SharedPrimitiveValues anchors offsets (mesh split cached).surface := cached.2.1.val
-
-/-- Read the materialized original lookup bank. -/
-@[expose] def lookups : Lookups split (mesh split cached) := cached.2.2.1.val
-
-/-- Read the materialized original triangle views. -/
-@[expose] def triangles : Triangles split anchors offsets := cached.2.2.2.val
-
-/-- The retained mesh has the original whole common-mesh factory, without a new preparation. -/
-theorem mesh_eq : mesh split cached = CommonMesh.build geometry
-    (RectangularExteriorBoundary.Geometry.allCells geometry) (slots split) := cached.1.property
-
-/-- The shared readings were built on that same retained mesh with the actual primitive, anchor and offset owners. -/
-theorem shared_eq : shared split cached =
-    SharedPrimitiveValues.build anchors offsets (mesh split cached).surface := cached.2.1.property
-
 /-- Each original lookup is the checked lookup on the same retained common mesh. -/
 theorem lookup_eq (position : Fin split.pieces.length) (slot : Fin 3) :
-    ((lookups split cached).get position).get slot = lookup split (mesh split cached) position slot := by
+    (cached.lookups.get position).get slot = lookup split cached.mesh position slot := by
   calc
-    _ = ((lookupBank split (mesh split cached)).get position).get slot :=
-      congrArg (fun bank : Lookups split (mesh split cached) => (bank.get position).get slot)
-        cached.2.2.1.property
+    _ = ((lookupBank split cached.mesh).get position).get slot :=
+      congrArg (fun bank : Lookups split cached.mesh => (bank.get position).get slot) cached.lookups_eq
     _ = _ := by
       change ((DependentVector.ofFn (fun current : Fin split.pieces.length =>
-        DependentVector.ofFn (fun child : Fin 3 => lookup split (mesh split cached) current child))).get
+        DependentVector.ofFn (fun child : Fin 3 => lookup split cached.mesh current child))).get
           position).get slot = _
       rewrite [DependentVector.ofFn_get]
       exact DependentVector.ofFn_get _ slot
 
 /-- Each actual triangle view is indexed from the retained shared cache and the retained lookup entries. -/
 theorem triangle_eq (position : Fin split.pieces.length) :
-    (triangles split cached).get position =
-      PointReadings.ofShared (shared split cached)
-        (fun slot => (((lookups split cached).get position).get slot).index)
+    cached.triangles.get position =
+      PointReadings.ofShared cached.shared
+        (fun slot => ((cached.lookups.get position).get slot).index)
         (ClearBoxPaths.Chord.coordinate (split.pieces[position.val]'position.isLt).firstPoint
           (split.pieces[position.val]'position.isLt).lastPoint)
-        (fun slot => (((lookups split cached).get position).get slot).coordinate_eq) :=
-  (congrArg (fun bank : Triangles split anchors offsets => bank.get position) cached.2.2.2.property).trans
+        (fun slot => ((cached.lookups.get position).get slot).coordinate_eq) :=
+  (congrArg (fun bank : Triangles split anchors offsets => bank.get position) cached.triangles_eq).trans
     (DependentVector.ofFn_get _ position)
 
 /-- The actual triangle value is the same original shared value at its retained lookup index. -/
 theorem triangle_value (position : Fin split.pieces.length) (slot : Fin 3) :
-    ((triangles split cached).get position).values slot =
-      (shared split cached).values (((lookups split cached).get position).get slot).index :=
+    (cached.triangles.get position).values slot =
+      cached.shared.values ((cached.lookups.get position).get slot).index :=
   (congrArg (fun reading : PointReadings anchors offsets
       (ClearBoxPaths.Chord.coordinate (split.pieces[position.val]'position.isLt).firstPoint
         (split.pieces[position.val]'position.isLt).lastPoint) => reading.values slot)
@@ -269,43 +293,43 @@ theorem triangle_value (position : Fin split.pieces.length) (slot : Fin 3) :
 
 /-- The actual triangle keeps the same complete original mesh cell owner at each retained slot. -/
 theorem triangle_owner (position : Fin split.pieces.length) (slot : Fin 3) :
-    ((triangles split cached).get position).owners slot =
-      (mesh split cached).surface.owners (((lookups split cached).get position).get slot).index :=
+    (cached.triangles.get position).owners slot =
+      cached.mesh.surface.owners ((cached.lookups.get position).get slot).index :=
   (congrArg (fun reading : PointReadings anchors offsets
       (ClearBoxPaths.Chord.coordinate (split.pieces[position.val]'position.isLt).firstPoint
         (split.pieces[position.val]'position.isLt).lastPoint) => reading.owners slot)
     (triangle_eq split cached position)).trans (PointReadings.ofShared_owner _ _ _ _ slot)
 
 /-- Map both retained axis-leg occurrences through the original three stored vertex lookups. -/
-def word (position : Fin split.pieces.length) : List (OrientedEdge (mesh split cached).surface.mesh.vertices.length) :=
-  [⟨(((lookups split cached).get position).get 1).index,
-      (((lookups split cached).get position).get 0).index⟩,
-    ⟨(((lookups split cached).get position).get 0).index,
-      (((lookups split cached).get position).get 2).index⟩]
+def word (position : Fin split.pieces.length) : List (OrientedEdge cached.mesh.surface.mesh.vertices.length) :=
+  [⟨((cached.lookups.get position).get 1).index,
+      ((cached.lookups.get position).get 0).index⟩,
+    ⟨((cached.lookups.get position).get 0).index,
+      ((cached.lookups.get position).get 2).index⟩]
 
 /-- The complete indexed word retains both actual axis-leg occurrences, including stationary legs. -/
 theorem word_eq (position : Fin split.pieces.length) : word split cached position =
-    [⟨(((lookups split cached).get position).get 1).index,
-        (((lookups split cached).get position).get 0).index⟩,
-      ⟨(((lookups split cached).get position).get 0).index,
-        (((lookups split cached).get position).get 2).index⟩] := by
+    [⟨((cached.lookups.get position).get 1).index,
+        ((cached.lookups.get position).get 0).index⟩,
+      ⟨((cached.lookups.get position).get 0).index,
+        ((cached.lookups.get position).get 2).index⟩] := by
   unfold word
   rfl
 
 /-- The local chord route reads the actual shared bank on the same two ordered indexed leg occurrences. -/
 theorem wordValue_eq (position : Fin split.pieces.length) :
     SewingRetraction.wordValue
-      (fun edge : OrientedEdge 3 => ((triangles split cached).get position).values edge.finish -
-        ((triangles split cached).get position).values edge.start) ClearBoxPaths.Chord.incidence.path =
+      (fun edge : OrientedEdge 3 => (cached.triangles.get position).values edge.finish -
+        (cached.triangles.get position).values edge.start) ClearBoxPaths.Chord.incidence.path =
       SewingRetraction.wordValue
-        (fun edge : OrientedEdge (mesh split cached).surface.mesh.vertices.length =>
-          (shared split cached).values edge.finish - (shared split cached).values edge.start)
+        (fun edge : OrientedEdge cached.mesh.surface.mesh.vertices.length =>
+          cached.shared.values edge.finish - cached.shared.values edge.start)
         (word split cached position) := by
   rewrite [ClearBoxPaths.Chord.incidence_path]
-  change (((triangles split cached).get position).values 0 -
-      ((triangles split cached).get position).values 1) +
-      ((((triangles split cached).get position).values 2 -
-        ((triangles split cached).get position).values 0) + 0) = _
+  change ((cached.triangles.get position).values 0 -
+      (cached.triangles.get position).values 1) +
+      (((cached.triangles.get position).values 2 -
+        (cached.triangles.get position).values 0) + 0) = _
   exact congrArg₂ (fun first last : Canonical => first + (last + 0))
     (congrArg₂ (fun last first : Canonical => last - first)
       (triangle_value split cached position 0) (triangle_value split cached position 1))
@@ -315,21 +339,21 @@ theorem wordValue_eq (position : Fin split.pieces.length) :
 /-- The full retained signed local triangle correction cancels on these same three cached numerical values. -/
 theorem correction_zero (position : Fin split.pieces.length) :
     SewingRetraction.faceValue ClearBoxPaths.Chord.faces
-      (fun edge : OrientedEdge 3 => ((triangles split cached).get position).values edge.finish -
-        ((triangles split cached).get position).values edge.start)
+      (fun edge : OrientedEdge 3 => (cached.triangles.get position).values edge.finish -
+        (cached.triangles.get position).values edge.start)
       ClearBoxPaths.Chord.incidence.correction = 0 := by
   rewrite [ClearBoxPaths.Chord.incidence_correction]
   change ((1 : Int) : Canonical) * SewingRetraction.wordValue
-    (fun edge : OrientedEdge 3 => ((triangles split cached).get position).values edge.finish -
-      ((triangles split cached).get position).values edge.start)
+    (fun edge : OrientedEdge 3 => (cached.triangles.get position).values edge.finish -
+      (cached.triangles.get position).values edge.start)
     (ClearBoxPaths.Chord.faces 0).boundary + 0 = 0
   rewrite [ClearBoxPaths.Chord.faces_zero]
-  change ((1 : Int) : Canonical) * ((((triangles split cached).get position).values 1 -
-      ((triangles split cached).get position).values 0) +
-      ((((triangles split cached).get position).values 2 -
-        ((triangles split cached).get position).values 1) +
-        ((((triangles split cached).get position).values 0 -
-          ((triangles split cached).get position).values 2) + 0))) + 0 = 0
+  change ((1 : Int) : Canonical) * (((cached.triangles.get position).values 1 -
+      (cached.triangles.get position).values 0) +
+      (((cached.triangles.get position).values 2 -
+        (cached.triangles.get position).values 1) +
+        (((cached.triangles.get position).values 0 -
+          (cached.triangles.get position).values 2) + 0))) + 0 = 0
   have cancel (first second third : Canonical) :
       ((1 : Int) : Canonical) * ((second - first) + ((third - second) + ((first - third) + 0))) + 0 = 0 := by
     ring1
@@ -337,23 +361,23 @@ theorem correction_zero (position : Fin split.pieces.length) :
 
 /-- The shared endpoint increment equals the same indexed route by the actual retained signed correction identity. -/
 theorem endpoint_increment_eq (position : Fin split.pieces.length) :
-    (shared split cached).values (((lookups split cached).get position).get 2).index -
-        (shared split cached).values (((lookups split cached).get position).get 1).index =
+    cached.shared.values ((cached.lookups.get position).get 2).index -
+        cached.shared.values ((cached.lookups.get position).get 1).index =
       SewingRetraction.wordValue
-        (fun edge : OrientedEdge (mesh split cached).surface.mesh.vertices.length =>
-          (shared split cached).values edge.finish - (shared split cached).values edge.start)
+        (fun edge : OrientedEdge cached.mesh.surface.mesh.vertices.length =>
+          cached.shared.values edge.finish - cached.shared.values edge.start)
         (word split cached position) := by
   have actual := ClearBoxPaths.Chord.incidence.value_eq
-    (fun edge : OrientedEdge 3 => ((triangles split cached).get position).values edge.finish -
-      ((triangles split cached).get position).values edge.start)
+    (fun edge : OrientedEdge 3 => (cached.triangles.get position).values edge.finish -
+      (cached.triangles.get position).values edge.start)
     (fun edge =>
       (congrArg₂ (fun last first : Fin 3 =>
-        ((triangles split cached).get position).values last -
-          ((triangles split cached).get position).values first)
+        (cached.triangles.get position).values last -
+          (cached.triangles.get position).values first)
         (OrientedEdge.reverse_finish edge) (OrientedEdge.reverse_start edge)).trans
         (Field.sub_eq_neg_sub
-          (((triangles split cached).get position).values edge.start)
-          (((triangles split cached).get position).values edge.finish)))
+          ((cached.triangles.get position).values edge.start)
+          ((cached.triangles.get position).values edge.finish)))
   rewrite [correction_zero split cached position, Basic.add_zero] at actual
   have endpoints := congrArg₂ (fun last first : Canonical => last - first)
     (triangle_value split cached position 2) (triangle_value split cached position 1)

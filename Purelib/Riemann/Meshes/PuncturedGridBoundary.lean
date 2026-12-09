@@ -10,7 +10,7 @@ import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Polynomial.Geometry.Grid.Winding
 public import Purelib.Riemann.Meshes.PuncturedGridFaces
-public import Purelib.Polynomial.Geometry.Grid.CellBoundary
+public import Purelib.Polynomial.Geometry.Grid.Punctures.Boundary
 import Purelib.Tactic.Ring
 
 open Purelib.Polynomial.Geometry.Grid
@@ -98,18 +98,7 @@ theorem FaceSplit.sum_eq (value : Cell curve.polynomial (Hyperelliptic.Branches.
       sumValues (fun face => value face.cell) split.regulars +
         sumValues (fun hole => value hole.cell) split.holes =
           sumValues value cells
-  | _, .nil => by change (0 : Gaussian.Basic.Canonical) + 0 = 0; ring1
-  | _, .regular face tail => by
-      change (value face.cell + sumValues (fun face => value face.cell) tail.regulars) +
-        sumValues (fun hole => value hole.cell) tail.holes = value face.cell +
-          sumValues value _
-      rw [add_assoc, tail.sum_eq value]
-  | _, .hole face tail => by
-      change sumValues (fun face => value face.cell) tail.regulars +
-        (value face.cell + sumValues (fun hole => value hole.cell) tail.holes) = value
-          face.cell + sumValues value _
-      rw [← tail.sum_eq value]
-      ring1
+  := Geometry.Grid.Punctures.Split.sum_eq value
 
 namespace PuncturedFaces
 
@@ -118,8 +107,8 @@ theorem boundary_balance (faces : PuncturedFaces bank) (values : EdgeValues) :
     sumValues (fun face => values.cellBoundary face.cell) faces.regulars +
       sumValues (fun hole => values.cellBoundary hole.cell) faces.holes = values.perimeter
         bank.grid := by
-  rw [faces.regulars_eq, faces.holes_eq, faces.split.sum_eq values.cellBoundary]
-  exact values.sum_cells_eq_perimeter bank.grid
+  rw [faces.regulars_eq, faces.holes_eq]
+  exact faces.split.boundary_balance values
 
 /-- The actual regular-face boundary sum equals exterior perimeter plus inward hole boundaries.
 

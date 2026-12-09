@@ -12,7 +12,6 @@ public import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Filling.Coord
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Holonomy
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Angular
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 public import Purelib.Topology.Surface.Triangulation.Quadrilateral
 import Purelib.Algebra.Quadratic.Pair.Scale
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.Base
@@ -23,7 +22,6 @@ public import Purelib.Geometry.Plane.Point.Basic
 public import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Polynomial.Multivariate.Sparse
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
 import Purelib.Topology.Surface.Triangulation.Edge
 public import Purelib.Geometry.Surfaces.Triangulation.Face
 public import Purelib.Geometry.Triangles.Metric

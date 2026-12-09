@@ -67,22 +67,64 @@ def reindex {first last leftName rightName : Name.Basic.Named} {left right : Box
 end HandoffOutcome
 
 set_option genInjectivity false in
+/-- The finite depth and cached inspected box for one side of a `HandoffAttempt`. -/
+structure HandoffSide (boxAt : Nat → Box) where
+  /-- The finite depth used to inspect the original owner. -/
+  depth : Nat
+  /-- The actual cached box inspected on the owner's tail. -/
+  box : Box
+  /-- The cached box comes from its original tail at the retained depth. -/
+  box_eq : box = boxAt depth
+
+set_option genInjectivity false in
 /-- The depth and inspected boxes are executable data. Their specifications
 remain abstract during record generation, avoiding elaboration of concrete
 shrinking tracks in the generated dependent projections. -/
 structure HandoffAttempt (first last : Name.Basic.Named) (leftAt rightAt : Nat → Box) where
-  /-- The finite depth used to inspect the first original owner. -/ leftDepth : Nat
-  /-- The finite depth used to inspect the second original owner. -/ rightDepth : Nat
-  /-- The actual cached box inspected on the first owner's tail. -/ leftBox : Box
-  /-- The actual cached box inspected on the second owner's tail. -/ rightBox : Box
-  /-- The cached first box comes from its original tail at the retained depth. -/ leftBox_eq : leftBox = leftAt
-    leftDepth
-  /-- The cached second box comes from its original tail at the retained depth. -/ rightBox_eq : rightBox = rightAt
-    rightDepth
-  /-- The certified handoff, distinctness or inconclusive result on these exact cached boxes. -/ outcome :
-    Riemann.Transport.PreparedOwnerHandoffChecks.SquareRootTrace.HandoffOutcome first last leftBox rightBox
+  /-- The retained depth and cached inspected box for the first original owner. -/
+  left : HandoffSide leftAt
+  /-- The retained depth and cached inspected box for the second original owner. -/
+  right : HandoffSide rightAt
+  /-- The certified handoff, distinctness or inconclusive result on these exact cached boxes. -/
+  outcome : Riemann.Transport.PreparedOwnerHandoffChecks.SquareRootTrace.HandoffOutcome first last left.box right.box
 
 constructive_injectivity HandoffAttempt
+
+namespace HandoffAttempt
+
+/-- The finite depth used to inspect the first original owner. -/
+abbrev leftDepth {first last : Name.Basic.Named} {leftAt rightAt : Nat → Box}
+    (attempt : HandoffAttempt first last leftAt rightAt) : Nat :=
+  attempt.left.depth
+
+/-- The finite depth used to inspect the second original owner. -/
+abbrev rightDepth {first last : Name.Basic.Named} {leftAt rightAt : Nat → Box}
+    (attempt : HandoffAttempt first last leftAt rightAt) : Nat :=
+  attempt.right.depth
+
+/-- The actual cached box inspected on the first owner's tail. -/
+abbrev leftBox {first last : Name.Basic.Named} {leftAt rightAt : Nat → Box}
+    (attempt : HandoffAttempt first last leftAt rightAt) : Box :=
+  attempt.left.box
+
+/-- The actual cached box inspected on the second owner's tail. -/
+abbrev rightBox {first last : Name.Basic.Named} {leftAt rightAt : Nat → Box}
+    (attempt : HandoffAttempt first last leftAt rightAt) : Box :=
+  attempt.right.box
+
+/-- The cached first box comes from its original tail at the retained depth. -/
+theorem leftBox_eq {first last : Name.Basic.Named} {leftAt rightAt : Nat → Box}
+    (attempt : HandoffAttempt first last leftAt rightAt) :
+    attempt.leftBox = leftAt attempt.leftDepth :=
+  attempt.left.box_eq
+
+/-- The cached second box comes from its original tail at the retained depth. -/
+theorem rightBox_eq {first last : Name.Basic.Named} {leftAt rightAt : Nat → Box}
+    (attempt : HandoffAttempt first last leftAt rightAt) :
+    attempt.rightBox = rightAt attempt.rightDepth :=
+  attempt.right.box_eq
+
+end HandoffAttempt
 
 open Purelib.RootIsolation in
 /-- A checked handoff attempt indexed by the two original owners and their actual refinement tails.
@@ -114,9 +156,9 @@ def ofOwners {parameter : Gaussian.Basic.Canonical} (left right : Riemann.Topolo
   let lastEquivalent := fun (_ : Unit) =>
     Riemann.Branches.PreparedPrimitiveSheets.rootEquivalent_of_initial_refines right.parameterNonzero
       right.track rightRefined.track (by rw [right_eq]; exact right.refineAt_initial_refines rightDepth)
-  ⟨leftDepth, rightDepth, checked.leftBox, checked.rightBox,
-    checked.leftBox_eq.trans (congrArg (fun owner => owner.track.initial.box) left_eq),
-    checked.rightBox_eq.trans (congrArg (fun owner => owner.track.initial.box) right_eq),
+  ⟨⟨leftDepth, checked.leftBox, checked.leftBox_eq.trans (congrArg (fun owner => owner.track.initial.box) left_eq)⟩,
+    ⟨rightDepth, checked.rightBox,
+      checked.rightBox_eq.trans (congrArg (fun owner => owner.track.initial.box) right_eq)⟩,
     HandoffOutcome.reindex checked.outcome firstEquivalent lastEquivalent⟩
 
 /-- Refine the two supplied occurrences once at the requested depths, then

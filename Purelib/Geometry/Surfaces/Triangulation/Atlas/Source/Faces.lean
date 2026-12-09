@@ -67,66 +67,66 @@ open Purelib.RationalFunctions.Curve (RationalCurve)
 /-- The same original physical metric field. -/
 @[expose] def metric (input : FaceInputs parameter) : Field :=
   match input with
-  | .inl retained => retained.metric
-  | .inr retained => retained.metric
+  | .inl retained => retained.physicalMetric.metric
+  | .inr retained => retained.physicalMetric.metric
 
 /-- The retained first expressions of that same original metric. -/
 @[expose] def metricPartials (input : FaceInputs parameter) : Field.Expressions input.metric :=
   match input with
-  | .inl retained => retained.metricPartials
-  | .inr retained => retained.metricPartials
+  | .inl retained => retained.physicalMetric.partials
+  | .inr retained => retained.physicalMetric.partials
 
 /-- The retained original connection-expression chain. -/
 @[expose] def connectionExpressions (input : FaceInputs parameter) :
     Metric.Connection.Expressions input.metric input.metricPartials :=
   match input with
-  | .inl retained => retained.connectionExpressions
-  | .inr retained => retained.connectionExpressions
+  | .inl retained => retained.physicalMetric.connection
+  | .inr retained => retained.physicalMetric.connection
 
 /-- The original determinant-density expression. -/
 @[expose] def density (input : FaceInputs parameter) : RationalFunction 2 :=
   match input with
-  | .inl retained => retained.density
-  | .inr retained => retained.density
+  | .inl retained => retained.physicalMetric.density
+  | .inr retained => retained.physicalMetric.density
 
 /-- The same original local determinant factorization. -/
 theorem factor (input : FaceInputs parameter) :
     Field.DeterminantFactor.Factorization input.metric parameter input.density :=
   match input with
-  | .inl retained => retained.factor
-  | .inr retained => retained.factor
+  | .inl retained => retained.physicalMetric.factor
+  | .inr retained => retained.physicalMetric.factor
 
 /-- The three actual original positional side curves. -/
 @[expose] def sideCurves (input : FaceInputs parameter) : Fin 3 → RationalCurve :=
   match input with
-  | .inl retained => retained.sideCurves
-  | .inr retained => retained.sideCurves
+  | .inl retained => fun position => (retained.sides position).curve
+  | .inr retained => fun position => (retained.sides position).curve
 
 /-- The retained differentials of those same original side curves. -/
 @[expose] def sideData (input : FaceInputs parameter) : ∀ position, (input.sideCurves position).Differential :=
   match input with
-  | .inl retained => retained.sideData
-  | .inr retained => retained.sideData
+  | .inl retained => fun position => (retained.sides position).data
+  | .inr retained => fun position => (retained.sides position).data
 
 /-- The retained original acceleration differentials. -/
 @[expose] def accelerations (input : FaceInputs parameter) :
     ∀ position, (input.sideData position).tangentCurve.Differential :=
   match input with
-  | .inl retained => retained.accelerations
-  | .inr retained => retained.accelerations
+  | .inl retained => fun position => (retained.sides position).acceleration
+  | .inr retained => fun position => (retained.sides position).acceleration
 
 /-- The three original intrinsic source programmes. -/
 @[expose] def intrinsicPrograms (input : FaceInputs parameter) : Fin 3 → RefinementProgram :=
   match input with
-  | .inl retained => retained.intrinsicPrograms
-  | .inr retained => retained.intrinsicPrograms
+  | .inl retained => fun position => (retained.sides position).intrinsicProgram
+  | .inr retained => fun position => (retained.sides position).intrinsicProgram
 
 /-- Their same complete original observations. -/
 @[expose] def intrinsicObservations (input : FaceInputs parameter) :
     ∀ position, (input.intrinsicPrograms position).Observation :=
   match input with
-  | .inl retained => retained.intrinsicObservations
-  | .inr retained => retained.intrinsicObservations
+  | .inl retained => fun position => (retained.sides position).intrinsicObservation
+  | .inr retained => fun position => (retained.sides position).intrinsicObservation
 
 /-- The actual original corner heads at their bounded positions. -/
 @[expose] def cornerHead (input : FaceInputs parameter) : Fin 3 → CoherentNamed :=
@@ -183,21 +183,21 @@ theorem factor (input : FaceInputs parameter) :
 /-- The retained original local half-period head. -/
 @[expose] def half (input : FaceInputs parameter) : CoherentNamed :=
   match input with
-  | .inl retained => retained.half
-  | .inr retained => retained.half
+  | .inl retained => retained.cornerExcess.half
+  | .inr retained => retained.cornerExcess.half
 
 /-- The original canonical period output and geometric stream. -/
 @[expose] def periodView (input : FaceInputs parameter) : CoherentNamed × GeometricApproximation :=
   match input with
-  | .inl retained => retained.periodView
-  | .inr retained => retained.periodView
+  | .inl retained => retained.word.period.periodView
+  | .inr retained => retained.word.periodView
 
 /-- The retained original twice-half controller. -/
 @[expose] def twiceHalf (input : FaceInputs parameter) :
     NamedEquivalent (CoherentNamed.add input.half input.half).name input.periodView.1.name :=
   match input with
-  | .inl retained => retained.twiceHalf
-  | .inr retained => retained.twiceHalf
+  | .inl retained => retained.cornerExcess.twiceHalf
+  | .inr retained => retained.cornerExcess.twiceHalf
 
 /-- The retained original face-excess head. -/
 @[expose] def excessHead (input : FaceInputs parameter) : CoherentNamed :=
@@ -209,22 +209,22 @@ theorem factor (input : FaceInputs parameter) :
 theorem excessOriginal (input : FaceInputs parameter) :
     input.excessHead = CoherentNamed.add input.cornerSum (CoherentNamed.neg input.half) := by
   cases input with
-  | inl retained => exact retained.excessOriginal
-  | inr retained => exact retained.excessOriginal
+  | inl retained => exact retained.cornerExcess.excessOriginal
+  | inr retained => exact retained.cornerExcess.excessOriginal
 
 /-- The selected original corner fold retains its same whole head. -/
-theorem cornerFold_head (input : FaceInputs parameter) : input.cornerFold.1 = input.cornerSum := by
+theorem cornerFold_head (input : FaceInputs parameter) : input.cornerFold.value = input.cornerSum := by
   cases input <;> rfl
 
 /-- The selected original side fold retains its same whole head. -/
-theorem sideFold_head (input : FaceInputs parameter) : input.sideFold.1 = input.intrinsicHead := by
+theorem sideFold_head (input : FaceInputs parameter) : input.sideFold.value = input.intrinsicHead := by
   cases input <;> rfl
 
 /-- The independent-word route retains its exact original reading vector; the affine route needs no new cache. -/
 abbrev Readings (input : FaceInputs parameter) : Type 1 :=
   match input with
   | .inl _ => PUnit
-  | .inr retained => retained.wordInputs.Readings
+  | .inr retained => retained.word.wordInputs.Readings
 
 /-- Adopt the complete saved face reading cache before selecting or constructing any entry. -/
 @[noinline] def prepareReadings (input : FaceInputs parameter) (cached : Option input.Readings) : input.Readings :=
@@ -233,7 +233,7 @@ abbrev Readings (input : FaceInputs parameter) : Type 1 :=
   | none =>
     match input with
     | .inl _ => PUnit.unit
-    | .inr retained => retained.wordInputs.readings
+    | .inr retained => retained.word.wordInputs.readings
 
 /-- A saved complete face reading cache is returned literally. -/
 theorem prepareReadings_saved (input : FaceInputs parameter) (retained : input.Readings) :
@@ -241,7 +241,7 @@ theorem prepareReadings_saved (input : FaceInputs parameter) (retained : input.R
 
 /-- The missing independent-word cache is the original word input's reading-vector factory. -/
 theorem prepareReadings_word (input : CoframeSources.WordPhysicalInputs parameter) :
-    prepareReadings (FaceInputs.inr input : FaceInputs parameter) none = input.wordInputs.readings := by rfl
+    prepareReadings (FaceInputs.inr input : FaceInputs parameter) none = input.word.wordInputs.readings := by rfl
 
 /-- Derive the physical face excess from the same retained original word readings.
 
@@ -258,13 +258,13 @@ no entry, source observation or period controller is prepared here.
 
 /-- The independent mixed route consumes exactly the supplied original reading-vector controller. -/
 theorem curvature_geodesic_excess_from_word (input : CoframeSources.WordPhysicalInputs parameter)
-    (rows : input.wordInputs.Readings) :
+    (rows : input.word.wordInputs.Readings) :
     curvature_geodesic_excess_from (FaceInputs.inr input : FaceInputs parameter) rows =
       input.curvature_geodesic_excess_from rows := by rfl
 
 /-- The grouped route adopts the same original saved angular readings and grouped physical bank. -/
 theorem curvature_geodesic_excess_from_grouped
-    (input : CoframeSources.WordPhysicalInputs parameter .grouped) (rows : input.wordInputs.Readings) :
+    (input : CoframeSources.WordPhysicalInputs parameter .grouped) (rows : input.word.wordInputs.Readings) :
     curvature_geodesic_excess_from (FaceInputs.inr input) rows =
       input.curvature_geodesic_excess_grouped_from rows := by rfl
 
@@ -281,7 +281,7 @@ theorem curvature_geodesic_excess_from_affine (input : CoframeSources.PhysicalIn
   | .inl retained => retained.curvature_geodesic_excess
   | .inr (kind := .singleton) retained => retained.curvature_geodesic_excess
   | .inr (kind := .grouped) retained =>
-    retained.curvature_geodesic_excess_grouped_from retained.wordInputs.readings
+    retained.curvature_geodesic_excess_grouped_from retained.word.wordInputs.readings
 
 end FaceInputs
 
@@ -330,7 +330,7 @@ def cornerFold (faces : Fin faceCount → FaceInputs parameter) (face : Fin face
     Additive.Sum.ObservedFold (cornerHead (owner := owner) faces) (cornerView faces)
       (Corner.faceEnumeration owner face) :=
   let retained := (faces face).cornerFold
-  ⟨retained.1, retained.2.1, ⟨retained.2.2.val, retained.2.2.property.1, retained.2.2.property.2⟩⟩
+  ⟨retained.value, retained.geometric, retained.relation, retained.value_eq, retained.geometric_eq⟩
 
 /-- Read an original intrinsic side output at the same bounded mesh occurrence. -/
 @[expose] def sideHead (faces : Fin faceCount → FaceInputs parameter)
@@ -345,16 +345,16 @@ def sideFold (faces : Fin faceCount → FaceInputs parameter) (face : Fin faceCo
     Additive.Sum.ObservedFold (sideHead (owner := owner) faces) (sideView faces)
       (Corner.faceEnumeration owner face) :=
   let retained := (faces face).sideFold
-  ⟨retained.1, retained.2.1, ⟨retained.2.2.val, retained.2.2.property.1, retained.2.2.property.2⟩⟩
+  ⟨retained.value, retained.geometric, retained.relation, retained.value_eq, retained.geometric_eq⟩
 
 /-- The adopted corner fold retains the literal original whole output. -/
 theorem cornerFold_head (faces : Fin faceCount → FaceInputs parameter) (face : Fin faceCount) :
-    (cornerFold (owner := owner) faces face).1 = (faces face).cornerSum :=
+    (cornerFold (owner := owner) faces face).value = (faces face).cornerSum :=
   FaceInputs.cornerFold_head (faces face)
 
 /-- The adopted side fold retains the literal original whole output. -/
 theorem sideFold_head (faces : Fin faceCount → FaceInputs parameter) (face : Fin faceCount) :
-    (sideFold (owner := owner) faces face).1 = (faces face).intrinsicHead :=
+    (sideFold (owner := owner) faces face).value = (faces face).intrinsicHead :=
   FaceInputs.sideFold_head (faces face)
 
 /-- Two genuine twice-half controllers compare independent original half heads through their retained periods.
@@ -472,10 +472,10 @@ private def curvatureExcess {gluing : Gluing owner} {orders : VectorData (LinkOr
     NamedEquivalent (CoherentNamed.add curvatureWhole intrinsicWhole).name balance.excess.name := by
   let locals := DependentVector.ofFn (cornerFold (owner := owner) faces)
   have localOriginal (face : Fin faceCount) : excesses.val face =
-      CoherentNamed.add (locals.get face).1 (CoherentNamed.neg half) :=
+      CoherentNamed.add (locals.get face).value (CoherentNamed.neg half) :=
     (excesses.property face).trans
       (congrArg (fun head => CoherentNamed.add head (CoherentNamed.neg half))
-        ((congrArg (fun fold => fold.1) (DependentVector.ofFn_get (cornerFold (owner := owner) faces) face)).trans
+        ((congrArg (fun fold => fold.value) (DependentVector.ofFn_get (cornerFold (owner := owner) faces) face)).trans
           (cornerFold_head faces face)).symm)
   exact balance.curvature_of_faces locals excesses.val localOriginal excessViews excessFold
     (fun face => (faces face).curvatureHead) (fun face => (faces face).intrinsicHead)
@@ -548,18 +548,18 @@ def intrinsic_inventory (faces : Fin faceCount → FaceInputs parameter)
     (grouped : CoherentNamed)
     (groupedOriginal : grouped = Additive.Sum.sumList
       ((List.ofFn (fun face : Fin faceCount => face)).map (fun face => (faces face).intrinsicHead))) :
-    NamedEquivalent inventory.1.name grouped.name := by
+    NamedEquivalent inventory.value.name grouped.name := by
   let locals := DependentVector.ofFn (sideFold (owner := owner) faces)
-  have heads (face : Fin faceCount) : (locals.get face).1 = (faces face).intrinsicHead :=
-    (congrArg (fun fold => fold.1) (DependentVector.ofFn_get (sideFold (owner := owner) faces) face)).trans
+  have heads (face : Fin faceCount) : (locals.get face).value = (faces face).intrinsicHead :=
+    (congrArg (fun fold => fold.value) (DependentVector.ofFn_get (sideFold (owner := owner) faces) face)).trans
       (sideFold_head faces face)
   have groupedReadback : grouped = Additive.Sum.sumList
-      ((List.ofFn (fun face : Fin faceCount => face)).map (fun face => (locals.get face).1)) :=
+      ((List.ofFn (fun face : Fin faceCount => face)).map (fun face => (locals.get face).value)) :=
     groupedOriginal.trans (congrArg Additive.Sum.sumList (Map.map_congr_left
-      (function := fun face => (faces face).intrinsicHead) (other := fun face => (locals.get face).1)
+      (function := fun face => (faces face).intrinsicHead) (other := fun face => (locals.get face).value)
       (values := List.ofFn (fun face : Fin faceCount => face)) (fun face _ => (heads face).symm)))
   exact Expression.Source.corner_groups (Corner.faceEnumeration owner) (sideHead faces) (sideView faces)
-    locals inventory.1 grouped inventory.2.2.property.1 groupedReadback
+    locals inventory.value grouped inventory.value_eq groupedReadback
 
 /-- Read the same original intrinsic programme assigned to a bounded face-side occurrence. -/
 @[expose] def sideProgram (faces : Fin faceCount → FaceInputs parameter)
@@ -596,7 +596,7 @@ def sewn_sides (faces : Fin faceCount → FaceInputs parameter)
     (incidence : List.Perm (Corner.faceBlocks owner) (outer ++ pairs.flatMap (fun pair => [pair.1, pair.2])))
     (inventory : Additive.Sum.ObservedFold (sideHead faces) (sideView faces) (Corner.faceBlocks owner))
     (boundary : Additive.Sum.ObservedFold (sideHead faces) (sideView faces) outer) :
-    NamedEquivalent inventory.1.name boundary.1.name :=
+    NamedEquivalent inventory.value.name boundary.value.name :=
   Geodesic.Source.sewn_of_reversals (sideProgram faces)
     (fun corner => (faces corner.face).sideCurves corner.position)
     (fun corner => (faces corner.face).sideData corner.position)
@@ -605,7 +605,7 @@ def sewn_sides (faces : Fin faceCount → FaceInputs parameter)
     (fun corner => (faces corner.face).metricPartials)
     (fun corner => (faces corner.face).connectionExpressions)
     (fun corner => (faces corner.face).density) (fun corner => (faces corner.face).factor)
-    pairs reversals (sideObservation faces) (Corner.faceBlocks owner) outer incidence inventory.1 boundary.1
+    pairs reversals (sideObservation faces) (Corner.faceBlocks owner) outer incidence inventory.value boundary.value
     (RefinementProgram.observedFold_output (sideProgram faces) (sideObservation faces) _ inventory)
     (RefinementProgram.observedFold_output (sideProgram faces) (sideObservation faces) _ boundary)
 
@@ -635,7 +635,7 @@ def sewn_sides_parameterized (faces : Fin faceCount → FaceInputs parameter)
     (incidence : List.Perm (Corner.faceBlocks owner) (outer ++ pairs.flatMap (fun pair => [pair.1, pair.2])))
     (inventory : Additive.Sum.ObservedFold (sideHead faces) (sideView faces) (Corner.faceBlocks owner))
     (boundary : Additive.Sum.ObservedFold (sideHead faces) (sideView faces) outer) :
-    NamedEquivalent inventory.1.name boundary.1.name :=
+    NamedEquivalent inventory.value.name boundary.value.name :=
   Geodesic.Source.sewn_of_parameterized_reversals (sideProgram faces)
     (fun corner => (faces corner.face).sideCurves corner.position)
     (fun corner => (faces corner.face).sideData corner.position)
@@ -646,7 +646,7 @@ def sewn_sides_parameterized (faces : Fin faceCount → FaceInputs parameter)
     (fun corner => (faces corner.face).density) (fun corner => (faces corner.face).factor)
     pairs unitMaps unitTangents reversals initial terminal inside tangentBounds displacementBounds remainderBounds
     tangentNonnegative remainderNonnegative tangent_le displacement remainder (sideObservation faces)
-    (Corner.faceBlocks owner) outer incidence inventory.1 boundary.1
+    (Corner.faceBlocks owner) outer incidence inventory.value boundary.value
     (RefinementProgram.observedFold_output (sideProgram faces) (sideObservation faces) _ inventory)
     (RefinementProgram.observedFold_output (sideProgram faces) (sideObservation faces) _ boundary)
 
@@ -665,7 +665,7 @@ def sewn_sides_of_incidence (faces : Fin faceCount → FaceInputs parameter)
     (checked : Incidence gluing) (reversals : SideReversals faces checked.internalCornerPairs)
     (inventory : Additive.Sum.ObservedFold (sideHead faces) (sideView faces) (Corner.faceBlocks owner))
     (boundary : Additive.Sum.ObservedFold (sideHead faces) (sideView faces) checked.boundaryCorners) :
-    NamedEquivalent inventory.1.name boundary.1.name :=
+    NamedEquivalent inventory.value.name boundary.value.name :=
   sewn_sides faces checked.internalCornerPairs reversals checked.boundaryCorners
     checked.corner_occurrence_permutation inventory boundary
 
@@ -741,36 +741,36 @@ variable {Ambient : Type u}
       (List.ofFn fun face : Fin faceCount => face))
     (sideInventory : Additive.Sum.ObservedFold (sideHead faces) (sideView faces) (Corner.faceBlocks owner))
     (outerSides : Additive.Sum.ObservedFold (sideHead faces) (sideView faces) surface.incidence.boundaryCorners)
-    (sewnSides : NamedEquivalent sideInventory.1.name outerSides.1.name)
+    (sewnSides : NamedEquivalent sideInventory.value.name outerSides.value.name)
     (defects : LinkInputs.Defects family half) (defectViews boundaryViews : Fin vertexCount → GeometricApproximation)
     (defectFold : Additive.Sum.ObservedFold defects.val defectViews
       (List.ofFn fun vertex : Fin vertexCount => vertex))
     (boundaryVertices : Additive.Sum.ObservedFold (fun vertex => (family vertex).boundaryHead) boundaryViews
       (List.ofFn fun vertex : Fin vertexCount => vertex))
     (output : CoherentNamed)
-    (outputOriginal : output = CoherentNamed.add (CoherentNamed.add curvatureFold.1 outerSides.1)
-      boundaryVertices.1)
+    (outputOriginal : output = CoherentNamed.add (CoherentNamed.add curvatureFold.value outerSides.value)
+      boundaryVertices.value)
     (localMeaning : ∀ face, NamedEquivalent (excesses.val face).name
       (CoherentNamed.add (faces face).curvatureHead (faces face).intrinsicHead).name) :
     NamedEquivalent output.name (Additive.Multiple.intMultiple owner.eulerCharacteristic period).name := by
   let balance := Expression.Source.prepareCornerBalance surface enumeration half period twiceHalf
     (cornerHead faces) (cornerView faces) vertexFold faceFold cachedBalance
-  have intrinsic := intrinsic_inventory faces sideInventory intrinsicFold.1 intrinsicFold.2.2.property.1
+  have intrinsic := intrinsic_inventory faces sideInventory intrinsicFold.value intrinsicFold.value_eq
   have sewn := intrinsic.symm.trans sewnSides
   have facesMeaning := curvatureExcess faces balance excesses excessViews excessFold
-    curvatureFold.1 intrinsicFold.1 curvatureFold.2.2.property.1 intrinsicFold.2.2.property.1 localMeaning
-  have physical := (Sum.Congruence.coherentAdd_respects curvatureFold.1 curvatureFold.1
-    outerSides.1 intrinsicFold.1 (NamedEquivalent.refl _) sewn.symm).trans facesMeaning
+    curvatureFold.value intrinsicFold.value curvatureFold.value_eq intrinsicFold.value_eq localMeaning
+  have physical := (Sum.Congruence.coherentAdd_respects curvatureFold.value curvatureFold.value
+    outerSides.value intrinsicFold.value (NamedEquivalent.refl _) sewn.symm).trans facesMeaning
   let locals := DependentVector.ofFn
     (LinkInputs.cornerFold family (cornerHead faces) (cornerView faces) headOriginal viewOriginal)
   have localOriginal (vertex : Fin vertexCount) : defects.val vertex = CoherentNamed.add
       (Additive.Multiple.intMultiple (Expression.unitWeight (orders := orders) vertex) half)
-      (CoherentNamed.neg (locals.get vertex).1) :=
+      (CoherentNamed.neg (locals.get vertex).value) :=
     (defects.property vertex).trans
       (congrArg (fun head => CoherentNamed.add
         (Additive.Multiple.intMultiple (Expression.unitWeight (orders := orders) vertex) half)
         (CoherentNamed.neg head))
-          ((congrArg (fun fold => fold.1) (DependentVector.ofFn_get
+          ((congrArg (fun fold => fold.value) (DependentVector.ofFn_get
             (LinkInputs.cornerFold family (cornerHead faces) (cornerView faces) headOriginal viewOriginal)
               vertex)).trans
               (LinkInputs.cornerFold_original family (cornerHead faces) (cornerView faces)
@@ -778,8 +778,8 @@ variable {Ambient : Type u}
   have defectsMeaning := balance.defect_of_vertices locals defects.val localOriginal defectViews defectFold
   have boundaryMeaning := (LinkInputs.boundary_sum family half period twiceHalf vertexPeriods defects
     defectViews boundaryViews defectFold boundaryVertices).symm.trans defectsMeaning
-  have combined := (Sum.Congruence.coherentAdd_respects (CoherentNamed.add curvatureFold.1 outerSides.1)
-    balance.excess boundaryVertices.1 balance.defect physical boundaryMeaning).trans
+  have combined := (Sum.Congruence.coherentAdd_respects (CoherentNamed.add curvatureFold.value outerSides.value)
+    balance.excess boundaryVertices.value balance.defect physical boundaryMeaning).trans
       (Add.coherentAdd_comm balance.excess balance.defect)
   have total : NamedEquivalent (CoherentNamed.add balance.defect balance.excess).name balance.total.name :=
     Eq.ndrec (motive := fun head : CoherentNamed =>
@@ -833,8 +833,8 @@ physical coverage and area-programme interpretation remain separate.
     (boundaryVertices : Additive.Sum.ObservedFold (fun vertex => (family vertex).boundaryHead) boundaryViews
       (List.ofFn fun vertex : Fin vertexCount => vertex))
     (output : CoherentNamed)
-    (outputOriginal : output = CoherentNamed.add (CoherentNamed.add curvatureFold.1 outerSides.1)
-      boundaryVertices.1) :
+    (outputOriginal : output = CoherentNamed.add (CoherentNamed.add curvatureFold.value outerSides.value)
+      boundaryVertices.value) :
     NamedEquivalent output.name (Additive.Multiple.intMultiple owner.eulerCharacteristic period).name :=
   assembleSources surface enumeration faces family headOriginal viewOriginal half period twiceHalf vertexPeriods
     vertexFold
@@ -884,8 +884,8 @@ of the same assembly schema; no local source result is supplied publicly.
     (boundaryVertices : Additive.Sum.ObservedFold (fun vertex => (family vertex).boundaryHead) boundaryViews
       (List.ofFn fun vertex : Fin vertexCount => vertex))
     (output : CoherentNamed)
-    (outputOriginal : output = CoherentNamed.add (CoherentNamed.add curvatureFold.1 outerSides.1)
-      boundaryVertices.1) :
+    (outputOriginal : output = CoherentNamed.add (CoherentNamed.add curvatureFold.value outerSides.value)
+      boundaryVertices.value) :
     NamedEquivalent output.name (Additive.Multiple.intMultiple owner.eulerCharacteristic period).name :=
   assembleSources surface enumeration faces family headOriginal viewOriginal half period twiceHalf vertexPeriods
     vertexFold
@@ -949,8 +949,8 @@ from the supplied original reading family.
     (boundaryVertices : Additive.Sum.ObservedFold (fun vertex => (family vertex).boundaryHead) boundaryViews
       (List.ofFn fun vertex : Fin vertexCount => vertex))
     (output : CoherentNamed)
-    (outputOriginal : output = CoherentNamed.add (CoherentNamed.add curvatureFold.1 outerSides.1)
-      boundaryVertices.1) :
+    (outputOriginal : output = CoherentNamed.add (CoherentNamed.add curvatureFold.value outerSides.value)
+      boundaryVertices.value) :
     NamedEquivalent output.name (Additive.Multiple.intMultiple owner.eulerCharacteristic period).name :=
   assembleSources surface enumeration faces family headOriginal viewOriginal half period twiceHalf vertexPeriods
     vertexFold

@@ -1,4 +1,7 @@
 module
+import Purelib.LinearAlgebra.Matrix.Multiplication.Vector
+import Purelib.LinearAlgebra.Matrix.Multiplication
+import Purelib.Algebra.FiniteSum.Prefix.Blocks
 
 public import Purelib.Calculus.Linear.Euler.Blocks
 import Purelib.Algebra.Recurrence.Affine.Constant

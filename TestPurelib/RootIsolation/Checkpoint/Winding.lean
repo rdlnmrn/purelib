@@ -1,7 +1,7 @@
 module
 
-public import Purelib.System.IO
-public import Purelib.System.FilePath
+import Purelib.System.IO
+import Purelib.System.FilePath
 public import Purelib.Polynomial.Dense.Rational.Basic
 public import Purelib.Data.Rat.Fraction.Cast
 public import scripts.checkpoint.RootRefinement

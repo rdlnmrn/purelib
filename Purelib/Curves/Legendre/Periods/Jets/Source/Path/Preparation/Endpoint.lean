@@ -79,7 +79,7 @@ theorem endpoint_owner
     (attached : EndpointPlan.Attachment plan prepared.attached.source)
     (branch : RootBranch sample found.original.sample) :
     (prepared.endpoint found plan attached branch).sample.owner = sample.owner := by
-  rcases prepared with ⟨retained, models, ⟨cell, equal⟩, query⟩
+  rcases prepared with ⟨retained, models, cell, equal, query⟩
   cases equal
   change (Endpoint.ofAttachment (Cell.ofModels retained.source lifted models startInside finishInside)
     found plan attached branch).sample.owner = sample.owner

@@ -1,7 +1,6 @@
 module
 import Purelib.Data.List.Membership
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
 import Purelib.Data.Gaussian.Basic

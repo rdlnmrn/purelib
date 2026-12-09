@@ -32,37 +32,23 @@ open Purelib.Data.Gaussian.Coordinates
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Topology.Knot
 
+set_option genInjectivity false in
 /-- Actual original endpoint frames and their prepared path, retaining its shared chart and original physical parent. -/
-abbrev PreparedPath {start finish : Gaussian} (original : SafePath start finish) (slope : Coordinate) :=
-  Σ source : Frame start, Σ target : Frame finish,
-    {prepared : Path source target //
-      source.InChart slope ∧ target.InChart slope ∧ prepared.RefinesSafePath original}
+structure PreparedPath {start finish : Gaussian} (original : SafePath start finish) (slope : Coordinate) where
+  /-- Read the same actual original source frame retained by this whole-path preparation. -/
+  sourceFrame : Frame start
+  /-- Read the same actual original target frame retained by this whole-path preparation. -/
+  targetFrame : Frame finish
+  /-- Read the stored original prepared path without preparing any segment or frame again. -/
+  path : Path sourceFrame targetFrame
+  /-- The same actual stored source frame retains the displayed shared chart and logical branch order. -/
+  sourceFrame_inChart : sourceFrame.InChart slope
+  /-- The same actual stored target frame retains the displayed shared chart and logical branch order. -/
+  targetFrame_inChart : targetFrame.InChart slope
+  /-- The actual stored path retains a complete ordered axis refinement of every original safe-path segment. -/
+  path_refinesSafePath : path.RefinesSafePath original
 
 namespace PreparedPath
-
-/-- Read the same actual original source frame retained by this whole-path preparation. -/
-@[expose] def sourceFrame {start finish : Gaussian} {original : SafePath start finish} {slope : Coordinate}
-    (prepared : original.PreparedPath slope) : Frame start := prepared.1
-
-/-- Read the same actual original target frame retained by this whole-path preparation. -/
-@[expose] def targetFrame {start finish : Gaussian} {original : SafePath start finish} {slope : Coordinate}
-    (prepared : original.PreparedPath slope) : Frame finish := prepared.2.1
-
-/-- Read the stored original prepared path without preparing any segment or frame again. -/
-@[expose] def path {start finish : Gaussian} {original : SafePath start finish} {slope : Coordinate}
-    (prepared : original.PreparedPath slope) : Path prepared.sourceFrame prepared.targetFrame := prepared.2.2.val
-
-/-- The same actual stored source frame retains the displayed shared chart and logical branch order. -/
-theorem sourceFrame_inChart {start finish : Gaussian} {original : SafePath start finish} {slope : Coordinate}
-    (prepared : original.PreparedPath slope) : prepared.sourceFrame.InChart slope := prepared.2.2.property.1
-
-/-- The same actual stored target frame retains the displayed shared chart and logical branch order. -/
-theorem targetFrame_inChart {start finish : Gaussian} {original : SafePath start finish} {slope : Coordinate}
-    (prepared : original.PreparedPath slope) : prepared.targetFrame.InChart slope := prepared.2.2.property.2.1
-
-/-- The actual stored path retains a complete ordered axis refinement of every original safe-path segment. -/
-theorem path_refinesSafePath {start finish : Gaussian} {original : SafePath start finish} {slope : Coordinate}
-    (prepared : original.PreparedPath slope) : prepared.path.RefinesSafePath original := prepared.2.2.property.2.2
 
 /-- Every point of the original retained finite safe path occurs on this same actual stored prepared path. -/
 theorem path_visits {start finish : Gaussian} {original : SafePath start finish} {slope : Coordinate}

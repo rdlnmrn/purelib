@@ -30,6 +30,27 @@ open Purelib.Geometry.Rational
 @[expose] def coordinateBox : Box := Box.symmetric (1/2) (by decide)
 
 set_option genInjectivity false in
+/-- Specification equalities and positivity laws for an origin `Neighborhood`. -/
+structure NeighborhoodLaws (polynomial : CoefficientPolynomial)
+    (valueNorm lipschitz radiusSq lower : Rational) : Prop where
+  /-- The quadrance comes from this original polynomial's exact origin value. -/
+  valueNorm_eq : valueNorm = normSq (polynomial.eval 0)
+  /-- The exact origin value has positive quadrance. -/
+  valueNorm_positive : 0 < valueNorm
+  /-- This multiplier is computed from the same original coefficient table. -/
+  lipschitz_eq : lipschitz = Bounds.Box.denseLipschitzBound polynomial coordinateBox
+  /-- The same retained multiplier is positive. -/
+  lipschitz_positive : 0 < lipschitz
+  /-- The radius is computed from these same retained scalar observations. -/
+  radiusSq_eq : radiusSq = min (1/4) (valueNorm / (8 * lipschitz))
+  /-- The computed radius is strictly positive. -/
+  radiusSq_positive : 0 < radiusSq
+  /-- The floor reads the same retained exact origin quadrance. -/
+  lower_eq : lower = valueNorm / 4
+  /-- The retained floor is strictly positive. -/
+  lower_positive : 0 < lower
+
+set_option genInjectivity false in
 /-- An original polynomial's positive coefficient-derived floor near its nonzero origin value.
 
 The exact evaluation quadrance and coordinate-square Lipschitz bound are computed
@@ -37,23 +58,62 @@ once. Their retained radius and floor concern this same polynomial, without
 isolating roots or supplying a successful numerical floor.
 -/
 structure Neighborhood (polynomial : CoefficientPolynomial) where
-  /-- The actual origin evaluation quadrance. -/ valueNorm : Rational
-  /-- The quadrance comes from this original polynomial's exact origin value. -/
-  valueNorm_eq : valueNorm = normSq (polynomial.eval 0)
-  /-- The exact origin value has positive quadrance. -/ valueNorm_positive : 0 < valueNorm
-  /-- The retained coordinate-square Lipschitz multiplier. -/ lipschitz : Rational
-  /-- This multiplier is computed from the same original coefficient table. -/
-  lipschitz_eq : lipschitz = Bounds.Box.denseLipschitzBound polynomial coordinateBox
-  /-- The same retained multiplier is positive. -/ lipschitz_positive : 0 < lipschitz
-  /-- The computed safe squared norm around the origin. -/ radiusSq : Rational
-  /-- The radius is computed from these same retained scalar observations. -/
-  radiusSq_eq : radiusSq = min (1/4) (valueNorm / (8 * lipschitz))
-  /-- The computed radius is strictly positive. -/ radiusSq_positive : 0 < radiusSq
-  /-- The computed uniform cofactor norm floor. -/ lower : Rational
-  /-- The floor reads the same retained exact origin quadrance. -/ lower_eq : lower = valueNorm / 4
-  /-- The retained floor is strictly positive. -/ lower_positive : 0 < lower
+  /-- The actual origin evaluation quadrance. -/
+  valueNorm : Rational
+  /-- The retained coordinate-square Lipschitz multiplier. -/
+  lipschitz : Rational
+  /-- The computed safe squared norm around the origin. -/
+  radiusSq : Rational
+  /-- The computed uniform cofactor norm floor. -/
+  lower : Rational
+  /-- Specification equalities and positivity laws for the retained neighborhood quantities. -/
+  laws : NeighborhoodLaws polynomial valueNorm lipschitz radiusSq lower
 
 constructive_injectivity Neighborhood
+
+namespace Neighborhood
+
+/-- The quadrance comes from this original polynomial's exact origin value. -/
+theorem valueNorm_eq {polynomial : CoefficientPolynomial} (neighborhood : Neighborhood polynomial) :
+    neighborhood.valueNorm = normSq (polynomial.eval 0) :=
+  neighborhood.laws.valueNorm_eq
+
+/-- The exact origin value has positive quadrance. -/
+theorem valueNorm_positive {polynomial : CoefficientPolynomial} (neighborhood : Neighborhood polynomial) :
+    0 < neighborhood.valueNorm :=
+  neighborhood.laws.valueNorm_positive
+
+/-- This multiplier is computed from the same original coefficient table. -/
+theorem lipschitz_eq {polynomial : CoefficientPolynomial} (neighborhood : Neighborhood polynomial) :
+    neighborhood.lipschitz = Bounds.Box.denseLipschitzBound polynomial coordinateBox :=
+  neighborhood.laws.lipschitz_eq
+
+/-- The same retained multiplier is positive. -/
+theorem lipschitz_positive {polynomial : CoefficientPolynomial} (neighborhood : Neighborhood polynomial) :
+    0 < neighborhood.lipschitz :=
+  neighborhood.laws.lipschitz_positive
+
+/-- The radius is computed from these same retained scalar observations. -/
+theorem radiusSq_eq {polynomial : CoefficientPolynomial} (neighborhood : Neighborhood polynomial) :
+    neighborhood.radiusSq = min (1/4) (neighborhood.valueNorm / (8 * neighborhood.lipschitz)) :=
+  neighborhood.laws.radiusSq_eq
+
+/-- The computed radius is strictly positive. -/
+theorem radiusSq_positive {polynomial : CoefficientPolynomial} (neighborhood : Neighborhood polynomial) :
+    0 < neighborhood.radiusSq :=
+  neighborhood.laws.radiusSq_positive
+
+/-- The floor reads the same retained exact origin quadrance. -/
+theorem lower_eq {polynomial : CoefficientPolynomial} (neighborhood : Neighborhood polynomial) :
+    neighborhood.lower = neighborhood.valueNorm / 4 :=
+  neighborhood.laws.lower_eq
+
+/-- The retained floor is strictly positive. -/
+theorem lower_positive {polynomial : CoefficientPolynomial} (neighborhood : Neighborhood polynomial) :
+    0 < neighborhood.lower :=
+  neighborhood.laws.lower_positive
+
+end Neighborhood
 
 /-- Compute a safe neighborhood and positive floor from the same polynomial's nonzero exact origin value. -/
 def prepare (polynomial : CoefficientPolynomial) (nonzero : polynomial.eval 0 ≠ 0) : Neighborhood polynomial :=
@@ -67,8 +127,16 @@ def prepare (polynomial : CoefficientPolynomial) (nonzero : polynomial.eval 0 �
     (Field.div_pos_direct positive denominatorPositive)
   let lower := valueNorm / 4
   let lowerPositive := Field.div_pos_direct positive (by decide : (0 : Rational) < 4)
-  ⟨valueNorm, rfl, positive, lipschitz, rfl, lipschitzPositive, radiusSq, rfl, radiusPositive,
-    lower, rfl, lowerPositive⟩
+  { valueNorm, lipschitz, radiusSq, lower
+    laws :=
+      { valueNorm_eq := rfl
+        valueNorm_positive := positive
+        lipschitz_eq := rfl
+        lipschitz_positive := lipschitzPositive
+        radiusSq_eq := rfl
+        radiusSq_positive := radiusPositive
+        lower_eq := rfl
+        lower_positive := lowerPositive } }
 
 /-- Every point within the retained squared radius meets the same original polynomial's positive norm floor. -/
 theorem Neighborhood.lower_le {polynomial : CoefficientPolynomial} (neighborhood : Neighborhood polynomial)

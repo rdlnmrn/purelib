@@ -83,7 +83,7 @@ public theorem seamClock_derivative_ne_zero (firstRates : mesh.SeamClockRates ed
   let target := mesh.surface.incidence.corner (.interior edge (!reverse))
   have mate : mesh.surface.incidence.mate source = some target :=
     mesh.surface.incidence.mate_internal_corner edge reverse
-  apply firstRates.2.derivative_ne_zero (by decide +kernel) lastRates.2.slope lastRates.2.slopeNonnegative _ time inside
+  apply firstRates.2.derivative_ne_zero zero_lt_one lastRates.2.slope _ time inside
   intro first last firstInside lastInside
   have firstImage := mesh.clock_bounds source target mate first firstInside.1 firstInside.2
   have lastImage := mesh.clock_bounds source target mate last lastInside.1 lastInside.2

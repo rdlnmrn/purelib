@@ -1,8 +1,11 @@
 module
+public import Purelib.Data.List.Attach
+import Purelib.Data.List.Append
+import Purelib.Data.List.Membership
 public import Purelib.Integration.Cell.Source.Comparison.Weights
 public import Purelib.Computation.Query.Boundary
 import Purelib.Computation.Query.Basic
-import Purelib.Data.List.Map
+public import Purelib.Data.List.Map
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!

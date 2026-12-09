@@ -1,4 +1,5 @@
 module
+import Purelib.Geometry.Surfaces.Implicit.GaussMap.Contraction.Continuation.Projected
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.CurvatureObservation.SpatialChordInverse
 public import Purelib.Geometry.Surfaces.Implicit.GaussMap.Preimages.Partition

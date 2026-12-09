@@ -2,8 +2,8 @@ module
 
 public import Purelib.Dynamics.Interval.EndpointCover
 public import Purelib.Dynamics.Interval.RationalMap.Iterate
-public import Purelib.Dynamics.Interval.RationalMap.IVT
-public import Purelib.Dynamics.Interval.RationalMap.Pullback
+import Purelib.Dynamics.Interval.RationalMap.IVT
+import Purelib.Dynamics.Interval.RationalMap.Pullback
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Law.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
@@ -60,53 +60,130 @@ open Purelib.Dynamics.Interval.EndpointCover (Weak OwnedInterval IntervalWithin)
 open Purelib.RootIsolation.Real (TotalRealBank TotalRealSite isolateTotal)
 
 set_option genInjectivity false in
+/-- Forward 3-cycle witness `p0 → p1 → p2 → p0` propagating operational realness along the cycle. -/
+structure ForwardCycleWitness (map : Map) (p0 p1 p2 : CoherentNamed)
+    (p0Real : NamedEquivalent p0.name p0.conj.name) (lt01 : Strict p0 p1) (lt12 : Strict p1 p2)
+    (posOnHull : PositiveOn map.den p0 p2) : Type 1 where
+  /-- First step `f(p0) = p1`. -/
+  e0 :
+    let hQ0 := posOnHull.strictZeroLt p0Real (.inr (NamedEquivalent.refl _)) (.inl (lt01.trans lt12))
+    NamedEquivalent (map.eval p0 hQ0).name p1.name
+  /-- Second step `f(p1) = p2`. -/
+  e1 :
+    let hQ0 := posOnHull.strictZeroLt p0Real (.inr (NamedEquivalent.refl _)) (.inl (lt01.trans lt12))
+    let r1 := e0.symm.trans ((map.eval_real p0Real hQ0).trans (CoherentNamed.conj_respects e0))
+    let hQ1 := posOnHull.strictZeroLt r1 (.inl lt01) (.inl lt12)
+    NamedEquivalent (map.eval p1 hQ1).name p2.name
+  /-- Third step `f(p2) = p0`. -/
+  e2 :
+    let hQ0 := posOnHull.strictZeroLt p0Real (.inr (NamedEquivalent.refl _)) (.inl (lt01.trans lt12))
+    let r1 := e0.symm.trans ((map.eval_real p0Real hQ0).trans (CoherentNamed.conj_respects e0))
+    let hQ1 := posOnHull.strictZeroLt r1 (.inl lt01) (.inl lt12)
+    let r2 := e1.symm.trans ((map.eval_real r1 hQ1).trans (CoherentNamed.conj_respects e1))
+    let hQ2 := posOnHull.strictZeroLt r2 (.inl (lt01.trans lt12)) (.inr (NamedEquivalent.refl _))
+    NamedEquivalent (map.eval p2 hQ2).name p0.name
+
+constructive_injectivity ForwardCycleWitness
+
+set_option genInjectivity false in
+/-- Backward 3-cycle witness `p0 → p2 → p1 → p0` propagating operational realness along the cycle. -/
+structure BackwardCycleWitness (map : Map) (p0 p1 p2 : CoherentNamed)
+    (p0Real : NamedEquivalent p0.name p0.conj.name) (lt01 : Strict p0 p1) (lt12 : Strict p1 p2)
+    (posOnHull : PositiveOn map.den p0 p2) : Type 1 where
+  /-- First step `f(p0) = p2`. -/
+  e0 :
+    let hQ0 := posOnHull.strictZeroLt p0Real (.inr (NamedEquivalent.refl _)) (.inl (lt01.trans lt12))
+    NamedEquivalent (map.eval p0 hQ0).name p2.name
+  /-- Second step `f(p2) = p1`. -/
+  e2 :
+    let hQ0 := posOnHull.strictZeroLt p0Real (.inr (NamedEquivalent.refl _)) (.inl (lt01.trans lt12))
+    let r2 := e0.symm.trans ((map.eval_real p0Real hQ0).trans (CoherentNamed.conj_respects e0))
+    let hQ2 := posOnHull.strictZeroLt r2 (.inl (lt01.trans lt12)) (.inr (NamedEquivalent.refl _))
+    NamedEquivalent (map.eval p2 hQ2).name p1.name
+  /-- Third step `f(p1) = p0`. -/
+  e1 :
+    let hQ0 := posOnHull.strictZeroLt p0Real (.inr (NamedEquivalent.refl _)) (.inl (lt01.trans lt12))
+    let r2 := e0.symm.trans ((map.eval_real p0Real hQ0).trans (CoherentNamed.conj_respects e0))
+    let hQ2 := posOnHull.strictZeroLt r2 (.inl (lt01.trans lt12)) (.inr (NamedEquivalent.refl _))
+    let r1 := e2.symm.trans ((map.eval_real r2 hQ2).trans (CoherentNamed.conj_respects e2))
+    let hQ1 := posOnHull.strictZeroLt r1 (.inl lt01) (.inl lt12)
+    NamedEquivalent (map.eval p1 hQ1).name p0.name
+
+constructive_injectivity BackwardCycleWitness
+
+set_option genInjectivity false in
+/-- One certified algebraic cycle point with its coherent channel and algebraic sidecar. -/
+structure RationalCyclePoint : Type 2 where
+  /-- Coherent channel of the cycle point. -/
+  point : CoherentNamed
+  /-- Algebraic sidecar of the cycle point. -/
+  owner : Sidecar point
+
+set_option genInjectivity false in
+/-- Strictly ordered triple of algebraic cycle points with operational realness of the leftmost point. -/
+structure RationalCycleTriple : Type 2 where
+  /-- Leftmost point and algebraic sidecar. -/
+  first : RationalCyclePoint
+  /-- Middle point and algebraic sidecar. -/
+  second : RationalCyclePoint
+  /-- Rightmost point and algebraic sidecar. -/
+  third : RationalCyclePoint
+  /-- Operational realness of `first.point`. -/
+  p0Real : NamedEquivalent first.point.name first.point.conj.name
+  /-- Strict order `first.point < second.point`. -/
+  lt01 : Strict first.point second.point
+  /-- Strict order `second.point < third.point`. -/
+  lt12 : Strict second.point third.point
+
+set_option genInjectivity false in
 /-- Certified algebraic 3-cycle input for a pole-clear rational map `f(x) = P(x) / Q(x)`
 whose denominator `Q` is strictly positive on the entire orbit hull `[p0, p2]`. -/
 structure RationalInput : Type 2 where
   /-- The rational map `f(x) = P(x) / Q(x)`. -/
   map : Map
-  /-- Leftmost point of the 3-cycle. -/
-  p0 : CoherentNamed
-  /-- Middle point of the 3-cycle. -/
-  p1 : CoherentNamed
-  /-- Rightmost point of the 3-cycle. -/
-  p2 : CoherentNamed
-  /-- Algebraic sidecar of `p0`. -/
-  p0Owner : Sidecar p0
-  /-- Algebraic sidecar of `p1`. -/
-  p1Owner : Sidecar p1
-  /-- Algebraic sidecar of `p2`. -/
-  p2Owner : Sidecar p2
-  /-- Operational realness of `p0`. -/
-  p0Real : NamedEquivalent p0.name p0.conj.name
-  /-- Strict order `p0 < p1`. -/
-  lt01 : Strict p0 p1
-  /-- Strict order `p1 < p2`. -/
-  lt12 : Strict p1 p2
+  /-- Strictly ordered triple of cycle points, owners, realness and strict order witnesses. -/
+  triple : RationalCycleTriple
   /-- Uniform strict positivity of `map.den` on the hull `[p0, p2]`. -/
-  posOnHull : PositiveOn map.den p0 p2
+  posOnHull : PositiveOn map.den triple.first.point triple.third.point
   /-- Certified 3-cycle orientation: either `p0 → p1 → p2 → p0` or `p0 → p2 → p1 → p0`,
   propagating operational realness from `p0Real` along the cycle. -/
   cycle :
-    let hQ0 := posOnHull.strictZeroLt p0Real (.inr (NamedEquivalent.refl _)) (.inl (lt01.trans lt12))
-    (Σ (e0 : NamedEquivalent (map.eval p0 hQ0).name p1.name),
-      let r1 := e0.symm.trans ((map.eval_real p0Real hQ0).trans (CoherentNamed.conj_respects e0))
-      let hQ1 := posOnHull.strictZeroLt r1 (.inl lt01) (.inl lt12)
-      Σ (e1 : NamedEquivalent (map.eval p1 hQ1).name p2.name),
-        let r2 := e1.symm.trans ((map.eval_real r1 hQ1).trans (CoherentNamed.conj_respects e1))
-        let hQ2 := posOnHull.strictZeroLt r2 (.inl (lt01.trans lt12)) (.inr (NamedEquivalent.refl _))
-        NamedEquivalent (map.eval p2 hQ2).name p0.name) ⊕
-    (Σ (e0 : NamedEquivalent (map.eval p0 hQ0).name p2.name),
-      let r2 := e0.symm.trans ((map.eval_real p0Real hQ0).trans (CoherentNamed.conj_respects e0))
-      let hQ2 := posOnHull.strictZeroLt r2 (.inl (lt01.trans lt12)) (.inr (NamedEquivalent.refl _))
-      Σ (e2 : NamedEquivalent (map.eval p2 hQ2).name p1.name),
-        let r1 := e2.symm.trans ((map.eval_real r2 hQ2).trans (CoherentNamed.conj_respects e2))
-        let hQ1 := posOnHull.strictZeroLt r1 (.inl lt01) (.inl lt12)
-        NamedEquivalent (map.eval p1 hQ1).name p0.name)
+    ForwardCycleWitness map triple.first.point triple.second.point triple.third.point
+      triple.p0Real triple.lt01 triple.lt12 posOnHull ⊕
+    BackwardCycleWitness map triple.first.point triple.second.point triple.third.point
+      triple.p0Real triple.lt01 triple.lt12 posOnHull
 
 constructive_injectivity RationalInput
 
 namespace RationalInput
+
+/-- Leftmost point of the 3-cycle. -/
+abbrev p0 (input : RationalInput) : CoherentNamed := input.triple.first.point
+
+/-- Middle point of the 3-cycle. -/
+abbrev p1 (input : RationalInput) : CoherentNamed := input.triple.second.point
+
+/-- Rightmost point of the 3-cycle. -/
+abbrev p2 (input : RationalInput) : CoherentNamed := input.triple.third.point
+
+/-- Algebraic sidecar of `p0`. -/
+abbrev p0Owner (input : RationalInput) : Sidecar input.p0 := input.triple.first.owner
+
+/-- Algebraic sidecar of `p1`. -/
+abbrev p1Owner (input : RationalInput) : Sidecar input.p1 := input.triple.second.owner
+
+/-- Algebraic sidecar of `p2`. -/
+abbrev p2Owner (input : RationalInput) : Sidecar input.p2 := input.triple.third.owner
+
+/-- Operational realness of `p0`. -/
+abbrev p0Real (input : RationalInput) : NamedEquivalent input.p0.name input.p0.conj.name :=
+  input.triple.p0Real
+
+/-- Strict order `p0 < p1`. -/
+abbrev lt01 (input : RationalInput) : Strict input.p0 input.p1 := input.triple.lt01
+
+/-- Strict order `p1 < p2`. -/
+abbrev lt12 (input : RationalInput) : Strict input.p1 input.p2 := input.triple.lt12
 
 /-- Derived operational realness of the middle cycle point `p1`. -/
 def p1Real (input : RationalInput) : NamedEquivalent input.p1.name input.p1.conj.name :=
@@ -630,39 +707,38 @@ private def evalSidecar (f : Map) {x : CoherentNamed} (xOwner : Sidecar x)
 /-! ### Multi-step pullback chain for rational maps -/
 
 set_option genInjectivity false in
+/-- Certified `k`-step endpoint trajectory `j ↦ f^[j](start)` for a rational map `f`. -/
+structure EndpointTrajectory (f : Map) (k : Nat) (start : CoherentNamed) : Type 2 where
+  /-- Exact trajectory `j ↦ f^[j](start)`. -/
+  traj : Nat → CoherentNamed
+  /-- Operational realness of every iterate `traj j`. -/
+  real : ∀ j, NamedEquivalent (traj j).name (traj j).conj.name
+  /-- Initial condition `traj 0 = start`. -/
+  zero : traj 0 = start
+  /-- Denominator positivity along `traj` for `j < k`. -/
+  denPos : ∀ j, j < k → Strict (Coherence.exact 0) (polyEval f.den (traj j))
+  /-- Step equations for `traj`. -/
+  step : ∀ j (hj : j < k), NamedEquivalent (traj (j + 1)).name (f.eval (traj j) (denPos j hj)).name
+
+constructive_injectivity EndpointTrajectory
+
+set_option genInjectivity false in
 /-- Certified `k`-step backward pullback chain along a finite region sequence
 `regs 0 → regs 1 → ... → regs k` inside `[lo, hi]`. -/
 structure RationalChain (f : Map) (lo hi : CoherentNamed) (pos : PositiveOn f.den lo hi)
     (k : Nat) (regs : Nat → OwnedInterval) : Type 2 where
   /-- Initial subinterval `K_0 ⊆ regs 0`. -/
   interval : IntervalWithin (regs 0).left (regs 0).right
-  /-- Exact `k`-step endpoint image witness: the `k`-th iterates of `interval.{left, right}`
-  hit `(regs k).{left, right}` (in order or swapped), staying inside `regs j` at every step `j ≤ k`. -/
-  leftTraj : Nat → CoherentNamed
+  /-- Left-endpoint trajectory `j ↦ f^[j](interval.left)`. -/
+  left : EndpointTrajectory f k interval.left
   /-- Right-endpoint trajectory `j ↦ f^[j](interval.right)`. -/
-  rightTraj : Nat → CoherentNamed
-  /-- Operational realness of `leftTraj`. -/
-  leftTrajReal : ∀ j, NamedEquivalent (leftTraj j).name (leftTraj j).conj.name
-  /-- Operational realness of `rightTraj`. -/
-  rightTrajReal : ∀ j, NamedEquivalent (rightTraj j).name (rightTraj j).conj.name
-  /-- Initial condition `leftTraj 0 = interval.left`. -/
-  leftZero : leftTraj 0 = interval.left
-  /-- Initial condition `rightTraj 0 = interval.right`. -/
-  rightZero : rightTraj 0 = interval.right
-  /-- Denominator positivity along `leftTraj` for `j < k`. -/
-  leftDenPos : ∀ j, j < k → Strict (Coherence.exact 0) (polyEval f.den (leftTraj j))
-  /-- Denominator positivity along `rightTraj` for `j < k`. -/
-  rightDenPos : ∀ j, j < k → Strict (Coherence.exact 0) (polyEval f.den (rightTraj j))
-  /-- Step equations for `leftTraj`. -/
-  leftStep : ∀ j (hj : j < k), NamedEquivalent (leftTraj (j + 1)).name (f.eval (leftTraj j) (leftDenPos j hj)).name
-  /-- Step equations for `rightTraj`. -/
-  rightStep : ∀ j (hj : j < k), NamedEquivalent (rightTraj (j + 1)).name (f.eval (rightTraj j) (rightDenPos j hj)).name
+  right : EndpointTrajectory f k interval.right
   /-- Endpoint covering equations at step `k`. -/
   endpointImages :
-    (NamedEquivalent (leftTraj k).name (regs k).left.name ×
-     NamedEquivalent (rightTraj k).name (regs k).right.name) ⊕
-    (NamedEquivalent (leftTraj k).name (regs k).right.name ×
-     NamedEquivalent (rightTraj k).name (regs k).left.name)
+    (NamedEquivalent (left.traj k).name (regs k).left.name ×
+     NamedEquivalent (right.traj k).name (regs k).right.name) ⊕
+    (NamedEquivalent (left.traj k).name (regs k).right.name ×
+     NamedEquivalent (right.traj k).name (regs k).left.name)
   /-- Pointwise itinerary: every point `pt ∈ interval` has an orbit staying in `regs j` for all `j ≤ k`. -/
   pointwise : (pt : IntervalWithin.Point interval) →
     Σ (orb : Nat → CoherentNamed),
@@ -702,51 +778,51 @@ private def prependRationalStep {f : Map} {lo hi : CoherentNamed} {pos : Positiv
     RationalChain f lo hi pos (k + 1) regs := by
   let pos0 := pos.restrict hReg0Lo hReg0Hi
   let step := rationalPullbackStep f (regs 0) (regs 1) pos0 cover0 tail.interval
-  -- Left and right trajectories: `0 ↦ step.interval.{left, right}`, `j + 1 ↦ tail.{left, right}Traj j` (or swapped)!
+  -- Left and right trajectories: `0 ↦ step.interval.{left, right}`, `j + 1 ↦ tail.{left, right}.traj j` (or swapped)!
   let leftTraj : Nat → CoherentNamed
     | 0 => step.interval.left
     | j + 1 =>
       match step.endpointImages with
-      | .inl _ => tail.leftTraj j
-      | .inr _ => tail.rightTraj j
+      | .inl _ => tail.left.traj j
+      | .inr _ => tail.right.traj j
   let rightTraj : Nat → CoherentNamed
     | 0 => step.interval.right
     | j + 1 =>
       match step.endpointImages with
-      | .inl _ => tail.rightTraj j
-      | .inr _ => tail.leftTraj j
+      | .inl _ => tail.right.traj j
+      | .inr _ => tail.left.traj j
   have hLeftReal : ∀ j, NamedEquivalent (leftTraj j).name (leftTraj j).conj.name := fun j => by
     cases j with
     | zero => exact step.interval.leftReal
     | succ j =>
       dsimp only [leftTraj]
       cases step.endpointImages with
-      | inl _ => exact tail.leftTrajReal j
-      | inr _ => exact tail.rightTrajReal j
+      | inl _ => exact tail.left.real j
+      | inr _ => exact tail.right.real j
   have hRightReal : ∀ j, NamedEquivalent (rightTraj j).name (rightTraj j).conj.name := fun j => by
     cases j with
     | zero => exact step.interval.rightReal
     | succ j =>
       dsimp only [rightTraj]
       cases step.endpointImages with
-      | inl _ => exact tail.rightTrajReal j
-      | inr _ => exact tail.leftTrajReal j
+      | inl _ => exact tail.right.real j
+      | inr _ => exact tail.left.real j
   let hLeftDenPos : ∀ j, j < k + 1 → Strict (Coherence.exact 0) (polyEval f.den (leftTraj j)) := fun j hj => by
     cases j with
     | zero => exact step.leftDenPos
     | succ j =>
       dsimp only [leftTraj]
       cases step.endpointImages with
-      | inl _ => exact tail.leftDenPos j (Nat.lt_of_succ_lt_succ hj)
-      | inr _ => exact tail.rightDenPos j (Nat.lt_of_succ_lt_succ hj)
+      | inl _ => exact tail.left.denPos j (Nat.lt_of_succ_lt_succ hj)
+      | inr _ => exact tail.right.denPos j (Nat.lt_of_succ_lt_succ hj)
   let hRightDenPos : ∀ j, j < k + 1 → Strict (Coherence.exact 0) (polyEval f.den (rightTraj j)) := fun j hj => by
     cases j with
     | zero => exact step.rightDenPos
     | succ j =>
       dsimp only [rightTraj]
       cases step.endpointImages with
-      | inl _ => exact tail.rightDenPos j (Nat.lt_of_succ_lt_succ hj)
-      | inr _ => exact tail.leftDenPos j (Nat.lt_of_succ_lt_succ hj)
+      | inl _ => exact tail.right.denPos j (Nat.lt_of_succ_lt_succ hj)
+      | inr _ => exact tail.left.denPos j (Nat.lt_of_succ_lt_succ hj)
   have hLeftStep : ∀ j (hj : j < k + 1),
       NamedEquivalent (leftTraj (j + 1)).name (f.eval (leftTraj j) (hLeftDenPos j hj)).name := fun j hj => by
     cases j with
@@ -754,16 +830,16 @@ private def prependRationalStep {f : Map} {lo hi : CoherentNamed} {pos : Positiv
       dsimp only [leftTraj, hLeftDenPos]
       cases hEp : step.endpointImages with
       | inl p =>
-        rw [tail.leftZero]
+        rw [tail.left.zero]
         exact p.1.symm
       | inr p =>
-        rw [tail.rightZero]
+        rw [tail.right.zero]
         exact p.1.symm
     | succ j =>
       dsimp only [leftTraj, hLeftDenPos]
       cases step.endpointImages with
-      | inl _ => exact tail.leftStep j (Nat.lt_of_succ_lt_succ hj)
-      | inr _ => exact tail.rightStep j (Nat.lt_of_succ_lt_succ hj)
+      | inl _ => exact tail.left.step j (Nat.lt_of_succ_lt_succ hj)
+      | inr _ => exact tail.right.step j (Nat.lt_of_succ_lt_succ hj)
   have hRightStep : ∀ j (hj : j < k + 1),
       NamedEquivalent (rightTraj (j + 1)).name (f.eval (rightTraj j) (hRightDenPos j hj)).name := fun j hj => by
     cases j with
@@ -771,16 +847,16 @@ private def prependRationalStep {f : Map} {lo hi : CoherentNamed} {pos : Positiv
       dsimp only [rightTraj, hRightDenPos]
       cases hEp : step.endpointImages with
       | inl p =>
-        rw [tail.rightZero]
+        rw [tail.right.zero]
         exact p.2.symm
       | inr p =>
-        rw [tail.leftZero]
+        rw [tail.left.zero]
         exact p.2.symm
     | succ j =>
       dsimp only [rightTraj, hRightDenPos]
       cases step.endpointImages with
-      | inl _ => exact tail.rightStep j (Nat.lt_of_succ_lt_succ hj)
-      | inr _ => exact tail.leftStep j (Nat.lt_of_succ_lt_succ hj)
+      | inl _ => exact tail.right.step j (Nat.lt_of_succ_lt_succ hj)
+      | inr _ => exact tail.left.step j (Nat.lt_of_succ_lt_succ hj)
   let hEpFinal :
       (NamedEquivalent (leftTraj (k + 1)).name (regs (k + 1)).left.name ×
        NamedEquivalent (rightTraj (k + 1)).name (regs (k + 1)).right.name) ⊕
@@ -824,8 +900,10 @@ private def prependRationalStep {f : Map} {lo hi : CoherentNamed} {pos : Positiv
         rw [tailZero]
         exact NamedEquivalent.refl _
       | succ j => exact tailStep j (Nat.lt_of_succ_lt_succ hj)
-  exact ⟨step.interval, leftTraj, rightTraj, hLeftReal, hRightReal, rfl, rfl,
-    hLeftDenPos, hRightDenPos, hLeftStep, hRightStep, hEpFinal, hPointwise⟩
+  exact ⟨step.interval,
+    ⟨leftTraj, hLeftReal, rfl, hLeftDenPos, hLeftStep⟩,
+    ⟨rightTraj, hRightReal, rfl, hRightDenPos, hRightStep⟩,
+    hEpFinal, hPointwise⟩
 
 /-- Base 0-step chain: the full region `regs 0`. -/
 private def baseRationalChain {f : Map} {lo hi : CoherentNamed} {pos : PositiveOn f.den lo hi}
@@ -840,16 +918,18 @@ private def baseRationalChain {f : Map} {lo hi : CoherentNamed} {pos : PositiveO
         order := (regs 0).order
         lowerInside := .inr (NamedEquivalent.refl _)
         upperInside := .inr (NamedEquivalent.refl _) }
-    leftTraj := fun _ => (regs 0).left
-    rightTraj := fun _ => (regs 0).right
-    leftTrajReal := fun _ => (regs 0).leftReal
-    rightTrajReal := fun _ => (regs 0).rightReal
-    leftZero := rfl
-    rightZero := rfl
-    leftDenPos := fun _ h => False.elim (Nat.not_lt_zero _ h)
-    rightDenPos := fun _ h => False.elim (Nat.not_lt_zero _ h)
-    leftStep := fun _ h => False.elim (Nat.not_lt_zero _ h)
-    rightStep := fun _ h => False.elim (Nat.not_lt_zero _ h)
+    left :=
+      { traj := fun _ => (regs 0).left
+        real := fun _ => (regs 0).leftReal
+        zero := rfl
+        denPos := fun _ h => False.elim (Nat.not_lt_zero _ h)
+        step := fun _ h => False.elim (Nat.not_lt_zero _ h) }
+    right :=
+      { traj := fun _ => (regs 0).right
+        real := fun _ => (regs 0).rightReal
+        zero := rfl
+        denPos := fun _ h => False.elim (Nat.not_lt_zero _ h)
+        step := fun _ h => False.elim (Nat.not_lt_zero _ h) }
     endpointImages := .inl ⟨NamedEquivalent.refl _, NamedEquivalent.refl _⟩
     pointwise := fun pt =>
       ⟨fun _ => pt.channel, fun _ => pt.real, ⟨rfl⟩,
@@ -965,12 +1045,12 @@ private def fixedPointFromClosedChain {f : Map} {lo hi : CoherentNamed} {pos : P
   let rvRes := Horner.AlgebraicInput.evaluate iv.rightOwner (gaussianPolynomial R)
   have ruReal := polyEval_real R iv.leftReal
   have rvReal := polyEval_real R iv.rightReal
-  have ⟨hQnLPos, hPnLEq⟩ := f.iteratePair_coherent chain.leftTraj chain.leftTrajReal n
-    (fun j hj => ⟨chain.leftDenPos j hj, chain.leftStep j hj⟩)
-  have ⟨hQnRPos, hPnREq⟩ := f.iteratePair_coherent chain.rightTraj chain.rightTrajReal n
-    (fun j hj => ⟨chain.rightDenPos j hj, chain.rightStep j hj⟩)
-  rw [chain.leftZero] at hQnLPos hPnLEq
-  rw [chain.rightZero] at hQnRPos hPnREq
+  have ⟨hQnLPos, hPnLEq⟩ := f.iteratePair_coherent chain.left.traj chain.left.real n
+    (fun j hj => ⟨chain.left.denPos j hj, chain.left.step j hj⟩)
+  have ⟨hQnRPos, hPnREq⟩ := f.iteratePair_coherent chain.right.traj chain.right.real n
+    (fun j hj => ⟨chain.right.denPos j hj, chain.right.step j hj⟩)
+  rw [chain.left.zero] at hQnLPos hPnLEq
+  rw [chain.right.zero] at hQnRPos hPnREq
   let finishAt (r : CoherentNamed) (rOwn : Sidecar r) (rReal : NamedEquivalent r.name r.conj.name)
       (pt : IntervalWithin.Point iv) (hCh : pt.channel = r)
       (hRZero : NamedEquivalent (polyEval R r).name (Coherence.exact 0).name) :
@@ -1000,8 +1080,8 @@ private def fixedPointFromClosedChain {f : Map} {lo hi : CoherentNamed} {pos : P
     match (Sidecar.compareOrder rvRes.output zOwner rvReal zReal).order with
     | .inl hEqV => exact finishAt iv.right iv.rightOwner iv.rightReal ptRight rfl hEqV
     | .inr hV =>
-      have hRLeftEq := f.returnNumerator_coherent_eq n iv.leftReal (chain.leftTrajReal n) hPnLEq
-      have hRRightEq := f.returnNumerator_coherent_eq n iv.rightReal (chain.rightTrajReal n) hPnREq
+      have hRLeftEq := f.returnNumerator_coherent_eq n iv.leftReal (chain.left.real n) hPnLEq
+      have hRRightEq := f.returnNumerator_coherent_eq n iv.rightReal (chain.right.real n) hPnREq
       have hSign : (Strict (polyEval R iv.left) (Coherence.exact 0) ×
                     Strict (Coherence.exact 0) (polyEval R iv.right)) ⊕
                    (Strict (Coherence.exact 0) (polyEval R iv.left) ×
@@ -1016,10 +1096,10 @@ private def fixedPointFromClosedChain {f : Map} {lo hi : CoherentNamed} {pos : P
               rw [hClosed] at hEp
               cases hEp with
               | inl p =>
-                exact refuteNegOfGe iv.rightReal (chain.rightTrajReal n) (polyEval_real _ iv.rightReal)
+                exact refuteNegOfGe iv.rightReal (chain.right.real n) (polyEval_real _ iv.rightReal)
                   hQnRPos hRRightEq (weakTrans iv.upperInside (.inr p.2.symm)) hVLt
               | inr p =>
-                exact refuteNegOfGe iv.leftReal (chain.leftTrajReal n) (polyEval_real _ iv.leftReal)
+                exact refuteNegOfGe iv.leftReal (chain.left.real n) (polyEval_real _ iv.leftReal)
                   hQnLPos hRLeftEq
                   (.inl (strict_of_strict_weak (strict_of_strict_weak iv.order iv.upperInside) (.inr p.1.symm))) hULt)
         | inr hUGt =>
@@ -1031,10 +1111,10 @@ private def fixedPointFromClosedChain {f : Map} {lo hi : CoherentNamed} {pos : P
               rw [hClosed] at hEp
               cases hEp with
               | inl p =>
-                exact refutePosOfLe iv.leftReal (chain.leftTrajReal n) (polyEval_real _ iv.leftReal)
+                exact refutePosOfLe iv.leftReal (chain.left.real n) (polyEval_real _ iv.leftReal)
                   hQnLPos hRLeftEq (weakTrans (.inr p.1) iv.lowerInside) hUGt
               | inr p =>
-                exact refutePosOfLe iv.rightReal (chain.rightTrajReal n) (polyEval_real _ iv.rightReal)
+                exact refutePosOfLe iv.rightReal (chain.right.real n) (polyEval_real _ iv.rightReal)
                   hQnRPos hRRightEq
                   (.inl (strict_of_weak_strict (weakTrans (.inr p.2) iv.lowerInside) iv.order)) hVGt)
       let ⟨r, rOwn, rReal, huR, hrV, hRZero⟩ :=
@@ -1765,15 +1845,13 @@ private def exactReal_real (r : Rational) :
 certified by `PositiveOn.ofConstantPlusSq 1`. -/
 def exampleInput : RationalInput :=
   { map := exampleMap
-    p0 := Coherence.exact (realPoint 0)
-    p1 := Coherence.exact (realPoint 1)
-    p2 := Coherence.exact (realPoint 2)
-    p0Owner := Sidecar.ofRational (RationalSidecar.exact (realPoint 0))
-    p1Owner := Sidecar.ofRational (RationalSidecar.exact (realPoint 1))
-    p2Owner := Sidecar.ofRational (RationalSidecar.exact (realPoint 2))
-    p0Real := exactReal_real 0
-    lt01 := exactRealStrict (by decide : (0 : Rational) < 1)
-    lt12 := exactRealStrict (by decide : (1 : Rational) < 2)
+    triple :=
+      { first := ⟨Coherence.exact (realPoint 0), Sidecar.ofRational (RationalSidecar.exact (realPoint 0))⟩
+        second := ⟨Coherence.exact (realPoint 1), Sidecar.ofRational (RationalSidecar.exact (realPoint 1))⟩
+        third := ⟨Coherence.exact (realPoint 2), Sidecar.ofRational (RationalSidecar.exact (realPoint 2))⟩
+        p0Real := exactReal_real 0
+        lt01 := exactRealStrict (by decide : (0 : Rational) < 1)
+        lt12 := exactRealStrict (by decide : (1 : Rational) < 2) }
     posOnHull := PositiveOn.ofConstantPlusSq 1 (by decide) _ _
     cycle := .inl
       ⟨evalRationalExact exampleMap 0 1 _ (by decide),

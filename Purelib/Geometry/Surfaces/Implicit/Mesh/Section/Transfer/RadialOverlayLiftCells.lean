@@ -1,17 +1,18 @@
 module
+public import Purelib.Geometry.Triangles.BoxRefinement.Halfspaces
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Transfer.RadialOverlayLiftLines
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Curvature.Observation.Boundary
-public import Purelib.Geometry.Triangles.Radial.Cell
+import Purelib.Geometry.Triangles.Radial.Cell
 import Purelib.Data.List.Map
 import Purelib.Data.List.Membership
 import Purelib.Geometry.Plane.Point.Affine
 public import Purelib.Geometry.Polygons.SignedArea.CoordinateFan
-import Purelib.Integration.Energy.AffineTriangle
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Geometry.Surfaces.Triangulation.AffineCut
 import Purelib.Integration.Partition.Interval.Dyadic
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Exact intersections of paired original radial curvature cells -/
 
@@ -23,7 +24,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Rat.Fraction.Order
 open Purelib.Geometry.Plane (Point)
 open Purelib.Geometry.Polygons.SignedArea
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Geometry.Space (Box)
 open Purelib.Geometry.Surfaces.Triangulation.AffineCut (sum_cyclic)
 open Purelib.Geometry.Triangles

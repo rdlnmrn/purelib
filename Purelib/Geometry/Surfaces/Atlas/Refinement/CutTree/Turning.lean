@@ -6,7 +6,7 @@ import Purelib.Data.List.GetD
 import Purelib.Data.List.Map
 import Purelib.Data.List.Membership
 import Purelib.Geometry.Rational.Box.Segment
-import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Topology.Chain.PathBoundary
 
 /-! # Metric turns at original side vertices of a finite coordinate-cut tree -/

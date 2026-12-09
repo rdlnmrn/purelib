@@ -709,189 +709,397 @@ def locateClass
       exact False.elim impossible
 
 set_option genInjectivity false in
+/-- Cached proportion, rotation, matrix, norm target, prime signature and Boolean parity vector for one word. -/
+structure WordEvaluationValues
+    {rotations : List (Rotation Scalar)}
+    (profile : RotationProfiles.VisibleRotationProfile rotations) where
+  /-- The cached evaluated quaternion product of the supplied word. -/
+  proportion : NonNullProportion Scalar
+  /-- The cached certified rotation represented by the cached proportion. -/
+  rotation : Rotation Scalar
+  /-- The cached rational rotation matrix. -/
+  matrix : Matrix3 Scalar
+  /-- The cached positive norm target of the evaluated proportion. -/
+  target : GeneratorProfiles.Target
+  /-- The cached finite prime signature of the retained target. -/
+  signature : Signature target
+  /-- The cached Boolean signature on the profile's original finite support. -/
+  vector : Boolean profile.targetProfile.finiteSupport.length
+
+set_option genInjectivity false in
+/-- Defining equalities certifying all six cached word-evaluation values. -/
+structure WordEvaluationLaws
+    {rotations : List (Rotation Scalar)}
+    (profile : RotationProfiles.VisibleRotationProfile rotations)
+    (word : Word profile)
+    (values : WordEvaluationValues profile) : Prop where
+  /-- The cached proportion is exactly the finite signed-word product. -/
+  proportion_eq : values.proportion = RotationProfiles.signedWordProduct profile word
+  /-- The cached rotation is the displayed action of the cached proportion. -/
+  rotation_eq : values.rotation = (NonNullProportion.rotation values.proportion)
+  /-- The cached matrix is exactly the action matrix of the cached proportion. -/
+  matrix_eq : values.matrix = (NonNullProportion.rotationMatrix values.proportion)
+  /-- The retained target is exactly the cached proportion's positive norm target. -/
+  target_eq : values.target = RotationProfiles.proportionTarget values.proportion
+  /-- The signature is exactly the canonical finite computation for the retained target. -/
+  signature_eq : values.signature = compute values.target
+  /-- The cached vector is exactly the XOR evaluation of the supplied word. -/
+  vector_eq : values.vector = RotationProfiles.signedWordVector profile word
+
+set_option genInjectivity false in
 /-- Cached result of one arbitrary finite-word query. -/
 structure WordEvaluation
-    {rotations : List (Rotation
-      Scalar)}
+    {rotations : List (Rotation Scalar)}
     (profile : RotationProfiles.VisibleRotationProfile rotations)
     (word : Word profile) where
-  /-- The cached evaluated quaternion product of the supplied word. -/ proportion : NonNullProportion
-    Scalar
-  /-- The cached proportion is exactly the finite signed-word product. -/ proportion_eq : proportion =
-    RotationProfiles.signedWordProduct profile word
-  /-- The cached certified rotation represented by the cached proportion. -/ rotation : Rotation
-    Scalar
-  /-- The cached rotation is the displayed action of the cached proportion. -/ rotation_eq : rotation =
-    (NonNullProportion.rotation proportion)
-  /-- The cached rational rotation matrix. -/ matrix : Matrix3
-    Scalar
-  /-- The cached matrix is exactly the action matrix of the cached proportion. -/ matrix_eq : matrix =
-    (NonNullProportion.rotationMatrix proportion)
-  /-- The cached positive norm target of the evaluated proportion. -/ target : GeneratorProfiles.Target
-  /-- The retained target is exactly the cached proportion's positive norm target. -/ target_eq : target =
-    RotationProfiles.proportionTarget proportion
-  /-- The cached finite prime signature of the retained target. -/ signature : Signature target
-  /-- The signature is exactly the canonical finite computation for the retained target. -/ signature_eq : signature =
-    compute target
-  /-- The cached Boolean signature on the profile's original finite support. -/ vector : Boolean
-    profile.targetProfile.finiteSupport.length
-  /-- The cached vector is exactly the XOR evaluation of the supplied word. -/ vector_eq : vector =
-    RotationProfiles.signedWordVector profile word
-  /-- The retained exact finite-image location of the original word. -/ located :
-    LocatedClass profile word
-  /-- The retained kernel normalization of the cached proportion. -/ normalization :
-    KernelNormalization proportion
+  /-- The six cached evaluated finite objects for the supplied word. -/
+  values : WordEvaluationValues profile
+  /-- Defining equations for the six cached finite objects. -/
+  laws : WordEvaluationLaws profile word values
+  /-- The retained exact finite-image location of the original word. -/
+  located : LocatedClass profile word
+  /-- The retained kernel normalization of the cached proportion. -/
+  normalization : KernelNormalization values.proportion
 
 constructive_injectivity WordEvaluation
 
+namespace WordEvaluation
+
+/-- The cached evaluated quaternion product of the supplied word. -/
+abbrev proportion {rotations : List (Rotation Scalar)}
+    {profile : RotationProfiles.VisibleRotationProfile rotations}
+    {word : Word profile} (evaluation : WordEvaluation profile word) : NonNullProportion Scalar :=
+  evaluation.values.proportion
+
+/-- The cached certified rotation represented by the cached proportion. -/
+abbrev rotation {rotations : List (Rotation Scalar)}
+    {profile : RotationProfiles.VisibleRotationProfile rotations}
+    {word : Word profile} (evaluation : WordEvaluation profile word) : Rotation Scalar :=
+  evaluation.values.rotation
+
+/-- The cached rational rotation matrix. -/
+abbrev matrix {rotations : List (Rotation Scalar)}
+    {profile : RotationProfiles.VisibleRotationProfile rotations}
+    {word : Word profile} (evaluation : WordEvaluation profile word) : Matrix3 Scalar :=
+  evaluation.values.matrix
+
+/-- The cached positive norm target of the evaluated proportion. -/
+abbrev target {rotations : List (Rotation Scalar)}
+    {profile : RotationProfiles.VisibleRotationProfile rotations}
+    {word : Word profile} (evaluation : WordEvaluation profile word) : GeneratorProfiles.Target :=
+  evaluation.values.target
+
+/-- The cached finite prime signature of the retained target. -/
+abbrev signature {rotations : List (Rotation Scalar)}
+    {profile : RotationProfiles.VisibleRotationProfile rotations}
+    {word : Word profile} (evaluation : WordEvaluation profile word) : Signature evaluation.target :=
+  evaluation.values.signature
+
+/-- The cached Boolean signature on the profile's original finite support. -/
+abbrev vector {rotations : List (Rotation Scalar)}
+    {profile : RotationProfiles.VisibleRotationProfile rotations}
+    {word : Word profile} (evaluation : WordEvaluation profile word) :
+    Boolean profile.targetProfile.finiteSupport.length :=
+  evaluation.values.vector
+
+/-- The cached proportion is exactly the finite signed-word product. -/
+theorem proportion_eq {rotations : List (Rotation Scalar)}
+    {profile : RotationProfiles.VisibleRotationProfile rotations}
+    {word : Word profile} (evaluation : WordEvaluation profile word) :
+    evaluation.proportion = RotationProfiles.signedWordProduct profile word :=
+  evaluation.laws.proportion_eq
+
+/-- The cached rotation is the displayed action of the cached proportion. -/
+theorem rotation_eq {rotations : List (Rotation Scalar)}
+    {profile : RotationProfiles.VisibleRotationProfile rotations}
+    {word : Word profile} (evaluation : WordEvaluation profile word) :
+    evaluation.rotation = (NonNullProportion.rotation evaluation.proportion) :=
+  evaluation.laws.rotation_eq
+
+/-- The cached matrix is exactly the action matrix of the cached proportion. -/
+theorem matrix_eq {rotations : List (Rotation Scalar)}
+    {profile : RotationProfiles.VisibleRotationProfile rotations}
+    {word : Word profile} (evaluation : WordEvaluation profile word) :
+    evaluation.matrix = (NonNullProportion.rotationMatrix evaluation.proportion) :=
+  evaluation.laws.matrix_eq
+
+/-- The retained target is exactly the cached proportion's positive norm target. -/
+theorem target_eq {rotations : List (Rotation Scalar)}
+    {profile : RotationProfiles.VisibleRotationProfile rotations}
+    {word : Word profile} (evaluation : WordEvaluation profile word) :
+    evaluation.target = RotationProfiles.proportionTarget evaluation.proportion :=
+  evaluation.laws.target_eq
+
+/-- The signature is exactly the canonical finite computation for the retained target. -/
+theorem signature_eq {rotations : List (Rotation Scalar)}
+    {profile : RotationProfiles.VisibleRotationProfile rotations}
+    {word : Word profile} (evaluation : WordEvaluation profile word) :
+    evaluation.signature = compute evaluation.target :=
+  evaluation.laws.signature_eq
+
+/-- The cached vector is exactly the XOR evaluation of the supplied word. -/
+theorem vector_eq {rotations : List (Rotation Scalar)}
+    {profile : RotationProfiles.VisibleRotationProfile rotations}
+    {word : Word profile} (evaluation : WordEvaluation profile word) :
+    evaluation.vector = RotationProfiles.signedWordVector profile word :=
+  evaluation.laws.vector_eq
+
+end WordEvaluation
+
 /-- Evaluate and retain all expensive finite data for one word exactly once. -/
 def evaluate
-    {rotations : List (Rotation
-      Scalar)}
+    {rotations : List (Rotation Scalar)}
     (profile : RotationProfiles.VisibleRotationProfile rotations)
     (word : Word profile) :
       WordEvaluation profile word := by
   let proportion := RotationProfiles.signedWordProduct profile word
   let target := RotationProfiles.proportionTarget proportion
   exact
-    { proportion := proportion
-      proportion_eq := rfl
-      rotation := (NonNullProportion.rotation proportion)
-      rotation_eq := rfl
-      matrix := (NonNullProportion.rotationMatrix proportion)
-      matrix_eq := rfl
-      target := target
-      target_eq := rfl
-      signature := compute target
-      signature_eq := rfl
-      vector := RotationProfiles.signedWordVector profile word
-      vector_eq := rfl
+    { values :=
+        { proportion := proportion
+          rotation := (NonNullProportion.rotation proportion)
+          matrix := (NonNullProportion.rotationMatrix proportion)
+          target := target
+          signature := compute target
+          vector := RotationProfiles.signedWordVector profile word }
+      laws :=
+        { proportion_eq := rfl
+          rotation_eq := rfl
+          matrix_eq := rfl
+          target_eq := rfl
+          signature_eq := rfl
+          vector_eq := rfl }
       located := locateClass profile word
-      normalization := kernelNormalization
-        proportion }
+      normalization := kernelNormalization proportion }
 
 end Classification.GeneratedSubgroups
 
 set_option genInjectivity false in
-/-- The complete finite quotient statement for a supplied generator list. There are exactly `2^rank` visible kernel
-cosets; every finite word has one, every retained class has a realizing word, and kernel and coset equality are the
-exact zero/equality tests above. -/
-structure Classification (rotations : List (Rotation
-  Classification.GeneratedSubgroups.Scalar)) where
-  /-- The retained finite rotation profile of the supplied generators. -/ profile :
-    RotationProfiles.VisibleRotationProfile rotations
-  /-- The retained profile is exactly the canonical profile computed from the supplied generator list. -/ profile_eq :
-    profile =
-    RotationProfiles.visibleRotationProfile rotations
-  /-- The retained finite image contains no duplicate signature vectors. -/ image_nodup :
-    (profile.targetProfile.span.entries.map
-      Entry.vector).Nodup
-  /-- The retained finite image has exactly two to the retained Boolean rank entries. -/ image_cardinality :
-    profile.targetProfile.span.entries.length =
-    2 ^ profile.targetProfile.span.rank
-  /-- Compute a certified cached evaluation for each supplied finite signed word. -/ evaluate_word : ∀ word :
-    Classification.GeneratedSubgroups.Word profile,
-    Classification.GeneratedSubgroups.WordEvaluation profile word
-  /-- Decide exact rotation equality for each supplied pair of finite signed words. -/ compare_words : ∀ left right :
-    Classification.GeneratedSubgroups.Word profile,
-    Classification.GeneratedSubgroups.ElementComparison profile left right
-  /-- Equal word matrices are exactly projectively equivalent evaluated quaternion representatives. -/ equality_exact :
-    ∀ left right : Classification.GeneratedSubgroups.Word profile,
+/-- Profile-identity, word-homomorphism and parity-signature laws for `Classification`. -/
+structure ClassificationWordLaws (rotations : List (Rotation Classification.GeneratedSubgroups.Scalar))
+    (profile : RotationProfiles.VisibleRotationProfile rotations) : Prop where
+  /-- The retained profile is exactly the canonical profile computed from the supplied generator list. -/
+  profile_eq : profile = RotationProfiles.visibleRotationProfile rotations
+  /-- Equal word matrices are exactly projectively equivalent evaluated quaternion representatives. -/
+  equality_exact : ∀ left right : Classification.GeneratedSubgroups.Word profile,
     (NonNullProportion.rotationMatrix (RotationProfiles.signedWordProduct profile left)) =
         (NonNullProportion.rotationMatrix (RotationProfiles.signedWordProduct profile right))
       ↔
     NonNullProportion.Equivalent
       (RotationProfiles.signedWordProduct profile left)
       (RotationProfiles.signedWordProduct profile right)
-  /-- Finite-word concatenation evaluates to quaternion multiplication. -/ product_exact : ∀ left right :
-    Classification.GeneratedSubgroups.Word profile,
+  /-- Finite-word concatenation evaluates to quaternion multiplication. -/
+  product_exact : ∀ left right : Classification.GeneratedSubgroups.Word profile,
     RotationProfiles.signedWordProduct profile (left ++ right) =
       NonNullProportion.mul
         (RotationProfiles.signedWordProduct profile left)
         (RotationProfiles.signedWordProduct profile right)
-  /-- Reversing and toggling a finite word evaluates to quaternion conjugation. -/ inverse_exact : ∀ word :
-    Classification.GeneratedSubgroups.Word profile,
-    RotationProfiles.signedWordProduct profile
-      (Classification.GeneratedSubgroups.inverseWord word) =
-      NonNullProportion.conjugate
-        (RotationProfiles.signedWordProduct profile word)
-  /-- Concatenation adds the retained parity signatures by XOR. -/ chi_product : ∀ left right :
-    Classification.GeneratedSubgroups.Word profile,
+  /-- Reversing and toggling a finite word evaluates to quaternion conjugation. -/
+  inverse_exact : ∀ word : Classification.GeneratedSubgroups.Word profile,
+    RotationProfiles.signedWordProduct profile (Classification.GeneratedSubgroups.inverseWord word) =
+      NonNullProportion.conjugate (RotationProfiles.signedWordProduct profile word)
+  /-- Concatenation adds the retained parity signatures by XOR. -/
+  chi_product : ∀ left right : Classification.GeneratedSubgroups.Word profile,
     RotationProfiles.signedWordVector profile (left ++ right) =
       Boolean.Basic.xor
         (RotationProfiles.signedWordVector profile left)
         (RotationProfiles.signedWordVector profile right)
-  /-- Word inversion preserves the retained parity signature. -/ chi_inverse : ∀ word :
-    Classification.GeneratedSubgroups.Word profile,
-    RotationProfiles.signedWordVector profile
-      (Classification.GeneratedSubgroups.inverseWord word) =
+  /-- Word inversion preserves the retained parity signature. -/
+  chi_inverse : ∀ word : Classification.GeneratedSubgroups.Word profile,
+    RotationProfiles.signedWordVector profile (Classification.GeneratedSubgroups.inverseWord word) =
       RotationProfiles.signedWordVector profile word
-  /-- Every finite word has a representative in the retained exact finite image. -/ word_classification : ∀ word :
-    Classification.GeneratedSubgroups.Word profile,
+
+set_option genInjectivity false in
+/-- Finite-image, realization, kernel and coset laws for `Classification`. -/
+structure ClassificationQuotientLaws {rotations : List (Rotation Classification.GeneratedSubgroups.Scalar)}
+    (profile : RotationProfiles.VisibleRotationProfile rotations) : Prop where
+  /-- The retained finite image contains no duplicate signature vectors. -/
+  image_nodup : (profile.targetProfile.span.entries.map Entry.vector).Nodup
+  /-- The retained finite image has exactly two to the retained Boolean rank entries. -/
+  image_cardinality : profile.targetProfile.span.entries.length = 2 ^ profile.targetProfile.span.rank
+  /-- Every finite word has a representative in the retained exact finite image. -/
+  word_classification : ∀ word : Classification.GeneratedSubgroups.Word profile,
     ∃ entry ∈ profile.targetProfile.span.entries,
       RotationProfiles.signedWordVector profile word = entry.vector
-  /-- Every retained image entry has the supplied finite selection word realizing its signature. -/ image_realization :
-    ∀ entry ∈ profile.targetProfile.span.entries,
+  /-- Every retained image entry has the supplied finite selection word realizing its signature. -/
+  image_realization : ∀ entry ∈ profile.targetProfile.span.entries,
     GeneratorProfiles.signatureVector
         profile.targetProfile.finiteSupport
         (RotationProfiles.proportionTarget
           (RotationProfiles.signedSelectionProduct profile
             (RotationProfiles.entrySignedWord profile entry))) =
       entry.vector
-  /-- A finite word has a unit representative exactly when its complete parity signature is zero. -/ kernel_exact : ∀
-    word : Classification.GeneratedSubgroups.Word profile,
-    QuaternionObstruction.HasUnitRepresentative
-        (RotationProfiles.signedWordProduct profile word) ↔
+  /-- A finite word has a unit representative exactly when its complete parity signature is zero. -/
+  kernel_exact : ∀ word : Classification.GeneratedSubgroups.Word profile,
+    QuaternionObstruction.HasUnitRepresentative (RotationProfiles.signedWordProduct profile word) ↔
       RotationProfiles.signedWordVector profile word =
-        Boolean.Basic.zero
-          profile.targetProfile.finiteSupport.length
+        Boolean.Basic.zero profile.targetProfile.finiteSupport.length
   /-- Two finite words lie in the same unit-kernel coset exactly when their complete parity signatures agree. -/
-    cosets_exact : ∀ left right : Classification.GeneratedSubgroups.Word profile,
+  cosets_exact : ∀ left right : Classification.GeneratedSubgroups.Word profile,
     InSameUnitKernelCoset
         (RotationProfiles.signedWordProduct profile left)
         (RotationProfiles.signedWordProduct profile right) ↔
       RotationProfiles.signedWordVector profile left =
         RotationProfiles.signedWordVector profile right
 
+set_option genInjectivity false in
+/-- The complete finite quotient statement for a supplied generator list. There are exactly `2^rank` visible kernel
+cosets; every finite word has one, every retained class has a realizing word, and kernel and coset equality are the
+exact zero/equality tests above. -/
+structure Classification (rotations : List (Rotation Classification.GeneratedSubgroups.Scalar)) where
+  /-- The retained finite rotation profile of the supplied generators. -/
+  profile : RotationProfiles.VisibleRotationProfile rotations
+  /-- Compute a certified cached evaluation for each supplied finite signed word. -/
+  evaluate_word : ∀ word : Classification.GeneratedSubgroups.Word profile,
+    Classification.GeneratedSubgroups.WordEvaluation profile word
+  /-- Decide exact rotation equality for each supplied pair of finite signed words. -/
+  compare_words : ∀ left right : Classification.GeneratedSubgroups.Word profile,
+    Classification.GeneratedSubgroups.ElementComparison profile left right
+  /-- Profile-identity, word-homomorphism and parity-signature laws. -/
+  wordLaws : ClassificationWordLaws rotations profile
+  /-- Finite-image, realization, kernel and coset characterization laws. -/
+  quotientLaws : ClassificationQuotientLaws profile
+
 constructive_injectivity Classification
+
+namespace Classification
+
+/-- The retained profile is exactly the canonical profile computed from the supplied generator list. -/
+theorem profile_eq {rotations : List (Rotation GeneratedSubgroups.Scalar)}
+    (classification : Classification rotations) :
+    classification.profile = RotationProfiles.visibleRotationProfile rotations :=
+  classification.wordLaws.profile_eq
+
+/-- The retained finite image contains no duplicate signature vectors. -/
+theorem image_nodup {rotations : List (Rotation GeneratedSubgroups.Scalar)}
+    (classification : Classification rotations) :
+    (classification.profile.targetProfile.span.entries.map Entry.vector).Nodup :=
+  classification.quotientLaws.image_nodup
+
+/-- The retained finite image has exactly two to the retained Boolean rank entries. -/
+theorem image_cardinality {rotations : List (Rotation GeneratedSubgroups.Scalar)}
+    (classification : Classification rotations) :
+    classification.profile.targetProfile.span.entries.length =
+      2 ^ classification.profile.targetProfile.span.rank :=
+  classification.quotientLaws.image_cardinality
+
+/-- Equal word matrices are exactly projectively equivalent evaluated quaternion representatives. -/
+theorem equality_exact {rotations : List (Rotation GeneratedSubgroups.Scalar)}
+    (classification : Classification rotations) :
+    ∀ left right : GeneratedSubgroups.Word classification.profile,
+      (NonNullProportion.rotationMatrix (RotationProfiles.signedWordProduct classification.profile left)) =
+          (NonNullProportion.rotationMatrix (RotationProfiles.signedWordProduct classification.profile right))
+        ↔
+      NonNullProportion.Equivalent
+        (RotationProfiles.signedWordProduct classification.profile left)
+        (RotationProfiles.signedWordProduct classification.profile right) :=
+  classification.wordLaws.equality_exact
+
+/-- Finite-word concatenation evaluates to quaternion multiplication. -/
+theorem product_exact {rotations : List (Rotation GeneratedSubgroups.Scalar)}
+    (classification : Classification rotations) :
+    ∀ left right : GeneratedSubgroups.Word classification.profile,
+      RotationProfiles.signedWordProduct classification.profile (left ++ right) =
+        NonNullProportion.mul
+          (RotationProfiles.signedWordProduct classification.profile left)
+          (RotationProfiles.signedWordProduct classification.profile right) :=
+  classification.wordLaws.product_exact
+
+/-- Reversing and toggling a finite word evaluates to quaternion conjugation. -/
+theorem inverse_exact {rotations : List (Rotation GeneratedSubgroups.Scalar)}
+    (classification : Classification rotations) :
+    ∀ word : GeneratedSubgroups.Word classification.profile,
+      RotationProfiles.signedWordProduct classification.profile (GeneratedSubgroups.inverseWord word) =
+        NonNullProportion.conjugate (RotationProfiles.signedWordProduct classification.profile word) :=
+  classification.wordLaws.inverse_exact
+
+/-- Concatenation adds the retained parity signatures by XOR. -/
+theorem chi_product {rotations : List (Rotation GeneratedSubgroups.Scalar)}
+    (classification : Classification rotations) :
+    ∀ left right : GeneratedSubgroups.Word classification.profile,
+      RotationProfiles.signedWordVector classification.profile (left ++ right) =
+        Boolean.Basic.xor
+          (RotationProfiles.signedWordVector classification.profile left)
+          (RotationProfiles.signedWordVector classification.profile right) :=
+  classification.wordLaws.chi_product
+
+/-- Word inversion preserves the retained parity signature. -/
+theorem chi_inverse {rotations : List (Rotation GeneratedSubgroups.Scalar)}
+    (classification : Classification rotations) :
+    ∀ word : GeneratedSubgroups.Word classification.profile,
+      RotationProfiles.signedWordVector classification.profile (GeneratedSubgroups.inverseWord word) =
+        RotationProfiles.signedWordVector classification.profile word :=
+  classification.wordLaws.chi_inverse
+
+/-- Every finite word has a representative in the retained exact finite image. -/
+theorem word_classification {rotations : List (Rotation GeneratedSubgroups.Scalar)}
+    (classification : Classification rotations) :
+    ∀ word : GeneratedSubgroups.Word classification.profile,
+      ∃ entry ∈ classification.profile.targetProfile.span.entries,
+        RotationProfiles.signedWordVector classification.profile word = entry.vector :=
+  classification.quotientLaws.word_classification
+
+/-- Every retained image entry has the supplied finite selection word realizing its signature. -/
+theorem image_realization {rotations : List (Rotation GeneratedSubgroups.Scalar)}
+    (classification : Classification rotations) :
+    ∀ entry ∈ classification.profile.targetProfile.span.entries,
+      GeneratorProfiles.signatureVector
+          classification.profile.targetProfile.finiteSupport
+          (RotationProfiles.proportionTarget
+            (RotationProfiles.signedSelectionProduct classification.profile
+              (RotationProfiles.entrySignedWord classification.profile entry))) =
+        entry.vector :=
+  classification.quotientLaws.image_realization
+
+/-- A finite word has a unit representative exactly when its complete parity signature is zero. -/
+theorem kernel_exact {rotations : List (Rotation GeneratedSubgroups.Scalar)}
+    (classification : Classification rotations) :
+    ∀ word : GeneratedSubgroups.Word classification.profile,
+      QuaternionObstruction.HasUnitRepresentative
+          (RotationProfiles.signedWordProduct classification.profile word) ↔
+        RotationProfiles.signedWordVector classification.profile word =
+          Boolean.Basic.zero classification.profile.targetProfile.finiteSupport.length :=
+  classification.quotientLaws.kernel_exact
+
+/-- Two finite words lie in the same unit-kernel coset exactly when their complete parity signatures agree. -/
+theorem cosets_exact {rotations : List (Rotation GeneratedSubgroups.Scalar)}
+    (classification : Classification rotations) :
+    ∀ left right : GeneratedSubgroups.Word classification.profile,
+      InSameUnitKernelCoset
+          (RotationProfiles.signedWordProduct classification.profile left)
+          (RotationProfiles.signedWordProduct classification.profile right) ↔
+        RotationProfiles.signedWordVector classification.profile left =
+          RotationProfiles.signedWordVector classification.profile right :=
+  classification.quotientLaws.cosets_exact
+
+end Classification
 
 namespace Classification.GeneratedSubgroups
 
 /-- Problem 70's finitely generated subgroup classification, interpreted entirely through arbitrary finite signed-word
 queries and the exact finite `chi` quotient. -/
-def classify (rotations : List (Rotation
-  Scalar)) :
-  Classification rotations := by
+def classify (rotations : List (Rotation Scalar)) :
+    Classification rotations := by
   let profile := RotationProfiles.visibleRotationProfile rotations
   exact
     { profile := profile
-      profile_eq := rfl
-      image_nodup := profile.targetProfile.span.vectors_nodup
-      image_cardinality := profile.targetProfile.span.length_eq
       evaluate_word := evaluate profile
       compare_words := compareElements profile
-      equality_exact :=
-        signedWords_sameRotation_iff_equivalent
-        profile
-      product_exact := signedWordProduct_append
-        profile
-      inverse_exact :=
-        signedWordProduct_inverseWord profile
-      chi_product := signedWordVector_append
-        profile
-      chi_inverse :=
-        signedWordVector_inverseWord profile
-      word_classification :=
-        RotationProfiles.classifySignedWord profile
-      image_realization := fun entry _member =>
-        RotationProfiles.entrySignedWord_realizes profile entry
-      kernel_exact :=
-
-          signedWord_hasUnitRepresentative_iff_vector_zero
-          profile
-      cosets_exact :=
-        signedWords_sameKernelCoset_iff_vector_eq
-        profile }
+      wordLaws :=
+        { profile_eq := rfl
+          equality_exact := signedWords_sameRotation_iff_equivalent profile
+          product_exact := signedWordProduct_append profile
+          inverse_exact := signedWordProduct_inverseWord profile
+          chi_product := signedWordVector_append profile
+          chi_inverse := signedWordVector_inverseWord profile }
+      quotientLaws :=
+        { image_nodup := profile.targetProfile.span.vectors_nodup
+          image_cardinality := profile.targetProfile.span.length_eq
+          word_classification := RotationProfiles.classifySignedWord profile
+          image_realization := fun entry _member =>
+            RotationProfiles.entrySignedWord_realizes profile entry
+          kernel_exact := signedWord_hasUnitRepresentative_iff_vector_zero profile
+          cosets_exact := signedWords_sameKernelCoset_iff_vector_eq profile } }
 
 end Classification.GeneratedSubgroups
 

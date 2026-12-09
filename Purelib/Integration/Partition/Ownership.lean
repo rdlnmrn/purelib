@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Rat.Fraction
 public import Purelib.Data.Rat.Fraction.Order.Arithmetic
-public import Purelib.Integration.Partition.Interval
+public import Purelib.Data.Rat.Interval.Partition
 -- The original indexed-owner signatures retain the optional coordinate operation.
 public import Purelib.Data.List.GetD
 import Purelib.Data.Rat.Fraction.Order.Basic

@@ -29,12 +29,16 @@ public def cut (parent : PolynomialBoundary box horizontal vertical) (split : Co
   match split with
   | .vertical coordinate _ =>
     let bank := Sparse.vertical coordinate vertical
-    Fin.cases ⟨parent.bottom, parent.bottom_eq, bank, rfl, parent.top, parent.top_eq, parent.left, parent.left_eq⟩
-      (fun _ => ⟨parent.bottom, parent.bottom_eq, parent.right, parent.right_eq, parent.top, parent.top_eq, bank, rfl⟩)
+    Fin.cases ⟨parent.bottom, bank, parent.top, parent.left,
+        ⟨parent.bottom_eq, rfl, parent.top_eq, parent.left_eq⟩⟩
+      (fun _ => ⟨parent.bottom, parent.right, parent.top, bank,
+        ⟨parent.bottom_eq, parent.right_eq, parent.top_eq, rfl⟩⟩)
   | .horizontal coordinate _ =>
     let bank := Sparse.horizontal coordinate horizontal
-    Fin.cases ⟨parent.bottom, parent.bottom_eq, parent.right, parent.right_eq, bank, rfl, parent.left, parent.left_eq⟩
-      (fun _ => ⟨bank, rfl, parent.right, parent.right_eq, parent.top, parent.top_eq, parent.left, parent.left_eq⟩)
+    Fin.cases ⟨parent.bottom, parent.right, bank, parent.left,
+        ⟨parent.bottom_eq, parent.right_eq, rfl, parent.left_eq⟩⟩
+      (fun _ => ⟨bank, parent.right, parent.top, parent.left,
+        ⟨rfl, parent.right_eq, parent.top_eq, parent.left_eq⟩⟩)
 
 namespace Family.Integrates
 

@@ -8,8 +8,6 @@ import Purelib.Approximation.Gaussian.Process.Imaginary.Separation.Positive
 public import Purelib.Curves.Legendre.SeparatedWords
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Output
-import Purelib.LinearAlgebra.Matrix.Basic
-import Purelib.Riemann.Integration.LegendreModularMonodromy
 import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Dual
 
 open Purelib.Approximation

@@ -12,7 +12,8 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Polynomial.Bounds.Horner
 import Purelib.Polynomial.Dense.Basic
-public import Purelib.Polynomial.Dense.Evaluation
+public import Purelib.Polynomial.Dense.Derivative
+import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.Ring
 import Purelib.Algebra.Ring.Normalization
 import Mathlib.Algebra.Ring.Defs
@@ -154,6 +155,48 @@ public theorem evalNormBoundsCoeffs_spec
             Square.twice_le_twice (add_le_add hfirst hsecond)
           _ = 2 * (bounds.slope * radiusSq + bounds.value) *
                 Norm.Basic.normSq (x - y) := by ring1
+/-- The original Horner slope bound also controls the actual automatic derivative quadrance.
+
+The value and derivative accumulators share the original input and
+coefficient word. Their initial quadrances satisfy the same retained
+value and slope bounds, which the original Horner step preserves together.
+-/
+public theorem evalDerivativeNormBoundsCoeffs_spec
+    (coefficients : List Basic.Canonical) {radiusSq : Fraction.Rational} {point : Basic.Canonical}
+    (radiusNonnegative : 0 ≤ radiusSq) (pointBound : Norm.Basic.normSq point ≤ radiusSq)
+    (value derivativeValue : Basic.Canonical) (bounds : Bounds.Horner)
+    (valueNonnegative : 0 ≤ bounds.value) (slopeNonnegative : 0 ≤ bounds.slope)
+    (valueBound : Norm.Basic.normSq value ≤ bounds.value)
+    (derivativeBound : Norm.Basic.normSq derivativeValue ≤ bounds.slope) :
+    let reading := coefficients.foldl (Derivative.evalDerivativeStep point) (value, derivativeValue)
+    let retained := coefficients.foldl (step radiusSq) bounds
+    0 ≤ retained.value ∧ 0 ≤ retained.slope ∧
+      Norm.Basic.normSq reading.1 ≤ retained.value ∧ Norm.Basic.normSq reading.2 ≤ retained.slope := by
+  induction coefficients generalizing value derivativeValue bounds with
+  | nil => exact ⟨valueNonnegative, slopeNonnegative, valueBound, derivativeBound⟩
+  | cons coefficient coefficients previous =>
+      simp only [List.foldl_cons]
+      apply previous
+      · exact Arithmetic.mul_nonneg_direct (by decide)
+          (Arithmetic.add_le_add_direct (Arithmetic.mul_nonneg_direct valueNonnegative radiusNonnegative)
+            (Norm.Basic.normSq_nonneg coefficient))
+      · exact Arithmetic.mul_nonneg_direct (by decide)
+          (Arithmetic.add_le_add_direct (Arithmetic.mul_nonneg_direct slopeNonnegative radiusNonnegative)
+            valueNonnegative)
+      · have product := Arithmetic.mul_le_mul_direct valueBound pointBound
+          (Norm.Basic.normSq_nonneg point) valueNonnegative
+        have estimate := (Norm.Bounds.normSq_add_le_two (value * point) coefficient).trans
+          (Arithmetic.mul_le_mul_of_nonneg_left_direct
+            (Arithmetic.add_le_add_direct ((Norm.Basic.normSq_mul value point).trans_le product)
+              (Fraction.Order.Basic.le_refl (Norm.Basic.normSq coefficient))) (by decide))
+        exact estimate
+      · have product := Arithmetic.mul_le_mul_direct derivativeBound pointBound
+          (Norm.Basic.normSq_nonneg point) slopeNonnegative
+        exact (Norm.Bounds.normSq_add_le_two (derivativeValue * point) value).trans
+          (Arithmetic.mul_le_mul_of_nonneg_left_direct
+            (Arithmetic.add_le_add_direct ((Norm.Basic.normSq_mul derivativeValue point).trans_le product)
+              valueBound) (by decide))
+
 /-- The finite Horner value bound dominates twice the quadrance of evaluation at zero.
 
 The radius and initial value ceiling are nonnegative, and the initial ceiling

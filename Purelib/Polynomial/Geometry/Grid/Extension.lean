@@ -1,15 +1,18 @@
 module
+import Purelib.Polynomial.Clearance.Box.Dominance.Leading
+import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
+import Purelib.Polynomial.Clearance.Box.Line.Restriction
 import Purelib.Data.List.Map
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Components.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Geometry.Rational.Box.Basic
+import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Geometry.ClearPath
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BranchGrid
 import Purelib.Polynomial.Geometry.Grid.FromStates
-public import Purelib.Polynomial.Elimination.Axis.Gap
-public import Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider
+public import Purelib.Polynomial.Geometry.Grid.Extension.NonrootConnector
 public import Purelib.Riemann.Paths.ClearBoxPaths
 
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
@@ -44,11 +47,14 @@ open _root_.Purelib.Polynomial.Geometry.Grid.ClearGrid
 
 variable {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Box}
 
-/-- Coordinate inclusion between two clear grids for the same polynomial and ambient box.
+/-- Coordinate inclusion between two original clear grids for the same polynomial.
 
-Every coordinate of the first grid occurs in the second; line certificates and sorted list representations need not be
-identical. -/
-structure CoordinateInclusion (first second : ClearGrid polynomial ambient) : Prop where
+Every coordinate of the first grid occurs in the second. The ambient boxes,
+line certificates and sorted representations may differ; the inclusion
+identifies the same actual coordinates without replacing either grid.
+-/
+structure CoordinateInclusion {firstAmbient secondAmbient : Box}
+    (first : ClearGrid polynomial firstAmbient) (second : ClearGrid polynomial secondAmbient) : Prop where
   /-- Every original vertical-line coordinate occurs in the second grid. -/ vertical : ∀ coordinate, coordinate ∈
     first.vertical.map Geometry.Grid.ClearGrid.VerticalLine.coordinate →
     coordinate ∈ second.vertical.map Geometry.Grid.ClearGrid.VerticalLine.coordinate
@@ -58,7 +64,9 @@ structure CoordinateInclusion (first second : ClearGrid polynomial ambient) : Pr
 
 namespace CoordinateInclusion
 
-variable {first second third : ClearGrid polynomial ambient}
+variable {firstAmbient middleAmbient lastAmbient : Box}
+  {first : ClearGrid polynomial firstAmbient} {second : ClearGrid polynomial middleAmbient}
+  {third : ClearGrid polynomial lastAmbient}
 
 /-- A grid includes all of its own coordinates. -/
 theorem refl (grid : ClearGrid polynomial ambient) : CoordinateInclusion grid
@@ -125,71 +133,6 @@ section
 open Purelib.Polynomial.Elimination.Axis
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)
 open Purelib.Polynomial.Clearance.Box.Line.Elimination.Provider (AxisClearances)
-
-/-- Select an eliminant-safe point strictly inside the supplied proper rational box.
-
-The two original central scans depend only on the retained eliminant and
-the numerical box endpoints. Local ambient and clearance proofs do not
-change the selected point, including at repeated source occurrences.
--/
-@[expose] def gapPoint {degreeBound : Nat}
-    (elimination : AxisEliminationCertificate polynomial degreeBound)
-    (inner : Box) (proper : inner.Proper) : Gaussian.Basic.Canonical :=
-  Gaussian.Basic.point (Gap.verticalGapCoordinate elimination proper.1)
-    (Gap.horizontalGapCoordinate elimination proper.2)
-
-/-- The selected point retains both original nonzero eliminant readings and strict box bounds. -/
-theorem gapPoint_spec {degreeBound : Nat}
-    (elimination : AxisEliminationCertificate polynomial degreeBound)
-    (inner : Box) (proper : inner.Proper) :
-    elimination.vertical.eval (gapPoint elimination inner proper).re ≠ 0 ∧
-      elimination.horizontal.eval (gapPoint elimination inner proper).im ≠ 0 ∧
-      inner.StrictContains (gapPoint elimination inner proper) := by
-  have vertical := Gap.verticalGapCoordinate_spec elimination proper.1
-  have horizontal := Gap.horizontalGapCoordinate_spec elimination proper.2
-  exact ⟨vertical.1, horizontal.1, vertical.2.1, vertical.2.2, horizontal.2.1, horizontal.2.2⟩
-
-/-- Select two original certified clear-line payloads meeting strictly inside the supplied proper subbox.
-
-Each eliminant-safe coordinate is computed once. The supplied original axis
-provider consumes that literal coordinate and its exact nonzero certificate;
-neither old source coordinate is asserted to be globally clear.
--/
-@[expose] def gapLines {degreeBound : Nat}
-    (elimination : AxisEliminationCertificate polynomial degreeBound)
-    (clearances : AxisClearances elimination) (inner : Box) (proper : inner.Proper)
-    (refines : inner.Refines ambient) : VerticalLine polynomial ambient × HorizontalLine polynomial ambient :=
-  let point := gapPoint elimination inner proper
-  have retained := gapPoint_spec elimination inner proper
-  (⟨point.re, ⟨refines.1.trans retained.2.2.1.le, retained.2.2.2.1.le.trans refines.2.1⟩,
-      clearances.vertical ambient point.re retained.1⟩,
-    ⟨point.im, ⟨refines.2.2.1.trans retained.2.2.2.2.1.le, retained.2.2.2.2.2.le.trans refines.2.2.2⟩,
-      clearances.horizontal ambient point.im retained.2.1⟩)
-
-/-- The actual two cached line payloads intersect at the same original selected point. -/
-theorem gapLines_point {degreeBound : Nat}
-    (elimination : AxisEliminationCertificate polynomial degreeBound)
-    (clearances : AxisClearances elimination) (inner : Box) (proper : inner.Proper)
-    (refines : inner.Refines ambient) :
-    Gaussian.Basic.point (gapLines elimination clearances inner proper refines).1.coordinate
-      (gapLines elimination clearances inner proper refines).2.coordinate =
-      gapPoint elimination inner proper := (rfl)
-
-/-- The intersection of the actual two selected line payloads lies strictly inside the original supplied subbox.
-
-Both coordinate inequalities are the retained central-search specifications
-for those same two line payloads, including their original eliminants.
--/
-theorem gapLines_strictContains {degreeBound : Nat}
-    (elimination : AxisEliminationCertificate polynomial degreeBound)
-    (clearances : AxisClearances elimination) (inner : Box) (proper : inner.Proper)
-    (refines : inner.Refines ambient) :
-    inner.StrictContains (Gaussian.Basic.point
-      (gapLines elimination clearances inner proper refines).1.coordinate
-      (gapLines elimination clearances inner proper refines).2.coordinate) := by
-  have vertical := Gap.verticalGapCoordinate_spec elimination proper.1
-  have horizontal := Gap.horizontalGapCoordinate_spec elimination proper.2
-  exact ⟨vertical.2.1, vertical.2.2, horizontal.2.1, horizontal.2.2⟩
 
 /-- The literal retained clear-box route uses only endpoint coordinates from the same grid.
 
@@ -270,6 +213,71 @@ theorem extend_horizontal (grid : ClearGrid polynomial ambient) (vertical : List
   apply (ClearGrid.build_horizontal_coordinates _ _ _).2
   rw [List.Map.map_append]
   exact List.mem_append_right _ member
+
+section Enclosure
+
+open Purelib.Polynomial.Dense.Gaussian.Bounds
+open Purelib.Polynomial.Clearance.Box.Dominance
+
+/-- Extend one original vertical grid line using the same supplied exterior allowance. -/
+private def encloseVertical
+    {polynomial : ClearPath.GaussianPolynomial} (degreePositive : 0 < polynomial.natDegree)
+    (ambient : Box) (included : (RootRadius.Box.largeSquareBox polynomial).Refines ambient)
+    (bound : Fraction.Rational) (positive : 0 < bound)
+    (bound_eq : bound = Leading.exteriorClearanceBound polynomial ambient)
+    (line : VerticalLine polynomial (RootRadius.Box.largeSquareBox polynomial)) :
+    VerticalLine polynomial ambient where
+  coordinate := line.coordinate
+  inside := ⟨included.1.trans line.inside.1, line.inside.2.trans included.2.1⟩
+  clearance := line.clearance.enclose degreePositive ambient
+    (Box.refines_refl (RootRadius.Box.largeSquareBox polynomial)) included line.inside bound positive bound_eq
+
+/-- Extend one original horizontal grid line using the same supplied exterior allowance. -/
+private def encloseHorizontal
+    {polynomial : ClearPath.GaussianPolynomial} (degreePositive : 0 < polynomial.natDegree)
+    (ambient : Box) (included : (RootRadius.Box.largeSquareBox polynomial).Refines ambient)
+    (bound : Fraction.Rational) (positive : 0 < bound)
+    (bound_eq : bound = Leading.exteriorClearanceBound polynomial ambient)
+    (line : HorizontalLine polynomial (RootRadius.Box.largeSquareBox polynomial)) :
+    HorizontalLine polynomial ambient where
+  coordinate := line.coordinate
+  inside := ⟨included.2.2.1.trans line.inside.1, line.inside.2.trans included.2.2.2⟩
+  clearance := line.clearance.enclose degreePositive ambient
+    (Box.refines_refl (RootRadius.Box.largeSquareBox polynomial)) included line.inside bound positive bound_eq
+
+/-- Enclose the same original root-square clear grid in a supplied larger actual ambient.
+
+One exterior quadrance allowance is computed before mapping either retained
+line list. Each original coordinate is preserved and each original bound
+is weakened by its minimum with that same allowance. The original grid
+constructor sorts these supplied line payloads once.
+-/
+public def enclose (polynomial : ClearPath.GaussianPolynomial)
+    (degreePositive : 0 < polynomial.natDegree)
+    (grid : ClearGrid polynomial (RootRadius.Box.largeSquareBox polynomial))
+    (ambient : Box) (included : (RootRadius.Box.largeSquareBox polynomial).Refines ambient) :
+    { larger : ClearGrid polynomial ambient // CoordinateInclusion grid larger } := by
+  let bound := Leading.exteriorClearanceBound polynomial ambient
+  let positive := Leading.exteriorClearanceBound_positive degreePositive ambient
+  let vertical := grid.vertical.map (encloseVertical degreePositive ambient included bound positive rfl)
+  let horizontal := grid.horizontal.map (encloseHorizontal degreePositive ambient included bound positive rfl)
+  let larger := ClearGrid.build vertical horizontal
+  refine ⟨larger, ?_⟩
+  constructor
+  · intro coordinate member
+    rcases Data.List.Map.mem_map.mp member with ⟨line, member, reading⟩
+    apply (ClearGrid.build_vertical_coordinates vertical horizontal coordinate).2
+    exact Data.List.Map.mem_map.mpr
+      ⟨encloseVertical degreePositive ambient included bound positive rfl line,
+        Data.List.Map.mem_map.mpr ⟨line, member, rfl⟩, reading⟩
+  · intro coordinate member
+    rcases Data.List.Map.mem_map.mp member with ⟨line, member, reading⟩
+    apply (ClearGrid.build_horizontal_coordinates vertical horizontal coordinate).2
+    exact Data.List.Map.mem_map.mpr
+      ⟨encloseHorizontal degreePositive ambient included bound positive rfl line,
+        Data.List.Map.mem_map.mpr ⟨line, member, rfl⟩, reading⟩
+
+end Enclosure
 
 end
 

@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Geometry.Triangles.Metric.Sector
+import Purelib.Geometry.Triangles.Metric.Sector
 public import Purelib.Geometry.Plane.Metric.Turning.Period.Corner
 public import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Canonical.Word.Clock
 import Purelib.RationalFunctions.Curve.Turning.HalfPlane.Canonical.Word.Enclosure

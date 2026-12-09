@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Plane.Metric.Connection.Geodesic.VariableParameter
-public import Purelib.Integration.Partition.Interval.Reading.Reversal
+import Purelib.Integration.Partition.Interval.Reading.Reversal
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod.Quadrature
 import Purelib.RationalFunctions.Curve.Differential.Reversal
 import Purelib.Geometry.Plane.Point.Determinant

@@ -6,7 +6,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Process.Apart.Possible
 import Purelib.Approximation.Gaussian.Process.Based
 import Purelib.LinearAlgebra.Matrix.Basic
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
@@ -38,7 +38,7 @@ operational equivalence to the original process.
 -/
 
 namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.FromSearch
-open Purelib.Riemann.Integration.LegendreModularMonodromy
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 
 /-- Convert retained-state apartness into a modular preparation. The based denominator is not confused with the original
 process: their operational equivalence is retained explicitly. -/

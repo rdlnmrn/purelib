@@ -129,6 +129,7 @@ private def canonicalTail :=
   (takeSuffix ((canonicalMoving budget current inherited request cached ordered small remaining fits).path.dropLink)
     (by rfl)).val
 
+set_option genInjectivity false in
 /-- Three actual suffix caches of the SAME original trace at one original accepted request.
 
 The first follows source preparation, the second retains the moving Owner,
@@ -136,11 +137,20 @@ and the third is the exact original following trace. Every equality links
 an actual stored suffix to the original constructor projection, rather
 than accepting a free owner-alignment or endpoint-equivalence certificate.
 -/
-@[expose] def View
-    (trace : Trace budget (Subdivision.next current inherited request cached ordered small remaining) fits) :=
-  (source : { suffix : Suffix remaining.terminalOwner // trace.path.dropLink = some suffix }) ×
-  (moving : { suffix : Suffix remaining.terminalOwner // source.val.path.dropLink = some suffix }) ×
-  { tail : Suffix remaining.terminalOwner // moving.val.path.dropLink = some tail }
+structure View
+    (trace : Trace budget (Subdivision.next current inherited request cached ordered small remaining) fits) where
+  /-- The complete actual source suffix after the original source-preparation link. -/
+  source : Suffix remaining.terminalOwner
+  /-- Dropping the trace head link produces the retained source suffix. -/
+  source_drop : trace.path.dropLink = some source
+  /-- The complete actual suffix at the original moving/retention seam, including its actual moving Owner. -/
+  moving : Suffix remaining.terminalOwner
+  /-- Dropping the source suffix head link produces the retained moving suffix. -/
+  moving_drop : source.path.dropLink = some moving
+  /-- The SAME original tail after the actual reserve-retention link. -/
+  tail : Suffix remaining.terminalOwner
+  /-- Dropping the moving suffix head link produces the retained tail suffix. -/
+  tail_drop : moving.path.dropLink = some tail
 
 namespace View
 
@@ -160,38 +170,29 @@ def build (trace : Trace budget (Subdivision.next current inherited request cach
     apply Option.some.inj
     exact moving.property.symm.trans (by rewrite [source_eq]; rfl)
   let tail := takeSuffix moving.val.path.dropLink (by rewrite [moving_eq]; rfl)
-  exact ⟨source, moving, tail⟩
+  exact ⟨source.val, source.property, moving.val, moving.property, tail.val, tail.property⟩
 
 variable {trace : Trace budget (Subdivision.next current inherited request cached ordered small remaining) fits}
     (view : View budget current inherited request cached ordered small remaining fits trace)
-
-/-- Read the complete actual source suffix after the original source-preparation link. -/
-@[expose] def source : Suffix remaining.terminalOwner := view.1.val
-
-/-- Read the complete actual suffix at the original moving/retention seam, including its actual moving Owner. -/
-@[expose] def moving : Suffix remaining.terminalOwner := view.2.1.val
-
-/-- Read the SAME original tail after the actual reserve-retention link. -/
-@[expose] def tail : Suffix remaining.terminalOwner := view.2.2.val
 
 /-- The stored original source suffix has the complete original canonical constructor identity. -/
 private theorem source_eq : view.source =
     canonicalSource budget current inherited request cached ordered small remaining fits := by
   apply Option.some.inj
-  exact view.1.property.symm.trans (by rewrite [trace.path_eq]; rfl)
+  exact view.source_drop.symm.trans (by rewrite [trace.path_eq]; rfl)
 
 /-- The stored moving suffix has the complete original canonical constructor identity. -/
 private theorem moving_eq : view.moving =
     canonicalMoving budget current inherited request cached ordered small remaining fits := by
   apply Option.some.inj
-  exact view.2.1.property.symm.trans
+  exact view.moving_drop.symm.trans
     ((congrArg (fun suffix : Suffix remaining.terminalOwner => suffix.path.dropLink) view.source_eq).trans (by rfl))
 
 /-- The stored following suffix has the complete original canonical constructor identity. -/
 private theorem tail_eq : view.tail =
     canonicalTail budget current inherited request cached ordered small remaining fits := by
   apply Option.some.inj
-  exact view.2.2.property.symm.trans
+  exact view.tail_drop.symm.trans
     ((congrArg (fun suffix : Suffix remaining.terminalOwner => suffix.path.dropLink) view.moving_eq).trans (by rfl))
 
 /-- The actual source suffix remains at the same original prepared-source physical point. -/
@@ -322,19 +323,28 @@ termination_by structural subdivision
 
 end Views
 
+set_option genInjectivity false in
 /-- An exact existing budget, fit certificate, materialized Trace and its retained ordered Views.
 
 Only original owners occur in this dependent view. The budget endpoints
 remain stored indices, while each accepted subdivision request and its
 actual suffix data remain tied to the same supplied Trace.
 -/
-@[expose] def RootViews {current : Endpoint}
+structure RootViews {current : Endpoint}
     {inherited : Owner (polynomial.eval (segment.pointAt current.parameter))}
-    (subdivision : Subdivision segment within current inherited) :=
-  (first : Endpoint) × (last : Endpoint) ×
-  (budget : PreparedTraceBudget segment first last) ×
-  (fits : PLift (budget.RequestsFit current subdivision.requests)) ×
-  (trace : Trace budget subdivision fits.down) × Views subdivision fits.down trace
+    (subdivision : Subdivision segment within current inherited) : Type where
+  /-- The start endpoint of the retained trace budget. -/
+  first : Endpoint
+  /-- The finish endpoint of the retained trace budget. -/
+  last : Endpoint
+  /-- The retained prepared trace budget for the segment. -/
+  budget : PreparedTraceBudget segment first last
+  /-- The request-fit certificate for the retained subdivision under the budget. -/
+  fits : budget.RequestsFit current subdivision.requests
+  /-- The materialized original trace certified by that budget and fit proof. -/
+  trace : Trace budget subdivision fits
+  /-- The ordered three-suffix trace views built from that trace. -/
+  views : Views (budget := budget) subdivision fits trace
 
 /-- Retain this same complete Trace and build its original suffix views once.
 
@@ -346,14 +356,14 @@ def rootViews {current : Endpoint}
     {subdivision : Subdivision segment within current inherited}
     {fits : budget.RequestsFit current subdivision.requests}
     (trace : Trace budget subdivision fits) : RootViews subdivision :=
-  ⟨first, last, budget, ⟨fits⟩, trace, Views.build subdivision fits trace⟩
+  ⟨first, last, budget, fits, trace, Views.build subdivision fits trace⟩
 
 /-- The retained root-view input keeps the entire supplied original materialized Trace. -/
 theorem rootViews_trace {current : Endpoint}
     {inherited : Owner (polynomial.eval (segment.pointAt current.parameter))}
     {subdivision : Subdivision segment within current inherited}
     {fits : budget.RequestsFit current subdivision.requests}
-    (trace : Trace budget subdivision fits) : HEq trace.rootViews.2.2.2.2.1 trace := by
+    (trace : Trace budget subdivision fits) : HEq trace.rootViews.trace trace := by
   unfold rootViews
   rfl
 

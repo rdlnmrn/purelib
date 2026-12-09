@@ -136,6 +136,21 @@ variable {piece : Purelib.Riemann.Paths.RectangularPairedSegments.PairedSegmentP
 namespace PairedTracePreparation
 
 set_option genInjectivity false in
+/-- Overlap bounds and cached trace-contact bank for one differential of `AreaRequest`. -/
+structure AreaRequestSide
+    (preparation :
+      _root_.Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.TracePreparation.PairedTracePreparation
+        (leftEntry := leftEntry) (rightEntry := rightEntry) trace)
+    (differential : Differential genus) (sheet : Fin 2) where
+  /-- The cached primitive-overlap bounds for the original differential and terminal face. -/
+  bounds : PrimitiveOverlapBounds lastFace.clearance (differentialNumerator differential)
+  /-- The retained original differential contact bank on this exact trace. -/
+  bank : TraceContactBank leftEntry rightEntry leftDomain rightDomain
+    (fun vertex => trace.points vertex) differential sheet
+  /-- The bank is exactly the one produced by the original trace preparation. -/
+  bank_eq : bank = preparation.contacts differential sheet
+
+set_option genInjectivity false in
 /-- A complete paired trace-area request on the original retained preparation.
 
 Both differential bounds and exact contact banks are cached before selecting the common reading stage. -/
@@ -145,26 +160,13 @@ structure AreaRequest
       := leftEntry) (rightEntry := rightEntry) trace)
     (firstDifferential secondDifferential : Differentials.Basic.Differential genus) (firstSheet secondSheet : Fin 2)
     (target : InverseRootPolynomial.Coordinate) (floor : Nat) where
-  /-- The cached primitive-overlap bounds for the original first differential and terminal face. -/ firstBounds :
-    PrimitiveEdgeComparison.PrimitiveOverlapBounds lastFace.clearance (PreparedPrimitiveSamples.differentialNumerator
-    firstDifferential)
-  /-- The cached primitive-overlap bounds for the original second differential and terminal face. -/ secondBounds :
-    PrimitiveEdgeComparison.PrimitiveOverlapBounds lastFace.clearance (PreparedPrimitiveSamples.differentialNumerator
-    secondDifferential)
-  /-- The retained original first-differential contact bank on this exact trace. -/ firstBank :
-    TraceContactBanks.TraceContactBank leftEntry rightEntry leftDomain rightDomain
-    (fun vertex => trace.points vertex) firstDifferential firstSheet
-  /-- The retained original second-differential contact bank on this exact trace. -/ secondBank :
-    TraceContactBanks.TraceContactBank leftEntry rightEntry leftDomain rightDomain
-    (fun vertex => trace.points vertex) secondDifferential secondSheet
-  /-- The first bank is exactly the one produced by the original trace preparation. -/ firstBank_eq : firstBank =
-    preparation.contacts firstDifferential firstSheet
-  /-- The second bank is exactly the one produced by that same original preparation. -/ secondBank_eq : secondBank =
-    preparation.contacts secondDifferential secondSheet
-  /-- The retained paired trace request using the maximum of both cached boundary slopes. -/ request :
-    TraceRequest.PairedTraceRequest firstBank secondBank
-    (max (RectangularSeamBounds.boundarySlope firstBounds) (RectangularSeamBounds.boundarySlope secondBounds)) target
-      floor
+  /-- The cached primitive-overlap bounds and contact bank for the first differential. -/
+  first : AreaRequestSide preparation firstDifferential firstSheet
+  /-- The cached primitive-overlap bounds and contact bank for the second differential. -/
+  second : AreaRequestSide preparation secondDifferential secondSheet
+  /-- The retained paired trace request using the maximum of both cached boundary slopes. -/
+  request : TraceRequest.PairedTraceRequest first.bank second.bank
+    (max (boundarySlope first.bounds) (boundarySlope second.bounds)) target floor
 
 constructive_injectivity AreaRequest
 
@@ -174,6 +176,44 @@ variable {preparation :
   _root_.Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.TracePreparation.PairedTracePreparation (leftEntry :=
   leftEntry) (rightEntry := rightEntry) trace}
   {target : Coordinate} {floor : Nat}
+
+/-- The cached primitive-overlap bounds for the original first differential and terminal face. -/
+abbrev firstBounds (assembled : AreaRequest preparation firstDifferential secondDifferential
+    firstSheet secondSheet target floor) :
+    PrimitiveOverlapBounds lastFace.clearance (differentialNumerator firstDifferential) :=
+  assembled.first.bounds
+
+/-- The cached primitive-overlap bounds for the original second differential and terminal face. -/
+abbrev secondBounds (assembled : AreaRequest preparation firstDifferential secondDifferential
+    firstSheet secondSheet target floor) :
+    PrimitiveOverlapBounds lastFace.clearance (differentialNumerator secondDifferential) :=
+  assembled.second.bounds
+
+/-- The retained original first-differential contact bank on this exact trace. -/
+abbrev firstBank (assembled : AreaRequest preparation firstDifferential secondDifferential
+    firstSheet secondSheet target floor) :
+    TraceContactBank leftEntry rightEntry leftDomain rightDomain
+      (fun vertex => trace.points vertex) firstDifferential firstSheet :=
+  assembled.first.bank
+
+/-- The retained original second-differential contact bank on this exact trace. -/
+abbrev secondBank (assembled : AreaRequest preparation firstDifferential secondDifferential
+    firstSheet secondSheet target floor) :
+    TraceContactBank leftEntry rightEntry leftDomain rightDomain
+      (fun vertex => trace.points vertex) secondDifferential secondSheet :=
+  assembled.second.bank
+
+/-- The first bank is exactly the one produced by the original trace preparation. -/
+theorem firstBank_eq (assembled : AreaRequest preparation firstDifferential secondDifferential
+    firstSheet secondSheet target floor) :
+    assembled.firstBank = preparation.contacts firstDifferential firstSheet :=
+  assembled.first.bank_eq
+
+/-- The second bank is exactly the one produced by that same original preparation. -/
+theorem secondBank_eq (assembled : AreaRequest preparation firstDifferential secondDifferential
+    firstSheet secondSheet target floor) :
+    assembled.secondBank = preparation.contacts secondDifferential secondSheet :=
+  assembled.second.bank_eq
 
 /-- Cache both original differential bounds and contact banks, then prepare their shared paid trace-area request. -/
 def build (preparation :
@@ -193,7 +233,7 @@ def build (preparation :
     Fraction.Order.Arithmetic.mul_nonneg_direct (Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
       (Fraction.Order.Arithmetic.mul_nonneg_direct firstBounds.numeratorUpper_nonnegative
       firstBounds.inverseUpper_positive.le)) lastFace.cell.box.diagonalSq_nonneg
-  exact ⟨firstBounds, secondBounds, firstBank, secondBank, rfl, rfl,
+  exact ⟨⟨firstBounds, firstBank, rfl⟩, ⟨secondBounds, secondBank, rfl⟩,
     PairedTraceRequest.build firstBank secondBank
       (@max Fraction.Rational Fraction.Order.Basic.instLinearOrder.toMax
         (RectangularSeamBounds.boundarySlope firstBounds) (RectangularSeamBounds.boundarySlope secondBounds)) target

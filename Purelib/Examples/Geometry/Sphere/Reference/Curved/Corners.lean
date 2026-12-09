@@ -1,5 +1,7 @@
 module
 
+public import Purelib.Examples.Geometry.Sphere.Reference
+public import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Algebra.Quadratic.Pair.Parameter
 import Purelib.RationalFunctions.Curve.Turning.Map
@@ -10,7 +12,7 @@ import Purelib.Topology.Surface.Triangulation.Preparation
 import Purelib.RationalFunctions.Multivariate.Differential
 import Purelib.RationalFunctions.Multivariate.Basic
 import Purelib.Geometry.Plane.Sector.Splitting
-import Purelib.Geometry.Triangles.Metric.Refinement
+public import Purelib.Geometry.Triangles.Metric.Refinement
 import Purelib.Geometry.Triangles.Metric
 import Purelib.Geometry.Triangles.Metric.Similarity
 import Purelib.Geometry.Triangles.Metric.Isometry
@@ -46,7 +48,7 @@ import Purelib.Tactic.QuotientFreeOmega
 import Purelib.RationalFunctions.Curve.Canonical.Line.Segment
 import Purelib.Algebra.Quadratic.Pair.Basic
 import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
-import Purelib.Geometry.Space.Sphere.Stereographic.Cells
+public import Purelib.Geometry.Space.Sphere.Stereographic.Cells
 import Purelib.Geometry.Plane.Point.Vector
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Quarter
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -55,12 +57,12 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
 import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Boundaries.Preparation
 import Purelib.RationalFunctions.Curve.Differential
-import Purelib.Geometry.Plane.Quadrant
+public import Purelib.Geometry.Plane.Quadrant
 import Purelib.Geometry.Rectangle.Partition.PreparedAxisPartitions
 import Purelib.Geometry.Rational.Plane.Turn.Lifted.Sum
 import Purelib.Data.Rat.Fraction.Arithmetic
 
-import Purelib.Topology.Surface.Triangulation.Octahedron
+public import Purelib.Topology.Surface.Triangulation.Octahedron
 import Purelib.Geometry.Plane.Point.RationalMap.Curve
 import Purelib.Geometry.Plane.Metric.Isometry
 import Purelib.Geometry.Plane.Metric.Gram
@@ -69,7 +71,7 @@ import Purelib.Topology.Surface.Triangulation.Incidence
 import Purelib.Geometry.Space.Sphere.Stereographic.Transition
 import Purelib.Geometry.Surfaces.Atlas
 
-public import Purelib.Examples.Geometry.Sphere.Reference.Seams.Links.Rows
+import Purelib.Examples.Geometry.Sphere.Reference.Seams.Links.Rows
 
 /-!
 # Reference Curved Corners on the original stereographic sphere
@@ -401,14 +403,25 @@ private theorem fan_second_geometry (index : Index)
   rewrite [fields.2.2.1, fields.2.2.2.1]
   exact ⟨geometry.2.2.1, geometry.2.2.2.1⟩
 
+set_option genInjectivity false in
 /-- Retain the actual native/reference points, both distinct local cut trees and their same-root common refinement. -/
-private abbrev Fans (index : Index) :=
-  (Point Rational × Point Rational × Point Rational) ×
-  (native : (leaves : List (Metric.Sector data.form)) ×
-    Metric.Sector.Refinement (sector data cached index) leaves) ×
-  (reference : (leaves : List (Metric.Sector data.form)) ×
-    Metric.Sector.Refinement (sector data cached index) leaves) ×
-  Metric.Sector.Refinement.Common (sector data cached index) native.1 reference.1
+private structure Fans (index : Index) where
+  /-- The first native window endpoint in the pole chart. -/
+  firstPoint : Point Rational
+  /-- The second native window endpoint in the pole chart. -/
+  lastPoint : Point Rational
+  /-- The reference half-cell endpoint in the pole chart. -/
+  referencePoint : Point Rational
+  /-- The ordered leaves of the native cut fan. -/
+  nativeLeaves : List (Metric.Sector data.form)
+  /-- The native refinement tree over the root pole sector. -/
+  native : Metric.Sector.Refinement (sector data cached index) nativeLeaves
+  /-- The ordered leaves of the reference cut fan. -/
+  referenceLeaves : List (Metric.Sector data.form)
+  /-- The reference refinement tree over the root pole sector. -/
+  reference : Metric.Sector.Refinement (sector data cached index) referenceLeaves
+  /-- The common refinement of both cut trees over the same root sector. -/
+  common : Metric.Sector.Refinement.Common (sector data cached index) nativeLeaves referenceLeaves
 
 /-- Construct only missing split corners at the original saved native-window and reference-half ray values.
 
@@ -420,51 +433,69 @@ tree; the common operation keeps both original point-indexed trees.
 private def fans (index : Index) : Fans data cached index :=
   let quarter := Cells.quadrant (((Octahedron.orders 0).corners[index.val]'index.isLt).face)
   let root := sector data cached index
-  let points := (nativePoint quarter 0, nativePoint quarter 1, referencePoint quarter)
-  let firstRay := displacement root.base points.1
-  let lastRay := displacement root.base points.2.1
-  let referenceRay := displacement root.base points.2.2
+  let firstPoint := nativePoint quarter 0
+  let lastPoint := nativePoint quarter 1
+  let referencePt := referencePoint quarter
+  let firstRay := displacement root.base firstPoint
+  let lastRay := displacement root.base lastPoint
+  let referenceRay := displacement root.base referencePt
   let geometry := fan_geometry data cached index
   let first := Metric.Corner.split root.corner firstRay rfl geometry.1 geometry.2.1
   let nextGeometry := fan_second_geometry data cached index first rfl
   let last := Metric.Corner.split first.2 lastRay rfl nextGeometry.1 nextGeometry.2
   let reference := Metric.Corner.split root.corner referenceRay rfl
     geometry.2.2.2.2.1 geometry.2.2.2.2.2.1
-  let nativeTree : (leaves : List (Metric.Sector data.form)) × Metric.Sector.Refinement root leaves :=
-    ⟨[Metric.Sector.ofCorner first.1, Metric.Sector.ofCorner last.1, Metric.Sector.ofCorner last.2],
-      .cut root.corner first.1 first.2 (.original _) (.cut first.2 last.1 last.2 (.original _) (.original _))⟩
-  let referenceTree : (leaves : List (Metric.Sector data.form)) × Metric.Sector.Refinement root leaves :=
-    ⟨[Metric.Sector.ofCorner reference.1, Metric.Sector.ofCorner reference.2],
-      .cut root.corner reference.1 reference.2 (.original _) (.original _)⟩
-  ⟨points, nativeTree, referenceTree, Metric.Sector.Refinement.common nativeTree.2 referenceTree.2⟩
+  let nativeLeaves := [Metric.Sector.ofCorner first.1, Metric.Sector.ofCorner last.1, Metric.Sector.ofCorner last.2]
+  let native : Metric.Sector.Refinement root nativeLeaves :=
+    .cut root.corner first.1 first.2 (.original _) (.cut first.2 last.1 last.2 (.original _) (.original _))
+  let referenceLeaves := [Metric.Sector.ofCorner reference.1, Metric.Sector.ofCorner reference.2]
+  let referenceTree : Metric.Sector.Refinement root referenceLeaves :=
+    .cut root.corner reference.1 reference.2 (.original _) (.original _)
+  { firstPoint := firstPoint
+    lastPoint := lastPoint
+    referencePoint := referencePt
+    nativeLeaves := nativeLeaves
+    native := native
+    referenceLeaves := referenceLeaves
+    reference := referenceTree
+    common := Metric.Sector.Refinement.common native referenceTree }
 
 /-- The complete fan factory retains the actual three original points and all split/tree/cache operands. -/
 private theorem fans_original (index : Index) : fans data cached index =
     let quarter := Cells.quadrant (((Octahedron.orders 0).corners[index.val]'index.isLt).face)
     let root := sector data cached index
-    let points := (nativePoint quarter 0, nativePoint quarter 1, referencePoint quarter)
-    let firstRay := displacement root.base points.1
-    let lastRay := displacement root.base points.2.1
-    let referenceRay := displacement root.base points.2.2
+    let firstPoint := nativePoint quarter 0
+    let lastPoint := nativePoint quarter 1
+    let referencePt := referencePoint quarter
+    let firstRay := displacement root.base firstPoint
+    let lastRay := displacement root.base lastPoint
+    let referenceRay := displacement root.base referencePt
     let geometry := fan_geometry data cached index
     let first := Metric.Corner.split root.corner firstRay rfl geometry.1 geometry.2.1
     let nextGeometry := fan_second_geometry data cached index first rfl
     let last := Metric.Corner.split first.2 lastRay rfl nextGeometry.1 nextGeometry.2
     let reference := Metric.Corner.split root.corner referenceRay rfl
       geometry.2.2.2.2.1 geometry.2.2.2.2.2.1
-    let nativeTree : (leaves : List (Metric.Sector data.form)) × Metric.Sector.Refinement root leaves :=
-      ⟨[Metric.Sector.ofCorner first.1, Metric.Sector.ofCorner last.1, Metric.Sector.ofCorner last.2],
-        .cut root.corner first.1 first.2 (.original _) (.cut first.2 last.1 last.2 (.original _) (.original _))⟩
-    let referenceTree : (leaves : List (Metric.Sector data.form)) × Metric.Sector.Refinement root leaves :=
-      ⟨[Metric.Sector.ofCorner reference.1, Metric.Sector.ofCorner reference.2],
-        .cut root.corner reference.1 reference.2 (.original _) (.original _)⟩
-    ⟨points, nativeTree, referenceTree, Metric.Sector.Refinement.common nativeTree.2 referenceTree.2⟩
+    let nativeLeaves := [Metric.Sector.ofCorner first.1, Metric.Sector.ofCorner last.1, Metric.Sector.ofCorner last.2]
+    let native : Metric.Sector.Refinement root nativeLeaves :=
+      .cut root.corner first.1 first.2 (.original _) (.cut first.2 last.1 last.2 (.original _) (.original _))
+    let referenceLeaves := [Metric.Sector.ofCorner reference.1, Metric.Sector.ofCorner reference.2]
+    let referenceTree : Metric.Sector.Refinement root referenceLeaves :=
+      .cut root.corner reference.1 reference.2 (.original _) (.original _)
+    { firstPoint := firstPoint
+      lastPoint := lastPoint
+      referencePoint := referencePt
+      nativeLeaves := nativeLeaves
+      native := native
+      referenceLeaves := referenceLeaves
+      reference := referenceTree
+      common := Metric.Sector.Refinement.common native referenceTree }
   := by rfl
 
 /-- Both original fan trees have genuinely different retained leaf counts. -/
 private theorem fans_counts (index : Index) (cachedFan : Fans data cached index)
     (cachedOriginal : cachedFan = fans data cached index) :
-    cachedFan.2.1.1.length = 3 ∧ cachedFan.2.2.1.1.length = 2 := by
+    cachedFan.nativeLeaves.length = 3 ∧ cachedFan.referenceLeaves.length = 2 := by
   cases cachedOriginal
   rewrite [fans_original]
   exact ⟨rfl, rfl⟩
@@ -472,7 +503,7 @@ private theorem fans_counts (index : Index) (cachedFan : Fans data cached index)
 /-- The stored common result is constructed from these same two actual original fan trees. -/
 private theorem fans_common (index : Index) (cachedFan : Fans data cached index)
     (cachedOriginal : cachedFan = fans data cached index) :
-    cachedFan.2.2.2 = Metric.Sector.Refinement.common cachedFan.2.1.2 cachedFan.2.2.1.2 := by
+    cachedFan.common = Metric.Sector.Refinement.common cachedFan.native cachedFan.reference := by
   cases cachedOriginal
   rewrite [fans_original]
   rfl
@@ -480,15 +511,15 @@ private theorem fans_common (index : Index) (cachedFan : Fans data cached index)
 /-- Both point-indexed refined fans read the same retained common child with its two independent old parents. -/
 private theorem fans_children (index : Index) (cachedFan : Fans data cached index)
     (cachedOriginal : cachedFan = fans data cached index) :
-    cachedFan.2.2.2.source.1.map (fun child =>
+    cachedFan.common.source.1.map (fun child =>
       (⟨(sector data cached index).parameter child.corner.left,
         (sector data cached index).parameter child.corner.right⟩ : Partition.Interval)) =
-      cachedFan.2.2.2.partition.entries.map Unit.Common.CommonEntry.child ∧
-    cachedFan.2.2.2.target.1.map (fun child =>
+      cachedFan.common.partition.entries.map Unit.Common.CommonEntry.child ∧
+    cachedFan.common.target.1.map (fun child =>
       (⟨(sector data cached index).parameter child.corner.left,
         (sector data cached index).parameter child.corner.right⟩ : Partition.Interval)) =
-      cachedFan.2.2.2.partition.entries.map Unit.Common.CommonEntry.child :=
-  Metric.Sector.Refinement.common_children _ _ cachedFan.2.2.2 (fans_common data cached index cachedFan cachedOriginal)
+      cachedFan.common.partition.entries.map Unit.Common.CommonEntry.child :=
+  Metric.Sector.Refinement.common_children _ _ cachedFan.common (fans_common data cached index cachedFan cachedOriginal)
 
 /-- The reference point keeps the original canonical half-cell endpoint and its original curve owner. -/
 private theorem reference_owner (quarter : Quadrant) :
@@ -620,26 +651,26 @@ variable (retained : DependentVector fun index : Index => Fans data cached index
 /-- The four actual native/reference fans and both distinct common grafts exhaust every nonzero pole tangent ray. -/
 private theorem fan_covers (vector : Point Rational) (nonzero : vector ≠ ⟨0, 0⟩) :
     ∃ index : Index,
-      (∃ leaf ∈ (retained.get index).2.1.1, leaf.Contains vector) ∧
-      (∃ leaf ∈ (retained.get index).2.2.1.1, leaf.Contains vector) ∧
-      (∃ leaf ∈ (retained.get index).2.2.2.source.1, leaf.Contains vector) ∧
-      (∃ leaf ∈ (retained.get index).2.2.2.target.1, leaf.Contains vector) := by
+      (∃ leaf ∈ (retained.get index).nativeLeaves, leaf.Contains vector) ∧
+      (∃ leaf ∈ (retained.get index).referenceLeaves, leaf.Contains vector) ∧
+      (∃ leaf ∈ (retained.get index).common.source.1, leaf.Contains vector) ∧
+      (∃ leaf ∈ (retained.get index).common.target.1, leaf.Contains vector) := by
   rcases root_covers data cached vector nonzero with ⟨index, inside⟩
-  exact ⟨index, ((retained.get index).2.1.2.contains vector).mp inside,
-    ((retained.get index).2.2.1.2.contains vector).mp inside,
-    ((retained.get index).2.2.2.source.2.contains vector).mp inside,
-    ((retained.get index).2.2.2.target.2.contains vector).mp inside⟩
+  exact ⟨index, ((retained.get index).native.contains vector).mp inside,
+    ((retained.get index).reference.contains vector).mp inside,
+    ((retained.get index).common.source.2.contains vector).mp inside,
+    ((retained.get index).common.target.2.contains vector).mp inside⟩
 
 /-- Each actual cut family retains pairwise disjoint half-open leaves without identifying its point-indexed owners. -/
 private theorem fan_disjoint (index : Index) :
-    (retained.get index).2.1.1.Pairwise Metric.Sector.Disjoint ∧
-      (retained.get index).2.2.1.1.Pairwise Metric.Sector.Disjoint ∧
-      (retained.get index).2.2.2.source.1.Pairwise Metric.Sector.Disjoint ∧
-      (retained.get index).2.2.2.target.1.Pairwise Metric.Sector.Disjoint :=
-  ⟨(retained.get index).2.1.2.pairwise_disjoint,
-    (retained.get index).2.2.1.2.pairwise_disjoint,
-    (retained.get index).2.2.2.source.2.pairwise_disjoint,
-    (retained.get index).2.2.2.target.2.pairwise_disjoint⟩
+    (retained.get index).nativeLeaves.Pairwise Metric.Sector.Disjoint ∧
+      (retained.get index).referenceLeaves.Pairwise Metric.Sector.Disjoint ∧
+      (retained.get index).common.source.1.Pairwise Metric.Sector.Disjoint ∧
+      (retained.get index).common.target.1.Pairwise Metric.Sector.Disjoint :=
+  ⟨(retained.get index).native.pairwise_disjoint,
+    (retained.get index).reference.pairwise_disjoint,
+    (retained.get index).common.source.2.pairwise_disjoint,
+    (retained.get index).common.target.2.pairwise_disjoint⟩
 
 /-- The actual native positive-sector fold inherits the independently calibrated original pole full turn.
 
@@ -650,40 +681,40 @@ path and inverse-turn law retain their separate traversal meaning.
 private theorem native_word :
     Lifted.sum data.positive.2
       (fun index => Lifted.sum data.positive.2 (Metric.Sector.lifted data.positive)
-        (retained.get index).2.1.1) (List.ofFn (fun index : Index => index)) =
+        (retained.get index).nativeLeaves) (List.ofFn (fun index : Index => index)) =
       Lifted.fullTurn data.positive.2 :=
   (Lifted.sum_congr data.positive.2 (List.ofFn (fun index : Index => index)) _ _
-    (fun index _ => (retained.get index).2.1.2.lifted_sum data.positive)).trans
+    (fun index _ => (retained.get index).native.lifted_sum data.positive)).trans
       (interior_word data cached)
 
 /-- The same original reference-half fan word has its own retained leaves and the same derived root charge. -/
 private theorem reference_word :
     Lifted.sum data.positive.2
       (fun index => Lifted.sum data.positive.2 (Metric.Sector.lifted data.positive)
-        (retained.get index).2.2.1.1) (List.ofFn (fun index : Index => index)) =
+        (retained.get index).referenceLeaves) (List.ofFn (fun index : Index => index)) =
       Lifted.fullTurn data.positive.2 :=
   (Lifted.sum_congr data.positive.2 (List.ofFn (fun index : Index => index)) _ _
-    (fun index _ => (retained.get index).2.2.1.2.lifted_sum data.positive)).trans
+    (fun index _ => (retained.get index).reference.lifted_sum data.positive)).trans
       (interior_word data cached)
 
 /-- The retained source common grafts preserve the same full original pole charge and all local cut carries. -/
 private theorem common_source_word :
     Lifted.sum data.positive.2
       (fun index => Lifted.sum data.positive.2 (Metric.Sector.lifted data.positive)
-        (retained.get index).2.2.2.source.1) (List.ofFn (fun index : Index => index)) =
+        (retained.get index).common.source.1) (List.ofFn (fun index : Index => index)) =
       Lifted.fullTurn data.positive.2 :=
   (Lifted.sum_congr data.positive.2 (List.ofFn (fun index : Index => index)) _ _
-    (fun index _ => (retained.get index).2.2.2.source.2.lifted_sum data.positive)).trans
+    (fun index _ => (retained.get index).common.source.2.lifted_sum data.positive)).trans
       (interior_word data cached)
 
 /-- The distinct target common grafts retain their own caches while deriving the same complete lifted charge. -/
 private theorem common_target_word :
     Lifted.sum data.positive.2
       (fun index => Lifted.sum data.positive.2 (Metric.Sector.lifted data.positive)
-        (retained.get index).2.2.2.target.1) (List.ofFn (fun index : Index => index)) =
+        (retained.get index).common.target.1) (List.ofFn (fun index : Index => index)) =
       Lifted.fullTurn data.positive.2 :=
   (Lifted.sum_congr data.positive.2 (List.ofFn (fun index : Index => index)) _ _
-    (fun index _ => (retained.get index).2.2.2.target.2.lifted_sum data.positive)).trans
+    (fun index _ => (retained.get index).common.target.2.lifted_sum data.positive)).trans
       (interior_word data cached)
 
 end Purelib.Examples.Geometry.Sphere.Reference.Curved.Corners.Pole

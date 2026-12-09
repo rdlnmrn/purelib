@@ -5,7 +5,7 @@ import Purelib.Geometry.Triangles.NonNull.Spread
 import Purelib.Geometry.Triangles.NonNull.Basic
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Geometry.Plane.Line.Incidence
-public import Purelib.Geometry.Plane.Line.Quadrance
+import Purelib.Geometry.Plane.Line.Quadrance
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Point.Quadrance
 import Purelib.Geometry.Triangles.Quadrea.Basic

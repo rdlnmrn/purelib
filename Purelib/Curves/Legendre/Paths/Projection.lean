@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Paths
-public import Purelib.Algebra.FiniteSum.Rational.Order
+import Purelib.Algebra.FiniteSum.Rational.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Gaussian.Coordinates.Rotation

@@ -42,6 +42,27 @@ open Purelib.LinearAlgebra.Coordinates2 (Matrix)
 open Purelib.Data.Vector.Basic (vectorOfFn vectorOfFn_apply)
 
 set_option genInjectivity false in
+/-- The specification equalities retained by `Scaled`. -/
+structure ScaledLaws {metric : Field} {partials : Field.Expressions metric}
+    {connection : Expressions metric partials} (curvature : Curvature.Expressions connection)
+    (density ratio : RationalFunction 2) (formsCache : Thunk (Data.Vector (RationalFunction 2) 2))
+    (derivativesCache : Thunk (Data.Vector (Data.Vector (RationalFunction 2) 2) 2))
+    (exteriorCache curvatureCoefficientCache : Thunk (RationalFunction 2)) : Prop where
+  /-- The ratio retains its exact two original inputs. -/
+  ratio_eq : ratio = RationalFunction.div density metric.xx
+  /-- Each scaled entry consumes the same retained ratio and actual original first-column connection entry. -/
+  formsCache_eq : ∀ direction, formsCache.get.get direction =
+    RationalFunction.mul ratio (curvature.forms.get direction).c
+  /-- Partial construction consumes the actual retained scaled coefficient. -/
+  derivativesCache_eq : ∀ direction formIndex,
+    (derivativesCache.get.get direction).get formIndex = (formsCache.get.get formIndex).derivative direction
+  /-- Exterior differentiation consumes the same retained scaled partial bank. -/
+  exteriorCache_eq : exteriorCache.get = RationalFunction.sub
+    ((derivativesCache.get.get 0).get 1) ((derivativesCache.get.get 1).get 0)
+  /-- Curvature scaling consumes those exact original expressions. -/
+  curvatureCoefficientCache_eq : curvatureCoefficientCache.get = RationalFunction.mul curvature.gaussian density
+
+set_option genInjectivity false in
 /-- Rational scaled coefficients retaining their original determinant coefficient factorization.
 
 The ratio is constructed once from the original density and first metric
@@ -55,27 +76,16 @@ structure Scaled {metric : Field} {partials : Field.Expressions metric}
     (factor : Field.DeterminantFactor.Factorization metric parameter density) where
   /-- The original rational density divided by the same first metric coefficient. -/
   ratio : RationalFunction 2
-  /-- The ratio retains its exact two original inputs. -/
-  ratio_eq : ratio = RationalFunction.div density metric.xx
   /-- Both scaled original connection coefficients, computed on demand. -/
   formsCache : Thunk (Data.Vector (RationalFunction 2) 2)
-  /-- Each scaled entry consumes the same retained ratio and actual original first-column connection entry. -/
-  formsCache_eq : ∀ direction, formsCache.get.get direction =
-    RationalFunction.mul ratio (curvature.forms.get direction).c
   /-- Both coordinate partials of the retained scaled entries, computed on demand. -/
   derivativesCache : Thunk (Data.Vector (Data.Vector (RationalFunction 2) 2) 2)
-  /-- Partial construction consumes the actual retained scaled coefficient. -/
-  derivativesCache_eq : ∀ direction formIndex,
-    (derivativesCache.get.get direction).get formIndex = (formsCache.get.get formIndex).derivative direction
   /-- The retained exterior derivative coefficient of the scaled connection, computed on demand. -/
   exteriorCache : Thunk (RationalFunction 2)
-  /-- Exterior differentiation consumes the same retained scaled partial bank. -/
-  exteriorCache_eq : exteriorCache.get = RationalFunction.sub
-    ((derivativesCache.get.get 0).get 1) ((derivativesCache.get.get 1).get 0)
   /-- The original rational Gaussian expression scaled by the supplied density. -/
   curvatureCoefficientCache : Thunk (RationalFunction 2)
-  /-- Curvature scaling consumes those exact original expressions. -/
-  curvatureCoefficientCache_eq : curvatureCoefficientCache.get = RationalFunction.mul curvature.gaussian density
+  /-- The retained specification equalities for the scaled connection caches. -/
+  laws : ScaledLaws curvature density ratio formsCache derivativesCache exteriorCache curvatureCoefficientCache
 
 constructive_injectivity Scaled
 
@@ -84,6 +94,34 @@ namespace Scaled
 variable {metric : Field} {partials : Field.Expressions metric} {connection : Expressions metric partials}
 variable {curvature : Curvature.Expressions connection} {parameter : Rational} {density : RationalFunction 2}
 variable {factor : Field.DeterminantFactor.Factorization metric parameter density}
+
+/-- The ratio retains its exact two original inputs. -/
+theorem ratio_eq (scaled : Scaled curvature factor) :
+    scaled.ratio = RationalFunction.div density metric.xx :=
+  scaled.laws.ratio_eq
+
+/-- Each scaled entry consumes the same retained ratio and actual original first-column connection entry. -/
+theorem formsCache_eq (scaled : Scaled curvature factor) (direction : Fin 2) :
+    scaled.formsCache.get.get direction =
+      RationalFunction.mul scaled.ratio (curvature.forms.get direction).c :=
+  scaled.laws.formsCache_eq direction
+
+/-- Partial construction consumes the actual retained scaled coefficient. -/
+theorem derivativesCache_eq (scaled : Scaled curvature factor) (direction formIndex : Fin 2) :
+    (scaled.derivativesCache.get.get direction).get formIndex =
+      (scaled.formsCache.get.get formIndex).derivative direction :=
+  scaled.laws.derivativesCache_eq direction formIndex
+
+/-- Exterior differentiation consumes the same retained scaled partial bank. -/
+theorem exteriorCache_eq (scaled : Scaled curvature factor) :
+    scaled.exteriorCache.get = RationalFunction.sub
+      ((scaled.derivativesCache.get.get 0).get 1) ((scaled.derivativesCache.get.get 1).get 0) :=
+  scaled.laws.exteriorCache_eq
+
+/-- Curvature scaling consumes those exact original expressions. -/
+theorem curvatureCoefficientCache_eq (scaled : Scaled curvature factor) :
+    scaled.curvatureCoefficientCache.get = RationalFunction.mul curvature.gaussian density :=
+  scaled.laws.curvatureCoefficientCache_eq
 
 /-- Both scaled original connection coefficients, retained after their first computation. -/
 @[expose] def forms (scaled : Scaled curvature factor) : Data.Vector (RationalFunction 2) 2 :=
@@ -133,12 +171,12 @@ theorem curvatureCoefficient_eq (scaled : Scaled curvature factor) :
   let exterior := Thunk.mk fun _ => RationalFunction.sub
     ((derivatives.get.get 0).get 1) ((derivatives.get.get 1).get 0)
   let curvatureCoefficient := Thunk.mk fun _ => RationalFunction.mul curvature.gaussian density
-  ⟨ratio, rfl, forms, vectorOfFn_apply entry,
-    derivatives, fun direction formIndex => by
+  ⟨ratio, forms, derivatives, exterior, curvatureCoefficient,
+    ⟨rfl, vectorOfFn_apply entry, fun direction formIndex => by
       change ((vectorOfFn row).get direction).get formIndex = _
       rewrite [vectorOfFn_apply row]
       exact vectorOfFn_apply _ formIndex,
-    exterior, rfl, curvatureCoefficient, rfl⟩
+    rfl, rfl⟩⟩
 
 /-- The retained ratio is defined on the original admitted metric and supplied density domains. -/
 theorem ratio_defined (scaled : Scaled curvature factor) (point : Point Rational) (admitted : metric.Admitted point)

@@ -4,7 +4,7 @@ public import
   Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Comparison.Endpoints.CommonReadings
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.CellRows.PointCorners
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.CellRows.Entries
-public import Purelib.Riemann.Readings.RectangularPointReadings.SharedMesh
+import Purelib.Riemann.Readings.RectangularPointReadings.SharedMesh
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.LoopMonodromy
 import Purelib.Data.List.Membership
@@ -212,6 +212,39 @@ theorem vertex {point : Canonical} (present : point ∈ prepared.points)
 variable {point : Canonical} {sampleCount : Nat}
 variable {neighborhood : ContinuedNeighborhood curve.polynomial sampleCount}
 
+set_option genInjectivity false in
+/-- Exact stem, classification, corner-lift and sheet-agreement laws for `PointLift`. -/
+structure PointLiftLaws (present : point ∈ prepared.points) (inside : location.face.cell.box.Contains point)
+    (sample : ContinuedNeighborhood.Point neighborhood point)
+    (known : Entry retained.compared.shared.models point sample.owner)
+    (vertices : VertexBank cached.rows.grid)
+    (stem : Walks.Walk cached.rows.grid location.face.cell.box.anchor point)
+    (classified : cached.rows.PointEntry retained.compared.shared.models stem (cached.vertex present inside) sample)
+    (cornerLocation : ClearGrid.CornerLocation cached.rows.grid point)
+    (lifted : classified.CellLift cornerLocation vertices) : Prop where
+  /-- The complete stem is its original coordinate connector on these retained grid/endpoint occurrences. -/
+  stem_eq : stem = LoopMonodromy.Grid.connect cached.rows.grid location.face.cell.box.anchor point
+    (FromStates.ContainsPathVertices.start cached.rows.grid cached.rows.boundary.path cached.rows.boundary_onGrid)
+    (cached.vertex present inside)
+  /-- The complete classifier is its original factory on that SAME cached stem and original Point. -/
+  classified_eq : classified = cached.rows.classifyPoint retained.compared.shared.models
+    stem (cached.vertex present inside) sample
+  /-- The corner location is the original `locateCorner` result on this vertex. -/
+  cornerLocation_eq : cornerLocation = cached.rows.locateCorner (cached.vertex present inside)
+  /-- The cell lift is the original `liftAtCorner` result on that corner location. -/
+  lifted_eq : lifted = classified.liftAtCorner cornerLocation vertices
+  /-- The complete corner/lift pair is the original one-time `liftAtVertex` factory. -/
+  corners_eq :
+    (⟨⟨cornerLocation, cornerLocation_eq⟩, ⟨lifted, lifted_eq⟩⟩ :
+      Σ selected : {value : ClearGrid.CornerLocation cached.rows.grid point //
+          value = cached.rows.locateCorner (cached.vertex present inside)},
+        {value : classified.CellLift selected.val vertices //
+          value = classified.liftAtCorner selected.val vertices}) =
+      classified.liftAtVertex vertices
+  /-- Signed agreement with the literal old Point Entry is derived, retaining both actual owners/operations. -/
+  sheet_eq : classified.entry.sheet = known.sheet
+
+set_option genInjectivity false in
 /-- One actual stem, Point classification and corner lift retain all original factories and derived sheet agreement.
 
 The Point is supplied whole, with its literal coordinate and neighborhood.
@@ -219,21 +252,20 @@ The Entry is an actual old acquisition result on that same Owner. The
 sheet equation is computed from the retained rows/selection and uniqueness;
 it is not a desired relation supplied by the caller.
 -/
-@[expose] def PointLift (present : point ∈ prepared.points) (inside : location.face.cell.box.Contains point)
+structure PointLift (present : point ∈ prepared.points) (inside : location.face.cell.box.Contains point)
     (sample : ContinuedNeighborhood.Point neighborhood point)
-    (known : Entry retained.compared.shared.models point sample.owner) (vertices : VertexBank cached.rows.grid) :=
-  let member := cached.vertex present inside
-  let anchor := FromStates.ContainsPathVertices.start cached.rows.grid cached.rows.boundary.path
-    cached.rows.boundary_onGrid
-  Σ stem : {value : Walks.Walk cached.rows.grid location.face.cell.box.anchor point //
-    value = LoopMonodromy.Grid.connect cached.rows.grid location.face.cell.box.anchor point anchor member},
-  Σ classified : {value : cached.rows.PointEntry retained.compared.shared.models stem.val member sample //
-    value = cached.rows.classifyPoint retained.compared.shared.models stem.val member sample},
-  {value : (Σ selected : {value : ClearGrid.CornerLocation cached.rows.grid point //
-      value = cached.rows.locateCorner member},
-    {value : classified.val.CellLift selected.val vertices //
-      value = classified.val.liftAtCorner selected.val vertices}) //
-    value = classified.val.liftAtVertex vertices ∧ classified.val.entry.sheet = known.sheet}
+    (known : Entry retained.compared.shared.models point sample.owner)
+    (vertices : VertexBank cached.rows.grid) where
+  /-- The once-built oriented stem from the old face anchor to this literal Point. -/
+  stem : Walks.Walk cached.rows.grid location.face.cell.box.anchor point
+  /-- The complete once-built classification of the unchanged original Point. -/
+  classified : cached.rows.PointEntry retained.compared.shared.models stem (cached.vertex present inside) sample
+  /-- The actual original corner-incidence result, including its cached cell list and prefix. -/
+  cornerLocation : ClearGrid.CornerLocation cached.rows.grid point
+  /-- All four actual signed occurrences and both source-face IDs on the SAME cached Point selection. -/
+  lifted : classified.CellLift cornerLocation vertices
+  /-- Exact stem, classification, corner-lift and sheet-agreement laws for this point lift. -/
+  laws : cached.PointLiftLaws present inside sample known vertices stem classified cornerLocation lifted
 
 /-- Retain a new coordinate stem, actual Point selection and signed lift from the same old inputs. -/
 private def liftPoint (present : point ∈ prepared.points) (inside : location.face.cell.box.Contains point)
@@ -247,7 +279,8 @@ private def liftPoint (present : point ∈ prepared.points) (inside : location.f
   let classified := cached.rows.classifyPoint retained.compared.shared.models stem member sample
   let lifted := classified.liftAtVertex vertices
   have sameSheet : classified.entry.sheet = known.sheet := classified.sheet_eq known
-  ⟨⟨stem, rfl⟩, ⟨⟨classified, rfl⟩, ⟨lifted, ⟨rfl, sameSheet⟩⟩⟩⟩
+  ⟨stem, classified, lifted.1.val, lifted.2.val,
+    ⟨rfl, rfl, lifted.1.property, lifted.2.property, rfl, sameSheet⟩⟩
 
 /-- Lift a literal first physical Point using only its original geometric endpoint readback.
 
@@ -283,38 +316,49 @@ namespace PointLift
 variable {cached} {present : point ∈ prepared.points} {inside : location.face.cell.box.Contains point}
 variable {sample : ContinuedNeighborhood.Point neighborhood point}
 variable {known : Entry retained.compared.shared.models point sample.owner} {vertices : VertexBank cached.rows.grid}
+
+/-- The complete stem is its original coordinate connector on these retained grid/endpoint occurrences. -/
+theorem stem_eq (source : cached.PointLift present inside sample known vertices) :
+    source.stem = LoopMonodromy.Grid.connect cached.rows.grid location.face.cell.box.anchor point
+      (FromStates.ContainsPathVertices.start cached.rows.grid cached.rows.boundary.path cached.rows.boundary_onGrid)
+      (cached.vertex present inside) :=
+  source.laws.stem_eq
+
+/-- The complete classifier is its original factory on that SAME cached stem and original Point. -/
+theorem classified_eq (source : cached.PointLift present inside sample known vertices) :
+    source.classified = cached.rows.classifyPoint retained.compared.shared.models
+      source.stem (cached.vertex present inside) sample :=
+  source.laws.classified_eq
+
+/-- The corner location is the original `locateCorner` result on this vertex. -/
+theorem cornerLocation_eq (source : cached.PointLift present inside sample known vertices) :
+    source.cornerLocation = cached.rows.locateCorner (cached.vertex present inside) :=
+  source.laws.cornerLocation_eq
+
+/-- The cell lift is the original `liftAtCorner` result on that corner location. -/
+theorem lifted_eq (source : cached.PointLift present inside sample known vertices) :
+    source.lifted = source.classified.liftAtCorner source.cornerLocation vertices :=
+  source.laws.lifted_eq
+
+/-- The complete corner/lift pair is the original one-time `liftAtVertex` factory. -/
+theorem corners_eq (source : cached.PointLift present inside sample known vertices) :
+    (⟨⟨source.cornerLocation, source.cornerLocation_eq⟩, ⟨source.lifted, source.lifted_eq⟩⟩ :
+      Σ selected : {value : ClearGrid.CornerLocation cached.rows.grid point //
+          value = cached.rows.locateCorner (cached.vertex present inside)},
+        {value : source.classified.CellLift selected.val vertices //
+          value = source.classified.liftAtCorner selected.val vertices}) =
+      source.classified.liftAtVertex vertices :=
+  source.laws.corners_eq
+
+/-- Signed agreement with the literal old Point Entry is derived, retaining both actual owners/operations. -/
+theorem sheet_eq (source : cached.PointLift present inside sample known vertices) :
+    source.classified.entry.sheet = known.sheet :=
+  source.laws.sheet_eq
+
 variable (source : cached.PointLift present inside sample known vertices)
-
-/-- Read the SAME once-built oriented stem from the old face anchor to this literal Point. -/
-abbrev stem : Walks.Walk cached.rows.grid location.face.cell.box.anchor point := source.1.val
-
-/-- Read the complete once-built classification of the unchanged original Point. -/
-abbrev classified : cached.rows.PointEntry retained.compared.shared.models source.stem
-    (cached.vertex present inside) sample := source.2.1.val
-
-/-- Read the actual original corner-incidence result, including its cached cell list and prefix. -/
-abbrev cornerLocation : ClearGrid.CornerLocation cached.rows.grid point := source.2.2.val.1.val
-
-/-- Read all four actual signed occurrences and both source-face IDs on the SAME cached Point selection. -/
-abbrev lifted : source.classified.CellLift source.cornerLocation vertices := source.2.2.val.2.val
 
 /-- The whole original Point cache is unchanged by its new local-bank classification. -/
 theorem original_eq : source.classified.original = sample := source.classified.original_eq
-
-/-- The complete stem is its original coordinate connector on these retained grid/endpoint occurrences. -/
-theorem stem_eq : source.stem = LoopMonodromy.Grid.connect cached.rows.grid location.face.cell.box.anchor point
-    (FromStates.ContainsPathVertices.start cached.rows.grid cached.rows.boundary.path cached.rows.boundary_onGrid)
-    (cached.vertex present inside) := source.1.property
-
-/-- The complete classifier is its original factory on that SAME cached stem and original Point. -/
-theorem classified_eq : source.classified = cached.rows.classifyPoint retained.compared.shared.models
-    source.stem (cached.vertex present inside) sample := source.2.1.property
-
-/-- The complete corner/lift pair is the original one-time liftAtVertex factory. -/
-theorem corners_eq : source.2.2.val = source.classified.liftAtVertex vertices := source.2.2.property.1
-
-/-- Signed agreement with the literal old Point Entry is derived, retaining both actual owners/operations. -/
-theorem sheet_eq : source.classified.entry.sheet = known.sheet := source.2.2.property.2
 
 end PointLift
 end LocalRows

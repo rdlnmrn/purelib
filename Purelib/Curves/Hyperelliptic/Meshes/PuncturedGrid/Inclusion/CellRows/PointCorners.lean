@@ -65,31 +65,64 @@ variable {sample : ContinuedNeighborhood.Point neighborhood point}
 variable (classified : retained.PointEntry models stem member sample)
 variable (located : ClearGrid.CornerLocation retained.grid point) (vertices : VertexBank retained.grid)
 
+set_option genInjectivity false in
+/-- Defining factory equalities linking the retained corner-lift paths, source sheet and corner entries. -/
+structure CellLiftLaws
+    (original : retained.PointEntry models stem member sample)
+    (location : ClearGrid.CornerLocation retained.grid point)
+    (path : Walks.Walk retained.grid located.cell.box.anchor point)
+    (reverse : Walks.Walk retained.grid point located.cell.box.anchor)
+    (source : Fin 2)
+    (first : Entry models located.cell.box.anchor
+      ((retained.localFrames.frameAt _ (located.cell.anchor_mem located.member)).owners source))
+    (entries : retained.CornerEntries located.cell located.member source models) : Prop where
+  /-- The complete original Point cache is retained unchanged. -/
+  original_eq : original = classified
+  /-- The complete finite incidence cache is retained unchanged. -/
+  location_eq : location = located
+  /-- The path is the same retained geometric prefix with only its certified endpoint reindexed. -/
+  path_eq : path = located.walk.2.castEndpoints rfl located.walk_point
+  /-- The complete cached reverse is the original reversal of that same prefix. -/
+  reverse_eq : reverse = path.reverse
+  /-- The cached source sheet is the original reverse target of the cached Point selection. -/
+  source_eq : source = EdgeBank.RootEdgeBank.target retained.edges reverse classified.selected.index
+  /-- The backward Entry is its actual whole original row-following constructor on the cached Point Entry. -/
+  first_eq : first =
+    Entry.castIndex (retained.localFrames.frameAt _ (located.cell.anchor_mem located.member)) source_eq.symm
+      (Entry.followWalk (models := models) retained.edges reverse member
+        (located.cell.anchor_mem located.member)
+        (InBox.ofWithin reverse.path reverse.withinAmbient member.inside)
+        classified.selected.index classified.frameEntry)
+  /-- The complete four-corner Entry product is its same original constructor on the retained first Entry. -/
+  entries_eq : entries = retained.cornerEntries located.cell located.member source models first
+
+set_option genInjectivity false in
 /-- Retain old Point/incidence caches, both ordered prefix directions, source sheet and actual cell lift.
 
 Only pure metadata and derived Entries are new. Each path, source index
 and Entry has its original factory equality. The four-corner lift and
 entry product use the SAME source sheet and nominal cell/row parents.
 -/
-abbrev CellLift :=
-  {value : retained.PointEntry models stem member sample × ClearGrid.CornerLocation retained.grid point //
-    value = (classified, located)} ×
-  (Σ paths : {value : Walks.Walk retained.grid located.cell.box.anchor point ×
-      Walks.Walk retained.grid point located.cell.box.anchor //
-    value.1 = located.walk.2.castEndpoints rfl located.walk_point ∧ value.2 = value.1.reverse},
-  Σ source : {value : Fin 2 //
-    value = EdgeBank.RootEdgeBank.target retained.edges paths.val.2 classified.selected.index},
-  Σ first : {value : Entry models located.cell.box.anchor
-      ((retained.localFrames.frameAt _ (located.cell.anchor_mem located.member)).owners source.val) //
-    value = Entry.castIndex (retained.localFrames.frameAt _ (located.cell.anchor_mem located.member))
-      source.property.symm
-      (Entry.followWalk (models := models) retained.edges paths.val.2 member
-        (located.cell.anchor_mem located.member)
-        (InBox.ofWithin paths.val.2.path paths.val.2.withinAmbient member.inside)
-        classified.selected.index classified.frameEntry)},
-  retained.LiftedCell vertices located.cell located.member source.val ×
-    {value : retained.CornerEntries located.cell located.member source.val models //
-      value = retained.cornerEntries located.cell located.member source.val models first.val})
+structure CellLift where
+  /-- The whole original cached Point classification. -/
+  original : retained.PointEntry models stem member sample
+  /-- The whole original finite incidence selection, including its one cell-list value. -/
+  location : ClearGrid.CornerLocation retained.grid point
+  /-- The same cached oriented prefix from cell anchor to this actual Point. -/
+  path : Walks.Walk retained.grid located.cell.box.anchor point
+  /-- The same cached reversed prefix, preserving all original occurrences. -/
+  reverse : Walks.Walk retained.grid point located.cell.box.anchor
+  /-- The once-computed actual reverse-target sheet at the cell anchor. -/
+  source : Fin 2
+  /-- The original Point Entry propagated along the actual reverse rows. -/
+  first : Entry models located.cell.box.anchor
+    ((retained.localFrames.frameAt _ (located.cell.anchor_mem located.member)).owners source)
+  /-- All four retained signed quadrilateral occurrences, not a new factory execution. -/
+  cell : retained.LiftedCell vertices located.cell located.member source
+  /-- The four original face Entries on those same ordered corner-frame Owners. -/
+  entries : retained.CornerEntries located.cell located.member source models
+  /-- Defining factory equalities for the retained corner-lift paths, sheet and entries. -/
+  laws : CellLiftLaws classified located original location path reverse source first entries
 
 /-- Lift the SAME actual Point at the selected one of all four fine-cell corners.
 
@@ -108,60 +141,49 @@ def liftAtCorner : classified.CellLift located vertices :=
   let first := Entry.castIndex (retained.localFrames.frameAt _ (located.cell.anchor_mem located.member)) rfl arrived
   let lifted := retained.liftCell vertices located.cell located.member source
   let entries := retained.cornerEntries located.cell located.member source models first
-  (⟨(classified, located), rfl⟩,
-    ⟨⟨(path, reverse), rfl, rfl⟩, ⟨source, rfl⟩, ⟨first, rfl⟩, lifted, ⟨entries, rfl⟩⟩)
+  ⟨classified, located, path, reverse, source, first, lifted, entries,
+    ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
 
 namespace CellLift
 
 variable {classified located vertices} (lifted : classified.CellLift located vertices)
 
-/-- Read the whole original cached Point classification. -/
-def original : retained.PointEntry models stem member sample := lifted.1.val.1
+/-- The complete original Point cache is retained unchanged. -/
+theorem original_eq : lifted.original = classified := lifted.laws.original_eq
 
-/-- Read the whole original finite incidence selection, including its one cell-list value. -/
-def location : ClearGrid.CornerLocation retained.grid point := lifted.1.val.2
+/-- The complete finite incidence cache is retained unchanged. -/
+theorem location_eq : lifted.location = located := lifted.laws.location_eq
+
+/-- The path is the same retained geometric prefix with only its certified endpoint reindexed. -/
+theorem path_eq : lifted.path = located.walk.2.castEndpoints rfl located.walk_point := lifted.laws.path_eq
+
+/-- The complete cached reverse is the original reversal of that same prefix. -/
+theorem reverse_eq : lifted.reverse = lifted.path.reverse := lifted.laws.reverse_eq
+
+/-- The cached source sheet is the original reverse target of the cached Point selection. -/
+theorem source_eq :
+    lifted.source = EdgeBank.RootEdgeBank.target retained.edges lifted.reverse classified.selected.index :=
+  lifted.laws.source_eq
+
+/-- The backward Entry is its actual whole original row-following constructor on the cached Point Entry. -/
+theorem first_eq : lifted.first =
+    Entry.castIndex (retained.localFrames.frameAt _ (located.cell.anchor_mem located.member)) lifted.source_eq.symm
+      (Entry.followWalk (models := models) retained.edges lifted.reverse member
+        (located.cell.anchor_mem located.member)
+        (InBox.ofWithin lifted.reverse.path lifted.reverse.withinAmbient member.inside)
+        classified.selected.index classified.frameEntry) :=
+  lifted.laws.first_eq
+
+/-- The complete four-corner Entry product is its same original constructor on the retained first Entry. -/
+theorem entries_eq :
+    lifted.entries = retained.cornerEntries located.cell located.member lifted.source models lifted.first :=
+  lifted.laws.entries_eq
 
 /-- Read the actual selected corner from the retained incidence cache. -/
 def corner : Fin 4 := lifted.location.corner
 
-/-- Read the SAME cached oriented prefix from cell anchor to this actual Point. -/
-def path : Walks.Walk retained.grid located.cell.box.anchor point := lifted.2.1.val.1
-
-/-- Read the SAME cached reversed prefix, preserving all original occurrences. -/
-def reverse : Walks.Walk retained.grid point located.cell.box.anchor := lifted.2.1.val.2
-
-/-- Read the once-computed actual reverse-target sheet at the cell anchor. -/
-def source : Fin 2 := lifted.2.2.1.val
-
-/-- Read the original Point Entry propagated along the actual reverse rows. -/
-def first : Entry models located.cell.box.anchor
-    ((retained.localFrames.frameAt _ (located.cell.anchor_mem located.member)).owners lifted.source) :=
-  lifted.2.2.2.1.val
-
-/-- Read all four retained signed quadrilateral occurrences, not a new factory execution. -/
-def cell : retained.LiftedCell vertices located.cell located.member lifted.source := lifted.2.2.2.2.1
-
-/-- Read the four original face Entries on those SAME ordered corner-frame Owners. -/
-def entries : retained.CornerEntries located.cell located.member lifted.source models := lifted.2.2.2.2.2.val
-
-/-- The complete original Point cache is retained unchanged. -/
-theorem original_eq : lifted.original = classified := congrArg Prod.fst lifted.1.property
-
-/-- The complete finite incidence cache is retained unchanged. -/
-theorem location_eq : lifted.location = located := congrArg Prod.snd lifted.1.property
-
 /-- The retained corner is the whole original incidence choice. -/
 theorem corner_eq : lifted.corner = located.corner := congrArg ClearGrid.CornerLocation.corner lifted.location_eq
-
-/-- The path is the SAME retained geometric prefix with only its certified endpoint reindexed. -/
-theorem path_eq : lifted.path = located.walk.2.castEndpoints rfl located.walk_point := lifted.2.1.property.1
-
-/-- The complete cached reverse is the original reversal of that SAME prefix. -/
-theorem reverse_eq : lifted.reverse = lifted.path.reverse := lifted.2.1.property.2
-
-/-- The cached source sheet is the original reverse target of the cached Point selection. -/
-theorem source_eq : lifted.source = EdgeBank.RootEdgeBank.target retained.edges lifted.reverse
-    classified.selected.index := lifted.2.2.1.property
 
 /-- Forward traversal of that SAME prefix restores the actual selected Point-frame index. -/
 theorem restored : EdgeBank.RootEdgeBank.target retained.edges lifted.path lifted.source =
@@ -214,14 +236,6 @@ def cornerEquivalent : NamedEquivalent (ownerName sample.owner)
     (congrArg (fun index => ownerName (vertices.owner retained.localFrames index)) lifted.corner_index).symm
     (lifted.original.selected_equivalent vertices)
 
-/-- The backward Entry is its actual whole original row-following constructor on the cached Point Entry. -/
-theorem first_eq : lifted.first =
-    Entry.castIndex (retained.localFrames.frameAt _ (located.cell.anchor_mem located.member)) lifted.source_eq.symm
-      (Entry.followWalk (models := models) retained.edges lifted.reverse member
-        (located.cell.anchor_mem located.member)
-        (InBox.ofWithin lifted.reverse.path lifted.reverse.withinAmbient member.inside)
-        classified.selected.index classified.frameEntry) := lifted.2.2.2.1.property
-
 /-- The actual anchor Entry retains the SAME cached Point Entry's original old-face sheet. -/
 theorem first_sheet : lifted.first.sheet = classified.entry.sheet :=
   (congrArg Entry.sheet lifted.first_eq).trans
@@ -232,14 +246,10 @@ theorem first_sheet : lifted.first.sheet = classified.entry.sheet :=
           (InBox.ofWithin lifted.reverse.path lifted.reverse.withinAmbient member.inside)
           classified.selected.index classified.frameEntry).trans classified.frameEntry_sheet))
 
-/-- The complete four-corner Entry product is its SAME original constructor on the retained first Entry. -/
-theorem entries_eq : lifted.entries = retained.cornerEntries located.cell located.member lifted.source models
-    lifted.first := lifted.2.2.2.2.2.property
-
 /-- All four actual old-face corner Entries preserve the cached Point Entry's original sheet. -/
-theorem entries_sheets : lifted.entries.1.sheet = classified.entry.sheet ∧
-    lifted.entries.2.1.sheet = classified.entry.sheet ∧ lifted.entries.2.2.1.sheet = classified.entry.sheet ∧
-      lifted.entries.2.2.2.sheet = classified.entry.sheet := by
+theorem entries_sheets : lifted.entries.first.sheet = classified.entry.sheet ∧
+    lifted.entries.second.sheet = classified.entry.sheet ∧ lifted.entries.third.sheet = classified.entry.sheet ∧
+      lifted.entries.fourth.sheet = classified.entry.sheet := by
   rw [lifted.entries_eq]
   have first := congrArg Entry.sheet
     (retained.cornerEntries_first located.cell located.member lifted.source models lifted.first)

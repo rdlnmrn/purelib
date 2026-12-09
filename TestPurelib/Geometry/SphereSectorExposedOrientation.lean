@@ -1,6 +1,7 @@
 module
 
 import Purelib.Geometry.Triangles.ClippedTriangle.Planar.ExposedOrientation
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! Ordinary-import checks for the original refinement's strict orientation transfer. -/
 
@@ -8,7 +9,7 @@ namespace TestPurelib.Geometry.SphereSectorExposedOrientation
 
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Triangles.BoxRefinement
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open Purelib.Geometry.Triangles.ClippedTriangle.Planar
 
@@ -54,7 +55,6 @@ example (box : Box) (original : CoordinateTriangle) (work : FilteredIncidence bo
   · exact fun support => work.exposedSide_direction side member 1 support nonzero
   · exact fun support => work.exposedSide_direction side member 2 support nonzero
   · exact fun support => work.exposedSide_direction side member 3 support nonzero
-
 
 /-- Arbitrary selected original occurrences support both parent signs on every box side. -/
 example (box : Box) (original : CoordinateTriangle) (work : FilteredIncidence box original)

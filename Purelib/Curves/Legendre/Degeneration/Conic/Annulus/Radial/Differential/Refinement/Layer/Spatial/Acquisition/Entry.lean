@@ -100,7 +100,7 @@ theorem start_time (factory : layer = initial.layerAt depth) : parts.first.span.
   have reindexed := Eq.mp (congrArg (fun pieces =>
     Interval.Chain initial.span.lower initial.span.upper (Piece.chartIntervals pieces))
       parts.pieces_eq) chain
-  exact Interval.Chain.start_eq reindexed (by
+  exact Interval.Chain.first_start reindexed (by
     change 0 < Nat.succ (Piece.chartIntervals parts.remaining).length
     exact Nat.zero_lt_succ _)
 

@@ -1,5 +1,6 @@
 module
 
+public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Curvature
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Transfer.RadialOverlay
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Curvature.Reading
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift.Stability

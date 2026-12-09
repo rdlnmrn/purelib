@@ -144,6 +144,19 @@ namespace EndpointPolygonPreparation
 variable {geometry : PairedEndpointReadingsGeometry first last}
 
 set_option genInjectivity false in
+/-- Retained primitive-overlap bounds, endpoint contact bank and bank equality for one differential side. -/
+structure AreaRequestSide
+    (preparation : EndpointPolygonPreparation (leftEntry := leftEntry) (rightEntry := rightEntry) geometry)
+    (differential : Differential genus) (sheet : Fin 2) where
+  /-- The original last-face primitive overlap bounds for the differential. -/ bounds :
+    PrimitiveOverlapBounds lastFace.clearance (differentialNumerator differential)
+  /-- The retained endpoint contact bank for the original differential and sheet. -/ bank :
+    TraceContactBank leftEntry rightEntry leftDomain rightDomain
+      (fun vertex => geometry.points vertex) differential sheet
+  /-- The contact bank is exactly the original endpoint preparation's bank. -/ bank_eq :
+    bank = preparation.contacts differential sheet
+
+set_option genInjectivity false in
 /-- A computed contact request comparing the two original endpoint polygons.
 
 The original differential bounds and contact banks determine a common magnitude from the retained domain steps, with the
@@ -153,28 +166,14 @@ structure AreaRequest
       rightEntry) geometry)
     (firstDifferential secondDifferential : Differential genus) (firstSheet secondSheet : Fin 2)
     (target : Coordinate) (floor : Nat) where
-  /-- The original last-face primitive overlap bounds for the first differential. -/ firstBounds :
-    PrimitiveOverlapBounds lastFace.clearance (PreparedPrimitiveSamples.differentialNumerator
-    firstDifferential)
-  /-- The original last-face primitive overlap bounds for the second differential. -/ secondBounds :
-    PrimitiveOverlapBounds lastFace.clearance (PreparedPrimitiveSamples.differentialNumerator
-    secondDifferential)
-  /-- The retained endpoint contact bank for the first original differential and sheet. -/ firstBank :
-    TraceContactBank leftEntry rightEntry leftDomain rightDomain
-    (fun vertex => geometry.points vertex) firstDifferential firstSheet
-  /-- The retained endpoint contact bank for the second original differential and sheet. -/ secondBank :
-    TraceContactBank leftEntry rightEntry leftDomain rightDomain
-    (fun vertex => geometry.points vertex) secondDifferential secondSheet
-  /-- The first contact bank is exactly the original endpoint preparation's bank. -/ firstBank_eq : firstBank =
-    preparation.contacts firstDifferential firstSheet
-  /-- The second contact bank is exactly the original endpoint preparation's bank. -/ secondBank_eq : secondBank =
-    preparation.contacts secondDifferential secondSheet
+  /-- Retained bounds, contact bank and bank equality for the first original differential and sheet. -/ firstSide :
+    AreaRequestSide preparation firstDifferential firstSheet
+  /-- Retained bounds, contact bank and bank equality for the second original differential and sheet. -/ secondSide :
+    AreaRequestSide preparation secondDifferential secondSheet
   /-- The paid paired contact request using the maximum of the two computed original endpoint magnitudes. -/ request :
-    TraceRequest.PairedTraceRequest firstBank secondBank
-    (max (RectangularEndpointMagnitude.endpointMagnitude rightDomain.steps rightDomain.steps
-      (RectangularSeamBounds.boundarySlope firstBounds))
-      (RectangularEndpointMagnitude.endpointMagnitude rightDomain.steps rightDomain.steps
-        (RectangularSeamBounds.boundarySlope secondBounds))) target floor
+    PairedTraceRequest firstSide.bank secondSide.bank
+      (max (endpointMagnitude rightDomain.steps rightDomain.steps (boundarySlope firstSide.bounds))
+        (endpointMagnitude rightDomain.steps rightDomain.steps (boundarySlope secondSide.bounds))) target floor
 
 constructive_injectivity AreaRequest
 
@@ -185,6 +184,44 @@ variable {preparation : EndpointPolygonPreparation
   {firstDifferential secondDifferential : Differential genus} {firstSheet
     secondSheet : Fin 2}
   {target : Coordinate} {floor : Nat}
+
+/-- The original last-face primitive overlap bounds for the first differential. -/
+abbrev firstBounds
+    (assembled : AreaRequest preparation firstDifferential secondDifferential firstSheet secondSheet target floor) :
+    PrimitiveOverlapBounds lastFace.clearance (differentialNumerator firstDifferential) :=
+  assembled.firstSide.bounds
+
+/-- The original last-face primitive overlap bounds for the second differential. -/
+abbrev secondBounds
+    (assembled : AreaRequest preparation firstDifferential secondDifferential firstSheet secondSheet target floor) :
+    PrimitiveOverlapBounds lastFace.clearance (differentialNumerator secondDifferential) :=
+  assembled.secondSide.bounds
+
+/-- The retained endpoint contact bank for the first original differential and sheet. -/
+abbrev firstBank
+    (assembled : AreaRequest preparation firstDifferential secondDifferential firstSheet secondSheet target floor) :
+    TraceContactBank leftEntry rightEntry leftDomain rightDomain
+      (fun vertex => geometry.points vertex) firstDifferential firstSheet :=
+  assembled.firstSide.bank
+
+/-- The retained endpoint contact bank for the second original differential and sheet. -/
+abbrev secondBank
+    (assembled : AreaRequest preparation firstDifferential secondDifferential firstSheet secondSheet target floor) :
+    TraceContactBank leftEntry rightEntry leftDomain rightDomain
+      (fun vertex => geometry.points vertex) secondDifferential secondSheet :=
+  assembled.secondSide.bank
+
+/-- The first contact bank is exactly the original endpoint preparation's bank. -/
+theorem firstBank_eq
+    (assembled : AreaRequest preparation firstDifferential secondDifferential firstSheet secondSheet target floor) :
+    assembled.firstBank = preparation.contacts firstDifferential firstSheet :=
+  assembled.firstSide.bank_eq
+
+/-- The second contact bank is exactly the original endpoint preparation's bank. -/
+theorem secondBank_eq
+    (assembled : AreaRequest preparation firstDifferential secondDifferential firstSheet secondSheet target floor) :
+    assembled.secondBank = preparation.contacts secondDifferential secondSheet :=
+  assembled.secondSide.bank_eq
 
 /-- Compute both original primitive bounds and endpoint contact banks, then prepare their common positive area request.
 -/
@@ -211,7 +248,7 @@ variable {preparation : EndpointPolygonPreparation
         (RectangularSeamBounds.boundarySlope secondBounds))) target
     ((RectangularEndpointMagnitude.endpointMagnitude_nonnegative _ _ nonnegative).trans
       (Fraction.Order.Basic.le_max_left _ _)) positive floor
-  exact ⟨firstBounds, secondBounds, firstBank, secondBank, rfl, rfl, request⟩
+  exact ⟨⟨firstBounds, firstBank, rfl⟩, ⟨secondBounds, secondBank, rfl⟩, request⟩
 
 /-- The actual retained paired contact request's stage. -/
 @[expose] def index (assembled :

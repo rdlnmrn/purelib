@@ -137,81 +137,324 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
     Coordinate} {floor : Nat}
 
 set_option genInjectivity false in
+/-- Cached coordinate, scalar-energy and basis-energy bounds, scales and floor indices for `AreaRequest`. -/
+structure AreaScaleData (comparison : ArcSamples.Data regular cell) where
+  /-- The cached uniform reference-coordinate polynomial bounds. -/
+  coordinateBounds : CoordinateBounds comparison
+  /-- The retained positive target for every actual root-coordinate step. -/
+  coordinateTarget : Coordinate
+  /-- The cached spatial floor paying the reference-coordinate variation. -/
+  coordinateFloor : Nat
+  /-- The cached uniform padded inverse bounds for the original regular disk. -/
+  energyBounds : UniformBounds regular.padded
+  /-- The cached scalar primitive-energy variation scale. -/
+  energyScale : Coordinate
+  /-- The cached simultaneous differential-basis bounds on the same padded inverse data. -/
+  basisBounds : BasisBounds energyBounds
+  /-- The cached simultaneous basis-energy variation scale. -/
+  basisScale : Coordinate
+  /-- The cached spatial floor paying both scalar and basis energy targets. -/
+  energyFloor : Nat
+
+set_option genInjectivity false in
+/-- Cached spatial, angular, cost, tolerance, coordinate-step and mesh data for `AreaRequest`. -/
+structure AreaMeshData (comparison : ArcSamples.Data regular cell)
+    (owners : ParentOwners.OwnedEndpoints regular cell) (target : Coordinate) (floor : Nat)
+    (scales : AreaScaleData comparison) where
+  /-- The cached coarse arc request at the retained energy floor and quarter-area target. -/
+  spatial : SpatialRequest comparison (target / 4) scales.energyFloor
+  /-- The cached angular margin request on the actual original cell interval. -/
+  angular : AngularRequest comparison spatial.depth edge.left.parameter edge.right.parameter
+  /-- The cached finite chart-polygon area cost. -/
+  cost : Coordinate
+  /-- The cached common root-reading tolerance. -/
+  tolerance : Coordinate
+  /-- The cached upper bound for every actual chart-coordinate step. -/
+  coordinateStep : Coordinate
+  /-- The cached dyadic chart mesh retaining the actual original endpoint owners. -/
+  mesh : Mesh regular owners.model spatial.depth tolerance floor
+
+set_option genInjectivity false in
+/-- Coordinate-target, coordinate-floor and energy-scale definition laws for `AreaRequest`. -/
+structure AreaScaleLaws (comparison : ArcSamples.Data regular cell) (target : Coordinate) (floor : Nat)
+    (scales : AreaScaleData comparison) : Prop where
+  /-- The retained coordinate-step target is positive. -/
+  coordinatePositive : 0 < scales.coordinateTarget
+  /-- The retained coordinate-step target is at most one. -/
+  coordinateSmall : scales.coordinateTarget ≤ 1
+  /-- The retained coordinate target fits one sixty-fourth of the original boundary clearance. -/
+  coordinateClearance : scales.coordinateTarget ≤ collar.coordinateBound / 64
+  /-- The coordinate floor is the exact finite quarter-radius search result. -/
+  coordinateFloor_eq :
+    scales.coordinateFloor =
+      Search.firstQuarterBelow (2 * scales.coordinateBounds.slope) floor (scales.coordinateTarget / 4)
+  /-- The scalar energy scale is exactly the retained coefficient and coordinate-slope expression. -/
+  energyScale_eq :
+    scales.energyScale =
+      64 * (scales.energyBounds.coefficientUpper differential) ^ 2 * (scales.coordinateBounds.slope + 4) ^ 2
+  /-- The basis energy scale is exactly the retained basis coefficient and coordinate-slope expression. -/
+  basisScale_eq :
+    scales.basisScale = 64 * scales.basisBounds.coefficient ^ 2 * (scales.coordinateBounds.slope + 4) ^ 2
+  /-- The energy floor is exactly the maximum of both retained quarter-radius searches. -/
+  energyFloor_eq :
+    scales.energyFloor =
+      max (Search.firstQuarterBelow scales.energyScale scales.coordinateFloor target)
+        (Search.firstQuarterBelow scales.basisScale scales.coordinateFloor target)
+
+set_option genInjectivity false in
+/-- Energy-payment, count, cost and tolerance-allocation laws for `AreaRequest`. -/
+structure AreaToleranceLaws (comparison : ArcSamples.Data regular cell)
+    (owners : ParentOwners.OwnedEndpoints regular cell) (target : Coordinate) (floor : Nat)
+    (scales : AreaScaleData comparison)
+    (meshData : AreaMeshData comparison owners target floor scales)
+    (segmentCount : Nat) : Prop where
+  /-- The retained spatial depth pays the scalar primitive-energy target. -/
+  energy_paid : quarterRadius scales.energyScale meshData.spatial.depth < target
+  /-- The retained spatial depth pays the simultaneous basis-energy target. -/
+  basis_paid : quarterRadius scales.basisScale meshData.spatial.depth < target
+  /-- The retained segment count is exactly two to the spatial depth. -/
+  count_eq : segmentCount = 2 ^ meshData.spatial.depth
+  /-- The area cost uses the actual fourth power of the retained segment count and source slope. -/
+  cost_eq : meshData.cost = 512 * (segmentCount : Coordinate) ^ 4 * (meshData.spatial.bounds.slope + 16)
+  /-- The tolerance is exactly the minimum paying area, coordinate, angular, padded-disk and mesh-width constraints. -/
+  tolerance_eq :
+    meshData.tolerance =
+      min 1 (min ((target / 4) / (meshData.cost + 1)) (min ((scales.coordinateTarget / 4) / 8)
+        (min (meshData.angular.margin ^ 2 / 16)
+          (min regular.padded.squareTolerance (quarterRadius 1 meshData.spatial.depth)))))
+  /-- The retained common reading tolerance is positive. -/
+  positive : 0 < meshData.tolerance
+  /-- The retained reading tolerance is at most one. -/
+  small : meshData.tolerance ≤ 1
+  /-- The finite chart area cost times tolerance is strictly below the quarter-area target. -/
+  paid : meshData.cost * meshData.tolerance < target / 4
+
+set_option genInjectivity false in
+/-- Orientation, padded-disk, mesh-width, coordinate-step and endpoint-owner laws for `AreaRequest`. -/
+structure AreaGeometryLaws (comparison : ArcSamples.Data regular cell)
+    (owners : ParentOwners.OwnedEndpoints regular cell) (target : Coordinate) (floor : Nat)
+    (scales : AreaScaleData comparison)
+    (meshData : AreaMeshData comparison owners target floor scales) : Prop where
+  /-- The reading tolerance pays the retained squared angular margin. -/
+  orientation_paid : 16 * meshData.tolerance ≤ meshData.angular.margin ^ 2
+  /-- The reading tolerance fits the original padded-disk square tolerance. -/
+  padded_paid : meshData.tolerance ≤ regular.padded.squareTolerance
+  /-- The reading tolerance fits the retained dyadic mesh-width factor. -/
+  mesh_paid : meshData.tolerance ≤ quarterRadius 1 meshData.spatial.depth
+  /-- The step bound combines the retained reference variation with both endpoint reading errors. -/
+  coordinateStep_eq :
+    meshData.coordinateStep =
+      2 * (quarterRadius scales.coordinateBounds.slope meshData.spatial.depth + 4 * meshData.tolerance)
+  /-- The cached coordinate-step bound is below its retained target. -/
+  coordinateStep_paid : meshData.coordinateStep < scales.coordinateTarget
+  /-- The retained first chart endpoint has exactly the original first owner. -/
+  first_owner : meshData.mesh.first.point = owners.first
+  /-- The retained last chart endpoint has exactly the original last owner. -/
+  last_owner : meshData.mesh.last.point = owners.last
+
+set_option genInjectivity false in
 /-- A finite request for the full retained arc-area and cap-chart polygon comparison.
 
 The cached spatial depth and vertex tolerance pay primitive area, coordinate clearance, angular orientation and both
 scalar and basis energy errors before any shared sample is selected. -/
 structure AreaRequest (comparison : ArcSamples.Data regular cell)
     (owners : ParentOwners.OwnedEndpoints regular cell) (target : Coordinate) (floor : Nat) where
-  /-- The cached uniform reference-coordinate polynomial bounds. -/ coordinateBounds :
-    CoordinateBounds comparison
-  /-- The retained positive target for every actual root-coordinate step. -/ coordinateTarget :
-    Coordinate
-  /-- The retained coordinate-step target is positive. -/ coordinatePositive : 0 < coordinateTarget
-  /-- The retained coordinate-step target is at most one. -/ coordinateSmall : coordinateTarget ≤ 1
-  /-- The retained coordinate target fits one sixty-fourth of the original boundary clearance. -/ coordinateClearance :
-    coordinateTarget ≤ collar.coordinateBound / 64
-  /-- The cached spatial floor paying the reference-coordinate variation. -/ coordinateFloor : Nat
-  /-- The coordinate floor is the exact finite quarter-radius search result. -/ coordinateFloor_eq : coordinateFloor =
-    Search.firstQuarterBelow (2 * coordinateBounds.slope) floor (coordinateTarget / 4)
-  /-- The cached uniform padded inverse bounds for the original regular disk. -/ energyBounds :
-    UniformBounds regular.padded
-  /-- The cached scalar primitive-energy variation scale. -/ energyScale : Coordinate
-  /-- The scalar energy scale is exactly the retained coefficient and coordinate-slope expression. -/ energyScale_eq :
-    energyScale = 64 * (energyBounds.coefficientUpper differential) ^ 2 * (coordinateBounds.slope + 4) ^ 2
-  /-- The cached simultaneous differential-basis bounds on the same padded inverse data. -/ basisBounds :
-    BasisBounds energyBounds
-  /-- The cached simultaneous basis-energy variation scale. -/ basisScale : Coordinate
-  /-- The basis energy scale is exactly the retained basis coefficient and coordinate-slope expression. -/ basisScale_eq
-    : basisScale = 64 * basisBounds.coefficient^2 * (coordinateBounds.slope + 4)^2
-  /-- The cached spatial floor paying both scalar and basis energy targets. -/ energyFloor : Nat
-  /-- The energy floor is exactly the maximum of both retained quarter-radius searches. -/ energyFloor_eq : energyFloor
-    = max (Search.firstQuarterBelow energyScale coordinateFloor target)
-    (Search.firstQuarterBelow basisScale coordinateFloor target)
-  /-- The cached coarse arc request at the retained energy floor and quarter-area target. -/ spatial :
-    SpatialRequest comparison (target / 4) energyFloor
-  /-- The retained spatial depth pays the scalar primitive-energy target. -/ energy_paid : quarterRadius
-    energyScale spatial.depth < target
-  /-- The retained spatial depth pays the simultaneous basis-energy target. -/ basis_paid :
-    quarterRadius basisScale spatial.depth < target
-  /-- The cached number of actual dyadic chart segments. -/ count : Nat
-  /-- The retained segment count is exactly two to the spatial depth. -/ count_eq : count = 2 ^ spatial.depth
-  /-- The cached angular margin request on the actual original cell interval. -/ angular : AngularRequest
-    comparison spatial.depth edge.left.parameter edge.right.parameter
-  /-- The cached finite chart-polygon area cost. -/ cost : Coordinate
-  /-- The area cost uses the actual fourth power of the retained segment count and source slope. -/ cost_eq : cost = 512
-    * (count : Coordinate) ^ 4 * (spatial.bounds.slope + 16)
-  /-- The cached common root-reading tolerance. -/ tolerance : Coordinate
-  /-- The tolerance is exactly the minimum paying area, coordinate, angular, padded-disk and mesh-width constraints. -/
-    tolerance_eq : tolerance = min 1 (min ((target / 4) / (cost + 1)) (min ((coordinateTarget / 4) / 8) (min
-    (angular.margin ^ 2 / 16)
-    (min regular.padded.squareTolerance (quarterRadius 1 spatial.depth)))))
-  /-- The retained common reading tolerance is positive. -/ positive : 0 < tolerance
-  /-- The retained reading tolerance is at most one. -/ small : tolerance ≤ 1
-  /-- The finite chart area cost times tolerance is strictly below the quarter-area target. -/ paid : cost * tolerance <
-    target / 4
-  /-- The reading tolerance pays the retained squared angular margin. -/ orientation_paid : 16 * tolerance ≤
-    angular.margin ^ 2
-  /-- The reading tolerance fits the original padded-disk square tolerance. -/ padded_paid : tolerance ≤
-    regular.padded.squareTolerance
-  /-- The reading tolerance fits the retained dyadic mesh-width factor. -/ mesh_paid : tolerance ≤
-    quarterRadius 1 spatial.depth
-  /-- The cached upper bound for every actual chart-coordinate step. -/ coordinateStep :
-    Coordinate
-  /-- The step bound combines the retained reference variation with both endpoint reading errors. -/ coordinateStep_eq :
-    coordinateStep = 2 * (quarterRadius coordinateBounds.slope spatial.depth + 4 * tolerance)
-  /-- The cached coordinate-step bound is below its retained target. -/ coordinateStep_paid : coordinateStep <
-    coordinateTarget
-  /-- The cached dyadic chart mesh retaining the actual original endpoint owners. -/ mesh : Mesh regular
-    owners.model spatial.depth tolerance floor
-  /-- The retained first chart endpoint has exactly the original first owner. -/ first_owner : mesh.first.point =
-    owners.first
-  /-- The retained last chart endpoint has exactly the original last owner. -/ last_owner : mesh.last.point =
-    owners.last
+  /-- The cached coordinate, scalar-energy and basis-energy bounds, scales and floor indices. -/
+  scales : AreaScaleData comparison
+  /-- The cached spatial, angular, cost, tolerance, coordinate-step and mesh data. -/
+  meshData : AreaMeshData comparison owners target floor scales
+  /-- The cached number of actual dyadic chart segments. -/
+  count : Nat
+  /-- The coordinate-target, coordinate-floor and energy-scale definition laws. -/
+  scaleLaws : AreaScaleLaws comparison target floor scales
+  /-- The energy-payment, count, cost and tolerance-allocation laws. -/
+  toleranceLaws : AreaToleranceLaws comparison owners target floor scales meshData count
+  /-- The orientation, padded-disk, mesh-width, coordinate-step and endpoint-owner laws. -/
+  geometryLaws : AreaGeometryLaws comparison owners target floor scales meshData
 
 constructive_injectivity AreaRequest
 
 namespace AreaRequest
+
+/-- The cached uniform reference-coordinate polynomial bounds. -/
+abbrev coordinateBounds (request : AreaRequest comparison owners target floor) :
+    CoordinateBounds comparison :=
+  request.scales.coordinateBounds
+
+/-- The retained positive target for every actual root-coordinate step. -/
+abbrev coordinateTarget (request : AreaRequest comparison owners target floor) : Coordinate :=
+  request.scales.coordinateTarget
+
+/-- The cached spatial floor paying the reference-coordinate variation. -/
+abbrev coordinateFloor (request : AreaRequest comparison owners target floor) : Nat :=
+  request.scales.coordinateFloor
+
+/-- The cached uniform padded inverse bounds for the original regular disk. -/
+abbrev energyBounds (request : AreaRequest comparison owners target floor) :
+    UniformBounds regular.padded :=
+  request.scales.energyBounds
+
+/-- The cached scalar primitive-energy variation scale. -/
+abbrev energyScale (request : AreaRequest comparison owners target floor) : Coordinate :=
+  request.scales.energyScale
+
+/-- The cached simultaneous differential-basis bounds on the same padded inverse data. -/
+abbrev basisBounds (request : AreaRequest comparison owners target floor) :
+    BasisBounds request.energyBounds :=
+  request.scales.basisBounds
+
+/-- The cached simultaneous basis-energy variation scale. -/
+abbrev basisScale (request : AreaRequest comparison owners target floor) : Coordinate :=
+  request.scales.basisScale
+
+/-- The cached spatial floor paying both scalar and basis energy targets. -/
+abbrev energyFloor (request : AreaRequest comparison owners target floor) : Nat :=
+  request.scales.energyFloor
+
+/-- The cached coarse arc request at the retained energy floor and quarter-area target. -/
+abbrev spatial (request : AreaRequest comparison owners target floor) :
+    SpatialRequest comparison (target / 4) request.energyFloor :=
+  request.meshData.spatial
+
+/-- The cached angular margin request on the actual original cell interval. -/
+abbrev angular (request : AreaRequest comparison owners target floor) :
+    AngularRequest comparison request.spatial.depth edge.left.parameter edge.right.parameter :=
+  request.meshData.angular
+
+/-- The cached finite chart-polygon area cost. -/
+abbrev cost (request : AreaRequest comparison owners target floor) : Coordinate :=
+  request.meshData.cost
+
+/-- The cached common root-reading tolerance. -/
+abbrev tolerance (request : AreaRequest comparison owners target floor) : Coordinate :=
+  request.meshData.tolerance
+
+/-- The cached upper bound for every actual chart-coordinate step. -/
+abbrev coordinateStep (request : AreaRequest comparison owners target floor) : Coordinate :=
+  request.meshData.coordinateStep
+
+/-- The cached dyadic chart mesh retaining the actual original endpoint owners. -/
+abbrev mesh (request : AreaRequest comparison owners target floor) :
+    Mesh regular owners.model request.spatial.depth request.tolerance floor :=
+  request.meshData.mesh
+
+/-- The retained coordinate-step target is positive. -/
+theorem coordinatePositive (request : AreaRequest comparison owners target floor) :
+    0 < request.coordinateTarget :=
+  request.scaleLaws.coordinatePositive
+
+/-- The retained coordinate-step target is at most one. -/
+theorem coordinateSmall (request : AreaRequest comparison owners target floor) :
+    request.coordinateTarget ≤ 1 :=
+  request.scaleLaws.coordinateSmall
+
+/-- The retained coordinate target fits one sixty-fourth of the original boundary clearance. -/
+theorem coordinateClearance (request : AreaRequest comparison owners target floor) :
+    request.coordinateTarget ≤ collar.coordinateBound / 64 :=
+  request.scaleLaws.coordinateClearance
+
+/-- The coordinate floor is the exact finite quarter-radius search result. -/
+theorem coordinateFloor_eq (request : AreaRequest comparison owners target floor) :
+    request.coordinateFloor =
+      Search.firstQuarterBelow (2 * request.coordinateBounds.slope) floor (request.coordinateTarget / 4) :=
+  request.scaleLaws.coordinateFloor_eq
+
+/-- The scalar energy scale is exactly the retained coefficient and coordinate-slope expression. -/
+theorem energyScale_eq (request : AreaRequest comparison owners target floor) :
+    request.energyScale =
+      64 * (request.energyBounds.coefficientUpper differential) ^ 2 * (request.coordinateBounds.slope + 4) ^ 2 :=
+  request.scaleLaws.energyScale_eq
+
+/-- The basis energy scale is exactly the retained basis coefficient and coordinate-slope expression. -/
+theorem basisScale_eq (request : AreaRequest comparison owners target floor) :
+    request.basisScale = 64 * request.basisBounds.coefficient ^ 2 * (request.coordinateBounds.slope + 4) ^ 2 :=
+  request.scaleLaws.basisScale_eq
+
+/-- The energy floor is exactly the maximum of both retained quarter-radius searches. -/
+theorem energyFloor_eq (request : AreaRequest comparison owners target floor) :
+    request.energyFloor =
+      max (Search.firstQuarterBelow request.energyScale request.coordinateFloor target)
+        (Search.firstQuarterBelow request.basisScale request.coordinateFloor target) :=
+  request.scaleLaws.energyFloor_eq
+
+/-- The retained spatial depth pays the scalar primitive-energy target. -/
+theorem energy_paid (request : AreaRequest comparison owners target floor) :
+    quarterRadius request.energyScale request.spatial.depth < target :=
+  request.toleranceLaws.energy_paid
+
+/-- The retained spatial depth pays the simultaneous basis-energy target. -/
+theorem basis_paid (request : AreaRequest comparison owners target floor) :
+    quarterRadius request.basisScale request.spatial.depth < target :=
+  request.toleranceLaws.basis_paid
+
+/-- The retained segment count is exactly two to the spatial depth. -/
+theorem count_eq (request : AreaRequest comparison owners target floor) :
+    request.count = 2 ^ request.spatial.depth :=
+  request.toleranceLaws.count_eq
+
+/-- The area cost uses the actual fourth power of the retained segment count and source slope. -/
+theorem cost_eq (request : AreaRequest comparison owners target floor) :
+    request.cost = 512 * (request.count : Coordinate) ^ 4 * (request.spatial.bounds.slope + 16) :=
+  request.toleranceLaws.cost_eq
+
+/-- The tolerance is exactly the minimum paying area, coordinate, angular, padded-disk and mesh-width constraints. -/
+theorem tolerance_eq (request : AreaRequest comparison owners target floor) :
+    request.tolerance =
+      min 1 (min ((target / 4) / (request.cost + 1)) (min ((request.coordinateTarget / 4) / 8)
+        (min (request.angular.margin ^ 2 / 16)
+          (min regular.padded.squareTolerance (quarterRadius 1 request.spatial.depth))))) :=
+  request.toleranceLaws.tolerance_eq
+
+/-- The retained common reading tolerance is positive. -/
+theorem positive (request : AreaRequest comparison owners target floor) :
+    0 < request.tolerance :=
+  request.toleranceLaws.positive
+
+/-- The retained reading tolerance is at most one. -/
+theorem small (request : AreaRequest comparison owners target floor) :
+    request.tolerance ≤ 1 :=
+  request.toleranceLaws.small
+
+/-- The finite chart area cost times tolerance is strictly below the quarter-area target. -/
+theorem paid (request : AreaRequest comparison owners target floor) :
+    request.cost * request.tolerance < target / 4 :=
+  request.toleranceLaws.paid
+
+/-- The reading tolerance pays the retained squared angular margin. -/
+theorem orientation_paid (request : AreaRequest comparison owners target floor) :
+    16 * request.tolerance ≤ request.angular.margin ^ 2 :=
+  request.geometryLaws.orientation_paid
+
+/-- The reading tolerance fits the original padded-disk square tolerance. -/
+theorem padded_paid (request : AreaRequest comparison owners target floor) :
+    request.tolerance ≤ regular.padded.squareTolerance :=
+  request.geometryLaws.padded_paid
+
+/-- The reading tolerance fits the retained dyadic mesh-width factor. -/
+theorem mesh_paid (request : AreaRequest comparison owners target floor) :
+    request.tolerance ≤ quarterRadius 1 request.spatial.depth :=
+  request.geometryLaws.mesh_paid
+
+/-- The step bound combines the retained reference variation with both endpoint reading errors. -/
+theorem coordinateStep_eq (request : AreaRequest comparison owners target floor) :
+    request.coordinateStep =
+      2 * (quarterRadius request.coordinateBounds.slope request.spatial.depth + 4 * request.tolerance) :=
+  request.geometryLaws.coordinateStep_eq
+
+/-- The cached coordinate-step bound is below its retained target. -/
+theorem coordinateStep_paid (request : AreaRequest comparison owners target floor) :
+    request.coordinateStep < request.coordinateTarget :=
+  request.geometryLaws.coordinateStep_paid
+
+/-- The retained first chart endpoint has exactly the original first owner. -/
+theorem first_owner (request : AreaRequest comparison owners target floor) :
+    request.mesh.first.point = owners.first :=
+  request.geometryLaws.first_owner
+
+/-- The retained last chart endpoint has exactly the original last owner. -/
+theorem last_owner (request : AreaRequest comparison owners target floor) :
+    request.mesh.last.point = owners.last :=
+  request.geometryLaws.last_owner
 
 /-- Both the primitive-area target and the intrinsic coordinate-step target are paid before selecting a source
 polynomial or reading any root. -/
@@ -325,13 +568,14 @@ polynomial or reading any root. -/
     exact ((Arithmetic.add_lt_add_right_direct spatialPaid _).trans_le
       (add_le_add le_rfl readingPaid)).trans doubledQuarter
   let mesh := Mesh.build owners spatial.depth tolerance tolerancePositive floor
-  exact ⟨coordinateBounds, coordinateTarget, coordinatePositive, coordinateSmall, coordinateClearance, coordinateFloor,
-    rfl, energyBounds, energyScale, rfl, basisBounds, basisScale, rfl, energyFloor, rfl, spatial, energyPaid, basisPaid,
-    count, rfl, angular, cost, rfl,
-    tolerance, rfl, tolerancePositive, Basic.min_le_left _ _, areaPaid, orientationPaid, paddedLe,
-      meshLe,
-    2 * (quarterRadius coordinateBounds.slope spatial.depth + 4 * tolerance), rfl, stepPaid, mesh, rfl,
-      rfl⟩
+  exact ⟨⟨coordinateBounds, coordinateTarget, coordinateFloor, energyBounds, energyScale,
+      basisBounds, basisScale, energyFloor⟩,
+    ⟨spatial, angular, cost, tolerance,
+      2 * (quarterRadius coordinateBounds.slope spatial.depth + 4 * tolerance), mesh⟩,
+    count,
+    ⟨coordinatePositive, coordinateSmall, coordinateClearance, rfl, rfl, rfl, rfl⟩,
+    ⟨energyPaid, basisPaid, rfl, rfl, rfl, tolerancePositive, Basic.min_le_left _ _, areaPaid⟩,
+    ⟨orientationPaid, paddedLe, meshLe, rfl, stepPaid, rfl, rfl⟩⟩
 
 /-- Default chart acquisition also controls its intrinsic coordinate steps at a scale derived from the actual
 outer-boundary clearance. -/

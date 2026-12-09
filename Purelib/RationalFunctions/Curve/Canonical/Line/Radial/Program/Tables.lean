@@ -90,17 +90,28 @@ abbrev ProgramColumns :=
   {value : DependentVector fun index : Fin count => VectorData RefinementProgram (parts.get index).count //
     ∀ index, value.get index = programs (banks.get index)}
 
+set_option genInjectivity false in
 /-- Six retained columns keep the same original finite radial-bank family as their parent.
 
-Existing dependent-pair, subtype and vector containers retain both outer
-arrays and their per-row provenance. Programme columns remain explicit
-data beside their equations, preserving original observation indices.
-The programme column retains its original programmes; no observation,
-controller, scan or source comparison is added.
+The nominal structure retains all six outer column arrays and their per-row
+provenance. Programme columns remain explicit data beside their equations,
+preserving original observation indices. The programme column retains its
+original programmes; no observation, controller, scan or source comparison is
+added.
 -/
-abbrev Tables :=
-  (matrix : MatrixColumns banks) × RestrictionColumns banks × MinimumColumns banks × PhysicalColumns banks ×
-    ProjectionColumns banks matrix × ProgramColumns banks
+structure Tables where
+  /-- The retained outer radial-matrix column and its per-row provenance. -/
+  matrixColumn : MatrixColumns banks
+  /-- The retained outer affine-restriction column and its per-row provenance. -/
+  restrictionColumn : RestrictionColumns banks
+  /-- The retained outer denominator-floor column and its per-row provenance. -/
+  minimumColumn : MinimumColumns banks
+  /-- The retained outer physical-preparation column and its per-row provenance. -/
+  physicalColumn : PhysicalColumns banks
+  /-- The retained outer projected-preparation column indexed by the retained matrix column. -/
+  projectionColumn : ProjectionColumns banks matrixColumn
+  /-- The retained outer admitted-programme column and its per-row provenance. -/
+  programColumn : ProgramColumns banks
 
 namespace Tables
 
@@ -110,7 +121,7 @@ def ofCaches (matrix : MatrixColumns banks) (restricted : RestrictionColumns ban
     (projected : ProjectionColumns banks matrix) (programs : ProgramColumns banks) : Tables banks :=
   ⟨matrix, restricted, minimum, physical, projected, programs⟩
 
-/-- The complete adopter returns the actual supplied dependent column tuple. -/
+/-- The complete adopter returns the actual supplied nominal column structure. -/
 theorem ofCaches_original (matrix : MatrixColumns banks) (restricted : RestrictionColumns banks)
     (minimum : MinimumColumns banks) (physical : PhysicalColumns banks)
     (projected : ProjectionColumns banks matrix) (programs : ProgramColumns banks) :
@@ -119,52 +130,57 @@ theorem ofCaches_original (matrix : MatrixColumns banks) (restricted : Restricti
 
 /-- Read the actual retained outer matrix column. -/
 def matrices (table : Tables banks) :
-    DependentVector fun index : Fin count => VectorData (Matrix2 Rational) (parts.get index).count := table.1.val
+    DependentVector fun index : Fin count => VectorData (Matrix2 Rational) (parts.get index).count :=
+  table.matrixColumn.val
 
 /-- Read the actual retained outer affine-restriction column. -/
 def restrictions (table : Tables banks) :
-    DependentVector fun index : Fin count => VectorData (Matrix2 Rational) (parts.get index).count := table.2.1.val
+    DependentVector fun index : Fin count => VectorData (Matrix2 Rational) (parts.get index).count :=
+  table.restrictionColumn.val
 
 /-- Read the actual retained outer denominator-floor column. -/
 def minima (table : Tables banks) :
-    DependentVector fun index : Fin count => VectorData Rational (parts.get index).count := table.2.2.1.val
+    DependentVector fun index : Fin count => VectorData Rational (parts.get index).count :=
+  table.minimumColumn.val
 
 /-- Read the actual retained outer column of complete physical preparations. -/
 def physicals (table : Tables banks) :
     DependentVector fun index : Fin count => DependentVector fun cell : Fin (parts.get index).count =>
       Prepared (sources index) (cellAt (parts.get index) cell).lower (cellAt (parts.get index) cell).upper :=
-  table.2.2.2.1.val
+  table.physicalColumn.val
 
 /-- Read the actual projected column beside its same retained matrix column. -/
 def projections (table : Tables banks) :
     DependentVector fun index : Fin count => DependentVector fun cell : Fin (parts.get index).count =>
       Prepared (project (sources index) (((matrices banks table).get index) cell))
-        (cellAt (parts.get index) cell).lower (cellAt (parts.get index) cell).upper := table.2.2.2.2.1.val
+        (cellAt (parts.get index) cell).lower (cellAt (parts.get index) cell).upper :=
+  table.projectionColumn.val
 
 /-- Read the explicit original programme column without reducing a programme or table builder. -/
 def programs (table : Tables banks) :
     DependentVector fun index : Fin count => VectorData RefinementProgram (parts.get index).count :=
-  table.2.2.2.2.2.val
+  table.programColumn.val
 
 /-- Each complete matrix row is the same original radial-bank table. -/
 theorem matrices_original (table : Tables banks) (index : Fin count) :
-    (matrices banks table).get index = CellPrograms.matrices (banks.get index) := table.1.property index
+    (matrices banks table).get index = CellPrograms.matrices (banks.get index) := table.matrixColumn.property index
 
 /-- Each complete restriction row is the same original radial-bank table. -/
 theorem restrictions_original (table : Tables banks) (index : Fin count) :
-    (restrictions banks table).get index = CellPrograms.restrictions (banks.get index) := table.2.1.property index
+    (restrictions banks table).get index = CellPrograms.restrictions (banks.get index) :=
+  table.restrictionColumn.property index
 
 /-- Each complete floor row is the same original radial-bank table. -/
 theorem minima_original (table : Tables banks) (index : Fin count) :
-    (minima banks table).get index = CellPrograms.minima (banks.get index) := table.2.2.1.property index
+    (minima banks table).get index = CellPrograms.minima (banks.get index) := table.minimumColumn.property index
 
 /-- Each complete physical-preparation row is the same original radial-bank table. -/
 theorem physicals_original (table : Tables banks) (index : Fin count) :
-    (physicals banks table).get index = CellPrograms.physicals (banks.get index) := table.2.2.2.1.property index
+    (physicals banks table).get index = CellPrograms.physicals (banks.get index) := table.physicalColumn.property index
 
 /-- Each complete programme row is the same original admitted programme table. -/
 theorem programs_original (table : Tables banks) (index : Fin count) :
-    (programs banks table).get index = CellPrograms.programs (banks.get index) := table.2.2.2.2.2.property index
+    (programs banks table).get index = CellPrograms.programs (banks.get index) := table.programColumn.property index
 
 /-- Each retained matrix entry is the original cached radial-cell matrix. -/
 theorem matrix_original (table : Tables banks) (index : Fin count) (cell : Fin (parts.get index).count) :
@@ -175,7 +191,7 @@ theorem matrix_original (table : Tables banks) (index : Fin count) (cell : Fin (
 /-- Each complete projected row retains its original getter and the same supplied matrix entries. -/
 theorem projections_original (table : Tables banks) (index : Fin count) :
     (projections banks table).get index = CellPrograms.projections (banks.get index)
-      ((matrices banks table).get index) (matrix_original banks table index) := table.2.2.2.2.1.property index
+      ((matrices banks table).get index) (matrix_original banks table index) := table.projectionColumn.property index
 
 /-- The adopter retains all six actual outer column objects, including projected and programme owners. -/
 theorem ofCaches_retained (matrix : MatrixColumns banks) (restricted : RestrictionColumns banks)

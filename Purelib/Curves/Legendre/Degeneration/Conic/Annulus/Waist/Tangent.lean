@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist
+public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Coordinates
 public import Purelib.Geometry.Gaussian.UnitCircle.Stereographic.Tangent
 import Purelib.Data.Gaussian.Components.Projection
 import Purelib.Data.Gaussian.Norm.Basic

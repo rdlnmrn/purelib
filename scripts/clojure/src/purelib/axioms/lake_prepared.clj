@@ -3,11 +3,13 @@
   (:require [clojure.string :as str] [purelib.artifacts.bytes :as b]
             [purelib.artifacts.imports :as imports] [purelib.artifacts.preparation :as preparation]
             [purelib.artifacts.names :as names]
-            [purelib.compiled-graph :as graph] [purelib.file-input :as file] [purelib.kernel.inputs :as inputs]
+            [purelib.compiled-graph :as graph] [purelib.file-input :as file]
+            [purelib.jvm :as jvm] [purelib.kernel.inputs :as inputs]
             [purelib.nanoda.planning :as planning] [purelib.source.build-scan :as build-scan]
             [purelib.source.catalog :as catalog] [purelib.source.census :as census]
             [purelib.verification.lock :as lock])
-  (:import [java.nio.file Files Path]))
+  (:import [java.nio.file Files Path]
+           [java.util.concurrent Callable ConcurrentHashMap ExecutionException ExecutorService Future]))
 
 (set! *warn-on-reflection* true)
 
@@ -124,19 +126,59 @@
 (def ^:private proof-parts ["olean" "server" "private"])
 (def ^:private part-roles (into (set proof-parts) ["ir-sig" "ir" "ilean" "c"]))
 
-(defn- pinned-module! [session search [module {:strs [parts source] :as row}] expected-source]
+(defn- observe-entry!
+  "Hash and verify one normalized file against its expected SHA-256 without mutating shared binding state."
+  [^Path path expected role]
+  (let [expected (sha! expected)
+        path (.normalize path)
+        key (str path)
+        before (inputs/signature path)
+        sha (when before (b/file-sha path))
+        after (inputs/signature path)]
+    (b/require! (= before after) (str "changed while binding: " key))
+    (b/require! sha (str "missing " role ": " path))
+    (b/require! (= expected sha) (str "Lake input hash changed: " path))
+    [{:path key :sha256 sha :bytes (nth (second after) 2) :roles [role]} before]))
+
+(defn- observe-absent-entry!
+  "Verify one optional file does not exist without mutating shared binding state."
+  [^Path path role]
+  (let [path (.normalize path)
+        key (str path)
+        before (inputs/signature path)
+        after (inputs/signature path)]
+    (b/require! (= before after) (str "changed while binding: " key))
+    (b/require! (nil? before) (str "Lake prerequisite omitted an emitted part: " path))
+    [{:path key :sha256 nil :bytes nil :roles [role]} nil]))
+
+(defn- parallel-chunks! [f items]
+  (let [items (vec items)
+        n (count items)
+        threads (int (min 32 (max 1 (.availableProcessors (Runtime/getRuntime))) n))]
+    (if (or (<= threads 1) (< n 256))
+      (mapv f items)
+      (let [chunk-size (long (max 1 (quot (+ n threads -1) threads)))
+            chunks (mapv #(subvec items % (min n (+ % chunk-size))) (range 0 n chunk-size))]
+        (jvm/with-worker-pool! (count chunks) 30
+          (fn [^ExecutorService pool]
+            (let [futures (mapv #(.submit pool ^Callable (fn [] (mapv f %))) chunks)]
+              (into [] (mapcat (fn [^Future fut]
+                                 (try (.get fut)
+                                      (catch ExecutionException e (throw (or (.getCause e) e))))))
+                    futures))))))))
+
+(defn- pinned-module-entries [search pkg-cache [module {:strs [parts source] :as row}] expected-source]
   (b/require! (and (= #{"source" "parts"} (set (keys row)))
                    (= expected-source source) (= part-roles (set (keys parts)))
                    (get parts "olean")
                    (apply = (map #(boolean (get parts %)) ["server" "private" "ir-sig" "ir"]))
                    (or (nil? source) (every? #(get parts %) ["ilean" "c"])))
               (str "invalid Lake prerequisite for " module))
-  (let [olean (imports/find-olean search module)
+  (let [olean (imports/find-olean search pkg-cache module)
         ir (str (inputs/interpreter-path olean))
         expected {"olean" olean "server" (str olean ".server") "private" (str olean ".private")
                   "ir-sig" (str ir ".sig") "ir" ir}]
-    (into {}
-      (keep (fn [[role pin]]
+    (reduce (fn [acc [role pin]]
               (if pin
                 (let [{:strs [path sha256]} pin
                       path (absolute-path! path)]
@@ -144,14 +186,15 @@
                                    (or (not (expected role)) (= (expected role) (str path))))
                               (str "Lake artifact route differs for " module " " role))
                   (if (expected role)
-                    [(str path) (sha! sha256)]
-                    (do (match-hash! session path sha256 "lake-module-artifact") nil)))
-                (when-let [path (expected role)]
-                  (inputs/observe! (:binding session) path "lake-absent-module-artifact" false)
-                  (b/require! (not (Files/exists (b/path path) b/no-links))
-                              (str "Lake prerequisite omitted an emitted part for " module " " role))
-                  nil))))
-      parts)))
+                    (update acc :hashes assoc (str path) (sha! sha256))
+                    (update acc :entries conj (observe-entry! path sha256 "lake-module-artifact"))))
+                (if-let [path (expected role)]
+                  (do (b/require! (not (Files/exists (b/path path) b/no-links))
+                                  (str "Lake prerequisite omitted an emitted part for " module " " role))
+                      (update acc :entries conj (observe-absent-entry! (b/path path) "lake-absent-module-artifact")))
+                  acc)))
+            {:hashes {} :entries []}
+            parts)))
 
 (defn read!
   "Read an exact full configured handoff under the inherited lease. The returned checks are reusable through publication."
@@ -190,15 +233,23 @@
         (b/require! (integration-replay-selected? configuration modules)
                     "Lake handoff omitted the configured Integration replay target or root")
         (fraction-receipt! session fraction_receipt environment)
-        (doseq [[module path] sources]
-          (let [row (get manifest module)]
-            (b/require! (= path (get row "path")) (str "Lake source route differs for " module))
-            (match-hash! session (.resolve root ^String path) (get row "sha256") "lake-checked-source")))
+        (let [source-entries
+              (parallel-chunks!
+                (fn [[module path]]
+                  (let [row (get manifest module)]
+                    (b/require! (= path (get row "path")) (str "Lake source route differs for " module))
+                    (observe-entry! (.resolve root ^String path) (get row "sha256") "lake-checked-source")))
+                sources)]
+          (inputs/retain-many! (:binding session) source-entries))
         (let [executables (executable-pins! session configuration modules executable_pins)
               search-paths (mapv b/path search)
-              compiled-hashes (into {} (mapcat (fn [[module _ :as pin]]
-                                                  (pinned-module! session search-paths pin (get sources module)))
-                                                module_pins))
+              pkg-cache (ConcurrentHashMap.)
+              pin-results (parallel-chunks!
+                            (fn [[module _ :as pin]]
+                              (pinned-module-entries search-paths pkg-cache pin (get sources module)))
+                            module_pins)
+              _ (inputs/retain-many! (:binding session) (into [] (mapcat :entries) pin-results))
+              compiled-hashes (into {} (mapcat :hashes) pin-results)
               verify-current! (fn []
                                 (lease!)
                                 (catalog/verify-scopes! configured)

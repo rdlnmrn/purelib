@@ -1,13 +1,13 @@
 module
 
-public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.AngularFrameChordJoin
+import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.AngularFrameChordJoin
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.AngularFrameChordLiftPeriod
 -- Compare the literal original tagged list and indexed sums without constructing another observation bank.
 import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.AngularFrameChordCycle
 -- Read the exact retained numeric observations and the identical chronological chord export.
 import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.AngularFrameChordSchedule
 import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.AngularFrameChordLiftRows
-public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.AngularFrameChord
+import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Connection.AngularFrameChord
 public import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Map

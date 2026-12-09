@@ -1,6 +1,6 @@
 module
 import Purelib.Algebra.Field.ExplicitField
-public import Purelib.Data.Nat.Bounds.Linear
+import Purelib.Data.Nat.Bounds.Linear
 public import Purelib.Polynomial.Recurrence.Spread.Basic
 import Purelib.Polynomial.Recurrence.Spread.Values
 import Mathlib.Algebra.Ring.Defs

@@ -42,6 +42,7 @@ import Purelib.Topology.Surface.Sewing.SewingTree
 import Purelib.Topology.Surface.Word.NormalForm
 import Purelib.Topology.Surface.Word.PairedWord
 import Purelib.Tactic.Ring
+import Purelib.LinearAlgebra.Alternating.NormalForm.Evaluation
 
 open Purelib
 

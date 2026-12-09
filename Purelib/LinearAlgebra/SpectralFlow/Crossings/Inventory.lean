@@ -2,8 +2,8 @@ module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Crossings.Search
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Inventory
-public import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Compute
-public import Purelib.Polynomial.Dense.Gaussian.GCD
+import Purelib.Polynomial.Dense.Gaussian.Squarefree.Decomposition.Compute
+import Purelib.Polynomial.Dense.Gaussian.GCD
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -17,6 +17,7 @@ import Purelib.Polynomial.Dense.RootBound
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Data.List.Fold
 
 /-! Certified crossing-event inventories, join deduplication, completeness and local telescoping. -/
 
@@ -55,11 +56,11 @@ structure InteriorCrossing {n : Nat} (piece : RawPiece n) (hermitian : Coefficie
   /-- Certified principal-block transverse crossing model on `[lower, upper]`. -/
   model : TransverseModel piece hermitian lower upper ordered
   /-- Strict positivity of `δ` throughout `[lower, upper]`. -/
-  scalarPos : RealPolyPos model.invData.scalar lower upper ordered
+  scalarPos : RealPolyPos model.schur.invData.scalar lower upper ordered
   /-- Strict monotonicity of the real factor `q` throughout `[lower, upper]`. -/
   factorMonotone :
-    if model.factorRising then RealPolyPos (derivative model.factor) lower upper ordered
-    else RealPolyPos (-derivative model.factor) lower upper ordered
+    if model.crossing.factorRising then RealPolyPos (derivative model.crossing.factor) lower upper ordered
+    else RealPolyPos (-derivative model.crossing.factor) lower upper ordered
 
 constructive_injectivity InteriorCrossing
 
@@ -68,43 +69,43 @@ theorem InteriorCrossing.factor_zero_of_det_zero {n : Nat} {piece : RawPiece n}
     {hermitian : CoefficientHermitian piece} (event : InteriorCrossing piece hermitian)
     (t : Rational) (inside : event.lower ≤ t ∧ t ≤ event.upper)
     (detZero : Laplace.scalarDeterminant n (piece.eval t) = 0) :
-    event.model.factor.eval ⟨t, 0⟩ = 0 := by
+    event.model.crossing.factor.eval ⟨t, 0⟩ = 0 := by
   have dPos := event.scalarPos.pos_at t inside
-  have dNe : event.model.invData.scalar.eval ⟨t, 0⟩ ≠ 0 := by
+  have dNe : event.model.schur.invData.scalar.eval ⟨t, 0⟩ ≠ 0 := by
     intro eq0
-    have re0 : (event.model.invData.scalar.eval ⟨t, 0⟩).re = 0 := by rw [eq0]; rfl
+    have re0 : (event.model.schur.invData.scalar.eval ⟨t, 0⟩).re = 0 := by rw [eq0]; rfl
     rw [re0] at dPos
     exact (by decide : ¬ (0 : Rational) < 0) dPos
-  have fact := eval_determinant_factor event.model.bijection event.model.dim_eq piece.entries
-    event.model.invData event.model.invProducts event.model.exactDiv ⟨t, 0⟩ dNe
-  change (event.model.invData.scalar.eval ⟨t, 0⟩) ^ event.model.multiplicity *
+  have fact := eval_determinant_factor event.model.schur.bijection event.model.schur.dim_eq piece.entries
+    event.model.schur.invData event.model.schur.invProducts event.model.exactDiv ⟨t, 0⟩ dNe
+  change (event.model.schur.invData.scalar.eval ⟨t, 0⟩) ^ event.model.schur.multiplicity *
       Laplace.scalarDeterminant n (piece.eval t) = _ at fact
   rw [detZero, mul_zero] at fact
-  have rDetNe : Laplace.scalarDeterminant event.model.multiplicity
+  have rDetNe : Laplace.scalarDeterminant event.model.schur.multiplicity
       (Evaluation.evalMatrix ⟨t, 0⟩ event.model.reduced) ≠ 0 :=
     event.model.reducedClear.determinant_ne_zero_at t inside
-  have dDetNe : Laplace.scalarDeterminant event.model.complement
-      (Evaluation.evalMatrix ⟨t, 0⟩ (blockBB (polyPermute event.model.bijection piece.entries))) ≠ 0 :=
-    event.model.complementClear.determinant_ne_zero_at t inside
-  have prodNe : Laplace.scalarDeterminant event.model.multiplicity
+  have dDetNe : Laplace.scalarDeterminant event.model.schur.complement
+      (Evaluation.evalMatrix ⟨t, 0⟩ (blockBB (polyPermute event.model.schur.bijection piece.entries))) ≠ 0 :=
+    event.model.schur.complementClear.determinant_ne_zero_at t inside
+  have prodNe : Laplace.scalarDeterminant event.model.schur.multiplicity
       (Evaluation.evalMatrix ⟨t, 0⟩ event.model.reduced) *
-      Laplace.scalarDeterminant event.model.complement
-        (Evaluation.evalMatrix ⟨t, 0⟩ (blockBB (polyPermute event.model.bijection piece.entries))) ≠ 0 :=
+      Laplace.scalarDeterminant event.model.schur.complement
+        (Evaluation.evalMatrix ⟨t, 0⟩ (blockBB (polyPermute event.model.schur.bijection piece.entries))) ≠ 0 :=
     ExplicitField.mul_ne_zero rDetNe dDetNe
-  have qPowZero : (event.model.factor.eval ⟨t, 0⟩) ^ event.model.multiplicity = 0 := by
-    have prodZero : (event.model.factor.eval ⟨t, 0⟩) ^ event.model.multiplicity *
-        (Laplace.scalarDeterminant event.model.multiplicity
+  have qPowZero : (event.model.crossing.factor.eval ⟨t, 0⟩) ^ event.model.schur.multiplicity = 0 := by
+    have prodZero : (event.model.crossing.factor.eval ⟨t, 0⟩) ^ event.model.schur.multiplicity *
+        (Laplace.scalarDeterminant event.model.schur.multiplicity
           (Evaluation.evalMatrix ⟨t, 0⟩ event.model.reduced) *
-        Laplace.scalarDeterminant event.model.complement
-          (Evaluation.evalMatrix ⟨t, 0⟩ (blockBB (polyPermute event.model.bijection piece.entries)))) = 0 := by
+        Laplace.scalarDeterminant event.model.schur.complement
+          (Evaluation.evalMatrix ⟨t, 0⟩ (blockBB (polyPermute event.model.schur.bijection piece.entries)))) = 0 := by
       rw [← mul_assoc]
       exact fact.symm
-    by_cases hq : (event.model.factor.eval ⟨t, 0⟩) ^ event.model.multiplicity = 0
+    by_cases hq : (event.model.crossing.factor.eval ⟨t, 0⟩) ^ event.model.schur.multiplicity = 0
     · exact hq
     · exact (ExplicitField.mul_ne_zero hq prodNe prodZero).elim
-  by_cases hq0 : event.model.factor.eval ⟨t, 0⟩ = 0
+  by_cases hq0 : event.model.crossing.factor.eval ⟨t, 0⟩ = 0
   · exact hq0
-  · exact (ExplicitField.pow_ne_zero_of_ne_zero hq0 event.model.multiplicity qPowZero).elim
+  · exact (ExplicitField.pow_ne_zero_of_ne_zero hq0 event.model.schur.multiplicity qPowZero).elim
 
 set_option genInjectivity false in
 /-- Complete contiguous partition of `[lower, upper]` into gap-clear cells and certified transverse crossing cells. -/
@@ -211,7 +212,7 @@ theorem completeness {n : Nat} {piece : RawPiece n} {hermitian : CoefficientHerm
     (seg : PieceSegment piece hermitian lower upper ordered)
     (t : Rational) (inside : lower ≤ t ∧ t ≤ upper)
     (detZero : Laplace.scalarDeterminant n (piece.eval t) = 0) :
-    ∃ event ∈ seg.events, event.lower ≤ t ∧ t ≤ event.upper ∧ event.model.factor.eval ⟨t, 0⟩ = 0 := by
+    ∃ event ∈ seg.events, event.lower ≤ t ∧ t ≤ event.upper ∧ event.model.crossing.factor.eval ⟨t, 0⟩ = 0 := by
   induction seg with
   | @clear l u ord cert =>
       exact (cert.determinant_ne_zero_at t inside detZero).elim
@@ -299,17 +300,8 @@ theorem isRealPoly_linearRealFactor (c : Rational) : IsRealPoly (linearRealFacto
   rfl
 
 set_option genInjectivity false in
-/-- One certified deduplicated transverse zero crossing at a piece join `t_join = leftPiece.stop = rightPiece.start`.
-
-Retains BOTH original incident pieces (`leftPiece`, `rightPiece`), a shared principal-block decomposition
-`(k, d, bijection)` valid at the common singular matrix `H_L(t_join) = H_R(t_join)`, certified left/right
-Schur reductions by `X - t_join` on `[leftCut, t_join]` and `[t_join, rightCut]`, and proved exact kernel-derivative
-agreement `δ_R(t_join) R_L(t_join) = δ_L(t_join) R_R(t_join)`. -/
-structure JoinCrossingModel {n : Nat} (leftPiece rightPiece : RawPiece n)
-    (leftHerm : CoefficientHermitian leftPiece) (rightHerm : CoefficientHermitian rightPiece)
-    (joinTime : leftPiece.stop = rightPiece.start)
-    (joinEntries : ∀ row column, leftPiece.eval leftPiece.stop row column =
-      rightPiece.eval rightPiece.start row column) where
+/-- Isolating interior cuts bracketing a singular piece join `leftPiece.stop = rightPiece.start`. -/
+structure JoinCuts {n : Nat} (leftPiece rightPiece : RawPiece n) where
   /-- Left isolating cut inside `leftPiece`. -/
   leftCut : Rational
   /-- Right isolating cut inside `rightPiece`. -/
@@ -322,6 +314,12 @@ structure JoinCrossingModel {n : Nat} (leftPiece rightPiece : RawPiece n)
   rightCut_gt : rightPiece.start < rightCut
   /-- Ordering on the right piece: `rightCut ≤ rightPiece.stop`. -/
   rightCut_le : rightCut ≤ rightPiece.stop
+
+constructive_injectivity JoinCuts
+
+set_option genInjectivity false in
+/-- Shared principal-block decomposition `(k, d, bijection)` placing the vanishing block first at a join. -/
+structure JoinBlockSplit (n : Nat) where
   /-- Shared crossing multiplicity `k > 0`. -/
   multiplicity : Nat
   /-- Positive multiplicity proof. -/
@@ -332,59 +330,112 @@ structure JoinCrossingModel {n : Nat} (leftPiece rightPiece : RawPiece n)
   dim_eq : multiplicity + complement = n
   /-- Shared index bijection placing the vanishing block first on both pieces. -/
   bijection : Bijection (multiplicity + complement) n
-  /-- Left complementary scaled inverse `(δ_L, M_L)`. -/
-  leftInvData : Basic.ScaledInverseData Canonical complement
-  /-- Left complementary scaled inverse certificate. -/
-  leftInvProducts : Coefficients.Products (blockBB (polyPermute bijection leftPiece.entries)) leftInvData
-  /-- Real-valued scalar polynomial proof for `δ_L`. -/
-  leftScalarReal : IsRealPoly leftInvData.scalar
-  /-- Strict positivity of `δ_L` throughout `[leftCut, leftPiece.stop]`. -/
-  leftScalarPos : RealPolyPos leftInvData.scalar leftCut leftPiece.stop leftCut_lt.le
-  /-- Left reduced crossing matrix `R_L` satisfying `N_L = (X - t_join) * R_L`. -/
-  leftReduced : PolyMatrix multiplicity
-  /-- Exact division proof on the left piece. -/
-  leftExactDiv : ExactPolyMatrixDiv
-    (polySchurNumerator (polyPermute bijection leftPiece.entries) leftInvData)
-    (linearRealFactor leftPiece.stop) leftReduced
-  /-- Hermitian certificate for `R_L`. -/
-  leftReducedHermitian : CoefficientHermitian ⟨leftPiece.start, leftPiece.stop, leftReduced⟩
-  /-- Constant-inertia clearance of `D_L` on `[leftCut, leftPiece.stop]`. -/
-  leftComplementClear : IntervalClearance
-    ⟨leftPiece.start, leftPiece.stop, blockBB (polyPermute bijection leftPiece.entries)⟩
-    (blockBB_hermitian (polyPermute_hermitian bijection leftHerm)) leftCut leftPiece.stop leftCut_lt.le
-  /-- Constant-inertia clearance of `R_L` on `[leftCut, leftPiece.stop]`. -/
-  leftReducedClear : IntervalClearance
-    ⟨leftPiece.start, leftPiece.stop, leftReduced⟩ leftReducedHermitian leftCut leftPiece.stop leftCut_lt.le
-  /-- Right complementary scaled inverse `(δ_R, M_R)`. -/
-  rightInvData : Basic.ScaledInverseData Canonical complement
-  /-- Right complementary scaled inverse certificate. -/
-  rightInvProducts : Coefficients.Products (blockBB (polyPermute bijection rightPiece.entries)) rightInvData
-  /-- Real-valued scalar polynomial proof for `δ_R`. -/
-  rightScalarReal : IsRealPoly rightInvData.scalar
-  /-- Strict positivity of `δ_R` throughout `[rightPiece.start, rightCut]`. -/
-  rightScalarPos : RealPolyPos rightInvData.scalar rightPiece.start rightCut rightCut_gt.le
-  /-- Right reduced crossing matrix `R_R` satisfying `N_R = (X - t_join) * R_R`. -/
-  rightReduced : PolyMatrix multiplicity
-  /-- Exact division proof on the right piece. -/
-  rightExactDiv : ExactPolyMatrixDiv
-    (polySchurNumerator (polyPermute bijection rightPiece.entries) rightInvData)
-    (linearRealFactor rightPiece.start) rightReduced
-  /-- Hermitian certificate for `R_R`. -/
-  rightReducedHermitian : CoefficientHermitian ⟨rightPiece.start, rightPiece.stop, rightReduced⟩
-  /-- Constant-inertia clearance of `D_R` on `[rightPiece.start, rightCut]`. -/
-  rightComplementClear : IntervalClearance
-    ⟨rightPiece.start, rightPiece.stop, blockBB (polyPermute bijection rightPiece.entries)⟩
-    (blockBB_hermitian (polyPermute_hermitian bijection rightHerm)) rightPiece.start rightCut rightCut_gt.le
-  /-- Constant-inertia clearance of `R_R` on `[rightPiece.start, rightCut]`. -/
-  rightReducedClear : IntervalClearance
-    ⟨rightPiece.start, rightPiece.stop, rightReduced⟩ rightReducedHermitian rightPiece.start rightCut rightCut_gt.le
+
+constructive_injectivity JoinBlockSplit
+
+set_option genInjectivity false in
+/-- One-sided certified Schur reduction by `X - joinPoint` and constant-inertia clearances on `[lower, upper]`. -/
+structure JoinCrossingSide {n : Nat} (piece : RawPiece n) (hermitian : CoefficientHermitian piece)
+    (split : JoinBlockSplit n) (joinPoint lower upper : Rational) (ordered : lower ≤ upper) where
+  /-- Complementary scaled inverse `(δ, M)`. -/
+  invData : Basic.ScaledInverseData Canonical split.complement
+  /-- Complementary scaled inverse certificate. -/
+  invProducts : Coefficients.Products (blockBB (polyPermute split.bijection piece.entries)) invData
+  /-- Real-valued scalar polynomial proof for `δ`. -/
+  scalarReal : IsRealPoly invData.scalar
+  /-- Strict positivity of `δ` throughout `[lower, upper]`. -/
+  scalarPos : RealPolyPos invData.scalar lower upper ordered
+  /-- Reduced crossing matrix `R` satisfying `N = (X - joinPoint) * R`. -/
+  reduced : PolyMatrix split.multiplicity
+  /-- Exact division proof `N = (X - joinPoint) * R`. -/
+  exactDiv : ExactPolyMatrixDiv
+    (polySchurNumerator (polyPermute split.bijection piece.entries) invData)
+    (linearRealFactor joinPoint) reduced
+  /-- Hermitian certificate for `R`. -/
+  reducedHermitian : CoefficientHermitian ⟨piece.start, piece.stop, reduced⟩
+  /-- Constant-inertia clearance of `D` on `[lower, upper]`. -/
+  complementClear : IntervalClearance
+    ⟨piece.start, piece.stop, blockBB (polyPermute split.bijection piece.entries)⟩
+    (blockBB_hermitian (polyPermute_hermitian split.bijection hermitian)) lower upper ordered
+  /-- Constant-inertia clearance of `R` on `[lower, upper]`. -/
+  reducedClear : IntervalClearance
+    ⟨piece.start, piece.stop, reduced⟩ reducedHermitian lower upper ordered
+
+constructive_injectivity JoinCrossingSide
+
+namespace JoinCrossingSide
+
+variable {n : Nat} {p : RawPiece n} {h : CoefficientHermitian p}
+  {split : JoinBlockSplit n} {atJoin l u : Rational} {ord : l ≤ u} (side : JoinCrossingSide p h split atJoin l u ord)
+
+/-- On the certified side the original determinant factors through the join, reduced block and complement. -/
+theorem determinant_factor (t : Rational) (inside : l ≤ t ∧ t ≤ u) :
+    (side.invData.scalar.eval ⟨t, 0⟩) ^ split.multiplicity * Laplace.scalarDeterminant n (p.eval t) =
+      ((linearRealFactor atJoin).eval ⟨t, 0⟩) ^ split.multiplicity *
+      Laplace.scalarDeterminant split.multiplicity (Evaluation.evalMatrix ⟨t, 0⟩ side.reduced) *
+      Laplace.scalarDeterminant split.complement (Evaluation.evalMatrix ⟨t, 0⟩
+        (blockBB (polyPermute split.bijection p.entries))) :=
+  eval_determinant_factor split.bijection split.dim_eq p.entries side.invData side.invProducts side.exactDiv _
+    (fun z => (side.scalarPos.pos_at t inside).ne' (congrArg Canonical.re z))
+
+include side
+
+/-- The determinant vanishes at a rational parameter on the certified side exactly when it is the join. -/
+theorem singular_iff {t : Rational} (inside : l ≤ t ∧ t ≤ u) :
+    Laplace.scalarDeterminant n (p.eval t) = 0 ↔ t = atJoin := by
+  have fact := side.determinant_factor t inside
+  constructor
+  · intro zero
+    rw [zero, mul_zero] at fact
+    by_cases same : t = atJoin
+    · exact same
+    · have reg : (linearRealFactor atJoin).eval ⟨t, 0⟩ ≠ 0 := by
+        rw [eval_linearRealFactor]
+        exact fun z => same (Purelib.Algebra.Group.eq_of_sub_eq_zero (congrArg Canonical.re z))
+      exact (ExplicitField.mul_ne_zero (ExplicitField.mul_ne_zero (ExplicitField.pow_ne_zero_of_ne_zero reg _)
+        (side.reducedClear.determinant_ne_zero_at t inside))
+        (side.complementClear.determinant_ne_zero_at t inside) fact.symm).elim
+  · intro same
+    subst t
+    rw [eval_linearRealFactor, sub_self, zero_pow (Nat.ne_of_gt split.multiplicity_pos), zero_mul, zero_mul] at fact
+    have sn : side.invData.scalar.eval ⟨atJoin, 0⟩ ≠ 0 :=
+      fun z => (side.scalarPos.pos_at atJoin inside).ne' (congrArg Canonical.re z)
+    exact ExplicitField.eq_zero_of_mul_eq_zero_left (ExplicitField.pow_ne_zero_of_ne_zero sn _) fact
+
+/-- The rational join itself is singular whenever it belongs to its certified side. -/
+theorem singular_at_join (inside : l ≤ atJoin ∧ atJoin ≤ u) : Laplace.scalarDeterminant n (p.eval atJoin) = 0 :=
+  (side.singular_iff inside).mpr rfl
+
+end JoinCrossingSide
+
+set_option genInjectivity false in
+/-- One certified deduplicated transverse zero crossing at a piece join `t_join = leftPiece.stop = rightPiece.start`.
+
+Retains BOTH original incident pieces (`leftPiece`, `rightPiece`), a shared principal-block decomposition
+`(k, d, bijection)` valid at the common singular matrix `H_L(t_join) = H_R(t_join)`, certified left/right
+Schur reductions by `X - t_join` on `[leftCut, t_join]` and `[t_join, rightCut]`, and proved exact kernel-derivative
+agreement `δ_R(t_join) R_L(t_join) = δ_L(t_join) R_R(t_join)`. -/
+structure JoinCrossingModel {n : Nat} (leftPiece rightPiece : RawPiece n)
+    (leftHerm : CoefficientHermitian leftPiece) (rightHerm : CoefficientHermitian rightPiece)
+    (joinTime : leftPiece.stop = rightPiece.start)
+    (joinEntries : ∀ row column, leftPiece.eval leftPiece.stop row column =
+      rightPiece.eval rightPiece.start row column) where
+  /-- Isolating interior cuts bracketing the singular join. -/
+  cuts : JoinCuts leftPiece rightPiece
+  /-- Shared principal-block decomposition valid at the join. -/
+  split : JoinBlockSplit n
+  /-- Certified left Schur reduction and clearances on `[cuts.leftCut, leftPiece.stop]`. -/
+  left : JoinCrossingSide leftPiece leftHerm split leftPiece.stop cuts.leftCut leftPiece.stop cuts.leftCut_lt.le
+  /-- Certified right Schur reduction and clearances on `[rightPiece.start, cuts.rightCut]`. -/
+  right : JoinCrossingSide rightPiece rightHerm split rightPiece.start rightPiece.start cuts.rightCut
+    cuts.rightCut_gt.le
   /-- Exact normalized kernel-derivative crossing-form agreement at the join:
   `δ_R(t_join) R_L(t_join) = δ_L(t_join) R_R(t_join)`. -/
   kernelDerivativeAgrees :
-    SquareMatrix.Arithmetic.scale (rightInvData.scalar.eval ⟨rightPiece.start, 0⟩)
-      (Evaluation.evalMatrix ⟨leftPiece.stop, 0⟩ leftReduced) =
-    SquareMatrix.Arithmetic.scale (leftInvData.scalar.eval ⟨leftPiece.stop, 0⟩)
-      (Evaluation.evalMatrix ⟨rightPiece.start, 0⟩ rightReduced)
+    SquareMatrix.Arithmetic.scale (right.invData.scalar.eval ⟨rightPiece.start, 0⟩)
+      (Evaluation.evalMatrix ⟨leftPiece.stop, 0⟩ left.reduced) =
+    SquareMatrix.Arithmetic.scale (left.invData.scalar.eval ⟨leftPiece.stop, 0⟩)
+      (Evaluation.evalMatrix ⟨rightPiece.start, 0⟩ right.reduced)
 
 constructive_injectivity JoinCrossingModel
 
@@ -396,8 +447,8 @@ namespace JoinCrossingModel
     {joinTime : leftPiece.stop = rightPiece.start}
     {joinEntries : ∀ r c, leftPiece.eval leftPiece.stop r c = rightPiece.eval rightPiece.start r c}
     (model : JoinCrossingModel leftPiece rightPiece leftHerm rightHerm joinTime joinEntries) :
-    Diagonalization (RawPiece.eval ⟨rightPiece.start, rightPiece.stop, model.rightReduced⟩ rightPiece.start) :=
-  Diagonalization.build _ (RawPiece.eval_hermitian _ model.rightReducedHermitian rightPiece.start)
+    Diagonalization (RawPiece.eval ⟨rightPiece.start, rightPiece.stop, model.right.reduced⟩ rightPiece.start) :=
+  Diagonalization.build _ (RawPiece.eval_hermitian _ model.right.reducedHermitian rightPiece.start)
 
 /-- Upward crossing count at the join (`pos(R_R(t_join))`). -/
 @[expose] def upward {n : Nat} {leftPiece rightPiece : RawPiece n}
@@ -429,9 +480,9 @@ theorem upward_add_downward {n : Nat} {leftPiece rightPiece : RawPiece n}
     {joinTime : leftPiece.stop = rightPiece.start}
     {joinEntries : ∀ r c, leftPiece.eval leftPiece.stop r c = rightPiece.eval rightPiece.start r c}
     (model : JoinCrossingModel leftPiece rightPiece leftHerm rightHerm joinTime joinEntries) :
-    model.upward + model.downward = model.multiplicity := by
+    model.upward + model.downward = model.split.multiplicity := by
   have zeroEq : model.reducedDiag.signCounts.zero = 0 :=
-    model.rightReducedClear.zero_count_at rightPiece.start ⟨Basic.le_refl _, model.rightCut_gt.le⟩
+    model.right.reducedClear.zero_count_at rightPiece.start ⟨Basic.le_refl _, model.cuts.rightCut_gt.le⟩
   have total := model.reducedDiag.signCounts_total
   unfold upward downward
   omega0
@@ -442,24 +493,24 @@ theorem local_jump {n : Nat} {leftPiece rightPiece : RawPiece n}
     {joinTime : leftPiece.stop = rightPiece.start}
     {joinEntries : ∀ r c, leftPiece.eval leftPiece.stop r c = rightPiece.eval rightPiece.start r c}
     (model : JoinCrossingModel leftPiece rightPiece leftHerm rightHerm joinTime joinEntries) :
-    ((Diagonalization.build (leftPiece.eval model.leftCut)
-        (leftPiece.eval_hermitian leftHerm model.leftCut)).signCounts.negative : Int) -
-      ((Diagonalization.build (rightPiece.eval model.rightCut)
-        (rightPiece.eval_hermitian rightHerm model.rightCut)).signCounts.negative : Int) =
+    ((Diagonalization.build (leftPiece.eval model.cuts.leftCut)
+        (leftPiece.eval_hermitian leftHerm model.cuts.leftCut)).signCounts.negative : Int) -
+      ((Diagonalization.build (rightPiece.eval model.cuts.rightCut)
+        (rightPiece.eval_hermitian rightHerm model.cuts.rightCut)).signCounts.negative : Int) =
       model.signedJump := by
   -- Helper: decompose signCounts of a piece at a point `t` with `δ(t) > 0` and `q(t) < 0` or `q(t) > 0`
   have auxDecomp : ∀ (p : RawPiece n) (hP : CoefficientHermitian p)
-      (invD : Basic.ScaledInverseData Canonical model.complement)
-      (invP : Coefficients.Products (blockBB (polyPermute model.bijection p.entries)) invD)
+      (invD : Basic.ScaledInverseData Canonical model.split.complement)
+      (invP : Coefficients.Products (blockBB (polyPermute model.split.bijection p.entries)) invD)
       (sReal : IsRealPoly invD.scalar) (q : Poly) (qReal : IsRealPoly q)
-      (red : PolyMatrix model.multiplicity)
-      (div : ExactPolyMatrixDiv (polySchurNumerator (polyPermute model.bijection p.entries) invD) q red)
+      (red : PolyMatrix model.split.multiplicity)
+      (div : ExactPolyMatrixDiv (polySchurNumerator (polyPermute model.split.bijection p.entries) invD) q red)
       (rHerm : CoefficientHermitian ⟨p.start, p.stop, red⟩) (t : Rational)
       (dPos : 0 < (invD.scalar.eval ⟨t, 0⟩).re),
-      let dPiece : RawPiece model.complement :=
-        ⟨p.start, p.stop, blockBB (polyPermute model.bijection p.entries)⟩
-      let dHerm := blockBB_hermitian (polyPermute_hermitian model.bijection hP)
-      let rPiece : RawPiece model.multiplicity := ⟨p.start, p.stop, red⟩
+      let dPiece : RawPiece model.split.complement :=
+        ⟨p.start, p.stop, blockBB (polyPermute model.split.bijection p.entries)⟩
+      let dHerm := blockBB_hermitian (polyPermute_hermitian model.split.bijection hP)
+      let rPiece : RawPiece model.split.multiplicity := ⟨p.start, p.stop, red⟩
       let hD := Diagonalization.build (p.eval t) (p.eval_hermitian hP t)
       let dD := Diagonalization.build (dPiece.eval t) (dPiece.eval_hermitian dHerm t)
       let rD := Diagonalization.build (rPiece.eval t) (rPiece.eval_hermitian rHerm t)
@@ -468,12 +519,12 @@ theorem local_jump {n : Nat} {leftPiece rightPiece : RawPiece n}
         ⟨rD.signCounts.negative, rD.signCounts.positive, rD.signCounts.zero⟩ dD.signCounts) := by
     intro p hP invD invP sReal q qReal red div rHerm t dPos
     -- Construct a single-point TransverseModel? No, reuse the exact same Schur proof directly!
-    let permPiece : RawPiece (model.multiplicity + model.complement) :=
-      ⟨p.start, p.stop, polyPermute model.bijection p.entries⟩
-    let permHerm := polyPermute_hermitian model.bijection hP
-    let dPiece : RawPiece model.complement := ⟨p.start, p.stop, blockBB permPiece.entries⟩
+    let permPiece : RawPiece (model.split.multiplicity + model.split.complement) :=
+      ⟨p.start, p.stop, polyPermute model.split.bijection p.entries⟩
+    let permHerm := polyPermute_hermitian model.split.bijection hP
+    let dPiece : RawPiece model.split.complement := ⟨p.start, p.stop, blockBB permPiece.entries⟩
     let dHerm := blockBB_hermitian permHerm
-    let rPiece : RawPiece model.multiplicity := ⟨p.start, p.stop, red⟩
+    let rPiece : RawPiece model.split.multiplicity := ⟨p.start, p.stop, red⟩
     let hD := Diagonalization.build (p.eval t) (p.eval_hermitian hP t)
     let dD := Diagonalization.build (dPiece.eval t) (dPiece.eval_hermitian dHerm t)
     let rD := Diagonalization.build (rPiece.eval t) (rPiece.eval_hermitian rHerm t)
@@ -488,7 +539,7 @@ theorem local_jump {n : Nat} {leftPiece rightPiece : RawPiece n}
     let unitInv := scaledInv.normalize deltaNe
     let aaMat := Evaluation.evalMatrix ⟨t, 0⟩ (blockAA permPiece.entries)
     let abMat := evalRect ⟨t, 0⟩ (blockAB permPiece.entries)
-    let schurMat : SquareMatrix Canonical model.multiplicity :=
+    let schurMat : SquareMatrix Canonical model.split.multiplicity :=
       Rectangular.ofFn fun i j =>
         aaMat i j - Rectangular.mul abMat (Rectangular.mul unitInv.inverse (rectangularAdjoint abMat)) i j
     have aaHerm : IsHermitian aaMat :=
@@ -496,8 +547,8 @@ theorem local_jump {n : Nat} {leftPiece rightPiece : RawPiece n}
     have schurHerm : IsHermitian schurMat :=
       blockSchur_hermitian aaMat abMat (dPiece.eval t) aaHerm (dPiece.eval_hermitian dHerm t) unitInv rfl
     let schurDiag := Diagonalization.build schurMat schurHerm
-    have permEq : permPiece.eval t = permuteMatrix model.bijection (p.eval t) :=
-      evalMatrix_polyPermute model.bijection p.entries ⟨t, 0⟩
+    have permEq : permPiece.eval t = permuteMatrix model.split.bijection (p.eval t) :=
+      evalMatrix_polyPermute model.split.bijection p.entries ⟨t, 0⟩
     have permBlocks : permPiece.eval t = Blocks.block aaMat abMat (rectangularAdjoint abMat) (dPiece.eval t) := by
       have b := evalMatrix_blocks ⟨t, 0⟩ permPiece.entries
       rw [eval_blockBA_eq_adjoint_blockAB permHerm t] at b
@@ -505,11 +556,11 @@ theorem local_jump {n : Nat} {leftPiece rightPiece : RawPiece n}
     let permDiag := Diagonalization.build (Blocks.block aaMat abMat (rectangularAdjoint abMat) (dPiece.eval t))
       (permBlocks ▸ permPiece.eval_hermitian permHerm t)
     have hPermCounts : hD.signCounts = permDiag.signCounts := by
-      have pEq : permuteMatrix model.bijection (p.eval t) =
+      have pEq : permuteMatrix model.split.bijection (p.eval t) =
           Blocks.block aaMat abMat (rectangularAdjoint abMat) (dPiece.eval t) := permEq.symm.trans permBlocks
-      have c1 := Diagonalization.signCounts_permute model.bijection model.dim_eq
+      have c1 := Diagonalization.signCounts_permute model.split.bijection model.split.dim_eq
         (p.eval_hermitian hP t) hD (pEq.symm ▸ permDiag)
-      have transp : ∀ {A B : SquareMatrix Canonical (model.multiplicity + model.complement)}
+      have transp : ∀ {A B : SquareMatrix Canonical (model.split.multiplicity + model.split.complement)}
           (eq : A = B) (d : Diagonalization A), (eq ▸ d).signCounts = d.signCounts := by
         intro A B eq d; cases eq; rfl
       rw [transp pEq.symm permDiag] at c1
@@ -546,75 +597,75 @@ theorem local_jump {n : Nat} {leftPiece rightPiece : RawPiece n}
         sameScaled (isHermitian_scale_real schurHerm _) (isHermitian_scale_real (rPiece.eval_hermitian rHerm t) _),
         rScale]
   -- Left decomposition at `leftCut` where `leftCut - leftPiece.stop < 0`:
-  have leftQNeg : ((linearRealFactor leftPiece.stop).eval ⟨model.leftCut, 0⟩).re < 0 := by
+  have leftQNeg : ((linearRealFactor leftPiece.stop).eval ⟨model.cuts.leftCut, 0⟩).re < 0 := by
     rw [eval_linearRealFactor]
-    change model.leftCut - leftPiece.stop < 0
-    have h := sub_lt_sub_right_direct model.leftCut_lt leftPiece.stop
+    change model.cuts.leftCut - leftPiece.stop < 0
+    have h := sub_lt_sub_right_direct model.cuts.leftCut_lt leftPiece.stop
     rw [sub_self] at h
     exact h
-  have leftDecomp := (auxDecomp leftPiece leftHerm model.leftInvData model.leftInvProducts model.leftScalarReal
-    (linearRealFactor leftPiece.stop) (isRealPoly_linearRealFactor leftPiece.stop) model.leftReduced
-    model.leftExactDiv model.leftReducedHermitian model.leftCut
-    (model.leftScalarPos.pos_at model.leftCut ⟨Basic.le_refl _, model.leftCut_lt.le⟩)).2 leftQNeg
+  have leftDecomp := (auxDecomp leftPiece leftHerm model.left.invData model.left.invProducts model.left.scalarReal
+    (linearRealFactor leftPiece.stop) (isRealPoly_linearRealFactor leftPiece.stop) model.left.reduced
+    model.left.exactDiv model.left.reducedHermitian model.cuts.leftCut
+    (model.left.scalarPos.pos_at model.cuts.leftCut ⟨Basic.le_refl _, model.cuts.leftCut_lt.le⟩)).2 leftQNeg
   -- Right decomposition at `rightCut` where `rightCut - rightPiece.start > 0`:
-  have rightQPos : 0 < ((linearRealFactor rightPiece.start).eval ⟨model.rightCut, 0⟩).re := by
+  have rightQPos : 0 < ((linearRealFactor rightPiece.start).eval ⟨model.cuts.rightCut, 0⟩).re := by
     rw [eval_linearRealFactor]
-    change 0 < model.rightCut - rightPiece.start
-    exact sub_pos_direct model.rightCut_gt
-  have rightDecomp := (auxDecomp rightPiece rightHerm model.rightInvData model.rightInvProducts model.rightScalarReal
-    (linearRealFactor rightPiece.start) (isRealPoly_linearRealFactor rightPiece.start) model.rightReduced
-    model.rightExactDiv model.rightReducedHermitian model.rightCut
-    (model.rightScalarPos.pos_at model.rightCut ⟨model.rightCut_gt.le, Basic.le_refl _⟩)).1 rightQPos
+    change 0 < model.cuts.rightCut - rightPiece.start
+    exact sub_pos_direct model.cuts.rightCut_gt
+  have rightDecomp := (auxDecomp rightPiece rightHerm model.right.invData model.right.invProducts model.right.scalarReal
+    (linearRealFactor rightPiece.start) (isRealPoly_linearRealFactor rightPiece.start) model.right.reduced
+    model.right.exactDiv model.right.reducedHermitian model.cuts.rightCut
+    (model.right.scalarPos.pos_at model.cuts.rightCut ⟨model.cuts.rightCut_gt.le, Basic.le_refl _⟩)).1 rightQPos
   -- Constant inertia of D_L on [leftCut, leftPiece.stop] and D_R on [rightPiece.start, rightCut]
-  have dLConst := model.leftComplementClear.signCounts_endpoints
-  have dRConst := model.rightComplementClear.signCounts_endpoints
+  have dLConst := model.left.complementClear.signCounts_endpoints
+  have dRConst := model.right.complementClear.signCounts_endpoints
   -- At the join, D_L(leftPiece.stop) = D_R(rightPiece.start)
   have dJoinEq :
       (RawPiece.eval ⟨leftPiece.start, leftPiece.stop,
-          blockBB (polyPermute model.bijection leftPiece.entries)⟩ leftPiece.stop) =
+          blockBB (polyPermute model.split.bijection leftPiece.entries)⟩ leftPiece.stop) =
       (RawPiece.eval ⟨rightPiece.start, rightPiece.stop,
-          blockBB (polyPermute model.bijection rightPiece.entries)⟩ rightPiece.start) := by
+          blockBB (polyPermute model.split.bijection rightPiece.entries)⟩ rightPiece.start) := by
     apply SquareMatrix.matrix_ext
     intro r c
     rw [RawPiece.eval, RawPiece.eval, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply,
       blockBB, blockBB, SquareMatrix.matrixOfFn_apply, SquareMatrix.matrixOfFn_apply,
       polyPermute, polyPermute, SquareMatrix.matrixOfFn_apply, SquareMatrix.matrixOfFn_apply]
-    have je := joinEntries (model.bijection.forward (Fin.natAdd model.multiplicity r))
-      (model.bijection.forward (Fin.natAdd model.multiplicity c))
+    have je := joinEntries (model.split.bijection.forward (Fin.natAdd model.split.multiplicity r))
+      (model.split.bijection.forward (Fin.natAdd model.split.multiplicity c))
     rw [RawPiece.eval, RawPiece.eval, Evaluation.evalMatrix_apply, Evaluation.evalMatrix_apply] at je
     exact je
   have dJoinCounts :
       (Diagonalization.build
         (RawPiece.eval ⟨leftPiece.start, leftPiece.stop,
-          blockBB (polyPermute model.bijection leftPiece.entries)⟩ leftPiece.stop)
-        (RawPiece.eval_hermitian _ (blockBB_hermitian (polyPermute_hermitian model.bijection leftHerm))
+          blockBB (polyPermute model.split.bijection leftPiece.entries)⟩ leftPiece.stop)
+        (RawPiece.eval_hermitian _ (blockBB_hermitian (polyPermute_hermitian model.split.bijection leftHerm))
           leftPiece.stop)).signCounts =
       (Diagonalization.build
         (RawPiece.eval ⟨rightPiece.start, rightPiece.stop,
-          blockBB (polyPermute model.bijection rightPiece.entries)⟩ rightPiece.start)
-        (RawPiece.eval_hermitian _ (blockBB_hermitian (polyPermute_hermitian model.bijection rightHerm))
+          blockBB (polyPermute model.split.bijection rightPiece.entries)⟩ rightPiece.start)
+        (RawPiece.eval_hermitian _ (blockBB_hermitian (polyPermute_hermitian model.split.bijection rightHerm))
           rightPiece.start)).signCounts :=
     signCounts_eq_of_matrix_eq dJoinEq _ _
   -- Constant inertia of R_L and R_R, and equality at the join via `kernelDerivativeAgrees`!
-  have rLConst := model.leftReducedClear.signCounts_endpoints
-  have rRConst := model.rightReducedClear.signCounts_endpoints
+  have rLConst := model.left.reducedClear.signCounts_endpoints
+  have rRConst := model.right.reducedClear.signCounts_endpoints
   have rJoinCounts :
       (Diagonalization.build
-        (RawPiece.eval ⟨leftPiece.start, leftPiece.stop, model.leftReduced⟩ leftPiece.stop)
-        (RawPiece.eval_hermitian _ model.leftReducedHermitian leftPiece.stop)).signCounts =
+        (RawPiece.eval ⟨leftPiece.start, leftPiece.stop, model.left.reduced⟩ leftPiece.stop)
+        (RawPiece.eval_hermitian _ model.left.reducedHermitian leftPiece.stop)).signCounts =
       (Diagonalization.build
-        (RawPiece.eval ⟨rightPiece.start, rightPiece.stop, model.rightReduced⟩ rightPiece.start)
-        (RawPiece.eval_hermitian _ model.rightReducedHermitian rightPiece.start)).signCounts := by
-    have dLPos := model.leftScalarPos.pos_at leftPiece.stop ⟨model.leftCut_lt.le, Basic.le_refl _⟩
-    have dRPos := model.rightScalarPos.pos_at rightPiece.start ⟨Basic.le_refl _, model.rightCut_gt.le⟩
-    have dLEq := model.leftScalarReal.eval_eq_real leftPiece.stop
-    have dREq := model.rightScalarReal.eval_eq_real rightPiece.start
+        (RawPiece.eval ⟨rightPiece.start, rightPiece.stop, model.right.reduced⟩ rightPiece.start)
+        (RawPiece.eval_hermitian _ model.right.reducedHermitian rightPiece.start)).signCounts := by
+    have dLPos := model.left.scalarPos.pos_at leftPiece.stop ⟨model.cuts.leftCut_lt.le, Basic.le_refl _⟩
+    have dRPos := model.right.scalarPos.pos_at rightPiece.start ⟨Basic.le_refl _, model.cuts.rightCut_gt.le⟩
+    have dLEq := model.left.scalarReal.eval_eq_real leftPiece.stop
+    have dREq := model.right.scalarReal.eval_eq_real rightPiece.start
     have kAgree := model.kernelDerivativeAgrees
     rw [dLEq, dREq] at kAgree
-    have hRL := RawPiece.eval_hermitian ⟨leftPiece.start, leftPiece.stop, model.leftReduced⟩
-      model.leftReducedHermitian leftPiece.stop
-    have hRR := RawPiece.eval_hermitian ⟨rightPiece.start, rightPiece.stop, model.rightReduced⟩
-      model.rightReducedHermitian rightPiece.start
+    have hRL := RawPiece.eval_hermitian ⟨leftPiece.start, leftPiece.stop, model.left.reduced⟩
+      model.left.reducedHermitian leftPiece.stop
+    have hRR := RawPiece.eval_hermitian ⟨rightPiece.start, rightPiece.stop, model.right.reduced⟩
+      model.right.reducedHermitian rightPiece.start
     have sL := Diagonalization.signCounts_scale_pos hRL dRPos
       (Diagonalization.build _ hRL)
       (Diagonalization.build _ (isHermitian_scale_real hRL _))
@@ -634,38 +685,10 @@ theorem left_only_join_singular {n : Nat} {leftPiece rightPiece : RawPiece n}
     {joinTime : leftPiece.stop = rightPiece.start}
     {joinEntries : ∀ r c, leftPiece.eval leftPiece.stop r c = rightPiece.eval rightPiece.start r c}
     (model : JoinCrossingModel leftPiece rightPiece leftHerm rightHerm joinTime joinEntries)
-    (t : Rational) (inside : model.leftCut ≤ t ∧ t ≤ leftPiece.stop)
+    (t : Rational) (inside : model.cuts.leftCut ≤ t ∧ t ≤ leftPiece.stop)
     (detZero : Laplace.scalarDeterminant n (leftPiece.eval t) = 0) :
-    t = leftPiece.stop := by
-  have dPos := model.leftScalarPos.pos_at t inside
-  have dNe : model.leftInvData.scalar.eval ⟨t, 0⟩ ≠ 0 := by
-    intro eq0; have re0 : (model.leftInvData.scalar.eval ⟨t, 0⟩).re = 0 := by rw [eq0]; rfl
-    rw [re0] at dPos; exact (by decide : ¬ (0 : Rational) < 0) dPos
-  have fact := eval_determinant_factor model.bijection model.dim_eq leftPiece.entries
-    model.leftInvData model.leftInvProducts model.leftExactDiv ⟨t, 0⟩ dNe
-  change (model.leftInvData.scalar.eval ⟨t, 0⟩) ^ model.multiplicity *
-      Laplace.scalarDeterminant n (leftPiece.eval t) = _ at fact
-  rw [detZero, mul_zero] at fact
-  have rDetNe := model.leftReducedClear.determinant_ne_zero_at t inside
-  have dDetNe := model.leftComplementClear.determinant_ne_zero_at t inside
-  have prodNe := ExplicitField.mul_ne_zero rDetNe dDetNe
-  have qZero : (linearRealFactor leftPiece.stop).eval ⟨t, 0⟩ = 0 := by
-    by_cases hq : (linearRealFactor leftPiece.stop).eval ⟨t, 0⟩ = 0
-    · exact hq
-    · have powNe := ExplicitField.pow_ne_zero_of_ne_zero hq model.multiplicity
-      have prodZero : (linearRealFactor leftPiece.stop).eval ⟨t, 0⟩ ^ model.multiplicity *
-          (Laplace.scalarDeterminant model.multiplicity (Evaluation.evalMatrix ⟨t, 0⟩ model.leftReduced) *
-          Laplace.scalarDeterminant model.complement
-            (Evaluation.evalMatrix ⟨t, 0⟩ (blockBB (polyPermute model.bijection leftPiece.entries)))) = 0 := by
-        rw [← mul_assoc]; exact fact.symm
-      exact (ExplicitField.mul_ne_zero powNe prodNe prodZero).elim
-  rw [eval_linearRealFactor] at qZero
-  have reZero := congrArg Canonical.re qZero
-  change t - leftPiece.stop = 0 at reZero
-  calc
-    t = (t - leftPiece.stop) + leftPiece.stop := by ring1
-    _ = 0 + leftPiece.stop := by rw [reZero]
-    _ = leftPiece.stop := zero_add _
+    t = leftPiece.stop :=
+  (model.left.singular_iff inside).mp detZero
 
 /-- Inside `[rightPiece.start, rightCut]`, the only singular point of `rightPiece` is the join itself. -/
 theorem right_only_join_singular {n : Nat} {leftPiece rightPiece : RawPiece n}
@@ -673,38 +696,19 @@ theorem right_only_join_singular {n : Nat} {leftPiece rightPiece : RawPiece n}
     {joinTime : leftPiece.stop = rightPiece.start}
     {joinEntries : ∀ r c, leftPiece.eval leftPiece.stop r c = rightPiece.eval rightPiece.start r c}
     (model : JoinCrossingModel leftPiece rightPiece leftHerm rightHerm joinTime joinEntries)
-    (t : Rational) (inside : rightPiece.start ≤ t ∧ t ≤ model.rightCut)
+    (t : Rational) (inside : rightPiece.start ≤ t ∧ t ≤ model.cuts.rightCut)
     (detZero : Laplace.scalarDeterminant n (rightPiece.eval t) = 0) :
-    t = rightPiece.start := by
-  have dPos := model.rightScalarPos.pos_at t inside
-  have dNe : model.rightInvData.scalar.eval ⟨t, 0⟩ ≠ 0 := by
-    intro eq0; have re0 : (model.rightInvData.scalar.eval ⟨t, 0⟩).re = 0 := by rw [eq0]; rfl
-    rw [re0] at dPos; exact (by decide : ¬ (0 : Rational) < 0) dPos
-  have fact := eval_determinant_factor model.bijection model.dim_eq rightPiece.entries
-    model.rightInvData model.rightInvProducts model.rightExactDiv ⟨t, 0⟩ dNe
-  change (model.rightInvData.scalar.eval ⟨t, 0⟩) ^ model.multiplicity *
-      Laplace.scalarDeterminant n (rightPiece.eval t) = _ at fact
-  rw [detZero, mul_zero] at fact
-  have rDetNe := model.rightReducedClear.determinant_ne_zero_at t inside
-  have dDetNe := model.rightComplementClear.determinant_ne_zero_at t inside
-  have prodNe := ExplicitField.mul_ne_zero rDetNe dDetNe
-  have qZero : (linearRealFactor rightPiece.start).eval ⟨t, 0⟩ = 0 := by
-    by_cases hq : (linearRealFactor rightPiece.start).eval ⟨t, 0⟩ = 0
-    · exact hq
-    · have powNe := ExplicitField.pow_ne_zero_of_ne_zero hq model.multiplicity
-      have prodZero : (linearRealFactor rightPiece.start).eval ⟨t, 0⟩ ^ model.multiplicity *
-          (Laplace.scalarDeterminant model.multiplicity (Evaluation.evalMatrix ⟨t, 0⟩ model.rightReduced) *
-          Laplace.scalarDeterminant model.complement
-            (Evaluation.evalMatrix ⟨t, 0⟩ (blockBB (polyPermute model.bijection rightPiece.entries)))) = 0 := by
-        rw [← mul_assoc]; exact fact.symm
-      exact (ExplicitField.mul_ne_zero powNe prodNe prodZero).elim
-  rw [eval_linearRealFactor] at qZero
-  have reZero := congrArg Canonical.re qZero
-  change t - rightPiece.start = 0 at reZero
-  calc
-    t = (t - rightPiece.start) + rightPiece.start := by ring1
-    _ = 0 + rightPiece.start := by rw [reZero]
-    _ = rightPiece.start := zero_add _
+    t = rightPiece.start :=
+  (model.right.singular_iff inside).mp detZero
+
+/-- The two rational cuts bracketing a singular join both have regular determinants. -/
+theorem cuts_regular {n : Nat} {p q : RawPiece n} {h : CoefficientHermitian p} {g : CoefficientHermitian q}
+    {joined : p.stop = q.start} {entries : ∀ i j, p.eval p.stop i j = q.eval q.start i j}
+    (model : JoinCrossingModel p q h g joined entries) :
+    Laplace.scalarDeterminant n (p.eval model.cuts.leftCut) ≠ 0 ∧
+    Laplace.scalarDeterminant n (q.eval model.cuts.rightCut) ≠ 0 :=
+  ⟨fun z => model.cuts.leftCut_lt.ne (model.left_only_join_singular _ ⟨le_rfl, model.cuts.leftCut_lt.le⟩ z),
+   fun z => model.cuts.rightCut_gt.ne' (model.right_only_join_singular _ ⟨model.cuts.rightCut_gt.le, le_rfl⟩ z)⟩
 
 end JoinCrossingModel
 
@@ -720,6 +724,19 @@ def extractRealSquarefreeFactors (detPoly : Poly) : List Poly :=
   | .constant _ _ => []
   | .positive prep =>
       prep.decomposition.factors.map fun f => f.polynomial
+
+/-- Each candidate extracted from the determinant has a polynomial cofactor over the original Gaussian field. -/
+theorem factor_of_mem_extractRealSquarefreeFactors {p q : Poly} (mem : q ∈ extractRealSquarefreeFactors p) :
+    ∃ g : Poly, ∀ z, p.eval z = q.eval z * g.eval z := by
+  unfold extractRealSquarefreeFactors at mem
+  split at mem
+  · cases mem
+  · cases mem
+  · rename_i prep _
+    obtain ⟨f, belongs, rfl⟩ := Purelib.Data.List.Map.mem_map.mp mem
+    obtain ⟨g, eq⟩ := Squarefree.Decomposition.Basic.factorProduct_factor belongs
+    exact ⟨g, fun z => (DensePolynomial.eval_normalize p z).symm.trans
+      ((prep.decomposition.evalIdentity z).trans (eq z))⟩
 
 /-- Recursive search loop for `findClearCut`: tests `lower + (upper - lower) / (step + 2)` for `remaining` steps. -/
 private def findClearCutGo (detPoly : Poly) (lower upper : Rational) (lt : lower < upper) :
@@ -963,19 +980,19 @@ private def trySingleFactorOnInterval {n : Nat} (piece : RawPiece n) (hermitian 
   match tryFactorOnInterval piece hermitian lower upper ordered clearanceBudget q with
   | .obstructed obs => .obstructed lower upper ordered ⟨Basic.le_refl _, Basic.le_refl _⟩ q obs
   | .transverse model _ =>
-      match certifyRealPolyPos model.invData.scalar clearanceBudget lower upper ordered with
+      match certifyRealPolyPos model.schur.invData.scalar clearanceBudget lower upper ordered with
       | none => .inconclusive [(lower, upper)] clearanceBudget .noPrincipalBlockResolved
       | some sPos =>
-          match hRise : model.factorRising with
+          match hRise : model.crossing.factorRising with
           | true =>
-              match certifyRealPolyPos (derivative model.factor) clearanceBudget lower upper ordered with
+              match certifyRealPolyPos (derivative model.crossing.factor) clearanceBudget lower upper ordered with
               | some mPos =>
                   let ev : InteriorCrossing piece hermitian :=
                     ⟨lower, upper, ordered, model, sPos, by rw [hRise]; exact mPos⟩
                   .certified (.crossing ordered ev rfl rfl)
               | none => .inconclusive [(lower, upper)] clearanceBudget .noPrincipalBlockResolved
           | false =>
-              match certifyRealPolyPos (-derivative model.factor) clearanceBudget lower upper ordered with
+              match certifyRealPolyPos (-derivative model.crossing.factor) clearanceBudget lower upper ordered with
               | some mPos =>
                   let ev : InteriorCrossing piece hermitian :=
                     ⟨lower, upper, ordered, model, sPos, by rw [hRise]; exact mPos⟩

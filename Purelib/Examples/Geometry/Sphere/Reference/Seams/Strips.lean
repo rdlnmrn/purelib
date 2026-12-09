@@ -34,6 +34,7 @@ import Purelib.Geometry.Rational.Plane.Turn.Path.Differential
 import Purelib.RationalFunctions.Curve.Turning
 import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Path.Trace
 import Purelib.Data.Vector.Dependent
+import Purelib.Data.Vector.Dependent.Parallel
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Bounds.Horner
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -869,7 +870,7 @@ public theorem interpolation_paths_endpoints_from (edge : PolynomialEdge) (base 
       (⟨point.x, point.y⟩ : Pair Rational 1)) (same _))⟩
 
 /-- Construct each source leaf from its original edge and the compact interpolation paths. -/
-public def sourceLeaves := DependentVector.ofFn fun quarter : Quadrant =>
+public def sourceLeaves := DependentVector.ofFnParallelWith 4 fun quarter : Quadrant =>
   Grid.ofCoordinateLowerFrom (sourceCoordinates quarter 0) (sourceCoordinates quarter 1) Box.unit false
     (1 / 2) (by decide) (pivots quarter).1 (source_lower quarter)
     (interpolationPaths (sourceEdges quarter) (sourceVector quarter))
@@ -885,7 +886,7 @@ public def sourceLeaves := DependentVector.ofFn fun quarter : Quadrant =>
     (interpolation_paths_opposite _ _)
 
 /-- Construct each target leaf with its retained nonlinear-time edge and compact paths. -/
-private def imageLeaves := DependentVector.ofFn fun quarter : Quadrant =>
+private def imageLeaves := DependentVector.ofFnParallelWith 4 fun quarter : Quadrant =>
   Grid.ofCoordinateLowerFrom (imageCoordinates quarter 0) (imageCoordinates quarter 1) Box.unit false
     (1 / 2) (by decide) (pivots quarter).2 (image_lower quarter)
     (interpolationPaths (imageEdges quarter) (imageVector quarter))
@@ -905,7 +906,7 @@ private theorem source_leaf_original (quarter : Quadrant) :
     (sourceLeaves.get quarter).vertices = Grid.vertices Box.unit ∧
       (sourceLeaves.get quarter).originalPaths = interpolationPaths (sourceEdges quarter) (sourceVector quarter) := by
   dsimp only [sourceLeaves]
-  rewrite [DependentVector.ofFn_get]
+  rewrite [DependentVector.ofFnParallelWith_get 4]
   exact ⟨Grid.ofCoordinateLowerFrom_vertices .., Grid.ofCoordinateLowerFrom_paths ..⟩
 
 /-- Each target leaf retains its original vertices and its nonlinear-time interpolation bank. -/
@@ -913,7 +914,7 @@ private theorem image_leaf_original (quarter : Quadrant) :
     (imageLeaves.get quarter).vertices = Grid.vertices Box.unit ∧
       (imageLeaves.get quarter).originalPaths = interpolationPaths (imageEdges quarter) (imageVector quarter) := by
   dsimp only [imageLeaves]
-  rewrite [DependentVector.ofFn_get]
+  rewrite [DependentVector.ofFnParallelWith_get 4]
   exact ⟨Grid.ofCoordinateLowerFrom_vertices .., Grid.ofCoordinateLowerFrom_paths ..⟩
 
 /-- Each source occurrence agrees in point, tangent and raw winding with its original coordinate restriction. -/
@@ -1217,7 +1218,7 @@ private theorem phase_factor_zero : phaseFactors 0 = (⟨0, -1⟩ : Canonical) :
 
 /-- The old quotient curve's true denominator domain follows from its retained unit quadrance floor. -/
 private theorem original_phase_defined (quarter : Quadrant) (time : Rational) :
-    (QuotientTrace.traces.get quarter).outputCurve.denominatorAt time ≠ 0 := by
+    (QuotientTrace.traces.get quarter).output.outputCurve.denominatorAt time ≠ 0 := by
   have floor := QuotientTrace.output_denominator_one_le quarter time
   intro zero
   rewrite [zero, Canonical.normSq_zero] at floor
@@ -1225,30 +1226,30 @@ private theorem original_phase_defined (quarter : Quadrant) (time : Rational) :
 
 /-- The same original quotient point has its genuine unit norm before denominator clearing. -/
 private theorem original_phase_norm (quarter : Quadrant) (time : Rational) :
-    ((QuotientTrace.traces.get quarter).outputCurve.point time).normSq = 1 := by
+    ((QuotientTrace.traces.get quarter).output.outputCurve.point time).normSq = 1 := by
   let trace := QuotientTrace.traces.get quarter
   have norm := Transition.FramePath.quotient_norm
     (arcPreparations.get quarter) time
     (QuotientTrace.data quarter time) (QuotientTrace.frames quarter time) trace
-  have point := trace.outputPrepared.path_normSq time (original_phase_defined quarter time)
+  have point := trace.output.outputPrepared.path_normSq time (original_phase_defined quarter time)
   have positive := Transition.FramePath.quotient_scale_positive
     (arcPreparations.get quarter) time trace
   have nonzero := Fraction.Field.mul_ne_zero_direct positive.ne' positive.ne'
   apply Fraction.mul_left_cancel_of_nonzero nonzero
-  change (trace.outputCurve.denominatorAt time).normSq *
-      (trace.outputCurve.denominatorAt time).normSq * (trace.outputCurve.point time).normSq =
-    (trace.outputCurve.denominatorAt time).normSq * (trace.outputCurve.denominatorAt time).normSq * 1
-  exact (show _ = (trace.outputCurve.denominatorAt time).normSq ^ 2 *
-      (trace.outputCurve.point time).normSq by ring1).trans
+  change (trace.output.outputCurve.denominatorAt time).normSq *
+      (trace.output.outputCurve.denominatorAt time).normSq * (trace.output.outputCurve.point time).normSq =
+    (trace.output.outputCurve.denominatorAt time).normSq * (trace.output.outputCurve.denominatorAt time).normSq * 1
+  exact (show _ = (trace.output.outputCurve.denominatorAt time).normSq ^ 2 *
+      (trace.output.outputCurve.point time).normSq by ring1).trans
     (point.symm.trans (norm.trans (by ring1)))
 
 /-- Construct only the missing actual phase curves by scaling each saved old quotient numerator. -/
 public def phaseCurves := vectorOfFn fun quarter : Quadrant =>
-  (QuotientTrace.traces.get quarter).outputCurve.scale (phaseFactors quarter)
+  (QuotientTrace.traces.get quarter).output.outputCurve.scale (phaseFactors quarter)
 
 /-- Each missing phase differential reuses the complete old denominator derivative cache. -/
 private def phaseDifferentials := DependentVector.ofFn fun quarter : Quadrant =>
-  (QuotientTrace.traces.get quarter).outputPrepared.differential.scale (phaseFactors quarter)
+  (QuotientTrace.traces.get quarter).output.outputPrepared.differential.scale (phaseFactors quarter)
     (phaseCurves quarter) (vectorOfFn_apply _ quarter)
 
 /-- Each new phase preparation adopts its supplied differential once at the original two endpoints. -/
@@ -1257,7 +1258,7 @@ public def phasePreparations := DependentVector.ofFn fun quarter : Quadrant =>
 
 /-- The missing transformed phase retains exactly the original denominator polynomial. -/
 private theorem phase_denominator (quarter : Quadrant) : (phaseCurves quarter).denominator =
-    (QuotientTrace.traces.get quarter).outputCurve.denominator := by
+    (QuotientTrace.traces.get quarter).output.outputCurve.denominator := by
   dsimp only [phaseCurves]
   rewrite [vectorOfFn_apply]
   rfl
@@ -1265,7 +1266,7 @@ private theorem phase_denominator (quarter : Quadrant) : (phaseCurves quarter).d
 /-- The transformed phase has the exact original denominator-derivative table, not a replay of that work. -/
 private theorem phase_denominator_derivative (quarter : Quadrant) :
     (phaseDifferentials.get quarter).denominatorDerivative =
-      (QuotientTrace.traces.get quarter).outputPrepared.differential.denominatorDerivative := by
+      (QuotientTrace.traces.get quarter).output.outputPrepared.differential.denominatorDerivative := by
   dsimp only [phaseDifferentials]
   rewrite [DependentVector.ofFn_get]
   exact Differential.scale_denominatorDerivative _ _ _ _
@@ -1273,7 +1274,7 @@ private theorem phase_denominator_derivative (quarter : Quadrant) :
 /-- The actual missing transformed phase point is the cached inverse seam factor times the original quotient point. -/
 private theorem phase_point (quarter : Quadrant) (time : Rational) :
     (phaseCurves quarter).point time = phaseFactors quarter *
-      (QuotientTrace.traces.get quarter).outputCurve.point time := by
+      (QuotientTrace.traces.get quarter).output.outputCurve.point time := by
   dsimp only [phaseCurves]
   rewrite [vectorOfFn_apply]
   exact RationalCurve.scale_point _ _ _
@@ -1321,13 +1322,13 @@ private theorem phase_defined (quarter : Quadrant) (time : Rational) :
 private theorem phase_multiple (quarter : Quadrant) (time : Rational) :
     Path.value (phasePreparations.get quarter).edge 1 time =
       (⟨(phaseFactors quarter).re, (phaseFactors quarter).im⟩ : Pair Rational 1) *
-        Path.value (QuotientTrace.traces.get quarter).outputPrepared.edge 1 time := by
+        Path.value (QuotientTrace.traces.get quarter).output.outputPrepared.edge 1 time := by
   have actual := (phasePreparations.get quarter).value_eq 1 time (phase_defined quarter time)
   change Path.value (phasePreparations.get quarter).edge 1 time =
     Pair.scale ((phaseCurves quarter).denominatorAt time).normSq
       (⟨((phaseCurves quarter).point time).re, ((phaseCurves quarter).point time).im⟩ : Pair Rational 1) at actual
   rewrite [actual, phase_point,
-    (QuotientTrace.traces.get quarter).outputPrepared.value_eq 1 time (original_phase_defined quarter time)]
+    (QuotientTrace.traces.get quarter).output.outputPrepared.value_eq 1 time (original_phase_defined quarter time)]
   dsimp only [RationalCurve.denominatorAt]
   rewrite [phase_denominator]
   apply Pair.ext <;> dsimp only [Pair.scale, Prepared.position]
@@ -1359,13 +1360,13 @@ private theorem phase_readings (quarter : Quadrant) :
         Direction.branchCarry image.traversal.initial.direction image.traversal.terminal.direction -
           Direction.branchCarry source.traversal.initial.direction source.traversal.terminal.direction ∧
       (phasePreparations.get quarter).edge.doubledWinding =
-        (QuotientTrace.traces.get quarter).outputPrepared.edge.doubledWinding -
+        (QuotientTrace.traces.get quarter).output.outputPrepared.edge.doubledWinding -
         (Sign.Jump.signJump 1 ((phasePreparations.get quarter).edge.imagPart.eval source.interval.lower *
           ((phaseFactors quarter).im *
-            (QuotientTrace.traces.get quarter).outputPrepared.edge.imagPart.eval source.interval.lower)) : Int) +
+            (QuotientTrace.traces.get quarter).output.outputPrepared.edge.imagPart.eval source.interval.lower)) : Int) +
         Sign.Jump.signJump 1 ((phasePreparations.get quarter).edge.imagPart.eval source.interval.upper *
           ((phaseFactors quarter).im *
-            (QuotientTrace.traces.get quarter).outputPrepared.edge.imagPart.eval source.interval.upper)) := by
+            (QuotientTrace.traces.get quarter).output.outputPrepared.edge.imagPart.eval source.interval.upper)) := by
   have first : (phaseComparisons.get quarter).interval.lower = 0 :=
     (phaseComparisons.get quarter).start_eq.trans (phasePreparations.get quarter).edge_start
   have last : (phaseComparisons.get quarter).interval.upper = 1 :=
@@ -1530,8 +1531,8 @@ private theorem jacobian_unit (quarter : Quadrant) (time : Rational) :
 
 /-- The old phase polynomial keeps its original denominator clearing of that same actual Jacobian column. -/
 private theorem original_phase_value (quarter : Quadrant) (time : Rational) :
-    Path.value (QuotientTrace.traces.get quarter).outputPrepared.edge 1 time =
-      Pair.scale ((QuotientTrace.traces.get quarter).outputCurve.denominatorAt time).normSq
+    Path.value (QuotientTrace.traces.get quarter).output.outputPrepared.edge 1 time =
+      Pair.scale ((QuotientTrace.traces.get quarter).output.outputCurve.denominatorAt time).normSq
         (⟨(QuotientTrace.data quarter time).jacobian.a,
           (QuotientTrace.data quarter time).jacobian.c⟩ : Pair Rational 1) := by
   rewrite [jacobian_unit]
@@ -1572,7 +1573,7 @@ private theorem frame_phase_column (quarter : Quadrant) (time : Rational) :
 
 /-- Retain the actual positive ratio between the phase denominator clearing and signed Möbius speed. -/
 private def phaseFrameClearing (quarter : Quadrant) (time : Rational) :=
-  ((QuotientTrace.traces.get quarter).outputCurve.denominatorAt time).normSq / CommonTime.speed time
+  ((QuotientTrace.traces.get quarter).output.outputCurve.denominatorAt time).normSq / CommonTime.speed time
 
 /-- The phase ratio is positive on the actual original closed interval, including both endpoints. -/
 private theorem phase_frame_positive (quarter : Quadrant) (time : Rational) (inside : 0 ≤ time ∧ time ≤ 1) :
@@ -1601,17 +1602,17 @@ private theorem phase_frame_reading (quarter : Quadrant) (time : Rational) (insi
   change (transform (seam quarter).target.map.matrix
       (transform (QuotientTrace.data quarter time).jacobian (sourceAxis quarter))).y = _ at imaginary
   have cancel := Fraction.Field.div_mul_cancel_of_ne
-    ((QuotientTrace.traces.get quarter).outputCurve.denominatorAt time).normSq
+    ((QuotientTrace.traces.get quarter).output.outputCurve.denominatorAt time).normSq
     (CommonTime.speed time) (CommonTime.speed_positive time inside.1).ne'
   have half := Fraction.Field.inv_mul_cancel (2 : Rational) (by decide)
   have scalar : phaseFrameClearing quarter time * CommonTime.speed time * (2⁻¹ * 2) =
-      ((QuotientTrace.traces.get quarter).outputCurve.denominatorAt time).normSq := by
+      ((QuotientTrace.traces.get quarter).output.outputCurve.denominatorAt time).normSq := by
     dsimp only [phaseFrameClearing]
     rewrite [cancel, half]
     exact Fraction.Field.mul_one_direct _
   have paid (value : Rational) : phaseFrameClearing quarter time * CommonTime.speed time *
       (2⁻¹ * (2 * value)) =
-        ((QuotientTrace.traces.get quarter).outputCurve.denominatorAt time).normSq * value := by
+        ((QuotientTrace.traces.get quarter).output.outputCurve.denominatorAt time).normSq * value := by
     calc
       _ = (phaseFrameClearing quarter time * CommonTime.speed time * (2⁻¹ * 2)) * value := by ring1
       _ = _ := congrArg (fun scalar : Rational => scalar * value) scalar
@@ -1620,13 +1621,13 @@ private theorem phase_frame_reading (quarter : Quadrant) (time : Rational) (insi
   all_goals simp only [Gaussian.Basic.mul_re, Gaussian.Basic.mul_im, Pair.mul_re, Pair.mul_im]
   · have actual := paid ((phaseFactors quarter).re * (QuotientTrace.data quarter time).jacobian.a -
       (phaseFactors quarter).im * (QuotientTrace.data quarter time).jacobian.c)
-    exact (show _ = ((QuotientTrace.traces.get quarter).outputCurve.denominatorAt time).normSq *
+    exact (show _ = ((QuotientTrace.traces.get quarter).output.outputCurve.denominatorAt time).normSq *
         ((phaseFactors quarter).re * (QuotientTrace.data quarter time).jacobian.a -
           (phaseFactors quarter).im * (QuotientTrace.data quarter time).jacobian.c) by ring1).trans
       (actual.symm.trans (by ring1))
   · have actual := paid ((phaseFactors quarter).re * (QuotientTrace.data quarter time).jacobian.c +
       (phaseFactors quarter).im * (QuotientTrace.data quarter time).jacobian.a)
-    exact (show _ = ((QuotientTrace.traces.get quarter).outputCurve.denominatorAt time).normSq *
+    exact (show _ = ((QuotientTrace.traces.get quarter).output.outputCurve.denominatorAt time).normSq *
         ((phaseFactors quarter).re * (QuotientTrace.data quarter time).jacobian.c +
           (phaseFactors quarter).im * (QuotientTrace.data quarter time).jacobian.a) by ring1).trans
       (actual.symm.trans (by ring1))
@@ -2631,7 +2632,7 @@ public theorem common_realization (index : Fin 4) :
 /-- Construct the four missing common-coordinate leaves after deriving their whole-strip norm and imaginary floors. -/
 @[expose] public def leaves : DependentVector (fun index : Fin 4 =>
     {retained : LeafData (coordinateBanks index 0) (coordinateBanks index 1) Box.unit 2 //
-      retained.1 = vertices Box.unit}) := .ofFn fun index =>
+      retained.vertices = vertices Box.unit}) := .ofFn fun index =>
   Strip.prepare Box.unit matrices (rays index) (coordinateBanks index) (common_realization index)
     2 (rays_floor index).2.symm (by decide) rfl (by decide) 0 displacement_zero (by decide)
 
@@ -4074,15 +4075,15 @@ private theorem phase_coefficient (quarter : Quadrant) (time : Rational)
     (lower : 0 ≤ time) (upper : time ≤ 1) :
     (phasePreparations.get quarter).turningCoefficient 1 time =
       QuotientTrace.Windows.coefficient quarter time := by
-  let source := (QuotientTrace.traces.get quarter).outputPrepared
+  let source := (QuotientTrace.traces.get quarter).output.outputPrepared
   let target := phasePreparations.get quarter
   have same : phaseCurves quarter = _ := vectorOfFn_apply _ quarter
   let adopted := target.cast same
   have point : adopted.position 1 time =
       (⟨(phaseFactors quarter).re, (phaseFactors quarter).im⟩ : Pair Rational 1) * source.position 1 time := by
-    have actual := (QuotientTrace.traces.get quarter).outputCurve.scale_point (phaseFactors quarter) time
+    have actual := (QuotientTrace.traces.get quarter).output.outputCurve.scale_point (phaseFactors quarter) time
     apply Pair.ext
-    · change (((QuotientTrace.traces.get quarter).outputCurve.scale (phaseFactors quarter)).point time).re = _
+    · change (((QuotientTrace.traces.get quarter).output.outputCurve.scale (phaseFactors quarter)).point time).re = _
       rewrite [actual]
       change (phaseFactors quarter).re * _ - (phaseFactors quarter).im * _ =
         (phaseFactors quarter).re * _ - 1 * (phaseFactors quarter).im * _

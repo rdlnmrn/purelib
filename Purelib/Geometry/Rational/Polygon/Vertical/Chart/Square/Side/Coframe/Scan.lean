@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Rational.Polygon.Vertical.Chart.Square.Side.Coframe
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Frame.Clearance
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Frame.Clearance
 import Purelib.Data.Gaussian.Cast
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Geometry.Triangles.BarycentricSquare.Segment
@@ -11,6 +11,7 @@ import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Winding
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Euler.Chain.PeriodFrame
 import Purelib.Tactic.Ring
+import Purelib.RationalFunctions.Curve.Turning.Clearance -- shake: keep
 
 /-! # Exact native and metric-coframe winding scans of the original half-side -/
 

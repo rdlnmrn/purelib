@@ -1,4 +1,6 @@
 module
+import Purelib.Integration.Cell.Source.Reverse
+import Purelib.Integration.Partition.Unit.Reverse
 import Purelib.Integration.Cell.Source.Continuous.Affine
 import Purelib.Integration.Cell.Source.Continuous.Affine.Reverse
 import Purelib.Data.Rat.Fraction.Cast.Order

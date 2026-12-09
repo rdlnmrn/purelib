@@ -362,19 +362,20 @@ theorem trace_reparameterization_cell_sample_le {reference : RefinementProgram}
 
 section
 
-variable {reference : RefinementProgram}
-variable (sourceAdmitted : source.Admits first) (referenceAdmitted : reference.Admits second)
-variable (map tangent : Rational → Rational) (closed : map 1 = map 0)
-variable (inside : ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ map time ∧ map time ≤ 1)
-variable (tangentBound displacementBound remainderBound : Rational)
-variable (tangentNonnegative : 0 ≤ tangentBound) (remainderNonnegative : 0 ≤ remainderBound)
-variable (tangent_le : ∀ time, 0 ≤ time → time ≤ 1 → tangent time ^ 2 ≤ tangentBound)
-variable (displacement : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (map x - map y) ^ 2 ≤ displacementBound * (x - y) ^ 2)
-variable (remainder : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (map x - map y - tangent y * (x - y)) ^ 2 ≤ remainderBound * (x - y) ^ 4)
-variable (chain : ∀ time, 0 ≤ time → time ≤ 1 →
-  first time + Canonical.conj (first time) = second (map time) * (⟨tangent time, 0⟩ : Canonical))
+variable
+  {reference : RefinementProgram}
+  (sourceAdmitted : source.Admits first) (referenceAdmitted : reference.Admits second)
+  (map tangent : Rational → Rational) (closed : map 1 = map 0)
+  (inside : ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ map time ∧ map time ≤ 1)
+  (tangentBound displacementBound remainderBound : Rational)
+  (tangentNonnegative : 0 ≤ tangentBound) (remainderNonnegative : 0 ≤ remainderBound)
+  (tangent_le : ∀ time, 0 ≤ time → time ≤ 1 → tangent time ^ 2 ≤ tangentBound)
+  (displacement : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (map x - map y) ^ 2 ≤ displacementBound * (x - y) ^ 2)
+  (remainder : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (map x - map y - tangent y * (x - y)) ^ 2 ≤ remainderBound * (x - y) ^ 4)
+  (chain : ∀ time, 0 ≤ time → time ≤ 1 →
+    first time + Canonical.conj (first time) = second (map time) * (⟨tangent time, 0⟩ : Canonical))
 
 include sourceAdmitted referenceAdmitted closed inside tangentNonnegative remainderNonnegative
 include tangent_le displacement remainder chain
@@ -785,39 +786,40 @@ def trace_path_outputs_ofObservations {Point : Type u} {Step : Point → Point �
 
 section TraceIntervals
 
-variable {Point : Type u} {Step : Point → Point → Type v} {Included : Point → Prop}
-variable {startVertex : Point} {vertices : List Point}
-variable (path : Data.List.Path Step Included startVertex vertices)
-variable (program : ∀ {sourceVertex targetVertex}, Step sourceVertex targetVertex → RefinementProgram)
-variable (coefficient : ∀ {sourceVertex targetVertex}, Step sourceVertex targetVertex → Rational → Canonical)
-variable (admitted : ∀ index : Fin vertices.length, (program (path.step index)).Admits (coefficient (path.step index)))
-variable (coordinate : Point → Rational) (map tangent : Fin vertices.length → Rational → Rational)
-variable (initial : ∀ index, map index 0 = coordinate (path.sourceIndex index))
-variable (finish : ∀ index, map index 1 = coordinate (path.targetIndex index))
-variable (inside : ∀ index time, 0 ≤ time → time ≤ 1 → 0 ≤ map index time ∧ map index time ≤ 1)
-variable (tangentBound displacementBound remainderBound : Fin vertices.length → Rational)
-variable (tangent_le : ∀ index time, 0 ≤ time → time ≤ 1 → tangent index time ^ 2 ≤ tangentBound index)
-variable (displacement : ∀ index x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (map index x - map index y) ^ 2 ≤ displacementBound index * (x - y) ^ 2)
-variable (remainder : ∀ index x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (map index x - map index y - tangent index y * (x - y)) ^ 2 ≤ remainderBound index * (x - y) ^ 4)
-variable (reference : RefinementProgram) (referenceCoefficient : Rational → Canonical)
-variable (chain : ∀ index time, 0 ≤ time → time ≤ 1 →
-  coefficient (path.step index) time + Canonical.conj (coefficient (path.step index) time) =
-    referenceCoefficient (map index time) * (⟨tangent index time, 0⟩ : Canonical))
-variable (targetAdmitted : target.Admits second)
-variable (targetMap targetTangent : Rational → Rational)
-variable (targetInitial : targetMap 0 = coordinate startVertex)
-variable (targetFinish : targetMap 1 = coordinate path.terminal)
-variable (targetInside : ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ targetMap time ∧ targetMap time ≤ 1)
-variable (targetTangentBound targetDisplacementBound targetRemainderBound : Rational)
-variable (targetTangent_le : ∀ time, 0 ≤ time → time ≤ 1 → targetTangent time ^ 2 ≤ targetTangentBound)
-variable (targetDisplacement : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (targetMap x - targetMap y) ^ 2 ≤ targetDisplacementBound * (x - y) ^ 2)
-variable (targetRemainder : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (targetMap x - targetMap y - targetTangent y * (x - y)) ^ 2 ≤ targetRemainderBound * (x - y) ^ 4)
-variable (targetChain : ∀ time, 0 ≤ time → time ≤ 1 →
-  second time = referenceCoefficient (targetMap time) * (⟨targetTangent time, 0⟩ : Canonical))
+variable
+  {Point : Type u} {Step : Point → Point → Type v} {Included : Point → Prop}
+  {startVertex : Point} {vertices : List Point}
+  (path : Data.List.Path Step Included startVertex vertices)
+  (program : ∀ {sourceVertex targetVertex}, Step sourceVertex targetVertex → RefinementProgram)
+  (coefficient : ∀ {sourceVertex targetVertex}, Step sourceVertex targetVertex → Rational → Canonical)
+  (admitted : ∀ index : Fin vertices.length, (program (path.step index)).Admits (coefficient (path.step index)))
+  (coordinate : Point → Rational) (map tangent : Fin vertices.length → Rational → Rational)
+  (initial : ∀ index, map index 0 = coordinate (path.sourceIndex index))
+  (finish : ∀ index, map index 1 = coordinate (path.targetIndex index))
+  (inside : ∀ index time, 0 ≤ time → time ≤ 1 → 0 ≤ map index time ∧ map index time ≤ 1)
+  (tangentBound displacementBound remainderBound : Fin vertices.length → Rational)
+  (tangent_le : ∀ index time, 0 ≤ time → time ≤ 1 → tangent index time ^ 2 ≤ tangentBound index)
+  (displacement : ∀ index x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (map index x - map index y) ^ 2 ≤ displacementBound index * (x - y) ^ 2)
+  (remainder : ∀ index x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (map index x - map index y - tangent index y * (x - y)) ^ 2 ≤ remainderBound index * (x - y) ^ 4)
+  (reference : RefinementProgram) (referenceCoefficient : Rational → Canonical)
+  (chain : ∀ index time, 0 ≤ time → time ≤ 1 →
+    coefficient (path.step index) time + Canonical.conj (coefficient (path.step index) time) =
+      referenceCoefficient (map index time) * (⟨tangent index time, 0⟩ : Canonical))
+  (targetAdmitted : target.Admits second)
+  (targetMap targetTangent : Rational → Rational)
+  (targetInitial : targetMap 0 = coordinate startVertex)
+  (targetFinish : targetMap 1 = coordinate path.terminal)
+  (targetInside : ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ targetMap time ∧ targetMap time ≤ 1)
+  (targetTangentBound targetDisplacementBound targetRemainderBound : Rational)
+  (targetTangent_le : ∀ time, 0 ≤ time → time ≤ 1 → targetTangent time ^ 2 ≤ targetTangentBound)
+  (targetDisplacement : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (targetMap x - targetMap y) ^ 2 ≤ targetDisplacementBound * (x - y) ^ 2)
+  (targetRemainder : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (targetMap x - targetMap y - targetTangent y * (x - y)) ^ 2 ≤ targetRemainderBound * (x - y) ^ 4)
+  (targetChain : ∀ time, 0 ≤ time → time ≤ 1 →
+    second time = referenceCoefficient (targetMap time) * (⟨targetTangent time, 0⟩ : Canonical))
 
 include admitted initial finish inside tangent_le displacement remainder chain targetAdmitted
   targetInitial targetFinish targetInside targetTangent_le targetDisplacement targetRemainder targetChain
@@ -968,30 +970,31 @@ end TraceIntervals
 
 section ImaginaryPairs
 
-variable {reference : RefinementProgram} {referenceCoefficient : Rational → Canonical}
-variable (sourceAdmitted : source.Admits first) (targetAdmitted : target.Admits second)
-variable (sourceMap sourceTangent targetMap targetTangent : Rational → Rational)
-variable (initial : sourceMap 0 = targetMap 0) (terminal : sourceMap 1 = targetMap 1)
-variable (sourceInside : ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ sourceMap time ∧ sourceMap time ≤ 1)
-variable (targetInside : ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ targetMap time ∧ targetMap time ≤ 1)
-variable (sourceTangentBound sourceDisplacementBound sourceRemainderBound : Rational)
-variable (targetTangentBound targetDisplacementBound targetRemainderBound : Rational)
-variable (sourceTangentNonnegative : 0 ≤ sourceTangentBound) (sourceRemainderNonnegative : 0 ≤ sourceRemainderBound)
-variable (targetTangentNonnegative : 0 ≤ targetTangentBound) (targetRemainderNonnegative : 0 ≤ targetRemainderBound)
-variable (sourceTangent_le : ∀ time, 0 ≤ time → time ≤ 1 → sourceTangent time ^ 2 ≤ sourceTangentBound)
-variable (targetTangent_le : ∀ time, 0 ≤ time → time ≤ 1 → targetTangent time ^ 2 ≤ targetTangentBound)
-variable (sourceDisplacement : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (sourceMap x - sourceMap y) ^ 2 ≤ sourceDisplacementBound * (x - y) ^ 2)
-variable (targetDisplacement : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (targetMap x - targetMap y) ^ 2 ≤ targetDisplacementBound * (x - y) ^ 2)
-variable (sourceRemainder : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (sourceMap x - sourceMap y - sourceTangent y * (x - y)) ^ 2 ≤ sourceRemainderBound * (x - y) ^ 4)
-variable (targetRemainder : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
-  (targetMap x - targetMap y - targetTangent y * (x - y)) ^ 2 ≤ targetRemainderBound * (x - y) ^ 4)
-variable (sourceChain : ∀ time, 0 ≤ time → time ≤ 1 →
-  (⟨(first time).im, 0⟩ : Canonical) = referenceCoefficient (sourceMap time) * (⟨sourceTangent time, 0⟩ : Canonical))
-variable (targetChain : ∀ time, 0 ≤ time → time ≤ 1 →
-  second time = referenceCoefficient (targetMap time) * (⟨targetTangent time, 0⟩ : Canonical))
+variable
+  {reference : RefinementProgram} {referenceCoefficient : Rational → Canonical}
+  (sourceAdmitted : source.Admits first) (targetAdmitted : target.Admits second)
+  (sourceMap sourceTangent targetMap targetTangent : Rational → Rational)
+  (initial : sourceMap 0 = targetMap 0) (terminal : sourceMap 1 = targetMap 1)
+  (sourceInside : ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ sourceMap time ∧ sourceMap time ≤ 1)
+  (targetInside : ∀ time, 0 ≤ time → time ≤ 1 → 0 ≤ targetMap time ∧ targetMap time ≤ 1)
+  (sourceTangentBound sourceDisplacementBound sourceRemainderBound : Rational)
+  (targetTangentBound targetDisplacementBound targetRemainderBound : Rational)
+  (sourceTangentNonnegative : 0 ≤ sourceTangentBound) (sourceRemainderNonnegative : 0 ≤ sourceRemainderBound)
+  (targetTangentNonnegative : 0 ≤ targetTangentBound) (targetRemainderNonnegative : 0 ≤ targetRemainderBound)
+  (sourceTangent_le : ∀ time, 0 ≤ time → time ≤ 1 → sourceTangent time ^ 2 ≤ sourceTangentBound)
+  (targetTangent_le : ∀ time, 0 ≤ time → time ≤ 1 → targetTangent time ^ 2 ≤ targetTangentBound)
+  (sourceDisplacement : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (sourceMap x - sourceMap y) ^ 2 ≤ sourceDisplacementBound * (x - y) ^ 2)
+  (targetDisplacement : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (targetMap x - targetMap y) ^ 2 ≤ targetDisplacementBound * (x - y) ^ 2)
+  (sourceRemainder : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (sourceMap x - sourceMap y - sourceTangent y * (x - y)) ^ 2 ≤ sourceRemainderBound * (x - y) ^ 4)
+  (targetRemainder : ∀ x y, 0 ≤ x → x ≤ 1 → 0 ≤ y → y ≤ 1 →
+    (targetMap x - targetMap y - targetTangent y * (x - y)) ^ 2 ≤ targetRemainderBound * (x - y) ^ 4)
+  (sourceChain : ∀ time, 0 ≤ time → time ≤ 1 →
+    (⟨(first time).im, 0⟩ : Canonical) = referenceCoefficient (sourceMap time) * (⟨sourceTangent time, 0⟩ : Canonical))
+  (targetChain : ∀ time, 0 ≤ time → time ≤ 1 →
+    second time = referenceCoefficient (targetMap time) * (⟨targetTangent time, 0⟩ : Canonical))
 
 include sourceAdmitted targetAdmitted initial terminal sourceInside targetInside
   sourceTangentNonnegative sourceRemainderNonnegative targetTangentNonnegative targetRemainderNonnegative

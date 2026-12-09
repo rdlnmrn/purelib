@@ -300,6 +300,7 @@ theorem Weights.strict_side_of_supporting_line
     have reading : Affine.affineCombination weights.secondWeight second
         weights.thirdWeight third = point := by
       apply Eq.trans _ weights.readback
+      dsimp only [Weights.firstWeight] at firstZero
       apply Point.ext <;> dsimp only [Affine.affineCombination, Affine.affineCombinationThree] <;>
         rewrite [firstZero] <;> ring1
     exact Or.inr (Or.inl (strict_of_supporting_weights weights.secondWeight weights.thirdWeight
@@ -313,6 +314,7 @@ theorem Weights.strict_side_of_supporting_line
     have reading : Affine.affineCombination weights.thirdWeight third
         weights.firstWeight first = point := by
       apply Eq.trans _ weights.readback
+      dsimp only [Weights.secondWeight] at secondZero
       apply Point.ext <;> dsimp only [Affine.affineCombination, Affine.affineCombinationThree] <;>
         rewrite [secondZero] <;> ring1
     exact Or.inr (Or.inr (strict_of_supporting_weights weights.thirdWeight weights.firstWeight
@@ -326,6 +328,7 @@ theorem Weights.strict_side_of_supporting_line
     have reading : Affine.affineCombination weights.firstWeight first
         weights.secondWeight second = point := by
       apply Eq.trans _ weights.readback
+      dsimp only [Weights.thirdWeight] at thirdZero
       apply Point.ext <;> dsimp only [Affine.affineCombination, Affine.affineCombinationThree] <;>
         rewrite [thirdZero] <;> ring1
     exact Or.inl (strict_of_supporting_weights weights.firstWeight weights.secondWeight

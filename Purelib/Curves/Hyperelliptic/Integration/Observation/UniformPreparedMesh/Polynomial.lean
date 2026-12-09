@@ -5,7 +5,6 @@ public import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Polyn
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
 import Purelib.Data.List.DependentProduct
 public import Purelib.Riemann.Integration.PreparedRefinementMovement
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
 import Purelib.Data.Gaussian.Norm.Sum.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
@@ -83,25 +82,41 @@ theorem polynomialFinish_inside {parent : CenteredEdge curve basis} (patch : Pre
 
 namespace PolynomialWork
 
+section
+
+attribute [local irreducible]
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.normalize
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.scale
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Polynomial.Geometry.ClearPath.ClearSegment.pointAt
+  UniformBounds.build UniformBounds.request Spatial.Coordinate.build
+
+set_option genInjectivity false in
 /-- The three complete pre-stage caches at one original bounded covered occurrence.
 
 The initial request is the actual stage-zero request, not an auxiliary search
 that is discarded. Positive stages reuse its numerator ceiling and scale.
 -/
-@[expose] def Entry {parents : List (CenteredEdge curve basis)}
-    (covered : CoveredParents count parents) (floor : Nat)
-    (differential : OddPowerDifferential curve.polynomial) (index : Fin parents.length) : Type _ :=
-    (_coordinate : { value : Spatial.Coordinate
-      (polynomialStart (parents[index.val]'index.isLt)).coordinate
-      (polynomialFinish (parents[index.val]'index.isLt)).coordinate //
-      value = Spatial.Coordinate.build _ _ }) ×
-    (bounds : { value : UniformBounds ((covered.entry index).val.neighborhood count) //
-      value = UniformBounds.build ((covered.entry index).val.neighborhood count) }) ×
-    { request : UniformRequest bounds.val 0 (differential.numerator.scale differential.scale) floor
-        (quarterRadius 1 0 / 4) //
-      request = bounds.val.request 0 (differential.numerator.scale differential.scale) floor
-        (quarterRadius 1 0 / 4)
-        (Order.Field.div_pos_direct (quarterRadius_pos (by decide +kernel) 0) (by decide +kernel)) }
+structure Entry (parent : CenteredEdge curve basis) (patch : PreparedPatch parent)
+    (count floor : Nat) (differential : OddPowerDifferential curve.polynomial) where
+  /-- The retained spatial coordinate segment between the occurrence's start and finish points. -/
+  coordinate : Spatial.Coordinate (polynomialStart parent).coordinate (polynomialFinish parent).coordinate
+  /-- The coordinate cache is literally constructed from the start and finish coordinates. -/
+  coordinate_eq : coordinate = Spatial.Coordinate.build _ _
+  /-- The retained uniform neighborhood bounds at this bounded occurrence. -/
+  bounds : UniformBounds (patch.neighborhood count)
+  /-- The uniform bounds are literally constructed from the occurrence's covered neighborhood. -/
+  bounds_eq : bounds = UniformBounds.build (patch.neighborhood count)
+  /-- The retained stage-zero uniform request for the scaled differential numerator. -/
+  request : UniformRequest bounds 0 (differential.numerator.scale differential.scale) floor
+    (quarterRadius 1 0 / 4)
+  /-- The stage-zero request is literally built from the retained uniform bounds. -/
+  request_eq : request = bounds.request 0 (differential.numerator.scale differential.scale) floor
+    (quarterRadius 1 0 / 4)
+    (Order.Field.div_pos_direct (quarterRadius_pos (by decide +kernel) 0) (by decide +kernel))
+
+end
 
 end PolynomialWork
 
@@ -109,7 +124,8 @@ end PolynomialWork
 @[expose] def PolynomialWork {parents : List (CenteredEdge curve basis)}
     (covered : CoveredParents count parents) (floor : Nat)
     (differential : OddPowerDifferential curve.polynomial) : Type _ :=
-  DependentProduct parents (PolynomialWork.Entry covered floor differential)
+  DependentProduct parents (fun index =>
+    PolynomialWork.Entry (parents[index.val]'index.isLt) (covered.entry index).val count floor differential)
 
 namespace PolynomialWork
 
@@ -137,7 +153,7 @@ def build (covered : CoveredParents count parents) (floor : Nat)
     let request := bounds.request 0 (differential.numerator.scale differential.scale) floor
       (quarterRadius 1 0 / 4)
       (Order.Field.div_pos_direct (quarterRadius_pos (by decide +kernel) 0) (by decide +kernel))
-    ⟨⟨coordinate, rfl⟩, ⟨bounds, rfl⟩, ⟨request, rfl⟩⟩)
+    ⟨coordinate, rfl, bounds, rfl, request, rfl⟩)
 
 /-- The complete finite work product retains the original per-occurrence three-factory execution. -/
 private theorem packaged_build_factory (covered : CoveredParents count parents) (floor : Nat)
@@ -150,7 +166,7 @@ private theorem packaged_build_factory (covered : CoveredParents count parents) 
       let request := bounds.request 0 (differential.numerator.scale differential.scale) floor
         (quarterRadius 1 0 / 4)
         (Order.Field.div_pos_direct (quarterRadius_pos (by decide +kernel) 0) (by decide +kernel))
-      ⟨⟨coordinate, rfl⟩, ⟨bounds, rfl⟩, ⟨request, rfl⟩⟩) := by rfl
+      ⟨coordinate, rfl, bounds, rfl, request, rfl⟩) := by rfl
 
 /-- The complete finite work product retains the original per-occurrence three-factory execution. -/
 theorem build_factory (covered : CoveredParents count parents) (floor : Nat)
@@ -163,7 +179,7 @@ theorem build_factory (covered : CoveredParents count parents) (floor : Nat)
       let request := bounds.request 0 (differential.numerator.scale differential.scale) floor
         (quarterRadius 1 0 / 4)
         (Order.Field.div_pos_direct (quarterRadius_pos (by decide +kernel) 0) (by decide +kernel))
-      ⟨⟨coordinate, rfl⟩, ⟨bounds, rfl⟩, ⟨request, rfl⟩⟩) :=
+      ⟨coordinate, rfl, bounds, rfl, request, rfl⟩) :=
   packaged_build_factory covered floor differential
 
 namespace Models
@@ -171,12 +187,12 @@ namespace Models
 /-- The actual selected request and whole model at one original occurrence of the same retained work product. -/
 @[expose] def Entry (work : PolynomialWork covered floor differential) (stage : Nat)
     (index : Fin parents.length) : Type _ :=
-    (request : { value : UniformRequest (work.entry index).2.1.val 0
+    (request : { value : UniformRequest (work.entry index).bounds 0
       (differential.numerator.scale differential.scale) floor (quarterRadius 1 stage / 4) //
-      value = (work.entry index).2.2.val.atStage stage }) ×
-    { model : PolynomialModel (differential := differential) request.val (work.entry index).1.val
+      value = (work.entry index).request.atStage stage }) ×
+    { model : PolynomialModel (differential := differential) request.val (work.entry index).coordinate
         (quarterRadius_pos (by decide +kernel) stage) //
-      model = PolynomialModel.build request.val (work.entry index).1.val
+      model = PolynomialModel.build request.val (work.entry index).coordinate
         (quarterRadius_pos (by decide +kernel) stage) }
 
 end Models
@@ -188,24 +204,24 @@ end Models
 /-- Materialize every actual stage request before the polynomial model that consumes it. -/
 def models (work : PolynomialWork covered floor differential) (stage : Nat) : work.Models stage :=
   DependentProduct.ofFn parents (fun index =>
-    let request := (work.entry index).2.2.val.atStage stage
-    let model := PolynomialModel.build (differential := differential) request (work.entry index).1.val
+    let request := (work.entry index).request.atStage stage
+    let model := PolynomialModel.build (differential := differential) request (work.entry index).coordinate
       (quarterRadius_pos (by decide +kernel) stage)
     ⟨⟨request, rfl⟩, ⟨model, rfl⟩⟩)
 
 /-- The entire stage bank retains the actual request/model factory pair at every original occurrence. -/
 private theorem packaged_models_factory (work : PolynomialWork covered floor differential) (stage : Nat) :
     work.models stage = DependentProduct.ofFn parents (fun index =>
-      let request := (work.entry index).2.2.val.atStage stage
-      let model := PolynomialModel.build (differential := differential) request (work.entry index).1.val
+      let request := (work.entry index).request.atStage stage
+      let model := PolynomialModel.build (differential := differential) request (work.entry index).coordinate
         (quarterRadius_pos (by decide +kernel) stage)
       ⟨⟨request, rfl⟩, ⟨model, rfl⟩⟩) := by rfl
 
 /-- The entire stage bank retains the actual request/model factory pair at every original occurrence. -/
 theorem models_factory (work : PolynomialWork covered floor differential) (stage : Nat) :
     work.models stage = DependentProduct.ofFn parents (fun index =>
-      let request := (work.entry index).2.2.val.atStage stage
-      let model := PolynomialModel.build (differential := differential) request (work.entry index).1.val
+      let request := (work.entry index).request.atStage stage
+      let model := PolynomialModel.build (differential := differential) request (work.entry index).coordinate
         (quarterRadius_pos (by decide +kernel) stage)
       ⟨⟨request, rfl⟩, ⟨model, rfl⟩⟩) := packaged_models_factory work stage
 
@@ -251,8 +267,8 @@ theorem movement {parent : CenteredEdge curve basis} (patch : PreparedPatch pare
     (inside : (patch.neighborhood count).box.Contains (parent.edge.point 1))
     {remaining : List (CenteredEdge curve basis)} {tail : CoveredParents count remaining}
     (work : PolynomialWork (.cons patch inside tail) floor differential) :
-    Norm.Basic.normSq work.1.1.val.displacement = parent.edge.pointMovement := by
-  rewrite [work.1.1.val.displacement_eq]
+    Norm.Basic.normSq work.1.coordinate.displacement = parent.edge.pointMovement := by
+  rewrite [work.1.coordinate.displacement_eq]
   change Norm.Basic.normSq ((polynomialFinish parent).coordinate - (polynomialStart parent).coordinate) =
     Norm.Basic.normSq (parent.edge.point 1 - parent.edge.point 0)
   rewrite [parent.edge.point_one, parent.edge.point_zero]
@@ -267,7 +283,7 @@ theorem totalWeightedAllowance_eq : {parents : List (CenteredEdge curve basis)} 
   | parent :: remaining, .cons patch inside covered, work, models => by
       have allowance := models.1.2.val.weightedAllowance_eq
       change (cell work models).weightedAllowance =
-        Norm.Basic.normSq work.1.1.val.displacement * quarterRadius 1 stage at allowance
+        Norm.Basic.normSq work.1.coordinate.displacement * quarterRadius 1 stage at allowance
       rewrite [movement patch inside work] at allowance
       change (PathModel.mk (cell work models :: cells covered work.tail models.tail)).totalWeightedAllowance = _
       rewrite [PathModel.totalWeightedAllowance_cons, allowance,
@@ -335,7 +351,7 @@ private def certifyCons {parent : CenteredEdge curve basis} (patch : PreparedPat
     (.uniform (models.1.2.val.certificate ordinary
       (ClearSegment.liftOnSheet parent.edge.sheet parent.edge.localSegment)
       (polynomialStart_inside patch count) (polynomialFinish_inside patch count inside)
-      (points patch inside work.1.1.val))) tail
+      (points patch inside work.1.coordinate))) tail
 
 /-- Certify every stored polynomial cell on the SAME original centered chain and its actual retained sheets. -/
 def certify (ordinary : differential.denominatorPairs = 0) :
@@ -405,10 +421,10 @@ private theorem errors_normSum_le (ordinary : differential.denominatorPairs = 0)
       have localBound := first.1.2.val.later_integral_difference_le last.1.2.val ordinary
         (ClearSegment.liftOnSheet parent.edge.sheet parent.edge.localSegment)
         (polynomialStart_inside patch count) (polynomialFinish_inside patch count inside)
-        (points patch inside work.1.1.val) order
+        (points patch inside work.1.coordinate) order
       change Norm.Basic.normSq (last.1.2.val.pullback.model.integralSample -
         first.1.2.val.pullback.model.integralSample) ≤
-          quarterRadius (32 * Norm.Basic.normSq work.1.1.val.displacement) earlier at localBound
+          quarterRadius (32 * Norm.Basic.normSq work.1.coordinate.displacement) earlier at localBound
       have head := localBound.trans_eq
         (congrArg (fun value => quarterRadius (32 * value) earlier) (movement patch inside work))
       simp only [quarterRadius_eq_mul_pow] at head

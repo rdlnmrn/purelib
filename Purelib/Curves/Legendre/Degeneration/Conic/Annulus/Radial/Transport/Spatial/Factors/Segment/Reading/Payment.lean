@@ -3,7 +3,7 @@ module
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Values.Sampling.Payment
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Factors.Segment.Reading.Movement
-public import Purelib.Approximation.Rational.Geometric.Search
+import Purelib.Approximation.Rational.Geometric.Search
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-! # Computed residual and physical-width payments for the actual product

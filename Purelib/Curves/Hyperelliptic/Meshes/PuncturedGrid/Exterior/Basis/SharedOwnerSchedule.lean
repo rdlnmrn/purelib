@@ -13,7 +13,7 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.OwnerRequest
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentIndices
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.Preparation
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.CommonPreparation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
@@ -26,7 +26,7 @@ import Purelib.Curves.Hyperelliptic.Branches.Cuts
 import Purelib.Curves.Hyperelliptic.Branches.FramedBranchCellBank
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.NumericalSelection
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Cut.PrimitiveBanks
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.HierarchicalRequest
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.HierarchicalTargets
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentBlocks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentInputs
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.QuerySchedule
@@ -136,34 +136,50 @@ variable {retained : Preparation.CommonBasisPreparation prepared}
     junction.budget.tolerance
 
 set_option genInjectivity false in
+/-- Retained physical-piece and junction length budgets together with their numerical owner requests. -/
+structure SharedFragmentOwners (count : Nat) (target : InverseRootPolynomial.Coordinate) where
+  /-- The computed length budget for the requested number of physical pieces. -/
+  piece : Budget.RequestedLengthBudget.Requested count 1 target
+  /-- The computed length budget for a single joining increment. -/
+  junction : Budget.RequestedLengthBudget.Requested 1 1 target
+  /-- The retained numerical owner request for the physical-piece budget. -/
+  pieceOwner : PieceOwner (outer := outer) count piece
+  /-- The retained numerical owner request for the junction budget. -/
+  junctionOwner : JunctionOwner (outer := outer) junction
+
+set_option genInjectivity false in
+/-- Readback, positivity, and common face-stage laws for shared physical-fragment owners. -/
+structure SharedOwnersLaws {count : Nat} {vertices : Fin capacity → Nat}
+    (tolerances : List InverseRootPolynomial.Coordinate)
+    (target : InverseRootPolynomial.Coordinate)
+    (fragments : SharedFragmentOwners (outer := outer) count target)
+    (parents : schedule.Owners vertices)
+    (faceIndex : Nat) : Prop where
+  /-- The stored tolerances read back the exact dependent parent-request vector. -/
+  tolerances_eq : ToleranceReadback schedule tolerances
+  /-- The target is exactly the finite minimum of the retained tolerances and one. -/
+  target_eq : target = commonTolerance tolerances
+  /-- The common physical-fragment target is positive. -/
+  positive : 0 < target
+  /-- The face stage is exactly the maximum of the three retained stage requirements. -/
+  face_eq : faceIndex = max parents.faceIndex (max fragments.pieceOwner.index fragments.junctionOwner.index)
+
+set_option genInjectivity false in
 /-- Both physical fragment kinds use one positive cap. Retain the owner requests
 and parent preparations so numerical acquisition consumes their computed stages. -/
 structure SharedOwners (count : Nat) (vertices : Fin capacity → Nat) where
-  /-- The retained list of original parent-request tolerances. -/ tolerances : List
-    InverseRootPolynomial.Coordinate
-  /-- The stored tolerances read back the exact dependent parent-request vector. -/ tolerances_eq :
-    ToleranceReadback
-    schedule tolerances
-  /-- The common positive cap used by both physical fragment kinds. -/ target :
-    InverseRootPolynomial.Coordinate
-  /-- The target is exactly the finite minimum of the retained tolerances and one. -/ target_eq : target =
-    commonTolerance
-    tolerances
-  /-- The common physical-fragment target is positive. -/ positive : 0 < target
-  /-- The computed length budget for the requested number of physical pieces. -/ piece :
-    Budget.RequestedLengthBudget.Requested count 1 target
-  /-- The computed length budget for a single joining increment. -/ junction : Budget.RequestedLengthBudget.Requested 1
-    1 target
-  /-- The retained numerical owner request for the physical-piece budget. -/ pieceOwner :
-    PieceOwner
-    (outer := outer) count piece
-  /-- The retained numerical owner request for the junction budget. -/ junctionOwner :
-    JunctionOwner
-    (outer := outer) junction
-  /-- The prepared owner banks of the original parent requests and vertex counts. -/ parents : schedule.Owners vertices
-  /-- The common stage paying both physical owner requests and all parent banks. -/ faceIndex : Nat
-  /-- The face stage is exactly the maximum of the three retained stage requirements. -/ face_eq : faceIndex = max
-    parents.faceIndex (max pieceOwner.index junctionOwner.index)
+  /-- The retained list of original parent-request tolerances. -/
+  tolerances : List InverseRootPolynomial.Coordinate
+  /-- The common positive cap used by both physical fragment kinds. -/
+  target : InverseRootPolynomial.Coordinate
+  /-- The retained physical-piece and junction budgets and owner requests. -/
+  fragments : SharedFragmentOwners (outer := outer) count target
+  /-- The prepared owner banks of the original parent requests and vertex counts. -/
+  parents : schedule.Owners vertices
+  /-- The common stage paying both physical owner requests and all parent banks. -/
+  faceIndex : Nat
+  /-- Readback, positivity, and common face-stage laws. -/
+  laws : SharedOwnersLaws schedule tolerances target fragments parents faceIndex
 
 constructive_injectivity SharedOwners
 
@@ -195,14 +211,61 @@ thresholds. -/
     (ParentIndices.occurrenceAt prepared.occurrences outer) _
     junction.budget.tolerance_positive
   let parents := schedule.prepareOwners vertices
-  exact ⟨tolerances, rfl, target, rfl, positive, piece, junction, pieceOwner, junctionOwner,
-    parents, max parents.faceIndex (max pieceOwner.index junctionOwner.index), rfl⟩
+  exact
+    { tolerances := tolerances
+      target := target
+      fragments :=
+        { piece := piece
+          junction := junction
+          pieceOwner := pieceOwner
+          junctionOwner := junctionOwner }
+      parents := parents
+      faceIndex := max parents.faceIndex (max pieceOwner.index junctionOwner.index)
+      laws := by
+        exact
+          { tolerances_eq := rfl
+            target_eq := rfl
+            positive := positive
+            face_eq := rfl } }
 
 namespace SharedOwners
 variable {schedule} {count : Nat} {vertices : Fin capacity → Nat}
   (owners :
     SharedOwners
     schedule count vertices)
+
+/-- The computed length budget for the requested number of physical pieces. -/
+abbrev piece : Budget.RequestedLengthBudget.Requested count 1 owners.target :=
+  owners.fragments.piece
+
+/-- The computed length budget for a single joining increment. -/
+abbrev junction : Budget.RequestedLengthBudget.Requested 1 1 owners.target :=
+  owners.fragments.junction
+
+/-- The retained numerical owner request for the physical-piece budget. -/
+abbrev pieceOwner : PieceOwner (outer := outer) count owners.piece :=
+  owners.fragments.pieceOwner
+
+/-- The retained numerical owner request for the junction budget. -/
+abbrev junctionOwner : JunctionOwner (outer := outer) owners.junction :=
+  owners.fragments.junctionOwner
+
+/-- The stored tolerances read back the exact dependent parent-request vector. -/
+theorem tolerances_eq : ToleranceReadback schedule owners.tolerances :=
+  owners.laws.tolerances_eq
+
+/-- The target is exactly the finite minimum of the retained tolerances and one. -/
+theorem target_eq : owners.target = commonTolerance owners.tolerances :=
+  owners.laws.target_eq
+
+/-- The common physical-fragment target is positive. -/
+theorem positive : 0 < owners.target :=
+  owners.laws.positive
+
+/-- The face stage is exactly the maximum of the three retained stage requirements. -/
+theorem face_eq :
+    owners.faceIndex = max owners.parents.faceIndex (max owners.pieceOwner.index owners.junctionOwner.index) :=
+  owners.laws.face_eq
 
 /-- The shared target is no greater than each original parent-request tolerance. -/
 theorem target_le (position : Fin (ParentIndices.occurrenceAt

@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Approximation.Gaussian.Name.Coherent
-public import Purelib.Riemann.Integration.LegendreModularMonodromy
+public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.Data.Vector.Basic
@@ -18,7 +18,6 @@ open Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 
 open Purelib.LinearAlgebra.Matrix
 
-open Purelib.Riemann.Integration
 
 section
 @[expose] public section
@@ -37,7 +36,7 @@ namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition
 /-- Retained generic division state specialized to one exact fractional denominator. -/
 abbrev State (matrix :
   IntegralMatrix) (tau : Coherent.CoherentNamed) :=
-  Name.Coherent.Refinement.State (LegendreModularMonodromy.fractionalDenominator matrix tau)
+  Name.Coherent.Refinement.State (FractionalAction.Integral.Basic.fractionalDenominator matrix tau)
 
 namespace State
 
@@ -46,7 +45,7 @@ def initial (matrix :
   IntegralMatrix) (tau : Coherent.CoherentNamed) :
     State matrix tau :=
   Name.Coherent.Refinement.State.initial
-    (LegendreModularMonodromy.fractionalDenominator matrix tau)
+    (FractionalAction.Integral.Basic.fractionalDenominator matrix tau)
 
 /-- Finite reachability consists solely of actual generic-division refinement steps. -/
 abbrev Reachable {matrix :

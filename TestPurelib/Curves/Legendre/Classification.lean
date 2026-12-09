@@ -65,17 +65,17 @@ example (cycle left right : GenusOne.Basic.Homology) :
     let connReal := connectorToBase ⟨-1, 0⟩ (by decide +kernel) (by decide +kernel)
     let connUpper := connectorToBase ⟨3, 5⟩ (by decide +kernel) (by decide +kernel)
     let connLower := connectorToBase ⟨1 / 2, -3⟩ (by decide +kernel) (by decide +kernel)
-    connReal.transport.inverseCycleTransport (connReal.transport.cycleTransport cycle) = cycle ∧
-    connUpper.transport.inverseCycleTransport (connUpper.transport.cycleTransport cycle) = cycle ∧
-    intersection (connLower.transport.cycleTransport left) (connLower.transport.cycleTransport right) =
-      intersection left right ∧
+    connReal.transport.homology.inverseCycleTransport (connReal.transport.homology.cycleTransport cycle) = cycle ∧
+    connUpper.transport.homology.inverseCycleTransport (connUpper.transport.homology.cycleTransport cycle) = cycle ∧
+    intersection (connLower.transport.homology.cycleTransport left)
+      (connLower.transport.homology.cycleTransport right) = intersection left right ∧
     connLower.reversePrepared.word = connLower.prepared.word.inverse :=
   let connReal := connectorToBase ⟨-1, 0⟩ (by decide +kernel) (by decide +kernel)
   let connUpper := connectorToBase ⟨3, 5⟩ (by decide +kernel) (by decide +kernel)
   let connLower := connectorToBase ⟨1 / 2, -3⟩ (by decide +kernel) (by decide +kernel)
-  ⟨connReal.transport.inverse_left cycle,
-    connUpper.transport.inverse_left cycle,
-    connLower.transport.preserves_intersection left right,
+  ⟨connReal.transport.homology.inverse_left cycle,
+    connUpper.transport.homology.inverse_left cycle,
+    connLower.transport.homology.preserves_intersection left right,
     connLower.reverse_word⟩
 
 /-- Stage 6 public facade reachability: all three headline theorems are publicly reachable from
@@ -83,15 +83,18 @@ example (cycle left right : GenusOne.Basic.Homology) :
 example (nodal : Family.SimpleNodalHyperellipticFamily)
     (regular : Family.RegularHyperellipticFamily)
     (point : Canonical) (inside : regular.region point) :
-    (PicardLefschetz.picardLefschetzTheorem nodal).smoothingMultiplicity = 1 ∧
-    (legendrePicardLefschetzTheorem 0).smoothingWinding = 2 ∧
-    (GaussManin.Transport.gaussManinTransportTheorem regular (.nil point inside)).targetCurve =
-      (GaussManin.Transport.gaussManinTransportTheorem regular (.nil point inside)).sourceCurve ∧
+    (PicardLefschetz.picardLefschetzTheorem nodal).degeneration.smoothingMultiplicity = 1 ∧
+    (legendrePicardLefschetzTheorem 0).patch.smoothingWinding = 2 ∧
+    (GaussManin.Transport.gaussManinTransportTheorem regular (.nil point inside)).target.curve =
+      (GaussManin.Transport.gaussManinTransportTheorem regular (.nil point inside)).source.curve ∧
     ((GaussManin.Connection.gaussManinConnectionTheorem regular).atPoint point inside).fibre.val.polynomial =
-      (GaussManin.Transport.gaussManinTransportTheorem regular (.nil point inside)).sourceCurve.val.polynomial :=
-  ⟨(PicardLefschetz.picardLefschetzTheorem nodal).smoothingMultiplicity_eq,
-    (legendrePicardLefschetzTheorem 0).smoothingWinding_eq,
+      (GaussManin.Transport.gaussManinTransportTheorem regular (.nil point inside)).source.curve.val.polynomial :=
+  ⟨(PicardLefschetz.picardLefschetzTheorem nodal).degeneration.smoothingMultiplicity_eq,
+    (legendrePicardLefschetzTheorem 0).patch.smoothingWinding_eq,
     (GaussManin.Transport.transport_stationary regular point inside).1,
     GaussManin.Connection.connection_transport_same_fibre regular point inside⟩
+
+/-- Cut-bank double-correction monodromy contract reachable from `Purelib.Curves.Legendre`. -/
+example := @Purelib.Curves.Legendre.PicardLefschetz.monodromy_eq_cutBank_doubleCorrection
 
 end TestPurelib.Curves.Legendre.Classification

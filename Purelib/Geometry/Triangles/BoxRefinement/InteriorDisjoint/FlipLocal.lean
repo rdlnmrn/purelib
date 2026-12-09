@@ -3,6 +3,7 @@ module
 public import Purelib.Geometry.Triangles.BoxRefinement.InteriorDisjoint
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Strict interiors of the replacement faces of a diagonal flip -/
 
@@ -19,7 +20,7 @@ open Point.Determinant (positionDeterminant)
 open Purelib.Geometry.Triangles (InteriorPoint)
 open Purelib.Geometry.Triangles.Crossing.Chain (point)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 attribute [local instance high] Purelib.Algebra.Group.Negation.subNegZeroMonoid
 

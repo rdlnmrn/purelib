@@ -247,37 +247,91 @@ theorem Evaluation.source_area_unanchored (evaluated : Evaluation request sample
 namespace Evaluation
 
 set_option genInjectivity false in
+/-- Specification equalities and paid area accuracy for a complete source increment path. -/
+structure SourcePathLaws (evaluated : Evaluation request sample otherSample source otherSource depth)
+    (path : List PrimitivePoint) (summary : Summary path)
+    (origins chord correction : Canonical) : Prop where
+  /-- The retained source path uses the original paired values at the exact combined common-cover depth. -/
+  path_eq :
+    path = DyadicPairedPrimitivePaths.increments (sourceValues source otherSource)
+      (common.depth + depth) 0 1
+  /-- The origin correction is exactly the sum over the retained original interval entries. -/
+  origins_eq : origins = gaussianSum (evaluated.entries.map Entry.sourceOriginTerm)
+  /-- The chord is exactly the wedge of the original source values at parameters zero and one. -/
+  chord_eq :
+    chord = edgeArea (sourceValues source otherSource 0) (sourceValues source otherSource 1)
+  /-- The original source path area equals the retained interval area plus origins minus the explicit endpoint chord. -/
+  area_eq : summary.areaValue = evaluated.sourceArea + origins - chord
+  /-- The retained full correction is exactly endpoint correction plus source origins minus chord. -/
+  correction_eq : correction = evaluated.endpoint + origins - chord
+  /-- The actual original source path and retained cap areas satisfy the paid target after the full explicit correction.
+  -/
+  accurate :
+    Data.Gaussian.Norm.Basic.normSq (summary.areaValue - evaluated.capArea - correction) < target
+
+set_option genInjectivity false in
 /-- The actual source path and its one-pass summary, with every change of origin and the open-path endpoint chord
 retained in the correction. -/
 structure SourcePath (evaluated : Evaluation request sample otherSample source otherSource depth)
   where
-  /-- The cached original complete paired source increment path. -/ path : List PrimitivePoint
-  /-- The retained source path uses the original paired values at the exact combined common-cover depth. -/ path_eq :
-    path = DyadicPairedPrimitivePaths.increments
-    (sourceValues source otherSource)
-    (common.depth + depth) 0 1
-  /-- The cached original paired source path's total and area certificate. -/ summary : Summary path
-  /-- The cached sum of actual original source-origin correction wedges. -/ origins : Canonical
-  /-- The origin correction is exactly the sum over the retained original interval entries. -/ origins_eq : origins =
-    gaussianSum (evaluated.entries.map
-    Entry.sourceOriginTerm)
-  /-- The cached original open source endpoint chord area. -/ chord : Canonical
-  /-- The chord is exactly the wedge of the original source values at parameters zero and one. -/ chord_eq : chord =
-    edgeArea (sourceValues
-    source otherSource 0)
-    (sourceValues source otherSource
-    1)
-  /-- The original source path area equals the retained interval area plus origins minus the explicit endpoint chord. -/
-    area_eq : summary.areaValue = evaluated.sourceArea + origins - chord
-  /-- The cached full correction combining original ribbon endpoints, cell origins and the open chord. -/ correction :
-    Canonical
-  /-- The retained full correction is exactly endpoint correction plus source origins minus chord. -/ correction_eq :
-    correction = evaluated.endpoint + origins - chord
-  /-- The actual original source path and retained cap areas satisfy the paid target after the full explicit correction.
-  -/
-  accurate : Data.Gaussian.Norm.Basic.normSq (summary.areaValue - evaluated.capArea - correction) < target
+  /-- The cached original complete paired source increment path. -/
+  path : List PrimitivePoint
+  /-- The cached original paired source path's total and area certificate. -/
+  summary : Summary path
+  /-- The cached sum of actual original source-origin correction wedges. -/
+  origins : Canonical
+  /-- The cached original open source endpoint chord area. -/
+  chord : Canonical
+  /-- The cached full correction combining original ribbon endpoints, cell origins and the open chord. -/
+  correction : Canonical
+  /-- Specification equalities and paid area accuracy for the source increment path. -/
+  laws : SourcePathLaws evaluated path summary origins chord correction
 
 constructive_injectivity SourcePath
+
+namespace SourcePath
+
+/-- The retained source path uses the original paired values at the exact combined common-cover depth. -/
+theorem path_eq {evaluated : Evaluation request sample otherSample source otherSource depth}
+    (sourcePath : SourcePath evaluated) :
+    sourcePath.path = DyadicPairedPrimitivePaths.increments (sourceValues source otherSource)
+      (common.depth + depth) 0 1 :=
+  sourcePath.laws.path_eq
+
+/-- The origin correction is exactly the sum over the retained original interval entries. -/
+theorem origins_eq {evaluated : Evaluation request sample otherSample source otherSource depth}
+    (sourcePath : SourcePath evaluated) :
+    sourcePath.origins = gaussianSum (evaluated.entries.map Entry.sourceOriginTerm) :=
+  sourcePath.laws.origins_eq
+
+/-- The chord is exactly the wedge of the original source values at parameters zero and one. -/
+theorem chord_eq {evaluated : Evaluation request sample otherSample source otherSource depth}
+    (sourcePath : SourcePath evaluated) :
+    sourcePath.chord =
+      edgeArea (sourceValues source otherSource 0) (sourceValues source otherSource 1) :=
+  sourcePath.laws.chord_eq
+
+/-- The original source path area equals the retained interval area plus origins minus the explicit endpoint chord. -/
+theorem area_eq {evaluated : Evaluation request sample otherSample source otherSource depth}
+    (sourcePath : SourcePath evaluated) :
+    sourcePath.summary.areaValue = evaluated.sourceArea + sourcePath.origins - sourcePath.chord :=
+  sourcePath.laws.area_eq
+
+/-- The retained full correction is exactly endpoint correction plus source origins minus chord. -/
+theorem correction_eq {evaluated : Evaluation request sample otherSample source otherSource depth}
+    (sourcePath : SourcePath evaluated) :
+    sourcePath.correction = evaluated.endpoint + sourcePath.origins - sourcePath.chord :=
+  sourcePath.laws.correction_eq
+
+/-- The actual original source path and retained cap areas satisfy the paid target after the full
+explicit correction. -/
+theorem accurate {evaluated : Evaluation request sample otherSample source otherSource depth}
+    (sourcePath : SourcePath evaluated) :
+    Data.Gaussian.Norm.Basic.normSq
+      (sourcePath.summary.areaValue - evaluated.capArea - sourcePath.correction) < target :=
+  sourcePath.laws.accurate
+
+end SourcePath
 
 /-- Cache the original full paired source path and summary, retaining all cell-origin and open endpoint chord
 corrections. -/
@@ -297,8 +351,20 @@ corrections. -/
     by
     rw [area, evaluated.remainder_eq]
     ring1
-  exact ⟨path, rfl, summary, origins, rfl, chord, rfl, area, evaluated.endpoint + origins - chord, rfl,
-    (congrArg Data.Gaussian.Norm.Basic.normSq equal).trans_lt evaluated.accurate⟩
+  exact
+    { path
+      summary
+      origins
+      chord
+      correction := evaluated.endpoint + origins - chord
+      laws := by
+        exact
+          { path_eq := rfl
+            origins_eq := rfl
+            chord_eq := rfl
+            area_eq := area
+            correction_eq := rfl
+            accurate := (congrArg Data.Gaussian.Norm.Basic.normSq equal).trans_lt evaluated.accurate } }
 
 end Evaluation
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.CommonRibbonFamily.CommonRibbonRequest

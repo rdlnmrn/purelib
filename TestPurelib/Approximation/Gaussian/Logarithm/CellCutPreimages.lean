@@ -22,7 +22,7 @@ open Purelib.RationalFunctions.Ascending.Rational.Basic (RationalPolynomial)
 open Purelib.Geometry.Rational.Plane.Turn.Path
 
 private def prepared := Turning.Prepared.ofDifferential PolynomialPath.differential
-  PolynomialPath.source.1 PolynomialPath.target.1
+  PolynomialPath.source.time PolynomialPath.target.time
 
 private def reversedMap := RationalPolynomial.compose (Cell.map PolynomialPath.cell)
   (RationalPolynomial.affine 1 (-1))
@@ -36,7 +36,7 @@ private def backward := Cell.Oriented.backward PolynomialPath.cell reversed
 
 /-- The real coordinate of the actual original map covers the supplied original forward cuts. -/
 theorem forwardCuts
-    (cover : Cover (prepared.edge.restrict PolynomialPath.source.1 PolynomialPath.target.1)
+    (cover : Cover (prepared.edge.restrict PolynomialPath.source.time PolynomialPath.target.time)
       (Cell.Oriented.physicalInterval forward)) :
     Cover.CutPreimages cover
       (fun parameter => ((Cell.map PolynomialPath.cell).eval (Gaussian.Cast.Path.ofCoordinate parameter)).re)
@@ -45,7 +45,7 @@ theorem forwardCuts
 
 /-- The genuine descending map covers the supplied reversed restriction's sorted cuts. -/
 theorem backwardCuts
-    (cover : Cover (prepared.edge.restrict PolynomialPath.target.1 PolynomialPath.source.1).reverse
+    (cover : Cover (prepared.edge.restrict PolynomialPath.target.time PolynomialPath.source.time).reverse
       (Cell.Oriented.physicalInterval backward)) :
     Cover.CutPreimages cover
       (fun parameter => ((Cell.Reversal.map reversed).eval (Gaussian.Cast.Path.ofCoordinate parameter)).re)
@@ -54,11 +54,11 @@ theorem backwardCuts
 
 /-- The actual clearance-backed forward restriction scan supplies its own original cover. -/
 theorem forwardRestrictionCuts {parameter : Rational} (whole : Winding.Comparison prepared.edge parameter)
-    (strict : PolynomialPath.source.1 < PolynomialPath.target.1)
-    (sourceInside : whole.interval.Contains PolynomialPath.source.1)
-    (targetInside : whole.interval.Contains PolynomialPath.target.1) :
+    (strict : PolynomialPath.source.time < PolynomialPath.target.time)
+    (sourceInside : whole.interval.Contains PolynomialPath.source.time)
+    (targetInside : whole.interval.Contains PolynomialPath.target.time) :
     let scan := Winding.Comparison.ofClearance
-      (prepared.edge.restrict PolynomialPath.source.1 PolynomialPath.target.1)
+      (prepared.edge.restrict PolynomialPath.source.time PolynomialPath.target.time)
       whole.traversal.positive strict (whole.retained_clearance.restrict ⟨sourceInside.1, targetInside.2⟩)
     Cover.CutPreimages scan.traversal.cover
       (fun time => ((Cell.map PolynomialPath.cell).eval (Gaussian.Cast.Path.ofCoordinate time)).re)
@@ -67,11 +67,11 @@ theorem forwardRestrictionCuts {parameter : Rational} (whole : Winding.Compariso
 
 /-- The genuine descending entry's retained forward scan supplies its own sorted cover. -/
 theorem backwardRestrictionCuts {parameter : Rational} (whole : Winding.Comparison prepared.edge parameter)
-    (strict : PolynomialPath.source.1 < PolynomialPath.target.1)
-    (sourceInside : whole.interval.Contains PolynomialPath.source.1)
-    (targetInside : whole.interval.Contains PolynomialPath.target.1) :
+    (strict : PolynomialPath.source.time < PolynomialPath.target.time)
+    (sourceInside : whole.interval.Contains PolynomialPath.source.time)
+    (targetInside : whole.interval.Contains PolynomialPath.target.time) :
     let scan := Winding.Reversal.ofClearance
-      (prepared.edge.restrict PolynomialPath.target.1 PolynomialPath.source.1)
+      (prepared.edge.restrict PolynomialPath.target.time PolynomialPath.source.time)
       whole.traversal.positive strict (whole.retained_clearance.restrict ⟨sourceInside.1, targetInside.2⟩)
     Cover.CutPreimages scan.original.traversal.cover
       (fun time => ((Cell.Reversal.map reversed).eval (Gaussian.Cast.Path.ofCoordinate time)).re)
@@ -80,11 +80,11 @@ theorem backwardRestrictionCuts {parameter : Rational} (whole : Winding.Comparis
 
 /-- The original forward restriction scan has a lift using its selected map. -/
 theorem forwardRestrictionLift {parameter : Rational} (whole : Winding.Comparison prepared.edge parameter)
-    (strict : PolynomialPath.source.1 < PolynomialPath.target.1)
-    (sourceInside : whole.interval.Contains PolynomialPath.source.1)
-    (targetInside : whole.interval.Contains PolynomialPath.target.1) :
+    (strict : PolynomialPath.source.time < PolynomialPath.target.time)
+    (sourceInside : whole.interval.Contains PolynomialPath.source.time)
+    (targetInside : whole.interval.Contains PolynomialPath.target.time) :
     let scan := Winding.Comparison.ofClearance
-      (prepared.edge.restrict PolynomialPath.source.1 PolynomialPath.target.1)
+      (prepared.edge.restrict PolynomialPath.source.time PolynomialPath.target.time)
       whole.traversal.positive strict (whole.retained_clearance.restrict ⟨sourceInside.1, targetInside.2⟩)
     Cover.CutLift scan.traversal.cover
       (fun time => ((Cell.map PolynomialPath.cell).eval (Gaussian.Cast.Path.ofCoordinate time)).re) 0 1 :=
@@ -92,11 +92,11 @@ theorem forwardRestrictionLift {parameter : Rational} (whole : Winding.Compariso
 
 /-- The original reversed restriction scan has a lift using its actual descending map at complementary time. -/
 theorem backwardRestrictionLift {parameter : Rational} (whole : Winding.Comparison prepared.edge parameter)
-    (strict : PolynomialPath.source.1 < PolynomialPath.target.1)
-    (sourceInside : whole.interval.Contains PolynomialPath.source.1)
-    (targetInside : whole.interval.Contains PolynomialPath.target.1) :
+    (strict : PolynomialPath.source.time < PolynomialPath.target.time)
+    (sourceInside : whole.interval.Contains PolynomialPath.source.time)
+    (targetInside : whole.interval.Contains PolynomialPath.target.time) :
     let scan := Winding.Reversal.ofClearance
-      (prepared.edge.restrict PolynomialPath.target.1 PolynomialPath.source.1)
+      (prepared.edge.restrict PolynomialPath.target.time PolynomialPath.source.time)
       whole.traversal.positive strict (whole.retained_clearance.restrict ⟨sourceInside.1, targetInside.2⟩)
     Cover.CutLift scan.original.traversal.cover
       (fun time => ((Cell.Reversal.map reversed).eval (Gaussian.Cast.Path.ofCoordinate (1 - time))).re) 0 1 :=

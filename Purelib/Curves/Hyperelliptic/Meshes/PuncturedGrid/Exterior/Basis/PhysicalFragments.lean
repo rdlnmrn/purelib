@@ -162,19 +162,20 @@ def ofTrace (member : parent ∈ occurrence.compared.entered.cache.parents)
         originals coefficients (transport.parameters vertex)⟩ : Topology.Polygon.Stokes.PrimitivePoint))) :
     OwnedFragment (originals := originals)
       (coefficients := coefficients) data :=
-  { member := member, piece := located.piece, vertices := vertices, parameters := transport.parameters
-    inside := by
-      intro vertex
-      apply located.contains
-      cases forward with
-      | true => exact transport.inside interval.ordered.le vertex
-      | false => exact transport.inside_reverse interval.ordered.le vertex
-    forward := forward
-    ordered := by
-      cases forward with
-      | true => exact transport.ordered interval.ordered.le increasing
-      | false => exact transport.ordered_reverse interval.ordered.le increasing
-    allowance := allowance, budget := budget, owners := owners, later := later
+  { geometry :=
+      { member := member, piece := located.piece, vertices := vertices, parameters := transport.parameters
+        inside := by
+          intro vertex
+          apply located.contains
+          cases forward with
+          | true => exact transport.inside interval.ordered.le vertex
+          | false => exact transport.inside_reverse interval.ordered.le vertex
+        forward := forward
+        ordered := by
+          cases forward with
+          | true => exact transport.ordered interval.ordered.le increasing
+          | false => exact transport.ordered_reverse interval.ordered.le increasing }
+    budgetData := { allowance := allowance, budget := budget, owners := owners, later := later }
     readings := fun row => transport.readings (readings row)
     owned := owned, source := source }
 
@@ -211,9 +212,11 @@ def ofMesh (member : parent ∈ occurrence.compared.entered.cache.parents)
       (coefficients := coefficients) data :=
   let located := Rectangle.SourceIntervals.locateSourceInterval mesh split retained vertical physical present interval
     within correspondence
-  { member := member, piece := located.piece, vertices := vertices, parameters := parameters
-    inside := fun vertex => located.contains (inside vertex)
-    forward := true, ordered := ordered, allowance := allowance, budget := budget, owners := owners, later := later
+  { geometry :=
+      { member := member, piece := located.piece, vertices := vertices, parameters := parameters
+        inside := fun vertex => located.contains (inside vertex)
+        forward := true, ordered := ordered }
+    budgetData := { allowance := allowance, budget := budget, owners := owners, later := later }
     readings := readings, owned := owned, source := source }
 
 /-- Keep both point owners at a coincident-coordinate junction, including
@@ -239,9 +242,10 @@ def atJunction (member : parent ∈ occurrence.compared.entered.cache.parents)
     OwnedFragment (originals := originals)
       (coefficients := coefficients) data :=
   let located := Paths.RectangularSegmentSplitting.SegmentSplit.locate split parameter inside
-  { member := member, piece := located.piece, vertices := 1, parameters := fun _ => parameter
-    inside := fun _ => located.inside, forward := true, ordered := fun _ => le_rfl
-    allowance := allowance, budget := budget, owners := owners, later := later
+  { geometry :=
+      { member := member, piece := located.piece, vertices := 1, parameters := fun _ => parameter
+        inside := fun _ => located.inside, forward := true, ordered := fun _ => le_rfl }
+    budgetData := { allowance := allowance, budget := budget, owners := owners, later := later }
     readings := readings, owned := owned, source := source }
 
 end OwnedFragment

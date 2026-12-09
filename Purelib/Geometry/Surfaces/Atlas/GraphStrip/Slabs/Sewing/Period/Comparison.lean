@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period.Boundary
-public import Purelib.Data.Fin.Bijection.Enumeration
+import Purelib.Data.Fin.Bijection.Enumeration
 import Purelib.RationalFunctions.Curve.Differential
 import Purelib.Geometry.Plane.Point.RationalMap.Curve
 import Purelib.Topology.Surface.Triangulation.Boundary.Components

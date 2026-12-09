@@ -357,10 +357,14 @@ theorem Observation.signedMasks_total_of_count_one {count : Nat} {box : Box} {me
   change signedMembership active sign sample.tag.point * sample.weighted = sample.weighted
   rw [multiplicity sample (List.getElem_mem index.isLt), Fraction.Field.one_mul]
 
+section
+
+variable
+  {leftCount rightCount : Nat} {box : Box} {mesh : Mesh box} {density : Canonical → Rational}
+
 set_option genInjectivity false in
 /-- The two observation words and signed discrepancy paid by one actual physical cover. -/
-structure SignedMaskComparison {leftCount rightCount : Nat} {box : Box} {mesh : Mesh box}
-    {density : Canonical → Rational} (original : Observation mesh density)
+structure SignedMaskComparison (original : Observation mesh density)
     (left : Fin leftCount → Canonical → Prop) [∀ cell tag, Decidable (left cell tag)]
     (leftSign : Fin leftCount → Rational)
     (right : Fin rightCount → Canonical → Prop) [∀ cell tag, Decidable (right cell tag)]
@@ -383,6 +387,8 @@ structure SignedMaskComparison {leftCount rightCount : Nat} {box : Box} {mesh : 
   lower_bound : -allowance ≤ first.total - last.total
   /-- The difference of saved totals is bounded above by the allowance. -/
   upper_bound : first.total - last.total ≤ allowance
+
+end
 
 /-- Retain both original signed cell observations with their common physical cover payment.
 

@@ -285,7 +285,7 @@ def nestedComparison (polynomialEq : secondPolynomial = firstPolynomial) (ambien
   let input : FTA.Squarefree.Input firstPolynomial :=
     { squarefree := firstInput.squarefree, degreeAtLeastTwo := degree }
   first.compare_nested_of_eq input second polynomialEq ambientEq inside
-    (some (⟨firstStart, left⟩, ⟨secondStart, right⟩))
+    (some ⟨firstStart, left, secondStart, right⟩)
 
 /-- Compute one relation from either checked initial containment direction and both actual original paid floors. -/
 def localComparison {cofactor : GaussianPolynomial}

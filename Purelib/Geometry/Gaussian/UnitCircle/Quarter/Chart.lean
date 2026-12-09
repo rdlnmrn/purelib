@@ -2,6 +2,8 @@ module
 
 public import Purelib.Geometry.Gaussian.UnitCircle.Polygon
 import Purelib.Geometry.Gaussian.UnitCircle.Stereographic.Coordinates
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
+import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Coverage
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Tangent
 import Purelib.Tactic.Ring

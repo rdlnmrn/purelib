@@ -1,7 +1,7 @@
 module
 import Purelib.Polynomial.Dense.Gaussian.Basic
 
-public import Purelib.Curves.Hyperelliptic.Preparation.Polynomial
+import Purelib.Curves.Hyperelliptic.Preparation.Polynomial
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -14,7 +14,7 @@ open Purelib.Curves.Hyperelliptic.Preparation
 
 open Purelib.Polynomial.Dense.Gaussian
 
-@[expose] public section
+section
 
 /-!
 Small kernel-checked regressions for raw polynomial preparation.  These test
@@ -28,7 +28,7 @@ open _root_.Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients renami
 open Purelib.Curves.Hyperelliptic.Preparation.Polynomial
 
 /-- Read the raw polynomial preparation outcome, square-factor degree, reduced radicand degree and genus. -/
-public def profile (polynomial : Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial) :
+private def profile (polynomial : Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial) :
   Nat × Nat × Nat × Nat :=
   match Polynomial.prepare polynomial with
   | .zero _ => (0, 0, 0, 0)
@@ -70,7 +70,7 @@ theorem reduced_genus_and_scalar :
   decide +kernel
 
 /-- Read the exact computed reduced radicand from a regular polynomial preparation. -/
-public def retainedRadicand (polynomial :
+private def retainedRadicand (polynomial :
   Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial) : Option GaussianPolynomial :=
   match Polynomial.prepare polynomial with
   | .regular _ prepared => some prepared.reduction.radicand

@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Riemann.Paths.OwnerTracePath.Stationary
+import Purelib.Riemann.Paths.OwnerTracePath.Stationary
 public import Purelib.Riemann.Paths.OwnerTracePath.Suffix
 
 /-! # Signed agreement at the actual stationary head of an OwnerPath

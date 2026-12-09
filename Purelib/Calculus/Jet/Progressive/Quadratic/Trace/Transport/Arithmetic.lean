@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Gaussian.Basic
-public import Purelib.Approximation.Gaussian.Exponential.Horner.QuadraticJet
-public import Purelib.Approximation.Gaussian.Logarithm.Local.QuadraticJet
+public import Purelib.Calculus.Jet.Quadratic.Exponential
+public import Purelib.Calculus.Jet.Quadratic.Logarithm
 import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Basic
 public import Purelib.Calculus.Jet.Progressive.Quadratic.Trace.Transport
 import Purelib.Calculus.Jet.Quadratic.Basic

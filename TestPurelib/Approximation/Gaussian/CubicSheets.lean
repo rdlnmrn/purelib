@@ -554,9 +554,9 @@ public def checkGeneralIndependent : IO Unit := do
       | .equal _ => throw (IO.userError "independent original cubic roots lost their computed distinct sheets")
       | .distinct separation =>
           let gap := separation.separation.gap
-          let left := intrinsic.left.view.root.approximation.sample separation.leftIndex
-          let right := intrinsic.right.view.root.approximation.sample separation.rightIndex
-          unless separation.leftIndex ≥ 1 ∧ separation.rightIndex ≥ 2 ∧ gap > 0 ∧
+          let left := intrinsic.left.view.root.approximation.sample separation.left.index
+          let right := intrinsic.right.view.root.approximation.sample separation.right.index
+          unless separation.left.index ≥ 1 ∧ separation.right.index ≥ 2 ∧ gap > 0 ∧
               gap ^ 2 ≤ normSq (left - right) do
             throw (IO.userError "independent original cubic roots lost their retained paid starts or gap")
           match compared.decision with
@@ -811,19 +811,19 @@ private def checkUnitInverseCache {arity : Nat} {environment : Fin arity → Ann
   | _, _, .inverseGenerator child _ cache retained => do
       unless retained.reciprocal.isNone do
         throw (IO.userError "building an inverse eagerly prepared its unrequested reciprocal output")
-      let certificate := cache.2.2.2
-      unless certificate.coprime.result.gcd.natDegree = 0 ∧
-          certificate.inversePolynomial.eval 0 = (1 / 3 : Data.Gaussian.Basic.Canonical) ∧
-          certificate.inversePolynomial.eval 1 = (1 / 3 : Data.Gaussian.Basic.Canonical) ∧
-          certificate.inversePolynomial.eval 2 = (1 : Data.Gaussian.Basic.Canonical) do
+      let certificate := cache.certificate
+      unless certificate.bezout.coprime.result.gcd.natDegree = 0 ∧
+          certificate.bezout.inversePolynomial.eval 0 = (1 / 3 : Data.Gaussian.Basic.Canonical) ∧
+          certificate.bezout.inversePolynomial.eval 1 = (1 / 3 : Data.Gaussian.Basic.Canonical) ∧
+          certificate.bezout.inversePolynomial.eval 2 = (1 : Data.Gaussian.Basic.Canonical) do
         throw (IO.userError
           "the retained cubic inverse did not consume the expected original scaled Bezout coefficient")
-      unless certificate.request.isNone ∧ certificate.observation.isNone do
+      unless certificate.preparation.request.isNone ∧ certificate.preparation.observation.isNone do
         throw (IO.userError "the separated original cubic head paid the inflated unit-product comparison")
-      match certificate.initial.outcome with
+      match certificate.evaluation.initial.outcome with
       | .prepared _ _ _ =>
-          unless certificate.initial.ball.center = (⟨5 / 16, 1⟩ : Canonical) ∧
-              certificate.initial.ball.radiusSq = (1 / 4 : Data.Rat.Fraction.Rational) do
+          unless certificate.evaluation.initial.ball.center = (⟨5 / 16, 1⟩ : Canonical) ∧
+              certificate.evaluation.initial.ball.radiusSq = (1 / 4 : Data.Rat.Fraction.Rational) do
             throw (IO.userError "the cubic inverse head lost its actual cached dense/root observation")
       | .inconclusive _ =>
           throw (IO.userError "the small original cubic denominator head did not certify its exact margin")
@@ -831,19 +831,20 @@ private def checkUnitInverseCache {arity : Nat} {environment : Fin arity → Ann
       progress "selected cubic inverse: demand actual retained inverse-output normalization"
       let normalized := certificate.normalizeOutput
       progress "selected cubic inverse: request exact inverse of that actual prior inverse"
-      let secondAttempt := normalized.inverseAt certificate.index certificate.generator
+      let secondAttempt := normalized.inverseAt certificate.reduction.index certificate.reduction.generator
       match secondAttempt with
       | .ready second _ _ =>
-          unless second.index.val = certificate.index.val ∧ second.coprime.result.gcd.natDegree = 0 do
+          unless second.reduction.index.val = certificate.reduction.index.val ∧
+              second.bezout.coprime.result.gcd.natDegree = 0 do
             throw (IO.userError "the prior-inverse guard replaced the original selected slot or constant-GCD cache")
-          unless second.request.isNone ∧ second.observation.isNone do
+          unless second.preparation.request.isNone ∧ second.preparation.observation.isNone do
             throw (IO.userError "the prior inverse paid a factor comparison after bounded geometric preparation")
-          if geometricPrepared second.initial.outcome then
+          if geometricPrepared second.evaluation.initial.outcome then
             throw (IO.userError "the prior-inverse denominator lost its actual failed first geometric head")
-          match second.followup with
+          match second.preparation.followup with
           | some later =>
-              let retainedState : {state : Geometric.Preparation.State second.source //
-                state = second.initial.state.advance.advance} := later.1
+              let retainedState : {state : Geometric.Preparation.State second.evaluation.source //
+                state = second.evaluation.initial.state.advance.advance} := later.1
               unless retainedState.val.nextIndex = 2 do
                 throw (IO.userError "the prior-inverse follow-up lost its actual two-request retry index")
               let geometricIndex : Nat := retainedState.val.source
@@ -985,7 +986,7 @@ private def checkRepeatedInverseGuard {arity : Nat} {environment : Fin arity →
   match expression, channel, construction, coherent with
   | _, _, .inverseGenerator original stored _ _, coherent => do
       let child : Construction.Result environment _ :=
-        ⟨_, original, ⟨stored, coherent.1, coherent.2.1⟩⟩
+        ⟨_, original, stored, coherent.1, coherent.2.1⟩
       if existing : child.construction.inverseChecked = true then
         let refined := child.prepareDenominator
         have _wholeRefinement := child.prepareDenominator_checked existing
@@ -1022,22 +1023,22 @@ private def checkCompoundInverse {arity : Nat} {environment : Fin arity → Anno
   match expression, channel, construction with
   | _, _, .inverseGenerator original _ inverseCache retained => do
       if requireCachedSum then checkCachedSumDenominator original
-      unless inverseCache.2.2.2.coprime.result.gcd.natDegree = 0 do
+      unless inverseCache.certificate.bezout.coprime.result.gcd.natDegree = 0 do
         throw (IO.userError "compound inverse lost its actual original unit GCD cache")
       let some source := retained.source |
         throw (IO.userError "compound inverse lost its exact original coordinate/source view")
       let input := source.input
       if requirePrepared then
-        let certificate := inverseCache.2.2.2
-        match requested : certificate.request with
+        let certificate := inverseCache.certificate
+        match requested : certificate.preparation.request with
         | none => throw (IO.userError "the structural inverse guard discarded its actual supplied preparation")
         | some prepared =>
             have _wholePreparation := certificate.preparation_eq_of_supplied prepared requested
-            unless certificate.followup.isNone ∧ certificate.observation.isNone ∧
-                certificate.prepared.apart.certificate.lowerSq = prepared.apart.certificate.lowerSq do
+            unless certificate.preparation.followup.isNone ∧ certificate.preparation.observation.isNone ∧
+                certificate.preparation.prepared.apart.certificate.lowerSq = prepared.apart.certificate.lowerSq do
               throw (IO.userError "the supplied denominator preparation was replaced by a fresh head or factor scan")
-            let initialIndex : Nat := certificate.initial.state.source
-            unless initialIndex = 0 ∧ certificate.initial.state.nextIndex = 0 do
+            let initialIndex : Nat := certificate.evaluation.initial.state.source
+            unless initialIndex = 0 ∧ certificate.evaluation.initial.state.nextIndex = 0 do
               throw (IO.userError "the supplied route changed its actual original initial source owner")
         unless demandedReciprocals construction ≥ minimumInverses - 1 do
           throw (IO.userError "structural preparation discarded a demanded original child reciprocal receipt")
@@ -1563,19 +1564,24 @@ private def isolatedInputState {polynomial : CoefficientPolynomial} {ambient : B
         exact states index
       exact actual.stateFromView read view found index) index
 
+set_option genInjectivity false in
 /-- The same selected and upper state banks with both original independent comparison actions.
 
 Each action returns the entire ordinary comparison at its original floors
 and request bits. The retained readers also supply the later exact gap check.
 -/
-private abbrev ConjugateComparisons (identified : Algebraic.Sidecar (CoherentNamed.conj root.value)) : Type 2 :=
-  ((original : Algebraic.Sidecar.Compared.RootInput identified) →
-    (index : Nat) → IO (State original.view.root index)) ×
-  ((index : Nat) → IO (State root index)) ×
-  (({value : Algebraic.Sidecar.Compared identified lowerSidecar 1 2 //
-      value = identified.compare lowerSidecar 1 2} → IO Unit) → IO Unit) ×
-  (({value : Algebraic.Sidecar.Compared identified sidecar 2 1 //
-      value = identified.compare sidecar 2 1} → IO Unit) → IO Unit)
+private structure ConjugateComparisons (identified : Algebraic.Sidecar (CoherentNamed.conj root.value)) : Type 2 where
+  /-- State reader for root views arising from the identified conjugate sidecar. -/
+  selectedStates : (original : Algebraic.Sidecar.Compared.RootInput identified) →
+    (index : Nat) → IO (State original.view.root index)
+  /-- State reader for the retained upper cubic root. -/
+  upperStates : (index : Nat) → IO (State root index)
+  /-- Comparison action against the independent lower cubic sidecar. -/
+  lowerComparison : ({value : Algebraic.Sidecar.Compared identified lowerSidecar 1 2 //
+    value = identified.compare lowerSidecar 1 2} → IO Unit) → IO Unit
+  /-- Comparison action against the independent upper cubic sidecar. -/
+  upperComparison : ({value : Algebraic.Sidecar.Compared identified sidecar 2 1 //
+    value = identified.compare sidecar 2 1} → IO Unit) → IO Unit
 
 /-- Compare a complete original conjugation identification with both independent cubic sheets.
 
@@ -1606,12 +1612,12 @@ private def checkSelectedConjugate
       ({value : Algebraic.Sidecar.Compared identified lowerSidecar 1 2 //
         value = identified.compare lowerSidecar 1 2} → IO Unit) → IO Unit := match comparisons with
     | none => fun use => use ⟨identified.compare lowerSidecar 1 2, rfl⟩
-    | some (_, _, lower, _) => lower
+    | some cached => cached.lowerComparison
   let upperComparison :
       ({value : Algebraic.Sidecar.Compared identified sidecar 2 1 //
         value = identified.compare sidecar 2 1} → IO Unit) → IO Unit := match comparisons with
     | none => fun use => use ⟨identified.compare sidecar 2 1, rfl⟩
-    | some (_, _, _, upper) => upper
+    | some cached => cached.upperComparison
   lowerComparison fun retained => do
     let exchanged := retained.val
     match exchanged.cache with
@@ -1652,17 +1658,17 @@ private def checkSelectedConjugate
           | .distinct separation =>
               let gap := separation.separation.gap
               let read : IO (Canonical × Canonical) := match comparisons with
-                | none => pure (intrinsic.left.view.root.approximation.sample separation.leftIndex,
-                    intrinsic.right.view.root.approximation.sample separation.rightIndex)
-                | some (selectedStates, upperStates, _, _) => do
-                    let first ← selectedStates intrinsic.left separation.leftIndex
-                    let second ← isolatedInputState root input.toPositive upperStates intrinsic.right
-                      separation.rightIndex
+                | none => pure (intrinsic.left.view.root.approximation.sample separation.left.index,
+                    intrinsic.right.view.root.approximation.sample separation.right.index)
+                | some cached => do
+                    let first ← cached.selectedStates intrinsic.left separation.left.index
+                    let second ← isolatedInputState root input.toPositive cached.upperStates intrinsic.right
+                      separation.right.index
                     return (first.val.box.anchor, second.val.box.anchor)
               let readings ← read
               let first := readings.1
               let second := readings.2
-              unless 2 ≤ separation.leftIndex ∧ 1 ≤ separation.rightIndex ∧ 0 < gap ∧
+              unless 2 ≤ separation.left.index ∧ 1 ≤ separation.right.index ∧ 0 < gap ∧
                   gap ^ 2 ≤ normSq (first - second) do
                 throw (IO.userError "nonreal conjugation lost its paid positive original-sheet gap")
               match separated.decision with
@@ -1837,17 +1843,18 @@ private def checkConjugateIdentificationWith (inputControl : WindingCheckpoint.C
           { (inputControl.withPolicy false (pure ()) none) with savedOnly := preparationSavedOnly }
         let control ← RootRefinementCheckpoint.Control.create inputControl preparationSavedOnly
         let comparisons : ConjugateComparisons selected.val :=
-          (selectedStates, upperStates,
-            fun use => RootSelectionCheckpoint.compareSidecars selected.val lowerSidecar 1 2
+          { selectedStates := selectedStates
+            upperStates := upperStates
+            lowerComparison := fun use => RootSelectionCheckpoint.compareSidecars selected.val lowerSidecar 1 2
               (fun inputs => pure (selectedStates inputs.1,
                 fun index => isolatedInputState lowerRoot input.toPositive lowerStates inputs.2 index))
               (fun _ algebra degree => pure (Input.Elimination.ofInput ⟨algebra.squarefree, degree⟩))
-              columns winding control (join directory "independent-lower-comparison") true true true use,
-            fun use => RootSelectionCheckpoint.compareSidecars selected.val sidecar 2 1
+              columns winding control (join directory "independent-lower-comparison") true true true use
+            upperComparison := fun use => RootSelectionCheckpoint.compareSidecars selected.val sidecar 2 1
               (fun inputs => pure (selectedStates inputs.1,
                 fun index => isolatedInputState root input.toPositive upperStates inputs.2 index))
               (fun _ algebra degree => pure (Input.Elimination.ofInput ⟨algebra.squarefree, degree⟩))
-              columns winding control (join directory "independent-upper-comparison") true true true use)
+              columns winding control (join directory "independent-upper-comparison") true true true use }
         checkSelectedConjugate selected (some observations) (some comparisons)
 
 /-- Execute the checked original conjugation identification with host-allocated root state banks. -/

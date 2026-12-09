@@ -9,7 +9,7 @@ import Purelib.Tactic.Ring
 
 namespace Purelib.Geometry.Surfaces.Implicit.SectionInput.Prepared.BernsteinFace.Subtriangle
 
-open Purelib.Approximation.Rational.Bernstein
+open Purelib.Geometry.Surfaces.Bernstein
 open Purelib.Data.Fin (divNat)
 open Purelib.Data.Rat
 open Fraction (Rational)

@@ -65,19 +65,17 @@ equal-index product samples. -/
       (NamedEquivalent.symm
         (Bridge.coherentMul_toNamed right left)))
 
-/-- Actual multiplication of three coherent CCL names is operationally associative.
+/-- Associate three original factors using the supplied original right inner product.
 
-Both process trees are reduced, by finite congruence, to the same equal-index triple-product approximation. -/
-@[expose] def coherentMul_assoc (left middle right : CoherentNamed) :
+The retained right product and its exact readback are passed to the same
+right normalization comparison. All original sampled views, bridges and
+comparison association remain unchanged.
+-/
+@[expose] def coherentMul_assoc_of_right_value (left middle right : CoherentNamed)
+    (rightProduct : {value : CoherentNamed // value = CoherentNamed.mul middle right}) :
     NamedEquivalent
-      (Named.mul
-        (Named.mul
-          left.name middle.name)
-        right.name)
-      (Named.mul
-        left.name
-        (Named.mul
-          middle.name right.name)) := by
+      (Named.mul (Named.mul left.name middle.name) right.name)
+      (Named.mul left.name rightProduct.val.name) := by
   let leftSource := Sampling.approximation left.name
   let middleSource :=
     Sampling.approximation middle.name
@@ -122,15 +120,15 @@ Both process trees are reduced, by finite congruence, to the same equal-index tr
       NamedEquivalent
         (Named.mul
           left.name
-          (Named.mul
-            middle.name right.name))
+          rightProduct.val.name)
         (Named.mul
           sampledLeft.name canonicalMiddleRight.name) :=
     Congruence.coherentMul_respects left sampledLeft
-      (CoherentNamed.mul middle right)
+      rightProduct.val
       canonicalMiddleRight
       (Equivalence.named_toSamplingNamed left.name)
-      (Bridge.coherentMul_toNamed middle right)
+      ((Bridge.coherentMul_toNamed middle right).transport
+        (congrArg CoherentNamed.name rightProduct.property.symm) rfl)
   have rightPointwise :
       NamedEquivalent
         (Named.mul
@@ -150,6 +148,22 @@ Both process trees are reduced, by finite congruence, to the same equal-index tr
           rightPointwise)
         (NamedEquivalent.symm
           normalizeRight)))
+
+/-- Actual multiplication of three coherent CCL names is operationally associative.
+
+Both process trees are reduced, by finite congruence, to the same equal-index triple-product approximation. -/
+@[expose] def coherentMul_assoc (left middle right : CoherentNamed) :
+    NamedEquivalent
+      (Named.mul
+        (Named.mul
+          left.name middle.name)
+        right.name)
+      (Named.mul
+        left.name
+        (Named.mul
+          middle.name right.name)) := by
+  let rightProduct := CoherentNamed.mul middle right
+  exact coherentMul_assoc_of_right_value left middle right ⟨rightProduct, rfl⟩
 
 /-- Interchange four retained factors through operational associativity and commutativity.
 
@@ -254,14 +268,17 @@ are operationally equivalent for coherent CCL names. -/
         (NamedEquivalent.trans fourth
           fifth)))
 
-/-- Move a coherent scalar past a coefficient in a nested product up to named equivalence. -/
-@[expose] public def coherentMul_left_comm
-    (coefficient scalar value : CoherentNamed) :
+/-- Commute the original scalar past a coefficient using its supplied product with the last factor.
+
+The first association consumes that actual inner product. The original
+commutation, congruence and second association retain their original order,
+requests and composition tree.
+-/
+@[expose] public def coherentMul_left_comm_of_value (coefficient scalar value : CoherentNamed)
+    (rightProduct : {actual : CoherentNamed // actual = CoherentNamed.mul scalar value}) :
     NamedEquivalent
-      (CoherentNamed.mul coefficient
-        (CoherentNamed.mul scalar value)).name
-      (CoherentNamed.mul scalar
-        (CoherentNamed.mul coefficient value)).name := by
+      (CoherentNamed.mul coefficient rightProduct.val).name
+      (CoherentNamed.mul scalar (CoherentNamed.mul coefficient value)).name := by
   let coefficientScalar :=
     CoherentNamed.mul coefficient scalar
   let scalarCoefficient :=
@@ -272,8 +289,8 @@ are operationally equivalent for coherent CCL names. -/
   · exact NamedEquivalent.symm (by
       simpa only [coefficientScalar,
         CoherentNamed.mul] using
-        coherentMul_assoc
-          coefficient scalar value)
+        coherentMul_assoc_of_right_value
+          coefficient scalar value rightProduct)
   · apply NamedEquivalent.trans
     · exact Congruence.coherentMul_respects
         coefficientScalar scalarCoefficient value value
@@ -286,6 +303,17 @@ are operationally equivalent for coherent CCL names. -/
           CoherentNamed.mul] using
           coherentMul_assoc
             scalar coefficient value)
+
+/-- Move a coherent scalar past a coefficient in a nested product up to named equivalence. -/
+@[expose] public def coherentMul_left_comm
+    (coefficient scalar value : CoherentNamed) :
+    NamedEquivalent
+      (CoherentNamed.mul coefficient
+        (CoherentNamed.mul scalar value)).name
+      (CoherentNamed.mul scalar
+        (CoherentNamed.mul coefficient value)).name := by
+  let rightProduct := CoherentNamed.mul scalar value
+  exact coherentMul_left_comm_of_value coefficient scalar value ⟨rightProduct, rfl⟩
 
 end
 

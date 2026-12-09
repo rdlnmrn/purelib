@@ -43,12 +43,14 @@ the new finite request scales and depth selections are constructed. -/
     (floor : Nat) (target : Rational) (positive : 0 < target) :
     EndpointRequests original.sample floor target :=
   let zero := original.bounds.requestFromFactor 0 PicardFuchs.Polynomials.firstPrimitivePolynomial
-    ⟨original.zeroFactor, original.zeroFactor_eq⟩ ⟨original.zeroNorm, original.zeroNorm_eq⟩ floor target positive
+    ⟨original.zeroFactor.factor.value, original.zeroFactor.factor.eq⟩
+    ⟨original.zeroFactor.norm.value, original.zeroFactor.norm.eq⟩ floor target positive
   let one := original.bounds.requestFromFactor 0 (PicardFuchs.Polynomials.secondPrimitivePolynomial parameter)
-    ⟨original.oneFactor, original.oneFactor_eq⟩ ⟨original.oneNorm, original.oneNorm_eq⟩ floor target positive
+    ⟨original.oneFactor.factor.value, original.oneFactor.factor.eq⟩
+    ⟨original.oneFactor.norm.value, original.oneFactor.norm.eq⟩ floor target positive
   let scalar := original.bounds.requestFromFactor 1 PicardFuchs.Polynomials.picardFuchsPrimitivePolynomial
-    ⟨original.scalarFactor, original.scalarFactor_eq⟩
-    ⟨original.scalarNorm, original.scalarNorm_eq⟩ floor target positive
+    ⟨original.scalarFactor.factor.value, original.scalarFactor.factor.eq⟩
+    ⟨original.scalarFactor.norm.value, original.scalarFactor.norm.eq⟩ floor target positive
   let stage := max zero.stage (max one.stage scalar.stage)
   ⟨original.bounds, zero, rfl, one, rfl, scalar, rfl, stage, rfl⟩
 
@@ -82,33 +84,33 @@ namespace Vertex
 
 /-- The first original divided coefficient's norm reads the actual retained factor and reciprocal norm caches. -/
 private theorem zero_norm {vertexPoint : LiftedPoint 2} (original : Vertex parameter vertexPoint) :
-    Norm.Basic.normSq original.zero.value.im = original.zeroNorm * original.bounds.inverseNorm := by
+    Norm.Basic.normSq original.zero.value.im = original.zeroFactor.norm.value * original.bounds.inverseNorm := by
   have norm := original.zero.imaginary_norm original.bounds
   change Norm.Basic.normSq original.zero.value.im =
     Norm.Basic.normSq (PicardFuchs.Polynomials.firstPrimitivePolynomial.eval vertexPoint.coordinate) *
       original.bounds.inverseNorm ^ 1 at norm
-  rewrite [pow_one, ← original.zeroFactor_eq, ← original.zeroNorm_eq] at norm
+  rewrite [pow_one, ← original.zeroFactor.factor.eq, ← original.zeroFactor.norm.eq] at norm
   exact norm
 
 /-- The second original divided coefficient's norm reads the same original reciprocal cache. -/
 private theorem one_norm {vertexPoint : LiftedPoint 2} (original : Vertex parameter vertexPoint) :
-    Norm.Basic.normSq original.one.value.im = original.oneNorm * original.bounds.inverseNorm := by
+    Norm.Basic.normSq original.one.value.im = original.oneFactor.norm.value * original.bounds.inverseNorm := by
   have norm := original.one.imaginary_norm original.bounds
   change Norm.Basic.normSq original.one.value.im =
     Norm.Basic.normSq ((PicardFuchs.Polynomials.secondPrimitivePolynomial parameter).eval vertexPoint.coordinate) *
       original.bounds.inverseNorm ^ 1 at norm
-  rewrite [pow_one, ← original.oneFactor_eq, ← original.oneNorm_eq] at norm
+  rewrite [pow_one, ← original.oneFactor.factor.eq, ← original.oneFactor.norm.eq] at norm
   exact norm
 
 /-- The original cubic coefficient's norm reads the retained numerator norm and reciprocal square. -/
 private theorem scalar_norm {vertexPoint : LiftedPoint 2} (original : Vertex parameter vertexPoint) :
-    Norm.Basic.normSq original.scalar.value.im = original.scalarNorm *
+    Norm.Basic.normSq original.scalar.value.im = original.scalarFactor.norm.value *
       (original.bounds.inverseNorm * original.bounds.inverseNorm) := by
   have norm := original.scalar.imaginary_norm original.bounds
   change Norm.Basic.normSq original.scalar.value.im =
     Norm.Basic.normSq (PicardFuchs.Polynomials.picardFuchsPrimitivePolynomial.eval vertexPoint.coordinate) *
       original.bounds.inverseNorm ^ 2 at norm
-  rewrite [pow_two, ← original.scalarFactor_eq, ← original.scalarNorm_eq] at norm
+  rewrite [pow_two, ← original.scalarFactor.factor.eq, ← original.scalarFactor.norm.eq] at norm
   exact norm
 
 end Vertex
@@ -122,8 +124,9 @@ def ofVertex {vertexPoint : LiftedPoint 2} (original : Vertex parameter vertexPo
     (floor : Nat) (allocation : Rational) (positive : 0 < allocation) :
     EndpointPlan original.sample floor allocation :=
   let inverseSquare := original.bounds.inverseNorm * original.bounds.inverseNorm
-  let ceiling := original.zeroNorm * original.bounds.inverseNorm +
-    (original.oneNorm * original.bounds.inverseNorm + original.scalarNorm * inverseSquare)
+  let ceiling := original.zeroFactor.norm.value * original.bounds.inverseNorm +
+    (original.oneFactor.norm.value * original.bounds.inverseNorm +
+      original.scalarFactor.norm.value * inverseSquare)
   have ceiling_eq : ceiling = Norm.Basic.normSq original.zero.value.im +
       (Norm.Basic.normSq original.one.value.im + Norm.Basic.normSq original.scalar.value.im) := by
     rewrite [original.zero_norm, original.one_norm, original.scalar_norm]
@@ -241,7 +244,7 @@ def compare {vertex : LiftedPoint 2} {sample : ContinuedNeighborhood.Point patch
 /-- The first comparison pays the literal original first primitive table's endpoint error. -/
 theorem Comparison.zero_le {attached : Attachment plan request} {bank : Vertex parameter vertex}
     {readings : Vertex.Readings bank allocation} (comparison : Comparison attached bank readings) :
-    Norm.Basic.normSq (request.models.primitiveZero.eval point - readings.zero.reading.value) ≤ allocation := by
+    Norm.Basic.normSq (request.models.primitiveZero.value.eval point - readings.zero.reading.value) ≤ allocation := by
   have bound := comparison.zero.residual_le
   rewrite [comparison.zero.source_residual] at bound
   exact bound
@@ -249,7 +252,7 @@ theorem Comparison.zero_le {attached : Attachment plan request} {bank : Vertex p
 /-- The second comparison pays the literal original second primitive table's endpoint error. -/
 theorem Comparison.one_le {attached : Attachment plan request} {bank : Vertex parameter vertex}
     {readings : Vertex.Readings bank allocation} (comparison : Comparison attached bank readings) :
-    Norm.Basic.normSq (request.models.primitiveOne.eval point - readings.one.reading.value) ≤ allocation := by
+    Norm.Basic.normSq (request.models.primitiveOne.value.eval point - readings.one.reading.value) ≤ allocation := by
   have bound := comparison.one.residual_le
   rewrite [comparison.one.source_residual] at bound
   exact bound
@@ -257,7 +260,8 @@ theorem Comparison.one_le {attached : Attachment plan request} {bank : Vertex pa
 /-- The scalar comparison pays the literal original cubic primitive table's endpoint error. -/
 theorem Comparison.scalar_le {attached : Attachment plan request} {bank : Vertex parameter vertex}
     {readings : Vertex.Readings bank allocation} (comparison : Comparison attached bank readings) :
-    Norm.Basic.normSq (request.models.scalarPrimitive.eval point - readings.scalar.reading.value) ≤ allocation := by
+    Norm.Basic.normSq (request.models.scalarPrimitive.value.eval point - readings.scalar.reading.value) ≤
+      allocation := by
   have bound := comparison.scalar.residual_le
   rewrite [comparison.scalar.source_residual] at bound
   exact bound

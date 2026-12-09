@@ -2,7 +2,7 @@ module
 
 public import Purelib.Polynomial.Laurent.Matrix.Recurrence
 public import Purelib.Polynomial.Laurent.Circle
-public import Purelib.Polynomial.Laurent.Circle.Transport
+import Purelib.Polynomial.Laurent.Circle.Transport
 public import Purelib.Polynomial.Laurent.Toeplitz
 import Purelib.Algebra.NatCast
 import Purelib.Data.Gaussian.Field
@@ -17,6 +17,7 @@ import Purelib.Polynomial.Winding.Circle.Operations
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Polynomial.Winding.Circle.Product
 
 /-!
 # Matrix Laurent–Toeplitz index theorem, direct-sum, product, unimodular, and Wiener–Hopf laws

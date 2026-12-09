@@ -101,6 +101,47 @@ This width convention assigns one bit to zero and uses the integer binary
 magnitude width for every positive value. -/
 @[expose] public def natWidth (value : Nat) : Nat := Nat.log2 value + 1
 
+/-- Sufficient retained fuel computes the exact binary exponent of a displayed power of two. -/
+private theorem log2Fuel_two_pow (exponent : Nat) {fuel : Nat} (budget : 2 ^ exponent ≤ fuel) :
+    log2Fuel fuel (2 ^ exponent) = exponent := by
+  induction exponent generalizing fuel with
+  | zero =>
+      cases fuel with
+      | zero => exact (Nat.not_succ_le_zero 0 budget).elim
+      | succ fuel => rfl
+  | succ exponent ih =>
+      cases fuel with
+      | zero => exact (Nat.not_le_of_gt (Nat.pow_pos (by decide : 0 < 2)) budget).elim
+      | succ fuel =>
+          have power : 2 ^ (exponent + 1) = 2 * 2 ^ exponent :=
+            (Nat.pow_succ 2 exponent).trans (Nat.mul_comm _ _)
+          have positive := Nat.pow_pos (by decide : 0 < 2) (n := exponent)
+          have test : Nat.ble 2 (2 ^ (exponent + 1)) = true := by
+            apply Nat.ble_eq_true_of_le
+            rewrite [power]
+            exact Nat.mul_le_mul_left 2 positive
+          have halved : (2 ^ (exponent + 1)) / 2 = 2 ^ exponent :=
+            (congrArg (fun value : Nat => value / 2) power).trans
+              (Division.mul_div_cancel_left (2 ^ exponent) (by decide))
+          have smaller : 2 ^ exponent ≤ fuel := by
+            have doubled : 2 ^ (exponent + 1) = 2 ^ exponent + 2 ^ exponent :=
+              (Nat.pow_succ 2 exponent).trans (Nat.mul_two _)
+            rewrite [doubled] at budget
+            exact Nat.le_of_succ_le_succ (Nat.le_trans (Nat.add_le_add_left positive (2 ^ exponent)) budget)
+          change (Nat.ble 2 (2 ^ (exponent + 1))).rec 0
+            ((log2Fuel fuel ((2 ^ (exponent + 1)) / 2)).succ) = exponent + 1
+          rewrite [test, halved]
+          exact congrArg Nat.succ (ih smaller)
+
+/-- The original natural binary logarithm recovers every displayed exponent of two.
+
+The exact Core fuel recursion is evaluated on the power using constructive
+halving and its retained fuel bound. No proposition simplification or
+alternative logarithm implementation is used.
+-/
+public theorem log2_two_pow (exponent : Nat) : Nat.log2 (2 ^ exponent) = exponent :=
+  log2Fuel_two_pow exponent (Nat.le_refl _)
+
 /-- The natural binary width includes at least its zero/sign bit. -/
 public theorem natWidth_positive (value : Nat) : 0 < natWidth value := by
   unfold natWidth

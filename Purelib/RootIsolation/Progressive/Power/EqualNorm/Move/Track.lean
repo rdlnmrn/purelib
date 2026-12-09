@@ -6,7 +6,7 @@ import Purelib.Data.Nat.Positive
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Power.Gaussian
-import Purelib.Polynomial.Power.Gaussian.Progressive.Coefficients
+import Purelib.Polynomial.Power.Gaussian.Reference
 public import Purelib.RootIsolation.Power.EqualNorm.Transport.Track
 import Purelib.RootIsolation.Power.Isolation
 import Purelib.RootIsolation.Power.Isolation.Track
@@ -18,45 +18,25 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Separation
-import Purelib.Polynomial.Dense.Gaussian.Coefficient.Progressive.Table
 import Purelib.RootIsolation.Exact.Basic
 import Purelib.RootIsolation.FTA.Squarefree.Basic
 import Purelib.RootIsolation.Owner.Local.Basic
 import Purelib.RootIsolation.Progressive.Chamber.Frame
 import Purelib.RootIsolation.State.WindingOne.Basic
 
-open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Data.Nat.Positive (RootDegree)
-open Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Budget (GlobalMoveSmall)
+/-! Transported winding-one tracks and separation lemmas for small equal-norm power-family moves. -/
 
-open Purelib.Data
-
-open Purelib
-
-open Purelib.Polynomial
-
-open Purelib.RootIsolation
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
+public section
 
 namespace Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Track
 
+open Purelib.Data.Gaussian.Basic (Canonical)
+open Purelib.Data.Nat.Positive (RootDegree)
+open Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Budget (GlobalMoveSmall)
+open Purelib.Data
+open Purelib
+open Purelib.Polynomial
+open Purelib.RootIsolation
 open Purelib.Data.Gaussian
 
 /-- The independently computed power-polynomial isolation is supported on its coefficient-derived global square. -/
@@ -67,79 +47,29 @@ theorem isolationResult_support
       Dense.Gaussian.Bounds.RootRadius.Box.largeSquareBox (Power.Gaussian.rootPolynomial parameter
         degree)
         := rfl
-end Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Track
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Track
-
-open Purelib.Data.Gaussian
 
 /-! ## Same-polynomial rebasing at the target vertex -/
 
 /-- The source owner index represented by one index of the intermediate
 target frame, normalized to `Fin d`. -/
-def transportedSourceDegreeIndex
+@[expose] def transportedSourceDegreeIndex
     {source : Canonical} (sourceNonzero : source ≠ 0)
     (target : Canonical) (degree : RootDegree)
     (degreeAtLeastTwo : 2 ≤ degree.value)
-    (index : Fin (Power.Gaussian.Progressive.Coefficients.coefficientTable target degree).degree) :
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
     Fin degree.value :=
   Fin.cast (Frame.Basic.chamberFrame_degree sourceNonzero degree degreeAtLeastTwo)
     (Frame.moveSourceIndex sourceNonzero target degree degreeAtLeastTwo index)
-end Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Track
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Track
-
-open Purelib.Data.Gaussian
 
 /-- The globally supported transported track corresponding to an owner of
 the intermediate target frame. -/
-def transportedFrameTrack
+@[expose] def transportedFrameTrack
     {source target : Canonical}
     (sourceNonzero : source ≠ 0) (targetNonzero : target ≠ 0)
     (equalNorm : Norm.Basic.normSq source = Norm.Basic.normSq target)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
     (small : GlobalMoveSmall sourceNonzero target degree degreeAtLeastTwo)
-    (index : Fin (Power.Gaussian.Progressive.Coefficients.coefficientTable target degree).degree) :
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
     Track.Basic.WindingOneTrack (Power.Gaussian.rootPolynomial target degree)
       (Dense.Gaussian.Bounds.RootRadius.Box.largeSquareBox (Power.Gaussian.rootPolynomial target
         degree)) :=
@@ -147,31 +77,6 @@ def transportedFrameTrack
     degreeAtLeastTwo small
       (transportedSourceDegreeIndex sourceNonzero target degree
         degreeAtLeastTwo index)
-end Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Track
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Track
-
-open Purelib.Data.Gaussian
 
 /-- The transported track's initial box refines its exact owner in the intermediate target frame. -/
 theorem transportedFrameTrack_initial_refines
@@ -180,7 +85,7 @@ theorem transportedFrameTrack_initial_refines
     (equalNorm : Norm.Basic.normSq source = Norm.Basic.normSq target)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
     (small : GlobalMoveSmall sourceNonzero target degree degreeAtLeastTwo)
-    (index : Fin (Power.Gaussian.Progressive.Coefficients.coefficientTable target degree).degree) :
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
     (transportedFrameTrack sourceNonzero targetNonzero equalNorm degree
       degreeAtLeastTwo small index).initial.box.Refines
       ((Frame.transportedFrame sourceNonzero targetNonzero degree degreeAtLeastTwo
@@ -217,31 +122,6 @@ theorem transportedFrameTrack_initial_refines
     _ = ((Frame.transportedFrame sourceNonzero targetNonzero degree
           degreeAtLeastTwo small.toMoveSmall).owner index).box :=
       transportedBoxAtIndex.symm
-end Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Track
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Track
-
-open Purelib.Data.Gaussian
 
 /-- The transported track's initial box lies in the independently computed target isolation's support. -/
 theorem transportedFrameTrack_supported
@@ -250,7 +130,7 @@ theorem transportedFrameTrack_supported
     (equalNorm : Norm.Basic.normSq source = Norm.Basic.normSq target)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
     (small : GlobalMoveSmall sourceNonzero target degree degreeAtLeastTwo)
-    (index : Fin (Power.Gaussian.Progressive.Coefficients.coefficientTable target degree).degree) :
+    (index : Fin (Power.Gaussian.reference target degree).degree) :
     (transportedFrameTrack sourceNonzero targetNonzero equalNorm degree
       degreeAtLeastTwo small index).initial.box.Refines
       (Power.Isolation.isolationResult targetNonzero degree
@@ -258,31 +138,6 @@ theorem transportedFrameTrack_supported
   rw [isolationResult_support]
   exact (transportedFrameTrack sourceNonzero targetNonzero equalNorm degree
     degreeAtLeastTwo small index).initial.refinesAmbient
-end Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Track
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Track
-
-open Purelib.Data.Gaussian
 
 /-- Distinct transported-frame tracks have pairwise separated initial boxes. -/
 theorem transportedFrameTracks_pairwise
@@ -291,7 +146,7 @@ theorem transportedFrameTracks_pairwise
     (equalNorm : Norm.Basic.normSq source = Norm.Basic.normSq target)
     (degree : RootDegree) (degreeAtLeastTwo : 2 ≤ degree.value)
     (small : GlobalMoveSmall sourceNonzero target degree degreeAtLeastTwo)
-    (left right : Fin (Power.Gaussian.Progressive.Coefficients.coefficientTable target degree).degree)
+    (left right : Fin (Power.Gaussian.reference target degree).degree)
     (different : left ≠ right) :
     (transportedFrameTrack sourceNonzero targetNonzero equalNorm degree
       degreeAtLeastTwo small left).initial.box.Separated
@@ -303,6 +158,7 @@ theorem transportedFrameTracks_pairwise
         equalNorm degree degreeAtLeastTwo small left)
       (transportedFrameTrack_initial_refines sourceNonzero targetNonzero
         equalNorm degree degreeAtLeastTwo small right)
+
 end Purelib.RootIsolation.Progressive.Power.EqualNorm.Move.Track
 
 end

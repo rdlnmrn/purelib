@@ -6,7 +6,7 @@ import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Scale
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Evaluation
 public import Purelib.Geometry.Surfaces.Triangulation.Turning.Transport
 public import Purelib.Geometry.Plane.Metric.Frame
-public import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Segment
+import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Segment
 import Purelib.Geometry.Surfaces.Triangulation.Realization
 public import Purelib.Geometry.Surfaces.Triangulation.Occurrence.Seam
 public import Purelib.Geometry.Surfaces.Triangulation.Face.Isometry

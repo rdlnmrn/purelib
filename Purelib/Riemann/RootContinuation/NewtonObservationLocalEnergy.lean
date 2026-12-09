@@ -268,28 +268,78 @@ open Purelib.Data.Rat in
 open Purelib.LinearAlgebra.Gaussian in
 open Purelib.Riemann.Integration in
 set_option genInjectivity false in
+/-- Defining sample-entry, coercivity, error and boundary-energy equalities for a `Bound`. -/
+structure BoundLaws (budget : Budget samples) (coefficients : Energy.GaussianVector genus)
+    (entries : Vector.DependentVector (fun index : Fin partitions.indices.length =>
+      AffineSurfaceSample (meshes.entries.get index).surface.mesh.vertices.length
+        ((meshes.entries.get index).triangles.map RectangularOwnedTriangulation.ModelTriangle.triangle).length))
+    (lower error boundaryEnergy : Rational) : Prop where
+  /-- Each cached surface sample is the exact sample of its original local budget and coefficient vector. -/
+  entries_eq : ∀ index, entries.get index = (budget.entries.get index).sample coefficients
+  /-- The lower term is exactly one quarter of observation lower coefficient times coefficient squared norm. -/
+  lower_eq : lower = observations.energy.lower * coefficientNormSq coefficients / 4
+  /-- The error equals the finite sum of those exact cached samples' error budgets. -/
+  error_eq : error = sumFin (fun index => (entries.get index).errorBudget)
+  /-- The boundary energy is the finite sum of each exact cached sample's imaginary boundary area divided by four. -/
+  boundaryEnergy_eq : boundaryEnergy = sumFin (fun index => (entries.get index).boundaryArea.im / 4)
+
+open Purelib.Algebra in
+open Purelib.Data in
+open Purelib.Data.Rat in
+open Purelib.LinearAlgebra.Gaussian in
+open Purelib.Riemann.Integration in
+set_option genInjectivity false in
 /-- Cached local surface samples with exact aggregate lower, error and boundary-energy readbacks.
 
 The entry equation binds every sample to its original budget and coefficient vector. The record separately retains the
 coercivity lower term, total certified error and signed boundary energy. -/
 structure Bound (budget : Budget samples) (coefficients : Energy.GaussianVector genus) where
-  /-- The cached affine surface samples with each exact original local vertex and face index type. -/ entries :
-    Vector.DependentVector (fun index : Fin partitions.indices.length =>
+  /-- The cached affine surface samples with each exact original local vertex and face index type. -/
+  entries : Vector.DependentVector (fun index : Fin partitions.indices.length =>
     AffineSurfaceSample (meshes.entries.get index).surface.mesh.vertices.length
       ((meshes.entries.get index).triangles.map RectangularOwnedTriangulation.ModelTriangle.triangle).length)
-  /-- Each cached surface sample is the exact sample of its original local budget and coefficient vector. -/ entries_eq
-    : ∀ index, entries.get index = (budget.entries.get index).sample coefficients
-  /-- The cached quarter-coercivity term for the original coefficient vector. -/ lower : Rational
-  /-- The lower term is exactly one quarter of observation lower coefficient times coefficient squared norm. -/ lower_eq
-    : lower = observations.energy.lower * coefficientNormSq coefficients / 4
-  /-- The cached total error of the original retained surface samples. -/ error : Rational
-  /-- The error equals the finite sum of those exact cached samples' error budgets. -/ error_eq : error =
-    sumFin (fun index => (entries.get index).errorBudget)
-  /-- The cached signed boundary energy of the original retained local samples. -/ boundaryEnergy : Rational
-  /-- The boundary energy is the finite sum of each exact cached sample's imaginary boundary area divided by four. -/
-    boundaryEnergy_eq : boundaryEnergy = sumFin (fun index => (entries.get index).boundaryArea.im / 4)
+  /-- The cached quarter-coercivity term for the original coefficient vector. -/
+  lower : Rational
+  /-- The cached total error of the original retained surface samples. -/
+  error : Rational
+  /-- The cached signed boundary energy of the original retained local samples. -/
+  boundaryEnergy : Rational
+  /-- The retained sample-entry, coercivity, error and boundary-energy equalities. -/
+  laws : BoundLaws budget coefficients entries lower error boundaryEnergy
 
 constructive_injectivity Bound
+
+namespace Bound
+
+open Purelib.LinearAlgebra.Gaussian in
+/-- Each cached surface sample is the exact sample of its original local budget and coefficient vector. -/
+theorem entries_eq {budget : Budget samples} {coefficients : Energy.GaussianVector genus}
+    (result : Bound budget coefficients) :
+    ∀ index, result.entries.get index = (budget.entries.get index).sample coefficients :=
+  result.laws.entries_eq
+
+open Purelib.LinearAlgebra.Gaussian in
+/-- The lower term is exactly one quarter of observation lower coefficient times coefficient squared norm. -/
+theorem lower_eq {budget : Budget samples} {coefficients : Energy.GaussianVector genus}
+    (result : Bound budget coefficients) :
+    result.lower = observations.energy.lower * coefficientNormSq coefficients / 4 :=
+  result.laws.lower_eq
+
+open Purelib.LinearAlgebra.Gaussian in
+/-- The error equals the finite sum of those exact cached samples' error budgets. -/
+theorem error_eq {budget : Budget samples} {coefficients : Energy.GaussianVector genus}
+    (result : Bound budget coefficients) :
+    result.error = sumFin (fun index => (result.entries.get index).errorBudget) :=
+  result.laws.error_eq
+
+open Purelib.LinearAlgebra.Gaussian in
+/-- The boundary energy is the finite sum of each exact cached sample's imaginary boundary area divided by four. -/
+theorem boundaryEnergy_eq {budget : Budget samples} {coefficients : Energy.GaussianVector genus}
+    (result : Bound budget coefficients) :
+    result.boundaryEnergy = sumFin (fun index => (result.entries.get index).boundaryArea.im / 4) :=
+  result.laws.boundaryEnergy_eq
+
+end Bound
 
 open Purelib.Algebra in
 open Purelib.Data in
@@ -303,15 +353,16 @@ def Budget.bound (budget : Budget samples) (coefficients : Energy.GaussianVector
   coefficients :=
   let entries := Vector.DependentVector.ofFn fun index => (budget.entries.get index).sample coefficients
   { entries := entries
-    entries_eq := Vector.DependentVector.ofFn_get _
     lower := observations.energy.lower * coefficientNormSq coefficients / 4
-    lower_eq := rfl
     error := coefficientNormSq coefficients * budget.total
-    error_eq := by
-      rw [budget.total_eq, ← sumFin_mul_left]
-      exact sumFin_congr (fun index => by rw [Vector.DependentVector.ofFn_get]; rfl)
     boundaryEnergy := sumFin (fun index => (entries.get index).boundaryArea.im / 4)
-    boundaryEnergy_eq := rfl }
+    laws :=
+      { entries_eq := Vector.DependentVector.ofFn_get _
+        lower_eq := rfl
+        error_eq := by
+          rw [budget.total_eq, ← sumFin_mul_left]
+          exact sumFin_congr (fun index => by rw [Vector.DependentVector.ofFn_get]; rfl)
+        boundaryEnergy_eq := rfl } }
 
 open Purelib.Algebra in
 open Purelib.LinearAlgebra.Gaussian in

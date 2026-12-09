@@ -263,6 +263,23 @@ nonzero point. Exhausting that list contradicts the finite root-count bound. -/
       rw [exactLength] at tooMany
       exact (Nat.lt_irrefl _ tooMany).elim
 
+/-- The selected nonzero evaluation lies on the rational real axis. -/
+public theorem findNonzeroEvaluation_im
+    (p : Basic.CanonicalCoefficients.CoefficientPolynomial) (nonzero : p.isZero = false) :
+    (findNonzeroEvaluation p nonzero).point.im = 0 := by
+  unfold findNonzeroEvaluation
+  dsimp only
+  split
+  · rename_i point found
+    have member := (firstNonzero_some_spec p found).1
+    obtain ⟨index, _, eq⟩ := Map.mem_map.mp member
+    exact (congrArg Canonical.im eq).symm.trans (Cast.natCast_im index)
+  · rename_i missing
+    have bound := RootBound.Extensionality.nodup_zeros_length_lt_degreeCount p nonzero
+      (candidates p) (candidates_nodup p) (firstNonzero_none_zeros p missing)
+    rw [candidates_length] at bound
+    exact (Nat.lt_irrefl _ bound).elim
+
 end NonzeroEvaluation
 
 end Purelib.Polynomial.Dense.Gaussian

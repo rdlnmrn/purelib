@@ -1,4 +1,5 @@
 module
+
 public import Purelib.Polynomial.Clearance.Box.Boundary.Translated
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
@@ -12,75 +13,75 @@ import Purelib.Polynomial.Dense.Gaussian.Linear.Translated
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 
-open Purelib.Data.Rat.Fraction
+/-! Boundary clearance builders for the factored Legendre polynomial on centered sample boxes. -/
 
-open Purelib
-
-open Purelib.Curves.Legendre
-
-open Purelib.Data.Rat
-
-open Purelib.Geometry
-
-open Purelib.Geometry.Rational.Box.Square
-
-open Purelib.Polynomial.Clearance.Box
-
-open Purelib.Polynomial.Clearance.Box.Boundary.Basic
-
-open Purelib.Polynomial.Clearance.Box.Boundary.Translated
-
-open Purelib.Polynomial.Dense.Gaussian.Linear.Translated
-
-section
 public section
 
-/-!
-# One explicit rational Legendre crossing segment
-
-This module certifies a single positive projected crossing of the moving
-Legendre root over the fixed root at zero.  The parameter moves horizontally
-from `1/4 + 2i` to `-1/4 + 2i`.  Broad chamber-owner boxes retain the
-same three roots across the coefficient overlap, while much smaller sample
-owners certify the change in left-to-right projection order.
--/
+open Purelib.Data.Rat.Fraction
+open Purelib
+open Purelib.Curves.Legendre
+open Purelib.Data.Rat
+open Purelib.Geometry
+open Purelib.Geometry.Rational.Box.Square
+open Purelib.Polynomial.Clearance.Box
+open Purelib.Polynomial.Clearance.Box.Boundary.Basic
+open Purelib.Polynomial.Clearance.Box.Boundary.Translated
+open Purelib.Polynomial.Dense.Gaussian.Linear.Translated
 
 namespace Purelib.Curves.Legendre.Polynomial.Clearance
 
 /-- Multiply the retained zero, moving and one affine-factor clearances on the same original box. -/
-@[expose] def factorsClearance {lambda :
-  Data.Gaussian.Basic.Canonical} {box : Rational.Box}
-    (zero : BoundaryClearance
-      (translatedCoordinate 0) box)
-    (moving : BoundaryClearance
-      (translatedCoordinate lambda) box)
-    (one : BoundaryClearance
-      (translatedCoordinate 1) box) :
+@[expose] def factorsClearance {lambda : Data.Gaussian.Basic.Canonical} {box : Rational.Box}
+    (zero : BoundaryClearance (translatedCoordinate 0) box)
+    (moving : BoundaryClearance (translatedCoordinate lambda) box)
+    (one : BoundaryClearance (translatedCoordinate 1) box) :
     BoundaryClearance (factorsAt lambda) box :=
   BoundaryClearance.mul
     (BoundaryClearance.mul zero moving) one
-end Purelib.Curves.Legendre.Polynomial.Clearance
 
-end
-
-section
-public section
-
-/-!
-# Explicit lower crossing for a rational loop around zero
-
-This module reflects the certified upper crossing from
-`ExplicitLegendreSegment` into the lower half-plane.  The moving root travels
-from `-1/4 - 2i` to `1/4 - 2i`; because it now starts below the fixed root at
-zero, the extracted event is a second positive lower crossing.  The two
-positive crossings are the geometric core of the standard zero braid.
--/
-
-namespace Purelib.Curves.Legendre.Polynomial.Clearance
+/-- Certify the translated linear factor at `lambda` on its centered sample box. -/
+@[expose] def sampleBoxCenteredClearance (lambda : Data.Gaussian.Basic.Canonical) :
+    BoundaryClearance (translatedCoordinate lambda) (Centered.sampleBox lambda) :=
+  ExplicitLegendreSegment.centeredClearance lambda
+    (by
+      change lambda.re - 1 / 16 < lambda.re
+      have translated := Order.Arithmetic.sub_lt_sub_left_direct
+        (by decide : (0 : Fraction.Rational) < 1 / 16) lambda.re
+      have scalarZero : lambda.re - 0 = lambda.re := by
+        rewrite [Arithmetic.sub_eq_add_neg_direct,
+          show -(0 : Fraction.Rational) = 0 by decide]
+        exact (Field.add_comm lambda.re 0).trans (Field.zero_add lambda.re)
+      rewrite [scalarZero] at translated
+      exact translated)
+    (by
+      change lambda.re < lambda.re + 1 / 16
+      have translated := Order.Arithmetic.add_lt_add_left_direct
+        (by decide : (0 : Fraction.Rational) < 1 / 16) lambda.re
+      have scalarZero : lambda.re + 0 = lambda.re :=
+        (Field.add_comm lambda.re 0).trans (Field.zero_add lambda.re)
+      rewrite [scalarZero] at translated
+      exact translated)
+    (by
+      change lambda.im - 1 / 16 < lambda.im
+      have translated := Order.Arithmetic.sub_lt_sub_left_direct
+        (by decide : (0 : Fraction.Rational) < 1 / 16) lambda.im
+      have scalarZero : lambda.im - 0 = lambda.im := by
+        rewrite [Arithmetic.sub_eq_add_neg_direct,
+          show -(0 : Fraction.Rational) = 0 by decide]
+        exact (Field.add_comm lambda.im 0).trans (Field.zero_add lambda.im)
+      rewrite [scalarZero] at translated
+      exact translated)
+    (by
+      change lambda.im < lambda.im + 1 / 16
+      have translated := Order.Arithmetic.add_lt_add_left_direct
+        (by decide : (0 : Fraction.Rational) < 1 / 16) lambda.im
+      have scalarZero : lambda.im + 0 = lambda.im :=
+        (Field.add_comm lambda.im 0).trans (Field.zero_add lambda.im)
+      rewrite [scalarZero] at translated
+      exact translated)
 
 /-- Certify the Legendre product on the zero sample box when the moving root lies strictly to its left. -/
-@[expose] def lowerSampleZeroClearance (lambda :
-  Data.Gaussian.Basic.Canonical)
+@[expose] def lowerSampleZeroClearance (lambda : Data.Gaussian.Basic.Canonical)
     (movingLeft : lambda.re < (Centered.sampleBox 0).xLower) :
     BoundaryClearance (factorsAt lambda) (Centered.sampleBox 0) :=
   factorsClearance
@@ -90,55 +91,17 @@ namespace Purelib.Curves.Legendre.Polynomial.Clearance
 
 /-- Certify the Legendre product on the moving sample box when the fixed roots zero and one both lie strictly to its
 right. -/
-@[expose] def lowerSampleMovingClearance (lambda :
-  Data.Gaussian.Basic.Canonical)
+@[expose] def lowerSampleMovingClearance (lambda : Data.Gaussian.Basic.Canonical)
     (zeroRight : (Centered.sampleBox lambda).xUpper < (0 : Data.Gaussian.Basic.Canonical).re)
     (oneRight : (Centered.sampleBox lambda).xUpper < (1 : Data.Gaussian.Basic.Canonical).re) :
     BoundaryClearance (factorsAt lambda) (Centered.sampleBox lambda) :=
   factorsClearance
     (ExplicitLegendreSegment.rightClearance 0 zeroRight)
-    (ExplicitLegendreSegment.centeredClearance lambda
-      (by
-        change lambda.re - 1 / 16 < lambda.re
-        have translated := Order.Arithmetic.sub_lt_sub_left_direct
-          (by decide : (0 : Fraction.Rational) < 1 / 16) lambda.re
-        have scalarZero : lambda.re - 0 = lambda.re := by
-          rewrite [Arithmetic.sub_eq_add_neg_direct,
-            show -(0 : Fraction.Rational) = 0 by decide]
-          exact (Field.add_comm lambda.re 0).trans (Field.zero_add lambda.re)
-        rewrite [scalarZero] at translated
-        exact translated)
-      (by
-        change lambda.re < lambda.re + 1 / 16
-        have translated := Order.Arithmetic.add_lt_add_left_direct
-          (by decide : (0 : Fraction.Rational) < 1 / 16) lambda.re
-        have scalarZero : lambda.re + 0 = lambda.re :=
-          (Field.add_comm lambda.re 0).trans (Field.zero_add lambda.re)
-        rewrite [scalarZero] at translated
-        exact translated)
-      (by
-        change lambda.im - 1 / 16 < lambda.im
-        have translated := Order.Arithmetic.sub_lt_sub_left_direct
-          (by decide : (0 : Fraction.Rational) < 1 / 16) lambda.im
-        have scalarZero : lambda.im - 0 = lambda.im := by
-          rewrite [Arithmetic.sub_eq_add_neg_direct,
-            show -(0 : Fraction.Rational) = 0 by decide]
-          exact (Field.add_comm lambda.im 0).trans (Field.zero_add lambda.im)
-        rewrite [scalarZero] at translated
-        exact translated)
-      (by
-        change lambda.im < lambda.im + 1 / 16
-        have translated := Order.Arithmetic.add_lt_add_left_direct
-          (by decide : (0 : Fraction.Rational) < 1 / 16) lambda.im
-        have scalarZero : lambda.im + 0 = lambda.im :=
-          (Field.add_comm lambda.im 0).trans (Field.zero_add lambda.im)
-        rewrite [scalarZero] at translated
-        exact translated))
+    (sampleBoxCenteredClearance lambda)
     (ExplicitLegendreSegment.rightClearance 1 oneRight)
 
 /-- Certify the Legendre product on the one sample box when the moving root lies strictly to its left. -/
-@[expose] def lowerSampleOneClearance (lambda :
-  Data.Gaussian.Basic.Canonical)
+@[expose] def lowerSampleOneClearance (lambda : Data.Gaussian.Basic.Canonical)
     (movingLeft : lambda.re < (Centered.sampleBox 1).xLower) :
     BoundaryClearance (factorsAt lambda) (Centered.sampleBox 1) :=
   factorsClearance
@@ -147,8 +110,7 @@ right. -/
     (ExplicitLegendreSegment.centeredClearance 1 (by decide) (by decide) (by decide) (by decide))
 
 /-- Certify the Legendre product on the zero sample box when the moving root lies strictly to its right. -/
-@[expose] def lowerRightSampleZeroClearance (lambda :
-  Data.Gaussian.Basic.Canonical)
+@[expose] def lowerRightSampleZeroClearance (lambda : Data.Gaussian.Basic.Canonical)
     (movingRight : (Centered.sampleBox 0).xUpper < lambda.re) :
     BoundaryClearance (factorsAt lambda) (Centered.sampleBox 0) :=
   factorsClearance
@@ -158,51 +120,15 @@ right. -/
 
 /-- Certify the Legendre product on the moving sample box when zero lies strictly to its left and one strictly to its
 right. -/
-@[expose] def lowerRightSampleMovingClearance (lambda :
-  Data.Gaussian.Basic.Canonical)
+@[expose] def lowerRightSampleMovingClearance (lambda : Data.Gaussian.Basic.Canonical)
     (zeroLeft : (0 : Data.Gaussian.Basic.Canonical).re < (Centered.sampleBox lambda).xLower)
     (oneRight : (Centered.sampleBox lambda).xUpper < (1 : Data.Gaussian.Basic.Canonical).re) :
     BoundaryClearance (factorsAt lambda) (Centered.sampleBox lambda) :=
   factorsClearance
     (ExplicitLegendreSegment.leftClearance 0 zeroLeft)
-    (ExplicitLegendreSegment.centeredClearance lambda
-      (by
-        change lambda.re - 1 / 16 < lambda.re
-        have translated := Order.Arithmetic.sub_lt_sub_left_direct
-          (by decide : (0 : Fraction.Rational) < 1 / 16) lambda.re
-        have scalarZero : lambda.re - 0 = lambda.re := by
-          rewrite [Arithmetic.sub_eq_add_neg_direct,
-            show -(0 : Fraction.Rational) = 0 by decide]
-          exact (Field.add_comm lambda.re 0).trans (Field.zero_add lambda.re)
-        rewrite [scalarZero] at translated
-        exact translated)
-      (by
-        change lambda.re < lambda.re + 1 / 16
-        have translated := Order.Arithmetic.add_lt_add_left_direct
-          (by decide : (0 : Fraction.Rational) < 1 / 16) lambda.re
-        have scalarZero : lambda.re + 0 = lambda.re :=
-          (Field.add_comm lambda.re 0).trans (Field.zero_add lambda.re)
-        rewrite [scalarZero] at translated
-        exact translated)
-      (by
-        change lambda.im - 1 / 16 < lambda.im
-        have translated := Order.Arithmetic.sub_lt_sub_left_direct
-          (by decide : (0 : Fraction.Rational) < 1 / 16) lambda.im
-        have scalarZero : lambda.im - 0 = lambda.im := by
-          rewrite [Arithmetic.sub_eq_add_neg_direct,
-            show -(0 : Fraction.Rational) = 0 by decide]
-          exact (Field.add_comm lambda.im 0).trans (Field.zero_add lambda.im)
-        rewrite [scalarZero] at translated
-        exact translated)
-      (by
-        change lambda.im < lambda.im + 1 / 16
-        have translated := Order.Arithmetic.add_lt_add_left_direct
-          (by decide : (0 : Fraction.Rational) < 1 / 16) lambda.im
-        have scalarZero : lambda.im + 0 = lambda.im :=
-          (Field.add_comm lambda.im 0).trans (Field.zero_add lambda.im)
-        rewrite [scalarZero] at translated
-        exact translated))
+    (sampleBoxCenteredClearance lambda)
     (ExplicitLegendreSegment.rightClearance 1 oneRight)
+
 end Purelib.Curves.Legendre.Polynomial.Clearance
 
 end

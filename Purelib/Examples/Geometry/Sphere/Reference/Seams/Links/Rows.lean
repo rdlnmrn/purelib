@@ -745,20 +745,76 @@ private theorem sourceGeometric_original (side : Fin 3) :
       (data index).2.2 = ((data index).1.determinant * (data index).1.c) ^ 2 /
         (min 1 (terminalWeight base corner.position)) ^ 6}
 
+set_option genInjectivity false in
+/-- The specification equalities retained by `RowCaches`. -/
+public structure RowCachesLaws (corner : Corner Octahedron.owner) {base : Direction 1}
+    {segment : Segment base (common.corner corner)} (actual : Segment.Sources segment)
+    (matrix : Matrix2 Rational) (word : List RefinementProgram)
+    (output : CoherentNamed) (geometric : GeometricApproximation) : Prop where
+  /-- The retained matrix equals the endpoint-weight parameter matrix. -/
+  matrix_eq : matrix = Parameter.endpointWeights 1 (terminalWeight base corner.position)
+  /-- The retained program word equals the cell-program list of the actual source. -/
+  word_eq : word = List.ofFn (CellPrograms.program actual.cells)
+  /-- The retained output equals the output sum of the row program word. -/
+  output_eq : output = RefinementProgram.outputSum word
+  /-- The retained geometric approximation equals the geometric sum of the row program word. -/
+  geometric_eq : geometric = RefinementProgram.geometricSum word
+
+set_option genInjectivity false in
 /-- The same original based source retains only its missing weighted preparation, matrices and row folds.
 
 The actual physical cells, programmes and heads remain in their original
 source. The output fold is completed from those saved heads once; no new
 programme, scan, source observation or endpoint anchor is constructed.
 -/
-public abbrev RowCaches (corner : Corner Octahedron.owner) {base : Direction 1}
-    (segment : Segment base (common.corner corner)) (actual : Segment.Sources segment) :=
-  Prepared (referenceLine base corner.position) 0 1 ×
-  (matrix : {value : Matrix2 Rational // value = Parameter.endpointWeights 1 (terminalWeight base corner.position)}) ×
-  ParameterData corner actual matrix.val ×
-  (word : {value : List RefinementProgram // value = List.ofFn (CellPrograms.program actual.cells)}) ×
-  {output : CoherentNamed // output = RefinementProgram.outputSum word.val} ×
-  {geometric : GeometricApproximation // geometric = RefinementProgram.geometricSum word.val}
+public structure RowCaches (corner : Corner Octahedron.owner) {base : Direction 1}
+    (segment : Segment base (common.corner corner)) (actual : Segment.Sources segment) where
+  /-- The prepared weighted reference line for this corner segment. -/
+  prepared : Prepared (referenceLine base corner.position) 0 1
+  /-- The endpoint-weight Möbius matrix for this corner segment. -/
+  matrix : Matrix2 Rational
+  /-- The restricted cell matrices and finite derivative bounds for each radial cell. -/
+  parameterData : ParameterData corner actual matrix
+  /-- The ordered list of cell refinement programs for this row. -/
+  word : List RefinementProgram
+  /-- The coherent output sum of the row program word. -/
+  output : CoherentNamed
+  /-- The geometric approximation sum of the row program word. -/
+  geometric : GeometricApproximation
+  /-- The retained specification equalities for the row caches. -/
+  laws : RowCachesLaws corner actual matrix word output geometric
+
+namespace RowCaches
+
+/-- The retained matrix equals the endpoint-weight parameter matrix. -/
+public theorem matrix_eq {corner : Corner Octahedron.owner} {base : Direction 1}
+    {segment : Segment base (common.corner corner)} {actual : Segment.Sources segment}
+    (s : RowCaches corner segment actual) :
+    s.matrix = Parameter.endpointWeights 1 (terminalWeight base corner.position) :=
+  s.laws.matrix_eq
+
+/-- The retained program word equals the cell-program list of the actual source. -/
+public theorem word_eq {corner : Corner Octahedron.owner} {base : Direction 1}
+    {segment : Segment base (common.corner corner)} {actual : Segment.Sources segment}
+    (s : RowCaches corner segment actual) :
+    s.word = List.ofFn (CellPrograms.program actual.cells) :=
+  s.laws.word_eq
+
+/-- The retained output equals the output sum of the row program word. -/
+public theorem output_eq {corner : Corner Octahedron.owner} {base : Direction 1}
+    {segment : Segment base (common.corner corner)} {actual : Segment.Sources segment}
+    (s : RowCaches corner segment actual) :
+    s.output = RefinementProgram.outputSum s.word :=
+  s.laws.output_eq
+
+/-- The retained geometric approximation equals the geometric sum of the row program word. -/
+public theorem geometric_eq {corner : Corner Octahedron.owner} {base : Direction 1}
+    {segment : Segment base (common.corner corner)} {actual : Segment.Sources segment}
+    (s : RowCaches corner segment actual) :
+    s.geometric = RefinementProgram.geometricSum s.word :=
+  s.laws.geometric_eq
+
+end RowCaches
 
 /-- Materialize the missing weighted source data once while preserving every original physical source/cache parent. -/
 private def prepareRow (corner : Corner Octahedron.owner) {base : Direction 1}
@@ -791,23 +847,23 @@ private def prepareRow (corner : Corner Octahedron.owner) {base : Direction 1}
   have outputOriginal : output = RefinementProgram.outputSum word :=
     RefinementProgram.outputSum_ofFn_heads _ _ (CellPrograms.head_original actual.cells)
   let geometric := RefinementProgram.geometricSum word
-  exact ⟨reference, ⟨matrix, rfl⟩, ⟨data, dataOriginal⟩, ⟨word, rfl⟩,
-    ⟨output, outputOriginal⟩, ⟨geometric, rfl⟩⟩
+  exact ⟨reference, matrix, ⟨data, dataOriginal⟩, word, output, geometric,
+    ⟨rfl, rfl, outputOriginal, rfl⟩⟩
 
 /-- The completed row adopts all supplied missing caches and derives its same-head wholefold comparison. -/
 private def compareRow (corner : Corner Octahedron.owner) {base : Direction 1}
     (segment : Segment base (common.corner corner)) (actual : Segment.Sources segment)
     (cached : RowCaches corner segment actual) :
-    NamedEquivalent (sourceHead corner.position).name cached.2.2.2.2.1.val.name :=
-  row_meaning corner segment actual cached.1 cached.2.1.val cached.2.1.property cached.2.2.1.val
-    (fun index => (cached.2.2.1.property index).1)
-    (fun index => (cached.2.2.1.property index).2.1)
-    (fun index => (cached.2.2.1.property index).2.2)
-    cached.2.2.2.1.val cached.2.2.2.1.property
+    NamedEquivalent (sourceHead corner.position).name cached.output.name :=
+  row_meaning corner segment actual cached.prepared cached.matrix cached.matrix_eq cached.parameterData.val
+    (fun index => (cached.parameterData.property index).1)
+    (fun index => (cached.parameterData.property index).2.1)
+    (fun index => (cached.parameterData.property index).2.2)
+    cached.word cached.word_eq
     (CellPrograms.head actual.cells) (CellPrograms.head_original actual.cells)
-    cached.2.2.2.2.1.val cached.2.2.2.2.1.property
-    (sourceGeometric corner.position) cached.2.2.2.2.2.val
-    (sourceGeometric_original corner.position) cached.2.2.2.2.2.property
+    cached.output cached.output_eq
+    (sourceGeometric corner.position) cached.geometric
+    (sourceGeometric_original corner.position) cached.geometric_eq
 
 /-- The two actual retained canonical halves have their own original starting point pairs. -/
 @[expose] public def halfFirst (index : Fin 2) : Canonical := if index.val = 0 then ⟨1, 0⟩ else ⟨1 / 2, 1 / 2⟩
@@ -1028,7 +1084,7 @@ laws derive every comparison before existing signed-word aggregation.
 private def row_reference (quarter : Quadrant) (corner : Corner Octahedron.owner) {base : Direction 1}
     (segment : Segment base (common.corner corner)) (actual : Segment.Sources segment)
     (cached : RowCaches corner segment actual) :
-    NamedEquivalent cached.2.2.2.2.1.val.name (referenceHead quarter corner.position).name :=
+    NamedEquivalent cached.output.name (referenceHead quarter corner.position).name :=
   (compareRow corner segment actual cached).symm.trans (source_reference quarter corner.position)
 
 /-- Select the original programme of the same actual complete-quarter or complementary-half reference head. -/
@@ -1069,7 +1125,7 @@ private def compareOriginalRow (original : Realization common.positive common.co
     (sources : OriginalSources original) (rows : DependentVector (OriginalRow original sources))
     (index : Fin entries.length) :
     NamedEquivalent (referenceHead (selectedQuarter index) (entries[index.val]'index.isLt).position).name
-      (rows.get index).2.2.2.2.1.val.name :=
+      (rows.get index).output.name :=
   (row_reference (selectedQuarter index) (entries[index.val]'index.isLt) (Realization.segment original index).2
     (OriginalSources.segment original sources index) (rows.get index)).symm
 
@@ -1150,40 +1206,40 @@ private def original_meaning (original : Realization common.positive common.corn
     (rows : DependentVector (OriginalRow original sources))
     (comparisons : DependentVector (fun index : Fin entries.length =>
       NamedEquivalent (referenceHead (selectedQuarter index) (entries[index.val]'index.isLt).position).name
-        (rows.get index).2.2.2.2.1.val.name))
+        (rows.get index).output.name))
     (referenceWhole : CoherentNamed)
     (referenceWholeOriginal : referenceWhole = referenceOutput original) :
-    NamedEquivalent observed.folds.1.name referenceWhole.name := by
+    NamedEquivalent observed.summary.folds.1.name referenceWhole.name := by
   let source := fun index : Fin entries.length =>
     referenceProgram (selectedQuarter index) (entries[index.val]'index.isLt).position
   let heads := fun index : Fin entries.length =>
     referenceHead (selectedQuarter index) (entries[index.val]'index.isLt).position
-  let rowOutputs := fun index : Fin entries.length => (rows.get index).2.2.2.2.1.val
+  let rowOutputs := fun index : Fin entries.length => (rows.get index).output
   have rowOriginal (index : Fin entries.length) :
       rowOutputs index = RefinementProgram.outputSum
         ((originalCells original sources index).map (originalProgram original sources)) :=
-    (rows.get index).2.2.2.2.1.property.trans
-      ((congrArg RefinementProgram.outputSum (rows.get index).2.2.2.1.property).trans
+    (rows.get index).output_eq.trans
+      ((congrArg RefinementProgram.outputSum (rows.get index).word_eq).trans
         ((congrArg RefinementProgram.outputSum (OriginalSources.segment_word original sources index)).trans
           (congrArg RefinementProgram.outputSum (originalCells_word original sources index).symm)))
-  have lastOriginal : observed.folds.1 = RefinementProgram.outputSum
+  have lastOriginal : observed.summary.folds.1 = RefinementProgram.outputSum
       ((original.positions.flatMap (originalCells original sources)).map (originalProgram original sources)) :=
-    observed.folds_output.trans
+    observed.summary.folds_output.trans
       ((congrArg RefinementProgram.outputSum observed.word_original).trans
         (congrArg RefinementProgram.outputSum (original_word original sources original.positions).symm))
   let compared := RefinementProgram.outputSum_flatMap_compare_ofObservations source (originalCells original sources)
     (originalProgram original sources) heads (originalHead original sources)
     (fun index => referenceHead_original (selectedQuarter index) (entries[index.val]'index.isLt).position)
     (fun cell => CellPrograms.head_original (OriginalSources.cells original sources cell.1) cell.2)
-    rowOutputs rowOriginal (fun index => comparisons.get index) original.positions referenceWhole observed.folds.1
-    (referenceWholeOriginal.trans (referenceOutput_original original)) lastOriginal
+    rowOutputs rowOriginal (fun index => comparisons.get index) original.positions referenceWhole
+    observed.summary.folds.1 (referenceWholeOriginal.trans (referenceOutput_original original)) lastOriginal
   have same := RefinementProgram.outputSum_flatMap_compare_ofObservations_original source
     (originalCells original sources) (originalProgram original sources) heads (originalHead original sources)
     (fun index => referenceHead_original (selectedQuarter index) (entries[index.val]'index.isLt).position)
     (fun cell => CellPrograms.head_original (OriginalSources.cells original sources cell.1) cell.2)
-    rowOutputs rowOriginal (fun index => comparisons.get index) original.positions referenceWhole observed.folds.1
-    (referenceWholeOriginal.trans (referenceOutput_original original)) lastOriginal
-  exact (compared.onOutputs referenceWhole observed.folds.1 same.1 same.2).symm
+    rowOutputs rowOriginal (fun index => comparisons.get index) original.positions referenceWhole
+    observed.summary.folds.1 (referenceWholeOriginal.trans (referenceOutput_original original)) lastOriginal
+  exact (compared.onOutputs referenceWhole observed.summary.folds.1 same.1 same.2).symm
 
 /-- Complete only the missing original-corner weighted row data and adopt the same fourteen-table whole output.
 
@@ -1201,9 +1257,9 @@ public def originalWithCaches {base : Direction 1} {entries : List (Corner Octah
     (rows : DependentVector (OriginalRow original sources)) ×
     (DependentVector (fun index : Fin entries.length =>
       NamedEquivalent (referenceHead (selectedQuarter index) (entries[index.val]'index.isLt).position).name
-        (rows.get index).2.2.2.2.1.val.name)) ×
+        (rows.get index).output.name)) ×
     (output : {value : CoherentNamed // value = referenceOutput original}) ×
-    NamedEquivalent observed.folds.1.name output.val.name :=
+    NamedEquivalent observed.summary.folds.1.name output.val.name :=
   let rows := completeRows original sources
   let controllers := completeComparisons original sources rows
   let output := referenceOutput original

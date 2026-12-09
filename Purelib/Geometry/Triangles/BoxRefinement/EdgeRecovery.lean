@@ -10,7 +10,7 @@ public import Purelib.Geometry.Projective.Hermitian.Box.Sample
 -- The original box-side coordinates require the affine-cut reading body.
 -- The local source-index correspondence reduces the original triangle-cut source tables.
 import Purelib.Topology.Polygon.Stokes
-public import Purelib.Geometry.Triangles.Crossing.Chain
+import Purelib.Geometry.Triangles.Crossing.Chain
 public import Purelib.Geometry.Rational.Box.Gaussian.Corners
 public import Purelib.Geometry.Polygons.SignedArea.CoordinateFan
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
@@ -22,6 +22,7 @@ import Purelib.Data.List.Nodup
 import Purelib.Data.List.Permutation
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Recovery and transport of original indexed edges
 
@@ -51,8 +52,7 @@ open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open Purelib.Topology.Mesh
 open Purelib.Topology.Polygon.Stokes (EdgeReordering OrientedEdge OrientedTriangle pairedEdgeOccurrences)
 open Purelib.Topology.Surface.Sewing
-open Purelib.Integration.Energy
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Projective.Hermitian (HermitianForm distanceSqForm)
 

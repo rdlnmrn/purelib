@@ -9,6 +9,10 @@
         {
           "file": "con-leche-io-cache.patch",
           "sha256": "f7ab42d8f10adef718f6ace93625363d1d389417afd26f435064e6babc5bf36b"
+        },
+        {
+          "file": "con-leche-only-modules.patch",
+          "sha256": "f43eaeeff8d282742bfb7b502e2fdab52aa297f6bfe4ccdcc0da7beff15e1cfc"
         }
       ]
     },
@@ -21,6 +25,10 @@
         {
           "file": "con-ron-io-cache.patch",
           "sha256": "e4874a3cd819457a23aee2f1569da2e8433119824cbe721cbc131668b69737a8"
+        },
+        {
+          "file": "con-ron-only-modules.patch",
+          "sha256": "66353059d8d1e83a8a1df6aaa5a14bed77b15097ee6ab50532ad64a609b97189"
         }
       ]
     }

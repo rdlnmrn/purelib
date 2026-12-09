@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Polygons.SignedArea.Fan
 public import Purelib.Topology.Mesh.CoordinateTriangulation
-public import Purelib.Integration.Energy.AffineTriangle
+public import Purelib.Geometry.Triangles.SignedArea
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
 
@@ -22,7 +22,7 @@ open Purelib.Data.Rat.Fraction (Rational)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Geometry.Plane (Point)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-- Retain a Cartesian point as the same ordered rational coordinates. -/
 def coordinate (point : Point Rational) : Canonical := ⟨point.x, point.y⟩

@@ -237,40 +237,53 @@ variable {components : ComponentSamples bank
   differential} {weights : Vector Int count}
 
 set_option genInjectivity false in
+/-- Budget, tag, stage, primitive, and sample readback laws for `PrimitiveRequest`. -/
+structure PrimitiveRequestLaws (period : ChainPeriods.ChainPeriod components weights)
+    (target : Coordinate) (minimumStage : Nat) (budget : Coordinate)
+    (entries : Vector (ComponentPrimitiveRequest components budget minimumStage) count)
+    (stages : Vector Nat count) (stage : Nat)
+    (primitives : Vector WeightedPeriods.Gaussian count)
+    (value sample : WeightedPeriods.Gaussian) : Prop where
+  /-- The local budget is one quarter of the original coefficient certificate's per-component target. -/
+  budget_eq : budget = period.coefficients.perComponent target / 4
+  /-- Each cached component request retains exactly its original vector position. -/
+  indices_eq : ∀ index, (entries index).index = index
+  /-- Every cached stage is exactly its retained component comparison stage. -/
+  stages_eq : ∀ index, stages index = (entries index).comparison.stage
+  /-- The common stage respects the original caller-supplied minimum. -/
+  stage_ge : minimumStage ≤ stage
+  /-- The common stage is at least every original retained component stage. -/
+  entries_le : ∀ index, stages index ≤ stage
+  /-- Every cached primitive value is its exact retained request sum. -/
+  primitives_eq : ∀ index, primitives index = (entries index).request.primitiveSum
+  /-- The value is exactly the retained coefficient combination of original primitive entries. -/
+  value_eq : value = period.coefficients.combine primitives
+  /-- The cached sample is exactly the original weighted period stream at the retained common stage. -/
+  sample_eq : sample = period.approximation.sample stage
+
+set_option genInjectivity false in
 /-- Cached local primitive requests and their original weighted period comparison.
 
 The retained component tags match their vector positions, and one stage pays all original component floors before
 applying the actual integer-weight amplification. -/
 structure PrimitiveRequest (period : ChainPeriods.ChainPeriod components weights) (target : Coordinate)
-  (minimumStage : Nat) where
-  /-- The cached per-component budget after paying the original integer-weight amplification. -/ budget :
-    Coordinate
-  /-- The local budget is one quarter of the original coefficient certificate's per-component target. -/ budget_eq :
-    budget = period.coefficients.perComponent target / 4
-  /-- The cached primitive requests for all original component programs. -/ entries :
-    Vector
-    (ComponentPrimitiveRequest components budget
-    minimumStage) count
-  /-- Each cached component request retains exactly its original vector position. -/ indices_eq : ∀ index, (entries
-    index).index = index
-  /-- The cached selected stage of every original component request. -/ stages :
-    Vector Nat count
-  /-- Every cached stage is exactly its retained component comparison stage. -/ stages_eq : ∀ index, stages index =
-    (entries index).comparison.stage
-  /-- The cached common stage used by the original weighted period comparison. -/ stage : Nat
-  /-- The common stage respects the original caller-supplied minimum. -/ stage_ge : minimumStage ≤ stage
-  /-- The common stage is at least every original retained component stage. -/ entries_le : ∀ index, stages index ≤
-    stage
-  /-- The cached primitive sums of the original component requests. -/ primitives :
-    Vector WeightedPeriods.Gaussian count
-  /-- Every cached primitive value is its exact retained request sum. -/ primitives_eq : ∀ index, primitives index =
-    (entries index).request.primitiveSum
-  /-- The cached original coefficient-weighted primitive sum. -/ value : WeightedPeriods.Gaussian
-  /-- The value is exactly the retained coefficient combination of original primitive entries. -/ value_eq : value =
-    period.coefficients.combine primitives
-  /-- The cached original chain-period approximation at the retained common stage. -/ sample : WeightedPeriods.Gaussian
-  /-- The cached sample is exactly the original weighted period stream at the retained common stage. -/ sample_eq :
-    sample = period.approximation.sample stage
+    (minimumStage : Nat) where
+  /-- The cached per-component budget after paying the original integer-weight amplification. -/
+  budget : Coordinate
+  /-- The cached primitive requests for all original component programs. -/
+  entries : Vector (ComponentPrimitiveRequest components budget minimumStage) count
+  /-- The cached selected stage of every original component request. -/
+  stages : Vector Nat count
+  /-- The cached common stage used by the original weighted period comparison. -/
+  stage : Nat
+  /-- The cached primitive sums of the original component requests. -/
+  primitives : Vector WeightedPeriods.Gaussian count
+  /-- The cached original coefficient-weighted primitive sum. -/
+  value : WeightedPeriods.Gaussian
+  /-- The cached original chain-period approximation at the retained common stage. -/
+  sample : WeightedPeriods.Gaussian
+  /-- Budget, tag, stage, primitive, and sample readback laws for this primitive request. -/
+  laws : PrimitiveRequestLaws period target minimumStage budget entries stages stage primitives value sample
 
 constructive_injectivity PrimitiveRequest
 
@@ -278,6 +291,46 @@ namespace PrimitiveRequest
 
 variable {period : ChainPeriods.ChainPeriod components weights}
   {target : Coordinate} {minimumStage : Nat}
+
+/-- The local budget is one quarter of the original coefficient certificate's per-component target. -/
+theorem budget_eq (request : PrimitiveRequest period target minimumStage) :
+    request.budget = period.coefficients.perComponent target / 4 :=
+  request.laws.budget_eq
+
+/-- Each cached component request retains exactly its original vector position. -/
+theorem indices_eq (request : PrimitiveRequest period target minimumStage) :
+    ∀ index, (request.entries index).index = index :=
+  request.laws.indices_eq
+
+/-- Every cached stage is exactly its retained component comparison stage. -/
+theorem stages_eq (request : PrimitiveRequest period target minimumStage) :
+    ∀ index, request.stages index = (request.entries index).comparison.stage :=
+  request.laws.stages_eq
+
+/-- The common stage respects the original caller-supplied minimum. -/
+theorem stage_ge (request : PrimitiveRequest period target minimumStage) :
+    minimumStage ≤ request.stage :=
+  request.laws.stage_ge
+
+/-- The common stage is at least every original retained component stage. -/
+theorem entries_le (request : PrimitiveRequest period target minimumStage) :
+    ∀ index, request.stages index ≤ request.stage :=
+  request.laws.entries_le
+
+/-- Every cached primitive value is its exact retained request sum. -/
+theorem primitives_eq (request : PrimitiveRequest period target minimumStage) :
+    ∀ index, request.primitives index = (request.entries index).request.primitiveSum :=
+  request.laws.primitives_eq
+
+/-- The value is exactly the retained coefficient combination of original primitive entries. -/
+theorem value_eq (request : PrimitiveRequest period target minimumStage) :
+    request.value = period.coefficients.combine request.primitives :=
+  request.laws.value_eq
+
+/-- The cached sample is exactly the original weighted period stream at the retained common stage. -/
+theorem sample_eq (request : PrimitiveRequest period target minimumStage) :
+    request.sample = period.approximation.sample request.stage :=
+  request.laws.sample_eq
 
 /-- Acquire the original component primitive requests once and retain a paid common stage above their exact selected
 floors. -/
@@ -294,12 +347,13 @@ def acquire (period : ChainPeriods.ChainPeriod components weights) (target : Coo
   let stages := Vector.Basic.vectorOfFn fun index => (entries index).comparison.stage
   let stage := max minimumStage (ChainPrimitiveRequests.maximum stages)
   let primitives := Vector.Basic.vectorOfFn fun index => (entries index).request.primitiveSum
-  ⟨budget, rfl, entries, fun index => by rw [Vector.Basic.vectorOfFn_apply]; rfl,
-    stages, Vector.Basic.vectorOfFn_apply _, stage, Nat.Order.le_max_left _ _, fun index =>
-      (ChainPrimitiveRequests.le_maximum stages index).trans
-      (Nat.Order.le_max_right _ _),
-    primitives, Vector.Basic.vectorOfFn_apply _, period.coefficients.combine primitives, rfl,
-      period.approximation.sample stage, rfl⟩
+  ⟨budget, entries, stages, stage, primitives, period.coefficients.combine primitives,
+    period.approximation.sample stage,
+    ⟨rfl, fun index => by rw [Vector.Basic.vectorOfFn_apply]; rfl,
+      Vector.Basic.vectorOfFn_apply _, Nat.Order.le_max_left _ _, fun index =>
+        (ChainPrimitiveRequests.le_maximum stages index).trans
+        (Nat.Order.le_max_right _ _),
+      Vector.Basic.vectorOfFn_apply _, rfl, rfl⟩⟩
 
 /-- The actual retained weighted primitive value differs from its original chain-period sample by less than the
 requested target. -/

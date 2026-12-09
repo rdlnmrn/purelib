@@ -104,7 +104,7 @@ indices are presented in the equivalent bounded finite order.
     (cornerSide : ∀ side, (scans (.inr side)).traversal.terminal.direction =
       (scans (.inl (next side))).traversal.initial.direction)
     (full : Lifted.sum saved.input.positive (fun item => (scans item).traversal.turn) word =
-      Lifted.fullTurn saved.input.positive) : NamedEquivalent saved.whole.1.name periodView.1.name := by
+      Lifted.fullTurn saved.input.positive) : NamedEquivalent saved.whole.value.name periodView.1.name := by
   let first (index : Fin 8) := (scans (occurrence index)).traversal.initial.direction
   let last (index : Fin 8) := (scans (occurrence index)).traversal.terminal.direction
   have closing : last 7 = first 0 := by
@@ -176,9 +176,9 @@ original canonical quarter and period observations.
     (periodGeometric : periodView.2 = RefinementProgram.geometricSum canonical.word) :
     (actual : WordInputs.Preparation (fun index => (saved.get (occurrence index)).direction)
       (fun index => scans (occurrence index)) canonical periodView) ×
-      NamedEquivalent actual.whole.1.name periodView.1.name := by
+      NamedEquivalent actual.whole.value.name periodView.1.name := by
   have defined (item : Sum Index Index) (time : Rational) (inside : (scans item).interval.Contains time) :
-      (saved.get item).action.2.1.curve.denominatorAt time ≠ 0 := by
+      (saved.get item).action.horizontal.curve.denominatorAt time ≠ 0 := by
     have ends := comparison_unit (saved.get item).direction (scans item)
     exact saved.defined_of_domains metricAdmitted densityDefined regular proper expressions item time
       (ends.1 ▸ inside.1) (ends.2 ▸ inside.2)
@@ -211,7 +211,7 @@ original canonical quarter and period observations.
     (periodGeometric : periodView.2 = RefinementProgram.geometricSum canonical.word) :
     (actual : WordInputs.Preparation (fun index => (saved.get (occurrence index)).direction)
       (fun index => scans (occurrence index)) canonical periodView) ×
-      NamedEquivalent actual.whole.1.name periodView.1.name :=
+      NamedEquivalent actual.whole.value.name periodView.1.name :=
   saved.angularOfDomains metricAdmitted
     (fun point inside => factor.density_defined point (metricAdmitted point inside) inside)
     regular proper expressions sideScans cornerScans scans positive lowerA lowerD mixedSquared positiveA positiveD

@@ -182,8 +182,11 @@ theorem hornerAt_exponentBelow {arity : Nat} (index : Fin arity) :
   | _, _, below, [] => below
   | initial, bound, below, coefficient :: remaining => by
       let stage := (initial.mul (atom index)).add (constant coefficient)
-      have next : Terms.ExponentBelow index (bound + 1) stage.terms :=
-        Terms.accumulate_exponentBelow index (bound + 1) _ _
+      have next : Terms.ExponentBelow index (bound + 1) stage.terms := by
+        change Terms.ExponentBelow index (bound + 1)
+          (Terms.merge (initial.mul (atom index)).terms (constant coefficient).terms)
+        rw [Terms.merge_eq_accumulate (initial.mul (atom index)).canonical (constant coefficient).canonical]
+        exact Terms.accumulate_exponentBelow index (bound + 1) _ _
           (mul_atom_exponentBelow index bound initial below) (constant_exponentBelow index bound coefficient)
       have later := hornerAt_exponentBelow index stage (bound + 1) next remaining
       have count : (bound + 1) + remaining.length = bound + (remaining.length + 1) :=

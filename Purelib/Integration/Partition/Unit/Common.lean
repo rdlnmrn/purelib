@@ -1,14 +1,14 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 -- The exposed cached children certificate retains structural map composition.
-public import Purelib.Data.List.Map
+import Purelib.Data.List.Map
 import Purelib.Data.List.Append
 import Purelib.Data.List.Membership
 import Purelib.Data.Rat.Fraction
 -- The exposed cached children certificate retains structural attachment readback.
-public import Purelib.Data.List.Attach
+import Purelib.Data.List.Attach
 import Purelib.Data.List.Pairwise
-import Purelib.Integration.Partition.Interval
+import Purelib.Data.Rat.Interval.Partition
 import Purelib.Integration.Partition.Ownership
 import Purelib.Integration.Partition.Unit.Basic
 import Purelib.Integration.Partition.Unit.Normalize
@@ -242,7 +242,7 @@ theorem refinement_blocks (coarse fine : Normalized)
       (fun parent => Interval.intervalsBetween parent.start parent.finish
         (fine.cuts.filter (fun value => decide (parent.start < value ∧ value < parent.finish)))) :=
   fine.intervals_eq.trans
-    ((Interval.intervalsBetween_refine 0 1 coarse.cuts fine.cuts coarse.sorted coarse.inside
+    ((Interval.intervalsBetween_refine 0 1 coarse.cuts fine.cuts coarse.sorted
       fine.sorted fine.inside included).trans
       (congrArg (fun intervals => intervals.flatMap
         (fun parent => Interval.intervalsBetween parent.start parent.finish

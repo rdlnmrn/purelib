@@ -15,7 +15,7 @@
 (defonce ^:private ^ConcurrentHashMap shared-logical-deps-cache (ConcurrentHashMap.))
 
 (defn- cache-put! [^ConcurrentHashMap cache key value]
-  (when (< (.size cache) 32768)
+  (when (< (.size cache) 65536)
     (.putIfAbsent cache key value))
   value)
 
@@ -354,6 +354,235 @@
     (let [decoder (declaration-decoder ref pool)]
       (expression-names (.-store decoder) (t/decode decoder "Expr" (nth (:fields ref) 1)) false))))
 
+(defn- expr-names-direct
+  "Collect referenced constant, projection, and literal owner names directly from compact Expr bytes."
+  [^purelib.artifacts.typed.Decoder decoder ^long root literal-owners]
+  (let [^purelib.artifacts.bytes.Parts parts (.-parts decoder)
+        ^java.util.ArrayList regions (.-regions parts)
+        rcount (.size regions)
+        named (HashSet.)
+        out (java.util.ArrayList.)]
+    (loop [^longs stack (long-array 256)
+           sp (int 1)
+           ^longs visited (long-array 512)
+           vmask (int 511)
+           vcount (int 0)
+           ^purelib.artifacts.bytes.Region last-r nil
+           last-base (long 0)
+           last-first (long 0)
+           last-end (long 0)
+           last-pno (long -1)
+           ^java.nio.ByteBuffer last-buf nil]
+      (if (zero? sp)
+        (vec out)
+        (let [sp1 (unchecked-dec-int sp)
+              ptr (if (and (zero? sp1) (zero? vcount)) root (aget stack sp1))]
+          (b/require! (and (not= ptr 0) (zero? (bit-and ptr 7))) "expected aligned saved object pointer")
+          ;; Probe primitive open-addressed long[] visited set (0 = empty sentinel; valid aligned ptr != 0)
+          (let [h0 (unchecked-multiply ptr -7046029254386353131)
+                slot (loop [idx (unchecked-int (bit-and (unsigned-bit-shift-right h0 32) vmask))]
+                       (let [cur (aget visited idx)]
+                         (cond
+                           (== cur ptr) -1
+                           (zero? cur) idx
+                           :else (recur (bit-and (unchecked-inc-int idx) vmask)))))]
+            (if (neg? slot)
+              (recur stack sp1 visited vmask vcount last-r last-base last-first last-end last-pno last-buf)
+              (let [vcount1 (unchecked-inc-int vcount)
+                    ^longs visited
+                    (if (> (unchecked-multiply-int vcount1 10) (unchecked-multiply-int (alength visited) 7))
+                      (let [old-cap (alength visited)
+                            new-cap (unchecked-multiply-int old-cap 2)
+                            new-mask (unchecked-dec-int new-cap)
+                            ^longs new-arr (long-array new-cap)]
+                        (aset visited slot ptr)
+                        (loop [i (int 0)]
+                          (when (< i old-cap)
+                            (let [v (aget visited i)]
+                              (when-not (zero? v)
+                                (let [vh (unchecked-multiply v -7046029254386353131)]
+                                  (loop [j (unchecked-int (bit-and (unsigned-bit-shift-right vh 32) new-mask))]
+                                    (if (zero? (aget new-arr j))
+                                      (aset new-arr j v)
+                                      (recur (bit-and (unchecked-inc-int j) new-mask)))))))
+                            (recur (unchecked-inc-int i))))
+                        new-arr)
+                      (do (aset visited slot ptr) visited))
+                    vmask (unchecked-dec-int (alength visited))
+                    ;; Locate region (fast path checks last-r first)
+                    off-try (unchecked-subtract ptr last-base)
+                    ^purelib.artifacts.bytes.Region r
+                    (if (and (some? last-r)
+                             (not (neg? (Long/compareUnsigned ptr last-base)))
+                             (<= last-first off-try)
+                             (<= off-try (- last-end 8)))
+                      last-r
+                      (loop [i (int 0)]
+                        (if (< i rcount)
+                          (let [^purelib.artifacts.bytes.Region cand (.get regions i)
+                                off (unchecked-subtract ptr (.-base cand))]
+                            (if (and (not (neg? (Long/compareUnsigned ptr (.-base cand))))
+                                     (<= (.-first-object cand) off)
+                                     (<= off (- (.-data-end cand) 8)))
+                              cand
+                              (recur (unchecked-inc-int i))))
+                          (throw (ex-info "unresolved saved object pointer" {:pointer (b/unsigned-text ptr)})))))
+                    same-r? (identical? r last-r)
+                    r-base (if same-r? last-base (.-base r))
+                    r-first (if same-r? last-first (.-first-object r))
+                    r-end (if same-r? last-end (.-data-end r))
+                    offset (unchecked-subtract ptr r-base)
+                    pno (unsigned-bit-shift-right offset 16)
+                    at (int (bit-and offset 65535))
+                    ^java.nio.ByteBuffer buf (if (and same-r? (== pno last-pno)) last-buf (b/page r pno))
+                    ;; Fast inline path when 56-byte max Expr fits inside the current 64 KiB page
+                    ^longs stack (if (> (unchecked-add-int sp1 4) (alength stack))
+                                   (java.util.Arrays/copyOf stack (unchecked-multiply-int (alength stack) 2))
+                                   stack)]
+                (if (and (<= (+ at 56) 65536) (<= (+ offset 56) r-end))
+                  (let [hdr (.getLong buf at)
+                        tag (int (unsigned-bit-shift-right hdr 56))]
+                    (case tag
+                      0 (do (b/require! (== hdr 0x0001001800000000) "wrong compact constructor shape")
+                            (recur stack sp1 visited vmask vcount1 r r-base r-first r-end pno buf))
+                      1 (do (b/require! (== hdr 0x0101001800000000) "wrong compact constructor shape")
+                            (recur stack sp1 visited vmask vcount1 r r-base r-first r-end pno buf))
+                      2 (do (b/require! (== hdr 0x0201001800000000) "wrong compact constructor shape")
+                            (recur stack sp1 visited vmask vcount1 r r-base r-first r-end pno buf))
+                      3 (do (b/require! (== hdr 0x0301001800000000) "wrong compact constructor shape")
+                            (recur stack sp1 visited vmask vcount1 r r-base r-first r-end pno buf))
+                      4 (do (b/require! (== hdr 0x0402002000000000) "wrong compact constructor shape")
+                            (let [name (imports/decode-name decoder (.getLong buf (unchecked-add-int at 8)))]
+                              (when (.add named name) (.add out name)))
+                            (recur stack sp1 visited vmask vcount1 r r-base r-first r-end pno buf))
+                      5 (do (b/require! (== hdr 0x0502002000000000) "wrong compact constructor shape")
+                            (aset stack sp1 (.getLong buf (unchecked-add-int at 16)))
+                            (aset stack (unchecked-inc-int sp1) (.getLong buf (unchecked-add-int at 8)))
+                            (recur stack (unchecked-add-int sp1 2) visited vmask vcount1 r r-base r-first r-end pno buf))
+                      6 (let [extra (bit-and 255 (.get buf (unchecked-add-int at 40)))]
+                          (b/require! (== hdr 0x0603003000000000) "wrong compact constructor shape")
+                          (b/require! (<= extra 3) "invalid typed scalar discriminator")
+                          (aset stack sp1 (.getLong buf (unchecked-add-int at 24)))
+                          (aset stack (unchecked-inc-int sp1) (.getLong buf (unchecked-add-int at 16)))
+                          (recur stack (unchecked-add-int sp1 2) visited vmask vcount1 r r-base r-first r-end pno buf))
+                      7 (let [extra (bit-and 255 (.get buf (unchecked-add-int at 40)))]
+                          (b/require! (== hdr 0x0703003000000000) "wrong compact constructor shape")
+                          (b/require! (<= extra 3) "invalid typed scalar discriminator")
+                          (aset stack sp1 (.getLong buf (unchecked-add-int at 24)))
+                          (aset stack (unchecked-inc-int sp1) (.getLong buf (unchecked-add-int at 16)))
+                          (recur stack (unchecked-add-int sp1 2) visited vmask vcount1 r r-base r-first r-end pno buf))
+                      8 (let [extra (bit-and 255 (.get buf (unchecked-add-int at 48)))]
+                          (b/require! (== hdr 0x0804003800000000) "wrong compact constructor shape")
+                          (b/require! (or (zero? extra) (= extra 1)) "invalid scalar Bool")
+                          (aset stack sp1 (.getLong buf (unchecked-add-int at 32)))
+                          (aset stack (unchecked-inc-int sp1) (.getLong buf (unchecked-add-int at 24)))
+                          (aset stack (unchecked-add-int sp1 2) (.getLong buf (unchecked-add-int at 16)))
+                          (recur stack (unchecked-add-int sp1 3) visited vmask vcount1 r r-base r-first r-end pno buf))
+                      9 (do (b/require! (== hdr 0x0901001800000000) "wrong compact constructor shape")
+                            (let [lit-ptr (.getLong buf (unchecked-add-int at 8))
+                                  [lr loff] (b/locate parts lit-ptr)
+                                  ltag (int (b/u8 lr (+ (long loff) 7)))]
+                              (b/require! (or (zero? ltag) (= ltag 1)) (str "unrecognized typed constructor: Literal/" ltag))
+                              (b/ctor parts lit-ptr ltag 1 0)
+                              (when literal-owners
+                                (doseq [name (nth literal-owners ltag)]
+                                  (when (.add named name) (.add out name)))))
+                            (recur stack sp1 visited vmask vcount1 r r-base r-first r-end pno buf))
+                      10 (do (b/require! (== hdr 0x0a02002000000000) "wrong compact constructor shape")
+                             (aset stack sp1 (.getLong buf (unchecked-add-int at 16)))
+                             (recur stack (unchecked-inc-int sp1) visited vmask vcount1 r r-base r-first r-end pno buf))
+                      11 (do (b/require! (== hdr 0x0b03002800000000) "wrong compact constructor shape")
+                             (let [name (imports/decode-name decoder (.getLong buf (unchecked-add-int at 8)))]
+                               (when (.add named name) (.add out name)))
+                             (aset stack sp1 (.getLong buf (unchecked-add-int at 24)))
+                             (recur stack (unchecked-inc-int sp1) visited vmask vcount1 r r-base r-first r-end pno buf))
+                      (throw (ex-info (str "unrecognized typed constructor: Expr/" tag) {}))))
+                  ;; Boundary fallback using b/ctor
+                  (let [tag (int (b/u8 r (+ offset 7)))
+                        next-sp
+                        (case tag
+                          0 (do (b/ctor parts ptr 0 1 8) sp1)
+                          1 (do (b/ctor parts ptr 1 1 8) sp1)
+                          2 (do (b/ctor parts ptr 2 1 8) sp1)
+                          3 (do (b/ctor parts ptr 3 1 8) sp1)
+                          4 (let [[_ _ fields] (b/ctor parts ptr 4 2 8)
+                                  name (imports/decode-name decoder (long (nth fields 0)))]
+                              (when (.add named name) (.add out name)) sp1)
+                          5 (let [[_ _ fields] (b/ctor parts ptr 5 2 8)]
+                              (aset stack sp1 (long (nth fields 1)))
+                              (aset stack (unchecked-inc-int sp1) (long (nth fields 0)))
+                              (unchecked-add-int sp1 2))
+                          6 (let [[r2 scalar fields] (b/ctor parts ptr 6 3 9)
+                                  extra (int (b/u8 r2 (+ (long scalar) 8)))]
+                              (b/require! (<= extra 3) "invalid typed scalar discriminator")
+                              (aset stack sp1 (long (nth fields 2)))
+                              (aset stack (unchecked-inc-int sp1) (long (nth fields 1)))
+                              (unchecked-add-int sp1 2))
+                          7 (let [[r2 scalar fields] (b/ctor parts ptr 7 3 9)
+                                  extra (int (b/u8 r2 (+ (long scalar) 8)))]
+                              (b/require! (<= extra 3) "invalid typed scalar discriminator")
+                              (aset stack sp1 (long (nth fields 2)))
+                              (aset stack (unchecked-inc-int sp1) (long (nth fields 1)))
+                              (unchecked-add-int sp1 2))
+                          8 (let [[r2 scalar fields] (b/ctor parts ptr 8 4 9)
+                                  extra (int (b/u8 r2 (+ (long scalar) 8)))]
+                              (b/require! (or (zero? extra) (= extra 1)) "invalid scalar Bool")
+                              (aset stack sp1 (long (nth fields 3)))
+                              (aset stack (unchecked-inc-int sp1) (long (nth fields 2)))
+                              (aset stack (unchecked-add-int sp1 2) (long (nth fields 1)))
+                              (unchecked-add-int sp1 3))
+                          9 (let [[_ _ fields] (b/ctor parts ptr 9 1 8)
+                                  lit-ptr (long (nth fields 0))
+                                  [lr loff] (b/locate parts lit-ptr)
+                                  ltag (int (b/u8 lr (+ (long loff) 7)))]
+                              (b/require! (or (zero? ltag) (= ltag 1)) (str "unrecognized typed constructor: Literal/" ltag))
+                              (b/ctor parts lit-ptr ltag 1 0)
+                              (when literal-owners
+                                (doseq [name (nth literal-owners ltag)]
+                                  (when (.add named name) (.add out name))))
+                              sp1)
+                          10 (let [[_ _ fields] (b/ctor parts ptr 10 2 8)]
+                               (aset stack sp1 (long (nth fields 1)))
+                               (unchecked-inc-int sp1))
+                          11 (let [[_ _ fields] (b/ctor parts ptr 11 3 8)
+                                   name (imports/decode-name decoder (long (nth fields 0)))]
+                               (when (.add named name) (.add out name))
+                               (aset stack sp1 (long (nth fields 2)))
+                               (unchecked-inc-int sp1))
+                          (throw (ex-info (str "unrecognized typed constructor: Expr/" tag) {})))]
+                    (recur stack next-sp visited vmask vcount1 r r-base r-first r-end pno buf)))))))))))
+
+(defn- list-names-direct
+  "Decode a compact List:Name directly without populating a typed Store."
+  [^purelib.artifacts.typed.Decoder decoder ^long root]
+  (let [^purelib.artifacts.bytes.Parts parts (.-parts decoder)
+        seen (HashSet.)
+        out (java.util.ArrayList.)]
+    (loop [ptr root]
+      (when (not= ptr 1)
+        (b/require! (.add seen (Long/valueOf ptr)) "cyclic compact List:Name")
+        (let [[_ _ fields] (b/ctor parts ptr 1 2 0)]
+          (.add out (imports/decode-name decoder (long (nth fields 0))))
+          (recur (long (nth fields 1))))))
+    (vec out)))
+
+(defn- recursor-rules-direct
+  "Collect constructor and RHS Expr dependencies from a compact List:RecursorRule directly."
+  [^purelib.artifacts.typed.Decoder decoder ^long root literal-owners]
+  (let [^purelib.artifacts.bytes.Parts parts (.-parts decoder)
+        seen (HashSet.)
+        out (java.util.ArrayList.)]
+    (loop [ptr root]
+      (when (not= ptr 1)
+        (b/require! (.add seen (Long/valueOf ptr)) "cyclic compact List:RecursorRule")
+        (let [[_ _ fields] (b/ctor parts ptr 1 2 0)
+              [_ _ rfields] (b/ctor parts (long (nth fields 0)) 0 3 0)]
+          (.add out (imports/decode-name decoder (long (nth rfields 0))))
+          (doseq [dep (expr-names-direct decoder (long (nth rfields 2)) literal-owners)]
+            (.add out dep))
+          (recur (long (nth fields 1))))))
+    (vec out)))
+
 (defn logical-dependency-reader
   "Read original logical dependencies, including literal and projection owners and recursor rules."
   [pool]
@@ -372,32 +601,47 @@
                   (when-let [ck (imports/module-cache-key module :lde)]
                     (let [m (or (.get shared-logical-deps-cache ck)
                                 (let [fresh (ConcurrentHashMap.)]
-                                  (if (< (.size shared-logical-deps-cache) 32768)
+                                  (if (< (.size shared-logical-deps-cache) 65536)
                                     (or (.putIfAbsent shared-logical-deps-cache ck fresh) fresh)
                                     fresh)))]
                       (.put mod-caches module m)
                       m))))
             ptr (:pointer ref)]
         (or (when mod-cache (.get mod-cache ptr))
-            (let [decoder (declaration-decoder ref pool) store (.-store decoder)
+            (let [^purelib.artifacts.typed.Decoder original (:decoder ref)
+                  same-pool? (identical? pool (.-names ^purelib.artifacts.typed.Store (.-store original)))
                   fields (:fields ref)
-                  expr-names #(expression-names store % true literal-owners)
-                  named #(t/observe-name store (t/decode decoder "Name" %))
-                  list-names #(mapv (fn [id] (t/observe-name store id))
-                                    (t/list-items store (t/decode decoder "List:Name" %)))
-                  type (t/decode decoder "Expr" (nth (:base ref) 2))
-                  deps (into (expr-names type)
-                             (case (int (:kind ref))
-                               (1 2 3) (expr-names (t/decode decoder "Expr" (nth fields 1)))
-                               5 (into (list-names (nth fields 3)) (list-names (nth fields 4)))
-                               6 [(named (nth fields 1))]
-                               7 (into (list-names (nth fields 1))
-                                       (mapcat (fn [id]
-                                                 (let [rule (t/node store id)]
-                                                   (cons (t/observe-name store (t/child rule 0))
-                                                         (expr-names (t/child rule 2))))))
-                                       (t/list-items store (t/decode decoder "List:RecursorRule" (nth fields 6))))
-                               []))]
+                  deps
+                  (if same-pool?
+                    (let [own (imports/decode-name original (long (first (:base ref))))]
+                      (b/require! (= own (:key ref)) "declaration changed during dependency projection")
+                      (into (expr-names-direct original (long (nth (:base ref) 2)) literal-owners)
+                            (case (int (:kind ref))
+                              (1 2 3) (expr-names-direct original (long (nth fields 1)) literal-owners)
+                              5 (into (list-names-direct original (long (nth fields 3)))
+                                      (list-names-direct original (long (nth fields 4))))
+                              6 [(imports/decode-name original (long (nth fields 1)))]
+                              7 (into (list-names-direct original (long (nth fields 1)))
+                                      (recursor-rules-direct original (long (nth fields 6)) literal-owners))
+                              [])))
+                    (let [decoder (declaration-decoder ref pool) store (.-store decoder)
+                          expr-names #(expression-names store % true literal-owners)
+                          named #(t/observe-name store (t/decode decoder "Name" %))
+                          list-names #(mapv (fn [id] (t/observe-name store id))
+                                            (t/list-items store (t/decode decoder "List:Name" %)))
+                          type (t/decode decoder "Expr" (nth (:base ref) 2))]
+                      (into (expr-names type)
+                            (case (int (:kind ref))
+                              (1 2 3) (expr-names (t/decode decoder "Expr" (nth fields 1)))
+                              5 (into (list-names (nth fields 3)) (list-names (nth fields 4)))
+                              6 [(named (nth fields 1))]
+                              7 (into (list-names (nth fields 1))
+                                      (mapcat (fn [id]
+                                                (let [rule (t/node store id)]
+                                                  (cons (t/observe-name store (t/child rule 0))
+                                                        (expr-names (t/child rule 2))))))
+                                      (t/list-items store (t/decode decoder "List:RecursorRule" (nth fields 6))))
+                              []))))]
               (when mod-cache (.putIfAbsent mod-cache ptr deps))
               deps))))))
 

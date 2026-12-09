@@ -1,6 +1,13 @@
 module
 
+public import Purelib.Geometry.Rational.Box.Interior
+import Purelib.Approximation.Gaussian.Geometric.Equivalence
+import Purelib.Approximation.Gaussian.Equivalence
+import Purelib.Data.Rat.Fraction.Order.Field
+
 public import Purelib.Riemann.RootContinuation.CoherentRoot
+public import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Geometric
+import Purelib.Approximation.Gaussian.Sequence.Equivalence
 public import Purelib.Approximation.Gaussian.Name.Coherent.Difference
 public import Purelib.Geometry.Rational.Box.Hull
 import Purelib.Geometry.Rational.Box.Bounds
@@ -15,7 +22,10 @@ public import Purelib.Polynomial.Approximation.Gaussian.Evaluation.Horner.Power
 public import Purelib.Approximation.Gaussian.Provenance.Power
 import Purelib.Polynomial.Approximation.CoherentEvaluation
 public import Purelib.Approximation.Gaussian.Geometric
-import Purelib.Approximation.Gaussian.Sequence.Equivalence
+public import Purelib.Approximation.Gaussian.Geometric.Apart
+import Purelib.Approximation.Gaussian.Geometric.Tail
+import Purelib.Data.Gaussian.Power.Residual.Bounds
+import Purelib.Data.Nat.Order
 import Purelib.Tactic.Ring
 import Purelib.Algebra.Ring.Normalization
 import Purelib.Approximation.Gaussian.Coherent.Additive
@@ -23,14 +33,86 @@ import Purelib.Approximation.Gaussian.Arithmetic.Neg
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 /-!
-# Polynomial equations at the original coherent root channel
+# Polynomial equations on original root tracks and retained root certificates
 
-The original root certificate retains its actual cached approximation. The
-existing Horner/geometric comparison connects coherent arithmetic on that
-original channel to its finite polynomial residual bounds.
+The track operations retain their original cached samples and geometric
+comparison. The certificate operations consume their actual saved root
+cache and channel for residual, factor and power equations.
 -/
 
 public section
+
+namespace Purelib.Riemann.RootContinuation.CoherentRoot
+
+open Purelib
+open Purelib.Approximation.Gaussian
+open Purelib.Approximation.Gaussian.Geometric
+open Purelib.Approximation.Gaussian.Equivalence
+open Purelib.Approximation.Gaussian.Sequence
+open Purelib.Approximation.Gaussian.Sequence.Name
+open Purelib.Polynomial.Approximation.Gaussian.Evaluation
+
+/-- Every possible reading of the original cached root name stays inside its original ambient box. -/
+theorem named_possible_inside {polynomial : GaussianPolynomial} {ambient : Box}
+    (track : WindingOneTrack polynomial ambient) (state : (named track).name.process.State)
+    {value : Data.Gaussian.Basic.Canonical} (possible : (named track).name.process.Possible state value) :
+    ambient.Contains value := by
+  change (approximation track).Possible state value at possible
+  rcases possible with ⟨later, _order, rfl⟩
+  rw [approximation_sample]
+  exact (CoherentRoot.state track later).refinesAmbient.contains (CoherentRoot.state track later).box.contains_anchor
+
+/-- View a retained original root approximation with its geometric movement allowance.
+
+The supplied identity ties the same cached approximation to the original
+track. Its sample function and disk bound are reused directly, allowing
+root names and polynomial evaluations to share one retained cache.
+-/
+@[expose] def geometricOfApproximation {polynomial : GaussianPolynomial} {ambient : Box}
+    (track : WindingOneTrack polynomial ambient) (retained : ApproximationData)
+    (retained_eq : retained = approximation track) : GeometricApproximation :=
+  { sample := retained.sample
+    errorScale := scale track
+    errorScale_nonneg := (scale_positive track).le
+    later_close := by
+      intro earlier later order
+      subst retained
+      exact (approximation track).later_close order
+    centerBound := retained.centerBound
+    centerBound_nonneg := retained.centerBound_nonneg
+    sample_bounded := retained.sample_bounded }
+
+/-- View the original cached root samples and their geometric movement allowance as a geometric approximation. -/
+@[expose] def geometric {polynomial : GaussianPolynomial} {ambient : Box}
+    (track : WindingOneTrack polynomial ambient) : GeometricApproximation :=
+  geometricOfApproximation track (approximation track) rfl
+
+/-- The geometric view reads the exact original cached sample at the same index. -/
+theorem geometric_sample {polynomial : GaussianPolynomial} {ambient : Box}
+    (track : WindingOneTrack polynomial ambient) (index : Nat) :
+    (geometric track).sample index = (approximation track).sample index := rfl
+
+/-- The geometric view agrees operationally with the original coherent cached root name. -/
+@[expose] def named_equivalent_geometric {polynomial : GaussianPolynomial} {ambient : Box}
+    (track : WindingOneTrack polynomial ambient) :
+    NamedEquivalent (named track).name (geometric track).toApproximation.toNamed :=
+  Equivalence.approximationEquivalent_toNamed
+    (Sequence.Equivalence.approximationEquivalentOfSamplesEq (approximation track) (geometric track).toApproximation
+      (by intro index; rfl))
+
+/-- Stateful Horner evaluation of the defining positive-degree polynomial at its original root name is operationally
+zero. -/
+@[expose] def polynomialEval_zero {polynomial : GaussianPolynomial} {ambient : Box}
+    (track : WindingOneTrack polynomial ambient) (degreePositive : 0 < polynomial.natDegree) :
+    NamedEquivalent (Horner.polynomialEval polynomial (named track)).name (Name.Basic.Named.exact 0) :=
+  Geometric.polynomialEval_equivalent_exact polynomial (named track) (geometric track)
+    (named_equivalent_geometric track) 0 (residualScale polynomial ambient track)
+    (residualScale_nonneg polynomial ambient track) (by
+      intro index
+      rw [Data.Gaussian.Basic.sub_zero, geometric_sample]
+      exact sample_residual_le track degreePositive index)
+
+end Purelib.Riemann.RootContinuation.CoherentRoot
 
 namespace Purelib.Riemann.RootContinuation.CoherentRoot.CertifiedName
 
@@ -156,44 +238,30 @@ theorem differenceStateIndices_mono {firstPolynomial secondPolynomial : Gaussian
   rewrite [Nat.add_sub_of_le ordered] at actual
   exact actual
 
+set_option genInjectivity false in
 /-- An exact view of a retained squarefree root certificate, its original input and a linked numerical channel.
 
-The dependent tuple contains the actual original polynomial, ambient, track
-and complete root certificate. It creates no root owner or numerical process.
+The record contains the actual original polynomial, ambient, track and
+complete root certificate. It creates no root owner or numerical process.
 A producer's original-view equality separately identifies the supplied parent.
 -/
-@[expose] def View (channel : CoherentNamed) : Type 1 :=
-  Σ polynomial : GaussianPolynomial, Σ ambient : Box,
-  Σ track : WindingOneTrack polynomial ambient, Σ root : CertifiedName track,
-    PositiveInput polynomial × Equivalence.NamedEquivalent channel.name root.value.name ×
-      Option (PLift (channel = root.value))
+structure View (channel : CoherentNamed) : Type 1 where
+  /-- The defining polynomial of the same retained root certificate. -/
+  polynomial : GaussianPolynomial
+  /-- The original ambient of the same retained root certificate. -/
+  ambient : Box
+  /-- The actual original track of the same retained root certificate. -/
+  track : WindingOneTrack polynomial ambient
+  /-- The complete original root certificate, including its actual shared state cache. -/
+  root : CertifiedName track
+  /-- The original positive-degree squarefree input at this same defining polynomial. -/
+  input : PositiveInput polynomial
+  /-- The supplied numerical channel's operational link to the same actual original root. -/
+  equivalent : Equivalence.NamedEquivalent channel.name root.value.name
+  /-- A retained genuine identity of the entire supplied channel with this same original root channel. -/
+  channelEq? : Option (PLift (channel = root.value))
 
 namespace View
-
-/-- The defining polynomial of the same retained root certificate. -/
-@[expose] def polynomial {channel : CoherentNamed} (view : View channel) : GaussianPolynomial := view.1
-
-/-- The original ambient of the same retained root certificate. -/
-@[expose] def ambient {channel : CoherentNamed} (view : View channel) : Box := view.2.1
-
-/-- The actual original track of the same retained root certificate. -/
-@[expose] def track {channel : CoherentNamed} (view : View channel) :
-    WindingOneTrack view.polynomial view.ambient := view.2.2.1
-
-/-- The complete original root certificate, including its actual shared state cache. -/
-@[expose] def root {channel : CoherentNamed} (view : View channel) : CertifiedName view.track := view.2.2.2.1
-
-/-- The original positive-degree squarefree input at this same defining polynomial. -/
-@[expose] def input {channel : CoherentNamed} (view : View channel) :
-    PositiveInput view.polynomial := view.2.2.2.2.1
-
-/-- The supplied numerical channel's operational link to the same actual original root. -/
-@[expose] def equivalent {channel : CoherentNamed} (view : View channel) :
-    Equivalence.NamedEquivalent channel.name view.root.value.name := view.2.2.2.2.2.1
-
-/-- A retained genuine identity of the entire supplied channel with this same original root channel. -/
-@[expose] def channelEq? {channel : CoherentNamed} (view : View channel) :
-    Option (PLift (channel = view.root.value)) := view.2.2.2.2.2.2
 
 /-- Prepare a hull bound and source-floor check on the same original supplied difference channels.
 
@@ -522,6 +590,236 @@ def power_identity {parameter : Canonical}
     (CoherentNamed.neg exactParameter) (CoherentNamed.Coherence.exact (-parameter))
     (Equivalence.NamedEquivalent.refl _) negative
   exact Coherent.Additive.equivalent_of_sub_zero power exactParameter (replaceNegative.trans zeroDifference)
+
+/-- Every supplied geometric view of the actual certificate satisfies its original polynomial residual bound.
+
+Only the sample coordinate is transported. The source remains the actual
+retained geometric output, and the residual uses the certificate's original
+unclamped approximation index.
+-/
+theorem geometric_residual_le {polynomial : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack polynomial ambient} (certificate : CertifiedName track)
+    (output : {value : GeometricApproximation // value = certificate.geometric}) (index : Nat) :
+    normSq (polynomial.eval (output.val.sample index)) ≤
+      quarterRadius (residualScale polynomial ambient track) index := by
+  have samples : output.val.sample index = certificate.approximation.sample index :=
+    congrArg (fun value : GeometricApproximation => value.sample index) output.property
+  have original : certificate.approximation.sample index = (CoherentRoot.approximation track).sample index :=
+    congrArg (fun value : Approximation => value.sample index) certificate.approximation_eq
+  exact (congrArg (fun value : Canonical => normSq (polynomial.eval value))
+    (samples.trans original)).trans_le (certificate.residual index)
+
+set_option genInjectivity false in
+/-- A paid tail of one actual retained root output, with its original search and comparison.
+
+The numerical residual scale and finite search result are retained values.
+The output is the same supplied geometric source at the original maximum
+clock; its operational comparison retains both source and tail owners.
+-/
+structure Resampling {polynomial : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack polynomial ambient} (certificate : CertifiedName track)
+    (output : {value : GeometricApproximation // value = certificate.geometric})
+    (target : Rational) (start : Nat) where
+  /-- Retained numerical residual scale with its defining equation and nonnegativity. -/
+  scale : {value : Rational // value = residualScale polynomial ambient track ∧ 0 ≤ value}
+  /-- Original successful search with its exact scale, target, start and floor. -/
+  request : Geometric.Search.Selection scale.val start target
+  /-- Actual source tail paired with its maximum-clock identity. -/
+  samples : {value : GeometricApproximation // value = output.val.tail request.stage}
+  /-- Stored operational comparison from the original output to its retained tail. -/
+  equivalent : Equivalence.NamedEquivalent output.val.toApproximation.toNamed samples.val.toApproximation.toNamed
+
+/-- Pay and retain one actual root-output tail without constructing another root approximation.
+
+The original polynomial, ambient, track, certificate and output are supplied
+as values. The tail and its comparison are constructed once after the same
+original finite request has selected its retained floor.
+-/
+def prepareResampling (polynomial : GaussianPolynomial) (ambient : Box)
+    (track : WindingOneTrack polynomial ambient) (certificate : CertifiedName track)
+    (output : {value : GeometricApproximation // value = certificate.geometric})
+    (target : Rational) (positive : 0 < target) (start : Nat) :
+    certificate.Resampling output target start :=
+  let scale := residualScale polynomial ambient track
+  let scaleNonnegative := residualScale_nonneg polynomial ambient track
+  let request := Geometric.Search.Selection.build scale scaleNonnegative start target positive
+  let samples := output.val.tail request.stage
+  let comparison := Sequence.Name.Equivalence.approximationEquivalent_toNamed
+    (output.val.tail_equivalent request.stage)
+  ⟨⟨scale, rfl, scaleNonnegative⟩, request, ⟨samples, rfl⟩, comparison⟩
+
+namespace Resampling
+
+variable {polynomial : GaussianPolynomial} {ambient : Box}
+  {track : WindingOneTrack polynomial ambient} {certificate : CertifiedName track}
+  {output : {value : GeometricApproximation // value = certificate.geometric}}
+  {target : Rational} {start : Nat}
+
+/-- Every sample uses the original output at the same paid maximum index. -/
+theorem sample_eq (retained : certificate.Resampling output target start) (index : Nat) :
+    retained.samples.val.sample index = output.val.sample (max retained.request.stage index) :=
+  (congrArg (fun value : GeometricApproximation => value.sample index) retained.samples.property).trans
+    (output.val.tail_sample retained.request.stage index)
+
+/-- Every sample of the actual retained tail pays the same positive polynomial-residual request. -/
+theorem sample_residual_lt (retained : certificate.Resampling output target start) (index : Nat) :
+    normSq (polynomial.eval (retained.samples.val.sample index)) < target := by
+  let actual := max retained.request.stage index
+  have floorLe : retained.request.stage ≤ actual :=
+    Eq.mpr (congrArg (fun value : Nat => retained.request.stage ≤ value)
+      (Purelib.Data.Nat.Order.max_eq_natMax retained.request.stage index))
+        (Purelib.Data.Nat.Order.le_max_left retained.request.stage index)
+  have sourceBound := certificate.geometric_residual_le output actual
+  have scaleRead : quarterRadius (residualScale polynomial ambient track) actual =
+      quarterRadius retained.scale.val actual :=
+    congrArg (fun value : Rational => quarterRadius value actual) retained.scale.property.1.symm
+  exact (congrArg (fun value : Canonical => normSq (polynomial.eval value))
+    (retained.sample_eq index)).trans_lt
+      ((sourceBound.trans_eq scaleRead).trans_lt (retained.request.later_accurate floorLe))
+
+end Resampling
+
+/-- The same actual tail retains the supplied certificate's original power equation. -/
+def Resampling.power_equation {parameter : Canonical} {degree : RootDegree} {ambient : Box}
+    {track : WindingOneTrack (Power.Gaussian.rootPolynomial parameter degree) ambient}
+    {certificate : CertifiedName track}
+    {output : {value : GeometricApproximation // value = certificate.geometric}}
+    {target : Rational} {start : Nat} (retained : certificate.Resampling output target start) :
+    Provenance.Power.PowerIdentity (CoherentNamed.ofApproximation retained.samples.val.toApproximation)
+      degree.value parameter :=
+  certificate.power_identity.transport
+    ((certificate.geometric_agreesWith output.val (fun index =>
+      congrArg (fun value : GeometricApproximation => value.sample index) output.property)).trans
+        retained.equivalent).symm
+
+/-- A nonzero power target gives apartness of the same paid actual tail.
+
+The request pays a fixed fraction of the original radicand quadrance.
+The original scalar power-residual lower bound then certifies every
+possible reading of the retained tail, without another root preparation.
+-/
+def Resampling.powerApart {parameter : Canonical} (nonzero : parameter ≠ 0)
+    {degree : RootDegree} {ambient : Box}
+    {track : WindingOneTrack (Power.Gaussian.rootPolynomial parameter degree) ambient}
+    {certificate : CertifiedName track}
+    {output : {value : GeometricApproximation // value = certificate.geometric}}
+    {target : Rational} {start : Nat} (retained : certificate.Resampling output target start)
+    (paid : target ≤ normSq parameter / 4) :
+    Process.Apart.Possible.PossibleApart
+      (CoherentNamed.ofApproximation retained.samples.val.toApproximation).name.process :=
+  retained.samples.val.possibleApart (min 1 (normSq parameter / 4))
+    (Order.Basic.lt_min (by decide)
+      (Order.Field.div_pos_direct (Data.Gaussian.Norm.Basic.normSq_pos nonzero) (by decide))) (by
+      intro index
+      have residual := retained.sample_residual_lt index
+      have actual : normSq (retained.samples.val.sample index ^ degree.value - parameter) < target :=
+        (congrArg normSq (Power.Gaussian.rootPolynomial_eval parameter
+          (retained.samples.val.sample index) degree)).symm.trans_lt residual
+      exact Data.Gaussian.Power.Residual.Bounds.normSq_lower_of_power_residual degree.positive
+        (actual.le.trans paid))
+
+/-- Two retained strict interior states and one actual two-index comparison of a supplied equivalent geometric stream.
+
+The source and original output stay fixed. The original certificate owns
+both actual cached states; the finite comparison retains its requested
+start, independent right start at two, computed indices and exact positive
+strict-box-gap target.
+-/
+@[expose] def InteriorTail {polynomial : GaussianPolynomial} {ambient : Box}
+    {track : WindingOneTrack polynomial ambient} (certificate : CertifiedName track)
+    (output : {value : GeometricApproximation // value = certificate.geometric})
+    (source : GeometricApproximation) (requested : Nat) :=
+  (inner : {value : WindingOneState polynomial ambient // value = certificate.stateAt 1}) ×
+    (reference : {value : WindingOneState polynomial ambient // value = certificate.stateAt 2}) ×
+      (target : {value : Data.Rat.Fraction.Rational //
+        value = (Geometry.Rational.Box.Interior.strictBoxGap reference.val.box inner.val.box / 2) ^ 2 ∧ 0 < value}) ×
+        (equivalent : Equivalence.Equivalent source.toApproximation output.val.toApproximation) ×
+          {request : Equivalence.Comparison source.toApproximation output.val.toApproximation requested 2 target.val //
+            request = equivalent.compare requested 2 target.val target.property.2}
+
+/-- Pay a supplied actual geometric stream into the same original certificate's cached first-state box.
+
+Only the original state cache is read. The same actual Family output and
+its supplied operational agreement determine one comparison; no default
+root approximation or refinement constructor is prepared.
+-/
+def prepareInteriorTail (polynomial : GaussianPolynomial) (ambient : Box)
+    (track : WindingOneTrack polynomial ambient) (certificate : CertifiedName track)
+    (output : {value : GeometricApproximation // value = certificate.geometric})
+    (source : GeometricApproximation)
+    (same : Equivalence.NamedEquivalent source.toApproximation.toNamed output.val.toApproximation.toNamed)
+    (requested : Nat) : certificate.InteriorTail output source requested :=
+  let inner := certificate.stateAt 1
+  let reference := certificate.stateAt 2
+  have strict : reference.box.StrictInterior inner.box := certificate.stateAt_succ_strict 1
+  let target : Rational := (Geometry.Rational.Box.Interior.strictBoxGap reference.box inner.box / 2) ^ 2
+  have targetPositive : 0 < target := Data.Rat.Fraction.Order.Arithmetic.pow_pos_direct
+    (Data.Rat.Fraction.Order.Field.div_pos_direct
+      (Geometry.Rational.Box.Interior.strictBoxGap_pos strict) (by decide)) 2
+  let equivalent := GeometricApproximation.equivalent_of_named source output.val same
+  let request := equivalent.compare requested 2 target targetPositive
+  ⟨⟨inner, rfl⟩, ⟨reference, rfl⟩, ⟨target, rfl, targetPositive⟩, equivalent, ⟨request, rfl⟩⟩
+
+namespace InteriorTail
+
+variable {polynomial : GaussianPolynomial} {ambient : Box}
+  {track : WindingOneTrack polynomial ambient} {certificate : CertifiedName track}
+  {output : {value : GeometricApproximation // value = certificate.geometric}}
+  {source : GeometricApproximation} {requested : Nat}
+
+/-- Read the same original first state retained from the certificate cache. -/
+@[expose] def inner (tail : certificate.InteriorTail output source requested) := tail.1
+
+/-- Read the same original second state used by the actual comparison's right reference samples. -/
+@[expose] def reference (tail : certificate.InteriorTail output source requested) := tail.2.1
+
+/-- Read the exact squared strict-gap comparison target computed once from those same retained states. -/
+@[expose] def target (tail : certificate.InteriorTail output source requested) := tail.2.2.1
+
+/-- Read the same actual finite comparison, preserving both original programs and both requested starts. -/
+@[expose] def comparison (tail : certificate.InteriorTail output source requested) :
+    Equivalence.Comparison source.toApproximation output.val.toApproximation requested 2 tail.target.val :=
+  tail.2.2.2.2.val
+
+/-- Read the original comparison's actual left index as its cofinal containment floor. -/
+@[expose] def floor (tail : certificate.InteriorTail output source requested) : Nat := tail.comparison.leftIndex
+
+/-- The retained comparison floor is no earlier than its actual source request. -/
+theorem floor_ge (tail : certificate.InteriorTail output source requested) : requested ≤ tail.floor :=
+  tail.comparison.left_ge
+
+/-- The same retained first state is strictly inside the actual original source owner box. -/
+theorem strict_initial (tail : certificate.InteriorTail output source requested) :
+    tail.inner.val.box.StrictInterior track.initial.box := by
+  have original : (certificate.stateAt 1).box.StrictInterior track.initial.box :=
+    Eq.mp (congrArg (fun box : Box => (certificate.stateAt 1).box.StrictInterior box)
+      certificate.stateAt_zero_box) (certificate.stateAt_succ_strict 0)
+  exact Eq.mpr (congrArg (fun box : Box => box.StrictInterior track.initial.box)
+    (congrArg (fun state : WindingOneState polynomial ambient => state.box) tail.inner.property)) original
+
+/-- Every later actual source sample lies in the same retained cached first-state box.
+
+The retained right index is at least two. Its same actual original output
+sample therefore lies in the cached second state, and the finite comparison
+pays half that state's strict gap from the first state.
+-/
+theorem contains (tail : certificate.InteriorTail output source requested) {index : Nat}
+    (later : tail.floor ≤ index) : tail.inner.val.box.Contains (source.sample index) := by
+  have strict : tail.reference.val.box.StrictInterior tail.inner.val.box :=
+    Eq.mpr (congrArg₂ (fun first last : WindingOneState polynomial ambient => first.box.StrictInterior last.box)
+      tail.reference.property tail.inner.property) (certificate.stateAt_succ_strict 1)
+  have sample : output.val.sample tail.comparison.rightIndex =
+      certificate.approximation.sample tail.comparison.rightIndex :=
+    (congrArg (fun value : GeometricApproximation => value.sample tail.comparison.rightIndex) output.property).trans rfl
+  have referenceInside : tail.reference.val.box.Contains (output.val.sample tail.comparison.rightIndex) :=
+    Eq.mpr (congrArg₂ (fun box : Box => fun point : Data.Gaussian.Basic.Canonical => box.Contains point)
+      (congrArg (fun state : WindingOneState polynomial ambient => state.box) tail.reference.property) sample)
+        (certificate.sample_inside_stateAt tail.comparison.right_ge)
+  have close := tail.comparison.close later (Nat.le_refl tail.comparison.rightIndex)
+  exact Geometry.Rational.Box.Interior.contains_of_normSq_sub_le_halfGap strict referenceInside
+    (close.le.trans_eq tail.target.property.1)
+
+end InteriorTail
 
 end Purelib.Riemann.RootContinuation.CoherentRoot.CertifiedName
 

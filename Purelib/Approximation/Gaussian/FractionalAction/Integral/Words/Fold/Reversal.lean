@@ -11,7 +11,7 @@ public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Fol
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Integral.Word
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Init.Prelude
 
 namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Fold.Reversal
@@ -43,9 +43,7 @@ each homology matrix, and proves that this finite fold is exactly the dual
 
 open Purelib.Approximation
 
-open Purelib.Riemann.Integration.LegendreGaussManin
-open Purelib.Riemann.Integration.LegendreModularMonodromy
-open Purelib.Riemann.Integration.LegendreFractionalAction
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 
 /-! ## Stepwise productive reversal -/
 

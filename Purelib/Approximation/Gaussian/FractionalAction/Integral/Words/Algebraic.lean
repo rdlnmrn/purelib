@@ -56,7 +56,7 @@ namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.Algebraic
 open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Division
 open Purelib.LinearAlgebra.Matrix.Basic (IntegralMatrix)
-open Purelib.Riemann.Integration.LegendreModularMonodromy (fractionalDenominator)
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic (fractionalDenominator)
 open Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold
 
 /-- Start the existing suffix cursor at this action's actual retained output.

@@ -37,6 +37,28 @@ variable {family : Basic.DenseBivariate Canonical} {origin direction : Canonical
   {interval : Interval.Bounds} {data : Prepared family origin direction interval}
 
 set_option genInjectivity false in
+/-- Positivity, Taylor-quarter, derivative-ceiling and boundary-floor laws for `RootStepBudget`. -/
+public structure RootStepBudgetLaws (bounds : data.RootBounds)
+    (radius derivativeBound floor : Rational) : Prop where
+  /-- The common Newton radius is positive. -/
+  radiusPositive : 0 < radius
+  /-- Twice the common radius fits the original unit coordinate padding. -/
+  radiusSmall : 2 * radius < 1
+  /-- The original per-fibre Taylor error uses at most a quarter of the derivative separation margin. -/
+  taylorQuarterPaid : ∀ {parameter : Rational}, interval.Contains parameter →
+    2 * (36 * denseTaylorRemainderBound (data.polynomialAt parameter) bounds.fibreBox * radius ^ 2) ≤
+      bounds.separation.threshold / 4
+  /-- The derivative upper bound is strictly positive. -/
+  derivativePositive : 0 < derivativeBound
+  /-- The original evaluation at each point of the same fibre box pays the common derivative ceiling. -/
+  derivativeUpper : ∀ {parameter : Rational} {point : Canonical}, interval.Contains parameter →
+    bounds.fibreBox.Contains point → normSq ((derivative (data.polynomialAt parameter)).eval point) ≤ derivativeBound
+  /-- The boundary floor uses exactly the shared separation margin, radius and derivative ceiling. -/
+  floor_eq : floor = SeparatedRestartInput.boundaryFloor bounds.separation.threshold radius derivativeBound
+  /-- The charged restart boundary floor is strictly positive. -/
+  floorPositive : 0 < floor
+
+set_option genInjectivity false in
 /-- A shared paid root-step budget on one retained regular affine enclosure.
 
 The common Taylor payment uses a quarter of the derivative margin so
@@ -48,33 +70,53 @@ public structure RootStepBudget (bounds : data.RootBounds) where
   movement : Specialization.Movement family bounds.parameterBox bounds.fibreBox
   /-- The computed positive radius used for every recentered owner on the interval. -/
   radius : Rational
-  /-- The common Newton radius is positive. -/
-  radiusPositive : 0 < radius
-  /-- Twice the common radius fits the original unit coordinate padding. -/
-  radiusSmall : 2 * radius < 1
-  /-- The original per-fibre Taylor error uses at most a quarter of the derivative separation margin. -/
-  taylorQuarterPaid : ∀ {parameter : Rational}, interval.Contains parameter →
-    2 * (36 * denseTaylorRemainderBound (data.polynomialAt parameter) bounds.fibreBox * radius ^ 2) ≤
-      bounds.separation.threshold / 4
   /-- The common upper bound for the derivative's original fibre evaluations. -/
   derivativeBound : Rational
-  /-- The derivative upper bound is strictly positive. -/
-  derivativePositive : 0 < derivativeBound
-  /-- The original evaluation at each point of the same fibre box pays the common derivative ceiling. -/
-  derivativeUpper : ∀ {parameter : Rational} {point : Canonical}, interval.Contains parameter →
-    bounds.fibreBox.Contains point → normSq ((derivative (data.polynomialAt parameter)).eval point) ≤ derivativeBound
   /-- The retained boundary floor used to pay the entire original dyadic chain. -/
   floor : Rational
-  /-- The boundary floor uses exactly the shared separation margin, radius and derivative ceiling. -/
-  floor_eq : floor = SeparatedRestartInput.boundaryFloor bounds.separation.threshold radius derivativeBound
-  /-- The charged restart boundary floor is strictly positive. -/
-  floorPositive : 0 < floor
+  /-- Positivity, Taylor-quarter, derivative-ceiling and boundary-floor laws for this budget. -/
+  laws : RootStepBudgetLaws bounds radius derivativeBound floor
 
 constructive_injectivity RootStepBudget
 
 namespace RootStepBudget
 
 variable {bounds : data.RootBounds}
+
+/-- The common Newton radius is positive. -/
+public theorem radiusPositive (budget : RootStepBudget bounds) : 0 < budget.radius :=
+  budget.laws.radiusPositive
+
+/-- Twice the common radius fits the original unit coordinate padding. -/
+public theorem radiusSmall (budget : RootStepBudget bounds) : 2 * budget.radius < 1 :=
+  budget.laws.radiusSmall
+
+/-- The original per-fibre Taylor error uses at most a quarter of the derivative separation margin. -/
+public theorem taylorQuarterPaid (budget : RootStepBudget bounds) {parameter : Rational}
+    (inside : interval.Contains parameter) :
+    2 * (36 * denseTaylorRemainderBound (data.polynomialAt parameter) bounds.fibreBox * budget.radius ^ 2) ≤
+      bounds.separation.threshold / 4 :=
+  budget.laws.taylorQuarterPaid inside
+
+/-- The derivative upper bound is strictly positive. -/
+public theorem derivativePositive (budget : RootStepBudget bounds) : 0 < budget.derivativeBound :=
+  budget.laws.derivativePositive
+
+/-- The original evaluation at each point of the same fibre box pays the common derivative ceiling. -/
+public theorem derivativeUpper (budget : RootStepBudget bounds) {parameter : Rational} {point : Canonical}
+    (inside : interval.Contains parameter) (pointInside : bounds.fibreBox.Contains point) :
+    normSq ((derivative (data.polynomialAt parameter)).eval point) ≤ budget.derivativeBound :=
+  budget.laws.derivativeUpper inside pointInside
+
+/-- The boundary floor uses exactly the shared separation margin, radius and derivative ceiling. -/
+public theorem floor_eq (budget : RootStepBudget bounds) :
+    budget.floor =
+      SeparatedRestartInput.boundaryFloor bounds.separation.threshold budget.radius budget.derivativeBound :=
+  budget.laws.floor_eq
+
+/-- The charged restart boundary floor is strictly positive. -/
+public theorem floorPositive (budget : RootStepBudget bounds) : 0 < budget.floor :=
+  budget.laws.floorPositive
 
 /-- Compute the common restart data once from the original regular interval enclosure. -/
 public def build (bounds : data.RootBounds) : RootStepBudget bounds := by
@@ -97,15 +139,20 @@ public def build (bounds : data.RootBounds) : RootStepBudget bounds := by
   let floor := SeparatedRestartInput.boundaryFloor bounds.separation.threshold radius derivativeBound
   exact
     { movement := movement
-      radius := radius, radiusPositive := radiusPositive, radiusSmall := radiusSmall
-      taylorQuarterPaid := fun {_} inside =>
-        taylor.radiusForMargin_paid quarterPositive capPositive (bounds.parameterInside inside)
-      derivativeBound := derivativeBound, derivativePositive := derivativePositive
-      derivativeUpper := fun {_ _} inside pointInside =>
-        derivativeBounds.derivative_upper (bounds.parameterInside inside) pointInside
-      floor := floor, floor_eq := rfl
-      floorPositive := SeparatedRestartInput.boundaryFloor_positive bounds.separation.positive radiusPositive
-        derivativePositive }
+      radius := radius
+      derivativeBound := derivativeBound
+      floor := floor
+      laws :=
+        { radiusPositive := radiusPositive
+          radiusSmall := radiusSmall
+          taylorQuarterPaid := fun {_} inside =>
+            taylor.radiusForMargin_paid quarterPositive capPositive (bounds.parameterInside inside)
+          derivativePositive := derivativePositive
+          derivativeUpper := fun {_ _} inside pointInside =>
+            derivativeBounds.derivative_upper (bounds.parameterInside inside) pointInside
+          floor_eq := rfl
+          floorPositive := SeparatedRestartInput.boundaryFloor_positive bounds.separation.positive radiusPositive
+            derivativePositive } }
 
 /-- The retained stronger error payment pays the actual original per-fibre restart. -/
 public theorem taylorPaid (budget : RootStepBudget bounds) {parameter : Rational}

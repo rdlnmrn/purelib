@@ -303,19 +303,25 @@ def scaled_factor {cap : ReciprocalInnerInverse.Data curve collar} {point factor
     exact root.prepared.equivalent.trans attached.equivalent
   exact overlap.coordinate.factor_agrees (exact factor) product
 
+set_option genInjectivity false in
 /-- The original scaled root, its once-attached owner and its exact same-point overlap retained together.
 
-The nested dependent pairs use the existing three original owners. The
-regular-model point and factor remain actual indices, and the final subtype
+The nominal record retains the existing three original owners. The
+regular-model point and factor remain actual indices, and the final equality
 retains the complete original overlap construction.
 -/
-abbrev Scaled {cap : ReciprocalInnerInverse.Data curve collar} {point : Gaussian}
-    (regular : Owners.Point cap point) (factor : Gaussian) :=
-  (root : ReciprocalRootNames.ScaledRoot regular.certificate factor
-    (HyperellipticReciprocal.polynomial curve) point) ×
-  (attached : SquareRootChannelOwnership.Attachment root.certificate.value
-    ((HyperellipticReciprocal.polynomial curve).eval point)) ×
-    { value : Overlap cap point attached.owner // value = ofScaled regular root attached }
+structure Scaled {cap : ReciprocalInnerInverse.Data curve collar} {point : Gaussian}
+    (regular : Owners.Point cap point) (factor : Gaussian) where
+  /-- The original scaled reciprocal root built on the supplied regular-model certificate. -/
+  root : ReciprocalRootNames.ScaledRoot regular.certificate factor
+    (HyperellipticReciprocal.polynomial curve) point
+  /-- The once-attached winding owner of that scaled reciprocal root. -/
+  attached : SquareRootChannelOwnership.Attachment root.certificate.value
+    ((HyperellipticReciprocal.polynomial curve).eval point)
+  /-- The complete actual overlap built from the supplied regular point, scaled root and attachment. -/
+  overlap : Overlap cap point attached.owner
+  /-- The retained overlap equals the exact original scaled-overlap constructor. -/
+  overlap_eq : overlap = ofScaled regular root attached
 
 /-- Materialize one original scaled root, one actual attached owner and its same-regular-point overlap.
 
@@ -331,24 +337,19 @@ the original overlap consumes those supplied owners and the supplied point.
     (HyperellipticReciprocal.polynomial curve) point identity
   let attached := ReciprocalRootOwners.attach root
   let overlap := ofScaled regular root attached
-  ⟨root, attached, ⟨overlap, rfl⟩⟩
-
-/-- Read the complete actual overlap from the supplied original scaled-root and attachment cache pair. -/
-@[expose] def Scaled.overlap {cap : ReciprocalInnerInverse.Data curve collar} {point factor : Gaussian}
-    {regular : Owners.Point cap point} (retained : Scaled regular factor) :
-    Overlap cap point retained.2.1.owner := retained.2.2.val
+  ⟨root, attached, overlap, rfl⟩
 
 /-- The materialized scaled overlap retains the complete supplied original regular-model point. -/
 theorem Scaled.regular {cap : ReciprocalInnerInverse.Data curve collar} {point factor : Gaussian}
-    {regular : Owners.Point cap point} (retained : Scaled regular factor) : retained.2.2.val.regular = regular := by
-  rewrite [retained.2.2.property]
+    {regular : Owners.Point cap point} (retained : Scaled regular factor) : retained.overlap.regular = regular := by
+  rewrite [retained.overlap_eq]
   rfl
 
 /-- The materialized overlap's actual prepared coordinate agrees operationally with its original exact factor. -/
 def Scaled.factor_agrees {cap : ReciprocalInnerInverse.Data curve collar} {point factor : Gaussian}
     {regular : Owners.Point cap point} (retained : Scaled regular factor) :
-    NamedEquivalent retained.2.2.val.coordinate.prepared.denominator.name (exact factor).name := by
-  exact scaled_factor regular retained.1 retained.2.1 retained.2.2.val (Scaled.regular retained)
+    NamedEquivalent retained.overlap.coordinate.prepared.denominator.name (exact factor).name := by
+  exact scaled_factor regular retained.root retained.attached retained.overlap (Scaled.regular retained)
 
 /-- Attach the actual regular-model root as the positive even-degree reciprocal sheet.
 

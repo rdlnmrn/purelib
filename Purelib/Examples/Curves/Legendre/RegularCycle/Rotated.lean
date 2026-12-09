@@ -117,7 +117,7 @@ theorem stage_first_source {cells : Cells (sheet := sheet) request allowance} (s
 
 /-- The rotated stage's actual primitive basepoint owner is the retained original lower-right bank entry. -/
 theorem stage_base_original {cells : Cells (sheet := sheet) request allowance}
-    (sides : Stages.Sides plans bank cells) : (stage sides).base.original = bank.lowerRight.original :=
+    (sides : Stages.Sides plans bank cells) : (stage sides).base.original = bank.lowerRight.found.original :=
   sides.admitted_lowerRight_original
 
 /-- Retain the initial admitted representative and then rotate each later stage's own actual source and vertex caches.
@@ -138,7 +138,7 @@ theorem representatives_initial (schedule : Schedule sheet) :
 
 /-- The initial representative retains its own cached lower-left primitive channel owner. -/
 theorem representatives_initial_base (schedule : Schedule sheet) :
-    (representatives schedule 0).base.original = (schedule.banks 0).lowerLeft.original :=
+    (representatives schedule 0).base.original = (schedule.banks 0).lowerLeft.found.original :=
   (schedule.sides 0).admitted_lowerLeft_original
 
 /-- Every later admitted representative uses the actual rotated sources and lower-right lookup of its own stage. -/
@@ -147,7 +147,7 @@ theorem representatives_later (schedule : Schedule sheet) (index : Nat) :
 
 /-- The later representative retains its own stage's actual lower-right primitive channel owner. -/
 theorem representatives_later_base (schedule : Schedule sheet) (index : Nat) :
-    (representatives schedule (index + 1)).base.original = (schedule.banks (index + 1)).lowerRight.original :=
+    (representatives schedule (index + 1)).base.original = (schedule.banks (index + 1)).lowerRight.found.original :=
   stage_base_original (schedule.sides (index + 1))
 
 /-- The actual selected bank entries at the initial and later representatives have distinct lifted points. -/

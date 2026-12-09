@@ -761,10 +761,11 @@ bank or differential factory runs, and signed or zero velocities are allowed.
 theorem tangent {matrix : Matrix (RationalFunction 2)} {prepared : Prepared curve start stop}
     (image : MatrixImage prepared matrix) (differential : curve.Differential)
     (partials : RationalMap.FirstDerivatives)
-    (equations : RationalMap.FirstDerivatives.Equations (RationalMap.matrixAction matrix image.1.val) partials)
+    (equations : RationalMap.FirstDerivatives.Equations
+      (RationalMap.matrixAction matrix image.coordinates.val) partials)
     (time : Rational) (defined : curve.denominatorAt time ≠ 0)
     (matrixDefined : Matrix.RationalFunctions.Defined matrix (Point.environment (⟨time, 0⟩ : Point Rational))) :
-    (⟨(image.2.2.tangent time).re, (image.2.2.tangent time).im⟩ : Point Rational) =
+    (⟨(image.differential.tangent time).re, (image.differential.tangent time).im⟩ : Point Rational) =
       let first := Point.Vector.transform
         (Matrix.RationalFunctions.eval (Point.environment (⟨time, 0⟩ : Point Rational))
           (Matrix.map (RationalFunction.derivative 0) matrix)) (prepared.chartPoint time)
@@ -773,23 +774,23 @@ theorem tangent {matrix : Matrix (RationalFunction 2)} {prepared : Prepared curv
         (⟨(differential.tangent time).re, (differential.tangent time).im⟩ : Point Rational)
       (⟨first.x + last.x, first.y + last.y⟩ : Point Rational) := by
   let point : Point Rational := ⟨time, 0⟩
-  have domain : image.1.val.Defined point :=
-    image.1.property.symm ▸ prepared.rationalMap_defined 0 point defined
-  have fieldDomain := RationalMap.matrixAction_defined matrix image.1.val point matrixDefined domain
-  have target := image.2.1.tangent_of_partials image.2.2 partials equations time fieldDomain
+  have domain : image.coordinates.val.Defined point :=
+    image.coordinates.property.symm ▸ prepared.rationalMap_defined 0 point defined
+  have fieldDomain := RationalMap.matrixAction_defined matrix image.coordinates.val point matrixDefined domain
+  have target := image.horizontal.tangent_of_partials image.differential partials equations time fieldDomain
   rewrite [equations 0 0, equations 0 1, Point.environment_zero, Point.environment_one] at target
-  have actual := RationalMap.matrixAction_partial matrix image.1.val point matrixDefined domain 0
-  have oldPoint : image.1.val.eval point = prepared.chartPoint time :=
-    (congrArg (fun coordinates : RationalMap => coordinates.eval point) image.1.property).trans
+  have actual := RationalMap.matrixAction_partial matrix image.coordinates.val point matrixDefined domain 0
+  have oldPoint : image.coordinates.val.eval point = prepared.chartPoint time :=
+    (congrArg (fun coordinates : RationalMap => coordinates.eval point) image.coordinates.property).trans
       (prepared.rationalMap_eval 0 point defined)
   have oldFirst := prepared.rationalMap_partial_x 0 0 point defined
   have oldSecond := prepared.rationalMap_partial_y 0 0 point defined
   simp only [-eq_self, -iff_self, ite_eq_left (show (0 : Fin 2) = 0 from rfl)] at oldFirst oldSecond
   have derivatives := (prepared.differential.tangent_readback time).trans (differential.tangent_readback time).symm
   have first := (congrArg (fun coordinates : RationalMap => (coordinates.x.derivative 0).eval
-    (Point.environment point)) image.1.property).trans (oldFirst.trans (congrArg Canonical.re derivatives))
+    (Point.environment point)) image.coordinates.property).trans (oldFirst.trans (congrArg Canonical.re derivatives))
   have second := (congrArg (fun coordinates : RationalMap => (coordinates.y.derivative 0).eval
-    (Point.environment point)) image.1.property).trans (oldSecond.trans (congrArg Canonical.im derivatives))
+    (Point.environment point)) image.coordinates.property).trans (oldSecond.trans (congrArg Canonical.im derivatives))
   rewrite [oldPoint, first, second] at actual
   exact (Point.ext (congrArg Canonical.re target) (congrArg Canonical.im target)).trans actual
 
@@ -1347,8 +1348,8 @@ theorem inverse_pushforward_jet {map : RationalMap} {expressions : RationalMap.E
     (image : MatrixImage prepared along)
     (imagePartials : RationalMap.FirstDerivatives)
     (imageEquations : RationalMap.FirstDerivatives.Equations
-      (RationalMap.matrixAction along image.1.val) imagePartials)
-    (imagePrepared : Prepared image.2.1.curve targetStart targetStop)
+      (RationalMap.matrixAction along image.coordinates.val) imagePartials)
+    (imagePrepared : Prepared image.horizontal.curve targetStart targetStop)
     (time : Rational) (defined : curve.denominatorAt time ≠ 0)
     (point velocity field derivative : Point Rational)
     (baseDefined : base.Defined (⟨time, 0⟩ : Point Rational))
@@ -1368,7 +1369,7 @@ theorem inverse_pushforward_jet {map : RationalMap} {expressions : RationalMap.E
     (derivativeOriginal : (⟨(sourceDifferential.tangent time).re,
       (sourceDifferential.tangent time).im⟩ : Point Rational) =
         data.pushforwardDerivative velocity field derivative) :
-    image.2.1.curve.denominatorAt time ≠ 0 ∧
+    image.horizontal.curve.denominatorAt time ≠ 0 ∧
     imagePrepared.position parameter time =
       (let result := transform (Matrix.RationalFunctions.eval (Point.environment point) matrix) field
        (⟨result.x, result.y⟩ : Pair Rational parameter)) ∧
@@ -1474,7 +1475,7 @@ theorem inverse_pushforward_jet {map : RationalMap} {expressions : RationalMap.E
   refine ⟨image.defined time defined alongDefined, ?_, ?_⟩
   · exact congrArg (fun value : Point Rational => (⟨value.x, value.y⟩ : Pair Rational parameter)) position
   · have original := (imagePrepared.differential.tangent_readback time).trans
-      (image.2.2.tangent_readback time).symm
+      (image.differential.tangent_readback time).symm
     exact (congrArg (fun value : Canonical => (⟨value.re, value.im⟩ : Pair Rational parameter)) original).trans
       (congrArg (fun value : Point Rational => (⟨value.x, value.y⟩ : Pair Rational parameter))
         (tangent.trans algebra))

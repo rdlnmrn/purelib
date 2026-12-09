@@ -1,7 +1,7 @@
 module
 import Purelib.Data.Rat.Fraction.Cast
-public import Purelib.Algebra.Group.Negation
-public import Purelib.Algebra.Monoid.Int
+import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Monoid.Int
 import Purelib.Algebra.NatCast
 import Purelib.Algebra.Ring.IntCast
 import Purelib.Data.GaussianInt.Pair.Basic

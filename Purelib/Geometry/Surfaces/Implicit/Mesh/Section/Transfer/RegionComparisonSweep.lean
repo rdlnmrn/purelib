@@ -47,12 +47,19 @@ end Terminal
 
 namespace Trace
 
+set_option genInjectivity false in
 /-- A terminal transfer inspection and the comparison of its already placed original meshes. -/
-public abbrev ComparisonAt (mesh : SectionMesh proposal) (rightMesh : SectionMesh nextProposal)
+public structure ComparisonAt (mesh : SectionMesh proposal) (rightMesh : SectionMesh nextProposal)
     (shared : CommonRefinement input.partition nextInput.partition)
-    (original : Fin prepared.flat.faceCount → Fin 3 → Rational) :=
-  (finish : (endpoint : State (mesh := mesh) next shared original) ×
-    (left : Nat) × Terminal endpoint left) × finish.2.2.ProjectedComparison rightMesh
+    (original : Fin prepared.flat.faceCount → Fin 3 → Rational) where
+  /-- The terminal right-facet transfer state. -/
+  endpoint : State (mesh := mesh) next shared original
+  /-- The remaining fuel budget at termination. -/
+  left : Nat
+  /-- The terminal inspection outcome at that endpoint and remaining budget. -/
+  terminal : Terminal endpoint left
+  /-- The whole-mesh comparison when the terminal outcome is placed. -/
+  comparison : terminal.ProjectedComparison rightMesh
 
 /-- Read the final original stage and compare it when the retained placement succeeded.
 
@@ -62,7 +69,7 @@ original stop reason together with any subsequent comparison.
 public def compare (trace : Trace state remaining) (rightMesh : SectionMesh nextProposal) :
     ComparisonAt (next := next) mesh rightMesh shared original :=
   let finish := trace.result state
-  ⟨finish, finish.2.2.compare rightMesh⟩
+  ⟨finish.1, finish.2.1, finish.2.2, finish.2.2.compare rightMesh⟩
 
 end Trace
 end Purelib.Geometry.Surfaces.Implicit.SectionInput.Prepared.CommonCut.RightFacetSweep

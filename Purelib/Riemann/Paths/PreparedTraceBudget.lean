@@ -59,12 +59,75 @@ abbrev Box := Purelib.Geometry.Rational.Box
 
 end PreparedTraceBudget
 
-open Purelib.Approximation.Rational in
-open Purelib.Data.Gaussian in
-open Purelib.Data.Rat in
-open Purelib.Polynomial in
-open Purelib.Polynomial.Dense.Gaussian in
-open Purelib.Riemann.Branches in
+section
+
+open Purelib.Approximation.Rational
+open Purelib.Data.Gaussian
+open Purelib.Data.Rat
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Riemann.Branches
+
+set_option genInjectivity false in
+/-- Retained scalar root-reading, diameter, movement, clearance-floor and variation caches. -/
+structure PreparedTraceBudgetBounds where
+  /-- The retained positive uniform squared-norm lower bound for original root readings. -/
+  lower : Fraction.Rational
+  /-- The retained positive original root-diameter request. -/
+  rootDiameter : Fraction.Rational
+  /-- The retained positive allowance on original parameter movement. -/
+  movementBudget : Fraction.Rational
+  /-- The cached uniform prepared clearance floor at the exact retained diameter. -/
+  clearanceFloor : Fraction.Rational
+  /-- The cached original segment variation between the exact retained endpoint parameters. -/
+  variation : Fraction.Rational
+
+set_option genInjectivity false in
+/-- Clearance, lower-bound and root-diameter laws for a prepared trace budget. -/
+structure PreparedTraceBudgetBaseLaws
+    {polynomial : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
+    {ambient : PreparedTraceBudget.Box} {start finish : Basic.Canonical}
+    (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish)
+    (clearance : PreparedTraceClearance segment) (bounds : PreparedTraceBudgetBounds) : Prop where
+  /-- The cache equals the original trace-clearance builder on that segment. -/
+  clearance_eq : clearance = PreparedTraceClearance.build segment
+  /-- The lower bound is the maximum of the capped segment and cached coordinate-clearance bounds. -/
+  lower_eq : bounds.lower = max (min 1 (segment.clearanceBound / 4)) (clearance.cover.coordinateFloor / 2)
+  /-- The retained root-reading lower bound is strictly positive. -/
+  lower_positive : 0 < bounds.lower
+  /-- The diameter equals the retained lower bound divided by 1024. -/
+  rootDiameter_eq : bounds.rootDiameter = bounds.lower / 1024
+  /-- The retained root-diameter request is strictly positive. -/
+  rootDiameter_positive : 0 < bounds.rootDiameter
+
+set_option genInjectivity false in
+/-- Movement-budget, prepared-clearance-floor and segment-variation laws for a prepared trace budget. -/
+structure PreparedTraceBudgetScaleLaws
+    {polynomial : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
+    {ambient : PreparedTraceBudget.Box} {start finish : Basic.Canonical}
+    (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish)
+    (left right : Endpoint) (bounds : PreparedTraceBudgetBounds) : Prop where
+  /-- The movement allowance equals the retained lower bound squared divided by 1024. -/
+  movementBudget_eq : bounds.movementBudget = bounds.lower ^ 2 / 1024
+  /-- The retained movement allowance is strictly positive. -/
+  movementBudget_positive : 0 < bounds.movementBudget
+  /-- The cache equals the original segment's prepared-clearance floor construction. -/
+  clearanceFloor_eq : bounds.clearanceFloor =
+    PreparedSheetContinuation.uniformPreparedClearanceFloor segment bounds.rootDiameter
+  /-- The retained uniform prepared-clearance floor is strictly positive. -/
+  clearanceFloor_positive : 0 < bounds.clearanceFloor
+  /-- The cache equals the original variation-bound formula at those endpoints. -/
+  variation_eq : bounds.variation = ClearSheetContinuation.variationBound segment left.parameter right.parameter
+
+set_option genInjectivity false in
+/-- Leaf-variation readback and strict clearance/movement payment laws for a prepared trace budget. -/
+structure PreparedTraceBudgetLeafLaws (bounds : PreparedTraceBudgetBounds) (depth : Nat)
+    (leafVariation : Fraction.Rational) : Prop where
+  /-- The cache equals the original variation's exact quarter-radius schedule at that depth. -/
+  leafVariation_eq : leafVariation = quarterRadius bounds.variation depth
+  /-- The retained leaf variation is strictly below both original clearance and movement bounds. -/
+  leafSmall : leafVariation < min bounds.clearanceFloor bounds.movementBudget
+
 set_option genInjectivity false in
 /-- Cached root-reading and movement budgets for an original prepared segment interval.
 
@@ -74,40 +137,24 @@ structure PreparedTraceBudget {polynomial :
   Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {ambient : PreparedTraceBudget.Box}
     {start finish : Basic.Canonical} (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish)
     (left right : Endpoint) where
-  /-- The retained exact trace-clearance cache for the original segment. -/ clearance :
-    PreparedTraceClearance segment
-  /-- The cache equals the original trace-clearance builder on that segment. -/ clearance_eq : clearance =
-    PreparedTraceClearance.build segment
-  /-- The retained positive uniform squared-norm lower bound for original root readings. -/ lower : Fraction.Rational
-  /-- The lower bound is the maximum of the capped segment and cached coordinate-clearance bounds. -/ lower_eq :
-    lower = max (min 1 (segment.clearanceBound / 4))
-    (clearance.cover.coordinateFloor / 2)
-  /-- The retained root-reading lower bound is strictly positive. -/ lower_positive : 0 < lower
-  /-- The retained positive original root-diameter request. -/ rootDiameter : Fraction.Rational
-  /-- The diameter equals the retained lower bound divided by 1024. -/ rootDiameter_eq : rootDiameter = lower / 1024
-  /-- The retained root-diameter request is strictly positive. -/ rootDiameter_positive : 0 < rootDiameter
-  /-- The retained positive allowance on original parameter movement. -/ movementBudget : Fraction.Rational
-  /-- The movement allowance equals the retained lower bound squared divided by 1024. -/ movementBudget_eq :
-    movementBudget = lower ^ 2 / 1024
-  /-- The retained movement allowance is strictly positive. -/ movementBudget_positive : 0 < movementBudget
-  /-- The cached uniform prepared clearance floor at the exact retained diameter. -/ clearanceFloor : Fraction.Rational
-  /-- The cache equals the original segment's prepared-clearance floor construction. -/ clearanceFloor_eq :
-    clearanceFloor =
-    PreparedSheetContinuation.uniformPreparedClearanceFloor segment rootDiameter
-  /-- The retained uniform prepared-clearance floor is strictly positive. -/ clearanceFloor_positive : 0 <
-    clearanceFloor
-  /-- The cached original segment variation between the exact retained endpoint parameters. -/ variation :
-    Fraction.Rational
-  /-- The cache equals the original variation-bound formula at those endpoints. -/ variation_eq : variation =
-    ClearSheetContinuation.variationBound segment left.parameter right.parameter
-  /-- The retained dyadic depth selected to meet both original clearance and movement targets. -/ depth : Nat
-  /-- The cached original geometric variation at the retained depth. -/ leafVariation : Fraction.Rational
-  /-- The cache equals the original variation's exact quarter-radius schedule at that depth. -/ leafVariation_eq :
-    leafVariation = quarterRadius variation depth
-  /-- The retained leaf variation is strictly below both original clearance and movement bounds. -/ leafSmall :
-    leafVariation < min clearanceFloor movementBudget
+  /-- The retained exact trace-clearance cache for the original segment. -/
+  clearance : PreparedTraceClearance segment
+  /-- Retained scalar root-reading, diameter, movement, clearance-floor and variation caches. -/
+  bounds : PreparedTraceBudgetBounds
+  /-- The retained dyadic depth selected to meet both original clearance and movement targets. -/
+  depth : Nat
+  /-- The cached original geometric variation at the retained depth. -/
+  leafVariation : Fraction.Rational
+  /-- Clearance, lower-bound and root-diameter laws. -/
+  baseLaws : PreparedTraceBudgetBaseLaws segment clearance bounds
+  /-- Movement-budget, prepared-clearance-floor and segment-variation laws. -/
+  scaleLaws : PreparedTraceBudgetScaleLaws segment left right bounds
+  /-- Leaf-variation readback and strict clearance/movement payment laws. -/
+  leafLaws : PreparedTraceBudgetLeafLaws bounds depth leafVariation
 
 constructive_injectivity PreparedTraceBudget
+
+end
 
 namespace PreparedTraceBudget
 
@@ -115,6 +162,88 @@ variable {polynomial : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.Coe
   {start finish :
   Purelib.Data.Gaussian.Basic.Canonical}
   {segment : ClearSegment polynomial ambient start finish} {left right : Endpoint}
+
+section
+
+open Purelib.Approximation.Rational
+open Purelib.Data.Rat
+open Purelib.Polynomial
+open Purelib.Riemann.Branches
+
+/-- The retained positive uniform squared-norm lower bound for original root readings. -/
+abbrev lower (budget : PreparedTraceBudget segment left right) : Fraction.Rational := budget.bounds.lower
+
+/-- The retained positive original root-diameter request. -/
+abbrev rootDiameter (budget : PreparedTraceBudget segment left right) : Fraction.Rational := budget.bounds.rootDiameter
+
+/-- The retained positive allowance on original parameter movement. -/
+abbrev movementBudget (budget : PreparedTraceBudget segment left right) : Fraction.Rational :=
+  budget.bounds.movementBudget
+
+/-- The cached uniform prepared clearance floor at the exact retained diameter. -/
+abbrev clearanceFloor (budget : PreparedTraceBudget segment left right) : Fraction.Rational :=
+  budget.bounds.clearanceFloor
+
+/-- The cached original segment variation between the exact retained endpoint parameters. -/
+abbrev variation (budget : PreparedTraceBudget segment left right) : Fraction.Rational := budget.bounds.variation
+
+/-- The cache equals the original trace-clearance builder on that segment. -/
+theorem clearance_eq (budget : PreparedTraceBudget segment left right) :
+    budget.clearance = PreparedTraceClearance.build segment :=
+  budget.baseLaws.clearance_eq
+
+/-- The lower bound is the maximum of the capped segment and cached coordinate-clearance bounds. -/
+theorem lower_eq (budget : PreparedTraceBudget segment left right) :
+    budget.lower = max (min 1 (segment.clearanceBound / 4)) (budget.clearance.cover.coordinateFloor / 2) :=
+  budget.baseLaws.lower_eq
+
+/-- The retained root-reading lower bound is strictly positive. -/
+theorem lower_positive (budget : PreparedTraceBudget segment left right) : 0 < budget.lower :=
+  budget.baseLaws.lower_positive
+
+/-- The diameter equals the retained lower bound divided by 1024. -/
+theorem rootDiameter_eq (budget : PreparedTraceBudget segment left right) :
+    budget.rootDiameter = budget.lower / 1024 :=
+  budget.baseLaws.rootDiameter_eq
+
+/-- The retained root-diameter request is strictly positive. -/
+theorem rootDiameter_positive (budget : PreparedTraceBudget segment left right) : 0 < budget.rootDiameter :=
+  budget.baseLaws.rootDiameter_positive
+
+/-- The movement allowance equals the retained lower bound squared divided by 1024. -/
+theorem movementBudget_eq (budget : PreparedTraceBudget segment left right) :
+    budget.movementBudget = budget.lower ^ 2 / 1024 :=
+  budget.scaleLaws.movementBudget_eq
+
+/-- The retained movement allowance is strictly positive. -/
+theorem movementBudget_positive (budget : PreparedTraceBudget segment left right) : 0 < budget.movementBudget :=
+  budget.scaleLaws.movementBudget_positive
+
+/-- The cache equals the original segment's prepared-clearance floor construction. -/
+theorem clearanceFloor_eq (budget : PreparedTraceBudget segment left right) :
+    budget.clearanceFloor = PreparedSheetContinuation.uniformPreparedClearanceFloor segment budget.rootDiameter :=
+  budget.scaleLaws.clearanceFloor_eq
+
+/-- The retained uniform prepared-clearance floor is strictly positive. -/
+theorem clearanceFloor_positive (budget : PreparedTraceBudget segment left right) : 0 < budget.clearanceFloor :=
+  budget.scaleLaws.clearanceFloor_positive
+
+/-- The cache equals the original variation-bound formula at those endpoints. -/
+theorem variation_eq (budget : PreparedTraceBudget segment left right) :
+    budget.variation = ClearSheetContinuation.variationBound segment left.parameter right.parameter :=
+  budget.scaleLaws.variation_eq
+
+/-- The cache equals the original variation's exact quarter-radius schedule at that depth. -/
+theorem leafVariation_eq (budget : PreparedTraceBudget segment left right) :
+    budget.leafVariation = quarterRadius budget.variation budget.depth :=
+  budget.leafLaws.leafVariation_eq
+
+/-- The retained leaf variation is strictly below both original clearance and movement bounds. -/
+theorem leafSmall (budget : PreparedTraceBudget segment left right) :
+    budget.leafVariation < min budget.clearanceFloor budget.movementBudget :=
+  budget.leafLaws.leafSmall
+
+end
 
 open Purelib.Approximation.Rational in
 open Purelib.Data.Rat in
@@ -146,27 +275,31 @@ def build (segment : Geometry.ClearPath.ClearSegment polynomial ambient start fi
   let depth := Geometric.Search.firstQuarterBelow variation 0 target
   exact
     { clearance := clearance
-      clearance_eq := rfl
-      lower := lower
-      lower_eq := rfl
-      lower_positive := lowerPositive
-      rootDiameter := rootDiameter
-      rootDiameter_eq := rfl
-      rootDiameter_positive := diameterPositive
-      movementBudget := movement
-      movementBudget_eq := rfl
-      movementBudget_positive := movementPositive
-      clearanceFloor := clearanceFloor
-      clearanceFloor_eq := rfl
-      clearanceFloor_positive := clearancePositive
-      variation := variation
-      variation_eq := rfl
+      bounds :=
+        { lower := lower
+          rootDiameter := rootDiameter
+          movementBudget := movement
+          clearanceFloor := clearanceFloor
+          variation := variation }
       depth := depth
       leafVariation := quarterRadius variation depth
-      leafVariation_eq := rfl
-      leafSmall := Geometric.Search.firstQuarterBelow_accurate variation
-        (ClearSheetContinuation.variationBound_nonneg segment _ _) 0 target
-        (Fraction.Order.Basic.lt_min clearancePositive movementPositive) }
+      baseLaws :=
+        { clearance_eq := rfl
+          lower_eq := rfl
+          lower_positive := lowerPositive
+          rootDiameter_eq := rfl
+          rootDiameter_positive := diameterPositive }
+      scaleLaws :=
+        { movementBudget_eq := rfl
+          movementBudget_positive := movementPositive
+          clearanceFloor_eq := rfl
+          clearanceFloor_positive := clearancePositive
+          variation_eq := rfl }
+      leafLaws :=
+        { leafVariation_eq := rfl
+          leafSmall := Geometric.Search.firstQuarterBelow_accurate variation
+            (ClearSheetContinuation.variationBound_nonneg segment _ _) 0 target
+            (Fraction.Order.Basic.lt_min clearancePositive movementPositive) } }
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in

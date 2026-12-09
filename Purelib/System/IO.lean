@@ -6,7 +6,7 @@ public import Init.System.IO
 public import Init.Control.State
 import Init.Control.Except
 -- Inline newline writers retain the native String append owner publicly.
-public import Purelib.Data.String.Basic
+import Purelib.Data.String.Basic
 
 /-!
 # UTF8 filesystem, stream and process operations

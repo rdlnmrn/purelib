@@ -6,6 +6,7 @@ import Purelib.Geometry.Triangles.BoxRefinement.InteriorDisjoint.FlipLocal
 import Purelib.Geometry.Triangles.BoxRefinement.InteriorDisjoint.Insertion
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Occurrence uniqueness for diagonal flips -/
 
@@ -21,7 +22,7 @@ open Purelib.Geometry.Plane.Point
 open Purelib.Geometry.Triangles (LiesOnTriangle)
 open Purelib.Geometry.Triangles.Crossing.Chain (point)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 attribute [local instance high] Purelib.Algebra.Group.Negation.subNegZeroMonoid
 
@@ -246,8 +247,8 @@ theorem Refinement.flip_strictInteriorUnique {original : CoordinateTriangle}
     (crossing : DiagonalCrossing a b c d)
     (previous : Refinement original (before ++ left :: (between ++ right :: after)))
     (unique : previous.StrictInteriorUnique) :
-    (Refinement.flip before between after a b c d left right newLeft newRight
-      first second newFirst newSecond crossing previous).StrictInteriorUnique := by
+    (Refinement.flip before between after left right newLeft newRight
+      ⟨a, b, c, d, first, second, newFirst, newSecond, crossing⟩ previous).StrictInteriorUnique := by
   let oldFaces := before ++ left :: (between ++ right :: after)
   let newFaces := before ++ newLeft :: (between ++ newRight :: after)
   have lengths : oldFaces.length = newFaces.length :=

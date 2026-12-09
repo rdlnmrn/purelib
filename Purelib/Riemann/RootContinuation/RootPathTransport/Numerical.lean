@@ -43,6 +43,34 @@ variable {path : ClearPath curve.polynomial ambient start finish}
 variable {first : OwnerFrame (curve.polynomial.eval start)} {last : OwnerFrame (curve.polynomial.eval finish)}
 variable {index : Fin 2}
 
+section
+
+attribute [local irreducible] CoveredTracedPath.build ParentCache.build
+  ControlledSumRequest.acquire
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+
+set_option genInjectivity false in
+/-- Factory equalities for the retained input row, preparation, parents, selection and requests of `Numerical`. -/
+structure NumericalLaws (original : TransportRow path first last index) (within : path.WithinAmbient)
+    (differential : Differential genus) (parentSheet : Fin 2) (target : Rational) (positive : 0 < target)
+    (minimum : Nat) (previous : TransportRow path first last index)
+    (covered : CoveredTracedPath path (first.owners index))
+    (parents : ParentCache covered differential parentSheet)
+    (selected : OwnerSelection last.owners covered.traced.finishOwner)
+    (requested : ControlledSumRequest parents.parents genus target) : Prop where
+  /-- The complete old row is exactly the original supplied cache. -/
+  previous_eq : previous = original
+  /-- The complete new covered preparation is its original automatic factory on the same route and source Owner. -/
+  covered_eq : covered = CoveredTracedPath.build path within (first.owners index)
+  /-- The complete new parent cache is the original factory on the retained numerical preparation. -/
+  parents_eq : parents = ParentCache.build covered differential parentSheet
+  /-- The entire new finish selection is its original frame-selection factory result. -/
+  selected_eq : selected = last.select covered.traced.finishOwner
+  /-- The whole retained controlled bank is its original acquisition on those same covered proper parents. -/
+  requested_eq : requested = ControlledSumRequest.acquire parents.covered parents.proper target positive minimum
+
+set_option genInjectivity false in
 /-- Retain the old whole row and four complete results of a distinct covered numerical execution.
 
 The original ParentCache fixes the numerical count to genus. Each exact
@@ -50,24 +78,56 @@ factory equality belongs to the same cached preparation, parent list,
 endpoint frame selection and request bank. No final root relation is a
 premise, and the incoming original row is not run again.
 -/
-@[expose] def Numerical (original : TransportRow path first last index) (within : path.WithinAmbient)
+structure Numerical (original : TransportRow path first last index) (within : path.WithinAmbient)
     (differential : Differential genus) (parentSheet : Fin 2) (target : Rational) (positive : 0 < target)
-    (minimum : Nat) :=
-  {value : TransportRow path first last index // value = original} ×
-  Σ covered : {value : CoveredTracedPath path (first.owners index) //
-    value = CoveredTracedPath.build path within (first.owners index)},
-  Σ parents : {value : ParentCache covered.val differential parentSheet //
-    value = ParentCache.build covered.val differential parentSheet},
-  {value : OwnerSelection last.owners covered.val.traced.finishOwner //
-    value = last.select covered.val.traced.finishOwner} ×
-  {value : ControlledSumRequest parents.val.parents genus target //
-    value = ControlledSumRequest.acquire parents.val.covered parents.val.proper target positive minimum}
+    (minimum : Nat) where
+  /-- The complete original input row retained without another transport or selection. -/
+  previous : TransportRow path first last index
+  /-- The entire independently acquired covered preparation on this same path and starting Owner. -/
+  covered : CoveredTracedPath path (first.owners index)
+  /-- The complete new centered-parent cache and its exact primitive coverage. -/
+  parents : ParentCache covered differential parentSheet
+  /-- The retained selection of the new actual finish Owner in the unchanged target frame. -/
+  selected : OwnerSelection last.owners covered.traced.finishOwner
+  /-- The one controlled numerical request bank on the new cached parents. -/
+  requested : ControlledSumRequest parents.parents genus target
+  /-- The factory equalities identifying the retained row, preparation, parents, selection and requests. -/
+  laws : NumericalLaws original within differential parentSheet target positive minimum
+    previous covered parents selected requested
+
+end
 
 namespace Numerical
 
 variable {original : TransportRow path first last index} {within : path.WithinAmbient}
 variable {differential : Differential genus} {parentSheet : Fin 2} {target : Rational}
 variable {positive : 0 < target} {minimum : Nat}
+
+/-- The complete old row is exactly the original supplied cache. -/
+theorem previous_eq (numerics : Numerical original within differential parentSheet target positive minimum) :
+    numerics.previous = original :=
+  numerics.laws.previous_eq
+
+/-- The complete new covered preparation is its original automatic factory on the same route and source Owner. -/
+theorem covered_eq (numerics : Numerical original within differential parentSheet target positive minimum) :
+    numerics.covered = CoveredTracedPath.build path within (first.owners index) :=
+  numerics.laws.covered_eq
+
+/-- The complete new parent cache is the original factory on the retained numerical preparation. -/
+theorem parents_eq (numerics : Numerical original within differential parentSheet target positive minimum) :
+    numerics.parents = ParentCache.build numerics.covered differential parentSheet :=
+  numerics.laws.parents_eq
+
+/-- The entire new finish selection is its original frame-selection factory result. -/
+theorem selected_eq (numerics : Numerical original within differential parentSheet target positive minimum) :
+    numerics.selected = last.select numerics.covered.traced.finishOwner :=
+  numerics.laws.selected_eq
+
+/-- The whole retained controlled bank is its original acquisition on those same covered proper parents. -/
+theorem requested_eq (numerics : Numerical original within differential parentSheet target positive minimum) :
+    numerics.requested =
+      ControlledSumRequest.acquire numerics.parents.covered numerics.parents.proper target positive minimum :=
+  numerics.laws.requested_eq
 
 /-- Acquire only the numerical requests after retaining the exact new preparation, parents and finish selection.
 
@@ -86,7 +146,7 @@ def ofPrepared (original : TransportRow path first last index) (within : path.Wi
     (target : Rational) (positive : 0 < target) (minimum : Nat) :
     Numerical original within differential parentSheet target positive minimum :=
   let requested := ControlledSumRequest.acquire parents.covered parents.proper target positive minimum
-  ⟨⟨original, rfl⟩, ⟨covered, covered_eq⟩, ⟨parents, parents_eq⟩, ⟨selected, selected_eq⟩, ⟨requested, rfl⟩⟩
+  ⟨original, covered, parents, selected, requested, ⟨rfl, covered_eq, parents_eq, selected_eq, rfl⟩⟩
 
 /-- Acquire a new covered path, parent cache, finish selection and numerical request bank in that order. -/
 def build (original : TransportRow path first last index) (within : path.WithinAmbient)
@@ -99,40 +159,6 @@ def build (original : TransportRow path first last index) (within : path.WithinA
     target positive minimum
 
 variable (numerics : Numerical original within differential parentSheet target positive minimum)
-
-/-- Read the complete original input row without another transport or selection. -/
-def previous : TransportRow path first last index := numerics.1.val
-
-/-- Read the entire independently acquired covered preparation on this same path and starting Owner. -/
-def covered : CoveredTracedPath path (first.owners index) := numerics.2.1.val
-
-/-- Read the complete new centered-parent cache and its exact primitive coverage. -/
-def parents : ParentCache numerics.covered differential parentSheet := numerics.2.2.1.val
-
-/-- Read the retained selection of the new actual finish Owner in the unchanged target frame. -/
-def selected : OwnerSelection last.owners numerics.covered.traced.finishOwner := numerics.2.2.2.1.val
-
-/-- Read the one controlled numerical request bank on the new cached parents. -/
-def requested : ControlledSumRequest numerics.parents.parents genus target := numerics.2.2.2.2.val
-
-/-- The complete old row is exactly the original supplied cache. -/
-theorem previous_eq : numerics.previous = original := numerics.1.property
-
-/-- The complete new covered preparation is its original automatic factory on the same route and source Owner. -/
-theorem covered_eq : numerics.covered = CoveredTracedPath.build path within (first.owners index) :=
-  numerics.2.1.property
-
-/-- The complete new parent cache is the original factory on the retained numerical preparation. -/
-theorem parents_eq : numerics.parents = ParentCache.build numerics.covered differential parentSheet :=
-  numerics.2.2.1.property
-
-/-- The entire new finish selection is its original frame-selection factory result. -/
-theorem selected_eq : numerics.selected = last.select numerics.covered.traced.finishOwner :=
-  numerics.2.2.2.1.property
-
-/-- The whole retained controlled bank is its original acquisition on those same covered proper parents. -/
-theorem requested_eq : numerics.requested = ControlledSumRequest.acquire numerics.parents.covered
-    numerics.parents.proper target positive minimum := numerics.2.2.2.2.property
 
 /-- The same retained controlled request pays the requested minimum numerical stage exactly. -/
 theorem minimumIndex_eq : numerics.requested.minimumIndex = minimum :=

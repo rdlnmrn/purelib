@@ -19,16 +19,16 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.Connection
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.OccurrenceTotals
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentIndices
+public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.HierarchicalTargets
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.ParentPrepared
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.Basis.Preparation
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBasisEnergy
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CommonPreparedComparison
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CommonSourceArea
-import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentBlocks
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.PeriodPrograms
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.SurfaceOccurrences
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.DomainBanks
-public import Purelib.Integration.Budget.Path.Aggregation
+import Purelib.Integration.Budget.Path.Aggregation
 public import Purelib.Integration.Path.ConjugatePathReadback
 import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
@@ -139,85 +139,6 @@ open Purelib.Integration.Budget.Path.Aggregation (aggregationTolerance aggregati
   aggregationTolerance_area_scaled aggregationTolerance_total_scaled)
 
 open Purelib.Data.Rat.Fraction.Compatibility
-
-/-- A finite maximum pays every occurrence's squared-count magnitude loss. -/
-@[expose] def componentMagnitude (prepared :
-  SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfacePreparation
-  regular domains program) (parentBound : Coordinate) : Coordinate :=
-  PairedFragmentBlocks.maximum (fun occurrence :
-    SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfaceOccurrence
-    regular domains differential =>
-    (occurrence.compared.entered.cache.parents.length : Coordinate)^2)
-      prepared.occurrences * parentBound
-
-/-- The geometry-based component magnitude is nonnegative whenever the parent magnitude is nonnegative. -/
-theorem componentMagnitude_nonnegative {parentBound : Coordinate} (boundNN : 0 ≤
-  parentBound) :
-    0 ≤
-      componentMagnitude
-      prepared parentBound :=
-  open Data.Rat in Fraction.Order.Arithmetic.mul_nonneg_direct
-    (Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentBlocks.maximum_nonnegative _ _) boundNN
-
-/-- The squared parent-count loss of each retained occurrence is bounded by the common component magnitude. -/
-theorem occurrenceMagnitude_le (outer : Fin prepared.occurrences.length)
-    {parentBound : Coordinate} (boundNN : 0 ≤ parentBound) :
-    ((ParentIndices.occurrenceAt prepared.occurrences
-      outer).compared.entered.cache.parents.length : Coordinate)^2 * parentBound ≤
-
-        componentMagnitude
-        prepared parentBound :=
-  open Data.Rat in Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct
-    (Hyperelliptic.Meshes.PuncturedGrid.Exterior.PairedFragmentBlocks.le_maximum _ (List.getElem_mem outer.isLt))
-    boundNN
-
-/-- Target for each occurrence, followed by the target for each of its parents.
-Both depend only on the retained geometry, a magnitude bound and the request. -/
-@[expose] def occurrenceTarget (prepared :
-  SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfacePreparation
-  regular domains program) (parentBound requested : Coordinate) : Coordinate :=
-  Budget.Path.Aggregation.aggregationTolerance prepared.occurrences.length
-    (Sampled.componentMagnitude
-    prepared parentBound) requested
-
-/-- Compute the parentwise tolerance that pays the requested occurrence tolerance at its original parent count. -/
-@[expose] def parentTarget (prepared :
-  SurfaceOccurrences.LiftedPuncturedGrid.ExteriorProgram.SurfacePreparation
-  regular domains program) (outer : Fin prepared.occurrences.length)
-    (parentBound requested : Coordinate) : Coordinate :=
-  Budget.Path.Aggregation.aggregationTolerance
-    (ParentIndices.occurrenceAt prepared.occurrences
-    outer).compared.entered.cache.parents.length
-    parentBound
-      (Sampled.occurrenceTarget
-      prepared parentBound requested)
-
-/-- A positive component request and nonnegative parent magnitude give a positive occurrence tolerance. -/
-theorem occurrenceTarget_positive {parentBound requested : Coordinate}
-    (boundNN : 0 ≤ parentBound) (positive : 0 < requested) :
-    0 <
-      Sampled.occurrenceTarget
-      prepared parentBound requested :=
-  Budget.Path.Aggregation.aggregationTolerance_positive _
-    (componentMagnitude_nonnegative
-    boundNN) positive
-
-/-- The two-level request assigns a positive tolerance to every original occurrence parent. -/
-theorem parentTarget_positive (outer : Fin prepared.occurrences.length) {parentBound requested :
-  Coordinate}
-    (boundNN : 0 ≤ parentBound) (positive : 0 < requested) :
-    0 < Sampled.parentTarget
-      prepared outer parentBound requested :=
-  Budget.Path.Aggregation.aggregationTolerance_positive _ boundNN
-    (occurrenceTarget_positive
-    boundNN positive)
-
-/-- Each computed parent tolerance is capped by one. -/
-theorem parentTarget_le_one (outer : Fin prepared.occurrences.length) (parentBound requested :
-  Coordinate) :
-    Sampled.parentTarget
-      prepared outer parentBound requested ≤ 1 :=
-  Budget.Path.Aggregation.aggregationTolerance_le_one ..
 
 variable (sample : Connection.CommonBasisRequest.Sampled fans
   coefficients radialDepth) (comparisons :

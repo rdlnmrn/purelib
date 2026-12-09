@@ -9,7 +9,6 @@ The layout rules follow the Lean formatter by Leonardo de Moura.
 public import Init.Data.Format.Basic
 import Purelib.Data.String.Basic
 import Purelib.Data.List.Prefix.Take
-import Init.Data.List.Impl
 import Purelib.Tactic.QuotientFreeOmega
 
 /-!
@@ -254,7 +253,7 @@ private def advance (width : Nat) (output : Output) : (work : List Group) → Op
           | none => String.ofList source.chars
         pop (emit output outputText source.count)
       | .split before after conserved =>
-        let beforeText := String.ofList (source.chars.takeTR before)
+        let beforeText := String.ofList (Purelib.Data.List.Prefix.Take.takeTR before source.chars)
         let output := newline (emit output beforeText before) i.indent
         let items := ⟨.suffix after, i.indent⟩ :: is
         let frame : Group := match flat with

@@ -1,8 +1,8 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.ProgressiveDeflation
-public import Purelib.Polynomial.Dense.Gaussian.Division
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
+import Purelib.Polynomial.Dense.Gaussian.Division
+import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Data.Gaussian.Field
 meta import Purelib.Elab.ConstructiveInjectivity

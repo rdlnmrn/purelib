@@ -32,7 +32,6 @@ import Purelib.Geometry.Rational.Polygon.Turning.Realization
 import Purelib.Topology.Surface.Triangulation.Boundary
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Holonomy
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Angular
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 import Purelib.Geometry.Rational.Plane.Turn.Lifted.Sum
 public import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement.Source
@@ -45,14 +44,12 @@ import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 public import Purelib.Data.Vector.Dependent
 import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.List.Path
 public import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
 import Purelib.Topology.Surface.Triangulation.Edge
-import Purelib.Geometry.Surfaces.Triangulation.Face
 import Purelib.Polynomial.Dense.Rational.Pair.Path.Basic
 import Purelib.Algebra.Quadratic.Pair.Basic
 public import Purelib.Approximation.Gaussian.Name.Coherent
@@ -168,7 +165,7 @@ public theorem source_base : BoundaryWord.loopBase =
     Anchors.canonicalHeads Anchors.canonicalHead_original sourceAnchor
 
 /-- The original producer retains that same complete supplied source anchor. -/
-public theorem source_anchor : sourceObserved.1 = sourceAnchor :=
+public theorem source_anchor : sourceObserved.anchor = sourceAnchor :=
   BoundaryCache.componentSourceObservationOfAnchor_anchor common.positive ComponentSources.component
     ComponentSources.cut component Anchors.canonical Anchors.canonicalFolds Anchors.canonicalOutput_original rfl
     Anchors.canonicalHeads Anchors.canonicalHead_original sourceAnchor
@@ -204,7 +201,7 @@ private theorem developed_path_turn : developedPath.turn = BoundaryWord.componen
 @[expose]
 public def paired : RefinementSources.Pair Anchors.canonical Anchors.canonicalFolds component.2.2 developedPath := by
   have adopt (actual : BoundaryCache.ComponentSourceObservation common.positive ComponentSources.component
-      ComponentSources.cut component Anchors.canonical Anchors.canonicalFolds) (same : actual.1 = sourceAnchor) :
+      ComponentSources.cut component Anchors.canonical Anchors.canonicalFolds) (same : actual.anchor = sourceAnchor) :
       RefinementSources.Pair Anchors.canonical Anchors.canonicalFolds component.2.2 developedPath := by
     rcases actual with ⟨anchor, sources, observed⟩
     change anchor = sourceAnchor at same
@@ -358,8 +355,8 @@ public def nominalObservedAt (index : Fin ComponentSources.boundary.decompositio
 
 /-- The retained nominal component bank reads the identical original complete source-output head. -/
 public theorem nominal_head :
-    (nominalSources.get ⟨0, by rewrite [ComponentSources.boundary_count]; decide⟩).2.2.output =
-      sourceObserved.2.2.output := by
+    (nominalSources.get ⟨0, by rewrite [ComponentSources.boundary_count]; decide⟩).observation.output =
+      sourceObserved.observation.output := by
   dsimp only [nominalSources]
   rewrite [DependentVector.ofFn_get]
   apply (BoundaryCache.ComponentSourceObservation.cast_output _ _).trans
@@ -374,7 +371,7 @@ public theorem nominal_head :
 
 /-- The same actual correction fold compares with the retained canonical-minus-filled interior outputs. -/
 @[expose] public def interior_difference := Filling.sourceFolds_interior_difference links linkSources
-  nominalComponents nominalSources balance.1 interiorFolds.1 interiorFolds.2.1
+  nominalComponents nominalSources balance.folds interiorFolds.1 interiorFolds.2.1
     interiorFolds.2.2.1 interiorFolds.2.2.2
 
 /-- The actual source residual retains the full developed seam minus canonical-interior lift. -/

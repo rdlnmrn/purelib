@@ -1,5 +1,6 @@
 module
 
+import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
 public import TestPurelib.Curves.Legendre.PeriodVariation.Sampling
 public import Purelib.Curves.Legendre.Periods.Jets.Variation.Arithmetic
 import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Observation.Cache

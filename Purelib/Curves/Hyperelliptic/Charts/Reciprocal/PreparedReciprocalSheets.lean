@@ -1,4 +1,7 @@
 module
+
+public import Purelib.Curves.Hyperelliptic.Charts.Infinity
+import Purelib.Riemann.Branches.SquareRootSheets
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Rat.Fraction
 import Purelib.Approximation.Gaussian.Equivalence
@@ -331,7 +334,7 @@ theorem distance_le (covered : CommonPrefix source
     (PreparedExteriorReciprocal.parent_point_nonzero boundary ⟨inside.1, inside.2.trans covered.upper⟩)
     (reciprocal.patch.box_refines.contains (covered.reciprocal_contains parameter inside))
   rw [Norm.Basic.normSq_eq_canonical] at leftResidual rightResidual
-  have bound := alignment.distance_le leftResidual rightResidual left.bound_small
+  have bound := alignment.distance_le leftResidual rightResidual left.bound_sixteenth
   simp only [← Norm.Basic.normSq_eq_canonical, -eq_self, -iff_self] at bound
   have selected : alignment.value = ReciprocalInverseModelOverlap.value curve right (parent.edge.point parameter) := by
     rw [alignment.value_eq, covered.flip_false leftIndex rightIndex parameter inside]
@@ -353,3 +356,22 @@ interval. -/
     reciprocal⟩
 
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.PreparedReciprocalSheets
+@[expose] public section
+
+namespace Purelib.Curves.Hyperelliptic.Charts.Infinity
+
+open Purelib.Curves.Hyperelliptic
+open Purelib.Polynomial.Ascending.Gaussian
+open Purelib.Riemann.Branches
+
+/-- Either square-root sheet of the transformed nonzero radicand at the chart origin is immediately available to the
+finite root machinery. -/
+def originSquareRoot {genus : Nat} (curve : Hyperelliptic.Basic.HyperellipticCurve genus)
+    (sheet : Fin 2) : SquareRootSheets.Sheet
+      (Evaluation.eval (curveRadicand curve) 0) :=
+  SquareRootSheets.sheet
+    (curveRadicand_origin_ne curve) sheet
+
+end Purelib.Curves.Hyperelliptic.Charts.Infinity
+
+end

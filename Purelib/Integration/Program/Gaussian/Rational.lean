@@ -592,42 +592,78 @@ theorem Admits.squareDenominator {program : RefinementProgram} {source expressio
   exact source.squareDenominator_eval _ ((source.squareDenominator_defined_iff _).mp domain)
 
 set_option genInjectivity false in
+/-- Exact cache-origin and constructor-provenance equations for a retained rational source. -/
+structure RationalSourceLaws (expression : RationalExpression) (lower upper numeratorBound : Rational)
+    (bounds : RationalBounds expression lower upper numeratorBound) (reciprocal : Rational)
+    (scaledNumerator residual : ScalarPolynomial) (block : Nat) (program : RefinementProgram) : Prop where
+  /-- The retained reciprocal has its exact original upper-bound provenance. -/
+  reciprocal_eq : reciprocal = upper⁻¹
+  /-- The retained scaled numerator belongs to the same original reciprocal and expression. -/
+  scaledNumerator_eq : scaledNumerator = Rational.Basic.scale reciprocal expression.numerator
+  /-- The retained residual belongs to the same original denominator and reciprocal. -/
+  residual_eq : residual = Rational.Reciprocal.residual expression.denominator reciprocal
+  /-- The retained schedule is the same original bound-derived contraction block. -/
+  block_eq : block = Contraction.block lower upper
+  /-- The retained actual program has its exact original constructor and cache provenance. -/
+  program_eq : program = ofRationalCaches expression lower upper numeratorBound reciprocal bounds
+    reciprocal_eq scaledNumerator residual scaledNumerator_eq residual_eq block block_eq
+
+set_option genInjectivity false in
 /-- Exact retained quotient bounds and the original reciprocal-program construction caches.
 
 The existing rational expression and genuine whole-cell bounds remain
 indices. The structure stores the actual reciprocal, scaled numerator,
 residual, contraction schedule and already-built program with their
-original constructor equations. No affine map or replacement expression
-is introduced.
+original constructor equations in `laws`. No affine map or replacement
+expression is introduced.
 -/
 structure RationalSource (expression : RationalExpression) (lower upper numeratorBound : Rational)
     (bounds : RationalBounds expression lower upper numeratorBound) where
   /-- The same retained upper-bound reciprocal. -/
   reciprocal : Rational
-  /-- The retained reciprocal has its exact original upper-bound provenance. -/
-  reciprocal_original : reciprocal = upper⁻¹
   /-- The same retained scaled numerator coefficient table. -/
   scaledNumerator : ScalarPolynomial
-  /-- The retained scaled numerator belongs to the same original reciprocal and expression. -/
-  scaledNumerator_original : scaledNumerator = Rational.Basic.scale reciprocal expression.numerator
   /-- The same original finite reciprocal residual table. -/
   residual : ScalarPolynomial
-  /-- The retained residual belongs to the same original denominator and reciprocal. -/
-  residual_original : residual = Rational.Reciprocal.residual expression.denominator reciprocal
   /-- The same retained contraction schedule. -/
   block : Nat
-  /-- The retained schedule is the same original bound-derived contraction block. -/
-  block_original : block = Contraction.block lower upper
   /-- The already-built actual program without executing any source factory. -/
   program : RefinementProgram
-  /-- The retained actual program has its exact original constructor and cache provenance. -/
-  program_original : program = ofRationalCaches expression lower upper numeratorBound reciprocal bounds
-    reciprocal_original scaledNumerator residual scaledNumerator_original residual_original block block_original
+  /-- Exact cache-origin and constructor-provenance equations for the retained caches. -/
+  laws : RationalSourceLaws expression lower upper numeratorBound bounds reciprocal scaledNumerator residual
+    block program
 
 namespace RationalSource
 
 variable {expression : RationalExpression} {lower upper numeratorBound : Rational}
     {bounds : RationalBounds expression lower upper numeratorBound}
+
+/-- The retained reciprocal has its exact original upper-bound provenance. -/
+theorem reciprocal_original (source : RationalSource expression lower upper numeratorBound bounds) :
+    source.reciprocal = upper⁻¹ :=
+  source.laws.reciprocal_eq
+
+/-- The retained scaled numerator belongs to the same original reciprocal and expression. -/
+theorem scaledNumerator_original (source : RationalSource expression lower upper numeratorBound bounds) :
+    source.scaledNumerator = Rational.Basic.scale source.reciprocal expression.numerator :=
+  source.laws.scaledNumerator_eq
+
+/-- The retained residual belongs to the same original denominator and reciprocal. -/
+theorem residual_original (source : RationalSource expression lower upper numeratorBound bounds) :
+    source.residual = Rational.Reciprocal.residual expression.denominator source.reciprocal :=
+  source.laws.residual_eq
+
+/-- The retained schedule is the same original bound-derived contraction block. -/
+theorem block_original (source : RationalSource expression lower upper numeratorBound bounds) :
+    source.block = Contraction.block lower upper :=
+  source.laws.block_eq
+
+/-- The retained actual program has its exact original constructor and cache provenance. -/
+theorem program_original (source : RationalSource expression lower upper numeratorBound bounds) :
+    source.program = ofRationalCaches expression lower upper numeratorBound source.reciprocal bounds
+      source.reciprocal_original source.scaledNumerator source.residual source.scaledNumerator_original
+      source.residual_original source.block source.block_original :=
+  source.laws.program_eq
 
 /-- Adopt supplied original quotient caches and their already-built actual program once.
 
@@ -644,8 +680,8 @@ def ofCaches (expression : RationalExpression) (lower upper numeratorBound : Rat
     (programOriginal : program = ofRationalCaches expression lower upper numeratorBound reciprocal bounds
       reciprocalOriginal scaledNumerator residual scaledOriginal residualOriginal block blockOriginal) :
     RationalSource expression lower upper numeratorBound bounds :=
-  ⟨reciprocal, reciprocalOriginal, scaledNumerator, scaledOriginal,
-    residual, residualOriginal, block, blockOriginal, program, programOriginal⟩
+  ⟨reciprocal, scaledNumerator, residual, block, program,
+    ⟨reciprocalOriginal, scaledOriginal, residualOriginal, blockOriginal, programOriginal⟩⟩
 
 /-- The opaque cache adopter retains the actual supplied program before any public projection. -/
 private theorem ofCaches_program_proof (expression : RationalExpression) (lower upper numeratorBound : Rational)

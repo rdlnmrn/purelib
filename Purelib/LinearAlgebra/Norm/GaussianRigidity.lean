@@ -2,7 +2,7 @@ module
 import Purelib.Algebra.Group.Basic
 import Purelib.Algebra.NatCast
 import Purelib.Data.List.Membership
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Gaussian.Basic

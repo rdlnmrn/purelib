@@ -57,7 +57,7 @@ private def groupAngular (heads : Fin 8 → CoherentNamed) (views : Fin 8 → Ge
     (observations : ∀ item, NamedEquivalent (heads item).name (views item).toApproximation.toNamed)
     (whole : Sum.ObservedFold heads views (List.ofFn fun index : Fin 8 => index)) :
     (sides : CoherentNamed) × (corners : CoherentNamed) ×
-      { _grouping : NamedEquivalent (sides.add corners).name whole.1.name //
+      { _grouping : NamedEquivalent (sides.add corners).name whole.value.name //
         sides = Sum.sumList (sidePositions.map heads) ∧ corners = Sum.sumList (cornerPositions.map heads) } := by
   let sides := Sum.observedFold heads views observations sidePositions
   let corners := Sum.observedFold heads views observations cornerPositions
@@ -68,12 +68,26 @@ private def groupAngular (heads : Fin 8 → CoherentNamed) (views : Fin 8 → Ge
     cases outcome : checked with
     | ok certificate => exact certificate.permutation
     | error invalid => rewrite [outcome] at success; cases success
-  let reordered := Sum.reordering_ofComparisons heads views order whole.1 grouped.1 whole.2.1 grouped.2.1
-    whole.2.2.property.1 grouped.2.2.property.1 whole.2.2.property.2 grouped.2.2.property.2
-    whole.2.2.val grouped.2.2.val
-  let split := Sum.append_ofObservations heads sidePositions cornerPositions sides.1 corners.1 grouped.1
-    sides.2.2.property.1 corners.2.2.property.1 grouped.2.2.property.1
-  exact ⟨sides.1, corners.1, ⟨split.symm.trans reordered.symm, sides.2.2.property.1, corners.2.2.property.1⟩⟩
+  let reordered := Sum.reordering_ofComparisons heads views order whole.value grouped.value whole.geometric
+    grouped.geometric whole.value_eq grouped.value_eq whole.geometric_eq grouped.geometric_eq
+    whole.relation grouped.relation
+  let split := Sum.append_ofObservations heads sidePositions cornerPositions sides.value corners.value grouped.value
+    sides.value_eq corners.value_eq grouped.value_eq
+  exact ⟨sides.value, corners.value, ⟨split.symm.trans reordered.symm, sides.value_eq, corners.value_eq⟩⟩
+
+set_option genInjectivity false in
+/-- One side's retained intrinsic program, observation, comparison, and admission. -/
+public structure IntrinsicSource {angular connection : RefinementProgram}
+    (angle : angular.Observation) (side : connection.Observation)
+    (intrinsicCoefficient : Rational → Canonical) where
+  /-- The constructed intrinsic refinement program for this side. -/
+  program : RefinementProgram
+  /-- The prepared observation of that intrinsic program. -/
+  original : program.Observation
+  /-- Operational equivalence comparing the intrinsic output to the angular and connection sum. -/
+  compared : NamedEquivalent original.output.name (angle.output.add side.output).name
+  /-- Proof that the intrinsic program admits the side's intrinsic coefficient. -/
+  admitted : program.Admits intrinsicCoefficient
 
 /-- A framed side's original angular and connection admissions construct the genuine intrinsic program.
 
@@ -89,9 +103,7 @@ private def prepareIntrinsic {angular connection : RefinementProgram}
     (angle : angular.Observation) (side : connection.Observation)
     (coefficient : ∀ time, 0 ≤ time → time ≤ 1 →
       intrinsicCoefficient time = angularCoefficient time + connectionCoefficient time) :
-    (program : RefinementProgram) × (original : program.Observation) ×
-      { _compared : NamedEquivalent original.output.name (angle.output.add side.output).name //
-        program.Admits intrinsicCoefficient } := by
+    IntrinsicSource angle side intrinsicCoefficient := by
   let angularCells stage := angularAdmitted.cellOfModel stage (angular.model stage) rfl
   let connectionCells stage := connectionAdmitted.cellOfModel stage (connection.model stage) rfl
   let angularOriginal stage := angularAdmitted.cellOfModel_original stage (angular.model stage) rfl
@@ -105,7 +117,7 @@ private def prepareIntrinsic {angular connection : RefinementProgram}
   let original := RefinementProgram.Observation.prepare program
   let compared := admitted.add_output_equivalent_ofObservations angularAdmitted connectionAdmitted coefficient
     original angle side
-  exact ⟨program, original, ⟨compared, admitted⟩⟩
+  exact ⟨program, original, compared, admitted⟩
 
 /-- Actual Stokes and intrinsic source addition cancel the connection from the original physical total.
 
@@ -172,19 +184,22 @@ public abbrev IntrinsicSources {angular : Fin 8 → RefinementProgram} {connecti
     (angles : ∀ item, (angular item).Observation) (sides : ∀ side, (connections.get side).Observation)
     (intrinsicCoefficient : Fin 4 → Rational → Canonical) :=
   DependentVector fun side : Fin 4 =>
-    (program : RefinementProgram) × (original : program.Observation) ×
-    { _compared : NamedEquivalent original.output.name
-      ((angles (angularSide side)).output.add (sides side).output).name //
-      program.Admits (intrinsicCoefficient side) }
+    IntrinsicSource (angles (angularSide side)) (sides side) (intrinsicCoefficient side)
 
+set_option genInjectivity false in
 /-- Retain the actual intrinsic side programs, physical numerator and paid original period quotient. -/
-public abbrev EulerSources {angular : Fin 8 → RefinementProgram} {connections : VectorData RefinementProgram 4}
+public structure EulerSources {angular : Fin 8 → RefinementProgram} {connections : VectorData RefinementProgram 4}
     (angles : ∀ item, (angular item).Observation)
     (sides : ∀ side, (connections.get side).Observation) (intrinsicCoefficient : Fin 4 → Rational → Canonical)
-    (period : CoherentNamed) (target : Rational) :=
-  IntrinsicSources angles sides intrinsicCoefficient ×
-    (total : CoherentNamed) × (quotient : Quotient total period) ×
-      Equivalence.Observation.PaidPair quotient.output (CoherentNamed.Coherence.exact 1) target
+    (period : CoherentNamed) (target : Rational) where
+  /-- Original intrinsic side programs and observations. -/
+  intrinsic : IntrinsicSources angles sides intrinsicCoefficient
+  /-- The physical signed total numerator. -/
+  total : CoherentNamed
+  /-- The quotient of the physical total by the supplied period. -/
+  quotient : Quotient total period
+  /-- The paid reading comparing the quotient output to Euler value one. -/
+  paid : Equivalence.Observation.PaidPair quotient.output (CoherentNamed.Coherence.exact 1) target
 
 set_option genInjectivity false in
 /-- Original intrinsic and corner folds complete the signed area and period comparison.
@@ -258,7 +273,7 @@ is retained separately from both directional boundary folds.
     (whole : Sum.ObservedFold (fun item => (angles item).output) (fun item => (angles item).geometric)
       (List.ofFn fun position : Fin 8 => position))
     (period : CoherentNamed)
-    (full : NamedEquivalent whole.1.name period.name)
+    (full : NamedEquivalent whole.value.name period.name)
     {angularCoefficient connectionCoefficient intrinsicCoefficient : Fin 4 → Rational → Canonical}
     (angleAdmitted : ∀ side, (angular (angularSide side)).Admits (angularCoefficient side))
     (connectionAdmitted : ∀ side, (connections.get side).Admits (connectionCoefficient side))
@@ -273,8 +288,8 @@ is retained separately from both directional boundary folds.
   let intrinsic := DependentVector.ofFn fun side : Fin 4 =>
     prepareIntrinsic (angleAdmitted side) (connectionAdmitted side) (angles (angularSide side))
       (sides side) (coefficient side)
-  let program (side : Fin 4) := (intrinsic.get side).1
-  let observed (side : Fin 4) := (intrinsic.get side).2.1
+  let program (side : Fin 4) := (intrinsic.get side).program
+  let observed (side : Fin 4) := (intrinsic.get side).original
   let fold := Sum.observedFold (fun side => (observed side).output) (fun side => (observed side).geometric)
     (fun side => (observed side).comparison) word
   have original := RefinementProgram.observedFold_output program observed word fold
@@ -291,30 +306,30 @@ is retained separately from both directional boundary folds.
     connections.get (fun side => (observed side).output) (fun side => (angles (angularSide side)).output)
     (fun side => (sides side).output) (fun side => (observed side).output_original)
     (fun side => (angles (angularSide side)).output_original) (fun side => (sides side).output_original)
-    word (fun side _ => (intrinsic.get side).2.2.val) fold.1 grouped.1 stokes.sides original sideOriginal
+    word (fun side _ => (intrinsic.get side).compared) fold.value grouped.1 stokes.sides original sideOriginal
     connectionOriginal
   have outputs := RefinementProgram.outputSum_add_ofWholeObservations_outputs
     program (fun side => angular (angularSide side)) connections.get
     (fun side => (observed side).output) (fun side => (angles (angularSide side)).output)
     (fun side => (sides side).output) (fun side => (observed side).output_original)
     (fun side => (angles (angularSide side)).output_original) (fun side => (sides side).output_original)
-    word (fun side _ => (intrinsic.get side).2.2.val) fold.1 grouped.1 stokes.sides original sideOriginal
+    word (fun side _ => (intrinsic.get side).compared) fold.value grouped.1 stokes.sides original sideOriginal
     connectionOriginal
-  have added : NamedEquivalent fold.1.name (grouped.1.add stokes.sides).name :=
+  have added : NamedEquivalent fold.value.name (grouped.1.add stokes.sides).name :=
     Eq.mp (congrArg₂ (fun first last : CoherentNamed => NamedEquivalent first.name last.name)
       outputs.1 (congrArg₂ CoherentNamed.add outputs.2.1 outputs.2.2)) add.equivalent
-  let wholeTotal := (stokes.area.neg.add fold.1).add grouped.2.1
-  let compared := eulerPeriod stokes fold.1 grouped.1 grouped.2.1 whole.1 period wholeTotal rfl
+  let wholeTotal := (stokes.area.neg.add fold.value).add grouped.2.1
+  let compared := eulerPeriod stokes fold.value grouped.1 grouped.2.1 whole.value period wholeTotal rfl
     added grouped.2.2.val full
   match alternative with
-  | none => exact ⟨intrinsic, fold.1, grouped.2.1, compared⟩
+  | none => exact ⟨intrinsic, fold.value, grouped.2.1, compared⟩
   | some selected =>
-      let related := coherentAdd_respects (selected.1.neg.add fold.1) (stokes.area.neg.add fold.1)
+      let related := coherentAdd_respects (selected.1.neg.add fold.value) (stokes.area.neg.add fold.value)
         grouped.2.1 grouped.2.1
-        (coherentAdd_respects selected.1.neg stokes.area.neg fold.1 fold.1
+        (coherentAdd_respects selected.1.neg stokes.area.neg fold.value fold.value
           (coherentNeg_respects selected.1 stokes.area selected.2) (NamedEquivalent.refl _))
         (NamedEquivalent.refl _)
-      exact ⟨intrinsic, fold.1, grouped.2.1, related.trans compared⟩
+      exact ⟨intrinsic, fold.value, grouped.2.1, related.trans compared⟩
 
 /-- The original strip source programs compute a normalized Gauss–Bonnet reading at the requested tolerance.
 
@@ -332,7 +347,7 @@ the physical total and its quotient are built.
     (whole : Sum.ObservedFold (fun item => (angles item).output) (fun item => (angles item).geometric)
       (List.ofFn fun position : Fin 8 => position))
     (period : CoherentNamed) (prepared : Division.Prepared period)
-    (full : NamedEquivalent whole.1.name period.name)
+    (full : NamedEquivalent whole.value.name period.name)
     {angularCoefficient connectionCoefficient intrinsicCoefficient : Fin 4 → Rational → Canonical}
     (angleAdmitted : ∀ side, (angular (angularSide side)).Admits (angularCoefficient side))
     (connectionAdmitted : ∀ side, (connections.get side).Admits (connectionCoefficient side))
@@ -353,7 +368,7 @@ the physical total and its quotient are built.
     (whole : Sum.ObservedFold (fun item => (angles item).output) (fun item => (angles item).geometric)
       (List.ofFn fun position : Fin 8 => position))
     (period : CoherentNamed) (prepared : Division.Prepared period)
-    (full : NamedEquivalent whole.1.name period.name)
+    (full : NamedEquivalent whole.value.name period.name)
     {angularCoefficient connectionCoefficient intrinsicCoefficient : Fin 4 → Rational → Canonical}
     (angleAdmitted : ∀ side, (angular (angularSide side)).Admits (angularCoefficient side))
     (connectionAdmitted : ∀ side, (connections.get side).Admits (connectionCoefficient side))

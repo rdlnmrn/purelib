@@ -1,7 +1,7 @@
 module
 
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Chamber.Interior
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Chamber.Expression.Trace
+import Purelib.Riemann.RootContinuation.CoherentRoot.Chamber.Interior
+import Purelib.Riemann.RootContinuation.CoherentRoot.Chamber.Expression.Trace
 import Purelib.Riemann.RootContinuation.CoherentRoot.Chamber.Expression
 import Purelib.Riemann.RootContinuation.CoherentRoot.Chamber.Denominator
 import Purelib.Approximation.Gaussian.Sequence.SamplePrefix
@@ -188,8 +188,8 @@ private def checkPieces (kind : Kind) {start finish : ChamberFrame} {path : Cham
   Trace.Expression.Pieces.casesOn
     (motive := fun {_ _ _ _ _ _} family _ => Points family → System.FilePath → IO Unit) pieces
     (fun {_ _} _ _ _ => pure ())
-    (fun {_ _ _ _ _ _ _ _ _} _ _ _ _ program _ remaining points directory => do
-      checkProgram kind program points.1 (join directory "piece")
+    (fun {_ _ _ _ _ _ _ _ _} _ _ _ _ cached remaining points directory => do
+      checkProgram kind cached.program points.1 (join directory "piece")
       checkPieces kind remaining points.2 (join directory "remaining")) points directory
 termination_by structural pieces
 
@@ -199,7 +199,7 @@ The stored outcomes, separation witnesses and complete common bounds are
 consumed directly. No common-ball inspection or endpoint acceleration is
 repeated, and each actual point remains shared between both reciprocal forms.
 -/
-public def checkPrograms {start finish : ChamberFrame} {path : ChamberPath start finish} {index : start.Index}
+private def checkPrograms {start finish : ChamberFrame} {path : ChamberPath start finish} {index : start.Index}
     {source : Root start index} {trace : Trace path index source} (family : Trace.Interior trace)
     (displayed : Data.Gaussian.Basic.Canonical → Fin 2 → Ball)
     (first : Trace.Expression.Pieces
@@ -220,7 +220,7 @@ remain typed original geometric or exact-zero outcomes. Both forms share each
 actual configured endpoint root, its stored original-channel comparison and
 its retained elimination cache, including the root used for endpoint protection.
 -/
-public def check {start finish : ChamberFrame} {path : ChamberPath start finish} {index : start.Index}
+private def check {start finish : ChamberFrame} {path : ChamberPath start finish} {index : start.Index}
     {source : Root start index} {trace : Trace path index source} (family : Trace.Interior trace)
     (directory : System.FilePath) : IO Unit := do
   let displayed := fun (_ : Data.Gaussian.Basic.Canonical) (_ : Fin 2) => Ball.point 0

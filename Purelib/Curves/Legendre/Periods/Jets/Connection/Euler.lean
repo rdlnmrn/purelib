@@ -1,5 +1,6 @@
 module
 
+import Purelib.Curves.Legendre.PicardFuchs.Clearance.Path
 public import Purelib.Curves.Legendre.Periods.Jets.Connection.Matrix
 public import Purelib.Calculus.Linear.Euler
 public import Purelib.Calculus.Jet.Quadratic.Basic

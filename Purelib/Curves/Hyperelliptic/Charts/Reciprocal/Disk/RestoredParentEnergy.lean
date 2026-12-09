@@ -305,6 +305,70 @@ theorem restored_first (branch : HyperellipticReciprocal.originOrder curve = 1)
 end EnergyData
 
 set_option genInjectivity false in
+/-- Cached restored energy blocks, initial endpoint values, and joined energy connection
+for a `RequestedEnergy`. -/
+structure RestoredConnection {edges : List Subdivision.ParameterEdge}
+    {bank : ParentBank.Bank regular data edges}
+    {owners : ParentOwners.Owners bank}
+    {requests : ParentChartRequests.ChartRequests target floor owners}
+    {plans : ParentChartRequests.ChartPlans capSample minimum requests}
+    {cells : ParentPaths.ComparedCells source capSample depth bank}
+    {evaluated : ParentChartRequests.ChartPlans.EvaluationData readingIndex plans cells}
+    {pairs : ParentEndpoints.EndpointRequests (tolerance / 4) pairFloor owners}
+    {allowance : Normalization.InverseRootPolynomial.Coordinate}
+    {energyFloor radialDepth : Nat}
+    (model_later : pairs.maximum ≤ index)
+    (reading_later : pairs.readingMaximum ≤ readingIndex)
+    (join_nonnegative : 0 ≤ tolerance / 4)
+    (energies : ParentEnergyRequests.EnergyData allowance energyFloor radialDepth plans cells evaluated) where
+  /-- The cached restored energy blocks. -/
+  blocks : List (RestoredEnergyBlocks.RestoredEnergyBlock capSample radialDepth target allowance (tolerance / 4))
+  /-- The blocks are exactly those restored from the original evaluated chart data. -/
+  blocks_eq : ∀ branch : HyperellipticReciprocal.originOrder curve = 1,
+    blocks = EnergyData.restoredBlocks branch join_nonnegative
+      plans cells evaluated energies pairs model_later reading_later
+  /-- The actual block count equals the original edge count. -/
+  count_eq : blocks.length = edges.length
+  /-- The retained first endpoint value. -/
+  firstValue : Normalization.InverseRootPolynomial.Gaussian
+  /-- The retained first endpoint potential. -/
+  firstPotential : Normalization.InverseRootPolynomial.Gaussian
+  /-- The retained initial pair is the first restored pair. -/
+  first_eq : (firstValue, firstPotential) = RestoredEnergyBlocks.RestoredEnergyBlock.initial blocks
+  /-- The first value is the original endpoint request's value. -/
+  first_value : firstValue = JoinedReadings.EndpointRequests.firstValue pairs cells
+    (plans.endpointReadings cells evaluated pairs model_later reading_later)
+  /-- The joined actual energy connection. -/
+  connection : RestoredEnergyBlocks.RestoredEnergyBlock.Connection blocks firstValue firstPotential
+  /-- The connection uses exactly the original joined-chart replacement paths. -/
+  paths_eq : RestoredEnergyBlocks.RestoredEnergyBlock.paths blocks firstValue =
+    JoinedCharts.replacementPaths plans cells evaluated pairs
+    (plans.endpointReadings cells evaluated pairs model_later reading_later) firstValue
+
+constructive_injectivity RestoredConnection
+
+set_option genInjectivity false in
+/-- Stage-readiness, joining-allowance nonnegativity and radial-depth bounds for `RequestedEnergy`. -/
+structure RequestedEnergyReady {edges : List Subdivision.ParameterEdge}
+    {bank : ParentBank.Bank regular data edges} {owners : ParentOwners.Owners bank}
+    {requests : ParentChartRequests.ChartRequests target floor owners}
+    {plans : ParentChartRequests.ChartPlans capSample minimum requests}
+    {cells : ParentPaths.ComparedCells source capSample depth bank}
+    {evaluated : ParentChartRequests.ChartPlans.EvaluationData readingIndex plans cells}
+    {energyTarget : Normalization.InverseRootPolynomial.Coordinate} {energyFloor : Nat}
+    (pairs : ParentEndpoints.EndpointRequests (tolerance / 4) pairFloor owners)
+    (prepared : ParentEnergy.EnergyPreparation plans cells evaluated energyTarget energyFloor)
+    (energyDepth : Nat) : Prop where
+  /-- The common model stage meets the original energy request. -/
+  model_later : pairs.maximum ≤ index
+  /-- The reading stage meets the original prepared bounds. -/
+  reading_later : pairs.readingMaximum ≤ readingIndex
+  /-- The retained joining allowance is nonnegative. -/
+  join_nonnegative : 0 ≤ tolerance / 4
+  /-- The depth meets every original radial request. -/
+  depth_ge : prepared.requests.maximum ≤ energyDepth
+
+set_option genInjectivity false in
 /-- The generated energy belongs to the literal existing restored path.
 Only its two shifted exterior endpoint potentials remain for gluing. -/
 structure RequestedEnergy {edges : List Subdivision.ParameterEdge} {bank :
@@ -318,37 +382,18 @@ structure RequestedEnergy {edges : List Subdivision.ParameterEdge} {bank :
       (energyTarget : Normalization.InverseRootPolynomial.Coordinate) (energyFloor : Nat)
     extends ParentEnergy.EnergyPreparation plans cells evaluated energyTarget
       energyFloor where
-  /-- The common model stage meets the original energy request. -/ model_later : pairs.maximum ≤ index
-  /-- The reading stage meets the original prepared bounds. -/ reading_later : pairs.readingMaximum ≤ readingIndex
-  /-- The retained joining allowance is nonnegative. -/ join_nonnegative : 0 ≤ tolerance / 4
-  /-- The shared radial subdivision depth. -/ depth : Nat
-  /-- The depth meets every original radial request. -/ depth_ge : requests.maximum ≤ depth
-  /-- The exact radial parameters at the retained depth. -/ parameters : Path.Dyadic.RadialTriangles.Parameters depth
-  /-- The actual energy data on those original parameters. -/ energies :
+  /-- The shared radial subdivision depth. -/
+  depth : Nat
+  /-- Stage-readiness, joining-allowance nonnegativity and radial-depth bounds. -/
+  ready : RequestedEnergyReady pairs toEnergyPreparation depth
+  /-- The exact radial parameters at the retained depth. -/
+  parameters : Path.Dyadic.RadialTriangles.Parameters depth
+  /-- The actual energy data on those original parameters. -/
+  energies :
     ParentEnergyRequests.EnergyData allowance energyFloor depth plans cells
     evaluated
-  /-- The cached restored energy blocks. -/ blocks : List
-    (RestoredEnergyBlocks.RestoredEnergyBlock capSample depth target allowance
-    (tolerance / 4))
-  /-- The blocks are exactly those restored from the original evaluated chart data. -/ blocks_eq : ∀ branch :
-    HyperellipticReciprocal.originOrder curve = 1,
-    blocks = EnergyData.restoredBlocks branch join_nonnegative
-      plans cells evaluated energies pairs model_later reading_later
-  /-- The actual block count equals the original edge count. -/ count_eq : blocks.length = edges.length
-  /-- The retained first endpoint value. -/ firstValue : Normalization.InverseRootPolynomial.Gaussian
-  /-- The retained first endpoint potential. -/ firstPotential : Normalization.InverseRootPolynomial.Gaussian
-  /-- The retained initial pair is the first restored pair. -/ first_eq : (firstValue, firstPotential) =
-    RestoredEnergyBlocks.RestoredEnergyBlock.initial blocks
-  /-- The first value is the original endpoint request's value. -/ first_value : firstValue =
-    JoinedReadings.EndpointRequests.firstValue pairs cells
-    (plans.endpointReadings cells evaluated pairs model_later reading_later)
-  /-- The joined actual energy connection. -/ connection :
-    RestoredEnergyBlocks.RestoredEnergyBlock.Connection blocks firstValue
-    firstPotential
-  /-- The connection uses exactly the original joined-chart replacement paths. -/ paths_eq :
-    RestoredEnergyBlocks.RestoredEnergyBlock.paths blocks firstValue =
-    JoinedCharts.replacementPaths plans cells evaluated pairs
-    (plans.endpointReadings cells evaluated pairs model_later reading_later) firstValue
+  /-- The cached restored blocks, initial endpoint values, and joined energy connection. -/
+  restored : RestoredConnection ready.model_later ready.reading_later ready.join_nonnegative energies
 
 constructive_injectivity RequestedEnergy
 
@@ -402,15 +447,15 @@ energy connection. -/
     first.2 firstBound
   let connection := RestoredEnergyBlocks.RestoredEnergyBlock.Connection.build
     targetNonnegative joinNonnegative joinSmall blocks first.1 first.2 joins
-  exact ⟨prepared, modelLater, readingLater, joinNonnegative, energyDepth, later, parameters, energies, blocks, fun _ =>
-    rfl,
-    EnergyData.restoredBlocks_length branch joinNonnegative
-      plans cells evaluated energies pairs modelLater readingLater,
-    first.1, first.2, Prod.eta first,
+  exact ⟨prepared, energyDepth, ⟨modelLater, readingLater, joinNonnegative, later⟩, parameters, energies,
+    ⟨blocks, fun _ => rfl,
+      EnergyData.restoredBlocks_length branch joinNonnegative
+        plans cells evaluated energies pairs modelLater readingLater,
+      first.1, first.2, Prod.eta first,
       EnergyData.restored_first branch joinNonnegative plans
-      cells evaluated energies pairs modelLater readingLater,
-    connection, EnergyData.restored_paths branch
-      joinNonnegative plans cells evaluated energies pairs modelLater readingLater first.1⟩
+        cells evaluated energies pairs modelLater readingLater,
+      connection, EnergyData.restored_paths branch
+        joinNonnegative plans cells evaluated energies pairs modelLater readingLater first.1⟩⟩
 
 end EnergyPreparation
 
@@ -424,6 +469,74 @@ variable {edges : List Subdivision.ParameterEdge} {bank :
   {cells : ParentPaths.ComparedCells source capSample depth bank} {evaluated :
     ParentChartRequests.ChartPlans.EvaluationData readingIndex plans cells}
   {pairs : ParentEndpoints.EndpointRequests (tolerance / 4) pairFloor owners}
+
+/-- The common model stage meets the original energy request. -/
+theorem model_later (energy : RequestedEnergy plans cells evaluated pairs energyTarget energyFloor) :
+    pairs.maximum ≤ index :=
+  energy.ready.model_later
+
+/-- The reading stage meets the original prepared bounds. -/
+theorem reading_later (energy : RequestedEnergy plans cells evaluated pairs energyTarget energyFloor) :
+    pairs.readingMaximum ≤ readingIndex :=
+  energy.ready.reading_later
+
+/-- The retained joining allowance is nonnegative. -/
+theorem join_nonnegative (energy : RequestedEnergy plans cells evaluated pairs energyTarget energyFloor) :
+    0 ≤ tolerance / 4 :=
+  energy.ready.join_nonnegative
+
+/-- The depth meets every original radial request. -/
+theorem depth_ge (energy : RequestedEnergy plans cells evaluated pairs energyTarget energyFloor) :
+    energy.requests.maximum ≤ energy.depth :=
+  energy.ready.depth_ge
+
+/-- The cached restored energy blocks. -/
+abbrev blocks (energy : RequestedEnergy plans cells evaluated pairs energyTarget energyFloor) :=
+  energy.restored.blocks
+
+/-- The blocks are exactly those restored from the original evaluated chart data. -/
+abbrev blocks_eq (energy : RequestedEnergy plans cells evaluated pairs energyTarget energyFloor) :
+    ∀ branch : HyperellipticReciprocal.originOrder curve = 1,
+      energy.blocks = EnergyData.restoredBlocks branch energy.join_nonnegative
+        plans cells evaluated energy.energies pairs energy.model_later energy.reading_later :=
+  energy.restored.blocks_eq
+
+/-- The actual block count equals the original edge count. -/
+abbrev count_eq (energy : RequestedEnergy plans cells evaluated pairs energyTarget energyFloor) :
+    energy.blocks.length = edges.length :=
+  energy.restored.count_eq
+
+/-- The retained first endpoint value. -/
+abbrev firstValue (energy : RequestedEnergy plans cells evaluated pairs energyTarget energyFloor) :=
+  energy.restored.firstValue
+
+/-- The retained first endpoint potential. -/
+abbrev firstPotential (energy : RequestedEnergy plans cells evaluated pairs energyTarget energyFloor) :=
+  energy.restored.firstPotential
+
+/-- The retained initial pair is the first restored pair. -/
+abbrev first_eq (energy : RequestedEnergy plans cells evaluated pairs energyTarget energyFloor) :
+    (energy.firstValue, energy.firstPotential) =
+      RestoredEnergyBlocks.RestoredEnergyBlock.initial energy.blocks :=
+  energy.restored.first_eq
+
+/-- The first value is the original endpoint request's value. -/
+abbrev first_value (energy : RequestedEnergy plans cells evaluated pairs energyTarget energyFloor) :
+    energy.firstValue = JoinedReadings.EndpointRequests.firstValue pairs cells
+      (plans.endpointReadings cells evaluated pairs energy.model_later energy.reading_later) :=
+  energy.restored.first_value
+
+/-- The joined actual energy connection. -/
+abbrev connection (energy : RequestedEnergy plans cells evaluated pairs energyTarget energyFloor) :=
+  energy.restored.connection
+
+/-- The connection uses exactly the original joined-chart replacement paths. -/
+abbrev paths_eq (energy : RequestedEnergy plans cells evaluated pairs energyTarget energyFloor) :
+    RestoredEnergyBlocks.RestoredEnergyBlock.paths energy.blocks energy.firstValue =
+      JoinedCharts.replacementPaths plans cells evaluated pairs
+      (plans.endpointReadings cells evaluated pairs energy.model_later energy.reading_later)
+      energy.firstValue :=
+  energy.restored.paths_eq
 
 /-- Prepare the original bounds and requests once, select their common depth and retain the evaluated energy connection.
 -/

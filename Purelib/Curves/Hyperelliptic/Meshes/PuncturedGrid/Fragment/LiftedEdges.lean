@@ -68,7 +68,6 @@ import Purelib.Riemann.Meshes.PuncturedFaceLookup
 import Purelib.Riemann.Normalization.ContinuedInverseRoot
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.RootIsolation.SquareRoot.Grid.EdgeCoherence
 

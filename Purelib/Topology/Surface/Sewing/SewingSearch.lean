@@ -1,7 +1,7 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
 
-public import Purelib.Data.List.Membership
+import Purelib.Data.List.Membership
 import Purelib.Topology.Polygon.Stokes
 public import Purelib.Topology.Surface.Sewing.PolygonSewing
 
@@ -105,3 +105,22 @@ namespace SeamSearch
 end SeamSearch
 
 end Purelib.Topology.Surface.Sewing.SewingSearch
+
+namespace Purelib.Topology.Surface.Sewing.PolygonSewing.PolygonStokes.BoundarySplit
+
+open Purelib.Topology.Polygon.Stokes
+open Purelib.Topology.Surface.Sewing
+
+/-- Select the original first occurrence of an edge known to belong to the supplied boundary.
+
+The original reverse-edge search retains the exact prefix, selected edge
+and suffix. Its absence certificate contradicts the supplied membership;
+no new boundary scan or replacement occurrence is introduced.
+-/
+def of_mem {count : Nat} (edge : OrientedEdge count) (boundary : List (OrientedEdge count))
+    (member : edge ∈ boundary) : {split : BoundarySplit boundary // split.edge = edge} := by
+  cases SewingSearch.reverseSplit edge.reverse boundary with
+  | absent missing => exact (missing ((OrientedEdge.reverse_reverse edge).symm ▸ member)).elim
+  | found split equal => exact ⟨split, equal.trans (OrientedEdge.reverse_reverse edge)⟩
+
+end Purelib.Topology.Surface.Sewing.PolygonSewing.PolygonStokes.BoundarySplit

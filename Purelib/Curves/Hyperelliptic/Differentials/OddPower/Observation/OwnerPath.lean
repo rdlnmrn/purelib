@@ -1,5 +1,6 @@
 module
 
+import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
 public import Purelib.Riemann.Paths.OwnerTracePath.Primitive.Payment
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic
 import Purelib.Riemann.Paths.OwnerTracePath

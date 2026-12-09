@@ -1,13 +1,15 @@
 module
 
 public import Purelib.LinearAlgebra.Matrix.Blocks
-public import Purelib.LinearAlgebra.Matrix.Determinant.Block
-public import Purelib.LinearAlgebra.Matrix.Determinant.Gaussian
-public import Purelib.LinearAlgebra.Matrix.Determinant.Inverse
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Coercivity.Determinant
+public import Purelib.LinearAlgebra.Matrix.Determinant.Laplace
+import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Norm
+import Purelib.LinearAlgebra.Matrix.Determinant.Gaussian
+import Purelib.LinearAlgebra.Matrix.Determinant.Inverse
+import Purelib.LinearAlgebra.Matrix.Hermitian.Coercivity.Determinant
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Gram
 public import Purelib.LinearAlgebra.Matrix.Inverse.ExactPivotInverse
-public import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Normalize
+import Purelib.LinearAlgebra.Matrix.Inverse.Scaled.Normalize
+public import Purelib.LinearAlgebra.PolynomialMatrix.Congruence
 public import Purelib.LinearAlgebra.PolynomialMatrix.Basic
 public import Purelib.LinearAlgebra.PolynomialMatrix.Evaluation
 import Purelib.Algebra.FiniteSum.Gaussian
@@ -79,13 +81,39 @@ private theorem fin_add_cases {m n : Nat} {P : Fin (m + n) → Prop}
     exact hR ⟨idx.val - m, hLt⟩
 
 /-- `scaleIdentity 1` equals `identity`. -/
-private theorem scaleIdentity_one_eq_identity {n : Nat} :
+theorem scaleIdentity_one_eq_identity {n : Nat} :
     (scaleIdentity (1 : Canonical) : SquareMatrix Canonical n) = identity := by
   apply SquareMatrix.matrix_ext
   intro r c
   rw [scaleIdentity_apply]
   unfold identity
   rw [matrixOfFn_apply]
+
+private theorem zero_matrix_mul {n : Nat} (M : SquareMatrix Canonical n) :
+    mul (matrixOfFn fun _ _ => 0) M = matrixOfFn (fun _ _ => 0) := by
+  apply SquareMatrix.matrix_ext
+  intro i j
+  rw [SquareMatrix.Multiplication.mul_apply, matrixOfFn_apply]
+  exact (sumFin_congr (fun k => by rw [matrixOfFn_apply, zero_mul])).trans sumFin_zero
+
+private theorem matrix_mul_zero {n : Nat} (M : SquareMatrix Canonical n) :
+    mul M (matrixOfFn fun _ _ => 0) = matrixOfFn (fun _ _ => 0) := by
+  apply SquareMatrix.matrix_ext
+  intro i j
+  rw [SquareMatrix.Multiplication.mul_apply, matrixOfFn_apply]
+  exact (sumFin_congr (fun k => by rw [matrixOfFn_apply, mul_zero])).trans sumFin_zero
+
+private theorem zero_matrix_add {n : Nat} (M : SquareMatrix Canonical n) :
+    SquareMatrix.add (matrixOfFn fun _ _ => 0) M = M := by
+  apply SquareMatrix.matrix_ext
+  intro i j
+  rw [SquareMatrix.add_apply, matrixOfFn_apply, zero_add]
+
+private theorem matrix_add_zero {n : Nat} (M : SquareMatrix Canonical n) :
+    SquareMatrix.add M (matrixOfFn fun _ _ => 0) = M := by
+  apply SquareMatrix.matrix_ext
+  intro i j
+  rw [SquareMatrix.add_apply, matrixOfFn_apply, add_zero]
 
 /-- Right multiplication by `identity` is the identity map. -/
 theorem mul_identity {n : Nat} (M : SquareMatrix Canonical n) : mul M identity = M := by
@@ -98,7 +126,7 @@ theorem identity_mul {n : Nat} (M : SquareMatrix Canonical n) : mul identity M =
   exact unit_mul M
 
 /-- `SquareMatrix.add` agrees entrywise with `SquareMatrix.Arithmetic.add`. -/
-private theorem add_eq_arithAdd {n : Nat} (A B : SquareMatrix Canonical n) :
+theorem add_eq_arithAdd {n : Nat} (A B : SquareMatrix Canonical n) :
     SquareMatrix.add A B = SquareMatrix.Arithmetic.add A B := by
   apply SquareMatrix.matrix_ext
   intro r c
@@ -468,6 +496,82 @@ namespace SymplecticBlock
       rw [eq1, sumFin_zero]
     rw [hZ, mul_zero, add_zero]
 
+/-- Upper-triangular symplectic shear sending (x,y) to (x + Cy,y) for a Hermitian C. -/
+@[expose] def upperShear {n : Nat} (C : SquareMatrix Canonical n) (hC : IsHermitian C) : SymplecticBlock n where
+  a := identity
+  b := C
+  c := matrixOfFn fun _ _ => 0
+  d := identity
+  ac_iso := (id n).ac_iso
+  bd_iso := (lowerShear C hC).ac_iso.symm
+  ad_sub_cb := by
+    let Z : SquareMatrix Canonical n := matrixOfFn fun _ _ => 0
+    have zeroAdj : adjoint Z = Z := by
+      apply SquareMatrix.matrix_ext
+      intro i j
+      rw [adjoint_apply, show Z j i = 0 from matrixOfFn_apply _ _ _, Gaussian.Basic.conj_zero]
+      exact (show Z i j = 0 from matrixOfFn_apply _ _ _).symm
+    change SquareMatrix.add (mul (adjoint identity) identity) (SquareMatrix.Arithmetic.scale (-1) (mul (adjoint Z) C)) =
+      identity
+    rw [zeroAdj, zero_matrix_mul, adjoint_identity, identity_mul]
+    apply SquareMatrix.matrix_ext
+    intro i j
+    rw [SquareMatrix.add_apply, SquareMatrix.Arithmetic.scale_apply, matrixOfFn_apply, mul_zero, add_zero]
+
+/-- Apply the four blocks to the horizontal and vertical coordinates of a frame. -/
+@[expose] def act {n : Nat} (S : SymplecticBlock n)
+    (v : SquareMatrix Canonical n × SquareMatrix Canonical n) : SquareMatrix Canonical n × SquareMatrix Canonical n :=
+  (SquareMatrix.add (mul S.a v.1) (mul S.b v.2), SquareMatrix.add (mul S.c v.1) (mul S.d v.2))
+
+/-- A lower shear adds the horizontal contribution to the vertical block. -/
+theorem lowerShear_act {n : Nat} (C : SquareMatrix Canonical n) (hC : IsHermitian C)
+    (v : SquareMatrix Canonical n × SquareMatrix Canonical n) :
+    (lowerShear C hC).act v = (v.1, SquareMatrix.add (mul C v.1) v.2) := by
+  unfold act lowerShear
+  rw [identity_mul, identity_mul, zero_matrix_mul, matrix_add_zero]
+
+/-- An upper shear adds the vertical contribution to the horizontal block. -/
+theorem upperShear_act {n : Nat} (C : SquareMatrix Canonical n) (hC : IsHermitian C)
+    (v : SquareMatrix Canonical n × SquareMatrix Canonical n) :
+    (upperShear C hC).act v = (SquareMatrix.add v.1 (mul C v.2), v.2) := by
+  unfold act upperShear
+  rw [identity_mul, identity_mul, zero_matrix_mul, zero_matrix_add]
+
+/-- The standard quarter-turn sends the coordinate pair to `(-Y, X)`. -/
+theorem jMatrix_act {n : Nat} (v : SquareMatrix Canonical n × SquareMatrix Canonical n) :
+    (jMatrix n).act v = (SquareMatrix.Arithmetic.scale (-1) v.2, v.1) := by
+  unfold act jMatrix
+  rw [identity_mul, zero_matrix_mul, zero_matrix_mul, zero_matrix_add, matrix_add_zero, scale_eq_mul_scaleIdentity]
+
+private theorem adjoint_zeroMatrix {n : Nat} :
+    adjoint (matrixOfFn fun _ _ : Fin n => (0 : Canonical)) = matrixOfFn (fun _ _ => 0) := by
+  apply SquareMatrix.matrix_ext
+  intro i j
+  rw [adjoint_apply, matrixOfFn_apply, matrixOfFn_apply, Gaussian.Basic.conj_zero]
+
+/-- The cotangent lift of an invertible horizontal change of basis. Its vertical block
+is the adjoint of the displayed inverse. -/
+@[expose] def diagonalChange {n : Nat} (A B : SquareMatrix Canonical n) (right : mul B A = identity) :
+    SymplecticBlock n where
+  a := A
+  b := matrixOfFn fun _ _ => 0
+  c := matrixOfFn fun _ _ => 0
+  d := adjoint B
+  ac_iso := by rw [matrix_mul_zero, adjoint_zeroMatrix, zero_matrix_mul]
+  bd_iso := by rw [adjoint_zeroMatrix, zero_matrix_mul, matrix_mul_zero]
+  ad_sub_cb := by
+    rw [← adjoint_mul, right, adjoint_identity, matrix_mul_zero]
+    apply SquareMatrix.matrix_ext
+    intro i j
+    rw [SquareMatrix.add_apply, SquareMatrix.Arithmetic.scale_apply, matrixOfFn_apply, mul_zero, add_zero]
+
+/-- Read the two coordinate blocks of a diagonal symplectic change of basis. -/
+theorem diagonalChange_act {n : Nat} (A B : SquareMatrix Canonical n) (h : mul B A = identity)
+    (v : SquareMatrix Canonical n × SquareMatrix Canonical n) :
+    (diagonalChange A B h).act v = (mul A v.1, mul (adjoint B) v.2) := by
+  unfold act diagonalChange
+  rw [zero_matrix_mul, zero_matrix_mul, matrix_add_zero, zero_matrix_add]
+
 /-- Every `SymplecticBlock n` satisfies `S^* J_n S = J_n`. -/
 theorem isSymplectic {n : Nat} (S : SymplecticBlock n) : IsSymplectic S.toMatrix := by
   have hJ : symplecticForm n = block2 (matrixOfFn fun _ _ => 0) (scaleIdentity (-1))
@@ -628,6 +732,95 @@ theorem mul_sympInvMatrix {n : Nat} (S : SymplecticBlock n) :
 
 end SymplecticBlock
 
+/-- The inverse symplectic transformation with blocks `D*`, `−B*`, `−C*`, `A*`. -/
+def SymplecticBlock.inverse {n : Nat} (S : SymplecticBlock n) : SymplecticBlock n :=
+  have hRight : mul S.toMatrix S.sympInvMatrix = identity := S.mul_sympInvMatrix
+  { a := adjoint S.d
+    b := SquareMatrix.Arithmetic.scale (-1 : Canonical) (adjoint S.b)
+    c := SquareMatrix.Arithmetic.scale (-1 : Canonical) (adjoint S.c)
+    d := adjoint S.a
+    ac_iso := by
+      have hConjNeg1 : conj (-1 : Canonical) = -1 := by decide +kernel
+      rw [adjoint_adjoint, adjoint_scale, adjoint_adjoint, hConjNeg1, mul_scale_right, mul_scale_left]
+      congr 1
+      apply SquareMatrix.matrix_ext; intro r c
+      have hEntry := congrArg (fun M : SquareMatrix Canonical (n + n) => M (Fin.natAdd n r) (Fin.castAdd n c)) hRight
+      unfold SymplecticBlock.toMatrix SymplecticBlock.sympInvMatrix at hEntry
+      rw [mul_block2, block2, block_rl, Rectangular.ofFn_apply, SquareMatrix.add_apply,
+        mul_scale_right, SquareMatrix.Arithmetic.scale_apply] at hEntry
+      unfold identity at hEntry
+      rw [matrixOfFn_apply, ite_eq_right (fun eq => by
+        have hVal := congrArg Fin.val eq
+        dsimp only [Fin.val_castAdd, Fin.val_natAdd] at hVal
+        exact Nat.not_lt.mpr (Nat.le_add_right n r.val) (hVal.symm ▸ c.isLt))] at hEntry
+      have hZero : mul S.c (adjoint S.d) r c + (-1 : Canonical) * mul S.d (adjoint S.c) r c = 0 := hEntry
+      calc
+        mul S.d (adjoint S.c) r c = mul S.c (adjoint S.d) r c -
+            (mul S.c (adjoint S.d) r c + (-1 : Canonical) * mul S.d (adjoint S.c) r c) := by ring1
+        _ = mul S.c (adjoint S.d) r c - 0 := by rw [hZero]
+        _ = mul S.c (adjoint S.d) r c := by ring1
+    bd_iso := by
+      have hConjNeg1 : conj (-1 : Canonical) = -1 := by decide +kernel
+      rw [adjoint_scale, adjoint_adjoint, adjoint_adjoint, hConjNeg1, mul_scale_left, mul_scale_right]
+      congr 1
+      apply SquareMatrix.matrix_ext; intro r c
+      have hEntry := congrArg (fun M : SquareMatrix Canonical (n + n) => M (Fin.castAdd n r) (Fin.natAdd n c)) hRight
+      unfold SymplecticBlock.toMatrix SymplecticBlock.sympInvMatrix at hEntry
+      rw [mul_block2, block2, block_lr, Rectangular.ofFn_apply, SquareMatrix.add_apply,
+        mul_scale_right, SquareMatrix.Arithmetic.scale_apply] at hEntry
+      unfold identity at hEntry
+      rw [matrixOfFn_apply, ite_eq_right (fun eq => by
+        have hVal := congrArg Fin.val eq
+        dsimp only [Fin.val_castAdd, Fin.val_natAdd] at hVal
+        exact Nat.not_lt.mpr (Nat.le_add_right n c.val) (hVal ▸ r.isLt))] at hEntry
+      have hZero : (-1 : Canonical) * mul S.a (adjoint S.b) r c + mul S.b (adjoint S.a) r c = 0 := hEntry
+      calc
+        mul S.b (adjoint S.a) r c = mul S.a (adjoint S.b) r c +
+            ((-1 : Canonical) * mul S.a (adjoint S.b) r c + mul S.b (adjoint S.a) r c) := by ring1
+        _ = mul S.a (adjoint S.b) r c + 0 := by rw [hZero]
+        _ = mul S.a (adjoint S.b) r c := add_zero _
+    ad_sub_cb := by
+      have hConjNeg1 : conj (-1 : Canonical) = -1 := by decide +kernel
+      rw [adjoint_adjoint, adjoint_scale, adjoint_adjoint, hConjNeg1, mul_scale_left, mul_scale_right]
+      apply SquareMatrix.matrix_ext; intro r c
+      have hEntry := congrArg (fun M : SquareMatrix Canonical (n + n) => M (Fin.natAdd n r) (Fin.natAdd n c)) hRight
+      unfold SymplecticBlock.toMatrix SymplecticBlock.sympInvMatrix at hEntry
+      rw [mul_block2, block2, block_rr, SquareMatrix.add_apply, mul_scale_right,
+        SquareMatrix.Arithmetic.scale_apply] at hEntry
+      have hIdEq : (identity : SquareMatrix Canonical (n + n)) (Fin.natAdd n r) (Fin.natAdd n c) =
+          (identity : SquareMatrix Canonical n) r c := by
+        unfold identity; rw [matrixOfFn_apply, matrixOfFn_apply]
+        by_cases h : r = c
+        · subst h; rw [ite_eq_left rfl, ite_eq_left rfl]
+        · rw [ite_eq_right (fun eq => h (Fin.ext (Nat.add_left_cancel (congrArg Fin.val eq)))), ite_eq_right h]
+      rw [hIdEq] at hEntry
+      rw [SquareMatrix.add_apply, SquareMatrix.Arithmetic.scale_apply, SquareMatrix.Arithmetic.scale_apply,
+        SquareMatrix.Arithmetic.scale_apply]
+      calc
+        mul S.d (adjoint S.a) r c +
+            (-1 : Canonical) * ((-1 : Canonical) * ((-1 : Canonical) * mul S.c (adjoint S.b) r c)) =
+            (-1 : Canonical) * mul S.c (adjoint S.b) r c + mul S.d (adjoint S.a) r c := by ring1
+        _ = identity r c := hEntry }
+
+/-- The assembled inverse acts by the usual symplectic inverse matrix. -/
+theorem SymplecticBlock.inverse_toMatrix {n : Nat} (S : SymplecticBlock n) :
+    S.inverse.toMatrix = S.sympInvMatrix := (rfl)
+
+/-- The horizontal block row of a symplectic transformation is isotropic for the dual form. -/
+theorem SymplecticBlock.row_isotropic {n : Nat} (S : SymplecticBlock n) :
+    mul S.b (adjoint S.a) = mul S.a (adjoint S.b) := by
+  have pair := S.inverse.bd_iso
+  change mul (adjoint (SquareMatrix.Arithmetic.scale (-1 : Canonical) (adjoint S.b))) (adjoint S.a) =
+    mul (adjoint (adjoint S.a)) (SquareMatrix.Arithmetic.scale (-1 : Canonical) (adjoint S.b)) at pair
+  rw [adjoint_scale, adjoint_adjoint, adjoint_adjoint, mul_scale_left, mul_scale_right] at pair
+  apply SquareMatrix.matrix_ext
+  intro i j
+  have h := congrArg (fun M : SquareMatrix Canonical n => M i j) pair
+  rw [SquareMatrix.Arithmetic.scale_apply, SquareMatrix.Arithmetic.scale_apply] at h
+  change (-1 : Canonical) * _ = (-1 : Canonical) * _ at h
+  have cancel (z : Canonical) : -((-1 : Canonical) * z) = z := by ring1
+  exact (cancel _).symm.trans ((congrArg Neg.neg h).trans (cancel _))
+
 /-! ## Isotropic frames, Gram identities, and action-gap invertibility -/
 
 /-- Isotropy of a frame `(X, Y)`: `X^* Y = Y^* X` (Hermitian-symplectic vanishing of `ω`). -/
@@ -773,15 +966,6 @@ theorem gram_minusImag_eq_sum {n : Nat} {X Y : SquareMatrix Canonical n} (iso : 
         1 * mul (adjoint Y) Y r c := by
           rw [show (⟨0, -1⟩ : Canonical) + ⟨0, 1⟩ = 0 by decide +kernel, hIProd]
     _ = mul (adjoint X) X r c + mul (adjoint Y) Y r c := by ring1
-
-/-- Exact quadratic-form additivity `quadraticForm (A + B) v = quadraticForm A v + quadraticForm B v`. -/
-private theorem quadraticForm_add_mat {n : Nat} (A B : SquareMatrix Canonical n)
-    (v : Data.Vector Canonical n) :
-    quadraticForm (SquareMatrix.add A B) v = quadraticForm A v + quadraticForm B v := by
-  unfold quadraticForm Vector.Dot.dot
-  rw [← sumFin_add]
-  apply sumFin_congr; intro k
-  rw [matrixVector_add, mul_add]
 
 /-- Vector Pythagorean norm identity `‖(X + i Y) v‖² = ‖X v‖² + ‖Y v‖²` for any isotropic `(X, Y)`. -/
 theorem norm_plusImag_eq_sum {n : Nat} {X Y : SquareMatrix Canonical n} (iso : IsIsotropic X Y)
@@ -1275,74 +1459,7 @@ def referenceCompletion {n : Nat} (F : LagrangianFrame n) : SymplecticBlock n :=
 
 /-- Exact symplectic matrix `S₀⁻¹` sending any reference Lagrangian `Λ₀ = (X₀, Y₀)` to `Λ_vert = (0, I_n)`. -/
 def referenceToVertical {n : Nat} (F : LagrangianFrame n) : SymplecticBlock n :=
-  let S := F.referenceCompletion
-  have hRight : mul S.toMatrix S.sympInvMatrix = identity := S.mul_sympInvMatrix
-  { a := adjoint S.d
-    b := SquareMatrix.Arithmetic.scale (-1 : Canonical) (adjoint S.b)
-    c := SquareMatrix.Arithmetic.scale (-1 : Canonical) (adjoint S.c)
-    d := adjoint S.a
-    ac_iso := by
-      have hConjNeg1 : conj (-1 : Canonical) = -1 := by decide +kernel
-      rw [adjoint_adjoint, adjoint_scale, adjoint_adjoint, hConjNeg1, mul_scale_right, mul_scale_left]
-      congr 1
-      apply SquareMatrix.matrix_ext; intro r c
-      have hEntry := congrArg (fun M : SquareMatrix Canonical (n + n) => M (Fin.natAdd n r) (Fin.castAdd n c)) hRight
-      unfold SymplecticBlock.toMatrix SymplecticBlock.sympInvMatrix at hEntry
-      rw [mul_block2, block2, block_rl, Rectangular.ofFn_apply, SquareMatrix.add_apply,
-        mul_scale_right, SquareMatrix.Arithmetic.scale_apply] at hEntry
-      unfold identity at hEntry
-      rw [matrixOfFn_apply, ite_eq_right (fun eq => by
-        have hVal := congrArg Fin.val eq
-        dsimp only [Fin.val_castAdd, Fin.val_natAdd] at hVal
-        exact Nat.not_lt.mpr (Nat.le_add_right n r.val) (hVal.symm ▸ c.isLt))] at hEntry
-      have hZero : mul S.c (adjoint S.d) r c + (-1 : Canonical) * mul S.d (adjoint S.c) r c = 0 := hEntry
-      calc
-        mul S.d (adjoint S.c) r c = mul S.c (adjoint S.d) r c -
-            (mul S.c (adjoint S.d) r c + (-1 : Canonical) * mul S.d (adjoint S.c) r c) := by ring1
-        _ = mul S.c (adjoint S.d) r c - 0 := by rw [hZero]
-        _ = mul S.c (adjoint S.d) r c := by ring1
-    bd_iso := by
-      have hConjNeg1 : conj (-1 : Canonical) = -1 := by decide +kernel
-      rw [adjoint_scale, adjoint_adjoint, adjoint_adjoint, hConjNeg1, mul_scale_left, mul_scale_right]
-      congr 1
-      apply SquareMatrix.matrix_ext; intro r c
-      have hEntry := congrArg (fun M : SquareMatrix Canonical (n + n) => M (Fin.castAdd n r) (Fin.natAdd n c)) hRight
-      unfold SymplecticBlock.toMatrix SymplecticBlock.sympInvMatrix at hEntry
-      rw [mul_block2, block2, block_lr, Rectangular.ofFn_apply, SquareMatrix.add_apply,
-        mul_scale_right, SquareMatrix.Arithmetic.scale_apply] at hEntry
-      unfold identity at hEntry
-      rw [matrixOfFn_apply, ite_eq_right (fun eq => by
-        have hVal := congrArg Fin.val eq
-        dsimp only [Fin.val_castAdd, Fin.val_natAdd] at hVal
-        exact Nat.not_lt.mpr (Nat.le_add_right n c.val) (hVal ▸ r.isLt))] at hEntry
-      have hZero : (-1 : Canonical) * mul S.a (adjoint S.b) r c + mul S.b (adjoint S.a) r c = 0 := hEntry
-      calc
-        mul S.b (adjoint S.a) r c = mul S.a (adjoint S.b) r c +
-            ((-1 : Canonical) * mul S.a (adjoint S.b) r c + mul S.b (adjoint S.a) r c) := by ring1
-        _ = mul S.a (adjoint S.b) r c + 0 := by rw [hZero]
-        _ = mul S.a (adjoint S.b) r c := add_zero _
-    ad_sub_cb := by
-      have hConjNeg1 : conj (-1 : Canonical) = -1 := by decide +kernel
-      rw [adjoint_adjoint, adjoint_scale, adjoint_adjoint, hConjNeg1, mul_scale_left, mul_scale_right]
-      apply SquareMatrix.matrix_ext; intro r c
-      have hEntry := congrArg (fun M : SquareMatrix Canonical (n + n) => M (Fin.natAdd n r) (Fin.natAdd n c)) hRight
-      unfold SymplecticBlock.toMatrix SymplecticBlock.sympInvMatrix at hEntry
-      rw [mul_block2, block2, block_rr, SquareMatrix.add_apply, mul_scale_right,
-        SquareMatrix.Arithmetic.scale_apply] at hEntry
-      have hIdEq : (identity : SquareMatrix Canonical (n + n)) (Fin.natAdd n r) (Fin.natAdd n c) =
-          (identity : SquareMatrix Canonical n) r c := by
-        unfold identity; rw [matrixOfFn_apply, matrixOfFn_apply]
-        by_cases h : r = c
-        · subst h; rw [ite_eq_left rfl, ite_eq_left rfl]
-        · rw [ite_eq_right (fun eq => h (Fin.ext (Nat.add_left_cancel (congrArg Fin.val eq)))), ite_eq_right h]
-      rw [hIdEq] at hEntry
-      rw [SquareMatrix.add_apply, SquareMatrix.Arithmetic.scale_apply, SquareMatrix.Arithmetic.scale_apply,
-        SquareMatrix.Arithmetic.scale_apply]
-      calc
-        mul S.d (adjoint S.a) r c +
-            (-1 : Canonical) * ((-1 : Canonical) * ((-1 : Canonical) * mul S.c (adjoint S.b) r c)) =
-            (-1 : Canonical) * mul S.c (adjoint S.b) r c + mul S.d (adjoint S.a) r c := by ring1
-        _ = identity r c := hEntry }
+  F.referenceCompletion.inverse
 
 /-- `referenceToVertical F` maps the frame `(F.x, F.y)` identically to `(0, I_n)`. -/
 theorem referenceToVertical_maps_to_vertical {n : Nat} (F : LagrangianFrame n) :
@@ -1375,6 +1492,43 @@ theorem referenceToVertical_maps_to_vertical {n : Nat} (F : LagrangianFrame n) :
       · rw [ite_eq_right (fun eq => h (Fin.ext (Nat.add_left_cancel (congrArg Fin.val eq)))), ite_eq_right h]
     rw [hIdEq] at hEntry
     exact hEntry
+
+/-- The completion used for the standard vertical reference induces the identity change of coordinates. -/
+theorem referenceToVertical_vertical (n : Nat) : (vertical n).referenceToVertical = SymplecticBlock.id n := by
+  let S := (vertical n).referenceToVertical
+  let Z : SquareMatrix Canonical n := matrixOfFn fun _ _ => 0
+  have a : S.a = identity := adjoint_identity
+  have scaleZero (k : Canonical) : SquareMatrix.Arithmetic.scale k Z = Z := by
+    apply SquareMatrix.matrix_ext
+    intro i j
+    rw [SquareMatrix.Arithmetic.scale_apply]
+    dsimp only [Z]
+    rw [matrixOfFn_apply, mul_zero]
+  have adjZero : adjoint Z = Z := by
+    apply SquareMatrix.matrix_ext
+    intro i j
+    dsimp only [Z]
+    rw [adjoint_apply, matrixOfFn_apply, matrixOfFn_apply, Gaussian.Basic.conj_zero]
+  have c : S.c = Z := by
+    dsimp only [S, referenceToVertical, SymplecticBlock.inverse, referenceCompletion, vertical, ofActionGap]
+    rw [zero_matrix_mul]
+    change SquareMatrix.Arithmetic.scale _ (adjoint (SquareMatrix.Arithmetic.scale _ Z)) = Z
+    rw [scaleZero, adjZero, scaleZero]
+  have mapped := (vertical n).referenceToVertical_maps_to_vertical
+  change SquareMatrix.add (mul S.a Z) (mul S.b identity) = Z ∧
+    SquareMatrix.add (mul S.c Z) (mul S.d identity) = identity at mapped
+  dsimp only [Z] at mapped
+  rw [matrix_mul_zero, matrix_mul_zero, mul_identity, mul_identity, zero_matrix_add, zero_matrix_add] at mapped
+  have same {P Q : SymplecticBlock n} (a : P.a = Q.a) (b : P.b = Q.b) (c : P.c = Q.c) (d : P.d = Q.d) :
+      P = Q := by
+    cases P
+    cases Q
+    cases a
+    cases b
+    cases c
+    cases d
+    rfl
+  exact same a mapped.1 c mapped.2
 
 end LagrangianFrame
 
@@ -1436,14 +1590,11 @@ theorem eval_directSumPolyMatrix {m n : Nat} (A : PolyMatrix m) (B : PolyMatrix 
 
 /-- Constant polynomial matrix lifting a scalar `SquareMatrix Canonical n`. -/
 @[expose] def constPolyMatrix {n : Nat} (M : SquareMatrix Canonical n) : PolyMatrix n :=
-  matrixOfFn fun r c => DensePolynomial.constant (M r c)
+  PolynomialMatrix.constant M
 
 /-- Evaluating `constPolyMatrix M` at any `z` recovers `M`. -/
 theorem eval_constPolyMatrix {n : Nat} (M : SquareMatrix Canonical n) (z : Canonical) :
-    Evaluation.evalMatrix z (constPolyMatrix M) = M := by
-  apply SquareMatrix.matrix_ext; intro r c
-  unfold constPolyMatrix
-  rw [Evaluation.evalMatrix_apply, matrixOfFn_apply, DensePolynomial.eval_constant]
+    Evaluation.evalMatrix z (constPolyMatrix M) = M := PolynomialMatrix.eval_constant M z
 
 /-- Structural sum of a `Fin k`-indexed family of dense Gaussian polynomials. -/
 @[expose] def polySumFin : {k : Nat} → (Fin k → DensePolynomial Canonical) → DensePolynomial Canonical
@@ -1526,6 +1677,10 @@ namespace LagrangianPiece
 def frameAt {n : Nat} (p : LagrangianPiece n) (t : Rational) (ht : p.start ≤ t ∧ t ≤ p.stop) :
     LagrangianFrame n :=
   LagrangianFrame.ofActionGap (p.evalX t) (p.evalY t) (p.isotropic t) p.gap_pos (p.gap_lower t ht)
+
+/-- Evaluating the certified frame reads the two original polynomial blocks at the same parameter. -/
+theorem frameAt_blocks {n : Nat} (p : LagrangianPiece n) (t : Rational) (inside : p.start ≤ t ∧ t ≤ p.stop) :
+    (p.frameAt t inside).x = p.evalX t ∧ (p.frameAt t inside).y = p.evalY t := ⟨rfl, rfl⟩
 
 /-- Direct sum `p1 ⊕ p2` of two same-domain Lagrangian pieces. -/
 @[expose] def directSum {m n : Nat} (p1 : LagrangianPiece m) (p2 : LagrangianPiece n)
@@ -1793,6 +1948,107 @@ theorem sympInvScale_pos {n : Nat} (S : SymplecticBlock n) : 0 < sympInvScale S 
   rw [zero_add] at h
   exact (by decide : (0 : Rational) < 1).trans_le h
 
+/-- A symplectic change of coordinates divides a combined frame gap by the inverse norm bound. -/
+private theorem transformGap {n : Nat} (S : SymplecticBlock n) (X Y : SquareMatrix Canonical n)
+    {g : Rational} (gap : ∀ v : Data.Vector Canonical n, g * Norm.vector v ≤
+      Norm.vector (matrixVector X v) + Norm.vector (matrixVector Y v)) (v : Data.Vector Canonical n) :
+    g / sympInvScale S * Norm.vector v ≤
+      Norm.vector (matrixVector (SquareMatrix.add (mul S.a X) (mul S.b Y)) v) +
+        Norm.vector (matrixVector (SquareMatrix.add (mul S.c X) (mul S.d Y)) v) := by
+  let frobInv : Rational :=
+    sumFin fun r : Fin (n + n) => sumFin fun c : Fin (n + n) => normSq (S.sympInvMatrix r c)
+  let denom : Rational := sympInvScale S
+  have hDenomPos : 0 < denom := sympInvScale_pos S
+  let u : Data.Vector Canonical (n + n) :=
+    Data.Vector.Basic.vectorOfFn fun idx =>
+      Data.Fin.addCases (fun i => matrixVector X v i) (fun j => matrixVector Y v j) idx
+  let w : Data.Vector Canonical (n + n) := matrixVector S.toMatrix u
+  have hWParts : Norm.vector w =
+      Norm.vector (matrixVector (SquareMatrix.add (mul S.a X) (mul S.b Y)) v) +
+        Norm.vector (matrixVector (SquareMatrix.add (mul S.c X) (mul S.d Y)) v) := by
+    unfold Norm.vector
+    rw [sumFin_split]
+    congr 1
+    · apply sumFin_congr; intro i; congr 1
+      dsimp only [w]; rw [matrixVector_apply, sumFin_split, matrixVector_add,
+        matrixVector_mul, matrixVector_mul, matrixVector_apply, matrixVector_apply]
+      congr 1
+      · apply sumFin_congr; intro k
+        unfold SymplecticBlock.toMatrix block2; rw [block_ll]
+        dsimp only [u]; rw [Data.Vector.Basic.vectorOfFn_apply, Data.Fin.addCases_left]
+      · apply sumFin_congr; intro k
+        unfold SymplecticBlock.toMatrix block2; rw [block_lr, Rectangular.ofFn_apply]
+        dsimp only [u]; rw [Data.Vector.Basic.vectorOfFn_apply, Data.Fin.addCases_right]
+    · apply sumFin_congr; intro j; congr 1
+      dsimp only [w]; rw [matrixVector_apply, sumFin_split, matrixVector_add,
+        matrixVector_mul, matrixVector_mul, matrixVector_apply, matrixVector_apply]
+      congr 1
+      · apply sumFin_congr; intro k
+        unfold SymplecticBlock.toMatrix block2; rw [block_rl, Rectangular.ofFn_apply]
+        dsimp only [u]; rw [Data.Vector.Basic.vectorOfFn_apply, Data.Fin.addCases_left]
+      · apply sumFin_congr; intro k
+        unfold SymplecticBlock.toMatrix block2; rw [block_rr]
+        dsimp only [u]; rw [Data.Vector.Basic.vectorOfFn_apply, Data.Fin.addCases_right]
+  have hUNorm : Norm.vector u =
+      Norm.vector (matrixVector X v) + Norm.vector (matrixVector Y v) := by
+    unfold Norm.vector; rw [sumFin_split]
+    congr 1
+    · apply sumFin_congr; intro i; dsimp only [u]
+      rw [Data.Vector.Basic.vectorOfFn_apply, Data.Fin.addCases_left]
+    · apply sumFin_congr; intro j; dsimp only [u]
+      rw [Data.Vector.Basic.vectorOfFn_apply, Data.Fin.addCases_right]
+  have hRecover : matrixVector S.sympInvMatrix w = u := by
+    dsimp only [w]
+    rw [← matrixVector_mul, S.sympInvMatrix_mul, matrixVector_identity]
+  have hULe : Norm.vector u ≤ denom * Norm.vector w := by
+    rw [← hRecover]
+    have hRowBound (r : Fin (n + n)) :
+        normSq (matrixVector S.sympInvMatrix w r) ≤
+          ((n + n : Nat) : Rational) ^ 2 *
+            (sumFin fun c : Fin (n + n) => normSq (S.sympInvMatrix r c)) * Norm.vector w := by
+      rw [matrixVector_apply]
+      have hTermLe (c : Fin (n + n)) :
+          normSq (S.sympInvMatrix r c * w c) ≤
+            (sumFin fun k : Fin (n + n) => normSq (S.sympInvMatrix r k)) * Norm.vector w := by
+        rw [Gaussian.Norm.Basic.normSq_mul]
+        exact mul_le_mul_direct
+          (weight_le_sum (fun k => normSq (S.sympInvMatrix r k))
+            (fun k => Gaussian.Norm.Basic.normSq_nonneg _) c)
+          (weight_le_sum (fun k => normSq (w k))
+            (fun k => Gaussian.Norm.Basic.normSq_nonneg _) c)
+          (Gaussian.Norm.Basic.normSq_nonneg _)
+          (weight_sum_nonnegative _ (fun k => Gaussian.Norm.Basic.normSq_nonneg _))
+      have hBound := Gaussian.Norm.Sum.Indexed.normSq_sumFin_le
+        (fun c : Fin (n + n) => S.sympInvMatrix r c * w c)
+        ((sumFin fun k : Fin (n + n) => normSq (S.sympInvMatrix r k)) * Norm.vector w) hTermLe
+      rwa [← _root_.mul_assoc] at hBound
+    have hAll : Norm.vector (matrixVector S.sympInvMatrix w) ≤
+        ((n + n : Nat) : Rational) ^ 2 * frobInv * Norm.vector w := by
+      unfold Norm.vector
+      have hS := sumFin_le hRowBound
+      have hEq : sumFin (fun r : Fin (n + n) =>
+          ((n + n : Nat) : Rational) ^ 2 * (sumFin fun c => normSq (S.sympInvMatrix r c)) * Norm.vector w) =
+          ((n + n : Nat) : Rational) ^ 2 * frobInv * Norm.vector w := by
+        dsimp only [frobInv]
+        rw [sumFin_mul_right, sumFin_mul_left]
+      exact hS.trans_eq hEq
+    have hAdd1 : ((n + n : Nat) : Rational) ^ 2 * frobInv ≤ denom := by
+      dsimp only [denom]; unfold sympInvScale
+      have h := add_le_add_direct (Basic.le_refl (((n + n : Nat) : Rational) ^ 2 * frobInv))
+        (by decide : (0 : Rational) ≤ 1)
+      rwa [add_zero] at h
+    exact hAll.trans (mul_le_mul_of_nonneg_right_direct hAdd1 (Norm.vector_nonnegative w))
+  rw [← hWParts]
+  have hStep1 : g * Norm.vector v ≤ denom * Norm.vector w :=
+    (gap v).trans (hUNorm.symm.trans_le hULe)
+  have hDiv := mul_le_mul_of_nonneg_left_direct hStep1 (inv_pos_direct hDenomPos).le
+  rw [← _root_.mul_assoc denom⁻¹, ← _root_.mul_assoc denom⁻¹,
+    Rat.Fraction.Field.inv_mul_cancel _ hDenomPos.ne.symm, one_mul] at hDiv
+  calc
+    g / denom * Norm.vector v = denom⁻¹ * g * Norm.vector v := by
+      rw [Rat.Fraction.Field.div_eq_mul_inv_direct]; ring1
+    _ ≤ Norm.vector w := hDiv
+
 /-- Apply a constant symplectic matrix `S : SymplecticBlock n` to a `LagrangianPiece n`.
 The transformed action gap is preserved via `S.sympInvMatrix` with an explicit positive lower bound. -/
 @[expose] def applySymplectic {n : Nat} (S : SymplecticBlock n) (p : LagrangianPiece n) :
@@ -1813,103 +2069,78 @@ The transformed action gap is preserved via `S.sympInvMatrix` with an explicit p
   gap_lower := fun t ht v => by
     rw [eval_addPolyMatrix, eval_addPolyMatrix, eval_constMulPolyMatrix, eval_constMulPolyMatrix,
       eval_constMulPolyMatrix, eval_constMulPolyMatrix]
-    let frobInv : Rational :=
-      sumFin fun r : Fin (n + n) => sumFin fun c : Fin (n + n) => normSq (S.sympInvMatrix r c)
-    let denom : Rational := sympInvScale S
-    have hDenomPos : 0 < denom := sympInvScale_pos S
-    let X := Evaluation.evalMatrix ⟨t, 0⟩ p.xEntries
-    let Y := Evaluation.evalMatrix ⟨t, 0⟩ p.yEntries
-    let u : Data.Vector Canonical (n + n) :=
-      Data.Vector.Basic.vectorOfFn fun idx =>
-        Data.Fin.addCases (fun i => matrixVector X v i) (fun j => matrixVector Y v j) idx
-    let w : Data.Vector Canonical (n + n) := matrixVector S.toMatrix u
-    have hWParts : Norm.vector w =
-        Norm.vector (matrixVector (SquareMatrix.add (mul S.a X) (mul S.b Y)) v) +
-          Norm.vector (matrixVector (SquareMatrix.add (mul S.c X) (mul S.d Y)) v) := by
-      unfold Norm.vector
-      rw [sumFin_split]
-      congr 1
-      · apply sumFin_congr; intro i; congr 1
-        dsimp only [w]; rw [matrixVector_apply, sumFin_split, matrixVector_add,
-          matrixVector_mul, matrixVector_mul, matrixVector_apply, matrixVector_apply]
-        congr 1
-        · apply sumFin_congr; intro k
-          unfold SymplecticBlock.toMatrix block2; rw [block_ll]
-          dsimp only [u]; rw [Data.Vector.Basic.vectorOfFn_apply, Data.Fin.addCases_left]
-        · apply sumFin_congr; intro k
-          unfold SymplecticBlock.toMatrix block2; rw [block_lr, Rectangular.ofFn_apply]
-          dsimp only [u]; rw [Data.Vector.Basic.vectorOfFn_apply, Data.Fin.addCases_right]
-      · apply sumFin_congr; intro j; congr 1
-        dsimp only [w]; rw [matrixVector_apply, sumFin_split, matrixVector_add,
-          matrixVector_mul, matrixVector_mul, matrixVector_apply, matrixVector_apply]
-        congr 1
-        · apply sumFin_congr; intro k
-          unfold SymplecticBlock.toMatrix block2; rw [block_rl, Rectangular.ofFn_apply]
-          dsimp only [u]; rw [Data.Vector.Basic.vectorOfFn_apply, Data.Fin.addCases_left]
-        · apply sumFin_congr; intro k
-          unfold SymplecticBlock.toMatrix block2; rw [block_rr]
-          dsimp only [u]; rw [Data.Vector.Basic.vectorOfFn_apply, Data.Fin.addCases_right]
-    have hUNorm : Norm.vector u =
-        Norm.vector (matrixVector X v) + Norm.vector (matrixVector Y v) := by
-      unfold Norm.vector; rw [sumFin_split]
-      congr 1
-      · apply sumFin_congr; intro i; dsimp only [u]
-        rw [Data.Vector.Basic.vectorOfFn_apply, Data.Fin.addCases_left]
-      · apply sumFin_congr; intro j; dsimp only [u]
-        rw [Data.Vector.Basic.vectorOfFn_apply, Data.Fin.addCases_right]
-    have hRecover : matrixVector S.sympInvMatrix w = u := by
-      dsimp only [w]
-      rw [← matrixVector_mul, S.sympInvMatrix_mul, matrixVector_identity]
-    have hULe : Norm.vector u ≤ denom * Norm.vector w := by
-      rw [← hRecover]
-      have hRowBound (r : Fin (n + n)) :
-          normSq (matrixVector S.sympInvMatrix w r) ≤
-            ((n + n : Nat) : Rational) ^ 2 *
-              (sumFin fun c : Fin (n + n) => normSq (S.sympInvMatrix r c)) * Norm.vector w := by
-        rw [matrixVector_apply]
-        have hTermLe (c : Fin (n + n)) :
-            normSq (S.sympInvMatrix r c * w c) ≤
-              (sumFin fun k : Fin (n + n) => normSq (S.sympInvMatrix r k)) * Norm.vector w := by
-          rw [Gaussian.Norm.Basic.normSq_mul]
-          exact mul_le_mul_direct
-            (weight_le_sum (fun k => normSq (S.sympInvMatrix r k))
-              (fun k => Gaussian.Norm.Basic.normSq_nonneg _) c)
-            (weight_le_sum (fun k => normSq (w k))
-              (fun k => Gaussian.Norm.Basic.normSq_nonneg _) c)
-            (Gaussian.Norm.Basic.normSq_nonneg _)
-            (weight_sum_nonnegative _ (fun k => Gaussian.Norm.Basic.normSq_nonneg _))
-        have hBound := Gaussian.Norm.Sum.Indexed.normSq_sumFin_le
-          (fun c : Fin (n + n) => S.sympInvMatrix r c * w c)
-          ((sumFin fun k : Fin (n + n) => normSq (S.sympInvMatrix r k)) * Norm.vector w) hTermLe
-        rwa [← _root_.mul_assoc] at hBound
-      have hAll : Norm.vector (matrixVector S.sympInvMatrix w) ≤
-          ((n + n : Nat) : Rational) ^ 2 * frobInv * Norm.vector w := by
-        unfold Norm.vector
-        have hS := sumFin_le hRowBound
-        have hEq : sumFin (fun r : Fin (n + n) =>
-            ((n + n : Nat) : Rational) ^ 2 * (sumFin fun c => normSq (S.sympInvMatrix r c)) * Norm.vector w) =
-            ((n + n : Nat) : Rational) ^ 2 * frobInv * Norm.vector w := by
-          dsimp only [frobInv]
-          rw [sumFin_mul_right, sumFin_mul_left]
-        exact hS.trans_eq hEq
-      have hAdd1 : ((n + n : Nat) : Rational) ^ 2 * frobInv ≤ denom := by
-        dsimp only [denom]; unfold sympInvScale
-        have h := add_le_add_direct (Basic.le_refl (((n + n : Nat) : Rational) ^ 2 * frobInv))
-          (by decide : (0 : Rational) ≤ 1)
-        rwa [add_zero] at h
-      exact hAll.trans (mul_le_mul_of_nonneg_right_direct hAdd1 (Norm.vector_nonnegative w))
-    rw [← hWParts]
-    have hStep1 : p.gap * Norm.vector v ≤ denom * Norm.vector w :=
-      (p.gap_lower t ht v).trans (hUNorm.symm.trans_le hULe)
-    have hDiv := mul_le_mul_of_nonneg_left_direct hStep1 (inv_pos_direct hDenomPos).le
-    rw [← _root_.mul_assoc denom⁻¹, ← _root_.mul_assoc denom⁻¹,
-      Rat.Fraction.Field.inv_mul_cancel _ hDenomPos.ne.symm, one_mul] at hDiv
-    calc
-      p.gap / denom * Norm.vector v = denom⁻¹ * p.gap * Norm.vector v := by
-        rw [Rat.Fraction.Field.div_eq_mul_inv_direct]; ring1
-      _ ≤ Norm.vector w := hDiv
+    exact transformGap S _ _ (p.gap_lower t ht) v
+
+/-- Acting by the identity preserves the evaluated frame in both blocks. -/
+theorem applySymplectic_id_eval {n : Nat} (p : LagrangianPiece n) (t : Rational) :
+    (p.applySymplectic (SymplecticBlock.id n)).evalX t = p.evalX t ∧
+      (p.applySymplectic (SymplecticBlock.id n)).evalY t = p.evalY t := by
+  constructor
+  · unfold evalX
+    change Evaluation.evalMatrix _ (addPolyMatrix (constMulPolyMatrix identity p.xEntries)
+      (constMulPolyMatrix (matrixOfFn fun _ _ => 0) p.yEntries)) = _
+    rw [eval_addPolyMatrix, eval_constMulPolyMatrix, eval_constMulPolyMatrix, identity_mul, zero_matrix_mul,
+      matrix_add_zero]
+  · unfold evalY
+    change Evaluation.evalMatrix _ (addPolyMatrix (constMulPolyMatrix (matrixOfFn fun _ _ => 0) p.xEntries)
+      (constMulPolyMatrix identity p.yEntries)) = _
+    rw [eval_addPolyMatrix, eval_constMulPolyMatrix, eval_constMulPolyMatrix, identity_mul, zero_matrix_mul,
+      zero_matrix_add]
 
 end LagrangianPiece
+
+namespace LagrangianFrame
+
+/-- Apply a symplectic transformation to both blocks of a single certified frame. -/
+def applySymplectic {n : Nat} (S : SymplecticBlock n) (F : LagrangianFrame n) : LagrangianFrame n :=
+  let I := F.plusImagInverse
+  ofActionGap (SquareMatrix.add (mul S.a F.x) (mul S.b F.y)) (SquareMatrix.add (mul S.c F.x) (mul S.d F.y))
+    (isIsotropic_symplectic S F.isotropic)
+    (c := I.actionMajorant⁻¹ / LagrangianPiece.sympInvScale S)
+    (by rw [Rat.Fraction.Field.div_eq_mul_inv_direct]; exact mul_pos_direct (inv_pos_direct I.actionMajorant_pos)
+          (inv_pos_direct (LagrangianPiece.sympInvScale_pos S)))
+    (LagrangianPiece.transformGap S F.x F.y (fun v =>
+      (I.action_lower F.plusImagInverse_scalar v).trans_eq (norm_plusImag_eq_sum F.isotropic v)))
+
+/-- The transformed horizontal and vertical blocks are the two rows of the block action. -/
+theorem applySymplectic_blocks {n : Nat} (S : SymplecticBlock n) (F : LagrangianFrame n) :
+    (F.applySymplectic S).x = SquareMatrix.add (mul S.a F.x) (mul S.b F.y) ∧
+      (F.applySymplectic S).y = SquareMatrix.add (mul S.c F.x) (mul S.d F.y) := ⟨rfl, rfl⟩
+
+/-- The horizontal frame maps to the first block column of a symplectic transformation. -/
+theorem horizontal_apply_blocks {n : Nat} (S : SymplecticBlock n) :
+    let F := (horizontal n).applySymplectic S
+    F.x = S.a ∧ F.y = S.c := by
+  have h := (horizontal n).applySymplectic_blocks S
+  change _ = SquareMatrix.add (mul S.a identity) (mul S.b (matrixOfFn fun _ _ => 0)) ∧
+    _ = SquareMatrix.add (mul S.c identity) (mul S.d (matrixOfFn fun _ _ => 0)) at h
+  rw [mul_identity, mul_identity, matrix_mul_zero, matrix_mul_zero, matrix_add_zero, matrix_add_zero] at h
+  exact h
+
+/-- Pulling the horizontal axis back through a symplectic chart gives its two original inverse-column blocks. -/
+theorem horizontal_inverse_blocks {n : Nat} (S : SymplecticBlock n) :
+    let F := (horizontal n).applySymplectic S.inverse
+    F.x = adjoint S.d ∧ F.y = SquareMatrix.Arithmetic.scale (-1 : Canonical) (adjoint S.c) := by
+  have h := applySymplectic_blocks S.inverse (horizontal n)
+  change (horizontal n |>.applySymplectic S.inverse).x =
+    SquareMatrix.add (mul S.inverse.a identity) (mul S.inverse.b (matrixOfFn fun _ _ => 0)) ∧
+    (horizontal n |>.applySymplectic S.inverse).y =
+    SquareMatrix.add (mul S.inverse.c identity) (mul S.inverse.d (matrixOfFn fun _ _ => 0)) at h
+  rw [mul_identity, mul_identity, matrix_mul_zero, matrix_mul_zero, matrix_add_zero, matrix_add_zero] at h
+  exact h
+
+/-- The upper shear adds CY to the original horizontal block and preserves the vertical block. -/
+theorem upperShear_blocks {n : Nat} (F : LagrangianFrame n) (C : SquareMatrix Canonical n) (hC : IsHermitian C) :
+    let frame := F.applySymplectic (SymplecticBlock.upperShear C hC)
+    frame.x = SquareMatrix.add F.x (mul C F.y) ∧ frame.y = F.y := by
+  intro frame
+  have h := F.applySymplectic_blocks (SymplecticBlock.upperShear C hC)
+  change frame.x = SquareMatrix.add (mul identity F.x) (mul C F.y) ∧
+    frame.y = SquareMatrix.add (mul (matrixOfFn fun _ _ => 0) F.x) (mul identity F.y) at h
+  rw [identity_mul, identity_mul, zero_matrix_mul, zero_matrix_add] at h
+  exact h
+
+end LagrangianFrame
 
 set_option genInjectivity false in
 /-- Nonempty continuous piecewise-polynomial Lagrangian path indexed by its nonempty piece list. -/
@@ -1962,12 +2193,12 @@ namespace LagrangianPath
     SquareMatrix Canonical n := path.lastPiece.evalY path.lastPiece.stop
 
 /-- Certified starting `LagrangianFrame n`. -/
-def startFrame {n : Nat} {piece : LagrangianPiece n} {tail : List (LagrangianPiece n)}
+@[expose] def startFrame {n : Nat} {piece : LagrangianPiece n} {tail : List (LagrangianPiece n)}
     (_ : LagrangianPath (piece :: tail)) : LagrangianFrame n :=
   piece.frameAt piece.start ⟨Basic.le_refl _, piece.ordered.le⟩
 
 /-- Certified ending `LagrangianFrame n`. -/
-def stopFrame {n : Nat} {pieces : List (LagrangianPiece n)} (path : LagrangianPath pieces) :
+@[expose] def stopFrame {n : Nat} {pieces : List (LagrangianPiece n)} (path : LagrangianPath pieces) :
     LagrangianFrame n :=
   path.lastPiece.frameAt path.lastPiece.stop ⟨path.lastPiece.ordered.le, Basic.le_refl _⟩
 
@@ -2110,3 +2341,24 @@ constructive_injectivity SameMesh
 end LagrangianPath
 
 end Purelib.LinearAlgebra.Symplectic
+
+namespace Purelib.LinearAlgebra.SpectralFlow.Maslov
+
+open Purelib.LinearAlgebra.Symplectic
+
+/-- Last piece of `LagrangianPath.directSum mesh` is the direct sum of the two last pieces. -/
+theorem directSum_lastPiece {m n : Nat}
+    {p1 : LagrangianPiece m} {t1 : List (LagrangianPiece m)}
+    {p2 : LagrangianPiece n} {t2 : List (LagrangianPiece n)}
+    {path1 : LagrangianPath (p1 :: t1)} {path2 : LagrangianPath (p2 :: t2)} :
+    (mesh : LagrangianPath.SameMesh path1 path2) →
+    (LagrangianPath.directSum mesh).lastPiece.stop = path1.lastPiece.stop ∧
+    path1.lastPiece.stop = path2.lastPiece.stop ∧
+    (LagrangianPath.directSum mesh).lastPiece.xEntries =
+      directSumPolyMatrix path1.lastPiece.xEntries path2.lastPiece.xEntries ∧
+    (LagrangianPath.directSum mesh).lastPiece.yEntries =
+      directSumPolyMatrix path1.lastPiece.yEntries path2.lastPiece.yEntries
+  | .single _ hStop => ⟨rfl, hStop, rfl, rfl⟩
+  | .cons _ _ tail => directSum_lastPiece tail
+
+end Purelib.LinearAlgebra.SpectralFlow.Maslov

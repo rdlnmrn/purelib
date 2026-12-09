@@ -167,15 +167,15 @@ theorem image_floor {map : RationalMap} (expressions : Expressions map) (box : B
     (innerSource : Source (environment inner)) (actual : MapRealization direction inner innerSource result)
     (source : Source (environment result)) (coordinates : VectorData (Sparse Rational 2) 2)
     (coordinatesOriginal : coordinates = source.squareCoordinates)
-    (denominatorFloor determinantFloor vectorFloor upper : Rational)
-    (denominatorPositive : 0 < denominatorFloor) (determinantPositive : 0 < determinantFloor)
-    (vectorPositive : 0 < vectorFloor) (upperPositive : 0 < upper)
-    (vectorLower : vectorFloor ≤ vector.x ^ 2 + vector.y ^ 2)
-    (bounds : Bounds expressions box determinantFloor upper)
-    (denominatorLower : ∀ parameters : Canonical, Box.unit.Contains parameters →
-      denominatorFloor ≤ source.denominator.eval (environment (⟨parameters.re, parameters.im⟩ : Point Rational)) ^ 2) :
+    (denominatorFloor determinantFloor vectorFloor upper : Rational) :
+    0 < denominatorFloor → 0 < determinantFloor → 0 < vectorFloor → 0 < upper →
+    vectorFloor ≤ vector.x ^ 2 + vector.y ^ 2 →
+    Bounds expressions box determinantFloor upper →
+    (∀ parameters : Canonical, Box.unit.Contains parameters →
+      denominatorFloor ≤ source.denominator.eval (environment (⟨parameters.re, parameters.im⟩ : Point Rational)) ^ 2) →
     ImageFloor (coordinates 0) (coordinates 1) Box.unit
       (denominatorFloor ^ 2 * (determinantFloor * vectorFloor / upper)) := by
+  intro denominatorPositive determinantPositive vectorPositive upperPositive vectorLower bounds denominatorLower
   cases directionOriginal
   cases innerOriginal
   intro parameters unit
@@ -230,15 +230,15 @@ bounds are used to derive its positive floor. No scan or turn is supplied.
     (horizontalBounds verticalBounds : Horner)
     (horizontal_eq : horizontalBounds = Sparse.Bounds.bounds (coordinates 0) Box.unit.normSqBound)
     (vertical_eq : verticalBounds = Sparse.Bounds.bounds (coordinates 1) Box.unit.normSqBound)
-    (denominatorFloor determinantFloor vectorFloor upper : Rational)
-    (denominatorPositive : 0 < denominatorFloor) (determinantPositive : 0 < determinantFloor)
-    (vectorPositive : 0 < vectorFloor) (upperPositive : 0 < upper)
-    (vectorLower : vectorFloor ≤ vector.x ^ 2 + vector.y ^ 2)
-    (bounds : Bounds expressions box determinantFloor upper)
-    (denominatorLower : ∀ parameters : Canonical, Box.unit.Contains parameters →
-      denominatorFloor ≤ source.denominator.eval (environment (⟨parameters.re, parameters.im⟩ : Point Rational)) ^ 2) :
+    (denominatorFloor determinantFloor vectorFloor upper : Rational) :
+    0 < denominatorFloor → 0 < determinantFloor → 0 < vectorFloor → 0 < upper →
+    vectorFloor ≤ vector.x ^ 2 + vector.y ^ 2 →
+    Bounds expressions box determinantFloor upper →
+    (∀ parameters : Canonical, Box.unit.Contains parameters →
+      denominatorFloor ≤ source.denominator.eval (environment (⟨parameters.re, parameters.im⟩ : Point Rational)) ^ 2) →
     {retained : Prepared Box.unit (coordinates 0) (coordinates 1) horizontalBounds verticalBounds
       (denominatorFloor ^ 2 * (determinantFloor * vectorFloor / upper)) // CanonicalVertices retained} :=
+  fun denominatorPositive determinantPositive vectorPositive upperPositive vectorLower bounds denominatorLower =>
   let positive := floor_positive denominatorFloor determinantFloor vectorFloor upper denominatorPositive
     determinantPositive vectorPositive upperPositive
   let uniform := image_floor expressions box base first last vector baseInside firstInside lastInside
@@ -494,32 +494,34 @@ theorem endpoint_readings {map : RationalMap} (expressions : Expressions map)
     (coordinatesOriginal : cornerCoordinates = cornerSource.squareCoordinates)
     {sideEdge cornerEdge : PolynomialEdge}
     (sideComparison : Winding.Comparison sideEdge (1 : Rational))
-    (cornerComparison : Winding.Comparison cornerEdge (1 : Rational))
-    (origin : Rational) (sideParameters cornerParameters : Rational → Canonical)
-    (initial : origin - cornerComparison.interval.lower = sideComparison.interval.upper)
-    (terminal : origin - cornerComparison.interval.upper = sideComparison.interval.lower)
-    (sideValue : ∀ time, cornerComparison.interval.Contains time →
+    (cornerComparison : Winding.Comparison cornerEdge (1 : Rational)) :
+    ∀ (origin : Rational) (sideParameters cornerParameters : Rational → Canonical),
+    origin - cornerComparison.interval.lower = sideComparison.interval.upper →
+    origin - cornerComparison.interval.upper = sideComparison.interval.lower →
+    (∀ time, cornerComparison.interval.Contains time →
       value sideEdge (1 : Rational) (origin - time) =
         let point := image (sideCoordinates 0) (sideCoordinates 1) (sideParameters time)
-        (⟨point.x, point.y⟩ : Pair Rational 1))
-    (cornerValue : ∀ time, cornerComparison.interval.Contains time →
+        (⟨point.x, point.y⟩ : Pair Rational 1)) →
+    (∀ time, cornerComparison.interval.Contains time →
       value cornerEdge (1 : Rational) time =
         let point := image (cornerCoordinates 0) (cornerCoordinates 1) (cornerParameters time)
-        (⟨point.x, point.y⟩ : Pair Rational 1))
-    (pointsDefined : ∀ time, cornerComparison.interval.Contains time →
-      points.Defined (⟨(cornerParameters time).re, (cornerParameters time).im⟩ : Point Rational))
-    (vectorsDefined : ∀ time, cornerComparison.interval.Contains time →
-      vectors.Defined (⟨(cornerParameters time).re, (cornerParameters time).im⟩ : Point Rational))
-    (pointReading : ∀ time, cornerComparison.interval.Contains time →
+        (⟨point.x, point.y⟩ : Pair Rational 1)) →
+    (∀ time, cornerComparison.interval.Contains time →
+      points.Defined (⟨(cornerParameters time).re, (cornerParameters time).im⟩ : Point Rational)) →
+    (∀ time, cornerComparison.interval.Contains time →
+      vectors.Defined (⟨(cornerParameters time).re, (cornerParameters time).im⟩ : Point Rational)) →
+    (∀ time, cornerComparison.interval.Contains time →
       points.eval ⟨(cornerParameters time).re, (cornerParameters time).im⟩ =
         (⟨(Contraction.point base first last (sideParameters time)).re,
-          (Contraction.point base first last (sideParameters time)).im⟩ : Point Rational))
-    (vectorReading : ∀ time, cornerComparison.interval.Contains time →
-      vectors.eval ⟨(cornerParameters time).re, (cornerParameters time).im⟩ = vector)
-    (defined : ∀ time, cornerComparison.interval.Contains time →
-      map.Defined (points.eval ⟨(cornerParameters time).re, (cornerParameters time).im⟩)) :
+          (Contraction.point base first last (sideParameters time)).im⟩ : Point Rational)) →
+    (∀ time, cornerComparison.interval.Contains time →
+      vectors.eval ⟨(cornerParameters time).re, (cornerParameters time).im⟩ = vector) →
+    (∀ time, cornerComparison.interval.Contains time →
+      map.Defined (points.eval ⟨(cornerParameters time).re, (cornerParameters time).im⟩)) →
     cornerComparison.traversal.turn = sideComparison.traversal.turn.inverse ∧
       cornerEdge.doubledWinding = -sideEdge.doubledWinding := by
+  intro origin sideParameters cornerParameters initial terminal sideValue cornerValue
+    pointsDefined vectorsDefined pointReading vectorReading defined
   let ratio := fun time => cornerSource.denominator.eval
     (environment (⟨(cornerParameters time).re, (cornerParameters time).im⟩ : Point Rational)) ^ 2 /
       sideSource.denominator.eval
@@ -663,14 +665,15 @@ ray floor before the original grid builder runs once.
     (horizontalBounds verticalBounds : Horner)
     (horizontal_eq : horizontalBounds = Sparse.Bounds.bounds (coordinates 0) Box.unit.normSqBound)
     (vertical_eq : verticalBounds = Sparse.Bounds.bounds (coordinates 1) Box.unit.normSqBound)
-    (denominatorFloor determinantFloor upper : Rational)
-    (denominatorPositive : 0 < denominatorFloor) (determinantPositive : 0 < determinantFloor)
-    (upperPositive : 0 < upper) (bounds : Bounds expressions box determinantFloor upper)
-    (denominatorLower : ∀ parameters : Canonical, Box.unit.Contains parameters →
-      denominatorFloor ≤ source.denominator.eval (environment (⟨parameters.re, parameters.im⟩ : Point Rational)) ^ 2) :
+    (denominatorFloor determinantFloor upper : Rational) :
+    0 < denominatorFloor → 0 < determinantFloor → 0 < upper →
+    Bounds expressions box determinantFloor upper →
+    (∀ parameters : Canonical, Box.unit.Contains parameters →
+      denominatorFloor ≤ source.denominator.eval (environment (⟨parameters.re, parameters.im⟩ : Point Rational)) ^ 2) →
     {retained : Prepared Box.unit (coordinates 0) (coordinates 1) horizontalBounds verticalBounds
       (denominatorFloor ^ 2 * (determinantFloor * Point.Vector.affineNormSqFloor left right / upper)) //
       CanonicalVertices retained} :=
+  fun denominatorPositive determinantPositive upperPositive bounds denominatorLower =>
   let rayPositive := Point.Vector.affineNormSqFloor_pos left right noncollinear
   let positive := floor_positive denominatorFloor determinantFloor (Point.Vector.affineNormSqFloor left right) upper
     denominatorPositive determinantPositive rayPositive upperPositive
@@ -686,6 +689,24 @@ ray floor before the original grid builder runs once.
 end Corner
 
 set_option genInjectivity false in
+/-- Retained shared clearing source, squared polynomial coordinates and unit-box Horner bounds for one rational map. -/
+structure ClearedCache (result : RationalMap) where
+  /-- Read the original shared clearing bank indexed by the retained map. -/
+  source : Source (environment result)
+  /-- Read the same two retained squared-clearing polynomial coordinates. -/
+  coordinates : VectorData (Sparse Rational 2) 2
+  /-- The retained coordinate pair comes from the same original clearing bank. -/
+  coordinates_eq : coordinates = source.squareCoordinates
+  /-- Read the original horizontal Horner bank without recomputing its coefficient traversal. -/
+  horizontalBounds : Horner
+  /-- The retained horizontal bound uses its same actual coordinate and unit-box budget. -/
+  horizontal_eq : horizontalBounds = Sparse.Bounds.bounds (coordinates 0) Box.unit.normSqBound
+  /-- Read the original vertical Horner bank without recomputing its coefficient traversal. -/
+  verticalBounds : Horner
+  /-- The retained vertical bound uses its same actual coordinate and unit-box budget. -/
+  vertical_eq : verticalBounds = Sparse.Bounds.bounds (coordinates 1) Box.unit.normSqBound
+
+set_option genInjectivity false in
 /-- The original cache structure for a covered Jacobian contraction along one actual source edge.
 
 The structure retains its actual tangent and source maps, one source-clearing
@@ -699,35 +720,66 @@ structure Contraction {map : RationalMap} (expressions : Expressions map)
     (base first last : Canonical) (vector : Point Rational) where
   /-- Read the same retained original Jacobian-vector expression. -/
   direction : RationalMap
+  /-- The retained direction has its actual original Jacobian-vector constructor. -/
+  direction_eq : direction = expressions.tangent vector
   /-- Read the same retained original radial source-point map. -/
   points : RationalMap
+  /-- The retained point map has its actual original radial source-edge constructor. -/
+  points_eq : points = RationalMap.Contraction.map base first last
   /-- Read the original clearing bank indexed by the same retained source-point map. -/
   parameterSource : Source (environment points)
   /-- Read the original guarded result and its complete same-parent composition realization. -/
   composition : Σ result : RationalMap, MapRealization direction points parameterSource result
-  /-- Read the original clearing bank indexed by that same retained composition result. -/
-  source : Source (environment composition.1)
-  /-- Read the same two retained squared-clearing polynomial coordinates. -/
-  coordinates : VectorData (Sparse Rational 2) 2
-  /-- Read the original horizontal Horner bank without recomputing its coefficient traversal. -/
-  horizontalBounds : Horner
-  /-- Read the original vertical Horner bank without recomputing its coefficient traversal. -/
-  verticalBounds : Horner
-  /-- The retained direction has its actual original Jacobian-vector constructor. -/
-  direction_original : direction = expressions.tangent vector
-  /-- The retained point map has its actual original radial source-edge constructor. -/
-  points_original : points = RationalMap.Contraction.map base first last
-  /-- The retained coordinate pair comes from the same original result clearing bank. -/
-  coordinates_original : coordinates = source.squareCoordinates
-  /-- The retained horizontal bound uses its same actual coordinate and unit-box budget. -/
-  horizontal_original : horizontalBounds = Sparse.Bounds.bounds (coordinates 0) Box.unit.normSqBound
-  /-- The retained vertical bound uses its same actual coordinate and unit-box budget. -/
-  vertical_original : verticalBounds = Sparse.Bounds.bounds (coordinates 1) Box.unit.normSqBound
+  /-- Retained clearing bank, squared polynomial coordinates and unit-box Horner bounds for the composed map. -/
+  cleared : ClearedCache composition.1
 
 namespace Contraction
 
 variable {map : RationalMap} {expressions : Expressions map}
 variable {base first last : Canonical} {vector : Point Rational}
+
+/-- Read the original clearing bank indexed by the retained composition result. -/
+abbrev source (actual : Contraction expressions base first last vector) :
+    Source (environment actual.composition.1) :=
+  actual.cleared.source
+
+/-- Read the same two retained squared-clearing polynomial coordinates. -/
+abbrev coordinates (actual : Contraction expressions base first last vector) :
+    VectorData (Sparse Rational 2) 2 :=
+  actual.cleared.coordinates
+
+/-- Read the original horizontal Horner bank without recomputing its coefficient traversal. -/
+abbrev horizontalBounds (actual : Contraction expressions base first last vector) : Horner :=
+  actual.cleared.horizontalBounds
+
+/-- Read the original vertical Horner bank without recomputing its coefficient traversal. -/
+abbrev verticalBounds (actual : Contraction expressions base first last vector) : Horner :=
+  actual.cleared.verticalBounds
+
+/-- The retained direction has its actual original Jacobian-vector constructor. -/
+theorem direction_original (actual : Contraction expressions base first last vector) :
+    actual.direction = expressions.tangent vector :=
+  actual.direction_eq
+
+/-- The retained point map has its actual original radial source-edge constructor. -/
+theorem points_original (actual : Contraction expressions base first last vector) :
+    actual.points = RationalMap.Contraction.map base first last :=
+  actual.points_eq
+
+/-- The retained coordinate pair comes from the same original result clearing bank. -/
+theorem coordinates_original (actual : Contraction expressions base first last vector) :
+    actual.coordinates = actual.source.squareCoordinates :=
+  actual.cleared.coordinates_eq
+
+/-- The retained horizontal bound uses its same actual coordinate and unit-box budget. -/
+theorem horizontal_original (actual : Contraction expressions base first last vector) :
+    actual.horizontalBounds = Sparse.Bounds.bounds (actual.coordinates 0) Box.unit.normSqBound :=
+  actual.cleared.horizontal_eq
+
+/-- The retained vertical bound uses its same actual coordinate and unit-box budget. -/
+theorem vertical_original (actual : Contraction expressions base first last vector) :
+    actual.verticalBounds = Sparse.Bounds.bounds (actual.coordinates 1) Box.unit.normSqBound :=
+  actual.cleared.vertical_eq
 
 /-- Construct the original contraction from its retained direction, radial point map and point-clearing source.
 
@@ -746,8 +798,8 @@ adopted without replay.
   let coordinates := source.squareCoordinates
   let horizontal := Sparse.Bounds.bounds (coordinates 0) Box.unit.normSqBound
   let vertical := Sparse.Bounds.bounds (coordinates 1) Box.unit.normSqBound
-  ⟨direction, points, parameterSource, composition, source, coordinates,
-    horizontal, vertical, directionOriginal, pointsOriginal, rfl, rfl, rfl⟩
+  ⟨direction, directionOriginal, points, pointsOriginal, parameterSource, composition,
+    ⟨source, coordinates, rfl, horizontal, rfl, vertical, rfl⟩⟩
 
 /-- Construct an original contraction from its same retained Jacobian-vector expression.
 
@@ -963,30 +1015,18 @@ structure Corner {map : RationalMap} (expressions : Expressions map) (base verte
     (left right : Point Rational) where
   /-- Read the same original radial contraction point map. -/
   points : RationalMap
+  /-- The cached point map keeps its original constant-vertex contraction constructor. -/
+  points_eq : points = RationalMap.Contraction.map base vertex vertex
   /-- Read the same retained affine interpolation of the two original ordered rays. -/
   vectors : RationalMap
+  /-- The cached ray map keeps its original ordered affine interpolation constructor. -/
+  vectors_eq : vectors = RationalMap.Contraction.rays left right
   /-- Read the actual retained Jacobian action along those same point and ray maps. -/
   result : RationalMap
-  /-- Read the original shared clearing source indexed by the retained Jacobian action. -/
-  source : Source (environment result)
-  /-- Read the same two original squared-clearing polynomial coordinates. -/
-  coordinates : VectorData (Sparse Rational 2) 2
-  /-- Read the retained horizontal Horner coefficient bank. -/
-  horizontalBounds : Horner
-  /-- Read the retained vertical Horner coefficient bank. -/
-  verticalBounds : Horner
-  /-- The cached point map keeps its original constant-vertex contraction constructor. -/
-  points_original : points = RationalMap.Contraction.map base vertex vertex
-  /-- The cached ray map keeps its original ordered affine interpolation constructor. -/
-  vectors_original : vectors = RationalMap.Contraction.rays left right
   /-- The retained result is the original Jacobian action on those same point and ray caches. -/
-  result_original : result = expressions.tangentAlong points vectors
-  /-- The polynomial coordinates come from the same original retained clearing source. -/
-  coordinates_original : coordinates = source.squareCoordinates
-  /-- The retained horizontal bound has its exact original coordinate and unit-box budget. -/
-  horizontal_original : horizontalBounds = Sparse.Bounds.bounds (coordinates 0) Box.unit.normSqBound
-  /-- The retained vertical bound has its exact original coordinate and unit-box budget. -/
-  vertical_original : verticalBounds = Sparse.Bounds.bounds (coordinates 1) Box.unit.normSqBound
+  result_eq : result = expressions.tangentAlong points vectors
+  /-- Retained clearing bank, squared polynomial coordinates and unit-box Horner bounds for the corner field. -/
+  cleared : ClearedCache result
 
 namespace Corner
 
@@ -1006,10 +1046,57 @@ def ofRays {map : RationalMap} (expressions : Expressions map) (base vertex : Ca
   let coordinates := source.squareCoordinates
   let horizontal := Sparse.Bounds.bounds (coordinates 0) Box.unit.normSqBound
   let vertical := Sparse.Bounds.bounds (coordinates 1) Box.unit.normSqBound
-  ⟨points, vectors, result, source, coordinates, horizontal, vertical, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  ⟨points, rfl, vectors, rfl, result, rfl, ⟨source, coordinates, rfl, horizontal, rfl, vertical, rfl⟩⟩
 
 variable {map : RationalMap} {expressions : Expressions map} {base vertex : Canonical}
 variable {left right : Point Rational}
+
+/-- Read the original shared clearing source indexed by the retained Jacobian action. -/
+abbrev source (actual : Corner expressions base vertex left right) : Source (environment actual.result) :=
+  actual.cleared.source
+
+/-- Read the same two original squared-clearing polynomial coordinates. -/
+abbrev coordinates (actual : Corner expressions base vertex left right) :
+    VectorData (Sparse Rational 2) 2 :=
+  actual.cleared.coordinates
+
+/-- Read the retained horizontal Horner coefficient bank. -/
+abbrev horizontalBounds (actual : Corner expressions base vertex left right) : Horner :=
+  actual.cleared.horizontalBounds
+
+/-- Read the retained vertical Horner coefficient bank. -/
+abbrev verticalBounds (actual : Corner expressions base vertex left right) : Horner :=
+  actual.cleared.verticalBounds
+
+/-- The cached point map keeps its original constant-vertex contraction constructor. -/
+theorem points_original (actual : Corner expressions base vertex left right) :
+    actual.points = RationalMap.Contraction.map base vertex vertex :=
+  actual.points_eq
+
+/-- The cached ray map keeps its original ordered affine interpolation constructor. -/
+theorem vectors_original (actual : Corner expressions base vertex left right) :
+    actual.vectors = RationalMap.Contraction.rays left right :=
+  actual.vectors_eq
+
+/-- The retained result is the original Jacobian action on those same point and ray caches. -/
+theorem result_original (actual : Corner expressions base vertex left right) :
+    actual.result = expressions.tangentAlong actual.points actual.vectors :=
+  actual.result_eq
+
+/-- The polynomial coordinates come from the same original retained clearing source. -/
+theorem coordinates_original (actual : Corner expressions base vertex left right) :
+    actual.coordinates = actual.source.squareCoordinates :=
+  actual.cleared.coordinates_eq
+
+/-- The retained horizontal bound has its exact original coordinate and unit-box budget. -/
+theorem horizontal_original (actual : Corner expressions base vertex left right) :
+    actual.horizontalBounds = Sparse.Bounds.bounds (actual.coordinates 0) Box.unit.normSqBound :=
+  actual.cleared.horizontal_eq
+
+/-- The retained vertical bound has its exact original coordinate and unit-box budget. -/
+theorem vertical_original (actual : Corner expressions base vertex left right) :
+    actual.verticalBounds = Sparse.Bounds.bounds (actual.coordinates 1) Box.unit.normSqBound :=
+  actual.cleared.vertical_eq
 
 open Purelib.Data.Rat
 open Purelib.RationalFunctions.Multivariate (RationalFunction)

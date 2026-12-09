@@ -357,8 +357,7 @@ theorem cyclotomic_stageSpec :
       have properCoprime : Rational.Divisibility.EvalCoprime
           (properCyclotomicProduct (previous + 1))
           (cyclotomic (previous + 1)) :=
-        Rational.Divisibility.evalCoprime_factors_of_squarefree
-          (Rational.PowerMinusOne.powerMinusOne_normalized (previous + 1)) factorization
+        Rational.Divisibility.evalCoprime_factors_of_squarefree factorization
           (Rational.PowerMinusOne.powerMinusOne_evalCoprime_derivative previous)
       have properProductDivides (divisor : Nat) (divisorPositive : 0 < divisor)
           (divisorProper : divisor < previous + 1)

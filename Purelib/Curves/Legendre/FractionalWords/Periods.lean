@@ -5,7 +5,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Matrix.Operational.Integral.Action
 import Purelib.LinearAlgebra.Matrix.Multiplication
-import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Dual
+public import Purelib.Topology.Knot.Braid.ThreeStrand.Integral.Dual
 
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Fold.Basic
@@ -18,7 +18,7 @@ import Purelib.Approximation.Matrix.Operational.Integral.Word
 public import Purelib.Curves.Legendre.FractionalWords.Braid
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Integral.Word
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Init.Prelude
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Composition.Basic
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
@@ -58,9 +58,7 @@ each homology matrix, and proves that this finite fold is exactly the dual
 
 open Purelib.Approximation
 
-open Purelib.Riemann.Integration.LegendreGaussManin
-open Purelib.Riemann.Integration.LegendreModularMonodromy
-open Purelib.Riemann.Integration.LegendreFractionalAction
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 
 /-- Transposed generator matrices in the reverse list order forced by dual period transport.
 

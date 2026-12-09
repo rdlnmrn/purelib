@@ -2,11 +2,14 @@ module
 public import Purelib.Data.Gaussian.Components.Basic
 public import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Data.Gaussian.Basic
+import Purelib.Data.Rat.Fraction.Order.Basic
 public import Purelib.Geometry.Rational.Affine
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
+
+open Purelib.Data.Rat.Fraction
 
 open Purelib
 
@@ -50,6 +53,22 @@ def upperRight (box : Rational.Box) :
 def upperLeft (box : Rational.Box) :
   Data.Gaussian.Basic.Canonical :=
   Components.Basic.point box.xLower box.yUpper
+
+/-- The retained lower-left corner belongs to its same original closed box. -/
+theorem lowerLeft_inside (box : Rational.Box) : box.Contains (lowerLeft box) :=
+  ⟨Order.Basic.le_refl _, box.x_valid, Order.Basic.le_refl _, box.y_valid⟩
+
+/-- The retained lower-right corner belongs to its same original closed box. -/
+theorem lowerRight_inside (box : Rational.Box) : box.Contains (lowerRight box) :=
+  ⟨box.x_valid, Order.Basic.le_refl _, Order.Basic.le_refl _, box.y_valid⟩
+
+/-- The retained upper-right corner belongs to its same original closed box. -/
+theorem upperRight_inside (box : Rational.Box) : box.Contains (upperRight box) :=
+  ⟨box.x_valid, Order.Basic.le_refl _, box.y_valid, Order.Basic.le_refl _⟩
+
+/-- The retained upper-left corner belongs to its same original closed box. -/
+theorem upperLeft_inside (box : Rational.Box) : box.Contains (upperLeft box) :=
+  ⟨Order.Basic.le_refl _, box.x_valid, box.y_valid, Order.Basic.le_refl _⟩
 
 /-- The original starting corner of a counterclockwise bounded box side.
 

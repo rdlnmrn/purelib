@@ -78,8 +78,8 @@ variable (joined : ParentBank.ClosedJoins (banked := banked) (geometry := geomet
 /-- The ordered sum of the actual paired physical endpoint mismatches. -/
 @[expose] def primitiveMismatch : Canonical := sumFin (fun index : Fin (parent :: remaining).length =>
   sumFin (fun position : Fin (splits.partitionAt index).intervals.length =>
-    (bank.entry kept budgets tolerance positive index position).2.2.2.source +
-      (bank.entry kept budgets tolerance positive index position).2.2.2.target))
+    (bank.entry kept budgets tolerance positive index position).jumps.source +
+      (bank.entry kept budgets tolerance positive index position).jumps.target))
 
 /-- Physical increments equal common increments plus their paired endpoint mismatches.
 
@@ -95,14 +95,14 @@ theorem physicalIncrements_mismatch :
   have rearrange (a b c : Canonical) : (a + b) + c = b + (a + c) := by ring1
   have row (index : Fin (parent :: remaining).length) :
       sumFin (fun position : Fin (splits.partitionAt index).intervals.length =>
-        (bank.entry kept budgets tolerance positive index position).2.2.2.source +
+        (bank.entry kept budgets tolerance positive index position).jumps.source +
           bank.commonIncrement kept budgets tolerance positive index position +
-          (bank.entry kept budgets tolerance positive index position).2.2.2.target) =
+          (bank.entry kept budgets tolerance positive index position).jumps.target) =
       sumFin (fun position : Fin (splits.partitionAt index).intervals.length =>
         bank.commonIncrement kept budgets tolerance positive index position) +
       sumFin (fun position : Fin (splits.partitionAt index).intervals.length =>
-        (bank.entry kept budgets tolerance positive index position).2.2.2.source +
-          (bank.entry kept budgets tolerance positive index position).2.2.2.target) := by
+        (bank.entry kept budgets tolerance positive index position).jumps.source +
+          (bank.entry kept budgets tolerance positive index position).jumps.target) := by
     exact (sumFin_congr (fun position => rearrange _ _ _)).trans (sumFin_add _ _)
   exact (bank.physicalIncrements_eq kept budgets tolerance positive).trans
     ((sumFin_congr row).trans (sumFin_add _ _))

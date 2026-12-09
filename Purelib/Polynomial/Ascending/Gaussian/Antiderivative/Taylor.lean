@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Polynomial.Ascending.Gaussian.Dense.Antiderivative
+import Purelib.Polynomial.Ascending.Gaussian.Dense.Antiderivative
 public import Purelib.Polynomial.Dense.Gaussian.Primitive.Certificate
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder
-public import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
+import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport
 public import Purelib.Geometry.Projective.Chordal.Affine
 import Purelib.Data.Gaussian.Norm.Coordinates
 import Purelib.Data.Rat.Bounds.Square

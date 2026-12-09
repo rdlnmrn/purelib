@@ -17,7 +17,6 @@ import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Approximation.Rational.Budget.Aggregate
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Program
-import Purelib.Data.List.DependentProduct
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Layer
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Piece
 import Purelib.Data.Rat.Fraction.Order.Basic
@@ -103,18 +102,18 @@ The scalar sample belongs to its original whole programme at the coarse
 stage plus the retained global Taylor maximum, for each actual form.
 -/
 @[expose] def NumericalSources.ProgrammeAccuracy (channel : Fin 6) : Prop :=
-  normSq ((PathModel.mk (values.2.2.2.val.2.2.2.1.val.cells channel)).integralSample -
+  normSq ((PathModel.mk (values.sources.whole.cells channel)).integralSample -
     ((initial.reweight (forms.get channel)).program.model
-      (trace.budget.fine.selection.stage + values.2.2.1.val.2)).integralSample) < target
+      (trace.budget.fine.selection.stage + values.floors.2)).integralSample) < target
 
 /-- Each actual whole Source sample meets the original scalar programme through the same retained row caches. -/
 theorem NumericalSources.programme_accurate
-    (layers : NumericalLayerRows bounds forms values.2.1.val values.2.2.1.val.2
+    (layers : NumericalLayerRows bounds forms values.rows values.floors.2
       (values.inputSpans bounds forms scalarFactory unitSpan)) (channel : Fin 6) :
     NumericalSources.ProgrammeAccuracy bounds forms values channel := by
   have bounded := NumericalSources.integral_accurate bounds forms values scalarFactory unitSpan layers channel
   have same := congrArg (fun sample => normSq
-    ((PathModel.mk (values.2.2.2.val.2.2.2.1.val.cells channel)).integralSample - sample))
+    ((PathModel.mk (values.sources.whole.cells channel)).integralSample - sample))
     (NumericalSources.scalar_factory bounds forms values scalarFactory unitSpan layers channel)
   exact same.symm.trans_lt bounded
 
@@ -128,24 +127,25 @@ private theorem NumericalSources.source_tail
     (channel : Fin 6) (order : requestStage ≤ laterStage) :
     normSq ((PathModel.mk ((PreparedParents.sources caches.covered last caches.centeredChain).cells
         channel)).integralSample -
-      (PathModel.mk (values.2.2.2.val.2.2.2.1.val.cells channel)).integralSample) ≤
+      (PathModel.mk (values.sources.whole.cells channel)).integralSample) ≤
         quarterRadius (PreparedParents.errorScale caches.parents) requestStage := by
-  have cached (kept : PreparedParents.BlockSources caches values.2.2.1.val.1 requestStage) :
+  have cached (kept : PreparedParents.BlockSources caches values.floors.1 requestStage) :
       normSq ((PathModel.mk ((PreparedParents.sources caches.covered last caches.centeredChain).cells
           channel)).integralSample -
-        (PathModel.mk (kept.2.2.2.1.val.cells channel)).integralSample) ≤
+        (PathModel.mk (kept.whole.cells channel)).integralSample) ≤
           quarterRadius (PreparedParents.errorScale caches.parents) requestStage := by
-    rcases kept with ⟨⟨chain, chainEq⟩, ⟨targets, targetsEq⟩, prepared, whole, rows⟩
+    rcases kept with
+      ⟨chain, targets, prepared, whole, _rows, ⟨chainEq, targetsEq, _preparedEq, wholeEq, _rowsEq, _cellsEq⟩⟩
     cases chainEq
     cases targetsEq
-    have bounded := PreparedParents.later_close caches.covered caches.centeredChain prepared.val last channel order
+    have bounded := PreparedParents.later_close caches.covered caches.centeredChain prepared last channel order
     have sample := congrArg (fun path : Source.Path parameter caches.centeredChain.path =>
-      (PathModel.mk (path.cells channel)).integralSample) whole.property
+      (PathModel.mk (path.cells channel)).integralSample) wholeEq
     have same := congrArg (fun sample => normSq
       ((PathModel.mk ((PreparedParents.sources caches.covered last caches.centeredChain).cells
         channel)).integralSample - sample)) sample
     exact same.trans_le bounded
-  exact cached values.2.2.2.val
+  exact cached values.sources
 
 /-- The actual global Source geometry and six original scalar allowances give one computed comparison scale. -/
 def NumericalSources.comparisonScale
@@ -189,10 +189,10 @@ theorem NumericalSources.comparisonScale_bounds
 
 /-- Both once-computed global floors retain the original caller's model and scalar lower bounds. -/
 theorem NumericalSources.minimum_le :
-    modelFloor ≤ values.2.2.1.val.1 ∧ scalarFloor ≤ values.2.2.1.val.2 := by
-  have original := numericalFloors_minimum bounds forms values.2.1.val
-  exact ⟨original.1.trans_eq (congrArg (fun floors : Nat × Nat => floors.1) values.2.2.1.property).symm,
-    original.2.trans_eq (congrArg (fun floors : Nat × Nat => floors.2) values.2.2.1.property).symm⟩
+    modelFloor ≤ values.floors.1 ∧ scalarFloor ≤ values.floors.2 := by
+  have original := numericalFloors_minimum bounds forms values.rows
+  exact ⟨original.1.trans_eq (congrArg (fun floors : Nat × Nat => floors.1) values.floors_eq).symm,
+    original.2.trans_eq (congrArg (fun floors : Nat × Nat => floors.2) values.floors_eq).symm⟩
 
 /-- Actual independent later programme samples meet the target through one retained global source/scalar acquisition. -/
 private theorem NumericalSources.tails_accurate
@@ -205,10 +205,10 @@ private theorem NumericalSources.tails_accurate
       (Fraction.Order.Field.div_pos_direct
         (Fraction.Order.Field.div_pos_direct positive (by decide +kernel)) (by decide +kernel))
       sourceAccuracy selected.stage)
-    (layers : NumericalLayerRows bounds forms prepared.2.1.val prepared.2.2.1.val.2
+    (layers : NumericalLayerRows bounds forms prepared.rows prepared.floors.2
       (prepared.inputSpans bounds forms scalarFactory unitSpan))
     (channel : Fin 6) {leftLater rightLater : Nat} (leftOrder : selected.stage ≤ leftLater)
-    (rightOrder : trace.budget.fine.selection.stage + prepared.2.2.1.val.2 ≤ rightLater) :
+    (rightOrder : trace.budget.fine.selection.stage + prepared.floors.2 ≤ rightLater) :
     let original := fun index => Source.Cell.prepareCovered caches.covered sourceFloor
       (CellEndpoints.Targets.build caches.centeredChain.path index)
     normSq
@@ -226,7 +226,7 @@ private theorem NumericalSources.tails_accurate
   have firstTwo := Norm.Bounds.normSq_sub_lt_of_quarter_bounds
     (target := target / 4) sourcePaid middlePaid
   let actual := initial.reweight (forms.get channel)
-  let depth := trace.budget.fine.selection.stage + prepared.2.2.1.val.2
+  let depth := trace.budget.fine.selection.stage + prepared.floors.2
   have tail := actual.program.later_close rightOrder
   have tailBasic := (Norm.Basic.normSq_eq_canonical _).trans_le tail
   have swapped := (Norm.Bounds.normSq_sub_symm
@@ -246,41 +246,62 @@ private theorem NumericalSources.tails_accurate
   exact (congrArg normSq (congrArg
     (fun sample => sample - (actual.program.model rightLater).integralSample) readback)).trans_lt final
 
+section
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  DyadicTrace.tail
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Fraction.mul Fraction.add Fraction.div
+
+variable
+  (trace : OwnerTrace leg coarse originalSource (some bounds.timeRequest))
+  (bank : OwnerMoves.Entries trace.moves) (retained : OwnerMoves.Entries.Primitives bounds bank count)
+  (scalar : Layer initial trace.budget.fine.selection.stage) (factory : bank = OwnerMoves.entries trace.moves)
+  (caches : Blocks.ParentCaches (curve := Fibre.frameCurve frame) basis sheet trace.moves.spatialBlocks)
+
+set_option genInjectivity false in
 /-- One actual global acquisition retains its selected stage, original Source/Layer banks, samples and six comparisons.
 
-The exact Sigma uses the original comparison vector and cache owners.
 Selection and both global floors precede the one Source acquisition; all
 scalar Points and shared root/readModel/comparison triples are acquired
 once before the final per-form comparison records are materialized.
 -/
-@[expose] def NumericalSources.ProgrammeRequest
-    (trace : OwnerTrace leg coarse originalSource (some bounds.timeRequest))
-    (bank : OwnerMoves.Entries trace.moves) (retained : OwnerMoves.Entries.Primitives bounds bank count)
-    (scalar : Layer initial trace.budget.fine.selection.stage) (factory : bank = OwnerMoves.entries trace.moves)
-    (caches : Blocks.ParentCaches (curve := Fibre.frameCurve frame) basis sheet trace.moves.spatialBlocks)
+structure NumericalSources.ProgrammeRequest
     (modelFloor scalarFloor pairCurrent : Nat) (target : Fraction.Rational) (positive : 0 < target)
     (sourceAccuracy : AccuracyRequest) (scalarFactory : scalar = initial.layerAt trace.budget.fine.selection.stage)
     (unitSpan : initial.span.lower = 0 ∧ initial.span.upper = 1)
-    (sourceFloor leftStart rightStart : Nat) : Type 2 :=
-  let scale := NumericalSources.comparisonScale (initial := initial) bounds forms caches
-  let smallPositive := Fraction.Order.Field.div_pos_direct
-    (Fraction.Order.Field.div_pos_direct positive (by decide +kernel)) (by decide +kernel)
-  let original := fun index => Source.Cell.prepareCovered caches.covered sourceFloor
-    (CellEndpoints.Targets.build caches.centeredChain.path index)
-  let left := fun channel =>
-    (PreparedParents.program caches.covered caches.centeredChain original channel).approximation
-  let right := fun channel => (initial.reweight (forms.get channel)).program.approximation
-  Σ selected : Geometric.Search.Selection scale (max leftStart rightStart) ((target / 4) / 4),
-  Σ prepared : NumericalSources bounds forms trace bank retained scalar factory caches modelFloor
-      (max scalarFloor selected.stage) pairCurrent ((target / 4) / 4) smallPositive sourceAccuracy selected.stage,
-  Σ layers : NumericalLayerRows bounds forms prepared.2.1.val prepared.2.2.1.val.2
-      (prepared.inputSpans bounds forms scalarFactory unitSpan),
-  Σ _samples : {actual : List (DependentVector (fun _ : Fin 6 => Canonical)) //
-      actual = NumericalLayerRows.samples bounds forms prepared scalarFactory unitSpan layers},
-    {comparisons : CoefficientRequests.LayerBank.ParentSources.ProgramComparisons
-        left right leftStart rightStart target //
-      ∀ channel : Fin 6, (comparisons.get channel).leftIndex = selected.stage ∧
-        (comparisons.get channel).rightIndex = trace.budget.fine.selection.stage + prepared.2.2.1.val.2}
+    (sourceFloor leftStart rightStart : Nat) : Type 2 where
+  /-- The finite search selection paying the combined source and six scalar programme scales. -/
+  selected : Geometric.Search.Selection
+    (NumericalSources.comparisonScale (initial := initial) bounds forms caches)
+    (max leftStart rightStart) ((target / 4) / 4)
+  /-- The retained global Source and per-row preparation bank at the selected stage. -/
+  prepared : NumericalSources bounds forms trace bank retained scalar factory caches modelFloor
+    (max scalarFloor selected.stage) pairCurrent ((target / 4) / 4)
+    (Fraction.Order.Field.div_pos_direct
+      (Fraction.Order.Field.div_pos_direct positive (by decide +kernel)) (by decide +kernel))
+    sourceAccuracy selected.stage
+  /-- The materialized per-row scalar Layer acquisitions on the retained preparations. -/
+  layers : NumericalLayerRows bounds forms prepared.rows prepared.floors.2
+    (prepared.inputSpans bounds forms scalarFactory unitSpan)
+  /-- The retained list of six-channel scalar samples extracted from the acquired layers. -/
+  samples : List (DependentVector (fun _ : Fin 6 => Canonical))
+  /-- The retained samples equal the original `NumericalLayerRows.samples` factory. -/
+  samples_eq : samples = NumericalLayerRows.samples bounds forms prepared scalarFactory unitSpan layers
+  /-- The six operational programme comparisons at the requested independent starts and target. -/
+  comparisons : CoefficientRequests.LayerBank.ParentSources.ProgramComparisons
+    (fun channel => (PreparedParents.program caches.covered caches.centeredChain
+      (fun index => Source.Cell.prepareCovered caches.covered sourceFloor
+        (CellEndpoints.Targets.build caches.centeredChain.path index)) channel).approximation)
+    (fun channel => (initial.reweight (forms.get channel)).program.approximation)
+    leftStart rightStart target
+  /-- Each channel's retained comparison records the selected source stage and global scalar depth. -/
+  indices : ∀ channel : Fin 6, (comparisons.get channel).leftIndex = selected.stage ∧
+    (comparisons.get channel).rightIndex = trace.budget.fine.selection.stage + prepared.floors.2
+
+end
 
 /-- Compare all six actual whole geometric/scalar programmes at independent starts and arbitrary requested accuracy.
 
@@ -310,7 +331,7 @@ def NumericalSources.compareProgrammes
     ((target / 4) / 4) smallPositive
   let prepared := prepareSources bounds forms trace bank retained scalar factory caches modelFloor
     (max scalarFloor selected.stage) pairCurrent ((target / 4) / 4) smallPositive sourceAccuracy selected.stage
-  let lastIndex := trace.budget.fine.selection.stage + prepared.2.2.1.val.2
+  let lastIndex := trace.budget.fine.selection.stage + prepared.floors.2
   let layers := prepared.acquireLayers bounds forms scalarFactory unitSpan
   let samples := NumericalLayerRows.samples bounds forms prepared scalarFactory unitSpan layers
   let original := fun index => Source.Cell.prepareCovered caches.covered sourceFloor
@@ -338,10 +359,10 @@ def NumericalSources.compareProgrammes
           scale selected scales.2.1 scales.2.2 prepared layers channel leftOrder rightOrder }
   let comparisons := DependentVector.ofFn entry
   have indices (channel : Fin 6) : (comparisons.get channel).leftIndex = selected.stage ∧
-      (comparisons.get channel).rightIndex = trace.budget.fine.selection.stage + prepared.2.2.1.val.2 := by
+      (comparisons.get channel).rightIndex = trace.budget.fine.selection.stage + prepared.floors.2 := by
     have same := DependentVector.ofFn_get entry channel
     exact ⟨congrArg (fun actual => actual.leftIndex) same, congrArg (fun actual => actual.rightIndex) same⟩
-  exact ⟨selected, prepared, layers, ⟨samples, rfl⟩, ⟨comparisons, indices⟩⟩
+  exact ⟨selected, prepared, layers, samples, rfl, comparisons, indices⟩
 
 /-- The same actual global request and original six sampler-receipt/comparison payloads at independent named starts.
 
@@ -407,7 +428,7 @@ def NumericalSources.compareNamedProgrammes
     (PreparedParents.program caches.covered caches.centeredChain original channel).approximation
   let right := fun channel => (initial.reweight (forms.get channel)).program.approximation
   let comparisons := CoefficientRequests.LayerBank.namedRows left right rawLeftStart rawRightStart
-    leftStart rightStart target positive raw.2.2.2.2.val
+    leftStart rightStart target positive raw.comparisons
   exact ⟨raw, comparisons⟩
 
 /-- The six original whole Source/scalar programme outputs are operationally equivalent on their retained owners.

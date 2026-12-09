@@ -32,7 +32,7 @@ private abbrev membershipDecidable (entry : Fin count) (values : List (Fin count
 namespace Orbit
 
 /-- Every original forward iterate remains in a supplied forward-closed original finite carrier. -/
-theorem iterate_mem (bijection : Bijection count count) (carrier : List (Fin count))
+private theorem iterate_mem_closed_carrier (bijection : Bijection count count) (carrier : List (Fin count))
     (closed : ∀ entry ∈ carrier, bijection.forward entry ∈ carrier) (start : Fin count) (member : start ∈ carrier)
     (steps : Nat) : iterateForward bijection steps start ∈ carrier := by
   induction steps with
@@ -44,7 +44,7 @@ theorem contained (orbit : Orbit bijection start) (carrier : List (Fin count))
     (closed : ∀ entry ∈ carrier, bijection.forward entry ∈ carrier) (member : start ∈ carrier)
     (entry : Fin count) (visited : entry ∈ orbit.nodes) : entry ∈ carrier := by
   rcases (orbit.mem_nodes entry).mp visited with ⟨index, located⟩
-  have retained := iterate_mem bijection carrier closed start member index.val
+  have retained := iterate_mem_closed_carrier bijection carrier closed start member index.val
   rewrite [← orbit.node_eq index, located] at retained
   exact retained
 

@@ -37,7 +37,7 @@ public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.Regula
 import Purelib.RootIsolation.SquareRoot.Grid.Inclusion.WindowOrder
 import Init.Data.List.Basic
 import Init.Data.List.Lemmas
-public import Init.Data.List.Sublist
+import Init.Data.List.Sublist
 import Init.Prelude
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Basic
@@ -179,56 +179,65 @@ theorem regularConnector_mono
       · exact Or.inl ⟨selected, present.trans sublist, equal⟩
       · exact Or.inr ⟨selected, present.trans sublist, equal⟩
 
- set_option genInjectivity false in
+set_option genInjectivity false in
+/-- Final-sheet, word, value, area-split and connector-factor laws for `ResplitCompiled`. -/
+structure ResplitCompiledLaws {tree : CellCircuits bank.grid start}
+    (partition : CircuitPartition faces tree) (sheet finish : Fin 2)
+    (word : List (OrientedEdge vertices.count))
+    (regulars : List (ResplitRegularOccurrence (faces := faces) included edges vertices))
+    (regularWord : List (OrientedEdge vertices.count))
+    (areaTerms connectorTerms : List (AreaTerm vertices.count)) : Prop where
+  /-- The original full circuit product reaches this exact retained final sheet. -/
+  target_eq : RootEdgeBank.target edges (included.resplit tree.product member) sheet = finish
+  /-- The retained kept circuit product reaches the same actual final sheet. -/
+  kept_target_eq : RootEdgeBank.target edges (included.resplit partition.kept.product member) sheet = finish
+  /-- The cached word is exactly the retained original boundary or kept product after resplitting on its actual sheet.
+  -/
+  word_eq : word = edges.indexedEdges vertices (included.resplit partition.kept.product member) sheet
+  /-- The regular-word cache is exactly the retained occurrence-list flattening. -/
+  regularWord_eq : regularWord = regulars.flatMap ResplitRegularOccurrence.word
+  /-- The original full circuit value is the kept word value plus all actual regular boundary values. -/
+  values : ∀ (value : OrientedEdge vertices.count → Data.Gaussian.Basic.Canonical),
+    (∀ edge, value edge.reverse = -value edge) →
+    edges.chainValue vertices value (included.resplit tree.product member) sheet =
+      SewingRetraction.wordValue value word +
+        CellBoundary.sumValues (fun occurrence => SewingRetraction.wordValue value occurrence.word) regulars
+  /-- The original full circuit area is the kept word area plus every retained area correction. -/
+  areas : ∀ (value : OrientedEdge vertices.count → Data.Gaussian.Basic.Canonical),
+    (∀ edge, value edge.reverse = -value edge) →
+    edges.chainArea vertices value (included.resplit tree.product member) sheet =
+      RetracingWords.wordArea value word + AreaTerm.total value areaTerms
+  /-- The complete retained correction separates into actual regular polygon areas and exact connector terms. -/
+  area_split : ∀ value : OrientedEdge vertices.count → Data.Gaussian.Basic.Canonical,
+    AreaTerm.total value areaTerms =
+      CellBoundary.sumValues (fun occurrence => RetracingWords.wordArea value occurrence.word) regulars +
+        AreaTerm.total value connectorTerms
+  /-- Every retained connector has an actual regular factor with certified ordered-sublist multiplicity. -/
+  connector_factors : ∀ term ∈ connectorTerms, RegularConnector included edges vertices regulars term
+
+set_option genInjectivity false in
 /-- The original ordered circuit partition evaluated on an enlarged grid with all regular areas and connector terms
 retained.
 
 Exact final-sheet, word, value and area readbacks preserve original occurrences and bound each connector's regular
 factor by an actual ordered sublist. -/
-structure ResplitCompiled {tree : CellCircuits bank.grid start} (partition :
-  CircuitPartition faces tree)
-    (sheet : Fin 2) where
-  /-- The actual final sheet after the retained resplit circuit product. -/ finish : Fin 2
-  /-- The original full circuit product reaches this exact retained final sheet. -/ target_eq : RootEdgeBank.target
-    edges (included.resplit tree.product member) sheet = finish
-  /-- The retained kept circuit product reaches the same actual final sheet. -/ kept_target_eq : RootEdgeBank.target
-    edges (included.resplit partition.kept.product member) sheet = finish
-  /-- The cached exact lifted indexed word on the enlarged grid. -/ word : List (OrientedEdge vertices.count)
-  /-- The cached word is exactly the retained original boundary or kept product after resplitting on its actual sheet.
-  -/
-  word_eq : word = edges.indexedEdges vertices (included.resplit partition.kept.product member) sheet
-  /-- The original ordered regular boundary occurrences with their actual enlarged-grid words and sheets. -/ regulars :
-    List
-    (ResplitRegularOccurrence
-    (faces := faces) included edges vertices)
-  /-- The cached concatenation of all actual retained regular boundary words. -/ regularWord : List (OrientedEdge
-    vertices.count)
-  /-- The regular-word cache is exactly the retained occurrence-list flattening. -/ regularWord_eq : regularWord =
-    regulars.flatMap
-    ResplitRegularOccurrence.word
-  /-- The complete retained polygon and connector area corrections. -/ areaTerms : List (AreaTerm
-    vertices.count)
-  /-- The retained cross terms remaining after actual regular polygon areas are separated. -/ connectorTerms : List
-    (AreaTerm vertices.count)
-  /-- The original full circuit value is the kept word value plus all actual regular boundary values. -/ values : ∀
-    (value : OrientedEdge vertices.count → Data.Gaussian.Basic.Canonical), (∀ edge, value edge.reverse = -value
-    edge) →
-    edges.chainValue vertices value (included.resplit tree.product member) sheet =
-      SewingRetraction.wordValue value word + CellBoundary.sumValues (fun occurrence => SewingRetraction.wordValue value
-        occurrence.word) regulars
-  /-- The original full circuit area is the kept word area plus every retained area correction. -/ areas : ∀ (value :
-    OrientedEdge vertices.count → Data.Gaussian.Basic.Canonical), (∀ edge, value edge.reverse = -value edge) →
-    edges.chainArea vertices value (included.resplit tree.product member) sheet = RetracingWords.wordArea value word +
-      AreaTerm.total value areaTerms
-  /-- The complete retained correction separates into actual regular polygon areas and exact connector terms. -/
-    area_split : ∀ value : OrientedEdge vertices.count → Data.Gaussian.Basic.Canonical,
-    AreaTerm.total value areaTerms = CellBoundary.sumValues (fun occurrence => RetracingWords.wordArea value
-      occurrence.word) regulars +
-      AreaTerm.total value connectorTerms
-  /-- Every retained connector has an actual regular factor with certified ordered-sublist multiplicity. -/
-    connector_factors : ∀ term ∈ connectorTerms,
-    RegularConnector
-    included edges vertices regulars term
+structure ResplitCompiled {tree : CellCircuits bank.grid start}
+    (partition : CircuitPartition faces tree) (sheet : Fin 2) where
+  /-- The actual final sheet after the retained resplit circuit product. -/
+  finish : Fin 2
+  /-- The cached exact lifted indexed word on the enlarged grid. -/
+  word : List (OrientedEdge vertices.count)
+  /-- The original ordered regular boundary occurrences with their actual enlarged-grid words and sheets. -/
+  regulars : List (ResplitRegularOccurrence (faces := faces) included edges vertices)
+  /-- The cached concatenation of all actual retained regular boundary words. -/
+  regularWord : List (OrientedEdge vertices.count)
+  /-- The complete retained polygon and connector area corrections. -/
+  areaTerms : List (AreaTerm vertices.count)
+  /-- The retained cross terms remaining after actual regular polygon areas are separated. -/
+  connectorTerms : List (AreaTerm vertices.count)
+  /-- Final-sheet, word, value, area-split and connector-factor laws for this resplit compilation. -/
+  laws : ResplitCompiledLaws included edges vertices member partition sheet finish word regulars regularWord
+    areaTerms connectorTerms
 
 constructive_injectivity ResplitCompiled
 
@@ -241,6 +250,57 @@ variable {included edges vertices member} {tree : CellCircuits
   bank.grid start}
   {partition : CircuitPartition
     faces tree} {sheet : Fin 2}
+
+/-- The original full circuit product reaches this exact retained final sheet. -/
+theorem target_eq (compiled : ResplitCompiled included edges vertices member partition sheet) :
+    RootEdgeBank.target edges (included.resplit tree.product member) sheet = compiled.finish :=
+  compiled.laws.target_eq
+
+/-- The retained kept circuit product reaches the same actual final sheet. -/
+theorem kept_target_eq (compiled : ResplitCompiled included edges vertices member partition sheet) :
+    RootEdgeBank.target edges (included.resplit partition.kept.product member) sheet = compiled.finish :=
+  compiled.laws.kept_target_eq
+
+/-- The cached word is exactly the retained original boundary or kept product after resplitting on its actual sheet. -/
+theorem word_eq (compiled : ResplitCompiled included edges vertices member partition sheet) :
+    compiled.word = edges.indexedEdges vertices (included.resplit partition.kept.product member) sheet :=
+  compiled.laws.word_eq
+
+/-- The regular-word cache is exactly the retained occurrence-list flattening. -/
+theorem regularWord_eq (compiled : ResplitCompiled included edges vertices member partition sheet) :
+    compiled.regularWord = compiled.regulars.flatMap ResplitRegularOccurrence.word :=
+  compiled.laws.regularWord_eq
+
+/-- The original full circuit value is the kept word value plus all actual regular boundary values. -/
+theorem values (compiled : ResplitCompiled included edges vertices member partition sheet) :
+    ∀ (value : OrientedEdge vertices.count → Data.Gaussian.Basic.Canonical),
+      (∀ edge, value edge.reverse = -value edge) →
+      edges.chainValue vertices value (included.resplit tree.product member) sheet =
+        SewingRetraction.wordValue value compiled.word +
+          CellBoundary.sumValues (fun occurrence => SewingRetraction.wordValue value occurrence.word)
+            compiled.regulars :=
+  compiled.laws.values
+
+/-- The original full circuit area is the kept word area plus every retained area correction. -/
+theorem areas (compiled : ResplitCompiled included edges vertices member partition sheet) :
+    ∀ (value : OrientedEdge vertices.count → Data.Gaussian.Basic.Canonical),
+      (∀ edge, value edge.reverse = -value edge) →
+      edges.chainArea vertices value (included.resplit tree.product member) sheet =
+        RetracingWords.wordArea value compiled.word + AreaTerm.total value compiled.areaTerms :=
+  compiled.laws.areas
+
+/-- The complete retained correction separates into actual regular polygon areas and exact connector terms. -/
+theorem area_split (compiled : ResplitCompiled included edges vertices member partition sheet) :
+    ∀ value : OrientedEdge vertices.count → Data.Gaussian.Basic.Canonical,
+      AreaTerm.total value compiled.areaTerms =
+        CellBoundary.sumValues (fun occurrence => RetracingWords.wordArea value occurrence.word)
+          compiled.regulars + AreaTerm.total value compiled.connectorTerms :=
+  compiled.laws.area_split
+
+/-- Every retained connector has an actual regular factor with certified ordered-sublist multiplicity. -/
+theorem connector_factors (compiled : ResplitCompiled included edges vertices member partition sheet) :
+    ∀ term ∈ compiled.connectorTerms, RegularConnector included edges vertices compiled.regulars term :=
+  compiled.laws.connector_factors
 
 /-- Every retained connector correction is a cross term and carries no independent polygon area. -/
 theorem connector_only (compiled :
@@ -285,9 +345,10 @@ theorem regularWord_values (compiled :
     ResplitRegularOccurrence
     (faces := faces) included edges vertices :=
     ⟨face.cell, face.member, ⟨index, face, indexed, rfl⟩, localSheet, word, rfl⟩
-  refine ⟨sheet, face.resplit_based_target included edges vertices reference stem member sheet, rfl, [], rfl,
-    [occurrence], word, (Append.append_nil word).symm, [.polygon word, .cross 2 stemWord word],
-    [.cross 2 stemWord word], ?_, ?_, ?_, ?_⟩
+  refine ⟨sheet, [], [occurrence], word, [.polygon word, .cross 2 stemWord word],
+    [.cross 2 stemWord word],
+    ⟨face.resplit_based_target included edges vertices reference stem member sheet, rfl, rfl,
+      (Append.append_nil word).symm, ?_, ?_, ?_, ?_⟩⟩
   · intro value anti
     change edges.chainValue vertices value (included.resplit (stem.based face.boundary) member) sheet =
       0 + (edges.chainValue vertices value (included.resplit face.boundary (face.cell.anchor_mem face.member))
@@ -325,13 +386,15 @@ resulting cross terms. -/
       included edges vertices member lastPartition initial.finish) :
     ResplitCompiled
       included edges vertices member (.append firstPartition lastPartition) sheet := by
-  refine ⟨final.finish, ?_, ?_, initial.word ++ final.word, ?_, initial.regulars ++ final.regulars,
-    initial.regularWord ++ final.regularWord, ?_, initial.areaTerms ++ final.areaTerms ++
+  refine ⟨final.finish, initial.word ++ final.word, initial.regulars ++ final.regulars,
+    initial.regularWord ++ final.regularWord,
+    initial.areaTerms ++ final.areaTerms ++
       [.cross 1 initial.word final.regularWord, .cross 1 initial.regularWord final.word,
         .cross 1 initial.regularWord final.regularWord],
     initial.connectorTerms ++ final.connectorTerms ++
       [.cross 1 initial.word final.regularWord, .cross 1 initial.regularWord final.word,
-        .cross 1 initial.regularWord final.regularWord], ?_, ?_, ?_, ?_⟩
+        .cross 1 initial.regularWord final.regularWord],
+    ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩
   · rw [CellCircuits.product, included.resplit_append _ _ member member, RootEdgeBank.target_append edges,
       initial.target_eq, final.target_eq]
   · rw [CircuitPartition.kept, CellCircuits.product, included.resplit_append _ _ member member,
@@ -395,18 +458,18 @@ enumeration is performed. -/
   CircuitPartition faces tree) → (sheet : Fin 2) →
     ResplitCompiled
       included edges vertices member partition sheet
-  | _, .nil, sheet => ⟨sheet, rfl, rfl, [], rfl, [], [], rfl, [], [],
-      fun _ _ => (add_zero _).symm, fun _ _ => (add_zero _).symm, fun _ => (add_zero _).symm,
-      fun _ belongs => (List.not_mem_nil belongs).elim⟩
+  | _, .nil, sheet => ⟨sheet, [], [], [], [], [],
+      ⟨rfl, rfl, rfl, rfl, fun _ _ => (add_zero _).symm, fun _ _ => (add_zero _).symm,
+        fun _ => (add_zero _).symm, fun _ belongs => (List.not_mem_nil belongs).elim⟩⟩
   | _, .regular location, _ =>
     ResplitCompiled.ofRegular
     reference location
   | .cell cell onGrid stem, .hole _, sheet =>
       let walk := included.resplit
         (stem.based (CellBoundary.Cell.boundaryWalk cell onGrid)) member
-      ⟨RootEdgeBank.target edges walk sheet, rfl, rfl, edges.indexedEdges vertices walk sheet, rfl, [], [], rfl, [], [],
-        fun _ _ => (add_zero _).symm, fun _ _ => (add_zero _).symm, fun _ => (add_zero _).symm,
-        fun _ belongs => (List.not_mem_nil belongs).elim⟩
+      ⟨RootEdgeBank.target edges walk sheet, edges.indexedEdges vertices walk sheet, [], [], [], [],
+        ⟨rfl, rfl, rfl, rfl, fun _ _ => (add_zero _).symm, fun _ _ => (add_zero _).symm,
+          fun _ => (add_zero _).symm, fun _ belongs => (List.not_mem_nil belongs).elim⟩⟩
   | _, .append first last, sheet =>
       let initial :=
         compileResplit

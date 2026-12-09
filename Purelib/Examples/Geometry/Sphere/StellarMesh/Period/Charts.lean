@@ -11,6 +11,7 @@ import Purelib.LinearAlgebra.Coordinates2.Matrix.RationalFunctions
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Dependent
+import Purelib.Data.Vector.Dependent.Parallel
 import Purelib.Geometry.Plane.Point.RationalMap.Affine
 import Purelib.Geometry.Plane.Point.RationalMap.Composition.SharedDenominator
 import Purelib.Geometry.Plane.Point.Vector.Matrix
@@ -43,19 +44,19 @@ private def toSectorExpressions :
     DependentVector fun quarter : Quadrant => RationalMap.Expressions (Sector.Triangle.toSector quarter) :=
   .ofFn fun quarter => RationalMap.Expressions.ofMap (Sector.Triangle.toSector quarter)
 
-/-- Cached stereographic metric pullbacks along the four forward sector-triangle maps. -/
-private def toSectorPullbacks :
-    DependentVector fun quarter : Quadrant => Field.Pullback Stereographic.metric (toSectorExpressions.get quarter) :=
-  .ofFn fun quarter => Field.Pullback.ofMap Stereographic.metric (toSectorExpressions.get quarter)
+/-- Stereographic metric pullback along one forward sector-triangle map. -/
+private def toSectorPullback (quarter : Quadrant) :
+    Field.Pullback Stereographic.metric (toSectorExpressions.get quarter) :=
+  Field.Pullback.ofMap Stereographic.metric (toSectorExpressions.get quarter)
 
 /-- The composite map from one quadrant's native triangle into the opposite stereographic hemisphere. -/
 private def overlapMap (quarter : Quadrant) : RationalMap :=
   Transition.map.compose (Sector.Triangle.toSector quarter)
 
-/-- Cached partial-derivative banks for the four crossed hemisphere overlap maps. -/
+/-- Cached partial-derivative banks for the four crossed hemisphere overlap maps, evaluated on demand in parallel. -/
 private def overlapExpressions :
-    DependentVector fun quarter : Quadrant => RationalMap.Expressions (overlapMap quarter) :=
-  .ofFn fun quarter => RationalMap.Expressions.ofMap (overlapMap quarter)
+    Thunk (DependentVector fun quarter : Quadrant => RationalMap.Expressions (overlapMap quarter)) :=
+  Thunk.mk fun _ => DependentVector.ofFnParallelWith 4 fun quarter => RationalMap.Expressions.ofMap (overlapMap quarter)
 
 /-- Each forward sector-triangle map is admitted with positive Jacobian determinant on its domain. -/
 private theorem toSector_admitted (quarter : Quadrant) (point : Point Rational)
@@ -137,7 +138,7 @@ private def hemisphereProgram (first last : Fin 8) : (map : RationalMap) × Rati
   let quarter := Cells.quadrant first
   if first.val < 4 ↔ last.val < 4 then
     ⟨Sector.Triangle.toSector quarter, toSectorExpressions.get quarter⟩
-  else ⟨overlapMap quarter, overlapExpressions.get quarter⟩
+  else ⟨overlapMap quarter, overlapExpressions.get.get quarter⟩
 
 /-- The original directed coordinates of the selected hemisphere transition. -/
 private abbrev hemisphereMap (first last : Fin 8) : RationalMap := (hemisphereProgram first last).1
@@ -329,10 +330,10 @@ identities are unresolved, the original literal check can still run.
 /-- The original compact chart and its retained phi pullback have identical Gram readbacks. -/
 private theorem compactForm (first : Fin 8) (point : Point Rational)
     (inside : (charts.triangles first).Contains point) :
-    (charts.observed first).formAt point = (toSectorPullbacks.get (Cells.quadrant first)).source.formAt point := by
+    (charts.observed first).formAt point = (toSectorPullback (Cells.quadrant first)).source.formAt point := by
   let quarter := Cells.quadrant first
   let expressions := toSectorExpressions.get quarter
-  let pullback := toSectorPullbacks.get quarter
+  let pullback := toSectorPullback quarter
   have native := parameter_mem first point inside
   let datum := RationalMap.Differential.ofPoint expressions point (toSector_admitted quarter point native)
   have original := pullback.source_admitted datum (Stereographic.metric_admitted datum.image)
@@ -350,9 +351,9 @@ private theorem compactForm (first : Fin 8) (point : Point Rational)
 private theorem overlap_determinant (quarter : Quadrant) (point : Point Rational)
     (domain : Sector.Triangle.Contains quarter point)
     (overlap : Transition.Overlap ((Sector.Triangle.toSector quarter).eval point)) :
-    0 < (overlapExpressions.get quarter).determinant.eval (Point.environment point) := by
+    0 < (overlapExpressions.get.get quarter).determinant.eval (Point.environment point) := by
   have identity := RationalMap.Expressions.determinant_compose Transition.expressions
-    (toSectorExpressions.get quarter) (overlapExpressions.get quarter) point
+    (toSectorExpressions.get quarter) (overlapExpressions.get.get quarter) point
     (Sector.Triangle.toSector_defined quarter point) (Transition.map_defined _ overlap)
   exact identity.symm ▸ Arithmetic.mul_pos_direct
     (Transition.determinant_positive _ overlap)
@@ -361,12 +362,12 @@ private theorem overlap_determinant (quarter : Quadrant) (point : Point Rational
 /-- The original direct crossed pullback reads the same native form at its genuine chart-domain point. -/
 private theorem overlap_form (quarter : Quadrant) (point : Point Rational)
     (overlap : Transition.Overlap ((Sector.Triangle.toSector quarter).eval point)) :
-    (toSectorPullbacks.get quarter).source.formAt point =
+    (toSectorPullback quarter).source.formAt point =
       (Stereographic.metric.formAt ((overlapMap quarter).eval point)).pullback
-        (Matrix.RationalFunctions.eval (Point.environment point) (overlapExpressions.get quarter).jacobian) := by
+        (Matrix.RationalFunctions.eval (Point.environment point) (overlapExpressions.get.get quarter).jacobian) := by
   let expressions := toSectorExpressions.get quarter
-  let pullback := toSectorPullbacks.get quarter
-  let partials := overlapExpressions.get quarter
+  let pullback := toSectorPullback quarter
+  let partials := overlapExpressions.get.get quarter
   let direct := Field.Pullback.ofMap Stereographic.metric partials
   have mapDomain := Sector.Triangle.toSector_defined quarter point
   have outerDomain := Transition.map_defined _ overlap
@@ -400,7 +401,7 @@ private theorem hemisphereMetric (first last : Fin 8) (point : Point Rational)
   by_cases same : first.val < 4 ↔ last.val < 4
   · rw [ite_eq_left same]
     exact ⟨Sector.Triangle.toSector_determinant_positive quarter (toSectorExpressions.get quarter) point domain,
-      original.trans ((toSectorPullbacks.get quarter).source_form point
+      original.trans ((toSectorPullback quarter).source_form point
         (Sector.Triangle.toSector_defined quarter point) (Stereographic.metric_admitted native).1)⟩
   · rw [ite_eq_right same]
     have overlap := overlap_positive first last same native inSource atCommon

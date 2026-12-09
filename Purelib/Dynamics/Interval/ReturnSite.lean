@@ -1,8 +1,10 @@
 module
 
+public import Purelib.Polynomial.Ascending.Rational.Iteration.Return.Sign
+public import Purelib.Polynomial.Ascending.Rational.Iteration.Return.Table
 public import Purelib.Dynamics.Interval.EndpointCover
-public import Purelib.Dynamics.Interval.PolyIVT
-public import Purelib.Polynomial.Ascending.Rational.Iteration.Return.Zero
+import Purelib.Dynamics.Interval.PolyIVT
+import Purelib.Polynomial.Ascending.Rational.Iteration.Return.Zero
 public import Purelib.RootIsolation.Real.TotalBank
 import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Gaussian.Name.Coherent.RealOrder.Transport

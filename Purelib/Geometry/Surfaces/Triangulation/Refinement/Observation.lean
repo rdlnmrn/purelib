@@ -444,6 +444,7 @@ abbrev reading (bank : TargetBank (target := target) sources words comparisons h
 
 end TargetBank
 
+set_option genInjectivity false in
 /-- Retain the actual binary source fold and its synchronized geometric view.
 
 The first comparison derives the root reading from original chart/cut
@@ -451,13 +452,19 @@ geometry. The second realizes this actual binary fold by the retained
 geometric fold. Its finite sample equation uses the displayed target fiber,
 including every occurrence and its original permutation multiplicity.
 -/
-abbrev Interpretation (views : OwnerCorner owner → GeometricApproximation)
-    (occurrences : List (OwnerCorner owner)) (reading : CoherentNamed) :=
-  (value : CoherentNamed) × (geometric : GeometricApproximation) ×
-  NamedEquivalent reading.name value.name ×
-  {_toView : NamedEquivalent value.name geometric.toApproximation.toNamed //
-    ∀ stage, geometric.sample stage =
-      Norm.Sum.Basic.gaussianSum (occurrences.map fun occurrence => (views occurrence).sample stage)}
+structure Interpretation (views : OwnerCorner owner → GeometricApproximation)
+    (occurrences : List (OwnerCorner owner)) (reading : CoherentNamed) where
+  /-- The actual binary folded source reading. -/
+  value : CoherentNamed
+  /-- The synchronized binary folded geometric approximation view. -/
+  geometric : GeometricApproximation
+  /-- The derived comparison between the root source reading and this binary fold. -/
+  relation : NamedEquivalent reading.name value.name
+  /-- The comparison realizing the binary fold by its retained geometric view. -/
+  toView : NamedEquivalent value.name geometric.toApproximation.toNamed
+  /-- Every finite sample of the retained geometric fold sums the displayed target fiber views. -/
+  sample_eq : ∀ stage, geometric.sample stage =
+    Norm.Sum.Basic.gaussianSum (occurrences.map fun occurrence => (views occurrence).sample stage)
 
 /-- Construct the actual binary fold and geometric view through one original tree traversal.
 
@@ -493,9 +500,9 @@ private def interpretWithViews
       let view := selectView occurrence head
       let relation := Metric.Sector.Observation.isometry_reading chart actual.property actual.val terminal
       let toView := Additive.Sum.headEquivalent head view (viewOriginal occurrence)
-      ⟨head, view, relation, ⟨toView, fun stage => by
+      ⟨head, view, relation, toView, fun stage => by
         change view.sample stage = view.sample stage + 0
-        exact (Basic.add_zero (view.sample stage)).symm⟩⟩
+        exact (Basic.add_zero (view.sample stage)).symm⟩
   | _, _, .cut corner initial terminal before after, actual =>
       let first := interpretWithViews sources words comparisons heads periods denominators bank
         diagonalForm diagonal quarters periodProgram period_original selectView viewOriginal before actual.2.1
@@ -504,26 +511,26 @@ private def interpretWithViews
       let addition := Metric.Sector.Observation.cut_reading corner initial terminal
         (root before actual.2.1) (root after actual.2.2) actual.1
         diagonalForm diagonal quarters periodProgram period_original
-      let fold := CoherentNamed.add first.1 last.1
-      let view := first.2.1.add last.2.1
+      let fold := CoherentNamed.add first.value last.value
+      let view := first.geometric.add last.geometric
       let relation := addition.symm.trans (coherentAdd_respects
-        (root before actual.2.1).source.reading first.1
-        (root after actual.2.2).source.reading last.1 first.2.2.1 last.2.2.1)
-      let toView := Comparison.coherentAdd_equivalent_geometricAdd first.1 last.1 first.2.1 last.2.1
-        first.2.2.2.val last.2.2.2.val
-      ⟨fold, view, relation, ⟨toView, fun stage => by
-        change first.2.1.sample stage + last.2.1.sample stage = _
+        (root before actual.2.1).source.reading first.value
+        (root after actual.2.2).source.reading last.value first.relation last.relation)
+      let toView := Comparison.coherentAdd_equivalent_geometricAdd first.value last.value
+        first.geometric last.geometric first.toView last.toView
+      ⟨fold, view, relation, toView, fun stage => by
+        change first.geometric.sample stage + last.geometric.sample stage = _
         rewrite [Map.map_append, Norm.Sum.Basic.gaussianSum_append]
         exact congrArg₂ (fun first last : Canonical => first + last)
-          (first.2.2.2.property stage) (last.2.2.2.property stage)⟩⟩
+          (first.sample_eq stage) (last.sample_eq stage)⟩
   | _, _, .permute previous ordering, actual =>
       let retained := interpretWithViews sources words comparisons heads periods denominators bank
         diagonalForm diagonal quarters periodProgram period_original selectView viewOriginal previous actual
-      ⟨retained.1, retained.2.1, retained.2.2.1, ⟨retained.2.2.2.val, fun stage =>
-        (retained.2.2.2.property stage).trans
+      ⟨retained.value, retained.geometric, retained.relation, retained.toView, fun stage =>
+        (retained.sample_eq stage).trans
           (Norm.Sum.Basic.gaussianSum_map_perm
             (fun occurrence => (selectView occurrence (TargetBank.reading bank occurrence)).sample stage)
-            ordering)⟩⟩
+            ordering)⟩
 
 /-- Interpret an original inherited tree while adopting the same supplied target sampling-view bank.
 
@@ -583,7 +590,7 @@ def interpret
   let retained := interpretWithViews sources words comparisons heads periods denominators bank
     diagonalForm diagonal quarters periodProgram period_original
     (fun _ head => GeometricApproximation.ofNamed head.name) (fun _ => rfl) tree actual
-  ⟨retained.1, retained.2.2.1⟩
+  ⟨retained.value, retained.relation⟩
 
 namespace Interpretation
 
@@ -614,9 +621,9 @@ def ordered (actual : Interpretation views occurrences reading)
     exact (congrArg (fun candidate : GeometricApproximation => candidate.sample stage) geometricOriginal).trans
       (retained.trans (congrArg Norm.Sum.Basic.gaussianSum flattened))
   let middle := Sequence.Name.Equivalence.approximationEquivalent_toNamed
-    (Sequence.Equivalence.approximationEquivalentOfSamplesEq actual.2.1.toApproximation geometric.toApproximation
-      (fun stage => (actual.2.2.2.property stage).trans (sample stage).symm))
-  actual.2.2.1.trans (actual.2.2.2.val.trans (middle.trans after.symm))
+    (Sequence.Equivalence.approximationEquivalentOfSamplesEq actual.geometric.toApproximation geometric.toApproximation
+      (fun stage => (actual.sample_eq stage).trans (sample stage).symm))
+  actual.relation.trans (actual.toView.trans (middle.trans after.symm))
 
 end Interpretation
 

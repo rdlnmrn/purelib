@@ -26,7 +26,6 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Cof
 
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.FrameChange.Domain.Jacobian.Boundary.SurfaceReference
 
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 public import Purelib.Geometry.Rational.Plane.Turn.Path.Differential
 public import Purelib.Polynomial.Dense.Rational.Pair.Path.Differential
@@ -37,14 +36,12 @@ public import Purelib.Data.Vector.Dependent
 public import Purelib.Data.Vector.Basic
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
-import Purelib.Geometry.Plane.Metric.Gram
 import Purelib.Geometry.Plane.Point.Basic
 import Purelib.Geometry.Plane.Point.RationalMap
 import Purelib.Polynomial.Multivariate.Sparse
 import Purelib.RationalFunctions.Multivariate.Basic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
-import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
 import Purelib.LinearAlgebra.Coordinates2.Matrix.RationalFunctions
 import Purelib.Integration.Program.Gaussian.Admission.Reversal
 import Purelib.Geometry.Surfaces.Triangulation.Face
@@ -254,7 +251,6 @@ private theorem faceMeanings_original : faceMeanings = meanings := adopted_origi
 /-- Each scalar original connector getter keeps its complete old operational value. -/
 private theorem faceMeaning_original (index : Fin 6) : faceMeanings.get index = meanings.get index :=
   congrArg (fun bank : CoframeConnectorSources Boundary.observations => bank.get index) faceMeanings_original
-
 
 end Coframe.Triangle.Angular.Source.Boundary.Connectors
 

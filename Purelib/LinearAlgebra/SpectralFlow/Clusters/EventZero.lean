@@ -102,13 +102,8 @@ theorem characteristic_zero_residual {n : Nat} {piece : RawPiece n} {value : Rat
   exact quarterRadius_nonneg (by decide) index
 
 set_option genInjectivity false in
-/-- The original event-time spectrum and its selected zero root.
-
-The location retains the original residual-selection cache and factor/root
-index. Its determinant proof concerns the same original piece and parameter. -/
-structure EventZero {n : Nat} (piece : RawPiece n) (value : Rational) where
-  /-- The original determinant inventory. -/
-  inventory : PieceDeterminantInventory piece
+/-- Retained positive determinant-factor isolation branch for an event-time zero. -/
+structure EventZeroFactor {n : Nat} {piece : RawPiece n} (inventory : PieceDeterminantInventory piece) where
   /-- The original positive multiplicity preprocessing. -/
   preprocessing : Compute.PositivePreprocessing inventory.polynomial
   /-- The ordered factors returned by that isolation. -/
@@ -120,6 +115,10 @@ structure EventZero {n : Nat} (piece : RawPiece n) (value : Rational) where
     (Part.Factor.toPart left.factor) (Part.Factor.toPart right.factor)
   /-- The factors and preprocessing are the actual retained isolation result. -/
   observed : inventory.isolation.result = .positive preprocessing factors nonempty pairwise
+
+set_option genInjectivity false in
+/-- Selected linear determinant factor and its real exact root at the event parameter. -/
+structure EventZeroRoot (factors : List FTA.Multiplicity.Basic.BoxFactor) (value : Rational) where
   /-- The original factor occurrence. -/
   factorIndex : Fin factors.length
   /-- The exact root returned by that factor. -/
@@ -132,6 +131,19 @@ structure EventZero {n : Nat} (piece : RawPiece n) (value : Rational) where
   real : root.point.im = 0
   /-- The event parameter is the real coordinate of that original root. -/
   atValue : root.point.re = value
+
+set_option genInjectivity false in
+/-- The original event-time spectrum and its selected zero root.
+
+The location retains the original residual-selection cache and factor/root
+index. Its determinant proof concerns the same original piece and parameter. -/
+structure EventZero {n : Nat} (piece : RawPiece n) (value : Rational) where
+  /-- The original determinant inventory. -/
+  inventory : PieceDeterminantInventory piece
+  /-- The retained positive determinant-factor isolation branch. -/
+  factor : EventZeroFactor inventory
+  /-- The selected linear factor and real exact root at `value`. -/
+  selected : EventZeroRoot factor.factors value
   /-- The computed characteristic isolation at the event time. -/
   spectrum : RationalSpectrum piece value
   /-- The original evaluated matrix is singular. -/
@@ -168,8 +180,9 @@ def ExactIncidences.eventZero {n : Nat} {pieces : List (RawPiece n)}
   have singular := exactFactor_determinant_zero inventory observed index root real
   rw [atValue] at singular
   let spectrum := RationalSpectrum.prepare (pieces.get (incidences.occurrences.get slot).1) value
-  exact ⟨inventory, preprocessing, factors, nonempty, pairwise, observed, index, root, degree, _branch,
-    real, atValue, spectrum, singular, spectrum.locateResidual (GeometricApproximation.exact 0) 0 (by decide)
+  exact ⟨inventory, ⟨preprocessing, factors, nonempty, pairwise, observed⟩,
+    ⟨index, root, degree, _branch, real, atValue⟩,
+    spectrum, singular, spectrum.locateResidual (GeometricApproximation.exact 0) 0 (by decide)
       (characteristic_zero_residual singular)⟩
 
 end Purelib.LinearAlgebra.SpectralFlow.Clusters

@@ -11,7 +11,7 @@ import Purelib.Data.List.OfFn.Basic
 public import Purelib.Data.Rat.List.Maximum
 public import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Data.Rat.Interval.Bounds
+public import Purelib.Data.Rat.Interval.Bounds
 import Purelib.Tactic.Ring
 
 /-! # Ambient fiber motions of synchronized productive coordinates -/

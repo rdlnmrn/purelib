@@ -26,7 +26,7 @@ open Purelib.Approximation.Gaussian.Name.Coherent (CoherentNamed)
 open Purelib.Approximation.Gaussian.Division
 open Purelib.LinearAlgebra.Matrix.Basic (IntegralMatrix)
 open Purelib.LinearAlgebra.Matrix.Integral
-open Purelib.Riemann.Integration.LegendreModularMonodromy (fractionalDenominator)
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic (fractionalDenominator)
 open Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Fold.Basic (FoldPreparations)
 
 /-- A preparation at the original denominator of one requested fractional action. -/
@@ -113,6 +113,27 @@ open Purelib.Approximation.Gaussian.FractionalAction.Integral.Words.Fold.Basic (
 @[expose] def searchPreparation {tau : CoherentNamed} {matrix : IntegralMatrix}
     (search : Cached.CachedSearch tau matrix) (preparation : SearchPreparation search) :
     HeadPreparation tau matrix := Cached.cachedPreparation search preparation
+
+section
+
+attribute [local irreducible] SearchPreparation Cached.CachedSearch
+
+set_option genInjectivity false in
+/-- A retained combined search paired with its raw denominator preparation. -/
+structure ReadySearch (tau : CoherentNamed) (matrix : IntegralMatrix) : Type 1 where
+  /-- The cached combined search at `matrix`. -/
+  search : Cached.CachedSearch tau matrix
+  /-- The raw denominator preparation at `search.matrix`. -/
+  combined : SearchPreparation search
+
+constructive_injectivity ReadySearch
+
+/-- Transport the preparation retained in a `ReadySearch` to its original specified matrix. -/
+@[expose] def ReadySearch.preparation {tau : CoherentNamed} {matrix : IntegralMatrix}
+    (ready : ReadySearch tau matrix) : HeadPreparation tau matrix :=
+  searchPreparation ready.search ready.combined
+
+end
 
 /-- Retain an original suffix cursor under its exact successful head preparation. -/
 @[expose] def originalTail {tau : CoherentNamed} {input : Provenance.Algebraic.Sidecar tau}
@@ -215,10 +236,9 @@ inductive Cache : {tau : CoherentNamed} → (input : Provenance.Algebraic.Sideca
       (nested : Cache childSource remaining child)
       (tail : FoldPreparations (actionOutput action) remaining)
       (finished : SuffixCompletion action child tail)
-      (search : Cached.CachedSearch tau (Word.matrixProduct (matrix :: remaining)))
-      (combined : SearchPreparation search) :
+      (ready : ReadySearch tau (Word.matrixProduct (matrix :: remaining))) :
       Cache input (matrix :: remaining)
-        (actionReady action tail (searchPreparation search combined))
+        (actionReady action tail ready.preparation)
 
 constructive_injectivity Cache
 
@@ -339,7 +359,7 @@ suffix starts pending at the exact retained output and its original cursor. -/
     (search : Cached.CachedSearch tau (Word.matrixProduct (matrix :: remaining)))
     (combined : SearchPreparation search) : Cursor input (matrix :: remaining) :=
   ⟨input, rfl, actionReady action tail (searchPreparation search combined),
-    .readyPrepared rows action action_eq childSource childSource_eq child nested tail finished search combined⟩
+    .readyPrepared rows action action_eq childSource childSource_eq child nested tail finished ⟨search, combined⟩⟩
 
 end Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.Algebraic
 

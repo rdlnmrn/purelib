@@ -1,9 +1,9 @@
 module
 
-public import Purelib.Examples.RationalFunctions.MappedBoxSewing.Base
-public import Purelib.Examples.RationalFunctions.MappedBoxSewing
+import Purelib.Examples.RationalFunctions.MappedBoxSewing.Base
+import Purelib.Examples.RationalFunctions.MappedBoxSewing
 import Purelib.Geometry.Plane.Metric.Frame
-public import Purelib.Geometry.Plane.Metric.Field
+import Purelib.Geometry.Plane.Metric.Field
 import Purelib.Algebra.Quadratic.Pair.Scale
 import Purelib.Geometry.Rational.Plane.Turn.Path
 import Purelib.Geometry.Rational.Plane.Turn.Direction

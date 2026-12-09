@@ -1,11 +1,14 @@
 module
 
+public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
+public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Derivative.Evaluation
 public import Purelib.Curves.Legendre.Periods.Jets.Connection
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Derivative
-public import Purelib.Approximation.Gaussian.Name.Coherent.Power.Linear
+import Purelib.Approximation.Gaussian.Name.Coherent.Power.Linear
 import Purelib.Polynomial.Dense.Gaussian.Evaluation
 import Purelib.Data.Fin.Two
 import Purelib.Tactic.Ring
+import Purelib.Approximation.Gaussian.Name.Coherent.Power.Square
 
 /-! # Original pointwise connection reductions on the retained prepared sheet
 

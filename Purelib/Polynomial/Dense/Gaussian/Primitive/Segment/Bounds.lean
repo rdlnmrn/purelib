@@ -59,9 +59,6 @@ theorem segment_increment_le {coefficient : Basic.CanonicalCoefficients.Coeffici
           by
   let value := fun parameter => primitive.value.eval (Affine.line origin direction parameter)
   let remainder := 2 * primitive.remainderBound * Gaussian.Norm.Basic.normSq direction ^ 2
-  have remainderNonnegative : 0 ≤ remainder := Fraction.Order.Arithmetic.mul_nonneg_direct
-    (Fraction.Order.Arithmetic.mul_nonneg_direct (by decide) primitive.remainderBound_nonnegative)
-    (Fraction.Order.Arithmetic.sq_nonneg_direct _)
   have localBound {x y : Fraction.Rational} (xInside : interval.Contains x) (yInside : interval.Contains y) :
       Gaussian.Norm.Basic.normSq (value x - value y) ≤ (2 * bound * Gaussian.Norm.Basic.normSq
         direction) * (x - y) ^ 2 + remainder * (x - y) ^ 4 := by
@@ -88,7 +85,7 @@ theorem segment_increment_le {coefficient : Basic.CanonicalCoefficients.Coeffici
         dsimp only [remainder]
         ring1))
   exact Gaussian.Segment.Increment.remove_quartic value interval
-    (2 * bound * Gaussian.Norm.Basic.normSq direction) remainder remainderNonnegative localBound firstInside
+    (2 * bound * Gaussian.Norm.Basic.normSq direction) remainder localBound firstInside
       lastInside
 
 end Purelib.Polynomial.Dense.Gaussian.Primitive.Segment.Bounds.DensePrimitive

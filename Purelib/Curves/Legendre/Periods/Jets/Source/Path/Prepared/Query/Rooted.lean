@@ -56,6 +56,21 @@ variable (prepared : PreparedParent patch count floor covered targets)
   CellModels.Observations frame (liftedCell parent) prepared.preparation.cell.models
     prepared.preparation.query.requests fraction
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+
+attribute [local irreducible] PreparedParent.preparation
+  Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Purelib.Data.Rat.Fraction.square
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
 /-- One actual source-query bundle, one original direct Query and six retained signed root attachments.
 
 The source bundle has its complete original observer equation. The direct
@@ -63,12 +78,18 @@ Query already retains its original whole Owner factory. Each dependent
 vector entry relates these actual independent roots, rather than inferring
 an Owner identity from a coordinate or a sheet label.
 -/
-@[expose] def RootedQuery (fraction : Rational) (inside : 0 ≤ fraction ∧ fraction ≤ 1) :=
-  Σ observed : {value : QueryObservations (frame := frame) prepared fraction //
-    value = prepared.preparation.query.observe frame fraction inside.1 inside.2},
-  Σ direct : PreparedEdge.Query parent.edge fraction inside,
-    DependentVector (fun channel : Fin 6 =>
-      NamedEquivalent (ownerName direct.owner) (observed.val.channel channel).algebraic.sheetValue.value.name)
+structure RootedQuery (fraction : Rational) (inside : 0 ≤ fraction ∧ fraction ≤ 1) where
+  /-- The retained complete original six-channel observation bundle without another query execution. -/
+  observed : QueryObservations (frame := frame) prepared fraction
+  /-- The retained six-channel bundle is the original source observer at this exact parent fraction. -/
+  observed_eq : observed = prepared.preparation.query.observe frame fraction inside.1 inside.2
+  /-- The same actual original direct Query, including its complete Owner factory. -/
+  direct : PreparedEdge.Query parent.edge fraction inside
+  /-- The six stored operational root attachments without reconstructing the shared comparison. -/
+  roots : DependentVector (fun channel : Fin 6 =>
+    NamedEquivalent (ownerName direct.owner) (observed.channel channel).algebraic.sheetValue.value.name)
+
+end
 
 namespace RootedQuery
 
@@ -87,23 +108,10 @@ def build (fraction : Rational) (inside : 0 ≤ fraction ∧ fraction ≤ 1) :
   let roots := DependentVector.ofFn (fun channel : Fin 6 =>
     let actual := prepared.preparation.query.channel_root_name frame fraction inside.1 inside.2 observed rfl channel
     NamedEquivalent.transport direct.name_eq actual.symm common)
-  ⟨⟨observed, rfl⟩, direct, roots⟩
+  ⟨observed, rfl, direct, roots⟩
 
 variable {prepared} {fraction : Rational} {inside : 0 ≤ fraction ∧ fraction ≤ 1}
 variable (queried : RootedQuery (frame := frame) prepared fraction inside)
-
-/-- Read the retained complete original six-channel observation bundle without another query execution. -/
-abbrev observed := queried.1.val
-
-/-- Read the same actual original direct Query, including its complete Owner factory. -/
-abbrev direct := queried.2.1
-
-/-- Read the six stored operational root attachments without reconstructing the shared comparison. -/
-abbrev roots := queried.2.2
-
-/-- The retained six-channel bundle is the original source observer at this exact parent fraction. -/
-theorem observed_eq : queried.observed = prepared.preparation.query.observe frame fraction inside.1 inside.2 :=
-  queried.1.property
 
 /-- Every actual retained channel lies at the original parent's exact affine physical point. -/
 theorem point_eq (channel : Fin 6) :

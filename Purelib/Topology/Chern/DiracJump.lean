@@ -50,38 +50,136 @@ theorem plaquetteCocycle_add_rev (u1 u2 u3 u4 : Canonical)
   plaquetteCocycle_add_reverse_conj h1 h2 h3 h4
 
 set_option genInjectivity false in
+/-- Four nonzero horizontal edge links of one square face (bottom or top) of a 3-box. -/
+structure FaceLinks where
+  /-- Front `x`-directed edge `(0,0) → (1,0)`. -/
+  xFront : Canonical
+  /-- Back `x`-directed edge `(0,1) → (1,1)`. -/
+  xBack : Canonical
+  /-- Left `y`-directed edge `(0,0) → (0,1)`. -/
+  yLeft : Canonical
+  /-- Right `y`-directed edge `(1,0) → (1,1)`. -/
+  yRight : Canonical
+  /-- Nonzero witness for `xFront`. -/
+  xFront_ne : xFront ≠ 0
+  /-- Nonzero witness for `xBack`. -/
+  xBack_ne : xBack ≠ 0
+  /-- Nonzero witness for `yLeft`. -/
+  yLeft_ne : yLeft ≠ 0
+  /-- Nonzero witness for `yRight`. -/
+  yRight_ne : yRight ≠ 0
+
+constructive_injectivity FaceLinks
+
+set_option genInjectivity false in
+/-- Four nonzero vertical edge links oriented from bottom (`z = 0`) to top (`z = 1`) of a 3-box. -/
+structure VerticalLinks where
+  /-- Vertical edge `(0,0,0) → (0,0,1)`. -/
+  frontLeft : Canonical
+  /-- Vertical edge `(1,0,0) → (1,0,1)`. -/
+  frontRight : Canonical
+  /-- Vertical edge `(1,1,0) → (1,1,1)`. -/
+  backRight : Canonical
+  /-- Vertical edge `(0,1,0) → (0,1,1)`. -/
+  backLeft : Canonical
+  /-- Nonzero witness for `frontLeft`. -/
+  frontLeft_ne : frontLeft ≠ 0
+  /-- Nonzero witness for `frontRight`. -/
+  frontRight_ne : frontRight ≠ 0
+  /-- Nonzero witness for `backRight`. -/
+  backRight_ne : backRight ≠ 0
+  /-- Nonzero witness for `backLeft`. -/
+  backLeft_ne : backLeft ≠ 0
+
+constructive_injectivity VerticalLinks
+
+set_option genInjectivity false in
 /-- Complete edge link data of an oriented 6-face 3-box (cube) with 12 nonzero edges:
 4 bottom edges `(bx0, by1, bx1, by0)`, 4 top edges `(tx0, ty1, tx1, ty0)`, and
 4 vertical edges `(z00, z10, z11, z01)` oriented from bottom (`z=0`) to top (`z=1`). -/
 structure CubeLinks where
-  /-- Bottom front edge `(0,0,0) → (1,0,0)`. -/ bx0 : Canonical
-  /-- Bottom back edge `(0,1,0) → (1,1,0)`. -/ bx1 : Canonical
-  /-- Bottom left edge `(0,0,0) → (0,1,0)`. -/ by0 : Canonical
-  /-- Bottom right edge `(1,0,0) → (1,1,0)`. -/ by1 : Canonical
-  /-- Top front edge `(0,0,1) → (1,0,1)`. -/ tx0 : Canonical
-  /-- Top back edge `(0,1,1) → (1,1,1)`. -/ tx1 : Canonical
-  /-- Top left edge `(0,0,1) → (0,1,1)`. -/ ty0 : Canonical
-  /-- Top right edge `(1,0,1) → (1,1,1)`. -/ ty1 : Canonical
-  /-- Vertical edge `(0,0,0) → (0,0,1)`. -/ z00 : Canonical
-  /-- Vertical edge `(1,0,0) → (1,0,1)`. -/ z10 : Canonical
-  /-- Vertical edge `(1,1,0) → (1,1,1)`. -/ z11 : Canonical
-  /-- Vertical edge `(0,1,0) → (0,1,1)`. -/ z01 : Canonical
-  /-- Nonzero witness for `bx0`. -/ bx0_ne : bx0 ≠ 0
-  /-- Nonzero witness for `bx1`. -/ bx1_ne : bx1 ≠ 0
-  /-- Nonzero witness for `by0`. -/ by0_ne : by0 ≠ 0
-  /-- Nonzero witness for `by1`. -/ by1_ne : by1 ≠ 0
-  /-- Nonzero witness for `tx0`. -/ tx0_ne : tx0 ≠ 0
-  /-- Nonzero witness for `tx1`. -/ tx1_ne : tx1 ≠ 0
-  /-- Nonzero witness for `ty0`. -/ ty0_ne : ty0 ≠ 0
-  /-- Nonzero witness for `ty1`. -/ ty1_ne : ty1 ≠ 0
-  /-- Nonzero witness for `z00`. -/ z00_ne : z00 ≠ 0
-  /-- Nonzero witness for `z10`. -/ z10_ne : z10 ≠ 0
-  /-- Nonzero witness for `z11`. -/ z11_ne : z11 ≠ 0
-  /-- Nonzero witness for `z01`. -/ z01_ne : z01 ≠ 0
+  /-- Four nonzero horizontal edge links on the bottom (`z = 0`) face. -/
+  bottom : FaceLinks
+  /-- Four nonzero horizontal edge links on the top (`z = 1`) face. -/
+  top : FaceLinks
+  /-- Four nonzero vertical edge links from `z = 0` to `z = 1`. -/
+  vertical : VerticalLinks
 
 constructive_injectivity CubeLinks
 
 namespace CubeLinks
+
+/-- Bottom front edge `(0,0,0) → (1,0,0)`. -/
+abbrev bx0 (c : CubeLinks) : Canonical := c.bottom.xFront
+
+/-- Bottom back edge `(0,1,0) → (1,1,0)`. -/
+abbrev bx1 (c : CubeLinks) : Canonical := c.bottom.xBack
+
+/-- Bottom left edge `(0,0,0) → (0,1,0)`. -/
+abbrev by0 (c : CubeLinks) : Canonical := c.bottom.yLeft
+
+/-- Bottom right edge `(1,0,0) → (1,1,0)`. -/
+abbrev by1 (c : CubeLinks) : Canonical := c.bottom.yRight
+
+/-- Top front edge `(0,0,1) → (1,0,1)`. -/
+abbrev tx0 (c : CubeLinks) : Canonical := c.top.xFront
+
+/-- Top back edge `(0,1,1) → (1,1,1)`. -/
+abbrev tx1 (c : CubeLinks) : Canonical := c.top.xBack
+
+/-- Top left edge `(0,0,1) → (0,1,1)`. -/
+abbrev ty0 (c : CubeLinks) : Canonical := c.top.yLeft
+
+/-- Top right edge `(1,0,1) → (1,1,1)`. -/
+abbrev ty1 (c : CubeLinks) : Canonical := c.top.yRight
+
+/-- Vertical edge `(0,0,0) → (0,0,1)`. -/
+abbrev z00 (c : CubeLinks) : Canonical := c.vertical.frontLeft
+
+/-- Vertical edge `(1,0,0) → (1,0,1)`. -/
+abbrev z10 (c : CubeLinks) : Canonical := c.vertical.frontRight
+
+/-- Vertical edge `(1,1,0) → (1,1,1)`. -/
+abbrev z11 (c : CubeLinks) : Canonical := c.vertical.backRight
+
+/-- Vertical edge `(0,1,0) → (0,1,1)`. -/
+abbrev z01 (c : CubeLinks) : Canonical := c.vertical.backLeft
+
+/-- Nonzero witness for `bx0`. -/
+theorem bx0_ne (c : CubeLinks) : c.bx0 ≠ 0 := c.bottom.xFront_ne
+
+/-- Nonzero witness for `bx1`. -/
+theorem bx1_ne (c : CubeLinks) : c.bx1 ≠ 0 := c.bottom.xBack_ne
+
+/-- Nonzero witness for `by0`. -/
+theorem by0_ne (c : CubeLinks) : c.by0 ≠ 0 := c.bottom.yLeft_ne
+
+/-- Nonzero witness for `by1`. -/
+theorem by1_ne (c : CubeLinks) : c.by1 ≠ 0 := c.bottom.yRight_ne
+
+/-- Nonzero witness for `tx0`. -/
+theorem tx0_ne (c : CubeLinks) : c.tx0 ≠ 0 := c.top.xFront_ne
+
+/-- Nonzero witness for `tx1`. -/
+theorem tx1_ne (c : CubeLinks) : c.tx1 ≠ 0 := c.top.xBack_ne
+
+/-- Nonzero witness for `ty0`. -/
+theorem ty0_ne (c : CubeLinks) : c.ty0 ≠ 0 := c.top.yLeft_ne
+
+/-- Nonzero witness for `ty1`. -/
+theorem ty1_ne (c : CubeLinks) : c.ty1 ≠ 0 := c.top.yRight_ne
+
+/-- Nonzero witness for `z00`. -/
+theorem z00_ne (c : CubeLinks) : c.z00 ≠ 0 := c.vertical.frontLeft_ne
+
+/-- Nonzero witness for `z10`. -/
+theorem z10_ne (c : CubeLinks) : c.z10 ≠ 0 := c.vertical.frontRight_ne
+
+/-- Nonzero witness for `z11`. -/
+theorem z11_ne (c : CubeLinks) : c.z11 ≠ 0 := c.vertical.backRight_ne
+
+/-- Nonzero witness for `z01`. -/
+theorem z01_ne (c : CubeLinks) : c.z01 ≠ 0 := c.vertical.backLeft_ne
 
 /-- Outward-oriented top face holonomy. -/
 @[expose] def holTop (c : CubeLinks) : Canonical :=
@@ -132,30 +230,33 @@ end CubeLinks
 @[expose] def slabVoxel {g : Grid} (cfgBot cfgTop : LinkConfig g)
     (linkZ : Fin g.nx → Fin g.ny → Canonical)
     (hZ : ∀ i j, linkZ i j ≠ 0) (i : Fin g.nx) (j : Fin g.ny) : CubeLinks where
-  bx0 := cfgBot.linkX i j
-  bx1 := cfgBot.linkX i (g.nextY j)
-  by0 := cfgBot.linkY i j
-  by1 := cfgBot.linkY (g.nextX i) j
-  tx0 := cfgTop.linkX i j
-  tx1 := cfgTop.linkX i (g.nextY j)
-  ty0 := cfgTop.linkY i j
-  ty1 := cfgTop.linkY (g.nextX i) j
-  z00 := linkZ i j
-  z10 := linkZ (g.nextX i) j
-  z11 := linkZ (g.nextX i) (g.nextY j)
-  z01 := linkZ i (g.nextY j)
-  bx0_ne := cfgBot.linkX_ne_zero i j
-  bx1_ne := cfgBot.linkX_ne_zero i (g.nextY j)
-  by0_ne := cfgBot.linkY_ne_zero i j
-  by1_ne := cfgBot.linkY_ne_zero (g.nextX i) j
-  tx0_ne := cfgTop.linkX_ne_zero i j
-  tx1_ne := cfgTop.linkX_ne_zero i (g.nextY j)
-  ty0_ne := cfgTop.linkY_ne_zero i j
-  ty1_ne := cfgTop.linkY_ne_zero (g.nextX i) j
-  z00_ne := hZ i j
-  z10_ne := hZ (g.nextX i) j
-  z11_ne := hZ (g.nextX i) (g.nextY j)
-  z01_ne := hZ i (g.nextY j)
+  bottom :=
+    { xFront := cfgBot.linkX i j
+      xBack := cfgBot.linkX i (g.nextY j)
+      yLeft := cfgBot.linkY i j
+      yRight := cfgBot.linkY (g.nextX i) j
+      xFront_ne := cfgBot.linkX_ne_zero i j
+      xBack_ne := cfgBot.linkX_ne_zero i (g.nextY j)
+      yLeft_ne := cfgBot.linkY_ne_zero i j
+      yRight_ne := cfgBot.linkY_ne_zero (g.nextX i) j }
+  top :=
+    { xFront := cfgTop.linkX i j
+      xBack := cfgTop.linkX i (g.nextY j)
+      yLeft := cfgTop.linkY i j
+      yRight := cfgTop.linkY (g.nextX i) j
+      xFront_ne := cfgTop.linkX_ne_zero i j
+      xBack_ne := cfgTop.linkX_ne_zero i (g.nextY j)
+      yLeft_ne := cfgTop.linkY_ne_zero i j
+      yRight_ne := cfgTop.linkY_ne_zero (g.nextX i) j }
+  vertical :=
+    { frontLeft := linkZ i j
+      frontRight := linkZ (g.nextX i) j
+      backRight := linkZ (g.nextX i) (g.nextY j)
+      backLeft := linkZ i (g.nextY j)
+      frontLeft_ne := hZ i j
+      frontRight_ne := hZ (g.nextX i) j
+      backRight_ne := hZ (g.nextX i) (g.nextY j)
+      backLeft_ne := hZ i (g.nextY j) }
 
 private theorem rayCocycle_conj_of_not_negReal {z : Canonical} (hz : z ≠ 0)
     (hNot : ¬(z.im = 0 ∧ z.re < 0)) :
@@ -230,7 +331,8 @@ theorem chern_diff_eq_sum_voxelCharge_exact {g : Grid} (cfgBot cfgTop : LinkConf
       (conj_ne_zero (cfgTop.linkX_ne_zero i (g.nextY j)))
       (conj_ne_zero (hZ i (g.nextY j)))
     rw [hWconj, hWconj, conj_conj, conj_conj] at h1
-    dsimp only [nFront, wE, slabVoxel, CubeLinks.holFront] at h1 ⊢
+    dsimp only [nFront, wE, slabVoxel, CubeLinks.holFront,
+      CubeLinks.bx0, CubeLinks.tx0, CubeLinks.z00, CubeLinks.z10] at h1 ⊢
     omega0
   have hRevLeft : ∀ i j,
       plaquetteCocycle (linkZ i j) (cfgTop.linkY i j)
@@ -931,30 +1033,33 @@ on the cube corners, south-pole chart when `0 ≤ dz` and north-pole chart when 
   let v : Bool → Bool → Bool → Canonical × Canonical := fun bx by_ bz =>
     diracSpinor (sgn s1 * sgn bx) (sgn s2 * sgn by_) (sgn s3 * sgn bz)
   let edge (a b : Canonical × Canonical) : Canonical := spinorOverlap a b
-  { bx0 := edge (v false false false) (v true false false)
-    bx1 := edge (v false true false) (v true true false)
-    by0 := edge (v false false false) (v false true false)
-    by1 := edge (v true false false) (v true true false)
-    tx0 := edge (v false false true) (v true false true)
-    tx1 := edge (v false true true) (v true true true)
-    ty0 := edge (v false false true) (v false true true)
-    ty1 := edge (v true false true) (v true true true)
-    z00 := edge (v false false false) (v false false true)
-    z10 := edge (v true false false) (v true false true)
-    z11 := edge (v true true false) (v true true true)
-    z01 := edge (v false true false) (v false true true)
-    bx0_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel
-    bx1_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel
-    by0_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel
-    by1_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel
-    tx0_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel
-    tx1_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel
-    ty0_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel
-    ty1_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel
-    z00_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel
-    z10_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel
-    z11_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel
-    z01_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel }
+  { bottom :=
+      { xFront := edge (v false false false) (v true false false)
+        xBack := edge (v false true false) (v true true false)
+        yLeft := edge (v false false false) (v false true false)
+        yRight := edge (v true false false) (v true true false)
+        xFront_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel
+        xBack_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel
+        yLeft_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel
+        yRight_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel }
+    top :=
+      { xFront := edge (v false false true) (v true false true)
+        xBack := edge (v false true true) (v true true true)
+        yLeft := edge (v false false true) (v false true true)
+        yRight := edge (v true false true) (v true true true)
+        xFront_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel
+        xBack_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel
+        yLeft_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel
+        yRight_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel }
+    vertical :=
+      { frontLeft := edge (v false false false) (v false false true)
+        frontRight := edge (v true false false) (v true false true)
+        backRight := edge (v true true false) (v true true true)
+        backLeft := edge (v false true false) (v false true true)
+        frontLeft_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel
+        frontRight_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel
+        backRight_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel
+        backLeft_ne := by cases s1 <;> cases s2 <;> cases s3 <;> decide +kernel } }
 
 /-- **Dirac chirality theorem:** for every sign combination `(s1, s2, s3) ∈ {±1}³`,
 the exact rational 2-sphere boundary Chern number `sphereBoxChern` of the isolated

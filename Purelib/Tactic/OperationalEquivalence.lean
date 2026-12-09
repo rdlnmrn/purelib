@@ -1,10 +1,10 @@
 module
 
-public import Purelib.Polynomial.Multivariate.Gaussian.Normalization
-public import Purelib.Polynomial.Multivariate.Gaussian.PowerReduction
-public import Purelib.Polynomial.Multivariate.Gaussian.Normalization.Power
-public import Purelib.Approximation.Gaussian.Name.Coherent.Law.Basic
-public import Purelib.Approximation.Gaussian.Acquisition.Expression.Checked.Acquisition
+public import Purelib.Polynomial.Multivariate.Gaussian.Normalization -- shake: keep
+public import Purelib.Polynomial.Multivariate.Gaussian.PowerReduction -- shake: keep
+public import Purelib.Polynomial.Multivariate.Gaussian.Normalization.Power -- shake: keep
+public import Purelib.Approximation.Gaussian.Name.Coherent.Law.Basic -- shake: keep
+import Purelib.Approximation.Gaussian.Acquisition.Expression.Checked.Acquisition
 -- Closed reconstruction consumes the original exposed comparison procedure;
 -- its mathematical certificates remain in their ordinary execution phase.
 import Purelib.Approximation.Gaussian.Provenance.Algebraic.Comparison
@@ -212,7 +212,8 @@ private def readEvidence (hints : Array Syntax) :
       let relationType ← inferType equivalent
       let relationArgs := relationType.getAppArgs
       rewrites := rewrites.push ⟨← channelOfName relationArgs[0]!, ← channelOfName relationArgs[1]!, equivalent⟩
-      let outputEq ← mkAppM ``Gaussian.Normalized.Inverse.output_eq #[proof]
+      let preparation ← mkAppM ``Gaussian.Normalized.Inverse.preparation #[proof]
+      let outputEq ← mkAppM ``Gaussian.Normalized.Inverse.PreparationStage.output_eq #[preparation]
       let rightRefl ← mkEqRefl relationArgs[1]!
       let quotientRewrite ← withLocalDeclD `output (mkConst ``CoherentNamed) fun output => do
         let outputName ← mkAppM ``CoherentNamed.name #[output]
@@ -241,7 +242,8 @@ private def readEvidence (hints : Array Syntax) :
         let endpoints := transportedType.getAppArgs
         pure (⟨← channelOfName endpoints[0]!, ← channelOfName endpoints[1]!, transported⟩ : Evidence)
       evidence := evidence.push productRewrite
-      let generator ← mkAppM ``Gaussian.Normalized.Inverse.generator #[proof]
+      let reduction ← mkAppM ``Gaussian.Normalized.Inverse.reduction #[proof]
+      let generator ← mkAppM ``Gaussian.Normalized.Inverse.PowerReduction.generator #[reduction]
       let generatorType ← inferType generator
       sidecars := sidecars.push (generatorType.getAppArgs[0]!, generator)
     else if type.isAppOfArity ``Algebraic.Sidecar.Compared 6 then

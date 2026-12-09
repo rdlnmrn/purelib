@@ -1,0 +1,169 @@
+diff --git a/crates/con-ron-core/src/driver/modular.rs b/crates/con-ron-core/src/driver/modular.rs
+index 9c2e0c8..07db119 100644
+--- a/crates/con-ron-core/src/driver/modular.rs
++++ b/crates/con-ron-core/src/driver/modular.rs
+@@ -148,7 +148,7 @@ pub fn modular_verdict<I: CheckerIo>(io: &mut I, codes: &Vec<u8>, names: &Vec<Na
+ /// the challenge's closure then walked through the trusted path alone
+ /// (`chal_walk`), and the challenge's step the compare worker.
+ pub fn check_modular<I: CheckerIo>(io: &mut I, a: &Args, roots: &Vec<Name>, sp: &Roots, sol: Option<&Name>) -> u8 {
+-    let names: Vec<Name> = {
++    let mut names: Vec<Name> = {
+         let mut st = AState::empty();
+         let pers = PersTier::empty();
+         let pk = match graph::graph_start(io, &pers, &mut st) {
+@@ -189,6 +189,7 @@ pub fn check_modular<I: CheckerIo>(io: &mut I, a: &Args, roots: &Vec<Name>, sp:
+             Ok(ns) => ns,
+         }
+     };
++    io.filter_modular_names(&mut names);
+     let n = names.len();
+     if pace_on(&a.progress) {
+         io.note(&Note::ModularGraph(n as u64));
+diff --git a/crates/con-ron-core/src/frontend/checker_io.rs b/crates/con-ron-core/src/frontend/checker_io.rs
+index 39315e6..75d415c 100644
+--- a/crates/con-ron-core/src/frontend/checker_io.rs
++++ b/crates/con-ron-core/src/frontend/checker_io.rs
+@@ -182,6 +182,9 @@ pub trait CheckerIo: CheckerFs + WorkerNotes + Sized + Sync {
+     /// `CodesSound` (`proof/ConRon/MainTheorem/Driver.lean`): each answer is the
+     /// step's at its position.
+     fn par_map_codes<St: CodeStep<Self> + Sync>(&mut self, st: &St, n: usize, threads: usize) -> Result<Vec<u8>, Vec<u32>>;
++    /// Optional module-subset filter for `--modular` (`--only-modules=FILE`).
++    /// Leaves `names` untouched when no filter is active.
++    fn filter_modular_names(&self, _names: &mut Vec<Name>) {}
+     /// con-leche: ConLeche/Driver/Cli.lean:409-608 runArgs
+     /// `--help`: the help text on stdout; the exit code (3 when the write fails).
+     fn print_help(&mut self) -> u8;
+diff --git a/crates/con-ron/src/bin/con-ron.rs b/crates/con-ron/src/bin/con-ron.rs
+index d924f69..c561c8b 100644
+--- a/crates/con-ron/src/bin/con-ron.rs
++++ b/crates/con-ron/src/bin/con-ron.rs
+@@ -204,25 +204,69 @@ fn exit_after_verdict(code: u8) -> ! {
+ /// verdict.  The checker runs IN THIS PROCESS (only `--schedule` starts
+ /// copies of this binary, its workers).
+ fn main() -> ! {
+-    let mut argv: Vec<String> = Vec::new();
++    let mut raw_argv: Vec<String> = Vec::new();
+     for a in std::env::args_os().skip(1) {
+         match a.into_string() {
+-            Ok(s) => argv.push(s),
++            Ok(s) => raw_argv.push(s),
+             Err(_) => {
+                 eprintln!("con-ron: an argument is not valid UTF-8");
+                 exit_after_verdict(3)
+             }
+         }
+     }
++    let mut argv: Vec<String> = Vec::with_capacity(raw_argv.len());
++    let mut only_modules_path: Option<String> = None;
++    let mut past_dashdash = false;
++    for a in raw_argv {
++        if !past_dashdash && a == "--" {
++            past_dashdash = true;
++            argv.push(a);
++        } else if !past_dashdash {
++            if let Some(p) = a.strip_prefix("--only-modules=") {
++                only_modules_path = Some(p.to_string());
++            } else {
++                argv.push(a);
++            }
++        } else {
++            argv.push(a);
++        }
++    }
++    let only_modules: Option<std::collections::HashSet<String>> = match only_modules_path {
++        None => None,
++        Some(path) => {
++            if !argv.iter().any(|a| a == "--modular") || argv.iter().any(|a| a == "--compare") {
++                eprintln!("con-ron: --only-modules=FILE requires --modular without --compare");
++                exit_after_verdict(3)
++            }
++            match std::fs::read_to_string(&path) {
++                Ok(text) => {
++                    let set = text
++                        .lines()
++                        .map(str::trim)
++                        .filter(|s| !s.is_empty())
++                        .map(str::to_string)
++                        .collect();
++                    Some(set)
++                }
++                Err(e) => {
++                    eprintln!("con-ron: --only-modules: {}: {}", path, e);
++                    exit_after_verdict(3)
++                }
++            }
++        }
++    };
+     let h = std::thread::Builder::new()
+         .stack_size(driver::stack_bytes())
+         .spawn(move || -> u8 {
+             let cps: Vec<Vec<u32>> = argv.iter().map(|a| con_ron::render::cps(a)).collect();
+-            let mut io = con_ron::std_io::StdIo::new(con_ron::std_io::StdIoHooks {
+-                help: print_help,
+-                synopsis: print_synopsis,
+-                usage: usage_error,
+-            });
++            let mut io = con_ron::std_io::StdIo::new_with_only_modules(
++                con_ron::std_io::StdIoHooks {
++                    help: print_help,
++                    synopsis: print_synopsis,
++                    usage: usage_error,
++                },
++                only_modules,
++            );
+             let code = con_ron_core::driver::cli::run_args(&mut io, &cps);
+             // the instance (and what it kept) is never dropped: con-leche task #336
+             exit_after_verdict(code)
+diff --git a/crates/con-ron/src/std_io.rs b/crates/con-ron/src/std_io.rs
+index 8106e6a..0473c82 100644
+--- a/crates/con-ron/src/std_io.rs
++++ b/crates/con-ron/src/std_io.rs
+@@ -11,6 +11,7 @@
+ //! (`bin/con-ron.rs`), handed in as `StdIoHooks`; the scheduler is
+ //! `crate::modular::schedule`.
+ 
++use std::collections::HashSet;
+ use std::io::Write;
+ use std::sync::Mutex;
+ use std::time::Instant;
+@@ -70,6 +71,8 @@ pub struct StdIo {
+     kept: Mutex<Vec<(AState, Vec<IDeclaration>, Option<IStreamIndex>)>>,
+     /// what a compared run built besides its store, kept the same way
+     kept_solutions: Mutex<Vec<(Vec<IDeclaration>, Vec<IDeclaration>, Solution)>>,
++    /// optional `--only-modules=FILE` subset filter for `--modular` runs
++    only_modules: Option<HashSet<String>>,
+ }
+ 
+ /// con-leche: ConLeche/Driver/CheckMain.lean:64-67 Input.label
+@@ -93,6 +96,10 @@ impl StdIo {
+     /// con-leche: ConLeche/Frontend/CheckerIO.lean:515-531 instCheckerIOIO
+     /// The instance, its clock started now.
+     pub fn new(hooks: StdIoHooks) -> StdIo {
++        StdIo::new_with_only_modules(hooks, None)
++    }
++
++    pub fn new_with_only_modules(hooks: StdIoHooks, only_modules: Option<HashSet<String>>) -> StdIo {
+         let t0 = Instant::now();
+         let cache_bytes = std::env::args().any(|a| a == "--modular");
+         StdIo {
+@@ -103,6 +110,7 @@ impl StdIo {
+             hb: Mutex::new((Heartbeat::new(Pace::Off, t0), 0)),
+             kept: Mutex::new(Vec::new()),
+             kept_solutions: Mutex::new(Vec::new()),
++            only_modules,
+         }
+     }
+ 
+@@ -391,6 +399,12 @@ impl CheckerIo for StdIo {
+         Ok(out)
+     }
+ 
++    fn filter_modular_names(&self, names: &mut Vec<Name>) {
++        if let Some(ref only) = self.only_modules {
++            names.retain(|m| only.contains(&render::name_str(m)));
++        }
++    }
++
+     /// con-leche: ConLeche/Driver/Cli.lean:409-608 runArgs
+     fn print_help(&mut self) -> u8 {
+         (self.hooks.help)()

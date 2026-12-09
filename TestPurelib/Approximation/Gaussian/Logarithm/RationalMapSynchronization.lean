@@ -26,7 +26,7 @@ private def reversed : Cell.Reversal PolynomialPath.cell :=
   Cell.Reversal.ofMap PolynomialPath.cell reverseMap
     (Parameterization.reversal_of_compose _ _ _ (Cell.parameterization PolynomialPath.cell).defined rfl rfl)
 
-private theorem terminalNonzero : PolynomialPath.curve.point PolynomialPath.target.1 ≠ 0 := by
+private theorem terminalNonzero : PolynomialPath.curve.point PolynomialPath.target.time ≠ 0 := by
   have actual := Cell.Oriented.nonzero (Cell.Oriented.forward PolynomialPath.cell) 1 (by decide) (by decide)
   rw [Cell.Oriented.last] at actual
   exact actual
@@ -57,7 +57,7 @@ example (time : Rational) :
 
 /-- The original preparation is shared with the retained word bank. -/
 private def prepared := Turning.Prepared.ofDifferential PolynomialPath.differential
-  PolynomialPath.source.1 PolynomialPath.target.1
+  PolynomialPath.source.time PolynomialPath.target.time
 
 /-- The independent whole scan uses an actual finite clearance on the original nonlinear edge. -/
 private def enclosure := Clearance.Pair.Enclosure.Components.prepare
@@ -69,7 +69,7 @@ private def wholeClearance : Clearance.Pair.Basic.Certificate
   positive := by decide +kernel
   lower := fun _ inside => enclosure.normFloor_le inside
 
-private theorem ordered : PolynomialPath.source.1 < PolynomialPath.target.1 := by
+private theorem ordered : PolynomialPath.source.time < PolynomialPath.target.time := by
   rw [PolynomialPath.source_time, PolynomialPath.target_time]
   decide
 
@@ -85,16 +85,16 @@ private def whole : Turn.Path.Winding.Comparison prepared.edge 1 := by
   rw [prepared.edge_start, prepared.edge_stop, PolynomialPath.source_time, PolynomialPath.target_time] at inside
   exact inside
 
-private theorem sourceInside : whole.interval.Contains PolynomialPath.source.1 := by
+private theorem sourceInside : whole.interval.Contains PolynomialPath.source.time := by
   have start := whole.start_eq.trans prepared.edge_start
   exact ⟨start.le, start.symm.le.trans whole.interval.valid⟩
 
-private theorem targetInside : whole.interval.Contains PolynomialPath.target.1 := by
+private theorem targetInside : whole.interval.Contains PolynomialPath.target.time := by
   have stop := whole.stop_eq.trans prepared.edge_stop
   exact ⟨whole.interval.valid.trans stop.le, stop.symm.le⟩
 
 private theorem wordStrict (index : Fin 5)
-    (_different : (word.sourceIndex index).1 ≠ (word.targetIndex index).1) :
+    (_different : (word.sourceIndex index).time ≠ (word.targetIndex index).time) :
     Cell.Oriented.Strict (word.step index) := by
   rcases index with ⟨index, bound⟩
   cases index with
@@ -116,7 +116,7 @@ private theorem wordStrict (index : Fin 5)
               (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
                 (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ bound))))))
 
-private theorem wordSourceInside (index : Fin 5) : whole.interval.Contains (word.sourceIndex index).1 := by
+private theorem wordSourceInside (index : Fin 5) : whole.interval.Contains (word.sourceIndex index).time := by
   rcases index with ⟨index, bound⟩
   cases index with
   | zero => exact sourceInside
@@ -137,7 +137,7 @@ private theorem wordSourceInside (index : Fin 5) : whole.interval.Contains (word
               (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ
                 (Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ bound))))))
 
-private theorem wordTargetInside (index : Fin 5) : whole.interval.Contains (word.targetIndex index).1 := by
+private theorem wordTargetInside (index : Fin 5) : whole.interval.Contains (word.targetIndex index).time := by
   rcases index with ⟨index, bound⟩
   cases index with
   | zero => exact targetInside

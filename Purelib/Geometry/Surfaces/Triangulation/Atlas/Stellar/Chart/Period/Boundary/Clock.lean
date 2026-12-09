@@ -180,7 +180,7 @@ public theorem readBoundary_side_raw (observed : PeriodObservation sources perio
     unfold original
     by_cases same : tag index = position
     · rw [ite_eq_left same, ite_eq_left same]
-      rfl
+      exact observed.smoothAtInTurns_eq (slot index)
     · rw [ite_eq_right same, ite_eq_right same, Fraction.Field.zero_div_direct]
   have fold := Rat.Linear.sum_mul_right original observed.period⁻¹
     (List.ofFn fun i : Fin transitions.length => i)

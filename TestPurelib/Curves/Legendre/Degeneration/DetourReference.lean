@@ -40,7 +40,7 @@ private theorem whole_numeric_detour {degreeBound : Nat}
     {higher : 1 < (Fibre.frameCurve frame).polynomial.natDegree}
     (bank : Hyperelliptic.Branches.BranchCellBank (Fibre.frameCurve frame) branches higher) :
     (let retained := Execution.Cache.detourWithReference execution elimination clearances frame bank
-     Sigma.mk retained.1.val (Sigma.mk retained.2.1.val.1 retained.2.1.val.2.2)) =
+     Sigma.mk retained.lines (Sigma.mk retained.cached.val.1 retained.cached.val.2.2)) =
       Execution.Cache.detour execution elimination clearances bank.grid := by
   unfold Execution.Cache.detourWithReference Execution.Cache.detour
   rfl
@@ -55,19 +55,14 @@ private def formerDetourWithReference {degreeBound : Nat}
     {branches : Hyperelliptic.Branches.BranchIsolation.Data (Fibre.frameCurve frame)}
     {higher : 1 < (Fibre.frameCurve frame).polynomial.natDegree}
     (bank : Hyperelliptic.Branches.BranchCellBank (Fibre.frameCurve frame) branches higher) :
-    Σ lines : { value : Lines execution elimination clearances //
-        value = Lines.build execution elimination clearances },
-      Σ _cached : Lines.DetourCache lines.val bank.grid,
-        Riemann.Paths.OwnerLoopMonodromy.WindingOneLoop (Paths.polynomial parameter)
-          (Geometry.move elimination circuit.first.regular
-            (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter)) :=
+    DetourReference execution elimination clearances frame bank :=
   let lines := Lines.build execution elimination clearances
   let cached := lines.prepareDetour bank.grid
   let reference := lines.referenceAt frame bank cached.1 rfl
     (Geometry.move elimination circuit.first.regular
       (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter))
     cached.2.2.property
-  ⟨⟨lines, rfl⟩, ⟨cached, rfl⟩, reference⟩
+  ⟨lines, rfl, ⟨cached, rfl⟩, reference⟩
 
 /-- The current original factory preserves its complete former value, including all numeric heads and the reference. -/
 private theorem whole_former_reference {degreeBound : Nat}

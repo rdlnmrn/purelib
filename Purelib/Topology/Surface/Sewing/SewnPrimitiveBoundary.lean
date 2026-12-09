@@ -131,6 +131,57 @@ the retained position without changing the selected edge or its corner data. -/
       else (Purelib.Topology.Surface.Sewing.SewnPrimitiveBoundary.TriangleEdgeOwner.find edge triangles
         ((Membership.mem_append.mp member).resolve_left inside)).prepend triangle
 
+/-- The first-triangle lookup stores the original directed side as its starting corner. -/
+private theorem head_edge (edge : Stokes.OrientedEdge count)
+    (triangle : Stokes.OrientedTriangle count) (tail : List (Stokes.OrientedTriangle count))
+    (member : edge ∈ triangle.boundary) :
+    let owner := TriangleEdgeOwner.head triangle tail member
+    ((triangle :: tail)[owner.position.val]'owner.position.isLt).edge owner.first = edge := by
+  unfold TriangleEdgeOwner.head
+  split
+  · rename_i first
+    change triangle.edge 0 = edge
+    exact (Stokes.OrientedTriangle.edge_zero triangle).trans first.symm
+  · rename_i notFirst
+    split
+    · rename_i second
+      change triangle.edge 1 = edge
+      exact (Stokes.OrientedTriangle.edge_one triangle).trans second.symm
+    · rename_i notSecond
+      change triangle.edge 2 = edge
+      have third : edge = ⟨triangle.third, triangle.first⟩ := by
+        rcases Membership.mem_cons.mp member with first | rest
+        · exact (notFirst first).elim
+        · rcases Membership.mem_cons.mp rest with second | rest
+          · exact (notSecond second).elim
+          · exact Membership.mem_singleton.mp rest
+      exact (Stokes.OrientedTriangle.edge_two triangle).trans third.symm
+
+/-- The actual lookup's saved starting corner reads precisely the original selected directed edge.
+
+The finite search retains its first matching triangle and original corner
+positions. Reading that saved starting corner as a bounded side therefore
+recovers the supplied edge, without another search or a new side selector.
+-/
+theorem find_edge (edge : Stokes.OrientedEdge count) :
+    ∀ (triangles : List (Stokes.OrientedTriangle count))
+      (member : edge ∈ triangles.flatMap Stokes.OrientedTriangle.boundary),
+    let owner := TriangleEdgeOwner.find edge triangles member
+    (triangles[owner.position.val]'owner.position.isLt).edge owner.first = edge
+  | [], member => (List.not_mem_nil member).elim
+  | triangle :: triangles, member => by
+    change
+      (let owner :=
+        if inside : edge ∈ triangle.boundary then TriangleEdgeOwner.head triangle triangles inside
+        else (TriangleEdgeOwner.find edge triangles
+          ((Membership.mem_append.mp member).resolve_left inside)).prepend triangle;
+       ((triangle :: triangles)[owner.position.val]'owner.position.isLt).edge owner.first = edge)
+    split
+    · rename_i inside
+      exact head_edge edge triangle triangles inside
+    · rename_i outside
+      exact find_edge edge triangles ((Membership.mem_append.mp member).resolve_left outside)
+
 end TriangleEdgeOwner
 
 variable {vertexCount faceCount : Nat} {faces : Fin faceCount → Stokes.OrientedTriangle vertexCount}
@@ -191,28 +242,43 @@ theorem triangle_at (bank : SewnPrimitiveFaces.FaceBank patch localValues values
   exact atIndex
 
 set_option genInjectivity false in
+/-- Exact bank lookup, triangle, increment, discrepancy and allowance equations for a cached face edge reading. -/
+structure EdgeReadingLaws (bank : SewnPrimitiveFaces.FaceBank patch localValues values)
+    {edge : Stokes.OrientedEdge patch.count}
+    (owner : SewnPrimitiveBoundary.TriangleEdgeOwner patch.triangles edge)
+    (trace : SewnPrimitiveFaces.FaceTrace localValues values)
+    (localIncrement error : Gaussian.Basic.Canonical)
+    (allowance : SewnPrimitiveFaces.Coordinate) : Prop where
+  /-- The cached trace is the existing bank entry at the retained bounded position. -/
+  trace_eq : trace =
+    bank.entries[owner.position.val]'(by rw [FaceBank.entries_length bank]; exact owner.position.isLt)
+  /-- The selected trace retains the owner's original cut triangle. -/
+  triangle_eq : trace.triangle = patch.triangles[owner.position.val]
+  /-- The local increment subtracts the owner's starting corner value from its finishing corner value. -/
+  localIncrement_eq : localIncrement = localValues trace.source owner.last - localValues trace.source owner.first
+  /-- The discrepancy subtracts the retained local increment from the actual sewn increment. -/
+  error_eq : error = (values edge.finish - values edge.start) - localIncrement
+  /-- The edge allowance is exactly four times the selected face allowance. -/
+  allowance_eq : allowance = 4 * trace.allowance
+
+set_option genInjectivity false in
 /-- A cached face reading retains a preselected geometric owner.
 
 The reading stores its original bank trace, local increment, actual sewn
 discrepancy and inherited allowance with their exact defining equations. -/
-structure EdgeReading (bank : SewnPrimitiveFaces.FaceBank patch localValues values) {edge : Stokes.OrientedEdge
-  patch.count}
+structure EdgeReading (bank : SewnPrimitiveFaces.FaceBank patch localValues values)
+    {edge : Stokes.OrientedEdge patch.count}
     (owner : SewnPrimitiveBoundary.TriangleEdgeOwner patch.triangles edge) where
-  /-- Cached face trace selected by the original owner position. -/ trace : SewnPrimitiveFaces.FaceTrace localValues
-    values
-  /-- The cached trace is the existing bank entry at the retained bounded position. -/ trace_eq : trace =
-    bank.entries[owner.position.val]'(by rw [FaceBank.entries_length bank]; exact owner.position.isLt)
-  /-- The selected trace retains the owner's original cut triangle. -/ triangle_eq : trace.triangle =
-    patch.triangles[owner.position.val]
-  /-- Cached increment of the original local face values. -/ localIncrement : Gaussian.Basic.Canonical
-  /-- The local increment subtracts the owner's starting corner value from its finishing corner value. -/
-    localIncrement_eq : localIncrement = localValues trace.source owner.last - localValues trace.source owner.first
-  /-- Cached discrepancy between sewn and original local increments. -/ error : Gaussian.Basic.Canonical
-  /-- The discrepancy subtracts the retained local increment from the actual sewn increment. -/ error_eq : error =
-    (values edge.finish - values edge.start) - localIncrement
-  /-- Cached squared-error allowance for this oriented edge. -/ allowance : SewnPrimitiveFaces.Coordinate
-  /-- The edge allowance is exactly four times the selected face allowance. -/ allowance_eq : allowance = 4 *
-    trace.allowance
+  /-- Cached face trace selected by the original owner position. -/
+  trace : SewnPrimitiveFaces.FaceTrace localValues values
+  /-- Cached increment of the original local face values. -/
+  localIncrement : Gaussian.Basic.Canonical
+  /-- Cached discrepancy between sewn and original local increments. -/
+  error : Gaussian.Basic.Canonical
+  /-- Cached squared-error allowance for this oriented edge. -/
+  allowance : SewnPrimitiveFaces.Coordinate
+  /-- Exact bank lookup, triangle, increment, discrepancy and allowance equations. -/
+  laws : EdgeReadingLaws bank owner trace localIncrement error allowance
 
 constructive_injectivity EdgeReading
 
@@ -230,14 +296,42 @@ without a new ownership search. -/
   let trace := bank.entries[owner.position.val]'(by rw [FaceBank.entries_length bank]; exact owner.position.isLt)
   let increment := localValues trace.source owner.last - localValues trace.source owner.first
   { trace := trace
-    trace_eq := rfl
-    triangle_eq := FaceBank.triangle_at bank owner.position.val _
     localIncrement := increment
-    localIncrement_eq := rfl
     error := (values edge.finish - values edge.start) - increment
-    error_eq := rfl
     allowance := 4 * trace.allowance
-    allowance_eq := rfl }
+    laws :=
+      { trace_eq := rfl
+        triangle_eq := FaceBank.triangle_at bank owner.position.val _
+        localIncrement_eq := rfl
+        error_eq := rfl
+        allowance_eq := rfl } }
+
+/-- The cached trace is the existing bank entry at the retained bounded position. -/
+theorem trace_eq (reading : FaceBank.EdgeReading bank owner) :
+    reading.trace =
+      bank.entries[owner.position.val]'(by rw [FaceBank.entries_length bank]; exact owner.position.isLt) :=
+  reading.laws.trace_eq
+
+/-- The selected trace retains the owner's original cut triangle. -/
+theorem triangle_eq (reading : FaceBank.EdgeReading bank owner) :
+    reading.trace.triangle = patch.triangles[owner.position.val] :=
+  reading.laws.triangle_eq
+
+/-- The local increment subtracts the owner's starting corner value from its finishing corner value. -/
+theorem localIncrement_eq (reading : FaceBank.EdgeReading bank owner) :
+    reading.localIncrement =
+      localValues reading.trace.source owner.last - localValues reading.trace.source owner.first :=
+  reading.laws.localIncrement_eq
+
+/-- The discrepancy subtracts the retained local increment from the actual sewn increment. -/
+theorem error_eq (reading : FaceBank.EdgeReading bank owner) :
+    reading.error = (values edge.finish - values edge.start) - reading.localIncrement :=
+  reading.laws.error_eq
+
+/-- The edge allowance is exactly four times the selected face allowance. -/
+theorem allowance_eq (reading : FaceBank.EdgeReading bank owner) :
+    reading.allowance = 4 * reading.trace.allowance :=
+  reading.laws.allowance_eq
 
 /-- The squared norm of the cached edge discrepancy is at most its retained allowance. -/
 theorem error_bound (reading : FaceBank.EdgeReading bank owner) : Data.Gaussian.Norm.Basic.normSq reading.error ≤

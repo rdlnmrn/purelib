@@ -120,7 +120,7 @@ theorem primitiveMismatch_controlled_lt (requested : Rational) (requestedPositiv
   have tolerancePositive : 0 < tolerance := valueZeroFaceTolerance_positive requestedPositive
   have paid (index : Fin (parent :: remaining).length)
       (position : Fin (splits.partitionAt index).intervals.length) :
-      (faceBank.entry kept scalarBank tolerance tolerancePositive index position).2.2.2.bound ≤
+      (faceBank.entry kept scalarBank tolerance tolerancePositive index position).jumps.bound ≤
         Aggregate.perTerm (Aggregate.perTerm requested (parent :: remaining).length)
           (splits.partitionAt index).intervals.length := by
     have physical := physicalBound_controlled_lt kept tolerance tolerancePositive scalarBank faceBank
@@ -134,7 +134,7 @@ theorem primitiveMismatch_controlled_lt (requested : Rational) (requestedPositiv
       ((Data.Rat.Fraction.Field.mul_comm 32 tolerance).le.trans (valueZeroFaceTolerance_mul_le requested index))))
   have bound := nestedAllocation_lt
     (fun index : Fin (parent :: remaining).length => (splits.partitionAt index).intervals.length)
-    (fun index position => (faceBank.entry kept scalarBank tolerance tolerancePositive index position).2.2.2.bound)
+    (fun index position => (faceBank.entry kept scalarBank tolerance tolerancePositive index position).jumps.bound)
     requestedPositive paid
   exact (primitiveMismatch_error_le kept scalarBank faceBank).trans_lt bound
 
@@ -162,14 +162,14 @@ theorem physicalIncrements_faceIntegral_controlled_lt (requested : Rational)
   have tolerancePositive : 0 < tolerance := valueZeroFaceTolerance_positive requestedPositive
   let bounds := fun (index : Fin (parent :: remaining).length)
       (position : Fin (splits.partitionAt index).intervals.length) =>
-    2 * ((faceBank.entry kept scalarBank tolerance tolerancePositive index position).2.2.2.bound + tolerance)
+    2 * ((faceBank.entry kept scalarBank tolerance tolerancePositive index position).jumps.bound + tolerance)
   have paid (index : Fin (parent :: remaining).length)
       (position : Fin (splits.partitionAt index).intervals.length) :
       bounds index position ≤ Aggregate.perTerm (Aggregate.perTerm requested (parent :: remaining).length)
         (splits.partitionAt index).intervals.length := by
     have physical := physicalBound_controlled_lt kept tolerance tolerancePositive scalarBank faceBank
       controlled sameRequests index position
-    have physicalLe : (faceBank.entry kept scalarBank tolerance tolerancePositive index position).2.2.2.bound ≤
+    have physicalLe : (faceBank.entry kept scalarBank tolerance tolerancePositive index position).jumps.bound ≤
         tolerance := physical.le.trans (Field.divide_le_self tolerancePositive.le (by decide +kernel))
     have doubled := Arithmetic.mul_le_mul_of_nonneg_left_direct
       (Arithmetic.add_le_add_direct physicalLe (Data.Rat.Fraction.Order.Basic.le_refl tolerance))
@@ -187,7 +187,7 @@ theorem physicalIncrements_faceIntegral_controlled_lt (requested : Rational)
     intro index
     apply Norm.Sum.Indexed.normSq_sumFin_sub_le_count_mul_sumFin
     intro position
-    exact (faceBank.entry kept scalarBank tolerance tolerancePositive index position).2.2.2.replacement_le
+    exact (faceBank.entry kept scalarBank tolerance tolerancePositive index position).jumps.replacement_le
   exact sumBound.trans_lt (nestedAllocation_lt
     (fun index : Fin (parent :: remaining).length => (splits.partitionAt index).intervals.length)
     bounds requestedPositive paid)

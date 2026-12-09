@@ -19,7 +19,6 @@ import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularBounds
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.RegularPathRequest
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalExteriorCollar
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalInnerInverse
-import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalRadialGeometry
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalCover
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Exterior.CapBoundary
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
@@ -50,6 +49,7 @@ import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Integration.PreparedConstantModels
 import Purelib.Riemann.Integration.PreparedRefinementMovement
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Rational.Affine.ReciprocalRadial
 
 public section
 
@@ -77,6 +77,8 @@ Uniform refinement of the cached, ordered source parents is exactly dyadic
 refinement of their original segment at the sum of the two depths. This
 identifies every intermediate primitive increment, not just the endpoints.
 -/
+
+open Purelib.Geometry.Rational.Affine
 
 namespace Purelib.Integration.Path.Dyadic.DyadicPrimitivePaths
 
@@ -388,14 +390,14 @@ theorem arcArea_reverse (values : Basic.Canonical → Basic.Canonical) (depth : 
   last : Basic.Canonical) :
     arcArea values depth last first =
       -arcArea values depth first last := by
-  have sourceReverse (parameter : Rational) : source last first parameter =
-    source first last (1 + (-1) * parameter) := by
-    apply Basic.ext <;> simp only [source, Basic.add_re, Basic.add_im,
+  have sourceReverse (parameter : Rational) : ReciprocalRadial.source last first parameter =
+    ReciprocalRadial.source first last (1 + (-1) * parameter) := by
+    apply Basic.ext <;> simp only [ReciprocalRadial.source, Basic.add_re, Basic.add_im,
       Basic.sub_re, Basic.sub_im, Scale.scale_re, Scale.scale_im, -eq_self, -iff_self] <;> ring1
   unfold arcArea
   rw [DyadicBoundaryRibbon.dyadicArea_congr (fun parameter => congrArg (fun point : Basic.Canonical =>
     values point⁻¹) (sourceReverse parameter)),
-    DyadicBoundaryRibbon.dyadicArea_affine (fun parameter => values ((source first last
+    DyadicBoundaryRibbon.dyadicArea_affine (fun parameter => values ((ReciprocalRadial.source first last
       parameter)⁻¹))]
   rw [show (1 : Rational) + (-1) * 0 = 1 by decide, show (1 : Rational) + (-1) * 1 = 0 by decide]
   exact DyadicBoundaryRibbon.dyadicArea_reverse _ _ _ _

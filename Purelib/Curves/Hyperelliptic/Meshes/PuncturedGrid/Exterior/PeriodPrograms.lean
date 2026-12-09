@@ -7,7 +7,6 @@ import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Polynomial.Geometry.Grid.Winding
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Paths.PreparedPathParentCaches
 import Purelib.Riemann.Paths.PreparedPathPrimitiveCover
@@ -48,7 +47,6 @@ import Purelib.Riemann.Meshes.GridLiftedFaces
 import Purelib.Riemann.Paths.OwnerTracePath
 import Purelib.Riemann.Paths.PreparedPathTrace
 import Purelib.Riemann.Readings.PreparedPrimitiveRequests
-import Purelib.Riemann.Readings.UniformPreparedRequests
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Riemann.Topology.PreparedBankRootChains
 import Purelib.Riemann.Topology.PreparedRootSafeCycleStates

@@ -1,5 +1,6 @@
 module
 
+import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential
 public import Purelib.Curves.Legendre.Periods.Jets.Specification.Table
 

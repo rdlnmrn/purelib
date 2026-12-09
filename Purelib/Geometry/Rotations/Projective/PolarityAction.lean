@@ -1,6 +1,6 @@
 module
 public import Purelib.Data.Nat.Order
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 import Purelib.Geometry.Rotations.Axis.Recovery
 public import Purelib.Geometry.Rotations.Cayley.Product
 public import Purelib.Geometry.Rotations.Orientation.Handedness

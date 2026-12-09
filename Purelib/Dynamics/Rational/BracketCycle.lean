@@ -3,7 +3,7 @@ module
 public import Purelib.Data.Function.Iterate
 public import Purelib.Data.Rat.Interval.Basic
 public import Purelib.Data.Rat.Interval.Width
-public import Purelib.Dynamics.Interval.Sharkovsky.PermGraph
+import Purelib.Dynamics.Interval.Sharkovsky.PermGraph
 public import Purelib.Dynamics.Rational.Covering
 public import Purelib.Dynamics.Rational.OrbitBracket
 public import Purelib.Polynomial.Dense.Basic
@@ -616,6 +616,28 @@ def sortDistinct {n : Nat} (f : Fin n → Rational)
 /-! ### Shrinkable rational bracket cycles (`RatBracketCycle`) -/
 
 set_option genInjectivity false in
+/-- Structural transitivity, strict ordering, nesting, containment, and step-tracking laws
+for a shrinkable rational bracket cycle. -/
+structure RatBracketCycleLaws (P : CoordinatePolynomial) (m : Nat)
+    (perm : Fin ((m - 1) + 1) → Fin ((m - 1) + 1))
+    (level : Nat → Fin ((m - 1) + 1) → Interval.Bounds)
+    (sample : Nat → Fin ((m - 1) + 1) → Rational)
+    (err : Nat → Rational) : Prop where
+  /-- `perm` is transitive (single `m`-cycle); injectivity follows automatically (`perm_inj`). -/
+  perm_trans : ∀ i j, ∃ t : Nat, iterateMap perm t i = j
+  /-- At depth `0`, consecutive brackets are strictly ordered. -/
+  strictOrder : ∀ i : Fin (m - 1), (level 0 i.castSucc).upper < (level 0 i.succ).lower
+  /-- Each depth refines the previous depth. -/
+  monotone : ∀ (k : Nat) (i : Fin ((m - 1) + 1)), (level (k + 1) i).Refines (level k i)
+  /-- Sample containment. -/
+  sample_mem : ∀ (k : Nat) (i : Fin ((m - 1) + 1)), (level k i).Contains (sample k i)
+  /-- Nonnegativity of `err k`. -/
+  err_nonneg : ∀ k : Nat, 0 ≤ err k
+  /-- `P(sample k i)` lies within `err k` of `sample k (perm i)`. -/
+  sample_step : ∀ (k : Nat) (i : Fin ((m - 1) + 1)),
+    absDiff (P.eval (sample k i)) (sample k (perm i)) ≤ err k
+
+set_option genInjectivity false in
 /-- A shrinkable purely rational bracket cycle of minimal period `m ≥ 2` for `P ∈ ℚ[X]`.
 
 Packages a single-cycle permutation `perm : Fin m → Fin m` on `m` strictly ordered
@@ -627,25 +649,14 @@ structure RatBracketCycle (P : CoordinatePolynomial) (m : Nat) where
   twoLe : 2 ≤ m
   /-- Induced single-cycle permutation on sorted indices `Fin ((m - 1) + 1)`. -/
   perm : Fin ((m - 1) + 1) → Fin ((m - 1) + 1)
-  /-- `perm` is transitive (single `m`-cycle); injectivity follows automatically (`perm_inj`). -/
-  perm_trans : ∀ i j, ∃ t : Nat, iterateMap perm t i = j
   /-- Monotonically shrinking family of `m` rational bracket intervals at depth `k`. -/
   level : Nat → Fin ((m - 1) + 1) → Interval.Bounds
-  /-- At depth `0`, consecutive brackets are strictly ordered. -/
-  strictOrder : ∀ i : Fin (m - 1), (level 0 i.castSucc).upper < (level 0 i.succ).lower
-  /-- Each depth refines the previous depth. -/
-  monotone : ∀ (k : Nat) (i : Fin ((m - 1) + 1)), (level (k + 1) i).Refines (level k i)
   /-- Rational sample points inside each bracket at depth `k`. -/
   sample : Nat → Fin ((m - 1) + 1) → Rational
-  /-- Sample containment. -/
-  sample_mem : ∀ (k : Nat) (i : Fin ((m - 1) + 1)), (level k i).Contains (sample k i)
   /-- Tracking error bound at depth `k`. -/
   err : Nat → Rational
-  /-- Nonnegativity of `err k`. -/
-  err_nonneg : ∀ k : Nat, 0 ≤ err k
-  /-- `P(sample k i)` lies within `err k` of `sample k (perm i)`. -/
-  sample_step : ∀ (k : Nat) (i : Fin ((m - 1) + 1)),
-    absDiff (P.eval (sample k i)) (sample k (perm i)) ≤ err k
+  /-- Permutation transitivity, bracket ordering/nesting, and sample-tracking laws. -/
+  laws : RatBracketCycleLaws P m perm level sample err
   /-- Computable depth achieving width `< eps` and tracking error `< eps`. -/
   depthFor : (eps : Rational) → 0 < eps →
     { k : Nat // err k < eps ∧ ∀ i : Fin ((m - 1) + 1), (level k i).width < eps }
@@ -664,8 +675,8 @@ self-map is injective). -/
 theorem perm_inj {P : CoordinatePolynomial} {m : Nat} (bc : RatBracketCycle P m) :
     ∀ i j, bc.perm i = bc.perm j → i = j := by
   intro i j hEq
-  obtain ⟨r, hr⟩ := bc.perm_trans (bc.perm i) i
-  obtain ⟨s, hs⟩ := bc.perm_trans i j
+  obtain ⟨r, hr⟩ := bc.laws.perm_trans (bc.perm i) i
+  obtain ⟨s, hs⟩ := bc.laws.perm_trans i j
   have hi : iterateMap bc.perm (r + 1) i = i := by
     rw [show r + 1 = 1 + r from Nat.add_comm r 1, iterateMap_add]
     exact hr
@@ -696,7 +707,7 @@ theorem level_refines_of_le {P : CoordinatePolynomial} {m : Nat} (bc : RatBracke
       by_cases heq : k1 = k2 + 1
       · subst heq; exact ⟨le_rfl, le_rfl⟩
       · have h1 := ih (by omega0)
-        have h2 := bc.monotone k2 i
+        have h2 := bc.laws.monotone k2 i
         exact ⟨h1.1.trans h2.1, h2.2.trans h1.2⟩
 
 /-- Strict order of `level k` for arbitrary `i < j`. -/
@@ -709,11 +720,11 @@ theorem level_strict_of_lt {P : CoordinatePolynomial} {m : Nat} (bc : RatBracket
     induction d with
     | zero =>
         intro a ha
-        exact bc.strictOrder ⟨a, by omega0⟩
+        exact bc.laws.strictOrder ⟨a, by omega0⟩
     | succ d ih =>
         intro a ha
         have h1 := ih a (by omega0)
-        have h2 := bc.strictOrder ⟨a + d + 1, by omega0⟩
+        have h2 := bc.laws.strictOrder ⟨a + d + 1, by omega0⟩
         exact h1.trans (lt_of_le_of_lt (bc.level 0 ⟨a + d + 1, by omega0⟩).valid h2)
   have hbase : (bc.level 0 i).upper < (bc.level 0 j).lower := by
     have h := h0 (j.val - i.val - 1) i.val (by have := j.isLt; omega0)
@@ -786,15 +797,15 @@ theorem gapInterval_grow {P : CoordinatePolynomial} {m : Nat} (bc : RatBracketCy
   lower := bc.sample k i.castSucc
   upper := bc.sample k i.succ
   valid :=
-    ((bc.sample_mem k i.castSucc).2.trans
+    ((bc.laws.sample_mem k i.castSucc).2.trans
       (bc.level_strict_of_lt k (i := i.castSucc) (j := i.succ) (Nat.lt_succ_self _)).le).trans
-      (bc.sample_mem k i.succ).1
+      (bc.laws.sample_mem k i.succ).1
 
 /-- `spanInterval k i` refines `bc.hull`. -/
 theorem spanInterval_refines_hull {P : CoordinatePolynomial} {m : Nat} (bc : RatBracketCycle P m)
     (k : Nat) (i : Fin (m - 1)) : (bc.spanInterval k i).Refines bc.hull :=
-  ⟨(bc.level_refines_hull k i.castSucc).1.trans (bc.sample_mem k i.castSucc).1,
-   (bc.sample_mem k i.succ).2.trans (bc.level_refines_hull k i.succ).2⟩
+  ⟨(bc.level_refines_hull k i.castSucc).1.trans (bc.laws.sample_mem k i.castSucc).1,
+   (bc.laws.sample_mem k i.succ).2.trans (bc.level_refines_hull k i.succ).2⟩
 
 /-- No single-cycle iterate `0 < d < m` fixes any index `i`. -/
 theorem perm_iterate_ne {P : CoordinatePolynomial} {m : Nat} (bc : RatBracketCycle P m)
@@ -822,7 +833,7 @@ theorem perm_iterate_ne {P : CoordinatePolynomial} {m : Nat} (bc : RatBracketCyc
   let fSub : (j : Fin ((m - 1) + 1)) → { r : Fin d // decide (iterateMap bc.perm r.val i = j) = true } :=
     fun j =>
       let hEx : anyFin d (fun r => decide (iterateMap bc.perm r.val i = j)) = true := by
-        obtain ⟨t, ht⟩ := bc.perm_trans i j
+        obtain ⟨t, ht⟩ := bc.laws.perm_trans i j
         rw [hMod t] at ht
         exact anyFin_of_true ⟨t % d, Nat.mod_lt t hdPos⟩ (decide_eq_true ht)
       findFin d (fun r => decide (iterateMap bc.perm r.val i = j)) hEx
@@ -888,10 +899,10 @@ def realizeFixedPoint {P : CoordinatePolynomial} {m : Nat} (bc : RatBracketCycle
     have h2 : (bc.level k c.succ).lower ≤ bc.sample k (bc.perm c.castSucc) := by
       by_cases heq : (bc.perm c.castSucc).val = c.val + 1
       · have hE : bc.perm c.castSucc = c.succ := Fin.ext heq
-        rw [hE]; exact (bc.sample_mem k c.succ).1
+        rw [hE]; exact (bc.laws.sample_mem k c.succ).1
       · have hlt := bc.level_strict_of_lt k (i := c.succ) (j := bc.perm c.castSucc)
           (by change c.val + 1 < (bc.perm c.castSucc).val; omega0)
-        exact ((bc.level k c.succ).valid.trans hlt.le).trans (bc.sample_mem k _).1
+        exact ((bc.level k c.succ).valid.trans hlt.le).trans (bc.laws.sample_mem k _).1
     have hdiff_ge : (bc.gapInterval 0 c).width ≤
         bc.sample k (bc.perm c.castSucc) - bc.sample k c.castSucc := by
       have hg := bc.gapInterval_grow (Nat.zero_le k) c
@@ -901,10 +912,10 @@ def realizeFixedPoint {P : CoordinatePolynomial} {m : Nat} (bc : RatBracketCycle
       have hsub : (bc.gapInterval k c).width ≤
           bc.sample k (bc.perm c.castSucc) - bc.sample k c.castSucc := by
         unfold Interval.Bounds.width gapInterval
-        exact Arithmetic.add_le_add_direct h2 (Arithmetic.neg_le_neg_direct (bc.sample_mem k c.castSucc).2)
+        exact Arithmetic.add_le_add_direct h2 (Arithmetic.neg_le_neg_direct (bc.laws.sample_mem k c.castSucc).2)
       exact hw.trans hsub
     have herr : bc.sample k (bc.perm c.castSucc) - P.eval (bc.sample k c.castSucc) ≤ bc.err k :=
-      (sub_le_absDiff_rev _ _).trans (bc.sample_step k c.castSucc)
+      (sub_le_absDiff_rev _ _).trans (bc.laws.sample_step k c.castSucc)
     have hstep := Arithmetic.add_le_add_direct (Arithmetic.neg_le_neg_direct herr) hdiff_ge
     have hpos : 0 ≤ P.eval (bc.sample k c.castSucc) - bc.sample k c.castSucc := by
       have h0 : 0 ≤ -bc.err k + (bc.gapInterval 0 c).width := by
@@ -924,10 +935,10 @@ def realizeFixedPoint {P : CoordinatePolynomial} {m : Nat} (bc : RatBracketCycle
     have h2 : bc.sample k (bc.perm c.succ) ≤ (bc.level k c.castSucc).upper := by
       by_cases heq : (bc.perm c.succ).val = c.val
       · have hE : bc.perm c.succ = c.castSucc := Fin.ext heq
-        rw [hE]; exact (bc.sample_mem k c.castSucc).2
+        rw [hE]; exact (bc.laws.sample_mem k c.castSucc).2
       · have hlt := bc.level_strict_of_lt k (i := bc.perm c.succ) (j := c.castSucc)
           (by change (bc.perm c.succ).val < c.val; omega0)
-        exact ((bc.sample_mem k _).2.trans hlt.le).trans (bc.level k c.castSucc).valid
+        exact ((bc.laws.sample_mem k _).2.trans hlt.le).trans (bc.level k c.castSucc).valid
     have hdiff_ge : (bc.gapInterval 0 c).width ≤
         bc.sample k c.succ - bc.sample k (bc.perm c.succ) := by
       have hg := bc.gapInterval_grow (Nat.zero_le k) c
@@ -937,10 +948,10 @@ def realizeFixedPoint {P : CoordinatePolynomial} {m : Nat} (bc : RatBracketCycle
       have hsub : (bc.gapInterval k c).width ≤
           bc.sample k c.succ - bc.sample k (bc.perm c.succ) := by
         unfold Interval.Bounds.width gapInterval
-        exact Arithmetic.add_le_add_direct (bc.sample_mem k c.succ).1 (Arithmetic.neg_le_neg_direct h2)
+        exact Arithmetic.add_le_add_direct (bc.laws.sample_mem k c.succ).1 (Arithmetic.neg_le_neg_direct h2)
       exact hw.trans hsub
     have herr : P.eval (bc.sample k c.succ) - bc.sample k (bc.perm c.succ) ≤ bc.err k :=
-      (sub_le_absDiff _ _).trans (bc.sample_step k c.succ)
+      (sub_le_absDiff _ _).trans (bc.laws.sample_step k c.succ)
     have hstep := Arithmetic.add_le_add_direct (Arithmetic.neg_le_neg_direct herr) hdiff_ge
     have hpos : 0 ≤ bc.sample k c.succ - P.eval (bc.sample k c.succ) := by
       have h0 : 0 ≤ -bc.err k + (bc.gapInterval 0 c).width := by
@@ -1107,17 +1118,18 @@ def ofExact {P : CoordinatePolynomial} {m : Nat} (inp : RatCycleInput P m) :
   exact
     { twoLe := inp.twoLe
       perm := perm
-      perm_trans := hPermTrans
       level := fun _ i => ⟨pts i, pts i, le_rfl⟩
-      strictOrder := fun i => hMono ⟨i.val, by omega0⟩ ⟨i.val + 1, by omega0⟩ (Nat.lt_succ_self i.val)
-      monotone := fun _ _ => ⟨le_rfl, le_rfl⟩
       sample := fun _ i => pts i
-      sample_mem := fun _ _ => ⟨le_rfl, le_rfl⟩
       err := fun _ => 0
-      err_nonneg := fun _ => le_rfl
-      sample_step := fun _ i => by
-        dsimp only [pts, perm]
-        rw [inp.step (invF i), hInvRank, absDiff_self]
+      laws :=
+        { perm_trans := hPermTrans
+          strictOrder := fun i => hMono ⟨i.val, by omega0⟩ ⟨i.val + 1, by omega0⟩ (Nat.lt_succ_self i.val)
+          monotone := fun _ _ => ⟨le_rfl, le_rfl⟩
+          sample_mem := fun _ _ => ⟨le_rfl, le_rfl⟩
+          err_nonneg := fun _ => le_rfl
+          sample_step := fun _ i => by
+            dsimp only [pts, perm]
+            rw [inp.step (invF i), hInvRank, absDiff_self] }
       depthFor := fun eps heps => ⟨0, heps, fun i => by
         change pts i - pts i < eps
         have h0 : pts i - pts i = 0 := by ring1
@@ -1888,18 +1900,19 @@ def ofSignChangeDivisor {P : CoordinatePolynomial} {m : Nat} (hm : 2 ≤ m)
   exact
     { twoLe := hm
       perm := perm
-      perm_trans := hPermTrans
       level := level
-      strictOrder := hStrictOrder
-      monotone := hMonotone
       sample := sample
-      sample_mem := fun k r => by
-        have hnn : 0 ≤ M * (J k).width := Arithmetic.mul_nonneg_direct hMpos.le (J k).width_nonneg
-        exact ⟨sub_nonneg_le hnn, le_add_nonneg hnn⟩
       err := fun k => C * M * (J k).width
-      err_nonneg := fun k =>
-        Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct hCpos.le hMpos.le) (J k).width_nonneg
-      sample_step := hSampleStep
+      laws :=
+        { perm_trans := hPermTrans
+          strictOrder := hStrictOrder
+          monotone := hMonotone
+          sample_mem := fun k r => by
+            have hnn : 0 ≤ M * (J k).width := Arithmetic.mul_nonneg_direct hMpos.le (J k).width_nonneg
+            exact ⟨sub_nonneg_le hnn, le_add_nonneg hnn⟩
+          err_nonneg := fun k =>
+            Arithmetic.mul_nonneg_direct (Arithmetic.mul_nonneg_direct hCpos.le hMpos.le) (J k).width_nonneg
+          sample_step := hSampleStep }
       depthFor := hDepthFor
       nonFixedFloor := hNonFixed }
 
@@ -1930,7 +1943,7 @@ def halfOfSquare {P : CoordinatePolynomial} {m' : Nat} (hm'2 : 2 ≤ m')
         have heq : 2 + 2 * t = 2 * (t + 1) := by omega0
         rw [heq]
   have hPermTrans : ∀ i j, ∃ t : Nat, iterateMap permSq t i = j := fun i j => by
-    obtain ⟨s, hs⟩ := bc.perm_trans (emb i) (emb j)
+    obtain ⟨s, hs⟩ := bc.laws.perm_trans (emb i) (emb j)
     have hParity : ∀ (k : Nat) (x : Fin ((2 * m' - 1) + 1)),
         x.val < m' →
         (k % 2 = 0 → (iterateMap bc.perm k x).val < m') ∧
@@ -1985,14 +1998,14 @@ def halfOfSquare {P : CoordinatePolynomial} {m' : Nat} (hm'2 : 2 ≤ m')
     rw [hP2]
     have hmem1 : bc.hull.Contains (bc.sample k (emb i)) := by
       have r := bc.level_refines_hull k (emb i)
-      have m := bc.sample_mem k (emb i)
+      have m := bc.laws.sample_mem k (emb i)
       exact ⟨r.1.trans m.1, m.2.trans r.2⟩
     have hPx_in_B : B.Contains (P.eval (bc.sample k (emb i))) := by
       have hm := evaluate_contains P bc.hull hmem1
       exact ⟨(Basic.min_le_right _ _).trans hm.1, hm.2.trans (Basic.le_max_right _ _)⟩
     have hPm_in_B : B.Contains (bc.sample k (bc.perm (emb i))) := by
       have r := bc.level_refines_hull k (bc.perm (emb i))
-      have m := bc.sample_mem k (bc.perm (emb i))
+      have m := bc.laws.sample_mem k (bc.perm (emb i))
       exact ⟨(Basic.min_le_left _ _).trans (r.1.trans m.1), (m.2.trans r.2).trans (Basic.le_max_left _ _)⟩
     have htri := absDiff_triangle
       (P.eval (P.eval (bc.sample k (emb i))))
@@ -2001,11 +2014,11 @@ def halfOfSquare {P : CoordinatePolynomial} {m' : Nat} (hm'2 : 2 ≤ m')
     have h1 : absDiff (P.eval (P.eval (bc.sample k (emb i)))) (P.eval (bc.sample k (bc.perm (emb i)))) ≤
         M * bc.err k :=
       (absDiff_eval_le P B hPx_in_B hPm_in_B).trans
-        (Arithmetic.mul_le_mul_of_nonneg_left_direct (bc.sample_step k (emb i)) hMpos.le)
+        (Arithmetic.mul_le_mul_of_nonneg_left_direct (bc.laws.sample_step k (emb i)) hMpos.le)
     have h2 : absDiff (P.eval (bc.sample k (bc.perm (emb i)))) (bc.sample k (emb (permSq i))) ≤ bc.err k := by
       have hEq : emb (permSq i) = bc.perm (bc.perm (emb i)) := Fin.ext rfl
       rw [hEq]
-      exact bc.sample_step k (bc.perm (emb i))
+      exact bc.laws.sample_step k (bc.perm (emb i))
     have hsum := htri.trans (Arithmetic.add_le_add_direct h1 h2)
     have hr : M * bc.err k + bc.err k = (M + 1) * bc.err k := by ring1
     rw [hr] at hsum; exact hsum
@@ -2031,16 +2044,17 @@ def halfOfSquare {P : CoordinatePolynomial} {m' : Nat} (hm'2 : 2 ≤ m')
   exact
     { twoLe := hm'2
       perm := permSq
-      perm_trans := hPermTrans
       level := fun k i => bc.level k (emb i)
-      strictOrder := fun i =>
-        bc.level_strict_of_lt 0 (i := emb i.castSucc) (j := emb i.succ) (Nat.lt_succ_self i.val)
-      monotone := fun k i => bc.monotone k (emb i)
       sample := fun k i => bc.sample k (emb i)
-      sample_mem := fun k i => bc.sample_mem k (emb i)
       err := fun k => (M + 1) * bc.err k
-      err_nonneg := fun k => Arithmetic.mul_nonneg_direct hM1pos.le (bc.err_nonneg k)
-      sample_step := hStepSq
+      laws :=
+        { perm_trans := hPermTrans
+          strictOrder := fun i =>
+            bc.level_strict_of_lt 0 (i := emb i.castSucc) (j := emb i.succ) (Nat.lt_succ_self i.val)
+          monotone := fun k i => bc.laws.monotone k (emb i)
+          sample_mem := fun k i => bc.laws.sample_mem k (emb i)
+          err_nonneg := fun k => Arithmetic.mul_nonneg_direct hM1pos.le (bc.laws.err_nonneg k)
+          sample_step := hStepSq }
       depthFor := fun eps heps => by
         let target := eps / (M + 1)
         have htPos : 0 < target := Field.div_pos_direct heps hM1pos

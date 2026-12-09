@@ -42,7 +42,7 @@ example (row : Fin (2 * legendreRegularFamily.genus)) :
       (legendreRegularFamily_region _).mpr ⟨by decide +kernel, by decide +kernel⟩
     let conn := (gaussManinConnectionTheorem legendreRegularFamily).atPoint ⟨1 / 4, 2⟩ inside
     conn.fibre.val.polynomial =
-      (gaussManinTransportTheorem legendreRegularFamily (.nil ⟨1 / 4, 2⟩ inside)).sourceCurve.val.polynomial ∧
+      (gaussManinTransportTheorem legendreRegularFamily (.nil ⟨1 / 4, 2⟩ inside)).source.curve.val.polynomial ∧
     (conn.primitives row).1.denominatorPairs = 0 ∧
     (conn.primitives row).2.denominatorPairs = 0 :=
   let inside : legendreRegularFamily.region ⟨1 / 4, 2⟩ :=
@@ -155,5 +155,31 @@ example (row : Fin 4) :
   ⟨(gaussManinConnectionTheorem oddDegFiveFamily).fibre_eq ⟨1 / 2, 0⟩ rfl,
     (conn.primitives_exact row).1,
     (conn.primitives_exact row).2.1⟩
+
+/-- Pure algebraic `algebraicGaussManinConnectionTheorem` and returning-path `observePrimitives` contracts. -/
+example (row : Fin 4) :
+    let alg := (Purelib.Curves.Hyperelliptic.GaussManin.Algebraic.algebraicGaussManinConnectionTheorem
+      oddDegFiveFamily).atPoint ⟨1 / 2, 0⟩ rfl
+    alg.fibre.val.polynomial = atInner ⟨1 / 2, 0⟩ oddDegFiveBivariate ∧
+    (alg.primitives row).1.denominatorPairs = 0 ∧
+    (alg.primitives row).2.denominatorPairs = 0 :=
+  let alg := (Purelib.Curves.Hyperelliptic.GaussManin.Algebraic.algebraicGaussManinConnectionTheorem
+    oddDegFiveFamily).atPoint ⟨1 / 2, 0⟩ rfl
+  ⟨(Purelib.Curves.Hyperelliptic.GaussManin.Algebraic.algebraicGaussManinConnectionTheorem
+      oddDegFiveFamily).fibre_eq ⟨1 / 2, 0⟩ rfl,
+    (alg.primitives_exact row).1,
+    (alg.primitives_exact row).2.1⟩
+
+/-- Returning-path primitive observations preserve per-row indexing on `ConnectionBank`. -/
+example {family : RegularHyperellipticFamily} {point : Canonical} (inside : family.region point)
+    {base : Canonical}
+    {start finish : Purelib.Riemann.Paths.OwnerTraceReadings.Owner
+      (((gaussManinConnectionTheorem family).atPoint point inside).fibre.val.polynomial.eval base)}
+    (path : Purelib.Riemann.Paths.OwnerTracePath.OwnerPath
+      ((gaussManinConnectionTheorem family).atPoint point inside).fibre.val.polynomial base start base finish)
+    (join : Purelib.Riemann.Paths.OwnerTraceReadings.OwnerJoin finish start)
+    (request : Fin (2 * family.genus) → Purelib.Data.Rat.AccuracyRequest)
+    (row : Fin (2 * family.genus)) :=
+  (((gaussManinConnectionTheorem family).atPoint point inside).bank.observePrimitives_get path join request row)
 
 end TestPurelib.Curves.Hyperelliptic.GaussManinConnection

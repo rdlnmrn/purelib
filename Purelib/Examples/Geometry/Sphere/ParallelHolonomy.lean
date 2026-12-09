@@ -260,15 +260,15 @@ public theorem scan_crossings (side : Fin 3) : (scan side).traversal.crossings =
   · exact constant_crossings Constants.imaginaryUnit (root 2) (scan 2)
 
 /-- The whole negative observation retains the original arc with its two actual zero radial sources. -/
-public def whole_arc : NamedEquivalent whole.1.name Signed.SideSources.arcHead.name := by
+public def whole_arc : NamedEquivalent whole.value.name Signed.SideSources.arcHead.name := by
   let zero := CoherentNamed.Coherence.exact 0
   let before := (observe 0).output
   let arc := (observe 1).output
   let after := (observe 2).output
   have firstZero : NamedEquivalent before.name zero.name := zeroBoundaryMeaning
   have lastZero : NamedEquivalent after.name zero.name := zeroBoundaryMeaning
-  have heads : whole.1 = CoherentNamed.add before (CoherentNamed.add arc (CoherentNamed.add after zero)) :=
-    whole.2.2.property.1.trans (by rfl)
+  have heads : whole.value = CoherentNamed.add before (CoherentNamed.add arc (CoherentNamed.add after zero)) :=
+    whole.value_eq.trans (by rfl)
   have right := (Congruence.coherentAdd_respects after zero zero zero lastZero (NamedEquivalent.refl _)).trans
     (Add.coherentAdd_zero_right zero)
   have middle := (Congruence.coherentAdd_respects arc arc (CoherentNamed.add after zero) zero
@@ -292,8 +292,8 @@ public theorem count_zero : count = 0 := by
 /-- Read the two original scanned anchors with the supplied signed coefficient of their original period. -/
 public def endpointWithCount (reading : Reading) (signedCount : Int) : CoherentNamed :=
   CoherentNamed.add
-    (subtractName (CoherentNamed.neg (reading.preparation.input.terminals 2).fold.1)
-      (CoherentNamed.neg (reading.preparation.input.initials 0).fold.1))
+    (subtractName (CoherentNamed.neg (reading.preparation.input.segments 2).endpoints.terminal.fold.1)
+      (CoherentNamed.neg (reading.preparation.input.segments 0).endpoints.initial.fold.1))
     (CoherentNamed.mul (CoherentNamed.Coherence.exact (signedCount : Canonical)) Canonical.canonicalFolds.1)
 
 /-- The signed endpoint expression uses the two actual scanned anchors and the original prepared period. -/

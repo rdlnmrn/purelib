@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Roots.Separation.Inverse
-public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Roots.Images.Product
+import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Roots.Images.Product
 import Purelib.LinearAlgebra.Matrix.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
 

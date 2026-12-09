@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterCircuit.Mesh
-public import Purelib.Curves.Legendre.Degeneration.Radial.QuarterCircuit.FineOriginPhysical
+import Purelib.Curves.Legendre.Degeneration.Radial.QuarterCircuit.FineOriginPhysical
 public import Purelib.Curves.Legendre.Periods.Jets.RegularCrops
 
 /-! # Actual physical crops at every retained fine-circuit grid crossing
@@ -87,8 +87,8 @@ dependent products; stationary and repeated occurrences keep separate slots.
 -/
 @[expose] def Cropped : Type _ :=
   {value : MeshWord execution sources original // value = mesh} ×
-  let assembled := mesh.2.2.1
-  let routed := mesh.2.2.2.2
+  let assembled := mesh.assembled
+  let routed := mesh.route
   (occurrences : {value : DependentProduct assembled.val.geometry.parents (fun index =>
       Spine.Sources.ParentOccurrence (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
         (sheet := sheet) (targets := sourceTargets)
@@ -109,8 +109,8 @@ Local source-to-face sheet incidence follows internally for every entry.
 -/
 def cropped : Cropped sources mesh target positive := by
   let stored : {value : MeshWord execution sources original // value = mesh} := ⟨mesh, rfl⟩
-  let assembled := mesh.2.2.1
-  let routed := mesh.2.2.2.2
+  let assembled := mesh.assembled
+  let routed := mesh.route
   let occurrences : {value : DependentProduct assembled.val.geometry.parents (fun index =>
       Spine.Sources.ParentOccurrence (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
         (sheet := sheet) (targets := sourceTargets)
@@ -131,8 +131,8 @@ requests are selected before the face comparison and crop banks are built.
 @[expose] def ControlledCropped (coefficientTarget : Rational) (coefficientPositive : 0 < coefficientTarget)
     (minimum : Nat) : Type _ :=
   {value : MeshWord execution sources original // value = mesh} ×
-  let assembled := mesh.2.2.1
-  let routed := mesh.2.2.2.2
+  let assembled := mesh.assembled
+  let routed := mesh.route
   (occurrences : {value : DependentProduct assembled.val.geometry.parents (fun index =>
       Spine.Sources.ParentOccurrence (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
         (sheet := sheet) (targets := sourceTargets)
@@ -148,8 +148,8 @@ requests are selected before the face comparison and crop banks are built.
 def controlledCropped (coefficientTarget : Rational) (coefficientPositive : 0 < coefficientTarget)
     (minimum : Nat) : ControlledCropped sources mesh target positive coefficientTarget coefficientPositive minimum := by
   let stored : {value : MeshWord execution sources original // value = mesh} := ⟨mesh, rfl⟩
-  let assembled := mesh.2.2.1
-  let routed := mesh.2.2.2.2
+  let assembled := mesh.assembled
+  let routed := mesh.route
   let occurrences : {value : DependentProduct assembled.val.geometry.parents (fun index =>
       Spine.Sources.ParentOccurrence (frame := frame) (basis := basis) (count := modelCount) (floor := floor)
         (sheet := sheet) (targets := sourceTargets)
@@ -172,9 +172,9 @@ same split used for its physical crops. This construction selects no new
 root, source preparation or primitive observation.
 -/
 def sourceModels (row : Jets.Source.Row) :
-    Spine.Sources.CropModels (splits := mesh.2.2.2.2.val.2.2.2.2.2.2.1.val)
-      mesh.2.2.1.val.covered mesh.2.2.1.val.prepared row :=
-  Spine.Sources.CropModels.build mesh.2.2.1.val.covered mesh.2.2.1.val.prepared row
+    Spine.Sources.CropModels (splits := mesh.route.val.splits.value)
+      mesh.assembled.val.covered mesh.assembled.val.prepared row :=
+  Spine.Sources.CropModels.build mesh.assembled.val.covered mesh.assembled.val.prepared row
 
 end Cropped
 

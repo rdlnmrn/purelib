@@ -37,20 +37,25 @@ variable {vertexCount faceCount : Nat} {owner : Stokes.Triangulation vertexCount
   {inputs : VectorData FaceData faceCount} {surface : Manifold gluing orders}
   {realization : FaceBank owner inputs}
 
+set_option genInjectivity false in
 /-- Two original request results retain the same completed source reading and its original expression equation.
 
 The initial recording and both dependent successor results are the original
 observation owners. Their snapshots, replies and refinement histories remain
 stored once; the expression equation is erased provenance of that reading.
 -/
-abbrev Requests (halfUnit : CoherentNamed) (heads : Corner owner → CoherentNamed)
-    (value : Expression realization) (reading : CoherentNamed) (first second : Request) :=
-  {_completed :
-    (initial : {recording : Recording reading.name.process reading.name.state //
-      recording = Recording.initial reading.name.process reading.name.state}) ×
-    (before : Recording.RequestResult initial.val first) ×
-    Recording.RequestResult before.next second //
-    reading = sourceReading halfUnit heads value}
+structure Requests (halfUnit : CoherentNamed) (heads : Corner owner → CoherentNamed)
+    (value : Expression realization) (reading : CoherentNamed) (first second : Request) where
+  /-- The initial observation recording of the completed reading. -/
+  initial : Recording reading.name.process reading.name.state
+  /-- Provenance identifying the initial recording with `Recording.initial`. -/
+  initial_eq : initial = Recording.initial reading.name.process reading.name.state
+  /-- The first completed request transition from the initial recording. -/
+  before : Recording.RequestResult initial first
+  /-- The second completed request transition from the first transition's successor recording. -/
+  after : Recording.RequestResult before.next second
+  /-- Provenance identifying the retained reading with the original expression source reading. -/
+  original : reading = sourceReading halfUnit heads value
 
 /-- Execute both supplied requests on the actual completed expression reading, retaining each transition once. -/
 def requests (halfUnit : CoherentNamed) (heads : Corner owner → CoherentNamed)
@@ -60,7 +65,7 @@ def requests (halfUnit : CoherentNamed) (heads : Corner owner → CoherentNamed)
   let initial := Recording.initial reading.name.process reading.name.state
   let before := initial.prepareRequest first
   let after := before.next.prepareRequest second
-  ⟨⟨⟨initial, rfl⟩, before, after⟩, original⟩
+  ⟨initial, rfl, before, after, original⟩
 
 namespace Requests
 
@@ -74,60 +79,60 @@ theorem vertex_eq {vertex : Fin vertexCount}
     reading = CoherentNamed.add
       (Additive.Multiple.intMultiple (Expression.unitWeight (orders := orders) vertex) halfUnit)
       (CoherentNamed.neg (Additive.Sum.sumList ((orders vertex).corners.map heads))) :=
-  completed.property.trans (Expression.Source.vertex_eq halfUnit heads vertex)
+  completed.original.trans (Expression.Source.vertex_eq halfUnit heads vertex)
 
 /-- Both actual replies pay their own original positive squared-error requests. -/
 theorem accurate (completed : Requests halfUnit heads value reading first second) :
-    completed.val.2.1.occurrence.reply.radiusSq < first.targetSq ∧
-      completed.val.2.2.occurrence.reply.radiusSq < second.targetSq := by
+    completed.before.occurrence.reply.radiusSq < first.targetSq ∧
+      completed.after.occurrence.reply.radiusSq < second.targetSq := by
   constructor
-  · have paid := completed.val.2.1.occurrence.accurate
-    rewrite [completed.val.2.1.questionEq] at paid
+  · have paid := completed.before.occurrence.accurate
+    rewrite [completed.before.questionEq] at paid
     exact paid
-  · have paid := completed.val.2.2.occurrence.accurate
-    rewrite [completed.val.2.2.questionEq] at paid
+  · have paid := completed.after.occurrence.accurate
+    rewrite [completed.after.questionEq] at paid
     exact paid
 
 /-- The final occurrence list retains the same two completed transitions in execution order. -/
 theorem occurrences (completed : Requests halfUnit heads value reading first second) :
-    completed.val.2.2.next.occurrences =
-      [completed.val.2.1.occurrence, completed.val.2.2.occurrence] := by
-  have empty : completed.val.1.val.occurrences = [] :=
-    congrArg Recording.occurrences completed.val.1.property
-  exact completed.val.2.2.occurrencesEq.trans
-    ((congrArg (fun entries => entries ++ [completed.val.2.2.occurrence])
-      completed.val.2.1.occurrencesEq).trans
-      (congrArg (fun entries => (entries ++ [completed.val.2.1.occurrence]) ++
-        [completed.val.2.2.occurrence]) empty))
+    completed.after.next.occurrences =
+      [completed.before.occurrence, completed.after.occurrence] := by
+  have empty : completed.initial.occurrences = [] :=
+    congrArg Recording.occurrences completed.initial_eq
+  exact completed.after.occurrencesEq.trans
+    ((congrArg (fun entries => entries ++ [completed.after.occurrence])
+      completed.before.occurrencesEq).trans
+      (congrArg (fun entries => (entries ++ [completed.before.occurrence]) ++
+        [completed.after.occurrence]) empty))
 
 /-- The final original snapshot records both supplied requests, including repeated or descending targets. -/
 theorem path (completed : Requests halfUnit heads value reading first second) :
-    completed.val.2.2.next.current.path = [first, second] := by
-  have empty : completed.val.1.val.current.path = [] :=
-    congrArg (fun recording => recording.current.path) completed.val.1.property
-  exact completed.val.2.2.pathEq.trans
-    ((congrArg (fun entries => entries ++ [second]) completed.val.2.1.pathEq).trans
+    completed.after.next.current.path = [first, second] := by
+  have empty : completed.initial.current.path = [] :=
+    congrArg (fun recording => recording.current.path) completed.initial_eq
+  exact completed.after.pathEq.trans
+    ((congrArg (fun entries => entries ++ [second]) completed.before.pathEq).trans
       (congrArg (fun entries => (entries ++ [first]) ++ [second]) empty))
 
 /-- The first actual transition consumes this completed reading's original state. -/
 theorem first_state (completed : Requests halfUnit heads value reading first second) :
-    completed.val.2.1.snapshot.state = reading.name.process.refine reading.name.state
+    completed.before.snapshot.state = reading.name.process.refine reading.name.state
       first.targetSq first.positive := by
-  have same := (congrArg (fun snapshot => snapshot.state) completed.val.2.1.snapshotEq).trans
-    (completed.val.1.val.current.request_state first)
-  have initial : completed.val.1.val.current.state = reading.name.state :=
-    congrArg (fun recording => recording.current.state) completed.val.1.property
+  have same := (congrArg (fun snapshot => snapshot.state) completed.before.snapshotEq).trans
+    (completed.initial.current.request_state first)
+  have initial : completed.initial.current.state = reading.name.state :=
+    congrArg (fun recording => recording.current.state) completed.initial_eq
   exact same.trans (congrArg (fun state => reading.name.process.refine state
     first.targetSq first.positive) initial)
 
 /-- The second actual transition consumes the exact first snapshot without replaying its request. -/
 theorem second_state (completed : Requests halfUnit heads value reading first second) :
-    completed.val.2.2.snapshot.state = reading.name.process.refine completed.val.2.1.snapshot.state
+    completed.after.snapshot.state = reading.name.process.refine completed.before.snapshot.state
       second.targetSq second.positive := by
-  exact ((congrArg (fun snapshot => snapshot.state) completed.val.2.2.snapshotEq).trans
-    (completed.val.2.1.next.current.request_state second)).trans
+  exact ((congrArg (fun snapshot => snapshot.state) completed.after.snapshotEq).trans
+    (completed.before.next.current.request_state second)).trans
       (congrArg (fun state => reading.name.process.refine state second.targetSq second.positive)
-        (congrArg (fun snapshot => snapshot.state) completed.val.2.1.currentEq))
+        (congrArg (fun snapshot => snapshot.state) completed.before.currentEq))
 
 end Requests
 

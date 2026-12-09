@@ -4,7 +4,7 @@ public import Purelib.Approximation.Gaussian.Geometric
 public import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Sequence
-import Purelib.Data.Gaussian.Norm.Bounds
+public import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.SmallWidth
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Nat.Order

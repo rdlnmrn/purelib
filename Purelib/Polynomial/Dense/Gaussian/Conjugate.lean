@@ -2,7 +2,7 @@ module
 
 public import Purelib.Polynomial.Dense.Map.Ring
 public import Purelib.Polynomial.Dense.Gaussian.Derivative
-public import Purelib.Data.Gaussian.Conjugate.Arithmetic
+import Purelib.Data.Gaussian.Conjugate.Arithmetic
 public import Purelib.Polynomial.Dense.ZeroMultiplicity
 import Purelib.Polynomial.Dense.Gaussian.Extensionality
 import Purelib.Data.Gaussian.Power

@@ -2,9 +2,9 @@ module
 
 public import Purelib.RootIsolation.Residual.Multiplicity.Clearance.Coordinate
 public import Purelib.RootIsolation.Residual.Multiplicity.Clearance.Interval
-public import Purelib.Polynomial.Dense.Gaussian.Path.Bounds.CommonFactor
+import Purelib.Polynomial.Dense.Gaussian.Path.Bounds.CommonFactor
 public import Purelib.Polynomial.Dense.Gaussian.Path.Bounds.Uniform
-public import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
+import Purelib.Riemann.RootContinuation.CoherentRoot.Polynomial
 import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Basis.Context.Cofactor
 import Purelib.Polynomial.Dense.Gaussian.Factorization.Identity
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box

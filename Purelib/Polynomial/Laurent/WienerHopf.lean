@@ -767,19 +767,10 @@ theorem le_maxRatList {xs : List Rational} {x : Rational} (hMem : x ∈ xs) : x 
 /-! ## Shared scalar extension and radial-bound sub-records -/
 
 set_option genInjectivity false in
-/-- Retained finite commutative splitting algebra together with its injective ring
-embedding from `Canonical`. -/
-structure ScalarExtension where
-  /-- The retained finite commutative coefficient ring (`Canonical` or tower splitting algebra). -/
-  Scalar : Type
-  /-- Commutative ring structure on `Scalar`. -/
-  commRing : CommRing Scalar
-  /-- Decidable equality on `Scalar`. -/
-  decEq : DecidableEq Scalar
+/-- Nontriviality and injective ring-homomorphism laws for a `ScalarExtension`. -/
+structure ScalarExtensionLaws (Scalar : Type) [CommRing Scalar] (embed : Canonical → Scalar) : Prop where
   /-- Nontriviality `1 ≠ 0` in `Scalar`. -/
   one_ne_zero : (1 : Scalar) ≠ 0
-  /-- Injective ring embedding `Canonical → Scalar`. -/
-  embed : Canonical → Scalar
   /-- Embedding preserves `0`. -/
   embed_zero : embed 0 = 0
   /-- Embedding preserves `1`. -/
@@ -793,23 +784,69 @@ structure ScalarExtension where
   /-- Embedding is injective. -/
   embed_injective : Function.Injective embed
 
+set_option genInjectivity false in
+/-- Retained finite commutative splitting algebra together with its injective ring
+embedding from `Canonical`. -/
+structure ScalarExtension where
+  /-- The retained finite commutative coefficient ring (`Canonical` or tower splitting algebra). -/
+  Scalar : Type
+  /-- Commutative ring structure on `Scalar`. -/
+  commRing : CommRing Scalar
+  /-- Decidable equality on `Scalar`. -/
+  decEq : DecidableEq Scalar
+  /-- Injective ring embedding `Canonical → Scalar`. -/
+  embed : Canonical → Scalar
+  /-- Nontriviality and injective ring-homomorphism laws for `embed`. -/
+  laws : @ScalarExtensionLaws Scalar commRing embed
+
 attribute [instance] ScalarExtension.commRing ScalarExtension.decEq
 
 namespace ScalarExtension
+
+/-- Nontriviality `1 ≠ 0` in `ext.Scalar`. -/
+theorem one_ne_zero (ext : ScalarExtension) : (1 : ext.Scalar) ≠ 0 :=
+  ext.laws.one_ne_zero
+
+/-- Embedding preserves `0`. -/
+theorem embed_zero (ext : ScalarExtension) : ext.embed 0 = 0 :=
+  ext.laws.embed_zero
+
+/-- Embedding preserves `1`. -/
+theorem embed_one (ext : ScalarExtension) : ext.embed 1 = 1 :=
+  ext.laws.embed_one
+
+/-- Embedding preserves `+`. -/
+theorem embed_add (ext : ScalarExtension) (a b : Canonical) :
+    ext.embed (a + b) = ext.embed a + ext.embed b :=
+  ext.laws.embed_add a b
+
+/-- Embedding preserves `*`. -/
+theorem embed_mul (ext : ScalarExtension) (a b : Canonical) :
+    ext.embed (a * b) = ext.embed a * ext.embed b :=
+  ext.laws.embed_mul a b
+
+/-- Embedding preserves `-`. -/
+theorem embed_neg (ext : ScalarExtension) (a : Canonical) : ext.embed (-a) = -ext.embed a :=
+  ext.laws.embed_neg a
+
+/-- Embedding is injective. -/
+theorem embed_injective (ext : ScalarExtension) : Function.Injective ext.embed :=
+  ext.laws.embed_injective
 
 /-- Trivial identity scalar extension on `Canonical`. -/
 abbrev id : ScalarExtension where
   Scalar := Canonical
   commRing := inferInstance
   decEq := inferInstance
-  one_ne_zero := by decide
   embed := fun x => x
-  embed_zero := rfl
-  embed_one := rfl
-  embed_add := fun _ _ => rfl
-  embed_mul := fun _ _ => rfl
-  embed_neg := fun _ => rfl
-  embed_injective := fun _ _ h => h
+  laws :=
+    { one_ne_zero := by decide
+      embed_zero := rfl
+      embed_one := rfl
+      embed_add := fun _ _ => rfl
+      embed_mul := fun _ _ => rfl
+      embed_neg := fun _ => rfl
+      embed_injective := fun _ _ h => h }
 
 /-- Embedding preserves natural powers. -/
 theorem embed_pow (ext : ScalarExtension) (a : Canonical) (k : Nat) :
@@ -837,39 +874,100 @@ structure RadialBounds where
 /-! ## Direct factorization of a nonzero-constant polynomial recurrence -/
 
 set_option genInjectivity false in
+/-- Monic inside core polynomial factor `P_-(z) = ∏_{inside} (z - λ_i)^{m_i}` with its degree and ordered blocks. -/
+structure CoreInsideFactor (extension : ScalarExtension) where
+  /-- Number of inside roots counted with multiplicity. -/
+  degree : Nat
+  /-- Ordered algebraic inside root blocks. -/
+  blocks : List (Block extension.Scalar)
+  /-- Monic inside factor `P_-(z) = ∏_{inside} (z - λ_i)^{m_i}`. -/
+  poly : DensePolynomial extension.Scalar
+  /-- `poly` is the exact product of `blocks`. -/
+  poly_eq : poly = Roots.product blocks
+  /-- `poly` is monic of exact degree `degree`. -/
+  poly_monic : IsMonic poly degree
+
+set_option genInjectivity false in
+/-- Outside Wiener–Hopf polynomial factor `P_+(z) = c * ∏_{outside} (z - μ_j)^{n_j}`
+together with its ordered outside root blocks and explicit unit inverse of `P_+(0)`. -/
+structure OutsideFactor (extension : ScalarExtension) (leadingCoeff : Canonical) where
+  /-- Ordered algebraic outside root blocks (from `normalized.core`). -/
+  blocks : List (Block extension.Scalar)
+  /-- Outside polynomial factor `f_+(z) = P_+(z) = c * ∏_{outside} (z - μ_j)^{n_j}`. -/
+  poly : DensePolynomial extension.Scalar
+  /-- `poly` is the scaled product of `blocks`. -/
+  poly_eq : poly = DensePolynomial.scale (extension.embed leadingCoeff) (Roots.product blocks)
+  /-- Explicit computed inverse of `poly.eval 0` in `extension.Scalar`. -/
+  constInv : extension.Scalar
+  /-- Exact unit identity `poly.eval 0 * constInv = 1`. -/
+  const_unit : poly.eval 0 * constInv = 1
+
+set_option genInjectivity false in
 /-- Finite Wiener–Hopf polynomial splitting `P(z) = P_-(z) P_+(z)` for a boundary-clear
 normalized polynomial `P` with `P(0) ≠ 0`, constructed directly over its retained
 `RootRecurrence` splitting algebra. -/
 structure CoreFactorization (poly : CoefficientPolynomial) (poleRows : Nat) where
   /-- The retained finite splitting algebra and injective embedding from `Canonical`. -/
   extension : ScalarExtension
-  /-- Number of inside roots counted with multiplicity. -/
-  insideDegree : Nat
-  /-- Ordered algebraic inside root blocks. -/
-  insideBlocks : List (Block extension.Scalar)
-  /-- Ordered algebraic outside root blocks. -/
-  outsideBlocks : List (Block extension.Scalar)
-  /-- Monic inside factor `P_-(z) = ∏_{inside} (z - λ_i)^{m_i}`. -/
-  insidePoly : DensePolynomial extension.Scalar
-  /-- `insidePoly` is the exact product of `insideBlocks`. -/
-  insidePoly_eq : insidePoly = Roots.product insideBlocks
-  /-- `insidePoly` is monic of exact degree `insideDegree`. -/
-  insidePoly_monic : IsMonic insidePoly insideDegree
-  /-- Outside factor `P_+(z) = c * ∏_{outside} (z - μ_j)^{n_j}`. -/
-  outsidePoly : DensePolynomial extension.Scalar
-  /-- `outsidePoly` is the scaled product of `outsideBlocks`. -/
-  outsidePoly_eq : outsidePoly =
-    DensePolynomial.scale (extension.embed poly.leadingCoeff) (Roots.product outsideBlocks)
-  /-- Explicit computed inverse of `outsidePoly.eval 0` in `extension.Scalar`. -/
-  outsideConstInv : extension.Scalar
-  /-- `outsidePoly.eval 0 * outsideConstInv = 1`. -/
-  outsideConst_unit : outsidePoly.eval 0 * outsideConstInv = 1
+  /-- Monic inside core factor `P_-(z)` with its degree and ordered inside root blocks. -/
+  inside : CoreInsideFactor extension
+  /-- Outside factor `P_+(z)` with ordered outside root blocks and explicit unit inverse at `0`. -/
+  outside : OutsideFactor extension poly.leadingCoeff
   /-- Certified radial quadrance ceiling `< 1` and floor `> 1`. -/
   radial : RadialBounds
   /-- Exact normalized polynomial factorization identity `map embed poly = P_- * P_+`. -/
-  poly_factor_eq : (Dense.Map.map extension.embed poly).normalize = insidePoly * outsidePoly
+  poly_factor_eq : (Dense.Map.map extension.embed poly).normalize = inside.poly * outside.poly
 
 namespace CoreFactorization
+
+/-- Number of inside roots counted with multiplicity. -/
+abbrev insideDegree {poly : CoefficientPolynomial} {poleRows : Nat} (cf : CoreFactorization poly poleRows) : Nat :=
+  cf.inside.degree
+
+/-- Ordered algebraic inside root blocks. -/
+abbrev insideBlocks {poly : CoefficientPolynomial} {poleRows : Nat} (cf : CoreFactorization poly poleRows) :
+    List (Block cf.extension.Scalar) :=
+  cf.inside.blocks
+
+/-- Ordered algebraic outside root blocks. -/
+abbrev outsideBlocks {poly : CoefficientPolynomial} {poleRows : Nat} (cf : CoreFactorization poly poleRows) :
+    List (Block cf.extension.Scalar) :=
+  cf.outside.blocks
+
+/-- Monic inside factor `P_-(z) = ∏_{inside} (z - λ_i)^{m_i}`. -/
+abbrev insidePoly {poly : CoefficientPolynomial} {poleRows : Nat} (cf : CoreFactorization poly poleRows) :
+    DensePolynomial cf.extension.Scalar :=
+  cf.inside.poly
+
+/-- `insidePoly` is the exact product of `insideBlocks`. -/
+theorem insidePoly_eq {poly : CoefficientPolynomial} {poleRows : Nat} (cf : CoreFactorization poly poleRows) :
+    cf.insidePoly = Roots.product cf.insideBlocks :=
+  cf.inside.poly_eq
+
+/-- `insidePoly` is monic of exact degree `insideDegree`. -/
+theorem insidePoly_monic {poly : CoefficientPolynomial} {poleRows : Nat} (cf : CoreFactorization poly poleRows) :
+    IsMonic cf.insidePoly cf.insideDegree :=
+  cf.inside.poly_monic
+
+/-- Outside factor `P_+(z) = c * ∏_{outside} (z - μ_j)^{n_j}`. -/
+abbrev outsidePoly {poly : CoefficientPolynomial} {poleRows : Nat} (cf : CoreFactorization poly poleRows) :
+    DensePolynomial cf.extension.Scalar :=
+  cf.outside.poly
+
+/-- `outsidePoly` is the scaled product of `outsideBlocks`. -/
+theorem outsidePoly_eq {poly : CoefficientPolynomial} {poleRows : Nat} (cf : CoreFactorization poly poleRows) :
+    cf.outsidePoly = DensePolynomial.scale (cf.extension.embed poly.leadingCoeff) (Roots.product cf.outsideBlocks) :=
+  cf.outside.poly_eq
+
+/-- Explicit computed inverse of `outsidePoly.eval 0` in `extension.Scalar`. -/
+abbrev outsideConstInv {poly : CoefficientPolynomial} {poleRows : Nat} (cf : CoreFactorization poly poleRows) :
+    cf.extension.Scalar :=
+  cf.outside.constInv
+
+/-- `outsidePoly.eval 0 * outsideConstInv = 1`. -/
+theorem outsideConst_unit {poly : CoefficientPolynomial} {poleRows : Nat} (cf : CoreFactorization poly poleRows) :
+    cf.outsidePoly.eval 0 * cf.outsideConstInv = 1 :=
+  cf.outside.const_unit
 
 /-- Branch-indexed builder of `CoreFactorization` directly on `SideResult` and `RootRecurrence.Side`. -/
 @[expose] def ofSide {poly opposite : CoefficientPolynomial} {clearance : Certificate poly}
@@ -901,16 +999,18 @@ namespace CoreFactorization
         exact (congrArg (fun p : CoefficientPolynomial => p.eval 0) hPolyConst).trans
           (DensePolynomial.eval_constant poly.leadingCoeff 0)
       { extension := ScalarExtension.id
-        insideDegree := 0
-        insideBlocks := []
-        outsideBlocks := []
-        insidePoly := DensePolynomial.constant 1
-        insidePoly_eq := rfl
-        insidePoly_monic := isMonic_constant_one
-        outsidePoly := outP
-        outsidePoly_eq := rfl
-        outsideConstInv := leadInv
-        outsideConst_unit := by rw [hOutEval0]; exact hLeadUnit
+        inside :=
+          { degree := 0
+            blocks := []
+            poly := DensePolynomial.constant 1
+            poly_eq := rfl
+            poly_monic := isMonic_constant_one }
+        outside :=
+          { blocks := []
+            poly := outP
+            poly_eq := rfl
+            constInv := leadInv
+            const_unit := by rw [hOutEval0]; exact hLeadUnit }
         radial :=
           { insideCeiling := 0
             insideCeiling_nonneg := Basic.le_refl 0
@@ -918,6 +1018,7 @@ namespace CoreFactorization
             outsideFloor := 2
             outsideFloor_gt_one := by decide }
         poly_factor_eq := by
+          dsimp only
           rw [hMapId, densePoly_constant_one_mul, hOutEq] }
   | .positive input family, locations, argument, rec =>
       let stages := rec.prepared.separation.prepared.stages
@@ -1006,24 +1107,28 @@ namespace CoreFactorization
           { Scalar := K
             commRing := inferInstance
             decEq := inferInstance
-            one_ne_zero := hOneNe
             embed := emb
-            embed_zero := hEmb0
-            embed_one := hEmb1
-            embed_add := hEmbAdd
-            embed_mul := hEmbMul
-            embed_neg := hEmbNeg
-            embed_injective := hEmbInj }
-        insideDegree := locations.insideCount
-        insideBlocks := inBlocks
-        outsideBlocks := outBlocks
-        insidePoly := inPoly
-        insidePoly_eq := rfl
-        insidePoly_monic := hInDeg ▸ isMonic_product hOneNe inBlocks
-        outsidePoly := outPoly
-        outsidePoly_eq := rfl
-        outsideConstInv := outConstInv
-        outsideConst_unit := hOutConstUnit
+            laws := by
+              exact
+                { one_ne_zero := hOneNe
+                  embed_zero := hEmb0
+                  embed_one := hEmb1
+                  embed_add := hEmbAdd
+                  embed_mul := hEmbMul
+                  embed_neg := hEmbNeg
+                  embed_injective := hEmbInj } }
+        inside :=
+          { degree := locations.insideCount
+            blocks := inBlocks
+            poly := inPoly
+            poly_eq := rfl
+            poly_monic := hInDeg ▸ isMonic_product hOneNe inBlocks }
+        outside :=
+          { blocks := outBlocks
+            poly := outPoly
+            poly_eq := rfl
+            constInv := outConstInv
+            const_unit := hOutConstUnit }
         radial :=
           { insideCeiling := inCeil
             insideCeiling_nonneg := maxRatList_nonneg insideCeilList
@@ -1061,6 +1166,31 @@ end CoreFactorization
 /-! ## Complete finite Wiener–Hopf factorization for any boundary-clear scalar Laurent symbol -/
 
 set_option genInjectivity false in
+/-- Monic inside Wiener–Hopf polynomial factor `P_-(z) = z^{zeroMultiplicity} * P_{-,core}(z)`
+together with its zero-root compensation and ordered nonzero-root inside blocks. -/
+structure InsideFactor (extension : ScalarExtension) (zeroMultiplicity : Nat) where
+  /-- Total inside multiplicity `m = insideCount` (including `zeroMultiplicity` zero roots). -/
+  degree : Nat
+  /-- Nonzero-root core inside multiplicity `m_core` (with `degree = zeroMultiplicity + m_core`). -/
+  coreDegree : Nat
+  /-- Exact zero-root compensation `degree = zeroMultiplicity + coreDegree`. -/
+  zero_compensation_deg : degree = zeroMultiplicity + coreDegree
+  /-- Ordered algebraic nonzero inside root blocks (from `normalized.core`). -/
+  coreBlocks : List (Block extension.Scalar)
+  /-- Monic nonzero-root core inside factor `P_{-,core}(z)`. -/
+  corePoly : DensePolynomial extension.Scalar
+  /-- `corePoly` is the exact product of `coreBlocks`. -/
+  corePoly_eq : corePoly = Roots.product coreBlocks
+  /-- `corePoly` is monic of degree `coreDegree`. -/
+  corePoly_monic : IsMonic corePoly coreDegree
+  /-- Full monic inside factor `P_-(z) = z^{zeroMultiplicity} * P_{-,core}(z)`. -/
+  poly : DensePolynomial extension.Scalar
+  /-- Zero-root shift relation `poly = shift zeroMultiplicity corePoly`. -/
+  poly_shift : poly = DensePolynomial.shift zeroMultiplicity corePoly
+  /-- `poly` is monic of exact degree `degree`. -/
+  poly_monic : IsMonic poly degree
+
+set_option genInjectivity false in
 /-- Explicit finite Wiener–Hopf factorization `f(z) = z^w f_-(z) f_+(z)` of a boundary-clear
 scalar Laurent symbol, retaining algebraic root blocks, zero-root compensation, an explicit
 unit inverse of `f_+(0)`, and certified radial tail bounds. -/
@@ -1073,43 +1203,16 @@ structure Factorization {source : LaurentPolynomial} {normalized : Normalized so
   winding : Int
   /-- `winding` equals the independent circle winding. -/
   winding_eq : winding = comparison.circle.reading.winding
-  /-- Total inside multiplicity `m = insideCount` (including `zeroMultiplicity` zero roots). -/
-  insideDegree : Nat
-  /-- `insideDegree` equals the independent inventory `insideCount`. -/
-  insideDegree_eq : insideDegree = comparison.circle.polynomial.inventory.insideCount
-  /-- Nonzero-root core inside multiplicity `m_core` (with `insideDegree = zeroMultiplicity + m_core`). -/
-  coreInsideDegree : Nat
-  /-- Exact zero-root compensation `insideDegree = normalized.zeroMultiplicity + coreInsideDegree`. -/
-  zero_compensation_deg : insideDegree = normalized.zeroMultiplicity + coreInsideDegree
-  /-- Ordered algebraic nonzero inside root blocks (from `normalized.core`). -/
-  coreInsideBlocks : List (Block extension.Scalar)
-  /-- Ordered algebraic outside root blocks (from `normalized.core`). -/
-  outsideBlocks : List (Block extension.Scalar)
-  /-- Monic nonzero-root core inside factor `P_{-,core}(z)`. -/
-  coreInsidePoly : DensePolynomial extension.Scalar
-  /-- `coreInsidePoly` is the exact product of `coreInsideBlocks`. -/
-  coreInsidePoly_eq : coreInsidePoly = Roots.product coreInsideBlocks
-  /-- `coreInsidePoly` is monic of degree `coreInsideDegree`. -/
-  coreInsidePoly_monic : IsMonic coreInsidePoly coreInsideDegree
-  /-- Full monic inside factor `P_-(z) = z^{zeroMultiplicity} * P_{-,core}(z)`. -/
-  insidePoly : DensePolynomial extension.Scalar
-  /-- Zero-root shift relation `insidePoly = shift normalized.zeroMultiplicity coreInsidePoly`. -/
-  insidePoly_shift : insidePoly = DensePolynomial.shift normalized.zeroMultiplicity coreInsidePoly
-  /-- `insidePoly` is monic of exact degree `insideDegree`. -/
-  insidePoly_monic : IsMonic insidePoly insideDegree
-  /-- Outside polynomial factor `f_+(z) = P_+(z) = c * ∏_{outside} (z - μ_j)^{n_j}`. -/
-  outsidePoly : DensePolynomial extension.Scalar
-  /-- `outsidePoly` is the scaled product of `outsideBlocks`. -/
-  outsidePoly_eq : outsidePoly =
-    DensePolynomial.scale (extension.embed normalized.core.leadingCoeff) (Roots.product outsideBlocks)
-  /-- Explicit computed inverse of `outsidePoly.eval 0` in `extension.Scalar`. -/
-  outsideConstInv : extension.Scalar
-  /-- Exact unit identity `outsidePoly.eval 0 * outsideConstInv = 1`. -/
-  outsideConst_unit : outsidePoly.eval 0 * outsideConstInv = 1
+  /-- Monic inside factor `P_-(z)` with zero-root compensation and nonzero-root blocks. -/
+  inside : InsideFactor extension normalized.zeroMultiplicity
+  /-- `inside.degree` equals the independent inventory `insideCount`. -/
+  insideDegree_eq : inside.degree = comparison.circle.polynomial.inventory.insideCount
+  /-- Outside factor `P_+(z)` with ordered outside root blocks and explicit unit inverse at `0`. -/
+  outside : OutsideFactor extension normalized.core.leadingCoeff
   /-- Certified radial quadrance ceiling `< 1` and floor `> 1`. -/
   radial : RadialBounds
   /-- Exact normalized polynomial factorization `map embed normalized.polynomial = P_- * P_+`. -/
-  poly_factor_eq : (Dense.Map.map extension.embed normalized.polynomial).normalize = insidePoly * outsidePoly
+  poly_factor_eq : (Dense.Map.map extension.embed normalized.polynomial).normalize = inside.poly * outside.poly
 
 namespace Factorization
 
@@ -1126,17 +1229,17 @@ theorem winding_eq_neg_index (wh : Factorization comparison) :
 /-- The Wiener–Hopf minus factor `f_-(z) = z^{-m} P_-(z)` evaluated at a nonzero point `z : Canonical`,
 a polynomial in `z⁻¹` with constant term `1` and all roots strictly inside `S¹`. -/
 @[expose] def evalMinus (wh : Factorization comparison) (z : Canonical) : wh.extension.Scalar :=
-  wh.extension.embed (z⁻¹ ^ wh.insideDegree) * wh.insidePoly.eval (wh.extension.embed z)
+  wh.extension.embed (z⁻¹ ^ wh.inside.degree) * wh.inside.poly.eval (wh.extension.embed z)
 
 /-- The Wiener–Hopf plus factor `f_+(z) = P_+(z)` evaluated at `z : Canonical`,
 a polynomial in `z` with all roots strictly outside `S¹`. -/
 @[expose] def evalPlus (wh : Factorization comparison) (z : Canonical) : wh.extension.Scalar :=
-  wh.outsidePoly.eval (wh.extension.embed z)
+  wh.outside.poly.eval (wh.extension.embed z)
 
 /-- Pointwise polynomial factorization identity `P(z) = P_-(z) * P_+(z)` for all `z : wh.extension.Scalar`. -/
 theorem poly_factor_eval (wh : Factorization comparison) (z : wh.extension.Scalar) :
     (Dense.Map.map wh.extension.embed normalized.polynomial).eval z =
-      wh.insidePoly.eval z * wh.outsidePoly.eval z := by
+      wh.inside.poly.eval z * wh.outside.poly.eval z := by
   have hNorm := congrArg (fun p : DensePolynomial wh.extension.Scalar => p.eval z) wh.poly_factor_eq
   rw [DensePolynomial.eval_normalize, DensePolynomial.eval_mul] at hNorm
   exact hNorm
@@ -1144,13 +1247,13 @@ theorem poly_factor_eval (wh : Factorization comparison) (z : wh.extension.Scala
 /-- Forward-shift operator factorization `P(S) u = P_+(S) (P_-(S) u)` on every sequence `u`. -/
 theorem applyPoly_factor (wh : Factorization comparison) (u : Nat → wh.extension.Scalar) (start : Nat) :
     applyPoly (Dense.Map.map wh.extension.embed normalized.polynomial) u start =
-      applyPoly wh.outsidePoly (applyPoly wh.insidePoly u) start := by
+      applyPoly wh.outside.poly (applyPoly wh.inside.poly u) start := by
   rw [← applyPoly_normalize, wh.poly_factor_eq, densePoly_mul_comm, applyPoly_mul]
 
-/-- Zero-root cancellation in `evalMinus`: `evalMinus z = z^{-m_core} * coreInsidePoly(z)` for `z ≠ 0`. -/
+/-- Zero-root cancellation in `evalMinus`: `evalMinus z = z^{-m_core} * corePoly(z)` for `z ≠ 0`. -/
 theorem evalMinus_zero_compensated (wh : Factorization comparison) {z : Canonical} (hz : z ≠ 0) :
     wh.evalMinus z =
-      wh.extension.embed (z⁻¹ ^ wh.coreInsideDegree) * wh.coreInsidePoly.eval (wh.extension.embed z) := by
+      wh.extension.embed (z⁻¹ ^ wh.inside.coreDegree) * wh.inside.corePoly.eval (wh.extension.embed z) := by
   have hInv : z⁻¹ * z = 1 := (Gaussian.Basic.mul_comm _ _).trans (Canonical.mul_inv_cancel z hz)
   have hInvPow : ∀ k : Nat, (z⁻¹) ^ k * z ^ k = 1 := by
     intro k
@@ -1163,20 +1266,20 @@ theorem evalMinus_zero_compensated (wh : Factorization comparison) {z : Canonica
           _ = 1 * 1 := by rw [ih, hInv]
           _ = 1 := one_mul 1
   unfold evalMinus
-  rw [wh.insidePoly_shift, DensePolynomial.eval_shift, wh.zero_compensation_deg, pow_add,
+  rw [wh.inside.poly_shift, DensePolynomial.eval_shift, wh.inside.zero_compensation_deg, pow_add,
     wh.extension.embed_mul, ← wh.extension.embed_pow]
   calc
-    wh.extension.embed (z⁻¹ ^ normalized.zeroMultiplicity) * wh.extension.embed (z⁻¹ ^ wh.coreInsideDegree) *
-        (wh.coreInsidePoly.eval (wh.extension.embed z) * wh.extension.embed (z ^ normalized.zeroMultiplicity)) =
+    wh.extension.embed (z⁻¹ ^ normalized.zeroMultiplicity) * wh.extension.embed (z⁻¹ ^ wh.inside.coreDegree) *
+        (wh.inside.corePoly.eval (wh.extension.embed z) * wh.extension.embed (z ^ normalized.zeroMultiplicity)) =
       (wh.extension.embed (z⁻¹ ^ normalized.zeroMultiplicity) * wh.extension.embed (z ^ normalized.zeroMultiplicity)) *
-        (wh.extension.embed (z⁻¹ ^ wh.coreInsideDegree) * wh.coreInsidePoly.eval (wh.extension.embed z)) := by ring0
+        (wh.extension.embed (z⁻¹ ^ wh.inside.coreDegree) * wh.inside.corePoly.eval (wh.extension.embed z)) := by ring0
     _ = wh.extension.embed (z⁻¹ ^ normalized.zeroMultiplicity * z ^ normalized.zeroMultiplicity) *
-        (wh.extension.embed (z⁻¹ ^ wh.coreInsideDegree) * wh.coreInsidePoly.eval (wh.extension.embed z)) := by
+        (wh.extension.embed (z⁻¹ ^ wh.inside.coreDegree) * wh.inside.corePoly.eval (wh.extension.embed z)) := by
           rw [wh.extension.embed_mul]
     _ = wh.extension.embed 1 *
-        (wh.extension.embed (z⁻¹ ^ wh.coreInsideDegree) * wh.coreInsidePoly.eval (wh.extension.embed z)) := by
+        (wh.extension.embed (z⁻¹ ^ wh.inside.coreDegree) * wh.inside.corePoly.eval (wh.extension.embed z)) := by
           rw [hInvPow normalized.zeroMultiplicity]
-    _ = wh.extension.embed (z⁻¹ ^ wh.coreInsideDegree) * wh.coreInsidePoly.eval (wh.extension.embed z) := by
+    _ = wh.extension.embed (z⁻¹ ^ wh.inside.coreDegree) * wh.inside.corePoly.eval (wh.extension.embed z) := by
           rw [wh.extension.embed_one, one_mul]
 
 /-- **Exact finite Wiener–Hopf Laurent factorization identity:**
@@ -1192,13 +1295,13 @@ theorem laurent_factor_eval (wh : Factorization comparison) {z : Canonical} (hz 
     (Dense.Map.map_eval wh.extension.embed wh.extension.embed_zero wh.extension.embed_add
       wh.extension.embed_mul normalized.polynomial z).symm
   have hProd : wh.extension.embed (z ^ normalized.poleOrder) * wh.extension.embed (source.eval z) =
-      wh.insidePoly.eval (wh.extension.embed z) * wh.outsidePoly.eval (wh.extension.embed z) := by
+      wh.inside.poly.eval (wh.extension.embed z) * wh.outside.poly.eval (wh.extension.embed z) := by
     rw [← wh.extension.embed_mul, ← hPolyVal, ← hMapVal, wh.poly_factor_eval]
-  have hW : wh.winding = (wh.insideDegree : Int) - (normalized.poleOrder : Int) := by
+  have hW : wh.winding = (wh.inside.degree : Int) - (normalized.poleOrder : Int) := by
     rw [wh.winding_eq, comparison.circle.winding_eq, wh.insideDegree_eq]
-  have hBal : zPow wh.winding z * z⁻¹ ^ wh.insideDegree * z ^ normalized.poleOrder = 1 := by
+  have hBal : zPow wh.winding z * z⁻¹ ^ wh.inside.degree * z ^ normalized.poleOrder = 1 := by
     rw [hW]
-    exact zPow_winding_balance wh.insideDegree normalized.poleOrder hz
+    exact zPow_winding_balance wh.inside.degree normalized.poleOrder hz
   have hInv : z⁻¹ * z = 1 := (Gaussian.Basic.mul_comm _ _).trans (Canonical.mul_inv_cancel z hz)
   have hInvP : (z⁻¹) ^ normalized.poleOrder * z ^ normalized.poleOrder = 1 := by
     have aux : ∀ k : Nat, (z⁻¹) ^ k * z ^ k = 1 := by
@@ -1215,34 +1318,34 @@ theorem laurent_factor_eval (wh : Factorization comparison) {z : Canonical} (hz 
   unfold evalMinus evalPlus
   have hStep : wh.extension.embed (z ^ normalized.poleOrder) *
       (wh.extension.embed (zPow wh.winding z) *
-        (wh.extension.embed (z⁻¹ ^ wh.insideDegree) * wh.insidePoly.eval (wh.extension.embed z)) *
-        wh.outsidePoly.eval (wh.extension.embed z)) =
+        (wh.extension.embed (z⁻¹ ^ wh.inside.degree) * wh.inside.poly.eval (wh.extension.embed z)) *
+        wh.outside.poly.eval (wh.extension.embed z)) =
       wh.extension.embed (z ^ normalized.poleOrder) * wh.extension.embed (source.eval z) := by
     calc
       wh.extension.embed (z ^ normalized.poleOrder) *
           (wh.extension.embed (zPow wh.winding z) *
-            (wh.extension.embed (z⁻¹ ^ wh.insideDegree) * wh.insidePoly.eval (wh.extension.embed z)) *
-            wh.outsidePoly.eval (wh.extension.embed z)) =
-        (wh.extension.embed (zPow wh.winding z) * wh.extension.embed (z⁻¹ ^ wh.insideDegree) *
+            (wh.extension.embed (z⁻¹ ^ wh.inside.degree) * wh.inside.poly.eval (wh.extension.embed z)) *
+            wh.outside.poly.eval (wh.extension.embed z)) =
+        (wh.extension.embed (zPow wh.winding z) * wh.extension.embed (z⁻¹ ^ wh.inside.degree) *
             wh.extension.embed (z ^ normalized.poleOrder)) *
-          (wh.insidePoly.eval (wh.extension.embed z) * wh.outsidePoly.eval (wh.extension.embed z)) := by ring0
-      _ = wh.extension.embed (zPow wh.winding z * z⁻¹ ^ wh.insideDegree * z ^ normalized.poleOrder) *
-          (wh.insidePoly.eval (wh.extension.embed z) * wh.outsidePoly.eval (wh.extension.embed z)) := by
+          (wh.inside.poly.eval (wh.extension.embed z) * wh.outside.poly.eval (wh.extension.embed z)) := by ring0
+      _ = wh.extension.embed (zPow wh.winding z * z⁻¹ ^ wh.inside.degree * z ^ normalized.poleOrder) *
+          (wh.inside.poly.eval (wh.extension.embed z) * wh.outside.poly.eval (wh.extension.embed z)) := by
             rw [wh.extension.embed_mul, wh.extension.embed_mul]
       _ = wh.extension.embed 1 *
-          (wh.insidePoly.eval (wh.extension.embed z) * wh.outsidePoly.eval (wh.extension.embed z)) := by
+          (wh.inside.poly.eval (wh.extension.embed z) * wh.outside.poly.eval (wh.extension.embed z)) := by
             rw [hBal]
-      _ = wh.insidePoly.eval (wh.extension.embed z) * wh.outsidePoly.eval (wh.extension.embed z) := by
+      _ = wh.inside.poly.eval (wh.extension.embed z) * wh.outside.poly.eval (wh.extension.embed z) := by
             rw [wh.extension.embed_one, one_mul]
       _ = wh.extension.embed (z ^ normalized.poleOrder) * wh.extension.embed (source.eval z) := hProd.symm
   have hCancel := congrArg (fun x => wh.extension.embed ((z⁻¹) ^ normalized.poleOrder) * x) hStep
   have hLeft : wh.extension.embed ((z⁻¹) ^ normalized.poleOrder) * (wh.extension.embed (z ^ normalized.poleOrder) *
       (wh.extension.embed (zPow wh.winding z) *
-        (wh.extension.embed (z⁻¹ ^ wh.insideDegree) * wh.insidePoly.eval (wh.extension.embed z)) *
-        wh.outsidePoly.eval (wh.extension.embed z))) =
+        (wh.extension.embed (z⁻¹ ^ wh.inside.degree) * wh.inside.poly.eval (wh.extension.embed z)) *
+        wh.outside.poly.eval (wh.extension.embed z))) =
       wh.extension.embed (zPow wh.winding z) *
-        (wh.extension.embed (z⁻¹ ^ wh.insideDegree) * wh.insidePoly.eval (wh.extension.embed z)) *
-        wh.outsidePoly.eval (wh.extension.embed z) := by
+        (wh.extension.embed (z⁻¹ ^ wh.inside.degree) * wh.inside.poly.eval (wh.extension.embed z)) *
+        wh.outside.poly.eval (wh.extension.embed z) := by
     rw [← mul_assoc, ← wh.extension.embed_mul, hInvP, wh.extension.embed_one, one_mul]
   have hRight : wh.extension.embed ((z⁻¹) ^ normalized.poleOrder) *
       (wh.extension.embed (z ^ normalized.poleOrder) * wh.extension.embed (source.eval z)) =
@@ -1311,22 +1414,24 @@ unit inverse of `f_+(0)`. -/
     { extension := cf.extension
       winding := comparison.circle.reading.winding
       winding_eq := rfl
-      insideDegree := cf.insideDegree
+      inside :=
+        { degree := cf.insideDegree
+          coreDegree := cf.insideDegree
+          zero_compensation_deg := by rw [hZero, Nat.zero_add]
+          coreBlocks := cf.insideBlocks
+          corePoly := cf.insidePoly
+          corePoly_eq := cf.insidePoly_eq
+          corePoly_monic := cf.insidePoly_monic
+          poly := cf.insidePoly
+          poly_shift := hShiftSelf.symm
+          poly_monic := cf.insidePoly_monic }
       insideDegree_eq := hInDeg
-      coreInsideDegree := cf.insideDegree
-      zero_compensation_deg := by rw [hZero, Nat.zero_add]
-      coreInsideBlocks := cf.insideBlocks
-      outsideBlocks := cf.outsideBlocks
-      coreInsidePoly := cf.insidePoly
-      coreInsidePoly_eq := cf.insidePoly_eq
-      coreInsidePoly_monic := cf.insidePoly_monic
-      insidePoly := cf.insidePoly
-      insidePoly_shift := hShiftSelf.symm
-      insidePoly_monic := cf.insidePoly_monic
-      outsidePoly := cf.outsidePoly
-      outsidePoly_eq := by rw [← hPolyCore]; exact cf.outsidePoly_eq
-      outsideConstInv := cf.outsideConstInv
-      outsideConst_unit := cf.outsideConst_unit
+      outside :=
+        { blocks := cf.outsideBlocks
+          poly := cf.outsidePoly
+          poly_eq := by rw [← hPolyCore]; exact cf.outsidePoly_eq
+          constInv := cf.outsideConstInv
+          const_unit := cf.outsideConst_unit }
       radial := cf.radial
       poly_factor_eq := cf.poly_factor_eq }
   else
@@ -1393,22 +1498,24 @@ unit inverse of `f_+(0)`. -/
     { extension := cf.extension
       winding := comparison.circle.reading.winding
       winding_eq := rfl
-      insideDegree := normalized.zeroMultiplicity + cf.insideDegree
-      insideDegree_eq := by rw [hCoreInDeg, hTotalIn, Nat.add_comm]
-      coreInsideDegree := cf.insideDegree
-      zero_compensation_deg := rfl
-      coreInsideBlocks := cf.insideBlocks
-      outsideBlocks := cf.outsideBlocks
-      coreInsidePoly := cf.insidePoly
-      coreInsidePoly_eq := cf.insidePoly_eq
-      coreInsidePoly_monic := cf.insidePoly_monic
-      insidePoly := fullInPoly
-      insidePoly_shift := rfl
-      insidePoly_monic := hFullMonic
-      outsidePoly := cf.outsidePoly
-      outsidePoly_eq := cf.outsidePoly_eq
-      outsideConstInv := cf.outsideConstInv
-      outsideConst_unit := cf.outsideConst_unit
+      inside :=
+        { degree := normalized.zeroMultiplicity + cf.insideDegree
+          coreDegree := cf.insideDegree
+          zero_compensation_deg := rfl
+          coreBlocks := cf.insideBlocks
+          corePoly := cf.insidePoly
+          corePoly_eq := cf.insidePoly_eq
+          corePoly_monic := cf.insidePoly_monic
+          poly := fullInPoly
+          poly_shift := rfl
+          poly_monic := hFullMonic }
+      insideDegree_eq := by dsimp only; rw [hCoreInDeg, hTotalIn, Nat.add_comm]
+      outside :=
+        { blocks := cf.outsideBlocks
+          poly := cf.outsidePoly
+          poly_eq := cf.outsidePoly_eq
+          constInv := cf.outsideConstInv
+          const_unit := cf.outsideConst_unit }
       radial := cf.radial
       poly_factor_eq := hFullFactor }
 

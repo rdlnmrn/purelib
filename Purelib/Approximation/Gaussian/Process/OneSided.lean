@@ -66,47 +66,49 @@ def toProcess {lower : Approximation.LowerProcess}
         (pair.observation state).bound.sample,
       ⟨(pair.observation state).bound.sample,
         (pair.observation state).bound.sample_contains, rfl⟩⟩
-  possible_inside := by
-    rintro state value ⟨candidate, inside, rfl⟩
-    exact RationalInterval.ballOfBound_contains inside
   refine state target positive :=
     pair.request state
       (Square.gapTarget target)
       (Square.gapTarget_pos positive)
-  refine_persists := by
-    rintro state target positive value ⟨candidate, inside, rfl⟩
-    let gapPositive :=
-      Square.gapTarget_pos positive
-    exact ⟨candidate,
-      (pair.request_refines state _ gapPositive).bound.contains inside, rfl⟩
-  accurate := by
-    intro state target positive
-    let gapPositive :=
-      Square.gapTarget_pos positive
-    have small := pair.accurate state
-      (Square.gapTarget target) gapPositive
-    change (pair.observation
-      (pair.request state
-        (Square.gapTarget target)
-        gapPositive)).gap ^ 2 < target
-    exact Square.square_lt_target_of_gap_lt
-      (pair.observation
-        (pair.request state
-          (Square.gapTarget target)
-          gapPositive)).gap_nonnegative positive small
   centerBound :=
     2 * (Data.Gaussian.Norm.Basic.normSq
       (RationalEmbedding.realPoint
         (pair.observation pair.initial).bound.sample) +
       (pair.observation pair.initial).bound.width ^ 2)
-  centerBound_nonneg :=
-    Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
-      (add_nonneg
-        (Data.Gaussian.Norm.Basic.normSq_nonneg _)
-        (Fraction.Order.Arithmetic.sq_nonneg_direct _))
-  center_bounded state :=
-    RationalInterval.ballOfBound_center_bounded
-      (pair.refinesInitial state).bound
+  laws := by
+    exact
+      { possible_inside := by
+          rintro state value ⟨candidate, inside, rfl⟩
+          exact RationalInterval.ballOfBound_contains inside
+        refine_persists := by
+          rintro state target positive value ⟨candidate, inside, rfl⟩
+          let gapPositive :=
+            Square.gapTarget_pos positive
+          exact ⟨candidate,
+            (pair.request_refines state _ gapPositive).bound.contains inside, rfl⟩
+        accurate := by
+          intro state target positive
+          let gapPositive :=
+            Square.gapTarget_pos positive
+          have small := pair.accurate state
+            (Square.gapTarget target) gapPositive
+          change (pair.observation
+            (pair.request state
+              (Square.gapTarget target)
+              gapPositive)).gap ^ 2 < target
+          exact Square.square_lt_target_of_gap_lt
+            (pair.observation
+              (pair.request state
+                (Square.gapTarget target)
+                gapPositive)).gap_nonnegative positive small
+        centerBound_nonneg :=
+          Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
+            (add_nonneg
+              (Data.Gaussian.Norm.Basic.normSq_nonneg _)
+              (Fraction.Order.Arithmetic.sq_nonneg_direct _))
+        center_bounded := fun state =>
+          RationalInterval.ballOfBound_center_bounded
+            (pair.refinesInitial state).bound }
 
 /-- The located-pair process observes the rational ball of the original paired interval at the same retained state. -/
 @[simp] theorem toProcess_ball {lower :

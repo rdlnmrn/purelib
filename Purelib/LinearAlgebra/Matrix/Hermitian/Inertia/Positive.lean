@@ -1,7 +1,8 @@
 module
 
 public import Purelib.LinearAlgebra.Matrix.Hermitian.Inertia.Indices
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Inertia.Comparison
+public import Purelib.LinearAlgebra.Matrix.Hermitian.QuadraticForm
+import Purelib.LinearAlgebra.Matrix.Hermitian.Inertia.Comparison
 import Purelib.Algebra.FiniteSum.Fin
 
 /-! Positive diagonal coordinates as original finite matrix families. -/
@@ -153,6 +154,39 @@ theorem inverse_congruence {n : Nat} {matrix : SquareMatrix Canonical n}
     mul (mul (adjoint result.basisInverse.inverse) result.diagonal) result.basisInverse.inverse = matrix := by
   rw [← result.congruence, ← congruence_mul, result.basisInverse.right_identity,
     result.basisInverse_scalar, adjoint_unit, Multiplication.unit_mul, Multiplication.mul_unit]
+
+/-- A linear change of vectors which increases every quadratic-form value preserves a lower
+bound on the number of positive directions. The change itself may have a kernel. -/
+theorem positiveCount_le_of_rectangular_form_le {m n : Nat}
+    {A : SquareMatrix Canonical m} {B : SquareMatrix Canonical n}
+    (hA : IsHermitian A) (hB : IsHermitian B) (a : Diagonalization A) (b : Diagonalization B)
+    (T : Rectangular Canonical n m)
+    (dominated : ∀ v, (quadraticForm A v).re ≤ (quadraticForm B (Rectangular.apply T v)).re) :
+    a.signCounts.positive ≤ b.signCounts.positive := by
+  let basis := Rectangular.mul b.basisInverse.inverse (Rectangular.mul T a.basis)
+  let f := fun i => (a.diagonal i i).re
+  let g := fun i => (b.diagonal i i).re
+  apply positive_family_le_tests_of_rectangular_form_le a.diagonal b.diagonal basis a.diagonal_valid b.diagonal_valid
+    (a.diagonal_entry_im_zero hA) (b.diagonal_entry_im_zero hB) _
+    (SignCounts.positiveEmbedding f) (SignCounts.positiveProjection g)
+    (SignCounts.positiveEmbedding_injective f) (SignCounts.positiveEmbedding_support f)
+    (SignCounts.positiveProjection_kernel_support g)
+  intro v
+  have lower := dominated (Multiplication.matrixVector a.basis v)
+  rw [← quadraticForm_congruence, a.congruence] at lower
+  change _ ≤ (quadraticForm b.diagonal (Rectangular.apply (Rectangular.mul _ (Rectangular.mul _ _)) v)).re
+  rw [Rectangular.apply_mul, Rectangular.apply_mul, ← matrixVector_eq_rectangular b.basisInverse.inverse,
+    ← matrixVector_eq_rectangular a.basis, ← quadraticForm_congruence, b.inverse_congruence]
+  exact lower
+
+/-- Positive inertia is monotone under a square map dominating the source quadratic form. -/
+theorem positiveCount_le_of_form_le {n : Nat} {A B : SquareMatrix Canonical n}
+    (hA : IsHermitian A) (hB : IsHermitian B) (a : Diagonalization A) (b : Diagonalization B)
+    (T : SquareMatrix Canonical n)
+    (dominated : ∀ v, (quadraticForm A v).re ≤ (quadraticForm B (Multiplication.matrixVector T v)).re) :
+    a.signCounts.positive ≤ b.signCounts.positive :=
+  positiveCount_le_of_rectangular_form_le hA hB a b T
+    (fun v => by rw [← matrixVector_eq_rectangular]; exact dominated v)
 
 /-- Two retained diagonalizations of one Hermitian matrix have the same positive count. -/
 theorem positiveCount_eq {n : Nat} {matrix : SquareMatrix Canonical n}

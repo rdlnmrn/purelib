@@ -1,4 +1,5 @@
 module
+import Purelib.Data.List.Membership
 
 public import Purelib.Topology.Surface.Word.Vertices
 public import Purelib.Topology.Surface.Word.Selection

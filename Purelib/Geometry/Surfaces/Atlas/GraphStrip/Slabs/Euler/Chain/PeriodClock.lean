@@ -74,7 +74,7 @@ public theorem taggedReading_eq (saved : UncutAngular frame 1) (clock : QuarterP
 
 /-- Read the actual complete framed geometric fold at the supplied stage. -/
 public def wholeSample (saved : UncutAngular frame 1) (stage : Nat) : Rational :=
-  (saved.angular.2.2.2.1.whole.2.1.sample stage).re
+  (saved.angular.actual.whole.geometric.sample stage).re
 
 /-- Convert the real part of the exact original Gaussian fold to its ordered scalar sample sum. -/
 private theorem geometricSum_real (stage : Nat) (word : List RefinementProgram) :
@@ -95,7 +95,7 @@ private theorem observedFold_real {Position : Type} (programs : Position → Ref
     (observations : ∀ index, (programs index).Observation) (positions : List Position)
     (whole : Sum.ObservedFold (fun index => (observations index).output)
       (fun index => (observations index).geometric) positions) (stage : Nat) :
-    (whole.2.1.sample stage).re =
+    (whole.geometric.sample stage).re =
       (positions.map fun index => ((programs index).model stage).integralSample.re).sum := by
   rw [RefinementProgram.observedFold_geometric programs observations positions whole, geometricSum_real]
   exact congrArg List.sum (Map.map_map (fun program : RefinementProgram => (program.model stage).integralSample.re)
@@ -104,14 +104,14 @@ private theorem observedFold_real {Position : Type} (programs : Position → Ref
 /-- The true geometric word sample reads the genuine retained program at each original position. -/
 private theorem wholeSample_eq (saved : UncutAngular frame 1) (stage : Nat) :
     saved.wholeSample stage = (positions.map fun index =>
-      ((saved.angular.2.2.2.1.1 index).model stage).integralSample.re).sum :=
-  let actual := saved.angular.2.2.2.1
-  observedFold_real actual.1 actual.2.1 positions actual.2.2.1 stage
+      ((saved.angular.actual.programs index).model stage).integralSample.re).sum :=
+  let actual := saved.angular.actual
+  observedFold_real actual.programs actual.observations positions actual.whole stage
 
 /-- Bound each clock coefficient using its same original scanned framed preparation. -/
 private def clockSlope (saved : UncutAngular frame 1) (index : Fin 8) :=
   ((frame.frame.get (Frame.occurrence index)).direction).euclideanTurningSlope
-    (saved.angular.2.2.1 (Frame.occurrence index)) (saved.angular.2.2.2.1.input.defined index)
+    (saved.angular.scans (Frame.occurrence index)) (saved.angular.actual.input.segments index).cover.defined
 
 /-- The maximum paid variation scale of the original eight framed occurrences. -/
 private def slope (saved : UncutAngular frame 1) : Rational :=
@@ -119,7 +119,7 @@ private def slope (saved : UncutAngular frame 1) : Rational :=
 
 /-- The maximum paid approximation scale of the original eight winding programmes. -/
 private def modelScale (saved : UncutAngular frame 1) : Rational :=
-  nonnegativeMaximum (positions.map fun index => (saved.angular.2.2.2.1.1 index).errorScale)
+  nonnegativeMaximum (positions.map fun index => (saved.angular.actual.programs index).errorScale)
 
 /-- Choose a single later stage paying the same requested error on all original winding programmes. -/
 public def angularStage (saved : UncutAngular frame 1) (radius : Rational) : Nat :=
@@ -157,21 +157,21 @@ public theorem wholeSample_sub_taggedReading_le (saved : UncutAngular frame 1) (
       rfl
     rw [Fraction.Field.mul_pow_direct, widthSquare]
     exact clockSquare
-  let sample (index : Fin 8) := ((saved.angular.2.2.2.1.1 index).model stage).integralSample.re
+  let sample (index : Fin 8) := ((saved.angular.actual.programs index).model stage).integralSample.re
   let tag (index : Fin 8) := Cell.taggedReading clock.cells (coefficient frame (Frame.occurrence index))
   have piece (index : Fin 8) (member : index ∈ positions) :
       Fraction.abs (sample index - tag index) ≤ 4 * localRadius := by
-    let actual := saved.angular.2.2.2.1
+    let actual := saved.angular.actual
     let item := Frame.occurrence index
     let prepared := (frame.frame.get item).direction
-    let scan := saved.angular.2.2.1 item
+    let scan := saved.angular.scans item
     let slope := saved.clockSlope index
     have ends := comparison_unit prepared scan
-    have modelBound : (actual.1 index).errorScale ≤ saved.modelScale :=
+    have modelBound : (actual.programs index).errorScale ≤ saved.modelScale :=
       le_nonnegativeMaximum_of_mem (Map.mem_map_of_mem member)
     have slopeBound : slope.val ≤ saved.slope :=
       le_nonnegativeMaximum_of_mem (Map.mem_map_of_mem member)
-    have admission := (actual.input.admitted index).congr
+    have admission := (actual.input.segments index).readback.admitted.congr
       (second := fun time => (⟨coefficient frame item time, 0⟩ : Canonical)) (fun _ _ _ => rfl)
     have bound := admission.dyadic_tagged_sample_re_sub_le stage QuarterPeriod.span ⟨rfl, rfl⟩ clock.depth
       localPositive.le slope.property.1 ((quarterRadius_scale_mono modelBound stage).trans modelPaid)
@@ -203,15 +203,15 @@ quadrature. The two selected indices are independent of the side clock.
 public def windingSampleCutoffs (saved : UncutAngular frame 1) (radius : Rational) (positive : 0 < radius) :
     {indices : Nat × Nat // ∀ stage depth, indices.1 ≤ stage → indices.2 ≤ depth →
       Fraction.abs (saved.wholeSample stage - 4 * (QuarterPeriod.Quadrature.build depth).read 1) ≤ radius} := by
-  let actual := saved.angular.2.2.2.1
-  let source := actual.2.2.1.2.1
+  let actual := saved.angular.actual
+  let source := actual.whole.geometric
   let full := (GeometricApproximation.exact (real 4)).mul
     (QuarterPeriod.Quadrature.observation 1 saved.canonical.positive)
   have calibrated : Equivalence.NamedEquivalent saved.period.1.name (PeriodMatrix.geometricNamed full).name := by
-    rw [actual.2.2.2.periodOutput]
+    rw [actual.input.periodData.output]
     exact QuarterPeriod.source_unit_period_equivalent saved.canonical
   have corresponding : Equivalence.NamedEquivalent source.toApproximation.toNamed full.toApproximation.toNamed :=
-    actual.2.2.1.2.2.val.symm.trans (saved.angular.2.2.2.2.trans calibrated)
+    actual.whole.relation.symm.trans (saved.angular.full.trans calibrated)
   let equivalent := Equivalence.Equivalent.trans (Equivalence.Equivalent.toNamed_sampling source.toApproximation).symm
     (Equivalence.Equivalent.trans corresponding (Equivalence.Equivalent.toNamed_sampling full.toApproximation))
   let paid := equivalent.compare 0 0 (radius ^ 2) (Arithmetic.exact_rational_sq_pos positive.ne')

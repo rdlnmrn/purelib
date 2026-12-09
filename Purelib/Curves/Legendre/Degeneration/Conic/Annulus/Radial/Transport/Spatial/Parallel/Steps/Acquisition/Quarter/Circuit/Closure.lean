@@ -53,6 +53,29 @@ def ownerComparison : NamedEquivalent (ownerName execution.returnOwner) (ownerNa
   unfold ownerRootName at compared
   exact compared
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+
+set_option genInjectivity false in
+/-- Factory equalities for the retained four-quarter trace, return comparison, owner join and closed realization. -/
+structure CacheLaws (traced : Trace.Result.Cache execution)
+    (compared : NamedEquivalent (ownerName execution.returnOwner) (ownerName sourceOwner))
+    (join : OwnerJoin execution.returnOwner sourceOwner)
+    (closed : OwnerPath.ClosedRealization traced.path) : Prop where
+  /-- The retained trace is the shared original append factory on those SAME quarter realizations. -/
+  traced_eq : traced = Trace.Result.Cache.build execution
+  /-- The retained signed return witness is exactly the actual original return-name readback. -/
+  compared_eq : compared = ownerComparison execution
+  /-- The join is the complete original acquire factory on these SAME actual Owners and cached comparison. -/
+  join_eq : join = OwnerJoin.acquire execution.returnOwner sourceOwner compared
+  /-- The closed realization is exactly path.close on this SAME retained path and join. -/
+  closed_eq : closed = traced.path.close join
+
+set_option genInjectivity false in
 /-- Retain the SAME actual four-quarter trace, derived return witness, original OwnerJoin and literal path closure.
 
 The trace cache comes from the actual retained quarter realizations.
@@ -61,13 +84,19 @@ Owners using the internally derived signed witness. path.close consumes
 that SAME join and complete append cache. No desired final agreement,
 replacement closed trace or canonical-cycle relation is an input.
 -/
-@[expose] def Cache :=
-  Σ traced : { retained : Trace.Result.Cache execution // retained = Trace.Result.Cache.build execution },
-    Σ compared : { retained : NamedEquivalent (ownerName execution.returnOwner) (ownerName sourceOwner) //
-        retained = ownerComparison execution },
-      Σ join : { retained : OwnerJoin execution.returnOwner sourceOwner //
-          retained = OwnerJoin.acquire execution.returnOwner sourceOwner compared.val },
-        { closed : OwnerPath.ClosedRealization traced.val.path // closed = traced.val.path.close join.val }
+structure Cache where
+  /-- The SAME whole actual append/path cache. -/
+  traced : Trace.Result.Cache execution
+  /-- The SAME derived full-cubic return comparison on the literal returned and initial Owners. -/
+  compared : NamedEquivalent (ownerName execution.returnOwner) (ownerName sourceOwner)
+  /-- The SAME original join, including actual selected owner tails and operational comparison caches. -/
+  join : OwnerJoin execution.returnOwner sourceOwner
+  /-- The SAME original closed realization on this literal path and retained join. -/
+  closed : OwnerPath.ClosedRealization traced.path
+  /-- Factory equalities certifying the stored trace, comparison, owner join and closed realization. -/
+  laws : CacheLaws execution traced compared join closed
+
+end
 
 namespace Cache
 
@@ -77,34 +106,35 @@ def build : Cache execution :=
   let compared := ownerComparison execution
   let join := OwnerJoin.acquire execution.returnOwner sourceOwner compared
   let closed := traced.path.close join
-  ⟨⟨traced, rfl⟩, ⟨compared, rfl⟩, ⟨join, rfl⟩, ⟨closed, rfl⟩⟩
+  ⟨traced, compared, join, closed, ⟨rfl, rfl, rfl, rfl⟩⟩
 
-variable (cache : Cache execution)
+section LawsProjections
 
-/-- Read the SAME whole actual append/path cache. -/
-@[expose] def traced : Trace.Result.Cache execution := cache.1.val
-
-/-- Read the SAME derived full-cubic return comparison on the literal returned and initial Owners. -/
-@[expose] def compared : NamedEquivalent (ownerName execution.returnOwner) (ownerName sourceOwner) := cache.2.1.val
-
-/-- Read the SAME original join, including actual selected owner tails and operational comparison caches. -/
-@[expose] def join : OwnerJoin execution.returnOwner sourceOwner := cache.2.2.1.val
-
-/-- Read the SAME original closed realization on this literal path and retained join. -/
-@[expose] def closed : OwnerPath.ClosedRealization cache.traced.path := cache.2.2.2.val
+variable {execution}
 
 /-- The retained trace is the shared original append factory on those SAME quarter realizations. -/
-theorem traced_eq : cache.traced = Trace.Result.Cache.build execution := cache.1.property
+theorem traced_eq (cache : Cache execution) :
+    cache.traced = Trace.Result.Cache.build execution :=
+  cache.laws.traced_eq
 
 /-- The retained signed return witness is exactly the actual original return-name readback. -/
-theorem compared_eq : cache.compared = ownerComparison execution := cache.2.1.property
+theorem compared_eq (cache : Cache execution) :
+    cache.compared = ownerComparison execution :=
+  cache.laws.compared_eq
 
 /-- The join is the complete original acquire factory on these SAME actual Owners and cached comparison. -/
-theorem join_eq : cache.join = OwnerJoin.acquire execution.returnOwner sourceOwner cache.compared :=
-  cache.2.2.1.property
+theorem join_eq (cache : Cache execution) :
+    cache.join = OwnerJoin.acquire execution.returnOwner sourceOwner cache.compared :=
+  cache.laws.join_eq
 
 /-- The closed realization is exactly path.close on this SAME retained path and join. -/
-theorem closed_eq : cache.closed = cache.traced.path.close cache.join := cache.2.2.2.property
+theorem closed_eq (cache : Cache execution) :
+    cache.closed = cache.traced.path.close cache.join :=
+  cache.laws.closed_eq
+
+end LawsProjections
+
+variable (cache : Cache execution)
 
 /-- The SAME closed path retains the four actual original paid vertex lists in their signed circuit order. -/
 theorem vertices_eq : cache.traced.path.vertices = execution.first.trace.vertices ++
@@ -175,32 +205,33 @@ theorem build_eq : build execution = Cache.build (firstInput := Input.ofSteps fi
 variable (result : Result execution)
 
 /-- Read the entire same four-path append cache with its unchanged actual paid traces and ordered vertices. -/
-@[expose] def traced : Trace.Result execution := result.1.val
+@[expose] def traced : Trace.Result execution := Cache.traced result
 
 /-- Read the exact derived comparison between the actual returned and original initial full-cubic Owner names. -/
-@[expose] def compared : NamedEquivalent (ownerName execution.returnOwner) (ownerName sourceOwner) := result.2.1.val
+@[expose] def compared : NamedEquivalent (ownerName execution.returnOwner) (ownerName sourceOwner) :=
+  Cache.compared result
 
 /-- Read the actual original join, preserving its selected tails, comparison indices and operational evidence. -/
-@[expose] def join : OwnerJoin execution.returnOwner sourceOwner := result.2.2.1.val
+@[expose] def join : OwnerJoin execution.returnOwner sourceOwner := Cache.join result
 
 /-- Read the original full closed-realization cache over the identical retained actual paid OwnerPath. -/
-@[expose] def closed : OwnerPath.ClosedRealization result.traced.path := result.2.2.2.val
+@[expose] def closed : OwnerPath.ClosedRealization result.traced.path := Cache.closed result
 
 /-- The trace cache is the exact four-paid-quarter factory on the same original complete execution input. -/
 theorem traced_eq : result.traced = Trace.Result.build execution :=
-  result.1.property.trans (Trace.Result.build_eq execution).symm
+  (Cache.traced_eq result).trans (Trace.Result.build_eq execution).symm
 
 /-- The join's operational comparison is the exact derived return operation on the actual original Owner inputs. -/
 theorem compared_eq : result.compared = Closure.ownerComparison execution := by
   unfold Closure.ownerComparison
-  exact result.2.1.property
+  exact Cache.compared_eq result
 
 /-- The whole original join cache is acquired from these same Owners and the identical stored comparison witness. -/
 theorem join_eq : result.join = OwnerJoin.acquire execution.returnOwner sourceOwner result.compared :=
-  result.2.2.1.property
+  Cache.join_eq result
 
 /-- The whole actual closed realization is the original close operation on this same cached trace and retained join. -/
-theorem closed_eq : result.closed = result.traced.path.close result.join := result.2.2.2.property
+theorem closed_eq : result.closed = result.traced.path.close result.join := Cache.closed_eq result
 
 /-- The realized closed path has exactly the ordered vertices of the same four retained actual paid traces. -/
 theorem vertices_eq : result.traced.path.vertices = execution.first.receipt.trace.vertices ++

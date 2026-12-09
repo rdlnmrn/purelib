@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Triangles.BoxRefinement.RecoveryIncidence.BankProtected.Recovered
-public import Purelib.Geometry.Triangles.BoxRefinement.StrictCrossing.Reversal
+import Purelib.Geometry.Triangles.BoxRefinement.StrictCrossing.Reversal
 
 /-! # Ordered bank-aware recovery
 

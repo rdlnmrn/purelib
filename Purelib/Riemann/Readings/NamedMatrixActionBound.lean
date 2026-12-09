@@ -2,7 +2,7 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Algebra.FiniteSum.Rational.Order
-import Purelib.Approximation.Gaussian.Name.Sampling
+public import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Sum.Indexed
 import Purelib.Data.Rat.Fraction.Cast.Order
@@ -11,6 +11,7 @@ import Purelib.LinearAlgebra.Gaussian.Energy
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Multiplication
 
+public import Purelib.Riemann.Periods.PeriodMatrix
 public import Purelib.Riemann.Readings.PreparedObservationCoercivity
 import Purelib.Tactic.Ring
 
@@ -23,7 +24,6 @@ open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.Data.Gaussian.Norm.Basic (normSq_nonneg normSq_mul)
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr sumFin_mul_left sumFin_mul_right sumFin_zero)
 open Purelib.LinearAlgebra.Matrix (matrixOfFn matrixOfFn_apply)
-open Purelib.Data.Rat.Fraction.Compatibility
 open Purelib.Riemann.Readings.PreparedObservationCoercivity (coefficientNormSq)
 open Purelib.Riemann.Periods.PeriodMatrix (Coordinate NamedMatrix sampledMatrix sampledMatrix_apply)
 open Purelib.Algebra in

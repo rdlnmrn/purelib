@@ -11,6 +11,7 @@ import Purelib.Data.Rat.Interval.Arithmetic.Width
 import Purelib.Geometry.Space.Tetrahedron.Fiber.Stability
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Pay an independently triangulated target residue by its original projected envelope -/
 
@@ -29,7 +30,7 @@ open Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar (Triangle)
 open Purelib.Geometry.Triangles
 open BoxRefinement.AreaAlignment (BoundaryInspection inspectSegments)
 open ClippedTriangle.Fan (absoluteAreaSum absoluteAreaSum_append)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Polynomial.Multivariate (Sparse)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)

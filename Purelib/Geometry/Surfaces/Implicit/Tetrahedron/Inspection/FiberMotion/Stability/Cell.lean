@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Inspection.FiberMotion.Stability
+import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Inspection.FiberMotion.Stability
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Inspection.FiberMotion.Stability.Clock
 -- The two readings of one original mixed inspection compute exactly the same root margin.
 import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Inspection.FiberMotion.Inverse.Modulus

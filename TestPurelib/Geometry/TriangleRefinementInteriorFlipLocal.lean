@@ -1,6 +1,7 @@
 module
 
 import Purelib.Geometry.Triangles.BoxRefinement.InteriorDisjoint.FlipLocal
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! Ordinary-import checks for strict interiors of actual flipped faces. -/
 
@@ -11,7 +12,7 @@ open Purelib.Geometry.Triangles (InteriorPoint)
 open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.Crossing.Chain (point)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-- First endpoint of the first diagonal. -/
 private def a : Canonical := ⟨0, 0⟩
@@ -24,7 +25,7 @@ private def d : Canonical := ⟨1, 1⟩
 
 /-- The original diagonals cross at their literal rational midpoint. -/
 private def middleCrossing : DiagonalCrossing a b c d :=
-  ⟨⟨1, 0⟩, 1 / 2, 1 / 2, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨⟨1, 0⟩, ⟨1 / 2, by decide, by decide, by decide⟩, ⟨1 / 2, by decide, by decide, by decide⟩⟩
 
 /-- The two nonzero replacements separate arbitrary retained strict points. -/
 example (first : InteriorPoint (point a) (point b) (point d))
@@ -40,7 +41,7 @@ example : (InteriorPoint.ofWeights (point a) (point b) (point d) (1 / 3) (1 / 3)
 
 /-- Reversing the second diagonal gives negative signed replacement areas. -/
 private def reverseCrossing : DiagonalCrossing a d c b :=
-  ⟨⟨1, 0⟩, 1 / 2, 1 / 2, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨⟨1, 0⟩, ⟨1 / 2, by decide, by decide, by decide⟩, ⟨1 / 2, by decide, by decide, by decide⟩⟩
 
 example : coordinateTriangleArea a d b < 0 ∧ coordinateTriangleArea d c b < 0 := by
   constructor <;> decide
@@ -59,7 +60,7 @@ private def endpointB : Canonical := ⟨1, 0⟩
 
 /-- The crossing can be an endpoint of the second diagonal while both new areas are nonzero. -/
 private def endpointCrossing : DiagonalCrossing a endpointB c d :=
-  ⟨endpointB, 1 / 2, 0, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨endpointB, ⟨1 / 2, by decide, by decide, by decide⟩, ⟨0, by decide, by decide, by decide⟩⟩
 
 example : coordinateTriangleArea a endpointB d ≠ 0 ∧ coordinateTriangleArea endpointB c d ≠ 0 := by
   constructor <;> decide
@@ -71,7 +72,7 @@ example (first : FaceInterior ⟨d, a, endpointB⟩) (second : FaceInterior ⟨c
 
 /-- The same endpoint is also permitted as the second endpoint of the reversed diagonal. -/
 private def finalEndpointCrossing : DiagonalCrossing a d c endpointB :=
-  ⟨endpointB, 1 / 2, 1, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  ⟨endpointB, ⟨1 / 2, by decide, by decide, by decide⟩, ⟨1, by decide, by decide, by decide⟩⟩
 
 example (first : FaceInterior ⟨a, d, endpointB⟩) (second : FaceInterior ⟨d, c, endpointB⟩) :
     first.point ≠ second.point := finalEndpointCrossing.newFaces_disjoint first second (by decide)
@@ -94,7 +95,7 @@ example (crossing : DiagonalCrossing a b c d) (endpoint : crossing.firstTime = 1
 example {original : CoordinateTriangle} (before between after : List CoordinateTriangle)
     (previous : Refinement original (before ++ (⟨a, b, c⟩ :: (between ++ ⟨a, c, d⟩ :: after)))) :
     Refinement original (before ++ (⟨b, d, a⟩ :: (between ++ ⟨d, b, c⟩ :: after))) :=
-  .flip before between after a b c d ⟨a, b, c⟩ ⟨a, c, d⟩ ⟨b, d, a⟩ ⟨d, b, c⟩
-    (Or.inl rfl) (Or.inl rfl) (Or.inr (Or.inl rfl)) (Or.inr (Or.inr rfl)) middleCrossing previous
+  .flip before between after ⟨a, b, c⟩ ⟨a, c, d⟩ ⟨b, d, a⟩ ⟨d, b, c⟩
+    ⟨a, b, c, d, Or.inl rfl, Or.inl rfl, Or.inr (Or.inl rfl), Or.inr (Or.inr rfl), middleCrossing⟩ previous
 
 end TestPurelib.Geometry.TriangleRefinementInteriorFlipLocal

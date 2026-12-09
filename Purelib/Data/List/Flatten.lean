@@ -166,10 +166,11 @@ public theorem eq_of_uniform_lengths {Alpha : Type u} (width : Nat) :
         exact List.drop_left
       have sameTail : remaining.flatten = rest.flatten := leftSuffix.symm.trans
         ((congrArg (fun values => values.drop first.length) flattened).trans rightSuffix)
-      exact congrArg₂ List.cons sameHead
-        (eq_of_uniform_lengths width remaining rest (Nat.succ.inj counts)
+      have sameRest : remaining = rest :=
+        eq_of_uniform_lengths width remaining rest (Nat.succ.inj counts)
           (fun row member => firstLengths row (List.Mem.tail first member))
-          (fun row member => secondLengths row (List.Mem.tail second member)) sameTail)
+          (fun row member => secondLengths row (List.Mem.tail second member)) sameTail
+      rw [sameHead, sameRest]
 
 /-- Membership in a finite flat-map is equivalent to a displayed source and inner
 membership.
@@ -371,5 +372,16 @@ public theorem flatMap_eq {Alpha Beta : Type} (entries : List Alpha) (value : Al
   induction entries with
   | nil => rfl
   | cons head tail ih => exact congrArg (List.append (value head)) ih
+
+end Purelib.Data.List.Flatten
+
+namespace Purelib.Data.List.Flatten
+
+/-- Flattening the original ordered word list equals flat-mapping those same retained words through the identity. -/
+public theorem flatten_eq_flatMap {Alpha : Type u} (words : List (List Alpha)) :
+    words.flatten = words.flatMap (fun word => word) := by
+  induction words with
+  | nil => rfl
+  | cons head tail ih => exact congrArg (List.append head) ih
 
 end Purelib.Data.List.Flatten

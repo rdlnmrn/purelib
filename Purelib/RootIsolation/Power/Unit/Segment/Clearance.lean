@@ -9,7 +9,6 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Power.Order
-
 import Purelib.Geometry.Rational.Affine
 import Purelib.Polynomial.Clearance.Pair.Basic
 import Purelib.Polynomial.Dense.Gaussian.Path.Components
@@ -24,37 +23,17 @@ import Purelib.Data.Rat.Interval.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Dense.Evaluation
 
+/-! Boundary clearance along unit-circle segments for `Z^d - w`. -/
+
+public section
+
 open Purelib.Data.Gaussian.Norm.Basic (normSq)
-
 open Purelib.Data
-
 open Purelib
-
 open Purelib.Data.Rat
-
 open Purelib.Geometry.Rational
-
 open Purelib.Polynomial
-
 open Purelib.RootIsolation
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
 
 namespace Purelib.RootIsolation.Power.Unit.Segment.Clearance
 
@@ -84,35 +63,10 @@ theorem unitRobustSegment_coordinate_lower
     exact powerLower.trans
       (Fraction.Power.Order.pow_le_self_of_nonnegative_le_one (Gaussian.Norm.Basic.normSq_nonneg _) valueLeOne
         degree.positive)
-end Purelib.RootIsolation.Power.Unit.Segment.Clearance
-
-end
-
-section
-@[expose] public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Segment.Clearance
-
-open Purelib.Data.Gaussian
 
 /-- Every positive coordinate power has a displayed clearance along a robust
 lift segment. -/
-def unitRobustSegmentCoordinatePowerCertificate
+@[expose] def unitRobustSegmentCoordinatePowerCertificate
     {parameter start finish : Gaussian.Basic.Canonical}
     (parameterNonzero : parameter ≠ 0)
     (parameterUnit : normSq parameter = 1)
@@ -147,6 +101,7 @@ def unitRobustSegmentCoordinatePowerCertificate
       simpa only [Dense.Gaussian.Path.Components.eval_pathReal,
         Dense.Gaussian.Path.Components.eval_pathImag,
         Dense.Gaussian.Power.Coordinate.coordinatePositivePower_eval, normSq] using powered }
+
 end Purelib.RootIsolation.Power.Unit.Segment.Clearance
 
 end

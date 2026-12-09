@@ -1,6 +1,7 @@
 module
 
 meta import Purelib.Elab.ConstructiveInjectivity
+public import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 public import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.Geometric
 public import Purelib.Approximation.Gaussian.Name.Coherent
@@ -8,8 +9,7 @@ public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 public import Purelib.Curves.Hyperelliptic.Basic
 public import Purelib.Curves.Hyperelliptic.Family
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PeriodBank
-public import Purelib.Curves.Hyperelliptic.Preparation.Fibre
-public import Purelib.Curves.Hyperelliptic.Preparation.PreparedPath
+import Purelib.Curves.Hyperelliptic.Preparation.Fibre
 public import Purelib.Data.Gaussian.Cast
 public import Purelib.Integration.Program.Gaussian.Basic
 public import Purelib.LinearAlgebra.Matrix.Basic
@@ -43,6 +43,7 @@ public section
 
 namespace Purelib.Curves.Hyperelliptic.GaussManin.Transport
 
+open Purelib.Approximation.Gaussian.Coherent.Additive.Sum (sumNamed)
 open Purelib.Approximation.Gaussian.Geometric (GeometricApproximation)
 open Purelib.Curves.Hyperelliptic.Basic (HyperellipticCurve)
 open Purelib.Curves.Hyperelliptic.Family
@@ -138,6 +139,46 @@ theorem dualPeriodMatrix_nil (genus strands : Nat) (row col : Fin (genus + genus
   dualPeriodMatrix_apply (actBraidWord genus ([] : Word strands)) row col
 
 set_option genInjectivity false in
+/-- Exact specialized regular hyperelliptic fibre, lifted punctured-grid period bank, and period theorem result. -/
+structure EndpointFibre (family : RegularHyperellipticFamily) (parameter : Canonical) where
+  /-- Exact regular hyperelliptic curve at this endpoint parameter. -/
+  curve : {curve : HyperellipticCurve family.genus //
+    curve.polynomial = atInner parameter family.coefficients}
+  /-- Actual lifted punctured-grid period bank on this fibre. -/
+  bank : PairedPeriodBank curve.val
+  /-- Unconditional `riemann_period_theorem` certificate on this fibre. -/
+  periods : Result curve.val
+
+constructive_injectivity EndpointFibre
+
+set_option genInjectivity false in
+/-- Forward and inverse genus-`g` symplectic homology transport operators and their invariance and inverse laws. -/
+structure SymplecticTransport (genus : Nat) where
+  /-- Forward symplectic homology transport derived from a certified word (identity on empty word). -/
+  cycleTransport : ∀ _entry : Σ strands : Nat, Word strands,
+    FirstHomology genus → FirstHomology genus
+  /-- Inverse symplectic homology transport derived from the inverted certified word. -/
+  inverseCycleTransport : ∀ _entry : Σ strands : Nat, Word strands,
+    FirstHomology genus → FirstHomology genus
+  /-- Symplectic intersection preservation for every certified word transport. -/
+  preserves_intersection : ∀ (entry : Σ strands : Nat, Word strands)
+      (left right : FirstHomology genus),
+    intersection (cycleTransport entry left) (cycleTransport entry right) = intersection left right
+  /-- Symplectic intersection preservation for every certified inverse word transport. -/
+  inverse_preserves_intersection : ∀ (entry : Σ strands : Nat, Word strands)
+      (left right : FirstHomology genus),
+    intersection (inverseCycleTransport entry left) (inverseCycleTransport entry right) =
+      intersection left right
+  /-- Left inverse law on homology `Φ⁻¹ ∘ Φ = id`. -/
+  inverse_left : ∀ (entry : Σ strands : Nat, Word strands) (cycle : FirstHomology genus),
+    inverseCycleTransport entry (cycleTransport entry cycle) = cycle
+  /-- Right inverse law on homology `Φ ∘ Φ⁻¹ = id`. -/
+  inverse_right : ∀ (entry : Σ strands : Nat, Word strands) (cycle : FirstHomology genus),
+    cycleTransport entry (inverseCycleTransport entry cycle) = cycle
+
+constructive_injectivity SymplecticTransport
+
+set_option genInjectivity false in
 /-- Complete Stage-3 Gauss–Manin transport package for an arbitrary-genus admissible parameter path.
 
 Covers both odd (`2g + 1`) and even (`2g + 2`) degree parities and retains
@@ -147,20 +188,10 @@ Stage-1 `PreparedPath`, symplectic basis, and certified homology/period transpor
 -/
 structure TransportResult (family : RegularHyperellipticFamily) {start finish : Canonical}
     (path : AdmissibleParameterPath family start finish) where
-  /-- Exact regular hyperelliptic curve at the source parameter. -/
-  sourceCurve : {curve : HyperellipticCurve family.genus //
-    curve.polynomial = atInner start family.coefficients}
-  /-- Exact regular hyperelliptic curve at the target parameter. -/
-  targetCurve : {curve : HyperellipticCurve family.genus //
-    curve.polynomial = atInner finish family.coefficients}
-  /-- Actual lifted punctured-grid period bank on the source fibre. -/
-  sourceBank : PairedPeriodBank sourceCurve.val
-  /-- Actual lifted punctured-grid period bank on the target fibre. -/
-  targetBank : PairedPeriodBank targetCurve.val
-  /-- Unconditional `riemann_period_theorem` certificate on the source fibre. -/
-  sourcePeriods : Result sourceCurve.val
-  /-- Unconditional `riemann_period_theorem` certificate on the target fibre. -/
-  targetPeriods : Result targetCurve.val
+  /-- Source fibre curve, lifted punctured-grid period bank, and period theorem certificate. -/
+  source : EndpointFibre family start
+  /-- Target fibre curve, lifted punctured-grid period bank, and period theorem certificate. -/
+  target : EndpointFibre family finish
   /-- Certified genus-`g` symplectic homology basis shared across endpoints. -/
   symplecticBasis : SymplecticBasisCertificate family.genus
   /-- Intrinsic Stage-1 prepared path (root continuation, charts, terminal owners) whenever `2 ≤ degree`. -/
@@ -171,35 +202,16 @@ structure TransportResult (family : RegularHyperellipticFamily) {start finish : 
   canonicalTargetB : Fin family.genus → Fin family.genus → RefinementProgram
   /-- Certified symplectic braid-word transport whenever Stage-1 yields a paid Artin word. -/
   certifiedWord : Option (Σ strands : Nat, Word strands)
-  /-- Forward symplectic homology transport derived from the certified word (identity on empty word). -/
-  cycleTransport : ∀ _entry : Σ strands : Nat, Word strands,
-    FirstHomology family.genus → FirstHomology family.genus
-  /-- Inverse symplectic homology transport derived from the inverted certified word. -/
-  inverseCycleTransport : ∀ _entry : Σ strands : Nat, Word strands,
-    FirstHomology family.genus → FirstHomology family.genus
-  /-- Symplectic intersection preservation for every certified word transport. -/
-  preserves_intersection : ∀ (entry : Σ strands : Nat, Word strands)
-      (left right : FirstHomology family.genus),
-    intersection (cycleTransport entry left) (cycleTransport entry right) = intersection left right
-  /-- Symplectic intersection preservation for every certified inverse word transport. -/
-  inverse_preserves_intersection : ∀ (entry : Σ strands : Nat, Word strands)
-      (left right : FirstHomology family.genus),
-    intersection (inverseCycleTransport entry left) (inverseCycleTransport entry right) =
-      intersection left right
-  /-- Left inverse law on homology `Φ⁻¹ ∘ Φ = id`. -/
-  inverse_left : ∀ (entry : Σ strands : Nat, Word strands) (cycle : FirstHomology family.genus),
-    inverseCycleTransport entry (cycleTransport entry cycle) = cycle
-  /-- Right inverse law on homology `Φ ∘ Φ⁻¹ = id`. -/
-  inverse_right : ∀ (entry : Σ strands : Nat, Word strands) (cycle : FirstHomology family.genus),
-    cycleTransport entry (inverseCycleTransport entry cycle) = cycle
+  /-- Forward and inverse symplectic homology transport operators and their certified laws. -/
+  homology : SymplecticTransport family.genus
   /-- Operational transported period vectors for every differential under the dual transpose matrix. -/
   transportedRow : ∀ (_entry : Σ strands : Nat, Word strands) (_differential : Fin family.genus),
     PeriodRow (family.genus + family.genus)
   /-- Operational agreement of transported period rows with the dual transpose matrix action on target periods. -/
   transportedRow_eq_dual : ∀ (entry : Σ strands : Nat, Word strands) (differential : Fin family.genus),
     PeriodRowEquivalent (transportedRow entry differential)
-      (integralPeriodRowAction (dualPeriodMatrix (cycleTransport entry))
-        (canonicalPeriodRow targetPeriods.analytic.periodData differential))
+      (integralPeriodRowAction (dualPeriodMatrix (homology.cycleTransport entry))
+        (canonicalPeriodRow target.periods.analytic.periodData differential))
 
 constructive_injectivity TransportResult
 
@@ -227,23 +239,20 @@ def gaussManinTransportTheorem (family : RegularHyperellipticFamily)
       (prep h2).words?.map (fun item => ⟨item.1, item.2.1⟩)
     else
       some ⟨family.degree, []⟩
-  { sourceCurve := srcCurve
-    targetCurve := tgtCurve
-    sourceBank := srcBank
-    targetBank := tgtBank
-    sourcePeriods := srcRes
-    targetPeriods := tgtRes
+  { source := { curve := srcCurve, bank := srcBank, periods := srcRes }
+    target := { curve := tgtCurve, bank := tgtBank, periods := tgtRes }
     symplecticBasis := standardSymplecticBasis family.genus
     prepared := prep
     canonicalTargetA := fun d c => (tgtRes.analytic.periodData.aProgram d c).integral
     canonicalTargetB := fun d c => (tgtRes.analytic.periodData.bProgram d c).integral
     certifiedWord := wordOpt
-    cycleTransport := fun entry => actBraidWord family.genus entry.2
-    inverseCycleTransport := fun entry => actBraidWord family.genus entry.2.inverse
-    preserves_intersection := fun entry => actBraidWord_preserves_intersection family.genus entry.2
-    inverse_preserves_intersection := fun entry => actBraidWord_preserves_intersection family.genus entry.2.inverse
-    inverse_left := fun entry => actBraidWord_inverse_left family.genus entry.2
-    inverse_right := fun entry => actBraidWord_inverse_right family.genus entry.2
+    homology :=
+      { cycleTransport := fun entry => actBraidWord family.genus entry.2
+        inverseCycleTransport := fun entry => actBraidWord family.genus entry.2.inverse
+        preserves_intersection := fun entry => actBraidWord_preserves_intersection family.genus entry.2
+        inverse_preserves_intersection := fun entry => actBraidWord_preserves_intersection family.genus entry.2.inverse
+        inverse_left := fun entry => actBraidWord_inverse_left family.genus entry.2
+        inverse_right := fun entry => actBraidWord_inverse_right family.genus entry.2 }
     transportedRow := fun entry d =>
       integralPeriodRowAction (dualPeriodMatrix (actBraidWord family.genus entry.2))
         (canonicalPeriodRow tgtRes.analytic.periodData d)
@@ -253,7 +262,7 @@ def gaussManinTransportTheorem (family : RegularHyperellipticFamily)
 theorem transport_stationary (family : RegularHyperellipticFamily)
     (point : Canonical) (inside : family.region point) :
     let res := gaussManinTransportTheorem family (.nil point inside)
-    res.targetCurve = res.sourceCurve ∧ res.certifiedWord = some ⟨family.degree, []⟩ := by
+    res.target.curve = res.source.curve ∧ res.certifiedWord = some ⟨family.degree, []⟩ := by
   refine ⟨rfl, ?_⟩
   unfold gaussManinTransportTheorem
   dsimp only
@@ -267,8 +276,8 @@ theorem transport_append_targetCurve (family : RegularHyperellipticFamily)
     {start middle finish : Canonical}
     (first : AdmissibleParameterPath family start middle)
     (second : AdmissibleParameterPath family middle finish) :
-    (gaussManinTransportTheorem family (first.append second)).targetCurve =
-      (gaussManinTransportTheorem family second).targetCurve := by
+    (gaussManinTransportTheorem family (first.append second)).target.curve =
+      (gaussManinTransportTheorem family second).target.curve := by
   induction first with
   | nil _ _ => rfl
   | cons _ _ _ _ ih => exact ih second

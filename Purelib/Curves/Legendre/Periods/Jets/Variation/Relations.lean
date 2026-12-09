@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Periods.Jets.Connection
-public import Purelib.Curves.Legendre.Periods.Jets.PicardFuchs
+import Purelib.Curves.Legendre.Periods.Jets.PicardFuchs
 import Purelib.Curves.Legendre.Periods.Jets.Basic
 import Purelib.Curves.Legendre.Paths
 import Purelib.Curves.Legendre.PicardFuchs.Clearance

@@ -489,7 +489,7 @@ theorem get_regular (differential : OddPowerDifferential curve.polynomial)
     (depth : Nat) (left right : Endpoint) (target : Fraction.Rational) (positive : 0 < target)
     (index : Fin (dyadicEdges depth left right).length) :
     ((readings differential cap base nonzero unitBound collarBound actual depth left right target positive).get
-      index).1.1 =
+      index).prepared.regular =
       (let edge := (dyadicEdges depth left right)[index.val]'index.isLt
        RootChannel.prepare
          cap.model cap.model_small (Primitives.point curve (actual.val.point edge.left.parameter))
@@ -614,14 +614,14 @@ theorem distance_le
     (accuracy : Fraction.Rational) (positive : 0 < accuracy) :
     Norm.Basic.normSq ((last.get lastIndex).request.reading.value - (first.get firstIndex).request.reading.value) ≤
       32 * (lastTarget + firstTarget) +
-        4 * Coefficient.separationBound bounds (first.get firstIndex).2.1 (last.get lastIndex).2.1 accuracy := by
+        4 * Coefficient.separationBound bounds (first.get firstIndex).cached (last.get lastIndex).cached accuracy := by
   let firstReading := first.get firstIndex
   let lastReading := last.get lastIndex
   let firstEdge := (dyadicEdges firstDepth firstLeft firstRight)[firstIndex.val]'firstIndex.isLt
   let lastEdge := (dyadicEdges lastDepth lastLeft lastRight)[lastIndex.val]'lastIndex.isLt
   have firstNonzero := point_nonzero base nonzero actual firstEdge.left.parameter
   have lastNonzero := point_nonzero base nonzero actual lastEdge.left.parameter
-  let compared := firstReading.2.1.comparePoints bounds lastReading.2.1 pairs firstNonzero lastNonzero
+  let compared := firstReading.cached.comparePoints bounds lastReading.cached pairs firstNonzero lastNonzero
     0 0 accuracy positive
   exact Equivalence.Observation.Request.distance_le lastReading.request firstReading.request compared
 
@@ -635,7 +635,7 @@ theorem get_lower_bound (differential : OddPowerDifferential curve.polynomial)
     (index : Fin (dyadicEdges depth left right).length) :
     min 1 (cap.clearance.bound / 4) / 8 ≤
       ((readings differential cap base nonzero unitBound collarBound actual depth left right target positive).get
-        index).1.1.prepared.apart.certificate.lowerSq := by
+        index).prepared.regular.prepared.apart.certificate.lowerSq := by
   rewrite [get_regular]
   exact RootChannel.prepare_lower_bound cap.model cap.model_small cap.clearance _ _
 
@@ -649,7 +649,7 @@ theorem get_samplerBound (differential : OddPowerDifferential curve.polynomial)
     (index : Fin (dyadicEdges depth left right).length) :
     (Name.Sampling.approximation
       ((readings differential cap base nonzero unitBound collarBound actual depth left right target positive).get
-        index).1.1.certificate.value.name).centerBound ≤
+        index).prepared.regular.certificate.value.name).centerBound ≤
       2 * (1 + 2 * (1 + (4 + Polynomial.Dense.Gaussian.Bounds.Box.denseEvalNormBound cap.polynomial collar.box))) := by
   rewrite [get_regular]
   apply RootChannel.prepare_samplerBound_le
@@ -673,7 +673,7 @@ abbrev EvenNegative (differential reference : OddPowerDifferential curve.polynom
     let edge := (dyadicEdges depth left right)[index.val]'index.isLt
     (negative : Reading differential cap (actual.val.point edge.left.parameter)
       (point_inside base unitBound collarBound actual edge.left.parameter) target (-1)) ×
-        Equivalence.NamedEquivalent negative.2.1.channel.name (original.get index).2.1.channel.name
+        Equivalence.NamedEquivalent negative.cached.channel.name (original.get index).cached.channel.name
 
 /-- Observe the actual negative even sheet at each original stored source reading in one structural traversal.
 
@@ -699,7 +699,7 @@ def evenNegative (differential reference : OddPowerDifferential curve.polynomial
       let edge := (dyadicEdges depth left right)[index.val]'index.isLt
       (negative : Reading differential cap (actual.val.point edge.left.parameter)
         (point_inside base unitBound collarBound actual edge.left.parameter) target (-1)) ×
-          Equivalence.NamedEquivalent negative.2.1.channel.name source.2.1.channel.name)
+          Equivalence.NamedEquivalent negative.cached.channel.name source.cached.channel.name)
     (fun index source =>
       let edge := (dyadicEdges depth left right)[index.val]'index.isLt
       Reading.evenNegative differential reference pairs referencePairs sameNumerator oppositeScale
@@ -750,8 +750,16 @@ end EvenNegative
 
 end Readings
 
+section
+
+attribute [local irreducible]
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.normalize
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.natDegree
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.div
+
+set_option genInjectivity false in
 /-- One original observation bank paired with its once-built actual same-curve path model. -/
-abbrev Stage (differential : OddPowerDifferential curve.polynomial)
+structure Stage (differential : OddPowerDifferential curve.polynomial)
     (cap : ReciprocalInnerInverse.Data curve collar) (base : Canonical)
     (unitBound : Norm.Basic.normSq base ≤ 1)
     (collarBound : Norm.Basic.normSq base ≤ ReciprocalExteriorCollar.innerRadius curve ^ 2)
@@ -759,10 +767,17 @@ abbrev Stage (differential : OddPowerDifferential curve.polynomial)
     (depth : Nat) (left right : Endpoint) (target : Fraction.Rational)
     (allowance : Option { value : Fraction.Rational // 0 ≤ value } := none)
     (factors : Canonical → Canonical :=
-      fun parameter => parameter ^ HyperellipticReciprocal.originOrder curve) :=
-  (stored : Readings differential cap base unitBound collarBound actual depth left right target factors) ×
-  (cachedEdges : DyadicEdges depth left right) ×
-    { path : PathModel // path = stored.model allowance cachedEdges }
+      fun parameter => parameter ^ HyperellipticReciprocal.originOrder curve) where
+  /-- The retained whole reading bank on the same dyadic mesh. -/
+  stored : Readings differential cap base unitBound collarBound actual depth left right target factors
+  /-- The exact cached dyadic edge list shared by the reading bank and path model. -/
+  cachedEdges : DyadicEdges depth left right
+  /-- The once-built constant-cell path model for the retained reading bank. -/
+  path : PathModel
+  /-- The stored path model equals the reading bank's model on the retained edge cache. -/
+  path_eq : path = stored.model allowance cachedEdges
+
+end
 
 namespace Stage
 
@@ -781,7 +796,7 @@ stage factory and signed bank projections share this same constructor.
     (cachedEdges : DyadicEdges depth left right := ⟨dyadicEdges depth left right, rfl⟩) :
     Stage differential cap base unitBound collarBound actual depth left right target allowance factors :=
   let path := stored.model allowance cachedEdges
-  ⟨stored, cachedEdges, ⟨path, rfl⟩⟩
+  ⟨stored, cachedEdges, path, rfl⟩
 
 /-- The constructor retains the complete supplied bank, exact edge cache and once-built original path. -/
 theorem ofReadings_eq {differential : OddPowerDifferential curve.polynomial} {base : Canonical}
@@ -792,7 +807,7 @@ theorem ofReadings_eq {differential : OddPowerDifferential curve.polynomial} {ba
     (stored : Readings differential cap base unitBound collarBound actual depth left right target factors)
     (allowance : Option { value : Fraction.Rational // 0 ≤ value }) (cachedEdges : DyadicEdges depth left right) :
     ofReadings stored allowance cachedEdges =
-      ⟨stored, cachedEdges, ⟨stored.model allowance cachedEdges, rfl⟩⟩ := (rfl)
+      ⟨stored, cachedEdges, stored.model allowance cachedEdges, rfl⟩ := (rfl)
 
 end Stage
 
@@ -819,9 +834,9 @@ theorem Stage.cells {differential : OddPowerDifferential curve.polynomial} {base
     {target : Fraction.Rational} {allowance : Option { value : Fraction.Rational // 0 ≤ value }}
     {factors : Canonical → Canonical}
     (retained : Stage differential cap base unitBound collarBound actual depth left right target allowance factors) :
-    retained.2.2.val.cells = retained.1.cells none allowance := by
-  rewrite [retained.2.2.property]
-  exact Readings.cells_cachedEdges retained.1 none allowance retained.2.1
+    retained.path.cells = retained.stored.cells none allowance := by
+  rewrite [retained.path_eq]
+  exact Readings.cells_cachedEdges retained.stored none allowance retained.cachedEdges
 
 /-- The same retained stage path reads the integral sample of its original complete observation bank. -/
 theorem Stage.sample {differential : OddPowerDifferential curve.polynomial} {base : Canonical}
@@ -831,7 +846,7 @@ theorem Stage.sample {differential : OddPowerDifferential curve.polynomial} {bas
     {target : Fraction.Rational} {allowance : Option { value : Fraction.Rational // 0 ≤ value }}
     {factors : Canonical → Canonical}
     (retained : Stage differential cap base unitBound collarBound actual depth left right target allowance factors) :
-    retained.2.2.val.integralSample = (retained.1.model allowance).integralSample :=
+    retained.path.integralSample = (retained.stored.model allowance).integralSample :=
   congrArg (fun cells => (PathModel.mk cells).integralSample) retained.cells
 
 /-- The original stage builder retains the complete canonical bank from its supplied numerical producer. -/
@@ -842,7 +857,8 @@ theorem stage_readings (differential : OddPowerDifferential curve.polynomial)
     (actual : { value : RationalCurve // value = circle base })
     (depth : Nat) (left right : Endpoint) (target : Fraction.Rational) (positive : 0 < target)
     (allowance : Option { value : Fraction.Rational // 0 ≤ value } := none) :
-    (stage differential cap base nonzero unitBound collarBound actual depth left right target positive allowance).1 =
+    (stage differential cap base nonzero unitBound collarBound actual depth left right target positive
+      allowance).stored =
       readings differential cap base nonzero unitBound collarBound actual depth left right target positive := by
   unfold stage
   rfl

@@ -223,6 +223,13 @@ public theorem geometricDepth_sufficient {width epsilon : Fraction.Rational}
   exact geometricDepthSearch_sufficient _
     (geometricDepthBound_sufficient widthNonnegative epsilonPositive)
 
+/-- A child bounded by one contraction step stays bounded after any further finite number of steps. -/
+public theorem contracted_width_le {rate child parent : Fraction.Rational} (nonnegative : 0 ≤ rate)
+    (depth : Nat) (contracts : child ≤ rate * parent) :
+    rate ^ depth * child ≤ rate ^ (depth + 1) * parent := by
+  rw [pow_succ, mul_assoc]
+  exact Arithmetic.mul_le_mul_of_nonneg_left_direct contracts (Arithmetic.pow_nonneg_direct nonnegative depth)
+
 /-- Increasing a natural exponent decreases powers of a rational rate between zero and one. -/
 public theorem power_antitone {rate : Fraction.Rational} (nonnegative : 0 ≤ rate) (atMostOne : rate ≤ 1)
     {first second : Nat} (ordered : first ≤ second) : rate ^ second ≤ rate ^ first := by

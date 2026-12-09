@@ -41,14 +41,15 @@ open TestPurelib.Curves.Hyperelliptic.Family (tiePrepared evenDegFourBivariate e
 intersection laws (both forward and inverse). -/
 example (cycle left right : GenusOne.Basic.Homology) (evals coords : Purelib.Data.Vector Int 2) :
     let res := transportPolygonal tiePrepared
-    res.inverseCycleTransport (res.cycleTransport cycle) = cycle ∧
-    res.cycleTransport (res.inverseCycleTransport cycle) = cycle ∧
-    intersection (res.cycleTransport left) (res.cycleTransport right) = intersection left right ∧
-    intersection (res.inverseCycleTransport left) (res.inverseCycleTransport right) =
+    res.homology.inverseCycleTransport (res.homology.cycleTransport cycle) = cycle ∧
+    res.homology.cycleTransport (res.homology.inverseCycleTransport cycle) = cycle ∧
+    intersection (res.homology.cycleTransport left) (res.homology.cycleTransport right) = intersection left right ∧
+    intersection (res.homology.inverseCycleTransport left) (res.homology.inverseCycleTransport right) =
       intersection left right ∧
-    (transportPolygonal (tiePrepared.append tiePrepared rfl)).cycleTransport cycle =
-      res.cycleTransport (res.cycleTransport cycle) ∧
-    (transportPolygonal tiePrepared.reverse).cycleTransport cycle = res.inverseCycleTransport cycle ∧
+    (transportPolygonal (tiePrepared.append tiePrepared rfl)).homology.cycleTransport cycle =
+      res.homology.cycleTransport (res.homology.cycleTransport cycle) ∧
+    (transportPolygonal tiePrepared.reverse).homology.cycleTransport cycle =
+      res.homology.inverseCycleTransport cycle ∧
     Purelib.LinearAlgebra.Vector.Dot.dot
         (Purelib.LinearAlgebra.Matrix.Multiplication.matrixVector
           (Dual.periodMatrix res.word) evals) coords =
@@ -56,8 +57,8 @@ example (cycle left right : GenusOne.Basic.Homology) (evals coords : Purelib.Dat
         (Purelib.LinearAlgebra.Matrix.Multiplication.matrixVector
           (Words.wordMatrix res.word) coords) :=
   let res := transportPolygonal tiePrepared
-  ⟨res.inverse_left cycle, res.inverse_right cycle,
-    res.preserves_intersection left right, res.inverse_preserves_intersection left right,
+  ⟨res.homology.inverse_left cycle, res.homology.inverse_right cycle,
+    res.homology.preserves_intersection left right, res.homology.inverse_preserves_intersection left right,
     transportPolygonal_append_homology tiePrepared tiePrepared rfl cycle,
     transportPolygonal_reverse_homology tiePrepared cycle,
     res.dual_period_transpose evals coords⟩
@@ -68,8 +69,8 @@ def tieRoundTripPeriods := transportPolygonal_roundTrip_periods tiePrepared
 /-- Standard Legendre loops agree with Stage-2 `legendrePicardLefschetzTheorem 0` and `1`. -/
 example {parameter : Canonical} {frame : Frame parameter} (loops : Monodromy.StandardLoops frame)
     (cycle : GenusOne.Basic.Homology) :
-    Homology.actWord loops.zeroPath.word cycle = (legendrePicardLefschetzTheorem 0).monodromy cycle ∧
-    Homology.actWord loops.onePath.word cycle = (legendrePicardLefschetzTheorem 1).monodromy cycle :=
+    Homology.actWord loops.zeroPath.word cycle = (legendrePicardLefschetzTheorem 0).action.monodromy cycle ∧
+    Homology.actWord loops.onePath.word cycle = (legendrePicardLefschetzTheorem 1).action.monodromy cycle :=
   standardLoops_agrees_with_picardLefschetz loops cycle
 
 /-- Odd-degree genus-1 `gaussManinTransportTheorem` on `legendreRegularFamily` at `λ = 1/4 + 2i`. -/
@@ -77,19 +78,19 @@ example :
     let inside : legendreRegularFamily.region ⟨1 / 4, 2⟩ :=
       (legendreRegularFamily_region _).mpr ⟨by decide +kernel, by decide +kernel⟩
     let res := gaussManinTransportTheorem legendreRegularFamily (.nil ⟨1 / 4, 2⟩ inside)
-    res.targetCurve = res.sourceCurve ∧ res.certifiedWord = some ⟨legendreRegularFamily.degree, []⟩ :=
+    res.target.curve = res.source.curve ∧ res.certifiedWord = some ⟨legendreRegularFamily.degree, []⟩ :=
   transport_stationary legendreRegularFamily ⟨1 / 4, 2⟩
     ((legendreRegularFamily_region _).mpr ⟨by decide +kernel, by decide +kernel⟩)
 
 /-- Even-degree (`2g + 2 = 4`) `gaussManinTransportTheorem` certifies exact fibre and period banks. -/
 example :
     let res := gaussManinTransportTheorem evenDegFourFamily (.nil ⟨1 / 2, 0⟩ rfl)
-    res.targetCurve = res.sourceCurve ∧ res.certifiedWord = some ⟨evenDegFourFamily.degree, []⟩ ∧
-      res.sourceCurve.val.polynomial = atInner ⟨1 / 2, 0⟩ evenDegFourBivariate :=
+    res.target.curve = res.source.curve ∧ res.certifiedWord = some ⟨evenDegFourFamily.degree, []⟩ ∧
+      res.source.curve.val.polynomial = atInner ⟨1 / 2, 0⟩ evenDegFourBivariate :=
   let res := gaussManinTransportTheorem evenDegFourFamily (.nil ⟨1 / 2, 0⟩ rfl)
   ⟨(transport_stationary evenDegFourFamily ⟨1 / 2, 0⟩ rfl).1,
     (transport_stationary evenDegFourFamily ⟨1 / 2, 0⟩ rfl).2,
-    res.sourceCurve.property⟩
+    res.source.curve.property⟩
 
 /-- Non-trivial arbitrary-genus (`g = 2`, 5-strand & 6-strand) braid-word symplectic transport and inverse. -/
 example (cycle left right : FirstHomology 2) :

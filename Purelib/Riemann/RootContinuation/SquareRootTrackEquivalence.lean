@@ -4,9 +4,7 @@ import Purelib.Polynomial.Power.Gaussian.Squarefree
 import Purelib.Data.Gaussian.Norm.Basic
 public import Purelib.Data.Gaussian.Norm.Separation
 public import Purelib.Data.Gaussian.Norm.SquareResidual
-import Purelib.Polynomial.Clearance.Box.Region.Basic
 import Purelib.Riemann.RootContinuation.CertifiedSquareRoot
-import Purelib.Riemann.RootContinuation.CoherentRoot
 import Purelib.Riemann.RootContinuation.SquareRootDegree
 import Purelib.Riemann.RootContinuation.SquareRootReconditioning
 import Purelib.Approximation.Gaussian.Equivalence
@@ -14,12 +12,9 @@ import Purelib.Approximation.Gaussian.Equivalence.Sampling
 import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent.Apart
 import Purelib.Approximation.Gaussian.Sequence.Name.Equivalence
-import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
-import Purelib.Data.Rat.Bounds.AccuracyRadius
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Compatibility
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
@@ -32,19 +27,15 @@ import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius.Box
 import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.RootContinuation.SquareRootContinuation
 import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.RootIsolation.Newton.Search.Extraction
-import Purelib.RootIsolation.State.Raw
 import Purelib.RootIsolation.State.WindingOne.Basic
-import Purelib.RootIsolation.State.WindingOne.Count
 import Purelib.RootIsolation.Track.Basic
+public import Purelib.RootIsolation.Track.Comparison
 
 import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticAxisElimination
 import Purelib.RootIsolation.SquareRoot.Clearance.QuadraticLineClearance
 public import Purelib.Riemann.RootContinuation.RobustSquareRootPreparation
 public import Purelib.Riemann.RootContinuation.UniformSquareRootPreparation
-import Purelib.RootIsolation.Refinement.Basic
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Polynomial.Winding.Box.Basic
 import Purelib.Approximation.Gaussian.Sequence.Name
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Approximation.Gaussian.Sequence
@@ -53,7 +44,6 @@ import Purelib.RootIsolation.Newton.Restart.Separated.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Approximation.Gaussian.Name.Sampling
-import Purelib.RootIsolation.FTA.Squarefree.Input
 import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.RootIsolation.Owner.Local.Track
 public import Purelib.RootIsolation.SquareRoot.Owner.Transport
@@ -62,7 +52,6 @@ import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 import Purelib.Tactic.Ring
 import Purelib.Data.Nat.Order
-import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 
@@ -85,6 +74,7 @@ variable {mode : Purelib.Polynomial.Geometry.ClearPath.ClearSegment.Mode}
 
 namespace Purelib.Riemann.RootContinuation.SquareRootTrackEquivalence
 
+open Purelib.RootIsolation.Track
 open Purelib.Data.Rat.Fraction.Order
 
 open Purelib.Data
@@ -124,27 +114,12 @@ with explicit axis elimination. -/
     (refines : inner.box.Refines outer.box) :
     WindingOneState
       (SquareRootReconditioning.rootPolynomial parameter)
-      outer.box := by
-  let input := SquareRootReconditioning.isolationInput
-    parameterNonzero
-  let raw : State.Raw.RawWindingState
-      (SquareRootReconditioning.rootPolynomial parameter)
       outer.box :=
-    { box := inner.box
-      refinesAmbient := refines
-      proper := inner.proper
-      clearance := inner.clearance
-      rawWinding_ne := by
-        intro zero
-        have fourZero : (4 : Int) = 0 := by
-          rw [← inner.rawWindingFour]
-          exact zero
-        exact (by decide : (4 : Int) ≠ 0) fourZero }
-  exact (Newton.Search.Extraction.extract input.degreeAtLeastTwo
-    input.squarefree
+  State.WindingOne.supportedInside
+    (SquareRootReconditioning.isolationInput parameterNonzero)
     (QuadraticAxisElimination.quadraticAxisElimination parameter)
-    raw (epsilon := (1 : Coordinate)) (by decide)
-    (QuadraticLineClearance.Owner.quadraticAxisClearances parameter)).state
+    (QuadraticLineClearance.Owner.quadraticAxisClearances parameter)
+    outer inner refines
 
 open Purelib.Geometry.Rational in
 open Purelib.Riemann.RootContinuation in
@@ -162,113 +137,12 @@ public theorem supportedInside_refines_inner {parameter : Gaussian}
       innerAmbient)
     (refines : inner.box.Refines outer.box) :
     (supportedInside parameterNonzero outer inner refines).box.Refines
-      inner.box := by
-  change (Newton.Search.Extraction.extract _ _ _ _ (epsilon := (1 : Coordinate))
-    (by decide)
-    (QuadraticLineClearance.Owner.quadraticAxisClearances parameter)).state.box.Refines inner.box
-  exact StrictInterior.refines
-    (Newton.Search.Extraction.extract _ _ _ _ (epsilon := (1 : Coordinate))
-      (by decide)
-      (QuadraticLineClearance.Owner.quadraticAxisClearances parameter)).strict
-
-open Purelib.Data.Rat in
-open Purelib.Geometry.Rational in
-open Purelib.Polynomial.Dense.Gaussian in
-open Purelib.Riemann.RootContinuation in
-/-- Every positive-index track state lies strictly inside the original initial box.
-
-A positive index is a successor. The first retained refinement is strict,
-and the later original state refines that same first state. -/
-public theorem state_strict_initial_of_pos
-    {polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial}
-    {ambient : Box} (track : WindingOneTrack polynomial ambient)
-    {index : Nat} (positive : 0 < index) :
-    (CoherentRoot.state track index).box.StrictInterior
-      track.initial.box := by
-  cases index with
-  | zero => exact (Nat.not_lt_zero _ positive).elim
-  | succ index =>
-      have firstStrict :
-          (CoherentRoot.state track 1).box.StrictInterior
-            track.initial.box := by
-        change
-          (track.refine track.initial
-            (Bounds.AccuracyRadius.accuracyRadius
-              (CoherentRoot.stepTarget track 0))
-            (Bounds.AccuracyRadius.accuracyRadius_pos
-              (CoherentRoot.stepTarget_positive track 0))).box.StrictInterior
-            track.initial.box
-        exact track.strict _ _ _
-      exact (StrictInterior.of_refines firstStrict)
-        (CoherentRoot.state_refines_of_le track
-          (Nat.succ_le_succ (Nat.zero_le index)))
-
-open Purelib.Geometry.Rational in
-open Purelib.Polynomial.Clearance.Box in
-open Purelib.Riemann.RootContinuation in
-open Purelib.RootIsolation in
-/-- Tracks with strictly nested initial boxes cannot have separated later states of the same nonzero quadratic.
-
-The outer index is positive. Separated supported winding-one states would force winding at least two inside the original
-winding-one box. -/
-public theorem states_not_separated_of_initial_strict
-    {parameter : Gaussian} (parameterNonzero : parameter ≠ 0)
-    {outerAmbient innerAmbient : Box}
-    (outer : WindingOneTrack
-      (SquareRootReconditioning.rootPolynomial parameter)
-      outerAmbient)
-    (inner : WindingOneTrack
-      (SquareRootReconditioning.rootPolynomial parameter)
-      innerAmbient)
-    (innerStrict : inner.initial.box.StrictInterior outer.initial.box)
-    {outerIndex : Nat} (outerIndexPositive : 0 < outerIndex)
-    (innerIndex : Nat) :
-    ¬(CoherentRoot.state outer outerIndex).box.Separated
-      (CoherentRoot.state inner innerIndex).box := by
-  intro separated
-  let polynomial :=
-    SquareRootReconditioning.rootPolynomial parameter
-  let input := SquareRootReconditioning.isolationInput
-    parameterNonzero
-  let outerState := CoherentRoot.state outer outerIndex
-  let innerState := CoherentRoot.state inner innerIndex
-  have outerStrict : outerState.box.StrictInterior outer.initial.box :=
-    state_strict_initial_of_pos outer outerIndexPositive
-  have innerRefinesInitial : innerState.box.Refines inner.initial.box :=
-    CoherentRoot.state_refines_of_le inner (Nat.zero_le innerIndex)
-  have innerStrictOuter : innerState.box.StrictInterior outer.initial.box :=
-    (StrictInterior.of_refines innerStrict) innerRefinesInitial
-  let outerSupported := supportedInside parameterNonzero outer.initial
-    outerState (StrictInterior.refines outerStrict)
-  let innerSupported := supportedInside parameterNonzero outer.initial
-    innerState (StrictInterior.refines innerStrictOuter)
-  have outerSupportedRefines : outerSupported.box.Refines outerState.box :=
-    supportedInside_refines_inner parameterNonzero outer.initial outerState
-      (StrictInterior.refines outerStrict)
-  have innerSupportedRefines : innerSupported.box.Refines innerState.box :=
-    supportedInside_refines_inner parameterNonzero outer.initial innerState
-      (StrictInterior.refines innerStrictOuter)
-  have supportedSeparated : outerSupported.box.Separated innerSupported.box :=
-    separated.of_refines outerSupportedRefines innerSupportedRefines
-  have outerSupportedStrict :
-      outerSupported.box.StrictInterior outer.initial.box :=
-    (StrictInterior.of_refines outerStrict) outerSupportedRefines
-  have innerSupportedStrict :
-      innerSupported.box.StrictInterior outer.initial.box :=
-    (StrictInterior.of_refines innerStrictOuter) innerSupportedRefines
-  let region : Region.ClearRegion polynomial outer.initial.box :=
-    { box := outer.initial.box
-      refinesAmbient := Box.refines_refl _
-      proper := outer.initial.proper
-      clearance := outer.initial.clearance }
-  have atLeastEight := State.WindingOne.Count.region_rawWinding_ge_eight_of_separated
-    input.degreeAtLeastTwo input.squarefree input.elimination region
-      outerSupported innerSupported outerSupportedStrict innerSupportedStrict
-        supportedSeparated
-  have exactlyFour := outer.initial.rawWindingFour
-  dsimp only [region] at atLeastEight
-  rw [exactlyFour] at atLeastEight
-  omega
+      inner.box :=
+  State.WindingOne.supportedInside_refines_inner
+    (SquareRootReconditioning.isolationInput parameterNonzero)
+    (QuadraticAxisElimination.quadraticAxisElimination parameter)
+    (QuadraticLineClearance.Owner.quadraticAxisClearances parameter)
+    outer inner refines
 
 open Purelib.Approximation.Gaussian in
 open Purelib.Approximation.Rational in
@@ -276,6 +150,7 @@ open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
 open Purelib.Geometry.Rational in
 open Purelib.Riemann.RootContinuation in
+open Purelib.RootIsolation in
 /-- Compare the original tailed root approximations when their initial boxes are strictly nested.
 
 Both requested starting indices are respected. Later boxes overlap, and their retained quarter-target diagonal bounds
@@ -292,172 +167,12 @@ give the exact requested sample-distance estimate. -/
     (innerStrict : inner.initial.box.StrictInterior outer.initial.box) :
     Equivalence.Equivalent
       (CertifiedSquareRoot.approximation outer)
-      (CertifiedSquareRoot.approximation inner) where
-  compare := by
-    intro outerStart innerStart target targetPositive
-    let smallTarget := target / 4
-    have smallPositive : 0 < smallTarget :=
-      Fraction.Order.Field.div_pos_direct targetPositive (by decide)
-    let outerApprox := CertifiedSquareRoot.approximation outer
-    let innerApprox := CertifiedSquareRoot.approximation inner
-    let outerIndex := outerApprox.refineIndex (max outerStart 1)
-      smallTarget smallPositive
-    let innerIndex := innerApprox.refineIndex innerStart
-      smallTarget smallPositive
-    have close {outerLater innerLater : Nat} (outerOrder : outerIndex ≤ outerLater)
-        (innerOrder : innerIndex ≤ innerLater) :
-        Norm.Basic.normSq (outerApprox.sample outerLater - innerApprox.sample innerLater) < target := by
-      let outerRawIndex := max
-        (CertifiedSquareRoot.baseIndex outer) outerLater
-      let innerRawIndex := max
-        (CertifiedSquareRoot.baseIndex inner) innerLater
-      have outerIndexPositive : 0 < outerRawIndex := by
-        have oneLeOuterIndex : 1 ≤ outerIndex :=
-          (show 1 ≤ max outerStart 1 from by
-            rewrite [Nat.Order.max_eq_natMax]
-            exact Nat.Order.le_max_right outerStart 1).trans
-            (outerApprox.refineIndex_ge (max outerStart 1)
-              smallTarget smallPositive)
-        have oneLeLater : 1 ≤ outerLater := oneLeOuterIndex.trans outerOrder
-        exact oneLeLater.trans (by
-          dsimp only [outerRawIndex]
-          rewrite [Nat.Order.max_eq_natMax]
-          exact Nat.Order.le_max_right _ _)
-      have notSeparated := states_not_separated_of_initial_strict
-        parameterNonzero outer inner innerStrict outerIndexPositive
-          innerRawIndex
-      let overlap := Box.overlapPoint
-        (CoherentRoot.state outer outerRawIndex).box
-        (CoherentRoot.state inner innerRawIndex).box
-      have overlapInside :=
-        Box.contains_overlapPoint_of_not_separated notSeparated
-      have outerDistance :
-          normSq
-            ((CoherentRoot.state outer outerRawIndex).box.anchor -
-              overlap) ≤
-            (CoherentRoot.state outer
-              outerRawIndex).box.diagonalSq :=
-        by
-          rw [← Norm.Basic.normSq_eq_canonical]
-          exact (CoherentRoot.state outer
-          outerRawIndex).box.normSq_sub_le_diagonalSq
-            (CoherentRoot.state outer
-              outerRawIndex).box.contains_anchor overlapInside.1
-      have innerDistance :
-          normSq
-            (overlap -
-              (CoherentRoot.state inner
-                innerRawIndex).box.anchor) ≤
-            (CoherentRoot.state inner
-              innerRawIndex).box.diagonalSq :=
-        by
-          rw [← Norm.Basic.normSq_eq_canonical]
-          exact (CoherentRoot.state inner
-          innerRawIndex).box.normSq_sub_le_diagonalSq overlapInside.2
-            (CoherentRoot.state inner
-              innerRawIndex).box.contains_anchor
-      have outerRawOrder :
-          max (CertifiedSquareRoot.baseIndex outer) outerIndex ≤
-            outerRawIndex := by
-        dsimp only [outerRawIndex]
-        rewrite [Nat.Order.max_eq_natMax,
-          Nat.Order.max_eq_natMax]
-        exact Nat.Order.max_le_max (Nat.le_refl _) outerOrder
-      have innerRawOrder :
-          max (CertifiedSquareRoot.baseIndex inner) innerIndex ≤
-            innerRawIndex := by
-        dsimp only [innerRawIndex]
-        rewrite [Nat.Order.max_eq_natMax,
-          Nat.Order.max_eq_natMax]
-        exact Nat.Order.max_le_max (Nat.le_refl _) innerOrder
-      have outerDiagonalSmall :
-          (CoherentRoot.state outer
-            outerRawIndex).box.diagonalSq < smallTarget := by
-        calc
-          (CoherentRoot.state outer
-              outerRawIndex).box.diagonalSq ≤
-              quarterRadius
-                (CoherentRoot.scale outer) outerRawIndex :=
-            CoherentRoot.state_diagonal_le outer outerRawIndex
-          _ ≤ quarterRadius
-                (CoherentRoot.scale outer)
-                (max (CertifiedSquareRoot.baseIndex outer)
-                  outerIndex) :=
-            quarterRadius_antitone
-              (CoherentRoot.scale_positive outer).le
-              outerRawOrder
-          _ < smallTarget := by
-            exact outerApprox.refineIndex_accurate
-              (max outerStart 1) smallTarget smallPositive
-      have innerDiagonalSmall :
-          (CoherentRoot.state inner
-            innerRawIndex).box.diagonalSq < smallTarget := by
-        calc
-          (CoherentRoot.state inner
-              innerRawIndex).box.diagonalSq ≤
-              quarterRadius
-                (CoherentRoot.scale inner) innerRawIndex :=
-            CoherentRoot.state_diagonal_le inner innerRawIndex
-          _ ≤ quarterRadius
-                (CoherentRoot.scale inner)
-                (max (CertifiedSquareRoot.baseIndex inner)
-                  innerIndex) :=
-            quarterRadius_antitone
-              (CoherentRoot.scale_positive inner).le
-              innerRawOrder
-          _ < smallTarget := by
-            exact innerApprox.refineIndex_accurate innerStart smallTarget
-              smallPositive
-      have outerSample : outerApprox.sample outerLater =
-          (CoherentRoot.state outer outerRawIndex).box.anchor :=
-        CertifiedSquareRoot.approximation_sample outer outerLater
-      have innerSample : innerApprox.sample innerLater =
-          (CoherentRoot.state inner innerRawIndex).box.anchor :=
-        CertifiedSquareRoot.approximation_sample inner innerLater
-      have anchorDifference := congrArg₂ (fun left right : Gaussian => left - right) outerSample innerSample
-      have samples := (congrArg Norm.Basic.normSq anchorDifference).trans (Norm.Basic.normSq_eq_canonical _)
-      refine samples.trans_lt ?_
-      calc
-        normSq
-            ((CoherentRoot.state outer
-                outerRawIndex).box.anchor -
-              (CoherentRoot.state inner
-                innerRawIndex).box.anchor) ≤
-            2 * (normSq
-                ((CoherentRoot.state outer
-                  outerRawIndex).box.anchor - overlap) +
-              normSq (overlap -
-                (CoherentRoot.state inner
-                  innerRawIndex).box.anchor)) :=
-          by
-            have scalar := Norm.Bounds.normSq_sub_le_via
-              (CoherentRoot.state outer outerRawIndex).box.anchor overlap
-              (CoherentRoot.state inner innerRawIndex).box.anchor
-            simpa only [Norm.Basic.normSq_eq_canonical] using scalar
-        _ ≤ 2 *
-            ((CoherentRoot.state outer
-                outerRawIndex).box.diagonalSq +
-              (CoherentRoot.state inner
-                innerRawIndex).box.diagonalSq) :=
-          Arithmetic.mul_le_mul_of_nonneg_left_direct
-            (add_le_add outerDistance innerDistance) (by decide)
-        _ < 2 * (smallTarget + smallTarget) :=
-          Arithmetic.mul_lt_mul_of_pos_left_direct
-            (by decide)
-            (Arithmetic.add_lt_add_direct
-              outerDiagonalSmall innerDiagonalSmall)
-        _ = target := Fraction.Compatibility.two_quarter_sums target
-    exact
-      { leftIndex := outerIndex
-        rightIndex := innerIndex
-        left_ge := (show outerStart ≤ max outerStart 1 from by
-          rewrite [Nat.Order.max_eq_natMax]
-          exact Nat.Order.le_max_left outerStart 1).trans
-          (outerApprox.refineIndex_ge (max outerStart 1)
-            smallTarget smallPositive)
-        right_ge := innerApprox.refineIndex_ge innerStart
-          smallTarget smallPositive
-        close := close }
+      (CertifiedSquareRoot.approximation inner) :=
+  Comparison.approximationEquivalent_of_initial_strict
+    (SquareRootReconditioning.isolationInput parameterNonzero)
+    (RootIsolation.SquareRoot.Clearance.QuadraticAxisElimination.quadraticAxisElimination parameter)
+    (RootIsolation.SquareRoot.Clearance.QuadraticLineClearance.Owner.quadraticAxisClearances parameter)
+    outer inner innerStrict (CertifiedSquareRoot.baseIndex outer) (CertifiedSquareRoot.baseIndex inner)
 
 section
 open Purelib.Approximation.Gaussian
@@ -1076,7 +791,7 @@ and the restarted track retains the same refinement operation and certificates. 
         (CoherentRoot.state owner.track
           (SquareRootContinuationChain.Owner.preparationIndex
             owner target positive)).box.StrictInterior owner.track.initial.box
-      exact state_strict_initial_of_pos owner.track
+      exact Comparison.state_strict_initial_of_pos owner.track
         (SquareRootContinuationChain.Owner.preparationIndex_positive
           owner target positive))
 
@@ -1351,6 +1066,20 @@ end
 
 section
 open Purelib.Riemann.Topology
+set_option genInjectivity false in
+/-- Displacement bounds supporting continuation of one source owner through its fresh and bridge-tail clearances. -/
+public structure ContinuationCongruenceSide {source : Gaussian}
+    (sourceNonzero : source ≠ 0)
+    (owner : SquareRootContinuationChain.Owner source)
+    (target : Gaussian) : Prop where
+  /-- The exact source-to-target displacement is below the original owner's clearance. -/
+  small : normSq (source - target) < owner.track.initial.clearance.bound
+  /-- The displacement is below the owner's assigned fresh clearance. -/
+  fresh : normSq (source - target) < freshSourceClearance sourceNonzero owner
+  /-- The displacement is below the owner's exact common-tail clearance. -/
+  bridge : normSq (source - target) < bridgeTailClearance sourceNonzero owner
+
+set_option genInjectivity false in
 /-- Seven exact displacement bounds supporting continuation of two equivalent source owners.
 
 The original, fresh and bridge clearances remain separate for both inputs; a final bound concerns the first fresh
@@ -1359,23 +1088,58 @@ public structure ContinuationCongruenceSmall {source : Gaussian}
     (sourceNonzero : source ≠ 0)
     (first second : SquareRootContinuationChain.Owner source)
     (target : Gaussian) : Prop where
-  /-- The exact source-to-target displacement is below the first original owner's clearance. -/ firstSmall : normSq
-    (source - target) < first.track.initial.clearance.bound
-  /-- The exact source-to-target displacement is below the second original owner's clearance. -/ secondSmall : normSq
-    (source - target) < second.track.initial.clearance.bound
-  /-- The displacement is below the first owner's assigned fresh clearance. -/ firstFresh : normSq (source - target) <
-    freshSourceClearance sourceNonzero first
-  /-- The displacement is below the second owner's assigned fresh clearance. -/ secondFresh : normSq (source - target) <
-    freshSourceClearance sourceNonzero second
-  /-- The displacement is below the first owner's exact common-tail clearance. -/ firstBridge : normSq (source - target)
-    <
-    bridgeTailClearance sourceNonzero first
-  /-- The displacement is below the second owner's exact common-tail clearance. -/ secondBridge : normSq (source -
-    target) <
-    bridgeTailClearance sourceNonzero second
-  /-- The displacement is below the clearance of the first fresh owner's retained one-step refinement. -/ freshCommon :
-    normSq (source - target) <
-    freshCommonClearance sourceNonzero first
+  /-- The displacement bounds for the first original source owner. -/
+  firstSide : ContinuationCongruenceSide sourceNonzero first target
+  /-- The displacement bounds for the second original source owner. -/
+  secondSide : ContinuationCongruenceSide sourceNonzero second target
+  /-- The displacement is below the clearance of the first fresh owner's retained one-step refinement. -/
+  freshCommon : normSq (source - target) < freshCommonClearance sourceNonzero first
+
+namespace ContinuationCongruenceSmall
+
+/-- The exact source-to-target displacement is below the first original owner's clearance. -/
+public theorem firstSmall {source : Gaussian} {sourceNonzero : source ≠ 0}
+    {first second : SquareRootContinuationChain.Owner source} {target : Gaussian}
+    (small : ContinuationCongruenceSmall sourceNonzero first second target) :
+    normSq (source - target) < first.track.initial.clearance.bound :=
+  small.firstSide.small
+
+/-- The exact source-to-target displacement is below the second original owner's clearance. -/
+public theorem secondSmall {source : Gaussian} {sourceNonzero : source ≠ 0}
+    {first second : SquareRootContinuationChain.Owner source} {target : Gaussian}
+    (small : ContinuationCongruenceSmall sourceNonzero first second target) :
+    normSq (source - target) < second.track.initial.clearance.bound :=
+  small.secondSide.small
+
+/-- The displacement is below the first owner's assigned fresh clearance. -/
+public theorem firstFresh {source : Gaussian} {sourceNonzero : source ≠ 0}
+    {first second : SquareRootContinuationChain.Owner source} {target : Gaussian}
+    (small : ContinuationCongruenceSmall sourceNonzero first second target) :
+    normSq (source - target) < freshSourceClearance sourceNonzero first :=
+  small.firstSide.fresh
+
+/-- The displacement is below the second owner's assigned fresh clearance. -/
+public theorem secondFresh {source : Gaussian} {sourceNonzero : source ≠ 0}
+    {first second : SquareRootContinuationChain.Owner source} {target : Gaussian}
+    (small : ContinuationCongruenceSmall sourceNonzero first second target) :
+    normSq (source - target) < freshSourceClearance sourceNonzero second :=
+  small.secondSide.fresh
+
+/-- The displacement is below the first owner's exact common-tail clearance. -/
+public theorem firstBridge {source : Gaussian} {sourceNonzero : source ≠ 0}
+    {first second : SquareRootContinuationChain.Owner source} {target : Gaussian}
+    (small : ContinuationCongruenceSmall sourceNonzero first second target) :
+    normSq (source - target) < bridgeTailClearance sourceNonzero first :=
+  small.firstSide.bridge
+
+/-- The displacement is below the second owner's exact common-tail clearance. -/
+public theorem secondBridge {source : Gaussian} {sourceNonzero : source ≠ 0}
+    {first second : SquareRootContinuationChain.Owner source} {target : Gaussian}
+    (small : ContinuationCongruenceSmall sourceNonzero first second target) :
+    normSq (source - target) < bridgeTailClearance sourceNonzero second :=
+  small.secondSide.bridge
+
+end ContinuationCongruenceSmall
 
 /-- Decide all seven retained rational displacement-to-clearance comparisons.
 
@@ -1401,12 +1165,8 @@ public instance continuationCongruenceSmallDecidable {source : Gaussian}
             · by_cases freshCommon : normSq (source - target) <
                   freshCommonClearance sourceNonzero first
               · exact isTrue
-                  { firstSmall := firstSmall
-                    secondSmall := secondSmall
-                    firstFresh := firstFresh
-                    secondFresh := secondFresh
-                    firstBridge := firstBridge
-                    secondBridge := secondBridge
+                  { firstSide := { small := firstSmall, fresh := firstFresh, bridge := firstBridge }
+                    secondSide := { small := secondSmall, fresh := secondFresh, bridge := secondBridge }
                     freshCommon := freshCommon }
               · exact isFalse (fun small => freshCommon small.freshCommon)
             · exact isFalse (fun small => secondBridge small.secondBridge)
@@ -1515,7 +1275,7 @@ owners, and all three clearance bounds pay the common-target continuation. -/
       first.track.initial.box := by
     change (CoherentRoot.state first.track 1).box.StrictInterior
       first.track.initial.box
-    exact state_strict_initial_of_pos first.track (by decide)
+    exact Comparison.state_strict_initial_of_pos first.track (by decide)
   have commonStrictSecond : (first.refineAt 1).track.initial.box.StrictInterior
       second.track.initial.box := by
     rw [← equal]

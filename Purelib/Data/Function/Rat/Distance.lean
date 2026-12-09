@@ -1,12 +1,10 @@
 module
 public import Purelib.Geometry.Projective.Line.Basic
 
-public import Purelib.CCL.Measure.Basic
 public import Purelib.Data.Rat.Distance.Basic
 import Purelib.Data.Rat.Fraction.Field
 
 open Purelib.Data.Rat
-open Purelib.CCL.Measure (Coordinate)
 
 section
 @[expose] public section
@@ -28,8 +26,8 @@ namespace Purelib.Data.Function.Rat
 Magnitude is measured by rational separation from zero. The displayed exponent
 includes zero, for which the resulting value is one. -/
 def poweredProbe
-    (probe : Geometry.Projective.Line.GaussianLine → Coordinate) (exponent : Nat) :
-    Geometry.Projective.Line.GaussianLine → Coordinate :=
+    (probe : Geometry.Projective.Line.GaussianLine → Fraction.Rational) (exponent : Nat) :
+    Geometry.Projective.Line.GaussianLine → Fraction.Rational :=
   fun point =>
     Distance.rationalSeparation (probe point) 0 ^ exponent
 
@@ -46,8 +44,8 @@ namespace Purelib.Data.Function.Rat
 
 The input domain is arbitrary. The center and exponent are supplied explicitly, and each value is computed from its
 rational separation from that center. -/
-def poweredDeviationProbe (probe : Proj → Coordinate) (center : Coordinate)
-    (exponent : Nat) : Proj → Coordinate :=
+def poweredDeviationProbe (probe : Proj → Fraction.Rational) (center : Fraction.Rational)
+    (exponent : Nat) : Proj → Fraction.Rational :=
   fun point =>
     Distance.rationalSeparation (probe point) center ^ exponent
 namespace PrefixFamilyProcess

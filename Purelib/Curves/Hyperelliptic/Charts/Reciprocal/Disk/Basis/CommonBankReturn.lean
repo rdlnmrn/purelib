@@ -30,7 +30,7 @@ import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Readings.PreparedObservationCoercivity
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentReturn
-public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentConnection
+public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonParentFirstValues
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Disk.Basis.CommonClosingJoins
 import Mathlib.Algebra.Group.Defs
 import Mathlib.Algebra.Ring.Defs
@@ -121,7 +121,6 @@ variable {stage energyFloor radialDepth : Nat} {coefficients :
   LinearAlgebra.Gaussian.Energy.GaussianVector genus}
 
 open Purelib.Integration.Path.HomogeneousTraceConnection (HomogeneousTrace)
-open Purelib.Integration.Path.Homogeneous.FamilyConnection (BasisTraceFamily)
 open Purelib.Data.Rat.Fraction.Compatibility
 
 namespace Samples

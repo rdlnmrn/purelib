@@ -9,7 +9,7 @@ import Purelib.Geometry.Projective.Rational.Equivalence
 
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
-public import Mathlib.Order.Basic
+import Mathlib.Order.Basic
 import Mathlib.Data.Nat.Basic
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega

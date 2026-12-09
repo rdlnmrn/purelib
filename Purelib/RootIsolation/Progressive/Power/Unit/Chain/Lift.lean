@@ -1,4 +1,6 @@
 module
+
+import Purelib.Polynomial.Dense.Gaussian.Constants
 import Purelib.Data.Int.Arithmetic
 
 import Purelib.Data.Gaussian.Basic
@@ -46,6 +48,7 @@ import Purelib.RootIsolation.Progressive.Chamber.Frame
 import Purelib.RootIsolation.Progressive.Chamber.Path.Basic
 
 open Purelib.Polynomial.Dense.Gaussian.Power
+open Purelib.Polynomial.Dense.Gaussian.Constants (gaussianConstant)
 
 open Purelib.Polynomial.Dense.Gaussian.Monomial
 
@@ -320,6 +323,50 @@ theorem liftHomotopy
       have first := Lift.Formulas.unitMoveLiftHomotopy source.unit middle.unit degree
         degreeAtLeastTwo small index
       have tail := UnitChain.liftHomotopy remaining nextIndex
+      have liftEndpoint := Move.Path.unitMoveLift_terminal_eq_finalOwnerAnchor source.unit
+        middle.unit degree degreeAtLeastTwo small index
+      have liftEndpoint' : Polygon.Chain.terminal
+          (Lift.Vertices.unitMoveLiftBase source.unit middle.unit degree degreeAtLeastTwo index)
+          (Lift.Vertices.unitMoveLiftVertices source.unit middle.unit degree degreeAtLeastTwo
+            small index) =
+          middle.ownerAnchor degree degreeAtLeastTwo nextIndex := by
+        simpa only [-eq_self, -iff_self, Basic.UnitVertex.ownerAnchor,
+          Basic.UnitVertex.frame, move, nextIndex]
+          using liftEndpoint
+      rw [← liftEndpoint'] at tail
+      have combined := first.append tail
+      simpa only [-eq_self, -iff_self, liftVertices,
+        liftParameterVertices,
+        Basic.UnitVertex.ownerAnchor,
+        Basic.UnitVertex.frame, Lift.Vertices.unitMoveLiftBase,
+          move, nextIndex] using combined
+
+/-- A common nonzero factor preserves the synchronized comparison on the original complete lift word.
+
+Structural recursion retains every genuine edge and both stationary
+connector occurrences of each original move. The same retained target
+anchor sews each head to its original remaining chain.
+-/
+theorem liftHomotopy_mul
+    {degree : Data.Nat.Positive.RootDegree} {degreeAtLeastTwo : 2 ≤ degree.value} :
+    ∀ {start finish : Basic.UnitVertex}
+      (chain : UnitChain degree degreeAtLeastTwo start finish)
+      (index : (start.frame degree degreeAtLeastTwo).Index)
+      (factor : Basic.Canonical) (_nonzero : factor ≠ 0),
+      Winding.Polygon.Comparison.ChainHomotopyFormula
+        (gaussianConstant factor * Coordinate.coordinatePositivePower (degree.value - 1))
+        (gaussianConstant factor * Coordinate.coordinatePolynomial)
+        (start.ownerAnchor degree degreeAtLeastTwo index)
+        (chain.liftVertices index) start.value chain.liftParameterVertices
+  | _, _, .nil vertex, index, _, _ => .nil (vertex.ownerAnchor degree
+      degreeAtLeastTwo index) vertex.value
+  | source, finish, .cons (middle := middle) small remaining, index, factor, nonzero => by
+      let move := Move.Path.unitSmallMovePath source.unit middle.unit degree
+        degreeAtLeastTwo small
+      let nextIndex := move.finalIndex index
+      have first := Lift.Formulas.unitMoveLiftHomotopy_mul source.unit middle.unit degree
+        degreeAtLeastTwo small index factor nonzero
+      have tail := UnitChain.liftHomotopy_mul remaining nextIndex factor nonzero
       have liftEndpoint := Move.Path.unitMoveLift_terminal_eq_finalOwnerAnchor source.unit
         middle.unit degree degreeAtLeastTwo small index
       have liftEndpoint' : Polygon.Chain.terminal

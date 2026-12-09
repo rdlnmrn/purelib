@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Polynomial.Dense.Rational.Denominator
-public import Purelib.Data.Rat.Fraction.Cast
+import Purelib.Data.Rat.Fraction.Cast
 public import Purelib.Data.Rat.Sign.Basic
 import Purelib.Algebra.Ring.IntCast
 import Purelib.Algebra.NatCast

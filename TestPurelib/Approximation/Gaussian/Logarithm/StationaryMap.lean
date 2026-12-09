@@ -135,7 +135,7 @@ private theorem originalProgram_eq : originalProgram = (Cell.primitive cell).pro
   rfl
 
 /-- The two retained branch parameters coincide. -/
-private theorem same_time : source.1 = target.1 := by
+private theorem same_time : source.time = target.time := by
   change (1 : Rational) = 1
   rfl
 
@@ -148,7 +148,7 @@ theorem original_payment : originalProgram.AdmitsZero := by
 theorem original_word_payment :
     (Cell.Oriented.primitive ((Word.Oriented.forward word).step ⟨0, by decide⟩)).program.AdmitsZero := by
   apply (Word.Oriented.forward word).step_admitsZero
-  change source.1 = target.1
+  change source.time = target.time
   exact same_time
 
 /-- The supplied original output and geometric observation compare to coherent zero. -/
@@ -199,17 +199,17 @@ theorem signed_orientations : signedWord.orientations = [false, true, false] := 
 /-- A forward, backward, forward word retains coincident physical parameters at each position. -/
 private theorem three_stationary {c : RationalCurve} {d : Differential c}
     {first last : BranchAt c} (forward : Cell.Oriented d first last)
-    (backward : Cell.Oriented d last first) (included : c.point last.1 ≠ 0)
-    (same : first.1 = last.1) (index : Fin 3) :
+    (backward : Cell.Oriented d last first) (included : c.point last.time ≠ 0)
+    (same : first.time = last.time) (index : Fin 3) :
     let path : Word.Oriented d first [last, first, last] :=
       .cons forward (.cons backward (.cons forward (.nil last included)))
-    (path.sourceIndex index).1 = (path.targetIndex index).1 := by
+    (path.sourceIndex index).time = (path.targetIndex index).time := by
   refine Fin.cases same (fun next => Fin.cases same.symm
     (fun last => Fin.cases same (fun impossible => Fin.elim0 impossible) last) next) index
 
 /-- Every actual occurrence has the same physical endpoint parameter. -/
 private theorem signed_stationary (index : Fin 3) :
-    (signedWord.sourceIndex index).1 = (signedWord.targetIndex index).1 :=
+    (signedWord.sourceIndex index).time = (signedWord.targetIndex index).time :=
   three_stationary (Cell.Oriented.forward cell) (Cell.Oriented.backward cell reversed) nonzero same_time index
 
 /-- The completed original integral keeps its ordered outputs. -/

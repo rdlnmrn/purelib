@@ -1,8 +1,10 @@
 module
 
+import Purelib.Curves.Legendre.PicardFuchs.Clearance.Path
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Parameter.Shifted
 public import Purelib.Curves.Legendre.Paths.Frame.Clearance
 import Purelib.Curves.Legendre.PicardFuchs.Clearance.Increment
+public import Purelib.Curves.Legendre.Paths.Frame
 
 /-! # One regular shifted-parameter allocation for the retained covered family
 

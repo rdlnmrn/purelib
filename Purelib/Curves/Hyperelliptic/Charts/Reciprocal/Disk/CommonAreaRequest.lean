@@ -129,45 +129,174 @@ private theorem regularMaximum_bounds {allowance : Normalization.InverseRootPoly
           (Basic.le_max_right ..)⟩
 
 set_option genInjectivity false in
+/-- Cached regular and source scales, density, stage and geometric error for `AreaRequest`. -/
+structure AreaRequestData where
+  /-- The maximum regular scale of the original ribbon plans. -/
+  regularScale : Normalization.InverseRootPolynomial.Coordinate
+  /-- The maximum slope of the two original source models. -/
+  sourceSlope : Normalization.InverseRootPolynomial.Coordinate
+  /-- The cached common increment-density allowance. -/
+  density : Normalization.InverseRootPolynomial.Coordinate
+  /-- The cached count-weighted scale of the original whole-parent area bound. -/
+  scale : Normalization.InverseRootPolynomial.Coordinate
+  /-- The computed model stage paying the original area target. -/
+  index : Nat
+  /-- The cached geometric area allowance at the retained stage. -/
+  error : Normalization.InverseRootPolynomial.Coordinate
+
+set_option genInjectivity false in
+/-- Count, regular-scale, source-slope, density and weighted-scale laws for `AreaRequest`. -/
+structure AreaRequestScaleLaws (request : CommonRibbonFamily.CommonRibbonRequest regular
+    common target minimum) (planCount : Nat) (payload : AreaRequestData) : Prop where
+  /-- The cached count is exactly the original retained plan-list length. -/
+  count_eq : planCount = request.plans.length
+  /-- The cached regular scale equals the exact original plan maximum. -/
+  regularScale_eq : payload.regularScale = regularMaximum request.plans
+  /-- The retained regular scale is nonnegative. -/
+  regularScale_nonnegative : 0 ≤ payload.regularScale
+  /-- The cached slope is exactly the maximum of the original two source slopes. -/
+  sourceSlope_eq : payload.sourceSlope = max data.sourceSlope otherData.sourceSlope
+  /-- The retained common source slope is nonnegative. -/
+  sourceSlope_nonnegative : 0 ≤ payload.sourceSlope
+  /-- The density equals twice the sum of the retained source slope and regular scale. -/
+  density_eq : payload.density = 2 * (payload.sourceSlope + payload.regularScale)
+  /-- The retained increment-density allowance is nonnegative. -/
+  density_nonnegative : 0 ≤ payload.density
+  /-- The scale is the exact original quadratic-and-quartic count expression times the retained regular scale and
+    density. -/
+  scale_eq :
+    payload.scale =
+      32 * ((planCount : Normalization.InverseRootPolynomial.Coordinate) ^ 2 +
+        (planCount : Normalization.InverseRootPolynomial.Coordinate) ^ 4) *
+        payload.regularScale * payload.density
+
+set_option genInjectivity false in
+/-- Stage-selection, floor and geometric-error accuracy laws for `AreaRequest`. -/
+structure AreaRequestStageLaws (request : CommonRibbonFamily.CommonRibbonRequest regular
+    common target minimum) (payload : AreaRequestData) : Prop where
+  /-- The retained whole-parent error scale is nonnegative. -/
+  scale_nonnegative : 0 ≤ payload.scale
+  /-- The stage is the original first-quarter-below search result above the request floor and stage two. -/
+  index_eq : payload.index = Search.firstQuarterBelow payload.scale (max request.index 2) target
+  /-- The retained area stage meets the original ribbon-request stage. -/
+  original_le : request.index ≤ payload.index
+  /-- The retained area stage is at least two. -/
+  ready : 2 ≤ payload.index
+  /-- The cached error is the quarter-radius of the retained scale at its actual stage. -/
+  error_eq : payload.error = quarterRadius payload.scale payload.index
+  /-- The retained geometric allowance is strictly below the original target. -/
+  accurate : payload.error < target
+
+set_option genInjectivity false in
 /-- A computed stage paying the original whole-parent area error.
 
 Cache the actual plan count, cover-dependent scales and geometric error with exact identities and strict payment. -/
 structure AreaRequest (request : CommonRibbonFamily.CommonRibbonRequest regular
-  common target minimum) where
-  /-- The cached number of original common ribbon plans. -/ count : Nat
-  /-- The cached count is exactly the original retained plan-list length. -/ count_eq : count = request.plans.length
-  /-- The maximum regular scale of the original ribbon plans. -/ regularScale :
-    Normalization.InverseRootPolynomial.Coordinate
-  /-- The cached regular scale equals the exact original plan maximum. -/ regularScale_eq : regularScale =
-    regularMaximum request.plans
-  /-- The retained regular scale is nonnegative. -/ regularScale_nonnegative : 0 ≤ regularScale
-  /-- The maximum slope of the two original source models. -/ sourceSlope :
-    Normalization.InverseRootPolynomial.Coordinate
-  /-- The cached slope is exactly the maximum of the original two source slopes. -/ sourceSlope_eq : sourceSlope = max
-    data.sourceSlope otherData.sourceSlope
-  /-- The retained common source slope is nonnegative. -/ sourceSlope_nonnegative : 0 ≤ sourceSlope
-  /-- The cached common increment-density allowance. -/ density : Normalization.InverseRootPolynomial.Coordinate
-  /-- The density equals twice the sum of the retained source slope and regular scale. -/ density_eq : density = 2 *
-    (sourceSlope + regularScale)
-  /-- The retained increment-density allowance is nonnegative. -/ density_nonnegative : 0 ≤ density
-  /-- The cached count-weighted scale of the original whole-parent area bound. -/ scale :
-    Normalization.InverseRootPolynomial.Coordinate
-  /-- The scale is the exact original quadratic-and-quartic count expression times the retained regular scale and
-    density. -/ scale_eq : scale = 32 * ((count : Normalization.InverseRootPolynomial.Coordinate)^2 + (count :
-    Normalization.InverseRootPolynomial.Coordinate)^4) * regularScale * density
-  /-- The retained whole-parent error scale is nonnegative. -/ scale_nonnegative : 0 ≤ scale
-  /-- The computed model stage paying the original area target. -/ index : Nat
-  /-- The stage is the original first-quarter-below search result above the request floor and stage two. -/ index_eq :
-    index = Search.firstQuarterBelow scale (max request.index 2) target
-  /-- The retained area stage meets the original ribbon-request stage. -/ original_le : request.index ≤ index
-  /-- The retained area stage is at least two. -/ ready : 2 ≤ index
-  /-- The cached geometric area allowance at the retained stage. -/ error :
-    Normalization.InverseRootPolynomial.Coordinate
-  /-- The cached error is the quarter-radius of the retained scale at its actual stage. -/ error_eq : error =
-    quarterRadius scale index
-  /-- The retained geometric allowance is strictly below the original target. -/ accurate : error < target
+    common target minimum) where
+  /-- The cached number of original common ribbon plans. -/
+  count : Nat
+  /-- The cached regular and source scales, density, stage and geometric error. -/
+  payload : AreaRequestData
+  /-- The count, regular-scale, source-slope, density and weighted-scale laws. -/
+  scaleLaws : AreaRequestScaleLaws request count payload
+  /-- The stage-selection, floor and geometric-error accuracy laws. -/
+  stageLaws : AreaRequestStageLaws request payload
 
 constructive_injectivity AreaRequest
+
+namespace AreaRequest
+
+/-- The maximum regular scale of the original ribbon plans. -/
+abbrev regularScale (prepared : AreaRequest request) : Normalization.InverseRootPolynomial.Coordinate :=
+  prepared.payload.regularScale
+
+/-- The maximum slope of the two original source models. -/
+abbrev sourceSlope (prepared : AreaRequest request) : Normalization.InverseRootPolynomial.Coordinate :=
+  prepared.payload.sourceSlope
+
+/-- The cached common increment-density allowance. -/
+abbrev density (prepared : AreaRequest request) : Normalization.InverseRootPolynomial.Coordinate :=
+  prepared.payload.density
+
+/-- The cached count-weighted scale of the original whole-parent area bound. -/
+abbrev scale (prepared : AreaRequest request) : Normalization.InverseRootPolynomial.Coordinate :=
+  prepared.payload.scale
+
+/-- The computed model stage paying the original area target. -/
+abbrev index (prepared : AreaRequest request) : Nat :=
+  prepared.payload.index
+
+/-- The cached geometric area allowance at the retained stage. -/
+abbrev error (prepared : AreaRequest request) : Normalization.InverseRootPolynomial.Coordinate :=
+  prepared.payload.error
+
+/-- The cached count is exactly the original retained plan-list length. -/
+theorem count_eq (prepared : AreaRequest request) : prepared.count = request.plans.length :=
+  prepared.scaleLaws.count_eq
+
+/-- The cached regular scale equals the exact original plan maximum. -/
+theorem regularScale_eq (prepared : AreaRequest request) :
+    prepared.regularScale = regularMaximum request.plans :=
+  prepared.scaleLaws.regularScale_eq
+
+/-- The retained regular scale is nonnegative. -/
+theorem regularScale_nonnegative (prepared : AreaRequest request) : 0 ≤ prepared.regularScale :=
+  prepared.scaleLaws.regularScale_nonnegative
+
+/-- The cached slope is exactly the maximum of the original two source slopes. -/
+theorem sourceSlope_eq (prepared : AreaRequest request) :
+    prepared.sourceSlope = max data.sourceSlope otherData.sourceSlope :=
+  prepared.scaleLaws.sourceSlope_eq
+
+/-- The retained common source slope is nonnegative. -/
+theorem sourceSlope_nonnegative (prepared : AreaRequest request) : 0 ≤ prepared.sourceSlope :=
+  prepared.scaleLaws.sourceSlope_nonnegative
+
+/-- The density equals twice the sum of the retained source slope and regular scale. -/
+theorem density_eq (prepared : AreaRequest request) :
+    prepared.density = 2 * (prepared.sourceSlope + prepared.regularScale) :=
+  prepared.scaleLaws.density_eq
+
+/-- The retained increment-density allowance is nonnegative. -/
+theorem density_nonnegative (prepared : AreaRequest request) : 0 ≤ prepared.density :=
+  prepared.scaleLaws.density_nonnegative
+
+/-- The scale is the exact original quadratic-and-quartic count expression times the retained regular scale and
+  density. -/
+theorem scale_eq (prepared : AreaRequest request) :
+    prepared.scale =
+      32 * ((prepared.count : Normalization.InverseRootPolynomial.Coordinate) ^ 2 +
+        (prepared.count : Normalization.InverseRootPolynomial.Coordinate) ^ 4) *
+        prepared.regularScale * prepared.density :=
+  prepared.scaleLaws.scale_eq
+
+/-- The retained whole-parent error scale is nonnegative. -/
+theorem scale_nonnegative (prepared : AreaRequest request) : 0 ≤ prepared.scale :=
+  prepared.stageLaws.scale_nonnegative
+
+/-- The stage is the original first-quarter-below search result above the request floor and stage two. -/
+theorem index_eq (prepared : AreaRequest request) :
+    prepared.index = Search.firstQuarterBelow prepared.scale (max request.index 2) target :=
+  prepared.stageLaws.index_eq
+
+/-- The retained area stage meets the original ribbon-request stage. -/
+theorem original_le (prepared : AreaRequest request) : request.index ≤ prepared.index :=
+  prepared.stageLaws.original_le
+
+/-- The retained area stage is at least two. -/
+theorem ready (prepared : AreaRequest request) : 2 ≤ prepared.index :=
+  prepared.stageLaws.ready
+
+/-- The cached error is the quarter-radius of the retained scale at its actual stage. -/
+theorem error_eq (prepared : AreaRequest request) :
+    prepared.error = quarterRadius prepared.scale prepared.index :=
+  prepared.stageLaws.error_eq
+
+/-- The retained geometric allowance is strictly below the original target. -/
+theorem accurate (prepared : AreaRequest request) : prepared.error < target :=
+  prepared.stageLaws.accurate
+
+end AreaRequest
 
 /-- Cache the actual plan count and cover scales, then search for a stage paying the retained positive target. -/
 @[expose] def AreaRequest.build (request : CommonRibbonFamily.CommonRibbonRequest
@@ -192,12 +321,11 @@ constructive_injectivity AreaRequest
     regularNonnegative) densityNonnegative
   let index := Search.firstQuarterBelow scale (max request.index 2) target
   have later := Search.firstQuarterBelow_ge scale (max request.index 2) target
-  exact ⟨count, rfl, regularScale, rfl, regularNonnegative, sourceSlope, rfl, sourceNonnegative, density, rfl,
-    densityNonnegative,
-    scale, rfl, scaleNonnegative, index, rfl, (Data.Nat.Order.le_max_left ..).trans later, (Data.Nat.Order.le_max_right
-      ..).trans later,
-    quarterRadius scale index, rfl, Search.firstQuarterBelow_accurate scale
-      scaleNonnegative _ target positive⟩
+  exact ⟨count, ⟨regularScale, sourceSlope, density, scale, index, quarterRadius scale index⟩,
+    ⟨rfl, rfl, regularNonnegative, rfl, sourceNonnegative, rfl, densityNonnegative, rfl⟩,
+    ⟨scaleNonnegative, rfl, (Data.Nat.Order.le_max_left ..).trans later,
+      (Data.Nat.Order.le_max_right ..).trans later, rfl,
+      Search.firstQuarterBelow_accurate scale scaleNonnegative _ target positive⟩⟩
 
 variable {stage depth : Nat} {box otherBox : Rational.Box}
   {sample : Cap.Primitives.Sample cap differential stage box}

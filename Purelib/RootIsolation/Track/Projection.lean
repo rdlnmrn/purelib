@@ -254,11 +254,11 @@ public def Selection.ofTracks {polynomial : CoefficientPolynomial} {count : Nat}
   refine (ofTracksWithFloor tracks distance distancePositive (fun left right different leftPoint rightPoint
     leftInside rightInside => ?_)).val
   let certificate := Box.separationCertificate (apart left right different)
-  have member : pairGap (Code.encode (left, right)) ∈ gaps :=
-    List.OfFn.Basic.mem_ofFn.mpr ⟨Code.encode (left, right), rfl⟩
+  have member : pairGap (Code.encodePair (left, right)) ∈ gaps :=
+    List.OfFn.Basic.mem_ofFn.mpr ⟨Code.encodePair (left, right), rfl⟩
   have lower := Rat.List.Minimum.positiveMinimum_le_of_mem member
-  change distance ≤ originalGap original apart (Code.left (Code.encode (left, right)))
-    (Code.right (Code.encode (left, right))) at lower
+  change distance ≤ originalGap original apart (Code.left (Code.encodePair (left, right)))
+    (Code.right (Code.encodePair (left, right))) at lower
   rw [Code.left_encode, Code.right_encode, originalGap, dite_eq_left different] at lower
   exact (Arithmetic.pow_le_pow_direct distancePositive.le lower 2).trans
     (certificate.lower leftInside rightInside)

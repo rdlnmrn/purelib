@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Edge.Cells
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Edge.Cells
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period.Geodesic
 import Purelib.Geometry.Plane.Metric.Connection.Geodesic.Reversal
 import Purelib.Data.List.Rat.Linear

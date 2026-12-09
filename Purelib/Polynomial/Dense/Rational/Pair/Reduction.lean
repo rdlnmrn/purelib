@@ -163,11 +163,10 @@ theorem gcd_eval_ne_zero_of_coprime
   exact Fraction.Field.zero_ne_one identity.symm
 
 /-- Removing the executable common gcd preserves a strict negative product.
-The proof uses only the two displayed factor identities and the pointwise
-nonvanishing supplied by finite Bézout data. -/
+
+Strictness already excludes a vanishing common factor at this parameter. -/
 theorem reduced_product_neg_of_original
     {numerator denominator : CoordinatePolynomial} {parameter : Fraction.Rational}
-    (coprime : CoprimeCertificate denominator numerator)
     (negative : numerator.eval parameter * denominator.eval parameter < 0) :
     (reducedNumerator numerator denominator).eval parameter *
         (reducedDenominator numerator denominator).eval parameter < 0 := by
@@ -177,18 +176,14 @@ theorem reduced_product_neg_of_original
     (reducedNumerator numerator denominator).eval parameter
   let denominatorValue :=
     (reducedDenominator numerator denominator).eval parameter
-  have gcdNonzero : gcdValue ≠ 0 :=
-    gcd_eval_ne_zero_of_coprime coprime
-  have gcdSquarePositive : 0 < gcdValue * gcdValue :=
-    by simpa only [pow_two] using Fraction.Order.Arithmetic.exact_rational_sq_pos gcdNonzero
   have numeratorIdentity := Dense.GCD.leftFactor_eval_identity
     numerator denominator parameter
   have denominatorIdentity := Dense.GCD.rightFactor_eval_identity
     numerator denominator parameter
   have factored :
-      (gcdValue * gcdValue) * (numeratorValue * denominatorValue) < 0 := by
+      (numeratorValue * denominatorValue) * gcdValue ^ 2 < 0 := by
     calc
-      (gcdValue * gcdValue) * (numeratorValue * denominatorValue) =
+      (numeratorValue * denominatorValue) * gcdValue ^ 2 =
           numerator.eval parameter * denominator.eval parameter := by
         dsimp only [gcdValue, numeratorValue, denominatorValue,
           reducedNumerator, reducedDenominator]
@@ -198,17 +193,15 @@ theorem reduced_product_neg_of_original
   rcases lt_trichotomy (numeratorValue * denominatorValue) 0 with
       reducedNegative | reducedZero | reducedPositive
   · exact reducedNegative
-  · rw [reducedZero, Fraction.Field.mul_zero_direct] at factored
+  · rw [reducedZero, Fraction.Field.zero_mul_direct] at factored
     exact (lt_irrefl 0 factored).elim
-  · have productPositive := Fraction.Order.Arithmetic.mul_pos_direct
-      gcdSquarePositive reducedPositive
-    exact (lt_asymm productPositive factored).elim
+  · exact (lt_irrefl 0 ((Fraction.Order.Arithmetic.mul_nonneg_direct reducedPositive.le
+      (Fraction.Order.Arithmetic.sq_nonneg_direct gcdValue)).trans_lt factored)).elim
 
 /-- Removing the executable common gcd likewise preserves a strict positive
 product. -/
 theorem reduced_product_pos_of_original
     {numerator denominator : CoordinatePolynomial} {parameter : Fraction.Rational}
-    (coprime : CoprimeCertificate denominator numerator)
     (positive : 0 < numerator.eval parameter * denominator.eval parameter) :
     0 < (reducedNumerator numerator denominator).eval parameter *
       (reducedDenominator numerator denominator).eval parameter := by
@@ -218,26 +211,22 @@ theorem reduced_product_pos_of_original
     (reducedNumerator numerator denominator).eval parameter
   let denominatorValue :=
     (reducedDenominator numerator denominator).eval parameter
-  have gcdNonzero : gcdValue ≠ 0 :=
-    gcd_eval_ne_zero_of_coprime coprime
-  have gcdSquarePositive : 0 < gcdValue * gcdValue :=
-    by simpa only [pow_two] using Fraction.Order.Arithmetic.exact_rational_sq_pos gcdNonzero
   have numeratorIdentity := Dense.GCD.leftFactor_eval_identity
     numerator denominator parameter
   have denominatorIdentity := Dense.GCD.rightFactor_eval_identity
     numerator denominator parameter
   have factored : 0 <
-      (gcdValue * gcdValue) * (numeratorValue * denominatorValue) := by
+      gcdValue ^ 2 * (numeratorValue * denominatorValue) := by
     calc
       0 < numerator.eval parameter * denominator.eval parameter := positive
-      _ = (gcdValue * gcdValue) *
+      _ = gcdValue ^ 2 *
           (numeratorValue * denominatorValue) := by
         dsimp only [gcdValue, numeratorValue, denominatorValue,
           reducedNumerator, reducedDenominator]
         rw [numeratorIdentity, denominatorIdentity]
         ring1
   exact Fraction.Order.Arithmetic.pos_of_mul_pos_right_direct factored
-    gcdSquarePositive.le
+    (Fraction.Order.Arithmetic.sq_nonneg_direct gcdValue)
 end Purelib.Polynomial.Dense.Rational.Pair.Reduction
 
 end

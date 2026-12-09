@@ -207,7 +207,7 @@ public theorem filter_ne_target_eq_self {Alpha : Type*}
        values.filter fun value => value ≠ target) = values
   | [], _ => rfl
   | head :: tail, allDifferent => by
-      let : DecidableEq Alpha := eqDecidable
+      let _ : DecidableEq Alpha := eqDecidable
       rw [Filter.filter_cons_of_pos
         (predicate := fun value : Alpha => decide (value ≠ target))
         (decide_eq_true (allDifferent head List.mem_cons_self))]
@@ -226,7 +226,7 @@ public theorem filter_ne_target_length_add_one {Alpha : Type*}
        (values.filter fun value => value ≠ target).length + 1) = values.length
   | [], _, impossible => nomatch impossible
   | head :: tail, nodup, targetMember => by
-      let : DecidableEq Alpha := eqDecidable
+      let _ : DecidableEq Alpha := eqDecidable
       cases eqDecidable head target with
       | isTrue headTarget =>
           have tailDifferent : ∀ value ∈ tail, value ≠ target := by

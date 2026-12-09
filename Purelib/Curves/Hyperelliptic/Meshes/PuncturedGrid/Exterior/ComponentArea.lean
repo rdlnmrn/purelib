@@ -1,7 +1,6 @@
 module
 import Purelib.Data.List.Flatten
 import Purelib.Data.Nat.Order
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Paths.PreparedPathDecomposition
 import Purelib.Riemann.Paths.PreparedPathParentCaches
 import Purelib.Curves.Hyperelliptic.Basic

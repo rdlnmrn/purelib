@@ -33,7 +33,33 @@ variable {columns rows : Nat} {geometry : Geometry columns rows} {cuts : GridCut
   {mesh : ObservationMesh cuts box}
   {values : Fin (columns + 1) → Fin (rows + 1) → Gaussian → PrimitivePoint}
 
-open Purelib.Algebra in
+set_option genInjectivity false in
+/-- Stitched side-sum and corner-join equalities for `Perimeter`. -/
+structure PerimeterLaws (assembly : ClippedAssembly mesh values)
+    (bottom right top left : Gaussian) : Prop where
+  /-- The bottom cache equals its original side sum and exact horizontal corner joins. -/
+  bottom_eq : bottom =
+    sumFin (fun column => (assembly.sides column 0).bottom) +
+    sumFin (fun column : Fin mesh.boundaryColumns =>
+      edgeArea (assembly.corners column.castSucc 0).lowerRight (assembly.corners column.succ 0).lowerLeft)
+  /-- The right cache equals its original side sum and exact vertical corner joins. -/
+  right_eq : right =
+    sumFin (fun row => (assembly.sides (Fin.last mesh.boundaryColumns) row).right) +
+    sumFin (fun row : Fin mesh.boundaryRows =>
+      edgeArea (assembly.corners (Fin.last mesh.boundaryColumns) row.castSucc).upperRight
+        (assembly.corners (Fin.last mesh.boundaryColumns) row.succ).lowerRight)
+  /-- The top cache equals its original side sum and exact horizontal corner joins. -/
+  top_eq : top =
+    sumFin (fun column => (assembly.sides column (Fin.last mesh.boundaryRows)).top) +
+    sumFin (fun column : Fin mesh.boundaryColumns =>
+      edgeArea (assembly.corners column.castSucc (Fin.last mesh.boundaryRows)).upperRight
+        (assembly.corners column.succ (Fin.last mesh.boundaryRows)).upperLeft)
+  /-- The left cache equals its original side sum and exact vertical corner joins. -/
+  left_eq : left =
+    sumFin (fun row => (assembly.sides 0 row).left) +
+    sumFin (fun row : Fin mesh.boundaryRows =>
+      edgeArea (assembly.corners 0 row.castSucc).upperLeft (assembly.corners 0 row.succ).lowerLeft)
+
 set_option genInjectivity false in
 /-- The four cached stitched perimeter sides of an exact clipped observation assembly.
 
@@ -42,27 +68,11 @@ bottom-plus-right-minus-top-minus-left orientation. -/
 structure Perimeter
   (assembly : ClippedAssembly mesh values) where
   /-- The cached stitched bottom boundary value. -/ bottom : Gaussian
-  /-- The bottom cache equals its original side sum and exact horizontal corner joins. -/ bottom_eq : bottom =
-    FiniteSum.Fin.sumFin (fun column => (assembly.sides column 0).bottom) +
-    FiniteSum.Fin.sumFin (fun column : Fin mesh.boundaryColumns =>
-      edgeArea (assembly.corners column.castSucc 0).lowerRight (assembly.corners column.succ 0).lowerLeft)
   /-- The cached stitched right boundary value. -/ right : Gaussian
-  /-- The right cache equals its original side sum and exact vertical corner joins. -/ right_eq : right =
-    FiniteSum.Fin.sumFin (fun row => (assembly.sides (Fin.last mesh.boundaryColumns) row).right) +
-    FiniteSum.Fin.sumFin (fun row : Fin mesh.boundaryRows =>
-      edgeArea (assembly.corners (Fin.last mesh.boundaryColumns) row.castSucc).upperRight
-        (assembly.corners (Fin.last mesh.boundaryColumns) row.succ).lowerRight)
   /-- The cached stitched top boundary value. -/ top : Gaussian
-  /-- The top cache equals its original side sum and exact horizontal corner joins. -/ top_eq : top =
-    FiniteSum.Fin.sumFin (fun column => (assembly.sides column (Fin.last mesh.boundaryRows)).top) +
-    FiniteSum.Fin.sumFin (fun column : Fin mesh.boundaryColumns =>
-      edgeArea (assembly.corners column.castSucc (Fin.last mesh.boundaryRows)).upperRight
-        (assembly.corners column.succ (Fin.last mesh.boundaryRows)).upperLeft)
   /-- The cached stitched left boundary value. -/ left : Gaussian
-  /-- The left cache equals its original side sum and exact vertical corner joins. -/ left_eq : left =
-    FiniteSum.Fin.sumFin (fun row => (assembly.sides 0 row).left) +
-    FiniteSum.Fin.sumFin (fun row : Fin mesh.boundaryRows =>
-      edgeArea (assembly.corners 0 row.castSucc).upperLeft (assembly.corners 0 row.succ).lowerLeft)
+  /-- The stitched side-sum and corner-join equalities for all four perimeter sides. -/
+  laws : PerimeterLaws assembly bottom right top left
 
 constructive_injectivity
   Perimeter
@@ -73,7 +83,40 @@ namespace Perimeter
 
 variable {assembly : ClippedAssembly mesh values}
 
-open Purelib.Algebra in
+/-- The bottom cache equals its original side sum and exact horizontal corner joins. -/
+theorem bottom_eq (perimeter : Perimeter assembly) :
+    perimeter.bottom =
+      sumFin (fun column => (assembly.sides column 0).bottom) +
+      sumFin (fun column : Fin mesh.boundaryColumns =>
+        edgeArea (assembly.corners column.castSucc 0).lowerRight (assembly.corners column.succ 0).lowerLeft) :=
+  perimeter.laws.bottom_eq
+
+/-- The right cache equals its original side sum and exact vertical corner joins. -/
+theorem right_eq (perimeter : Perimeter assembly) :
+    perimeter.right =
+      sumFin (fun row => (assembly.sides (Fin.last mesh.boundaryColumns) row).right) +
+      sumFin (fun row : Fin mesh.boundaryRows =>
+        edgeArea (assembly.corners (Fin.last mesh.boundaryColumns) row.castSucc).upperRight
+          (assembly.corners (Fin.last mesh.boundaryColumns) row.succ).lowerRight) :=
+  perimeter.laws.right_eq
+
+/-- The top cache equals its original side sum and exact horizontal corner joins. -/
+theorem top_eq (perimeter : Perimeter assembly) :
+    perimeter.top =
+      sumFin (fun column => (assembly.sides column (Fin.last mesh.boundaryRows)).top) +
+      sumFin (fun column : Fin mesh.boundaryColumns =>
+        edgeArea (assembly.corners column.castSucc (Fin.last mesh.boundaryRows)).upperRight
+          (assembly.corners column.succ (Fin.last mesh.boundaryRows)).upperLeft) :=
+  perimeter.laws.top_eq
+
+/-- The left cache equals its original side sum and exact vertical corner joins. -/
+theorem left_eq (perimeter : Perimeter assembly) :
+    perimeter.left =
+      sumFin (fun row => (assembly.sides 0 row).left) +
+      sumFin (fun row : Fin mesh.boundaryRows =>
+        edgeArea (assembly.corners 0 row.castSucc).upperLeft (assembly.corners 0 row.succ).lowerLeft) :=
+  perimeter.laws.left_eq
+
 /-- Cache all four stitched perimeter sides from the exact retained assembly grids.
 
 Each side combines its original side sums and neighboring corner chords. The four cached equalities preserve their mesh
@@ -82,19 +125,20 @@ indices and oriented endpoints. -/
   build
   (assembly : ClippedAssembly mesh values) : Perimeter assembly :=
   ⟨sumFin (fun column => (assembly.sides column 0).bottom) +
-      FiniteSum.Fin.sumFin (fun column : Fin mesh.boundaryColumns =>
-        edgeArea (assembly.corners column.castSucc 0).lowerRight (assembly.corners column.succ 0).lowerLeft), rfl,
-    FiniteSum.Fin.sumFin (fun row => (assembly.sides (Fin.last mesh.boundaryColumns) row).right) +
-      FiniteSum.Fin.sumFin (fun row : Fin mesh.boundaryRows =>
+      sumFin (fun column : Fin mesh.boundaryColumns =>
+        edgeArea (assembly.corners column.castSucc 0).lowerRight (assembly.corners column.succ 0).lowerLeft),
+    sumFin (fun row => (assembly.sides (Fin.last mesh.boundaryColumns) row).right) +
+      sumFin (fun row : Fin mesh.boundaryRows =>
         edgeArea (assembly.corners (Fin.last mesh.boundaryColumns) row.castSucc).upperRight
-          (assembly.corners (Fin.last mesh.boundaryColumns) row.succ).lowerRight), rfl,
-    FiniteSum.Fin.sumFin (fun column => (assembly.sides column (Fin.last mesh.boundaryRows)).top) +
-      FiniteSum.Fin.sumFin (fun column : Fin mesh.boundaryColumns =>
+          (assembly.corners (Fin.last mesh.boundaryColumns) row.succ).lowerRight),
+    sumFin (fun column => (assembly.sides column (Fin.last mesh.boundaryRows)).top) +
+      sumFin (fun column : Fin mesh.boundaryColumns =>
         edgeArea (assembly.corners column.castSucc (Fin.last mesh.boundaryRows)).upperRight
-          (assembly.corners column.succ (Fin.last mesh.boundaryRows)).upperLeft), rfl,
-    FiniteSum.Fin.sumFin (fun row => (assembly.sides 0 row).left) +
-      FiniteSum.Fin.sumFin (fun row : Fin mesh.boundaryRows =>
-        edgeArea (assembly.corners 0 row.castSucc).upperLeft (assembly.corners 0 row.succ).lowerLeft), rfl⟩
+          (assembly.corners column.succ (Fin.last mesh.boundaryRows)).upperLeft),
+    sumFin (fun row => (assembly.sides 0 row).left) +
+      sumFin (fun row : Fin mesh.boundaryRows =>
+        edgeArea (assembly.corners 0 row.castSucc).upperLeft (assembly.corners 0 row.succ).lowerLeft),
+    ⟨rfl, rfl, rfl, rfl⟩⟩
 
 open Purelib.Algebra in
 open Purelib.Integration.Polynomial.Rectangle in

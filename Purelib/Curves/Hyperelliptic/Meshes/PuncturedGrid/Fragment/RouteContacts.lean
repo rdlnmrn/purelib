@@ -96,6 +96,8 @@ namespace Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Fragment.RouteContac
 open Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face
 open Purelib.Data.Gaussian.Basic renaming Canonical -> Gaussian
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
+open Purelib.Riemann.Paths.PreparedPathPrimitiveCover.PreparedClearPathModels (CoveredTracedPath)
+open Purelib.Riemann.Paths.PreparedPathParentCaches.PreparedClearPathModels (ParentCache)
 
 variable {numerator : CoefficientPolynomial}
 
@@ -175,41 +177,132 @@ theorem route_start_reached (piece : RootedWords.LiftedFragment axes domains
   exact (location.endpoints_reached (domains.atRoute location).models).1.append reached
 
 set_option genInjectivity false in
+/-- Cache, sheet and domain identity laws for the left entered path of `RouteContact`. -/
+structure RouteContactLeftLaws (piece : RootedWords.LiftedFragment axes domains mesh source count target)
+    {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval piece.first)}
+    {route : Paths.ClearBoxPaths.Route curve.polynomial piece.fragment.face.located.face.cell.box piece.first
+      piece.last}
+    {prepared : CoveredTracedPath route.path owner}
+    (cache : ParentCache prepared source 0)
+    (entered : Face.EnteredPaths.EnteredPath
+      (SheetEntries.RegularPrimitiveFragment.domainCache piece.fragment domains).models prepared source 0) :
+    Prop where
+  /-- The left entry reuses the exact retained parent cache. -/
+  cache_eq : entered.cache = cache
+  /-- The left entry retains the original fragment's assigned sheet. -/
+  sheet_eq : entered.entry.sheet = piece.assigned.entry.sheet
+  /-- The left entry retains the original fragment's domain. -/
+  domain_eq : HEq entered.domain piece.assigned.domain
+
+set_option genInjectivity false in
+/-- Cache, sheet and domain identity laws for the right entered path of `RouteContact`. -/
+structure RouteContactRightLaws (piece : RootedWords.LiftedFragment axes domains mesh source count target)
+    (location : MeshPathWalks.EdgeRoute mesh piece.occurrence.side.edge)
+    {owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval piece.first)}
+    {route : Paths.ClearBoxPaths.Route curve.polynomial piece.fragment.face.located.face.cell.box piece.first
+      piece.last}
+    {prepared : CoveredTracedPath route.path owner}
+    (cache : ParentCache prepared source 0)
+    (entered : Face.EnteredPaths.EnteredPath (domains.atRoute location).models prepared source 0) : Prop where
+  /-- The right entry reuses the exact retained parent cache. -/
+  cache_eq : entered.cache = cache
+  /-- The right entry retains the actual lifted route occurrence's sheet. -/
+  sheet_eq : entered.entry.sheet = location.sheet
+  /-- The right entry retains the actual route occurrence's original domain. -/
+  domain_eq : HEq entered.domain ((domains.atRoute location).domain location.sheet)
+
+set_option genInjectivity false in
+/-- Owner-identity and paired side laws for `RouteContact`. -/
+structure RouteContactLaws (piece : RootedWords.LiftedFragment axes domains mesh source count target)
+    (location : MeshPathWalks.EdgeRoute mesh piece.occurrence.side.edge)
+    (owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval piece.first))
+    {route : Paths.ClearBoxPaths.Route curve.polynomial piece.fragment.face.located.face.cell.box piece.first
+      piece.last}
+    {prepared : CoveredTracedPath route.path owner}
+    (cache : ParentCache prepared source 0)
+    (left : Face.EnteredPaths.EnteredPath
+      (SheetEntries.RegularPrimitiveFragment.domainCache piece.fragment domains).models prepared source 0)
+    (right : Face.EnteredPaths.EnteredPath (domains.atRoute location).models prepared source 0) : Prop where
+  /-- The shared owner is exactly the materialized original fragment query owner. -/
+  owner_eq : owner = RouteContacts.startOwner piece
+  /-- Cache, sheet and domain laws for the left entered face path. -/
+  leftLaws : RouteContactLeftLaws piece cache left
+  /-- Cache, sheet and domain laws for the right entered face path. -/
+  rightLaws : RouteContactRightLaws piece location cache right
+
+set_option genInjectivity false in
 /-- The common partial path, owner, and parent cache are retained once.
 Both entries use the existing face domains and the actual lifted edge sheet. -/
-structure RouteContact (piece : RootedWords.LiftedFragment axes domains mesh
-  source count target)
-    (location : MeshPathWalks.EdgeRoute mesh piece.occurrence.side.edge) : Type 2
-      where
-  /-- The shared original query owner at the fragment's first endpoint. -/ owner :
-    Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval piece.first)
-  /-- The shared owner is exactly the materialized original fragment query owner. -/ owner_eq : owner =
-    RouteContacts.startOwner piece
-  /-- The actual partial route between the fragment's original endpoints. -/ route : Paths.ClearBoxPaths.Route
-    curve.polynomial piece.fragment.face.located.face.cell.box piece.first piece.last
-  /-- The retained traced preparation of that same partial path and owner. -/ prepared :
-    Paths.PreparedPathPrimitiveCover.PreparedClearPathModels.CoveredTracedPath route.path owner
-  /-- The shared parent cache for that exact prepared partial path. -/ cache :
-    Paths.PreparedPathParentCaches.PreparedClearPathModels.ParentCache prepared source 0
-  /-- The original fragment face entry on the shared preparation. -/ left :
-    Face.EnteredPaths.EnteredPath
-    (SheetEntries.RegularPrimitiveFragment.domainCache piece.fragment
-    domains).models prepared source 0
-  /-- The actual route face entry on the shared preparation. -/ right :
-    Face.EnteredPaths.EnteredPath (domains.atRoute location).models prepared source 0
-  /-- The left entry reuses the exact retained parent cache. -/ left_cache : left.cache = cache
-  /-- The right entry reuses the exact retained parent cache. -/ right_cache : right.cache = cache
-  /-- The left entry retains the original fragment's assigned sheet. -/ left_sheet : left.entry.sheet =
-    piece.assigned.entry.sheet
-  /-- The right entry retains the actual lifted route occurrence's sheet. -/ right_sheet : right.entry.sheet =
-    location.sheet
-  /-- The left entry retains the original fragment's domain. -/ left_domain : HEq left.domain piece.assigned.domain
-  /-- The right entry retains the actual route occurrence's original domain. -/ right_domain : HEq right.domain
-    ((domains.atRoute location).domain location.sheet)
+structure RouteContact (piece : RootedWords.LiftedFragment axes domains mesh source count target)
+    (location : MeshPathWalks.EdgeRoute mesh piece.occurrence.side.edge) : Type 2 where
+  /-- The shared original query owner at the fragment's first endpoint. -/
+  owner : Topology.SquareRootContinuationChain.Owner (curve.polynomial.eval piece.first)
+  /-- The actual partial route between the fragment's original endpoints. -/
+  route : Paths.ClearBoxPaths.Route curve.polynomial piece.fragment.face.located.face.cell.box piece.first piece.last
+  /-- The retained traced preparation of that same partial path and owner. -/
+  prepared : CoveredTracedPath route.path owner
+  /-- The shared parent cache for that exact prepared partial path. -/
+  cache : ParentCache prepared source 0
+  /-- The original fragment face entry on the shared preparation. -/
+  left : Face.EnteredPaths.EnteredPath
+    (SheetEntries.RegularPrimitiveFragment.domainCache piece.fragment domains).models prepared source 0
+  /-- The actual route face entry on the shared preparation. -/
+  right : Face.EnteredPaths.EnteredPath (domains.atRoute location).models prepared source 0
+  /-- Owner-identity and paired side laws for this route contact. -/
+  laws : RouteContactLaws piece location owner cache left right
 
 constructive_injectivity RouteContact
 
 namespace RouteContact
+
+/-- The shared owner is exactly the materialized original fragment query owner. -/
+theorem owner_eq {piece : RootedWords.LiftedFragment axes domains mesh source count target}
+    {location : MeshPathWalks.EdgeRoute mesh piece.occurrence.side.edge}
+    (contact : RouteContact piece location) :
+    contact.owner = RouteContacts.startOwner piece :=
+  contact.laws.owner_eq
+
+/-- The left entry reuses the exact retained parent cache. -/
+theorem left_cache {piece : RootedWords.LiftedFragment axes domains mesh source count target}
+    {location : MeshPathWalks.EdgeRoute mesh piece.occurrence.side.edge}
+    (contact : RouteContact piece location) :
+    contact.left.cache = contact.cache :=
+  contact.laws.leftLaws.cache_eq
+
+/-- The right entry reuses the exact retained parent cache. -/
+theorem right_cache {piece : RootedWords.LiftedFragment axes domains mesh source count target}
+    {location : MeshPathWalks.EdgeRoute mesh piece.occurrence.side.edge}
+    (contact : RouteContact piece location) :
+    contact.right.cache = contact.cache :=
+  contact.laws.rightLaws.cache_eq
+
+/-- The left entry retains the original fragment's assigned sheet. -/
+theorem left_sheet {piece : RootedWords.LiftedFragment axes domains mesh source count target}
+    {location : MeshPathWalks.EdgeRoute mesh piece.occurrence.side.edge}
+    (contact : RouteContact piece location) :
+    contact.left.entry.sheet = piece.assigned.entry.sheet :=
+  contact.laws.leftLaws.sheet_eq
+
+/-- The right entry retains the actual lifted route occurrence's sheet. -/
+theorem right_sheet {piece : RootedWords.LiftedFragment axes domains mesh source count target}
+    {location : MeshPathWalks.EdgeRoute mesh piece.occurrence.side.edge}
+    (contact : RouteContact piece location) :
+    contact.right.entry.sheet = location.sheet :=
+  contact.laws.rightLaws.sheet_eq
+
+/-- The left entry retains the original fragment's domain. -/
+theorem left_domain {piece : RootedWords.LiftedFragment axes domains mesh source count target}
+    {location : MeshPathWalks.EdgeRoute mesh piece.occurrence.side.edge}
+    (contact : RouteContact piece location) :
+    HEq contact.left.domain piece.assigned.domain :=
+  contact.laws.leftLaws.domain_eq
+
+/-- The right entry retains the actual route occurrence's original domain. -/
+theorem right_domain {piece : RootedWords.LiftedFragment axes domains mesh source count target}
+    {location : MeshPathWalks.EdgeRoute mesh piece.occurrence.side.edge}
+    (contact : RouteContact piece location) :
+    HEq contact.right.domain ((domains.atRoute location).domain location.sheet) :=
+  contact.laws.rightLaws.domain_eq
 
 /-- Retain the supplied common owner, partial path and parent cache in both original face-domain entries with their
 exact sheets. -/
@@ -250,7 +343,8 @@ exact sheets. -/
     Face.EnteredPaths.EnteredPath.ofEntry rightEntry ((domains.atRoute
       location).domain location.sheet) prepared
     rightWithin source 0 cache
-  exact ⟨owner, ownerEq, route, prepared, cache, left, right, rfl, rfl, rfl, rfl, HEq.rfl, HEq.rfl⟩
+  exact ⟨owner, route, prepared, cache, left, right,
+    ⟨ownerEq, ⟨rfl, rfl, HEq.rfl⟩, ⟨rfl, rfl, HEq.rfl⟩⟩⟩
 
 /-- Prepare the actual fragment's partial path once and enter that same retained owner and cache in the two original
 face occurrences. -/

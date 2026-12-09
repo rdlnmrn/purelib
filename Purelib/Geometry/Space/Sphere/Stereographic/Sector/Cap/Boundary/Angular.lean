@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Boundary
-public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Boundary.Polynomial
+import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Cap.Boundary.Polynomial
 public import Purelib.RationalFunctions.Curve.Canonical.Circle.Parameter
 import Purelib.RationalFunctions.Curve.Canonical.Circle.Parameter.Primitive
 import Purelib.Polynomial.Ascending.Gaussian.Evaluation

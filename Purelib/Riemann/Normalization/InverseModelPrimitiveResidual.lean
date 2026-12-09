@@ -57,6 +57,34 @@ open Purelib.Data.Rat.Rounding
     factorNorm * primitive.numeratorUpper * inversePower * residual.bound) / (2 * clearance.bound)
 
 set_option genInjectivity false in
+/-- Defining equations for the exponent factor, cleared derivative coefficient, and coefficient box ceiling. -/
+structure PrimitiveResidualCoefficientLaws {polynomial numerator : Polynomial} {box : Box}
+    (index : Nat) (factor : Gaussian) (factorNorm : Coordinate)
+    (coefficient : Polynomial) (coefficientUpper : Coordinate) : Prop where
+  /-- The factor is exactly the original exponent index plus one. -/
+  factor_eq : factor = (index : Gaussian) + 1
+  /-- The quadrance was computed from the retained factor. -/
+  factorNorm_eq : factorNorm = normSq factor
+  /-- The coefficient has the original algebraic primitive differential readback. -/
+  coefficient_eq : ∀ point, coefficient.eval point =
+    2 * polynomial.eval point * (Derivative.derivative numerator).eval point -
+      factor * numerator.eval point * (Derivative.derivative polynomial).eval point
+  /-- The ceiling is computed on the original coefficient and box. -/
+  coefficientUpper_eq : coefficientUpper = Bounds.Box.denseEvalNormBound coefficient box
+
+set_option genInjectivity false in
+/-- Defining equations for the inverse-model norm power and mismatch decay scale. -/
+structure PrimitiveResidualScaleLaws {polynomial numerator : Polynomial} {box : Box}
+    {clearance : RegionClearance polynomial box} {initial : Model polynomial box}
+    (root : DerivativeBounds clearance initial) (residual : DifferentialResidualBounds initial)
+    (primitive : PrimitiveDerivativeBounds root numerator) (index : Nat)
+    (factorNorm coefficientUpper inversePower scale : Coordinate) : Prop where
+  /-- The power uses the same original inverse-model norm ceiling and exponent index. -/
+  inversePower_eq : inversePower = root.inverseUpper ^ index
+  /-- The scale consumes the same retained powers, factors and coefficient ceilings. -/
+  scale_eq : scale = decayScale root residual primitive coefficientUpper inversePower factorNorm
+
+set_option genInjectivity false in
 /-- Retain the cleared odd-primitive coefficient and its actual finite Newton mismatch budget.
 
 The three indexed source caches retain the same initial model, polynomial,
@@ -69,30 +97,22 @@ structure PrimitiveResidualBounds {polynomial numerator : Polynomial} {box : Box
     (primitive : PrimitiveDerivativeBounds root numerator) (index : Nat) where
   /-- The cached positive-exponent scalar coefficient. -/
   factor : Gaussian
-  /-- The factor is exactly the original exponent index plus one. -/
-  factor_eq : factor = (index : Gaussian) + 1
   /-- The cached quadrance of the same exponent factor. -/
   factorNorm : Coordinate
-  /-- The quadrance was computed from the retained factor. -/
-  factorNorm_eq : factorNorm = normSq factor
   /-- The cleared derivative numerator using the original retained derivative caches. -/
   coefficient : Polynomial
-  /-- The coefficient has the original algebraic primitive differential readback. -/
-  coefficient_eq : ∀ point, coefficient.eval point =
-    2 * polynomial.eval point * (Derivative.derivative numerator).eval point -
-      factor * numerator.eval point * (Derivative.derivative polynomial).eval point
   /-- The cached squared-norm ceiling of the retained coefficient on the original box. -/
   coefficientUpper : Coordinate
-  /-- The ceiling is computed on the original coefficient and box. -/
-  coefficientUpper_eq : coefficientUpper = Bounds.Box.denseEvalNormBound coefficient box
   /-- The retained exponent power of the original inverse-model norm ceiling. -/
   inversePower : Coordinate
-  /-- The power uses the same original inverse-model norm ceiling and exponent index. -/
-  inversePower_eq : inversePower = root.inverseUpper ^ index
   /-- The cached rational scale of the finite quarter-radius mismatch bound. -/
   scale : Coordinate
-  /-- The scale consumes the same retained powers, factors and coefficient ceilings. -/
-  scale_eq : scale = decayScale root residual primitive coefficientUpper inversePower factorNorm
+  /-- Defining equations for the exponent factor, coefficient polynomial, and box ceiling. -/
+  coefficientLaws : PrimitiveResidualCoefficientLaws (polynomial := polynomial) (numerator := numerator)
+    (box := box) index factor factorNorm coefficient coefficientUpper
+  /-- Defining equations for the inverse-model power and mismatch decay scale. -/
+  scaleLaws : PrimitiveResidualScaleLaws root residual primitive index
+    factorNorm coefficientUpper inversePower scale
 
 constructive_injectivity PrimitiveResidualBounds
 
@@ -102,6 +122,38 @@ variable {polynomial numerator : Polynomial} {box : Box} {clearance : RegionClea
   {initial : Model polynomial box} {root : DerivativeBounds clearance initial}
   {residual : DifferentialResidualBounds initial} {primitive : PrimitiveDerivativeBounds root numerator}
   {index : Nat}
+
+/-- The factor is exactly the original exponent index plus one. -/
+theorem factor_eq (bounds : PrimitiveResidualBounds root residual primitive index) :
+    bounds.factor = (index : Gaussian) + 1 :=
+  bounds.coefficientLaws.factor_eq
+
+/-- The quadrance was computed from the retained factor. -/
+theorem factorNorm_eq (bounds : PrimitiveResidualBounds root residual primitive index) :
+    bounds.factorNorm = normSq bounds.factor :=
+  bounds.coefficientLaws.factorNorm_eq
+
+/-- The coefficient has the original algebraic primitive differential readback. -/
+theorem coefficient_eq (bounds : PrimitiveResidualBounds root residual primitive index) :
+    ∀ point, bounds.coefficient.eval point =
+      2 * polynomial.eval point * (Derivative.derivative numerator).eval point -
+        bounds.factor * numerator.eval point * (Derivative.derivative polynomial).eval point :=
+  bounds.coefficientLaws.coefficient_eq
+
+/-- The ceiling is computed on the original coefficient and box. -/
+theorem coefficientUpper_eq (bounds : PrimitiveResidualBounds root residual primitive index) :
+    bounds.coefficientUpper = Bounds.Box.denseEvalNormBound bounds.coefficient box :=
+  bounds.coefficientLaws.coefficientUpper_eq
+
+/-- The power uses the same original inverse-model norm ceiling and exponent index. -/
+theorem inversePower_eq (bounds : PrimitiveResidualBounds root residual primitive index) :
+    bounds.inversePower = root.inverseUpper ^ index :=
+  bounds.scaleLaws.inversePower_eq
+
+/-- The scale consumes the same retained powers, factors and coefficient ceilings. -/
+theorem scale_eq (bounds : PrimitiveResidualBounds root residual primitive index) :
+    bounds.scale = decayScale root residual primitive bounds.coefficientUpper bounds.inversePower bounds.factorNorm :=
+  bounds.scaleLaws.scale_eq
 
 /-- Construct the complete primitive mismatch budget from the original retained derivative and residual caches. -/
 @[expose] def build (root : DerivativeBounds clearance initial) (residual : DifferentialResidualBounds initial)
@@ -113,11 +165,13 @@ variable {polynomial numerator : Polynomial} {box : Box} {clearance : RegionClea
     (numerator * root.polynomialDerivative).scale factor
   let coefficientUpper := Bounds.Box.denseEvalNormBound coefficient box
   let inversePower := root.inverseUpper ^ index
-  ⟨factor, rfl, factorNorm, rfl, coefficient, fun point => by
-    rewrite [eval_sub, eval_scale, eval_mul, eval_scale, eval_mul,
-      primitive.numeratorDerivative_eq point, root.polynomialDerivative_eq point]
-    ring1, coefficientUpper, rfl, inversePower, rfl,
-    decayScale root residual primitive coefficientUpper inversePower factorNorm, rfl⟩
+  ⟨factor, factorNorm, coefficient, coefficientUpper, inversePower,
+    decayScale root residual primitive coefficientUpper inversePower factorNorm,
+    ⟨rfl, rfl, fun point => by
+      rewrite [eval_sub, eval_scale, eval_mul, eval_scale, eval_mul,
+        primitive.numeratorDerivative_eq point, root.polynomialDerivative_eq point]
+      ring1, rfl⟩,
+    ⟨rfl, rfl⟩⟩
 
 /-- The retained cleared coefficient ceiling is nonnegative. -/
 theorem coefficientUpper_nonnegative (bounds : PrimitiveResidualBounds root residual primitive index) :

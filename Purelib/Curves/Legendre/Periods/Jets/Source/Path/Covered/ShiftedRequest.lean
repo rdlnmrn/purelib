@@ -4,6 +4,7 @@ public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.ShiftedGe
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Stage
 import Purelib.Riemann.Topology.PreparedBankRootChains
 import Purelib.Curves.Legendre.Periods.Jets.Source.Observations
+public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain
 
 /-! # One global source-stage request on the actual joined shifted parents
 
@@ -73,8 +74,8 @@ theorem fromCovered_prepared {parameter : Canonical} {frame : Paths.Frame parame
     (chain : CenteredPathChain (parent :: parents)
       (start := PreparedParent.startPoint parent) (finish := PreparedParent.startPoint parent))
     (index floor rootStage : Nat) :
-    (fromCovered covered chain index floor rootStage).2.1 =
-      prepareCovered covered floor (fromCovered covered chain index floor rootStage).1.val := by
+    (fromCovered covered chain index floor rootStage).prepared =
+      prepareCovered covered floor (fromCovered covered chain index floor rootStage).targets := by
   cases covered with
   | cons patch inside remaining => exact checkStage_prepared patch inside remaining chain index floor rootStage
 
@@ -87,7 +88,7 @@ theorem prepared_of_factory {parameter : Canonical} {frame : Paths.Frame paramet
       (start := PreparedParent.startPoint parent) (finish := PreparedParent.startPoint parent))
     {index floor rootStage : Nat} (attempt : StageAttempt covered chain index floor rootStage)
     (factory : attempt = fromCovered covered chain index floor rootStage) :
-    attempt.2.1 = prepareCovered covered floor attempt.1.val := by
+    attempt.prepared = prepareCovered covered floor attempt.targets := by
   cases factory
   exact fromCovered_prepared covered chain index floor rootStage
 
@@ -99,9 +100,9 @@ theorem fromCovered_checks {parameter : Canonical} {frame : Paths.Frame paramete
     (chain : CenteredPathChain (parent :: parents)
       (start := PreparedParent.startPoint parent) (finish := PreparedParent.startPoint parent))
     (index floor rootStage : Nat) :
-    (fromCovered covered chain index floor rootStage).2.2.2.2.1 =
-      checkParents covered (fromCovered covered chain index floor rootStage).2.1
-        (fromCovered covered chain index floor rootStage).2.2.1.val rootStage := by
+    (fromCovered covered chain index floor rootStage).checked =
+      checkParents covered (fromCovered covered chain index floor rootStage).prepared
+        (fromCovered covered chain index floor rootStage).bank rootStage := by
   cases covered with
   | cons patch inside remaining => exact checkStage_checks patch inside remaining chain index floor rootStage
 
@@ -114,7 +115,7 @@ theorem checks_of_factory {parameter : Canonical} {frame : Paths.Frame parameter
       (start := PreparedParent.startPoint parent) (finish := PreparedParent.startPoint parent))
     {index floor rootStage : Nat} (attempt : StageAttempt covered chain index floor rootStage)
     (factory : attempt = fromCovered covered chain index floor rootStage) :
-    attempt.2.2.2.2.1 = checkParents covered attempt.2.1 attempt.2.2.1.val rootStage := by
+    attempt.checked = checkParents covered attempt.prepared attempt.bank rootStage := by
   cases factory
   exact fromCovered_checks covered chain index floor rootStage
 
@@ -126,6 +127,7 @@ variable {parameter increment : Canonical} {frame : Paths.Frame parameter} {basi
     {target : Paths.Frame (parameter + increment)} {count : Nat} {point : LiftedPoint 2} {root : Named}
     (geometry : ShiftedGeometry (target := target) (basis := basis) (count := count) point point root root)
 
+set_option genInjectivity false in
 /-- An actual first-parent view, original based chain and one complete global StageAttempt with its whole factory law.
 
 The original joined geometry remains the owner. The shape equality changes
@@ -133,16 +135,21 @@ only the list index, retaining all patches and root chains. The stored
 attempt allocates against the actual whole path and retains its original
 bank and lookups, including every inconclusive finite Common request.
 -/
-@[expose] def Request (index floor rootStage : Nat) :=
-  (shape : { value : CenteredEdge (Fibre.frameCurve target) basis ×
-    List (CenteredEdge (Fibre.frameCurve target) basis) // geometry.parents = value.1 :: value.2 }) ×
-  (chain : { value : CenteredPathChain (shape.val.1 :: shape.val.2)
-    (start := PreparedParent.startPoint shape.val.1) (finish := PreparedParent.startPoint shape.val.1) //
-    value = (geometry.chain.castParents shape.property).basedAtFirst }) ×
-  { attempt : StageAttempt (frame := target) (geometry.covered.castParents shape.property)
-      chain.val index floor rootStage //
-    attempt = StageAttempt.fromCovered (frame := target) (geometry.covered.castParents shape.property)
-      chain.val index floor rootStage }
+structure Request (index floor rootStage : Nat) where
+  /-- The actual original first parent and unchanged remaining-list view of the joined shifted geometry. -/
+  shape : { value : CenteredEdge (Fibre.frameCurve target) basis ×
+    List (CenteredEdge (Fibre.frameCurve target) basis) // geometry.parents = value.1 :: value.2 }
+  /-- The retained closed chain rebased at its actual first parent, without rebuilding any original cell. -/
+  chain : CenteredPathChain (shape.val.1 :: shape.val.2)
+    (start := PreparedParent.startPoint shape.val.1) (finish := PreparedParent.startPoint shape.val.1)
+  /-- The actual whole global chain is the same joined chain transported only to its own original first base point. -/
+  chain_eq : chain = (geometry.chain.castParents shape.property).basedAtFirst
+  /-- The single retained global attempt with its original global Targets, source preparations, bank and lookups. -/
+  attempt : StageAttempt (frame := target) (geometry.covered.castParents shape.property)
+    chain index floor rootStage
+  /-- The complete retained attempt executes the original global constructor on this SAME whole joined path. -/
+  attempt_eq : attempt = StageAttempt.fromCovered (frame := target) (geometry.covered.castParents shape.property)
+    chain index floor rootStage
 
 namespace Request
 
@@ -159,32 +166,13 @@ def build (geometry : ShiftedGeometry (target := target) (basis := basis) (count
   let chain := (geometry.chain.castParents shape.property).basedAtFirst
   let attempt := StageAttempt.fromCovered (frame := target) (geometry.covered.castParents shape.property)
     chain index floor rootStage
-  exact ⟨shape, ⟨chain, rfl⟩, ⟨attempt, rfl⟩⟩
+  exact ⟨shape, chain, rfl, attempt, rfl⟩
 
 variable {index floor rootStage : Nat} (request : Request geometry index floor rootStage)
-
-/-- Read the actual original first parent and unchanged remaining-list view of the joined shifted geometry. -/
-@[expose] def shape :
-    { value : CenteredEdge (Fibre.frameCurve target) basis ×
-        List (CenteredEdge (Fibre.frameCurve target) basis) //
-      geometry.parents = value.1 :: value.2 } := request.1
 
 /-- Read the SAME global covering spine under its exact original head-view equality. -/
 @[expose] def covered : CoveredParents count (request.shape.val.1 :: request.shape.val.2) :=
   geometry.covered.castParents request.shape.property
-
-/-- Read the retained closed chain rebased at its actual first parent, without rebuilding any original cell. -/
-@[expose] def chain : CenteredPathChain (request.shape.val.1 :: request.shape.val.2)
-    (start := PreparedParent.startPoint request.shape.val.1)
-    (finish := PreparedParent.startPoint request.shape.val.1) := request.2.1.val
-
-/-- The actual whole global chain is the same joined chain transported only to its own original first base point. -/
-theorem chain_eq : request.chain = (geometry.chain.castParents request.shape.property).basedAtFirst :=
-  request.2.1.property
-
-/-- Read the single retained global attempt with its original global Targets, source preparations, bank and lookups. -/
-@[expose] def attempt : StageAttempt (frame := target) request.covered request.chain index floor rootStage :=
-  request.2.2.val
 
 /-- The exact original six-channel observation type at one retained global source occurrence and physical time.
 
@@ -197,16 +185,11 @@ queries a point nor copies any observation or preparation cache.
   CellModels.Observations target
     (PreparedParent.liftedCell ((request.shape.val.1 :: request.shape.val.2)[
       sourceIndex.val]'sourceIndex.isLt))
-    (request.attempt.2.1.entry sourceIndex).preparation.cell.models
-    (request.attempt.2.1.entry sourceIndex).preparation.query.requests input
+    (request.attempt.prepared.entry sourceIndex).preparation.cell.models
+    (request.attempt.prepared.entry sourceIndex).preparation.query.requests input
 
 /-- Read the identical global attempt's original first-match vertex bank, retaining its actual allocation. -/
-@[expose] def bank := request.attempt.2.2.1.val
-
-/-- The complete retained attempt executes the original global constructor on this SAME whole joined path. -/
-theorem attempt_eq : request.attempt =
-    StageAttempt.fromCovered (frame := target) request.covered request.chain index floor rootStage :=
-  request.2.2.property
+@[expose] def bank := request.attempt.bank
 
 /-- The actual incoming request retains the canonical preparation at its own exact cached Targets.
 
@@ -214,8 +197,8 @@ The original whole attempt factory equation transports the original
 fromCovered preparation law. No Targets, source preparation, bank or
 checking cache is reconstructed or replaced.
 -/
-theorem prepared_eq : request.attempt.2.1 =
-    prepareCovered request.covered floor request.attempt.1.val :=
+theorem prepared_eq : request.attempt.prepared =
+    prepareCovered request.covered floor request.attempt.targets :=
   StageAttempt.prepared_of_factory (parameter := parameter + increment) (frame := target)
     (basis := basis) (count := count) (parent := request.shape.val.1) (parents := request.shape.val.2)
     (index := index) (floor := floor) (rootStage := rootStage)

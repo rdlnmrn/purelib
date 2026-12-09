@@ -4,11 +4,11 @@ meta import Purelib.Elab.ConstructiveInjectivity
 public import Purelib.Approximation.Gaussian.Vector.Operational.Basic
 public import Purelib.Approximation.Matrix.Operational.Integral.Action
 public import Purelib.Curves.Legendre.Acquisition.Automatic.Basic
-public import Purelib.Curves.Legendre.Acquisition.Automatic.Periods
+import Purelib.Curves.Legendre.Acquisition.Automatic.Periods
 public import Purelib.Curves.Legendre.GaussManin.Transport
 public import Purelib.Curves.Legendre.Monodromy
 public import Purelib.Curves.Legendre.Monodromy.StandardWords
-public import Purelib.Curves.Legendre.Monodromy.StandardWords.Image
+import Purelib.Curves.Legendre.Monodromy.StandardWords.Image
 public import Purelib.Curves.Legendre.Paths
 public import Purelib.Curves.Legendre.Paths.Polygonal
 public import Purelib.Curves.Legendre.PeriodMonodromy

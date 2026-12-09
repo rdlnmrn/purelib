@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.EnteredPaths
-public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentReadings.Polynomial
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.FragmentReadings.Polynomial
 public import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh.Polynomial.Primitives
 public import Purelib.Integration.Polynomial.Rectangle.Accuracy.FragmentIndex
 public import Purelib.Riemann.Readings.RectangularPointReadings

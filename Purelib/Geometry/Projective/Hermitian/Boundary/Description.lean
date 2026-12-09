@@ -1,5 +1,5 @@
 module
-public import Purelib.Data.List.Membership
+import Purelib.Data.List.Membership
 
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field

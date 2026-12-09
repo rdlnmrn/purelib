@@ -1,5 +1,6 @@
 module
 
+import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Curvature
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Curvature.Observation.Spatial
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.CurvatureObservation.SpatialInput
 import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift.Tangent.Frame

@@ -6,7 +6,7 @@ import Purelib.Approximation.Gaussian.Name.Sampling
 import Purelib.Approximation.Gaussian.Sequence
 public import Purelib.Approximation.Gaussian.Sequence.Arithmetic.Sum
 import Purelib.Data.Gaussian.Basic
-import Purelib.Data.Gaussian.Norm.Bounds
+public import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Data.Rat.Fraction.Order.Field
 

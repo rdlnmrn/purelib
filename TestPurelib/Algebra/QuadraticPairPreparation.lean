@@ -87,8 +87,8 @@ example (sheet : Fin 2) (value : Pair Rational (-2)) (nonzero : value ≠ 0) :
 
 example (generator : CoherentNamed) (identity : PowerIdentity generator 2 2)
     (value : Pair Rational (-2)) (nonzero : value ≠ 0) :
-    (observation generator identity value nonzero).first =
+    (observation generator identity value nonzero).inputs.first =
       Pair.Gaussian.denote Cast.CoordinateTaylor.ofCoordinate generator value :=
-  (observation generator identity value nonzero).first_eq
+  (observation generator identity value nonzero).inputs.first_eq
 
 end TestPurelib.Algebra.QuadraticPairPreparation

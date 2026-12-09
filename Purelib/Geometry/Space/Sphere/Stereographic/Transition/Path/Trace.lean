@@ -62,7 +62,7 @@ from the original quarter or replace their construction provenance.
 -/
 theorem quotient_forms_on_circle (trace : FrameChange.Trace change prepared)
     (connection : Connection data) (direction : Fin 2) :
-    (trace.forms.get direction).eval (Point.environment (⟨time, 0⟩ : Point Rational)) =
+    (trace.integrand.forms.get direction).eval (Point.environment (⟨time, 0⟩ : Point Rational)) =
       2 * ((boundaries.point index 1 time).y * (if (0 : Fin 2) = direction then 1 else 0) -
         (boundaries.point index 1 time).x * (if (1 : Fin 2) = direction then 1 else 0)) := by
   exact (trace.forms_eval time (boundaries.defined index 1 time) mapData frame direction).trans
@@ -70,14 +70,14 @@ theorem quotient_forms_on_circle (trace : FrameChange.Trace change prepared)
 
 /-- The actual new quotient edge is its own positive denominator scale times the original equatorial frame pair. -/
 theorem quotient_value (trace : FrameChange.Trace change prepared) :
-    Turn.Path.value trace.outputPrepared.edge 1 time =
-      Pair.scale (trace.outputCurve.denominatorAt time).normSq
+    Turn.Path.value trace.output.outputPrepared.edge 1 time =
+      Pair.scale (trace.output.outputCurve.denominatorAt time).normSq
         ⟨(boundaries.point index 1 time).y * (boundaries.point index 1 time).y -
             (boundaries.point index 1 time).x * (boundaries.point index 1 time).x,
           2 * (boundaries.point index 1 time).x * (boundaries.point index 1 time).y⟩ := by
   have defined := change.coordinates_defined (factor := densityFactor) mapData (targetAdmitted := targetAdmitted)
   have source : prepared.chartPoint time = boundaries.point index 1 time := rfl
-  rewrite [trace.outputPrepared.value_eq 1 time (trace.defined time (boundaries.defined index 1 time) defined),
+  rewrite [trace.output.outputPrepared.value_eq 1 time (trace.defined time (boundaries.defined index 1 time) defined),
     trace.position time (boundaries.defined index 1 time) defined, source,
     frame_coordinates_unit mapData frame change (boundaries.arc_radius index time)]
   rfl
@@ -91,8 +91,8 @@ phase relation does not identify their independently retained scanner banks.
 theorem quotient_scaled_value (trace : FrameChange.Trace change prepared) :
     Pair.scale (((boundaries.curve index 1).denominatorAt time).normSq *
         ((boundaries.curve index 1).denominatorAt time).normSq)
-      (Turn.Path.value trace.outputPrepared.edge 1 time) =
-    Pair.scale (trace.outputCurve.denominatorAt time).normSq
+      (Turn.Path.value trace.output.outputPrepared.edge 1 time) =
+    Pair.scale (trace.output.outputCurve.denominatorAt time).normSq
       (Turn.Path.value prepared.edge.negativeConjugateSquare 1 time) := by
   rewrite [quotient_value prepared time mapData frame trace, value_eq prepared time]
   apply Pair.ext <;> dsimp only [Pair.scale] <;> ring1
@@ -103,20 +103,20 @@ The original sphere quarter has unit radius. The same equatorial coordinate
 formula therefore has unit norm before its actual denominator clearing.
 -/
 theorem quotient_norm (trace : FrameChange.Trace change prepared) :
-    (trace.outputPrepared.edge.realPart.eval time) ^ 2 +
-      (trace.outputPrepared.edge.imagPart.eval time) ^ 2 =
-        (trace.outputCurve.denominatorAt time).normSq ^ 2 := by
+    (trace.output.outputPrepared.edge.realPart.eval time) ^ 2 +
+      (trace.output.outputPrepared.edge.imagPart.eval time) ^ 2 =
+        (trace.output.outputCurve.denominatorAt time).normSq ^ 2 := by
   have phase := quotient_value prepared time mapData frame trace
   have first := congrArg Pair.re phase
   have second := congrArg Pair.im phase
-  change trace.outputPrepared.edge.realPart.eval time = _ at first
-  change trace.outputPrepared.edge.imagPart.eval time = _ at second
+  change trace.output.outputPrepared.edge.realPart.eval time = _ at first
+  change trace.output.outputPrepared.edge.imagPart.eval time = _ at second
   have radius := boundaries.arc_radius index time
   rewrite [radiusSquared_eval] at radius
   rewrite [first, second]
   dsimp only [Pair.scale]
   calc
-    _ = (trace.outputCurve.denominatorAt time).normSq ^ 2 *
+    _ = (trace.output.outputCurve.denominatorAt time).normSq ^ 2 *
         ((boundaries.point index 1 time).x * (boundaries.point index 1 time).x +
           (boundaries.point index 1 time).y * (boundaries.point index 1 time).y) ^ 2 := by ring1
     _ = _ := by rewrite [radius]; ring1
@@ -147,23 +147,23 @@ uniform bound from rational pointwise nonvanishing.
 -/
 theorem quotient_coordinate_denominators (trace : FrameChange.Trace change prepared)
     (composition : trace.FullComposition) :
-    4 ≤ trace.coordinates.x.denominator.eval (Point.environment (⟨time, 0⟩ : Point Rational)) ∧
-      4 ≤ trace.coordinates.y.denominator.eval (Point.environment (⟨time, 0⟩ : Point Rational)) := by
+    4 ≤ trace.coordinate.coordinates.x.denominator.eval (Point.environment (⟨time, 0⟩ : Point Rational)) ∧
+      4 ≤ trace.coordinate.coordinates.y.denominator.eval (Point.environment (⟨time, 0⟩ : Point Rational)) := by
   let point : Point Rational := ⟨time, 0⟩
   have sourceLower (axis : Fin 2) :
-      1 ≤ (Point.environment trace.source axis).denominator.eval (Point.environment point) := by
-    rewrite [trace.source_eq, prepared.rationalMap_denominator]
+      1 ≤ (Point.environment trace.coordinate.source axis).denominator.eval (Point.environment point) := by
+    rewrite [trace.coordinate.source_eq, prepared.rationalMap_denominator]
     exact source_denominator_one_le (boundaries := boundaries) (index := index) time
   have source := trace.source_eval time (boundaries.defined index 1 time)
   have first : change.coordinates.x.denominator.eval
-      (fun axis => (Point.environment trace.source axis).eval (Point.environment point)) = 4 := by
-    rewrite [← Sparse.eval_congr _ _ _ (trace.source.coordinate_eval point)]
+      (fun axis => (Point.environment trace.coordinate.source axis).eval (Point.environment point)) = 4 := by
+    rewrite [← Sparse.eval_congr _ _ _ (trace.coordinate.source.coordinate_eval point)]
     rewrite [source]
     exact (coordinates_denominator_on_circle change (boundaries.point index 1 time)
       (boundaries.arc_radius index time)).1
   have second : change.coordinates.y.denominator.eval
-      (fun axis => (Point.environment trace.source axis).eval (Point.environment point)) = 4 := by
-    rewrite [← Sparse.eval_congr _ _ _ (trace.source.coordinate_eval point)]
+      (fun axis => (Point.environment trace.coordinate.source axis).eval (Point.environment point)) = 4 := by
+    rewrite [← Sparse.eval_congr _ _ _ (trace.coordinate.source.coordinate_eval point)]
     rewrite [source]
     exact (coordinates_denominator_on_circle change (boundaries.point index 1 time)
       (boundaries.arc_radius index time)).2
@@ -183,8 +183,8 @@ The equality binds the actual selected output curve to the original composite
 horizontal curve whose coordinate denominators provide the lower bound.
 -/
 theorem quotient_denominator_one_le (trace : FrameChange.Trace change prepared)
-    (composition : trace.FullComposition) (same : trace.outputCurve = trace.horizontal.curve) :
-    1 ≤ (trace.outputCurve.denominatorAt time).normSq := by
+    (composition : trace.FullComposition) (same : trace.output.outputCurve = trace.output.horizontal.curve) :
+    1 ≤ (trace.output.outputCurve.denominatorAt time).normSq := by
   rewrite [same]
   have lower := quotient_coordinate_denominators prepared time trace composition
   have first := (by decide : (1 : Rational) ≤ 4).trans lower.1
@@ -194,14 +194,14 @@ theorem quotient_denominator_one_le (trace : FrameChange.Trace change prepared)
   rewrite [Fraction.Field.one_mul] at product
   have power := Arithmetic.pow_le_pow_direct (by decide : (0 : Rational) ≤ 1) product 2
   rewrite [one_pow] at power
-  rewrite [trace.horizontal.denominator_coordinates]
+  rewrite [trace.output.horizontal.denominator_coordinates]
   change 1 ≤ (_ * _) * (_ * _) + 0 * 0
   exact power.trans_eq (by ring1)
 
 /-- The original supplied metric bank gives the actual new quotient phase at every original quarter parameter. -/
 private theorem quotient_value_cached (trace : FrameChange.Trace change prepared) :
-    Turn.Path.value trace.outputPrepared.edge 1 time =
-      Pair.scale (trace.outputCurve.denominatorAt time).normSq
+    Turn.Path.value trace.output.outputPrepared.edge 1 time =
+      Pair.scale (trace.output.outputCurve.denominatorAt time).normSq
         ⟨(boundaries.point index 1 time).y * (boundaries.point index 1 time).y -
             (boundaries.point index 1 time).x * (boundaries.point index 1 time).x,
           2 * (boundaries.point index 1 time).x * (boundaries.point index 1 time).y⟩ := by
@@ -211,25 +211,25 @@ private theorem quotient_value_cached (trace : FrameChange.Trace change prepared
 
 /-- The same actual retained source and chart banks determine the new quotient edge norm at each original parameter. -/
 private theorem quotient_norm_cached (trace : FrameChange.Trace change prepared) :
-    trace.outputPrepared.edge.realPart.eval time ^ 2 + trace.outputPrepared.edge.imagPart.eval time ^ 2 =
-      (trace.outputCurve.denominatorAt time).normSq ^ 2 := by
+    trace.output.outputPrepared.edge.realPart.eval time ^ 2 + trace.output.outputPrepared.edge.imagPart.eval time ^ 2 =
+      (trace.output.outputCurve.denominatorAt time).normSq ^ 2 := by
   let originalMap := Transition.differential (boundaries.point index 1 time) (boundaries.arc_overlap index time)
   let originalData := Field.Differential.ofPoint metricPartials originalMap.image (metric_admitted originalMap.image)
   exact quotient_norm prepared time originalMap (densityFactor.frame originalData) trace
 
 /-- The actual new quotient edge retains the original quarter's two parameter endpoints. -/
 theorem quotient_endpoints (trace : FrameChange.Trace change prepared) :
-    trace.outputPrepared.edge.start = 0 ∧ trace.outputPrepared.edge.stop = 1 := by
+    trace.output.outputPrepared.edge.start = 0 ∧ trace.output.outputPrepared.edge.stop = 1 := by
   constructor
-  all_goals rewrite [trace.outputPrepared.edge_eq]; rfl
+  all_goals rewrite [trace.output.outputPrepared.edge_eq]; rfl
 
 /-- The actual new quotient curve has strictly positive original denominator quadrance at every parameter. -/
 theorem quotient_scale_positive (trace : FrameChange.Trace change prepared) :
-    0 < (trace.outputCurve.denominatorAt time).normSq := by
+    0 < (trace.output.outputCurve.denominatorAt time).normSq := by
   let originalMap := Transition.differential (boundaries.point index 1 time) (boundaries.arc_overlap index time)
   have domain := change.coordinates_defined (factor := densityFactor) originalMap
     (targetAdmitted := metric_admitted originalMap.image)
-  exact trace.outputPrepared.scale_positive time (trace.defined time (boundaries.defined index 1 time) domain)
+  exact trace.output.outputPrepared.scale_positive time (trace.defined time (boundaries.defined index 1 time) domain)
 
 /-- Construct uniform clearance for the actual quotient edge from its own positive denominator floor.
 
@@ -239,9 +239,9 @@ squared polynomial clearance; no winding or scanner result is assumed.
 -/
 @[expose] def quotientClearance (trace : FrameChange.Trace change prepared) (interval : Interval.Bounds)
     (floor : Rational) (positive : 0 < floor)
-    (lower : ∀ time, interval.Contains time → floor ≤ (trace.outputCurve.denominatorAt time).normSq) :
+    (lower : ∀ time, interval.Contains time → floor ≤ (trace.output.outputCurve.denominatorAt time).normSq) :
     Purelib.Polynomial.Clearance.Pair.Basic.Certificate
-      trace.outputPrepared.edge.realPart trace.outputPrepared.edge.imagPart interval where
+      trace.output.outputPrepared.edge.realPart trace.output.outputPrepared.edge.imagPart interval where
   bound := floor ^ 2
   positive := Arithmetic.pow_pos_direct positive 2
   lower := by
@@ -252,32 +252,34 @@ squared polynomial clearance; no winding or scanner result is assumed.
 /-- The quotient-edge clearance keeps the squared floor of its actual output denominator. -/
 theorem quotientClearance_bound (trace : FrameChange.Trace change prepared) (interval : Interval.Bounds)
     (floor : Rational) (positive : 0 < floor)
-    (lower : ∀ time, interval.Contains time → floor ≤ (trace.outputCurve.denominatorAt time).normSq) :
+    (lower : ∀ time, interval.Contains time → floor ≤ (trace.output.outputCurve.denominatorAt time).normSq) :
     (quotientClearance prepared trace interval floor positive lower).bound = floor ^ 2 := rfl
 
 /-- Independently scan the actual output edge using its own positive uniform denominator floor. -/
 @[expose] def quotientComparison (trace : FrameChange.Trace change prepared)
     (floor : Rational) (positive : 0 < floor)
     (lower : ∀ time, (⟨0, 1, by decide⟩ : Interval.Bounds).Contains time →
-      floor ≤ (trace.outputCurve.denominatorAt time).normSq) :
-    Turn.Path.Winding.Comparison trace.outputPrepared.edge 1 :=
-  let proper : trace.outputPrepared.edge.start < trace.outputPrepared.edge.stop := by
+      floor ≤ (trace.output.outputCurve.denominatorAt time).normSq) :
+    Turn.Path.Winding.Comparison trace.output.outputPrepared.edge 1 :=
+  let proper : trace.output.outputPrepared.edge.start < trace.output.outputPrepared.edge.stop := by
     rewrite [(quotient_endpoints prepared trace).1, (quotient_endpoints prepared trace).2]
     decide
-  let interval : Interval.Bounds := ⟨trace.outputPrepared.edge.start, trace.outputPrepared.edge.stop, proper.le⟩
-  let intervalLower : ∀ time, interval.Contains time → floor ≤ (trace.outputCurve.denominatorAt time).normSq := by
+  let interval : Interval.Bounds :=
+    ⟨trace.output.outputPrepared.edge.start, trace.output.outputPrepared.edge.stop, proper.le⟩
+  let intervalLower : ∀ time, interval.Contains time →
+      floor ≤ (trace.output.outputCurve.denominatorAt time).normSq := by
     intro time inside
     apply lower time
     change 0 ≤ time ∧ time ≤ 1
-    change trace.outputPrepared.edge.start ≤ time ∧ time ≤ trace.outputPrepared.edge.stop at inside
+    change trace.output.outputPrepared.edge.start ≤ time ∧ time ≤ trace.output.outputPrepared.edge.stop at inside
     rewrite [(quotient_endpoints prepared trace).1, (quotient_endpoints prepared trace).2] at inside
     exact inside
   let clearance := quotientClearance prepared trace interval floor positive intervalLower
-  Turn.Path.Winding.Comparison.scan trace.outputPrepared.edge (by decide) proper clearance
+  Turn.Path.Winding.Comparison.scan trace.output.outputPrepared.edge (by decide) proper clearance
 
 /-- The new original quotient comparison covers the same original quarter interval. -/
 theorem quotient_interval (trace : FrameChange.Trace change prepared)
-    (comparison : Turn.Path.Winding.Comparison trace.outputPrepared.edge 1) :
+    (comparison : Turn.Path.Winding.Comparison trace.output.outputPrepared.edge 1) :
     comparison.interval.lower = 0 ∧ comparison.interval.upper = 1 :=
   ⟨comparison.start_eq.trans (quotient_endpoints prepared trace).1,
     comparison.stop_eq.trans (quotient_endpoints prepared trace).2⟩
@@ -285,12 +287,13 @@ theorem quotient_interval (trace : FrameChange.Trace change prepared)
 /-- The two actual polynomial imaginary tables agree after their own original positive denominator scales. -/
 private theorem quotient_imaginary_relation (trace : FrameChange.Trace change prepared) :
     (((boundaries.curve index 1).denominatorAt time).normSq *
-      ((boundaries.curve index 1).denominatorAt time).normSq) * trace.outputPrepared.edge.imagPart.eval time =
-    (trace.outputCurve.denominatorAt time).normSq * prepared.edge.negativeConjugateSquare.imagPart.eval time := by
+      ((boundaries.curve index 1).denominatorAt time).normSq) * trace.output.outputPrepared.edge.imagPart.eval time =
+    (trace.output.outputCurve.denominatorAt time).normSq *
+      prepared.edge.negativeConjugateSquare.imagPart.eval time := by
   have original := congrArg Pair.im (value_eq prepared time)
   have quotient := congrArg Pair.im (quotient_value_cached prepared time trace)
   change prepared.edge.negativeConjugateSquare.imagPart.eval time = _ at original
-  change trace.outputPrepared.edge.imagPart.eval time = _ at quotient
+  change trace.output.outputPrepared.edge.imagPart.eval time = _ at quotient
   rewrite [original, quotient]
   dsimp only [Pair.scale]
   ring1
@@ -298,13 +301,13 @@ private theorem quotient_imaginary_relation (trace : FrameChange.Trace change pr
 /-- On every even original quarter the new actual quotient imaginary table is nonnegative on the entire interval. -/
 theorem quotient_imaginary_nonnegative (trace : FrameChange.Trace change prepared)
     (even : index.val = 0 ∨ index.val = 2) (lower : 0 ≤ time) (upper : time ≤ 1) :
-    0 ≤ trace.outputPrepared.edge.imagPart.eval time := by
+    0 ≤ trace.output.outputPrepared.edge.imagPart.eval time := by
   have product := Arithmetic.mul_nonneg_direct (quotient_scale_positive prepared time trace).le
     (imaginary_nonnegative prepared even time lower upper)
   have relation := quotient_imaginary_relation prepared time trace
   have comparison : 0 * (((boundaries.curve index 1).denominatorAt time).normSq *
       ((boundaries.curve index 1).denominatorAt time).normSq) ≤
-    trace.outputPrepared.edge.imagPart.eval time * (((boundaries.curve index 1).denominatorAt time).normSq *
+    trace.output.outputPrepared.edge.imagPart.eval time * (((boundaries.curve index 1).denominatorAt time).normSq *
       ((boundaries.curve index 1).denominatorAt time).normSq) := by
     rewrite [Fraction.Field.zero_mul_direct, Fraction.Field.mul_comm _
       (((boundaries.curve index 1).denominatorAt time).normSq *
@@ -315,11 +318,11 @@ theorem quotient_imaginary_nonnegative (trace : FrameChange.Trace change prepare
 /-- Each odd original quarter has strictly negative new quotient imaginary readings in its interval interior. -/
 theorem quotient_imaginary_negative (trace : FrameChange.Trace change prepared)
     (odd : ¬(index.val = 0 ∨ index.val = 2)) (lower : 0 < time) (upper : time < 1) :
-    trace.outputPrepared.edge.imagPart.eval time < 0 := by
+    trace.output.outputPrepared.edge.imagPart.eval time < 0 := by
   have product := Arithmetic.mul_neg_of_pos_of_neg_direct (quotient_scale_positive prepared time trace)
     (imaginary_negative prepared odd time lower upper)
   have relation := quotient_imaginary_relation prepared time trace
-  have comparison : trace.outputPrepared.edge.imagPart.eval time *
+  have comparison : trace.output.outputPrepared.edge.imagPart.eval time *
       (((boundaries.curve index 1).denominatorAt time).normSq *
         ((boundaries.curve index 1).denominatorAt time).normSq) <
     0 * (((boundaries.curve index 1).denominatorAt time).normSq *
@@ -332,21 +335,21 @@ theorem quotient_imaginary_negative (trace : FrameChange.Trace change prepared)
 
 /-- The actual new quotient source value is a positive scale of the same original frame axis. -/
 theorem quotient_initial_value (trace : FrameChange.Trace change prepared) :
-    Turn.Path.value trace.outputPrepared.edge 1 0 =
-      Pair.scale (trace.outputCurve.denominatorAt 0).normSq (axis index).value := by
+    Turn.Path.value trace.output.outputPrepared.edge 1 0 =
+      Pair.scale (trace.output.outputCurve.denominatorAt 0).normSq (axis index).value := by
   rewrite [quotient_value_cached prepared 0 trace, (boundaries.arc_endpoints index).1, axis_value]
   rfl
 
 /-- The actual new quotient target value is a positive scale of the same original next frame axis. -/
 theorem quotient_terminal_value (trace : FrameChange.Trace change prepared) :
-    Turn.Path.value trace.outputPrepared.edge 1 1 =
-      Pair.scale (trace.outputCurve.denominatorAt 1).normSq (axis (Quadrant.next index)).value := by
+    Turn.Path.value trace.output.outputPrepared.edge 1 1 =
+      Pair.scale (trace.output.outputCurve.denominatorAt 1).normSq (axis (Quadrant.next index)).value := by
   rewrite [quotient_value_cached prepared 1 trace, (boundaries.arc_endpoints index).2, axis_value]
   rfl
 
 /-- Every supplied actual new comparison retains the same original source axis in its normalization cache. -/
 theorem quotient_initial_direction (trace : FrameChange.Trace change prepared)
-    (comparison : Turn.Path.Winding.Comparison trace.outputPrepared.edge 1) :
+    (comparison : Turn.Path.Winding.Comparison trace.output.outputPrepared.edge 1) :
     comparison.traversal.initial.direction = axis index := by
   apply comparison.traversal.initial.direction_eq_of_scale _
     (quotient_scale_positive prepared comparison.interval.lower trace) (axis index)
@@ -355,7 +358,7 @@ theorem quotient_initial_direction (trace : FrameChange.Trace change prepared)
 
 /-- Every supplied actual new comparison retains the same original target axis in its normalization cache. -/
 theorem quotient_terminal_direction (trace : FrameChange.Trace change prepared)
-    (comparison : Turn.Path.Winding.Comparison trace.outputPrepared.edge 1) :
+    (comparison : Turn.Path.Winding.Comparison trace.output.outputPrepared.edge 1) :
     comparison.traversal.terminal.direction = axis (Quadrant.next index) := by
   apply comparison.traversal.terminal.direction_eq_of_scale _
     (quotient_scale_positive prepared comparison.interval.upper trace) (axis (Quadrant.next index))
@@ -364,7 +367,7 @@ theorem quotient_terminal_direction (trace : FrameChange.Trace change prepared)
 
 /-- The independently scanned actual new quotient quarter has its geometric signed cut count. -/
 theorem quotient_crossings (trace : FrameChange.Trace change prepared)
-    (comparison : Turn.Path.Winding.Comparison trace.outputPrepared.edge 1) :
+    (comparison : Turn.Path.Winding.Comparison trace.output.outputPrepared.edge 1) :
     comparison.traversal.crossings = if index.val = 0 ∨ index.val = 2 then 0 else -1 := by
   rewrite [comparison.traversal.crossings_eq]
   by_cases even : index.val = 0 ∨ index.val = 2
@@ -379,7 +382,7 @@ theorem quotient_crossings (trace : FrameChange.Trace change prepared)
     apply comparison.traversal.cover.crossings_of_lowerArc
     · have original := congrArg Pair.im (quotient_initial_value prepared trace)
       rewrite [(quotient_interval prepared trace comparison).1]
-      change trace.outputPrepared.edge.imagPart.eval 0 = 0
+      change trace.output.outputPrepared.edge.imagPart.eval 0 = 0
       exact original.trans (by
         unfold axis
         rewrite [ite_eq_right even]
@@ -387,8 +390,8 @@ theorem quotient_crossings (trace : FrameChange.Trace change prepared)
         ring1)
     · have original := congrArg Pair.re (quotient_initial_value prepared trace)
       rewrite [(quotient_interval prepared trace comparison).1]
-      change 0 < trace.outputPrepared.edge.realPart.eval 0
-      change trace.outputPrepared.edge.realPart.eval 0 = _ * (axis index).value.re at original
+      change 0 < trace.output.outputPrepared.edge.realPart.eval 0
+      change trace.output.outputPrepared.edge.realPart.eval 0 = _ * (axis index).value.re at original
       rewrite [original]
       unfold axis
       rewrite [ite_eq_right even]
@@ -397,8 +400,8 @@ theorem quotient_crossings (trace : FrameChange.Trace change prepared)
       exact quotient_scale_positive prepared 0 trace
     · have original := congrArg Pair.re (quotient_terminal_value prepared trace)
       rewrite [(quotient_interval prepared trace comparison).2]
-      change trace.outputPrepared.edge.realPart.eval 1 < 0
-      change trace.outputPrepared.edge.realPart.eval 1 = _ * (axis (Quadrant.next index)).value.re at original
+      change trace.output.outputPrepared.edge.realPart.eval 1 < 0
+      change trace.output.outputPrepared.edge.realPart.eval 1 = _ * (axis (Quadrant.next index)).value.re at original
       rewrite [original]
       have nextEven : (Quadrant.next index).val = 0 ∨ (Quadrant.next index).val = 2 := by
         have cases : ∀ value : Quadrant, value = 0 ∨ value = 1 ∨ value = 2 ∨ value = 3 := by decide
@@ -419,7 +422,7 @@ theorem quotient_crossings (trace : FrameChange.Trace change prepared)
 
 /-- The actual new quotient comparison has the same clockwise half-turn lift on each original quarter. -/
 theorem quotient_quarter_turn (trace : FrameChange.Trace change prepared)
-    (comparison : Turn.Path.Winding.Comparison trace.outputPrepared.edge 1) :
+    (comparison : Turn.Path.Winding.Comparison trace.output.outputPrepared.edge 1) :
     comparison.traversal.turn = (Turn.Lifted.halfTurn (by decide : (0 : Rational) < 1)).inverse := by
   unfold Turn.Path.Traversal.turn
   rewrite [quotient_initial_direction prepared trace comparison, quotient_terminal_direction prepared trace comparison,
@@ -435,14 +438,14 @@ theorem quotient_quarter_turn (trace : FrameChange.Trace change prepared)
 /-- The original polynomial phase scan and actual new quotient scan agree by their derived geometric lifts. -/
 theorem quotient_turn_eq (trace : FrameChange.Trace change prepared)
     (original : Turn.Path.Winding.Comparison prepared.edge.negativeConjugateSquare 1)
-    (quotient : Turn.Path.Winding.Comparison trace.outputPrepared.edge 1) :
+    (quotient : Turn.Path.Winding.Comparison trace.output.outputPrepared.edge 1) :
     quotient.traversal.turn = original.traversal.turn :=
   (quotient_quarter_turn prepared trace quotient).trans (quarter_turn prepared original).symm
 
 /-- The actual new quotient quarter retains raw reading minus two independently of its differential rate. -/
 theorem quotient_quarter_raw (trace : FrameChange.Trace change prepared)
-    (comparison : Turn.Path.Winding.Comparison trace.outputPrepared.edge 1) :
-    trace.outputPrepared.edge.doubledWinding = -2 := by
+    (comparison : Turn.Path.Winding.Comparison trace.output.outputPrepared.edge 1) :
+    trace.output.outputPrepared.edge.doubledWinding = -2 := by
   have initial := comparison.traversal.initial.quarterPhase_readback
   have terminal := comparison.traversal.terminal.quarterPhase_readback
   rewrite [quotient_initial_direction prepared trace comparison] at initial
@@ -464,12 +467,12 @@ variable {preparations : boundaries.Preparations}
 
 /-- The original quotient realizations index their own independently retained comparison bank. -/
 abbrev Comparisons (traces : Traces (change := change) preparations) :=
-  DependentVector (fun index => Turn.Path.Winding.Comparison (traces.get index).outputPrepared.edge 1)
+  DependentVector (fun index => Turn.Path.Winding.Comparison (traces.get index).output.outputPrepared.edge 1)
 
 /-- Read the original raw winding values in their actual four-quarter order. -/
 def raw (traces : Traces (change := change) preparations) : Int :=
-  (traces.get 0).outputPrepared.edge.doubledWinding + (traces.get 1).outputPrepared.edge.doubledWinding +
-    (traces.get 2).outputPrepared.edge.doubledWinding + (traces.get 3).outputPrepared.edge.doubledWinding
+  (traces.get 0).output.outputPrepared.edge.doubledWinding + (traces.get 1).output.outputPrepared.edge.doubledWinding +
+    (traces.get 2).output.outputPrepared.edge.doubledWinding + (traces.get 3).output.outputPrepared.edge.doubledWinding
 
 namespace Comparisons
 

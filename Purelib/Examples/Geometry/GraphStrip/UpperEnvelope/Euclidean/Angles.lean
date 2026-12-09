@@ -1,4 +1,5 @@
 module
+import Purelib.Examples.Geometry.GraphStrip.UpperEnvelope.Incidence
 
 public import Purelib.Examples.Geometry.GraphStrip.UpperEnvelope.Euclidean.Arc
 import Purelib.Examples.Geometry.GraphStrip.UpperEnvelope.Euclidean.Clock

@@ -12,11 +12,17 @@
                              [(str (inputs/repository)) (str (cli/invocation-path ".")) args])
           environment (into {} (System/getenv))
           prepared? (= "--lake-prepared" (first args))
-          _ (when prepared? (cli/usage! (= 3 (count args)) "expected Lake handoff path and digest"))
+          prepared-progress (when (and prepared? (= 5 (count args)) (= "--progress" (nth args 3)))
+                              (let [v (try (Long/parseLong (nth args 4)) (catch NumberFormatException _ nil))]
+                                (cli/usage! (and v (pos? v)) "expected positive integer for --progress")
+                                v))
+          _ (when prepared?
+              (cli/usage! (or (= 3 (count args)) (some? prepared-progress))
+                          "expected Lake handoff path and digest (with optional --progress N)"))
           options (when-not prepared? (workflow/arguments args environment))]
       (System/exit
         (cond (:help options) (do (println workflow/usage) 0)
-              (and controller? prepared?) (workflow/check-prepared! root (second args) (nth args 2) environment)
+              (and controller? prepared?) (workflow/check-prepared! root (second args) (nth args 2) environment prepared-progress)
               controller? (workflow/check! root cwd options environment)
               :else (let [{:keys [heap-mib processors]} (workflow/controller-budget (System/getenv))]
                       (driver/exit-code

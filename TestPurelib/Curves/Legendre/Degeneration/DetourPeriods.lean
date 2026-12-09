@@ -170,8 +170,8 @@ private theorem retainedPaired_waist {degreeBound : Nat}
     let span := acquired.assignments.spanning routed coordinates cut.geometry cut.integral cut.normal.normal
     let domains := FaceDomainBank.build lifted.frames base.faces.regulars
     let forms := Table.forms parameter
-    let banks := FacePrimitiveBank.ofForms (⟨0⟩ : Hyperelliptic.Differentials.Basic.Differential 1)
-      primitiveIndex domains forms
+    let banks := FacePrimitiveBank.ofForms
+      (⟨⟨0, by decide⟩⟩ : Hyperelliptic.Differentials.Basic.Differential 1) primitiveIndex domains forms
     let channelValues : Fin 6 → List Canonical := fun channel =>
       let bank := banks.get channel
       acquired.assignments.values (fun _ route => bank.edgeIncrement route)
@@ -669,7 +669,7 @@ private def retainedMiddle_stage_corners
       budgets gridIndex (Data.Nat.Order.le_max_left _ _) below attempt.preparations originalStage exactSources numerics
     exact ⟨⟨retained.1.val, (congrArg (fun stage => stage.sources) retained.1.property).trans exactSources⟩,
       ⟨retained.2.val, retained.2.property.2⟩⟩
-  cases attempt.2.2.2.2.2.1 with
+  cases attempt.decision with
   | isTrue paid =>
       let completed := PreparedParents.StageAttempt.Completed.ofReady attempt paid
       have retained := PreparedParents.StageAttempt.Completion.stage_sources completed.1 completed.2

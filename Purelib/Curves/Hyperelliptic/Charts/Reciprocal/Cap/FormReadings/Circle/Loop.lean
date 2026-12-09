@@ -137,10 +137,10 @@ theorem get_programs_stage_index (entries : Integral.Entries base nonzero) (cach
     (bounds : InverseModelPrimitiveBounds.PrimitiveDerivativeBounds root cap.polynomial)
     (edges : DyadicEdges 0 start finish) (quarter : Fin Integral.quarters.length) (index : Nat) :
     ((((programs (unitBound := unitBound) (collarBound := collarBound)
-      entries cached pairs degreeBound bounds edges).get quarter).2.2.stage index).model).1 = index := by
+      entries cached pairs degreeBound bounds edges).get quarter).program.stage index).model).1 = index := by
   have whole := get_programs (unitBound := unitBound) (collarBound := collarBound)
     entries cached pairs degreeBound bounds edges quarter
-  have projected := congrArg (fun value => ((value.2.2.stage index).model).1) whole
+  have projected := congrArg (fun value => ((value.program.stage index).model).1) whole
   exact projected.trans (Circle.program_stage_index
     (unitBound := (Integral.quarterBase_normSq base _).trans_le unitBound)
     (collarBound := (Integral.quarterBase_normSq base _).trans_le collarBound)
@@ -154,7 +154,7 @@ theorem get_programs_stage_index (entries : Integral.Entries base nonzero) (cach
     (base := Integral.quarterBase base (Integral.quarters[index.val]'index.isLt))
     (unitBound := (Integral.quarterBase_normSq base _).trans_le unitBound)
     (collarBound := (Integral.quarterBase_normSq base _).trans_le collarBound)
-    (actual := (entries.get index).1) start finish (stored.get index).2.1.val
+    (actual := (entries.get index).1) start finish (stored.get index).budget.val
 
 /-- The exact balanced sum operations on the four same supplied original quarter budgets. -/
 @[expose] def sumOperations (stored : Programs (unitBound := unitBound) (collarBound := collarBound)
@@ -165,19 +165,19 @@ theorem get_programs_stage_index (entries : Integral.Entries base nonzero) (cach
 /-- The balanced coherent sum retains the four actual original quarter output channels. -/
 def channels (stored : Programs (unitBound := unitBound) (collarBound := collarBound)
     entries cached bounds edges) :=
-  ((stored.get ⟨0, by decide +kernel⟩).2.2.output.add
-    (stored.get ⟨1, by decide +kernel⟩).2.2.output).add
-  ((stored.get ⟨2, by decide +kernel⟩).2.2.output.add
-    (stored.get ⟨3, by decide +kernel⟩).2.2.output)
+  ((stored.get ⟨0, by decide +kernel⟩).program.output.add
+    (stored.get ⟨1, by decide +kernel⟩).program.output).add
+  ((stored.get ⟨2, by decide +kernel⟩).program.output.add
+    (stored.get ⟨3, by decide +kernel⟩).program.output)
 
 /-- The complete channel sum keeps the four actual supplied original quarter output channels in balanced order. -/
 theorem channels_eq (stored : Programs (unitBound := unitBound) (collarBound := collarBound)
     entries cached bounds edges) :
     stored.channels =
-      ((stored.get ⟨0, by decide +kernel⟩).2.2.output.add
-        (stored.get ⟨1, by decide +kernel⟩).2.2.output).add
-      ((stored.get ⟨2, by decide +kernel⟩).2.2.output.add
-        (stored.get ⟨3, by decide +kernel⟩).2.2.output) := by
+      ((stored.get ⟨0, by decide +kernel⟩).program.output.add
+        (stored.get ⟨1, by decide +kernel⟩).program.output).add
+      ((stored.get ⟨2, by decide +kernel⟩).program.output.add
+        (stored.get ⟨3, by decide +kernel⟩).program.output) := by
   unfold channels
   rfl
 
@@ -196,18 +196,18 @@ comparison handler. No Laurent or physical integral identity is assumed.
 -/
 def concatenate (stored : Programs (unitBound := unitBound) (collarBound := collarBound)
     entries cached bounds edges) : stored.Result := by
-  let first := (stored.get ⟨0, by decide +kernel⟩).2.2
-  let second := (stored.get ⟨1, by decide +kernel⟩).2.2
-  let third := (stored.get ⟨2, by decide +kernel⟩).2.2
-  let fourth := (stored.get ⟨3, by decide +kernel⟩).2.2
+  let first := (stored.get ⟨0, by decide +kernel⟩).program
+  let second := (stored.get ⟨1, by decide +kernel⟩).program
+  let third := (stored.get ⟨2, by decide +kernel⟩).program
+  let fourth := (stored.get ⟨3, by decide +kernel⟩).program
   exact first.addFour second third fourth
 
 /-- The complete produced loop programme is the literal balanced addition of the four supplied original programmes. -/
 theorem concatenate_program (stored : Programs (unitBound := unitBound) (collarBound := collarBound)
     entries cached bounds edges) :
     stored.concatenate.1 =
-      (((stored.get ⟨0, by decide +kernel⟩).2.2.add (stored.get ⟨1, by decide +kernel⟩).2.2).add
-        ((stored.get ⟨2, by decide +kernel⟩).2.2.add (stored.get ⟨3, by decide +kernel⟩).2.2)) := by
+      (((stored.get ⟨0, by decide +kernel⟩).program.add (stored.get ⟨1, by decide +kernel⟩).program).add
+        ((stored.get ⟨2, by decide +kernel⟩).program.add (stored.get ⟨3, by decide +kernel⟩).program)) := by
   unfold concatenate
   exact CertifiedProgram.Program.addFour_program _ _ _ _
 
@@ -215,14 +215,14 @@ theorem concatenate_program (stored : Programs (unitBound := unitBound) (collarB
 theorem concatenate_stage (stored : Programs (unitBound := unitBound) (collarBound := collarBound)
     entries cached bounds edges) (index : Nat) :
     stored.concatenate.1.stage index =
-      ((((stored.get ⟨0, by decide +kernel⟩).2.2.stage index).add
-        ((stored.get ⟨1, by decide +kernel⟩).2.2.stage index)).add
-      (((stored.get ⟨2, by decide +kernel⟩).2.2.stage index).add
-        ((stored.get ⟨3, by decide +kernel⟩).2.2.stage index))) := by
-  let first := (stored.get ⟨0, by decide +kernel⟩).2.2
-  let second := (stored.get ⟨1, by decide +kernel⟩).2.2
-  let third := (stored.get ⟨2, by decide +kernel⟩).2.2
-  let fourth := (stored.get ⟨3, by decide +kernel⟩).2.2
+      ((((stored.get ⟨0, by decide +kernel⟩).program.stage index).add
+        ((stored.get ⟨1, by decide +kernel⟩).program.stage index)).add
+      (((stored.get ⟨2, by decide +kernel⟩).program.stage index).add
+        ((stored.get ⟨3, by decide +kernel⟩).program.stage index))) := by
+  let first := (stored.get ⟨0, by decide +kernel⟩).program
+  let second := (stored.get ⟨1, by decide +kernel⟩).program
+  let third := (stored.get ⟨2, by decide +kernel⟩).program
+  let fourth := (stored.get ⟨3, by decide +kernel⟩).program
   have outer := (first.add second).add_stage (third.add fourth) index
   have inner := congrArg₂ CertifiedProgram.CachedModel.add
     (first.add_stage second index) (third.add_stage fourth index)
@@ -232,14 +232,14 @@ theorem concatenate_stage (stored : Programs (unitBound := unitBound) (collarBou
 theorem concatenate_sample (stored : Programs (unitBound := unitBound) (collarBound := collarBound)
     entries cached bounds edges) (index : Nat) :
     (stored.concatenate.1.stage index).sample =
-      (((stored.get ⟨0, by decide +kernel⟩).2.2.stage index).sample +
-        ((stored.get ⟨1, by decide +kernel⟩).2.2.stage index).sample) +
-      (((stored.get ⟨2, by decide +kernel⟩).2.2.stage index).sample +
-        ((stored.get ⟨3, by decide +kernel⟩).2.2.stage index).sample) := by
-  let first := (stored.get ⟨0, by decide +kernel⟩).2.2
-  let second := (stored.get ⟨1, by decide +kernel⟩).2.2
-  let third := (stored.get ⟨2, by decide +kernel⟩).2.2
-  let fourth := (stored.get ⟨3, by decide +kernel⟩).2.2
+      (((stored.get ⟨0, by decide +kernel⟩).program.stage index).sample +
+        ((stored.get ⟨1, by decide +kernel⟩).program.stage index).sample) +
+      (((stored.get ⟨2, by decide +kernel⟩).program.stage index).sample +
+        ((stored.get ⟨3, by decide +kernel⟩).program.stage index).sample) := by
+  let first := (stored.get ⟨0, by decide +kernel⟩).program
+  let second := (stored.get ⟨1, by decide +kernel⟩).program
+  let third := (stored.get ⟨2, by decide +kernel⟩).program
+  let fourth := (stored.get ⟨3, by decide +kernel⟩).program
   have outer := (first.add second).add_sample (third.add fourth) index
   have inner := congrArg₂ (fun first last : Canonical => first + last)
     (first.add_sample second index) (third.add_sample fourth index)

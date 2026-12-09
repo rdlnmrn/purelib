@@ -67,9 +67,18 @@ variable {argument budget leading}
 /-- The paid original model type retains the same sample nodes, budget, parent reading and radial cap. -/
 @[expose] def Model (request : Request argument budget leading) (samples : Samples request)
     (reading : GaussianReading parent embed) (gain_eq : reading.gain = gain) :=
-  Sampled budget reading gain_eq samples.nodes (request.radial.cap * request.sources.inverseNorm)
+  Sampled budget reading gain_eq samples.nodes (request.radial.cap * request.sources.scaling.inverseNorm)
 
 end Higher
+
+section
+
+variable
+  {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
+  {source : FTA.Squarefree.BoxResult polynomial} {locations : HigherLocations clearance source}
+  (argument : Approximation locations) {K : Type u} [ring : CommRing K] [equality : DecidableEq K]
+  {formal : DensePolynomial K} {tower : Tower K ring equality formal} {parent : Weight K}
+  {gain radius target tolerance : Rational} {parameters : Parameters tower parent gain radius}
 
 set_option genInjectivity false in
 /-- An original higher owner family and its same source-paid formal root reading.
@@ -80,12 +89,7 @@ original expansion construct the cached final reading. No root enumeration,
 geometric label or final radial assertion is supplied separately.
 The fixed tower radius covers the same original argument's sample ceiling.
 -/
-structure Higher {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
-    {source : FTA.Squarefree.BoxResult polynomial} {locations : HigherLocations clearance source}
-    (argument : Approximation locations) {K : Type u} [ring : CommRing K] [equality : DecidableEq K]
-    {formal : DensePolynomial K} {tower : Tower K ring equality formal} {parent : Weight K}
-    {gain radius target tolerance : Rational} {parameters : Parameters tower parent gain radius}
-    (budget : Budget parameters target tolerance) {embed : Canonical → K}
+structure Higher (budget : Budget parameters target tolerance) {embed : Canonical → K}
     (leading : Leading tower embed polynomial.leadingCoeff) (reading : GaussianReading parent embed)
     (gain_eq : reading.gain = gain) (sourceEq : polynomial = Dense.Map.map reading.read formal)
     (radiusBound : argument.request.radius ≤ radius) where
@@ -104,6 +108,8 @@ structure Higher {polynomial : CoefficientPolynomial} {clearance : Certificate p
   /-- The model consumes the same original Gaussian factor and actual expansion without replay. -/
   model_eq : model = request.sources.realize reading gain_eq polynomial sourceEq samples.nodes
     samples.expansion (fun point member => (samples.node_bounds point member).trans radiusBound) samples.payment
+
+end
 
 constructive_injectivity Higher
 
@@ -232,15 +238,15 @@ theorem radial (higher : Higher argument budget leading reading gain_eq sourceEq
     (index : Fin tower.blocks.length) :
     match (locations.refinementAt (argument.request.trackIndex (higher.localIndex index))).side with
     | .negative _ => Norm.Basic.normSq (higher.model.realization.finalReading.read
-        (tower.blocks[index.val]'index.isLt).point) ≤ higher.request.originalRadial.ceiling
-    | .positive _ => higher.request.originalRadial.floor ≤ Norm.Basic.normSq
+        (tower.blocks[index.val]'index.isLt).point) ≤ higher.request.originalRadial.collar.ceiling
+    | .positive _ => higher.request.originalRadial.collar.floor ≤ Norm.Basic.normSq
         (higher.model.realization.finalReading.read (tower.blocks[index.val]'index.isLt).point) := by
   let request := higher.request.originalRadial
   let sampled : Sampled budget reading gain_eq higher.samples.nodes
-      (request.cap * higher.request.sources.inverseNorm) :=
+      (request.cap * higher.request.sources.scaling.inverseNorm) :=
     { realization := higher.model.realization
       matched := (congrArg (fun cap => Matched higher.model.realization.finalReading.read
-        (cap * higher.request.sources.inverseNorm) tower.blocks higher.samples.nodes)
+        (cap * higher.request.sources.scaling.inverseNorm) tower.blocks higher.samples.nodes)
           higher.request.originalRadial_cap).symm ▸ higher.model.matched }
   have candidateBound : Norm.Basic.normSq
       (higher.samples.nodes[index.val]'(sampled.matched.nodeBound index)) ≤ radius := by
@@ -272,7 +278,7 @@ theorem inside (higher : Higher argument budget leading reading gain_eq sourceEq
     (index : Fin tower.blocks.length)
     (label : locations.insideAt (argument.request.trackIndex (higher.localIndex index)) = true) :
     Norm.Basic.normSq (higher.model.realization.finalReading.read (tower.blocks[index.val]'index.isLt).point) ≤
-      higher.request.originalRadial.ceiling := by
+      higher.request.originalRadial.collar.ceiling := by
   have bounded := higher.radial index
   change (locations.refinementAt (argument.request.trackIndex (higher.localIndex index))).side.isNegative = true
     at label
@@ -288,7 +294,7 @@ theorem inside (higher : Higher argument budget leading reading gain_eq sourceEq
 theorem outside (higher : Higher argument budget leading reading gain_eq sourceEq radiusBound)
     (index : Fin tower.blocks.length)
     (label : locations.insideAt (argument.request.trackIndex (higher.localIndex index)) = false) :
-    higher.request.originalRadial.floor ≤
+    higher.request.originalRadial.collar.floor ≤
       Norm.Basic.normSq (higher.model.realization.finalReading.read (tower.blocks[index.val]'index.isLt).point) := by
   have bounded := higher.radial index
   change (locations.refinementAt (argument.request.trackIndex (higher.localIndex index))).side.isNegative = false

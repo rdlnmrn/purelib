@@ -191,11 +191,87 @@ section
 -- Keep generated record helpers from expanding the retained arithmetic bounds.
 attribute [local irreducible] Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.mul
 
-open Purelib in
-open Purelib.Geometry.Rational in
-open Purelib.Polynomial in
-open Purelib.Polynomial.Dense.Gaussian in
-open Purelib.Riemann.RootContinuation in
+open Purelib
+open Purelib.Geometry.Rational
+open Purelib.Polynomial
+open Purelib.Polynomial.Dense.Gaussian
+open Purelib.Riemann.RootContinuation
+
+set_option genInjectivity false in
+/-- Retained point ambient radius, symmetric point ambient box and polynomial Lipschitz majorant. -/
+structure BoundsPointData where
+  /-- The retained positive radius of the enlarged point ambient box. -/
+  pointRadius : Coordinate
+  /-- The retained symmetric point ambient box. -/
+  pointAmbient : Box
+  /-- The cached positive polynomial Lipschitz majorant on the point ambient box. -/
+  slope : Coordinate
+
+set_option genInjectivity false in
+/-- Retained root ambient, seed-norm, root-diameter, predicted clearance and common neighborhood radius. -/
+structure BoundsRootData where
+  /-- The retained uniform ambient box for the original segment's prepared roots. -/
+  rootAmbient : Box
+  /-- The cached squared-norm bound of the retained root ambient box. -/
+  rootNorm : Coordinate
+  /-- The cached uniform squared-norm majorant for prepared inverse seeds. -/
+  seedNorm : Coordinate
+  /-- The positive retained squared-diameter request for uniform root preparation. -/
+  rootDiameter : Coordinate
+  /-- The retained common predicted root-continuation clearance. -/
+  clearance : Coordinate
+  /-- The retained positive common radius for observations, seed error and continuation movement. -/
+  radius : Coordinate
+
+set_option genInjectivity false in
+/-- Exact provenance and positivity laws for retained point ambient and Lipschitz slope caches. -/
+structure BoundsPointLaws (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode)
+    (requested : Option (Bounds.PointRadius segment)) (point : BoundsPointData) : Prop where
+  /-- The point radius is the supplied certified enlargement or the exact original default. -/
+  pointRadius_eq : point.pointRadius = Bounds.PointRadius.value segment requested
+  /-- The retained point ambient radius is strictly positive. -/
+  pointRadius_positive : 0 < point.pointRadius
+  /-- The point ambient is exactly the symmetric box with the retained radius. -/
+  pointAmbient_eq : point.pointAmbient = Box.symmetric point.pointRadius pointRadius_positive.le
+  /-- The slope equals the exact original dense polynomial box Lipschitz bound. -/
+  slope_eq : point.slope = Bounds.Box.denseLipschitzBound polynomial point.pointAmbient
+  /-- The retained polynomial slope majorant is strictly positive. -/
+  slope_positive : 0 < point.slope
+
+set_option genInjectivity false in
+/-- Exact provenance and nonnegativity laws for retained root ambient, norm and seed majorant caches. -/
+structure BoundsRootLaws (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode)
+    (roots : BoundsRootData) : Prop where
+  /-- The box is exactly the original uniform root ambient construction. -/
+  rootAmbient_eq : roots.rootAmbient = UniformSquareRootPreparation.rootAmbient segment
+  /-- The cache equals that original root box's exact squared-norm bound. -/
+  rootNorm_eq : roots.rootNorm = roots.rootAmbient.normSqBound
+  /-- The retained root norm majorant is nonnegative. -/
+  rootNorm_nonnegative : 0 ≤ roots.rootNorm
+  /-- The seed norm majorant is the retained root norm divided by the original segment clearance. -/
+  seedNorm_eq : roots.seedNorm = roots.rootNorm / segment.clearanceBound
+  /-- The retained seed norm majorant is nonnegative. -/
+  seedNorm_nonnegative : 0 ≤ roots.seedNorm
+
+set_option genInjectivity false in
+/-- Exact provenance and positivity laws for retained root diameter, clearance and neighborhood radius caches. -/
+structure BoundsContinuationLaws (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode)
+    (point : BoundsPointData) (roots : BoundsRootData) : Prop where
+  /-- The requested diameter is one one-thousand-twenty-fourth divided by the retained seed majorant plus one. -/
+  rootDiameter_eq : roots.rootDiameter = (1 / 1024) / (roots.seedNorm + 1)
+  /-- The retained root-diameter request is strictly positive. -/
+  rootDiameter_positive : 0 < roots.rootDiameter
+  /-- The clearance equals the original uniform preparation prediction at the retained root diameter. -/
+  clearance_eq : roots.clearance = UniformSquareRootPreparation.predictedClearance segment roots.rootDiameter
+  /-- The retained predicted continuation clearance is strictly positive. -/
+  clearance_positive : 0 < roots.clearance
+  /-- The radius equals the exact minimum of the three retained observation and squared-variation radii. -/
+  radius_eq : roots.radius = min (variationRadius segment.clearanceBound point.slope)
+    (min (squaredVariationRadius (1 / 64) (point.slope * roots.seedNorm ^ 2))
+      (squaredVariationRadius roots.clearance point.slope))
+  /-- The retained common neighborhood radius is strictly positive. -/
+  radius_positive : 0 < roots.radius
+
 set_option genInjectivity false in
 /-- Uniform cached point, root, seed and continuation bounds for an original cleared polynomial segment.
 
@@ -203,42 +279,16 @@ Exact equations retain the enlarged point ambient box, polynomial Lipschitz majo
 diameter, predicted clearance and a positive common observation radius. -/
 structure Bounds (segment : Geometry.ClearPath.ClearSegment polynomial ambient start finish mode)
     (requested : optParam (Option (Bounds.PointRadius segment)) none) where
-  /-- The retained positive radius of the enlarged point ambient box. -/ pointRadius : Coordinate
-  /-- The point radius is the supplied certified enlargement or the exact original default. -/
-    pointRadius_eq : pointRadius = Bounds.PointRadius.value segment requested
-  /-- The retained point ambient radius is strictly positive. -/ pointRadius_positive : 0 < pointRadius
-  /-- The retained symmetric point ambient box. -/ pointAmbient : Box
-  /-- The point ambient is exactly the symmetric box with the retained radius. -/ pointAmbient_eq : pointAmbient =
-    Box.symmetric pointRadius pointRadius_positive.le
-  /-- The cached positive polynomial Lipschitz majorant on the point ambient box. -/ slope : Coordinate
-  /-- The slope equals the exact original dense polynomial box Lipschitz bound. -/ slope_eq : slope =
-    Bounds.Box.denseLipschitzBound polynomial pointAmbient
-  /-- The retained polynomial slope majorant is strictly positive. -/ slope_positive : 0 < slope
-  /-- The retained uniform ambient box for the original segment's prepared roots. -/ rootAmbient : Box
-  /-- The box is exactly the original uniform root ambient construction. -/ rootAmbient_eq : rootAmbient =
-    UniformSquareRootPreparation.rootAmbient segment
-  /-- The cached squared-norm bound of the retained root ambient box. -/ rootNorm : Coordinate
-  /-- The cache equals that original root box's exact squared-norm bound. -/ rootNorm_eq : rootNorm =
-    rootAmbient.normSqBound
-  /-- The retained root norm majorant is nonnegative. -/ rootNorm_nonnegative : 0 ≤ rootNorm
-  /-- The cached uniform squared-norm majorant for prepared inverse seeds. -/ seedNorm : Coordinate
-  /-- The seed norm majorant is the retained root norm divided by the original segment clearance. -/ seedNorm_eq :
-    seedNorm = rootNorm / segment.clearanceBound
-  /-- The retained seed norm majorant is nonnegative. -/ seedNorm_nonnegative : 0 ≤ seedNorm
-  /-- The positive retained squared-diameter request for uniform root preparation. -/ rootDiameter : Coordinate
-  /-- The requested diameter is one one-thousand-twenty-fourth divided by the retained seed majorant plus one. -/
-    rootDiameter_eq : rootDiameter = (1 / 1024) / (seedNorm + 1)
-  /-- The retained root-diameter request is strictly positive. -/ rootDiameter_positive : 0 < rootDiameter
-  /-- The retained common predicted root-continuation clearance. -/ clearance : Coordinate
-  /-- The clearance equals the original uniform preparation prediction at the retained root diameter. -/ clearance_eq :
-    clearance = UniformSquareRootPreparation.predictedClearance segment rootDiameter
-  /-- The retained predicted continuation clearance is strictly positive. -/ clearance_positive : 0 < clearance
-  /-- The retained positive common radius for observations, seed error and continuation movement. -/ radius : Coordinate
-  /-- The radius equals the exact minimum of the three retained observation and squared-variation radii. -/ radius_eq :
-    radius = min (variationRadius segment.clearanceBound slope)
-    (min (squaredVariationRadius (1 / 64) (slope * seedNorm ^ 2))
-      (squaredVariationRadius clearance slope))
-  /-- The retained common neighborhood radius is strictly positive. -/ radius_positive : 0 < radius
+  /-- Retained point ambient and Lipschitz slope caches. -/
+  point : BoundsPointData
+  /-- Retained root ambient, seed-norm, diameter, clearance and neighborhood radius caches. -/
+  roots : BoundsRootData
+  /-- Provenance and positivity laws for the retained point ambient and Lipschitz slope. -/
+  pointLaws : BoundsPointLaws segment requested point
+  /-- Provenance and nonnegativity laws for the retained root ambient, norm and seed majorant. -/
+  rootLaws : BoundsRootLaws segment roots
+  /-- Provenance and positivity laws for the retained root diameter, clearance and neighborhood radius. -/
+  continuationLaws : BoundsContinuationLaws segment point roots
 
 constructive_injectivity Bounds
 
@@ -249,6 +299,33 @@ namespace Bounds
 variable {segment : ClearSegment polynomial ambient start finish mode}
 variable {requested : Option (PointRadius segment)}
 
+/-- The retained positive radius of the enlarged point ambient box. -/
+abbrev pointRadius (bounds : Bounds segment requested) : Coordinate := bounds.point.pointRadius
+
+/-- The retained symmetric point ambient box. -/
+abbrev pointAmbient (bounds : Bounds segment requested) : Box := bounds.point.pointAmbient
+
+/-- The cached positive polynomial Lipschitz majorant on the point ambient box. -/
+abbrev slope (bounds : Bounds segment requested) : Coordinate := bounds.point.slope
+
+/-- The retained uniform ambient box for the original segment's prepared roots. -/
+abbrev rootAmbient (bounds : Bounds segment requested) : Box := bounds.roots.rootAmbient
+
+/-- The cached squared-norm bound of the retained root ambient box. -/
+abbrev rootNorm (bounds : Bounds segment requested) : Coordinate := bounds.roots.rootNorm
+
+/-- The cached uniform squared-norm majorant for prepared inverse seeds. -/
+abbrev seedNorm (bounds : Bounds segment requested) : Coordinate := bounds.roots.seedNorm
+
+/-- The positive retained squared-diameter request for uniform root preparation. -/
+abbrev rootDiameter (bounds : Bounds segment requested) : Coordinate := bounds.roots.rootDiameter
+
+/-- The retained common predicted root-continuation clearance. -/
+abbrev clearance (bounds : Bounds segment requested) : Coordinate := bounds.roots.clearance
+
+/-- The retained positive common radius for observations, seed error and continuation movement. -/
+abbrev radius (bounds : Bounds segment requested) : Coordinate := bounds.roots.radius
+
 section
 
 open Purelib
@@ -257,6 +334,81 @@ open Purelib.Geometry.Rational
 open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian
 open Purelib.Riemann.RootContinuation
+
+/-- The point radius is the supplied certified enlargement or the exact original default. -/
+theorem pointRadius_eq (bounds : Bounds segment requested) :
+    bounds.pointRadius = PointRadius.value segment requested :=
+  bounds.pointLaws.pointRadius_eq
+
+/-- The retained point ambient radius is strictly positive. -/
+theorem pointRadius_positive (bounds : Bounds segment requested) : 0 < bounds.pointRadius :=
+  bounds.pointLaws.pointRadius_positive
+
+/-- The point ambient is exactly the symmetric box with the retained radius. -/
+theorem pointAmbient_eq (bounds : Bounds segment requested) :
+    bounds.pointAmbient = Box.symmetric bounds.pointRadius bounds.pointRadius_positive.le :=
+  bounds.pointLaws.pointAmbient_eq
+
+/-- The slope equals the exact original dense polynomial box Lipschitz bound. -/
+theorem slope_eq (bounds : Bounds segment requested) :
+    bounds.slope = Bounds.Box.denseLipschitzBound polynomial bounds.pointAmbient :=
+  bounds.pointLaws.slope_eq
+
+/-- The retained polynomial slope majorant is strictly positive. -/
+theorem slope_positive (bounds : Bounds segment requested) : 0 < bounds.slope :=
+  bounds.pointLaws.slope_positive
+
+/-- The box is exactly the original uniform root ambient construction. -/
+theorem rootAmbient_eq (bounds : Bounds segment requested) :
+    bounds.rootAmbient = UniformSquareRootPreparation.rootAmbient segment :=
+  bounds.rootLaws.rootAmbient_eq
+
+/-- The cache equals that original root box's exact squared-norm bound. -/
+theorem rootNorm_eq (bounds : Bounds segment requested) :
+    bounds.rootNorm = bounds.rootAmbient.normSqBound :=
+  bounds.rootLaws.rootNorm_eq
+
+/-- The retained root norm majorant is nonnegative. -/
+theorem rootNorm_nonnegative (bounds : Bounds segment requested) : 0 ≤ bounds.rootNorm :=
+  bounds.rootLaws.rootNorm_nonnegative
+
+/-- The seed norm majorant is the retained root norm divided by the original segment clearance. -/
+theorem seedNorm_eq (bounds : Bounds segment requested) :
+    bounds.seedNorm = bounds.rootNorm / segment.clearanceBound :=
+  bounds.rootLaws.seedNorm_eq
+
+/-- The retained seed norm majorant is nonnegative. -/
+theorem seedNorm_nonnegative (bounds : Bounds segment requested) : 0 ≤ bounds.seedNorm :=
+  bounds.rootLaws.seedNorm_nonnegative
+
+/-- The requested diameter is one one-thousand-twenty-fourth divided by the retained seed majorant plus one. -/
+theorem rootDiameter_eq (bounds : Bounds segment requested) :
+    bounds.rootDiameter = (1 / 1024) / (bounds.seedNorm + 1) :=
+  bounds.continuationLaws.rootDiameter_eq
+
+/-- The retained root-diameter request is strictly positive. -/
+theorem rootDiameter_positive (bounds : Bounds segment requested) : 0 < bounds.rootDiameter :=
+  bounds.continuationLaws.rootDiameter_positive
+
+/-- The clearance equals the original uniform preparation prediction at the retained root diameter. -/
+theorem clearance_eq (bounds : Bounds segment requested) :
+    bounds.clearance = UniformSquareRootPreparation.predictedClearance segment bounds.rootDiameter :=
+  bounds.continuationLaws.clearance_eq
+
+/-- The retained predicted continuation clearance is strictly positive. -/
+theorem clearance_positive (bounds : Bounds segment requested) : 0 < bounds.clearance :=
+  bounds.continuationLaws.clearance_positive
+
+/-- The radius equals the exact minimum of the three retained observation and squared-variation radii. -/
+theorem radius_eq (bounds : Bounds segment requested) :
+    bounds.radius = min (variationRadius segment.clearanceBound bounds.slope)
+      (min (squaredVariationRadius (1 / 64) (bounds.slope * bounds.seedNorm ^ 2))
+        (squaredVariationRadius bounds.clearance bounds.slope)) :=
+  bounds.continuationLaws.radius_eq
+
+/-- The retained common neighborhood radius is strictly positive. -/
+theorem radius_positive (bounds : Bounds segment requested) : 0 < bounds.radius :=
+  bounds.continuationLaws.radius_positive
 
 /-- Cache uniform primitive-neighborhood bounds from the original cleared segment.
 
@@ -291,31 +443,36 @@ def build (segment : Geometry.ClearPath.ClearSegment polynomial ambient start fi
     (Basic.lt_min (squaredVariationRadius_positive _ _)
       (squaredVariationRadius_positive _ _))
   exact
-    { pointRadius := pointRadius
-      pointRadius_eq := rfl
-      pointRadius_positive := pointPositive
-      pointAmbient := pointAmbient
-      pointAmbient_eq := rfl
-      slope := slope
-      slope_eq := rfl
-      slope_positive := slopePositive
-      rootAmbient := rootAmbient
-      rootAmbient_eq := rfl
-      rootNorm := rootNorm
-      rootNorm_eq := rfl
-      rootNorm_nonnegative := rootNonnegative
-      seedNorm := seedNorm
-      seedNorm_eq := rfl
-      seedNorm_nonnegative := seedNonnegative
-      rootDiameter := rootDiameter
-      rootDiameter_eq := rfl
-      rootDiameter_positive := diameterPositive
-      clearance := clearance
-      clearance_eq := rfl
-      clearance_positive := clearancePositive
-      radius := radius
-      radius_eq := rfl
-      radius_positive := radiusPositive }
+    { point :=
+        { pointRadius := pointRadius
+          pointAmbient := pointAmbient
+          slope := slope }
+      roots :=
+        { rootAmbient := rootAmbient
+          rootNorm := rootNorm
+          seedNorm := seedNorm
+          rootDiameter := rootDiameter
+          clearance := clearance
+          radius := radius }
+      pointLaws :=
+        { pointRadius_eq := rfl
+          pointRadius_positive := pointPositive
+          pointAmbient_eq := rfl
+          slope_eq := rfl
+          slope_positive := slopePositive }
+      rootLaws :=
+        { rootAmbient_eq := rfl
+          rootNorm_eq := rfl
+          rootNorm_nonnegative := rootNonnegative
+          seedNorm_eq := rfl
+          seedNorm_nonnegative := seedNonnegative }
+      continuationLaws :=
+        { rootDiameter_eq := rfl
+          rootDiameter_positive := diameterPositive
+          clearance_eq := rfl
+          clearance_positive := clearancePositive
+          radius_eq := rfl
+          radius_positive := radiusPositive } }
 
 /-- Omitting the enlargement preserves the complete original uniform-bound construction.
 
@@ -351,31 +508,36 @@ theorem build_default (segment : ClearSegment polynomial ambient start finish mo
         (Basic.lt_min (squaredVariationRadius_positive _ _)
           (squaredVariationRadius_positive _ _))
       exact
-        { pointRadius := pointRadius
-          pointRadius_eq := rfl
-          pointRadius_positive := pointPositive
-          pointAmbient := pointAmbient
-          pointAmbient_eq := rfl
-          slope := slope
-          slope_eq := rfl
-          slope_positive := slopePositive
-          rootAmbient := rootAmbient
-          rootAmbient_eq := rfl
-          rootNorm := rootNorm
-          rootNorm_eq := rfl
-          rootNorm_nonnegative := rootNonnegative
-          seedNorm := seedNorm
-          seedNorm_eq := rfl
-          seedNorm_nonnegative := seedNonnegative
-          rootDiameter := rootDiameter
-          rootDiameter_eq := rfl
-          rootDiameter_positive := diameterPositive
-          clearance := clearance
-          clearance_eq := rfl
-          clearance_positive := clearancePositive
-          radius := radius
-          radius_eq := rfl
-          radius_positive := radiusPositive }
+        { point :=
+            { pointRadius := pointRadius
+              pointAmbient := pointAmbient
+              slope := slope }
+          roots :=
+            { rootAmbient := rootAmbient
+              rootNorm := rootNorm
+              seedNorm := seedNorm
+              rootDiameter := rootDiameter
+              clearance := clearance
+              radius := radius }
+          pointLaws :=
+            { pointRadius_eq := rfl
+              pointRadius_positive := pointPositive
+              pointAmbient_eq := rfl
+              slope_eq := rfl
+              slope_positive := slopePositive }
+          rootLaws :=
+            { rootAmbient_eq := rfl
+              rootNorm_eq := rfl
+              rootNorm_nonnegative := rootNonnegative
+              seedNorm_eq := rfl
+              seedNorm_nonnegative := seedNonnegative }
+          continuationLaws :=
+            { rootDiameter_eq := rfl
+              rootDiameter_positive := diameterPositive
+              clearance_eq := rfl
+              clearance_positive := clearancePositive
+              radius_eq := rfl
+              radius_positive := radiusPositive } }
       : Bounds segment) := rfl
 
 /-- Retarget the same numerical bounds to another actual segment with the identical retained frame quantities.
@@ -394,12 +556,27 @@ def retarget (bounds : Bounds segment requested) {targetStart targetFinish : Gau
     (sameFloor : target.clearanceBound = segment.clearanceBound)
     (sameClearance : UniformSquareRootPreparation.predictedClearance target bounds.rootDiameter = bounds.clearance) :
     Bounds target targetRequest :=
-  { bounds with
-    pointRadius_eq := samePointRadius.symm
-    rootAmbient_eq := sameRootAmbient.symm
-    seedNorm_eq := by rewrite [sameFloor]; exact bounds.seedNorm_eq
-    clearance_eq := sameClearance.symm
-    radius_eq := by rewrite [sameFloor]; exact bounds.radius_eq }
+  { point := bounds.point
+    roots := bounds.roots
+    pointLaws :=
+      { pointRadius_eq := samePointRadius.symm
+        pointRadius_positive := bounds.pointRadius_positive
+        pointAmbient_eq := bounds.pointAmbient_eq
+        slope_eq := bounds.slope_eq
+        slope_positive := bounds.slope_positive }
+    rootLaws :=
+      { rootAmbient_eq := sameRootAmbient.symm
+        rootNorm_eq := bounds.rootNorm_eq
+        rootNorm_nonnegative := bounds.rootNorm_nonnegative
+        seedNorm_eq := by rewrite [sameFloor]; exact bounds.seedNorm_eq
+        seedNorm_nonnegative := bounds.seedNorm_nonnegative }
+    continuationLaws :=
+      { rootDiameter_eq := bounds.rootDiameter_eq
+        rootDiameter_positive := bounds.rootDiameter_positive
+        clearance_eq := sameClearance.symm
+        clearance_positive := bounds.clearance_positive
+        radius_eq := by rewrite [sameFloor]; exact bounds.radius_eq
+        radius_positive := bounds.radius_positive } }
 
 /-- Retargeting preserves the entire original radius used by every neighborhood construction. -/
 theorem retarget_radius (bounds : Bounds segment requested) {targetStart targetFinish : Gaussian}
@@ -725,7 +902,7 @@ def seededNeighborhood (seed : PreparedSeed bounds parameter inside owner) (coun
         have residual := previous.model.residualBound point retained
         rw [previous.model.residual_eq, previous.model_value_eq,
           Dense.Basic.DensePolynomial.eval_constant] at residual
-        exact residual.trans previous.model.bound_small
+        exact residual.trans previous.model.bound_sixteenth
       else
         have retained : (BoxTransport.centeredBox site.center bounds.radius
           bounds.radius_positive.le).Contains point := by

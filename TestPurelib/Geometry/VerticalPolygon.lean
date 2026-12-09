@@ -142,8 +142,8 @@ private def checkPeriodRequest : Bool :=
   match Region.readLoops [triangle] metric request 0 5 4 with
   | .observed region (.paid _ observed target _ _ _) =>
     decide (region.triangles.mesh.triangulation.eulerCharacteristic = 1 ∧
-      observed.area = 0 ∧ observed.smooth = 0 ∧ observed.connection = 0 ∧
-      0 < observed.corners ∧ observed.windingResidual ≤ target ∧
+      observed.totals.area = 0 ∧ observed.totals.smooth = 0 ∧ observed.totals.connection = 0 ∧
+      0 < observed.totals.corners ∧ observed.windingResidual ≤ target ∧
       Square.pairTarget 4 1 (1 / 32) < observed.windingResidual)
   | _ => false
 
@@ -155,7 +155,7 @@ private def checkAnnulusPeriod : Bool :=
   | .observed region (.paid _ observed target _ _ _) =>
     decide (region.surface.boundary.decomposition.components.length = 2 ∧
       region.triangles.mesh.triangulation.eulerCharacteristic = 0 ∧
-      observed.area = 0 ∧ observed.smooth = 0 ∧ observed.connection = 0 ∧
+      observed.totals.area = 0 ∧ observed.totals.smooth = 0 ∧ observed.totals.connection = 0 ∧
       observed.windingResidual ≤ target)
   | _ => false
 
@@ -168,8 +168,8 @@ private def checkRequestedPeriod : Bool :=
     let observed := result.observation
     decide (result.periodDepth = 5 ∧ result.clockDepth = 4 ∧
       region.triangles.mesh.triangulation.eulerCharacteristic = 1 ∧
-      observed.area = 0 ∧ observed.smooth = 0 ∧ observed.connection = 0 ∧
-      0 < observed.corners ∧ (observed.total - 1) ^ 2 < request.targetSq)
+      observed.totals.area = 0 ∧ observed.totals.smooth = 0 ∧ observed.totals.connection = 0 ∧
+      0 < observed.totals.corners ∧ (observed.total - 1) ^ 2 < request.targetSq)
   | _ => false
 
 /-- The same original samples pay the tighter request after refining the auxiliary grid. -/
@@ -182,8 +182,8 @@ private def checkRefinedPeriod : Bool :=
     let radius := Square.pairTarget 4 1 request.targetSq
     decide (result.periodDepth = 6 ∧ result.clockDepth = 4 ∧
       region.triangles.mesh.triangulation.eulerCharacteristic = 1 ∧
-      observed.area = 0 ∧ observed.smooth = 0 ∧ observed.connection = 0 ∧
-      0 < observed.corners ∧ observed.greenResidual ≤ radius ∧ observed.windingResidual ≤ radius ∧
+      observed.totals.area = 0 ∧ observed.totals.smooth = 0 ∧ observed.totals.connection = 0 ∧
+      0 < observed.totals.corners ∧ observed.greenResidual ≤ radius ∧ observed.windingResidual ≤ radius ∧
       Square.pairTarget 4 1 (1 / 512) < observed.windingResidual ∧
       (observed.total - 1) ^ 2 < request.targetSq)
   | _ => false
@@ -198,8 +198,8 @@ private def checkTightPeriod : Bool :=
     let radius := Square.pairTarget 4 1 request.targetSq
     decide (result.periodDepth = 9 ∧ result.clockDepth = 7 ∧
       region.triangles.mesh.triangulation.eulerCharacteristic = 1 ∧
-      observed.area = 0 ∧ observed.smooth = 0 ∧ observed.connection = 0 ∧
-      0 < observed.corners ∧ observed.greenResidual ≤ radius ∧ observed.windingResidual ≤ radius ∧
+      observed.totals.area = 0 ∧ observed.totals.smooth = 0 ∧ observed.totals.connection = 0 ∧
+      0 < observed.totals.corners ∧ observed.greenResidual ≤ radius ∧ observed.windingResidual ≤ radius ∧
       (observed.total - 1) ^ 2 < request.targetSq)
   | _ => false
 
@@ -260,8 +260,8 @@ private def readbackChart (chart : Stellar.Triangle) (grid clock : QuarterPeriod
       let slots := Triangles.Surface.SquareBoundaryJets.slots region.surface
       let sideTerms := slots.map observed.smoothAtInTurns
       let cornerTerms := slots.map observed.cornerAtInTurns
-      decide (slots.length = 3 ∧ observed.areaInTurns = 0 ∧ sideTerms.sum = observed.smooth / observed.period ∧
-        cornerTerms.sum = observed.corners / observed.period ∧ cornerTerms.sum = observed.total) &&
+      decide (slots.length = 3 ∧ observed.areaInTurns = 0 ∧ sideTerms.sum = observed.totals.smooth / observed.period ∧
+        cornerTerms.sum = observed.totals.corners / observed.period ∧ cornerTerms.sum = observed.total) &&
         sideTerms.all (fun value => decide (value = 0)) && cornerTerms.all (fun value => decide (0 < value))
     | _ => false
   | _ => false

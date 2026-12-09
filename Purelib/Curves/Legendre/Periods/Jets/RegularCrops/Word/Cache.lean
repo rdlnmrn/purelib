@@ -81,9 +81,11 @@ theorem closedGaps_adjacent_value
     (gaps : ClosedGaps kept budgets bank views banked geometry roots joined)
     (position : Fin (parents.length - 1)) :
     (gaps.2.1.get position).val.value =
-      (adjacentGap kept budgets bank views banked position geometry roots (joined.2.1.val.get position)).value := by
+      (adjacentGap kept budgets bank views banked position geometry roots
+        (joined.adjacent.val.get position)).value := by
   exact ((gaps.2.1.get position).property).trans
-    (adjacentGap_value kept budgets bank views banked position geometry roots (joined.2.1.val.get position)).symm
+    (adjacentGap_value kept budgets bank views banked position geometry roots
+      (joined.adjacent.val.get position)).symm
 
 end FaceBank
 end Purelib.Curves.Legendre.Periods.Jets.Source.Cell.PreparedParents.Trace.Physical.Spine.Sources.RegularCrops

@@ -1,14 +1,16 @@
 module
 
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventCandidate.Tensor
-public import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventCandidate.Bounds
-public import Purelib.Polynomial.Dense.Gaussian.Companion.Arithmetic.Bounds
+import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventCandidate.Bounds
+import Purelib.Polynomial.Dense.Gaussian.Companion.Arithmetic.Bounds
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Basic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.Algebra.FiniteSum.Rational.Order
+import Purelib.Data.Gaussian.Norm.Sum.Indexed
 
 /-! Quantitative bounds for separated actions on the original companion pair. -/
 
@@ -273,6 +275,35 @@ theorem normSq_bivariate_le (table : Dense.Bivariate.Basic.DenseBivariate Canoni
     firstInside secondInside (bivariateTerms table.coeffs)
 
 set_option genInjectivity false in
+/-- Cached inverse-row Horner folds and common ceiling for the bivariate pencil at its tensor unit row. -/
+structure BivariateInverseBounds {q r : GaussianPolynomial} (first : Companion q) (second : Companion r)
+    (table : Dense.Bivariate.Basic.DenseBivariate Canonical)
+    (pencil : Pencil.Certificate (bivariateOperator first second table)) (radius : Rational) where
+  /-- Bounds for the inverse coefficients of the actual pencil at its tensor unit row. -/
+  entries : Purelib.Data.Vector Purelib.Polynomial.Bounds.Horner (q.natDegree * r.natDegree)
+  /-- Each inverse fold uses the same output disk and pencil. -/
+  entries_eq : ∀ col, entries col = Bounds.Horner.onDisk
+    (pencil.data.inverse (Fin.mkDivMod first.firstIndex second.firstIndex) col) radius
+  /-- A common bound for all inverse entries. -/
+  ceiling : Rational
+  /-- The common inverse bound is the finite sum of the cached entries and a unit floor. -/
+  ceiling_eq : ceiling = 1 + Fin.sumFin (fun col => (entries col).value)
+
+set_option genInjectivity false in
+/-- Cached separated-error row factors and common ceiling for the bivariate pencil. -/
+structure BivariateErrorBounds {q r : GaussianPolynomial} {first : Companion q} {second : Companion r}
+    {firstRadius secondRadius : Rational} (table : Dense.Bivariate.Basic.DenseBivariate Canonical)
+    (firstBounds : CompanionBounds first firstRadius) (secondBounds : CompanionBounds second secondRadius) where
+  /-- Cached factors for the original separated action errors. -/
+  factors : Purelib.Data.Vector Rational (q.natDegree * r.natDegree)
+  /-- Every factor retains its original row and coefficient table. -/
+  factors_eq : ∀ row, factors row = separatedErrorFactor firstBounds secondBounds row (bivariateTerms table.coeffs)
+  /-- A common bound for the separated error factors. -/
+  ceiling : Rational
+  /-- The common error bound is the finite sum of the cached factors and a unit floor. -/
+  ceiling_eq : ceiling = 1 + Fin.sumFin (fun row => factors row)
+
+set_option genInjectivity false in
 /-- Cached bounds for the actual bivariate pencil and its two companion disks.
 
 The output radius, row factors and inverse-row Horner folds are retained with
@@ -292,23 +323,10 @@ structure BivariatePencilBounds {q r : GaussianPolynomial} (first : Companion q)
   radius : Rational
   /-- The output disk is computed from the original coefficient table. -/
   radius_eq : radius = separatedValueRadius firstRadius secondRadius (bivariateTerms table.coeffs)
-  /-- Bounds for the inverse coefficients of the actual pencil at its tensor unit row. -/
-  inverse : Purelib.Data.Vector Purelib.Polynomial.Bounds.Horner (q.natDegree * r.natDegree)
-  /-- Each inverse fold uses the same output disk and pencil. -/
-  inverse_eq : ∀ col, inverse col = Bounds.Horner.onDisk
-    (pencil.data.inverse (Fin.mkDivMod first.firstIndex second.firstIndex) col) radius
-  /-- A common bound for all inverse entries. -/
-  inverseCeiling : Rational
-  /-- The common inverse bound is the finite sum of the cached entries and a unit floor. -/
-  inverseCeiling_eq : inverseCeiling = 1 + Fin.sumFin (fun col => (inverse col).value)
-  /-- Cached factors for the original separated action errors. -/
-  factors : Purelib.Data.Vector Rational (q.natDegree * r.natDegree)
-  /-- Every factor retains its original row and coefficient table. -/
-  factors_eq : ∀ row, factors row = separatedErrorFactor firstBounds secondBounds row (bivariateTerms table.coeffs)
-  /-- A common bound for the separated error factors. -/
-  errorCeiling : Rational
-  /-- The common error bound is the finite sum of the cached factors and a unit floor. -/
-  errorCeiling_eq : errorCeiling = 1 + Fin.sumFin (fun row => factors row)
+  /-- Cached inverse-row Horner bounds and their common ceiling. -/
+  inverse : BivariateInverseBounds first second table pencil radius
+  /-- Cached separated-error factors and their common ceiling. -/
+  error : BivariateErrorBounds table firstBounds secondBounds
 
 constructive_injectivity BivariatePencilBounds
 
@@ -324,9 +342,9 @@ def BivariatePencilBounds.prepare {q r : GaussianPolynomial} (first : Companion 
   let inverse := vectorOfFn fun col => Bounds.Horner.onDisk
     (pencil.data.inverse (Fin.mkDivMod first.firstIndex second.firstIndex) col) radius
   let factors := vectorOfFn fun row => separatedErrorFactor firstBounds secondBounds row (bivariateTerms table.coeffs)
-  ⟨firstBounds, secondBounds, pencil, rfl, radius, rfl, inverse, fun col => vectorOfFn_apply _ col,
-    1 + Fin.sumFin (fun col => (inverse col).value), rfl, factors, fun row => vectorOfFn_apply _ row,
-    1 + Fin.sumFin (fun row => factors row), rfl⟩
+  ⟨firstBounds, secondBounds, pencil, rfl, radius, rfl,
+    ⟨inverse, fun col => vectorOfFn_apply _ col, 1 + Fin.sumFin (fun col => (inverse col).value), rfl⟩,
+    ⟨factors, fun row => vectorOfFn_apply _ row, 1 + Fin.sumFin (fun row => factors row), rfl⟩⟩
 
 namespace BivariatePencilBounds
 
@@ -342,26 +360,26 @@ theorem radius_nonnegative (bounds : BivariatePencilBounds first second table fi
 
 /-- Each cached inverse-row fold is nonnegative. -/
 theorem inverse_nonnegative (bounds : BivariatePencilBounds first second table firstRadius secondRadius)
-    (col : Fin (q.natDegree * r.natDegree)) : 0 ≤ (bounds.inverse col).value := by
-  rw [bounds.inverse_eq]
+    (col : Fin (q.natDegree * r.natDegree)) : 0 ≤ (bounds.inverse.entries col).value := by
+  rw [bounds.inverse.entries_eq]
   exact (Bounds.Horner.onDisk_nonnegative _ _ bounds.radius_nonnegative).1
 
 /-- Each cached separated-error factor is nonnegative. -/
 theorem factors_nonnegative (bounds : BivariatePencilBounds first second table firstRadius secondRadius)
-    (row : Fin (q.natDegree * r.natDegree)) : 0 ≤ bounds.factors row := by
-  rw [bounds.factors_eq]
+    (row : Fin (q.natDegree * r.natDegree)) : 0 ≤ bounds.error.factors row := by
+  rw [bounds.error.factors_eq]
   exact separatedErrorFactor_nonnegative bounds.firstBounds bounds.secondBounds row _
 
 /-- The common inverse ceiling is nonnegative. -/
 theorem inverseCeiling_nonnegative (bounds : BivariatePencilBounds first second table firstRadius secondRadius) :
-    0 ≤ bounds.inverseCeiling := by
-  rw [bounds.inverseCeiling_eq]
+    0 ≤ bounds.inverse.ceiling := by
+  rw [bounds.inverse.ceiling_eq]
   exact add_nonneg (by decide) (Rational.Order.weight_sum_nonnegative _ bounds.inverse_nonnegative)
 
 /-- The common separated-error ceiling is nonnegative. -/
 theorem errorCeiling_nonnegative (bounds : BivariatePencilBounds first second table firstRadius secondRadius) :
-    0 ≤ bounds.errorCeiling := by
-  rw [bounds.errorCeiling_eq]
+    0 ≤ bounds.error.ceiling := by
+  rw [bounds.error.ceiling_eq]
   exact add_nonneg (by decide) (Rational.Order.weight_sum_nonnegative _ bounds.factors_nonnegative)
 
 /-- Each cached inverse coefficient on the computed output disk is bounded by the retained ceiling. -/
@@ -369,29 +387,29 @@ theorem normSq_inverse_le (bounds : BivariatePencilBounds first second table fir
     (point : Canonical) (inside : Norm.Basic.normSq point ≤ bounds.radius)
     (col : Fin (q.natDegree * r.natDegree)) :
     Norm.Basic.normSq ((bounds.pencil.data.inverse
-      (Fin.mkDivMod first.firstIndex second.firstIndex) col).eval point) ≤ bounds.inverseCeiling := by
+      (Fin.mkDivMod first.firstIndex second.firstIndex) col).eval point) ≤ bounds.inverse.ceiling := by
   have reading : Norm.Basic.normSq ((bounds.pencil.data.inverse
-      (Fin.mkDivMod first.firstIndex second.firstIndex) col).eval point) ≤ (bounds.inverse col).value := by
-    rw [bounds.inverse_eq]
+      (Fin.mkDivMod first.firstIndex second.firstIndex) col).eval point) ≤ (bounds.inverse.entries col).value := by
+    rw [bounds.inverse.entries_eq]
     exact Bounds.Horner.normSq_eval_le_onDisk _ _ bounds.radius_nonnegative point inside
-  have retained := Rational.Order.entry_le_sumFin (fun col => (bounds.inverse col).value)
+  have retained := Rational.Order.entry_le_sumFin (fun col => (bounds.inverse.entries col).value)
     bounds.inverse_nonnegative col
-  have floor : Fin.sumFin (fun col => (bounds.inverse col).value) ≤ bounds.inverseCeiling := by
-    rw [bounds.inverseCeiling_eq]
+  have floor : Fin.sumFin (fun col => (bounds.inverse.entries col).value) ≤ bounds.inverse.ceiling := by
+    rw [bounds.inverse.ceiling_eq]
     have ordered := add_le_add_direct (by decide : (0 : Rational) ≤ 1)
-      (show Fin.sumFin (fun col => (bounds.inverse col).value) ≤ _ from le_rfl)
+      (show Fin.sumFin (fun col => (bounds.inverse.entries col).value) ≤ _ from le_rfl)
     rw [Fraction.zero_add] at ordered
     exact ordered
   exact reading.trans (retained.trans floor)
 
 /-- Every cached separated-error factor is bounded by the common retained ceiling. -/
 theorem factor_le (bounds : BivariatePencilBounds first second table firstRadius secondRadius)
-    (row : Fin (q.natDegree * r.natDegree)) : bounds.factors row ≤ bounds.errorCeiling := by
-  have retained := Rational.Order.entry_le_sumFin (fun row => bounds.factors row) bounds.factors_nonnegative row
-  have floor : Fin.sumFin (fun row => bounds.factors row) ≤ bounds.errorCeiling := by
-    rw [bounds.errorCeiling_eq]
+    (row : Fin (q.natDegree * r.natDegree)) : bounds.error.factors row ≤ bounds.error.ceiling := by
+  have retained := Rational.Order.entry_le_sumFin (fun row => bounds.error.factors row) bounds.factors_nonnegative row
+  have floor : Fin.sumFin (fun row => bounds.error.factors row) ≤ bounds.error.ceiling := by
+    rw [bounds.error.ceiling_eq]
     have ordered := add_le_add_direct (by decide : (0 : Rational) ≤ 1)
-      (show Fin.sumFin (fun row => bounds.factors row) ≤ _ from le_rfl)
+      (show Fin.sumFin (fun row => bounds.error.factors row) ≤ _ from le_rfl)
     rw [Fraction.zero_add] at ordered
     exact ordered
   exact retained.trans floor
@@ -403,7 +421,7 @@ theorem normSq_polynomial_le (bounds : BivariatePencilBounds first second table 
     Norm.Basic.normSq (bounds.pencil.polynomial.eval
       (Dense.Bivariate.Basic.eval table spectral parameter)) ≤
       (Norm.Basic.normSq (q.eval parameter) + Norm.Basic.normSq (r.eval spectral)) *
-        (((q.natDegree * r.natDegree : Nat) : Rational) ^ 2 * bounds.inverseCeiling * bounds.errorCeiling) := by
+        (((q.natDegree * r.natDegree : Nat) : Rational) ^ 2 * bounds.inverse.ceiling * bounds.error.ceiling) := by
   let point := Dense.Bivariate.Basic.eval table spectral parameter
   let index := Fin.mkDivMod first.firstIndex second.firstIndex
   let errors := Norm.Basic.normSq (q.eval parameter) + Norm.Basic.normSq (r.eval spectral)
@@ -415,19 +433,19 @@ theorem normSq_polynomial_le (bounds : BivariatePencilBounds first second table 
       bounds.secondBounds.radius_nonnegative parameter spectral firstInside secondInside
   have terms : ∀ row : Fin (q.natDegree * r.natDegree), Norm.Basic.normSq
       (Evaluation.evalMatrix point bounds.pencil.data.inverse index row * residual row) ≤
-        bounds.inverseCeiling * (errors * bounds.errorCeiling) := by
+        bounds.inverse.ceiling * (errors * bounds.error.ceiling) := by
     intro row
     have inverse : Norm.Basic.normSq
         (Evaluation.evalMatrix point bounds.pencil.data.inverse index row) ≤
-          bounds.inverseCeiling := by
+          bounds.inverse.ceiling := by
       rw [Evaluation.evalMatrix_apply]
       exact bounds.normSq_inverse_le point pointInside row
-    have error : Norm.Basic.normSq (residual row) ≤ errors * bounds.errorCeiling := by
+    have error : Norm.Basic.normSq (residual row) ≤ errors * bounds.error.ceiling := by
       dsimp only [residual]
       rw [vectorOfFn_apply, Norm.Basic.normSq_neg]
       have original := normSq_separatedError_le bounds.firstBounds bounds.secondBounds parameter spectral
         firstInside secondInside row (bivariateTerms table.coeffs)
-      rw [← bounds.factors_eq row] at original
+      rw [← bounds.error.factors_eq row] at original
       exact original.trans (mul_le_mul_of_nonneg_left_direct (bounds.factor_le row)
         (add_nonneg (Norm.Basic.normSq_nonneg _) (Norm.Basic.normSq_nonneg _)))
     rw [Norm.Basic.normSq_mul]
@@ -435,7 +453,7 @@ theorem normSq_polynomial_le (bounds : BivariatePencilBounds first second table 
   have estimate := Norm.Sum.Indexed.normSq_sumFin_le
     (fun row : Fin (q.natDegree * r.natDegree) =>
       Evaluation.evalMatrix point bounds.pencil.data.inverse index row * residual row)
-    (bounds.inverseCeiling * (errors * bounds.errorCeiling)) terms
+    (bounds.inverse.ceiling * (errors * bounds.error.ceiling)) terms
   have reading := bivariatePencil_residual first second table parameter spectral
   rw [← bounds.pencil_eq] at reading
   rw [reading, SquareMatrix.Multiplication.matrixVector_apply]
@@ -443,7 +461,7 @@ theorem normSq_polynomial_le (bounds : BivariatePencilBounds first second table 
 
 /-- The computed polynomial residual multiplier is nonnegative. -/
 theorem multiplier_nonnegative (bounds : BivariatePencilBounds first second table firstRadius secondRadius) :
-    0 ≤ (((q.natDegree * r.natDegree : Nat) : Rational) ^ 2 * bounds.inverseCeiling * bounds.errorCeiling) :=
+    0 ≤ (((q.natDegree * r.natDegree : Nat) : Rational) ^ 2 * bounds.inverse.ceiling * bounds.error.ceiling) :=
   mul_nonneg_direct (mul_nonneg_direct (sq_nonneg_direct _) bounds.inverseCeiling_nonnegative)
     bounds.errorCeiling_nonnegative
 
@@ -462,7 +480,7 @@ def residualFromSamples (bounds : BivariatePencilBounds first second table first
       (secondResidual.source.sample index) (firstResidual.source.sample index)) :
     Purelib.Polynomial.Approximation.Gaussian.Residual bounds.pencil.polynomial reading.channel := by
   let multiplier := ((q.natDegree * r.natDegree : Nat) : Rational) ^ 2 *
-    bounds.inverseCeiling * bounds.errorCeiling
+    bounds.inverse.ceiling * bounds.error.ceiling
   let scale := (firstResidual.scale + secondResidual.scale) * multiplier
   apply Purelib.Polynomial.Approximation.Gaussian.Residual.ofGeometric
     (bounds.pencil.degree_pos (Nat.mul_pos first.positive second.positive))

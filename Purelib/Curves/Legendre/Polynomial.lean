@@ -2,8 +2,9 @@ module
 import Purelib.Polynomial.Dense.Gaussian.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
+import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Polynomial.Dense.Gaussian.Bounds.RootRadius
-public import Purelib.Curves.Legendre.Paths
+public import Purelib.Curves.Legendre.Paths.Polynomial
 import Purelib.Polynomial.Dense.Arithmetic
 import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Extensionality

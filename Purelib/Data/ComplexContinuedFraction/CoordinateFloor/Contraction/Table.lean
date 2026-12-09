@@ -16,7 +16,7 @@ import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Square
 public import Purelib.Geometry.Region.Gaussian.UnitSquare
-import Purelib.Polynomial.Multivariate.Rational.QuadraticBox
+import Purelib.Data.Rat.Fraction.QuadraticBox
 
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic

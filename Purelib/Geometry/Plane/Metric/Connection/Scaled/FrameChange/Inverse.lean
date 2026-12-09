@@ -8,7 +8,7 @@ import Purelib.Geometry.Plane.Metric.Isometry
 import Purelib.Data.Rat.Fraction.Field
 
 public import Purelib.Geometry.Plane.Metric.Connection.Scaled.FrameChange
-public import Purelib.Geometry.Plane.Metric.Field.DeterminantFactor.Pullback
+import Purelib.Geometry.Plane.Metric.Field.DeterminantFactor.Pullback
 public import Purelib.Geometry.Plane.Point.RationalMap.InverseDerivatives
 import Purelib.RationalFunctions.Multivariate.Identity
 import Purelib.RationalFunctions.Multivariate.Differential

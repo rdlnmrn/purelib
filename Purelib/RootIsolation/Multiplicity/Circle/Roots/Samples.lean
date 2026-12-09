@@ -31,6 +31,32 @@ open CenterProduct
 open Rat.Fraction.Order
 
 set_option genInjectivity false in
+/-- Schedule payment, target-count, constructor and quotient-payment laws for `Samples`. -/
+structure SamplesLaws {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
+    {source : FTA.Squarefree.BoxResult polynomial} {locations : HigherLocations clearance source}
+    (argument : Approximation locations) {targets : List Fraction.Rational} (schedule : Interpolation.Schedule targets)
+    (request : Sample.Request locations schedule.initial)
+    (entries : DependentProduct argument.request.regions (fun index =>
+      Sample.Refinement (argument.samples.sampleAt index) request))
+    (nodes : List Canonical) (expansion : Interpolation.Expansion polynomial nodes) : Prop where
+  /-- The schedule is paid against the same original initial-box squared gap floor. -/
+  schedule_paid : schedule.Paid argument.request.gaps.bound
+  /-- There is one original target for each original focused-factor root occurrence. -/
+  targets_length_eq_degree : targets.length = polynomial.natDegree
+  /-- The request reads the same original retained Horner fold and scheduled tolerance. -/
+  request_eq : request = Sample.Request.prepare locations schedule.initial schedule_paid.positive
+  /-- The bank materializes the current original continuation procedure once per original occurrence. -/
+  entries_eq : entries = DependentProduct.ofFn argument.request.regions (fun index =>
+    Sample.Refinement.prepare (argument.samples.sampleAt index) request)
+  /-- The node tuple reads the same retained original entries in original order. -/
+  nodes_eq : nodes = List.ofFn (fun index : Fin argument.request.regions.length =>
+    (DependentProduct.get argument.request.regions entries index).point)
+  /-- The retained complete chain is the original source polynomial's actual expansion procedure. -/
+  expansion_eq : expansion = Interpolation.Expansion.prepare polynomial nodes
+  /-- Every actual retained original quotient head pays its corresponding original source target. -/
+  payment : expansion.Pays targets
+
+set_option genInjectivity false in
 /-- Same-owner numerical samples paying a prepaid original-factor quotient schedule.
 
 The original higher argument and the original ordered schedule remain
@@ -41,31 +67,17 @@ structure Samples {polynomial : CoefficientPolynomial} {clearance : Certificate 
     {source : FTA.Squarefree.BoxResult polynomial} {locations : HigherLocations clearance source}
     (argument : Approximation locations) {targets : List Fraction.Rational} (schedule : Interpolation.Schedule targets)
     where
-  /-- The schedule is paid against the same original initial-box squared gap floor. -/
-  schedule_paid : schedule.Paid argument.request.gaps.bound
-  /-- There is one original target for each original focused-factor root occurrence. -/
-  targets_length_eq_degree : targets.length = polynomial.natDegree
   /-- The once-computed sufficient source residual request, shared by every original sample. -/
   request : Sample.Request locations schedule.initial
-  /-- The request reads the same original retained Horner fold and scheduled tolerance. -/
-  request_eq : request = Sample.Request.prepare locations schedule.initial schedule_paid.positive
   /-- The actual continuation of each same original cached sample occurrence. -/
   entries : DependentProduct argument.request.regions (fun index =>
     Sample.Refinement (argument.samples.sampleAt index) request)
-  /-- The bank materializes the current original continuation procedure once per original occurrence. -/
-  entries_eq : entries = DependentProduct.ofFn argument.request.regions (fun index =>
-    Sample.Refinement.prepare (argument.samples.sampleAt index) request)
   /-- The once-materialized ordered node tuple from those exact continuations. -/
   nodes : List Canonical
-  /-- The node tuple reads the same retained original entries in original order. -/
-  nodes_eq : nodes = List.ofFn (fun index : Fin argument.request.regions.length =>
-    (DependentProduct.get argument.request.regions entries index).point)
   /-- The once-computed actual original-factor synthetic quotient chain. -/
   expansion : Interpolation.Expansion polynomial nodes
-  /-- The retained complete chain is the original source polynomial's actual expansion procedure. -/
-  expansion_eq : expansion = Interpolation.Expansion.prepare polynomial nodes
-  /-- Every actual retained original quotient head pays its corresponding original source target. -/
-  payment : expansion.Pays targets
+  /-- Schedule payment, target-count, constructor and quotient-payment laws. -/
+  laws : SamplesLaws argument schedule request entries nodes expansion
 
 constructive_injectivity Samples
 
@@ -74,6 +86,47 @@ namespace Samples
 variable {polynomial : CoefficientPolynomial} {clearance : Certificate polynomial}
 variable {source : FTA.Squarefree.BoxResult polynomial} {locations : HigherLocations clearance source}
 variable {targets : List Fraction.Rational}
+
+/-- The schedule is paid against the same original initial-box squared gap floor. -/
+theorem schedule_paid {argument : Approximation locations} {schedule : Interpolation.Schedule targets}
+    (samples : Samples argument schedule) : schedule.Paid argument.request.gaps.bound :=
+  samples.laws.schedule_paid
+
+/-- There is one original target for each original focused-factor root occurrence. -/
+theorem targets_length_eq_degree {argument : Approximation locations} {schedule : Interpolation.Schedule targets}
+    (samples : Samples argument schedule) : targets.length = polynomial.natDegree :=
+  samples.laws.targets_length_eq_degree
+
+/-- The request reads the same original retained Horner fold and scheduled tolerance. -/
+theorem request_eq {argument : Approximation locations} {schedule : Interpolation.Schedule targets}
+    (samples : Samples argument schedule) :
+    samples.request = Sample.Request.prepare locations schedule.initial samples.schedule_paid.positive :=
+  samples.laws.request_eq
+
+/-- The bank materializes the current original continuation procedure once per original occurrence. -/
+theorem entries_eq {argument : Approximation locations} {schedule : Interpolation.Schedule targets}
+    (samples : Samples argument schedule) :
+    samples.entries = DependentProduct.ofFn argument.request.regions (fun index =>
+      Sample.Refinement.prepare (argument.samples.sampleAt index) samples.request) :=
+  samples.laws.entries_eq
+
+/-- The node tuple reads the same retained original entries in original order. -/
+theorem nodes_eq {argument : Approximation locations} {schedule : Interpolation.Schedule targets}
+    (samples : Samples argument schedule) :
+    samples.nodes = List.ofFn (fun index : Fin argument.request.regions.length =>
+      (DependentProduct.get argument.request.regions samples.entries index).point) :=
+  samples.laws.nodes_eq
+
+/-- The retained complete chain is the original source polynomial's actual expansion procedure. -/
+theorem expansion_eq {argument : Approximation locations} {schedule : Interpolation.Schedule targets}
+    (samples : Samples argument schedule) :
+    samples.expansion = Interpolation.Expansion.prepare polynomial samples.nodes :=
+  samples.laws.expansion_eq
+
+/-- Every actual retained original quotient head pays its corresponding original source target. -/
+theorem payment {argument : Approximation locations} {schedule : Interpolation.Schedule targets}
+    (samples : Samples argument schedule) : samples.expansion.Pays targets :=
+  samples.laws.payment
 
 /-- Retain checked original continuations, their same node tuple and their actual original source expansion.
 
@@ -111,10 +164,16 @@ records and performs no additional sampling, isolation or synthetic division.
     rewrite [← equal]
     exact (DependentProduct.get argument.request.regions entries index).residual_lt.le
   exact
-    { schedule_paid := paid, targets_length_eq_degree := count, request, request_eq := requestEq
-      entries, entries_eq := entriesEq, nodes, nodes_eq := nodesEq, expansion, expansion_eq := expansionEq
-      payment := expansion.pays argument.request.gaps.positive schedule paid (count.trans nodeCount.symm)
-        separated residual }
+    { request, entries, nodes, expansion
+      laws :=
+        { schedule_paid := paid
+          targets_length_eq_degree := count
+          request_eq := requestEq
+          entries_eq := entriesEq
+          nodes_eq := nodesEq
+          expansion_eq := expansionEq
+          payment := expansion.pays argument.request.gaps.positive schedule paid (count.trans nodeCount.symm)
+            separated residual } }
 
 /-- Retain checked original continuations and compute one actual source expansion of their same cached node tuple. -/
 @[expose] def ofEntries (argument : Approximation locations) (schedule : Interpolation.Schedule targets)

@@ -1,11 +1,11 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Riemann.Integration.LegendreModularMonodromy
-import Purelib.Approximation.Gaussian.Name.Apart.Exact
+public import Purelib.Riemann.Integration.LegendreModularMonodromy
+public import Purelib.Approximation.Gaussian.Name.Apart.Exact
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Run
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.State
 import Purelib.Approximation.Gaussian.Name.Coherent
-import Purelib.Curves.Legendre.Monodromy
+public import Purelib.Curves.Legendre.Monodromy.Matrices
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 import Purelib.Data.Gaussian.Basic

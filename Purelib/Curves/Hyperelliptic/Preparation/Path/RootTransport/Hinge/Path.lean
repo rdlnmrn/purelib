@@ -35,6 +35,42 @@ public inductive AffineChain (family : DenseBivariate Canonical) : Canonical →
 namespace RootHinge
 
 set_option genInjectivity false in
+/-- The preceding prepared affine leg together with its terminal root fibre and owner family. -/
+public structure IncomingFrame (family : DenseBivariate Canonical) (count : Nat) where
+  /-- Origin of the preceding affine leg. -/
+  origin : Canonical
+  /-- Direction of the preceding affine leg. -/
+  direction : Canonical
+  /-- Parameter interval of the preceding affine leg. -/
+  interval : Interval.Bounds
+  /-- Prepared data of the preceding affine leg. -/
+  previous : Prepared family origin direction interval
+  /-- Cached terminal root fibre at `interval.upper`. -/
+  fibre : RootFibre previous interval.upper
+  /-- Retained labelled root owners at `interval.upper`. -/
+  owners : OwnerFamily (previous.polynomialAt interval.upper) count
+
+set_option genInjectivity false in
+/-- One affine leg occurrence together with its entry seam and remaining affine path. -/
+public structure PathStep (family : DenseBivariate Canonical) where
+  /-- Entry parameter of this affine step. -/
+  start : Canonical
+  /-- Final parameter of the remaining affine path. -/
+  finish : Canonical
+  /-- Origin of this affine leg. -/
+  origin : Canonical
+  /-- Direction of this affine leg. -/
+  direction : Canonical
+  /-- Parameter interval of this affine leg. -/
+  interval : Interval.Bounds
+  /-- Prepared affine data for this leg. -/
+  data : Prepared family origin direction interval
+  /-- Entry coincidence between `start` and this leg's lower endpoint. -/
+  meeting : start = Affine.line origin direction interval.lower
+  /-- Remaining affine path from this leg's upper endpoint to `finish`. -/
+  tail : AffineChain family (Affine.line origin direction interval.upper) finish
+
+set_option genInjectivity false in
 /-- The retained leg-by-leg attempt after an exact original terminal frame.
 
 Each successful original occurrence retains its paid root trace, hinge
@@ -58,31 +94,17 @@ public inductive Following (family : DenseBivariate Canonical) (count : Nat) :
       (arrival : Affine.line origin direction interval.upper = point) :
       Following family count fibre owners (.nil point) arrival
   /-- A genuine original scalar obstruction stops at this affine occurrence. -/
-  | blocked {origin direction nextOrigin nextDirection start finish : Canonical}
-      {interval nextInterval : Interval.Bounds}
-      {previous : Prepared family origin direction interval}
-      {fibre : RootFibre previous interval.upper}
-      {owners : OwnerFamily (previous.polynomialAt interval.upper) count}
-      {data : Prepared family nextOrigin nextDirection nextInterval}
-      {meeting : start = Affine.line nextOrigin nextDirection nextInterval.lower}
-      {arrival : Affine.line origin direction interval.upper = start}
-      {tail : AffineChain family (Affine.line nextOrigin nextDirection nextInterval.upper) finish}
-      (obstruction : data.ExactObstruction) :
-      Following family count fibre owners (.cons data meeting tail) arrival
+  | blocked (frame : IncomingFrame family count) (step : PathStep family)
+      (arrival : Affine.line frame.origin frame.direction frame.interval.upper = step.start)
+      (obstruction : step.data.ExactObstruction) :
+      Following family count frame.fibre frame.owners (.cons step.data step.meeting step.tail) arrival
   /-- The exact terminal family and elimination become the inputs of the next attempt. -/
-  | continued {origin direction nextOrigin nextDirection start finish : Canonical}
-      {interval nextInterval : Interval.Bounds}
-      {previous : Prepared family origin direction interval}
-      {fibre : RootFibre previous interval.upper}
-      {owners : OwnerFamily (previous.polynomialAt interval.upper) count}
-      {data : Prepared family nextOrigin nextDirection nextInterval}
-      {meeting : start = Affine.line nextOrigin nextDirection nextInterval.lower}
-      {arrival : Affine.line origin direction interval.upper = start}
-      {tail : AffineChain family (Affine.line nextOrigin nextDirection nextInterval.upper) finish}
-      (retained : {next : Prepared family nextOrigin nextDirection nextInterval // next.Regular})
-      (leg : RootHinge.Leg fibre owners (arrival.trans meeting) retained.val)
-      (following : Following family count leg.terminalFibre leg.terminalOwners tail rfl) :
-      Following family count fibre owners (.cons data meeting tail) arrival
+  | continued (frame : IncomingFrame family count) (step : PathStep family)
+      (arrival : Affine.line frame.origin frame.direction frame.interval.upper = step.start)
+      (retained : {next : Prepared family step.origin step.direction step.interval // next.Regular})
+      (leg : RootHinge.Leg frame.fibre frame.owners (arrival.trans step.meeting) retained.val)
+      (following : Following family count leg.terminalFibre leg.terminalOwners step.tail rfl) :
+      Following family count frame.fibre frame.owners (.cons step.data step.meeting step.tail) arrival
 
 variable {family : DenseBivariate Canonical} {count : Nat}
 
@@ -97,11 +119,14 @@ public def Following.build (degreeAtLeastTwo : 2 ≤ family.coeffs.length - 1)
     Following family count fibre owners path arrival :=
   match path with
   | .nil _ => .nil fibre owners arrival
-  | .cons data meeting tail =>
+  | .cons (origin := nextOrigin) (direction := nextDirection) (interval := nextInterval) data meeting tail =>
+    let frame : IncomingFrame family count := ⟨origin, direction, interval, previous, fibre, owners⟩
+    let step : PathStep family := ⟨start, finish, nextOrigin, nextDirection, nextInterval, data, meeting, tail⟩
     match inspectFromTerminal fibre owners (arrival.trans meeting) data degreeAtLeastTwo with
-    | .inr obstruction => .blocked obstruction
+    | .inr obstruction => .blocked frame step arrival obstruction
     | .inl ⟨retained, leg⟩ =>
-      .continued retained leg (build degreeAtLeastTwo leg.terminalFibre leg.terminalOwners tail rfl)
+      .continued frame step arrival retained leg
+        (build degreeAtLeastTwo leg.terminalFibre leg.terminalOwners tail rfl)
 termination_by structural path
 
 /-- Read the literal terminal family of a completed attempt at the exact final parameter.
@@ -120,8 +145,8 @@ public def Following.terminalOwners {origin direction : Canonical} {interval : I
   match attempt with
   | .nil _ owners same =>
     some (castOwnerFamily (congrArg (fun point => Specialization.atInner point family) same) owners)
-  | .blocked _ => none
-  | .continued _ _ tail => tail.terminalOwners
+  | .blocked _ _ _ _ => none
+  | .continued _ _ _ _ _ tail => tail.terminalOwners
 
 /-- At an empty affine suffix, `terminalOwners` returns the arrival-cast incoming owners. -/
 public theorem Following.terminalOwners_nil {origin direction point : Canonical}
@@ -135,20 +160,12 @@ public theorem Following.terminalOwners_nil {origin direction point : Canonical}
 
 /-- Along a continued affine leg, `terminalOwners` delegates to the remaining suffix. -/
 public theorem Following.terminalOwners_continued
-    {origin direction nextOrigin nextDirection start finish : Canonical}
-    {interval nextInterval : Interval.Bounds}
-    {previous : Prepared family origin direction interval}
-    {fibre : RootFibre previous interval.upper}
-    {owners : OwnerFamily (previous.polynomialAt interval.upper) count}
-    {data : Prepared family nextOrigin nextDirection nextInterval}
-    {meeting : start = Affine.line nextOrigin nextDirection nextInterval.lower}
-    {arrival : Affine.line origin direction interval.upper = start}
-    {tail : AffineChain family (Affine.line nextOrigin nextDirection nextInterval.upper) finish}
-    (retained : {next : Prepared family nextOrigin nextDirection nextInterval // next.Regular})
-    (leg : RootHinge.Leg fibre owners (arrival.trans meeting) retained.val)
-    (following : Following family count leg.terminalFibre leg.terminalOwners tail rfl) :
-    (Following.continued (data := data) (meeting := meeting) (arrival := arrival)
-      retained leg following).terminalOwners = following.terminalOwners := by
+    (frame : IncomingFrame family count) (step : PathStep family)
+    (arrival : Affine.line frame.origin frame.direction frame.interval.upper = step.start)
+    (retained : {next : Prepared family step.origin step.direction step.interval // next.Regular})
+    (leg : RootHinge.Leg frame.fibre frame.owners (arrival.trans step.meeting) retained.val)
+    (following : Following family count leg.terminalFibre leg.terminalOwners step.tail rfl) :
+    (Following.continued frame step arrival retained leg following).terminalOwners = following.terminalOwners := by
   rfl
 
 end RootHinge

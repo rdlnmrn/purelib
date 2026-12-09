@@ -350,4 +350,66 @@ public theorem covers (found : Neighbors entries ordered coordinate) {interval :
 
 end Neighbors
 
+/-- Retain the first adjacent interval at the lower endpoint of a proper bounded axis.
+
+The original finite neighbor scan supplies the interval. A preceding interval
+would leave the retained lower bound, and a singleton contradicts the distinct
+upper endpoint; no new axis, payload or interval enumeration is constructed.
+-/
+public def lowerEndpoint (entries : List Alpha)
+    (ordered : entries.Pairwise (fun first second => key first < key second))
+    (lower upper : Fraction.Rational) (proper : lower < upper)
+    (lowerMember : lower ∈ entries.map key) (upperMember : upper ∈ entries.map key)
+    (inside : ∀ entry ∈ entries, lower ≤ key entry ∧ key entry ≤ upper) :
+    AtEndpoint (ClearGrid.Interval.adjacent entries ordered) lower false := by
+  let selected := neighbors lower entries ordered lowerMember
+  cases selected with
+  | first after _minimum => exact after
+  | last _before maximum =>
+      have impossible : False := by
+        obtain ⟨last, member, equal⟩ := Map.mem_map.mp upperMember
+        exact proper.2 (equal.symm.trans_le (maximum last member))
+      exact impossible.elim
+  | interior before _after =>
+      have member := (ClearGrid.Interval.endpoints_mem entries ordered before.member).1
+      have bounded := (inside before.interval.lower member).1
+      have below : key before.interval.lower < lower := before.interval.ordered.trans_eq before.endpoint_eq
+      exact (below.2 bounded).elim
+  | singleton only =>
+      have impossible : False := by
+        obtain ⟨last, member, equal⟩ := Map.mem_map.mp upperMember
+        exact proper.2 (equal.symm.trans (only last member)).le
+      exact impossible.elim
+
+/-- Retain the last adjacent interval at the upper endpoint of a proper bounded axis.
+
+The original finite neighbor scan supplies the interval. A following interval
+would leave the retained upper bound, and a singleton contradicts the distinct
+lower endpoint; the returned payload belongs to the same adjacent-interval bank.
+-/
+public def upperEndpoint (entries : List Alpha)
+    (ordered : entries.Pairwise (fun first second => key first < key second))
+    (lower upper : Fraction.Rational) (proper : lower < upper)
+    (lowerMember : lower ∈ entries.map key) (upperMember : upper ∈ entries.map key)
+    (inside : ∀ entry ∈ entries, lower ≤ key entry ∧ key entry ≤ upper) :
+    AtEndpoint (ClearGrid.Interval.adjacent entries ordered) upper true := by
+  let selected := neighbors upper entries ordered upperMember
+  cases selected with
+  | last before _maximum => exact before
+  | first _after minimum =>
+      have impossible : False := by
+        obtain ⟨first, member, equal⟩ := Map.mem_map.mp lowerMember
+        exact proper.2 ((minimum first member).trans_eq equal)
+      exact impossible.elim
+  | interior _before after =>
+      have member := (ClearGrid.Interval.endpoints_mem entries ordered after.member).2
+      have bounded := (inside after.interval.upper member).2
+      have above : upper < key after.interval.upper := after.endpoint_eq.symm.trans_lt after.interval.ordered
+      exact (above.2 bounded).elim
+  | singleton only =>
+      have impossible : False := by
+        obtain ⟨first, member, equal⟩ := Map.mem_map.mp lowerMember
+        exact proper.2 ((only first member).symm.trans equal).le
+      exact impossible.elim
+
 end Purelib.Polynomial.Geometry.Grid.AxisNeighbors

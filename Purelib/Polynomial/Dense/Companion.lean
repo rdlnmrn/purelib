@@ -52,18 +52,11 @@ same retained feedback vector; an empty dimension has no row or column.
 end Companion
 
 set_option genInjectivity false in
-/-- A positive-degree original polynomial with its actual lower-coefficient, feedback and companion-matrix caches.
-
-The original polynomial determines every index through its natural degree.
-Normalization is retained through the exact ascending lower table and source
-shape. The same feedback coefficients supply the cached matrix, and its
-nonzero leading coefficient determines their original scalar normalization.
--/
-structure Companion (polynomial : DensePolynomial K) where
+/-- Degree, normalization, leading-unit, feedback, and matrix specification laws for a `Companion`. -/
+structure CompanionLaws (polynomial : DensePolynomial K) (coefficients : List K) (leadingInverse : K)
+    (feedback : Data.Vector K polynomial.natDegree) (matrix : SquareMatrix K polynomial.natDegree) : Prop where
   /-- The original polynomial has positive natural degree. -/
   positive : 0 < polynomial.natDegree
-  /-- The actual original normalized lower coefficients in ascending order. -/
-  coefficients : List K
   /-- The table is the reversal of the original normalized coefficient tail. -/
   coefficients_eq : coefficients = polynomial.normalize.coeffs.tail.reverse
   /-- The retained coefficient count is the original polynomial degree. -/
@@ -72,22 +65,77 @@ structure Companion (polynomial : DensePolynomial K) where
   source_eq : polynomial.normalize.coeffs = polynomial.leadingCoeff :: coefficients.reverse
   /-- The original leading coefficient is nonzero. -/
   leading_nonzero : polynomial.leadingCoeff ≠ 0
-  /-- The cached inverse of the original leading coefficient. -/
-  leadingInverse : K
   /-- The original leading coefficient times its same cached inverse is one. -/
   leading_unit : polynomial.leadingCoeff * leadingInverse = 1
-  /-- The actual cached feedback coefficients at the original degree. -/
-  feedback : Data.Vector K polynomial.natDegree
   /-- Each feedback coefficient is the original lower coefficient divided by the original leading coefficient. -/
   feedback_eq : ∀ index, feedback index = -getD coefficients index.val 0 * leadingInverse
-  /-- The actual cached companion matrix indexed by the original degree. -/
-  matrix : SquareMatrix K polynomial.natDegree
   /-- The cached matrix consumes this same retained feedback vector. -/
   matrix_eq : matrix = Companion.matrixOfFeedback feedback
+
+set_option genInjectivity false in
+/-- A positive-degree original polynomial with its actual lower-coefficient, feedback and companion-matrix caches.
+
+The original polynomial determines every index through its natural degree.
+Normalization is retained through the exact ascending lower table and source
+shape. The same feedback coefficients supply the cached matrix, and its
+nonzero leading coefficient determines their original scalar normalization.
+-/
+structure Companion (polynomial : DensePolynomial K) where
+  /-- The actual original normalized lower coefficients in ascending order. -/
+  coefficients : List K
+  /-- The cached inverse of the original leading coefficient. -/
+  leadingInverse : K
+  /-- The actual cached feedback coefficients at the original degree. -/
+  feedback : Data.Vector K polynomial.natDegree
+  /-- The actual cached companion matrix indexed by the original degree. -/
+  matrix : SquareMatrix K polynomial.natDegree
+  /-- Degree, normalization, leading-unit, feedback, and matrix specification laws. -/
+  laws : CompanionLaws polynomial coefficients leadingInverse feedback matrix
 
 constructive_injectivity Companion
 
 namespace Companion
+
+/-- The original polynomial has positive natural degree. -/
+theorem positive {polynomial : DensePolynomial K} (companion : Companion polynomial) :
+    0 < polynomial.natDegree :=
+  companion.laws.positive
+
+/-- The table is the reversal of the original normalized coefficient tail. -/
+theorem coefficients_eq {polynomial : DensePolynomial K} (companion : Companion polynomial) :
+    companion.coefficients = polynomial.normalize.coeffs.tail.reverse :=
+  companion.laws.coefficients_eq
+
+/-- The retained coefficient count is the original polynomial degree. -/
+theorem count_eq {polynomial : DensePolynomial K} (companion : Companion polynomial) :
+    companion.coefficients.length = polynomial.natDegree :=
+  companion.laws.count_eq
+
+/-- The original normalized source keeps its leading coefficient and the same retained lower table. -/
+theorem source_eq {polynomial : DensePolynomial K} (companion : Companion polynomial) :
+    polynomial.normalize.coeffs = polynomial.leadingCoeff :: companion.coefficients.reverse :=
+  companion.laws.source_eq
+
+/-- The original leading coefficient is nonzero. -/
+theorem leading_nonzero {polynomial : DensePolynomial K} (companion : Companion polynomial) :
+    polynomial.leadingCoeff ≠ 0 :=
+  companion.laws.leading_nonzero
+
+/-- The original leading coefficient times its same cached inverse is one. -/
+theorem leading_unit {polynomial : DensePolynomial K} (companion : Companion polynomial) :
+    polynomial.leadingCoeff * companion.leadingInverse = 1 :=
+  companion.laws.leading_unit
+
+/-- Each feedback coefficient is the original lower coefficient divided by the original leading coefficient. -/
+theorem feedback_eq {polynomial : DensePolynomial K} (companion : Companion polynomial)
+    (index : Fin polynomial.natDegree) :
+    companion.feedback index = -getD companion.coefficients index.val 0 * companion.leadingInverse :=
+  companion.laws.feedback_eq index
+
+/-- The cached matrix consumes this same retained feedback vector. -/
+theorem matrix_eq {polynomial : DensePolynomial K} (companion : Companion polynomial) :
+    companion.matrix = Companion.matrixOfFeedback companion.feedback :=
+  companion.laws.matrix_eq
 
 /-- Compute the original polynomial's caches using its certified leading inverse.
 
@@ -122,21 +170,23 @@ coefficient or root is requested.
         -getD coefficients index.val 0 * scale
       let matrix := matrixOfFeedback feedback
       exact
-        { positive := positive
-          coefficients := coefficients
-          coefficients_eq := by rewrite [source]; rfl
-          count_eq := (Reverse.length_reverse tail).trans count
-          source_eq := by
-            dsimp only [coefficients]
-            rewrite [originalLeading, Reverse.reverse_reverse]
-            exact source
-          leading_nonzero := DensePolynomial.leadingCoeff_ne_zero nonzero
+        { coefficients := coefficients
           leadingInverse := inverse
-          leading_unit := unit
           feedback := feedback
-          feedback_eq := fun index => vectorOfFn_apply _ index
           matrix := matrix
-          matrix_eq := rfl }
+          laws := by
+            exact
+              { positive := positive
+                coefficients_eq := by rewrite [source]; rfl
+                count_eq := (Reverse.length_reverse tail).trans count
+                source_eq := by
+                  dsimp only [coefficients]
+                  rewrite [originalLeading, Reverse.reverse_reverse]
+                  exact source
+                leading_nonzero := DensePolynomial.leadingCoeff_ne_zero nonzero
+                leading_unit := unit
+                feedback_eq := fun index => vectorOfFn_apply _ index
+                matrix_eq := rfl } }
 
 /-- The unit-based original companion retains exactly the supplied leading inverse. -/
 theorem ofUnit_leadingInverse (polynomial : DensePolynomial K) (positive : 0 < polynomial.natDegree)

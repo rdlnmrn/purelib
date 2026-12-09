@@ -7,7 +7,7 @@ import Purelib.Polynomial.Geometry.Grid.Winding
 public import Purelib.Riemann.RootContinuation.ClearBoxRootTransport
 import Purelib.Riemann.Paths.OwnerTracePath
 import Purelib.Riemann.Paths.OwnerTraceReadings
-public import Purelib.Data.Vector.Dependent.Subtype
+import Purelib.Data.Vector.Dependent.Subtype
 
 /-! # Retained old edge rows and their actual refined subdivisions
 

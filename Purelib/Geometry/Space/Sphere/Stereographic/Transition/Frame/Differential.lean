@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Frame
-public import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Differential
+import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Differential
 import Purelib.Geometry.Plane.Metric.Connection.Conformal
 import Purelib.Geometry.Plane.Metric.Field.Conformal
 import Purelib.Data.Rat.Fraction.Field

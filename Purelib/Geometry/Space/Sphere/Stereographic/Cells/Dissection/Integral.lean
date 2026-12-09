@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Geometry.Space.Sphere.Stereographic.Cells.Dissection.Multiplicity
+import Purelib.Geometry.Space.Sphere.Stereographic.Cells.Dissection.Multiplicity
 public import Purelib.Geometry.Space.Sphere.Stereographic.Cells.Dissection.BoundaryImages
 public import Purelib.Geometry.Space.Sphere.Stereographic.Cells.Integral
 

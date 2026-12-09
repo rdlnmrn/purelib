@@ -87,7 +87,12 @@ def polynomialSquarefree (curve : Hyperelliptic.Basic.HyperellipticCurve genus) 
       rw [shape]
       exact Transport.ofSameValues _ _
         (Reciprocal.shifted_nonzero _ reverseNonzero 0) reverseFree
-        (by intro point; rw [eval_shift, pow_zero, Data.Gaussian.Basic.mul_one])
+        (by
+          intro point
+          change (Reciprocal.reversed curve.polynomial).eval point =
+            (DensePolynomial.shift 0 (Reciprocal.reversed curve.polynomial)).eval point
+          rewrite [eval_shift, pow_zero, Data.Gaussian.Basic.mul_one]
+          rfl)
 
 /-- The reciprocal degree is odd exactly in the affine simple-zero case; otherwise it is even. Both are the same
 intrinsic genus. -/

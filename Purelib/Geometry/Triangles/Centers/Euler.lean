@@ -2,7 +2,7 @@ module
 import Purelib.Algebra.Group.Basic
 -- Retained public numeral and subtraction parents use their original operations.
 public import Purelib.Data.Nat.Order
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 import Purelib.Algebra.Field.ExplicitField
 import Purelib.Geometry.Plane.Line.Affine
 import Purelib.Geometry.Plane.Line.Incidence

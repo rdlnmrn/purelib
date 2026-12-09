@@ -9,7 +9,7 @@ import Purelib.Data.Vector.Basic
 import Purelib.Data.List.Map
 import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
 import Purelib.Data.List.OfFn.Basic
-import Purelib.Integration.Partition.Interval.Chain
+public import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 
@@ -52,12 +52,47 @@ private theorem exactWordGet {α : Type _} {count : Nat} (values : List α) (ent
   have count : (List.ofFn entries).length = count := length_ofFn
   exact getElem_ofFn entries index (Fin.cast count.symm index).isLt
 
+namespace Chords
+
+set_option genInjectivity false in
+/-- Retained shared physical cut word, curve evaluations and per-leaf endpoint views.
+
+The cut table evaluates the original curve once along the exact physical
+interval word, and each leaf reads its consecutive endpoint pair from that
+same saved vector.
+-/
+structure Cuts (curve : RationalCurve) {start stop : Rational}
+    {prepared : Prepared curve start stop} (interval : Interval.Bounds)
+    (leaves : List (Path.Cover.Leaf prepared.edge))
+    (physical : Fin leaves.length → Partition.Interval) where
+  /-- The same original ordered physical interval word for dependent point indices. -/
+  word : List Partition.Interval
+  /-- The saved word retains the exact original physical occurrence pointers. -/
+  word_original : word = List.ofFn physical
+  /-- The same cached shared physical cut-point table. -/
+  points : VectorData Canonical (word.length + 1)
+  /-- Shared cut points retain their actual same-curve endpoint readings. -/
+  points_original : ∀ index : Fin (word.length + 1),
+    points index = curve.point (Chain.endpoint word interval.upper index)
+  /-- The cached first point of every original physical occurrence. -/
+  first : VectorData Canonical leaves.length
+  /-- The cached first point reads the same retained cut table. -/
+  first_eq : ∀ index : Fin leaves.length, first index = points
+    (Fin.cast ((congrArg List.length word_original).trans length_ofFn).symm index).castSucc
+  /-- The cached next shared cut point of every original physical occurrence. -/
+  last : VectorData Canonical leaves.length
+  /-- The cached terminal point reads the next cut of that same retained table. -/
+  last_eq : ∀ index : Fin leaves.length, last index = points
+    (Fin.cast ((congrArg List.length word_original).trans length_ofFn).symm index).succ
+
+end Chords
+
 variable {curve : RationalCurve} {start stop : Rational} {prepared : Prepared curve start stop}
-variable {interval : Interval.Bounds} {cover : Path.Cover prepared.edge interval}
-variable {leaves : List (Path.Cover.Leaf prepared.edge)}
-variable {physical : Fin leaves.length → Partition.Interval} {raw : RationalPolynomial}
-variable {floor upper numeratorFactor : Rational}
-variable (bank : CoverSources prepared interval cover leaves physical raw floor upper numeratorFactor)
+  {interval : Interval.Bounds} {cover : Path.Cover prepared.edge interval}
+  {leaves : List (Path.Cover.Leaf prepared.edge)}
+  {physical : Fin leaves.length → Partition.Interval} {raw : RationalPolynomial}
+  {floor upper numeratorFactor : Rational}
+  (bank : CoverSources prepared interval cover leaves physical raw floor upper numeratorFactor)
 
 namespace Chords
 
@@ -108,23 +143,38 @@ abbrev Comparisons (curves : VectorData RationalCurve leaves.length) (preparatio
 
 end Chords
 
+set_option genInjectivity false in
 /-- One original source cover retains its shared physical cuts and independently scanned endpoint chords.
 
-The exact dependent tuple stores the word, points, endpoint views, curves,
+The nominal structure stores the shared physical cuts, endpoint curves,
 preparations, pivot/minimum tables and comparisons. All source programs and
 observations remain in the supplied original bank. No source-reading,
 count, admission or comparison-output relation is a field.
 -/
-abbrev Chords (parameter : Rational := 1) :=
-  Σ word : Chords.Word bank,
-  Σ points : Chords.Points bank word,
-  Σ first : Chords.First bank word points,
-  Σ last : Chords.Last bank word points,
-  Σ curves : Chords.Curves first.val last.val,
-  Σ preparations : Chords.Preparations curves.val,
-  Σ _pivots : Chords.Pivots bank curves.val preparations,
-  Σ _minima : Chords.Minima bank first.val last.val,
-  Chords.Comparisons curves.val preparations parameter
+structure Chords (parameter : Rational := 1) where
+  /-- The retained shared physical cut word, cut-point table and leaf endpoint views. -/
+  cutData : Chords.Cuts curve interval leaves physical
+  /-- The retained actual endpoint-chord curve vector. -/
+  curves : VectorData RationalCurve leaves.length
+  /-- The original curve cache is the segment between the same saved endpoint points. -/
+  curves_original : ∀ index : Fin leaves.length,
+    curves index = Line.segment (cutData.first index) (cutData.last index)
+  /-- The original chord preparations without rebuilding their differentials. -/
+  preparations : Chords.Preparations curves
+  /-- The same source-selected chord pivot table. -/
+  pivots : VectorData CoordinatePolynomial leaves.length
+  /-- The saved pivot belongs to the actual original source-axis choice and same chord preparation. -/
+  pivots_original : ∀ index : Fin leaves.length, pivots index =
+    if (bank.cell index).axis then (preparations.get index).edge.imagPart else
+      (preparations.get index).edge.realPart
+  /-- The same true endpoint-square minimum vector. -/
+  minima : VectorData Rational leaves.length
+  /-- The saved minimum is the true squared endpoint pivot minimum of those same chord points. -/
+  minima_original : ∀ index : Fin leaves.length, minima index = min
+    ((if (bank.cell index).axis then (cutData.first index).im else (cutData.first index).re) ^ 2)
+    ((if (bank.cell index).axis then (cutData.last index).im else (cutData.last index).re) ^ 2)
+  /-- The already completed independent original chord comparisons. -/
+  comparisons : Chords.Comparisons curves preparations parameter
 
 namespace Chords
 
@@ -184,43 +234,37 @@ private theorem lastEndpoint (word : Word bank) (points : Points bank word)
   have physical := congrArg Partition.Interval.finish ((wordGet bank word index).trans (bank.physical_original index))
   exact (last.property index).trans ((points.property _).trans (congrArg curve.point (endpoint.trans physical)))
 
-variable {bank}
-variable {parameter : Rational}
-variable (actual : Chords bank parameter)
+variable {bank} {parameter : Rational} (actual : Chords bank parameter)
 
-/-- Read the same original ordered physical interval word for dependent point indices. -/
-@[expose] def word := actual.1.val
+/-- Read the saved original ordered physical interval word. -/
+abbrev word : List Partition.Interval := actual.cutData.word
 
 /-- The saved word retains the exact original physical occurrence pointers. -/
-theorem word_original : actual.word = List.ofFn physical := actual.1.property
+theorem word_original : actual.word = List.ofFn physical := actual.cutData.word_original
 
-/-- Read the same cached shared physical cut-point table. -/
-def points : VectorData Canonical (actual.word.length + 1) := actual.2.1.val
-
-/-- Read the cached first point of every original physical occurrence. -/
-def first : VectorData Canonical leaves.length := actual.2.2.1.val
-
-/-- Read the cached next shared cut point of every original physical occurrence. -/
-def last : VectorData Canonical leaves.length := actual.2.2.2.1.val
-
-/-- Read the retained actual endpoint-chord curve vector. -/
-def curves : VectorData RationalCurve leaves.length := actual.2.2.2.2.1.val
-
-/-- Read the original chord preparations without rebuilding their differentials. -/
-def preparations : Preparations actual.curves := actual.2.2.2.2.2.1
-
-/-- Read the same source-selected chord pivot table. -/
-def pivots := actual.2.2.2.2.2.2.1.val
-
-/-- Read the same true endpoint-square minimum vector. -/
-def minima := actual.2.2.2.2.2.2.2.1.val
-
-/-- Read the already completed independent original chord comparisons. -/
-def comparisons : Comparisons actual.curves actual.preparations parameter := actual.2.2.2.2.2.2.2.2
+/-- Read the cached shared physical cut-point table. -/
+abbrev points : VectorData Canonical (actual.word.length + 1) := actual.cutData.points
 
 /-- Shared cut points retain their actual same-curve endpoint readings. -/
-theorem points_original (index : Fin (actual.word.length + 1)) : actual.points index =
-    curve.point (Chain.endpoint actual.word interval.upper index) := actual.2.1.property index
+theorem points_original (index : Fin (actual.word.length + 1)) :
+    actual.points index = curve.point (Chain.endpoint actual.word interval.upper index) :=
+  actual.cutData.points_original index
+
+/-- Read the cached first point of every original physical occurrence. -/
+abbrev first : VectorData Canonical leaves.length := actual.cutData.first
+
+/-- The cached first point reads the same retained cut table. -/
+theorem first_eq (index : Fin leaves.length) : actual.first index = actual.points
+    (Fin.cast ((congrArg List.length actual.word_original).trans length_ofFn).symm index).castSucc :=
+  actual.cutData.first_eq index
+
+/-- Read the cached next shared cut point of every original physical occurrence. -/
+abbrev last : VectorData Canonical leaves.length := actual.cutData.last
+
+/-- The cached terminal point reads the next cut of that same retained table. -/
+theorem last_eq (index : Fin leaves.length) : actual.last index = actual.points
+    (Fin.cast ((congrArg List.length actual.word_original).trans length_ofFn).symm index).succ :=
+  actual.cutData.last_eq index
 
 /-- The saved physical occurrence word has its original source-cover length. -/
 theorem word_length : actual.word.length = leaves.length :=
@@ -234,26 +278,11 @@ def finishes (index : Fin leaves.length) := (Fin.cast actual.word_length.symm in
 
 /-- The cached first point reads the same retained cut table. -/
 theorem first_original (index : Fin leaves.length) : actual.first index = actual.points (actual.starts index) :=
-  actual.2.2.1.property index
+  actual.first_eq index
 
 /-- The cached terminal point reads the next cut of that same retained table. -/
 theorem last_original (index : Fin leaves.length) : actual.last index = actual.points (actual.finishes index) :=
-  actual.2.2.2.1.property index
-
-/-- The original curve cache is the segment between the same saved endpoint points. -/
-theorem curves_original (index : Fin leaves.length) :
-    actual.curves index = Line.segment (actual.first index) (actual.last index) := actual.2.2.2.2.1.property index
-
-/-- The saved pivot belongs to the actual original source-axis choice and same chord preparation. -/
-theorem pivots_original (index : Fin leaves.length) : actual.pivots index =
-    if (bank.cell index).axis then (actual.preparations.get index).edge.imagPart else
-      (actual.preparations.get index).edge.realPart := actual.2.2.2.2.2.2.1.property index
-
-/-- The saved minimum is the true squared endpoint pivot minimum of those same chord points. -/
-theorem minima_original (index : Fin leaves.length) : actual.minima index = min
-    ((if (bank.cell index).axis then (actual.first index).im else (actual.first index).re) ^ 2)
-    ((if (bank.cell index).axis then (actual.last index).im else (actual.last index).re) ^ 2) :=
-  actual.2.2.2.2.2.2.2.1.property index
+  actual.last_eq index
 
 /-- Read the same original source preparation at its true retained leaf endpoints. -/
 def source (_actual : Chords bank parameter) (index : Fin leaves.length) := sourceAt bank index
@@ -273,12 +302,14 @@ theorem cell_axis (index : Fin leaves.length) : (actual.cell index).axis = (bank
 /-- The cached first chord point is the actual same-curve original physical leaf start. -/
 theorem first_point (index : Fin leaves.length) :
     actual.first index = curve.point (leaves[index.val]'index.isLt).1.lower :=
-  firstEndpoint bank actual.1 actual.2.1 actual.2.2.1 index
+  firstEndpoint bank ⟨actual.word, actual.word_original⟩ ⟨actual.points, actual.points_original⟩
+    ⟨actual.first, actual.first_eq⟩ index
 
 /-- The cached last chord point is the actual same-curve original physical leaf finish. -/
 theorem last_point (index : Fin leaves.length) :
     actual.last index = curve.point (leaves[index.val]'index.isLt).1.upper :=
-  lastEndpoint bank actual.1 actual.2.1 actual.2.2.2.1 index
+  lastEndpoint bank ⟨actual.word, actual.word_original⟩ ⟨actual.points, actual.points_original⟩
+    ⟨actual.last, actual.last_eq⟩ index
 
 /-- The cached pivot table has the same chosen axis as the retained source-cell view. -/
 theorem pivots_source (index : Fin leaves.length) : actual.pivots index =
@@ -297,7 +328,8 @@ theorem minima_source (index : Fin leaves.length) : actual.minima index = min
     ((if axis then (actual.last index).im else (actual.last index).re) ^ 2)) (actual.cell_axis index).symm)
 
 /-- The retained physical word has the same original exhaustive endpoint chain. -/
-theorem chain : Chain interval.lower interval.upper actual.word := wordChain bank actual.1
+theorem chain : Chain interval.lower interval.upper actual.word :=
+  wordChain bank ⟨actual.word, actual.word_original⟩
 
 /-- Enumerate the same original physical chord occurrences in their retained order. -/
 def positions (_actual : Chords bank parameter) := List.ofFn (fun index : Fin leaves.length => index)
@@ -318,28 +350,27 @@ theorem path : PathBoundary.PathEndpoints actual.starts actual.finishes actual.p
 
 section Adoption
 
-variable (bank)
-variable (word : List Partition.Interval) (wordOriginal : word = List.ofFn physical)
-variable (points : VectorData Canonical (word.length + 1))
-variable (pointsOriginal : ∀ index,
-  points index = curve.point (Chain.endpoint word interval.upper index))
-variable (first last : VectorData Canonical leaves.length)
-variable (firstOriginal : ∀ index, first index = points
-  (Fin.cast ((congrArg List.length wordOriginal).trans length_ofFn).symm index).castSucc)
-variable (lastOriginal : ∀ index, last index = points
-  (Fin.cast ((congrArg List.length wordOriginal).trans length_ofFn).symm index).succ)
-variable (curves : VectorData RationalCurve leaves.length)
-variable (curvesOriginal : ∀ index, curves index = Line.segment (first index) (last index))
-variable (preparations : DependentVector (fun index : Fin leaves.length => Prepared (curves index) 0 1))
-variable (pivots : VectorData CoordinatePolynomial leaves.length)
-variable (pivotsOriginal : ∀ index, pivots index = if (bank.cell index).axis then
-  (preparations.get index).edge.imagPart else (preparations.get index).edge.realPart)
-variable (minima : VectorData Rational leaves.length)
-variable (minimaOriginal : ∀ index, minima index = min
-  ((if (bank.cell index).axis then (first index).im else (first index).re) ^ 2)
-  ((if (bank.cell index).axis then (last index).im else (last index).re) ^ 2))
-variable (comparisons : DependentVector fun index : Fin leaves.length =>
-  Comparison (preparations.get index).edge parameter)
+variable (bank) (word : List Partition.Interval) (wordOriginal : word = List.ofFn physical)
+  (points : VectorData Canonical (word.length + 1))
+  (pointsOriginal : ∀ index,
+    points index = curve.point (Chain.endpoint word interval.upper index))
+  (first last : VectorData Canonical leaves.length)
+  (firstOriginal : ∀ index, first index = points
+    (Fin.cast ((congrArg List.length wordOriginal).trans length_ofFn).symm index).castSucc)
+  (lastOriginal : ∀ index, last index = points
+    (Fin.cast ((congrArg List.length wordOriginal).trans length_ofFn).symm index).succ)
+  (curves : VectorData RationalCurve leaves.length)
+  (curvesOriginal : ∀ index, curves index = Line.segment (first index) (last index))
+  (preparations : DependentVector (fun index : Fin leaves.length => Prepared (curves index) 0 1))
+  (pivots : VectorData CoordinatePolynomial leaves.length)
+  (pivotsOriginal : ∀ index, pivots index = if (bank.cell index).axis then
+    (preparations.get index).edge.imagPart else (preparations.get index).edge.realPart)
+  (minima : VectorData Rational leaves.length)
+  (minimaOriginal : ∀ index, minima index = min
+    ((if (bank.cell index).axis then (first index).im else (first index).re) ^ 2)
+    ((if (bank.cell index).axis then (last index).im else (last index).re) ^ 2))
+  (comparisons : DependentVector fun index : Fin leaves.length =>
+    Comparison (preparations.get index).edge parameter)
 
 /-- Adopt all nine supplied geometry caches in their original order and nominal parents.
 
@@ -348,8 +379,8 @@ word, points and chord data. The original comparisons remain supplied
 completed values; no source, point, curve, preparation or scan is replayed.
 -/
 def ofCaches : Chords bank parameter :=
-  ⟨⟨word, wordOriginal⟩, ⟨points, pointsOriginal⟩, ⟨first, firstOriginal⟩, ⟨last, lastOriginal⟩,
-    ⟨curves, curvesOriginal⟩, preparations, ⟨pivots, pivotsOriginal⟩, ⟨minima, minimaOriginal⟩, comparisons⟩
+  ⟨⟨word, wordOriginal, points, pointsOriginal, first, firstOriginal, last, lastOriginal⟩,
+    curves, curvesOriginal, preparations, pivots, pivotsOriginal, minima, minimaOriginal, comparisons⟩
 
 /-- Cache adoption retains the same supplied original physical interval word. -/
 theorem ofCaches_word :
@@ -421,8 +452,8 @@ head, scanner or endpoint factory is evaluated by this adoption.
 theorem ofCaches_original :
     ofCaches bank word wordOriginal points pointsOriginal first last firstOriginal lastOriginal
       curves curvesOriginal preparations pivots pivotsOriginal minima minimaOriginal comparisons =
-      (⟨⟨word, wordOriginal⟩, ⟨points, pointsOriginal⟩, ⟨first, firstOriginal⟩, ⟨last, lastOriginal⟩,
-        ⟨curves, curvesOriginal⟩, preparations, ⟨pivots, pivotsOriginal⟩, ⟨minima, minimaOriginal⟩,
+      (⟨⟨word, wordOriginal, points, pointsOriginal, first, firstOriginal, last, lastOriginal⟩,
+        curves, curvesOriginal, preparations, pivots, pivotsOriginal, minima, minimaOriginal,
         comparisons⟩ : Chords bank parameter) := by
   exact Eq.trans rfl rfl
 
@@ -465,15 +496,16 @@ def prepare (domain : ∀ index : Fin leaves.length, ∀ time,
     ((if (bank.cell index).axis then (last.val index).im else (last.val index).re) ^ 2)), vectorOfFn_apply _⟩
   let comparisons : Comparisons curves.val preparations := DependentVector.ofFn (fun index : Fin leaves.length =>
     (sourceAt bank index).halfPlane_segment_comparison (cellAt bank index)
-      (first.val index) (last.val index) (firstEndpoint bank word points first index)
-      (lastEndpoint bank word points last index) (domain index) (curves.val index) (curves.property index)
-      (preparations.get index) (pivots.val index)
-      ((pivots.property index).trans (congrArg (fun axis : Bool =>
-        if axis then (preparations.get index).edge.imagPart else
-          (preparations.get index).edge.realPart) (cellAt_axis bank index).symm))
-      (minima.val index) ((minima.property index).trans (congrArg (fun axis : Bool => min
-        ((if axis then (first.val index).im else (first.val index).re) ^ 2)
-        ((if axis then (last.val index).im else (last.val index).re) ^ 2)) (cellAt_axis bank index).symm)))
+      ⟨⟨first.val index, last.val index, curves.val index, preparations.get index,
+          pivots.val index, minima.val index⟩,
+        ⟨firstEndpoint bank word points first index, lastEndpoint bank word points last index,
+          domain index, curves.property index,
+          (pivots.property index).trans (congrArg (fun axis : Bool =>
+            if axis then (preparations.get index).edge.imagPart else
+              (preparations.get index).edge.realPart) (cellAt_axis bank index).symm),
+          (minima.property index).trans (congrArg (fun axis : Bool => min
+            ((if axis then (first.val index).im else (first.val index).re) ^ 2)
+            ((if axis then (last.val index).im else (last.val index).re) ^ 2)) (cellAt_axis bank index).symm)⟩⟩)
   exact ofCaches bank word.val word.property points.val points.property first.val last.val
     first.property last.property curves.val curves.property preparations pivots.val pivots.property
     minima.val minima.property comparisons
@@ -685,8 +717,9 @@ private def coordinateQuadratic {curve : RationalCurve} {interval : Interval.Bou
     (minimum : Rational) (minimumOriginal : minimum =
       min ((if cell.axis then first.im else first.re) ^ 2) ((if cell.axis then last.im else last.re) ^ 2))
     (parameter : Rational) (positive : 0 < parameter) : Comparison chord.edge parameter := by
-  let clearance := source.halfPlane_segment_clearance cell first last firstOriginal lastOriginal domain
-    target targetOriginal chord pivot pivotOriginal minimum minimumOriginal
+  let clearance := source.halfPlane_segment_clearance cell
+    ⟨⟨first, last, target, chord, pivot, minimum⟩,
+      ⟨firstOriginal, lastOriginal, domain, targetOriginal, pivotOriginal, minimumOriginal⟩⟩
   let bound := chordCoordinateBound source cell first last firstOriginal lastOriginal domain target targetOriginal chord
   let half : Path.HalfPlane chord.edge (⟨0, 1, by decide⟩ : Interval.Bounds) := by
     cases axis : cell.axis with
@@ -719,8 +752,9 @@ private def scanQuadratic {curve : RationalCurve} {interval : Interval.Bounds}
     (minimum : Rational) (minimumOriginal : minimum =
       min ((if cell.axis then first.im else first.re) ^ 2) ((if cell.axis then last.im else last.re) ^ 2))
     (parameter : Rational) (positive : 0 < parameter) : Comparison chord.edge parameter := by
-  let clearance := source.halfPlane_segment_clearance cell first last firstOriginal lastOriginal domain
-    target targetOriginal chord pivot pivotOriginal minimum minimumOriginal
+  let clearance := source.halfPlane_segment_clearance cell
+    ⟨⟨first, last, target, chord, pivot, minimum⟩,
+      ⟨firstOriginal, lastOriginal, domain, targetOriginal, pivotOriginal, minimumOriginal⟩⟩
   have proper : chord.edge.start < chord.edge.stop := by
     rewrite [chord.edge_start, chord.edge_stop]
     decide
@@ -800,13 +834,11 @@ theorem prepareQuadratic_geometry (parameter : Rational) (positive : 0 < paramet
       (leaves[index.val]'index.isLt).1.Contains time → curve.denominatorAt time ≠ 0) :
     let actual := prepareQuadratic bank parameter positive domain
     let original := prepare bank domain
-    actual.1 = original.1 ∧ HEq actual.2.1 original.2.1 ∧
-    HEq actual.2.2.1 original.2.2.1 ∧ HEq actual.2.2.2.1 original.2.2.2.1 ∧
-    HEq actual.2.2.2.2.1 original.2.2.2.2.1 ∧
-    HEq actual.2.2.2.2.2.1 original.2.2.2.2.2.1 ∧
-    HEq actual.2.2.2.2.2.2.1 original.2.2.2.2.2.2.1 ∧
-    HEq actual.2.2.2.2.2.2.2.1 original.2.2.2.2.2.2.2.1 := by
-  exact ⟨rfl, HEq.rfl, HEq.rfl, HEq.rfl, HEq.rfl, HEq.rfl, HEq.rfl, HEq.rfl⟩
+    actual.word = original.word ∧ HEq actual.points original.points ∧
+    actual.first = original.first ∧ actual.last = original.last ∧
+    actual.curves = original.curves ∧ HEq actual.preparations original.preparations ∧
+    actual.pivots = original.pivots ∧ actual.minima = original.minima := by
+  exact ⟨rfl, HEq.rfl, rfl, rfl, rfl, HEq.rfl, rfl, rfl⟩
 
 /-- Every new positive-parameter comparison retains its actual unit chord interval. -/
 theorem prepareQuadratic_interval (parameter : Rational) (positive : 0 < parameter)
@@ -823,9 +855,9 @@ end QuadraticConstruction
 section RetainedQuadraticGeometry
 
 variable {oldRaw : RationalPolynomial} {oldFloor oldUpper oldNumeratorFactor oldParameter : Rational}
-variable {oldBank : CoverSources prepared interval cover leaves physical
-  oldRaw oldFloor oldUpper oldNumeratorFactor}
-variable (bank) (original : Chords oldBank oldParameter)
+  {oldBank : CoverSources prepared interval cover leaves physical
+    oldRaw oldFloor oldUpper oldNumeratorFactor}
+  (bank) (original : Chords oldBank oldParameter)
 
 /-- Scan a retained endpoint-chord geometry bank in another positive quadratic parameter.
 
@@ -934,17 +966,17 @@ theorem source_admitted (partials : VectorData CoordinatePolynomial 2)
   exact transported _ (bank.physical_original index)
 
 variable (index : Fin leaves.length) (positive : 0 < parameter)
-variable (domain : ∀ time, (leaves[index.val]'index.isLt).1.Contains time → curve.denominatorAt time ≠ 0)
-variable (expression : RationalPolynomial)
-variable (expressionOriginal : expression = Line.turningExpression (actual.first index) (actual.last index)
-  parameter 0 1)
-variable (ceiling : Rational)
-variable (ceilingOriginal : ceiling =
-  (⟨(actual.first index).re, (actual.first index).im⟩ : Algebra.Quadratic.Pair Rational parameter).norm +
-    (⟨(actual.last index).re, (actual.last index).im⟩ : Algebra.Quadratic.Pair Rational parameter).norm)
-variable (numeratorBound : Rational)
-variable (numeratorOriginal : numeratorBound = ((1 - 0) *
-  ((actual.first index).re * (actual.last index).im - (actual.first index).im * (actual.last index).re)) ^ 2)
+  (domain : ∀ time, (leaves[index.val]'index.isLt).1.Contains time → curve.denominatorAt time ≠ 0)
+  (expression : RationalPolynomial)
+  (expressionOriginal : expression = Line.turningExpression (actual.first index) (actual.last index)
+    parameter 0 1)
+  (ceiling : Rational)
+  (ceilingOriginal : ceiling =
+    (⟨(actual.first index).re, (actual.first index).im⟩ : Algebra.Quadratic.Pair Rational parameter).norm +
+      (⟨(actual.last index).re, (actual.last index).im⟩ : Algebra.Quadratic.Pair Rational parameter).norm)
+  (numeratorBound : Rational)
+  (numeratorOriginal : numeratorBound = ((1 - 0) *
+    ((actual.first index).re * (actual.last index).im - (actual.first index).im * (actual.last index).re)) ^ 2)
 
 /-- The exact original rational-source owner for the retained positive-parameter endpoint chord.
 
@@ -955,17 +987,18 @@ original chord preparation, including the actual selected coordinate.
 abbrev QuadraticSource := RefinementProgram.RationalSource expression
   (min 1 parameter * actual.minima index) ceiling numeratorBound
   (quadratic_halfPlane_segment_bounds (actual.source index) (actual.cell index)
-    (actual.first index) (actual.last index) (actual.first_point index) (actual.last_point index) domain
-    (actual.curves index) (actual.curves_original index) (actual.preparations.get index)
-    (actual.pivots index) (actual.pivots_source index) (actual.minima index) (actual.minima_source index)
+    ⟨⟨actual.first index, actual.last index, actual.curves index, actual.preparations.get index,
+        actual.pivots index, actual.minima index⟩,
+      ⟨actual.first_point index, actual.last_point index, domain, actual.curves_original index,
+        actual.pivots_source index, actual.minima_source index⟩⟩
     parameter positive expression expressionOriginal ceiling ceilingOriginal numeratorBound numeratorOriginal)
 
 variable (reciprocal : Rational) (reciprocalOriginal : reciprocal = ceiling⁻¹)
-variable (scaledNumerator residual : ScalarPolynomial)
-variable (scaledOriginal : scaledNumerator = Polynomial.Ascending.Rational.Basic.scale reciprocal expression.numerator)
-variable (residualOriginal : residual = Polynomial.Ascending.Rational.Reciprocal.residual
-  expression.denominator reciprocal)
-variable (block : Nat) (blockOriginal : block = Contraction.block (min 1 parameter * actual.minima index) ceiling)
+  (scaledNumerator residual : ScalarPolynomial)
+  (scaledOriginal : scaledNumerator = Polynomial.Ascending.Rational.Basic.scale reciprocal expression.numerator)
+  (residualOriginal : residual = Polynomial.Ascending.Rational.Reciprocal.residual
+    expression.denominator reciprocal)
+  (block : Nat) (blockOriginal : block = Contraction.block (min 1 parameter * actual.minima index) ceiling)
 
 /-- Construct only a missing chord programme from its original supplied coefficient and reciprocal caches.
 
@@ -977,9 +1010,10 @@ missing programme; no curve, preparation, scan or observation runs.
 def prepareQuadraticSource : actual.QuadraticSource index positive domain expression expressionOriginal
     ceiling ceilingOriginal numeratorBound numeratorOriginal := by
   let bounds := quadratic_halfPlane_segment_bounds (actual.source index) (actual.cell index)
-    (actual.first index) (actual.last index) (actual.first_point index) (actual.last_point index) domain
-    (actual.curves index) (actual.curves_original index) (actual.preparations.get index)
-    (actual.pivots index) (actual.pivots_source index) (actual.minima index) (actual.minima_source index)
+    ⟨⟨actual.first index, actual.last index, actual.curves index, actual.preparations.get index,
+        actual.pivots index, actual.minima index⟩,
+      ⟨actual.first_point index, actual.last_point index, domain, actual.curves_original index,
+        actual.pivots_source index, actual.minima_source index⟩⟩
     parameter positive expression expressionOriginal ceiling ceilingOriginal numeratorBound numeratorOriginal
   let program := RefinementProgram.ofRationalCaches expression (min 1 parameter * actual.minima index)
     ceiling numeratorBound reciprocal bounds reciprocalOriginal scaledNumerator residual scaledOriginal residualOriginal
@@ -999,9 +1033,10 @@ theorem prepareQuadraticSource_original :
   have saved := RefinementProgram.RationalSource.ofCaches_original expression
     (min 1 parameter * actual.minima index) ceiling numeratorBound
     (quadratic_halfPlane_segment_bounds (actual.source index) (actual.cell index)
-      (actual.first index) (actual.last index) (actual.first_point index) (actual.last_point index) domain
-      (actual.curves index) (actual.curves_original index) (actual.preparations.get index)
-      (actual.pivots index) (actual.pivots_source index) (actual.minima index) (actual.minima_source index)
+      ⟨⟨actual.first index, actual.last index, actual.curves index, actual.preparations.get index,
+          actual.pivots index, actual.minima index⟩,
+        ⟨actual.first_point index, actual.last_point index, domain, actual.curves_original index,
+          actual.pivots_source index, actual.minima_source index⟩⟩
       parameter positive expression expressionOriginal ceiling ceilingOriginal numeratorBound numeratorOriginal)
     reciprocal reciprocalOriginal scaledNumerator residual scaledOriginal residualOriginal block blockOriginal _ rfl
   exact ⟨saved.1, saved.2.1, saved.2.2.1, saved.2.2.2.1⟩
@@ -1012,9 +1047,10 @@ theorem quadraticSource_admitted
       ceiling ceilingOriginal numeratorBound numeratorOriginal) :
     source.program.Admits ((actual.preparations.get index).turningCoefficient parameter) :=
   quadratic_halfPlane_segment_admitted (actual.source index) (actual.cell index)
-    (actual.first index) (actual.last index) (actual.first_point index) (actual.last_point index) domain
-    (actual.curves index) (actual.curves_original index) (actual.preparations.get index)
-    (actual.pivots index) (actual.pivots_source index) (actual.minima index) (actual.minima_source index)
+    ⟨⟨actual.first index, actual.last index, actual.curves index, actual.preparations.get index,
+        actual.pivots index, actual.minima index⟩,
+      ⟨actual.first_point index, actual.last_point index, domain, actual.curves_original index,
+        actual.pivots_source index, actual.minima_source index⟩⟩
     parameter positive expression expressionOriginal ceiling ceilingOriginal numeratorBound numeratorOriginal source
 
 /-- Compare the actual original physical leaf source with its retained chord source through supplied observations.
@@ -1081,22 +1117,22 @@ open Purelib.Polynomial.Ascending.Rational.Basic renaming CoefficientPolynomial 
 open Purelib.Data.Rat.Geometric
 
 variable (unit : Chords bank 1) (index : Fin leaves.length)
-variable (domain : ∀ time, (leaves[index.val]'index.isLt).1.Contains time → curve.denominatorAt time ≠ 0)
-variable (expression : RationalPolynomial)
-variable (expressionOriginal : expression = Line.turningExpression (unit.first index) (unit.last index) 1 0 1)
-variable (ceiling : Rational)
-variable (ceilingOriginal : ceiling =
-  (⟨(unit.first index).re, (unit.first index).im⟩ : Algebra.Quadratic.Pair Rational 1).norm +
-    (⟨(unit.last index).re, (unit.last index).im⟩ : Algebra.Quadratic.Pair Rational 1).norm)
-variable (numeratorBound : Rational)
-variable (numeratorOriginal : numeratorBound = ((1 - 0) *
-  ((unit.first index).re * (unit.last index).im - (unit.first index).im * (unit.last index).re)) ^ 2)
-variable (reciprocal : Rational) (reciprocalOriginal : reciprocal = ceiling⁻¹)
-variable (scaledNumerator residual : ScalarPolynomial)
-variable (scaledOriginal : scaledNumerator = Polynomial.Ascending.Rational.Basic.scale reciprocal expression.numerator)
-variable (residualOriginal : residual = Polynomial.Ascending.Rational.Reciprocal.residual
-  expression.denominator reciprocal)
-variable (block : Nat) (blockOriginal : block = Contraction.block (min 1 1 * unit.minima index) ceiling)
+  (domain : ∀ time, (leaves[index.val]'index.isLt).1.Contains time → curve.denominatorAt time ≠ 0)
+  (expression : RationalPolynomial)
+  (expressionOriginal : expression = Line.turningExpression (unit.first index) (unit.last index) 1 0 1)
+  (ceiling : Rational)
+  (ceilingOriginal : ceiling =
+    (⟨(unit.first index).re, (unit.first index).im⟩ : Algebra.Quadratic.Pair Rational 1).norm +
+      (⟨(unit.last index).re, (unit.last index).im⟩ : Algebra.Quadratic.Pair Rational 1).norm)
+  (numeratorBound : Rational)
+  (numeratorOriginal : numeratorBound = ((1 - 0) *
+    ((unit.first index).re * (unit.last index).im - (unit.first index).im * (unit.last index).re)) ^ 2)
+  (reciprocal : Rational) (reciprocalOriginal : reciprocal = ceiling⁻¹)
+  (scaledNumerator residual : ScalarPolynomial)
+  (scaledOriginal : scaledNumerator = Polynomial.Ascending.Rational.Basic.scale reciprocal expression.numerator)
+  (residualOriginal : residual = Polynomial.Ascending.Rational.Reciprocal.residual
+    expression.denominator reciprocal)
+  (block : Nat) (blockOriginal : block = Contraction.block (min 1 1 * unit.minima index) ceiling)
 
 include ceilingOriginal in
 /-- The retained unit-parameter ceiling is the original sum of endpoint quadrances. -/
@@ -1111,14 +1147,16 @@ The original endpoint ceiling and the scalar normalization of the minimum
 connect the quadratic source to the half-plane factory.
 -/
 theorem prepareQuadraticSource_unit_original :
-    segmentProgramOriginal (unit.source index) (unit.cell index) (unit.first index) (unit.last index)
-      (unit.first_point index) (unit.last_point index) domain (unit.curves index) (unit.curves_original index)
-      (unit.preparations.get index) (unit.pivots index) (unit.pivots_source index)
-      (unit.minima index) ceiling (unit.minima_source index)
-      (unitQuadraticSource_ceiling unit index ceiling ceilingOriginal)
-      expression expressionOriginal numeratorBound numeratorOriginal reciprocal reciprocalOriginal
-      scaledNumerator residual scaledOriginal residualOriginal block
-      (by simpa only [min_self, Data.Rat.Fraction.Field.one_mul] using blockOriginal)
+    segmentProgramOriginal (unit.source index) (unit.cell index)
+      ⟨⟨unit.first index, unit.last index, unit.curves index, unit.preparations.get index,
+          unit.pivots index, unit.minima index⟩,
+        ⟨unit.first_point index, unit.last_point index, domain, unit.curves_original index,
+          unit.pivots_source index, unit.minima_source index⟩⟩
+      ⟨ceiling, unitQuadraticSource_ceiling unit index ceiling ceilingOriginal,
+        expression, expressionOriginal, numeratorBound, numeratorOriginal⟩
+      ⟨⟨reciprocal, scaledNumerator, residual, block⟩,
+        ⟨reciprocalOriginal, scaledOriginal, residualOriginal,
+          by simpa only [min_self, Data.Rat.Fraction.Field.one_mul] using blockOriginal⟩⟩
       (prepareQuadraticSource unit index (by decide) domain expression expressionOriginal
         ceiling ceilingOriginal numeratorBound numeratorOriginal reciprocal reciprocalOriginal
         scaledNumerator residual scaledOriginal residualOriginal block blockOriginal).program := by

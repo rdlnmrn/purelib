@@ -63,14 +63,14 @@ variable (bank : FramedBranchCellBank (Fibre.frameCurve frame) branches higher)
 private abbrev SignedResult :=
   Σ retained : { value : DetourReference execution elimination clearances frame bank.toBranchCellBank //
       value = execution.detourWithReference elimination clearances frame bank.toBranchCellBank },
-    Signed retained.val.2.1
-      (retained.val.2.1.pointReferences retained.val.2.2
+    Signed retained.val.cached
+      (retained.val.cached.pointReferences retained.val.reference
         (DetourReference.ambient_eq execution elimination clearances frame bank.toBranchCellBank retained))
 
 /-- The original labelled branch-incidence result on the same retained numerical grid. -/
 private abbrev Incidence (produced : SignedResult elimination clearances execution frame bank) :=
   { target : FramedBranchCellBank (Fibre.frameCurve frame) branches higher //
-    target.grid = produced.1.val.2.1.val.1 ∧
+    target.grid = produced.1.val.cached.val.1 ∧
       ∀ index, (target.cell index).box.Refines (bank.cell index).box }
 
 /-- The same canonical lift retained with its complete original factory identity. -/
@@ -79,27 +79,61 @@ private abbrev CanonicalLift {produced : SignedResult elimination clearances exe
   { value : LiftedPuncturedGrid (FramedPuncturedGrid.ofBank incidence.val) //
     value = LiftedPuncturedGrid.build (FramedPuncturedGrid.ofBank incidence.val) }
 
-/-- The original signed producer and canonical incidence retain the actual first middle selection and anchor lift. -/
-private abbrev FirstAnchor :=
-  Σ produced : SignedResult elimination clearances execution frame bank,
-  let vertex := Input.Realization.sourceVertex elimination clearances produced.1.val.2.1.val.1
-    execution.first produced.1.val.1.val.1 produced.1.val.2.1.onGrid.1
-  Σ incidence : { value : Incidence elimination clearances execution frame bank produced //
-      value = DetourReference.framedBank execution elimination clearances frame bank produced.1.val },
-  Σ lifted : CanonicalLift elimination clearances execution frame bank incidence.val,
-  Σ selected : RootOwnerFrames.OwnerSelection
-      (lifted.val.frames.frameAt vertex.val
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+
+set_option genInjectivity false in
+/-- The retained signed detour output paired with its canonical incidence bank. -/
+private structure FirstAnchorIncidence where
+  /-- The retained four-quarter signed detour output. -/
+  produced : SignedResult elimination clearances execution frame bank
+  /-- The labelled branch-incidence bank matching the retained numerical grid. -/
+  incidence : { value : Incidence elimination clearances execution frame bank produced //
+    value = DetourReference.framedBank execution elimination clearances frame bank produced.1.val }
+
+set_option genInjectivity false in
+/-- The retained incidence bank paired with its canonical lifted punctured grid. -/
+private structure FirstAnchorLift where
+  /-- The retained signed detour output and incidence bank. -/
+  base : FirstAnchorIncidence elimination clearances execution frame bank
+  /-- The canonical lifted punctured grid built from the retained incidence bank. -/
+  lifted : CanonicalLift elimination clearances execution frame bank base.incidence.val
+
+set_option genInjectivity false in
+/-- The selected first middle frame entry and its lifted anchor connector walk. -/
+private structure FirstAnchorConnector (lift : FirstAnchorLift elimination clearances execution frame bank) where
+  /-- The frame selection consuming the literal first signed middle owner. -/
+  selected :
+    let vertex := Input.Realization.sourceVertex elimination clearances lift.base.produced.1.val.cached.val.1
+      execution.first lift.base.produced.1.val.lines.first lift.base.produced.1.val.cached.onGrid.1
+    RootOwnerFrames.OwnerSelection
+      (lift.lifted.val.frames.frameAt vertex.val
         (Eq.mpr (congrArg (fun currentGrid => Grid.FromStates.ContainsVertex currentGrid vertex.val)
-          incidence.val.property.1) vertex.property.2)).owners
+          lift.base.incidence.val.property.1) vertex.property.2)).owners
       (castOwnerParameter (congrArg (Paths.polynomial parameter).eval vertex.property.1.symm)
-        (Signed.middleSource produced.1.val.2.1
-          (produced.1.val.2.1.pointReferences produced.1.val.2.2
+        (Signed.middleSource lift.base.produced.1.val.cached
+          (lift.base.produced.1.val.cached.pointReferences lift.base.produced.1.val.reference
             (DetourReference.ambient_eq execution elimination clearances frame bank.toBranchCellBank
-              produced.1)) produced.2)),
-  Σ anchorSheet : Fin 2,
-    RootIsolation.SquareRoot.Grid.RootEdgeBank.LiftedWalk lifted.val.edges
+              lift.base.produced.1)) lift.base.produced.2))
+  /-- The backward-computed anchor sheet for the connector lift. -/
+  anchorSheet : Fin 2
+  /-- The lifted connector walk from the ambient anchor to the selected first middle vertex. -/
+  walk :
+    let vertex := Input.Realization.sourceVertex elimination clearances lift.base.produced.1.val.cached.val.1
+      execution.first lift.base.produced.1.val.lines.first lift.base.produced.1.val.cached.onGrid.1
+    RootIsolation.SquareRoot.Grid.RootEdgeBank.LiftedWalk lift.lifted.val.edges
       (Cuts.Ambient (Fibre.frameCurve frame)).anchor anchorSheet
       vertex.val selected.index
+
+set_option genInjectivity false in
+/-- The original signed producer and canonical incidence retain the actual first middle selection and anchor lift. -/
+private structure FirstAnchor where
+  /-- The retained detour output, incidence bank, and lifted punctured grid. -/
+  lift : FirstAnchorLift elimination clearances execution frame bank
+  /-- The selected first middle entry and lifted anchor connector. -/
+  connector : FirstAnchorConnector elimination clearances execution frame bank lift
 
 /-- Execute the original signed producer once and attach its literal first middle to its own canonical incidence frame.
 
@@ -115,12 +149,12 @@ private def retainedCircuit_firstAnchor : FirstAnchor elimination clearances exe
   let produced := execution.prepareSignedDetour elimination clearances frame bank.toBranchCellBank
   let incidence := DetourReference.framedBank execution elimination clearances frame bank produced.1.val
   let lifted := LiftedPuncturedGrid.build (FramedPuncturedGrid.ofBank incidence.val)
-  let middle := Signed.middleSource produced.1.val.2.1
-    (produced.1.val.2.1.pointReferences produced.1.val.2.2
+  let middle := Signed.middleSource produced.1.val.cached
+    (produced.1.val.cached.pointReferences produced.1.val.reference
       (DetourReference.ambient_eq execution elimination clearances frame bank.toBranchCellBank
         produced.1)) produced.2
-  let vertex := Input.Realization.sourceVertex elimination clearances produced.1.val.2.1.val.1
-    execution.first produced.1.val.1.val.1 produced.1.val.2.1.onGrid.1
+  let vertex := Input.Realization.sourceVertex elimination clearances produced.1.val.cached.val.1
+    execution.first produced.1.val.lines.first produced.1.val.cached.onGrid.1
   let firstOn := Eq.mpr (congrArg (fun currentGrid => Grid.FromStates.ContainsVertex currentGrid vertex.val)
       incidence.property.1) vertex.property.2
   let actualMiddle := castOwnerParameter
@@ -132,11 +166,15 @@ private def retainedCircuit_firstAnchor : FirstAnchor elimination clearances exe
     (BasedBranchTours.FramedBranchCellBank.baseMember incidence.val) firstOn
   let anchorSheet := RootIsolation.SquareRoot.Grid.EdgeBank.RootEdgeBank.target
     lifted.edges connector.reverse selected.index
-  ⟨produced, ⟨incidence, rfl⟩, ⟨lifted, rfl⟩, selected, anchorSheet, connector,
-    BasedBranchTours.FramedBranchCellBank.baseMember incidence.val, firstOn,
-    lifted.edges.target_reverse_right
-      (fun point member => (LoopMonodromy.BranchCellBank.referenceAt
-        incidence.val.toBranchCellBank point member).toLoop) connector selected.index⟩
+  { lift := { base := { produced := produced, incidence := ⟨incidence, rfl⟩ }, lifted := ⟨lifted, rfl⟩ }
+    connector :=
+      { selected := selected
+        anchorSheet := anchorSheet
+        walk := ⟨connector,
+          BasedBranchTours.FramedBranchCellBank.baseMember incidence.val, firstOn,
+          lifted.edges.target_reverse_right
+            (fun point member => (LoopMonodromy.BranchCellBank.referenceAt
+              incidence.val.toBranchCellBank point member).toLoop) connector selected.index⟩ } }
 
 end Circuit
 end Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.Steps.Acquisition.Quarter

@@ -41,7 +41,6 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Normalization.InverseRootPolynomial
 import Purelib.Riemann.Topology.SquareRootContinuationChain
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 import Purelib.Tactic.QuotientFreeOmega
 
 open Purelib

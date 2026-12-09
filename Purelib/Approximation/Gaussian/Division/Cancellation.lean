@@ -4,7 +4,8 @@ public import Purelib.Approximation.Gaussian.Name.Coherent.Division.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent.Division.Sample
 import Purelib.Approximation.Gaussian.Name.Apart.Sampling
 public import Purelib.Approximation.Gaussian.Arithmetic.Mul
-public import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
+import Purelib.Approximation.Gaussian.Name.Coherent.Exact.Arithmetic
+public import Purelib.Approximation.Gaussian.Name.Coherent.Power
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Apart
 import Purelib.Approximation.Gaussian.Name.Coherent
@@ -398,6 +399,59 @@ def coherentDiv_square_of_squares (numerator denominator : Coherent.CoherentName
   exact coherentMul_cancel_left denominator quotientSquare exactTarget apart
     (coherentMul_cancel_left denominator (denominator.mul quotientSquare) (denominator.mul exactTarget) apart
       (leftSquare.trans rightParameter.symm))
+
+/-- A coherent scalar with a retained apart positive power is operationally cancellable.
+
+Multiplying by the preceding original scalar power transports a proposed
+product comparison to the supplied apart target. Its original cancellation
+law then identifies the two factors without preparing another scalar name.
+-/
+def coherentMul_cancel_left_of_power (scalar left right target : CoherentNamed)
+    (apart : Named.Apart target.name) (count : Nat) (positive : 0 < count)
+    (equation : Gaussian.Equivalence.NamedEquivalent (Power.namedPower scalar count).name target.name)
+    (products : Gaussian.Equivalence.NamedEquivalent
+      (CoherentNamed.mul scalar left).name (CoherentNamed.mul scalar right).name) :
+    Gaussian.Equivalence.NamedEquivalent left.name right.name := by
+  cases count with
+  | zero => exact (Nat.lt_irrefl 0 positive).elim
+  | succ count =>
+      let priorPower := Power.namedPower scalar count
+      have carried := Congruence.coherentMul_respects priorPower priorPower
+        (CoherentNamed.mul scalar left) (CoherentNamed.mul scalar right) (NamedEquivalent.refl _) products
+      have powers := (Laws.coherentMul_assoc priorPower scalar left).trans
+        (carried.trans (Laws.coherentMul_assoc priorPower scalar right).symm)
+      have first := Congruence.coherentMul_respects target (Power.namedPower scalar (count + 1)) left left
+        equation.symm (NamedEquivalent.refl _)
+      have last := Congruence.coherentMul_respects (Power.namedPower scalar (count + 1)) target right right
+        equation (NamedEquivalent.refl _)
+      exact coherentMul_cancel_left target left right apart (first.trans (powers.trans last))
+
+/-- Multiplication on the right by an original apart coherent scalar is operationally cancellable. -/
+def coherentMul_cancel_right
+    (scalar left right : CoherentNamed) (apart : Named.Apart scalar.name)
+    (products : Gaussian.Equivalence.NamedEquivalent
+      (CoherentNamed.mul left scalar).name (CoherentNamed.mul right scalar).name) :
+    Gaussian.Equivalence.NamedEquivalent left.name right.name :=
+  coherentMul_cancel_left scalar left right apart
+    ((Laws.coherentMul_comm scalar left).trans (products.trans (Laws.coherentMul_comm right scalar)))
+
+/-- Finite powers of an original apart name are cancellable using its same certificate at each step. -/
+def coherentMul_cancel_namedPower_right
+    (scalar left right : CoherentNamed) (apart : Named.Apart scalar.name) :
+    (count : Nat) → Gaussian.Equivalence.NamedEquivalent
+      (CoherentNamed.mul left (Power.namedPower scalar count)).name
+      (CoherentNamed.mul right (Power.namedPower scalar count)).name →
+        Gaussian.Equivalence.NamedEquivalent left.name right.name
+  | 0, products => (Mul.coherentMul_one_right left).symm.trans
+      (products.trans (Mul.coherentMul_one_right right))
+  | count + 1, products =>
+      let power := Power.namedPower scalar count
+      coherentMul_cancel_namedPower_right
+        scalar left right apart count
+        (coherentMul_cancel_right scalar
+          (CoherentNamed.mul left power) (CoherentNamed.mul right power) apart
+          ((Laws.coherentMul_assoc left power scalar).trans
+            (products.trans (Laws.coherentMul_assoc right power scalar).symm)))
 
 end Purelib.Approximation.Gaussian.Division.Cancellation
 

@@ -1,8 +1,8 @@
 module
 
 public import Purelib.Approximation.Gaussian.Division.Prepared.FromEvidence
-public import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Bridge
-public import Purelib.Data.Gaussian.Norm.Separation
+import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Bridge
+import Purelib.Data.Gaussian.Norm.Separation
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.Refinement.State
 import Purelib.Approximation.Gaussian.Name.Sampling
@@ -48,42 +48,31 @@ open Purelib.Approximation.Rational.Geometric
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat.Fraction
 
+set_option genInjectivity false in
 /-- An actual source presentation, comparison, retained state and certified cached enclosure of one original channel.
 
-This dependent tuple retains the original owners directly. It performs no
+This nominal record retains the original owners directly. It performs no
 sampling, changes no parent identity and asserts no nonzero sum.
 -/
-abbrev Source (channel : CoherentNamed) :=
-  (presentation : CoherentNamed) ×
-  (_equivalent : NamedEquivalent channel.name presentation.name) ×
-  (state : Refinement.State presentation) ×
-    {ball : Enclosure.Ball // ball = presentation.name.process.ball state.source}
+structure Source (channel : CoherentNamed) where
+  /-- The original retained numerical presentation. -/
+  presentation : CoherentNamed
+  /-- The retained original-channel comparison. -/
+  equivalent : NamedEquivalent channel.name presentation.name
+  /-- The exact original state and its independent retry position. -/
+  state : Refinement.State presentation
+  /-- The stored actual ball without querying its process. -/
+  ball : Enclosure.Ball
+  /-- The stored ball is the original observation at its exact retained state. -/
+  readback : ball = presentation.name.process.ball state.source
 
 namespace Source
-
-/-- Read the original retained numerical presentation. -/
-@[expose] def presentation {channel : CoherentNamed} (source : Source channel) : CoherentNamed := source.1
-
-/-- Read the retained original-channel comparison. -/
-@[expose] def equivalent {channel : CoherentNamed} (source : Source channel) :
-    NamedEquivalent channel.name source.presentation.name := source.2.1
-
-/-- Read the exact original state and its independent retry position. -/
-@[expose] def state {channel : CoherentNamed} (source : Source channel) :
-    Refinement.State source.presentation := source.2.2.1
-
-/-- Read the stored actual ball without querying its process. -/
-@[expose] def ball {channel : CoherentNamed} (source : Source channel) : Enclosure.Ball := source.2.2.2.val
-
-/-- The stored ball is the original observation at its exact retained state. -/
-theorem readback {channel : CoherentNamed} (source : Source channel) :
-    source.ball = source.presentation.name.process.ball source.state.source := source.2.2.2.property
 
 /-- Retain the supplied source, comparison, state and complete cached enclosure literally. -/
 @[expose] def ofBall {channel : CoherentNamed} (presentation : CoherentNamed)
     (equivalent : NamedEquivalent channel.name presentation.name) (state : Refinement.State presentation)
     (ball : Enclosure.Ball) (readback : ball = presentation.name.process.ball state.source) : Source channel :=
-  ⟨presentation, equivalent, state, ⟨ball, readback⟩⟩
+  ⟨presentation, equivalent, state, ball, readback⟩
 
 /-- Conjugate the retained source and cached enclosure while preserving the full channel history. -/
 @[expose] def conj {channel : CoherentNamed} (source : Source channel) : Source (CoherentNamed.conj channel) :=
@@ -94,7 +83,7 @@ theorem readback {channel : CoherentNamed} (source : Source channel) :
         rintro value ⟨original, possible, rfl⟩
         exact ⟨original, source.state.persists possible, rfl⟩ }
   ⟨CoherentNamed.conj source.presentation, CoherentNamed.conj_respects source.equivalent,
-    state, ⟨source.ball.conj, congrArg Enclosure.Ball.conj source.readback⟩⟩
+    state, source.ball.conj, congrArg Enclosure.Ball.conj source.readback⟩
 
 /-- Actual conjugation retains the original retry position. -/
 theorem conj_nextIndex {channel : CoherentNamed} (source : Source channel) :
@@ -161,11 +150,17 @@ abbrev Result {left right : CoherentNamed} (sources : Source left × Source righ
     ∃ separated : ball.Separated, prepared = fromBalls sources ball readback separated}
     (PLift (¬ ball.Separated))
 
+set_option genInjectivity false in
 /-- Both original source/cache parents, the once-combined ball and the actual finite sum-preparation result. -/
-abbrev Attempt (left right : CoherentNamed) :=
-  (sources : Source left × Source right) ×
-  (ball : {actual : Enclosure.Ball // actual = sources.1.ball.add sources.2.ball}) ×
-    Result sources ball.val ball.property
+structure Attempt (left right : CoherentNamed) where
+  /-- The same complete original input source/cache pair retained by this finite attempt. -/
+  sources : Source left × Source right
+  /-- This attempt's stored combined ball without combining either source again. -/
+  ball : Enclosure.Ball
+  /-- The stored combined ball is the sum of the two retained source balls. -/
+  ball_eq : ball = sources.1.ball.add sources.2.ball
+  /-- The actual finite sum-preparation result on that combined ball. -/
+  result : Result sources ball ball_eq
 
 /-- Check the actual combined cached ball once and retain its computed success or current inconclusivity. -/
 @[expose] def inspect {left right : CoherentNamed} (sources : Source left × Source right) : Attempt left right :=
@@ -174,21 +169,14 @@ abbrev Attempt (left right : CoherentNamed) :=
     if separated : ball.Separated then
       .inl ⟨fromBalls sources ball rfl separated, ⟨separated, rfl⟩⟩
     else .inr ⟨separated⟩
-  ⟨sources, ⟨ball, rfl⟩, result⟩
+  ⟨sources, ball, rfl, result⟩
 
 namespace Attempt
-
-/-- Read the same complete original input source/cache tuple retained by this finite attempt. -/
-@[expose] def sources {left right : CoherentNamed} (attempt : Attempt left right) : Source left × Source right :=
-  attempt.1
-
-/-- Read this attempt's stored combined ball without combining either source again. -/
-@[expose] def ball {left right : CoherentNamed} (attempt : Attempt left right) : Enclosure.Ball := attempt.2.1.val
 
 /-- Read a successful retained preparation, leaving a failed finite sufficient test inconclusive. -/
 @[expose] def prepared {left right : CoherentNamed} (attempt : Attempt left right) :
     Option (Prepared (CoherentNamed.add left right)) :=
-  match attempt.2.2 with
+  match attempt.result with
   | .inl prepared => some prepared.val
   | .inr _ => none
 
@@ -222,8 +210,8 @@ theorem inspect_inconclusive {left right : CoherentNamed} (sources : Source left
   rfl
 
 set_option genInjectivity false in
-/-- Original sum observations and explicit budgets certifying at least one apart summand. -/
-structure Observation (left right : CoherentNamed) (point : Basic.Canonical) where
+/-- Retained original summands, exact comparison point, and supplied sum identity. -/
+structure Inputs (left right : CoherentNamed) (point : Basic.Canonical) where
   /-- The entire original first summand. -/
   first : CoherentNamed
   /-- The retained first summand is the original input. -/
@@ -238,6 +226,10 @@ structure Observation (left right : CoherentNamed) (point : Basic.Canonical) whe
   value_eq : value = point
   /-- The original sum's supplied operational identity. -/
   identity : NamedEquivalent (CoherentNamed.add left right).name (Coherence.exact point).name
+
+set_option genInjectivity false in
+/-- Cached positive norm, comparison tolerance, and common summand radius budgets. -/
+structure Budgets (point : Basic.Canonical) where
   /-- The cached squared norm of the original point. -/
   norm : Rational
   /-- The norm is computed from that same point. -/
@@ -256,6 +248,11 @@ structure Observation (left right : CoherentNamed) (point : Basic.Canonical) whe
   precision_eq : precision = norm / 4 / 4 / 4 / 4
   /-- The original operand radius request is positive. -/
   precision_positive : 0 < precision
+
+set_option genInjectivity false in
+/-- Cached sampled sum approximation, finite comparison, and refined common sample stage. -/
+structure ComparisonStage (left right : CoherentNamed) (point : Basic.Canonical)
+    (target precision : Rational) where
   /-- The actual equal-index original sum approximation. -/
   sum : ApproximationData
   /-- The cached approximation uses both original summands. -/
@@ -268,36 +265,40 @@ structure Observation (left right : CoherentNamed) (point : Basic.Canonical) whe
   index_eq : index = Search.firstQuarterBelow 1 comparison.leftIndex precision
   /-- The stage meets the retained comparison's original request. -/
   index_ge : comparison.leftIndex ≤ index
-  /-- The actual first summand's cached original sampling state. -/
-  firstSource : Refinement.State left
-  /-- The first state is sampled at the same computed stage. -/
-  first_source_eq : firstSource.source = Process.Sampling.stateAt left.name.process left.name.state index
-  /-- The first state's canonical retry position follows the performed work. -/
-  first_next_eq : firstSource.nextIndex = index + 1
-  /-- The actual second summand's cached original sampling state. -/
-  secondSource : Refinement.State right
-  /-- The second state is sampled at the same computed stage. -/
-  second_source_eq : secondSource.source = Process.Sampling.stateAt right.name.process right.name.state index
-  /-- The second state's canonical retry position follows the performed work. -/
-  second_next_eq : secondSource.nextIndex = index + 1
-  /-- The cached original first summand reading. -/
-  firstWitness : Basic.Canonical
-  /-- The first reading is the witness of its actual cached state. -/
-  first_witness_eq : firstWitness = (left.name.process.witness firstSource.source).val
-  /-- The cached first reading is possible at that exact original state. -/
-  first_possible : left.name.process.Possible firstSource.source firstWitness
-  /-- The cached original second summand reading. -/
-  secondWitness : Basic.Canonical
-  /-- The second reading is the witness of its actual cached state. -/
-  second_witness_eq : secondWitness = (right.name.process.witness secondSource.source).val
-  /-- The cached second reading is possible at that exact original state. -/
-  second_possible : right.name.process.Possible secondSource.source secondWitness
-  /-- The first original enclosure meets the computed common radius request. -/
-  first_radius_lt : (left.name.process.ball firstSource.source).radiusSq < precision
-  /-- The second original enclosure meets the computed common radius request. -/
-  second_radius_lt : (right.name.process.ball secondSource.source).radiusSq < precision
+
+set_option genInjectivity false in
+/-- Cached sampling state, witness, and radius accuracy for one original summand at the common stage. -/
+structure SummandSample (operand : CoherentNamed) (index : Nat) (precision : Rational) where
+  /-- The actual summand's cached original sampling state. -/
+  source : Refinement.State operand
+  /-- The state is sampled at the same computed stage. -/
+  source_eq : source.source = Process.Sampling.stateAt operand.name.process operand.name.state index
+  /-- The state's canonical retry position follows the performed work. -/
+  next_eq : source.nextIndex = index + 1
+  /-- The cached original summand reading. -/
+  witness : Basic.Canonical
+  /-- The reading is the witness of its actual cached state. -/
+  witness_eq : witness = (operand.name.process.witness source.source).val
+  /-- The cached reading is possible at that exact original state. -/
+  possible : operand.name.process.Possible source.source witness
+  /-- The original enclosure meets the computed common radius request. -/
+  radius_lt : (operand.name.process.ball source.source).radiusSq < precision
+
+set_option genInjectivity false in
+/-- Original sum observations and explicit budgets certifying at least one apart summand. -/
+structure Observation (left right : CoherentNamed) (point : Basic.Canonical) where
+  /-- Retained original summands, comparison point, and supplied sum identity. -/
+  inputs : Inputs left right point
+  /-- Retained positive norm, comparison tolerance, and common radius budgets. -/
+  budgets : Budgets point
+  /-- Retained sum approximation, comparison, and common sampling stage. -/
+  stage : ComparisonStage left right point budgets.target budgets.precision
+  /-- Retained sampling state, witness, and radius accuracy for the first summand. -/
+  firstSample : SummandSample left stage.index budgets.precision
+  /-- Retained sampling state, witness, and radius accuracy for the second summand. -/
+  secondSample : SummandSample right stage.index budgets.precision
   /-- The sum of the same cached original readings meets the retained comparison. -/
-  sum_close : Norm.Basic.normSq (firstWitness + secondWitness - point) < target
+  sum_close : Norm.Basic.normSq (firstSample.witness + secondSample.witness - point) < budgets.target
 
 constructive_injectivity Observation
 
@@ -345,42 +346,47 @@ and keeps the supplied comparison without another comparison call. -/
   have secondRadius : (right.name.process.ball secondSource.source).radiusSq < precision :=
     (Refinement.State.sampled_accurate right index).trans accurate
   exact
-    { first := left
-      first_eq := rfl
-      second := right
-      second_eq := rfl
-      value := point
-      value_eq := rfl
-      identity := identity
-      norm := norm
-      norm_eq := normEq
-      norm_positive := normPositive
-      target := target
-      target_eq := targetEq
-      target_positive := targetPositive
-      precision := precision
-      precision_eq := precisionEq
-      precision_positive := precisionPositive
-      sum := sum
-      sum_eq := sumEq
-      comparison := comparison
-      index := index
-      index_eq := rfl
-      index_ge := indexGe
-      firstSource := firstSource
-      first_source_eq := Refinement.State.sampled_source left index
-      first_next_eq := Refinement.State.sampled_nextIndex left index
-      secondSource := secondSource
-      second_source_eq := Refinement.State.sampled_source right index
-      second_next_eq := Refinement.State.sampled_nextIndex right index
-      firstWitness := firstWitness
-      first_witness_eq := rfl
-      first_possible := (left.name.process.witness firstState).property
-      secondWitness := secondWitness
-      second_witness_eq := rfl
-      second_possible := (right.name.process.witness secondState).property
-      first_radius_lt := firstRadius
-      second_radius_lt := secondRadius
+    { inputs :=
+        { first := left
+          first_eq := rfl
+          second := right
+          second_eq := rfl
+          value := point
+          value_eq := rfl
+          identity := identity }
+      budgets :=
+        { norm := norm
+          norm_eq := normEq
+          norm_positive := normPositive
+          target := target
+          target_eq := targetEq
+          target_positive := targetPositive
+          precision := precision
+          precision_eq := precisionEq
+          precision_positive := precisionPositive }
+      stage :=
+        { sum := sum
+          sum_eq := sumEq
+          comparison := comparison
+          index := index
+          index_eq := rfl
+          index_ge := indexGe }
+      firstSample :=
+        { source := firstSource
+          source_eq := Refinement.State.sampled_source left index
+          next_eq := Refinement.State.sampled_nextIndex left index
+          witness := firstWitness
+          witness_eq := rfl
+          possible := (left.name.process.witness firstState).property
+          radius_lt := firstRadius }
+      secondSample :=
+        { source := secondSource
+          source_eq := Refinement.State.sampled_source right index
+          next_eq := Refinement.State.sampled_nextIndex right index
+          witness := secondWitness
+          witness_eq := rfl
+          possible := (right.name.process.witness secondState).property
+          radius_lt := secondRadius }
       sum_close := sumClose }
 
 end Observation
@@ -412,35 +418,38 @@ end Observation
 /-- The same observed sum retains a quarter of its original nonzero comparison point's squared norm. -/
 theorem Observation.sum_lower {left right : CoherentNamed} {point : Basic.Canonical}
     (observation : Observation left right point) :
-    observation.norm / 4 ≤ Norm.Basic.normSq (observation.firstWitness + observation.secondWitness) := by
-  have budget : observation.target ≤ observation.norm / 4 := by
-    rewrite [observation.target_eq]
+    observation.budgets.norm / 4 ≤
+      Norm.Basic.normSq (observation.firstSample.witness + observation.secondSample.witness) := by
+  have budget : observation.budgets.target ≤ observation.budgets.norm / 4 := by
+    rewrite [observation.budgets.target_eq]
     have quarterNonnegative :=
-      (Order.Field.div_pos_direct observation.norm_positive (by decide : (0 : Rational) < 4)).le
+      (Order.Field.div_pos_direct observation.budgets.norm_positive (by decide : (0 : Rational) < 4)).le
     apply (Order.Field.div_le_iff_pos (by decide : (0 : Rational) < 4)).mpr
     have ordered := Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
       (by decide : (1 : Rational) ≤ 4) quarterNonnegative
     rewrite [mul_one] at ordered
     exact ordered
-  have close : Norm.Basic.normSq (point - (observation.firstWitness + observation.secondWitness)) ≤
+  have close : Norm.Basic.normSq
+      (point - (observation.firstSample.witness + observation.secondSample.witness)) ≤
       Norm.Basic.normSq point / 4 := by
-    rewrite [Norm.Bounds.normSq_sub_symm, ← observation.norm_eq]
+    rewrite [Norm.Bounds.normSq_sub_symm, ← observation.budgets.norm_eq]
     exact observation.sum_close.le.trans budget
-  rewrite [observation.norm_eq]
+  rewrite [observation.budgets.norm_eq]
   exact Norm.Bounds.quarter_normSq_le_of_close point _ close
 
 /-- If the cached first summand is too small, the same observed sum certifies the cached second summand's lower norm. -/
 theorem Observation.second_lower {left right : CoherentNamed} {point : Basic.Canonical}
     (observation : Observation left right point)
-    (small : ¬ observation.norm / 4 / 4 ≤ Norm.Basic.normSq observation.firstWitness) :
-    observation.norm / 4 / 4 ≤ Norm.Basic.normSq observation.secondWitness := by
-  have firstUpper : Norm.Basic.normSq observation.firstWitness ≤ observation.norm / 4 / 4 := by
-    cases Order.Basic.le_total (Norm.Basic.normSq observation.firstWitness) (observation.norm / 4 / 4) with
+    (small : ¬ observation.budgets.norm / 4 / 4 ≤ Norm.Basic.normSq observation.firstSample.witness) :
+    observation.budgets.norm / 4 / 4 ≤ Norm.Basic.normSq observation.secondSample.witness := by
+  have firstUpper : Norm.Basic.normSq observation.firstSample.witness ≤ observation.budgets.norm / 4 / 4 := by
+    cases Order.Basic.le_total (Norm.Basic.normSq observation.firstSample.witness)
+        (observation.budgets.norm / 4 / 4) with
     | inl ordered => exact ordered
     | inr ordered => exact False.elim (small ordered)
-  have sumLower : 4 * (observation.norm / 4 / 4) ≤
-      Norm.Basic.normSq (observation.firstWitness + observation.secondWitness) := by
-    have same : 4 * (observation.norm / 4 / 4) = observation.norm / 4 :=
+  have sumLower : 4 * (observation.budgets.norm / 4 / 4) ≤
+      Norm.Basic.normSq (observation.firstSample.witness + observation.secondSample.witness) := by
+    have same : 4 * (observation.budgets.norm / 4 / 4) = observation.budgets.norm / 4 :=
       (mul_comm _ _).trans (Field.div_mul_cancel_of_ne _ _ (by decide))
     rewrite [same]
     exact observation.sum_lower
@@ -501,18 +510,19 @@ private def prepareSummand (channel : CoherentNamed) (source : Refinement.State 
 /-- Select and prepare an original summand from the retained common observation without sampling either input again. -/
 @[noinline, nospecialize] def Observation.prepare {left right : CoherentNamed} {point : Basic.Canonical}
     (observation : Observation left right point) : Sum (Prepared left) (Prepared right) :=
-  if first : observation.norm / 4 / 4 ≤ Norm.Basic.normSq observation.firstWitness then
-    .inl (prepareSummand left observation.firstSource observation.firstWitness observation.first_possible
-      observation.norm observation.norm_positive first (by
-        have accurate := observation.first_radius_lt
-        rewrite [observation.precision_eq] at accurate
-        exact accurate))
+  let budgets := observation.budgets
+  let firstSample := observation.firstSample
+  let secondSample := observation.secondSample
+  if first : budgets.norm / 4 / 4 ≤ Norm.Basic.normSq firstSample.witness then
+    .inl (prepareSummand left firstSample.source firstSample.witness firstSample.possible
+      budgets.norm budgets.norm_positive first
+      (Eq.mp (congrArg (fun bound => (left.name.process.ball firstSample.source.source).radiusSq < bound)
+        budgets.precision_eq) firstSample.radius_lt))
   else
-    .inr (prepareSummand right observation.secondSource observation.secondWitness observation.second_possible
-      observation.norm observation.norm_positive (observation.second_lower first) (by
-        have accurate := observation.second_radius_lt
-        rewrite [observation.precision_eq] at accurate
-        exact accurate))
+    .inr (prepareSummand right secondSample.source secondSample.witness secondSample.possible
+      budgets.norm budgets.norm_positive (observation.second_lower first)
+      (Eq.mp (congrArg (fun bound => (right.name.process.ball secondSample.source.source).radiusSq < bound)
+        budgets.precision_eq) secondSample.radius_lt))
 
 set_option genInjectivity false in
 /-- A selected original summand retaining its complete common observation and the exact cached preparation outcome. -/

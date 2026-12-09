@@ -3,6 +3,7 @@ module
 public import Purelib.Geometry.Triangles.ClippedTriangle.Planar.ContainedSideDisplacement
 import Purelib.Data.List.Map
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Signed area of a contained box
 
@@ -23,7 +24,7 @@ open Purelib.Geometry.Triangles.Crossing
 open Purelib.Geometry.Triangles.BoxRefinement
 open Purelib.Geometry.Triangles.BoxRefinement.IncidenceBoundary
 open Purelib.Geometry.Polygons.SignedArea
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 
 /-- A contained box has positive signed area for a positively oriented face.

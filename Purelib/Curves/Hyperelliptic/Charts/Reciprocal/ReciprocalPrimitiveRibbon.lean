@@ -381,49 +381,91 @@ theorem area_error_geometric (source : SourcePrimitive data index) (right :
     (Arithmetic.pow_nonneg_direct (Arithmetic.sub_nonneg_direct right.cell.ordered.le) 4)
 
 set_option genInjectivity false in
+/-- Defining area-readback equalities and certified geometric discrepancy bound for an `AreaSample`. -/
+structure AreaSampleLaws (source : SourcePrimitive data index) (right : CellPrimitive data index edge)
+    (depth : Nat) (sourceArea reciprocalArea endpointCorrection : Gaussian) (error : Coordinate) : Prop where
+  /-- The cached source area is the exact finite dyadic area at the retained spatial depth and original cell
+  endpoints. -/
+  sourceArea_eq :
+    sourceArea = dyadicArea (sourceValue source edge) depth edge.left.parameter edge.right.parameter
+  /-- The cached reciprocal area is the exact finite dyadic area at the same original depth and endpoints. -/
+  reciprocalArea_eq :
+    reciprocalArea = dyadicArea right.reciprocalValue depth edge.left.parameter edge.right.parameter
+  /-- The cached correction uses the retained reciprocal endpoint and its exact source-minus-reciprocal
+  difference. -/
+  endpointCorrection_eq : endpointCorrection = area (right.reciprocalValue edge.right.parameter)
+    (sourceValue source edge edge.right.parameter - right.reciprocalValue edge.right.parameter)
+  /-- The cached error is the retained geometric area rate multiplied by the fourth power of original cell width. -/
+  error_eq : error = quarterRadius data.areaScale index * (edge.right.parameter - edge.left.parameter) ^ 4
+  /-- The two retained finite primitive areas satisfy the cached discrepancy bound. -/
+  close : Basic.normSq (sourceArea - reciprocalArea) ≤ error
+
+set_option genInjectivity false in
 /-- Executable area readbacks account for every fine vertex and retain the endpoint correction. Consumers need not
 recompute either area to inspect its certified comparison. -/
-structure AreaSample (source : SourcePrimitive data index) (right :
-  CellPrimitive data index edge) (depth : Nat) where
-  /-- The cached dyadic area of the original anchored source primitive. -/ sourceArea : Gaussian
-  /-- The cached source area is the exact finite dyadic area at the retained spatial depth and original cell endpoints.
-  -/
-  sourceArea_eq : sourceArea = dyadicArea
-    (sourceValue source edge) depth
-    edge.left.parameter edge.right.parameter
-  /-- The cached dyadic area of the original anchored reciprocal primitive. -/ reciprocalArea :
-    Gaussian
-  /-- The cached reciprocal area is the exact finite dyadic area at the same original depth and endpoints. -/
-    reciprocalArea_eq : reciprocalArea = dyadicArea right.reciprocalValue depth edge.left.parameter
-    edge.right.parameter
-  /-- The cached open-endpoint cross term between the reciprocal value and its source discrepancy. -/ endpointCorrection
-    : Gaussian
-  /-- The cached correction uses the retained reciprocal endpoint and its exact source-minus-reciprocal difference. -/
-    endpointCorrection_eq : endpointCorrection = area (right.reciprocalValue edge.right.parameter)
-    (sourceValue source edge
-      edge.right.parameter - right.reciprocalValue edge.right.parameter)
-  /-- The cached squared-norm ceiling for the source-minus-reciprocal area discrepancy. -/ error :
-    Coordinate
-  /-- The cached error is the retained geometric area rate multiplied by the fourth power of original cell width. -/
-    error_eq : error = quarterRadius data.areaScale index * (edge.right.parameter - edge.left.parameter)
-    ^ 4
-  /-- The two retained finite primitive areas satisfy the cached discrepancy bound. -/ close :
-    Basic.normSq (sourceArea - reciprocalArea) ≤ error
+structure AreaSample (source : SourcePrimitive data index) (right : CellPrimitive data index edge)
+    (depth : Nat) where
+  /-- The cached dyadic area of the original anchored source primitive. -/
+  sourceArea : Gaussian
+  /-- The cached dyadic area of the original anchored reciprocal primitive. -/
+  reciprocalArea : Gaussian
+  /-- The cached open-endpoint cross term between the reciprocal value and its source discrepancy. -/
+  endpointCorrection : Gaussian
+  /-- The cached squared-norm ceiling for the source-minus-reciprocal area discrepancy. -/
+  error : Coordinate
+  /-- The retained area-readback equalities and certified geometric discrepancy bound. -/
+  laws : AreaSampleLaws source right depth sourceArea reciprocalArea endpointCorrection error
 
 constructive_injectivity AreaSample
 
+namespace AreaSample
+
 /-- Cache both original finite dyadic primitive areas, their open-endpoint correction and the certified geometric
 discrepancy bound. -/
-@[expose] def AreaSample.build (source : SourcePrimitive data index) (right :
-  CellPrimitive data index edge) (depth : Nat) :
+@[expose] def build (source : SourcePrimitive data index) (right : CellPrimitive data index edge) (depth : Nat) :
     AreaSample source right depth :=
-  ⟨dyadicArea (sourceValue source edge)
-    depth edge.left.parameter edge.right.parameter, rfl,
-    dyadicArea right.reciprocalValue depth edge.left.parameter edge.right.parameter, rfl,
-    area (right.reciprocalValue edge.right.parameter)
-      (sourceValue source edge
-      edge.right.parameter - right.reciprocalValue edge.right.parameter), rfl,
-    quarterRadius data.areaScale index * (edge.right.parameter - edge.left.parameter) ^ 4, rfl,
-    right.area_error_geometric source depth⟩
+  { sourceArea := dyadicArea (sourceValue source edge) depth edge.left.parameter edge.right.parameter
+    reciprocalArea := dyadicArea right.reciprocalValue depth edge.left.parameter edge.right.parameter
+    endpointCorrection := area (right.reciprocalValue edge.right.parameter)
+      (sourceValue source edge edge.right.parameter - right.reciprocalValue edge.right.parameter)
+    error := quarterRadius data.areaScale index * (edge.right.parameter - edge.left.parameter) ^ 4
+    laws :=
+      { sourceArea_eq := rfl
+        reciprocalArea_eq := rfl
+        endpointCorrection_eq := rfl
+        error_eq := rfl
+        close := right.area_error_geometric source depth } }
+
+variable {source : SourcePrimitive data index} {right : CellPrimitive data index edge} {depth : Nat}
+
+/-- The cached source area is the exact finite dyadic area at the retained spatial depth and original cell
+endpoints. -/
+theorem sourceArea_eq (sample : AreaSample source right depth) :
+    sample.sourceArea = dyadicArea (sourceValue source edge) depth edge.left.parameter edge.right.parameter :=
+  sample.laws.sourceArea_eq
+
+/-- The cached reciprocal area is the exact finite dyadic area at the same original depth and endpoints. -/
+theorem reciprocalArea_eq (sample : AreaSample source right depth) :
+    sample.reciprocalArea = dyadicArea right.reciprocalValue depth edge.left.parameter edge.right.parameter :=
+  sample.laws.reciprocalArea_eq
+
+/-- The cached correction uses the retained reciprocal endpoint and its exact source-minus-reciprocal
+difference. -/
+theorem endpointCorrection_eq (sample : AreaSample source right depth) :
+    sample.endpointCorrection = area (right.reciprocalValue edge.right.parameter)
+      (sourceValue source edge edge.right.parameter - right.reciprocalValue edge.right.parameter) :=
+  sample.laws.endpointCorrection_eq
+
+/-- The cached error is the retained geometric area rate multiplied by the fourth power of original cell width. -/
+theorem error_eq (sample : AreaSample source right depth) :
+    sample.error = quarterRadius data.areaScale index * (edge.right.parameter - edge.left.parameter) ^ 4 :=
+  sample.laws.error_eq
+
+/-- The two retained finite primitive areas satisfy the cached discrepancy bound. -/
+theorem close (sample : AreaSample source right depth) :
+    Basic.normSq (sample.sourceArea - sample.reciprocalArea) ≤ sample.error :=
+  sample.laws.close
+
+end AreaSample
 
 end Purelib.Curves.Hyperelliptic.Charts.Reciprocal.UniformReciprocalPrimitives.CellPrimitive

@@ -1,9 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Secants
-public import Purelib.LinearAlgebra.Coordinates3.Matrix
-public import Purelib.Geometry.Surfaces.Implicit.Curvature.Enclosure
-import Purelib.Data.Rat.Interval.Arithmetic
+public import Purelib.LinearAlgebra.Coordinates3.Rational.Enclosure
 import Purelib.Tactic.Ring
 
 /-! # Exact secant isolation of a three-coordinate polynomial system -/
@@ -13,9 +11,9 @@ namespace Purelib.Geometry.Surfaces.Implicit.PolynomialSystem
 open Purelib.Data.Rat
 open Fraction (Rational)
 open Interval (Bounds)
-open Interval.Arithmetic (add sub mul add_contains sub_contains mul_contains)
 open Purelib.Geometry.Space (Box)
-open Purelib.LinearAlgebra.Coordinates3 (Matrix3)
+open Purelib.LinearAlgebra.Coordinates3 (Matrix3 ContainsMatrix)
+open Purelib.LinearAlgebra.Coordinates3.Enclosure (determinant determinant_contains)
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 open Purelib.Polynomial.Multivariate (Sparse)
 
@@ -71,35 +69,14 @@ public def matrix (saved : Secants system box) : Matrix3 Bounds :=
     (saved.first 1).range, (saved.second 1).range, (saved.third 1).range,
     (saved.first 2).range, (saved.second 2).range, (saved.third 2).range⟩
 
-/-- The same two products bound the signed minor of an original matrix. -/
-private def minor (a b c d : Bounds) : Bounds :=
-  sub (mul a b) (mul c d)
-
-private theorem minor_contains {a b c d : Bounds} {x y z w : Rational}
-    (ha : a.Contains x) (hb : b.Contains y) (hc : c.Contains z) (hd : d.Contains w) :
-    (minor a b c d).Contains (x * y - z * w) :=
-  sub_contains (mul_contains a b ha hb) (mul_contains c d hc hd)
-
-/-- Enclose the determinant by the original signed Laplace combination of the matrix intervals. -/
-public def matrixDeterminantRange (m : Matrix3 Bounds) : Bounds :=
-  add (sub (mul m.tt (minor m.rr m.ss m.rs m.sr)) (mul m.tr (minor m.rt m.ss m.rs m.st)))
-    (mul m.ts (minor m.rt m.sr m.rr m.st))
-
-/-- The interval determinant contains the determinant of every admitted exact matrix. -/
-public theorem matrixDeterminant_mem {ranges : Matrix3 Bounds} {value : Matrix3 Rational}
-    (inside : ContainsMatrix ranges value) : (matrixDeterminantRange ranges).Contains value.determinant := by
-  obtain ⟨tt, tr, ts, rt, rr, rs, st, sr, ss⟩ := inside
-  exact add_contains _ _ (sub_contains (mul_contains _ _ tt (minor_contains rr ss rs sr))
-    (mul_contains _ _ tr (minor_contains rt ss rs st))) (mul_contains _ _ ts (minor_contains rt sr rr st))
-
 /-- Enclose the determinant of every matrix in the original secant ranges. -/
 public def determinantRange (saved : Secants system box) : Bounds :=
-  matrixDeterminantRange saved.matrix
+  determinant saved.matrix
 
 /-- Every exact matrix admitted by the original secants has enclosed determinant. -/
 private theorem determinant_mem {saved : Secants system box} {value : Matrix3 Rational}
     (inside : ContainsMatrix saved.matrix value) : saved.determinantRange.Contains value.determinant :=
-  matrixDeterminant_mem inside
+  determinant_contains inside
 
 /-- The original secant matrix contains every entry of the actual original Jacobian. -/
 public theorem jacobian_contains (saved : Secants system box) {point : Vector3 Rational}

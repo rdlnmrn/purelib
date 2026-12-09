@@ -4,7 +4,7 @@ public import Purelib.Geometry.Plane.Metric.Field.Angular
 public import Purelib.Geometry.Plane.Metric.Connection.Geodesic.Period
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Boundary.Frame
 public import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
-public import Purelib.RationalFunctions.Curve.Turning.Clearance
+import Purelib.RationalFunctions.Curve.Turning.Clearance
 import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Euler.Chain.PeriodFrame
 import Purelib.Geometry.Plane.Metric.Field.DeterminantFactor.Frame
 import Purelib.Geometry.Plane.Point.Vector.Matrix
@@ -143,10 +143,10 @@ private def frameDenominator {curve : RationalCurve} {sourceCurve : TurnPrepared
     (positionFloors : ∀ axis : Fin 2, ClockFloor (fun time => (environment position axis).denominator.eval
       (environment (⟨time, 0⟩ : Point Rational)) ^ 2))
     (native : ClockFloor (fun time => (curve.denominatorAt time).normSq)) :
-    ClockFloor (fun time => (image.action.2.1.curve.denominatorAt time).normSq) := by
+    ClockFloor (fun time => (image.action.horizontal.curve.denominatorAt time).normSq) := by
   let density := calibratedDensity metric grid (grid.read 1)
   let atTime (time : Rational) := environment (⟨time, 0⟩ : Point Rational)
-  let source := image.action.1.val
+  let source := image.action.coordinates.val
   let coefficient := image.coefficients
   let zero : Field.DenominatorFloor domain (RationalFunction.constant 0) :=
     ⟨1, by decide +kernel, fun point _ => by
@@ -167,15 +167,15 @@ private def frameDenominator {curve : RationalCurve} {sourceCurve : TurnPrepared
   let coordinateFloor (axis : Fin 2) : ClockFloor (fun time => (environment source axis).denominator.eval
       (atTime time) ^ 2) :=
     native.square.transfer fun time _ _ => by
-      change _ = (environment image.action.1.val axis).denominator.eval (atTime time) ^ 2
-      rw [image.action.1.property, TurnPrepared.rationalMap_denominator]
+      change _ = (environment image.action.coordinates.val axis).denominator.eval (atTime time) ^ 2
+      rw [image.action.coordinates.property, TurnPrepared.rationalMap_denominator]
       rfl
   let horizontal := coordinateFloor 0
   let vertical := coordinateFloor 1
   let first := rowDenominator coefficients.1 coefficients.2.1 horizontal vertical
   let last := rowDenominator coefficients.2.2.1 coefficients.2.2.2 horizontal vertical
   exact ⟨first.val * last.val, Arithmetic.mul_pos_direct first.property.1 last.property.1, fun time lo hi =>
-    image.action.2.1.denominator_sq_lower time first.val last.val first.property.1.le last.property.1.le
+    image.action.horizontal.denominator_sq_lower time first.val last.val first.property.1.le last.property.1.le
       (first.property.2 time lo hi) (last.property.2 time lo hi)⟩
 
 /-- The genuine calibrated triangular map sends the original edge's velocity floor to a positive image floor. -/
@@ -189,7 +189,7 @@ private def frameNorm {curve : RationalCurve} {sourceCurve : TurnPrepared curve 
     (within : ∀ time : Rational, 0 ≤ time → time ≤ 1 → domain (position.eval ⟨time, 0⟩))
     (nativeDenominator : ClockFloor (fun time => (curve.denominatorAt time).normSq))
     (nativeNorm : ClockFloor (fun time => (curve.point time).normSq)) :
-    ClockFloor (fun time => (image.action.2.1.curve.point time).normSq) := by
+    ClockFloor (fun time => (image.action.horizontal.curve.point time).normSq) := by
   let first := admission.firstLower
   let last := PeriodFrame.calibratedScaleFloor interval
   let mixed := ceilings.row ^ 2
@@ -245,7 +245,7 @@ private def frameNorm {curve : RationalCurve} {sourceCurve : TurnPrepared curve 
   have read := image.point_of_domains time nativeDefined (defined time lo hi) admitted scale.1
   have paid := Point.Vector.triangular_normSq_lower matrix velocity first last mixed nativeNorm.val
     firstPositive lastPositive mixedNonnegative triangular firstBound lastBound mixedBound nativeBound
-  change floor ≤ (image.action.2.1.curve.point time).normSq
+  change floor ≤ (image.action.horizontal.curve.point time).normSq
   rw [read.2]
   exact paid.trans_eq (by dsimp only [Canonical.normSq]; ring1)
 

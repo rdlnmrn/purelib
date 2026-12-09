@@ -87,6 +87,26 @@ theorem formOfFirst_eval (coordinates : RationalMap) (partials : RationalMap.Fir
     (norm : RationalFunction 2) (direction : Fin 2) : RationalFunction 2 :=
   formOfFirst coordinates partials.first norm direction
 
+set_option genInjectivity false in
+/-- Lazily cached turning coefficients, coordinate partials and exterior derivative of a frame-coordinate bank. -/
+structure TurningCaches (coordinates : RationalMap) (partialsCache : Thunk (RationalMap.Expressions coordinates))
+    (norm : RationalFunction 2) where
+  /-- Both actual turning coefficients of that same frame-coordinate bank. -/
+  formsCache : Thunk (Data.Vector (RationalFunction 2) 2)
+  /-- Turning uses the same retained actual coordinate partial and norm bank. -/
+  formsCache_eq : ∀ direction, formsCache.get.get direction =
+    FrameChange.formFormula coordinates partialsCache.get norm direction
+  /-- Both actual coordinate partials of each retained turning coefficient. -/
+  derivativesCache : Thunk (Data.Vector (Data.Vector (RationalFunction 2) 2) 2)
+  /-- Actual derivative construction consumes the same retained turning coefficients. -/
+  derivativesCache_eq : ∀ outer inner, (derivativesCache.get.get outer).get inner =
+    (formsCache.get.get inner).derivative outer
+  /-- The original turning form's actual exterior coefficient. -/
+  exteriorCache : Thunk (RationalFunction 2)
+  /-- Exterior differentiation consumes the same retained turning derivative bank. -/
+  exteriorCache_eq : exteriorCache.get = RationalFunction.sub
+    ((derivativesCache.get.get 0).get 1) ((derivativesCache.get.get 1).get 0)
+
 end FrameChange
 
 set_option genInjectivity false in
@@ -118,21 +138,8 @@ structure FrameChange {metric : Field} {partials : Field.Expressions metric}
   norm : RationalFunction 2
   /-- The norm consumes the same parameter and coordinate caches. -/
   norm_eq : norm = FrameChange.normFormula parameter coordinates
-  /-- Both actual turning coefficients of that same frame-coordinate bank. -/
-  formsCache : Thunk (Data.Vector (RationalFunction 2) 2)
-  /-- Turning uses the same retained actual coordinate partial and norm bank. -/
-  formsCache_eq : ∀ direction, formsCache.get.get direction =
-    FrameChange.formFormula coordinates partialsCache.get norm direction
-  /-- Both actual coordinate partials of each retained turning coefficient. -/
-  derivativesCache : Thunk (Data.Vector (Data.Vector (RationalFunction 2) 2) 2)
-  /-- Actual derivative construction consumes the same retained turning coefficients. -/
-  derivativesCache_eq : ∀ outer inner, (derivativesCache.get.get outer).get inner =
-    (formsCache.get.get inner).derivative outer
-  /-- The original turning form's actual exterior coefficient. -/
-  exteriorCache : Thunk (RationalFunction 2)
-  /-- Exterior differentiation consumes the same retained turning derivative bank. -/
-  exteriorCache_eq : exteriorCache.get = RationalFunction.sub
-    ((derivativesCache.get.get 0).get 1) ((derivativesCache.get.get 1).get 0)
+  /-- Lazily cached turning coefficients, coordinate partials and exterior derivative. -/
+  turning : FrameChange.TurningCaches coordinates partialsCache norm
 
 constructive_injectivity FrameChange
 
@@ -152,31 +159,31 @@ variable {scaled : Scaled curvature factorization} {pullback : Field.Pullback me
 
 /-- The retained turning coefficients, computed from the original coordinate bank. -/
 @[expose] def forms (change : FrameChange scaled pullback) : Data.Vector (RationalFunction 2) 2 :=
-  change.formsCache.get
+  change.turning.formsCache.get
 
 /-- The retained partials of the original turning coefficients. -/
 @[expose] def derivatives (change : FrameChange scaled pullback) :
     Data.Vector (Data.Vector (RationalFunction 2) 2) 2 :=
-  change.derivativesCache.get
+  change.turning.derivativesCache.get
 
 /-- The retained exterior coefficient of the original turning form. -/
 @[expose] def exterior (change : FrameChange scaled pullback) : RationalFunction 2 :=
-  change.exteriorCache.get
+  change.turning.exteriorCache.get
 
 /-- Each turning coefficient uses the same retained coordinate and partial banks. -/
 theorem forms_eq (change : FrameChange scaled pullback) (direction : Fin 2) :
     change.forms.get direction = formFormula change.coordinates change.partials change.norm direction :=
-  change.formsCache_eq direction
+  change.turning.formsCache_eq direction
 
 /-- Each turning-form partial differentiates the same retained coefficient. -/
 theorem derivatives_eq (change : FrameChange scaled pullback) (outer inner : Fin 2) :
     (change.derivatives.get outer).get inner = (change.forms.get inner).derivative outer :=
-  change.derivativesCache_eq outer inner
+  change.turning.derivativesCache_eq outer inner
 
 /-- The exterior coefficient uses the retained ordered turning-form partials. -/
 theorem exterior_eq (change : FrameChange scaled pullback) : change.exterior =
     RationalFunction.sub ((change.derivatives.get 0).get 1) ((change.derivatives.get 1).get 0) :=
-  change.exteriorCache_eq
+  change.turning.exteriorCache_eq
 
 /-- Cache the original composed density, metric-frame coordinate bank and actual turning derivatives once.
 
@@ -195,12 +202,12 @@ connection, coordinate map and metric pullback remain indices.
     vectorOfFn (fun inner => (forms.get.get inner).derivative outer))
   let exterior := Thunk.mk fun _ => RationalFunction.sub
     ((derivatives.get.get 0).get 1) ((derivatives.get.get 1).get 0)
-  ⟨composedDensity, rfl, coordinates, rfl, partials, norm, rfl, forms,
-    fun direction => vectorOfFn_apply _ direction, derivatives, fun outer inner => by
+  ⟨composedDensity, rfl, coordinates, rfl, partials, norm, rfl,
+    ⟨forms, fun direction => vectorOfFn_apply _ direction, derivatives, fun outer inner => by
       change (vectorOfFn (fun outer => vectorOfFn (fun inner =>
         (forms.get.get inner).derivative outer)) outer).get inner = _
       rewrite [vectorOfFn_apply]
-      exact vectorOfFn_apply _ inner, exterior, rfl⟩
+      exact vectorOfFn_apply _ inner, exterior, rfl⟩⟩
 
 variable {scaled : Scaled curvature factorization} {pullback : Field.Pullback metric expressions}
 variable {point : Point Rational} {mapAdmitted : expressions.Admitted point}

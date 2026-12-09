@@ -1,10 +1,12 @@
 module
 
+import Purelib.Data.List.Flatten
+
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period.Winding.Crossing.Fan
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Winding
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Winding.Cell.Sectors
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Winding.Reversal
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Winding.Interior.Separation
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Winding
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Winding.Cell.Sectors
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Winding.Reversal
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Winding.Interior.Separation
 import Purelib.Data.List.Filter
 import Purelib.Data.Vector.Basic
 

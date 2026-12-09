@@ -116,46 +116,64 @@ namespace MatchedSidePreparation
   2 * (slope + (Rational.Budget.Aggregate.countCoordinate count) ^ 2 * (2 * (4 + slope)))
 
 set_option genInjectivity false in
+/-- Overlap bounds, grid accuracy request, and cached trace-contact bank for one differential of `AreaRequest`. -/
+structure AreaRequestSide (preparation : SidePreparation.MatchedSidePreparation trace)
+    (differential : Differentials.Basic.Differential genus) (sheet : Fin 2) where
+  /-- The differential's original primitive-overlap bounds. -/
+  bounds : Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds lastFace.clearance
+    (Readings.PreparedPrimitiveSamples.differentialNumerator differential)
+  /-- The original grid accuracy request for the retained right domain. -/
+  grid : Integration.RectangularPrimitiveAccuracy.GridPrimitiveAccuracy bounds rightDomain.steps 1
+  /-- The differential's actual original trace-contact bank. -/
+  bank : TraceContactBanks.TraceContactBank leftEntry rightEntry leftDomain rightDomain
+    (fun vertex => trace.point (trace.vertices.indexed vertex)) differential sheet
+  /-- The bank is exactly the contact cache of the retained original preparation. -/
+  bank_eq : bank = preparation.contacts differential sheet
+
+set_option genInjectivity false in
+/-- Stage-readiness laws for `AreaRequest`. -/
+structure AreaRequestLaws {preparation : SidePreparation.MatchedSidePreparation trace}
+    {firstDifferential secondDifferential : Differentials.Basic.Differential genus}
+    {firstSheet secondSheet : Fin 2} {target : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+    (first : AreaRequestSide preparation firstDifferential firstSheet)
+    (second : AreaRequestSide preparation secondDifferential secondSheet)
+    (request : Paired.TraceRequest.PairedTraceRequest first.bank second.bank
+      (max (MatchedSidePreparation.wholeMagnitude leftMesh.boundaryColumns
+          (Readings.RectangularSeamBounds.boundarySlope first.bounds))
+        (MatchedSidePreparation.wholeMagnitude leftMesh.boundaryColumns
+          (Readings.RectangularSeamBounds.boundarySlope second.bounds))) target floor)
+    (index : Nat) : Prop where
+  /-- The original paired request is ready by the retained common stage. -/
+  request_le : request.index ≤ index
+  /-- The first original grid accuracy request is ready by the retained stage. -/
+  first_le : first.grid.index ≤ index
+  /-- The second original grid accuracy request is ready by the retained stage. -/
+  second_le : second.grid.index ≤ index
+
+set_option genInjectivity false in
 /-- A paid complete comparison of the original matched horizontal traces.
 
 Cache both differential bounds, original contact banks and a stage sufficient for every magnitude and accuracy request.
 -/
 structure AreaRequest
-    (preparation :
-      SidePreparation.MatchedSidePreparation trace)
-    (firstDifferential secondDifferential : Differentials.Basic.Differential genus) (firstSheet
-      secondSheet : Fin 2)
+    (preparation : SidePreparation.MatchedSidePreparation trace)
+    (firstDifferential secondDifferential : Differentials.Basic.Differential genus)
+    (firstSheet secondSheet : Fin 2)
     (target : Normalization.InverseRootPolynomial.Coordinate) (floor : Nat) where
-  /-- The first differential's original primitive-overlap bounds. -/ firstBounds :
-    Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds lastFace.clearance
-    (Readings.PreparedPrimitiveSamples.differentialNumerator firstDifferential)
-  /-- The second differential's original primitive-overlap bounds. -/ secondBounds :
-    Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds lastFace.clearance
-    (Readings.PreparedPrimitiveSamples.differentialNumerator secondDifferential)
-  /-- The first original grid accuracy request for the retained right domain. -/ firstGrid :
-    Integration.RectangularPrimitiveAccuracy.GridPrimitiveAccuracy firstBounds rightDomain.steps 1
-  /-- The second original grid accuracy request for the retained right domain. -/ secondGrid :
-    Integration.RectangularPrimitiveAccuracy.GridPrimitiveAccuracy secondBounds rightDomain.steps 1
-  /-- The first differential's actual original trace-contact bank. -/ firstBank :
-    TraceContactBanks.TraceContactBank leftEntry rightEntry leftDomain rightDomain
-    (fun vertex => trace.point (trace.vertices.indexed vertex)) firstDifferential firstSheet
-  /-- The second differential's actual original trace-contact bank. -/ secondBank :
-    TraceContactBanks.TraceContactBank leftEntry rightEntry leftDomain rightDomain
-    (fun vertex => trace.point (trace.vertices.indexed vertex)) secondDifferential secondSheet
-  /-- The first bank is exactly the contact cache of the retained original preparation. -/ firstBank_eq : firstBank =
-    preparation.contacts firstDifferential firstSheet
-  /-- The second bank is exactly the contact cache of the retained original preparation. -/ secondBank_eq : secondBank =
-    preparation.contacts secondDifferential secondSheet
-  /-- The paid paired-trace request using both original banks and their common magnitude bound. -/ request :
-    Paired.TraceRequest.PairedTraceRequest firstBank secondBank
-    (max (MatchedSidePreparation.wholeMagnitude
-      leftMesh.boundaryColumns (Readings.RectangularSeamBounds.boundarySlope firstBounds))
-      (MatchedSidePreparation.wholeMagnitude
-        leftMesh.boundaryColumns (Readings.RectangularSeamBounds.boundarySlope secondBounds))) target floor
-  /-- The common sufficient stage for all original bounds and contact requests. -/ index : Nat
-  /-- The original paired request is ready by the retained common stage. -/ request_le : request.index ≤ index
-  /-- The first original grid accuracy request is ready by the retained stage. -/ first_le : firstGrid.index ≤ index
-  /-- The second original grid accuracy request is ready by the retained stage. -/ second_le : secondGrid.index ≤ index
+  /-- Retained bounds, grid accuracy request, and contact bank for the first differential. -/
+  first : AreaRequestSide preparation firstDifferential firstSheet
+  /-- Retained bounds, grid accuracy request, and contact bank for the second differential. -/
+  second : AreaRequestSide preparation secondDifferential secondSheet
+  /-- The paid paired-trace request using both original banks and their common magnitude bound. -/
+  request : Paired.TraceRequest.PairedTraceRequest first.bank second.bank
+    (max (MatchedSidePreparation.wholeMagnitude leftMesh.boundaryColumns
+        (Readings.RectangularSeamBounds.boundarySlope first.bounds))
+      (MatchedSidePreparation.wholeMagnitude leftMesh.boundaryColumns
+        (Readings.RectangularSeamBounds.boundarySlope second.bounds))) target floor
+  /-- The common sufficient stage for all original bounds and contact requests. -/
+  index : Nat
+  /-- Stage-readiness laws for the paired request and both grid accuracy requests. -/
+  laws : AreaRequestLaws first second request index
 
 constructive_injectivity AreaRequest
 
@@ -164,6 +182,76 @@ namespace AreaRequest
 variable {preparation :
   SidePreparation.MatchedSidePreparation trace}
   {target : Normalization.InverseRootPolynomial.Coordinate} {floor : Nat}
+
+/-- The first differential's original primitive-overlap bounds. -/
+abbrev firstBounds (assembled : AreaRequest preparation firstDifferential secondDifferential
+    firstSheet secondSheet target floor) :
+    Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds lastFace.clearance
+      (Readings.PreparedPrimitiveSamples.differentialNumerator firstDifferential) :=
+  assembled.first.bounds
+
+/-- The second differential's original primitive-overlap bounds. -/
+abbrev secondBounds (assembled : AreaRequest preparation firstDifferential secondDifferential
+    firstSheet secondSheet target floor) :
+    Comparison.PrimitiveEdgeComparison.PrimitiveOverlapBounds lastFace.clearance
+      (Readings.PreparedPrimitiveSamples.differentialNumerator secondDifferential) :=
+  assembled.second.bounds
+
+/-- The first original grid accuracy request for the retained right domain. -/
+abbrev firstGrid (assembled : AreaRequest preparation firstDifferential secondDifferential
+    firstSheet secondSheet target floor) :
+    Integration.RectangularPrimitiveAccuracy.GridPrimitiveAccuracy assembled.firstBounds rightDomain.steps 1 :=
+  assembled.first.grid
+
+/-- The second original grid accuracy request for the retained right domain. -/
+abbrev secondGrid (assembled : AreaRequest preparation firstDifferential secondDifferential
+    firstSheet secondSheet target floor) :
+    Integration.RectangularPrimitiveAccuracy.GridPrimitiveAccuracy assembled.secondBounds rightDomain.steps 1 :=
+  assembled.second.grid
+
+/-- The first differential's actual original trace-contact bank. -/
+abbrev firstBank (assembled : AreaRequest preparation firstDifferential secondDifferential
+    firstSheet secondSheet target floor) :
+    TraceContactBanks.TraceContactBank leftEntry rightEntry leftDomain rightDomain
+      (fun vertex => trace.point (trace.vertices.indexed vertex)) firstDifferential firstSheet :=
+  assembled.first.bank
+
+/-- The second differential's actual original trace-contact bank. -/
+abbrev secondBank (assembled : AreaRequest preparation firstDifferential secondDifferential
+    firstSheet secondSheet target floor) :
+    TraceContactBanks.TraceContactBank leftEntry rightEntry leftDomain rightDomain
+      (fun vertex => trace.point (trace.vertices.indexed vertex)) secondDifferential secondSheet :=
+  assembled.second.bank
+
+/-- The first bank is exactly the contact cache of the retained original preparation. -/
+theorem firstBank_eq (assembled : AreaRequest preparation firstDifferential secondDifferential
+    firstSheet secondSheet target floor) :
+    assembled.firstBank = preparation.contacts firstDifferential firstSheet :=
+  assembled.first.bank_eq
+
+/-- The second bank is exactly the contact cache of the retained original preparation. -/
+theorem secondBank_eq (assembled : AreaRequest preparation firstDifferential secondDifferential
+    firstSheet secondSheet target floor) :
+    assembled.secondBank = preparation.contacts secondDifferential secondSheet :=
+  assembled.second.bank_eq
+
+/-- The original paired request is ready by the retained common stage. -/
+theorem request_le (assembled : AreaRequest preparation firstDifferential secondDifferential
+    firstSheet secondSheet target floor) :
+    assembled.request.index ≤ assembled.index :=
+  assembled.laws.request_le
+
+/-- The first original grid accuracy request is ready by the retained stage. -/
+theorem first_le (assembled : AreaRequest preparation firstDifferential secondDifferential
+    firstSheet secondSheet target floor) :
+    assembled.firstGrid.index ≤ assembled.index :=
+  assembled.laws.first_le
+
+/-- The second original grid accuracy request is ready by the retained stage. -/
+theorem second_le (assembled : AreaRequest preparation firstDifferential secondDifferential
+    firstSheet secondSheet target floor) :
+    assembled.secondGrid.index ≤ assembled.index :=
+  assembled.laws.second_le
 
 /-- Prepare both original differential bounds and contact banks on the retained horizontal trace, then select a common
 sufficient stage. -/
@@ -200,10 +288,11 @@ sufficient stage. -/
     (magnitudeNonnegative.trans (Basic.le_max_left _
       (MatchedSidePreparation.wholeMagnitude
       leftMesh.boundaryColumns (Readings.RectangularSeamBounds.boundarySlope secondBounds)))) positive floor
-  exact ⟨firstBounds, secondBounds, firstGrid, secondGrid, firstBank, secondBank, rfl, rfl, request,
-    max request.index (max firstGrid.index secondGrid.index), Nat.Order.le_max_left _ _,
-    (Nat.Order.le_max_left _ _).trans (Nat.Order.le_max_right _ _),
-      (Nat.Order.le_max_right _ _).trans (Nat.Order.le_max_right _ _)⟩
+  exact ⟨⟨firstBounds, firstGrid, firstBank, rfl⟩, ⟨secondBounds, secondGrid, secondBank, rfl⟩,
+    request, max request.index (max firstGrid.index secondGrid.index),
+    ⟨Nat.Order.le_max_left _ _,
+      (Nat.Order.le_max_left _ _).trans (Nat.Order.le_max_right _ _),
+      (Nat.Order.le_max_right _ _).trans (Nat.Order.le_max_right _ _)⟩⟩
 
 /-- The original horizontal trace areas differ by less than the target after subtracting their actual endpoint
 correction. -/

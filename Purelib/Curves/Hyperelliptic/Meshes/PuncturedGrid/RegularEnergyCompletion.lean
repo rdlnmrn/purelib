@@ -123,33 +123,77 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     target areaTarget floor}
 
 set_option genInjectivity false in
+/-- Degree, positivity, allowance and subdivision-maximum laws for `RegularEnergyPlan`. -/
+structure RegularEnergyPlanLaws (request : AllSurfacePreparation.Request prepared target areaTarget floor)
+    (sample : Primitives.Sample cap differential index box) (errorTarget : Coordinate)
+    (localTarget : Coordinate) (plans : ArcPlans sample localTarget request.entries)
+    (fine energyMinimum : Nat) : Prop where
+  /-- The original curve polynomial has the retained even hyperelliptic degree. -/
+  degree : curve.polynomial.natDegree = 2 * genus + 2
+  /-- The original complete cap comparison tolerance is strictly positive. -/
+  positive : 0 < errorTarget
+  /-- The local allowance is exactly the aggregate target divided according to the original occurrence count. -/
+  localTarget_eq : localTarget = Aggregate.perTerm errorTarget request.count
+  /-- The actual retained local arc allowance is strictly positive. -/
+  local_positive : 0 < localTarget
+  /-- The fine subdivision equals the complete retained arc-plan maximum. -/
+  fine_eq : fine = plans.fineMaximum
+  /-- The energy floor equals the complete original arc-plan maximum at the retained fine depth. -/
+  energyMinimum_eq : energyMinimum = plans.energyMaximum fine
+
+set_option genInjectivity false in
 /-- Select both shared subdivision thresholds once from the actual request entries and the already acquired polynomial
 bounds. -/
 structure RegularEnergyPlan (request : AllSurfacePreparation.Request prepared target areaTarget floor)
     (sample : Primitives.Sample cap differential index box) (errorTarget : Coordinate) where
-  /-- The original curve polynomial has the retained even hyperelliptic degree. -/ degree : curve.polynomial.natDegree =
-    2 * genus + 2
-  /-- The original complete cap comparison tolerance is strictly positive. -/ positive : 0 < errorTarget
   /-- The cached polynomial energy bounds of the actual supplied cap sample. -/
-  bounds : EnergyBounds
-    sample
-  /-- The cached per-occurrence arc error allowance. -/ localTarget : Coordinate
-  /-- The local allowance is exactly the aggregate target divided according to the original occurrence count. -/
-    localTarget_eq : localTarget = Aggregate.perTerm errorTarget request.count
-  /-- The actual retained local arc allowance is strictly positive. -/ local_positive : 0 < localTarget
-  /-- The complete original arc request bank on the exact retained surface entries. -/ plans :
-    ArcPlans sample localTarget request.entries
-  /-- The cached common fine subdivision required by all original arc plans. -/ fine : Nat
-  /-- The fine subdivision equals the complete retained arc-plan maximum. -/ fine_eq : fine = plans.fineMaximum
-  /-- The cached common energy subdivision floor for the actual selected fine depth. -/ energyMinimum : Nat
-  /-- The energy floor equals the complete original arc-plan maximum at the retained fine depth. -/ energyMinimum_eq :
-    energyMinimum = plans.energyMaximum fine
+  bounds : EnergyBounds sample
+  /-- The cached per-occurrence arc error allowance. -/
+  localTarget : Coordinate
+  /-- The complete original arc request bank on the exact retained surface entries. -/
+  plans : ArcPlans sample localTarget request.entries
+  /-- The cached common fine subdivision required by all original arc plans. -/
+  fine : Nat
+  /-- The cached common energy subdivision floor for the actual selected fine depth. -/
+  energyMinimum : Nat
+  /-- Degree, positivity, allowance and subdivision-maximum laws for this regular energy plan. -/
+  laws : RegularEnergyPlanLaws request sample errorTarget localTarget plans fine energyMinimum
 
 constructive_injectivity RegularEnergyPlan
 
 namespace RegularEnergyPlan
 
 variable {errorTarget : Coordinate}
+
+/-- The original curve polynomial has the retained even hyperelliptic degree. -/
+theorem degree (plan : RegularEnergyPlan request sample errorTarget) :
+    curve.polynomial.natDegree = 2 * genus + 2 :=
+  plan.laws.degree
+
+/-- The original complete cap comparison tolerance is strictly positive. -/
+theorem positive (plan : RegularEnergyPlan request sample errorTarget) :
+    0 < errorTarget :=
+  plan.laws.positive
+
+/-- The local allowance is exactly the aggregate target divided according to the original occurrence count. -/
+theorem localTarget_eq (plan : RegularEnergyPlan request sample errorTarget) :
+    plan.localTarget = Aggregate.perTerm errorTarget request.count :=
+  plan.laws.localTarget_eq
+
+/-- The actual retained local arc allowance is strictly positive. -/
+theorem local_positive (plan : RegularEnergyPlan request sample errorTarget) :
+    0 < plan.localTarget :=
+  plan.laws.local_positive
+
+/-- The fine subdivision equals the complete retained arc-plan maximum. -/
+theorem fine_eq (plan : RegularEnergyPlan request sample errorTarget) :
+    plan.fine = plan.plans.fineMaximum :=
+  plan.laws.fine_eq
+
+/-- The energy floor equals the complete original arc-plan maximum at the retained fine depth. -/
+theorem energyMinimum_eq (plan : RegularEnergyPlan request sample errorTarget) :
+    plan.energyMinimum = plan.plans.energyMaximum plan.fine :=
+  plan.laws.energyMinimum_eq
 
 /-- Prepare all original arc comparisons from the supplied cached energy bounds and retain their exact common
 subdivision thresholds. -/
@@ -161,7 +205,8 @@ subdivision thresholds. -/
   let localPositive := Aggregate.perTerm_positive positive request.count
   let plans := ArcPlans.build degree bounds localTarget localPositive request.entries
   let fine := plans.fineMaximum
-  ⟨degree, positive, bounds, localTarget, rfl, localPositive, plans, fine, rfl, plans.energyMaximum fine, rfl⟩
+  ⟨bounds, localTarget, plans, fine, plans.energyMaximum fine,
+    ⟨degree, positive, rfl, localPositive, rfl, rfl⟩⟩
 
 variable {attached : CapAttachment
   prepared} {geometry :

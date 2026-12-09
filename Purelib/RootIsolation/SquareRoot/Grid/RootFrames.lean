@@ -8,15 +8,16 @@ import Purelib.Data.List.Flatten
 import Purelib.Data.List.Map
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-public import Purelib.Polynomial.Geometry.Grid.FromStates
+public import Purelib.RootIsolation.Grid.FrameBank
 
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 public import Purelib.Riemann.RootContinuation.RootOwnerFrames
 import Purelib.Data.Rat.Fraction
-import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Riemann.Paths.OwnerTraceReadings
 import Purelib.Riemann.Topology.SquareRootContinuationChain
+
+open Purelib.RootIsolation
 
 /-!
 # A retained root frame at every common grid vertex
@@ -42,21 +43,23 @@ variable {polynomial : Geometry.ClearPath.GaussianPolynomial} {ambient : Box}
 
 namespace RootFrames
 
-set_option genInjectivity false in
-/-- One retained pair of actual root occurrences at its displayed point.
-
-The displayed coordinate determines the exact polynomial value indexing the stored frame. Both root occurrences remain
-owned by that retained base value. -/
-public structure RootFrameEntry (polynomial : Geometry.ClearPath.GaussianPolynomial) where
-  /-- The exact grid coordinate at which the root frame is retained. -/ point : Gaussian.Basic.Canonical
-  /-- The retained pair of root occurrences over the polynomial value at this point. -/ frame :
-    RootOwnerFrames.OwnerFrame (polynomial.eval point)
-
-constructive_injectivity RootFrameEntry
+/-- One original retained two-owner frame at its exact rational base point. -/
+public abbrev RootFrameEntry (polynomial : Geometry.ClearPath.GaussianPolynomial) :=
+  Grid.FrameBank.Entry
+    (fun point => Riemann.RootContinuation.RootOwnerFrames.OwnerFrame (polynomial.eval point))
 
 end RootFrames
 
 namespace RootFrames.RootFrameEntry
+
+/-- Read the exact original base coordinate of the retained two-owner frame. -/
+public abbrev point (entry : SquareRoot.Grid.RootFrames.RootFrameEntry polynomial) : Gaussian.Basic.Canonical :=
+  Grid.FrameBank.Entry.point entry
+
+/-- Read the same original two-owner frame stored at the entry's exact base coordinate. -/
+public abbrev frame (entry : SquareRoot.Grid.RootFrames.RootFrameEntry polynomial) :
+    Riemann.RootContinuation.RootOwnerFrames.OwnerFrame (polynomial.eval (point entry)) :=
+  Grid.FrameBank.Entry.frame entry
 
 /-- Prepare a root frame at the intersection of two retained clear grid lines.
 
@@ -64,35 +67,17 @@ The original line clearance proves nonzeroness at that exact coordinate. -/
 @[expose] public def ofLines (vertical : Geometry.Grid.ClearGrid.VerticalLine polynomial ambient) (horizontal :
   Geometry.Grid.ClearGrid.HorizontalLine polynomial ambient) :
     RootFrameEntry polynomial :=
-  let segment : Geometry.ClearPath.ClearSegment polynomial ambient (Components.Basic.point vertical.coordinate
-    horizontal.coordinate)
-      (Components.Basic.point vertical.coordinate horizontal.coordinate) :=
-    .horizontal vertical.coordinate vertical.coordinate horizontal.coordinate
-      vertical.inside.1 vertical.inside.2 vertical.inside.1 vertical.inside.2 horizontal.clearance
-  ⟨Components.Basic.point vertical.coordinate horizontal.coordinate,
-    RootOwnerFrames.OwnerFrame.build segment.start_eval_ne_zero⟩
+  Grid.FrameBank.Entry.ofLines
+    (fun _ nonzero => Riemann.RootContinuation.RootOwnerFrames.OwnerFrame.build nonzero) vertical horizontal
 
-/-- Transport the stored root frame along equality of its displayed base coordinate. -/
-@[expose] public def frameAt (entry : RootFrameEntry polynomial) (base :
-  Gaussian.Basic.Canonical) (equal : entry.point = base) :
-    RootOwnerFrames.OwnerFrame (polynomial.eval base) := equal ▸ entry.frame
+/-- Transport the same retained two-owner frame along equality of its exact original base point. -/
+public abbrev frameAt (entry : RootFrameEntry polynomial) (base : Gaussian.Basic.Canonical)
+    (equal : entry.point = base) := Grid.FrameBank.Entry.frameAt entry base equal
 
-/-- Look up the actual stored frame at a displayed coordinate.
-
-The first matching entry is returned after exact coordinate comparisons. The original finite bank, retained frames and
-recursive tails are reused without root isolation or frame reconstruction. -/
-@[expose] public def lookup (base : Gaussian.Basic.Canonical) : (entries : List
-  (RootFrameEntry polynomial)) →
-    base ∈ entries.map point →
-      RootOwnerFrames.OwnerFrame (polynomial.eval base)
-  | [], member => (List.not_mem_nil member).elim
-  | head :: tail, member =>
-      if equal : base = head.point then head.frameAt base equal.symm
-      else
-        RootFrameEntry.lookup base tail (by
-          rcases Membership.mem_cons.mp member with same | remaining
-          · exact (equal same).elim
-          · exact remaining)
+/-- Look up the original retained two-owner frame using the shared exact-coordinate scan. -/
+public abbrev lookup (base : Gaussian.Basic.Canonical)
+    (entries : List (RootFrameEntry polynomial))
+    (member : base ∈ entries.map point) := Grid.FrameBank.Entry.lookup base entries member
 
 /-- Appending further entries preserves the SAME original first matching frame.
 
@@ -102,27 +87,8 @@ or selects another root frame.
 -/
 public theorem lookup_append (base : Gaussian.Basic.Canonical) (entries added : List (RootFrameEntry polynomial))
     (original : base ∈ entries.map point) (combined : base ∈ (entries ++ added).map point) :
-    lookup base (entries ++ added) combined = lookup base entries original := by
-  revert original combined
-  induction entries with
-  | nil =>
-      intro original _
-      exact (List.not_mem_nil original).elim
-  | cons head tail retained =>
-      intro original combined
-      by_cases same : base = head.point
-      · simp only [List.cons_append, lookup, dite_eq_left same, -eq_self, -iff_self]
-        rfl
-      · have inTail : base ∈ tail.map point := by
-          rcases Membership.mem_cons.mp original with equal | remaining
-          · exact (same equal).elim
-          · exact remaining
-        have inCombined : base ∈ (tail ++ added).map point := by
-          rcases Membership.mem_cons.mp combined with equal | remaining
-          · exact (same equal).elim
-          · exact remaining
-        simp only [List.cons_append, lookup, dite_eq_right same, -eq_self, -iff_self]
-        exact retained inTail inCombined
+    lookup base (entries ++ added) combined = lookup base entries original :=
+  Grid.FrameBank.Entry.lookup_append base entries added original combined
 
 /-- The first appended occurrence wins when the complete earlier key prefix rejects this point.
 
@@ -134,27 +100,8 @@ public theorem lookup_appended_first (base : Gaussian.Basic.Canonical)
     (frame : RootOwnerFrames.OwnerFrame (polynomial.eval base))
     (absent : base ∉ before.map point)
     (member : base ∈ (before ++ (⟨base, frame⟩ :: after)).map point) :
-    lookup base (before ++ (⟨base, frame⟩ :: after)) member = frame := by
-  revert absent member
-  induction before with
-  | nil =>
-      intro _ member
-      simp only [-eq_self, -iff_self, List.nil_append, lookup, dite_eq_left rfl, frameAt]
-      rfl
-  | cons head tail retained =>
-      intro absent member
-      have different : base ≠ head.point := by
-        intro same
-        exact absent (Membership.mem_cons.mpr (Or.inl same))
-      have remaining : base ∉ tail.map point := by
-        intro found
-        exact absent (Membership.mem_cons.mpr (Or.inr found))
-      have memberTail : base ∈ (tail ++ (⟨base, frame⟩ :: after)).map point := by
-        rcases Membership.mem_cons.mp member with same | found
-        · exact (different same).elim
-        · exact found
-      simp only [List.cons_append, lookup, dite_eq_right different]
-      exact retained remaining memberTail
+    lookup base (before ++ (⟨base, frame⟩ :: after)) member = frame :=
+  Grid.FrameBank.Entry.lookup_appended_first base before after frame absent member
 
 end RootFrames.RootFrameEntry
 
@@ -183,17 +130,9 @@ The finite Cartesian traversal retains the original axis order and line-clearanc
 displayed vertex follows from those exact lines, and the coverage proof indexes the stored frame bank. -/
 @[expose] public def build (grid : Geometry.Grid.ClearGrid polynomial ambient) :
   RootFrames grid := by
-  let entries := grid.vertical.flatMap fun vertical =>
-    grid.horizontal.map fun horizontal => RootFrameEntry.ofLines vertical horizontal
-  refine ⟨entries, ?_⟩
-  intro base member
-  rcases Map.mem_map.mp member.1 with ⟨vertical, verticalMember, verticalEq⟩
-  rcases Map.mem_map.mp member.2 with ⟨horizontal, horizontalMember, horizontalEq⟩
-  apply Map.mem_map.mpr
-  refine ⟨RootFrameEntry.ofLines vertical horizontal, ?_, ?_⟩
-  · exact Flatten.mem_flatMap.mpr ⟨vertical, verticalMember,
-      Map.mem_map.mpr ⟨horizontal, horizontalMember, rfl⟩⟩
-  · exact Gaussian.Basic.ext verticalEq horizontalEq
+  let retained := Grid.FrameBank.build grid
+    (fun _ nonzero => Riemann.RootContinuation.RootOwnerFrames.OwnerFrame.build nonzero)
+  exact ⟨retained.entries, retained.covers⟩
 
 /-- Look up the stored frame at a certified original grid vertex. -/
 @[expose] public def frameAt (frames : RootFrames grid) (base : Gaussian.Basic.Canonical)

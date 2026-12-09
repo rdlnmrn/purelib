@@ -1,8 +1,8 @@
 module
 
-public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Spectrum
-public import Purelib.Polynomial.Winding.Box.Power
-public import Purelib.Polynomial.Dense.Gaussian.Multiplicity.Decomposition
+public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.BoxSpectrum
+import Purelib.Polynomial.Winding.Box.Power
+import Purelib.Data.Int.Arithmetic
 import Purelib.Polynomial.Clearance.Box.Boundary.Power
 import Purelib.Polynomial.Clearance.Box.Boundary.Constant
 import Purelib.Polynomial.Clearance.Box.Region.Factor
@@ -19,7 +19,6 @@ public section
 namespace Purelib.LinearAlgebra.SpectralFlow.Clusters
 
 open Purelib.Data
-open Gaussian.Basic (Canonical)
 open Rat.Fraction
 open Purelib.Geometry.Rational (Box)
 open Purelib.Polynomial
@@ -161,7 +160,7 @@ theorem decompositionWinding {p : CoefficientPolynomial} (decomposition : Square
 
 /-- The retained isolation preserves the preprocessing's ordered multiplicity entries. -/
 theorem spectrumPositiveEntries {n : Nat} {piece : Matrix.Hermitian.Path.RawPiece n} {t : Rational}
-    (spectrum : PolynomialMatrix.Characteristic.RationalSpectrum piece t)
+    (spectrum : PolynomialMatrix.Characteristic.BoxSpectrum piece t)
     (preprocessing : Compute.PositivePreprocessing
       (PolynomialMatrix.Characteristic.atParameter piece.entries ⟨t, 0⟩))
     (factors : List RootIsolation.FTA.Multiplicity.Basic.BoxFactor)
@@ -188,7 +187,7 @@ The factor list is the same one returned by the retained spectral isolation.
 The source clearance is transferred through the original preprocessing rather
 than requiring independently supplied factor clearances. -/
 theorem spectrumPositiveWinding {n : Nat} {piece : Matrix.Hermitian.Path.RawPiece n} {t : Rational}
-    (spectrum : PolynomialMatrix.Characteristic.RationalSpectrum piece t)
+    (spectrum : PolynomialMatrix.Characteristic.BoxSpectrum piece t)
     (preprocessing : Compute.PositivePreprocessing
       (PolynomialMatrix.Characteristic.atParameter piece.entries ⟨t, 0⟩))
     (factors : List RootIsolation.FTA.Multiplicity.Basic.BoxFactor)
@@ -213,7 +212,7 @@ theorem spectrumPositiveWinding {n : Nat} {piece : Matrix.Hermitian.Path.RawPiec
 The factor is selected from the actual isolation list, with its preprocessing
 index recovered through the exact ordered-entry equality. -/
 def spectrumFactorClearance {n : Nat} {piece : Matrix.Hermitian.Path.RawPiece n} {t : Rational}
-    (spectrum : PolynomialMatrix.Characteristic.RationalSpectrum piece t)
+    (spectrum : PolynomialMatrix.Characteristic.BoxSpectrum piece t)
     (preprocessing : Compute.PositivePreprocessing
       (PolynomialMatrix.Characteristic.atParameter piece.entries ⟨t, 0⟩))
     (factors : List RootIsolation.FTA.Multiplicity.Basic.BoxFactor)
@@ -245,4 +244,27 @@ def spectrumFactorClearance {n : Nat} {piece : Matrix.Hermitian.Path.RawPiece n}
   rw [same] at result
   exact result
 
+/-- A nonzero degree-zero polynomial has zero quadrupled box winding on any box. -/
+theorem quadrupledBoxWinding_of_degree_zero {p : CoefficientPolynomial} (nonzero : p.isZero = false)
+    (degree : p.natDegree = 0) (target : Box) :
+    Winding.Box.Basic.quadrupledBoxWinding p target = 0 := by
+  have normalized : p.normalize = Dense.Gaussian.Constants.gaussianConstant p.leadingCoeff :=
+    DensePolynomial.normalize_eq_constant_leadingCoeff_of_degree_zero nonzero degree
+  calc
+    Winding.Box.Basic.quadrupledBoxWinding p target =
+        Winding.Box.Basic.quadrupledBoxWinding p.normalize target :=
+      (Winding.Box.Basic.quadrupledBoxWinding_normalize p target).symm
+    _ = Winding.Box.Basic.quadrupledBoxWinding
+        (Dense.Gaussian.Constants.gaussianConstant p.leadingCoeff) target := by rw [normalized]
+    _ = 0 := Winding.Box.Constant.quadrupledBoxWinding_gaussianConstant
+      (DensePolynomial.leadingCoeff_ne_zero nonzero) target
+
+/-- Equal quadrupled natural counts identify the underlying natural numbers. -/
+theorem nat_eq_of_four_mul_eq {left right : Nat} (equal : (4 : Int) * (left : Int) = 4 * (right : Int)) :
+    left = right := by
+  apply Int.ofNat.inj
+  exact Data.Int.Arithmetic.eq_of_mul_eq_mul_left (Int.ofNat_ne_zero.mpr (Nat.succ_ne_zero 3)) equal
+
 end Purelib.LinearAlgebra.SpectralFlow.Clusters
+
+end

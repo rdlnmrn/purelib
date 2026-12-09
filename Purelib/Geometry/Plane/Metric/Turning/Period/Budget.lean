@@ -3,7 +3,7 @@ module
 public import Purelib.Approximation.Gaussian.Observation.Transcript
 public import Purelib.Approximation.Rational.Geometric.Search
 public import Purelib.Approximation.Rational.Request.Square
-public import Purelib.Data.Rat.Bounds.Abs
+import Purelib.Data.Rat.Bounds.Abs
 public import Purelib.Data.Rat.Bounds.Quarter
 import Purelib.Data.Rat.Dyadic
 import Purelib.Data.Rat.Bounds.Square

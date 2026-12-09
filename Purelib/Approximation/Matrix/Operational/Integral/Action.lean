@@ -1,4 +1,6 @@
 module
+
+import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 public import Purelib.Approximation.Matrix.Operational.Integral.Identity
 import Purelib.Approximation.Gaussian.Arithmetic.Mul
 import Purelib.Approximation.Gaussian.Equivalence
@@ -14,6 +16,10 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Matrix.Operational.Types
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Basic
+
+open Purelib.Approximation.Gaussian.Coherent.Additive.Sum (
+  sumNamed_respects
+)
 
 namespace Purelib.Approximation.Matrix.Operational.Integral.Action
 
@@ -81,7 +87,7 @@ product. -/
   unfold matrixAction
   rw [PeriodMatrix.matrixMul_apply,
     PeriodMatrix.matrixMul_apply]
-  apply PeriodMatrix.sumNamed_respects
+  apply sumNamed_respects
   intro middle
   rw [Operational.Vector.replicatedPeriods_apply, Operational.Vector.replicatedPeriods_apply]
   exact NamedEquivalent.refl _

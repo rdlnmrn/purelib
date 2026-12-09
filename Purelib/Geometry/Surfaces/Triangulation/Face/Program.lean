@@ -33,8 +33,6 @@ import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Topology.Chain.PathBoundary
-import Purelib.RationalFunctions.Ascending.Rational.Basic
-import Purelib.Polynomial.Ascending.Rational.Basic
 import Purelib.Data.Rat.Geometric.Contraction
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Geometric
@@ -191,53 +189,53 @@ variable (face : Face owner index data) (position : Fin 3) {actual : face.Corner
 /-- Read the stored original physical-image cell preparation without reconstructing its differential bank. -/
 def cornerCellPhysical (entry : Fin actual.count) :
     Prepared (face.cornerCurve position) (Radial.cellAt actual entry).lower (Radial.cellAt actual entry).upper :=
-  (cells.get entry).1
+  (cells.get entry).physical
 
 /-- Read the stored original source program of the same bounded physical-image cell. -/
 def cornerCellProgram (entry : Fin actual.count) : RefinementProgram :=
-  (cells.get entry).2.2.2.2.2.2.2.2.2.1.val
+  (cells.get entry).program
 
 /-- The stored original cell source has its genuine formal admission on the same original preparation. -/
 theorem cornerCellProgram_admitted (entry : Fin actual.count) :
     (face.cornerCellProgram position cells entry).Admits
       ((face.cornerCellPhysical position cells entry).turningCoefficient data.form.determinant) :=
-  (cells.get entry).2.2.2.2.2.2.2.2.2.1.property
+  (cells.get entry).admitted
 
 /-- Read the same completed original cell source's retained output head without invoking its output factory. -/
 def cornerCellHead (entry : Fin actual.count) : CoherentNamed :=
-  (cells.get entry).2.2.2.2.2.2.2.2.2.2.val
+  (cells.get entry).head
 
 /-- The retained cell head belongs to that exact stored original cell program. -/
 theorem cornerCellHead_original (entry : Fin actual.count) :
     face.cornerCellHead position cells entry = (face.cornerCellProgram position cells entry).output :=
-  (cells.get entry).2.2.2.2.2.2.2.2.2.2.property
+  (cells.get entry).head_original
 
 /-- Read the actual original radial parameter matrix retained beside the same physical cell. -/
-def cornerCellMatrix (entry : Fin actual.count) : Matrix2 Rational := (cells.get entry).2.1.val
+def cornerCellMatrix (entry : Fin actual.count) : Matrix2 Rational := (cells.get entry).matrix
 
 /-- The same retained cell matrix has its exact original quadrant and endpoint construction. -/
 theorem cornerCellMatrix_original (entry : Fin actual.count) :
     face.cornerCellMatrix position cells entry = Radial.parameterMatrix
       (Radial.quadrant (face.cornerImageStart position) (face.cornerImageFinish position) (Radial.cellAt actual entry))
-      (face.cornerImageStart position) (face.cornerImageFinish position) := (cells.get entry).2.1.property
+      (face.cornerImageStart position) (face.cornerImageFinish position) := (cells.get entry).matrix_original
 
 /-- Read the stored affine restriction of that same actual radial matrix. -/
-def cornerCellRestricted (entry : Fin actual.count) : Matrix2 Rational := (cells.get entry).2.2.1.val
+def cornerCellRestricted (entry : Fin actual.count) : Matrix2 Rational := (cells.get entry).restricted
 
 /-- The restricted matrix consumes the same original matrix and original bounded cell endpoints. -/
 theorem cornerCellRestricted_original (entry : Fin actual.count) :
     face.cornerCellRestricted position cells entry = Parameter.restrict (face.cornerCellMatrix position cells entry)
-      (Radial.cellAt actual entry).lower (Radial.cellAt actual entry).upper := (cells.get entry).2.2.1.property
+      (Radial.cellAt actual entry).lower (Radial.cellAt actual entry).upper := (cells.get entry).restricted_original
 
 /-- Read the actual radial denominator floor retained for that same bounded cell. -/
-def cornerCellMinimum (entry : Fin actual.count) : Rational := (cells.get entry).2.2.2.1.val
+def cornerCellMinimum (entry : Fin actual.count) : Rational := (cells.get entry).minimum
 
 /-- The stored denominator floor uses the same original quadrant, image endpoints and closed cell. -/
 theorem cornerCellMinimum_original (entry : Fin actual.count) :
     face.cornerCellMinimum position cells entry = Radial.floor
       (Radial.quadrant (face.cornerImageStart position) (face.cornerImageFinish position) (Radial.cellAt actual entry))
       (face.cornerImageStart position) (face.cornerImageFinish position) (Radial.cellAt actual entry) :=
-  (cells.get entry).2.2.2.1.property
+  (cells.get entry).minimum_original
 
 /-- Read the same original projected preparation through the named retained matrix view.
 
@@ -248,12 +246,12 @@ no projected curve or preparation factory replay.
 def cornerCellProjected (entry : Fin actual.count) :
     Prepared (Radial.project (face.cornerCurve position) (face.cornerCellMatrix position cells entry))
       (Radial.cellAt actual entry).lower (Radial.cellAt actual entry).upper :=
-  ((cells.get entry).2.2.2.2.2.1).cast (cells.get entry).2.2.2.2.1.property
+  (cells.get entry).projected.cast (cells.get entry).projectedCurve_original
 
 /-- The named projected preparation adopts the complete original stored preparation under its exact curve index. -/
 theorem cornerCellProjected_original (entry : Fin actual.count) :
-    HEq (face.cornerCellProjected position cells entry) (cells.get entry).2.2.2.2.2.1 :=
-  ((cells.get entry).2.2.2.2.2.1).cast_original (cells.get entry).2.2.2.2.1.property
+    HEq (face.cornerCellProjected position cells entry) (cells.get entry).projected :=
+  (cells.get entry).projected.cast_original (cells.get entry).projectedCurve_original
 
 /-- Reassemble the same actual corner's whole source observation from its exhaustive admitted radial cells.
 

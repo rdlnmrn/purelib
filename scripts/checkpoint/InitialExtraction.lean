@@ -6,7 +6,7 @@ import Init.Control.Except
 import Purelib.System.FilePath
 
 meta import Purelib.Elab.ConstructiveInjectivity
-meta import Purelib.Elab.Deriving.Json
+meta import Purelib.Data.Json.Deriving
 import Purelib.Data.Json.Codec
 import Purelib.Data.Json.Basic
 import Purelib.Data.String.Basic
@@ -654,20 +654,22 @@ explicit when finite seeds miss. -/
 
 /-- Serialize the actual finite event attempt without repeating its coefficient or track construction. -/
 @[expose] def sturmReport {width : Coordinate} (attempt : Initial.Search.SturmAttempt current width) : Json :=
-  match attempt with
-  | ⟨projected, .inl _⟩ => Json.mkObj
+  match attempt.outcome with
+  | .zeroProjection _ => Json.mkObj
       [("status", toJson "zero real-axis projection"),
-       ("projected", toJson (projected.val.coeffs.map fractionData))]
-  | ⟨projected, .inr ⟨_, count, outcome⟩⟩ =>
-      Json.mkObj ([("projected", toJson (projected.val.coeffs.map fractionData)),
-        ("count", toJson count.val)] ++ match outcome with
-        | .inl _ => [("status", toJson "zero finite event count")]
-        | .inr ⟨event, refined⟩ =>
-            [("status", toJson "retained finite event proposal"),
-             ("depth", toJson (Sturm.Track.Request.requestDepth event.val.current width)),
-             ("interval", toJson (fractionData refined.val.current.cell.interval.lower,
-               fractionData refined.val.current.cell.interval.upper)),
-             ("seeds", toJson ((Initial.Search.sturmSeeds attempt).map gaussianData))])
+       ("projected", toJson (attempt.projected.coeffs.map fractionData))]
+  | .zeroCount _ count _ _ => Json.mkObj
+      [("projected", toJson (attempt.projected.coeffs.map fractionData)),
+       ("count", toJson count),
+       ("status", toJson "zero finite event count")]
+  | .proposal _ count _ event _ refined _ => Json.mkObj
+      [("projected", toJson (attempt.projected.coeffs.map fractionData)),
+       ("count", toJson count),
+       ("status", toJson "retained finite event proposal"),
+       ("depth", toJson (Sturm.Track.Request.requestDepth event.current width)),
+       ("interval", toJson (fractionData refined.current.cell.interval.lower,
+         fractionData refined.current.cell.interval.upper)),
+       ("seeds", toJson ((Initial.Search.sturmSeeds attempt).map gaussianData))]
 
 /-- Bind an opt-in event request or its actual proposal to a separate checked checkpoint.
 

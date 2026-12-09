@@ -11,6 +11,9 @@ public import Purelib.Geometry.Rational.Box.Gaussian.Corners
 public import Purelib.Integration.Energy.AffineTriangle
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
+
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 section
 @[expose] public section
@@ -64,7 +67,7 @@ theorem lowerBoxAffineTriangleEnergy_eq (box : Box)
         Norm.Basic.normSq coefficient := by
   unfold lowerBoxAffineTriangleEnergy
   rw [AffineTriangle.affinePrimitiveTriangleEnergy_eq]
-  unfold AffineTriangle.coordinateTriangleArea Box.Gaussian.Corners.lowerLeft Box.Gaussian.Corners.lowerRight
+  unfold coordinateTriangleArea Box.Gaussian.Corners.lowerLeft Box.Gaussian.Corners.lowerRight
     Box.Gaussian.Corners.upperRight
     Box.Content.boxContent Box.widthX
     Box.widthY Components.Basic.point
@@ -84,7 +87,7 @@ theorem upperBoxAffineTriangleEnergy_eq (box : Box)
         Norm.Basic.normSq coefficient := by
   unfold upperBoxAffineTriangleEnergy
   rw [AffineTriangle.affinePrimitiveTriangleEnergy_eq]
-  unfold AffineTriangle.coordinateTriangleArea Box.Gaussian.Corners.lowerLeft Box.Gaussian.Corners.upperRight
+  unfold coordinateTriangleArea Box.Gaussian.Corners.lowerLeft Box.Gaussian.Corners.upperRight
     Box.Gaussian.Corners.upperLeft
     Box.Content.boxContent Box.widthX
     Box.widthY Components.Basic.point

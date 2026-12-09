@@ -69,9 +69,9 @@ no derivative bank or curve preparation is reconstructed.
     (expressions : Expressions pullback.source sourcePartials) (time : Rational) : Canonical :=
   let velocity := prepared.chartTangent time
   let acceleration : Point Rational :=
-    ⟨(((trace.sourcePartials.get 0).get 0).derivative 0).eval
+    ⟨(((trace.coordinate.sourcePartials.get 0).get 0).derivative 0).eval
         (Point.environment (⟨time, 0⟩ : Point Rational)),
-      (((trace.sourcePartials.get 0).get 1).derivative 0).eval
+      (((trace.coordinate.sourcePartials.get 0).get 1).derivative 0).eval
         (Point.environment (⟨time, 0⟩ : Point Rational))⟩
   ⟨Geodesic.expressionValue factor expressions (prepared.chartPoint time) velocity velocity acceleration, 0⟩
 
@@ -95,18 +95,18 @@ private theorem geodesic_value (value : Relative trace sourceDensity)
     (nonzero : prepared.chartTangent time ≠ ⟨0, 0⟩) :
     let velocity := prepared.chartTangent time
     let acceleration : Point Rational :=
-      ⟨(((trace.sourcePartials.get 0).get 0).derivative 0).eval
+      ⟨(((trace.coordinate.sourcePartials.get 0).get 0).derivative 0).eval
           (Point.environment (⟨time, 0⟩ : Point Rational)),
-        (((trace.sourcePartials.get 0).get 1).derivative 0).eval
+        (((trace.coordinate.sourcePartials.get 0).get 1).derivative 0).eval
           (Point.environment (⟨time, 0⟩ : Point Rational))⟩
     Geodesic.expressionValue factor sourceExpressions (prepared.chartPoint time) velocity velocity acceleration =
       Turn.Differential.eta (value.preparation.position parameter time) (value.preparation.tangent parameter time) +
         RationalForm.value sourceScaled.forms (prepared.chartPoint time) velocity := by
   let velocity := prepared.chartTangent time
   let acceleration : Point Rational :=
-    ⟨(((trace.sourcePartials.get 0).get 0).derivative 0).eval
+    ⟨(((trace.coordinate.sourcePartials.get 0).get 0).derivative 0).eval
         (Point.environment (⟨time, 0⟩ : Point Rational)),
-      (((trace.sourcePartials.get 0).get 1).derivative 0).eval
+      (((trace.coordinate.sourcePartials.get 0).get 1).derivative 0).eval
         (Point.environment (⟨time, 0⟩ : Point Rational))⟩
   have original := (Geodesic.expressionValue_eq factor sourceExpressions retained connection
     velocity velocity acceleration).trans
@@ -144,9 +144,9 @@ theorem geodesic_decomposition (value : Relative trace sourceDensity)
         RationalForm.coefficient sourceScaled.forms curve prepared.differential time := by
   let velocity := prepared.chartTangent time
   let acceleration : Point Rational :=
-    ⟨(((trace.sourcePartials.get 0).get 0).derivative 0).eval
+    ⟨(((trace.coordinate.sourcePartials.get 0).get 0).derivative 0).eval
         (Point.environment (⟨time, 0⟩ : Point Rational)),
-      (((trace.sourcePartials.get 0).get 1).derivative 0).eval
+      (((trace.coordinate.sourcePartials.get 0).get 1).derivative 0).eval
         (Point.environment (⟨time, 0⟩ : Point Rational))⟩
   have actual := geodesic_value value factor time defined data retained connection
     differential sourceScaled frame densityDefined densityOriginal nonzero
@@ -293,9 +293,9 @@ theorem geodesic_decomposition_of_domains (physical : Physical value) (time : Ra
     let environment := Point.environment point
     let velocity := prepared.chartTangent time
     let acceleration : Point Rational :=
-      ⟨(((trace.sourcePartials.get 0).get 0).derivative 0).eval
+      ⟨(((trace.coordinate.sourcePartials.get 0).get 0).derivative 0).eval
           (Point.environment (⟨time, 0⟩ : Point Rational)),
-        (((trace.sourcePartials.get 0).get 1).derivative 0).eval
+        (((trace.coordinate.sourcePartials.get 0).get 1).derivative 0).eval
           (Point.environment (⟨time, 0⟩ : Point Rational))⟩
     let jacobian := Matrix.RationalFunctions.eval environment expressions.jacobian
     let jacobianRate := Matrix.add
@@ -314,9 +314,9 @@ theorem geodesic_decomposition_of_domains (physical : Physical value) (time : Ra
   let environment := Point.environment point
   let velocity := prepared.chartTangent time
   let acceleration : Point Rational :=
-    ⟨(((trace.sourcePartials.get 0).get 0).derivative 0).eval
+    ⟨(((trace.coordinate.sourcePartials.get 0).get 0).derivative 0).eval
         (Point.environment (⟨time, 0⟩ : Point Rational)),
-      (((trace.sourcePartials.get 0).get 1).derivative 0).eval
+      (((trace.coordinate.sourcePartials.get 0).get 1).derivative 0).eval
         (Point.environment (⟨time, 0⟩ : Point Rational))⟩
   let jacobian := Matrix.RationalFunctions.eval environment expressions.jacobian
   let jacobianRate := Matrix.add
@@ -430,9 +430,9 @@ def geodesic_addition_of_domains (physical : Physical value)
       let environment := Point.environment point
       let velocity := prepared.chartTangent time
       let acceleration : Point Rational :=
-        ⟨(((trace.sourcePartials.get 0).get 0).derivative 0).eval
+        ⟨(((trace.coordinate.sourcePartials.get 0).get 0).derivative 0).eval
             (Point.environment (⟨time, 0⟩ : Point Rational)),
-          (((trace.sourcePartials.get 0).get 1).derivative 0).eval
+          (((trace.coordinate.sourcePartials.get 0).get 1).derivative 0).eval
             (Point.environment (⟨time, 0⟩ : Point Rational))⟩
       let jacobian := Matrix.RationalFunctions.eval environment expressions.jacobian
       let jacobianRate := Matrix.add
@@ -480,7 +480,7 @@ theorem geodesicCoefficient_curve (value : Relative trace sourceDensity)
     (seconds : RationalMap.SecondDerivatives)
     (secondEquations : ∀ direction previous component,
       ((seconds.get direction).get previous).get component =
-        ((trace.sourcePartials.get previous).get component).derivative direction)
+        ((trace.coordinate.sourcePartials.get previous).get component).derivative direction)
     (domains : ∀ time, 0 ≤ time → time ≤ 1 → curve.denominatorAt time ≠ 0)
     (time : Rational) (defined : curve.denominatorAt time ≠ 0) :
     value.geodesicCoefficient factorization sourceExpressions time =
@@ -506,7 +506,7 @@ theorem geodesic_admitted_of_curve (value : Relative trace sourceDensity)
     (seconds : RationalMap.SecondDerivatives)
     (secondEquations : ∀ direction previous component,
       ((seconds.get direction).get previous).get component =
-        ((trace.sourcePartials.get previous).get component).derivative direction)
+        ((trace.coordinate.sourcePartials.get previous).get component).derivative direction)
     (domains : ∀ time, 0 ≤ time → time ≤ 1 → curve.denominatorAt time ≠ 0)
     (program : RefinementProgram)
     (admitted : program.Admits

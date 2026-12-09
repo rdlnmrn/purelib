@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.Entries
-public import Purelib.Riemann.RootContinuation.RootPathTransport.RoundTrip
+import Purelib.Riemann.RootContinuation.RootPathTransport.RoundTrip
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Branches.BranchCellBank
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
@@ -92,30 +92,67 @@ def ofRoundTrip {owner : Owner (curve.polynomial.eval base)} (models : FaceModel
     ⟨row.joined, row.joined_winding.trans outwardWinding⟩
   exact ⟨sheet, reached.append (Face.Entries.Reached.ofEquivalent equivalent)⟩
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+
+set_option genInjectivity false in
+/-- Defining factory equalities linking the retained interior-entry acquisition caches to their builders. -/
+structure AcquisitionLaws (models : FaceModels frames face) (inside : face.cell.box.Contains base)
+    (owner : Owner (curve.polynomial.eval base))
+    (pointFrame : OwnerFrame (curve.polynomial.eval base))
+    (outward : Route curve.polynomial face.cell.box face.cell.box.anchor base)
+    (inward : Route curve.polynomial face.cell.box base face.cell.box.anchor)
+    (forward : PathTransport outward.path models.frame pointFrame)
+    (backward : PathTransport inward.path pointFrame models.frame)
+    (selected : OwnerSelection pointFrame.owners owner)
+    (entry : Face.Entries.FaceModels.Entry models base owner) : Prop where
+  /-- The retained point frame is the complete original factory output. -/
+  pointFrame_eq : pointFrame = OwnerFrame.build owner.parameterNonzero
+  /-- The retained forward route is the complete original factory output. -/
+  outward_eq : outward = Route.build face.clearance face.cell.box.anchor base face.cell.box.contains_anchor inside
+  /-- The retained reverse route is the complete original factory output. -/
+  inward_eq : inward = Route.build face.clearance base face.cell.box.anchor inside face.cell.box.contains_anchor
+  /-- The retained forward bank is the complete original transport factory output. -/
+  forward_eq : forward = PathTransport.build outward.path outward.within models.frame pointFrame
+  /-- The retained reverse bank is the complete original transport factory output. -/
+  backward_eq : backward = PathTransport.build inward.path inward.within pointFrame models.frame
+  /-- The stored selection is the original frame selector's whole result. -/
+  selected_eq : selected = pointFrame.select owner
+  /-- The stored Entry is the complete original-owner result of the retained round-trip data. -/
+  entry_eq : entry = ofRoundTrip models inside pointFrame outward inward forward backward selected
+
+set_option genInjectivity false in
 /-- Retain the complete new interior-entry acquisition on the original supplied owner.
 
-Each subtype stores one original factory result and its complete equality.
+Each field stores one original factory result together with its complete equality.
 The original face frame remains models.frame; both routes, point frame,
 transport rows, owner selection and resulting Entry are retained together.
 This cache differs from Entry, whose reachability proof erases the auxiliary
 transports and does not retain their execution results.
 -/
-@[expose] def Acquisition (models : FaceModels frames face) (inside : face.cell.box.Contains base)
-    (owner : Owner (curve.polynomial.eval base)) : Type :=
-  Σ pointFrame : {value : OwnerFrame (curve.polynomial.eval base) //
-    value = OwnerFrame.build owner.parameterNonzero},
-  Σ outward : {value : Route curve.polynomial face.cell.box face.cell.box.anchor base //
-    value = Route.build face.clearance face.cell.box.anchor base face.cell.box.contains_anchor inside},
-  Σ inward : {value : Route curve.polynomial face.cell.box base face.cell.box.anchor //
-    value = Route.build face.clearance base face.cell.box.anchor inside face.cell.box.contains_anchor},
-  Σ forward : {value : PathTransport outward.val.path models.frame pointFrame.val //
-    value = PathTransport.build outward.val.path outward.val.within models.frame pointFrame.val},
-  Σ backward : {value : PathTransport inward.val.path pointFrame.val models.frame //
-    value = PathTransport.build inward.val.path inward.val.within pointFrame.val models.frame},
-  Σ selected : {value : OwnerSelection pointFrame.val.owners owner //
-    value = pointFrame.val.select owner},
-  {value : Face.Entries.FaceModels.Entry models base owner //
-    value = ofRoundTrip models inside pointFrame.val outward.val inward.val forward.val backward.val selected.val}
+structure Acquisition (models : FaceModels frames face) (inside : face.cell.box.Contains base)
+    (owner : Owner (curve.polynomial.eval base)) : Type where
+  /-- The complete cached frame at the actual supplied point. -/
+  pointFrame : OwnerFrame (curve.polynomial.eval base)
+  /-- The complete cached anchor-to-point route. -/
+  outward : Route curve.polynomial face.cell.box face.cell.box.anchor base
+  /-- The complete cached point-to-anchor route. -/
+  inward : Route curve.polynomial face.cell.box base face.cell.box.anchor
+  /-- Both original retained forward transport rows between these exact frames. -/
+  forward : PathTransport outward.path models.frame pointFrame
+  /-- Both original retained reverse transport rows between these exact frames. -/
+  backward : PathTransport inward.path pointFrame models.frame
+  /-- The cached original classification of this actual source owner. -/
+  selected : OwnerSelection pointFrame.owners owner
+  /-- The original Entry reached from the retained face sheet to this same actual owner. -/
+  entry : Face.Entries.FaceModels.Entry models base owner
+  /-- Defining factory equalities for the retained acquisition caches. -/
+  laws : AcquisitionLaws models inside owner pointFrame outward inward forward backward selected entry
+
+end
 
 namespace Acquisition
 
@@ -132,65 +169,46 @@ def build (models : FaceModels frames face) (inside : face.cell.box.Contains bas
   let backward := PathTransport.build inward.path inward.within pointFrame models.frame
   let selected := pointFrame.select owner
   let entry := ofRoundTrip models inside pointFrame outward inward forward backward selected
-  ⟨⟨pointFrame, rfl⟩, ⟨outward, rfl⟩, ⟨inward, rfl⟩, ⟨forward, rfl⟩,
-    ⟨backward, rfl⟩, ⟨selected, rfl⟩, ⟨entry, rfl⟩⟩
+  ⟨pointFrame, outward, inward, forward, backward, selected, entry, ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
 
 variable (acquired : Acquisition models inside owner)
+
+/-- The retained point frame is the complete original factory output. -/
+theorem pointFrame_eq : acquired.pointFrame = OwnerFrame.build owner.parameterNonzero := acquired.laws.pointFrame_eq
+
+/-- The retained forward route is the complete original factory output. -/
+theorem outward_eq :
+    acquired.outward = Route.build face.clearance face.cell.box.anchor base face.cell.box.contains_anchor inside :=
+  acquired.laws.outward_eq
+
+/-- The retained reverse route is the complete original factory output. -/
+theorem inward_eq :
+    acquired.inward = Route.build face.clearance base face.cell.box.anchor inside face.cell.box.contains_anchor :=
+  acquired.laws.inward_eq
+
+/-- The retained forward bank is the complete original transport factory output. -/
+theorem forward_eq :
+    acquired.forward = PathTransport.build acquired.outward.path acquired.outward.within
+      models.frame acquired.pointFrame :=
+  acquired.laws.forward_eq
+
+/-- The retained reverse bank is the complete original transport factory output. -/
+theorem backward_eq :
+    acquired.backward = PathTransport.build acquired.inward.path acquired.inward.within
+      acquired.pointFrame models.frame :=
+  acquired.laws.backward_eq
+
+/-- The stored selection is the original frame selector's whole result. -/
+theorem selected_eq : acquired.selected = acquired.pointFrame.select owner := acquired.laws.selected_eq
+
+/-- The stored Entry is the complete original-owner result of the retained round-trip data. -/
+theorem entry_eq : acquired.entry = ofRoundTrip models inside acquired.pointFrame acquired.outward
+    acquired.inward acquired.forward acquired.backward acquired.selected :=
+  acquired.laws.entry_eq
 
 /-- Read the same supplied face frame; this acquisition does not build a replacement. -/
 @[expose] def faceFrame (_acquired : Acquisition models inside owner) :
     OwnerFrame (curve.polynomial.eval face.cell.box.anchor) := models.frame
-
-/-- Read the complete cached frame at the actual supplied point. -/
-@[expose] def pointFrame : OwnerFrame (curve.polynomial.eval base) := acquired.1.val
-
-/-- Read the complete cached anchor-to-point route. -/
-@[expose] def outward : Route curve.polynomial face.cell.box face.cell.box.anchor base := acquired.2.1.val
-
-/-- Read the complete cached point-to-anchor route. -/
-@[expose] def inward : Route curve.polynomial face.cell.box base face.cell.box.anchor := acquired.2.2.1.val
-
-/-- Read both original retained forward transport rows between these exact frames. -/
-@[expose] def forward : PathTransport acquired.outward.path models.frame acquired.pointFrame :=
-  acquired.2.2.2.1.val
-
-/-- Read both original retained reverse transport rows between these exact frames. -/
-@[expose] def backward : PathTransport acquired.inward.path acquired.pointFrame models.frame :=
-  acquired.2.2.2.2.1.val
-
-/-- Read the cached original classification of this actual source owner. -/
-@[expose] def selected : OwnerSelection acquired.pointFrame.owners owner := acquired.2.2.2.2.2.1.val
-
-/-- Read the original Entry reached from the retained face sheet to this same actual owner. -/
-@[expose] def entry : Face.Entries.FaceModels.Entry models base owner := acquired.2.2.2.2.2.2.val
-
-/-- The retained point frame is the complete original factory output. -/
-theorem pointFrame_eq : acquired.pointFrame = OwnerFrame.build owner.parameterNonzero := acquired.1.property
-
-/-- The retained forward route is the complete original factory output. -/
-theorem outward_eq : acquired.outward =
-    Route.build face.clearance face.cell.box.anchor base face.cell.box.contains_anchor inside :=
-  acquired.2.1.property
-
-/-- The retained reverse route is the complete original factory output. -/
-theorem inward_eq : acquired.inward =
-    Route.build face.clearance base face.cell.box.anchor inside face.cell.box.contains_anchor :=
-  acquired.2.2.1.property
-
-/-- The retained forward bank is the complete original transport factory output. -/
-theorem forward_eq : acquired.forward = PathTransport.build acquired.outward.path acquired.outward.within
-    models.frame acquired.pointFrame := acquired.2.2.2.1.property
-
-/-- The retained reverse bank is the complete original transport factory output. -/
-theorem backward_eq : acquired.backward = PathTransport.build acquired.inward.path acquired.inward.within
-    acquired.pointFrame models.frame := acquired.2.2.2.2.1.property
-
-/-- The stored selection is the original frame selector's whole result. -/
-theorem selected_eq : acquired.selected = acquired.pointFrame.select owner := acquired.2.2.2.2.2.1.property
-
-/-- The stored Entry is the complete original-owner result of the retained round-trip data. -/
-theorem entry_eq : acquired.entry = ofRoundTrip models inside acquired.pointFrame acquired.outward acquired.inward
-    acquired.forward acquired.backward acquired.selected := acquired.2.2.2.2.2.2.property
 
 /-- The retained original Entry selects the reverse transport's actual target index. -/
 theorem sheet_eq : acquired.entry.sheet = acquired.backward.target acquired.selected.index :=

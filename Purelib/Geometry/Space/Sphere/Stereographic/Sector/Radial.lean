@@ -433,7 +433,7 @@ theorem compare_horizontal_integral {boundaries : Boundaries} {index : Quadrant}
   have estimate := reduction.compare_polynomial_integral
     numeratorTable denominatorTable numeratorDerivative denominatorDerivative
     numeratorOriginal denominatorOriginal numeratorDerivativeOriginal denominatorDerivativeOriginal
-    interval values 1 (by decide) lower candidateDefined integrandDefined
+    interval values 1 (by decide) lower integrandDefined
     (Sparse.horizontal time polynomial)
     (Determinant.positionDeterminant (arcPoint prepared time) (arcTangent prepared time)) bound
     sourceBound firstInside lastInside

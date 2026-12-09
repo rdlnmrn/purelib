@@ -4,10 +4,10 @@ public import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Face
 import Purelib.Data.Gaussian.Norm.Sum.Indexed
 import Purelib.Algebra.FiniteSum.Fin.Rational
 import Purelib.Algebra.FiniteSum.Rational.Order
-public import Purelib.Approximation.Rational.Budget.Aggregate
+import Purelib.Approximation.Rational.Budget.Aggregate
 public import Purelib.Data.Rat.List.Minimum
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Face.ScalarBudgets
-public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Comparison.ScalarBudgets
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.PreparedFragmentCells.Comparison.ScalarBudgets
 public import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
 public import Purelib.Riemann.Integration.PreparedRefinementMovement
 public import Purelib.Approximation.Rational.Geometric.Search
@@ -16,6 +16,7 @@ public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Covered.Programs
 import Purelib.Data.Rat.Fraction.Cast.Order
 
 public import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Face.Integral.Bounds
+public import Purelib.Curves.Legendre.Periods.Jets.RegularCrops.Face.Integral.Decomposition
 
 /-! # Value-zero programme preparation and controlled error bounds -/
 
@@ -87,7 +88,6 @@ variable (bank : FaceBank kept budgets tolerance positive)
 variable (same : (index : Fin parents.length) → (requests.get index).patch = (covered.entry index).1)
 variable (zero : basis.exponent = 0)
 
-
 /-- A programme source stage and its independently prepared, paid crop bank.
 
 The source and the fresh crop preparation are retained at the selected
@@ -158,7 +158,7 @@ theorem valueZeroCharge_controlled_le (requested : Rational) (requestedPositive 
   let width := ((splits.partitionAt index).intervals[position.val]'position.isLt).upper -
     ((splits.partitionAt index).intervals[position.val]'position.isLt).lower
   let physical := (faceBank.entry kept scalarBank tolerance
-    (valueZeroFaceTolerance_positive requestedPositive) index position).2.2.2.bound
+    (valueZeroFaceTolerance_positive requestedPositive) index position).jumps.bound
   have tolerancePositive : 0 < tolerance := valueZeroFaceTolerance_positive requestedPositive
   have physicalPaid : physical ≤ tolerance :=
     (physicalBound_controlled_lt kept tolerance (valueZeroFaceTolerance_positive requestedPositive)
@@ -332,26 +332,26 @@ theorem prepareValueZeroFresh_error_lt (covered : CoveredParents localCount pare
     (row : Row) :
     let fresh := prepareValueZeroFresh (located := located) (classified := classified) (regular := regular)
       (occurrences := occurrences) covered domains requested requestedPositive sourceMinimum requestMinimum
-    let acquired := fresh.2.val.1
+    let readings := fresh.2.val
     let source := fresh.1.val
     let models := CropModels.build (splits := splits) covered source row
-    Norm.Basic.normSq (faceIntegral acquired.2 acquired.1.1
+    Norm.Basic.normSq (faceIntegral readings.crops readings.budgets
       (valueZeroFaceTolerance (splits := splits) requested) (valueZeroFaceTolerance_positive requestedPositive)
-      fresh.2.val.2 - valueZeroIntegral source row models) < requested := by
+      readings.faceBank - valueZeroIntegral source row models) < requested := by
   let fresh := prepareValueZeroFresh (located := located) (classified := classified) (regular := regular)
     (occurrences := occurrences) covered domains requested requestedPositive sourceMinimum requestMinimum
-  let acquired := fresh.2.val.1
+  let readings := fresh.2.val
   let source := fresh.1.val
   let models := CropModels.build (splits := splits) covered source row
-  have same : (index : Fin parents.length) → (acquired.1.2.requests.get index).patch =
+  have same : (index : Fin parents.length) → (readings.controlled.requests.get index).patch =
       (covered.entry index).1 := by
     intro index
-    dsimp [fresh, acquired, prepareValueZeroFresh, prepareValueZeroReadings, prepareValueZeroCrops,
+    dsimp [fresh, readings, prepareValueZeroFresh, prepareValueZeroReadings, prepareValueZeroCrops,
       prepareValueZeroRequests]
     rw [ControlledParents.acquire_get]
     rfl
-  exact valueZero_controlled_error_lt acquired.2 same zero requested requestedPositive sourceMinimum
-    acquired.1.1 fresh.2.val.2 acquired.1.2 rfl source row models
+  exact valueZero_controlled_error_lt readings.crops same zero requested requestedPositive sourceMinimum
+    readings.budgets readings.faceBank readings.controlled rfl source row models
 
 /-- The fresh face readings compare with a separately prepared original source at a selected stage.
 
@@ -374,12 +374,12 @@ theorem prepareValueZeroFresh_programme_error_lt (covered : CoveredParents local
       (PreparedParents.errorScale_nonnegative parents) sourceMinimum share sharePositive
     let fresh := prepareValueZeroFresh (located := located) (classified := classified) (regular := regular)
       (occurrences := occurrences) covered domains share sharePositive selected.stage requestMinimum
-    let acquired := fresh.2.val.1
+    let readings := fresh.2.val
     let old := programme selected.stage
     let oldModels := CropModels.build (splits := splits) covered old row
-    Norm.Basic.normSq (faceIntegral acquired.2 acquired.1.1
+    Norm.Basic.normSq (faceIntegral readings.crops readings.budgets
       (valueZeroFaceTolerance (splits := splits) share) (valueZeroFaceTolerance_positive sharePositive)
-      fresh.2.val.2 - valueZeroIntegral old row oldModels) < requested := by
+      readings.faceBank - valueZeroIntegral old row oldModels) < requested := by
   let share := requested / 4
   let sharePositive := Field.div_pos_direct requestedPositive (by decide +kernel : (0 : Rational) < 4)
   let selected := Search.Selection.build (PreparedParents.errorScale parents)
@@ -420,12 +420,12 @@ theorem prepareValueZeroFresh_program_error_lt (covered : CoveredParents localCo
       (PreparedParents.errorScale_nonnegative parents) sourceMinimum share sharePositive
     let fresh := prepareValueZeroFresh (located := located) (classified := classified) (regular := regular)
       (occurrences := occurrences) covered domains share sharePositive selected.stage requestMinimum
-    let acquired := fresh.2.val.1
+    let readings := fresh.2.val
     let programme := PreparedParents.program covered chain
       (fun index => prepareCovered covered floor (CellEndpoints.Targets.build original index)) 0
-    Norm.Basic.normSq (faceIntegral acquired.2 acquired.1.1
+    Norm.Basic.normSq (faceIntegral readings.crops readings.budgets
       (valueZeroFaceTolerance (splits := splits) share) (valueZeroFaceTolerance_positive sharePositive)
-      fresh.2.val.2 - (programme.model selected.stage).integralSample) < requested := by
+      readings.faceBank - (programme.model selected.stage).integralSample) < requested := by
   let share := requested / 4
   let sharePositive := Field.div_pos_direct requestedPositive (by decide +kernel : (0 : Rational) < 4)
   let selected := Search.Selection.build (PreparedParents.errorScale parents)
@@ -458,9 +458,9 @@ theorem prepareValueZeroFresh_program_error_lt (covered : CoveredParents localCo
   let share := requested / 4
   let sharePositive := Field.div_pos_direct requestedPositive (by decide +kernel : (0 : Rational) < 4)
   let fresh := paid.2.2.val
-  let acquired := fresh.2.val.1
-  faceIntegral acquired.2 acquired.1.1 (valueZeroFaceTolerance (splits := splits) share)
-    (valueZeroFaceTolerance_positive sharePositive) fresh.2.val.2
+  let readings := fresh.2.val
+  faceIntegral readings.crops readings.budgets (valueZeroFaceTolerance (splits := splits) share)
+    (valueZeroFaceTolerance_positive sharePositive) readings.faceBank
 
 /-- Read the ordered value-zero integral from the retained source bank. -/
 @[expose] def ValueZeroProgrammePreparation.sourceValue (covered : CoveredParents localCount parents)
@@ -488,26 +488,26 @@ theorem ValueZeroProgrammePreparation.source_error_lt (covered : CoveredParents 
     let share := requested / 4
     let sharePositive := Field.div_pos_direct requestedPositive (by decide +kernel : (0 : Rational) < 4)
     let fresh := paid.2.2.val
-    let acquired := fresh.2.val.1
+    let readings := fresh.2.val
     let source := paid.2.1.val
     let models := CropModels.build (splits := splits) covered source row
-    Norm.Basic.normSq (faceIntegral acquired.2 acquired.1.1
+    Norm.Basic.normSq (faceIntegral readings.crops readings.budgets
       (valueZeroFaceTolerance (splits := splits) share) (valueZeroFaceTolerance_positive sharePositive)
-      fresh.2.val.2 - valueZeroIntegral source row models) < requested := by
+      readings.faceBank - valueZeroIntegral source row models) < requested := by
   let share := requested / 4
   let sharePositive := Field.div_pos_direct requestedPositive (by decide +kernel : (0 : Rational) < 4)
   let selected := paid.1.val
   let fresh := paid.2.2.val
-  let acquired := fresh.2.val.1
+  let readings := fresh.2.val
   let source := fresh.1.val
   let sourceModels := CropModels.build (splits := splits) covered source row
   let old := paid.2.1.val
   let oldModels := CropModels.build (splits := splits) covered old row
   apply Norm.Bounds.normSq_sub_lt_of_quarter_bounds
-  · change Norm.Basic.normSq (faceIntegral acquired.2 acquired.1.1
+  · change Norm.Basic.normSq (faceIntegral readings.crops readings.budgets
       (valueZeroFaceTolerance (splits := splits) share) (valueZeroFaceTolerance_positive sharePositive)
-      fresh.2.val.2 - valueZeroIntegral source row sourceModels) < share
-    dsimp only [acquired, source, sourceModels, fresh]
+      readings.faceBank - valueZeroIntegral source row sourceModels) < share
+    dsimp only [readings, source, sourceModels, fresh]
     rw [paid.2.2.property]
     exact prepareValueZeroFresh_error_lt (located := located) (classified := classified) (regular := regular)
       (occurrences := occurrences) covered domains zero share sharePositive selected.stage requestMinimum row
@@ -584,12 +584,12 @@ theorem ValueZeroProgrammePreparation.programme_error_lt (covered : CoveredParen
     let share := requested / 4
     let sharePositive := Field.div_pos_direct requestedPositive (by decide +kernel : (0 : Rational) < 4)
     let fresh := paid.2.2.val
-    let acquired := fresh.2.val.1
+    let readings := fresh.2.val
     let programme := PreparedParents.program covered chain
       (fun index => prepareCovered covered floor (CellEndpoints.Targets.build original index)) 0
-    Norm.Basic.normSq (faceIntegral acquired.2 acquired.1.1
+    Norm.Basic.normSq (faceIntegral readings.crops readings.budgets
       (valueZeroFaceTolerance (splits := splits) share) (valueZeroFaceTolerance_positive sharePositive)
-      fresh.2.val.2 - (programme.model paid.1.val.stage).integralSample) < requested := by
+      readings.faceBank - (programme.model paid.1.val.stage).integralSample) < requested := by
   dsimp only
   rw [← ValueZeroProgrammePreparation.programme_readback covered domains chain
     requested requestedPositive sourceMinimum requestMinimum paid row]

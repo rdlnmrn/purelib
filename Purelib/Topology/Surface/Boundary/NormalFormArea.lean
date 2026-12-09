@@ -96,27 +96,37 @@ private theorem handlePairing_eq_area (raw : List (Handle.Basic.PivotIndices cou
 end NormalFormArea
 
 set_option genInjectivity false in
+/-- The specification equalities retained by `NormalFormArea`. -/
+structure NormalFormAreaLaws {matrix : LinearAlgebra.Matrix.IntegralMatrix count}
+    {raw : List (Handle.Basic.PivotIndices count)}
+    (normal : NormalForm matrix raw) (values : Data.Vector PrimitivePoint count)
+    (left right : Data.Vector Canonical count) (points : Data.Vector PrimitivePoint count)
+    (area : Canonical) : Prop where
+  /-- The cached left vector is the exact dual transform of the input left coordinates. -/
+  left_eq : left = normal.reduction.dualForward (vectorOfFn fun index => (values index).left)
+  /-- The cached right vector is the exact dual transform of the input right coordinates. -/
+  right_eq : right = normal.reduction.dualForward (vectorOfFn fun index => (values index).right)
+  /-- Each retained point contains the corresponding cached left and right coordinates. -/
+  points_eq : points = vectorOfFn fun index => ⟨left index, right index⟩
+  /-- The retained area is the handle pairing of the exact cached coordinate vectors. -/
+  area_eq : area = Pairing.handlePairing raw left right
+
+set_option genInjectivity false in
 /-- Transformed values and the final handle area are cached data. The equations permit any equivalent checked cache, not
 just the constructor. -/
-structure NormalFormArea {matrix : LinearAlgebra.Matrix.IntegralMatrix count} {raw : List
-  (Handle.Basic.PivotIndices count)}
-    (normal : LinearAlgebra.Alternating.NormalForm matrix raw) (values : Data.Vector Stokes.PrimitivePoint count)
-      where
-  /-- Cached left primitive coordinates after the retained dual reduction. -/ left : Data.Vector
-    Gaussian.Basic.Canonical count
-  /-- The cached left vector is the exact dual transform of the input left coordinates. -/ left_eq : left =
-    normal.reduction.dualForward (Data.Vector.Basic.vectorOfFn fun index => (values index).left)
-  /-- Cached right primitive coordinates after the retained dual reduction. -/ right : Data.Vector
-    Gaussian.Basic.Canonical count
-  /-- The cached right vector is the exact dual transform of the input right coordinates. -/ right_eq : right =
-    normal.reduction.dualForward (Data.Vector.Basic.vectorOfFn fun index => (values index).right)
-  /-- Retained primitive points assembled from the two transformed coordinate vectors. -/ points :
-    Data.Vector Stokes.PrimitivePoint count
-  /-- Each retained point contains the corresponding cached left and right coordinates. -/ points_eq : points =
-    Data.Vector.Basic.vectorOfFn fun index => ⟨left index, right index⟩
-  /-- Cached Gaussian rational value of the transformed handle pairing. -/ area : Gaussian.Basic.Canonical
-  /-- The retained area is the handle pairing of the exact cached coordinate vectors. -/ area_eq : area =
-    Pairing.handlePairing raw left right
+structure NormalFormArea {matrix : LinearAlgebra.Matrix.IntegralMatrix count}
+    {raw : List (Handle.Basic.PivotIndices count)}
+    (normal : NormalForm matrix raw) (values : Data.Vector PrimitivePoint count) where
+  /-- Cached left primitive coordinates after the retained dual reduction. -/
+  left : Data.Vector Canonical count
+  /-- Cached right primitive coordinates after the retained dual reduction. -/
+  right : Data.Vector Canonical count
+  /-- Retained primitive points assembled from the two transformed coordinate vectors. -/
+  points : Data.Vector PrimitivePoint count
+  /-- Cached Gaussian rational value of the transformed handle pairing. -/
+  area : Canonical
+  /-- The retained specification equalities for the transformed coordinates and handle area. -/
+  laws : NormalFormAreaLaws normal values left right points area
 
 -- Preserve the original constructor certificate names of this unchanged nominal datatype.
 
@@ -124,22 +134,41 @@ constructive_injectivity NormalFormArea
 
 namespace NormalFormArea
 
-variable {matrix : LinearAlgebra.Matrix.IntegralMatrix count} {raw : List
-  (Handle.Basic.PivotIndices count)}
-  {normal : LinearAlgebra.Alternating.NormalForm matrix raw} {values : Data.Vector Stokes.PrimitivePoint count}
+variable {matrix : LinearAlgebra.Matrix.IntegralMatrix count}
+  {raw : List (Handle.Basic.PivotIndices count)}
+  {normal : NormalForm matrix raw} {values : Data.Vector PrimitivePoint count}
+
+/-- The cached left vector is the exact dual transform of the input left coordinates. -/
+theorem left_eq (sample : NormalFormArea normal values) :
+    sample.left = normal.reduction.dualForward (vectorOfFn fun index => (values index).left) :=
+  sample.laws.left_eq
+
+/-- The cached right vector is the exact dual transform of the input right coordinates. -/
+theorem right_eq (sample : NormalFormArea normal values) :
+    sample.right = normal.reduction.dualForward (vectorOfFn fun index => (values index).right) :=
+  sample.laws.right_eq
+
+/-- Each retained point contains the corresponding cached left and right coordinates. -/
+theorem points_eq (sample : NormalFormArea normal values) :
+    sample.points = vectorOfFn fun index => ⟨sample.left index, sample.right index⟩ :=
+  sample.laws.points_eq
+
+/-- The retained area is the handle pairing of the exact cached coordinate vectors. -/
+theorem area_eq (sample : NormalFormArea normal values) :
+    sample.area = Pairing.handlePairing raw sample.left sample.right :=
+  sample.laws.area_eq
 
 -- Preserve this original duplicated nominal/API name; the source formerly suppressed the linter module-wide.
 open Purelib.Topology.Surface.Boundary in
 /-- Cache both dual-transformed primitive coordinate vectors and their handle area.
 
 The retained points and scalar evaluation use the same exact normal-form reduction and input values. -/
-@[expose] def build (normal : LinearAlgebra.Alternating.NormalForm matrix raw) (values : Data.Vector
-  Stokes.PrimitivePoint count) :
+@[expose] def build (normal : NormalForm matrix raw) (values : Data.Vector PrimitivePoint count) :
     NormalFormArea normal values :=
-  let left := normal.reduction.dualForward (Data.Vector.Basic.vectorOfFn fun index => (values index).left)
-  let right := normal.reduction.dualForward (Data.Vector.Basic.vectorOfFn fun index => (values index).right)
-  let points := Data.Vector.Basic.vectorOfFn fun index => (⟨left index, right index⟩ : Stokes.PrimitivePoint)
-  ⟨left, rfl, right, rfl, points, rfl, Pairing.handlePairing raw left right, rfl⟩
+  let left := normal.reduction.dualForward (vectorOfFn fun index => (values index).left)
+  let right := normal.reduction.dualForward (vectorOfFn fun index => (values index).right)
+  let points := vectorOfFn fun index => (⟨left index, right index⟩ : PrimitivePoint)
+  ⟨left, right, points, Pairing.handlePairing raw left right, ⟨rfl, rfl, rfl, rfl⟩⟩
 
 -- Preserve this original duplicated nominal/API name; the source formerly suppressed the linter module-wide.
 open Purelib.Topology.Surface.Boundary in

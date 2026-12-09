@@ -11,7 +11,6 @@ import Purelib.Data.CCL.Encoding.Parser.Semantics.Prefix
 import Purelib.Geometry.Rational.Box.Bounds
 import Purelib.Data.Rat.Fraction
 public import Purelib.Approximation.Gaussian.Name.Basic
-import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Mathlib.Order.Basic
 
@@ -48,29 +47,31 @@ def toProcess (name : Boxed.Process.ProgressiveName) :
     ⟨(name.certificate state).witness,
       (name.certificate state).witness_nonzero,
       (name.certificate state).witness_represented⟩
-  possible_inside := by
-    intro state value possible
-    exact Enclosure.Ball.contains_ofBox
-      ((name.certificate state).possible_inside possible)
   refine state target positive :=
     name.request state (Bounds.AccuracyRadius.accuracyRadius target) (Bounds.AccuracyRadius.accuracyRadius_pos positive)
-  refine_persists := by
-    intro state target positive value possible
-    exact (name.request_refines state (Bounds.AccuracyRadius.accuracyRadius target)
-      (Bounds.AccuracyRadius.accuracyRadius_pos positive)).possible_persists possible
-  accurate := by
-    intro state target positive
-    exact (name.accurate state (Bounds.AccuracyRadius.accuracyRadius target)
-      (Bounds.AccuracyRadius.accuracyRadius_pos positive)).trans_lt
-        (Bounds.AccuracyRadius.accuracyRadius_sq_lt positive)
   centerBound := (name.certificate name.initial).box.normSqBound
-  centerBound_nonneg :=
-    (name.certificate name.initial).box.normSqBound_nonneg
-  center_bounded := by
-    intro state
-    exact (name.certificate name.initial).box.normSq_le_normSqBound
-      ((name.refinesInitial state).box.contains
-        (name.certificate state).box.contains_anchor)
+  laws := by
+    exact
+      { possible_inside := by
+          intro state value possible
+          exact Enclosure.Ball.contains_ofBox
+            ((name.certificate state).possible_inside possible)
+        refine_persists := by
+          intro state target positive value possible
+          exact (name.request_refines state (Bounds.AccuracyRadius.accuracyRadius target)
+            (Bounds.AccuracyRadius.accuracyRadius_pos positive)).possible_persists possible
+        accurate := by
+          intro state target positive
+          exact (name.accurate state (Bounds.AccuracyRadius.accuracyRadius target)
+            (Bounds.AccuracyRadius.accuracyRadius_pos positive)).trans_lt
+              (Bounds.AccuracyRadius.accuracyRadius_sq_lt positive)
+        centerBound_nonneg :=
+          (name.certificate name.initial).box.normSqBound_nonneg
+        center_bounded := by
+          intro state
+          exact (name.certificate name.initial).box.normSq_le_normSqBound
+            ((name.refinesInitial state).box.contains
+              (name.certificate state).box.contains_anchor) }
 
 open Purelib.Approximation.Gaussian in
 open Purelib.Data.CCL.Name in

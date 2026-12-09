@@ -16,7 +16,6 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Rational.Box.Basic
-import Purelib.Integration.Energy.AffineTriangle
 
 import Purelib.Curves.Hyperelliptic.Branches.BranchIsolation
 import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap.Primitives
@@ -52,6 +51,9 @@ import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.Topology.Mesh.CoordinateTriangulation
 import Purelib.Tactic.Ring
 public import Purelib.Curves.Hyperelliptic.Charts.Reciprocal.ReciprocalPaddedInverse
+import Purelib.Geometry.Triangles.SignedArea
+
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 open Purelib.Integration.Path.Dyadic
 
@@ -158,7 +160,7 @@ cache their affine surface energy bound. -/
   let surface := Topology.PreparedSurfaceCoercivity.AffineSurfaceSample.ofVertices parameters.mesh.mesh.triangulation
     refinement.coordinates values coefficients radius radiusPositive
   have nonnegative : 0 ≤ surface.affineEnergy := by
-    change 0 ≤ FiniteSum.Fin.sumFin (fun face => Energy.AffineTriangle.coordinateTriangleArea
+    change 0 ≤ FiniteSum.Fin.sumFin (fun face => coordinateTriangleArea
       (refinement.coordinates (parameters.mesh.mesh.triangulation.faces face).first)
       (refinement.coordinates (parameters.mesh.mesh.triangulation.faces face).second)
       (refinement.coordinates (parameters.mesh.mesh.triangulation.faces face).third) *
@@ -274,6 +276,31 @@ theorem sum_lower {sample : Cap.Primitives.Sample cap differential index box} {r
 
 end RegularFaceSample
 
+open Purelib.Geometry.Rectangle.Partition in
+set_option genInjectivity false in
+/-- Regular-chart, readback, and lower-bound laws for the complete regular cap energy sample. -/
+structure RegularEnergyLaws (geometry : CapAttachment.ReciprocalGeometry attached)
+    (parameters : RadialTriangles.Parameters depth)
+    (sample : Cap.Primitives.Sample cap differential index box) (radius : Fraction.Rational)
+    (entries : List (RegularFaceSample geometry parameters sample radius))
+    (count : Nat) (area : Gaussian.Basic.Canonical) (error : Fraction.Rational) : Prop where
+  /-- The reciprocal chart has origin order zero. -/
+  regular_chart : HyperellipticReciprocal.originOrder curve = 0
+  /-- The original affine error radius is positive. -/
+  radius_positive : 0 < radius
+  /-- The retained coarse triangles equal the original attached cap list in order. -/
+  coarses_eq : entries.map RegularFaceSample.coarse = attached.caps
+  /-- The count is the original sample count times the shared refinement face count. -/
+  count_eq : count = entries.length * (PreparedBoxTriangulation.boxTriangles parameters.mesh.partition.leaves).length
+  /-- The total area is the sum of the retained sample boundary areas. -/
+  area_eq : area =
+    Gaussian.Norm.Sum.Basic.gaussianSum (entries.map (fun entry => entry.evaluated.surface.boundaryArea))
+  /-- The total error is exactly the sum of the retained face error budgets. -/
+  error_eq : error =
+    Squares.coordinateSum (entries.map (fun entry => entry.evaluated.surface.errorBudget))
+  /-- The total boundary energy is bounded below by the negative cached error. -/
+  lower : -error ≤ area.im / 4
+
 set_option genInjectivity false in
 /-- The complete regular cap, with all coarse fan triangles and every fine
 face count paid in the cached sum. The error is an established finite bound,
@@ -283,27 +310,62 @@ structure RegularEnergy (geometry :
   (parameters : RadialTriangles.Parameters depth)
     (sample : Cap.Primitives.Sample cap differential index box) (radius :
       Fraction.Rational) where
-  /-- The reciprocal chart has origin order zero. -/ regular_chart :
-    HyperellipticReciprocal.originOrder curve = 0
-  /-- The original affine error radius is positive. -/ radius_positive : 0 < radius
-  /-- The actual retained regular samples of all original coarse cap triangles. -/ entries : List
-    (RegularFaceSample geometry parameters sample radius)
-  /-- The retained coarse triangles equal the original attached cap list in order. -/ coarses_eq : entries.map
-    RegularFaceSample.coarse = attached.caps
-  /-- The cached total number of fine faces. -/ count : Nat
-  /-- The count is the original sample count times the shared refinement face count. -/ count_eq : count =
-    entries.length * (Rectangle.Partition.PreparedBoxTriangulation.boxTriangles parameters.mesh.partition.leaves).length
-  /-- The cached total oriented cap boundary area. -/ area : Gaussian.Basic.Canonical
-  /-- The total area is the sum of the retained sample boundary areas. -/ area_eq : area =
-    Gaussian.Norm.Sum.Basic.gaussianSum (entries.map (fun entry => entry.evaluated.surface.boundaryArea))
-  /-- The cached sum of all retained finite error budgets. -/ error : Fraction.Rational
-  /-- The total error is exactly the sum of the retained face error budgets. -/ error_eq : error =
-    Squares.coordinateSum (entries.map (fun entry => entry.evaluated.surface.errorBudget))
-  /-- The total boundary energy is bounded below by the negative cached error. -/ lower : -error ≤ area.im / 4
+  /-- The actual retained regular samples of all original coarse cap triangles. -/
+  entries : List (RegularFaceSample geometry parameters sample radius)
+  /-- The cached total number of fine faces. -/
+  count : Nat
+  /-- The cached total oriented cap boundary area. -/
+  area : Gaussian.Basic.Canonical
+  /-- The cached sum of all retained finite error budgets. -/
+  error : Fraction.Rational
+  /-- Regular-chart, readback, and lower-bound laws. -/
+  laws : RegularEnergyLaws geometry parameters sample radius entries count area error
 
 constructive_injectivity RegularEnergy
 
 namespace RegularEnergy
+
+section Projections
+
+variable {sample : Cap.Primitives.Sample cap differential index box} {radius : Fraction.Rational}
+
+/-- The reciprocal chart has origin order zero. -/
+theorem regular_chart (evaluated : RegularEnergy geometry parameters sample radius) :
+    HyperellipticReciprocal.originOrder curve = 0 :=
+  evaluated.laws.regular_chart
+
+/-- The original affine error radius is positive. -/
+theorem radius_positive (evaluated : RegularEnergy geometry parameters sample radius) : 0 < radius :=
+  evaluated.laws.radius_positive
+
+/-- The retained coarse triangles equal the original attached cap list in order. -/
+theorem coarses_eq (evaluated : RegularEnergy geometry parameters sample radius) :
+    evaluated.entries.map RegularFaceSample.coarse = attached.caps :=
+  evaluated.laws.coarses_eq
+
+open Purelib.Geometry.Rectangle.Partition in
+/-- The count is the original sample count times the shared refinement face count. -/
+theorem count_eq (evaluated : RegularEnergy geometry parameters sample radius) : evaluated.count =
+    evaluated.entries.length * (PreparedBoxTriangulation.boxTriangles parameters.mesh.partition.leaves).length :=
+  evaluated.laws.count_eq
+
+/-- The total area is the sum of the retained sample boundary areas. -/
+theorem area_eq (evaluated : RegularEnergy geometry parameters sample radius) : evaluated.area =
+    Gaussian.Norm.Sum.Basic.gaussianSum
+      (evaluated.entries.map (fun entry => entry.evaluated.surface.boundaryArea)) :=
+  evaluated.laws.area_eq
+
+/-- The total error is exactly the sum of the retained face error budgets. -/
+theorem error_eq (evaluated : RegularEnergy geometry parameters sample radius) : evaluated.error =
+    Squares.coordinateSum (evaluated.entries.map (fun entry => entry.evaluated.surface.errorBudget)) :=
+  evaluated.laws.error_eq
+
+/-- The total boundary energy is bounded below by the negative cached error. -/
+theorem lower (evaluated : RegularEnergy geometry parameters sample radius) :
+    -evaluated.error ≤ evaluated.area.im / 4 :=
+  evaluated.laws.lower
+
+end Projections
 
 /-- Combine the retained face samples into the exact total cap area, face count and summed error bound. -/
 @[expose] def ofEntries (geometry :
@@ -320,13 +382,21 @@ namespace RegularEnergy
   have lower := @RegularFaceSample.sum_lower genus curve branches
     higher base lifted differential collar cap regular
     domains prepared attached geometry depth parameters index box sample radius entries
-  refine ⟨regularChart, radiusPositive, entries, coarses,
-    entries.length * (Rectangle.Partition.PreparedBoxTriangulation.boxTriangles
-      parameters.mesh.partition.leaves).length, rfl,
-    Gaussian.Norm.Sum.Basic.gaussianSum (entries.map (fun entry => entry.evaluated.surface.boundaryArea)), rfl,
-    Squares.coordinateSum (entries.map (fun entry => entry.evaluated.surface.errorBudget)), rfl,
-    ?_⟩
-  exact lower
+  exact
+    { entries := entries
+      count := entries.length *
+        (Rectangle.Partition.PreparedBoxTriangulation.boxTriangles parameters.mesh.partition.leaves).length
+      area := Gaussian.Norm.Sum.Basic.gaussianSum (entries.map (fun entry => entry.evaluated.surface.boundaryArea))
+      error := Squares.coordinateSum (entries.map (fun entry => entry.evaluated.surface.errorBudget))
+      laws := by
+        exact
+          { regular_chart := regularChart
+            radius_positive := radiusPositive
+            coarses_eq := coarses
+            count_eq := rfl
+            area_eq := rfl
+            error_eq := rfl
+            lower := lower } }
 
 /-- Refine every original attached cap triangle and combine its actual cached regular polynomial energy sample. -/
 @[expose] def build (geometry :

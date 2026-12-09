@@ -24,8 +24,8 @@ open Purelib.Geometry.Rational.Plane.Turn
 theorem stationary_sourceIndex {curve : RationalCurve} {differential : Differential curve}
     {source : BranchAt curve} {targets : List (BranchAt curve)}
     (word : Oriented differential source targets)
-    (same : ∀ index, (word.sourceIndex index).1 = (word.targetIndex index).1)
-    (index : Fin targets.length) : (word.sourceIndex index).1 = source.1 := by
+    (same : ∀ index, (word.sourceIndex index).time = (word.targetIndex index).time)
+    (index : Fin targets.length) : (word.sourceIndex index).time = source.time := by
   induction word with
   | nil => exact Fin.elim0 index
   | cons head tail ih =>
@@ -40,14 +40,14 @@ give the result, including repeated occurrences and backward cells.
 theorem stationary_map {curve : RationalCurve} {differential : Differential curve}
     {source : BranchAt curve} {targets : List (BranchAt curve)}
     (word : Oriented differential source targets)
-    (same : ∀ index, (word.sourceIndex index).1 = (word.targetIndex index).1)
+    (same : ∀ index, (word.sourceIndex index).time = (word.targetIndex index).time)
     (index : Fin targets.length) (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1) :
     (Cell.Oriented.map (word.step index)).eval (Purelib.Data.Gaussian.Cast.Path.ofCoordinate time) =
-      coordinate source.1 := by
+      coordinate source.time := by
   let cell := word.step index
   have endpoints := same index
   have range : (cell.map.eval (Purelib.Data.Gaussian.Cast.Path.ofCoordinate time)).re =
-      (word.sourceIndex index).1 := by
+      (word.sourceIndex index).time := by
     cases cell with
     | inl forward =>
         have bounds := (Cell.parameterization forward).range time lower upper
@@ -70,10 +70,10 @@ follow from the actual occurrence maps and the retained scan.
 theorem stationary_branch {curve : RationalCurve} {differential : Differential curve}
     {source : BranchAt curve} {targets : List (BranchAt curve)}
     (word : Oriented differential source targets)
-    (same : ∀ index, (word.sourceIndex index).1 = (word.targetIndex index).1)
+    (same : ∀ index, (word.sourceIndex index).time = (word.targetIndex index).time)
     {start stop : Rational} (prepared : Turning.Prepared curve start stop)
     (scan : Path.Winding.Comparison prepared.edge 1)
-    (source_eq : source.1 = start) (terminal_eq : (terminal word).1 = stop)
+    (source_eq : source.time = start) (terminal_eq : (terminal word).time = stop)
     (initial : Lifted 1) (initial_eq : initial.direction = scan.traversal.initial.direction) :
     (∀ index time, 0 ≤ time → time ≤ 1 →
       (Cell.Oriented.map (word.step index)).eval (Purelib.Data.Gaussian.Cast.Path.ofCoordinate time) =
@@ -81,7 +81,7 @@ theorem stationary_branch {curve : RationalCurve} {differential : Differential c
       (Path.Branch.ofComparison scan initial initial_eq).final.winding = initial.winding := by
   constructor
   · intro index time lower upper
-    have endpoint : scan.interval.lower = source.1 :=
+    have endpoint : scan.interval.lower = source.time :=
       scan.start_eq.trans (prepared.edge_start.trans source_eq.symm)
     exact (stationary_map word same index time lower upper).trans (congrArg coordinate endpoint.symm)
   · rw [(Path.Branch.ofComparison scan initial initial_eq).winding_eq,
@@ -122,13 +122,13 @@ variable {curve : RationalCurve} {Step : BranchAt curve → BranchAt curve → T
   {start stop : Rational} (prepared : Prepared curve start stop)
   (whole : Winding.Comparison prepared.edge 1)
   (word : Word.Oriented prepared.differential initialPath.terminal targets)
-  {strict : ∀ index, (word.sourceIndex index).1 ≠ (word.targetIndex index).1 →
+  {strict : ∀ index, (word.sourceIndex index).time ≠ (word.targetIndex index).time →
     Cell.Oriented.Strict (word.step index)}
-  {sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).1}
-  {targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).1}
+  {sourceInside : ∀ index, whole.interval.Contains (word.sourceIndex index).time}
+  {targetInside : ∀ index, whole.interval.Contains (word.targetIndex index).time}
   (bank : Word.Oriented.RestrictionBank prepared whole word strict sourceInside targetInside)
-  (firstEdge : initialPath.terminal.1 = prepared.edge.start)
-  (lastEdge : (Word.Oriented.terminal word).1 = prepared.edge.stop)
+  (firstEdge : initialPath.terminal.time = prepared.edge.start)
+  (lastEdge : (Word.Oriented.terminal word).time = prepared.edge.stop)
   (step : Step initialPath.terminal (Word.Oriented.terminal word))
   (included : Included (Word.Oriented.terminal word))
   (pathOriginal : pathSource step = word.primitive)
@@ -206,11 +206,11 @@ def Finished.appendEmptyWord {curve : RationalCurve} {differential : Differentia
     {first : BranchAt curve} {vertices : List (BranchAt curve)}
     (initialPath : Purelib.Data.List.Path Step Included first vertices)
     (step : Step initialPath.terminal initialPath.terminal) (included : Included initialPath.terminal)
-    (nonzero : curve.point initialPath.terminal.1 ≠ 0)
+    (nonzero : curve.point initialPath.terminal.time ≠ 0)
     (pathOriginal : source step = Word.primitive (.nil initialPath.terminal nonzero : Word differential _ []))
     (potential period : CoherentNamed) {start stop : Rational} (prepared : Turning.Prepared curve start stop)
     (scan : Path.Winding.Comparison prepared.edge (1 : Rational))
-    (source_eq : initialPath.terminal.1 = start) (terminal_eq : initialPath.terminal.1 = stop)
+    (source_eq : initialPath.terminal.time = start) (terminal_eq : initialPath.terminal.time = stop)
     (differential_eq : prepared.differential = differential)
     (initial : Lifted (1 : Rational)) (initial_eq : initial.direction = scan.traversal.initial.direction)
     (initialFinished : Finished BranchAt.output source observed initialPath potential period initial.winding) :
@@ -244,10 +244,10 @@ def Finished.appendStationaryWord {curve : RationalCurve} {differential : Differ
     {first : BranchAt curve} {vertices targets : List (BranchAt curve)}
     (initialPath : Data.List.Path Step Included first vertices)
     (word : Word.Oriented differential initialPath.terminal targets)
-    (same : ∀ index, (word.sourceIndex index).1 = (word.targetIndex index).1)
+    (same : ∀ index, (word.sourceIndex index).time = (word.targetIndex index).time)
     {start stop : Rational} (prepared : Prepared curve start stop)
     (scan : Path.Winding.Comparison prepared.edge 1)
-    (source_eq : initialPath.terminal.1 = start) (terminal_eq : (Word.Oriented.terminal word).1 = stop)
+    (source_eq : initialPath.terminal.time = start) (terminal_eq : (Word.Oriented.terminal word).time = stop)
     (differential_eq : prepared.differential = differential)
     (canonical : Source 1) (period : Program Source.periodOperations)
     (periodOriginal : period = canonical.periodProgram)
@@ -257,19 +257,19 @@ def Finished.appendStationaryWord {curve : RationalCurve} {differential : Differ
     (last : Source.Endpoint.Observation canonical periodFold scan.traversal.terminal.direction)
     (firstCompared : NamedEquivalent first.fold.1.name (PeriodMatrix.geometricNamed first.fold.2).name)
     (lastCompared : NamedEquivalent last.fold.1.name (PeriodMatrix.geometricNamed last.fold.2).name)
-    (firstPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point initialPath.terminal.1))
-    (lastPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point (Word.Oriented.terminal word).1))
+    (firstPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point initialPath.terminal.time))
+    (lastPositive : 0 < Gaussian.Norm.Basic.normSq (curve.point (Word.Oriented.terminal word).time))
     (firstPotential lastPotential : CoherentNamed)
     (firstOriginal : firstPotential = CoherentNamed.add
       (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.half)
         (Positive.Coherent.positiveLog
-          (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point initialPath.terminal.1))))
+          (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point initialPath.terminal.time))))
           (PositiveReal.exact _ firstPositive)))
       (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.imaginaryUnit) first.fold.1))
     (lastOriginal : lastPotential = CoherentNamed.add
       (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.half)
         (Positive.Coherent.positiveLog
-          (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point (Word.Oriented.terminal word).1))))
+          (Named.exact (coordinate (Gaussian.Norm.Basic.normSq (curve.point (Word.Oriented.terminal word).time))))
           (PositiveReal.exact _ lastPositive)))
       (CoherentNamed.mul (CoherentNamed.Coherence.exact Gaussian.Constants.imaginaryUnit) last.fold.1))
     (geometric : Fin targets.length → Geometric.GeometricApproximation)

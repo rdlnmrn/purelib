@@ -1,6 +1,7 @@
 module
 
-public import Purelib.Geometry.Surfaces.Implicit.Curvature.Period.GaussMap
+public import Purelib.Geometry.Surfaces.Implicit.GaussMap.Jacobian
+public import Purelib.Data.Rat.Sign.Basic
 -- Read the oriented area numerator on the same two corrected tangents.
 import Purelib.Data.Int.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic

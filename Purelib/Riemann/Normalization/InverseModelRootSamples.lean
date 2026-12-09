@@ -214,7 +214,7 @@ theorem sample_bounded (data : RootSamples model point) (inside : box.Contains p
     normSq (data.sample index) ≤ data.bound := by
   rw [sample_eq, bound, data.parameterNorm_eq, data.parameter_eq]
   exact normalized_root_bound ((model.refine_residualBound index point inside).trans
-    ((quarterRadius_le_scale model.bound_nonnegative index).trans model.bound_small))
+    ((quarterRadius_le_scale model.bound_nonnegative index).trans model.bound_sixteenth))
 
 open Purelib.Approximation in
 open Purelib.Data in
@@ -266,7 +266,7 @@ private theorem refinement_distance_le (model : Model polynomial box) (small : m
     rfl
   have distance := alignment.distance_le (model.refine_residualBound earlier point inside)
     (model.refine_residualBound later point inside)
-    ((quarterRadius_le_scale model.bound_nonnegative earlier).trans model.bound_small)
+    ((quarterRadius_le_scale model.bound_nonnegative earlier).trans model.bound_sixteenth)
   rw [selected] at distance
   have radiusOrder := quarterRadius_antitone model.bound_nonnegative order
   have combined : 6 * (quarterRadius model.bound earlier +

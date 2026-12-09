@@ -2,7 +2,7 @@ module
 
 import Purelib.Data.List.OfFn.Basic
 -- Exposed extraction outcomes retain the original membership certificates.
-public import Purelib.Data.List.Membership
+import Purelib.Data.List.Membership
 public import Purelib.Data.Fin.Bijection.Basic
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.List.Append

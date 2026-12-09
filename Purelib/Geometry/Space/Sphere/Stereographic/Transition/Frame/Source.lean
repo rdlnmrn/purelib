@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Frame.Differential
+import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Frame.Differential
 public import Purelib.Geometry.Space.Sphere.Stereographic.Transition.Path.Period
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Radial
 import Purelib.Data.Gaussian.Norm.Basic

@@ -23,7 +23,6 @@ public import Purelib.Geometry.Surfaces.Triangulation.Turning.Expression.Source.
 import Purelib.Approximation.Gaussian.Coherent.Additive
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
 import Purelib.Topology.Surface.Triangulation.Boundary
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Topology.Surface.Triangulation.Quadrilateral
 public import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement.Source
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint.Observation
@@ -34,11 +33,8 @@ import Purelib.Data.Vector.Dependent
 import Purelib.Data.Vector.Basic
 import Purelib.Approximation.Gaussian.Arithmetic.Add
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
-import Purelib.Geometry.Plane.Metric.Gram
-import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.List.Path
 import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement
-import Purelib.Geometry.Surfaces.Triangulation.Face
 public import Purelib.Approximation.Gaussian.Name.Coherent
 public import Purelib.Data.Gaussian.Basic
 public import Purelib.Approximation.Gaussian.Equivalence
@@ -72,15 +68,16 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 
 /-- The original paired output reads the exact two retained complete source observations. -/
 private theorem paired_output : paired.output =
-    CoherentNamed.add sourceObserved.2.2.output (CoherentNamed.neg developedObserved.output) := by
+    CoherentNamed.add sourceObserved.observation.output (CoherentNamed.neg developedObserved.output) := by
   have retained (actual : BoundaryCache.ComponentSourceObservation common.positive ComponentSources.component
-      ComponentSources.cut component Anchors.canonical Anchors.canonicalFolds) (same : actual.1 = sourceAnchor) :
+      ComponentSources.cut component Anchors.canonical Anchors.canonicalFolds)
+      (same : actual.anchor = sourceAnchor) :
       (let result : RefinementSources.Pair Anchors.canonical Anchors.canonicalFolds component.2.2 developedPath := by
          rcases actual with ⟨anchor, sources, observed⟩
          change anchor = sourceAnchor at same
          cases same
          exact ⟨sourceAnchor, sourceAnchor, sources, developedSources, observed, developedObserved⟩
-       result.output) = CoherentNamed.add actual.2.2.output (CoherentNamed.neg developedObserved.output) := by
+       result.output) = CoherentNamed.add actual.observation.output (CoherentNamed.neg developedObserved.output) := by
     rcases actual with ⟨anchor, sources, observed⟩
     change anchor = sourceAnchor at same
     cases same
@@ -99,25 +96,26 @@ private def euler_pair : NamedEquivalent eulerObserved.output.name paired.output
   exact eulerObserved.reading.trans reading.symm
 
 /-- The actual singleton component fold reads the same retained nominal source-output head. -/
-private def outer_meaning : NamedEquivalent balance.1.1.name sourceObserved.2.2.output.name := by
+private def outer_meaning : NamedEquivalent balance.folds.1.name sourceObserved.observation.output.name := by
   have word := congrArg (fun entries : List (Fin ComponentSources.boundary.decomposition.components.length) =>
-    Sum.sumList (entries.map fun index => (nominalSources.get index).2.2.output))
+    Sum.sumList (entries.map fun index => (nominalSources.get index).observation.output))
       ComponentSources.componentWord_singleton
-  have outer := balance.1.2.2.1.trans word
+  have outer := balance.folds.2.2.1.trans word
   have singleton : Sum.sumList
-      [(nominalSources.get ⟨0, by rewrite [ComponentSources.boundary_count]; decide⟩).2.2.output] =
-      CoherentNamed.add (nominalSources.get ⟨0, by rewrite [ComponentSources.boundary_count]; decide⟩).2.2.output
+      [(nominalSources.get ⟨0, by rewrite [ComponentSources.boundary_count]; decide⟩).observation.output] =
+      CoherentNamed.add
+        (nominalSources.get ⟨0, by rewrite [ComponentSources.boundary_count]; decide⟩).observation.output
         (CoherentNamed.Coherence.exact 0) := rfl
   have actual := outer.trans (singleton.trans
     (congrArg (fun head => CoherentNamed.add head (CoherentNamed.Coherence.exact 0)) nominal_head))
-  let before := Eq.ndrec (motive := fun target => NamedEquivalent balance.1.1.name target)
-    (NamedEquivalent.refl balance.1.1.name) (congrArg (fun value : CoherentNamed => value.name) actual)
-  exact before.trans (Add.coherentAdd_zero_right sourceObserved.2.2.output)
+  let before := Eq.ndrec (motive := fun target => NamedEquivalent balance.folds.1.name target)
+    (NamedEquivalent.refl balance.folds.1.name) (congrArg (fun value : CoherentNamed => value.name) actual)
+  exact before.trans (Add.coherentAdd_zero_right sourceObserved.observation.output)
 
 /-- The retained nominal-minus-developed source relation reconstructs the actual Euler-plus-developed whole head. -/
-private def outer_developed : NamedEquivalent balance.1.1.name
+private def outer_developed : NamedEquivalent balance.folds.1.name
     (CoherentNamed.add eulerObserved.output developedObserved.output).name := by
-  let nominal := sourceObserved.2.2.output
+  let nominal := sourceObserved.observation.output
   let developed := developedObserved.output
   let zero := CoherentNamed.Coherence.exact 0
   have pairPlus : NamedEquivalent (CoherentNamed.add paired.output developed).name nominal.name := by
@@ -134,18 +132,18 @@ private def outer_developed : NamedEquivalent balance.1.1.name
   exact outer_meaning.trans (joined.trans pairPlus).symm
 
 /-- The genuine developed-minus-interior source head is computed once from its two saved original whole folds. -/
-private def developedInterior := CoherentNamed.add developedObserved.output (CoherentNamed.neg balance.1.2.1)
+private def developedInterior := CoherentNamed.add developedObserved.output (CoherentNamed.neg balance.folds.2.1)
 
 /-- The actual SourceBalance whole head compares to the full retained developed-minus-interior source. -/
 private def balance_developed : NamedEquivalent balance.output.name developedInterior.name := by
-  let outer := balance.1.1
+  let outer := balance.folds.1
   let euler := eulerObserved.output
   let developed := developedObserved.output
-  let interior := balance.1.2.1
+  let interior := balance.folds.2.1
   let zero := CoherentNamed.Coherence.exact 0
   let rest := CoherentNamed.add (CoherentNamed.neg interior) zero
   let tail := CoherentNamed.add (CoherentNamed.neg euler) rest
-  have expanded : balance.output = CoherentNamed.add outer tail := balance.2.2.property
+  have expanded : balance.output = CoherentNamed.add outer tail := balance.output_eq
   let before := Eq.ndrec (motive := fun target => NamedEquivalent balance.output.name target)
     (NamedEquivalent.refl balance.output.name) (congrArg (fun value : CoherentNamed => value.name) expanded)
   have outerStep := Congruence.coherentAdd_respects outer (CoherentNamed.add euler developed) tail tail
@@ -168,9 +166,9 @@ private def developedResidual := CoherentNamed.add developedObserved.output (Coh
 /-- The actual nominal source balance retains the full developed and canonical-minus-filled operational residual. -/
 private def balance_developed_filled : NamedEquivalent balance.output.name developedResidual.name :=
   balance_developed.trans (Congruence.coherentAdd_respects developedObserved.output developedObserved.output
-    (CoherentNamed.neg balance.1.2.1) (CoherentNamed.neg canonicalFilled)
+    (CoherentNamed.neg balance.folds.2.1) (CoherentNamed.neg canonicalFilled)
     (NamedEquivalent.refl developedObserved.output.name)
-    (coherentNeg_respects balance.1.2.1 canonicalFilled interior_difference))
+    (coherentNeg_respects balance.folds.2.1 canonicalFilled interior_difference))
 
 end Jacobian.Boundary.SurfaceReference.NativeFrame.NominalBoundary
 
@@ -217,7 +215,7 @@ private def euler_frame_meaning : NamedEquivalent eulerObserved.output.name fram
   euler_pair.trans paired_frame_meaning
 
 /-- The nominal whole source retains both its developed seam and the actual physical frame/source contribution. -/
-private def outer_frame_developed : NamedEquivalent balance.1.1.name
+private def outer_frame_developed : NamedEquivalent balance.folds.1.name
     (CoherentNamed.add frameSourceHead developedObserved.output).name :=
   outer_developed.trans (Congruence.coherentAdd_respects eulerObserved.output frameSourceHead
     developedObserved.output developedObserved.output euler_frame_meaning
@@ -237,14 +235,14 @@ operational congruence transports the actual signed source-balance fold;
 no extending-frame zero, desired count or curvature identity is supplied.
 -/
 public def balance_frame_residual : NamedEquivalent balance.output.name frameResidual.name := by
-  let outer := balance.1.1
+  let outer := balance.folds.1
   let euler := eulerObserved.output
-  let interior := balance.1.2.1
+  let interior := balance.folds.2.1
   let zero := CoherentNamed.Coherence.exact 0
   let rest := CoherentNamed.add (CoherentNamed.neg interior) zero
   let tail := CoherentNamed.add (CoherentNamed.neg euler) rest
   let target := CoherentNamed.add (CoherentNamed.neg euler) (CoherentNamed.neg canonicalFilled)
-  have expanded : balance.output = CoherentNamed.add outer tail := balance.2.2.property
+  have expanded : balance.output = CoherentNamed.add outer tail := balance.output_eq
   let before := Eq.ndrec (motive := fun value => NamedEquivalent balance.output.name value)
     (NamedEquivalent.refl balance.output.name) (congrArg (fun value : CoherentNamed => value.name) expanded)
   have replaceInterior := (Add.coherentAdd_zero_right (CoherentNamed.neg interior)).trans

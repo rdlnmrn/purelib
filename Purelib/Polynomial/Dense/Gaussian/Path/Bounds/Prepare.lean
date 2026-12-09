@@ -54,11 +54,11 @@ parameter polynomial, enclosures, endpoint sample and slope are reused.
     Data polynomial origin direction interval :=
   { data with
     clearance := some clearance
-    lowerBound := max (max (Norm.Basic.normSq data.sample / 2 -
-      data.slopeBound * Interval.Radius.sampleRadiusSq
-        interval interval.lower) data.enclosures.normFloor)
-        clearance.result.normFloor
-    lowerBound_eq := rfl }
+    lowerBoundCache :=
+      ⟨max (max (Norm.Basic.normSq data.sample / 2 -
+        data.slopeBound * Interval.Radius.sampleRadiusSq
+          interval interval.lower) data.enclosures.normFloor)
+          clearance.result.normFloor, rfl⟩ }
 
 /-- Demand-driven separation on the unchanged path.  Accepted data and a
 previously retained attempt are reused verbatim.  Exact endpoint zeros skip

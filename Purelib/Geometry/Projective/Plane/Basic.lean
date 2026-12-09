@@ -3,7 +3,7 @@ module
 public import Mathlib.Algebra.Ring.Defs
 public import Purelib.Algebra.Field.Embedding
 public import Purelib.Algebra.Field.ExplicitField
-public import Purelib.Algebra.Group.Negation
+import Purelib.Algebra.Group.Negation
 public import Purelib.LinearAlgebra.Coordinates3.Vector
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -481,90 +481,100 @@ end ProjectiveOps
 /-! ## Explicit `3 × 3` matrices and denominator-free `PGL₃(K)` actions -/
 
 set_option genInjectivity false in
-/-- An explicit `3 × 3` matrix over `K`. -/
+/-- An explicit `3 × 3` matrix over `K`, stored as three row vectors. -/
 @[ext]
 structure Mat3 (K : Type*) where
-  /-- Entry `(0, 0)`. -/ a00 : K
-  /-- Entry `(0, 1)`. -/ a01 : K
-  /-- Entry `(0, 2)`. -/ a02 : K
-  /-- Entry `(1, 0)`. -/ a10 : K
-  /-- Entry `(1, 1)`. -/ a11 : K
-  /-- Entry `(1, 2)`. -/ a12 : K
-  /-- Entry `(2, 0)`. -/ a20 : K
-  /-- Entry `(2, 1)`. -/ a21 : K
-  /-- Entry `(2, 2)`. -/ a22 : K
+  /-- First row `(a₀₀, a₀₁, a₀₂)`. -/ row0 : Vec3 K
+  /-- Second row `(a₁₀, a₁₁, a₁₂)`. -/ row1 : Vec3 K
+  /-- Third row `(a₂₀, a₂₁, a₂₂)`. -/ row2 : Vec3 K
 deriving DecidableEq
 
 constructive_injectivity Mat3
 
 namespace Mat3
 
+/-- Entry `(0, 0)`. -/ abbrev a00 {K : Type*} (M : Mat3 K) : K := M.row0.t
+/-- Entry `(0, 1)`. -/ abbrev a01 {K : Type*} (M : Mat3 K) : K := M.row0.r
+/-- Entry `(0, 2)`. -/ abbrev a02 {K : Type*} (M : Mat3 K) : K := M.row0.s
+/-- Entry `(1, 0)`. -/ abbrev a10 {K : Type*} (M : Mat3 K) : K := M.row1.t
+/-- Entry `(1, 1)`. -/ abbrev a11 {K : Type*} (M : Mat3 K) : K := M.row1.r
+/-- Entry `(1, 2)`. -/ abbrev a12 {K : Type*} (M : Mat3 K) : K := M.row1.s
+/-- Entry `(2, 0)`. -/ abbrev a20 {K : Type*} (M : Mat3 K) : K := M.row2.t
+/-- Entry `(2, 1)`. -/ abbrev a21 {K : Type*} (M : Mat3 K) : K := M.row2.r
+/-- Entry `(2, 2)`. -/ abbrev a22 {K : Type*} (M : Mat3 K) : K := M.row2.s
+
 variable {K : Type*} [ExplicitField K]
 
 /-- The `3 × 3` identity matrix. -/
-@[expose] def one : Mat3 K := ⟨1, 0, 0, 0, 1, 0, 0, 0, 1⟩
+@[expose] def one : Mat3 K := ⟨⟨1, 0, 0⟩, ⟨0, 1, 0⟩, ⟨0, 0, 1⟩⟩
 
 /-- Build a `3 × 3` matrix from three column vectors `[c₀, c₁, c₂]`. -/
 @[expose] def ofCols (c0 c1 c2 : Vec3 K) : Mat3 K :=
-  ⟨c0.t, c1.t, c2.t, c0.r, c1.r, c2.r, c0.s, c1.s, c2.s⟩
+  ⟨⟨c0.t, c1.t, c2.t⟩, ⟨c0.r, c1.r, c2.r⟩, ⟨c0.s, c1.s, c2.s⟩⟩
 
 /-- Transpose of a `3 × 3` matrix. -/
 @[expose] def transpose (M : Mat3 K) : Mat3 K :=
-  ⟨M.a00, M.a10, M.a20, M.a01, M.a11, M.a21, M.a02, M.a12, M.a22⟩
+  ⟨⟨M.row0.t, M.row1.t, M.row2.t⟩,
+   ⟨M.row0.r, M.row1.r, M.row2.r⟩,
+   ⟨M.row0.s, M.row1.s, M.row2.s⟩⟩
 
 /-- Scalar multiplication of a `3 × 3` matrix. -/
 @[expose] def scale (c : K) (M : Mat3 K) : Mat3 K :=
-  ⟨c * M.a00, c * M.a01, c * M.a02,
-   c * M.a10, c * M.a11, c * M.a12,
-   c * M.a20, c * M.a21, c * M.a22⟩
+  ⟨⟨c * M.row0.t, c * M.row0.r, c * M.row0.s⟩,
+   ⟨c * M.row1.t, c * M.row1.r, c * M.row1.s⟩,
+   ⟨c * M.row2.t, c * M.row2.r, c * M.row2.s⟩⟩
 
 /-- Matrix-vector product `M v`. -/
 @[expose] def mulVec (M : Mat3 K) (v : Vec3 K) : Vec3 K :=
-  ⟨M.a00 * v.t + M.a01 * v.r + M.a02 * v.s,
-   M.a10 * v.t + M.a11 * v.r + M.a12 * v.s,
-   M.a20 * v.t + M.a21 * v.r + M.a22 * v.s⟩
+  ⟨M.row0.t * v.t + M.row0.r * v.r + M.row0.s * v.s,
+   M.row1.t * v.t + M.row1.r * v.r + M.row1.s * v.s,
+   M.row2.t * v.t + M.row2.r * v.r + M.row2.s * v.s⟩
 
 /-- Matrix multiplication `M N`. -/
 @[expose] def mul (M N : Mat3 K) : Mat3 K :=
-  ⟨M.a00 * N.a00 + M.a01 * N.a10 + M.a02 * N.a20,
-   M.a00 * N.a01 + M.a01 * N.a11 + M.a02 * N.a21,
-   M.a00 * N.a02 + M.a01 * N.a12 + M.a02 * N.a22,
-   M.a10 * N.a00 + M.a11 * N.a10 + M.a12 * N.a20,
-   M.a10 * N.a01 + M.a11 * N.a11 + M.a12 * N.a21,
-   M.a10 * N.a02 + M.a11 * N.a12 + M.a12 * N.a22,
-   M.a20 * N.a00 + M.a21 * N.a10 + M.a22 * N.a20,
-   M.a20 * N.a01 + M.a21 * N.a11 + M.a22 * N.a21,
-   M.a20 * N.a02 + M.a21 * N.a12 + M.a22 * N.a22⟩
+  ⟨⟨M.row0.t * N.row0.t + M.row0.r * N.row1.t + M.row0.s * N.row2.t,
+    M.row0.t * N.row0.r + M.row0.r * N.row1.r + M.row0.s * N.row2.r,
+    M.row0.t * N.row0.s + M.row0.r * N.row1.s + M.row0.s * N.row2.s⟩,
+   ⟨M.row1.t * N.row0.t + M.row1.r * N.row1.t + M.row1.s * N.row2.t,
+    M.row1.t * N.row0.r + M.row1.r * N.row1.r + M.row1.s * N.row2.r,
+    M.row1.t * N.row0.s + M.row1.r * N.row1.s + M.row1.s * N.row2.s⟩,
+   ⟨M.row2.t * N.row0.t + M.row2.r * N.row1.t + M.row2.s * N.row2.t,
+    M.row2.t * N.row0.r + M.row2.r * N.row1.r + M.row2.s * N.row2.r,
+    M.row2.t * N.row0.s + M.row2.r * N.row1.s + M.row2.s * N.row2.s⟩⟩
 
 /-- Exact determinant of a `3 × 3` matrix. -/
 @[expose] def det (M : Mat3 K) : K :=
-  M.a00 * (M.a11 * M.a22 - M.a12 * M.a21) -
-    M.a01 * (M.a10 * M.a22 - M.a12 * M.a20) +
-    M.a02 * (M.a10 * M.a21 - M.a11 * M.a20)
+  M.row0.t * (M.row1.r * M.row2.s - M.row1.s * M.row2.r) -
+    M.row0.r * (M.row1.t * M.row2.s - M.row1.s * M.row2.t) +
+    M.row0.s * (M.row1.t * M.row2.r - M.row1.r * M.row2.t)
 
 /-- Classical adjugate matrix `adj(M)` (transpose of cofactor matrix). -/
 @[expose] def adj (M : Mat3 K) : Mat3 K :=
-  ⟨M.a11 * M.a22 - M.a12 * M.a21,
-   M.a02 * M.a21 - M.a01 * M.a22,
-   M.a01 * M.a12 - M.a02 * M.a11,
-   M.a12 * M.a20 - M.a10 * M.a22,
-   M.a00 * M.a22 - M.a02 * M.a20,
-   M.a02 * M.a10 - M.a00 * M.a12,
-   M.a10 * M.a21 - M.a11 * M.a20,
-   M.a01 * M.a20 - M.a00 * M.a21,
-   M.a00 * M.a11 - M.a01 * M.a10⟩
+  ⟨⟨M.row1.r * M.row2.s - M.row1.s * M.row2.r,
+    M.row0.s * M.row2.r - M.row0.r * M.row2.s,
+    M.row0.r * M.row1.s - M.row0.s * M.row1.r⟩,
+   ⟨M.row1.s * M.row2.t - M.row1.t * M.row2.s,
+    M.row0.t * M.row2.s - M.row0.s * M.row2.t,
+    M.row0.s * M.row1.t - M.row0.t * M.row1.s⟩,
+   ⟨M.row1.t * M.row2.r - M.row1.r * M.row2.t,
+    M.row0.r * M.row2.t - M.row0.t * M.row2.r,
+    M.row0.t * M.row1.r - M.row0.r * M.row1.t⟩⟩
 
 /-- `M * adj(M) = det(M) · I`. -/
 theorem mul_adj (M : Mat3 K) : M.mul M.adj = scale M.det one := by
   unfold mul adj det scale one
-  exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-    (by ring1) (by ring1) (by ring1) (by ring1)
+  exact Mat3.ext
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
 
 /-- `adj(M) * M = det(M) · I`. -/
 theorem adj_mul (M : Mat3 K) : M.adj.mul M = scale M.det one := by
   unfold mul adj det scale one
-  exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-    (by ring1) (by ring1) (by ring1) (by ring1)
+  exact Mat3.ext
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
 
 /-- Multiplicativity of the `3 × 3` determinant. -/
 theorem det_mul (M N : Mat3 K) : (M.mul N).det = M.det * N.det := by
@@ -584,20 +594,26 @@ theorem det_adj (M : Mat3 K) : M.adj.det = M.det ^ 2 := by
 /-- `adj(adj(M)) = det(M) · M`. -/
 theorem adj_adj (M : Mat3 K) : M.adj.adj = scale M.det M := by
   unfold adj det scale
-  exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-    (by ring1) (by ring1) (by ring1) (by ring1)
+  exact Mat3.ext
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
 
 /-- `adj(M N) = adj(N) adj(M)`. -/
 theorem adj_mul_rev (M N : Mat3 K) : (M.mul N).adj = N.adj.mul M.adj := by
   unfold mul adj
-  exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-    (by ring1) (by ring1) (by ring1) (by ring1)
+  exact Mat3.ext
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
 
 /-- `adj(Mᵀ) = (adj M)ᵀ`. -/
 theorem adj_transpose (M : Mat3 K) : M.transpose.adj = M.adj.transpose := by
   unfold transpose adj
-  exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-    (by ring1) (by ring1) (by ring1) (by ring1)
+  exact Mat3.ext
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
 
 /-- `(M N) v = M (N v)`. -/
 theorem mulVec_mul (M N : Mat3 K) (v : Vec3 K) :
@@ -639,57 +655,75 @@ theorem ofCols_mulVec (c0 c1 c2 v : Vec3 K) :
 /-- Associativity of `3 × 3` matrix multiplication. -/
 theorem mul_assoc (A B C : Mat3 K) : (A.mul B).mul C = A.mul (B.mul C) := by
   unfold mul
-  exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-    (by ring1) (by ring1) (by ring1) (by ring1)
+  exact Mat3.ext
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
 
 /-- Left scalar associativity for `Mat3.mul`. -/
 theorem scale_mul (c : K) (A B : Mat3 K) : (scale c A).mul B = scale c (A.mul B) := by
   unfold scale mul
-  exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-    (by ring1) (by ring1) (by ring1) (by ring1)
+  exact Mat3.ext
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
 
 /-- Right scalar associativity for `Mat3.mul`. -/
 theorem mul_scale (A : Mat3 K) (c : K) (B : Mat3 K) : A.mul (scale c B) = scale c (A.mul B) := by
   unfold scale mul
-  exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-    (by ring1) (by ring1) (by ring1) (by ring1)
+  exact Mat3.ext
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
 
 /-- Nested scalar multiplication on `Mat3`. -/
 theorem scale_scale (a b : K) (A : Mat3 K) : scale a (scale b A) = scale (a * b) A := by
   unfold scale
-  exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-    (by ring1) (by ring1) (by ring1) (by ring1)
+  exact Mat3.ext
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
 
 /-- `one.mul A = A`. -/
 theorem one_mul (A : Mat3 K) : one.mul A = A := by
   unfold one mul
-  exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-    (by ring1) (by ring1) (by ring1) (by ring1)
+  exact Mat3.ext
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
 
 /-- `A.mul one = A`. -/
 theorem mul_one (A : Mat3 K) : A.mul one = A := by
   unfold one mul
-  exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-    (by ring1) (by ring1) (by ring1) (by ring1)
+  exact Mat3.ext
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
 
 /-- `(A B)ᵀ = Bᵀ Aᵀ`. -/
 theorem transpose_mul (A B : Mat3 K) : (A.mul B).transpose = B.transpose.mul A.transpose := by
   unfold mul transpose
-  exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-    (by ring1) (by ring1) (by ring1) (by ring1)
+  exact Mat3.ext
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
 
 /-- `(adj M)ᵀ Mᵀ = det(M) · I`. -/
 theorem adj_transpose_mul_transpose (M : Mat3 K) :
     M.adj.transpose.mul M.transpose = scale M.det one := by
   unfold adj transpose mul det scale one
-  exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-    (by ring1) (by ring1) (by ring1) (by ring1)
+  exact Mat3.ext
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
 
 /-- `adj(c · M) = c² · adj(M)`. -/
 theorem adj_scale (c : K) (M : Mat3 K) : (scale c M).adj = scale (c ^ 2) M.adj := by
   unfold scale adj
-  exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-    (by ring1) (by ring1) (by ring1) (by ring1)
+  exact Mat3.ext
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
+    (Vec3.ext (by ring1) (by ring1) (by ring1))
 
 /-- An invertible `3 × 3` matrix maps nonzero vectors to nonzero vectors. -/
 theorem mulVec_ne_zero {M : Mat3 K} (hDet : M.det ≠ 0) {v : Vec3 K} (hv : v ≠ Vec3.zero) :
@@ -752,12 +786,14 @@ theorem incident_act_iff (g : PGL3 K) (P : P2Point K) (ℓ : P2Line K) :
     rw [Vec3.dot_comm, Mat3.dot_mulVec, ← Mat3.mulVec_mul,
       show g.mat.transpose.mul g.mat.adj.transpose = (g.mat.adj.mul g.mat).transpose by
         unfold Mat3.mul Mat3.transpose
-        exact Mat3.ext (by ring1) (by ring1) (by ring1) (by ring1) (by ring1)
-          (by ring1) (by ring1) (by ring1) (by ring1),
+        exact Mat3.ext
+          (Vec3.ext (by ring1) (by ring1) (by ring1))
+          (Vec3.ext (by ring1) (by ring1) (by ring1))
+          (Vec3.ext (by ring1) (by ring1) (by ring1)),
       Mat3.adj_mul]
     have hTrans : (Mat3.scale g.mat.det Mat3.one).transpose = Mat3.scale g.mat.det Mat3.one := by
       unfold Mat3.scale Mat3.one Mat3.transpose
-      exact Mat3.ext rfl rfl rfl rfl rfl rfl rfl rfl rfl
+      exact Mat3.ext rfl rfl rfl
     rw [hTrans, Mat3.mulVec_scale_one, dot_scale_left, Vec3.dot_comm]
   rw [hDot]
   constructor

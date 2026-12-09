@@ -317,6 +317,21 @@ constructive_injectivity ComponentPeriodTail
 
 namespace ComponentPeriodTail
 
+/-- The retained scheduled model and its flat parent have the same scalar sample at the supplied stage. -/
+theorem program_sample_eq_flat {minimum : Nat}
+    (prepared : ComponentPeriodTail (regular := regular)
+      sample shared depth readingIndex localTarget localArea floor target minimum) (stage : Nat) :
+    ((prepared.group.component.program.period.program differential.index).integral.model stage).integralSample =
+      (Periods.PreparedRootSafePeriodPrograms.RootClosedState.flatModel prepared.group.component.program.period.initial
+        (Integration.PreparedRefinementProgramCore.standardDifferentials genus)
+        (Periods.PeriodMatrix.standardDifferential differential.index) stage).integralSample :=
+  (congrArg Integration.Polynomial.Gaussian.Path.Basic.PathModel.integralSample
+    (prepared.group.component.program.period.program_model differential.index stage)).trans
+      (Periods.PreparedRootSafePeriodPrograms.RootClosedState.sample_eq_flat
+        prepared.group.component.program.period.initial
+        (Integration.PreparedRefinementProgramCore.standardDifferentials genus)
+        (Periods.PeriodMatrix.standardDifferential differential.index) stage)
+
 /-- Acquire the original period's all-later certificate from the component's retained segment request parts and supplied
 stage floor. -/
 def build (group : ComponentSamples.SampledComponent (regular := regular)
@@ -352,17 +367,7 @@ theorem accurate
   have close := prepared.tail.accurate
     (Integration.PreparedRefinementProgramCore.standardDifferential_mem_standardDifferentials differential.index) stage
       later
-  have programEq : ((prepared.group.component.program.period.program differential.index).integral.model
-    stage).integralSample =
-      (Periods.PreparedRootSafePeriodPrograms.RootClosedState.flatModel prepared.group.component.program.period.initial
-        (Integration.PreparedRefinementProgramCore.standardDifferentials genus)
-        (Periods.PeriodMatrix.standardDifferential differential.index) stage).integralSample := by
-    rw [prepared.group.component.program.period.program_model]
-    exact Periods.PreparedRootSafePeriodPrograms.RootClosedState.sample_eq_flat
-      prepared.group.component.program.period.initial
-      (Integration.PreparedRefinementProgramCore.standardDifferentials genus) (Periods.PeriodMatrix.standardDifferential
-        differential.index) stage
-  rw [prepared.source_eq, ← programEq] at close
+  rw [prepared.source_eq, ← prepared.program_sample_eq_flat stage] at close
   rw [← Gaussian.Norm.Basic.normSq_eq_canonical] at close
   exact (Gaussian.Norm.Bounds.normSq_sub_le_via prepared.group.surface.total prepared.source.request.primitiveSum
     (((prepared.group.component.program.period.program differential.index).integral.model
@@ -414,11 +419,7 @@ def ofTail
     later
   have programEq : period.sample = ((prepared.group.component.program.period.program differential.index).integral.model
     stage).integralSample := by
-    rw [period.sample_eq, prepared.group.component.program.period.program_model]
-    exact (Periods.PreparedRootSafePeriodPrograms.RootClosedState.sample_eq_flat
-      prepared.group.component.program.period.initial
-      (Integration.PreparedRefinementProgramCore.standardDifferentials genus) (Periods.PeriodMatrix.standardDifferential
-        differential.index) stage).symm
+    exact period.sample_eq.trans (prepared.program_sample_eq_flat stage).symm
   exact ⟨prepared, later, period, rfl, programEq, programEq ▸ prepared.accurate stage later⟩
 
 end ComponentPeriodSample

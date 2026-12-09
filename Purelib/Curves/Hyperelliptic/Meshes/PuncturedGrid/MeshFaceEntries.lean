@@ -1,4 +1,5 @@
 module
+import Purelib.Polynomial.Geometry.Grid.CellBoundary
 import Purelib.Data.Gaussian.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Curves.Hyperelliptic.Basic
@@ -34,7 +35,6 @@ import Purelib.Polynomial.Dense.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
 import Purelib.Riemann.RootContinuation.RootOwnerFrames
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 
 open Purelib
 

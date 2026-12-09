@@ -1,5 +1,5 @@
 module
-public import Purelib.Approximation.Gaussian.Grid.Nearest.Basic
+import Purelib.Approximation.Gaussian.Grid.Nearest.Basic
 
 import Purelib.Data.Rat.Fraction.Field
 import Mathlib.Algebra.Ring.Defs
@@ -12,7 +12,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 open Purelib.Approximation.Gaussian.Grid
 
 section
-@[expose] public section
+section
 
 namespace TestPurelib.Approximation.Gaussian.Grid.Nearest
 

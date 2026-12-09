@@ -1,7 +1,7 @@
 module
 
 public import Purelib.RationalFunctions.Curve.Canonical.Circle.Parameter.Quadrant
-public import Purelib.Integration.Partition.Interval.Chain
+public import Purelib.Data.Rat.Interval.Partition.Chain
 public import Purelib.Integration.Partition.Interval.Bisection
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Fraction.Order.Arithmetic

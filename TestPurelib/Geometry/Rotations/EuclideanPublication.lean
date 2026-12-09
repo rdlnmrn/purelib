@@ -2,6 +2,7 @@ module
 
 import formalisations.RationalRotations.RationalRotations
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Rotations.Ternary.Characteristic
 
 open Purelib.Algebra.Quadratic
 open Purelib.Algebra.Field.Finite.Odd.Presentation

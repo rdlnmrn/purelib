@@ -52,6 +52,22 @@ variable {jets : (node : Fin count) →
   Sampling.SampledJet parameter increment (points node) (sources node) (targets node) unit}
 
 set_option genInjectivity false in
+/-- Factory equalities for the materialized value and first-derivative certificate banks and their weighted sums. -/
+structure BankLaws (observations : NodeObservations jets) (weights : Data.Vector Canonical count)
+    (valueEntries firstEntries : Data.Vector (Data.Vector (Certificate increment) count) 2)
+    (value first : Data.Vector (Certificate increment) 2) : Prop where
+  /-- Each cached value entry is the complete construction on its identical original arithmetic observations. -/
+  valueEntries_eq : ∀ coordinate node,
+    valueEntries coordinate node = (observations node).valueCertificate coordinate
+  /-- Each cached first entry is the complete original arithmetic first variation construction. -/
+  firstEntries_eq : ∀ coordinate node,
+    firstEntries coordinate node = (observations node).firstCertificate coordinate
+  /-- Every value sum retains the complete weighted construction on its exact cached entries. -/
+  value_eq : ∀ coordinate, value coordinate = Certificate.weightedSum weights (valueEntries coordinate)
+  /-- Every first sum retains the complete construction on its identical cached first entries. -/
+  first_eq : ∀ coordinate, first coordinate = Certificate.weightedSum weights (firstEntries coordinate)
+
+set_option genInjectivity false in
 /-- Materialized weighted value and first-derivative Taylor banks on the identical original node observations.
 
 The original points, observations and Gaussian weights remain indices.
@@ -61,28 +77,40 @@ and the two weighted banks consume these same cached entry vectors.
 structure Bank (observations : NodeObservations jets) (weights : Data.Vector Canonical count) where
   /-- The actual original value Taylor certificate entries, stored once for both differential rows. -/
   valueEntries : Data.Vector (Data.Vector (Certificate increment) count) 2
-  /-- Each cached value entry is the complete construction on its identical original arithmetic observations. -/
-  valueEntries_eq : ∀ coordinate node,
-    valueEntries coordinate node = (observations node).valueCertificate coordinate
   /-- The actual original first derivative Taylor entries, retaining their independently observed second slopes. -/
   firstEntries : Data.Vector (Data.Vector (Certificate increment) count) 2
-  /-- Each cached first entry is the complete original arithmetic first variation construction. -/
-  firstEntries_eq : ∀ coordinate node,
-    firstEntries coordinate node = (observations node).firstCertificate coordinate
   /-- The actual weighted value certificates computed from the same retained weights and entry vectors. -/
   value : Data.Vector (Certificate increment) 2
-  /-- Every value sum retains the complete weighted construction on its exact cached entries. -/
-  value_eq : ∀ coordinate, value coordinate = Certificate.weightedSum weights (valueEntries coordinate)
   /-- The actual weighted first derivative certificates constructed on the same original Gaussian weights. -/
   first : Data.Vector (Certificate increment) 2
-  /-- Every first sum retains the complete construction on its identical cached first entries. -/
-  first_eq : ∀ coordinate, first coordinate = Certificate.weightedSum weights (firstEntries coordinate)
+  /-- Factory equalities certifying the stored certificate entry vectors and weighted sums. -/
+  laws : BankLaws observations weights valueEntries firstEntries value first
 
 constructive_injectivity Bank
 
 namespace Bank
 
 variable {observations : NodeObservations jets} {weights : Data.Vector Canonical count}
+
+/-- Each cached value entry is the complete construction on its identical original arithmetic observations. -/
+theorem valueEntries_eq (bank : Bank observations weights) :
+    ∀ coordinate node, bank.valueEntries coordinate node = (observations node).valueCertificate coordinate :=
+  bank.laws.valueEntries_eq
+
+/-- Each cached first entry is the complete original arithmetic first variation construction. -/
+theorem firstEntries_eq (bank : Bank observations weights) :
+    ∀ coordinate node, bank.firstEntries coordinate node = (observations node).firstCertificate coordinate :=
+  bank.laws.firstEntries_eq
+
+/-- Every value sum retains the complete weighted construction on its exact cached entries. -/
+theorem value_eq (bank : Bank observations weights) :
+    ∀ coordinate, bank.value coordinate = Certificate.weightedSum weights (bank.valueEntries coordinate) :=
+  bank.laws.value_eq
+
+/-- Every first sum retains the complete construction on its identical cached first entries. -/
+theorem first_eq (bank : Bank observations weights) :
+    ∀ coordinate, bank.first coordinate = Certificate.weightedSum weights (bank.firstEntries coordinate) :=
+  bank.laws.first_eq
 
 /-- Materialize both original entry banks once, then construct their weighted certificates from these exact caches. -/
 @[expose] def build (observations : NodeObservations jets) (weights : Data.Vector Canonical count) :
@@ -96,23 +124,24 @@ variable {observations : NodeObservations jets} {weights : Data.Vector Canonical
   let first := Data.Vector.Basic.vectorOfFn (fun coordinate =>
     Certificate.weightedSum weights (firstEntries coordinate))
   { valueEntries := valueEntries
-    valueEntries_eq := fun coordinate node => by
-      change (Data.Vector.Basic.vectorOfFn (fun coordinate : Fin 2 =>
-        Data.Vector.Basic.vectorOfFn (fun node : Fin count =>
-          (observations node).valueCertificate coordinate))) coordinate node = _
-      rewrite [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply]
-      rfl
     firstEntries := firstEntries
-    firstEntries_eq := fun coordinate node => by
-      change (Data.Vector.Basic.vectorOfFn (fun coordinate : Fin 2 =>
-        Data.Vector.Basic.vectorOfFn (fun node : Fin count =>
-          (observations node).firstCertificate coordinate))) coordinate node = _
-      rewrite [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply]
-      rfl
     value := value
-    value_eq := fun coordinate => Data.Vector.Basic.vectorOfFn_apply _ coordinate
     first := first
-    first_eq := fun coordinate => Data.Vector.Basic.vectorOfFn_apply _ coordinate }
+    laws :=
+      { valueEntries_eq := fun coordinate node => by
+          change (Data.Vector.Basic.vectorOfFn (fun coordinate : Fin 2 =>
+            Data.Vector.Basic.vectorOfFn (fun node : Fin count =>
+              (observations node).valueCertificate coordinate))) coordinate node = _
+          rewrite [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply]
+          rfl
+        firstEntries_eq := fun coordinate node => by
+          change (Data.Vector.Basic.vectorOfFn (fun coordinate : Fin 2 =>
+            Data.Vector.Basic.vectorOfFn (fun node : Fin count =>
+              (observations node).firstCertificate coordinate))) coordinate node = _
+          rewrite [Data.Vector.Basic.vectorOfFn_apply, Data.Vector.Basic.vectorOfFn_apply]
+          rfl
+        value_eq := fun coordinate => Data.Vector.Basic.vectorOfFn_apply _ coordinate
+        first_eq := fun coordinate => Data.Vector.Basic.vectorOfFn_apply _ coordinate } }
 
 /-- The weighted value base sums the identical actual source value readings at the retained original nodes. -/
 theorem value_base (bank : Bank observations weights) (coordinate : Fin 2) :

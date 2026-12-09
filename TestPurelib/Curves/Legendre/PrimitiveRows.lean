@@ -77,18 +77,18 @@ example (prepared : PreparedParent patch count floor covered targets) :
     Row.scalar.spatial prepared.preparation.attached.source.models =
       PicardFuchs.Polynomials.picardFuchsPrimitivePolynomial *
         prepared.preparation.attached.source.models.powers.cube :=
-  prepared.preparation.attached.source.models.scalarPrimitive_eq
+  prepared.preparation.attached.source.models.scalarPrimitive.eq
 
 /-- The second connection coordinate retains its distinct original numerator and original inverse-model cache. -/
 example (prepared : PreparedParent patch count floor covered targets) :
     (Row.connection 1).spatial prepared.preparation.attached.source.models =
       PicardFuchs.Polynomials.secondPrimitivePolynomial parameter *
         prepared.preparation.attached.source.model.value :=
-  prepared.preparation.attached.source.models.primitiveOne_eq
+  prepared.preparation.attached.source.models.primitiveOne.eq
 
 /-- The scalar discrepancy keeps its original cleared residual index two on the SAME source cache. -/
 example (prepared : PreparedParent patch count floor covered targets) :
     InverseModelPrimitiveResidual.PrimitiveResidualBounds prepared.cache.root prepared.cache.residual
-      prepared.cache.scalarPrimitive 2 := prepared.cache.scalarDelta
+      prepared.cache.scalar.primitive 2 := prepared.cache.scalar.delta
 
 end TestPurelib.Curves.Legendre.PrimitiveRows

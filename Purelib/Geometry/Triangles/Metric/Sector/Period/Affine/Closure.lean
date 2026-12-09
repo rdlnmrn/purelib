@@ -216,7 +216,7 @@ word is compared with its own canonical period.
     (cut : Point Rational) (cutNonzero : cut ≠ ⟨0, 0⟩) (selected : Fin (count + 1))
     (selectedInside : (sectors selected).Contains cut)
     (unique : ∀ index, (sectors index).Contains cut → index = selected) :
-    NamedEquivalent word.whole.1.name (intMultiple 1 canonical.observePeriod.2.val.1).name := by
+    NamedEquivalent word.whole.value.name (intMultiple 1 canonical.observePeriod.2.val.1).name := by
   let indices := List.ofFn fun index : Fin (count + 1) => index
   have listed : List.Perm (indices.map next) indices := by
     rewrite [show indices.map next = List.ofFn next from OfFn.Basic.map_ofFn]

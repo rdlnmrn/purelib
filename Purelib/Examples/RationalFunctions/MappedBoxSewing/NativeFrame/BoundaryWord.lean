@@ -20,7 +20,6 @@ public import Purelib.Geometry.Rational.Polygon.Turning.Realization
 public import Purelib.Topology.Surface.Triangulation.Boundary
 public import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Holonomy
 public import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam.Angular
-import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 public import Purelib.Topology.Surface.Triangulation.Quadrilateral
 public import Purelib.Geometry.Rational.Polygon.Turning.Realization.Refinement.Source
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint.Observation
@@ -33,7 +32,6 @@ import Purelib.Approximation.Gaussian.Geometric
 import Purelib.Data.List.Map
 public import Purelib.Data.Vector.Dependent
 public import Purelib.Data.Vector.Basic
-import Purelib.Geometry.Plane.Metric.Gram
 public import Purelib.Geometry.Plane.Point.Basic
 public import Purelib.Geometry.Plane.Point.Vector.Matrix
 import Purelib.Data.Rat.Fraction.Field
@@ -491,19 +489,19 @@ private theorem source_observed_original : sourceObserved =
     coordinateSources coordinateObserved
 
 /-- The component's actual whole source observation reads that same retained complete signed output. -/
-private theorem component_output : sourceObserved.2.2.2.output = observed.output :=
+private theorem component_output : sourceObserved.observation.output = observed.output :=
   (congrArg (fun actual : Seam.Transport.SourceObservation component.2.2 vector vector_nonzero
-    coordinates Anchors.canonical Anchors.canonicalFolds => actual.2.2.2.output) source_observed_original).trans
+    coordinates Anchors.canonical Anchors.canonicalFolds => actual.observation.output) source_observed_original).trans
       coordinate_output
 
 /-- Both transported complete anchors retain their common original normalized endpoint fold. -/
-private theorem anchor_fold : sourceObserved.1.fold = sourceObserved.2.1.fold := by
+private theorem anchor_fold : sourceObserved.firstAnchor.fold = sourceObserved.lastAnchor.fold := by
   rewrite [source_observed_original]
   exact (loopAnchor.cast_fold loop_base).trans (loopAnchor.cast_fold loop_end).symm
 
 /-- The source observation's count is derived from the same independently reversed and forward scanned coordinates. -/
-private theorem component_source_crossings : sourceObserved.2.2.2.crossings = 0 :=
-  sourceObserved.2.2.2.crossings_original.trans coordinates_crossings
+private theorem component_source_crossings : sourceObserved.observation.crossings = 0 :=
+  sourceObserved.observation.crossings_original.trans coordinates_crossings
 
 /-- The true seam occurrence fold retains its own derived period coefficient and both complete endpoint owners.
 
@@ -512,7 +510,7 @@ reverse/forward coordinate refinement. Its period coefficient follows
 from those same scanner caches and shared complete anchor, with no global
 boundary or curvature balance imposed.
 -/
-private def component_source_period : NamedEquivalent sourceObserved.2.2.2.output.name
+private def component_source_period : NamedEquivalent sourceObserved.observation.output.name
     (CoherentNamed.mul (CoherentNamed.Coherence.exact ((0 : Int) : Canonical)) Anchors.canonicalFolds.1).name := by
   rewrite [component_output]
   exact source_period

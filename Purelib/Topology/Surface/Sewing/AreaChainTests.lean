@@ -226,6 +226,50 @@ private theorem gaussian_int_re (value : Int) :
   | negSucc value => rw [IntCast.cast_negSucc, Gaussian.Basic.neg_re,
       Cast.natCast_re, IntCast.cast_negSucc]
 
+/-- The coefficient of a selected directed edge in an ordered sum of original face boundaries.
+
+Each term keeps its signed integer multiplicity and its original bounded
+face index. A repeated face contributes at each of its original occurrences.
+-/
+@[expose] def faceCoefficient {faceCount : Nat} (faces : Fin faceCount → OrientedTriangle count)
+    (selected : OrientedEdge count) : List (SewingRetraction.FaceTerm faceCount) → Int
+  | [] => 0
+  | term :: rest => term.1 * coefficient selected (faces term.2).boundary +
+      faceCoefficient faces selected rest
+
+/-- Casting the ordered integral face coefficient reads the same retained face correction. -/
+private theorem faceCoefficient_cast {faceCount : Nat} (faces : Fin faceCount → OrientedTriangle count)
+    (selected : OrientedEdge count) (terms : List (SewingRetraction.FaceTerm faceCount)) :
+    (faceCoefficient faces selected terms : Canonical) =
+      SewingRetraction.faceValue faces (fun edge => (edgeCoefficient selected edge : Canonical)) terms := by
+  induction terms with
+  | nil => exact IntCast.cast_zero
+  | cons term rest ih =>
+    rewrite [faceCoefficient, IntCast.add, IntCast.intCast_mul, coefficient_cast, ih]
+    rfl
+
+/-- Every signed integer edge coefficient obeys the same original word-route correction.
+
+The route's replacement and ordered face terms are used directly. Testing
+with the corresponding antisymmetric edge indicator and taking its exact
+integer real coordinate gives the integral coefficient identity.
+-/
+theorem route_coefficient {faceCount : Nat} {faces : Fin faceCount → OrientedTriangle count}
+    {boundary original : List (OrientedEdge count)} (route : SewingRetraction.WordRoute faces boundary original)
+    (selected : OrientedEdge count) :
+    coefficient selected original =
+      coefficient selected route.path + faceCoefficient faces selected route.correction := by
+  apply Fraction.Cast.Compatibility.intCast_injective_direct
+  have read := route.value_eq (fun edge => (edgeCoefficient selected edge : Canonical)) (by
+    intro edge
+    rw [edgeCoefficient_reverse]
+    exact IntCast.neg (edgeCoefficient selected edge))
+  rewrite [← coefficient_cast selected original, ← coefficient_cast selected route.path,
+    ← faceCoefficient_cast faces selected route.correction, ← IntCast.add] at read
+  have realParts := congrArg Canonical.re read
+  rewrite [gaussian_int_re, gaussian_int_re] at realParts
+  exact realParts
+
 /-- Equality under all antisymmetric edge valuations preserves each signed integer coefficient.
 
 The selected signed edge reading is antisymmetric. Its Gaussian real

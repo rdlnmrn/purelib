@@ -3,7 +3,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.RationalEmbedding
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
-import Purelib.Integration.Partition.Interval
+import Purelib.Data.Rat.Interval.Partition
 public import Purelib.Integration.Partition.Unit.Basic
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Arithmetic

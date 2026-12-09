@@ -9,6 +9,7 @@ import Purelib.Approximation.Gaussian.Name.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
+import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
 import Purelib.Approximation.Gaussian.Process.Basic
 import Purelib.Approximation.Gaussian.Process.Multiplication
@@ -192,29 +193,75 @@ These certificates are aligned cell-by-cell with the sheet-aware lifted path.
   | exponent + 1 => CoherentNamed.mul
       (Power.namedPower value exponent) value
 
+/-- Finite named powers respect operational equivalence of both original coherent names. -/
+@[expose] def namedPower_respects (first second : CoherentNamed)
+    (equivalent : Gaussian.Equivalence.NamedEquivalent first.name second.name) :
+    (exponent : Nat) → Gaussian.Equivalence.NamedEquivalent
+      (namedPower first exponent).name (namedPower second exponent).name
+  | 0 => NamedEquivalent.refl _
+  | exponent + 1 => Congruence.coherentMul_respects
+      (namedPower first exponent) (namedPower second exponent) first second
+      (namedPower_respects first second equivalent exponent) equivalent
+
 /-- A first finite power is operationally the original coherent channel. -/
 @[expose] def namedPower_one (value : CoherentNamed) :
     NamedEquivalent (namedPower value 1).name value.name := Mul.coherentMul_one_left value
 
-/-- Finite powers respect comparisons of their original coherent input channels. -/
-@[expose] def namedPower_respects (left right : CoherentNamed)
-    (equivalent : NamedEquivalent left.name right.name) :
-    (exponent : Nat) → NamedEquivalent (namedPower left exponent).name (namedPower right exponent).name
-  | 0 => NamedEquivalent.refl _
-  | exponent + 1 => Congruence.coherentMul_respects
-      (namedPower left exponent) (namedPower right exponent) left right
-      (namedPower_respects left right equivalent exponent) equivalent
+/-- The degree-two power compares to the product of the two original generator channels. -/
+def namedPower_two (value : CoherentNamed) :
+    NamedEquivalent (namedPower value 2).name (CoherentNamed.mul value value).name :=
+  Congruence.coherentMul_respects (namedPower value 1) value value value
+    (namedPower_one value) (NamedEquivalent.refl _)
 
-/-- Addition of finite exponents is multiplication of the retained finite power channels. -/
+/-- A named power at a sum of exponents agrees with the product of the same input's two named powers. -/
 @[expose] def namedPower_add (value : CoherentNamed) (first : Nat) :
     (second : Nat) → NamedEquivalent (namedPower value (first + second)).name
       (CoherentNamed.mul (namedPower value first) (namedPower value second)).name
-  | 0 => NamedEquivalent.symm (Mul.coherentMul_one_right (namedPower value first))
-  | second + 1 => NamedEquivalent.trans
+  | 0 => (Purelib.Approximation.Gaussian.Arithmetic.Mul.coherentMul_one_right (namedPower value first)).symm
+  | second + 1 =>
       (Congruence.coherentMul_respects (namedPower value (first + second))
         (CoherentNamed.mul (namedPower value first) (namedPower value second)) value value
-        (namedPower_add value first second) (NamedEquivalent.refl value.name))
-      (Laws.coherentMul_assoc (namedPower value first) (namedPower value second) value)
+        (namedPower_add value first second) (NamedEquivalent.refl _)).trans
+          (Laws.coherentMul_assoc (namedPower value first) (namedPower value second) value)
+
+/-- The original finite named power retains the corresponding power of its input process's center bound. -/
+theorem namedPower_centerBound (value : CoherentNamed) (exponent : Nat) :
+    (namedPower value exponent).name.process.centerBound = value.name.process.centerBound ^ exponent := by
+  induction exponent with
+  | zero =>
+      change Data.Gaussian.Norm.Basic.normSq (1 : Data.Gaussian.Basic.Canonical) =
+        value.name.process.centerBound ^ 0
+      rw [pow_zero, Data.Gaussian.Norm.Basic.normSq_one]
+  | succ exponent ih =>
+      change (namedPower value exponent).name.process.centerBound * value.name.process.centerBound = _
+      rw [ih, pow_succ]
+
+/-- A positive natural power retains the original name for its first factor.
+
+The displayed count is the number of additional factors, so count zero
+means the first power. Squaring is exactly the original self-product. -/
+@[expose] def positivePower (value : CoherentNamed) : Nat → CoherentNamed
+  | 0 => value
+  | count + 1 => CoherentNamed.mul (positivePower value count) value
+
+/-- Positive powers respect operational equality of their original names. -/
+@[expose] def positivePower_respects (first second : CoherentNamed)
+    (equivalent : Gaussian.Equivalence.NamedEquivalent first.name second.name) :
+    (count : Nat) → Gaussian.Equivalence.NamedEquivalent
+      (positivePower first count).name (positivePower second count).name
+  | 0 => equivalent
+  | count + 1 => Congruence.coherentMul_respects
+      (positivePower first count) (positivePower second count) first second
+      (positivePower_respects first second equivalent count) equivalent
+
+/-- Retaining the original first factor gives the same finite operational power as unit-based multiplication. -/
+@[expose] def positivePower_equivalent_namedPower (value : CoherentNamed) :
+    (count : Nat) → Gaussian.Equivalence.NamedEquivalent
+      (positivePower value count).name (namedPower value (count + 1)).name
+  | 0 => NamedEquivalent.symm (Mul.coherentMul_one_left value)
+  | count + 1 => Congruence.coherentMul_respects
+      (positivePower value count) (namedPower value (count + 1)) value value
+      (positivePower_equivalent_namedPower value count) (NamedEquivalent.refl value.name)
 
 /-- An exact Gaussian name's finite power has the corresponding squared-norm power as center bound.
 

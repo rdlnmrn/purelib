@@ -77,7 +77,8 @@ import Purelib.Geometry.Space.Sphere.Stereographic.Transition
 import Purelib.RationalFunctions.Ascending.Rational.Evaluation
 import Purelib.Geometry.Surfaces.Atlas
 
-public import Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Transport
+import Purelib.Examples.Geometry.Sphere.Reference.Curved.Curvature.Transport
+public import Purelib.Examples.Geometry.Sphere.Reference.Seams.Jets
 
 /-!
 # Reference Curved Boundary on the original stereographic sphere
@@ -153,7 +154,7 @@ private theorem boundary_germ_assignment (quarter : Quadrant) (selected : Fin 2)
     let derivatives := fun side => Curvature.Faces.faceDifferential ⟨occurrence.face, side⟩
     let cached := Sector.ofCorner ((sourceGerms.get quarter).get selected)
     cached = Sector.ofCorner (((germs metricData).get quarter).get selected) ∧
-      cached.1 = (Reference.inputs occurrence.face).points occurrence.position ∧
+      cached.base = (Reference.inputs occurrence.face).points occurrence.position ∧
       (metricData.get (vertexQuarter quarter selected)).form =
         metric.formAt ((Reference.inputs occurrence.face).points occurrence.position) ∧
       (curves occurrence.position).denominatorAt 0 ≠ 0 ∧
@@ -171,7 +172,7 @@ private theorem boundary_germ_assignment (quarter : Quadrant) (selected : Fin 2)
   have native : (Reference.inputs occurrence.face).points occurrence.position =
       Quadrant.axis (vertexQuarter quarter selected) :=
     (Curved.boundary_native_point occurrence.face occurrence.position).trans (corner_points quarter selected).1
-  have base : cached.1 = (Reference.inputs occurrence.face).points occurrence.position := native.symm
+  have base : cached.base = (Reference.inputs occurrence.face).points occurrence.position := native.symm
   have form := (metricData.get (vertexQuarter quarter selected)).form_eq.trans
     (congrArg metric.formAt native.symm)
   have rays : cached.corner.left = (⟨((derivatives occurrence.position).tangent 0).re,
@@ -428,22 +429,24 @@ private theorem chord_admitted (quarter : Quadrant)
     SideSources.chordProgram.Admits (chordCoefficient quarter tangent) :=
   Geodesic.Source.admitted_of_ordinary_zero (factor := densityFactor)
     (expressions := connectionExpressions) (SideSources.reversedDifferentials.get quarter) tangent rfl
-    (fun time _ _ => metric_admitted
-      ⟨((SideSources.reversedChords quarter).point time).re, ((SideSources.reversedChords quarter).point time).im⟩)
-    (fun time _ _ => (values
-      ⟨((SideSources.reversedChords quarter).point time).re,
-        ((SideSources.reversedChords quarter).point time).im⟩).data)
-    (fun time _ _ => (values
-      ⟨((SideSources.reversedChords quarter).point time).re,
-        ((SideSources.reversedChords quarter).point time).im⟩).retained)
-    (fun time _ _ => (values
-      ⟨((SideSources.reversedChords quarter).point time).re,
-        ((SideSources.reversedChords quarter).point time).im⟩).connection)
-    (fun time _ _ => (values
-      ⟨((SideSources.reversedChords quarter).point time).re,
-        ((SideSources.reversedChords quarter).point time).im⟩).differential)
-    (fun time _ _ => gauge_chord_defined quarter time)
-    (fun time _ _ => chord_nonzero quarter time) scaled SideSources.chordProgram
+    { metricAdmitted := fun time _ _ => metric_admitted
+        ⟨((SideSources.reversedChords quarter).point time).re,
+          ((SideSources.reversedChords quarter).point time).im⟩
+      data := fun time _ _ => (values
+        ⟨((SideSources.reversedChords quarter).point time).re,
+          ((SideSources.reversedChords quarter).point time).im⟩).data
+      retained := fun time _ _ => (values
+        ⟨((SideSources.reversedChords quarter).point time).re,
+          ((SideSources.reversedChords quarter).point time).im⟩).retained
+      connections := fun time _ _ => (values
+        ⟨((SideSources.reversedChords quarter).point time).re,
+          ((SideSources.reversedChords quarter).point time).im⟩).connection
+      differentials := fun time _ _ => (values
+        ⟨((SideSources.reversedChords quarter).point time).re,
+          ((SideSources.reversedChords quarter).point time).im⟩).differential
+      defined := fun time _ _ => gauge_chord_defined quarter time
+      nonzero := fun time _ _ => chord_nonzero quarter time }
+    scaled SideSources.chordProgram
     (SideSources.reversed_admitted quarter) (fun time _ _ => chord_ordinary_zero quarter tangent time)
 
 /-- The proper cap arc retains its genuine nonzero source velocity from the same old sector velocity curve. -/

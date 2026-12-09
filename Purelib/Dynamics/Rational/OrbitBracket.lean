@@ -4,7 +4,7 @@ public import Purelib.Data.Rat.Interval.Basic
 public import Purelib.Data.Rat.Interval.SignBracket
 public import Purelib.Data.Rat.Interval.Width
 public import Purelib.Dynamics.Rational.Covering
-public import Purelib.Polynomial.Dense.Basic
+import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Derivative
 public import Purelib.Polynomial.Dense.Evaluation
 public import Purelib.Polynomial.Dense.Rational.Basic

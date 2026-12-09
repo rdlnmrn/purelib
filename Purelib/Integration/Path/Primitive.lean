@@ -30,6 +30,10 @@ public import Purelib.Integration.Path.Lifted.Model
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
 
+open Purelib.Approximation.Gaussian.Coherent.Additive.Sum (
+  sumNamed
+)
+
 open Purelib.Approximation.Gaussian.Name.Coherent
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum
 
@@ -1250,7 +1254,7 @@ entry. Successor recursion compares the head output and the same indexed tail. -
       (programs : Fin count -> Program.Comparison.RefinementProgram) ->
         Equivalence.NamedEquivalent
           (cumulativePrimitivePath start programs).integralSum.name
-          (PeriodMatrix.sumNamed fun index => (programs index).output).name
+          (sumNamed fun index => (programs index).output).name
   | 0, start, _programs => by
       change Equivalence.NamedEquivalent
         (CoherentNamed.Coherence.exact 0).name
@@ -1269,7 +1273,7 @@ entry. Successor recursion compares the head output and the same indexed tail. -
             (fun index : Fin count => programs index.succ)).integralSum).name
         (CoherentNamed.add
           (programs 0).output
-          (PeriodMatrix.sumNamed fun index : Fin count =>
+          (sumNamed fun index : Fin count =>
             (programs index.succ).output)).name
       exact Congruence.coherentAdd_respects
         (programs 0).output (programs 0).output
@@ -1277,7 +1281,7 @@ entry. Successor recursion compares the head output and the same indexed tail. -
           (CoherentNamed.add start
             (programs 0).output)
           (fun index : Fin count => programs index.succ)).integralSum
-        (PeriodMatrix.sumNamed fun index : Fin count => (programs index.succ).output)
+        (sumNamed fun index : Fin count => (programs index.succ).output)
         (Equivalence.NamedEquivalent.refl _)
         (Primitive.cumulativePrimitivePath_integralSum_equivalent_sumNamed
           (CoherentNamed.add start
@@ -1294,7 +1298,7 @@ The comparison reassociates their ordered additions without choosing new names. 
         Equivalence.NamedEquivalent
           (cumulativePrimitiveFinish start programs).name
           (CoherentNamed.add start
-            (PeriodMatrix.sumNamed fun index => (programs index).output)).name
+            (sumNamed fun index => (programs index).output)).name
   | 0, start, _programs => by
       let exactZero := CoherentNamed.Coherence.exact 0
       let geometricZero := PeriodMatrix.geometricNamed
@@ -1311,8 +1315,8 @@ The comparison reassociates their ordered additions without choosing new names. 
           (Equivalence.NamedEquivalent.refl start.name)
           (Equivalence.NamedEquivalent.symm
             Geometric.Coherent.Comparison.geometricZero_equivalent_exact)
-      simpa only [cumulativePrimitiveFinish, PeriodMatrix.sumNamed, exactZero,
-        geometricZero] using
+      simpa only [cumulativePrimitiveFinish, sumNamed, exactZero,
+        geometricZero, PeriodMatrix.geometricNamed] using
         Equivalence.NamedEquivalent.trans insertExact
           replaceZero
   | count + 1, start, programs => by
@@ -1324,8 +1328,8 @@ The comparison reassociates their ordered additions without choosing new names. 
           tailPrograms
       have associate := Arithmetic.Add.coherentAdd_assoc
         start (programs 0).output
-          (PeriodMatrix.sumNamed fun index : Fin count => (programs index.succ).output)
-      simpa only [cumulativePrimitiveFinish, PeriodMatrix.sumNamed, nextStart,
+          (sumNamed fun index : Fin count => (programs index.succ).output)
+      simpa only [cumulativePrimitiveFinish, sumNamed, nextStart,
         tailPrograms, CoherentNamed.add] using
         Equivalence.NamedEquivalent.trans tailEquivalent
           associate
@@ -1339,12 +1343,12 @@ with the retained named sum's left-zero identity. -/
     Equivalence.NamedEquivalent
       (cumulativePrimitiveFinish
         (CoherentNamed.Coherence.exact 0) programs).name
-      (PeriodMatrix.sumNamed fun index => (programs index).output).name :=
+      (sumNamed fun index => (programs index).output).name :=
   Equivalence.NamedEquivalent.trans
     (cumulativePrimitiveFinish_equivalent_add_sumNamed
       (CoherentNamed.Coherence.exact 0) programs)
     (Arithmetic.Add.coherentAdd_zero_left
-      (PeriodMatrix.sumNamed fun index => (programs index).output))
+      (sumNamed fun index => (programs index).output))
 
 set_option genInjectivity false in
 /-- A retained primitive path whose exact endpoint names are coherently equivalent.

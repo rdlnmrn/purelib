@@ -2,7 +2,7 @@ module
 
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period.Green.Preparation
 public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period.Winding
-public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period.Winding.Clock
+import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Sewing.Period.Winding.Clock
 import Purelib.Geometry.Plane.Metric.Turning.Period.Budget
 import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Observation
 import Purelib.Data.List.Rat.Linear
@@ -114,7 +114,7 @@ private theorem tag_paid (winding : ExteriorWinding sources region) {grid clock 
     intro item _ cell member
     have inside := (clock.contained member).1
     unfold PeriodSamples.calibratedAngularCoefficient PeriodSamples.nativeAngularCoefficient
-    rw [samples.jets_eq]
+    rw [samples.jetsCache.eq]
     exact winding.errors grid item cell.start inside.1 inside.2
   have bound := samples.calibratedAngular_tagged_error_le (fun item => step * winding.rate item) paid
   apply bound.trans
@@ -123,7 +123,7 @@ private theorem tag_paid (winding : ExteriorWinding sources region) {grid clock 
         Rat.Linear.sum_congr _ _ _ (fun item _ => Fraction.Field.mul_comm _ _),
     Rat.Linear.sum_mul_right]
   have original : samples.angleWord = (samples.toPeriodSources.exteriorJets region).angleWord :=
-    congrArg BoundaryJets.angleWord samples.jets_eq
+    congrArg BoundaryJets.angleWord samples.jetsCache.eq
   rw [original]
   exact winding.coefficient_paid radius positive later
 
@@ -159,8 +159,8 @@ as the Green and winding comparisons.
     (((jets.boundary.decomposition.components.map winding.charge).foldl Int.add 0 : Int) : Rational) *
       (4 * grid.read 1)) ≤ budget at after
   rw [winding.euler] at after
-  have jetsOriginal : samples.jets = jets :=
-    samples.jets_eq.trans (congrArg (fun actual => actual.exteriorJets region) same)
+  have jetsOriginal : samples.jetsCache.value = jets :=
+    samples.jetsCache.eq.trans (congrArg (fun actual => actual.exteriorJets region) same)
   have original : Fraction.abs ((samples.angleWord.map (fun item => Cell.taggedReading sampledClock.cells
       (samples.calibratedAngularCoefficient item))).sum -
       (layout.triangulation.eulerCharacteristic : Rational) * (4 * grid.read 1)) ≤ budget := by

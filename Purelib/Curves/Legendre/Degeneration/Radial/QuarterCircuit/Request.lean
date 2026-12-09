@@ -69,6 +69,20 @@ namespace Execution.Cache.Sources
 variable (sources : Execution.Cache.Sources (frame := frame) (basis := basis) (modelCount := modelCount)
   (floor := floor) (sheet := sheet) (sourceTargets := sourceTargets) execution)
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
+open Purelib.Riemann.RootContinuation
+
+attribute [local irreducible]
+  Purelib.Curves.Legendre.Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+
+set_option genInjectivity false in
 /-- One exact original head view, unchanged based closed chain and complete sufficient-stage source request.
 
 All original local source families stay indices. The fresh original request
@@ -76,22 +90,31 @@ owns its actual new Targets, source preparations, bank, selected observations
 and finite checking outcomes. No equality with the old local preparations
 is asserted, even when their literal prepared edges coincide.
 -/
-@[expose] def Requested (current freshFloor rootStage : Nat) (accuracy : AccuracyRequest) :=
-  (assembled : { value : Spine.Sources.Assembled (frame := frame) (basis := basis) (count := modelCount)
-      (floor := floor) (sheet := sheet) (targets := sourceTargets)
-      (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter)
-      (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter) //
-    value = assemble sources }) ×
-  (shape : { value : CenteredEdge (Fibre.frameCurve frame) basis ×
+structure Requested (current freshFloor rootStage : Nat) (accuracy : AccuracyRequest) where
+  /-- The complete actual assembled source cache computed once before stage selection. -/
+  assembled : Spine.Sources.Assembled (frame := frame) (basis := basis) (count := modelCount)
+    (floor := floor) (sheet := sheet) (targets := sourceTargets)
+    (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter)
+    (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter)
+  /-- The whole retained global assembly is the original four-quarter factory on the SAME local source families. -/
+  assembled_eq : assembled = assemble sources
+  /-- The cached exact first-parent view of the SAME actual assembled source geometry. -/
+  shape : { value : CenteredEdge (Fibre.frameCurve frame) basis ×
       List (CenteredEdge (Fibre.frameCurve frame) basis) //
-    assembled.val.geometry.parents = value.1 :: value.2 }) ×
-  (chain : { value : CenteredPathChain (shape.val.1 :: shape.val.2)
-      (start := PreparedParent.startPoint shape.val.1) (finish := PreparedParent.startPoint shape.val.1) //
-    value = (assembled.val.geometry.chain.castParents shape.property).basedAtFirst }) ×
-  { requested : PreparedParents.StageAttempt.Requested (frame := frame)
-      (assembled.val.covered.castParents shape.property) chain.val current freshFloor rootStage accuracy //
-    requested = PreparedParents.StageAttempt.Requested.build (frame := frame)
-      (assembled.val.covered.castParents shape.property) chain.val current freshFloor rootStage accuracy }
+    assembled.geometry.parents = value.1 :: value.2 }
+  /-- The complete original closed chain transported only to its actual first retained parent. -/
+  chain : CenteredPathChain (shape.val.1 :: shape.val.2)
+    (start := PreparedParent.startPoint shape.val.1) (finish := PreparedParent.startPoint shape.val.1)
+  /-- The cached based chain is the exact original endpoint/parent transport of the SAME closed source geometry. -/
+  chain_eq : chain = (assembled.geometry.chain.castParents shape.property).basedAtFirst
+  /-- The whole sufficient-stage request and all its actual source, bank and finite-check caches. -/
+  requested : PreparedParents.StageAttempt.Requested (frame := frame)
+    (assembled.covered.castParents shape.property) chain current freshFloor rootStage accuracy
+  /-- The completed new request has the original total stage/acquisition factory on those SAME patches and chain. -/
+  requested_eq : requested = PreparedParents.StageAttempt.Requested.build (frame := frame)
+    (assembled.covered.castParents shape.property) chain current freshFloor rootStage accuracy
+
+end
 
 namespace Requested
 
@@ -118,42 +141,17 @@ def build (sources : Execution.Cache.Sources (frame := frame) (basis := basis) (
   let chain := (assembled.geometry.chain.castParents shape.property).basedAtFirst
   let requested := PreparedParents.StageAttempt.Requested.build (frame := frame)
     (assembled.covered.castParents shape.property) chain current freshFloor rootStage accuracy
-  exact ⟨⟨assembled, rfl⟩, shape, ⟨chain, rfl⟩, ⟨requested, rfl⟩⟩
+  exact ⟨assembled, rfl, shape, chain, rfl, requested, rfl⟩
 
 variable {current freshFloor rootStage : Nat} {accuracy : AccuracyRequest}
 variable (retained : Requested sources current freshFloor rootStage accuracy)
-
-/-- Read the complete actual assembled source cache computed once before stage selection. -/
-@[expose] def assembled := retained.1.val
-
-/-- The whole retained global assembly is the original four-quarter factory on the SAME local source families. -/
-theorem assembled_eq : retained.assembled = assemble sources := retained.1.property
 
 /-- The stored global assembly retains the identical original ordered quarter parent list. -/
 theorem parents_eq : retained.assembled.geometry.parents = (assemble sources).geometry.parents :=
   congrArg (fun value => value.geometry.parents) retained.assembled_eq
 
-/-- Read the cached exact first-parent view of the SAME actual assembled source geometry. -/
-@[expose] def shape := retained.2.1
-
 /-- Read the SAME original covering patches under only the retained head-view index equality. -/
 @[expose] def covered := retained.assembled.covered.castParents retained.shape.property
-
-/-- Read the complete original closed chain transported only to its actual first retained parent. -/
-@[expose] def chain := retained.2.2.1.val
-
-/-- The cached based chain is the exact original endpoint/parent transport of the SAME closed source geometry. -/
-theorem chain_eq : retained.chain =
-    (retained.assembled.geometry.chain.castParents retained.shape.property).basedAtFirst := retained.2.2.1.property
-
-/-- Read the whole sufficient-stage request and all its actual source, bank and finite-check caches. -/
-@[expose] def requested : PreparedParents.StageAttempt.Requested (frame := frame) retained.covered retained.chain
-    current freshFloor rootStage accuracy := retained.2.2.2.val
-
-/-- The completed new request has the original total stage/acquisition factory on those SAME patches and chain. -/
-theorem requested_eq : retained.requested =
-    PreparedParents.StageAttempt.Requested.build (frame := frame) retained.covered retained.chain
-      current freshFloor rootStage accuracy := retained.2.2.2.property
 
 /-- Read the SAME actual global StageAttempt at its internally selected sufficient stage. -/
 @[expose] def attempt := retained.requested.attempt
@@ -165,7 +163,7 @@ theorem requested_eq : retained.requested =
 @[expose] def prepared := retained.requested.prepared
 
 /-- Read the actual first-match source bank retained by that SAME sufficient-stage attempt. -/
-@[expose] def bank := retained.attempt.2.2.1.val
+@[expose] def bank := retained.attempt.bank
 
 /-- Every actual newly acquired six-channel source cell pays the chosen accuracy on its own original allowance. -/
 theorem cell_allowance_lt (index : Fin (retained.shape.val.1 :: retained.shape.val.2).length) (channel : Fin 6) :
@@ -369,6 +367,20 @@ namespace Execution.Sources
 variable (sources : Execution.Sources (frame := frame) (basis := basis) (modelCount := modelCount)
   (floor := floor) (sheet := sheet) (sourceTargets := sourceTargets) execution)
 
+section
+
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
+open Purelib.Riemann.RootContinuation
+
+attribute [local irreducible]
+  Purelib.Curves.Legendre.Paths.polynomial
+  Purelib.Riemann.Integration.UniformPrimitiveNeighborhoods.Bounds.PreparedSeed.neighborhood
+  Purelib.Geometry.Rational.Box.Square.Centered.BoxTransport.centeredBox
+  Entry.next CoherentRoot.StateCache.first
+  DensePolynomial.eval DensePolynomial.normalize DensePolynomial.scale DensePolynomial.add
+
+set_option genInjectivity false in
 /-- One exact original head view, unchanged based closed chain and complete sufficient-stage source request.
 
 All original local source families stay indices. The fresh original request
@@ -376,22 +388,31 @@ owns its actual new Targets, source preparations, bank, selected observations
 and finite checking outcomes. No equality with the old local preparations
 is asserted, even when their literal prepared edges coincide.
 -/
-@[expose] def Requested (current freshFloor rootStage : Nat) (accuracy : AccuracyRequest) :=
-  (assembled : { value : Spine.Sources.Assembled (frame := frame) (basis := basis) (count := modelCount)
-      (floor := floor) (sheet := sheet) (targets := sourceTargets)
-      (coordinate site parameter 2 .first (of_decide_eq_true rfl) UniformPrimitiveMesh.firstEndpoint.parameter)
-      (coordinate site parameter 2 .first (of_decide_eq_true rfl) UniformPrimitiveMesh.firstEndpoint.parameter) //
-    value = assemble sources }) ×
-  (shape : { value : CenteredEdge (Fibre.frameCurve frame) basis ×
+structure Requested (current freshFloor rootStage : Nat) (accuracy : AccuracyRequest) where
+  /-- The complete actual assembled source cache computed once before stage selection. -/
+  assembled : Spine.Sources.Assembled (frame := frame) (basis := basis) (count := modelCount)
+    (floor := floor) (sheet := sheet) (targets := sourceTargets)
+    (coordinate site parameter 2 .first (of_decide_eq_true rfl) UniformPrimitiveMesh.firstEndpoint.parameter)
+    (coordinate site parameter 2 .first (of_decide_eq_true rfl) UniformPrimitiveMesh.firstEndpoint.parameter)
+  /-- The whole retained global assembly is the original four-quarter factory on the SAME local source families. -/
+  assembled_eq : assembled = assemble sources
+  /-- The cached exact first-parent view of the SAME actual assembled source geometry. -/
+  shape : { value : CenteredEdge (Fibre.frameCurve frame) basis ×
       List (CenteredEdge (Fibre.frameCurve frame) basis) //
-    assembled.val.geometry.parents = value.1 :: value.2 }) ×
-  (chain : { value : CenteredPathChain (shape.val.1 :: shape.val.2)
-      (start := PreparedParent.startPoint shape.val.1) (finish := PreparedParent.startPoint shape.val.1) //
-    value = (assembled.val.geometry.chain.castParents shape.property).basedAtFirst }) ×
-  { requested : PreparedParents.StageAttempt.Requested (frame := frame)
-      (assembled.val.covered.castParents shape.property) chain.val current freshFloor rootStage accuracy //
-    requested = PreparedParents.StageAttempt.Requested.build (frame := frame)
-      (assembled.val.covered.castParents shape.property) chain.val current freshFloor rootStage accuracy }
+    assembled.geometry.parents = value.1 :: value.2 }
+  /-- The complete original closed chain transported only to its actual first retained parent. -/
+  chain : CenteredPathChain (shape.val.1 :: shape.val.2)
+    (start := PreparedParent.startPoint shape.val.1) (finish := PreparedParent.startPoint shape.val.1)
+  /-- The cached based chain is the exact original endpoint/parent transport of the SAME closed source geometry. -/
+  chain_eq : chain = (assembled.geometry.chain.castParents shape.property).basedAtFirst
+  /-- The whole sufficient-stage request and all its actual source, bank and finite-check caches. -/
+  requested : PreparedParents.StageAttempt.Requested (frame := frame)
+    (assembled.covered.castParents shape.property) chain current freshFloor rootStage accuracy
+  /-- The completed new request has the original total stage/acquisition factory on those SAME patches and chain. -/
+  requested_eq : requested = PreparedParents.StageAttempt.Requested.build (frame := frame)
+    (assembled.covered.castParents shape.property) chain current freshFloor rootStage accuracy
+
+end
 
 namespace Requested
 
@@ -412,43 +433,18 @@ def build (sources : Execution.Sources (frame := frame) (basis := basis) (modelC
   let assembled := shared.assembled
   have same : assembled = assemble sources :=
     shared.assembled_eq.trans (assemble_eq_shared sources).symm
-  exact ⟨⟨assembled, same⟩, shared.shape, ⟨shared.chain, shared.chain_eq⟩,
-    ⟨shared.requested, shared.requested_eq⟩⟩
+  exact ⟨assembled, same, shared.shape, shared.chain, shared.chain_eq,
+    shared.requested, shared.requested_eq⟩
 
 variable {current freshFloor rootStage : Nat} {accuracy : AccuracyRequest}
 variable (retained : Requested sources current freshFloor rootStage accuracy)
-
-/-- Read the complete actual assembled source cache computed once before stage selection. -/
-@[expose] def assembled := retained.1.val
-
-/-- The whole retained global assembly is the original four-quarter factory on the SAME local source families. -/
-theorem assembled_eq : retained.assembled = assemble sources := retained.1.property
 
 /-- The stored global assembly retains the identical original ordered quarter parent list. -/
 theorem parents_eq : retained.assembled.geometry.parents = (assemble sources).geometry.parents :=
   congrArg (fun value => value.geometry.parents) retained.assembled_eq
 
-/-- Read the cached exact first-parent view of the SAME actual assembled source geometry. -/
-@[expose] def shape := retained.2.1
-
 /-- Read the SAME original covering patches under only the retained head-view index equality. -/
 @[expose] def covered := retained.assembled.covered.castParents retained.shape.property
-
-/-- Read the complete original closed chain transported only to its actual first retained parent. -/
-@[expose] def chain := retained.2.2.1.val
-
-/-- The cached based chain is the exact original endpoint/parent transport of the SAME closed source geometry. -/
-theorem chain_eq : retained.chain =
-    (retained.assembled.geometry.chain.castParents retained.shape.property).basedAtFirst := retained.2.2.1.property
-
-/-- Read the whole sufficient-stage request and all its actual source, bank and finite-check caches. -/
-@[expose] def requested : PreparedParents.StageAttempt.Requested (frame := frame) retained.covered retained.chain
-    current freshFloor rootStage accuracy := retained.2.2.2.val
-
-/-- The completed new request has the original total stage/acquisition factory on those SAME patches and chain. -/
-theorem requested_eq : retained.requested =
-    PreparedParents.StageAttempt.Requested.build (frame := frame) retained.covered retained.chain
-      current freshFloor rootStage accuracy := retained.2.2.2.property
 
 /-- Read the SAME actual global StageAttempt at its internally selected sufficient stage. -/
 @[expose] def attempt := retained.requested.attempt
@@ -460,7 +456,7 @@ theorem requested_eq : retained.requested =
 @[expose] def prepared := retained.requested.prepared
 
 /-- Read the actual first-match source bank retained by that SAME sufficient-stage attempt. -/
-@[expose] def bank := retained.attempt.2.2.1.val
+@[expose] def bank := retained.attempt.bank
 
 /-- Every actual newly acquired six-channel source cell pays the chosen accuracy on its own original allowance. -/
 theorem cell_allowance_lt (index : Fin (retained.shape.val.1 :: retained.shape.val.2).length) (channel : Fin 6) :

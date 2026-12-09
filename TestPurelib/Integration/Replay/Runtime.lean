@@ -1,37 +1,36 @@
 module
-public import Purelib.System.IO
+import Purelib.System.IO
 import Purelib.Data.String.Basic
-public import Purelib.Data.List.Control
-public import Init.Data.ToString.Extra
+import Purelib.Data.List.Control
 import Purelib.CCL.Progressive.IntegrationQueries
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.CCL.Progressive.IntegrationPrograms
 import Purelib.Data.CCL.Transducer.Machine.Advance
 import Purelib.Data.Nat.Schedule.PositiveStride
-public import Purelib.Examples.Integration.Polynomial.Gaussian.Partition.WorkedExamples
-public import Purelib.Integration.Exponential.Equivalence.Policy
+import Purelib.Examples.Integration.Polynomial.Gaussian.Partition.WorkedExamples
+import Purelib.Integration.Exponential.Equivalence.Policy
 import Purelib.Integration.Exponential.Geometry.Policy
 import Purelib.Integration.Exponential.Program
-public import TestPurelib.Integration.Exponential.Program.Source
-public import TestPurelib.Integration.Exponential.Program.Source.Numerical
-public import TestPurelib.Integration.Exponential.Real
-public import TestPurelib.Integration.Cell.Numerical.Refinement
-public import TestPurelib.Approximation.Gaussian.Process.Coordinate
-public import TestPurelib.Integration.Cell.Source
-public import TestPurelib.Integration.Cell.Source.Exceptional
-public import TestPurelib.Integration.Cell.Source.Exceptional.Piecewise
-public import TestPurelib.Integration.Step.Reciprocal
-public import TestPurelib.Integration.Polynomial.Gaussian.Partition.Continuous
-public import TestPurelib.Integration.Replay.Expansion
-public import TestPurelib.RootIsolation.SquareRoot.Newton.Observation
-public import TestPurelib.RootIsolation.SquareRoot.Newton.Search.Expansion
+import TestPurelib.Integration.Exponential.Program.Source
+import TestPurelib.Integration.Exponential.Program.Source.Numerical
+import TestPurelib.Integration.Exponential.Real
+import TestPurelib.Integration.Cell.Numerical.Refinement
+import TestPurelib.Approximation.Gaussian.Process.Coordinate
+import TestPurelib.Integration.Cell.Source
+import TestPurelib.Integration.Cell.Source.Exceptional
+import TestPurelib.Integration.Cell.Source.Exceptional.Piecewise
+import TestPurelib.Integration.Step.Reciprocal
+import TestPurelib.Integration.Polynomial.Gaussian.Partition.Continuous
+import TestPurelib.Integration.Replay.Expansion
+import TestPurelib.RootIsolation.SquareRoot.Newton.Observation
+import TestPurelib.RootIsolation.SquareRoot.Newton.Search.Expansion
 import Purelib.Integration.Exponential.Selection
 import Purelib.Integration.Exponential.Selection.Cache
 import Purelib.Integration.Polynomial.Gaussian.Partition.Request
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Basic
 import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Record
-public import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Resume
-public import Purelib.Integration.Program.Gaussian.Cached.Schedule
+import Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Resume
+import Purelib.Integration.Program.Gaussian.Cached.Schedule
 import Purelib.Integration.Program.Gaussian.Exact
 import Purelib.Polynomial.Ascending.Gaussian.Basic
 
@@ -58,7 +57,7 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Integration.Exponential.Polynomial.Source
-import Purelib.Integration.Partition.Interval
+import Purelib.Data.Rat.Interval.Partition
 import Purelib.Integration.Partition.QuadraticWeight.Cache
 import Purelib.Integration.Partition.Unit.Basic
 import Purelib.Integration.Polynomial.Gaussian.Partition.Source
@@ -110,7 +109,7 @@ open Purelib.Integration.Program.Gaussian.Cached
 
 open Purelib.Polynomial
 
-public section
+section
 
 /-!
 Certificate-free native regressions for complete integration observations.
@@ -133,16 +132,16 @@ open Purelib.CCL.Progressive.IntegrationReplay
 open _root_.Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Transcript (replay)
 
 /-- Print and flush one integration replay regression message. -/
-@[expose] def report (message : String) : IO Unit := do
+def report (message : String) : IO Unit := do
   Purelib.System.IO.println message
   (← IO.getStdout).flush
 
 /-- Fail the regression when the supplied Boolean condition is false. -/
-@[expose] def check (condition : Bool) (message : String) : IO Unit :=
+def check (condition : Bool) (message : String) : IO Unit :=
   unless condition do throw (IO.userError message)
 
 /-- Compare the complete numerical machine and selected enclosure data of two observations. -/
-@[expose] def sameObservation (left right : Integration.Program.Gaussian.CCL.Replay.Observation) : Bool :=
+def sameObservation (left right : Integration.Program.Gaussian.CCL.Replay.Observation) : Bool :=
   left.machine == right.machine && left.selected.index == right.selected.index &&
     left.selected.sample == right.selected.sample &&
     left.selected.allowance == right.selected.allowance &&
@@ -151,12 +150,12 @@ open _root_.Purelib.Integration.Program.Gaussian.CCL.Replay.Observation.Transcri
 
 /-- Every request and numerical reply field consumed by the controller. The original complete model remains in each
 typed, certified trace entry. -/
-@[expose] def numericTrace (trace : Trace) :=
+def numericTrace (trace : Trace) :=
   trace.map fun exchange =>
     (exchange.query, exchange.reply.sample, exchange.reply.allowance)
 
 /-- Report whether source-free replay rejects the supplied finite transcript. -/
-@[expose] def rejects (metadata : Control) (request : Request) (count : Nat) (trace : Trace) : Bool :=
+def rejects (metadata : Control) (request : Request) (count : Nat) (trace : Trace) : Bool :=
   match replay metadata request count trace with
   | .error _ => true
   | .ok _ => false
@@ -165,7 +164,7 @@ typed, certified trace entry. -/
 
 Verify exact observation data, enclosure bounds, query ordering and multiplicity, then reject missing, reordered,
 corrupted or unused replies. -/
-@[expose] def runCase (label : String) (program : CachedProgram) (request : Request)
+def runCase (label : String) (program : CachedProgram) (request : Request)
     (count split : Nat) : IO Unit := do
   let start ← IO.monoMsNow
   report s!"{label}: current={request.current}, bits={count}, split={split}"
@@ -225,11 +224,11 @@ corrupted or unused replies. -/
       saved pending bits={earlier.observation.machine.pending.length}"
 
 /-- The cached exact integration program for a constant Gaussian polynomial on the unit segment. -/
-@[expose] def exact (value : Gaussian) : CachedProgram :=
+def exact (value : Gaussian) : CachedProgram :=
   (RefinementProgram.exactPolynomial 0 1 (Ascending.Gaussian.Basic.constant value)).certifiedView.program
 
 /-- The retained repeated-path polynomial program with fixed or alternating scheduled cuts. -/
-@[expose] def polynomial (varying : Bool) : CachedProgram :=
+def polynomial (varying : Bool) : CachedProgram :=
   let source := WorkedExamples.repeatedPath
   if varying then
     Schedule.reindexCached
@@ -240,27 +239,27 @@ corrupted or unused replies. -/
       [1, 1 / 2, 0, 1 / 2, -1, 2] source))
 
 /-- The exponential integration policy with a retained cut at one third. -/
-@[expose] def fixedPolicy : Exponential.Geometry.Policy :=
+def fixedPolicy : Exponential.Geometry.Policy :=
   Policy.fixedCuts [1 / 3]
 
 /-- The exponential policy alternating uniform refinement and a retained cut at one quarter. -/
-@[expose] def varyingPolicy : Exponential.Geometry.Policy :=
+def varyingPolicy : Exponential.Geometry.Policy :=
   .alternating (.uniform 1 1) (Policy.fixedCuts [1 / 4])
 
 /-- The exponential integration policy with six closely spaced dyadic cuts. -/
-@[expose] def unevenPolicy : Exponential.Geometry.Policy :=
+def unevenPolicy : Exponential.Geometry.Policy :=
   Policy.fixedCuts
     [1 / 1024, 2 / 1024, 3 / 1024, 4 / 1024, 5 / 1024, 6 / 1024]
 
 /-- Construct the exponential integration program with the requested policy and optional shifted presentation. -/
-@[expose] def exponential (policy : Exponential.Geometry.Policy)
+def exponential (policy : Exponential.Geometry.Policy)
     (shifted : Bool) : CachedProgram :=
   Program.program policy (if shifted then ⟨2, 1⟩ else ⟨0, 0⟩)
     (if shifted then 1 else 0)
 
 /-- Exercise empty allocations, first and later hits, repeated reads and a miss beyond a short selector cache. Canonical
 selection is the independent specification; no generated geometry or certificate bank is involved. -/
-@[expose] def selectionCaches : IO Unit := do
+def selectionCaches : IO Unit := do
   for (label, policy) in [("fixed", fixedPolicy), ("varying", varyingPolicy), ("uneven", unevenPolicy)] do
     let schedule : Data.Nat.Schedule.PositiveStride := ⟨2, 1⟩
     for (size, index) in [(0, 0), (0, 2), (4, 0), (4, 3), (2, 3)] do
@@ -278,7 +277,7 @@ selection is the independent specification; no generated geometry or certificate
 
 /-- Execute the generated synchronizer and then compare independently later samples. The all-later-pairs theorem remains
 the universal guarantee. -/
-@[expose] def compareExponential : IO Unit := do
+def compareExponential : IO Unit := do
   let agreement := Policy.programs_equivalent
     fixedPolicy varyingPolicy ⟨0, 0⟩ ⟨2, 1⟩ 0 1
   let left := exponential fixedPolicy false
@@ -297,13 +296,13 @@ the universal guarantee. -/
     else throw (IO.userError "invalid comparison test target")
 
 /-- Check actual exceptional, effective-region and reciprocal source procedures. -/
-@[expose] def sourceRanges : IO Unit := do
+def sourceRanges : IO Unit := do
   Cell.Source.Exceptional.run
   Cell.Source.Exceptional.Piecewise.run
   TestPurelib.Integration.Step.Reciprocal.run
 
 /-- Run finite integration and Newton expansion, selector-cache and numerical replay regressions. -/
-@[expose] def main : IO Unit := do
+public def main : IO Unit := do
   TestPurelib.Integration.Replay.Expansion.run
   TestPurelib.RootIsolation.SquareRoot.Newton.Observation.run
   TestPurelib.RootIsolation.SquareRoot.Newton.Search.Expansion.run
@@ -334,7 +333,7 @@ the universal guarantee. -/
 end IntegrationReplayRegression
 
 /-- Run the complete integration replay regression suite or one selected group. -/
-@[expose] def main (arguments : List String) : IO Unit :=
+public def main (arguments : List String) : IO Unit :=
   match arguments with
   | [] => IntegrationReplayRegression.main
   | ["replay-expansion"] => TestPurelib.Integration.Replay.Expansion.run

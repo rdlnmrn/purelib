@@ -159,7 +159,7 @@ public def inspect (code : Item → Fin (count * count)) (group : Group source) 
       let k := whole.triangle.final
       have expected : Fits code group i j k :=
         ⟨⟨whole.triangle.sameLeft, whole.triangle.sameMiddle, whole.triangle.sameRight⟩, whole.distinct⟩
-      have failed := rejected (Code.encode (Code.encode (i, j), k))
+      have failed := rejected (Code.encodePair (Code.encodePair (i, j), k))
       unfold FitsAt at failed
       rw [Code.left_encode, Code.left_encode, Code.right_encode, Code.right_encode] at failed
       exact failed expected))

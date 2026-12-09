@@ -44,34 +44,102 @@ variable {K : Type*} [ExplicitField K]
 section
 
 set_option genInjectivity false in
+/-- Directrix ratio reconstruction and nondegeneracy laws for the `a ≠ 0` parabola chart. -/
+private structure ParabolaAChartDirectrixLaws (conic : Conic K) (focus : Point K)
+    (directrix : Line K) (beta gamma : K) : Prop where
+  /-- The conic `y²` coefficient is nonzero and can normalize the remaining coefficients. -/
+  conicFNonzero : conic.f ≠ 0
+  /-- The normalized direction ratio reconstructs the directrix y-normal. -/
+  lineB : directrix.b = beta * directrix.a
+  /-- The normalized offset reconstructs the directrix constant. -/
+  lineC : directrix.c = gamma * directrix.a
+  /-- The normalized directrix squared norm is nonzero. -/
+  normalizedNormNonzero : 1 + beta ^ 2 ≠ 0
+  /-- The focus has nonzero evaluation on the normalized directrix. -/
+  normalizedFocusOff : focus.x + beta * focus.y + gamma ≠ 0
+
+set_option genInjectivity false in
+/-- Normalized conic coefficient equations for the `a ≠ 0` parabola chart. -/
+private structure ParabolaAChartCoefficientLaws (conic : Conic K) (focus : Point K)
+    (beta gamma : K) : Prop where
+  /-- The normalized mixed coefficient determines minus twice the direction ratio. -/
+  eNormalized : conic.e / conic.f = -2 * beta
+  /-- The normalized x-coefficient records the directrix offset and focus x-coordinate. -/
+  aNormalized : conic.a / conic.f = -2 * gamma - 2 * (1 + beta ^ 2) * focus.x
+  /-- The normalized y-coefficient records the direction ratio, offset and focus y-coordinate. -/
+  bNormalized : conic.b / conic.f = -2 * beta * gamma - 2 * (1 + beta ^ 2) * focus.y
+  /-- The normalized constant records the focus squared norm and squared directrix offset. -/
+  cNormalized : conic.c / conic.f = (1 + beta ^ 2) * (focus.x ^ 2 + focus.y ^ 2) - gamma ^ 2
+
+set_option genInjectivity false in
 /-- Normalized focus/directrix data for the chart with nonzero directrix x-normal.
 
 The record keeps the directrix ratios, nondegeneracy conditions and conic coefficient equations divided by the nonzero
 `y²` coefficient. -/
-private structure ParabolaAChart (conic : Conic K) (focus :
-  Point K)
-    (directrix : Line K) where
-  /-- Ratio of the directrix y-normal to its x-normal. -/ beta : K
-  /-- Ratio of the directrix constant to its x-normal. -/ gamma : K
-  /-- The conic `y²` coefficient is nonzero and can normalize the remaining coefficients. -/ conicFNonzero : conic.f ≠ 0
-  /-- The normalized direction ratio reconstructs the directrix y-normal. -/ lineB : directrix.b = beta * directrix.a
-  /-- The normalized offset reconstructs the directrix constant. -/ lineC : directrix.c = gamma * directrix.a
-  /-- The normalized directrix squared norm is nonzero. -/ normalizedNormNonzero : 1 + beta ^ 2 ≠ 0
-  /-- The focus has nonzero evaluation on the normalized directrix. -/ normalizedFocusOff : focus.x + beta * focus.y +
-    gamma ≠ 0
-  /-- The normalized mixed coefficient determines minus twice the direction ratio. -/ eNormalized : conic.e / conic.f =
-    -2 * beta
-  /-- The normalized x-coefficient records the directrix offset and focus x-coordinate. -/ aNormalized : conic.a /
-    conic.f =
-    -2 * gamma - 2 * (1 + beta ^ 2) * focus.x
-  /-- The normalized y-coefficient records the direction ratio, offset and focus y-coordinate. -/ bNormalized : conic.b
-    / conic.f =
-    -2 * beta * gamma - 2 * (1 + beta ^ 2) * focus.y
-  /-- The normalized constant records the focus squared norm and squared directrix offset. -/ cNormalized : conic.c /
-    conic.f =
-    (1 + beta ^ 2) * (focus.x ^ 2 + focus.y ^ 2) - gamma ^ 2
+private structure ParabolaAChart (conic : Conic K) (focus : Point K) (directrix : Line K) where
+  /-- Ratio of the directrix y-normal to its x-normal. -/
+  beta : K
+  /-- Ratio of the directrix constant to its x-normal. -/
+  gamma : K
+  /-- Directrix ratio reconstruction and nondegeneracy laws. -/
+  directrixLaws : ParabolaAChartDirectrixLaws conic focus directrix beta gamma
+  /-- Normalized conic coefficient equations divided by `conic.f`. -/
+  coefficientLaws : ParabolaAChartCoefficientLaws conic focus beta gamma
 
 constructive_injectivity ParabolaAChart
+
+namespace ParabolaAChart
+
+/-- The conic `y²` coefficient is nonzero and can normalize the remaining coefficients. -/
+private theorem conicFNonzero {conic : Conic K} {focus : Point K} {directrix : Line K}
+    (chart : ParabolaAChart conic focus directrix) : conic.f ≠ 0 :=
+  chart.directrixLaws.conicFNonzero
+
+/-- The normalized direction ratio reconstructs the directrix y-normal. -/
+private theorem lineB {conic : Conic K} {focus : Point K} {directrix : Line K}
+    (chart : ParabolaAChart conic focus directrix) : directrix.b = chart.beta * directrix.a :=
+  chart.directrixLaws.lineB
+
+/-- The normalized offset reconstructs the directrix constant. -/
+private theorem lineC {conic : Conic K} {focus : Point K} {directrix : Line K}
+    (chart : ParabolaAChart conic focus directrix) : directrix.c = chart.gamma * directrix.a :=
+  chart.directrixLaws.lineC
+
+/-- The normalized directrix squared norm is nonzero. -/
+private theorem normalizedNormNonzero {conic : Conic K} {focus : Point K} {directrix : Line K}
+    (chart : ParabolaAChart conic focus directrix) : 1 + chart.beta ^ 2 ≠ 0 :=
+  chart.directrixLaws.normalizedNormNonzero
+
+/-- The focus has nonzero evaluation on the normalized directrix. -/
+private theorem normalizedFocusOff {conic : Conic K} {focus : Point K} {directrix : Line K}
+    (chart : ParabolaAChart conic focus directrix) :
+    focus.x + chart.beta * focus.y + chart.gamma ≠ 0 :=
+  chart.directrixLaws.normalizedFocusOff
+
+/-- The normalized mixed coefficient determines minus twice the direction ratio. -/
+private theorem eNormalized {conic : Conic K} {focus : Point K} {directrix : Line K}
+    (chart : ParabolaAChart conic focus directrix) : conic.e / conic.f = -2 * chart.beta :=
+  chart.coefficientLaws.eNormalized
+
+/-- The normalized x-coefficient records the directrix offset and focus x-coordinate. -/
+private theorem aNormalized {conic : Conic K} {focus : Point K} {directrix : Line K}
+    (chart : ParabolaAChart conic focus directrix) :
+    conic.a / conic.f = -2 * chart.gamma - 2 * (1 + chart.beta ^ 2) * focus.x :=
+  chart.coefficientLaws.aNormalized
+
+/-- The normalized y-coefficient records the direction ratio, offset and focus y-coordinate. -/
+private theorem bNormalized {conic : Conic K} {focus : Point K} {directrix : Line K}
+    (chart : ParabolaAChart conic focus directrix) :
+    conic.b / conic.f = -2 * chart.beta * chart.gamma - 2 * (1 + chart.beta ^ 2) * focus.y :=
+  chart.coefficientLaws.bNormalized
+
+/-- The normalized constant records the focus squared norm and squared directrix offset. -/
+private theorem cNormalized {conic : Conic K} {focus : Point K} {directrix : Line K}
+    (chart : ParabolaAChart conic focus directrix) :
+    conic.c / conic.f = (1 + chart.beta ^ 2) * (focus.x ^ 2 + focus.y ^ 2) - chart.gamma ^ 2 :=
+  chart.coefficientLaws.cNormalized
+
+end ParabolaAChart
 
 /-- Construct the normalized `a ≠ 0` chart by explicit division. -/
 private def parabolaAChart (conic : Conic K) (focus :
@@ -127,15 +195,17 @@ private def parabolaAChart (conic : Conic K) (focus :
   refine
     { beta := beta
       gamma := gamma
-      conicFNonzero := conicFNonzero
-      lineB := lineB
-      lineC := lineC
-      normalizedNormNonzero := normalizedNormNonzero
-      normalizedFocusOff := normalizedFocusOff
-      eNormalized := ?_
-      aNormalized := ?_
-      bNormalized := ?_
-      cNormalized := ?_ }
+      directrixLaws :=
+        { conicFNonzero := conicFNonzero
+          lineB := lineB
+          lineC := lineC
+          normalizedNormNonzero := normalizedNormNonzero
+          normalizedFocusOff := normalizedFocusOff }
+      coefficientLaws :=
+        { eNormalized := ?_
+          aNormalized := ?_
+          bNormalized := ?_
+          cNormalized := ?_ } }
   · apply Algebra.Field.Inverse.div_eq_of_eq_mul_right conicFNonzero
     calc
       conic.e = presentation.scale *

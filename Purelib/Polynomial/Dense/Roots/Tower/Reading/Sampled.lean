@@ -45,18 +45,25 @@ inductive Matched {K : Type u} (read : K → Canonical) (bound : Rational) :
       (current : Norm.Basic.normSq (read root.point - point) ≤ bound)
       (remaining : Matched read bound roots points) : Matched read bound (root :: roots) (point :: points)
 
+section
+
+variable
+  {K : Type u} [ring : CommRing K] [equality : DecidableEq K]
+  {polynomial : DensePolynomial K} {tower : Tower K ring equality polynomial}
+  {parent : Weight K} {gain radius target tolerance : Rational}
+  {parameters : Parameters tower parent gain radius}
+
 set_option genInjectivity false in
 /-- An actual original tower reading together with its ordered original sample correspondence. -/
-structure Sampled {K : Type u} [ring : CommRing K] [equality : DecidableEq K]
-    {polynomial : DensePolynomial K} {tower : Tower K ring equality polynomial}
-    {parent : Weight K} {gain radius target tolerance : Rational} {parameters : Parameters tower parent gain radius}
-    (budget : Budget parameters target tolerance) {embed : Canonical → K}
+structure Sampled (budget : Budget parameters target tolerance) {embed : Canonical → K}
     (reading : GaussianReading parent embed) (gain_eq : reading.gain = gain)
     (nodes : List Canonical) (bound : Rational) where
   /-- The same paid original observations and their cached common final reading. -/
   realization : Realization budget reading gain_eq
   /-- The original tower blocks correspond in order to these same retained original samples. -/
   matched : Matched realization.finalReading.read bound tower.blocks nodes
+
+end
 
 constructive_injectivity Sampled
 
@@ -218,9 +225,10 @@ namespace Sources
     (observedEq : observed = Map.map reading.read polynomial) (nodes : List Canonical)
     (expansion : Interpolation.Expansion observed nodes)
     (bounded : ∀ point ∈ nodes, Norm.Basic.normSq point ≤ radius) (paid : expansion.Pays sources.targets) :
-    Sampled budget reading gain_eq nodes (cap * sources.inverseNorm) :=
-  Sampled.ofExpansion budget leading reading gain_eq sources.coefficientInverse sources.coefficientInverse_eq
-    sources.inverseNorm sources.inverseNorm_eq sources.scale cap sources.scale_mul_norm_le_one
+    Sampled budget reading gain_eq nodes (cap * sources.scaling.inverseNorm) :=
+  Sampled.ofExpansion budget leading reading gain_eq sources.scaling.coefficientInverse
+    sources.scaling.coefficientInverse_eq sources.scaling.inverseNorm sources.scaling.inverseNorm_eq
+    sources.scaling.scale cap sources.scale_mul_norm_le_one
     observed observedEq nodes expansion bounded (sources.targets_eq ▸ paid)
 
 end Sources

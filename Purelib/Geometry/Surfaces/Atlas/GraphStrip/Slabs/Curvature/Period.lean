@@ -5,7 +5,7 @@ public import Purelib.Geometry.Surfaces.Atlas.GraphStrip.Slabs.Metric
 import Purelib.Geometry.Plane.Metric.Curvature.Density.Period.Bounds
 public import Purelib.Geometry.Plane.Metric.Curvature.Density.Period
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.QuarterPeriod.Quadrature
-public import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
+import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Approximation.Gaussian.Name.Coherent.Power
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence

@@ -1,6 +1,7 @@
 module
 
 public import Purelib.LinearAlgebra.Matrix.Determinant.Rows
+public import Purelib.LinearAlgebra.Matrix.Arithmetic
 public import Purelib.LinearAlgebra.Matrix.Schur.Reduction
 import Purelib.Tactic.Ring
 
@@ -52,6 +53,16 @@ theorem scalarDeterminant_scaleIdentity (value : K) : ∀ n : Nat,
       rw [scalarDeterminant_clearFirstRow _ clear, Multiplication.scaleIdentity_apply,
         ite_eq_left rfl, tail, scalarDeterminant_scaleIdentity, pow_succ]
       ring1
+
+/-- Scaling every entry contributes one scalar factor per dimension. -/
+theorem scalarDeterminant_scale {n : Nat} (value : K) (matrix : SquareMatrix K n) :
+    scalarDeterminant n (Arithmetic.scale value matrix) = value ^ n * scalarDeterminant n matrix := by
+  have eq : Arithmetic.scale value matrix = mul (scaleIdentity value) matrix := by
+    rw [Multiplication.scaleIdentity_mul]
+    apply matrix_ext
+    intro i j
+    rw [Arithmetic.scale_apply, matrixOfFn_apply]
+  rw [eq, scalarDeterminant_mul, scalarDeterminant_scaleIdentity]
 
 /-- A lower triangular border has the determinant of its original diagonal entries. -/
 theorem scalarDeterminant_lower {n : Nat} (corner diagonal : K) (column : Purelib.Data.Vector K n) :

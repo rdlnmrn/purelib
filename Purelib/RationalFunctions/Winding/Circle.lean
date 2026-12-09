@@ -84,6 +84,32 @@ private theorem cleared_direction (numerator denominator : CoefficientPolynomial
   exact scalar_product_direction _ _ _ _ denominatorNonzero
 
 set_option genInjectivity false in
+/-- Defining conjugation and dense-product equations for `Paths`. -/
+public structure PathsLaws {numerator denominator : CoefficientPolynomial}
+    (numeratorPaths : Boundary.Substitutions numerator) (denominatorPaths : Boundary.Substitutions denominator)
+    (primaryConjugate reciprocalConjugate primaryReal primaryImaginary
+      reciprocalReal reciprocalImaginary : CoordinatePolynomial) : Prop where
+  /-- The conjugate consumes the same original denominator table. -/
+  primaryConjugate_eq : primaryConjugate = -denominatorPaths.primary.imaginary
+  /-- The conjugate consumes the same original reciprocal denominator table. -/
+  reciprocalConjugate_eq : reciprocalConjugate = -denominatorPaths.reciprocal.imaginary
+  /-- The table is the original dense coordinate product. -/
+  primaryReal_eq : primaryReal = Pair.Product.productReal numeratorPaths.primary.real numeratorPaths.primary.imaginary
+    denominatorPaths.primary.real primaryConjugate
+  /-- The table uses the same stored primary conjugate. -/
+  primaryImaginary_eq : primaryImaginary =
+    Pair.Product.productImag numeratorPaths.primary.real numeratorPaths.primary.imaginary
+      denominatorPaths.primary.real primaryConjugate
+  /-- The table is the original dense reciprocal product. -/
+  reciprocalReal_eq : reciprocalReal =
+    Pair.Product.productReal numeratorPaths.reciprocal.real numeratorPaths.reciprocal.imaginary
+      denominatorPaths.reciprocal.real reciprocalConjugate
+  /-- The table uses the same stored reciprocal conjugate. -/
+  reciprocalImaginary_eq : reciprocalImaginary =
+    Pair.Product.productImag numeratorPaths.reciprocal.real numeratorPaths.reciprocal.imaginary
+      denominatorPaths.reciprocal.real reciprocalConjugate
+
+set_option genInjectivity false in
 /-- Cached quotient-direction coordinate tables from both same original polynomial chart substitutions.
 
 Both parents remain indices. Conjugating only the denominator's coordinate
@@ -94,39 +120,72 @@ public structure Paths {numerator denominator : CoefficientPolynomial}
     (numeratorPaths : Boundary.Substitutions numerator) (denominatorPaths : Boundary.Substitutions denominator) where
   /-- The once-negated primary denominator imaginary table. -/
   primaryConjugate : CoordinatePolynomial
-  /-- The conjugate consumes the same original denominator table. -/
-  primaryConjugate_eq : primaryConjugate = -denominatorPaths.primary.imaginary
   /-- The once-negated reciprocal denominator imaginary table. -/
   reciprocalConjugate : CoordinatePolynomial
-  /-- The conjugate consumes the same original reciprocal denominator table. -/
-  reciprocalConjugate_eq : reciprocalConjugate = -denominatorPaths.reciprocal.imaginary
   /-- The retained primary real product table. -/
   primaryReal : CoordinatePolynomial
-  /-- The table is the original dense coordinate product. -/
-  primaryReal_eq : primaryReal = Pair.Product.productReal numeratorPaths.primary.real numeratorPaths.primary.imaginary
-    denominatorPaths.primary.real primaryConjugate
   /-- The retained primary imaginary product table. -/
   primaryImaginary : CoordinatePolynomial
-  /-- The table uses the same stored primary conjugate. -/
-  primaryImaginary_eq : primaryImaginary =
-    Pair.Product.productImag numeratorPaths.primary.real numeratorPaths.primary.imaginary
-      denominatorPaths.primary.real primaryConjugate
   /-- The retained reciprocal real product table. -/
   reciprocalReal : CoordinatePolynomial
-  /-- The table is the original dense reciprocal product. -/
-  reciprocalReal_eq : reciprocalReal =
-    Pair.Product.productReal numeratorPaths.reciprocal.real numeratorPaths.reciprocal.imaginary
-      denominatorPaths.reciprocal.real reciprocalConjugate
   /-- The retained reciprocal imaginary product table. -/
   reciprocalImaginary : CoordinatePolynomial
-  /-- The table uses the same stored reciprocal conjugate. -/
-  reciprocalImaginary_eq : reciprocalImaginary =
-    Pair.Product.productImag numeratorPaths.reciprocal.real numeratorPaths.reciprocal.imaginary
-      denominatorPaths.reciprocal.real reciprocalConjugate
+  /-- Defining conjugation and dense-product equations for the six cached tables. -/
+  laws : PathsLaws numeratorPaths denominatorPaths primaryConjugate reciprocalConjugate
+    primaryReal primaryImaginary reciprocalReal reciprocalImaginary
 
 constructive_injectivity Paths
 
 namespace Paths
+
+/-- The conjugate consumes the same original denominator table. -/
+public theorem primaryConjugate_eq {numerator denominator : CoefficientPolynomial}
+    {numeratorPaths : Boundary.Substitutions numerator} {denominatorPaths : Boundary.Substitutions denominator}
+    (paths : Paths numeratorPaths denominatorPaths) :
+    paths.primaryConjugate = -denominatorPaths.primary.imaginary :=
+  paths.laws.primaryConjugate_eq
+
+/-- The conjugate consumes the same original reciprocal denominator table. -/
+public theorem reciprocalConjugate_eq {numerator denominator : CoefficientPolynomial}
+    {numeratorPaths : Boundary.Substitutions numerator} {denominatorPaths : Boundary.Substitutions denominator}
+    (paths : Paths numeratorPaths denominatorPaths) :
+    paths.reciprocalConjugate = -denominatorPaths.reciprocal.imaginary :=
+  paths.laws.reciprocalConjugate_eq
+
+/-- The table is the original dense coordinate product. -/
+public theorem primaryReal_eq {numerator denominator : CoefficientPolynomial}
+    {numeratorPaths : Boundary.Substitutions numerator} {denominatorPaths : Boundary.Substitutions denominator}
+    (paths : Paths numeratorPaths denominatorPaths) :
+    paths.primaryReal = Pair.Product.productReal numeratorPaths.primary.real numeratorPaths.primary.imaginary
+      denominatorPaths.primary.real paths.primaryConjugate :=
+  paths.laws.primaryReal_eq
+
+/-- The table uses the same stored primary conjugate. -/
+public theorem primaryImaginary_eq {numerator denominator : CoefficientPolynomial}
+    {numeratorPaths : Boundary.Substitutions numerator} {denominatorPaths : Boundary.Substitutions denominator}
+    (paths : Paths numeratorPaths denominatorPaths) :
+    paths.primaryImaginary =
+      Pair.Product.productImag numeratorPaths.primary.real numeratorPaths.primary.imaginary
+        denominatorPaths.primary.real paths.primaryConjugate :=
+  paths.laws.primaryImaginary_eq
+
+/-- The table is the original dense reciprocal product. -/
+public theorem reciprocalReal_eq {numerator denominator : CoefficientPolynomial}
+    {numeratorPaths : Boundary.Substitutions numerator} {denominatorPaths : Boundary.Substitutions denominator}
+    (paths : Paths numeratorPaths denominatorPaths) :
+    paths.reciprocalReal =
+      Pair.Product.productReal numeratorPaths.reciprocal.real numeratorPaths.reciprocal.imaginary
+        denominatorPaths.reciprocal.real paths.reciprocalConjugate :=
+  paths.laws.reciprocalReal_eq
+
+/-- The table uses the same stored reciprocal conjugate. -/
+public theorem reciprocalImaginary_eq {numerator denominator : CoefficientPolynomial}
+    {numeratorPaths : Boundary.Substitutions numerator} {denominatorPaths : Boundary.Substitutions denominator}
+    (paths : Paths numeratorPaths denominatorPaths) :
+    paths.reciprocalImaginary =
+      Pair.Product.productImag numeratorPaths.reciprocal.real numeratorPaths.reciprocal.imaginary
+        denominatorPaths.reciprocal.real paths.reciprocalConjugate :=
+  paths.laws.reciprocalImaginary_eq
 
 /-- Form the quotient-direction tables once from the same retained numerator and denominator charts. -/
 @[expose] public def prepare {numerator denominator : CoefficientPolynomial}
@@ -134,15 +193,22 @@ namespace Paths
     Paths numeratorPaths denominatorPaths :=
   let primaryConjugate := -denominatorPaths.primary.imaginary
   let reciprocalConjugate := -denominatorPaths.reciprocal.imaginary
-  { primaryConjugate, primaryConjugate_eq := rfl, reciprocalConjugate, reciprocalConjugate_eq := rfl
+  { primaryConjugate, reciprocalConjugate
     primaryReal := Pair.Product.productReal numeratorPaths.primary.real numeratorPaths.primary.imaginary
-      denominatorPaths.primary.real primaryConjugate, primaryReal_eq := rfl
+      denominatorPaths.primary.real primaryConjugate
     primaryImaginary := Pair.Product.productImag numeratorPaths.primary.real numeratorPaths.primary.imaginary
-      denominatorPaths.primary.real primaryConjugate, primaryImaginary_eq := rfl
+      denominatorPaths.primary.real primaryConjugate
     reciprocalReal := Pair.Product.productReal numeratorPaths.reciprocal.real numeratorPaths.reciprocal.imaginary
-      denominatorPaths.reciprocal.real reciprocalConjugate, reciprocalReal_eq := rfl
+      denominatorPaths.reciprocal.real reciprocalConjugate
     reciprocalImaginary := Pair.Product.productImag numeratorPaths.reciprocal.real numeratorPaths.reciprocal.imaginary
-      denominatorPaths.reciprocal.real reciprocalConjugate, reciprocalImaginary_eq := rfl }
+      denominatorPaths.reciprocal.real reciprocalConjugate
+    laws :=
+      { primaryConjugate_eq := rfl
+        reciprocalConjugate_eq := rfl
+        primaryReal_eq := rfl
+        primaryImaginary_eq := rfl
+        reciprocalReal_eq := rfl
+        reciprocalImaginary_eq := rfl } }
 
 /-- Read the original primary real product coordinate at the displayed parameter. -/
 public theorem primary_real {numerator denominator : CoefficientPolynomial}
@@ -399,6 +465,31 @@ public theorem raw_eq_sub {numerator denominator : CoefficientPolynomial}
   ring1
 
 set_option genInjectivity false in
+/-- Defining clearance, phase-formula, winding and raw-index equations for `Reading`. -/
+public structure ReadingLaws {numerator denominator : CoefficientPolynomial}
+    {numeratorPaths : Boundary.Substitutions numerator} {denominatorPaths : Boundary.Substitutions denominator}
+    (paths : Paths numeratorPaths denominatorPaths) (numeratorClearance : Boundary.Clearance numeratorPaths)
+    (denominatorClearance : Boundary.Clearance denominatorPaths)
+    (primaryClearance : Clearance.Pair.Basic.Certificate paths.primaryReal paths.primaryImaginary Boundary.parameters)
+    (reciprocalClearance :
+      Clearance.Pair.Basic.Certificate paths.reciprocalReal paths.reciprocalImaginary Boundary.parameters)
+    (primary : Phase.Basic.PhaseFormula paths.primaryReal paths.primaryImaginary (-1) 1)
+    (reciprocal : Phase.Basic.PhaseFormula paths.reciprocalReal paths.reciprocalImaginary (-1) 1)
+    (winding : Int) : Prop where
+  /-- The primary clearance is transferred from the same retained original margins. -/
+  primaryClearance_eq : primaryClearance = paths.primaryClearance numeratorClearance denominatorClearance
+  /-- The reciprocal clearance is transferred from the same retained original margins. -/
+  reciprocalClearance_eq : reciprocalClearance = paths.reciprocalClearance numeratorClearance denominatorClearance
+  /-- The primary formula is computed by the original sufficient finite phase procedure. -/
+  primary_eq : primary = Phase.Resolution.phaseFormulaOfClearance primaryClearance (by decide)
+  /-- The reciprocal formula uses its same retained clearance. -/
+  reciprocal_eq : reciprocal = Phase.Resolution.phaseFormulaOfClearance reciprocalClearance (by decide)
+  /-- The winding is the difference of these actual retained chart corrections. -/
+  winding_eq : winding = primary.turns - reciprocal.turns
+  /-- The actual oriented raw index is exactly four times the returned winding. -/
+  raw_eq : raw paths = 4 * winding
+
+set_option genInjectivity false in
 /-- An independent whole-circle quotient-direction phase computation retaining the same original inputs.
 
 Both original phase calls consume the actual cached product coordinates and
@@ -411,31 +502,76 @@ public structure Reading {numerator denominator : CoefficientPolynomial}
     (denominatorClearance : Boundary.Clearance denominatorPaths) where
   /-- The same cached primary product clearance. -/
   primaryClearance : Clearance.Pair.Basic.Certificate paths.primaryReal paths.primaryImaginary Boundary.parameters
-  /-- The primary clearance is transferred from the same retained original margins. -/
-  primaryClearance_eq : primaryClearance = paths.primaryClearance numeratorClearance denominatorClearance
   /-- The same cached reciprocal product clearance. -/
   reciprocalClearance :
     Clearance.Pair.Basic.Certificate paths.reciprocalReal paths.reciprocalImaginary Boundary.parameters
-  /-- The reciprocal clearance is transferred from the same retained original margins. -/
-  reciprocalClearance_eq : reciprocalClearance = paths.reciprocalClearance numeratorClearance denominatorClearance
   /-- The actual original primary product phase result. -/
   primary : Phase.Basic.PhaseFormula paths.primaryReal paths.primaryImaginary (-1) 1
-  /-- The primary formula is computed by the original sufficient finite phase procedure. -/
-  primary_eq : primary = Phase.Resolution.phaseFormulaOfClearance primaryClearance (by decide)
   /-- The actual original reciprocal product phase result. -/
   reciprocal : Phase.Basic.PhaseFormula paths.reciprocalReal paths.reciprocalImaginary (-1) 1
-  /-- The reciprocal formula uses its same retained clearance. -/
-  reciprocal_eq : reciprocal = Phase.Resolution.phaseFormulaOfClearance reciprocalClearance (by decide)
   /-- The signed ordinary quotient-direction winding. -/
   winding : Int
-  /-- The winding is the difference of these actual retained chart corrections. -/
-  winding_eq : winding = primary.turns - reciprocal.turns
-  /-- The actual oriented raw index is exactly four times the returned winding. -/
-  raw_eq : raw paths = 4 * winding
+  /-- Defining clearance, phase-formula, winding and raw-index laws. -/
+  laws : ReadingLaws paths numeratorClearance denominatorClearance primaryClearance reciprocalClearance
+    primary reciprocal winding
 
 constructive_injectivity Reading
 
 namespace Reading
+
+/-- The primary clearance is transferred from the same retained original margins. -/
+public theorem primaryClearance_eq {numerator denominator : CoefficientPolynomial}
+    {numeratorPaths : Boundary.Substitutions numerator} {denominatorPaths : Boundary.Substitutions denominator}
+    {paths : Paths numeratorPaths denominatorPaths} {numeratorClearance : Boundary.Clearance numeratorPaths}
+    {denominatorClearance : Boundary.Clearance denominatorPaths}
+    (reading : Reading paths numeratorClearance denominatorClearance) :
+    reading.primaryClearance = paths.primaryClearance numeratorClearance denominatorClearance :=
+  reading.laws.primaryClearance_eq
+
+/-- The reciprocal clearance is transferred from the same retained original margins. -/
+public theorem reciprocalClearance_eq {numerator denominator : CoefficientPolynomial}
+    {numeratorPaths : Boundary.Substitutions numerator} {denominatorPaths : Boundary.Substitutions denominator}
+    {paths : Paths numeratorPaths denominatorPaths} {numeratorClearance : Boundary.Clearance numeratorPaths}
+    {denominatorClearance : Boundary.Clearance denominatorPaths}
+    (reading : Reading paths numeratorClearance denominatorClearance) :
+    reading.reciprocalClearance = paths.reciprocalClearance numeratorClearance denominatorClearance :=
+  reading.laws.reciprocalClearance_eq
+
+/-- The primary formula is computed by the original sufficient finite phase procedure. -/
+public theorem primary_eq {numerator denominator : CoefficientPolynomial}
+    {numeratorPaths : Boundary.Substitutions numerator} {denominatorPaths : Boundary.Substitutions denominator}
+    {paths : Paths numeratorPaths denominatorPaths} {numeratorClearance : Boundary.Clearance numeratorPaths}
+    {denominatorClearance : Boundary.Clearance denominatorPaths}
+    (reading : Reading paths numeratorClearance denominatorClearance) :
+    reading.primary = Phase.Resolution.phaseFormulaOfClearance reading.primaryClearance (by decide) :=
+  reading.laws.primary_eq
+
+/-- The reciprocal formula uses its same retained clearance. -/
+public theorem reciprocal_eq {numerator denominator : CoefficientPolynomial}
+    {numeratorPaths : Boundary.Substitutions numerator} {denominatorPaths : Boundary.Substitutions denominator}
+    {paths : Paths numeratorPaths denominatorPaths} {numeratorClearance : Boundary.Clearance numeratorPaths}
+    {denominatorClearance : Boundary.Clearance denominatorPaths}
+    (reading : Reading paths numeratorClearance denominatorClearance) :
+    reading.reciprocal = Phase.Resolution.phaseFormulaOfClearance reading.reciprocalClearance (by decide) :=
+  reading.laws.reciprocal_eq
+
+/-- The winding is the difference of these actual retained chart corrections. -/
+public theorem winding_eq {numerator denominator : CoefficientPolynomial}
+    {numeratorPaths : Boundary.Substitutions numerator} {denominatorPaths : Boundary.Substitutions denominator}
+    {paths : Paths numeratorPaths denominatorPaths} {numeratorClearance : Boundary.Clearance numeratorPaths}
+    {denominatorClearance : Boundary.Clearance denominatorPaths}
+    (reading : Reading paths numeratorClearance denominatorClearance) :
+    reading.winding = reading.primary.turns - reading.reciprocal.turns :=
+  reading.laws.winding_eq
+
+/-- The actual oriented raw index is exactly four times the returned winding. -/
+public theorem raw_eq {numerator denominator : CoefficientPolynomial}
+    {numeratorPaths : Boundary.Substitutions numerator} {denominatorPaths : Boundary.Substitutions denominator}
+    {paths : Paths numeratorPaths denominatorPaths} {numeratorClearance : Boundary.Clearance numeratorPaths}
+    {denominatorClearance : Boundary.Clearance denominatorPaths}
+    (reading : Reading paths numeratorClearance denominatorClearance) :
+    raw paths = 4 * reading.winding :=
+  reading.laws.raw_eq
 
 /-- Compute the original phase formulas on the cached quotient-direction tables and normalize their raw index. -/
 @[expose] public def prepare {numerator denominator : CoefficientPolynomial}
@@ -447,20 +583,25 @@ namespace Reading
   let reciprocalClearance := paths.reciprocalClearance numeratorClearance denominatorClearance
   let primary := Phase.Resolution.phaseFormulaOfClearance primaryClearance (by decide)
   let reciprocal := Phase.Resolution.phaseFormulaOfClearance reciprocalClearance (by decide)
-  { primaryClearance, primaryClearance_eq := rfl, reciprocalClearance, reciprocalClearance_eq := rfl
-    primary, primary_eq := rfl, reciprocal, reciprocal_eq := rfl
-    winding := primary.turns - reciprocal.turns, winding_eq := rfl
-    raw_eq := by
-      unfold raw
-      apply primary.closedDifference reciprocal
-      · change Phase.Basic.endpointQuarterPhase paths.primaryReal paths.primaryImaginary (-1) =
-          Phase.Basic.endpointQuarterPhase paths.reciprocalReal paths.reciprocalImaginary (-1)
-        unfold Phase.Basic.endpointQuarterPhase
-        rw [paths.endpoint_real_eq (-1) (Or.inl rfl), paths.endpoint_imaginary_eq (-1) (Or.inl rfl)]
-      · change Phase.Basic.endpointQuarterPhase paths.primaryReal paths.primaryImaginary 1 =
-          Phase.Basic.endpointQuarterPhase paths.reciprocalReal paths.reciprocalImaginary 1
-        unfold Phase.Basic.endpointQuarterPhase
-        rw [paths.endpoint_real_eq 1 (Or.inr rfl), paths.endpoint_imaginary_eq 1 (Or.inr rfl)] }
+  { primaryClearance, reciprocalClearance, primary, reciprocal
+    winding := primary.turns - reciprocal.turns
+    laws :=
+      { primaryClearance_eq := rfl
+        reciprocalClearance_eq := rfl
+        primary_eq := rfl
+        reciprocal_eq := rfl
+        winding_eq := rfl
+        raw_eq := by
+          unfold raw
+          apply primary.closedDifference reciprocal
+          · change Phase.Basic.endpointQuarterPhase paths.primaryReal paths.primaryImaginary (-1) =
+              Phase.Basic.endpointQuarterPhase paths.reciprocalReal paths.reciprocalImaginary (-1)
+            unfold Phase.Basic.endpointQuarterPhase
+            rw [paths.endpoint_real_eq (-1) (Or.inl rfl), paths.endpoint_imaginary_eq (-1) (Or.inl rfl)]
+          · change Phase.Basic.endpointQuarterPhase paths.primaryReal paths.primaryImaginary 1 =
+              Phase.Basic.endpointQuarterPhase paths.reciprocalReal paths.reciprocalImaginary 1
+            unfold Phase.Basic.endpointQuarterPhase
+            rw [paths.endpoint_real_eq 1 (Or.inr rfl), paths.endpoint_imaginary_eq 1 (Or.inr rfl)] } }
 
 /-- The independent quotient phase reading equals the difference of the same retained polynomial phase readings. -/
 public theorem winding_eq_sub {numerator denominator : CoefficientPolynomial}

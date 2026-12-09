@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Triangulation.Atlas.Stellar.Chart.Period
-public import Purelib.Geometry.Rational.Polygon.Vertical.Period.Admission
+import Purelib.Geometry.Rational.Polygon.Vertical.Period.Admission
 import Purelib.Geometry.Rational.Polygon.Vertical.Period.SourceBoundary.Clock.Geometry
 -- Read the exact original loop and directed edge's component index.
 import Purelib.Integration.Partition.Interval.Coverage

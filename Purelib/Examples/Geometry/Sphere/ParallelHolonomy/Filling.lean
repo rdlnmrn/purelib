@@ -2,7 +2,7 @@ module
 
 public import Purelib.Examples.Geometry.Sphere.ParallelHolonomy.Chart
 public import Purelib.Examples.Geometry.Sphere.Reference.Curved.Phi.Area
-public import Purelib.Geometry.Rational.Box.Polynomial.Integral.Restriction
+import Purelib.Geometry.Rational.Box.Polynomial.Integral.Restriction
 public import Purelib.Geometry.Rational.Box.Subdivision.Sewing
 public import Purelib.Geometry.Surfaces.Atlas.Refinement
 import Purelib.Examples.Geometry.Sphere.Reference.Curved.Phi.ChartArea.NativeSewing.ChartSources

@@ -36,6 +36,9 @@ import Purelib.Geometry.Rational.Box.Sample
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Polynomial.Geometry.Grid.FromStates
+import Purelib.Geometry.Triangles.SignedArea
+
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 public section
 
@@ -138,7 +141,6 @@ theorem indexedEdges_length (edges : RootEdgeBank frames) (vertices :
 
 end Purelib.RootIsolation.SquareRoot.Grid.RootEdgeBank
 
-
 namespace Purelib.Riemann.Meshes.GridLiftedFaces
 
 open Purelib.Topology.Mesh.IndexedQuadrilaterals (IndexedQuadrilateral)
@@ -163,42 +165,59 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {branches :
     higher}
   {frames : RootFrames bank.grid}
 
-open Purelib in
+set_option genInjectivity false in
+/-- Corner-sheet transport and boundary-closing equations around a regular face. -/
+structure LiftedFaceTransport (edges : RootEdgeBank frames)
+    (face : RegularFace bank) (sheet lowerRight upperRight upperLeft : Fin 2) : Prop where
+  /-- The lower-right sheet equals original bottom-side transport. -/
+  bottom_eq : lowerRight = (edges.edge (face.cell.bottomSide face.member)).forward.target sheet
+  /-- The upper-right sheet equals original right-side transport. -/
+  right_eq : upperRight = (edges.edge (face.cell.rightSide face.member)).forward.target lowerRight
+  /-- The upper-left sheet equals original top-side transport. -/
+  top_eq : upperLeft = (edges.edge (face.cell.topSide face.member)).forward.target upperRight
+  /-- Original left-side transport returns to the exact starting sheet. -/
+  closed : (edges.edge (face.cell.leftSide face.member)).forward.target upperLeft = sheet
+
 open Purelib.Data.Gaussian in
-open Purelib.Polynomial in
-open Purelib.RootIsolation in
+set_option genInjectivity false in
+/-- Vertex-bank index equations for the four corners of a lifted regular face quadrilateral. -/
+structure LiftedFaceCorners (vertices : VertexBank bank.grid)
+    (face : RegularFace bank) (sheet lowerRight upperRight upperLeft : Fin 2)
+    (quad : IndexedQuadrilateral vertices.count) : Prop where
+  /-- The first corner is the exact original anchor index on the starting sheet. -/
+  first_eq : quad.first = vertices.index face.cell.box.anchor (Cell.anchor_mem face.cell face.member) sheet
+  /-- The second corner is the original lower-right index on its retained sheet. -/
+  second_eq : quad.second =
+    vertices.index (Components.Basic.point face.cell.box.xUpper face.cell.box.yLower)
+      (face.cell.bottomSide face.member).vertices.2 lowerRight
+  /-- The third corner is the original upper-right index on its retained sheet. -/
+  third_eq : quad.third =
+    vertices.index (Components.Basic.point face.cell.box.xUpper face.cell.box.yUpper)
+      (face.cell.rightSide face.member).vertices.2 upperRight
+  /-- The fourth corner is the original upper-left index on its retained sheet. -/
+  fourth_eq : quad.fourth =
+    vertices.index (Components.Basic.point face.cell.box.xLower face.cell.box.yUpper)
+      (face.cell.topSide face.member).vertices.2 upperLeft
+
 set_option genInjectivity false in
 /-- A lifted regular face retaining exact sheet transport and its indexed quadrilateral.
 
 The four corners use the original vertex bank. Three transported corner sheets and the closing equation retain the
 original root-edge bank's complete boundary transport. -/
-structure LiftedFace (vertices : VertexBank bank.grid) (edges :
-  RootEdgeBank frames)
+structure LiftedFace (vertices : VertexBank bank.grid) (edges : RootEdgeBank frames)
     (face : RegularFace bank) (sheet : Fin 2) where
-  /-- The retained transported sheet at the original lower-right corner. -/ lowerRight : Fin 2
-  /-- The retained transported sheet at the original upper-right corner. -/ upperRight : Fin 2
-  /-- The retained transported sheet at the original upper-left corner. -/ upperLeft : Fin 2
-  /-- The lower-right sheet equals original bottom-side transport. -/ bottom_eq : lowerRight = (edges.edge
-    (face.cell.bottomSide face.member)).forward.target sheet
-  /-- The upper-right sheet equals original right-side transport. -/ right_eq : upperRight = (edges.edge
-    (face.cell.rightSide face.member)).forward.target lowerRight
-  /-- The upper-left sheet equals original top-side transport. -/ top_eq : upperLeft = (edges.edge (face.cell.topSide
-    face.member)).forward.target upperRight
-  /-- Original left-side transport returns to the exact starting sheet. -/ closed : (edges.edge (face.cell.leftSide
-    face.member)).forward.target upperLeft = sheet
-  /-- The retained quadrilateral over the original vertex-bank indices. -/ quad :
-    IndexedQuadrilateral vertices.count
-  /-- The first corner is the exact original anchor index on the starting sheet. -/ first_eq : quad.first =
-    vertices.index face.cell.box.anchor (Cell.anchor_mem face.cell face.member) sheet
-  /-- The second corner is the original lower-right index on its retained sheet. -/ second_eq : quad.second =
-    vertices.index (Components.Basic.point face.cell.box.xUpper face.cell.box.yLower)
-    (face.cell.bottomSide face.member).vertices.2 lowerRight
-  /-- The third corner is the original upper-right index on its retained sheet. -/ third_eq : quad.third =
-    vertices.index (Components.Basic.point face.cell.box.xUpper face.cell.box.yUpper)
-    (face.cell.rightSide face.member).vertices.2 upperRight
-  /-- The fourth corner is the original upper-left index on its retained sheet. -/ fourth_eq : quad.fourth =
-    vertices.index (Components.Basic.point face.cell.box.xLower face.cell.box.yUpper)
-    (face.cell.topSide face.member).vertices.2 upperLeft
+  /-- The retained transported sheet at the original lower-right corner. -/
+  lowerRight : Fin 2
+  /-- The retained transported sheet at the original upper-right corner. -/
+  upperRight : Fin 2
+  /-- The retained transported sheet at the original upper-left corner. -/
+  upperLeft : Fin 2
+  /-- The side-transport and closing equations for the retained corner sheets. -/
+  transport : LiftedFaceTransport edges face sheet lowerRight upperRight upperLeft
+  /-- The retained quadrilateral over the original vertex-bank indices. -/
+  quad : IndexedQuadrilateral vertices.count
+  /-- The vertex-bank corner index equations for the retained quadrilateral. -/
+  corners : LiftedFaceCorners vertices face sheet lowerRight upperRight upperLeft quad
 
 constructive_injectivity LiftedFace
 
@@ -206,6 +225,55 @@ namespace LiftedFace
 
 variable {vertices : VertexBank bank.grid} {edges :
   RootEdgeBank frames} {face : RegularFace bank} {sheet : Fin 2}
+
+/-- The lower-right sheet equals original bottom-side transport. -/
+theorem bottom_eq (lifted : LiftedFace vertices edges face sheet) :
+    lifted.lowerRight = (edges.edge (face.cell.bottomSide face.member)).forward.target sheet :=
+  lifted.transport.bottom_eq
+
+/-- The upper-right sheet equals original right-side transport. -/
+theorem right_eq (lifted : LiftedFace vertices edges face sheet) :
+    lifted.upperRight = (edges.edge (face.cell.rightSide face.member)).forward.target lifted.lowerRight :=
+  lifted.transport.right_eq
+
+/-- The upper-left sheet equals original top-side transport. -/
+theorem top_eq (lifted : LiftedFace vertices edges face sheet) :
+    lifted.upperLeft = (edges.edge (face.cell.topSide face.member)).forward.target lifted.upperRight :=
+  lifted.transport.top_eq
+
+/-- Original left-side transport returns to the exact starting sheet. -/
+theorem closed (lifted : LiftedFace vertices edges face sheet) :
+    (edges.edge (face.cell.leftSide face.member)).forward.target lifted.upperLeft = sheet :=
+  lifted.transport.closed
+
+/-- The first corner is the exact original anchor index on the starting sheet. -/
+theorem first_eq (lifted : LiftedFace vertices edges face sheet) :
+    lifted.quad.first = vertices.index face.cell.box.anchor (Cell.anchor_mem face.cell face.member) sheet :=
+  lifted.corners.first_eq
+
+open Purelib.Data.Gaussian in
+/-- The second corner is the original lower-right index on its retained sheet. -/
+theorem second_eq (lifted : LiftedFace vertices edges face sheet) :
+    lifted.quad.second =
+      vertices.index (Components.Basic.point face.cell.box.xUpper face.cell.box.yLower)
+        (face.cell.bottomSide face.member).vertices.2 lifted.lowerRight :=
+  lifted.corners.second_eq
+
+open Purelib.Data.Gaussian in
+/-- The third corner is the original upper-right index on its retained sheet. -/
+theorem third_eq (lifted : LiftedFace vertices edges face sheet) :
+    lifted.quad.third =
+      vertices.index (Components.Basic.point face.cell.box.xUpper face.cell.box.yUpper)
+        (face.cell.rightSide face.member).vertices.2 lifted.upperRight :=
+  lifted.corners.third_eq
+
+open Purelib.Data.Gaussian in
+/-- The fourth corner is the original upper-left index on its retained sheet. -/
+theorem fourth_eq (lifted : LiftedFace vertices edges face sheet) :
+    lifted.quad.fourth =
+      vertices.index (Components.Basic.point face.cell.box.xLower face.cell.box.yUpper)
+        (face.cell.topSide face.member).vertices.2 lifted.upperLeft :=
+  lifted.corners.fourth_eq
 
 open Purelib.Curves.Hyperelliptic in
 open Purelib.Data.Gaussian in
@@ -237,20 +305,22 @@ the quadrilateral retains the exact vertex-bank indices. -/
   { lowerRight := lowerRight
     upperRight := upperRight
     upperLeft := upperLeft
-    bottom_eq := rfl
-    right_eq := rfl
-    top_eq := rfl
-    closed :=
-      RootContinuation.GridRootWalks.BranchCellBank.RegularFace.sharedTransport_identity
-      face edges sheet
+    transport :=
+      { bottom_eq := rfl
+        right_eq := rfl
+        top_eq := rfl
+        closed :=
+          RootContinuation.GridRootWalks.BranchCellBank.RegularFace.sharedTransport_identity
+            face edges sheet }
     quad := ⟨vertices.index face.cell.box.anchor (Cell.anchor_mem face.cell face.member) sheet,
       vertices.index _ (face.cell.bottomSide face.member).vertices.2 lowerRight,
       vertices.index _ (face.cell.rightSide face.member).vertices.2 upperRight,
       vertices.index _ (face.cell.topSide face.member).vertices.2 upperLeft⟩
-    first_eq := rfl
-    second_eq := rfl
-    third_eq := rfl
-    fourth_eq := rfl }
+    corners :=
+      { first_eq := rfl
+        second_eq := rfl
+        third_eq := rfl
+        fourth_eq := rfl } }
 
 open Purelib.Data.Gaussian in
 /-- The retained lifted quadrilateral has exactly the four coordinates of its original regular cell. -/
@@ -304,7 +374,7 @@ open Purelib.Geometry.Rectangle.Partition
 open Purelib.Integration.Energy
 /-- The first retained lifted triangle has coordinate area equal to half the original cell content. -/
 theorem firstTriangle_area (lifted : LiftedFace vertices edges face sheet) :
-    AffineTriangle.coordinateTriangleArea (vertices.coordinate lifted.quad.first)
+    coordinateTriangleArea (vertices.coordinate lifted.quad.first)
       (vertices.coordinate lifted.quad.second) (vertices.coordinate lifted.quad.third) =
       Box.Content.boxContent face.cell.box / 2 := by
   rw [lifted.coordinates.1, lifted.coordinates.2.1, lifted.coordinates.2.2.1]
@@ -312,7 +382,7 @@ theorem firstTriangle_area (lifted : LiftedFace vertices edges face sheet) :
 
 /-- The second retained lifted triangle has coordinate area equal to half the original cell content. -/
 theorem secondTriangle_area (lifted : LiftedFace vertices edges face sheet) :
-    AffineTriangle.coordinateTriangleArea (vertices.coordinate lifted.quad.first)
+    coordinateTriangleArea (vertices.coordinate lifted.quad.first)
       (vertices.coordinate lifted.quad.third) (vertices.coordinate lifted.quad.fourth) =
       Box.Content.boxContent face.cell.box / 2 := by
   rw [lifted.coordinates.1, lifted.coordinates.2.2.1, lifted.coordinates.2.2.2]
@@ -326,14 +396,14 @@ open Purelib.Geometry.Rational
 open Purelib.Integration.Energy
 /-- The first retained lifted triangle has strictly positive coordinate area. -/
 theorem firstTriangle_positive (lifted : LiftedFace vertices edges face sheet) :
-    0 < AffineTriangle.coordinateTriangleArea (vertices.coordinate lifted.quad.first)
+    0 < coordinateTriangleArea (vertices.coordinate lifted.quad.first)
       (vertices.coordinate lifted.quad.second) (vertices.coordinate lifted.quad.third) := by
   rw [lifted.firstTriangle_area]
   exact Fraction.Order.Field.div_pos_direct (Box.Content.boxContent_pos_of_proper face.cell.box_proper) (by decide)
 
 /-- The second retained lifted triangle has strictly positive coordinate area. -/
 theorem secondTriangle_positive (lifted : LiftedFace vertices edges face sheet) :
-    0 < AffineTriangle.coordinateTriangleArea (vertices.coordinate lifted.quad.first)
+    0 < coordinateTriangleArea (vertices.coordinate lifted.quad.first)
       (vertices.coordinate lifted.quad.third) (vertices.coordinate lifted.quad.fourth) := by
   rw [lifted.secondTriangle_area]
   exact Fraction.Order.Field.div_pos_direct (Box.Content.boxContent_pos_of_proper face.cell.box_proper) (by decide)

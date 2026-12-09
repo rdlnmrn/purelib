@@ -38,30 +38,36 @@ open Purelib.RootIsolation.FTA.Positive
       (findBoxCell tail box).map fun found =>
         ⟨found.val, List.Mem.tail _ found.property.1, found.property.2⟩
 
-/-- A fitting member of the original cell list makes the finite lookup succeed.
+/-- The finite lookup succeeds if and only if some original cell in the list contains the box's real interval.
 
 The returned cell may be an earlier fitting member; the list order and the
 original box are unchanged. -/
 theorem findBoxCell_complete {n : Nat} {piece : RawPiece n} (cells : List (ParameterCell piece))
-    (box : Box) (cell : ParameterCell piece) (member : cell ∈ cells)
-    (lower : cell.lower ≤ box.xLower) (upper : box.xUpper ≤ cell.upper) :
-    (findBoxCell cells box).isSome = true := by
-  induction cells with
-  | nil => cases member
-  | cons head tail ih =>
-    cases member with
-    | head =>
-      rw [findBoxCell, dite_eq_left ⟨lower, upper⟩]
-      rfl
-    | tail _ member =>
-      by_cases fits : head.lower ≤ box.xLower ∧ box.xUpper ≤ head.upper
-      · rw [findBoxCell, dite_eq_left fits]
+    (box : Box) :
+    (findBoxCell cells box).isSome = true ↔
+      ∃ cell ∈ cells, cell.lower ≤ box.xLower ∧ box.xUpper ≤ cell.upper := by
+  constructor
+  · intro found
+    cases read : findBoxCell cells box with
+    | none => rw [read] at found; cases found
+    | some entry => exact ⟨entry.val, entry.property.1, entry.property.2.1, entry.property.2.2⟩
+  · rintro ⟨cell, member, lower, upper⟩
+    induction cells with
+    | nil => cases member
+    | cons head tail ih =>
+      cases member with
+      | head =>
+        rw [findBoxCell, dite_eq_left ⟨lower, upper⟩]
         rfl
-      · rw [findBoxCell, dite_eq_right fits]
-        have found := ih member
-        cases reading : findBoxCell tail box with
-        | none => rw [reading] at found; cases found
-        | some _ => rfl
+      | tail _ member =>
+        by_cases fits : head.lower ≤ box.xLower ∧ box.xUpper ≤ head.upper
+        · rw [findBoxCell, dite_eq_left fits]
+          rfl
+        · rw [findBoxCell, dite_eq_right fits]
+          have found := ih member
+          cases reading : findBoxCell tail box with
+          | none => rw [reading] at found; cases found
+          | some _ => rfl
 
 /-- Read the original mesh selected by a piece index. -/
 @[expose] def PieceMeshes.atIndex {n : Nat} : {pieces : List (RawPiece n)} →
@@ -147,7 +153,7 @@ theorem RootCellLocation.locationCell_bounds (located : RootCellLocation root in
 theorem RootCellLocation.boundary_slice_not_zero (located : RootCellLocation root index mesh)
     {hermitian : CoefficientHermitian (located.location root chain source agreement real sameReal index mesh).piece}
     {boundary : Rational}
-    (prepared : BoundaryPreparation (located.location root chain source agreement real sameReal index mesh).piece
+    (prepared : BoundaryWitness (located.location root chain source agreement real sameReal index mesh).piece
       hermitian (located.locationCell root chain source agreement real sameReal index mesh) boundary)
     (clear : EndpointClear prepared.anchor.diagonalization)
     (paid : 4 * ((n : Rational) * prepared.variation) ≤ clear.inverse.actionGap)
@@ -166,7 +172,7 @@ theorem RootCellLocation.prepared_boundaries_not_zero
     {left right epsilon : Rational} (positive : 0 < epsilon) (budget : Nat)
     (ordered : left ≤ right) (height : Rational) (heightPositive : 0 < height)
     (proper : (spectralRectangle left right height ordered heightPositive).Proper)
-    (chain : Chain pieces) (source : GeometricApproximation)
+    (source : GeometricApproximation)
     (agreement : Equivalence.NamedEquivalent root.value.name source.toApproximation.toNamed)
     (real : ∀ stage, (source.sample stage).im = 0)
     (sameReal : ∀ stage, (source.sample stage).re = (root.approximation.sample stage).re)
@@ -188,13 +194,25 @@ theorem RootCellLocation.prepared_boundaries_not_zero
   | leftUnpaid _ => exact True.intro
   | rightUnpaid _ => exact True.intro
   | paid leftClear _ leftPaid _ rightClear _ rightPaid _ _ _ _ _ _ _ =>
-    let original := located.location root chain source agreement real sameReal index mesh
+    let stages := fun stage : Nat => located.stage + stage
+    have above : ∀ stage, stage ≤ stages stage := fun stage => Nat.le_add_left stage located.stage
+    let selected := source.selectStages stages above
+    have selectedAgreement := agreement.trans (source.selectedStages_equivalent stages above).toNamed
+    have selectedReal : ∀ stage, (selected.sample stage).im = 0 := fun stage => by
+      change ((source.selectStages stages above).sample stage).im = 0
+      rw [GeometricApproximation.selectStages_sample]
+      exact real (stages stage)
+    have bounds : ∀ stage, located.cell.lower ≤ (selected.sample stage).re ∧
+        (selected.sample stage).re ≤ located.cell.upper := fun stage => by
+      change located.cell.lower ≤ ((source.selectStages stages above).sample stage).re ∧
+        ((source.selectStages stages above).sample stage).re ≤ located.cell.upper
+      rw [GeometricApproximation.selectStages_sample, sameReal]
+      have inside := root.sample_state_inside located.stage (located.stage + stage) (Nat.le_add_right _ _)
+      exact ⟨located.fit.1.trans inside.1, inside.2.1.trans located.fit.2⟩
     exact ⟨prepared.leftBoundary.slice_not_zero leftClear leftPaid cache leftSlice root.value
-        original.source original.agreement original.real
-        (located.sample_bounds root chain source agreement real sameReal index mesh),
+        selected selectedAgreement selectedReal bounds,
       prepared.rightBoundary.slice_not_zero rightClear rightPaid cache rightSlice root.value
-        original.source original.agreement original.real
-        (located.sample_bounds root chain source agreement real sameReal index mesh)⟩
+        selected selectedAgreement selectedReal bounds⟩
 
 set_option genInjectivity false in
 /-- A bounded scan retains each inspected original root box and any unresolved cell boundary. -/
@@ -272,7 +290,8 @@ theorem RootCellAttempt.location_isSome_of_fit {start budget : Nat}
     intro stage lower upper cell member first last
     by_cases atStart : stage = startIndex
     · subst stage
-      have present := findBoxCell_complete mesh.cells (root.stateAt startIndex).box cell member first last
+      have present := (findBoxCell_complete mesh.cells (root.stateAt startIndex).box).mpr
+        ⟨cell, member, first, last⟩
       rw [← boxEq, unresolved] at present
       cases present
     · apply ih stage (by omega0) (by omega0) cell member first last
@@ -314,7 +333,7 @@ theorem RootCellAttempt.location_stage_bounds {start budget : Nat}
 
 The two separation stages refer to the cell's actual endpoints; axis and
 overlap evidence determine the side of each separated endpoint. -/
-theorem ParameterCell.fit_of_separations (cell : ParameterCell (pieces.get index))
+theorem ParameterCell.fit_of_separations {piece : RawPiece n} (cell : ParameterCell piece)
     {leftStage rightStage stage : Nat} (leftOrder : leftStage ≤ stage) (rightOrder : rightStage ≤ stage)
     (left : Box.SeparationCertificate (root.stateAt leftStage).box (Box.Point.pointBox ⟨cell.lower, 0⟩))
     (right : Box.SeparationCertificate (root.stateAt rightStage).box (Box.Point.pointBox ⟨cell.upper, 0⟩))
@@ -354,7 +373,7 @@ theorem RootCellAttempt.location_isSome_of_separations {start budget : Nat}
     (Purelib.Data.Nat.Order.le_max_left _ _).trans (Purelib.Data.Nat.Order.le_max_right _ _)
   have rightOrder : rightStage ≤ stage :=
     (Purelib.Data.Nat.Order.le_max_right _ _).trans (Purelib.Data.Nat.Order.le_max_right _ _)
-  have fit := cell.fit_of_separations root index leftOrder rightOrder left right axis overlap
+  have fit := cell.fit_of_separations root leftOrder rightOrder left right axis overlap
   exact attempt.location_isSome_of_fit root index mesh stage startOrder covers cell member fit.1.le fit.2.le
 
 /-- Read the first boundary cell of the original nonempty piece mesh. -/
@@ -537,7 +556,7 @@ def RootCellAttempt.preparationOfSeparations {left right epsilon : Rational} (po
     (Purelib.Data.Nat.Order.le_max_left _ _).trans (Purelib.Data.Nat.Order.le_max_right _ _)
   have rightOrder : rightStage ≤ stage :=
     (Purelib.Data.Nat.Order.le_max_right _ _).trans (Purelib.Data.Nat.Order.le_max_right _ _)
-  have fit := cell.fit_of_separations root index leftOrder rightOrder leftClear rightClear axis overlap
+  have fit := cell.fit_of_separations root leftOrder rightOrder leftClear rightClear axis overlap
   exact attempt.preparationOfFit root index mesh positive preparationBudget ordered height heightPositive proper
     prepared stage startOrder covers cell member fit.1.le fit.2.le
 
@@ -603,8 +622,8 @@ def PathMeshAttempts.atRootJoin {left right epsilon : Rational} (positive : 0 < 
       join.first = pieces.get location.leftIndex ∧ join.next = pieces.get location.rightIndex}
   | _, _, _, .here (left := first) (right := next) (bounds := bounds) (entries := entries) _,
       .cons firstHermitian firstMesh firstPrepared (.cons nextHermitian nextMesh nextPrepared _) =>
-    ⟨⟨first, next, bounds, entries, firstHermitian, nextHermitian,
-      firstMesh.last, nextMesh.head, firstMesh.last_upper, nextMesh.head_lower,
+    ⟨⟨first, next, firstMesh.last, nextMesh.head,
+      ⟨bounds, entries, firstHermitian, nextHermitian, firstMesh.last_upper, nextMesh.head_lower⟩,
       firstPrepared.last positive budget ordered height heightPositive proper,
       nextPrepared.head positive budget ordered height heightPositive proper⟩, rfl, rfl⟩
   | _, _, _, .later location, .cons _ _ _ remaining =>

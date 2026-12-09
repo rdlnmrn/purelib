@@ -2,6 +2,8 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Map
 import Purelib.Data.List.Flatten
+import Purelib.Data.List.Append
+import Purelib.Data.List.Reverse
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.Vector.Basic
@@ -164,6 +166,164 @@ theorem fans_area {target : Nat} (vertex : Fin count → Fin target) (points : F
           Stokes.edgeListArea_append]
       ring1
 
+open Purelib.Topology.Mesh.EdgeCancellation
+
+/-- A nonempty exact path retains its two radial endpoint edges and every internal radial pair. -/
+private theorem fan_path_incidence (apex : Fin count)
+    {word : List (Stokes.OrientedEdge count)} {first last : Fin count}
+    (path : PathEndpoints OrientedEdge.start OrientedEdge.finish word first last) :
+    word ≠ [] → ∃ internal : List (Stokes.OrientedEdge count),
+      Stokes.EdgeReordering ((BoundaryCaps.fan apex word).flatMap OrientedTriangle.boundary)
+        ((word.reverse.map OrientedEdge.reverse) ++ [⟨apex, last⟩, ⟨first, apex⟩] ++
+          Stokes.pairedEdgeOccurrences internal) := by
+  induction path with
+  | nil _ =>
+      intro nonempty
+      exact (nonempty rfl).elim
+  | @cons edge tail last path ih =>
+      intro _nonempty
+      cases tail with
+      | nil =>
+          have finishes : edge.finish = last := path.nil_eq
+          cases finishes
+          refine ⟨[], ?_⟩
+          change Stokes.EdgeReordering
+            [⟨apex, edge.finish⟩, edge.reverse, ⟨edge.start, apex⟩]
+            [edge.reverse, ⟨apex, edge.finish⟩, ⟨edge.start, apex⟩]
+          exact .swap _ _ _
+      | cons next remaining =>
+          obtain ⟨internal, ordering⟩ := ih (by intro empty; cases empty)
+          let radial : Stokes.OrientedEdge count := ⟨apex, edge.finish⟩
+          let initial : Stokes.OrientedEdge count := ⟨edge.start, apex⟩
+          let final : Stokes.OrientedEdge count := ⟨apex, last⟩
+          let reversed : List (Stokes.OrientedEdge count) :=
+            (next :: remaining).reverse.map OrientedEdge.reverse
+          let pairs := Stokes.pairedEdgeOccurrences internal
+          have retained : Stokes.EdgeReordering
+              ([radial, edge.reverse, initial] ++
+                (BoundaryCaps.fan apex (next :: remaining)).flatMap OrientedTriangle.boundary)
+              ([radial, edge.reverse, initial] ++ reversed ++ [final, radial.reverse] ++ pairs) :=
+            EdgeReordering.append_left [radial, edge.reverse, initial] ordering
+          have moved : Stokes.EdgeReordering
+              ([radial, edge.reverse, initial] ++ reversed ++ [final, radial.reverse] ++ pairs)
+              (reversed ++ [radial, edge.reverse, initial] ++ [final, radial.reverse] ++ pairs) := by
+            simpa only [-eq_self, -iff_self, Append.append_assoc] using
+              EdgeReordering.append_swap [radial, edge.reverse, initial] reversed
+                ([final, radial.reverse] ++ pairs)
+          have localOrder : Stokes.EdgeReordering
+              (radial :: edge.reverse :: initial :: final :: radial.reverse :: pairs)
+              (edge.reverse :: final :: initial :: radial :: radial.reverse :: pairs) :=
+            (EdgeReordering.swap radial edge.reverse _).trans
+              ((EdgeReordering.cons edge.reverse
+                (EdgeReordering.cons radial (EdgeReordering.swap initial final _))).trans
+                ((EdgeReordering.cons edge.reverse (EdgeReordering.swap radial final _)).trans
+                  (EdgeReordering.cons edge.reverse
+                    (EdgeReordering.cons final (EdgeReordering.swap radial initial _)))))
+          have complete : Stokes.EdgeReordering
+              ([radial, edge.reverse, initial] ++
+                (BoundaryCaps.fan apex (next :: remaining)).flatMap OrientedTriangle.boundary)
+              (reversed ++ edge.reverse :: final :: initial :: radial :: radial.reverse :: pairs) := by
+            have shifted := EdgeReordering.append_left reversed localOrder
+            have regrouped : Stokes.EdgeReordering
+                (reversed ++ [radial, edge.reverse, initial] ++ [final, radial.reverse] ++ pairs)
+                (reversed ++ edge.reverse :: final :: initial :: radial :: radial.reverse :: pairs) := by
+              simpa only [-eq_self, -iff_self, Append.append_assoc, List.cons_append, List.nil_append] using shifted
+            exact retained.trans (moved.trans regrouped)
+          have reverseEdges :
+              ((edge :: next :: remaining).reverse.map OrientedEdge.reverse) =
+                reversed ++ [edge.reverse] :=
+            (congrArg (fun edges : List (Stokes.OrientedEdge count) =>
+              edges.map OrientedEdge.reverse) (Reverse.reverse_cons edge (next :: remaining))).trans
+                (Map.map_append OrientedEdge.reverse (next :: remaining).reverse [edge])
+          refine ⟨radial :: internal, ?_⟩
+          change Stokes.EdgeReordering
+            ([radial, edge.reverse, initial] ++
+              (BoundaryCaps.fan apex (next :: remaining)).flatMap OrientedTriangle.boundary) _
+          rewrite [reverseEdges]
+          change Stokes.EdgeReordering _
+            ((reversed ++ [edge.reverse]) ++ [final, initial] ++ radial :: radial.reverse :: pairs)
+          simpa only [-eq_self, -iff_self, Append.append_assoc, List.cons_append, List.nil_append] using complete
+
+/-- A closed original fan has exactly the reversed path boundary and its radial opposite pairs. -/
+private theorem closed_fan_incidence (apex : Fin count) (word : List (Stokes.OrientedEdge count))
+    {anchor : Fin count}
+    (closed : PathEndpoints OrientedEdge.start OrientedEdge.finish word anchor anchor) :
+    ∃ internal : List (Stokes.OrientedEdge count),
+      Stokes.EdgeReordering ((BoundaryCaps.fan apex word).flatMap OrientedTriangle.boundary)
+        ((word.reverse.map OrientedEdge.reverse) ++ Stokes.pairedEdgeOccurrences internal) := by
+  cases word with
+  | nil => exact ⟨[], .nil⟩
+  | cons edge remaining =>
+      obtain ⟨internal, ordering⟩ := fan_path_incidence apex closed (by intro empty; cases empty)
+      refine ⟨⟨apex, anchor⟩ :: internal, ?_⟩
+      have pairsRead : Stokes.pairedEdgeOccurrences (⟨apex, anchor⟩ :: internal) =
+          ⟨apex, anchor⟩ :: ⟨anchor, apex⟩ :: Stokes.pairedEdgeOccurrences internal := rfl
+      rewrite [pairsRead]
+      simpa only [-eq_self, -iff_self, Append.append_assoc, List.cons_append, List.nil_append] using ordering
+
+/-- Fans on closed original component words retain their exact reversed boundary incidence.
+
+Every triangle boundary occurrence is retained. The remaining occurrences
+are original radial edges paired with their opposites, even when labels
+or apices repeat. No geometric positivity, nonloop or injectivity
+hypothesis is needed, and no executable cancellation search is performed.
+-/
+theorem fans_incidence {target : Nat} (vertex : Fin count → Fin target)
+    (words : List (List (Stokes.OrientedEdge count))) (apex : Fin words.length → Fin target)
+    (closed : ∀ word ∈ words, ∃ anchor,
+      PathEndpoints OrientedEdge.start OrientedEdge.finish word anchor anchor) :
+    ∃ internal : List (Stokes.OrientedEdge target),
+      Stokes.EdgeReordering ((BoundaryCaps.fans vertex words apex).flatMap OrientedTriangle.boundary)
+        (((words.flatten.map (OrientedEdge.map vertex)).reverse.map OrientedEdge.reverse) ++
+          Stokes.pairedEdgeOccurrences internal) := by
+  induction words with
+  | nil => exact ⟨[], .nil⟩
+  | cons word words ih =>
+      obtain ⟨anchor, path⟩ := closed word List.mem_cons_self
+      obtain ⟨firstInternal, firstOrder⟩ := closed_fan_incidence (apex 0)
+        (word.map (OrientedEdge.map vertex)) (SewingProjection.pathEndpoints_map vertex path)
+      obtain ⟨lastInternal, lastOrder⟩ := ih (fun index => apex index.succ)
+        (fun other member => closed other (List.mem_cons_of_mem word member))
+      let firstBoundary := (word.map (OrientedEdge.map vertex)).reverse.map OrientedEdge.reverse
+      let lastBoundary := (words.flatten.map (OrientedEdge.map vertex)).reverse.map OrientedEdge.reverse
+      let firstPairs := Stokes.pairedEdgeOccurrences firstInternal
+      let lastPairs := Stokes.pairedEdgeOccurrences lastInternal
+      have assembled : Stokes.EdgeReordering
+          ((BoundaryCaps.fan (apex 0) (word.map (OrientedEdge.map vertex))).flatMap
+              OrientedTriangle.boundary ++
+            (BoundaryCaps.fans vertex words (fun index => apex index.succ)).flatMap OrientedTriangle.boundary)
+          ((firstBoundary ++ firstPairs) ++ (lastBoundary ++ lastPairs)) :=
+        (EdgeReordering.append_right firstOrder _).trans
+          (EdgeReordering.append_left (firstBoundary ++ firstPairs) lastOrder)
+      have interleaved : Stokes.EdgeReordering
+          ((firstBoundary ++ firstPairs) ++ (lastBoundary ++ lastPairs))
+          ((firstBoundary ++ lastBoundary) ++ (firstPairs ++ lastPairs)) := by
+        simpa only [Append.append_assoc] using
+          EdgeReordering.append_left firstBoundary
+            (EdgeReordering.append_swap firstPairs lastBoundary lastPairs)
+      have reversed : Stokes.EdgeReordering
+          ((firstBoundary ++ lastBoundary) ++ (firstPairs ++ lastPairs))
+          ((lastBoundary ++ firstBoundary) ++ (firstPairs ++ lastPairs)) := by
+        simpa only [Append.append_assoc] using
+          EdgeReordering.append_swap firstBoundary lastBoundary (firstPairs ++ lastPairs)
+      have complete := assembled.trans (interleaved.trans reversed)
+      have allFaces :
+          ((BoundaryCaps.fans vertex (word :: words) apex).flatMap OrientedTriangle.boundary) =
+            (BoundaryCaps.fan (apex 0) (word.map (OrientedEdge.map vertex))).flatMap
+                OrientedTriangle.boundary ++
+              (BoundaryCaps.fans vertex words (fun index => apex index.succ)).flatMap
+                OrientedTriangle.boundary :=
+        Flatten.flatMap_append OrientedTriangle.boundary _ _
+      have boundaryRead :
+          (((word :: words).flatten.map (OrientedEdge.map vertex)).reverse.map OrientedEdge.reverse) =
+            lastBoundary ++ firstBoundary := by
+        change ((word ++ words.flatten).map (OrientedEdge.map vertex)).reverse.map OrientedEdge.reverse = _
+        rewrite [Map.map_append, Reverse.reverse_append, Map.map_append]
+        rfl
+      refine ⟨firstInternal ++ lastInternal, ?_⟩
+      rewrite [allFaces, boundaryRead, Stokes.pairedEdgeOccurrences_append]
+      exact complete
+
 end
 
 set_option genInjectivity false in
@@ -191,6 +351,48 @@ The retained equations tie the materialized face list and triangulation to those
   ⟨faces, (OfFn.Basic.ofFn_congr (fun index => Data.Vector.Basic.vectorOfFn_apply _ index)).trans
     (OfFn.Basic.ofFn_getElem triangles),
     EdgeCancellation.triangulateFaces faces, fun _ => rfl⟩
+
+/-- Retain an original face vector and its already prepared triangulation.
+
+Only the face-count equality transports their indexed types. The supplied
+vector and complete mesh are returned directly; face materialization,
+edge cancellation and all geometric preparation remain outside this
+constructor.
+-/
+def ofTriangulation {faceCount : Nat} (triangles : List (Stokes.OrientedTriangle count))
+    (same : faceCount = triangles.length)
+    (faces : Data.Vector (Stokes.OrientedTriangle count) faceCount)
+    (faces_eq : List.ofFn faces = triangles)
+    (mesh : Stokes.Triangulation count faceCount)
+    (mesh_faces : ∀ index, mesh.faces index = faces index) : BoundaryCaps.Indexed triangles := by
+  cases same
+  exact ⟨faces, faces_eq, mesh, mesh_faces⟩
+
+/-- The retained mesh is precisely the original supplied mesh under its face-count transport. -/
+theorem ofTriangulation_mesh {faceCount : Nat} (triangles : List (Stokes.OrientedTriangle count))
+    (same : faceCount = triangles.length)
+    (faces : Data.Vector (Stokes.OrientedTriangle count) faceCount)
+    (faces_eq : List.ofFn faces = triangles)
+    (mesh : Stokes.Triangulation count faceCount)
+    (mesh_faces : ∀ index, mesh.faces index = faces index) :
+    (ofTriangulation triangles same faces faces_eq mesh mesh_faces).triangulation =
+      Eq.ndrec (motive := fun size => Stokes.Triangulation count size) mesh same := by
+  cases same
+  unfold ofTriangulation
+  rfl
+
+/-- Each retained face is read from the same original saved vector at the transported index. -/
+theorem ofTriangulation_face {faceCount : Nat} (triangles : List (Stokes.OrientedTriangle count))
+    (same : faceCount = triangles.length)
+    (faces : Data.Vector (Stokes.OrientedTriangle count) faceCount)
+    (faces_eq : List.ofFn faces = triangles)
+    (mesh : Stokes.Triangulation count faceCount)
+    (mesh_faces : ∀ index, mesh.faces index = faces index) (index : Fin triangles.length) :
+    (ofTriangulation triangles same faces faces_eq mesh mesh_faces).faces index =
+      faces (Fin.cast same.symm index) := by
+  cases same
+  unfold ofTriangulation
+  rfl
 
 /-- The cached triangulation boundary has the area of the original triangle list. -/
 theorem boundary_area {triangles : List (Stokes.OrientedTriangle count)} (indexed : BoundaryCaps.Indexed triangles)

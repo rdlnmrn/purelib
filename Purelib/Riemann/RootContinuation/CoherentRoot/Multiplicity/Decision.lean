@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Riemann.RootContinuation.CoherentRoot.Multiplicity.Index
-public import Purelib.Riemann.RootContinuation.CoherentRoot.PointComparison
+import Purelib.Riemann.RootContinuation.CoherentRoot.PointComparison
 public import Purelib.Approximation.Gaussian.Division.Prepared.Decision
 import Purelib.Approximation.Gaussian.Division.Prepared.Rational
 import Purelib.Approximation.Gaussian.Provenance.Rational.Basic

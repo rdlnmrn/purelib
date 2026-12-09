@@ -1,11 +1,10 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift
-import Purelib.Approximation.Rational.Geometric.Search
+public import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Data.Rat.Bounds.Square
 import Purelib.Data.Rat.Fraction.Order.Field
-import Purelib.Data.Rat.Interval.Bisection.Bracket.Approximation
 import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Inspection.Clearance
 import Purelib.Tactic.Ring
 

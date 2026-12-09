@@ -1,9 +1,11 @@
 module
+
+import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Data.Nat.Order
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Integration.Program.Gaussian.Basic
 import Purelib.Riemann.Periods.PeriodMatrix
-import Purelib.Algebra.FiniteSum.Fin
+public import Purelib.Riemann.Periods.PeriodMatrix.Pairing
 import Purelib.Approximation.Gaussian.Arithmetic.Neg
 import Purelib.Approximation.Gaussian.Coherent.Additive
 public import Purelib.Approximation.Gaussian.Coherent.FiniteSum
@@ -14,7 +16,6 @@ import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Sum.Congruence
-import Purelib.Approximation.Matrix
 import Purelib.Curves.Hyperelliptic.Basic
 import Purelib.Curves.Hyperelliptic.Integration.Algebraic.Period
 import Purelib.Integration.Path.Lifted.Program
@@ -22,8 +23,7 @@ public import Purelib.Integration.Path.Primitive
 import Purelib.Integration.Program.Comparison
 import Purelib.Integration.Program.Gaussian.Arithmetic
 import Purelib.Integration.Program.Gaussian.Name
-import Purelib.LinearAlgebra.Matrix.Multiplication
-public import Purelib.Topology.Polygon.Stokes
+import Purelib.Topology.Polygon.Stokes
 import Init.Core
 public import Init.Data.Fin.Lemmas
 import Init.Prelude
@@ -35,8 +35,12 @@ import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Vector.Basic
 import Purelib.Geometry.Path.Gaussian.Lifted.Family
 import Purelib.Geometry.Path.Gaussian.Lifted.Refinement
-import Purelib.LinearAlgebra.Gaussian.QuadraticForm
 import Purelib.Tactic.QuotientFreeOmega
+
+open Purelib.Approximation.Gaussian.Coherent.Additive.Sum (
+  sumNamed
+  sumNamed_respects
+)
 
 open Purelib
 
@@ -117,117 +121,39 @@ namespace Purelib.Curves.Hyperelliptic.Periods.Pairing
     (neg
       (numerator data column row))
 
-/-- The unnormalized first-bilinear-relation residual `(A Bᵀ - B Aᵀ)ᵢⱼ`. This is the quantity obtained directly by
-finite Stokes edge cancellation before applying any inverse or adjugate. -/
+/-- The unnormalized first-bilinear residual of the original hyperelliptic period matrices. -/
 @[expose] def periodPairingResidual {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
     (data : PeriodData curve) (row column : Fin genus) :
     Coherent.CoherentNamed :=
-  add
-    (matrixMul data.aMatrix (transpose data.bMatrix) row column)
-    (neg
-      (matrixMul data.bMatrix (transpose data.aMatrix) row column))
+  NamedMatrix.pairingResidual data.aMatrix data.bMatrix row column
 
-/-- Equal-index geometric realization of the unnormalized first-bilinear residual. Its finite samples use one
-synchronized sample of every A- and B-period entry, so they can be read literally as cut-polygon increments. -/
+/-- Equal-index geometric realization of the unnormalized hyperelliptic first-bilinear residual. -/
 @[expose] def synchronizedPeriodPairingResidual {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
     (data : PeriodData curve) (row column : Fin genus) :
     Gaussian.Geometric.GeometricApproximation :=
-  GeometricApproximation.sub
-    (ScaledInverseCertificate.geometricProductEntry
-      (geometricMatrixOfNamed data.aMatrix)
-      (ScaledInverseCertificate.geometricTranspose (geometricMatrixOfNamed data.bMatrix))
-      row column)
-    (ScaledInverseCertificate.geometricProductEntry
-      (geometricMatrixOfNamed data.bMatrix)
-      (ScaledInverseCertificate.geometricTranspose (geometricMatrixOfNamed data.aMatrix))
-      row column)
+  NamedMatrix.synchronizedPairingResidual data.aMatrix data.bMatrix row column
 
-/-- Every synchronized residual sample is exactly the finite symplectic pairing of the displayed rational A- and
-B-period matrices. -/
+/-- Each synchronized residual sample reads the finite symplectic pairing of the same A and B matrices. -/
 @[simp] theorem synchronizedPeriodPairingResidual_sample {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
     (data : PeriodData curve) (row column : Fin genus) (index : Nat) :
     (synchronizedPeriodPairingResidual data row column).sample index =
       Stokes.symplecticPairing
         (sampledMatrix data.aMatrix index)
-        (sampledMatrix data.bMatrix index) row column := by
-  unfold synchronizedPeriodPairingResidual
-  rw [GeometricApproximation.sub_sample,
-    ScaledInverseCertificate.geometricProductEntry_sample, ScaledInverseCertificate.geometricProductEntry_sample,
-    Multiplication.mul_apply,
-    Multiplication.mul_apply,
-    Stokes.symplecticPairing,
-    ← FiniteSum.Fin.sumFin_sub]
-  apply FiniteSum.Fin.sumFin_congr
-  intro cycle
-  simp only [
-    Matrix.sampleMatrix_apply,
-    ScaledInverseCertificate.geometricTranspose_apply, geometricMatrixOfNamed_apply,
-    GeometricApproximation.ofNamed_sample,
-    sampledMatrix_apply, -eq_self, -iff_self]
-  rfl
+        (sampledMatrix data.bMatrix index) row column :=
+  NamedMatrix.synchronizedPairingResidual_sample data.aMatrix data.bMatrix row column index
 
-/-- The actual stateful matrix expression realizes the synchronized finite symplectic pairing stream. This is the
-operational bridge from persistent period programs to exact polygon algebra. -/
+/-- The original stateful hyperelliptic residual realizes the synchronized first-bilinear stream. -/
 @[expose] def periodPairingResidual_equivalent_synchronized {genus : Nat}
     {curve : Basic.HyperellipticCurve genus}
     (data : PeriodData curve) (row column : Fin genus) :
     Gaussian.Equivalence.NamedEquivalent (periodPairingResidual data row
       column).name
       (geometricNamed
-        (synchronizedPeriodPairingResidual data row column)).name := by
-  let aSource := geometricMatrixOfNamed data.aMatrix
-  let bSource := geometricMatrixOfNamed data.bMatrix
-  let left := matrixMul data.aMatrix (transpose data.bMatrix) row column
-  let right := matrixMul data.bMatrix (transpose data.aMatrix) row column
-  let leftSource := ScaledInverseCertificate.geometricProductEntry aSource
-    (ScaledInverseCertificate.geometricTranspose bSource) row column
-  let rightSource := ScaledInverseCertificate.geometricProductEntry bSource
-    (ScaledInverseCertificate.geometricTranspose aSource) row column
-  have leftEquivalent : Gaussian.Equivalence.NamedEquivalent left.name
-      (geometricNamed leftSource).name := by
-    exact ScaledInverseCertificate.matrixMul_equivalent_geometricProduct
-      data.aMatrix (transpose data.bMatrix)
-      aSource (ScaledInverseCertificate.geometricTranspose bSource)
-      (fun matrixRow matrixColumn => by
-        simpa only [aSource, geometricMatrixOfNamed_apply] using
-          ScaledInverseCertificate.named_equivalent_geometricOfNamed
-            (data.aMatrix matrixRow matrixColumn))
-      (fun matrixRow matrixColumn => by
-        simpa only [transpose_apply, ScaledInverseCertificate.geometricTranspose_apply, bSource,
-          geometricMatrixOfNamed_apply] using
-          ScaledInverseCertificate.named_equivalent_geometricOfNamed
-            (data.bMatrix matrixColumn matrixRow))
-      row column
-  have rightEquivalent : Gaussian.Equivalence.NamedEquivalent right.name
-      (geometricNamed rightSource).name := by
-    exact ScaledInverseCertificate.matrixMul_equivalent_geometricProduct
-      data.bMatrix (transpose data.aMatrix)
-      bSource (ScaledInverseCertificate.geometricTranspose aSource)
-      (fun matrixRow matrixColumn => by
-        simpa only [bSource, geometricMatrixOfNamed_apply] using
-          ScaledInverseCertificate.named_equivalent_geometricOfNamed
-            (data.bMatrix matrixRow matrixColumn))
-      (fun matrixRow matrixColumn => by
-        simpa only [transpose_apply, ScaledInverseCertificate.geometricTranspose_apply, aSource,
-          geometricMatrixOfNamed_apply] using
-          ScaledInverseCertificate.named_equivalent_geometricOfNamed
-            (data.aMatrix matrixColumn matrixRow))
-      row column
-  have negativeEquivalent := Comparison.coherentNeg_equivalent_geometricNeg
-    right rightSource rightEquivalent
-  simpa only [periodPairingResidual,
-    synchronizedPeriodPairingResidual,
-    left, right, leftSource, rightSource, aSource, bSource,
-    GeometricApproximation.sub] using
-    Comparison.coherentAdd_equivalent_geometricAdd
-      left (neg right)
-      leftSource
-      (GeometricApproximation.neg
-        rightSource)
-      leftEquivalent negativeEquivalent
+        (synchronizedPeriodPairingResidual data row column)).name :=
+  NamedMatrix.pairingResidual_equivalent_synchronized data.aMatrix data.bMatrix row column
 
 /-- Synchronized doubled cut-polygon boundary stream. The factor two keeps all face and edge identities division-free.
 -/
@@ -611,7 +537,7 @@ end StokesClosure
         (sumNamed leftTerms)
         (neg
           (sumNamed rightTerms))).name := by
-    unfold periodPairingResidual
+    unfold periodPairingResidual NamedMatrix.pairingResidual
     exact Congruence.coherentAdd_respects
       (matrixMul data.aMatrix (transpose data.bMatrix) row column)
       (sumNamed leftTerms)
@@ -688,7 +614,7 @@ finite matrix-product sums and stateful commutativity of each displayed product.
       (periodPairingResidual data column row).name
       (add right
         (neg left)).name := by
-    unfold periodPairingResidual
+    unfold periodPairingResidual NamedMatrix.pairingResidual
     change Gaussian.Equivalence.NamedEquivalent
       (add swappedLeft
         (neg swappedRight)).name
@@ -776,7 +702,7 @@ unnormalized antisymmetric residual is zero. -/
       (periodPairingResidual data row row).name
       (add right
         (neg right)).name := by
-    unfold periodPairingResidual
+    unfold periodPairingResidual NamedMatrix.pairingResidual
     change Gaussian.Equivalence.NamedEquivalent
       (add left
         (neg right)).name

@@ -1,6 +1,7 @@
 module
 
-public import Purelib.Curves.Legendre.Paths.Frame
+public import Purelib.Curves.Legendre.PicardFuchs.Clearance.Path
+import Purelib.Curves.Legendre.Paths.Frame
 public import Purelib.Curves.Legendre.PicardFuchs.Clearance.Increment
 
 /-! # Original Legendre frames from quantitative parameter clearance

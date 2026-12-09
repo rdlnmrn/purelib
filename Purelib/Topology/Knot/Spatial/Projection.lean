@@ -3,7 +3,7 @@ module
 public import Purelib.Data.Fin.Bijection.Basic
 public import Purelib.Data.Fin.Bijection.Decomposition
 public import Purelib.Data.Fin.Bijection.Iteration
-public import Purelib.Data.List.OfFn.Basic
+import Purelib.Data.List.OfFn.Basic
 public import Purelib.Data.Rat.Fraction
 public import Purelib.Data.Rat.Fraction.Field
 public import Purelib.Data.Rat.Fraction.Order.Basic

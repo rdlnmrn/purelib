@@ -75,7 +75,7 @@ import Purelib.RootIsolation.Track.Basic
 import Purelib.Data.Gaussian.Fraction.NaturalDenominator
 import Purelib.Data.GaussianInt.Divisibility.Basic
 
-import Purelib.Data.ComplexContinuedFraction.Hurwitz.Trace
+import Purelib.NumberTheory.Approximation.Hurwitz.Trace
 import Purelib.Polynomial.Dense.Derivative
 import Purelib.Tactic.QuotientFreeOmega
 public import papers.RFAP.Chapters.Paper
@@ -103,6 +103,7 @@ open Purelib.NumberTheory.Approximation.Dirichlet.Window
 open Purelib.Data.GaussianInt
 open Purelib.Polynomial.Dense.Gaussian.Residual.NaturalDenominator
 open Purelib.Data.ComplexContinuedFraction.Hurwitz
+open Purelib.NumberTheory.Approximation.Hurwitz
 open Purelib.NumberTheory.Approximation.Dirichlet.Window.IndexOne.Bounds
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts
 open Purelib.Data.Gaussian.Norm

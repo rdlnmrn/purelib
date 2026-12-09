@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Riemann.Paths.ClearBoxPaths
-public import Purelib.Geometry.Rational.Affine.Segment
+import Purelib.Geometry.Rational.Affine.Segment
 import Purelib.Geometry.Rational.Box.Segment
 import Purelib.Polynomial.Geometry.ClearPath.Containment
 import Purelib.Data.Rat.Interval.ConvexCombination

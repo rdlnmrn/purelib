@@ -10,6 +10,7 @@ import Purelib.Data.List.Permutation
 import Purelib.Data.List.Rat.Linear
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Source-weighted overlaps of triangle fans and rational grid cells
 
@@ -30,7 +31,7 @@ open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Rational (Box)
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr)
 open Purelib.Algebra.FiniteSum.Rational.Squares
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Integration.Partition (Interval)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 

@@ -5,7 +5,6 @@ public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transpor
 import Purelib.Curves.Legendre.Periods.Jets.Source
 import Purelib.Data.Vector.Dependent
 import Purelib.Polynomial.Dense.Evaluation
-import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement.Program
 import Purelib.Data.List.DependentProduct
@@ -58,6 +57,7 @@ open Purelib.Data.List
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Refinement (Piece Layer)
 open Purelib.Geometry.Gaussian.UnitCircle.Quarter (UnitCircuitQuarter)
 open Purelib.Riemann.RootContinuation
+open Purelib.Riemann.RootContinuation.CoherentRoot.StateCache (Entry)
 open Purelib.Riemann.Topology.SquareRootContinuationChain (Owner)
 open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 open Purelib.Approximation
@@ -130,27 +130,43 @@ an entry reader.
 
 namespace CoefficientRequests
 
+section
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  Entry.next CoherentRoot.StateCache.first DensePolynomial.eval
+  Fraction.mul Fraction.add Fraction.div
+
+set_option genInjectivity false in
 /-- The retained coefficient Selections, common Source Request and six actual primitive caches before Point acquisition.
 
-This exact Sigma is the original request bank's numerical preparation
+This structure retains the original request bank's numerical preparation
 prefix. Its bounded entries and complete factory equalities retain the
 original model, power cache, scaled forms and finite search payments.
 -/
-@[expose] def Preparation (cached : PrimitiveTarget bounds original count)
+structure Preparation (cached : PrimitiveTarget bounds original count)
     (cache : Source.Cache cached.patch)
     (forms : DependentVector (fun channel : Fin 6 => WaistBounds site parameter
       (Specification.Table.forms parameter channel)))
     (initialAccuracy : AccuracyRequest) (modelFloor scalarFloor : Nat)
-    (target : Fraction.Rational) (positive : 0 < target) (sourceAccuracy : AccuracyRequest) : Type 1 :=
-  Σ selections : {actual : CoefficientSelections bounds cached forms initialAccuracy modelFloor scalarFloor target //
-      actual = DependentVector.ofFn (fun channel => coefficientSelections bounds cached (forms.get channel)
-        initialAccuracy modelFloor scalarFloor target positive
-        (Specification.Table.forms parameter channel).denominatorPairs)},
-  let commonFloor := selections.val.maximum (fun _ selected => selected.1.stage)
-  Σ requested : {actual : Source.Request cache commonFloor sourceAccuracy.tolerance //
-      actual = cache.request commonFloor sourceAccuracy.tolerance sourceAccuracy.positive},
-  {actual : CoefficientPrimitives bounds cached requested.val //
-      actual = DependentVector.ofFn (fun channel => requested.val.primitive channel)}
+    (target : Fraction.Rational) (positive : 0 < target) (sourceAccuracy : AccuracyRequest) : Type 1 where
+  /-- The materialized vector of six coefficient-stage selection pairs. -/
+  selections : CoefficientSelections bounds cached forms initialAccuracy modelFloor scalarFloor target
+  /-- The retained selections equal the original six-channel selection factory. -/
+  selections_eq : selections = DependentVector.ofFn (fun channel => coefficientSelections bounds cached
+    (forms.get channel) initialAccuracy modelFloor scalarFloor target positive
+    (Specification.Table.forms parameter channel).denominatorPairs)
+  /-- The common Source Request materialized at the maximum retained model stage. -/
+  requested : Source.Request cache (selections.maximum (fun _ selected => selected.1.stage))
+    sourceAccuracy.tolerance
+  /-- The retained Source Request equals the original cache request at that common model floor. -/
+  requested_eq : requested = cache.request (selections.maximum (fun _ selected => selected.1.stage))
+    sourceAccuracy.tolerance sourceAccuracy.positive
+  /-- The six coefficient primitives materialized from the retained common Source Request. -/
+  primitives : CoefficientPrimitives bounds cached requested
+  /-- The retained primitives equal the original six-channel primitive factory on the common request. -/
+  primitives_eq : primitives = DependentVector.ofFn (fun channel => requested.primitive channel)
+
+end
 
 /-- Compute and retain the original coefficient preparation once before acquiring any scalar Point or root triple. -/
 def prepare (cached : PrimitiveTarget bounds original count) (cache : Source.Cache cached.patch)
@@ -166,7 +182,7 @@ def prepare (cached : PrimitiveTarget bounds original count) (cache : Source.Cac
   let requested := cache.request commonFloor sourceAccuracy.tolerance sourceAccuracy.positive
   let primitives : CoefficientPrimitives bounds cached requested :=
     DependentVector.ofFn (fun channel => requested.primitive channel)
-  ⟨⟨selections, rfl⟩, ⟨requested, rfl⟩, ⟨primitives, rfl⟩⟩
+  ⟨selections, rfl, requested, rfl, primitives, rfl⟩
 
 /-- Six actual reweighted cells and their original paid coefficient requests on one retained scalar observation.
 
@@ -191,8 +207,8 @@ supplied preparation; no cell-factory equality replaces a supplied cache.
       (actual := leg.actual) (span := span) (inside := scalarInside)
       (radicand := Paths.polynomial parameter) (differential := Specification.Table.forms parameter 0)
       (polynomial := Paths.polynomial parameter) (count := count) (patch := cached.patch)
-      (sample := sample) (powers := prepared.2.1.val.models.powers)
-      base prepared.2.1.val.model_eq (prepared.2.2.val.get 0)) (channel : Fin 6) : Type 1 :=
+      (sample := sample) (powers := prepared.requested.models.powers)
+      base prepared.requested.model_eq (prepared.primitives.get 0)) (channel : Fin 6) : Type 1 :=
   Σ cell : {actual : Model (forms.get channel) pointReading scalarAccuracy //
       actual = Fin.cases
         (motive := fun channel : Fin 6 => Model (forms.get channel) pointReading scalarAccuracy)
@@ -202,11 +218,11 @@ supplied preparation; no cell-factory equality replaces a supplied cache.
       (actual := leg.actual) (span := span) (inside := scalarInside)
       (radicand := Paths.polynomial parameter) (differential := Specification.Table.forms parameter channel)
       (polynomial := Paths.polynomial parameter) (count := count) (patch := cached.patch)
-      (sample := sample) (powers := prepared.2.1.val.models.powers)
-      cell.val prepared.2.1.val.model_eq (prepared.2.2.val.get channel) //
-      cell.val.primitiveResidual (prepared.2.2.val.get channel).coefficient < target ∧
-        _actual.1 = rootRequest.1 ∧ HEq _actual.2.1 rootRequest.2.1 ∧
-          HEq _actual.2.2.val rootRequest.2.2.val}
+      (sample := sample) (powers := prepared.requested.models.powers)
+      cell.val prepared.requested.model_eq (prepared.primitives.get channel) //
+      cell.val.primitiveResidual (prepared.primitives.get channel).coefficient < target ∧
+        _actual.root = rootRequest.root ∧ HEq _actual.shared rootRequest.shared ∧
+          HEq _actual.comparison rootRequest.comparison}
 
 /-- The six stored typed outcomes of one supplied original scalar coefficient acquisition. -/
 @[expose] def Cells (cached : PrimitiveTarget bounds original count)
@@ -226,8 +242,8 @@ supplied preparation; no cell-factory equality replaces a supplied cache.
       (actual := leg.actual) (span := span) (inside := scalarInside)
       (radicand := Paths.polynomial parameter) (differential := Specification.Table.forms parameter 0)
       (polynomial := Paths.polynomial parameter) (count := count) (patch := cached.patch)
-      (sample := sample) (powers := prepared.2.1.val.models.powers)
-      base prepared.2.1.val.model_eq (prepared.2.2.val.get 0)) : Type 2 :=
+      (sample := sample) (powers := prepared.requested.models.powers)
+      base prepared.requested.model_eq (prepared.primitives.get 0)) : Type 2 :=
   DependentVector (fun channel : Fin 6 => Cell bounds cached pointReading sample cache forms
     initialAccuracy modelFloor scalarFloor target positive sourceAccuracy prepared scalarAccuracy
       base rootRequest channel)
@@ -251,35 +267,35 @@ def ofCell (cached : PrimitiveTarget bounds original count)
     (prepared : Preparation bounds cached cache forms initialAccuracy modelFloor scalarFloor
       target positive sourceAccuracy) (depth : Nat) (scalarAccuracy : AccuracyRequest)
     (accuracy_eq : scalarAccuracy.tolerance = quarterRadius initialAccuracy.tolerance depth)
-    (scalarPaid : prepared.1.val.maximum (fun _ selected => selected.2.stage) ≤ depth)
+    (scalarPaid : prepared.selections.maximum (fun _ selected => selected.2.stage) ≤ depth)
     (base : Model (forms.get 0) pointReading scalarAccuracy)
     (rootRequest : Model.CoefficientRequest (site := site) (parameter := parameter) (quarter := quarter)
       (positive := Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ 1))
       (actual := leg.actual) (span := span) (inside := scalarInside)
       (radicand := Paths.polynomial parameter) (differential := Specification.Table.forms parameter 0)
       (polynomial := Paths.polynomial parameter) (count := count) (patch := cached.patch)
-      (sample := sample) (powers := prepared.2.1.val.models.powers)
-      base prepared.2.1.val.model_eq (prepared.2.2.val.get 0))
+      (sample := sample) (powers := prepared.requested.models.powers)
+      base prepared.requested.model_eq (prepared.primitives.get 0))
     (contained : cached.patch.box.Contains (coordinate site parameter 2 quarter (by decide +kernel) span.lower)) :
     Cells bounds cached pointReading sample cache forms initialAccuracy modelFloor scalarFloor
       target positive sourceAccuracy prepared scalarAccuracy base rootRequest := by
-  let requested := prepared.2.1.val
-  let primitives := prepared.2.2.val
-  have selection_eq (channel : Fin 6) : prepared.1.val.get channel =
+  let requested := prepared.requested
+  let primitives := prepared.primitives
+  have selection_eq (channel : Fin 6) : prepared.selections.get channel =
       coefficientSelections bounds cached (forms.get channel) initialAccuracy modelFloor scalarFloor target positive
         (Specification.Table.forms parameter channel).denominatorPairs :=
     (congrArg (fun entries : CoefficientSelections bounds cached forms initialAccuracy modelFloor scalarFloor target =>
-      entries.get channel) prepared.1.property).trans (DependentVector.ofFn_get _ channel)
+      entries.get channel) prepared.selections_eq).trans (DependentVector.ofFn_get _ channel)
   have modelAfter (channel : Fin 6) :
       (coefficientSelections bounds cached (forms.get channel) initialAccuracy modelFloor scalarFloor target positive
         (Specification.Table.forms parameter channel).denominatorPairs).1.stage ≤ requested.selection.stage := by
-    have attained := prepared.1.val.get_le_maximum (fun _ selected => selected.1.stage) channel
+    have attained := prepared.selections.get_le_maximum (fun _ selected => selected.1.stage) channel
     rewrite [selection_eq channel] at attained
     exact attained.trans requested.selection.lower
   have scalarAfter (channel : Fin 6) :
       (coefficientSelections bounds cached (forms.get channel) initialAccuracy modelFloor scalarFloor target positive
         (Specification.Table.forms parameter channel).denominatorPairs).2.stage ≤ depth := by
-    have attained := prepared.1.val.get_le_maximum (fun _ selected => selected.2.stage) channel
+    have attained := prepared.selections.get_le_maximum (fun _ selected => selected.2.stage) channel
     rewrite [selection_eq channel] at attained
     exact attained.trans scalarPaid
   have payment (channel : Fin 6) (cell : Model (forms.get channel) pointReading scalarAccuracy)
@@ -304,19 +320,26 @@ def ofCell (cached : PrimitiveTarget bounds original count)
       rootRequest (forms.get channel.succ) rfl
       (fun point => by rewrite [DensePolynomial.eval_scale]; rfl)
       (primitives.get channel.succ) contained
-    have comparisonSame : HEq request.2.2.val rootRequest.2.2.val :=
+    have comparisonSame : HEq request.comparison rootRequest.comparison :=
       cast_heq (congrArg (fun retained => Gaussian.Equivalence.Observation.Comparison
-        retained rootRequest.2.1.val.rootReading scalarAccuracy.tolerance)
-          (base.rootReading_reweight (forms.get channel.succ))).symm rootRequest.2.2.val
+        retained rootRequest.shared.rootReading scalarAccuracy.tolerance)
+          (base.rootReading_reweight (forms.get channel.succ))).symm rootRequest.comparison
     exact ⟨⟨cell, rfl⟩, ⟨request, payment channel.succ cell request, rfl, HEq.rfl, comparisonSame⟩⟩))
 
+section
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  Entry.next CoherentRoot.StateCache.first DensePolynomial.eval
+  Fraction.mul Fraction.add Fraction.div
+
+set_option genInjectivity false in
 /-- The complete original scalar acquisition and its six typed outcomes on the same retained Point.
 
-This exact dependent pair names the existing result without changing its
-root, shared reading, complete Comparison or any original owner indices.
-It is a compact supplied-data view, not another nominal request family.
+This structure retains the original root request and six-channel outcome
+vector without changing its root, shared reading, complete Comparison or
+any original owner indices.
 -/
-@[expose] def Acquired (retained : Anchored bounds original count)
+structure Acquired (retained : Anchored bounds original count)
     (pointReading : Reading leg.actual span.lower scalarInside)
     (point : ScalarPoint bounds retained.target retained.sourcePoint pointReading)
     (cache : Source.Cache retained.target.patch)
@@ -327,70 +350,200 @@ It is a compact supplied-data view, not another nominal request family.
     (prepared : CoefficientRequests.Preparation bounds retained.target cache forms initialAccuracy
       modelFloor scalarFloor target positive sourceAccuracy)
     (scalarAccuracy : AccuracyRequest)
-    (base : Model (forms.get 0) pointReading scalarAccuracy) : Type 2 :=
-  Σ rootRequest : Model.CoefficientRequest (site := site) (parameter := parameter) (quarter := quarter)
-        (positive := Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ 1))
-        (actual := leg.actual) (span := span) (inside := scalarInside)
-        (radicand := Paths.polynomial parameter) (differential := Specification.Table.forms parameter 0)
-        (polynomial := Paths.polynomial parameter) (count := count) (patch := retained.target.patch)
-        (sample := point.sample) (powers := prepared.2.1.val.models.powers)
-        base prepared.2.1.val.model_eq (prepared.2.2.val.get 0),
-      CoefficientRequests.Cells bounds retained.target pointReading point.sample cache forms initialAccuracy
-        modelFloor scalarFloor target positive sourceAccuracy prepared scalarAccuracy base rootRequest
+    (base : Model (forms.get 0) pointReading scalarAccuracy) : Type 2 where
+  /-- The base-channel coefficient request retaining the root, shared reading and comparison. -/
+  rootRequest : Model.CoefficientRequest (site := site) (parameter := parameter) (quarter := quarter)
+    (positive := Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ 1))
+    (actual := leg.actual) (span := span) (inside := scalarInside)
+    (radicand := Paths.polynomial parameter) (differential := Specification.Table.forms parameter 0)
+    (polynomial := Paths.polynomial parameter) (count := count) (patch := retained.target.patch)
+    (sample := point.sample) (powers := prepared.requested.models.powers)
+    base prepared.requested.model_eq (prepared.primitives.get 0)
+  /-- The six stored typed coefficient outcomes sharing that retained root request. -/
+  cells : CoefficientRequests.Cells bounds retained.target pointReading point.sample cache forms initialAccuracy
+    modelFloor scalarFloor target positive sourceAccuracy prepared scalarAccuracy base rootRequest
+
+end
 
 end CoefficientRequests
 
-/-- Six paid original coefficient requests retain one common stage, scalar sample, primitive bank and root triple.
+section
 
-The exact Sigma stores the actual finite selection bank, common Source
-Request, scalar base model, six original primitives and original base
-CoefficientRequest. The final existing dependent vector stores each actual
-reweighted Model and its paid original CoefficientRequest. No parallel
-request record or nominal parent is introduced.
--/
-@[expose] def CoefficientRequests (cached : PrimitiveTarget bounds original count)
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  Entry.next CoherentRoot.StateCache.first DensePolynomial.eval
+  Fraction.mul Fraction.add Fraction.div
+
+set_option genInjectivity false in
+/-- Factory equalities for the retained selections, common source request, base model and six primitives. -/
+structure CoefficientRequestsLaws (cached : PrimitiveTarget bounds original count)
     (pointReading : Reading leg.actual span.lower scalarInside)
-    (sample : ContinuedNeighborhood.Point cached.patch
-      (coordinate site parameter 2 quarter
-    (Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ 1)) span.lower))
     (cache : Source.Cache cached.patch)
     (forms : DependentVector (fun channel : Fin 6 => WaistBounds site parameter
       (Specification.Table.forms parameter channel)))
     (initialAccuracy : AccuracyRequest) (modelFloor scalarFloor : Nat)
-    (target : Fraction.Rational) (positive : 0 < target) (sourceAccuracy : AccuracyRequest) : Type 2 :=
-  Σ selections : {actual : CoefficientSelections bounds cached forms initialAccuracy modelFloor scalarFloor target //
-      actual = DependentVector.ofFn (fun channel => coefficientSelections bounds cached (forms.get channel)
-        initialAccuracy modelFloor scalarFloor target positive
-        (Specification.Table.forms parameter channel).denominatorPairs)},
-  let commonFloor := selections.val.maximum (fun _ selected => selected.1.stage)
-  let commonDepth := selections.val.maximum (fun _ selected => selected.2.stage)
-  Σ requested : {actual : Source.Request cache commonFloor sourceAccuracy.tolerance //
-      actual = cache.request commonFloor sourceAccuracy.tolerance sourceAccuracy.positive},
-  let scalarAccuracy : AccuracyRequest :=
-    ⟨quarterRadius initialAccuracy.tolerance commonDepth,
-      quarterRadius_pos initialAccuracy.positive commonDepth⟩
-  Σ base : {actual : Model (forms.get 0) pointReading scalarAccuracy //
-      actual = Model.build (forms.get 0) pointReading leg.regular scalarAccuracy},
-  Σ primitives : {actual : CoefficientPrimitives bounds cached requested.val //
-      actual = DependentVector.ofFn (fun channel => requested.val.primitive channel)},
-  Σ _rootRequest : Model.CoefficientRequest (site := site) (parameter := parameter) (quarter := quarter)
-      (positive := Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ 1))
-      (actual := leg.actual) (span := span) (inside := scalarInside)
-      (radicand := Paths.polynomial parameter) (differential := Specification.Table.forms parameter 0)
-      (polynomial := Paths.polynomial parameter) (count := count) (patch := cached.patch)
-      (sample := sample) (powers := requested.val.models.powers)
-      base.val requested.val.model_eq (primitives.val.get 0),
-  DependentVector (fun channel : Fin 6 =>
-    Σ cell : {actual : Model (forms.get channel) pointReading scalarAccuracy //
-        actual = Model.build (forms.get channel) pointReading leg.regular scalarAccuracy},
+    (target : Fraction.Rational) (positive : 0 < target) (sourceAccuracy : AccuracyRequest)
+    (selections : CoefficientSelections bounds cached forms initialAccuracy modelFloor scalarFloor target)
+    (requested : Source.Request cache (selections.maximum (fun _ selected => selected.1.stage))
+      sourceAccuracy.tolerance)
+    (base : Model (forms.get 0) pointReading
+      ⟨quarterRadius initialAccuracy.tolerance (selections.maximum (fun _ selected => selected.2.stage)),
+        quarterRadius_pos initialAccuracy.positive (selections.maximum (fun _ selected => selected.2.stage))⟩)
+    (primitives : CoefficientPrimitives bounds cached requested) : Prop where
+  /-- The retained selections equal the original six-channel selection factory. -/
+  selections_eq : selections = DependentVector.ofFn (fun channel => coefficientSelections bounds cached
+    (forms.get channel) initialAccuracy modelFloor scalarFloor target positive
+    (Specification.Table.forms parameter channel).denominatorPairs)
+  /-- The retained Source Request equals the original cache request at that common model floor. -/
+  requested_eq : requested = cache.request (selections.maximum (fun _ selected => selected.1.stage))
+    sourceAccuracy.tolerance sourceAccuracy.positive
+  /-- The retained base Model equals the original Model.build factory at that scalar accuracy. -/
+  base_eq : base = Model.build (forms.get 0) pointReading leg.regular
+    ⟨quarterRadius initialAccuracy.tolerance (selections.maximum (fun _ selected => selected.2.stage)),
+      quarterRadius_pos initialAccuracy.positive (selections.maximum (fun _ selected => selected.2.stage))⟩
+  /-- The retained primitives equal the original six-channel primitive factory on the common request. -/
+  primitives_eq : primitives = DependentVector.ofFn (fun channel => requested.primitive channel)
+
+set_option genInjectivity false in
+/-- Six paid original coefficient requests retain one common stage, scalar sample, primitive bank and root triple.
+
+This structure stores the actual finite selection bank, common Source
+Request, scalar base model, six original primitives, original base
+CoefficientRequest and the six reweighted channel outcomes.
+-/
+structure CoefficientRequests (cached : PrimitiveTarget bounds original count)
+    (pointReading : Reading leg.actual span.lower scalarInside)
+    (sample : ContinuedNeighborhood.Point cached.patch
+      (coordinate site parameter 2 quarter
+        (Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ 1)) span.lower))
+    (cache : Source.Cache cached.patch)
+    (forms : DependentVector (fun channel : Fin 6 => WaistBounds site parameter
+      (Specification.Table.forms parameter channel)))
+    (initialAccuracy : AccuracyRequest) (modelFloor scalarFloor : Nat)
+    (target : Fraction.Rational) (positive : 0 < target) (sourceAccuracy : AccuracyRequest) : Type 2 where
+  /-- The materialized six-channel coefficient-stage selection pairs. -/
+  selections : CoefficientSelections bounds cached forms initialAccuracy modelFloor scalarFloor target
+  /-- The common Source Request materialized at the maximum retained model stage. -/
+  requested : Source.Request cache (selections.maximum (fun _ selected => selected.1.stage))
+    sourceAccuracy.tolerance
+  /-- The base-channel scalar cell Model at the common retained scalar depth. -/
+  base : Model (forms.get 0) pointReading
+    ⟨quarterRadius initialAccuracy.tolerance (selections.maximum (fun _ selected => selected.2.stage)),
+      quarterRadius_pos initialAccuracy.positive (selections.maximum (fun _ selected => selected.2.stage))⟩
+  /-- The six coefficient primitives materialized from the retained common Source Request. -/
+  primitives : CoefficientPrimitives bounds cached requested
+  /-- The base-channel coefficient request retaining the root, shared reading and comparison. -/
+  rootRequest : Model.CoefficientRequest (site := site) (parameter := parameter) (quarter := quarter)
+    (positive := Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ 1))
+    (actual := leg.actual) (span := span) (inside := scalarInside)
+    (radicand := Paths.polynomial parameter) (differential := Specification.Table.forms parameter 0)
+    (polynomial := Paths.polynomial parameter) (count := count) (patch := cached.patch)
+    (sample := sample) (powers := requested.models.powers)
+    base requested.model_eq (primitives.get 0)
+  /-- The six reweighted channel Models and their paid original coefficient requests. -/
+  entries : DependentVector (fun channel : Fin 6 =>
+    Σ cell : {actual : Model (forms.get channel) pointReading
+          ⟨quarterRadius initialAccuracy.tolerance (selections.maximum (fun _ selected => selected.2.stage)),
+            quarterRadius_pos initialAccuracy.positive (selections.maximum (fun _ selected => selected.2.stage))⟩ //
+        actual = Model.build (forms.get channel) pointReading leg.regular
+          ⟨quarterRadius initialAccuracy.tolerance (selections.maximum (fun _ selected => selected.2.stage)),
+            quarterRadius_pos initialAccuracy.positive (selections.maximum (fun _ selected => selected.2.stage))⟩},
       {_actual : Model.CoefficientRequest (site := site) (parameter := parameter) (quarter := quarter)
-      (positive := Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ 1))
-      (actual := leg.actual) (span := span) (inside := scalarInside)
-      (radicand := Paths.polynomial parameter) (differential := Specification.Table.forms parameter channel)
-      (polynomial := Paths.polynomial parameter) (count := count) (patch := cached.patch)
-        (sample := sample) (powers := requested.val.models.powers)
-          cell.val requested.val.model_eq (primitives.val.get channel) //
-        cell.val.primitiveResidual (primitives.val.get channel).coefficient < target})
+        (positive := Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ 1))
+        (actual := leg.actual) (span := span) (inside := scalarInside)
+        (radicand := Paths.polynomial parameter) (differential := Specification.Table.forms parameter channel)
+        (polynomial := Paths.polynomial parameter) (count := count) (patch := cached.patch)
+        (sample := sample) (powers := requested.models.powers)
+        cell.val requested.model_eq (primitives.get channel) //
+        cell.val.primitiveResidual (primitives.get channel).coefficient < target})
+  /-- Factory equalities certifying the stored selections, source request, base model and primitives. -/
+  laws : CoefficientRequestsLaws bounds cached pointReading cache forms initialAccuracy modelFloor scalarFloor
+    target positive sourceAccuracy selections requested base primitives
+
+end
+
+namespace CoefficientRequests
+
+section LawsProjections
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  Entry.next CoherentRoot.StateCache.first DensePolynomial.eval
+  Fraction.mul Fraction.add Fraction.div
+
+variable {bounds}
+
+/-- The retained selections equal the original six-channel selection factory. -/
+theorem selections_eq {cached : PrimitiveTarget bounds original count}
+    {pointReading : Reading leg.actual span.lower scalarInside}
+    {sample : ContinuedNeighborhood.Point cached.patch
+      (coordinate site parameter 2 quarter
+        (Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ 1)) span.lower)}
+    {cache : Source.Cache cached.patch}
+    {forms : DependentVector (fun channel : Fin 6 => WaistBounds site parameter
+      (Specification.Table.forms parameter channel))}
+    {initialAccuracy : AccuracyRequest} {modelFloor scalarFloor : Nat}
+    {target : Fraction.Rational} {positive : 0 < target} {sourceAccuracy : AccuracyRequest}
+    (retained : CoefficientRequests bounds cached pointReading sample cache forms initialAccuracy modelFloor
+      scalarFloor target positive sourceAccuracy) :
+    retained.selections = DependentVector.ofFn (fun channel => coefficientSelections bounds cached
+      (forms.get channel) initialAccuracy modelFloor scalarFloor target positive
+      (Specification.Table.forms parameter channel).denominatorPairs) :=
+  retained.laws.selections_eq
+
+/-- The retained Source Request equals the original cache request at that common model floor. -/
+theorem requested_eq {cached : PrimitiveTarget bounds original count}
+    {pointReading : Reading leg.actual span.lower scalarInside}
+    {sample : ContinuedNeighborhood.Point cached.patch
+      (coordinate site parameter 2 quarter
+        (Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ 1)) span.lower)}
+    {cache : Source.Cache cached.patch}
+    {forms : DependentVector (fun channel : Fin 6 => WaistBounds site parameter
+      (Specification.Table.forms parameter channel))}
+    {initialAccuracy : AccuracyRequest} {modelFloor scalarFloor : Nat}
+    {target : Fraction.Rational} {positive : 0 < target} {sourceAccuracy : AccuracyRequest}
+    (retained : CoefficientRequests bounds cached pointReading sample cache forms initialAccuracy modelFloor
+      scalarFloor target positive sourceAccuracy) :
+    retained.requested = cache.request (retained.selections.maximum (fun _ selected => selected.1.stage))
+      sourceAccuracy.tolerance sourceAccuracy.positive :=
+  retained.laws.requested_eq
+
+/-- The retained base Model equals the original Model.build factory at that scalar accuracy. -/
+theorem base_eq {cached : PrimitiveTarget bounds original count}
+    {pointReading : Reading leg.actual span.lower scalarInside}
+    {sample : ContinuedNeighborhood.Point cached.patch
+      (coordinate site parameter 2 quarter
+        (Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ 1)) span.lower)}
+    {cache : Source.Cache cached.patch}
+    {forms : DependentVector (fun channel : Fin 6 => WaistBounds site parameter
+      (Specification.Table.forms parameter channel))}
+    {initialAccuracy : AccuracyRequest} {modelFloor scalarFloor : Nat}
+    {target : Fraction.Rational} {positive : 0 < target} {sourceAccuracy : AccuracyRequest}
+    (retained : CoefficientRequests bounds cached pointReading sample cache forms initialAccuracy modelFloor
+      scalarFloor target positive sourceAccuracy) :
+    retained.base = Model.build (forms.get 0) pointReading leg.regular
+      ⟨quarterRadius initialAccuracy.tolerance (retained.selections.maximum (fun _ selected => selected.2.stage)),
+        quarterRadius_pos initialAccuracy.positive
+          (retained.selections.maximum (fun _ selected => selected.2.stage))⟩ :=
+  retained.laws.base_eq
+
+/-- The retained primitives equal the original six-channel primitive factory on the common request. -/
+theorem primitives_eq {cached : PrimitiveTarget bounds original count}
+    {pointReading : Reading leg.actual span.lower scalarInside}
+    {sample : ContinuedNeighborhood.Point cached.patch
+      (coordinate site parameter 2 quarter
+        (Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ 1)) span.lower)}
+    {cache : Source.Cache cached.patch}
+    {forms : DependentVector (fun channel : Fin 6 => WaistBounds site parameter
+      (Specification.Table.forms parameter channel))}
+    {initialAccuracy : AccuracyRequest} {modelFloor scalarFloor : Nat}
+    {target : Fraction.Rational} {positive : 0 < target} {sourceAccuracy : AccuracyRequest}
+    (retained : CoefficientRequests bounds cached pointReading sample cache forms initialAccuracy modelFloor
+      scalarFloor target positive sourceAccuracy) :
+    retained.primitives = DependentVector.ofFn (fun channel => retained.requested.primitive channel) :=
+  retained.laws.primitives_eq
+
+end LawsProjections
+
+end CoefficientRequests
 
 /-- Construct all six original paid coefficient requests from one actual Point and its retained signed link.
 
@@ -418,15 +571,15 @@ private def coefficientRequestsAt (cached : PrimitiveTarget bounds original coun
       target positive sourceAccuracy := by
   let prepared := CoefficientRequests.prepare bounds cached cache forms initialAccuracy modelFloor scalarFloor
     target positive sourceAccuracy
-  let selections := prepared.1.val
+  let selections := prepared.selections
   let commonDepth := selections.maximum (fun _ selected => selected.2.stage)
-  let requested := prepared.2.1.val
+  let requested := prepared.requested
   let scalarAccuracy : AccuracyRequest :=
     ⟨quarterRadius initialAccuracy.tolerance commonDepth,
       quarterRadius_pos initialAccuracy.positive commonDepth⟩
   let base : Model (forms.get 0) pointReading scalarAccuracy :=
     Model.build (forms.get 0) pointReading leg.regular scalarAccuracy
-  let primitives : CoefficientPrimitives bounds cached requested := prepared.2.2.val
+  let primitives : CoefficientPrimitives bounds cached requested := prepared.primitives
   let rootRequest := Model.coefficientRequest
     (site := site) (parameter := parameter) (quarter := quarter)
     (positive := Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ 1))
@@ -462,7 +615,8 @@ private def coefficientRequestsAt (cached : PrimitiveTarget bounds original coun
     let entry := actual.get channel
     exact ⟨⟨entry.1.val, entry.1.property.trans (canonical channel)⟩,
       ⟨entry.2.val, entry.2.property.1⟩⟩)
-  exact ⟨prepared.1, prepared.2.1, ⟨base, rfl⟩, prepared.2.2, rootRequest, entries⟩
+  exact ⟨prepared.selections, prepared.requested, base, prepared.primitives, rootRequest, entries,
+    ⟨prepared.selections_eq, prepared.requested_eq, rfl, prepared.primitives_eq⟩⟩
 
 /-- Pay all six original forms on the retained source Point with one actual scalar and root acquisition.
 
@@ -521,12 +675,12 @@ def ScalarPoint.coefficientRequests (retained : Anchored bounds original count)
       modelFloor scalarFloor target positive sourceAccuracy)
     (depth : Nat) (scalarAccuracy : AccuracyRequest)
     (accuracy_eq : scalarAccuracy.tolerance = quarterRadius initialAccuracy.tolerance depth)
-    (scalarPaid : prepared.1.val.maximum (fun _ selected => selected.2.stage) ≤ depth)
+    (scalarPaid : prepared.selections.maximum (fun _ selected => selected.2.stage) ≤ depth)
     (base : Model (forms.get 0) pointReading scalarAccuracy) :
     CoefficientRequests.Acquired bounds retained pointReading point cache forms initialAccuracy
       modelFloor scalarFloor target positive sourceAccuracy prepared scalarAccuracy base := by
-  let requested := prepared.2.1.val
-  let primitives := prepared.2.2.val
+  let requested := prepared.requested
+  let primitives := prepared.primitives
   let rootRequest := point.coefficientRequest bounds base
     (stage := requested.selection.stage) (inverse := requested.model)
     (numerator := (Specification.Table.forms parameter 0).numerator.scale
@@ -537,19 +691,51 @@ def ScalarPoint.coefficientRequests (retained : Anchored bounds original count)
   have contained : retained.target.patch.box.Contains
       (coordinate site parameter 2 quarter (by decide +kernel) span.lower) := by
     cases point with
-    | inl original =>
-        rewrite [original.fst]
+    | atSource sameTime _ =>
+        rewrite [sameTime]
         exact source_inside bounds retained.target
-    | inr original =>
-        exact curve_inside bounds retained.target span.lower ⟨original.fst.1.le, original.fst.2.le⟩
+    | interior within _ =>
+        exact curve_inside bounds retained.target span.lower ⟨within.1.le, within.2.le⟩
   exact ⟨rootRequest, CoefficientRequests.ofCell bounds retained.target pointReading point.sample cache forms
     initialAccuracy modelFloor scalarFloor target positive sourceAccuracy prepared depth scalarAccuracy
     accuracy_eq scalarPaid base rootRequest contained⟩
 
 namespace CoefficientRequests
 
+section
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  Entry.next CoherentRoot.StateCache.first DensePolynomial.eval
+  Fraction.mul Fraction.add Fraction.div
+
+set_option genInjectivity false in
 /-- The original bounded row retains its whole Piece, linked Point and complete six-coefficient acquisition. -/
-@[expose] def Rows.Entry (retained : Anchored bounds original count)
+structure Rows.EntryAt (retained : Anchored bounds original count)
+    (preparedSource : CurveSource bounds retained.target) (cache : Source.Cache retained.target.patch)
+    (forms : DependentVector (fun channel : Fin 6 => WaistBounds site parameter
+      (Specification.Table.forms parameter channel)))
+    (initialAccuracy : AccuracyRequest) (modelFloor scalarFloor : Nat)
+    (target : Fraction.Rational) (positive : 0 < target) (sourceAccuracy : AccuracyRequest)
+    (prepared : Preparation bounds retained.target cache forms initialAccuracy
+      modelFloor scalarFloor target positive sourceAccuracy) (scalarAccuracy : AccuracyRequest)
+    (originalPiece : Piece (forms.get 0) leg.actual scalarAccuracy) : Type 2 where
+  /-- The whole original base-channel Piece at this bounded list occurrence. -/
+  piece : Piece (forms.get 0) leg.actual scalarAccuracy
+  /-- The retained Piece equals the supplied original piece. -/
+  piece_eq : piece = originalPiece
+  /-- The retained source/interior ScalarPoint linked to this Piece's source reading. -/
+  linked : ScalarPoint bounds retained.target retained.sourcePoint piece.source
+  /-- The linked Point agrees with the branch factory on every valid domain witness. -/
+  linked_eq : ∀ within : first ≤ piece.span.lower ∧ piece.span.lower < last,
+    linked = scalarPoint bounds retained.target retained.sourcePoint preparedSource piece.source within
+  /-- The completed six-coefficient acquisition on that retained Piece and linked Point. -/
+  acquired : Acquired bounds retained piece.source linked cache forms initialAccuracy modelFloor scalarFloor
+    target positive sourceAccuracy prepared scalarAccuracy piece.cell
+
+end
+
+/-- The original bounded row retains its whole Piece, linked Point and complete six-coefficient acquisition. -/
+abbrev Rows.Entry (retained : Anchored bounds original count)
     (preparedSource : CurveSource bounds retained.target) (cache : Source.Cache retained.target.patch)
     (forms : DependentVector (fun channel : Fin 6 => WaistBounds site parameter
       (Specification.Table.forms parameter channel)))
@@ -559,13 +745,8 @@ namespace CoefficientRequests
       modelFloor scalarFloor target positive sourceAccuracy) (scalarAccuracy : AccuracyRequest)
     (pieces : List (Piece (forms.get 0) leg.actual scalarAccuracy))
     (ordinal : Fin pieces.length) : Type 2 :=
-    Σ original : {piece : Piece (forms.get 0) leg.actual scalarAccuracy //
-        piece = pieces[ordinal.val]'ordinal.isLt},
-    Σ linked : {actual : ScalarPoint bounds retained.target retained.sourcePoint original.val.source //
-        ∀ within : first ≤ original.val.span.lower ∧ original.val.span.lower < last,
-          actual = scalarPoint bounds retained.target retained.sourcePoint preparedSource original.val.source within},
-      Acquired bounds retained original.val.source linked.val cache forms initialAccuracy modelFloor scalarFloor
-        target positive sourceAccuracy prepared scalarAccuracy original.val.cell
+  Rows.EntryAt bounds retained preparedSource cache forms initialAccuracy modelFloor scalarFloor target positive
+    sourceAccuracy prepared scalarAccuracy (pieces[ordinal.val]'ordinal.isLt)
 
 /-- Actual ordered scalar occurrences with one retained Point and complete six-coefficient acquisition each.
 
@@ -601,7 +782,7 @@ private def acquireRow (retained : Anchored bounds original count)
       modelFloor scalarFloor target positive sourceAccuracy)
     (depth : Nat) (scalarAccuracy : AccuracyRequest)
     (accuracy_eq : scalarAccuracy.tolerance = quarterRadius initialAccuracy.tolerance depth)
-    (scalarPaid : prepared.1.val.maximum (fun _ selected => selected.2.stage) ≤ depth)
+    (scalarPaid : prepared.selections.maximum (fun _ selected => selected.2.stage) ≤ depth)
     (piece : Piece (forms.get 0) leg.actual scalarAccuracy)
     (remaining : List (Piece (forms.get 0) leg.actual scalarAccuracy))
     (within : first ≤ piece.span.lower ∧ piece.span.lower < last) :
@@ -611,7 +792,7 @@ private def acquireRow (retained : Anchored bounds original count)
   let acquired := linked.coefficientRequests bounds retained piece.source cache forms initialAccuracy
     modelFloor scalarFloor target positive sourceAccuracy prepared depth scalarAccuracy accuracy_eq scalarPaid
       piece.cell
-  ⟨⟨piece, rfl⟩, ⟨linked, fun _ => rfl⟩, acquired⟩
+  ⟨piece, rfl, linked, fun _ => rfl, acquired⟩
 
 /-- Acquire one actual six-coefficient row per original retained scalar occurrence in chronological order.
 
@@ -632,7 +813,7 @@ def ofLayer (retained : Anchored bounds original count)
       modelFloor scalarFloor target positive sourceAccuracy)
     {depth : Nat} (layer : Layer initial depth)
     (spans : layer.pieces.map (fun piece => piece.span) = Interval.Bisection.parts depth initial.span)
-    (scalarPaid : prepared.1.val.maximum (fun _ selected => selected.2.stage) ≤ depth) :
+    (scalarPaid : prepared.selections.maximum (fun _ selected => selected.2.stage) ≤ depth) :
     Rows bounds retained preparedSource cache forms initialAccuracy modelFloor scalarFloor target positive
         sourceAccuracy
       prepared layer.accuracy layer.pieces := by
@@ -684,7 +865,7 @@ def reweightedCells (retained : Anchored bounds original count)
           piece = layer.pieces[ordinal.val]'ordinal.isLt},
         {model : Model (forms.get channel.succ) original.val.source layer.accuracy //
           model = original.val.cell.reweight (forms.get channel.succ)})
-    (fun _ row => ⟨row.1, (row.2.2.2.get channel.succ).1⟩)
+    (fun _ row => ⟨⟨row.piece, row.piece_eq⟩, (row.acquired.cells.get channel.succ).1⟩)
 
 /-- The six original typed Layers associated with a base-form layer and its five differential reweights.
 
@@ -827,7 +1008,8 @@ root request or coefficient computation.
     (retained : CoefficientRequests bounds cached pointReading sample cache forms initialAccuracy modelFloor
       scalarFloor target positive sourceAccuracy) :
     Preparation bounds cached cache forms initialAccuracy modelFloor scalarFloor target positive sourceAccuracy :=
-  ⟨retained.1, retained.2.1, retained.2.2.2.1⟩
+  ⟨retained.selections, retained.selections_eq, retained.requested, retained.requested_eq,
+    retained.primitives, retained.primitives_eq⟩
 
 /-- Read one complete retained primitive with its original whole Source factory equation.
 
@@ -843,16 +1025,16 @@ primitive coefficient or integral is computed by this operation.
     (target : Fraction.Rational) (positive : 0 < target) (sourceAccuracy : AccuracyRequest)
     (retained : Preparation bounds cached cache forms initialAccuracy modelFloor
       scalarFloor target positive sourceAccuracy) (channel : Fin 6) :
-    {actual : PrimitiveModel cached.patch retained.2.1.val.selection.stage
+    {actual : PrimitiveModel cached.patch retained.requested.selection.stage
       ((Specification.Table.forms parameter channel).numerator.scale
         (Specification.Table.forms parameter channel).scale)
       (Specification.Table.forms parameter channel).denominatorPairs //
-      actual = retained.2.1.val.primitive channel} := by
-  let request := retained.2.1.val
-  let actual := retained.2.2.val.get channel
+      actual = retained.requested.primitive channel} := by
+  let request := retained.requested
+  let actual := retained.primitives.get channel
   have primitive_eq : actual = request.primitive channel := by
     have whole := congrArg (fun entries : CoefficientPrimitives bounds cached request => entries.get channel)
-      retained.2.2.property
+      retained.primitives_eq
     exact whole.trans (DependentVector.ofFn_get _ channel)
   exact ⟨actual, primitive_eq⟩
 
@@ -870,11 +1052,11 @@ bounded getter laws; no Source request, power or primitive is run again.
     (target : Fraction.Rational) (positive : 0 < target) (sourceAccuracy : AccuracyRequest)
     (retained : Preparation bounds cached cache forms initialAccuracy modelFloor
       scalarFloor target positive sourceAccuracy) (channel : Fin 6) :
-    ScalarModels bounds cached retained.2.1.val.selection.stage
+    ScalarModels bounds cached retained.requested.selection.stage
       ((Specification.Table.forms parameter channel).numerator.scale
         (Specification.Table.forms parameter channel).scale)
-      (Specification.Table.forms parameter channel).denominatorPairs (some (retained.2.2.val.get channel)) :=
-  ScalarModels.ofSourceRequest bounds cached retained.2.1.val channel
+      (Specification.Table.forms parameter channel).denominatorPairs (some (retained.primitives.get channel)) :=
+  ScalarModels.ofSourceRequest bounds cached retained.requested channel
     (primitive bounds cached cache forms initialAccuracy modelFloor scalarFloor
       target positive sourceAccuracy retained channel)
 
@@ -889,8 +1071,8 @@ theorem models_values (cached : PrimitiveTarget bounds original count)
       scalarFloor target positive sourceAccuracy) (channel : Fin 6) :
     let actual := models bounds cached cache forms initialAccuracy modelFloor scalarFloor
       target positive sourceAccuracy retained channel
-    actual.inverse = retained.2.1.val.model ∧ HEq actual.powers retained.2.1.val.models.powers ∧
-      actual.common = retained.2.2.val.get channel := by
+    actual.inverse = retained.requested.model ∧ HEq actual.powers retained.requested.models.powers ∧
+      actual.common = retained.primitives.get channel := by
   unfold models
   exact ScalarModels.ofSourceRequest_values bounds cached _ _ _
 
@@ -922,34 +1104,34 @@ def precision (cached : PrimitiveTarget bounds original count)
         ((Specification.Table.forms parameter channel).numerator.scale
           (Specification.Table.forms parameter channel).scale)
         (Specification.Table.forms parameter channel).denominatorPairs (some supplied) := by
-  let request := retained.2.1.val
+  let request := retained.requested
   let common := primitive bounds cached cache forms initialAccuracy modelFloor scalarFloor
     (ScalarModels.coefficientTarget initial integralTarget)
     (ScalarModels.coefficientTarget_positive initial integralPositive) sourceAccuracy retained channel
-  let selected := retained.1.val.get channel
+  let selected := retained.selections.get channel
   have selected_eq : selected = coefficientSelections bounds cached (forms.get channel) initialAccuracy
       modelFloor scalarFloor (ScalarModels.coefficientTarget initial integralTarget)
         (ScalarModels.coefficientTarget_positive initial integralPositive)
         (Specification.Table.forms parameter channel).denominatorPairs := by
     have whole := congrArg (fun actual : CoefficientSelections bounds cached forms initialAccuracy
         modelFloor scalarFloor (ScalarModels.coefficientTarget initial integralTarget) => actual.get channel)
-      retained.1.property
+      retained.selections_eq
     exact whole.trans (DependentVector.ofFn_get _ channel)
   have modelPaid : (coefficientSelections bounds cached (forms.get channel) initialAccuracy
       modelFloor scalarFloor (ScalarModels.coefficientTarget initial integralTarget)
         (ScalarModels.coefficientTarget_positive initial integralPositive)
         (Specification.Table.forms parameter channel).denominatorPairs).1.stage ≤ request.selection.stage := by
     rewrite [← selected_eq]
-    exact (retained.1.val.get_le_maximum (fun _ entry => entry.1.stage) channel).trans request.selection.lower
+    exact (retained.selections.get_le_maximum (fun _ entry => entry.1.stage) channel).trans request.selection.lower
   let supplied : ScalarModels.Precision.Retained bounds cached initial modelFloor scalarFloor
       integralTarget integralPositive
       ((Specification.Table.forms parameter channel).numerator.scale
         (Specification.Table.forms parameter channel).scale)
       (Specification.Table.forms parameter channel).denominatorPairs :=
-    ⟨⟨request.selection.stage, some common.val,
-      ScalarModels.ofSourceRequest bounds cached request channel common⟩, modelPaid⟩
+    ⟨request.selection.stage, some common.val,
+      ScalarModels.ofSourceRequest bounds cached request channel common, modelPaid⟩
   exact ⟨supplied, ScalarModels.Precision.ofModels bounds cached initial modelFloor scalarFloor integralTarget
-    integralPositive _ _ (some supplied) ⟨selected, selected_eq⟩ supplied.val.2.2⟩
+    integralPositive _ _ (some supplied) ⟨selected, selected_eq⟩ supplied.models⟩
 
 /-- The selected precision retains its actual source stage, primitive and supplied and completed whole model views.
 
@@ -970,9 +1152,9 @@ theorem precision_inputs (cached : PrimitiveTarget bounds original count)
         (ScalarModels.coefficientTarget_positive initial integralPositive) sourceAccuracy) :
     let actual := precision bounds cached cache forms initialAccuracy modelFloor scalarFloor
       channel initial integralTarget integralPositive sourceAccuracy retained
-    actual.1.val.1 = retained.2.1.val.selection.stage ∧
-      HEq actual.1.val.2.1 (some (retained.2.2.val.get channel)) ∧
-      HEq actual.1.val.2.2
+    actual.1.index = retained.requested.selection.stage ∧
+      HEq actual.1.common (some (retained.primitives.get channel)) ∧
+      HEq actual.1.models
         (models bounds cached cache forms initialAccuracy modelFloor scalarFloor
           (ScalarModels.coefficientTarget initial integralTarget)
           (ScalarModels.coefficientTarget_positive initial integralPositive) sourceAccuracy retained channel) ∧
@@ -1090,35 +1272,52 @@ theorem depth_eq_of_le
 
 end Precisions
 
+section
+
+attribute [local irreducible] Paths.polynomial OwnerBudget.accuracy OwnerBudget.request
+  Entry.next CoherentRoot.StateCache.first DensePolynomial.eval
+  Fraction.mul Fraction.add Fraction.div
+
+set_option genInjectivity false in
 /-- The complete retained preparation, scalar stage and actual ordered six-Layer acquisition on one original parent.
 
-The exact Sigma stores completed original selections, source request,
+This structure stores completed original selections, source request,
 primitives, six Precisions, one factory Layer, its chronological acquisition
 rows and their six actual output Layers. Every expensive object is data;
 its factory equations certify the same cached values rather than rebuilds.
 -/
-@[expose] def LayerBank (retained : Anchored bounds original count)
+structure LayerBank (retained : Anchored bounds original count)
     (preparedSource : CurveSource bounds retained.target) (cache : Source.Cache retained.target.patch)
     (forms : DependentVector (fun channel : Fin 6 => WaistBounds site parameter
       (Specification.Table.forms parameter channel)))
     {initialAccuracy : AccuracyRequest} (initial : Piece (forms.get 0) leg.actual initialAccuracy)
     (modelFloor scalarFloor : Nat) (target : Fraction.Rational) (positive : 0 < target)
-    (sourceAccuracy : AccuracyRequest) (depthFloor : Nat := 0) : Type 2 :=
-  let error := ScalarModels.coefficientTarget initial target
-  let errorPositive := ScalarModels.coefficientTarget_positive initial positive
-  Σ prepared : Preparation bounds retained.target cache forms initialAccuracy modelFloor scalarFloor
-      error errorPositive sourceAccuracy,
-  Σ selected : {actual : Precisions bounds retained.target forms initial
-        modelFloor scalarFloor target positive //
-      actual = precisions bounds retained.target cache forms initial
-        modelFloor scalarFloor target positive sourceAccuracy prepared},
-  let depth := Precisions.depth bounds selected.val depthFloor
-  Σ layer : {actual : Layer initial depth // actual = initial.layerAt depth},
-  Σ rows : Rows bounds retained preparedSource cache forms initialAccuracy modelFloor scalarFloor
-      error errorPositive sourceAccuracy prepared layer.val.accuracy layer.val.pieces,
-    {actual : Layers forms initial depth //
-      actual = layers bounds retained preparedSource cache forms modelFloor scalarFloor error errorPositive
-        sourceAccuracy prepared layer.val rows}
+    (sourceAccuracy : AccuracyRequest) (depthFloor : Nat := 0) : Type 2 where
+  /-- The retained numerical preparation prefix on the weighted coefficient target. -/
+  prepared : Preparation bounds retained.target cache forms initialAccuracy modelFloor scalarFloor
+    (ScalarModels.coefficientTarget initial target) (ScalarModels.coefficientTarget_positive initial positive)
+    sourceAccuracy
+  /-- The six materialized original Precision caches on that preparation. -/
+  selected : Precisions bounds retained.target forms initial modelFloor scalarFloor target positive
+  /-- The retained Precision vector equals the original precisions factory on the stored preparation. -/
+  selected_eq : selected = precisions bounds retained.target cache forms initial
+    modelFloor scalarFloor target positive sourceAccuracy prepared
+  /-- The base-channel scalar factory Layer materialized at the retained common depth. -/
+  baseLayer : Layer initial (Precisions.depth bounds selected depthFloor)
+  /-- The retained base Layer equals the original layerAt factory at that common depth. -/
+  baseLayer_eq : baseLayer = initial.layerAt (Precisions.depth bounds selected depthFloor)
+  /-- The chronological per-occurrence Point and six-coefficient acquisition rows. -/
+  rows : Rows bounds retained preparedSource cache forms initialAccuracy modelFloor scalarFloor
+    (ScalarModels.coefficientTarget initial target) (ScalarModels.coefficientTarget_positive initial positive)
+    sourceAccuracy prepared baseLayer.accuracy baseLayer.pieces
+  /-- The six materialized output Layers assembled from the retained rows. -/
+  output : Layers forms initial (Precisions.depth bounds selected depthFloor)
+  /-- The retained output Layers equal the original layers assembly on the stored base Layer and rows. -/
+  output_eq : output = layers bounds retained preparedSource cache forms modelFloor scalarFloor
+    (ScalarModels.coefficientTarget initial target) (ScalarModels.coefficientTarget_positive initial positive)
+    sourceAccuracy prepared baseLayer rows
+
+end
 
 /-- Construct the actual six-channel scalar Layer bank with all common stages retained before Point acquisition.
 
@@ -1153,16 +1352,16 @@ def layerBank (retained : Anchored bounds original count)
   let error := ScalarModels.coefficientTarget initial target
   have errorPositive : 0 < error := ScalarModels.coefficientTarget_positive initial positive
   let depth := Precisions.depth bounds selected.val depthFloor
-  have scalarPaid : prepared.1.val.maximum (fun _ entry => entry.2.stage) ≤ depth := by
+  have scalarPaid : prepared.selections.maximum (fun _ entry => entry.2.stage) ≤ depth := by
     apply DependentVector.maximum_le
     intro channel
-    have same : (selected.val.get channel).2.coefficients = prepared.1.val.get channel := by
+    have same : (selected.val.get channel).2.coefficients = prepared.selections.get channel := by
       have factory := congrArg
         (fun entries : CoefficientSelections bounds retained.target forms initialAccuracy
-          modelFloor scalarFloor error => entries.get channel) prepared.1.property
+          modelFloor scalarFloor error => entries.get channel) prepared.selections_eq
       exact (selected.val.get channel).2.coefficients_eq.trans
         (factory.trans (DependentVector.ofFn_get _ channel)).symm
-    have after : (prepared.1.val.get channel).2.stage ≤ (selected.val.get channel).2.taylor.stage := by
+    have after : (prepared.selections.get channel).2.stage ≤ (selected.val.get channel).2.taylor.stage := by
       rewrite [← same]
       exact (selected.val.get channel).2.taylor.lower
     exact (after.trans (selected.val.get_le_maximum (fun _ entry => entry.2.taylor.stage) channel)).trans
@@ -1172,7 +1371,7 @@ def layerBank (retained : Anchored bounds original count)
     error errorPositive sourceAccuracy prepared layer (initial.layerAt_spans depth) scalarPaid
   let actual := layers bounds retained preparedSource cache forms modelFloor scalarFloor error errorPositive
     sourceAccuracy prepared layer rows
-  exact ⟨prepared, selected, ⟨layer, rfl⟩, rows, ⟨actual, rfl⟩⟩
+  exact ⟨prepared, selected.val, selected.property, layer, rfl, rows, actual, rfl⟩
 
 /-- The omitted preparation retains the complete former six-Layer construction and all actual cached results. -/
 private theorem layerBank_default_eq (retained : Anchored bounds original count)
@@ -1201,16 +1400,16 @@ private theorem layerBank_default_eq (retained : Anchored bounds original count)
     let selected := precisions bounds retained.target cache forms initial
       modelFloor scalarFloor target positive sourceAccuracy prepared
     let depth := selected.maximum (fun _ entry => entry.2.taylor.stage)
-    have scalarPaid : prepared.1.val.maximum (fun _ entry => entry.2.stage) ≤ depth := by
+    have scalarPaid : prepared.selections.maximum (fun _ entry => entry.2.stage) ≤ depth := by
       apply DependentVector.maximum_le
       intro channel
-      have same : (selected.get channel).2.coefficients = prepared.1.val.get channel := by
+      have same : (selected.get channel).2.coefficients = prepared.selections.get channel := by
         have factory := congrArg
           (fun entries : CoefficientSelections bounds retained.target forms initialAccuracy
-            modelFloor scalarFloor error => entries.get channel) prepared.1.property
+            modelFloor scalarFloor error => entries.get channel) prepared.selections_eq
         exact (selected.get channel).2.coefficients_eq.trans
           (factory.trans (DependentVector.ofFn_get _ channel)).symm
-      have after : (prepared.1.val.get channel).2.stage ≤ (selected.get channel).2.taylor.stage := by
+      have after : (prepared.selections.get channel).2.stage ≤ (selected.get channel).2.taylor.stage := by
         rewrite [← same]
         exact (selected.get channel).2.taylor.lower
       exact after.trans (selected.get_le_maximum (fun _ entry => entry.2.taylor.stage) channel)
@@ -1219,7 +1418,7 @@ private theorem layerBank_default_eq (retained : Anchored bounds original count)
       error errorPositive sourceAccuracy prepared layer (initial.layerAt_spans depth) scalarPaid
     let actual := layers bounds retained preparedSource cache forms modelFloor scalarFloor error errorPositive
       sourceAccuracy prepared layer rows
-    exact ⟨prepared, ⟨selected, rfl⟩, ⟨layer, rfl⟩, rows, ⟨actual, rfl⟩⟩
+    exact ⟨prepared, selected, rfl, layer, rfl, rows, actual, rfl⟩
 ) := by
   rcases selected with ⟨value, same⟩
   cases same
@@ -1244,7 +1443,7 @@ theorem layerBank_preparation (retained : Anchored bounds original count)
             modelFloor scalarFloor target positive sourceAccuracy prepared, rfl⟩)
     (depthFloor : Nat := 0) :
     (layerBank bounds retained preparedSource cache forms initial span_eq proper modelFloor scalarFloor
-      target positive sourceAccuracy prepared selected depthFloor).1 = prepared := (rfl)
+      target positive sourceAccuracy prepared selected depthFloor).prepared = prepared := (rfl)
 
 /-- The actual supplied six-Precision cache is forwarded whole by the original Layer-bank constructor.
 
@@ -1269,8 +1468,12 @@ theorem layerBank_precisions (retained : Anchored bounds original count)
           ⟨precisions bounds retained.target cache forms initial
             modelFloor scalarFloor target positive sourceAccuracy prepared, rfl⟩)
     (depthFloor : Nat := 0) :
-    HEq (layerBank bounds retained preparedSource cache forms initial span_eq proper modelFloor scalarFloor
-      target positive sourceAccuracy prepared selected depthFloor).2.1 selected := (HEq.refl _)
+    let bank := layerBank bounds retained preparedSource cache forms initial span_eq proper modelFloor scalarFloor
+      target positive sourceAccuracy prepared selected depthFloor
+    HEq (⟨bank.selected, bank.selected_eq⟩ :
+      {actual : Precisions bounds retained.target forms initial modelFloor scalarFloor target positive //
+        actual = precisions bounds retained.target cache forms initial
+          modelFloor scalarFloor target positive sourceAccuracy bank.prepared}) selected := (HEq.refl _)
 
 /-- The selected Precision values are the exact original supplied vector.
 
@@ -1295,7 +1498,7 @@ theorem layerBank_precisions_values (retained : Anchored bounds original count)
             modelFloor scalarFloor target positive sourceAccuracy prepared, rfl⟩)
     (depthFloor : Nat := 0) :
     (layerBank bounds retained preparedSource cache forms initial span_eq proper modelFloor scalarFloor
-      target positive sourceAccuracy prepared selected depthFloor).2.1.val = selected.val := (rfl)
+      target positive sourceAccuracy prepared selected depthFloor).selected = selected.val := (rfl)
 
 end CoefficientRequests
 

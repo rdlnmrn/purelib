@@ -6,7 +6,7 @@ public import Purelib.Geometry.Triangles.Containment
 
 public import Purelib.Geometry.Plane.Point.Affine
 public import Purelib.Geometry.Plane.Point.Vector
-public import Purelib.Data.Rat.Fraction.Order.Field
+import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -382,13 +382,12 @@ abbrev ChildInterior (value : SegmentPoint a b) (opposite : Point Rational) (hal
 /-- Positive first-child substitution adopts the same child point in the original parent triangle. -/
 def substituteFirst (value : SegmentPoint a b) (opposite : Point Rational)
     (child : InteriorPoint a value.point opposite) : InteriorPoint a b opposite where
-  firstWeight := child.firstWeight + child.secondWeight * (1 - value.fraction)
-  secondWeight := child.secondWeight * value.fraction
-  thirdWeight := child.thirdWeight
-  firstPositive := Arithmetic.add_pos_of_pos_of_nonneg_direct child.firstPositive
-    (Arithmetic.mul_pos_direct child.secondPositive value.complement_positive).le
-  secondPositive := Arithmetic.mul_pos_direct child.secondPositive value.positive
-  thirdPositive := child.thirdPositive
+  firstEntry := ⟨child.firstWeight + child.secondWeight * (1 - value.fraction),
+    Arithmetic.add_pos_of_pos_of_nonneg_direct child.firstPositive
+      (Arithmetic.mul_pos_direct child.secondPositive value.complement_positive).le⟩
+  secondEntry := ⟨child.secondWeight * value.fraction,
+    Arithmetic.mul_pos_direct child.secondPositive value.positive⟩
+  thirdEntry := child.thirdEntry
   normalized := by
     calc
       _ = child.firstWeight + child.secondWeight + child.thirdWeight := by ring1
@@ -419,20 +418,19 @@ theorem substituteFirst_factory (value : SegmentPoint a b) (opposite : Point Rat
       (child.firstWeight + child.secondWeight * (1 - value.fraction)) a
       (child.secondWeight * value.fraction) b child.thirdWeight opposite) :
     value.substituteFirst opposite child =
-      ⟨child.firstWeight + child.secondWeight * (1 - value.fraction),
-        child.secondWeight * value.fraction, child.thirdWeight, firstPositive, secondPositive,
-        child.thirdPositive, normalized, child.point, pointOriginal⟩ := by rfl
+      ⟨⟨child.firstWeight + child.secondWeight * (1 - value.fraction), firstPositive⟩,
+        ⟨child.secondWeight * value.fraction, secondPositive⟩, child.thirdEntry,
+        normalized, child.point, pointOriginal⟩ := by rfl
 
 /-- Positive second-child substitution adopts the same child point in the original parent triangle. -/
 def substituteSecond (value : SegmentPoint a b) (opposite : Point Rational)
     (child : InteriorPoint value.point b opposite) : InteriorPoint a b opposite where
-  firstWeight := child.firstWeight * (1 - value.fraction)
-  secondWeight := child.firstWeight * value.fraction + child.secondWeight
-  thirdWeight := child.thirdWeight
-  firstPositive := Arithmetic.mul_pos_direct child.firstPositive value.complement_positive
-  secondPositive := Arithmetic.add_pos_of_nonneg_of_pos_direct
-    (Arithmetic.mul_pos_direct child.firstPositive value.positive).le child.secondPositive
-  thirdPositive := child.thirdPositive
+  firstEntry := ⟨child.firstWeight * (1 - value.fraction),
+    Arithmetic.mul_pos_direct child.firstPositive value.complement_positive⟩
+  secondEntry := ⟨child.firstWeight * value.fraction + child.secondWeight,
+    Arithmetic.add_pos_of_nonneg_of_pos_direct
+      (Arithmetic.mul_pos_direct child.firstPositive value.positive).le child.secondPositive⟩
+  thirdEntry := child.thirdEntry
   normalized := by
     calc
       _ = child.firstWeight + child.secondWeight + child.thirdWeight := by ring1
@@ -463,9 +461,9 @@ theorem substituteSecond_factory (value : SegmentPoint a b) (opposite : Point Ra
       (child.firstWeight * (1 - value.fraction)) a
       (child.firstWeight * value.fraction + child.secondWeight) b child.thirdWeight opposite) :
     value.substituteSecond opposite child =
-      ⟨child.firstWeight * (1 - value.fraction), child.firstWeight * value.fraction + child.secondWeight,
-        child.thirdWeight, firstPositive, secondPositive, child.thirdPositive,
-        normalized, child.point, pointOriginal⟩ := by rfl
+      ⟨⟨child.firstWeight * (1 - value.fraction), firstPositive⟩,
+        ⟨child.firstWeight * value.fraction + child.secondWeight, secondPositive⟩,
+        child.thirdEntry, normalized, child.point, pointOriginal⟩ := by rfl
 
 /-- First-child positivity makes its second parent ratio strictly smaller than the first. -/
 private theorem first_strict_ratio (value : SegmentPoint a b) (opposite : Point Rational)

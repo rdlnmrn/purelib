@@ -1,7 +1,7 @@
 module
+
 import Purelib.Data.Int.Arithmetic
 import Purelib.Algebra.NatCast
-
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Nat.Positive
 import Purelib.Geometry.Gaussian.UnitCircle.Basic
@@ -14,38 +14,20 @@ public import Purelib.RootIsolation.Power.Unit.Chain.Iteration
 public import Purelib.RootIsolation.Power.Unit.Chain.Vertices
 import Purelib.Tactic.Ring
 
-open Purelib.Geometry.Gaussian.UnitCircle
+/-! Winding identities along unit-circle parameter chains for `Z^d - w`. -/
 
-open Purelib
-
-open Purelib.Polynomial
-
-open Purelib.RootIsolation
-
-open Purelib.Data
-
-section
 public section
 
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
+open Purelib.Geometry.Gaussian.UnitCircle
+open Purelib
+open Purelib.Polynomial
+open Purelib.RootIsolation
+open Purelib.Data
 
 namespace Purelib.RootIsolation.Power.Unit.Chain.Basic
+namespace UnitChain
 
 open Purelib.Data.Gaussian
-namespace UnitChain
 
 /-- Read the original polynomial's raw winding along the retained unit-chain parameter vertices. -/
 @[expose] def parameterRaw
@@ -54,33 +36,6 @@ namespace UnitChain
       Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial)
     (chain : UnitChain degree degreeAtLeastTwo start finish) : Int :=
   Winding.Polygon.Basic.chainRaw p start.value chain.vertices
-end UnitChain
-end Purelib.RootIsolation.Power.Unit.Chain.Basic
-
-end
-
-section
-public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Chain.Basic
-
-open Purelib.Data.Gaussian
-namespace UnitChain
 
 /-- Raw parameter winding adds under concatenation of the original unit chains. -/
 theorem parameterRaw_append
@@ -95,33 +50,6 @@ theorem parameterRaw_append
   unfold parameterRaw
   rw [vertices_append, Winding.Polygon.Basic.chainRaw_append,
     first.vertices_terminal]
-end UnitChain
-end Purelib.RootIsolation.Power.Unit.Chain.Basic
-
-end
-
-section
-public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Chain.Basic
-
-open Purelib.Data.Gaussian
-namespace UnitChain
 
 /-- Transporting the finish vertex along equality preserves raw parameter winding. -/
 theorem parameterRaw_castFinish
@@ -134,33 +62,6 @@ theorem parameterRaw_castFinish
       parameterRaw p chain := by
   subst right
   rfl
-end UnitChain
-end Purelib.RootIsolation.Power.Unit.Chain.Basic
-
-end
-
-section
-public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Chain.Basic
-
-open Purelib.Data.Gaussian
-namespace UnitChain
 
 /-- The coordinate winding of a connector between equal displayed parameter values is zero. -/
 theorem parameterRaw_equalValue
@@ -174,33 +75,6 @@ theorem parameterRaw_equalValue
   rw [same]
   rw [Winding.Polygon.Coordinate.coordinate_segment_self_doubledWinding]
   exact Int.Arithmetic.zero_add 0
-end UnitChain
-end Purelib.RootIsolation.Power.Unit.Chain.Basic
-
-end
-
-section
-public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Chain.Basic
-
-open Purelib.Data.Gaussian
-namespace UnitChain
 
 /-- The empty unit chain has zero raw parameter winding. -/
 @[simp] theorem parameterRaw_nil
@@ -209,33 +83,6 @@ namespace UnitChain
       Basic.UnitVertex) :
     parameterRaw (degree := degree) (degreeAtLeastTwo := degreeAtLeastTwo)
       p (nil vertex) = 0 := rfl
-end UnitChain
-end Purelib.RootIsolation.Power.Unit.Chain.Basic
-
-end
-
-section
-public section
-
-/-!
-# Finite monodromy for `Z^d - w`
-
-This file specializes finite owner monodromy to the displayed power family.
-The first layer records the exact off-zero Bézout identity.  It is uniform in
-the displayed positive degree and uses only finite dense-polynomial
-calculations:
-
-`-w⁻¹ (Z^d-w) + (w⁻¹ d⁻¹ Z) (Z^d-w)' = 1`.
-
-The later layers use that identity to carry every owner around one explicit
-rational circuit of the parameter and to calculate the resulting finite
-permutation.
--/
-
-namespace Purelib.RootIsolation.Power.Unit.Chain.Basic
-
-open Purelib.Data.Gaussian
-namespace UnitChain
 
 /-- Repeating a closed chain multiplies its original raw parameter winding by the finite repetition count. -/
 theorem parameterRaw_repeatClosed
@@ -255,6 +102,7 @@ theorem parameterRaw_repeatClosed
         UnitChain.parameterRaw_repeatClosed p chain circuits]
       simp only [-eq_self, -iff_self, Algebra.NatCast.add, Nat.cast_one]
       ring1
+
 end UnitChain
 end Purelib.RootIsolation.Power.Unit.Chain.Basic
 

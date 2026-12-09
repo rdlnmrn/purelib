@@ -4,7 +4,7 @@ import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Scale
 
 public import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Comparison
 public import Purelib.Geometry.Rational.Plane.Turn.Lifted.Sum
-public import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 import Purelib.Data.Fin.Bijection.Enumeration
 import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Permutation

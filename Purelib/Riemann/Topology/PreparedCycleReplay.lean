@@ -2,7 +2,6 @@ module
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.List.Append
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPathChain
 import Purelib.Riemann.Paths.PreparedClearPathModels
 import Purelib.Riemann.Topology.PreparedCycleModels
@@ -243,10 +242,10 @@ open Purelib.Curves in
     (original : PreparedBoundaryDoublePath curve) (banks : BoundaryBanks original) :
     PreparedBoundaryDoublePath curve :=
   { original with
-    forwardChecked := banks.forward
-    rightBoundaryChecked := banks.right
-    backwardChecked := banks.backward
-    leftBoundaryChecked := banks.left }
+    forwardBank := { original.forwardBank with checked := banks.forward }
+    rightBoundaryBank := { original.rightBoundaryBank with checked := banks.right }
+    backwardBank := { original.backwardBank with checked := banks.backward }
+    leftBoundaryBank := { original.leftBoundaryBank with checked := banks.left } }
 
 section
 open Purelib.Curves

@@ -1,9 +1,9 @@
 module
 
 public import Purelib.Data.Rat.Interval.Bisection
-public import Purelib.Integration.Partition.Interval
+public import Purelib.Data.Rat.Interval.Partition
 public import Purelib.Integration.Partition.Length
-import Purelib.Integration.Partition.Interval.Chain
+import Purelib.Data.Rat.Interval.Partition.Chain
 public import Purelib.Integration.Partition.Interval.Reflection
 import Purelib.Data.List.Reverse
 import Purelib.Data.List.Append

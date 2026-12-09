@@ -1,6 +1,6 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-public import Purelib.Riemann.Integration.LegendreModularMonodromy
+public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Multiplication
@@ -13,8 +13,9 @@ open Purelib.Approximation.Gaussian.Division
 open Purelib.Approximation.Gaussian.Name
 
 open Purelib.LinearAlgebra.Matrix
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
+  hiding IntegralMatrix RawPeriodVector VectorEquivalent
 
-open Purelib.Riemann.Integration
 
 section
 @[expose] public section
@@ -51,11 +52,11 @@ def CompositionPreparation (left right
   : LinearAlgebra.Matrix.Basic.IntegralMatrix)
     (tau : Coherent.CoherentNamed) : Type 1 :=
   Approximation.Gaussian.FractionalAction.Integral.Composition.Basic.CompositionPreparationPayload
-    (Division.Prepared.DenominatorPreparation (LegendreModularMonodromy.fractionalDenominator right tau))
+    (Division.Prepared.DenominatorPreparation (fractionalDenominator right tau))
     (fun inner => Division.Prepared.DenominatorPreparation
-      (LegendreModularMonodromy.fractionalDenominator left (LegendreModularMonodromy.fractionalLinear right tau inner)))
+      (fractionalDenominator left (fractionalLinear right tau inner)))
     (Division.Prepared.DenominatorPreparation
-      (LegendreModularMonodromy.fractionalDenominator
+      (fractionalDenominator
         (Multiplication.mul left right) tau))
 
 section CompositionPreparation
@@ -65,7 +66,7 @@ def CompositionPreparation.innerOutput
   {left right : LinearAlgebra.Matrix.Basic.IntegralMatrix} {tau : Coherent.CoherentNamed}
     (preparation : Approximation.Gaussian.FractionalAction.Integral.Composition.Basic.CompositionPreparation left right
       tau) : Coherent.CoherentNamed :=
-  LegendreModularMonodromy.fractionalLinear right tau preparation.inner
+  fractionalLinear right tau preparation.inner
 
 /-- Compute the left action on the exact prepared inner output using the retained dependent outer preparation. -/
 def
@@ -73,7 +74,7 @@ def
   {left right : LinearAlgebra.Matrix.Basic.IntegralMatrix} {tau : Coherent.CoherentNamed}
     (preparation : Approximation.Gaussian.FractionalAction.Integral.Composition.Basic.CompositionPreparation left right
       tau) : Coherent.CoherentNamed :=
-  LegendreModularMonodromy.fractionalLinear left preparation.innerOutput preparation.outer
+  fractionalLinear left preparation.innerOutput preparation.outer
 
 /-- Compute the combined matrix action using its retained combined denominator preparation. -/
 def
@@ -81,7 +82,7 @@ def
   {left right : LinearAlgebra.Matrix.Basic.IntegralMatrix} {tau : Coherent.CoherentNamed}
     (preparation : Approximation.Gaussian.FractionalAction.Integral.Composition.Basic.CompositionPreparation left right
       tau) : Coherent.CoherentNamed :=
-  LegendreModularMonodromy.fractionalLinear (Multiplication.mul left right) tau
+  fractionalLinear (Multiplication.mul left right) tau
     preparation.combined
 
 end CompositionPreparation

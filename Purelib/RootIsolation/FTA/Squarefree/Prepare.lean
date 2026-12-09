@@ -12,6 +12,7 @@ public import Purelib.RootIsolation.FTA.Squarefree.Input
 import Purelib.RootIsolation.Track.Basic
 import Purelib.Data.Gaussian.Basic
 import Purelib.Geometry.Rational.Box.Separation
+import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Polynomial.Dense.Basic
 import Purelib.RootIsolation.State.WindingOne.Basic
 meta import Purelib.Elab.ConstructiveInjectivity
@@ -162,7 +163,8 @@ theorem familyCardLe
         (family right).initial.box) :
     familyCount ≤ p.natDegree :=
   Exact.Ownership.Cardinality.family_card_le_natDegree
-    input.degreeAtLeastTwo input.squarefree input.elimination family pairwise
+    input.degreeAtLeastTwo input.squarefree input.elimination
+    (Purelib.Geometry.Rational.Box.refines_refl _) family pairwise
 
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Polynomial.Elimination.Axis.Certificate.AxisSafeCuts (AxisEliminationCertificate)

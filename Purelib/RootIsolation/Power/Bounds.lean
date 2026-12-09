@@ -30,6 +30,8 @@ import Purelib.Data.List.Reverse
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 
+open Purelib.Polynomial.Dense.Gaussian
+
 open Purelib.Polynomial.Dense.Gaussian.Bounds
 
 /-! Coefficient-computed bounds for the original positive-degree power family. -/
@@ -75,6 +77,80 @@ public theorem leadingCoeff_polynomial
     Power.Gaussian.rootPolynomial_normalized]
   rfl
 
+/-- The computed large-square radius of a power polynomial is its degree times radicand quadrance plus one.
+
+The original coefficient scan and monic leading coefficient give this
+identity for every displayed radicand. Their nonnegative quotient already
+pays the radius construction's lower floor one.
+-/
+public theorem denseLargeSquareRadius_polynomial
+    (parameter : Gaussian.Basic.Canonical) (degree : Data.Nat.Positive.RootDegree) :
+    Dense.Gaussian.Bounds.RootRadius.denseLargeSquareRadius (Power.Gaussian.rootPolynomial parameter degree) =
+      (degree.value : Fraction.Rational) * Data.Gaussian.Norm.Basic.normSq parameter + 1 := by
+  unfold Dense.Gaussian.Bounds.RootRadius.denseLargeSquareRadius
+  rw [denseLowerCoefficientWeight_polynomial, leadingCoeff_polynomial, Gaussian.Norm.Basic.normSq_one,
+    Fraction.Field.div_eq_mul_inv_direct, show (1 : Fraction.Rational)⁻¹ = 1 by decide,
+    Fraction.Field.mul_one_direct]
+  have nonnegative := Fraction.Order.Arithmetic.mul_nonneg_direct
+    (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le degree.value))
+    (Gaussian.Norm.Basic.normSq_nonneg parameter)
+  exact Fraction.Order.Basic.max_eq_right (by
+    calc
+      (1 : Fraction.Rational) = 0 + 1 := (Fraction.Field.zero_add _).symm
+      _ ≤ (degree.value : Fraction.Rational) * Data.Gaussian.Norm.Basic.normSq parameter + 1 :=
+        Fraction.Order.Arithmetic.add_le_add_right_direct nonnegative _)
+
+/-- A retained radicand-quadrance ceiling bounds the actual coefficient-computed root ambient radius.
+
+The same degree cast multiplies the supplied scalar ceiling. This gives a
+common finite radius for all radicands satisfying the original bound.
+-/
+public theorem denseLargeSquareRadius_le_of_parameter_bound
+    {parameter : Gaussian.Basic.Canonical} {upper : Fraction.Rational}
+    (bound : Data.Gaussian.Norm.Basic.normSq parameter ≤ upper) (degree : Data.Nat.Positive.RootDegree) :
+    Dense.Gaussian.Bounds.RootRadius.denseLargeSquareRadius (Power.Gaussian.rootPolynomial parameter degree) ≤
+      (degree.value : Fraction.Rational) * upper + 1 := by
+  rewrite [denseLargeSquareRadius_polynomial]
+  exact Fraction.Order.Arithmetic.add_le_add_right_direct
+    (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct bound
+      (Fraction.Cast.Order.natCast_le_direct (Nat.zero_le degree.value))) _
+
+/-- Power polynomials with the same degree have identical computed Lipschitz bounds on the same box.
+
+The final coefficient is the radicand. It affects the final value bound,
+while the slope projection depends only on the preceding retained Horner
+state. No equality of radicand quadrances is required on a fixed ambient.
+-/
+public theorem denseLipschitzBound_polynomial_eq
+    (source target : Gaussian.Basic.Canonical) (degree : Data.Nat.Positive.RootDegree)
+    (ambient : Geometry.Rational.Box) :
+    Bounds.Box.denseLipschitzBound (Power.Gaussian.rootPolynomial source degree) ambient =
+      Bounds.Box.denseLipschitzBound (Power.Gaussian.rootPolynomial target degree) ambient := by
+  unfold Bounds.Box.denseLipschitzBound
+    Bounds.Box.denseEvalNormLipschitzBound Bounds.Box.denseHornerNormBounds
+  simp only [-eq_self, -iff_self, Power.Gaussian.rootPolynomial, List.foldl_cons,
+    Data.List.Fold.foldl_append, List.foldl_nil, Dense.Gaussian.Bounds.Horner.step]
+  rfl
+
+/-- Power polynomials with the same degree have identical computed Taylor-remainder bounds on the same box.
+
+The final radicand coefficient changes only the final value component of
+its original Horner jet. The retained remainder projection therefore
+provides one common second-order budget throughout that fixed ambient.
+-/
+public theorem denseTaylorRemainderBound_polynomial_eq
+    (source target : Gaussian.Basic.Canonical) (degree : Data.Nat.Positive.RootDegree)
+    (ambient : Geometry.Rational.Box) :
+    Bounds.Box.Taylor.denseTaylorRemainderBound (Power.Gaussian.rootPolynomial source degree) ambient =
+      Bounds.Box.Taylor.denseTaylorRemainderBound
+        (Power.Gaussian.rootPolynomial target degree) ambient := by
+  unfold Bounds.Box.Taylor.denseTaylorRemainderBound
+    Bounds.Box.Taylor.denseEvalTaylorRemainderBound
+    Bounds.Box.Taylor.denseHornerTaylorNormBounds
+  simp only [-eq_self, -iff_self, Power.Gaussian.rootPolynomial, List.foldl_cons,
+    Data.List.Fold.foldl_append, List.foldl_nil, Dense.Gaussian.Bounds.Taylor.HornerTaylorNormBounds.step]
+  rfl
+
 /-- On the unit parameter circuit the computed global square has exact
 radius `d+1`.
 
@@ -86,32 +162,10 @@ public theorem denseLargeSquareRadius_polynomial_of_unit
     RootRadius.denseLargeSquareRadius (Power.Gaussian.rootPolynomial parameter
       degree)
       =
-      (degree.value : Fraction.Rational) + 1 := open Purelib.Algebra.Field in by
-  unfold RootRadius.denseLargeSquareRadius
-  rw [denseLowerCoefficientWeight_polynomial, leadingCoeff_polynomial,
-    Norm.Basic.normSq_one, parameterUnit]
-  have oneLeDegree : (1 : Fraction.Rational) ≤ (degree.value : Fraction.Rational) :=
-    Fraction.Cast.Order.natCast_le_direct degree.positive
-  have expression :
-      (degree.value : Fraction.Rational) * 1 / 1 + 1 =
-        (degree.value : Fraction.Rational) + 1 := by
-    have inverseOne : (1 : Fraction.Rational)⁻¹ = 1 := by decide
-    rw [ExplicitField.div_eq_mul_inv, inverseOne]
-    ring1
-  rw [expression]
-  exact Fraction.Order.Basic.max_eq_right (by
-    calc
-      (1 : Fraction.Rational) ≤ (degree.value : Fraction.Rational) := oneLeDegree
-      _ ≤ (degree.value : Fraction.Rational) + 1 := by
-        have shifted := Fraction.Order.Arithmetic.add_le_add_right_direct
-          (by decide : (0 : Fraction.Rational) ≤ 1) (degree.value : Fraction.Rational)
-        calc
-          (degree.value : Fraction.Rational) = 0 + (degree.value : Fraction.Rational) := by ring1
-          _ ≤ 1 + (degree.value : Fraction.Rational) := shifted
-          _ = (degree.value : Fraction.Rational) + 1 := by ring1)
+      (degree.value : Fraction.Rational) + 1 := by
+  rw [denseLargeSquareRadius_polynomial, parameterUnit, Fraction.Field.mul_one_direct]
 
-/-- Equal-norm parameters in the power family have definitionally equal
-coefficient-computed global square radii.
+/-- Equal-norm parameters in the power family have the same coefficient-computed global square.
 
 Their original coefficient weights and leading coefficients agree at the
 same positive degree, so the retained boxes have equal defining radii. -/
@@ -133,8 +187,8 @@ public theorem largeSquareBox_polynomial_eq_of_normSq_eq
 
 /-- The first-order Horner majorant has the same equal-quadrance invariance.
 
-The original Horner scan reads the final parameter coefficient through its
-quadrance in the same coefficient-computed ambient box. -/
+Equal radicand quadrances identify the original computed ambient boxes.
+The common fixed-box slope identity then supplies the same retained budget. -/
 public theorem denseLipschitzBound_polynomial_eq_of_normSq_eq
     {source target : Basic.Canonical} (equalNorm : Norm.Basic.normSq source =
       Norm.Basic.normSq target)
@@ -150,19 +204,13 @@ public theorem denseLipschitzBound_polynomial_eq_of_normSq_eq
           degree))
           := by
   rw [← largeSquareBox_polynomial_eq_of_normSq_eq equalNorm degree]
-  unfold Box.denseLipschitzBound
-    Box.denseEvalNormLipschitzBound
-    Box.denseHornerNormBounds
-  simp only [Power.Gaussian.rootPolynomial, Power.Gaussian.rootPolynomial, List.foldl_cons,
-    Data.List.Fold.foldl_append, List.foldl_nil,
-    Horner.step, Norm.Basic.normSq_neg, equalNorm, -eq_self, -iff_self]
-  rfl
+  exact denseLipschitzBound_polynomial_eq source target degree _
 
 /-- The coefficient-scanned Taylor budget is likewise identical for
 equal-quadrance parameters.
 
-The Horner scan sees the parameter only through
-the quadrance of the final coefficient `-w`. -/
+Equal radicand quadrances identify the original computed ambient boxes.
+The common fixed-box remainder identity then supplies the same retained budget. -/
 public theorem denseTaylorRemainderBound_polynomial_eq_of_normSq_eq
     {source target : Basic.Canonical} (equalNorm : Norm.Basic.normSq source =
       Norm.Basic.normSq target)
@@ -178,13 +226,6 @@ public theorem denseTaylorRemainderBound_polynomial_eq_of_normSq_eq
           degree))
           := by
   rw [← largeSquareBox_polynomial_eq_of_normSq_eq equalNorm degree]
-  unfold Box.Taylor.denseTaylorRemainderBound
-    Box.Taylor.denseEvalTaylorRemainderBound
-    Box.Taylor.denseHornerTaylorNormBounds
-  simp only [Power.Gaussian.rootPolynomial, Power.Gaussian.rootPolynomial, List.foldl_cons,
-    Data.List.Fold.foldl_append, List.foldl_nil,
-    Taylor.HornerTaylorNormBounds.step, Norm.Basic.normSq_neg, equalNorm, -eq_self,
-      -iff_self]
-  rfl
+  exact denseTaylorRemainderBound_polynomial_eq source target degree _
 
 end Purelib.RootIsolation.Power.Bounds

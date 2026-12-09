@@ -89,12 +89,12 @@ theorem endpoints_entry (index : Fin parents.length)
 theorem endpoints_value (index : Fin parents.length)
     (position : Fin (splits.partitionAt index).intervals.length) (slot : Fin 2) :
     ((endpoints kept budgets bank).entry kept budgets bank index position).values slot =
-      atPoint (bank.entry kept budgets tolerance positive index position).2.2.1.shared.readings
+      atPoint (bank.entry kept budgets tolerance positive index position).observed.shared.readings
         (Preparation.endpointPoints (fragment := (located.fragmentsAt index).fragmentAt position) slot) := by
   exact (endpoints_entry kept budgets bank index position slot).trans
-    ((bank.entry kept budgets tolerance positive index position).1.endpointReadings_value
-      (bank.entry kept budgets tolerance positive index position).2.2.1.numerics
-      (bank.entry kept budgets tolerance positive index position).2.2.1.shared slot)
+    ((bank.entry kept budgets tolerance positive index position).prepared.endpointReadings_value
+      (bank.entry kept budgets tolerance positive index position).observed.numerics
+      (bank.entry kept budgets tolerance positive index position).observed.shared slot)
 
 /-- The two stored endpoint roles recover the same common primitive increment. -/
 theorem endpoints_increment (index : Fin parents.length)

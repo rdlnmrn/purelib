@@ -34,27 +34,50 @@ open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 variable {genus : Nat} {curve : HyperellipticCurve genus} {jet : InfinityCoefficients.Jet curve}
   {polynomial : Dense.Basic.DensePolynomial Canonical} {scale base : Canonical} {nonzero : base ≠ 0}
 
+section
+
+attribute [local irreducible]
+  Purelib.Data.List.DependentProduct.get
+  Circle.Integral.Entries.get
+  Circle.Integral.reciprocalBox Circle.Integral.circleBox
+  parameterPolynomial Arithmetic.divideByPower Antiderivative.antiderivative
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Purelib.RationalFunctions.Curve.RationalCurve.numeratorAt
+  Purelib.RationalFunctions.Curve.RationalCurve.point
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
 /-- The actual substituted table, both original primitive caches and both paid quarter banks on one original circuit.
 
-The exact dependent pair retains the original C product and circuit as its
+The nominal record retains the original C product and circuit as its
 parents. Each original bounded edge bank is tied to its actual construction
 from the supplied table, primitive and shared box cache. It introduces no
 replacement programme, curve, primitive or integration certificate type.
 -/
-abbrev ParameterPrimitives (retained : jet.Principal polynomial scale)
-    (circuit : Circle.Integral.Circuit base nonzero) :=
-  (table : { value : CoefficientPolynomial // value = parameterPolynomial retained }) ×
-    (polar : Antiderivative.ReciprocalPrimitive table.val (parameterOrder curve)) ×
-      (tail : { value : CoefficientPolynomial //
-        value = Arithmetic.divideByPower (parameterOrder curve + 1) table.val }) ×
-        (regular : { value : CoefficientPolynomial // value = Antiderivative.antiderivative tail.val }) ×
-          (polarBounds : Antiderivative.BoxPreparation polar.1.val polar.2
-            (Circle.Integral.reciprocalBox base nonzero)) ×
-            (regularBounds : Antiderivative.BoxPreparation tail.val regular (Circle.Integral.circleBox base)) ×
-              (_polar : { value : Circle.Integral.PrimitiveEdges circuit.1 polar.value //
-                value = circuit.1.reciprocalEdges polar polarBounds }) ×
-                { value : Circle.Integral.PrimitiveEdges circuit.1 (Evaluation.eval regular.val) //
-                  value = circuit.1.polynomialEdges tail.val regular regularBounds }
+structure ParameterPrimitives (retained : jet.Principal polynomial scale)
+    (circuit : Circle.Integral.Circuit base nonzero) where
+  /-- The complete actual substituted coefficient table. -/
+  table : { value : CoefficientPolynomial // value = parameterPolynomial retained }
+  /-- The original reciprocal primitive constructed from that same retained table. -/
+  polar : Antiderivative.ReciprocalPrimitive table.val (parameterOrder curve)
+  /-- The same retained literal regular tail of the substituted table. -/
+  tail : { value : CoefficientPolynomial //
+    value = Arithmetic.divideByPower (parameterOrder curve + 1) table.val }
+  /-- The original retained antiderivative of that same regular tail. -/
+  regular : { value : CoefficientPolynomial // value = Antiderivative.antiderivative tail.val }
+  /-- The whole original shared reciprocal-box primitive and coefficient preparation. -/
+  polarBounds : Antiderivative.BoxPreparation polar.1.val polar.2
+    (Circle.Integral.reciprocalBox base nonzero)
+  /-- The whole original shared circle-box primitive and coefficient preparation. -/
+  regularBounds : Antiderivative.BoxPreparation tail.val regular (Circle.Integral.circleBox base)
+  /-- The actual original paid polar edge bank with its complete producer identity. -/
+  polarEdges : { value : Circle.Integral.PrimitiveEdges circuit.1 polar.value //
+    value = circuit.1.reciprocalEdges polar polarBounds }
+  /-- The actual original paid regular edge bank with its complete producer identity. -/
+  regularEdges : { value : Circle.Integral.PrimitiveEdges circuit.1 (Evaluation.eval regular.val) //
+    value = circuit.1.polynomialEdges tail.val regular regularBounds }
+
+end
 
 namespace ParameterPrimitives
 
@@ -79,43 +102,7 @@ variable {retained : jet.Principal polynomial scale} {circuit : Circle.Integral.
 /-- Building the original primitive banks retains the same supplied complete substituted table. -/
 theorem build_table (retained : jet.Principal polynomial scale) (circuit : Circle.Integral.Circuit base nonzero)
     (table : { value : CoefficientPolynomial // value = parameterPolynomial retained }) :
-    (build retained circuit table).1 = table := (rfl)
-
-/-- Read the complete actual substituted coefficient table. -/
-@[expose] def table (cached : ParameterPrimitives retained circuit) :
-    { value : CoefficientPolynomial // value = parameterPolynomial retained } := cached.1
-
-/-- Read the original reciprocal primitive constructed from that same retained table. -/
-@[expose] def polar (cached : ParameterPrimitives retained circuit) :
-    Antiderivative.ReciprocalPrimitive cached.table.val (parameterOrder curve) := cached.2.1
-
-/-- Read the same retained literal regular tail of the substituted table. -/
-@[expose] def tail (cached : ParameterPrimitives retained circuit) :
-    { value : CoefficientPolynomial //
-      value = Arithmetic.divideByPower (parameterOrder curve + 1) cached.table.val } := cached.2.2.1
-
-/-- Read the original retained antiderivative of that same regular tail. -/
-@[expose] def regular (cached : ParameterPrimitives retained circuit) :
-    { value : CoefficientPolynomial // value = Antiderivative.antiderivative cached.tail.val } := cached.2.2.2.1
-
-/-- Read the whole original shared reciprocal-box primitive and coefficient preparation. -/
-@[expose] def polarBounds (cached : ParameterPrimitives retained circuit) :
-    Antiderivative.BoxPreparation cached.polar.1.val cached.polar.2 (Circle.Integral.reciprocalBox base nonzero) :=
-  cached.2.2.2.2.1
-
-/-- Read the whole original shared circle-box primitive and coefficient preparation. -/
-@[expose] def regularBounds (cached : ParameterPrimitives retained circuit) :
-    Antiderivative.BoxPreparation cached.tail.val cached.regular (Circle.Integral.circleBox base) := cached.2.2.2.2.2.1
-
-/-- Read the actual original paid polar edge bank with its complete producer identity. -/
-@[expose] def polarEdges (cached : ParameterPrimitives retained circuit) :
-    { value : Circle.Integral.PrimitiveEdges circuit.1 cached.polar.value //
-      value = circuit.1.reciprocalEdges cached.polar cached.polarBounds } := cached.2.2.2.2.2.2.1
-
-/-- Read the actual original paid regular edge bank with its complete producer identity. -/
-@[expose] def regularEdges (cached : ParameterPrimitives retained circuit) :
-    { value : Circle.Integral.PrimitiveEdges circuit.1 (Evaluation.eval cached.regular.val) //
-      value = circuit.1.polynomialEdges cached.tail.val cached.regular cached.regularBounds } := cached.2.2.2.2.2.2.2
+    (build retained circuit table).table = table := (rfl)
 
 /-- Each stored polar quarter programme retains the original dyadic count at every actual stage. -/
 theorem polar_count (cached : ParameterPrimitives retained circuit) (quarter : Fin Circle.Integral.quarters.length)

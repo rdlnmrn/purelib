@@ -82,48 +82,135 @@ private theorem entry_le_sum {count : Nat} (values : Fin count -> Coordinate)
 
 end
 
+set_option genInjectivity false in
+/-- Cached variation, radius, denominator-scale and density constants for separated observation boxes. -/
+structure ObservationBoxScales where
+  /-- The cached sum of the original neighborhoods' variation scales. -/
+  totalVariation : Coordinate
+  /-- The common radius allowed by all original site neighborhoods. -/
+  clearanceRadius : Coordinate
+  /-- The common separation radius from the original interpolation bank. -/
+  separationRadius : Coordinate
+  /-- The retained common radius for clearance, separation and variation control. -/
+  radius : Coordinate
+  /-- The cached common majorant for all original denominator evaluations. -/
+  denominatorScale : Coordinate
+  /-- The cached positive density coefficient for the retained observation boxes. -/
+  densityConstant : Coordinate
+
 open Purelib.Algebra in
 open Purelib.Data in
 open Purelib.Polynomial.Dense.Gaussian in
 open Purelib.Riemann.Readings in
+set_option genInjectivity false in
+/-- Exact aggregate equations tying cached observation-box scales to the retained coercivity and sites. -/
+structure ObservationBoxScaleLaws
+    {polynomial : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {count : Nat}
+    (coercivity : ObservationCoercivity polynomial count)
+    (sites : Data.Vector (ObservationNeighborhood polynomial count) count)
+    (scales : ObservationBoxScales) : Prop where
+  /-- The cached total variation equals the sum over those exact retained sites. -/
+  totalVariation_eq : scales.totalVariation = FiniteSum.Fin.sumFin (fun index => (sites index).variation.scale)
+  /-- The clearance radius equals the original finite minimum of site radii. -/
+  clearanceRadius_eq : scales.clearanceRadius = minimumRadius count (fun index => (sites index).radius)
+  /-- The separation radius is exactly the retained bank's separation radius. -/
+  separationRadius_eq : scales.separationRadius =
+    PreparedObservationSeparation.ObservationBank.separationRadius coercivity.interpolation.bank
+  /-- The radius is the exact minimum of the three original restrictions. -/
+  radius_eq : scales.radius = min scales.clearanceRadius
+    (min scales.separationRadius (variationRadius coercivity.lower scales.totalVariation))
+  /-- The scale is one plus the finite sum of the retained site majorants. -/
+  denominatorScale_eq : scales.denominatorScale =
+    1 + FiniteSum.Fin.sumFin (fun index => (sites index).denominatorMajorant)
+  /-- The density coefficient is exactly the retained coercivity lower bound divided by four and the denominator
+    scale. -/
+  densityConstant_eq : scales.densityConstant = coercivity.lower / 4 / scales.denominatorScale
+
+open Purelib.Data in
+open Purelib.Polynomial.Dense.Gaussian in
 set_option genInjectivity false in
 /-- Separated observation boxes with common coercivity, variation and denominator bounds.
 
 The record retains the exact interpolation points and their neighborhoods, caches the common minimum
 clearance/separation/variation radius, and specifies its denominator scale and positive density coefficient. -/
 structure ObservationBoxes (polynomial : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial)
-  (count : Nat) where
-  /-- The retained interpolation coercivity certificate for the original polynomial and coefficient count. -/ coercivity
-    : ObservationCoercivity polynomial count
-  /-- The indexed retained neighborhoods of the original observation sites. -/ sites : Data.Vector
-    (ObservationNeighborhood polynomial count) count
-  /-- Each neighborhood center is the exact original interpolation-bank point at that index. -/ sites_center : forall
-    index, (sites index).center = coercivity.interpolation.bank.pointAt index
-  /-- The cached sum of the original neighborhoods' variation scales. -/ totalVariation : Coordinate
-  /-- The cached total variation equals the sum over those exact retained sites. -/ totalVariation_eq : totalVariation =
-    FiniteSum.Fin.sumFin (fun index => (sites index).variation.scale)
-  /-- The common radius allowed by all original site neighborhoods. -/ clearanceRadius : Coordinate
-  /-- The clearance radius equals the original finite minimum of site radii. -/ clearanceRadius_eq : clearanceRadius =
-    minimumRadius count (fun index => (sites index).radius)
-  /-- The common separation radius from the original interpolation bank. -/ separationRadius : Coordinate
-  /-- The separation radius is exactly the retained bank's separation radius. -/ separationRadius_eq : separationRadius
-    = PreparedObservationSeparation.ObservationBank.separationRadius coercivity.interpolation.bank
-  /-- The retained common radius for clearance, separation and variation control. -/ radius : Coordinate
-  /-- The radius is the exact minimum of the three original restrictions. -/ radius_eq : radius = min clearanceRadius
-    (min separationRadius (variationRadius coercivity.lower totalVariation))
-  /-- The cached common majorant for all original denominator evaluations. -/ denominatorScale : Coordinate
-  /-- The scale is one plus the finite sum of the retained site majorants. -/ denominatorScale_eq : denominatorScale = 1
-    + FiniteSum.Fin.sumFin (fun index => (sites index).denominatorMajorant)
-  /-- The cached positive density coefficient for the retained observation boxes. -/ densityConstant : Coordinate
-  /-- The density coefficient is exactly the retained coercivity lower bound divided by four and the denominator
-scale. -/
-  densityConstant_eq : densityConstant = coercivity.lower / 4 / denominatorScale
+    (count : Nat) where
+  /-- The retained interpolation coercivity certificate for the original polynomial and coefficient count. -/
+  coercivity : ObservationCoercivity polynomial count
+  /-- The indexed retained neighborhoods of the original observation sites. -/
+  sites : Data.Vector (ObservationNeighborhood polynomial count) count
+  /-- Each neighborhood center is the exact original interpolation-bank point at that index. -/
+  sites_center : forall index, (sites index).center = coercivity.interpolation.bank.pointAt index
+  /-- Cached variation, radius, denominator-scale and density constants. -/
+  scales : ObservationBoxScales
+  /-- Exact aggregate equations for the cached observation-box scales. -/
+  scaleLaws : ObservationBoxScaleLaws coercivity sites scales
 
 constructive_injectivity ObservationBoxes
 
 namespace ObservationBoxes
 
 variable {polynomial : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {count : Nat}
+
+/-- The cached sum of the original neighborhoods' variation scales. -/
+abbrev totalVariation (boxes : ObservationBoxes polynomial count) : Coordinate :=
+  boxes.scales.totalVariation
+
+open Purelib.Algebra in
+/-- The cached total variation equals the sum over those exact retained sites. -/
+theorem totalVariation_eq (boxes : ObservationBoxes polynomial count) :
+    boxes.totalVariation = FiniteSum.Fin.sumFin (fun index => (boxes.sites index).variation.scale) :=
+  boxes.scaleLaws.totalVariation_eq
+
+/-- The common radius allowed by all original site neighborhoods. -/
+abbrev clearanceRadius (boxes : ObservationBoxes polynomial count) : Coordinate :=
+  boxes.scales.clearanceRadius
+
+/-- The clearance radius equals the original finite minimum of site radii. -/
+theorem clearanceRadius_eq (boxes : ObservationBoxes polynomial count) :
+    boxes.clearanceRadius = minimumRadius count (fun index => (boxes.sites index).radius) :=
+  boxes.scaleLaws.clearanceRadius_eq
+
+/-- The common separation radius from the original interpolation bank. -/
+abbrev separationRadius (boxes : ObservationBoxes polynomial count) : Coordinate :=
+  boxes.scales.separationRadius
+
+open Purelib.Riemann.Readings in
+/-- The separation radius is exactly the retained bank's separation radius. -/
+theorem separationRadius_eq (boxes : ObservationBoxes polynomial count) :
+    boxes.separationRadius =
+      PreparedObservationSeparation.ObservationBank.separationRadius boxes.coercivity.interpolation.bank :=
+  boxes.scaleLaws.separationRadius_eq
+
+/-- The retained common radius for clearance, separation and variation control. -/
+abbrev radius (boxes : ObservationBoxes polynomial count) : Coordinate :=
+  boxes.scales.radius
+
+/-- The radius is the exact minimum of the three original restrictions. -/
+theorem radius_eq (boxes : ObservationBoxes polynomial count) :
+    boxes.radius = min boxes.clearanceRadius
+      (min boxes.separationRadius (variationRadius boxes.coercivity.lower boxes.totalVariation)) :=
+  boxes.scaleLaws.radius_eq
+
+/-- The cached common majorant for all original denominator evaluations. -/
+abbrev denominatorScale (boxes : ObservationBoxes polynomial count) : Coordinate :=
+  boxes.scales.denominatorScale
+
+open Purelib.Algebra in
+/-- The scale is one plus the finite sum of the retained site majorants. -/
+theorem denominatorScale_eq (boxes : ObservationBoxes polynomial count) :
+    boxes.denominatorScale = 1 + FiniteSum.Fin.sumFin (fun index => (boxes.sites index).denominatorMajorant) :=
+  boxes.scaleLaws.denominatorScale_eq
+
+/-- The cached positive density coefficient for the retained observation boxes. -/
+abbrev densityConstant (boxes : ObservationBoxes polynomial count) : Coordinate :=
+  boxes.scales.densityConstant
+
+/-- The density coefficient is exactly the retained coercivity lower bound divided by four and the denominator
+scale. -/
+theorem densityConstant_eq (boxes : ObservationBoxes polynomial count) :
+    boxes.densityConstant = boxes.coercivity.lower / 4 / boxes.denominatorScale :=
+  boxes.scaleLaws.densityConstant_eq
 
 open Purelib.Algebra in
 open Purelib.Data in
@@ -145,18 +232,20 @@ def ofCoercivity (coercivity : ObservationCoercivity polynomial count) :
   { coercivity := coercivity
     sites := sites
     sites_center := fun index => by rw [Vector.Basic.vectorOfFn_apply]; rfl
-    totalVariation := totalVariation
-    totalVariation_eq := rfl
-    clearanceRadius := clearanceRadius
-    clearanceRadius_eq := rfl
-    separationRadius := separationRadius
-    separationRadius_eq := rfl
-    radius := min clearanceRadius (min separationRadius (variationRadius coercivity.lower totalVariation))
-    radius_eq := rfl
-    denominatorScale := denominatorScale
-    denominatorScale_eq := rfl
-    densityConstant := coercivity.lower / 4 / denominatorScale
-    densityConstant_eq := rfl }
+    scales :=
+      { totalVariation := totalVariation
+        clearanceRadius := clearanceRadius
+        separationRadius := separationRadius
+        radius := min clearanceRadius (min separationRadius (variationRadius coercivity.lower totalVariation))
+        denominatorScale := denominatorScale
+        densityConstant := coercivity.lower / 4 / denominatorScale }
+    scaleLaws :=
+      { totalVariation_eq := rfl
+        clearanceRadius_eq := rfl
+        separationRadius_eq := rfl
+        radius_eq := rfl
+        denominatorScale_eq := rfl
+        densityConstant_eq := rfl } }
 
 /-- The sum of the retained neighborhoods' variation scales is nonnegative. -/
 theorem totalVariation_nonnegative (boxes : ObservationBoxes polynomial count) :

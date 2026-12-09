@@ -40,11 +40,23 @@ open Purelib.Data.Nat
 open Purelib.Riemann.Normalization.InverseRootPolynomial (Coordinate Gaussian)
 open Purelib.Riemann.Normalization.RectangularInverseModels (Geometry)
 open Purelib.Riemann.Paths.RectangularSegmentSplitting (GridCuts SegmentPiece SegmentSplit)
-open Purelib.Riemann.Branches
 open _root_.Purelib.Data.Gaussian.Norm.Sum.Basic (gaussianSum)
 
 variable {leftColumns leftRows rightColumns rightRows : Nat}
   {leftGeometry : Geometry leftColumns leftRows} {rightGeometry : Geometry rightColumns rightRows}
+
+set_option genInjectivity false in
+/-- One rectangular-grid cell owner containing both directed endpoints of a segment. -/
+structure SegmentCellOwner {columns rows : Nat} (geometry : Geometry columns rows)
+    (first last : Gaussian) where
+  /-- The retained original grid cell-column index. -/
+  column : Fin (columns + 1)
+  /-- The retained original grid cell-row index. -/
+  row : Fin (rows + 1)
+  /-- The retained first point belongs to the original cell. -/
+  firstInside : (geometry.box column row).Contains first
+  /-- The retained last point belongs to the original cell. -/
+  lastInside : (geometry.box column row).Contains last
 
 set_option genInjectivity false in
 /-- A directed segment retaining containing cell owners in both original rectangular geometries.
@@ -52,22 +64,56 @@ set_option genInjectivity false in
 The same two endpoint values carry separate containment certificates for the retained left and right cell indices. -/
 structure PairedSegmentPiece (leftGeometry : Geometry leftColumns leftRows)
     (rightGeometry : Geometry rightColumns rightRows) where
-  /-- The retained original left-grid cell-column index. -/ leftColumn : Fin (leftColumns + 1)
-  /-- The retained original left-grid cell-row index. -/ leftRow : Fin (leftRows + 1)
-  /-- The retained original right-grid cell-column index. -/ rightColumn : Fin (rightColumns + 1)
-  /-- The retained original right-grid cell-row index. -/ rightRow : Fin (rightRows + 1)
-  /-- The original directed piece's first point. -/ first : Gaussian
-  /-- The original directed piece's last point. -/ last : Gaussian
-  /-- The retained first point belongs to the original left cell. -/ leftFirst : (leftGeometry.box leftColumn
-    leftRow).Contains first
-  /-- The retained last point belongs to the original left cell. -/ leftLast : (leftGeometry.box leftColumn
-    leftRow).Contains last
-  /-- The retained first point belongs to the original right cell. -/ rightFirst : (rightGeometry.box rightColumn
-    rightRow).Contains first
-  /-- The retained last point belongs to the original right cell. -/ rightLast : (rightGeometry.box rightColumn
-    rightRow).Contains last
+  /-- The original directed piece's first point. -/
+  first : Gaussian
+  /-- The original directed piece's last point. -/
+  last : Gaussian
+  /-- The retained original left-grid cell owner containing both endpoints. -/
+  leftOwner : SegmentCellOwner leftGeometry first last
+  /-- The retained original right-grid cell owner containing both endpoints. -/
+  rightOwner : SegmentCellOwner rightGeometry first last
 
 constructive_injectivity PairedSegmentPiece
+
+namespace PairedSegmentPiece
+
+/-- The retained original left-grid cell-column index. -/
+abbrev leftColumn (piece : PairedSegmentPiece leftGeometry rightGeometry) : Fin (leftColumns + 1) :=
+  piece.leftOwner.column
+
+/-- The retained original left-grid cell-row index. -/
+abbrev leftRow (piece : PairedSegmentPiece leftGeometry rightGeometry) : Fin (leftRows + 1) :=
+  piece.leftOwner.row
+
+/-- The retained original right-grid cell-column index. -/
+abbrev rightColumn (piece : PairedSegmentPiece leftGeometry rightGeometry) : Fin (rightColumns + 1) :=
+  piece.rightOwner.column
+
+/-- The retained original right-grid cell-row index. -/
+abbrev rightRow (piece : PairedSegmentPiece leftGeometry rightGeometry) : Fin (rightRows + 1) :=
+  piece.rightOwner.row
+
+/-- The retained first point belongs to the original left cell. -/
+theorem leftFirst (piece : PairedSegmentPiece leftGeometry rightGeometry) :
+    (leftGeometry.box piece.leftColumn piece.leftRow).Contains piece.first :=
+  piece.leftOwner.firstInside
+
+/-- The retained last point belongs to the original left cell. -/
+theorem leftLast (piece : PairedSegmentPiece leftGeometry rightGeometry) :
+    (leftGeometry.box piece.leftColumn piece.leftRow).Contains piece.last :=
+  piece.leftOwner.lastInside
+
+/-- The retained first point belongs to the original right cell. -/
+theorem rightFirst (piece : PairedSegmentPiece leftGeometry rightGeometry) :
+    (rightGeometry.box piece.rightColumn piece.rightRow).Contains piece.first :=
+  piece.rightOwner.firstInside
+
+/-- The retained last point belongs to the original right cell. -/
+theorem rightLast (piece : PairedSegmentPiece leftGeometry rightGeometry) :
+    (rightGeometry.box piece.rightColumn piece.rightRow).Contains piece.last :=
+  piece.rightOwner.lastInside
+
+end PairedSegmentPiece
 
 open Purelib.Geometry.Rational in
 open Purelib.Geometry.Rectangle.Partition in
@@ -83,12 +129,13 @@ points remain in the retained left cell, preserving both owners. -/
         parameter) := by
     rw [PreparedSegmentCuts.point_eq_line]
     exact Box.contains_line left.first_inside left.last_inside within
-  exact ⟨left.column, left.row, right.column, right.row, right.firstPoint, right.lastPoint,
-    right.first_eq.symm ▸ inside right.interval.lower
-      ⟨right.within.1, right.interval.ordered.le.trans right.within.2⟩,
-    right.last_eq.symm ▸ inside right.interval.upper
-      ⟨right.within.1.trans right.interval.ordered.le, right.within.2⟩,
-    right.first_inside, right.last_inside⟩
+  exact ⟨right.firstPoint, right.lastPoint,
+    ⟨left.column, left.row,
+      right.first_eq.symm ▸ inside right.interval.lower
+        ⟨right.within.1, right.interval.ordered.le.trans right.within.2⟩,
+      right.last_eq.symm ▸ inside right.interval.upper
+        ⟨right.within.1.trans right.interval.ordered.le, right.within.2⟩⟩,
+    ⟨right.column, right.row, right.first_inside, right.last_inside⟩⟩
 
 set_option genInjectivity false in
 /-- Ordered right-grid splits indexed by the exact original left-grid piece list.

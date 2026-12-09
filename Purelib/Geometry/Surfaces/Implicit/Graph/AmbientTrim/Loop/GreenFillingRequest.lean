@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Graph.AmbientTrim.Loop.GreenFillingRead
-public import Purelib.Data.Fin.Check
+import Purelib.Data.Fin.Check
 public import Purelib.Data.Vector.Dependent
 
 /-! # Paid and unresolved whole Green requests on one original trimmed filling -/

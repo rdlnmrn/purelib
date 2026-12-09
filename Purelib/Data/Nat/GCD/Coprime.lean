@@ -5,7 +5,8 @@ public import Purelib.Data.Nat.GCD.Extended
 
 import Mathlib.Tactic.Ring.Basic
 -- The exposed quotient certificate retains these arithmetic proof fields.
-import Purelib.Data.Int.Arithmetic
+public import Purelib.Data.Int.Arithmetic
+import Purelib.Data.Nat.Divisibility
 public import Purelib.Data.Nat.Division
 
 open Purelib.Data.Nat.Coprime.Basic
@@ -98,6 +99,65 @@ coefficients give the integer Bézout identity for the two natural quotients. -/
             result.right * ((rightInput / result.gcd : Nat) : Int)) =
         (result.gcd : Int) := factoredIdentity.symm
     _ = (result.gcd : Int) * 1 := (Arithmetic.mul_one _).symm
+/-- The same computed gcd's quotient cancels a right factor in divisibility.
+
+The original extended-Euclid result divides both inputs. Its retained
+quotient Bézout certificate cancels the divided right input after the
+positive common factor is removed from the same divisibility witness.
+-/
+theorem dvd_mul_iff_quotient_dvd (leftInput : Nat) {rightInput : Nat}
+    (rightPositive : 0 < rightInput) (value : Nat) :
+    leftInput ∣ value * rightInput ↔
+      leftInput / (Extended.compute leftInput rightInput).gcd ∣ value := by
+  let result := Extended.compute leftInput rightInput
+  let leftQuotient := leftInput / result.gcd
+  let rightQuotient := rightInput / result.gcd
+  have specification := Extended.compute_spec leftInput rightInput
+  have commonPositive : 0 < result.gcd := Extended.compute_gcd_positive_right leftInput rightPositive
+  have leftRead : leftQuotient * result.gcd = leftInput := Division.div_mul_cancel specification.2.1
+  have rightRead : rightQuotient * result.gcd = rightInput := Division.div_mul_cancel specification.2.2
+  have quotientCertificate := quotientCoprimeCertificate leftInput rightPositive
+  constructor
+  · intro divides
+    have expanded : leftQuotient * result.gcd ∣ (value * rightQuotient) * result.gcd := by
+      rewrite [Multiplication.mul_assoc, rightRead, leftRead]
+      exact divides
+    exact quotientCertificate.dvd_of_dvd_mul_right
+      (Divisibility.of_mul_dvd_mul_right commonPositive expanded)
+  · intro divides
+    obtain ⟨factor, factorRead⟩ := divides
+    refine ⟨factor * rightQuotient, ?_⟩
+    calc
+      value * rightInput = (leftQuotient * factor) * (rightQuotient * result.gcd) :=
+        congrArg₂ (· * ·) factorRead rightRead.symm
+      _ = leftQuotient * (factor * (rightQuotient * result.gcd)) :=
+        Multiplication.mul_assoc _ _ _
+      _ = leftQuotient * ((factor * rightQuotient) * result.gcd) :=
+        congrArg (leftQuotient * ·) (Multiplication.mul_assoc _ _ _).symm
+      _ = leftQuotient * (result.gcd * (factor * rightQuotient)) :=
+        congrArg (leftQuotient * ·) (Nat.mul_comm _ _)
+      _ = (leftQuotient * result.gcd) * (factor * rightQuotient) :=
+        (Multiplication.mul_assoc _ _ _).symm
+      _ = leftInput * (factor * rightQuotient) := congrArg (· * (factor * rightQuotient)) leftRead
+
+/-- Zero product remainder is the same proper multiple condition for the computed quotient.
+
+Both directions retain the ordinary remainder and quotient operations and
+the original extended-Euclid coefficients; no gcd API or alternate divisor
+is selected.
+-/
+theorem mul_mod_eq_zero_iff (leftInput : Nat) {rightInput : Nat}
+    (rightPositive : 0 < rightInput) (value : Nat) :
+    value * rightInput % leftInput = 0 ↔
+      value % (leftInput / (Extended.compute leftInput rightInput).gcd) = 0 := by
+  constructor
+  · intro zero
+    exact Divisibility.mod_eq_zero_of_dvd
+      ((dvd_mul_iff_quotient_dvd leftInput rightPositive value).mp (Divisibility.of_mod_eq_zero zero))
+  · intro zero
+    exact Divisibility.mod_eq_zero_of_dvd
+      ((dvd_mul_iff_quotient_dvd leftInput rightPositive value).mpr (Divisibility.of_mod_eq_zero zero))
+
 end Purelib.Data.Nat.GCD.Coprime
 
 end

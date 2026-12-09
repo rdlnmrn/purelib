@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Twist.Meridian
-import Purelib.Curves.Legendre.Degeneration.Conic.Rotation
+public import Purelib.Curves.Legendre.Degeneration.Conic.Rotation
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Geometry.Gaussian.UnitCircle.Basic
 import Purelib.Data.Gaussian.Norm.Basic
@@ -319,7 +319,7 @@ theorem transport_outer (time : Fraction.Rational) (point : Point site parameter
     (bound : Norm.Basic.normSq (parameter - criticalValue site) ≤ (1 / 64 : Fraction.Rational))
     (boundary : Norm.Basic.normSq point.plus = outerRadiusSq) :
     transport time point = outerTrivialization time point := by
-  have radial := Twist.radialParameter_outer bound boundary
+  have radial := Twist.radialParameter_outer (Twist.proper site parameter bound) boundary
   apply Point.coordinates_eq
   · rewrite [transport_plus, radial, Fraction.Field.mul_one_direct]
     rfl

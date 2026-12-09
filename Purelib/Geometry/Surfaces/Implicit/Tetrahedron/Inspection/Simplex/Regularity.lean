@@ -12,7 +12,7 @@ import Purelib.Tactic.Ring
 
 namespace Purelib.Geometry.Surfaces.Implicit.TetrahedronInspection.MixedAttempt.BernsteinCrossing
 
-open Purelib.Approximation.Rational.Bernstein
+open Purelib.Polynomial.Ascending.Rational.Bernstein
 open SignSeparated (bernsteinValue_zero bernsteinValue_one clockScaleFloor clockScaleFloor_pos
   clearanceFloor clearanceFloor_pos clearanceFloor_le ratioWindow ratioWindow_lower_pos secantFloor)
 open Purelib.Data.Rat
@@ -143,7 +143,7 @@ private theorem le_maxAxis (read : Fin 3 → Rational) : ∀ axis, read axis ≤
 /-- Half the retained original clock floor pays the actual ambient derivative at sufficiently small residuals. -/
 public theorem derivative_ge (crossing : BernsteinCrossing attempt) (fiber : TetraFiber readings.label)
     (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1)
-    (small : Fraction.abs (fiber.restrict (box.tetrahedronVertices index) (spatialEval equation) time) <
+    (small : Fraction.abs (fiber.restrict (box.tetrahedronVertices index) (spatialEval equation) time) ≤
       crossing.derivativeCutoff) :
     crossing.clockFloor / 2 ≤ fiberDerivative equation fiber (box.tetrahedronVertices index)
       (spatialCoordinate ((fiber.atTime time lower upper).position (box.tetrahedronVertices index))) := by
@@ -158,12 +158,12 @@ public theorem derivative_ge (crossing : BernsteinCrossing attempt) (fiber : Tet
   have scalePos := clockScaleFloor_pos crossing.pivot window crossing.window_positive crossing.window_before_one
   have floorBound : crossing.normalizedFloor ≤ actual := crossing.normalizedFloor_le fiber
   have magnitude_nonneg : 0 ≤ magnitude := Arithmetic.abs_nonneg_direct _
-  have fitsMargin : magnitude ≤ halfClearance attempt / 2 := small.le.trans (Basic.min_le_left _ _)
+  have fitsMargin : magnitude ≤ halfClearance attempt / 2 := small.trans (Basic.min_le_left _ _)
   have room := crossing.window_forward_room fiber ⟨lower, upper⟩ (Basic.le_refl _) fitsMargin
   have step := Arithmetic.add_lt_add_left_direct crossing.headroom_pos time
   rw [show time + 0 = time by ring1] at step
   have before : time < window.upper := step.trans_le room.2
-  have fitsScale : magnitude ≤ scale * target / bumped := small.le.trans (Basic.min_le_right _ _)
+  have fitsScale : magnitude ≤ scale * target / bumped := small.trans (Basic.min_le_right _ _)
   have raised := (Field.le_div_iff_pos (degree_plus_one_pos equation.totalDegree)).mp fitsScale
   have degree_le : degree ≤ bumped := Fraction.Cast.Order.natCast_le_direct (Nat.le_succ _)
   have bounded : magnitude * degree ≤ scale * target :=
@@ -188,7 +188,7 @@ public theorem derivative_ge (crossing : BernsteinCrossing attempt) (fiber : Tet
 /-- The original ambient derivative pairs positively with every original fiber at a sufficiently small residual. -/
 public theorem derivative_pos (crossing : BernsteinCrossing attempt) (fiber : TetraFiber readings.label)
     (time : Rational) (lower : 0 ≤ time) (upper : time ≤ 1)
-    (small : Fraction.abs (fiber.restrict (box.tetrahedronVertices index) (spatialEval equation) time) <
+    (small : Fraction.abs (fiber.restrict (box.tetrahedronVertices index) (spatialEval equation) time) ≤
       crossing.derivativeCutoff) :
     0 < fiberDerivative equation fiber (box.tetrahedronVertices index)
       (spatialCoordinate ((fiber.atTime time lower upper).position (box.tetrahedronVertices index))) :=
@@ -199,6 +199,7 @@ public theorem derivative_pos (crossing : BernsteinCrossing attempt) (fiber : Te
 public def regularity (crossing : BernsteinCrossing attempt) :
     FiberRegularity equation box index readings.label :=
   ⟨crossing.clockFloor, crossing.clockFloor_pos, crossing.near,
-    crossing.derivativeCutoff, crossing.derivativeCutoff_pos, crossing.derivative_ge⟩
+    crossing.derivativeCutoff, crossing.derivativeCutoff_pos,
+    fun fiber time lower upper small => crossing.derivative_ge fiber time lower upper small.le⟩
 
 end Purelib.Geometry.Surfaces.Implicit.TetrahedronInspection.MixedAttempt.BernsteinCrossing

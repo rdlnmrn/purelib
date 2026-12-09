@@ -2,8 +2,6 @@ module
 
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
 
-import Purelib.Geometry.Surfaces.Triangulation.Turning.Expression
-
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Evaluation
 
 import Purelib.Topology.Surface.Triangulation.Incidence.Permutation
@@ -33,7 +31,6 @@ import Purelib.Geometry.Triangles.Metric
 import Purelib.Geometry.Surfaces.Triangulation.Face.Planar
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Path
 import Purelib.Geometry.Surfaces.Triangulation.Turning.Seam
-import Purelib.Integration.Energy.AffineTriangle
 import Purelib.RationalFunctions.Curve.Turning
 import Purelib.RationalFunctions.Curve.Differential
 import Purelib.RationalFunctions.Curve.Canonical.Line.Segment
@@ -63,6 +60,9 @@ import Purelib.Geometry.Rational.Box.Gaussian.Corners
 import Purelib.Geometry.Rational.Box.Segment
 import Purelib.Tactic.Ring
 import Purelib.Tactic.QuotientFreeOmega
+import Purelib.Geometry.Triangles.SignedArea
+
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-!
 # Actual nonconstant diagonal-frame strips
@@ -1817,7 +1817,6 @@ section Reference
 open Purelib.Geometry.Surfaces.Triangulation (FaceData)
 open Purelib.Data.Rat
 open Purelib.Geometry.Surfaces.Triangulation.Turning (CommonParameter Expression)
-open Purelib.Integration.Energy
 
 /-- The original active coordinate bank materializes the parameter-plane positions once without relabeling vertices. -/
 private def referencePositions : VectorData (Point Rational) triangulated.mesh.vertices.length :=
@@ -1847,7 +1846,7 @@ private theorem reference_oriented (index : Fin (PreparedBoxTriangulation.boxTri
       _ = value := (congrArg (fun factor : Rational => value * factor)
         (by decide : (2 : Rational) * 2⁻¹ = 1)).trans (Fraction.Field.mul_one_direct value)
   have same :
-      2 * AffineTriangle.coordinateTriangleArea
+      2 * coordinateTriangleArea
         (triangulated.mesh.coordinate (triangulated.mesh.triangulation.faces index).first)
         (triangulated.mesh.coordinate (triangulated.mesh.triangulation.faces index).second)
         (triangulated.mesh.coordinate (triangulated.mesh.triangulation.faces index).third) =
@@ -1862,7 +1861,7 @@ private theorem reference_oriented (index : Fin (PreparedBoxTriangulation.boxTri
             (triangulated.mesh.coordinate (triangulated.mesh.triangulation.faces index).first).im⟩
           ⟨(triangulated.mesh.coordinate (triangulated.mesh.triangulation.faces index).third).re,
             (triangulated.mesh.coordinate (triangulated.mesh.triangulation.faces index).third).im⟩) := by
-    dsimp only [AffineTriangle.coordinateTriangleArea]
+    dsimp only [coordinateTriangleArea]
     rewrite [twice]
     dsimp only [Point.Vector.displacement, Point.Determinant.positionDeterminant]
     ring1
@@ -2592,13 +2591,23 @@ private theorem edge_vector (entry : ReferenceFrame) :
     (congrArg₂ Point.Vector.displacement (reference_position entry.1.vertex)
       (reference_position entry.1.next.vertex))
 
+set_option genInjectivity false in
 /-- Each same retained corner keeps its original endpoint coordinates, tangent cache and complete physical strip. -/
-private abbrev TangentStrip :=
-  (entry : ReferenceFrame) × (endpoints : Canonical × Canonical) × (vector : Point Rational) ×
-    {_retained : Strip endpoints.1 endpoints.2 vector //
-      endpoints.1 = triangulated.mesh.coordinate entry.1.edge.start ∧
-      endpoints.2 = triangulated.mesh.coordinate entry.1.edge.finish ∧
-      vector = (referenceCache.realization.face entry.1.face).triangle.edgeVectorAt entry.1.position}
+private structure TangentStrip where
+  /-- The retained reference frame occurrence. -/
+  entry : ReferenceFrame
+  /-- The start and finish endpoint coordinates of the mesh edge. -/
+  endpoints : Canonical × Canonical
+  /-- The cached physical tangent vector at this corner. -/
+  vector : Point Rational
+  /-- The retained physical strip spanning the endpoints along the cached vector. -/
+  strip : Strip endpoints.1 endpoints.2 vector
+  /-- Proof that the start endpoint matches the mesh start coordinate. -/
+  start_eq : endpoints.1 = triangulated.mesh.coordinate entry.1.edge.start
+  /-- Proof that the finish endpoint matches the mesh finish coordinate. -/
+  finish_eq : endpoints.2 = triangulated.mesh.coordinate entry.1.edge.finish
+  /-- Proof that the cached vector matches the face triangle's edge vector. -/
+  vector_eq : vector = (referenceCache.realization.face entry.1.face).triangle.edgeVectorAt entry.1.position
 
 /-- Build the genuine physical-frame strip on one original mesh occurrence, adopting its same cached tangent. -/
 private def tangentStrip (entry : ReferenceFrame) : TangentStrip :=
@@ -2609,15 +2618,21 @@ private def tangentStrip (entry : ReferenceFrame) : TangentStrip :=
   let retained := strip first last vector (face.triangle.edgeVectorAt_nonzero entry.1.position)
     (Grid.corner_inside CoefficientGrid.prepared triangulated.mesh prepared_vertices entry.1)
     (Grid.corner_inside CoefficientGrid.prepared triangulated.mesh prepared_vertices entry.1.next)
-  ⟨entry, (first, last), vector, retained, rfl, rfl, rfl⟩
+  { entry := entry
+    endpoints := (first, last)
+    vector := vector
+    strip := retained
+    start_eq := rfl
+    finish_eq := rfl
+    vector_eq := rfl }
 
 /-- Materialize actual physical tangent strips once in the same retained reference occurrence order. -/
 private def tangentStrips : List TangentStrip := referenceFrames.map tangentStrip
 
 /-- The actual physical strip family retains every original complete frame/corner entry in its original order. -/
-theorem tangent_strips_original : tangentStrips.map (fun item => item.1) = referenceFrames := by
+theorem tangent_strips_original : tangentStrips.map (fun item => item.entry) = referenceFrames := by
   have original (values : List ReferenceFrame) :
-      (values.map tangentStrip).map (fun item => item.1) = values := by
+      (values.map tangentStrip).map (fun item => item.entry) = values := by
     induction values with
     | nil => rfl
     | cons head tail retained => exact congrArg (List.cons head) retained
@@ -2626,10 +2641,10 @@ theorem tangent_strips_original : tangentStrips.map (fun item => item.1) = refer
 /-- Every actual retained tangent strip derives signed cancellation with both original endpoint connectors present. -/
 theorem tangent_strip_turns : ∀ item ∈ tangentStrips,
     Lifted.sum (by decide : (0 : Rational) < 1)
-      (fun slot => (Path.Filling.comparison item.2.2.2.val.2.val.originalComparisons slot).traversal.turn)
+      (fun slot => (Path.Filling.comparison item.strip.2.val.originalComparisons slot).traversal.turn)
       (Slot.boundaryOccurrences Quadrilateral.disk) = Lifted.zero (by decide) := by
   intro item _
-  exact Grid.leaf_turn_zero item.2.2.2.val.2.val
+  exact Grid.leaf_turn_zero item.strip.2.val
 
 /-- The supplied actual strip coordinates read their same retained varying frame family everywhere. -/
 private theorem strip_realized (first last : Canonical) (vector : Point Rational)
@@ -2716,29 +2731,30 @@ no open-turn equality, scanner count or source interpretation is assumed.
 -/
 theorem tangent_strip_frame (item : TangentStrip) (time : Rational)
     (data : Field.Differential metric
-      (let point := Affine.line item.2.1.1 (item.2.1.2 - item.2.1.1) time
+      (let point := Affine.line item.endpoints.1 (item.endpoints.2 - item.endpoints.1) time
        (⟨point.re, point.im⟩ : Point Rational)) (admitted _))
     (frame : Gram.Frame data.form (factor.parameterMap data)
-      (let point := Affine.line item.2.1.1 (item.2.1.2 - item.2.1.1) time
+      (let point := Affine.line item.endpoints.1 (item.endpoints.2 - item.endpoints.1) time
        (⟨1, point.re * point.im⟩ : Point Rational))) :
-    Path.value (Path.Filling.path item.2.2.2.val.2.val.originalPaths (.boundary ⟨3, by decide⟩)) (1 : Rational) time =
-      let target := Point.Vector.transform frame.map.matrix item.2.2.1
+    Path.value (Path.Filling.path item.strip.2.val.originalPaths (.boundary ⟨3, by decide⟩)) (1 : Rational) time =
+      let target := Point.Vector.transform frame.map.matrix item.vector
       (⟨target.x, target.y⟩ : Pair Rational 1) := by
-  have original := strip_physical_value item.2.1.1 item.2.1.2 item.2.2.1 item.2.2.2.val time
+  have original := strip_physical_value item.endpoints.1 item.endpoints.2 item.vector item.strip time
   have target := congrArg (fun matrix : Matrix2 Rational =>
-    let point := Point.Vector.transform matrix item.2.2.1
+    let point := Point.Vector.transform matrix item.vector
     (⟨point.x, point.y⟩ : Pair Rational 1)) (frame_matrix _ data frame)
   exact original.trans target.symm
 
 /-- The actual retained tangent in every strip is the genuine displacement of its same physical mesh endpoints. -/
 theorem tangent_strip_displacement (item : TangentStrip) :
-    item.2.2.1 = Point.Vector.displacement
-      (⟨item.2.1.1.re, item.2.1.1.im⟩ : Point Rational) ⟨item.2.1.2.re, item.2.1.2.im⟩ := by
-  have original := item.2.2.2.property.2.2.trans (edge_vector item.1)
+    item.vector = Point.Vector.displacement
+      (⟨item.endpoints.1.re, item.endpoints.1.im⟩ : Point Rational)
+      ⟨item.endpoints.2.re, item.endpoints.2.im⟩ := by
+  have original := item.vector_eq.trans (edge_vector item.entry)
   have first := congrArg (fun point : Canonical => (⟨point.re, point.im⟩ : Point Rational))
-    item.2.2.2.property.1
+    item.start_eq
   have last := congrArg (fun point : Canonical => (⟨point.re, point.im⟩ : Point Rational))
-    item.2.2.2.property.2.1
+    item.finish_eq
   exact original.trans (congrArg₂ Point.Vector.displacement first.symm last.symm)
 
 /-- The actual physical metric differential and moving-axis frame remain indexed by their same original point. -/
@@ -2771,18 +2787,18 @@ theorem vertex_frame_matrix (vertex : Fin triangulated.mesh.vertices.length) :
 /-- Adopt the SAME physical strip and both already cached original endpoint frames. -/
 private abbrev FramedStrip :=
   (item : TangentStrip) ×
-    PointFrame (triangulated.mesh.coordinate item.1.1.edge.start) ×
-      PointFrame (triangulated.mesh.coordinate item.1.1.edge.finish)
+    PointFrame (triangulated.mesh.coordinate item.entry.1.edge.start) ×
+      PointFrame (triangulated.mesh.coordinate item.entry.1.edge.finish)
 
 /-- Both true physical endpoint frame pointers are adopted from the original vertex bank in occurrence order. -/
 private def framedStrips : List FramedStrip := tangentStrips.map fun item =>
-  ⟨item, vertexFrames.get item.1.1.edge.start, vertexFrames.get item.1.1.edge.finish⟩
+  ⟨item, vertexFrames.get item.entry.1.edge.start, vertexFrames.get item.entry.1.edge.finish⟩
 
 /-- The endpoint-frame adopter preserves every SAME complete physical strip and its independent scans. -/
 theorem framed_strips_original : framedStrips.map (fun entry => entry.1) = tangentStrips := by
   have original (values : List TangentStrip) :
-      (values.map (fun item => (⟨item, vertexFrames.get item.1.1.edge.start,
-        vertexFrames.get item.1.1.edge.finish⟩ : FramedStrip))).map (fun entry => entry.1) = values := by
+      (values.map (fun item => (⟨item, vertexFrames.get item.entry.1.edge.start,
+        vertexFrames.get item.entry.1.edge.finish⟩ : FramedStrip))).map (fun entry => entry.1) = values := by
     induction values with
     | nil => rfl
     | cons head tail retained => exact congrArg (List.cons head) retained
@@ -2795,27 +2811,27 @@ open Purelib.Geometry.Rectangle.Partition
 
 /-- The actual three retained bank projections recover the SAME original face-major corner occurrence list. -/
 private theorem framed_occurrences_original :
-    framedStrips.map (fun entry => entry.1.1.1) = referenceCache.enumeration.faces := by
+    framedStrips.map (fun entry => entry.1.entry.1) = referenceCache.enumeration.faces := by
   have middle := @Map.map_comp_eq TangentStrip ReferenceFrame
-    (Corner triangulated.mesh.triangulation) (fun item => item.1) (fun entry => entry.1)
+    (Corner triangulated.mesh.triangulation) (fun item => item.entry) (fun entry => entry.1)
     tangentStrips referenceFrames referenceCache.enumeration.faces
     tangent_strips_original reference_frames_original
   exact @Map.map_comp_eq FramedStrip TangentStrip (Corner triangulated.mesh.triangulation)
-    (fun entry => entry.1) (fun item => item.1.1) framedStrips tangentStrips
+    (fun entry => entry.1) (fun item => item.entry.1) framedStrips tangentStrips
     referenceCache.enumeration.faces framed_strips_original middle
 
 /-- The exact original face-corner carrier of the retained physical strip bank. -/
 private abbrev PhysicalCorner := Corner triangulated.mesh.triangulation
 
 /-- A retained physical entry reads its supplied original corner occurrence. -/
-private def FramedAt (corner : PhysicalCorner) := {entry : FramedStrip // entry.1.1.1 = corner}
+private def FramedAt (corner : PhysicalCorner) := {entry : FramedStrip // entry.1.entry.1 = corner}
 
 /-- Adopt the saved physical occurrence through the original map and corner-enumeration reader. -/
 private def framedStripAt (corner : PhysicalCorner) : FramedAt corner :=
   @CornerEnumeration.getOfMap triangulated.mesh.vertices.length
     (PreparedBoxTriangulation.boxTriangles CoefficientGrid.prepared.leaves).length triangulated.mesh.triangulation
     triangulated.gluing linkOrders FramedStrip active_manifold referenceCache.enumeration
-    framedStrips (fun entry => entry.1.1.1) framed_occurrences_original corner
+    framedStrips (fun entry => entry.1.entry.1) framed_occurrences_original corner
 
 /-- The same original internal-cell index selects its two retained physical occurrences. -/
 private abbrev InternalStripPair (index : Fin triangulated.mesh.triangulation.internalEdges.length) :=
@@ -2830,8 +2846,8 @@ private def internalStrips : DependentVector InternalStripPair :=
 
 /-- The same retained internal pair has genuinely reversed original mesh-edge endpoints. -/
 private theorem internal_strip_edges (index : Fin triangulated.mesh.triangulation.internalEdges.length) :
-    (internalStrips.get index).2.val.1.1.1.edge =
-      (internalStrips.get index).1.val.1.1.1.edge.reverse := by
+    (internalStrips.get index).2.val.1.entry.1.edge =
+      (internalStrips.get index).1.val.1.entry.1.edge.reverse := by
   let checked := triangulated.incidence
   have paired := checked.mate_edge (checked.corner (.interior index false))
     (checked.corner (.interior index true)) (checked.mate_internal_corner index false)
@@ -2841,25 +2857,25 @@ private theorem internal_strip_edges (index : Fin triangulated.mesh.triangulatio
 
 /-- Both actual physical endpoint caches meet in reverse order at the same original internal cell. -/
 private theorem internal_strip_endpoints (index : Fin triangulated.mesh.triangulation.internalEdges.length) :
-    (internalStrips.get index).2.val.1.2.1.1 = (internalStrips.get index).1.val.1.2.1.2 ∧
-      (internalStrips.get index).2.val.1.2.1.2 = (internalStrips.get index).1.val.1.2.1.1 := by
+    (internalStrips.get index).2.val.1.endpoints.1 = (internalStrips.get index).1.val.1.endpoints.2 ∧
+      (internalStrips.get index).2.val.1.endpoints.2 = (internalStrips.get index).1.val.1.endpoints.1 := by
   have first := congrArg Purelib.Topology.Polygon.Stokes.OrientedEdge.start (internal_strip_edges index)
   have last := congrArg Purelib.Topology.Polygon.Stokes.OrientedEdge.finish (internal_strip_edges index)
-  change (internalStrips.get index).2.val.1.1.1.edge.start =
-    (internalStrips.get index).1.val.1.1.1.edge.finish at first
-  change (internalStrips.get index).2.val.1.1.1.edge.finish =
-    (internalStrips.get index).1.val.1.1.1.edge.start at last
-  exact ⟨(internalStrips.get index).2.val.1.2.2.2.property.1.trans
+  change (internalStrips.get index).2.val.1.entry.1.edge.start =
+    (internalStrips.get index).1.val.1.entry.1.edge.finish at first
+  change (internalStrips.get index).2.val.1.entry.1.edge.finish =
+    (internalStrips.get index).1.val.1.entry.1.edge.start at last
+  exact ⟨(internalStrips.get index).2.val.1.start_eq.trans
     ((congrArg triangulated.mesh.coordinate first).trans
-      (internalStrips.get index).1.val.1.2.2.2.property.2.1.symm),
-    (internalStrips.get index).2.val.1.2.2.2.property.2.1.trans
+      (internalStrips.get index).1.val.1.finish_eq.symm),
+    (internalStrips.get index).2.val.1.finish_eq.trans
     ((congrArg triangulated.mesh.coordinate last).trans
-      (internalStrips.get index).1.val.1.2.2.2.property.1.symm)⟩
+      (internalStrips.get index).1.val.1.start_eq.symm)⟩
 
 /-- Actual internal pairing negates the same retained physical tangent rather than assuming turn cancellation. -/
 private theorem internal_strip_vectors (index : Fin triangulated.mesh.triangulation.internalEdges.length) :
-    (internalStrips.get index).2.val.1.2.2.1 =
-      Point.Vector.opposite (internalStrips.get index).1.val.1.2.2.1 := by
+    (internalStrips.get index).2.val.1.vector =
+      Point.Vector.opposite (internalStrips.get index).1.val.1.vector := by
   have endpoints := internal_strip_endpoints index
   have actual := tangent_strip_displacement (internalStrips.get index).2.val.1
   have meetings := congrArg₂ (fun first last : Purelib.Data.Gaussian.Basic.Canonical =>
@@ -2880,14 +2896,14 @@ private def physicalStrip (slot : Slot triangulated.mesh.triangulation) :
 /-- The original checked slot reads the complete turn of its same independently scanned physical side. -/
 private def physicalTurn (slot : Slot triangulated.mesh.triangulation) : Lifted (1 : Rational) :=
   let entry := (physicalStrip slot).val.1
-  (Path.Filling.comparison entry.2.2.2.val.2.val.originalComparisons (.boundary ⟨3, by decide⟩)).traversal.turn
+  (Path.Filling.comparison entry.strip.2.val.originalComparisons (.boundary ⟨3, by decide⟩)).traversal.turn
 
 end CornerLookup
 
 /-- Every adopted endpoint pair has the actual original physical frame matrices at its SAME mesh vertices. -/
 theorem framed_strip_matrices (entry : FramedStrip) :
-    entry.2.1.2.map.matrix = matrix (triangulated.mesh.coordinate entry.1.1.1.edge.start) ∧
-      entry.2.2.2.map.matrix = matrix (triangulated.mesh.coordinate entry.1.1.1.edge.finish) :=
+    entry.2.1.2.map.matrix = matrix (triangulated.mesh.coordinate entry.1.entry.1.edge.start) ∧
+      entry.2.2.2.map.matrix = matrix (triangulated.mesh.coordinate entry.1.entry.1.edge.finish) :=
   ⟨frame_matrix _ entry.2.1.1 entry.2.1.2, frame_matrix _ entry.2.2.1 entry.2.2.2⟩
 
 open Purelib.RationalFunctions.Curve.Canonical
@@ -2948,22 +2964,72 @@ private theorem corner_polynomials_image (point : Canonical) (retainedMatrix : M
     dsimp only [image, Point.Vector.transform, cornerVector, Point.Affine.affineCombination]
     ring1
 
+set_option genInjectivity false in
+set_option genInjectivity false in
+/-- Ray, coefficient, Horner-bound and canonical-vertex laws for `CornerGrid`. -/
+private structure CornerGridLaws (entry : FramedStrip) (right : Point Rational)
+    (coefficients : VectorData (Sparse Rational 2) 2) (horizontalBounds verticalBounds : Horner)
+    (prepared : Grid.Prepared parameterBox (coefficients 0) (coefficients 1)
+      horizontalBounds verticalBounds (Point.Vector.affineNormSqFloor entry.1.vector right / 4)) : Prop where
+  /-- Proof that the right ray matches the face triangle's right vector. -/
+  right_eq : right =
+    (referenceCache.realization.face entry.1.entry.1.face).triangle.rightVectorAt entry.1.entry.1.position
+  /-- Proof that the coefficient tables match the corner polynomial builder. -/
+  coefficients_eq : coefficients = cornerPolynomials entry.2.1.2.map.matrix entry.1.vector right
+  /-- Proof that the horizontal bounds match the sparse Horner bound producer. -/
+  horizontalBounds_eq : horizontalBounds = Sparse.Bounds.bounds (coefficients 0) parameterBox.normSqBound
+  /-- Proof that the vertical bounds match the sparse Horner bound producer. -/
+  verticalBounds_eq : verticalBounds = Sparse.Bounds.bounds (coefficients 1) parameterBox.normSqBound
+  /-- Proof that the prepared grid retains canonical leaf vertices. -/
+  canonicalVertices : Grid.CanonicalVertices prepared
+
+set_option genInjectivity false in
 /-- The original corner owns its two real rays, coefficient caches and complete genuinely prepared grid.
 
 The SAME physical strip and supplied endpoint frame remain indices. The
 right ray and both Horner caches are retained before any grid leaf runs;
 canonical leaf vertices remain certified by the original constructor.
 -/
-private abbrev CornerGrid (entry : FramedStrip) :=
-  (right : Point Rational) × (coefficients : VectorData (Sparse Rational 2) 2) ×
-    (horizontalBounds verticalBounds : Horner) ×
-      {prepared : Grid.Prepared parameterBox (coefficients 0) (coefficients 1)
-        horizontalBounds verticalBounds (Point.Vector.affineNormSqFloor entry.1.2.2.1 right / 4) //
-        right = (referenceCache.realization.face entry.1.1.1.face).triangle.rightVectorAt entry.1.1.1.position ∧
-          coefficients = cornerPolynomials entry.2.1.2.map.matrix entry.1.2.2.1 right ∧
-            horizontalBounds = Sparse.Bounds.bounds (coefficients 0) parameterBox.normSqBound ∧
-              verticalBounds = Sparse.Bounds.bounds (coefficients 1) parameterBox.normSqBound ∧
-                Grid.CanonicalVertices prepared}
+private structure CornerGrid (entry : FramedStrip) where
+  /-- The cached right edge vector at this corner. -/
+  right : Point Rational
+  /-- The two sparse polynomial coefficient tables for the corner homotopy. -/
+  coefficients : VectorData (Sparse Rational 2) 2
+  /-- Horner bound cache for the horizontal coordinate polynomial. -/
+  horizontalBounds : Horner
+  /-- Horner bound cache for the vertical coordinate polynomial. -/
+  verticalBounds : Horner
+  /-- The prepared parameter-box grid certified on these bounds. -/
+  prepared : Grid.Prepared parameterBox (coefficients 0) (coefficients 1)
+    horizontalBounds verticalBounds (Point.Vector.affineNormSqFloor entry.1.vector right / 4)
+  /-- Ray, coefficient, Horner-bound and canonical-vertex laws. -/
+  laws : CornerGridLaws entry right coefficients horizontalBounds verticalBounds prepared
+
+/-- Proof that the right ray matches the face triangle's right vector. -/
+private theorem CornerGrid.right_eq {entry : FramedStrip} (grid : CornerGrid entry) :
+    grid.right =
+      (referenceCache.realization.face entry.1.entry.1.face).triangle.rightVectorAt entry.1.entry.1.position :=
+  grid.laws.right_eq
+
+/-- Proof that the coefficient tables match the corner polynomial builder. -/
+private theorem CornerGrid.coefficients_eq {entry : FramedStrip} (grid : CornerGrid entry) :
+    grid.coefficients = cornerPolynomials entry.2.1.2.map.matrix entry.1.vector grid.right :=
+  grid.laws.coefficients_eq
+
+/-- Proof that the horizontal bounds match the sparse Horner bound producer. -/
+private theorem CornerGrid.horizontalBounds_eq {entry : FramedStrip} (grid : CornerGrid entry) :
+    grid.horizontalBounds = Sparse.Bounds.bounds (grid.coefficients 0) parameterBox.normSqBound :=
+  grid.laws.horizontalBounds_eq
+
+/-- Proof that the vertical bounds match the sparse Horner bound producer. -/
+private theorem CornerGrid.verticalBounds_eq {entry : FramedStrip} (grid : CornerGrid entry) :
+    grid.verticalBounds = Sparse.Bounds.bounds (grid.coefficients 1) parameterBox.normSqBound :=
+  grid.laws.verticalBounds_eq
+
+/-- Proof that the prepared grid retains canonical leaf vertices. -/
+private theorem CornerGrid.canonicalVertices {entry : FramedStrip} (grid : CornerGrid entry) :
+    Grid.CanonicalVertices grid.prepared :=
+  grid.laws.canonicalVertices
 
 /-- Construct the genuine whole-corner grid using the SAME original frame and separately cached true coefficient bounds.
 
@@ -2973,22 +3039,22 @@ so the original finite coefficient schedule constructs every leaf and
 its independent scans without a candidate winding or balance premise.
 -/
 private def cornerGrid (entry : FramedStrip) : CornerGrid entry :=
-  let face := referenceCache.realization.face entry.1.1.1.face
-  let right := face.triangle.rightVectorAt entry.1.1.1.position
-  let left := entry.1.2.2.1
-  let point := triangulated.mesh.coordinate entry.1.1.1.edge.start
+  let face := referenceCache.realization.face entry.1.entry.1.face
+  let right := face.triangle.rightVectorAt entry.1.entry.1.position
+  let left := entry.1.vector
+  let point := triangulated.mesh.coordinate entry.1.entry.1.edge.start
   let coefficients := cornerPolynomials entry.2.1.2.map.matrix left right
   let horizontalBounds := Sparse.Bounds.bounds (coefficients 0) parameterBox.normSqBound
   let verticalBounds := Sparse.Bounds.bounds (coefficients 1) parameterBox.normSqBound
   let floor := Point.Vector.affineNormSqFloor left right / 4
-  have left_eq : left = face.triangle.edgeVectorAt entry.1.1.1.position :=
-    entry.1.2.2.2.property.2.2
+  have left_eq : left = face.triangle.edgeVectorAt entry.1.entry.1.position :=
+    entry.1.vector_eq
   have oriented : 0 < left.x * right.y - left.y * right.x := by
     rewrite [left_eq]
-    have actual := face.triangle.edge_orientation entry.1.1.1.position
+    have actual := face.triangle.edge_orientation entry.1.entry.1.position
     exact actual.trans_eq (by dsimp only [Point.Determinant.positionDeterminant, right]; ring1)
   have pointInside : box.Contains point :=
-    Grid.corner_inside CoefficientGrid.prepared triangulated.mesh prepared_vertices entry.1.1.1
+    Grid.corner_inside CoefficientGrid.prepared triangulated.mesh prepared_vertices entry.1.entry.1
   have frameReading : entry.2.1.2.map.matrix = matrix point := frame_matrix point entry.2.1.1 entry.2.1.2
   have bounded : (entry.2.1.2.map.matrix.a - 1) ^ 2 + entry.2.1.2.map.matrix.b ^ 2 +
       entry.2.1.2.map.matrix.c ^ 2 + (entry.2.1.2.map.matrix.d - 1) ^ 2 ≤ 1 / 4 :=
@@ -2999,7 +3065,17 @@ private def cornerGrid (entry : FramedStrip) : CornerGrid entry :=
   let prepared := Grid.Matrix.Corner.prepare parameterBox entry.2.1.2.map.matrix left right coefficients
     (corner_polynomials_realized entry.2.1.2.map.matrix left right) horizontalBounds verticalBounds
     rfl rfl floor rfl oriented.ne' (by decide) (by decide) bounded
-  ⟨right, coefficients, horizontalBounds, verticalBounds, prepared.val, rfl, rfl, rfl, rfl, prepared.property⟩
+  { right := right
+    coefficients := coefficients
+    horizontalBounds := horizontalBounds
+    verticalBounds := verticalBounds
+    prepared := prepared.val
+    laws :=
+      { right_eq := rfl
+        coefficients_eq := rfl
+        horizontalBounds_eq := rfl
+        verticalBounds_eq := rfl
+        canonicalVertices := prepared.property } }
 
 /-- Retain every SAME physical occurrence and its genuine prepared corner grid in the original signed order. -/
 private def cornerGrids : List ((entry : FramedStrip) × CornerGrid entry) :=
@@ -3017,41 +3093,41 @@ theorem corner_grids_original : cornerGrids.map (fun entry => entry.1) = framedS
 
 /-- The same prepared corner grid retains its genuine physical interpolation at every original parameter. -/
 theorem corner_grid_value (entry : FramedStrip) (retained : CornerGrid entry) (parameter : Canonical) :
-    Grid.image (retained.2.1 0) (retained.2.1 1) parameter =
-      image (triangulated.mesh.coordinate entry.1.1.1.edge.start)
-        (cornerVector entry.1.2.2.1 retained.1 parameter.im) parameter.re := by
+    Grid.image (retained.coefficients 0) (retained.coefficients 1) parameter =
+      image (triangulated.mesh.coordinate entry.1.entry.1.edge.start)
+        (cornerVector entry.1.vector retained.right parameter.im) parameter.re := by
   have original := congrArg (fun coefficients : VectorData (Sparse Rational 2) 2 =>
-    Grid.image (coefficients 0) (coefficients 1) parameter) retained.2.2.2.2.property.2.1
+    Grid.image (coefficients 0) (coefficients 1) parameter) retained.coefficients_eq
   exact original.trans (corner_polynomials_image _ _ _ _
     (frame_matrix _ entry.2.1.1 entry.2.1.2) parameter)
 
 /-- The same original complete corner cache reads its actual retained frame and both original rays. -/
 private theorem corner_grid_realized (entry : FramedStrip) (retained : CornerGrid entry) :
-    Grid.Matrix.Corner.Realization entry.2.1.2.map.matrix entry.1.2.2.1 retained.1 retained.2.1 := by
+    Grid.Matrix.Corner.Realization entry.2.1.2.map.matrix entry.1.vector retained.right retained.coefficients := by
   intro parameter
   have original := congrArg (fun coefficients : VectorData (Sparse Rational 2) 2 =>
-    Grid.image (coefficients 0) (coefficients 1) parameter) retained.2.2.2.2.property.2.1
-  exact original.trans (corner_polynomials_realized entry.2.1.2.map.matrix entry.1.2.2.1 retained.1 parameter)
+    Grid.image (coefficients 0) (coefficients 1) parameter) retained.coefficients_eq
+  exact original.trans (corner_polynomials_realized entry.2.1.2.map.matrix entry.1.vector retained.right parameter)
 
 /-- The same retained corner coefficients start at the actual original untransformed pair of rays. -/
 theorem corner_grid_reference (entry : FramedStrip) (retained : CornerGrid entry) (time : Rational) :
-    Grid.image (retained.2.1 0) (retained.2.1 1) (⟨0, time⟩ : Canonical) =
-      cornerVector entry.1.2.2.1 retained.1 time := by
+    Grid.image (retained.coefficients 0) (retained.coefficients 1) (⟨0, time⟩ : Canonical) =
+      cornerVector entry.1.vector retained.right time := by
   have actual := corner_grid_realized entry retained (⟨0, time⟩ : Canonical)
   have identity := congrArg (fun coefficient : Matrix2 Rational =>
-    Point.Vector.transform coefficient (cornerVector entry.1.2.2.1 retained.1 time))
+    Point.Vector.transform coefficient (cornerVector entry.1.vector retained.right time))
     (Matrix2.identityInterpolation_zero entry.2.1.2.map.matrix)
   exact actual.trans (identity.trans (Point.Vector.transform_identity _))
 
 /-- The same retained corner coefficients end at its supplied actual moving-frame action on both original rays. -/
 theorem corner_grid_frame (entry : FramedStrip) (retained : CornerGrid entry) (time : Rational) :
-    Grid.image (retained.2.1 0) (retained.2.1 1) (⟨1, time⟩ : Canonical) =
-      Point.Vector.transform entry.2.1.2.map.matrix (cornerVector entry.1.2.2.1 retained.1 time) :=
+    Grid.image (retained.coefficients 0) (retained.coefficients 1) (⟨1, time⟩ : Canonical) =
+      Point.Vector.transform entry.2.1.2.map.matrix (cornerVector entry.1.vector retained.right time) :=
   Grid.Matrix.Corner.right (corner_grid_realized entry retained) time
 
 /-- The original triangulated corner filling retains its true mesh, paths and independent original leaf comparisons. -/
 private abbrev CornerFilling {entry : FramedStrip} (retained : CornerGrid entry) :=
-  Grid.Filled retained.2.2.2.2.val
+  Grid.Filled retained.prepared
 
 /-- Adopt the actual prepared corner's SAME scans under its genuine original incidence and mesh occurrence tables.
 
@@ -3060,7 +3136,7 @@ reverse pairs and inverse occurrence matching. The two adopters retain
 all same polynomial and scan caches, transporting only their indices.
 -/
 private def cornerFilling {entry : FramedStrip} (retained : CornerGrid entry) : CornerFilling retained :=
-  Grid.fill retained.2.2.2.2.val ⟨by decide, by decide⟩
+  Grid.fill retained.prepared ⟨by decide, by decide⟩
 
 /-- All genuine prepared corner parents are retained once with their original occurrence-adopting filling caches. -/
 private def cornerFillings : List ((retained : (entry : FramedStrip) × CornerGrid entry) × CornerFilling retained.2) :=
@@ -3083,9 +3159,9 @@ private theorem corner_filling_turn {entry : FramedStrip} (retained : CornerGrid
     Lifted.sum (by decide : (0 : Rational) < 1)
       (fun slot => (Path.Filling.comparison filling.originalComparisons slot).traversal.turn)
       (Slot.boundaryOccurrences filling.realization.mesh.triangulation) = Lifted.zero (by decide) :=
-  Grid.boundary_turn_zero retained.2.2.2.2.val filling.realization.mesh filling.realization.gluing
+  Grid.boundary_turn_zero retained.prepared filling.realization.mesh filling.realization.gluing
     filling.realization.incidence filling.originalPaths filling.pathReadback filling.originalComparisons
-    filling.comparisonReadback retained.2.2.2.2.property.2.2.2.2
+    filling.comparisonReadback retained.canonicalVertices
 
 /-- The same retained original corner constructor has its actual reduced boundary from finite edge cancellation. -/
 private theorem corner_filling_reduced {entry : FramedStrip} (retained : CornerGrid entry)
@@ -3111,7 +3187,7 @@ open Purelib.Geometry.Rational.Box.Gaussian
 
 /-- The original corner preparation retains one original side decomposition and its exact four adopted code words. -/
 private abbrev CornerSides {entry : FramedStrip} (retained : CornerGrid entry) :=
-  let prepared := retained.2.2.2.2.val
+  let prepared := retained.prepared
   (decomposition : PreparedBoxPartitions.SideDecomposition prepared.actualDepth) ×
     {codes : VectorData (List (Fin prepared.leaves.length)) 4 //
       decomposition = PreparedBoxPartitions.decomposeSides prepared.actualDepth ∧
@@ -3119,7 +3195,7 @@ private abbrev CornerSides {entry : FramedStrip} (retained : CornerGrid entry) :
 
 /-- Compute the original four side words once from the stored corner depth and adopt their exact bounded codes. -/
 private def cornerSides {entry : FramedStrip} (retained : CornerGrid entry) : CornerSides retained :=
-  let prepared := retained.2.2.2.2.val
+  let prepared := retained.prepared
   let decomposition := PreparedBoxPartitions.decomposeSides prepared.actualDepth
   let codes := Grid.sideIndices prepared decomposition
   ⟨decomposition, codes, rfl, rfl⟩
@@ -3127,10 +3203,10 @@ private def cornerSides {entry : FramedStrip} (retained : CornerGrid entry) : Co
 /-- The saved code word at each original side is the same ordered original boundary-index word. -/
 private theorem corner_side_codes {entry : FramedStrip} (retained : CornerGrid entry)
     (sides : CornerSides retained) (side : Fin 4) :
-    sides.2.val side = Grid.boundaryIndices retained.2.2.2.2.val side :=
-  (congrArg (fun codes : VectorData (List (Fin retained.2.2.2.2.val.leaves.length)) 4 => codes side)
+    sides.2.val side = Grid.boundaryIndices retained.prepared side :=
+  (congrArg (fun codes : VectorData (List (Fin retained.prepared.leaves.length)) 4 => codes side)
     sides.2.property.2).trans
-    (Grid.sideIndices_original retained.2.2.2.2.val sides.1 sides.2.property.1 side)
+    (Grid.sideIndices_original retained.prepared sides.1 sides.2.property.1 side)
 
 /-- Every saved corner filling keeps its same original parent and all four original ordered boundary-code banks. -/
 private def cornerSideCaches : List ((filling :
@@ -3139,27 +3215,28 @@ private def cornerSideCaches : List ((filling :
 
 /-- The same nonzero cached physical tangent controls a genuine common pivot throughout its actual frame connector. -/
 private theorem tangent_connector_product (item : TangentStrip) (scale : Rational) (inside : 0 ≤ scale ∧ scale ≤ 1) :
-    0 < Point.Vector.Pivot.coordinate (Point.Vector.Pivot.axis item.2.2.1) item.2.2.1 *
-      Point.Vector.Pivot.coordinate (Point.Vector.Pivot.axis item.2.2.1) (image item.2.1.1 item.2.2.1 scale) := by
-  have nonzero : item.2.2.1 ≠ ⟨0, 0⟩ := by
+    0 < Point.Vector.Pivot.coordinate (Point.Vector.Pivot.axis item.vector) item.vector *
+      Point.Vector.Pivot.coordinate (Point.Vector.Pivot.axis item.vector)
+        (image item.endpoints.1 item.vector scale) := by
+  have nonzero : item.vector ≠ ⟨0, 0⟩ := by
     intro zero
-    exact (referenceCache.realization.face item.1.1.face).triangle.edgeVectorAt_nonzero item.1.1.position
-      (item.2.2.2.property.2.2.symm.trans zero)
-  have pointInside : box.Contains item.2.1.1 :=
-    item.2.2.2.property.1.symm ▸
-      Grid.corner_inside CoefficientGrid.prepared triangulated.mesh prepared_vertices item.1.1
-  exact Point.Vector.Pivot.product_positive_of_displacement item.2.2.1
-    (image item.2.1.1 item.2.2.1 scale) (item.2.2.1.x ^ 2 + item.2.2.1.y ^ 2)
-    (vector_positive item.2.2.1 nonzero) (Basic.le_refl _)
-    (image_near_strict item.2.1.1 item.2.2.1 scale nonzero pointInside inside)
+    exact (referenceCache.realization.face item.entry.1.face).triangle.edgeVectorAt_nonzero item.entry.1.position
+      (item.vector_eq.symm.trans zero)
+  have pointInside : box.Contains item.endpoints.1 :=
+    item.start_eq.symm ▸
+      Grid.corner_inside CoefficientGrid.prepared triangulated.mesh prepared_vertices item.entry.1
+  exact Point.Vector.Pivot.product_positive_of_displacement item.vector
+    (image item.endpoints.1 item.vector scale) (item.vector.x ^ 2 + item.vector.y ^ 2)
+    (vector_positive item.vector nonzero) (Basic.le_refl _)
+    (image_near_strict item.endpoints.1 item.vector scale nonzero pointInside inside)
 
 /-- Every bounded code of the saved bottom word belongs to the actual parent bottom side. -/
 private theorem corner_bottom_side {entry : FramedStrip} (retained : CornerGrid entry)
     (sides : CornerSides retained) (index : Fin (sides.2.val 0).length) :
-    let prepared := retained.2.2.2.2.val
+    let prepared := retained.prepared
     let code := (sides.2.val 0)[index.val]'index.isLt
     (prepared.leaves[code.val]'code.isLt).yLower = 0 := by
-  let prepared := retained.2.2.2.2.val
+  let prepared := retained.prepared
   have words := corner_side_codes retained sides 0
   let selected := Fin.cast (congrArg List.length words) index
   have code := getElem_congr words (Eq.refl index.val) index.isLt
@@ -3169,11 +3246,11 @@ private theorem corner_bottom_side {entry : FramedStrip} (retained : CornerGrid 
 
 /-- The actual coordinate interval of every retained corner leaf stays inside the original unit parameter box. -/
 private theorem corner_horizontal_inside {entry : FramedStrip} (retained : CornerGrid entry)
-    (index : Fin retained.2.2.2.2.val.leaves.length) (time : Rational) (inside : 0 ≤ time ∧ time ≤ 1) :
-    let leaf := retained.2.2.2.2.val.leaves[index.val]'index.isLt
+    (index : Fin retained.prepared.leaves.length) (time : Rational) (inside : 0 ≤ time ∧ time ≤ 1) :
+    let leaf := retained.prepared.leaves[index.val]'index.isLt
     0 ≤ leaf.xLower + time * (leaf.xUpper - leaf.xLower) ∧
       leaf.xLower + time * (leaf.xUpper - leaf.xLower) ≤ 1 := by
-  let prepared := retained.2.2.2.2.val
+  let prepared := retained.prepared
   let leaf := prepared.leaves[index.val]'index.isLt
   have member : leaf ∈ PreparedBoxPartitions.cells prepared.actualDepth parameterBox :=
     Grid.leaf_mem_cells prepared index
@@ -3189,17 +3266,17 @@ private theorem cornerVector_zero (left right : Point Rational) : cornerVector l
 /-- Every complete bottom leaf path reads the same connector on its actual retained coordinate interval. -/
 private theorem corner_bottom_value (entry : FramedStrip) (retained : CornerGrid entry)
     (sides : CornerSides retained) (index : Fin (sides.2.val 0).length) (time : Rational) :
-    let prepared := retained.2.2.2.2.val
+    let prepared := retained.prepared
     let code := (sides.2.val 0)[index.val]'index.isLt
     let leaf := prepared.leaves[code.val]'code.isLt
-    let target := image entry.1.2.1.1 entry.1.2.2.1 (leaf.xLower + time * (leaf.xUpper - leaf.xLower))
+    let target := image entry.1.endpoints.1 entry.1.vector (leaf.xLower + time * (leaf.xUpper - leaf.xLower))
     Path.value (Grid.boundaryPath prepared 0 code) (1 : Rational) time =
       (⟨target.x, target.y⟩ : Pair Rational 1) := by
-  let prepared := retained.2.2.2.2.val
+  let prepared := retained.prepared
   let code := (sides.2.val 0)[index.val]'index.isLt
   let leaf := prepared.leaves[code.val]'code.isLt
   let point := Affine.line (Corners.sideStart leaf 0) (Corners.sideFinish leaf 0 - Corners.sideStart leaf 0) time
-  have original := Grid.boundaryPath_value prepared retained.2.2.2.2.property.2.2.2.2 0 code time
+  have original := Grid.boundaryPath_value prepared retained.canonicalVertices 0 code time
   have horizontal : point.re = leaf.xLower + time * (leaf.xUpper - leaf.xLower) := by
     change leaf.xLower + (time * (leaf.xUpper - leaf.xLower) - 0 * (leaf.yLower - leaf.yLower)) = _
     ring1
@@ -3208,14 +3285,14 @@ private theorem corner_bottom_value (entry : FramedStrip) (retained : CornerGrid
     change leaf.yLower + (time * (leaf.yLower - leaf.yLower) + 0 * (leaf.xUpper - leaf.xLower)) = 0
     exact (show leaf.yLower + (time * (leaf.yLower - leaf.yLower) +
       0 * (leaf.xUpper - leaf.xLower)) = leaf.yLower by ring1).trans bottom
-  have vector : cornerVector entry.1.2.2.1 retained.1 point.im = entry.1.2.2.1 :=
-    (congrArg (cornerVector entry.1.2.2.1 retained.1) vertical).trans
-      (cornerVector_zero entry.1.2.2.1 retained.1)
+  have vector : cornerVector entry.1.vector retained.right point.im = entry.1.vector :=
+    (congrArg (cornerVector entry.1.vector retained.right) vertical).trans
+      (cornerVector_zero entry.1.vector retained.right)
   have reading := (corner_grid_value entry retained point).trans
-    (congrArg₂ (fun vector scale => image (triangulated.mesh.coordinate entry.1.1.1.edge.start) vector scale)
+    (congrArg₂ (fun vector scale => image (triangulated.mesh.coordinate entry.1.entry.1.edge.start) vector scale)
       vector horizontal)
-  have endpoint := congrArg (fun location => image location entry.1.2.2.1
-    (leaf.xLower + time * (leaf.xUpper - leaf.xLower))) entry.1.2.2.2.property.1.symm
+  have endpoint := congrArg (fun location => image location entry.1.vector
+    (leaf.xLower + time * (leaf.xUpper - leaf.xLower))) entry.1.start_eq.symm
   exact original.trans (congrArg (fun value : Point Rational => (⟨value.x, value.y⟩ : Pair Rational 1))
     (reading.trans endpoint))
 
@@ -3240,13 +3317,13 @@ private theorem pivot_value {edge : PolynomialEdge} (time : Rational) (target : 
 
 /-- The exact complete-turn comparison of the same cached bottom side word and its original physical connector. -/
 private def BottomTurn (entry : FramedStrip) (retained : CornerGrid entry) (sides : CornerSides retained) : Prop :=
-  let prepared := retained.2.2.2.2.val
+  let prepared := retained.prepared
   let codes := sides.2.val 0
   Lifted.sum (by decide : (0 : Rational) < 1)
     (fun index : Fin codes.length =>
       (Grid.boundaryComparison prepared 0 (codes[index.val]'index.isLt)).traversal.turn)
     (List.ofFn (fun index : Fin codes.length => index)) =
-      (Path.Filling.comparison entry.1.2.2.2.val.2.val.originalComparisons (connectorSlot false)).traversal.turn
+      (Path.Filling.comparison entry.1.strip.2.val.originalComparisons (connectorSlot false)).traversal.turn
 
 /-- The genuine original bottom leaf word has the same complete turn as its saved whole endpoint connector.
 
@@ -3256,7 +3333,7 @@ both retained scans in the same selected coordinate half-plane.
 -/
 private theorem corner_bottom_turn (entry : FramedStrip) (retained : CornerGrid entry)
     (sides : CornerSides retained) : BottomTurn entry retained sides := by
-  let prepared := retained.2.2.2.2.val
+  let prepared := retained.prepared
   let codes := sides.2.val 0
   let edges := fun index : Fin codes.length => Grid.boundaryPath prepared 0 (codes[index.val]'index.isLt)
   let comparisons := fun index : Fin codes.length =>
@@ -3266,9 +3343,9 @@ private theorem corner_bottom_turn (entry : FramedStrip) (retained : CornerGrid 
     (⟨leaf.xLower, leaf.xUpper⟩ : EndpointInterval)
   let intervals := fun index : Fin codes.length => intervalRead (codes[index.val]'index.isLt)
   let position := fun scale : Rational =>
-    let target := image entry.1.2.1.1 entry.1.2.2.1 scale
+    let target := image entry.1.endpoints.1 entry.1.vector scale
     (⟨target.x, target.y⟩ : Pair Rational 1)
-  let whole := Path.Filling.comparison entry.1.2.2.2.val.2.val.originalComparisons (connectorSlot false)
+  let whole := Path.Filling.comparison entry.1.strip.2.val.originalComparisons (connectorSlot false)
   have chain : EndpointInterval.Chain 0 1 (List.ofFn intervals) := by
     have original := Grid.boundary_cells_chain prepared (fun point => point.re) 0
     change EndpointInterval.Chain 0 1 ((Grid.boundaryIndices prepared 0).map intervalRead) at original
@@ -3277,9 +3354,9 @@ private theorem corner_bottom_turn (entry : FramedStrip) (retained : CornerGrid 
     have ordered : List.ofFn intervals = (Grid.boundaryIndices prepared 0).map intervalRead :=
       (OfFn.Basic.ofFn_map_cast codes rfl intervalRead).trans words
     exact ordered.symm ▸ original
-  have wholeUnit := strip_connector_unit entry.1.2.1.1 entry.1.2.1.2 entry.1.2.2.1 entry.1.2.2.2.val false
+  have wholeUnit := strip_connector_unit entry.1.endpoints.1 entry.1.endpoints.2 entry.1.vector entry.1.strip false
   have wholeValue (time : Rational) : Path.value _ (1 : Rational) time = position time :=
-    strip_connector_value entry.1.2.1.1 entry.1.2.1.2 entry.1.2.2.1 entry.1.2.2.2.val false time
+    strip_connector_value entry.1.endpoints.1 entry.1.endpoints.2 entry.1.vector entry.1.strip false time
   have wholeInitial : Path.value _ (1 : Rational) whole.interval.lower = position 0 :=
     (wholeValue whole.interval.lower).trans (congrArg position (whole.start_eq.trans wholeUnit.1))
   have wholeTerminal : Path.value _ (1 : Rational) whole.interval.upper = position 1 :=
@@ -3306,14 +3383,14 @@ private theorem corner_bottom_turn (entry : FramedStrip) (retained : CornerGrid 
     exact (pieceValue index _).trans (congrArg position
       ((congrArg (fun time : Rational => (intervals index).start +
         time * ((intervals index).finish - (intervals index).start)) parameter).trans (scalar _ _)))
-  let axis := Point.Vector.Pivot.axis entry.1.2.2.1
-  let pivot := Point.Vector.Pivot.coordinate axis entry.1.2.2.1
+  let axis := Point.Vector.Pivot.axis entry.1.vector
+  let pivot := Point.Vector.Pivot.coordinate axis entry.1.vector
   have wholeProducts (time : Rational) (inside : whole.interval.Contains time) :
       0 < pivot * (if axis then
-        (Path.Filling.path entry.1.2.2.2.val.2.val.originalPaths (connectorSlot false)).imagPart
-      else (Path.Filling.path entry.1.2.2.2.val.2.val.originalPaths (connectorSlot false)).realPart).eval time := by
+        (Path.Filling.path entry.1.strip.2.val.originalPaths (connectorSlot false)).imagPart
+      else (Path.Filling.path entry.1.strip.2.val.originalPaths (connectorSlot false)).realPart).eval time := by
     have physical := tangent_connector_product entry.1 time (comparison_unit_time whole wholeUnit time inside)
-    have reading := pivot_value time (image entry.1.2.1.1 entry.1.2.2.1 time) (wholeValue time) axis
+    have reading := pivot_value time (image entry.1.endpoints.1 entry.1.vector time) (wholeValue time) axis
     exact physical.trans_eq (congrArg (fun coordinate : Rational => pivot * coordinate) reading.symm)
   have pieceProducts (index : Fin codes.length) (time : Rational)
       (inside : (comparisons index).interval.Contains time) :
@@ -3324,7 +3401,7 @@ private theorem corner_bottom_turn (entry : FramedStrip) (retained : CornerGrid 
     have scaleInside : 0 ≤ scale ∧ scale ≤ 1 :=
       corner_horizontal_inside retained (codes[index.val]'index.isLt) time parameter
     have physical := tangent_connector_product entry.1 scale scaleInside
-    have reading := pivot_value time (image entry.1.2.1.1 entry.1.2.2.1 scale) (pieceValue index time) axis
+    have reading := pivot_value time (image entry.1.endpoints.1 entry.1.vector scale) (pieceValue index time) axis
     exact physical.trans_eq (congrArg (fun coordinate : Rational => pivot * coordinate) reading.symm)
   exact Comparison.sum_turns_eq_of_chain (by decide) whole edges comparisons intervals 0 1 chain position
     wholeInitial wholeTerminal pieceInitial pieceTerminal axis pivot wholeProducts pieceProducts
@@ -3343,29 +3420,29 @@ private theorem position_cross (first last : Point Rational) :
 
 /-- The same retained corner rays have positive determinant from the original dissection. -/
 private theorem corner_rays_oriented (entry : FramedStrip) (retained : CornerGrid entry) :
-    0 < entry.1.2.2.1.x * retained.1.y - entry.1.2.2.1.y * retained.1.x := by
-  let face := referenceCache.realization.face entry.1.1.1.face
-  have original := face.triangle.edge_orientation entry.1.1.1.position
+    0 < entry.1.vector.x * retained.right.y - entry.1.vector.y * retained.right.x := by
+  let face := referenceCache.realization.face entry.1.entry.1.face
+  have original := face.triangle.edge_orientation entry.1.entry.1.position
   have vectors := congrArg₂ (fun first last : Point Rational => first.x * last.y - first.y * last.x)
-    entry.1.2.2.2.property.2.2 retained.2.2.2.2.property.1
+    entry.1.vector_eq retained.right_eq
   exact original.trans_eq ((position_cross _ _).trans vectors.symm)
 
 /-- The actual physical frame preserves the genuine orientation of its same supplied corner rays. -/
 private theorem corner_physical_oriented (entry : FramedStrip) (retained : CornerGrid entry) :
-    let first := Point.Vector.transform entry.2.1.2.map.matrix entry.1.2.2.1
-    let last := Point.Vector.transform entry.2.1.2.map.matrix retained.1
+    let first := Point.Vector.transform entry.2.1.2.map.matrix entry.1.vector
+    let last := Point.Vector.transform entry.2.1.2.map.matrix retained.right
     0 < first.x * last.y - first.y * last.x :=
   entry.2.1.2.corner_orientation
-    (referenceCache.realization.face entry.1.1.1.face).triangle entry.1.1.1.position
-    entry.1.2.2.1 retained.1 entry.1.2.2.2.property.2.2 retained.2.2.2.2.property.1
+    (referenceCache.realization.face entry.1.entry.1.face).triangle entry.1.entry.1.position
+    entry.1.vector retained.right entry.1.vector_eq retained.right_eq
 
 /-- The same physical frame corner retains both transformed endpoints, its original chord and an independent scan. -/
 private abbrev CornerChord (entry : FramedStrip) (retained : CornerGrid entry) :=
   (first last : Canonical) × (edge : PolynomialEdge) ×
     {_comparison : Comparison edge (1 : Rational) //
-      first = (let vector := Point.Vector.transform entry.2.1.2.map.matrix entry.1.2.2.1
+      first = (let vector := Point.Vector.transform entry.2.1.2.map.matrix entry.1.vector
         (⟨vector.x, vector.y⟩ : Canonical)) ∧
-      last = (let vector := Point.Vector.transform entry.2.1.2.map.matrix retained.1
+      last = (let vector := Point.Vector.transform entry.2.1.2.map.matrix retained.right
         (⟨vector.x, vector.y⟩ : Canonical)) ∧
       edge = Segment.segment coordinatePolynomial first last}
 
@@ -3376,14 +3453,14 @@ segment scanner receives the same materialized chord and endpoint caches;
 its independently retained scan is not the Euclidean reference scan.
 -/
 private def cornerChord (entry : FramedStrip) (retained : CornerGrid entry) : CornerChord entry retained :=
-  let firstVector := Point.Vector.transform entry.2.1.2.map.matrix entry.1.2.2.1
-  let lastVector := Point.Vector.transform entry.2.1.2.map.matrix retained.1
+  let firstVector := Point.Vector.transform entry.2.1.2.map.matrix entry.1.vector
+  let lastVector := Point.Vector.transform entry.2.1.2.map.matrix retained.right
   let first : Canonical := ⟨firstVector.x, firstVector.y⟩
   let last : Canonical := ⟨lastVector.x, lastVector.y⟩
   let edge := Segment.segment coordinatePolynomial first last
   let comparison := entry.2.1.2.comparisonOfCorner (by decide)
-    (referenceCache.realization.face entry.1.1.1.face).triangle entry.1.1.1.position
-    entry.1.2.2.1 retained.1 entry.1.2.2.2.property.2.2 retained.2.2.2.2.property.1
+    (referenceCache.realization.face entry.1.entry.1.face).triangle entry.1.entry.1.position
+    entry.1.vector retained.right entry.1.vector_eq retained.right_eq
     first last rfl rfl edge rfl
   ⟨first, last, edge, comparison, rfl, rfl, rfl⟩
 
@@ -3396,10 +3473,10 @@ private def cornerChordCaches : List ((saved :
 /-- Every bounded code of the same right-side bank retains its genuine original parent right coordinate. -/
 private theorem corner_right_side {entry : FramedStrip} (retained : CornerGrid entry)
     (sides : CornerSides retained) (index : Fin (sides.2.val 1).length) :
-    let prepared := retained.2.2.2.2.val
+    let prepared := retained.prepared
     let code := (sides.2.val 1)[index.val]'index.isLt
     (prepared.leaves[code.val]'code.isLt).xUpper = 1 := by
-  let prepared := retained.2.2.2.2.val
+  let prepared := retained.prepared
   have words := corner_side_codes retained sides 1
   let selected := Fin.cast (congrArg List.length words) index
   have code := getElem_congr words (Eq.refl index.val) index.isLt
@@ -3410,7 +3487,7 @@ private theorem corner_right_side {entry : FramedStrip} (retained : CornerGrid e
 /-- The same supplied physical matrix carries the actual corner interpolation to the retained physical chord. -/
 private theorem corner_frame_affine (entry : FramedStrip) (retained : CornerGrid entry)
     (chord : CornerChord entry retained) (time : Rational) :
-    Point.Vector.transform entry.2.1.2.map.matrix (cornerVector entry.1.2.2.1 retained.1 time) =
+    Point.Vector.transform entry.2.1.2.map.matrix (cornerVector entry.1.vector retained.right time) =
       (⟨chord.1.re + time * (chord.2.1.re - chord.1.re),
         chord.1.im + time * (chord.2.1.im - chord.1.im)⟩ : Point Rational) := by
   have scalar (a b c d x y t : Rational) :
@@ -3423,29 +3500,29 @@ private theorem corner_frame_affine (entry : FramedStrip) (retained : CornerGrid
   have lastX := congrArg Canonical.re last
   have lastY := congrArg Canonical.im last
   apply Point.ext
-  · have actual := scalar entry.2.1.2.map.matrix.a entry.2.1.2.map.matrix.b retained.1.x retained.1.y
-      entry.1.2.2.1.x entry.1.2.2.1.y time
+  · have actual := scalar entry.2.1.2.map.matrix.a entry.2.1.2.map.matrix.b retained.right.x retained.right.y
+      entry.1.vector.x entry.1.vector.y time
     exact actual.trans (congrArg₂ (fun first last : Rational => first + time * (last - first)) firstX.symm lastX.symm)
-  · have actual := scalar entry.2.1.2.map.matrix.c entry.2.1.2.map.matrix.d retained.1.x retained.1.y
-      entry.1.2.2.1.x entry.1.2.2.1.y time
+  · have actual := scalar entry.2.1.2.map.matrix.c entry.2.1.2.map.matrix.d retained.right.x retained.right.y
+      entry.1.vector.x entry.1.vector.y time
     exact actual.trans (congrArg₂ (fun first last : Rational => first + time * (last - first)) firstY.symm lastY.symm)
 
 /-- Every same right-side leaf path reads the retained complete physical chord at its actual original coordinate. -/
 private theorem corner_right_value (entry : FramedStrip) (retained : CornerGrid entry)
     (sides : CornerSides retained) (chord : CornerChord entry retained)
     (index : Fin (sides.2.val 1).length) (time : Rational) :
-    let prepared := retained.2.2.2.2.val
+    let prepared := retained.prepared
     let code := (sides.2.val 1)[index.val]'index.isLt
     let leaf := prepared.leaves[code.val]'code.isLt
     let coordinate := leaf.yLower + time * (leaf.yUpper - leaf.yLower)
     Path.value (Grid.boundaryPath prepared 1 code) (1 : Rational) time =
       ⟨chord.1.re + coordinate * (chord.2.1.re - chord.1.re),
         chord.1.im + coordinate * (chord.2.1.im - chord.1.im)⟩ := by
-  let prepared := retained.2.2.2.2.val
+  let prepared := retained.prepared
   let code := (sides.2.val 1)[index.val]'index.isLt
   let leaf := prepared.leaves[code.val]'code.isLt
   let point := Affine.line (Corners.sideStart leaf 1) (Corners.sideFinish leaf 1 - Corners.sideStart leaf 1) time
-  have original := Grid.boundaryPath_value prepared retained.2.2.2.2.property.2.2.2.2 1 code time
+  have original := Grid.boundaryPath_value prepared retained.canonicalVertices 1 code time
   have horizontal : point.re = 1 := by
     have right : leaf.xUpper = 1 := corner_right_side retained sides index
     change leaf.xUpper + (time * (leaf.xUpper - leaf.xUpper) - 0 * (leaf.yUpper - leaf.yLower)) = 1
@@ -3456,7 +3533,7 @@ private theorem corner_right_value (entry : FramedStrip) (retained : CornerGrid 
     ring1
   have parameter : point = (⟨1, leaf.yLower + time * (leaf.yUpper - leaf.yLower)⟩ : Canonical) :=
     Canonical.ext horizontal vertical
-  have actual := (congrArg (Grid.image (retained.2.1 0) (retained.2.1 1)) parameter).trans
+  have actual := (congrArg (Grid.image (retained.coefficients 0) (retained.coefficients 1)) parameter).trans
     ((corner_grid_frame entry retained _).trans (corner_frame_affine entry retained chord _))
   exact original.trans (congrArg (fun target : Point Rational => (⟨target.x, target.y⟩ : Pair Rational 1)) actual)
 
@@ -3495,7 +3572,7 @@ private theorem corner_chord_oriented (entry : FramedStrip) (retained : CornerGr
 /-- The exact original right-leaf word is compared with its same independently retained complete physical chord. -/
 private def RightTurn (entry : FramedStrip) (retained : CornerGrid entry) (sides : CornerSides retained)
     (chord : CornerChord entry retained) : Prop :=
-  let prepared := retained.2.2.2.2.val
+  let prepared := retained.prepared
   let codes := sides.2.val 1
   Lifted.sum (by decide : (0 : Rational) < 1)
     (fun index : Fin codes.length =>
@@ -3511,7 +3588,7 @@ retained covers derive their cut telescope even at exact axis endpoints.
 -/
 private theorem corner_right_turn (entry : FramedStrip) (retained : CornerGrid entry)
     (sides : CornerSides retained) (chord : CornerChord entry retained) : RightTurn entry retained sides chord := by
-  let prepared := retained.2.2.2.2.val
+  let prepared := retained.prepared
   let codes := sides.2.val 1
   let edges := fun index : Fin codes.length => Grid.boundaryPath prepared 1 (codes[index.val]'index.isLt)
   let comparisons := fun index : Fin codes.length =>
@@ -3554,14 +3631,14 @@ private theorem corner_right_turns : ∀ item ∈ cornerChordCaches,
 private abbrev CornerRawChord (entry : FramedStrip) (retained : CornerGrid entry) :=
   (first last : Canonical) × (edge : PolynomialEdge) ×
     {_comparison : Comparison edge (1 : Rational) //
-      first = (⟨entry.1.2.2.1.x, entry.1.2.2.1.y⟩ : Canonical) ∧
-        last = (⟨retained.1.x, retained.1.y⟩ : Canonical) ∧
+      first = (⟨entry.1.vector.x, entry.1.vector.y⟩ : Canonical) ∧
+        last = (⟨retained.right.x, retained.right.y⟩ : Canonical) ∧
           edge = Segment.segment coordinatePolynomial first last}
 
 /-- Construct one original raw chord and scan from the same genuinely oriented dissection rays. -/
 private def cornerRawChord (entry : FramedStrip) (retained : CornerGrid entry) : CornerRawChord entry retained :=
-  let first : Canonical := ⟨entry.1.2.2.1.x, entry.1.2.2.1.y⟩
-  let last : Canonical := ⟨retained.1.x, retained.1.y⟩
+  let first : Canonical := ⟨entry.1.vector.x, entry.1.vector.y⟩
+  let last : Canonical := ⟨retained.right.x, retained.right.y⟩
   let edge := Segment.segment coordinatePolynomial first last
   let comparison := Comparison.ofSegmentEdge (by decide : (0 : Rational) < 1) edge first last rfl
     (corner_rays_oriented entry retained).ne'
@@ -3600,10 +3677,10 @@ private theorem corner_raw_chord_oriented (entry : FramedStrip) (retained : Corn
 /-- Every saved left-side leaf has its genuine original parent left coordinate. -/
 private theorem corner_left_side {entry : FramedStrip} (retained : CornerGrid entry)
     (sides : CornerSides retained) (index : Fin (sides.2.val 3).length) :
-    let prepared := retained.2.2.2.2.val
+    let prepared := retained.prepared
     let code := (sides.2.val 3)[index.val]'index.isLt
     (prepared.leaves[code.val]'code.isLt).xLower = 0 := by
-  let prepared := retained.2.2.2.2.val
+  let prepared := retained.prepared
   have words := corner_side_codes retained sides 3
   let selected := Fin.cast (congrArg List.length words) index
   have code := getElem_congr words (Eq.refl index.val) index.isLt
@@ -3614,7 +3691,7 @@ private theorem corner_left_side {entry : FramedStrip} (retained : CornerGrid en
 /-- The raw corner interpolation reads its same cached affine endpoint pair. -/
 private theorem corner_raw_affine (entry : FramedStrip) (retained : CornerGrid entry)
     (chord : CornerRawChord entry retained) (time : Rational) :
-    cornerVector entry.1.2.2.1 retained.1 time =
+    cornerVector entry.1.vector retained.right time =
       (⟨chord.1.re + time * (chord.2.1.re - chord.1.re),
         chord.1.im + time * (chord.2.1.im - chord.1.im)⟩ : Point Rational) := by
   have scalar (first last time : Rational) : (1 - time) * first + time * last =
@@ -3624,27 +3701,27 @@ private theorem corner_raw_affine (entry : FramedStrip) (retained : CornerGrid e
   have lastX := congrArg Canonical.re chord.2.2.2.property.2.1
   have lastY := congrArg Canonical.im chord.2.2.2.property.2.1
   apply Point.ext
-  · exact (scalar entry.1.2.2.1.x retained.1.x time).trans
+  · exact (scalar entry.1.vector.x retained.right.x time).trans
       (congrArg₂ (fun first last : Rational => first + time * (last - first)) firstX.symm lastX.symm)
-  · exact (scalar entry.1.2.2.1.y retained.1.y time).trans
+  · exact (scalar entry.1.vector.y retained.right.y time).trans
       (congrArg₂ (fun first last : Rational => first + time * (last - first)) firstY.symm lastY.symm)
 
 /-- The same independently scanned left leaves traverse their actual raw corner chord in decreasing order. -/
 private theorem corner_left_value (entry : FramedStrip) (retained : CornerGrid entry)
     (sides : CornerSides retained) (chord : CornerRawChord entry retained)
     (index : Fin (sides.2.val 3).length) (time : Rational) :
-    let prepared := retained.2.2.2.2.val
+    let prepared := retained.prepared
     let code := (sides.2.val 3)[index.val]'index.isLt
     let leaf := prepared.leaves[code.val]'code.isLt
     let coordinate := leaf.yUpper + time * (leaf.yLower - leaf.yUpper)
     Path.value (Grid.boundaryPath prepared 3 code) (1 : Rational) time =
       ⟨chord.1.re + coordinate * (chord.2.1.re - chord.1.re),
         chord.1.im + coordinate * (chord.2.1.im - chord.1.im)⟩ := by
-  let prepared := retained.2.2.2.2.val
+  let prepared := retained.prepared
   let code := (sides.2.val 3)[index.val]'index.isLt
   let leaf := prepared.leaves[code.val]'code.isLt
   let point := Affine.line (Corners.sideStart leaf 3) (Corners.sideFinish leaf 3 - Corners.sideStart leaf 3) time
-  have original := Grid.boundaryPath_value prepared retained.2.2.2.2.property.2.2.2.2 3 code time
+  have original := Grid.boundaryPath_value prepared retained.canonicalVertices 3 code time
   have horizontal : point.re = 0 := by
     have left : leaf.xLower = 0 := corner_left_side retained sides index
     change leaf.xLower + (time * (leaf.xLower - leaf.xLower) - 0 * (leaf.yLower - leaf.yUpper)) = 0
@@ -3655,14 +3732,14 @@ private theorem corner_left_value (entry : FramedStrip) (retained : CornerGrid e
     ring1
   have parameter : point = (⟨0, leaf.yUpper + time * (leaf.yLower - leaf.yUpper)⟩ : Canonical) :=
     Canonical.ext horizontal vertical
-  have actual := (congrArg (Grid.image (retained.2.1 0) (retained.2.1 1)) parameter).trans
+  have actual := (congrArg (Grid.image (retained.coefficients 0) (retained.coefficients 1)) parameter).trans
     ((corner_grid_reference entry retained _).trans (corner_raw_affine entry retained chord _))
   exact original.trans (congrArg (fun target : Point Rational => (⟨target.x, target.y⟩ : Pair Rational 1)) actual)
 
 /-- The exact left-leaf turn uses the inverse of its same retained raw whole-chord comparison. -/
 private def LeftTurn (entry : FramedStrip) (retained : CornerGrid entry) (sides : CornerSides retained)
     (chord : CornerRawChord entry retained) : Prop :=
-  let prepared := retained.2.2.2.2.val
+  let prepared := retained.prepared
   let codes := sides.2.val 3
   Lifted.sum (by decide : (0 : Rational) < 1)
     (fun index : Fin codes.length =>
@@ -3672,7 +3749,7 @@ private def LeftTurn (entry : FramedStrip) (retained : CornerGrid entry) (sides 
 /-- Genuine decreasing affine geometry derives the complete left word from its original retained raw chord. -/
 private theorem corner_left_turn (entry : FramedStrip) (retained : CornerGrid entry)
     (sides : CornerSides retained) (chord : CornerRawChord entry retained) : LeftTurn entry retained sides chord := by
-  let prepared := retained.2.2.2.2.val
+  let prepared := retained.prepared
   let codes := sides.2.val 3
   let edges := fun index : Fin codes.length => Grid.boundaryPath prepared 3 (codes[index.val]'index.isLt)
   let comparisons := fun index : Fin codes.length =>
@@ -3748,12 +3825,12 @@ private theorem reference_segment_turn (entry : ReferenceFrame) (edge : Polynomi
 
 /-- The SAME independently scanned raw corner chord derives its original reference corner reading. -/
 private theorem corner_raw_reference_turn (entry : FramedStrip) (retained : CornerGrid entry)
-    (chord : CornerRawChord entry retained) : ReferenceTurn entry.1.1 chord.2.2.2.val := by
+    (chord : CornerRawChord entry retained) : ReferenceTurn entry.1.entry chord.2.2.2.val := by
   have first := chord.2.2.2.property.1.trans
-    (congrArg (fun value : Point Rational => (⟨value.x, value.y⟩ : Canonical)) entry.1.2.2.2.property.2.2)
+    (congrArg (fun value : Point Rational => (⟨value.x, value.y⟩ : Canonical)) entry.1.vector_eq)
   have last := chord.2.2.2.property.2.1.trans
-    (congrArg (fun value : Point Rational => (⟨value.x, value.y⟩ : Canonical)) retained.2.2.2.2.property.1)
-  exact reference_segment_turn entry.1.1 chord.2.2.1 chord.1 chord.2.1 chord.2.2.2.val
+    (congrArg (fun value : Point Rational => (⟨value.x, value.y⟩ : Canonical)) retained.right_eq)
+  exact reference_segment_turn entry.1.entry chord.2.2.1 chord.1 chord.2.1 chord.2.2.2.val
     chord.2.2.2.property.2.2 first last
 
 /-- The same independent reference scan bank reads its original retained corner enumeration. -/
@@ -3778,9 +3855,9 @@ private def referenceCornerOne (corner : PhysicalCorner) :
 /-- Both independently retained scans of the same raw/reference corner derive identical complete turns. -/
 private theorem corner_raw_scan_reference (entry : FramedStrip) (retained : CornerGrid entry)
     (chord : CornerRawChord entry retained) :
-    chord.2.2.2.val.traversal.turn = (referenceCornerOne entry.1.1.1).traversal.turn := by
-  let actual := referenceCornerAt entry.1.1.1
-  have reading : actual.val.2.2.val.traversal.turn = referenceCommon.corner entry.1.1.1 :=
+    chord.2.2.2.val.traversal.turn = (referenceCornerOne entry.1.entry.1).traversal.turn := by
+  let actual := referenceCornerAt entry.1.entry.1
+  have reading : actual.val.2.2.val.traversal.turn = referenceCommon.corner entry.1.entry.1 :=
     actual.val.2.2.property.2.trans (congrArg referenceCommon.corner actual.property)
   have same : HEq chord.2.2.2.val.traversal.turn actual.val.2.2.val.traversal.turn :=
     (corner_raw_reference_turn entry retained chord).trans (heq_of_eq reading.symm)
@@ -3790,7 +3867,7 @@ private theorem corner_raw_scan_reference (entry : FramedStrip) (retained : Corn
 private theorem corner_raw_reference_turns : ∀ item ∈ cornerRawCaches,
     let parent := item.1
     item.2.2.2.2.val.traversal.turn =
-      (referenceCornerOne parent.1.1.1.1.1.1.1).traversal.turn := by
+      (referenceCornerOne parent.1.1.1.1.1.entry.1).traversal.turn := by
   intro item _member
   exact corner_raw_scan_reference item.1.1.1.1.1 item.1.1.1.1.2 item.2
 
@@ -3815,53 +3892,53 @@ private theorem minimum_sq_positive (first last : Rational) (product : 0 < first
 /-- Every point of the same actual right-ray connector stays in its genuine selected-coordinate half-plane. -/
 private theorem corner_right_connector_product (entry : FramedStrip) (retained : CornerGrid entry)
     (scale : Rational) (inside : 0 ≤ scale ∧ scale ≤ 1) :
-    let point := triangulated.mesh.coordinate entry.1.1.1.edge.start
-    let axis := Point.Vector.Pivot.axis retained.1
-    0 < Point.Vector.Pivot.coordinate axis retained.1 *
-      Point.Vector.Pivot.coordinate axis (image point retained.1 scale) := by
-  let point := triangulated.mesh.coordinate entry.1.1.1.edge.start
-  have nonzero : retained.1 ≠ ⟨0, 0⟩ := by
+    let point := triangulated.mesh.coordinate entry.1.entry.1.edge.start
+    let axis := Point.Vector.Pivot.axis retained.right
+    0 < Point.Vector.Pivot.coordinate axis retained.right *
+      Point.Vector.Pivot.coordinate axis (image point retained.right scale) := by
+  let point := triangulated.mesh.coordinate entry.1.entry.1.edge.start
+  have nonzero : retained.right ≠ ⟨0, 0⟩ := by
     intro zero
-    exact (referenceCache.realization.face entry.1.1.1.face).triangle.rightVectorAt_nonzero entry.1.1.1.position
-      (retained.2.2.2.2.property.1.symm.trans zero)
+    exact (referenceCache.realization.face entry.1.entry.1.face).triangle.rightVectorAt_nonzero entry.1.entry.1.position
+      (retained.right_eq.symm.trans zero)
   have pointInside : box.Contains point :=
-    Grid.corner_inside CoefficientGrid.prepared triangulated.mesh prepared_vertices entry.1.1.1
-  exact Point.Vector.Pivot.product_positive_of_displacement retained.1
-    (image point retained.1 scale) (retained.1.x ^ 2 + retained.1.y ^ 2)
-    (vector_positive retained.1 nonzero) (Basic.le_refl _)
-    (image_near_strict point retained.1 scale nonzero pointInside inside)
+    Grid.corner_inside CoefficientGrid.prepared triangulated.mesh prepared_vertices entry.1.entry.1
+  exact Point.Vector.Pivot.product_positive_of_displacement retained.right
+    (image point retained.right scale) (retained.right.x ^ 2 + retained.right.y ^ 2)
+    (vector_positive retained.right nonzero) (Basic.le_refl _)
+    (image_near_strict point retained.right scale nonzero pointInside inside)
 
 /-- The actual right ray and its same retained physical frame image have genuine selected-coordinate product. -/
 private theorem corner_right_product (entry : FramedStrip) (retained : CornerGrid entry) :
-    let axis := Point.Vector.Pivot.axis retained.1
+    let axis := Point.Vector.Pivot.axis retained.right
     0 < Point.Vector.Pivot.coordinate axis
-      (Point.Vector.transform entry.2.1.2.map.matrix retained.1) *
-      Point.Vector.Pivot.coordinate axis retained.1 := by
-  let point := triangulated.mesh.coordinate entry.1.1.1.edge.start
+      (Point.Vector.transform entry.2.1.2.map.matrix retained.right) *
+      Point.Vector.Pivot.coordinate axis retained.right := by
+  let point := triangulated.mesh.coordinate entry.1.entry.1.edge.start
   have product := corner_right_connector_product entry retained 1 ⟨by decide, by decide⟩
-  have target : image point retained.1 1 = Point.Vector.transform entry.2.1.2.map.matrix retained.1 :=
-    (image_one point retained.1).trans
-      (congrArg (fun matrix : Matrix2 Rational => Point.Vector.transform matrix retained.1)
+  have target : image point retained.right 1 = Point.Vector.transform entry.2.1.2.map.matrix retained.right :=
+    (image_one point retained.right).trans
+      (congrArg (fun matrix : Matrix2 Rational => Point.Vector.transform matrix retained.right)
         (frame_matrix point entry.2.1.1 entry.2.1.2).symm)
   exact product.trans_eq ((congrArg (fun value : Point Rational =>
-    Point.Vector.Pivot.coordinate (Point.Vector.Pivot.axis retained.1) retained.1 *
-      Point.Vector.Pivot.coordinate (Point.Vector.Pivot.axis retained.1) value) target).trans (by ring1))
+    Point.Vector.Pivot.coordinate (Point.Vector.Pivot.axis retained.right) retained.right *
+      Point.Vector.Pivot.coordinate (Point.Vector.Pivot.axis retained.right) value) target).trans (by ring1))
 
 /-- The same saved corner retains one actual reversed right-ray frame connector and its independent original scan. -/
 private abbrev CornerTopChord (entry : FramedStrip) (retained : CornerGrid entry) :=
   (first last : Canonical) × (edge : PolynomialEdge) ×
     {_comparison : Comparison edge (1 : Rational) //
-      first = (let vector := Point.Vector.transform entry.2.1.2.map.matrix retained.1
+      first = (let vector := Point.Vector.transform entry.2.1.2.map.matrix retained.right
         (⟨vector.x, vector.y⟩ : Canonical)) ∧
-      last = (⟨retained.1.x, retained.1.y⟩ : Canonical) ∧
+      last = (⟨retained.right.x, retained.right.y⟩ : Canonical) ∧
       edge = Segment.segment coordinatePolynomial first last}
 
 /-- Construct the original top connector once from the supplied frame image and its same nonzero right ray. -/
 private def cornerTopChord (entry : FramedStrip) (retained : CornerGrid entry) : CornerTopChord entry retained :=
-  let firstVector := Point.Vector.transform entry.2.1.2.map.matrix retained.1
+  let firstVector := Point.Vector.transform entry.2.1.2.map.matrix retained.right
   let first : Canonical := ⟨firstVector.x, firstVector.y⟩
-  let last : Canonical := ⟨retained.1.x, retained.1.y⟩
-  let axis := Point.Vector.Pivot.axis retained.1
+  let last : Canonical := ⟨retained.right.x, retained.right.y⟩
+  let axis := Point.Vector.Pivot.axis retained.right
   let firstCoordinate := if axis then first.im else first.re
   let lastCoordinate := if axis then last.im else last.re
   let initialSquare := firstCoordinate ^ 2
@@ -3887,12 +3964,12 @@ private theorem cornerVector_one (left right : Point Rational) : cornerVector le
 
 /-- The top of the same original corner grid is its actual whole right-ray frame connector. -/
 private theorem corner_grid_top (entry : FramedStrip) (retained : CornerGrid entry) (scale : Rational) :
-    Grid.image (retained.2.1 0) (retained.2.1 1) (⟨scale, 1⟩ : Canonical) =
-      image (triangulated.mesh.coordinate entry.1.1.1.edge.start) retained.1 scale :=
+    Grid.image (retained.coefficients 0) (retained.coefficients 1) (⟨scale, 1⟩ : Canonical) =
+      image (triangulated.mesh.coordinate entry.1.entry.1.edge.start) retained.right scale :=
   (corner_grid_value entry retained ⟨scale, 1⟩).trans
     (congrArg (fun vector : Point Rational =>
-      image (triangulated.mesh.coordinate entry.1.1.1.edge.start) vector scale)
-        (cornerVector_one entry.1.2.2.1 retained.1))
+      image (triangulated.mesh.coordinate entry.1.entry.1.edge.start) vector scale)
+        (cornerVector_one entry.1.vector retained.right))
 
 /-- Independent scalar endpoints read the reversed frame interpolation without opening a parent cache. -/
 private theorem reverse_segment_value (edge : PolynomialEdge) (first last : Canonical)
@@ -3913,16 +3990,16 @@ private theorem reverse_segment_value (edge : PolynomialEdge) (first last : Cano
 private theorem corner_top_chord_value (entry : FramedStrip) (retained : CornerGrid entry)
     (chord : CornerTopChord entry retained) (time : Rational) :
     Path.value chord.2.2.1 (1 : Rational) time =
-      let target := image (triangulated.mesh.coordinate entry.1.1.1.edge.start) retained.1 (1 - time)
+      let target := image (triangulated.mesh.coordinate entry.1.entry.1.edge.start) retained.right (1 - time)
       (⟨target.x, target.y⟩ : Pair Rational 1) := by
-  have reading := reverse_segment_value chord.2.2.1 chord.1 chord.2.1 retained.1
-    (Point.Vector.transform entry.2.1.2.map.matrix retained.1) chord.2.2.2.property.2.2
+  have reading := reverse_segment_value chord.2.2.1 chord.1 chord.2.1 retained.right
+    (Point.Vector.transform entry.2.1.2.map.matrix retained.right) chord.2.2.2.property.2.2
     chord.2.2.2.property.1 chord.2.2.2.property.2.1 time
-  have frameReading := congrArg (fun matrix : Matrix2 Rational => Point.Vector.transform matrix retained.1)
+  have frameReading := congrArg (fun matrix : Matrix2 Rational => Point.Vector.transform matrix retained.right)
     (frame_matrix _ entry.2.1.1 entry.2.1.2)
   exact reading.trans (congrArg (fun target : Point Rational =>
-    (⟨retained.1.x + (1 - time) * (target.x - retained.1.x),
-      retained.1.y + (1 - time) * (target.y - retained.1.y)⟩ : Pair Rational 1)) frameReading)
+    (⟨retained.right.x + (1 - time) * (target.x - retained.right.x),
+      retained.right.y + (1 - time) * (target.y - retained.right.y)⟩ : Pair Rational 1)) frameReading)
 
 /-- The original top chord retains its genuine original unit parameter endpoints. -/
 private theorem corner_top_chord_unit (entry : FramedStrip) (retained : CornerGrid entry)
@@ -3933,10 +4010,10 @@ private theorem corner_top_chord_unit (entry : FramedStrip) (retained : CornerGr
 /-- Every code of the same retained top word lies on its original parent upper side. -/
 private theorem corner_top_side {entry : FramedStrip} (retained : CornerGrid entry)
     (sides : CornerSides retained) (index : Fin (sides.2.val 2).length) :
-    let prepared := retained.2.2.2.2.val
+    let prepared := retained.prepared
     let code := (sides.2.val 2)[index.val]'index.isLt
     (prepared.leaves[code.val]'code.isLt).yUpper = 1 := by
-  let prepared := retained.2.2.2.2.val
+  let prepared := retained.prepared
   have words := corner_side_codes retained sides 2
   let selected := Fin.cast (congrArg List.length words) index
   have code := getElem_congr words (Eq.refl index.val) index.isLt
@@ -3947,18 +4024,18 @@ private theorem corner_top_side {entry : FramedStrip} (retained : CornerGrid ent
 /-- Each actual top leaf reads the same original reversed right-ray connector on its retained interval. -/
 private theorem corner_top_value (entry : FramedStrip) (retained : CornerGrid entry)
     (sides : CornerSides retained) (index : Fin (sides.2.val 2).length) (time : Rational) :
-    let prepared := retained.2.2.2.2.val
+    let prepared := retained.prepared
     let code := (sides.2.val 2)[index.val]'index.isLt
     let leaf := prepared.leaves[code.val]'code.isLt
-    let target := image (triangulated.mesh.coordinate entry.1.1.1.edge.start) retained.1
+    let target := image (triangulated.mesh.coordinate entry.1.entry.1.edge.start) retained.right
       (leaf.xUpper + time * (leaf.xLower - leaf.xUpper))
     Path.value (Grid.boundaryPath prepared 2 code) (1 : Rational) time =
       (⟨target.x, target.y⟩ : Pair Rational 1) := by
-  let prepared := retained.2.2.2.2.val
+  let prepared := retained.prepared
   let code := (sides.2.val 2)[index.val]'index.isLt
   let leaf := prepared.leaves[code.val]'code.isLt
   let point := Affine.line (Corners.sideStart leaf 2) (Corners.sideFinish leaf 2 - Corners.sideStart leaf 2) time
-  have original := Grid.boundaryPath_value prepared retained.2.2.2.2.property.2.2.2.2 2 code time
+  have original := Grid.boundaryPath_value prepared retained.canonicalVertices 2 code time
   have horizontal : point.re = leaf.xUpper + time * (leaf.xLower - leaf.xUpper) := by
     change leaf.xUpper + (time * (leaf.xLower - leaf.xUpper) - 0 * (leaf.yUpper - leaf.yUpper)) = _
     ring1
@@ -3969,7 +4046,7 @@ private theorem corner_top_value (entry : FramedStrip) (retained : CornerGrid en
       0 * (leaf.xLower - leaf.xUpper)) = leaf.yUpper by ring1).trans top
   have parameter : point = (⟨leaf.xUpper + time * (leaf.xLower - leaf.xUpper), 1⟩ : Canonical) :=
     Canonical.ext horizontal vertical
-  have actual := (congrArg (Grid.image (retained.2.1 0) (retained.2.1 1)) parameter).trans
+  have actual := (congrArg (Grid.image (retained.coefficients 0) (retained.coefficients 1)) parameter).trans
     (corner_grid_top entry retained _)
   exact original.trans (congrArg (fun target : Point Rational => (⟨target.x, target.y⟩ : Pair Rational 1)) actual)
 
@@ -3982,7 +4059,7 @@ private theorem reverse_unit {time : Rational} (inside : 0 ≤ time ∧ time ≤
 /-- The exact top-word reading retains the same original leaf scans and independently scanned whole connector. -/
 private def TopTurn (entry : FramedStrip) (retained : CornerGrid entry) (sides : CornerSides retained)
     (chord : CornerTopChord entry retained) : Prop :=
-  let prepared := retained.2.2.2.2.val
+  let prepared := retained.prepared
   let codes := sides.2.val 2
   Lifted.sum (by decide : (0 : Rational) < 1)
     (fun index : Fin codes.length =>
@@ -3992,7 +4069,7 @@ private def TopTurn (entry : FramedStrip) (retained : CornerGrid entry) (sides :
 /-- Genuine top-leaf geometry identifies the complete retained top word with its independent whole connector. -/
 private theorem corner_top_turn (entry : FramedStrip) (retained : CornerGrid entry)
     (sides : CornerSides retained) (chord : CornerTopChord entry retained) : TopTurn entry retained sides chord := by
-  let prepared := retained.2.2.2.2.val
+  let prepared := retained.prepared
   let codes := sides.2.val 2
   let edges := fun index : Fin codes.length => Grid.boundaryPath prepared 2 (codes[index.val]'index.isLt)
   let comparisons := fun index : Fin codes.length =>
@@ -4001,9 +4078,9 @@ private theorem corner_top_turn (entry : FramedStrip) (retained : CornerGrid ent
     let leaf := prepared.leaves[code.val]'code.isLt
     (⟨leaf.xUpper, leaf.xLower⟩ : EndpointInterval)
   let intervals := fun index : Fin codes.length => intervalRead (codes[index.val]'index.isLt)
-  let point := triangulated.mesh.coordinate entry.1.1.1.edge.start
+  let point := triangulated.mesh.coordinate entry.1.entry.1.edge.start
   let position := fun scale : Rational =>
-    let target := image point retained.1 scale
+    let target := image point retained.right scale
     (⟨target.x, target.y⟩ : Pair Rational 1)
   let whole := chord.2.2.2.val
   have chain : EndpointInterval.Chain 1 0 (List.ofFn intervals) := by
@@ -4047,13 +4124,13 @@ private theorem corner_top_turn (entry : FramedStrip) (retained : CornerGrid ent
     exact (pieceValue index _).trans (congrArg position
       ((congrArg (fun time : Rational => (intervals index).start +
         time * ((intervals index).finish - (intervals index).start)) parameter).trans (scalar _ _)))
-  let axis := Point.Vector.Pivot.axis retained.1
-  let pivot := Point.Vector.Pivot.coordinate axis retained.1
+  let axis := Point.Vector.Pivot.axis retained.right
+  let pivot := Point.Vector.Pivot.coordinate axis retained.right
   have wholeProducts (time : Rational) (inside : whole.interval.Contains time) :
       0 < pivot * (if axis then chord.2.2.1.imagPart else chord.2.2.1.realPart).eval time := by
     have parameter := reverse_unit (comparison_unit_time whole wholeUnit time inside)
     have physical := corner_right_connector_product entry retained (1 - time) parameter
-    have reading := pivot_value time (image point retained.1 (1 - time)) (wholeValue time) axis
+    have reading := pivot_value time (image point retained.right (1 - time)) (wholeValue time) axis
     exact physical.trans_eq (congrArg (fun coordinate : Rational => pivot * coordinate) reading.symm)
   have pieceProducts (index : Fin codes.length) (time : Rational)
       (inside : (comparisons index).interval.Contains time) :
@@ -4070,7 +4147,7 @@ private theorem corner_top_turn (entry : FramedStrip) (retained : CornerGrid ent
         ⟨refined.1, leaf.x_valid.trans refined.2.1⟩ parameter
     have physical := corner_right_connector_product entry retained _ scaleInside
     have reading := pivot_value time
-      (image point retained.1 (leaf.xUpper + time * (leaf.xLower - leaf.xUpper)))
+      (image point retained.right (leaf.xUpper + time * (leaf.xLower - leaf.xUpper)))
       (corner_top_value entry retained sides index time) axis
     exact physical.trans_eq (congrArg (fun coordinate : Rational => pivot * coordinate) reading.symm)
   exact Comparison.sum_turns_eq_of_chain (by decide) whole edges comparisons intervals 1 0 chain position
@@ -4121,8 +4198,8 @@ private theorem segment_edge_products (edge : PolynomialEdge) (first last : Cano
 /-- The same independently scanned whole top connector inherits true whole-interval coordinate products. -/
 private theorem corner_top_products (entry : FramedStrip) (retained : CornerGrid entry)
     (chord : CornerTopChord entry retained) :
-    Comparison.CoordinateProducts chord.2.2.2.val (Point.Vector.Pivot.axis retained.1) := by
-  let axis := Point.Vector.Pivot.axis retained.1
+    Comparison.CoordinateProducts chord.2.2.2.val (Point.Vector.Pivot.axis retained.right) := by
+  let axis := Point.Vector.Pivot.axis retained.right
   have first := congrArg (fun point : Canonical => if axis then point.im else point.re) chord.2.2.2.property.1
   have last := congrArg (fun point : Canonical => if axis then point.im else point.re) chord.2.2.2.property.2.1
   have product : 0 < (if axis then chord.1.im else chord.1.re) *
@@ -4148,32 +4225,32 @@ private theorem dissection_right_previous {form : Gram Rational} {a b c : Point 
       (congrArg Point.Vector.opposite triangle.seams.2.1)
 
 /-- The same saved previous strip ends at this actual corner's original physical vertex. -/
-private theorem corner_previous_endpoint (entry : FramedStrip) (other : FramedAt entry.1.1.1.previous) :
-    other.val.1.2.1.2 = triangulated.mesh.coordinate entry.1.1.1.edge.start := by
-  have next := (congrArg Corner.next other.property).trans (Corner.next_previous entry.1.1.1)
+private theorem corner_previous_endpoint (entry : FramedStrip) (other : FramedAt entry.1.entry.1.previous) :
+    other.val.1.endpoints.2 = triangulated.mesh.coordinate entry.1.entry.1.edge.start := by
+  have next := (congrArg Corner.next other.property).trans (Corner.next_previous entry.1.entry.1)
   have endpoint := congrArg Corner.vertex next
-  change other.val.1.1.1.edge.finish = entry.1.1.1.edge.start at endpoint
-  exact other.val.1.2.2.2.property.2.1.trans (congrArg triangulated.mesh.coordinate endpoint)
+  change other.val.1.entry.1.edge.finish = entry.1.entry.1.edge.start at endpoint
+  exact other.val.1.finish_eq.trans (congrArg triangulated.mesh.coordinate endpoint)
 
 /-- The original previous physical tangent is the genuine opposite of this same retained incoming corner ray. -/
 private theorem corner_previous_vector (entry : FramedStrip) (retained : CornerGrid entry)
-    (other : FramedAt entry.1.1.1.previous) : other.val.1.2.2.1 = Point.Vector.opposite retained.1 := by
-  let triangle := (referenceCache.realization.face entry.1.1.1.face).triangle
-  have previous : other.val.1.2.2.1 = triangle.edgeVectorAt (Corner.previousPosition entry.1.1.1.position) :=
-    other.val.1.2.2.2.property.2.2.trans
+    (other : FramedAt entry.1.entry.1.previous) : other.val.1.vector = Point.Vector.opposite retained.right := by
+  let triangle := (referenceCache.realization.face entry.1.entry.1.face).triangle
+  have previous : other.val.1.vector = triangle.edgeVectorAt (Corner.previousPosition entry.1.entry.1.position) :=
+    other.val.1.vector_eq.trans
       (congrArg (fun occurrence : PhysicalCorner =>
         (referenceCache.realization.face occurrence.face).triangle.edgeVectorAt occurrence.position) other.property)
-  have right : retained.1 = Point.Vector.opposite other.val.1.2.2.1 :=
-    retained.2.2.2.2.property.1.trans ((dissection_right_previous triangle entry.1.1.1.position).trans
+  have right : retained.right = Point.Vector.opposite other.val.1.vector :=
+    retained.right_eq.trans ((dissection_right_previous triangle entry.1.entry.1.position).trans
       (congrArg Point.Vector.opposite previous.symm))
   exact ((congrArg Point.Vector.opposite right).trans
-    (Point.Vector.opposite_opposite other.val.1.2.2.1)).symm
+    (Point.Vector.opposite_opposite other.val.1.vector)).symm
 
 /-- The exact original top and preceding connector comparisons retain their own complete signed turns. -/
 private def PreviousTopTurn (entry : FramedStrip) (retained : CornerGrid entry)
-    (chord : CornerTopChord entry retained) (other : FramedAt entry.1.1.1.previous) : Prop :=
+    (chord : CornerTopChord entry retained) (other : FramedAt entry.1.entry.1.previous) : Prop :=
   chord.2.2.2.val.traversal.turn =
-    (Path.Filling.comparison other.val.1.2.2.2.val.2.val.originalComparisons (connectorSlot true)).traversal.turn
+    (Path.Filling.comparison other.val.1.strip.2.val.originalComparisons (connectorSlot true)).traversal.turn
 
 /-- The same preceding physical connector is the actual all-time negative of the retained top chord.
 
@@ -4182,28 +4259,28 @@ frame action derive this point reading. Both original path and scan
 owners remain unchanged; no turn or winding equation is assumed.
 -/
 private theorem corner_top_opposite (entry : FramedStrip) (retained : CornerGrid entry)
-    (chord : CornerTopChord entry retained) (other : FramedAt entry.1.1.1.previous) (time : Rational) :
-    Path.value (Path.Filling.path other.val.1.2.2.2.val.2.val.originalPaths (connectorSlot true)) (1 : Rational) time =
+    (chord : CornerTopChord entry retained) (other : FramedAt entry.1.entry.1.previous) (time : Rational) :
+    Path.value (Path.Filling.path other.val.1.strip.2.val.originalPaths (connectorSlot true)) (1 : Rational) time =
       -Path.value chord.2.2.1 (1 : Rational) time := by
   let source := other.val.1
-  let point := triangulated.mesh.coordinate entry.1.1.1.edge.start
-  have oldValue := strip_connector_value source.2.1.1 source.2.1.2 source.2.2.1 source.2.2.2.val true time
+  let point := triangulated.mesh.coordinate entry.1.entry.1.edge.start
+  have oldValue := strip_connector_value source.endpoints.1 source.endpoints.2 source.vector source.strip true time
   have newValue := corner_top_chord_value entry retained chord time
   have pointReading := (congrArg₂ (fun point vector => image point vector (1 - time))
     (corner_previous_endpoint entry other) (corner_previous_vector entry retained other)).trans
-      (image_opposite point retained.1 (1 - time))
+      (image_opposite point retained.right (1 - time))
   have pairs := congrArg (fun vector : Point Rational => (⟨vector.x, vector.y⟩ : Pair Rational 1)) pointReading
   exact oldValue.trans (pairs.trans (congrArg (fun value : Pair Rational 1 => -value) newValue).symm)
 
 /-- Actual opposite rays and physical endpoint meetings identify both full independently scanned affine connectors. -/
 private theorem corner_top_previous_turn (entry : FramedStrip) (retained : CornerGrid entry)
-    (chord : CornerTopChord entry retained) (other : FramedAt entry.1.1.1.previous) :
+    (chord : CornerTopChord entry retained) (other : FramedAt entry.1.entry.1.previous) :
     PreviousTopTurn entry retained chord other := by
   let source := other.val.1
-  let oldPath := Path.Filling.path source.2.2.2.val.2.val.originalPaths (connectorSlot true)
-  let oldComparison := Path.Filling.comparison source.2.2.2.val.2.val.originalComparisons (connectorSlot true)
+  let oldPath := Path.Filling.path source.strip.2.val.originalPaths (connectorSlot true)
+  let oldComparison := Path.Filling.comparison source.strip.2.val.originalComparisons (connectorSlot true)
   have firstUnit := corner_top_chord_unit entry retained chord
-  have secondUnit := strip_connector_unit source.2.1.1 source.2.1.2 source.2.2.1 source.2.2.2.val true
+  have secondUnit := strip_connector_unit source.endpoints.1 source.endpoints.2 source.vector source.strip true
   have real (time : Rational) : chord.2.2.1.realPart.eval time =
       chord.1.re + time * (chord.2.1.re - chord.1.re) :=
     congrArg (fun value : Pair Rational 1 => value.re)
@@ -4218,7 +4295,7 @@ private theorem corner_top_previous_turn (entry : FramedStrip) (retained : Corne
     chord.2.2.2.val oldComparison chord.1 chord.2.1 real imaginary
     firstUnit.1 firstUnit.2 secondUnit.1 secondUnit.2 opposite
     _ _ (corner_top_products entry retained chord)
-    (strip_products source.2.1.1 source.2.1.2 source.2.2.1 source.2.2.2.val (connectorSlot true))
+    (strip_products source.endpoints.1 source.endpoints.2 source.vector source.strip (connectorSlot true))
   exact actual.symm
 
 /-- The exact saved top cache retains the complete physical, filling, raw and original top-scan parents. -/
@@ -4228,8 +4305,8 @@ private abbrev CornerTopCache :=
 
 /-- Adopt each original previous physical occurrence once while preserving every same complete saved top parent. -/
 private def cornerPreviousCaches : List ((saved : CornerTopCache) ×
-    FramedAt saved.1.1.1.1.1.1.1.1.1.previous) :=
-  cornerTopCaches.map fun saved => ⟨saved, framedStripAt saved.1.1.1.1.1.1.1.1.1.previous⟩
+    FramedAt saved.1.1.1.1.1.1.1.entry.1.previous) :=
+  cornerTopCaches.map fun saved => ⟨saved, framedStripAt saved.1.1.1.1.1.1.1.entry.1.previous⟩
 
 /-- Every actual saved top connector derives agreement with its same retained original preceding physical connector. -/
 private theorem corner_previous_turns : ∀ item ∈ cornerPreviousCaches,
@@ -4241,7 +4318,7 @@ private theorem corner_previous_turns : ∀ item ∈ cornerPreviousCaches,
 /-- The same corner parent retains its four actual original incidence-selected slot words. -/
 private abbrev CornerSlots {entry : FramedStrip} (retained : CornerGrid entry)
     (filling : CornerFilling retained) (sides : CornerSides retained) :=
-  let prepared := retained.2.2.2.2.val
+  let prepared := retained.prepared
   {slots : VectorData (List (Fin filling.realization.mesh.triangulation.boundary.length)) 4 //
     ∀ side, List.Forall₂ (fun code boundary =>
       filling.realization.incidence.slot (Grid.boundaryCorner prepared filling.realization.mesh code side) =
@@ -4251,15 +4328,15 @@ private abbrev CornerSlots {entry : FramedStrip} (retained : CornerGrid entry)
 /-- Adopt each supplied actual corner side-code bank through its same original checked slot reader once. -/
 private def cornerSlots {entry : FramedStrip} (retained : CornerGrid entry)
     (filling : CornerFilling retained) (sides : CornerSides retained) : CornerSlots retained filling sides :=
-  let prepared := retained.2.2.2.2.val
+  let prepared := retained.prepared
   let slots := Grid.boundarySlots prepared filling.realization.mesh filling.realization.incidence
-    ⟨by decide, by decide⟩ retained.2.2.2.2.property.2.2.2.2 sides.2.val (corner_side_codes retained sides)
+    ⟨by decide, by decide⟩ retained.canonicalVertices sides.2.val (corner_side_codes retained sides)
   ⟨slots, Grid.boundarySlots_retained prepared filling.realization.mesh filling.realization.incidence
-    ⟨by decide, by decide⟩ retained.2.2.2.2.property.2.2.2.2 sides.2.val (corner_side_codes retained sides)⟩
+    ⟨by decide, by decide⟩ retained.canonicalVertices sides.2.val (corner_side_codes retained sides)⟩
 
 /-- The same previous-corner cache preserves every complete top, physical, raw and reference parent. -/
 private abbrev CornerPreviousCache :=
-  (saved : CornerTopCache) × FramedAt saved.1.1.1.1.1.1.1.1.1.previous
+  (saved : CornerTopCache) × FramedAt saved.1.1.1.1.1.1.1.entry.1.previous
 
 /-- The exact slot-cache family is indexed by its same retained original corner side and filling owners. -/
 private abbrev CornerPreviousSlots (saved : CornerPreviousCache) :=
@@ -4275,7 +4352,7 @@ private def cornerSlotCaches : List ((saved : CornerPreviousCache) × CornerPrev
 /-- The exact four-word zero reading uses the same retained leaf comparisons in their actual ordered side banks. -/
 private def FourSideTurnZero {entry : FramedStrip} (retained : CornerGrid entry)
     (sides : CornerSides retained) : Prop :=
-  let prepared := retained.2.2.2.2.val
+  let prepared := retained.prepared
   Lifted.sum (by decide : (0 : Rational) < 1)
     (fun side : Fin 4 => Lifted.sum (by decide)
       (fun code => (Grid.boundaryComparison prepared side code).traversal.turn) (sides.2.val side))
@@ -4285,9 +4362,9 @@ private def FourSideTurnZero {entry : FramedStrip} (retained : CornerGrid entry)
 private theorem corner_four_side_zero {entry : FramedStrip} (retained : CornerGrid entry)
     (filling : CornerFilling retained) (sides : CornerSides retained) (slots : CornerSlots retained filling sides) :
     FourSideTurnZero retained sides :=
-  Grid.boundary_sides_turn_zero retained.2.2.2.2.val filling.realization.mesh filling.realization.gluing
+  Grid.boundary_sides_turn_zero retained.prepared filling.realization.mesh filling.realization.gluing
     filling.realization.incidence filling.originalPaths filling.pathReadback filling.originalComparisons
-    filling.comparisonReadback ⟨by decide, by decide⟩ retained.2.2.2.2.property.2.2.2.2
+    filling.comparisonReadback ⟨by decide, by decide⟩ retained.canonicalVertices
     filling.realization.vertices_nodup (corner_filling_reduced retained filling)
     sides.1 sides.2.property.1 sides.2.val sides.2.property.2 slots.val slots.property
 
@@ -4341,19 +4418,19 @@ private theorem parameter_left (time : Rational) :
 
 /-- The actual initial connector reads the bottom of its same retained physical corner homotopy. -/
 private theorem corner_whole_bottom (entry : FramedStrip) (retained : CornerGrid entry) (time : Rational) :
-    Path.value (Path.Filling.path entry.1.2.2.2.val.2.val.originalPaths (connectorSlot false)) (1 : Rational) time =
+    Path.value (Path.Filling.path entry.1.strip.2.val.originalPaths (connectorSlot false)) (1 : Rational) time =
       let point := Affine.line (Corners.sideStart parameterBox 0)
         (Corners.sideFinish parameterBox 0 - Corners.sideStart parameterBox 0) time
-      let actual := Grid.image (retained.2.1 0) (retained.2.1 1) point
+      let actual := Grid.image (retained.coefficients 0) (retained.coefficients 1) point
       (⟨actual.x, actual.y⟩ : Pair Rational 1) := by
-  have actual := strip_connector_value entry.1.2.1.1 entry.1.2.1.2 entry.1.2.2.1 entry.1.2.2.2.val false time
-  have grid := (congrArg (Grid.image (retained.2.1 0) (retained.2.1 1)) (parameter_bottom time)).trans
+  have actual := strip_connector_value entry.1.endpoints.1 entry.1.endpoints.2 entry.1.vector entry.1.strip false time
+  have grid := (congrArg (Grid.image (retained.coefficients 0) (retained.coefficients 1)) (parameter_bottom time)).trans
     (corner_grid_value entry retained ⟨time, 0⟩)
   have vector := congrArg (fun vector : Point Rational =>
-    image (triangulated.mesh.coordinate entry.1.1.1.edge.start) vector time)
-    (cornerVector_zero entry.1.2.2.1 retained.1)
-  have endpoint := congrArg (fun point : Canonical => image point entry.1.2.2.1 time)
-    entry.1.2.2.2.property.1.symm
+    image (triangulated.mesh.coordinate entry.1.entry.1.edge.start) vector time)
+    (cornerVector_zero entry.1.vector retained.right)
+  have endpoint := congrArg (fun point : Canonical => image point entry.1.vector time)
+    entry.1.start_eq.symm
   exact actual.trans (congrArg (fun point : Point Rational => (⟨point.x, point.y⟩ : Pair Rational 1))
     (grid.trans (vector.trans endpoint)).symm)
 
@@ -4363,15 +4440,15 @@ private theorem corner_whole_right (entry : FramedStrip) (retained : CornerGrid 
     Path.value chord.2.2.1 (1 : Rational) time =
       let point := Affine.line (Corners.sideStart parameterBox 1)
         (Corners.sideFinish parameterBox 1 - Corners.sideStart parameterBox 1) time
-      let actual := Grid.image (retained.2.1 0) (retained.2.1 1) point
+      let actual := Grid.image (retained.coefficients 0) (retained.coefficients 1) point
       (⟨actual.x, actual.y⟩ : Pair Rational 1) := by
-  have grid := (congrArg (Grid.image (retained.2.1 0) (retained.2.1 1)) (parameter_right time)).trans
+  have grid := (congrArg (Grid.image (retained.coefficients 0) (retained.coefficients 1)) (parameter_right time)).trans
     ((corner_grid_value entry retained ⟨1, time⟩).trans
-      (image_one (triangulated.mesh.coordinate entry.1.1.1.edge.start)
-        (cornerVector entry.1.2.2.1 retained.1 time)))
+      (image_one (triangulated.mesh.coordinate entry.1.entry.1.edge.start)
+        (cornerVector entry.1.vector retained.right time)))
   have matrixReading := congrArg (fun matrix : Matrix2 Rational =>
-    Point.Vector.transform matrix (cornerVector entry.1.2.2.1 retained.1 time))
-    (frame_matrix (triangulated.mesh.coordinate entry.1.1.1.edge.start) entry.2.1.1 entry.2.1.2)
+    Point.Vector.transform matrix (cornerVector entry.1.vector retained.right time))
+    (frame_matrix (triangulated.mesh.coordinate entry.1.entry.1.edge.start) entry.2.1.1 entry.2.1.2)
   have actual := grid.trans (matrixReading.symm.trans (corner_frame_affine entry retained chord time))
   exact (corner_chord_value entry retained chord time).trans
     (congrArg (fun point : Point Rational => (⟨point.x, point.y⟩ : Pair Rational 1)) actual.symm)
@@ -4382,9 +4459,9 @@ private theorem corner_whole_top (entry : FramedStrip) (retained : CornerGrid en
     Path.value chord.2.2.1 (1 : Rational) time =
       let point := Affine.line (Corners.sideStart parameterBox 2)
         (Corners.sideFinish parameterBox 2 - Corners.sideStart parameterBox 2) time
-      let actual := Grid.image (retained.2.1 0) (retained.2.1 1) point
+      let actual := Grid.image (retained.coefficients 0) (retained.coefficients 1) point
       (⟨actual.x, actual.y⟩ : Pair Rational 1) := by
-  have grid := (congrArg (Grid.image (retained.2.1 0) (retained.2.1 1)) (parameter_top time)).trans
+  have grid := (congrArg (Grid.image (retained.coefficients 0) (retained.coefficients 1)) (parameter_top time)).trans
     (corner_grid_top entry retained (1 - time))
   exact (corner_top_chord_value entry retained chord time).trans
     (congrArg (fun point : Point Rational => (⟨point.x, point.y⟩ : Pair Rational 1)) grid.symm)
@@ -4395,7 +4472,7 @@ private theorem corner_whole_left (entry : FramedStrip) (retained : CornerGrid e
     Path.value chord.2.2.1.reverse (1 : Rational) time =
       let point := Affine.line (Corners.sideStart parameterBox 3)
         (Corners.sideFinish parameterBox 3 - Corners.sideStart parameterBox 3) (1 - time)
-      let actual := Grid.image (retained.2.1 0) (retained.2.1 1) point
+      let actual := Grid.image (retained.coefficients 0) (retained.coefficients 1) point
       (⟨actual.x, actual.y⟩ : Pair Rational 1) := by
   have endpoint : (⟨0, 1 - (1 - time)⟩ : Canonical) = ⟨0, time⟩ := by
     apply Canonical.ext
@@ -4403,10 +4480,10 @@ private theorem corner_whole_left (entry : FramedStrip) (retained : CornerGrid e
     · change 1 - (1 - time) = time
       ring1
   have parameter := (parameter_left (1 - time)).trans endpoint
-  have grid := (congrArg (Grid.image (retained.2.1 0) (retained.2.1 1)) parameter).trans
+  have grid := (congrArg (Grid.image (retained.coefficients 0) (retained.coefficients 1)) parameter).trans
     ((corner_grid_value entry retained ⟨0, time⟩).trans
-      (image_zero (triangulated.mesh.coordinate entry.1.1.1.edge.start)
-        (cornerVector entry.1.2.2.1 retained.1 time)))
+      (image_zero (triangulated.mesh.coordinate entry.1.entry.1.edge.start)
+        (cornerVector entry.1.vector retained.right time)))
   have actual := grid.trans (corner_raw_affine entry retained chord time)
   exact (corner_raw_chord_value entry retained chord time).trans
     (congrArg (fun point : Point Rational => (⟨point.x, point.y⟩ : Pair Rational 1)) actual.symm)
@@ -4417,15 +4494,15 @@ private theorem corner_signed_whole_zero (entry : FramedStrip) (retained : Corne
     (chord : CornerChord entry retained) (raw : CornerRawChord entry retained) (top : CornerTopChord entry retained)
     (reversed : Reversal raw.2.2.1.reverse (1 : Rational)) :
     Lifted.compose
-      (Path.Filling.comparison entry.1.2.2.2.val.2.val.originalComparisons (connectorSlot false)).traversal.turn
+      (Path.Filling.comparison entry.1.strip.2.val.originalComparisons (connectorSlot false)).traversal.turn
       (Lifted.compose chord.2.2.2.val.traversal.turn
         (Lifted.compose top.2.2.2.val.traversal.turn reversed.turn)) = Lifted.zero (by decide) := by
   exact Grid.Filled.signed_turn_zero filling ⟨by decide, by decide⟩
-    retained.2.2.2.2.property.2.2.2.2 sides.1 sides.2.property.1 sides.2.val sides.2.property.2
+    retained.canonicalVertices sides.1 sides.2.property.1 sides.2.val sides.2.property.2
     slots.val slots.property
-    (Path.Filling.comparison entry.1.2.2.2.val.2.val.originalComparisons (connectorSlot false))
+    (Path.Filling.comparison entry.1.strip.2.val.originalComparisons (connectorSlot false))
     chord.2.2.2.val top.2.2.2.val reversed
-    (strip_connector_unit entry.1.2.1.1 entry.1.2.1.2 entry.1.2.2.1 entry.1.2.2.2.val false)
+    (strip_connector_unit entry.1.endpoints.1 entry.1.endpoints.2 entry.1.vector entry.1.strip false)
     (corner_chord_unit entry retained chord) (corner_top_chord_unit entry retained top)
     (corner_raw_chord_unit entry retained raw) (corner_whole_bottom entry retained)
     (corner_whole_right entry retained chord) (corner_whole_top entry retained top)
@@ -4476,7 +4553,7 @@ theorem corner_signed_boundary_turns : ∀ item ∈ cornerSignedCaches,
     let saved := item.1.1
     let parent := saved.1.1.1.1
     Lifted.compose
-      (Path.Filling.comparison parent.1.1.1.1.2.2.2.val.2.val.originalComparisons (connectorSlot false)).traversal.turn
+      (Path.Filling.comparison parent.1.1.1.1.strip.2.val.originalComparisons (connectorSlot false)).traversal.turn
       (Lifted.compose saved.1.1.1.2.2.2.2.val.traversal.turn
         (Lifted.compose saved.1.2.2.2.2.val.traversal.turn item.2.val.turn)) = Lifted.zero (by decide) := by
   intro item _member
@@ -4496,7 +4573,7 @@ private theorem corner_entries_original : cornerSlotCaches.map cornerEntry = fra
   have top : cornerTopCaches.map (fun item : CornerTopCache => item.1) = cornerRawCaches :=
     Map.map_sigma_fst (fun item : CornerRawCache => cornerTopChord item.1.1.1.1.1 item.1.1.1.1.2) cornerRawCaches
   have previous : cornerPreviousCaches.map (fun item : CornerPreviousCache => item.1) = cornerTopCaches :=
-    Map.map_sigma_fst (fun item : CornerTopCache => framedStripAt item.1.1.1.1.1.1.1.1.1.previous) cornerTopCaches
+    Map.map_sigma_fst (fun item : CornerTopCache => framedStripAt item.1.1.1.1.1.1.1.entry.1.previous) cornerTopCaches
   have slots : cornerSlotCaches.map (fun item : CornerCache => item.1) = cornerPreviousCaches :=
     Map.map_sigma_fst (fun item : CornerPreviousCache =>
       let parent := item.1.1.1.1
@@ -4519,23 +4596,23 @@ private theorem corner_entries_original : cornerSlotCaches.map cornerEntry = fra
 
 /-- The same complete corner cache retains exactly the original face-major bounded corner occurrences. -/
 private theorem corner_occurrences_original :
-    cornerSlotCaches.map (fun item => (cornerEntry item).1.1.1) = referenceCache.enumeration.faces :=
-  Map.map_comp_eq cornerEntry (fun entry : FramedStrip => entry.1.1.1)
+    cornerSlotCaches.map (fun item => (cornerEntry item).1.entry.1) = referenceCache.enumeration.faces :=
+  Map.map_comp_eq cornerEntry (fun entry : FramedStrip => entry.1.entry.1)
     corner_entries_original framed_occurrences_original
 
 /-- The same original physical corner reader returns an entry of its actual retained bank. -/
 private theorem framed_strip_at_mem (corner : PhysicalCorner) : (framedStripAt corner).val ∈ framedStrips :=
-  CornerEnumeration.getOfMap_mem referenceCache.enumeration framedStrips (fun entry : FramedStrip => entry.1.1.1)
+  CornerEnumeration.getOfMap_mem referenceCache.enumeration framedStrips (fun entry : FramedStrip => entry.1.entry.1)
     framed_occurrences_original corner
 
 /-- A same-corner member of the original unique physical bank is its exact retained bounded reading. -/
 private theorem framed_strip_at_eq (entry : FramedStrip) (member : entry ∈ framedStrips) :
-    (framedStripAt entry.1.1.1).val = entry := by
-  have unique : (framedStrips.map (fun item : FramedStrip => item.1.1.1)).Nodup :=
+    (framedStripAt entry.1.entry.1).val = entry := by
+  have unique : (framedStrips.map (fun item : FramedStrip => item.1.entry.1)).Nodup :=
     framed_occurrences_original.symm ▸
       (referenceCache.enumeration.faces_eq.symm ▸ Corner.enumeration_unique triangulated.mesh.triangulation)
-  exact Map.equal_of_map_unique (fun item : FramedStrip => item.1.1.1) unique
-    (framed_strip_at_mem entry.1.1.1) member (framedStripAt entry.1.1.1).property
+  exact Map.equal_of_map_unique (fun item : FramedStrip => item.1.entry.1) unique
+    (framed_strip_at_mem entry.1.entry.1) member (framedStripAt entry.1.entry.1).property
 
 /-- Every original checked slot reuses its same retained physical corner entry, including both internal orientations. -/
 private theorem physical_strip_at (slot : Slot triangulated.mesh.triangulation) :
@@ -4553,7 +4630,7 @@ private theorem physical_strip_at (slot : Slot triangulated.mesh.triangulation) 
 
 /-- Every complete corner cache retains its original previous-occurrence reader. -/
 private theorem corner_saved_previous (cache : CornerCache) (member : cache ∈ cornerSlotCaches) :
-    cache.1.2.val = (framedStripAt (cornerEntry cache).1.1.1.previous).val := by
+    cache.1.2.val = (framedStripAt (cornerEntry cache).1.entry.1.previous).val := by
   have retained := Map.map_sigma_fst
     (fun saved : CornerPreviousCache =>
       let parent := saved.1.1.1.1
@@ -4562,10 +4639,10 @@ private theorem corner_saved_previous (cache : CornerCache) (member : cache ∈ 
     Eq.ndrec (motive := fun values => cache.1 ∈ values)
       (Map.mem_map_of_mem (f := fun saved : CornerCache => saved.1) member) retained
   let previous := fun saved : CornerTopCache =>
-    (⟨saved, framedStripAt saved.1.1.1.1.1.1.1.1.1.previous⟩ : CornerPreviousCache)
+    (⟨saved, framedStripAt saved.1.1.1.1.1.1.1.entry.1.previous⟩ : CornerPreviousCache)
   let reading := fun saved : CornerPreviousCache => saved.2.val
   let original := fun saved : CornerPreviousCache =>
-    (framedStripAt saved.1.1.1.1.1.1.1.1.1.1.previous).val
+    (framedStripAt saved.1.1.1.1.1.1.1.1.entry.1.previous).val
   have first := Map.map_map reading previous cornerTopCaches
   have last := Map.map_map original previous cornerTopCaches
   have same : cornerPreviousCaches.map reading = cornerPreviousCaches.map original := first.trans last.symm
@@ -4583,8 +4660,8 @@ private def vertexUnits : Int :=
 /-- Equality of two retained physical strips adopts the same independently scanned comparison without reconstruction. -/
 private theorem strip_comparison_retained (first last : TangentStrip) (same : first = last)
     (slot : Slot Quadrilateral.disk) :
-    HEq (Path.Filling.comparison first.2.2.2.val.2.val.originalComparisons slot)
-      (Path.Filling.comparison last.2.2.2.val.2.val.originalComparisons slot) := by
+    HEq (Path.Filling.comparison first.strip.2.val.originalComparisons slot)
+      (Path.Filling.comparison last.strip.2.val.originalComparisons slot) := by
   cases same
   rfl
 
@@ -4611,42 +4688,42 @@ private theorem physical_euler_turn :
   let chord (item : SignedCornerCache) : CornerChord (entry item) (retained item) := (saved item).1.1.1.2
   let raw (item : SignedCornerCache) : CornerRawChord (entry item) (retained item) := (saved item).1.1.2
   let top (item : SignedCornerCache) : CornerTopChord (entry item) (retained item) := (saved item).1.2
-  let previous (item : SignedCornerCache) : FramedAt (entry item).1.1.1.previous := (saved item).2
+  let previous (item : SignedCornerCache) : FramedAt (entry item).1.entry.1.previous := (saved item).2
   let source (item : SignedCornerCache) : TangentStrip := (previous item).val.1
   let entries := fun slot : Slot triangulated.mesh.triangulation => (physicalStrip slot).val.1
   let stripBoxes := fun _ : Slot triangulated.mesh.triangulation => parameterBox
-  let stripCoordinates := fun slot => (entries slot).2.2.2.val.1
-  let stripFloors := fun slot => (entries slot).2.2.1.x ^ 2 + (entries slot).2.2.1.y ^ 2
+  let stripCoordinates := fun slot => (entries slot).strip.1
+  let stripFloors := fun slot => (entries slot).vector.x ^ 2 + (entries slot).vector.y ^ 2
   let matrices := fun slot time => matrix
-    (Affine.line (entries slot).2.1.1 ((entries slot).2.1.2 - (entries slot).2.1.1) time)
-  let vectors := fun slot => (entries slot).2.2.1
-  let strips := fun slot => (entries slot).2.2.2.val.2.val
+    (Affine.line (entries slot).endpoints.1 ((entries slot).endpoints.2 - (entries slot).endpoints.1) time)
+  let vectors := fun slot => (entries slot).vector
+  let strips := fun slot => (entries slot).strip.2.val
   have realized (slot : Slot triangulated.mesh.triangulation) :
       Grid.Matrix.Strip.Realization (matrices slot) (vectors slot) (stripCoordinates slot) :=
-    strip_realized (entries slot).2.1.1 (entries slot).2.1.2 (entries slot).2.2.1 (entries slot).2.2.2.val
+    strip_realized (entries slot).endpoints.1 (entries slot).endpoints.2 (entries slot).vector (entries slot).strip
   have stripCanonical (slot : Slot triangulated.mesh.triangulation) :
-      (strips slot).vertices = Grid.vertices (stripBoxes slot) := (entries slot).2.2.2.val.2.property.2
+      (strips slot).vertices = Grid.vertices (stripBoxes slot) := (entries slot).strip.2.property.2
   have initialMeeting (index : Fin triangulated.mesh.triangulation.internalEdges.length) :
       matrices (.interior index true) (stripBoxes (.interior index true)).yLower =
         matrices (.interior index false) (stripBoxes (.interior index false)).yUpper :=
     congrArg matrix
-      ((Affine.line_zero (entries (.interior index true)).2.1.1
-        ((entries (.interior index true)).2.1.2 - (entries (.interior index true)).2.1.1)).trans
+      ((Affine.line_zero (entries (.interior index true)).endpoints.1
+        ((entries (.interior index true)).endpoints.2 - (entries (.interior index true)).endpoints.1)).trans
         ((internal_strip_endpoints index).1.trans
-          (Affine.line_one (entries (.interior index false)).2.1.1
-            (entries (.interior index false)).2.1.2).symm))
+          (Affine.line_one (entries (.interior index false)).endpoints.1
+            (entries (.interior index false)).endpoints.2).symm))
   have terminalMeeting (index : Fin triangulated.mesh.triangulation.internalEdges.length) :
       matrices (.interior index true) (stripBoxes (.interior index true)).yUpper =
         matrices (.interior index false) (stripBoxes (.interior index false)).yLower :=
     congrArg matrix
-      ((Affine.line_one (entries (.interior index true)).2.1.1 (entries (.interior index true)).2.1.2).trans
+      ((Affine.line_one (entries (.interior index true)).endpoints.1 (entries (.interior index true)).endpoints.2).trans
         ((internal_strip_endpoints index).2.trans
-          (Affine.line_zero (entries (.interior index false)).2.1.1
-            ((entries (.interior index false)).2.1.2 - (entries (.interior index false)).2.1.1)).symm))
-  let code : SignedCornerCache → PhysicalCorner := fun item => (entry item).1.1.1
+          (Affine.line_zero (entries (.interior index false)).endpoints.1
+            ((entries (.interior index false)).endpoints.2 - (entries (.interior index false)).endpoints.1)).symm))
+  let code : SignedCornerCache → PhysicalCorner := fun item => (entry item).1.entry.1
   have occurrences : cornerSignedCaches.map code = referenceCache.enumeration.faces :=
     Map.map_comp_eq (fun item : SignedCornerCache => item.1)
-      (fun cache : CornerCache => (cornerEntry cache).1.1.1) corner_signed_original corner_occurrences_original
+      (fun cache : CornerCache => (cornerEntry cache).1.entry.1) corner_signed_original corner_occurrences_original
   have firstEntry (item : SignedCornerCache) (member : item ∈ cornerSignedCaches) :
       (physicalStrip (triangulated.incidence.slot (code item))).val = entry item := by
     have savedMember : item.1 ∈ cornerSlotCaches := Eq.ndrec
@@ -4673,26 +4750,26 @@ private theorem physical_euler_turn :
     matrices vectors strips realized stripCanonical (fun _ => rfl) (fun _ => rfl)
     initialMeeting terminalMeeting (fun index => internal_strip_vectors index)
     cornerSignedCaches code occurrences (fun _ => parameterBox)
-    (fun item => (retained item).2.1 0) (fun item => (retained item).2.1 1)
-    (fun item => (retained item).2.2.1) (fun item => (retained item).2.2.2.1)
-    (fun item => Point.Vector.affineNormSqFloor (entry item).1.2.2.1 (retained item).1 / 4)
-    (fun item => (retained item).2.2.2.2.val) filling (fun _ => ⟨by decide, by decide⟩)
-    (fun item => (retained item).2.2.2.2.property.2.2.2.2)
+    (fun item => (retained item).coefficients 0) (fun item => (retained item).coefficients 1)
+    (fun item => (retained item).horizontalBounds) (fun item => (retained item).verticalBounds)
+    (fun item => Point.Vector.affineNormSqFloor (entry item).1.vector (retained item).right / 4)
+    (fun item => (retained item).prepared) filling (fun _ => ⟨by decide, by decide⟩)
+    (fun item => (retained item).canonicalVertices)
     (fun item => (sides item).1) (fun item => (sides item).2.property.1)
     (fun item => (sides item).2.val) (fun item => (sides item).2.property.2)
     (fun item => item.1.2.val) (fun item => item.1.2.property) _ _ _ _ _
-    (fun item => Path.Filling.comparison (entry item).1.2.2.2.val.2.val.originalComparisons (connectorSlot false))
+    (fun item => Path.Filling.comparison (entry item).1.strip.2.val.originalComparisons (connectorSlot false))
     (fun item => (chord item).2.2.2.val) (fun item => (top item).2.2.2.val)
     (fun item => (raw item).2.2.2.val)
-    (fun item => Path.Filling.comparison (source item).2.2.2.val.2.val.originalComparisons (connectorSlot true))
+    (fun item => Path.Filling.comparison (source item).strip.2.val.originalComparisons (connectorSlot true))
     (fun item => item.2.val)
-    (fun item => strip_connector_unit (entry item).1.2.1.1 (entry item).1.2.1.2
-      (entry item).1.2.2.1 (entry item).1.2.2.2.val false)
+    (fun item => strip_connector_unit (entry item).1.endpoints.1 (entry item).1.endpoints.2
+      (entry item).1.vector (entry item).1.strip false)
     (fun item => corner_chord_unit (entry item) (retained item) (chord item))
     (fun item => corner_top_chord_unit (entry item) (retained item) (top item))
     (fun item => corner_raw_chord_unit (entry item) (retained item) (raw item))
-    (fun item => strip_connector_unit (source item).2.1.1 (source item).2.1.2
-      (source item).2.2.1 (source item).2.2.2.val true)
+    (fun item => strip_connector_unit (source item).endpoints.1 (source item).endpoints.2
+      (source item).vector (source item).strip true)
     (fun item => corner_whole_bottom (entry item) (retained item))
     (fun item => corner_whole_right (entry item) (retained item) (chord item))
     (fun item => corner_whole_top (entry item) (retained item) (top item))
@@ -4703,30 +4780,30 @@ private theorem physical_euler_turn :
     (fun item time => congrArg (fun value : Pair Rational 1 => value.im)
       (segment_edge_value (top item).2.2.1 (top item).1 (top item).2.1 (top item).2.2.2.property.2.2 time))
     (fun item => corner_top_opposite (entry item) (retained item) (top item) (previous item))
-    (fun item => Point.Vector.Pivot.axis (retained item).1) _
+    (fun item => Point.Vector.Pivot.axis (retained item).right) _
     (fun item => corner_top_products (entry item) (retained item) (top item))
-    (fun item => strip_products (source item).2.1.1 (source item).2.1.2
-      (source item).2.2.1 (source item).2.2.2.val (connectorSlot true)) (fun item => item.2.property)
+    (fun item => strip_products (source item).endpoints.1 (source item).endpoints.2
+      (source item).vector (source item).strip (connectorSlot true)) (fun item => item.2.property)
     (fun item member => congrArg
-      (fun entry : FramedStrip => Path.Filling.path entry.1.2.2.2.val.2.val.originalPaths (connectorSlot false))
+      (fun entry : FramedStrip => Path.Filling.path entry.1.strip.2.val.originalPaths (connectorSlot false))
       (firstEntry item member).symm)
     (fun item member => strip_comparison_retained (entry item).1
       (entries (triangulated.incidence.slot (code item)))
       (congrArg (fun entry : FramedStrip => entry.1) (firstEntry item member).symm) (connectorSlot false))
     (fun item member => congrArg
-      (fun entry : FramedStrip => Path.Filling.path entry.1.2.2.2.val.2.val.originalPaths (connectorSlot true))
+      (fun entry : FramedStrip => Path.Filling.path entry.1.strip.2.val.originalPaths (connectorSlot true))
       (previousEntry item member).symm)
     (fun item member => strip_comparison_retained (source item)
       (entries (triangulated.incidence.slot (code item).previous))
       (congrArg (fun entry : FramedStrip => entry.1) (previousEntry item member).symm) (connectorSlot true))
     (fun item => (referenceCache.realization.face (code item).face).triangle.edgeVectorAt (code item).position)
-    (fun item => (entry item).1.1.2) (fun item => (raw item).1) (fun item => (raw item).2.1)
+    (fun item => (entry item).1.entry.2) (fun item => (raw item).1) (fun item => (raw item).2.1)
     (fun item => (raw item).2.2.2.property.1.trans
       (congrArg (fun value : Point Rational => (⟨value.x, value.y⟩ : Canonical))
-        (entry item).1.2.2.2.property.2.2))
+        (entry item).1.vector_eq))
     (fun item => (raw item).2.2.2.property.2.1.trans
       (congrArg (fun value : Point Rational => (⟨value.x, value.y⟩ : Canonical))
-        (retained item).2.2.2.2.property.1))
+        (retained item).right_eq))
     (fun item => (raw item).2.2.2.property.2.2)
   have outerReading : Lifted.sum (by decide : (0 : Rational) < 1)
       (fun slot =>
@@ -4758,11 +4835,11 @@ end CornerBoundary
 /-- Retain the SAME physical strip and its original affine curve with both actual derivative tables. -/
 private abbrev CurveStrip :=
   (item : TangentStrip) × (curve : RationalCurve) ×
-    {_differential : RationalCurve.Differential curve // curve = Line.segment item.2.1.1 item.2.1.2}
+    {_differential : RationalCurve.Differential curve // curve = Line.segment item.endpoints.1 item.endpoints.2}
 
 /-- Construct the original physical segment and its two derivative caches once before any tangent reading. -/
 private def curveStrip (item : TangentStrip) : CurveStrip :=
-  let curve := Line.segment item.2.1.1 item.2.1.2
+  let curve := Line.segment item.endpoints.1 item.endpoints.2
   let differential := RationalCurve.Differential.ofCurve curve
   ⟨item, curve, differential, rfl⟩
 
@@ -4772,31 +4849,31 @@ private def curveStrips : List CurveStrip := tangentStrips.map curveStrip
 /-- Every retained physical curve has its genuine original unit-domain denominator certificate. -/
 theorem curve_strip_defined (entry : CurveStrip) (time : Rational) : entry.2.1.denominatorAt time ≠ 0 := by
   have original := congrArg (fun curve : RationalCurve => curve.denominatorAt time) entry.2.2.property
-  exact fun zero => Line.segment_defined entry.1.2.1.1 entry.1.2.1.2 time (original.symm.trans zero)
+  exact fun zero => Line.segment_defined entry.1.endpoints.1 entry.1.endpoints.2 time (original.symm.trans zero)
 
 /-- Each retained original curve point is the actual physical endpoint interpolation used by the SAME strip. -/
 theorem curve_strip_point (entry : CurveStrip) (time : Rational) :
-    entry.2.1.point time = Affine.line entry.1.2.1.1 (entry.1.2.1.2 - entry.1.2.1.1) time := by
+    entry.2.1.point time = Affine.line entry.1.endpoints.1 (entry.1.endpoints.2 - entry.1.endpoints.1) time := by
   have original := congrArg (fun curve : RationalCurve => curve.point time) entry.2.2.property
-  exact original.trans ((Line.segment_point entry.1.2.1.1 entry.1.2.1.2 time).trans (by
+  exact original.trans ((Line.segment_point entry.1.endpoints.1 entry.1.endpoints.2 time).trans (by
     apply Canonical.ext
-    · change _ = entry.1.2.1.1.re + (time * (entry.1.2.1.2.re - entry.1.2.1.1.re) -
-        0 * (entry.1.2.1.2.im - entry.1.2.1.1.im))
+    · change _ = entry.1.endpoints.1.re + (time * (entry.1.endpoints.2.re - entry.1.endpoints.1.re) -
+        0 * (entry.1.endpoints.2.im - entry.1.endpoints.1.im))
       ring1
-    · change _ = entry.1.2.1.1.im + (time * (entry.1.2.1.2.im - entry.1.2.1.1.im) +
-        0 * (entry.1.2.1.2.re - entry.1.2.1.1.re))
+    · change _ = entry.1.endpoints.1.im + (time * (entry.1.endpoints.2.im - entry.1.endpoints.1.im) +
+        0 * (entry.1.endpoints.2.re - entry.1.endpoints.1.re))
       ring1))
 
 /-- The same original retained derivative banks read the actual physical tangent stored in the strip. -/
 theorem curve_strip_tangent (entry : CurveStrip) (time : Rational) :
-    entry.2.2.val.tangent time = (⟨entry.1.2.2.1.x, entry.1.2.2.1.y⟩ : Canonical) := by
+    entry.2.2.val.tangent time = (⟨entry.1.vector.x, entry.1.vector.y⟩ : Canonical) := by
   let adopted := entry.2.2.val.cast entry.2.2.property
-  have actual := Line.segment_tangent entry.1.2.1.1 entry.1.2.1.2 adopted time
+  have actual := Line.segment_tangent entry.1.endpoints.1 entry.1.endpoints.2 adopted time
   have retained := entry.2.2.val.cast_tangent entry.2.2.property time
   have vector := tangent_strip_displacement entry.1
   have horizontal := congrArg Point.x vector
   have vertical := congrArg Point.y vector
-  have same : entry.1.2.1.2 - entry.1.2.1.1 = (⟨entry.1.2.2.1.x, entry.1.2.2.1.y⟩ : Canonical) :=
+  have same : entry.1.endpoints.2 - entry.1.endpoints.1 = (⟨entry.1.vector.x, entry.1.vector.y⟩ : Canonical) :=
     Canonical.ext horizontal.symm vertical.symm
   exact retained.symm.trans (actual.trans same)
 
@@ -4821,7 +4898,7 @@ theorem curve_strip_frame (entry : CurveStrip) (time : Rational)
       (⟨(entry.2.1.point time).re, (entry.2.1.point time).im⟩ : Point Rational) (admitted _))
     (frame : Gram.Frame data.form (factor.parameterMap data)
       (⟨1, (entry.2.1.point time).re * (entry.2.1.point time).im⟩ : Point Rational)) :
-    Path.value (Path.Filling.path entry.1.2.2.2.val.2.val.originalPaths (.boundary ⟨3, by decide⟩))
+    Path.value (Path.Filling.path entry.1.strip.2.val.originalPaths (.boundary ⟨3, by decide⟩))
       (1 : Rational) time =
       let actualTangent : Point Rational := ⟨(entry.2.2.val.tangent time).re, (entry.2.2.val.tangent time).im⟩
       let target := Point.Vector.transform frame.map.matrix actualTangent
@@ -4829,23 +4906,23 @@ theorem curve_strip_frame (entry : CurveStrip) (time : Rational)
   have matrixReading := (frame_matrix (entry.2.1.point time) data frame).trans
     (congrArg matrix (curve_strip_point entry time))
   have vectorReading :
-      (⟨(entry.2.2.val.tangent time).re, (entry.2.2.val.tangent time).im⟩ : Point Rational) = entry.1.2.2.1 :=
+      (⟨(entry.2.2.val.tangent time).re, (entry.2.2.val.tangent time).im⟩ : Point Rational) = entry.1.vector :=
     congrArg (fun tangent : Canonical => (⟨tangent.re, tangent.im⟩ : Point Rational))
       (curve_strip_tangent entry time)
   have targetReading := congrArg₂ (fun coefficient : Matrix2 Rational => fun vector : Point Rational =>
     let point := Point.Vector.transform coefficient vector
     (⟨point.x, point.y⟩ : Pair Rational 1)) matrixReading vectorReading
-  exact (strip_physical_value entry.1.2.1.1 entry.1.2.1.2 entry.1.2.2.1 entry.1.2.2.2.val time).trans
+  exact (strip_physical_value entry.1.endpoints.1 entry.1.endpoints.2 entry.1.vector entry.1.strip time).trans
     targetReading.symm
 
 /-- Each retained physical tangent also has the genuine six-direction rectangular coordinate sign relation. -/
-theorem tangent_strip_coordinate_product (item : TangentStrip) : 0 ≤ item.2.2.1.x * item.2.2.1.y := by
-  have original := item.2.2.2.property.2.2.trans (edge_vector item.1)
+theorem tangent_strip_coordinate_product (item : TangentStrip) : 0 ≤ item.vector.x * item.vector.y := by
+  have original := item.vector_eq.trans (edge_vector item.entry)
   have horizontal := congrArg Point.x original
   have vertical := congrArg Point.y original
   have reading := congrArg₂ (fun first last : Rational => first * last) horizontal vertical
   exact (Grid.corner_displacement_product_nonneg CoefficientGrid.prepared triangulated.mesh
-    prepared_vertices item.1.1).trans_eq reading.symm
+    prepared_vertices item.entry.1).trans_eq reading.symm
 
 /-- A retained corner keeps its whole original scan and the exact shared-sample midpoint subdivision. -/
 private abbrev SplitCorner :=
@@ -4928,34 +5005,34 @@ private theorem strip_image_floor (first last : Canonical) (vector : Point Ratio
   exact (coefficient_bounds (Affine.line first (last - first) point.im) physical).trans relaxed
 
 /-- The same cached actual physical vector supplies its strictly positive squared norm. -/
-private theorem strip_vector_positive (item : TangentStrip) : 0 < item.2.2.1.x ^ 2 + item.2.2.1.y ^ 2 :=
-  vector_positive item.2.2.1 (fun zero =>
-    (referenceCache.realization.face item.1.1.face).triangle.edgeVectorAt_nonzero item.1.1.position
-      (item.2.2.2.property.2.2.symm.trans zero))
+private theorem strip_vector_positive (item : TangentStrip) : 0 < item.vector.x ^ 2 + item.vector.y ^ 2 :=
+  vector_positive item.vector (fun zero =>
+    (referenceCache.realization.face item.entry.1.face).triangle.edgeVectorAt_nonzero item.entry.1.position
+      (item.vector_eq.symm.trans zero))
 
 /-- A whole-grid refinement retains the same original strip's coordinate bank and two new Horner caches. -/
 private abbrev RefinedGrid (item : TangentStrip) :=
   (horizontal : Horner) × (vertical : Horner) ×
-    {prepared : Grid.Prepared parameterBox (item.2.2.2.val.1 0) (item.2.2.2.val.1 1) horizontal vertical
-      ((item.2.2.1.x ^ 2 + item.2.2.1.y ^ 2) / 4) // Grid.CanonicalVertices prepared}
+    {prepared : Grid.Prepared parameterBox (item.strip.1 0) (item.strip.1 1) horizontal vertical
+      ((item.vector.x ^ 2 + item.vector.y ^ 2) / 4) // Grid.CanonicalVertices prepared}
 
 /-- Construct only the newly requested whole grid from the same cached coordinate tables and true image floor. -/
 private def refinedGrid (item : TangentStrip) : RefinedGrid item :=
-  let horizontal := Sparse.Bounds.bounds (item.2.2.2.val.1 0) parameterBox.normSqBound
-  let vertical := Sparse.Bounds.bounds (item.2.2.2.val.1 1) parameterBox.normSqBound
-  let floor : Rational := (item.2.2.1.x ^ 2 + item.2.2.1.y ^ 2) / 4
+  let horizontal := Sparse.Bounds.bounds (item.strip.1 0) parameterBox.normSqBound
+  let vertical := Sparse.Bounds.bounds (item.strip.1 1) parameterBox.normSqBound
+  let floor : Rational := (item.vector.x ^ 2 + item.vector.y ^ 2) / 4
   have positive : 0 < floor := div_pos_direct (strip_vector_positive item) (by decide)
-  have firstInside : box.Contains item.2.1.1 :=
-    item.2.2.2.property.1.symm ▸
-      Grid.corner_inside CoefficientGrid.prepared triangulated.mesh prepared_vertices item.1.1
-  have lastInside : box.Contains item.2.1.2 :=
-    item.2.2.2.property.2.1.symm ▸
-      Grid.corner_inside CoefficientGrid.prepared triangulated.mesh prepared_vertices item.1.1.next
-  have bounded := strip_image_floor item.2.1.1 item.2.1.2 item.2.2.1 item.2.2.2.val firstInside lastInside
-  let prepared := Grid.ofBounds parameterBox (item.2.2.2.val.1 0) (item.2.2.2.val.1 1) horizontal vertical
+  have firstInside : box.Contains item.endpoints.1 :=
+    item.start_eq.symm ▸
+      Grid.corner_inside CoefficientGrid.prepared triangulated.mesh prepared_vertices item.entry.1
+  have lastInside : box.Contains item.endpoints.2 :=
+    item.finish_eq.symm ▸
+      Grid.corner_inside CoefficientGrid.prepared triangulated.mesh prepared_vertices item.entry.1.next
+  have bounded := strip_image_floor item.endpoints.1 item.endpoints.2 item.vector item.strip firstInside lastInside
+  let prepared := Grid.ofBounds parameterBox (item.strip.1 0) (item.strip.1 1) horizontal vertical
     rfl rfl floor positive bounded
   ⟨horizontal, vertical, prepared, Grid.ofBounds_vertices parameterBox
-    (item.2.2.2.val.1 0) (item.2.2.2.val.1 1) horizontal vertical rfl rfl floor positive bounded⟩
+    (item.strip.1 0) (item.strip.1 1) horizontal vertical rfl rfl floor positive bounded⟩
 
 /-- The original filled refinement remains indexed by its same supplied whole-grid parent. -/
 private abbrev RefinedFilling {item : TangentStrip} (grid : RefinedGrid item) := Grid.Filled grid.2.2.val
@@ -4977,14 +5054,22 @@ private abbrev RefinedSlots {item : TangentStrip} (grid : RefinedGrid item)
         .boundary boundary)
         (sides.2.val side) (slots side)}
 
+set_option genInjectivity false in
 /-- A saved whole-grid strip retains its new refinement caches beside the exact original left-side reversal. -/
-private abbrev RefinedStrip (item : TangentStrip) :=
-  (grid : RefinedGrid item) × (filling : RefinedFilling grid) × (sides : RefinedSides grid) ×
-    (_slots : RefinedSlots grid filling sides) ×
-      {backward : Reversal (Path.Filling.path item.2.2.2.val.2.val.originalPaths (Grid.sideSlot 3)).reverse
-          (1 : Rational) //
-        backward = Reversal.ofComparison
-          (Path.Filling.comparison item.2.2.2.val.2.val.originalComparisons (Grid.sideSlot 3))}
+private structure RefinedStrip (item : TangentStrip) where
+  /-- The newly prepared whole-grid refinement for the strip. -/
+  grid : RefinedGrid item
+  /-- The filled triangulation on the refined grid. -/
+  filling : RefinedFilling grid
+  /-- The side decomposition and boundary-code words of the refined grid. -/
+  sides : RefinedSides grid
+  /-- The checked boundary-slot assignments matching the side code words. -/
+  slots : RefinedSlots grid filling sides
+  /-- Reversal comparison for the original left-side scan. -/
+  backward : Reversal (Path.Filling.path item.strip.2.val.originalPaths (Grid.sideSlot 3)).reverse (1 : Rational)
+  /-- Proof that the reversal is built from the original left-side comparison. -/
+  backward_eq : backward = Reversal.ofComparison
+    (Path.Filling.comparison item.strip.2.val.originalComparisons (Grid.sideSlot 3))
 
 /-- Materialize one new refinement while adopting every original whole-side scan unchanged.
 
@@ -5008,8 +5093,13 @@ private def refinedStrip (item : TangentStrip) : RefinedStrip item :=
     ⟨slots, Grid.boundarySlots_retained prepared filling.realization.mesh filling.realization.incidence
       ⟨by decide, by decide⟩ grid.2.2.property codes code_eq⟩
   let backward := Reversal.ofComparison
-    (Path.Filling.comparison item.2.2.2.val.2.val.originalComparisons (Grid.sideSlot 3))
-  ⟨grid, filling, sides, selected, backward, rfl⟩
+    (Path.Filling.comparison item.strip.2.val.originalComparisons (Grid.sideSlot 3))
+  { grid := grid
+    filling := filling
+    sides := sides
+    slots := selected
+    backward := backward
+    backward_eq := rfl }
 
 /-- Refine the same original ordered physical occurrence bank once, retaining each complete parent pointer. -/
 private def refinedStrips : List ((item : TangentStrip) × RefinedStrip item) :=
@@ -5022,33 +5112,33 @@ theorem refined_strips_original : refinedStrips.map (fun saved => saved.1) = tan
 /-- The whole filled refinement derives the same retained original side and endpoint-connector reading. -/
 private theorem refined_strip_turn (item : TangentStrip) (saved : RefinedStrip item) :
     Lifted.compose
-      (Path.Filling.comparison item.2.2.2.val.2.val.originalComparisons (Grid.sideSlot 0)).traversal.turn
-      (Path.Filling.comparison item.2.2.2.val.2.val.originalComparisons (Grid.sideSlot 1)).traversal.turn =
-        (Path.Filling.comparison item.2.2.2.val.2.val.originalComparisons
+      (Path.Filling.comparison item.strip.2.val.originalComparisons (Grid.sideSlot 0)).traversal.turn
+      (Path.Filling.comparison item.strip.2.val.originalComparisons (Grid.sideSlot 1)).traversal.turn =
+        (Path.Filling.comparison item.strip.2.val.originalComparisons
           (Grid.sideSlot 2)).traversal.turn.inverse := by
-  let grid := saved.1
-  let filling := saved.2.1
-  let sides := saved.2.2.1
-  let original := item.2.2.2.val.2.val
-  have canonical := item.2.2.2.val.2.property.2
+  let grid := saved.grid
+  let filling := saved.filling
+  let sides := saved.sides
+  let original := item.strip.2.val
+  have canonical := item.strip.2.property.2
   have rawValue (time : Rational) :
       Path.value (Path.Filling.path original.originalPaths (Grid.sideSlot 3)).reverse (1 : Rational) time =
         let point := Affine.line (Corners.sideStart parameterBox 3)
           (Corners.sideFinish parameterBox 3 - Corners.sideStart parameterBox 3) (1 - time)
-        let actual := Grid.image (item.2.2.2.val.1 0) (item.2.2.2.val.1 1) point
+        let actual := Grid.image (item.strip.1 0) (item.strip.1 1) point
         (⟨actual.x, actual.y⟩ : Pair Rational 1) := by
     have before := Grid.Matrix.Strip.reference_value
-      (strip_realized item.2.1.1 item.2.1.2 item.2.2.1 item.2.2.2.val) original canonical rfl time
+      (strip_realized item.endpoints.1 item.endpoints.2 item.vector item.strip) original canonical rfl time
     have after := Grid.Matrix.Strip.reference_value
-      (strip_realized item.2.1.1 item.2.1.2 item.2.2.1 item.2.2.2.val) original canonical rfl (1 - time)
+      (strip_realized item.endpoints.1 item.endpoints.2 item.vector item.strip) original canonical rfl (1 - time)
     exact before.trans (after.symm.trans (Grid.side_value parameterBox original.vertices original.originalPaths
       canonical original.law.2.2.1 3 (1 - time)))
   exact Grid.Matrix.Strip.filled_connector_turn filling ⟨by decide, by decide⟩ grid.2.2.property
-    sides.1 sides.2.property.1 sides.2.val sides.2.property.2 saved.2.2.2.1.val saved.2.2.2.1.property
+    sides.1 sides.2.property.1 sides.2.val sides.2.property.2 saved.slots.val saved.slots.property
     (Path.Filling.comparison original.originalComparisons (Grid.sideSlot 0))
     (Path.Filling.comparison original.originalComparisons (Grid.sideSlot 1))
     (Path.Filling.comparison original.originalComparisons (Grid.sideSlot 2))
-    (Path.Filling.comparison original.originalComparisons (Grid.sideSlot 3)) saved.2.2.2.2.val
+    (Path.Filling.comparison original.originalComparisons (Grid.sideSlot 3)) saved.backward
     (original.law.2.1 (Grid.sideSlot 0))
     (original.law.2.1 (Grid.sideSlot 1))
     (original.law.2.1 (Grid.sideSlot 2))
@@ -5056,15 +5146,15 @@ private theorem refined_strip_turn (item : TangentStrip) (saved : RefinedStrip i
     (Grid.side_value parameterBox original.vertices original.originalPaths canonical original.law.2.2.1 0)
     (Grid.side_value parameterBox original.vertices original.originalPaths canonical original.law.2.2.1 1)
     (Grid.side_value parameterBox original.vertices original.originalPaths canonical original.law.2.2.1 2) rawValue
-    (fun time => matrix (Affine.line item.2.1.1 (item.2.1.2 - item.2.1.1) time)) item.2.2.1
-    (strip_realized item.2.1.1 item.2.1.2 item.2.2.1 item.2.2.2.val) rfl saved.2.2.2.2.property
+    (fun time => matrix (Affine.line item.endpoints.1 (item.endpoints.2 - item.endpoints.1) time)) item.vector
+    (strip_realized item.endpoints.1 item.endpoints.2 item.vector item.strip) rfl saved.backward_eq
 
 /-- Every saved physical occurrence uses its independently filled refinement and the same four original whole scans. -/
 theorem refined_strips_turn : ∀ saved ∈ refinedStrips,
     Lifted.compose
-      (Path.Filling.comparison saved.1.2.2.2.val.2.val.originalComparisons (Grid.sideSlot 0)).traversal.turn
-      (Path.Filling.comparison saved.1.2.2.2.val.2.val.originalComparisons (Grid.sideSlot 1)).traversal.turn =
-        (Path.Filling.comparison saved.1.2.2.2.val.2.val.originalComparisons
+      (Path.Filling.comparison saved.1.strip.2.val.originalComparisons (Grid.sideSlot 0)).traversal.turn
+      (Path.Filling.comparison saved.1.strip.2.val.originalComparisons (Grid.sideSlot 1)).traversal.turn =
+        (Path.Filling.comparison saved.1.strip.2.val.originalComparisons
           (Grid.sideSlot 2)).traversal.turn.inverse := by
   intro saved _member
   exact refined_strip_turn saved.1 saved.2

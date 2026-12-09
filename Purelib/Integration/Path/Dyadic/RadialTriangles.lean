@@ -8,6 +8,7 @@ import Purelib.Geometry.Rational.Box.Gaussian.Corners
 import Purelib.Geometry.Rectangle.Partition.PreparedBoxPartitions
 import Purelib.Riemann.Topology.PreparedSurfacePartitions
 public import Purelib.Geometry.Rectangle.Partition.PreparedBoxTriangulation
+public import Purelib.Riemann.Topology.TriangulatedPartition
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Topology.Mesh.CoordinateTriangulation
@@ -75,7 +76,7 @@ The retained mesh carries its exact refinement depth and ordered triangle
 incidence. Its parent equality identifies the original rational unit square. -/
 structure Parameters (depth : Nat) where
   /-- The retained triangulated partition at the original depth. -/ mesh :
-    PreparedBoxTriangulation.TriangulatedPartition depth
+    Purelib.Riemann.Topology.TriangulatedPartition depth
   /-- The retained mesh partition's parent is exactly the unit square. -/ parent_eq : mesh.partition.parent =
     Dyadic.RadialTriangles.unitBox
 
@@ -88,7 +89,7 @@ open Purelib.Integration.Path in
 open Purelib.Riemann.Topology in
 /-- Build the original unit-square box partition and retain its depth-indexed triangulation. -/
 @[expose] def build (depth : Nat) : Dyadic.RadialTriangles.Parameters depth :=
-  ⟨PreparedBoxTriangulation.TriangulatedPartition.build (PreparedSurfacePartitions.BoxPartition.build
+  ⟨Purelib.Riemann.Topology.TriangulatedPartition.build (PreparedSurfacePartitions.BoxPartition.build
     Dyadic.RadialTriangles.unitBox depth), rfl⟩
 
 open Purelib.Geometry.Rectangle.Partition in

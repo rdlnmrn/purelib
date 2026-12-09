@@ -23,14 +23,8 @@ open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic
 open Purelib.Approximation.Gaussian.Equivalence (NamedEquivalent)
 open Purelib.Data.Gaussian.Basic (Canonical)
 
-/-- The degree-two power compares to the product of the two original generator channels. -/
-def namedPower_two (value : CoherentNamed) :
-    NamedEquivalent (namedPower value 2).name (CoherentNamed.mul value value).name :=
-  Product.Congruence.coherentMul_respects (namedPower value 1) value value value
-    (namedPower_one value) (NamedEquivalent.refl _)
-
 /-- Multiplication of finite exponents composes the powers of the original coherent channel. -/
-def namedPower_mul (value : CoherentNamed) (first : Nat) : (second : Nat) →
+def namedPower_mul_exponent (value : CoherentNamed) (first : Nat) : (second : Nat) →
     NamedEquivalent (namedPower value (first * second)).name (namedPower (namedPower value first) second).name
   | 0 => by
       rewrite [Nat.mul_zero]
@@ -40,7 +34,7 @@ def namedPower_mul (value : CoherentNamed) (first : Nat) : (second : Nat) →
       exact NamedEquivalent.trans (namedPower_add value (first * second) first)
         (Product.Congruence.coherentMul_respects (namedPower value (first * second))
           (namedPower (namedPower value first) second) (namedPower value first) (namedPower value first)
-          (namedPower_mul value first second) (NamedEquivalent.refl _))
+          (namedPower_mul_exponent value first second) (NamedEquivalent.refl _))
 
 /-- A finite power of an exact coefficient compares to its exact scalar power. -/
 def namedPower_exact (value : Canonical) : (exponent : Nat) →

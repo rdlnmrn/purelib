@@ -1,4 +1,5 @@
 module
+import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Sector
 
 public import Purelib.Geometry.Plane.Metric.Frame
 public import Purelib.Geometry.Triangles.Metric

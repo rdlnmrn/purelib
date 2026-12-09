@@ -180,28 +180,38 @@ variable {prepared :
   prepared first second domains}
 
 set_option genInjectivity false in
+/-- Exact readback and Gaussian-sum laws for a `SewnSample`. -/
+structure SewnSampleLaws (source : Sample comparison left right)
+    (firstSurface : CachedSample lifted.cutPolygon.patch left.values)
+    (secondSurface : CachedSample lifted.cutPolygon.patch right.values)
+    (terms : List (AnnularTerm left right firstSurface secondSurface))
+    (selectedArea correction difference : Gaussian) : Prop where
+  /-- The annular terms project to exactly the original source sample's ordered terms. -/
+  terms_eq : terms.map AnnularTerm.source = source.terms
+  /-- The selected-area cache is the sum of the retained actual term selections. -/
+  selectedArea_eq : selectedArea = gaussianSum (terms.map (fun term => term.data.selectedArea))
+  /-- The correction cache is exactly the sum of the retained annular corrections. -/
+  correction_eq : correction = gaussianSum (terms.map (fun term => term.data.correction))
+  /-- The cached difference is the sum of the actual retained corrected term differences. -/
+  difference_eq : difference = gaussianSum (terms.map AnnularTerm.difference)
+
+set_option genInjectivity false in
 /-- The cached selected areas, corrections and differences for every original annular term.
 
 The ordered term readback binds the exact original source sample and both retained sewn surfaces. -/
 structure SewnSample (source : Sample comparison left right)
-    (firstSurface : SewnPrimitiveSamples.CachedSample lifted.cutPolygon.patch left.values)
-    (secondSurface : SewnPrimitiveSamples.CachedSample lifted.cutPolygon.patch right.values) where
-  /-- The retained corrected annular terms on the two original sewn surface banks. -/ terms : List
-    (AnnularTerm
-    left right firstSurface secondSurface)
-  /-- The annular terms project to exactly the original source sample's ordered terms. -/ terms_eq : terms.map
-    AnnularTerm.source
-    = source.terms
-  /-- The cached sum of the actual selected annular triangle areas. -/ selectedArea : Data.Gaussian.Basic.Canonical
-  /-- The selected-area cache is the sum of the retained actual term selections. -/ selectedArea_eq : selectedArea =
-    Sum.Basic.gaussianSum (terms.map (fun term => term.data.selectedArea))
-  /-- The cached complete sum of original annular correction terms. -/ correction : Data.Gaussian.Basic.Canonical
-  /-- The correction cache is exactly the sum of the retained annular corrections. -/ correction_eq : correction =
-    Sum.Basic.gaussianSum (terms.map (fun term => term.data.correction))
-  /-- The cached sum of the original actual corrected annular differences. -/ difference : Data.Gaussian.Basic.Canonical
-  /-- The cached difference is the sum of the actual retained corrected term differences. -/ difference_eq : difference
-    = Sum.Basic.gaussianSum (terms.map
-    AnnularTerm.difference)
+    (firstSurface : CachedSample lifted.cutPolygon.patch left.values)
+    (secondSurface : CachedSample lifted.cutPolygon.patch right.values) where
+  /-- The retained corrected annular terms on the two original sewn surface banks. -/
+  terms : List (AnnularTerm left right firstSurface secondSurface)
+  /-- The cached sum of the actual selected annular triangle areas. -/
+  selectedArea : Gaussian
+  /-- The cached complete sum of original annular correction terms. -/
+  correction : Gaussian
+  /-- The cached sum of the original actual corrected annular differences. -/
+  difference : Gaussian
+  /-- Exact readback and Gaussian-sum laws for the cached annular terms and sums. -/
+  laws : SewnSampleLaws source firstSurface secondSurface terms selectedArea correction difference
 
 constructive_injectivity SewnSample
 
@@ -211,26 +221,42 @@ variable {source :
   Sample
   comparison left right}
 
+/-- The annular terms project to exactly the original source sample's ordered terms. -/
+theorem terms_eq (sample : SewnSample source firstSurface secondSurface) :
+    sample.terms.map AnnularTerm.source = source.terms :=
+  sample.laws.terms_eq
+
+/-- The selected-area cache is the sum of the retained actual term selections. -/
+theorem selectedArea_eq (sample : SewnSample source firstSurface secondSurface) :
+    sample.selectedArea = gaussianSum (sample.terms.map (fun term => term.data.selectedArea)) :=
+  sample.laws.selectedArea_eq
+
+/-- The correction cache is exactly the sum of the retained annular corrections. -/
+theorem correction_eq (sample : SewnSample source firstSurface secondSurface) :
+    sample.correction = gaussianSum (sample.terms.map (fun term => term.data.correction)) :=
+  sample.laws.correction_eq
+
+/-- The cached difference is the sum of the actual retained corrected term differences. -/
+theorem difference_eq (sample : SewnSample source firstSurface secondSurface) :
+    sample.difference = gaussianSum (sample.terms.map AnnularTerm.difference) :=
+  sample.laws.difference_eq
+
 /-- Evaluate the exact original term list on the supplied sewn surfaces and cache all three complete area sums. -/
 @[expose] def build (source : Sample comparison left right)
-    (firstSurface : SewnPrimitiveSamples.CachedSample lifted.cutPolygon.patch left.values)
-    (secondSurface : SewnPrimitiveSamples.CachedSample lifted.cutPolygon.patch right.values) :
-
-      SewnSample
-      source firstSurface secondSurface :=
-  let terms := source.terms.map
-    (AnnularTerm.build
-    firstSurface secondSurface)
-  ⟨terms, by
-    dsimp only [terms, -eq_self, -iff_self]
-    induction source.terms with
-    | nil => rfl
-    | cons term tail ih => exact congrArg (List.cons term) ih,
-    Sum.Basic.gaussianSum (terms.map (fun term => term.data.selectedArea)), rfl,
-    Sum.Basic.gaussianSum (terms.map (fun term => term.data.correction)), rfl,
-    Sum.Basic.gaussianSum (terms.map
-      AnnularTerm.difference),
-      rfl⟩
+    (firstSurface : CachedSample lifted.cutPolygon.patch left.values)
+    (secondSurface : CachedSample lifted.cutPolygon.patch right.values) :
+    SewnSample source firstSurface secondSurface :=
+  let terms := source.terms.map (AnnularTerm.build firstSurface secondSurface)
+  ⟨terms,
+    gaussianSum (terms.map (fun term => term.data.selectedArea)),
+    gaussianSum (terms.map (fun term => term.data.correction)),
+    gaussianSum (terms.map AnnularTerm.difference),
+    ⟨by
+      dsimp only [terms, -eq_self, -iff_self]
+      induction source.terms with
+      | nil => rfl
+      | cons term tail ih => exact congrArg (List.cons term) ih,
+      rfl, rfl, rfl⟩⟩
 
 /-- The actual corrected annular term count is bounded by the original all-hole request count. -/
 theorem terms_count (sample :

@@ -1,7 +1,7 @@
 module
 
 public import Purelib.RationalFunctions.Ascending.Rational.Bounds
-public import Purelib.Polynomial.Ascending.Rational.Secant.Coefficientwise
+import Purelib.Polynomial.Ascending.Rational.Secant.Coefficientwise
 public import Purelib.Polynomial.Ascending.Rational.Nonnegative.Interval
 import Purelib.Data.Gaussian.Scale
 import Purelib.Data.Rat.Fraction.Order.Arithmetic

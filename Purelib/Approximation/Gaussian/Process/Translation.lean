@@ -57,32 +57,34 @@ quarter-target budget. -/
   witness state := by
     rcases process.witness state with ⟨sourceValue, possible⟩
     exact ⟨sourceValue - shift, sourceValue, possible, rfl⟩
-  possible_inside := by
-    rintro state value ⟨sourceValue, possible, rfl⟩
-    exact Enclosure.Ball.contains_sub
-      (process.possible_inside possible) (Ball.contains_point shift)
   refine state target positive :=
     process.refine state (Name.additiveInputTarget
       target) (Purelib.Data.Rat.Bounds.Quarter.quarter_pos positive)
-  refine_persists := by
-    rintro state target positive value ⟨sourceValue, possible, equal⟩
-    exact ⟨sourceValue, process.refine_persists state _ _ possible, equal⟩
-  accurate := by
-    intro state target positive
-    apply Name.add_radius_lt
-    · exact process.accurate state _ _
-    · exact Purelib.Data.Rat.Bounds.Quarter.quarter_pos positive
   centerBound := 2 * (process.centerBound + Data.Gaussian.Norm.Basic.normSq shift)
-  centerBound_nonneg :=
-    Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
-      (add_nonneg process.centerBound_nonneg (Data.Gaussian.Norm.Basic.normSq_nonneg shift))
-  center_bounded := by
-    intro state
-    change Data.Gaussian.Norm.Basic.normSq ((process.ball state).center - shift) ≤
-      2 * (process.centerBound + Data.Gaussian.Norm.Basic.normSq shift)
-    exact (Data.Gaussian.Norm.Bounds.normSq_sub_le_two _ _).trans
-      (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
-        (add_le_add (process.center_bounded state) le_rfl) (by decide))
+  laws := by
+    exact
+      { possible_inside := by
+          rintro state value ⟨sourceValue, possible, rfl⟩
+          exact Enclosure.Ball.contains_sub
+            (process.possible_inside possible) (Ball.contains_point shift)
+        refine_persists := by
+          rintro state target positive value ⟨sourceValue, possible, equal⟩
+          exact ⟨sourceValue, process.refine_persists state _ _ possible, equal⟩
+        accurate := by
+          intro state target positive
+          apply Name.add_radius_lt
+          · exact process.accurate state _ _
+          · exact Purelib.Data.Rat.Bounds.Quarter.quarter_pos positive
+        centerBound_nonneg :=
+          Fraction.Order.Arithmetic.mul_nonneg_direct (by decide)
+            (add_nonneg process.centerBound_nonneg (Data.Gaussian.Norm.Basic.normSq_nonneg shift))
+        center_bounded := by
+          intro state
+          change Data.Gaussian.Norm.Basic.normSq ((process.ball state).center - shift) ≤
+            2 * (process.centerBound + Data.Gaussian.Norm.Basic.normSq shift)
+          exact (Data.Gaussian.Norm.Bounds.normSq_sub_le_two _ _).trans
+            (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
+              (add_le_add (process.center_bounded state) le_rfl) (by decide)) }
 end Purelib.Approximation.Gaussian.Process.Translation
 
 end

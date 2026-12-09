@@ -695,9 +695,9 @@ theorem physical_covariant_quadrance {metric : Field} {density : RationalFunctio
     (densityOriginal : parameterMap.factor = density.eval (environment (base.eval ⟨time, 0⟩)))
     (densityDefined : density.Defined (environment (base.eval ⟨time, 0⟩)))
     (retained : Matrix (RationalFunction 2)) (original : retained = inverseAlong metric density base)
-    (coordinate physical : RationalMap)
-    (coordinateOriginal : coordinate = coordinates parameter normalizer rotationMap initial)
-    (physicalOriginal : physical = RationalMap.matrixAction retained coordinate) :
+    (coordinate physical : RationalMap) :
+    coordinate = coordinates parameter normalizer rotationMap initial →
+    physical = RationalMap.matrixAction retained coordinate →
     let input : Point Rational := ⟨time, 0⟩
     let velocity : Point Rational :=
       ⟨(base.x.derivative 0).eval (environment input), (base.y.derivative 0).eval (environment input)⟩
@@ -711,6 +711,7 @@ theorem physical_covariant_quadrance {metric : Field} {density : RationalFunctio
         (((normalizer.derivative 0).eval (environment input) - radial * normalizer.eval (environment input)) ^ 2 +
           parameter * normalizer.eval (environment input) ^ 2 *
             (angular - frozen / (1 + parameter * (-frozen * (time - start) / 2) ^ 2)) ^ 2) := by
+  intro coordinateOriginal physicalOriginal
   have positive := factor.parameter_positive
   have rotationDefined : rotationMap.Defined ⟨time, 0⟩ := by
     rewrite [rotationOriginal]

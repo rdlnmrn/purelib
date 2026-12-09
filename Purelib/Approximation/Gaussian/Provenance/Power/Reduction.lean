@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Approximation.Gaussian.Provenance.Power
-public import Purelib.Approximation.Gaussian.Name.Coherent.Power.Composition
+import Purelib.Approximation.Gaussian.Name.Coherent.Power.Composition
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence
 import Purelib.Data.Nat.Division
 
@@ -39,7 +39,7 @@ def reduce {generator : CoherentNamed} {degree : Nat} {parameter : Canonical}
   let block := Coherent.Power.namedPower generator degree
   have wholePowers : NamedEquivalent (Coherent.Power.namedPower generator (degree * quotient)).name
       (Coherence.exact (parameter ^ quotient)).name :=
-    NamedEquivalent.trans (Coherent.Power.namedPower_mul generator degree quotient)
+    NamedEquivalent.trans (Coherent.Power.namedPower_mul_exponent generator degree quotient)
       (NamedEquivalent.trans
         (Coherent.Power.namedPower_respects block (Coherence.exact parameter) identity quotient)
         (Coherent.Power.namedPower_exact parameter quotient))

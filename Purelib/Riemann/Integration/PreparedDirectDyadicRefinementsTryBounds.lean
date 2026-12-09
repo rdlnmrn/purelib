@@ -14,7 +14,9 @@ import Purelib.Polynomial.Geometry.ClearPath
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Paths.PreparedClearPathModels
 
-public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
+public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.Blocks
+public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.Selection
+public import Purelib.Riemann.Integration.PreparedDirectDyadicRefinements.CenteredPaths
 import Purelib.Integration.Polynomial.Gaussian.Cell.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Data.Rat.Fraction.Order.Basic

@@ -63,14 +63,14 @@ private def line := Line.imaginaryLine 0
 private def lineDifferential := Differential.ofCurve line
 
 /-- The original nonlinear source and the actual line source meet at the unit point. -/
-private theorem first_meeting : PolynomialPath.curve.point PolynomialPath.source.1 = line.point 1 := by
+private theorem first_meeting : PolynomialPath.curve.point PolynomialPath.source.time = line.point 1 := by
   rw [PolynomialPath.source_time, PolynomialPath.first_point]
   change 1 = (Line.imaginaryLine 0).point 1
   rw [Line.imaginaryLine_point]
   rfl
 
 /-- The original nonlinear target and the actual line target meet at five thirds. -/
-private theorem last_meeting : PolynomialPath.curve.point PolynomialPath.target.1 = line.point (5 / 3) := by
+private theorem last_meeting : PolynomialPath.curve.point PolynomialPath.target.time = line.point (5 / 3) := by
   rw [PolynomialPath.target_time, PolynomialPath.last_point]
   exact (Line.imaginaryLine_point 0 (5 / 3)).symm
 
@@ -89,7 +89,7 @@ private def affineEdge : PrimitiveEdge (BranchAt.output lineSource) (BranchAt.ou
 private def affineMap := Line.Logarithm.parameterMap 1 (1 / 4)
 
 /-- The same actual affine physical map covers the complete original line interval. -/
-private theorem affine_parameterization : Parameterization affineMap lineSource.1 lineTarget.1 :=
+private theorem affine_parameterization : Parameterization affineMap lineSource.time lineTarget.time :=
   Line.Logarithm.parameterization 1 (1 / 4) (5 / 3)
     (by decide) (by decide) (by decide) (by decide) (by decide)
 
@@ -129,12 +129,13 @@ private def affineExcursion : PrimitivePath (BranchAt.output lineSource) (Branch
 private def entry := BranchAt.pathOnCurve PolynomialPath.source line 1 first_meeting
 
 /-- The actual line source returns to the same original nonlinear physical point. -/
-private theorem return_meeting : line.point lineSource.1 = PolynomialPath.curve.point PolynomialPath.source.1 := by
+private theorem return_meeting :
+    line.point lineSource.time = PolynomialPath.curve.point PolynomialPath.source.time := by
   change line.point 1 = _
   exact first_meeting.symm
 
 /-- Retain the exact on-curve output transport back to the original nonlinear occurrence. -/
-private def returnBranch := BranchAt.onCurve lineSource PolynomialPath.curve PolynomialPath.source.1 return_meeting
+private def returnBranch := BranchAt.onCurve lineSource PolynomialPath.curve PolynomialPath.source.time return_meeting
 
 /-- Both actual curve transports retain the identical original anchored output cache. -/
 private theorem return_output : BranchAt.output returnBranch = BranchAt.output PolynomialPath.source :=
@@ -143,7 +144,7 @@ private theorem return_output : BranchAt.output returnBranch = BranchAt.output P
 
 /-- The empty return transport retains the actual shared physical point and exact original output. -/
 private def returnPath := (BranchAt.pathOnCurve lineSource PolynomialPath.curve
-  PolynomialPath.source.1 return_meeting).castEndpoints rfl return_output
+  PolynomialPath.source.time return_meeting).castEndpoints rfl return_output
 
 /-- Retain the actual complementary physical-parameter map for the original nonlinear curve. -/
 private def descendingMap : RationalPolynomial := ⟨Basic.linear 1 (-1), Basic.constant 1⟩
@@ -444,7 +445,7 @@ theorem continued_raw_normalization : continuedRaw = 4 * final.winding := by
   exact actual.trans (by rw [cancelled, reading]; omega0)
 
 /-- The original nonlinear source branch has the exact physical unit input. -/
-private theorem source_unit : PolynomialPath.curve.point PolynomialPath.source.1 = 1 := by
+private theorem source_unit : PolynomialPath.curve.point PolynomialPath.source.time = 1 := by
   rw [PolynomialPath.source_time, PolynomialPath.first_point]
 
 /-- Adopt the same original source chart at the exact original canonical-loop input. -/
@@ -475,12 +476,12 @@ private def shiftedTarget_output := BranchAt.translateUnit_output PolynomialPath
   shiftedTarget rfl
 
 /-- The shifted source retains the original actual meeting with the line occurrence. -/
-private theorem shifted_first_meeting : PolynomialPath.curve.point shiftedSource.1 = line.point 1 := by
+private theorem shifted_first_meeting : PolynomialPath.curve.point shiftedSource.time = line.point 1 := by
   exact (congrArg (fun time : Rational => PolynomialPath.curve.point time)
     (BranchAt.translateUnit_time PolynomialPath.source increment increment_unit)).trans first_meeting
 
 /-- The shifted target retains the original actual meeting with the line occurrence. -/
-private theorem shifted_last_meeting : PolynomialPath.curve.point shiftedTarget.1 = line.point (5 / 3) := by
+private theorem shifted_last_meeting : PolynomialPath.curve.point shiftedTarget.time = line.point (5 / 3) := by
   exact (congrArg (fun time : Rational => PolynomialPath.curve.point time)
     (BranchAt.translateUnit_time PolynomialPath.target increment increment_unit)).trans last_meeting
 
@@ -510,12 +511,12 @@ private def shiftedAffineEdge := ((Cell.primitive affineCell).translate incremen
   shiftedLineSource_output.symm shiftedLineTarget_output.symm
 
 /-- The shifted affine source retains its exact original physical parameter. -/
-private theorem shifted_line_source_time : shiftedLineSource.1 = lineSource.1 :=
+private theorem shifted_line_source_time : shiftedLineSource.time = lineSource.time :=
   (BranchAt.onCurve_time shiftedSource line 1 shifted_first_meeting).trans
     (BranchAt.onCurve_time PolynomialPath.source line 1 first_meeting).symm
 
 /-- The shifted affine target retains its exact original physical parameter. -/
-private theorem shifted_line_target_time : shiftedLineTarget.1 = lineTarget.1 :=
+private theorem shifted_line_target_time : shiftedLineTarget.time = lineTarget.time :=
   (BranchAt.onCurve_time shiftedTarget line (5 / 3) shifted_last_meeting).trans
     (BranchAt.onCurve_time PolynomialPath.target line (5 / 3) last_meeting).symm
 
@@ -572,21 +573,21 @@ private def shiftedNonlinearExcursion :
 private def shiftedEntry := BranchAt.pathOnCurve shiftedSource line 1 shifted_first_meeting
 
 /-- The shifted line source returns to the identical original nonlinear physical point. -/
-private theorem shifted_return_meeting : line.point shiftedLineSource.1 =
-    PolynomialPath.curve.point shiftedSource.1 := by
+private theorem shifted_return_meeting : line.point shiftedLineSource.time =
+    PolynomialPath.curve.point shiftedSource.time := by
   change line.point 1 = _
   exact shifted_first_meeting.symm
 
 /-- The actual shared-point transports retain the identical shifted source output cache. -/
 private theorem shifted_return_output :
-    BranchAt.output (BranchAt.onCurve shiftedLineSource PolynomialPath.curve shiftedSource.1
+    BranchAt.output (BranchAt.onCurve shiftedLineSource PolynomialPath.curve shiftedSource.time
       shifted_return_meeting) = BranchAt.output shiftedSource :=
   (BranchAt.onCurve_output _ _ _ shifted_return_meeting).trans
     (BranchAt.onCurve_output _ _ _ shifted_first_meeting)
 
 /-- Retain the actual empty return transport and the original shifted output cache. -/
 private def shiftedReturn := (BranchAt.pathOnCurve shiftedLineSource PolynomialPath.curve
-  shiftedSource.1 shifted_return_meeting).castEndpoints rfl shifted_return_output
+  shiftedSource.time shifted_return_meeting).castEndpoints rfl shifted_return_output
 
 /-- Sew the actual shifted mixed physical occurrences, retaining all original program caches and order. -/
 private def shiftedPath := ((shiftedEntry.append shiftedAffineExcursion).append shiftedReturn).append

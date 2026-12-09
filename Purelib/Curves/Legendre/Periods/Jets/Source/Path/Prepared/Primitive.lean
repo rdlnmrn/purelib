@@ -11,9 +11,9 @@ import Purelib.Geometry.Rational.Box.Segment
 import Purelib.Geometry.Rectangle.Partition.PreparedSegmentCuts
 
 public import Purelib.Curves.Legendre.Periods.Jets.Source.Path.Prepared
-public import Purelib.Curves.Legendre.Periods.Jets.Source.Observations.Primitive
+import Purelib.Curves.Legendre.Periods.Jets.Source.Observations.Primitive
 public import Purelib.Riemann.Readings.PreparedControlledPrimitiveRequests
-public import Purelib.Riemann.Readings.UniformPreparedRequests.Covered
+import Purelib.Riemann.Readings.UniformPreparedRequests.Covered
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Riemann.Readings.PreparedPrimitiveChargeBounds

@@ -105,6 +105,6 @@ theorem densityLower_le_inverseModel {genus : Nat} {curve : Hyperelliptic.Basic.
   rw [Gaussian.Norm.Basic.normSq_eq_canonical]
   apply InverseRootPolynomial.density_mul_inverse_lower cell.densityLower_nonnegative numerator valid
   rw [← model.residual_eq]
-  exact (model.residualBound point inModel).trans model.bound_small
+  exact (model.residualBound point inModel).trans model.bound_sixteenth
 
 end Purelib.Riemann.Normalization.InverseModelDensity.SurfaceCell

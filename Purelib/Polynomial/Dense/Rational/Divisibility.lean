@@ -10,6 +10,7 @@ public import Purelib.Polynomial.Dense.Division.Basic
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Polynomial.Dense.Multiplication
 import Purelib.Polynomial.Dense.Rational.Extensionality
+import Purelib.Polynomial.Dense.Rational.Nonzero.Witness
 import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Tactic.Ring
@@ -28,6 +29,7 @@ namespace Purelib.Polynomial.Dense.Rational.Divisibility
 open Purelib.Polynomial.Dense
 open Purelib.Polynomial.Dense.Rational
 open Purelib.Data.Rat
+open Fraction (Rational)
 open Purelib.Data.Bool
 /-- The descending dense polynomial representation over constructive rationals. -/
 public abbrev CoefficientPolynomial := Basic.DensePolynomial Fraction.Rational
@@ -295,21 +297,27 @@ public theorem divMod_remainder_isZero_of_evalDvd
     rw [productDegree] at degreeIdentity
     omega0
 
+/-- Pointwise polynomial equality preserves the formal derivative's evaluation. -/
+public theorem evalDerivative_congr {first last : CoefficientPolynomial} (same : EvalEq first last)
+    (x : Rational) : (Derivative.derivative first).eval x = (Derivative.derivative last).eval x := by
+  have normalized := Extensionality.rational_normalized_eq_of_eval_eq
+    (Basic.DensePolynomial.normalize_normalize first) (Basic.DensePolynomial.normalize_normalize last) (fun y => by
+      rw [Basic.DensePolynomial.eval_normalize, Basic.DensePolynomial.eval_normalize]; exact same y)
+  have read := congrArg (fun p => (Derivative.derivative p).eval x) normalized
+  rw [Derivative.derivative_normalize, Derivative.derivative_normalize] at read
+  exact read
+
 /-- Two displayed factors of a square-free polynomial are explicitly
 coprime.
 
-The normalized factorization retains both original factors. The original derivative product rule transforms the same
-squarefree Bezout coefficients into the displayed two factor coefficients. -/
+The original derivative product rule transforms the squarefree Bezout coefficients into the displayed two-factor
+coefficients via pointwise derivative congruence. -/
 public theorem evalCoprime_factors_of_squarefree
     {whole left right : CoefficientPolynomial}
-    (wholeNormalized : whole.normalize = whole)
     (factorization : EvalEq whole (left * right))
     (squarefree : EvalCoprime whole
       (Derivative.derivative whole)) :
     EvalCoprime left right := by
-  have representedFactorization : whole = left * right :=
-    Extensionality.rational_normalized_eq_of_eval_eq
-      wholeNormalized (Basic.DensePolynomial.normalize_mul _ _) factorization
   rcases squarefree with ⟨first, second, bezout⟩
   refine ⟨first * right + second *
       Derivative.derivative right,
@@ -324,7 +332,7 @@ public theorem evalCoprime_factors_of_squarefree
           ((Derivative.derivative left).eval point *
               right.eval point + left.eval point *
                 (Derivative.derivative right).eval point) := by
-      rw [representedFactorization,
+      rw [factorization point, evalDerivative_congr factorization point,
         Derivative.eval_derivative_mul, Basic.DensePolynomial.eval_mul]
     _ = (first.eval point * right.eval point + second.eval point *
           (Derivative.derivative right).eval point) *
@@ -389,4 +397,78 @@ scalar product identity. -/
 public theorem evalDvd_left_of_factorization {whole left right : CoefficientPolynomial}
     (factorization : EvalEq whole (left * right)) : EvalDvd left whole := by
   refine ⟨right, factorization⟩
+open Dense.Basic.DensePolynomial
+
+/-- Cancel a nonzero polynomial from a pointwise product identity. -/
+public theorem evalEq_cancel_mul_left {factor left right : CoefficientPolynomial} (nonzero : factor.isZero = false)
+    (same : ∀ x, factor.eval x * left.eval x = factor.eval x * right.eval x) : EvalEq left right := by
+  have zero : (factor * (left - right)).isZero = true := Nonzero.Witness.isZero_of_all_zero _ fun x => by
+    rw [eval_mul, eval_sub]
+    calc
+      _ = factor.eval x * left.eval x - factor.eval x * right.eval x := by ring1
+      _ = 0 := by rw [same x]; ring1
+  cases difference : (left - right).isZero with
+  | false =>
+    rw [isZero_mul_eq_false nonzero difference] at zero
+    cases zero
+  | true =>
+    intro x
+    have value := eval_eq_zero_of_isZero difference x
+    rw [eval_sub] at value
+    calc
+      left.eval x = (left.eval x - right.eval x) + right.eval x := by ring1
+      _ = right.eval x := by rw [value]; ring1
+
+/-- A divisor of a product divides the right factor if it is coprime to the left factor. -/
+public theorem evalDvd_cancel_coprime_left {factor left right : CoefficientPolynomial}
+    (coprime : EvalCoprime factor left) (divides : EvalDvd factor (left * right)) : EvalDvd factor right := by
+  obtain ⟨u, v, unit⟩ := coprime
+  obtain ⟨tail, identity⟩ := divides
+  refine ⟨u * right + v * tail, fun x => ?_⟩
+  have productRead := identity x
+  rw [eval_mul] at productRead
+  rw [eval_mul, eval_add, eval_mul, eval_mul]
+  calc
+    right.eval x = right.eval x * (u.eval x * factor.eval x + v.eval x * left.eval x) := by
+      rw [← unit x, mul_one]
+    _ = right.eval x * (u.eval x * factor.eval x) + v.eval x * (left.eval x * right.eval x) := by ring1
+    _ = _ := by rw [productRead, eval_mul]; ring1
+
+/-- A pointwise product of two nonzero rational polynomials has natural degree equal to the sum of their degrees. -/
+public theorem natDegree_eq_add_of_eval_mul {whole left right : CoefficientPolynomial}
+    (leftNonzero : left.isZero = false) (rightNonzero : right.isZero = false)
+    (reads : ∀ x : Rational, whole.eval x = left.eval x * right.eval x) :
+    whole.natDegree = left.natDegree + right.natDegree := by
+  have normalized := Extensionality.rational_normalized_eq_of_eval_eq
+    (normalize_normalize whole) (normalize_mul left right)
+    (fun x => by rw [eval_normalize, eval_mul]; exact reads x)
+  have degree := congrArg (fun p : CoefficientPolynomial => p.natDegree) normalized
+  rw [natDegree_normalize, natDegree_mul leftNonzero rightNonzero] at degree
+  exact degree
+
+/-- Any divisor of a nonzero rational polynomial has natural degree at most that of the multiple. -/
+public theorem natDegree_le_of_evalDvd {first last : CoefficientPolynomial}
+    (lastNonzero : last.isZero = false)
+    (divides : EvalDvd first last) : first.natDegree ≤ last.natDegree := by
+  obtain ⟨tail, identity⟩ := divides
+  have firstNonzero : first.isZero = false := by
+    cases zero : first.isZero with
+    | false => rfl
+    | true =>
+      let x := Nonzero.Witness.nonzeroParameter last lastNonzero
+      have value := identity x
+      rw [eval_mul, eval_eq_zero_of_isZero zero, zero_mul] at value
+      exact (Nonzero.Witness.eval_nonzeroParameter last lastNonzero value).elim
+  have tailNonzero : tail.isZero = false := by
+    cases zero : tail.isZero with
+    | false => rfl
+    | true =>
+      let x := Nonzero.Witness.nonzeroParameter last lastNonzero
+      have value := identity x
+      rw [eval_mul, eval_eq_zero_of_isZero zero, mul_zero] at value
+      exact (Nonzero.Witness.eval_nonzeroParameter last lastNonzero value).elim
+  have degree := natDegree_eq_add_of_eval_mul firstNonzero tailNonzero
+    (fun x => (identity x).trans (eval_mul _ _ _))
+  exact degree.symm ▸ Nat.le_add_right _ _
+
 end Purelib.Polynomial.Dense.Rational.Divisibility

@@ -216,28 +216,28 @@ request procedure and comparison indices.
     have quarterPositive : 0 < quarter := Fraction.Order.Field.div_pos_direct targetPositive (by decide)
     let firstFloor := match cached with
       | none => firstStart
-      | some retained => max firstStart retained.1.2.index
+      | some retained => max firstStart retained.firstRefinement.index
     let secondFloor := match cached with
       | none => secondStart
-      | some retained => max secondStart retained.2.2.index
+      | some retained => max secondStart retained.secondRefinement.index
     let firstPaid : Refinement first (max firstFloor 1) := match cached with
       | none => Refinement.ofTarget first (max firstFloor 1) quarter quarterPositive
-      | some retained => retained.1.2.atRequest (max firstFloor 1) quarter quarterPositive
+      | some retained => retained.firstRefinement.atRequest (max firstFloor 1) quarter quarterPositive
     let secondPaid : Refinement second secondFloor := match cached with
       | none => Refinement.ofTarget second secondFloor quarter quarterPositive
-      | some retained => retained.2.2.atRequest secondFloor quarter quarterPositive
+      | some retained => retained.secondRefinement.atRequest secondFloor quarter quarterPositive
     have firstFloorGe : firstStart ≤ firstFloor := by
       cases cached with
       | none => exact Nat.le_refl _
       | some retained =>
-          change firstStart ≤ max firstStart retained.1.2.index
+          change firstStart ≤ max firstStart retained.firstRefinement.index
           rewrite [Order.max_eq_natMax]
           exact Order.le_max_left _ _
     have secondFloorGe : secondStart ≤ secondFloor := by
       cases cached with
       | none => exact Nat.le_refl _
       | some retained =>
-          change secondStart ≤ max secondStart retained.2.2.index
+          change secondStart ≤ max secondStart retained.secondRefinement.index
           rewrite [Order.max_eq_natMax]
           exact Order.le_max_left _ _
     have firstStartMax : firstStart ≤ max firstFloor 1 := by
@@ -253,11 +253,11 @@ request procedure and comparison indices.
     have firstTarget : firstPaid.targetSq = quarter := by
       cases cached with
       | none => exact Refinement.ofTarget_targetSq first _ quarter quarterPositive
-      | some retained => exact retained.1.2.atRequest_targetSq _ quarter quarterPositive
+      | some retained => exact retained.firstRefinement.atRequest_targetSq _ quarter quarterPositive
     have secondTarget : secondPaid.targetSq = quarter := by
       cases cached with
       | none => exact Refinement.ofTarget_targetSq second _ quarter quarterPositive
-      | some retained => exact retained.2.2.atRequest_targetSq _ quarter quarterPositive
+      | some retained => exact retained.secondRefinement.atRequest_targetSq _ quarter quarterPositive
     exact
       { leftIndex := firstPaid.index
         rightIndex := secondPaid.index

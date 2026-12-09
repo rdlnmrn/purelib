@@ -48,15 +48,19 @@ def atIndex (request : RectangularPrimitiveAccuracy.GridPrimitiveAccuracy bounds
     RectangularPrimitiveAccuracy.GridPrimitiveAccuracy bounds columns target pairs :=
   let raised := RectangularPrimitiveAccuracy.GridPrimitiveAccuracy.atLeast request index
   { raised with index := index
-                edgeBound_eq := by
-                  rw [raised.edgeBound_eq]
-                  have maximum : max index request.index = index :=
-                    (Order.max_eq_natMax index request.index).trans
-                      (Nat.le_antisymm
-                        (Order.max_le (Nat.le_refl index) later)
-                        (Order.le_max_left index request.index))
-                  exact congrArg _ maximum
-                globalBound_eq := raised.globalBound_eq }
+                laws :=
+                  { edgeScale_eq := raised.edgeScale_eq
+                    scale_eq := raised.scale_eq
+                    edgeBound_eq := by
+                      rw [raised.edgeBound_eq]
+                      have maximum : max index request.index = index :=
+                        (Order.max_eq_natMax index request.index).trans
+                          (Nat.le_antisymm
+                            (Order.max_le (Nat.le_refl index) later)
+                            (Order.le_max_left index request.index))
+                      exact congrArg _ maximum
+                    globalBound_eq := raised.globalBound_eq
+                    accurate := raised.accurate } }
 
 open Purelib.Integration.Polynomial.Rectangle in
 open Purelib.Riemann.Integration in
@@ -81,8 +85,9 @@ The original fragment allocation, residual scale and analytic minimum remain unc
 def atGridIndex (budget : Accuracy.Fragment.FragmentAccuracy bounds columns fragments target pairs)
     (index : Nat) (later : budget.grid.index ≤ index) :
     Accuracy.Fragment.FragmentAccuracy bounds columns fragments target pairs :=
-  { budget with grid := Accuracy.FragmentIndex.GridPrimitiveAccuracy.atIndex budget.grid index later
-                grid_ge := budget.grid_ge.trans later }
+  { budget with
+      grid := Accuracy.FragmentIndex.GridPrimitiveAccuracy.atIndex budget.grid index later
+      laws := { budget.laws with grid_ge := budget.grid_ge.trans later } }
 
 /-- The updated fragment budget's grid index is exactly the supplied index. -/
 theorem atGridIndex_index (budget : Accuracy.Fragment.FragmentAccuracy bounds columns fragments target pairs)

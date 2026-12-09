@@ -45,7 +45,6 @@ import Purelib.Riemann.Meshes.GridLiftedFaceLocations
 import Purelib.Riemann.Meshes.GridLiftedFaces
 import Purelib.Riemann.Meshes.RectangularObservationMesh
 import Purelib.Riemann.Readings.RectangularObservationAssembly
-import Purelib.Topology.Mesh.IndexedQuadrilaterals
 
 public section
 

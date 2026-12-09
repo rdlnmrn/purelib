@@ -4,7 +4,7 @@ public import Purelib.RootIsolation.Newton.Search.Center.Basic
 public import Purelib.RootIsolation.Newton.Band.Build
 public import Purelib.RootIsolation.Newton.Band.State
 public import Purelib.RootIsolation.FTA.Squarefree.Input
-public import Purelib.Approximation.Gaussian.Grid.Box
+public import Purelib.Geometry.Rational.Box.Grid
 public import Purelib.Data.Rat.Dyadic.Basic
 public import Purelib.Geometry.Rational.Box.Budget.Center
 public import Purelib.Polynomial.Dense.Gaussian.Newton.Basic
@@ -47,8 +47,8 @@ variable {p : Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial}
 /-- A grid budget below both widths is selected unchanged by the original grid constructor. -/
 theorem grid_eq_budget (current : State.Raw.RawWindingState p ambient) (basis : Fraction.Rational)
     (widthX : basis ≤ current.box.widthX) (widthY : basis ≤ current.box.widthY) (bits : Nat) :
-    Grid.Box.grid current.box basis bits = basis / (64 * 2 ^ bits) := by
-  unfold Grid.Box.grid
+    Box.Grid.grid current.box basis bits = basis / (64 * 2 ^ bits) := by
+  unfold Box.Grid.grid
   rewrite [Fraction.Order.Basic.min_eq_left (Fraction.Order.Basic.le_min widthX widthY)]
   rfl
 
@@ -116,7 +116,7 @@ at the original epsilon; rejection makes no claim of global failure.
   match fuel with
   | 0 => none
   | fuel + 1 =>
-      let center := Grid.Box.roundedCenter current.box basis bits proposal
+      let center := Box.Grid.roundedCenter current.box basis bits proposal
       let r := radius current epsilon center
       match check elimination current epsilon center r clearances with
       | some accepted => some accepted
@@ -127,7 +127,7 @@ at the original epsilon; rejection makes no claim of global failure.
             (Data.Gaussian.Basic.value (Dense.Gaussian.Newton.Basic.newtonCenter p center))
 termination_by structural fuel
 
-attribute [local irreducible] check radius Grid.Box.roundedCenter
+attribute [local irreducible] check radius Box.Grid.roundedCenter
   Data.Gaussian.Basic.value Dense.Gaussian.Derivative.Evaluation.derivativeEval
   Dense.Gaussian.Newton.Basic.newtonCenter
 
@@ -146,7 +146,7 @@ theorem search_succ
     (clearances : Clearance.Box.Line.Elimination.Provider.AxisClearances elimination)
     (fuel bits : Nat) (proposal : Data.Gaussian.Basic.Canonical) :
     search elimination current epsilon basis clearances (fuel + 1) bits proposal =
-      (let center := Grid.Box.roundedCenter current.box basis bits proposal
+      (let center := Box.Grid.roundedCenter current.box basis bits proposal
        let r := radius current epsilon center
        match check elimination current epsilon center r clearances with
        | some accepted => some accepted

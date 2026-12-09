@@ -8,6 +8,7 @@ import Purelib.Data.List.Rat.Linear
 import Purelib.Data.List.Permutation
 import Purelib.Data.Rat.Bounds.Abs
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! # Absolute mass of the original triangle overlaps
 
@@ -28,7 +29,7 @@ open Purelib.Data.Rat.Fraction.Order
 open Purelib.Data.List.Rat.Linear (sum_add sum_congr sum_le sum_mul_right sum_zero)
 open Purelib.Geometry.Polygons.SignedArea
 open Purelib.Geometry.Rational (Box)
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 open Purelib.Integration.Partition (Interval)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr)

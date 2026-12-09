@@ -85,30 +85,46 @@ variable {genus count otherCount depth floor index : Nat} {curve : Basic.Hyperel
       i) : Nat := plan.geometry.tail.length
 
 set_option genInjectivity false in
+/-- Count-maximum, allowance-allocation and payment laws for a complete-bank fan request. -/
+structure FanBankRequestLaws (requested : Normalization.InverseRootPolynomial.Coordinate)
+    (maximumEdges : Nat) (intervalAllowance fanAllowance :
+      Normalization.InverseRootPolynomial.Coordinate) : Prop where
+  /-- The maximum is computed from the original plan bank. -/
+  maximumEdges_eq : maximumEdges = request.plans.maximum (fanEdgeWeight (request := request))
+  /-- The allowance is exactly the original count-based per-term allocation. -/
+  intervalAllowance_eq : intervalAllowance = Aggregate.perTerm requested common.intervals.length
+  /-- The interval allowance is positive. -/
+  intervalPositive : 0 < intervalAllowance
+  /-- The squared original interval count is paid by the requested target. -/
+  intervalPaid :
+    (common.intervals.length : Normalization.InverseRootPolynomial.Coordinate) *
+      ((common.intervals.length : Normalization.InverseRootPolynomial.Coordinate) *
+        intervalAllowance) < requested
+  /-- The fan allowance is allocated from the original interval allowance and maximum edge count. -/
+  fanAllowance_eq : fanAllowance = Aggregate.perTerm intervalAllowance maximumEdges
+  /-- The fan allowance is positive. -/
+  fanPositive : 0 < fanAllowance
+  /-- The squared maximum edge count is paid by the retained interval allowance. -/
+  fanPaid :
+    (maximumEdges : Normalization.InverseRootPolynomial.Coordinate) *
+      ((maximumEdges : Normalization.InverseRootPolynomial.Coordinate) * fanAllowance) <
+        intervalAllowance
+
+set_option genInjectivity false in
 /-- A complete-bank fan request paying both the interval count and the maximum retained edge count.
 
 Its two positive allowances are fixed from the original chart plans before fan acquisition. -/
 structure FanBankRequest (requested : Normalization.InverseRootPolynomial.Coordinate) (minimum : Nat) where
-  /-- The maximum actual edge count among the retained chart plans. -/ maximumEdges : Nat
-  /-- The maximum is computed from the original plan bank. -/ maximumEdges_eq : maximumEdges = request.plans.maximum
-    (fanEdgeWeight (request := request))
-  /-- The allocated scalar allowance for each original interval. -/ intervalAllowance :
-    Normalization.InverseRootPolynomial.Coordinate
-  /-- The allowance is exactly the original count-based per-term allocation. -/ intervalAllowance_eq : intervalAllowance
-    = Aggregate.perTerm requested common.intervals.length
-  /-- The interval allowance is positive. -/ intervalPositive : 0 < intervalAllowance
-  /-- The squared original interval count is paid by the requested target. -/ intervalPaid : (common.intervals.length :
-    Normalization.InverseRootPolynomial.Coordinate) * ((common.intervals.length :
-    Normalization.InverseRootPolynomial.Coordinate) * intervalAllowance) < requested
-  /-- The allocated allowance for each retained fan. -/ fanAllowance : Normalization.InverseRootPolynomial.Coordinate
-  /-- The fan allowance is allocated from the original interval allowance and maximum edge count. -/ fanAllowance_eq :
-    fanAllowance = Aggregate.perTerm intervalAllowance maximumEdges
-  /-- The fan allowance is positive. -/ fanPositive : 0 < fanAllowance
-  /-- The squared maximum edge count is paid by the retained interval allowance. -/ fanPaid : (maximumEdges :
-    Normalization.InverseRootPolynomial.Coordinate) * ((maximumEdges : Normalization.InverseRootPolynomial.Coordinate) *
-    fanAllowance) < intervalAllowance
-  /-- The actual original fan request at the allocated allowance. -/ fan :
-    CommonChartFans.FanRequest evaluated fanAllowance minimum
+  /-- The maximum actual edge count among the retained chart plans. -/
+  maximumEdges : Nat
+  /-- The allocated scalar allowance for each original interval. -/
+  intervalAllowance : Normalization.InverseRootPolynomial.Coordinate
+  /-- The allocated allowance for each retained fan. -/
+  fanAllowance : Normalization.InverseRootPolynomial.Coordinate
+  /-- The actual original fan request at the allocated allowance. -/
+  fan : CommonChartFans.FanRequest evaluated fanAllowance minimum
+  /-- Count-maximum, allowance-allocation and payment laws for the fan bank request. -/
+  laws : FanBankRequestLaws (request := request) requested maximumEdges intervalAllowance fanAllowance
 
 constructive_injectivity FanBankRequest
 
@@ -124,12 +140,60 @@ namespace FanBankRequest
   have intervalPositive := Aggregate.perTerm_positive positive common.intervals.length
   let fanAllowance := Aggregate.perTerm intervalAllowance maximumEdges
   have fanPositive := Aggregate.perTerm_positive intervalPositive maximumEdges
-  ⟨maximumEdges, rfl, intervalAllowance, rfl, intervalPositive,
-    Aggregate.count_mul_perTerm_lt positive common.intervals.length,
-    fanAllowance, rfl, fanPositive, Aggregate.count_mul_perTerm_lt intervalPositive maximumEdges,
-    CommonChartFans.FanRequest.build evaluated fanAllowance fanPositive minimum⟩
+  { maximumEdges
+    intervalAllowance
+    fanAllowance
+    fan := CommonChartFans.FanRequest.build evaluated fanAllowance fanPositive minimum
+    laws := by
+      exact
+        { maximumEdges_eq := rfl
+          intervalAllowance_eq := rfl
+          intervalPositive
+          intervalPaid := Aggregate.count_mul_perTerm_lt positive common.intervals.length
+          fanAllowance_eq := rfl
+          fanPositive
+          fanPaid := Aggregate.count_mul_perTerm_lt intervalPositive maximumEdges } }
 
 variable {evaluated} {requested : Normalization.InverseRootPolynomial.Coordinate} {minimum : Nat}
+
+/-- The maximum is computed from the original plan bank. -/
+theorem maximumEdges_eq (planned : FanBankRequest evaluated requested minimum) :
+    planned.maximumEdges = request.plans.maximum (fanEdgeWeight (request := request)) :=
+  planned.laws.maximumEdges_eq
+
+/-- The allowance is exactly the original count-based per-term allocation. -/
+theorem intervalAllowance_eq (planned : FanBankRequest evaluated requested minimum) :
+    planned.intervalAllowance = Aggregate.perTerm requested common.intervals.length :=
+  planned.laws.intervalAllowance_eq
+
+/-- The interval allowance is positive. -/
+theorem intervalPositive (planned : FanBankRequest evaluated requested minimum) :
+    0 < planned.intervalAllowance :=
+  planned.laws.intervalPositive
+
+/-- The squared original interval count is paid by the requested target. -/
+theorem intervalPaid (planned : FanBankRequest evaluated requested minimum) :
+    (common.intervals.length : Normalization.InverseRootPolynomial.Coordinate) *
+      ((common.intervals.length : Normalization.InverseRootPolynomial.Coordinate) *
+        planned.intervalAllowance) < requested :=
+  planned.laws.intervalPaid
+
+/-- The fan allowance is allocated from the original interval allowance and maximum edge count. -/
+theorem fanAllowance_eq (planned : FanBankRequest evaluated requested minimum) :
+    planned.fanAllowance = Aggregate.perTerm planned.intervalAllowance planned.maximumEdges :=
+  planned.laws.fanAllowance_eq
+
+/-- The fan allowance is positive. -/
+theorem fanPositive (planned : FanBankRequest evaluated requested minimum) :
+    0 < planned.fanAllowance :=
+  planned.laws.fanPositive
+
+/-- The squared maximum edge count is paid by the retained interval allowance. -/
+theorem fanPaid (planned : FanBankRequest evaluated requested minimum) :
+    (planned.maximumEdges : Normalization.InverseRootPolynomial.Coordinate) *
+      ((planned.maximumEdges : Normalization.InverseRootPolynomial.Coordinate) *
+        planned.fanAllowance) < planned.intervalAllowance :=
+  planned.laws.fanPaid
 
 /-- Raise only the retained fan depth, preserving its original allowances and count payments. -/
 @[expose] def atDepth (planned : FanBankRequest evaluated

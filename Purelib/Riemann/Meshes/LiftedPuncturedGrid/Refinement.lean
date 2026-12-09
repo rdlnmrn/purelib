@@ -56,31 +56,57 @@ theorem related_included
     (congrArg (fun value : FramedPuncturedGrid curve branches higher => value.bank.grid) factory))
     related.included
 
+set_option genInjectivity false in
+/-- Exact factory identities tying every retained cache of a clearance refinement to its canonical builder. -/
+structure ClearanceRefinementLaws
+    (additional : List (FromStates.BranchState curve.polynomial (Cuts.Ambient curve)))
+    (related : prepared.FramedRefinement base.bank.frame additional)
+    (fineBase : FramedPuncturedGrid curve branches higher)
+    (vertices : VertexBank fineBase.bank.grid)
+    (frames : RootFrames fineBase.bank.grid)
+    (edges : RootEdgeBank frames)
+    (fine : LiftedPuncturedGrid fineBase) : Prop where
+  /-- The related refinement is the exact clearance-preparation factory result. -/
+  related_eq : related = prepared.refineFramed base.bank.frame additional
+  /-- The related framed grid is built directly from the refined bank. -/
+  fineBase_eq : fineBase = FramedPuncturedGrid.ofBank related.fine
+  /-- The vertex bank is the exact grid-vertex factory on the related grid. -/
+  vertices_eq : vertices = VertexBank.build fineBase.bank.grid
+  /-- The frame bank extends the original frames with an empty appended list. -/
+  frames_eq : frames = (original.frames.appendEntries []).extend fineBase.bank.grid
+  /-- The edge bank extends the original edge bank across the retained frame extension. -/
+  edges_eq : edges = original.edges.extend frames [] frames_eq
+    (fun _ member => (related_included prepared related fineBase fineBase_eq).vertex member)
+  /-- The whole actual lifted grid retains exactly its original supplied component caches. -/
+  fine_eq : fine = {
+    vertices := vertices
+    frames := frames
+    edges := edges
+    mesh := GridLiftedMesh.LiftedMesh.build vertices edges fineBase.faces }
+
+set_option genInjectivity false in
 /-- Related bank/base and original extended root caches with their complete actual factories.
 
 The appended frame list is literally empty. Old frames and connection rows
 stay first, and every new vertex/edge is constructed only by the existing
 missing-entry extension operations. The final mesh uses those exact caches.
 -/
-@[expose] def ClearanceRefinement
-    (additional : List (FromStates.BranchState curve.polynomial (Cuts.Ambient curve)) := []) : Type _ :=
-  (related : {value : prepared.FramedRefinement base.bank.frame additional //
-    value = prepared.refineFramed base.bank.frame additional}) ×
-  (fineBase : {value : FramedPuncturedGrid curve branches higher //
-    value = FramedPuncturedGrid.ofBank related.val.fine}) ×
-  (vertices : {value : VertexBank fineBase.val.bank.grid //
-    value = VertexBank.build fineBase.val.bank.grid}) ×
-  (frames : {value : RootFrames fineBase.val.bank.grid //
-    value = (original.frames.appendEntries []).extend fineBase.val.bank.grid}) ×
-  (edges : {value : RootEdgeBank frames.val //
-    value = original.edges.extend frames.val [] frames.property
-      (fun _ member => (related_included prepared related.val fineBase.val fineBase.property).vertex member)}) ×
-  {fine : LiftedPuncturedGrid fineBase.val //
-    fine = {
-      vertices := vertices.val
-      frames := frames.val
-      edges := edges.val
-      mesh := GridLiftedMesh.LiftedMesh.build vertices.val edges.val fineBase.val.faces } }
+structure ClearanceRefinement
+    (additional : List (FromStates.BranchState curve.polynomial (Cuts.Ambient curve)) := []) : Type _ where
+  /-- The related framed-bank refinement produced by the clearance preparation. -/
+  related : prepared.FramedRefinement base.bank.frame additional
+  /-- The actual related framed punctured grid cache. -/
+  fineBase : FramedPuncturedGrid curve branches higher
+  /-- The lifted vertex bank on the related framed grid. -/
+  vertices : VertexBank fineBase.bank.grid
+  /-- The exact original-prefix frame extension retained by this construction. -/
+  frames : RootFrames fineBase.bank.grid
+  /-- The extended root-edge bank on the retained frame extension. -/
+  edges : RootEdgeBank frames
+  /-- The actual once-built related lifted punctured grid. -/
+  fine : LiftedPuncturedGrid fineBase
+  /-- The exact factory equations relating all retained refinement caches. -/
+  laws : ClearanceRefinementLaws original prepared additional related fineBase vertices frames edges fine
 
 /-- Construct one related lifted grid while retaining the SAME old square-root frames and connections.
 
@@ -101,28 +127,41 @@ def refineClearance
   let edges := original.edges.extend frames [] rfl (fun _ member => included.vertex member)
   let mesh := GridLiftedMesh.LiftedMesh.build vertices edges fineBase.faces
   let fine : LiftedPuncturedGrid fineBase := ⟨vertices, frames, edges, mesh⟩
-  ⟨⟨related, rfl⟩, ⟨fineBase, rfl⟩, ⟨vertices, rfl⟩, ⟨frames, rfl⟩, ⟨edges, rfl⟩, ⟨fine, rfl⟩⟩
+  ⟨related, fineBase, vertices, frames, edges, fine, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
 
 namespace ClearanceRefinement
 
 variable {original prepared} (retained : ClearanceRefinement original prepared additional)
 
-/-- Read the SAME actual related framed-grid cache. -/
-@[expose] def fineBase : FramedPuncturedGrid curve branches higher := retained.2.1.val
+/-- The related refinement is the exact clearance-preparation factory result. -/
+theorem related_eq : retained.related = prepared.refineFramed base.bank.frame additional :=
+  retained.laws.related_eq
 
-/-- Read the exact original-prefix frame extension retained by this construction. -/
-@[expose] def frames : RootFrames retained.fineBase.bank.grid := retained.2.2.2.1.val
+/-- The related framed grid is built directly from the refined bank. -/
+theorem fineBase_eq : retained.fineBase = FramedPuncturedGrid.ofBank retained.related.fine :=
+  retained.laws.fineBase_eq
 
-/-- Read the SAME actual once-built related lifted mesh. -/
-@[expose] def fine : LiftedPuncturedGrid retained.fineBase := retained.2.2.2.2.2.val
+/-- The vertex bank is the exact grid-vertex factory on the related grid. -/
+theorem vertices_eq : retained.vertices = VertexBank.build retained.fineBase.bank.grid :=
+  retained.laws.vertices_eq
+
+/-- The frame bank extends the original frames with an empty appended list. -/
+theorem frames_eq : retained.frames = (original.frames.appendEntries []).extend retained.fineBase.bank.grid :=
+  retained.laws.frames_eq
+
+/-- The edge bank extends the original edge bank across the retained frame extension. -/
+theorem edges_eq : retained.edges = original.edges.extend retained.frames [] retained.frames_eq
+    (fun _ member =>
+      (related_included prepared retained.related retained.fineBase retained.fineBase_eq).vertex member) :=
+  retained.laws.edges_eq
 
 /-- The whole actual lifted grid retains exactly its original supplied component caches. -/
-theorem fine_eq : retained.fine =
-    { vertices := retained.2.2.1.val
-      frames := retained.frames
-      edges := retained.2.2.2.2.1.val
-      mesh := GridLiftedMesh.LiftedMesh.build retained.2.2.1.val retained.2.2.2.2.1.val retained.fineBase.faces } :=
-  retained.2.2.2.2.2.property
+theorem fine_eq : retained.fine = {
+    vertices := retained.vertices
+    frames := retained.frames
+    edges := retained.edges
+    mesh := GridLiftedMesh.LiftedMesh.build retained.vertices retained.edges retained.fineBase.faces } :=
+  retained.laws.fine_eq
 
 /-- The actual lifted grid reads the SAME complete retained frame-extension cache. -/
 theorem fine_frames : retained.fine.frames = retained.frames :=
@@ -130,20 +169,20 @@ theorem fine_frames : retained.fine.frames = retained.frames :=
 
 /-- The original bank-grid coordinates include in this SAME actual related grid. -/
 theorem included : Extension.CoordinateInclusion base.bank.grid retained.fineBase.bank.grid :=
-  related_included prepared retained.1.val retained.fineBase retained.2.1.property
+  related_included prepared retained.related retained.fineBase retained.fineBase_eq
 
 /-- The supplied additional state axes belong to this same original frame-and-edge extension. -/
 theorem added_included : Extension.CoordinateInclusion (FromStates.ofStates additional) retained.fineBase.bank.grid :=
   Eq.mpr (congrArg (fun value : FramedPuncturedGrid curve branches higher =>
-    Extension.CoordinateInclusion (FromStates.ofStates additional) value.bank.grid) retained.2.1.property)
-    retained.1.val.added_included
+    Extension.CoordinateInclusion (FromStates.ofStates additional) value.bank.grid) retained.fineBase_eq)
+    retained.related.added_included
 
 /-- Every old grid vertex reads its whole SAME original square-root frame after extension. -/
 theorem frameAt (point : Canonical)
     (member : FromStates.ContainsVertex base.bank.grid point) :
     retained.frames.frameAt point (retained.included.vertex member) = original.frames.frameAt point member :=
   (congrArg (fun frames : RootFrames retained.fineBase.bank.grid =>
-    frames.frameAt point (retained.included.vertex member)) retained.2.2.2.1.property).trans
+    frames.frameAt point (retained.included.vertex member)) retained.frames_eq).trans
     (((original.frames.appendEntries []).extend_frameAt retained.fineBase.bank.grid
       point (retained.included.vertex member) member).trans
       (original.frames.appendEntries_frameAt [] point member))
@@ -155,27 +194,27 @@ theorem frame_entries : retained.frames.entries.take original.frames.entries.len
   have result := (original.frames.appendEntries []).extend_take_entries retained.fineBase.bank.grid
   have transported := congrArg₂ (fun entries size => entries.take size)
     (congrArg (fun frames : RootFrames retained.fineBase.bank.grid => frames.entries)
-      retained.2.2.2.1.property) (congrArg List.length oldEntries.symm)
+      retained.frames_eq) (congrArg List.length oldEntries.symm)
   exact transported.trans (result.trans oldEntries)
 
 /-- The actual extended edge list retains the COMPLETE reframed original prefix before new edge operations. -/
-theorem edge_entries : retained.2.2.2.2.1.val.entries =
-    original.edges.reframeEntries retained.frames [] retained.2.2.2.1.property
+theorem edge_entries : retained.edges.entries =
+    original.edges.reframeEntries retained.frames [] retained.frames_eq
       (fun _ member => retained.included.vertex member) ++
     RootEdgeBank.missingEntries retained.frames
-      ((original.edges.reframeEntries retained.frames [] retained.2.2.2.1.property
+      ((original.edges.reframeEntries retained.frames [] retained.frames_eq
         (fun _ member => retained.included.vertex member)).map RootEdgeBank.RootEdgeEntry.key) :=
-  (congrArg (fun edges : RootEdgeBank retained.frames => edges.entries) retained.2.2.2.2.1.property).trans
-    (original.edges.extend_entries retained.frames [] retained.2.2.2.1.property
+  (congrArg (fun edges : RootEdgeBank retained.frames => edges.entries) retained.edges_eq).trans
+    (original.edges.extend_entries retained.frames [] retained.frames_eq
       (fun _ member => retained.included.vertex member))
 
 /-- The whole original entry prefix is the SAME retained original map at the derived frame equalities. -/
 theorem original_entries :
-    original.edges.reframeEntries retained.frames [] retained.2.2.2.1.property
+    original.edges.reframeEntries retained.frames [] retained.frames_eq
       (fun _ member => retained.included.vertex member) =
     original.edges.entries.map (RootEdgeBank.RootEdgeEntry.reframe retained.frames
       (fun _ member => retained.included.vertex member) (fun point member => retained.frameAt point member)) :=
-  original.edges.reframeEntries_eq retained.frames [] retained.2.2.2.1.property
+  original.edges.reframeEntries_eq retained.frames [] retained.frames_eq
     (fun _ member => retained.included.vertex member) (fun point member => retained.frameAt point member)
 
 /-- Transporting an original cached connection retains both directions, original traces, selections and row data. -/
@@ -188,10 +227,10 @@ theorem original_connection (entry : RootEdgeBank.RootEdgeEntry original.frames)
 
 /-- Every original ordered edge key survives whole-connection transport unchanged. -/
 theorem original_edge_keys :
-    (original.edges.reframeEntries retained.frames [] retained.2.2.2.1.property
+    (original.edges.reframeEntries retained.frames [] retained.frames_eq
       (fun _ member => retained.included.vertex member)).map RootEdgeBank.RootEdgeEntry.key =
       original.edges.entries.map RootEdgeBank.RootEdgeEntry.key :=
-  original.edges.reframeEntries_keys retained.frames [] retained.2.2.2.1.property
+  original.edges.reframeEntries_keys retained.frames [] retained.frames_eq
     (fun _ member => retained.included.vertex member)
 
 end ClearanceRefinement

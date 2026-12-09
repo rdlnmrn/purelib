@@ -1,6 +1,6 @@
 module
 import Purelib.Approximation.Gaussian.Enclosure.Ball.Basic
-public import Purelib.Approximation.Gaussian.Logarithm.Chart.Safety
+import Purelib.Approximation.Gaussian.Logarithm.Chart.Safety
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
 import Mathlib.Data.Nat.Cast.Defs
@@ -12,7 +12,7 @@ open Purelib.Approximation.Gaussian.Enclosure.Ball
 open Purelib.Approximation.Gaussian.Logarithm.Chart
 
 section
-@[expose] public section
+section
 
 /-!
 # Decidable finite safety for anchored complex-log charts

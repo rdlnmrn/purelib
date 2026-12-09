@@ -7,7 +7,6 @@ public import Purelib.Topology.Knot.Braid.Basic
 public import Purelib.Topology.Knot.Braid.Word.Writhe
 public import Purelib.Topology.Knot.Closure.Basic
 public import Purelib.Topology.Knot.Invariants.Homfly.Hecke
-import Purelib.Data.List.Append
 import Purelib.Tactic.QuotientFreeOmega
 
 /-!

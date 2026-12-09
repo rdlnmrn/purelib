@@ -1,5 +1,8 @@
 module
 
+import TestPurelib.LinearAlgebra.SpectralFlow.SturmMesh
+import TestPurelib.LinearAlgebra.SpectralFlow.AlgebraicMatrix
+
 import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Inventory
 import TestPurelib.LinearAlgebra.Matrix.RootCellCheck
 
@@ -158,6 +161,9 @@ private def checkThreeEvent : IO Unit := do
 public def main (arguments : List String) : IO Unit := do
   let : BEq String := ⟨fun left right => @decide _ (String.decEq left right)⟩
   match arguments with
+  | ["sturm-mesh"] =>
+    TestPurelib.LinearAlgebra.SpectralFlow.SturmMesh.check
+    TestPurelib.LinearAlgebra.SpectralFlow.AlgebraicMatrix.check
   | ["path-mesh"] => checkPathMesh
   | ["mesh"] => checkMesh
   | ["two-cell"] => checkTwoCells

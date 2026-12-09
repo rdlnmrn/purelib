@@ -4,10 +4,14 @@ import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Norm.Bounds
 import Purelib.Data.Rat.Fraction
+import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 public import Purelib.Geometry.Rational.Box.Basic
 public import Purelib.Geometry.Rational.Box.Square.Centered
 import Purelib.Tactic.Ring
+
+open Purelib.Data.Rat.Fraction
+open Purelib.Geometry.Rational.Box.Square
 
 open Purelib.Data.Rat.Fraction.Order
 
@@ -25,6 +29,60 @@ public section
 
 namespace Purelib.Geometry.Rational.Box.CenteredSquare
 open Purelib.Data.Gaussian
+
+/-- Reading a centred square's cached coordinate midpoint recovers its same original centre. -/
+theorem centeredSquare_center (center : Data.Gaussian.Basic.Canonical) (radius : Fraction.Rational)
+    (nonnegative : 0 ≤ radius) :
+    (Centered.Affine.centeredSquare center radius nonnegative).center = center := by
+  have midpoint (coordinate : Fraction.Rational) :
+      (coordinate - radius + (coordinate + radius)) / 2 = coordinate := by
+    rewrite [show coordinate - radius + (coordinate + radius) = coordinate * 2 by ring1]
+    have rearranged : (coordinate * 2) / 2 = (coordinate / 2) * 2 := by
+      simp only [-eq_self, -iff_self, Fraction.Field.div_eq_mul_inv_direct]
+      ring1
+    exact rearranged.trans (Fraction.Field.div_mul_cancel_of_ne coordinate 2 (by decide))
+  apply Basic.ext
+  · exact midpoint center.re
+  · exact midpoint center.im
+
+/-- Compose two retained coordinate-square displacement bounds by adding their radii. -/
+theorem centeredSquare_contains_trans {first middle last : Data.Gaussian.Basic.Canonical}
+    {left right : Fraction.Rational} (leftNonnegative : 0 ≤ left) (rightNonnegative : 0 ≤ right)
+    (sumNonnegative : 0 ≤ left + right)
+    (firstInside : (Centered.Affine.centeredSquare first left leftNonnegative).Contains middle)
+    (lastInside : (Centered.Affine.centeredSquare middle right rightNonnegative).Contains last) :
+    (Centered.Affine.centeredSquare first (left + right) sumNonnegative).Contains last := by
+  have coordinateBounds {a b c : Fraction.Rational} (firstLower : a - left ≤ b) (firstUpper : b ≤ a + left)
+      (lastLower : b - right ≤ c) (lastUpper : c ≤ b + right) :
+      a - (left + right) ≤ c ∧ c ≤ a + (left + right) := by
+    have lower := Order.Arithmetic.sub_le_sub_right_direct firstLower right
+    have upper := Order.Arithmetic.add_le_add_right_direct firstUpper right
+    exact ⟨(show a - (left + right) = (a - left) - right by ring1).trans_le (lower.trans lastLower),
+      (lastUpper.trans upper).trans_eq (show a + left + right = a + (left + right) by ring1)⟩
+  have realBounds := coordinateBounds firstInside.1 firstInside.2.1 lastInside.1 lastInside.2.1
+  have imaginaryBounds := coordinateBounds firstInside.2.2.1 firstInside.2.2.2 lastInside.2.2.1 lastInside.2.2.2
+  exact ⟨realBounds.1, realBounds.2, imaginaryBounds.1, imaginaryBounds.2⟩
+
+/-- A centre displacement and the original inner radius together bound refinement into a larger coordinate square. -/
+theorem centeredSquare_refines_of_center_contains {first last : Data.Gaussian.Basic.Canonical}
+    {inner shift outer : Fraction.Rational} (innerNonnegative : 0 ≤ inner) (shiftNonnegative : 0 ≤ shift)
+    (outerNonnegative : 0 ≤ outer)
+    (inside : (Centered.Affine.centeredSquare first shift shiftNonnegative).Contains last)
+    (paid : shift + inner ≤ outer) :
+    (Centered.Affine.centeredSquare last inner innerNonnegative).Refines
+      (Centered.Affine.centeredSquare first outer outerNonnegative) := by
+  have coordinateBounds {a b : Fraction.Rational} (lower : a - shift ≤ b) (upper : b ≤ a + shift) :
+      a - outer ≤ b - inner ∧ b + inner ≤ a + outer := by
+    have smallLower := Order.Arithmetic.sub_le_sub_right_direct lower inner
+    have outerLower := Order.Arithmetic.sub_le_sub_left_direct paid a
+    have smallUpper := Order.Arithmetic.add_le_add_right_direct upper inner
+    have outerUpper := Order.Arithmetic.add_le_add_direct (Fraction.Order.Basic.le_refl a) paid
+    exact ⟨outerLower.trans
+      ((show a - (shift + inner) = (a - shift) - inner by ring1).trans_le smallLower),
+      (smallUpper.trans_eq (show a + shift + inner = a + (shift + inner) by ring1)).trans outerUpper⟩
+  have realBounds := coordinateBounds inside.1 inside.2.1
+  have imaginaryBounds := coordinateBounds inside.2.2.1 inside.2.2.2
+  exact ⟨realBounds.1, realBounds.2, imaginaryBounds.1, imaginaryBounds.2⟩
 
 /-- A small source box and a nearby proposed centre fit in the corresponding centred square. The proof checks the two
 displayed corners after a finite quadrance estimate. -/
@@ -106,6 +164,45 @@ theorem box_refines_centeredSquare_of_anchor_near
       ⟨source.x_valid, le_rfl, source.y_valid, le_rfl⟩)
   exact ⟨anchorInside.1, upperRightInside.2.1,
     anchorInside.2.2.1, upperRightInside.2.2.2⟩
+/-- A radius-bounded centre update preserves a square inside any box paying two radii of padding.
+
+The original anchor lies in the supplied inner box. A squared displacement
+bound controls both centre coordinates, and the four retained padding
+inequalities pay that displacement together with the square's own radius.
+-/
+theorem centeredSquare_refines_of_anchor_near
+    {inner outer : Rational.Box} {anchor center : Data.Gaussian.Basic.Canonical}
+    {radius : Fraction.Rational} (nonnegative : 0 ≤ radius)
+    (inside : inner.Contains anchor)
+    (near : Data.Gaussian.Norm.Basic.normSq (center - anchor) ≤ radius ^ 2)
+    (left : outer.xLower + 2 * radius ≤ inner.xLower)
+    (right : inner.xUpper + 2 * radius ≤ outer.xUpper)
+    (bottom : outer.yLower + 2 * radius ≤ inner.yLower)
+    (top : inner.yUpper + 2 * radius ≤ outer.yUpper) :
+    (Affine.centeredSquare center radius nonnegative).Refines outer := by
+  have bounds := Data.Gaussian.Norm.Bounds.coordinate_bounds_of_normSq_le nonnegative near
+  have lower {a b lo target : Fraction.Rational} (member : lo ≤ a)
+      (shift : -radius ≤ b - a) (paid : target + 2 * radius ≤ lo) : target ≤ b - radius := by
+    have transported := Order.Arithmetic.add_le_add_direct member shift
+    have shifted := Order.Arithmetic.sub_le_sub_right_direct transported radius
+    have padding := Order.Arithmetic.sub_le_sub_right_direct paid (2 * radius)
+    calc
+      target = target + 2 * radius - 2 * radius := by ring1
+      _ ≤ lo - 2 * radius := padding
+      _ = lo + -radius - radius := by ring1
+      _ ≤ a + (b - a) - radius := shifted
+      _ = b - radius := by ring1
+  have upper {a b hi target : Fraction.Rational} (member : a ≤ hi)
+      (shift : b - a ≤ radius) (paid : hi + 2 * radius ≤ target) : b + radius ≤ target := by
+    have transported := Order.Arithmetic.add_le_add_direct member shift
+    have shifted := Order.Arithmetic.add_le_add_right_direct transported radius
+    calc
+      b + radius = a + (b - a) + radius := by ring1
+      _ ≤ hi + radius + radius := shifted
+      _ = hi + 2 * radius := by ring1
+      _ ≤ target := paid
+  exact ⟨lower inside.1 bounds.1 left, upper inside.2.1 bounds.2.1 right,
+    lower inside.2.2.1 bounds.2.2.1 bottom, upper inside.2.2.2 bounds.2.2.2 top⟩
 
 /-- A radius-`r` square containing a displayed point lies in the radius-`2r` square centred at that point. -/
 theorem centeredSquare_refines_double_at_member

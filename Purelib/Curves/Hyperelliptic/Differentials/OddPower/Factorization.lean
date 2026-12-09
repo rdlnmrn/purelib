@@ -1,8 +1,10 @@
 module
 
+public import Purelib.Approximation.Gaussian.Name.Coherent.Power
+public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Evaluation
 public import Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic
 import Purelib.Algebra.Quadratic.Pair.Polynomial
-public import Purelib.Approximation.Gaussian.Division.Prepared.ExactFactor
+import Purelib.Approximation.Gaussian.Division.Prepared.ExactFactor
 import Purelib.Approximation.Gaussian.Name.Coherent.Power.Composition
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruence

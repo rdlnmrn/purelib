@@ -1,6 +1,6 @@
 module
 public import Purelib.Control.FiniteRunner.Progress
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Purelib.Approximation.Gaussian.Division.Partial.Preparation
 import Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.State
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Preparation.FromSearch
@@ -42,7 +42,7 @@ operational equivalence to the original process.
 
 namespace Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Step
 open Purelib.Control.FiniteRunner.Progress (StepResultPayload)
-open Purelib.Riemann.Integration.LegendreModularMonodromy (fractionalDenominator)
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic (fractionalDenominator)
 
 /-- One finite inspection either returns a directly consumable modular preparation or performs the canonical
 generic-division refinement. -/

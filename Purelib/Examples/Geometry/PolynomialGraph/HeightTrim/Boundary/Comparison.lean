@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Arc.Sewn
-public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Cap.Sewn
+import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Cap.Sewn
 public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Boundary.Straight.Variation
 public import Purelib.Examples.Geometry.PolynomialGraph.HeightTrim.Topology.Period
 -- The stored exterior normalization and the original six-slot label set are read directly.
@@ -115,7 +115,7 @@ public theorem periodGeodesic_eq
   have left := StraightSide.left_read_zero saved proper (jet .left) grid clock
   have vertical := saved.sewnDiskCap_read_zero proper cap grid clock
   unfold Sewing.PeriodSamples.geodesic
-  rw [samples.rawGeodesic_eq, samples.divisor_eq, saved.exteriorSlots proper]
+  rw [samples.rawGeodesic_eq, samples.divisorCache.eq, saved.exteriorSlots proper]
   change (samples.exterior.smooth.get (slot .bottomLeft) +
     (samples.exterior.smooth.get (slot .top) + (samples.exterior.smooth.get (slot .left) +
       (samples.exterior.smooth.get (slot .bottomRight) +

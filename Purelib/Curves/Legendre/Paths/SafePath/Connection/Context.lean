@@ -6,6 +6,7 @@ import Purelib.Curves.Legendre.Paths.AxisSegment.Connection.Reverse
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Tactic.Ring
+import Purelib.Algebra.Recurrence.Affine.Constant
 
 /-! # Propagate the difference of two actual subpaths through a shared continuation -/
 

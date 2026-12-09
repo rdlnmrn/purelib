@@ -31,13 +31,13 @@ theorem Weights.of_edge_parameter {point first second third : Point Rational} {t
       edge.firstWeight = 0 ∨ edge.secondWeight = 0 ∨ edge.thirdWeight = 0 := by
   have complement := Arithmetic.sub_nonneg_direct upper
   rcases readback with edge | edge | edge
-  · refine ⟨⟨1 - t, t, 0, complement, lower, le_rfl, by ring1, ?_⟩, Or.inr (Or.inr rfl)⟩
+  · refine ⟨⟨⟨1 - t, complement⟩, ⟨t, lower⟩, ⟨0, le_rfl⟩, by ring1, ?_⟩, Or.inr (Or.inr rfl)⟩
     refine Eq.trans ?_ edge
     apply Point.ext <;> dsimp only [Affine.affineCombination, Affine.affineCombinationThree] <;> ring1
-  · refine ⟨⟨0, 1 - t, t, le_rfl, complement, lower, by ring1, ?_⟩, Or.inl rfl⟩
+  · refine ⟨⟨⟨0, le_rfl⟩, ⟨1 - t, complement⟩, ⟨t, lower⟩, by ring1, ?_⟩, Or.inl rfl⟩
     refine Eq.trans ?_ edge
     apply Point.ext <;> dsimp only [Affine.affineCombination, Affine.affineCombinationThree] <;> ring1
-  · refine ⟨⟨t, 0, 1 - t, lower, le_rfl, complement, by ring1, ?_⟩, Or.inr (Or.inl rfl)⟩
+  · refine ⟨⟨⟨t, lower⟩, ⟨0, le_rfl⟩, ⟨1 - t, complement⟩, by ring1, ?_⟩, Or.inr (Or.inl rfl)⟩
     refine Eq.trans ?_ edge
     apply Point.ext <;> dsimp only [Affine.affineCombination, Affine.affineCombinationThree] <;> ring1
 
@@ -53,6 +53,7 @@ theorem Weights.edge_parameter {point first second third : Point Rational}
       (Affine.affineCombination (1 - t) first t second = point ∨
        Affine.affineCombination (1 - t) second t third = point ∨
        Affine.affineCombination (1 - t) third t first = point) := by
+  dsimp only [Weights.firstWeight, Weights.secondWeight, Weights.thirdWeight] at onEdge ⊢
   rcases onEdge with firstZero | secondZero | thirdZero
   · have complement : 1 - weights.thirdWeight = weights.secondWeight := by
       rw [← weights.normalized, firstZero]

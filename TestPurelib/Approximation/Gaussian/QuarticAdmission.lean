@@ -10,7 +10,7 @@ import Purelib.Data.Nat.Order
 import Purelib.Data.Nat.Subtraction
 import scripts.checkpoint.Integration
 
-public import Purelib.Polynomial.Approximation.Gaussian.Residual.EvenQuartic
+import Purelib.Polynomial.Approximation.Gaussian.Residual.EvenQuartic
 public import Purelib.Polynomial.Approximation.Gaussian.Residual.QuadraticSum
 import Purelib.Polynomial.Approximation.Gaussian.Residual.Conjugation
 public import Purelib.Approximation.Gaussian.Acquisition.Expression.Checked.Acquisition
@@ -725,9 +725,9 @@ public def checkIdentification : IO Unit := do
       | .equal _ => throw (IO.userError "the two different positive quartic roots were merged")
       | .distinct separation =>
           let gap := separation.separation.gap
-          let first := intrinsic.left.view.root.approximation.sample separation.leftIndex
-          let second := intrinsic.right.view.root.approximation.sample separation.rightIndex
-          unless 2 ≤ separation.leftIndex ∧ 1 ≤ separation.rightIndex ∧ 0 < gap ∧
+          let first := intrinsic.left.view.root.approximation.sample separation.left.index
+          let second := intrinsic.right.view.root.approximation.sample separation.right.index
+          unless 2 ≤ separation.left.index ∧ 1 ≤ separation.right.index ∧ 0 < gap ∧
               gap ^ 2 ≤ Data.Gaussian.Norm.Basic.normSq (first - second) do
             throw (IO.userError "the other positive quartic root lost its actual paid positive separation")
           match other.decision with

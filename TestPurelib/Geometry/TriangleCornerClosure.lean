@@ -2,6 +2,7 @@ module
 
 import Purelib.Geometry.Triangles.BoxRefinement.CornerClosure
 meta import Purelib.Geometry.Triangles.BoxRefinement.CornerClosure
+import Purelib.Geometry.Triangles.SignedArea
 
 /-! Ordinary-import checks for the finite clearance of original face occurrences. -/
 
@@ -18,7 +19,7 @@ open Purelib.Geometry.Triangles.Crossing.Chain (point)
 open Purelib.Topology.Mesh.CoordinateTriangulation (CoordinateTriangle)
 open Purelib.Geometry.Rational (Box)
 open Purelib.Geometry.Rational.Box.Gaussian
-open Purelib.Integration.Energy.AffineTriangle (coordinateTriangleArea)
+open Purelib.Geometry.Triangles.SignedArea (coordinateTriangleArea)
 
 /-- The original triangle in positive orientation. -/
 private def forward : CoordinateTriangle := ⟨⟨0, 0⟩, ⟨1, 0⟩, ⟨0, 1⟩⟩

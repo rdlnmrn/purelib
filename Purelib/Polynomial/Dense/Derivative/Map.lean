@@ -47,6 +47,46 @@ private theorem point_one (cyclic : Cyclic (Shift.matrix L 2)) (root : L) :
   have next : (1 : Fin 2).val = (0 : Fin 2).val + 1 := by decide
   rw [ite_eq_right different, ite_eq_left next, zero_add]
 
+/-- An injective, additive coefficient map commutes with the automatic derivative.
+
+Mapping the two accumulators after each Horner step preserves the original
+finite derivative state. The derivative needs only polynomial addition and shift.
+-/
+theorem map_derivative {E : Type*} [ExplicitField E] [DecidableEq E] (function : K → E)
+    (mapZero : function 0 = 0) (injective : Function.Injective function)
+    (mapAdd : ∀ left right, function (left + right) = function left + function right)
+    (polynomial : DensePolynomial K) :
+    Dense.Map.map function (derivative polynomial) = derivative (Dense.Map.map function polynomial) := by
+  let mapState (state : DensePolynomial K × DensePolynomial K) :=
+    (Dense.Map.map function state.1, Dense.Map.map function state.2)
+  have step (state : DensePolynomial K × DensePolynomial K) (coefficient : K) :
+      mapState (derivativeStep state coefficient) =
+        derivativeStep (mapState state) (function coefficient) := by
+    unfold mapState derivativeStep
+    dsimp only
+    rw [Dense.Map.map_add function mapZero injective mapAdd,
+      Dense.Map.map_add function mapZero injective mapAdd,
+      Dense.Map.map_shift function mapZero injective,
+      Dense.Map.map_shift function mapZero injective, Dense.Map.map_constant]
+  have fold : ∀ (coefficients : List K) (state : DensePolynomial K × DensePolynomial K),
+      mapState (coefficients.foldl derivativeStep state) =
+        (coefficients.map function).foldl derivativeStep (mapState state) := by
+    intro coefficients
+    induction coefficients with
+    | nil => intro _; rfl
+    | cons coefficient rest previous =>
+      intro state
+      change mapState (rest.foldl derivativeStep (derivativeStep state coefficient)) =
+        (rest.map function).foldl derivativeStep (derivativeStep (mapState state) (function coefficient))
+      rw [← step]
+      exact previous (derivativeStep state coefficient)
+  have agreement := congrArg Prod.snd (fold polynomial.coeffs (0, 0))
+  change Dense.Map.map function (derivative polynomial) =
+    (((polynomial.coeffs.map function).foldl derivativeStep
+      (Dense.Map.map function (0 : DensePolynomial K), Dense.Map.map function (0 : DensePolynomial K))).2) at agreement
+  rw [Dense.Map.map_zero_polynomial] at agreement
+  exact agreement
+
 /-- An interpreted original derivative-state scan retains the same two original Horner column entries. -/
 private theorem fold_readback (function : K → L) (mapZero : function 0 = 0)
     (injective : Function.Injective function)

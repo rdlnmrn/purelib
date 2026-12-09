@@ -1,7 +1,7 @@
 module
 
-public import Purelib.Computation.Machine.Halting
-public import TestPurelib.Computation.Machine.Simulation
+import Purelib.Computation.Machine.Halting
+import TestPurelib.Computation.Machine.Simulation
 
 /-! # First-stage zero, delayed detection, bounded absence and persistence -/
 

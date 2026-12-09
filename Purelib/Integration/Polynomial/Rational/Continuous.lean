@@ -1,6 +1,6 @@
 module
 public import Purelib.Polynomial.Dense.Rational.Bounds.Uniform
-public import Purelib.Integration.Cell.Source.Continuous.Comparison
+import Purelib.Integration.Cell.Source.Continuous.Comparison
 public import Purelib.Integration.Cell.Source.Continuous.Producer
 
 /-!

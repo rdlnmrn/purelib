@@ -98,17 +98,23 @@ denominator or its next state and progress witness. -/
     { result : Acquisition.Step.StepResult matrix tau retained.val.search //
       result = Acquisition.Step.step matrix tau retained.val.search }
 
+set_option genInjectivity false in
 /-- The actual algebraic row decision and its complete retained head request.
 
 The original result retains either its successful head or its exact zero
 obstruction, and is tied to the decision of the same cached rows. -/
-@[expose] def Decision {tau : CoherentNamed} {input : Provenance.Algebraic.Sidecar tau}
+structure Decision {tau : CoherentNamed} {input : Provenance.Algebraic.Sidecar tau}
     {matrix : IntegralMatrix} {remaining : List IntegralMatrix}
-    (request : HeadRequest input matrix remaining) : Type 1 :=
-  Σ retained : { value : HeadRequest input matrix remaining // value = request },
-    { result : Except (Integral.Algebraic.Obstruction retained.val.rows)
-        (Σ preparation : HeadPreparation tau matrix, RetainedHead retained.val.rows preparation) //
-      result = retained.val.rows.step }
+    (request : HeadRequest input matrix remaining) : Type 1 where
+  /-- The retained original head request. -/
+  retained : HeadRequest input matrix remaining
+  /-- The retained request is the supplied request. -/
+  retained_eq : retained = request
+  /-- The actual algebraic row decision result. -/
+  result : Except (Integral.Algebraic.Obstruction retained.rows)
+    (Σ preparation : HeadPreparation tau matrix, RetainedHead retained.rows preparation)
+  /-- The retained result is computed from the retained request's cached rows. -/
+  result_eq : result = retained.rows.step
 
 /-- Inspect the selected numerical head once, retaining its actual result and rows. -/
 @[expose, noinline, nospecialize] def HeadRequest.preflight {tau : CoherentNamed}
@@ -120,7 +126,7 @@ obstruction, and is tied to the decision of the same cached rows. -/
 @[expose, noinline, nospecialize] def HeadRequest.decide {tau : CoherentNamed}
     {input : Provenance.Algebraic.Sidecar tau} {matrix : IntegralMatrix} {remaining : List IntegralMatrix}
     (request : HeadRequest input matrix remaining) : Decision request :=
-  ⟨⟨request, rfl⟩, ⟨request.rows.step, rfl⟩⟩
+  ⟨request, rfl, request.rows.step, rfl⟩
 
 /-- Start a suffix from these rows at a supplied original preparation. -/
 @[expose] def HeadRequest.preparedCursor {tau : CoherentNamed}
@@ -136,27 +142,45 @@ obstruction, and is tied to the decision of the same cached rows. -/
     (head : RetainedHead request.rows preparation) : Cursor input (matrix :: remaining) :=
   request.cursor.source_eq ▸ Cursor.ofHead request.cursor.source head remaining
 
-/-- The selected branch and actual next owner of one retained numerical preflight. -/
-@[expose] def Preflight.Outcome {tau : CoherentNamed} {input : Provenance.Algebraic.Sidecar tau}
-    {matrix : IntegralMatrix} {remaining : List IntegralMatrix}
-    {request : HeadRequest input matrix remaining} (observed : Preflight request) : Type 1 :=
-  (Σ preparation : HeadPreparation tau matrix,
-    { next : Cursor input (matrix :: remaining) // observed.2.val = .ready preparation ∧
-      next = observed.1.val.preparedCursor preparation }) ⊕
-  (Σ next : Acquisition.State matrix tau,
-    Σ progress : Refinement.State.Progress observed.1.val.search next,
-      { resumed : HeadRequest input matrix remaining // observed.2.val = .progressed next progress ∧
-        resumed = observed.1.val.resume next })
+section
 
-/-- The selected branch and actual next owner of one retained algebraic decision. -/
-@[expose] def Decision.Outcome {tau : CoherentNamed} {input : Provenance.Algebraic.Sidecar tau}
+attribute [local irreducible] HeadRequest.preparedCursor HeadRequest.resume HeadRequest.decidedCursor
+  Purelib.Approximation.Matrix.Operational.Integral.Basic.integralGeometricMatrix
+  Purelib.Approximation.Matrix.Operational.Integral.Basic.integralNamedMatrix
+
+set_option genInjectivity false in
+/-- The selected branch and actual next owner of one retained numerical preflight. -/
+inductive Preflight.Outcome {tau : CoherentNamed} {input : Provenance.Algebraic.Sidecar tau}
     {matrix : IntegralMatrix} {remaining : List IntegralMatrix}
-    {request : HeadRequest input matrix remaining} (observed : Decision request) : Type 1 :=
-  (Σ preparation : HeadPreparation tau matrix,
-    Σ head : RetainedHead observed.1.val.rows preparation,
-      { next : Cursor input (matrix :: remaining) // observed.2.val = .ok ⟨preparation, head⟩ ∧
-        next = observed.1.val.decidedCursor head }) ⊕
-  { obstruction : Integral.Algebraic.Obstruction observed.1.val.rows // observed.2.val = .error obstruction }
+    {request : HeadRequest input matrix remaining} (observed : Preflight request) : Type 1 where
+  /-- The preflight prepared the head denominator and started the suffix cursor. -/
+  | ready (preparation : HeadPreparation tau matrix)
+      (next : Cursor input (matrix :: remaining))
+      (selected : observed.2.val = .ready preparation)
+      (next_eq : next = observed.1.val.preparedCursor preparation)
+  /-- The preflight progressed the head search and retained the resumed head request. -/
+  | progressed (next : Acquisition.State matrix tau)
+      (progress : Refinement.State.Progress observed.1.val.search next)
+      (resumed : HeadRequest input matrix remaining)
+      (selected : observed.2.val = .progressed next progress)
+      (resumed_eq : resumed = observed.1.val.resume next)
+
+set_option genInjectivity false in
+/-- The selected branch and actual next owner of one retained algebraic decision. -/
+inductive Decision.Outcome {tau : CoherentNamed} {input : Provenance.Algebraic.Sidecar tau}
+    {matrix : IntegralMatrix} {remaining : List IntegralMatrix}
+    {request : HeadRequest input matrix remaining} (observed : Decision request) : Type 1 where
+  /-- The row decision succeeded with a prepared head and started the suffix cursor. -/
+  | ready (preparation : HeadPreparation tau matrix)
+      (head : RetainedHead observed.retained.rows preparation)
+      (next : Cursor input (matrix :: remaining))
+      (selected : observed.result = .ok ⟨preparation, head⟩)
+      (next_eq : next = observed.retained.decidedCursor head)
+  /-- The row decision produced an exact zero obstruction. -/
+  | zero (obstruction : Integral.Algebraic.Obstruction observed.retained.rows)
+      (selected : observed.result = .error obstruction)
+
+end
 
 /-- Retain the preflight and continue using the payload of its actual selected branch.
 
@@ -169,10 +193,10 @@ same original head search and cached rows. Neither branch repeats the inspection
   match selected : observed.2.val with
   | .ready preparation =>
       let next := observed.1.val.preparedCursor preparation
-      exact ⟨⟨observed, rfl⟩, .inl ⟨preparation, ⟨next, selected, rfl⟩⟩⟩
+      exact ⟨⟨observed, rfl⟩, .ready preparation next selected rfl⟩
   | .progressed next progress =>
       let resumed := observed.1.val.resume next
-      exact ⟨⟨observed, rfl⟩, .inr ⟨next, progress, ⟨resumed, selected, rfl⟩⟩⟩
+      exact ⟨⟨observed, rfl⟩, .progressed next progress resumed selected rfl⟩
 
 /-- Retain the row decision and continue using its actual successful head or zero obstruction.
 
@@ -182,11 +206,11 @@ The zero branch returns the same original row obstruction without another decisi
     {input : Provenance.Algebraic.Sidecar tau} {matrix : IntegralMatrix} {remaining : List IntegralMatrix}
     {request : HeadRequest input matrix remaining} (observed : Decision request) :
     Σ retained : { value : Decision request // value = observed }, Outcome retained.val := by
-  match selected : observed.2.val with
-  | .error obstruction => exact ⟨⟨observed, rfl⟩, .inr ⟨obstruction, selected⟩⟩
+  match selected : observed.result with
+  | .error obstruction => exact ⟨⟨observed, rfl⟩, .zero obstruction selected⟩
   | .ok ⟨preparation, head⟩ =>
-      let next := observed.1.val.decidedCursor head
-      exact ⟨⟨observed, rfl⟩, .inl ⟨preparation, head, ⟨next, selected, rfl⟩⟩⟩
+      let next := observed.retained.decidedCursor head
+      exact ⟨⟨observed, rfl⟩, .ready preparation head next selected rfl⟩
 
 end Purelib.Approximation.Gaussian.FractionalAction.Integral.Acquisition.Fold.Algebraic.Run
 

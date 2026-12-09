@@ -138,6 +138,33 @@ theorem close {value : Gaussian.Name.Coherent.CoherentNamed} {state : value.name
 end RebasedReading
 
 set_option genInjectivity false in
+/-- Cached scalar budgets and geometric-search index for a continued inverse-root request. -/
+structure InverseRequestBudget where
+  /-- The cached quarter-target comparison budget. -/
+  budget : Coordinate
+  /-- The cached numerator-error target before division by the root lower bound. -/
+  numeratorTarget : Coordinate
+  /-- The cached relative root-residual request. -/
+  error : Coordinate
+  /-- The retained polynomial-refinement floor. -/
+  index : Nat
+
+set_option genInjectivity false in
+/-- Exact scalar budget equations, positivity and geometric-search law for an inverse-root request. -/
+structure InverseRequestBudgetLaws (rootLower target : Coordinate) (floor : Nat)
+    (scales : InverseRequestBudget) : Prop where
+  /-- The comparison budget is exactly one quarter of the target. -/
+  budget_eq : scales.budget = target / 4
+  /-- The numerator target is half the budget times the retained root lower bound. -/
+  numeratorTarget_eq : scales.numeratorTarget = scales.budget * rootLower / 2
+  /-- The residual request is the minimum of one divided by 4096 and one sixteenth of the numerator target. -/
+  error_eq : scales.error = min (1 / 4096) (scales.numeratorTarget / 16)
+  /-- The retained residual request is strictly positive. -/
+  error_positive : 0 < scales.error
+  /-- The index is the first geometric-quarter search result at or beyond the requested floor. -/
+  index_eq : scales.index = firstQuarterBelow (1 / 256) floor scales.numeratorTarget
+
+set_option genInjectivity false in
 open Purelib.Riemann in
 open Purelib.Approximation in
 /-- A cached residual attempt with independent polynomial and owner-reading floors.
@@ -148,28 +175,81 @@ structure InverseRequestData (value : Gaussian.Name.Coherent.CoherentNamed)
     (residual : (error : Coordinate) → 0 < error → value.name.process.State)
     (rootLower : Coordinate) {parameter : Gaussian} (owner : RootContinuation.CertifiedSquareRoot.Certificate parameter)
     (domain : Prop) (target : Coordinate) (floor : Nat) where
-  /-- The requested squared inverse error is strictly positive. -/ positive : 0 < target
-  /-- The requested point satisfies the retained domain condition. -/ inside : domain
-  /-- The cached quarter-target comparison budget. -/ budget : Coordinate
-  /-- The comparison budget is exactly one quarter of the target. -/ budget_eq : budget = target / 4
-  /-- The cached numerator-error target before division by the root lower bound. -/ numeratorTarget : Coordinate
-  /-- The numerator target is half the budget times the retained root lower bound. -/ numeratorTarget_eq :
-    numeratorTarget = budget * rootLower / 2
-  /-- The cached relative root-residual request. -/ error : Coordinate
-  /-- The residual request is the minimum of one divided by 4096 and one sixteenth of the numerator target. -/ error_eq
-    : error = min (1 / 4096) (numeratorTarget / 16)
-  /-- The retained residual request is strictly positive. -/ error_positive : 0 < error
-  /-- The retained process state produced by the residual request. -/ state : value.name.process.State
-  /-- The state is exactly the result of the supplied residual procedure at the cached request. -/ state_eq : state =
-    residual error error_positive
-  /-- The cached root witness and comparison scaled by both positive root lower bounds. -/ observation : RebasedReading
-    value state owner.value.name
-    (budget * (rootLower * owner.apart.certificate.lowerSq)) floor
-  /-- The retained polynomial-refinement floor. -/ index : Nat
-  /-- The index is the first geometric-quarter search result at or beyond the requested floor. -/ index_eq : index =
-    firstQuarterBelow (1 / 256) floor numeratorTarget
+  /-- The requested squared inverse error is strictly positive. -/
+  positive : 0 < target
+  /-- The requested point satisfies the retained domain condition. -/
+  inside : domain
+  /-- Cached scalar budgets and polynomial-refinement index. -/
+  scales : InverseRequestBudget
+  /-- Exact equations and positivity laws for the cached scalar budgets and index. -/
+  scaleLaws : InverseRequestBudgetLaws rootLower target floor scales
+  /-- The retained process state produced by the residual request. -/
+  state : value.name.process.State
+  /-- The state is exactly the result of the supplied residual procedure at the cached request. -/
+  state_eq : state = residual scales.error scaleLaws.error_positive
+  /-- The cached root witness and comparison scaled by both positive root lower bounds. -/
+  observation : RebasedReading value state owner.value.name
+    (scales.budget * (rootLower * owner.apart.certificate.lowerSq)) floor
 
 constructive_injectivity InverseRequestData
+
+namespace InverseRequestData
+
+section
+open Purelib.Riemann
+open Purelib.Approximation
+
+variable {value : Gaussian.Name.Coherent.CoherentNamed}
+  {residual : (error : Coordinate) → 0 < error → value.name.process.State}
+  {rootLower : Coordinate} {parameter : Gaussian}
+  {owner : RootContinuation.CertifiedSquareRoot.Certificate parameter}
+  {domain : Prop} {target : Coordinate} {floor : Nat}
+
+/-- The cached quarter-target comparison budget. -/
+abbrev budget (request : InverseRequestData value residual rootLower owner domain target floor) : Coordinate :=
+  request.scales.budget
+
+/-- The comparison budget is exactly one quarter of the target. -/
+theorem budget_eq (request : InverseRequestData value residual rootLower owner domain target floor) :
+    request.budget = target / 4 :=
+  request.scaleLaws.budget_eq
+
+/-- The cached numerator-error target before division by the root lower bound. -/
+abbrev numeratorTarget (request : InverseRequestData value residual rootLower owner domain target floor) :
+    Coordinate :=
+  request.scales.numeratorTarget
+
+/-- The numerator target is half the budget times the retained root lower bound. -/
+theorem numeratorTarget_eq (request : InverseRequestData value residual rootLower owner domain target floor) :
+    request.numeratorTarget = request.budget * rootLower / 2 :=
+  request.scaleLaws.numeratorTarget_eq
+
+/-- The cached relative root-residual request. -/
+abbrev error (request : InverseRequestData value residual rootLower owner domain target floor) : Coordinate :=
+  request.scales.error
+
+/-- The residual request is the minimum of one divided by 4096 and one sixteenth of the numerator target. -/
+theorem error_eq (request : InverseRequestData value residual rootLower owner domain target floor) :
+    request.error = min (1 / 4096) (request.numeratorTarget / 16) :=
+  request.scaleLaws.error_eq
+
+/-- The retained residual request is strictly positive. -/
+theorem error_positive (request : InverseRequestData value residual rootLower owner domain target floor) :
+    0 < request.error :=
+  request.scaleLaws.error_positive
+
+/-- The retained polynomial-refinement floor. -/
+abbrev index (request : InverseRequestData value residual rootLower owner domain target floor) : Nat :=
+  request.scales.index
+
+/-- The index is the first geometric-quarter search result at or beyond the requested floor. -/
+theorem index_eq (request : InverseRequestData value residual rootLower owner domain target floor) :
+    request.index = firstQuarterBelow (1 / 256) floor request.numeratorTarget :=
+  request.scaleLaws.index_eq
+
+end
+
+end InverseRequestData
 
 open Purelib.Riemann in
 /-- The exact inverse-request interface for a continued point and a specified equivalent root owner. -/
@@ -205,8 +285,8 @@ geometric search use the same positive target and requested floor. -/
     (budget * (patch.rootLower * owner.apart.certificate.lowerSq))
     (Arithmetic.mul_pos_direct budgetPositive
       (Arithmetic.mul_pos_direct patch.rootLower_positive owner.apart.certificate.positive)) floor
-  ⟨positive, inside, budget, rfl, numeratorTarget, rfl, error, rfl, errorPositive, state, rfl,
-    observation, firstQuarterBelow (1 / 256) floor numeratorTarget, rfl⟩
+  ⟨positive, inside, ⟨budget, numeratorTarget, error, firstQuarterBelow (1 / 256) floor numeratorTarget⟩,
+    ⟨rfl, rfl, rfl, errorPositive, rfl⟩, state, rfl, observation⟩
 
 variable {sample : Point patch point} {owner : RootContinuation.CertifiedSquareRoot.Certificate
   (polynomial.eval point)}

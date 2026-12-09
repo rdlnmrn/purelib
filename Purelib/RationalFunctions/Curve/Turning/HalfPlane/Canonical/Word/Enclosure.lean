@@ -50,9 +50,9 @@ retains exactly its supplied quarter heads and period observations.
     CoverSources.ofEnclosure (roots index) (scans index).traversal.cover (first index) (last index) (raw index)
       ((rawOriginal index).trans (congrArg (fun actual => (roots index).turningExpression actual 1)
         (partialsOriginal index)))
-  let banks : Covers roots scans raw (fun index => (enclosed.get index).1)
-      (fun index => (enclosed.get index).2.1) (fun index => (enclosed.get index).2.2.1) :=
-    DependentVector.ofFn (fun index => (enclosed.get index).2.2.2)
+  let banks : Covers roots scans raw (fun index => (enclosed.get index).lower)
+      (fun index => (enclosed.get index).upper) (fun index => (enclosed.get index).numerator) :=
+    DependentVector.ofFn (fun index => (enclosed.get index).sources)
   let programs := fun index => (banks.get index).whole.program
   have admitted (index : Fin count) : (programs index).Admits ((roots index).turningCoefficient 1) := by
     apply (banks.get index).whole_admitted (partials index) (partialsOriginal index) (rawOriginal index) _ (by decide)

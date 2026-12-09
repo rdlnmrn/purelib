@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Polynomial.Laurent.WienerHopf
-public import Purelib.Polynomial.Laurent.Toeplitz.Forced
+import Purelib.Polynomial.Laurent.Toeplitz.Forced
 import Purelib.System.IO
 
 /-!
@@ -44,12 +44,12 @@ theorem b1_wiener_hopf_and_forced_contracts {source : LaurentPolynomial} {normal
     (comp : Comparison normalized paths clearance) (z : Canonical) (hz : z ≠ 0) :
     let wh := factor comp
     wh.winding = -comp.index ∧
-    wh.insideDegree = normalized.zeroMultiplicity + wh.coreInsideDegree ∧
-    wh.outsidePoly.eval 0 * wh.outsideConstInv = 1 ∧
+    wh.inside.degree = normalized.zeroMultiplicity + wh.inside.coreDegree ∧
+    wh.outside.poly.eval 0 * wh.outside.constInv = 1 ∧
     wh.extension.embed (source.eval z) =
       wh.extension.embed (zPow wh.winding z) * wh.evalMinus z * wh.evalPlus z := by
   let wh := factor comp
-  exact ⟨wh.winding_eq_neg_index, wh.zero_compensation_deg, wh.outsideConst_unit,
+  exact ⟨wh.winding_eq_neg_index, wh.inside.zero_compensation_deg, wh.outside.const_unit,
     wh.laurent_factor_eval hz⟩
 
 /-- Helper to prepare a scalar `Toeplitz.Comparison` and check Wiener–Hopf factorization
@@ -67,8 +67,8 @@ private def checkCompatible (label : String) (source : LaurentPolynomial) (depth
           let wh := factor comp
           assertTrue s!"{label}: winding={wh.winding} expected={expectedWinding}"
             (wh.winding == expectedWinding)
-          assertTrue s!"{label}: insideDeg={wh.insideDegree} expected={expectedInDeg}"
-            (wh.insideDegree == expectedInDeg)
+          assertTrue s!"{label}: insideDeg={wh.inside.degree} expected={expectedInDeg}"
+            (wh.inside.degree == expectedInDeg)
           assertTrue s!"{label}: zeroMult={norm.zeroMultiplicity} expected={expectedZeroMult}"
             (norm.zeroMultiplicity == expectedZeroMult)
           -- Verify exact Wiener-Hopf factorization at sample nonzero point z = 3
@@ -77,8 +77,11 @@ private def checkCompatible (label : String) (source : LaurentPolynomial) (depth
           let rhs := wh.extension.embed (zPow wh.winding zSample) * wh.evalMinus zSample * wh.evalPlus zSample
           assertTrue s!"{label}: WH pointwise identity at z=3" (decide (lhs = rhs))
           match solve comp forcing with
-          | @ForcedOutcome.compatible _ _ _ _ _ _ Scalar _ _ emb inPoly _ _ _ _ _
-              kerDim cokerDim _ _ _ uSol _ _ kerSeq _ _ _ _ _ =>
+          | @ForcedOutcome.compatible _ _ _ _ _ _ Scalar _ _ emb inPoly _ _ dims sol =>
+              let kerDim := dims.kernelDim
+              let cokerDim := dims.cokerDim
+              let uSol := sol.particular
+              let kerSeq := sol.kernelSeq
               assertTrue s!"{label}: kerDim={kerDim} expected={expectedKer}" (kerDim == expectedKer)
               assertTrue s!"{label}: cokerDim={cokerDim} expected={expectedCoker}" (cokerDim == expectedCoker)
               let mapped := Map.map emb norm.polynomial
@@ -94,7 +97,7 @@ private def checkCompatible (label : String) (source : LaurentPolynomial) (depth
                 let tailVal := applyPoly inPoly uSol t
                 assertTrue s!"{label}: decaying tail t={t}" (decide (tailVal = 0))
               Purelib.System.IO.println
-                s!"PASS [{label}]: w={wh.winding} inDeg={wh.insideDegree} ker={kerDim} coker={cokerDim}"
+                s!"PASS [{label}]: w={wh.winding} inDeg={wh.inside.degree} ker={kerDim} coker={cokerDim}"
           | @ForcedOutcome.obstructed .. =>
               throw (IO.userError s!"FAIL [{label}]: expected compatible, got obstructed")
       | .contact .. => throw (IO.userError s!"FAIL [{label}]: unexpected unit-circle contact")

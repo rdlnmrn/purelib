@@ -34,7 +34,7 @@ import Purelib.Integration.Path.PairedIncrementArea
 import Purelib.Polynomial.Geometry.Grid.Extension
 import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Topology.Surface.Sewing.SewingRetraction
-public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.WordObservations
+import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Readings.WordObservations
 
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Paired.PolygonRequests
 import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.Inclusion.HoleRequests

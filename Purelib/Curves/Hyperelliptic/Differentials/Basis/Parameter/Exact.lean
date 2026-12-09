@@ -29,6 +29,7 @@ open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Basic (OddPowerDifferen
 open Purelib.Curves.Hyperelliptic.Differentials.OddPower.Reduction (Chain Preparation)
 open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Polynomial.Dense
+open Purelib.Polynomial.Dense.Basic (DensePolynomial)
 open Purelib.Polynomial.Dense.Basic.DensePolynomial
 
 variable {polynomial : Coefficients}
@@ -171,19 +172,36 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {jet : Jet curve}
 
 namespace Reduced
 
+section
+
+variable {numerator : DensePolynomial Canonical} {scale : Canonical}
+variable (reduced : Reduced curve jet preparation
+  (OddPowerDifferential.ofCoefficients curve.polynomial numerator 1 scale))
+
+/-- Both retained exact primitives use one ordinate in the denominator and have their original formal derivatives. -/
+theorem exactPrimitive_certificates :
+    reduced.chain.1.primitive.denominatorPairs = 0 ∧ reduced.degree.primitive.denominatorPairs = 0 ∧
+      reduced.chain.1.primitive.coefficient.derivative.Equal reduced.chain.1.specification.differential.coefficient ∧
+      reduced.degree.primitive.coefficient.derivative.Equal reduced.degree.specification.differential.coefficient :=
+  ⟨reduced.chain.1.primitive_pairs, congrArg OddPowerDifferential.denominatorPairs reduced.degree.primitive_eq,
+    reduced.chain.1.specification.coefficient_derivative_equal,
+    reduced.degree.specification.coefficient_derivative_equal⟩
+
+end
+
 /-- The rational primitive obtained by adding the same retained denominator and degree primitives.
 
 The stored chain and degree reduction supply the terms. The original
 reductions are consumed as given.
 -/
 def primitiveExpression (reduced : Reduced curve jet preparation input) : Expression curve.polynomial :=
-  (chainPrimitive reduced.1).add reduced.2.1.val.primitive.coefficient
+  (chainPrimitive reduced.chain).add reduced.degree.primitive.coefficient
 
 /-- The retained sum is admitted wherever the original affine radicand is nonzero. -/
 theorem primitiveExpression_defined (reduced : Reduced curve jet preparation input) (point : Canonical)
     (regular : curve.polynomial.eval point ≠ 0) : reduced.primitiveExpression.Defined point :=
-  Expression.defined_add _ _ point (chainPrimitive_defined point regular reduced.1)
-    (coefficient_defined reduced.2.1.val.primitive point regular)
+  Expression.defined_add _ _ point (chainPrimitive_defined point regular reduced.chain)
+    (coefficient_defined reduced.degree.primitive point regular)
 
 /-- The retained rational primitive has a nonzero displayed denominator polynomial. -/
 theorem primitiveExpression_nonzero (reduced : Reduced curve jet preparation input) :
@@ -199,11 +217,11 @@ theorem primitiveExpression_nonzero (reduced : Reduced curve jet preparation inp
 private theorem coefficient_mod_exact_of_evaluate (reduced : Reduced curve jet preparation input)
     (representative : OddPowerDifferential curve.polynomial)
     (same : ∀ point : Canonical, curve.polynomial.eval point ≠ 0 →
-      representative.coefficient.evaluate point = reduced.2.1.val.remainder.coefficient.evaluate point) :
+      representative.coefficient.evaluate point = reduced.degree.remainder.coefficient.evaluate point) :
     input.coefficient.Equal (representative.coefficient.add reduced.primitiveExpression.derivative) := by
   apply equal_of_evaluate_where _ _ curve.polynomial curve.nonzero
   intro point regular
-  let degree := reduced.2.1.val
+  let degree := reduced.degree
   have inputDomain := coefficient_defined input point regular
   have basisDomain := coefficient_defined representative point regular
   have primitiveDomain := reduced.primitiveExpression_defined point regular
@@ -212,21 +230,22 @@ private theorem coefficient_mod_exact_of_evaluate (reduced : Reduced curve jet p
   have degreeDomain := coefficient_defined degree.specification.differential point regular
   have remainderDomain := coefficient_defined degree.remainder point regular
   have degreeEq := degree.coefficient_equal.evaluate_eq point
-    (coefficient_defined reduced.1.remainder point regular)
+    (coefficient_defined reduced.chain.remainder point regular)
     (Expression.defined_add _ _ point remainderDomain degreeDomain)
   have basisEq := same point regular
   rewrite [Expression.evaluate_add _ _ point remainderDomain degreeDomain, ← basisEq] at degreeEq
-  have chainDomain := chainPrimitive_defined point regular reduced.1
+  have chainDomain := chainPrimitive_defined point regular reduced.chain
   have lastDomain := coefficient_defined degree.primitive point regular
   have chainDerivative := Expression.defined_derivative _ point chainDomain regular
   have lastDerivative := Expression.defined_derivative _ point lastDomain regular
-  have derivativeEq := (Expression.derivative_add (chainPrimitive reduced.1) degree.primitive.coefficient).evaluate_eq
+  have derivativeEq := (Expression.derivative_add (chainPrimitive reduced.chain)
+    degree.primitive.coefficient).evaluate_eq
     point primitiveDerivative (Expression.defined_add _ _ point chainDerivative lastDerivative)
   have lastEq := degree.specification.coefficient_derivative_equal.evaluate_eq point lastDerivative degreeDomain
   rewrite [Expression.evaluate_add _ _ point chainDerivative lastDerivative, lastEq] at derivativeEq
   rewrite [Expression.evaluate_add _ _ point basisDomain primitiveDerivative,
-    chain_split point regular reduced.1, degreeEq]
-  change _ = _ + ((chainPrimitive reduced.1).add degree.primitive.coefficient).derivative.evaluate point
+    chain_split point regular reduced.chain, degreeEq]
+  change _ = _ + ((chainPrimitive reduced.chain).add degree.primitive.coefficient).derivative.evaluate point
   rewrite [derivativeEq]
   apply Pair.ext
   · simp only [Pair.add_re]; ring1
@@ -238,8 +257,8 @@ This identity uses the stored lowering and degree primitives regardless of
 whether the remainder's infinity decomposition succeeds.
 -/
 theorem coefficient_mod_remainder (reduced : Reduced curve jet preparation input) :
-    input.coefficient.Equal (reduced.2.1.val.remainder.coefficient.add reduced.primitiveExpression.derivative) :=
-  coefficient_mod_exact_of_evaluate reduced reduced.2.1.val.remainder (fun _ _ => rfl)
+    input.coefficient.Equal (reduced.degree.remainder.coefficient.add reduced.primitiveExpression.derivative) :=
+  coefficient_mod_exact_of_evaluate reduced reduced.degree.remainder (fun _ _ => rfl)
 
 /-- A successful bounded decomposition represents the original differential modulo the retained exact primitive.
 
@@ -249,30 +268,30 @@ degree parity once the original infinity decomposition has succeeded.
 -/
 theorem coefficient_mod_exact (reduced : Reduced curve jet preparation input)
     (coordinates : {value // combination curve jet value =
-      (reduced.2.1.val.remainder.numerator.scale reduced.2.1.val.remainder.scale).normalize}) :
+      (reduced.degree.remainder.numerator.scale reduced.degree.remainder.scale).normalize}) :
     input.coefficient.Equal
       ((differential curve jet coordinates.val).coefficient.add reduced.primitiveExpression.derivative) := by
   let basis := differential curve jet coordinates.val
   apply coefficient_mod_exact_of_evaluate reduced basis
   intro point regular
-  exact (decomposeReduced_coefficient_equal curve jet preparation reduced.1.remainder reduced.2.1.val
+  exact (decomposeReduced_coefficient_equal curve jet preparation reduced.chain.remainder reduced.degree
     coordinates.val coordinates.property).evaluate_eq point
-    (coefficient_defined basis point regular) (coefficient_defined reduced.2.1.val.remainder point regular)
+    (coefficient_defined basis point regular) (coefficient_defined reduced.degree.remainder point regular)
 
 /-- Read the difference of the original affine remainder and one actual basis evaluation. -/
 private theorem remainder_difference_evaluate (reduced : Reduced curve jet preparation input)
     (other : Purelib.Data.Vector Canonical (2 * genus)) (point : Canonical) :
-    let remainder := reduced.2.1.val.remainder
+    let remainder := reduced.degree.remainder
     (Expression.oddReciprocal curve.polynomial 0
       ((remainder.numerator.scale remainder.scale).normalize - combination curve jet other)).evaluate point =
       remainder.coefficient.evaluate point + -(differential curve jet other).coefficient.evaluate point := by
-  let remainder := reduced.2.1.val.remainder
+  let remainder := reduced.degree.remainder
   change _ = remainder.coefficient.evaluate point + _
   rewrite [remainder.coefficient_eq, (differential curve jet other).coefficient_eq]
   change _ = (Expression.oddReciprocal curve.polynomial remainder.denominatorPairs
       (remainder.numerator.scale remainder.scale)).evaluate point +
     -(Expression.oddReciprocal curve.polynomial 0 ((combination curve jet other).scale 1)).evaluate point
-  rewrite [show remainder.denominatorPairs = 0 from reduced.2.1.val.remainder_pairs]
+  rewrite [show remainder.denominatorPairs = 0 from reduced.degree.remainder_pairs]
   apply Pair.ext
   · simp only [Pair.add_re, Pair.neg_re, Expression.evaluate_re, Expression.oddReciprocal, eval_zero,
       ExplicitField.zero_div]; ring1
@@ -290,11 +309,11 @@ private theorem remainder_eq_of_mod_exact (reduced : Reduced curve jet preparati
     (other : Purelib.Data.Vector Canonical (2 * genus)) (primitive : Expression curve.polynomial)
     (admitted : primitive.denominator.isZero = false)
     (alternative : input.coefficient.Equal ((differential curve jet other).coefficient.add primitive.derivative)) :
-    (reduced.2.1.val.remainder.numerator.scale reduced.2.1.val.remainder.scale).normalize =
+    (reduced.degree.remainder.numerator.scale reduced.degree.remainder.scale).normalize =
       combination curve jet other := by
   let retained := reduced.primitiveExpression
   let difference := primitive.sub retained
-  let remainder := reduced.2.1.val.remainder
+  let remainder := reduced.degree.remainder
   let numerator := (remainder.numerator.scale remainder.scale).normalize
   let otherBasis := differential curve jet other
   let target := Expression.oddReciprocal curve.polynomial 0
@@ -366,7 +385,7 @@ private theorem remainder_eq_of_mod_exact (reduced : Reduced curve jet preparati
     rewrite [degreeCount_normalize]
     exact (degreeCount_le_coeffs_length _).trans
       ((coeffs_length_scale_le _ _).trans
-        ((degreeCount_le_coeffs_length _).trans reduced.2.1.val.remainder_small))
+        ((degreeCount_le_coeffs_length _).trans reduced.degree.remainder_small))
   have differenceSmall : (numerator - combination curve jet other).degreeCount ≤ curve.polynomial.natDegree - 1 :=
     (degreeCount_sub_le_of_normalized (normalize_normalize _)).trans
       (Purelib.Data.Nat.Order.max_le small (combination_small curve jet other))
@@ -382,7 +401,7 @@ Both sets of coordinates represent the same original normalized remainder.
 -/
 theorem coordinates_unique (reduced : Reduced curve jet preparation input)
     (coordinates : {value // combination curve jet value =
-      (reduced.2.1.val.remainder.numerator.scale reduced.2.1.val.remainder.scale).normalize})
+      (reduced.degree.remainder.numerator.scale reduced.degree.remainder.scale).normalize})
     (other : Purelib.Data.Vector Canonical (2 * genus)) (primitive : Expression curve.polynomial)
     (admitted : primitive.denominator.isZero = false)
     (alternative : input.coefficient.Equal ((differential curve jet other).coefficient.add primitive.derivative)) :
@@ -401,7 +420,7 @@ theorem coordinates_mod_exact_iff (reduced : Reduced curve jet preparation input
     (∃ primitive : Expression curve.polynomial, primitive.denominator.isZero = false ∧
       input.coefficient.Equal ((differential curve jet coordinates).coefficient.add primitive.derivative)) ↔
     combination curve jet coordinates =
-      (reduced.2.1.val.remainder.numerator.scale reduced.2.1.val.remainder.scale).normalize := by
+      (reduced.degree.remainder.numerator.scale reduced.degree.remainder.scale).normalize := by
   constructor
   · intro representation
     obtain ⟨primitive, admitted, exactness⟩ := representation
@@ -413,21 +432,21 @@ theorem coordinates_mod_exact_iff (reduced : Reduced curve jet preparation input
 /-- Select coordinates from the stored decomposition when its original infinity coefficient is zero. -/
 private def coordinates_of_infinity_zero (reduced : Reduced curve jet preparation input)
     (zero : infinityCoefficient curve jet
-      (reduced.2.1.val.remainder.numerator.scale reduced.2.1.val.remainder.scale) = 0) :
+      (reduced.degree.remainder.numerator.scale reduced.degree.remainder.scale) = 0) :
     { coordinates : {value // combination curve jet value =
-      (reduced.2.1.val.remainder.numerator.scale reduced.2.1.val.remainder.scale).normalize} //
-      reduced.2.2 = .inl coordinates } := by
-  cases observed : reduced.2.2 with
+      (reduced.degree.remainder.numerator.scale reduced.degree.remainder.scale).normalize} //
+      reduced.decomposition = .inl coordinates } := by
+  cases observed : reduced.decomposition with
   | inl coordinates => exact ⟨coordinates, rfl⟩
   | inr obstruction => exact (obstruction.property.2 (obstruction.property.1.trans zero)).elim
 
 /-- A basis combination for the original normalized remainder forces its computed infinity coefficient to vanish. -/
 private theorem infinity_zero_of_combination (reduced : Reduced curve jet preparation input)
     (coordinates : {value // combination curve jet value =
-      (reduced.2.1.val.remainder.numerator.scale reduced.2.1.val.remainder.scale).normalize}) :
+      (reduced.degree.remainder.numerator.scale reduced.degree.remainder.scale).normalize}) :
     infinityCoefficient curve jet
-      (reduced.2.1.val.remainder.numerator.scale reduced.2.1.val.remainder.scale) = 0 := by
-  let numerator := reduced.2.1.val.remainder.numerator.scale reduced.2.1.val.remainder.scale
+      (reduced.degree.remainder.numerator.scale reduced.degree.remainder.scale) = 0 := by
+  let numerator := reduced.degree.remainder.numerator.scale reduced.degree.remainder.scale
   have normalization : infinityCoefficient curve jet numerator.normalize = infinityCoefficient curve jet numerator := by
     delta infinityCoefficient
     rewrite [normalize_normalize]
@@ -444,7 +463,7 @@ coefficient to vanish in either parity.
 -/
 theorem infinity_zero_iff_representable (reduced : Reduced curve jet preparation input) :
     infinityCoefficient curve jet
-      (reduced.2.1.val.remainder.numerator.scale reduced.2.1.val.remainder.scale) = 0 ↔
+      (reduced.degree.remainder.numerator.scale reduced.degree.remainder.scale) = 0 ↔
       ∃ coordinates : Purelib.Data.Vector Canonical (2 * genus),
         ∃ primitive : Expression curve.polynomial, primitive.denominator.isZero = false ∧
           input.coefficient.Equal ((differential curve jet coordinates).coefficient.add primitive.derivative) := by
@@ -468,7 +487,7 @@ obstruction is excluded by the zero infinity coefficient.
 -/
 def ofInfinityZero (reduced : Reduced curve jet preparation input)
     (zero : infinityCoefficient curve jet
-      (reduced.2.1.val.remainder.numerator.scale reduced.2.1.val.remainder.scale) = 0) :
+      (reduced.degree.remainder.numerator.scale reduced.degree.remainder.scale) = 0) :
     CoordinateReduction curve jet preparation input :=
   ⟨reduced, reduced.coordinates_of_infinity_zero zero⟩
 
@@ -490,7 +509,7 @@ def ofOdd (reduced : Reduced curve jet preparation input)
 /-- Successful coordinates certify membership of their retained remainder in the actual infinity kernel. -/
 theorem infinity_zero (reduced : CoordinateReduction curve jet preparation input) :
     infinityCoefficient curve jet
-      (reduced.1.2.1.val.remainder.numerator.scale reduced.1.2.1.val.remainder.scale) = 0 :=
+      (reduced.1.degree.remainder.numerator.scale reduced.1.degree.remainder.scale) = 0 :=
   reduced.1.infinity_zero_of_combination reduced.2.val
 
 end CoordinateReduction

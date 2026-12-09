@@ -143,5 +143,18 @@ mapfile -t bulk_right < <(rg -l '"module":"ModularFixture.Right"' .lake/verifica
 test "${#bulk_right[@]}" = 2
 printf '%s\n' 'damaged receipt' > "${bulk_right[0]}"
 check bulk-repaired.json --mode auto | rg 'Verified 3 modules.*Reused 5 of 6 module checks'
+printf '%s\n' 'damaged receipt' > "${bulk_right[1]}"
+check bulk-filtered.json --mode modular | rg 'Verified 3 modules.*Reused 5 of 6 module checks'
+rg -Fq '"only-modules":1' "${bulk_right[1]}"
 test "$(jq -c '{schema,roots,graph_roots:."graph-roots",closure,graph_inputs:."graph-inputs",modules,import_edges:."import-edges"}' sharded.json)" = \
   "$(jq -c '{schema,roots,graph_roots:."graph-roots",closure,graph_inputs:."graph-inputs",modules,import_edges:."import-edges"}' bulk.json)"
+
+rm -rf .lake/verification/modular/passes
+if check bad-nograph.json --no-graph > bad-nograph.log 2>&1; then
+  echo "modular checking allowed --no-graph with --receipt" >&2
+  exit 1
+fi
+"$root/scripts/check-modular.sh" --supervisor "$supervisor" --search-dir lib \
+  --jobs 2 --no-graph --mode modular -- ModularFixture.Left ModularFixture.Leaf |
+  rg 'Verified 2 modules.*Reused 0 of 4 module checks'
+check after-wave.json --mode auto | rg 'Verified 3 modules.*Reused 4 of 6 module checks'

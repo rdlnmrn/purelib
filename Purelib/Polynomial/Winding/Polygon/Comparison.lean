@@ -1,4 +1,6 @@
 module
+import Purelib.Geometry.Rational.Polygon.Chain.Edges
+import Purelib.Data.List.Map
 import Purelib.Data.Gaussian.Basic
 public import Purelib.Data.Gaussian.Sign.CauchyComparison
 import Purelib.Geometry.Rational.Affine.Segment
@@ -14,6 +16,7 @@ import Purelib.Polynomial.Dense.Rational.CauchyIndex.Path
 public import Purelib.Polynomial.Winding.Polygon.Basic
 import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Arithmetic
+import Purelib.Topology.Chain.PathBoundary
 import Purelib.Polynomial.Dense.Evaluation
 import Purelib.Tactic.Ring
 
@@ -46,6 +49,10 @@ completed curve, limiting path, or topological winding construction occurs.
 -/
 
 namespace Purelib.Polynomial.Winding.Polygon.Comparison
+
+open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
+
+universe u v
 
 /-- Complete finite data comparing one source segment with one target
 segment.  `LineData` contains the signed-remainder-chain product and
@@ -111,6 +118,31 @@ inductive ChainHomotopyFormula (p q :
       ChainHomotopyFormula p q
         sourceStart (sourceFinish :: sourceRemaining)
         targetStart (targetFinish :: targetRemaining)
+
+/-- Build the synchronized finite comparison along an original exact endpoint path.
+
+Both readings consume the same ordered labels and retained vertices.
+Each original edge supplies its own complete segment comparison, and
+structural recursion preserves the shared source and target observations.
+-/
+theorem ChainHomotopyFormula.ofPath (p q : CoefficientPolynomial)
+    {Vertex : Type u} {Edge : Type v} {edgeStart edgeFinish : Edge → Vertex}
+    {edges : List Edge} {first last : Vertex}
+    (path : PathEndpoints edgeStart edgeFinish edges first last)
+    (source target : Vertex → Gaussian.Basic.Canonical)
+    (formulas : ∀ edge ∈ edges, SegmentHomotopyFormula p q
+      (source (edgeStart edge)) (source (edgeFinish edge)) (target (edgeStart edge)) (target (edgeFinish edge))) :
+    ChainHomotopyFormula p q (source first) (edges.map fun edge => source (edgeFinish edge))
+      (target first) (edges.map fun edge => target (edgeFinish edge)) := by
+  revert formulas
+  induction path with
+  | nil =>
+      intro _
+      exact .nil _ _
+  | @cons edge remaining last tail previous =>
+      intro formulas
+      exact .cons (formulas edge List.mem_cons_self)
+        (previous (fun next member => formulas next (List.mem_cons_of_mem edge member)))
 
 /-- Concatenate synchronized finite homotopies at their explicitly displayed
 terminal vertices. -/
@@ -185,3 +217,39 @@ theorem closedRaw_eq_of_homotopy
 end Purelib.Polynomial.Winding.Polygon.Comparison
 
 end
+
+public section
+
+namespace Purelib.Polynomial.Winding.Polygon.Comparison
+
+open Purelib.Topology.Chain.PathBoundary (PathEndpoints)
+
+/-- Synchronized comparisons along the same closed finite path preserve its complete ordered index sum.
+
+Each original edge retains both polynomial readings and its segment
+comparison. The same endpoint path closes both readbacks, so the two
+endpoint corrections cancel without changing any occurrence or edge order.
+-/
+theorem pathSum_eq_of_homotopy (p q : CoefficientPolynomial)
+    {Vertex : Type u} {Edge : Type v} {edgeStart edgeFinish : Edge → Vertex}
+    {edges : List Edge} {anchor : Vertex}
+    (path : PathEndpoints edgeStart edgeFinish edges anchor anchor)
+    (source target : Vertex → Gaussian.Basic.Canonical)
+    (formulas : ∀ edge ∈ edges, SegmentHomotopyFormula p q
+      (source (edgeStart edge)) (source (edgeFinish edge)) (target (edgeStart edge)) (target (edgeFinish edge))) :
+    (edges.map fun edge => (Dense.Gaussian.Path.Segment.segment q
+        (target (edgeStart edge)) (target (edgeFinish edge))).doubledWinding).sum =
+      (edges.map fun edge => (Dense.Gaussian.Path.Segment.segment p
+        (source (edgeStart edge)) (source (edgeFinish edge))).doubledWinding).sum := by
+  have endpoints (read : Vertex → Gaussian.Basic.Canonical) :
+      Polygon.Chain.terminal (read anchor) (edges.map fun edge => read (edgeFinish edge)) = read anchor := by
+    have terminal := Polygon.Chain.terminal_of_path (path.mapVertices read)
+    rewrite [List.Map.map_map] at terminal
+    exact terminal
+  have comparison := chainRaw_eq_of_homotopy p q (source anchor) _ (target anchor) _
+    (ChainHomotopyFormula.ofPath p q path source target formulas)
+  rewrite [endpoints source, endpoints target] at comparison
+  exact (Basic.chainRaw_eq_pathSum q path target).symm.trans
+    ((comparison.trans (by ring1)).trans (Basic.chainRaw_eq_pathSum p path source))
+
+end Purelib.Polynomial.Winding.Polygon.Comparison

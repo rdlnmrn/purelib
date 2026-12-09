@@ -4,7 +4,7 @@ import Purelib.Algebra.Semiring.Normalization
 import Purelib.Algebra.Field.ExplicitField
 public import Purelib.Approximation.Gaussian.Division.Cancellation
 public import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian.Readback
-import Purelib.Approximation.Gaussian.Provenance.Power.Nonzero
+public import Purelib.Approximation.Gaussian.Provenance.Power.Nonzero
 import Purelib.Approximation.Gaussian.Division.Prepared.Basic
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Apart

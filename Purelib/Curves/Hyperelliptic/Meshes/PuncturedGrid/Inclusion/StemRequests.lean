@@ -164,33 +164,57 @@ theorem magnitude_nonnegative (fixed : FaceMagnitudeBank domains differential) (
     (Arithmetic.mul_nonneg_direct (by decide) fixed.nonnegative)
 
 set_option genInjectivity false in
+/-- The four retained area and increment subrequests on a paired resplit stem. -/
+structure IncludedStemSubrequests (fixed : FaceMagnitudeBank domains differential)
+    (branch : BranchIsolation.Data.Index branches) (sheet : Fin 2) (target incrementTarget : Rational)
+    (paired : WalkOccurrences.PairedWalk current.mesh (stem bank included branch)) where
+  /-- The original opposite-sheet source-area request on that retained paired placement. -/
+  opposite : AreaRequest fixed paired (target / 4 / 10)
+  /-- The source/chart area request for the retained outward stem sheet. -/
+  outward : SourceChartAreaRequest fixed (paired.sources sheet) (target / 4 / 10)
+  /-- The source/chart area request for the other retained stem sheet. -/
+  other : SourceChartAreaRequest fixed (paired.sources (BranchCutLifts.otherSheet sheet)) (target / 4 / 10)
+  /-- The increment-cancellation request on the same paired stem and original differential. -/
+  increment : IncrementRequest paired domains differential sheet incrementTarget
+
+set_option genInjectivity false in
+/-- Positivity, magnitude, allowance and stage-maximum laws for `IncludedStemRequest`. -/
+structure IncludedStemRequestLaws (fixed : FaceMagnitudeBank domains differential)
+    (branch : BranchIsolation.Data.Index branches) (sheet : Fin 2) (target : Rational)
+    (magnitude incrementTarget : Rational)
+    (paired : WalkOccurrences.PairedWalk current.mesh (stem bank included branch))
+    (subrequests : IncludedStemSubrequests bank included fixed branch sheet target incrementTarget paired)
+    (index : Nat) : Prop where
+  /-- The requested total stem error is strictly positive. -/
+  positive : 0 < target
+  /-- The cached magnitude equals the actual resplit stem and boundary bound. -/
+  magnitude_eq : magnitude = StemRequests.magnitude bank included fixed branch
+  /-- The increment allowance is the weighted share of one quarter of the target. -/
+  incrementTarget_eq : incrementTarget = Weighted.allowance (target / 4) (4 * magnitude)
+  /-- The common stage is the nested maximum of the retained area and increment request stages. -/
+  index_eq : index = max subrequests.opposite.index
+    (max subrequests.outward.index (max subrequests.other.index subrequests.increment.index))
+
+set_option genInjectivity false in
 /-- A paid comparison between a resplit based branch excursion and its retained hole boundary.
 
 One paired stem placement carries the opposite-sheet area, both source/chart comparisons and increment cancellation, all
 paid at a common stage. -/
 structure IncludedStemRequest (fixed : FaceMagnitudeBank domains differential)
     (branch : BranchIsolation.Data.Index branches) (sheet : Fin 2) (target : Rational) where
-  /-- The requested total stem error is strictly positive. -/ positive : 0 < target
-  /-- The cached magnitude bound for the actual resplit stem and hole boundary. -/ magnitude : Rational
-  /-- The cached magnitude equals the actual resplit stem and boundary bound. -/ magnitude_eq : magnitude =
-    StemRequests.magnitude bank included fixed branch
-  /-- The retained allowance for cancellation of the two opposite-sheet stem increments. -/ incrementTarget :
-    Rational
-  /-- The increment allowance is the weighted share of one quarter of the target. -/ incrementTarget_eq :
-    incrementTarget = Weighted.allowance (target / 4) (4 * magnitude)
-  /-- The actual paired placement of the resplit stem on the enlarged mesh. -/ paired : WalkOccurrences.PairedWalk
-    current.mesh (stem bank included branch)
-  /-- The original opposite-sheet source-area request on that retained paired placement. -/ opposite : AreaRequest fixed
-    paired (target / 4 / 10)
-  /-- The source/chart area request for the retained outward stem sheet. -/ outward : SourceChartAreaRequest fixed
-    (paired.sources sheet) (target / 4 / 10)
-  /-- The source/chart area request for the other retained stem sheet. -/ other : SourceChartAreaRequest fixed
-    (paired.sources (BranchCutLifts.otherSheet sheet)) (target / 4 / 10)
-  /-- The increment-cancellation request on the same paired stem and original differential. -/ increment :
-    IncrementRequest paired domains differential sheet incrementTarget
-  /-- The cached common stage paying all four retained request families. -/ index : Nat
-  /-- The common stage is the nested maximum of the retained area and increment request stages. -/ index_eq : index =
-    max opposite.index (max outward.index (max other.index increment.index))
+  /-- The cached magnitude bound for the actual resplit stem and hole boundary. -/
+  magnitude : Rational
+  /-- The retained allowance for cancellation of the two opposite-sheet stem increments. -/
+  incrementTarget : Rational
+  /-- The actual paired placement of the resplit stem on the enlarged mesh. -/
+  paired : WalkOccurrences.PairedWalk current.mesh (stem bank included branch)
+  /-- The four retained area and increment subrequests on this paired stem. -/
+  subrequests : IncludedStemSubrequests bank included fixed branch sheet target incrementTarget paired
+  /-- The cached common stage paying all four retained request families. -/
+  index : Nat
+  /-- Positivity, magnitude, allowance and stage-maximum laws for this stem request. -/
+  laws : IncludedStemRequestLaws bank included fixed branch sheet target magnitude incrementTarget paired
+    subrequests index
 
 constructive_injectivity IncludedStemRequest
 
@@ -200,6 +224,43 @@ variable {bank included} {fixed : FaceMagnitudeBank
   domains differential}
   {branch : BranchIsolation.Data.Index branches} {sheet : Fin 2} {target :
     Rational}
+
+/-- The original opposite-sheet source-area request on the retained paired placement. -/
+abbrev opposite (request : IncludedStemRequest bank included fixed branch sheet target) :=
+  request.subrequests.opposite
+
+/-- The source/chart area request for the retained outward stem sheet. -/
+abbrev outward (request : IncludedStemRequest bank included fixed branch sheet target) :=
+  request.subrequests.outward
+
+/-- The source/chart area request for the other retained stem sheet. -/
+abbrev other (request : IncludedStemRequest bank included fixed branch sheet target) :=
+  request.subrequests.other
+
+/-- The increment-cancellation request on the same paired stem and original differential. -/
+abbrev increment (request : IncludedStemRequest bank included fixed branch sheet target) :=
+  request.subrequests.increment
+
+/-- The requested total stem error is strictly positive. -/
+theorem positive (request : IncludedStemRequest bank included fixed branch sheet target) :
+    0 < target :=
+  request.laws.positive
+
+/-- The cached magnitude equals the actual resplit stem and boundary bound. -/
+theorem magnitude_eq (request : IncludedStemRequest bank included fixed branch sheet target) :
+    request.magnitude = StemRequests.magnitude bank included fixed branch :=
+  request.laws.magnitude_eq
+
+/-- The increment allowance is the weighted share of one quarter of the target. -/
+theorem incrementTarget_eq (request : IncludedStemRequest bank included fixed branch sheet target) :
+    request.incrementTarget = Weighted.allowance (target / 4) (4 * request.magnitude) :=
+  request.laws.incrementTarget_eq
+
+/-- The common stage is the nested maximum of the retained area and increment request stages. -/
+theorem index_eq (request : IncludedStemRequest bank included fixed branch sheet target) :
+    request.index = max request.opposite.index
+      (max request.outward.index (max request.other.index request.increment.index)) :=
+  request.laws.index_eq
 
 /-- Prepare one paired resplit stem and all its area and increment requests using the retained magnitude reference. -/
 @[expose] def build (bank : BasedBranchBank lifted) (included : Extension.CoordinateInclusion
@@ -220,8 +281,9 @@ variable {bank included} {fixed : FaceMagnitudeBank
   let increment := IncrementRequest.build paired domains differential sheet incrementTarget
     (Weighted.allowance_positive quarterPositive
       (Arithmetic.mul_nonneg_direct (by decide) (magnitude_nonnegative bank included fixed branch)))
-  ⟨positive, magnitude, rfl, incrementTarget, rfl, paired, opposite, outward, other, increment,
-    max opposite.index (max outward.index (max other.index increment.index)), rfl⟩
+  ⟨magnitude, incrementTarget, paired, ⟨opposite, outward, other, increment⟩,
+    max opposite.index (max outward.index (max other.index increment.index)),
+    ⟨positive, rfl, rfl, rfl⟩⟩
 
 /-- A sheet differs from its opposite sheet in the double cover. -/
 private theorem otherSheet_different (sheet : Fin 2) :
@@ -277,35 +339,93 @@ theorem OppositeStage (request : IncludedStemRequest bank included fixed branch 
     (bound : Rational) : Prop := bound = 2 * (first.areaBound + 2 * (opposite.areaBound + second.areaBound))
 
 set_option genInjectivity false in
+/-- Owner-identity, residual, bound and target-payment laws for `AreaRealization`. -/
+structure AreaRealizationLaws (request : IncludedStemRequest bank included fixed branch sheet target)
+    (sample : AreaSample (current := current) (domains := domains) (differential := differential))
+    (later : request.index ≤ sample.stage)
+    (selection : IncludedStemRequest bank included fixed branch sheet target)
+    (readingParent : AreaSample (current := current) (domains := domains) (differential := differential))
+    (opposite : OppositePart request sample later)
+    (first : FirstPart request sample opposite)
+    (second : SecondPart request sample opposite)
+    (residual : Gaussian) (areaBound : Rational) : Prop where
+  /-- The retained selection is exactly the supplied request. -/
+  selection_eq : selection = request
+  /-- The retained reading parent is exactly the supplied sample. -/
+  readingParent_eq : readingParent = sample
+  /-- The residual cache satisfies the actual retained chart-area identity. -/
+  residual_eq : ResidualIdentity first second residual
+  /-- The bound cache satisfies the retained three-comparison arithmetic identity. -/
+  areaBound_eq : BoundIdentity opposite first second areaBound
+  /-- The actual residual squared norm is bounded by the cached area bound. -/
+  bounded : normSq residual ≤ areaBound
+  /-- The complete retained area bound is paid by one quarter of the target. -/
+  budget : areaBound ≤ target / 4
+
+set_option genInjectivity false in
 /-- The realized stem-area comparison retaining its exact request and reading parent.
 
 Both source/chart realizations reuse the opposite-sheet source observations; the cached chart residual and bound are
 paid by one quarter of the target. -/
 structure AreaRealization (request : IncludedStemRequest bank included fixed branch sheet target)
-    (sample : AreaSample (current := current) (domains := domains) (differential := differential)) (later :
-      request.index ≤ sample.stage) where
-  /-- The retained stem request used by this realization. -/ selection : IncludedStemRequest bank included fixed branch
-    sheet target
-  /-- The retained selection is exactly the supplied request. -/ selection_eq : selection = request
-  /-- The retained actual triangle reading parent. -/ readingParent : AreaSample (current := current) (domains :=
-    domains) (differential := differential)
-  /-- The retained reading parent is exactly the supplied sample. -/ readingParent_eq : readingParent = sample
-  /-- The actual opposite-sheet area comparison with both acquired source observations retained. -/ opposite :
-    OppositePart request sample later
-  /-- The first source/chart comparison consuming the retained outward source observation. -/ first : FirstPart request
-    sample opposite
-  /-- The second source/chart comparison consuming the retained other-sheet source observation. -/ second : SecondPart
-    request sample opposite
-  /-- The cached signed discrepancy of the two retained stem chart areas. -/ residual : Gaussian
-  /-- The residual cache satisfies the actual retained chart-area identity. -/ residual_eq : ResidualIdentity first
-    second residual
-  /-- The cached complete three-comparison stem-area bound. -/ areaBound : Rational
-  /-- The bound cache satisfies the retained three-comparison arithmetic identity. -/ areaBound_eq : BoundIdentity
-    opposite first second areaBound
-  /-- The actual residual squared norm is bounded by the cached area bound. -/ bounded : normSq residual ≤ areaBound
-  /-- The complete retained area bound is paid by one quarter of the target. -/ budget : areaBound ≤ target / 4
+    (sample : AreaSample (current := current) (domains := domains) (differential := differential))
+    (later : request.index ≤ sample.stage) where
+  /-- The retained stem request used by this realization. -/
+  selection : IncludedStemRequest bank included fixed branch sheet target
+  /-- The retained actual triangle reading parent. -/
+  readingParent : AreaSample (current := current) (domains := domains) (differential := differential)
+  /-- The actual opposite-sheet area comparison with both acquired source observations retained. -/
+  opposite : OppositePart request sample later
+  /-- The first source/chart comparison consuming the retained outward source observation. -/
+  first : FirstPart request sample opposite
+  /-- The second source/chart comparison consuming the retained other-sheet source observation. -/
+  second : SecondPart request sample opposite
+  /-- The cached signed discrepancy of the two retained stem chart areas. -/
+  residual : Gaussian
+  /-- The cached complete three-comparison stem-area bound. -/
+  areaBound : Rational
+  /-- Owner-identity, residual, bound and target-payment laws for this realization. -/
+  laws : AreaRealizationLaws request sample later selection readingParent opposite first second residual areaBound
 
 constructive_injectivity AreaRealization
+
+namespace AreaRealization
+
+variable {request : IncludedStemRequest bank included fixed branch sheet target}
+  {sample : AreaSample (current := current) (domains := domains) (differential := differential)}
+  {later : request.index ≤ sample.stage}
+
+/-- The retained selection is exactly the supplied request. -/
+theorem selection_eq (result : AreaRealization request sample later) :
+    result.selection = request :=
+  result.laws.selection_eq
+
+/-- The retained reading parent is exactly the supplied sample. -/
+theorem readingParent_eq (result : AreaRealization request sample later) :
+    result.readingParent = sample :=
+  result.laws.readingParent_eq
+
+/-- The residual cache satisfies the actual retained chart-area identity. -/
+theorem residual_eq (result : AreaRealization request sample later) :
+    ResidualIdentity result.first result.second result.residual :=
+  result.laws.residual_eq
+
+/-- The bound cache satisfies the retained three-comparison arithmetic identity. -/
+theorem areaBound_eq (result : AreaRealization request sample later) :
+    BoundIdentity result.opposite result.first result.second result.areaBound :=
+  result.laws.areaBound_eq
+
+/-- The actual residual squared norm is bounded by the cached area bound. -/
+theorem bounded (result : AreaRealization request sample later) :
+    normSq result.residual ≤ result.areaBound :=
+  result.laws.bounded
+
+/-- The complete retained area bound is paid by one quarter of the target. -/
+theorem budget (result : AreaRealization request sample later) :
+    result.areaBound ≤ target / 4 :=
+  result.laws.budget
+
+end AreaRealization
 
 /-- Acquire the opposite-sheet source observations once, reuse them in both source/chart comparisons and cache the paid
 chart-area residual. -/
@@ -340,7 +460,8 @@ chart-area residual. -/
       (by decide : (0 : Rational) ≤ 2)
     refine inner.trans_eq ?_
     exact AreaComparison.stem_tenth_payment (target / 4)
-  ⟨request, rfl, sample, rfl, opposite, first, second, residual, rfl, areaBound, rfl, bounded, budget⟩
+  ⟨request, sample, opposite, first, second, residual, areaBound,
+    ⟨rfl, rfl, rfl, rfl, bounded, budget⟩⟩
 
 namespace AreaRealization
 

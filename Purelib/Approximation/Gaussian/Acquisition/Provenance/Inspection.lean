@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Approximation.Gaussian.Acquisition.Annotated.Basic
-public import Purelib.Algebra.Quadratic.Pair.Gaussian.Realization.Admission
+public import Purelib.Approximation.Gaussian.Provenance.QuadraticAdmission
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!

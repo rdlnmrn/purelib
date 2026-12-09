@@ -45,20 +45,22 @@ private def target : Request := Request.ofPositive 1 (by decide)
       radiusSq_nonneg := Fraction.Order.Field.div_nonneg_direct request.positive.le (by decide) }
   Possible _ value := value = 0
   witness _ := ⟨0, rfl⟩
-  possible_inside := by
-    intro state value equal
-    cases equal
-    unfold Enclosure.Ball.Contains
-    rewrite [Gaussian.Basic.sub_self, Gaussian.Norm.Basic.normSq_zero]
-    exact Fraction.Order.Field.div_nonneg_direct state.positive.le (by decide)
   refine _ epsilon positive := Request.ofPositive epsilon positive
-  refine_persists := by intro _ _ _ _ possible; exact possible
-  accurate _ _ positive := Fraction.Order.Field.half_lt_self positive
   centerBound := 0
-  centerBound_nonneg := Fraction.Order.Basic.le_refl _
-  center_bounded _ := by
-    rewrite [Gaussian.Norm.Basic.normSq_zero]
-    exact Fraction.Order.Basic.le_refl _
+  laws := by
+    exact
+      { possible_inside := by
+          intro state value equal
+          cases equal
+          unfold Enclosure.Ball.Contains
+          rewrite [Gaussian.Basic.sub_self, Gaussian.Norm.Basic.normSq_zero]
+          exact Fraction.Order.Field.div_nonneg_direct state.positive.le (by decide)
+        refine_persists := by intro _ _ _ _ possible; exact possible
+        accurate := fun _ _ positive => Fraction.Order.Field.half_lt_self positive
+        centerBound_nonneg := Fraction.Order.Basic.le_refl _
+        center_bounded := fun _ => by
+          rewrite [Gaussian.Norm.Basic.normSq_zero]
+          exact Fraction.Order.Basic.le_refl _ }
 
 /-- Compare the actual complete numerical exchanges in their original order. -/
 private def exchangesAgree : Computation.Query.Basic.Trace Question Enclosure.Ball →

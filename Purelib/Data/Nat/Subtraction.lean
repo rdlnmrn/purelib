@@ -1,6 +1,6 @@
 module
 
-public import Init.Data.Nat.Basic
+import Init.Data.Nat.Basic
 
 namespace Purelib.Data.Nat.Subtraction
 

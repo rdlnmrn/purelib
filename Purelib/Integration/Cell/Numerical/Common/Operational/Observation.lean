@@ -3,7 +3,7 @@ public import Purelib.Integration.Cell.Numerical.Common.Operational
 public import Purelib.Computation.Query.CertifiedBatch
 public import Purelib.Computation.Query.Boundary
 public import Purelib.Data.List.GetD
-import Purelib.Data.List.Map
+public import Purelib.Data.List.Map
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!

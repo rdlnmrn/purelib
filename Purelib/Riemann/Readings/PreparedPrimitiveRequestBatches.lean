@@ -242,21 +242,24 @@ def assemble (target : Coordinate) (positive : 0 < target)
     localTarget_eq := localEq
     localTarget_positive := localEq ▸ Rational.Budget.Aggregate.perTerm_positive positive _
     requests := cachedRequests
-    blocks := cachedRequests.blocks
-    blocks_eq := rfl
-    increments := increments parts
-    increments_eq := increments_eq parts
-    primitiveSum := primitiveSum parts
-    primitiveSum_eq := primitiveSum_eq parts
-    integralSample := integralSample parts
-    integralSample_eq := integralSample_eq parts
+    caches :=
+      { blocks := cachedRequests.blocks
+        increments := increments parts
+        primitiveSum := primitiveSum parts
+        integralSample := integralSample parts
+        laws :=
+          { blocks_eq := rfl
+            increments_eq := increments_eq parts
+            primitiveSum_eq := primitiveSum_eq parts
+            integralSample_eq := integralSample_eq parts } }
     mass := mass
-    mass_eq := massEq
     coefficientTarget := coefficientTarget
-    coefficientTarget_eq := coefficientEq
-    coefficient_accurate := coefficient_lt parts coefficientPositive
     minimumIndex := 0
-    indices_ge := cachedRequests.indices_zero }
+    laws :=
+      { mass_eq := massEq
+        coefficientTarget_eq := coefficientEq
+        coefficient_accurate := coefficient_lt parts coefficientPositive
+        indices_ge := cachedRequests.indices_zero } }
 
 end RequestBatch
 

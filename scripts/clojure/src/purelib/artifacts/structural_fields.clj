@@ -53,7 +53,7 @@
         vector-name (core/named-key env "Purelib.Data.Vector")
         dependent-vector-name (core/named-key env "Purelib.Data.Vector.DependentVector")
         list-path-name (core/named-key env "Purelib.Data.List.Path")
-        interval-chain (core/named-key env (str data/interval-module ".Chain"))
+        interval-chain (core/named-key env (str data/interval-family ".Chain"))
         polynomial-scan (core/named-key env (str data/polynomial-scan-module ".Receipt"))
         box-tree-name (core/named-key env "Purelib.Geometry.Rational.Box.Tree")
         integral-cut-tree (core/named-key env geometry/integral-cut-tree-name)

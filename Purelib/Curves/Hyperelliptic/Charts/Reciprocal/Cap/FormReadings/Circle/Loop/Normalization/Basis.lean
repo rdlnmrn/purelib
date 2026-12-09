@@ -52,7 +52,7 @@ variable {genus : Nat} {curve : HyperellipticCurve genus} {jet : InfinityCoeffic
     {coordinates : Data.Vector Canonical (2 * genus)} {scale : Canonical}
     {collar : ReciprocalExteriorCollar.Data curve} {cap : ReciprocalInnerInverse.Data curve collar}
     {data : Polynomials (Differentials.Basis.differential curve jet coordinates scale)}
-    {principal : jet.Principal data.1.val (Differentials.Basis.differential curve jet coordinates scale).scale}
+    {principal : jet.Principal data.padded.val (Differentials.Basis.differential curve jet coordinates scale).scale}
 
 /-- The original coefficient channel of every basis combination is operationally zero in either degree shape.
 
@@ -101,7 +101,7 @@ def channel_zero (origin : Owners.Point cap 0)
     (edges : DyadicEdges 0 start finish)
     (jetBounds : jet.Bounds collar.box) (anchor : Division.Prepared (RootCoordinates.originJetFactor origin jet))
     (setup : RootCoordinates.JetFactors.View origin jet root bounds jetBounds anchor)
-    (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1) :
+    (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.padded) :
     Equivalence.NamedEquivalent
       (channel (primitive := primitive) origin table
         (Differentials.Basis.differential_data curve jet coordinates scale).2.1
@@ -127,7 +127,7 @@ def evenNegative_zero (origin : Owners.Point cap 0)
     (edges : DyadicEdges 0 start finish)
     (jetBounds : jet.Bounds collar.box) (anchor : Division.Prepared (RootCoordinates.originJetFactor origin jet))
     (setup : RootCoordinates.JetFactors.View origin jet root bounds jetBounds anchor)
-    (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.1) :
+    (errorBounds : Readings.Jets.ErrorBounds origin jet remainder data.padded) :
     Equivalence.NamedEquivalent
       (evenNegativeChannel (differential := Differentials.Basis.differential curve jet coordinates (-scale))
         (primitive := primitive) origin table

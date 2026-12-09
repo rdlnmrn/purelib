@@ -125,24 +125,26 @@ accuracy therefore hold for paths leaving the saved history as well.
     | some question => code.interpret question
   Possible _ value := value = code.point
   witness _ := ⟨code.point, rfl⟩
-  possible_inside := by
-    intro state value equal
-    cases equal
-    cases state with
-    | none => exact Enclosure.Ball.contains_point code.point
-    | some question => exact code.interpret_inside valid question
   refine state target positive := some ⟨statePath state, Request.ofPositive target positive⟩
-  refine_persists := by
-    intro _state _target _positive _value possible
-    exact possible
-  accurate state target positive :=
-    code.interpret_accurate valid ⟨statePath state, Request.ofPositive target positive⟩
   centerBound := code.centerBound
-  centerBound_nonneg := valid.bound_nonnegative
-  center_bounded state := by
-    cases state with
-    | none => exact valid.point_bounded
-    | some question => exact code.interpret_center_bounded valid question
+  laws := by
+    exact
+      { possible_inside := by
+          intro state value equal
+          cases equal
+          cases state with
+          | none => exact Enclosure.Ball.contains_point code.point
+          | some question => exact code.interpret_inside valid question
+        refine_persists := by
+          intro _state _target _positive _value possible
+          exact possible
+        accurate := fun state target positive =>
+          code.interpret_accurate valid ⟨statePath state, Request.ofPositive target positive⟩
+        centerBound_nonneg := valid.bound_nonnegative
+        center_bounded := fun state => by
+          cases state with
+          | none => exact valid.point_bounded
+          | some question => exact code.interpret_center_bounded valid question }
 
 /-- The actual singleton-reading continuation process is coherent at its historical ball allowances. -/
 def coherent (code : Code) (valid : Valid code) :

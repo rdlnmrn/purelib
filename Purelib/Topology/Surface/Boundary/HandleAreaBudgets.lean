@@ -48,42 +48,82 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open _root_.Purelib.Data.Gaussian.Norm.Basic (normSq)
 
 set_option genInjectivity false in
+/-- The positivity, nonnegativity, and allocation equalities retained by a `HandleAreaBudget`. -/
+structure HandleAreaBudgetLaws (magnitude : AreaCoordinate) (handles : Nat) (target : AreaCoordinate)
+    (boundaryTarget handleTarget weight rowTarget : AreaCoordinate) : Prop where
+  /-- Strict positivity of the original total error target. -/
+  positive : 0 < target
+  /-- Nonnegativity of the fixed input primitive magnitude. -/
+  magnitude_nonnegative : 0 ≤ magnitude
+  /-- The boundary target is one quarter of the original target. -/
+  boundaryTarget_eq : boundaryTarget = target / 4
+  /-- The handle target is one sixteenth of the original target. -/
+  handleTarget_eq : handleTarget = target / 16
+  /-- The retained area weight is 32 times one plus the fixed magnitude. -/
+  weight_eq : weight = 32 * (magnitude + 1)
+  /-- The row tolerance is the minimum of one and the paid per-handle weighted allowance. -/
+  rowTarget_eq : rowTarget = min 1 (Aggregate.perTerm (Weighted.allowance handleTarget weight) handles)
+
+set_option genInjectivity false in
 /-- Cached scalar requests for boundary error and perturbed handle areas.
 
 A positive total target and nonnegative magnitude determine separate boundary and handle targets, an area weight, and a
 unit-capped row tolerance for the retained handle count. -/
-structure HandleAreaBudget (magnitude : PrimitiveAreaBounds.AreaCoordinate) (handles : Nat) (target :
-  PrimitiveAreaBounds.AreaCoordinate) where
-  /-- Strict positivity of the original total error target. -/ positive : 0 < target
-  /-- Nonnegativity of the fixed input primitive magnitude. -/ magnitude_nonnegative : 0 ≤ magnitude
-  /-- Retained squared-norm target for the boundary comparison. -/ boundaryTarget : PrimitiveAreaBounds.AreaCoordinate
-  /-- The boundary target is one quarter of the original target. -/ boundaryTarget_eq : boundaryTarget = target / 4
-  /-- Retained squared-norm target for the complete handle-area perturbation. -/ handleTarget :
-    PrimitiveAreaBounds.AreaCoordinate
-  /-- The handle target is one sixteenth of the original target. -/ handleTarget_eq : handleTarget = target / 16
-  /-- Cached scalar amplification of an individual handle perturbation. -/ weight : PrimitiveAreaBounds.AreaCoordinate
-  /-- The retained area weight is 32 times one plus the fixed magnitude. -/ weight_eq : weight = 32 * (magnitude + 1)
-  /-- Cached unit-capped component tolerance before sampling. -/ rowTarget : PrimitiveAreaBounds.AreaCoordinate
-  /-- The row tolerance is the minimum of one and the paid per-handle weighted allowance. -/ rowTarget_eq : rowTarget =
-    min 1 (Aggregate.perTerm
-    (Weighted.allowance handleTarget weight) handles)
+structure HandleAreaBudget (magnitude : AreaCoordinate) (handles : Nat) (target : AreaCoordinate) where
+  /-- Retained squared-norm target for the boundary comparison. -/
+  boundaryTarget : AreaCoordinate
+  /-- Retained squared-norm target for the complete handle-area perturbation. -/
+  handleTarget : AreaCoordinate
+  /-- Cached scalar amplification of an individual handle perturbation. -/
+  weight : AreaCoordinate
+  /-- Cached unit-capped component tolerance before sampling. -/
+  rowTarget : AreaCoordinate
+  /-- The retained positivity, nonnegativity, and allocation equalities. -/
+  laws : HandleAreaBudgetLaws magnitude handles target boundaryTarget handleTarget weight rowTarget
 
 constructive_injectivity HandleAreaBudget
 
 namespace HandleAreaBudget
 
-variable {magnitude target : PrimitiveAreaBounds.AreaCoordinate} {handles : Nat}
+variable {magnitude target : AreaCoordinate} {handles : Nat}
+
+/-- Strict positivity of the original total error target. -/
+theorem positive (budget : HandleAreaBudget magnitude handles target) : 0 < target :=
+  budget.laws.positive
+
+/-- Nonnegativity of the fixed input primitive magnitude. -/
+theorem magnitude_nonnegative (budget : HandleAreaBudget magnitude handles target) : 0 ≤ magnitude :=
+  budget.laws.magnitude_nonnegative
+
+/-- The boundary target is one quarter of the original target. -/
+theorem boundaryTarget_eq (budget : HandleAreaBudget magnitude handles target) :
+    budget.boundaryTarget = target / 4 :=
+  budget.laws.boundaryTarget_eq
+
+/-- The handle target is one sixteenth of the original target. -/
+theorem handleTarget_eq (budget : HandleAreaBudget magnitude handles target) :
+    budget.handleTarget = target / 16 :=
+  budget.laws.handleTarget_eq
+
+/-- The retained area weight is 32 times one plus the fixed magnitude. -/
+theorem weight_eq (budget : HandleAreaBudget magnitude handles target) :
+    budget.weight = 32 * (magnitude + 1) :=
+  budget.laws.weight_eq
+
+/-- The row tolerance is the minimum of one and the paid per-handle weighted allowance. -/
+theorem rowTarget_eq (budget : HandleAreaBudget magnitude handles target) :
+    budget.rowTarget = min 1 (Aggregate.perTerm (Weighted.allowance budget.handleTarget budget.weight) handles) :=
+  budget.laws.rowTarget_eq
 
 open Purelib.Topology.Surface.Boundary
 /-- Allocate and cache the boundary, handle, and row requests from the original target and magnitude. -/
-@[expose] def build (magnitude : PrimitiveAreaBounds.AreaCoordinate) (nonnegative : 0 ≤ magnitude) (handles : Nat)
-    (target : PrimitiveAreaBounds.AreaCoordinate) (positive : 0 < target) : HandleAreaBudget magnitude
-      handles target :=
+@[expose] def build (magnitude : AreaCoordinate) (nonnegative : 0 ≤ magnitude) (handles : Nat)
+    (target : AreaCoordinate) (positive : 0 < target) : HandleAreaBudget magnitude handles target :=
   let boundaryTarget := target / 4
   let handleTarget := target / 16
   let weight := 32 * (magnitude + 1)
   let rowTarget := min 1 (Aggregate.perTerm (Weighted.allowance handleTarget weight) handles)
-  ⟨positive, nonnegative, boundaryTarget, rfl, handleTarget, rfl, weight, rfl, rowTarget, rfl⟩
+  ⟨boundaryTarget, handleTarget, weight, rowTarget, ⟨positive, nonnegative, rfl, rfl, rfl, rfl⟩⟩
 
 /-- The allocated boundary-error target is strictly positive. -/
 theorem boundary_positive (budget : HandleAreaBudget magnitude handles target) : 0 <

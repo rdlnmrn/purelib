@@ -1,6 +1,8 @@
 module
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Vector.Basic
+import Purelib.LinearAlgebra.Bilinear.Integral
+import Purelib.LinearAlgebra.Bilinear.Matrix.Basic
 
 import Purelib.Topology.Polygon.Stokes
 import Purelib.Topology.Surface.Cut.BoundaryWord
@@ -236,3 +238,57 @@ theorem intersection_physical (first : IntegralPairing.SpanningCoordinates integ
 end IntegralPairing.SpanningCoordinates
 end
 end Purelib.Topology.Surface.Sewing.CutIntersection.CutBoundaryWord
+
+end
+
+public section
+
+namespace Purelib.Topology.Surface.Sewing.ChordCycleBank
+
+open Purelib.Topology.Polygon.Stokes (OrientedEdge)
+open Purelib.Topology.Surface.Cut.BoundaryWord (CutBoundaryWord)
+open _root_.Purelib.Topology.Surface.Cut.IntegralPairing renaming CutBoundaryWord -> IntegralPairing
+open Purelib.Topology.Surface.Cut.Spanning.CutBoundaryWord.IntegralPairing (SpanningCoordinates)
+open Purelib.Algebra.FiniteSum.Fin (sumFin sumFin_congr)
+open Purelib.LinearAlgebra.Bilinear
+
+variable {source target : Nat} {labels : Fin source → Fin target}
+  {edges : List (OrientedEdge source)} {word : CutBoundaryWord labels edges}
+
+/-- Signed crossings of the retained chord paths, extended to the actual integer-weighted chains. No new root or path
+preparation is performed. -/
+@[expose] def intersection (bank : ChordCycleBank word)
+    (first last : Data.Vector Int word.alphabet.count) : Int :=
+  sumFin fun row => sumFin fun column =>
+    first row * CutIntersection.CutBoundaryWord.ChordCoordinate.crossing
+      (bank.coordinates row) (bank.coordinates column) * last column
+
+/-- The signed crossing sum of the retained chord chains equals their exact integral pairing. -/
+theorem intersection_eq_pairing (bank : ChordCycleBank word) (integral :
+  IntegralPairing word)
+    (first last : Data.Vector Int word.alphabet.count) :
+    intersection bank first last
+      = Integral.pairing integral.paired first last := by
+  unfold intersection Integral.pairing
+    Matrix.Basic.bilinear
+  apply sumFin_congr
+  intro row
+  apply sumFin_congr
+  intro column
+  rw [CutIntersection.CutBoundaryWord.ChordCycleBank.crossing_eq_paired bank integral]
+  simp only [Int.cast_id]
+  ring1
+
+/-- The retained chord-chain crossing sum equals the intersection of the supplied spanning-coordinate witnesses. -/
+theorem intersection_eq_spans (bank : ChordCycleBank word) {integral :
+  IntegralPairing word}
+    {firstRow lastRow : Data.Vector Int word.alphabet.count}
+    (first : IntegralPairing.SpanningCoordinates integral firstRow)
+    (last : IntegralPairing.SpanningCoordinates integral lastRow) :
+    intersection bank first.coefficients
+      last.coefficients = CutIntersection.CutBoundaryWord.IntegralPairing.SpanningCoordinates.intersection first last :=
+  (CutIntersection.CutBoundaryWord.IntegralPairing.SpanningCoordinates.intersection_eq_crossings first last bank).symm
+
+end Purelib.Topology.Surface.Sewing.ChordCycleBank
+
+end

@@ -3,7 +3,7 @@ module
 public import Purelib.Geometry.Surfaces.Triangulation.Turning.Global
 public import Purelib.Topology.Surface.Triangulation.Boundary.Components
 public import Purelib.Geometry.Rational.Plane.Turn.Lifted.Sum
-public import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Segment.Fan
+import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Segment.Fan
 import Purelib.Geometry.Rational.Plane.Turn.Direction.Orientation
 import Purelib.Data.Rat.Fraction.Order.PositiveMul
 import Purelib.Topology.Surface.Triangulation.Link.Endpoints

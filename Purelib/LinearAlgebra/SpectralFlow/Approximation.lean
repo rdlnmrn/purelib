@@ -687,35 +687,37 @@ directly through `Deformation.prepareDeformation`. -/
 /-! ## Certified channel spectral flow, well-definedness, and executable preparation -/
 
 set_option genInjectivity false in
+/-- Certified Hermitian diagonalization and `EndpointClear` gap certificate at one parameter `t`
+of a progressively supplied `HermitianChannelPath`. -/
+structure PreparedChannelEndpoint {n : Nat} (path : HermitianChannelPath n)
+    (t target : Rational) (targetPos : 0 < target) where
+  /-- Endpoint Hermitian diagonalization at `t`. -/
+  diag : Diagonalization (path.symmetrizedObserve t target targetPos)
+  /-- `diag` is the standard `Diagonalization.build`. -/
+  diag_eq : diag = Diagonalization.build _ (path.symmetrizedObserve_hermitian t target targetPos)
+  /-- Endpoint gap certificate at `t`. -/
+  clear : EndpointClear diag
+
+set_option genInjectivity false in
 /-- Complete certified preparation of a progressively supplied Hermitian channel path.
 
 Retains the derived accuracy `target > 0`, both endpoint Hermitian diagonalizations
 and `ClearInverse` gap certificates, the exact proof that `n^2 * target` falls strictly
-inside `min startClear.inertiaRadiusSq endClear.inertiaRadiusSq`, and the constructed
-interpolating piecewise-linear Hermitian polynomial `Chain`. -/
+inside `min start.clear.inverse.inertiaRadiusSq stop.clear.inverse.inertiaRadiusSq`, and the
+constructed interpolating piecewise-linear Hermitian polynomial `Chain`. -/
 structure PreparedChannelPath {n : Nat} (path : HermitianChannelPath n) where
   /-- Certified squared entrywise accuracy target `target > 0`. -/
   target : Rational
   /-- Positivity of `target`. -/
   targetPos : 0 < target
-  /-- Endpoint Hermitian diagonalization at `tStart`. -/
-  startDiag : Diagonalization (path.symmetrizedObserve path.tStart target targetPos)
-  /-- `startDiag` is the standard `Diagonalization.build`. -/
-  startDiag_eq : startDiag = Diagonalization.build _
-    (path.symmetrizedObserve_hermitian path.tStart target targetPos)
-  /-- Endpoint gap certificate at `tStart`. -/
-  startClear : EndpointClear startDiag
-  /-- Endpoint Hermitian diagonalization at `tStop`. -/
-  endDiag : Diagonalization (path.symmetrizedObserve path.tStop target targetPos)
-  /-- `endDiag` is the standard `Diagonalization.build`. -/
-  endDiag_eq : endDiag = Diagonalization.build _
-    (path.symmetrizedObserve_hermitian path.tStop target targetPos)
-  /-- Endpoint gap certificate at `tStop`. -/
-  endClear : EndpointClear endDiag
+  /-- Certified Hermitian diagonalization and gap certificate at `tStart`. -/
+  start : PreparedChannelEndpoint path path.tStart target targetPos
+  /-- Certified Hermitian diagonalization and gap certificate at `tStop`. -/
+  stop : PreparedChannelEndpoint path path.tStop target targetPos
   /-- Derived gap sufficiency: every compatible endpoint reading lies strictly within
   both `ClearInverse.inertiaRadiusSq` stability balls. -/
   sufficient : (n : Rational) ^ 2 * target <
-    min startClear.inverse.inertiaRadiusSq endClear.inverse.inertiaRadiusSq
+    min start.clear.inverse.inertiaRadiusSq stop.clear.inverse.inertiaRadiusSq
   /-- Interpolated piecewise-linear Hermitian polynomial approximation on `[tStart, tStop]`. -/
   approx : InterpolatedPath path target targetPos
 
@@ -728,7 +730,7 @@ def approxStartClear (prep : PreparedChannelPath path) :
     EndpointClear (Diagonalization.build
       (prep.approx.head.eval prep.approx.head.start)
       (prep.approx.head.eval_hermitian prep.approx.chain.headHermitian prep.approx.head.start)) :=
-  Crossings.endpointClearOfEq prep.approx.start_eval.symm (prep.startDiag_eq ▸ prep.startClear)
+  Crossings.endpointClearOfEq prep.approx.start_eval.symm (prep.start.diag_eq ▸ prep.start.clear)
 
 /-- `EndpointClear` certificate for the interpolated path's right endpoint. -/
 def approxEndClear (prep : PreparedChannelPath path) :
@@ -736,7 +738,7 @@ def approxEndClear (prep : PreparedChannelPath path) :
       (prep.approx.chain.lastPiece.eval prep.approx.chain.lastPiece.stop)
       (prep.approx.chain.lastPiece.eval_hermitian prep.approx.chain.lastHermitian
         prep.approx.chain.lastPiece.stop)) :=
-  Crossings.endpointClearOfEq prep.approx.stop_eval.symm (prep.endDiag_eq ▸ prep.endClear)
+  Crossings.endpointClearOfEq prep.approx.stop_eval.symm (prep.stop.diag_eq ▸ prep.stop.clear)
 
 /-- Certified spectral flow of the progressively supplied Hermitian channel path,
 computed directly as the suspension winding of the interpolated polynomial Hermitian path. -/
@@ -748,7 +750,7 @@ the certified channel spectral flow equals the exact endpoint negative-inertia d
 `neg(H(a)) - neg(H(b))` (net upward eigenvalue crossings through zero). -/
 theorem channelSpectralFlow_eq_inertia_diff (prep : PreparedChannelPath path) :
     prep.channelSpectralFlow =
-      (prep.startDiag.signCounts.negative : Int) - (prep.endDiag.signCounts.negative : Int) := by
+      (prep.start.diag.signCounts.negative : Int) - (prep.stop.diag.signCounts.negative : Int) := by
   unfold channelSpectralFlow
   rw [suspensionWindingOfClear_eq_inertia_diff]
   have hS := Crossings.signCounts_eq_of_matrix_eq prep.approx.start_eval
@@ -758,45 +760,45 @@ theorem channelSpectralFlow_eq_inertia_diff (prep : PreparedChannelPath path) :
     (prep.approx.chain.lastPiece.eval_hermitian prep.approx.chain.lastHermitian
       prep.approx.chain.lastPiece.stop)
     (path.symmetrizedObserve_hermitian path.tStop prep.target prep.targetPos)
-  rw [prep.startDiag_eq, prep.endDiag_eq, hS, hE]
+  rw [prep.start.diag_eq, prep.stop.diag_eq, hS, hE]
 
 /-- Every compatible Hermitian reading at `path.tStart` has the exact same `SignCounts`
-as `prep.startDiag` (and in particular zero nullity). -/
+as `prep.start.diag` (and in particular zero nullity). -/
 theorem start_compatible_signCounts_eq (prep : PreparedChannelPath path)
     {M : SquareMatrix Canonical n} (hCompat : path.CompatibleAt path.tStart prep.target prep.targetPos M)
     (candDiag : Diagonalization M) :
-    candDiag.signCounts = prep.startDiag.signCounts := by
+    candDiag.signCounts = prep.start.diag.signCounts := by
   let obs := path.symmetrizedObserve path.tStart prep.target prep.targetPos
   let err : SquareMatrix Canonical n := matrixOfFn fun r c => obs r c - M r c
   have hSame : obs = SquareMatrix.add M err := by
     apply SquareMatrix.matrix_ext; intro r c
     rw [SquareMatrix.add_apply, matrixOfFn_apply]
     ring1
-  have hSmall : Norm.matrix err < prep.startClear.inverse.inertiaRadiusSq :=
+  have hSmall : Norm.matrix err < prep.start.clear.inverse.inertiaRadiusSq :=
     (path.norm_sub_symmetrizedObserve_le path.tStart prep.target prep.targetPos hCompat).trans_lt
       (prep.sufficient.trans_le (Basic.min_le_left _ _))
   exact ClearInverse.signCounts_perturbation
     (path.symmetrizedObserve_hermitian path.tStart prep.target prep.targetPos)
-    prep.startClear.inverse M err hCompat.1 hSame hSmall candDiag
+    prep.start.clear.inverse M err hCompat.1 hSame hSmall candDiag
 
 /-- Every compatible Hermitian reading at `path.tStop` has the exact same `SignCounts`
-as `prep.endDiag` (and in particular zero nullity). -/
+as `prep.stop.diag` (and in particular zero nullity). -/
 theorem end_compatible_signCounts_eq (prep : PreparedChannelPath path)
     {M : SquareMatrix Canonical n} (hCompat : path.CompatibleAt path.tStop prep.target prep.targetPos M)
     (candDiag : Diagonalization M) :
-    candDiag.signCounts = prep.endDiag.signCounts := by
+    candDiag.signCounts = prep.stop.diag.signCounts := by
   let obs := path.symmetrizedObserve path.tStop prep.target prep.targetPos
   let err : SquareMatrix Canonical n := matrixOfFn fun r c => obs r c - M r c
   have hSame : obs = SquareMatrix.add M err := by
     apply SquareMatrix.matrix_ext; intro r c
     rw [SquareMatrix.add_apply, matrixOfFn_apply]
     ring1
-  have hSmall : Norm.matrix err < prep.endClear.inverse.inertiaRadiusSq :=
+  have hSmall : Norm.matrix err < prep.stop.clear.inverse.inertiaRadiusSq :=
     (path.norm_sub_symmetrizedObserve_le path.tStop prep.target prep.targetPos hCompat).trans_lt
       (prep.sufficient.trans_le (Basic.min_le_right _ _))
   exact ClearInverse.signCounts_perturbation
     (path.symmetrizedObserve_hermitian path.tStop prep.target prep.targetPos)
-    prep.endClear.inverse M err hCompat.1 hSame hSmall candDiag
+    prep.stop.clear.inverse M err hCompat.1 hSame hSmall candDiag
 
 /-- **Approximation-independence theorem (`channelSpectralFlow_wellDefined`):**
 for EVERY compatible piecewise-polynomial Hermitian approximation `otherHead :: otherTail`
@@ -819,12 +821,12 @@ theorem channelSpectralFlow_wellDefined (prep : PreparedChannelPath path)
       rw [prep.start_compatible_signCounts_eq hStartCompat sDiag]
       exact Crossings.clearInverse_signCounts_zero_eq_zero
         (path.symmetrizedObserve_hermitian path.tStart prep.target prep.targetPos)
-        prep.startClear.inverse
+        prep.start.clear.inverse
     have hEZero : eDiag.signCounts.zero = 0 := by
       rw [prep.end_compatible_signCounts_eq hEndCompat eDiag]
       exact Crossings.clearInverse_signCounts_zero_eq_zero
         (path.symmetrizedObserve_hermitian path.tStop prep.target prep.targetPos)
-        prep.endClear.inverse
+        prep.stop.clear.inverse
     suspensionWindingOfClear otherChain
       (Crossings.endpointClearOfZeroNullity sDiag hSZero)
       (Crossings.endpointClearOfZeroNullity eDiag hEZero) ε hε =
@@ -922,12 +924,14 @@ private def checkChannelStage {n : Nat} (path : HermitianChannelPath n) (req : C
             .certified
               { target
                 targetPos := hPos
-                startDiag := epStart.diagonalization
-                startDiag_eq := epStart.diagonalization_eq
-                startClear
-                endDiag := epEnd.diagonalization
-                endDiag_eq := epEnd.diagonalization_eq
-                endClear
+                start :=
+                  { diag := epStart.diagonalization
+                    diag_eq := epStart.diagonalization_eq
+                    clear := startClear }
+                stop :=
+                  { diag := epEnd.diagonalization
+                    diag_eq := epEnd.diagonalization_eq
+                    clear := endClear }
                 sufficient := hSuff
                 approx }
           else

@@ -119,24 +119,24 @@ private theorem source_denominator (side : Fin 4) (time : Rational) :
 
 /-- Every coordinate of the actual saved source map has the same true unit denominator reading. -/
 private theorem coordinate_denominator (side : Fin 4) (time : Rational) (axis : Fin 2) :
-    (Point.environment (frameSide side).source axis).denominator.eval (environment time) = 1 := by
-  rewrite [(frameSide side).source_eq]
+    (Point.environment (frameSide side).coordinate.source axis).denominator.eval (environment time) = 1 := by
+  rewrite [(frameSide side).coordinate.source_eq]
   apply ((sourcePreparations.get side).rationalMap_denominator 0 (⟨time, 0⟩ : Point Rational) axis).trans
   rewrite [Point.environment_zero, source_denominator]
   rfl
 
 /-- The common clearing consumes those two exact source denominator readings. -/
 private theorem clearing_denominator (side : Fin 4) (time : Rational) :
-    (frameSide side).clearing.denominator.eval (environment time) = 1 := by
-  rewrite [(frameSide side).clearing.denominator_eq, Sparse.eval_mul,
+    (frameSide side).coordinate.clearing.denominator.eval (environment time) = 1 := by
+  rewrite [(frameSide side).coordinate.clearing.denominator_eq, Sparse.eval_mul,
     coordinate_denominator side time 0, coordinate_denominator side time 1]
   rfl
 
 /-- A guarded scalar retains a unit result denominator on these same actual shared clearing caches. -/
 private theorem scalar_denominator (side : Fin 4) (time : Rational) {input : RationalFunction 2}
-    (value : Guarded input (frameSide side).clearing)
+    (value : Guarded input (frameSide side).coordinate.clearing)
     (inputUnit : input.denominator.eval
-      (fun axis => (Point.environment (frameSide side).source axis).eval (environment time)) = 1) :
+      (fun axis => (Point.environment (frameSide side).coordinate.source axis).eval (environment time)) = 1) :
     value.result.denominator.eval (environment time) = 1 := by
   have sourceDefined := (frameSide side).clearing_defined time
     ((sourceSides.get side).defined time (parameter_defined side time))
@@ -174,10 +174,11 @@ private theorem density_denominator (side : Fin 4) (time : Rational) :
 
 /-- Original source partial equations retain the square of the same source denominator. -/
 private theorem partial_denominator (side : Fin 4) (time : Rational) (direction component : Fin 2) :
-    (((frameSide side).sourcePartials.get direction).get component).denominator.eval (environment time) = 1 := by
-  rewrite [(frameSide side).sourcePartials_eq direction component]
-  change (Sparse.mul (Point.environment (frameSide side).source component).denominator
-    (Point.environment (frameSide side).source component).denominator).eval (environment time) = 1
+    (((frameSide side).coordinate.sourcePartials.get direction).get component).denominator.eval
+      (environment time) = 1 := by
+  rewrite [(frameSide side).coordinate.sourcePartials_eq direction component]
+  change (Sparse.mul (Point.environment (frameSide side).coordinate.source component).denominator
+    (Point.environment (frameSide side).coordinate.source component).denominator).eval (environment time) = 1
   rewrite [Sparse.eval_mul, coordinate_denominator side time component]
   rfl
 
@@ -186,7 +187,7 @@ private theorem coordinate_units (side : Fin 4) (time : Rational) :
     (relativeSide side).coordinates.x.denominator.eval (environment time) = 1 ∧
       (relativeSide side).coordinates.y.denominator.eval (environment time) = 1 := by
   rewrite [(relativeSide side).coordinates_original]
-  exact Trace.relativeFormula_denominators (frameSide side).sourcePartials (relativeSide side).first.result
+  exact Trace.relativeFormula_denominators (frameSide side).coordinate.sourcePartials (relativeSide side).first.result
     (relativeSide side).mixed.result (relativeSide side).volume.result (environment time)
     (first_denominator side time) (mixed_denominator side time) (density_denominator side time)
     (partial_denominator side time 0 0) (partial_denominator side time 0 1)
@@ -721,7 +722,7 @@ public abbrev RadialObservation (side : Fin 4) :=
 
 /-- A completed radial reading names those same two saved anchors and the original Relative count. -/
 public abbrev RadialReading (side : Fin 4) (actual : RadialObservation side) :=
-  Endpoint.Reading actual.folds.1 (firstAnchors.get side).fold.1 (lastAnchor side).fold.1
+  Endpoint.Reading actual.summary.folds.1 (firstAnchors.get side).fold.1 (lastAnchor side).fold.1
     Anchors.canonicalFolds.1 (scans.get side).traversal.crossings
 
 /-- Cache each complete radial observation and its genuine canonical reading together once.
@@ -739,7 +740,7 @@ public def radialResults : DependentVector fun side : Fin 4 =>
   let reading : RadialReading side actual := actual.reading_ofFolds Anchors.canonical
     Anchors.canonicalFolds Anchors.canonicalOutput_original rfl
     Anchors.canonicalHeads Anchors.canonicalHead_original
-    (firstAnchors.get side) (terminalAnchor side) actual.folds.1
+    (firstAnchors.get side) (terminalAnchor side) actual.summary.folds.1
     (firstAnchors.get side).fold.1 (lastAnchor side).fold.1 (scans.get side).traversal.crossings
     rfl rfl (congrArg Prod.fst (terminal_fold side)) (actual.crossings_eq.trans (original_crossings side))
   ⟨actual, reading⟩
@@ -756,7 +757,7 @@ private theorem radial_observation_original (side : Fin 4) : radialObservations 
 
 /-- The same source-table fold reads exactly the original independent Relative scan count. -/
 private theorem radial_crossings (side : Fin 4) :
-    Primitive.wordCrossings (radialObservations side).comparisons (original side).positions =
+    Primitive.wordCrossings (radialObservations side).chords.comparisons (original side).positions =
       (scans.get side).traversal.crossings :=
   (radialObservations side).crossings_eq.trans (original_crossings side)
 

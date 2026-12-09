@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.GaussMap.Census.Area
-public import Purelib.Geometry.Surfaces.Implicit.GaussMap.Area.Quarter
+import Purelib.Geometry.Surfaces.Implicit.GaussMap.Area.Quarter
 import Purelib.Data.List.Rat.Linear
 import Purelib.Data.List.Map
 import Purelib.Data.Rat.Bounds.Abs

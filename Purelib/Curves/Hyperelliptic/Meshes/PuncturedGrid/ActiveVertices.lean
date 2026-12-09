@@ -19,7 +19,6 @@ public import Purelib.Topology.Mesh.CornerWalks
 public import Purelib.Curves.Hyperelliptic.Meshes.PuncturedGrid.BoundaryCounts
 import Purelib.Riemann.Meshes.GridLiftedTriangleStars
 import Purelib.Polynomial.Geometry.Grid.ClearGrid
-import Purelib.Polynomial.Geometry.Grid.Axis.Full
 import Purelib.Polynomial.Geometry.Grid.FramedClearGrid
 import Purelib.RootIsolation.SquareRoot.Grid.LiftedVertices
 import Purelib.Riemann.Meshes.GridLiftedMesh
@@ -209,8 +208,7 @@ theorem build_count
     (grid : ClearGrid polynomial ambient) :
     (VertexBank.build grid).count =
       2 * (grid.vertical.length * grid.horizontal.length) := by
-  unfold VertexBank.count
-    VertexBank.build
+  unfold VertexBank.count VertexBank.liftedCount VertexBank.build
   rw [Flatten.length_flatMap_map]
 
 end RootIsolation.SquareRoot.Grid.LiftedVertices.VertexBank

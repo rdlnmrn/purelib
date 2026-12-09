@@ -42,6 +42,14 @@ variable (stored : Transport.Seam left right)
 
 namespace Result
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+
+set_option genInjectivity false in
 /-- The original continuation caches one actual full-cubic seam and the next original paid producer's complete result.
 
 Both geometry inputs retain their actual original parent caches. Each
@@ -49,13 +57,19 @@ realization is literally its existing corresponding paid producer. The
 same stored seam Owner and Type-valued witness enter that producer once;
 no new Source attachment or substitute original Steps execution is used.
 -/
-@[expose] def Cache :=
-  Σ seam : { retained : Transport.Seam.Receipt (left := left) (right := right)
-        previous.finishReading nextInput.sourceReading previous.finishOwner previous.finishEquivalent
-        previous.finish_time nextInput.source_time directions stored //
-      retained = previous.seam nextInput directions stored },
-    { paid : Input.Realization nextInput seam.val.owner seam.val.nextAgreement //
-      paid = Input.Realization.build nextInput seam.val.owner seam.val.nextAgreement }
+structure Cache where
+  /-- The identical whole original signed seam cache. -/
+  seam : Transport.Seam.Receipt (left := left) (right := right)
+    previous.finishReading nextInput.sourceReading previous.finishOwner previous.finishEquivalent
+    previous.finish_time nextInput.source_time directions stored
+  /-- The retained seam is the exact shared endpoint operation on the SAME original geometry inputs. -/
+  seam_eq : seam = previous.seam nextInput directions stored
+  /-- The complete next actual paid realization on the SAME stored seam Owner and operational source witness. -/
+  paid : Input.Realization nextInput seam.owner seam.nextAgreement
+  /-- The retained next paid realization is exactly its original corresponding producer on those same stored inputs. -/
+  paid_eq : paid = Input.Realization.build nextInput seam.owner seam.nextAgreement
+
+end
 
 namespace Cache
 
@@ -67,7 +81,7 @@ namespace Cache
         retained = previous.seam nextInput directions stored })
     (paid : { retained : Input.Realization nextInput seam.val.owner seam.val.nextAgreement //
         retained = Input.Realization.build nextInput seam.val.owner seam.val.nextAgreement }) :
-    Cache previous nextInput directions stored := ⟨seam, paid⟩
+    Cache previous nextInput directions stored := ⟨seam.val, seam.property, paid.val, paid.property⟩
 
 /-- Construct the same original seam once and pass its literal Owner/witness to the actual next paid producer. -/
 def build : Cache previous nextInput directions stored :=
@@ -77,14 +91,6 @@ def build : Cache previous nextInput directions stored :=
 
 variable (cache : Cache previous nextInput directions stored)
 
-/-- Read the identical whole original signed seam cache. -/
-@[expose] def seam : Transport.Seam.Receipt (left := left) (right := right)
-    previous.finishReading nextInput.sourceReading previous.finishOwner previous.finishEquivalent
-    previous.finish_time nextInput.source_time directions stored := cache.1.val
-
-/-- Read the complete next actual paid realization on the SAME stored seam Owner and operational source witness. -/
-@[expose] def paid : Input.Realization nextInput cache.seam.owner cache.seam.nextAgreement := cache.2.val
-
 /-- Read the literal terminal Owner of the SAME retained next paid realization. -/
 @[expose] def finishOwner : OwnerAt site parameter rightQuarter (of_decide_eq_true rfl)
     cache.paid.finishEndpoint := Input.Realization.finishOwner cache.paid
@@ -92,13 +98,6 @@ variable (cache : Cache previous nextInput directions stored)
 /-- The terminal Owner is the original realization readback on the identical stored paid cache. -/
 theorem finishOwner_eq : cache.finishOwner = Input.Realization.finishOwner cache.paid :=
   rfl
-
-/-- The retained seam is the exact shared endpoint operation on the SAME original geometry inputs. -/
-theorem seam_eq : cache.seam = previous.seam nextInput directions stored := cache.1.property
-
-/-- The retained next paid realization is exactly its original corresponding producer on those same stored inputs. -/
-theorem paid_eq : cache.paid = Input.Realization.build nextInput cache.seam.owner cache.seam.nextAgreement :=
-  cache.2.property
 
 end Cache
 
@@ -162,11 +161,11 @@ namespace Result
     (paid : { retained : Quarter nextOriginal seam.val.owner seam.val.nextAgreement //
         retained = Quarter.build nextOriginal seam.val.owner seam.val.nextAgreement }) :
     Result previous previousInitial nextOriginal nextInitial directions stored :=
-  ⟨⟨seam.val, seam.property.trans
-      (seamFactory_eq previous previousInitial nextOriginal nextInitial directions stored).symm⟩,
-    ⟨paid.val, paid.property.trans (Input.Realization.build_ofSteps
+  ⟨seam.val, seam.property.trans
+      (seamFactory_eq previous previousInitial nextOriginal nextInitial directions stored).symm,
+    paid.val, paid.property.trans (Input.Realization.build_ofSteps
       (leg := right) (original := nextOriginal) (oldSourceOwner := seam.val.owner)
-      (oldAgreement := seam.val.nextAgreement) nextInitial).symm⟩⟩
+      (oldAgreement := seam.val.nextAgreement) nextInitial).symm⟩
 
 /-- Construct the full-cubic seam once and pass its identical retained Owner and witness to the next paid factory. -/
 def build : Result previous previousInitial nextOriginal nextInitial directions stored :=
@@ -186,19 +185,19 @@ variable (result : Result previous previousInitial nextOriginal nextInitial dire
 
 /-- Read the same entire actual full-cubic seam cache retained before the next quarter was constructed. -/
 @[expose] def seam : Seam.Receipt (left := left) (right := right)
-    previous previousInitial nextReading nextInitial directions stored := result.1.val
+    previous previousInitial nextReading nextInitial directions stored := Cache.seam result
 
 /-- Read the complete next paid quarter on the unchanged original target, query and Geometry caches. -/
-@[expose] def paid : Quarter nextOriginal result.seam.owner result.seam.nextAgreement := result.2.val
+@[expose] def paid : Quarter nextOriginal result.seam.owner result.seam.nextAgreement := Cache.paid result
 
 /-- The retained seam is the exact original full-cubic handoff factory on the unchanged quarter inputs. -/
 theorem seam_eq : result.seam = Seam.Receipt.build (left := left) (right := right)
     previous previousInitial nextReading nextInitial directions stored :=
-  result.1.property.trans (seamFactory_eq previous previousInitial nextOriginal nextInitial directions stored)
+  (Cache.seam_eq result).trans (seamFactory_eq previous previousInitial nextOriginal nextInitial directions stored)
 
 /-- The retained next quarter is the exact paid factory on that stored seam's Owner and comparison witness. -/
 theorem paid_eq : result.paid = Quarter.build nextOriginal result.seam.owner result.seam.nextAgreement :=
-  result.2.property.trans (Input.Realization.build_ofSteps
+  (Cache.paid_eq result).trans (Input.Realization.build_ofSteps
     (leg := right) (original := nextOriginal) (oldSourceOwner := result.seam.owner)
     (oldAgreement := result.seam.nextAgreement) nextInitial)
 

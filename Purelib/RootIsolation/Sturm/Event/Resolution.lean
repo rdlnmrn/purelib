@@ -1,6 +1,5 @@
 module
 import Purelib.Data.Rat.Interval.Proper
-import Purelib.Data.Rat.Interval.Radius
 import Purelib.Polynomial.Dense.Basic
 public import Purelib.Polynomial.Dense.Derivative
 public import Purelib.Polynomial.Dense.Rational.CauchyIndex.EventPartition.Resolution
@@ -13,7 +12,6 @@ import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Field
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Data.Rat.Interval.Basic
-import Purelib.Polynomial.Dense.Rational.SignedRemainder.Signs.Radius
 
 namespace Purelib.RootIsolation.Sturm.Event
 
@@ -60,11 +58,6 @@ then extracts the scanner-selected certificate without rebuilding it. -/
       (Pair.Reduction.reducedNumerator (Dense.Derivative.derivative event) event)
       (Pair.Reduction.reducedDenominator (Dense.Derivative.derivative event) event)
       leaf.interval :=
-  CauchyIndex.Events.Resolution.cauchyEventResolutionOfRefinedRadiusSq
-    (CauchyIndex.EventPartition.Resolution.reducedClearance
-      (Dense.Derivative.derivative event) event root)
-    refines
-    (Interval.Radius.EventPartition.sampleRadiusSq_lt_of_width_lt
-      leaf.proper widthSmall)
+  CauchyIndex.EventPartition.Resolution.resolveLeaf refines widthSmall
 
 end Purelib.RootIsolation.Sturm.Event

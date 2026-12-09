@@ -2,10 +2,10 @@ module
 
 public import Purelib.Algebra.FiniteSum.Fin
 public import Purelib.Data.Gaussian.Basic
-public import Purelib.Data.Rat.Bounds.Abs
+import Purelib.Data.Rat.Bounds.Abs
 public import Purelib.Data.Rat.Fraction
 public import Purelib.Data.Rat.Fraction.Order.Basic
-public import Purelib.Geometry.Rational.Plane.Turn.Differential.Gaussian
+import Purelib.Geometry.Rational.Plane.Turn.Differential.Gaussian
 public import Purelib.Geometry.Surfaces.GaussBonnet
 public import Purelib.Topology.Chern.Analytic.LogarithmBridge
 public import Purelib.Topology.Chern.DiscreteChern

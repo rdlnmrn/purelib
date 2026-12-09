@@ -14,7 +14,6 @@ public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Program
 public import Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source.Endpoint.Observation
 public import Purelib.RationalFunctions.Curve.Turning.Program
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Purelib.Data.List.Map
 import Purelib.Data.Vector.Basic
 import Purelib.Data.Vector.Dependent
@@ -25,7 +24,7 @@ import Purelib.Topology.Chain.PathBoundary
 import Purelib.Integration.CertifiedProgram
 import Purelib.Geometry.Rational.Plane.Turn.Path.Cover
 import Purelib.Integration.Partition.Affine.Normalization
-import Purelib.Integration.Partition.Interval
+import Purelib.Data.Rat.Interval.Partition
 
 /-!
 # Physical source words and their canonical endpoint-period meaning
@@ -74,144 +73,590 @@ open Purelib.Polynomial.Ascending.Rational
 open Purelib.Polynomial.Ascending.Rational.Basic renaming CoefficientPolynomial → ScalarPolynomial
 open Purelib.Data.Rat.Geometric
 
-variable {count : Nat}
-variable (curves : Fin count → Fin 2 → RationalCurve) (intervals : Fin count → Fin 2 → Interval.Bounds)
-variable (preparations : ∀ occurrence side,
-  Prepared (curves occurrence side) (intervals occurrence side).lower (intervals occurrence side).upper)
-variable (imaginary : Fin count → Bool)
-variable (partials : Fin count → Fin 2 → VectorData CoordinatePolynomial 2)
-variable (partials_original : ∀ occurrence side,
-  partials occurrence side = (preparations occurrence side).edge.derivatives)
-variable (pivots transverses pivotDerivatives transverseDerivatives : Fin count → Fin 2 → CoordinatePolynomial)
-variable (pivots_original : ∀ occurrence side, pivots occurrence side =
-  if imaginary occurrence then (preparations occurrence side).edge.imagPart else
-    (preparations occurrence side).edge.realPart)
-variable (transverses_original : ∀ occurrence side, transverses occurrence side =
-  if imaginary occurrence then -(preparations occurrence side).edge.realPart else
-    (preparations occurrence side).edge.imagPart)
-variable (pivotDerivatives_original : ∀ occurrence side,
-  pivotDerivatives occurrence side = Dense.Derivative.derivative (pivots occurrence side))
-variable (transverseDerivatives_original : ∀ occurrence side,
-  transverseDerivatives occurrence side = Dense.Derivative.derivative (transverses occurrence side))
-variable (radii factors : Fin count → Rational)
-variable (factors_original : ∀ occurrence, factors occurrence = 1 / (2 * radii occurrence))
-variable (cells : ∀ occurrence,
-  Turn.Path.HalfPlane (preparations occurrence 0).edge (intervals occurrence 0))
-variable (sourcePivots_original : ∀ occurrence, pivots occurrence 0 = (cells occurrence).pivot)
-variable (sourceTransverses_original : ∀ occurrence, transverses occurrence 0 = (cells occurrence).transverse)
-variable (firstPoints lastPoints : Fin count → Canonical)
-variable (firstPoints_original : ∀ occurrence,
-  firstPoints occurrence = (curves occurrence 0).point (intervals occurrence 0).lower)
-variable (lastPoints_original : ∀ occurrence,
-  lastPoints occurrence = (curves occurrence 0).point (intervals occurrence 0).upper)
-variable (defined : ∀ occurrence time,
-  (intervals occurrence 0).Contains time → (curves occurrence 0).denominatorAt time ≠ 0)
-variable (chords_original : ∀ occurrence, curves occurrence 1 =
-  Line.segment (firstPoints occurrence) (lastPoints occurrence))
-variable (chordIntervals_original : ∀ occurrence,
-  intervals occurrence 1 = (⟨0, 1, Data.Rat.Fraction.Order.Arithmetic.instZeroLEOneClass.zero_le_one⟩ :
-      Interval.Bounds))
-variable (values : ∀ occurrence side, Quotient.Values (transverses occurrence side) (pivots occurrence side)
-  (transverseDerivatives occurrence side) (pivotDerivatives occurrence side) (intervals occurrence side))
-variable (floors : Fin count → Fin 2 → Rational)
-variable (sourceFloors_original : ∀ occurrence, floors occurrence 0 =
-  (cells occurrence).pivotCertificate.squaredFloor)
-variable (chordFloors_original : ∀ occurrence, floors occurrence 1 =
-  min ((if imaginary occurrence then (firstPoints occurrence).im else (firstPoints occurrence).re) ^ 2)
-    ((if imaginary occurrence then (lastPoints occurrence).im else (lastPoints occurrence).re) ^ 2))
-variable (radiusBounds : ∀ occurrence,
-  Turn.Path.HalfPlane.ratioRadius (values occurrence 0).numeratorBounds (floors occurrence 0) ≤ radii occurrence)
-variable (programs : Fin count → Fin 2 → RefinementProgram)
-variable (common : Fin count → RefinementProgram)
-variable (sourceHeads targetHeads : Fin count → CoherentNamed)
-variable (sourceGeometric targetGeometric : Fin count → GeometricApproximation)
-variable (sourceHeads_original : ∀ occurrence, sourceHeads occurrence = (programs occurrence 0).output)
-variable (targetHeads_original : ∀ occurrence, targetHeads occurrence = (programs occurrence 1).output)
-variable (sourceGeometric_original : ∀ occurrence,
-  sourceGeometric occurrence = (programs occurrence 0).geometric)
-variable (targetGeometric_original : ∀ occurrence,
-  targetGeometric occurrence = (programs occurrence 1).geometric)
+set_option genInjectivity false in
+/-- Retained executable vertex map, radial chord curves, whole preparations and chord programs for a word. -/
+structure RadialWordVerticesData (count : Nat) (Vertex : Type) where
+  /-- The physical point map on abstract path vertices. -/
+  point : Vertex → Canonical
+  /-- The starting vertex of each indexed word occurrence. -/
+  starts : Fin count → Vertex
+  /-- The finishing vertex of each indexed word occurrence. -/
+  finishes : Fin count → Vertex
+  /-- The retained radial endpoint-segment curve vector. -/
+  radialCurves : VectorData RationalCurve count
+  /-- The retained unit-interval preparations for each radial chord curve. -/
+  radialWhole : DependentVector fun index : Fin count => Prepared (radialCurves index) 0 1
+  /-- The retained vector of whole-chord refinement programs. -/
+  chordPrograms : VectorData RefinementProgram count
 
-variable (raw : Fin count → RationalPolynomial)
-variable (rawOriginal : ∀ index, raw index = (preparations index 0).turningExpression (partials index 0) 1)
-variable (lower upper numeratorBound : Fin count → Rational)
-variable (sources : ∀ index, RefinementProgram.AffineSource (raw index)
-  ⟨(intervals index 0).lower, (intervals index 0).upper⟩ (lower index) (upper index) (numeratorBound index))
-variable (sourceProgramsOriginal : ∀ index, programs index 0 = (sources index).program)
-variable (chords : ∀ index, Prepared (curves index 1) 0 1)
-variable (chordPivots : Fin count → CoordinatePolynomial)
-variable (chordPivotsOriginal : ∀ index, chordPivots index =
-  if (cells index).axis then (chords index).edge.imagPart else (chords index).edge.realPart)
-variable (chordMinimum chordCeiling : Fin count → Rational)
-variable (chordMinimumOriginal : ∀ index, chordMinimum index =
-  min ((if (cells index).axis then (firstPoints index).im else (firstPoints index).re) ^ 2)
-    ((if (cells index).axis then (lastPoints index).im else (lastPoints index).re) ^ 2))
-variable (chordCeilingOriginal : ∀ index,
-  chordCeiling index = (firstPoints index).normSq + (lastPoints index).normSq)
-variable (chordExpressions : Fin count → RationalPolynomial)
-variable (chordExpressionsOriginal : ∀ index,
-  chordExpressions index = Line.turningExpression (firstPoints index) (lastPoints index) 1 0 1)
-variable (chordNumeratorBound : Fin count → Rational)
-variable (chordNumeratorBoundOriginal : ∀ index, chordNumeratorBound index =
-  ((1 - 0) * ((firstPoints index).re * (lastPoints index).im -
-    (firstPoints index).im * (lastPoints index).re)) ^ 2)
-variable (chordReciprocal : Fin count → Rational)
-variable (chordReciprocalOriginal : ∀ index, chordReciprocal index = (chordCeiling index)⁻¹)
-variable (chordScaled chordResidual : Fin count → ScalarPolynomial)
-variable (chordScaledOriginal : ∀ index,
-  chordScaled index = Basic.scale (chordReciprocal index) (chordExpressions index).numerator)
-variable (chordResidualOriginal : ∀ index, chordResidual index =
-  Reciprocal.residual (chordExpressions index).denominator (chordReciprocal index))
-variable (chordBlock : Fin count → Nat)
-variable (chordBlockOriginal : ∀ index, chordBlock index = Contraction.block (chordMinimum index) (chordCeiling index))
-variable (chordConstructorOriginal : ∀ index,
-  segmentProgramOriginal (preparations index 0) (cells index) (firstPoints index) (lastPoints index)
-    (firstPoints_original index) (lastPoints_original index) (defined index)
-    (curves index 1) (chords_original index) (chords index) (chordPivots index) (chordPivotsOriginal index)
-    (chordMinimum index) (chordCeiling index) (chordMinimumOriginal index) (chordCeilingOriginal index)
-    (chordExpressions index) (chordExpressionsOriginal index) (chordNumeratorBound index)
-    (chordNumeratorBoundOriginal index) (chordReciprocal index) (chordReciprocalOriginal index)
-    (chordScaled index) (chordResidual index) (chordScaledOriginal index) (chordResidualOriginal index)
-    (chordBlock index) (chordBlockOriginal index) (programs index 1))
-variable (commonLower commonUpper commonBound : Fin count → Rational)
-variable (commonSources : ∀ index, RefinementProgram.AffineSource Circle.kernel
-  ⟨-radii index, radii index⟩ (commonLower index) (commonUpper index) (commonBound index))
-variable (commonOriginal : ∀ index, common index = (commonSources index).program.scale (⟨1 / 2, 0⟩ : Canonical))
+set_option genInjectivity false in
+/-- Defining endpoint, line-segment and chord-program readback laws for `RadialWordVerticesData`. -/
+structure RadialWordVerticesLaws {count : Nat} {Vertex : Type} (segments : Fin count → SegmentOccurrence)
+    (data : RadialWordVerticesData count Vertex) : Prop where
+  /-- Exact initial-endpoint agreement between each occurrence and its starting vertex. -/
+  pointFirst_eq : ∀ index, (segments index).endpoints.firstPoint = data.point (data.starts index)
+  /-- Exact terminal-endpoint agreement between each occurrence and its finishing vertex. -/
+  pointLast_eq : ∀ index, (segments index).endpoints.lastPoint = data.point (data.finishes index)
+  /-- Exact line-segment provenance for each retained radial curve. -/
+  radialCurves_eq : ∀ index, data.radialCurves index =
+    Line.segment (data.point (data.starts index)) (data.point (data.finishes index))
+  /-- Exact readback identifying each chord program with the occurrence's target-side program. -/
+  chordPrograms_eq : ∀ index, data.chordPrograms index = (segments index).programs.programs 1
 
-variable {Vertex : Type}
-variable (point : Vertex → Canonical) (starts finishes : Fin count → Vertex)
-variable (pointFirstOriginal : ∀ index, firstPoints index = point (starts index))
-variable (pointLastOriginal : ∀ index, lastPoints index = point (finishes index))
-variable (radialCurves : VectorData RationalCurve count)
-variable (radialCurvesOriginal : ∀ index,
-  radialCurves index = Line.segment (point (starts index)) (point (finishes index)))
-variable (radialWhole : DependentVector fun index : Fin count => Prepared (radialCurves index) 0 1)
-variable (radialScans : DependentVector fun index : Fin count =>
-  Turn.Path.Winding.Comparison (radialWhole.get index).edge 1)
-variable (radialPartitions : DependentVector fun index : Fin count =>
-  AxisPartition 0 1 (Line.Radial.cuts (point (starts index)) (point (finishes index))))
-variable (radialBanks : DependentVector fun index : Fin count =>
-  Line.Radial.CellPrograms (radialCurves index) (point (starts index)) (point (finishes index)) 1
-    (radialPartitions.get index))
-variable (radialPhysical : DependentVector fun index : Fin count =>
-  DependentVector fun cell : Fin (radialPartitions.get index).count =>
-    Prepared (radialCurves index) (Line.Radial.cellAt (radialPartitions.get index) cell).lower
-      (Line.Radial.cellAt (radialPartitions.get index) cell).upper)
-variable (radialPhysicalOriginal : ∀ index cell, (radialPhysical.get index).get cell =
-  Line.Radial.CellPrograms.physical (radialBanks.get index) cell)
-variable (radialPrograms : DependentVector fun index : Fin count =>
-  VectorData RefinementProgram (radialPartitions.get index).count)
-variable (radialProgramsOriginal : ∀ index cell, (radialPrograms.get index) cell =
-  Line.Radial.CellPrograms.program (radialBanks.get index) cell)
-variable (chordPrograms : VectorData RefinementProgram count)
-variable (chordProgramsOriginal : ∀ index, chordPrograms index = programs index 1)
+set_option genInjectivity false in
+/-- Retained vertex map, chord curves, whole preparations, scans and chord programs for a physical word. -/
+structure RadialWordVertices {count : Nat} {Vertex : Type} (segments : Fin count → SegmentOccurrence) where
+  /-- The retained executable vertex map, radial chord curves, preparations and chord programs. -/
+  data : RadialWordVerticesData count Vertex
+  /-- The defining endpoint, line-segment and chord-program readback laws. -/
+  laws : RadialWordVerticesLaws segments data
 
-include curves preparations cells firstPoints lastPoints firstPoints_original lastPoints_original defined
-      chords_original programs chords chordPivots chordPivotsOriginal chordMinimum chordCeiling chordMinimumOriginal
-      chordCeilingOriginal chordExpressions chordExpressionsOriginal chordNumeratorBound chordNumeratorBoundOriginal
-      chordReciprocal chordReciprocalOriginal chordScaled chordResidual chordScaledOriginal chordResidualOriginal
-      chordBlock chordBlockOriginal chordConstructorOriginal pointFirstOriginal pointLastOriginal radialCurves
-      radialCurvesOriginal radialWhole chordPrograms chordProgramsOriginal in
+namespace RadialWordVertices
+
+/-- Read the physical point map on abstract path vertices. -/
+abbrev point {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    (vertices : RadialWordVertices (Vertex := Vertex) segments) : Vertex → Canonical := vertices.data.point
+
+/-- Read the starting vertex of each indexed word occurrence. -/
+abbrev starts {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    (vertices : RadialWordVertices (Vertex := Vertex) segments) : Fin count → Vertex := vertices.data.starts
+
+/-- Read the finishing vertex of each indexed word occurrence. -/
+abbrev finishes {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    (vertices : RadialWordVertices (Vertex := Vertex) segments) : Fin count → Vertex := vertices.data.finishes
+
+/-- Exact initial-endpoint agreement between each occurrence and its starting vertex. -/
+theorem pointFirstOriginal {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    (vertices : RadialWordVertices (Vertex := Vertex) segments) :
+    ∀ index, (segments index).endpoints.firstPoint = vertices.point (vertices.starts index) :=
+  vertices.laws.pointFirst_eq
+
+/-- Exact terminal-endpoint agreement between each occurrence and its finishing vertex. -/
+theorem pointLastOriginal {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    (vertices : RadialWordVertices (Vertex := Vertex) segments) :
+    ∀ index, (segments index).endpoints.lastPoint = vertices.point (vertices.finishes index) :=
+  vertices.laws.pointLast_eq
+
+/-- Read the retained radial endpoint-segment curve vector. -/
+abbrev radialCurves {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    (vertices : RadialWordVertices (Vertex := Vertex) segments) : VectorData RationalCurve count :=
+  vertices.data.radialCurves
+
+/-- Exact line-segment provenance for each retained radial curve. -/
+theorem radialCurvesOriginal {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    (vertices : RadialWordVertices (Vertex := Vertex) segments) :
+    ∀ index, vertices.radialCurves index =
+      Line.segment (vertices.point (vertices.starts index)) (vertices.point (vertices.finishes index)) :=
+  vertices.laws.radialCurves_eq
+
+/-- Read the retained unit-interval preparations for each radial chord curve. -/
+abbrev radialWhole {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    (vertices : RadialWordVertices (Vertex := Vertex) segments) :
+    DependentVector fun index : Fin count => Prepared (vertices.radialCurves index) 0 1 :=
+  vertices.data.radialWhole
+
+/-- Read the retained vector of whole-chord refinement programs. -/
+abbrev chordPrograms {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    (vertices : RadialWordVertices (Vertex := Vertex) segments) : VectorData RefinementProgram count :=
+  vertices.data.chordPrograms
+
+/-- Exact readback identifying each chord program with the occurrence's target-side program. -/
+theorem chordProgramsOriginal {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    (vertices : RadialWordVertices (Vertex := Vertex) segments) :
+    ∀ index, vertices.chordPrograms index = (segments index).programs.programs 1 :=
+  vertices.laws.chordPrograms_eq
+
+end RadialWordVertices
+
+set_option genInjectivity false in
+/-- Retained radial axis partitions, cell-program banks, physical cell preparations and programs for a word. -/
+structure RadialCellBank {count : Nat} {Vertex : Type} (point : Vertex → Canonical)
+    (starts finishes : Fin count → Vertex) (radialCurves : VectorData RationalCurve count) where
+  /-- The retained radial axis partitions on `[0, 1]` for each chord. -/
+  radialPartitions : DependentVector fun index : Fin count =>
+    AxisPartition 0 1 (Line.Radial.cuts (point (starts index)) (point (finishes index)))
+  /-- The retained `CellPrograms` banks certifying each chord's radial partition cells. -/
+  radialBanks : DependentVector fun index : Fin count =>
+    Line.Radial.CellPrograms (radialCurves index) (point (starts index)) (point (finishes index)) 1
+      (radialPartitions.get index)
+  /-- The retained physical cell preparations for each radial partition cell. -/
+  radialPhysical : DependentVector fun index : Fin count =>
+    DependentVector fun cell : Fin (radialPartitions.get index).count =>
+      Prepared (radialCurves index) (Line.Radial.cellAt (radialPartitions.get index) cell).lower
+        (Line.Radial.cellAt (radialPartitions.get index) cell).upper
+  /-- Exact readback identifying each physical cell preparation with its `CellPrograms` entry. -/
+  radialPhysicalOriginal : ∀ index cell, (radialPhysical.get index).get cell =
+    Line.Radial.CellPrograms.physical (radialBanks.get index) cell
+  /-- The retained refinement programs for each radial partition cell. -/
+  radialPrograms : DependentVector fun index : Fin count =>
+    VectorData RefinementProgram (radialPartitions.get index).count
+  /-- Exact readback identifying each radial cell program with its `CellPrograms` entry. -/
+  radialProgramsOriginal : ∀ index cell, (radialPrograms.get index) cell =
+    Line.Radial.CellPrograms.program (radialBanks.get index) cell
+
+set_option genInjectivity false in
+/-- Retained independent chord scans, homography matrices, affine restrictions, floors and projected preparations. -/
+structure RadialProjectionBank {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    (vertices : RadialWordVertices (Vertex := Vertex) segments)
+    (bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves) where
+  /-- The retained independent winding scans for each radial chord curve. -/
+  radialScans : DependentVector fun index : Fin count =>
+    Turn.Path.Winding.Comparison (vertices.radialWhole.get index).edge 1
+  /-- The retained radial parameter matrices for each partition cell. -/
+  radialMatrices : DependentVector fun index : Fin count =>
+    VectorData (Matrix2 Rational) (bank.radialPartitions.get index).count
+  /-- The retained cell-restricted parameter matrices for each partition cell. -/
+  radialRestricted : DependentVector fun index : Fin count =>
+    VectorData (Matrix2 Rational) (bank.radialPartitions.get index).count
+  /-- The retained positive denominator floors for each partition cell. -/
+  radialMinimum : DependentVector fun index : Fin count =>
+    VectorData Rational (bank.radialPartitions.get index).count
+  /-- Exact radial parameter-matrix provenance for each partition cell. -/
+  radialMatricesOriginal : ∀ index cell, (radialMatrices.get index) cell = Line.Radial.parameterMatrix
+    (Line.Radial.quadrant (vertices.point (vertices.starts index)) (vertices.point (vertices.finishes index))
+      (Line.Radial.cellAt (bank.radialPartitions.get index) cell))
+    (vertices.point (vertices.starts index)) (vertices.point (vertices.finishes index))
+  /-- Exact affine-restriction provenance for each cell matrix. -/
+  radialRestrictedOriginal : ∀ index cell, (radialRestricted.get index) cell =
+    Parameter.restrict ((radialMatrices.get index) cell)
+      (Line.Radial.cellAt (bank.radialPartitions.get index) cell).lower
+      (Line.Radial.cellAt (bank.radialPartitions.get index) cell).upper
+  /-- Exact denominator-floor provenance for each partition cell. -/
+  radialMinimumOriginal : ∀ index cell, (radialMinimum.get index) cell = Line.Radial.floor
+    (Line.Radial.quadrant (vertices.point (vertices.starts index)) (vertices.point (vertices.finishes index))
+      (Line.Radial.cellAt (bank.radialPartitions.get index) cell))
+    (vertices.point (vertices.starts index)) (vertices.point (vertices.finishes index))
+    (Line.Radial.cellAt (bank.radialPartitions.get index) cell)
+  /-- The retained projected cell preparations for each radial partition cell. -/
+  radialProjected : DependentVector fun index : Fin count =>
+    DependentVector fun cell : Fin (bank.radialPartitions.get index).count =>
+      Prepared (Line.Radial.project (vertices.radialCurves index) ((radialMatrices.get index) cell))
+        (Line.Radial.cellAt (bank.radialPartitions.get index) cell).lower
+        (Line.Radial.cellAt (bank.radialPartitions.get index) cell).upper
+
+set_option genInjectivity false in
+/-- Retained word index list, flattened radial cell inventory and complete output folds for a physical word. -/
+structure WordFoldOutputs {count : Nat} {Vertex : Type} (segments : Fin count → SegmentOccurrence)
+    (vertices : RadialWordVertices (Vertex := Vertex) segments)
+    (bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves) where
+  /-- The ordered list of occurrence indices forming the word. -/
+  word : List (Fin count)
+  /-- The retained complete source-side output fold. -/
+  sourceOutput : CoherentNamed
+  /-- The retained complete chord-side output fold. -/
+  chordOutput : CoherentNamed
+  /-- The retained complete radial-cell output fold. -/
+  radialOutput : CoherentNamed
+  /-- Exact source-word output-fold provenance. -/
+  sourceOutputOriginal : sourceOutput = RefinementProgram.outputSum
+    (word.map (fun index => (segments index).programs.programs 0))
+  /-- Exact chord-word output-fold provenance. -/
+  chordOutputOriginal : chordOutput = RefinementProgram.outputSum
+    (word.map (fun index => (segments index).programs.programs 1))
+  /-- The flattened list of radial cell occurrences along the word. -/
+  radialOccurrences : List (Source.Primitive.CellOccurrence bank.radialPartitions)
+  /-- Exact radial word-cell inventory readback. -/
+  radialInventory : radialOccurrences = Source.Primitive.wordCells bank.radialPartitions word
+  /-- Exact radial-cell output-fold provenance. -/
+  radialOutputOriginal : radialOutput = RefinementProgram.outputSum
+    (radialOccurrences.map (fun occurrence => (bank.radialPrograms.get occurrence.1) occurrence.2))
+
+set_option genInjectivity false in
+/-- Retained executable chord/radial head banks, row lists and whole geometric folds for a physical word. -/
+structure WordFoldHeadsData {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    (vertices : RadialWordVertices (Vertex := Vertex) segments)
+    (bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves) where
+  /-- The retained chord-program output head vector. -/
+  chordHeads : VectorData CoherentNamed count
+  /-- The retained radial-cell output head table. -/
+  radialHeads : DependentVector fun index : Fin count =>
+    VectorData CoherentNamed (bank.radialPartitions.get index).count
+  /-- The retained per-chord list of radial cell programs. -/
+  radialRows : VectorData (List RefinementProgram) count
+  /-- The retained whole geometric fold of the chord word. -/
+  chordGeometric : GeometricApproximation
+  /-- The retained whole geometric fold of the radial cell word. -/
+  radialGeometric : GeometricApproximation
+
+set_option genInjectivity false in
+/-- Defining head, row-list and geometric-fold readback laws for `WordFoldHeadsData`. -/
+structure WordFoldHeadsLaws {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    (vertices : RadialWordVertices (Vertex := Vertex) segments)
+    (bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves)
+    (folds : WordFoldOutputs segments vertices bank) (data : WordFoldHeadsData vertices bank) : Prop where
+  /-- Exact chord-head readbacks. -/
+  chordHeads_eq : ∀ index, data.chordHeads index = (vertices.chordPrograms index).output
+  /-- Exact radial-head readbacks. -/
+  radialHeads_eq : ∀ index cell,
+    (data.radialHeads.get index) cell = ((bank.radialPrograms.get index) cell).output
+  /-- Exact radial-row list readbacks. -/
+  radialRows_eq : ∀ index, data.radialRows index = List.ofFn (fun cell => (bank.radialPrograms.get index) cell)
+  /-- Exact chord-word geometric-fold provenance. -/
+  chordGeometric_eq : data.chordGeometric = RefinementProgram.geometricSum (folds.word.map vertices.chordPrograms)
+  /-- Exact radial-cell geometric-fold provenance. -/
+  radialGeometric_eq : data.radialGeometric = RefinementProgram.geometricSum
+    (folds.radialOccurrences.map (fun occurrence => (bank.radialPrograms.get occurrence.1) occurrence.2))
+
+set_option genInjectivity false in
+/-- Retained chord/radial head banks, row lists and whole geometric folds for a physical word. -/
+structure WordFoldHeads {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    (vertices : RadialWordVertices (Vertex := Vertex) segments)
+    (bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves)
+    (folds : WordFoldOutputs segments vertices bank) where
+  /-- The retained executable head banks, row lists and whole geometric folds. -/
+  data : WordFoldHeadsData vertices bank
+  /-- The defining head, row-list and geometric-fold readback laws. -/
+  laws : WordFoldHeadsLaws vertices bank folds data
+
+namespace WordFoldHeads
+
+/-- Read the retained chord-program output head vector. -/
+abbrev chordHeads {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    {vertices : RadialWordVertices (Vertex := Vertex) segments}
+    {bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves}
+    {folds : WordFoldOutputs segments vertices bank} (heads : WordFoldHeads vertices bank folds) :
+    VectorData CoherentNamed count := heads.data.chordHeads
+
+/-- Exact chord-head readbacks. -/
+theorem chordHeadsOriginal {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    {vertices : RadialWordVertices (Vertex := Vertex) segments}
+    {bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves}
+    {folds : WordFoldOutputs segments vertices bank} (heads : WordFoldHeads vertices bank folds) :
+    ∀ index, heads.chordHeads index = (vertices.chordPrograms index).output := heads.laws.chordHeads_eq
+
+/-- Read the retained radial-cell output head table. -/
+abbrev radialHeads {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    {vertices : RadialWordVertices (Vertex := Vertex) segments}
+    {bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves}
+    {folds : WordFoldOutputs segments vertices bank} (heads : WordFoldHeads vertices bank folds) :
+    DependentVector fun index : Fin count => VectorData CoherentNamed (bank.radialPartitions.get index).count :=
+  heads.data.radialHeads
+
+/-- Exact radial-head readbacks. -/
+theorem radialHeadsOriginal {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    {vertices : RadialWordVertices (Vertex := Vertex) segments}
+    {bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves}
+    {folds : WordFoldOutputs segments vertices bank} (heads : WordFoldHeads vertices bank folds) :
+    ∀ index cell, (heads.radialHeads.get index) cell = ((bank.radialPrograms.get index) cell).output :=
+  heads.laws.radialHeads_eq
+
+/-- Read the retained per-chord list of radial cell programs. -/
+abbrev radialRows {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    {vertices : RadialWordVertices (Vertex := Vertex) segments}
+    {bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves}
+    {folds : WordFoldOutputs segments vertices bank} (heads : WordFoldHeads vertices bank folds) :
+    VectorData (List RefinementProgram) count := heads.data.radialRows
+
+/-- Exact radial-row list readbacks. -/
+theorem radialRowsOriginal {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    {vertices : RadialWordVertices (Vertex := Vertex) segments}
+    {bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves}
+    {folds : WordFoldOutputs segments vertices bank} (heads : WordFoldHeads vertices bank folds) :
+    ∀ index, heads.radialRows index = List.ofFn (fun cell => (bank.radialPrograms.get index) cell) :=
+  heads.laws.radialRows_eq
+
+/-- Read the retained whole geometric fold of the chord word. -/
+abbrev chordGeometric {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    {vertices : RadialWordVertices (Vertex := Vertex) segments}
+    {bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves}
+    {folds : WordFoldOutputs segments vertices bank} (heads : WordFoldHeads vertices bank folds) :
+    GeometricApproximation := heads.data.chordGeometric
+
+/-- Read the retained whole geometric fold of the radial cell word. -/
+abbrev radialGeometric {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    {vertices : RadialWordVertices (Vertex := Vertex) segments}
+    {bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves}
+    {folds : WordFoldOutputs segments vertices bank} (heads : WordFoldHeads vertices bank folds) :
+    GeometricApproximation := heads.data.radialGeometric
+
+/-- Exact chord-word geometric-fold provenance. -/
+theorem chordGeometricOriginal {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    {vertices : RadialWordVertices (Vertex := Vertex) segments}
+    {bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves}
+    {folds : WordFoldOutputs segments vertices bank} (heads : WordFoldHeads vertices bank folds) :
+    heads.chordGeometric = RefinementProgram.geometricSum (folds.word.map vertices.chordPrograms) :=
+  heads.laws.chordGeometric_eq
+
+/-- Exact radial-cell geometric-fold provenance. -/
+theorem radialGeometricOriginal {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    {vertices : RadialWordVertices (Vertex := Vertex) segments}
+    {bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves}
+    {folds : WordFoldOutputs segments vertices bank} (heads : WordFoldHeads vertices bank folds) :
+    heads.radialGeometric = RefinementProgram.geometricSum
+      (folds.radialOccurrences.map (fun occurrence => (bank.radialPrograms.get occurrence.1) occurrence.2)) :=
+  heads.laws.radialGeometric_eq
+
+end WordFoldHeads
+
+set_option genInjectivity false in
+/-- Retained unit-parameter canonical diamond source, period program and quarter output heads. -/
+structure CanonicalPeriodSource where
+  /-- The retained unit-parameter canonical diamond source. -/
+  canonical : Source 1
+  /-- The retained certified canonical period program. -/
+  period : CertifiedProgram.Program Source.periodOperations
+  /-- Exact period-program provenance on the canonical source. -/
+  periodOriginal : period = canonical.periodProgram
+  /-- The retained four quarter-program output heads. -/
+  quarterHeads : VectorData CoherentNamed 4
+  /-- Exact quarter-head readbacks on the canonical source. -/
+  quarterHeadsOriginal : ∀ index, quarterHeads index = (canonical.programs index).output
+
+set_option genInjectivity false in
+/-- Nonzero endpoint evidence and normalized-pair readback laws for `CanonicalPathEndpoints`. -/
+structure CanonicalPathEndpointLaws {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    (vertices : RadialWordVertices (Vertex := Vertex) segments) (firstVertex lastVertex : Vertex)
+    (firstPhase lastPhase : Turn.Direction 1) : Type where
+  /-- Nonzero evidence for the physical initial endpoint. -/
+  firstNonzero : (⟨(vertices.point firstVertex).re, (vertices.point firstVertex).im⟩ : Pair Rational 1) ≠ 0
+  /-- Nonzero evidence for the physical terminal endpoint. -/
+  lastNonzero : (⟨(vertices.point lastVertex).re, (vertices.point lastVertex).im⟩ : Pair Rational 1) ≠ 0
+  /-- Exact normalized-pair readback for the initial phase. -/
+  firstOriginal : firstPhase.value = Turn.Direction.normalizedPair
+    ⟨(vertices.point firstVertex).re, (vertices.point firstVertex).im⟩
+  /-- Exact normalized-pair readback for the terminal phase. -/
+  lastOriginal : lastPhase.value = Turn.Direction.normalizedPair
+    ⟨(vertices.point lastVertex).re, (vertices.point lastVertex).im⟩
+
+set_option genInjectivity false in
+/-- Retained path-endpoint incidence, normalized directions, prefixes and nonzero evidence for a word. -/
+structure CanonicalPathEndpoints {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    (vertices : RadialWordVertices (Vertex := Vertex) segments)
+    {bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves}
+    (folds : WordFoldOutputs segments vertices bank) (canonical : Source 1) where
+  /-- The initial abstract path vertex. -/
+  firstVertex : Vertex
+  /-- The terminal abstract path vertex. -/
+  lastVertex : Vertex
+  /-- Path-endpoint incidence along the word from `firstVertex` to `lastVertex`. -/
+  path : PathBoundary.PathEndpoints vertices.starts vertices.finishes folds.word firstVertex lastVertex
+  /-- The retained normalized direction at the initial endpoint. -/
+  firstPhase : Turn.Direction 1
+  /-- The retained normalized direction at the terminal endpoint. -/
+  lastPhase : Turn.Direction 1
+  /-- The retained canonical endpoint prefix at the initial direction. -/
+  initial : Source.Endpoint.Prefix canonical firstPhase
+  /-- The retained canonical endpoint prefix at the terminal direction. -/
+  terminal : Source.Endpoint.Prefix canonical lastPhase
+  /-- Nonzero evidence and normalized-pair readbacks for both physical endpoints. -/
+  laws : CanonicalPathEndpointLaws vertices firstVertex lastVertex firstPhase lastPhase
+
+namespace CanonicalPathEndpoints
+
+/-- Nonzero evidence for the physical initial endpoint. -/
+theorem firstNonzero {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    {vertices : RadialWordVertices (Vertex := Vertex) segments}
+    {bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves}
+    {folds : WordFoldOutputs segments vertices bank} {canonical : Source 1}
+    (endpoints : CanonicalPathEndpoints vertices folds canonical) :
+    (⟨(vertices.point endpoints.firstVertex).re, (vertices.point endpoints.firstVertex).im⟩ : Pair Rational 1) ≠ 0 :=
+  endpoints.laws.firstNonzero
+
+/-- Nonzero evidence for the physical terminal endpoint. -/
+theorem lastNonzero {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    {vertices : RadialWordVertices (Vertex := Vertex) segments}
+    {bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves}
+    {folds : WordFoldOutputs segments vertices bank} {canonical : Source 1}
+    (endpoints : CanonicalPathEndpoints vertices folds canonical) :
+    (⟨(vertices.point endpoints.lastVertex).re, (vertices.point endpoints.lastVertex).im⟩ : Pair Rational 1) ≠ 0 :=
+  endpoints.laws.lastNonzero
+
+/-- Exact normalized-pair readback for the initial phase. -/
+theorem firstOriginal {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    {vertices : RadialWordVertices (Vertex := Vertex) segments}
+    {bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves}
+    {folds : WordFoldOutputs segments vertices bank} {canonical : Source 1}
+    (endpoints : CanonicalPathEndpoints vertices folds canonical) :
+    endpoints.firstPhase.value = Turn.Direction.normalizedPair
+      ⟨(vertices.point endpoints.firstVertex).re, (vertices.point endpoints.firstVertex).im⟩ :=
+  endpoints.laws.firstOriginal
+
+/-- Exact normalized-pair readback for the terminal phase. -/
+theorem lastOriginal {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    {vertices : RadialWordVertices (Vertex := Vertex) segments}
+    {bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves}
+    {folds : WordFoldOutputs segments vertices bank} {canonical : Source 1}
+    (endpoints : CanonicalPathEndpoints vertices folds canonical) :
+    endpoints.lastPhase.value = Turn.Direction.normalizedPair
+      ⟨(vertices.point endpoints.lastVertex).re, (vertices.point endpoints.lastVertex).im⟩ :=
+  endpoints.laws.lastOriginal
+
+end CanonicalPathEndpoints
+
+set_option genInjectivity false in
+/-- Retained executable raw endpoint/period geometric folds and assembled endpoint fold pairs. -/
+structure CanonicalPrefixGeometricData where
+  /-- The retained raw output and geometric fold for the initial endpoint prefix. -/
+  firstRaw : CoherentNamed × GeometricApproximation
+  /-- The retained raw output and geometric fold for the terminal endpoint prefix. -/
+  lastRaw : CoherentNamed × GeometricApproximation
+  /-- The retained output and geometric fold for the canonical period word. -/
+  periodFold : CoherentNamed × GeometricApproximation
+  /-- The assembled initial endpoint fold pair. -/
+  firstFold : CoherentNamed × GeometricApproximation
+  /-- The assembled terminal endpoint fold pair. -/
+  lastFold : CoherentNamed × GeometricApproximation
+
+set_option genInjectivity false in
+/-- Defining raw geometric-sum and assembled-fold readback laws for `CanonicalPrefixGeometricData`. -/
+structure CanonicalPrefixGeometricLaws {canonical : Source 1} {firstPhase lastPhase : Turn.Direction 1}
+    (initial : Source.Endpoint.Prefix canonical firstPhase)
+    (terminal : Source.Endpoint.Prefix canonical lastPhase) (data : CanonicalPrefixGeometricData) : Prop where
+  /-- Exact geometric-sum readback for the initial raw prefix. -/
+  firstRaw_eq : data.firstRaw.2 = RefinementProgram.geometricSum
+    ((Source.Endpoint.occurrences initial.quadrant).map (Source.Endpoint.program canonical initial.program))
+  /-- Exact geometric-sum readback for the terminal raw prefix. -/
+  lastRaw_eq : data.lastRaw.2 = RefinementProgram.geometricSum
+    ((Source.Endpoint.occurrences terminal.quadrant).map (Source.Endpoint.program canonical terminal.program))
+  /-- Exact geometric-sum readback for the canonical period word. -/
+  periodGeometric_eq : data.periodFold.2 = RefinementProgram.geometricSum canonical.word
+  /-- Exact assembled-fold readback for the initial endpoint. -/
+  firstFold_eq : data.firstFold =
+    Source.Endpoint.ofFolds initial.quadrant initial.time data.firstRaw data.periodFold
+  /-- Exact assembled-fold readback for the terminal endpoint. -/
+  lastFold_eq : data.lastFold =
+    Source.Endpoint.ofFolds terminal.quadrant terminal.time data.lastRaw data.periodFold
+
+set_option genInjectivity false in
+/-- Retained raw endpoint/period geometric folds and assembled endpoint fold pairs. -/
+structure CanonicalPrefixGeometric {canonical : Source 1} {firstPhase lastPhase : Turn.Direction 1}
+    (initial : Source.Endpoint.Prefix canonical firstPhase)
+    (terminal : Source.Endpoint.Prefix canonical lastPhase) where
+  /-- The retained executable raw and assembled endpoint/period geometric folds. -/
+  data : CanonicalPrefixGeometricData
+  /-- The defining geometric-sum and assembled-fold readback laws. -/
+  laws : CanonicalPrefixGeometricLaws initial terminal data
+
+namespace CanonicalPrefixGeometric
+
+/-- Read the retained raw output and geometric fold for the initial endpoint prefix. -/
+abbrev firstRaw {canonical : Source 1} {firstPhase lastPhase : Turn.Direction 1}
+    {initial : Source.Endpoint.Prefix canonical firstPhase}
+    {terminal : Source.Endpoint.Prefix canonical lastPhase}
+    (geometric : CanonicalPrefixGeometric initial terminal) : CoherentNamed × GeometricApproximation :=
+  geometric.data.firstRaw
+
+/-- Read the retained raw output and geometric fold for the terminal endpoint prefix. -/
+abbrev lastRaw {canonical : Source 1} {firstPhase lastPhase : Turn.Direction 1}
+    {initial : Source.Endpoint.Prefix canonical firstPhase}
+    {terminal : Source.Endpoint.Prefix canonical lastPhase}
+    (geometric : CanonicalPrefixGeometric initial terminal) : CoherentNamed × GeometricApproximation :=
+  geometric.data.lastRaw
+
+/-- Read the retained output and geometric fold for the canonical period word. -/
+abbrev periodFold {canonical : Source 1} {firstPhase lastPhase : Turn.Direction 1}
+    {initial : Source.Endpoint.Prefix canonical firstPhase}
+    {terminal : Source.Endpoint.Prefix canonical lastPhase}
+    (geometric : CanonicalPrefixGeometric initial terminal) : CoherentNamed × GeometricApproximation :=
+  geometric.data.periodFold
+
+/-- Read the assembled initial endpoint fold pair. -/
+abbrev firstFold {canonical : Source 1} {firstPhase lastPhase : Turn.Direction 1}
+    {initial : Source.Endpoint.Prefix canonical firstPhase}
+    {terminal : Source.Endpoint.Prefix canonical lastPhase}
+    (geometric : CanonicalPrefixGeometric initial terminal) : CoherentNamed × GeometricApproximation :=
+  geometric.data.firstFold
+
+/-- Read the assembled terminal endpoint fold pair. -/
+abbrev lastFold {canonical : Source 1} {firstPhase lastPhase : Turn.Direction 1}
+    {initial : Source.Endpoint.Prefix canonical firstPhase}
+    {terminal : Source.Endpoint.Prefix canonical lastPhase}
+    (geometric : CanonicalPrefixGeometric initial terminal) : CoherentNamed × GeometricApproximation :=
+  geometric.data.lastFold
+
+/-- Exact geometric-sum readback for the initial raw prefix. -/
+theorem firstRawOriginal {canonical : Source 1} {firstPhase lastPhase : Turn.Direction 1}
+    {initial : Source.Endpoint.Prefix canonical firstPhase}
+    {terminal : Source.Endpoint.Prefix canonical lastPhase}
+    (geometric : CanonicalPrefixGeometric initial terminal) :
+    geometric.firstRaw.2 = RefinementProgram.geometricSum
+      ((Source.Endpoint.occurrences initial.quadrant).map (Source.Endpoint.program canonical initial.program)) :=
+  geometric.laws.firstRaw_eq
+
+/-- Exact geometric-sum readback for the terminal raw prefix. -/
+theorem lastRawOriginal {canonical : Source 1} {firstPhase lastPhase : Turn.Direction 1}
+    {initial : Source.Endpoint.Prefix canonical firstPhase}
+    {terminal : Source.Endpoint.Prefix canonical lastPhase}
+    (geometric : CanonicalPrefixGeometric initial terminal) :
+    geometric.lastRaw.2 = RefinementProgram.geometricSum
+      ((Source.Endpoint.occurrences terminal.quadrant).map (Source.Endpoint.program canonical terminal.program)) :=
+  geometric.laws.lastRaw_eq
+
+/-- Exact geometric-sum readback for the canonical period word. -/
+theorem periodGeometricOriginal {canonical : Source 1} {firstPhase lastPhase : Turn.Direction 1}
+    {initial : Source.Endpoint.Prefix canonical firstPhase}
+    {terminal : Source.Endpoint.Prefix canonical lastPhase}
+    (geometric : CanonicalPrefixGeometric initial terminal) :
+    geometric.periodFold.2 = RefinementProgram.geometricSum canonical.word :=
+  geometric.laws.periodGeometric_eq
+
+/-- Exact assembled-fold readback for the initial endpoint. -/
+theorem firstFoldOriginal {canonical : Source 1} {firstPhase lastPhase : Turn.Direction 1}
+    {initial : Source.Endpoint.Prefix canonical firstPhase}
+    {terminal : Source.Endpoint.Prefix canonical lastPhase}
+    (geometric : CanonicalPrefixGeometric initial terminal) :
+    geometric.firstFold =
+      Source.Endpoint.ofFolds initial.quadrant initial.time geometric.firstRaw geometric.periodFold :=
+  geometric.laws.firstFold_eq
+
+/-- Exact assembled-fold readback for the terminal endpoint. -/
+theorem lastFoldOriginal {canonical : Source 1} {firstPhase lastPhase : Turn.Direction 1}
+    {initial : Source.Endpoint.Prefix canonical firstPhase}
+    {terminal : Source.Endpoint.Prefix canonical lastPhase}
+    (geometric : CanonicalPrefixGeometric initial terminal) :
+    geometric.lastFold =
+      Source.Endpoint.ofFolds terminal.quadrant terminal.time geometric.lastRaw geometric.periodFold :=
+  geometric.laws.lastFold_eq
+
+end CanonicalPrefixGeometric
+
+set_option genInjectivity false in
+/-- Retained endpoint prefix head outputs and raw/period output-sum readbacks. -/
+structure CanonicalPrefixOutputs {canonical : Source 1} {firstPhase lastPhase : Turn.Direction 1}
+    {initial : Source.Endpoint.Prefix canonical firstPhase}
+    {terminal : Source.Endpoint.Prefix canonical lastPhase}
+    (geometric : CanonicalPrefixGeometric initial terminal) where
+  /-- The retained output head of the initial endpoint prefix program. -/
+  firstHead : CoherentNamed
+  /-- The retained output head of the terminal endpoint prefix program. -/
+  lastHead : CoherentNamed
+  /-- Exact initial prefix-head readback. -/
+  firstHeadOriginal : firstHead = initial.program.output
+  /-- Exact terminal prefix-head readback. -/
+  lastHeadOriginal : lastHead = terminal.program.output
+  /-- Exact output-sum readback for the initial raw prefix. -/
+  firstRawOutput : geometric.firstRaw.1 = RefinementProgram.outputSum
+    ((Source.Endpoint.occurrences initial.quadrant).map (Source.Endpoint.program canonical initial.program))
+  /-- Exact output-sum readback for the terminal raw prefix. -/
+  lastRawOutput : geometric.lastRaw.1 = RefinementProgram.outputSum
+    ((Source.Endpoint.occurrences terminal.quadrant).map (Source.Endpoint.program canonical terminal.program))
+  /-- Exact output-sum readback for the canonical period word. -/
+  periodOutputOriginal : geometric.periodFold.1 = RefinementProgram.outputSum canonical.word
+
+set_option genInjectivity false in
+/-- Bundled canonical period source, path endpoints, prefix geometric folds and prefix outputs. -/
+structure CanonicalEndpointContext {count : Nat} {Vertex : Type} {segments : Fin count → SegmentOccurrence}
+    (vertices : RadialWordVertices (Vertex := Vertex) segments)
+    {bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves}
+    (folds : WordFoldOutputs segments vertices bank) where
+  /-- The retained canonical period source and quarter heads. -/
+  periodSource : CanonicalPeriodSource
+  /-- The retained path-endpoint incidence, phases and endpoint prefixes. -/
+  endpoints : CanonicalPathEndpoints vertices folds periodSource.canonical
+  /-- The retained raw and assembled endpoint/period geometric folds. -/
+  geometric : CanonicalPrefixGeometric endpoints.initial endpoints.terminal
+  /-- The retained endpoint prefix head outputs and output-sum readbacks. -/
+  outputs : CanonicalPrefixOutputs geometric
+
+variable {count : Nat} {Vertex : Type} (segments : Fin count → SegmentOccurrence)
+variable (readbacks : ∀ index,
+  SegmentOccurrenceCellReadback (segments index).charts (segments index).laws (segments index).endpoints)
+variable (sources : ∀ index, SegmentOccurrenceSourceBundle
+  (segments index).charts (segments index).laws (segments index).endpoints (segments index).programs)
+variable (vertices : RadialWordVertices (Vertex := Vertex) segments)
+variable (bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves)
+
+include sources in
 /-- Genuine original chord constructors admit the same independently prepared physical chord bank.
 
 Only scalar curve and endpoint equations transport the coefficients. The
@@ -219,195 +664,113 @@ original source, chord preparations and materialized programs stay distinct
 retained inputs; no admission or source comparison is assumed.
 -/
 theorem canonicalChordAdmissions (index : Fin count) :
-    (chordPrograms index).Admits ((radialWhole.get index).turningCoefficient 1) := by
-  rewrite [chordProgramsOriginal index]
-  have actual := halfPlane_segment_program_admitted (preparations index 0) (cells index)
-    (firstPoints index) (lastPoints index) (firstPoints_original index) (lastPoints_original index) (defined index)
-    (curves index 1) (chords_original index) (chords index) (chordPivots index) (chordPivotsOriginal index)
-    (chordMinimum index) (chordCeiling index) (chordMinimumOriginal index) (chordCeilingOriginal index)
-    (chordExpressions index) (chordExpressionsOriginal index) (chordNumeratorBound index)
-    (chordNumeratorBoundOriginal index) (chordReciprocal index) (chordReciprocalOriginal index)
-    (chordScaled index) (chordResidual index) (chordScaledOriginal index) (chordResidualOriginal index)
-    (chordBlock index) (chordBlockOriginal index) (programs index 1) (chordConstructorOriginal index)
-  have sameCurve : curves index 1 = radialCurves index :=
-    (chords_original index).trans ((congrArg₂ Line.segment (pointFirstOriginal index)
-      (pointLastOriginal index)).trans (radialCurvesOriginal index).symm)
-  exact actual.congr (fun time _ _ => (chords index).turningCoefficient_congr
-    (radialWhole.get index) sameCurve rfl rfl 1 time)
+    (vertices.chordPrograms index).Admits ((vertices.radialWhole.get index).turningCoefficient 1) := by
+  let entry := segments index
+  let chordSrc := (sources index).chordSource
+  rewrite [vertices.chordProgramsOriginal index]
+  have actual := halfPlane_segment_program_admitted (entry.charts.preparations 0) entry.endpoints.cell
+    chordSrc.core chordSrc.bounds chordSrc.caches (entry.programs.programs 1) chordSrc.programOriginal
+  have sameCurve : entry.charts.curves 1 = vertices.radialCurves index :=
+    entry.endpoints.chord_original.trans ((congrArg₂ Line.segment (vertices.pointFirstOriginal index)
+      (vertices.pointLastOriginal index)).trans (vertices.radialCurvesOriginal index).symm)
+  exact actual.congr (fun time _ _ => chordSrc.chord.turningCoefficient_congr
+    (vertices.radialWhole.get index) sameCurve rfl rfl 1 time)
 
-include radialPartitions radialBanks radialPhysical radialPhysicalOriginal radialPrograms radialProgramsOriginal in
 /-- Each retained radial program admits its same saved physical cell preparation.
 
 The two supplied views are tied entrywise to the original CellPrograms
 bank. Transport uses those exact original equations and reads its retained
 admission certificate; it constructs no program, preparation or model.
 -/
-theorem canonicalCellAdmissions (index : Fin count) (cell : Fin (radialPartitions.get index).count) :
-    ((radialPrograms.get index) cell).Admits
-      (((radialPhysical.get index).get cell).turningCoefficient 1) := by
-  rewrite [radialProgramsOriginal index cell, radialPhysicalOriginal index cell]
-  exact Line.Radial.CellPrograms.admitted (radialBanks.get index) cell
+theorem canonicalCellAdmissions {count : Nat} {Vertex : Type} {point : Vertex → Canonical}
+    {starts finishes : Fin count → Vertex} {radialCurves : VectorData RationalCurve count}
+    (bank : RadialCellBank point starts finishes radialCurves)
+    (index : Fin count) (cell : Fin (bank.radialPartitions.get index).count) :
+    ((bank.radialPrograms.get index) cell).Admits
+      (((bank.radialPhysical.get index).get cell).turningCoefficient 1) := by
+  rewrite [bank.radialProgramsOriginal index cell, bank.radialPhysicalOriginal index cell]
+  exact Line.Radial.CellPrograms.admitted (bank.radialBanks.get index) cell
 
-variable (word : List (Fin count))
-variable (sourceOutput chordOutput radialOutput : CoherentNamed)
-variable (sourceOutputOriginal : sourceOutput = RefinementProgram.outputSum
-  (word.map (fun index => programs index 0)))
-variable (chordOutputOriginal : chordOutput = RefinementProgram.outputSum
-  (word.map (fun index => programs index 1)))
-variable (radialOccurrences : List (Source.Primitive.CellOccurrence radialPartitions))
-variable (radialInventory : radialOccurrences =
-  Source.Primitive.wordCells radialPartitions word)
-variable (radialOutputOriginal : radialOutput = RefinementProgram.outputSum
-  (radialOccurrences.map (fun occurrence => (radialPrograms.get occurrence.1) occurrence.2)))
-variable (chordHeads : VectorData CoherentNamed count)
-variable (chordHeadsOriginal : ∀ index, chordHeads index = (chordPrograms index).output)
-variable (radialHeads : DependentVector fun index : Fin count =>
-  VectorData CoherentNamed (radialPartitions.get index).count)
-variable (radialHeadsOriginal : ∀ index cell,
-  (radialHeads.get index) cell = ((radialPrograms.get index) cell).output)
-variable (radialRows : VectorData (List RefinementProgram) count)
-variable (radialRowsOriginal : ∀ index, radialRows index =
-  List.ofFn (fun cell => (radialPrograms.get index) cell))
-variable (chordGeometric radialGeometric : GeometricApproximation)
-variable (chordGeometricOriginal : chordGeometric =
-  RefinementProgram.geometricSum (word.map chordPrograms))
-variable (radialGeometricOriginal : radialGeometric = RefinementProgram.geometricSum
-  (radialOccurrences.map (fun occurrence => (radialPrograms.get occurrence.1) occurrence.2)))
+variable (folds : WordFoldOutputs segments vertices bank)
 
-include chordPrograms chordProgramsOriginal word chordOutput chordOutputOriginal in
 /-- The same supplied chord fold retains its genuine whole-program vector provenance. -/
-theorem canonicalChordOutputOriginal : chordOutput = RefinementProgram.outputSum (word.map chordPrograms) := by
-  apply chordOutputOriginal.trans
+theorem canonicalChordOutputOriginal :
+    folds.chordOutput = RefinementProgram.outputSum (folds.word.map vertices.chordPrograms) := by
+  apply folds.chordOutputOriginal.trans
   apply congrArg RefinementProgram.outputSum
   apply Data.List.Map.map_congr_left
   intro index _
-  exact (chordProgramsOriginal index).symm
+  exact (vertices.chordProgramsOriginal index).symm
 
-variable (canonical : Source 1)
-variable (period : CertifiedProgram.Program Source.periodOperations) (periodOriginal : period = canonical.periodProgram)
-variable (radialMatrices radialRestricted : DependentVector fun index : Fin count =>
-  VectorData (Matrix2 Rational) (radialPartitions.get index).count)
-variable (radialMinimum : DependentVector fun index : Fin count =>
-  VectorData Rational (radialPartitions.get index).count)
-variable (radialMatricesOriginal : ∀ index cell, (radialMatrices.get index) cell = Line.Radial.parameterMatrix
-  (Line.Radial.quadrant (point (starts index)) (point (finishes index))
-    (Line.Radial.cellAt (radialPartitions.get index) cell)) (point (starts index)) (point (finishes index)))
-variable (radialRestrictedOriginal : ∀ index cell, (radialRestricted.get index) cell =
-  Parameter.restrict ((radialMatrices.get index) cell) (Line.Radial.cellAt (radialPartitions.get index) cell).lower
-    (Line.Radial.cellAt (radialPartitions.get index) cell).upper)
-variable (radialMinimumOriginal : ∀ index cell, (radialMinimum.get index) cell = Line.Radial.floor
-  (Line.Radial.quadrant (point (starts index)) (point (finishes index))
-    (Line.Radial.cellAt (radialPartitions.get index) cell)) (point (starts index)) (point (finishes index))
-    (Line.Radial.cellAt (radialPartitions.get index) cell))
-variable (radialProjected : DependentVector fun index : Fin count =>
-  DependentVector fun cell : Fin (radialPartitions.get index).count =>
-    Prepared (Line.Radial.project (radialCurves index) ((radialMatrices.get index) cell))
-      (Line.Radial.cellAt (radialPartitions.get index) cell).lower
-      (Line.Radial.cellAt (radialPartitions.get index) cell).upper)
-variable {firstVertex lastVertex : Vertex}
-variable (path : PathBoundary.PathEndpoints starts finishes word firstVertex lastVertex)
-variable (firstPhase lastPhase : Turn.Direction 1)
-variable (initial : Source.Endpoint.Prefix canonical firstPhase)
-variable (terminal : Source.Endpoint.Prefix canonical lastPhase)
-variable (firstNonzero : (⟨(point firstVertex).re, (point firstVertex).im⟩ : Pair Rational 1) ≠ 0)
-variable (lastNonzero : (⟨(point lastVertex).re, (point lastVertex).im⟩ : Pair Rational 1) ≠ 0)
-variable (firstOriginal : firstPhase.value = Turn.Direction.normalizedPair
-  ⟨(point firstVertex).re, (point firstVertex).im⟩)
-variable (lastOriginal : lastPhase.value = Turn.Direction.normalizedPair
-  ⟨(point lastVertex).re, (point lastVertex).im⟩)
-variable (firstRaw lastRaw periodFold firstFold lastFold : CoherentNamed × GeometricApproximation)
-variable (firstRawOriginal : firstRaw.2 = RefinementProgram.geometricSum
-  ((Source.Endpoint.occurrences initial.quadrant).map
-    (Source.Endpoint.program canonical initial.program)))
-variable (lastRawOriginal : lastRaw.2 = RefinementProgram.geometricSum
-  ((Source.Endpoint.occurrences terminal.quadrant).map
-    (Source.Endpoint.program canonical terminal.program)))
-variable (periodGeometricOriginal : periodFold.2 = RefinementProgram.geometricSum canonical.word)
-variable (firstFoldOriginal : firstFold =
-  Source.Endpoint.ofFolds initial.quadrant initial.time firstRaw periodFold)
-variable (lastFoldOriginal : lastFold =
-  Source.Endpoint.ofFolds terminal.quadrant terminal.time lastRaw periodFold)
-variable (quarterHeads : VectorData CoherentNamed 4)
-variable (quarterHeadsOriginal : ∀ index, quarterHeads index = (canonical.programs index).output)
-variable (firstHead lastHead : CoherentNamed)
-variable (firstHeadOriginal : firstHead = initial.program.output)
-variable (lastHeadOriginal : lastHead = terminal.program.output)
-variable (firstRawOutput : firstRaw.1 = RefinementProgram.outputSum
-  ((Source.Endpoint.occurrences initial.quadrant).map
-    (Source.Endpoint.program canonical initial.program)))
-variable (lastRawOutput : lastRaw.1 = RefinementProgram.outputSum
-  ((Source.Endpoint.occurrences terminal.quadrant).map
-    (Source.Endpoint.program canonical terminal.program)))
-variable (periodOutputOriginal : periodFold.1 = RefinementProgram.outputSum canonical.word)
+set_option genInjectivity false in
+/-- Retained completed source, radial and canonical stage comparisons with radial/canonical constructor provenance. -/
+structure PhysicalWordComparisons {count : Nat} {Vertex : Type} (segments : Fin count → SegmentOccurrence)
+    (sources : ∀ index, SegmentOccurrenceSourceBundle
+      (segments index).charts (segments index).laws (segments index).endpoints (segments index).programs)
+    (vertices : RadialWordVertices (Vertex := Vertex) segments)
+    (bank : RadialCellBank vertices.point vertices.starts vertices.finishes vertices.radialCurves)
+    (projections : RadialProjectionBank vertices bank) (folds : WordFoldOutputs segments vertices bank)
+    (heads : WordFoldHeads vertices bank folds)
+    (endpointContext : CanonicalEndpointContext vertices folds) where
+  /-- The retained completed source-to-chord output-sum comparison. -/
+  sourceComparison : RefinementProgram.OutputSumComparison
+    (folds.word.map (fun index => (segments index).programs.programs 0))
+    (folds.word.map (fun index => (segments index).programs.programs 1))
+  /-- The retained completed chord-to-radial output-sum comparison. -/
+  radialComparison : RefinementProgram.OutputSumComparison (folds.word.map vertices.chordPrograms)
+    (folds.radialOccurrences.map (fun occurrence => (bank.radialPrograms.get occurrence.1) occurrence.2))
+  /-- Exact constructor provenance identifying `radialComparison` with `partition_word_compare`. -/
+  radialComparisonOriginal : radialComparison = partition_word_compare vertices.radialCurves
+    (fun index => Line.Radial.cuts (vertices.point (vertices.starts index)) (vertices.point (vertices.finishes index)))
+    bank.radialPartitions (fun index => Line.Radial.cellAt (bank.radialPartitions.get index)) (fun _ _ => rfl)
+    vertices.radialWhole bank.radialPhysical vertices.chordPrograms bank.radialPrograms 1
+    (canonicalChordAdmissions segments sources vertices) (canonicalCellAdmissions bank)
+    heads.radialRows heads.radialRowsOriginal folds.word folds.radialOccurrences
+    (folds.radialInventory.trans (Source.Primitive.wordCells_eq _ _))
+    heads.chordHeads heads.chordHeadsOriginal heads.radialHeads heads.radialHeadsOriginal
+    folds.chordOutput folds.radialOutput heads.chordGeometric heads.radialGeometric
+    (canonicalChordOutputOriginal segments vertices bank folds) folds.radialOutputOriginal
+    heads.chordGeometricOriginal heads.radialGeometricOriginal
+  /-- The retained completed radial-to-canonical named equivalence. -/
+  canonicalComparison : NamedEquivalent folds.radialOutput.name
+    (CoherentNamed.add
+      (Additive.subtractName endpointContext.geometric.lastFold.1 endpointContext.geometric.firstFold.1)
+      (CoherentNamed.mul (CoherentNamed.Coherence.exact
+        (Source.Primitive.wordCrossings projections.radialScans folds.word : Canonical))
+        endpointContext.geometric.periodFold.1)).name
+  /-- Exact constructor provenance identifying `canonicalComparison` with `word_output_equivalent_of_prefixes`. -/
+  canonicalComparisonOriginal : canonicalComparison =
+    Source.Primitive.word_output_equivalent_of_prefixes
+      endpointContext.periodSource.canonical endpointContext.periodSource.period
+      endpointContext.periodSource.periodOriginal
+      vertices.point vertices.starts vertices.finishes vertices.radialCurves vertices.radialCurvesOriginal
+      vertices.radialWhole projections.radialScans bank.radialPartitions
+      projections.radialMatrices projections.radialRestricted projections.radialMinimum
+      projections.radialMatricesOriginal projections.radialRestrictedOriginal projections.radialMinimumOriginal
+      bank.radialPhysical projections.radialProjected bank.radialPrograms (canonicalCellAdmissions bank)
+      endpointContext.endpoints.path
+      folds.radialOccurrences folds.radialInventory heads.radialGeometric heads.radialGeometricOriginal
+      endpointContext.endpoints.firstPhase endpointContext.endpoints.lastPhase
+      endpointContext.endpoints.initial endpointContext.endpoints.terminal
+      endpointContext.endpoints.firstNonzero endpointContext.endpoints.lastNonzero
+      endpointContext.endpoints.firstOriginal endpointContext.endpoints.lastOriginal
+      endpointContext.geometric.firstRaw endpointContext.geometric.lastRaw endpointContext.geometric.periodFold
+      endpointContext.geometric.firstFold endpointContext.geometric.lastFold
+      endpointContext.geometric.firstRawOriginal endpointContext.geometric.lastRawOriginal
+      endpointContext.geometric.periodGeometricOriginal endpointContext.geometric.firstFoldOriginal
+      endpointContext.geometric.lastFoldOriginal
+      (fun occurrence => (heads.radialHeads.get occurrence.1) occurrence.2)
+      (fun occurrence => heads.radialHeadsOriginal occurrence.1 occurrence.2)
+      endpointContext.periodSource.quarterHeads endpointContext.periodSource.quarterHeadsOriginal
+      endpointContext.outputs.firstHead endpointContext.outputs.lastHead
+      endpointContext.outputs.firstHeadOriginal endpointContext.outputs.lastHeadOriginal
+      folds.radialOutput folds.radialOutputOriginal
+      endpointContext.outputs.firstRawOutput endpointContext.outputs.lastRawOutput
+      endpointContext.outputs.periodOutputOriginal
 
-variable
-    (sourceComparison : RefinementProgram.OutputSumComparison
-      (word.map (fun index => programs index 0)) (word.map (fun index => programs index 1)))
-    (sourceComparisonOriginal : sourceComparison = segment_word_compare_ofSources curves intervals preparations
-      imaginary partials partials_original
-      pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-      pivotDerivatives_original transverseDerivatives_original radii factors factors_original
-      cells sourcePivots_original sourceTransverses_original firstPoints lastPoints
-      firstPoints_original lastPoints_original defined chords_original chordIntervals_original
-      values floors sourceFloors_original chordFloors_original radiusBounds programs common
-        sourceHeads targetHeads sourceGeometric targetGeometric sourceHeads_original targetHeads_original
-      sourceGeometric_original targetGeometric_original
-        raw rawOriginal lower upper numeratorBound sources sourceProgramsOriginal chords chordPivots
-      chordPivotsOriginal chordMinimum chordCeiling chordMinimumOriginal chordCeilingOriginal chordExpressions
-      chordExpressionsOriginal chordNumeratorBound chordNumeratorBoundOriginal chordReciprocal chordReciprocalOriginal
-      chordScaled chordResidual chordScaledOriginal chordResidualOriginal chordBlock chordBlockOriginal
-        chordConstructorOriginal
-      commonLower commonUpper commonBound commonSources commonOriginal word sourceOutput chordOutput
-        sourceOutputOriginal chordOutputOriginal)
-    (radialComparison : RefinementProgram.OutputSumComparison (word.map chordPrograms)
-      (radialOccurrences.map (fun occurrence => (radialPrograms.get occurrence.1) occurrence.2)))
-    (radialComparisonOriginal : radialComparison = partition_word_compare radialCurves
-    (fun index => Line.Radial.cuts (point (starts index)) (point (finishes index)))
-    radialPartitions (fun index => Line.Radial.cellAt (radialPartitions.get index)) (fun _ _ => rfl)
-    radialWhole radialPhysical chordPrograms radialPrograms 1
-    (canonicalChordAdmissions (curves := curves) (preparations := preparations) (cells := cells) (firstPoints :=
-      firstPoints) (lastPoints := lastPoints) (firstPoints_original := firstPoints_original) (lastPoints_original :=
-      lastPoints_original) (defined := defined) (chords_original := chords_original) (programs := programs) (chords
-      := chords) (chordPivots := chordPivots) (chordPivotsOriginal := chordPivotsOriginal) (chordMinimum :=
-      chordMinimum) (chordCeiling := chordCeiling) (chordMinimumOriginal := chordMinimumOriginal)
-      (chordCeilingOriginal := chordCeilingOriginal) (chordExpressions := chordExpressions) (chordExpressionsOriginal
-      := chordExpressionsOriginal) (chordNumeratorBound := chordNumeratorBound) (chordNumeratorBoundOriginal :=
-      chordNumeratorBoundOriginal) (chordReciprocal := chordReciprocal) (chordReciprocalOriginal :=
-      chordReciprocalOriginal) (chordScaled := chordScaled) (chordResidual := chordResidual) (chordScaledOriginal :=
-      chordScaledOriginal) (chordResidualOriginal := chordResidualOriginal) (chordBlock := chordBlock)
-      (chordBlockOriginal := chordBlockOriginal) (chordConstructorOriginal := chordConstructorOriginal)
-      (pointFirstOriginal := pointFirstOriginal) (pointLastOriginal := pointLastOriginal) (radialCurves :=
-      radialCurves) (radialCurvesOriginal := radialCurvesOriginal) (radialWhole := radialWhole) (chordPrograms :=
-      chordPrograms) (chordProgramsOriginal := chordProgramsOriginal))
-    (canonicalCellAdmissions (radialPartitions := radialPartitions) (radialBanks := radialBanks) (radialPhysical :=
-      radialPhysical) (radialPhysicalOriginal := radialPhysicalOriginal) (radialPrograms := radialPrograms)
-      (radialProgramsOriginal := radialProgramsOriginal)) radialRows radialRowsOriginal word
-      radialOccurrences
-    (radialInventory.trans (Source.Primitive.wordCells_eq _ _))
-    chordHeads chordHeadsOriginal radialHeads radialHeadsOriginal chordOutput radialOutput
-    chordGeometric radialGeometric (canonicalChordOutputOriginal (chordPrograms := chordPrograms)
-      (chordProgramsOriginal := chordProgramsOriginal) (word := word) (chordOutput := chordOutput)
-      (chordOutputOriginal := chordOutputOriginal)) radialOutputOriginal
-    chordGeometricOriginal radialGeometricOriginal)
-    (canonicalComparison : NamedEquivalent radialOutput.name
-      (CoherentNamed.add
-        (Additive.subtractName lastFold.1 firstFold.1)
-        (CoherentNamed.mul (CoherentNamed.Coherence.exact
-          (Source.Primitive.wordCrossings radialScans word : Canonical)) periodFold.1)).name)
-    (_canonicalComparisonOriginal : canonicalComparison =
-      Source.Primitive.word_output_equivalent_of_prefixes canonical period periodOriginal
-    point starts finishes radialCurves radialCurvesOriginal radialWhole radialScans radialPartitions
-    radialMatrices radialRestricted radialMinimum radialMatricesOriginal radialRestrictedOriginal radialMinimumOriginal
-    radialPhysical radialProjected radialPrograms (canonicalCellAdmissions point starts finishes radialCurves
-      radialPartitions radialBanks
-    radialPhysical radialPhysicalOriginal radialPrograms radialProgramsOriginal) path
-    radialOccurrences radialInventory radialGeometric radialGeometricOriginal firstPhase lastPhase initial terminal
-    firstNonzero lastNonzero firstOriginal lastOriginal firstRaw lastRaw periodFold firstFold lastFold
-    firstRawOriginal lastRawOriginal periodGeometricOriginal firstFoldOriginal lastFoldOriginal
-    (fun occurrence => (radialHeads.get occurrence.1) occurrence.2)
-    (fun occurrence => radialHeadsOriginal occurrence.1 occurrence.2) quarterHeads quarterHeadsOriginal
-    firstHead lastHead firstHeadOriginal lastHeadOriginal radialOutput radialOutputOriginal
-    firstRawOutput lastRawOutput periodOutputOriginal)
+variable (projections : RadialProjectionBank vertices bank) (heads : WordFoldHeads vertices bank folds)
+variable (endpointContext : CanonicalEndpointContext vertices folds)
+variable (stages : PhysicalWordComparisons segments sources vertices bank projections folds heads endpointContext)
 
 /-- Compose the retained canonical word controllers from their exact original source-output readbacks.
 
@@ -417,51 +780,38 @@ the two actual output-field equations before entering this private shared
 branch; no source comparison, program, head or fold is constructed here.
 -/
 private def segmentWordCanonical
-    (sourceRetained : sourceComparison.first = sourceOutput ∧ sourceComparison.last = chordOutput) :
-    NamedEquivalent sourceOutput.name
+    (sourceRetained : stages.sourceComparison.first = folds.sourceOutput ∧
+      stages.sourceComparison.last = folds.chordOutput) :
+    NamedEquivalent folds.sourceOutput.name
       (CoherentNamed.add
-        (Additive.subtractName lastFold.1 firstFold.1)
+        (Additive.subtractName endpointContext.geometric.lastFold.1 endpointContext.geometric.firstFold.1)
         (CoherentNamed.mul (CoherentNamed.Coherence.exact
-          (Source.Primitive.wordCrossings radialScans word : Canonical)) periodFold.1)).name := by
-  let retainedCanonical := Eq.ndrec (motive := fun _ => NamedEquivalent radialOutput.name
+          (Source.Primitive.wordCrossings projections.radialScans folds.word : Canonical))
+          endpointContext.geometric.periodFold.1)).name := by
+  let retainedCanonical := Eq.ndrec (motive := fun _ => NamedEquivalent folds.radialOutput.name
     (CoherentNamed.add
-      (Additive.subtractName lastFold.1 firstFold.1)
+      (Additive.subtractName endpointContext.geometric.lastFold.1 endpointContext.geometric.firstFold.1)
       (CoherentNamed.mul (CoherentNamed.Coherence.exact
-        (Source.Primitive.wordCrossings radialScans word : Canonical)) periodFold.1)).name)
-    canonicalComparison _canonicalComparisonOriginal
-  have radialRetained := partition_word_compare_original radialCurves
-    (fun index => Line.Radial.cuts (point (starts index)) (point (finishes index)))
-    radialPartitions (fun index => Line.Radial.cellAt (radialPartitions.get index)) (fun _ _ => rfl)
-    radialWhole radialPhysical chordPrograms radialPrograms 1
-    (canonicalChordAdmissions (curves := curves) (preparations := preparations) (cells := cells) (firstPoints :=
-      firstPoints) (lastPoints := lastPoints) (firstPoints_original := firstPoints_original) (lastPoints_original :=
-      lastPoints_original) (defined := defined) (chords_original := chords_original) (programs := programs) (chords
-      := chords) (chordPivots := chordPivots) (chordPivotsOriginal := chordPivotsOriginal) (chordMinimum :=
-      chordMinimum) (chordCeiling := chordCeiling) (chordMinimumOriginal := chordMinimumOriginal)
-      (chordCeilingOriginal := chordCeilingOriginal) (chordExpressions := chordExpressions) (chordExpressionsOriginal
-      := chordExpressionsOriginal) (chordNumeratorBound := chordNumeratorBound) (chordNumeratorBoundOriginal :=
-      chordNumeratorBoundOriginal) (chordReciprocal := chordReciprocal) (chordReciprocalOriginal :=
-      chordReciprocalOriginal) (chordScaled := chordScaled) (chordResidual := chordResidual) (chordScaledOriginal :=
-      chordScaledOriginal) (chordResidualOriginal := chordResidualOriginal) (chordBlock := chordBlock)
-      (chordBlockOriginal := chordBlockOriginal) (chordConstructorOriginal := chordConstructorOriginal)
-      (pointFirstOriginal := pointFirstOriginal) (pointLastOriginal := pointLastOriginal) (radialCurves :=
-      radialCurves) (radialCurvesOriginal := radialCurvesOriginal) (radialWhole := radialWhole) (chordPrograms :=
-      chordPrograms) (chordProgramsOriginal := chordProgramsOriginal))
-    (canonicalCellAdmissions (radialPartitions := radialPartitions) (radialBanks := radialBanks) (radialPhysical :=
-      radialPhysical) (radialPhysicalOriginal := radialPhysicalOriginal) (radialPrograms := radialPrograms)
-      (radialProgramsOriginal := radialProgramsOriginal)) radialRows radialRowsOriginal word
-      radialOccurrences
-    (radialInventory.trans (Source.Primitive.wordCells_eq _ _))
-    chordHeads chordHeadsOriginal radialHeads radialHeadsOriginal chordOutput radialOutput
-    chordGeometric radialGeometric (canonicalChordOutputOriginal (chordPrograms := chordPrograms)
-      (chordProgramsOriginal := chordProgramsOriginal) (word := word) (chordOutput := chordOutput)
-      (chordOutputOriginal := chordOutputOriginal)) radialOutputOriginal
-    chordGeometricOriginal radialGeometricOriginal
-  rewrite [← radialComparisonOriginal] at radialRetained
-  exact (sourceComparison.onOutputs sourceOutput chordOutput sourceRetained.1 sourceRetained.2).trans
-    ((radialComparison.onOutputs chordOutput radialOutput radialRetained.1 radialRetained.2).trans retainedCanonical)
+        (Source.Primitive.wordCrossings projections.radialScans folds.word : Canonical))
+        endpointContext.geometric.periodFold.1)).name)
+    stages.canonicalComparison stages.canonicalComparisonOriginal
+  have radialRetained := partition_word_compare_original vertices.radialCurves
+    (fun index => Line.Radial.cuts (vertices.point (vertices.starts index)) (vertices.point (vertices.finishes index)))
+    bank.radialPartitions (fun index => Line.Radial.cellAt (bank.radialPartitions.get index)) (fun _ _ => rfl)
+    vertices.radialWhole bank.radialPhysical vertices.chordPrograms bank.radialPrograms 1
+    (canonicalChordAdmissions segments sources vertices) (canonicalCellAdmissions bank)
+    heads.radialRows heads.radialRowsOriginal folds.word folds.radialOccurrences
+    (folds.radialInventory.trans (Source.Primitive.wordCells_eq _ _))
+    heads.chordHeads heads.chordHeadsOriginal heads.radialHeads heads.radialHeadsOriginal
+    folds.chordOutput folds.radialOutput heads.chordGeometric heads.radialGeometric
+    (canonicalChordOutputOriginal segments vertices bank folds) folds.radialOutputOriginal
+    heads.chordGeometricOriginal heads.radialGeometricOriginal
+  rewrite [← stages.radialComparisonOriginal] at radialRetained
+  exact (stages.sourceComparison.onOutputs folds.sourceOutput folds.chordOutput
+    sourceRetained.1 sourceRetained.2).trans
+    ((stages.radialComparison.onOutputs folds.chordOutput folds.radialOutput
+      radialRetained.1 radialRetained.2).trans retainedCanonical)
 
-include _canonicalComparisonOriginal in
 /-- Compose the actual physical source word, radial reassembly and canonical primitive controllers.
 
 Each completed stage is constrained to its genuine original constructor.
@@ -471,69 +821,22 @@ retained source constructors and cell certificates. The resulting period
 coefficient is the independently scanned ordered chord word; an exhaustive
 original physical cover identifies that coefficient with its own scanner.
 -/
-def segment_word_canonical_ofObservations :
-    NamedEquivalent sourceOutput.name
+def segment_word_canonical_ofObservations
+    (geometrics : ∀ index, SegmentOccurrenceGeometrics (segments index).programs)
+    (sourceComparisonOriginal : stages.sourceComparison =
+      segment_word_compare_ofSources segments readbacks geometrics sources folds.word folds.sourceOutput
+        folds.chordOutput folds.sourceOutputOriginal folds.chordOutputOriginal) :
+    NamedEquivalent folds.sourceOutput.name
       (CoherentNamed.add
-        (Additive.subtractName lastFold.1 firstFold.1)
+        (Additive.subtractName endpointContext.geometric.lastFold.1 endpointContext.geometric.firstFold.1)
         (CoherentNamed.mul (CoherentNamed.Coherence.exact
-          (Source.Primitive.wordCrossings radialScans word : Canonical)) periodFold.1)).name := by
-  have sourceRetained := segment_word_compare_ofSources_original curves intervals preparations imaginary partials
-      partials_original
-      pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-      pivotDerivatives_original transverseDerivatives_original radii factors factors_original
-      cells sourcePivots_original sourceTransverses_original firstPoints lastPoints
-      firstPoints_original lastPoints_original defined chords_original chordIntervals_original
-      values floors sourceFloors_original chordFloors_original radiusBounds programs common
-        sourceHeads targetHeads sourceGeometric targetGeometric sourceHeads_original targetHeads_original
-      sourceGeometric_original targetGeometric_original
-        raw rawOriginal lower upper numeratorBound sources sourceProgramsOriginal chords chordPivots
-      chordPivotsOriginal chordMinimum chordCeiling chordMinimumOriginal chordCeilingOriginal chordExpressions
-      chordExpressionsOriginal chordNumeratorBound chordNumeratorBoundOriginal chordReciprocal chordReciprocalOriginal
-      chordScaled chordResidual chordScaledOriginal chordResidualOriginal chordBlock chordBlockOriginal
-        chordConstructorOriginal
-      commonLower commonUpper commonBound commonSources commonOriginal word sourceOutput chordOutput
-        sourceOutputOriginal chordOutputOriginal
+          (Source.Primitive.wordCrossings projections.radialScans folds.word : Canonical))
+          endpointContext.geometric.periodFold.1)).name := by
+  have sourceRetained := segment_word_compare_ofSources_original segments readbacks geometrics sources
+    folds.word folds.sourceOutput folds.chordOutput folds.sourceOutputOriginal folds.chordOutputOriginal
   rewrite [← sourceComparisonOriginal] at sourceRetained
-  exact segmentWordCanonical (sourceComparison := sourceComparison)
-    (chordOutputOriginal := chordOutputOriginal)
-    (chordProgramsOriginal := chordProgramsOriginal)
-    (radialProgramsOriginal := radialProgramsOriginal)
-    (radialPhysicalOriginal := radialPhysicalOriginal)
-    (radialBanks := radialBanks)
-    (pointLastOriginal := pointLastOriginal)
-    (pointFirstOriginal := pointFirstOriginal)
-    (chordConstructorOriginal := chordConstructorOriginal)
-    (chordBlockOriginal := chordBlockOriginal)
-    (chordBlock := chordBlock)
-    (chordResidualOriginal := chordResidualOriginal)
-    (chordScaledOriginal := chordScaledOriginal)
-    (chordResidual := chordResidual)
-    (chordScaled := chordScaled)
-    (chordReciprocalOriginal := chordReciprocalOriginal)
-    (chordReciprocal := chordReciprocal)
-    (chordNumeratorBoundOriginal := chordNumeratorBoundOriginal)
-    (chordNumeratorBound := chordNumeratorBound)
-    (chordExpressionsOriginal := chordExpressionsOriginal)
-    (chordExpressions := chordExpressions)
-    (chordCeilingOriginal := chordCeilingOriginal)
-    (chordMinimumOriginal := chordMinimumOriginal)
-    (chordCeiling := chordCeiling)
-    (chordMinimum := chordMinimum)
-    (chordPivotsOriginal := chordPivotsOriginal)
-    (chordPivots := chordPivots)
-    (chords := chords)
-    (chords_original := chords_original)
-    (defined := defined)
-    (lastPoints_original := lastPoints_original)
-    (firstPoints_original := firstPoints_original)
-    (lastPoints := lastPoints)
-    (firstPoints := firstPoints)
-    (cells := cells)
-    (preparations := preparations)
-    (intervals := intervals)
-    (curves := curves)
-    (radialComparisonOriginal := radialComparisonOriginal)
-    (_canonicalComparisonOriginal := _canonicalComparisonOriginal) (sourceRetained := sourceRetained)
+  exact segmentWordCanonical segments sources vertices bank folds projections heads endpointContext stages
+    sourceRetained
 
 /-- Identify the genuine physical cover's canonical period coefficient with its same original scanner.
 
@@ -544,14 +847,19 @@ identify the independently scanned chord. The exact original inventory,
 including zero or repeated signed counts, determines the integer before
 the retained source controllers are composed.
 -/
-def cover_segment_canonical_ofObservations {rootCurve : RationalCurve} {rootStart rootStop : Rational}
+def cover_segment_canonical_ofObservations
+    (geometrics : ∀ index, SegmentOccurrenceGeometrics (segments index).programs)
+    (sourceComparisonOriginal : stages.sourceComparison =
+      segment_word_compare_ofSources segments readbacks geometrics sources folds.word folds.sourceOutput
+        folds.chordOutput folds.sourceOutputOriginal folds.chordOutputOriginal)
+    {rootCurve : RationalCurve} {rootStart rootStop : Rational}
     (root : Prepared rootCurve rootStart rootStop) (rootScan : Turn.Path.Winding.Comparison root.edge 1)
     (entries : Fin count → Turn.Path.Winding.Resolution.LeafComparison root.edge 1)
     (entriesOriginal : List.ofFn entries = rootScan.resolution.comparedLeaves rootScan.traversal.positive
       rootScan.traversal.initial rootScan.traversal.terminal)
     (scanStarts scanStops : Fin count → Rational)
     (sourceScanPreparations : DependentVector fun index =>
-      Prepared (curves index 0) (scanStarts index) (scanStops index))
+      Prepared ((segments index).charts.curves 0) (scanStarts index) (scanStops index))
     (sourceScanEdges : ∀ index, root.edge.restrict (entries index).1.1.lower (entries index).1.1.upper =
       (sourceScanPreparations.get index).edge)
     (sourceScans : DependentVector fun index => Turn.Path.Winding.Comparison
@@ -560,99 +868,48 @@ def cover_segment_canonical_ofObservations {rootCurve : RationalCurve} {rootStar
     (sourceScanCells : DependentVector fun index => Turn.Path.HalfPlane
       (sourceScanPreparations.get index).edge (sourceScans.get index).interval)
     (sourceScanDefined : ∀ index time, (sourceScans.get index).interval.Contains time →
-      (curves index 0).denominatorAt time ≠ 0)
-    (sourceScanFirst : ∀ index, firstPoints index =
-      (curves index 0).point (sourceScans.get index).interval.lower)
-    (sourceScanLast : ∀ index, lastPoints index =
-      (curves index 0).point (sourceScans.get index).interval.upper)
-    (wordOriginal : word = List.ofFn (fun index : Fin count => index))
+      ((segments index).charts.curves 0).denominatorAt time ≠ 0)
+    (sourceScanFirst : ∀ index, (segments index).endpoints.firstPoint =
+      ((segments index).charts.curves 0).point (sourceScans.get index).interval.lower)
+    (sourceScanLast : ∀ index, (segments index).endpoints.lastPoint =
+      ((segments index).charts.curves 0).point (sourceScans.get index).interval.upper)
+    (wordOriginal : folds.word = List.ofFn (fun index : Fin count => index))
     (scanReading : CoherentNamed)
     (scanReadingOriginal : scanReading = CoherentNamed.add
-      (Additive.subtractName lastFold.1 firstFold.1)
+      (Additive.subtractName endpointContext.geometric.lastFold.1 endpointContext.geometric.firstFold.1)
       (CoherentNamed.mul (CoherentNamed.Coherence.exact (rootScan.traversal.crossings : Canonical))
-        periodFold.1)) : NamedEquivalent sourceOutput.name scanReading.name := by
-  have reading := segment_word_canonical_ofObservations (count := count) (curves := curves) (intervals := intervals)
-      (preparations := preparations) (imaginary := imaginary) (partials := partials) (partials_original :=
-      partials_original) (pivots := pivots) (transverses := transverses) (pivotDerivatives := pivotDerivatives)
-      (transverseDerivatives := transverseDerivatives) (pivots_original := pivots_original) (transverses_original :=
-      transverses_original) (pivotDerivatives_original := pivotDerivatives_original) (transverseDerivatives_original
-      := transverseDerivatives_original) (radii := radii) (factors := factors) (factors_original := factors_original)
-      (cells := cells) (sourcePivots_original := sourcePivots_original) (sourceTransverses_original :=
-      sourceTransverses_original) (firstPoints := firstPoints) (lastPoints := lastPoints) (firstPoints_original :=
-      firstPoints_original) (lastPoints_original := lastPoints_original) (defined := defined) (chords_original :=
-      chords_original) (chordIntervals_original := chordIntervals_original) (values := values) (floors := floors)
-      (sourceFloors_original := sourceFloors_original) (chordFloors_original := chordFloors_original) (radiusBounds
-      := radiusBounds) (programs := programs) (common := common) (sourceHeads := sourceHeads) (targetHeads :=
-      targetHeads) (sourceGeometric := sourceGeometric) (targetGeometric := targetGeometric) (sourceHeads_original :=
-      sourceHeads_original) (targetHeads_original := targetHeads_original) (sourceGeometric_original :=
-      sourceGeometric_original) (targetGeometric_original := targetGeometric_original) (raw := raw) (rawOriginal :=
-      rawOriginal) (lower := lower) (upper := upper) (numeratorBound := numeratorBound) (sources := sources)
-      (sourceProgramsOriginal := sourceProgramsOriginal) (chords := chords) (chordPivots := chordPivots)
-      (chordPivotsOriginal := chordPivotsOriginal) (chordMinimum := chordMinimum) (chordCeiling := chordCeiling)
-      (chordMinimumOriginal := chordMinimumOriginal) (chordCeilingOriginal := chordCeilingOriginal) (chordExpressions
-      := chordExpressions) (chordExpressionsOriginal := chordExpressionsOriginal) (chordNumeratorBound :=
-      chordNumeratorBound) (chordNumeratorBoundOriginal := chordNumeratorBoundOriginal) (chordReciprocal :=
-      chordReciprocal) (chordReciprocalOriginal := chordReciprocalOriginal) (chordScaled := chordScaled)
-      (chordResidual := chordResidual) (chordScaledOriginal := chordScaledOriginal) (chordResidualOriginal :=
-      chordResidualOriginal) (chordBlock := chordBlock) (chordBlockOriginal := chordBlockOriginal)
-      (chordConstructorOriginal := chordConstructorOriginal) (commonLower := commonLower) (commonUpper :=
-      commonUpper) (commonBound := commonBound) (commonSources := commonSources)
-      (commonOriginal := commonOriginal) (Vertex := Vertex) (point := point) (starts := starts)
-      (finishes := finishes) (pointFirstOriginal := pointFirstOriginal) (pointLastOriginal := pointLastOriginal)
-      (radialCurves := radialCurves) (radialCurvesOriginal := radialCurvesOriginal) (radialWhole := radialWhole)
-      (radialScans := radialScans) (radialPartitions := radialPartitions) (radialBanks := radialBanks)
-      (radialPhysical := radialPhysical) (radialPhysicalOriginal := radialPhysicalOriginal) (radialPrograms :=
-      radialPrograms) (radialProgramsOriginal := radialProgramsOriginal) (chordPrograms := chordPrograms)
-      (chordProgramsOriginal := chordProgramsOriginal) (word := word) (sourceOutput := sourceOutput) (chordOutput :=
-      chordOutput) (radialOutput := radialOutput) (sourceOutputOriginal := sourceOutputOriginal) (chordOutputOriginal
-      := chordOutputOriginal) (radialOccurrences := radialOccurrences) (radialInventory := radialInventory)
-      (radialOutputOriginal := radialOutputOriginal) (chordHeads := chordHeads) (chordHeadsOriginal :=
-      chordHeadsOriginal) (radialHeads := radialHeads) (radialHeadsOriginal := radialHeadsOriginal) (radialRows :=
-      radialRows) (radialRowsOriginal := radialRowsOriginal) (chordGeometric := chordGeometric) (radialGeometric :=
-      radialGeometric) (chordGeometricOriginal := chordGeometricOriginal) (radialGeometricOriginal :=
-      radialGeometricOriginal) (canonical := canonical) (period := period) (periodOriginal := periodOriginal)
-      (radialMatrices := radialMatrices) (radialRestricted := radialRestricted) (radialMinimum := radialMinimum)
-      (radialMatricesOriginal := radialMatricesOriginal) (radialRestrictedOriginal := radialRestrictedOriginal)
-      (radialMinimumOriginal := radialMinimumOriginal) (radialProjected := radialProjected) (firstVertex :=
-      firstVertex) (lastVertex := lastVertex) (path := path) (firstPhase := firstPhase) (lastPhase := lastPhase)
-      (initial := initial) (terminal := terminal) (firstNonzero := firstNonzero) (lastNonzero := lastNonzero)
-      (firstOriginal := firstOriginal) (lastOriginal := lastOriginal) (firstRaw := firstRaw) (lastRaw := lastRaw)
-      (periodFold := periodFold) (firstFold := firstFold) (lastFold := lastFold) (firstRawOriginal :=
-      firstRawOriginal) (lastRawOriginal := lastRawOriginal) (periodGeometricOriginal := periodGeometricOriginal)
-      (firstFoldOriginal := firstFoldOriginal) (lastFoldOriginal := lastFoldOriginal) (quarterHeads := quarterHeads)
-      (quarterHeadsOriginal := quarterHeadsOriginal) (firstHead := firstHead) (lastHead := lastHead)
-      (firstHeadOriginal := firstHeadOriginal) (lastHeadOriginal := lastHeadOriginal) (firstRawOutput :=
-      firstRawOutput) (lastRawOutput := lastRawOutput) (periodOutputOriginal := periodOutputOriginal)
-      (sourceComparison := sourceComparison) (sourceComparisonOriginal := sourceComparisonOriginal) (radialComparison
-      := radialComparison) (radialComparisonOriginal := radialComparisonOriginal) (canonicalComparison :=
-      canonicalComparison) (_canonicalComparisonOriginal := _canonicalComparisonOriginal)
+        endpointContext.geometric.periodFold.1)) : NamedEquivalent folds.sourceOutput.name scanReading.name := by
+  have reading := segment_word_canonical_ofObservations segments readbacks sources vertices bank folds projections
+    heads endpointContext stages geometrics sourceComparisonOriginal
   have originalCount := cover_segment_crossings root rootScan entries entriesOriginal
-    (fun index => curves index 0) scanStarts scanStops sourceScanPreparations sourceScanEdges
-    sourceScans sourceScansOriginal sourceScanCells sourceScanDefined firstPoints lastPoints
-    sourceScanFirst sourceScanLast (fun index => radialCurves index)
-    (fun index => (radialCurvesOriginal index).trans
-      (congrArg₂ Line.segment (pointFirstOriginal index).symm (pointLastOriginal index).symm))
-    radialWhole radialScans
+    (fun index => (segments index).charts.curves 0) scanStarts scanStops sourceScanPreparations sourceScanEdges
+    sourceScans sourceScansOriginal sourceScanCells sourceScanDefined
+    (fun index => (segments index).endpoints.firstPoint) (fun index => (segments index).endpoints.lastPoint)
+    sourceScanFirst sourceScanLast (fun index => vertices.radialCurves index)
+    (fun index => (vertices.radialCurvesOriginal index).trans
+      (congrArg₂ Line.segment (vertices.pointFirstOriginal index).symm (vertices.pointLastOriginal index).symm))
+    vertices.radialWhole projections.radialScans
   have fold (positions : List (Fin count)) :
-      positions.foldr (fun index total => (radialScans.get index).traversal.crossings + total) 0 =
-        (positions.map (fun index => (radialScans.get index).traversal.crossings)).foldr Int.add 0 := by
+      positions.foldr (fun index total => (projections.radialScans.get index).traversal.crossings + total) 0 =
+        (positions.map (fun index => (projections.radialScans.get index).traversal.crossings)).foldr Int.add 0 := by
     induction positions with
     | nil => rfl
     | cons index remaining retained =>
-        change (radialScans.get index).traversal.crossings + _ =
-          (radialScans.get index).traversal.crossings + _
-        exact congrArg (fun total => (radialScans.get index).traversal.crossings + total) retained
-  have coefficient := (Source.Primitive.wordCrossings_eq radialScans word).trans (fold word)
-  have displayed : (word.map (fun index => (radialScans.get index).traversal.crossings)).foldr Int.add 0 =
-      rootScan.traversal.crossings := by
+        change (projections.radialScans.get index).traversal.crossings + _ =
+          (projections.radialScans.get index).traversal.crossings + _
+        exact congrArg (fun total => (projections.radialScans.get index).traversal.crossings + total) retained
+  have coefficient := (Source.Primitive.wordCrossings_eq projections.radialScans folds.word).trans (fold folds.word)
+  have displayed : (folds.word.map (fun index => (projections.radialScans.get index).traversal.crossings)).foldr
+      Int.add 0 = rootScan.traversal.crossings := by
     rewrite [wordOriginal]
     exact originalCount
   have same := coefficient.trans displayed
-  have counted := Eq.ndrec (motive := fun integer : Int => NamedEquivalent sourceOutput.name
+  have counted := Eq.ndrec (motive := fun integer : Int => NamedEquivalent folds.sourceOutput.name
     (CoherentNamed.add
-      (Additive.subtractName lastFold.1 firstFold.1)
-      (CoherentNamed.mul (CoherentNamed.Coherence.exact (integer : Canonical)) periodFold.1)).name) reading same
-  exact Eq.ndrec (motive := fun retained : CoherentNamed => NamedEquivalent sourceOutput.name retained.name)
+      (Additive.subtractName endpointContext.geometric.lastFold.1 endpointContext.geometric.firstFold.1)
+      (CoherentNamed.mul (CoherentNamed.Coherence.exact (integer : Canonical))
+        endpointContext.geometric.periodFold.1)).name) reading same
+  exact Eq.ndrec (motive := fun retained : CoherentNamed => NamedEquivalent folds.sourceOutput.name retained.name)
     counted scanReadingOriginal.symm
 
 /-- Adopt the genuine whole-cover and canonical leaf controllers on their same retained intermediate output.
@@ -667,14 +924,19 @@ relation or integer coefficient is supplied. The physical outer span is
 strictly increasing; stationary and descending operations retain their
 separate original source and reversal contracts.
 -/
-def cover_whole_canonical_ofObservations {rootCurve : RationalCurve} {rootStart rootStop : Rational}
+def cover_whole_canonical_ofObservations
+    (geometrics : ∀ index, SegmentOccurrenceGeometrics (segments index).programs)
+    (sourceComparisonOriginal : stages.sourceComparison =
+      segment_word_compare_ofSources segments readbacks geometrics sources folds.word folds.sourceOutput
+        folds.chordOutput folds.sourceOutputOriginal folds.chordOutputOriginal)
+    {rootCurve : RationalCurve} {rootStart rootStop : Rational}
     (root : Prepared rootCurve rootStart rootStop) (rootScan : Turn.Path.Winding.Comparison root.edge 1)
     (entries : Fin count → Turn.Path.Winding.Resolution.LeafComparison root.edge 1)
     (entriesOriginal : List.ofFn entries = rootScan.resolution.comparedLeaves rootScan.traversal.positive
       rootScan.traversal.initial rootScan.traversal.terminal)
     (scanStarts scanStops : Fin count → Rational)
     (sourceScanPreparations : DependentVector fun index =>
-      Prepared (curves index 0) (scanStarts index) (scanStops index))
+      Prepared ((segments index).charts.curves 0) (scanStarts index) (scanStops index))
     (sourceScanEdges : ∀ index, root.edge.restrict (entries index).1.1.lower (entries index).1.1.upper =
       (sourceScanPreparations.get index).edge)
     (sourceScans : DependentVector fun index => Turn.Path.Winding.Comparison
@@ -683,17 +945,17 @@ def cover_whole_canonical_ofObservations {rootCurve : RationalCurve} {rootStart 
     (sourceScanCells : DependentVector fun index => Turn.Path.HalfPlane
       (sourceScanPreparations.get index).edge (sourceScans.get index).interval)
     (sourceScanDefined : ∀ index time, (sourceScans.get index).interval.Contains time →
-      (curves index 0).denominatorAt time ≠ 0)
-    (sourceScanFirst : ∀ index, firstPoints index =
-      (curves index 0).point (sourceScans.get index).interval.lower)
-    (sourceScanLast : ∀ index, lastPoints index =
-      (curves index 0).point (sourceScans.get index).interval.upper)
-    (wordOriginal : word = List.ofFn (fun index : Fin count => index))
+      ((segments index).charts.curves 0).denominatorAt time ≠ 0)
+    (sourceScanFirst : ∀ index, (segments index).endpoints.firstPoint =
+      ((segments index).charts.curves 0).point (sourceScans.get index).interval.lower)
+    (sourceScanLast : ∀ index, (segments index).endpoints.lastPoint =
+      ((segments index).charts.curves 0).point (sourceScans.get index).interval.upper)
+    (wordOriginal : folds.word = List.ofFn (fun index : Fin count => index))
     (scanReading : CoherentNamed)
     (scanReadingOriginal : scanReading = CoherentNamed.add
-      (Additive.subtractName lastFold.1 firstFold.1)
+      (Additive.subtractName endpointContext.geometric.lastFold.1 endpointContext.geometric.firstFold.1)
       (CoherentNamed.mul (CoherentNamed.Coherence.exact (rootScan.traversal.crossings : Canonical))
-        periodFold.1))
+        endpointContext.geometric.periodFold.1))
     (wholeProper : rootStart < rootStop)
     (wholeLeaves : List (Turn.Path.Cover.Leaf root.edge))
     (wholeLeavesOriginal : wholeLeaves = rootScan.traversal.cover.leaves)
@@ -723,103 +985,37 @@ def cover_whole_canonical_ofObservations {rootCurve : RationalCurve} {rootStart 
         wholeReciprocal wholeReciprocalOriginal (wholePhysical (wholeOccurrences index)))
     (wholeWord : List RefinementProgram)
     (wholeWordOriginal : wholeWord = wholeItems.map (fun index => (wholeSources index).program))
-    (wholeSourceWordOriginal : wholeWord = word.map (fun index => programs index 0))
+    (wholeSourceWordOriginal : wholeWord = folds.word.map (fun index => (segments index).programs.programs 0))
     (wholeHeads : Fin wholeLeaves.length → CoherentNamed)
     (wholeHeadsOriginal : ∀ index, wholeHeads index = (wholeSources index).program.output)
     (wholeOutput : CoherentNamed) (wholeOutputOriginal : wholeOutput = wholeSource.program.output)
     (wholeGeometric sourceFoldGeometric : GeometricApproximation)
     (wholeGeometricOriginal : wholeGeometric = wholeSource.program.geometric)
     (sourceFoldGeometricOriginal : sourceFoldGeometric = RefinementProgram.geometricSum wholeWord)
-    (wholeMeaning : NamedEquivalent wholeOutput.name sourceOutput.name)
+    (wholeMeaning : NamedEquivalent wholeOutput.name folds.sourceOutput.name)
     (wholeMeaningOriginal : wholeMeaning = root.cover_affineSources_output_equivalent_ofObservations
       (positive := Data.Rat.Fraction.Cast.Order.natCast_pos_direct (n := 1) (Nat.zero_lt_succ 0))
-      rootScan.interval (rootScan.start_eq.trans root.edge_start) (rootScan.stop_eq.trans root.edge_stop)
-      wholeProper rootScan.traversal.cover wholeLeaves wholeLeavesOriginal wholePhysical wholePhysicalOriginal
-      wholePieces wholePartials wholePartialsOriginal wholeRaw wholeRawOriginal wholeLower wholeUpper wholeBound
-      wholeSource wholeDefined wholeLeafLower wholeLeafUpper wholeLeafBound wholeSources
-      wholeReciprocal wholeReciprocalOriginal wholeItems wholeItemsOriginal wholeNormalized wholeOccurrences
-      wholeInventory wholeNormalizedOriginal wholeWord wholeWordOriginal wholeHeads wholeHeadsOriginal
-      wholeOutput sourceOutput wholeOutputOriginal
-      (sourceOutputOriginal.trans (congrArg RefinementProgram.outputSum wholeSourceWordOriginal).symm)
-      wholeGeometric sourceFoldGeometric wholeGeometricOriginal sourceFoldGeometricOriginal)
-    (leafMeaning : NamedEquivalent sourceOutput.name scanReading.name)
+      rootScan.interval rootScan.traversal.cover wholeLeaves wholePhysical wholePieces wholePartials wholeRaw
+      wholeLower wholeUpper wholeBound wholeSource wholeLeafLower wholeLeafUpper wholeLeafBound wholeSources
+      wholeReciprocal wholeItems wholeNormalized wholeOccurrences wholeWord wholeHeads
+      wholeOutput folds.sourceOutput wholeGeometric sourceFoldGeometric
+      (rootScan.start_eq.trans root.edge_start) (rootScan.stop_eq.trans root.edge_stop)
+      wholeProper wholeLeavesOriginal wholePhysicalOriginal wholePartialsOriginal wholeRawOriginal wholeDefined
+      wholeReciprocalOriginal wholeItemsOriginal wholeInventory wholeNormalizedOriginal
+      wholeWordOriginal wholeHeadsOriginal wholeOutputOriginal
+      (folds.sourceOutputOriginal.trans (congrArg RefinementProgram.outputSum wholeSourceWordOriginal).symm)
+      wholeGeometricOriginal sourceFoldGeometricOriginal)
+    (leafMeaning : NamedEquivalent folds.sourceOutput.name scanReading.name)
     (leafMeaningOriginal : leafMeaning =
-      cover_segment_canonical_ofObservations (count := count) (curves := curves) (intervals := intervals)
-      (preparations := preparations) (imaginary := imaginary) (partials := partials) (partials_original :=
-      partials_original) (pivots := pivots) (transverses := transverses) (pivotDerivatives := pivotDerivatives)
-      (transverseDerivatives := transverseDerivatives) (pivots_original := pivots_original) (transverses_original :=
-      transverses_original) (pivotDerivatives_original := pivotDerivatives_original) (transverseDerivatives_original
-      := transverseDerivatives_original) (radii := radii) (factors := factors) (factors_original := factors_original)
-      (cells := cells) (sourcePivots_original := sourcePivots_original) (sourceTransverses_original :=
-      sourceTransverses_original) (firstPoints := firstPoints) (lastPoints := lastPoints) (firstPoints_original :=
-      firstPoints_original) (lastPoints_original := lastPoints_original) (defined := defined) (chords_original :=
-      chords_original) (chordIntervals_original := chordIntervals_original) (values := values) (floors := floors)
-      (sourceFloors_original := sourceFloors_original) (chordFloors_original := chordFloors_original) (radiusBounds
-      := radiusBounds) (programs := programs) (common := common) (sourceHeads := sourceHeads) (targetHeads :=
-      targetHeads) (sourceGeometric := sourceGeometric) (targetGeometric := targetGeometric) (sourceHeads_original :=
-      sourceHeads_original) (targetHeads_original := targetHeads_original) (sourceGeometric_original :=
-      sourceGeometric_original) (targetGeometric_original := targetGeometric_original) (raw := raw) (rawOriginal :=
-      rawOriginal) (lower := lower) (upper := upper) (numeratorBound := numeratorBound) (sources := sources)
-      (sourceProgramsOriginal := sourceProgramsOriginal) (chords := chords) (chordPivots := chordPivots)
-      (chordPivotsOriginal := chordPivotsOriginal) (chordMinimum := chordMinimum) (chordCeiling := chordCeiling)
-      (chordMinimumOriginal := chordMinimumOriginal) (chordCeilingOriginal := chordCeilingOriginal) (chordExpressions
-      := chordExpressions) (chordExpressionsOriginal := chordExpressionsOriginal) (chordNumeratorBound :=
-      chordNumeratorBound) (chordNumeratorBoundOriginal := chordNumeratorBoundOriginal) (chordReciprocal :=
-      chordReciprocal) (chordReciprocalOriginal := chordReciprocalOriginal) (chordScaled := chordScaled)
-      (chordResidual := chordResidual) (chordScaledOriginal := chordScaledOriginal) (chordResidualOriginal :=
-      chordResidualOriginal) (chordBlock := chordBlock) (chordBlockOriginal := chordBlockOriginal)
-      (chordConstructorOriginal := chordConstructorOriginal) (commonLower := commonLower) (commonUpper :=
-      commonUpper) (commonBound := commonBound) (commonSources := commonSources)
-      (commonOriginal := commonOriginal) (Vertex := Vertex) (point := point) (starts := starts)
-      (finishes := finishes) (pointFirstOriginal := pointFirstOriginal) (pointLastOriginal := pointLastOriginal)
-      (radialCurves := radialCurves) (radialCurvesOriginal := radialCurvesOriginal) (radialWhole := radialWhole)
-      (radialScans := radialScans) (radialPartitions := radialPartitions) (radialBanks := radialBanks)
-      (radialPhysical := radialPhysical) (radialPhysicalOriginal := radialPhysicalOriginal) (radialPrograms :=
-      radialPrograms) (radialProgramsOriginal := radialProgramsOriginal) (chordPrograms := chordPrograms)
-      (chordProgramsOriginal := chordProgramsOriginal) (word := word) (sourceOutput := sourceOutput) (chordOutput :=
-      chordOutput) (radialOutput := radialOutput) (sourceOutputOriginal := sourceOutputOriginal) (chordOutputOriginal
-      := chordOutputOriginal) (radialOccurrences := radialOccurrences) (radialInventory := radialInventory)
-      (radialOutputOriginal := radialOutputOriginal) (chordHeads := chordHeads) (chordHeadsOriginal :=
-      chordHeadsOriginal) (radialHeads := radialHeads) (radialHeadsOriginal := radialHeadsOriginal) (radialRows :=
-      radialRows) (radialRowsOriginal := radialRowsOriginal) (chordGeometric := chordGeometric) (radialGeometric :=
-      radialGeometric) (chordGeometricOriginal := chordGeometricOriginal) (radialGeometricOriginal :=
-      radialGeometricOriginal) (canonical := canonical) (period := period) (periodOriginal := periodOriginal)
-      (radialMatrices := radialMatrices) (radialRestricted := radialRestricted) (radialMinimum := radialMinimum)
-      (radialMatricesOriginal := radialMatricesOriginal) (radialRestrictedOriginal := radialRestrictedOriginal)
-      (radialMinimumOriginal := radialMinimumOriginal) (radialProjected := radialProjected) (firstVertex :=
-      firstVertex) (lastVertex := lastVertex) (path := path) (firstPhase := firstPhase) (lastPhase := lastPhase)
-      (initial := initial) (terminal := terminal) (firstNonzero := firstNonzero) (lastNonzero := lastNonzero)
-      (firstOriginal := firstOriginal) (lastOriginal := lastOriginal) (firstRaw := firstRaw) (lastRaw := lastRaw)
-      (periodFold := periodFold) (firstFold := firstFold) (lastFold := lastFold) (firstRawOriginal :=
-      firstRawOriginal) (lastRawOriginal := lastRawOriginal) (periodGeometricOriginal := periodGeometricOriginal)
-      (firstFoldOriginal := firstFoldOriginal) (lastFoldOriginal := lastFoldOriginal) (quarterHeads := quarterHeads)
-      (quarterHeadsOriginal := quarterHeadsOriginal) (firstHead := firstHead) (lastHead := lastHead)
-      (firstHeadOriginal := firstHeadOriginal) (lastHeadOriginal := lastHeadOriginal) (firstRawOutput :=
-      firstRawOutput) (lastRawOutput := lastRawOutput) (periodOutputOriginal := periodOutputOriginal)
-      (sourceComparison := sourceComparison) (sourceComparisonOriginal := sourceComparisonOriginal) (radialComparison
-      := radialComparison) (radialComparisonOriginal := radialComparisonOriginal) (canonicalComparison :=
-      canonicalComparison) (_canonicalComparisonOriginal := _canonicalComparisonOriginal)
-      (root := root)
-      (rootScan := rootScan)
-      (entries := entries)
-      (entriesOriginal := entriesOriginal)
-      (scanStarts := scanStarts)
-      (scanStops := scanStops)
-      (sourceScanPreparations := sourceScanPreparations)
-      (sourceScanEdges := sourceScanEdges)
-      (sourceScans := sourceScans)
-      (sourceScansOriginal := sourceScansOriginal)
-      (sourceScanCells := sourceScanCells)
-      (sourceScanDefined := sourceScanDefined)
-      (sourceScanFirst := sourceScanFirst)
-      (sourceScanLast := sourceScanLast)
-      (wordOriginal := wordOriginal)
-      (scanReading := scanReading)
-      (scanReadingOriginal := scanReadingOriginal)) :
+      cover_segment_canonical_ofObservations segments readbacks sources vertices bank folds projections heads
+        endpointContext stages geometrics sourceComparisonOriginal root rootScan entries entriesOriginal
+        scanStarts scanStops sourceScanPreparations sourceScanEdges sourceScans sourceScansOriginal
+        sourceScanCells sourceScanDefined sourceScanFirst sourceScanLast wordOriginal scanReading
+        scanReadingOriginal) :
     NamedEquivalent wholeOutput.name scanReading.name := by
-  let retainedWhole := Eq.ndrec (motive := fun _ => NamedEquivalent wholeOutput.name sourceOutput.name)
+  let retainedWhole := Eq.ndrec (motive := fun _ => NamedEquivalent wholeOutput.name folds.sourceOutput.name)
     wholeMeaning wholeMeaningOriginal
-  let retainedLeaves := Eq.ndrec (motive := fun _ => NamedEquivalent sourceOutput.name scanReading.name)
+  let retainedLeaves := Eq.ndrec (motive := fun _ => NamedEquivalent folds.sourceOutput.name scanReading.name)
     leafMeaning leafMeaningOriginal
   exact retainedWhole.trans retainedLeaves
 
@@ -841,7 +1037,7 @@ def cover_whole_canonical_ofWholeObservations {rootCurve : RationalCurve} {rootS
       rootScan.traversal.initial rootScan.traversal.terminal)
     (scanStarts scanStops : Fin count → Rational)
     (sourceScanPreparations : DependentVector fun index =>
-      Prepared (curves index 0) (scanStarts index) (scanStops index))
+      Prepared ((segments index).charts.curves 0) (scanStarts index) (scanStops index))
     (sourceScanEdges : ∀ index, root.edge.restrict (entries index).1.1.lower (entries index).1.1.upper =
       (sourceScanPreparations.get index).edge)
     (sourceScans : DependentVector fun index => Turn.Path.Winding.Comparison
@@ -850,17 +1046,17 @@ def cover_whole_canonical_ofWholeObservations {rootCurve : RationalCurve} {rootS
     (sourceScanCells : DependentVector fun index => Turn.Path.HalfPlane
       (sourceScanPreparations.get index).edge (sourceScans.get index).interval)
     (sourceScanDefined : ∀ index time, (sourceScans.get index).interval.Contains time →
-      (curves index 0).denominatorAt time ≠ 0)
-    (sourceScanFirst : ∀ index, firstPoints index =
-      (curves index 0).point (sourceScans.get index).interval.lower)
-    (sourceScanLast : ∀ index, lastPoints index =
-      (curves index 0).point (sourceScans.get index).interval.upper)
-    (wordOriginal : word = List.ofFn (fun index : Fin count => index))
+      ((segments index).charts.curves 0).denominatorAt time ≠ 0)
+    (sourceScanFirst : ∀ index, (segments index).endpoints.firstPoint =
+      ((segments index).charts.curves 0).point (sourceScans.get index).interval.lower)
+    (sourceScanLast : ∀ index, (segments index).endpoints.lastPoint =
+      ((segments index).charts.curves 0).point (sourceScans.get index).interval.upper)
+    (wordOriginal : folds.word = List.ofFn (fun index : Fin count => index))
     (scanReading : CoherentNamed)
     (scanReadingOriginal : scanReading = CoherentNamed.add
-      (Additive.subtractName lastFold.1 firstFold.1)
+      (Additive.subtractName endpointContext.geometric.lastFold.1 endpointContext.geometric.firstFold.1)
       (CoherentNamed.mul (CoherentNamed.Coherence.exact (rootScan.traversal.crossings : Canonical))
-        periodFold.1))
+        endpointContext.geometric.periodFold.1))
     (wholeProper : rootStart < rootStop)
     (wholeLeaves : List (Turn.Path.Cover.Leaf root.edge))
     (wholeLeavesOriginal : wholeLeaves = rootScan.traversal.cover.leaves)
@@ -890,136 +1086,75 @@ def cover_whole_canonical_ofWholeObservations {rootCurve : RationalCurve} {rootS
         wholeReciprocal wholeReciprocalOriginal (wholePhysical (wholeOccurrences index)))
     (wholeWord : List RefinementProgram)
     (wholeWordOriginal : wholeWord = wholeItems.map (fun index => (wholeSources index).program))
-    (wholeSourceWordOriginal : wholeWord = word.map (fun index => programs index 0))
+    (wholeSourceWordOriginal : wholeWord = folds.word.map (fun index => (segments index).programs.programs 0))
     (wholeHeads : Fin wholeLeaves.length → CoherentNamed)
     (wholeHeadsOriginal : ∀ index, wholeHeads index = (wholeSources index).program.output)
     (wholeOutput : CoherentNamed) (wholeOutputOriginal : wholeOutput = wholeSource.program.output)
     (wholeGeometric sourceFoldGeometric : GeometricApproximation)
     (wholeGeometricOriginal : wholeGeometric = wholeSource.program.geometric)
     (sourceFoldGeometricOriginal : sourceFoldGeometric = RefinementProgram.geometricSum wholeWord)
-    (wholeMeaning : NamedEquivalent wholeOutput.name sourceOutput.name)
+    (wholeMeaning : NamedEquivalent wholeOutput.name folds.sourceOutput.name)
     (wholeMeaningOriginal : wholeMeaning = root.cover_affineSources_output_equivalent_ofObservations
       (positive := Data.Rat.Fraction.Cast.Order.natCast_pos_direct (n := 1) (Nat.zero_lt_succ 0))
-      rootScan.interval (rootScan.start_eq.trans root.edge_start) (rootScan.stop_eq.trans root.edge_stop)
-      wholeProper rootScan.traversal.cover wholeLeaves wholeLeavesOriginal wholePhysical wholePhysicalOriginal
-      wholePieces wholePartials wholePartialsOriginal wholeRaw wholeRawOriginal wholeLower wholeUpper wholeBound
-      wholeSource wholeDefined wholeLeafLower wholeLeafUpper wholeLeafBound wholeSources
-      wholeReciprocal wholeReciprocalOriginal wholeItems wholeItemsOriginal wholeNormalized wholeOccurrences
-      wholeInventory wholeNormalizedOriginal wholeWord wholeWordOriginal wholeHeads wholeHeadsOriginal
-      wholeOutput sourceOutput wholeOutputOriginal
-      (sourceOutputOriginal.trans (congrArg RefinementProgram.outputSum wholeSourceWordOriginal).symm)
-      wholeGeometric sourceFoldGeometric wholeGeometricOriginal sourceFoldGeometricOriginal)
-    (sourceChordGeometricOriginal : chordGeometric = RefinementProgram.geometricSum
-      (word.map (fun index => programs index 1)))
-    (sourceComparisonWholeOriginal : sourceComparison =
-      segment_word_compare_ofSourcesAndWholeObservations curves intervals preparations
-      imaginary partials partials_original
-      pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-      pivotDerivatives_original transverseDerivatives_original radii factors factors_original
-      cells sourcePivots_original sourceTransverses_original firstPoints lastPoints
-      firstPoints_original lastPoints_original defined chords_original chordIntervals_original
-      values floors sourceFloors_original chordFloors_original radiusBounds programs common
-        sourceHeads targetHeads sourceHeads_original targetHeads_original
-        raw rawOriginal lower upper numeratorBound sources sourceProgramsOriginal chords chordPivots
-      chordPivotsOriginal chordMinimum chordCeiling chordMinimumOriginal chordCeilingOriginal chordExpressions
-      chordExpressionsOriginal chordNumeratorBound chordNumeratorBoundOriginal chordReciprocal chordReciprocalOriginal
-      chordScaled chordResidual chordScaledOriginal chordResidualOriginal chordBlock chordBlockOriginal
-        chordConstructorOriginal
-      commonLower commonUpper commonBound commonSources commonOriginal word sourceOutput chordOutput
-        sourceOutputOriginal chordOutputOriginal
-      sourceFoldGeometric chordGeometric
-      (sourceFoldGeometricOriginal.trans (congrArg RefinementProgram.geometricSum wholeSourceWordOriginal))
-      sourceChordGeometricOriginal) :
+      rootScan.interval rootScan.traversal.cover wholeLeaves wholePhysical wholePieces wholePartials wholeRaw
+      wholeLower wholeUpper wholeBound wholeSource wholeLeafLower wholeLeafUpper wholeLeafBound wholeSources
+      wholeReciprocal wholeItems wholeNormalized wholeOccurrences wholeWord wholeHeads
+      wholeOutput folds.sourceOutput wholeGeometric sourceFoldGeometric
+      (rootScan.start_eq.trans root.edge_start) (rootScan.stop_eq.trans root.edge_stop)
+      wholeProper wholeLeavesOriginal wholePhysicalOriginal wholePartialsOriginal wholeRawOriginal wholeDefined
+      wholeReciprocalOriginal wholeItemsOriginal wholeInventory wholeNormalizedOriginal
+      wholeWordOriginal wholeHeadsOriginal wholeOutputOriginal
+      (folds.sourceOutputOriginal.trans (congrArg RefinementProgram.outputSum wholeSourceWordOriginal).symm)
+      wholeGeometricOriginal sourceFoldGeometricOriginal)
+    (sourceChordGeometricOriginal : heads.chordGeometric = RefinementProgram.geometricSum
+      (folds.word.map (fun index => (segments index).programs.programs 1)))
+    (sourceComparisonWholeOriginal : stages.sourceComparison =
+      segment_word_compare_ofSourcesAndWholeObservations segments readbacks sources folds.word
+        folds.sourceOutput folds.chordOutput folds.sourceOutputOriginal folds.chordOutputOriginal
+        sourceFoldGeometric heads.chordGeometric
+        (sourceFoldGeometricOriginal.trans (congrArg RefinementProgram.geometricSum wholeSourceWordOriginal))
+        sourceChordGeometricOriginal) :
     NamedEquivalent wholeOutput.name scanReading.name := by
-  have sourceRetained := segment_word_compare_ofSourcesAndWholeObservations_original curves intervals preparations
-      imaginary partials partials_original
-      pivots transverses pivotDerivatives transverseDerivatives pivots_original transverses_original
-      pivotDerivatives_original transverseDerivatives_original radii factors factors_original
-      cells sourcePivots_original sourceTransverses_original firstPoints lastPoints
-      firstPoints_original lastPoints_original defined chords_original chordIntervals_original
-      values floors sourceFloors_original chordFloors_original radiusBounds programs common
-        sourceHeads targetHeads sourceHeads_original targetHeads_original
-        raw rawOriginal lower upper numeratorBound sources sourceProgramsOriginal chords chordPivots
-      chordPivotsOriginal chordMinimum chordCeiling chordMinimumOriginal chordCeilingOriginal chordExpressions
-      chordExpressionsOriginal chordNumeratorBound chordNumeratorBoundOriginal chordReciprocal chordReciprocalOriginal
-      chordScaled chordResidual chordScaledOriginal chordResidualOriginal chordBlock chordBlockOriginal
-        chordConstructorOriginal
-      commonLower commonUpper commonBound commonSources commonOriginal word sourceOutput chordOutput
-        sourceOutputOriginal chordOutputOriginal
-      sourceFoldGeometric chordGeometric
-      (sourceFoldGeometricOriginal.trans (congrArg RefinementProgram.geometricSum wholeSourceWordOriginal))
-      sourceChordGeometricOriginal
+  have sourceRetained := segment_word_compare_ofSourcesAndWholeObservations_original segments readbacks sources
+    folds.word folds.sourceOutput folds.chordOutput folds.sourceOutputOriginal folds.chordOutputOriginal
+    sourceFoldGeometric heads.chordGeometric
+    (sourceFoldGeometricOriginal.trans (congrArg RefinementProgram.geometricSum wholeSourceWordOriginal))
+    sourceChordGeometricOriginal
   rewrite [← sourceComparisonWholeOriginal] at sourceRetained
-  have reading := segmentWordCanonical (sourceComparison := sourceComparison)
-    (chordOutputOriginal := chordOutputOriginal)
-    (chordProgramsOriginal := chordProgramsOriginal)
-    (radialProgramsOriginal := radialProgramsOriginal)
-    (radialPhysicalOriginal := radialPhysicalOriginal)
-    (radialBanks := radialBanks)
-    (pointLastOriginal := pointLastOriginal)
-    (pointFirstOriginal := pointFirstOriginal)
-    (chordConstructorOriginal := chordConstructorOriginal)
-    (chordBlockOriginal := chordBlockOriginal)
-    (chordBlock := chordBlock)
-    (chordResidualOriginal := chordResidualOriginal)
-    (chordScaledOriginal := chordScaledOriginal)
-    (chordResidual := chordResidual)
-    (chordScaled := chordScaled)
-    (chordReciprocalOriginal := chordReciprocalOriginal)
-    (chordReciprocal := chordReciprocal)
-    (chordNumeratorBoundOriginal := chordNumeratorBoundOriginal)
-    (chordNumeratorBound := chordNumeratorBound)
-    (chordExpressionsOriginal := chordExpressionsOriginal)
-    (chordExpressions := chordExpressions)
-    (chordCeilingOriginal := chordCeilingOriginal)
-    (chordMinimumOriginal := chordMinimumOriginal)
-    (chordCeiling := chordCeiling)
-    (chordMinimum := chordMinimum)
-    (chordPivotsOriginal := chordPivotsOriginal)
-    (chordPivots := chordPivots)
-    (chords := chords)
-    (chords_original := chords_original)
-    (defined := defined)
-    (lastPoints_original := lastPoints_original)
-    (firstPoints_original := firstPoints_original)
-    (lastPoints := lastPoints)
-    (firstPoints := firstPoints)
-    (cells := cells)
-    (preparations := preparations)
-    (intervals := intervals)
-    (curves := curves)
-    (radialComparisonOriginal := radialComparisonOriginal)
-    (_canonicalComparisonOriginal := _canonicalComparisonOriginal) (sourceRetained := sourceRetained)
+  have reading := segmentWordCanonical segments sources vertices bank folds projections heads endpointContext stages
+    sourceRetained
   have originalCount := cover_segment_crossings root rootScan entries entriesOriginal
-    (fun index => curves index 0) scanStarts scanStops sourceScanPreparations sourceScanEdges
-    sourceScans sourceScansOriginal sourceScanCells sourceScanDefined firstPoints lastPoints
-    sourceScanFirst sourceScanLast (fun index => radialCurves index)
-    (fun index => (radialCurvesOriginal index).trans
-      (congrArg₂ Line.segment (pointFirstOriginal index).symm (pointLastOriginal index).symm))
-    radialWhole radialScans
+    (fun index => (segments index).charts.curves 0) scanStarts scanStops sourceScanPreparations sourceScanEdges
+    sourceScans sourceScansOriginal sourceScanCells sourceScanDefined
+    (fun index => (segments index).endpoints.firstPoint) (fun index => (segments index).endpoints.lastPoint)
+    sourceScanFirst sourceScanLast (fun index => vertices.radialCurves index)
+    (fun index => (vertices.radialCurvesOriginal index).trans
+      (congrArg₂ Line.segment (vertices.pointFirstOriginal index).symm (vertices.pointLastOriginal index).symm))
+    vertices.radialWhole projections.radialScans
   have fold (positions : List (Fin count)) :
-      positions.foldr (fun index total => (radialScans.get index).traversal.crossings + total) 0 =
-        (positions.map (fun index => (radialScans.get index).traversal.crossings)).foldr Int.add 0 := by
+      positions.foldr (fun index total => (projections.radialScans.get index).traversal.crossings + total) 0 =
+        (positions.map (fun index => (projections.radialScans.get index).traversal.crossings)).foldr Int.add 0 := by
     induction positions with
     | nil => rfl
     | cons index remaining retained =>
-        change (radialScans.get index).traversal.crossings + _ =
-          (radialScans.get index).traversal.crossings + _
-        exact congrArg (fun total => (radialScans.get index).traversal.crossings + total) retained
-  have coefficient := (Source.Primitive.wordCrossings_eq radialScans word).trans (fold word)
-  have displayed : (word.map (fun index => (radialScans.get index).traversal.crossings)).foldr Int.add 0 =
-      rootScan.traversal.crossings := by
+        change (projections.radialScans.get index).traversal.crossings + _ =
+          (projections.radialScans.get index).traversal.crossings + _
+        exact congrArg (fun total => (projections.radialScans.get index).traversal.crossings + total) retained
+  have coefficient := (Source.Primitive.wordCrossings_eq projections.radialScans folds.word).trans (fold folds.word)
+  have displayed : (folds.word.map (fun index => (projections.radialScans.get index).traversal.crossings)).foldr
+      Int.add 0 = rootScan.traversal.crossings := by
     rewrite [wordOriginal]
     exact originalCount
   have same := coefficient.trans displayed
-  have counted := Eq.ndrec (motive := fun integer : Int => NamedEquivalent sourceOutput.name
+  have counted := Eq.ndrec (motive := fun integer : Int => NamedEquivalent folds.sourceOutput.name
     (CoherentNamed.add
-      (Additive.subtractName lastFold.1 firstFold.1)
-      (CoherentNamed.mul (CoherentNamed.Coherence.exact (integer : Canonical)) periodFold.1)).name) reading same
-  have leafReading := Eq.ndrec (motive := fun retained : CoherentNamed => NamedEquivalent sourceOutput.name
-      retained.name)
+      (Additive.subtractName endpointContext.geometric.lastFold.1 endpointContext.geometric.firstFold.1)
+      (CoherentNamed.mul (CoherentNamed.Coherence.exact (integer : Canonical))
+        endpointContext.geometric.periodFold.1)).name) reading same
+  have leafReading := Eq.ndrec (motive := fun retained : CoherentNamed =>
+      NamedEquivalent folds.sourceOutput.name retained.name)
     counted scanReadingOriginal.symm
-  let retainedWhole := Eq.ndrec (motive := fun _ => NamedEquivalent wholeOutput.name sourceOutput.name)
+  let retainedWhole := Eq.ndrec (motive := fun _ => NamedEquivalent wholeOutput.name folds.sourceOutput.name)
     wholeMeaning wholeMeaningOriginal
   exact retainedWhole.trans leafReading
 
@@ -1033,13 +1168,11 @@ open Purelib.Geometry.Rational.Plane.Turn
 open Purelib.Integration.Partition.Interval (Chain)
 open Purelib.RationalFunctions.Curve.Canonical.Line.Radial.Diamond.Source
 
-variable {rootCurve : RationalCurve} {rootStart rootStop : Rational}
-variable {root : Prepared rootCurve rootStart rootStop} {rootInterval : Interval.Bounds}
-variable {rootCover : Path.Cover root.edge rootInterval} {leaves : List (Path.Cover.Leaf root.edge)}
-variable {physical : Fin leaves.length → Partition.Interval} {raw : RationalPolynomial}
-variable {lower upper numeratorBound : Rational}
+variable {rootCurve : RationalCurve} {rootStart rootStop : Rational} {root : Prepared rootCurve rootStart rootStop}
+variable {rootInterval : Interval.Bounds} {rootCover : Path.Cover root.edge rootInterval}
+variable {leaves : List (Path.Cover.Leaf root.edge)} {physical : Fin leaves.length → Partition.Interval}
+variable {raw : RationalPolynomial} {lower upper numeratorBound parameter : Rational}
 variable {bank : CoverSources root rootInterval rootCover leaves physical raw lower upper numeratorBound}
-variable {parameter : Rational}
 variable (actual : Chords bank parameter)
 
 /-- Map only the vertices of the retained chord-index path through its same saved physical point table. -/
@@ -1063,17 +1196,14 @@ private theorem points_initial : actual.points 0 = rootCurve.point rootInterval.
 private theorem points_terminal : actual.points (Fin.last actual.word.length) = rootCurve.point rootInterval.upper :=
   (actual.points_original _).trans (congrArg rootCurve.point (Chain.endpoint_last actual.word rootInterval.upper))
 
-variable (whole : Path.Winding.Comparison root.edge parameter)
-variable (intervalOriginal : whole.interval = rootInterval)
-variable (coverOriginal : rootCover = Eq.ndrec (motive := fun span => Path.Cover root.edge span)
-  whole.traversal.cover intervalOriginal)
-variable (domain : ∀ index : Fin leaves.length, ∀ time,
-  (leaves[index.val]'index.isLt).1.Contains time → rootCurve.denominatorAt time ≠ 0)
-
-include intervalOriginal coverOriginal domain in
 /-- The original primitive word coefficient equals the same exhaustive physical cover's independent scanner count. -/
-theorem canonical_count : Primitive.wordCrossings actual.comparisons actual.positions =
-    whole.traversal.crossings := by
+theorem canonical_count (whole : Path.Winding.Comparison root.edge parameter)
+    (intervalOriginal : whole.interval = rootInterval)
+    (coverOriginal : rootCover = Eq.ndrec (motive := fun span => Path.Cover root.edge span)
+      whole.traversal.cover intervalOriginal)
+    (domain : ∀ index : Fin leaves.length, ∀ time,
+      (leaves[index.val]'index.isLt).1.Contains time → rootCurve.denominatorAt time ≠ 0) :
+    Primitive.wordCrossings actual.comparisons actual.positions = whole.traversal.crossings := by
   have fold (items : List (Fin leaves.length)) :
       items.foldr (fun index total => (actual.comparisons.get index).traversal.crossings + total) 0 =
         (items.map (fun index => (actual.comparisons.get index).traversal.crossings)).foldr Int.add 0 := by
@@ -1086,35 +1216,36 @@ theorem canonical_count : Primitive.wordCrossings actual.comparisons actual.posi
   exact (Primitive.wordCrossings_eq _ _).trans
     ((fold _).trans (actual.crossings whole intervalOriginal coverOriginal domain))
 
-variable (firstPoint lastPoint : Canonical)
-variable (firstPointOriginal : firstPoint = actual.points 0)
-variable (lastPointOriginal : lastPoint = actual.points (Fin.last actual.word.length))
-
-include firstPointOriginal lastPointOriginal in
 /-- Adopt the two supplied endpoint values in the same mapped original chord-index path. -/
-private theorem canonical_path : PathBoundary.PathEndpoints actual.first actual.last actual.positions
-    firstPoint lastPoint :=
+private theorem canonical_path (firstPoint lastPoint : Canonical)
+    (firstPointOriginal : firstPoint = actual.points 0)
+    (lastPointOriginal : lastPoint = actual.points (Fin.last actual.word.length)) :
+    PathBoundary.PathEndpoints actual.first actual.last actual.positions firstPoint lastPoint :=
   ((points_path actual).castStart firstPointOriginal.symm).castFinish lastPointOriginal.symm
 
-include intervalOriginal firstPointOriginal in
 /-- The supplied first endpoint is the original independently scanned physical initial point. -/
-private theorem initial_point : firstPoint = rootCurve.point whole.interval.lower :=
+private theorem initial_point (whole : Path.Winding.Comparison root.edge parameter)
+    (intervalOriginal : whole.interval = rootInterval) (firstPoint : Canonical)
+    (firstPointOriginal : firstPoint = actual.points 0) :
+    firstPoint = rootCurve.point whole.interval.lower :=
   firstPointOriginal.trans ((points_initial actual).trans
     (congrArg rootCurve.point (congrArg Interval.Bounds.lower intervalOriginal.symm)))
 
-include intervalOriginal lastPointOriginal in
 /-- The supplied final endpoint is the original independently scanned physical terminal point. -/
-private theorem terminal_point : lastPoint = rootCurve.point whole.interval.upper :=
+private theorem terminal_point (whole : Path.Winding.Comparison root.edge parameter)
+    (intervalOriginal : whole.interval = rootInterval) (lastPoint : Canonical)
+    (lastPointOriginal : lastPoint = actual.points (Fin.last actual.word.length)) :
+    lastPoint = rootCurve.point whole.interval.upper :=
   lastPointOriginal.trans ((points_terminal actual).trans
     (congrArg rootCurve.point (congrArg Interval.Bounds.upper intervalOriginal.symm)))
 
-variable (firstDefined : rootCurve.denominatorAt whole.interval.lower ≠ 0)
-variable (lastDefined : rootCurve.denominatorAt whole.interval.upper ≠ 0)
-
-include intervalOriginal firstPointOriginal firstDefined in
 /-- Positive denominator clearing identifies the saved initial scanner phase at its same original physical cut. -/
-theorem first_phase : whole.traversal.initial.direction.value = Direction.normalizedPair
-    (⟨firstPoint.re, firstPoint.im⟩ : Pair Rational parameter) := by
+theorem first_phase (whole : Path.Winding.Comparison root.edge parameter)
+    (intervalOriginal : whole.interval = rootInterval) (firstPoint : Canonical)
+    (firstPointOriginal : firstPoint = actual.points 0)
+    (firstDefined : rootCurve.denominatorAt whole.interval.lower ≠ 0) :
+    whole.traversal.initial.direction.value = Direction.normalizedPair
+      (⟨firstPoint.re, firstPoint.im⟩ : Pair Rational parameter) := by
   have original := congrArg Direction.value whole.traversal.initial.direction_eq
   change Direction.normalizedPair _ = whole.traversal.initial.direction.value at original
   have endpoint := initial_point actual whole intervalOriginal firstPoint firstPointOriginal
@@ -1124,10 +1255,13 @@ theorem first_phase : whole.traversal.initial.direction.value = Direction.normal
   exact original.symm.trans ((root.normalized_sample parameter _ whole.traversal.initial firstDefined).trans
     (congrArg Direction.normalizedPair value))
 
-include intervalOriginal lastPointOriginal lastDefined in
 /-- Positive denominator clearing identifies the saved terminal scanner phase at its same original physical cut. -/
-theorem last_phase : whole.traversal.terminal.direction.value = Direction.normalizedPair
-    (⟨lastPoint.re, lastPoint.im⟩ : Pair Rational parameter) := by
+theorem last_phase (whole : Path.Winding.Comparison root.edge parameter)
+    (intervalOriginal : whole.interval = rootInterval) (lastPoint : Canonical)
+    (lastPointOriginal : lastPoint = actual.points (Fin.last actual.word.length))
+    (lastDefined : rootCurve.denominatorAt whole.interval.upper ≠ 0) :
+    whole.traversal.terminal.direction.value = Direction.normalizedPair
+      (⟨lastPoint.re, lastPoint.im⟩ : Pair Rational parameter) := by
   have original := congrArg Direction.value whole.traversal.terminal.direction_eq
   change Direction.normalizedPair _ = whole.traversal.terminal.direction.value at original
   have endpoint := terminal_point actual whole intervalOriginal lastPoint lastPointOriginal
@@ -1137,9 +1271,12 @@ theorem last_phase : whole.traversal.terminal.direction.value = Direction.normal
   exact original.symm.trans ((root.normalized_sample parameter _ whole.traversal.terminal lastDefined).trans
     (congrArg Direction.normalizedPair value))
 
-include whole intervalOriginal firstPointOriginal firstDefined in
 /-- The original root geometry and true quotient domain exclude zero at the supplied initial physical endpoint. -/
-theorem first_nonzero : (⟨firstPoint.re, firstPoint.im⟩ : Pair Rational parameter) ≠ 0 := by
+theorem first_nonzero (whole : Path.Winding.Comparison root.edge parameter)
+    (intervalOriginal : whole.interval = rootInterval) (firstPoint : Canonical)
+    (firstPointOriginal : firstPoint = actual.points 0)
+    (firstDefined : rootCurve.denominatorAt whole.interval.lower ≠ 0) :
+    (⟨firstPoint.re, firstPoint.im⟩ : Pair Rational parameter) ≠ 0 := by
   have inside : root.edge.start ≤ whole.interval.lower ∧ whole.interval.lower ≤ root.edge.stop := by
     rewrite [← whole.start_eq, ← whole.stop_eq]
     exact ⟨Data.Rat.Fraction.Order.Basic.le_refl _, whole.interval.valid⟩
@@ -1153,9 +1290,12 @@ theorem first_nonzero : (⟨firstPoint.re, firstPoint.im⟩ : Pair Rational para
   have pointZero : firstPoint = 0 := Data.Gaussian.Basic.ext real imaginary
   exact (initial_point actual whole intervalOriginal firstPoint firstPointOriginal).symm.trans pointZero
 
-include whole intervalOriginal lastPointOriginal lastDefined in
 /-- The same original geometry and quotient domain exclude zero at the supplied terminal physical endpoint. -/
-theorem last_nonzero : (⟨lastPoint.re, lastPoint.im⟩ : Pair Rational parameter) ≠ 0 := by
+theorem last_nonzero (whole : Path.Winding.Comparison root.edge parameter)
+    (intervalOriginal : whole.interval = rootInterval) (lastPoint : Canonical)
+    (lastPointOriginal : lastPoint = actual.points (Fin.last actual.word.length))
+    (lastDefined : rootCurve.denominatorAt whole.interval.upper ≠ 0) :
+    (⟨lastPoint.re, lastPoint.im⟩ : Pair Rational parameter) ≠ 0 := by
   have inside : root.edge.start ≤ whole.interval.upper ∧ whole.interval.upper ≤ root.edge.stop := by
     rewrite [← whole.start_eq, ← whole.stop_eq]
     exact ⟨whole.interval.valid, Data.Rat.Fraction.Order.Basic.le_refl _⟩
@@ -1169,132 +1309,525 @@ theorem last_nonzero : (⟨lastPoint.re, lastPoint.im⟩ : Pair Rational paramet
   have pointZero : lastPoint = 0 := Data.Gaussian.Basic.ext real imaginary
   exact (terminal_point actual whole intervalOriginal lastPoint lastPointOriginal).symm.trans pointZero
 
-variable (partitions : DependentVector fun index : Fin leaves.length =>
-  AxisPartition 0 1 (Line.Radial.cuts (actual.first index) (actual.last index)))
-variable (radial : DependentVector fun index : Fin leaves.length =>
-  CellPrograms (actual.curves index) (actual.first index) (actual.last index) parameter (partitions.get index))
-variable (matrices restricted : DependentVector fun index : Fin leaves.length =>
-  VectorData (Matrix2 Rational) (partitions.get index).count)
-variable (minimum : DependentVector fun index : Fin leaves.length => VectorData Rational (partitions.get index).count)
-variable (matrixOriginal : ∀ index, matrices.get index = CellPrograms.matrices (radial.get index))
-variable (restrictedOriginal : ∀ index,
-  restricted.get index = CellPrograms.restrictions (radial.get index))
-variable (minimumOriginal : ∀ index, minimum.get index = CellPrograms.minima (radial.get index))
-variable (physicalRows : DependentVector fun index : Fin leaves.length =>
-  DependentVector fun cell : Fin (partitions.get index).count =>
-    Prepared (actual.curves index) (Line.Radial.cellAt (partitions.get index) cell).lower
-      (Line.Radial.cellAt (partitions.get index) cell).upper)
-variable (physicalOriginal : ∀ index,
-  physicalRows.get index = CellPrograms.physicals (radial.get index))
-variable (projectedRows : DependentVector fun index : Fin leaves.length =>
-  DependentVector fun cell : Fin (partitions.get index).count =>
-    Prepared (Line.Radial.project (actual.curves index) ((matrices.get index) cell))
-      (Line.Radial.cellAt (partitions.get index) cell).lower (Line.Radial.cellAt (partitions.get index) cell).upper)
-variable (programs : DependentVector fun index : Fin leaves.length =>
-  VectorData RefinementProgram (partitions.get index).count)
-variable (programsOriginal : ∀ index, programs.get index = CellPrograms.programs (radial.get index))
+set_option genInjectivity false in
+/-- Retained radial partitions, cell-program banks, matrices, restrictions and floors for a chord bank. -/
+structure ChordsRadialTables where
+  /-- The retained radial axis partitions for each chord leaf. -/
+  partitions : DependentVector fun index : Fin leaves.length =>
+    AxisPartition 0 1 (Line.Radial.cuts (actual.first index) (actual.last index))
+  /-- The retained `CellPrograms` banks certifying each chord's radial partition cells. -/
+  radial : DependentVector fun index : Fin leaves.length =>
+    CellPrograms (actual.curves index) (actual.first index) (actual.last index) parameter (partitions.get index)
+  /-- The retained parameter matrices for each radial partition cell. -/
+  matrices : DependentVector fun index : Fin leaves.length =>
+    VectorData (Matrix2 Rational) (partitions.get index).count
+  /-- The retained affine-restricted parameter matrices for each radial partition cell. -/
+  restricted : DependentVector fun index : Fin leaves.length =>
+    VectorData (Matrix2 Rational) (partitions.get index).count
+  /-- The retained denominator floors for each radial partition cell. -/
+  minimum : DependentVector fun index : Fin leaves.length => VectorData Rational (partitions.get index).count
+  /-- Exact matrix-table readbacks on the retained `CellPrograms` banks. -/
+  matrixOriginal : ∀ index, matrices.get index = CellPrograms.matrices (radial.get index)
+  /-- Exact restriction-table readbacks on the retained `CellPrograms` banks. -/
+  restrictedOriginal : ∀ index, restricted.get index = CellPrograms.restrictions (radial.get index)
+  /-- Exact floor-table readbacks on the retained `CellPrograms` banks. -/
+  minimumOriginal : ∀ index, minimum.get index = CellPrograms.minima (radial.get index)
 
-include matrixOriginal in
+set_option genInjectivity false in
+/-- Retained physical preparations, projected preparations and programs for a chord bank's radial tables. -/
+structure ChordsRadialPrograms (tables : ChordsRadialTables actual) where
+  /-- The retained physical cell preparations for each radial partition cell. -/
+  physicalRows : DependentVector fun index : Fin leaves.length =>
+    DependentVector fun cell : Fin (tables.partitions.get index).count =>
+      Prepared (actual.curves index) (Line.Radial.cellAt (tables.partitions.get index) cell).lower
+        (Line.Radial.cellAt (tables.partitions.get index) cell).upper
+  /-- Exact physical-row readbacks on the retained `CellPrograms` banks. -/
+  physicalOriginal : ∀ index, physicalRows.get index = CellPrograms.physicals (tables.radial.get index)
+  /-- The retained projected cell preparations for each radial partition cell. -/
+  projectedRows : DependentVector fun index : Fin leaves.length =>
+    DependentVector fun cell : Fin (tables.partitions.get index).count =>
+      Prepared (Line.Radial.project (actual.curves index) ((tables.matrices.get index) cell))
+        (Line.Radial.cellAt (tables.partitions.get index) cell).lower
+        (Line.Radial.cellAt (tables.partitions.get index) cell).upper
+  /-- The retained radial cell refinement programs. -/
+  programs : DependentVector fun index : Fin leaves.length =>
+    VectorData RefinementProgram (tables.partitions.get index).count
+  /-- Exact program-row readbacks on the retained `CellPrograms` banks. -/
+  programsOriginal : ∀ index, programs.get index = CellPrograms.programs (tables.radial.get index)
+
+set_option genInjectivity false in
+/-- Bundled radial tables and cell programs for a chord bank. -/
+structure ChordsRadialBank where
+  /-- The retained radial partitions, cell-program banks, matrices, restrictions and floors. -/
+  tables : ChordsRadialTables actual
+  /-- The retained physical/projected cell preparations and radial refinement programs. -/
+  programs : ChordsRadialPrograms actual tables
+
 /-- Each supplied matrix table reads the same genuine radial endpoint and quadrant parameters. -/
-theorem saved_matrices (index : Fin leaves.length) (cell : Fin (partitions.get index).count) :
-    (matrices.get index) cell = Line.Radial.parameterMatrix
-      (Line.Radial.quadrant (actual.first index) (actual.last index) (Line.Radial.cellAt (partitions.get index) cell))
+theorem saved_matrices (radialBank : ChordsRadialBank actual) (index : Fin leaves.length)
+    (cell : Fin (radialBank.tables.partitions.get index).count) :
+    (radialBank.tables.matrices.get index) cell = Line.Radial.parameterMatrix
+      (Line.Radial.quadrant (actual.first index) (actual.last index)
+        (Line.Radial.cellAt (radialBank.tables.partitions.get index) cell))
       (actual.first index) (actual.last index) := by
-  rewrite [matrixOriginal index]
-  exact CellPrograms.matrices_original (radial.get index) cell
+  rewrite [radialBank.tables.matrixOriginal index]
+  exact CellPrograms.matrices_original (radialBank.tables.radial.get index) cell
 
-include matrixOriginal restrictedOriginal in
 /-- Each supplied restriction table retains the same original matrix and actual partition-cell endpoints. -/
-theorem saved_restricted (index : Fin leaves.length) (cell : Fin (partitions.get index).count) :
-    (restricted.get index) cell = Parameter.restrict ((matrices.get index) cell)
-      (Line.Radial.cellAt (partitions.get index) cell).lower
-      (Line.Radial.cellAt (partitions.get index) cell).upper := by
-  rewrite [matrixOriginal index, restrictedOriginal index]
-  exact CellPrograms.restrictions_original (radial.get index) cell
+theorem saved_restricted (radialBank : ChordsRadialBank actual) (index : Fin leaves.length)
+    (cell : Fin (radialBank.tables.partitions.get index).count) :
+    (radialBank.tables.restricted.get index) cell = Parameter.restrict ((radialBank.tables.matrices.get index) cell)
+      (Line.Radial.cellAt (radialBank.tables.partitions.get index) cell).lower
+      (Line.Radial.cellAt (radialBank.tables.partitions.get index) cell).upper := by
+  rewrite [radialBank.tables.matrixOriginal index, radialBank.tables.restrictedOriginal index]
+  exact CellPrograms.restrictions_original (radialBank.tables.radial.get index) cell
 
-include minimumOriginal in
 /-- Each supplied floor table is the genuine same-cell radial denominator floor. -/
-theorem saved_minimum (index : Fin leaves.length) (cell : Fin (partitions.get index).count) :
-    (minimum.get index) cell = Line.Radial.floor
-      (Line.Radial.quadrant (actual.first index) (actual.last index) (Line.Radial.cellAt (partitions.get index) cell))
-      (actual.first index) (actual.last index) (Line.Radial.cellAt (partitions.get index) cell) := by
-  rewrite [minimumOriginal index]
-  exact CellPrograms.minima_original (radial.get index) cell
+theorem saved_minimum (radialBank : ChordsRadialBank actual) (index : Fin leaves.length)
+    (cell : Fin (radialBank.tables.partitions.get index).count) :
+    (radialBank.tables.minimum.get index) cell = Line.Radial.floor
+      (Line.Radial.quadrant (actual.first index) (actual.last index)
+        (Line.Radial.cellAt (radialBank.tables.partitions.get index) cell))
+      (actual.first index) (actual.last index) (Line.Radial.cellAt (radialBank.tables.partitions.get index) cell) := by
+  rewrite [radialBank.tables.minimumOriginal index]
+  exact CellPrograms.minima_original (radialBank.tables.radial.get index) cell
 
-include physicalOriginal programsOriginal in
 /-- The supplied programme and physical tables inherit admission from the same retained radial source cells. -/
-theorem saved_admitted (index : Fin leaves.length) (cell : Fin (partitions.get index).count) :
-    ((programs.get index) cell).Admits (((physicalRows.get index).get cell).turningCoefficient parameter) := by
-  rewrite [programsOriginal index, physicalOriginal index]
-  exact CellPrograms.programs_admitted (radial.get index) cell
+theorem saved_admitted (radialBank : ChordsRadialBank actual) (index : Fin leaves.length)
+    (cell : Fin (radialBank.tables.partitions.get index).count) :
+    ((radialBank.programs.programs.get index) cell).Admits
+      (((radialBank.programs.physicalRows.get index).get cell).turningCoefficient parameter) := by
+  rewrite [radialBank.programs.programsOriginal index, radialBank.programs.physicalOriginal index]
+  exact CellPrograms.programs_admitted (radialBank.tables.radial.get index) cell
 
-variable (word : List (Fin leaves.length)) (wordOriginal : word = actual.positions)
-
-include firstPointOriginal lastPointOriginal wordOriginal in
 /-- Adopt the supplied original occurrence list in the same saved physical-cut path. -/
-theorem saved_path : PathBoundary.PathEndpoints actual.first actual.last word firstPoint lastPoint :=
+theorem saved_path (firstPoint lastPoint : Canonical)
+    (firstPointOriginal : firstPoint = actual.points 0)
+    (lastPointOriginal : lastPoint = actual.points (Fin.last actual.word.length))
+    (word : List (Fin leaves.length)) (wordOriginal : word = actual.positions) :
+    PathBoundary.PathEndpoints actual.first actual.last word firstPoint lastPoint :=
   Eq.ndrec (motive := fun items => PathBoundary.PathEndpoints actual.first actual.last items firstPoint lastPoint)
     (canonical_path actual firstPoint lastPoint firstPointOriginal lastPointOriginal) wordOriginal.symm
 
-variable (canonical : Source parameter) (period : CertifiedProgram.Program periodOperations)
-variable (periodOriginal : period = canonical.periodProgram)
-variable (occurrences : List (Primitive.CellOccurrence (point := fun point : Canonical => point)
-  (starts := actual.first) (finishes := actual.last) partitions))
-variable (occurrencesOriginal : occurrences = Primitive.wordCells (point := fun point : Canonical => point)
-  (starts := actual.first) (finishes := actual.last) partitions word)
-variable (geometric : GeometricApproximation)
-variable (geometricOriginal : geometric = RefinementProgram.geometricSum
-  (occurrences.map (fun occurrence => (programs.get occurrence.1) occurrence.2)))
-variable (initial : Endpoint.Prefix canonical whole.traversal.initial.direction)
-variable (terminal : Endpoint.Prefix canonical whole.traversal.terminal.direction)
-variable (firstRaw lastRaw periodFold firstFold lastFold : CoherentNamed × GeometricApproximation)
-variable (firstRawOriginal : firstRaw.2 = RefinementProgram.geometricSum
-  ((Endpoint.occurrences initial.quadrant).map (Endpoint.program canonical initial.program)))
-variable (lastRawOriginal : lastRaw.2 = RefinementProgram.geometricSum
-  ((Endpoint.occurrences terminal.quadrant).map (Endpoint.program canonical terminal.program)))
-variable (periodGeometricOriginal : periodFold.2 = RefinementProgram.geometricSum canonical.word)
-variable (firstFoldOriginal : firstFold = Endpoint.ofFolds initial.quadrant initial.time firstRaw periodFold)
-variable (lastFoldOriginal : lastFold = Endpoint.ofFolds terminal.quadrant terminal.time lastRaw periodFold)
-variable (heads : Primitive.CellOccurrence (point := fun point : Canonical => point)
-  (starts := actual.first) (finishes := actual.last) partitions → CoherentNamed)
-variable (headsOriginal : ∀ occurrence, heads occurrence = ((programs.get occurrence.1) occurrence.2).output)
-variable (quarters : VectorData CoherentNamed 4)
-variable (quartersOriginal : ∀ index, quarters index = (canonical.programs index).output)
-variable (initialOutput terminalOutput sourceOutput : CoherentNamed)
-variable (initialOutputOriginal : initialOutput = initial.program.output)
-variable (terminalOutputOriginal : terminalOutput = terminal.program.output)
-variable (sourceOutputOriginal : sourceOutput = RefinementProgram.outputSum
-  (occurrences.map (fun occurrence => (programs.get occurrence.1) occurrence.2)))
-variable (firstRawOutput : firstRaw.1 = RefinementProgram.outputSum
-  ((Endpoint.occurrences initial.quadrant).map (Endpoint.program canonical initial.program)))
-variable (lastRawOutput : lastRaw.1 = RefinementProgram.outputSum
-  ((Endpoint.occurrences terminal.quadrant).map (Endpoint.program canonical terminal.program)))
-variable (periodOutputOriginal : periodFold.1 = RefinementProgram.outputSum canonical.word)
+set_option genInjectivity false in
+/-- Retained whole-root winding comparison, cover provenance and leaf denominator domain for a chord bank. -/
+structure ChordsWholeContext (_actual : Chords bank parameter) where
+  /-- The retained independent whole-root winding comparison. -/
+  whole : Path.Winding.Comparison root.edge parameter
+  /-- Exact interval readback tying the whole comparison to the root interval. -/
+  intervalOriginal : whole.interval = rootInterval
+  /-- Exact cover provenance tying the root cover to the whole comparison's cover. -/
+  coverOriginal : rootCover = Eq.ndrec (motive := fun span => Path.Cover root.edge span)
+    whole.traversal.cover intervalOriginal
+  /-- Nonzero denominator evidence across every covered leaf interval. -/
+  domain : ∀ index : Fin leaves.length, ∀ time,
+    (leaves[index.val]'index.isLt).1.Contains time → rootCurve.denominatorAt time ≠ 0
 
-variable (controller : NamedEquivalent sourceOutput.name
-      (CoherentNamed.add (Additive.subtractName lastFold.1 firstFold.1)
-        (CoherentNamed.mul (CoherentNamed.Coherence.exact
-          (Primitive.wordCrossings actual.comparisons word : Canonical)) periodFold.1)).name)
-    (controllerOriginal : controller = Primitive.word_output_equivalent_of_prefixes
-      canonical period periodOriginal
-      (fun point : Canonical => point) actual.first actual.last actual.curves actual.curves_original
-      actual.preparations actual.comparisons partitions matrices restricted minimum
-      (saved_matrices actual partitions radial matrices matrixOriginal)
-      (saved_restricted actual partitions radial matrices restricted matrixOriginal restrictedOriginal)
-      (saved_minimum actual partitions radial minimum minimumOriginal)
-      physicalRows projectedRows programs
-      (saved_admitted actual partitions radial physicalRows physicalOriginal programs programsOriginal)
-      (saved_path actual firstPoint lastPoint firstPointOriginal lastPointOriginal word wordOriginal)
-      occurrences occurrencesOriginal geometric geometricOriginal
-      whole.traversal.initial.direction whole.traversal.terminal.direction initial terminal
-      (first_nonzero actual whole intervalOriginal firstPoint firstPointOriginal firstDefined)
-      (last_nonzero actual whole intervalOriginal lastPoint lastPointOriginal lastDefined)
-      (first_phase actual whole intervalOriginal firstPoint firstPointOriginal firstDefined)
-      (last_phase actual whole intervalOriginal lastPoint lastPointOriginal lastDefined)
-      firstRaw lastRaw periodFold firstFold lastFold firstRawOriginal lastRawOriginal periodGeometricOriginal
-      firstFoldOriginal lastFoldOriginal heads headsOriginal quarters quartersOriginal initialOutput terminalOutput
-      initialOutputOriginal terminalOutputOriginal sourceOutput sourceOutputOriginal firstRawOutput lastRawOutput
-      periodOutputOriginal)
+set_option genInjectivity false in
+/-- Retained physical endpoints, cut-table readbacks and endpoint denominator evidence for a chord bank. -/
+structure ChordsEndpointsContext (whole : Path.Winding.Comparison root.edge parameter) where
+  /-- The retained initial physical cut point. -/
+  firstPoint : Canonical
+  /-- The retained terminal physical cut point. -/
+  lastPoint : Canonical
+  /-- Exact initial cut-point readback. -/
+  firstPointOriginal : firstPoint = actual.points 0
+  /-- Exact terminal cut-point readback. -/
+  lastPointOriginal : lastPoint = actual.points (Fin.last actual.word.length)
+  /-- Nonzero denominator evidence at the whole comparison's lower endpoint. -/
+  firstDefined : rootCurve.denominatorAt whole.interval.lower ≠ 0
+  /-- Nonzero denominator evidence at the whole comparison's upper endpoint. -/
+  lastDefined : rootCurve.denominatorAt whole.interval.upper ≠ 0
+
+set_option genInjectivity false in
+/-- Retained executable word, canonical source, period program, cell inventory, geometric fold and endpoint prefixes. -/
+structure ChordsPrefixWordData (wholeCtx : ChordsWholeContext actual) (radialBank : ChordsRadialBank actual) where
+  /-- The retained ordered leaf-position word. -/
+  word : List (Fin leaves.length)
+  /-- The retained canonical diamond source in the same parameter. -/
+  canonical : Source parameter
+  /-- The retained certified period program. -/
+  period : CertifiedProgram.Program periodOperations
+  /-- The flattened list of radial cell occurrences along the word. -/
+  occurrences : List (Primitive.CellOccurrence (point := fun point : Canonical => point)
+    (starts := actual.first) (finishes := actual.last) radialBank.tables.partitions)
+  /-- The retained whole geometric fold of the radial cell occurrences. -/
+  geometric : GeometricApproximation
+  /-- The retained initial endpoint prefix on the canonical source. -/
+  initial : Endpoint.Prefix canonical wholeCtx.whole.traversal.initial.direction
+  /-- The retained terminal endpoint prefix on the canonical source. -/
+  terminal : Endpoint.Prefix canonical wholeCtx.whole.traversal.terminal.direction
+
+set_option genInjectivity false in
+/-- Defining position-word, period, cell-inventory and geometric-fold laws for `ChordsPrefixWordData`. -/
+structure ChordsPrefixWordLaws (wholeCtx : ChordsWholeContext actual) (radialBank : ChordsRadialBank actual)
+    (data : ChordsPrefixWordData actual wholeCtx radialBank) : Type where
+  /-- Exact position-list readback. -/
+  word_eq : data.word = actual.positions
+  /-- Exact period-program provenance. -/
+  period_eq : data.period = data.canonical.periodProgram
+  /-- Exact word-cell inventory readback. -/
+  occurrences_eq : data.occurrences = Primitive.wordCells (point := fun point : Canonical => point)
+    (starts := actual.first) (finishes := actual.last) radialBank.tables.partitions data.word
+  /-- Exact radial geometric-sum provenance. -/
+  geometric_eq : data.geometric = RefinementProgram.geometricSum
+    (data.occurrences.map (fun occurrence => (radialBank.programs.programs.get occurrence.1) occurrence.2))
+
+set_option genInjectivity false in
+/-- Retained word index list, canonical source, flattened cell inventory, geometric fold and endpoint prefixes. -/
+structure ChordsPrefixWord (wholeCtx : ChordsWholeContext actual) (radialBank : ChordsRadialBank actual) where
+  /-- The retained executable word, canonical source, period, occurrences, geometric fold and endpoint prefixes. -/
+  data : ChordsPrefixWordData actual wholeCtx radialBank
+  /-- The defining word, period, inventory and geometric-fold provenance laws. -/
+  laws : ChordsPrefixWordLaws actual wholeCtx radialBank data
+
+namespace ChordsPrefixWord
+
+variable {actual}
+
+/-- Read the retained ordered leaf-position word. -/
+abbrev word {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    (wordCtx : ChordsPrefixWord actual wholeCtx radialBank) : List (Fin leaves.length) := wordCtx.data.word
+
+/-- Exact position-list readback. -/
+theorem wordOriginal {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    (wordCtx : ChordsPrefixWord actual wholeCtx radialBank) : wordCtx.word = actual.positions :=
+  wordCtx.laws.word_eq
+
+/-- Read the retained canonical diamond source in the same parameter. -/
+abbrev canonical {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    (wordCtx : ChordsPrefixWord actual wholeCtx radialBank) : Source parameter := wordCtx.data.canonical
+
+/-- Read the retained certified period program. -/
+abbrev period {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    (wordCtx : ChordsPrefixWord actual wholeCtx radialBank) : CertifiedProgram.Program periodOperations :=
+  wordCtx.data.period
+
+/-- Exact period-program provenance. -/
+theorem periodOriginal {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    (wordCtx : ChordsPrefixWord actual wholeCtx radialBank) : wordCtx.period = wordCtx.canonical.periodProgram :=
+  wordCtx.laws.period_eq
+
+/-- Read the flattened list of radial cell occurrences along the word. -/
+abbrev occurrences {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    (wordCtx : ChordsPrefixWord actual wholeCtx radialBank) :
+    List (Primitive.CellOccurrence (point := fun point : Canonical => point)
+      (starts := actual.first) (finishes := actual.last) radialBank.tables.partitions) :=
+  wordCtx.data.occurrences
+
+/-- Exact word-cell inventory readback. -/
+theorem occurrencesOriginal {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    (wordCtx : ChordsPrefixWord actual wholeCtx radialBank) :
+    wordCtx.occurrences = Primitive.wordCells (point := fun point : Canonical => point)
+      (starts := actual.first) (finishes := actual.last) radialBank.tables.partitions wordCtx.word :=
+  wordCtx.laws.occurrences_eq
+
+/-- Read the retained whole geometric fold of the radial cell occurrences. -/
+abbrev geometric {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    (wordCtx : ChordsPrefixWord actual wholeCtx radialBank) : GeometricApproximation := wordCtx.data.geometric
+
+/-- Exact radial geometric-sum provenance. -/
+theorem geometricOriginal {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    (wordCtx : ChordsPrefixWord actual wholeCtx radialBank) :
+    wordCtx.geometric = RefinementProgram.geometricSum
+      (wordCtx.occurrences.map (fun occurrence => (radialBank.programs.programs.get occurrence.1) occurrence.2)) :=
+  wordCtx.laws.geometric_eq
+
+/-- Read the retained initial endpoint prefix on the canonical source. -/
+abbrev initial {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    (wordCtx : ChordsPrefixWord actual wholeCtx radialBank) :
+    Endpoint.Prefix wordCtx.canonical wholeCtx.whole.traversal.initial.direction := wordCtx.data.initial
+
+/-- Read the retained terminal endpoint prefix on the canonical source. -/
+abbrev terminal {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    (wordCtx : ChordsPrefixWord actual wholeCtx radialBank) :
+    Endpoint.Prefix wordCtx.canonical wholeCtx.whole.traversal.terminal.direction := wordCtx.data.terminal
+
+end ChordsPrefixWord
+
+set_option genInjectivity false in
+/-- Retained executable raw endpoint/period geometric folds and assembled endpoint fold pairs. -/
+structure ChordsPrefixFoldsData where
+  /-- The retained raw output and geometric fold for the initial endpoint prefix. -/
+  firstRaw : CoherentNamed × GeometricApproximation
+  /-- The retained raw output and geometric fold for the terminal endpoint prefix. -/
+  lastRaw : CoherentNamed × GeometricApproximation
+  /-- The retained output and geometric fold for the canonical period word. -/
+  periodFold : CoherentNamed × GeometricApproximation
+  /-- The assembled initial endpoint fold pair. -/
+  firstFold : CoherentNamed × GeometricApproximation
+  /-- The assembled terminal endpoint fold pair. -/
+  lastFold : CoherentNamed × GeometricApproximation
+
+set_option genInjectivity false in
+/-- Defining raw geometric-sum and assembled-fold readback laws for `ChordsPrefixFoldsData`. -/
+structure ChordsPrefixFoldsLaws (wholeCtx : ChordsWholeContext actual) (radialBank : ChordsRadialBank actual)
+    (wordCtx : ChordsPrefixWord actual wholeCtx radialBank) (data : ChordsPrefixFoldsData) : Type where
+  /-- Exact geometric-sum readback for the initial raw prefix. -/
+  firstRaw_eq : data.firstRaw.2 = RefinementProgram.geometricSum
+    ((Endpoint.occurrences wordCtx.initial.quadrant).map
+      (Endpoint.program wordCtx.canonical wordCtx.initial.program))
+  /-- Exact geometric-sum readback for the terminal raw prefix. -/
+  lastRaw_eq : data.lastRaw.2 = RefinementProgram.geometricSum
+    ((Endpoint.occurrences wordCtx.terminal.quadrant).map
+      (Endpoint.program wordCtx.canonical wordCtx.terminal.program))
+  /-- Exact geometric-sum readback for the canonical period word. -/
+  periodGeometric_eq : data.periodFold.2 = RefinementProgram.geometricSum wordCtx.canonical.word
+  /-- Exact assembled-fold readback for the initial endpoint. -/
+  firstFold_eq : data.firstFold =
+    Endpoint.ofFolds wordCtx.initial.quadrant wordCtx.initial.time data.firstRaw data.periodFold
+  /-- Exact assembled-fold readback for the terminal endpoint. -/
+  lastFold_eq : data.lastFold =
+    Endpoint.ofFolds wordCtx.terminal.quadrant wordCtx.terminal.time data.lastRaw data.periodFold
+
+set_option genInjectivity false in
+/-- Retained raw endpoint/period geometric folds and assembled endpoint fold pairs for a prefix comparison. -/
+structure ChordsPrefixFolds (wholeCtx : ChordsWholeContext actual) (radialBank : ChordsRadialBank actual)
+    (wordCtx : ChordsPrefixWord actual wholeCtx radialBank) where
+  /-- The retained executable raw and assembled endpoint/period geometric folds. -/
+  data : ChordsPrefixFoldsData
+  /-- The defining geometric-sum and assembled-fold readback laws. -/
+  laws : ChordsPrefixFoldsLaws actual wholeCtx radialBank wordCtx data
+
+namespace ChordsPrefixFolds
+
+variable {actual}
+
+/-- Read the retained raw output and geometric fold for the initial endpoint prefix. -/
+abbrev firstRaw {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    {wordCtx : ChordsPrefixWord actual wholeCtx radialBank}
+    (folds : ChordsPrefixFolds actual wholeCtx radialBank wordCtx) : CoherentNamed × GeometricApproximation :=
+  folds.data.firstRaw
+
+/-- Read the retained raw output and geometric fold for the terminal endpoint prefix. -/
+abbrev lastRaw {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    {wordCtx : ChordsPrefixWord actual wholeCtx radialBank}
+    (folds : ChordsPrefixFolds actual wholeCtx radialBank wordCtx) : CoherentNamed × GeometricApproximation :=
+  folds.data.lastRaw
+
+/-- Read the retained output and geometric fold for the canonical period word. -/
+abbrev periodFold {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    {wordCtx : ChordsPrefixWord actual wholeCtx radialBank}
+    (folds : ChordsPrefixFolds actual wholeCtx radialBank wordCtx) : CoherentNamed × GeometricApproximation :=
+  folds.data.periodFold
+
+/-- Read the assembled initial endpoint fold pair. -/
+abbrev firstFold {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    {wordCtx : ChordsPrefixWord actual wholeCtx radialBank}
+    (folds : ChordsPrefixFolds actual wholeCtx radialBank wordCtx) : CoherentNamed × GeometricApproximation :=
+  folds.data.firstFold
+
+/-- Read the assembled terminal endpoint fold pair. -/
+abbrev lastFold {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    {wordCtx : ChordsPrefixWord actual wholeCtx radialBank}
+    (folds : ChordsPrefixFolds actual wholeCtx radialBank wordCtx) : CoherentNamed × GeometricApproximation :=
+  folds.data.lastFold
+
+/-- Exact geometric-sum readback for the initial raw prefix. -/
+theorem firstRawOriginal {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    {wordCtx : ChordsPrefixWord actual wholeCtx radialBank}
+    (folds : ChordsPrefixFolds actual wholeCtx radialBank wordCtx) :
+    folds.firstRaw.2 = RefinementProgram.geometricSum
+      ((Endpoint.occurrences wordCtx.initial.quadrant).map
+        (Endpoint.program wordCtx.canonical wordCtx.initial.program)) :=
+  folds.laws.firstRaw_eq
+
+/-- Exact geometric-sum readback for the terminal raw prefix. -/
+theorem lastRawOriginal {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    {wordCtx : ChordsPrefixWord actual wholeCtx radialBank}
+    (folds : ChordsPrefixFolds actual wholeCtx radialBank wordCtx) :
+    folds.lastRaw.2 = RefinementProgram.geometricSum
+      ((Endpoint.occurrences wordCtx.terminal.quadrant).map
+        (Endpoint.program wordCtx.canonical wordCtx.terminal.program)) :=
+  folds.laws.lastRaw_eq
+
+/-- Exact geometric-sum readback for the canonical period word. -/
+theorem periodGeometricOriginal {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    {wordCtx : ChordsPrefixWord actual wholeCtx radialBank}
+    (folds : ChordsPrefixFolds actual wholeCtx radialBank wordCtx) :
+    folds.periodFold.2 = RefinementProgram.geometricSum wordCtx.canonical.word :=
+  folds.laws.periodGeometric_eq
+
+/-- Exact assembled-fold readback for the initial endpoint. -/
+theorem firstFoldOriginal {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    {wordCtx : ChordsPrefixWord actual wholeCtx radialBank}
+    (folds : ChordsPrefixFolds actual wholeCtx radialBank wordCtx) :
+    folds.firstFold =
+      Endpoint.ofFolds wordCtx.initial.quadrant wordCtx.initial.time folds.firstRaw folds.periodFold :=
+  folds.laws.firstFold_eq
+
+/-- Exact assembled-fold readback for the terminal endpoint. -/
+theorem lastFoldOriginal {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    {wordCtx : ChordsPrefixWord actual wholeCtx radialBank}
+    (folds : ChordsPrefixFolds actual wholeCtx radialBank wordCtx) :
+    folds.lastFold =
+      Endpoint.ofFolds wordCtx.terminal.quadrant wordCtx.terminal.time folds.lastRaw folds.periodFold :=
+  folds.laws.lastFold_eq
+
+end ChordsPrefixFolds
+
+set_option genInjectivity false in
+/-- Retained executable cell heads, canonical quarter heads and endpoint prefix head outputs. -/
+structure ChordsPrefixHeadsData (radialBank : ChordsRadialBank actual) where
+  /-- The retained output head for every radial cell occurrence. -/
+  heads : Primitive.CellOccurrence (point := fun point : Canonical => point)
+    (starts := actual.first) (finishes := actual.last) radialBank.tables.partitions → CoherentNamed
+  /-- The retained four canonical quarter output heads. -/
+  quarters : VectorData CoherentNamed 4
+  /-- The retained output head of the initial endpoint prefix program. -/
+  initialOutput : CoherentNamed
+  /-- The retained output head of the terminal endpoint prefix program. -/
+  terminalOutput : CoherentNamed
+
+set_option genInjectivity false in
+/-- Defining cell-head, quarter-head and prefix-head readback laws for `ChordsPrefixHeadsData`. -/
+structure ChordsPrefixHeadsLaws (wholeCtx : ChordsWholeContext actual) (radialBank : ChordsRadialBank actual)
+    (wordCtx : ChordsPrefixWord actual wholeCtx radialBank)
+    (data : ChordsPrefixHeadsData actual radialBank) : Type where
+  /-- Exact cell-head readbacks. -/
+  heads_eq : ∀ occurrence,
+    data.heads occurrence = ((radialBank.programs.programs.get occurrence.1) occurrence.2).output
+  /-- Exact quarter-head readbacks. -/
+  quarters_eq : ∀ index, data.quarters index = (wordCtx.canonical.programs index).output
+  /-- Exact initial prefix-head readback. -/
+  initialOutput_eq : data.initialOutput = wordCtx.initial.program.output
+  /-- Exact terminal prefix-head readback. -/
+  terminalOutput_eq : data.terminalOutput = wordCtx.terminal.program.output
+
+set_option genInjectivity false in
+/-- Retained cell heads, canonical quarter heads and endpoint prefix head outputs for a prefix comparison. -/
+structure ChordsPrefixHeads (wholeCtx : ChordsWholeContext actual) (radialBank : ChordsRadialBank actual)
+    (wordCtx : ChordsPrefixWord actual wholeCtx radialBank) where
+  /-- The retained executable cell heads, canonical quarter heads and endpoint prefix head outputs. -/
+  data : ChordsPrefixHeadsData actual radialBank
+  /-- The defining head readback laws. -/
+  laws : ChordsPrefixHeadsLaws actual wholeCtx radialBank wordCtx data
+
+namespace ChordsPrefixHeads
+
+variable {actual}
+
+/-- Read the retained output head for every radial cell occurrence. -/
+abbrev heads {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    {wordCtx : ChordsPrefixWord actual wholeCtx radialBank}
+    (prefixHeads : ChordsPrefixHeads actual wholeCtx radialBank wordCtx) :
+    Primitive.CellOccurrence (point := fun point : Canonical => point)
+      (starts := actual.first) (finishes := actual.last) radialBank.tables.partitions → CoherentNamed :=
+  prefixHeads.data.heads
+
+/-- Exact cell-head readbacks. -/
+theorem headsOriginal {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    {wordCtx : ChordsPrefixWord actual wholeCtx radialBank}
+    (prefixHeads : ChordsPrefixHeads actual wholeCtx radialBank wordCtx) :
+    ∀ occurrence,
+      prefixHeads.heads occurrence = ((radialBank.programs.programs.get occurrence.1) occurrence.2).output :=
+  prefixHeads.laws.heads_eq
+
+/-- Read the retained four canonical quarter output heads. -/
+abbrev quarters {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    {wordCtx : ChordsPrefixWord actual wholeCtx radialBank}
+    (prefixHeads : ChordsPrefixHeads actual wholeCtx radialBank wordCtx) : VectorData CoherentNamed 4 :=
+  prefixHeads.data.quarters
+
+/-- Exact quarter-head readbacks. -/
+theorem quartersOriginal {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    {wordCtx : ChordsPrefixWord actual wholeCtx radialBank}
+    (prefixHeads : ChordsPrefixHeads actual wholeCtx radialBank wordCtx) :
+    ∀ index, prefixHeads.quarters index = (wordCtx.canonical.programs index).output :=
+  prefixHeads.laws.quarters_eq
+
+/-- Read the retained output head of the initial endpoint prefix program. -/
+abbrev initialOutput {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    {wordCtx : ChordsPrefixWord actual wholeCtx radialBank}
+    (prefixHeads : ChordsPrefixHeads actual wholeCtx radialBank wordCtx) : CoherentNamed :=
+  prefixHeads.data.initialOutput
+
+/-- Read the retained output head of the terminal endpoint prefix program. -/
+abbrev terminalOutput {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    {wordCtx : ChordsPrefixWord actual wholeCtx radialBank}
+    (prefixHeads : ChordsPrefixHeads actual wholeCtx radialBank wordCtx) : CoherentNamed :=
+  prefixHeads.data.terminalOutput
+
+/-- Exact initial prefix-head readback. -/
+theorem initialOutputOriginal {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    {wordCtx : ChordsPrefixWord actual wholeCtx radialBank}
+    (prefixHeads : ChordsPrefixHeads actual wholeCtx radialBank wordCtx) :
+    prefixHeads.initialOutput = wordCtx.initial.program.output := prefixHeads.laws.initialOutput_eq
+
+/-- Exact terminal prefix-head readback. -/
+theorem terminalOutputOriginal {wholeCtx : ChordsWholeContext actual} {radialBank : ChordsRadialBank actual}
+    {wordCtx : ChordsPrefixWord actual wholeCtx radialBank}
+    (prefixHeads : ChordsPrefixHeads actual wholeCtx radialBank wordCtx) :
+    prefixHeads.terminalOutput = wordCtx.terminal.program.output := prefixHeads.laws.terminalOutput_eq
+
+end ChordsPrefixHeads
+
+set_option genInjectivity false in
+/-- Retained radial output fold and raw/period output-sum readbacks for a prefix comparison. -/
+structure ChordsPrefixOutputs (wholeCtx : ChordsWholeContext actual) (radialBank : ChordsRadialBank actual)
+    (wordCtx : ChordsPrefixWord actual wholeCtx radialBank)
+    (folds : ChordsPrefixFolds actual wholeCtx radialBank wordCtx) where
+  /-- The retained complete output fold of the radial cell occurrences. -/
+  sourceOutput : CoherentNamed
+  /-- Exact radial output-sum provenance. -/
+  sourceOutputOriginal : sourceOutput = RefinementProgram.outputSum
+    (wordCtx.occurrences.map (fun occurrence => (radialBank.programs.programs.get occurrence.1) occurrence.2))
+  /-- Exact output-sum readback for the initial raw prefix. -/
+  firstRawOutput : folds.firstRaw.1 = RefinementProgram.outputSum
+    ((Endpoint.occurrences wordCtx.initial.quadrant).map
+      (Endpoint.program wordCtx.canonical wordCtx.initial.program))
+  /-- Exact output-sum readback for the terminal raw prefix. -/
+  lastRawOutput : folds.lastRaw.1 = RefinementProgram.outputSum
+    ((Endpoint.occurrences wordCtx.terminal.quadrant).map
+      (Endpoint.program wordCtx.canonical wordCtx.terminal.program))
+  /-- Exact output-sum readback for the canonical period word. -/
+  periodOutputOriginal : folds.periodFold.1 = RefinementProgram.outputSum wordCtx.canonical.word
+
+set_option genInjectivity false in
+/-- Bundled prefix-comparison word, folds, heads, outputs and completed controller provenance. -/
+structure ChordsPrefixContext (wholeCtx : ChordsWholeContext actual)
+    (endpoints : ChordsEndpointsContext actual wholeCtx.whole) (radialBank : ChordsRadialBank actual) where
+  /-- The retained word, canonical source, cell inventory, geometric fold and endpoint prefixes. -/
+  wordCtx : ChordsPrefixWord actual wholeCtx radialBank
+  /-- The retained raw and assembled endpoint/period geometric folds. -/
+  folds : ChordsPrefixFolds actual wholeCtx radialBank wordCtx
+  /-- The retained cell heads, quarter heads and endpoint prefix heads. -/
+  heads : ChordsPrefixHeads actual wholeCtx radialBank wordCtx
+  /-- The retained radial output fold and raw/period output-sum readbacks. -/
+  outputs : ChordsPrefixOutputs actual wholeCtx radialBank wordCtx folds
+  /-- The retained completed radial-to-canonical named equivalence at the chord-scan crossing count. -/
+  controller : NamedEquivalent outputs.sourceOutput.name
+    (CoherentNamed.add (Additive.subtractName folds.lastFold.1 folds.firstFold.1)
+      (CoherentNamed.mul (CoherentNamed.Coherence.exact
+        (Primitive.wordCrossings actual.comparisons wordCtx.word : Canonical)) folds.periodFold.1)).name
+  /-- Exact constructor provenance identifying `controller` with `word_output_equivalent_of_prefixes`. -/
+  controllerOriginal : controller = Primitive.word_output_equivalent_of_prefixes
+    wordCtx.canonical wordCtx.period wordCtx.periodOriginal
+    (fun point : Canonical => point) actual.first actual.last actual.curves actual.curves_original
+    actual.preparations actual.comparisons radialBank.tables.partitions radialBank.tables.matrices
+    radialBank.tables.restricted radialBank.tables.minimum
+    (saved_matrices actual radialBank) (saved_restricted actual radialBank) (saved_minimum actual radialBank)
+    radialBank.programs.physicalRows radialBank.programs.projectedRows radialBank.programs.programs
+    (saved_admitted actual radialBank)
+    (saved_path actual endpoints.firstPoint endpoints.lastPoint endpoints.firstPointOriginal
+      endpoints.lastPointOriginal wordCtx.word wordCtx.wordOriginal)
+    wordCtx.occurrences wordCtx.occurrencesOriginal wordCtx.geometric wordCtx.geometricOriginal
+    wholeCtx.whole.traversal.initial.direction wholeCtx.whole.traversal.terminal.direction
+    wordCtx.initial wordCtx.terminal
+    (first_nonzero actual wholeCtx.whole wholeCtx.intervalOriginal endpoints.firstPoint
+      endpoints.firstPointOriginal endpoints.firstDefined)
+    (last_nonzero actual wholeCtx.whole wholeCtx.intervalOriginal endpoints.lastPoint
+      endpoints.lastPointOriginal endpoints.lastDefined)
+    (first_phase actual wholeCtx.whole wholeCtx.intervalOriginal endpoints.firstPoint
+      endpoints.firstPointOriginal endpoints.firstDefined)
+    (last_phase actual wholeCtx.whole wholeCtx.intervalOriginal endpoints.lastPoint
+      endpoints.lastPointOriginal endpoints.lastDefined)
+    folds.firstRaw folds.lastRaw folds.periodFold folds.firstFold folds.lastFold
+    folds.firstRawOriginal folds.lastRawOriginal folds.periodGeometricOriginal
+    folds.firstFoldOriginal folds.lastFoldOriginal heads.heads heads.headsOriginal
+    heads.quarters heads.quartersOriginal heads.initialOutput heads.terminalOutput
+    heads.initialOutputOriginal heads.terminalOutputOriginal outputs.sourceOutput outputs.sourceOutputOriginal
+    outputs.firstRawOutput outputs.lastRawOutput outputs.periodOutputOriginal
 
 /-- Adopt a genuine completed radial-prefix comparison with its same exhaustive physical cover and independent scan.
 
@@ -1306,21 +1839,25 @@ the complete signed period count. The supplied comparison is retained by
 its exact original constructor equation, preserving every whole/head/fold
 observation and controller without replaying a programme or comparison.
 -/
-def output_equivalent_ofPrefixComparison :
-    NamedEquivalent sourceOutput.name
-      (CoherentNamed.add (Additive.subtractName lastFold.1 firstFold.1)
-        (CoherentNamed.mul (CoherentNamed.Coherence.exact (whole.traversal.crossings : Canonical))
-          periodFold.1)).name := by
-  let retained := Eq.ndrec (motive := fun _ => NamedEquivalent sourceOutput.name
-    (CoherentNamed.add (Additive.subtractName lastFold.1 firstFold.1)
+def output_equivalent_ofPrefixComparison (wholeCtx : ChordsWholeContext actual)
+    (endpoints : ChordsEndpointsContext actual wholeCtx.whole) (radialBank : ChordsRadialBank actual)
+    (prefixCtx : ChordsPrefixContext actual wholeCtx endpoints radialBank) :
+    NamedEquivalent prefixCtx.outputs.sourceOutput.name
+      (CoherentNamed.add (Additive.subtractName prefixCtx.folds.lastFold.1 prefixCtx.folds.firstFold.1)
+        (CoherentNamed.mul (CoherentNamed.Coherence.exact (wholeCtx.whole.traversal.crossings : Canonical))
+          prefixCtx.folds.periodFold.1)).name := by
+  let retained := Eq.ndrec (motive := fun _ => NamedEquivalent prefixCtx.outputs.sourceOutput.name
+    (CoherentNamed.add (Additive.subtractName prefixCtx.folds.lastFold.1 prefixCtx.folds.firstFold.1)
       (CoherentNamed.mul (CoherentNamed.Coherence.exact
-        (Primitive.wordCrossings actual.comparisons word : Canonical)) periodFold.1)).name)
-    controller controllerOriginal
-  have coefficient := (congrArg (Primitive.wordCrossings actual.comparisons) wordOriginal).trans
-    (canonical_count actual whole intervalOriginal coverOriginal domain)
-  exact Eq.ndrec (motive := fun count : Int => NamedEquivalent sourceOutput.name
-    (CoherentNamed.add (Additive.subtractName lastFold.1 firstFold.1)
-      (CoherentNamed.mul (CoherentNamed.Coherence.exact (count : Canonical)) periodFold.1)).name) retained coefficient
+        (Primitive.wordCrossings actual.comparisons prefixCtx.wordCtx.word : Canonical))
+        prefixCtx.folds.periodFold.1)).name)
+    prefixCtx.controller prefixCtx.controllerOriginal
+  have coefficient := (congrArg (Primitive.wordCrossings actual.comparisons) prefixCtx.wordCtx.wordOriginal).trans
+    (canonical_count actual wholeCtx.whole wholeCtx.intervalOriginal wholeCtx.coverOriginal wholeCtx.domain)
+  exact Eq.ndrec (motive := fun count : Int => NamedEquivalent prefixCtx.outputs.sourceOutput.name
+    (CoherentNamed.add (Additive.subtractName prefixCtx.folds.lastFold.1 prefixCtx.folds.firstFold.1)
+      (CoherentNamed.mul (CoherentNamed.Coherence.exact (count : Canonical))
+        prefixCtx.folds.periodFold.1)).name) retained coefficient
 
 /-- Scalar count transport agrees with the exact target-name transport on the same comparison value. -/
 private theorem count_cast (source : CoherentNamed) (reading : Int → CoherentNamed) {first last : Int}
@@ -1338,26 +1875,24 @@ the operation itself derives its count from original cover geometry. This
 law compares complete controller values and does not supply a desired
 source or scanner relation to the construction.
 -/
-theorem output_equivalent_ofPrefixComparison_original
-    (countOriginal : Primitive.wordCrossings actual.comparisons word = whole.traversal.crossings) :
-  output_equivalent_ofPrefixComparison
-    actual whole intervalOriginal coverOriginal domain firstPoint lastPoint firstPointOriginal lastPointOriginal
-    firstDefined lastDefined partitions radial matrices restricted minimum matrixOriginal restrictedOriginal
-    minimumOriginal physicalRows physicalOriginal projectedRows programs programsOriginal word wordOriginal
-    canonical period periodOriginal occurrences occurrencesOriginal geometric geometricOriginal initial terminal
-    firstRaw lastRaw periodFold firstFold lastFold firstRawOriginal lastRawOriginal periodGeometricOriginal
-    firstFoldOriginal lastFoldOriginal heads headsOriginal quarters quartersOriginal initialOutput terminalOutput
-    sourceOutput initialOutputOriginal terminalOutputOriginal sourceOutputOriginal firstRawOutput lastRawOutput
-    periodOutputOriginal controller controllerOriginal =
-      Eq.mp (congrArg (fun target : CoherentNamed => NamedEquivalent sourceOutput.name target.name)
-        (congrArg (fun count : Int => CoherentNamed.add (Additive.subtractName lastFold.1 firstFold.1)
-          (CoherentNamed.mul (CoherentNamed.Coherence.exact (count : Canonical)) periodFold.1)) countOriginal))
-        controller := by
+theorem output_equivalent_ofPrefixComparison_original (wholeCtx : ChordsWholeContext actual)
+    (endpoints : ChordsEndpointsContext actual wholeCtx.whole) (radialBank : ChordsRadialBank actual)
+    (prefixCtx : ChordsPrefixContext actual wholeCtx endpoints radialBank)
+    (countOriginal : Primitive.wordCrossings actual.comparisons prefixCtx.wordCtx.word =
+      wholeCtx.whole.traversal.crossings) :
+    output_equivalent_ofPrefixComparison actual wholeCtx endpoints radialBank prefixCtx =
+      Eq.mp (congrArg (fun target : CoherentNamed => NamedEquivalent prefixCtx.outputs.sourceOutput.name target.name)
+        (congrArg (fun count : Int => CoherentNamed.add
+          (Additive.subtractName prefixCtx.folds.lastFold.1 prefixCtx.folds.firstFold.1)
+          (CoherentNamed.mul (CoherentNamed.Coherence.exact (count : Canonical)) prefixCtx.folds.periodFold.1))
+          countOriginal))
+        prefixCtx.controller := by
+  rcases prefixCtx with ⟨wordCtx, folds, heads, outputs, controller, controllerOriginal⟩
   cases controllerOriginal
   dsimp only [output_equivalent_ofPrefixComparison]
-  exact count_cast sourceOutput (fun count : Int => CoherentNamed.add
-    (Additive.subtractName lastFold.1 firstFold.1)
-    (CoherentNamed.mul (CoherentNamed.Coherence.exact (count : Canonical)) periodFold.1)) _ countOriginal
+  exact count_cast outputs.sourceOutput (fun count : Int => CoherentNamed.add
+    (Additive.subtractName folds.lastFold.1 folds.firstFold.1)
+    (CoherentNamed.mul (CoherentNamed.Coherence.exact (count : Canonical)) folds.periodFold.1)) _ countOriginal
 
 open Purelib.Riemann.Periods
 
@@ -1369,14 +1904,19 @@ private theorem comparison_count {first last : Polynomial.Dense.Rational.Pair.Pa
   cases edgeOriginal
   exact congrArg (fun value => value.traversal.crossings) (eq_of_heq original)
 
-include whole intervalOriginal coverOriginal domain in
 /-- The displayed original chord scans have the independent whole scanner's actual retained integer.
 
 Complete comparison provenance retains every resolution, cover and endpoint
 cache. The original exhaustive cover supplies the integer; no scalar count
 or winding identity is accepted as an input.
 -/
-theorem canonical_count_ofComparisons {displayCurves : VectorData RationalCurve leaves.length}
+theorem canonical_count_ofComparisons (whole : Path.Winding.Comparison root.edge parameter)
+    (intervalOriginal : whole.interval = rootInterval)
+    (coverOriginal : rootCover = Eq.ndrec (motive := fun span => Path.Cover root.edge span)
+      whole.traversal.cover intervalOriginal)
+    (domain : ∀ index : Fin leaves.length, ∀ time,
+      (leaves[index.val]'index.isLt).1.Contains time → rootCurve.denominatorAt time ≠ 0)
+    {displayCurves : VectorData RationalCurve leaves.length}
     {displayWhole : DependentVector fun index : Fin leaves.length => Prepared (displayCurves index) 0 1}
     (displayScans : DependentVector fun index : Fin leaves.length =>
       Path.Winding.Comparison (displayWhole.get index).edge parameter)
@@ -1398,9 +1938,14 @@ theorem canonical_count_ofComparisons {displayCurves : VectorData RationalCurve 
       ((congrArg (Primitive.wordCrossings actual.comparisons) itemsOriginal).trans
         (canonical_count actual whole intervalOriginal coverOriginal domain))))
 
-include whole intervalOriginal coverOriginal domain in
 /-- The independently computed whole raw winding retains both endpoint cuts and the genuine displayed chord count. -/
-theorem canonical_raw_ofComparisons {displayCurves : VectorData RationalCurve leaves.length}
+theorem canonical_raw_ofComparisons (whole : Path.Winding.Comparison root.edge parameter)
+    (intervalOriginal : whole.interval = rootInterval)
+    (coverOriginal : rootCover = Eq.ndrec (motive := fun span => Path.Cover root.edge span)
+      whole.traversal.cover intervalOriginal)
+    (domain : ∀ index : Fin leaves.length, ∀ time,
+      (leaves[index.val]'index.isLt).1.Contains time → rootCurve.denominatorAt time ≠ 0)
+    {displayCurves : VectorData RationalCurve leaves.length}
     {displayWhole : DependentVector fun index : Fin leaves.length => Prepared (displayCurves index) 0 1}
     (displayScans : DependentVector fun index : Fin leaves.length =>
       Path.Winding.Comparison (displayWhole.get index).edge parameter)
@@ -1414,9 +1959,14 @@ theorem canonical_raw_ofComparisons {displayCurves : VectorData RationalCurve le
     displayScans edgesOriginal scanOriginal items itemsOriginal]
   exact whole.raw_eq
 
-include whole intervalOriginal coverOriginal domain in
 /-- The original chord count retains the whole displacement winding and its actual endpoint cut carry. -/
-theorem canonical_cut_ofComparisons {displayCurves : VectorData RationalCurve leaves.length}
+theorem canonical_cut_ofComparisons (whole : Path.Winding.Comparison root.edge parameter)
+    (intervalOriginal : whole.interval = rootInterval)
+    (coverOriginal : rootCover = Eq.ndrec (motive := fun span => Path.Cover root.edge span)
+      whole.traversal.cover intervalOriginal)
+    (domain : ∀ index : Fin leaves.length, ∀ time,
+      (leaves[index.val]'index.isLt).1.Contains time → rootCurve.denominatorAt time ≠ 0)
+    {displayCurves : VectorData RationalCurve leaves.length}
     {displayWhole : DependentVector fun index : Fin leaves.length => Prepared (displayCurves index) 0 1}
     (displayScans : DependentVector fun index : Fin leaves.length =>
       Path.Winding.Comparison (displayWhole.get index).edge parameter)
@@ -1454,7 +2004,6 @@ private theorem sample_point_nonzero (time : Rational) (sample : Path.Sample roo
   · change _ * (0 : Rational) = 0
     exact Fraction.Field.mul_zero_direct _
 
-include intervalOriginal coverOriginal domain in
 /-- Derive the whole-scanner reading from the retained physical cell word and endpoint observations.
 
 Actual radial admissions pay the original finite-sample comparison. Both
@@ -1464,7 +2013,13 @@ normalizations, while complete chord-scan provenance and the original
 cover derive the signed coefficient. Neither a source balance nor a
 phase/count/period identity is an input.
 -/
-def output_equivalent_ofPrefixObservations {Vertex : Type}
+def output_equivalent_ofPrefixObservations (whole : Path.Winding.Comparison root.edge parameter)
+    (intervalOriginal : whole.interval = rootInterval)
+    (coverOriginal : rootCover = Eq.ndrec (motive := fun span => Path.Cover root.edge span)
+      whole.traversal.cover intervalOriginal)
+    (domain : ∀ index : Fin leaves.length, ∀ time,
+      (leaves[index.val]'index.isLt).1.Contains time → rootCurve.denominatorAt time ≠ 0)
+    {Vertex : Type}
     (point : Vertex → Canonical) (starts finishes : Fin leaves.length → Vertex)
     (displayCurves : VectorData RationalCurve leaves.length)
     (displayCurvesOriginal : ∀ index, displayCurves index =
@@ -1660,7 +2215,7 @@ def reading_ofObservations
     (initialCompared : NamedEquivalent initial.fold.1.name (PeriodMatrix.geometricNamed initial.fold.2).name)
     (terminalCompared : NamedEquivalent terminal.fold.1.name (PeriodMatrix.geometricNamed terminal.fold.2).name)
     (periodCompared : NamedEquivalent periodView.1.name (PeriodMatrix.geometricNamed periodView.2).name) :
-    Endpoint.Reading fold.1 initial.fold.1 terminal.fold.1 periodView.1 whole.traversal.crossings := by
+    Endpoint.Reading fold.value initial.fold.1 terminal.fold.1 periodView.1 whole.traversal.crossings := by
   have bounds_equal (left right : Interval.Bounds) (first : left.lower = right.lower)
       (last : left.upper = right.upper) : left = right := by
     cases left
@@ -1696,7 +2251,7 @@ def reading_ofObservations
     exact defined time (Eq.mp (congrArg (fun span : Interval.Bounds => span.Contains time) wholeInterval.symm)
       coverInside)
   have scanned := actual.canonical_count_ofComparison coverScan coverInterval coverOriginal whole domain
-  exact Eq.ndrec (motive := fun count => Endpoint.Reading fold.1 initial.fold.1 terminal.fold.1 periodView.1 count)
+  exact Eq.ndrec (motive := fun count => Endpoint.Reading fold.value initial.fold.1 terminal.fold.1 periodView.1 count)
     reading scanned
 
 /-- The complete cover-reading factory retains its original primitive controller at the proved count index.
@@ -1752,7 +2307,7 @@ theorem reading_ofObservations_original
       programsOriginal cells cellsOriginal observations fold canonical periodProgram periodOriginal periodView
       periodOutput periodGeometric initial terminal initialCompared terminalCompared periodCompared =
         Eq.ndrec (motive := fun count =>
-          Endpoint.Reading fold.1 initial.fold.1 terminal.fold.1 periodView.1 count)
+          Endpoint.Reading fold.value initial.fold.1 terminal.fold.1 periodView.1 count)
           (Primitive.word_output_equivalent_ofObservations canonical periodProgram periodOriginal
             (fun point : Canonical => point) actual.first actual.last actual.curves actual.curves_original
             actual.preparations actual.comparisons parts radial tables programs programsOriginal
@@ -1923,10 +2478,10 @@ reading, prescribed count or period identity is an input.
     rewrite [bank.physical_original leaf] at inside
     rewrite [bank.physical_original leaf]
     exact inside
-  let sourceCompared := bank.output_equivalent_ofObservedFold rootPartials rootPartialsOriginal rawOriginal
-    first last proper leafDefined positive source sourceAdmitted whole observations positions
-    (positionsOriginal.trans actual.positions_original) leafFold reciprocal reciprocalOriginal normalized occurrences
-    inventory normalizedOriginal word wordOriginal
+  let sourceCompared := bank.output_equivalent_ofObservedFold rootPartials source whole observations positions
+    leafFold reciprocal normalized occurrences word rootPartialsOriginal rawOriginal first last proper leafDefined
+    positive sourceAdmitted (positionsOriginal.trans actual.positions_original) reciprocalOriginal inventory
+    normalizedOriginal wordOriginal
   let pairedComparisons := DependentVector.ofFn fun leaf : Fin leaves.length =>
     let pairPrograms : Fin 2 → RefinementProgram :=
       Fin.cases (bank.sources.get leaf).program (fun _ => chordPrograms leaf)
@@ -1966,11 +2521,11 @@ reading, prescribed count or period identity is an input.
   let chordCompared := RefinementProgram.outputSum_map_compare_ofObservations leafPrograms chordPrograms
     (fun leaf => (observations leaf).output) (fun leaf => (chordObservations leaf).output)
     (fun leaf => (observations leaf).output_original) (fun leaf => (chordObservations leaf).output_original)
-    (fun leaf => pairedComparisons.get leaf) positions leafFold.1 chordFold.1 leafOriginal chordOriginal
+    (fun leaf => pairedComparisons.get leaf) positions leafFold.value chordFold.value leafOriginal chordOriginal
   have chordOutputs := RefinementProgram.outputSum_map_compare_ofObservations_original leafPrograms chordPrograms
     (fun leaf => (observations leaf).output) (fun leaf => (chordObservations leaf).output)
     (fun leaf => (observations leaf).output_original) (fun leaf => (chordObservations leaf).output_original)
-    (fun leaf => pairedComparisons.get leaf) positions leafFold.1 chordFold.1 leafOriginal chordOriginal
+    (fun leaf => pairedComparisons.get leaf) positions leafFold.value chordFold.value leafOriginal chordOriginal
   let cellProgram (cell : Primitive.CellOccurrence (point := fun point : Canonical => point)
       (starts := actual.first) (finishes := actual.last) parts) := (programs.get cell.1) cell.2
   let cellRows (leaf : Fin leaves.length) := List.ofFn fun cell : Fin (parts.get leaf).count =>
@@ -1992,7 +2547,7 @@ reading, prescribed count or period identity is an input.
       (List.ofFn fun cell : Fin (parts.get leaf).count => cell) (rowWords leaf) mapped (rowWordsOriginal leaf)
       (chordObservations leaf) (fun cell => cellObservations ⟨leaf, cell⟩) (rowFolds leaf)
   have rowOriginal (leaf : Fin leaves.length) :
-      (rowFolds leaf).1 = RefinementProgram.outputSum ((cellRows leaf).map cellProgram) := by
+      (rowFolds leaf).value = RefinementProgram.outputSum ((cellRows leaf).map cellProgram) := by
     have kept := RefinementProgram.observedFold_output (programs.get leaf)
       (fun cell => cellObservations ⟨leaf, cell⟩)
       (List.ofFn fun cell : Fin (parts.get leaf).count => cell) (rowFolds leaf)
@@ -2013,16 +2568,16 @@ reading, prescribed count or period identity is an input.
   let flattened := RefinementProgram.outputSum_flatMap_compare_ofObservations chordPrograms cellRows cellProgram
     (fun leaf => (chordObservations leaf).output) (fun cell => (cellObservations cell).output)
     (fun leaf => (chordObservations leaf).output_original) (fun cell => (cellObservations cell).output_original)
-    (fun leaf => (rowFolds leaf).1) rowOriginal (fun leaf => rowComparisons.get leaf) positions
-    chordFold.1 cellFold.1 chordOriginal cellsOutput
+    (fun leaf => (rowFolds leaf).value) rowOriginal (fun leaf => rowComparisons.get leaf) positions
+    chordFold.value cellFold.value chordOriginal cellsOutput
   have flatOutputs := RefinementProgram.outputSum_flatMap_compare_ofObservations_original
     chordPrograms cellRows cellProgram (fun leaf => (chordObservations leaf).output)
     (fun cell => (cellObservations cell).output) (fun leaf => (chordObservations leaf).output_original)
-    (fun cell => (cellObservations cell).output_original) (fun leaf => (rowFolds leaf).1) rowOriginal
-    (fun leaf => rowComparisons.get leaf) positions chordFold.1 cellFold.1 chordOriginal cellsOutput
+    (fun cell => (cellObservations cell).output_original) (fun leaf => (rowFolds leaf).value) rowOriginal
+    (fun leaf => rowComparisons.get leaf) positions chordFold.value cellFold.value chordOriginal cellsOutput
   let sourceCells := sourceCompared.trans
-    ((chordCompared.onOutputs leafFold.1 chordFold.1 chordOutputs.1 chordOutputs.2).trans
-      (flattened.onOutputs chordFold.1 cellFold.1 flatOutputs.1 flatOutputs.2))
+    ((chordCompared.onOutputs leafFold.value chordFold.value chordOutputs.1 chordOutputs.2).trans
+      (flattened.onOutputs chordFold.value cellFold.value flatOutputs.1 flatOutputs.2))
   exact sourceCells.trans (actual.reading_ofObservations coverScan coverInterval coverOriginal scan defined
     parts radial tables programs programsOriginal cells cellsOriginal cellObservations cellFold canonical
     periodProgram periodOriginal periodView periodOutput periodGeometric initial terminal

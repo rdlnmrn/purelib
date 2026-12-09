@@ -50,56 +50,74 @@ variable (bound : Norm.Basic.normSq (parameter - criticalValue site) ≤ (1 / 16
 /-- The original complete preparation of this same curved quarter. -/
 @[expose] def Preparation := Transport.Quarter site parameter quarter regular bound
 
-/-- The original source conic point of this curved quarter. -/
-@[expose] def sourcePoint : Point site parameter := point site parameter (direction quarter 0) regular bound
+/-- The original conic point at one chart endpoint parameter (`0` for source, `1` for target). -/
+@[expose] def endpointPoint (coordinate : Fraction.Rational) : Point site parameter :=
+  point site parameter (direction quarter coordinate) regular bound
 
-/-- The original target conic point of this curved quarter. -/
-@[expose] def targetPoint : Point site parameter := point site parameter (direction quarter 1) regular bound
+/-- The original complete cofactor owner at one endpoint conic point. -/
+@[expose] def EndpointOwner (coordinate : Fraction.Rational) : Type :=
+  Owner (cofactor site parameter quarter regular bound coordinate)
 
-/-- The original complete source cofactor owner at the retained source conic point. -/
-@[expose] def SourceOwner : Type := Lift.CofactorOwner (sourcePoint site parameter quarter regular bound)
+/-- The original cubic lift retaining one endpoint conic point and its cofactor owner. -/
+@[expose] def EndpointLift (coordinate : Fraction.Rational)
+    (unit : EndpointOwner site parameter quarter regular bound coordinate) :=
+  Lift (endpointPoint site parameter quarter regular bound coordinate) unit
 
-/-- The original complete target cofactor owner at the retained target conic point. -/
-@[expose] def TargetOwner : Type := Lift.CofactorOwner (targetPoint site parameter quarter regular bound)
+/-- The actual cached cubic endpoint agrees with the original independent signed endpoint channel. -/
+@[expose] def EndpointComparison (coordinate : Fraction.Rational)
+    (unit : EndpointOwner site parameter quarter regular bound coordinate)
+    (value : EndpointLift site parameter quarter regular bound coordinate unit) : Type :=
+  NamedEquivalent value.value.name (lift site parameter (direction quarter coordinate) regular bound).value.name
 
-/-- The original cubic source lift retaining this exact source point and cofactor owner. -/
-@[expose] def SourceLift (unit : SourceOwner site parameter quarter regular bound) :=
-  Lift (sourcePoint site parameter quarter regular bound) unit
+/-- The expected source cofactor owner transported from the quarter preparation. -/
+@[expose] def expectedSourceUnit (transport : Preparation site parameter quarter regular bound) :
+    EndpointOwner site parameter quarter regular bound 0 :=
+  SquareRoot.Owner.Transport.castOwnerParameter (transport.data.point_eq 0) transport.prepared.source
 
-/-- The original cubic target lift retaining this exact target point and cofactor owner. -/
-@[expose] def TargetLift (unit : TargetOwner site parameter quarter regular bound) :=
-  Lift (targetPoint site parameter quarter regular bound) unit
+/-- The transported expected source cofactor starts on the same initial box as the prepared source owner. -/
+private theorem expectedSourceUnit_initial_box {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
+    {regular : parameter ≠ criticalValue site}
+    {bound : Norm.Basic.normSq (parameter - criticalValue site) ≤ (1 / 16 : Fraction.Rational)}
+    (transport : Preparation site parameter quarter regular bound) :
+    (expectedSourceUnit site parameter quarter regular bound transport).track.initial.box =
+      transport.prepared.source.track.initial.box := by
+  unfold expectedSourceUnit
+  rewrite [SquareRoot.Owner.Transport.castOwnerParameter_initial_box]
+  rfl
 
-/-- The source cofactor cache is the original prepared owner transported by the same original source-point equality. -/
-@[expose] def SourceOwnerEquation (transport : Preparation site parameter quarter regular bound)
-    (unit : SourceOwner site parameter quarter regular bound) : Prop :=
-  unit = SquareRoot.Owner.Transport.castOwnerParameter (transport.data.point_eq 0) transport.prepared.source
-
-/-- The target cofactor cache is the original advanced finish owner of this same quarter preparation. -/
-@[expose] def TargetOwnerEquation (transport : Preparation site parameter quarter regular bound)
-    (unit : TargetOwner site parameter quarter regular bound) : Prop :=
-  unit = transport.finishUnit
-
-/-- The actual cached cubic source agrees with the original independent signed source channel. -/
-@[expose] def SourceComparison (unit : SourceOwner site parameter quarter regular bound)
-    (source : SourceLift site parameter quarter regular bound unit) : Type :=
-  NamedEquivalent source.value.name (lift site parameter (direction quarter 0) regular bound).value.name
-
-/-- The actual cached cubic target agrees with the original independent signed target channel. -/
-@[expose] def TargetComparison (unit : TargetOwner site parameter quarter regular bound)
-    (target : TargetLift site parameter quarter regular bound unit) : Type :=
-  NamedEquivalent target.value.name (lift site parameter (direction quarter 1) regular bound).value.name
+/-- The expected target cofactor owner advanced by the quarter preparation. -/
+@[expose] def expectedTargetUnit (transport : Preparation site parameter quarter regular bound) :
+    EndpointOwner site parameter quarter regular bound 1 :=
+  transport.finishUnit
 
 end Leg
 
 section
 
-attribute [local irreducible] Leg.Preparation Leg.sourcePoint Leg.targetPoint
-  Leg.SourceOwner Leg.TargetOwner Leg.SourceLift Leg.TargetLift
-  Leg.SourceOwnerEquation Leg.TargetOwnerEquation Leg.SourceComparison Leg.TargetComparison
+attribute [local irreducible] Leg.Preparation Leg.endpointPoint
+  Leg.EndpointOwner Leg.EndpointLift Leg.EndpointComparison
+  Leg.expectedSourceUnit Leg.expectedTargetUnit
   Lift.cofactor Lift.CofactorOwner Lift.CofactorRoot Lift.Coordinates
   Lift.RootEquation Lift.ValueEquation Lift.SquareComparison
   Lift.CoordinateRootEquation Lift.PlusComparison Lift.MinusComparison
+
+set_option genInjectivity false in
+/-- One retained curved-quarter endpoint cofactor owner, cubic lift and signed channel comparison. -/
+structure Leg.Endpoint (site : Fin 2) (parameter : Canonical) (quarter : UnitCircuitQuarter)
+    (regular : parameter ≠ criticalValue site)
+    (bound : Norm.Basic.normSq (parameter - criticalValue site) ≤ (1 / 16 : Fraction.Rational))
+    (coordinate : Fraction.Rational)
+    (expected : Leg.EndpointOwner site parameter quarter regular bound coordinate) where
+  /-- The complete original cofactor owner retained as a cache. -/
+  unit : Leg.EndpointOwner site parameter quarter regular bound coordinate
+  /-- The cached cofactor owner equals the expected prepared or advanced owner. -/
+  unit_eq : unit = expected
+  /-- The original cubic lift built on that actual retained cofactor owner. -/
+  lift : Leg.EndpointLift site parameter quarter regular bound coordinate unit
+  /-- The actual cubic channel agrees with its original independent signed patch channel. -/
+  agrees : Leg.EndpointComparison site parameter quarter regular bound coordinate unit lift
+
+constructive_injectivity Leg.Endpoint
 
 set_option genInjectivity false in
 /-- One original curved quarter with its actual cofactor trace and cached original cubic endpoint lifts.
@@ -113,28 +131,34 @@ structure Leg (site : Fin 2) (parameter : Canonical) (quarter : UnitCircuitQuart
     (bound : Norm.Basic.normSq (parameter - criticalValue site) ≤ (1 / 16 : Fraction.Rational)) where
   /-- The original entire curved quarter preparation, with actual accepted cofactor advances. -/
   transport : Leg.Preparation site parameter quarter regular bound
-  /-- The complete original prepared source transported to the original cubic cofactor index. -/
-  sourceUnit : Leg.SourceOwner site parameter quarter regular bound
-  /-- The source cache is the exact transported original prepared owner. -/
-  sourceUnit_eq : Leg.SourceOwnerEquation site parameter quarter regular bound transport sourceUnit
-  /-- The original source cubic lift built on that retained actual source owner. -/
-  source : Leg.SourceLift site parameter quarter regular bound sourceUnit
-  /-- The complete original advanced finish owner retained as a cache. -/
-  targetUnit : Leg.TargetOwner site parameter quarter regular bound
-  /-- The finish cache is the actual advanced finish transported by the same original quarter preparation. -/
-  targetUnit_eq : Leg.TargetOwnerEquation site parameter quarter regular bound transport targetUnit
-  /-- The original finish cubic lift built on that actual retained advanced owner. -/
-  target : Leg.TargetLift site parameter quarter regular bound targetUnit
-  /-- The actual source cubic channel agrees with its original independent signed patch channel. -/
-  source_agrees : Leg.SourceComparison site parameter quarter regular bound sourceUnit source
-  /-- The actual finish cubic channel agrees with its original independent signed patch channel. -/
-  target_agrees : Leg.TargetComparison site parameter quarter regular bound targetUnit target
+  /-- The retained source cofactor owner, cubic lift and signed channel comparison. -/
+  sourceEndpoint : Leg.Endpoint site parameter quarter regular bound 0
+    (Leg.expectedSourceUnit site parameter quarter regular bound transport)
+  /-- The retained target cofactor owner, cubic lift and signed channel comparison. -/
+  targetEndpoint : Leg.Endpoint site parameter quarter regular bound 1
+    (Leg.expectedTargetUnit site parameter quarter regular bound transport)
 
 constructive_injectivity Leg
 
 end
 
 namespace Leg
+
+/-- The original source cubic lift built on the retained actual source owner. -/
+@[expose] def source {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
+    {regular : parameter ≠ criticalValue site}
+    {bound : Norm.Basic.normSq (parameter - criticalValue site) ≤ (1 / 16 : Fraction.Rational)}
+    (leg : Leg site parameter quarter regular bound) :
+    Lift (point site parameter (direction quarter 0) regular bound) leg.sourceEndpoint.unit :=
+  leg.sourceEndpoint.lift
+
+/-- The original finish cubic lift built on the retained actual advanced owner. -/
+@[expose] def target {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
+    {regular : parameter ≠ criticalValue site}
+    {bound : Norm.Basic.normSq (parameter - criticalValue site) ≤ (1 / 16 : Fraction.Rational)}
+    (leg : Leg site parameter quarter regular bound) :
+    Lift (point site parameter (direction quarter 1) regular bound) leg.targetEndpoint.unit :=
+  leg.targetEndpoint.lift
 
 /-- Build a whole curved leg while acquiring each actual endpoint cofactor certificate once. -/
 def ofQuarter {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuarter}
@@ -159,14 +183,16 @@ def ofQuarter {site : Fin 2} {parameter : Canonical} {quarter : UnitCircuitQuart
   let target := actual.finishLift
   exact
     { transport := actual
-      sourceUnit := sourceUnit
-      sourceUnit_eq := rfl
-      source := source
-      targetUnit := targetUnit
-      targetUnit_eq := rfl
-      target := target
-      source_agrees := sourceAgreement
-      target_agrees := actual.finishLift_agrees }
+      sourceEndpoint :=
+        { unit := sourceUnit
+          unit_eq := rfl
+          lift := source
+          agrees := sourceAgreement }
+      targetEndpoint :=
+        { unit := targetUnit
+          unit_eq := rfl
+          lift := target
+          agrees := actual.finishLift_agrees } }
 
 /-- Construct the original whole-quarter cofactor trace and its two actual cubic endpoint caches. -/
 def build (site : Fin 2) (parameter : Canonical) (quarter : UnitCircuitQuarter)
@@ -181,9 +207,9 @@ theorem source_signed {site : Fin 2} {parameter : Canonical} {quarter : UnitCirc
     {bound : Norm.Basic.normSq (parameter - criticalValue site) ≤ (1 / 16 : Fraction.Rational)}
     (leg : Leg site parameter quarter regular bound) :
     leg.source.unitOwner.track.initial.box.Refines (UnitRoot.box site) := by
-  rewrite [leg.source.unitOwner_eq, leg.sourceUnit_eq,
-    SquareRoot.Owner.Transport.castOwnerParameter_initial_box, leg.transport.prepared.source_eq,
-    leg.transport.data.path.first_box, leg.transport.data.source_eq, UnitRoot.Transport.source_box]
+  rw [leg.source.unitOwner_eq, leg.sourceEndpoint.unit_eq, expectedSourceUnit_initial_box leg.transport,
+    leg.transport.prepared.source_eq, leg.transport.data.path.first_box,
+    leg.transport.data.source_eq, UnitRoot.Transport.source_box]
   exact Box.refines_refl _
 
 end Leg
@@ -208,9 +234,9 @@ end Circuit
 section
 
 attribute [local irreducible] Circuit.QuarterLeg Circuit.Seam
-  Leg.Preparation Leg.sourcePoint Leg.targetPoint
-  Leg.SourceOwner Leg.TargetOwner Leg.SourceLift Leg.TargetLift
-  Leg.SourceOwnerEquation Leg.TargetOwnerEquation Leg.SourceComparison Leg.TargetComparison
+  Leg.Preparation Leg.endpointPoint
+  Leg.EndpointOwner Leg.EndpointLift Leg.EndpointComparison
+  Leg.expectedSourceUnit Leg.expectedTargetUnit
   Lift.cofactor Lift.CofactorOwner Lift.CofactorRoot Lift.Coordinates
   Lift.RootEquation Lift.ValueEquation Lift.SquareComparison
   Lift.CoordinateRootEquation Lift.PlusComparison Lift.MinusComparison
@@ -261,8 +287,9 @@ def build (site : Fin 2) (parameter : Canonical) (regular : parameter ≠ critic
       (equal : (lift site parameter (direction firstQuarter 1) regular bound).value =
         (lift site parameter (direction lastQuarter 0) regular bound).value) :
       NamedEquivalent first.target.value.name last.source.value.name :=
-    first.target_agrees.trans
-      (NamedEquivalent.transport (congrArg (fun value => value.name) equal).symm rfl last.source_agrees.symm)
+    first.targetEndpoint.agrees.trans
+      (NamedEquivalent.transport (congrArg (fun value => value.name) equal).symm rfl
+        last.sourceEndpoint.agrees.symm)
   exact
     { first := first
       second := second

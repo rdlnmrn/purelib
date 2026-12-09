@@ -11,7 +11,7 @@ meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Integration.Program.Gaussian.Cached.Basic
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Approximation.Gaussian.Sequence
-public import Purelib.Data.Rat.Geometric.QuarterRadius
+import Purelib.Data.Rat.Geometric.QuarterRadius
 import Purelib.Approximation.Rational.Geometric.Search
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Rat.Fraction
@@ -22,7 +22,7 @@ import Purelib.Integration.CCL.Program
 import Purelib.Integration.Program.Gaussian.Approximation
 import Purelib.Data.Rat.Fraction.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Basic
-public import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
+import Purelib.Integration.Polynomial.Gaussian.Path.Allowance
 
 open Purelib.Data.Rat.Geometric.QuarterRadius
 open Purelib

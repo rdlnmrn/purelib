@@ -5,7 +5,7 @@ public import Purelib.System.FilePath
 public import Purelib.Data.ByteArray.Basic
 
 meta import Purelib.Elab.ConstructiveInjectivity
-meta import Purelib.Elab.Deriving.Json
+meta import Purelib.Data.Json.Deriving
 -- Public JSON APIs and exposed wire operations retain the owned codec path.
 public import Purelib.Data.Json.Codec
 -- The exposed syntax decoder retains the owned parser operation.

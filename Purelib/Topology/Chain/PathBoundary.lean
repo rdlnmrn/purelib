@@ -5,11 +5,13 @@ import Purelib.Data.List.OfFn.Basic
 import Purelib.Data.List.Map
 import Purelib.Data.List.Reverse
 
-import Purelib.Tactic.QuotientFreeOmega
+public import Purelib.Topology.BranchedCover.Attachment
 public import Purelib.Topology.BranchedCover.Double.Attachment
+import Purelib.Tactic.QuotientFreeOmega
 import Purelib.Tactic.Ring
 
-open Purelib.Topology.BranchedCover.Double
+open Purelib.Topology.BranchedCover
+open Purelib.Data.Fin.Cyclic
 
 @[expose] public section
 
@@ -19,13 +21,15 @@ open Purelib.Topology.BranchedCover.Double
 This module turns the explicit face attachments into integral cellular
 boundary statements.  Paths are finite inductive objects with exact endpoint
 types.  Their vertex boundary telescopes constructively, and every cyclic
-hyperelliptic face attachment therefore satisfies `d₁ d₂ = 0` pointwise.
+sheet-labelled face attachment therefore satisfies `d₁ d₂ = 0` pointwise.
 -/
 
 namespace Purelib.Topology.Chain.PathBoundary
 
+universe u v w z
+
 /-- A finite edge list with exact initial and final vertices. -/
-inductive PathEndpoints {Vertex EdgeLabel : Type}
+inductive PathEndpoints {Vertex : Type u} {EdgeLabel : Type v}
     (edgeStart edgeFinish : EdgeLabel -> Vertex) :
     List EdgeLabel -> Vertex -> Vertex -> Prop
   /-- The empty edge word starts and finishes at the same vertex. -/ | nil (vertex : Vertex) :
@@ -41,7 +45,7 @@ namespace PathEndpoints
 
 open Purelib.Topology.Chain
 /-- Transport the initial vertex of an exact path along an equality. -/
-theorem castStart {Vertex EdgeLabel : Type}
+theorem castStart {Vertex : Type u} {EdgeLabel : Type v}
     {edgeStart edgeFinish : EdgeLabel -> Vertex}
     {edges : List EdgeLabel} {left right finish : Vertex}
     (equal : left = right)
@@ -51,7 +55,7 @@ theorem castStart {Vertex EdgeLabel : Type}
   exact path
 
 /-- Transport the final vertex of an exact path along an equality. -/
-theorem castFinish {Vertex EdgeLabel : Type}
+theorem castFinish {Vertex : Type u} {EdgeLabel : Type v}
     {edgeStart edgeFinish : EdgeLabel -> Vertex}
     {edges : List EdgeLabel} {start left right : Vertex}
     (equal : left = right)
@@ -61,20 +65,20 @@ theorem castFinish {Vertex EdgeLabel : Type}
   exact path
 
 /-- An empty original edge word has literally equal start and finish vertices. -/
-theorem nil_eq {Vertex EdgeLabel : Type} {edgeStart edgeFinish : EdgeLabel → Vertex}
+theorem nil_eq {Vertex : Type u} {EdgeLabel : Type v} {edgeStart edgeFinish : EdgeLabel → Vertex}
     {start finish : Vertex} (path : PathEndpoints edgeStart edgeFinish [] start finish) : start = finish := by
   cases path
   rfl
 
 /-- The original first edge determines the starting vertex of a nonempty exact path. -/
-theorem cons_start {Vertex EdgeLabel : Type} {edgeStart edgeFinish : EdgeLabel → Vertex}
+theorem cons_start {Vertex : Type u} {EdgeLabel : Type v} {edgeStart edgeFinish : EdgeLabel → Vertex}
     {edge : EdgeLabel} {remaining : List EdgeLabel} {start finish : Vertex}
     (path : PathEndpoints edgeStart edgeFinish (edge :: remaining) start finish) : start = edgeStart edge := by
   cases path
   rfl
 
 /-- Remove only the original first edge from a nonempty exact endpoint path. -/
-theorem cons_tail {Vertex EdgeLabel : Type} {edgeStart edgeFinish : EdgeLabel → Vertex}
+theorem cons_tail {Vertex : Type u} {EdgeLabel : Type v} {edgeStart edgeFinish : EdgeLabel → Vertex}
     {edge : EdgeLabel} {remaining : List EdgeLabel} {start finish : Vertex}
     (path : PathEndpoints edgeStart edgeFinish (edge :: remaining) start finish) :
     PathEndpoints edgeStart edgeFinish remaining (edgeFinish edge) finish := by
@@ -82,7 +86,7 @@ theorem cons_tail {Vertex EdgeLabel : Type} {edgeStart edgeFinish : EdgeLabel �
   | cons tail => exact tail
 
 /-- Concatenate the two original edge words at their retained shared endpoint. -/
-theorem append {Vertex EdgeLabel : Type}
+theorem append {Vertex : Type u} {EdgeLabel : Type v}
     {edgeStart edgeFinish : EdgeLabel → Vertex}
     {first second : List EdgeLabel} {start middle finish : Vertex}
     (left : PathEndpoints edgeStart edgeFinish first start middle)
@@ -92,11 +96,56 @@ theorem append {Vertex EdgeLabel : Type}
   | nil => exact right
   | cons tail previous => exact .cons (previous right)
 
+/-- Reading each original vertex preserves the same ordered path as explicit pairs of retained readings. -/
+theorem mapVertices {Vertex : Type u} {EdgeLabel : Type v} {Reading : Type w}
+    {edgeStart edgeFinish : EdgeLabel → Vertex} {edges : List EdgeLabel} {start finish : Vertex}
+    (path : PathEndpoints edgeStart edgeFinish edges start finish) (read : Vertex → Reading) :
+    PathEndpoints Prod.fst Prod.snd (edges.map fun edge => (read (edgeStart edge), read (edgeFinish edge)))
+      (read start) (read finish) := by
+  induction path with
+  | nil => exact .nil _
+  | cons tail previous => exact .cons previous
+
+/-- Concatenate the retained local words along the same original exact endpoint path.
+
+Every local word starts and finishes at the readings of its original edge
+endpoints. Structural concatenation therefore preserves both global
+endpoints and the complete original occurrence order.
+-/
+theorem flatMap {Vertex : Type u} {EdgeLabel : Type v} {Reading : Type w} {LocalEdge : Type z}
+    {edgeStart edgeFinish : EdgeLabel → Vertex} {localStart localFinish : LocalEdge → Reading}
+    {edges : List EdgeLabel} {start finish : Vertex}
+    (path : PathEndpoints edgeStart edgeFinish edges start finish)
+    (read : Vertex → Reading) (words : EdgeLabel → List LocalEdge)
+    (localPaths : ∀ edge, PathEndpoints localStart localFinish (words edge)
+      (read (edgeStart edge)) (read (edgeFinish edge))) :
+    PathEndpoints localStart localFinish (edges.flatMap words) (read start) (read finish) := by
+  induction path with
+  | nil => exact .nil _
+  | cons tail previous => exact (localPaths _).append previous
+
+/-- Split an exact path at a displayed concatenation into its same two original words and shared endpoint.
+
+Structural recursion follows the retained prefix. The middle vertex is
+the actual endpoint reached by that prefix; both returned paths preserve
+their original edges and the full path's original start and finish.
+-/
+theorem split_append {Vertex : Type u} {EdgeLabel : Type v}
+    {edgeStart edgeFinish : EdgeLabel → Vertex} {first second : List EdgeLabel} {start finish : Vertex}
+    (path : PathEndpoints edgeStart edgeFinish (first ++ second) start finish) :
+    ∃ middle, PathEndpoints edgeStart edgeFinish first start middle ∧
+      PathEndpoints edgeStart edgeFinish second middle finish := by
+  induction first generalizing start with
+  | nil => exact ⟨start, .nil _, path⟩
+  | cons edge remaining ih =>
+      obtain ⟨middle, initialPath, finalPath⟩ := ih path.cons_tail
+      exact ⟨middle, castStart path.cons_start.symm (.cons initialPath), finalPath⟩
+
 /-- Reverse the original finite path using an explicit reversal of each edge.
 
 Both reversal laws concern the original endpoint maps. The returned word
 retains the same occurrences in reverse order and exchanges its endpoints. -/
-theorem reverse {Vertex EdgeLabel : Type}
+theorem reverse {Vertex : Type u} {EdgeLabel : Type v}
     {edgeStart edgeFinish : EdgeLabel → Vertex}
     (reverseEdge : EdgeLabel → EdgeLabel)
     (reverseStart : ∀ edge, edgeStart (reverseEdge edge) = edgeFinish edge)
@@ -117,7 +166,7 @@ end PathEndpoints
 
 open Purelib.Topology.Chain in
 /-- Materializing a finite sequence with adjacent endpoint equalities gives an exact endpoint path. -/
-theorem pathEndpoints_ofFn {Vertex EdgeLabel : Type}
+theorem pathEndpoints_ofFn {Vertex : Type u} {EdgeLabel : Type v}
     (edgeStart edgeFinish : EdgeLabel -> Vertex) :
     forall {steps : Nat} (edgeAt : Fin (steps + 1) -> EdgeLabel),
       (forall index : Fin steps,
@@ -176,34 +225,12 @@ theorem pathEndpoints_consecutive {Vertex : Type} (count : Nat)
         (terminal (Fin.last count)).trans (congrArg point (Fin.ext rfl))
       exact (actual.castStart begin).castFinish finish
 
-/-- The cyclic successor of a nonterminal index is its ordinary successor. -/
-theorem cyclicSucc_castSucc {count : Nat} (positive : 0 < count + 1)
-    (index : Fin count) :
-    Attachment.cyclicSucc positive index.castSucc = index.succ := by
-  apply Fin.ext
-  unfold Attachment.cyclicSucc
-  split
-  · rfl
-  · rename_i notBelow
-    exact (notBelow (Nat.succ_lt_succ index.isLt)).elim
-
-/-- The cyclic successor of the final index is zero. -/
-theorem cyclicSucc_last {count : Nat} (positive : 0 < count + 1) :
-    Attachment.cyclicSucc positive (Fin.last count) = 0 := by
-  apply Fin.ext
-  unfold Attachment.cyclicSucc
-  split
-  · rename_i below
-    have lastValue : (Fin.last count).val = count := rfl
-    omega0
-  · rfl
-
 open Purelib.Topology.Chain in
 /-- Every explicit cyclic attachment is an exact closed finite path. -/
-theorem attachment_path {Vertex : Type} {steps : Nat}
-    {edgeStart edgeFinish : Attachment.Edge (steps + 1) -> Vertex}
-    (attachment : Attachment.CyclicAttachment (steps + 1) Vertex edgeStart edgeFinish) :
-    PathEndpoints edgeStart edgeFinish attachment.edges
+theorem attachment_path {Vertex : Type} {sheets steps : Nat}
+    {edgeStart edgeFinish : Attachment.Edge sheets (steps + 1) -> Vertex}
+    (attachment : Attachment.CyclicAttachment sheets (steps + 1) Vertex edgeStart edgeFinish) :
+    PathBoundary.PathEndpoints edgeStart edgeFinish attachment.edges
       (edgeStart (attachment.edgeAt 0))
       (edgeStart (attachment.edgeAt 0)) := by
   have adjacent : forall index : Fin steps,
@@ -211,12 +238,12 @@ theorem attachment_path {Vertex : Type} {steps : Nat}
         edgeStart (attachment.edgeAt index.succ) := by
     intro index
     have continuous := attachment.continuous index.castSucc
-    rw [cyclicSucc_castSucc] at continuous
+    rw [Successor.cyclicSuccessor_castSucc] at continuous
     exact continuous
   have openPath := pathEndpoints_ofFn edgeStart edgeFinish
     attachment.edgeAt adjacent
   have closes := attachment.continuous (Fin.last steps)
-  rw [cyclicSucc_last] at closes
+  rw [Successor.cyclicSuccessor_last] at closes
   exact openPath.castFinish closes
 
 /-- Integer indicator of one displayed vertex. -/
@@ -308,8 +335,8 @@ theorem wordBoundaryAt_eq_endpoints {Vertex EdgeLabel : Type}
 
 /-- Pointwise cellular chain condition for every cyclic face attachment. -/
 theorem attachment_boundary_zero {Vertex : Type} [DecidableEq Vertex]
-    {steps : Nat} {edgeStart edgeFinish : Attachment.Edge (steps + 1) -> Vertex}
-    (attachment : Attachment.CyclicAttachment (steps + 1) Vertex edgeStart edgeFinish)
+    {sheets steps : Nat} {edgeStart edgeFinish : Attachment.Edge sheets (steps + 1) -> Vertex}
+    (attachment : Attachment.CyclicAttachment sheets (steps + 1) Vertex edgeStart edgeFinish)
     (vertex : Vertex) :
     wordBoundaryAt edgeStart edgeFinish attachment.edges vertex = 0 := by
   rw [wordBoundaryAt_eq_endpoints (attachment_path attachment)]
@@ -323,6 +350,43 @@ public section
 namespace Purelib.Topology.Chain.PathBoundary.PathEndpoints
 
 open Purelib.Data.List
+
+universe u v
+
+/-- Reverse the original word order while exchanging its two endpoint maps.
+
+Every edge value remains unchanged. Structural reversal connects the same
+retained occurrences from the original finish back to the original start
+under the exchanged interpretation of each edge's endpoints.
+-/
+theorem reverseOrder {Vertex : Type u} {EdgeLabel : Type v} {edgeStart edgeFinish : EdgeLabel → Vertex}
+    {edges : List EdgeLabel} {start finish : Vertex}
+    (path : PathEndpoints edgeStart edgeFinish edges start finish) :
+    PathEndpoints edgeFinish edgeStart edges.reverse finish start := by
+  induction path with
+  | nil point => exact .nil point
+  | @cons edge remaining finish tail previous =>
+      rewrite [Reverse.reverse_cons]
+      exact previous.append (.cons (.nil _))
+
+/-- A reflexive transitive relation holding on every retained edge also relates the complete path endpoints.
+
+Structural induction follows the original edge word. Each head relation
+composes with the relation on its exact retained tail; an empty word uses
+only reflexivity at its unchanged endpoint.
+-/
+theorem relates {Vertex : Type u} {EdgeLabel : Type v} {edgeStart edgeFinish : EdgeLabel → Vertex}
+    {edges : List EdgeLabel} {start finish : Vertex}
+    (path : PathEndpoints edgeStart edgeFinish edges start finish)
+    (relation : Vertex → Vertex → Prop)
+    (reflexive : ∀ vertex, relation vertex vertex)
+    (transitive : ∀ first middle last, relation first middle → relation middle last → relation first last)
+    (related : ∀ edge ∈ edges, relation (edgeStart edge) (edgeFinish edge)) : relation start finish := by
+  induction path with
+  | nil => exact reflexive _
+  | cons tail previous =>
+      exact transitive _ _ _ (related _ (.head _))
+        (previous (fun edge member => related edge (.tail _ member)))
 
 /-- Relabel the same ordered edge occurrences through actual readbacks of both original endpoint maps.
 
@@ -459,3 +523,31 @@ theorem toPath_readSteps {Vertex EdgeLabel : Type} (edgeStart edgeFinish : EdgeL
 end Purelib.Topology.Chain.PathBoundary.PathEndpoints
 
 end
+
+namespace Purelib.Topology.Chain.PathBoundary
+
+open Purelib.Topology.BranchedCover.Double
+
+/-- The cyclic successor of any non-last index is its ordinary successor. -/
+public theorem cyclicSucc_castSucc {count : Nat} (positive : 0 < count + 1)
+    (index : Fin count) :
+    Attachment.cyclicSucc positive index.castSucc = index.succ := by
+  apply Fin.ext
+  unfold Attachment.cyclicSucc
+  split
+  · rfl
+  · rename_i notBelow
+    exact (notBelow (Nat.succ_lt_succ index.isLt)).elim
+
+/-- The cyclic successor of the final index is zero. -/
+public theorem cyclicSucc_last {count : Nat} (positive : 0 < count + 1) :
+    Attachment.cyclicSucc positive (Fin.last count) = 0 := by
+  apply Fin.ext
+  unfold Attachment.cyclicSucc
+  split
+  · rename_i below
+    have lastValue : (Fin.last count).val = count := rfl
+    omega0
+  · rfl
+
+end Purelib.Topology.Chain.PathBoundary

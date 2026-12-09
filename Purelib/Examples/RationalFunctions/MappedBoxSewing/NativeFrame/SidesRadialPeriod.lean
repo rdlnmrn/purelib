@@ -158,7 +158,7 @@ attribute [local irreducible] Programme.Cells.inputs
 
 /-- The retained terminal view adopts only the exact cached original path index. -/
 private def observedLasts : DependentVector fun entry : Fin 2 => Endpoint.Observation Anchors.canonical
-    Anchors.canonicalFolds (Programme.Cells.inputs.get entry).1.terminal := .ofFn fun entry =>
+    Anchors.canonicalFolds (Programme.Cells.inputs.get entry).original.terminal := .ofFn fun entry =>
   (lasts.get entry).cast
     (congrArg (fun original => original.terminal) (Programme.Cells.input_original entry)).symm
 
@@ -169,7 +169,7 @@ private theorem observedLast_fold (entry : Fin 2) : (observedLasts.get entry).fo
   exact Endpoint.Observation.cast_fold _ _
 
 /-- The canonical reading retains both old complete endpoint observations and the same independent native count. -/
-public abbrev Reading (entry : Fin 2) := Endpoint.Reading (Programme.Cells.observed entry).folds.1
+public abbrev Reading (entry : Fin 2) := Endpoint.Reading (Programme.Cells.observed entry).summary.folds.1
   (firsts.get entry).fold.1 (lasts.get entry).fold.1 Anchors.canonicalFolds.1
   (Scans.scans.get (shifted.get entry)).traversal.crossings
 
@@ -178,15 +178,15 @@ private def readings : DependentVector fun entry : Fin 2 =>
     (CoherentNamed × GeometricApproximation) × Reading entry := .ofFn fun entry =>
   let actual := Programme.Cells.inputs.get entry
   let controller : Reading entry :=
-    actual.2.2.reading_ofFolds Anchors.canonical Anchors.canonicalFolds Anchors.canonicalOutput_original rfl
+    actual.observation.reading_ofFolds Anchors.canonical Anchors.canonicalFolds Anchors.canonicalOutput_original rfl
       Anchors.canonicalHeads Anchors.canonicalHead_original (firsts.get entry) (observedLasts.get entry)
-      (Programme.Cells.observed entry).folds.1 (firsts.get entry).fold.1 (lasts.get entry).fold.1
+      (Programme.Cells.observed entry).summary.folds.1 (firsts.get entry).fold.1 (lasts.get entry).fold.1
       (Scans.scans.get (shifted.get entry)).traversal.crossings rfl rfl
       (congrArg Prod.fst (observedLast_fold entry))
-      (actual.2.2.crossings_eq.trans
+      (actual.observation.crossings_eq.trans
         ((congrArg (fun original => original.chain.crossings) (Programme.Cells.input_original entry)).trans
           (original_crossings entry)))
-  ((Programme.Cells.observed entry).folds, controller)
+  ((Programme.Cells.observed entry).summary.folds, controller)
 
 /-- The physical source reading retains its own saved programme output and both actual complete native anchors. -/
 public abbrev SourceReading (entry : Fin 2) := Endpoint.Reading
@@ -195,7 +195,7 @@ public abbrev SourceReading (entry : Fin 2) := Endpoint.Reading
 
 /-- The exact first controller relates the same physical source output to its supplied radial whole fold. -/
 public abbrev PhysicalReading (entry : Fin 2) := NamedEquivalent
-  (Programme.originalObservation entry).output.name (Programme.Cells.observed entry).folds.1.name
+  (Programme.originalObservation entry).output.name (Programme.Cells.observed entry).summary.folds.1.name
 
 /-- Retain both complete input controllers beside their once-completed physical canonical composition. -/
 public def sourceReadings : DependentVector fun entry : Fin 2 =>

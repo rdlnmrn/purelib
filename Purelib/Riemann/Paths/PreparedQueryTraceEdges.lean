@@ -130,45 +130,49 @@ def queryEdge (budget : PreparedTraceBudget parent.segment left right)
     Dense.Basic.DensePolynomial.constant (curve.polynomial.eval base)).normalize
   let data : EdgeData curve.polynomial first.value second.value base finish :=
     { rootNorm := first.norm
-      rootNorm_eq := first.norm_eq
       distance := normSq (second.value - first.value)
-      distance_eq := rfl
       residual := first.residualNorm
-      residual_eq := first.residualNorm_eq
       variation := variation
-      variation_eq := by intro time; rw [eval_normalize, eval_sub, eval_constant,
-        Dense.Gaussian.Substitution.Affine.eval_composeLine]
       movementBound := budget.movementBudget
-      movementBound_valid := by
-        intro time timeInside
-        rw [eval_normalize, eval_sub, eval_constant, Dense.Gaussian.Substitution.Affine.eval_composeLine]
-        change normSq (curve.polynomial.eval (Rational.Affine.line (parent.segment.pointAt parent.left.parameter)
-          (parent.segment.pointAt (parameterAt parent.left parent.request fraction) - parent.segment.pointAt
-            parent.left.parameter) time) -
-            curve.polynomial.eval (parent.segment.pointAt parent.left.parameter)) ≤ budget.movementBudget
-        rw [line_to_query]
-        have productInside : 0 ≤ time * fraction ∧ time * fraction ≤ 1 :=
-          ⟨Rat.Fraction.Order.Arithmetic.mul_nonneg_direct timeInside.1 inside.1,
-            (Rat.Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct timeInside.2 inside.1).trans
-              (by simpa only [_root_.one_mul] using inside.2)⟩
-        have timeBound := Branches.PreparedSheetContinuation.parameterAt_inside
-          parent.left parent.request parent.ordered (time * fraction) productInside
-        have between := Branches.PreparedSheetContinuation.parameterAt_between
-          parent.left parent.request parent.ordered (time * fraction) productInside
-        have evaluation := Branches.ClearSheetContinuation.evaluation_variation_le parent.segment parent.within
-          parent.left.parameter (parameterAt parent.left parent.request (time * fraction)) parent.left.inside timeBound
-        rw [Gaussian.Norm.Basic.normSq_eq_canonical] at evaluation
-        have reverse : normSq (curve.polynomial.eval (parent.segment.pointAt (parameterAt parent.left parent.request
-          (time * fraction))) -
-            curve.polynomial.eval (parent.segment.pointAt parent.left.parameter)) =
-          normSq (curve.polynomial.eval (parent.segment.pointAt parent.left.parameter) -
-            curve.polynomial.eval (parent.segment.pointAt (parameterAt parent.left parent.request (time * fraction))))
-              := by
-          simp only [normSq, Gaussian.Basic.sub_re, Gaussian.Basic.sub_im]
-          ring1
-        rw [reverse]
-        exact evaluation.trans ((Branches.ClearSheetContinuation.variationBound_le_of_between
-          parent.segment between.1 between.2).trans movementSmall) }
+      laws :=
+        { rootNorm_eq := first.norm_eq
+          distance_eq := rfl
+          residual_eq := first.residualNorm_eq
+          variation_eq := by
+            intro time
+            rw [eval_normalize, eval_sub, eval_constant, Dense.Gaussian.Substitution.Affine.eval_composeLine]
+          movementBound_valid := by
+            intro time timeInside
+            rw [eval_normalize, eval_sub, eval_constant, Dense.Gaussian.Substitution.Affine.eval_composeLine]
+            change normSq (curve.polynomial.eval
+              (Rational.Affine.line (parent.segment.pointAt parent.left.parameter)
+                (parent.segment.pointAt (parameterAt parent.left parent.request fraction) -
+                  parent.segment.pointAt parent.left.parameter) time) -
+                curve.polynomial.eval (parent.segment.pointAt parent.left.parameter)) ≤ budget.movementBudget
+            rw [line_to_query]
+            have productInside : 0 ≤ time * fraction ∧ time * fraction ≤ 1 :=
+              ⟨Rat.Fraction.Order.Arithmetic.mul_nonneg_direct timeInside.1 inside.1,
+                (Rat.Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_right_direct timeInside.2 inside.1).trans
+                  (by simpa only [_root_.one_mul] using inside.2)⟩
+            have timeBound := Branches.PreparedSheetContinuation.parameterAt_inside
+              parent.left parent.request parent.ordered (time * fraction) productInside
+            have between := Branches.PreparedSheetContinuation.parameterAt_between
+              parent.left parent.request parent.ordered (time * fraction) productInside
+            have evaluation := Branches.ClearSheetContinuation.evaluation_variation_le parent.segment parent.within
+              parent.left.parameter (parameterAt parent.left parent.request (time * fraction))
+              parent.left.inside timeBound
+            rw [Gaussian.Norm.Basic.normSq_eq_canonical] at evaluation
+            have reverse : normSq (curve.polynomial.eval
+                (parent.segment.pointAt (parameterAt parent.left parent.request (time * fraction))) -
+                curve.polynomial.eval (parent.segment.pointAt parent.left.parameter)) =
+              normSq (curve.polynomial.eval (parent.segment.pointAt parent.left.parameter) -
+                curve.polynomial.eval
+                  (parent.segment.pointAt (parameterAt parent.left parent.request (time * fraction)))) := by
+              simp only [normSq, Gaussian.Basic.sub_re, Gaussian.Basic.sub_im]
+              ring1
+            rw [reverse]
+            exact evaluation.trans ((Branches.ClearSheetContinuation.variationBound_le_of_between
+              parent.segment between.1 between.2).trans movementSmall) } }
   refine ⟨data, budget.lower_positive.trans_le lower, distance, first.residual_small, ?_⟩
   change budget.movementBudget ≤ first.norm ^ 2 / 1024
   rw [budget.movementBudget_eq]
@@ -195,12 +199,8 @@ def queryPath (budget : PreparedTraceBudget parent.segment left right)
   let moving : OwnerLink curve.polynomial (parent.segment.pointAt parent.left.parameter)
       (parent.segment.pointAt (parameterAt parent.left parent.request fraction))
       parent.cached.preparedOwner (parent.directQueryOwner fraction inside) :=
-    { leftTail := sourceJoin.rightTail
-      rightTail := targetTail
-      leftIndex := sourceJoin.rightTail.first
-      rightIndex := targetTail.first
-      left_ge := le_rfl
-      right_ge := le_rfl
+    { leftSide := ⟨sourceJoin.rightTail, sourceJoin.rightTail.first, le_rfl⟩
+      rightSide := ⟨targetTail, targetTail.first, le_rfl⟩
       realize := fun first second _ _ =>
         queryEdge budget diameterSmall movementSmall fraction inside first second }
   .cons (OwnerLink.stationary curve.polynomial (parent.segment.pointAt parent.left.parameter) sourceJoin)

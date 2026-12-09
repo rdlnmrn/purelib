@@ -7,7 +7,6 @@ import Purelib.Riemann.Normalization.InverseRootPrimitive
 import Purelib.Riemann.Readings.PreparedPrimitiveSamples
 import Purelib.Polynomial.Dense.Gaussian.Bounds.Box
 import Purelib.Riemann.Branches.UniformPrimitiveSheetCompatibility
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Data.Gaussian.Norm.Basic
 import Purelib.Data.Gaussian.Basic
@@ -269,13 +268,13 @@ open Purelib.Riemann.Paths in
 /-- Read the retained comparison bound at any original prepared prefix vertex. -/
 theorem PrimitiveComparison.vertex_error_le {request : Request profile target} {index : Nat}
     (comparison : PrimitiveComparison request count index) (positive : 0 ≤ target) (length : Nat) :
-    normSq (comparison.2.1.primitive.value.eval
+    normSq (comparison.model.primitive.value.eval
         (PreparedPrimitivePaths.prefixPoint (parent.edge.segment.pointAt parent.edge.left.parameter)
-          request.block.children length) - comparison.2.1.primitive.value.eval (parent.edge.point 0) -
+          request.block.children length) - comparison.model.primitive.value.eval (parent.edge.point 0) -
       (PathModel.mk ((request.block.children.map CenteredEdge.model).take length)).integralSample) ≤
-        comparison.2.2.bound := by
-  rw [comparison.2.2.bound_eq]
-  exact primitive_vertex_error_le request positive comparison.1.patch comparison.2.1
-    comparison.1.finishInside length
+        comparison.comparison.bound := by
+  rw [comparison.comparison.bound_eq]
+  exact primitive_vertex_error_le request positive comparison.coverage.patch comparison.model
+    comparison.coverage.finishInside length
 
 end Purelib.Riemann.RootContinuation.PreparedNewtonPairedPrimitives.Request

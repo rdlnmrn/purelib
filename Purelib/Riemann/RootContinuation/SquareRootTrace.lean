@@ -69,31 +69,47 @@ open Purelib.Data.Rat in
 open Purelib.Geometry.Rational in
 open Purelib.Polynomial.Dense.Gaussian in
 set_option genInjectivity false in
+/-- Exact scalar cache equalities, affine variation equation and unit-interval movement bound for trace edge data. -/
+structure EdgeDataLaws (polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial)
+    (start finish baseStart baseFinish : Basic.Canonical)
+    (rootNorm distance residual : Fraction.Rational)
+    (variation : Basic.CanonicalCoefficients.CoefficientPolynomial)
+    (movementBound : Fraction.Rational) : Prop where
+  /-- The cache equals the exact original starting root's squared norm. -/
+  rootNorm_eq : rootNorm = normSq start
+  /-- The cache equals the exact original root endpoint squared difference. -/
+  distance_eq : distance = normSq (finish - start)
+  /-- The cache equals the squared original root-square minus the original base-start evaluation. -/
+  residual_eq : residual = normSq (start ^ 2 - polynomial.eval baseStart)
+  /-- The retained variation evaluates exactly to the original moving base value minus its start value. -/
+  variation_eq : ∀ time : Fraction.Rational, variation.eval (Cast.Path.ofCoordinate time) =
+    polynomial.eval (Affine.line baseStart (baseFinish - baseStart) time) - polynomial.eval baseStart
+  /-- Every retained unit-interval evaluation of the variation satisfies the cached movement bound. -/
+  movementBound_valid : ∀ time : Fraction.Rational, parameterInterval.Contains time →
+    normSq (variation.eval (Cast.Path.ofCoordinate time)) ≤ movementBound
+
+open Purelib.Data.Gaussian in
+open Purelib.Data.Rat in
+open Purelib.Polynomial.Dense.Gaussian in
+set_option genInjectivity false in
 /-- Cached root displacement, residual and base-polynomial movement data for the original pair of trace endpoints.
 
 The variation polynomial retains its exact affine-base evaluation equation, and its cached movement bound holds
 throughout the original unit interval. -/
 structure EdgeData (polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial)
     (start finish baseStart baseFinish : Basic.Canonical) where
-  /-- The cached squared norm of the original starting root. -/ rootNorm : Fraction.Rational
-  /-- The cache equals the exact original starting root's squared norm. -/ rootNorm_eq : rootNorm = normSq start
-  /-- The cached squared displacement between the original root endpoints. -/ distance : Fraction.Rational
-  /-- The cache equals the exact original root endpoint squared difference. -/ distance_eq : distance = normSq (finish -
-    start)
-  /-- The cached squared residual of the original starting root against the base polynomial. -/ residual :
-    Fraction.Rational
-  /-- The cache equals the squared original root-square minus the original base-start evaluation. -/ residual_eq :
-    residual = normSq (start ^ 2 - polynomial.eval baseStart)
-  /-- The retained polynomial describing base-polynomial variation along the original affine segment. -/ variation :
-    Basic.CanonicalCoefficients.CoefficientPolynomial
-  /-- The retained variation evaluates exactly to the original moving base value minus its start value. -/ variation_eq
-    : ∀ time : Fraction.Rational, variation.eval (Cast.Path.ofCoordinate time) =
-    polynomial.eval (Affine.line baseStart (baseFinish - baseStart) time) - polynomial.eval baseStart
-  /-- The retained bound on squared base-polynomial movement along the original parameter interval. -/ movementBound :
-    Fraction.Rational
-  /-- Every retained unit-interval evaluation of the variation satisfies the cached movement bound. -/
-    movementBound_valid : ∀ time : Fraction.Rational, parameterInterval.Contains time →
-    normSq (variation.eval (Cast.Path.ofCoordinate time)) ≤ movementBound
+  /-- The cached squared norm of the original starting root. -/
+  rootNorm : Fraction.Rational
+  /-- The cached squared displacement between the original root endpoints. -/
+  distance : Fraction.Rational
+  /-- The cached squared residual of the original starting root against the base polynomial. -/
+  residual : Fraction.Rational
+  /-- The retained polynomial describing base-polynomial variation along the original affine segment. -/
+  variation : Basic.CanonicalCoefficients.CoefficientPolynomial
+  /-- The retained bound on squared base-polynomial movement along the original parameter interval. -/
+  movementBound : Fraction.Rational
+  /-- Exact scalar cache equalities, variation equation and unit-interval movement bound. -/
+  laws : EdgeDataLaws polynomial start finish baseStart baseFinish rootNorm distance residual variation movementBound
 
 constructive_injectivity EdgeData
 
@@ -143,15 +159,16 @@ def ofVariation (polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial)
       normSq (variation.eval (Cast.Path.ofCoordinate time)) ≤ movementBound) :
     EdgeData polynomial start finish baseStart baseFinish :=
   { rootNorm := normSq start
-    rootNorm_eq := rfl
     distance := normSq (finish - start)
-    distance_eq := rfl
     residual := normSq (start ^ 2 - polynomial.eval baseStart)
-    residual_eq := rfl
     variation := variation
-    variation_eq := variation_eq
     movementBound := movementBound
-    movementBound_valid := movementBound_valid }
+    laws :=
+      { rootNorm_eq := rfl
+        distance_eq := rfl
+        residual_eq := rfl
+        variation_eq := variation_eq
+        movementBound_valid := movementBound_valid } }
 
 open Purelib.Data.Gaussian in
 open Purelib.Data.Rat in
@@ -171,15 +188,16 @@ def withRootCaches
     (firstResidual_eq : firstResidual = normSq (first ^ 2 - polynomial.eval baseStart)) :
     EdgeData polynomial first last baseStart baseFinish where
   rootNorm := firstNorm
-  rootNorm_eq := firstNorm_eq
   distance := normSq (last - first)
-  distance_eq := rfl
   residual := firstResidual
-  residual_eq := firstResidual_eq
   variation := data.variation
-  variation_eq := data.variation_eq
   movementBound := data.movementBound
-  movementBound_valid := data.movementBound_valid
+  laws :=
+    { rootNorm_eq := firstNorm_eq
+      distance_eq := rfl
+      residual_eq := firstResidual_eq
+      variation_eq := data.laws.variation_eq
+      movementBound_valid := data.laws.movementBound_valid }
 
 open Purelib.Data.Gaussian in
 open Purelib.Polynomial in
@@ -201,6 +219,37 @@ def build (polynomial : Basic.CanonicalCoefficients.CoefficientPolynomial)
 variable {polynomial : Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients.CoefficientPolynomial} {start finish
   baseStart baseFinish :
   Data.Gaussian.Basic.Canonical}
+
+/-- The cache equals the exact original starting root's squared norm. -/
+theorem rootNorm_eq (data : EdgeData polynomial start finish baseStart baseFinish) :
+    data.rootNorm = normSq start :=
+  data.laws.rootNorm_eq
+
+/-- The cache equals the exact original root endpoint squared difference. -/
+theorem distance_eq (data : EdgeData polynomial start finish baseStart baseFinish) :
+    data.distance = normSq (finish - start) :=
+  data.laws.distance_eq
+
+/-- The cache equals the squared original root-square minus the original base-start evaluation. -/
+theorem residual_eq (data : EdgeData polynomial start finish baseStart baseFinish) :
+    data.residual = normSq (start ^ 2 - polynomial.eval baseStart) :=
+  data.laws.residual_eq
+
+open Purelib.Data.Gaussian in
+open Purelib.Data.Rat in
+/-- The retained variation evaluates exactly to the original moving base value minus its start value. -/
+theorem variation_eq (data : EdgeData polynomial start finish baseStart baseFinish) :
+    ∀ time : Fraction.Rational, data.variation.eval (Cast.Path.ofCoordinate time) =
+      polynomial.eval (Affine.line baseStart (baseFinish - baseStart) time) - polynomial.eval baseStart :=
+  data.laws.variation_eq
+
+open Purelib.Data.Gaussian in
+open Purelib.Data.Rat in
+/-- Every retained unit-interval evaluation of the variation satisfies the cached movement bound. -/
+theorem movementBound_valid (data : EdgeData polynomial start finish baseStart baseFinish) :
+    ∀ time : Fraction.Rational, parameterInterval.Contains time →
+      normSq (data.variation.eval (Cast.Path.ofCoordinate time)) ≤ data.movementBound :=
+  data.laws.movementBound_valid
 
 /-- The original root norm is positive and the retained displacement, residual and base movement satisfy the three
 one-one-thousand-twenty-fourth thresholds. -/

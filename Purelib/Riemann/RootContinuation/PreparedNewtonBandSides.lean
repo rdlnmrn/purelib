@@ -17,7 +17,6 @@ import Purelib.Geometry.Path.Gaussian.Lifted.Basic
 import Purelib.Geometry.Rational.Box.Basic
 import Purelib.Integration.Polynomial.Gaussian.Path.Basic
 import Purelib.Polynomial.Geometry.ClearPath
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.RootIsolation.State.Raw
 
 import Purelib.Curves.Hyperelliptic.Integration.Observation.UniformPreparedMesh

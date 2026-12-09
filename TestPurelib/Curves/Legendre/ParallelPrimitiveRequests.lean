@@ -83,6 +83,17 @@ open Purelib.Approximation.Gaussian.Name.Coherent.CoherentNamed
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Transport.Spatial.Parallel.OwnerMoves
+
+set_option genInjectivity false in
+/-- Nominal bundle retaining one primitive target cache, its factory identity, and its source point. -/
+private structure PrimitiveMoveEndpointsBundle.{u, v} {Retained : Type u} (spec : Retained)
+    (SourcePointT : Retained → Type v) where
+  /-- The retained primitive target cache for this move. -/
+  retained : Retained
+  /-- Identification with the canonical primitive target builder. -/
+  retained_eq : retained = spec
+  /-- The retained source point on the same primitive patch paired with its scalar equivalence. -/
+  sourcePoint : SourcePointT retained
 open Purelib.RootIsolation
 open Purelib.Riemann.Normalization.ContinuedInverseRoot (ContinuedNeighborhood)
 open Purelib.Riemann.Normalization.ContinuedInverseRoot.ContinuedNeighborhood.Point (PrimitiveReading)
@@ -98,7 +109,6 @@ open Purelib.Polynomial
 open Purelib.Polynomial.Dense.Gaussian.Basic.CanonicalCoefficients (CoefficientPolynomial)
 open Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Radial.Differential.Cells (Model)
 
-
 open TestPurelib.Curves.Legendre.ParallelDifferential
 
 section PrimitiveMove
@@ -111,6 +121,9 @@ open Purelib.Riemann.Readings.UniformPreparedRequests (LocalRequest RequestedPar
 open Purelib.Riemann.Readings.PreparedPrimitiveSamples (differentialNumerator)
 open Purelib.Curves.Hyperelliptic.Differentials.Basic (Differential)
 open Purelib.Riemann.Integration.ContinuedPrimitiveOverlap (PrimitivePairGeometry)
+
+/-- The exponent-zero differential of the genus-one parallel primitive requests. -/
+private abbrev standardDifferential : Differential 1 := ⟨⟨0, by decide⟩⟩
 
 variable (site : Fin 2) (quarter : UnitCircuitQuarter)
 variable {budget : Parallel.OwnerBudget (spatial site quarter).leg (ownerBudget site quarter)
@@ -170,13 +183,12 @@ def primitive_move_reading
   (primitiveMovePoint site quarter move count).readingEquivalent
 
 /-- The exact original endpoint cache type with both actual same-patch Points and retained scalar links. -/
-private def PrimitiveMoveEndpoints
+private abbrev PrimitiveMoveEndpoints
     (move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement) (count : Nat) : Type :=
-    Σ retained : {actual : Parallel.OwnerMove.PrimitiveTarget (primitiveBounds site quarter) move count //
-        actual = primitiveMovePoint site quarter move count},
-    Σ sample : ContinuedNeighborhood.Point retained.val.patch
+  PrimitiveMoveEndpointsBundle (primitiveMovePoint site quarter move count) (fun retained =>
+    Σ sample : ContinuedNeighborhood.Point retained.patch
         (coordinate site (parameter site) 2 quarter (by decide +kernel) first),
-      NamedEquivalent firstReading.lift.value.name sample.certificate.value.name
+      NamedEquivalent firstReading.lift.value.name sample.certificate.value.name)
 
 /-- Retain both original endpoint Points on the same cached primitive patch and their genuine scalar links.
 
@@ -189,43 +201,45 @@ private def primitiveMoveEndpoints
     PrimitiveMoveEndpoints site quarter move count :=
   let retained := primitiveMovePoint site quarter move count
   let sample := retained.sourcePoint
-  ⟨⟨retained, rfl⟩, sample⟩
+  { retained := retained
+    retained_eq := rfl
+    sourcePoint := sample }
 
 attribute [local irreducible] primitiveMoveEndpoints
 
 /-- Both signed endpoints retain the entire same supplied primitive cache, including its literal original move. -/
 theorem primitive_endpoints_original
     (move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement) (count : Nat) :
-    (primitiveMoveEndpoints site quarter move count).1.val = primitiveMovePoint site quarter move count :=
-  (primitiveMoveEndpoints site quarter move count).1.property
+    (primitiveMoveEndpoints site quarter move count).retained = primitiveMovePoint site quarter move count :=
+  (primitiveMoveEndpoints site quarter move count).retained_eq
 
 /-- The original scalar source is linked to the actual stored source Point of the same primitive patch. -/
 def primitive_source_reading
     (move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement) (count : Nat) :
     NamedEquivalent firstReading.lift.value.name
-      (primitiveMoveEndpoints site quarter move count).2.1.certificate.value.name :=
-  (primitiveMoveEndpoints site quarter move count).2.2
+      (primitiveMoveEndpoints site quarter move count).sourcePoint.1.certificate.value.name :=
+  (primitiveMoveEndpoints site quarter move count).sourcePoint.2
 
 /-- The original scalar target keeps its retained signed link on that very same patch and endpoint cache. -/
 def primitive_endpoints_target
     (move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement) (count : Nat) :
     NamedEquivalent lastReading.lift.value.name
-      (primitiveMoveEndpoints site quarter move count).1.val.sample.certificate.value.name :=
-  (primitiveMoveEndpoints site quarter move count).1.val.readingEquivalent
+      (primitiveMoveEndpoints site quarter move count).retained.sample.certificate.value.name :=
+  (primitiveMoveEndpoints site quarter move count).retained.readingEquivalent
 
 /-- Build the original inverse-root primitive from the supplied actual endpoint cache and original value numerator. -/
 private def primitiveMoveModel
     {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count : Nat}
     (endpoints : PrimitiveMoveEndpoints site quarter move count) (index : Nat) (coordinateIndex : Fin 2) :
-    PrimitiveModel endpoints.1.val.patch index (Specification.valueNumerator coordinateIndex) :=
-  PrimitiveModel.ofIndex endpoints.1.val.patch index (Specification.valueNumerator coordinateIndex)
+    PrimitiveModel endpoints.retained.patch index (Specification.valueNumerator coordinateIndex) :=
+  PrimitiveModel.ofIndex endpoints.retained.patch index (Specification.valueNumerator coordinateIndex)
 
 /-- The whole cached primitive is exactly the original same-patch factory result. -/
 private theorem primitiveMoveModel_eq
     {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count : Nat}
     (endpoints : PrimitiveMoveEndpoints site quarter move count) (index : Nat) (coordinateIndex : Fin 2) :
     primitiveMoveModel site quarter endpoints index coordinateIndex =
-      PrimitiveModel.ofIndex endpoints.1.val.patch index (Specification.valueNumerator coordinateIndex) := rfl
+      PrimitiveModel.ofIndex endpoints.retained.patch index (Specification.valueNumerator coordinateIndex) := rfl
 
 attribute [local irreducible] primitiveMoveModel
 
@@ -240,8 +254,8 @@ theorem primitive_common_increment
     {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count : Nat}
     (endpoints : PrimitiveMoveEndpoints site quarter move count)
     (index : Nat) (coordinateIndex : Fin 2) {root : Canonical}
-    (possible : endpoints.2.1.certificate.value.name.process.Possible
-      (endpoints.2.1.readingState index) root) :
+    (possible : endpoints.sourcePoint.1.certificate.value.name.process.Possible
+      (endpoints.sourcePoint.1.readingState index) root) :
     let numerator := Specification.valueNumerator coordinateIndex
     let model := primitiveMoveModel site quarter endpoints index coordinateIndex
     Norm.Basic.normSq (model.primitive.value.eval
@@ -255,7 +269,7 @@ theorem primitive_common_increment
             coordinate site (parameter site) 2 quarter (by decide +kernel) first) ^ 2 +
         Norm.Basic.normSq (numerator.eval
             (coordinate site (parameter site) 2 quarter (by decide +kernel) first)) *
-          quarterRadius endpoints.1.val.patch.inverseErrorScale index * Norm.Basic.normSq
+          quarterRadius endpoints.retained.patch.inverseErrorScale index * Norm.Basic.normSq
             (coordinate site (parameter site) 2 quarter (by decide +kernel) last -
               coordinate site (parameter site) 2 quarter (by decide +kernel) first)) := by
   dsimp only
@@ -264,7 +278,7 @@ theorem primitive_common_increment
     (model := primitiveMoveModel site quarter endpoints index coordinateIndex)
     (start := coordinate site (parameter site) 2 quarter (by decide +kernel) first)
     (finish := coordinate site (parameter site) 2 quarter (by decide +kernel) last)
-    (root := root) endpoints.1.val.source_inside endpoints.1.val.target_inside endpoints.2.1 possible
+    (root := root) endpoints.retained.source_inside endpoints.retained.target_inside endpoints.sourcePoint.1 possible
 
 /-- Materialize actual interior links for both retained circuit fixtures and their original Reading bank.
 
@@ -278,8 +292,8 @@ private def primitiveMoveInteriors
     (inside : Parallel.Inside times) (readings : Parallel.Readings (spatial site quarter).leg.actual times inside)
     (interior : ∀ index : Fin times.length,
       first < times[index.val]'index.isLt ∧ times[index.val]'index.isLt < last) :
-    PrimitiveTarget.CurvePoints (primitiveBounds site quarter) endpoints.1.val times inside readings interior :=
-  PrimitiveTarget.curvePoints (primitiveBounds site quarter) endpoints.1.val times inside readings interior
+    PrimitiveTarget.CurvePoints (primitiveBounds site quarter) endpoints.retained times inside readings interior :=
+  PrimitiveTarget.curvePoints (primitiveBounds site quarter) endpoints.retained times inside readings interior
 
 attribute [local irreducible] primitiveMoveInteriors
 
@@ -291,7 +305,8 @@ theorem primitive_interiors_parent
     (interior : ∀ index : Fin times.length,
       first < times[index.val]'index.isLt ∧ times[index.val]'index.isLt < last) (index : Fin times.length) :
     (PrimitiveTarget.CurvePoints.get (primitiveBounds site quarter)
-      (primitiveMoveInteriors site quarter endpoints times inside readings interior) index).parent = endpoints.1.val :=
+      (primitiveMoveInteriors site quarter endpoints times inside readings interior) index).parent =
+      endpoints.retained :=
   (PrimitiveTarget.CurvePoints.get (primitiveBounds site quarter)
     (primitiveMoveInteriors site quarter endpoints times inside readings interior) index).parent_eq
 
@@ -322,15 +337,15 @@ private def primitiveScalarCoefficient
     {span : Interval.Bounds} {timeInside : FixedRootBoxPath.Inside span.lower}
     {pointReading : Radial.Transport.Reading (spatial site quarter).leg.actual span.lower timeInside}
     {interior : first < span.lower ∧ span.lower < last}
-    (point : PrimitiveTarget.CurvePoint (primitiveBounds site quarter) endpoints.1.val
+    (point : PrimitiveTarget.CurvePoint (primitiveBounds site quarter) endpoints.retained
       span.lower pointReading interior) {cellAccuracy : AccuracyRequest}
     (cell : Cells.Model (valueData site) pointReading cellAccuracy)
     {stage : Nat}
     {inverse : InverseRootPolynomial.Model (Paths.polynomial (parameter site))
-      endpoints.1.val.patch.base.box} {powers : OddPowers inverse.value}
+      endpoints.retained.patch.base.box} {powers : OddPowers inverse.value}
     (shared : PrimitiveReading
       point.sample stage inverse powers)
-    (common : PrimitiveModel endpoints.1.val.patch stage (Specification.valueNumerator 0))
+    (common : PrimitiveModel endpoints.retained.patch stage (Specification.valueNumerator 0))
     (target : Fraction.Rational) (positive : 0 < target) :
     {actual : Approximation.Gaussian.Equivalence.Observation.Comparison cell.rootReading shared.rootReading target //
       cell.primitiveResidual common.coefficient ≤
@@ -338,9 +353,9 @@ private def primitiveScalarCoefficient
           (Specification.valueSpecification (parameter site) 0).numerator.eval
             (Radial.point site (parameter site) 2 (Waist.direction quarter span.lower) (by decide +kernel)).base) *
               Radial.Tangent.baseVelocity site (parameter site) 2 quarter span.lower) *
-          (2 * (quarterRadius endpoints.1.val.patch.inverseErrorScale stage +
-            ((Model.comparisonFloor pointReading endpoints.1.val.patch)⁻¹ *
-              (Model.comparisonFloor pointReading endpoints.1.val.patch)⁻¹) * actual.bound))} :=
+          (2 * (quarterRadius endpoints.retained.patch.inverseErrorScale stage +
+            ((Model.comparisonFloor pointReading endpoints.retained.patch)⁻¹ *
+              (Model.comparisonFloor pointReading endpoints.retained.patch)⁻¹) * actual.bound))} :=
   PrimitiveTarget.CurvePoint.coefficientComparison (primitiveBounds site quarter) point cell
     (Specification.valueSpecification_denominatorPairs (parameter site) 0) rfl shared common target positive
 
@@ -357,13 +372,13 @@ private def primitiveScalarRequested
     {span : Interval.Bounds} {timeInside : FixedRootBoxPath.Inside span.lower}
     {pointReading : Radial.Transport.Reading (spatial site quarter).leg.actual span.lower timeInside}
     {interior : first < span.lower ∧ span.lower < last}
-    (point : PrimitiveTarget.CurvePoint (primitiveBounds site quarter) endpoints.1.val
+    (point : PrimitiveTarget.CurvePoint (primitiveBounds site quarter) endpoints.retained
       span.lower pointReading interior) {cellAccuracy : AccuracyRequest}
     (cell : Cells.Model (valueData site) pointReading cellAccuracy)
     {stage : Nat} {inverse : InverseRootPolynomial.Model (Paths.polynomial (parameter site))
-      endpoints.1.val.patch.base.box} {powers : OddPowers inverse.value}
-    (sameModel : inverse = endpoints.1.val.patch.base.refine stage)
-    (common : PrimitiveModel endpoints.1.val.patch stage (Specification.valueNumerator 0)) :=
+      endpoints.retained.patch.base.box} {powers : OddPowers inverse.value}
+    (sameModel : inverse = endpoints.retained.patch.base.refine stage)
+    (common : PrimitiveModel endpoints.retained.patch stage (Specification.valueNumerator 0)) :=
   PrimitiveTarget.CurvePoint.coefficientRequest (powers := powers) (primitiveBounds site quarter) point cell
     (Specification.valueSpecification_denominatorPairs (parameter site) 0)
     (fun _ => (Basic.one_mul _).symm) sameModel common
@@ -384,14 +399,14 @@ private def primitiveScalarSourceRequested
     {cellAccuracy : AccuracyRequest} (sameTime : span.lower = first)
     (cell : Cells.Model (valueData site) pointReading cellAccuracy)
     {stage : Nat} {inverse : InverseRootPolynomial.Model (Paths.polynomial (parameter site))
-      endpoints.1.val.patch.base.box}
+      endpoints.retained.patch.base.box}
     (powers : OddPowers inverse.value)
-    (sameModel : inverse = endpoints.1.val.patch.base.refine stage)
-    (common : PrimitiveModel endpoints.1.val.patch stage (Specification.valueNumerator 0)) :=
+    (sameModel : inverse = endpoints.retained.patch.base.refine stage)
+    (common : PrimitiveModel endpoints.retained.patch stage (Specification.valueNumerator 0)) :=
   let retained := PrimitiveTarget.SourcePoint.atTime (primitiveBounds site quarter)
-    endpoints.1.val endpoints.2 span.lower sameTime
-  let linked : PrimitiveTarget.ScalarPoint (primitiveBounds site quarter) endpoints.1.val endpoints.2
-      pointReading := .inl ⟨sameTime, retained⟩
+    endpoints.retained endpoints.sourcePoint span.lower sameTime
+  let linked : PrimitiveTarget.ScalarPoint (primitiveBounds site quarter) endpoints.retained endpoints.sourcePoint
+      pointReading := .atSource sameTime retained
   PrimitiveTarget.ScalarPoint.coefficientRequest (primitiveBounds site quarter) linked cell
     (Specification.valueSpecification_denominatorPairs (parameter site) 0)
     (fun _ => (Basic.one_mul _).symm) powers sameModel common
@@ -410,26 +425,26 @@ private def primitiveScalarSelected
     (modelFloor scalarFloor : Nat) (target : Fraction.Rational) (positive : 0 < target)
     (selected : {actual :
       Geometric.Search.Selection
-        (PrimitiveTarget.modelErrorScale (primitiveBounds site quarter) endpoints.1.val (valueData site))
+        (PrimitiveTarget.modelErrorScale (primitiveBounds site quarter) endpoints.retained (valueData site))
         modelFloor (target / 2) ×
       Geometric.Search.Selection
-        (PrimitiveTarget.samplingErrorScale (primitiveBounds site quarter) endpoints.1.val
+        (PrimitiveTarget.samplingErrorScale (primitiveBounds site quarter) endpoints.retained
           (valueData site) accuracy) scalarFloor (target / 2) //
-      actual = PrimitiveTarget.coefficientSelections (primitiveBounds site quarter) endpoints.1.val
+      actual = PrimitiveTarget.coefficientSelections (primitiveBounds site quarter) endpoints.retained
         (valueData site) accuracy modelFloor scalarFloor target positive})
     (layer : Refinement.Layer (valuePiece site quarter) selected.val.2.stage)
     (index : Fin layer.pieces.length)
     {interior : first < (valueLayerPiece site quarter layer index).span.lower ∧
       (valueLayerPiece site quarter layer index).span.lower < last}
-    (point : PrimitiveTarget.CurvePoint (primitiveBounds site quarter) endpoints.1.val
+    (point : PrimitiveTarget.CurvePoint (primitiveBounds site quarter) endpoints.retained
       (valueLayerPiece site quarter layer index).span.lower (valueLayerPiece site quarter layer index).source interior)
-    {inverse : InverseRootPolynomial.Model (Paths.polynomial (parameter site)) endpoints.1.val.patch.base.box}
+    {inverse : InverseRootPolynomial.Model (Paths.polynomial (parameter site)) endpoints.retained.patch.base.box}
     (powers : OddPowers inverse.value)
-    (sameModel : inverse = endpoints.1.val.patch.base.refine selected.val.1.stage)
-    (common : PrimitiveModel endpoints.1.val.patch selected.val.1.stage (Specification.valueNumerator 0)) := by
+    (sameModel : inverse = endpoints.retained.patch.base.refine selected.val.1.stage)
+    (common : PrimitiveModel endpoints.retained.patch selected.val.1.stage (Specification.valueNumerator 0)) := by
   let piece := valueLayerPiece site quarter layer index
-  let linked : PrimitiveTarget.ScalarPoint (primitiveBounds site quarter) endpoints.1.val endpoints.2
-      piece.source := .inr ⟨interior, point⟩
+  let linked : PrimitiveTarget.ScalarPoint (primitiveBounds site quarter) endpoints.retained endpoints.sourcePoint
+      piece.source := .interior interior point
   let request := PrimitiveTarget.ScalarPoint.coefficientRequest (primitiveBounds site quarter) linked piece.cell
     (Specification.valueSpecification_denominatorPairs (parameter site) 0)
     (fun _ => (Basic.one_mul _).symm) powers sameModel common
@@ -437,7 +452,7 @@ private def primitiveScalarSelected
   have modelEqual := congrArg (fun pair => pair.1.stage) selectionEqual
   have scalarEqual := congrArg (fun pair => pair.2.stage) selectionEqual
   have attained : piece.cell.primitiveResidual common.coefficient < target :=
-    PrimitiveTarget.coefficient_error_lt (primitiveBounds site quarter) endpoints.1.val piece.cell
+    PrimitiveTarget.coefficient_error_lt (primitiveBounds site quarter) endpoints.retained piece.cell
       sameModel common request
       accuracy selected.val.2.stage modelFloor scalarFloor target positive
       (valueLayerOnCoverage site quarter layer).accuracy_eq modelEqual.symm.le scalarEqual.symm.le
@@ -456,9 +471,9 @@ theorem primitive_interior_increment
     {time : Fraction.Rational} {timeInside : FixedRootBoxPath.Inside time}
     {pointReading : Radial.Transport.Reading (spatial site quarter).leg.actual time timeInside}
     {interior : first < time ∧ time < last}
-    (value : PrimitiveTarget.CurvePoint (primitiveBounds site quarter) endpoints.1.val time pointReading interior)
+    (value : PrimitiveTarget.CurvePoint (primitiveBounds site quarter) endpoints.retained time pointReading interior)
     (index : Nat) (coordinateIndex : Fin 2)
-    (model : PrimitiveModel endpoints.1.val.patch index (Specification.valueNumerator coordinateIndex))
+    (model : PrimitiveModel endpoints.retained.patch index (Specification.valueNumerator coordinateIndex))
     {root : Canonical}
     (possible : value.sample.certificate.value.name.process.Possible (value.sample.readingState index) root) :
     let start := (Radial.point site (parameter site) 2 (Waist.direction quarter time) (by decide +kernel)).base
@@ -468,14 +483,14 @@ theorem primitive_interior_increment
       (numerator.eval start / root) * (finish - start)) ≤
       2 * (model.primitive.remainderBound * Norm.Basic.normSq (finish - start) ^ 2 +
         Norm.Basic.normSq (numerator.eval start) * quarterRadius
-          endpoints.1.val.patch.inverseErrorScale index * Norm.Basic.normSq (finish - start)) := by
+          endpoints.retained.patch.inverseErrorScale index * Norm.Basic.normSq (finish - start)) := by
   dsimp only
   simp only [Norm.Basic.normSq_eq_canonical]
   exact PrimitiveModel.operational_increment_bound (model := model)
     (start := (Radial.point site (parameter site) 2 (Waist.direction quarter time) (by decide +kernel)).base)
     (finish := coordinate site (parameter site) 2 quarter (by decide +kernel) last) (root := root)
-    (PrimitiveTarget.curve_inside (primitiveBounds site quarter) endpoints.1.val time ⟨interior.1.le, interior.2.le⟩)
-    endpoints.1.val.target_inside value.sample possible
+    (PrimitiveTarget.curve_inside (primitiveBounds site quarter) endpoints.retained time ⟨interior.1.le, interior.2.le⟩)
+    endpoints.retained.target_inside value.sample possible
 
 /-- Each actual cached spatial parent lies in the same retained primitive domain as the original capped move.
 
@@ -487,11 +502,11 @@ theorem primitive_spatial_parent_inside
     {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count : Nat}
     (endpoints : PrimitiveMoveEndpoints site quarter move count)
     (frame : Paths.Frame (parameter site)) (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0)
-    (parent : CenteredEdge (Periods.Fibre.frameCurve frame) ⟨0⟩) (member : parent ∈ cache.parents) :
-    endpoints.1.val.patch.box.Contains (parent.edge.point 0) ∧
-      endpoints.1.val.patch.box.Contains (parent.edge.point 1) :=
-  PrimitiveTarget.parent_endpoints_inside (primitiveBounds site quarter) endpoints.1.val
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0)
+    (parent : CenteredEdge (Periods.Fibre.frameCurve frame) standardDifferential) (member : parent ∈ cache.parents) :
+    endpoints.retained.patch.box.Contains (parent.edge.point 0) ∧
+      endpoints.retained.patch.box.Contains (parent.edge.point 1) :=
+  PrimitiveTarget.parent_endpoints_inside (primitiveBounds site quarter) endpoints.retained
     frame covered cache parent member
 
 /-- Cache actual original parent prefixes from the supplied spatial cover and its same retained parent bank.
@@ -500,7 +515,7 @@ The original production equation comes from the retained Covered itself;
 neither trace provenance nor a successful owner comparison is a caller input.
 -/
 private def primitiveSpatialPrefixes (frame : Paths.Frame (parameter site)) (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0) :
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0) :
     ParentCache.OwnerPrefixes cache :=
   cache.ownerPrefixes geometry.route.within covered.block_eq
 
@@ -512,7 +527,7 @@ transports the original internally proved route-Horner bound.
 -/
 theorem primitive_spatial_prefix_movement (frame : Paths.Frame (parameter site))
     (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0)
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0)
     (index : Fin cache.parents.length) (point : Canonical)
     (member : point ∈ OwnerPath.vertices
       (DependentProduct.get cache.parents (primitiveSpatialPrefixes site quarter frame covered cache) index)) :
@@ -532,17 +547,19 @@ private def PrimitiveSpatialPoints
     {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count : Nat}
     (endpoints : PrimitiveMoveEndpoints site quarter move count) (frame : Paths.Frame (parameter site))
     (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0) : Type :=
-  PrimitiveTarget.ParentPoints (primitiveBounds site quarter) endpoints.1.val endpoints.2 frame covered cache
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0) : Type :=
+  PrimitiveTarget.ParentPoints (primitiveBounds site quarter) endpoints.retained endpoints.sourcePoint
+    frame covered cache
 
 /-- Consume the original library producer on the retained fixture patch, parent cache and complete source Point. -/
 private def primitiveSpatialPoints
     {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count : Nat}
     (endpoints : PrimitiveMoveEndpoints site quarter move count) (frame : Paths.Frame (parameter site))
     (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0) :
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0) :
     PrimitiveSpatialPoints site quarter endpoints frame covered cache :=
-  PrimitiveTarget.parentPoints (primitiveBounds site quarter) endpoints.1.val endpoints.2 frame covered cache
+  PrimitiveTarget.parentPoints (primitiveBounds site quarter) endpoints.retained endpoints.sourcePoint
+    frame covered cache
 
 /-- The original local request and common primitive share their actual spatial-parent domains and signed root.
 
@@ -554,18 +571,18 @@ private def primitiveSpatialRequestGeometry
     {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count localCount : Nat}
     {target : Fraction.Rational} (endpoints : PrimitiveMoveEndpoints site quarter move count)
     (frame : Paths.Frame (parameter site)) (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0)
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0)
     (index : Fin cache.parents.length)
     (localRequest : LocalRequest (cache.parents[index.val]'index.isLt) localCount target) :=
   let parent := cache.parents[index.val]'index.isLt
   have retained := primitive_spatial_parent_inside site quarter endpoints frame covered cache parent
     (_root_.List.getElem_mem index.isLt)
-  have firstInside : endpoints.1.val.patch.box.Contains
+  have firstInside : endpoints.retained.patch.box.Contains
       (parent.edge.segment.pointAt parent.edge.left.parameter) := by
     have first := retained.1
     rewrite [parent.edge.point_zero] at first
     exact first
-  localRequest.pairGeometry endpoints.1.val.patch firstInside retained.2
+  localRequest.pairGeometry endpoints.retained.patch firstInside retained.2
 
 /-- Every retained local/common primitive pair on an actual spatial parent has its internally derived signed budget.
 
@@ -578,13 +595,13 @@ private theorem primitive_spatial_model_mismatch
     {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count localCount : Nat}
     {target : Fraction.Rational} (endpoints : PrimitiveMoveEndpoints site quarter move count)
     (frame : Paths.Frame (parameter site)) (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0)
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0)
     (points : PrimitiveSpatialPoints site quarter endpoints frame covered cache)
     (index : Fin cache.parents.length)
     (localRequest : LocalRequest (cache.parents[index.val]'index.isLt) localCount target)
     {commonIndex : Nat}
-    (model : PrimitiveModel endpoints.1.val.patch commonIndex
-      (differentialNumerator (⟨0⟩ : Differential 1))) :
+    (model : PrimitiveModel endpoints.retained.patch commonIndex
+      (differentialNumerator standardDifferential)) :
     let parent := cache.parents[index.val]'index.isLt
     let pair := primitiveSpatialRequestGeometry site quarter endpoints frame covered cache index localRequest
     Norm.Basic.normSq (localRequest.request.model.primitive.value.eval (parent.edge.point 1) -
@@ -595,7 +612,7 @@ private theorem primitive_spatial_model_mismatch
   let pair := primitiveSpatialRequestGeometry site quarter endpoints frame covered cache index localRequest
   let retained := DependentProduct.get cache.parents
     (PrimitiveTarget.ParentPoints.points (primitiveBounds site quarter) points) index
-  have bounded := localRequest.increment_mismatch_le pair retained.1 retained.2.2 model
+  have bounded := localRequest.increment_mismatch_le pair retained.sample retained.equivalent model
     (min localRequest.request.index commonIndex) (Nat.min_le_left _ _) (Nat.min_le_right _ _)
   exact (Norm.Basic.normSq_eq_canonical _).trans_le bounded
 
@@ -609,21 +626,21 @@ private def PrimitiveSpatialRequested
     {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count localCount : Nat}
     {target : Fraction.Rational} (endpoints : PrimitiveMoveEndpoints site quarter move count)
     (frame : Paths.Frame (parameter site)) (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0)
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0)
     (index : Fin cache.parents.length)
     (localRequest : LocalRequest (cache.parents[index.val]'index.isLt) localCount target)
     (positive : 0 < target) (tolerance : Fraction.Rational) : Type 2 :=
   let parent := cache.parents[index.val]'index.isLt
-  Σ pair : {actual : PrimitivePairGeometry localRequest.neighborhood endpoints.1.val.patch
-      (differentialNumerator (⟨0⟩ : Differential 1))
+  Σ pair : {actual : PrimitivePairGeometry localRequest.neighborhood endpoints.retained.patch
+      (differentialNumerator standardDifferential)
       (parent.edge.segment.pointAt parent.edge.left.parameter) (parent.edge.point 1) //
     actual = primitiveSpatialRequestGeometry site quarter endpoints frame covered cache index localRequest},
   Σ selection : Geometric.Search.Selection pair.val.budget.scale 0 tolerance,
   Σ refined : {actual : LocalRequest parent localCount target //
     actual = localRequest.refine positive (Riemann.Integration.PreparedDyadicRefinements.AllParentsProper.get
       cache.proper index) selection.stage},
-  {model : PrimitiveModel endpoints.1.val.patch selection.stage
-      (differentialNumerator (⟨0⟩ : Differential 1)) //
+  {model : PrimitiveModel endpoints.retained.patch selection.stage
+      (differentialNumerator standardDifferential) //
     Norm.Basic.normSq (refined.val.request.model.primitive.value.eval (parent.edge.point 1) -
       refined.val.request.model.primitive.value.eval (parent.edge.segment.pointAt parent.edge.left.parameter) +
       (model.primitive.value.eval (parent.edge.segment.pointAt parent.edge.left.parameter) -
@@ -640,7 +657,7 @@ private def primitiveSpatialRequested
     {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count localCount : Nat}
     {target : Fraction.Rational} (endpoints : PrimitiveMoveEndpoints site quarter move count)
     (frame : Paths.Frame (parameter site)) (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0)
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0)
     (points : PrimitiveSpatialPoints site quarter endpoints frame covered cache)
     (index : Fin cache.parents.length)
     (localRequest : LocalRequest (cache.parents[index.val]'index.isLt) localCount target)
@@ -650,11 +667,11 @@ private def primitiveSpatialRequested
   let selection := pair.budget.choose 0 tolerance tolerancePositive
   have proper := Riemann.Integration.PreparedDyadicRefinements.AllParentsProper.get cache.proper index
   let refined := localRequest.refine positive proper selection.stage
-  let model := PrimitiveModel.ofIndex endpoints.1.val.patch selection.stage
-    (differentialNumerator (⟨0⟩ : Differential 1))
+  let model := PrimitiveModel.ofIndex endpoints.retained.patch selection.stage
+    (differentialNumerator standardDifferential)
   let retained := DependentProduct.get cache.parents
     (PrimitiveTarget.ParentPoints.points (primitiveBounds site quarter) points) index
-  have attained := localRequest.refine_increment_mismatch_lt positive proper pair retained.1 retained.2.2
+  have attained := localRequest.refine_increment_mismatch_lt positive proper pair retained.sample retained.equivalent
     selection model (Nat.le_refl _)
   exact ⟨⟨pair, rfl⟩, selection, ⟨refined, rfl⟩,
     ⟨model, (Norm.Basic.normSq_eq_canonical _).trans_lt attained⟩⟩
@@ -670,7 +687,7 @@ private def PrimitiveSpatialSumRequested
     {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count localCount : Nat}
     {target : Fraction.Rational} (endpoints : PrimitiveMoveEndpoints site quarter move count)
     (frame : Paths.Frame (parameter site)) (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0)
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0)
     (requests : RequestedParents localCount (Budget.Aggregate.perTerm target cache.parents.length) cache.parents)
     (index : Fin cache.parents.length) (positive : 0 < target) (tolerance : Fraction.Rational) : Type 2 :=
   let parent := cache.parents[index.val]'index.isLt
@@ -680,8 +697,8 @@ private def PrimitiveSpatialSumRequested
       (Budget.Aggregate.perTerm target cache.parents.length) cache.parents //
     actual = requests.refine (Budget.Aggregate.perTerm_positive positive cache.parents.length)
       cache.proper selection.stage},
-  Σ model : PrimitiveModel endpoints.1.val.patch selection.stage
-      (differentialNumerator (⟨0⟩ : Differential 1)),
+  Σ model : PrimitiveModel endpoints.retained.patch selection.stage
+      (differentialNumerator standardDifferential),
   {result : PrimitiveSumRequest cache.parents localCount target //
     result = PrimitiveSumRequest.ofRequests cache.parents target positive refined.val ∧
     Norm.Basic.normSq (result.primitiveSum - result.integralSample) < target ∧
@@ -703,7 +720,7 @@ private def primitiveSpatialSumRequested
     {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count localCount : Nat}
     {target : Fraction.Rational} (endpoints : PrimitiveMoveEndpoints site quarter move count)
     (frame : Paths.Frame (parameter site)) (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0)
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0)
     (points : PrimitiveSpatialPoints site quarter endpoints frame covered cache)
     (requests : RequestedParents localCount (Budget.Aggregate.perTerm target cache.parents.length) cache.parents)
     (index : Fin cache.parents.length) (positive : 0 < target)
@@ -714,14 +731,14 @@ private def primitiveSpatialSumRequested
   let selection := pair.budget.choose 0 tolerance tolerancePositive
   have localPositive := Budget.Aggregate.perTerm_positive positive cache.parents.length
   let refined := requests.refine localPositive cache.proper selection.stage
-  let model := PrimitiveModel.ofIndex endpoints.1.val.patch selection.stage
-    (differentialNumerator (⟨0⟩ : Differential 1))
+  let model := PrimitiveModel.ofIndex endpoints.retained.patch selection.stage
+    (differentialNumerator standardDifferential)
   let result := PrimitiveSumRequest.ofRequests cache.parents target positive refined
   let retained := DependentProduct.get cache.parents
     (PrimitiveTarget.ParentPoints.points (primitiveBounds site quarter) points) index
   have attained := original.refine_increment_mismatch_lt localPositive
     (Riemann.Integration.PreparedDyadicRefinements.AllParentsProper.get cache.proper index)
-    pair retained.1 retained.2.2 selection model (Nat.le_refl _)
+    pair retained.sample retained.equivalent selection model (Nat.le_refl _)
   have requested := requests.get_refine localPositive cache.proper selection.stage index
   refine ⟨selection, ⟨refined, rfl⟩, model, ⟨result, rfl, ?_, ?_, ?_⟩⟩
   · exact (Norm.Basic.normSq_eq_canonical _).trans_lt result.accurate
@@ -743,7 +760,7 @@ private def primitiveSpatialIntegralRequested
     {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count : Nat}
     (endpoints : PrimitiveMoveEndpoints site quarter move count) (frame : Paths.Frame (parameter site))
     (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0)
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0)
     (points : PrimitiveSpatialPoints site quarter endpoints frame covered cache)
     (accuracy : Fraction.Rational) (positive : 0 < accuracy) :
     Σ initial : {actual : RequestedParents 1
@@ -752,7 +769,7 @@ private def primitiveSpatialIntegralRequested
         (Budget.Aggregate.perTerm (accuracy / 4) cache.parents.length)
         (Budget.Aggregate.perTerm_positive
           (quarter_pos positive) cache.parents.length) cache.proper},
-    {value : PrimitiveTarget.ParentIntegralRequest (primitiveBounds site quarter) endpoints.1.val
+    {value : PrimitiveTarget.ParentIntegralRequest (primitiveBounds site quarter) endpoints.retained
         frame covered cache initial.val
         (quarter_pos positive) (accuracy / 4)
         (quarter_pos positive) //
@@ -761,7 +778,7 @@ private def primitiveSpatialIntegralRequested
   let allowance := Budget.Aggregate.perTerm (accuracy / 4) cache.parents.length
   have allowancePositive := Budget.Aggregate.perTerm_positive quarterPositive cache.parents.length
   let initial := RequestedParents.acquire cache.covered allowance allowancePositive cache.proper
-  let value := PrimitiveTarget.parentIntegralRequest (primitiveBounds site quarter) endpoints.1.val
+  let value := PrimitiveTarget.parentIntegralRequest (primitiveBounds site quarter) endpoints.retained
     frame covered cache points initial quarterPositive (accuracy / 4) quarterPositive
   have attained := value.accurate
   have paid := four_quarters accuracy
@@ -775,7 +792,7 @@ all original local root/source neighborhoods are equal as COMPLETE values.
 -/
 private def primitiveSpatialRetargeted {localCount : Nat} {target : Fraction.Rational}
     (frame : Paths.Frame (parameter site)) (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0)
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0)
     (original : PrimitiveSumRequest cache.parents localCount target) (next : Fraction.Rational)
     (positive : 0 < next) (minimum : Nat) :
     {actual : PrimitiveSumRequest cache.parents localCount next //
@@ -798,7 +815,7 @@ no successful model/spatial reuse condition is a caller assumption.
 private theorem primitive_spatial_weaker_target_reuses
     {localCount : Nat} {target : Fraction.Rational}
     (frame : Paths.Frame (parameter site)) (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0)
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0)
     (index : Fin cache.parents.length)
     (original : LocalRequest (cache.parents[index.val]'index.isLt) localCount target) (positive : 0 < target) :
     let localTarget := target / 8
@@ -825,7 +842,7 @@ without a successful acquisition or cache-reuse premise.
 -/
 private def primitiveSpatialWeakerRetargeted {localCount : Nat} {target : Fraction.Rational}
     (frame : Paths.Frame (parameter site)) (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0)
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0)
     (original : PrimitiveSumRequest cache.parents localCount target) :
     let next := target + target
     let nextPositive := Arithmetic.add_pos_of_pos_of_nonneg_direct
@@ -855,7 +872,7 @@ integral sample without new observations or a caller-supplied success test.
 -/
 private def primitiveSpatialTighterRetargeted {localCount : Nat} {target : Fraction.Rational}
     (frame : Paths.Frame (parameter site)) (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0)
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0)
     (original : PrimitiveSumRequest cache.parents localCount target) :
     let next := target + target
     let nextPositive := Arithmetic.add_pos_of_pos_of_nonneg_direct
@@ -898,23 +915,23 @@ private def primitiveSpatialSuppliedIntegralRequested
     {localCount : Nat} {target : Fraction.Rational}
     (endpoints : PrimitiveMoveEndpoints site quarter move count) (frame : Paths.Frame (parameter site))
     (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0)
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0)
     (points : PrimitiveSpatialPoints site quarter endpoints frame covered cache)
     (original : PrimitiveSumRequest cache.parents localCount target)
     (accuracy : Fraction.Rational) (positive : 0 < accuracy) :
     let sharePositive := Fraction.Order.Field.div_pos_direct positive (by decide +kernel : (0 : Fraction.Rational) < 4)
     Σ paid : {actual : PrimitiveSumRequest cache.parents localCount (accuracy / 4) //
       actual = original.retarget (accuracy / 4) sharePositive cache.proper},
-    {value : PrimitiveTarget.ParentIntegralRequest (primitiveBounds site quarter) endpoints.1.val
+    {value : PrimitiveTarget.ParentIntegralRequest (primitiveBounds site quarter) endpoints.retained
         frame covered cache paid.val.requestsAtTarget sharePositive (accuracy / 4) sharePositive //
-      value = PrimitiveTarget.parentIntegralRequest (primitiveBounds site quarter) endpoints.1.val
+      value = PrimitiveTarget.parentIntegralRequest (primitiveBounds site quarter) endpoints.retained
         frame covered cache points paid.val.requestsAtTarget sharePositive (accuracy / 4) sharePositive
           (some ⟨paid.val, rfl⟩) ∧
       Norm.Basic.normSq (value.boundary - value.request.integralSample) < accuracy} := by
   dsimp only
   have sharePositive : 0 < accuracy / 4 := Fraction.Order.Field.div_pos_direct positive (by decide +kernel)
   let paid := original.retarget (accuracy / 4) sharePositive cache.proper
-  let value := PrimitiveTarget.parentIntegralRequest (primitiveBounds site quarter) endpoints.1.val
+  let value := PrimitiveTarget.parentIntegralRequest (primitiveBounds site quarter) endpoints.retained
     frame covered cache points paid.requestsAtTarget sharePositive (accuracy / 4) sharePositive (some ⟨paid, rfl⟩)
   have attained := value.accurate
   have combined : 2 * (accuracy / 4 + accuracy / 4) = accuracy := by
@@ -970,22 +987,22 @@ no numerical request family or six-form container.
 private def PaidSourceCoefficient
     {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count : Nat}
     (endpoints : PrimitiveMoveEndpoints site quarter move count)
-    (cache : Source.Cache endpoints.1.val.patch)
+    (cache : Source.Cache endpoints.retained.patch)
     {span : Interval.Bounds} {scalarInside : FixedRootBoxPath.Inside span.lower}
     (scalarReading : Radial.Transport.Reading (spatial site quarter).leg.actual span.lower scalarInside)
-    (sample : ContinuedNeighborhood.Point endpoints.1.val.patch
+    (sample : ContinuedNeighborhood.Point endpoints.retained.patch
       (coordinate site (parameter site) 2 quarter (by decide +kernel) span.lower))
     (channel : Fin 6) (modelFloor scalarFloor : Nat) (target : Fraction.Rational) (positive : 0 < target)
     (sourceAccuracy : AccuracyRequest) :=
   Σ selected : {actual :
       Geometric.Search.Selection
-        (PrimitiveTarget.modelErrorScale (primitiveBounds site quarter) endpoints.1.val (channelData site channel)
+        (PrimitiveTarget.modelErrorScale (primitiveBounds site quarter) endpoints.retained (channelData site channel)
           (Specification.Table.forms (parameter site) channel).denominatorPairs) modelFloor (target / 2) ×
       Geometric.Search.Selection
-        (PrimitiveTarget.samplingErrorScale (primitiveBounds site quarter) endpoints.1.val
+        (PrimitiveTarget.samplingErrorScale (primitiveBounds site quarter) endpoints.retained
           (channelData site channel) accuracy (Specification.Table.forms (parameter site) channel).denominatorPairs)
         scalarFloor (target / 2) //
-      actual = PrimitiveTarget.coefficientSelections (primitiveBounds site quarter) endpoints.1.val
+      actual = PrimitiveTarget.coefficientSelections (primitiveBounds site quarter) endpoints.retained
         (channelData site channel) accuracy modelFloor scalarFloor target positive
         (Specification.Table.forms (parameter site) channel).denominatorPairs},
   Σ requested : {actual : Source.Request cache selected.val.1.stage sourceAccuracy.tolerance //
@@ -998,12 +1015,12 @@ private def PaidSourceCoefficient
       actual = Model.build (span := span) (inside := scalarInside)
         (actual := (spatial site quarter).leg.actual)
         (channelData site channel) scalarReading (spatial site quarter).leg.regular scalarAccuracy},
-  Σ common : {actual : PrimitiveModel endpoints.1.val.patch requested.val.selection.stage
+  Σ common : {actual : PrimitiveModel endpoints.retained.patch requested.val.selection.stage
       ((Specification.Table.forms (parameter site) channel).numerator.scale
         (Specification.Table.forms (parameter site) channel).scale)
       (Specification.Table.forms (parameter site) channel).denominatorPairs //
       actual = requested.val.primitive channel},
-    PaidSourceCoefficientAt site quarter endpoints.1.val.patch scalarReading sample channel scalarAccuracy cell.val
+    PaidSourceCoefficientAt site quarter endpoints.retained.patch scalarReading sample channel scalarAccuracy cell.val
       requested.val.selection.stage requested.val.model requested.val.models.powers requested.val.model_eq common.val
       target
 
@@ -1017,19 +1034,19 @@ strict coefficient payment from those actual observations and floors.
 private def paidCoefficient
     {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count : Nat}
     (endpoints : PrimitiveMoveEndpoints site quarter move count)
-    (cache : Source.Cache endpoints.1.val.patch)
+    (cache : Source.Cache endpoints.retained.patch)
     {span : Interval.Bounds} {scalarInside : FixedRootBoxPath.Inside span.lower}
     (scalarReading : Radial.Transport.Reading (spatial site quarter).leg.actual span.lower scalarInside)
-    (sample : ContinuedNeighborhood.Point endpoints.1.val.patch
+    (sample : ContinuedNeighborhood.Point endpoints.retained.patch
       (coordinate site (parameter site) 2 quarter (by decide +kernel) span.lower))
     (related : NamedEquivalent scalarReading.lift.value.name sample.certificate.value.name)
-    (contained : endpoints.1.val.patch.box.Contains
+    (contained : endpoints.retained.patch.box.Contains
       (coordinate site (parameter site) 2 quarter (by decide +kernel) span.lower))
     (channel : Fin 6) (modelFloor scalarFloor : Nat) (target : Fraction.Rational) (positive : 0 < target)
     (sourceAccuracy : AccuracyRequest) :
     PaidSourceCoefficient site quarter endpoints cache scalarReading sample channel modelFloor scalarFloor target
       positive sourceAccuracy := by
-  let selected := PrimitiveTarget.coefficientSelections (primitiveBounds site quarter) endpoints.1.val
+  let selected := PrimitiveTarget.coefficientSelections (primitiveBounds site quarter) endpoints.retained
     (channelData site channel) accuracy modelFloor scalarFloor target positive
     (Specification.Table.forms (parameter site) channel).denominatorPairs
   let requested := cache.request selected.1.stage sourceAccuracy.tolerance sourceAccuracy.positive
@@ -1047,7 +1064,7 @@ private def paidCoefficient
     (actual := (spatial site quarter).leg.actual) (span := span) (inside := scalarInside)
     (radicand := Paths.polynomial (parameter site))
     (differential := Specification.Table.forms (parameter site) channel)
-    (polynomial := Paths.polynomial (parameter site)) (count := count) (patch := endpoints.1.val.patch)
+    (polynomial := Paths.polynomial (parameter site)) (count := count) (patch := endpoints.retained.patch)
     (sample := sample) (stage := requested.selection.stage)
     (inverse := requested.model) (powers := requested.models.powers)
     (numerator := (Specification.Table.forms (parameter site) channel).numerator.scale
@@ -1057,7 +1074,7 @@ private def paidCoefficient
     cell related rfl (fun location => by rewrite [Dense.Basic.DensePolynomial.eval_scale]; rfl)
     requested.model_eq common contained
   have attained : cell.primitiveResidual common.coefficient < target :=
-    PrimitiveTarget.coefficient_error_lt (primitiveBounds site quarter) endpoints.1.val cell requested.model_eq
+    PrimitiveTarget.coefficient_error_lt (primitiveBounds site quarter) endpoints.retained cell requested.model_eq
       common coefficient accuracy selected.2.stage modelFloor scalarFloor target positive rfl
       requested.selection.lower (Nat.le_refl _)
   exact ⟨⟨selected, rfl⟩, ⟨requested, rfl⟩, ⟨cell, rfl⟩, ⟨common, rfl⟩, ⟨coefficient, attained⟩⟩
@@ -1066,13 +1083,14 @@ private def paidCoefficient
 private def paidSourceCoefficient
     {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count : Nat}
     (endpoints : PrimitiveMoveEndpoints site quarter move count)
-    (cache : Source.Cache endpoints.1.val.patch) (ordered : first ≤ last) (channel : Fin 6)
+    (cache : Source.Cache endpoints.retained.patch) (ordered : first ≤ last) (channel : Fin 6)
     (modelFloor scalarFloor : Nat) (target : Fraction.Rational) (positive : 0 < target)
     (sourceAccuracy : AccuracyRequest) :
-    PaidSourceCoefficient site quarter endpoints cache (span := ⟨first, last, ordered⟩) firstReading endpoints.2.1
+    PaidSourceCoefficient site quarter endpoints cache (span := ⟨first, last, ordered⟩)
+      firstReading endpoints.sourcePoint.1
       channel modelFloor scalarFloor target positive sourceAccuracy :=
-  paidCoefficient site quarter endpoints cache (span := ⟨first, last, ordered⟩) firstReading endpoints.2.1
-    endpoints.2.2 (PrimitiveTarget.source_inside (primitiveBounds site quarter) endpoints.1.val)
+  paidCoefficient site quarter endpoints cache (span := ⟨first, last, ordered⟩) firstReading endpoints.sourcePoint.1
+    endpoints.sourcePoint.2 (PrimitiveTarget.source_inside (primitiveBounds site quarter) endpoints.retained)
     channel modelFloor scalarFloor target positive sourceAccuracy
 
 /-- The actual retained strict-interior Point pays any original selected form at its computed finite model/root stages.
@@ -1085,18 +1103,18 @@ caches; no final inequality or successful comparison is a caller premise.
 private def paidInteriorCoefficient
     {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count : Nat}
     (endpoints : PrimitiveMoveEndpoints site quarter move count)
-    (cache : Source.Cache endpoints.1.val.patch)
+    (cache : Source.Cache endpoints.retained.patch)
     {span : Interval.Bounds} {scalarInside : FixedRootBoxPath.Inside span.lower}
     (scalarReading : Radial.Transport.Reading (spatial site quarter).leg.actual span.lower scalarInside)
     (interior : first < span.lower ∧ span.lower < last)
-    (point : PrimitiveTarget.CurvePoint (primitiveBounds site quarter) endpoints.1.val
+    (point : PrimitiveTarget.CurvePoint (primitiveBounds site quarter) endpoints.retained
       span.lower scalarReading interior)
     (channel : Fin 6) (modelFloor scalarFloor : Nat) (target : Fraction.Rational) (positive : 0 < target)
     (sourceAccuracy : AccuracyRequest) :
     PaidSourceCoefficient site quarter endpoints cache scalarReading point.sample channel modelFloor scalarFloor
       target positive sourceAccuracy :=
   paidCoefficient site quarter endpoints cache scalarReading point.sample point.readingEquivalent
-    (PrimitiveTarget.curve_inside (primitiveBounds site quarter) endpoints.1.val span.lower
+    (PrimitiveTarget.curve_inside (primitiveBounds site quarter) endpoints.retained span.lower
       ⟨interior.1.le, interior.2.le⟩) channel modelFloor scalarFloor target positive sourceAccuracy
 
 /-- Construct all six original source coefficients from the same endpoint Point and complete retained source cache.
@@ -1109,15 +1127,15 @@ owners; the result stores paid requests, not an entry-producing function.
 private def paidSourceCoefficients
     {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count : Nat}
     (endpoints : PrimitiveMoveEndpoints site quarter move count)
-    (cache : Source.Cache endpoints.1.val.patch) (ordered : first ≤ last)
+    (cache : Source.Cache endpoints.retained.patch) (ordered : first ≤ last)
     (modelFloor scalarFloor : Nat) (target : Fraction.Rational) (positive : 0 < target)
     (sourceAccuracy : AccuracyRequest) :
     let forms := DependentVector.ofFn (channelData site)
     PrimitiveTarget.CoefficientRequests (span := ⟨first, last, ordered⟩)
-      (primitiveBounds site quarter) endpoints.1.val firstReading endpoints.2.1 cache forms
+      (primitiveBounds site quarter) endpoints.retained firstReading endpoints.sourcePoint.1 cache forms
       accuracy modelFloor scalarFloor target positive sourceAccuracy :=
   let forms := DependentVector.ofFn (channelData site)
-  PrimitiveTarget.sourceCoefficientRequests (primitiveBounds site quarter) endpoints.1.val endpoints.2
+  PrimitiveTarget.sourceCoefficientRequests (primitiveBounds site quarter) endpoints.retained endpoints.sourcePoint
     last ordered cache forms accuracy modelFloor scalarFloor target positive sourceAccuracy
 
 /-- Construct all six original interior coefficients from one supplied actual CurvePoint and its original Reading.
@@ -1129,77 +1147,78 @@ by the same final Source Request, scalar accuracy and stored root triple.
 private def paidInteriorCoefficients
     {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count : Nat}
     (endpoints : PrimitiveMoveEndpoints site quarter move count)
-    (cache : Source.Cache endpoints.1.val.patch)
+    (cache : Source.Cache endpoints.retained.patch)
     {span : Interval.Bounds} {scalarInside : FixedRootBoxPath.Inside span.lower}
     (scalarReading : Radial.Transport.Reading (spatial site quarter).leg.actual span.lower scalarInside)
     (interior : first < span.lower ∧ span.lower < last)
-    (point : PrimitiveTarget.CurvePoint (primitiveBounds site quarter) endpoints.1.val
+    (point : PrimitiveTarget.CurvePoint (primitiveBounds site quarter) endpoints.retained
       span.lower scalarReading interior)
     (modelFloor scalarFloor : Nat) (target : Fraction.Rational) (positive : 0 < target)
     (sourceAccuracy : AccuracyRequest) :
     let forms := DependentVector.ofFn (channelData site)
-    PrimitiveTarget.CoefficientRequests (primitiveBounds site quarter) endpoints.1.val scalarReading point.sample
+    PrimitiveTarget.CoefficientRequests (primitiveBounds site quarter) endpoints.retained scalarReading point.sample
       cache forms accuracy modelFloor scalarFloor target positive sourceAccuracy :=
   let forms := DependentVector.ofFn (channelData site)
-  PrimitiveTarget.CurvePoint.coefficientRequests (primitiveBounds site quarter) endpoints.1.val point
+  PrimitiveTarget.CurvePoint.coefficientRequests (primitiveBounds site quarter) endpoints.retained point
     cache forms accuracy modelFloor scalarFloor target positive sourceAccuracy
 
 /-- Every actual stored source-channel request pays its requested coefficient target at the retained common stage. -/
 example {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count : Nat}
     (endpoints : PrimitiveMoveEndpoints site quarter move count)
-    (cache : Source.Cache endpoints.1.val.patch) (ordered : first ≤ last)
+    (cache : Source.Cache endpoints.retained.patch) (ordered : first ≤ last)
     (modelFloor scalarFloor : Nat) (target : Fraction.Rational) (positive : 0 < target)
     (sourceAccuracy : AccuracyRequest) (channel : Fin 6) :
     let retained := paidSourceCoefficients site quarter endpoints cache ordered modelFloor scalarFloor
       target positive sourceAccuracy
-    let entry := retained.2.2.2.2.2.get channel
-    entry.1.val.primitiveResidual (retained.2.2.2.1.val.get channel).coefficient < target := by
+    let entry := retained.entries.get channel
+    entry.1.val.primitiveResidual (retained.primitives.get channel).coefficient < target := by
   dsimp only
   exact ((paidSourceCoefficients site quarter endpoints cache ordered modelFloor scalarFloor
-    target positive sourceAccuracy).2.2.2.2.2.get channel).2.property
+    target positive sourceAccuracy).entries.get channel).2.property
 
 /-- Every actual stored interior-channel request pays the same target on its supplied original Point and Reading. -/
 example {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count : Nat}
     (endpoints : PrimitiveMoveEndpoints site quarter move count)
-    (cache : Source.Cache endpoints.1.val.patch)
+    (cache : Source.Cache endpoints.retained.patch)
     {span : Interval.Bounds} {scalarInside : FixedRootBoxPath.Inside span.lower}
     (scalarReading : Radial.Transport.Reading (spatial site quarter).leg.actual span.lower scalarInside)
     (interior : first < span.lower ∧ span.lower < last)
-    (point : PrimitiveTarget.CurvePoint (primitiveBounds site quarter) endpoints.1.val
+    (point : PrimitiveTarget.CurvePoint (primitiveBounds site quarter) endpoints.retained
       span.lower scalarReading interior)
     (modelFloor scalarFloor : Nat) (target : Fraction.Rational) (positive : 0 < target)
     (sourceAccuracy : AccuracyRequest) (channel : Fin 6) :
     let retained := paidInteriorCoefficients site quarter endpoints cache scalarReading interior point
       modelFloor scalarFloor target positive sourceAccuracy
-    let entry := retained.2.2.2.2.2.get channel
-    entry.1.val.primitiveResidual (retained.2.2.2.1.val.get channel).coefficient < target := by
+    let entry := retained.entries.get channel
+    entry.1.val.primitiveResidual (retained.primitives.get channel).coefficient < target := by
   dsimp only
   exact ((paidInteriorCoefficients site quarter endpoints cache scalarReading interior point
-    modelFloor scalarFloor target positive sourceAccuracy).2.2.2.2.2.get channel).2.property
+    modelFloor scalarFloor target positive sourceAccuracy).entries.get channel).2.property
 
 /-- The complete genuine-source operation is the same retained pipeline with its actual original source inputs. -/
 example {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count : Nat}
     (endpoints : PrimitiveMoveEndpoints site quarter move count)
-    (cache : Source.Cache endpoints.1.val.patch) (ordered : first ≤ last) (channel : Fin 6)
+    (cache : Source.Cache endpoints.retained.patch) (ordered : first ≤ last) (channel : Fin 6)
     (modelFloor scalarFloor : Nat) (target : Fraction.Rational) (positive : 0 < target)
     (sourceAccuracy : AccuracyRequest) :
     paidSourceCoefficient site quarter endpoints cache ordered channel modelFloor scalarFloor target positive
       sourceAccuracy =
-    paidCoefficient site quarter endpoints cache (span := ⟨first, last, ordered⟩) firstReading endpoints.2.1
-      endpoints.2.2 (PrimitiveTarget.source_inside (primitiveBounds site quarter) endpoints.1.val)
+    paidCoefficient site quarter endpoints cache (span := ⟨first, last, ordered⟩) firstReading endpoints.sourcePoint.1
+      endpoints.sourcePoint.2 (PrimitiveTarget.source_inside (primitiveBounds site quarter) endpoints.retained)
       channel modelFloor scalarFloor target positive sourceAccuracy := rfl
 
 /-- The whole source result retains the former complete five-cache factory construction after shared factoring. -/
 example {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count : Nat}
     (endpoints : PrimitiveMoveEndpoints site quarter move count)
-    (cache : Source.Cache endpoints.1.val.patch) (ordered : first ≤ last) (channel : Fin 6)
+    (cache : Source.Cache endpoints.retained.patch) (ordered : first ≤ last) (channel : Fin 6)
     (modelFloor scalarFloor : Nat) (target : Fraction.Rational) (positive : 0 < target)
     (sourceAccuracy : AccuracyRequest) :
     paidSourceCoefficient site quarter endpoints cache ordered channel modelFloor scalarFloor target positive
       sourceAccuracy =
-    (show PaidSourceCoefficient site quarter endpoints cache (span := ⟨first, last, ordered⟩) firstReading endpoints.2.1
+    (show PaidSourceCoefficient site quarter endpoints cache (span := ⟨first, last, ordered⟩)
+        firstReading endpoints.sourcePoint.1
       channel modelFloor scalarFloor target positive sourceAccuracy from by
-      let selected := PrimitiveTarget.coefficientSelections (primitiveBounds site quarter) endpoints.1.val
+      let selected := PrimitiveTarget.coefficientSelections (primitiveBounds site quarter) endpoints.retained
         (channelData site channel) accuracy modelFloor scalarFloor target positive
         (Specification.Table.forms (parameter site) channel).denominatorPairs
       let requested := cache.request selected.1.stage sourceAccuracy.tolerance sourceAccuracy.positive
@@ -1217,17 +1236,17 @@ example {move : Parallel.OwnerMove budget geometry data paid dataPaid source sou
         (actual := (spatial site quarter).leg.actual) (span := ⟨first, last, ordered⟩) (inside := firstInside)
         (radicand := Paths.polynomial (parameter site))
         (differential := Specification.Table.forms (parameter site) channel)
-        (polynomial := Paths.polynomial (parameter site)) (count := count) (patch := endpoints.1.val.patch)
-        (sample := endpoints.2.1) (stage := requested.selection.stage)
+        (polynomial := Paths.polynomial (parameter site)) (count := count) (patch := endpoints.retained.patch)
+        (sample := endpoints.sourcePoint.1) (stage := requested.selection.stage)
         (inverse := requested.model) (powers := requested.models.powers)
         (numerator := (Specification.Table.forms (parameter site) channel).numerator.scale
           (Specification.Table.forms (parameter site) channel).scale)
         (pairCount := (Specification.Table.forms (parameter site) channel).denominatorPairs)
         (data := channelData site channel) (source := firstReading) (accuracy := scalarAccuracy)
-        cell endpoints.2.2 rfl (fun location => by rewrite [Dense.Basic.DensePolynomial.eval_scale]; rfl)
-        requested.model_eq common (PrimitiveTarget.source_inside (primitiveBounds site quarter) endpoints.1.val)
+        cell endpoints.sourcePoint.2 rfl (fun location => by rewrite [Dense.Basic.DensePolynomial.eval_scale]; rfl)
+        requested.model_eq common (PrimitiveTarget.source_inside (primitiveBounds site quarter) endpoints.retained)
       have attained : cell.primitiveResidual common.coefficient < target :=
-        PrimitiveTarget.coefficient_error_lt (primitiveBounds site quarter) endpoints.1.val cell requested.model_eq
+        PrimitiveTarget.coefficient_error_lt (primitiveBounds site quarter) endpoints.retained cell requested.model_eq
           common coefficient accuracy selected.2.stage modelFloor scalarFloor target positive rfl
           requested.selection.lower (Nat.le_refl _)
       exact ⟨⟨selected, rfl⟩, ⟨requested, rfl⟩, ⟨cell, rfl⟩, ⟨common, rfl⟩, ⟨coefficient, attained⟩⟩) := rfl
@@ -1236,20 +1255,20 @@ example {move : Parallel.OwnerMove budget geometry data paid dataPaid source sou
 example {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count : Nat}
     (endpoints : PrimitiveMoveEndpoints site quarter move count) (modelFloor scalarFloor : Nat)
     (target : Fraction.Rational) (positive : 0 < target) :
-    let selected := PrimitiveTarget.coefficientSelections (primitiveBounds site quarter) endpoints.1.val
+    let selected := PrimitiveTarget.coefficientSelections (primitiveBounds site quarter) endpoints.retained
       (valueData site) accuracy modelFloor scalarFloor target positive
     selected =
       (let weight := Radial.Differential.Bounds.tangentNumeratorBound (valueData site)
-       let inverseFloor := (Model.comparisonFloor firstReading endpoints.1.val.patch)⁻¹
-       let modelScale := 2 * weight * endpoints.1.val.patch.inverseErrorScale
+       let inverseFloor := (Model.comparisonFloor firstReading endpoints.retained.patch)⁻¹
+       let modelScale := 2 * weight * endpoints.retained.patch.inverseErrorScale
        let sampleScale := 2 * weight * (inverseFloor * inverseFloor) *
-         (16 * (((25 / 4) * (valueData site).gapNorm) + 1) + 4) * accuracy.tolerance
+         (16 * (((25 / 4) * (valueData site).gapNorm.value) + 1) + 4) * accuracy.tolerance
        let halfTarget := target / 2
        have halfPositive : 0 < halfTarget := Fraction.Order.Field.div_pos_direct positive (by decide +kernel)
        (Geometric.Search.Selection.build modelScale selected.1.scaleNonnegative modelFloor halfTarget halfPositive,
          Geometric.Search.Selection.build sampleScale selected.2.scaleNonnegative scalarFloor halfTarget
            halfPositive)) :=
-  PrimitiveTarget.coefficientSelections_zero_eq (primitiveBounds site quarter) endpoints.1.val (valueData site)
+  PrimitiveTarget.coefficientSelections_zero_eq (primitiveBounds site quarter) endpoints.retained (valueData site)
     accuracy modelFloor scalarFloor target positive _ _
 
 end CoefficientPayments
@@ -1269,7 +1288,7 @@ private def PrimitiveSpatialScalarModelRequested
     {localCount : Nat} {target : Fraction.Rational}
     (endpoints : PrimitiveMoveEndpoints site quarter move count) (frame : Paths.Frame (parameter site))
     (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0)
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0)
     (points : PrimitiveSpatialPoints site quarter endpoints frame covered cache)
     (original : PrimitiveSumRequest cache.parents localCount target)
     (initial : Refinement.Piece (valueData site) (spatial site quarter).leg.actual accuracy)
@@ -1277,22 +1296,23 @@ private def PrimitiveSpatialScalarModelRequested
   let sharePositive := Fraction.Order.Field.div_pos_direct positive (by decide +kernel : (0 : Fraction.Rational) < 4)
   Σ paid : {actual : PrimitiveSumRequest cache.parents localCount (requested / 4) //
       actual = original.retarget (requested / 4) sharePositive cache.proper},
-  Σ selections : ParentIntegralRequest.Selections (primitiveBounds site quarter) endpoints.1.val
+  Σ selections : ParentIntegralRequest.Selections (primitiveBounds site quarter) endpoints.retained
       frame covered cache paid.val.requestsAtTarget (requested / 4) sharePositive,
-  Σ scalar : ScalarModels.Precision (primitiveBounds site quarter) endpoints.1.val initial
+  Σ scalar : ScalarModels.Precision (primitiveBounds site quarter) endpoints.retained initial
       selections.val.stage 0 (requested / 4) sharePositive,
-  Σ model : ParentIntegralRequest.Model (primitiveBounds site quarter) endpoints.1.val
+  Σ model : ParentIntegralRequest.Model (primitiveBounds site quarter) endpoints.retained
       frame covered cache paid.val.requestsAtTarget (requested / 4) sharePositive,
-    {value : ParentIntegralRequest (primitiveBounds site quarter) endpoints.1.val
+    {value : ParentIntegralRequest (primitiveBounds site quarter) endpoints.retained
         frame covered cache paid.val.requestsAtTarget sharePositive (requested / 4) sharePositive (some model) //
-      value = PrimitiveTarget.parentIntegralRequest (primitiveBounds site quarter) endpoints.1.val frame covered cache
+      value = PrimitiveTarget.parentIntegralRequest (primitiveBounds site quarter) endpoints.retained
+        frame covered cache
         points paid.val.requestsAtTarget sharePositive (requested / 4) sharePositive
         (some ⟨paid.val, rfl⟩) selections (some model) ∧
-      HEq value.model (ScalarModels.Precision.models (primitiveBounds site quarter) scalar).common ∧
+      HEq value.model scalar.models.common ∧
       Norm.Basic.normSq
-        ((ScalarModels.Precision.models (primitiveBounds site quarter) scalar).common.primitive.value.eval
+        (scalar.models.common.primitive.value.eval
             (coordinate site (parameter site) 2 quarter (by decide +kernel) last) -
-          (ScalarModels.Precision.models (primitiveBounds site quarter) scalar).common.primitive.value.eval
+          scalar.models.common.primitive.value.eval
             (coordinate site (parameter site) 2 quarter (by decide +kernel) first) - value.request.integralSample) <
         requested}
 
@@ -1310,7 +1330,7 @@ private def primitiveSpatialScalarModelRequested
     {localCount : Nat} {target : Fraction.Rational}
     (endpoints : PrimitiveMoveEndpoints site quarter move count) (frame : Paths.Frame (parameter site))
     (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0)
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0)
     (points : PrimitiveSpatialPoints site quarter endpoints frame covered cache)
     (original : PrimitiveSumRequest cache.parents localCount target)
     (initial : Refinement.Piece (valueData site) (spatial site quarter).leg.actual accuracy)
@@ -1320,42 +1340,40 @@ private def primitiveSpatialScalarModelRequested
   dsimp only [PrimitiveSpatialScalarModelRequested]
   have sharePositive : 0 < requested / 4 := Fraction.Order.Field.div_pos_direct positive (by decide +kernel)
   let paid := original.retarget (requested / 4) sharePositive cache.proper
-  let selections : ParentIntegralRequest.Selections (primitiveBounds site quarter) endpoints.1.val
+  let selections : ParentIntegralRequest.Selections (primitiveBounds site quarter) endpoints.retained
       frame covered cache paid.requestsAtTarget (requested / 4) sharePositive :=
-    ⟨PrimitiveTarget.parentPairSelections (primitiveBounds site quarter) endpoints.1.val frame covered cache
+    ⟨PrimitiveTarget.parentPairSelections (primitiveBounds site quarter) endpoints.retained frame covered cache
       paid.requestsAtTarget (Budget.Aggregate.perTerm (requested / 4) cache.parents.length)
       (Budget.Aggregate.perTerm_positive sharePositive cache.parents.length), rfl⟩
-  let scalar := ScalarModels.precision (primitiveBounds site quarter) endpoints.1.val
+  let scalar := ScalarModels.precision (primitiveBounds site quarter) endpoints.retained
     initial selections.val.stage 0 (requested / 4) sharePositive
-  let models := ScalarModels.Precision.models (primitiveBounds site quarter) scalar
-  have commonEq : models.common = PrimitiveModel.ofIndex endpoints.1.val.patch scalar.modelStage
-      (differentialNumerator (⟨0⟩ : Differential 1)) := by
-    obtain ⟨⟨inverse, inverseEq⟩, powers, common⟩ := models
+  let models := scalar.models
+  have commonEq : models.common = PrimitiveModel.ofIndex endpoints.retained.patch scalar.modelStage
+      (differentialNumerator standardDifferential) := by
+    obtain ⟨_, inverseEq, _, _, _, commonEq⟩ := models
     cases inverseEq
-    exact ScalarModels.common_eq (primitiveBounds site quarter)
-      (numerator := (Specification.valueSpecification (parameter site) 0).numerator)
-      (pairCount := 0) (supplied := none)
-      ⟨⟨_, rfl⟩, powers, common⟩
-  let retainedModel : ParentIntegralRequest.Model (primitiveBounds site quarter) endpoints.1.val
+    exact commonEq
+  let retainedModel : ParentIntegralRequest.Model (primitiveBounds site quarter) endpoints.retained
       frame covered cache paid.requestsAtTarget (requested / 4) sharePositive :=
     ⟨scalar.modelStage, ⟨models.common, commonEq,
       scalar.coefficients.1.lower.trans
         (ScalarModels.Precision.modelStage_ge (primitiveBounds site quarter) scalar)⟩⟩
-  let parent := PrimitiveTarget.parentIntegralRequest (primitiveBounds site quarter) endpoints.1.val frame covered cache
+  let parent := PrimitiveTarget.parentIntegralRequest (primitiveBounds site quarter) endpoints.retained
+    frame covered cache
     points paid.requestsAtTarget sharePositive (requested / 4) sharePositive (some ⟨paid, rfl⟩)
     selections (some retainedModel)
   have sameModel := PrimitiveTarget.parentIntegralRequest_model_retained (primitiveBounds site quarter)
-    endpoints.1.val frame covered cache points paid.requestsAtTarget sharePositive (requested / 4) sharePositive
+    endpoints.retained frame covered cache points paid.requestsAtTarget sharePositive (requested / 4) sharePositive
     (some ⟨paid, rfl⟩) selections retainedModel
   have boundary := PrimitiveTarget.parentIntegralRequest_boundary_retained (primitiveBounds site quarter)
-    endpoints.1.val frame covered cache points paid.requestsAtTarget sharePositive (requested / 4) sharePositive
+    endpoints.retained frame covered cache points paid.requestsAtTarget sharePositive (requested / 4) sharePositive
     (some ⟨paid, rfl⟩) selections retainedModel
-  have attained := ParentIntegralRequest.accurate (primitiveBounds site quarter) parent
+  have attained := parent.accurate
   rewrite [boundary] at attained
   have combined : 2 * (requested / 4 + requested / 4) = requested := by
     rewrite [show 2 * (requested / 4 + requested / 4) = (requested / 4) * 4 by ring0]
     exact Fraction.Field.div_mul_cancel_of_ne _ _ (by decide +kernel)
-  let result : {value : ParentIntegralRequest (primitiveBounds site quarter) endpoints.1.val
+  let result : {value : ParentIntegralRequest (primitiveBounds site quarter) endpoints.retained
       frame covered cache paid.requestsAtTarget sharePositive (requested / 4) sharePositive (some retainedModel) //
     value = parent ∧ HEq value.model models.common ∧
     Norm.Basic.normSq (models.common.primitive.value.eval
@@ -1371,7 +1389,9 @@ private def anchoredEndpoints
     {move : Parallel.OwnerMove budget geometry data paid dataPaid source sourceAgreement} {count : Nat}
     (retained : PrimitiveTarget.Anchored (primitiveBounds site quarter) move count) :
     PrimitiveMoveEndpoints site quarter move count :=
-  ⟨⟨retained.target, by unfold primitiveMovePoint; exact retained.target_eq⟩, retained.sourcePoint⟩
+  { retained := retained.target
+    retained_eq := by unfold primitiveMovePoint; exact retained.target_eq
+    sourcePoint := retained.sourcePoint }
 
 /-- The original scalar cell requests and their paid discrepancy from the supplied spatial sample.
 
@@ -1384,7 +1404,7 @@ private def ScalarSpatialLayerRequests
     {localCount : Nat} {target : Fraction.Rational}
     (retained : PrimitiveTarget.Anchored (primitiveBounds site quarter) move count)
     (frame : Paths.Frame (parameter site)) (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0)
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0)
     (points : PrimitiveTarget.ParentPoints (primitiveBounds site quarter) retained.target retained.sourcePoint
       frame covered cache)
     (original : PrimitiveSumRequest cache.parents localCount target)
@@ -1394,7 +1414,7 @@ private def ScalarSpatialLayerRequests
       frame covered cache points original initial (requested / 4)
       (Fraction.Order.Field.div_pos_direct positive (by decide +kernel))) : Type 1 :=
   let scalar := compared.2.2.1
-  let models := ScalarModels.Precision.models (primitiveBounds site quarter) scalar
+  let models := scalar.models
   Σ layer : {actual : Refinement.Layer initial scalar.taylor.stage //
       actual = initial.layerAt scalar.taylor.stage},
     {_requests : ScalarModels.LayerRequests (primitiveBounds site quarter) retained
@@ -1413,7 +1433,7 @@ private def scalarSpatialLayerRequests
     {localCount : Nat} {target : Fraction.Rational}
     (retained : PrimitiveTarget.Anchored (primitiveBounds site quarter) move count)
     (frame : Paths.Frame (parameter site)) (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0)
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0)
     (points : PrimitiveTarget.ParentPoints (primitiveBounds site quarter) retained.target retained.sourcePoint
       frame covered cache)
     (original : PrimitiveSumRequest cache.parents localCount target)
@@ -1427,7 +1447,7 @@ private def scalarSpatialLayerRequests
       requested positive compared := by
   dsimp only [ScalarSpatialLayerRequests]
   let scalar := compared.2.2.1
-  let models := ScalarModels.Precision.models (primitiveBounds site quarter) scalar
+  let models := scalar.models
   let layer := initial.layerAt scalar.taylor.stage
   let prepared := PrimitiveTarget.curveSource (primitiveBounds site quarter) retained.target
   let requests := ScalarModels.Precision.requests (primitiveBounds site quarter) retained scalar prepared
@@ -1458,7 +1478,7 @@ private def ScalarSpatialRequest
     {localCount : Nat} {target : Fraction.Rational}
     (retained : PrimitiveTarget.Anchored (primitiveBounds site quarter) move count)
     (frame : Paths.Frame (parameter site)) (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0)
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0)
     (points : PrimitiveTarget.ParentPoints (primitiveBounds site quarter) retained.target retained.sourcePoint
       frame covered cache)
     (original : PrimitiveSumRequest cache.parents localCount target)
@@ -1484,7 +1504,7 @@ private def scalarSpatialRequest
     {localCount : Nat} {target : Fraction.Rational}
     (retained : PrimitiveTarget.Anchored (primitiveBounds site quarter) move count)
     (frame : Paths.Frame (parameter site)) (covered : Parallel.Covered geometry source)
-    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block ⟨0⟩ 0)
+    (cache : ParentCache (curve := Periods.Fibre.frameCurve frame) covered.block standardDifferential 0)
     (points : PrimitiveTarget.ParentPoints (primitiveBounds site quarter) retained.target retained.sourcePoint
       frame covered cache)
     (original : PrimitiveSumRequest cache.parents localCount target)

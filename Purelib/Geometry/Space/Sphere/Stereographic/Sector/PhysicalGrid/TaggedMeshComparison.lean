@@ -6,6 +6,7 @@ import Purelib.Geometry.Rational.Box.Bounds.Diameter
 import Purelib.Data.List.Membership
 import Purelib.Data.List.Rat.Linear
 import Purelib.Tactic.Ring
+import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Density
 
 /-!
 # Original cut-tree and physical-grid comparison

@@ -4,12 +4,14 @@ public import Purelib.LinearAlgebra.SpectralFlow.Clusters.EventCandidate
 public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Spectrum
 public import Purelib.Polynomial.Dense.Companion
 public import Purelib.Data.Fin.Product.Code
+import Purelib.Data.Fin
 import Purelib.LinearAlgebra.Matrix.Arithmetic
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Vector.Basic
 import Purelib.Polynomial.Dense.Bivariate.Specialization
 import Purelib.Tactic.Ring
 meta import Purelib.Elab.ConstructiveInjectivity
+import Purelib.LinearAlgebra.SpectralFlow.Clusters.MonicShape
 
 /-! A finite pencil candidate source for one retained algebraic event. -/
 
@@ -18,7 +20,7 @@ public section
 namespace Purelib.LinearAlgebra.SpectralFlow.Clusters
 
 open Purelib.Data.Gaussian.Basic (Canonical)
-open Purelib.Data.Fin.Product
+open Purelib.Data.Fin (divNat modNat divNat_mkDivMod modNat_mkDivMod mkDivMod_divNat_modNat)
 open Purelib.LinearAlgebra renaming Matrix → SquareMatrix
 open Purelib.LinearAlgebra.Matrix
 open Purelib.LinearAlgebra.PolynomialMatrix
@@ -295,10 +297,10 @@ This matrix is a candidate-source construction; root coverage requires a separat
 def eventBlockCompanion (n d : Nat) (coefficients : List (SquareMatrix Canonical d)) :
     SquareMatrix Canonical (n * d) :=
   SquareMatrix.matrixOfFn fun row column =>
-    let spectralRow := Code.left row
-    let spectralColumn := Code.left column
-    let parameterRow := Code.right row
-    let parameterColumn := Code.right column
+    let spectralRow := divNat row
+    let spectralColumn := divNat column
+    let parameterRow := modNat row
+    let parameterColumn := modNat column
     if spectralRow.val + 1 < n then
       if spectralColumn.val = spectralRow.val + 1 ∧ parameterRow = parameterColumn then 1 else 0
     else -(Purelib.Data.List.getD coefficients spectralColumn.val Arithmetic.zero) parameterRow parameterColumn
@@ -306,30 +308,24 @@ def eventBlockCompanion (n d : Nat) (coefficients : List (SquareMatrix Canonical
 /-- Read one block entry using its original spectral and parameter indices. -/
 theorem eventBlockCompanion_apply {n d : Nat} (coefficients : List (SquareMatrix Canonical d))
     (spectralRow spectralColumn : Fin n) (parameterRow parameterColumn : Fin d) :
-    eventBlockCompanion n d coefficients (Code.encode (spectralRow, parameterRow))
-      (Code.encode (spectralColumn, parameterColumn)) =
+    eventBlockCompanion n d coefficients (Fin.mkDivMod spectralRow parameterRow)
+      (Fin.mkDivMod spectralColumn parameterColumn) =
     if spectralRow.val + 1 < n then
       if spectralColumn.val = spectralRow.val + 1 ∧ parameterRow = parameterColumn then 1 else 0
     else -(Purelib.Data.List.getD coefficients spectralColumn.val Arithmetic.zero) parameterRow parameterColumn := by
-  rw [eventBlockCompanion, SquareMatrix.matrixOfFn_apply, Code.left_encode, Code.left_encode,
-    Code.right_encode, Code.right_encode]
+  rw [eventBlockCompanion, SquareMatrix.matrixOfFn_apply, divNat_mkDivMod, divNat_mkDivMod,
+    modNat_mkDivMod, modNat_mkDivMod]
 
 /-- The original spectral and parameter power coordinates in the block matrix's row-major order. -/
 def eventBlockPowers (n d : Nat) (spectral parameter : Canonical) : Purelib.Data.Vector Canonical (n * d) :=
-  vectorOfFn fun index => spectral ^ (Code.left index).val * parameter ^ (Code.right index).val
+  vectorOfFn fun index => spectral ^ (divNat index).val * parameter ^ (modNat index).val
 
 /-- Read the same two original exponents at a displayed bounded coordinate pair. -/
 theorem eventBlockPowers_apply {n d : Nat} (spectral parameter : Canonical)
     (i : Fin n) (j : Fin d) :
-    eventBlockPowers n d spectral parameter (Code.encode (i, j)) = spectral ^ i.val * parameter ^ j.val := by
+    eventBlockPowers n d spectral parameter (Fin.mkDivMod i j) = spectral ^ i.val * parameter ^ j.val := by
   unfold eventBlockPowers
-  rw [vectorOfFn_apply, Code.left_encode, Code.right_encode]
-
-private theorem mkDivMod_eq_encode {n d : Nat} (i : Fin n) (j : Fin d) :
-    Fin.mkDivMod i j = Code.encode (i, j) := by
-  apply Fin.ext
-  change d * i.val + j.val = i.val * d + j.val
-  rw [Nat.mul_comm]
+  rw [vectorOfFn_apply, divNat_mkDivMod, modNat_mkDivMod]
 
 /-- A nonterminal spectral block advances the retained power-vector coordinate exactly.
 
@@ -338,13 +334,13 @@ either value to be a root. -/
 theorem eventBlockCompanion_shift {n d : Nat} (coefficients : List (SquareMatrix Canonical d))
     (spectral parameter : Canonical) (i : Fin n) (j : Fin d) (next : i.val + 1 < n) :
     SquareMatrix.Multiplication.matrixVector (eventBlockCompanion n d coefficients)
-      (eventBlockPowers n d spectral parameter) (Code.encode (i, j)) =
-        spectral * eventBlockPowers n d spectral parameter (Code.encode (i, j)) := by
+      (eventBlockPowers n d spectral parameter) (Fin.mkDivMod i j) =
+        spectral * eventBlockPowers n d spectral parameter (Fin.mkDivMod i j) := by
   let target : Fin n := ⟨i.val + 1, next⟩
   rw [SquareMatrix.Multiplication.matrixVector_apply, sumFin_product]
   have rows :
       sumFin (fun column : Fin n => sumFin (fun entry : Fin d =>
-        eventBlockCompanion n d coefficients (Code.encode (i, j)) (Fin.mkDivMod column entry) *
+        eventBlockCompanion n d coefficients (Fin.mkDivMod i j) (Fin.mkDivMod column entry) *
           eventBlockPowers n d spectral parameter (Fin.mkDivMod column entry))) =
       sumFin (fun column : Fin n => if column = target then spectral ^ target.val * parameter ^ j.val else 0) := by
     apply sumFin_congr
@@ -357,7 +353,7 @@ theorem eventBlockCompanion_shift {n d : Nat} (coefficients : List (SquareMatrix
             if entry = j then spectral ^ target.val * parameter ^ entry.val else 0) := by
           apply sumFin_congr
           intro entry
-          rw [mkDivMod_eq_encode, eventBlockCompanion_apply, ite_eq_left next, eventBlockPowers_apply]
+          rw [eventBlockCompanion_apply, ite_eq_left next, eventBlockPowers_apply]
           have selected : target.val = i.val + 1 := rfl
           by_cases equal : entry = j
           · subst entry
@@ -370,7 +366,7 @@ theorem eventBlockCompanion_shift {n d : Nat} (coefficients : List (SquareMatrix
         _ = sumFin (fun _ : Fin d => (0 : Canonical)) := by
           apply sumFin_congr
           intro entry
-          rw [mkDivMod_eq_encode, eventBlockCompanion_apply, ite_eq_left next, eventBlockPowers_apply]
+          rw [eventBlockCompanion_apply, ite_eq_left next, eventBlockPowers_apply]
           have different : column.val ≠ i.val + 1 := by
             intro equal
             apply same
@@ -390,7 +386,7 @@ arbitrary sample values, including nonroots. -/
 theorem eventBlockCompanion_terminal {n d : Nat} (coefficients : List (SquareMatrix Canonical d))
     (spectral parameter : Canonical) (i : Fin n) (j : Fin d) (last : ¬ i.val + 1 < n) :
     SquareMatrix.Multiplication.matrixVector (eventBlockCompanion n d coefficients)
-      (eventBlockPowers n d spectral parameter) (Code.encode (i, j)) =
+      (eventBlockPowers n d spectral parameter) (Fin.mkDivMod i j) =
         -sumFin (fun column : Fin n => spectral ^ column.val *
           SquareMatrix.Multiplication.matrixVector
             (Purelib.Data.List.getD coefficients column.val Arithmetic.zero)
@@ -401,14 +397,43 @@ theorem eventBlockCompanion_terminal {n d : Nat} (coefficients : List (SquareMat
   rw [SquareMatrix.Multiplication.matrixVector_apply, ← sumFin_mul_left, ← sumFin_neg]
   apply sumFin_congr
   intro entry
-  rw [mkDivMod_eq_encode, eventBlockCompanion_apply, ite_eq_right last, eventBlockPowers_apply, vectorOfFn_apply]
+  rw [eventBlockCompanion_apply, ite_eq_right last, eventBlockPowers_apply, vectorOfFn_apply]
   ring1
 
 /-- A positive spectral dimension and positive parameter degree supply a unit power coordinate. -/
 theorem eventBlockPowers_first {n d : Nat} (spectral parameter : Canonical) (spectralPositive : 0 < n)
     (parameterPositive : 0 < d) :
-    eventBlockPowers n d spectral parameter (Code.encode (⟨0, spectralPositive⟩, ⟨0, parameterPositive⟩)) = 1 := by
+    eventBlockPowers n d spectral parameter (Fin.mkDivMod ⟨0, spectralPositive⟩ ⟨0, parameterPositive⟩) = 1 := by
   rw [eventBlockPowers_apply, pow_zero, pow_zero, one_mul]
+
+set_option genInjectivity false in
+/-- Defining equations for the companion, coefficient matrices, and block companion of an event candidate source. -/
+structure EventCandidateMatrixLaws {n : Nat} {piece : RawPiece n} {cache : CoefficientCache piece}
+    {q : GaussianPolynomial} {ambient : Box} {track : WindingOneTrack q ambient}
+    (root : CertifiedName track) (view : NormalizedCache cache) (input : FTA.Positive.Input.PositiveInput q)
+    (event : CertifiedName track) (companion : Companion q)
+    (coefficients : List (SquareMatrix Canonical q.natDegree))
+    (matrix : SquareMatrix Canonical (n * q.natDegree)) : Prop where
+  /-- The event is the same retained original root. -/
+  event_eq : event = root
+  /-- The companion uses the original positive-degree certificate. -/
+  companion_eq : companion = Companion.ofPositive q input.degreePositive
+  /-- Every coefficient matrix comes from the same retained characteristic and companion. -/
+  coefficients_eq : coefficients = companionCoefficients view companion
+  /-- The block matrix uses exactly those original coefficient matrices. -/
+  matrix_eq : matrix = eventBlockCompanion n q.natDegree coefficients
+
+set_option genInjectivity false in
+/-- Defining equations for the pencil, isolation, and factor-root caches of an event candidate source. -/
+structure EventCandidatePencilLaws {m : Nat} (matrix : SquareMatrix Canonical m)
+    (pencil : Pencil.Certificate matrix) (isolation : FTA.Multiplicity.Basic.BoxResult pencil.polynomial)
+    (roots : FactorRootCaches (resultFactors isolation)) : Prop where
+  /-- The pencil is computed from the same retained block matrix. -/
+  pencil_eq : pencil = Pencil.prepare matrix
+  /-- Isolation uses exactly the same cached pencil scalar. -/
+  isolation_eq : isolation = FTA.Multiplicity.Build.isolateByBoxes pencil.polynomial
+  /-- Root caches use exactly the factor list returned by this isolation. -/
+  roots_eq : roots = FactorRootCaches.build (resultFactors isolation)
 
 set_option genInjectivity false in
 /-- A retained pencil and its original isolation attempt for one algebraic parameter event.
@@ -420,32 +445,22 @@ structure EventCandidateSource {n : Nat} {piece : RawPiece n} {cache : Coefficie
     (root : CertifiedName track) (view : NormalizedCache cache) (input : FTA.Positive.Input.PositiveInput q) where
   /-- The original event root owner. -/
   event : CertifiedName track
-  /-- The event is the same retained original root. -/
-  event_eq : event = root
   /-- The actual companion of the original event polynomial. -/
   companion : Companion q
-  /-- The companion uses the original positive-degree certificate. -/
-  companion_eq : companion = Companion.ofPositive q input.degreePositive
   /-- The original characteristic tail evaluated at that companion. -/
   coefficients : List (SquareMatrix Canonical q.natDegree)
-  /-- Every coefficient matrix comes from the same retained characteristic and companion. -/
-  coefficients_eq : coefficients = companionCoefficients view companion
   /-- The block companion built from those retained coefficient matrices. -/
   matrix : SquareMatrix Canonical (n * q.natDegree)
-  /-- The block matrix uses exactly those original coefficient matrices. -/
-  matrix_eq : matrix = eventBlockCompanion n q.natDegree coefficients
   /-- The actual checked or fallback pencil certificate on that matrix. -/
   pencil : Pencil.Certificate matrix
-  /-- The pencil is computed from the same retained block matrix. -/
-  pencil_eq : pencil = Pencil.prepare matrix
   /-- The actual isolation result for the pencil's own scalar polynomial. -/
   isolation : FTA.Multiplicity.Basic.BoxResult pencil.polynomial
-  /-- Isolation uses exactly the same cached pencil scalar. -/
-  isolation_eq : isolation = FTA.Multiplicity.Build.isolateByBoxes pencil.polynomial
   /-- The original root caches for every returned candidate factor. -/
   roots : FactorRootCaches (resultFactors isolation)
-  /-- Root caches use exactly the factor list returned by this isolation. -/
-  roots_eq : roots = FactorRootCaches.build (resultFactors isolation)
+  /-- Defining equations for the event, companion, coefficients, and block companion matrix. -/
+  matrixLaws : EventCandidateMatrixLaws root view input event companion coefficients matrix
+  /-- Defining equations for the pencil, isolation, and factor-root caches. -/
+  pencilLaws : EventCandidatePencilLaws matrix pencil isolation roots
 
 constructive_injectivity EventCandidateSource
 
@@ -460,7 +475,7 @@ def prepareEventCandidateSource {n : Nat} {piece : RawPiece n} {cache : Coeffici
   let pencil := Pencil.prepare matrix
   let isolation := FTA.Multiplicity.Build.isolateByBoxes pencil.polynomial
   let roots := FactorRootCaches.build (resultFactors isolation)
-  ⟨root, rfl, companion, rfl, coefficients, rfl, matrix, rfl, pencil, rfl, isolation, rfl, roots, rfl⟩
+  ⟨root, companion, coefficients, matrix, pencil, isolation, roots, ⟨rfl, rfl, rfl, rfl⟩, ⟨rfl, rfl, rfl⟩⟩
 
 /-- Enumerate the original factor and degree indices of the same candidate isolation. -/
 def EventCandidateSource.indices {n : Nat} {piece : RawPiece n} {cache : CoefficientCache piece}
@@ -515,10 +530,10 @@ theorem EventCandidateSource.terminal_action {n : Nat} {piece : RawPiece n} {cac
     (parameterRoot : q.eval parameter = 0)
     (i : Fin n) (j : Fin q.natDegree) (last : ¬ i.val + 1 < n) :
     SquareMatrix.Multiplication.matrixVector source.matrix
-      (eventBlockPowers n q.natDegree spectral parameter) (Code.encode (i, j)) =
+      (eventBlockPowers n q.natDegree spectral parameter) (Fin.mkDivMod i j) =
         -sumFin (fun column : Fin n => spectral ^ column.val *
           (Purelib.Data.List.getD view.table.coeffs.tail.reverse column.val 0).eval parameter * parameter ^ j.val) := by
-  rw [source.matrix_eq, eventBlockCompanion_terminal _ _ _ _ _ last, source.coefficients_eq]
+  rw [source.matrixLaws.matrix_eq, eventBlockCompanion_terminal _ _ _ _ _ last, source.matrixLaws.coefficients_eq]
   apply congrArg Neg.neg
   apply sumFin_congr
   intro column
@@ -610,7 +625,7 @@ theorem EventCandidateSource.coefficientResidual_factor {n : Nat} {piece : RawPi
     source.coefficientResidual parameter column row =
       q.eval parameter * source.coefficientError parameter column row := by
   unfold EventCandidateSource.coefficientResidual EventCandidateSource.coefficientError
-  rw [source.coefficients_eq, companionCoefficients_getD]
+  rw [source.matrixLaws.coefficients_eq, companionCoefficients_getD]
   have powers : (vectorOfFn fun entry : Fin q.natDegree => parameter ^ entry.val) =
       source.companion.powers parameter := by
     apply vector_ext
@@ -626,7 +641,7 @@ theorem EventCandidateSource.coefficientResidual_eq_zero {n : Nat} {piece : RawP
     (source : EventCandidateSource root view input) (parameter : Canonical) (parameterRoot : q.eval parameter = 0)
     (column : Fin n) (row : Fin q.natDegree) : source.coefficientResidual parameter column row = 0 := by
   unfold EventCandidateSource.coefficientResidual
-  rw [source.coefficients_eq, companionCoefficients_getD]
+  rw [source.matrixLaws.coefficients_eq, companionCoefficients_getD]
   have powers : (vectorOfFn fun entry : Fin q.natDegree => parameter ^ entry.val) =
       source.companion.powers parameter := by
     apply vector_ext
@@ -644,14 +659,14 @@ theorem EventCandidateSource.terminal_residual {n : Nat} {piece : RawPiece n} {c
     {root : CertifiedName track} {view : NormalizedCache cache} {input : FTA.Positive.Input.PositiveInput q}
     (source : EventCandidateSource root view input) (spectral parameter : Canonical)
     (i : Fin n) (j : Fin q.natDegree) (last : ¬ i.val + 1 < n) :
-    spectral * eventBlockPowers n q.natDegree spectral parameter (Code.encode (i, j)) -
+    spectral * eventBlockPowers n q.natDegree spectral parameter (Fin.mkDivMod i j) -
         SquareMatrix.Multiplication.matrixVector source.matrix
-          (eventBlockPowers n q.natDegree spectral parameter) (Code.encode (i, j)) =
+          (eventBlockPowers n q.natDegree spectral parameter) (Fin.mkDivMod i j) =
       Bivariate.Basic.eval view.table spectral parameter * parameter ^ j.val +
         sumFin (fun column : Fin n => spectral ^ column.val * source.coefficientResidual parameter column j) := by
   have lastEq : i.val + 1 = n :=
     Nat.le_antisymm (Nat.succ_le_of_lt i.isLt) (Nat.le_of_not_gt last)
-  rw [source.matrix_eq, eventBlockCompanion_terminal _ _ _ _ _ last, eventBlockPowers_apply,
+  rw [source.matrixLaws.matrix_eq, eventBlockCompanion_terminal _ _ _ _ _ last, eventBlockPowers_apply,
     normalized_characteristic_power_sum, add_mul, ← sumFin_mul_right]
   have difference : sumFin (fun column : Fin n => spectral ^ column.val *
       source.coefficientResidual parameter column j) =
@@ -684,9 +699,9 @@ theorem EventCandidateSource.terminal_residual_factored {n : Nat} {piece : RawPi
     {root : CertifiedName track} {view : NormalizedCache cache} {input : FTA.Positive.Input.PositiveInput q}
     (source : EventCandidateSource root view input) (spectral parameter : Canonical)
     (i : Fin n) (j : Fin q.natDegree) (last : ¬ i.val + 1 < n) :
-    spectral * eventBlockPowers n q.natDegree spectral parameter (Code.encode (i, j)) -
+    spectral * eventBlockPowers n q.natDegree spectral parameter (Fin.mkDivMod i j) -
         SquareMatrix.Multiplication.matrixVector source.matrix
-          (eventBlockPowers n q.natDegree spectral parameter) (Code.encode (i, j)) =
+          (eventBlockPowers n q.natDegree spectral parameter) (Fin.mkDivMod i j) =
       Bivariate.Basic.eval view.table spectral parameter * parameter ^ j.val + q.eval parameter *
         sumFin (fun column : Fin n => spectral ^ column.val * source.coefficientError parameter column j) := by
   rw [source.terminal_residual spectral parameter i j last, ← sumFin_mul_left]
@@ -703,8 +718,8 @@ def EventCandidateSource.blockResidual {n : Nat} {piece : RawPiece n} {cache : C
     (source : EventCandidateSource root view input) (spectral parameter : Canonical) :
     Purelib.Data.Vector Canonical (n * q.natDegree) :=
   vectorOfFn fun row =>
-    let i := Code.left row
-    let j := Code.right row
+    let i := divNat row
+    let j := modNat row
     if i.val + 1 < n then 0 else
       Bivariate.Basic.eval view.table spectral parameter * parameter ^ j.val +
         sumFin (fun column : Fin n => spectral ^ column.val * source.coefficientResidual parameter column j)
@@ -722,14 +737,14 @@ theorem EventCandidateSource.blockResidual_apply {n : Nat} {piece : RawPiece n} 
       spectral * eventBlockPowers n q.natDegree spectral parameter row -
         SquareMatrix.Multiplication.matrixVector source.matrix (eventBlockPowers n q.natDegree spectral parameter)
           row := by
-  let i := Code.left row
-  let j := Code.right row
-  have rowEq : Code.encode (i, j) = row := Code.encode_decode row
+  let i := divNat row
+  let j := modNat row
+  have rowEq : Fin.mkDivMod i j = row := mkDivMod_divNat_modNat row
   rw [← rowEq]
   unfold EventCandidateSource.blockResidual
-  rw [vectorOfFn_apply, Code.left_encode, Code.right_encode]
+  rw [vectorOfFn_apply, divNat_mkDivMod, modNat_mkDivMod]
   by_cases next : i.val + 1 < n
-  · rw [ite_eq_left next, source.matrix_eq, eventBlockCompanion_shift _ _ _ _ _ next, sub_self]
+  · rw [ite_eq_left next, source.matrixLaws.matrix_eq, eventBlockCompanion_shift _ _ _ _ _ next, sub_self]
   · rw [ite_eq_right next]
     exact (source.terminal_residual spectral parameter i j next).symm
 
@@ -744,8 +759,8 @@ theorem EventCandidateSource.polynomial_residual {n : Nat} {piece : RawPiece n} 
     source.pencil.polynomial.eval spectral =
       SquareMatrix.Multiplication.matrixVector
         (Evaluation.evalMatrix spectral source.pencil.data.inverse) (source.blockResidual spectral parameter)
-        (Code.encode (⟨0, positive⟩, ⟨0, input.degreePositive⟩)) := by
-  let index := Code.encode (⟨0, positive⟩, ⟨0, input.degreePositive⟩)
+        (Fin.mkDivMod ⟨0, positive⟩ ⟨0, input.degreePositive⟩) := by
+  let index := Fin.mkDivMod ⟨0, positive⟩ ⟨0, input.degreePositive⟩
   have scalar := source.pencil.residual_component spectral (eventBlockPowers n q.natDegree spectral parameter) index
   rw [eventBlockPowers_first spectral parameter positive input.degreePositive, mul_one] at scalar
   have residual :
@@ -765,8 +780,8 @@ def EventCandidateSource.factoredBlockResidual {n : Nat} {piece : RawPiece n} {c
     (source : EventCandidateSource root view input) (spectral parameter : Canonical) :
     Purelib.Data.Vector Canonical (n * q.natDegree) :=
   vectorOfFn fun row =>
-    let i := Code.left row
-    let j := Code.right row
+    let i := divNat row
+    let j := modNat row
     if i.val + 1 < n then 0 else
       Bivariate.Basic.eval view.table spectral parameter * parameter ^ j.val + q.eval parameter *
         sumFin (fun column : Fin n => spectral ^ column.val * source.coefficientError parameter column j)
@@ -778,14 +793,14 @@ theorem EventCandidateSource.factoredBlockResidual_apply {n : Nat} {piece : RawP
     (source : EventCandidateSource root view input) (spectral parameter : Canonical)
     (row : Fin (n * q.natDegree)) :
     source.factoredBlockResidual spectral parameter row = source.blockResidual spectral parameter row := by
-  let i := Code.left row
-  let j := Code.right row
-  have rowEq : Code.encode (i, j) = row := Code.encode_decode row
+  let i := divNat row
+  let j := modNat row
+  have rowEq : Fin.mkDivMod i j = row := mkDivMod_divNat_modNat row
   rw [← rowEq, source.blockResidual_apply]
   unfold EventCandidateSource.factoredBlockResidual
-  rw [vectorOfFn_apply, Code.left_encode, Code.right_encode]
+  rw [vectorOfFn_apply, divNat_mkDivMod, modNat_mkDivMod]
   by_cases next : i.val + 1 < n
-  · rw [ite_eq_left next, source.matrix_eq, eventBlockCompanion_shift _ _ _ _ _ next, sub_self]
+  · rw [ite_eq_left next, source.matrixLaws.matrix_eq, eventBlockCompanion_shift _ _ _ _ _ next, sub_self]
   · rw [ite_eq_right next]
     exact (source.terminal_residual_factored spectral parameter i j next).symm
 
@@ -800,7 +815,7 @@ theorem EventCandidateSource.polynomial_residual_factored {n : Nat} {piece : Raw
     source.pencil.polynomial.eval spectral =
       SquareMatrix.Multiplication.matrixVector
         (Evaluation.evalMatrix spectral source.pencil.data.inverse) (source.factoredBlockResidual spectral parameter)
-        (Code.encode (⟨0, positive⟩, ⟨0, input.degreePositive⟩)) := by
+        (Fin.mkDivMod ⟨0, positive⟩ ⟨0, input.degreePositive⟩) := by
   have same : source.blockResidual spectral parameter = source.factoredBlockResidual spectral parameter := by
     apply vector_ext
     intro row

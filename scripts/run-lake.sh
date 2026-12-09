@@ -102,6 +102,7 @@ if [[ -n $mode ]]; then
   export LEAN_SYSROOT=${settings[0]} LEAN_GITHASH=${settings[2]}
   export CCL_CORE_PREFIX=${settings[4]}
   export LEAN_NUM_THREADS=${settings[5]} PURELIB_COMPILER_THREADS=${settings[6]}
+  export PURELIB_TOTAL_CORES=$(( settings[5] * settings[6] ))
   export PATH="$LEAN_SYSROOT/bin:${settings[1]}/bin:$PATH" LAKE_OVERRIDE_LEAN=true ELAN_NO_UPDATE_CHECK=1
   unset CCL_MODULE_DIRECTORY CCL_MODULE_WORKERS
   export PURELIB_NATIVE_BUILD=1

@@ -1025,39 +1025,45 @@ theorem zero_of_mul_zero_of_ne_zero {x y : BallValue} (hx : ¬ IsZero x) (hxy : 
 
 /-- `RingEval` instance on `BallValue`. -/
 @[expose] def ringEval : RingEval BallValue where
-  ofGaussian := ofGaussian
-  add := add
-  neg := neg
-  sub := sub
-  mul := mul
-  pow := pow
-  eqv := ApproxEq
-  isZero := IsZero
-  eqv_refl := approxEq_refl
-  eqv_symm := approxEq_symm
-  eqv_trans := approxEq_trans
-  isZero_iff _ := Iff.rfl
-  isZero_of_not_not := isZero_of_not_not
-  add_congr := add_congr
-  neg_congr := neg_congr
-  sub_congr := sub_congr
-  mul_congr := mul_congr
-  add_assoc := add_assoc
-  add_comm := add_comm
-  zero_add := zero_add
-  neg_add_cancel := neg_add_cancel
-  sub_eq_add_neg _ _ := approxEq_refl _
-  mul_assoc := mul_assoc
-  mul_comm := mul_comm
-  one_mul := one_mul
-  left_distrib := left_distrib
-  pow_zero _ := approxEq_refl _
-  pow_succ _ _ := approxEq_refl _
-  ofGaussian_add := ofGaussian_add
-  ofGaussian_neg := ofGaussian_neg
-  ofGaussian_mul := ofGaussian_mul
-  ofGaussian_ne_zero := ofGaussian_ne_zero
-  zero_of_mul_zero_of_ne_zero := zero_of_mul_zero_of_ne_zero
+  toEvalStructure :=
+    { ofGaussian := ofGaussian
+      add := add
+      neg := neg
+      sub := sub
+      mul := mul
+      pow := pow
+      eqv := ApproxEq
+      isZero := IsZero }
+  equivalence :=
+    { eqv_refl := approxEq_refl
+      eqv_symm := approxEq_symm
+      eqv_trans := approxEq_trans
+      isZero_iff := fun _ => Iff.rfl
+      isZero_of_not_not := isZero_of_not_not
+      add_congr := add_congr
+      neg_congr := neg_congr
+      sub_congr := sub_congr
+      mul_congr := mul_congr }
+  arithmetic :=
+    { additive :=
+        { add_assoc := add_assoc
+          add_comm := add_comm
+          zero_add := zero_add
+          neg_add_cancel := neg_add_cancel
+          sub_eq_add_neg := fun _ _ => approxEq_refl _ }
+      multiplicative :=
+        { mul_assoc := mul_assoc
+          mul_comm := mul_comm
+          one_mul := one_mul
+          left_distrib := left_distrib
+          pow_zero := fun _ => approxEq_refl _
+          pow_succ := fun _ _ => approxEq_refl _ } }
+  embedding :=
+    { ofGaussian_add := ofGaussian_add
+      ofGaussian_neg := ofGaussian_neg
+      ofGaussian_mul := ofGaussian_mul
+      ofGaussian_ne_zero := ofGaussian_ne_zero
+      zero_of_mul_zero_of_ne_zero := zero_of_mul_zero_of_ne_zero }
 
 /-! ## Quantitative `NormSqLe` and `NormSqGe` predicates -/
 
@@ -2190,7 +2196,7 @@ theorem root_of_unity_sep {d : Nat} (hd : 2 ≤ d) {w : BallValue}
 
 /-- Left distributivity of multiplication over subtraction on `BallValue`. -/
 theorem mul_sub (a b c : BallValue) : ApproxEq (mul a (sub b c)) (sub (mul a b) (mul a c)) :=
-  approxEq_trans (ringEval.left_distrib a b (neg c))
+  approxEq_trans (ringEval.arithmetic.left_distrib a b (neg c))
     (add_congr (approxEq_refl _) (ringEval.mul_neg a c))
 
 /-- Right distributivity of multiplication over subtraction on `BallValue`. -/

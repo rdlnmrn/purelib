@@ -1,10 +1,12 @@
 module
 
-public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift.Tangent.Frame
+public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift.Tangent
+public import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift
+import Purelib.Geometry.Surfaces.Implicit.Mesh.Section.Lift.Tangent.Frame
 public import Purelib.Geometry.Surfaces.Implicit.Jet.Transversal
 import Purelib.Algebra.FiniteSum.Fin
 import Purelib.Data.Rat.Fraction.Field
-import Purelib.Geometry.Space.Tetrahedron.Fiber.Tangent
+public import Purelib.Geometry.Space.Tetrahedron.Fiber.Tangent
 import Purelib.Tactic.Ring
 
 /-! # Anchoring the actual transversal tangent to the original affine face -/

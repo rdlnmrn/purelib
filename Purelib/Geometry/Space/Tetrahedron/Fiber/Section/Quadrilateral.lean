@@ -149,29 +149,50 @@ public def corner {values : Fin 4 → Rational} (cut : Quadrilateral values) : F
       cut.negativeOne cut.positiveThree)
 
 set_option genInjectivity false in
+/-- Matched masses sent from one negative vertex to the two positive vertices. -/
+private structure MassRow where
+  /-- Mass sent to the first positive vertex. -/
+  first : Rational
+  /-- Mass sent to the second positive vertex. -/
+  second : Rational
+
+set_option genInjectivity false in
 /-- A match of the two original negative masses to the two original positive masses. -/
 private structure Match (n₀ n₁ p₀ p₁ : Rational) where
-  /-- Mass on the first negative to first positive crossing. -/
-  m₀₀ : Rational
-  /-- Mass on the first negative to second positive crossing. -/
-  m₀₁ : Rational
-  /-- Mass on the second negative to first positive crossing. -/
-  m₁₀ : Rational
-  /-- Mass on the second negative to second positive crossing. -/
-  m₁₁ : Rational
+  /-- Matched masses leaving the first negative vertex. -/
+  firstRow : MassRow
+  /-- Matched masses leaving the second negative vertex. -/
+  secondRow : MassRow
   /-- The four matched masses are nonnegative. -/
-  nonnegative : 0 ≤ m₀₀ ∧ 0 ≤ m₀₁ ∧ 0 ≤ m₁₀ ∧ 0 ≤ m₁₁
+  nonnegative : 0 ≤ firstRow.first ∧ 0 ≤ firstRow.second ∧ 0 ≤ secondRow.first ∧ 0 ≤ secondRow.second
   /-- The row and column sums recover the four supplied masses. -/
-  margins : m₀₀ + m₀₁ = n₀ ∧ m₁₀ + m₁₁ = n₁ ∧ m₀₀ + m₁₀ = p₀ ∧ m₀₁ + m₁₁ = p₁
+  margins : firstRow.first + firstRow.second = n₀ ∧ secondRow.first + secondRow.second = n₁ ∧
+    firstRow.first + secondRow.first = p₀ ∧ firstRow.second + secondRow.second = p₁
   /-- One of the two off-diagonal entries is zero. -/
-  triangle : m₀₁ = 0 ∨ m₁₀ = 0
+  triangle : firstRow.second = 0 ∨ secondRow.first = 0
+
+/-- Mass on the first negative to first positive crossing. -/
+private abbrev Match.m₀₀ {n₀ n₁ p₀ p₁ : Rational} (matched : Match n₀ n₁ p₀ p₁) : Rational :=
+  matched.firstRow.first
+
+/-- Mass on the first negative to second positive crossing. -/
+private abbrev Match.m₀₁ {n₀ n₁ p₀ p₁ : Rational} (matched : Match n₀ n₁ p₀ p₁) : Rational :=
+  matched.firstRow.second
+
+/-- Mass on the second negative to first positive crossing. -/
+private abbrev Match.m₁₀ {n₀ n₁ p₀ p₁ : Rational} (matched : Match n₀ n₁ p₀ p₁) : Rational :=
+  matched.secondRow.first
+
+/-- Mass on the second negative to second positive crossing. -/
+private abbrev Match.m₁₁ {n₀ n₁ p₀ p₁ : Rational} (matched : Match n₀ n₁ p₀ p₁) : Rational :=
+  matched.secondRow.second
 
 /-- Match the first pair up to their minimum, then match the three remaining pairs. -/
 private def matchMass {n₀ n₁ p₀ p₁ : Rational}
     (nn₀ : 0 ≤ n₀) (nn₁ : 0 ≤ n₁) (np₀ : 0 ≤ p₀) (np₁ : 0 ≤ p₁)
     (balance : n₀ + n₁ = p₀ + p₁) : Match n₀ n₁ p₀ p₁ :=
   if smaller : n₀ ≤ p₀ then
-    ⟨n₀, 0, p₀ - n₀, p₁, ⟨nn₀, Basic.le_refl _, Arithmetic.sub_nonneg_direct smaller, np₁⟩,
+    ⟨⟨n₀, 0⟩, ⟨p₀ - n₀, p₁⟩, ⟨nn₀, Basic.le_refl _, Arithmetic.sub_nonneg_direct smaller, np₁⟩,
       ⟨add_zero _, by
         calc
           _ = (p₀ + p₁) - n₀ := by ring1
@@ -180,7 +201,7 @@ private def matchMass {n₀ n₁ p₀ p₁ : Rational}
         by ring1, zero_add _⟩, Or.inl rfl⟩
   else
     have larger := (Arithmetic.lt_of_not_ge_direct smaller).le
-    ⟨p₀, n₀ - p₀, 0, n₁, ⟨np₀, Arithmetic.sub_nonneg_direct larger, Basic.le_refl _, nn₁⟩,
+    ⟨⟨p₀, n₀ - p₀⟩, ⟨0, n₁⟩, ⟨np₀, Arithmetic.sub_nonneg_direct larger, Basic.le_refl _, nn₁⟩,
       ⟨by ring1, zero_add _, add_zero _, by
         calc
           _ = (n₀ + n₁) - p₀ := by ring1
@@ -509,11 +530,11 @@ public def locate {values : Fin 4 → Rational} (cut : Quadrilateral values) (po
   have choose : weights 1 = 0 ∨ weights 2 = 0 := by
     rcases matched.triangle with left | right
     · apply Or.inl
-      change coefficient matched.m₀₁ a d = 0
+      change coefficient matched.firstRow.second a d = 0
       rewrite [left, coefficient, Fraction.Field.zero_div_direct, Fraction.Field.zero_div_direct]
       exact zero_add _
     · apply Or.inr
-      change coefficient matched.m₁₀ b c = 0
+      change coefficient matched.secondRow.first b c = 0
       rewrite [right, coefficient, Fraction.Field.zero_div_direct, Fraction.Field.zero_div_direct]
       exact zero_add _
   exact ⟨⟨weights, nonnegative, total⟩, choose, recover⟩

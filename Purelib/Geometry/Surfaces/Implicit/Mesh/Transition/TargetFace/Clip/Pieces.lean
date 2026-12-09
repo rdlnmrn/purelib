@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Mesh.Transition.TargetFace.Clip
-public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Partition.Interpolant.Triangle.Refinement
+import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Partition.Interpolant.Triangle.Refinement
 -- Read the existing refinement's exact saved vector cache instead of rebuilding the projected points.
 -- The original ofCorners and its zero-image constructor determine the stored target point function.
 import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.Partition.Interpolant.Triangle

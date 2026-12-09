@@ -6,7 +6,7 @@ import Purelib.Algebra.Ring.IntCast
 import Purelib.Algebra.NatCast
 import Purelib.Data.GaussianInt.Pair.Basic
 import Purelib.Data.Rat.Fraction
-public import Purelib.Data.ComplexContinuedFraction.Hurwitz.Trace
+public import Purelib.NumberTheory.Approximation.Hurwitz.Trace
 import Purelib.Data.Gaussian.Basic
 import Purelib.Data.Gaussian.Field
 import Purelib.Data.Gaussian.Norm.Basic

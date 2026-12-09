@@ -41,7 +41,6 @@ import Purelib.Polynomial.Geometry.Grid.Walks
 import Purelib.Riemann.Branches.ClearSheetContinuation
 import Purelib.Riemann.Branches.PreparedSheetContinuationCore
 import Purelib.Riemann.Integration.PreparedConstantModels
-import Purelib.Riemann.Integration.PreparedDirectDyadicRefinementsCore
 import Purelib.Riemann.Integration.PreparedSubdivisionModelCore
 import Purelib.Riemann.Meshes.FramedPuncturedGrid
 import Purelib.Riemann.Meshes.PuncturedGridFaces
@@ -142,7 +141,7 @@ theorem paired_numerical_area_bound
     (sample : RequestedNewtonPrimitiveSide.FullAreaRequest
       (OuterPreparation.band prepared differential) (PeriodMatrix.standardDifferential other) genus
       comparison.parents.parents areaTarget) :
-    Data.Gaussian.Norm.Basic.normSq sample.2.2.1.areaValue ≤
+    Data.Gaussian.Norm.Basic.normSq sample.numerical.areaValue ≤
 
         pairedDensityCharge
         comparison other := by
@@ -150,17 +149,17 @@ theorem paired_numerical_area_bound
   let otherProfile := ((preparation.profiles.get index).differentials.profiles.get other)
   have movements := fun parent member =>
     (comparison.parents_onBoundary (parent := parent) member).movement_le
-  have bounds := sample.2.1.bank.block_bounds otherProfile movements
+  have bounds := sample.prepared.bank.block_bounds otherProfile movements
   have nonnegative := Fraction.Order.Arithmetic.mul_nonneg_direct
     (add_nonneg (PreparedNewtonBandSamples.Sample.preparedDensity_nonnegative band.sample ((preparation.profiles.get
       index).differentials.profiles.get differential) band.errorPositive.le)
       (PreparedNewtonBandSamples.Sample.preparedDensity_nonnegative band.sample otherProfile band.errorPositive.le))
     (grid.bands.box index).diagonalSq_nonneg
-  have estimate := PairedAreaBlocks.blocks_area_bound sample.2.1.bank.incrementBlocks
+  have estimate := PairedAreaBlocks.blocks_area_bound sample.prepared.bank.incrementBlocks
     nonnegative (fun block member => (bounds block member).1)
     (fun block member => (bounds block member).2)
-  rw [sample.2.1.bank.incrementBlocks_length] at estimate
-  rw [sample.2.2.1.area_eq]
+  rw [sample.prepared.bank.incrementBlocks_length] at estimate
+  rw [sample.numerical.area_eq]
   exact estimate
 
 /-- Transfer the numerical density estimate to the actual requested primitive path on these same parents, paying the
@@ -171,14 +170,14 @@ theorem paired_primitive_area_bound
     (sample : RequestedNewtonPrimitiveSide.FullAreaRequest
       (OuterPreparation.band prepared differential) (PeriodMatrix.standardDifferential other) genus
       comparison.parents.parents areaTarget) :
-    Data.Gaussian.Norm.Basic.normSq sample.2.2.2.val.areaValue ≤
+    Data.Gaussian.Norm.Basic.normSq sample.primitive.areaValue ≤
       2 * (areaTarget +
         pairedDensityCharge
         comparison other) := by
   have estimate := (Data.Gaussian.Norm.Bounds.normSq_add_le_two
-    (sample.2.2.2.val.areaValue - sample.2.2.1.areaValue) sample.2.2.1.areaValue).trans
+    (sample.primitive.areaValue - sample.numerical.areaValue) sample.numerical.areaValue).trans
     (Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
-      (Fraction.Order.Arithmetic.add_le_add_direct sample.2.2.2.property.1
+      (Fraction.Order.Arithmetic.add_le_add_direct sample.area_le
 
           (paired_numerical_area_bound
           comparison other sample)) (by decide))

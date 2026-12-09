@@ -8,7 +8,7 @@ import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.LinearAlgebra.Matrix.Basic
 public import Purelib.LinearAlgebra.Matrix.Integral.Word
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Init.Prelude
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 
@@ -37,9 +37,7 @@ each homology matrix, and proves that this finite fold is exactly the dual
 
 open Purelib.Approximation
 
-open Purelib.Riemann.Integration.LegendreGaussManin
-open Purelib.Riemann.Integration.LegendreModularMonodromy
-open Purelib.Riemann.Integration.LegendreFractionalAction
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 
 /-- Independently prepared finite words with the same exact folded matrix produce operationally equivalent
 single-product outputs. -/

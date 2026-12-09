@@ -1,18 +1,13 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Curvature.Period.Transversal
+public import Purelib.Geometry.Surfaces.Implicit.GaussMap.Jacobian
 public import Purelib.Data.Rat.Sign.Basic
 import Purelib.Data.Int.Arithmetic
 import Purelib.Data.Rat.Fraction.Order.Field
 import Purelib.Tactic.Ring
 
-/-! # Gauss-map determinants of the original rational implicit jets
-
-A normal is represented by the original gradient. The oriented sphere
-area uses the alternating determinant of that representative and its
-two variations. Removing the radial component of either variation
-does not change this determinant.
--/
+/-! Read the exact Gauss numerator in rational quarter-period units. -/
 
 namespace Purelib.Geometry.Surfaces.Implicit
 
@@ -23,57 +18,6 @@ open Purelib.LinearAlgebra.Coordinates3 (Matrix3)
 open Purelib.LinearAlgebra.Coordinates3 renaming Vector → Vector3
 
 namespace GaussMap
-
-/-- The oriented area numerator of a normal representative and its two parameter variations. -/
-@[expose] public def areaNumerator (normal first second : Vector3 Rational) : Rational :=
-  Vector3.determinant first second normal
-
-/-- The area numerator reads the signed determinant of the two variations and the original normal. -/
-public theorem areaNumerator_eq (normal first second : Vector3 Rational) :
-    areaNumerator normal first second = Vector3.determinant first second normal := (rfl)
-
-/-- Adding radial components to the two original variations preserves the signed area numerator. -/
-public theorem areaNumerator_add_radial (normal first second : Vector3 Rational) (a b : Rational) :
-    areaNumerator normal (first.add (normal.scale a)) (second.add (normal.scale b)) =
-      areaNumerator normal first second := by
-  unfold areaNumerator Vector3.add Vector3.scale Vector3.determinant
-  ring1
-
-/-- The Hessian action transforms the area numerator by the original adjugate. -/
-private theorem areaNumerator_hessian (normal first second : Vector3 Rational) (ambient : Matrix3 Rational) :
-    areaNumerator normal (ambient.rowMul first) (ambient.rowMul second) =
-      Graph.pairing ambient.adjugate normal (first.cross second) := by
-  unfold areaNumerator Vector3.determinant Graph.pairing Matrix3.rowMul Matrix3.adjugate Vector3.dot Vector3.cross
-  ring1
-
-/-- The exact Gauss-map numerator of the original gradient and the two corrected tangent directions.
-
-The two variations are the original Hessian applied to the two spatial
-directions of the implicit chart. Their normal components may be
-discarded by the radial invariance of the area numerator.
--/
-@[expose] public def transversalNumerator (gradient transversal first second : Vector3 Rational)
-    (ambient : Matrix3 Rational) : Rational :=
-  areaNumerator gradient (ambient.rowMul (Transversal.tangent gradient transversal first))
-    (ambient.rowMul (Transversal.tangent gradient transversal second))
-
-/-- The transversal numerator reads the actual two corrected Hessian directions. -/
-public theorem transversalNumerator_def (gradient transversal first second : Vector3 Rational)
-    (ambient : Matrix3 Rational) : transversalNumerator gradient transversal first second ambient =
-      areaNumerator gradient (ambient.rowMul (Transversal.tangent gradient transversal first))
-        (ambient.rowMul (Transversal.tangent gradient transversal second)) := (rfl)
-
-/-- The original Gauss-map numerator is the curvature cofactor times the oriented transversal ratio. -/
-public theorem transversalNumerator_eq (gradient transversal first second : Vector3 Rational)
-    (ambient : Matrix3 Rational) (regular : gradient.dot transversal ≠ 0) :
-    transversalNumerator gradient transversal first second ambient =
-      Graph.pairing ambient.adjugate gradient gradient *
-        (Vector3.determinant first second transversal / gradient.dot transversal) := by
-  unfold transversalNumerator
-  rw [areaNumerator_hessian, Transversal.cross_tangents _ _ _ _ regular,
-    Vector3.dot_comm transversal (first.cross second), Vector3.scalar_triple_product]
-  unfold Graph.pairing
-  rw [Vector3.dot_scale_right, Fraction.Field.mul_comm]
 
 /-- Read the original Gauss-map numerator in the same rational quarter-period units as the implicit chart. -/
 public def periodDensity (gradient transversal first second : Vector3 Rational)
@@ -108,16 +52,21 @@ public theorem periodDensity_eq (gradient transversal first second : Vector3 Rat
 
 /-- A positively oriented regular chart keeps the exact sign of the normal-area numerator. -/
 public theorem periodDensity_sign (gradient transversal first second : Vector3 Rational)
-    (ambient : Matrix3 Rational) (time : Rational) (regular : 0 < gradient.dot transversal)
-    (frame : 0 < Vector3.determinant first second transversal) :
+    (ambient : Matrix3 Rational) (time : Rational)
+    (oriented : 0 < Vector3.determinant first second transversal * gradient.dot transversal) :
     sign (periodDensity gradient transversal first second ambient time) =
       sign (transversalNumerator gradient transversal first second ambient) := by
-  have denominator := Transversal.periodDenominator_pos gradient transversal first second time regular.ne' frame.ne'
+  have frameNe : Vector3.determinant first second transversal ≠ 0 := fun zero => by
+    rw [zero, zero_mul] at oriented
+    exact oriented.2 (le_rfl)
+  have regularNe : gradient.dot transversal ≠ 0 := fun zero => by
+    rw [zero, mul_zero] at oriented
+    exact oriented.2 (le_rfl)
+  have denominator := Transversal.periodDenominator_pos gradient transversal first second time regularNe frameNe
   unfold periodDensity
-  rw [Fraction.Field.div_eq_mul_inv_direct, sign_mul,
+  rw [mul_assoc, Fraction.Field.div_eq_mul_inv_direct, sign_mul,
     sign_of_pos (Fraction.Order.Field.inv_pos_direct denominator), Purelib.Data.Int.Arithmetic.mul_one,
-    sign_mul, sign_of_pos regular, Purelib.Data.Int.Arithmetic.mul_one,
-    sign_mul, sign_of_pos frame, Purelib.Data.Int.Arithmetic.mul_one]
+    sign_mul, sign_of_pos oriented, Purelib.Data.Int.Arithmetic.mul_one]
 
 end GaussMap
 

@@ -9,7 +9,6 @@ import Purelib.Examples.RationalFunctions.MappedBoxSewing.CoframeTriangle.Angula
 import Purelib.Examples.RationalFunctions.MappedBoxSewing.CoframeTriangle.RawRadialCanonical
 
 import Purelib.Approximation.Gaussian.Geometric
-import Purelib.Approximation.Gaussian.Coherent.Additive.Sum
 import Purelib.Approximation.Gaussian.Coherent.Additive.Sum.Observation
 import Purelib.Approximation.Gaussian.Name.Coherent
 import Purelib.Approximation.Gaussian.Equivalence
@@ -38,7 +37,6 @@ private def terminalPeriod : NamedEquivalent Period.output.name period.1.name :=
 
 /-- The final comparison keeps the original terminal-to-raw and raw-to-period controllers in their exact order. -/
 private theorem terminal_period_original : terminalPeriod = terminalRaw.trans RawWord.sourcePeriod := by rfl
-
 
 end Coframe.Triangle.Angular.Source.Boundary.FaceGreen
 

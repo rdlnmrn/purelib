@@ -1,7 +1,7 @@
 module
 
 public import Purelib.Riemann.Normalization.ContinuedInverseRoot.Primitive.Bounds
-public import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian.Readback
+import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian.Readback
 import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian
 import Purelib.Algebra.Quadratic.Pair.Polynomial.Derivative
 import Purelib.Polynomial.Dense.Power
@@ -46,7 +46,8 @@ variable {polynomial : Coefficients} {count : Nat}
 /-- Select the corresponding retained original geometric scale without recomputing its scalar factors. -/
 @[expose] def PrimitiveBounds.scale {sample : Point patch point} (bounds : PrimitiveBounds sample)
     (pairs : Fin 3) : Fraction.Rational :=
-  if pairs.val = 0 then bounds.inverseScale else if pairs.val = 1 then bounds.cubeScale else bounds.fifthScale
+  if pairs.val = 0 then bounds.scales.inverseScale
+  else if pairs.val = 1 then bounds.scales.cubeScale else bounds.scales.fifthScale
 
 /-- Every selected original primitive power has a nonnegative retained geometric scale. -/
 theorem PrimitiveBounds.scale_nonnegative {sample : Point patch point} (bounds : PrimitiveBounds sample)
@@ -164,6 +165,24 @@ theorem PrimitiveDenotation.imaginary_norm {sample : Point patch point} {pairs :
   rfl
 
 set_option genInjectivity false in
+/-- Compilation and cached-reading equalities for one actual spatial primitive value. -/
+structure PrimitiveValueLaws {discriminant : Canonical} (coord : Canonical)
+    (numerator source spatial : Coefficients) (pair : Algebra.Quadratic.Pair Canonical discriminant)
+    (oddEval root factor value linear residual : Canonical) : Prop where
+  /-- The retained polynomial is the original compiled spatial primitive. -/
+  polynomial_eq : spatial = source
+  /-- The actual source table reads the original numerator times the same retained model power at this point. -/
+  compiled : source.eval coord = numerator.eval coord * oddEval
+  /-- The retained factor belongs to the original numerator and source coordinate. -/
+  factor_eq : factor = numerator.eval coord
+  /-- The scalar value reads that exact retained spatial polynomial. -/
+  value_eq : value = spatial.eval coord
+  /-- The original divided coefficient cache and shared witness produce this exact linear reading. -/
+  linear_eq : linear = pair.re + pair.im * root
+  /-- The retained residual belongs to these exact two cached readings. -/
+  residual_eq : residual = value - linear
+
+set_option genInjectivity false in
 /-- One actual spatial primitive reading compared with its original cached quadratic denotation.
 
 The original primitive polynomial retains its exact compilation equation in
@@ -179,26 +198,17 @@ structure PrimitiveValue {sample : Point patch point} {depth : Nat} {model : Mod
   denotation_eq : denotation = original
   /-- The actual original spatial primitive polynomial at this source model stage. -/
   polynomial : Coefficients
-  /-- The retained polynomial is the original compiled spatial primitive. -/
-  polynomial_eq : polynomial = source
-  /-- The actual source table reads the original numerator times the same retained model power at this point. -/
-  compiled : source.eval point = numerator.eval point * (primitivePolynomial powers pairs).eval point
   /-- The cached original numerator factor at the same actual source point. -/
   factor : Canonical
-  /-- The retained factor belongs to the original numerator and source coordinate. -/
-  factor_eq : factor = numerator.eval point
   /-- The cached actual source primitive polynomial evaluation at the original point. -/
   value : Canonical
-  /-- The scalar value reads that exact retained spatial polynomial. -/
-  value_eq : value = polynomial.eval point
   /-- The cached scalar reading of the original divided coefficients at the shared original root witness. -/
   linear : Canonical
-  /-- The original divided coefficient cache and shared witness produce this exact linear reading. -/
-  linear_eq : linear = denotation.value.re + denotation.value.im * reading.root
   /-- The cached actual difference between the original source primitive and its shared-root linear reading. -/
   residual : Canonical
-  /-- The retained residual belongs to these exact two cached readings. -/
-  residual_eq : residual = value - linear
+  /-- Compilation and cached-reading equalities for the retained primitive value. -/
+  laws : PrimitiveValueLaws point numerator source polynomial denotation.value
+    ((primitivePolynomial powers pairs).eval point) reading.root factor value linear residual
 
 constructive_injectivity PrimitiveValue
 
@@ -222,7 +232,47 @@ certificate, so the potentially large source polynomial is not reevaluated. -/
     exact factorReading.trans sourceReading.symm
   let linear := original.value.re + original.value.im * reading.root
   let residual := value - linear
-  ⟨original, rfl, source, rfl, compiled, factor.val, factor.property, value, value_eq, linear, rfl, residual, rfl⟩
+  ⟨original, rfl, source, factor.val, value, linear, residual,
+    ⟨rfl, compiled, factor.property, value_eq, rfl, rfl⟩⟩
+
+namespace PrimitiveValue
+
+variable {sample : Point patch point} {depth : Nat} {model : Model polynomial patch.base.box}
+    {powers : OddPowers model.value} {reading : PrimitiveReading sample depth model powers}
+    {pairs : Fin 3} {numerator : Coefficients} {original : PrimitiveDenotation sample pairs numerator}
+    {source : Coefficients}
+
+/-- The retained polynomial is the original compiled spatial primitive. -/
+theorem polynomial_eq (value : PrimitiveValue reading pairs numerator original source) :
+    value.polynomial = source :=
+  value.laws.polynomial_eq
+
+/-- The actual source table reads the original numerator times the same retained model power at this point. -/
+theorem compiled (value : PrimitiveValue reading pairs numerator original source) :
+    source.eval point = numerator.eval point * (primitivePolynomial powers pairs).eval point :=
+  value.laws.compiled
+
+/-- The retained factor belongs to the original numerator and source coordinate. -/
+theorem factor_eq (value : PrimitiveValue reading pairs numerator original source) :
+    value.factor = numerator.eval point :=
+  value.laws.factor_eq
+
+/-- The scalar value reads that exact retained spatial polynomial. -/
+theorem value_eq (value : PrimitiveValue reading pairs numerator original source) :
+    value.value = value.polynomial.eval point :=
+  value.laws.value_eq
+
+/-- The original divided coefficient cache and shared witness produce this exact linear reading. -/
+theorem linear_eq (value : PrimitiveValue reading pairs numerator original source) :
+    value.linear = value.denotation.value.re + value.denotation.value.im * reading.root :=
+  value.laws.linear_eq
+
+/-- The retained residual belongs to these exact two cached readings. -/
+theorem residual_eq (value : PrimitiveValue reading pairs numerator original source) :
+    value.residual = value.value - value.linear :=
+  value.laws.residual_eq
+
+end PrimitiveValue
 
 /-- The cached linear reading consumes the original primitive denotation and the same retained root witness. -/
 theorem PrimitiveValue.linear_readback {sample : Point patch point} {depth : Nat}

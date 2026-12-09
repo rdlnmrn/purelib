@@ -1,14 +1,11 @@
 module
 
-public import Purelib.LinearAlgebra.Matrix.Hermitian.Path.Inventory
-public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Coherent
-public import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Spectrum
+import Purelib.LinearAlgebra.PolynomialMatrix.Characteristic.Spectrum
 public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Rectangle
 import Purelib.LinearAlgebra.SpectralFlow.Clusters.Classification
-public import Purelib.LinearAlgebra.SpectralFlow.Clusters.CellCount
-public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Fibre
-public import Purelib.LinearAlgebra.SpectralFlow.Clusters.Fibre.Weight
-import Purelib.LinearAlgebra.SpectralFlow.Clusters.Fibre.Corridor
+import Purelib.LinearAlgebra.SpectralFlow.Clusters.CellCount
+import Purelib.LinearAlgebra.SpectralFlow.Clusters.Fibre.Readback
+import Purelib.LinearAlgebra.SpectralFlow.Clusters.Fibre.Weight
 
 import TestPurelib.LinearAlgebra.Matrix.HermitianAdmission.Harness
 
@@ -27,9 +24,6 @@ open Purelib.Data.Gaussian.Norm.Basic (normSq)
 open Purelib.LinearAlgebra.SpectralFlow.Clusters
 open Purelib.Riemann.RootContinuation.CoherentRoot
 open TestPurelib.LinearAlgebra.Matrix
-
-universe u
-open TestPurelib.LinearAlgebra.Matrix.HermitianAdmission
 
 namespace TestPurelib.LinearAlgebra.Matrix.HermitianAdmission
 
@@ -54,13 +48,9 @@ private theorem clusterHermitian : CoefficientHermitian clusterPiece := by
 private def clusterCell : ParameterCell clusterPiece :=
   ⟨0, 1 / 16, by decide +kernel, by decide +kernel, by decide +kernel⟩
 
-/-- The full piece is retained for the insufficient-payment regression. -/
-private def wideClusterCell : ParameterCell clusterPiece :=
-  ⟨0, 1, by decide +kernel, by decide +kernel, by decide +kernel⟩
-
 /-- Check original scan classifications and multiplicities from one retained slice. -/
 private def checkSliceFibre {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fraction.Rational}
-    (hermitian : CoefficientHermitian piece) {spectrum : RationalSpectrum piece t}
+    {spectrum : BoxSpectrum piece t}
     {target : Geometry.Rational.Box} {budget : Nat} (fibre : OwnerFibre spectrum target budget)
     (expectedInside expectedUnresolved expectedWeight : Nat) : IO Unit := do
   unless fibre.val.length == 1 && fibre.inside.length == expectedInside && fibre.outside.isEmpty &&
@@ -71,7 +61,7 @@ private def checkSliceFibre {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fractio
   | [entry] =>
     have member : entry ∈ fibre.inside := by rw [inside]; exact List.Mem.head _
     have samples := fibre.inside_samples entry member
-    have zero := OwnerFibre.inside_root_zero hermitian fibre entry member
+    have zero := OwnerFibre.inside_root_zero fibre entry
     have covered := fibre.covers entry.1
     let _ := samples
     let _ := zero
@@ -92,8 +82,8 @@ public def checkCellFibres {n : Nat} {piece : RawPiece n} (hermitian : Coefficie
     heightPositive proper prepared.leftBoundary prepared.rightBoundary second inside prepared.outcome
   match fibres with
   | some (firstFibre, ⟨_, secondFibre⟩) =>
-    checkSliceFibre hermitian firstFibre expectedInside expectedUnresolved expectedWeight
-    checkSliceFibre hermitian secondFibre expectedInside expectedUnresolved expectedWeight
+    checkSliceFibre firstFibre expectedInside expectedUnresolved expectedWeight
+    checkSliceFibre secondFibre expectedInside expectedUnresolved expectedWeight
     let firstClearance := CellCountOutcome.clearanceAt (epsilon := 1) (by decide) budget ordered height
       heightPositive proper prepared.leftBoundary prepared.rightBoundary second inside prepared.outcome
       cell.lower ⟨le_rfl, cell.ordered⟩
@@ -135,7 +125,7 @@ public def checkCellFibres {n : Nat} {piece : RawPiece n} (hermitian : Coefficie
 
 /-- Inspect an outside original owner and its cached separated stage. -/
 private def checkOutsideFibre {n : Nat} {piece : RawPiece n} {t : Data.Rat.Fraction.Rational}
-    (spectrum : RationalSpectrum piece t) (target : Geometry.Rational.Box) : IO Unit := do
+    (spectrum : BoxSpectrum piece t) (target : Geometry.Rational.Box) : IO Unit := do
   let scans := rectangleInventory spectrum target 1
   let fibre : OwnerFibre spectrum target 1 := ⟨scans, rfl⟩
   unless fibre.val.length == 1 && fibre.inside.isEmpty && fibre.outside.length == 1 &&
@@ -154,7 +144,7 @@ public def checkCellFibreExample : IO Unit := do
     (by constructor <;> decide +kernel) clusterCell.upper ⟨clusterCell.ordered, le_rfl⟩ 1 1 0 2
   checkCellFibres clusterHermitian clusterCell (left := -2) (right := 2) (by decide) 1 (by decide)
     (by constructor <;> decide +kernel) clusterCell.upper ⟨clusterCell.ordered, le_rfl⟩ 0 0 1 0
-  checkOutsideFibre (RationalSpectrum.prepare clusterPiece clusterCell.lower)
+  checkOutsideFibre (BoxSpectrum.prepare clusterPiece clusterCell.lower)
     (spectralRectangle 2 4 1 (by decide) (by decide))
   report "stage: paid cell fibres retain original owners and unresolved scans"
 

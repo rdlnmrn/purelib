@@ -352,8 +352,9 @@ public def checkSourceRegionWith (newCounter : IO (IO Unit × IO Nat)) (root : C
   unless (← readCalls) = 1 ∧ certificate.index = 0 ∧ certificate.localCofactor.isSome ∧
       certificate.targetSq = root.approximation.radiusSq 0 + 1 ∧
       certificate.current.box.anchor = track.initial.box.anchor ∧
-      certificate.region.box.anchor = certificate.current.box.anchor ∧
-      certificate.region.clearance.bound = certificate.current.clearance.bound * certificate.cofactorClearance.bound do
+      certificate.protection.region.box.anchor = certificate.current.box.anchor ∧
+      certificate.protection.region.clearance.bound =
+        certificate.current.clearance.bound * certificate.protection.cofactorClearance.bound do
     throw (IO.userError "the cached source region lost its original state, cofactor request or product clearance")
   let _completeOriginal := restored.property
   let start := 3

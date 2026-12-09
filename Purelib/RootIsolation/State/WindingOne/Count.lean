@@ -20,7 +20,7 @@ import Purelib.Data.Rat.Fraction
 import Purelib.Data.Rat.Fraction.Order.Basic
 import Purelib.Geometry.Rational.Box.Refinement
 import Purelib.Geometry.Rational.Box.Separation
-public import Purelib.Geometry.Rational.Box.Subdivision
+import Purelib.Geometry.Rational.Box.Subdivision
 import Purelib.Polynomial.Dense.Basic
 
 open Purelib.Polynomial.Winding.Box.Nonnegative

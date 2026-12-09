@@ -32,6 +32,25 @@ open Purelib.Polynomial.Dense.Gaussian.Factorization.Identity (ProductIdentity)
 open Purelib.Polynomial.Dense.Gaussian.Squarefree.Basic (SquarefreeCertificate)
 
 set_option genInjectivity false in
+/-- Specification equalities, degree bounds, and product factorizations for a squarefree `Union`. -/
+structure UnionLaws (first second : CoefficientPolynomial)
+    (result : Dense.GCD.BezoutResult first second) (polynomial : CoefficientPolynomial) : Prop where
+  /-- The retained complete result is the original executable Euclidean result. -/
+  result_eq : result = GCD.extendedGCD first second
+  /-- The source is the original first input times the same retained right cofactor. -/
+  polynomial_eq : polynomial = first * result.qFactor
+  /-- The common source has a nonzero coefficient table. -/
+  nonzero : polynomial.isZero = false
+  /-- The source degree is at least the original first input degree. -/
+  degree_ge_first : first.natDegree ≤ polynomial.natDegree
+  /-- The same source degree is at least the original second input degree. -/
+  degree_ge_second : second.natDegree ≤ polynomial.natDegree
+  /-- The original first input factors the same source with the retained right cofactor. -/
+  firstFactorization : ProductIdentity polynomial first result.qFactor
+  /-- The original second input factors the same source with the retained left cofactor. -/
+  secondFactorization : ProductIdentity polynomial second result.pFactor
+
+set_option genInjectivity false in
 /-- A retained squarefree common source with exact factors and coprime complements for both original inputs.
 
 The complete Euclidean result retains both original polynomial owners and
@@ -42,32 +61,55 @@ refer to that same retained data.
 structure Union (first second : CoefficientPolynomial) where
   /-- The original completed Euclidean computation on the two ordered inputs. -/
   result : Dense.GCD.BezoutResult first second
-  /-- The retained complete result is the original executable Euclidean result. -/
-  result_eq : result = GCD.extendedGCD first second
   /-- The actual retained common source coefficient polynomial. -/
   polynomial : CoefficientPolynomial
-  /-- The source is the original first input times the same retained right cofactor. -/
-  polynomial_eq : polynomial = first * result.qFactor
-  /-- The common source has a nonzero coefficient table. -/
-  nonzero : polynomial.isZero = false
   /-- The original common source is squarefree. -/
   squarefree : SquarefreeCertificate polynomial
-  /-- The source degree is at least the original first input degree. -/
-  degree_ge_first : first.natDegree ≤ polynomial.natDegree
-  /-- The same source degree is at least the original second input degree. -/
-  degree_ge_second : second.natDegree ≤ polynomial.natDegree
-  /-- The original first input factors the same source with the retained right cofactor. -/
-  firstFactorization : ProductIdentity polynomial first result.qFactor
-  /-- The original second input factors the same source with the retained left cofactor. -/
-  secondFactorization : ProductIdentity polynomial second result.pFactor
   /-- The original first input and its same source complement are coprime. -/
   firstCoprime : CoprimeCertificate first result.qFactor
   /-- The original second input and its same source complement are coprime. -/
   secondCoprime : CoprimeCertificate second result.pFactor
+  /-- Specification equalities, degree bounds, and product factorizations for the common source. -/
+  laws : UnionLaws first second result polynomial
 
 constructive_injectivity Union
 
 namespace Union
+
+/-- The retained complete result is the original executable Euclidean result. -/
+theorem result_eq {first second : CoefficientPolynomial} (union : Union first second) :
+    union.result = GCD.extendedGCD first second :=
+  union.laws.result_eq
+
+/-- The source is the original first input times the same retained right cofactor. -/
+theorem polynomial_eq {first second : CoefficientPolynomial} (union : Union first second) :
+    union.polynomial = first * union.result.qFactor :=
+  union.laws.polynomial_eq
+
+/-- The common source has a nonzero coefficient table. -/
+theorem nonzero {first second : CoefficientPolynomial} (union : Union first second) :
+    union.polynomial.isZero = false :=
+  union.laws.nonzero
+
+/-- The source degree is at least the original first input degree. -/
+theorem degree_ge_first {first second : CoefficientPolynomial} (union : Union first second) :
+    first.natDegree ≤ union.polynomial.natDegree :=
+  union.laws.degree_ge_first
+
+/-- The same source degree is at least the original second input degree. -/
+theorem degree_ge_second {first second : CoefficientPolynomial} (union : Union first second) :
+    second.natDegree ≤ union.polynomial.natDegree :=
+  union.laws.degree_ge_second
+
+/-- The original first input factors the same source with the retained right cofactor. -/
+theorem firstFactorization {first second : CoefficientPolynomial} (union : Union first second) :
+    ProductIdentity union.polynomial first union.result.qFactor :=
+  union.laws.firstFactorization
+
+/-- The original second input factors the same source with the retained left cofactor. -/
+theorem secondFactorization {first second : CoefficientPolynomial} (union : Union first second) :
+    ProductIdentity union.polynomial second union.result.pFactor :=
+  union.laws.secondFactorization
 
 /-- Construct the common source from one already computed original Euclidean result.
 
@@ -149,17 +191,19 @@ input times that same stored right complement.
     exact (Nat.le_add_right second.natDegree result.pFactor.natDegree).trans_eq equality
   exact
     { result := result
-      result_eq := resultEq
       polynomial := polynomial
-      polynomial_eq := rfl
-      nonzero := DensePolynomial.isZero_mul_eq_false firstNonzero rightNonzero
       squarefree := squarefree
-      degree_ge_first := degree
-      degree_ge_second := secondDegree
-      firstFactorization := throughFirst
-      secondFactorization := throughSecond
       firstCoprime := firstCoprime
-      secondCoprime := secondCoprime }
+      secondCoprime := secondCoprime
+      laws := by
+        exact
+          { result_eq := resultEq
+            polynomial_eq := rfl
+            nonzero := DensePolynomial.isZero_mul_eq_false firstNonzero rightNonzero
+            degree_ge_first := degree
+            degree_ge_second := secondDegree
+            firstFactorization := throughFirst
+            secondFactorization := throughSecond } }
 
 /-- Compute one original Euclidean result and retain its squarefree common source and both complement certificates. -/
 @[expose] def ofInputs (first second : CoefficientPolynomial)

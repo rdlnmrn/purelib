@@ -2,7 +2,7 @@ module
 
 public import Purelib.Curves.Legendre.Degeneration.Conic.Annulus.Waist.Differential.Bounds
 import Purelib.Algebra.Quadratic.Pair.Polynomial
-public import Purelib.Integration.Polynomial.Gaussian.Cell.Constant
+import Purelib.Integration.Polynomial.Gaussian.Cell.Constant
 public import Purelib.Data.Rat.Interval.Basic
 import Purelib.Data.Rat.Interval.Radius
 import Purelib.Approximation.Gaussian.Process.Sampling
@@ -60,6 +60,33 @@ section RetainedCofactorFields
 attribute [local irreducible] Conic.Point.base
 
 set_option genInjectivity false in
+/-- Defining factory equalities, root-window containment, residual and allowance laws for a waist cell model. -/
+structure ModelLaws (data : Bounds.Data site parameter differential)
+    (lift : Conic.Lift (site := site) (parameter := parameter)
+      (point site parameter (direction quarter span.lower) regular bound) unit)
+    (rootBox : Box) (state : lift.unitRoot.value.name.process.State) (sampleIndex : Nat)
+    (centerRoot center : Canonical) (allowance : Fraction.Rational) : Prop where
+  /-- The window belongs to the complete original cached cofactor owner. -/
+  rootBox_eq : rootBox = lift.unitOwner.track.initial.box
+  /-- The reading is the original cached cofactor name's exact indexed witness. -/
+  centerRoot_eq : centerRoot = Process.Sampling.witnessAt lift.unitRoot.value.name.process
+    state sampleIndex
+  /-- The cached root reading remains in that original owner's window. -/
+  centerRoot_inside : rootBox.Contains centerRoot
+  /-- The cached root reading meets the original cofactor's square-residual threshold. -/
+  centerResidual : normSq (centerRoot * centerRoot - (unitPolynomial site).eval
+    (point site parameter (direction quarter span.lower) regular bound).base) ≤
+    SquareRootSheets.residualTarget ((unitPolynomial site).eval
+      (point site parameter (direction quarter span.lower) regular bound).base)
+  /-- The cached coefficient uses the original differential and parameter chart. -/
+  center_eq : center = data.coefficient quarter regular bound span.lower centerRoot
+  /-- The allowance pays the same chart span and original root-window diagonal. -/
+  allowance_eq : allowance = data.parameterSlope.value * (span.upper - span.lower) ^ 2 +
+    data.rootSlope.value * rootBox.diagonalSq
+  /-- The retained local allowance is nonnegative. -/
+  allowance_nonnegative : 0 ≤ allowance
+
+set_option genInjectivity false in
 /-- One constant parameter-integration cell retaining the original differential, span and actual starting cubic lift.
 
 The complete supplied lift remains an index. Its cached cofactor channel
@@ -71,35 +98,18 @@ structure Model (data : Bounds.Data site parameter differential) (simple : diffe
       (point site parameter (direction quarter span.lower) regular bound) unit) where
   /-- The actual supplied cofactor owner's retained original root window. -/
   rootBox : Box
-  /-- The window belongs to the complete original cached cofactor owner. -/
-  rootBox_eq : rootBox = lift.unitOwner.track.initial.box
   /-- The retained state of the original cached cofactor process from which sampling starts. -/
   state : lift.unitRoot.value.name.process.State
   /-- The finite sampling index on the actual supplied cofactor channel. -/
   sampleIndex : Nat
   /-- The actual root reading computed once at the retained index. -/
   centerRoot : Canonical
-  /-- The reading is the original cached cofactor name's exact indexed witness. -/
-  centerRoot_eq : centerRoot = Process.Sampling.witnessAt lift.unitRoot.value.name.process
-    state sampleIndex
-  /-- The cached root reading remains in that original owner's window. -/
-  centerRoot_inside : rootBox.Contains centerRoot
-  /-- The cached root reading meets the original cofactor's square-residual threshold. -/
-  centerResidual : normSq (centerRoot * centerRoot - (unitPolynomial site).eval
-    (point site parameter (direction quarter span.lower) regular bound).base) ≤
-    SquareRootSheets.residualTarget ((unitPolynomial site).eval
-      (point site parameter (direction quarter span.lower) regular bound).base)
   /-- The coefficient computed once from this same original root reading. -/
   center : Canonical
-  /-- The cached coefficient uses the original differential and parameter chart. -/
-  center_eq : center = data.coefficient quarter regular bound span.lower centerRoot
   /-- The retained local squared-error allowance. -/
   allowance : Fraction.Rational
-  /-- The allowance pays the same chart span and original root-window diagonal. -/
-  allowance_eq : allowance = data.parameterSlope * (span.upper - span.lower) ^ 2 +
-    data.rootSlope * rootBox.diagonalSq
-  /-- The retained local allowance is nonnegative. -/
-  allowance_nonnegative : 0 ≤ allowance
+  /-- Defining equalities, containment, residual and allowance laws for this cell model. -/
+  laws : ModelLaws data lift rootBox state sampleIndex centerRoot center allowance
 
 constructive_injectivity Model
 
@@ -129,7 +139,8 @@ open Purelib.Data.Rat.Fraction.Order
   rewrite [← Norm.Basic.normSq_eq_canonical] at residual
   let rootBox := lift.unitOwner.track.initial.box
   let center := data.coefficient quarter regular bound span.lower centerRoot
-  let allowance := data.parameterSlope * (span.upper - span.lower) ^ 2 + data.rootSlope * rootBox.diagonalSq
+  let allowance := data.parameterSlope.value * (span.upper - span.lower) ^ 2 +
+    data.rootSlope.value * rootBox.diagonalSq
   have nonnegative : 0 ≤ allowance :=
     (Fraction.Field.zero_add (0 : Fraction.Rational)).symm.trans_le
       (Arithmetic.add_le_add_direct
@@ -137,15 +148,20 @@ open Purelib.Data.Rat.Fraction.Order
           (Arithmetic.sq_nonneg_direct _))
         (Arithmetic.mul_nonneg_direct data.slopes_nonnegative.2 rootBox.diagonalSq_nonneg))
   exact
-    { rootBox, rootBox_eq := rfl
+    { rootBox
       state := state
       sampleIndex := index
-      centerRoot, centerRoot_eq := rfl
-      centerRoot_inside := inside
-      centerResidual := residual.le
-      center, center_eq := rfl
-      allowance, allowance_eq := rfl
-      allowance_nonnegative := nonnegative }
+      centerRoot
+      center
+      allowance
+      laws :=
+        { rootBox_eq := rfl
+          centerRoot_eq := rfl
+          centerRoot_inside := inside
+          centerResidual := residual.le
+          center_eq := rfl
+          allowance_eq := rfl
+          allowance_nonnegative := nonnegative } }
 
 /-- Sample the original supplied cofactor name from its unchanged retained starting state. -/
 @[expose] def build (data : Bounds.Data site parameter differential) (simple : differential.denominatorPairs = 0)
@@ -156,6 +172,42 @@ open Purelib.Data.Rat.Fraction.Order
 variable {data : Bounds.Data site parameter differential} {simple : differential.denominatorPairs = 0}
 variable {lift : Conic.Lift (point site parameter (direction quarter span.lower) regular bound) unit}
 
+/-- The window belongs to the complete original cached cofactor owner. -/
+theorem rootBox_eq (model : Model data simple lift) : model.rootBox = lift.unitOwner.track.initial.box :=
+  model.laws.rootBox_eq
+
+/-- The reading is the original cached cofactor name's exact indexed witness. -/
+theorem centerRoot_eq (model : Model data simple lift) :
+    model.centerRoot = Process.Sampling.witnessAt lift.unitRoot.value.name.process model.state model.sampleIndex :=
+  model.laws.centerRoot_eq
+
+/-- The cached root reading remains in that original owner's window. -/
+theorem centerRoot_inside (model : Model data simple lift) : model.rootBox.Contains model.centerRoot :=
+  model.laws.centerRoot_inside
+
+/-- The cached root reading meets the original cofactor's square-residual threshold. -/
+theorem centerResidual (model : Model data simple lift) :
+    normSq (model.centerRoot * model.centerRoot - (unitPolynomial site).eval
+      (point site parameter (direction quarter span.lower) regular bound).base) ≤
+      SquareRootSheets.residualTarget ((unitPolynomial site).eval
+        (point site parameter (direction quarter span.lower) regular bound).base) :=
+  model.laws.centerResidual
+
+/-- The cached coefficient uses the original differential and parameter chart. -/
+theorem center_eq (model : Model data simple lift) :
+    model.center = data.coefficient quarter regular bound span.lower model.centerRoot :=
+  model.laws.center_eq
+
+/-- The allowance pays the same chart span and original root-window diagonal. -/
+theorem allowance_eq (model : Model data simple lift) :
+    model.allowance = data.parameterSlope.value * (span.upper - span.lower) ^ 2 +
+      data.rootSlope.value * model.rootBox.diagonalSq :=
+  model.laws.allowance_eq
+
+/-- The retained local allowance is nonnegative. -/
+theorem allowance_nonnegative (model : Model data simple lift) : 0 ≤ model.allowance :=
+  model.laws.allowance_nonnegative
+
 /-- Change the original differential while reusing the identical actual root reading, window and sampling index.
 
 Only the new coefficient and its numerical budget are computed. Both models
@@ -165,22 +217,27 @@ retain the same original cubic lift and its cached signed cofactor channel.
     (nextData : Bounds.Data site parameter nextDifferential) (nextSimple : nextDifferential.denominatorPairs = 0) :
     Model nextData nextSimple lift :=
   let center := nextData.coefficient quarter regular bound span.lower model.centerRoot
-  let allowance := nextData.parameterSlope * (span.upper - span.lower) ^ 2 +
-    nextData.rootSlope * model.rootBox.diagonalSq
-  { rootBox := model.rootBox, rootBox_eq := model.rootBox_eq
+  let allowance := nextData.parameterSlope.value * (span.upper - span.lower) ^ 2 +
+    nextData.rootSlope.value * model.rootBox.diagonalSq
+  { rootBox := model.rootBox
     state := model.state
     sampleIndex := model.sampleIndex
-    centerRoot := model.centerRoot, centerRoot_eq := model.centerRoot_eq
-    centerRoot_inside := model.centerRoot_inside
-    centerResidual := model.centerResidual
-    center, center_eq := rfl
-    allowance, allowance_eq := rfl
-    allowance_nonnegative :=
-      (Fraction.Field.zero_add (0 : Fraction.Rational)).symm.trans_le
-        (Arithmetic.add_le_add_direct
-          (Arithmetic.mul_nonneg_direct nextData.slopes_nonnegative.1
-            (Arithmetic.sq_nonneg_direct _))
-          (Arithmetic.mul_nonneg_direct nextData.slopes_nonnegative.2 model.rootBox.diagonalSq_nonneg)) }
+    centerRoot := model.centerRoot
+    center
+    allowance
+    laws :=
+      { rootBox_eq := model.rootBox_eq
+        centerRoot_eq := model.centerRoot_eq
+        centerRoot_inside := model.centerRoot_inside
+        centerResidual := model.centerResidual
+        center_eq := rfl
+        allowance_eq := rfl
+        allowance_nonnegative :=
+          (Fraction.Field.zero_add (0 : Fraction.Rational)).symm.trans_le
+            (Arithmetic.add_le_add_direct
+              (Arithmetic.mul_nonneg_direct nextData.slopes_nonnegative.1
+                (Arithmetic.sq_nonneg_direct _))
+              (Arithmetic.mul_nonneg_direct nextData.slopes_nonnegative.2 model.rootBox.diagonalSq_nonneg)) } }
 
 /-- Differential reweighting retains the exact original root window, reading and sampling index. -/
 theorem reweight_root (model : Model data simple lift) {nextDifferential : OddPowerDifferential targetRadicand}

@@ -438,7 +438,7 @@ private def wholeObserved : RefinementSources.Observation (canonical := Anchors.
     Anchors.canonicalHeads Anchors.canonicalHead_original whole.2 wholeSources
 
 /-- The new component controller returns the very same saved complete fourteen-table output. -/
-private theorem wholeObserved_output : wholeObserved.output = Period.observation.folds.1 := by
+private theorem wholeObserved_output : wholeObserved.output = Period.observation.summary.folds.1 := by
   have views := RefinementSources.Observation.prepare_castOfAnchors_output
     base_ray.symm base_ray.symm closedPath anchor anchor rfl rfl closedSources
     Anchors.canonicalOutput_original rfl Anchors.canonicalHeads Anchors.canonicalHead_original
@@ -447,7 +447,7 @@ private theorem wholeObserved_output : wholeObserved.output = Period.observation
   have original := RefinementSources.Observation.prepare_forward_output Period.original points rfl
     Period.anchor Period.terminalAnchor forwardActual Anchors.canonicalOutput_original rfl
     Anchors.canonicalHeads Anchors.canonicalHead_original
-  have retained : forwardActual.folds = Period.observation.folds := by
+  have retained : forwardActual.folds = Period.observation.summary.folds := by
     rewrite [forwardActual, RefinementSources.Original.forward_original]
     rfl
   exact views.trans (closed.trans (original.trans (congrArg Prod.fst retained)))
@@ -462,20 +462,20 @@ public def observedPair : BoundaryCache.ComponentSourceObservation (by decide : 
   BoundaryCache.ComponentSourceObservation.cast cached_original.symm observedPair
 
 /-- The genuine nonempty component retains the original physical8 radial whole fold literally. -/
-public theorem observed_output : observed.2.2.output = Period.observation.folds.1 :=
+public theorem observed_output : observed.observation.output = Period.observation.summary.folds.1 :=
   (BoundaryCache.ComponentSourceObservation.cast_output cached_original.symm observedPair).trans wholeObserved_output
 
 /-- The same original physical programme fold has the genuine retained boundary-component source meaning. -/
 @[expose]
-public def physical_meaning : NamedEquivalent Normalized.Output.physicalOutput.name observed.2.2.output.name :=
+public def physical_meaning : NamedEquivalent Normalized.Output.physicalOutput.name observed.observation.output.name :=
   Eq.ndrec (motive := fun output : CoherentNamed =>
     NamedEquivalent Normalized.Output.physicalOutput.name output.name)
-    (Normalized.Output.wholeComparison.onOutputs Normalized.Output.physicalOutput Period.observation.folds.1
+    (Normalized.Output.wholeComparison.onOutputs Normalized.Output.physicalOutput Period.observation.summary.folds.1
       Normalized.Output.wholeComparison_original.1 Normalized.Output.wholeComparison_original.2)
     observed_output.symm
 
 /-- The original component's source keeps the full actual frame-form fold and both independently derived inventories. -/
-private def frame_meaning : NamedEquivalent observed.2.2.output.name
+private def frame_meaning : NamedEquivalent observed.observation.output.name
     (CoherentNamed.add angularOutput
       (CoherentNamed.mul (CoherentNamed.Coherence.exact (Relative.SourceSewing.sourceCount : Canonical))
         Anchors.canonicalFolds.1)).name := physical_meaning.symm.trans Relative.SourceSewing.source_meaning
@@ -485,10 +485,10 @@ private theorem scanner_balance : Relative.SourceSewing.sourceCount + Anchors.Se
     cached.2.2.crossings := Relative.SourceSewing.scanner_balance.trans cached_crossings.symm
 
 /-- The independently retained closed component and same shared anchor derive its actual Euler-period source reading. -/
-@[expose] public def euler_reading : NamedEquivalent observed.2.2.output.name
+@[expose] public def euler_reading : NamedEquivalent observed.observation.output.name
     (CoherentNamed.mul (CoherentNamed.Coherence.exact (Quadrilateral.disk.eulerCharacteristic : Canonical))
       Anchors.canonicalFolds.1).name :=
-  Eq.ndrec (motive := fun count : Int => NamedEquivalent observed.2.2.output.name
+  Eq.ndrec (motive := fun count : Int => NamedEquivalent observed.observation.output.name
     (CoherentNamed.mul (CoherentNamed.Coherence.exact (count : Canonical)) Anchors.canonicalFolds.1).name)
     (BoundaryCache.componentSourceReading (by decide : (0 : Rational) < 1) component cut cached observed) cached_euler
 
@@ -583,32 +583,32 @@ public theorem componentWord_singleton : componentWord = [⟨0, by rewrite [boun
   exact actual.symm.trans rfl
 
 /-- Fold the same saved component output word once without rebuilding any source or completed observation. -/
-private def bankOutput := Sum.sumList (componentWord.map fun index => (sourceBank.get index).2.2.output)
+private def bankOutput := Sum.sumList (componentWord.map fun index => (sourceBank.get index).observation.output)
 
 /-- Reading the retained component bank preserves the same physical8 whole source fold exactly. -/
 private theorem bank_head :
-    (sourceBank.get ⟨0, by rewrite [boundary_count]; decide⟩).2.2.output = observed.2.2.output := by
+    (sourceBank.get ⟨0, by rewrite [boundary_count]; decide⟩).observation.output = observed.observation.output := by
   dsimp only [sourceBank]
   rewrite [DependentVector.ofFn_get]
   apply (BoundaryCache.ComponentSourceObservation.cast_output _ _).trans
   rfl
 
 /-- The genuine nonempty component fold compares to its same saved physical8 source observation. -/
-private def bankMeaning : NamedEquivalent bankOutput.name observed.2.2.output.name := by
+private def bankMeaning : NamedEquivalent bankOutput.name observed.observation.output.name := by
   have word : bankOutput = Sum.sumList
-      [(sourceBank.get ⟨0, by rewrite [boundary_count]; decide⟩).2.2.output] :=
+      [(sourceBank.get ⟨0, by rewrite [boundary_count]; decide⟩).observation.output] :=
     congrArg (fun word : List (Fin boundary.decomposition.components.length) =>
       Sum.sumList (word.map fun index : Fin boundary.decomposition.components.length =>
-        (sourceBank.get index).2.2.output)) componentWord_singleton
-  have singleton : Sum.sumList [(sourceBank.get ⟨0, by rewrite [boundary_count]; decide⟩).2.2.output] =
-      CoherentNamed.add (sourceBank.get ⟨0, by rewrite [boundary_count]; decide⟩).2.2.output
+        (sourceBank.get index).observation.output)) componentWord_singleton
+  have singleton : Sum.sumList [(sourceBank.get ⟨0, by rewrite [boundary_count]; decide⟩).observation.output] =
+      CoherentNamed.add (sourceBank.get ⟨0, by rewrite [boundary_count]; decide⟩).observation.output
         (CoherentNamed.Coherence.exact 0) := rfl
-  have output : bankOutput = CoherentNamed.add observed.2.2.output (CoherentNamed.Coherence.exact 0) :=
+  have output : bankOutput = CoherentNamed.add observed.observation.output (CoherentNamed.Coherence.exact 0) :=
     word.trans (singleton.trans
       (congrArg (fun head => CoherentNamed.add head (CoherentNamed.Coherence.exact 0)) bank_head))
   exact Eq.ndrec (motive := fun output : CoherentNamed =>
-    NamedEquivalent output.name observed.2.2.output.name)
-    (Add.coherentAdd_zero_right observed.2.2.output) output.symm
+    NamedEquivalent output.name observed.observation.output.name)
+    (Add.coherentAdd_zero_right observed.observation.output) output.symm
 
 /-- The actual nonempty boundary-source bank keeps the full original frame-form correction. -/
 private def bank_frame_meaning := bankMeaning.trans frame_meaning

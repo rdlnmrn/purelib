@@ -59,7 +59,7 @@ public def compareLeafFold : {box : Box} → {parent : CachedProgram} → (tree 
   | _, _, .leaf program => by
     change NamedEquivalent program.output.name (program.output.add (CoherentNamed.Coherence.exact 0)).name
     exact (coherentAdd_zero_right program.output).symm
-  | _, _, .split cut parentMeaning firstMeaning lastMeaning firstTree lastTree => by
+  | _, _, .split detail firstTree lastTree => by
     let first := compareLeafFold firstTree
     let last := compareLeafFold lastTree
     have ordered : (List.ofFn fun index : Fin (firstTree.leafCount + lastTree.leafCount) =>
@@ -73,7 +73,8 @@ public def compareLeafFold : {box : Box} → {parent : CachedProgram} → (tree 
     change NamedEquivalent _ (Sum.sumList (List.ofFn fun index =>
       (addCases firstTree.leafAt lastTree.leafAt index).2.output)).name
     rw [ordered]
-    exact (parentMeaning.cut_output_equivalent cut firstMeaning lastMeaning).trans
+    exact (detail.parentMeaning.integrates.cut_output_equivalent detail.cut
+      detail.firstMeaning.integrates detail.lastMeaning.integrates).trans
       ((coherentAdd_respects _ _ _ _ first last).trans
         (Sum.sumList_append firstTree.leafOutputs lastTree.leafOutputs).symm)
 

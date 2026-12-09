@@ -1,10 +1,9 @@
 module
 meta import Purelib.Elab.ConstructiveInjectivity
-import Purelib.Data.Rat.Fraction
-public import Purelib.Curves.Legendre.Paths
-import Purelib.Data.Gaussian.Basic
+public import Purelib.Data.Rat.Fraction
 import Purelib.Data.Gaussian.Field
-import Purelib.Data.Gaussian.Norm.Basic
+public import Purelib.Data.Gaussian.Norm.Basic
+import Purelib.Data.Rat.Fraction.Cast.Order
 import Purelib.Data.Rat.Fraction.Order.Arithmetic
 import Mathlib.Algebra.Ring.Defs
 import Mathlib.Data.Int.Cast.Defs
@@ -28,7 +27,6 @@ public section
 namespace Purelib.Curves.Legendre.PicardFuchs.Clearance
 
 open Purelib
-open Purelib.Curves.Legendre
 open Purelib.Data.Gaussian
 open Purelib.Data.Rat
 
@@ -65,40 +63,6 @@ from the two nonvanishing hypotheses. -/
   oneBound := Norm.Basic.normSq (parameter - 1)
   onePositive := Norm.Basic.normSq_pos differenceNonzero
   oneLower := Fraction.Order.Basic.le_refl _
-
-/-- Compute parameter clearance from the original labelled root frame.
-
-The separated owners already exclude the two singular parameter values, so
-no additional numerical bound or nonvanishing witness is an input. -/
-@[expose] def ofFrame {parameter : Basic.Canonical}
-    (frame : Paths.Frame parameter) : ParameterClearance parameter :=
-  ofParameter parameter frame.parameter_ne_zero frame.parameter_sub_one_ne_zero
-
-/-- Every unit-interval point of a safe original axis carries its two retained parameter clearances.
-
-The same whole-axis zero and one bounds apply at every displayed point.
-No root frame, projected crossing or additional clearance search is used.
--/
-@[expose] def ofAxisSegmentPoint {start finish : Basic.Canonical}
-    {segment : Paths.AxisSegment start finish} (safe : Paths.AxisSegment.Safe segment)
-    (fraction : Fraction.Rational) (nonnegative : 0 ≤ fraction) (atMostOne : fraction ≤ 1) :
-    ParameterClearance (segment.pointAt fraction) where
-  zeroBound := safe.avoidsZero.bound
-  zeroPositive := safe.avoidsZero.positive
-  zeroLower := by
-    simpa only [Basic.sub_zero] using safe.avoidsZero.normSq_lower fraction nonnegative atMostOne
-  oneBound := safe.avoidsOne.bound
-  onePositive := safe.avoidsOne.positive
-  oneLower := safe.avoidsOne.normSq_lower fraction nonnegative atMostOne
-
-/-- Every unit-interval point of a certified Legendre segment carries parameter denominator clearance. -/
-@[expose] def ofSegmentPoint {start finish :
-  Basic.Canonical}
-    {left : Paths.Frame start} {right : Paths.Frame finish}
-    (segment : Paths.Segment left right) (fraction : Fraction.Rational)
-    (nonnegative : 0 ≤ fraction) (atMostOne : fraction ≤ 1) :
-    ParameterClearance (segment.geometry.pointAt fraction) :=
-  ofAxisSegmentPoint segment.safe fraction nonnegative atMostOne
 
 /-- Positive retained clearance excludes the singular parameter zero. -/
 theorem parameter_ne_zero {parameter :
@@ -148,7 +112,7 @@ theorem connectionDenominator_ne_zero {parameter
     connectionDenominator parameter ≠ 0 :=
   Field.mul_ne_zero_direct
     (Field.mul_ne_zero_direct
-      (by decide) clearance.parameter_ne_zero)
+      Basic.two_ne_zero clearance.parameter_ne_zero)
     clearance.one_sub_parameter_ne_zero
 
 /-- A positive rational lower bound for the squared norm of the common connection denominator. -/
@@ -164,7 +128,7 @@ theorem connectionLowerSq_positive {parameter :
     0 < clearance.connectionLowerSq := by
   unfold connectionLowerSq
   exact Fraction.Order.Arithmetic.mul_pos_direct
-    (Fraction.Order.Arithmetic.mul_pos_direct (by decide)
+    (Fraction.Order.Arithmetic.mul_pos_direct (Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ 3))
       clearance.zeroPositive) clearance.onePositive
 
 /-- The retained connection bound does not exceed the squared norm of the exact connection denominator. -/
@@ -182,7 +146,7 @@ theorem connectionLowerSq_le_normSq {parameter :
       (Norm.Basic.normSq_nonneg parameter)
   have scaled :=
     Fraction.Order.Arithmetic.mul_le_mul_of_nonneg_left_direct
-      productLower (by decide : (0 : Fraction.Rational) <= 4)
+      productLower (Fraction.Cast.Order.natCast_pos_direct (Nat.zero_lt_succ 3)).le
   calc
     clearance.connectionLowerSq =
         4 * (clearance.zeroBound * clearance.oneBound) := by
@@ -214,3 +178,5 @@ end ParameterClearance
   Basic.Canonical) : Basic.Canonical :=
   ParameterClearance.connectionDenominator parameter
 end Purelib.Curves.Legendre.PicardFuchs.Clearance
+
+end

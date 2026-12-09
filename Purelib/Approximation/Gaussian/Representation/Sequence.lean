@@ -36,15 +36,17 @@ def approximationRepresentation (approximation :
   Observation := Nat
   Possible index value := approximation.Possible index value
   witness index := approximation.sample index
-  witness_possible index := approximation.sample_possible index
   Refines inner outer := outer ≤ inner
-  refines_refl _ := Nat.le_refl _
-  refines_trans innerMiddle middleOuter := middleOuter.trans innerMiddle
-  possible_persists refines possible :=
-    approximation.possible_persists refines possible
   precisionSq index := approximation.radiusSq index
-  precisionSq_nonneg index := approximation.radiusSq_nonneg index
   boundary := .closed
+  laws := by
+    exact
+      { witness_possible := fun index => approximation.sample_possible index
+        refines_refl := fun _ => Nat.le_refl _
+        refines_trans := fun innerMiddle middleOuter => middleOuter.trans innerMiddle
+        possible_persists := fun refines possible =>
+          approximation.possible_persists refines possible
+        precisionSq_nonneg := fun index => approximation.radiusSq_nonneg index }
 end Purelib.Approximation.Gaussian.Representation.Sequence
 
 end

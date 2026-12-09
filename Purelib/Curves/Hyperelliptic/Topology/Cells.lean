@@ -1,12 +1,12 @@
 module
 
 import Purelib.Data.List.Flatten
-import Purelib.Data.List.Append
 import Purelib.Data.List.OfFn.Basic
 
 public import Purelib.Curves.Hyperelliptic.Topology.BranchProfile
 import Purelib.Topology.BranchedCover
 public import Purelib.Topology.BranchedCover.Double.Attachment
+public import Purelib.Topology.BranchedCover.Ramified.Polygon
 import Init.Data.List.OfFn
 import Init.Prelude
 import Purelib.Tactic.QuotientFreeOmega
@@ -19,6 +19,8 @@ open Purelib.Curves.Hyperelliptic.Topology
 open Purelib.Data.List
 
 open Purelib.Topology.BranchedCover.Double
+open Purelib.Topology
+open Purelib.Data.Fin.Cyclic
 
 open Purelib.Topology.BranchedCover.Double.Attachment
 
@@ -60,18 +62,17 @@ abbrev OddVertex (genus : Nat) := Fin (oddBaseCount genus)
 /-- Both sheet labels meet at the retained ramified base vertex. -/
 @[expose] def oddVertexAbove {genus : Nat} (base : Fin (oddBaseCount genus))
     (_sheet : Attachment.Sheet) : OddVertex genus :=
-  base
+  Ramified.Polygon.vertexAbove base _sheet
 
 /-- Read the source vertex of an odd-degree lifted polygon edge. -/
 @[expose] def oddEdgeStart {genus : Nat} (edge : Attachment.Edge (oddBaseCount genus)) :
     OddVertex genus :=
-  oddVertexAbove edge.base edge.sheet
+  Ramified.Polygon.edgeStart edge
 
 /-- Read the cyclic successor vertex of an odd-degree lifted polygon edge. -/
 @[expose] def oddEdgeFinish {genus : Nat} (edge : Attachment.Edge (oddBaseCount genus)) :
     OddVertex genus :=
-  oddVertexAbove
-    (Attachment.cyclicSucc (oddBasePositive genus) edge.base) edge.sheet
+  Ramified.Polygon.edgeFinish (oddBasePositive genus) edge
 
 /-- The alternating lower-hemisphere sheet along one base edge. -/
 @[expose] def oddLowerSheet {genus : Nat} (edge : Fin (oddBaseCount genus)) : Attachment.Sheet :=
@@ -80,9 +81,8 @@ abbrev OddVertex (genus : Nat) := Fin (oddBaseCount genus)
 /-- Select the lifted edge sheet from the hemisphere and retained face lift. -/
 @[expose] def oddFaceSheet {genus : Nat} (face : Attachment.Face)
     (edge : Fin (oddBaseCount genus)) : Attachment.Sheet :=
-  match face.hemisphere with
-  | .upper => face.lift
-  | .lower => Attachment.selectLift (oddLowerSheet edge) face.lift
+  Ramified.Polygon.faceSheet
+    (fun base => Attachment.selectLiftBijection (oddLowerSheet base)) face edge
 
 /-- Construct the cyclic edge attachment for one odd-degree lifted face.
 
@@ -90,13 +90,9 @@ The upper hemisphere retains its face lift and the lower hemisphere uses alterna
 identifies the adjacent endpoint vertices. -/
 @[expose] def oddFaceAttachment (genus : Nat) (face : Attachment.Face) :
     Attachment.CyclicAttachment (oddBaseCount genus) (OddVertex genus)
-      oddEdgeStart oddEdgeFinish where
-  basePositive := oddBasePositive genus
-  edgeAt := fun index => ⟨index, oddFaceSheet face index⟩
-  followsBase := fun _ => rfl
-  continuous := by
-    intro index
-    rfl
+      oddEdgeStart oddEdgeFinish :=
+  Ramified.Polygon.faceAttachment (oddBasePositive genus)
+    (fun base => Attachment.selectLiftBijection (oddLowerSheet base)) face
 
 /-- The upper occurrence of a lifted edge uses its sheet as the face-lift label. -/
 theorem odd_upper_edgeAt (genus : Nat)
@@ -114,9 +110,9 @@ theorem odd_matchingLower_edgeAt (genus : Nat)
       { hemisphere := .lower
         lift := Attachment.selectLift (oddLowerSheet base) sheet }).edgeAt base =
       { base := base, sheet := sheet } := by
-  change Edge.mk base
+  change BranchedCover.Attachment.Edge.mk base
       (Attachment.selectLift (oddLowerSheet base)
-        (Attachment.selectLift (oddLowerSheet base) sheet)) = Edge.mk base sheet
+        (Attachment.selectLift (oddLowerSheet base) sheet)) = BranchedCover.Attachment.Edge.mk base sheet
   rw [Attachment.selectLift_involutive]
 
 /-- The two explicitly paired odd-model face occurrences have the same underlying lifted edge and hence opposite induced
@@ -189,7 +185,7 @@ theorem evenVertexAbove_independent {genus : Nat}
 @[expose] def evenEdgeFinish {genus : Nat} (edge : Attachment.Edge (evenBaseCount genus)) :
     EvenVertex genus :=
   evenVertexAbove
-    (Attachment.cyclicSucc (evenBasePositive genus) edge.base)
+    (Successor.cyclicSuccessor (evenBasePositive genus) edge.base)
     edge.sheet
 
 /-- Alternate on all nonterminal edges. The terminal edge and edge zero both use sheet zero, which is exactly the
@@ -203,20 +199,20 @@ no-switch condition at unramified infinity. -/
 /-- The lower sheet does not switch across the cyclic transition through unramified infinity. -/
 theorem evenLowerSheet_continuous_at_infinity {genus : Nat}
     (edge : Fin (evenBaseCount genus))
-    (nextZero : (Purelib.Topology.BranchedCover.Double.Attachment.cyclicSucc
+    (nextZero : (Successor.cyclicSuccessor
       (evenBasePositive genus) edge).val = 0) :
     evenLowerSheet edge = evenLowerSheet
-      (Purelib.Topology.BranchedCover.Double.Attachment.cyclicSucc (evenBasePositive genus) edge) := by
+      (Successor.cyclicSuccessor (evenBasePositive genus) edge) := by
   by_cases below : edge.val + 1 < evenBaseCount genus
   · have successorValue :
-        (Attachment.cyclicSucc (evenBasePositive genus) edge).val = edge.val + 1 := by
-      unfold Attachment.cyclicSucc
+        (Successor.cyclicSuccessor (evenBasePositive genus) edge).val = edge.val + 1 := by
+      unfold Successor.cyclicSuccessor
       rw [dite_eq_left below]
     rw [successorValue] at nextZero
     omega0
-  · have successorEqual : Attachment.cyclicSucc (evenBasePositive genus) edge =
+  · have successorEqual : Successor.cyclicSuccessor (evenBasePositive genus) edge =
         (⟨0, evenBasePositive genus⟩ : Fin (evenBaseCount genus)) := by
-      unfold Attachment.cyclicSucc
+      unfold Successor.cyclicSuccessor
       rw [dite_eq_right below]
     rw [successorEqual]
     unfold evenLowerSheet
@@ -238,14 +234,14 @@ theorem evenLowerSheet_continuous_at_infinity {genus : Nat}
 theorem evenFaceSheet_continuous {genus : Nat} (face : Attachment.Face)
     (edge : Fin (evenBaseCount genus)) :
     evenVertexAbove
-        (Attachment.cyclicSucc (evenBasePositive genus) edge)
+        (Successor.cyclicSuccessor (evenBasePositive genus) edge)
         (evenFaceSheet face edge) =
       evenVertexAbove
-        (Attachment.cyclicSucc (evenBasePositive genus) edge)
+        (Successor.cyclicSuccessor (evenBasePositive genus) edge)
         (evenFaceSheet face
-          (Attachment.cyclicSucc
+          (Successor.cyclicSuccessor
             (evenBasePositive genus) edge)) := by
-  let next := Attachment.cyclicSucc
+  let next := Successor.cyclicSuccessor
     (evenBasePositive genus) edge
   by_cases nextZero : next.val = 0
   · have lowerContinuous := evenLowerSheet_continuous_at_infinity edge nextZero
@@ -288,9 +284,9 @@ theorem even_matchingLower_edgeAt (genus : Nat)
       { hemisphere := .lower
         lift := Attachment.selectLift (evenLowerSheet base) sheet }).edgeAt base =
       { base := base, sheet := sheet } := by
-  change Edge.mk base
+  change BranchedCover.Attachment.Edge.mk base
       (Attachment.selectLift (evenLowerSheet base)
-        (Attachment.selectLift (evenLowerSheet base) sheet)) = Edge.mk base sheet
+        (Attachment.selectLift (evenLowerSheet base) sheet)) = BranchedCover.Attachment.Edge.mk base sheet
   rw [Attachment.selectLift_involutive]
 
 /-- The same explicit pairing covers every even-model edge, including the unramified edge at infinity. -/
@@ -306,29 +302,14 @@ theorem even_pairedFaceOccurrences (genus : Nat)
 
 /-! ## Finite cell-model packages and count comparison -/
 
-set_option genInjectivity false in
 /-- Explicit attaching data for the four faces of an odd-degree double cover. -/
-structure OddCellComplex (genus : Nat) where
-  /-- The explicit finite list of ramified odd-degree vertices. -/ vertices : List (OddVertex genus)
-  /-- The explicit finite list of base edges paired with both sheet labels. -/ edges : List (Attachment.Edge
-    (oddBaseCount genus))
-  /-- The explicit four hemisphere and sheet-lift face labels. -/ faces : List Attachment.Face
-  /-- The cyclic lifted-edge attachment retained for each face. -/ faceBoundary : Attachment.Face ->
-    Attachment.CyclicAttachment (oddBaseCount genus)
+abbrev OddCellComplex (genus : Nat) :=
+  BranchedCover.Attachment.CellComplex 2 (oddBaseCount genus)
     (OddVertex genus) oddEdgeStart oddEdgeFinish
-
-constructive_injectivity OddCellComplex
-
 /-- Enumerate all odd-degree vertices, lifted edges and four faces with their explicit boundary attachments. -/
-@[expose] def oddCellComplex (genus : Nat) : OddCellComplex genus where
-  vertices := List.ofFn fun index : OddVertex genus => index
-  edges := (List.ofFn fun base : Fin (oddBaseCount genus) =>
-    (List.ofFn fun sheet : Attachment.Sheet => Edge.mk base sheet)).flatten
-  faces := (List.ofFn fun hemisphere : Fin 2 =>
-    List.ofFn fun lift : Attachment.Sheet =>
-      { hemisphere := if hemisphere.val = 0 then .upper else .lower
-        lift := lift }).flatten
-  faceBoundary := oddFaceAttachment genus
+@[expose] def oddCellComplex (genus : Nat) : OddCellComplex genus :=
+  Ramified.Polygon.cellComplex (oddBasePositive genus)
+    (fun base => Attachment.selectLiftBijection (oddLowerSheet base))
 
 set_option genInjectivity false in
 /-- Explicit attaching data for the four faces of an even-degree double cover. -/
@@ -348,12 +329,8 @@ constructive_injectivity EvenCellComplex
 @[expose] def evenCellComplex (genus : Nat) : EvenCellComplex genus where
   infinityVertices := List.ofFn fun sheet : Attachment.Sheet => sheet
   ramifiedVertices := List.ofFn fun index => index
-  edges := (List.ofFn fun base : Fin (evenBaseCount genus) =>
-    (List.ofFn fun sheet : Attachment.Sheet => Edge.mk base sheet)).flatten
-  faces := (List.ofFn fun hemisphere : Fin 2 =>
-    List.ofFn fun lift : Attachment.Sheet =>
-      { hemisphere := if hemisphere.val = 0 then .upper else .lower
-        lift := lift }).flatten
+  edges := BranchedCover.Attachment.liftedEdges 2 (evenBaseCount genus)
+  faces := BranchedCover.Attachment.liftedFaces 2
   faceBoundary := evenFaceAttachment genus
 
 /-- The explicit odd-degree complex has one vertex per ramified base label. -/
@@ -371,8 +348,8 @@ constructive_injectivity EvenCellComplex
     (oddCellComplex genus).faces.length = 4 := by
   change ((List.ofFn fun hemisphere : Fin 2 =>
     List.ofFn fun lift : Attachment.Sheet =>
-      { hemisphere := if hemisphere.val = 0 then Hemisphere.upper
-          else Hemisphere.lower
+      { hemisphere := if hemisphere.val = 0 then .upper
+          else .lower
         lift := lift }).flatten).length = 4
   rw [Flatten.length_flatten_ofFn]
 
@@ -398,8 +375,8 @@ constructive_injectivity EvenCellComplex
     (evenCellComplex genus).faces.length = 4 := by
   change ((List.ofFn fun hemisphere : Fin 2 =>
     List.ofFn fun lift : Attachment.Sheet =>
-      { hemisphere := if hemisphere.val = 0 then Hemisphere.upper
-          else Hemisphere.lower
+      { hemisphere := if hemisphere.val = 0 then .upper
+          else .lower
         lift := lift }).flatten).length = 4
   rw [Flatten.length_flatten_ofFn]
 

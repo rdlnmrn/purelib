@@ -1,5 +1,5 @@
 module
-import Purelib.Approximation.Gaussian.Division.Cancellation
+public import Purelib.Approximation.Gaussian.Division.Cancellation
 import Purelib.Approximation.Gaussian.Equivalence
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Composition.Basic
 public import Purelib.Approximation.Gaussian.FractionalAction.Integral.Composition.Scaling
@@ -9,7 +9,7 @@ import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Congruenc
 import Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product.Laws
 import Purelib.LinearAlgebra.Matrix.Basic
 import Purelib.LinearAlgebra.Matrix.Multiplication
-import Purelib.Riemann.Integration.LegendreModularMonodromy
+import Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 import Purelib.Approximation.Gaussian.Division.Prepared.Denominator
 import Purelib.Approximation.Gaussian.Name.Arithmetic
 import Purelib.Approximation.Gaussian.Vector.Operational.Basic
@@ -39,7 +39,7 @@ and combined denominators have each been prepared at their exact dependent
 names.
 -/
 
-open Purelib.Riemann.Integration.LegendreModularMonodromy
+open Purelib.Approximation.Gaussian.FractionalAction.Integral.Basic
 
 /-- A prepared product matrix agrees operationally with the corresponding nested fractional action.
 

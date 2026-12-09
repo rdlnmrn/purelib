@@ -43,6 +43,28 @@ local notation "EndpointType" => OriginalEndpoint (Chart := Chart) (sheets := sh
   (polynomialAt := polynomialAt) (rootAt := rootAt)
 
 set_option genInjectivity false in
+/-- Ownership, endpoint-retention, factor and coefficient-difference laws for `TransportAttempt`. -/
+structure TransportAttemptLaws {Map : Type*} (belongs : Map → EndpointType → EndpointType → Prop)
+    (factorAt : Map → Canonical) (owner : Map) (source target : EndpointType)
+    (map : Map) (retainedSource retainedTarget : EndpointType)
+    (factor realDifference imaginaryDifference : Canonical) : Prop where
+  /-- The retained map is the original owner. -/
+  map_eq : map = owner
+  /-- Both original endpoints belong to this actual map. -/
+  ownership : belongs owner source target
+  /-- The cached source is the original source endpoint. -/
+  retainedSource_eq : retainedSource = source
+  /-- The cached target is the original target endpoint. -/
+  retainedTarget_eq : retainedTarget = target
+  /-- The cached factor belongs to the actual original map operation. -/
+  factor_eq : factor = factorAt owner
+  /-- The real difference uses the two actual retained divided coefficient readings. -/
+  realDifference_eq : realDifference = source.denotation.value.re - target.denotation.value.re
+  /-- The imaginary difference uses the actual original coefficient readings and map factor. -/
+  imaginaryDifference_eq : imaginaryDifference =
+    source.denotation.value.im * factor - target.denotation.value.im
+
+set_option genInjectivity false in
 /-- Cached endpoint coefficient checks through an original chart-map owner.
 
 The original owner relation binds both endpoints to that map. Its branch
@@ -52,36 +74,77 @@ structure TransportAttempt {Map : Type*} (belongs : Map → EndpointType → End
     (factorAt : Map → Canonical) (owner : Map) (source target : EndpointType) where
   /-- The actual original chart-map owner retained as executable data. -/
   map : Map
-  /-- The retained map is the original owner. -/
-  map_eq : map = owner
-  /-- Both original endpoints belong to this actual map. -/
-  ownership : belongs owner source target
   /-- The actual source endpoint with its cached primitive readback. -/
   retainedSource : EndpointType
-  /-- The cached source is the original source endpoint. -/
-  retainedSource_eq : retainedSource = source
   /-- The actual target endpoint with its cached primitive readback. -/
   retainedTarget : EndpointType
-  /-- The cached target is the original target endpoint. -/
-  retainedTarget_eq : retainedTarget = target
   /-- The cached scalar generator factor computed by the original map. -/
   factor : Canonical
-  /-- The cached factor belongs to the actual original map operation. -/
-  factor_eq : factor = factorAt owner
   /-- The original selected source root is this factor times the original selected target root. -/
   root_equivalent : NamedEquivalent source.root.1.name
     (CoherentNamed.mul (Coherence.exact factor) target.root.1).name
   /-- The cached real coefficient difference. -/
   realDifference : Canonical
-  /-- The real difference uses the two actual retained divided coefficient readings. -/
-  realDifference_eq : realDifference = source.denotation.value.re - target.denotation.value.re
   /-- The cached generator coefficient difference after the original map's factor. -/
   imaginaryDifference : Canonical
-  /-- The imaginary difference uses the actual original coefficient readings and map factor. -/
-  imaginaryDifference_eq : imaginaryDifference =
-    source.denotation.value.im * factor - target.denotation.value.im
+  /-- Ownership, endpoint-retention, factor and coefficient-difference laws. -/
+  laws : TransportAttemptLaws belongs factorAt owner source target map retainedSource retainedTarget
+    factor realDifference imaginaryDifference
 
 constructive_injectivity TransportAttempt
+
+namespace TransportAttempt
+
+/-- The retained map is the original owner. -/
+theorem map_eq {Map : Type*} {belongs : Map → EndpointType → EndpointType → Prop}
+    {factorAt : Map → Canonical} {owner : Map} {source target : EndpointType}
+    (attempt : TransportAttempt belongs factorAt owner source target) :
+    attempt.map = owner :=
+  attempt.laws.map_eq
+
+/-- Both original endpoints belong to this actual map. -/
+theorem ownership {Map : Type*} {belongs : Map → EndpointType → EndpointType → Prop}
+    {factorAt : Map → Canonical} {owner : Map} {source target : EndpointType}
+    (attempt : TransportAttempt belongs factorAt owner source target) :
+    belongs owner source target :=
+  attempt.laws.ownership
+
+/-- The cached source is the original source endpoint. -/
+theorem retainedSource_eq {Map : Type*} {belongs : Map → EndpointType → EndpointType → Prop}
+    {factorAt : Map → Canonical} {owner : Map} {source target : EndpointType}
+    (attempt : TransportAttempt belongs factorAt owner source target) :
+    attempt.retainedSource = source :=
+  attempt.laws.retainedSource_eq
+
+/-- The cached target is the original target endpoint. -/
+theorem retainedTarget_eq {Map : Type*} {belongs : Map → EndpointType → EndpointType → Prop}
+    {factorAt : Map → Canonical} {owner : Map} {source target : EndpointType}
+    (attempt : TransportAttempt belongs factorAt owner source target) :
+    attempt.retainedTarget = target :=
+  attempt.laws.retainedTarget_eq
+
+/-- The cached factor belongs to the actual original map operation. -/
+theorem factor_eq {Map : Type*} {belongs : Map → EndpointType → EndpointType → Prop}
+    {factorAt : Map → Canonical} {owner : Map} {source target : EndpointType}
+    (attempt : TransportAttempt belongs factorAt owner source target) :
+    attempt.factor = factorAt owner :=
+  attempt.laws.factor_eq
+
+/-- The real difference uses the two actual retained divided coefficient readings. -/
+theorem realDifference_eq {Map : Type*} {belongs : Map → EndpointType → EndpointType → Prop}
+    {factorAt : Map → Canonical} {owner : Map} {source target : EndpointType}
+    (attempt : TransportAttempt belongs factorAt owner source target) :
+    attempt.realDifference = source.denotation.value.re - target.denotation.value.re :=
+  attempt.laws.realDifference_eq
+
+/-- The imaginary difference uses the actual original coefficient readings and map factor. -/
+theorem imaginaryDifference_eq {Map : Type*} {belongs : Map → EndpointType → EndpointType → Prop}
+    {factorAt : Map → Canonical} {owner : Map} {source target : EndpointType}
+    (attempt : TransportAttempt belongs factorAt owner source target) :
+    attempt.imaginaryDifference = source.denotation.value.im * attempt.factor - target.denotation.value.im :=
+  attempt.laws.imaginaryDifference_eq
+
+end TransportAttempt
 
 /-- Compute both primitive coefficient differences once while retaining the original map and root transport. -/
 @[expose] def prepareTransport {Map : Type*} (belongs : Map → EndpointType → EndpointType → Prop)
@@ -91,9 +154,10 @@ constructive_injectivity TransportAttempt
       (CoherentNamed.mul (Coherence.exact (factorAt owner)) target.root.1).name) :
     TransportAttempt belongs factorAt owner source target :=
   let factor := factorAt owner
-  ⟨owner, rfl, ownership, source, rfl, target, rfl, factor, rfl, roots,
-    source.denotation.value.re - target.denotation.value.re, rfl,
-    source.denotation.value.im * factor - target.denotation.value.im, rfl⟩
+  ⟨owner, source, target, factor, roots,
+    source.denotation.value.re - target.denotation.value.re,
+    source.denotation.value.im * factor - target.denotation.value.im,
+    ⟨rfl, ownership, rfl, rfl, rfl, rfl, rfl⟩⟩
 
 set_option genInjectivity false in
 /-- An established primitive endpoint correspondence through its actual original chart map. -/

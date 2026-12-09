@@ -65,6 +65,32 @@ end Rectangle
 variable {K : Type*} [CommRing K]
 
 set_option genInjectivity false in
+/-- Specification and rank equalities linking a rectangular Hermite cache to its completed basis. -/
+structure Rectangle.Laws (blocks : List (Block K)) (differences : SquareMatrix K blocks.length)
+    (word : List (Fin blocks.length)) (rows count : Nat)
+    (completed : List (Fin blocks.length)) (basis : Hermite blocks differences completed)
+    (occurrences : Occurrences word) (readings : Rectangular K count completed.length)
+    (values : Vec (Vec K count) word.length) (initial : Rectangular K rows word.length)
+    (normal : NormalForm initial) : Prop where
+  /-- The completed cache uses exactly the original word and its selected padding. -/
+  completed_eq : completed = word ++ Rectangle.padding word rows
+  /-- Original source columns retain bounded coordinates in the same completed word. -/
+  word_le : word.length ≤ completed.length
+  /-- The original occurrence data are the actual retained completed prefix. -/
+  occurrences_eq : occurrences =
+    (completed_eq ▸ basis.occurrences).take word (Rectangle.padding word rows)
+  /-- The horizon retains the original prepared initial rows. -/
+  readings_eq : readings = basis.horizon count
+  /-- These columns are the actual original prefix of the same retained horizon. -/
+  values_eq : values = Rectangular.transpose (Rectangular.takeColumns word_le readings)
+  /-- The retained horizon includes every requested initial row. -/
+  room : rows ≤ count
+  /-- The initial cache reads the same original finite input columns. -/
+  initial_eq : initial = Boundary.initial values rows
+  /-- The constructed identity-block size is exactly the smaller original dimension. -/
+  rank_eq : normal.rank = Nat.min rows word.length
+
+set_option genInjectivity false in
 /-- A completed original basis and its cached selected horizon, initial rectangle and coordinate normal form.
 
 The original word retains its own occurrence owner by taking the same cached
@@ -76,35 +102,20 @@ structure Rectangle (blocks : List (Block K)) (differences : SquareMatrix K bloc
     (word : List (Fin blocks.length)) (rows count : Nat) where
   /-- The actual original word with its deterministic auxiliary coordinate suffix. -/
   completed : List (Fin blocks.length)
-  /-- The completed cache uses exactly the original word and its selected padding. -/
-  completed_eq : completed = word ++ Rectangle.padding word rows
-  /-- Original source columns retain bounded coordinates in the same completed word. -/
-  word_le : word.length ≤ completed.length
   /-- The one actual prepared Hermite basis of the completed word. -/
   basis : Hermite blocks differences completed
   /-- The original word's occurrence cache, extracted from the same completed cache. -/
   occurrences : Occurrences word
-  /-- The original occurrence data are the actual retained completed prefix. -/
-  occurrences_eq : occurrences =
-    (completed_eq ▸ basis.occurrences).take word (Rectangle.padding word rows)
   /-- The same completed basis's actual finite horizon cache. -/
   readings : Rectangular K count completed.length
-  /-- The horizon retains the original prepared initial rows. -/
-  readings_eq : readings = basis.horizon count
   /-- The selected original source columns, retained as finite structural vectors. -/
   values : Vec (Vec K count) word.length
-  /-- These columns are the actual original prefix of the same retained horizon. -/
-  values_eq : values = Rectangular.transpose (Rectangular.takeColumns word_le readings)
-  /-- The retained horizon includes every requested initial row. -/
-  room : rows ≤ count
   /-- The actual initial reading rectangle on the selected original columns. -/
   initial : Rectangular K rows word.length
-  /-- The initial cache reads the same original finite input columns. -/
-  initial_eq : initial = Boundary.initial values rows
   /-- The existing original normal form of this exact retained rectangle. -/
   normal : NormalForm initial
-  /-- The constructed identity-block size is exactly the smaller original dimension. -/
-  rank_eq : normal.rank = Nat.min rows word.length
+  /-- Specification, room, and rank laws linking all retained rectangular caches. -/
+  laws : Rectangle.Laws blocks differences word rows count completed basis occurrences readings values initial normal
 
 constructive_injectivity Rectangle
 
@@ -113,20 +124,61 @@ namespace Rectangle
 variable {blocks : List (Block K)} {differences : SquareMatrix K blocks.length}
 variable {word : List (Fin blocks.length)} {rows count : Nat}
 
+/-- The completed cache uses exactly the original word and its selected padding. -/
+theorem completed_eq (retained : Rectangle blocks differences word rows count) :
+    retained.completed = word ++ Rectangle.padding word rows :=
+  retained.laws.completed_eq
+
+/-- Original source columns retain bounded coordinates in the same completed word. -/
+theorem word_le (retained : Rectangle blocks differences word rows count) :
+    word.length ≤ retained.completed.length :=
+  retained.laws.word_le
+
+/-- The original occurrence data are the actual retained completed prefix. -/
+theorem occurrences_eq (retained : Rectangle blocks differences word rows count) :
+    retained.occurrences =
+      (retained.completed_eq ▸ retained.basis.occurrences).take word (Rectangle.padding word rows) :=
+  retained.laws.occurrences_eq
+
+/-- The horizon retains the original prepared initial rows. -/
+theorem readings_eq (retained : Rectangle blocks differences word rows count) :
+    retained.readings = retained.basis.horizon count :=
+  retained.laws.readings_eq
+
+/-- These columns are the actual original prefix of the same retained horizon. -/
+theorem values_eq (retained : Rectangle blocks differences word rows count) :
+    retained.values = Rectangular.transpose (Rectangular.takeColumns retained.word_le retained.readings) :=
+  retained.laws.values_eq
+
+/-- The retained horizon includes every requested initial row. -/
+theorem room (retained : Rectangle blocks differences word rows count) : rows ≤ count :=
+  retained.laws.room
+
+/-- The initial cache reads the same original finite input columns. -/
+theorem initial_eq (retained : Rectangle blocks differences word rows count) :
+    retained.initial = Boundary.initial retained.values rows :=
+  retained.laws.initial_eq
+
+/-- The constructed identity-block size is exactly the smaller original dimension. -/
+theorem rank_eq (retained : Rectangle blocks differences word rows count) :
+    retained.normal.rank = Nat.min rows word.length :=
+  retained.laws.rank_eq
+
 /-- The selected finite columns read exactly their original word roots and cached original occurrence orders. -/
 theorem values_at (retained : Rectangle blocks differences word rows count)
     (column : Fin word.length) (index : Fin count) :
     retained.values column index =
       entry (point blocks (word[column.val]'column.isLt)) (retained.occurrences.orders column) index.val := by
   cases retained with
-  | mk completed completedEq wordLe basis occurrences occurrencesEq readings readingsEq values valuesEq room
-      initial initialEq normal rankEq =>
-      cases completedEq
-      cases occurrencesEq
-      cases readingsEq
-      cases valuesEq
-      rw [Rectangular.transpose_apply, Rectangular.takeColumns_at,
-        horizon_prefix word (padding word rows) basis count index column, row_at]
+  | mk completed basis occurrences readings values _ _ laws =>
+      cases laws with
+      | mk completedEq _ occurrencesEq readingsEq valuesEq _ _ _ =>
+          cases completedEq
+          cases occurrencesEq
+          cases readingsEq
+          cases valuesEq
+          rw [Rectangular.transpose_apply, Rectangular.takeColumns_at,
+            horizon_prefix word (padding word rows) basis count index column, row_at]
 
 /-- An available natural reading uses the same retained original root and occurrence order. -/
 theorem reading_at (retained : Rectangle blocks differences word rows count) (index : Nat)
@@ -243,20 +295,21 @@ rectangle directly.
           exact (ite_eq_right smaller).symm)
   exact
     { completed := completed
-      completed_eq := rfl
-      word_le := wordLe
       basis := basis
       occurrences := occurrences
-      occurrences_eq := rfl
       readings := readings
-      readings_eq := rfl
       values := values
-      values_eq := rfl
-      room := room
       initial := initial
-      initial_eq := rfl
       normal := coordinates.val
-      rank_eq := coordinates.property }
+      laws :=
+        { completed_eq := rfl
+          word_le := wordLe
+          occurrences_eq := rfl
+          readings_eq := rfl
+          values_eq := rfl
+          room := room
+          initial_eq := rfl
+          rank_eq := coordinates.property } }
 
 end Rectangle
 

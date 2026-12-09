@@ -177,7 +177,7 @@ contradicting the original retained bound of at most one sixteenth. -/
 theorem parameter_nonzero (model : Model polynomial box) (point : Gaussian) (inside : box.Contains point) :
     polynomial.eval point ≠ 0 := by
   intro zero
-  have residual := (model.residualBound point inside).trans model.bound_small
+  have residual := (model.residualBound point inside).trans model.bound_sixteenth
   rw [model.residual_eq,
       zero, Gaussian.Basic.zero_mul, Gaussian.Basic.sub_zero, normSq_one] at residual
   exact (not_lt_of_ge residual) (by decide : (1 / 16 : Coordinate) < 1)
@@ -215,41 +215,37 @@ open Purelib.Approximation.Gaussian.Division (Prepared)
 open Purelib.Approximation.Gaussian.Name.Coherent.Arithmetic.Product
 open Purelib.Riemann.RootContinuation
 
+section
+
+attribute [local irreducible] RootSamples.approximation CoherentNamed.ofApproximation
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval SquareIdentity CoherentNamed.mul
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add
+
+set_option genInjectivity false in
 /-- The original sample bank, its apart preparation and its same-polynomial square certificate.
 
-This exact dependent pair retains the numerical fields of the original root
-channel at the original model, point, tolerance and containment. A winding
-attachment is a later construction on this same prepared denominator.
+This record retains the numerical fields of the original root channel at the
+original model, point, tolerance and containment. A winding attachment is a
+later construction on this same prepared denominator.
 -/
-abbrev Preparation (model : Model polynomial box) (small : model.bound ≤ 1 / 256)
-    (point : Gaussian) (inside : box.Contains point) :=
-  (samples : RootSamples model point) ×
-    (prepared : Prepared
-      (CoherentNamed.ofApproximation (samples.approximation small inside))) ×
-      SquareIdentity prepared.denominator (polynomial.eval point)
+structure Preparation (model : Model polynomial box) (small : model.bound ≤ 1 / 256)
+    (point : Gaussian) (inside : box.Contains point) where
+  /-- The whole original sample bank of the supplied numerical preparation. -/
+  samples : RootSamples model point
+  /-- The same prepared apart denominator indexed by the supplied original sample bank. -/
+  prepared : Prepared (CoherentNamed.ofApproximation (samples.approximation small inside))
+  /-- The actual square comparison of the supplied original prepared denominator. -/
+  square : SquareIdentity prepared.denominator (polynomial.eval point)
+
+end
 
 namespace Preparation
-
-/-- Read the whole original sample bank of the supplied numerical preparation. -/
-@[expose] def samples {small : model.bound ≤ 1 / 256} {inside : box.Contains point}
-    (cached : Preparation model small point inside) : RootSamples model point := cached.1
-
-/-- Read the same prepared apart denominator indexed by the supplied original sample bank. -/
-@[expose] def prepared {small : model.bound ≤ 1 / 256} {inside : box.Contains point}
-    (cached : Preparation model small point inside) :
-    Prepared
-      (CoherentNamed.ofApproximation ((samples cached).approximation small inside)) := cached.2.1
-
-/-- Read the actual square comparison of the supplied original prepared denominator. -/
-@[expose] def square {small : model.bound ≤ 1 / 256} {inside : box.Contains point}
-    (cached : Preparation model small point inside) :
-    SquareIdentity (prepared cached).denominator (polynomial.eval point) := cached.2.2
 
 /-- Package the same actual numerical root, apartness and square comparison without computing a winding attachment. -/
 @[expose] def certificate {small : model.bound ≤ 1 / 256} {inside : box.Contains point}
     (cached : Preparation model small point inside) :
     CertifiedSquareRoot.Certificate (polynomial.eval point) :=
-  ⟨(prepared cached).denominator, (prepared cached).apart, square cached⟩
+  ⟨cached.prepared.denominator, cached.prepared.apart, cached.square⟩
 
 open Purelib.Approximation
 
@@ -509,8 +505,8 @@ sample, square and apart preparation as the default.
 theorem build_preparation (model : Model polynomial box) (small : model.bound ≤ 1 / 256)
     (point : Gaussian) (inside : box.Contains point) (cached : Preparation model small point inside) :
     (build model small point inside cached).preparation = cached := by
-  cases cached with
-  | mk samples tail => cases tail; rfl
+  cases cached
+  rfl
 
 end Purelib.Riemann.Normalization.InverseModelRootChannels.RootChannel
 

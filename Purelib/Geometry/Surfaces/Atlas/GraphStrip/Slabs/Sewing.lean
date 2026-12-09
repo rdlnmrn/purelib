@@ -12,6 +12,7 @@ import Purelib.Data.Rat.Fraction.Field
 import Purelib.Geometry.Plane.Point.Affine
 import Purelib.Topology.Mesh.EdgeCancellation
 import Purelib.Topology.Surface.Triangulation.Corner
+public import Purelib.Topology.Surface.Triangulation.Incidence.Permutation
 import Purelib.Topology.Surface.Sewing.SewnPrimitiveFaces
 import Purelib.Topology.Surface.Sewing.VertexSewing
 import Purelib.Data.Vector.Basic

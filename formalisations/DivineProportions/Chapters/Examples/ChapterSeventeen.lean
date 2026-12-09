@@ -92,85 +92,93 @@ private theorem notCollinear_of_determinant_ne_zero
 /-- The first displayed point list satisfies the book's quadrilateral
 distinctness and noncollinearity conditions. -/
 def aQuadrilateral : Quadrilateral Finite.Eleven.Element where
-  first := a₁
-  second := a₂
-  third := a₃
-  fourth := a₄
-  firstSecondDistinct := by unfold a₁ a₂; decide
-  firstThirdDistinct := by unfold a₁ a₃; decide
-  firstFourthDistinct := by unfold a₁ a₄; decide
-  secondThirdDistinct := by unfold a₂ a₃; decide
-  secondFourthDistinct := by unfold a₂ a₄; decide
-  thirdFourthDistinct := by unfold a₃ a₄; decide
-  firstSecondThirdNoncollinear := by
-    intro collinear
-    have determinantNonzero : Line.Incidence.pointDeterminant a₁ a₂ a₃ ≠ 0 := by
-      unfold Line.Incidence.pointDeterminant a₁ a₂ a₃
-      decide
-    exact determinantNonzero
-      ((Line.Incidence.collinear_iff_pointDeterminant_eq_zero a₁ a₂ a₃).1 collinear)
-  firstSecondFourthNoncollinear := by
-    intro collinear
-    have determinantNonzero : Line.Incidence.pointDeterminant a₁ a₂ a₄ ≠ 0 := by
-      unfold Line.Incidence.pointDeterminant a₁ a₂ a₄
-      decide
-    exact determinantNonzero
-      ((Line.Incidence.collinear_iff_pointDeterminant_eq_zero a₁ a₂ a₄).1 collinear)
-  firstThirdFourthNoncollinear := by
-    intro collinear
-    have determinantNonzero : Line.Incidence.pointDeterminant a₁ a₃ a₄ ≠ 0 := by
-      unfold Line.Incidence.pointDeterminant a₁ a₃ a₄
-      decide
-    exact determinantNonzero
-      ((Line.Incidence.collinear_iff_pointDeterminant_eq_zero a₁ a₃ a₄).1 collinear)
-  secondThirdFourthNoncollinear := by
-    intro collinear
-    have determinantNonzero : Line.Incidence.pointDeterminant a₂ a₃ a₄ ≠ 0 := by
-      unfold Line.Incidence.pointDeterminant a₂ a₃ a₄
-      decide
-    exact determinantNonzero
-      ((Line.Incidence.collinear_iff_pointDeterminant_eq_zero a₂ a₃ a₄).1 collinear)
+  vertices :=
+    { first := a₁
+      second := a₂
+      third := a₃
+      fourth := a₄ }
+  baseDistinct :=
+    { firstSecond := by unfold a₁ a₂; decide
+      firstThird := by unfold a₁ a₃; decide
+      firstFourth := by unfold a₁ a₄; decide }
+  tailDistinct :=
+    { secondThird := by unfold a₂ a₃; decide
+      secondFourth := by unfold a₂ a₄; decide
+      thirdFourth := by unfold a₃ a₄; decide }
+  noncollinear :=
+    { dropFourth := by
+        intro collinear
+        have determinantNonzero : Line.Incidence.pointDeterminant a₁ a₂ a₃ ≠ 0 := by
+          unfold Line.Incidence.pointDeterminant a₁ a₂ a₃
+          decide
+        exact determinantNonzero
+          ((Line.Incidence.collinear_iff_pointDeterminant_eq_zero a₁ a₂ a₃).1 collinear)
+      dropThird := by
+        intro collinear
+        have determinantNonzero : Line.Incidence.pointDeterminant a₁ a₂ a₄ ≠ 0 := by
+          unfold Line.Incidence.pointDeterminant a₁ a₂ a₄
+          decide
+        exact determinantNonzero
+          ((Line.Incidence.collinear_iff_pointDeterminant_eq_zero a₁ a₂ a₄).1 collinear)
+      dropSecond := by
+        intro collinear
+        have determinantNonzero : Line.Incidence.pointDeterminant a₁ a₃ a₄ ≠ 0 := by
+          unfold Line.Incidence.pointDeterminant a₁ a₃ a₄
+          decide
+        exact determinantNonzero
+          ((Line.Incidence.collinear_iff_pointDeterminant_eq_zero a₁ a₃ a₄).1 collinear)
+      dropFirst := by
+        intro collinear
+        have determinantNonzero : Line.Incidence.pointDeterminant a₂ a₃ a₄ ≠ 0 := by
+          unfold Line.Incidence.pointDeterminant a₂ a₃ a₄
+          decide
+        exact determinantNonzero
+          ((Line.Incidence.collinear_iff_pointDeterminant_eq_zero a₂ a₃ a₄).1 collinear) }
 
 /-- The second displayed point list is also a genuine quadrilateral. -/
 def bQuadrilateral : Quadrilateral Finite.Eleven.Element where
-  first := b₁
-  second := b₂
-  third := b₃
-  fourth := b₄
-  firstSecondDistinct := by unfold b₁ b₂; decide
-  firstThirdDistinct := by unfold b₁ b₃; decide
-  firstFourthDistinct := by unfold b₁ b₄; decide
-  secondThirdDistinct := by unfold b₂ b₃; decide
-  secondFourthDistinct := by unfold b₂ b₄; decide
-  thirdFourthDistinct := by unfold b₃ b₄; decide
-  firstSecondThirdNoncollinear := by
-    intro collinear
-    have determinantNonzero : Line.Incidence.pointDeterminant b₁ b₂ b₃ ≠ 0 := by
-      unfold Line.Incidence.pointDeterminant b₁ b₂ b₃
-      decide
-    exact determinantNonzero
-      ((Line.Incidence.collinear_iff_pointDeterminant_eq_zero b₁ b₂ b₃).1 collinear)
-  firstSecondFourthNoncollinear := by
-    intro collinear
-    have determinantNonzero : Line.Incidence.pointDeterminant b₁ b₂ b₄ ≠ 0 := by
-      unfold Line.Incidence.pointDeterminant b₁ b₂ b₄
-      decide
-    exact determinantNonzero
-      ((Line.Incidence.collinear_iff_pointDeterminant_eq_zero b₁ b₂ b₄).1 collinear)
-  firstThirdFourthNoncollinear := by
-    intro collinear
-    have determinantNonzero : Line.Incidence.pointDeterminant b₁ b₃ b₄ ≠ 0 := by
-      unfold Line.Incidence.pointDeterminant b₁ b₃ b₄
-      decide
-    exact determinantNonzero
-      ((Line.Incidence.collinear_iff_pointDeterminant_eq_zero b₁ b₃ b₄).1 collinear)
-  secondThirdFourthNoncollinear := by
-    intro collinear
-    have determinantNonzero : Line.Incidence.pointDeterminant b₂ b₃ b₄ ≠ 0 := by
-      unfold Line.Incidence.pointDeterminant b₂ b₃ b₄
-      decide
-    exact determinantNonzero
-      ((Line.Incidence.collinear_iff_pointDeterminant_eq_zero b₂ b₃ b₄).1 collinear)
+  vertices :=
+    { first := b₁
+      second := b₂
+      third := b₃
+      fourth := b₄ }
+  baseDistinct :=
+    { firstSecond := by unfold b₁ b₂; decide
+      firstThird := by unfold b₁ b₃; decide
+      firstFourth := by unfold b₁ b₄; decide }
+  tailDistinct :=
+    { secondThird := by unfold b₂ b₃; decide
+      secondFourth := by unfold b₂ b₄; decide
+      thirdFourth := by unfold b₃ b₄; decide }
+  noncollinear :=
+    { dropFourth := by
+        intro collinear
+        have determinantNonzero : Line.Incidence.pointDeterminant b₁ b₂ b₃ ≠ 0 := by
+          unfold Line.Incidence.pointDeterminant b₁ b₂ b₃
+          decide
+        exact determinantNonzero
+          ((Line.Incidence.collinear_iff_pointDeterminant_eq_zero b₁ b₂ b₃).1 collinear)
+      dropThird := by
+        intro collinear
+        have determinantNonzero : Line.Incidence.pointDeterminant b₁ b₂ b₄ ≠ 0 := by
+          unfold Line.Incidence.pointDeterminant b₁ b₂ b₄
+          decide
+        exact determinantNonzero
+          ((Line.Incidence.collinear_iff_pointDeterminant_eq_zero b₁ b₂ b₄).1 collinear)
+      dropSecond := by
+        intro collinear
+        have determinantNonzero : Line.Incidence.pointDeterminant b₁ b₃ b₄ ≠ 0 := by
+          unfold Line.Incidence.pointDeterminant b₁ b₃ b₄
+          decide
+        exact determinantNonzero
+          ((Line.Incidence.collinear_iff_pointDeterminant_eq_zero b₁ b₃ b₄).1 collinear)
+      dropFirst := by
+        intro collinear
+        have determinantNonzero : Line.Incidence.pointDeterminant b₂ b₃ b₄ ≠ 0 := by
+          unfold Line.Incidence.pointDeterminant b₂ b₃ b₄
+          decide
+        exact determinantNonzero
+          ((Line.Incidence.collinear_iff_pointDeterminant_eq_zero b₂ b₃ b₄).1 collinear) }
 
 /-- The first displayed side line `⟨0:7:1⟩`. -/
 def line₁₂ : Line Finite.Eleven.Element where

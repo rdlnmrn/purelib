@@ -1,6 +1,6 @@
 module
 
-public import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Sector
+import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Sector
 public import Purelib.Polynomial.Dense.Gaussian.Path.Segment.Coordinate
 public import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.HalfPlane
 import Purelib.Geometry.Rational.Plane.Turn.Path.Winding.Scale

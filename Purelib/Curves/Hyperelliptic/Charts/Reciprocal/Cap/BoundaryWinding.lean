@@ -1,6 +1,7 @@
 module
 import Purelib.Approximation.Gaussian.Equivalence
 import Purelib.Curves.Hyperelliptic.Basic
+import Purelib.Curves.Superelliptic.Charts.PowerScaling
 import Purelib.Curves.Hyperelliptic.Differentials.Basic
 import Purelib.Polynomial.Clearance.Box.Boundary.Basic
 import Purelib.Polynomial.Dense.Arithmetic
@@ -49,6 +50,8 @@ open Purelib.Approximation
 open Purelib.Curves.Hyperelliptic
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal
+
+open Purelib.Curves.Superelliptic.Charts
 
 open Purelib.Curves.Hyperelliptic.Charts.Reciprocal.Cap
 
@@ -184,12 +187,13 @@ theorem polynomial_winding (cap : ReciprocalInnerInverse.Data curve collar) :
   cases (HyperellipticReciprocal.origin_factor curve).2 with
   | inl regular =>
       rw [HyperellipticReciprocal.polynomial, regular,
+        PowerScaling.radicand,
         shift_zero_index,
         Winding.Box.Basic.quadrupledBoxWinding_normalize,
           reversed_winding cap]
       rfl
   | inr branch =>
-      rw [HyperellipticReciprocal.polynomial, branch, ←
+      rw [HyperellipticReciprocal.polynomial, branch, PowerScaling.radicand, ←
         coordinate_mul,
         Winding.Box.Product.quadrupledBoxWinding_mul_of_boundaryClearances Coordinate.coordinatePolynomial
           (HyperellipticReciprocal.reversed curve.polynomial) collar.box

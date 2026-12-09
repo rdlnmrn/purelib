@@ -56,7 +56,7 @@ variable (clearances : AxisClearances elimination)
 variable (grid : Grid.ClearGrid (Paths.polynomial parameter)
   (RootRadius.Box.largeSquareBox (Paths.polynomial parameter)))
 
-attribute [local irreducible] Steps.Acquisition Block Geometry
+attribute [local irreducible] Steps.Acquisition
 attribute [local irreducible] coordinate
 
 /-- The complete historical spine, used only to verify the retained-Walk projection. -/
@@ -222,8 +222,6 @@ variable (elimination : AxisEliminationCertificate (Paths.polynomial parameter) 
 variable (clearances : AxisClearances elimination)
 variable (grid : Grid.ClearGrid (Paths.polynomial parameter)
   (RootRadius.Box.largeSquareBox (Paths.polynomial parameter)))
-
-attribute [local irreducible] Parallel.Geometry
 
 /-- The complete historical spine, used only to verify the retained-Walk projection. -/
 private def formerDetourSpine : (remaining : List (Piece data actual accuracy)) → (first : Piece data actual accuracy) →
@@ -556,13 +554,13 @@ private def formerDetour (lines : Lines execution elimination clearances)
           (Geometry.move elimination circuit.first.regular
             (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter))} :=
   let firstPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular) lines.1
+    (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular) lines.first
   let secondPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular) lines.2.1
+    (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular) lines.second
   let thirdPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular) lines.2.2.1
+    (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular) lines.third
   let fourthPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular) lines.2.2.2
+    (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular) lines.fourth
   let firstGrid := Grid.Extension.extend base (firstPairs.map Prod.fst) (firstPairs.map Prod.snd)
   let secondGrid := Grid.Extension.extend firstGrid (secondPairs.map Prod.fst) (secondPairs.map Prod.snd)
   let thirdGrid := Grid.Extension.extend secondGrid (thirdPairs.map Prod.fst) (thirdPairs.map Prod.snd)
@@ -570,25 +568,27 @@ private def formerDetour (lines : Lines execution elimination clearances)
   let firstSecond := Grid.Extension.extend_inclusion firstGrid (secondPairs.map Prod.fst) (secondPairs.map Prod.snd)
   let secondThird := Grid.Extension.extend_inclusion secondGrid (thirdPairs.map Prod.fst) (thirdPairs.map Prod.snd)
   let thirdFourth := Grid.Extension.extend_inclusion thirdGrid (fourthPairs.map Prod.fst) (fourthPairs.map Prod.snd)
-  let firstWalk := Input.Realization.formerDetourOn execution.first elimination clearances lines.1 finalGrid
+  let firstWalk := Input.Realization.formerDetourOn execution.first elimination clearances lines.first finalGrid
     (fun point member => (firstSecond.trans (secondThird.trans thirdFourth)).vertex
       (Geometry.Lines.Bank.onExtended
         (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular)
-        lines.1 base point member))
-  let secondWalk := Input.Realization.formerDetourOn execution.second.paid elimination clearances lines.2.1 finalGrid
+        lines.first base point member))
+  let secondWalk := Input.Realization.formerDetourOn execution.second.paid
+    elimination clearances lines.second finalGrid
     (fun point member => (secondThird.trans thirdFourth).vertex
       (Geometry.Lines.Bank.onExtended
         (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular)
-        lines.2.1 firstGrid point member))
-  let thirdWalk := Input.Realization.formerDetourOn execution.third.paid elimination clearances lines.2.2.1 finalGrid
+        lines.second firstGrid point member))
+  let thirdWalk := Input.Realization.formerDetourOn execution.third.paid elimination clearances lines.third finalGrid
     (fun point member => thirdFourth.vertex
       (Geometry.Lines.Bank.onExtended
         (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular)
-        lines.2.2.1 secondGrid point member))
-  let fourthWalk := Input.Realization.formerDetourOn execution.fourth.paid elimination clearances lines.2.2.2 finalGrid
+        lines.third secondGrid point member))
+  let fourthWalk := Input.Realization.formerDetourOn execution.fourth.paid
+    elimination clearances lines.fourth finalGrid
     (Geometry.Lines.Bank.onExtended
       (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular)
-      lines.2.2.2 thirdGrid)
+      lines.fourth thirdGrid)
   let firstSeam := congrArg (Geometry.move elimination circuit.first.regular)
     (Transport.Seam.point_eq (site := site) (parameter := parameter) (leftQuarter := .first) (rightQuarter := .second)
       execution.first.finish_time secondInput.source_time Waist.directions_join.1)
@@ -621,13 +621,13 @@ private def delegatedDetour (lines : Lines execution elimination clearances)
           (Geometry.move elimination circuit.first.regular
             (coordinate site parameter 2 .first (of_decide_eq_true rfl) firstInput.sourceEndpoint.parameter))} :=
   let firstPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular) lines.1
+    (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular) lines.first
   let secondPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular) lines.2.1
+    (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular) lines.second
   let thirdPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular) lines.2.2.1
+    (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular) lines.third
   let fourthPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular) lines.2.2.2
+    (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular) lines.fourth
   let firstGrid := Grid.Extension.extend base (firstPairs.map Prod.fst) (firstPairs.map Prod.snd)
   let secondGrid := Grid.Extension.extend firstGrid (secondPairs.map Prod.fst) (secondPairs.map Prod.snd)
   let thirdGrid := Grid.Extension.extend secondGrid (thirdPairs.map Prod.fst) (thirdPairs.map Prod.snd)
@@ -635,25 +635,25 @@ private def delegatedDetour (lines : Lines execution elimination clearances)
   let firstSecond := Grid.Extension.extend_inclusion firstGrid (secondPairs.map Prod.fst) (secondPairs.map Prod.snd)
   let secondThird := Grid.Extension.extend_inclusion secondGrid (thirdPairs.map Prod.fst) (thirdPairs.map Prod.snd)
   let thirdFourth := Grid.Extension.extend_inclusion thirdGrid (fourthPairs.map Prod.fst) (fourthPairs.map Prod.snd)
-  let firstWalk := Input.Realization.detourOn execution.first elimination clearances lines.1 finalGrid
+  let firstWalk := Input.Realization.detourOn execution.first elimination clearances lines.first finalGrid
     (fun point member => (firstSecond.trans (secondThird.trans thirdFourth)).vertex
       (Geometry.Lines.Bank.onExtended
         (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular)
-        lines.1 base point member))
-  let secondWalk := Input.Realization.detourOn execution.second.paid elimination clearances lines.2.1 finalGrid
+        lines.first base point member))
+  let secondWalk := Input.Realization.detourOn execution.second.paid elimination clearances lines.second finalGrid
     (fun point member => (secondThird.trans thirdFourth).vertex
       (Geometry.Lines.Bank.onExtended
         (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular)
-        lines.2.1 firstGrid point member))
-  let thirdWalk := Input.Realization.detourOn execution.third.paid elimination clearances lines.2.2.1 finalGrid
+        lines.second firstGrid point member))
+  let thirdWalk := Input.Realization.detourOn execution.third.paid elimination clearances lines.third finalGrid
     (fun point member => thirdFourth.vertex
       (Geometry.Lines.Bank.onExtended
         (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular)
-        lines.2.2.1 secondGrid point member))
-  let fourthWalk := Input.Realization.detourOn execution.fourth.paid elimination clearances lines.2.2.2 finalGrid
+        lines.third secondGrid point member))
+  let fourthWalk := Input.Realization.detourOn execution.fourth.paid elimination clearances lines.fourth finalGrid
     (Geometry.Lines.Bank.onExtended
       (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular)
-      lines.2.2.2 thirdGrid)
+      lines.fourth thirdGrid)
   let firstSeam := congrArg (Geometry.move elimination circuit.first.regular)
     (Transport.Seam.point_eq (site := site) (parameter := parameter) (leftQuarter := .first) (rightQuarter := .second)
       execution.first.finish_time secondInput.source_time Waist.directions_join.1)
@@ -683,13 +683,13 @@ private theorem delegated_eq_former (lines : Lines execution elimination clearan
       (RootRadius.Box.largeSquareBox (Paths.polynomial parameter))) :
     delegatedDetour lines base = formerDetour lines base := by
   let firstPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular) lines.1
+    (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular) lines.first
   let secondPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular) lines.2.1
+    (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular) lines.second
   let thirdPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular) lines.2.2.1
+    (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular) lines.third
   let fourthPairs := Geometry.Lines.Bank.pairs
-    (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular) lines.2.2.2
+    (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular) lines.fourth
   let firstGrid := Grid.Extension.extend base (firstPairs.map Prod.fst) (firstPairs.map Prod.snd)
   let secondGrid := Grid.Extension.extend firstGrid (secondPairs.map Prod.fst) (secondPairs.map Prod.snd)
   let thirdGrid := Grid.Extension.extend secondGrid (thirdPairs.map Prod.fst) (thirdPairs.map Prod.snd)
@@ -697,28 +697,28 @@ private theorem delegated_eq_former (lines : Lines execution elimination clearan
   let firstSecond := Grid.Extension.extend_inclusion firstGrid (secondPairs.map Prod.fst) (secondPairs.map Prod.snd)
   let secondThird := Grid.Extension.extend_inclusion secondGrid (thirdPairs.map Prod.fst) (thirdPairs.map Prod.snd)
   let thirdFourth := Grid.Extension.extend_inclusion thirdGrid (fourthPairs.map Prod.fst) (fourthPairs.map Prod.snd)
-  have firstSame := Input.Realization.detourOn_whole_former execution.first elimination clearances lines.1 finalGrid
+  have firstSame := Input.Realization.detourOn_whole_former execution.first elimination clearances lines.first finalGrid
     (fun point member => (firstSecond.trans (secondThird.trans thirdFourth)).vertex
       (Geometry.Lines.Bank.onExtended
         (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular)
-        lines.1 base point member))
+        lines.first base point member))
   have secondSame := Input.Realization.detourOn_whole_former execution.second.paid
-    elimination clearances lines.2.1 finalGrid
+    elimination clearances lines.second finalGrid
     (fun point member => (secondThird.trans thirdFourth).vertex
       (Geometry.Lines.Bank.onExtended
         (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular)
-        lines.2.1 firstGrid point member))
+        lines.second firstGrid point member))
   have thirdSame := Input.Realization.detourOn_whole_former execution.third.paid
-    elimination clearances lines.2.2.1 finalGrid
+    elimination clearances lines.third finalGrid
     (fun point member => thirdFourth.vertex
       (Geometry.Lines.Bank.onExtended
         (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular)
-        lines.2.2.1 secondGrid point member))
+        lines.third secondGrid point member))
   have fourthSame := Input.Realization.detourOn_whole_former execution.fourth.paid
-    elimination clearances lines.2.2.2 finalGrid
+    elimination clearances lines.fourth finalGrid
     (Geometry.Lines.Bank.onExtended
       (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular)
-      lines.2.2.2 thirdGrid)
+      lines.fourth thirdGrid)
 
   let firstSeam := congrArg (Geometry.move elimination circuit.first.regular)
     (Transport.Seam.point_eq (site := site) (parameter := parameter) (leftQuarter := .first) (rightQuarter := .second)
@@ -751,46 +751,49 @@ private theorem delegated_eq_former (lines : Lines execution elimination clearan
       ((thirdWalk.val.castEndpoints secondSeam.symm rfl).append
         (fourthWalk.val.castEndpoints thirdSeam.symm closing))),
     Eq.mp (congrArg (Grid.FromStates.ContainsVertex finalGrid) closing) fourthWalk.property⟩⟩ : Result)
-  let firstWalk := Input.Realization.detourOn execution.first elimination clearances lines.1 finalGrid
+  let firstWalk := Input.Realization.detourOn execution.first elimination clearances lines.first finalGrid
     (fun point member => (firstSecond.trans (secondThird.trans thirdFourth)).vertex
       (Geometry.Lines.Bank.onExtended
         (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular)
-        lines.1 base point member))
-  let oldFirstWalk := Input.Realization.formerDetourOn execution.first elimination clearances lines.1 finalGrid
+        lines.first base point member))
+  let oldFirstWalk := Input.Realization.formerDetourOn execution.first
+    elimination clearances lines.first finalGrid
     (fun point member => (firstSecond.trans (secondThird.trans thirdFourth)).vertex
       (Geometry.Lines.Bank.onExtended
         (elimination := elimination) (clearances := clearances) (regular := circuit.first.regular)
-        lines.1 base point member))
-  let secondWalk := Input.Realization.detourOn execution.second.paid elimination clearances lines.2.1 finalGrid
+        lines.first base point member))
+  let secondWalk := Input.Realization.detourOn execution.second.paid elimination clearances lines.second finalGrid
     (fun point member => (secondThird.trans thirdFourth).vertex
       (Geometry.Lines.Bank.onExtended
         (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular)
-        lines.2.1 firstGrid point member))
-  let oldSecondWalk := Input.Realization.formerDetourOn execution.second.paid elimination clearances lines.2.1 finalGrid
+        lines.second firstGrid point member))
+  let oldSecondWalk := Input.Realization.formerDetourOn execution.second.paid
+    elimination clearances lines.second finalGrid
     (fun point member => (secondThird.trans thirdFourth).vertex
       (Geometry.Lines.Bank.onExtended
         (elimination := elimination) (clearances := clearances) (regular := circuit.second.regular)
-        lines.2.1 firstGrid point member))
-  let thirdWalk := Input.Realization.detourOn execution.third.paid elimination clearances lines.2.2.1 finalGrid
+        lines.second firstGrid point member))
+  let thirdWalk := Input.Realization.detourOn execution.third.paid elimination clearances lines.third finalGrid
     (fun point member => thirdFourth.vertex
       (Geometry.Lines.Bank.onExtended
         (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular)
-        lines.2.2.1 secondGrid point member))
-  let oldThirdWalk := Input.Realization.formerDetourOn execution.third.paid elimination clearances lines.2.2.1 finalGrid
+        lines.third secondGrid point member))
+  let oldThirdWalk := Input.Realization.formerDetourOn execution.third.paid
+    elimination clearances lines.third finalGrid
     (fun point member => thirdFourth.vertex
       (Geometry.Lines.Bank.onExtended
         (elimination := elimination) (clearances := clearances) (regular := circuit.third.regular)
-        lines.2.2.1 secondGrid point member))
-  let fourthWalk := Input.Realization.detourOn execution.fourth.paid elimination clearances lines.2.2.2 finalGrid
+        lines.third secondGrid point member))
+  let fourthWalk := Input.Realization.detourOn execution.fourth.paid elimination clearances lines.fourth finalGrid
     (Geometry.Lines.Bank.onExtended
       (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular)
-      lines.2.2.2 thirdGrid)
+      lines.fourth thirdGrid)
 
   let oldFourthWalk := Input.Realization.formerDetourOn execution.fourth.paid
-    elimination clearances lines.2.2.2 finalGrid
+    elimination clearances lines.fourth finalGrid
     (Geometry.Lines.Bank.onExtended
       (elimination := elimination) (clearances := clearances) (regular := circuit.fourth.regular)
-      lines.2.2.2 thirdGrid)
+      lines.fourth thirdGrid)
 
   exact (congrArg (fun value => combine value secondWalk thirdWalk fourthWalk) firstSame).trans
     ((congrArg (fun value => combine oldFirstWalk value thirdWalk fourthWalk) secondSame).trans

@@ -2,7 +2,7 @@ module
 
 public import Purelib.Polynomial.Ascending.Gaussian.Antiderivative
 public import Purelib.Polynomial.Ascending.Gaussian.Evaluation.Secant
-public import Purelib.Polynomial.Ascending.Gaussian.Dense.Antiderivative
+import Purelib.Polynomial.Ascending.Gaussian.Dense.Antiderivative
 public import Purelib.Polynomial.Dense.Gaussian.Reciprocal
 public import Purelib.Polynomial.Ascending.Gaussian.Integral
 import Purelib.Polynomial.Dense.Arithmetic

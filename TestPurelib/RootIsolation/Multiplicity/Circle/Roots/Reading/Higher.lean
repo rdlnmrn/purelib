@@ -97,8 +97,8 @@ public def run {polynomial : CoefficientPolynomial} {input : Input polynomial}
     let point := endpoint.read (tower.blocks[index.val]'index.isLt).point
     let quadrance := Norm.Basic.normSq point
     if exterior : locations.insideAt original = false then
-      have radial : higher.request.originalRadial.floor ≤ quadrance := higher.outside index exterior
-      unless decide (higher.request.originalRadial.floor ≤ quadrance) && decide (1 < quadrance) do
+      have radial : higher.request.originalRadial.collar.floor ≤ quadrance := higher.outside index exterior
+      unless decide (higher.request.originalRadial.collar.floor ≤ quadrance) && decide (1 < quadrance) do
         throw (IO.userError "an actual original formal-root reading lost its same indexed exterior owner")
       roots := roots ++ [Json.mkObj
         [("index", toJson index.val), ("sampleIndex", toJson localIndex.val),
@@ -111,8 +111,8 @@ public def run {polynomial : CoefficientPolynomial} {input : Input polynomial}
      ("degree", toJson polynomial.natDegree), ("layers", toJson parameters.layers),
      ("radius", toJson (fractionData argument.request.radius)),
      ("gain", toJson (fractionData endpoint.gain)), ("error", toJson (fractionData endpoint.error)),
-     ("target", toJson (fractionData 1)), ("floor", toJson (fractionData higher.request.originalRadial.floor)),
-     ("ceiling", toJson (fractionData higher.request.originalRadial.ceiling)),
+     ("target", toJson (fractionData 1)), ("floor", toJson (fractionData higher.request.originalRadial.collar.floor)),
+     ("ceiling", toJson (fractionData higher.request.originalRadial.collar.ceiling)),
      ("sourceInitial", toJson (fractionData request.sources.schedule.val.initial))]
   saveJson (join directory (.mk "result.json")) result
   profile directory "higher original formal-root reading and indexed radial bounds ready"

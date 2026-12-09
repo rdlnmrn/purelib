@@ -3,7 +3,7 @@ module
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.PhysicalGrid.Enclosure
 public import Purelib.Geometry.Space.Sphere.Stereographic.Sector.Grid.Chord
 public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.Boundary
-public import Purelib.Geometry.Rational.Box.Polynomial.Tagged.GridOverlap
+import Purelib.Geometry.Rational.Box.Polynomial.Tagged.GridOverlap
 import Purelib.Integration.Box.Common.Cover
 import Purelib.Data.List.Map
 import Purelib.Data.List.Rat.Sum

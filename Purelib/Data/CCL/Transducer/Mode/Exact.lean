@@ -33,6 +33,26 @@ private theorem encoded_normalization (original : Mode) (value : Basic.Canonical
   cases original <;> rfl
 
 set_option genInjectivity false in
+/-- Possibility, phase, tail, code-validity and normalization laws for an exact rational mode realization. -/
+structure RealizationLaws (original : Mode) (value : Basic.Canonical) (mode : Mode) (code : Code) : Prop where
+  /-- That reading is possible at the original retained mode state. -/
+  possible : Semantics.SemanticMode.possible original value
+  /-- The replacement has exactly this one rational reading at its current state. -/
+  possibleEq : ∀ candidate, Semantics.SemanticMode.possible mode candidate ↔ candidate = value
+  /-- The replacement retains the original raw parser phase. -/
+  phaseEq : Grammar.modeRawPhase mode = Grammar.modeRawPhase original
+  /-- The exact projective parser tail is the original tail at the selected rational reading. -/
+  tailEq : Semantics.SemanticMode.parserTail mode value = Semantics.SemanticMode.parserTail original value
+  /-- The code's retained quantitative payments are valid. -/
+  valid : code.Valid
+  /-- The code uses the same selected original rational tail. -/
+  codeValueEq : code.value = value
+  /-- The counterpart is interpreted from this exact finite description. -/
+  modeEq : mode = code.interpret valid
+  /-- The counterpart keeps the original normalization matrix for cached chart transport. -/
+  normalizationEq : Cursor.Image.Mode.tailMatrix mode = Cursor.Image.Mode.tailMatrix original
+
+set_option genInjectivity false in
 /-- Retain an original mode, its selected possible rational tail and the exact replacement mode.
 
 The replacement process contains only that finite rational reading. Its
@@ -40,22 +60,58 @@ phase and parser-tail certificates retain the original interpretation,
 rather than substituting canonical affine syntax for productive padding.
 -/
 structure Realization (original : Mode) where
-  /-- The actual selected rational tail. -/ value : Basic.Canonical
-  /-- That reading is possible at the original retained mode state. -/ possible :
-    Semantics.SemanticMode.possible original value
-  /-- The exact replacement with the original phase data and retained quantitative payments. -/ mode : Mode
-  /-- The replacement has exactly this one rational reading at its current state. -/ possibleEq :
-    ∀ candidate, Semantics.SemanticMode.possible mode candidate ↔ candidate = value
-  /-- The replacement retains the original raw parser phase. -/ phaseEq :
-    Grammar.modeRawPhase mode = Grammar.modeRawPhase original
-  /-- The exact projective parser tail is the original tail at the selected rational reading. -/ tailEq :
-    Semantics.SemanticMode.parserTail mode value = Semantics.SemanticMode.parserTail original value
-  /-- The exact finite numerical mode description, with no original source callback. -/ code : Code
-  /-- The code's retained quantitative payments are valid. -/ valid : code.Valid
-  /-- The code uses the same selected original rational tail. -/ codeValueEq : code.value = value
-  /-- The counterpart is interpreted from this exact finite description. -/ modeEq : mode = code.interpret valid
-  /-- The counterpart keeps the original normalization matrix for cached chart transport. -/ normalizationEq :
-    Cursor.Image.Mode.tailMatrix mode = Cursor.Image.Mode.tailMatrix original
+  /-- The actual selected rational tail. -/
+  value : Basic.Canonical
+  /-- The exact replacement with the original phase data and retained quantitative payments. -/
+  mode : Mode
+  /-- The exact finite numerical mode description, with no original source callback. -/
+  code : Code
+  /-- Possibility, phase, tail, code-validity and normalization laws. -/
+  laws : RealizationLaws original value mode code
+
+namespace Realization
+
+/-- That reading is possible at the original retained mode state. -/
+theorem possible {original : Mode} (realization : Realization original) :
+    Semantics.SemanticMode.possible original realization.value :=
+  realization.laws.possible
+
+/-- The replacement has exactly this one rational reading at its current state. -/
+theorem possibleEq {original : Mode} (realization : Realization original) :
+    ∀ candidate, Semantics.SemanticMode.possible realization.mode candidate ↔ candidate = realization.value :=
+  realization.laws.possibleEq
+
+/-- The replacement retains the original raw parser phase. -/
+theorem phaseEq {original : Mode} (realization : Realization original) :
+    Grammar.modeRawPhase realization.mode = Grammar.modeRawPhase original :=
+  realization.laws.phaseEq
+
+/-- The exact projective parser tail is the original tail at the selected rational reading. -/
+theorem tailEq {original : Mode} (realization : Realization original) :
+    Semantics.SemanticMode.parserTail realization.mode realization.value =
+      Semantics.SemanticMode.parserTail original realization.value :=
+  realization.laws.tailEq
+
+/-- The code's retained quantitative payments are valid. -/
+theorem valid {original : Mode} (realization : Realization original) : realization.code.Valid :=
+  realization.laws.valid
+
+/-- The code uses the same selected original rational tail. -/
+theorem codeValueEq {original : Mode} (realization : Realization original) :
+    realization.code.value = realization.value :=
+  realization.laws.codeValueEq
+
+/-- The counterpart is interpreted from this exact finite description. -/
+theorem modeEq {original : Mode} (realization : Realization original) :
+    realization.mode = realization.code.interpret realization.valid :=
+  realization.laws.modeEq
+
+/-- The counterpart keeps the original normalization matrix for cached chart transport. -/
+theorem normalizationEq {original : Mode} (realization : Realization original) :
+    Cursor.Image.Mode.tailMatrix realization.mode = Cursor.Image.Mode.tailMatrix original :=
+  realization.laws.normalizationEq
+
+end Realization
 
 /-- Construct the exact counterpart from an explicitly supplied tail possible at the original state. -/
 def ofPossible (original : Mode) (value : Basic.Canonical)
@@ -72,16 +128,17 @@ def ofPossible (original : Mode) (value : Basic.Canonical)
       exact (encoded.val.interpret_possible encoded.property candidate).mpr (equal.trans valueEq.symm)
   exact
     { value := value
-      possible := possible
       mode := mode
-      possibleEq := possibleEq
-      phaseEq := Code.ofPossible_phase original value possible
-      tailEq := Code.ofPossible_tail original value possible value
       code := encoded.val
-      valid := encoded.property
-      codeValueEq := valueEq
-      modeEq := rfl
-      normalizationEq := encoded_normalization original value possible }
+      laws :=
+        { possible := possible
+          possibleEq := possibleEq
+          phaseEq := Code.ofPossible_phase original value possible
+          tailEq := Code.ofPossible_tail original value possible value
+          valid := encoded.property
+          codeValueEq := valueEq
+          modeEq := rfl
+          normalizationEq := encoded_normalization original value possible } }
 
 /-- The realized original mode retains the exact supplied rational tail. -/
 private theorem ofPossible_specification (original : Mode) (value : Basic.Canonical)

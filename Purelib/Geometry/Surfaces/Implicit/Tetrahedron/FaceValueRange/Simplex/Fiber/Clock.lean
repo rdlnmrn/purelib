@@ -1,15 +1,15 @@
 module
 
 public import Purelib.Geometry.Surfaces.Implicit.Tetrahedron.FaceValueRange.Simplex.Fiber
-public import Purelib.Approximation.Rational.Bernstein.SignSeparated.Clock
-import Purelib.Approximation.Rational.Bernstein.SignSeparated.Regularity
+public import Purelib.Polynomial.Ascending.Rational.Bernstein.SignSeparated.Clock
+import Purelib.Polynomial.Ascending.Rational.Bernstein.SignSeparated.Regularity
 import Purelib.Data.Rat.Fraction.Order.Basic
 
 /-! # Sign-separated clocks for the original polynomial on a tetrahedral fiber -/
 
 namespace Purelib.Geometry.Surfaces.Implicit.FaceValueRange.Simplex.RowSigned
 
-open Purelib.Approximation.Rational.Bernstein (SignSeparated)
+open Purelib.Polynomial.Ascending.Rational.Bernstein (SignSeparated)
 open Purelib.Data.Rat
 open Fraction (Rational)
 open Fraction.Order
@@ -77,7 +77,7 @@ public theorem bracket_contains_zero (checked : ∀ row, RowSigned labels equati
     (faces : FaceSigns (box.tetrahedronVertices index) labels (spatialEval equation))
     (retained : Bracket (fiber.restrict (box.tetrahedronVertices index) (spatialEval equation)) 0)
     (lowerUnit : 0 ≤ retained.interval.lower) (upperUnit : retained.interval.upper ≤ 1)
-    {time : Rational} (positive : 0 < time) (beforeOne : time < 1)
+    {time : Rational} (nonneg : 0 ≤ time) (leOne : time ≤ 1)
     (zero : fiber.restrict (box.tetrahedronVertices index) (spatialEval equation) time = 0) :
     retained.interval.Contains time := by
   let read := restrict_bernsteinValue (saved := saved) (pivot := pivot) checked fiber
@@ -87,7 +87,7 @@ public theorem bracket_contains_zero (checked : ∀ row, RowSigned labels equati
     (retained.upper_eq.trans (read _ (lowerUnit.trans retained.interval.valid) upperUnit))
     retained.below retained.above
   exact (signSeparated (saved := saved) checked fiber faces).originalBracket_contains_zero
-    same lowerUnit upperUnit positive beforeOne ((read _ positive.le beforeOne.le).symm.trans zero)
+    same lowerUnit upperUnit nonneg leOne ((read _ nonneg leOne).symm.trans zero)
 
 /-- The normalized clock proves uniqueness of actual original zeros without monotonicity of the original value. -/
 public theorem unique_zero (checked : ∀ row, RowSigned labels equation.totalDegree pivot.val
@@ -98,26 +98,8 @@ public theorem unique_zero (checked : ∀ row, RowSigned labels equation.totalDe
     (rightZero : fiber.restrict (box.tetrahedronVertices index) (spatialEval equation) right = 0) :
     left = right := by
   let read := restrict_bernsteinValue (saved := saved) (pivot := pivot) checked fiber
-  have inside {time : Rational} (closed : 0 ≤ time ∧ time ≤ 1)
-      (zero : fiber.restrict (box.tetrahedronVertices index) (spatialEval equation) time = 0) :
-      0 < time ∧ time < 1 := by
-    constructor
-    · exact ⟨closed.1, fun reversed => by
-        have eq := Basic.le_antisymm _ _ reversed closed.1
-        rw [eq, fiber.restrict_zero] at zero
-        have negative := faces.negative fiber.first fiber.first_off
-        rw [zero] at negative
-        exact negative.2 negative.1⟩
-    · exact ⟨closed.2, fun reversed => by
-        have eq := Basic.le_antisymm _ _ closed.2 reversed
-        rw [eq, fiber.restrict_one] at zero
-        have positive := faces.positive fiber.last fiber.last_off
-        rw [zero] at positive
-        exact positive.2 positive.1⟩
-  have boundsLeft := inside leftInside leftZero
-  have boundsRight := inside rightInside rightZero
   exact (signSeparated (saved := saved) checked fiber faces).bernsteinZero_unique
-    boundsLeft.1 boundsLeft.2 boundsRight.1 boundsRight.2
+    leftInside.1 leftInside.2 rightInside.1 rightInside.2
     ((read _ leftInside.1 leftInside.2).symm.trans leftZero)
     ((read _ rightInside.1 rightInside.2).symm.trans rightZero)
 

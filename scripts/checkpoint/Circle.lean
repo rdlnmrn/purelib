@@ -10,7 +10,7 @@ import Purelib.System.FilePath
 import Purelib.System.IO
 -- The marked generator equality needs the original proof-only dbgTrace identity body.
 import all Init.Util
-meta import Purelib.Elab.Deriving.Json
+meta import Purelib.Data.Json.Deriving
 meta import Purelib.Elab.ConstructiveInjectivity
 
 /-!

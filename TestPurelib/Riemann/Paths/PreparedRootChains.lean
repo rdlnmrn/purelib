@@ -120,14 +120,14 @@ private def formerCachedRootChain {current : Endpoint}
       let view := retained.1
       let edge := edgeOfStep curve differential segment within current inherited request cached ordered small sheet
       let child : CenteredEdge curve differential := ⟨edge, centers.1⟩
-      let originalSource := trace.path.stationaryHeadEquivalent view.source view.1.property view.source_point
+      let originalSource := trace.path.stationaryHeadEquivalent view.source view.source_drop view.source_point
       let source : NamedEquivalent (ownerRootName inherited.parameterNonzero inherited)
           (ownerRootName cached.preparedOwner.parameterNonzero cached.preparedOwner) :=
         NamedEquivalent.transport rfl view.source_name_eq originalSource
       let entry : NamedEquivalent (ownerRootName inherited.parameterNonzero inherited)
           (edge.rootName 0 edge.baseInside) :=
         NamedEquivalent.transport rfl edge.rootName_zero_eq_cached.symm source
-      let originalRetention := view.moving.path.stationaryHeadEquivalent view.tail view.2.2.property
+      let originalRetention := view.moving.path.stationaryHeadEquivalent view.tail view.tail_drop
         (view.tail_point.trans view.moving_point.symm)
       let movingName : ownerRootName view.movingOwner.parameterNonzero view.movingOwner =
           ownerRootName view.moving.owner.parameterNonzero view.moving.owner :=
@@ -160,14 +160,14 @@ private theorem cached_eq_former :
       let view := retained.1
       let edge := edgeOfStep curve differential segment within current inherited request cached ordered small sheet
       let child : CenteredEdge curve differential := ⟨edge, centers.1⟩
-      let originalSource := trace.path.stationaryHeadEquivalent view.source view.1.property view.source_point
+      let originalSource := trace.path.stationaryHeadEquivalent view.source view.source_drop view.source_point
       let source : NamedEquivalent (ownerRootName inherited.parameterNonzero inherited)
           (ownerRootName cached.preparedOwner.parameterNonzero cached.preparedOwner) :=
         NamedEquivalent.transport rfl view.source_name_eq originalSource
       let entry : NamedEquivalent (ownerRootName inherited.parameterNonzero inherited)
           (edge.rootName 0 edge.baseInside) :=
         NamedEquivalent.transport rfl edge.rootName_zero_eq_cached.symm source
-      let originalRetention := view.moving.path.stationaryHeadEquivalent view.tail view.2.2.property
+      let originalRetention := view.moving.path.stationaryHeadEquivalent view.tail view.tail_drop
         (view.tail_point.trans view.moving_point.symm)
       let movingName : ownerRootName view.movingOwner.parameterNonzero view.movingOwner =
           ownerRootName view.moving.owner.parameterNonzero view.moving.owner :=

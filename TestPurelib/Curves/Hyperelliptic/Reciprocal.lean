@@ -23,7 +23,7 @@ private def affine : Canonical := 2
 private def inverse : Canonical := ⟨Cast.fromInt 1 / Cast.fromInt 2, 0⟩
 
 /-- The genus-one standard differential has exponent zero. -/
-private def differential : Differential 1 := ⟨0⟩
+private def differential : Differential 1 := ⟨⟨0, by decide⟩⟩
 
 /-- The inverse coordinate is obtained from the original affine coordinate. -/
 private theorem affine_inverse : affine⁻¹ = inverse := by decide +kernel

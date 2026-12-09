@@ -84,6 +84,15 @@ attribute [local irreducible] Purelib.Polynomial.Geometry.ClearPath.ClearSegment
     (cachedSmall (cached := cached) small) agreement trace requestFit root
       (by unfold RootCache at root_eq; exact root_eq) observed width
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
 /-- Complete target, prepared and comparison caches for the original first cross-segment request.
 
 The preceding Reading/Samples stay exact source indices. The target belongs
@@ -91,15 +100,30 @@ to the separate actual new-segment preparation. All newly constructed data
 are retained with whole factory equations; no source observation is sampled
 again or retagged as an observation of the new preparation.
 -/
-@[expose] def Cache :=
-  Σ last : { reading : TargetReading (completed := completed) (request := request) // TargetCache reading },
-    Σ samples : { retained : RequestedSamples (anchor := anchor) last.val // SamplesCache last.val retained },
-      Σ root : { retained : PreparedRoot (segment := segment) (current := current) //
-          RootCache (cached := cached) retained },
-        Σ observed : { retained : PreparedRequest (anchor := anchor) root.val // RequestCache root.val retained },
-          { compared : Compared first firstSamples agreement small last.val samples.val root.val root.property
-              observed.val // ComparedCache first firstSamples point_eq agreement small trace requestFit width
-                last.val samples.val root.val root.property observed.val compared }
+structure Cache where
+  /-- The identical complete target Reading from the actual new physical preparation. -/
+  last : TargetReading (completed := completed) (request := request)
+  /-- The target Reading satisfies its physical preparation query factory certificate. -/
+  lastCache : TargetCache last
+  /-- The same target RequestedSamples handed unchanged into the following original same-segment fold. -/
+  lastSamples : RequestedSamples (anchor := anchor) last
+  /-- The target Samples satisfy their original request factory certificate on the target Reading. -/
+  lastSamplesCache : SamplesCache last lastSamples
+  /-- The identical prepared-root certificate of this actual original CachedSource. -/
+  root : PreparedRoot (segment := segment) (current := current)
+  /-- The retained full-cubic certificate satisfies its original actual CachedSource certificate. -/
+  rootCache : RootCache (cached := cached) root
+  /-- The exact actual observation request on that retained prepared-root certificate. -/
+  observed : PreparedRequest (anchor := anchor) root
+  /-- The prepared-root request satisfies its completed original request factory certificate. -/
+  observedCache : RequestCache root observed
+  /-- The complete original cross-segment comparison, retaining both actual product observations. -/
+  compared : Compared first firstSamples agreement small last lastSamples root rootCache observed
+  /-- The stored cross-segment comparison satisfies its original paid factory certificate. -/
+  comparedCache : ComparedCache first firstSamples point_eq agreement small trace requestFit width
+    last lastSamples root rootCache observed compared
+
+end
 
 namespace Cache
 
@@ -114,8 +138,7 @@ namespace Cache
       last lastSamples root root_eq observed compared) :
     Cache (completed := completed) (cached := cached) first firstSamples point_eq agreement small trace
       requestFit width :=
-  ⟨⟨last, last_eq⟩, ⟨⟨lastSamples, samples_eq⟩, ⟨⟨root, root_eq⟩,
-    ⟨⟨observed, observed_eq⟩, ⟨compared, compared_eq⟩⟩⟩⟩⟩
+  ⟨last, last_eq, lastSamples, samples_eq, root, root_eq, observed, observed_eq, compared, compared_eq⟩
 
 /-- Query only the new target, then retain its exact Samples and original prepared-root comparison factory. -/
 def build : Cache (completed := completed) (cached := cached) first firstSamples point_eq agreement small trace
@@ -145,43 +168,28 @@ variable {width : (current.parameter - request.endpoint.parameter) ^ 2 ≤ (widt
 variable (cache : Cache (completed := completed) (cached := cached) first firstSamples point_eq agreement small trace
   requestFit width)
 
-/-- Read the identical complete target Reading from the actual new physical preparation. -/
-@[expose] def last := cache.1.val
-
-/-- Read the same target RequestedSamples handed unchanged into the following original same-segment fold. -/
-@[expose] def lastSamples : RequestedSamples (anchor := anchor) cache.last := cache.2.1.val
-
-/-- Read the identical prepared-root certificate of this actual original CachedSource. -/
-@[expose] def root := cache.2.2.1.val
-
 /-- The retained full-cubic certificate is the same original actual CachedSource certificate. -/
 theorem root_eq : cache.root = cached.preparedOwner.certificate cached.preparedOwner.parameterNonzero := by
-  have retained := cache.2.2.1.property
+  have retained := cache.rootCache
   unfold RootCache at retained
   exact retained
 
-/-- Read the exact actual observation request on that retained prepared-root certificate. -/
-@[expose] def observed : PreparedRequest (anchor := anchor) cache.root := cache.2.2.2.1.val
-
-/-- Read the complete original cross-segment comparison, retaining both actual product observations. -/
-@[expose] def compared := cache.2.2.2.2.val
-
 /-- The target Reading is the identical physical preparation query at the actual request endpoint. -/
 theorem last_eq : cache.last = Reading.build completed request.endpoint.parameter request.endpoint.inside := by
-  have retained := cache.1.property
+  have retained := cache.lastCache
   unfold TargetCache at retained
   exact retained
 
 /-- The target Samples are the original complete factory on the same cached target Reading. -/
 theorem lastSamples_eq : cache.lastSamples = RequestedSamples.build cache.last := by
-  have retained := cache.2.1.property
+  have retained := cache.lastSamplesCache
   unfold SamplesCache at retained
   exact retained
 
 /-- The prepared-root request is the exact complete original request on the retained certificate. -/
 theorem observed_eq : cache.observed = Equivalence.Observation.Request.build cache.root.value
     (radiusOutput anchor).tolerance (radiusOutput anchor).positive := by
-  have retained := cache.2.2.2.1.property
+  have retained := cache.observedCache
   unfold RequestCache at retained
   exact retained
 
@@ -192,7 +200,7 @@ theorem compared_eq : cache.compared = firstSamples.advanceAgreementFrom
     (current := current) (request := request) cache.lastSamples point_eq owner cached
     (cachedSmall (cached := cached) small) agreement trace requestFit cache.root cache.root_eq
       cache.observed width := by
-  have retained := cache.2.2.2.2.property
+  have retained := cache.comparedCache
   unfold ComparedCache at retained
   exact retained
 

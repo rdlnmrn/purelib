@@ -792,3 +792,28 @@ theorem unitQuarterPoint_zero :
 end Purelib.Geometry.Gaussian.UnitCircle.Stereographic
 
 end
+
+public section
+
+namespace Purelib.Geometry.Gaussian.UnitCircle.Stereographic
+
+open Purelib.Data.Gaussian
+
+/-- Every stereographic parameter before the original quarter endpoint has strictly positive real coordinate. -/
+theorem unitQuarterPoint_re_pos {parameter : Fraction.Rational} (nonnegative : 0 ≤ parameter)
+    (beforeOne : parameter < 1) : 0 < (unitQuarterPoint parameter).re := by
+  have plusOne : 0 < 1 + parameter :=
+    (by decide : (0 : Fraction.Rational) < 1).trans_le
+      ((show (1 : Fraction.Rational) = 1 + 0 by ring1).trans_le
+        (Arithmetic.add_le_add_direct (Fraction.Order.Basic.le_refl 1) nonnegative))
+  have numerator : 0 < 1 - parameter ^ 2 :=
+    Eq.mp (congrArg (fun value : Fraction.Rational => 0 < value)
+      (show (1 - parameter) * (1 + parameter) = 1 - parameter ^ 2 by ring1))
+        (Arithmetic.mul_pos_direct (Arithmetic.sub_pos_direct beforeOne) plusOne)
+  have positive := Arithmetic.mul_pos_direct numerator
+    (Fraction.Order.Field.inv_pos_direct (unitCircleScalar_pos parameter))
+  exact Eq.mpr (congrArg (fun value : Fraction.Rational => 0 < value) (unitQuarterPoint_re parameter)) positive
+
+end Purelib.Geometry.Gaussian.UnitCircle.Stereographic
+
+end

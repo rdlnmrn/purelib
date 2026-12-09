@@ -13,7 +13,6 @@ import Purelib.Polynomial.Winding.Polygon.Basic
 import Purelib.Riemann.Paths.ClearBoxPathWinding
 import Purelib.Polynomial.Clearance.Box.Region
 import Purelib.Data.List.DependentProduct
-import Purelib.Polynomial.Geometry.Grid.Extension
 import Purelib.Polynomial.Geometry.Grid.Walks
 
 /-! # Readbacks and final returns on retained paid acquisition spines
@@ -81,7 +80,7 @@ namespace DetourSpine
 
 section TerminalFold
 
-attribute [local irreducible] Block Geometry coordinate
+attribute [local irreducible] coordinate
 attribute [local irreducible] Block.DetourCache DetourWalkCache
 
 /-- An exact consumer of the actual last nonempty original Steps context.
@@ -150,7 +149,7 @@ end TerminalFold
 
 section CachedReadbacks
 
-attribute [local irreducible] Steps.Acquisition Block Geometry coordinate
+attribute [local irreducible] Steps.Acquisition coordinate
 attribute [local irreducible] Block.DetourCache DetourWalkCache
 
 /-- Read the literal actual final Owner from the retained signed preparation spine. -/
@@ -220,19 +219,36 @@ theorem finishOwner_cons
 
 end CachedReadbacks
 
+section
+
+attribute [local irreducible]
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.Entry.next
+  Purelib.Riemann.RootContinuation.CoherentRoot.StateCache.first
+  Purelib.Polynomial.Dense.Basic.DensePolynomial.eval
+  Purelib.Data.Rat.Fraction.mul Purelib.Data.Rat.Fraction.add Purelib.Data.Rat.Fraction.sub
+
+set_option genInjectivity false in
 /-- The original last numerical middle and its actual retained return trace.
 
 The selected point keeps its exact moved-coordinate equation. Both Owners
 are literal cached endpoints; the path is read from the already prepared
 return, so this view creates no route, root track, comparison or payment.
 -/
-abbrev LastReturn (finish : Endpoint) :=
-  Σ last : { value : Canonical // value = Parallel.Geometry.move elimination regular
-      (Transport.Spatial.coordinate site parameter 2 unitQuarter positive finish.parameter) },
-  Σ middle : Riemann.Topology.SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval last.val),
-  Σ returned : OwnerAt site parameter unitQuarter positive finish,
-    OwnerPath (Paths.polynomial parameter) last.val middle
-      (Transport.Spatial.coordinate site parameter 2 unitQuarter positive finish.parameter) returned
+structure LastReturn (finish : Endpoint) where
+  /-- The retained moved grid coordinate of the terminal return. -/
+  last : Canonical
+  /-- The retained moved coordinate equals the exact eliminated move of the finish coordinate. -/
+  last_eq : last = Parallel.Geometry.move elimination regular
+    (Transport.Spatial.coordinate site parameter 2 unitQuarter positive finish.parameter)
+  /-- The literal cached terminal middle Owner at the moved finish coordinate. -/
+  middle : Riemann.Topology.SquareRootContinuationChain.Owner ((Paths.polynomial parameter).eval last)
+  /-- The literal cached returned Owner at the original finish coordinate. -/
+  returned : OwnerAt site parameter unitQuarter positive finish
+  /-- The actual saved return owner path from the moved middle Owner back to the original finish coordinate. -/
+  trace : OwnerPath (Paths.polynomial parameter) last middle
+    (Transport.Spatial.coordinate site parameter 2 unitQuarter positive finish.parameter) returned
+
+end
 
 namespace LastReturn
 
@@ -254,14 +270,14 @@ terminal index. No geometry search or root acquisition is performed.
     (pointEq : Transport.Spatial.coordinate site parameter 2 unitQuarter positive finish.parameter =
       Transport.Spatial.coordinate site parameter 2 nextQuarter positive endpoint.parameter)
     (nextOwner : OwnerAt site parameter nextQuarter positive endpoint)
-    (ownerEq : HEq retained.2.2.1 nextOwner) :
+    (ownerEq : HEq retained.returned nextOwner) :
     LastReturn (site := site) (parameter := parameter) (unitQuarter := nextQuarter)
       (positive := positive) (regular := regular) (finish := endpoint) elimination :=
-  ⟨⟨retained.1.val, retained.1.property.trans
-      (congrArg (Geometry.move elimination regular) pointEq)⟩,
-    retained.2.1, nextOwner,
+  ⟨retained.last, retained.last_eq.trans
+      (congrArg (Geometry.move elimination regular) pointEq),
+    retained.middle, nextOwner,
     OwnerPath.castEndpoints (polynomial := Paths.polynomial parameter) rfl pointEq HEq.rfl ownerEq
-      retained.2.2.2⟩
+      retained.trace⟩
 
 /-- Exact endpoint reindexing preserves the complete retained return's original ordered vertex list. -/
 theorem atEndpoint_vertices {finish : Endpoint}
@@ -271,11 +287,11 @@ theorem atEndpoint_vertices {finish : Endpoint}
     (pointEq : Transport.Spatial.coordinate site parameter 2 unitQuarter positive finish.parameter =
       Transport.Spatial.coordinate site parameter 2 nextQuarter positive endpoint.parameter)
     (nextOwner : OwnerAt site parameter nextQuarter positive endpoint)
-    (ownerEq : HEq retained.2.2.1 nextOwner) :
-    (atEndpoint elimination retained endpoint pointEq nextOwner ownerEq).2.2.2.vertices =
-      retained.2.2.2.vertices := by
+    (ownerEq : HEq retained.returned nextOwner) :
+    (atEndpoint elimination retained endpoint pointEq nextOwner ownerEq).trace.vertices =
+      retained.trace.vertices := by
   dsimp only [atEndpoint]
-  exact OwnerPath.castEndpoints_vertices rfl pointEq HEq.rfl ownerEq retained.2.2.2
+  exact OwnerPath.castEndpoints_vertices rfl pointEq HEq.rfl ownerEq retained.trace
 
 /-- Compare a retained terminal middle with the actual entry after its saved return connector.
 
@@ -289,27 +305,27 @@ def entryEquivalent {finish : Endpoint}
     (retained : LastReturn (site := site) (parameter := parameter) (unitQuarter := unitQuarter)
       (positive := positive) (regular := regular) (finish := finish) elimination)
     (enteredOwner : OwnerAt site parameter unitQuarter positive finish)
-    (handoff : NamedEquivalent (ownerName retained.2.2.1) (ownerName enteredOwner))
+    (handoff : NamedEquivalent (ownerName retained.returned) (ownerName enteredOwner))
     {finishPoint : Canonical} {last : Owner ((Paths.polynomial parameter).eval finishPoint)}
     (entered : OwnerPath (Paths.polynomial parameter)
       (Transport.Spatial.coordinate site parameter 2 unitQuarter positive finish.parameter)
       enteredOwner finishPoint last)
-    (samePoint : finishPoint = retained.1.val)
-    (reference : WindingOneLoop (Paths.polynomial parameter) retained.1.val)
-    (frame : OwnerFrame ((Paths.polynomial parameter).eval retained.1.val))
-    (before : OwnerSelection frame.owners retained.2.1)
+    (samePoint : finishPoint = retained.last)
+    (reference : WindingOneLoop (Paths.polynomial parameter) retained.last)
+    (frame : OwnerFrame ((Paths.polynomial parameter).eval retained.last))
+    (before : OwnerSelection frame.owners retained.middle)
     (after : NameSelection (fun index => ownerName (frame.owners index)) (ownerName last))
     (turns : Int)
-    (winding : chainRaw (Paths.polynomial parameter) retained.1.val retained.2.2.2.vertices +
+    (winding : chainRaw (Paths.polynomial parameter) retained.last retained.trace.vertices +
       chainRaw (Paths.polynomial parameter)
         (Transport.Spatial.coordinate site parameter 2 unitQuarter positive finish.parameter)
         entered.vertices = 8 * turns) :
-    NamedEquivalent (ownerName last) (ownerName retained.2.1) := by
+    NamedEquivalent (ownerName last) (ownerName retained.middle) := by
   let parameterEq := congrArg (Paths.polynomial parameter).eval samePoint
   let castOwner := castOwnerParameter parameterEq last
   let shifted : OwnerPath (Paths.polynomial parameter)
       (Transport.Spatial.coordinate site parameter 2 unitQuarter positive finish.parameter)
-      enteredOwner retained.1.val castOwner :=
+      enteredOwner retained.last castOwner :=
     OwnerPath.castEndpoints rfl samePoint HEq.rfl (castOwnerParameter_heq parameterEq last).symm entered
   have castName : ownerName castOwner = ownerName last := by
     with_unfolding_all exact ownerRootName_castOwnerParameter parameterEq last
@@ -317,20 +333,20 @@ def entryEquivalent {finish : Endpoint}
     ⟨after.index, NamedEquivalent.transport castName.symm rfl after.equivalent⟩
   have vertices := OwnerPath.castEndpoints_vertices (polynomial := Paths.polynomial parameter)
     rfl samePoint HEq.rfl (castOwnerParameter_heq parameterEq last).symm entered
-  have paid : chainRaw (Paths.polynomial parameter) retained.1.val retained.2.2.2.vertices +
+  have paid : chainRaw (Paths.polynomial parameter) retained.last retained.trace.vertices +
       chainRaw (Paths.polynomial parameter)
         (Transport.Spatial.coordinate site parameter 2 unitQuarter positive finish.parameter)
         shifted.vertices = 8 * turns :=
     (congrArg (fun points : List Canonical =>
-      chainRaw (Paths.polynomial parameter) retained.1.val retained.2.2.2.vertices +
+      chainRaw (Paths.polynomial parameter) retained.last retained.trace.vertices +
         chainRaw (Paths.polynomial parameter)
           (Transport.Spatial.coordinate site parameter 2 unitQuarter positive finish.parameter) points)
       vertices).trans winding
   let compared := ClearBoxRootTransport.equivalentOfReturnSelections (polynomial := Paths.polynomial parameter)
-    (start := retained.1.val)
+    (start := retained.last)
     (middle := Transport.Spatial.coordinate site parameter 2 unitQuarter positive finish.parameter)
-    (first := retained.2.1) (returnedOwner := retained.2.2.1) (enteredOwner := enteredOwner) (last := castOwner)
-    reference retained.2.2.2 handoff shifted frame before selectedAfter turns paid
+    (first := retained.middle) (returnedOwner := retained.returned) (enteredOwner := enteredOwner) (last := castOwner)
+    reference retained.trace handoff shifted frame before selectedAfter turns paid
   exact NamedEquivalent.transport castName rfl compared
 
 end LastReturn
@@ -356,14 +372,14 @@ root selection or comparison.
       (elimination := elimination) (clearances := clearances) (regular := regular) terminalLines
     let targetLines := Geometry.Lines.Bank.head
       (elimination := elimination) (clearances := clearances) (regular := regular) suffix
-    ⟨⟨targetLines.point, targetLines.point_eq⟩, terminal.1.val.2.1.val.traced.finishOwner,
+    ⟨targetLines.point, targetLines.point_eq, terminal.1.val.2.1.val.traced.finishOwner,
       terminal.1.val.2.2.1.val.traced.finishOwner, terminal.1.val.2.2.1.val.traced.trace.get⟩
 
 end LastAction
 
 section LastReading
 
-attribute [local irreducible] Steps.Acquisition Block Geometry coordinate
+attribute [local irreducible] Steps.Acquisition coordinate
 attribute [local irreducible] Block.DetourCache DetourWalkCache
 attribute [local irreducible] DetourSpine
 
@@ -422,7 +438,7 @@ theorem lastReturn_finishOwner
     (prepared : DetourSpine elimination clearances grid reference targets current reading originalOwner original
       sourceOwner agreement paid lines onGrid cached supplied) → (nonempty : targets ≠ []) →
     (lastReturn elimination clearances grid reference targets current reading originalOwner original
-      sourceOwner agreement paid lines onGrid cached supplied prepared nonempty).2.2.1 =
+      sourceOwner agreement paid lines onGrid cached supplied prepared nonempty).returned =
       finishOwner elimination clearances grid reference targets current reading originalOwner original
         sourceOwner agreement paid lines onGrid cached supplied prepared := by
   intro targets
@@ -471,12 +487,12 @@ theorem lastReturn_winding
       (box site parameter unitQuarter (finalTarget current targets).parameter regular)) →
     let returned := lastReturn elimination clearances grid reference targets current reading originalOwner original
       sourceOwner agreement paid lines onGrid cached supplied prepared nonempty
-    chainRaw (Paths.polynomial parameter) returned.1.val returned.2.2.2.vertices =
+    chainRaw (Paths.polynomial parameter) returned.last returned.trace.vertices =
       windingPotential (Paths.polynomial parameter)
         (box site parameter unitQuarter (finalTarget current targets).parameter regular)
         (coordinate site parameter 2 unitQuarter positive (finalTarget current targets).parameter) -
       windingPotential (Paths.polynomial parameter)
-        (box site parameter unitQuarter (finalTarget current targets).parameter regular) returned.1.val := by
+        (box site parameter unitQuarter (finalTarget current targets).parameter regular) returned.last := by
   intro targets
   induction targets with
   | nil =>
@@ -499,7 +515,7 @@ theorem lastReturn_winding
 
 section CachedReadbacks
 
-attribute [local irreducible] Steps.Acquisition Block Geometry coordinate
+attribute [local irreducible] Steps.Acquisition coordinate
 attribute [local irreducible] Block.DetourCache DetourWalkCache
 
 /-- Read the existing cached final relation to the unchanged original paid finish Owner. -/

@@ -31,6 +31,19 @@ open Purelib.Data.Gaussian.Basic (Canonical)
 open Purelib.Data
 
 set_option genInjectivity false in
+/-- The specification equalities retained by a `PolynomialBoundary`. -/
+structure PolynomialBoundaryLaws (box : Box) (horizontal vertical : Sparse Rational 2)
+    (bottom right top left : CoefficientPolynomial) : Prop where
+  /-- The bottom cache is the actual original lower-side restriction. -/
+  bottom_eq : bottom = Sparse.horizontal box.yLower horizontal
+  /-- The right cache is the actual original right-side restriction. -/
+  right_eq : right = Sparse.vertical box.xUpper vertical
+  /-- The top cache is the actual original upper-side restriction. -/
+  top_eq : top = Sparse.horizontal box.yUpper horizontal
+  /-- The left cache is the actual original left-side restriction. -/
+  left_eq : left = Sparse.vertical box.xLower vertical
+
+set_option genInjectivity false in
 /-- Cached actual side polynomials of the same original rational box and original polynomial one-form components.
 
 Each cached restriction is indexed by the original box and component tables.
@@ -40,24 +53,42 @@ is supplied by the original endpoint order in the integral reading.
 structure PolynomialBoundary (box : Box) (horizontal vertical : Sparse Rational 2) where
   /-- The retained original horizontal component on the lower side. -/
   bottom : CoefficientPolynomial
-  /-- The bottom cache is the actual original lower-side restriction. -/
-  bottom_eq : bottom = Sparse.horizontal box.yLower horizontal
   /-- The retained original vertical component on the right side. -/
   right : CoefficientPolynomial
-  /-- The right cache is the actual original right-side restriction. -/
-  right_eq : right = Sparse.vertical box.xUpper vertical
   /-- The retained original horizontal component on the upper side. -/
   top : CoefficientPolynomial
-  /-- The top cache is the actual original upper-side restriction. -/
-  top_eq : top = Sparse.horizontal box.yUpper horizontal
   /-- The retained original vertical component on the left side. -/
   left : CoefficientPolynomial
-  /-- The left cache is the actual original left-side restriction. -/
-  left_eq : left = Sparse.vertical box.xLower vertical
+  /-- The retained specification equalities for the four side restrictions. -/
+  laws : PolynomialBoundaryLaws box horizontal vertical bottom right top left
 
 constructive_injectivity PolynomialBoundary
 
 namespace PolynomialBoundary
+
+/-- The bottom cache is the actual original lower-side restriction. -/
+theorem bottom_eq {box : Box} {horizontal vertical : Sparse Rational 2}
+    (boundary : PolynomialBoundary box horizontal vertical) :
+    boundary.bottom = Sparse.horizontal box.yLower horizontal :=
+  boundary.laws.bottom_eq
+
+/-- The right cache is the actual original right-side restriction. -/
+theorem right_eq {box : Box} {horizontal vertical : Sparse Rational 2}
+    (boundary : PolynomialBoundary box horizontal vertical) :
+    boundary.right = Sparse.vertical box.xUpper vertical :=
+  boundary.laws.right_eq
+
+/-- The top cache is the actual original upper-side restriction. -/
+theorem top_eq {box : Box} {horizontal vertical : Sparse Rational 2}
+    (boundary : PolynomialBoundary box horizontal vertical) :
+    boundary.top = Sparse.horizontal box.yUpper horizontal :=
+  boundary.laws.top_eq
+
+/-- The left cache is the actual original left-side restriction. -/
+theorem left_eq {box : Box} {horizontal vertical : Sparse Rational 2}
+    (boundary : PolynomialBoundary box horizontal vertical) :
+    boundary.left = Sparse.vertical box.xLower vertical :=
+  boundary.laws.left_eq
 
 /-- Compute the actual four original side restrictions once and retain their original box and component identities. -/
 @[expose] def ofPolynomials (box : Box) (horizontal vertical : Sparse Rational 2) :
@@ -66,7 +97,7 @@ namespace PolynomialBoundary
   let right := Sparse.vertical box.xUpper vertical
   let top := Sparse.horizontal box.yUpper horizontal
   let left := Sparse.vertical box.xLower vertical
-  ⟨bottom, rfl, right, rfl, top, rfl, left, rfl⟩
+  ⟨bottom, right, top, left, ⟨rfl, rfl, rfl, rfl⟩⟩
 
 /-- Read the exact integral on the four actual original side occurrences in their original positive boundary order. -/
 @[expose] def integral {box : Box} {horizontal vertical : Sparse Rational 2}
@@ -270,17 +301,18 @@ the actual canonical sparse scalar products, retaining trailing zeros.
     PolynomialBoundary box (Sparse.mul (Sparse.constant factor) horizontal)
       (Sparse.mul (Sparse.constant factor) vertical) where
   bottom := Basic.scale factor boundary.bottom
-  bottom_eq := (congrArg (Basic.scale factor) boundary.bottom_eq).trans
-    (scalar_restrictions factor nonzero horizontal box.yLower).1.symm
   right := Basic.scale factor boundary.right
-  right_eq := (congrArg (Basic.scale factor) boundary.right_eq).trans
-    (scalar_restrictions factor nonzero vertical box.xUpper).2.symm
   top := Basic.scale factor boundary.top
-  top_eq := (congrArg (Basic.scale factor) boundary.top_eq).trans
-    (scalar_restrictions factor nonzero horizontal box.yUpper).1.symm
   left := Basic.scale factor boundary.left
-  left_eq := (congrArg (Basic.scale factor) boundary.left_eq).trans
-    (scalar_restrictions factor nonzero vertical box.xLower).2.symm
+  laws :=
+    { bottom_eq := (congrArg (Basic.scale factor) boundary.bottom_eq).trans
+        (scalar_restrictions factor nonzero horizontal box.yLower).1.symm
+      right_eq := (congrArg (Basic.scale factor) boundary.right_eq).trans
+        (scalar_restrictions factor nonzero vertical box.xUpper).2.symm
+      top_eq := (congrArg (Basic.scale factor) boundary.top_eq).trans
+        (scalar_restrictions factor nonzero horizontal box.yUpper).1.symm
+      left_eq := (congrArg (Basic.scale factor) boundary.left_eq).trans
+        (scalar_restrictions factor nonzero vertical box.xLower).2.symm }
 
 /-- The scaled boundary retains all four exact scaled original side-polynomial values. -/
 theorem scale_original {box : Box} {horizontal vertical : Sparse Rational 2}

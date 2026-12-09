@@ -1,6 +1,6 @@
 (ns purelib.axioms.workflow
   "One checked audit request with retained inputs, isolated readers and atomic pass publication."
-  (:require [clojure.string :as str] [purelib.cli :as cli] [purelib.axioms.lake-prepared :as lake-prepared]
+  (:require [clojure.set :as set] [clojure.string :as str] [purelib.cli :as cli] [purelib.axioms.lake-prepared :as lake-prepared]
             [purelib.artifacts.bytes :as b] [purelib.artifacts.names :as names]
             [purelib.artifacts.execution-coverage :as execution-coverage]
             [purelib.artifacts.imports :as imports] [purelib.artifacts.inputs :as compiled]
@@ -14,7 +14,8 @@
             [purelib.verification.compatibility :as claims])
   (:import [java.nio.file Files Path FileVisitOption StandardOpenOption]
            [java.nio.channels FileChannel]
-           [java.util.concurrent Executors Callable TimeUnit TimeoutException ExecutionException]))
+           [java.util.concurrent Executors Callable TimeUnit TimeoutException ExecutionException]
+           [java.util.concurrent.atomic AtomicInteger]))
 
 (set! *warn-on-reflection* true)
 
@@ -97,10 +98,26 @@
      :selected (vec (sort names/string-compare (conj (set (if (seq targets) targets all)) regression)))
      :scope (if (seq targets) "scoped" "full")}))
 
+(defn- bounded-groups
+  "Bound the extra imports beyond the largest individual closure in a batch."
+  [records graph chunk-size additional-import-limit]
+  (loop [remaining (seq records) batch [] imported #{} largest 0 batches []]
+    (if-let [[surface name :as record] (first remaining)]
+      (let [closure (if (= surface "project") (planning/closure graph [name]) #{})
+            combined (set/union imported closure)
+            next-largest (max largest (count closure))]
+        (if (and (seq batch)
+                 (or (>= (count batch) chunk-size)
+                     (> (- (count combined) next-largest) additional-import-limit)))
+          (recur (next remaining) [record] closure (count closure) (conj batches batch))
+          (recur (next remaining) (conj batch record) combined next-largest batches)))
+      (cond-> batches (seq batch) (conj batch)))))
+
 (defn groups
   "Isolate standalone owners and their importers into separate reader environments."
   ([records graph config] (groups records graph config 160))
-  ([records graph config chunk-size]
+  ([records graph config chunk-size] (groups records graph config chunk-size nil))
+  ([records graph config chunk-size additional-import-limit]
    (b/require! (= (count records) (count (set records))) "duplicate selected audit record")
    (let [chunk-size (max 1 (long chunk-size))
          isolated (planning/importers graph (planning/entrypoints config))
@@ -112,17 +129,58 @@
          grouped (group-by separate? records)
          standalone (get grouped true)
          ordinary (get grouped false)
-         result (into (if (seq ordinary) (mapv vec (partition-all chunk-size ordinary)) [])
+         batches (if additional-import-limit
+                   (bounded-groups ordinary graph chunk-size additional-import-limit)
+                   (mapv vec (partition-all chunk-size ordinary)))
+         result (into batches
                       (map vector) standalone)]
      (b/require! (= (frequencies records) (frequencies (mapcat identity result))) "audit plan omitted selected records")
      result)))
 
-(defn- adaptive-chunk-size [records workers]
-  (let [n (count records)
-        w (max 1 (long workers))]
-    (if (<= n (* 160 w))
-      160
-      (min 1024 (max 160 (quot (+ n w -1) w))))))
+(defn- planned-groups [records graph config {:keys [workers cores]}]
+  (let [w (max 1 (long workers))
+        small? (or (<= (long cores) 4) (= w 1))
+        n (count records)
+        chunk-size (if (<= n (* 160 w))
+                     160
+                     (min 256 (max 160 (quot (+ n w -1) w))))]
+    (groups records graph config chunk-size (when small? 800))))
+
+(defn- make-progress [steps total]
+  (when (and steps (pos? (long steps)))
+    (let [steps (long steps)
+          total (long total)
+          done (AtomicInteger. 0)
+          emitted (AtomicInteger. 0)
+          bucket-fresh (atom false)
+          last-mark (atom (System/nanoTime))
+          lock (Object.)
+          emit-step! (fn [id reused? elapsed-ms]
+                       (let [payload (cond-> {"id" (str id) "ok" true "reused" (boolean reused?)}
+                                       (and (not reused?) (pos? (long elapsed-ms)))
+                                       (assoc "elapsedMs" (long elapsed-ms)))]
+                         (println (str "@@PROGRESS " (j/encoded payload false)))
+                         (flush)))
+          emit-up-to! (fn [target]
+                        (locking lock
+                          (loop []
+                            (let [next (inc (.get emitted))]
+                              (when (<= next target)
+                                (.set emitted next)
+                                (let [now (System/nanoTime)
+                                      prev @last-mark
+                                      _ (reset! last-mark now)
+                                      elapsed-ms (quot (- now prev) 1000000)
+                                      reused? (not (first (reset-vals! bucket-fresh false)))]
+                                  (emit-step! next reused? elapsed-ms))
+                                (recur))))))]
+      {:tick! (fn [n reused?]
+                (when-not reused? (reset! bucket-fresh true))
+                (let [cur (.addAndGet done (int n))
+                      limit (max 0 (dec steps))
+                      target (if (pos? total) (min limit (quot (* (long cur) steps) total)) limit)]
+                  (emit-up-to! target)))
+       :finish! (fn [] (emit-up-to! steps))})))
 
 (defn controller-budget
   "Reserve a bounded audit heap within the caller's host/cgroup memory headroom."
@@ -131,7 +189,7 @@
         mib (* 1024 1024)
         heap (if available (min 32768 (quot (* 3 available) (* 4 mib))) 4096)]
     (b/require! (>= heap 256) "insufficient memory for the axiom audit controller")
-    {:heap-mib (int heap) :processors (int (resources/cpus))}))
+    {:heap-mib (int heap) :processors (int (min 32 (resources/cpus)))}))
 
 (defn jobs
   "Use CPU limits and heap/RSS reservations to admit independent decoder arenas."
@@ -212,6 +270,7 @@
                                            (audit/check request policy context
                                              {:source-check! (:source-check! prepared)
                                               :bind-logical-roots true
+                                              :write-diagnostics (boolean (:report options))
                                               :check-execution-coverage (boolean (:check-execution-coverage options))}))]
                                (check!) (println (str (when-not (:ok value) "error: ") (:message value))) value)))
                          (catch Exception error (println (str "error: " (.getMessage error))) {:ok false :message (.getMessage error)})))]
@@ -219,24 +278,31 @@
       (assoc (select-keys outcome [:ok :execution-coverage :logical-root-bindings])
              :index index :records records :result result :log (str out)))))
 
-(defn- workers! [groups prepared all options policy directory budget]
-  (let [prepared (update prepared :context imports/index-regions)
-        executor (Executors/newFixedThreadPool (:workers budget))
-        futures (mapv (fn [index records]
-                        (let [^Callable task (bound-fn [] (worker! index records prepared all options policy directory
-                                                                   (max 1 (quot (:cores budget) (:workers budget)))))]
-                          (.submit executor task)))
-                      (range) groups)]
-    (try
-      (mapv (fn [index future]
-              (loop []
-                (let [value (try {:value (.get ^java.util.concurrent.Future future 30 TimeUnit/SECONDS)}
-                                 (catch TimeoutException _ nil)
-                                 (catch ExecutionException error (throw (.getCause error))))]
-                  (if value (:value value)
-                    (do (println (str "axiom audit: waiting for worker " index)) (flush) (recur)))))) (range) futures)
-      (finally (.shutdownNow executor)
-               (b/require! (.awaitTermination executor 15 TimeUnit/SECONDS) "audit readers did not stop after cancellation")))))
+(defn- workers!
+  ([groups prepared all options policy directory budget]
+   (workers! groups prepared all options policy directory budget nil))
+  ([groups prepared all options policy directory budget on-done!]
+   (let [prepared (update prepared :context imports/index-regions)
+         executor (Executors/newFixedThreadPool (:workers budget))
+         futures (mapv (fn [index records]
+                         (let [^Callable task
+                               (bound-fn []
+                                 (let [outcome (worker! index records prepared all options policy directory
+                                                        (max 1 (quot (:cores budget) (:workers budget))))]
+                                   (when on-done! (on-done! outcome))
+                                   outcome))]
+                           (.submit executor task)))
+                       (range) groups)]
+     (try
+       (mapv (fn [index future]
+               (loop []
+                 (let [value (try {:value (.get ^java.util.concurrent.Future future 30 TimeUnit/SECONDS)}
+                                  (catch TimeoutException _ nil)
+                                  (catch ExecutionException error (throw (.getCause error))))]
+                   (if value (:value value)
+                     (do (println (str "axiom audit: waiting for worker " index)) (flush) (recur)))))) (range) futures)
+       (finally (.shutdownNow executor)
+                (b/require! (.awaitTermination executor 15 TimeUnit/SECONDS) "audit readers did not stop after cancellation"))))))
 
 (defn- checked-results [outcomes misses]
   (let [rows (vec (mapcat (fn [{:keys [result records logical-root-bindings]}]
@@ -306,6 +372,92 @@
      :admitted_core_unsafes (merge-counts :admitted_core_unsafes)
      :violation_count (count violations)
      :violations (vec (take 100 violations))}))
+
+(def ^:private execution-cache-schema "purelib-execution-coverage-cache-v1")
+
+(defn- execution-cache-key [surface module input-key]
+  (str surface "\t" module "\t" input-key))
+
+(defn- normalize-cached-coverage [raw]
+  (when (and (map? raw) (true? (get raw "ok")) (empty? (get raw "violations")))
+    (let [as-long-map (fn [m]
+                        (when (map? m)
+                          (into (sorted-map)
+                                (map (fn [[k v]] [(str k) (long v)]))
+                                m)))
+          externs (as-long-map (get raw "admitted_externs"))
+          unsafes (as-long-map (get raw "admitted_core_unsafes"))]
+      (when (and (integer? (get raw "visited_ir_nodes"))
+                 (integer? (get raw "verified_ctor_idx_registrations"))
+                 (integer? (get raw "verified_ctor_idx_reached"))
+                 (integer? (get raw "checked_csimp_edges"))
+                 externs unsafes)
+        {:ok true
+         :visited_ir_nodes (long (get raw "visited_ir_nodes"))
+         :verified_ctor_idx_registrations (long (get raw "verified_ctor_idx_registrations"))
+         :verified_ctor_idx_reached (long (get raw "verified_ctor_idx_reached"))
+         :checked_csimp_edges (long (get raw "checked_csimp_edges"))
+         :admitted_externs externs
+         :admitted_core_unsafes unsafes
+         :violations []}))))
+
+(defn- read-execution-cache [^Path path expected-signature]
+  (if-not (Files/isRegularFile path b/no-links)
+    {:passes {} :summaries {}}
+    (try
+      (let [data (j/read-file path)]
+        (if (and (= execution-cache-schema (get data "schema"))
+                 (= expected-signature (get data "exec_signature"))
+                 (map? (get data "passes"))
+                 (map? (get data "summaries")))
+          (let [summaries (into {} (keep (fn [[sid raw]]
+                                           (when-let [norm (normalize-cached-coverage raw)]
+                                             [(str sid) norm])))
+                                (get data "summaries"))
+                passes (into {} (keep (fn [[k sid]]
+                                        (when (contains? summaries (str sid))
+                                          [(str k) (str sid)])))
+                             (get data "passes"))]
+            {:passes passes :summaries summaries})
+          {:passes {} :summaries {}}))
+      (catch Exception _ {:passes {} :summaries {}}))))
+
+(defn- compact-coverage-summary [cov]
+  {:ok true
+   :visited_ir_nodes (long (:visited_ir_nodes cov))
+   :verified_ctor_idx_registrations (long (:verified_ctor_idx_registrations cov))
+   :verified_ctor_idx_reached (long (:verified_ctor_idx_reached cov))
+   :checked_csimp_edges (long (:checked_csimp_edges cov))
+   :admitted_externs (into (sorted-map) (:admitted_externs cov))
+   :admitted_core_unsafes (into (sorted-map) (:admitted_core_unsafes cov))
+   :violations []})
+
+(defn- write-execution-cache! [^Path path exec-signature old-cache fresh-outcomes wanted verify!]
+  (let [key-by-record (into {} (map (fn [[surface module key _]] [[surface module] key])) wanted)
+        updated (reduce
+                  (fn [acc {:keys [ok records execution-coverage]}]
+                    (if (and ok (true? (:ok execution-coverage)) (empty? (:violations execution-coverage)))
+                      (let [summary (compact-coverage-summary execution-coverage)
+                            sid (j/digest summary)]
+                        (-> acc
+                            (assoc-in [:summaries sid] summary)
+                            (update :passes
+                                    (fn [p]
+                                      (reduce (fn [m [surface module :as rec]]
+                                                (if-let [k (get key-by-record rec)]
+                                                  (assoc m (execution-cache-key surface module k) sid)
+                                                  m))
+                                              p records)))))
+                      acc))
+                  old-cache
+                  fresh-outcomes)
+        used-sids (set (vals (:passes updated)))
+        pruned-summaries (into (sorted-map) (filter (fn [[sid _]] (contains? used-sids sid))) (:summaries updated))
+        payload {:schema execution-cache-schema
+                 :exec_signature exec-signature
+                 :passes (into (sorted-map) (:passes updated))
+                 :summaries pruned-summaries}]
+    (j/atomic-write! path #(j/write! % payload false) verify!)))
 
 (defn- execution-coverage [current outcomes policy prepared & [runtime-pins]]
   (let [runtime-pins (or runtime-pins (:runtime-pins prepared))
@@ -481,19 +633,23 @@
                                        combined? (assoc :runtime-pins (execution-coverage/observe-runtime-pins! binding sdk)))
                             cache? (and cache? (empty? sources))
                             wanted (desired selected support (:keys prepared) signature)
+                            tracker (make-progress (:progress options) (count wanted))
                             old (if cache? (read-cache manifest) [])
                             indexed (into {} (keep (fn [row]
                                                      (when (or (not combined?) (nth row 4))
                                                        [(subvec row 0 4) row]))) old)
                             hits (mapv indexed (filter indexed wanted)) misses (vec (remove indexed wanted))
                             miss-records (mapv #(subvec % 0 2) misses)
-                            target-workers (:workers (jobs environment (max 1 (count miss-records))))
-                            worker-groups (groups miss-records (:graph prepared) @(:config session)
-                                                  (adaptive-chunk-size miss-records target-workers))
+                            worker-groups (planned-groups miss-records (:graph prepared) @(:config session)
+                                                          (jobs environment (max 1 (count miss-records))))
                             budget (jobs environment (count worker-groups))
                             _ (when (:report options) (text! (.resolve directory "input-modules.txt") (str (str/join "\n" (get-in prepared [:response :inventory :roots])) "\n")))
                             _ (println (str "axiom audit: " (count worker-groups) " environments, " (:workers budget) " reader workers"))
-                            outcomes (workers! worker-groups prepared all options policy directory budget)]
+                            _ (when (and tracker (not combined?) (seq hits))
+                                ((:tick! tracker) (count hits) true))
+                            outcomes (workers! worker-groups prepared all options policy directory budget
+                                               (when tracker
+                                                 (fn [outcome] ((:tick! tracker) (count (:records outcome)) false))))]
                         (doseq [outcome outcomes] (print (:log outcome))) (flush)
                         (reports! root directory options wanted prepared worker-groups outcomes)
                         (b/require! (every? :ok outcomes) "axiom audit worker failed")
@@ -510,17 +666,50 @@
                                            ((:verify! handoff) prepared)
                                            (do (catalog/verify-scopes! session) (inputs/verify-signatures! binding)
                                                (preparation/verify-packages! prepared)))
-                                execution-report (when combined?
-                                                   (let [hit-records (mapv #(subvec % 0 2) hits)
-                                                         census-target (:workers (census-jobs environment (max 1 (count hit-records))))
-                                                         cached-groups (groups hit-records (:graph prepared) @(:config session)
-                                                                               (adaptive-chunk-size hit-records census-target))
-                                                         cached (when (seq cached-groups)
-                                                                  (workers! cached-groups prepared all
-                                                                            (assoc options :execution-coverage-only true :report nil :ir false)
-                                                                            policy directory (census-jobs environment (count cached-groups))))
-                                                         workers (into outcomes cached)]
-                                                     (execution-coverage current workers policy prepared)))]
+                                exec-cache-path (.resolve cache "execution-passes-v1.json")
+                                exec-signature (when combined?
+                                                 (j/digest {:schema execution-cache-schema
+                                                            :logical_signature signature
+                                                            :execution_schema (claims/revision :axiom-execution)
+                                                            :runtime_phase (runtime/phase-key binding
+                                                                             ['purelib.artifacts.execution-coverage
+                                                                              'purelib.artifacts.ir-calls.core
+                                                                              'purelib.artifacts.audit])}))
+                                old-exec-cache (if (and combined? cache?)
+                                                 (read-execution-cache exec-cache-path exec-signature)
+                                                 {:passes {} :summaries {}})
+                                {:keys [execution-report fresh-census]}
+                                (if combined?
+                                  (let [exec-passes (:passes old-exec-cache)
+                                        exec-summaries (:summaries old-exec-cache)
+                                        hit-exec-pairs (mapv (fn [[surface module key _ :as row]]
+                                                               (let [sid (get exec-passes (execution-cache-key surface module key))]
+                                                                 [row (when sid (get exec-summaries sid)) sid]))
+                                                             hits)
+                                        exec-hits (filterv second hit-exec-pairs)
+                                        exec-misses (mapv first (remove second hit-exec-pairs))
+                                        _ (when (and tracker (seq exec-hits))
+                                            ((:tick! tracker) (count exec-hits) true))
+                                        cached-outcomes
+                                        (mapv (fn [[sid entries]]
+                                                {:ok true
+                                                 :records (mapv #(subvec (first %) 0 2) entries)
+                                                 :execution-coverage (get exec-summaries sid)})
+                                              (group-by #(nth % 2) exec-hits))
+                                        hit-miss-records (mapv #(subvec % 0 2) exec-misses)
+                                        cached-groups (planned-groups hit-miss-records (:graph prepared)
+                                                                                      @(:config session)
+                                                                                      (census-jobs environment (max 1 (count hit-miss-records))))
+                                        fresh-census (when (seq cached-groups)
+                                                       (workers! cached-groups prepared all
+                                                                 (assoc options :execution-coverage-only true :report nil :ir false)
+                                                                 policy directory (census-jobs environment (count cached-groups))
+                                                                 (when tracker
+                                                                   (fn [outcome] ((:tick! tracker) (count (:records outcome)) false)))))
+                                        workers (into (into outcomes cached-outcomes) fresh-census)]
+                                    {:execution-report (execution-coverage current workers policy prepared)
+                                     :fresh-census fresh-census})
+                                  {:execution-report nil :fresh-census nil})]
                             (let [provenance {"runtime" (runtime/phase-key binding ['purelib.axioms.workflow])
                                               "classpath" (System/getProperty "java.class.path")
                                               "settings" budget
@@ -539,8 +728,13 @@
                             (when execution-report
                               (if (and (= "verified" (:status execution-report))
                                        (false? (:diagnostic_only execution-report)))
-                                (publish-verified-execution! execution-report cache binding handoff verify!)
+                                (do
+                                  (when cache?
+                                    (write-execution-cache! exec-cache-path exec-signature old-exec-cache
+                                                            (concat outcomes fresh-census) wanted verify!))
+                                  (publish-verified-execution! execution-report cache binding handoff verify!))
                                 (incomplete-execution! execution-report cache verify!)))
+                            (when tracker ((:finish! tracker)))
                             0)))))
                   (finally (process/stop! registry))))]
           (if handoff
@@ -580,12 +774,15 @@
 
 (defn check-prepared!
   "Check Lake's full configured scope against its live build jobs."
-  [root request request-sha environment]
-  (let [handoff (lake-prepared/read! root request request-sha audit/policy environment)]
-    (if (:reuse-only handoff)
-      (verify-reusable-prepared-receipt! handoff)
-      (let [code (check-bound! root root {:configured true} environment handoff)
-            ^Path output (:output handoff)]
-        (b/require! (and (zero? code) (Files/isRegularFile output b/no-links))
-                    "full axiom check returned without a verified execution receipt")
-        0))))
+  ([root request request-sha environment]
+   (check-prepared! root request request-sha environment nil))
+  ([root request request-sha environment progress-steps]
+   (let [handoff (lake-prepared/read! root request request-sha audit/policy environment)]
+     (if (:reuse-only handoff)
+       (verify-reusable-prepared-receipt! handoff)
+       (let [code (check-bound! root root (cond-> {:configured true} progress-steps (assoc :progress progress-steps))
+                                environment handoff)
+             ^Path output (:output handoff)]
+         (b/require! (and (zero? code) (Files/isRegularFile output b/no-links))
+                     "full axiom check returned without a verified execution receipt")
+         0)))))

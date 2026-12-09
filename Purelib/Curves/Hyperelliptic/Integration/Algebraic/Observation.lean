@@ -1,4 +1,6 @@
 module
+
+public import Purelib.Algebra.Quadratic.Pair.Polynomial.Gaussian
 meta import Purelib.Elab.ConstructiveInjectivity
 import Purelib.Data.Gaussian.Basic
 import Purelib.Curves.Hyperelliptic.Basic

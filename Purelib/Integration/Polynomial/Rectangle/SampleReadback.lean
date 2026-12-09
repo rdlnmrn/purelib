@@ -42,14 +42,15 @@ certificates are transported. -/
 @[expose] def readback (sample : Sample first) (equal : ∀ vertex, first vertex = last vertex) :
   Sample last where
   centered := sample.centered
-  centered_eq vertex := by rw [sample.centered_eq, equal vertex, equal 0]
   centeredArea := sample.centeredArea
-  centeredArea_eq := sample.centeredArea_eq
   endpoint := sample.endpoint
-  endpoint_eq := by rw [sample.endpoint_eq, equal 0, equal (Fin.last count)]
   originalArea := sample.originalArea
-  originalArea_eq := sample.originalArea_eq.trans (area_congr equal)
-  decomposition := sample.decomposition
+  laws :=
+    { centered_eq := fun vertex => by rw [sample.centered_eq, equal vertex, equal 0]
+      centeredArea_eq := sample.centeredArea_eq
+      endpoint_eq := by rw [sample.endpoint_eq, equal 0, equal (Fin.last count)]
+      originalArea_eq := sample.originalArea_eq.trans (area_congr equal)
+      decomposition := sample.decomposition }
 
 /-- Transport a retained sample along equality of its original edge count using the corresponding finite-index cast. -/
 @[expose] def castCount {firstCount lastCount : Nat} (equal : firstCount = lastCount)

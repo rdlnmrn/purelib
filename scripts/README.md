@@ -48,6 +48,7 @@ check encoding and process contracts without a second production implementation.
 | `scripts/worktrees.sh {list,create,retire}` | Nested topic checkouts, current Git inventory and retirement with ignored-data preservation |
 | `scripts/check-purelib-surfaces.sh` | Current Lake ownership, publication/reusable boundaries and facade/executable coverage |
 | `scripts/trace-axiom.sh` | Compiled axiom/use dependency diagnostics |
+| `scripts/audit-chains.sh [--log FILE] [--scope PREFIX] [--only SECTION] [--top N] [--json]` | Critical-path, staircase/relay import, cross-domain bridge, heavy hub, fat-hop and `public import` audit |
 | `scripts/check-modular.sh --supervisor PATH --search-dir DIR -- MODULE ...` | Verified direct checking by pinned con-leche and con-ron on a built scope |
 
 The implementation families are `axioms`, `verification`, `linting`,
@@ -110,6 +111,24 @@ single-module RSS. Drop an IO-cache patch when the upstream release scales
 batch budget and passes `scripts/test/verification/modular-check.sh` without
 the patch.
 
+Both checkers also carry digest-bound `--only-modules=FILE` filter patches
+(`con-leche-only-modules.patch` against `cfa7cd1dff6631e28da0d7b72feae9334cce297b`
+and `con-ron-only-modules.patch` against `87e353af060838482558421919b3f1bc79ab6ff6`)
+so partial rebuilds can verify only uncached modules within a single `--modular`
+pass instead of falling back to per-module subprocesses or re-checking cached
+dependencies. In `con-leche`, `checkModularOnlyG` is formally verified by the
+machine-checked theorem `checkModularOnlyG_accept` in
+`ConLeche/Verify/Driver/Modular.lean` (checked with `--wfail` by
+`scripts/prepare-modular-checkers.sh`), proving every closure module selected by
+the filter runs and is accepted by the worker; `checkModularG` is preserved as a
+2-line specialization. In `con-ron`, the filter is a default no-op hook
+(`CheckerIo::filter_modular_names`) called right before `par_map_codes` in
+`crates/con-ron-core/src/driver/modular.rs`, keeping the Aeneas proof core
+untouched and verified by `cargo test --locked --package con-ron`. Drop an
+`--only-modules` patch when the upstream release accepts `--only-modules=FILE`
+under `--modular` (reporting only filtered modules in the accepted count) and
+passes `scripts/test/verification/modular-check.sh` without the patch.
+
 Con-ron runs its upstream verified proof engine with the local format-4
 reader. The port’s Aeneas model can be regenerated with Con-ron’s pinned
 tools. Updating the Rust reader’s correspondence proof remains open.
@@ -122,8 +141,10 @@ with one module per line. Both checkers must accept the compiled import graph
 and every module in its closure. Each module is checked in its own context, so
 script owners with independent `main` declarations can share a request.
 With `--receipt FILE`, the command publishes an aggregate pass after confirming
-the resolved artifacts and native checkers are still current. Successful module
-checks are reusable across requests with matching input closures.
+the resolved artifacts and native checkers are still current. Pass `--no-graph`
+for pre-check waves that only populate reusable per-module passes (cannot be
+combined with `--receipt` or `--graph-only`). Successful module checks are
+reusable across requests with matching input closures.
 
 The selected Lean release includes the upstream correction to the safety flag
 on exported partial definitions.

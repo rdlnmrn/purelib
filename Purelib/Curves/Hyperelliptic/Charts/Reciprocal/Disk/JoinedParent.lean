@@ -90,34 +90,77 @@ variable {genus count : Nat} {curve : HyperellipticCurve genus} {differential :
     UniformReciprocalCover.Cover data}
 
 set_option genInjectivity false in
+/-- Bound and stage-maximum laws for a joined cap-parent request. -/
+structure JoinedRequestLaws (prepared : Preparation regular cover)
+    (totalTarget areaTarget : Coordinate) (floor : Nat) (bound : Coordinate)
+    (budget : SideAreaBudget bound cover.mesh.edges.length (totalTarget / 4) (areaTarget / 4))
+    (polynomial : Request prepared (totalTarget / 4) (areaTarget / 4) floor)
+    (endpoints : EndpointRequests (budget.tolerance / 4) floor prepared.owners)
+    (junctions : JunctionRequests (budget.tolerance / 4) floor prepared.owners prepared.links)
+    (index readingIndex : Nat) : Prop where
+  /-- The ceiling is exactly twice the sum of the retained slope and comparison scale. -/
+  bound_eq : bound = 2 * (prepared.budget.slope + prepared.budget.scale)
+  /-- The retained magnitude ceiling is nonnegative. -/
+  bound_nonnegative : 0 ≤ bound
+  /-- The polynomial stage is the maximum of the retained comparison and endpoint requirements. -/
+  index_eq : index = max polynomial.index endpoints.maximum
+  /-- The reading stage is the maximum of the retained endpoint and junction requirements. -/
+  readingIndex_eq : readingIndex = max endpoints.readingMaximum junctions.maximum
+
+set_option genInjectivity false in
 /-- A cached request for a complete cap-parent path with actual endpoint and junction connectors.
 
 Separate polynomial and reading stages pay both total and area targets against the original comparison cells before the
 shared samples are evaluated. -/
 structure JoinedRequest (prepared : Preparation regular cover) (totalTarget areaTarget :
   Coordinate) (floor : Nat) where
-  /-- The cached uniform magnitude ceiling for the retained cap cells. -/ bound : Coordinate
-  /-- The ceiling is exactly twice the sum of the retained slope and comparison scale. -/ bound_eq : bound = 2 *
-    (prepared.budget.slope + prepared.budget.scale)
-  /-- The retained magnitude ceiling is nonnegative. -/ bound_nonnegative : 0 ≤ bound
-  /-- The finite cell-count budget paying quarter shares of the requested total and area targets. -/ budget :
-    SideAreaBudget bound cover.mesh.edges.length (totalTarget / 4) (areaTarget / 4)
-  /-- The retained polynomial comparison request or its exact evaluated cache. -/ polynomial : Request
-    prepared (totalTarget / 4) (areaTarget / 4) floor
-  /-- The cached endpoint requests for the original retained owner spine. -/ endpoints :
-    EndpointRequests (budget.tolerance / 4) floor prepared.owners
-  /-- The cached comparisons at every actual retained endpoint junction. -/ junctions : JunctionRequests
-    (budget.tolerance / 4) floor prepared.owners prepared.links
-  /-- The cached polynomial stage paying both the comparison and endpoint requests. -/ index : Nat
-  /-- The polynomial stage is the maximum of the retained comparison and endpoint requirements. -/ index_eq : index =
-    max polynomial.index endpoints.maximum
-  /-- The cached reading stage paying all retained endpoint and junction comparisons. -/ readingIndex : Nat
-  /-- The reading stage is the maximum of the retained endpoint and junction requirements. -/ readingIndex_eq :
-    readingIndex = max endpoints.readingMaximum junctions.maximum
+  /-- The cached uniform magnitude ceiling for the retained cap cells. -/
+  bound : Coordinate
+  /-- The finite cell-count budget paying quarter shares of the requested total and area targets. -/
+  budget : SideAreaBudget bound cover.mesh.edges.length (totalTarget / 4) (areaTarget / 4)
+  /-- The retained polynomial comparison request or its exact evaluated cache. -/
+  polynomial : Request prepared (totalTarget / 4) (areaTarget / 4) floor
+  /-- The cached endpoint requests for the original retained owner spine. -/
+  endpoints : EndpointRequests (budget.tolerance / 4) floor prepared.owners
+  /-- The cached comparisons at every actual retained endpoint junction. -/
+  junctions : JunctionRequests (budget.tolerance / 4) floor prepared.owners prepared.links
+  /-- The cached polynomial stage paying both the comparison and endpoint requests. -/
+  index : Nat
+  /-- The cached reading stage paying all retained endpoint and junction comparisons. -/
+  readingIndex : Nat
+  /-- Bound and stage-maximum laws for the retained joined request. -/
+  laws : JoinedRequestLaws prepared totalTarget areaTarget floor bound budget polynomial
+    endpoints junctions index readingIndex
 
 constructive_injectivity JoinedRequest
 
 namespace JoinedRequest
+
+/-- The ceiling is exactly twice the sum of the retained slope and comparison scale. -/
+theorem bound_eq {prepared : Preparation regular cover} {totalTarget areaTarget : Coordinate}
+    {floor : Nat} (request : JoinedRequest prepared totalTarget areaTarget floor) :
+    request.bound = 2 * (prepared.budget.slope + prepared.budget.scale) :=
+  request.laws.bound_eq
+
+/-- The retained magnitude ceiling is nonnegative. -/
+theorem bound_nonnegative {prepared : Preparation regular cover}
+    {totalTarget areaTarget : Coordinate} {floor : Nat}
+    (request : JoinedRequest prepared totalTarget areaTarget floor) :
+    0 ≤ request.bound :=
+  request.laws.bound_nonnegative
+
+/-- The polynomial stage is the maximum of the retained comparison and endpoint requirements. -/
+theorem index_eq {prepared : Preparation regular cover} {totalTarget areaTarget : Coordinate}
+    {floor : Nat} (request : JoinedRequest prepared totalTarget areaTarget floor) :
+    request.index = max request.polynomial.index request.endpoints.maximum :=
+  request.laws.index_eq
+
+/-- The reading stage is the maximum of the retained endpoint and junction requirements. -/
+theorem readingIndex_eq {prepared : Preparation regular cover}
+    {totalTarget areaTarget : Coordinate} {floor : Nat}
+    (request : JoinedRequest prepared totalTarget areaTarget floor) :
+    request.readingIndex = max request.endpoints.readingMaximum request.junctions.maximum :=
+  request.laws.readingIndex_eq
 
 /-- Cache the polynomial, endpoint and junction requests with their separate quarter-target budgets and common stage
 bounds. -/
@@ -140,8 +183,8 @@ bounds. -/
       decide : (0 : Coordinate) < 4)
   let endpoints := EndpointRequests.build (budget.tolerance / 4) tolerancePositive floor prepared.owners
   let junctions := JunctionRequests.build (budget.tolerance / 4) tolerancePositive floor prepared.owners prepared.links
-  ⟨bound, rfl, boundNonnegative, budget, polynomial, endpoints, junctions, max polynomial.index endpoints.maximum, rfl,
-    max endpoints.readingMaximum junctions.maximum, rfl⟩
+  ⟨bound, budget, polynomial, endpoints, junctions, max polynomial.index endpoints.maximum,
+    max endpoints.readingMaximum junctions.maximum, ⟨rfl, boundNonnegative, rfl, rfl⟩⟩
 
 variable {prepared : Preparation regular cover}
   {totalTarget areaTarget : Coordinate} {floor depth : Nat}

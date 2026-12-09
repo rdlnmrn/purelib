@@ -135,26 +135,28 @@ def cursorRepresentation (name :
   witness observation :=
     (CursorObservation.approximation name).sample
       observation.sampleIndex
-  witness_possible observation :=
-    (CursorObservation.approximation name).sample_possible
-      observation.sampleIndex
   Refines inner outer :=
     outer.sampleIndex ≤ inner.sampleIndex ∧
       outer.bitCount ≤ inner.bitCount
-  refines_refl _ := ⟨Nat.le_refl _, Nat.le_refl _⟩
-  refines_trans innerMiddle middleOuter :=
-    ⟨middleOuter.1.trans innerMiddle.1,
-      middleOuter.2.trans innerMiddle.2⟩
-  possible_persists refines possible :=
-    (CursorObservation.approximation name).possible_persists
-      refines.1 possible
   precisionSq observation :=
     (CursorObservation.approximation name).radiusSq
       observation.sampleIndex
-  precisionSq_nonneg observation :=
-    (CursorObservation.approximation name).radiusSq_nonneg
-      observation.sampleIndex
   boundary := .projective
+  laws := by
+    exact
+      { witness_possible := fun observation =>
+          (CursorObservation.approximation name).sample_possible
+            observation.sampleIndex
+        refines_refl := fun _ => ⟨Nat.le_refl _, Nat.le_refl _⟩
+        refines_trans := fun innerMiddle middleOuter =>
+          ⟨middleOuter.1.trans innerMiddle.1,
+            middleOuter.2.trans innerMiddle.2⟩
+        possible_persists := fun refines possible =>
+          (CursorObservation.approximation name).possible_persists
+            refines.1 possible
+        precisionSq_nonneg := fun observation =>
+          (CursorObservation.approximation name).radiusSq_nonneg
+            observation.sampleIndex }
 
 /-- Forgetting the persistent raw-prefix counter recovers the ordinary finite approximation observation with no
 precision loss. -/

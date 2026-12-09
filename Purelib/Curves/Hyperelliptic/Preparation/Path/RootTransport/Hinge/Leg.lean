@@ -29,6 +29,20 @@ public theorem polynomialAt_sameEndpoint {left right : Rational}
 namespace RootHinge
 
 set_option genInjectivity false in
+/-- The regular interval, root enclosure, baseline budget, schedule and fibre route for a hinge leg. -/
+public structure LegSetup (count : Nat) (next : Prepared family nextOrigin nextDirection nextInterval) where
+  /-- The actual next interval has both original scalar floors. -/
+  regular : next.Regular
+  /-- One retained enclosure over this next original affine interval. -/
+  bounds : next.RootBounds
+  /-- The original next-leg budget before narrowing for all projection pairs. -/
+  baseline : RootStepBudget bounds
+  /-- The exact next-leg schedule after paying the narrowed radius. -/
+  schedule : RootSchedule bounds (baseline.forProjection count).movement (baseline.forProjection count).floor
+  /-- The exact next-leg fibre inputs at the retained original occurrences. -/
+  route : RootFibreRoute (baseline.forProjection count) nextInterval.lower nextInterval.upper schedule.parts
+
+set_option genInjectivity false in
 /-- The next original affine leg, starting from the same labelled terminal owner family.
 
 Its initial fibre reads the previous leg's original cached input and
@@ -40,16 +54,8 @@ public structure Leg (previousFibre : RootFibre first interval.upper)
     {count : Nat} (owners : OwnerFamily (first.polynomialAt interval.upper) count)
     (meeting : Affine.line origin direction interval.upper = Affine.line nextOrigin nextDirection nextInterval.lower)
     (next : Prepared family nextOrigin nextDirection nextInterval) where
-  /-- The actual next interval has both original scalar floors. -/
-  regular : next.Regular
-  /-- One retained enclosure over this next original affine interval. -/
-  bounds : next.RootBounds
-  /-- The original next-leg budget before narrowing for all projection pairs. -/
-  baseline : RootStepBudget bounds
-  /-- The exact next-leg schedule after paying the narrowed radius. -/
-  schedule : RootSchedule bounds (baseline.forProjection count).movement (baseline.forProjection count).floor
-  /-- The exact next-leg fibre inputs at the retained original occurrences. -/
-  route : RootFibreRoute (baseline.forProjection count) nextInterval.lower nextInterval.upper schedule.parts
+  /-- The regular interval, root enclosure, baseline budget, schedule and fibre route of this next leg. -/
+  setup : LegSetup count next
   /-- The original lower endpoint belongs to the closed next interval. -/
   startInside : nextInterval.Contains nextInterval.lower
   /-- The cached fibre at the common endpoint of the two original legs. -/
@@ -57,17 +63,40 @@ public structure Leg (previousFibre : RootFibre first interval.upper)
   /-- The cached fibre is the literal previous end, with only its displayed polynomial index changed. -/
   initialFibre_eq : initialFibre = previousFibre.reindex (polynomialAt_sameEndpoint meeting)
   /-- The new source retains one exact overlap with each previous terminal owner at the same label. -/
-  hinge : RootHinge owners (polynomialAt_sameEndpoint meeting) initialFibre (baseline.forProjection count) startInside
+  hinge : RootHinge owners (polynomialAt_sameEndpoint meeting) initialFibre (setup.baseline.forProjection count)
+    startInside
   /-- The next leg's original ordered root steps use the paid hinge frame. -/
-  trace : RootFamilyTrace (baseline.forProjection count) count route hinge.target
+  trace : RootFamilyTrace (setup.baseline.forProjection count) count setup.route hinge.target
   /-- The independent paid charts are attached to those exact next-leg root occurrences. -/
-  charts : RootFamilyTrace.Projected (baseline.forProjection count) count trace initialFibre
+  charts : RootFamilyTrace.Projected (setup.baseline.forProjection count) count trace initialFibre
 
 constructive_injectivity Leg
 
 variable {count : Nat}
     {previousFibre : RootFibre first interval.upper} {owners : OwnerFamily (first.polynomialAt interval.upper) count}
     {meeting : Affine.line origin direction interval.upper = Affine.line nextOrigin nextDirection nextInterval.lower}
+
+/-- The actual next interval has both original scalar floors. -/
+public abbrev Leg.regular (leg : Leg previousFibre owners meeting next) : next.Regular :=
+  leg.setup.regular
+
+/-- One retained enclosure over this next original affine interval. -/
+public abbrev Leg.bounds (leg : Leg previousFibre owners meeting next) : next.RootBounds :=
+  leg.setup.bounds
+
+/-- The original next-leg budget before narrowing for all projection pairs. -/
+public abbrev Leg.baseline (leg : Leg previousFibre owners meeting next) : RootStepBudget leg.bounds :=
+  leg.setup.baseline
+
+/-- The exact next-leg schedule after paying the narrowed radius. -/
+public abbrev Leg.schedule (leg : Leg previousFibre owners meeting next) :
+    RootSchedule leg.bounds (leg.baseline.forProjection count).movement (leg.baseline.forProjection count).floor :=
+  leg.setup.schedule
+
+/-- The exact next-leg fibre inputs at the retained original occurrences. -/
+public abbrev Leg.route (leg : Leg previousFibre owners meeting next) :
+    RootFibreRoute (leg.baseline.forProjection count) nextInterval.lower nextInterval.upper leg.schedule.parts :=
+  leg.setup.route
 
 /-- Reuse the exact terminal cache and owner indices at the initial endpoint, then prepare the original next leg. -/
 public def Leg.build (previousFibre : RootFibre first interval.upper)
@@ -87,7 +116,7 @@ public def Leg.build (previousFibre : RootFibre first interval.upper)
   let hinge := RootHinge.build owners same initialFibre budget startInside
   let trace := RootFamilyTrace.build regular route hinge.target
   let charts := trace.project baseline count initialFibre (hinge.projectionBounds baseline)
-  ⟨regular, bounds, baseline, schedule, route, startInside, initialFibre, rfl, hinge, trace, charts⟩
+  ⟨⟨regular, bounds, baseline, schedule, route⟩, startInside, initialFibre, rfl, hinge, trace, charts⟩
 
 /-- Read the next leg's terminal cached fibre from its actual original route. -/
 public def Leg.terminalFibre (leg : Leg previousFibre owners meeting next) : RootFibre next nextInterval.upper :=
